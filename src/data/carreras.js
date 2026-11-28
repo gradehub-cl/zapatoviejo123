@@ -164,11 +164,10 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería en Informática y Gestión (vespertino)',alias:['Informática']},
   ],
   // UNAB: las 60 carreras diurnas del sitemap de admision.unab.cl
-  // (carrera-sitemap.xml, 2026-11-26). El nombre de 8 se leyó en su ficha;
-  // el sitio cortó por exceso de visitas (Wordfence, 503) y el resto sale del
-  // slug con sus tildes restituidas: confirmarlos cuando se pueda leer la
-  // ficha (docs/mallas-unab.md). Se dictan en Santiago, Viña del Mar y/o
-  // Concepción con el mismo nombre: una opción por carrera, no por sede.
+  // (carrera-sitemap.xml, 2026-11-26), con el nombre de su ficha, leídas el
+  // 26 y el 27 de noviembre (docs/mallas-unab.md). Se dictan en Santiago,
+  // Viña del Mar y/o Concepción con el mismo nombre: una opción por carrera,
+  // no por sede.
   // Fuera: vespertino, Advance y online, que tienen otra oferta y calendario.
   unab:[
     {n:'Administración en Ecoturismo',alias:['Ecoturismo']},
@@ -292,6 +291,19 @@ const CARRERAS_DECLARABLES={
   ],
   // La U. de Chile completa. El código del tenant sigue siendo `fen` porque
   // así está guardado en profiles y en gradehub_v1; lo visible dice UChile.
+  // UACh: por ahora solo Derecho, que es la única facultad que publica su plan
+  // ramo por ramo. Valdivia y Puerto Montt comparten el plan y los programas,
+  // así que es una sola opción. Fuentes: docs/mallas-uach.md.
+  uach:[
+    {n:'Derecho',malla:'UACH-DERECHO'},
+  ],
+  // PUCV: por ahora solo Ingeniería Civil, que es la única escuela que publica
+  // su plan ramo por ramo. No confundir con Civil Industrial, Civil Informática
+  // y las demás ingenierías civiles de la PUCV, que son otras carreras: quien
+  // las estudia escribe su nombre, como hasta ahora. Fuentes: docs/mallas-pucv.md.
+  pucv:[
+    {n:'Ingeniería Civil',malla:'PUCV-INGENIERIA-CIVIL',alias:['Obras Civiles']},
+  ],
   // UCN: por ahora solo las tres carreras de la Escuela de Ingeniería en
   // Coquimbo, que es la única unidad que publica malla y programas en un
   // listado abierto. Llevan la sede porque Antofagasta dicta carreras del mismo
@@ -659,13 +671,12 @@ const CARRERAS_UANDES={'ING-UA':'Ingeniería Civil','COM-UA':'Ingeniería Comerc
 
 // Dónde sacar el texto para "Pegar mi avance curricular". Una universidad sin
 // entrada acá no ofrece la opción.
-// Ruta verificada en el portal el 2026-11-11: el link directo abre el sistema
-// si hay sesión UC (si no, la pide); después «Consultar», la pestaña y «Descargar».
-// El link de descarga es un recurso interno que cambia: no sirve como link fijo.
-const AVANCE_CURRICULAR={uc:{portal:'Mi UC',documento:'avance curricular',ficha:'ficha académica acumulada',
-  url:'https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml',sistema:'Sistema de Avance Curricular',
+// Mi UC enlaza a la portada del sistema, que inicia la sesión antes de mostrar
+// el formulario de consulta. La descarga depende del programa elegido.
+const AVANCE_CURRICULAR={uc:{portal:'Mi UC',ficha:'ficha académica acumulada',
+  url:'https://seguimientocurricular.uc.cl/',sistema:'Avance curricular',
   pestanaFicha:'Ficha Académica Acumulada',pestanaAvance:'Seguimiento Curricular',
-  alternativa:'Mi UC › Información Académica › Avance curricular'}};
+  alternativa:'Mi UC › Información Académica › Avance curricular y Certificados › Avance curricular'}};
 
 // Dónde exportar a .ics las fechas de los cursos. Sin entrada, el importador solo
 // habla de Apple, Google u Outlook. Webcursos es Moodle 4.5: verificado el

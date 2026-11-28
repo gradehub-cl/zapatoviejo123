@@ -29,7 +29,7 @@ function openSettings(){
   let settingsSearch='';
   // Se declara acá arriba: los render*Grid() se llaman antes de las definiciones
   // de función y con `let` más abajo caería en la zona muerta temporal (TDZ).
-  let settingsTenant=S.tenant||'fen';
+  let settingsTenant=S.tenant||'fen',settingsTenantFiltro='';
   const directSection=['perfil','profesor','academico','calendario','canvas','avisos','apariencia','agentes','sugerencias','datos'].includes(initialSection)
     &&(!soloProfesor||seccionesProfesor.includes(initialSection))?initialSection:'';
   let activeSection=directSection||(window.matchMedia('(min-width:768px)').matches?'perfil':'');
@@ -37,7 +37,7 @@ function openSettings(){
     perfil:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.4 3.5-5.3 7.5-5.3s6.7 1.9 7.5 5.3"/></svg>',
     profesor:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/></svg>',
     academico:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    calendario:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
+    calendario:iconoGoogleCalendar(),
     canvas:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONO_CANVAS+'</svg>',
     apariencia:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     agentes:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h.01M8 13h.01M11 9h5M11 13h5M8 17h8"/></svg>',
@@ -131,7 +131,11 @@ function openSettings(){
         <button type="button" class="settings-reset-btn" id="s-account-pass-recover" style="min-height:44px;margin-top:8px;" onclick="recuperarClaveCuenta()" hidden>Enviar enlace al correo</button>
       </div>`:''}`;
     if(section==='academico')return `
-      <div class="modal-label">Universidad</div>
+      <label class="modal-label" for="s-tenant-buscar">Universidad</label>
+      <div class="universidad-busqueda">
+        <input type="search" class="universidad-buscar" id="s-tenant-buscar" aria-label="Buscar universidad" aria-controls="s-tenant-grid" placeholder="Nombre o sigla de tu universidad" value="${esc(settingsTenantFiltro)}" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/>
+        <p class="universidad-busqueda-estado" id="s-tenant-estado" role="status"></p>
+      </div>
       <div id="s-tenant-grid" class="s-tenant-grid"></div>
       <p class="settings-help">Cambia tu catálogo disponible. Tus ramos y notas no se tocan.</p>
       <label class="modal-label" for="s-carrera-buscar">Carrera</label>
@@ -345,6 +349,12 @@ function openSettings(){
     etiquetarCamposDelModal(document.getElementById('modal-content'));
     if(activeSection==='academico'){
       renderSettingsSemGrid();renderSettingsTenantGrid();renderSettingsCarreraGrid();
+      const buscar=document.getElementById('s-tenant-buscar');
+      buscar.oninput=()=>{
+        settingsTenantFiltro=buscar.value;
+        renderSettingsTenantGrid();
+        document.getElementById('s-tenant-grid').scrollTop=0;
+      };
       const malla=document.getElementById('s-malla');
       if(malla)malla.onclick=()=>{
         if(settingsTenant!==S.tenant||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre
@@ -443,24 +453,37 @@ function openSettings(){
       b.textContent=i+'°';b.onclick=()=>{settingsSem=i;renderSettingsSemGrid();};g.appendChild(b);
     }
   }
-  // Universidad: cambia el tema al instante (preview) y recarga las carreras.
-  // Solo se persiste al tocar "Guardar cambios".
-  function renderSettingsTenantGrid(){
-    const g=document.getElementById('s-tenant-grid');if(!g)return;g.innerHTML='';
-    tenantsVisibles(settingsTenant).forEach(([code,cfg])=>{
+  // Elegir universidad recarga las carreras y se persiste al tocar Guardar.
+  function renderSettingsTenantGrid(enfocar=null){
+    const g=document.getElementById('s-tenant-grid');if(!g)return;
+    const scroll=g.scrollTop;
+    g.innerHTML='';
+    const opciones=tenantsVisibles(settingsTenant,settingsTenantFiltro);
+    anunciarResultadosUniversidad(document.getElementById('s-tenant-estado'),settingsTenantFiltro,opciones.length);
+    const buscando=!!settingsTenantFiltro.trim();
+    let botonEnfocado=null;
+    opciones.forEach(([code,cfg])=>{
       const b=document.createElement('button');
+      b.type='button';
       b.className='s-tenant-btn'+(code===settingsTenant?' sel':'');
-      b.innerHTML=`<span class="s-tenant-name">${esc(cfg.short)}</span>`;
-      b.title=cfg.label||cfg.name;
+      const nombre=cfg.nombreCompleto||cfg.label||cfg.name;
+      b.textContent=buscando?`${cfg.short} · ${nombre}`:cfg.short;
+      b.title=nombre;
+      b.setAttribute('aria-label',`${cfg.short} · ${nombre}`);
+      b.setAttribute('aria-pressed',String(code===settingsTenant));
       b.onclick=()=>{
         settingsTenant=code;
         // La carrera elegida puede no existir en la universidad nueva
         if(!carrerasFor(code)[settingsCarrera]){settingsCarrera=null;settingsCarreraNombre=null;}
         settingsCarreraFiltro='';
-        renderSettingsTenantGrid();renderSettingsCarreraGrid();
+        renderSettingsTenantGrid(document.activeElement===b?code:null);
+        renderSettingsCarreraGrid();
       };
       g.appendChild(b);
+      if(code===enfocar)botonEnfocado=b;
     });
+    g.scrollTop=scroll;
+    botonEnfocado?.focus({preventScroll:true});
   }
   // Ajustes mostraba `carrerasFor()`, que en la UC son TRES opciones: plan común,
   // Comercial y "Otra". El onboarding, en cambio, ofrece las 71 declarables. Así
