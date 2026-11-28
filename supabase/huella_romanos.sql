@@ -100,21 +100,33 @@ update public.catalog_reports
  where huella is distinct from coalesce(public.huella_catalogo(estructura), '');
 
 -- Con sigla manda la sigla y `ramo_norm` es solo el nombre: no se toca.
+--
+-- La tabla exige un solo reporte por (user_id, tenant, carrera, ramo_norm), con
+-- los null contando como iguales. Quien ya reportó el mismo ramo de las dos
+-- formas ("metodos matematicos 1" y "metodos matematicos i") chocaría: de cada
+-- grupo se mueve una sola fila, y ninguna si la clave romana ya existe. Las
+-- demás quedan como están; acá no se borra nada.
 update public.catalog_reports as cr
    set ramo_norm = c.canon
   from (
-    select id,
-           case when t ~ ' (10|[1-9])$'
-             then regexp_replace(t, ' [0-9]+$', ' ') ||
-                  (array['i','ii','iii','iv','v','vi','vii','viii','ix','x'])[substring(t from ' ([0-9]+)$')::int]
-             else t end as canon
+    select id, canon,
+           row_number() over (partition by user_id, tenant, carrera, canon
+                              order by (ramo_norm = canon) desc, updated_at desc nulls last, id desc) as orden
     from (
-      select id, btrim(regexp_replace(ramo_norm, '[[:space:]]+', ' ', 'g')) as t
-      from public.catalog_reports
-      where nullif(ramo_sigla, '') is null
+      select id, user_id, tenant, carrera, ramo_norm, updated_at,
+             case when nullif(ramo_sigla, '') is not null then ramo_norm
+                  when t ~ ' (10|[1-9])$'
+                    then regexp_replace(t, ' [0-9]+$', ' ') ||
+                         (array['i','ii','iii','iv','v','vi','vii','viii','ix','x'])[substring(t from ' ([0-9]+)$')::int]
+                  else t end as canon
+      from (
+        select *, btrim(regexp_replace(ramo_norm, '[[:space:]]+', ' ', 'g')) as t
+        from public.catalog_reports
+      ) as a
     ) as b
   ) as c
  where c.id = cr.id
+   and c.orden = 1
    and cr.ramo_norm is distinct from c.canon;
 
 commit;

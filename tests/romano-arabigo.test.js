@@ -129,17 +129,39 @@ const casos = [
   }
 
   console.log('\n=== La migración de los reportes guardados ===');
-  await db.exec(`create table public.catalog_reports(id serial primary key, ramo_norm text not null, ramo_sigla text, estructura jsonb not null, huella text not null default '');`);
+  // La misma restricción única que tiene producción (no está en ningún SQL del
+  // repo): el 2026-11-28 la primera versión de la migración chocó con ella.
+  await db.exec(`create table public.catalog_reports(id serial primary key, user_id int not null, tenant text not null default 'fen', carrera text,
+    ramo_norm text not null, ramo_sigla text, estructura jsonb not null, huella text not null default '', updated_at timestamptz not null default now(),
+    unique nulls not distinct (user_id, tenant, carrera, ramo_norm));`);
+  const poner = (user, ramo, extra = {}) => db.query('insert into public.catalog_reports(user_id,carrera,ramo_norm,ramo_sigla,estructura,huella,updated_at) values($1,$2,$3,$4,$5::jsonb,$6,$7)',
+    [user, extra.carrera || null, ramo, extra.sigla || null, J(extra.est || romana), h(extra.est || romana, 'sinRomanos'), extra.fecha || '2026-11-01']);
   const nombres = ['ramo sintetico 1', 'ramo  sintetico   2', ' ramo sintetico 10', 'ramo sintetico ii', 'ramo sintetico', 'taller 2 de diseno', 'ramo 11', 'seminario 2026', 'web2'];
-  for (const r of nombres) await db.query('insert into public.catalog_reports(ramo_norm,estructura,huella) values($1,$2::jsonb,$3)', [r, J(romana), h(romana, 'sinRomanos')]);
-  await db.query(`insert into public.catalog_reports(ramo_norm,ramo_sigla,estructura,huella) values('taller 3','ZZZ1234',$1::jsonb,$2)`, [J(arabiga), h(arabiga, 'sinRomanos')]);
+  for (const [i, r] of nombres.entries()) await poner(i + 1, r);
+  await poner(20, 'taller 3', { sigla: 'ZZZ1234', est: arabiga });
+  // Quien ya reportó el mismo ramo de las dos formas.
+  await poner(30, 'ramo sintetico i', { carrera: 'IC' }); await poner(30, 'ramo sintetico 1', { carrera: 'IC', fecha: '2026-11-20' });
+  // Dos formas que normalizan igual y ninguna es todavía la romana: se mueve la más reciente.
+  await poner(31, 'ramo sintetico 2', { fecha: '2026-11-02' }); await poner(31, 'ramo  sintetico 2', { fecha: '2026-11-20' });
+  // La clave romana ya la ocupa un reporte con sigla.
+  await poner(32, 'ramo sintetico iii', { sigla: 'ZZZ3333' }); await poner(32, 'ramo sintetico 3');
+  // Misma persona, otra carrera: no choca.
+  await poner(30, 'ramo sintetico 1', { carrera: 'CA' });
   const migracion = leer('huella_romanos.sql');
-  await db.exec(migracion);
-  let { rows } = await db.query('select ramo_norm, ramo_sigla, huella from public.catalog_reports order by id');
+  let choco = null;
+  try { await db.exec(migracion); } catch (e) { choco = e.message; await db.exec('rollback'); }
+  chk('no choca con la restricción única' + (choco ? ': ' + choco : ''), !choco);
+  let { rows } = await db.query('select user_id, carrera, ramo_norm, ramo_sigla, huella from public.catalog_reports order by id');
   chk('cada ramo sin sigla queda con la clave que calcula la app', nombres.every((r, i) => rows[i].ramo_norm === run(`numeroFinalRomano(${J(r)})`)));
   chk('y de verdad cambió los que tenía que cambiar', rows[0].ramo_norm === 'ramo sintetico i' && rows[1].ramo_norm === 'ramo sintetico ii' && rows[2].ramo_norm === 'ramo sintetico x' && rows[5].ramo_norm === 'taller 2 de diseno');
   chk('un reporte con sigla conserva su nombre', rows[9].ramo_norm === 'taller 3' && rows[9].ramo_sigla === 'ZZZ1234');
   chk('las huellas en romano y en arábigo quedan en el mismo grupo', new Set(rows.map(r => r.huella)).size === 1 && rows[0].huella === h(romana));
+  const de = (user, carrera = null) => rows.filter(r => r.user_id === user && r.carrera === carrera).map(r => r.ramo_norm);
+  chk('si la persona ya tenía la clave romana, la otra fila queda como estaba', de(30, 'IC').join('|') === 'ramo sintetico i|ramo sintetico 1');
+  chk('de dos formas que normalizan igual se mueve solo la más reciente', de(31).join('|') === 'ramo sintetico 2|ramo sintetico ii');
+  chk('no pisa la clave de un reporte con sigla', de(32).join('|') === 'ramo sintetico iii|ramo sintetico 3');
+  chk('otra carrera de la misma persona sí se mueve', de(30, 'CA').join('|') === 'ramo sintetico i');
+  chk('no se borra ninguna fila', rows.length === nombres.length + 8);
   await db.exec(`alter table public.catalog_reports add column tocada boolean not null default false;
     create function public.marcar() returns trigger language plpgsql as $f$ begin new.tocada := true; return new; end $f$;
     create trigger marcar before update on public.catalog_reports for each row execute function public.marcar();`);
