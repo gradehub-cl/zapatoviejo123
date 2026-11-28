@@ -7059,7 +7059,52 @@ button.amigos-cifra:active{opacity:.55;}
 
 /* ─── Envío privado de programas PDF ──────────────────────────────────── */
 .programa-pdf-ficha{padding:0 20px;margin:10px 0 16px;font-family:var(--font-ui);}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin-top:8px;font-size:.8125rem;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
-.programa-pdf-form{font-family:var(--font-ui);}.programa-pdf-consentimiento{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.875rem;}.programa-pdf-consentimiento[hidden]{display:none;}.programa-pdf-form summary{min-height:44px;align-content:center;cursor:pointer;}.programa-pdf-consentimiento input{width:18px;height:18px;flex:none;}.programa-pdf-revision select{min-height:44px;}.programa-pdf-elegir{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;border:1px dashed var(--border2);border-radius:12px;color:var(--fg);cursor:pointer;margin:16px 0 8px;}.programa-pdf-elegir[hidden]{display:none;}.programa-pdf-elegir input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}.programa-pdf-elegir:focus-within{outline:2px solid var(--primary);outline-offset:2px;}.programa-pdf-archivo,.programa-pdf-privacidad{font-size:.875rem;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere;}.programa-pdf-campos{display:grid;grid-template-columns:1fr;gap:14px;margin:20px 0;}.programa-pdf-campos label,.programa-pdf-revision label{display:grid;gap:6px;font-size:.875rem;color:var(--fg);}.programa-pdf-campos small{color:var(--fg2);}.programa-pdf-form input[type=text],.programa-pdf-form input[type=number],.programa-pdf-form select,.programa-pdf-revision input[type=text],[data-programas-tenant]{width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font:inherit;}.programa-pdf-error{font-size:.875rem;color:var(--red);line-height:1.5;}.programas-pestanas{display:flex;gap:8px;margin-bottom:16px;}.programas-pestanas button[aria-selected=true]{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);}.programa-pdf-revision{padding:16px 0;border-bottom:1px solid var(--border);}.programa-pdf-revision p{font-size:.875rem;line-height:1.5;color:var(--fg2);}.programa-pdf-revision label{margin:12px 0;}.programa-pdf-acciones{display:flex;flex-wrap:wrap;gap:8px;}
+.programa-pdf-form,.programa-pdf-recibo{font-family:var(--font-ui);}
+.programa-pdf-ramo{margin:6px 0 12px;color:var(--fg2);font-size:.9375rem;line-height:1.45;overflow-wrap:anywhere;}
+.programa-pdf-form summary{min-height:44px;align-content:center;cursor:pointer;color:var(--fg2);font-size:.875rem;}
+.programa-pdf-elegir{position:relative;display:flex;align-items:center;gap:14px;min-height:76px;padding:14px;margin:10px 0 8px;border:1px dashed var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);cursor:pointer;}
+.programa-pdf-elegir:has(.programa-pdf-cambiar:not([hidden])){border-style:solid;}
+.programa-pdf-elegir input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}
+.programa-pdf-elegir:focus-within{outline:2px solid var(--primary);outline-offset:2px;}
+.programa-pdf-sello{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:color-mix(in srgb,var(--primary) 10%,var(--bg2));color:var(--fg);font-size:.75rem;font-weight:700;}
+.programa-pdf-eleccion{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere;}
+.programa-pdf-eleccion strong{font-size:.9375rem;font-weight:650;}
+.programa-pdf-eleccion small,.programa-pdf-cambiar{font-size:.8125rem;color:var(--fg2);}
+.programa-pdf-cambiar{flex:none;}
+.programa-pdf-form [hidden],
+.programa-pdf-form[data-enviando] :is(.programa-pdf-cambiar,[data-programa-datos],.programa-pdf-consentimiento,.programa-pdf-privacidad){display:none;}
+.programa-pdf-elegir:has(input:disabled){cursor:default;}
+.programa-pdf-form .modal-btns{justify-content:flex-end;}
+.programa-pdf-form .btn-cancel{flex:0 0 auto;min-width:44px;background:transparent;color:var(--fg2);}
+.programa-pdf-consentimiento{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0;color:var(--fg);font-size:.875rem;line-height:1.45;}
+.programa-pdf-consentimiento input{width:18px;height:18px;flex:none;}
+.programa-pdf-archivo,.programa-pdf-privacidad,.programa-pdf-error{margin:8px 0;font-size:.875rem;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere;}
+.programa-pdf-archivo:empty,.programa-pdf-error:empty{display:none;}
+.programa-pdf-error{color:var(--red);}
+.programa-pdf-progreso{--programa-duracion:380ms;}
+.programa-pdf-progreso:is([data-paso="comprobando"],[data-paso="subiendo"],[data-paso="confirmando"]){--programa-duracion:1100ms;}
+.programa-pdf-riel{position:relative;isolation:isolate;height:7px;margin:8px 0 12px;overflow:hidden;border-radius:10px;background:var(--border);}
+.programa-pdf-riel>span{position:absolute;inset:0;border-radius:inherit;background:var(--primary);transform:scaleX(var(--programa-avance,0));transform-origin:left;transition:transform var(--programa-duracion,380ms) cubic-bezier(.18,.7,.28,1);}
+.programa-pdf-progreso .programa-pdf-riel>span::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 36%,rgb(255 255 255 / .27) 50%,transparent 64%);animation:programa-pdf-brillo 2.1s ease-in-out infinite;}
+.programa-pdf-progreso[data-paso="aviso"] .programa-pdf-riel{display:none;}
+.programa-pdf-riel-activo>span{width:44%;transform:translateX(-100%);animation:programa-pdf-avanzando 2s ease-in-out infinite;}
+.programa-pdf-recibo{--programa-avance:1;}
+.programa-pdf-recibo .programa-pdf-sello{margin-bottom:12px;}
+.programa-pdf-recibo .programa-pdf-riel>span{animation:programa-pdf-recibido 280ms ease-out both;}
+.programa-pdf-actualizar{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;padding:0 4px;background:none;color:var(--fg2);font:550 .8125rem var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+@keyframes programa-pdf-brillo{from{transform:translateX(-100%);}to{transform:translateX(100%);}}
+@keyframes programa-pdf-avanzando{from{transform:translateX(-100%);}to{transform:translateX(235%);}}
+@keyframes programa-pdf-recibido{from{transform:scaleX(.92);}to{transform:scaleX(1);}}
+@media (prefers-reduced-motion:reduce){
+  .programa-pdf-riel>span,.programa-pdf-recibo .programa-pdf-riel>span,.programa-pdf-progreso .programa-pdf-riel>span::after{animation:none;transition:none;}
+  .programa-pdf-riel-activo>span{transform:translateX(62%);}
+}
+.programa-pdf-campos{display:grid;grid-template-columns:1fr;gap:14px;margin:8px 0 16px;}
+.programa-pdf-campos label,.programa-pdf-revision label{display:grid;gap:6px;font-size:.875rem;color:var(--fg);}
+.programa-pdf-campos small{color:var(--fg2);}
+.programa-pdf-form input[type=text],.programa-pdf-form input[type=number],.programa-pdf-form select,.programa-pdf-revision input[type=text],[data-programas-tenant]{width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font:inherit;}
+.programa-pdf-revision select{min-height:44px;}
+.programas-pestanas{display:flex;gap:8px;margin-bottom:16px;}.programas-pestanas button[aria-selected=true]{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);}.programa-pdf-revision{padding:16px 0;border-bottom:1px solid var(--border);}.programa-pdf-revision p{font-size:.875rem;line-height:1.5;color:var(--fg2);}.programa-pdf-revision label{margin:12px 0;}.programa-pdf-acciones{display:flex;flex-wrap:wrap;gap:8px;}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
