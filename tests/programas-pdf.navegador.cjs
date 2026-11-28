@@ -127,6 +127,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  }
  // Canvas usa solo el puente nativo. La subida sigue esperando confirmación.
  await cdp('Emulation.setDeviceMetricsOverride',{width:375,height:1000,deviceScaleFactor:1,mobile:true});
+ await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-color-scheme',value:'light'}]});
  await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});
  await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);
  const documento=fs.readFileSync('.cache/programa-sintetico.pdf').toString('base64');
