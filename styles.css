@@ -6565,7 +6565,8 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
    Lista agrupada (HIG: Lists and tables). Filas de 52 px, una línea fina entre
    ellas y el mismo trazo de íconos que Ajustes. Sin color de semáforo: acá no
    hay notas. */
-#perfil-body{max-width:680px;padding:8px 20px 32px;font-family:var(--font-ui);color:var(--fg);}
+#perfil-body{--perfil-separacion:clamp(24px,4cqi,56px);max-inline-size:72rem;margin-inline:auto;padding:8px 20px 32px;container:perfil / inline-size;font-family:var(--font-ui);color:var(--fg);}
+.perfil-grupos{display:flow-root;}
 .perfil-cabecera{display:flex;align-items:center;gap:16px;width:100%;min-height:88px;padding:20px 0 12px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .perfil-avatar{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:1px solid var(--border2);background:var(--card);font-size:1.375rem;font-weight:600;letter-spacing:-.02em;}
 .perfil-quien{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;}
@@ -6591,6 +6592,11 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .perfil-cabecera:focus-visible,.perfil-fila:focus-visible,.perfil-salir:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .perfil-salir{display:block;width:100%;min-height:48px;margin-top:32px;border:1px solid var(--border2);background:var(--card);color:var(--red);font:600 1rem var(--font-ui);cursor:pointer;}
 .perfil-pie{margin:24px 0 0;text-align:center;font-size:.8125rem;color:var(--fg3);}
+@container perfil (min-width:40em){
+  .perfil-grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:var(--perfil-separacion);}
+  #perfil-body :is(.perfil-cabecera,.perfil-buscar){max-inline-size:calc((100% - var(--perfil-separacion)) / 2);}
+  .perfil-salir{width:auto;padding-inline:20px;}
+}
 /* ─── Acceso con Apple: arte oficial, contraste independiente del acento ─── */
 #screen-auth .oauth-btn{min-height:48px;}
 #screen-auth #btn-apple{height:48px;padding:0;background:#000;color:#fff;border:0;margin-bottom:10px;overflow:hidden;}
