@@ -70,7 +70,11 @@ run(`S.tenant='uc';S.carrera='Carrera de prueba';currentUser={id:'u1'};
 
   // Aviso real: se marca en el JSON privado antes de abrir, no pide decidir.
   run('openModal=()=>{};_suspenderAportePautas=true;informarAportePauta()');
-  check('el aviso tiene Entendido y no pide compartir',run('S.avisoAportePautaVisto===true')&&nodo.innerHTML.includes('Entendido')&&!nodo.innerHTML.includes('Revisar antes'));
+  check('el aviso tiene Entendido y No compartir',run('S.avisoAportePautaVisto===true')&&nodo.innerHTML.includes('Entendido')&&nodo.innerHTML.includes('No compartir'));
+  check('el aporte espera la respuesta del aviso',run('_aportePautasTimer')===null);
+  run('responderAvisoAportePauta(false)');
+  check('No compartir apaga el aporte',run('S.aportarPautasAutomaticamente')===false);
+  run('S.aportarPautasAutomaticamente=true');
   nodo.innerHTML='otra hoja';run('informarAportePauta()');
   check('no se repite después de cerrar',nodo.innerHTML==='otra hoja');
   const copia=run('JSON.stringify(S)');run('S=normalize('+copia+');informarAportePauta()');

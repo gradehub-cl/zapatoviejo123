@@ -612,11 +612,19 @@ function informarAportePauta(){
   if(S.avisoAportePautaVisto===true||S.aportarPautasAutomaticamente===false||esCuentaProfesor())return;
   // Se recuerda al mostrar, también si se cierra con Escape o fuera de la hoja.
   S.avisoAportePautaVisto=true;save();
+  // El aporte espera la respuesta: «No compartir» no puede llegar tarde (#1376).
+  // Cerrar sin responder lo deja como estaba: se envía en el próximo guardado.
+  clearTimeout(_aportePautasTimer);_aportePautasTimer=null;
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Tus ponderaciones ayudan a tus compañeros</div>
-    <p class="settings-help">Tus programas se suman en forma anónima para ayudar a tus compañeros. Nunca se comparten tus notas. Puedes desactivarlo en Ajustes.</p>
-    <div class="modal-btns"><button type="button" class="btn-confirm" onclick="closeModal()">Entendido</button></div>`;
+    <p class="settings-help">Tus programas se suman en forma anónima para ayudar a tus compañeros. Nunca se comparten tus notas. Puedes cambiarlo cuando quieras en Ajustes.</p>
+    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="responderAvisoAportePauta(false)">No compartir</button><button type="button" class="btn-confirm" onclick="responderAvisoAportePauta(true)">Entendido</button></div>`;
   openModal();
+}
+function responderAvisoAportePauta(compartir){
+  closeModal();
+  if(compartir)aportarPautasAlCatalogo().catch(()=>{});
+  else cambiarCompartirPautas(false);
 }
 // Un grupo de casillas vacío se dibuja cerrado (render-main.js), y eso está
 // bien para una pauta del catálogo con muchos grupos. Pero quien acaba de
