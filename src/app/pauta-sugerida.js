@@ -140,8 +140,10 @@ async function leerPautaSugerida(ctx,r,cons,salida){
       leidas.filas.reduce((s,f)=>s+(Number.isSafeInteger(f?.respaldos)&&f.respaldos>0?f.respaldos:0),0),r):null;
     const opciones=dists.map(d=>{
       const o=opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
+      // `mio` también marca a los de tu sección: es «tu profe» solo si alguno
+      // calza sin ser de tu sección; si no, es «tu sección».
       return o&&{...o,secciones:d.secciones,profesores:d.profesores,
-        tuya:d.mios>0?'profe':d.mismaSeccion>0?'seccion':null};
+        tuya:d.mios>d.mismaSeccion?'profe':d.mismaSeccion>0?'seccion':null};
     }).filter(Boolean);
     const descartada=r.pautaSugerida?.descartada||0;
     if(!ramoNoCoordinado(r)){
