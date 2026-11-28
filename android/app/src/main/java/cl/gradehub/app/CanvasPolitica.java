@@ -22,6 +22,12 @@ final class CanvasPolitica {
     static final String API = "https://" + HOST + "/api/v1/";
     static final int BYTES = 2 * 1024 * 1024;
     static final int BYTES_ARCHIVO = 15 * 1024 * 1024;
+    static final int BYTES_PDF_ORIGINAL = 10 * 1024 * 1024;
+
+    static boolean pdfOriginalValido(byte[] datos) {
+        return datos.length >= 5 && datos.length <= BYTES_PDF_ORIGINAL &&
+            datos[0] == '%' && datos[1] == 'P' && datos[2] == 'D' && datos[3] == 'F' && datos[4] == '-';
+    }
     static final int TEXTO_MAX = 60_000;
     // Docentes y anuncios: pocas páginas y cada una con sus filtros cerrados.
     static final int PAGINAS_FILTRADAS = 3;

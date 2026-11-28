@@ -145,4 +145,13 @@ public class CanvasPoliticaTest {
         assertEquals("Evaluación", CanvasDocumentos.textoDocx(datos.toByteArray()));
         assertEquals("", CanvasDocumentos.textoDocx(new byte[0]));
     }
+    @Test
+    public void pdfOriginalRequiereCabeceraYRespetaLimite() {
+        byte[] cabecera = new byte[]{'%', 'P', 'D', 'F', '-'};
+        org.junit.Assert.assertTrue(CanvasPolitica.pdfOriginalValido(cabecera));
+        org.junit.Assert.assertFalse(CanvasPolitica.pdfOriginalValido(new byte[]{'<', 'h', 't', 'm', 'l'}));
+        byte[] excedido = new byte[CanvasPolitica.BYTES_PDF_ORIGINAL + 1];
+        System.arraycopy(cabecera, 0, excedido, 0, cabecera.length);
+        org.junit.Assert.assertFalse(CanvasPolitica.pdfOriginalValido(excedido));
+    }
 }

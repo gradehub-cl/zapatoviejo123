@@ -1,5 +1,7 @@
 package cl.gradehub.app;
 
+import android.util.Base64;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -48,7 +50,7 @@ public final class GradeHubCanvas extends Plugin {
         String cuenta = cuenta(call);
         if (cuenta == null) return;
         try {
-            call.resolve(new JSObject().put("conectado", tokens.leer(cuenta) != null));
+            call.resolve(new JSObject().put("conectado", tokens.leer(cuenta) != null).put("pdfOriginal", true));
         } catch (Exception e) {
             call.reject("No pudimos revisar la conexión de Canvas en este teléfono.");
         }
@@ -187,6 +189,8 @@ public final class GradeHubCanvas extends Plugin {
             call.reject("Ese archivo no es válido.");
             return;
         }
+        boolean pdfOriginal = Boolean.TRUE.equals(call.getBoolean("pdfOriginal"));
+        int limite = pdfOriginal ? CanvasPolitica.BYTES_PDF_ORIGINAL : CanvasPolitica.BYTES_ARCHIVO;
         consultar(call, cuenta, lectura -> {
             JSONObject ficha;
             try {
@@ -197,22 +201,35 @@ public final class GradeHubCanvas extends Plugin {
             String nombre = CanvasPolitica.cadena(ficha, "display_name");
             String tipo = CanvasPolitica.tipoArchivo(nombre, CanvasPolitica.cadena(ficha, "content-type"));
             if (tipo == null) throw new ErrorLectura("Ese archivo no es PDF, Word ni texto.");
+            if (pdfOriginal && (!"pdf".equals(tipo) || ficha.optLong("id", 0L) != archivo)) {
+                throw new ErrorLectura("El archivo no corresponde a un PDF del curso.");
+            }
             Object tamano = ficha.opt("size");
-            if (CanvasPolitica.entero(tamano) && ((Number) tamano).longValue() > CanvasPolitica.BYTES_ARCHIVO) {
+            if (CanvasPolitica.entero(tamano) && ((Number) tamano).longValue() > limite) {
                 throw new ErrorLectura("El archivo es demasiado grande.");
             }
             URI url;
             try {
                 url = URI.create(CanvasPolitica.cadena(ficha, "url"));
-                if (!CanvasPolitica.descargaValida(url)) throw new IllegalArgumentException();
+                if (!CanvasPolitica.descargaValida(url) ||
+                    (pdfOriginal && !url.getPath().endsWith("/files/" + archivo + "/download"))) {
+                    throw new IllegalArgumentException();
+                }
             } catch (IllegalArgumentException error) {
                 throw new ErrorLectura("Canvas no entregó el archivo.");
             }
             byte[] datos;
             try {
-                datos = HTTP.descargar(url, lectura.token);
+                datos = HTTP.descargar(url, lectura.token, limite);
             } catch (IOException | IllegalArgumentException error) {
                 throw new ErrorLectura("No pudimos descargar el archivo de Canvas.");
+            }
+            if (pdfOriginal) {
+                if (!CanvasPolitica.pdfOriginalValido(datos)) {
+                    throw new ErrorLectura("No pudimos comprobar el PDF de Canvas.");
+                }
+                return new JSObject().put("nombre", CanvasPolitica.prefijo(nombre, 200))
+                    .put("tipo", "pdf").put("base64", Base64.encodeToString(datos, Base64.NO_WRAP));
             }
             String texto = CanvasDocumentos.texto(getContext(), datos, tipo);
             return JSObject.fromJSONObject(CanvasPolitica.recortarTexto(texto))
