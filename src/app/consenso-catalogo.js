@@ -136,10 +136,11 @@ function consensoAlAgregar(r){
 }
 
 // Lo aportado antes del 2026-10-05 quedó guardado con la huella de entonces,
-// que contaba los conectores. Sin aceptar las dos, cada ramo que recibió una
-// pauta del consenso con un "de" en un nombre se reenviaría como voto propio.
+// que contaba los conectores, y lo de antes del 2026-11-28 distinguía «Solemne
+// I» de «Solemne 1». Sin aceptarlas todas, cada ramo que recibió una pauta del
+// consenso con un "de" o un romano en un nombre se reenviaría como voto propio.
 function yaAportada(r,est){
-  return !!r.consensoAportado&&(r.consensoAportado===huellaEstructura(est)||r.consensoAportado===huellaEstructura(est,true));
+  return !!r.consensoAportado&&huellasPosibles(est).includes(r.consensoAportado);
 }
 function esListaSinCantidad(c){
   return !!c&&c.directNota===false&&!(Number.isInteger(c.slots)&&c.slots>1)&&Number(c.peso)>0;

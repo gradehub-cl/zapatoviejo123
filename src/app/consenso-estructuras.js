@@ -2,13 +2,13 @@ function ramoKey(nombre,tenant,carrera,sigla){
   // Dos carreras que le dicen distinto al mismo ramo tienen que dar la misma
   // clave, o sus reportes no se juntan nunca y el consenso no llega a tres.
   nombre=sinonimoDe(nombre,tenant)||nombre;
-  if(tenant!=='uc')return normName(nombre);
+  if(tenant!=='uc')return normRamo(nombre);
   if(typeof sigla==='string'&&sigla.trim())return sigla.trim().toUpperCase();
   const directa=siglaUC(nombre,carrera);if(directa)return directa;
   const credito=Object.keys(CREDITOS_UC||{}).find(n=>normName(n)===normName(nombre));
   if(credito&&CREDITOS_UC[credito]&&CREDITOS_UC[credito][1])return CREDITOS_UC[credito][1];
   const completa=cursoUcCompleto(nombre,null);
-  return (completa&&completa[0])||normName(nombre);
+  return (completa&&completa[0])||normRamo(nombre);
 }
 function origenActual(nombre,sigla){return {tenant:S.tenant,carrera:S.carrera,ramoKey:ramoKey(nombre,S.tenant,S.carrera,sigla)};}
 
@@ -100,15 +100,26 @@ function estructuraParaConsenso(est){
 // 27 reportes UC dec\u00edan "I1/I2/I3" con los pesos del programa oficial y
 // contaban como otra pauta: confirmaban el cat\u00e1logo y part\u00edan el consenso.
 // No se abrevian T ni S: "T1" es Tarea o Taller seg\u00fan el ramo.
+//
+// Romanos (2026-11-28): un romano final I\u2013X despu\u00e9s de una palabra es su n\u00famero,
+// "Solemne II" = "Solemne 2". Va antes de las abreviaturas para que "P I" sea
+// "Prueba 1"; "I1" no cambia porque no termina en romano.
+//
+// `regla` elige con cu\u00e1l se calcula. Sin nada, la vigente. Las anteriores solo
+// reconocen lo que ya se guard\u00f3 con ellas (ver huellasPosibles): `true` es la de
+// antes del 2026-10-05, con conectores y sin abreviaturas; 'sinRomanos', la del
+// 2026-11-21.
 function singularHuella(p){
   if(!/^[a-z]{4,}$/.test(p))return p;
   return p.replace(/zz/g,'z').replace(/s$/,'').replace(/([lrndjz])e$/,'$1');
 }
 const CONECTORES_HUELLA=new Set(['de','del','la','las','el','los','y','e','en']);
 const ABREVIATURAS_HUELLA={i:'interrogacion',p:'prueba',c:'control'};
-function nombreHuella(nombre,conConectores){
+function nombreHuella(nombre,regla){
+  const conConectores=regla===true;
   let t=normName(nombre).replace(/\s+/g,' ')
     .replace(/([a-z])(?=\d)|(\d)(?=[a-z])/g,'$& ');
+  if(!regla)t=t.replace(/([a-z]) (i|ii|iii|iv|v|vi|vii|viii|ix|x)$/,(m,a,r)=>a+' '+ROMANOS_BUSQUEDA[r]);
   // La regla anterior no las conoc\u00eda: sigue igual para reconocer lo ya enviado.
   if(!conConectores)t=t.replace(/(^| )([ipc])(?= \d)/g,(m,a,l)=>a+ABREVIATURAS_HUELLA[l])
     .replace(/(^| )lab(?= |$)/g,'$1laboratorio');
@@ -141,16 +152,20 @@ function agruparNumeradasHuella(filas){
   });
   return filas.filter(f=>!fuera.has(f)).concat(grupos);
 }
-function huellaEstructura(est,conConectores){
+function huellaEstructura(est,regla){
   // Las filas en 0% no son parte de la pauta (#272). Los reportes anteriores a
   // ese arreglo las traen guardadas, y el servidor también las descarta.
-  const filas=(est||[]).filter(e=>Number(e.peso)>0).map(e=>({clave:nombreHuella(e.nombre,conConectores),peso:Number(e.peso),
+  const filas=(est||[]).filter(e=>Number(e.peso)>0).map(e=>({clave:nombreHuella(e.nombre,regla),peso:Number(e.peso),
     slots:Number(e.slots)||1,min:e.min||0,cap:e.cap||0}));
   // sort() sin comparador ordena por c\u00f3digo, igual en todos los dispositivos y
   // igual que `collate "C"` en el servidor.
   return agruparNumeradasHuella(filas)
     .map(f=>[f.clave,f.peso,f.slots,f.min,f.cap].join('~')).sort().join('|');
 }
+// Una huella guardada en el dispositivo (consensoAportado, consensoDescartado,
+// el voto de una pauta sugerida) se calcul\u00f3 con la regla de su d\u00eda. Sin aceptar
+// las anteriores, la pauta recibida del consenso se reenviar\u00eda como voto propio.
+function huellasPosibles(est){return [undefined,'sinRomanos',true].map(regla=>huellaEstructura(est,regla));}
 
 // El reporte tiene su propio borrador: corregir lo que se envía al catálogo no
 // puede cambiar la pauta, las notas ni los promedios guardados del estudiante.
