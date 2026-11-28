@@ -241,7 +241,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  for(const pagina of paginas.filter(p=>p.compartible)){
    dibujado.length=0;await ctx.imagenWrapped(pagina);
    assert.doesNotMatch(dibujado.join(' '),/@|Apellido|I3 de/);
-   assert.ok(dibujado.includes(pagina.compartible[0]));
+   assert.ok(dibujado.includes(pagina.hoja?'HOJA DE RESPUESTAS':pagina.compartible[0]));
  }
  assert.equal(writes.length,0,'revisar Wrapped no escribe notas ni gradehub_v1');
  // Esta regresión se complementa con getAnimations y tamaños reales en Chrome.

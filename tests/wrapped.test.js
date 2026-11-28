@@ -36,7 +36,12 @@ chk('con un ramo no se repite como "el que más costó"',run('datosWrapped(__uno
 
 const final=run('slidesWrapped(datosWrapped(__ramos),{uni:{total:11,mejorQue:70}},"2026-2")').pop();
 chk('la tarjeta para compartir no nombra el ramo que más costó',!JSON.stringify(final).includes('Conta'));
-chk('la tarjeta omite nombres, notas individuales y comparaciones',!JSON.stringify(final).includes('Micro')&&!JSON.stringify(final).includes('Mejor nota')&&!JSON.stringify(final).includes('70%'));
+// La hoja completa (#1409): el ramo estrella aprobado y la mejor nota sin su
+// ramo; ni evaluaciones ni comparaciones.
+chk('la hoja nombra solo el ramo estrella y la mejor nota, sin comparaciones',final.hoja.estrella==='Micro'&&final.hoja.mejor==='6,5'&&!JSON.stringify(final).includes('Solemne')&&!JSON.stringify(final).includes('70%'));
+ctx.__malos=[ramo('Física',[['Solemne 1',50,[3.5]],['Solemne 2',50,[3.6]]]),ramo('Química',[['Solemne 1',50,[3.0]],['Solemne 2',50,[3.2]]])];
+const finalMalo=run('slidesWrapped(datosWrapped(__malos),null,"2026-2")').pop();
+chk('un ramo reprobado nunca es estrella ni su nota la mejor',!JSON.stringify(finalMalo).includes('Física')&&finalMalo.hoja===null);
 
 ctx.__ramos[0].nombre='<img src=x onerror=alert(1)>';
 chk('los nombres se escapan',!run('JSON.stringify(slidesWrapped(datosWrapped(__ramos),null,"x"))').includes('<img'));
