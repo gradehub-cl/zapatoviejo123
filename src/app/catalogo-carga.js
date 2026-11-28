@@ -56,11 +56,12 @@ function mallasExtraDe(tenant){
   if(tenant==='ucn'&&typeof MALLAS_UCN_EXTRA!=='undefined')return MALLAS_UCN_EXTRA;
   if(tenant==='pucv'&&typeof MALLAS_PUCV_EXTRA!=='undefined')return MALLAS_PUCV_EXTRA;
   if(tenant==='uach'&&typeof MALLAS_UACH_EXTRA!=='undefined')return MALLAS_UACH_EXTRA;
+  if(tenant==='udp'&&typeof MALLAS_UDP_EXTRA!=='undefined')return MALLAS_UDP_EXTRA;
   return null;
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js'};
 
 // Las mallas extra de UC y UAI se traen cuando se necesitan y no en cada carga:
 // meterlas en data.js habría cobrado ese peso a todo el mundo, incluida la gente

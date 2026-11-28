@@ -36,8 +36,13 @@ const recado=async(tenant='uc',p)=>(await q('select * from wrapped_recado($1,$2)
   assert.equal(r.hay_videos,true);assert.equal(r.calificaciones,2);
   assert.equal(r.profesor,'Profe Sintético Uno','gana el de más estrellas');assert.equal(r.archivo,'uc/uno.mp4');
   assert.equal(r.poster,'uc/uno.jpg');assert.equal(r.subtitulos,'uc/uno.vtt');assert.equal(r.ramo_clave,'tst101');
+  assert.deepEqual(r.ramos,['tst101'],'solo los ramos de ese profe');
+  // Otro ramo en que la misma cuenta informó al mismo profe, sin calificarlo.
+  await raiz();await q('insert into profesor_aportes(user_id,tenant,ramo_clave,seccion,periodo,nombre) values($1,$2,$3,$4,$5,$6)',[u(1),'uc','tst104',1,periodo,'Profe Sintético Uno']);
+  await soy(1);r=await recado('uc',periodo);
+  assert.deepEqual(r.ramos,['tst101','tst104'],'todos sus ramos con ese profe');assert.equal(r.calificaciones,2);
   await soy(2);r=await recado('uc',periodo);
-  assert.equal(r.calificaciones,1);assert.equal(r.archivo,null,'con 3 estrellas no hay recado');
+  assert.equal(r.calificaciones,1);assert.equal(r.archivo,null,'con 3 estrellas no hay recado');assert.equal(r.ramos,null);
   await soy(3);r=await recado('uc',periodo);
   assert.equal(r.calificaciones,0,'quien no calificó lo sabe');assert.equal(r.hay_videos,true);assert.equal(r.archivo,null);
   await soy(4);r=await recado('uc',periodo);

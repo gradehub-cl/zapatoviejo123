@@ -14,17 +14,19 @@ function copiarPautaSugerida(d){
   return aceptada||descartada?{...(aceptada?{aceptada}:{}),...(descartada?{descartada}:{})}:null;
 }
 
-// De dónde salió una sugerencia que no reportaron estudiantes: el programa de
-// unas secciones o el catálogo (distribuciones-pauta.js). Campo opcional: sin
-// él, la pauta es reportada, como siempre.
+// De dónde salió una sugerencia que no es un reporte cualquiera: el programa
+// de unas secciones, el catálogo (distribuciones-pauta.js) o, cargada sola,
+// los estudiantes de tu sección o tu profe (distribucionDeMiCurso). Campo
+// opcional: sin él, la pauta es reportada, como siempre.
 function copiarFuenteSugerida(a){
-  if(a?.fuente==='catalogo')return {fuente:'catalogo'};
+  if(a?.fuente==='catalogo'||a?.fuente==='seccion'||a?.fuente==='profe')return {fuente:a.fuente};
   const secciones=Array.isArray(a?.secciones)?a.secciones.filter(n=>Number.isInteger(n)&&n>=1&&n<=999).slice(0,20):[];
   return a?.fuente==='programa'&&secciones.length?{fuente:'programa',secciones}:{};
 }
 function textoReferenciaSugerida(o){
   if(o?.fuente==='catalogo')return 'Ponderaciones publicadas para este ramo; pueden no ser las de tu sección';
   if(o?.fuente==='programa')return `Programa oficial de la${o.secciones.length>1?'s secciones':' sección'} ${listaY(o.secciones.map(String))}`;
+  if(o?.fuente==='seccion'||o?.fuente==='profe')return `Ponderaciones según ${o.respaldos} estudiantes de tu ${o.fuente==='profe'?'profe':'sección'}`;
   return '';
 }
 function textoProcedenciaSugerida(a){return textoReferenciaSugerida(a)||textoPautaSugerida(a.respaldos);}
@@ -112,11 +114,32 @@ function opcionesDeConsensoNoCoordinado(r,cons){
 // mismos umbrales que el consenso: tres personas o más y al menos el 60% de
 // quienes reportaron el ramo (catalog_consensus_periodo). Sin empate, sin
 // haberla descartado («Ahora no») y solo en ramos coordinados: en uno no
-// coordinado describe la pauta de un profesor. Las demás garantías las pone
-// aceptarPautaSugeridaEnRamo: ramo vacío, sin programa oficial ni pendiente.
+// coordinado describe la pauta de un profesor (ahí decide distribucionDeMiCurso).
+// Las demás garantías las pone aceptarPautaSugeridaEnRamo: ramo vacío, sin
+// programa oficial ni pendiente.
 // `total` cuenta personas, no distribuciones: también las que no calzan.
 function distribucionAutomatica(dists,total,r){
-  if(!ramoCoordinado(r))return null;
+  return ramoCoordinado(r)?distribucionRespaldada(dists,total,r):null;
+}
+function personasQueReportaron(filas){
+  return filas.reduce((s,f)=>s+(Number.isSafeInteger(f?.respaldos)&&f.respaldos>0?f.respaldos:0),0);
+}
+// Ramo no coordinado (decisión de Martín, 2026-11-28): la misma regla, pero
+// contando solo a quienes comparten sección o profesor con la persona. Son las
+// filas `mio` de pautas_sugeridas, que trae una fila vigente por persona. Nunca
+// se mezclan secciones: los nombres, las casillas y el 60% salen solo de esas
+// filas. Sin sección ni profe conocido no hay filas `mio` y nada entra solo.
+// Más estricto que el caso coordinado en dos cosas: cualquier «Ahora no» en el
+// ramo la deja como sugerencia, y si tu sección tiene programa oficial manda él.
+const FILAS_MAX_PAUTAS_SUGERIDAS=80; // el `limit` de la RPC: con el tope, el total puede venir cortado
+function distribucionDeMiCurso(filas,seccion,r){
+  if(!ramoNoCoordinado(r)||r.pautaSugerida?.descartada||filas.length>=FILAS_MAX_PAUTAS_SUGERIDAS)return null;
+  if(opcionesReferencia(r).some(o=>o.tuya==='programa'))return null;
+  const mias=filas.filter(f=>f?.mio===true),dists=agruparDistribuciones(mias,seccion);
+  const o=distribucionRespaldada(dists,personasQueReportaron(mias),r);
+  return o&&{...o,fuente:dists[0].mismaSeccion===o.respaldos?'seccion':'profe'};
+}
+function distribucionRespaldada(dists,total,r){
   const [d,otra]=dists||[];
   if(!d||!Number.isSafeInteger(total)||d.respaldos<CONSENSO_AUTO||d.respaldos*5<total*3)return null;
   if(otra&&otra.respaldos===d.respaldos)return null;
@@ -136,12 +159,14 @@ async function leerPautaSugerida(ctx,r,cons,salida){
     const dists=agruparDistribuciones([...leidas.filas,...extras],ctx.seccion);
     if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists);
     // Solo con las filas completas se sabe cuántas personas reportaron.
-    if(salida)salida.automatica=leidas.completas?distribucionAutomatica(dists,
-      leidas.filas.reduce((s,f)=>s+(Number.isSafeInteger(f?.respaldos)&&f.respaldos>0?f.respaldos:0),0),r):null;
+    if(salida)salida.automatica=!leidas.completas?null:
+      distribucionAutomatica(dists,personasQueReportaron(leidas.filas),r)||distribucionDeMiCurso(leidas.filas,ctx.seccion,r);
     const opciones=dists.map(d=>{
       const o=opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
+      // `mio` también marca a los de tu sección: es «tu profe» solo si alguno
+      // calza sin ser de tu sección; si no, es «tu sección».
       return o&&{...o,secciones:d.secciones,profesores:d.profesores,
-        tuya:d.mios>0?'profe':d.mismaSeccion>0?'seccion':null};
+        tuya:d.mios>d.mismaSeccion?'profe':d.mismaSeccion>0?'seccion':null};
     }).filter(Boolean);
     const descartada=r.pautaSugerida?.descartada||0;
     if(!ramoNoCoordinado(r)){
@@ -258,7 +283,8 @@ async function pintarPautaSugerida(r,el){
   if(!vigente())return;
   if(ponerConsensoEnRamo(r,cons||[])){save();renderRamo();return;}
   // Sin tres iguales letra por letra, la distribución que los junta por pesos
-  // y nombres parecidos entra sola si cumple lo mismo (distribucionAutomatica).
+  // y nombres parecidos entra sola si cumple lo mismo (distribucionAutomatica);
+  // en un ramo no coordinado, solo la de tu sección o tu profe (distribucionDeMiCurso).
   // Queda como una sugerencia aceptada: la ficha dice de dónde salió y, si se
   // forma el consenso exacto, pasa a contarse como tal.
   if(salida.automatica&&aceptarPautaSugeridaEnRamo(r,salida.automatica,ctx)){
