@@ -18,6 +18,7 @@ function textoEximicionRegla(e){
   const regla=e.regla,examen=regla.etiqueta||regla.evaluacion||(regla.evaluaciones||[]).join(' y ');
   let condicion=`Te eximes de ${examen} con ${numeroRegla(regla.min)} de presentación`;
   if(Number.isInteger(regla.maxInasistencias))condicion+=` y hasta ${regla.maxInasistencias} faltas`;
+  if(Number.isFinite(regla.asistencia))condicion+=` y ${numeroRegla(regla.asistencia)} % de asistencia`;
   if(regla.minimos?.length)condicion+=' y cumpliendo los mínimos de cada grupo';
   let estado=e.activa?'estás eximido':e.puedeConfirmar?'puedes confirmar la eximición en la ficha'
     :e.razon==='examen_rendido'?'se conserva la nota de examen que ingresaste'
@@ -42,7 +43,7 @@ function modeloReglasRamo(r){
   const def=definicionPresetDelRamo(r),fuente=fuenteReglasRamo(r,def),reglas=[];
   const agregar=(titulo,simple,citas=[],origen=fuente,aviso='')=>reglas.push({titulo,simple,citas,fuente:origen,aviso});
   const ex=estadoEximicion(r);
-  if(ex)agregar('Eximición',textoEximicionRegla(ex),typeof ex.regla.ayuda==='string'?[ex.regla.ayuda]:[],fuente,ex.activa&&Number.isFinite(ex.notaExamen)?`El examen conserva su peso y vale ${nf(ex.notaExamen)}, la mayor nota previa.`:'');
+  if(ex)agregar('Eximición',textoEximicionRegla(ex),typeof ex.regla.ayuda==='string'?[ex.regla.ayuda]:[],ex.regla.origen==='editor'?'De tus ponderaciones':fuente,ex.activa&&Number.isFinite(ex.notaExamen)?`El examen conserva su peso y vale ${nf(ex.notaExamen)}, la mayor nota previa.`:'');
   const activas=gatesActivas(r);
   (r.gates||[]).filter(g=>['min_grade_required','group_min'].includes(g.type)).forEach(g=>{
     const cats=(g.catIds||[g.catId]).map(id=>r.categorias.find(c=>c.id===id)).filter(Boolean);
@@ -72,7 +73,19 @@ function modeloReglasRamo(r){
   const canvas=copiarProgramaCanvas(r.programaCanvas);
   if(canvas){
     const origen=canvas.archivo?`De “${canvas.archivo}” en Canvas`:'Del programa escrito en Canvas';
+    const filas=r.categorias.map(c=>({nombre:c.nombre,cantidad:c.slots}));
     canvas.citas.forEach(c=>{
+      const p=GH_PROGRAMA_PAUTA.reglasDeEvaluacion([c],filas).propuestas[0];
+      const cat=p&&r.categorias.find(cat=>cat.nombre===p.nombre);
+      const coincide=cat&&(p.tipo==='descarte'&&cat.descarteOrigen==='canvas'&&cat.dropLowest?.count===p.count||
+        ['grupo','minimo'].includes(p.tipo)&&r.gates?.some(g=>g.ayuda===c&&g.min===p.min&&g.cap===p.cap)||
+        p.tipo==='eximicion'&&ex?.regla.ayuda===c||p.tipo==='reemplazo'&&citaReemplazoCanvas(r)===c);
+      if(coincide){
+        const fila=reglas.find(f=>f.citas.includes(c)||p.tipo==='descarte'&&f.titulo===p.nombre&&f.simple.includes('más bajas'));
+        if(fila){fila.citas=[c];fila.fuente=origen;}
+        else agregar('Regla del programa',descripcionReglaCanvas(p),[c],origen);
+        return;
+      }
       const tipo=/exim/i.test(c)?'Eximición':/asisten|falta/i.test(c)?'Asistencia':/mínim|minim|tope/i.test(c)?'Mínimo o tope':'Condición del programa';
       agregar(tipo,`${tipo} por revisar: importar el programa no aplica esta condición al promedio.`,[c],origen,'Texto leído de Canvas. Revisa sus condiciones con el curso.');
     });

@@ -26,6 +26,8 @@ func comprobarCasosCompartidos(_ nombre: String) throws {
     }
     verificar("urls") { CanvasPolitica.urlValida(URL(string: texto($0, "url"))!, ruta: texto($0, "ruta")) }
     verificar("paginasAnuncios") { CanvasPolitica.paginaAnunciosValida(URL(string: texto($0, "url"))!, ruta: texto($0, "ruta")) }
+    verificar("paginasDocentes") { CanvasPolitica.paginaDocentesValida(URL(string: texto($0, "url"))!, ruta: texto($0, "ruta")) }
+    for caso in casos["limitesPaginas"]! { assert(CanvasPolitica.limitePaginas(texto(caso, "ruta")) == caso["limite"] as! Int, "\(caso)") }
     verificar("descargas") { CanvasPolitica.descargaValida(URL(string: texto($0, "url"))!) }
     verificar("redirecciones") { CanvasPolitica.redireccionValida(URL(string: texto($0, "url"))!) }
     for caso in casos["proyecciones"]! {
@@ -37,6 +39,7 @@ func comprobarCasosCompartidos(_ nombre: String) throws {
         case "grupos": actual = CanvasPolitica.proyectarGrupos(entrada)
         case "eventos": actual = CanvasPolitica.proyectarEventos(entrada)
         case "anuncios": actual = CanvasPolitica.proyectarAnuncios(entrada)
+        case "docentes": actual = CanvasPolitica.proyectarDocentes(entrada, curso: caso["curso"] as! Int)
         case "tareas": actual = CanvasPolitica.agregarGrupos(entrada, grupos: caso["grupos"] as! [[String: Any]])
         case "programa": actual = CanvasPolitica.proyectarPrograma(caso["entrada"] as! [String: Any])
         case "archivos": actual = CanvasPolitica.proyectarArchivos(archivos: entrada, modulos: caso["modulos"] as! [[String: Any]])

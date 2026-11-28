@@ -24,7 +24,7 @@ assert(swift.includes('CanvasPolitica.descargaValida(url)')&&swift.includes('Can
  assert(lectura.length>100&&!lectura.includes('borrarToken'),'un 401 de archivos (curso que los esconde) nunca borra el token');}
 assert(swift.includes('static func borrarSiVencio')&&!/codigo == 401 && Self\.leerToken\(cuenta\) == token \{ Self\.borrarToken/.test(swift),'el token se borra solo si Canvas tampoco lo acepta para users/self');
 assert(/case "pdf": contenido = Self\.textoPdf/.test(swift)&&swift.includes('CanvasPolitica.recortarTexto(contenido)'),'a la web llega solo texto recortado');
-for(const f of ['proyectarCursos','proyectarGrupos','proyectarEventos','proyectarPrograma','proyectarAnuncios'])assert(swift.includes('CanvasPolitica.'+f),'cada respuesta se recorta: '+f);
+for(const f of ['proyectarCursos','proyectarGrupos','proyectarEventos','proyectarPrograma','proyectarDocentes','proyectarAnuncios'])assert(swift.includes('CanvasPolitica.'+f),'cada respuesta se recorta: '+f);
 assert(!/call\.resolve\([^\n]*"token"/.test(swift),'el puente no devuelve credenciales');
 for(const f of ['CanvasPlugin.swift','CanvasPolitica.swift'])assert(read('ios/App/App.xcodeproj/project.pbxproj').includes(f+' in Sources'));
 assert(read('ios/App/App/MainViewController.swift').includes('registerPluginInstance(GradeHubCanvasPlugin())'));
@@ -46,10 +46,11 @@ assert(CanvasPolitica.cuentaValida("00000000-0000-0000-0000-000000000001"))
 assert(!CanvasPolitica.cuentaValida("otra"))
 assert(CanvasPolitica.tokenValido("123~" + String(repeating:"A",count:24)))
 assert(!CanvasPolitica.tokenValido("123~" + String(repeating:"A",count:24) + "\\n"))
+assert(CanvasPolitica.tipo("courses/42/users") == .docentes && CanvasPolitica.tipo("courses/42/discussion_topics") == .anuncios)
 let recortadoAnuncio = CanvasPolitica.proyectarAnuncios([["title":String(repeating:"a",count:300),"posted_at":"2026-11-08","message":"Fecha confirmada. " + String(repeating:"x",count:10000)]])[0]
 assert((recortadoAnuncio["title"] as? String ?? "").count == 180)
-assert((recortadoAnuncio["texto"] as? String ?? "").count <= CanvasPolitica.anuncioMax)
-assert(!(recortadoAnuncio["texto"] as? String ?? "").hasSuffix("x"),"el texto recortado no conserva una frase incompleta")
+assert((recortadoAnuncio["texto"] as? String ?? "").count == CanvasPolitica.anuncioMax)
+assert(recortadoAnuncio["recortado"] as? Bool == true)
 let largo = CanvasPolitica.proyectarPrograma(["syllabus_body": String(repeating: "<p>Control 10%</p>", count: 20000)])
 assert((largo["texto"] as? String ?? "").count == CanvasPolitica.programaMax && largo["recortado"] as? Bool == true)
 assert(CanvasPolitica.proyectarPrograma(["syllabus_body": NSNull()])["texto"] as? String == "")

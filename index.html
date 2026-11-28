@@ -395,15 +395,24 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <div class="ob-step" data-step="2" style="display:none;">
       <div class="ob-step-num">Paso 2 de 4</div>
       <h1 class="ob-title ob-title-left" tabindex="-1" id="ob-titulo-universidad">¿Cuál es tu universidad?</h1>
-      <div class="ob-sub ob-sub-left">Así te mostramos los ramos de tu universidad.</div>
+      <div class="ob-sub ob-sub-left">Elige dónde estudias. Podrás agregar tus ramos a mano.</div>
+      <div class="modal-input ob-buscar-universidad">
+        <input type="search" id="ob-tenant-buscar" aria-label="Buscar universidad" placeholder="Nombre o sigla de tu universidad" maxlength="100" autocomplete="off" spellcheck="false" oninput="renderTenantPick()"/>
+      </div>
+      <p class="settings-help ob-resultados-universidad" id="ob-tenant-estado" role="status"></p>
       <div id="tenant-grid" class="ob-options"></div>
     </div>
 
     <div class="ob-step" data-step="3" style="display:none;">
       <div class="ob-step-num">Paso 3 de 4</div>
       <h1 class="ob-title ob-title-left" tabindex="-1">¿Qué estudias?</h1>
-      <div class="ob-sub ob-sub-left">Busca tu carrera. Si no aparece, puedes escribirla.</div>
-      <div class="modal-input" style="margin-bottom:10px;"><input type="text" id="ob-carrera-buscar" aria-label="Buscar carrera" placeholder="Busca tu carrera" autocomplete="off" oninput="filtrarCarreras(this.value)"/></div>
+      <div class="ob-sub ob-sub-left" id="ob-carrera-sub">Busca tu carrera. Si no aparece, puedes escribirla.</div>
+      <div class="modal-input" id="ob-carrera-busqueda" style="margin-bottom:10px;"><input type="search" id="ob-carrera-buscar" aria-label="Buscar carrera" placeholder="Busca tu carrera" maxlength="80" autocomplete="off" spellcheck="false" oninput="filtrarCarreras(this.value)"/></div>
+      <details class="carrera-manual" id="ob-otra-carrera">
+        <summary>Otra carrera</summary>
+        <label class="field-label" for="ob-carrera-manual">Nombre de tu carrera</label>
+        <div class="modal-input"><input type="text" id="ob-carrera-manual" maxlength="80" autocomplete="off" oninput="escribirCarreraOnboarding(this.value)"/></div>
+      </details>
       <div id="carrera-grid" class="ob-options"></div>
     </div>
 
@@ -476,6 +485,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       </div>
     </div>
     <div id="home-wrapped" class="home-wrapped" style="display:none;"></div>
+    <div id="avisos-canvas-inicio" class="avisos-canvas" hidden></div>
     <div class="section-hd" id="ramos-hd" style="display:none;">
       <span class="section-hd-title">Mis ramos</span>
       <button class="section-hd-add" onclick="openAddRamoModal()" aria-label="Agregar ramo">
@@ -513,7 +523,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <div id="instalar-aviso" class="instalar-aviso" hidden></div>
     <footer class="app-footer">
       <span class="app-footer-claim">Por estudiantes, para estudiantes.</span>
-      GradeHub · Chile
+      GradeHub · Chile · © 2026 Martín Sotomayor y Lucas Irarrázaval
     </footer>
   </div>
 </div>
@@ -540,6 +550,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         <button type="button" class="ramo-action calif-accion" id="calif-accion" hidden><span aria-hidden="true">★</span><span>Calificar profesor</span></button>
       </div>
     </div>
+    <section id="ramo-docencia-canvas" hidden style="margin:0 20px 20px;font-size:.875rem;"></section>
     <div id="ramo-vinculo-contexto" class="ramo-vinculo-contexto" hidden></div>
     <div id="peso-warning" class="ramo-warning" style="display:none;"></div>
     <div id="pauta-cambio" style="display:none;"></div>
@@ -558,6 +569,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15V4h16l-3 4 3 4H4"/><path d="M4 21v-6"/></svg>
       <span id="ramo-report-text">¿El programa cargado no calza con tu curso? Repórtalo</span>
     </button>
+    <section id="avisos-canvas-ficha" class="avisos-canvas" hidden></section>
   </div>
 </div>
 
