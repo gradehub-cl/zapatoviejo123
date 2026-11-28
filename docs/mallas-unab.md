@@ -7,8 +7,8 @@ Revisión del 2026-11-26. Tenant `unab`, visible desde que entra (Lucas,
 
 | Dato | Fuente | Estado |
 |---|---|---|
-| 60 carreras diurnas | `admision.unab.cl/carrera-sitemap.xml`. Su `robots.txt` permite a Claude-User y ClaudeBot | 8 nombres leídos en su ficha (Ecoturismo, Arquitectura, Artes Visuales, Bachillerato en Cs. de la Salud, Biología, Biología Marina, Bioquímica, Derecho). Las otras 52 salen del slug con tildes restituidas: **confirmar** |
-| Fichas | admision.unab.cl responde 503 (Wordfence, «máximo de solicitudes por minuto») incluso a una ficha cada 10 s. Se paró ahí | Reintentar otro día, muy despacio, o pedir el listado a la UNAB |
+| 60 carreras diurnas | `admision.unab.cl/carrera-sitemap.xml`. Su `robots.txt` permite a Claude-User y ClaudeBot | Los 60 nombres están leídos en su ficha: 8 el 2026-11-26 y los otros 52 el 2026-11-27. En 48 el título de la ficha (`h1`) es idéntico al cargado; Diseño Gráfico, Kinesiología y Psicología lo anteponen con «Carrera de», e International Business no trae `h1` y coincide con el `og:title`. No hubo que corregir ninguno |
+| Fichas | El 2026-11-26 admision.unab.cl respondió 503 (Wordfence, «máximo de solicitudes por minuto») incluso a una ficha cada 10 s. El 2026-11-27, a una ficha por minuto, respondió 200 a las 52 | Para volver a leerlas: una por minuto y detenerse ante el primer estado distinto de 200 |
 | Mallas | `https://www.unab.cl/carreras/mallas/<archivo>.pdf` (el nombre no se deduce del slug) y la malla HTML de cada ficha | PDF con texto, por semestre, **sin siglas, créditos ni plan**. 15 revisados |
 | Siglas | Informes de autoevaluación en calidad.unab.cl (p. ej. Licenciatura en Física 2022: LFIS301, FMMP111) | Solo carreras con informe publicado |
 | Reglamento | Ver abajo | Falta el vigente |
@@ -41,6 +41,5 @@ Antes de cargar cualquier regla UNAB en el motor hay que leer el D.U. 35-2024.
 ## Pendiente, en orden
 
 1. Conseguir el D.U. 35-2024 y confirmar las reglas.
-2. Confirmar los 52 nombres desde la ficha.
-3. Mallas desde los PDF (por nombre, sin siglas), empezando por el
+2. Mallas desde los PDF (por nombre, sin siglas), empezando por el
    Bachillerato en Ciencias de la Salud, tronco común de 11 carreras.
