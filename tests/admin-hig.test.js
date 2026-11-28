@@ -40,6 +40,11 @@ const encuestasAdmin=[
  {id:'activa',pregunta:'Encuesta sintética activa',publico:'todos',inicio:'2000-02-01',termino:'2099-12-01',estado:'activa'},
  {id:'programada',pregunta:'Encuesta sintética futura',publico:'uc',inicio:'2099-12-02',termino:'2099-12-05',estado:'activa'}
 ];
+const semanasAdmin=[
+ {semana:'2026-10-19',nuevas:2,activas:4,vuelven:1,pct_vuelven:50},
+ {semana:'2026-10-12',nuevas:3,activas:2,vuelven:1,pct_vuelven:20},
+ {semana:'2026-10-05',nuevas:0,activas:5,vuelven:null,pct_vuelven:null}
+];
 const ctx={console,Intl,S:{get ramos(){throw Error('No leer notas');}},currentUser:{id:'admin-sintetico'},TENANTS:{uc:{label:'UC'}},profesores,root,
  esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])),
  document:{getElementById:()=>root},renderPuertaDosPasos:async(_r,{alPasar})=>{if(pasar)await alPasar();},
@@ -49,7 +54,7 @@ const ctx={console,Intl,S:{get ramos(){throw Error('No leer notas');}},currentUs
   if(n==='admin_encuestas'&&modo==='encuestas-sin-sql')return {error:{code:'PGRST202'}};
   if(n==='comunicado_equipo_actual')return {data:null};
   if(n==='admin_encuestas')return {data:encuestasAdmin};
-  const datos={admin_panel_clases:panelActual,admin_reportes_programa:reportes,admin_encuestas:[],crecimiento_semanal_admin:[{semana:'2026-10-19',nuevas:2,nuevas_estudiantes:1,nuevas_profesores:1,activas:4,activas_estudiantes:3,activas_profesores:1,vuelven:1,vuelven_estudiantes:1,vuelven_profesores:0}],campana_anuncio_con_tarifa:[anuncio.campana],alcance_anuncio:3,alcance_anuncio_por_canal:[{canal:'lista',cuentas:3}],
+  const datos={admin_panel_clases:panelActual,admin_reportes_programa:reportes,admin_encuestas:[],crecimiento_semanal_admin:semanasAdmin,campana_anuncio_con_tarifa:[anuncio.campana],alcance_anuncio:3,alcance_anuncio_por_canal:[{canal:'lista',cuentas:3}],
    resumen_metricas_anuncio:[{dia:'2026-09-01',tipo:'impresion',ramo_sigla:'MAT1620',eventos:18}],
    totales_metricas_anuncio:[{vista:'total',clave:'',tipo:'impresion',eventos:18}]};
   return {data:modo==='false'?false:n in datos?datos[n]:true,error:null};}}};
@@ -101,6 +106,27 @@ vm.createContext(ctx);const run=s=>vm.runInContext(s,ctx);run(fs.readFileSync(pa
  areas[2].listeners.click();
  assert.equal(area('estadisticas').hidden,false);
  assert(area('estadisticas').querySelector('#admin-crecimiento-titulo'),'muestra el crecimiento real de la página');
+ const crecimiento=area('estadisticas').querySelector('.admin-crecimiento');
+ const semana=crecimiento.querySelector('[data-adm-semana]');
+ const tarjetas=crecimiento.querySelectorAll('[data-adm-metrica]');
+ const graficos=crecimiento.querySelectorAll('[data-adm-vista]');
+ const cifrasSemana=()=>tarjetas.map(b=>b.innerHTML.match(/<strong>(.*?)<\/strong>/)[1]);
+ const seleccionadas=()=>graficos.map(g=>g.querySelectorAll('[data-admin-col]').findIndex(c=>'elegida' in c.dataset));
+ tarjetas[1].listeners.click();
+ const barra=graficos[1].querySelectorAll('[data-admin-col]')[1];
+ graficos[1].querySelector('.admin-grafico-area').listeners.click({target:barra});
+ assert.equal(semana.selectedIndex,1);
+ assert.deepEqual(cifrasSemana(),['2','3','20%'],'las tres cifras corresponden a la semana tocada');
+ assert.match(tarjetas[0].innerHTML,/vs\. 5 oct/,'la comparación usa la semana anterior a la elegida');
+ assert.deepEqual(tarjetas.map(b=>b.attrs['aria-pressed']),['false','true','false']);
+ assert.deepEqual(graficos.map(g=>g.hidden),[true,false,true]);
+ tarjetas[2].listeners.click();
+ assert.deepEqual(seleccionadas(),[1,1,1],'la misma semana queda marcada en las tres vistas');
+ assert.deepEqual(cifrasSemana(),['2','3','20%']);
+ semana.selectedIndex=2;semana.listeners.change();
+ assert.deepEqual(cifrasSemana(),['5','0','—'],'el selector admite cero real y retención sin dato');
+ assert.deepEqual(seleccionadas(),[0,0,0]);
+ assert.equal(tarjetas[2].attrs['aria-pressed'],'true');
  areas[3].listeners.click();
  assert.equal(area('usuarios').hidden,false);
  assert(area('usuarios').querySelector('#admin-reportes-programa'),'los reportes viven en Usuarios sin alterar Anuncios ni Profesores');
