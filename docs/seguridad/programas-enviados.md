@@ -96,7 +96,7 @@ el punto de entrada.
   sección. Revisa que no incluya datos personales. «Confirmar archivo y extraer»
   ejecuta primero el lector de texto en el dispositivo del moderador. Ante un
   caso ambiguo o escaneado, la función envía el PDF al proveedor configurado
-  solo si la persona marcó la autorización en el formulario de subida.
+  solo si la persona confirmó «Subir programa» con el aviso de procesamiento visible.
 - Una reserva en Postgres cubre la universidad, sigla, período y sección
   canónica. El índice único y el bloqueo por ramo se aplican también cuando dos
   envíos llegaron antes de saber si el ramo era coordinado. El cupo mensual
