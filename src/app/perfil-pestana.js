@@ -164,7 +164,9 @@ function renderPerfil(){
     <input type="search" class="settings-search perfil-buscar" id="perfil-buscar" value="${esc(perfilBusqueda)}" placeholder="Buscar" autocomplete="off" enterkeyhint="search">
     <span class="settings-search-status" id="perfil-buscar-estado" role="status"></span>
     <p class="perfil-buscar-vacio settings-search-empty" hidden>No encontramos esa opción. Prueba con «carrera», «avisos» o «fondo».</p>`:''}
-    ${grupos.map(([nombre,filas])=>`<section class="perfil-grupo"><h2>${esc(nombre)}</h2><ul>${filas.map(fila).join('')}</ul></section>`).join('')}
+    <div class="perfil-grupos">
+      ${grupos.map(([nombre,filas])=>`<section class="perfil-grupo"><h2>${esc(nombre)}</h2><ul>${filas.map(fila).join('')}</ul></section>`).join('')}
+    </div>
     ${conSesion?'<button type="button" class="perfil-salir" data-perfil="salir">Cerrar sesión</button>':''}
     <p class="perfil-pie">Por estudiantes, para estudiantes.</p>`;
   if(!conBuscador){perfilBusqueda='';return;}
