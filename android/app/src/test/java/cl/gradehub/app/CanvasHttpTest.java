@@ -35,6 +35,33 @@ public class CanvasHttpTest {
             paginas.pedir("courses", Collections.emptyList(), TOKEN, false)).codigo);
     }
 
+    @Test public void unaPaginaDeDocentesSinSusFiltrosNoSeSigue() throws Exception {
+        List<CanvasPolitica.Parametro> filtros = new ArrayList<>();
+        filtros.add(new CanvasPolitica.Parametro("enrollment_type[]", "teacher"));
+        filtros.add(new CanvasPolitica.Parametro("enrollment_type[]", "ta"));
+        filtros.add(new CanvasPolitica.Parametro("include[]", "enrollments"));
+        String ruta = "courses/42/users";
+        String conFiltros = "enrollment_type%5B%5D=teacher&enrollment_type%5B%5D=ta&include%5B%5D=enrollments";
+        for (String siguiente : new String[] {conFiltros + "&page=2", "page=2"}) {
+            List<Request> pedidos = new ArrayList<>();
+            CanvasHttp red = new CanvasHttp(new OkHttpClient.Builder().addInterceptor(cadena -> {
+                pedidos.add(cadena.request());
+                Response.Builder r = respuesta(cadena.request(), 200);
+                return pedidos.size() == 1
+                    ? r.header("Link", "<" + CanvasPolitica.API + ruta + "?" + siguiente + ">; rel=\"next\"").build() : r.build();
+            }));
+            if (siguiente.startsWith("page")) {
+                // Sin filtros esa página sería la lista de estudiantes del curso.
+                assertEquals(0, assertThrows(CanvasHttp.Fallo.class, () -> red.pedir(ruta, filtros, TOKEN, false)).codigo);
+                assertEquals(1, pedidos.size());
+            } else {
+                red.pedir(ruta, filtros, TOKEN, false);
+                assertEquals(2, pedidos.size());
+                assertEquals(conFiltros, pedidos.get(0).url().encodedQuery());
+            }
+        }
+    }
+
     @Test public void laDescargaSiguienteSaleSinTokenNiCookies() throws Exception {
         List<Request> pedidos = new ArrayList<>();
         CanvasHttp red = new CanvasHttp(new OkHttpClient.Builder().addInterceptor(cadena -> {

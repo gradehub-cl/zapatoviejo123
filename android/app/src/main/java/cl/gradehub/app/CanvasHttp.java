@@ -56,7 +56,8 @@ final class CanvasHttp {
         JSONArray acumulado = new JSONArray();
         int leidos = 0;
         for (int pagina = 0; siguiente != null && pagina < CanvasPolitica.limitePaginas(ruta); pagina++) {
-            if (!CanvasPolitica.urlValida(siguiente, ruta, archivos) || !CanvasPolitica.paginaAnunciosValida(siguiente, ruta)) {
+            if (!CanvasPolitica.urlValida(siguiente, ruta, archivos) || !CanvasPolitica.paginaDocentesValida(siguiente, ruta)
+                || !CanvasPolitica.paginaAnunciosValida(siguiente, ruta)) {
                 throw new Fallo(0);
             }
             Request pedido = new Request.Builder().url(siguiente.toString()).get()

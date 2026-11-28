@@ -53,6 +53,12 @@ public class CanvasPoliticaTest {
         });
         verificar(conjunto, "urls", c -> CanvasPolitica.urlValida(URI.create(c.getString("url")), c.getString("ruta"), false));
         verificar(conjunto, "paginasAnuncios", c -> CanvasPolitica.paginaAnunciosValida(URI.create(c.getString("url")), c.getString("ruta")));
+        verificar(conjunto, "paginasDocentes", c -> CanvasPolitica.paginaDocentesValida(URI.create(c.getString("url")), c.getString("ruta")));
+        JSONArray limites = conjunto.getJSONArray("limitesPaginas");
+        for (int i = 0; i < limites.length(); i++) {
+            JSONObject caso = limites.getJSONObject(i);
+            assertEquals(caso.toString(), caso.getInt("limite"), CanvasPolitica.limitePaginas(caso.getString("ruta")));
+        }
         verificar(conjunto, "descargas", c -> CanvasPolitica.descargaValida(URI.create(c.getString("url"))));
         verificar(conjunto, "redirecciones", c -> CanvasPolitica.redireccionValida(URI.create(c.getString("url"))));
     }
@@ -69,6 +75,7 @@ public class CanvasPoliticaTest {
                 case "grupos": salida = CanvasPolitica.proyectarGrupos(entrada); break;
                 case "eventos": salida = CanvasPolitica.proyectarEventos(entrada); break;
                 case "anuncios": salida = CanvasPolitica.proyectarAnuncios(entrada); break;
+                case "docentes": salida = CanvasPolitica.proyectarDocentes(entrada, caso.getLong("curso")); break;
                 case "programa": salida = CanvasPolitica.proyectarPrograma(entrada); break;
                 case "tareas": salida = CanvasPolitica.agregarGrupos(entrada, caso.get("grupos")); break;
                 case "archivos": salida = CanvasPolitica.proyectarArchivos(entrada, caso.get("modulos")); break;
@@ -102,8 +109,8 @@ public class CanvasPoliticaTest {
     }
 
     @Test public void limitesYCuentas() throws Exception {
-        assertEquals(3, CanvasPolitica.limitePaginas("courses/42/discussion_topics"));
-        assertEquals(10, CanvasPolitica.limitePaginas("courses/42/assignments"));
+        assertEquals(CanvasPolitica.Tipo.DOCENTES, CanvasPolitica.tipo("courses/42/users"));
+        assertEquals(CanvasPolitica.Tipo.ANUNCIOS, CanvasPolitica.tipo("courses/42/discussion_topics"));
         assertTrue(CanvasPolitica.idValido(999_999_999_999L));
         assertFalse(CanvasPolitica.idValido(1_000_000_000_000L));
         assertTrue(CanvasPolitica.cuentaValida("00000000-0000-0000-0000-000000000001"));
@@ -121,7 +128,8 @@ public class CanvasPoliticaTest {
             .put("message", "Fecha confirmada. " + "x".repeat(10_000));
         JSONObject chico = CanvasPolitica.proyectarAnuncios(new JSONArray().put(anuncio)).getJSONObject(0);
         assertEquals(180, chico.getString("title").length());
-        assertEquals("Fecha confirmada.", chico.getString("texto"));
+        assertEquals(CanvasPolitica.ANUNCIO_MAX, chico.getString("texto").length());
+        assertTrue(chico.getBoolean("recortado"));
     }
 
     @Test public void leeSoloElXmlDelDocumento() throws Exception {

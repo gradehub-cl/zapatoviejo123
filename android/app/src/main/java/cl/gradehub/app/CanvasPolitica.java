@@ -4,10 +4,12 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.json.JSONArray;
@@ -21,16 +23,19 @@ final class CanvasPolitica {
     static final int BYTES = 2 * 1024 * 1024;
     static final int BYTES_ARCHIVO = 15 * 1024 * 1024;
     static final int TEXTO_MAX = 60_000;
+    // Docentes y anuncios: pocas páginas y cada una con sus filtros cerrados.
+    static final int PAGINAS_FILTRADAS = 3;
+    static final int ANUNCIO_MAX = 8_000;
     private static final String ID = "[0-9]{1,12}";
     private static final Pattern RUTA = Pattern.compile(
-        "users/self|courses|calendar_events|courses/" + ID + "(?:/(?:assignments|assignment_groups|discussion_topics))?");
+        "users/self|courses|calendar_events|courses/" + ID + "(?:/(?:assignments|assignment_groups|users|discussion_topics))?");
     private static final Pattern ARCHIVOS = Pattern.compile("courses/" + ID + "/(?:files|modules|files/" + ID + ")");
     private static final Pattern CUENTA = Pattern.compile("[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
     private static final Pattern TOKEN = Pattern.compile("[0-9]{1,8}~[A-Za-z0-9]{20,100}");
     private static final Pattern ENTIDAD = Pattern.compile("&(#(?:x[0-9a-fA-F]{1,6}|[0-9]{1,7})|[A-Za-z]{2,8});");
     private static final Map<String, String> ENTIDADES = entidades();
 
-    enum Tipo { YO, CURSOS, TAREAS, GRUPOS, EVENTOS, PROGRAMA, ANUNCIOS }
+    enum Tipo { YO, CURSOS, TAREAS, GRUPOS, EVENTOS, PROGRAMA, DOCENTES, ANUNCIOS }
 
     static final class Parametro {
         final String nombre;
@@ -60,12 +65,16 @@ final class CanvasPolitica {
             default:
                 if (ruta.endsWith("/assignments")) return Tipo.TAREAS;
                 if (ruta.endsWith("/assignment_groups")) return Tipo.GRUPOS;
+                if (ruta.endsWith("/users")) return Tipo.DOCENTES;
                 if (ruta.endsWith("/discussion_topics")) return Tipo.ANUNCIOS;
                 return Tipo.PROGRAMA;
         }
     }
 
-    static int limitePaginas(String ruta) { return tipo(ruta) == Tipo.ANUNCIOS ? 3 : 10; }
+    static int limitePaginas(String ruta) {
+        Tipo tipo = tipo(ruta);
+        return tipo == Tipo.DOCENTES || tipo == Tipo.ANUNCIOS ? PAGINAS_FILTRADAS : 10;
+    }
 
     private static boolean perPage(String valor) {
         return valor.matches("[0-9]{1,3}") && Integer.parseInt(valor) >= 1 && Integer.parseInt(valor) <= 100;
@@ -76,12 +85,19 @@ final class CanvasPolitica {
         if (tipo == null) return false;
         int contextos = 0;
         int anuncios = 0;
+        int matriculas = 0;
+        List<String> roles = new ArrayList<>();
         for (Parametro p : items) {
             String v = p.valor;
             switch (p.nombre) {
                 case "per_page": if (!perPage(v)) return false; break;
                 case "enrollment_state": if (tipo != Tipo.CURSOS || !v.equals("active")) return false; break;
+                case "enrollment_type[]":
+                    if (tipo != Tipo.DOCENTES || !v.matches("teacher|ta")) return false;
+                    roles.add(v);
+                    break;
                 case "include[]":
+                    if (tipo == Tipo.DOCENTES && v.equals("enrollments")) { matriculas++; break; }
                     if (!(tipo == Tipo.CURSOS && v.equals("term")) &&
                         !(tipo == Tipo.TAREAS && v.equals("submission")) &&
                         !(tipo == Tipo.PROGRAMA && v.equals("syllabus_body"))) return false;
@@ -105,6 +121,8 @@ final class CanvasPolitica {
             }
         }
         return (tipo != Tipo.EVENTOS || contextos >= 1 && contextos <= 10)
+            // Exactamente profesor y ayudante: nunca la lista de estudiantes.
+            && (tipo != Tipo.DOCENTES || matriculas == 1 && roles.size() == 2 && roles.contains("teacher") && roles.contains("ta"))
             && (tipo != Tipo.ANUNCIOS || anuncios == 1);
     }
 
@@ -128,8 +146,12 @@ final class CanvasPolitica {
             && (archivos ? rutaArchivos(ruta) : rutaValida(ruta));
     }
 
-    static boolean paginaAnunciosValida(URI url, String ruta) {
-        if (tipo(ruta) != Tipo.ANUNCIOS) return true;
+    static boolean paginaAnunciosValida(URI url, String ruta) { return paginaFiltrada(url, ruta, Tipo.ANUNCIOS); }
+    static boolean paginaDocentesValida(URI url, String ruta) { return paginaFiltrada(url, ruta, Tipo.DOCENTES); }
+
+    // Las páginas siguientes conservan los filtros obligatorios de su ruta.
+    private static boolean paginaFiltrada(URI url, String ruta, Tipo filtrada) {
+        if (tipo(ruta) != filtrada) return true;
         List<Parametro> items = new ArrayList<>();
         boolean tienePagina = false;
         String query = url.getRawQuery();
@@ -139,7 +161,7 @@ final class CanvasPolitica {
             String nombre = decodificarQuery(partes[0]);
             String valor = partes.length == 2 ? decodificarQuery(partes[1]) : "";
             if ("page".equals(nombre)) {
-                if (tienePagina || !paginaAnuncios(valor)) return false;
+                if (tienePagina || !paginaFiltrada(valor)) return false;
                 tienePagina = true;
             } else {
                 items.add(new Parametro(nombre, valor));
@@ -148,10 +170,10 @@ final class CanvasPolitica {
         return parametrosValidos(ruta, items);
     }
 
-    private static boolean paginaAnuncios(String valor) {
+    private static boolean paginaFiltrada(String valor) {
         try {
             int pagina = Integer.parseInt(valor);
-            return pagina >= 1 && pagina <= 3;
+            return pagina >= 1 && pagina <= PAGINAS_FILTRADAS;
         } catch (NumberFormatException e) {
             return false;
         }
@@ -228,6 +250,31 @@ final class CanvasPolitica {
         return salida;
     }
 
+    // Las matrículas solo dicen el rol en ESTE curso. A la web nunca pasan IDs,
+    // correo, avatar ni los propios objetos Enrollment.
+    static JSONArray proyectarDocentes(Object entrada, long curso) {
+        JSONArray salida = new JSONArray();
+        Set<String> vistos = new HashSet<>();
+        for (JSONObject usuario : filas(entrada)) {
+            String nombre = prefijo(textoPrograma(cadena(usuario, "name")).replaceAll("[\\p{Cc}\\p{Cf}]", " ")
+                .replaceAll("[\\p{Z}\\s]+", " ").trim(), 100);
+            // Menos de tres letras, un correo o un enlace no son un nombre.
+            if (prefijo(nombre, 2).length() == nombre.length() || nombre.contains("@") || nombre.contains("://")) continue;
+            for (JSONObject matricula : filas(usuario.opt("enrollments"))) {
+                Object deCurso = matricula.opt("course_id");
+                if (!entero(deCurso) || ((Number) deCurso).longValue() != curso || !"active".equals(matricula.opt("enrollment_state"))) continue;
+                Object tipo = matricula.opt("type");
+                String rol = "TeacherEnrollment".equals(tipo) ? "profesor" : "TaEnrollment".equals(tipo) ? "ayudante" : null;
+                if (rol == null || !vistos.add(rol + "|" + nombre.toLowerCase(Locale.ROOT))) continue;
+                JSONObject fila = new JSONObject();
+                poner(fila, "nombre", nombre);
+                poner(fila, "rol", rol);
+                salida.put(fila);
+            }
+        }
+        return salida;
+    }
+
     static JSONArray proyectarAnuncios(Object entrada) {
         JSONArray salida = new JSONArray();
         for (JSONObject anuncio : filas(entrada)) {
@@ -235,15 +282,13 @@ final class CanvasPolitica {
             String publicado = cadena(anuncio, "posted_at");
             if (publicado.isEmpty()) continue;
             String completo = textoPrograma(cadena(anuncio, "message"));
-            String texto = prefijo(completo, 8_000);
-            if (texto.length() < completo.length()) {
-                int fin = Math.max(texto.lastIndexOf('\n'), Math.max(texto.lastIndexOf('.'), texto.lastIndexOf(';')));
-                texto = texto.substring(0, fin + 1);
-            }
+            String texto = prefijo(completo, ANUNCIO_MAX);
             JSONObject fila = new JSONObject();
             poner(fila, "title", prefijo(textoPrograma(cadena(anuncio, "title")), 180));
             poner(fila, "posted_at", prefijo(publicado, 40));
             poner(fila, "texto", texto);
+            // La web decide qué hacer con una frase cortada; acá solo se avisa.
+            poner(fila, "recortado", texto.length() < completo.length());
             salida.put(fila);
         }
         return salida;

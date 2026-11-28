@@ -131,6 +131,7 @@ public final class GradeHubCanvas extends Plugin {
             case GRUPOS: return respuesta(CanvasPolitica.proyectarGrupos(datos));
             case EVENTOS: return respuesta(CanvasPolitica.proyectarEventos(datos));
             case PROGRAMA: return respuesta(CanvasPolitica.proyectarPrograma(datos));
+            case DOCENTES: return respuesta(CanvasPolitica.proyectarDocentes(datos, Long.parseLong(ruta.split("/")[1])));
             case ANUNCIOS: return respuesta(CanvasPolitica.proyectarAnuncios(datos));
             case TAREAS:
                 String gruposRuta = ruta.replace("/assignments", "/assignment_groups");
