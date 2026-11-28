@@ -176,6 +176,8 @@ function openAddRamoModal(despuesDeAgregar,despuesDeCancelar){
 // El botón principal y Enter aceptan la misma sección que la fila elegida.
 // No altera el agregador manual ni el de pautas coordinadas.
 function confirmarAgregarRamoConSeccion(){
+  // Sin selector (la web), el botón y Enter hacen lo de siempre.
+  if(!enAppNativa())return confirmAddRamo();
   const texto=(document.getElementById('m-ramo-search')?.value||'').trim();
   const coincidencias=searchCatalog(texto,S.tenant,S.carrera,S.careerSemestre).filter(r=>
     normName(texto)===normName(r.nombre)||r.sigla&&normName(texto)===normName(r.sigla));

@@ -66,11 +66,15 @@ assert.equal(run('manualConEvaluaciones.origen'),undefined,'elegir sección no a
 assert(run('!!ofertaPautaSeccion(manualConEvaluaciones)'),'tras elegir sección puede ofrecerla, sin reemplazar la pauta manual');
 // Selector nativo y valor desconocido por defecto; elección persistida en el ramo.
 run(`S.ramos=[];seccionesElegidasRamo.clear();`);
+// Solo en la app (regla del 2026-11-13): en la web no se pinta.
+assert.equal(run(`selectorSeccionRamoHTML('Pauta sintética por sección','fen','IC','SYN909','selector')`),'','la web no muestra el selector de sección');
+ctx.window.Capacitor={isNativePlatform:()=>true};
 let html=run(`selectorSeccionRamoHTML('Pauta sintética por sección','fen','IC','SYN909','selector')`);
 assert.match(html,/<label for="selector">Sección<\/label>/);assert.match(html,/<select /);assert.match(html,/5 · Docente Cinco/);assert.match(html,/<option value="" selected>Otra \/ no sé/);
 run(`elegirSeccionRamo('Pauta%20sint%C3%A9tica%20por%20secci%C3%B3n','fen','IC','SYN909',{id:'selector',value:'5'});globalThis.elegido=crearRamoDesdeCatalogo('Pauta sintética por sección','SYN909');`);
 assert.equal(run('elegido.seccion'),5);assert.equal(run('elegido.categorias.length'),2);
 assert.match(run(`selectorSeccionRamoHTML('Pauta sintética por sección','fen','IC','SYN909','selector')`),/value="5" selected/);
+delete ctx.window.Capacitor;
 // El mismo mecanismo UC no requiere una excepción por carrera.
 run(`PRESETS_UC['Curso UC sintético por sección']=propia;S=normalize({tenant:'uc',carrera:'DER',onboardingDone:true,ramos:[]});`);
 assert.equal(run("definicionPresetDeSeccion('Curso UC sintético por sección','uc','DER',null,5).evals.length"),2);

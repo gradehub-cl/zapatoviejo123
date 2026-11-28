@@ -183,8 +183,8 @@ function renderObCoursePicker(){
       : '';
     // Pautas por sección (#1004): en un ramo no coordinado se pregunta la
     // sección acá mismo, para que entre con las evaluaciones de SU sección.
-    // Solo en la app: lo visible nuevo no sale en la web (regla del 2026-11-13).
-    const seccion=enAppNativa()?selectorSeccionRamoHTML(elegido,selectedTenant,selectedCarrera,obSiglaElegida(elegido),'ob-seccion-'+i):'';
+    // Solo en la app (lo decide selectorSeccionRamoHTML).
+    const seccion=selectorSeccionRamoHTML(elegido,selectedTenant,selectedCarrera,obSiglaElegida(elegido),'ob-seccion-'+i);
     return `
     <label style="display:flex;align-items:center;gap:11px;min-height:44px;padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
       <input type="checkbox" ${obTieneRamo(elegido)?'checked':''} onchange="obToggleRamoCodificado('${obCodificarNombre(elegido)}',this.checked)" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
@@ -280,7 +280,10 @@ function avisoSinPautaSeccion(nombre,tenant,carrera,seccion){
   if(def?.coordinado!==false||pautaPresetSuficiente(evalsDePreset(def)))return '';
   return `De ${seccion!=null?'la sección '+seccion:'este ramo sin sección confirmada'} todavía no tenemos la pauta: sus evaluaciones las armas tú.`;
 }
+// Solo en la app: lo visible nuevo no sale en la web (regla del 2026-11-13).
+// Vale para Agregar ramo y para el onboarding, que pintan el mismo selector.
 function selectorSeccionRamoHTML(nombre,tenant,carrera,sigla,id){
+  if(!enAppNativa())return '';
   const def=pautaOficialDelRamo(nombre,tenant);
   if(def?.coordinado!==false||sigla&&def.sigla&&sigla!==def.sigla)return '';
   const periodo=def.periodo||semester();

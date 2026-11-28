@@ -6,7 +6,7 @@ for(const modo of ['claro','oscuro']){
 const p=await b.newPage({viewport:{width:375,height:1000},reducedMotion:'reduce',timezoneId:'America/Santiago',serviceWorkers:'block'}),errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.route('**/*',r=>r.request().url()==='http://prueba.test/'?r.fulfill({contentType:'text/html',body:read('index.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,'')}):r.abort());await p.goto('http://prueba.test/');await p.addStyleTag({content:read('styles.css')});const orden=JSON.parse(read('src/orden.json'));
 for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])await p.addScriptTag({content:orden[f].map(read).join('\n')});
-await p.addScriptTag({content:`var currentUser={id:'cuenta-sintetica-existente'},supabaseClient=null;track=()=>{};showToast=()=>{};save=()=>localStorage.setItem('gradehub_v1',JSON.stringify(S));`});
+await p.addScriptTag({content:`window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'};var currentUser={id:'cuenta-sintetica-existente'},supabaseClient=null;track=()=>{};showToast=()=>{};save=()=>localStorage.setItem('gradehub_v1',JSON.stringify(S));`});
 await p.evaluate(modo=>{
 PRESETS_FEN['Ramo de ejemplo']={sigla:'SYN909',periodo:'2026-2',creditos:10,coordinado:false,porSeccion:{5:{evals:[['Prueba',40],['Examen',60]],reglasDelCurso:['Programa sintético 2026-2, sección 5.']},6:{evals:[['Trabajo',70],['Examen',30]]}}};
 PROFESORES_PROPUESTOS.fen={'2026-2':{SYN909:{4:'Docente sin pauta',5:'María Ejemplo',6:'Pedro Ejemplo'}}};
