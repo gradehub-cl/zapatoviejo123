@@ -64,6 +64,9 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);await evaluar('S.modo='+JSON.stringify(modo)+';aplicarModo()');
  await click('.programa-pdf-boton');await esperar("!document.querySelector('.programa-pdf-elegir').hidden");
  assert.equal(await evaluar("document.querySelector('[type=submit]').hidden"),true,'solo se ofrece elegir el PDF antes de adjuntarlo');
+ const altoHoja=await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().height");
+ assert.ok(altoHoja>=(ancho===375?780:600),'la hoja aprovecha el alto de la pantalla');
+ if(ancho===1440)assert.ok(await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().width>=635"));
  await delay(300);await captura('selector-'+ancho+'-'+modo+'.png');
  await escoger('no-pdf.pdf');await esperar("document.querySelector('.programa-pdf-error').textContent.includes('no es un PDF')");assert.equal(await evaluar('cargas.length'),0);
  await escoger('escaneo-sintetico.pdf');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Es un escaneo')");
@@ -80,11 +83,13 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await evaluar("pausarEnvio=true;document.querySelector('.programa-pdf-form').requestSubmit()");
  await esperar("typeof terminarSubidaQA==='function'&&document.querySelector('[data-programa-progreso]').dataset.paso==='subiendo'");
  assert.match(await text('.programa-pdf-archivo'),/Subiendo el PDF/);
- assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-riel>span')).transitionDuration"),'0s','respeta movimiento reducido');
+ assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-arco')).transitionDuration"),'0s','respeta movimiento reducido');
  if(ancho===375){
    await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'},{name:'prefers-color-scheme',value:modo==='claro'?'light':'dark'}]});
-   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-riel>span')).transitionDuration"),'1.1s','la parte final del movimiento es más lenta');
-   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-cambiar')).display"),'none','durante la subida solo se muestran acciones disponibles');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-arco')).transitionDuration"),'1.1s','la parte final del movimiento es más lenta');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la espera reemplaza el archivo por el círculo');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-form button[type=submit]')).display"),'none','el círculo concentra el estado de la subida');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-orbita')).animationName"),'programa-pdf-orbita');
    await delay(1200);await captura('subiendo-'+ancho+'-'+modo+'.png');
  }
  await evaluar("terminarSubidaQA()");
@@ -93,6 +98,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await evaluar("confirmarEnvioQA()");
  await esperar("!!document.querySelector('[data-programa-volver]')");
  assert.match(await text('.programa-pdf-recibo'),/Programa recibido/);
+ assert.equal(await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().height"),altoHoja,'la hoja conserva su altura al confirmar');
  assert.equal(await evaluar("document.querySelector('.modal-sheet').getAttribute('aria-labelledby')===document.querySelector('.programa-pdf-recibo h2').id"),true,'la confirmación conserva el nombre accesible de la hoja');
  await delay(300);await captura('recibido-'+ancho+'-'+modo+'.png');
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'cuenta existente conserva notas y pauta');
@@ -100,12 +106,12 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  assert.equal(await evaluar("llamadas.findLast(x=>x[0]==='enviar_programa')[1].p_autoriza_ia"),true);
  await click('[data-programa-volver]');
  await esperar("document.querySelector('.programa-pdf-estado').textContent.includes('en revisión')");
- assert.equal(await evaluar("!document.querySelector('[data-programa-vista] .programa-pdf-riel')"),true,'la revisión humana no simula procesamiento');
+ assert.equal(await evaluar("!document.querySelector('[data-programa-vista] .programa-pdf-indicador')"),true,'la revisión humana no simula procesamiento');
  await evaluar("document.querySelector('.programa-pdf-ficha').scrollIntoView({block:'center'})");await delay(500);await captura('ficha-'+ancho+'-'+modo+'.png');
  await evaluar("programasFichaCache.clear();registros=[{estado:'descartado',motivo:'No incluye ponderaciones'}];pintarProgramaPdfRamo(S.ramos.find(r=>r.id==='ramo-sintetico'))");await esperar("document.querySelector('.programa-pdf-estado').textContent.includes('No sirvió')");
  await evaluar("duplicadoQA=true");await click('.programa-pdf-boton');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");assert.equal(await evaluar("document.querySelector('.programa-pdf-elegir').hidden"),true,'duplicado ni siquiera muestra el selector');assert.equal(await evaluar('cargas.length'),1,'duplicado no vuelve a transferirse');
  await evaluar("closeModal();vistaSugerida={estado:'procesando'};pintarProgramaPdfRamo(S.ramos[0]);");
- await esperar("!!document.querySelector('[data-programa-vista] .programa-pdf-riel-activo')");
+ await esperar("!!document.querySelector('[data-programa-vista] .programa-pdf-indicador-activo')");
  assert.match(await text('.programa-pdf-estado'),/Extrayendo las ponderaciones/);
  await captura('procesando-'+ancho+'-'+modo+'.png');
  await evaluar("vistaSugerida={estado:'listo',propuesta:{evaluaciones:[{nombre:'Prueba sintética',peso:70,pagina:1},{nombre:'Tarea sintética',peso:30,pagina:2}],reglas:[],faltantes:[],dudas:[],importable:true}};");

@@ -105,17 +105,20 @@ const PASOS_SUBIR_PROGRAMA={
   subiendo:['Subiendo el PDF…',.79],
   confirmando:['Confirmando el envío…',.92],
 };
-function rielProgramaPdf(activo=false){
-  return `<div class="programa-pdf-riel${activo?' programa-pdf-riel-activo':''}" aria-hidden="true"><span></span></div>`;
+function indicadorProgramaPdf(activo=false){
+  return `<div class="programa-pdf-indicador${activo?' programa-pdf-indicador-activo':''}" aria-hidden="true">
+    <span class="programa-pdf-arco"></span><span class="programa-pdf-orbita"></span><span class="programa-pdf-centro"></span>
+  </div>`;
 }
 function mostrarRecepcionProgramaPdf(duplicado){
   const caja=document.getElementById('modal-content');
   caja.innerHTML=`<div class="programa-pdf-recibo">
-    <span class="programa-pdf-sello" aria-hidden="true">PDF</span>
-    <h2 class="modal-title" tabindex="-1">${duplicado?'Ya recibimos este programa':'Programa recibido'}</h2>
-    <p class="modal-desc">${duplicado?'En la ficha del ramo puedes consultar el estado o ver las ponderaciones disponibles.':
-      'El PDF quedó en revisión. Puedes ver el estado en la ficha del ramo.'}</p>
-    ${duplicado?'':rielProgramaPdf()}
+    <div class="programa-pdf-recibo-cuerpo">
+      ${duplicado?'':indicadorProgramaPdf()}
+      <h2 class="modal-title" tabindex="-1">${duplicado?'Ya recibimos este programa':'Programa recibido'}</h2>
+      <p class="modal-desc">${duplicado?'En la ficha del ramo puedes consultar el estado o ver las ponderaciones disponibles.':
+        'El PDF quedó en revisión. Puedes ver el estado en la ficha del ramo.'}</p>
+    </div>
     <div class="modal-btns"><button type="button" class="btn-confirm" data-programa-volver>Volver al ramo</button></div>
   </div>`;
   caja.querySelector('[data-programa-volver]').addEventListener('click',()=>{
@@ -141,8 +144,8 @@ function abrirProgramaPdf(ramoId){
       <input type="file" accept="application/pdf,.pdf" aria-label="Elegir PDF" disabled>
     </label>
     <div class="programa-pdf-progreso" data-programa-progreso>
+      ${indicadorProgramaPdf()}
       <p class="programa-pdf-archivo" role="status" aria-live="polite" aria-atomic="true"></p>
-      ${rielProgramaPdf()}
     </div>
     <button type="button" class="programa-pdf-boton" data-programa-reintentar hidden>Volver a comprobar</button>
     <details data-programa-datos><summary>Editar datos del ramo</summary><div class="programa-pdf-campos">
@@ -153,9 +156,11 @@ function abrirProgramaPdf(ramoId){
       <label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" maxlength="6" required value="${esc(periodo)}" placeholder="Ej. 2026-2"></label>
       <label>Sección <small>(si la sabes)</small><input name="seccion" type="number" min="1" max="999" step="1" value="${seccion??''}"></label>
     </div></details>
-    <p class="programa-pdf-privacidad" id="programa-pdf-aviso" hidden>Al subirlo, podremos enviar el PDF a un proveedor de IA solo para extraer las ponderaciones.</p>
     <p class="programa-pdf-error" role="alert"></p>
-    <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" aria-describedby="programa-pdf-aviso" hidden disabled>Subir programa</button></div>
+    <div class="programa-pdf-pie">
+      <p class="programa-pdf-privacidad" id="programa-pdf-aviso" hidden>Al subirlo, podremos enviar el PDF a un proveedor de IA solo para extraer las ponderaciones.</p>
+      <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" aria-describedby="programa-pdf-aviso" hidden disabled>Subir programa</button></div>
+    </div>
   </form>`;
   const form=caja.querySelector('form'),estado=form.querySelector('.programa-pdf-archivo'),error=form.querySelector('.programa-pdf-error');
   const progreso=form.querySelector('[data-programa-progreso]'),enviar=form.querySelector('[type=submit]');
@@ -346,7 +351,7 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente){
     const vistaActual=fase||'pendiente';
     if(vista.dataset.fasePrograma===vistaActual)return;
     vista.dataset.fasePrograma=vistaActual;
-    vista.innerHTML=(fase==='procesando'?rielProgramaPdf(true):'')
+    vista.innerHTML=(fase==='procesando'?indicadorProgramaPdf(true):'')
       +'<button type="button" class="programa-pdf-actualizar">Actualizar estado</button>';
     vista.querySelector('button').addEventListener('click',()=>{
       if(sigla){void consultar();return;}
