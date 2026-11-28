@@ -90,9 +90,18 @@ async function recadoWrapped(){
     const firmar=async ruta=>{if(!ruta)return null;const f=await supabaseClient.storage.from('wrapped').createSignedUrl(ruta,3*3600);return f.error?null:f.data.signedUrl;};
     const [src,poster,subtitulos]=await Promise.all([firmar(r.archivo),firmar(r.poster),firmar(r.subtitulos)]);
     if(!src)return null;
-    const clave=String(r.ramo_clave||'').toLowerCase();
-    const ramo=(S.ramos||[]).find(x=>String(x.sigla||x.origen?.ramoKey||'').toLowerCase()===clave);
-    return {calificaciones:Number(r.calificaciones)||0,video:{src,poster,subtitulos,quien:r.profesor,ramo:ramo?ramo.nombre:clave.toUpperCase()}};
+    // Las claves son las de profesor_contexto: sigla, ramoKey o nombre,
+    // normalizadas igual que claveCalificarRamo (#1409). Sin `ramos` (SQL
+    // anterior) queda el ramo de la calificación elegida.
+    const claves=Array.isArray(r.ramos)&&r.ramos.length?r.ramos:[r.ramo_clave];
+    const etiquetas=claves.map(c=>{
+      const clave=String(c||''),ramo=(S.ramos||[]).find(x=>claveCalificarRamo(x)===clave);
+      if(!ramo)return clave.toUpperCase();
+      const sigla=String(ramo.sigla||'').trim().toUpperCase();
+      if(!sigla||sigla===String(ramo.nombre).toUpperCase())return ramo.nombre;
+      return claves.length>1?sigla:`${sigla} · ${ramo.nombre}`;
+    }).filter(Boolean);
+    return {calificaciones:Number(r.calificaciones)||0,video:{src,poster,subtitulos,quien:r.profesor,ramo:etiquetas.join(' / ')}};
   }catch(e){return null;}
 }
 
