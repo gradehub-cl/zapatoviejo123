@@ -164,11 +164,10 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería en Informática y Gestión (vespertino)',alias:['Informática']},
   ],
   // UNAB: las 60 carreras diurnas del sitemap de admision.unab.cl
-  // (carrera-sitemap.xml, 2026-11-26). El nombre de 8 se leyó en su ficha;
-  // el sitio cortó por exceso de visitas (Wordfence, 503) y el resto sale del
-  // slug con sus tildes restituidas: confirmarlos cuando se pueda leer la
-  // ficha (docs/mallas-unab.md). Se dictan en Santiago, Viña del Mar y/o
-  // Concepción con el mismo nombre: una opción por carrera, no por sede.
+  // (carrera-sitemap.xml, 2026-11-26), con el nombre de su ficha, leídas el
+  // 26 y el 27 de noviembre (docs/mallas-unab.md). Se dictan en Santiago,
+  // Viña del Mar y/o Concepción con el mismo nombre: una opción por carrera,
+  // no por sede.
   // Fuera: vespertino, Advance y online, que tienen otra oferta y calendario.
   unab:[
     {n:'Administración en Ecoturismo',alias:['Ecoturismo']},
