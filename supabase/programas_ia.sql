@@ -109,7 +109,7 @@ returns jsonb language sql stable security definer set search_path='' as $$
        or (l.estado='procesando' and l.solicitada_at<now()-interval '5 minutes') then 'revision'
      else 'pendiente' end,
    'propuesta',coalesce(l.publicada,case when e.user_id=auth.uid() or public.programas_es_admin() then pp.propuesta end)
-  )
+  )||case when public.programas_es_admin() then jsonb_build_object('programa_id',l.programa_id) else '{}'::jsonb end
   from public.programas_alcances a join public.programas_lecturas l using(tenant,sigla,periodo)
   left join public.programas_enviados e on e.id=l.programa_id and e.estado<>'descartado'
   left join public.programas_propuestas pp on pp.programa_id=e.id

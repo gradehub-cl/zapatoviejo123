@@ -269,6 +269,14 @@ function propuestaLocalProgramaPdf(lectura,p,coordinado){
   const seccion=cabecera.map(l=>/^secci[oó]n[:\s]+(\d{1,3})\s*$/i.exec(l)?.[1]).find(Boolean);
   if(filas.status!=='auto_importable'||filas.detectedCourseCode!==p.sigla||periodo!==p.periodo||
     (!coordinado&&Number(seccion)!==p.seccion)||filas.filas.length>30)return null;
+  const ponderaciones=new Set(filas.parsedLines);
+  const otrasReglas=lectura.lineas.some(linea=>{
+    const texto=linea.trim();
+    if(ponderaciones.has(texto))return false;
+    const tieneAsistencia=/\b(?:asistencia m[ií]nima|asistencia obligatoria|requisito de asistencia)\b/i.test(texto);
+    return tieneAsistencia||GH_PROGRAMA_PAUTA.senalesComplejidad(texto).some(r=>r!=='conditional_rule_detected');
+  });
+  if(otrasReglas)return null;
   const evaluaciones=filas.filas.map(f=>{
     const paginas=lectura.detalle.map((lineas,i)=>lineas.some(l=>l.trim()===f.linea)?i+1:null).filter(Boolean);
     if(paginas.length!==1||f.detalleDetectado||f.nombre.length>80)return null;
@@ -303,7 +311,7 @@ function prepararLecturasProgramaPdf(caja,programas,tenant){
       if(!tarjeta.isConnected)return;
       const salida=tarjeta.querySelector('[data-programa-resultado]');
       salida.innerHTML=r?.propuesta?htmlSugerenciaProgramaPdf(r.propuesta):'';
-      if(r?.estado==='listo'&&r.propuesta?.importable){
+      if(r?.estado==='listo'&&r.propuesta?.importable&&(!r.programa_id||r.programa_id===p.id)){
         salida.insertAdjacentHTML('beforeend','<button type="button" class="programa-pdf-boton" data-programa-compartir>Compartir sugerencia revisada</button>');
         const compartir=salida.querySelector('[data-programa-compartir]');
         compartir.addEventListener('click',async()=>{

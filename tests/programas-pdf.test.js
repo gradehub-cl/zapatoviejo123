@@ -24,6 +24,7 @@ const lector=texto=>({getDocument:()=>({promise:Promise.resolve({numPages:2,getP
  assert.equal(local(simple,{...datos,seccion:1},false),null,'no propone otra sección');
  assert.equal(local(simple,{...datos,periodo:'2027-1'},true),null,'no propone otro período');
  assert.equal(local({...simple,lineas:[...simple.lineas,'Es obligatorio rendir el examen']},datos,false),null,'regla compleja pasa a revisión');
+ assert.equal(local({...simple,lineas:[...simple.lineas,'VIII. Asistencia','Asistencia mínima 75%']},datos,false),null,'regla de otra sección del documento también pasa a revisión');
  // Cuentas sin PDF o SQL todavía ausente siguen por la RPC previa.
  let fetches=0;ctx.fetch=async()=>{fetches++;return {ok:true};};
  ctx.__rpc=async()=>({data:false});run('supabaseClient.rpc=__rpc');assert.equal(await run('borrarProgramasAntesDeCuenta()'),false);assert.equal(fetches,0);
