@@ -275,7 +275,10 @@ function seccionElegidaRamo(nombre,tenant,carrera,sigla){
   const guardado=(S.ramos||[]).find(r=>(r.origen?.tenant||S.tenant)===tenant&&(sigla?String(r.sigla||siglaDeRamo(r,tenant))===sigla:normName(r.nombre)===normName(nombre)));
   return seccionValida(guardado?.seccion);
 }
+// Solo en la app, como el selector: en la web la ficha vacía y el aviso al
+// agregar dicen lo mismo que antes.
 function avisoSinPautaSeccion(nombre,tenant,carrera,seccion){
+  if(!enAppNativa())return '';
   const def=definicionPresetDeSeccion(nombre,tenant,carrera,null,seccion??null);
   if(def?.coordinado!==false||pautaPresetSuficiente(evalsDePreset(def)))return '';
   return `De ${seccion!=null?'la sección '+seccion:'este ramo sin sección confirmada'} todavía no tenemos la pauta: sus evaluaciones las armas tú.`;

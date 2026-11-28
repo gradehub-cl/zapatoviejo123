@@ -884,8 +884,9 @@ function claveOfertaPautaSeccion(r){
   return 'gradehub_pauta_seccion|'+[typeof currentUser!=='undefined'&&currentUser?.id||'local',r.id,r.seccion].join('|');
 }
 const ofertasPautaSeccionDescartadas=new Set();
+// Solo en la app: lo visible nuevo no sale en la web (regla del 2026-11-13).
 function ofertaPautaSeccion(r){
-  if(!r?.categorias?.length||ramoConNotasSeccion(r))return null;
+  if(!enAppNativa()||!r?.categorias?.length||ramoConNotasSeccion(r))return null;
   const p=datosPautaSeccion(r);if(!p||firmaPautaDeSeccion(r)===firmaPautaDeSeccion(p))return null;
   const clave=claveOfertaPautaSeccion(r);
   try{if(localStorage.getItem(clave)==='descartada')return null;}catch(e){}
