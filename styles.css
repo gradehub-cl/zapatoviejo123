@@ -7072,12 +7072,10 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-eleccion small,.programa-pdf-cambiar{font-size:.8125rem;color:var(--fg2);}
 .programa-pdf-cambiar{flex:none;}
 .programa-pdf-form [hidden],
-.programa-pdf-form[data-enviando] :is(.programa-pdf-cambiar,[data-programa-datos],.programa-pdf-consentimiento,.programa-pdf-privacidad){display:none;}
+.programa-pdf-form[data-enviando] :is(.programa-pdf-cambiar,[data-programa-datos],.programa-pdf-privacidad){display:none;}
 .programa-pdf-elegir:has(input:disabled){cursor:default;}
 .programa-pdf-form .modal-btns{justify-content:flex-end;}
 .programa-pdf-form .btn-cancel{flex:0 0 auto;min-width:44px;background:transparent;color:var(--fg2);}
-.programa-pdf-consentimiento{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0;color:var(--fg);font-size:.875rem;line-height:1.45;}
-.programa-pdf-consentimiento input{width:18px;height:18px;flex:none;}
 .programa-pdf-archivo,.programa-pdf-privacidad,.programa-pdf-error{margin:8px 0;font-size:.875rem;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere;}
 .programa-pdf-archivo:empty,.programa-pdf-error:empty{display:none;}
 .programa-pdf-error{color:var(--red);}

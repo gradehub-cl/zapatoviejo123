@@ -68,6 +68,9 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await escoger('no-pdf.pdf');await esperar("document.querySelector('.programa-pdf-error').textContent.includes('no es un PDF')");assert.equal(await evaluar('cargas.length'),0);
  await escoger('escaneo-sintetico.pdf');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Es un escaneo')");
  await escoger('programa-sintetico.pdf');await esperar("!document.querySelector('.programa-pdf-form [type=submit]').disabled");assert.doesNotMatch(await text('.programa-pdf-archivo'),/Es un escaneo/);
+ assert.equal(await evaluar("document.querySelector('.programa-pdf-form input[type=checkbox]')===null"),true,'subir no requiere marcar una casilla');
+ assert.match(await text('#programa-pdf-aviso'),/proveedor de IA solo para extraer las ponderaciones/);
+
  assert.equal(await evaluar("document.querySelector('[name=tenant]').value"),'udd');assert.equal(await evaluar("document.querySelector('[type=file]').accept"),'application/pdf,.pdf');
  assert.equal(await evaluar('document.documentElement.scrollWidth>innerWidth'),false);
  assert.ok(await evaluar("[...document.querySelectorAll('.programa-pdf-form button,.programa-pdf-elegir,.programa-pdf-campos input,.programa-pdf-campos select')].filter(n=>!n.hidden&&n.getClientRects().length).every(n=>n.getBoundingClientRect().height>=44)"));
@@ -94,6 +97,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await delay(300);await captura('recibido-'+ancho+'-'+modo+'.png');
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'cuenta existente conserva notas y pauta');
  assert.equal(await evaluar('cargas.length'),1);
+ assert.equal(await evaluar("llamadas.findLast(x=>x[0]==='enviar_programa')[1].p_autoriza_ia"),true);
  await click('[data-programa-volver]');
  await esperar("document.querySelector('.programa-pdf-estado').textContent.includes('en revisión')");
  assert.equal(await evaluar("!document.querySelector('[data-programa-vista] .programa-pdf-riel')"),true,'la revisión humana no simula procesamiento');
