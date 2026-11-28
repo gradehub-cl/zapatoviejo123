@@ -7084,8 +7084,8 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-progreso{--programa-duracion:380ms;}
 .programa-pdf-progreso:is([data-paso="comprobando"],[data-paso="subiendo"],[data-paso="confirmando"]){--programa-duracion:1100ms;}
 .programa-pdf-riel{position:relative;isolation:isolate;height:7px;margin:8px 0 12px;overflow:hidden;border-radius:10px;background:var(--border);}
-.programa-pdf-riel>span{position:absolute;inset:0;border-radius:inherit;background:var(--primary);transform:scaleX(var(--programa-avance,0));transform-origin:left;transition:transform var(--programa-duracion,380ms) cubic-bezier(.18,.7,.28,1);}
-.programa-pdf-progreso .programa-pdf-riel>span::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 36%,rgb(255 255 255 / .27) 50%,transparent 64%);animation:programa-pdf-brillo 2.1s ease-in-out infinite;}
+.programa-pdf-riel>span{position:absolute;inset:0;border-radius:inherit;background:var(--primary);transform:scaleX(var(--programa-avance,0));transform-origin:left;transition:transform var(--programa-duracion,380ms) var(--ease-out);}
+.programa-pdf-progreso .programa-pdf-riel>span::after{content:"";position:absolute;inset:0;background:rgb(255 255 255 / .16);filter:blur(6px);animation:programa-pdf-brillo 2.1s ease-in-out infinite;}
 .programa-pdf-progreso[data-paso="aviso"] .programa-pdf-riel{display:none;}
 .programa-pdf-riel-activo>span{width:44%;transform:translateX(-100%);animation:programa-pdf-avanzando 2s ease-in-out infinite;}
 .programa-pdf-recibo{--programa-avance:1;}
