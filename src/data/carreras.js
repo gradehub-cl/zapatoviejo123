@@ -103,7 +103,8 @@ const CARRERAS_DECLARABLES={
   // Tecnología Médica tienen ficha propia y van como opciones distintas.
   // Las vespertinas (Campus Casco Histórico) llevan «(vespertino)» porque el
   // nombre oficial no lo dice y Contador Auditor existe en las dos jornadas.
-  // Ninguna lleva malla todavía: sus PDF no traen siglas ni créditos.
+  // Solo Informática y Telecomunicaciones lleva malla: su escuela publica el
+  // plan ramo por ramo. Los PDF de las demás no traen siglas ni créditos.
   udp:[
     // Administración y Economía
     {n:'Ingeniería Comercial mención Administración',alias:['Ingeniería Comercial','Comercial']},
@@ -142,7 +143,11 @@ const CARRERAS_DECLARABLES={
     // Ingeniería y Ciencias
     {n:'Ingeniería Civil Plan Común',alias:['Plan Común','Ingeniería','Ingeniería Civil']},
     {n:'Ingeniería Civil Industrial',alias:['Industrial']},
-    {n:'Ingeniería Civil en Informática y Telecomunicaciones',alias:['Informática']},
+    // Dos planes con estudiantes, cada uno con su malla (mallas-udp.js). Quien
+    // la declaró antes de que hubiera malla guardó solo el nombre: sus ramos y
+    // notas no cambian, y en Ajustes elige su plan si quiere la sugerencia.
+    {n:'Ingeniería Civil en Informática y Telecomunicaciones (malla 2026)',malla:'UDP-EIT-2026',alias:['Informática','EIT']},
+    {n:'Ingeniería Civil en Informática y Telecomunicaciones (malla 2020)',malla:'UDP-EIT-2020',alias:['Informática','EIT']},
     {n:'Ingeniería Civil en Obras Civiles',alias:['Obras Civiles']},
     {n:'Ingeniería Civil en Ciencia de Datos e Inteligencia Artificial',alias:['Ciencia de Datos','Inteligencia Artificial']},
     // Medicina, Psicología, Salud y Odontología
