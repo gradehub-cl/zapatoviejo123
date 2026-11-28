@@ -1957,6 +1957,24 @@ input.settings-search{margin-bottom:20px;}
 /* El botón de la tarjeta se partía en dos líneas y quedaba flotando al medio
    del texto. Va arriba, alineado con el título, y no se parte. */
 .agent-proposal-entry .agent-refresh{flex:none;align-self:flex-start;margin:0;padding:4px 0;white-space:nowrap;}
+.agent-brand-icon{display:block;width:20px;height:20px;flex:none;}
+/* El Blossom incluye el margen interno de la marca. */
+.agent-brand-chatgpt{width:32px;height:32px;color:#000;}
+:root[data-modo="oscuro"] .agent-brand-chatgpt{color:#fff;}
+@media(prefers-color-scheme:dark){
+  :root:not([data-modo="claro"]) .agent-brand-chatgpt{color:#fff;}
+}
+.app-nativa .settings-nav-item[data-settings-section="agentes"] .settings-nav-icon{background:transparent;}
+.agent-brand-peek{flex:none;opacity:0;--agent-brand-y:5px;}
+button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
+@media(hover:hover) and (pointer:fine){
+  button:hover .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
+}
+@media(prefers-reduced-motion:no-preference){
+  .agent-brand-peek{transform:translateY(var(--agent-brand-y));transition:opacity var(--motion-fast) var(--ease-standard),transform var(--motion-fast) var(--ease-standard);}
+}
+.agent-brand-footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:22px 0 0;padding:14px 0 0;border-top:1px solid var(--border);list-style:none;color:var(--fg2);font-size:.8125rem;}
+.agent-brand-footer li{display:flex;align-items:center;gap:8px;}
 .agent-proposals{display:grid;gap:12px;max-height:min(54vh,520px);overflow:auto;padding:1px 2px 2px;}
 .agent-proposal-card{padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--bg2);}
 .agent-proposal-heading{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
