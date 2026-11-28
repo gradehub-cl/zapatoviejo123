@@ -64,9 +64,15 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
     creditos:(!Array.isArray(def)&&typeof def.creditos==='number')?def.creditos:null};
 }
 
-// Pautas por sección (#1004). No existe una migración implícita: esto se llama
-// al agregar, al poner una sección y al cargar un ramo del catálogo que sigue
-// vacío. Un ramo manual antiguo conserva su procedencia y sus notas.
+// Pautas por sección (#1004). Una sola puerta para todo lo de esta función:
+// selector, aviso, oferta y la carga al agregar o al poner la sección. Por
+// ahora solo en la app (regla del 2026-11-13); en la web todo queda como en
+// main. Si cargar sola o sugerir vale también para la web lo decide Lucas.
+function pautasPorSeccionEnUso(){return enAppNativa();}
+// No existe una migración implícita: `normalize` no carga nada por sección, y
+// una cuenta existente sigue viendo la sugerencia de la ficha. Esto se llama
+// solo cuando la persona agrega el ramo o le pone la sección. Un ramo manual
+// antiguo conserva su procedencia y sus notas.
 const contextosSeccionPauta=new WeakMap();
 function datosPautaSeccion(r,contexto){
   const o=r&&(r.origen||contexto||contextosSeccionPauta.get(r));
@@ -97,7 +103,7 @@ function ponerPautaDeSeccion(r,p){
   quitarProcedenciaSugerida(r);
 }
 function cargarPautaSeccionVacia(r,contexto){
-  if(!r||contexto?.soloFechas)return false;
+  if(!r||contexto?.soloFechas||!pautasPorSeccionEnUso())return false;
   if(contexto?.tenant&&seccionValida(r.seccion)!=null)contextosSeccionPauta.set(r,{tenant:contexto.tenant,carrera:contexto.carrera});
   if(!ramoAdmiteCargaDeSeccion(r))return false;
   const p=datosPautaSeccion(r,contexto);if(!p)return false;
@@ -177,12 +183,14 @@ function openAddRamoModal(despuesDeAgregar,despuesDeCancelar){
 // No altera el agregador manual ni el de pautas coordinadas.
 function confirmarAgregarRamoConSeccion(){
   // Sin selector (la web), el botón y Enter hacen lo de siempre.
-  if(!enAppNativa())return confirmAddRamo();
+  if(!pautasPorSeccionEnUso())return confirmAddRamo();
   const texto=(document.getElementById('m-ramo-search')?.value||'').trim();
   const coincidencias=searchCatalog(texto,S.tenant,S.carrera,S.careerSemestre).filter(r=>
     normName(texto)===normName(r.nombre)||r.sigla&&normName(texto)===normName(r.sigla));
   if(coincidencias.some(r=>datosRamoNoCoordinado(r.nombre,r.sigla))){
     if(coincidencias.length!==1){mostrarErrorCampo('m-ramo-search','m-ramo-error','Elige el ramo de la lista para confirmar su sigla y sección.');return false;}
+    // La fila de la lista sale deshabilitada si ya lo tienes: Enter tampoco lo repite.
+    if(S.ramos.some(r=>normName(r.nombre)===normName(coincidencias[0].nombre))){mostrarErrorCampo('m-ramo-search','m-ramo-error','Ya tienes ese ramo en tu semestre.');return false;}
     addFromCatalog(coincidencias[0].nombre,coincidencias[0].sigla);return true;
   }
   return confirmAddRamo();
@@ -217,7 +225,7 @@ function renderCatalogResults(q){
         <span class="cat-hit-meta">${obCatalogMeta(r)}</span>
       </span>
       ${tengo?'<span class="cat-hit-tag">ya lo tienes</span>':'<span class="chevron-r">+</span>'}
-    </button>${selectorSeccionRamoHTML(r.nombre,S.tenant,S.carrera,r.sigla,'agregar-seccion-'+i)}</div>`;
+    </button>${tengo?'':selectorSeccionRamoHTML(r.nombre,S.tenant,S.carrera,r.sigla,'agregar-seccion-'+i)}</div>`;
   }).join('');
 }
 
@@ -243,7 +251,7 @@ function crearRamoDesdeCatalogo(nombre,sigla,seccion){
   // Pautas por sección (#1004): con la sección conocida (la del horario o la
   // elegida en Agregar ramo) entra la pauta de ESA sección, si tiene programa.
   if(referencia&&seccion===undefined)seccion=seccionElegidaRamo(nombre,S.tenant,S.carrera,sigla);
-  seccion=referencia?seccionValida(seccion):null;
+  seccion=referencia&&pautasPorSeccionEnUso()?seccionValida(seccion):null;
   const preset=general||(seccion!=null?presetRamo(referencia.nombre,S.tenant,S.carrera,undefined,siglaFinal,seccion):null);
   const fila=S.tenant==='uc'?cursoUcCompleto(nombre,siglaFinal):null;
   // Los créditos de la pauta mandan: buscada sin sigla, la fila del catálogo
@@ -265,7 +273,7 @@ function addFromCatalog(nombre,sigla){
   const despues=alAgregarRamo;
   alCancelarAgregarRamo=null;
   closeModal();renderHome();
-  showToast((ramo.categorias||[]).length?'Agregado con sus ponderaciones':avisoSinPautaSeccion(ramo.nombre,S.tenant,S.carrera,ramo.seccion)||'Ramo agregado');
+  showToast((ramo.categorias||[]).length?'Agregado con sus ponderaciones':avisoSinPautaSeccion(ramo.nombre,S.tenant,S.carrera,ramo.seccion,ramo.sigla)||'Ramo agregado');
   if(despues)despues();
 }
 

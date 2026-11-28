@@ -35,29 +35,32 @@ function definicionPreset(nombre,tenant,carrera,sigla){
   const clave=claveUc(nombre);
   return clave?PRESETS_UC[clave]:null;
 }
-// Pautas por sección (#1004). Solo para un ramo no coordinado con `porSeccion`:
-// devuelve la definición de ESA sección o, si la sección no tiene programa,
-// los datos generales sin evaluaciones. Nunca hereda las de otra sección. Todo
-// lo demás vuelve idéntico, sin copiar: también un ramo coordinado que trae
-// `porSeccion` (Introducción a la Economía), cuya pauta general sigue mandando.
+// Pautas por sección (#1004). Solo para un ramo no coordinado con `porSeccion`
+// y solo si ESA sección tiene programa: devuelve los datos generales más los de
+// la sección. En cualquier otro caso devuelve la misma definición, sin copiar
+// ni quitarle nada: sin sección, con una sección sin programa, o en un ramo
+// coordinado que trae `porSeccion` (Introducción a la Economía). Nunca entrega
+// las evaluaciones de otra sección.
 function definicionDeSeccion(def,seccion){
   if(!def||Array.isArray(def)||def.coordinado!==false||!def.porSeccion)return def;
   const {porSeccion,...datos}=def;
   const numero=Number.isInteger(seccion)&&seccion>=1&&seccion<=999?seccion:null;
   const propia=numero!=null&&Object.prototype.hasOwnProperty.call(porSeccion,numero)?porSeccion[numero]:null;
-  if(propia&&typeof propia==='object'&&!Array.isArray(propia))return {...datos,...propia};
-  delete datos.evals;return datos;
+  return propia&&typeof propia==='object'&&!Array.isArray(propia)?{...datos,...propia}:def;
 }
 // `definicionPreset` no cambia: es el contrato de siempre. Esta puerta es la
-// que pregunta por una sección. En un ramo no coordinado mira el programa del
-// ramo sin filtrar por carrera, igual que las sugerencias (opcionesReferencia),
-// y con sigla solo el de esa sigla: nunca el de un homónimo.
+// que pregunta por una sección, y solo responde distinto cuando esa sección
+// tiene programa: si no, devuelve EXACTAMENTE lo que devuelve `definicionPreset`
+// (fechas oficiales y período quedan como en main). En un ramo no coordinado
+// mira el programa del ramo sin filtrar por carrera, igual que las sugerencias
+// (opcionesReferencia), y con sigla solo el de esa sigla: nunca un homónimo.
 function definicionPresetDeSeccion(nombre,tenant,carrera,sigla,seccion){
   const general=definicionPreset(nombre,tenant,carrera,sigla);
   const oficial=general||pautaOficialDelRamo(nombre,tenant);
   if(!oficial||Array.isArray(oficial)||oficial.coordinado!==false)return general;
   if(sigla&&oficial.sigla&&normName(sigla)!==normName(oficial.sigla))return general;
-  return definicionDeSeccion(oficial,seccion);
+  const propia=definicionDeSeccion(oficial,seccion);
+  return propia===oficial?general:propia;
 }
 // Una pauta que deja la mitad o más del ramo en grupos sin decir cuántas
 // evaluaciones llevan ("Evaluaciones sumativas 60%", sin casillas) no sirve para
@@ -533,9 +536,7 @@ function normalize(data) {
       return;
     }
     repararEvaluacionesRepetidas(r);
-    // Una cuenta ya vinculada al catálogo puede recibir la pauta de SU sección
-    // si sigue vacía. Un ramo manual (sin origen) conserva exactamente su pauta.
-    const p = pautaPendiente(r)||(ramoAdmiteCargaDeSeccion(r)?datosPautaSeccion(r):null);
+    const p = pautaPendiente(r);
     if (p) { r.categorias = p.categorias; r.gates = p.gates; r.aporta = p.aporta || null; r.promedioParcial = p.promedioParcial || null; r.recuperativo = p.recuperativo || null; r.reemplazosOptativos=p.reemplazosOptativos||null; r.reglasAusenciaJustificada=p.reglasAusenciaJustificada||null; r.bonus=p.bonus||null; r.pautaHuella = huellaPauta(p.categorias); }
     // Un cambio de pauta se ofrece y la persona decide. `corrigePautas` es la
     // excepción para una pauta que NOSOTROS publicamos mal: esperar el botón

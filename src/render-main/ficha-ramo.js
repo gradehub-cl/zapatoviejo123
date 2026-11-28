@@ -630,7 +630,7 @@ function renderRamo(){
     // quedó debiendo las evaluaciones, y decírselo es más honesto que un
     // "Sin evaluaciones" que parece que él no hizo algo.
     const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo':'Sin evaluaciones';
-    const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion);
+    const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
     const sub=avisoSeccion||(delCatalogo
       ? 'Ármalas con el programa del curso: el nombre de cada evaluación y su porcentaje.'
       : 'Agrega tus pruebas, controles o tareas con su porcentaje del ramo. Puedes incluir la fecha para que aparezcan en la Agenda.');
@@ -880,13 +880,24 @@ function firmaPautaDeSeccion(r){
   return JSON.stringify({categorias:(r.categorias||[]).map(c=>[c.nombre,c.peso,c.slots||1,c.directNota!==false,c.dropLowest||null,c.fecha||null]),gates:limpiar(r.gates||[])});
 }
 
+const PREFIJO_OFERTA_PAUTA_SECCION='gradehub_pauta_seccion|';
+// Al cerrar sesión, reiniciar la app o borrar la cuenta no queda rastro de qué
+// ofertas descartó esa persona en este dispositivo.
+function olvidarOfertasPautaSeccion(){
+  ofertasPautaSeccionDescartadas.clear();
+  try{
+    const claves=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PREFIJO_OFERTA_PAUTA_SECCION))claves.push(k);}
+    claves.forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+}
 function claveOfertaPautaSeccion(r){
-  return 'gradehub_pauta_seccion|'+[typeof currentUser!=='undefined'&&currentUser?.id||'local',r.id,r.seccion].join('|');
+  return PREFIJO_OFERTA_PAUTA_SECCION+[typeof currentUser!=='undefined'&&currentUser?.id||'local',r.id,r.seccion].join('|');
 }
 const ofertasPautaSeccionDescartadas=new Set();
 // Solo en la app: lo visible nuevo no sale en la web (regla del 2026-11-13).
 function ofertaPautaSeccion(r){
-  if(!enAppNativa()||!r?.categorias?.length||ramoConNotasSeccion(r))return null;
+  if(!pautasPorSeccionEnUso()||!r?.categorias?.length||ramoConNotasSeccion(r))return null;
   const p=datosPautaSeccion(r);if(!p||firmaPautaDeSeccion(r)===firmaPautaDeSeccion(p))return null;
   const clave=claveOfertaPautaSeccion(r);
   try{if(localStorage.getItem(clave)==='descartada')return null;}catch(e){}

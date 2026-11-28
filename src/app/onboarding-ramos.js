@@ -267,7 +267,7 @@ function obSiglaElegida(nombre){
 // La sección elegida para un ramo no coordinado, o null. Un ramo coordinado o
 // uno con otra sigla nunca recibe sección por este camino.
 function seccionElegidaNoCoordinado(nombre,tenant,carrera,sigla){
-  return datosRamoNoCoordinado(nombre,sigla,tenant)?seccionValida(seccionElegidaRamo(nombre,tenant,carrera,sigla)):null;
+  return pautasPorSeccionEnUso()&&datosRamoNoCoordinado(nombre,sigla,tenant)?seccionValida(seccionElegidaRamo(nombre,tenant,carrera,sigla)):null;
 }
 function seccionElegidaRamo(nombre,tenant,carrera,sigla){
   const clave=claveEleccionSeccion(nombre,tenant,carrera,sigla);
@@ -276,28 +276,28 @@ function seccionElegidaRamo(nombre,tenant,carrera,sigla){
   return seccionValida(guardado?.seccion);
 }
 // Solo en la app, como el selector: en la web la ficha vacía y el aviso al
-// agregar dicen lo mismo que antes.
-function avisoSinPautaSeccion(nombre,tenant,carrera,seccion){
-  if(!enAppNativa())return '';
-  const def=definicionPresetDeSeccion(nombre,tenant,carrera,null,seccion??null);
-  if(def?.coordinado!==false||pautaPresetSuficiente(evalsDePreset(def)))return '';
+// agregar dicen lo mismo que antes. Con sigla, solo si es la del programa: un
+// homónimo de otra sigla (TEB110 frente a TTF012) no recibe el aviso del otro.
+function avisoSinPautaSeccion(nombre,tenant,carrera,seccion,sigla){
+  if(!pautasPorSeccionEnUso()||!datosRamoNoCoordinado(nombre,sigla||null,tenant))return '';
+  if(pautaPresetSuficiente(evalsDePreset(definicionPresetDeSeccion(nombre,tenant,carrera,sigla||null,seccion??null))))return '';
   return `De ${seccion!=null?'la sección '+seccion:'este ramo sin sección confirmada'} todavía no tenemos la pauta: sus evaluaciones las armas tú.`;
 }
 // Solo en la app: lo visible nuevo no sale en la web (regla del 2026-11-13).
 // Vale para Agregar ramo y para el onboarding, que pintan el mismo selector.
 function selectorSeccionRamoHTML(nombre,tenant,carrera,sigla,id){
-  if(!enAppNativa())return '';
+  if(!pautasPorSeccionEnUso())return '';
   const def=pautaOficialDelRamo(nombre,tenant);
-  if(def?.coordinado!==false||sigla&&def.sigla&&sigla!==def.sigla)return '';
+  if(def?.coordinado!==false||sigla&&def.sigla&&normName(sigla)!==normName(def.sigla))return '';
   const periodo=def.periodo||semester();
-  const docentes=PROFESORES_PROPUESTOS[tenant]?.[periodo]?.[sigla||def.sigla]||{};
+  const docentes=PROFESORES_PROPUESTOS[tenant]?.[periodo]?.[def.sigla||sigla]||{};
   const seleccion=seccionElegidaRamo(nombre,tenant,carrera,sigla);
   const numeros=Object.keys(docentes).map(Number).filter(n=>seccionValida(n)!=null);
   if(seleccion!=null&&!numeros.includes(seleccion))numeros.push(seleccion);
   numeros.sort((a,b)=>a-b);
   const args=[nombre,tenant,carrera||'',sigla||''].map(v=>`'${obCodificarNombre(v)}'`).join(',');
   const opciones=numeros.map(n=>`<option value="${n}"${n===seleccion?' selected':''}>${n}${docentes[n]?' · '+esc(docentes[n]):''}</option>`).join('');
-  const aviso=avisoSinPautaSeccion(nombre,tenant,carrera,seleccion);
+  const aviso=avisoSinPautaSeccion(nombre,tenant,carrera,seleccion,sigla);
   return `<div class="ramo-seccion-selector"><label for="${id}">Sección</label><select id="${id}" aria-describedby="${id}-aviso" onchange="elegirSeccionRamo(${args},this)">${opciones}<option value=""${seleccion==null?' selected':''}>Otra / no sé</option></select><p id="${id}-aviso"${aviso?'':' hidden'}>${esc(aviso)}</p></div>`;
 }
 function elegirSeccionRamo(nombre,tenant,carrera,sigla,campo){
@@ -305,5 +305,5 @@ function elegirSeccionRamo(nombre,tenant,carrera,sigla,campo){
   const seccion=parseSeccion(campo.value)??null;
   seccionesElegidasRamo.set(claveEleccionSeccion(nombre,tenant,carrera,sigla),seccion);
   const aviso=document.getElementById(campo.id+'-aviso');
-  if(aviso){aviso.textContent=avisoSinPautaSeccion(nombre,tenant,carrera,seccion);aviso.hidden=!aviso.textContent;}
+  if(aviso){aviso.textContent=avisoSinPautaSeccion(nombre,tenant,carrera,seccion,sigla);aviso.hidden=!aviso.textContent;}
 }

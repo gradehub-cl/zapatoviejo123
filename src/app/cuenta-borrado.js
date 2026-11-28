@@ -95,6 +95,7 @@ function confirmResetApp(){
     // copia previa a importar son copias completas de las notas.
     [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,PRE_IMPORT_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
     if(typeof borrarCacheApartada==='function')borrarCacheApartada(conCuenta?currentUser.id:null);
+    if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();
     if(conCuenta){
       if(typeof olvidarCanvasCuenta==='function')await olvidarCanvasCuenta();
       try{await supabaseClient.auth.signOut();}catch(e){}
