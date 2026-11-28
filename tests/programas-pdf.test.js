@@ -17,6 +17,13 @@ const lector=texto=>({getDocument:()=>({promise:Promise.resolve({numPages:2,getP
  assert.equal((await mandar(pdf,datos,con,carga)).id,'envio');assert.equal(archivos.length,1,'reintento no guarda otro binario');assert.equal(carga.ruta,ruta);assert.equal(borrados.length,0,'respuesta perdida no borra un PDF que pudo quedar aceptado');
  respuesta={duplicado:true};await mandar(pdf,datos,con,{});assert.equal(borrados.length,1,'carrera entre dos subidas elimina la copia propia antes de agradecer');
  assert.equal(run('estadoProgramaTexto')({estado:'pendiente'}),'Programa enviado · en revisión');assert.match(run('estadoProgramaTexto')({estado:'publicado'}),/Publicado/);assert.match(run('estadoProgramaTexto')({estado:'descartado',motivo:'Falta la pauta'}),/No sirvió.*Falta la pauta/);
+ const local=run('propuestaLocalProgramaPdf');
+ const detalle=[['SIGLA: SYN100','Período: 2026-2','Sección: 2','Evaluación','Control 1 40%'],['Examen 60%']];
+ const simple={paginas:2,detalle,lineas:detalle.flat()};
+ assert.equal(local(simple,datos,false).evaluaciones[1].pagina,2,'conserva página física en lectura local');
+ assert.equal(local(simple,{...datos,seccion:1},false),null,'no propone otra sección');
+ assert.equal(local(simple,{...datos,periodo:'2027-1'},true),null,'no propone otro período');
+ assert.equal(local({...simple,lineas:[...simple.lineas,'Es obligatorio rendir el examen']},datos,false),null,'regla compleja pasa a revisión');
  // Cuentas sin PDF o SQL todavía ausente siguen por la RPC previa.
  let fetches=0;ctx.fetch=async()=>{fetches++;return {ok:true};};
  ctx.__rpc=async()=>({data:false});run('supabaseClient.rpc=__rpc');assert.equal(await run('borrarProgramasAntesDeCuenta()'),false);assert.equal(fetches,0);

@@ -83,4 +83,42 @@ app iOS instalada queda pendiente: el simulador existe, pero no está disponible
 como superficie de interacción en esta sesión. No se reemplazó ninguna app ni
 se usó una cuenta existente del simulador. Tampoco se añade recepción mediante
 Share Extension desde Mail/Drive; el selector nativo de archivos sigue siendo
-el punto de entrada. La ayuda opcional de ponderaciones en Admin queda fuera.
+el punto de entrada.
+
+## Extracción de ponderaciones
+
+- La selección se bloquea al encontrar un programa para la universidad, sigla y
+  período vigentes. Se usa el ramo completo solo si su coordinación está
+  registrada, y la sección exacta cuando hay un programa por sección. El
+  catálogo inicial incluye programas y secciones con evidencia explícita.
+  Un programa sin identidad suficiente entra a revisión manual sin gastar API.
+- En Admin, descarga y revisa que el programa corresponda a la sigla, período y
+  sección. Revisa que no incluya datos personales. «Confirmar archivo y extraer»
+  ejecuta primero el lector de texto en el dispositivo del moderador. Ante un
+  caso ambiguo o escaneado, la función envía el PDF al proveedor configurado
+  solo si la persona marcó la autorización en el formulario de subida.
+- Una reserva en Postgres cubre la universidad, sigla, período y sección
+  canónica. El índice único y el bloqueo por ramo se aplican también cuando dos
+  envíos llegaron antes de saber si el ramo era coordinado. El cupo mensual
+  limita llamadas al proveedor en horario de Chile. Las lecturas locales no
+  consumen cupo. Un corte tras la reserva pagada se deriva a revisión manual,
+  porque la API puede haber alcanzado a facturarlo.
+- La función devuelve el resultado académico y los estados de la extracción. A la API se manda el PDF académico con un nombre
+  genérico y sin datos del perfil. Tanto la descarga como las RPC de reserva
+  usan la sesión de Admin con MFA, sin una clave elevada de Supabase.
+- La propuesta se muestra inicialmente a su dueño y a Admin. Para compartirla,
+  Admin debe cotejar páginas y pesos y usar «Compartir sugerencia revisada».
+  Se conserva solo la propuesta académica aprobada y la constancia del intento
+  si se elimina la cuenta. El PDF y el resultado privado se borran junto con
+  el envío. El resultado es una sugerencia editable que requiere guardar desde
+  el editor habitual.
+- Instalar `supabase/programas_enviados.sql` de esta versión y después
+  `supabase/programas_ia.sql`. La ruta nueva es `/programa-sugerir`.
+  La consulta local y la revisión manual funcionan con la API externa desactivada.
+- Antes de habilitar el proveedor, documentar en la política de privacidad
+  qué servicio procesará los PDFs, su tratamiento y su retención. En Cloudflare
+  Pages definir `PROGRAMAS_IA_PROVEEDOR` (`anthropic` u `openai`),
+  `PROGRAMAS_IA_MODELO` (con PDF y salida estructurada),
+  `PROGRAMAS_IA_CUPO_MENSUAL` y el secreto `PROGRAMAS_IA_CLAVE`. El cupo cuenta
+  solicitudes, no dólares. La función admite hasta 20 páginas por consulta
+  pagada y pide un máximo de 3000 tokens de salida.
