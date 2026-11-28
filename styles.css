@@ -160,6 +160,7 @@ body{font-family:var(--font-ui);background:var(--bg);background-image:radial-gra
 .ramo-action{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border:none;border-radius:11px;font-size:0.8125rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);background:var(--primary-light);color:var(--primary);transition:transform var(--motion-press),box-shadow var(--motion-fast);}
 .ramo-action.primary{background:var(--primary);background:linear-gradient(var(--gradient-accent),var(--primary),color-mix(in srgb,var(--primary),#000 18%));color:var(--primary-fg);box-shadow:0 6px 16px -4px color-mix(in srgb,var(--primary),transparent 55%);}
 .ramo-action:active{transform:scale(.97);}
+.ramo-action.enlace-google-calendario{background:transparent;color:var(--fg2);}
 /* Área táctil de 44 pt sin cambiar cómo se ven (HIG Buttons: "a hit region of
    at least 44x44 pt"). Estos controles se dibujan más bajos a propósito, como
    los compactos de iOS; un ::after invisible los extiende hacia arriba y abajo. */
@@ -2845,6 +2846,10 @@ input[type=text],input[type=number],input[type=password],input[type=email],input
 .settings-nav-item b{font-weight:550;font-size:.9375rem;}
 .settings-nav-item small{font-size:.75rem;line-height:1.4;}
 .settings-nav-icon{background:none;color:var(--fg2);}
+.settings-nav-item[data-settings-section="calendario"] .settings-nav-icon,
+.settings-nav-item[data-settings-section="canvas"] .settings-nav-icon{background:transparent;}
+.settings-nav-item[data-settings-section="calendario"] .settings-nav-icon .ic,
+.settings-nav-item[data-settings-section="canvas"] .settings-nav-icon .ic{width:22px;height:22px;}
 .settings-detail-heading h2{font-weight:600;}
 .carrera-opt,.sem-btn,.modo-opt{border-radius:8px;}
 .carrera-opt.sel,.sem-btn.sel{background:var(--muted);color:var(--fg);border-color:var(--primary);box-shadow:none;}
@@ -5190,7 +5195,7 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 html.app-nativa .settings-help-top:has(+ #s-canvas){display:none;}
 html.app-nativa #s-canvas{padding-bottom:.5rem;}
 html.app-nativa .canvas-cabecera{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:0 0 1.25rem;padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--celda-agrupada);overflow-wrap:anywhere;}
-html.app-nativa .canvas-marca{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--primary-light);color:var(--primary);}
+html.app-nativa .canvas-marca{display:grid;place-items:center;width:44px;height:44px;}
 html.app-nativa .canvas-marca .ic{width:24px;height:24px;stroke-width:1.4;}
 html.app-nativa .canvas-cabecera h3{margin:0 0 .15rem;font-size:1.0625rem;line-height:1.25;font-weight:650;letter-spacing:-.015em;}
 html.app-nativa .canvas-cabecera p,html.app-nativa .canvas-importar p{margin:0;color:var(--fg2);font-size:.875rem;line-height:1.45;}
