@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Amigos · GradeHub</title>
+<style>
+  :root {
+    color-scheme: light;
+    /* GradeHub · fondo Neutro y acento Turquesa (src/data/temas.js). */
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --quiet: #f2f2f4;
+    --line: #e7e7e9;
+    --line-strong: #b8b8be;
+    --ink: #19191c;
+    --muted: #54545b;
+    --brand: #0d7a6b;
+    --brand-on: #ffffff;
+    --tint: #dff7f2;
+    --focus: var(--brand);
+    --radius: 8px;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --canvas: #080809; --surface: #111113; --quiet: #1b1b1f; --line: #27272c;
+      --line-strong: #55555e; --ink: #f1f1f3; --muted: #b4b4bd;
+      --brand: #2dd4bf; --brand-on: #04231e; --tint: #0a2b26;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #080809; --surface: #111113; --quiet: #1b1b1f; --line: #27272c;
+    --line-strong: #55555e; --ink: #f1f1f3; --muted: #b4b4bd;
+    --brand: #2dd4bf; --brand-on: #04231e; --tint: #0a2b26;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.45 var(--font-ui); color: var(--ink); background: var(--canvas); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  h1, h2, h3, p { margin: 0; }
+  button, a, input { -webkit-tap-highlight-color: transparent; }
+  .icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: fixed; top: 8px; left: 8px; z-index: 4; transform: translateY(-150%); background: var(--surface); padding: 12px; color: var(--brand); }
+  .skip:focus { transform: none; }
+  .shell { display: grid; grid-template-columns: 215px minmax(0, 1fr); min-height: 100dvh; }
+  .rail {
+    position: sticky; top: 0; height: 100dvh; background: var(--surface);
+    border-inline-end: 1px solid var(--line); padding: 30px 18px 16px;
+    display: flex; flex-direction: column; gap: 36px;
+  }
+  .brand { font-weight: 760; font-size: 21px; letter-spacing: -.045em; padding-inline: 7px; }
+  .rail nav { display: grid; gap: 5px; }
+  .rail-item {
+    display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; width: 100%;
+    border: 0; background: transparent; color: var(--muted); text-align: start; font-weight: 600; border-radius: var(--radius);
+  }
+  .rail-item[aria-current] { background: var(--tint); color: var(--brand); font-weight: 750; }
+  .theme { margin-top: auto; }
+  .appearance { display: none; }
+  .rail-item:not([aria-disabled]):hover, .icon-button:hover, .quiet-button:hover { background: var(--quiet); }
+  [aria-disabled="true"] { cursor: default; }
+  main { width: 100%; max-width: 1290px; justify-self: center; padding: 44px clamp(24px, 5.1vw, 76px) 48px; }
+  h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); letter-spacing: -.067em; line-height: 1.08; font-weight: 760; }
+  h2 { font-size: 1.24rem; letter-spacing: -.035em; line-height: 1.2; font-weight: 750; overflow-wrap: anywhere; }
+  .button, .quiet-button, .icon-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+    padding: 8px 13px; border: 1px solid transparent; border-radius: var(--radius); font-weight: 680;
+    font-size: .91rem; text-decoration: none; line-height: 1.25;
+  }
+  .button { background: var(--brand); color: var(--brand-on); }
+  .button:hover { filter: brightness(.92); }
+  .quiet-button { background: transparent; border-color: var(--line); color: var(--ink); }
+  .outline-button { background: var(--surface); border-color: var(--brand); color: var(--brand); }
+  .outline-button:hover { background: var(--tint); }
+  .icon-button { width: 44px; padding: 0; background: transparent; color: var(--muted); }
+  .count { display: inline-grid; place-items: center; min-width: 21px; height: 21px; padding: 0 4px; border-radius: 999px; background: var(--tint); color: var(--brand); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; gap: 24px; min-width: 0; }
+  .tab { position: relative; min-height: 48px; padding: 7px 2px 11px; border: 0; background: transparent; color: var(--muted); font-size: .98rem; font-weight: 650; }
+  .tab[aria-selected="true"] { color: var(--brand); font-weight: 800; }
+  .tab[aria-selected="true"]::after { position: absolute; content: ''; height: 3px; inset-inline: 0; bottom: -1px; border-radius: 3px 3px 0 0; background: var(--brand); }
+  .requests { background: transparent; border: 0; color: var(--muted); padding-inline: 5px; }
+  .requests .icon { width: 19px; height: 19px; }
+  .requests:hover { color: var(--brand); }
+  .columns { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(262px, 1fr); gap: clamp(20px, 3vw, 42px); margin-top: 26px; align-items: start; }
+  .column { min-width: 0; }
+  .search { display: flex; align-items: center; gap: 10px; min-height: 46px; margin-bottom: 16px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding-inline: 13px; color: var(--muted); }
+  .search:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .search input { min-width: 0; width: 100%; padding: 11px 0; border: 0; outline: none; background: transparent; font-size: 1rem; }
+  .search input::placeholder { color: var(--muted); opacity: 1; }
+  .panel-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .panel-tools .search { flex: 1 1 154px; min-width: 0; margin-bottom: 0; }
+  .panel-tools .outline-button { flex: none; }
+  .rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .rows li + li { border-top: 1px solid var(--line); }
+  .group-row {
+    width: 100%; min-height: 95px; padding: 13px 15px; display: grid; grid-template-columns: 59px minmax(0, 1fr) auto;
+    align-items: center; gap: 13px; border: 0; border-radius: var(--radius); background: transparent; text-align: start;
+  }
+  .group-row:hover { background: var(--quiet); }
+  .group-copy { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+  .group-name { font-size: 1.03rem; font-weight: 770; letter-spacing: -.02em; }
+  .members, .event, .sub, .nothing { color: var(--muted); font-size: .87rem; }
+  .event { display: flex; align-items: flex-start; gap: 6px; color: var(--brand); font-size: .82rem; font-weight: 630; margin-top: 2px; }
+  .event .icon { height: 15px; width: 15px; margin-top: 2px; }
+  .row-end { display: grid; justify-items: end; gap: 6px; color: var(--muted); min-width: 16px; }
+  .row-end > .icon { width: 15px; height: 15px; }
+  .new { border-radius: 999px; background: var(--tint); color: var(--brand); padding: 2px 6px; font-size: 11px; font-weight: 780; line-height: 1.45; min-width: 20px; text-align: center; }
+  .faces { display: flex; align-items: center; min-height: 54px; padding-inline-start: 1px; }
+  .avatar {
+    display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%;
+    background: var(--quiet); color: var(--muted); font-size: .89rem; font-weight: 780; letter-spacing: -.035em;
+  }
+  .faces .avatar { border: 2px solid var(--surface); width: 36px; height: 36px; }
+  .faces .avatar + .avatar { margin-inline-start: -12px; margin-top: 13px; background: var(--surface); border: 1px solid var(--line-strong); }
+  .faces .avatar:nth-child(1) { margin-top: -10px; z-index: 1; }
+  .faces .avatar:only-child { margin-top: 0; }
+  .empty { border: 1px dashed var(--line); padding: 26px 18px; border-radius: var(--radius); color: var(--muted); }
+  .empty strong { display: block; margin-bottom: 3px; color: var(--ink); }
+  .aside { display: grid; gap: 25px; }
+  .section-head { min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .hero { position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 12px; min-height: 205px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--quiet); color: var(--ink); }
+  .hero::before, .hero::after { position: absolute; z-index: -1; content: ''; pointer-events: none; border: 1px solid var(--line-strong); opacity: .45; border-radius: 45% 55% 50% 50%; width: 215px; height: 256px; inset-inline-end: -67px; top: -59px; transform: rotate(-35deg); }
+  .hero::after { inset-inline-end: -88px; top: -35px; width: 230px; height: 254px; opacity: .25; }
+  .hero-date { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .82rem; font-weight: 650; }
+  .day { display: grid; place-items: center; min-width: 47px; min-height: 44px; padding: 4px 6px; border-radius: var(--radius); background: var(--tint); color: var(--brand); font-size: 1.25rem; font-weight: 740; font-variant-numeric: tabular-nums; }
+  .hero h3 { font-size: clamp(1.15rem, 3vw, 1.45rem); letter-spacing: -.042em; line-height: 1.15; margin-bottom: 4px; }
+  .hero p { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+  .hero-link { justify-self: start; background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .hero-link:hover { background: var(--surface); border-color: var(--line-strong); }
+  .people-title { margin: 0; }
+  .people-list { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); }
+  .person-row { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 9px; padding: 11px 12px; text-align: start; width: 100%; min-height: 56px; border: 0; background: transparent; border-radius: var(--radius); }
+  .person-row + .person-row { border-top: 1px solid var(--line); }
+  .person-row:hover { background: var(--quiet); }
+  .person-name { font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
+  .person-copy { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+  .status { color: var(--muted); font-size: .78rem; text-align: end; }
+  .status.free { color: var(--brand); font-weight: 720; }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-inline-end: 4px; vertical-align: .08em; }
+  .subscreen { max-width: 870px; margin-inline: auto; }
+  .subscreen .back { background: transparent; color: var(--brand); border: 0; padding-inline: 2px 12px; margin-bottom: 8px; }
+  .subscreen .back:hover { background: var(--quiet); }
+  .back .icon { width: 17px; height: 17px; }
+  .sub-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+  .sub-heading h1 { font-size: clamp(2rem, 4vw, 2.85rem); overflow-wrap: anywhere; }
+  .sub-heading h1:focus { outline: none; }
+  .sub-heading .sub { margin-top: 5px; }
+  .group-settings {
+    display: grid; justify-items: center; gap: 0; flex: none; min-width: 74px; min-height: 62px; padding: 3px 7px 5px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--muted); font-weight: 700; font-size: .73rem;
+  }
+  .group-settings:hover { border-color: var(--line-strong); background: var(--quiet); }
+  .group-settings .faces { min-height: 41px; }
+  .group-settings .avatar { width: 29px; height: 29px; font-size: .7rem; }
+  .group-settings .avatar + .avatar { margin-inline-start: -9px; }
+  .screen-section + .screen-section { margin-top: 23px; }
+  .screen-section .section-head { min-height: 32px; }
+  .requests-list { max-width: 750px; }
+  .request-card { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 14px; padding: 10px 13px; }
+  .request-card .request-actions { margin: 0; }
+  .request-card .request-info { gap: 12px; min-height: 43px; }
+  .request-card .button { min-width: 74px; }
+  .availability { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .availability-card { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .availability-card h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; color: var(--muted); font-size: .86rem; font-weight: 720; }
+  .availability-card h3 .icon { width: 17px; height: 17px; }
+  .availability-card.available h3 { color: var(--brand); }
+  .availability-card .person-row { grid-template-columns: 31px minmax(0,1fr) auto; gap: 8px; min-height: 45px; padding: 5px 2px; }
+  .availability-card .avatar { width: 31px; height: 31px; font-size: .73rem; }
+  .availability-card .sub { font-size: .77rem; }
+  .availability-note { margin-top: 7px; }
+  .group-next {
+    display: grid; grid-template-columns: 37px minmax(0,1fr) auto; align-items: center; gap: 10px;
+    width: 100%; padding: 9px 12px; margin-top: 13px; text-align: start;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--quiet);
+  }
+  .group-next:hover { border-color: var(--line-strong); }
+  .event-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius); background: var(--tint); color: var(--brand); }
+  .group-next .group-copy { gap: 0; }
+  .group-next > .icon { width: 16px; height: 16px; color: var(--muted); }
+  .thread { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; }
+  .thread-date, .thread-system { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: .8rem; text-align: center; }
+  .thread-date { font-weight: 700; }
+  .thread-date::before, .thread-date::after { content: ''; width: min(18%,90px); height: 1px; background: var(--line); }
+  .thread-system .icon { width: 16px; height: 16px; }
+  .thread-entry { display: flex; align-items: flex-start; gap: 8px; }
+  .thread-entry > .avatar { width: 32px; height: 32px; margin-top: 2px; font-size: .72rem; }
+  .thread-note { min-width: 0; max-width: 100%; background: var(--quiet); border-radius: 4px 12px 12px 12px; padding: 10px 12px 8px; overflow-wrap: anywhere; }
+  .thread-note .sub { display: block; }
+  .thread-note .event { margin-top: 3px; }
+  .thread-time { display: block; text-align: end; color: var(--muted); font-size: .72rem; white-space: nowrap; margin-top: 3px; }
+  .thread-action { padding-inline: 0; margin-top: 2px; color: var(--brand); border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  .thread-action:hover { background: transparent; }
+  .agenda-updated { color: var(--brand); font-size: .82rem; font-weight: 680; margin-top: 5px; }
+  .settings-profile { display: flex; align-items: center; gap: 11px; padding: 9px 14px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .settings-profile .faces { min-width: 58px; }
+  .settings-profile h2 { font-size: 1.12rem; }
+  .member-row { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; }
+  .member-row .person-copy { text-align: start; }
+  .member-row button { color: var(--brand); }
+  .field + .field, .time-inputs { margin-top: 12px; }
+  .time-inputs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  @media (max-width: 600px) {
+    .sub-heading { margin-bottom: 18px; }
+    .request-card { gap: 4px; grid-template-columns: minmax(0,1fr); }
+    .availability-card { padding: 8px; }
+    .availability-card .person-row { grid-template-columns: 28px minmax(0,1fr); gap: 5px; }
+    .availability-card .avatar { width: 28px; height: 28px; }
+    .availability-card .person-row > .icon { display: none; }
+  }
+  dialog {
+    width: min(100% - 32px, 480px); max-height: min(82dvh, 680px); padding: 0;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 18px 65px #0003; overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: #0008; }
+  dialog[open] { display: flex; flex-direction: column; }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 15px 14px 12px 20px; border-bottom: 1px solid var(--line); }
+  .dialog-head h2 { font-size: 1.35rem; }
+  .dialog-body { overflow: auto; padding: 18px 20px 22px; }
+  .dialog-body h3 { font-size: .98rem; letter-spacing: -.02em; margin: 16px 0 7px; }
+  .dialog-body h3:first-child { margin-top: 0; }
+  .detail-event { display: grid; grid-template-columns: 22px minmax(0,1fr); align-items: start; gap: 9px; padding: 12px; border-radius: var(--radius); background: var(--quiet); }
+  .detail-event + .detail-event { margin-top: 6px; }
+  .detail-event .icon { color: var(--brand); margin-top: 2px; }
+  .detail-event small { display: block; color: var(--muted); }
+  .request-row { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .request-info { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+  .request-actions, .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; margin-top: 10px; }
+  .field { display: grid; gap: 6px; font-weight: 660; }
+  .field input { width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); font-size: 1rem; }
+  fieldset { margin: 15px 0 0; padding: 5px 0; border: 0; }
+  legend { padding: 0; font-weight: 670; }
+  .pick { display: flex; align-items: center; gap: 10px; min-height: 47px; padding-inline: 8px; border-radius: var(--radius); cursor: pointer; }
+  .pick:hover { background: var(--quiet); }
+  .pick input { margin-inline-start: auto; accent-color: var(--brand); width: 19px; height: 19px; }
+  .pick .avatar { width: 30px; height: 30px; }
+  .form-error { margin: 7px 0; color: var(--ink); font-size: .88rem; font-weight: 700; }
+  .toast { position: fixed; z-index: 3; inset-inline: 20px; bottom: max(14px, env(safe-area-inset-bottom)); margin: auto; width: max-content; max-width: calc(100% - 40px); padding: 11px 16px; text-align: center; border-radius: var(--radius); background: var(--ink); color: var(--canvas); pointer-events: none; }
+  .toast:empty { display: none; }
+  @media (max-width: 965px) {
+    .shell { grid-template-columns: 72px minmax(0,1fr); }
+    .rail { padding-inline: 10px; }
+    .brand { padding-inline: 0; font-size: .9rem; text-align: center; }
+    .rail-item { justify-content: center; padding-inline: 0; }
+    .rail .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 690px) {
+    .shell { display: block; }
+    .rail { position: static; height: auto; min-height: 56px; display: flex; align-items: flex-start; justify-content: center; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); border-inline-end: 0; border-bottom: 1px solid var(--line); }
+    :root[data-screen="detail"] .rail { display: none; }
+    :root[data-screen="detail"] main { padding-block-start: max(10px, env(safe-area-inset-top)); }
+    .rail nav, .rail .theme { display: none; }
+    .brand { padding-inline: 0; font-size: 19px; }
+    .appearance { display: flex; justify-content: flex-end; margin-top: 15px; }
+    .panel-tools .outline-button { padding-inline: 9px; }
+    .panel-tools .outline-button .icon { width: 16px; height: 16px; }
+    main { padding: 21px max(14px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+    .columns { grid-template-columns: minmax(0,1fr); gap: 23px; margin-top: 16px; }
+    .aside { gap: 20px; }
+    .group-row { min-height: 83px; padding: 10px 9px; gap: 9px; grid-template-columns: 56px minmax(0,1fr) auto; }
+    .hero { min-height: 0; }
+    dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 16px 16px 0 0; }
+    .dialog-body { padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 355px) {
+    .tabs { gap: 13px; }
+    .toolbar { gap: 6px; }
+    .requests .icon { display: none; }
+    .group-row { grid-template-columns: 50px minmax(0,1fr) auto; gap: 6px; }
+    .faces .avatar { width: 33px; height: 33px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .group-row, .person-row, .button, .hero-link { transition: background-color 140ms ease-out; }
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8v-6"/></symbol>
+  <symbol id="i-friends" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1m1-14a3 3 0 0 1 0 6m1 2a5 5 0 0 1 4 5v1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4 4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13 6 5h12l3 8v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm0 0h5l1.5 2h5l1.5-2h5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<a class="skip" href="#amigos">Ir a Amigos</a>
+<div class="shell">
+  <header class="rail">
+    <div class="brand">Amigos</div>
+    <nav aria-label="Pestañas de GradeHub">
+      <span class="rail-item" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span class="word">Inicio</span></span>
+      <span class="rail-item" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="word">Agenda</span></span>
+      <span class="rail-item" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span class="word">Estadísticas</span></span>
+      <span class="rail-item" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-friends"/></svg><span class="word">Amigos</span></span>
+      <span class="rail-item" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="word">Perfil</span></span>
+    </nav>
+    <button type="button" class="rail-item theme" data-action="theme" aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg><span class="word">Modo oscuro</span></button>
+  </header>
+  <main id="amigos" tabindex="-1">
+    <div id="overview">
+    <h1 class="sr-only">Amigos</h1>
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="Amigos y grupos">
+        <button type="button" class="tab" role="tab" id="tab-groups" aria-selected="true" aria-controls="panel-groups" data-tab="groups">Grupos</button>
+        <button type="button" class="tab" role="tab" id="tab-friends" aria-selected="false" aria-controls="panel-friends" tabindex="-1" data-tab="friends">Tus amigos</button>
+      </div>
+      <button type="button" class="quiet-button requests" data-action="requests" id="requests-button"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Solicitudes<span class="count" id="requests-count" aria-hidden="true"></span></button>
+    </div>
+    <div class="columns">
+      <div class="column">
+        <section role="tabpanel" id="panel-groups" aria-labelledby="tab-groups">
+          <div class="panel-tools">
+            <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Buscar grupos</span><input type="search" id="search-groups" placeholder="Buscar grupos" autocomplete="off"></label>
+            <button type="button" class="quiet-button outline-button" data-action="create" aria-label="Grupo nuevo"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Grupo</button>
+          </div>
+          <div id="group-list"></div>
+        </section>
+        <section role="tabpanel" id="panel-friends" aria-labelledby="tab-friends" hidden>
+          <div class="panel-tools">
+            <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Buscar amigos</span><input type="search" id="search-friends" placeholder="Buscar amigos" autocomplete="off"></label>
+            <button type="button" class="quiet-button outline-button" data-action="add" aria-label="Amigo nuevo"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Amigo</button>
+          </div>
+          <div id="friend-list"></div>
+        </section>
+      </div>
+      <aside class="aside" aria-label="En tus grupos y con tus amigos">
+        <section aria-labelledby="next-title">
+          <div class="section-head"><h2 id="next-title">Lo próximo</h2></div>
+          <article class="hero">
+            <div class="hero-date"><time class="day" datetime="2026-11-30">30</time><span>Lunes 30 de noviembre<br>14:30–16:00</span></div>
+            <div><h3>Sala de estudio</h3><p>Mesa de estudio · Biblioteca, sala B-12</p></div>
+            <button type="button" class="quiet-button hero-link" data-action="group" data-id="mesa">Abrir grupo<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          </article>
+        </section>
+        <section aria-labelledby="campus-title">
+          <div class="section-head"><h2 class="people-title" id="campus-title">Hoy en la U</h2></div>
+          <div class="people-list" id="campus-list"></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="appearance"><button type="button" class="quiet-button" data-action="theme" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg>Modo oscuro</button></footer>
+    </div>
+    <div class="subscreen" id="screen-content" hidden></div>
+  </main>
+</div>
+<div class="toast" role="status" id="toast"></div>
+<p class="sr-only" role="status" id="search-status"></p>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <header class="dialog-head"><h2 id="sheet-title" tabindex="-1"></h2><button type="button" class="icon-button" data-action="close" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+  <div class="dialog-body" id="sheet-body"></div>
+</dialog>
+<noscript><p>Activa JavaScript para probar la maqueta de Amigos.</p></noscript>
+<script>
+  // Los grupos, personas y horarios de esta maqueta son de ejemplo.
+  const people = {
+    vale: {name:'Vale M.', handle:'vale.m', status:'Libre ahora', details:'Libre hasta las 15:30', until:'15:30', free:true},
+    javi: {name:'Javi R.', handle:'javi.r', status:'Libre ahora', details:'Libre hasta las 14:50', until:'14:50', free:true},
+    nico: {name:'Nico C.', handle:'nico.c', status:'En clases', details:'En clases hasta las 16:10', until:'16:10'},
+    dani: {name:'Dani P.', handle:'dani.p', status:'Sin horario compartido', details:'Dani no ha compartido su horario.'},
+    sofia: {name:'Sofi A.', handle:'sofi.a', status:'Sin horario compartido', details:'Sofi no ha compartido su horario.'},
+    fran: {name:'Fran S.', handle:'fran.s', status:'Sin horario compartido', details:'Fran no ha compartido su horario.'},
+    cami: {name:'Cami V.', handle:'cami.v', status:'Sin horario compartido', details:'Cami no ha compartido su horario.'},
+    jose: {name:'Jose C.', handle:'jose.c', status:'Sin horario compartido', details:'Jose no ha compartido su horario.'},
+    tati: {name:'Tati P.', handle:'tati.p', status:'Sin horario compartido', details:'Tati no ha compartido su horario.'},
+    alonso: {name:'Alonso B.', handle:'alonso.b', status:'Sin horario compartido', details:'Alonso no ha compartido su horario.'},
+    antonia: {name:'Antonia R.', handle:'antonia.r', status:'Sin horario compartido', details:'Antonia no ha compartido su horario.'}
+  };
+  let friendIds = ['vale','javi','nico','dani','sofia'];
+  const salaMesa = {icon:'calendar', title:'Sala de estudio', date:'2026-11-30', clock:'14:30', when:'Lun 30 nov, 14:30–16:00', place:'Biblioteca · Sala B-12'};
+  const cambioCalculo = () => ({kind:'date', actor:'javi', title:'Interrogación 2 · Cálculo II', before:'mar 1 dic', when:'mié 2 dic · 10:00', date:'2026-12-02', clock:'10:00', day:'Sáb 28 nov', posted:'13:05'});
+  const groups = [
+    {id:'mesa', name:'Mesa de estudio', members:['vale','javi','nico','dani'], unread:2, admin:true, events:[
+      salaMesa,
+      {icon:'clock', title:'Horario en común', date:'2026-12-03', clock:'13:00', when:'Jue 3 dic, 13:00–14:00', place:'Vale, Javi y tú pueden juntarse.'}
+    ], news:[
+      {kind:'join', actor:'nico', day:'Vie 27 nov', posted:'17:20'},
+      {kind:'room', actor:'vale', event:salaMesa, day:'Sáb 28 nov', posted:'12:48'},
+      cambioCalculo()
+    ]},
+    {id:'calculo', name:'Cálculo II', members:['nico','sofia','vale','javi'], unread:1, events:[
+      {icon:'calendar', title:'Interrogación 2', date:'2026-12-02', clock:'10:00', when:'Mié 2 dic, 10:00', place:'Cálculo II'}
+    ], news:[cambioCalculo()]},
+    {id:'jueves', name:'Jueves sin tope', members:['dani','nico'], unread:0, events:[
+      {icon:'clock', title:'Horario en común', date:'2026-12-03', clock:'13:30', when:'Jue 3 dic, 13:30–14:20', place:'Dani, Nico y tú pueden juntarse.'}
+    ]},
+    {id:'generacion', name:'Generación 2026', members:['sofia','vale','javi','nico','dani'], unread:0, events:[]}
+  ];
+  const requests = [
+    {id:'bio', type:'group', name:'Apuntes de Bio', from:'Vale M.', members:['vale','sofia'], events:[]},
+    {id:'biblioteca', type:'group', name:'Biblioteca los lunes', from:'Nico C.', members:['nico','javi'], events:[]},
+    ...['fran','jose','tati','alonso','antonia'].map(id => ({id, type:'friend', name:people[id].name, from:`@${people[id].handle}`}))
+  ];
+  const sentFriendRequests = new Set();
+  const agendaDates = new Map();
+  const sheet = document.getElementById('sheet');
+  const sheetTitle = document.getElementById('sheet-title');
+  const sheetBody = document.getElementById('sheet-body');
+  const toast = document.getElementById('toast');
+  const overview = document.getElementById('overview');
+  const screen = document.getElementById('screen-content');
+  let toastTimer;
+  let returnFocus;
+  let nextId = 1;
+  let activeTab = 'groups';
+  let activeScreen = {type:'overview'};
+  let overviewOpener;
+  let overviewScroll = 0;
+  const normalize = text => text.toLocaleLowerCase('es-CL').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();
+  const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const avatar = id => `<span aria-hidden="true" class="avatar">${escapeHtml(people[id].name.split(' ').map(p => p[0]).join(''))}</span>`;
+  const memberLine = ids => {
+    if (!ids.length) return 'Solo tú';
+    const names = ids.slice(0, 2).map(id => people[id].name.split(' ')[0]);
+    return ids.length > 2 ? `${names.join(', ')} y ${ids.length - 2} más` : names.join(' y ');
+  };
+  const groupFaces = ids => `<span class="faces" aria-hidden="true">${ids.length ? ids.slice(0,2).map(avatar).join('') : `<span class="avatar">${icon('friends')}</span>`}</span>`;
+  const empty = (title, body) => `<p class="empty"><strong>${title}</strong>${body}</p>`;
+
+  function renderGroups() {
+    const query = normalize(document.getElementById('search-groups').value);
+    const filtered = groups.filter(g => normalize(g.name).includes(query));
+    const target = document.getElementById('group-list');
+    target.innerHTML = filtered.length ? `<ul class="rows" role="list">${filtered.map(g => {
+      const event = g.events[0];
+      const summary = event ? `${icon(event.icon)}<span>${escapeHtml(event.title)} · ${escapeHtml(event.when)}</span>` : '';
+      const waiting = g.invited?.length ?? 0;
+      return `<li><button type="button" class="group-row" data-action="group" data-id="${g.id}">
+        ${groupFaces(g.members)}<span class="group-copy"><span class="group-name">${escapeHtml(g.name)}</span><span class="members">${escapeHtml(memberLine(g.members))}${waiting ? ` · ${waiting} ${waiting === 1 ? 'invitación pendiente' : 'invitaciones pendientes'}` : ''}</span>${summary ? `<span class="event">${summary}</span>` : ''}</span>
+        <span class="row-end">${g.unread ? `<span class="new">${g.unread}<span class="sr-only"> ${g.unread === 1 ? 'novedad' : 'novedades'}</span></span>` : ''}${icon('chevron')}</span>
+      </button></li>`;
+    }).join('')}</ul>` : empty('No encontramos ese grupo', 'Prueba con otro nombre.');
+    return filtered.length;
+  }
+
+  function personRow(id, inCampus = false) {
+    const p = people[id];
+    return `<button type="button" class="person-row" data-action="person" data-id="${id}">${avatar(id)}<span class="person-copy"><span class="person-name">${escapeHtml(p.name)}</span>${inCampus ? '' : `<small class="sub">@${escapeHtml(p.handle)}</small>`}</span><span class="status${p.free ? ' free' : ''}">${p.free ? '<span class="dot" aria-hidden="true"></span>' : ''}${escapeHtml(p.status)}</span></button>`;
+  }
+
+  function renderFriends() {
+    const query = normalize(document.getElementById('search-friends').value).replace(/^@/, '');
+    const filtered = friendIds.filter(id => normalize(people[id].name + ' ' + people[id].handle).includes(query));
+    document.getElementById('friend-list').innerHTML = filtered.length ? `<div class="people-list">${filtered.map(id => personRow(id)).join('')}</div>` : empty('No encontramos a esa persona', 'Prueba con su nombre o username.');
+    return filtered.length;
+  }
+
+  function renderRequestCount() {
+    const count = document.getElementById('requests-count');
+    count.hidden = requests.length === 0;
+    count.textContent = requests.length;
+    document.getElementById('requests-button').setAttribute('aria-label', requests.length ? `Solicitudes, ${requests.length} ${requests.length === 1 ? 'pendiente' : 'pendientes'}` : 'Solicitudes');
+  }
+
+  function showToast(message) {
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toastTimer = setTimeout(() => { toast.textContent = ''; }, 4200);
+  }
+
+  function changeTab(tab, focus = false) {
+    activeTab = tab;
+    document.querySelector('.aside').hidden = tab !== 'groups';
+    document.querySelectorAll('[role="tab"]').forEach(button => {
+      const selected = button.dataset.tab === tab;
+      button.tabIndex = selected ? 0 : -1;
+      button.setAttribute('aria-selected', selected);
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+      if (selected && focus) button.focus();
+    });
+  }
+
+  function openSheet(title, html, button) {
+    sheetTitle.textContent = title;
+    sheetBody.innerHTML = html;
+    if (!sheet.open) {
+      returnFocus = {element:button, action:button.dataset.action, id:button.dataset.id, page:location.hash};
+      sheet.showModal();
+    }
+    (sheetBody.querySelector('[data-initial-focus]') || sheetTitle).focus();
+  }
+
+  function getRoute() {
+    if (location.hash === '#solicitudes') return {type:'requests'};
+    const route = /^#grupo\/([a-z0-9-]+)(\/ajustes)?$/.exec(location.hash);
+    const group = route && groups.find(item => item.id === route[1]);
+    return group ? {type:route[2] ? 'settings' : 'group', group} : {type:'overview'};
+  }
+
+  const backButton = label => `<button type="button" class="quiet-button back" data-action="back">${icon('back')}${escapeHtml(label)}</button>`;
+  const memberCount = group => group.members.length ? `${group.members.length + 1} integrantes` : 'Solo tú';
+
+  function findOpener(reference) {
+    if (reference?.element.isConnected && reference.element.getClientRects().length) return reference.element;
+    return reference && Array.from(document.querySelectorAll('button[data-action]')).find(button =>
+      button.getClientRects().length && button.dataset.action === reference.action && button.dataset.id === reference.id);
+  }
+
+  function drawScreen(initial = false) {
+    const previous = activeScreen;
+    activeScreen = getRoute();
+    const {type, group} = activeScreen;
+    clearTimeout(toastTimer);
+    toast.textContent = '';
+    document.documentElement.dataset.screen = type === 'overview' ? 'overview' : 'detail';
+    overview.hidden = type !== 'overview';
+    screen.hidden = type === 'overview';
+    if (type === 'overview') {
+      document.title = 'Amigos · GradeHub';
+      screen.replaceChildren();
+      if (!initial) {
+        window.scrollTo(0, overviewScroll);
+        (findOpener(overviewOpener) || document.getElementById(`tab-${activeTab}`)).focus({preventScroll:true});
+      }
+      return;
+    }
+    const title = type === 'requests' ? 'Solicitudes' : type === 'settings' ? 'Ajustes del grupo' : group.name;
+    document.title = `${title} · GradeHub`;
+    if (type === 'requests') renderRequestsPage();
+    if (type === 'settings') renderSettings(group);
+    if (type === 'group') {
+      renderGroup(group);
+      group.unread = 0;
+      document.querySelector(`.group-row[data-id="${group.id}"] .new`)?.remove();
+    }
+    if (!initial) {
+      window.scrollTo(0, 0);
+      const target = previous.type === 'settings' && type === 'group' ? screen.querySelector('.group-settings') : screen.querySelector('h1');
+      target?.focus({preventScroll:true});
+    }
+  }
+
+  function navigate(hash, button) {
+    if (activeScreen.type === 'overview') {
+      overviewOpener = {element:button, action:button.dataset.action, id:button.dataset.id};
+      overviewScroll = window.scrollY;
+    }
+    const from = location.hash;
+    history.pushState({from}, '', hash);
+    drawScreen();
+  }
+
+  function goBack() {
+    if (history.state && 'from' in history.state) {
+      history.back();
+      return;
+    }
+    const fallback = activeScreen.type === 'settings' ? `#grupo/${activeScreen.group.id}` : '#amigos';
+    history.replaceState(null, '', fallback);
+    drawScreen();
+  }
+
+  function availabilityCard(label, symbol, ids, available = false) {
+    const cue = available ? ' available' : '';
+    return `<div class="availability-card${cue}"><h3>${icon(symbol)}${label}</h3>${ids.length ? ids.map(id => {
+      const person = people[id];
+      return `<button type="button" class="person-row" data-action="person" data-id="${id}">${avatar(id)}<span class="person-copy"><span class="person-name">${escapeHtml(person.name)}</span><small class="sub">Hasta las ${person.until}</small></span>${icon('chevron')}</button>`;
+    }).join('') : `<p class="sub">${available ? 'Nadie libre por ahora' : 'Nadie en clases'}</p>`}</div>`;
+  }
+
+  function renderNews(group) {
+    if (!group.news?.length) return empty('Todavía no hay novedades', 'Acá aparecen las salas, las fechas compartidas y quién se une al grupo.');
+    let day;
+    return `<ol class="thread" role="list">${group.news.map((item, index) => {
+      const divider = day === item.day ? '' : `<li class="thread-date">${escapeHtml(item.day)}</li>`;
+      day = item.day;
+      const name = item.actor ? people[item.actor].name : 'Tú';
+      if (item.kind === 'join') return `${divider}<li class="thread-system">${icon('friends')}<span>${escapeHtml(item.actor ? `${name} se unió al grupo` : 'Te uniste al grupo')}</span></li>`;
+      const room = item.kind === 'room';
+      const caption = room ? (item.actor ? `${name} anotó una sala` : 'Anotaste una sala') : `${name} cambió la fecha`;
+      const savedDate = agendaDates.get(item.title);
+      const content = room ? `<strong>${escapeHtml(item.event.place)}</strong><span class="sub">${escapeHtml(item.event.when)}</span>` : `<strong>${escapeHtml(item.title)}</strong><span class="sub">Antes: ${escapeHtml(item.before)}</span><span class="event">${icon('calendar')}Nueva fecha: ${escapeHtml(item.when)}</span>${savedDate ? `<p class="agenda-updated">En tu Agenda: ${escapeHtml(savedDate)}</p>` : `<button type="button" class="quiet-button thread-action" data-action="agenda" data-index="${index}">Revisar en mi Agenda</button>`}`;
+      return `${divider}<li class="thread-entry">${item.actor ? avatar(item.actor) : '<span class="avatar" aria-hidden="true">T</span>'}<div class="thread-note"><span class="sub">${escapeHtml(caption)}</span>${content}<small class="thread-time">${escapeHtml(item.posted)}</small></div></li>`;
+    }).join('')}</ol>`;
+  }
+
+  function renderGroup(group) {
+    const ready = group.members.filter(id => people[id].until);
+    const without = group.members.length - ready.length;
+    const next = group.events[0];
+    screen.innerHTML = `${backButton('Amigos')}
+      <header class="sub-heading"><div><h1 tabindex="-1">${escapeHtml(group.name)}</h1><p class="sub">${memberCount(group)}</p></div>
+        <button type="button" class="group-settings" data-action="settings" data-id="${group.id}" aria-label="Ajustes de ${escapeHtml(group.name)}">${groupFaces(group.members)}<span>Ajustes</span></button></header>
+      <section class="screen-section" aria-labelledby="available-title"><div class="section-head"><h2 id="available-title">Ahora en el grupo</h2></div>
+        ${ready.length ? `<div class="availability">${availabilityCard('Libres', 'check', ready.filter(id => people[id].free), true)}${availabilityCard('En clases', 'clock', ready.filter(id => !people[id].free))}</div>
+          ${without ? `<p class="sub availability-note">${without} ${without === 1 ? 'persona' : 'personas'} sin horario compartido</p>` : ''}` : '<p class="empty">Cuando alguien comparta su horario, podrás ver acá si está libre o en clases.</p>'}
+        ${next ? `<button type="button" class="group-next" data-action="next"><span class="event-mark">${icon(next.icon)}</span><span class="group-copy"><span class="sub">Lo próximo</span><strong>${escapeHtml(next.title)}</strong><span class="sub">${escapeHtml(next.when)}</span></span>${icon('chevron')}</button>` : ''}
+      </section>
+      <section class="screen-section" aria-labelledby="news-title"><div class="section-head"><h2 id="news-title">Novedades</h2><button type="button" class="quiet-button outline-button" data-action="room">${icon('plus')}Anotar sala</button></div><div id="group-news">${renderNews(group)}</div></section>`;
+  }
+
+  const inviteable = group => friendIds.filter(id => !group.members.includes(id) && !group.invited?.includes(id));
+
+  function renderSettings(group) {
+    const pending = group.invited || [];
+    const roster = (id, status) => `<li class="member-row">${avatar(id)}<span class="person-copy"><strong class="person-name">${escapeHtml(people[id].name)}</strong><small class="sub">@${escapeHtml(people[id].handle)}</small></span>${status ? `<span class="status">${status}</span>` : ''}</li>`;
+    screen.innerHTML = `${backButton(group.name)}<header class="sub-heading"><h1 tabindex="-1">Ajustes del grupo</h1></header>
+      <div class="settings-profile">${groupFaces(group.members)}<span><strong>${escapeHtml(group.name)}</strong><p class="sub">${memberCount(group)}</p></span></div>
+      <section class="screen-section" aria-labelledby="roster-title"><div class="section-head"><h2 id="roster-title">Integrantes</h2>
+        <button type="button" class="quiet-button outline-button" data-action="invite" data-id="${group.id}">${icon('plus')}Invitar amigos</button></div>
+        <ul class="rows" role="list"><li class="member-row"><span class="avatar" aria-hidden="true">T</span><strong>Tú</strong>${group.admin ? '<span class="status">Admin</span>' : ''}</li>${group.members.map(id => roster(id, '')).join('')}</ul>
+      </section>
+      ${pending.length ? `<section class="screen-section" aria-labelledby="pending-title"><div class="section-head"><h2 id="pending-title">Invitaciones pendientes</h2></div><ul class="rows" role="list">${pending.map(id => roster(id, 'Invitado')).join('')}</ul></section>` : ''}`;
+  }
+
+  function openPerson(id, button) {
+    const person = people[id];
+    openSheet(person.name, `<div class="request-info">${avatar(id)}<p class="sub">@${escapeHtml(person.handle)}</p></div><h3>Horario de hoy</h3><p>${escapeHtml(person.details)}</p>`, button);
+  }
+
+  function renderRequestsPage() {
+    screen.innerHTML = `${backButton('Amigos')}<div class="requests-list"><header class="sub-heading"><h1 tabindex="-1">Solicitudes</h1></header>
+      ${requests.length >= 6 ? `<label class="search">${icon('search')}<span class="sr-only">Buscar solicitudes</span><input type="search" id="search-requests" placeholder="Buscar por grupo o persona" autocomplete="off"></label>` : ''}
+      <div id="request-sections"></div></div>`;
+    document.getElementById('search-requests')?.addEventListener('input', () => {
+      const found = renderRequestSections();
+      document.getElementById('search-status').textContent = `${found} ${found === 1 ? 'solicitud' : 'solicitudes'}`;
+    });
+    renderRequestSections();
+  }
+
+  function renderRequestSections() {
+    const target = document.getElementById('request-sections');
+    const search = document.getElementById('search-requests');
+    const query = normalize(search?.value || '');
+    const filtered = requests.filter(request => normalize(`${request.name} ${request.from}`).includes(query));
+    if (!filtered.length) {
+      target.innerHTML = query ? empty('No encontramos solicitudes', 'Prueba con otro nombre o username.') : empty('Estás al día', 'Acá aparecerán las solicitudes nuevas.');
+      if (search && !requests.length) search.closest('.search').hidden = true;
+      return 0;
+    }
+    target.innerHTML = [['group','Grupos','No tienes invitaciones a grupos.'],['friend','Amigos','No tienes solicitudes de amistad.']].map(([type, label, none]) => {
+      const list = filtered.filter(request => request.type === type);
+      if (!list.length && query) return '';
+      const group = type === 'group';
+      const accept = group ? 'Unirme' : 'Aceptar';
+      const rows = list.map(request => `<li class="request-card"><div class="request-info">${group ? groupFaces(request.members) : avatar(request.id)}<div><strong>${escapeHtml(request.name)}</strong><p class="sub">${escapeHtml(group ? `${request.from} te invitó` : request.from)}</p></div></div>
+        <div class="request-actions"><button type="button" class="quiet-button" data-action="reject" data-id="${request.id}" aria-label="Rechazar solicitud de ${escapeHtml(request.name)}">Rechazar</button><button type="button" class="quiet-button outline-button" data-action="accept" data-id="${request.id}" aria-label="${accept} a ${escapeHtml(request.name)}">${accept}</button></div></li>`).join('');
+      return `<section class="screen-section" aria-labelledby="requests-${type}"><div class="section-head"><h2 id="requests-${type}">${label}</h2><span class="count" aria-label="${list.length} pendientes">${list.length}</span></div>${rows ? `<ul class="rows" role="list">${rows}</ul>` : `<p class="empty">${none}</p>`}</section>`;
+    }).join('');
+    return filtered.length;
+  }
+
+  function handleRequest(id, accept) {
+    const index = requests.findIndex(item => item.id === id);
+    if (index === -1) return;
+    const [request] = requests.splice(index, 1);
+    let message = 'Solicitud rechazada.';
+    if (accept && request.type === 'group') {
+      groups.unshift({...request, unread:0, news:[{kind:'join', day:'Hoy'}]});
+      renderGroups();
+      message = `Te uniste a ${request.name}.`;
+    } else if (accept) {
+      friendIds = [...friendIds, id];
+      renderFriends();
+      message = `${request.name} ya está en tus amigos.`;
+    }
+    renderRequestCount();
+    renderRequestSections();
+    (screen.querySelector('[data-action="accept"]') || screen.querySelector('h1')).focus({preventScroll:true});
+    showToast(message);
+  }
+
+  const friendChoices = (ids, errorId) => ids.map(id => `<label class="pick">${avatar(id)}<span>${escapeHtml(people[id].name)}</span><input type="checkbox" name="members" value="${id}" aria-describedby="${errorId}"></label>`).join('');
+  const formButtons = label => `<div class="form-actions"><button type="button" class="quiet-button" data-action="close">Cancelar</button><button type="submit" class="button">${label}</button></div>`;
+
+  function openCreate(button) {
+    openSheet('Crear grupo', `<form id="create-form">
+      <label class="field">Nombre del grupo<input name="name" type="text" maxlength="40" placeholder="Ej. Grupo de Cálculo" required data-initial-focus autocomplete="off"></label>
+      <fieldset><legend>Invita a tus amigos</legend>${friendChoices(friendIds, 'create-error')}</fieldset>
+      <p class="form-error" role="alert" id="create-error" hidden></p>
+      ${formButtons('Crear grupo')}
+    </form>`, button);
+  }
+
+  function openAdd(button) {
+    openSheet('Agregar amigo', `<form id="add-form"><label class="field">Username<input name="handle" placeholder="Ej. cami.v" autocomplete="off" autocapitalize="none" required data-initial-focus></label><div class="form-actions"><button type="submit" class="button">Buscar</button></div></form><div id="add-result" role="status"></div>`, button);
+  }
+
+  function saveGroup(form) {
+    const data = new FormData(form);
+    const name = String(data.get('name')).trim();
+    const invited = data.getAll('members');
+    const error = document.getElementById('create-error');
+    if (!name || !invited.length) {
+      error.textContent = name ? 'Elige al menos un amigo para invitar.' : 'Escribe el nombre del grupo.';
+      error.hidden = false;
+      const invalidField = name ? form.querySelector('input[name="members"]') : form.elements.name;
+      invalidField?.focus();
+      return;
+    }
+    groups.unshift({id:`new-${nextId++}`, name, invited, members:[], events:[], unread:0, admin:true});
+    document.getElementById('search-groups').value = '';
+    changeTab('groups');
+    renderGroups();
+    sheet.close();
+    showToast(`Creaste ${name}.`);
+  }
+
+  function openInvite(button) {
+    const group = activeScreen.group;
+    const candidates = inviteable(group);
+    openSheet('Invitar amigos', candidates.length ? `<form id="invite-form"><fieldset><legend>Elige a quién invitar a ${escapeHtml(group.name)}</legend>${friendChoices(candidates, 'invite-error')}</fieldset>
+      <p class="form-error" role="alert" id="invite-error" hidden>Elige al menos un amigo.</p>${formButtons('Enviar invitación')}</form>` : '<p class="nothing">Tus amigos ya son integrantes o tienen una invitación pendiente.</p>', button);
+  }
+
+  function sendInvitations(form) {
+    const group = activeScreen.group;
+    const invited = new FormData(form).getAll('members').filter(id => inviteable(group).includes(id));
+    if (!invited.length) {
+      document.getElementById('invite-error').hidden = false;
+      form.querySelector('input[name="members"]')?.focus();
+      return;
+    }
+    group.invited = [...(group.invited || []), ...invited];
+    renderGroups();
+    renderSettings(group);
+    sheet.close();
+    showToast(invited.length === 1 ? 'Invitación enviada.' : `${invited.length} invitaciones enviadas.`);
+  }
+
+  const formatDay = date => new Intl.DateTimeFormat('es-CL', {weekday:'short', day:'numeric', month:'short', timeZone:'America/Santiago'}).format(new Date(`${date}T15:00:00Z`));
+
+  function openAgenda(button) {
+    const news = activeScreen.group.news[Number(button.dataset.index)];
+    openSheet('Revisar fecha', `<form id="agenda-form" data-index="${button.dataset.index}"><p>${escapeHtml(news.title)}</p>
+      <p class="sub">Antes figuraba el ${escapeHtml(news.before)}.</p>
+      <div class="time-inputs"><label class="field">Día<input type="date" name="date" value="${news.date}" data-initial-focus required></label><label class="field">Hora<input type="time" name="clock" value="${news.clock}"></label></div>
+      ${formButtons('Guardar en mi Agenda')}</form>`, button);
+  }
+
+  function saveAgenda(form) {
+    const group = activeScreen.group;
+    const news = group.news[Number(form.dataset.index)];
+    const data = new FormData(form);
+    const clock = data.get('clock');
+    agendaDates.set(news.title, `${formatDay(data.get('date'))}${clock ? ` · ${clock}` : ''}`);
+    document.getElementById('group-news').innerHTML = renderNews(group);
+    sheet.close();
+    showToast('Fecha guardada en tu Agenda de ejemplo.');
+  }
+
+  function openNext(button) {
+    const event = activeScreen.group.events[0];
+    openSheet(event.title, `<div class="detail-event">${icon(event.icon)}<div><strong>${escapeHtml(event.when)}</strong><small>${escapeHtml(event.place)}</small></div></div>`, button);
+  }
+
+  function openRoom(button) {
+    openSheet('Anotar sala', `<form id="room-form"><label class="field">Lugar<input name="place" placeholder="Ej. Biblioteca, sala B-12" maxlength="60" required data-initial-focus></label>
+      <label class="field">Día<input type="date" name="date" required></label>
+      <div class="time-inputs"><label class="field">Desde<input type="time" name="start" required></label><label class="field">Hasta<input type="time" name="end" required></label></div>
+      <p class="form-error" id="room-error" role="alert" hidden></p>${formButtons('Anotar sala')}</form>`, button);
+  }
+
+  function saveRoom(form) {
+    const data = new FormData(form);
+    const place = data.get('place').trim();
+    const date = data.get('date');
+    const start = data.get('start');
+    const end = data.get('end');
+    if (!place || end <= start) {
+      const error = document.getElementById('room-error');
+      error.textContent = place ? 'La hora de término debe ser después de la de inicio.' : 'Escribe el nombre de la sala.';
+      error.hidden = false;
+      form.elements[place ? 'end' : 'place'].focus();
+      return;
+    }
+    const group = activeScreen.group;
+    const event = {icon:'calendar', title:'Sala de estudio', place, date, clock:start, when:`${formatDay(date)}, ${start}–${end}`};
+    const posted = new Intl.DateTimeFormat('es-CL', {timeStyle:'short', timeZone:'America/Santiago'}).format(new Date());
+    group.news = [...(group.news || []), {kind:'room', event, day:'Hoy', posted}];
+    group.events.push(event);
+    group.events.sort((a,b) => `${a.date}${a.clock}`.localeCompare(`${b.date}${b.clock}`));
+    renderGroup(group);
+    renderGroups();
+    sheet.close();
+    showToast('Sala anotada.');
+  }
+
+  const actions = {
+    group: button => navigate(`#grupo/${button.dataset.id}`, button),
+    settings: button => navigate(`#grupo/${button.dataset.id}/ajustes`, button),
+    back: goBack,
+    person: button => openPerson(button.dataset.id, button),
+    requests: button => navigate('#solicitudes', button),
+    accept: button => handleRequest(button.dataset.id, true),
+    reject: button => handleRequest(button.dataset.id, false),
+    create: button => openCreate(button),
+    add: button => openAdd(button),
+    invite: openInvite,
+    agenda: openAgenda,
+    next: openNext,
+    room: openRoom,
+    close: () => sheet.close(),
+    'send-friend': button => {
+      sentFriendRequests.add(button.dataset.id);
+      sheet.close();
+      showToast(`Solicitud enviada a ${people[button.dataset.id].name}.`);
+    },
+    theme: () => {
+      document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
+      updateThemeButtons();
+    }
+  };
+  function isDark() {
+    return document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && darkPreference.matches);
+  }
+  function updateThemeButtons() {
+    document.querySelectorAll('[data-action="theme"]').forEach(button => button.setAttribute('aria-pressed', String(isDark())));
+  }
+  const darkPreference = matchMedia('(prefers-color-scheme: dark)');
+  darkPreference.addEventListener('change', updateThemeButtons);
+  updateThemeButtons();
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.tab) changeTab(button.dataset.tab);
+    if (button.dataset.action) actions[button.dataset.action]?.(button);
+  });
+  document.querySelector('.skip').addEventListener('click', event => {
+    event.preventDefault();
+    (screen.hidden ? document.getElementById('amigos') : screen.querySelector('h1')).focus();
+  });
+  window.addEventListener('popstate', () => {
+    if (sheet.open) sheet.close();
+    drawScreen();
+  });
+  document.querySelector('[role="tablist"]').addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const destination = event.key === 'Home' ? 'groups' : event.key === 'End' ? 'friends' : activeTab === 'groups' ? 'friends' : 'groups';
+    changeTab(destination, true);
+  });
+  document.getElementById('search-groups').addEventListener('input', () => {
+    const result = renderGroups();
+    document.getElementById('search-status').textContent = `${result} ${result === 1 ? 'grupo' : 'grupos'}`;
+  });
+  document.getElementById('search-friends').addEventListener('input', () => {
+    const result = renderFriends();
+    document.getElementById('search-status').textContent = `${result} ${result === 1 ? 'persona' : 'personas'}`;
+  });
+  sheet.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.target;
+    if (form.id === 'create-form') saveGroup(form);
+    if (form.id === 'invite-form') sendInvitations(form);
+    if (form.id === 'agenda-form') saveAgenda(form);
+    if (form.id === 'room-form') saveRoom(form);
+    if (form.id === 'add-form') {
+      const handle = normalize(form.elements.handle.value).replace(/^@/, '');
+      const result = document.getElementById('add-result');
+      result.innerHTML = handle === people.cami.handle
+        ? `<article class="request-row" style="margin-top:12px"><div class="request-info">${avatar('cami')}<div><strong>Cami V.</strong><p class="sub">@cami.v</p></div></div><div class="request-actions">${sentFriendRequests.has('cami') ? '<span class="sub">Solicitud enviada</span>' : '<button type="button" class="button" data-action="send-friend" data-id="cami">Enviar solicitud</button>'}</div></article>`
+        : '<p class="sub">No encontramos ese username. Revisa cómo está escrito.</p>';
+    }
+  });
+  sheet.addEventListener('close', () => {
+    if (returnFocus?.page !== location.hash) return;
+    (findOpener(returnFocus) || (screen.hidden ? document.getElementById(`tab-${activeTab}`) : screen.querySelector('h1')))?.focus({preventScroll:true});
+  });
+  renderGroups();
+  renderFriends();
+  renderRequestCount();
+  document.getElementById('campus-list').innerHTML = ['vale','javi','nico'].map(id => personRow(id, true)).join('');
+  drawScreen(true);
+</script>
+</body>
+</html>
