@@ -279,3 +279,17 @@ check('las fechas imposibles no generan una semana ni un relato de remontada',()
 check('la entrada anticipada de vista previa exige el permiso de administración',()=>{
   ctx.esAdministrador=()=>false;run('abrirWrappedVistaPrevia()');assert.equal(run('_wrapped'),null);
 });
+// El recado nombra el ramo con la misma clave que se usó al calificar (#1409).
+(async()=>{
+  const recado=async(clave,ramos)=>{
+    ctx.__r=ramos;ctx.__cliente={rpc:async()=>({data:[{hay_videos:true,calificaciones:1,profesor:'Profe Sintético',ramo_clave:clave,archivo:'uc/x.mp4'}]}),
+      storage:{from:()=>({createSignedUrl:async r=>({data:{signedUrl:'https://ejemplo.invalid/'+r}})})}};
+    run(`S={...freshState(),tenant:'uc',ramos:__r};currentUser={id:'u-sintetico'};supabaseClient=__cliente`);
+    return (await run('recadoWrapped()')).video;
+  };
+  const conSigla=await recado('ttf012',[{...ramo('Teología Sintética',[]),sigla:'TTF012'}]);
+  assert.equal(conSigla.quien,'Profe Sintético');assert.equal(conSigla.ramo,'TTF012 · Teología Sintética');
+  assert.equal((await recado('teologia sintetica',[ramo('Teología Sintética',[])])).ramo,'Teología Sintética');
+  run('currentUser=null;supabaseClient=null');
+  console.log('  OK   el recado del profe encuentra el ramo con o sin sigla');
+})().catch(e=>{console.error(e);process.exit(1);});
