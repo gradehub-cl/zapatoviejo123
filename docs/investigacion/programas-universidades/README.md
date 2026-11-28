@@ -196,6 +196,12 @@ Lo que hay que saber antes de usar esto:
   programa de cada ramo por semestre. **Ya se leyó:** 47 ramos obligatorios con
   programa vigente (2025 y 2026) y todos con sus pesos. Es la mejor fuente para
   pautas hasta ahora. Detalle en [`uach/`](uach/README.md).
+- **UDP, Informática y Telecomunicaciones** — la página
+  [Asignaturas](https://eit.udp.cl/asignaturas/) lista los programas por malla
+  (2026, 2020, 2010, 2004) y semestre. **Ya se leyó:** 86 programas de las
+  mallas 2026 y 2020; alcanza para las dos mallas, pero la 2026 trae pesos en
+  solo 7 programas y la 2020 en 36, casi todos de 2022 o antes. Detalle en
+  [`udp/`](udp/README.md).
 - **USACH, FAE** — carpetas por carrera: `/cice/programas/` (Ingeniería
   Comercial), `/cca/programas-2024/` (Contador Auditor) y `/cap/programas_2014/`
   (Administración Pública).
@@ -292,7 +298,9 @@ Santo Tomás (`www.ust.cl/web/wp-content/uploads/sites/6/`) y Silva Henríquez
    que se podrían armar carreras completas. PUCV Ingeniería Civil también
    ([detalle](pucv/README.md)): plan completo, pocas pautas. UACh Derecho también
    ([detalle](uach/README.md)): 47 ramos vigentes con pesos, la mejor para
-   pautas. Queda con carpeta ordenada USACH FAE.
+   pautas. UDP Informática y Telecomunicaciones también
+   ([detalle](udp/README.md)): dos mallas completas, pocas pautas vigentes.
+   Queda con carpeta ordenada USACH FAE.
 5. **Reglamentos:** leer el artículo de aproximación y de aprobación de cada
    universidad antes de tocar `GH_REGLAS_NOTA_POR_TENANT`. Parte por la USS.
 6. **Para el resto**, la vía es la que ya usa la UAI: que cada estudiante le pase
@@ -309,5 +317,7 @@ Santo Tomás (`www.ust.cl/web/wp-content/uploads/sites/6/`) y Silva Henríquez
 - [`ucn/`](ucn/README.md): los 154 programas de Ingeniería UCN en Coquimbo.
 - [`pucv/`](pucv/README.md): el plan y los 41 programas de Ingeniería Civil PUCV.
 - [`uach/`](uach/README.md): los programas de Derecho UACh, con sus evaluaciones.
+- [`udp/`](udp/README.md): las mallas 2026 y 2020 de Informática y
+  Telecomunicaciones UDP y sus 86 programas.
 - [`herramientas/`](herramientas/): el lector, el verificador, el extractor de
   texto y las herramientas de la UDLA. No se bajó ni se guardó en el repo ningún PDF de terceros.
