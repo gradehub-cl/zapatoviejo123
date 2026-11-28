@@ -42,6 +42,9 @@ revoke all on public.programas_alcances from public,anon,authenticated;
 -- Cero significa que la fuente aplica al ramo completo.
 insert into public.programas_alcances(tenant,sigla,periodo,coordinado,secciones_catalogo) values
  ('uc','MAT1610','2026-1',true,array[0]),
+ ('uc','BIO141C','2026-2',false,array[4,5]),
+ ('uc','ICS1513','2025-1',false,array[4]),
+ ('uc','ICS1513','2026-2',false,array[2]),
  ('uc','TTF012','2026-2',false,array[1,2]),
  ('uc','DER002P','2026-2',false,array[5]),
  ('uc','DER003R','2026-2',false,array[3]),
