@@ -114,6 +114,37 @@ async function programaDesdeArchivosCanvas(cursoId,sigla){
   }
   return mejor||{resultado:{estado:'sin_archivo',filas:[]},archivo:null};
 }
+// Este flujo importa el documento original. La coincidencia de sigla sola
+// no basta: Canvas puede tener cursos de distintos períodos y secciones.
+function cursoParaPdfProgramaCanvas(cursos,datos){
+  const periodo=/^(\d{4})-([12])$/.exec(datos.periodo);
+  if(!periodo)return null;
+  const [,anio,semestre]=periodo;
+  const parte=semestre==='1'?'primer':'segundo';
+  const fecha=new Date(Number(anio),semestre==='1'?3:9,1);
+  const coincidentes=cursosCanvasDelSemestre(cursos,fecha).filter(c=>
+    c.sigla===datos.sigla&&c.periodo.split(' ').includes(anio)&&c.periodo.split(' ').includes(parte)&&
+    c.seccion>=1&&c.seccion<=999&&(datos.seccion===null||c.seccion===datos.seccion));
+  return coincidentes.length===1?coincidentes[0]:null;
+}
+function pdfsProgramaCanvas(lista,maxBytes){
+  const nombrePrograma=/\b(?:programa|syllabus|silabo)\b/;
+  const documentoAuxiliar=/\b(?:calendario|cronograma|enunciado|solucionario|guia|pauta de correccion)\b/;
+  return archivosProgramaCanvas((Array.isArray(lista)?lista:[]).filter(a=>{
+    if(!a||!['pdf','archivo'].includes(a.tipo)||a.tamano>maxBytes)return false;
+    const nombre=normName(String(a.nombre||'').replace(/[_.-]+/g,' '));
+    return !documentoAuxiliar.test(nombre)&&(nombrePrograma.test(nombre)||nombrePrograma.test(normName(a.modulo||'')));
+  }));
+}
+async function descargarPdfProgramaCanvas(plugin,curso,archivo,maxBytes){
+  const r=await plugin.leerArchivo({curso:curso.id,archivo:archivo.id,pdfOriginal:true});
+  if(r?.tipo!=='pdf'||typeof r.base64!=='string'||!r.base64||r.base64.length>Math.ceil(maxBytes/3)*4)
+    throw Error('Canvas no devolvió el PDF original.');
+  const bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0));
+  if(bytes.length>maxBytes)throw Error('El PDF de Canvas supera los 10 MB.');
+  const nombre=String(r.nombre||archivo.nombre||'Programa.pdf').slice(0,200);
+  return new File([bytes],nombre,{type:'application/pdf'});
+}
 function mensajeProgramaCanvas(res){
   return {
     sin_archivo:(res.revisados?'Revisamos '+res.revisados+' archivo'+(res.revisados===1?'':'s')+' del curso en Canvas y ninguno parece el programa.':'Este curso no tiene archivos visibles en Canvas.')+' Escribe las evaluaciones con su porcentaje.',

@@ -133,6 +133,9 @@ assert(!CanvasPolitica.rutaValida("courses/12/files") && !CanvasPolitica.rutaVal
 assert(!CanvasPolitica.rutaArchivos("courses/12/files/99/download") && !CanvasPolitica.rutaArchivos("users/self/files") && !CanvasPolitica.rutaArchivos("courses/12/users"))
 assert(CanvasPolitica.parametrosArchivos("courses/12/modules", q([("include[]","items"),("per_page","100")])))
 assert(!CanvasPolitica.parametrosArchivos("courses/12/files", q([("include[]","items")])) && !CanvasPolitica.parametrosArchivos("courses/12/files", q([("search_term","x")])))
+assert(CanvasPolitica.pdfOriginalValido(Data("%PDF-1.4".utf8)))
+assert(!CanvasPolitica.pdfOriginalValido(Data("<html>Canvas</html>".utf8)))
+assert(!CanvasPolitica.pdfOriginalValido(Data("%PDF-".utf8) + Data(repeating: 0, count: CanvasPolitica.pdfOriginalBytesMax)))
 assert(CanvasPolitica.descargaValida(URL(string:"https://cursos.canvas.uc.cl/files/55/download?download_frd=1&verifier=x")!))
 for mala in ["https://otro.cl/files/55/download", "http://cursos.canvas.uc.cl/files/55/download", "https://cursos.canvas.uc.cl/files/55", "https://cursos.canvas.uc.cl/api/v1/users/self"] { assert(!CanvasPolitica.descargaValida(URL(string:mala)!), mala) }
 assert(CanvasPolitica.redireccionValida(URL(string:"https://inst-fs-iad-prod.inscloudgate.net/files/abc")!))

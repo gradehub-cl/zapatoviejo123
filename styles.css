@@ -7084,7 +7084,7 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-cambiar{flex:none;}
 .programa-pdf-form [hidden],
 .programa-pdf-form[data-enviando] :is(.programa-pdf-elegir,[data-programa-datos],.programa-pdf-privacidad),
-.programa-pdf-form:has([data-paso="abriendo"],[data-paso="leyendo"],[data-paso="comprobando"]) .programa-pdf-elegir,
+.programa-pdf-form:has([data-paso="abriendo"],[data-paso="descargando"],[data-paso="leyendo"],[data-paso="comprobando"]) .programa-pdf-elegir,
 .programa-pdf-form:has([data-paso="subiendo"],[data-paso="confirmando"]) button[type=submit]{display:none;}
 .programa-pdf-elegir:has(input:disabled){cursor:default;}
 .programa-pdf-form .modal-btns{justify-content:flex-end;}

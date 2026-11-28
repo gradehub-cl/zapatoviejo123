@@ -189,8 +189,12 @@ enum CanvasPolitica {
     // En la UC el programa casi nunca está en `syllabus_body`: es un PDF o un
     // Word entre los archivos o en un módulo «Programa». La web NO puede pedir
     // estas rutas con `get` (siguen fuera de `rutaValida`): solo los dos
-    // métodos del plugin, que devuelven nombres y texto, nunca enlaces.
+    // métodos del plugin, que devuelven nombres, texto o el PDF acotado.
     static let archivoBytesMax = 15 * 1024 * 1024
+    static let pdfOriginalBytesMax = 10 * 1024 * 1024
+    static func pdfOriginalValido(_ datos: Data) -> Bool {
+        datos.count <= pdfOriginalBytesMax && datos.starts(with: Data("%PDF-".utf8))
+    }
     static let archivosMax = 300
     static func cursoValido(_ id: Int) -> Bool { (1...999_999_999_999).contains(id) }
     static func rutaArchivos(_ ruta: String) -> Bool {

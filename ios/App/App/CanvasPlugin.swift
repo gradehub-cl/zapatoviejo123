@@ -81,7 +81,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let cuenta = cuenta(call) else { return }
         // Para mostrar Ajustes basta comprobar si existe, sin leer su valor.
         switch SecItemCopyMatching(Self.consulta(cuenta) as CFDictionary, nil) {
-        case errSecSuccess: call.resolve(["conectado": true])
+        case errSecSuccess: call.resolve(["conectado": true, "pdfOriginal": true])
         case errSecItemNotFound: call.resolve(["conectado": false])
         default: call.reject("No pudimos revisar el llavero de este iPhone.")
         }
@@ -205,7 +205,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    // Descarga un archivo DEL curso y devuelve solo su texto, con tope. Canvas
+    // Descarga un archivo del curso y devuelve texto o el PDF original, con tope. Canvas
     // confirma que el archivo es de ese curso (courses/N/files/M) y da el
     // enlace; la web nunca lo ve. Un PDF escaneado vuelve sin texto.
     @objc func leerArchivo(_ call: CAPPluginCall) {
@@ -213,6 +213,8 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let curso = call.getInt("curso"), CanvasPolitica.cursoValido(curso),
               let archivo = call.getInt("archivo"), CanvasPolitica.cursoValido(archivo) else { call.reject("Ese archivo no es válido."); return }
         guard let token = Self.leerToken(cuenta) else { call.reject("Conecta Canvas primero.", "401"); return }
+        let pdfOriginal = call.getBool("pdfOriginal") == true
+        let limite = pdfOriginal ? CanvasPolitica.pdfOriginalBytesMax : CanvasPolitica.archivoBytesMax
         Task {
             let ficha: [String: Any]
             switch await Self.pedir("courses/\(curso)/files/\(archivo)", [], token: token, permitida: CanvasPolitica.rutaArchivos) {
@@ -226,11 +228,24 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
             guard let tipo = CanvasPolitica.tipoArchivo(nombre: nombre, contentType: ficha["content-type"] as? String) else {
                 call.reject("Ese archivo no es PDF, Word ni texto."); return
             }
-            if let tamano = ficha["size"] as? Int, tamano > CanvasPolitica.archivoBytesMax { call.reject("El archivo es demasiado grande."); return }
+            if pdfOriginal && (tipo != "pdf" || ficha["id"] as? Int != archivo) {
+                call.reject("El archivo no corresponde a un PDF del curso."); return
+            }
+            if let tamano = ficha["size"] as? Int, tamano > limite { call.reject("El archivo es demasiado grande."); return }
             guard let texto = ficha["url"] as? String, let url = URL(string: texto), CanvasPolitica.descargaValida(url) else {
                 call.reject("Canvas no entregó el archivo."); return
             }
-            guard let datos = await Self.descargar(url, token: token) else { call.reject("No pudimos descargar el archivo de Canvas."); return }
+            if pdfOriginal && url.deletingLastPathComponent().lastPathComponent != String(archivo) {
+                call.reject("Canvas devolvió un enlace para otro archivo."); return
+            }
+            guard let datos = await Self.descargar(url, token: token, limite: limite) else { call.reject("No pudimos descargar el archivo de Canvas."); return }
+            if pdfOriginal {
+                guard CanvasPolitica.pdfOriginalValido(datos), Self.leerToken(cuenta) == token else {
+                    call.reject("No pudimos comprobar el PDF de Canvas."); return
+                }
+                call.resolve(["nombre": String(nombre.prefix(200)), "tipo": "pdf", "base64": datos.base64EncodedString()])
+                return
+            }
             let contenido: String
             switch tipo {
             case "pdf": contenido = Self.textoPdf(datos)
@@ -253,7 +268,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // El token va solo al host de Canvas. Si Canvas redirige al almacenamiento
     // de archivos, el pedido siguiente sale SIN token y solo a esos dominios.
-    static func descargar(_ url: URL, token: String) async -> Data? {
+    static func descargar(_ url: URL, token: String, limite: Int) async -> Data? {
         let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil
         config.httpCookieStorage = nil
@@ -264,11 +279,12 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         pedido.httpMethod = "GET"
         pedido.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         guard let (bytes, respuesta) = try? await session.bytes(for: pedido),
-              let http = respuesta as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return nil }
+              let http = respuesta as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+              http.expectedContentLength <= Int64(limite) else { return nil }
         var datos = Data()
         do {
             for try await byte in bytes {
-                if datos.count >= CanvasPolitica.archivoBytesMax { bytes.task.cancel(); return nil }
+                if datos.count >= limite { bytes.task.cancel(); return nil }
                 datos.append(byte)
             }
         } catch { return nil }
