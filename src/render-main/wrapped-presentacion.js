@@ -59,7 +59,8 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   }
   if(muestra&&notaPortalValida(d.gpa))s.push({tipo:'promedio',prep:{texto:dificil?'Un número no cuenta toda la historia.':'Queda una casilla por llenar.',obj:'timbre'},
     k:'Tu promedio del semestre',heroe:casillaWrapped(cifraWrapped(fmtPromedio(d.gpa),1),periodo,!dificil)});
-  if(!dificil&&d.personalidad&&d.nNotas>=8&&d.nRamos>=3){
+  const conApodo=!dificil&&d.personalidad&&d.nNotas>=8&&d.nRamos>=3;
+  if(conApodo){
     const p=d.personalidad;
     s.push({tipo:'pregunta',prep:{texto:'Si tu hoja tuviera un apodo…',obj:'burbujas'},titulo:'¿Cuál le pondrías?',
       pregunta:{opciones:p.opciones.map(o=>({texto:esc(o.nombre),correcta:o.id===p.id})),bien:'Elegiste el mismo que tu hoja.',mal:'Así quedó tu hoja:'},
@@ -73,8 +74,16 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
     sub:'Lo que cuentas ayuda al resto a elegir.',accion:{texto:'Calificar profesor',ramo:conSeccion.id}});
   // El consuelo se queda en la pantalla. La imagen que se comparte lleva
   // siempre la frase neutra: no cuenta a otros cómo le fue a nadie.
+  // La hoja completa que se comparte al final (#1409): lo mismo que ya se
+  // reveló, escapado como el resto (el canvas lo pasa a texto plano). Nunca un ramo reprobado como estrella ni la mejor
+  // nota bajo 4, y la mejor nota sin decir de qué ramo es.
+  const estrella=d.ranking.length>1&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
+  const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra}:null,
+    estrella:muestra&&estrella&&!estrella.includes('@')?esc(estrella):null,
+    mejor:muestra&&d.mejor&&d.mejor.valor>=4?fmt(d.mejor.valor):null,notas:muestra?d.nNotas:null};
   s.push({tipo:'final',k:periodo,titulo:'Hoja entregada.',sub:cierre,big:muestra&&notaPortalValida(d.gpa)?fmtPromedio(d.gpa):null,
-    marcas:muestra?d.nNotas:null,compartible:['Mi semestre','Entregué mi hoja.',CIERRE_NEUTRO_WRAPPED]});
+    marcas:muestra?d.nNotas:null,compartible:['Mi semestre','Entregué mi hoja.',CIERRE_NEUTRO_WRAPPED],
+    hoja:hoja.personalidad||hoja.estrella||hoja.mejor?hoja:null});
   return s;
 }
 // Pide el recado al servidor y firma sus archivos (el bucket es privado). Ante

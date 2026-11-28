@@ -2,8 +2,9 @@
 // ─── Compartir: la hoja de respuestas como imagen de historia (1080×1920) ───
 // Se dibuja en un canvas con las medidas de Figma (wrapped-concepto.md, 4b):
 // cuadrícula de 72 px, márgenes de 96 px y la zona segura de las historias
-// La imagen se compone exclusivamente con la leyenda pública de esta historia.
-// Los nombres de estudiantes, ramos y evaluaciones quedan fuera del canvas.
+// (250 px arriba y 340 px abajo, libres). Cada historia se comparte con su
+// leyenda pública; la final, con la hoja completa (`s.hoja`, #1409). Nunca
+// lleva el nombre ni el correo de la persona, ni nombres de evaluaciones.
 function textoPlano(html){return new DOMParser().parseFromString(`<p>${html}</p>`,'text/html').body.textContent||'';}
 async function imagenWrapped(s,conPromedio=false){
   const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -29,44 +30,95 @@ async function imagenWrapped(s,conPromedio=false){
   texto('GradeHub',D,298,700,36,GRAFITO,'right');
   linea(X,330,D,330,2);linea(X,338,D,338,2);
   const etiqueta=(t,y,color=GRIS)=>texto(t,X,y,600,34,color);
-  const [tema,dato,detalle]=s.compartible;
-  etiqueta(WRAPPED_PERIODO,424);
-  texto(tema,X,640,700,48);
-  const partir=(cadena,peso,px)=>{
-    ctx.font=fuente(peso,px);const lineas=[''];
-    for(const palabra of cadena.split(' ')){
-      const i=lineas.length-1,unida=[lineas[i],palabra].filter(Boolean).join(' ');
-      if(lineas[i]&&ctx.measureText(unida).width>ANCHO)lineas.push(palabra);
-      else lineas[i]=unida;
+  const h=s.hoja;
+  if(h){
+    const LIMA='#B6F23A';
+    const recortar=(t,peso,px,max)=>{ctx.font=fuente(peso,px);let v=t;while(ctx.measureText(v).width>max&&v.length>2)v=v.slice(0,-2)+'…';return v;};
+    etiqueta('Periodo',412);texto(WRAPPED_PERIODO,X,484,800,56);linea(X,504,D,504,3);
+    let y=598,n=1;
+    if(h.personalidad){
+      etiqueta(`${n++}. ¿Qué tipo de estudiante fuiste?`,y,GRAFITO);
+      'ABCDE'.split('').forEach((l,i)=>{
+        const cx=X+36+i*94,cy=y+60,llena=l===h.personalidad.letra;
+        ctx.beginPath();ctx.arc(cx,cy,36,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=GRAFITO;
+        if(llena){ctx.fillStyle=GRAFITO;ctx.fill();}ctx.stroke();
+        texto(l,cx,cy+12,700,32,llena?PAPEL:GRAFITO,'center');
+      });
+      const nombre=recortar(textoPlano(h.personalidad.nombre),900,68,ANCHO-40),yb=y+210;
+      ctx.font=fuente(900,68);const w=ctx.measureText(nombre).width;
+      marca(X,yb,w,68,NARANJO);texto(nombre,X,yb,900,68);
+      // El círculo a lápiz alrededor de la respuesta.
+      ctx.strokeStyle=GRAFITO;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();
+      ctx.moveTo(X+w*.1,yb-86);ctx.quadraticCurveTo(X+w+88,yb-100,X+w+44,yb+16);
+      ctx.quadraticCurveTo(X+w*.5,yb+60,X-34,yb+12);ctx.quadraticCurveTo(X-52,yb-82,X+w*.55,yb-94);ctx.stroke();
+      y=yb+112;
     }
-    return lineas;
-  };
-  const lineas=partir(dato,850,100);
-  lineas.forEach((linea,i)=>{
-    const y=840+i*116;ctx.font=fuente(850,100);
-    marca(X,y,ctx.measureText(linea).width,100,NARANJO);texto(linea,X,y,850,100);
-  });
-  partir(detalle,500,48).forEach((linea,i)=>texto(linea,X,940+lineas.length*116+i*66,500,48));
-  // El dibujo usa exclusivamente el mismo dato que se acaba de revelar.
-  const burbuja=(x,y,r,llena)=>{
-    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=GRAFITO;ctx.lineWidth=3;
-    if(llena){ctx.fillStyle=GRAFITO;ctx.fill();}ctx.stroke();
-  };
-  if(Number.isFinite(s.fraccion)){
-    linea(X,1400,D,1400,3);
-    for(let i=0;i<=20;i++)linea(X+i*ANCHO/20,1400,X+i*ANCHO/20,i%5?1416:1434,3);
-    burbuja(X+ANCHO*s.fraccion,1400,15,true);
-  }else if(s.marcas){
-    const n=Math.min(s.marcas,60),columnas=15;
-    for(let i=0;i<Math.ceil(n/columnas)*columnas;i++)
-      burbuja(X+18+i%columnas*59,1320+Math.floor(i/columnas)*40,13,i<n);
+    if(h.estrella){
+      etiqueta(`${n++}. Ramo estrella`,y,GRAFITO);
+      const ramo=recortar(textoPlano(h.estrella),900,76,ANCHO),yr=y+100;
+      ctx.font=fuente(900,76);marca(X,yr,ctx.measureText(ramo).width,76,LIMA);texto(ramo,X,yr,900,76);
+      y=yr+94;
+    }
+    if(h.mejor){
+      etiqueta(`${n++}. Mejor nota`,y,GRAFITO);
+      texto(h.mejor,X-8,y+306,900,250);
+      // El timbre: doble anillo, el texto alrededor y la tinta gastada.
+      const cx=D-135,cy=y+196,r=135;
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(-12*Math.PI/180);ctx.globalAlpha=.88;ctx.strokeStyle=GRAFITO;
+      ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,r*.95,0,Math.PI*2);ctx.stroke();
+      ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r*.66,0,Math.PI*2);ctx.stroke();
+      const anillo=`★ MEJOR NOTA ★ ${WRAPPED_PERIODO} ★ `;
+      ctx.font=fuente(800,20);ctx.fillStyle=GRAFITO;ctx.textAlign='center';
+      [...anillo].forEach((c,i)=>{ctx.save();ctx.rotate(i/anillo.length*Math.PI*2);ctx.fillText(c,0,-r*.78);ctx.restore();});
+      ctx.font=fuente(900,58);ctx.fillText('Nº 1',0,20);ctx.textAlign='left';
+      let t=7;const azar=()=>((t=(t*9301+49297)%233280)/233280);
+      ctx.fillStyle=PAPEL;ctx.globalAlpha=1;
+      for(let i=0;i<70;i++){ctx.beginPath();ctx.arc((azar()-.5)*2*r,(azar()-.5)*2*r,1+azar()*3,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }
   }else{
-    ctx.save();ctx.translate(D-150,1408);ctx.rotate(-.07);
-    linea(-150,-44,150,-44,3);linea(-150,28,150,28,3);
-    texto('ARCHIVADO',0,8,800,38,GRAFITO,'center');ctx.restore();
+    const [tema,dato,detalle]=s.compartible;
+    etiqueta(WRAPPED_PERIODO,424);
+    texto(tema,X,640,700,48);
+    const partir=(cadena,peso,px)=>{
+      ctx.font=fuente(peso,px);const lineas=[''];
+      for(const palabra of cadena.split(' ')){
+        const i=lineas.length-1,unida=[lineas[i],palabra].filter(Boolean).join(' ');
+        if(lineas[i]&&ctx.measureText(unida).width>ANCHO)lineas.push(palabra);
+        else lineas[i]=unida;
+      }
+      return lineas;
+    };
+    const lineas=partir(dato,850,100);
+    lineas.forEach((linea,i)=>{
+      const y=840+i*116;ctx.font=fuente(850,100);
+      marca(X,y,ctx.measureText(linea).width,100,NARANJO);texto(linea,X,y,850,100);
+    });
+    partir(detalle,500,48).forEach((linea,i)=>texto(linea,X,940+lineas.length*116+i*66,500,48));
+    // El dibujo usa exclusivamente el mismo dato que se acaba de revelar.
+    const burbuja=(x,y,r,llena)=>{
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=GRAFITO;ctx.lineWidth=3;
+      if(llena){ctx.fillStyle=GRAFITO;ctx.fill();}ctx.stroke();
+    };
+    if(Number.isFinite(s.fraccion)){
+      linea(X,1400,D,1400,3);
+      for(let i=0;i<=20;i++)linea(X+i*ANCHO/20,1400,X+i*ANCHO/20,i%5?1416:1434,3);
+      burbuja(X+ANCHO*s.fraccion,1400,15,true);
+    }else if(s.marcas){
+      const n=Math.min(s.marcas,60),columnas=15;
+      for(let i=0;i<Math.ceil(n/columnas)*columnas;i++)
+        burbuja(X+18+i%columnas*59,1320+Math.floor(i/columnas)*40,13,i<n);
+    }else{
+      ctx.save();ctx.translate(D-150,1408);ctx.rotate(-.07);
+      linea(-150,-44,150,-44,3);linea(-150,28,150,28,3);
+      texto('ARCHIVADO',0,8,800,38,GRAFITO,'center');ctx.restore();
+    }
   }
   linea(X,1512,D,1512,3);
-  if(s.tipo==='final'&&conPromedio&&s.big)texto(`Promedio del semestre ${s.big}`,X,1574,700,36);
+  // Pie: el promedio solo si la persona lo eligió, y las notas anotadas.
+  const promedio=s.tipo==='final'&&conPromedio&&s.big,notas=h&&h.notas;
+  const pie=promedio&&notas?`Promedio ${s.big} · ${notas} notas`:promedio?`Promedio del semestre ${s.big}`:notas?`${notas} notas anotadas`:'';
+  if(pie)texto(pie,X,1574,700,36);
   texto('gradehub.cl',D,1574,700,40,GRAFITO,'right');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   return blob?new File([blob],'mi-semestre-gradehub.png',{type:'image/png'}):null;
@@ -118,11 +170,14 @@ function actualizarCompartirWrapped(){
   const boton=caja.querySelector('.wrapped-compartir'),descarga=caja.querySelector('.wrapped-descargar');
   if(!boton)return;
   boton.disabled=!listo;if(descarga)descarga.disabled=!listo;
-  boton.querySelector('span').textContent=listo?'Compartir esta historia':_wrapped.imagenTerminada?'Imagen no disponible':'Preparando imagen…';
+  const s=_wrapped.slides&&_wrapped.slides[_wrapped.i];
+  boton.querySelector('span').textContent=listo?(s?.hoja?'Compartir mi hoja':'Compartir esta historia'):_wrapped.imagenTerminada?'Imagen no disponible':'Preparando imagen…';
   // La vista previa es la misma imagen que se comparte.
-  const vista=caja.querySelector('.wrapped-tarjeta'),s=_wrapped.slides&&_wrapped.slides[_wrapped.i];
+  const vista=caja.querySelector('.wrapped-tarjeta');
   if(vista&&listo&&s?.compartible&&_wrapped.vista){
-    vista.innerHTML=`<img src="${_wrapped.vista}" alt="Tu hoja del semestre: ${esc(s.compartible.join('. ')+(_wrapped.conPromedio&&s.big?'. Promedio '+s.big:''))}" width="1080" height="1920">`;
+    const h=s.hoja,partes=h?[h.personalidad&&'¿Qué tipo de estudiante fuiste? '+h.personalidad.nombre,h.estrella&&'Ramo estrella: '+h.estrella,
+      h.mejor&&'Mejor nota: '+h.mejor,h.notas&&h.notas+' notas anotadas'].filter(Boolean):s.compartible;
+    vista.innerHTML=`<img src="${_wrapped.vista}" alt="Tu hoja del semestre: ${esc(textoPlano(partes.join('. '))+(_wrapped.conPromedio&&s.big?'. Promedio '+s.big:''))}" width="1080" height="1920">`;
   }
 }
 function archivoWrappedVigente(){
