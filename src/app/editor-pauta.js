@@ -105,7 +105,7 @@ function requisitosGrupoEditor(r){
     nombre:g.nombre||'',claves:[...(g.catIds||[])],min:textoNotaEditor(g.min),
     efecto:g.efecto==='reemplazar'&&g.cap==='self'?'reemplazar':'tope',tope:g.cap==='self'?'3,9':textoNotaEditor(g.cap)}));
 }
-function requisitoGrupoVacio(){return {nombre:'',claves:[],min:'4,0',efecto:'tope',tope:'3,9'};}
+function requisitoGrupoVacio(){return {nombre:'',claves:[],min:notaDeAprobar(),efecto:'tope',tope:notaDeEscala(escalaNotas().aprueba-escalaNotas().paso)};}
 // Valida sin tocar el ramo. Un requisito sin nombre ni evaluaciones se ignora.
 function validarRequisitosGrupo(draft,filas,escala){
   const requisitos=[];
@@ -299,7 +299,7 @@ function elegirExamenEximicion(clave,sinPintar){
 function marcarSegunEximicion(clave,si){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d.segun=d.segun.filter(k=>k!==clave);if(si)d.segun.push(clave);}
 function actualizarEximicion(campo,valor){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d[campo]=valor;}
 function actualizarMinimoEximicion(i,campo,valor){const m=pautaEximicionDraft?.minimos[i];if(!m)return;limpiarErrorPauta();m[campo]=valor;}
-function agregarMinimoEximicion(){const d=pautaEximicionDraft;if(!d)return;d.minimos.push({clave:'',min:'4,0'});pintarEximicion();
+function agregarMinimoEximicion(){const d=pautaEximicionDraft;if(!d)return;d.minimos.push({clave:'',min:notaDeAprobar()});pintarEximicion();
   setTimeout(()=>{const s=document.getElementById('m-exi-minimo-eval-'+(d.minimos.length-1));if(s)s.focus();},0);}
 function quitarMinimoEximicion(i){const d=pautaEximicionDraft;if(!d?.minimos[i])return;d.minimos.splice(i,1);limpiarErrorPauta();pintarEximicion();}
 function openPautaManualModal(){
@@ -317,7 +317,20 @@ function openPautaManualModal(){
   pautaArmando=!r.categorias.some(c=>String(c.nombre||'').trim());
   if(!pautaDraft.length)pautaDraft.push({id:null,nombre:'',peso:0,tieneNotas:false,varias:false,cantidad:null});
   renderPautaManualModal();openModal();
+  pautaDraftInicial=firmaPautaDraft();
   setTimeout(()=>{const i=document.getElementById('m-pauta-nombre-0');if(i)i.focus();},100);
+}
+// Cancelar y Escape cerraban el editor y botaban todo lo escrito sin preguntar
+// (#1376): una pauta de seis evaluaciones se perdía por una tecla. Si el
+// borrador cambió desde que se abrió, se pregunta antes de descartarlo.
+let pautaDraftInicial='';
+function firmaPautaDraft(){return JSON.stringify([pautaDraft,pautaRequisitosDraft,pautaEximicionDraft,pautaQuitadas]);}
+function pautaManualAbierta(){
+  return document.getElementById('modal').classList.contains('open')&&!!document.querySelector('#modal-content .pauta-lista');
+}
+function cancelarPautaManual(){
+  if(firmaPautaDraft()===pautaDraftInicial){closeModal();return;}
+  showConfirm('¿Descartar los cambios?','Lo que cambiaste en estas evaluaciones no se ha guardado.',closeModal,{label:'Descartar',focusCancel:true});
 }
 function pautaResumen(){
   const e=estadoPauta(pautaDraft);
@@ -509,7 +522,7 @@ function renderPautaManualModal(){
     ${requisitosGrupoHTML()}
     ${eximicionEditorHTML()}
     <div class="modal-btns" style="margin-top:14px;">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-cancel" onclick="cancelarPautaManual()">Cancelar</button>
       <button class="btn-confirm" onclick="guardarPautaManual()">Guardar</button>
     </div>`;
 }
@@ -614,11 +627,19 @@ function informarAportePauta(){
   if(S.avisoAportePautaVisto===true||S.aportarPautasAutomaticamente===false||esCuentaProfesor())return;
   // Se recuerda al mostrar, también si se cierra con Escape o fuera de la hoja.
   S.avisoAportePautaVisto=true;save();
+  // El aporte espera la respuesta: «No compartir» no puede llegar tarde (#1376).
+  // Cerrar sin responder lo deja como estaba: se envía en el próximo guardado.
+  clearTimeout(_aportePautasTimer);_aportePautasTimer=null;
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Tus ponderaciones ayudan a tus compañeros</div>
-    <p class="settings-help">Tus programas se suman en forma anónima para ayudar a tus compañeros. Nunca se comparten tus notas. Puedes desactivarlo en Ajustes.</p>
-    <div class="modal-btns"><button type="button" class="btn-confirm" onclick="closeModal()">Entendido</button></div>`;
+    <p class="settings-help">Tus programas se suman en forma anónima para ayudar a tus compañeros. Nunca se comparten tus notas. Puedes cambiarlo cuando quieras en Ajustes.</p>
+    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="responderAvisoAportePauta(false)">No compartir</button><button type="button" class="btn-confirm" onclick="responderAvisoAportePauta(true)">Entendido</button></div>`;
   openModal();
+}
+function responderAvisoAportePauta(compartir){
+  closeModal();
+  if(compartir)aportarPautasAlCatalogo().catch(()=>{});
+  else cambiarCompartirPautas(false);
 }
 // Un grupo de casillas vacío se dibuja cerrado (render-main.js), y eso está
 // bien para una pauta del catálogo con muchos grupos. Pero quien acaba de

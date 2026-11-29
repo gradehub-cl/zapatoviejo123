@@ -18,7 +18,7 @@ function openSettings(){
   const volverA=arguments[1]&&typeof arguments[1].volverA==='string'?arguments[1].volverA:'';
   let accionCanvas=arguments[1]?.accionCanvas;
   const soloProfesor=esCuentaProfesor();
-  const seccionesProfesor=['perfil','apariencia','datos','sugerencias'];
+  const seccionesProfesor=['clave','perfil','apariencia','datos','sugerencias'];
   let settingsSem=S.careerSemestre;
   let settingsCarrera=S.carrera,settingsCarreraNombre=S.carreraNombre||null,settingsCarreraFiltro='';
   let settingsName=S.userName;
@@ -29,15 +29,17 @@ function openSettings(){
   let settingsSearch='';
   // Se declara acá arriba: los render*Grid() se llaman antes de las definiciones
   // de función y con `let` más abajo caería en la zona muerta temporal (TDZ).
-  let settingsTenant=S.tenant||'fen';
+  let settingsTenant=S.tenant||'fen',settingsTenantFiltro='';
   const directSection=['perfil','profesor','academico','calendario','canvas','avisos','apariencia','agentes','sugerencias','datos'].includes(initialSection)
     &&(!soloProfesor||seccionesProfesor.includes(initialSection))?initialSection:'';
   let activeSection=directSection||(window.matchMedia('(min-width:768px)').matches?'perfil':'');
   const icons={
+    clave:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    username:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>',
     perfil:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.4 3.5-5.3 7.5-5.3s6.7 1.9 7.5 5.3"/></svg>',
     profesor:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/></svg>',
     academico:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    calendario:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
+    calendario:iconoGoogleCalendar(),
     canvas:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONO_CANVAS+'</svg>',
     apariencia:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     agentes:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h.01M8 13h.01M11 9h5M11 13h5M8 17h8"/></svg>',
@@ -48,8 +50,13 @@ function openSettings(){
   };
   // Las cuentas de Google no tienen contraseña: ni la prometen ni la encuentran al buscar.
   const conClave=typeof cuentaConClave==='function'&&cuentaConClave(currentUser);
+  // El username existe solo donde existe Amigos (la app) y una vez elegido. Se
+  // cambia en la misma hoja que abre Perfil, con el plazo dicho antes de escribir.
+  const miUsername=typeof amigosVisible==='function'&&amigosVisible()&&amigosEstadoCache&&amigosEstadoCache.username||'';
   const sections=[
-    ['Tu cuenta','perfil','Perfil',conClave?'Tu nombre, correo y contraseña':'Tu nombre y correo de acceso','cambiar nombre correo email'+(conClave?' contraseña clave password':'')],
+    ['Tu cuenta','perfil','Perfil','Tu nombre y correo de acceso','cambiar nombre correo email'],
+    ...(miUsername?[['Tu cuenta','username','Username','@'+esc(miUsername),'nombre de usuario arroba amigos cambiar']]:[]),
+    ...(conClave?[['Tu cuenta','clave','Cambiar contraseña','Verifica tu contraseña actual','clave password seguridad']]:[]),
     ['Tu cuenta','agentes','Agentes conectados','Conectar o desconectar un agente','chatgpt claude gemini inteligencia artificial url revocar permisos'],
     ['Tu cuenta','datos','Datos y cuenta','Respaldos, reinicio y eliminación','exportar importar copia respaldo borrar eliminar cuenta reiniciar dispositivo privacidad terminos profesor compartir notas dejar de compartir pauta ponderaciones programa anonimo consenso bloquear bloqueados desbloquear denunciar'],
     ['Tu cuenta','profesor','Apoyo','Ofrece clases, material o tu app','profesor particular clases particulares apoyo material app plataforma ofrecer anuncio tutor postular enseñar dar clases hacer clases'],
@@ -119,19 +126,13 @@ function openSettings(){
         <p class="settings-help" id="s-account-email-help" style="margin:7px 0 10px;">Te mandaremos un enlace a la dirección nueva para confirmarla. Revisa que esté bien escrita: con ella entras y recuperas tu cuenta.</p>
         <p id="s-account-email-status" role="alert" aria-live="polite" hidden style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;"></p>
         <button type="button" class="settings-reset-btn" id="s-account-email-save" onclick="cambiarCorreoCuenta()">Cambiar correo</button>
-      </div>`:''}
-      ${currentUser&&conClave?`<div class="settings-account-access">
-        <label class="modal-label" for="s-account-pass">Nueva contraseña</label>
-        <div class="modal-input"><input type="password" id="s-account-pass" maxlength="72" autocomplete="new-password" aria-describedby="s-account-pass-help s-account-pass-status"/></div>
-        <label class="modal-label" for="s-account-pass2" style="margin-top:10px;">Repite la contraseña</label>
-        <div class="modal-input"><input type="password" id="s-account-pass2" maxlength="72" autocomplete="new-password" aria-describedby="s-account-pass-status"/></div>
-        <p class="settings-help" id="s-account-pass-help" style="margin:7px 0 10px;">Al menos ${PASS_MIN} caracteres, con letras y números.</p>
-        <p id="s-account-pass-status" role="alert" aria-live="polite" hidden style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;"></p>
-        <button type="button" class="settings-reset-btn" id="s-account-pass-save" style="min-height:44px;" onclick="cambiarClaveCuenta()">Cambiar contraseña</button>
-        <button type="button" class="settings-reset-btn" id="s-account-pass-recover" style="min-height:44px;margin-top:8px;" onclick="recuperarClaveCuenta()" hidden>Enviar enlace al correo</button>
       </div>`:''}`;
     if(section==='academico')return `
-      <div class="modal-label">Universidad</div>
+      <label class="modal-label" for="s-tenant-buscar">Universidad</label>
+      <div class="universidad-busqueda">
+        <input type="search" class="universidad-buscar" id="s-tenant-buscar" aria-label="Buscar universidad" aria-controls="s-tenant-grid" placeholder="Nombre o sigla de tu universidad" value="${esc(settingsTenantFiltro)}" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/>
+        <p class="universidad-busqueda-estado" id="s-tenant-estado" role="status"></p>
+      </div>
       <div id="s-tenant-grid" class="s-tenant-grid"></div>
       <p class="settings-help">Cambia tu catálogo disponible. Tus ramos y notas no se tocan.</p>
       <label class="modal-label" for="s-carrera-buscar">Carrera</label>
@@ -308,6 +309,8 @@ function openSettings(){
     nav.innerHTML=grupos.map(([group,filas])=>`<div class="settings-nav-group">${group}</div><div class="settings-nav-card">${filas.map(([,id,title,detail])=>`<button type="button" class="settings-nav-item${id===activeSection?' active':''}" data-settings-section="${id}"${id===activeSection?' aria-current="page"':''}><span class="settings-nav-icon" aria-hidden="true">${icons[id]}</span><span><b>${title}</b><small>${detail}</small></span><span class="settings-nav-chevron" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')||`<p class="settings-search-empty">No encontramos esa opción. Prueba con ${soloProfesor?'«correo», «fondo» o «cuenta»':'«carrera», «correo» o «fondo»'}.</p>`;
     document.getElementById('settings-search-status').textContent=settingsSearch.trim()?`${results.length} ${results.length===1?'sección encontrada':'secciones encontradas'}`:'';
     document.querySelectorAll('[data-settings-section]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.settingsSection==='clave'){abrirCambioClaveCuenta();return;}
+      if(b.dataset.settingsSection==='username'){abrirCambiarUsername();return;}
       activeSection=b.dataset.settingsSection;renderSettings();
       entrarDesde(document.querySelector('.settings-shell'),'push');
       if(activeSection!=='perfil')document.getElementById('settings-detail-title').focus();
@@ -345,6 +348,12 @@ function openSettings(){
     etiquetarCamposDelModal(document.getElementById('modal-content'));
     if(activeSection==='academico'){
       renderSettingsSemGrid();renderSettingsTenantGrid();renderSettingsCarreraGrid();
+      const buscar=document.getElementById('s-tenant-buscar');
+      buscar.oninput=()=>{
+        settingsTenantFiltro=buscar.value;
+        renderSettingsTenantGrid();
+        document.getElementById('s-tenant-grid').scrollTop=0;
+      };
       const malla=document.getElementById('s-malla');
       if(malla)malla.onclick=()=>{
         if(settingsTenant!==S.tenant||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre
@@ -443,24 +452,37 @@ function openSettings(){
       b.textContent=i+'°';b.onclick=()=>{settingsSem=i;renderSettingsSemGrid();};g.appendChild(b);
     }
   }
-  // Universidad: cambia el tema al instante (preview) y recarga las carreras.
-  // Solo se persiste al tocar "Guardar cambios".
-  function renderSettingsTenantGrid(){
-    const g=document.getElementById('s-tenant-grid');if(!g)return;g.innerHTML='';
-    tenantsVisibles(settingsTenant).forEach(([code,cfg])=>{
+  // Elegir universidad recarga las carreras y se persiste al tocar Guardar.
+  function renderSettingsTenantGrid(enfocar=null){
+    const g=document.getElementById('s-tenant-grid');if(!g)return;
+    const scroll=g.scrollTop;
+    g.innerHTML='';
+    const opciones=tenantsVisibles(settingsTenant,settingsTenantFiltro);
+    anunciarResultadosUniversidad(document.getElementById('s-tenant-estado'),settingsTenantFiltro,opciones.length);
+    const buscando=!!settingsTenantFiltro.trim();
+    let botonEnfocado=null;
+    opciones.forEach(([code,cfg])=>{
       const b=document.createElement('button');
+      b.type='button';
       b.className='s-tenant-btn'+(code===settingsTenant?' sel':'');
-      b.innerHTML=`<span class="s-tenant-name">${esc(cfg.short)}</span>`;
-      b.title=cfg.label||cfg.name;
+      const nombre=cfg.nombreCompleto||cfg.label||cfg.name;
+      b.textContent=buscando?`${cfg.short} · ${nombre}`:cfg.short;
+      b.title=nombre;
+      b.setAttribute('aria-label',`${cfg.short} · ${nombre}`);
+      b.setAttribute('aria-pressed',String(code===settingsTenant));
       b.onclick=()=>{
         settingsTenant=code;
         // La carrera elegida puede no existir en la universidad nueva
         if(!carrerasFor(code)[settingsCarrera]){settingsCarrera=null;settingsCarreraNombre=null;}
         settingsCarreraFiltro='';
-        renderSettingsTenantGrid();renderSettingsCarreraGrid();
+        renderSettingsTenantGrid(document.activeElement===b?code:null);
+        renderSettingsCarreraGrid();
       };
       g.appendChild(b);
+      if(code===enfocar)botonEnfocado=b;
     });
+    g.scrollTop=scroll;
+    botonEnfocado?.focus({preventScroll:true});
   }
   // Ajustes mostraba `carrerasFor()`, que en la UC son TRES opciones: plan común,
   // Comercial y "Otra". El onboarding, en cambio, ofrece las 71 declarables. Así
@@ -544,3 +566,39 @@ function openSettings(){
 // borrador lleva contexto que la persona reconoce y que nos ayuda a ubicarla.
 // No van correo, UID, ramos ni notas: el remitente ya llega en el mail y los
 // otros datos serían innecesarios o incómodos si la persona lo reenvía.
+
+function abrirCambioClaveCuenta(){
+  const usuario=currentUser,visita=_visitaSesion;
+  if(!cuentaConClave(usuario))return;
+  const campo=(id,etiqueta,autocomplete,ayuda='')=>`
+    <div class="clave-campo">
+      <label for="${id}">${etiqueta}</label>
+      <input id="${id}" name="${id}" type="password" maxlength="72" autocomplete="${autocomplete}" autocorrect="off"
+        autocapitalize="none" spellcheck="false" required aria-describedby="${id}-error${ayuda?' '+id+'-ayuda':''}">
+      ${ayuda?`<small id="${id}-ayuda">${ayuda}</small>`:''}
+      <span id="${id}-error" aria-live="polite"></span>
+    </div>`;
+  document.getElementById('modal-content').innerHTML=`
+    <div class="settings-modal-head"><h2 class="modal-title" id="modal-titulo" tabindex="-1">Cambiar contraseña</h2>
+      <button type="button" class="settings-cerrar clave-cerrar" onclick="closeModal()">Cerrar</button></div>
+    <form id="cuenta-clave" novalidate>
+      <input type="text" name="username" autocomplete="username" value="${esc(currentUser.email)}" hidden>
+      ${campo('clave-actual','Contraseña actual','current-password')}
+      ${campo('clave-nueva','Contraseña nueva','new-password','Al menos '+PASS_MIN+' caracteres, con letras y números.')}
+      ${campo('clave-repetida','Repite la contraseña nueva','new-password')}
+      <div class="clave-campo" id="clave-verificacion" hidden>
+        <label for="clave-codigo">Código de verificación</label>
+        <input id="clave-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" aria-describedby="clave-codigo-error">
+        <span id="clave-codigo-error" aria-live="polite"></span>
+      </div>
+      <p id="clave-estado" role="status" aria-live="polite"></p>
+      <button id="clave-guardar" type="submit" class="btn-primary">Cambiar contraseña</button>
+    </form>`;
+  const form=document.getElementById('cuenta-clave');
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(usuario===currentUser&&visita===_visitaSesion)cambiarClaveCuenta(form);
+  };
+  openModal();
+  document.getElementById('modal-titulo').focus();
+}

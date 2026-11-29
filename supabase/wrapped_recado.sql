@@ -60,10 +60,14 @@ $$;
 -- Para la app: una sola fila. `hay_videos` dice si esa universidad tiene
 -- alguno (si no, el Wrapped no habla del recado); `calificaciones` cuenta las
 -- de esta cuenta en el período, y el resto es el video elegido, si hay.
+-- `ramos` son todos los ramos en que esta cuenta informó a ese profe en el
+-- período, para el pie del video (#1409); no se cargan a mano.
 -- Cliente: rpc('wrapped_recado', {p_tenant:'uc', p_periodo:'2026-2'}).
-create or replace function public.wrapped_recado(p_tenant text, p_periodo text)
+-- Cambió el tipo de retorno (se sumó `ramos`): hay que botarla para recrearla.
+drop function if exists public.wrapped_recado(text,text);
+create function public.wrapped_recado(p_tenant text, p_periodo text)
 returns table(hay_videos boolean, calificaciones integer, profesor text, ramo_clave text,
-  archivo text, poster text, subtitulos text)
+  archivo text, poster text, subtitulos text, ramos text[])
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'sin sesión'; end if;
@@ -72,7 +76,12 @@ begin
     select exists(select 1 from public.wrapped_videos w where w.tenant = p_tenant and w.activo),
       (select count(*)::integer from public.profesor_calificaciones k
         where k.user_id = auth.uid() and k.tenant = p_tenant and k.periodo = p_periodo),
-      e.profesor, e.ramo_clave, v.archivo, v.poster, v.subtitulos
+      e.profesor, e.ramo_clave, v.archivo, v.poster, v.subtitulos,
+      case when v.id is null then null else array(
+        select distinct a.ramo_clave from public.profesor_aportes a
+        where a.user_id = auth.uid() and a.tenant = p_tenant and a.periodo = p_periodo
+          and public.profesor_coinciden(v.profesor, a.nombre)
+        order by a.ramo_clave) end
     from (select 1) uno
     left join public.wrapped_recado_elegido(auth.uid(), p_tenant, p_periodo) e on true
     left join public.wrapped_videos v on v.id = e.video;

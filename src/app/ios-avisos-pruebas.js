@@ -57,8 +57,8 @@ function idAvisoPrueba(clave,fase){
 // no alcanza, no se dice nada: el aviso no es el lugar para una mala noticia.
 function textoNecesitasPrueba(r){
   let v=null;try{v=notaNecesariaParaAprobar(r).valor;}catch(e){}
-  if(!Number.isFinite(v)||v>7)return null;
-  return v<=1?'Vas aprobando':'Necesitas '+nfNecesaria(v);
+  if(!Number.isFinite(v)||v>escalaNotas().max)return null;
+  return v<=escalaNotas().min?'Vas aprobando':'Necesitas '+nfNecesaria(v);
 }
 // Los textos. Tono de compañero (AGENTS.md); los decide Lucas.
 function avisosDePrueba(p,ahora){

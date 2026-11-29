@@ -31,13 +31,19 @@ as $$
           regexp_replace(
           regexp_replace(
           regexp_replace(
+          (select case when b.t ~ '[a-z] (i|ii|iii|iv|v|vi|vii|viii|ix|x)$'
+                    then regexp_replace(b.t, ' [ivx]+$', ' ') ||
+                         array_position(array['i','ii','iii','iv','v','vi','vii','viii','ix','x'],
+                                        substring(b.t from ' ([ivx]+)$'))::text
+                    else b.t end
+           from (select btrim(
           regexp_replace(
             regexp_replace(
               regexp_replace(
                 regexp_replace(normalize(lower(e.valor->>'nombre'), NFD), '[\u0300-\u036f]', '', 'g'),
                 '[[:space:]]+', ' ', 'g'),
               '([a-z])([0-9])', '\1 \2', 'g'),
-            '([0-9])([a-z])', '\1 \2', 'g'),
+            '([0-9])([a-z])', '\1 \2', 'g')) as t) as b),
           '(^| )i(?= [0-9])', '\1interrogacion', 'g'),
           '(^| )p(?= [0-9])', '\1prueba', 'g'),
           '(^| )c(?= [0-9])', '\1control', 'g'),

@@ -1,5 +1,5 @@
 // El cierre y Wrapped comparten esta revisión; el motor decide qué queda pendiente.
-function notaPortalValida(v){return typeof v==='number'&&Number.isFinite(v)&&v>=1&&v<=7;}
+function notaPortalValida(v){return typeof v==='number'&&Number.isFinite(v)&&v>=escalaNotas().min&&v<=escalaNotas().max;}
 function revisionCierreSemestre(base){
   const pendientes=[];
   for(const r of base&&base.ramos||[]){
@@ -88,7 +88,7 @@ function guardarArchivoRevisado(){
   for(let i=0;i<S.ramos.length;i++){
     const campo=document.getElementById('cierre-oficial-'+i),texto=campo.value.trim();
     const valor=texto?notaSemestreAnterior(texto):null;
-    if(texto&&!notaPortalValida(valor)){document.getElementById('cierre-error').textContent='Escribe una nota entre 1,0 y 7,0, o deja el campo vacío.';campo.setAttribute('aria-invalid','true');campo.focus();return;}
+    if(texto&&!notaPortalValida(valor)){document.getElementById('cierre-error').textContent='Escribe una nota '+rangoNotasTexto()+', o deja el campo vacío.';campo.setAttribute('aria-invalid','true');campo.focus();return;}
     oficiales.push(valor);
   }
   const label=semester(),revision=revisionCierreSemestre({ramos:S.ramos,actual:true});
@@ -175,7 +175,7 @@ function abrirNotaOficialHistorial(histId,ramoId){
   caja.innerHTML=`<div class="modal-title">${esc(r.nombre)}</div><p>Nota final del portal de tu universidad. No cambia tus evaluaciones.</p><label class="modal-label" for="hist-nota-oficial">Nota final oficial</label><div class="modal-input"><input id="hist-nota-oficial" type="text" inputmode="decimal" maxlength="4" value="${notaPortalValida(r.notaOficial)?esc(r.notaOficial):''}" placeholder="—"></div>${selectorExclusionPromedio(r,'hist-oficial-promedio')}<p id="hist-oficial-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button><button type="button" class="btn-confirm accion-principal" id="hist-oficial-guardar">Guardar</button></div>`;
   caja.querySelector('#hist-oficial-guardar').addEventListener('click',()=>{
     const campo=document.getElementById('hist-nota-oficial'),texto=campo.value.trim(),valor=texto?notaSemestreAnterior(texto):null;
-    if(texto&&!notaPortalValida(valor)){document.getElementById('hist-oficial-error').textContent='Escribe una nota entre 1,0 y 7,0.';campo.focus();return;}
+    if(texto&&!notaPortalValida(valor)){document.getElementById('hist-oficial-error').textContent='Escribe una nota '+rangoNotasTexto()+'.';campo.focus();return;}
     guardarExclusionPromedio(r,'hist-oficial-promedio');
     if(valor===null)delete r.notaOficial;else r.notaOficial=valor;
     if(!r.cierre)r.cierre=datosCierreRamo(r,h.ramos,h.label);

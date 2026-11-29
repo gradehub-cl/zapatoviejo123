@@ -24,14 +24,14 @@ function htmlAnillo({fraccion,color='var(--primary)',centro='',marca=null,neutro
 // usa el semáforo: lo que pide poco va en verde y lo imposible en rojo.
 function exigenciaNotaNecesaria(n){
   if(!Number.isFinite(n))return null;
-  if(n>7.05)return {palabra:'Sin salida',color:'var(--red)'};
-  if(n<=4)return {palabra:'Al alcance',color:'var(--green)'};
-  if(n<=5.5)return {palabra:'Exigente',color:'var(--yellow)'};
+  if(n>escalaNotas().max+0.05)return {palabra:'Sin salida',color:'var(--red)'};
+  if(notaEnEscalaComun(n)<=4)return {palabra:'Al alcance',color:'var(--green)'};
+  if(notaEnEscalaComun(n)<=5.5)return {palabra:'Exigente',color:'var(--yellow)'};
   return {palabra:'Muy exigente',color:'var(--red)'};
 }
 // Medidor chico de 1 a 7 con una raya en la nota necesaria.
 function htmlMedidorNota(n){
-  const v=Math.max(1,Math.min(7,Number(n)||1)),ang=Math.PI*(1-(v-1)/6),c=Math.cos(ang),s=Math.sin(ang);
+  const v=Math.max(1,Math.min(7,notaEnEscalaComun(n)||1)),ang=Math.PI*(1-(v-1)/6),c=Math.cos(ang),s=Math.sin(ang);
   return `<svg class="medidor-nota" viewBox="0 0 92 52" aria-hidden="true">
     <defs><linearGradient id="medidor-degradado" x1="0" x2="1"><stop offset="0" style="stop-color:var(--green)"/><stop offset=".55" style="stop-color:var(--yellow)"/><stop offset="1" style="stop-color:var(--red)"/></linearGradient></defs>
     <path class="medidor-pista" d="M8 48 A38 38 0 0 1 84 48"/><path class="medidor-arco" d="M8 48 A38 38 0 0 1 84 48"/>
@@ -39,11 +39,11 @@ function htmlMedidorNota(n){
 }
 // Escala de 1 a 7 con una banda (piso–techo), el 4,0 marcado y dónde vas hoy.
 function htmlEscalaNotas({piso,techo,actual=null,color='var(--primary)'}){
-  const x=v=>((Math.max(1,Math.min(7,v))-1)/6*100).toFixed(1)+'%';
+  const e=escalaNotas(),x=v=>((Math.max(1,Math.min(7,notaEnEscalaComun(v)))-1)/6*100).toFixed(1)+'%';
   return `<div class="escala-notas" aria-hidden="true"><span class="escala-pista"></span>
     <span class="escala-banda" style="left:${x(piso)};width:calc(${x(techo)} - ${x(piso)});--escala-color:${color}"></span>
     ${actual===null?'':`<span class="escala-hoy" style="left:${x(actual)}"></span><span class="escala-hoy-txt" style="left:${x(actual)}">hoy ${fmtPromedio(actual)}</span>`}
-    <span class="escala-cuatro" style="left:${x(4)}">4,0</span><span class="escala-ext">1,0</span><span class="escala-ext escala-ext-fin">7,0</span></div>`;
+    <span class="escala-cuatro" style="left:${x(e.aprueba)}">${notaDeAprobar()}</span><span class="escala-ext">${notaDeEscala(e.min)}</span><span class="escala-ext escala-ext-fin">${notaDeEscala(e.max)}</span></div>`;
 }
 // Barra que sale del centro: hacia la derecha suma, hacia la izquierda resta.
 function htmlBarraCentrada(valor,max,color){

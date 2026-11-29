@@ -10,7 +10,10 @@ async function cargarConsenso(tenant,periodo,seccion=null){
   try{
     const {data,error}=await supabaseClient.rpc('catalog_consensus_periodo',{p_tenant:tenant,p_periodo:periodo,p_seccion:seccion});
     if(error)throw error;
-    const filas=data||[];_consensoPorTenant.set(key,filas);return filas;
+    // Un reporte anterior al 2026-11-28 puede traer el número en arábigo: se lee
+    // con la misma clave que claveReporte, esté o no aplicada la migración.
+    const filas=(data||[]).map(f=>({...f,ramo_key:numeroFinalRomano(f.ramo_key)}));
+    _consensoPorTenant.set(key,filas);return filas;
   }catch(e){return null;}
 }
 function consensoCargado(tenant){return _consensoPorTenant.get(claveCacheConsenso(tenant,periodoReporte(null),null))||null;}

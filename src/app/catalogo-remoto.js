@@ -181,14 +181,22 @@ function selectTenant(t){
     setTimeout(()=>{if(obStep===2)obNext();},260);
   }
 }
-function renderTenantPick(){
-  const g=document.getElementById('tenant-grid');if(!g)return;g.innerHTML='';
+function anunciarResultadosUniversidad(estado,consulta,total){
+  if(!estado)return;
+  let mensaje='';
+  if(consulta.trim()){
+    if(!total)mensaje='No encontramos universidades. Prueba con otro nombre o sigla.';
+    else mensaje=total===1?'1 universidad encontrada':total+' universidades encontradas';
+  }
+  if(estado.textContent!==mensaje)estado.textContent=mensaje;
+}
+function renderTenantPick(reiniciarScroll=false){
+  const g=document.getElementById('tenant-grid');if(!g)return;
+  const scroll=reiniciarScroll?0:g.scrollTop;
+  g.innerHTML='';
   const consulta=document.getElementById('ob-tenant-buscar')?.value||'';
   const opciones=tenantsVisibles(selectedTenant,consulta);
-  const estado=document.getElementById('ob-tenant-estado');
-  if(estado)estado.textContent=consulta.trim()?(opciones.length
-    ?(opciones.length===1?'1 universidad encontrada':opciones.length+' universidades encontradas')
-    :'No encontramos universidades. Prueba con otro nombre o sigla.'):'';
+  anunciarResultadosUniversidad(document.getElementById('ob-tenant-estado'),consulta,opciones.length);
   opciones.forEach(([code,cfg])=>{
     const b=document.createElement('button');
     b.type='button';
@@ -204,6 +212,7 @@ function renderTenantPick(){
     b.onclick=()=>selectTenant(code);
     g.appendChild(b);
   });
+  g.scrollTop=scroll;
 }
 
 function portalFor(tenant){return tenant==='uc'?PORTAL_UC:PORTAL;}

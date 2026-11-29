@@ -182,7 +182,7 @@ function renderObCoursePicker(){
   const sugeridos=obRamosActuales();
   const visibles=obRamosVisibles(sugeridos,obRamos);
   const sinCatalogoVerificado=obSinCatalogo();
-  const rows=visibles.length?visibles.map(nombre=>{
+  const rows=visibles.length?visibles.map((nombre,i)=>{
     // Si el ramo tiene dos códigos, la fila marca uno y ofrece cambiarlo. No se
     // pintan como dos ramos distintos: es el mismo, y marcar los dos sería
     // cargar dos veces el mismo curso.
@@ -202,12 +202,16 @@ function renderObCoursePicker(){
     const aviso=sinPauta
       ? `<p class="course-picker-nota">De ${esc(variantesSiglaDe(elegido,variantes))} todavía no tenemos la pauta: sus evaluaciones las armas tú.</p>`
       : '';
+    // Pautas por sección (#1004): en un ramo no coordinado se pregunta la
+    // sección acá mismo, para que entre con las evaluaciones de SU sección.
+    // Solo en la app (lo decide selectorSeccionRamoHTML).
+    const seccion=selectorSeccionRamoHTML(elegido,selectedTenant,selectedCarrera,obSiglaElegida(elegido),'ob-seccion-'+i);
     return `
     <label style="display:flex;align-items:center;gap:11px;min-height:44px;padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
       <input type="checkbox" ${obTieneRamo(elegido)?'checked':''} onchange="obToggleRamoCodificado('${obCodificarNombre(elegido)}',this.checked)" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
       <span class="course-picker-selected-name">${esc(nombre)}</span>
       ${sig}
-    </label>${aviso}`;}).join(''):
+    </label>${aviso}${seccion}`;}).join(''):
     '';
   box.innerHTML=`
     <div class="course-picker">
@@ -267,3 +271,61 @@ function renderObCourseResults(q){
 // Un evento por paso ALCANZADO. Sin esto solo se sabe cuántos terminaron, no
 // dónde se fue el que no terminó — y "se aburrió eligiendo carrera" y "no
 // encontró sus ramos" se arreglan distinto.
+
+// Compartido por Agregar ramo y el selector de secciones. La elección vive
+// solo durante el formulario; la sección aceptada se guarda en el ramo.
+const seccionesElegidasRamo=new Map();
+function claveEleccionSeccion(nombre,tenant,carrera,sigla){
+  // `carrera||''`: el selector la manda como texto en el handler, y una carrera
+  // sin código (null) llegaba de vuelta como 'null' y la elección no se hallaba.
+  return [typeof currentUser!=='undefined'&&currentUser?.id||'',tenant,carrera||'',sigla||nombre].join('|');
+}
+// La sigla con que el onboarding guardó un ramo ya elegido, o null. Es la
+// misma con que después se lee su sección: selector y alta usan una sola clave.
+function obSiglaElegida(nombre){
+  const item=obRamos.find(r=>normName(r.nombre)===normName(nombre));
+  return item&&item.sigla||null;
+}
+// La sección elegida para un ramo no coordinado, o null. Un ramo coordinado o
+// uno con otra sigla nunca recibe sección por este camino.
+function seccionElegidaNoCoordinado(nombre,tenant,carrera,sigla){
+  return pautasPorSeccionEnUso()&&datosRamoNoCoordinado(nombre,sigla,tenant)?seccionValida(seccionElegidaRamo(nombre,tenant,carrera,sigla)):null;
+}
+function seccionElegidaRamo(nombre,tenant,carrera,sigla){
+  const clave=claveEleccionSeccion(nombre,tenant,carrera,sigla);
+  if(seccionesElegidasRamo.has(clave))return seccionesElegidasRamo.get(clave);
+  const guardado=(S.ramos||[]).find(r=>(r.origen?.tenant||S.tenant)===tenant&&(sigla?String(r.sigla||siglaDeRamo(r,tenant))===sigla:normName(r.nombre)===normName(nombre)));
+  return seccionValida(guardado?.seccion);
+}
+// Solo en la app, como el selector: en la web la ficha vacía y el aviso al
+// agregar dicen lo mismo que antes. Con sigla, solo si es la del programa: un
+// homónimo de otra sigla (TEB110 frente a TTF012) no recibe el aviso del otro.
+function avisoSinPautaSeccion(nombre,tenant,carrera,seccion,sigla){
+  if(!pautasPorSeccionEnUso()||!datosRamoNoCoordinado(nombre,sigla||null,tenant))return '';
+  if(pautaPresetSuficiente(evalsDePreset(definicionPresetDeSeccion(nombre,tenant,carrera,sigla||null,seccion??null))))return '';
+  return `De ${seccion!=null?'la sección '+seccion:'este ramo sin sección confirmada'} todavía no tenemos la pauta: sus evaluaciones las armas tú.`;
+}
+// Solo en la app: lo visible nuevo no sale en la web (regla del 2026-11-13).
+// Vale para Agregar ramo y para el onboarding, que pintan el mismo selector.
+function selectorSeccionRamoHTML(nombre,tenant,carrera,sigla,id){
+  if(!pautasPorSeccionEnUso())return '';
+  const def=pautaOficialDelRamo(nombre,tenant);
+  if(def?.coordinado!==false||sigla&&def.sigla&&normName(sigla)!==normName(def.sigla))return '';
+  const periodo=def.periodo||semester();
+  const docentes=PROFESORES_PROPUESTOS[tenant]?.[periodo]?.[def.sigla||sigla]||{};
+  const seleccion=seccionElegidaRamo(nombre,tenant,carrera,sigla);
+  const numeros=Object.keys(docentes).map(Number).filter(n=>seccionValida(n)!=null);
+  if(seleccion!=null&&!numeros.includes(seleccion))numeros.push(seleccion);
+  numeros.sort((a,b)=>a-b);
+  const args=[nombre,tenant,carrera||'',sigla||''].map(v=>`'${obCodificarNombre(v)}'`).join(',');
+  const opciones=numeros.map(n=>`<option value="${n}"${n===seleccion?' selected':''}>${n}${docentes[n]?' · '+esc(docentes[n]):''}</option>`).join('');
+  const aviso=avisoSinPautaSeccion(nombre,tenant,carrera,seleccion,sigla);
+  return `<div class="ramo-seccion-selector"><label for="${id}">Sección</label><select id="${id}" aria-describedby="${id}-aviso" onchange="elegirSeccionRamo(${args},this)">${opciones}<option value=""${seleccion==null?' selected':''}>Otra / no sé</option></select><p id="${id}-aviso"${aviso?'':' hidden'}>${esc(aviso)}</p></div>`;
+}
+function elegirSeccionRamo(nombre,tenant,carrera,sigla,campo){
+  [nombre,tenant,carrera,sigla]=[nombre,tenant,carrera,sigla].map(decodeURIComponent);
+  const seccion=parseSeccion(campo.value)??null;
+  seccionesElegidasRamo.set(claveEleccionSeccion(nombre,tenant,carrera,sigla),seccion);
+  const aviso=document.getElementById(campo.id+'-aviso');
+  if(aviso){aviso.textContent=avisoSinPautaSeccion(nombre,tenant,carrera,seccion,sigla);aviso.hidden=!aviso.textContent;}
+}

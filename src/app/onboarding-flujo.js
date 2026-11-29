@@ -148,11 +148,18 @@ function completeOnboarding({conFoto=false}={}){
   // ahí venían premarcados los sugeridos de la malla, que son una suposición.
   const ramosOb=conFoto?[]:obRamos;
   S.userName=name;S.careerSemestre=selectedSem;S.generacion=obGeneracion;S.verano=obVerano?{hasta:finDeVerano()}:null;S.carrera=selectedCarrera;S.carreraNombre=selectedCarreraNombre;S.tenant=selectedTenant;
+  // Pautas por sección (#1004): un ramo no coordinado entra con la sección
+  // elegida en el paso de ramos y, si esa sección tiene programa, con sus
+  // evaluaciones. Sin sección elegida todo queda como antes.
+  const seccionDe=item=>item.manual?null:seccionElegidaNoCoordinado(item.nombre,selectedTenant,selectedCarrera,item.sigla||null);
+  const presetDe=(item,seccion)=>item.manual?null
+    :seccion!=null?presetRamo(item.nombre,selectedTenant,selectedCarrera,undefined,item.sigla||null,seccion)
+    :presetRamo(item.nombre,selectedTenant,selectedCarrera);
   ramosOb.forEach(item=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(item.nombre)))return;
-    const preset=!item.manual?presetRamo(item.nombre,selectedTenant,selectedCarrera):null;
+    const seccion=seccionDe(item),preset=presetDe(item,seccion);
     const creditos=typeof item.creditos==='number'?item.creditos:creditosDe(item.nombre,selectedTenant,preset,item.sigla);
-    S.ramos.push({id:uid(),nombre:item.nombre,color:nextRamoColor(item.nombre),origen:item.manual?null:origenActual(item.nombre,item.sigla),creditos,categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
+    S.ramos.push({id:uid(),nombre:item.nombre,color:nextRamoColor(item.nombre),origen:item.manual?null:origenActual(item.nombre,item.sigla),creditos,...(seccion!=null?{seccion}:{}),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
   });
   S.onboardingDone=true;save();
@@ -170,7 +177,7 @@ function completeOnboarding({conFoto=false}={}){
   track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto});
   enterApp();
   if(conFoto){abrirFotoHorarioOnboarding();return;}
-  const oficiales=ramosOb.filter(item=>!item.manual&&!!presetRamo(item.nombre,selectedTenant,selectedCarrera)).length;
+  const oficiales=ramosOb.filter(item=>!!presetDe(item,seccionDe(item))).length;
   mostrarRamosCargados(ramosOb.length,oficiales);
 }
 // La cuenta de profesor queda creada solo si la postulación llegó: sin su

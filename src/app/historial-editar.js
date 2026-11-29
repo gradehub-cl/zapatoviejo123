@@ -43,7 +43,7 @@ function confirmEditHistRamo(histId,ramoId){
   const v=parseNota(document.getElementById('m-hist-avg').value);
   const err=document.getElementById('m-hist-err');
   if(isNaN(v)){
-    if(err){err.textContent='Escribe una nota entre 1,0 y 7,0.';err.style.display='block';}
+    if(err){err.textContent='Escribe una nota '+rangoNotasTexto()+'.';err.style.display='block';}
     return;
   }
   const h=S.historial.find(x=>x.id===histId);if(!h)return;

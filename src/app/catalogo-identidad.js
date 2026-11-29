@@ -22,6 +22,33 @@ function normName(s){
   return v;
 }
 
+// La clave con que se AGRUPA un ramo: «Contabilidad 1», «Contabilidad I» y
+// «contabilidad  i» (doble espacio) son el mismo y daban tres claves, así que
+// sus reportes de pauta no se juntaban nunca (2026-11-28). Se colapsan los
+// espacios y el número FINAL 1–10 pasa a romano, que es como lo escriben casi
+// todas las mallas: sus claves quedan iguales. Solo el final: una letra o un
+// número en medio («Plan V de…», «Taller 2 de…») no se toca. No junta «X I» con
+// «X» ni con «X II».
+//
+// `numeroFinalRomano` es la misma regla sobre un texto YA normalizado. Sirve
+// para leer claves guardadas (`origen.ramoKey`, `ramo_key` del servidor) sin
+// reescribirlas; una sigla no tiene espacios y sale intacta. Su gemela para los
+// reportes ya guardados está en supabase/huella_romanos.sql.
+function numeroFinalRomano(t){
+  if(typeof t!=='string')return t;
+  return t.trim().replace(/\s+/g,' ').replace(/ (10|[1-9])$/,(m,d)=>' '+Object.keys(ROMANOS_BUSQUEDA).find(r=>ROMANOS_BUSQUEDA[r]===d));
+}
+const _normRamoCache=new Map();
+function normRamo(s){
+  let v=_normRamoCache.get(s);
+  if(v===undefined){
+    v=numeroFinalRomano(normName(s));
+    if(_normRamoCache.size>50000)_normRamoCache.clear();
+    _normRamoCache.set(s,v);
+  }
+  return v;
+}
+
 // El mismo ramo escrito con y sin número. Hay programas que numeran el primero
 // de una serie que en la malla va sin número: "Contabilidad I" es la
 // "Contabilidad" del catálogo. Ese estudiante se quedaba sin pauta oficial, sin
@@ -50,13 +77,15 @@ function ramoDeLaMalla(nombre,tenant){
 // ramo: acá no se deduce nada.
 function sinonimoDe(nombre,tenant){
   const tabla=(typeof SINONIMOS!=='undefined'&&SINONIMOS[tenant])||{};
-  const n=normName(nombre);
-  const k=Object.keys(tabla).find(x=>normName(x)===n);
+  const n=normRamo(nombre);
+  const k=Object.keys(tabla).find(x=>normRamo(x)===n);
   return k?tabla[k]:null;
 }
 
-// Busca `nombre` entre `claves` por nombre normalizado. Los dos rescates son
-// intentos POSTERIORES: una coincidencia exacta siempre manda.
+// Busca `nombre` entre `claves` por nombre normalizado. Los rescates son
+// intentos POSTERIORES: una coincidencia exacta siempre manda. El del número
+// («Métodos Matemáticos 2» es «Métodos Matemáticos II») va antes que el de
+// «X I» → «X» y no cambia sus límites.
 function claveCatalogo(nombre,claves,tenant){
   const n=normName(nombre);
   const exacta=claves.find(k=>normName(k)===n);
@@ -66,6 +95,8 @@ function claveCatalogo(nombre,claves,tenant){
     const porSinonimo=claves.find(k=>normName(k)===normName(otro));
     if(porSinonimo)return porSinonimo;
   }
+  const nr=normRamo(nombre),porNumero=claves.find(k=>normRamo(k)===nr);
+  if(porNumero)return porNumero;
   if(!/\s+i$/.test(n)||ramoDeLaMalla(nombre,tenant))return null;
   const base=n.replace(/\s+i$/,'');
   return claves.find(k=>normName(k)===base)||null;

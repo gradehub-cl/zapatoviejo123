@@ -64,6 +64,13 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // si no se cumple, la final ES la nota del examen. Respaldo para pautas
   // manuales sin compuerta, solo con una evaluación final inequívoca.
   udd:{examenFinal:{nombres:['examen','examen final','evaluacion final'],min:3}},
+  // Reglamento General N.º 1 USM (Régimen Curricular, Casa Central; actualizado
+  // al 05-05-2003), art. 29: "Las notas en una asignatura se expresarán en
+  // términos de una escala de 0 a 100. Para aprobar una asignatura el alumno
+  // deberá obtener en ella una nota final igual o superior a 55." El reglamento
+  // no dice cómo se aproxima la final: queda la décima de la regla común, que
+  // nunca da por aprobado un 54,9.
+  usm:{grade_scale:{min:0,max:100},passing_grade:55},
 };
 function gh_reglasNota(tenant){
   const propia=Object.prototype.hasOwnProperty.call(GH_REGLAS_NOTA_POR_TENANT,tenant)?GH_REGLAS_NOTA_POR_TENANT[tenant]:{};

@@ -119,6 +119,24 @@ assert.equal(evidencia([fila(A, 4)]), false);
   assert.equal(run('aceptarPautaSugeridaEnRamo')(r, despues[0], ctxR), true, 'y se puede usar');
   delete r.pautaSugerida; r.categorias = []; r.gates = [];
 
+  // ─── «Tu sección» cuando calza por sección y no por profe ───
+  // La RPC marca `mio` a los de tu sección y a los de tu profe. La etiqueta
+  // decía «Tu profe» siempre, aunque nadie hubiera dicho quién es su profe.
+  r.seccion = 4;
+  const ctxS = run('contextoPautaSugerida')(r);
+  const deSeccion = await run('leerPautaSugerida')(ctxS, r, []);
+  assert.equal(deSeccion[0].tuya, 'seccion', 'los de mi sección: «Tu sección»');
+  assert.equal(deSeccion[0].respaldos, 2, 'sigue primero aunque tenga menos respaldo');
+  const htmlS = run('htmlPautaSugerida')(deSeccion, { noCoordinado: true, sinSeccion: false });
+  assert.match(htmlS, /pauta-sugerida-tuya">Tu sección</);
+  assert.ok(!/Tu profe/.test(htmlS));
+  assert.match(htmlS, /value="0" checked/, 'igual queda elegida');
+  // Alguien de otra sección con mi mismo profe: ahí sí es «Tu profe», y va antes.
+  ctx.filasPrueba = [fila(A, 2, { mio: true, seccion: 4 }), fila(B, 1, { profe: 'p-b', mio: true, seccion: 9 })];
+  const mixtas = await run('leerPautaSugerida')(ctxS, r, []);
+  assert.deepEqual(mixtas.map(o => o.tuya), ['profe', 'seccion']);
+  delete r.seccion;
+
   // ─── La evidencia cambia la coordinación de un ramo de la malla ───
   const malla = { id: 'm', nombre: 'Negocios I', origen: { tenant: 'fen', carrera: 'IC' }, periodo: '2026-2', categorias: [], gates: [] };
   run(`S.ramos.push(${JSON.stringify(malla)})`);
