@@ -80,7 +80,7 @@ function eventoAgendaFilaHTML(e,{conFecha=false}={}){
 // esta prueba: se dice así. Sin dato no se muestra; sobre 7 no alcanza.
 function necesitaAgendaHTML(e){
   if(e.estadoAgenda==='con_nota'||!Number.isFinite(e.necesita))return '';
-  const imposible=e.necesita>7.05;
+  const imposible=e.necesita>escalaNotas().max+0.05;
   return `<span class="agenda-dia-nec"><small>${imposible?'Lo pendiente':'Necesitas'}</small><b>${imposible?'No alcanza':nfNecesaria(Math.max(1,e.necesita))}</b><small>${imposible?'para aprobar':'en lo pendiente'}</small></span>`;
 }
 function filaEvaluacionDiaHTML(e,hora){

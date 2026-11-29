@@ -39,7 +39,7 @@ function solveForTarget(structure,grades,target,overrides={},options={}){
       const final=calculateFinalGrade(structure,gh_projectGrades(grades,direct.emptyLeaves,candidato),overrides).value;
       if(final!==null&&final>=target)return {feasible:true,requiredAverage:candidato,emptyLeaves:direct.emptyLeaves,message:'',conditions,gateWarnings,scaleMin,scaleMax,dropAware:true};
     }
-    return {feasible:false,requiredAverage:options.extrapolate?scaleMax+1:null,emptyLeaves:direct.emptyLeaves,message:'La meta no se alcanza con una misma nota entre 1,0 y 7,0 en todas las pendientes.',conditions,gateWarnings,scaleMin,scaleMax,dropAware:true};
+    return {feasible:false,requiredAverage:options.extrapolate?scaleMax+1:null,emptyLeaves:direct.emptyLeaves,message:'La meta no se alcanza con una misma nota dentro de la escala en todas las pendientes.',conditions,gateWarnings,scaleMin,scaleMax,dropAware:true};
   }
   // Con una nota pendiente en un grupo que descarta la peor, su peso efectivo
   // depende de su propio valor. En vez de fingir un peso fijo, proyectamos la

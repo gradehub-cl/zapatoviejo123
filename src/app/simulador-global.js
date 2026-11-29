@@ -45,7 +45,8 @@ function simGlobalReset(){simGlobalState={};renderSimGlobal();}
 const SIM_MIN=1.0, SIM_MAX=7.0;
 function simGlobalNormaliza(v){
   if(isNaN(v))return null;
-  return Math.round(Math.min(SIM_MAX,Math.max(SIM_MIN,v))*10)/10;
+  const e=escalaNotas(),f=e.paso<1?10:1;
+  return Math.round(Math.min(e.max,Math.max(e.min,v))*f)/f;
 }
 // Punto de partida cuando el ramo no tiene nota todavía: el 4,0 es el número
 // desde el que el estudiante piensa, no el 1,0.
@@ -53,7 +54,7 @@ function simGlobalBase(ramoId){
   if(simGlobalState[ramoId]!==undefined)return simGlobalState[ramoId];
   const r=S.ramos.find(x=>x.id===ramoId);
   const real=r?ramoAvg(r):null;
-  return real!==null&&real!==undefined?real:4.0;
+  return real!==null&&real!==undefined?real:escalaNotas().aprueba;
 }
 function simGlobalStep(ramoId,delta){
   simGlobalState[ramoId]=simGlobalNormaliza(simGlobalBase(ramoId)+delta);
@@ -160,22 +161,22 @@ function renderSimGlobalList(){
       ? `Actual ${fmtPromedio(realAvg)} · ${prog.pct}% evaluado`
       : (r.categorias.length?'Sin notas aún':'Sin evaluaciones');
     const id=esc(r.id);
-    const val=shown!==null?nf(shown):'';
+    const val=shown!==null?notaDeEscala(shown):'';
     const color=shown!==null?(isHyp?getColor(shown):getColorRamo(r,shown)):'var(--fg3)';
-    const tope=shown!==null&&shown>=SIM_MAX, piso=shown!==null&&shown<=SIM_MIN;
+    const tope=shown!==null&&shown>=escalaNotas().max, piso=shown!==null&&shown<=escalaNotas().min;
     return `
       <div class="simg-row">
         <div class="simg-row-hd">
           <div class="simg-row-name"><span class="simg-dot" style="background:${esc(r.color)}"></span><span>${esc(r.nombre)}</span></div>
         </div>
         <div class="simg-stepper">
-          <button type="button" class="simg-step" ${piso?'disabled':''} onclick="simGlobalStep('${id}',-0.1)" aria-label="Bajar la nota de ${esc(r.nombre)}">−</button>
+          <button type="button" class="simg-step" ${piso?'disabled':''} onclick="simGlobalStep('${id}',-${escalaNotas().paso})" aria-label="Bajar la nota de ${esc(r.nombre)}">−</button>
           <input class="simg-val ${isHyp?'hyp':'real'}" style="color:${color}" value="${val}" placeholder="—"
             inputmode="decimal" maxlength="4" aria-label="Nota simulada de ${esc(r.nombre)}"
             oninput="simGlobalTyping('${id}',this.value)"
             onchange="simGlobalSet('${id}',this.value)"
             onfocus="this.select()"/>
-          <button type="button" class="simg-step" ${tope?'disabled':''} onclick="simGlobalStep('${id}',0.1)" aria-label="Subir la nota de ${esc(r.nombre)}">+</button>
+          <button type="button" class="simg-step" ${tope?'disabled':''} onclick="simGlobalStep('${id}',${escalaNotas().paso})" aria-label="Subir la nota de ${esc(r.nombre)}">+</button>
         </div>
         <div class="simg-row-meta">
           <span>${metaLeft}</span>

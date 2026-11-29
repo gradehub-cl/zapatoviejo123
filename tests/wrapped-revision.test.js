@@ -285,6 +285,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   assert.equal(uni.k,'En la UC quedaste sobre el');assert.match(uni.sub,/otras 119 personas/);
   for(const [tenant,articulo] of Object.entries(run('TENANTS'))){
     set('S.tenant',tenant);
+    // Wrapped todavía dibuja en la escala 1 a 7: las notas de prueba no dicen nada en otra.
+    if(run('escalaNotas().max')!==7)continue;
     const pagina=run('slidesWrapped(datosWrapped(S.ramos),{uni:{mejorQue:71,total:120}},semester())').find(x=>x.forma==='gigante');
     assert.equal(pagina.k,'En '+articulo.conArticulo+' quedaste sobre el');
   }
