@@ -1210,6 +1210,19 @@ struct HoyEnLaUWidget: Widget {
     }
 }
 
+@available(iOS 18.0, *)
+struct CalculadoraNotasControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "cl.gradehub.app.control.calculadora") {
+            ControlWidgetButton(action: AbrirCalculadoraNotasIntent(target: .calculadora)) {
+                Label("Calculadora de notas", systemImage: "calculator")
+            }
+        }
+        .displayName("Calculadora de notas")
+        .description("Abre la calculadora de notas de GradeHub.")
+    }
+}
+
 @main
 struct GradeHubWidgets: WidgetBundle {
     var body: some Widget {
@@ -1220,5 +1233,8 @@ struct GradeHubWidgets: WidgetBundle {
         EstadisticasWidget()
         ActividadPruebaWidget()
         HoyEnLaUWidget()
+        if #available(iOS 18.0, *) {
+            CalculadoraNotasControl()
+        }
     }
 }
