@@ -27,7 +27,7 @@ function itemsDistribucion(est){
     if(f.nombre)return f;
     // Serie numerada: «Interrogación 1, 2 y 3» se muestra como «Interrogación».
     const ejemplo=filas.find(x=>x.clave.startsWith(f.clave+' '));
-    return {...f,nombre:(ejemplo?ejemplo.nombre.replace(/\s*\d+\s*$/,''):f.clave)||f.clave};
+    return {...f,nombre:(ejemplo?ejemplo.nombre.replace(/\s*\d+\s*$|\s+[ivx]+\s*$/i,''):f.clave)||f.clave};
   });
 }
 const pesoDistribucion=i=>[r2(i.peso),i.min,i.cap].join('~');

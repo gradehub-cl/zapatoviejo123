@@ -32,7 +32,7 @@ async function consensoParaRamo(r){
 const CONSENSO_REAVISO=4;
 function consensoDescartado(r,c){
   const d=r.consensoDescartado;
-  return !!d&&d.huella===huellaEstructura(estructuraParaConsenso(c.estructura))&&
+  return !!d&&huellasPosibles(estructuraParaConsenso(c.estructura)).includes(d.huella)&&
     c.respaldos<d.respaldos+CONSENSO_REAVISO;
 }
 async function dejarLaMia(ramoId){

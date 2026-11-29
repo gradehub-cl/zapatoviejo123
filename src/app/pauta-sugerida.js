@@ -57,7 +57,7 @@ function quitarProcedenciaSugerida(r){
 }
 function repiteVotoSugerido(r,est){
   const a=r?.pautaSugerida?.aceptada;
-  return !!a&&a.voto===hashPautaSugerida(huellaEstructura(est));
+  return !!a&&huellasPosibles(est).some(h=>a.voto===hashPautaSugerida(h));
 }
 function contextoPautaSugerida(r){
   return {tenant:S.tenant,periodo:periodoReporte(r),clave:claveReporte(r),seccion:seccionReporte(r)};

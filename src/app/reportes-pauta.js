@@ -161,7 +161,10 @@ function claveReporte(r){
   // misma clave con la que el servidor agrupa los reportes.
   // Un ramo UC a mano sin sigla inequívoca se agrupa por nombre en el servidor:
   // ramoKey() tomaría la primera sigla de un nombre repetido.
-  return siglaReporteUC(r)||(o&&o.ramoKey)||(!o&&S.tenant==='uc'?normName(r&&r.nombre):ramoKey(r&&r.nombre,S.tenant,S.carrera));
+  // El ramoKey guardado puede venir con el número en arábigo o con espacios de
+  // más: se normaliza al leerlo, sin reescribirlo, para que caiga en el grupo
+  // de su ramo (ver numeroFinalRomano).
+  return siglaReporteUC(r)||(o&&numeroFinalRomano(o.ramoKey))||(!o&&S.tenant==='uc'?normRamo(r&&r.nombre):ramoKey(r&&r.nombre,S.tenant,S.carrera));
 }
 // Sin sigla, el servidor agrupa por `ramo_norm`: tiene que ser la clave con que
 // se lee el consenso, o un ramo renombrado o con sinónimo vota en otro grupo.
