@@ -7270,6 +7270,120 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa body:has(#modal.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa body:has(.confirm-overlay.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
+/* Calculadora de notas a pantalla completa. */
+@property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
+.app-nativa #modal:has(.calc-pantalla){align-items:stretch;padding:0;}
+.app-nativa body:has(#modal.open .calc-pantalla) .screen,
+.app-nativa body:has(#modal.open .calc-pantalla) .bottom-nav{visibility:hidden;}
+.app-nativa #modal .modal-sheet:has(.calc-pantalla){
+  height:100%;max-height:none;max-width:none;padding:0;border:0;border-radius:0;box-shadow:none;
+  --fondo-hoja:color-mix(in srgb,var(--bg2),#a59ced 8%);
+  scroll-padding-block-start:calc(68px + env(safe-area-inset-top,0px));
+}
+.app-nativa .calc-pantalla{color:var(--fg);font-family:var(--font-ui);}
+.app-nativa .calc-barra{
+  position:sticky;z-index:2;top:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--fondo-hoja);border-bottom:1px solid var(--border);
+}
+.app-nativa .calc-barra h1{margin:0;text-align:center;font-size:1.125rem;line-height:1.2;font-weight:740;letter-spacing:-.028em;}
+.app-nativa .calc-barra button{min-width:44px;min-height:44px;border:0;box-shadow:none;cursor:pointer;}
+.app-nativa .calc-barra .hoja-cerrar{border-radius:50%;}
+.app-nativa .calc-limpiar{background:none;color:var(--fg);font:inherit;font-size:.875rem;font-weight:650;padding-inline:6px;text-decoration:underline;text-underline-offset:.2em;}
+.app-nativa .calc-contenido{
+  max-width:960px;margin-inline:auto;padding:clamp(16px,4vw,44px) 20px calc(24px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.app-nativa .calc-principal{display:grid;gap:22px;}
+.app-nativa .calc-resultado{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);align-items:center;gap:12px;
+  padding:clamp(16px,5vw,28px);border-radius:8px;color:#f2efff;
+  background:radial-gradient(ellipse at 88% -10%,#4a3f88,transparent 72%),#181632;
+  box-shadow:0 10px 22px color-mix(in srgb,#14112c 19%,transparent);
+}
+.app-nativa .calc-nota-label{font-size:.9375rem;font-weight:650;color:#e1dcff;}
+.app-nativa .calc-resultado output{
+  display:block;min-height:1em;color:#f8f5ff;font-variant-numeric:tabular-nums;
+  font-size:clamp(3rem,1.75rem + 9vw,6.25rem);font-weight:770;line-height:1;letter-spacing:-.085em;
+  margin-block:6px 12px;
+}
+.app-nativa .calc-medidor{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  aspect-ratio:1;width:100%;max-width:140px;justify-self:end;
+  font-variant-numeric:tabular-nums;text-align:center;
+}
+.app-nativa .calc-medidor::before{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(#cec1ff var(--calc-progreso,0%),#8c85ba66 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
+}
+@media(prefers-reduced-motion:no-preference){.app-nativa .calc-medidor{transition:--calc-progreso var(--motion-fast) var(--ease-out);}}
+.app-nativa .calc-medidor strong{font-size:clamp(.875rem,4.8vw,1.4375rem);font-weight:730;letter-spacing:-.04em;max-width:85%;overflow-wrap:anywhere;}
+.app-nativa .calc-medidor span{font-size:clamp(.625rem,2.8vw,.8125rem);color:#e1dcff;}
+.app-nativa .calc-resultado p{margin:0;color:#e1dcff;font-size:.875rem;line-height:1.42;overflow-wrap:anywhere;}
+.app-nativa .calc-entrada{min-width:0;align-self:center;}
+.app-nativa .calc-puntajes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.app-nativa .calc-pantalla label.modal-label{
+  color:var(--fg);font-weight:650;letter-spacing:normal;text-transform:none;line-height:1.35;
+}
+.app-nativa .calc-puntajes>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;}
+.app-nativa #modal .calc-puntajes input{
+  height:auto;min-height:60px;padding:10px 14px;margin:0;background:var(--bg2);
+  color:var(--fg);border-radius:8px;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.app-nativa .calc-pantalla input.modal-input, .app-nativa .calc-pantalla select.feedback-select{border-color:color-mix(in srgb,var(--fg) 55%,var(--bg2));}
+.app-nativa .calc-pantalla input.modal-input[aria-invalid="true"]{border-color:var(--red);}
+.app-nativa .calc-pantalla input::placeholder{color:var(--fg2);opacity:1;}
+.app-nativa .calc-exigencia{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-block:12px 0;font-size:.9375rem;font-weight:650;
+}
+.app-nativa .calc-exigencia small{display:block;color:var(--fg2);font-size:.8125rem;font-weight:400;}
+.app-nativa .calc-exigencia>div{position:relative;width:90px;}
+.app-nativa #modal .calc-exigencia input{min-height:44px;margin:0;padding-inline:10px 25px;text-align:end;font-variant-numeric:tabular-nums;}
+.app-nativa .calc-exigencia span{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--fg2);}
+.app-nativa .calc-pantalla #calc-app-error{margin:8px 0 0;color:var(--red);font-size:.875rem;line-height:1.4;}
+.app-nativa .calc-pantalla #calc-app-error:empty{margin:0;}
+.app-nativa .calc-guardar{
+  margin-block-start:22px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);
+}
+.app-nativa .calc-pantalla .calc-guardar>summary{
+  justify-content:space-between;min-height:52px;padding-inline:16px;border-radius:8px;
+  background:#46328b;color:#fff;
+}
+.app-nativa .calc-guardar[open]>summary{border-radius:7px 7px 0 0;}
+.app-nativa .calc-guardar .calc-opcion-cuerpo{padding:16px;}
+.app-nativa .calc-guardar .modal-desc:empty{display:none;}
+.app-nativa .calc-opciones{
+  margin-block-start:12px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg2);padding-inline:14px;
+}
+.app-nativa .calc-opciones details{margin:0;}
+.app-nativa .calc-opciones details+details{border-top:1px solid var(--border);}
+.app-nativa .calc-pantalla summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;
+  padding:6px 2px;list-style:none;font-size:.9375rem;font-weight:650;cursor:pointer;
+}
+.app-nativa .calc-pantalla summary::-webkit-details-marker{display:none;}
+.app-nativa .calc-pantalla summary::after{
+  content:"";width:7px;height:7px;flex:none;margin-inline-end:4px;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.app-nativa .calc-pantalla details[open]>summary::after{transform:rotate(225deg);}
+.app-nativa .calc-opcion-cuerpo{padding-block:8px 16px;}
+.app-nativa .calc-opcion-cuerpo input.modal-input{min-height:44px;}
+.app-nativa .calc-opcion-cuerpo .feedback-select{margin-bottom:12px;}
+.app-nativa .calc-guardar #calc-app-guardar{
+  min-height:44px;max-width:100%;padding-inline:16px;border-radius:8px;background:#46328b;color:#fff;
+}
+.app-nativa .calc-guardar #calc-app-guardar:disabled{background:var(--muted);color:var(--fg2);}
+.app-nativa #modal .calc-pantalla :focus-visible{outline:2px solid var(--fg);outline-offset:2px;}
+@media(min-width:680px){
+  .app-nativa .calc-principal{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);}
+  .app-nativa .calc-guardar{margin-block-start:32px;}
+}
 .app-nativa.nativa-teclado .bottom-nav{visibility:hidden;pointer-events:none;}
 .app-nativa #modal input,.app-nativa #modal textarea,.app-nativa #modal select,.app-nativa #screen-auth input,.app-nativa #screen-onboard input{font-size:max(16px,1rem);}
 .app-nativa #ramo-subtitulo,.app-nativa .course-picker-sigla-fija,.app-nativa .catalogo-clase-ramos strong,.app-nativa .nativa-copiable,.app-nativa [data-copiable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
