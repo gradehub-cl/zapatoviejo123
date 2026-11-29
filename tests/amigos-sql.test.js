@@ -48,7 +48,7 @@ let ok=0;const paso=n=>{ok++;console.log('  OK   '+n);};
     assert.equal(await uno('select public.amigos_username_disponible($1)',[txt]),esp,txt);
   assert.equal(await uno('select public.fijar_username($1)',['  @Ana.Sint ']),'ana.sint','normaliza @, espacios y mayúsculas');
   assert.equal(await uno('select public.fijar_username($1)',['ana.sint']),'ana.sint','repetir el mismo no es un cambio');
-  await assert.rejects(q('select public.fijar_username($1)',['ana_otra']),/30 días/,'cambiar al tiro no se puede');
+  await assert.rejects(q('select public.fijar_username($1)',['ana_otra']),/14 días/,'cambiar al tiro no se puede');
   await assert.rejects(q('select public.fijar_username($1)',['administrador']),/reservado/);
   await assert.rejects(q('select public.fijar_username($1)',['putoelquelee']),/no está permitido/);
   await sesion(B);
@@ -57,9 +57,13 @@ let ok=0;const paso=n=>{ok++;console.log('  OK   '+n);};
   await uno('select public.fijar_username($1)',['beto_ej']);
   await sesion(C);await uno('select public.fijar_username($1)',['carla.p']);
   await sesion(D);await uno('select public.fijar_username($1)',['dani99']);
-  await db.exec('reset role');await q("update public.usernames set cambiado_at = now() - interval '31 days' where user_id=$1",[A]);
-  await sesion(A);assert.equal(await uno('select public.fijar_username($1)',['ana_s']),'ana_s','después de 30 días sí');
-  paso('username: formato, reservados, únicos y cambio cada 30 días');
+  await db.exec('reset role');await q("update public.usernames set cambiado_at = now() - interval '13 days' where user_id=$1",[A]);
+  await sesion(A);await assert.rejects(q('select public.fijar_username($1)',['ana_s']),/14 días/,'a los 13 días todavía no');
+  assert.equal((await uno('select public.amigos_estado()')).username,'ana.sint','y el username no cambió');
+  await db.exec('reset role');await q("update public.usernames set cambiado_at = now() - interval '15 days' where user_id=$1",[A]);
+  await sesion(A);assert.equal(await uno('select public.fijar_username($1)',['ana_s']),'ana_s','después de 14 días sí');
+  await assert.rejects(q('select public.fijar_username($1)',['ana_t']),/14 días/,'y el plazo parte de nuevo desde el cambio');
+  paso('username: formato, reservados, únicos y cambio cada 14 días');
 
   // ─── Buscar: solo exacto; sin user_id ni correo ───
   const r=await q('select * from public.buscar_usuario($1)',['@BETO_EJ']);

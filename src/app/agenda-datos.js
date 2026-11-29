@@ -49,7 +49,7 @@ function mostRiskyRamo(){
     // Un ramo que ya no se puede aprobar con lo que queda es el que MÁS
     // necesita aparecer. Antes se descartaba, y la tarjeta vacía se leía como
     // "no hay problema" justo para quien peor está.
-    const imposible=needed>7.05;
+    const imposible=needed>escalaNotas().max+0.05;
     const cand={ramo:r,avg,needed,imposible};
     if(!best) best=cand;
     else if(best.imposible!==cand.imposible) best=cand.imposible?cand:best;

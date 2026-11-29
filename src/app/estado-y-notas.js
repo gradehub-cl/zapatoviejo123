@@ -103,15 +103,42 @@ function notaFinalOficial(n){return n===null||isNaN(n)?null:gh_notaOficial(Numbe
 // La calculadora ya lo hacía —"nunca una nota menor a la que calcula el
 // motor"— y el resto de la app no. El epsilon evita que un 3,7000000001 de
 // punto flotante se muestre como 3,8.
+//
+// Sube al paso con que se pone una nota: la décima en la escala 1 a 7 y el
+// punto entero en la de 0 a 100, donde nadie se saca un 54,3.
 function nfNecesariaDato(n){
   if(n===null||n===undefined||isNaN(n))return '\u00b7';
-  return (Math.ceil((Number(n)-1e-9)*10)/10).toFixed(1);
+  const d=escalaNotas().paso<1?1:0,f=Math.pow(10,d);
+  return (Math.ceil((Number(n)-1e-9)*f)/f).toFixed(d);
 }
 function nfNecesaria(n){return notaConComa(nfNecesariaDato(n));}
+// La escala de la universidad de la cuenta (GH_REGLAS_NOTA_POR_TENANT): 1 a 7
+// con 4,0 en casi todas, 0 a 100 con 55 en la USM. Lo que valida, pinta o
+// rotula una nota la lee de aquí en vez de escribir 1, 4 y 7 a mano. `paso` es
+// de a cuánto se pone una nota: décimas hasta el 7, puntos enteros hasta el 100.
+function escalaNotas(){
+  const r=gh_reglasNota(S.tenant),e=r.grade_scale;
+  return {min:e.min,max:e.max,aprueba:r.passing_grade,paso:e.max>10?1:0.1};
+}
+// Un hito de la escala como se lee en pantalla: «4,0» o «55».
+function notaDeEscala(n){return nf(n,escalaNotas().paso<1?1:0);}
+function notaDeAprobar(){return notaDeEscala(escalaNotas().aprueba);}
+function rangoNotasTexto(){const e=escalaNotas();return `entre ${notaDeEscala(e.min)} y ${notaDeEscala(e.max)}`;}
+// Solo para pintar: lleva una nota a la escala 1 a 7 con la aprobación en 4,0,
+// para que el color y los gráficos hablen igual en toda escala. No se usa para
+// calcular. En la escala común devuelve el mismo número, sin pasar por la cuenta.
+function notaEnEscalaComun(n){
+  const e=escalaNotas(),v=Number(n);
+  if(e.min===1&&e.max===7&&e.aprueba===4)return v;
+  return v<e.aprueba?1+(v-e.min)/(e.aprueba-e.min)*3:4+(v-e.aprueba)/(e.max-e.aprueba)*3;
+}
+// «Sin riesgo» parte a un tercio del camino entre aprobar y el máximo: 5,0 de 7
+// y 70 de 100.
 function nivelNota(n){
   const v=notaFinalOficial(n);
   if(v===null)return'neutral';
-  return v>=5.0?'good':v>=4.0?'warn':'bad';
+  const e=escalaNotas();
+  return v>=e.aprueba+(e.max-e.aprueba)/3?'good':v>=e.aprueba?'warn':'bad';
 }
 function notaAprobada(n){return nivelNota(n)==='warn'||nivelNota(n)==='good';}
 function fmtPromedioDato(n){
@@ -123,7 +150,7 @@ function fmtPromedio(n){return notaConComa(fmtPromedioDato(n));}
 // 3,9, por ejemplo, no se sientan igual de urgentes.
 function colorClass(n){return nivelNota(n);}
 function notaHue(n){
-  const v=Math.max(1,Math.min(7,Number(n)));
+  const v=Math.max(1,Math.min(7,notaEnEscalaComun(n)));
   // Tres bandas semánticas, con saltos visibles al aprobar (4,0) y al salir
   // de la zona de riesgo (5,0). 1,0→0° rojo; 4,0→48° ámbar; 6,0→142° verde.
   //
@@ -134,8 +161,8 @@ function notaHue(n){
   if(v<5)return 48+(v-4)*12;
   return 105+Math.min(v-5,1)*37;
 }
-function notaUrgente(n){return Number(n)<=1.05;}
-function notaPerfecta(n){return Number(n)>=6.95;}
+function notaUrgente(n){return notaEnEscalaComun(n)<=1.05;}
+function notaPerfecta(n){return notaEnEscalaComun(n)>=6.95;}
 function claseNotaEspecial(n){return notaUrgente(n)?' grade-urgent':notaPerfecta(n)?' grade-perfect':'';}
 function getColor(n){
   if(n===null||isNaN(n))return'var(--fg3)';

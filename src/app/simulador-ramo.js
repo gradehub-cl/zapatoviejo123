@@ -1,7 +1,7 @@
 
 function openSimuladorModal(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
-  simState={};simAusencias={};simMeta=4.0;
+  simState={};simAusencias={};simMeta=escalaNotas().aprueba;
   document.getElementById('modal-content').innerHTML=`
     <p class="sim-kicker">Simulador</p>
     <div class="modal-title sim-ramo">${esc(r.nombre)}${r.seccion?` · Sección ${r.seccion}`:''}</div>
@@ -15,9 +15,9 @@ function openSimuladorModal(){
       <div id="sim-delta"></div>
       <div class="sim-meta" role="group" aria-labelledby="sim-meta-etiqueta">
         <span id="sim-meta-etiqueta">Tu meta</span>
-        <button type="button" class="sim-meta-btn" id="sim-meta-menos" onclick="simCambiarMeta(-0.1)" aria-label="Bajar la meta">−</button>
-        <output id="sim-meta" aria-live="polite">4,0</output>
-        <button type="button" class="sim-meta-btn" id="sim-meta-mas" onclick="simCambiarMeta(0.1)" aria-label="Subir la meta">+</button>
+        <button type="button" class="sim-meta-btn" id="sim-meta-menos" onclick="simCambiarMeta(-${escalaNotas().paso})" aria-label="Bajar la meta">−</button>
+        <output id="sim-meta" aria-live="polite">${notaDeAprobar()}</output>
+        <button type="button" class="sim-meta-btn" id="sim-meta-mas" onclick="simCambiarMeta(${escalaNotas().paso})" aria-label="Subir la meta">+</button>
       </div>
       <div class="sim-needed" id="sim-needed" aria-live="polite" hidden></div>
       ${enAppNativa()?'<div class="sim-needed" id="sim-requisitos" aria-live="polite" hidden></div>':''}
@@ -130,11 +130,12 @@ function simProjectedAvg(r){return ramoAvg(simProjectedRamo(r));}
 // El número lo resuelve el motor sobre el mismo ramo que pinta el proyectado.
 let simMeta=4.0;
 function simCambiarMeta(d){
-  simMeta=Math.round(Math.min(7,Math.max(1,simMeta+d))*10)/10;
+  const e=escalaNotas();
+  simMeta=Math.round(Math.min(e.max,Math.max(e.min,simMeta+d))*10)/10;
   renderSimulador();
 }
 function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
-  const m=simConComa(meta.toFixed(1)),aprobar=Math.abs(meta-4)<1e-9;
+  const m=notaDeEscala(meta),aprobar=Math.abs(meta-escalaNotas().aprueba)<1e-9;
   // Con un descarte cuya cantidad no se conoce, el efecto depende de notas que
   // no existen: no se inventa un número (era de la calculadora).
   const descarteAbierto=reglaDescarteConCantidadAbierta(proyectado);
@@ -177,7 +178,7 @@ function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
   if(bloqueante&&meta>bloqueante.activa.cap+1e-9)return {texto:`Con esto ya no alcanzas el ${m}`,
     detalle:`${bloqueante.activa.nombre} está bajo el mínimo de ${fmtPromedio(bloqueante.activa.min)} y topa la nota.`};
   if(necesaria===null)return null;
-  if(!Number.isFinite(necesaria)||necesaria>7)return {texto:`Con esto ya no alcanzas el ${m}${deCatedra}`};
+  if(!Number.isFinite(necesaria)||necesaria>escalaNotas().max)return {texto:`Con esto ya no alcanzas el ${m}${deCatedra}`};
 
   const pendientes=compuertas.filter(x=>x.pendiente);
   const condiciones=pendientes.filter(x=>!gruposSeparados||x.g.type!=='group_min').map(x=>{
@@ -224,9 +225,9 @@ function renderSimuladorResumen(r){
   } else {deltaEl.style.display='none';}
 
   const metaEl=document.getElementById('sim-meta');
-  if(metaEl)metaEl.textContent=simConComa(simMeta.toFixed(1));
+  if(metaEl)metaEl.textContent=notaDeEscala(simMeta);
   const menos=document.getElementById('sim-meta-menos'),mas=document.getElementById('sim-meta-mas');
-  if(menos)menos.disabled=simMeta<=1;if(mas)mas.disabled=simMeta>=7;
+  if(menos)menos.disabled=simMeta<=escalaNotas().min;if(mas)mas.disabled=simMeta>=escalaNotas().max;
   const neededEl=document.getElementById('sim-needed');
   const requisitosEl=document.getElementById('sim-requisitos');
   const htmlRequisitos=requisitosEl&&enAppNativa()?simRequisitosHTML(proyectado):'';
@@ -428,7 +429,7 @@ function simAddNota(catId){
   const inp=document.getElementById('sim-in-'+catId);if(!inp)return;
   const rawNota=inp.value;
   const val=parseNota(rawNota);
-  if(isNaN(val)){showToast('Ingresa una nota entre 1,0 y 7,0',true);return;}
+  if(isNaN(val)){showToast('Ingresa una nota '+rangoNotasTexto()+'',true);return;}
   const r=S.ramos.find(x=>x.id===currentRamoId);
   const cat=r&&(r.categorias||[]).find(c=>c.id===catId);if(!cat)return;
   if(simCatLlena(cat)){showToast(`${cat.nombre} es una sola nota y ya la tiene`,true);return;}

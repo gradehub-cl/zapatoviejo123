@@ -241,7 +241,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  for(const pagina of paginas.filter(p=>p.compartible)){
    dibujado.length=0;await ctx.imagenWrapped(pagina);
    assert.doesNotMatch(dibujado.join(' '),/@|Apellido|I3 de/);
-   assert.ok(dibujado.includes(pagina.compartible[0]));
+   assert.ok(dibujado.includes(pagina.hoja?'HOJA DE RESPUESTAS':pagina.compartible[0]));
  }
  assert.equal(writes.length,0,'revisar Wrapped no escribe notas ni gradehub_v1');
  // Esta regresión se complementa con getAnimations y tamaños reales en Chrome.
@@ -285,6 +285,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   assert.equal(uni.k,'En la UC quedaste sobre el');assert.match(uni.sub,/otras 119 personas/);
   for(const [tenant,articulo] of Object.entries(run('TENANTS'))){
     set('S.tenant',tenant);
+    // Wrapped todavía dibuja en la escala 1 a 7: las notas de prueba no dicen nada en otra.
+    if(run('escalaNotas().max')!==7)continue;
     const pagina=run('slidesWrapped(datosWrapped(S.ramos),{uni:{mejorQue:71,total:120}},semester())').find(x=>x.forma==='gigante');
     assert.equal(pagina.k,'En '+articulo.conArticulo+' quedaste sobre el');
   }

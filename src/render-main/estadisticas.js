@@ -39,7 +39,7 @@ function renderStats(){
     // La comparación con el semestre anterior ya sale en Inicio (Lucas, 2026-11-03).
     const falta=loQueFaltaPorRamo(S.ramos);
     const filaNecesidad=x=>{
-      const imposible=x.necesita>7.05;
+      const imposible=x.necesita>escalaNotas().max+0.05;
       const ex=exigenciaNotaNecesaria(x.necesita);
       const valor=imposible?'—':nfNecesaria(Math.max(1,x.necesita));
       // La cifra va del color que marca el medidor y una frase a su izquierda
@@ -59,7 +59,7 @@ function renderStats(){
           <div class="ag-row-sub">${sub}</div>
           ${lectura}
         </div>
-        <div class="stats-priority-medidor">${htmlMedidorNota(imposible?7:x.necesita)}<span class="stats-priority-num" style="color:${ex.color};">${valor}</span><small style="color:${ex.color}">${ex.palabra}</small></div>
+        <div class="stats-priority-medidor">${htmlMedidorNota(imposible?escalaNotas().max:x.necesita)}<span class="stats-priority-num" style="color:${ex.color};">${valor}</span><small style="color:${ex.color}">${ex.palabra}</small></div>
       </button>`;
     };
     // La evolución reutiliza el motor; el contorno muestra el mismo avance.
@@ -125,7 +125,7 @@ function renderStats(){
             <span>${fmtPromedioGeneral(proy.techo)}</span>
           </div>
           ${htmlEscalaNotas({piso:proy.piso,techo:proy.techo,actual:g})}
-          <div class="stat-sub" style="margin-top:6px;">El rango considera sacar entre 1,0 y 7,0 en todo lo pendiente, incluidas las reglas que pueden topar una nota.</div>
+          <div class="stat-sub" style="margin-top:6px;">El rango considera sacar ${rangoNotasTexto()} en todo lo pendiente, incluidas las reglas que pueden topar una nota.</div>
         </div>`;
       }
     }

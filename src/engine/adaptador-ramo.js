@@ -488,7 +488,7 @@ function gh_crearCalculoRamo(deps){
     const link=r&&r.aporta;
     if(!link||!link.ramo||!link.peso)return null;
     if(typeof r.avgOverride==='number'&&Number.isFinite(r.avgOverride))return null;
-    const min=typeof link.min==='number'?link.min:4.0;
+    const min=typeof link.min==='number'?link.min:reglasNota().passing_grade;
     const base=calculoRamoConCompuertas(r);
     const recuperativo=estadoRecuperativo(r,base);
     const otro=ramoVinculado(r,ramosContexto);
@@ -573,15 +573,16 @@ function gh_crearCalculoRamo(deps){
       const copia={...ramo,categorias:ramo.categorias.map(c=>pendientes.includes(c)?{...c,notas:[{id:'__gh_eximir_'+c.id,valor,peso:1}]}:c)};
       return estadoEximicion(copia)?.elegible===true;
     };
-    if(!alcanza(7))return 8;
-    if(alcanza(1))return 1;
-    let bajo=1,alto=7;for(let i=0;i<48;i++){const medio=(bajo+alto)/2;if(alcanza(medio))alto=medio;else bajo=medio;}
+    const escala=reglasNota().grade_scale;
+    if(!alcanza(escala.max))return escala.max+1;
+    if(alcanza(escala.min))return escala.min;
+    let bajo=escala.min,alto=escala.max;for(let i=0;i<48;i++){const medio=(bajo+alto)/2;if(alcanza(medio))alto=medio;else bajo=medio;}
     return alto;
   }
   // `soloPropio` pregunta por la parte propia sin el ramo que le aporta: cuánto
   // necesita la cátedra para llegar sola a la meta.
   function notaNecesaria(ramo,meta,opciones){
-    const objetivo=Number.isFinite(meta)?meta:4.0;
+    const objetivo=Number.isFinite(meta)?meta:reglasNota().passing_grade;
     if(definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima'&&ramoCompletamenteEvaluado(ramo))return null;
     const baseInicial=calculoRamoConCompuertas(ramo);
     if(baseInicial.ausencias&&baseInicial.ausencias.bloqueadas&&baseInicial.ausencias.bloqueadas.length)return null;

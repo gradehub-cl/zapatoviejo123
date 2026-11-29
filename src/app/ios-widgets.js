@@ -79,7 +79,7 @@ function resumenParaWidgets(ahora){
   const estadisticas={avance:avanceEvaluaciones(S.ramos).pct,
     rango:proy&&{piso:nfDato(proy.piso),techo:nfDato(proy.techo),nivelPiso:nivelNota(proy.piso),nivelTecho:nivelNota(proy.techo)},
     exigente:exige?{ramoId:exige.ramo.id,ramo:exige.ramo.nombre,color:exige.ramo.color||null,
-      necesitas:exige.necesita>7.05?null:nfNecesariaDato(Math.max(1,exige.necesita))}:null};
+      necesitas:exige.necesita>escalaNotas().max+0.05?null:nfNecesariaDato(Math.max(escalaNotas().min,exige.necesita))}:null};
   const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy).slice(0,8).map(e=>{
     const cuatro=notaParaIrConCuatro(e)||{};
     return {ramoId:e.ramo.id,ramo:e.ramo.nombre,sigla:sigla(e.ramo),color:e.ramo.color||null,

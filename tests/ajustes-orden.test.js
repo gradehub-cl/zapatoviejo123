@@ -52,6 +52,45 @@ test('correo vive en Perfil y las acciones destructivas siguen en Datos y cuenta
   vm.runInContext("openSettings('datos')",k.ctx);
   assert.match(k.html(),/onclick="confirmarEliminarCuenta\(\)"/);assert.doesNotMatch(k.html(),/id="s-account-email"/);
 });
+test('solo la cuenta de origen email ve y puede abrir Cambiar contraseña',()=>{
+  const k=kit();
+  for(const provider of ['email','google','apple',null]){
+    k.ctx.provider=provider;
+    vm.runInContext("currentUser.app_metadata={provider,providers:['email','google']};openSettings()",k.ctx);
+    const fila=k.buttons().find(b=>b.dataset.settingsSection==='clave');
+    assert.equal(!!fila,provider==='email');
+    if(fila)fila.onclick();else vm.runInContext('abrirCambioClaveCuenta()',k.ctx);
+    assert.equal(k.html().includes('id="cuenta-clave"'),provider==='email');
+    if(fila){
+      assert.match(k.html(),/autocomplete="current-password"/);
+      assert.equal((k.html().match(/autocomplete="new-password"/g)||[]).length,2);
+    }
+  }
+});
+test('el username se cambia desde Ajustes solo en la app y con uno ya elegido',()=>{
+  // Amigos existe solo en la app: en la web la fila no aparece y Ajustes queda igual.
+  const web=kit();vm.runInContext("amigosDisponibleCache=true;amigosEstadoCache={username:'ana.sint',cambiado_at:'2026-01-01T00:00:00Z'};openSettings()",web.ctx);
+  assert.equal(web.buttons().some(b=>b.dataset.settingsSection==='username'),false);
+  // En la app, sin username todavía, tampoco: se elige en Amigos.
+  const sin=kit();vm.runInContext("enAppNativa=()=>true;amigosDisponibleCache=true;amigosEstadoCache={username:null};openSettings()",sin.ctx);
+  assert.equal(sin.buttons().some(b=>b.dataset.settingsSection==='username'),false);
+  const k=kit();vm.runInContext("enAppNativa=()=>true;amigosDisponibleCache=true;amigosEstadoCache={username:'ana.sint',cambiado_at:'2026-01-01T00:00:00Z'};openSettings()",k.ctx);
+  const fila=k.buttons().find(b=>b.dataset.settingsSection==='username');
+  assert.ok(fila,'la fila está en el índice');
+  assert.match(k.nav(),/Tu cuenta[\s\S]*data-settings-section="username"[\s\S]*@ana\.sint/);
+  k.get('settings-search').value='nombre de usuario';k.get('settings-search').oninput();
+  assert.deepEqual(k.buttons().map(b=>b.dataset.settingsSection),['username']);
+  fila.onclick();
+  assert.match(k.html(),/id="amigos-username"[^>]*value="ana\.sint"/);
+  assert.match(k.html(),/en 14 días/);
+  assert.doesNotMatch(k.html(),/id="amigos-username"[^>]*disabled/);
+  // Cambiado hace poco: la hoja abre igual, con el campo cerrado y la fecha.
+  const hace=kit();hace.ctx.__hace3=new Date(Date.now()-3*864e5).toISOString();
+  vm.runInContext("enAppNativa=()=>true;amigosDisponibleCache=true;amigosEstadoCache={username:'ana.sint',cambiado_at:__hace3};openSettings()",hace.ctx);
+  hace.buttons().find(b=>b.dataset.settingsSection==='username').onclick();
+  assert.match(hace.html(),/id="amigos-username"[^>]*disabled/);
+  assert.match(hace.html(),/Podrás volver a cambiarlo el /);
+});
 test('Apariencia tiene exactamente un selector de fondo',()=>{
   const k=kit();vm.runInContext("openSettings('apariencia')",k.ctx);
   assert.equal((k.html().match(/id="s-fondo-grid"/g)||[]).length,1);

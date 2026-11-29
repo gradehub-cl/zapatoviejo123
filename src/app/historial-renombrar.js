@@ -135,7 +135,7 @@ function confirmRenombrarHist(histId,confirmado=false){
     const r=(h.ramos||[]).find(x=>x&&x.id===orig.id);
     if(isNaN(v)){
       const err=document.getElementById('m-hist-ren-err');
-      if(err){err.textContent=`Revisa ${r?r.nombre:'una nota'}: va entre 1,0 y 7,0.`;err.style.display='block';}
+      if(err){err.textContent=`Revisa ${r?r.nombre:'una nota'}: va ${rangoNotasTexto()}.`;err.style.display='block';}
       if(el)el.focus();
       return;
     }
@@ -148,7 +148,7 @@ function confirmRenombrarHist(histId,confirmado=false){
     const duplicado=(h.ramos||[]).some(x=>x&&normName(x.nombre)===normName(r.nombre));
     if(!txt||isNaN(v)||duplicado){
       const err=document.getElementById('m-hist-ren-err');
-      if(err){err.textContent=duplicado?`${r.nombre} ya está en el semestre. Quita la fila nueva.`:!txt?`Pon la nota final de ${r.nombre} para agregarlo.`:`Revisa ${r.nombre}: va entre 1,0 y 7,0.`;err.style.display='block';}
+      if(err){err.textContent=duplicado?`${r.nombre} ya está en el semestre. Quita la fila nueva.`:!txt?`Pon la nota final de ${r.nombre} para agregarlo.`:`Revisa ${r.nombre}: va ${rangoNotasTexto()}.`;err.style.display='block';}
       if(el)el.focus();return;
     }
     nuevos.push({...r,avgOverride:v});
