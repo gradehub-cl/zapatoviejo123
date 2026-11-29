@@ -5778,6 +5778,9 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .adm-dos{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch;}
 .adm-dos-sola{grid-template-columns:minmax(0,1fr);}
 .adm .admin-crecimiento{border:1px solid var(--est-linea);margin:0;padding:12px;}
+.adm-semana{margin:0 8px 8px;}
+.adm .adm-semana select{width:auto;max-width:100%;min-height:44px;border:1px solid var(--est-linea);border-radius:8px;background:var(--est-tile);font-size:.875rem;}
+.adm .admin-crecimiento .admin-grafico-area{cursor:pointer;}
 .adm .admin-clases-estadisticas{display:grid;gap:16px;padding:0;}
 .adm .adm-seccion{font-size:1.0625rem;font-weight:600;letter-spacing:-.015em;margin:8px 0 0;}
 .adm-metricas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:12px;}

@@ -22,10 +22,13 @@ function variacionAdmin(actual,anterior){
   const d=actual-anterior,pct=Math.round(100*d/anterior),signo=d>0?'+':'−';
   return d?{texto:`${signo}${milesViz(Math.abs(d))} (${signo}${Math.abs(pct)}%)`,clase:d>0?'est-sube':'est-baja'}:{texto:'Igual',clase:'est-gris'};
 }
+function contenidoMetricaAdminHTML({titulo,valor,variacion,pie}){
+  return `<span>${esc(titulo)}</span><strong>${esc(valor)}</strong><small>${variacion&&variacion.texto?`<b class="${variacion.clase}">${esc(variacion.texto)}</b> `:''}${esc(pie||'')}</small>`;
+}
 // Una cifra que además elige qué dibuja el gráfico de su tarjeta. Sin `id`
 // solo informa, como la semana en curso, y no se puede tocar.
 function metricaAdminHTML({id,titulo,valor,variacion,pie,elegida}){
-  const dentro=`<span>${esc(titulo)}</span><strong>${esc(valor)}</strong><small>${variacion&&variacion.texto?`<b class="${variacion.clase}">${esc(variacion.texto)}</b> `:''}${esc(pie||'')}</small>`;
+  const dentro=contenidoMetricaAdminHTML({titulo,valor,variacion,pie});
   return id?`<button type="button" class="adm-metrica" data-adm-metrica="${esc(id)}" aria-pressed="${!!elegida}">${dentro}</button>`:`<div class="adm-metrica adm-metrica-quieta">${dentro}</div>`;
 }
 const vistaAdminHTML=(id,elegida,contenido)=>`<div data-adm-vista="${esc(id)}"${elegida?'':' hidden'}>${contenido}</div>`;
@@ -71,34 +74,43 @@ function barrasAdminHTML({titulo,resumen,filas}){
     <div class="admin-grafico-barras">${filas.map(f=>`<div class="clase-embudo-fila"><span>${esc(f.nombre)}</span><div class="clase-barra" aria-hidden="true"><i style="transform:scaleX(${(f.valor/max).toFixed(3)})"></i></div><b>${esc(f.texto??milesViz(f.valor))}</b></div>`).join('')}</div>
   </figure>`;
 }
-// La semana en curso no está cerrada: no se compara ni se destaca.
+// La semana en curso se puede consultar, pero no se compara con una cerrada.
 const semanaEnCursoAdmin=(f,ahora)=>Date.parse(String(f.semana).slice(0,10)+'T00:00:00-03:00')+7*864e5>ahora;
+const cifraCrecimientoAdmin=v=>Number.isFinite(Number(v))?Number(v):0;
+const pctVuelvenAdmin=f=>f?.pct_vuelven==null?null:Number(f.pct_vuelven);
+const textoPctVuelvenAdmin=v=>v===null?'—':`${v.toLocaleString('es-CL')}%`;
+function cifrasSemanaAdmin(semana,anterior,ahora){
+  const comparable=anterior&&!semanaEnCursoAdmin(semana,ahora);
+  const pie=comparable?`vs. ${fechaCortaAdmin(anterior.semana)}`:'';
+  const valor=pctVuelvenAdmin(semana),previo=pctVuelvenAdmin(anterior);
+  const compararVuelven=comparable&&valor!==null&&previo!==null;
+  const d=compararVuelven?Math.round((valor-previo)*10)/10:0;
+  const variacion=d?{texto:`${d>0?'+':'−'}${Math.abs(d).toLocaleString('es-CL')} pts`,clase:d>0?'est-sube':'est-baja'}:{texto:'Igual',clase:'est-gris'};
+  return [
+    ...[['activas','Activas'],['nuevas','Nuevas']].map(([id,titulo])=>({id,titulo,valor:milesViz(cifraCrecimientoAdmin(semana[id])),
+      pie,variacion:comparable&&variacionAdmin(cifraCrecimientoAdmin(semana[id]),cifraCrecimientoAdmin(anterior[id]))})),
+    {id:'volvieron',titulo:'Volvieron',valor:textoPctVuelvenAdmin(valor),pie:compararVuelven?pie:'',variacion:compararVuelven&&variacion}
+  ];
+}
 function graficosCrecimientoAdminHTML(semanas,ahora){
-  const cifra=v=>Number.isFinite(Number(v))?Number(v):0;
+  if(!semanas.length)return '';
+  const cifra=cifraCrecimientoAdmin,pct=pctVuelvenAdmin,textoPct=textoPctVuelvenAdmin;
   const i=semanas.findIndex(f=>!semanaEnCursoAdmin(f,ahora));
-  const cerrada=semanas[i],anterior=semanas[i+1],enCurso=i>0?semanas[0]:null;
-  const contra=anterior?`vs. ${fechaCortaAdmin(anterior.semana)}`:'';
-  const pct=f=>f&&f.pct_vuelven!=null?Number(f.pct_vuelven):null;
-  const textoPct=v=>v===null?'—':`${v.toLocaleString('es-CL')}%`;
-  const puntosVolvieron=()=>{
-    if(pct(cerrada)===null||pct(anterior)===null)return null;
-    const d=Math.round((pct(cerrada)-pct(anterior))*10)/10;
-    return d?{texto:`${d>0?'+':'−'}${Math.abs(d).toLocaleString('es-CL')} pts`,clase:d>0?'est-sube':'est-baja'}:{texto:'Igual',clase:'est-gris'};
-  };
-  const metricas=cerrada?[
-    metricaAdminHTML({id:'activas',titulo:'Activas',valor:milesViz(cifra(cerrada.activas)),variacion:anterior&&variacionAdmin(cifra(cerrada.activas),cifra(anterior.activas)),pie:contra,elegida:true}),
-    metricaAdminHTML({id:'nuevas',titulo:'Nuevas',valor:milesViz(cifra(cerrada.nuevas)),variacion:anterior&&variacionAdmin(cifra(cerrada.nuevas),cifra(anterior.nuevas)),pie:contra}),
-    metricaAdminHTML({id:'volvieron',titulo:'Volvieron',valor:textoPct(pct(cerrada)),variacion:puntosVolvieron(),pie:contra}),
-    enCurso?metricaAdminHTML({titulo:'Esta semana',valor:milesViz(cifra(enCurso.activas)),pie:'activas hasta hoy'}):''].join(''):'';
+  const inicial=Math.max(i,0);
+  const metricas=cifrasSemanaAdmin(semanas[inicial],semanas[inicial+1],ahora)
+    .map(m=>metricaAdminHTML({...m,elegida:m.id==='activas'})).join('');
+  const enCurso=i>0?metricaAdminHTML({titulo:'Esta semana',valor:milesViz(cifra(semanas[0].activas)),pie:'activas hasta hoy'}):'';
   const desglose=(f,clave)=>f[clave+'_estudiantes']!=null?` · ${milesViz(cifra(f[clave+'_estudiantes']))} estudiantes · ${milesViz(cifra(f[clave+'_profesores']))} profesores`:'';
   const semanaTexto=f=>`Semana del ${fechaLargaAdmin(f.semana)}${semanaEnCursoAdmin(f,ahora)?' (en curso)':''}`;
   const serie=clave=>semanas.slice().reverse().map(f=>({eje:fechaCortaAdmin(f.semana),valor:cifra(f[clave]),tenue:semanaEnCursoAdmin(f,ahora),
     lectura:`${semanaTexto(f)} · ${milesViz(cifra(f[clave]))} ${clave==='activas'?'activas':'nuevas'}${desglose(f,clave)}`}));
   const serieVolvieron=semanas.slice().reverse().map((f,k,lista)=>({eje:fechaCortaAdmin(f.semana),valor:pct(f)||0,tenue:semanaEnCursoAdmin(f,ahora),
     lectura:`${semanaTexto(f)} · ${textoPct(pct(f))}${lista[k-1]&&pct(f)!==null?` · ${milesViz(cifra(f.vuelven))} de ${milesViz(cifra(lista[k-1].activas))} activas`:''}`}));
-  const elegido=Math.max(0,semanas.length-1-Math.max(i,0));
-  const comun={elegido,dondeValores:'en la tabla por semana',sinCabeza:true};
-  return `${metricas?`<div class="adm-metricas" role="group" aria-label="Elegir qué muestra el gráfico">${metricas}</div>`:''}
+  const comun={elegido:semanas.length-1-inicial,dondeValores:'en la tabla por semana',sinCabeza:true};
+  return `<div class="adm-semana"><select data-adm-semana aria-label="Semana de las cifras"${semanas.length===1?' disabled':''}>
+    ${semanas.map((f,j)=>`<option${j===inicial?' selected':''}>${esc(semanaTexto(f))}</option>`).join('')}
+    </select></div>
+    <div class="adm-metricas" role="group" aria-label="Elegir qué muestra el gráfico">${metricas}${enCurso}</div>
     ${vistaAdminHTML('activas',true,columnasAdminHTML({...comun,titulo:'Cuentas activas por semana',resumen:'Abrieron la app al menos un día de la semana.',vacio:'Todavía no hay visitas registradas.',puntos:serie('activas')}))}
     ${vistaAdminHTML('nuevas',false,columnasAdminHTML({...comun,titulo:'Cuentas nuevas por semana',resumen:'Se crearon esa semana, estudiantes y profesores.',vacio:'Todavía no hay cuentas nuevas en estas semanas.',puntos:serie('nuevas')}))}
     ${vistaAdminHTML('volvieron',false,columnasAdminHTML({...comun,titulo:'Cuentas que volvieron por semana',resumen:'De las activas la semana anterior.',vacio:'Todavía no hay dos semanas para comparar.',puntos:serieVolvieron,formato:v=>`${v}%`}))}`;
@@ -161,17 +173,36 @@ function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now()){
     ${Array.isArray(alcance)?'':'<p class="est-aviso" role="status">El alcance por día aparece al aplicar supabase/admin_estadisticas.sql.</p>'}
     ${alcanceHTML}<div class="adm-dos${estados?'':' adm-dos-sola'}">${cobros}${estados}</div></section>`;
 }
-// Tocar o arrastrar por el gráfico elige la columna más cercana; con el mouse,
-// al salir vuelve a la que estaba. No hace falta para leer nada: la lectura
-// inicial y la tabla ya dicen lo importante (HIG, Charts).
-function enlazarGraficosAdmin(raiz){
+// El crecimiento fija una semana para las tres métricas. Los otros gráficos
+// permiten explorar las columnas con el puntero, como el alcance por día.
+function enlazarGraficosAdmin(raiz,semanas=[],ahora=Date.now()){
+  const selector=semanas.length?raiz.querySelector('[data-adm-semana]'):null;
+  const crecimiento=selector?.closest('[data-adm-grupo]');
+  const graficosSemanales=[];
+  const elegirSemana=i=>{
+    selector.selectedIndex=i;
+    cifrasSemanaAdmin(semanas[i],semanas[i+1],ahora).forEach(m=>{
+      crecimiento.querySelector(`[data-adm-metrica="${m.id}"]`).innerHTML=contenidoMetricaAdminHTML(m);
+    });
+    graficosSemanales.forEach(elegir=>elegir(semanas.length-1-i));
+  };
+  selector?.addEventListener('change',()=>elegirSemana(selector.selectedIndex));
   raiz.querySelectorAll('[data-admin-grafico]').forEach(fig=>{
     const area=fig.querySelector('.admin-grafico-area'),fila=fig.querySelector('.admin-grafico-columnas'),lectura=fig.querySelector('[data-admin-lectura]');
     const cols=[...fig.querySelectorAll('[data-admin-col]')];
     if(!area||!fila||!lectura||!cols.length)return;
     const inicial=Math.max(0,cols.findIndex(c=>'elegida' in c.dataset));
     const elegir=i=>{cols.forEach((c,j)=>{if(j===i)c.dataset.elegida='';else delete c.dataset.elegida;});lectura.textContent=cols[i].dataset.lectura;};
-    const enX=e=>{const r=fila.getBoundingClientRect();if(r.width)elegir(Math.max(0,Math.min(cols.length-1,Math.floor((e.clientX-r.left)/r.width*cols.length))));};
+    const enX=(e,aplicar=elegir)=>{const r=fila.getBoundingClientRect();if(r.width)aplicar(Math.max(0,Math.min(cols.length-1,Math.floor((e.clientX-r.left)/r.width*cols.length))));};
+    if(crecimiento&&fig.closest('[data-adm-grupo]')===crecimiento){
+      graficosSemanales.push(elegir);
+      area.addEventListener('click',e=>{
+        const indice=cols.indexOf(e.target.closest('[data-admin-col]'));
+        if(indice>=0)elegirSemana(cols.length-1-indice);
+        else enX(e,i=>elegirSemana(cols.length-1-i));
+      });
+      return;
+    }
     area.addEventListener('pointerdown',enX);area.addEventListener('pointermove',enX);
     area.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')elegir(inicial);});
   });
@@ -374,7 +405,7 @@ async function pintarPanelAdmin(raiz){
   if(typeof pintarDenunciasAdmin==='function')pintarDenunciasAdmin(raiz);
   if(typeof pintarDenunciasUsuariosAdmin==='function')pintarDenunciasUsuariosAdmin(raiz);
   enlazarTemaFestivoAdmin(raiz);
-  enlazarGraficosAdmin(raiz);
+  enlazarGraficosAdmin(raiz,crecimiento,ahora);
   enlazarMetricasAdmin(raiz);
   const lista=raiz.querySelector('#admin-lista-profesores');
   if(lista&&typeof lista.querySelectorAll==='function'){
