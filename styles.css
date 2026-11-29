@@ -1253,6 +1253,18 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .pauta-sugerida .pauta-sugerida-acciones{flex-wrap:wrap;margin-top:.8rem;}
 .pauta-sugerida .pauta-sugerida-acciones button{flex:1 1 8rem;min-width:44px;min-height:44px;}
 .pauta-sugerida .pauta-sugerida-acciones button:disabled{opacity:1;background:var(--muted);color:var(--fg2);}
+/* Pedir la sección en un ramo no coordinado (solo app, pauta-sugerida.js). */
+.pauta-sugerida .pedir-seccion{margin:0 0 .85rem;}
+.pauta-sugerida.pauta-sugerida-solo-seccion .pedir-seccion{margin:0;}
+.pauta-sugerida .pedir-seccion label{display:grid;gap:.2rem;}
+.pauta-sugerida .pedir-seccion label b{font-size:1rem;}
+.pauta-sugerida .pedir-seccion label span{color:var(--fg2);font-size:.875rem;}
+.pauta-sugerida .pedir-seccion-fila{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;}
+.pauta-sugerida .pedir-seccion-fila input[type=text]{flex:0 1 6.5rem;min-width:5rem;min-height:44px;padding:10px 13px;font:inherit;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:10px;}
+.pauta-sugerida .pedir-seccion-fila input[type=text][aria-invalid=true]{border-color:var(--red);}
+.pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar{flex:1 1 9rem;min-width:44px;min-height:44px;padding:10px 14px;font:inherit;font-weight:600;color:var(--primary);background:var(--primary-light);border:0;border-radius:10px;cursor:pointer;}
+.pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar:focus-visible,.pauta-sugerida .pedir-seccion-fila input[type=text]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.pauta-sugerida .pedir-seccion-error{margin:.4rem 0 0;color:var(--red);font-size:.8125rem;}
 @media(prefers-reduced-motion:reduce){
   .pauta-sugerida .pauta-sugerida-acciones button{transition:none;}
 }
@@ -2490,7 +2502,30 @@ input.settings-search{margin-bottom:20px;}
 .px-nrc{color:var(--fg3);white-space:nowrap;}
 .px-otras{font-size:0.75rem;color:var(--fg3);}
 .px-avisos{margin:8px 0 0;padding-left:18px;font-size:0.75rem;line-height:1.45;color:var(--fg2);}
-.px-copiar{display:block;width:100%;margin-top:10px;}
+.px-acciones{display:flex;gap:8px;margin-top:12px;}
+.px-acciones>button{min-height:44px;margin:0;}
+/* Armador: una opción a la vez. Celular: flechas «Opción N de M» y deslizar.
+   Pantalla ancha (teléfono horizontal, tablet): lista de opciones al lado. */
+.px-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0;}
+.px-nav-texto{font-size:0.875rem;font-weight:600;color:var(--fg);}
+.px-flecha{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);cursor:pointer;}
+.px-flecha:disabled{opacity:.35;cursor:default;}
+.px-flecha .ic{width:20px;height:20px;}
+.px-selector{display:none;}
+.px-sel{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+.px-sel[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);}
+.px-sel-titulo{font-size:0.875rem;font-weight:700;}
+.px-sel-aviso{font-size:0.6875rem;color:var(--fg3);}
+.px-opcion{touch-action:pan-y;}
+@media(min-width:700px){
+  .modal-sheet:has(.px-armador){max-width:min(960px,94vw);}
+  .px-resultados-horario.px-varias{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start;margin-top:8px;}
+  .px-varias .px-selector{display:flex;flex-direction:column;gap:6px;position:sticky;top:0;}
+  .px-varias .px-nav{display:none;}
+  .px-varias .px-opcion{margin-top:0;}
+  .px-armador .px-grilla td{height:38px;font-size:0.75rem;}
+  .px-armador .px-grilla tbody th{font-size:0.6875rem;}
+}
 
 /* Solo se renderiza si hay al menos una pauta oficial. Un "0 pautas oficiales"
    como titular haría ver el producto vacío justo cuando recién se llenó. */
@@ -7246,3 +7281,20 @@ button.amigos-cifra:active{opacity:.55;}
   .app-nativa button:active,.app-nativa #modal button:active,.app-nativa .confirm-overlay.open .confirm-box{transform:none;}
   .app-nativa::view-transition-group(root),.app-nativa::view-transition-old(root),.app-nativa::view-transition-new(root){animation:none;}
 }
+
+.app-nativa .avisos-canvas{font-family:var(--font-ui);color:var(--fg);margin-block:1rem;overflow-wrap:anywhere}
+.app-nativa .avisos-canvas article{padding-block:.85rem;border-bottom:1px solid var(--border)}
+.app-nativa .avisos-canvas h3,.app-nativa .avisos-canvas h4{margin:.25rem 0}
+.app-nativa .avisos-canvas h4{font-size:1rem;font-weight:500}
+.app-nativa .avisos-canvas .aviso-nuevo h4{font-weight:750}
+.app-nativa .avisos-canvas time{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.app-nativa .avisos-canvas article p{white-space:pre-line;line-height:1.5;margin:.55rem 0}
+.app-nativa .avisos-canvas button,.app-nativa .avisos-canvas a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-right:.5rem;padding:.25rem .5rem;background:transparent;border:0;color:var(--fg);font:inherit;text-decoration:underline;cursor:pointer}
+.app-nativa #avisos-canvas-inicio>button{display:flex;width:100%;justify-content:space-between;margin:0;padding:0 .25rem;text-decoration:none;font-weight:600;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+.app-nativa #avisos-canvas-inicio>button::after{content:"";width:7px;height:7px;margin-right:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+.app-nativa .avisos-canvas article button,.app-nativa .avisos-canvas article a{margin-left:-.5rem;margin-right:.85rem;font-size:.875rem;text-underline-offset:.18em}
+.app-nativa .avisos-canvas h3{font-size:1.125rem}
+.app-nativa #lista-avisos-canvas h3{margin-top:1.5rem}
+
+.app-nativa #avisos-canvas-inicio,.app-nativa #avisos-canvas-ficha{margin-inline:20px}
+.app-nativa #avisos-canvas-ficha{border-top:1px solid var(--border);padding-top:1rem}
