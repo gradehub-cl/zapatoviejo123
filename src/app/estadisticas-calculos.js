@@ -87,8 +87,8 @@ function proyeccionSemestre(ramos){
     return (c.notas||[]).filter(n=>n.valor!==null&&n.valor!==undefined).length<objetivo;
   }));
   if(!pendientes)return null;
-  const piso=gpa(lista.map(r=>ramoConPendientesEn(r,1.0)));
-  const techo=gpa(lista.map(r=>ramoConPendientesEn(r,7.0)));
+  const piso=gpa(lista.map(r=>ramoConPendientesEn(r,escalaNotas().min)));
+  const techo=gpa(lista.map(r=>ramoConPendientesEn(r,escalaNotas().max)));
   if(piso===null||techo===null)return null;
   return {piso,techo,recorrido:techo-piso};
 }

@@ -24,10 +24,10 @@ function toggleReglasRamo(id){
 // Lucas, 2026-11-03: la ficha vuelve al mensaje; el medidor queda en Estadísticas.
 // `donde` cambia solo el lugar: con notas sombra fijadas es «en las otras pendientes».
 function medidorFichaHTML(needed,cual='',condicional=false,donde='en lo pendiente'){
-  const cifra=needed>7?'':nfNecesaria(needed);
-  const lectura=needed>7?`Ya no es posible aprobar${cual}`:condicional?`Con ${cifra} en cada evaluación pendiente llegas al 4,0`:`Necesitas ${cifra} ${donde} para aprobar${cual}`;
-  const numero=needed>7?'':`<strong style="color:${esc(exigenciaNotaNecesaria(needed).color)}">${esc(cifra)}</strong>`;
-  const mensaje=needed>7?esc(lectura):condicional?`Con ${numero} en cada evaluación pendiente llegas al 4,0`:`Necesitas ${numero} ${esc(donde)} para aprobar${esc(cual)}`;
+  const cifra=needed>escalaNotas().max?'':nfNecesaria(needed);
+  const lectura=needed>escalaNotas().max?`Ya no es posible aprobar${cual}`:condicional?`Con ${cifra} en cada evaluación pendiente llegas al ${notaDeAprobar()}`:`Necesitas ${cifra} ${donde} para aprobar${cual}`;
+  const numero=needed>escalaNotas().max?'':`<strong style="color:${esc(exigenciaNotaNecesaria(needed).color)}">${esc(cifra)}</strong>`;
+  const mensaje=needed>escalaNotas().max?esc(lectura):condicional?`Con ${numero} en cada evaluación pendiente llegas al ${notaDeAprobar()}`:`Necesitas ${numero} ${esc(donde)} para aprobar${esc(cual)}`;
   return `<span class="ficha-mensaje" aria-label="${esc(lectura)}">${mensaje}</span>`;
 }
 
@@ -319,11 +319,11 @@ function renderRamo(){
       const {valor:needed,cual}=notaNecesariaParaAprobar(r);
       if(needed===null){
         chipEl.style.display='none';
-      } else if(avg!==null && needed<=1.0&&!notaNecesariaCondicional(r)){
+      } else if(avg!==null && needed<=escalaNotas().min&&!notaNecesariaCondicional(r)){
         // Ya no puede reprobar con lo pendiente → aprobación asegurada
         chipEl.style.display='inline-flex';
         chipEl.className='ramo-chip good';chipEl.textContent=`Va aprobando${cual} · falta ${pctPendiente}%`;
-      } else if(needed>7){
+      } else if(needed>escalaNotas().max){
         chipEl.style.display='inline-flex';
         chipEl.className='ramo-chip ramo-meta';chipEl.innerHTML=medidorFichaHTML(needed,cual);
       } else {

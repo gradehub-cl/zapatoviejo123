@@ -102,7 +102,7 @@ function requisitosGrupoEditor(r){
     nombre:g.nombre||'',claves:[...(g.catIds||[])],min:textoNotaEditor(g.min),
     efecto:g.efecto==='reemplazar'&&g.cap==='self'?'reemplazar':'tope',tope:g.cap==='self'?'3,9':textoNotaEditor(g.cap)}));
 }
-function requisitoGrupoVacio(){return {nombre:'',claves:[],min:'4,0',efecto:'tope',tope:'3,9'};}
+function requisitoGrupoVacio(){return {nombre:'',claves:[],min:notaDeAprobar(),efecto:'tope',tope:notaDeEscala(escalaNotas().aprueba-escalaNotas().paso)};}
 // Valida sin tocar el ramo. Un requisito sin nombre ni evaluaciones se ignora.
 function validarRequisitosGrupo(draft,filas,escala){
   const requisitos=[];
@@ -296,7 +296,7 @@ function elegirExamenEximicion(clave,sinPintar){
 function marcarSegunEximicion(clave,si){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d.segun=d.segun.filter(k=>k!==clave);if(si)d.segun.push(clave);}
 function actualizarEximicion(campo,valor){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d[campo]=valor;}
 function actualizarMinimoEximicion(i,campo,valor){const m=pautaEximicionDraft?.minimos[i];if(!m)return;limpiarErrorPauta();m[campo]=valor;}
-function agregarMinimoEximicion(){const d=pautaEximicionDraft;if(!d)return;d.minimos.push({clave:'',min:'4,0'});pintarEximicion();
+function agregarMinimoEximicion(){const d=pautaEximicionDraft;if(!d)return;d.minimos.push({clave:'',min:notaDeAprobar()});pintarEximicion();
   setTimeout(()=>{const s=document.getElementById('m-exi-minimo-eval-'+(d.minimos.length-1));if(s)s.focus();},0);}
 function quitarMinimoEximicion(i){const d=pautaEximicionDraft;if(!d?.minimos[i])return;d.minimos.splice(i,1);limpiarErrorPauta();pintarEximicion();}
 function openPautaManualModal(){

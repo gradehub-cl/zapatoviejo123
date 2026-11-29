@@ -95,7 +95,8 @@ function textoCalificacionNota(n,tenant){
 }
 // Una nota se muestra como se escribió: 5,1 o 5,14. Los promedios siguen con fmt.
 // También llena los campos editables; `parseNota` lee la coma de vuelta.
-function fmtNota(n){return n===null?'·':nf(n,Math.round(n*100)%10?2:1);}
+// En la escala de 0 a 100 un entero va sin decimal: «62», no «62,0».
+function fmtNota(n){return n===null?'·':nf(n,Math.round(n*100)%10?2:Math.round(n*10)%10||escalaNotas().paso<1?1:0);}
 function conceptosNota(tenant){
   const tenantActual=typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null);
   return Object.keys(CALIFICACIONES_CONCEPTUALES_POR_TENANT[tenantActual]||{});
@@ -105,7 +106,7 @@ function etiquetaNotaEntrada(tenant){
   return `Nota (1,0 – 7,0${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
 }
 function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decimal';}
-function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':'Ej: 5,5';}
+function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':escalaNotas().paso<1?'Ej: 5,5':'Ej: 55';}
 
 // Parser de notas: acepta "6.5", "6,5", "65" (autocorrige a 6.5), "70" → 7.0.
 // En tenants que lo declaran en data.js acepta además sus conceptos oficiales.
@@ -121,10 +122,12 @@ function parseNota(raw,tenant){
   let v=parseFloat(txt);
   // Auto-corrección: "65"/"70"/"45" → 6.5/7.0/4.5 (enteros de 2 dígitos sin punto).
   // Solo hasta 70 para evitar ambigüedad — "77" queda como error de input, no 7.7.
-  if(!txt.includes('.') && Number.isInteger(v) && v>=10 && v<=70){
+  // Solo en la escala 1 a 7: en la de 0 a 100 un «65» es un 65.
+  const escala=escalaNotas();
+  if(escala.max<10 && !txt.includes('.') && Number.isInteger(v) && v>=10 && v<=escala.max*10){
     v=v/10;
   }
-  if(v<1||v>7)return NaN;
+  if(v<escala.min||v>escala.max)return NaN;
   return Math.round(v*100)/100;
 }
 // Una evaluación con puntaje total se anota en puntos: «38» de 60

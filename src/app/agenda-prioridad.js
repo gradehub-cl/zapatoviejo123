@@ -25,11 +25,11 @@ function lecturaDespuesDeNota(ramo){
   if(descarteAbierto)return `Vas ${fmtPromedio(avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
   const necesita=notaNecesaria(ramo);
   if(necesita===null)return `Vas ${fmtPromedio(avg)} · ramo completamente evaluado`;
-  if(necesita>7.05)return `Vas ${fmtPromedio(avg)} · ya no alcanza sólo con lo pendiente`;
-  if(notaNecesariaCondicional(ramo))return `Vas ${fmtPromedio(avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al 4,0`;
+  if(necesita>escalaNotas().max+0.05)return `Vas ${fmtPromedio(avg)} · ya no alcanza sólo con lo pendiente`;
+  if(notaNecesariaCondicional(ramo))return `Vas ${fmtPromedio(avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
   if(necesita<=1.0)return `Vas ${fmtPromedio(avg)} · tienes margen para aprobar`;
   if(desdeInicio)return `Ahora necesitas ${nfNecesaria(necesita)} en lo que queda para aprobar`;
-  if(nivelNota(avg)==='good'&&necesita<=4.0)return `Vas ${fmtPromedio(avg)} · buen margen en lo pendiente`;
+  if(nivelNota(avg)==='good'&&necesita<=escalaNotas().aprueba)return `Vas ${fmtPromedio(avg)} · buen margen en lo pendiente`;
   return `Vas ${fmtPromedio(avg)} · necesitas ${nfNecesaria(necesita)} en lo pendiente para aprobar`;
 }
 
@@ -93,7 +93,7 @@ function withPriority(e){
   // Un ramo que ya no se puede aprobar no compite por "Tu foco ahora"
   // (Lucas, 2026-10-20): su riesgo no suma y su puntaje baja. Sigue en la
   // Agenda, pero el tiempo se va primero a lo que todavía se puede salvar.
-  const imposible=necesita!==null&&necesita>7.05;
+  const imposible=necesita!==null&&necesita>escalaNotas().max+0.05;
   // Riesgo por tramos: solo decide el color de la barra (`nivel`). El orden
   // usa `factorAprobar`, que es continuo.
   let riesgo=0;
@@ -104,7 +104,7 @@ function withPriority(e){
   // Si necesita una nota alta en lo que queda, es una alerta real
   if(necesita!==null){
     if(necesita>6.0)riesgo+=30;
-    else if(necesita>5.0)riesgo+=15;
+    else if(notaEnEscalaComun(necesita)>5.0)riesgo+=15;
   }
 
   // Lo que cuesta aprobar reordena. Bajar prioridad vale siempre; subirla,
@@ -166,11 +166,11 @@ function alertaRamoAgendaHTML(e){
   // después de rendirla (la de los widgets); si pesa menos, se habla de N.
   // Urgente va en rojo por decisión de Lucas; importante, en ámbar.
   if(e.necesita===null)return '';
-  if(e.necesita>7.05)return caja('bad','No es posible que apruebes este ramo, pero da lo mejor de ti.');
+  if(e.necesita>escalaNotas().max+0.05)return caja('bad','No es posible que apruebes este ramo, pero da lo mejor de ti.');
   const N=nfNecesaria(e.necesita);
   if(e.avg===null||notaAprobadaRamo(e.ramo,e.avg))
-    return e.necesita>5.0?caja('warn',`Necesitas ${N} en lo que queda para aprobar`):'';
-  const urgente=e.necesita>5.0,tono=urgente?'bad':'warn';
+    return notaEnEscalaComun(e.necesita)>5.0?caja('warn',`Necesitas ${N} en lo que queda para aprobar`):'';
+  const urgente=notaEnEscalaComun(e.necesita)>5.0,tono=urgente?'bad':'warn';
   const peso=pesoEventoAgenda(e);
   const pendiente=estadoParaNotaNecesaria(e.ramo).pendiente;
   if(peso===null||!(pendiente>0))return caja(tono,urgente

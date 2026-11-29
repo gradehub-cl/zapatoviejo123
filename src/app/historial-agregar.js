@@ -153,7 +153,7 @@ function notasValidasSemestreAnterior(){
 function textoAvisoSemestreAnterior(){
   const conNota=notasValidasSemestreAnterior();
   const fuera=histManual.ramos.filter(notaMalSemestreAnterior);
-  if(fuera.length)return `Revisa ${fuera.map(r=>r.nombre).join(', ')}: la nota va entre 1,0 y 7,0.`;
+  if(fuera.length)return `Revisa ${fuera.map(r=>r.nombre).join(', ')}: la nota va ${rangoNotasTexto()}.`;
   if(!conNota.length)return 'Pon al menos una nota para guardar el semestre.';
   const prom=gpa(conNota.map(r=>({...r,avgOverride:r.valor,categorias:[]})));
   return `${conNota.length} de ${histManual.ramos.length} con nota · promedio ${prom!==null?nf(prom,2):'—'}`;

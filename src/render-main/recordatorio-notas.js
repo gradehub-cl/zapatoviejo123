@@ -170,7 +170,7 @@ function guardarNotaInicio(item,raw){
   if(!vigente){renderNotaPendienteInicio();return false;}
   const valor=parseNota(raw),error=document.getElementById('nota-inicio-error'),campo=document.getElementById('nota-inicio-valor');
   if(!Number.isFinite(valor)){
-    error.hidden=false;error.textContent='Escribe una nota válida entre 1,0 y 7,0.';
+    error.hidden=false;error.textContent='Escribe una nota válida '+rangoNotasTexto()+'.';
     campo.setAttribute('aria-invalid','true');campo.focus();return false;
   }
   const c=vigente.cat,r=vigente.ramo;

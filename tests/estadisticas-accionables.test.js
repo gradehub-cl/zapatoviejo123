@@ -56,6 +56,7 @@ console.log('\n=== Evolución del promedio por semestre ===');
   const contexto={g:5.5,periodo:'anterior',hist:'',validos:[],S:{tenant:'uc'},
     gpaHistorial:h=>h.gpa??null,semester:()=> '2026-2',
     fmtPromedio:n=>n.toFixed(1),nf:(n,d)=>n.toFixed(d),
+    escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1}),notaDeAprobar:()=>'4,0',
     esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')};
   vm.createContext(contexto);
   vm.runInContext(fs.readFileSync(path.join(raiz,'engine.js'),'utf8'),contexto);
