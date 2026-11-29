@@ -380,9 +380,11 @@ async function guardarUsername(valor){
 }
 
 // Cambiar el username desde Perfil, como «Nombre de usuario» en Editar perfil
-// de Instagram: el campo con el actual, aviso de disponible y el límite de 30
-// días dicho antes de escribir, no después de fallar.
-const DIAS_CAMBIO_USERNAME=30;
+// de Instagram: el campo con el actual, aviso de disponible y el límite de 14
+// días dicho antes de escribir, no después de fallar. El plazo lo hace cumplir
+// fijar_username (supabase/amigos.sql): si cambia uno, cambia el otro. También
+// se abre desde Ajustes → Tu cuenta.
+const DIAS_CAMBIO_USERNAME=14;
 function proximoCambioUsername(cambiadoAt,ahora=new Date()){
   const t=Date.parse(cambiadoAt);if(!Number.isFinite(t))return null;
   const prox=new Date(t+DIAS_CAMBIO_USERNAME*864e5);

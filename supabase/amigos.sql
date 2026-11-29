@@ -234,8 +234,10 @@ begin
 end;
 $$;
 
--- Elegir o cambiar el username. Cambiarlo, una vez cada 30 días: así nadie
--- salta de nombre en nombre para que no lo encuentren después de molestar.
+-- Elegir o cambiar el username. Cambiarlo, una vez cada 14 días (Martín,
+-- 2026-11-28; antes 30): así nadie salta de nombre en nombre para que no lo
+-- encuentren después de molestar. La app dice el mismo plazo antes de escribir
+-- (DIAS_CAMBIO_USERNAME en src/app/amigos-pantalla.js): si cambia uno, cambia el otro.
 create or replace function public.fijar_username(p_username text)
 returns text language plpgsql security definer set search_path = '' as $$
 declare uid uuid := public.amigos_exigir_sesion(); n text := public.amigos_normalizar(p_username);
@@ -248,8 +250,8 @@ begin
   if public.amigos_texto_ofensivo(n) then raise exception 'ese username no está permitido'; end if;
   select * into actual from public.usernames where user_id = uid;
   if found and actual.username = n then return n; end if;
-  if found and actual.cambiado_at > now() - interval '30 days' then
-    raise exception 'el username se puede cambiar una vez cada 30 días';
+  if found and actual.cambiado_at > now() - interval '14 days' then
+    raise exception 'el username se puede cambiar una vez cada 14 días';
   end if;
   if exists (select 1 from public.usernames where username = n) then raise exception 'ese username ya está ocupado'; end if;
   insert into public.usernames(user_id, username) values (uid, n)
