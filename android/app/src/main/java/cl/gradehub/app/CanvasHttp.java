@@ -92,13 +92,17 @@ final class CanvasHttp {
     }
 
     byte[] descargar(URI url, String token) throws IOException {
+        return descargar(url, token, CanvasPolitica.BYTES_ARCHIVO);
+    }
+
+    byte[] descargar(URI url, String token, int limite) throws IOException {
         if (!CanvasPolitica.descargaValida(url)) throw new IOException();
         URI destino = url;
         for (int salto = 0; salto <= 10; salto++) {
             Request.Builder pedido = new Request.Builder().url(destino.toString()).get();
             if (salto == 0) pedido.header("Authorization", "Bearer " + token);
             try (Response respuesta = archivos.newCall(pedido.build()).execute()) {
-                if (respuesta.isSuccessful()) return bytes(respuesta.body(), CanvasPolitica.BYTES_ARCHIVO);
+                if (respuesta.isSuccessful()) return bytes(respuesta.body(), limite);
                 String location = respuesta.header("Location");
                 if (!respuesta.isRedirect() || location == null) break;
                 destino = destino.resolve(location);
