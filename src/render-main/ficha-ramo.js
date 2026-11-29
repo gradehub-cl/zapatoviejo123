@@ -151,6 +151,7 @@ function renderRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r){goHome();return;}
   document.getElementById('grade-gpa-echo')?.remove();
   document.getElementById('ramo-title').textContent=r.nombre;
+  if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('ficha',r.id);
   const subtitulo=document.getElementById('ramo-subtitulo');
   if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:''].filter(Boolean).join(' · ');
   const avg=ramoAvg(r);
@@ -193,6 +194,7 @@ function renderRamo(){
     ?'Agrega evaluaciones para comenzar':Math.abs(tp-100)>0.001?`${r2(tp)}% ponderado`:'';
   const opinionRamo=consultarCalificacionRamoFicha(r);
   renderDocenteRamo(r,opinionRamo);
+  if(enAppNativa()&&typeof pintarDocenciaCanvasRamo==='function')pintarDocenciaCanvasRamo(r);
   if(typeof pintarResumenRamoFicha==='function')pintarResumenRamoFicha(r,opinionRamo);
 
   // Notas que un agente propuso para ESTE ramo. Van acá y no en una bandeja
