@@ -6957,6 +6957,13 @@ html.app-nativa .grupo-identidad>.perfil-flecha{flex:none;color:var(--fg3);}
 /* Lista: lo nuevo de cada grupo, en la fila (como Mensajes). */
 html.app-nativa .grupo-insignia{flex:none;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;line-height:22px;text-align:center;font-variant-numeric:tabular-nums;}
 html.app-nativa .grupo-fila.con-nuevas .amigo-texto>b{font-weight:700;}
+/* Invitación a un grupo: el nombre completo y los botones debajo (2026-11-30). */
+html.app-nativa .grupo-invitaciones .amigo-solicitud{flex-wrap:wrap;}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto{flex:1 1 calc(100% - 64px);}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto b,html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto small{white-space:normal;overflow-wrap:anywhere;}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-acciones{flex:1 1 100%;justify-content:flex-start;padding-left:52px;}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-boton{min-height:36px;flex:1;}
+html.app-nativa .grupo-novedad{color:var(--fg);}
 @media (prefers-reduced-motion:no-preference){
   html.app-nativa .grupo-franja-juntos{animation:grupo-franja-entra .35s ease-out both;}
 }
@@ -7516,10 +7523,3 @@ button.amigos-cifra:active{opacity:.55;}
 
 .app-nativa #avisos-canvas-inicio,.app-nativa #avisos-canvas-ficha{margin-inline:20px}
 .app-nativa #avisos-canvas-ficha{border-top:1px solid var(--border);padding-top:1rem}
-/* Invitación a un grupo: el nombre completo y los botones debajo (2026-11-30). */
-html.app-nativa .grupo-invitaciones .amigo-solicitud{flex-wrap:wrap;}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto{flex:1 1 calc(100% - 64px);}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto b,html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto small{white-space:normal;overflow-wrap:anywhere;}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-acciones{flex:1 1 100%;justify-content:flex-start;padding-left:52px;}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-boton{min-height:36px;flex:1;}
-html.app-nativa .grupo-novedad{color:var(--fg);}

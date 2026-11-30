@@ -129,7 +129,7 @@ function pintarInsigniaAmigos(){
   if(!n){if(marca)marca.remove();btn.setAttribute('aria-label','Amigos');return;}
   if(!marca){marca=document.createElement('span');marca.className='nav-insignia';marca.setAttribute('aria-hidden','true');btn.querySelector('.nav-icon').appendChild(marca);}
   marca.textContent=n>9?'9+':String(n);
-  btn.setAttribute('aria-label',`Amigos, ${n} ${n===1?'novedad':'novedades'}`);
+  btn.setAttribute('aria-label',`Amigos, ${n} ${n===1?'pendiente':'pendientes'}`);
 }
 
 // ─── Widget «Hoy en la u» (app iOS) ───
@@ -899,7 +899,7 @@ function diasFranjaGrupo(personas,ahora=new Date(),cuantos=5){
 }
 function franjaGrupoHTML(d,ahora=new Date()){
   const personas=personasGrupo(d).filter(conHorarioGrupo).sort((x,y)=>Number(y.yo)-Number(x.yo)||quienGrupo(x).localeCompare(quienGrupo(y),'es'));
-  if(personas.length<2)return '';
+  if(!(personas.length>=2))return '';
   const dias=diasFranjaGrupo(personas,ahora);
   if(!dias.length)return '';
   const fecha=dias.includes(d.franjaFecha)?d.franjaFecha:dias[0],dia=diaDeFechaAmigo(fecha);
