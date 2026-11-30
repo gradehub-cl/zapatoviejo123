@@ -59,6 +59,13 @@ function mallasExtraDe(tenant){
   if(tenant==='udp'&&typeof MALLAS_UDP_EXTRA!=='undefined')return MALLAS_UDP_EXTRA;
   return null;
 }
+// Siglas por malla, para universidades cuyos planes comparten nombres con
+// códigos distintos (UDP: «Química» es CBQ1100 en 2026 y CBQ1000 en 2020). Viven
+// en el mismo archivo diferido que la malla; antes de que llegue, no hay sigla.
+function siglasExtraDe(tenant){
+  if(tenant==='udp'&&typeof SIGLAS_UDP_EXTRA!=='undefined')return SIGLAS_UDP_EXTRA;
+  return null;
+}
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
 const ARCHIVO_MALLAS={uc:'mallas-uc.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js'};

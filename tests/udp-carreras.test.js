@@ -63,4 +63,36 @@ assert.ok(run("mallaDeCarrera('udp','UDP-EIT-2020')[1].includes('Cálculo I')"))
 assert.equal(run("mallaDeCarrera('uach','UDP-EIT-2026')"),null,'no se cruza con otra universidad');
 assert.equal(run("mallaDeCarrera('udp','UACH-DERECHO')"),null,'ni recibe la malla de otra');
 assert.equal(Object.keys(run("carrerasFor('udp')")).length,0,'la UDP no hereda carreras de la FEN');
-console.log('OK UDP: Informática y Telecomunicaciones, mallas 2026 y 2020, 43 ramos cada una, carga diferida y sin cruces');
+
+// Siglas por plan: el mismo nombre tiene otra sigla en el otro plan.
+const SI=run('SIGLAS_UDP_EXTRA');
+assert.equal(Object.keys(SI).sort().join(),Object.keys(MA).sort().join(),'una tabla de siglas por malla');
+for(const [cod,t] of Object.entries(SI)){
+  const ramos=Object.values(MA[cod]).flat();
+  for(const [n,s] of Object.entries(t)){
+    assert.ok(ramos.includes(n),cod+': la sigla es de un ramo de su malla: '+n);
+    assert.match(s,/^[A-Z]{3}\d{4}$/,cod+': forma de sigla UDP: '+s);
+  }
+  assert.equal(new Set(Object.values(t)).size,Object.keys(t).length,cod+': sin siglas repetidas');
+}
+assert.equal(Object.keys(SI['UDP-EIT-2026']).length,40,'2026: todos menos Inglés General I a III, sin programa');
+assert.equal(Object.keys(SI['UDP-EIT-2020']).length,37,'2020: fuera los 6 donde página y PDF no coinciden');
+for(const n of ['Redes de Datos','Electricidad y Magnetismo','Inglés I','Inglés II','Introducción a la Economía','Proyecto en TICs II'])
+  assert.equal(SI['UDP-EIT-2020'][n],undefined,'no se elige entre dos códigos: '+n);
+const sigla=(nombre,carrera,extra={})=>run(`siglaDeRamo(${JSON.stringify({nombre,origen:carrera===undefined?{tenant:'udp'}:{tenant:'udp',carrera},...extra})},'udp')`);
+assert.equal(sigla('Química','UDP-EIT-2026'),'CBQ1100');
+assert.equal(sigla('Química','UDP-EIT-2020'),'CBQ1000','mismo nombre, otro plan, otra sigla');
+assert.equal(sigla('Optimización','UDP-EIT-2020'),'CII2750');
+assert.equal(sigla('Química'),null,'sin carrera no se adivina el plan');
+assert.equal(sigla('Redes de Datos','UDP-EIT-2020'),null,'sin sigla donde las fuentes no coinciden');
+assert.equal(sigla('Química','UDP-EIT-2026',{sigla:'XYZ1234'}),'XYZ1234','la sigla guardada manda');
+assert.equal(run(`siglaDeRamo({nombre:'Química',origen:{tenant:'udd',carrera:'UDP-EIT-2026'}},'udd')`),null,'no se cruza con otra universidad');
+// Un ramo cargado de la malla queda sellado con su sigla; uno escrito a mano, no.
+const r26={nombre:'Bases de Datos',origen:{tenant:'udp',carrera:'UDP-EIT-2026',ramoKey:'bases de datos'},creditos:null};
+ctx.__r=r26;run('sellarDatosCatalogo(__r)');
+assert.equal(r26.sigla,'CIT2307');
+assert.equal(r26.creditos,null,'no le inventa créditos');
+assert.equal(r26.origen.ramoKey,'bases de datos','la clave de consenso no cambia');
+const manual={nombre:'Bases de Datos',origen:null};ctx.__r=manual;run('sellarDatosCatalogo(__r)');
+assert.equal(manual.sigla,undefined,'un ramo escrito a mano no recibe sigla');
+console.log('OK UDP: Informática y Telecomunicaciones, mallas 2026 y 2020, 43 ramos cada una, carga diferida sin cruces y siglas por plan');
