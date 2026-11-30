@@ -55,6 +55,10 @@ let largo = CanvasPolitica.proyectarPrograma(["syllabus_body": String(repeating:
 assert((largo["texto"] as? String ?? "").count == CanvasPolitica.programaMax && largo["recortado"] as? Bool == true)
 assert(CanvasPolitica.proyectarPrograma(["syllabus_body": NSNull()])["texto"] as? String == "")
 assert(CanvasPolitica.textoDocx(Data("no es zip".utf8)) == nil)
+// PDF del programa para enviarlo a revisión: tiene que ser un PDF de verdad y caber en el tope.
+assert(CanvasPolitica.pdfOriginalValido(Data("%PDF-1.4".utf8)))
+assert(!CanvasPolitica.pdfOriginalValido(Data("<html>Canvas</html>".utf8)))
+assert(!CanvasPolitica.pdfOriginalValido(Data("%PDF-".utf8) + Data(repeating: 0, count: CanvasPolitica.pdfOriginalBytesMax)))
 ${read("tests/fixtures/canvas-politica-swift.swift")}
 print("PASS política Swift real y casos compartidos")`);
  execFileSync('xcrun',['swiftc','-module-cache-path',path.join(dir,'cache'),path.join(root,'ios/App/App/CanvasPolitica.swift'),path.join(dir,'main.swift'),'-o',path.join(dir,'prueba')],{stdio:'pipe'});
