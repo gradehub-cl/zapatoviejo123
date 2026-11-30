@@ -1,0 +1,173 @@
+// QA real con pdf.js, CSP de producción y servicios sintéticos. npm run build; node tests/programas-pdf.navegador.cjs
+const {spawn}=require('node:child_process'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),http=require('node:http');
+const {setTimeout:delay}=require('node:timers/promises');
+const raiz=path.resolve(__dirname,'..');process.chdir(raiz);fs.mkdirSync('.cache',{recursive:true});
+let html=fs.readFileSync('index.html','utf8').replace('<head>','<head><base href="/">').replace(/<script src="https:\/\/cdn[.]jsdelivr[.]net\/[^>]*>\s*<\/script>/g,'');
+html=html.replace('<script src="app-session.js?v=__ASSET_VERSION__"></script>','<script src="app-session.js?v=__ASSET_VERSION__"></script><script>document.removeEventListener("DOMContentLoaded",boot);</script>');
+fs.writeFileSync('.cache/programas-qa.html',html);
+// Un PDF mínimo y válido; nunca incluye información de una persona.
+function pdf(texto){const cuerpos=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];const stream=texto?'BT /F1 12 Tf 40 700 Td ('+texto+') Tj ET':'';cuerpos.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');let s='%PDF-1.4\n',offsets=[0];cuerpos.forEach((c,i)=>{offsets.push(Buffer.byteLength(s));s+=(i+1)+' 0 obj\n'+c+'\nendobj\n';});const x=Buffer.byteLength(s);s+='xref\n0 6\n0000000000 65535 f \n'+offsets.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF';return s;}
+fs.writeFileSync('.cache/programa-sintetico.pdf',pdf('Programa sintetico - Prueba 100%'));fs.writeFileSync('.cache/escaneo-sintetico.pdf',pdf(''));fs.writeFileSync('.cache/no-pdf.pdf','archivo sintetico que no es PDF');
+const csp=fs.readFileSync('_headers','utf8').match(/^\s*Content-Security-Policy: (.+)$/m)[1];
+const server=http.createServer((req,res)=>{const f=path.resolve('.'+new URL(req.url,'http://localhost').pathname);if(!f.startsWith(raiz+'/')){res.writeHead(404).end();return;}try{const contenido=fs.readFileSync(f);res.writeHead(200,{'Content-Type':({html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json',pdf:'application/pdf'})[path.extname(f).slice(1)]||'application/octet-stream','Content-Security-Policy':csp});res.end(contenido);}catch{res.writeHead(404).end();}});
+const ejecutable=process.env.CHROME_PATH||['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>fs.existsSync(p));
+assert.ok(ejecutable,'Configura CHROME_PATH con un Chrome local para esta QA');
+const perfilTemporal=fs.mkdtempSync(path.join(os.tmpdir(),'gh-programas-'));
+const browser=spawn(ejecutable,[...(process.env.CI?['--no-sandbox']:[]),
+  '--headless','--remote-debugging-pipe','--no-first-run','--no-default-browser-check','--disable-background-networking',
+  '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+perfilTemporal,'about:blank'
+],{stdio:['ignore','ignore','ignore','pipe','pipe']});
+let seq=0,buf='',sessionId;
+const pending=new Map();
+browser.stdio[4].on('data',chunk=>{
+  buf+=chunk.toString();
+  let i;
+  while((i=buf.indexOf('\0'))!==-1){
+    const msg=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);
+    const call=pending.get(msg.id);
+    if(call){pending.delete(msg.id);msg.error?call.reject(Error(JSON.stringify(msg.error))):call.resolve(msg.result);}
+  }
+});
+browser.on('exit',code=>{for(const call of pending.values())call.reject(Error('Chrome exited '+code));});
+function cdp(method,params={},global=false){
+  return new Promise((resolve,reject)=>{
+    const id=++seq;pending.set(id,{resolve,reject});
+    browser.stdio[3].write(JSON.stringify({id,method,params,...(!global&&sessionId?{sessionId}:{})})+'\0');
+  });
+}
+async function evaluar(expression){
+  const r=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});
+  if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+  return r.result.value;
+}
+async function esperar(expression){
+  for(let i=0;i<40;i++){if(await evaluar(expression))return;await delay(100);}
+  throw Error('Timeout: '+expression);
+}
+const dir=process.env.GH_QA_OUTPUT||path.resolve('.cache/programas-pdf');fs.mkdirSync(dir,{recursive:true});
+const q=s=>`document.querySelector(${JSON.stringify(s)})`;
+const click=s=>evaluar(q(s)+'.click()');
+const value=(s,v,tipo='input')=>evaluar(`(()=>{const n=${q(s)};n.value=${JSON.stringify(v)};n.dispatchEvent(new Event(${JSON.stringify(tipo)},{bubbles:true}));})()`);
+const text=s=>evaluar(q(s)+'.textContent.replace(/\\s+/g," ").trim()');
+
+const captura=async nombre=>fs.writeFileSync(path.join(dir,nombre),Buffer.from((await cdp('Page.captureScreenshot',{format:'png'})).data,'base64'));
+
+
+const escoger=async archivo=>{const {root}=await cdp('DOM.getDocument');const {nodeId}=await cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'.programa-pdf-form input[type=file]'});await cdp('DOM.setFileInputFiles',{nodeId,files:[path.resolve('.cache/'+archivo)]});};
+const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=normalize({...freshState(),tenant:'udd',tipoCuenta:'estudiante',onboardingDone:true,userName:'Cuenta sintética',carrera:'Carrera sintética',ramos:[{id:'ramo-sintetico',nombre:'Curso sintético',sigla:'SYN100',creditos:10,categorias:[{id:'eva',nombre:'Prueba sintética',peso:100,notas:[{id:'n1',valor:5.2,peso:1}]}]}],historial:[]});ocultarCargaInicial();showMainApp();currentUser={id:'00000000-0000-4000-8000-000000000001'};window.registros=[];window.llamadas=[];window.cargas=[];window.duplicadoQA=false;window.duplicadoSeccionQA=false;window.vistaSugerida=null;window.pausarEnvio=false;supabaseClient={rpc:async(n,p)=>{llamadas.push([n,p]);if(n==='mis_programas_enviados')return {data:registros};if(n==='programa_ia_vista')return {data:vistaSugerida};if(n==='estado_programa_curso')return {data:duplicadoQA||(duplicadoSeccionQA&&p.p_seccion===2)?'pendiente':'disponible'};if(n==='enviar_programa'){if(pausarEnvio)await new Promise(r=>window.confirmarEnvioQA=r);registros=[{id:'pdf-sintetico',estado:'pendiente'}];return {data:{id:'pdf-sintetico'}};}if(n==='admin_programas_enviados')return {data:[{id:'pdf-sintetico',ramo:'Curso sintético',tenant:'udd',sigla:'SYN100',periodo:'2026-2',ruta:'sintetico.pdf',paginas:1,con_texto:true}]};if(n==='admin_revisar_programa')return {data:true};return {data:[]};},storage:{from:()=>({upload:async(r,f)=>{cargas.push({r,bytes:f.size});if(pausarEnvio)await new Promise(r=>window.terminarSubidaQA=r);return {data:{}}},remove:async()=>({data:[]}),createSignedUrl:async(r,d)=>{llamadas.push(['firma',d]);return {data:{signedUrl:location.origin+'/.cache/programa-sintetico.pdf'}}}})}};window.antesQA=JSON.stringify(S.ramos);openRamo('ramo-sintetico');`;
+(async()=>{try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address().port;
+ const {targetInfos}=await cdp('Target.getTargets',{},true);({sessionId}=await cdp('Target.attachToTarget',{targetId:targetInfos.find(t=>t.type==='page').targetId,flatten:true},true));
+ await cdp('Page.enable');await cdp('Network.enable');await cdp('Network.setBlockedURLs',{urls:['https://*']});
+ for(const ancho of [1440,375])for(const modo of ['claro','oscuro']){
+ await cdp('Emulation.setDeviceMetricsOverride',{width:ancho,height:1000,deviceScaleFactor:1,mobile:ancho===375});await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-color-scheme',value:modo==='claro'?'light':'dark'}]});
+ await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);await evaluar('S.modo='+JSON.stringify(modo)+';aplicarModo()');
+ await click('.programa-pdf-boton');await esperar("!document.querySelector('.programa-pdf-elegir').hidden");
+ assert.equal(await evaluar("document.querySelector('[type=submit]').hidden"),true,'solo se ofrece elegir el PDF antes de adjuntarlo');
+ const altoHoja=await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().height");
+ assert.ok(altoHoja>=(ancho===375?780:600),'la hoja aprovecha el alto de la pantalla');
+ if(ancho===1440)assert.ok(await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().width>=635"));
+ await delay(300);await captura('selector-'+ancho+'-'+modo+'.png');
+ await escoger('no-pdf.pdf');await esperar("document.querySelector('.programa-pdf-error').textContent.includes('no es un PDF')");assert.equal(await evaluar('cargas.length'),0);
+ await escoger('escaneo-sintetico.pdf');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Es un escaneo')");
+ await escoger('programa-sintetico.pdf');await esperar("!document.querySelector('.programa-pdf-form [type=submit]').disabled");assert.doesNotMatch(await text('.programa-pdf-archivo'),/Es un escaneo/);
+ assert.equal(await evaluar("document.querySelector('.programa-pdf-form input[type=checkbox]')===null"),true,'subir no requiere marcar una casilla');
+ assert.match(await text('#programa-pdf-aviso'),/proveedor de IA solo para extraer las ponderaciones/);
+
+ assert.equal(await evaluar("document.querySelector('[name=tenant]').value"),'udd');assert.equal(await evaluar("document.querySelector('[type=file]').accept"),'application/pdf,.pdf');
+ assert.equal(await evaluar('document.documentElement.scrollWidth>innerWidth'),false);
+ assert.ok(await evaluar("[...document.querySelectorAll('.programa-pdf-form button,.programa-pdf-elegir,.programa-pdf-campos input,.programa-pdf-campos select')].filter(n=>!n.hidden&&n.getClientRects().length).every(n=>n.getBoundingClientRect().height>=44)"));
+ const ratios=await evaluar(`(()=>{const lum=c=>{const rgb=c.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);const bg=getComputedStyle(document.querySelector('.modal-sheet')).backgroundColor;return ['.programa-pdf-privacidad','.programa-pdf-archivo','.programa-pdf-campos label'].map(s=>ratio(getComputedStyle(document.querySelector(s)).color,bg));})()`);assert.ok(ratios.every(r=>r>=4.5),'contraste mínimo: '+ratios);
+ await captura('formulario-'+ancho+'-'+modo+'.png');
+ await evaluar("document.documentElement.style.fontSize='32px'");assert.equal(await evaluar('document.documentElement.scrollWidth>innerWidth'),false,'texto 200% sin desborde');await evaluar("document.documentElement.style.fontSize=''");
+ await evaluar("pausarEnvio=true;document.querySelector('.programa-pdf-form').requestSubmit()");
+ await esperar("typeof terminarSubidaQA==='function'&&document.querySelector('[data-programa-progreso]').dataset.paso==='subiendo'");
+ assert.match(await text('.programa-pdf-archivo'),/Subiendo el PDF/);
+ assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-arco')).transitionDuration"),'0s','respeta movimiento reducido');
+ if(ancho===375){
+   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'},{name:'prefers-color-scheme',value:modo==='claro'?'light':'dark'}]});
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-arco')).transitionDuration"),'1.1s','la parte final del movimiento es más lenta');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la espera reemplaza el archivo por el círculo');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-form button[type=submit]')).display"),'none','el círculo concentra el estado de la subida');
+   assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-orbita')).animationName"),'programa-pdf-orbita');
+   await delay(1200);await captura('subiendo-'+ancho+'-'+modo+'.png');
+ }
+ await evaluar("terminarSubidaQA()");
+ await esperar("typeof confirmarEnvioQA==='function'&&document.querySelector('[data-programa-progreso]').dataset.paso==='confirmando'");
+ assert.match(await text('.programa-pdf-archivo'),/Confirmando el envío/);
+ await evaluar("confirmarEnvioQA()");
+ await esperar("!!document.querySelector('[data-programa-volver]')");
+ assert.match(await text('.programa-pdf-recibo'),/Programa recibido/);
+ assert.equal(await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().height"),altoHoja,'la hoja conserva su altura al confirmar');
+ assert.equal(await evaluar("document.querySelector('.modal-sheet').getAttribute('aria-labelledby')===document.querySelector('.programa-pdf-recibo h2').id"),true,'la confirmación conserva el nombre accesible de la hoja');
+ await delay(300);await captura('recibido-'+ancho+'-'+modo+'.png');
+ assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'cuenta existente conserva notas y pauta');
+ assert.equal(await evaluar('cargas.length'),1);
+ assert.equal(await evaluar("llamadas.findLast(x=>x[0]==='enviar_programa')[1].p_autoriza_ia"),true);
+ await click('[data-programa-volver]');
+ await esperar("document.querySelector('.programa-pdf-estado').textContent.includes('en revisión')");
+ assert.equal(await evaluar("!document.querySelector('[data-programa-vista] .programa-pdf-indicador')"),true,'la revisión humana no simula procesamiento');
+ await evaluar("document.querySelector('.programa-pdf-ficha').scrollIntoView({block:'center'})");await delay(500);await captura('ficha-'+ancho+'-'+modo+'.png');
+ await evaluar("programasFichaCache.clear();registros=[{estado:'descartado',motivo:'No incluye ponderaciones'}];pintarProgramaPdfRamo(S.ramos.find(r=>r.id==='ramo-sintetico'))");await esperar("document.querySelector('.programa-pdf-estado').textContent.includes('No sirvió')");
+ await evaluar("duplicadoQA=true");await click('.programa-pdf-boton');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");assert.equal(await evaluar("document.querySelector('.programa-pdf-elegir').hidden"),true,'duplicado ni siquiera muestra el selector');assert.equal(await evaluar('cargas.length'),1,'duplicado no vuelve a transferirse');
+ await evaluar("closeModal();vistaSugerida={estado:'procesando'};pintarProgramaPdfRamo(S.ramos[0]);");
+ await esperar("!!document.querySelector('[data-programa-vista] .programa-pdf-indicador-activo')");
+ assert.match(await text('.programa-pdf-estado'),/Extrayendo las ponderaciones/);
+ await captura('procesando-'+ancho+'-'+modo+'.png');
+ await evaluar("vistaSugerida={estado:'listo',propuesta:{evaluaciones:[{nombre:'Prueba sintética',peso:70,pagina:1},{nombre:'Tarea sintética',peso:30,pagina:2}],reglas:[],faltantes:[],dudas:[],importable:true}};");
+ await click('.programa-pdf-actualizar');
+ await esperar("!!document.querySelector('[data-programa-vista] .programa-pdf-boton')");
+ await click('[data-programa-vista] .programa-pdf-boton');assert.match(await text('#modal-content'),/pág[.] 2/);
+ assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'ver la propuesta no cambia el ramo');
+ await click('[data-pdf-usar]');assert.equal(await evaluar("pautaDraft[0].id==='eva'&&pautaDraft[0].tieneNotas&&pautaDraft[0].peso===70"),true);
+ assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'ir al editor no guarda cambios');
+ await evaluar("closeModal();document.querySelectorAll('.screen.active').forEach(n=>n.classList.remove('active'));const a=document.getElementById('screen-admin');a.hidden=false;a.classList.add('active');a.style.transform='none';vistaAdmin.area='usuarios';pintarPanelAdmin(document.getElementById('admin-body'))");await esperar("!!document.querySelector('[data-programas-tab=pdf]')");await click('[data-programas-tab=pdf]');await esperar("!!document.querySelector('[data-descargar]')");await evaluar("document.querySelector('[data-programas-tab=pdf]').scrollIntoView({block:'start'})");await delay(500);await captura('admin-'+ancho+'-'+modo+'.png');
+ await click('[data-programas-pdf] [data-revisar]');assert.match(await text('[data-programas-pdf] [data-estado-programa]'),/motivo/);assert.equal(await evaluar("llamadas.some(x=>x[0]==='admin_revisar_programa')"),false);
+ await value('[data-programas-pdf] [data-motivo]','Pauta revisada y publicada');await click('[data-programas-pdf] [data-revisar]');await esperar("llamadas.some(x=>x[0]==='admin_revisar_programa')");
+ }
+ // Canvas usa solo el puente nativo. La subida sigue esperando confirmación.
+ await cdp('Emulation.setDeviceMetricsOverride',{width:375,height:1000,deviceScaleFactor:1,mobile:true});
+ await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-color-scheme',value:'light'}]});
+ await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});
+ await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);
+ const documento=fs.readFileSync('.cache/programa-sintetico.pdf').toString('base64');
+ await evaluar(`S.tenant='uc';S.ramos[0].sigla='MAT1620';S.ramos[0].periodo='2026-2';
+   S.modo='claro';aplicarModo();window.pdfCanvasQA=${JSON.stringify(documento)};window.canvasConsultas=[];window.termQA='2026 Segundo Semestre';
+   window.pausarDescargaQA=false;window.archivosQA=[{id:67,nombre:'Programa del curso',tipo:'archivo',modulo:'Programa'},{id:68,nombre:'Guía.pdf',tipo:'pdf',modulo:'Archivos'}];
+   window.Capacitor={...window.Capacitor,Plugins:{...window.Capacitor?.Plugins,GradeHubCanvas:{
+     estado:async()=>{canvasConsultas.push('estado');return {conectado:true,pdfOriginal:true};},
+     get:async args=>{canvasConsultas.push(args);return {data:[{id:42,course_code:'MAT1620-2',term:{name:termQA}}]};},
+     archivosCurso:async args=>{canvasConsultas.push(args);return {data:archivosQA};},
+     leerArchivo:async args=>{canvasConsultas.push(args);if(pausarDescargaQA)await new Promise(r=>window.terminarDescargaQA=r);return {tipo:'pdf',nombre:'Programa Calc II.pdf',base64:pdfCanvasQA};}
+   }}};`);
+ await evaluar("duplicadoQA=true;abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");
+ assert.equal(await evaluar('canvasConsultas.length'),0,'un programa registrado no consulta Canvas');
+ await evaluar("closeModal();duplicadoQA=false;duplicadoSeccionQA=true;abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");
+ assert.equal(await evaluar('canvasConsultas.some(x=>x.curso===42)'),false,'comprueba la sección inferida antes de pedir archivos');
+ await evaluar("closeModal();duplicadoSeccionQA=false;termQA='2026 Primer Semestre';abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('período y sección')");
+ assert.equal(await evaluar('canvasConsultas.some(x=>x.curso===42)'),false,'el período debe coincidir');
+ await evaluar("closeModal();termQA='2026 Segundo Semestre';archivosQA.push({id:69,nombre:'Syllabus B.pdf',tipo:'pdf'});abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("!document.querySelector('[data-programa-opciones-canvas]').hidden");
+ assert.equal(await evaluar('canvasConsultas.some(x=>x.pdfOriginal===true)'),false,'si hay varios candidatos espera la elección');
+ await value('[data-programa-opciones-canvas] select','1','change');
+ await esperar("!!document.querySelector('[data-programa-archivo-detalle]').textContent.match(/Canvas · 1 página/)");
+ assert.equal(await evaluar('cargas.length'),0,'la selección desde Canvas no sube el PDF sola');
+ assert.equal(await evaluar("document.querySelector('[name=seccion]').value"),'2','infiere la sección de la matrícula');
+ await evaluar("closeModal();archivosQA=archivosQA.slice(0,2);canvasConsultas=[];pausarDescargaQA=true;abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("typeof terminarDescargaQA==='function'&&document.querySelector('[data-programa-progreso]').dataset.paso==='descargando'");
+ assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la descarga de Canvas también muestra el círculo en lugar del selector');
+ await evaluar('terminarDescargaQA()');
+ await esperar("!document.querySelector('.programa-pdf-form [type=submit]').hidden");
+ assert.match(await text('[data-programa-archivo-detalle]'),/Canvas/);
+ assert.equal(await evaluar('canvasConsultas.filter(x=>x.pdfOriginal===true).length'),1,'si hay coincidencia única adjunta el PDF solo');
+ await delay(300);await captura('canvas-375-claro.png');
+ await evaluar("document.querySelector('.programa-pdf-form').requestSubmit()");
+ await esperar("!!document.querySelector('.programa-pdf-recibo')");
+ assert.equal(await evaluar('cargas.length'),1,'el envío usa el mismo flujo privado');
+ assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_seccion"),2);
+ assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_autoriza_ia"),true);
+ console.log('PASS navegador: pdf.js real, CSP, PDF inválido/escaneo/texto, metadatos, envío y estado, notas intactas, deduplicación, Canvas por período/sección, archivo automático y elección, Admin y motivo, 375/1440 claro/oscuro y texto 200%.');
+ }finally{server.close();browser.kill();await delay(300);try{fs.rmSync(perfilTemporal,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{};}})().catch(e=>{console.error(e);process.exitCode=1;});
