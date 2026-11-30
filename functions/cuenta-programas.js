@@ -33,6 +33,9 @@ export async function borrarCuentaConProgramas(request,pedir=fetch){
  }catch{return respuesta(502,'No pudimos completar el borrado. Reintenta.');}
  finally{clearTimeout(timer);}
 }
-function cors(request){return request.headers.get('Origin')==='capacitor://localhost'?{'Access-Control-Allow-Origin':'capacitor://localhost','Vary':'Origin'}:{};}
+// Orígenes de la app empaquetada: iOS usa capacitor://localhost y Android,
+// con Capacitor 8 sin androidScheme propio, https://localhost.
+const ORIGENES_NATIVOS=new Set(['capacitor://localhost','https://localhost']);
+function cors(request){const origen=request.headers.get('Origin')||'';return ORIGENES_NATIVOS.has(origen)?{'Access-Control-Allow-Origin':origen,'Vary':'Origin'}:{'Vary':'Origin'};}
 export function onRequestOptions({request}){return new Response(null,{status:204,headers:{...cors(request),'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600'}});}
 export async function onRequestPost({request}){const r=await borrarCuentaConProgramas(request);return new Response(r.body,{status:r.status,headers:{...Object.fromEntries(r.headers),...cors(request)}});}
