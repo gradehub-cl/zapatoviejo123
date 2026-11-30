@@ -27,7 +27,7 @@ function lecturaDespuesDeNota(ramo){
   if(necesita===null)return `Vas ${fmtPromedio(avg)} · ramo completamente evaluado`;
   if(necesita>escalaNotas().max+0.05)return `Vas ${fmtPromedio(avg)} · ya no alcanza sólo con lo pendiente`;
   if(notaNecesariaCondicional(ramo))return `Vas ${fmtPromedio(avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
-  if(necesita<=1.0)return `Vas ${fmtPromedio(avg)} · tienes margen para aprobar`;
+  if(necesita<=escalaNotas().min)return `Vas ${fmtPromedio(avg)} · tienes margen para aprobar`;
   if(desdeInicio)return `Ahora necesitas ${nfNecesaria(necesita)} en lo que queda para aprobar`;
   if(nivelNota(avg)==='good'&&necesita<=escalaNotas().aprueba)return `Vas ${fmtPromedio(avg)} · buen margen en lo pendiente`;
   return `Vas ${fmtPromedio(avg)} · necesitas ${nfNecesaria(necesita)} en lo pendiente para aprobar`;
@@ -60,9 +60,11 @@ function estadoEventoAgenda(e,dias){
 // N=4,0 es neutro; bajo eso la evaluación cede (2,4 → ×0,53; con margen, ×0,3)
 // y sobre eso sube hasta ×2 con N=7,0. Sin N calculable, neutro.
 const FACTOR_APROBAR_MIN=0.3,FACTOR_APROBAR_MAX=2;
+// N se lleva a la escala común para que en la USM un 20 y un 80 no queden
+// los dos topados en 7 y con la misma prioridad.
 function factorAprobar(necesita){
   if(!Number.isFinite(necesita))return 1;
-  const n=Math.min(7,Math.max(1,necesita));
+  const n=Math.min(7,Math.max(1,notaEnEscalaComun(necesita)));
   if(n<=4)return Math.pow(FACTOR_APROBAR_MIN,(4-n)/3);
   return 1+(FACTOR_APROBAR_MAX-1)*(n-4)/3;
 }
@@ -103,7 +105,7 @@ function withPriority(e){
   }
   // Si necesita una nota alta en lo que queda, es una alerta real
   if(necesita!==null){
-    if(necesita>6.0)riesgo+=30;
+    if(notaEnEscalaComun(necesita)>6.0)riesgo+=30;
     else if(notaEnEscalaComun(necesita)>5.0)riesgo+=15;
   }
 
