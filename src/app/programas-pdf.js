@@ -99,6 +99,8 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={},informar=()=>
 // Los hitos delimitan la animación. Los bytes y el tiempo restante son desconocidos.
 const PASOS_SUBIR_PROGRAMA={
   buscando:['Comprobando si ya tenemos el programa…',.23],
+  canvas:['Buscando el programa en Canvas…',.28],
+  descargando:['Trayendo el PDF desde Canvas…',.42],
   abriendo:['Preparando el PDF…',.28],
   leyendo:['Leyendo el PDF…',.52],
   comprobando:['Comprobando el archivo…',.65],
@@ -133,7 +135,7 @@ function abrirProgramaPdf(ramoId){
   if(!supabaseClient||!currentUser){showToast('Inicia sesión para subir el programa.',true);return;}
   const usuario=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content');
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||'',periodo=periodoReporte(r),seccion=seccionReporte(r);
-  let archivo=null,meta=null,leyendo=false,estadoCarga={};
+  let archivo=null,meta=null,versionArchivo=0,intentoCanvas=0,estadoCarga={};
   caja.innerHTML=`<form class="programa-pdf-form">
     <h2 class="modal-title">Subir programa</h2>
     <p class="programa-pdf-ramo" data-programa-ramo></p>
@@ -148,6 +150,7 @@ function abrirProgramaPdf(ramoId){
       <p class="programa-pdf-archivo" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     <button type="button" class="programa-pdf-boton" data-programa-reintentar hidden>Volver a comprobar</button>
+    <div class="programa-pdf-campos" data-programa-opciones-canvas hidden></div>
     <details data-programa-datos><summary>Editar datos del ramo</summary><div class="programa-pdf-campos">
       <label>Universidad<select name="tenant">${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label>
       <label>Carrera <small>(opcional)</small><input name="carrera" type="text" maxlength="100" value="${esc(r.origen?.carrera||S.carrera||'')}"></label>
@@ -171,7 +174,7 @@ function abrirProgramaPdf(ramoId){
   const detalles=form.querySelector('[data-programa-datos]');
   const privacidad=form.querySelector('.programa-pdf-privacidad'),resumen=form.querySelector('[data-programa-ramo]');
   const nombreArchivo=form.querySelector('[data-programa-archivo]'),detalleArchivo=form.querySelector('[data-programa-archivo-detalle]');
-  const cambiar=form.querySelector('.programa-pdf-cambiar');
+  const cambiar=form.querySelector('.programa-pdf-cambiar'),opcionesCanvas=form.querySelector('[data-programa-opciones-canvas]');
   const mostrarArchivo=(nombre,detalle)=>{
     nombreArchivo.textContent=nombre||'Elegir PDF';
     detalleArchivo.textContent=detalle||'Hasta 10 MB';
@@ -196,8 +199,15 @@ function abrirProgramaPdf(ramoId){
     const d=datosFormulario();
     resumen.textContent=[d.ramo,d.sigla,d.periodo,d.seccion?'sección '+d.seccion:null].filter(Boolean).join(' · ');
   };
+  const mostrarDisponibilidad=previo=>{
+    habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;privacidad.hidden=!habilitado;
+    if(previo==='falta_seccion')detalles.open=true;
+    mostrarPaso('aviso',avisoProgramaCurso(previo));
+  };
   const comprobar=async()=>{
     const version=++consulta,datos=datosFormulario();
+    ++intentoCanvas;
+    opcionesCanvas.hidden=true;opcionesCanvas.replaceChildren();
     archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;
     privacidad.hidden=true;enviar.hidden=true;enviar.disabled=true;
     mostrarArchivo();actualizarResumen();
@@ -210,9 +220,8 @@ function abrirProgramaPdf(ramoId){
     try{
       const previo=await consultarProgramaCurso(cliente,datos);
       if(!vigente()||version!==consulta)return;
-      habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;privacidad.hidden=!habilitado;
-      if(previo==='falta_seccion')detalles.open=true;
-      mostrarPaso('aviso',avisoProgramaCurso(previo));
+      mostrarDisponibilidad(previo);
+      if(previo==='disponible'||previo==='falta_seccion')void buscarProgramaEnCanvas(datos,previo,version);
     }catch(e){
       if(!vigente()||version!==consulta)return;
       mostrarPaso('aviso',e.message);reintentar.hidden=false;
@@ -221,32 +230,102 @@ function abrirProgramaPdf(ramoId){
   form.querySelectorAll(camposIdentidad).forEach(n=>n.addEventListener('change',comprobar));
   form.elements.ramo.addEventListener('change',actualizarResumen);
   reintentar.addEventListener('click',comprobar);
-  input.addEventListener('change',async()=>{
-    const elegido=input.files?.[0],version=consulta;if(!elegido||leyendo||!habilitado)return;
-    const lecturaVigente=()=>vigente()&&version===consulta;
+  const prepararArchivo=async(elegido,desdeCanvas=false)=>{
+    const version=consulta,revision=++versionArchivo;
+    const lecturaVigente=()=>vigente()&&version===consulta&&revision===versionArchivo;
+    archivo=null;meta=null;enviar.disabled=true;error.textContent='';
     form.querySelectorAll(camposIdentidad).forEach(n=>n.disabled=true);
-    leyendo=true;input.disabled=true;enviar.disabled=true;error.textContent='';
-    mostrarArchivo(elegido.name,'Revisando el archivo');mostrarPaso('abriendo');
+    input.disabled=true;
+    mostrarArchivo(elegido.name,desdeCanvas?'Desde Canvas':'Revisando el archivo');
+    if(!desdeCanvas)mostrarPaso('abriendo');
     try{
       const leido=await validarProgramaPdf(elegido,null,paso=>{if(lecturaVigente())mostrarPaso(paso);});
       if(!lecturaVigente())return;
       archivo=elegido;meta=leido;estadoCarga={};
-      mostrarArchivo(elegido.name,`${meta.paginas} ${meta.paginas===1?'página':'páginas'}`);
+      const paginas=`${meta.paginas} ${meta.paginas===1?'página':'páginas'}`;
+      mostrarArchivo(elegido.name,desdeCanvas?'Canvas · '+paginas:paginas);
       mostrarPaso('aviso',meta.con_texto?'':'Es un escaneo. La revisión puede tardar un poco más.');
       enviar.hidden=false;enviar.disabled=false;enviar.textContent='Subir programa';
     }catch(e){
       if(lecturaVigente()){
-        archivo=null;meta=null;input.value='';mostrarArchivo();mostrarPaso('aviso');
-        enviar.hidden=true;error.textContent=e.message;
+        input.value='';mostrarArchivo();mostrarPaso('aviso');
+        enviar.hidden=true;
+        error.textContent=desdeCanvas?'No pudimos leer ese PDF de Canvas. Elige otro archivo.':e.message;
       }
     }finally{
-      leyendo=false;form.querySelectorAll(camposIdentidad).forEach(n=>n.disabled=false);
-      if(version===consulta)input.disabled=!habilitado;
+      if(revision===versionArchivo){
+        form.querySelectorAll(camposIdentidad).forEach(n=>n.disabled=false);
+        if(version===consulta)input.disabled=!habilitado;
+      }
     }
+  };
+  const buscarProgramaEnCanvas=async(datos,previo,version)=>{
+    if(datos.tenant!=='uc'||!datos.sigla||!canvasDisponible())return;
+    const plug=pluginCanvas(),intento=++intentoCanvas;
+    if(!plug)return;
+    const actual=()=>vigente()&&version===consulta&&intento===intentoCanvas;
+    const seguirManual=mensaje=>{
+      if(actual())mostrarPaso('aviso',habilitado?mensaje:avisoProgramaCurso(previo));
+    };
+    try{
+      const conexion=await plug.estado();
+      if(!actual()||!conexion?.conectado||conexion.pdfOriginal!==true)return;
+      mostrarPaso('canvas');
+      const lista=await plug.get({path:'courses',params:{enrollment_state:'active','include[]':['term'],per_page:50}});
+      if(!actual())return;
+      const curso=cursoParaPdfProgramaCanvas(lista?.data,datos);
+      if(!curso){seguirManual('No encontramos ese ramo en Canvas para este período y sección.');return;}
+      if(datos.seccion===null){
+        // La sección viene de la matrícula. Vuelve a comprobar la existencia
+        // antes de pedir archivos al curso con esta identidad más precisa.
+        const resultado=await consultarProgramaCurso(cliente,{...datos,seccion:curso.seccion});
+        if(!actual())return;
+        form.elements.seccion.value=String(curso.seccion);
+        actualizarResumen();
+        mostrarDisponibilidad(resultado);
+        if(resultado!=='disponible')return;
+        if(previo==='falta_seccion')detalles.open=false;
+        mostrarPaso('canvas');
+      }
+      const respuesta=await plug.archivosCurso({curso:curso.id});
+      if(!actual())return;
+      const candidatos=pdfsProgramaCanvas(respuesta?.data,PROGRAMA_PDF_MAX);
+      if(!candidatos.length){seguirManual('No encontramos un PDF del programa en Canvas.');return;}
+      let descargando=false;
+      const adjuntar=async candidato=>{
+        if(!actual()||descargando)return;
+        descargando=true;opcionesCanvas.hidden=true;mostrarPaso('descargando');
+        try{
+          const pdf=await descargarPdfProgramaCanvas(plug,curso,candidato,PROGRAMA_PDF_MAX);
+          if(actual())await prepararArchivo(pdf,true);
+        }catch{
+          seguirManual('No pudimos traer ese PDF de Canvas. Elige otro archivo.');
+          if(actual()&&candidatos.length>1){opcionesCanvas.querySelector('select').value='';opcionesCanvas.hidden=false;}
+        }finally{descargando=false;}
+      };
+      if(candidatos.length===1){await adjuntar(candidatos[0]);return;}
+      mostrarPaso('aviso','Encontramos varios programas en Canvas. Elige el que corresponde a tu ramo.');
+      opcionesCanvas.innerHTML=`<label>Archivos de Canvas<select><option value="">Elige un archivo</option>${
+        candidatos.map((a,i)=>`<option value="${i}">${esc(String(a.nombre||'Programa del curso'))}</option>`).join('')}</select></label>`;
+      opcionesCanvas.hidden=false;
+      opcionesCanvas.querySelector('select').addEventListener('change',e=>{
+        const indice=e.target.value;
+        if(indice!=='')void adjuntar(candidatos[Number(indice)]);
+      });
+    }catch{
+      seguirManual('No pudimos consultar Canvas. Puedes elegir el PDF desde tu teléfono.');
+    }
+  };
+  input.addEventListener('change',()=>{
+    const elegido=input.files?.[0];if(!elegido||!habilitado)return;
+    ++intentoCanvas;
+    opcionesCanvas.hidden=true;opcionesCanvas.replaceChildren();
+    void prepararArchivo(elegido);
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(enviar.disabled||!archivo||!meta||!vigente())return;
     const datos={...datosFormulario(),autorizaIA:true};
+    ++intentoCanvas;
     form.querySelectorAll('input,select').forEach(n=>n.disabled=true);
     form.dataset.enviando='true';
     enviar.disabled=true;enviar.textContent='Enviando…';error.textContent='';

@@ -54,7 +54,7 @@ const captura=async nombre=>fs.writeFileSync(path.join(dir,nombre),Buffer.from((
 
 
 const escoger=async archivo=>{const {root}=await cdp('DOM.getDocument');const {nodeId}=await cdp('DOM.querySelector',{nodeId:root.nodeId,selector:'.programa-pdf-form input[type=file]'});await cdp('DOM.setFileInputFiles',{nodeId,files:[path.resolve('.cache/'+archivo)]});};
-const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=normalize({...freshState(),tenant:'udd',tipoCuenta:'estudiante',onboardingDone:true,userName:'Cuenta sintética',carrera:'Carrera sintética',ramos:[{id:'ramo-sintetico',nombre:'Curso sintético',sigla:'SYN100',creditos:10,categorias:[{id:'eva',nombre:'Prueba sintética',peso:100,notas:[{id:'n1',valor:5.2,peso:1}]}]}],historial:[]});ocultarCargaInicial();showMainApp();currentUser={id:'00000000-0000-4000-8000-000000000001'};window.registros=[];window.llamadas=[];window.cargas=[];window.duplicadoQA=false;window.vistaSugerida=null;window.pausarEnvio=false;supabaseClient={rpc:async(n,p)=>{llamadas.push([n,p]);if(n==='mis_programas_enviados')return {data:registros};if(n==='programa_ia_vista')return {data:vistaSugerida};if(n==='estado_programa_curso')return {data:duplicadoQA?'pendiente':'disponible'};if(n==='enviar_programa'){if(pausarEnvio)await new Promise(r=>window.confirmarEnvioQA=r);registros=[{id:'pdf-sintetico',estado:'pendiente'}];return {data:{id:'pdf-sintetico'}};}if(n==='admin_programas_enviados')return {data:[{id:'pdf-sintetico',ramo:'Curso sintético',tenant:'udd',sigla:'SYN100',periodo:'2026-2',ruta:'sintetico.pdf',paginas:1,con_texto:true}]};if(n==='admin_revisar_programa')return {data:true};return {data:[]};},storage:{from:()=>({upload:async(r,f)=>{cargas.push({r,bytes:f.size});if(pausarEnvio)await new Promise(r=>window.terminarSubidaQA=r);return {data:{}}},remove:async()=>({data:[]}),createSignedUrl:async(r,d)=>{llamadas.push(['firma',d]);return {data:{signedUrl:location.origin+'/.cache/programa-sintetico.pdf'}}}})}};window.antesQA=JSON.stringify(S.ramos);openRamo('ramo-sintetico');`;
+const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=normalize({...freshState(),tenant:'udd',tipoCuenta:'estudiante',onboardingDone:true,userName:'Cuenta sintética',carrera:'Carrera sintética',ramos:[{id:'ramo-sintetico',nombre:'Curso sintético',sigla:'SYN100',creditos:10,categorias:[{id:'eva',nombre:'Prueba sintética',peso:100,notas:[{id:'n1',valor:5.2,peso:1}]}]}],historial:[]});ocultarCargaInicial();showMainApp();currentUser={id:'00000000-0000-4000-8000-000000000001'};window.registros=[];window.llamadas=[];window.cargas=[];window.duplicadoQA=false;window.duplicadoSeccionQA=false;window.vistaSugerida=null;window.pausarEnvio=false;supabaseClient={rpc:async(n,p)=>{llamadas.push([n,p]);if(n==='mis_programas_enviados')return {data:registros};if(n==='programa_ia_vista')return {data:vistaSugerida};if(n==='estado_programa_curso')return {data:duplicadoQA||(duplicadoSeccionQA&&p.p_seccion===2)?'pendiente':'disponible'};if(n==='enviar_programa'){if(pausarEnvio)await new Promise(r=>window.confirmarEnvioQA=r);registros=[{id:'pdf-sintetico',estado:'pendiente'}];return {data:{id:'pdf-sintetico'}};}if(n==='admin_programas_enviados')return {data:[{id:'pdf-sintetico',ramo:'Curso sintético',tenant:'udd',sigla:'SYN100',periodo:'2026-2',ruta:'sintetico.pdf',paginas:1,con_texto:true}]};if(n==='admin_revisar_programa')return {data:true};return {data:[]};},storage:{from:()=>({upload:async(r,f)=>{cargas.push({r,bytes:f.size});if(pausarEnvio)await new Promise(r=>window.terminarSubidaQA=r);return {data:{}}},remove:async()=>({data:[]}),createSignedUrl:async(r,d)=>{llamadas.push(['firma',d]);return {data:{signedUrl:location.origin+'/.cache/programa-sintetico.pdf'}}}})}};window.antesQA=JSON.stringify(S.ramos);openRamo('ramo-sintetico');`;
 (async()=>{try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address().port;
  const {targetInfos}=await cdp('Target.getTargets',{},true);({sessionId}=await cdp('Target.attachToTarget',{targetId:targetInfos.find(t=>t.type==='page').targetId,flatten:true},true));
@@ -125,5 +125,49 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await click('[data-programas-pdf] [data-revisar]');assert.match(await text('[data-programas-pdf] [data-estado-programa]'),/motivo/);assert.equal(await evaluar("llamadas.some(x=>x[0]==='admin_revisar_programa')"),false);
  await value('[data-programas-pdf] [data-motivo]','Pauta revisada y publicada');await click('[data-programas-pdf] [data-revisar]');await esperar("llamadas.some(x=>x[0]==='admin_revisar_programa')");
  }
- console.log('PASS navegador: pdf.js real, CSP, PDF inválido/escaneo/texto, metadatos, envío y estado, notas intactas, deduplicación, Admin y motivo, 375/1440 claro/oscuro y texto 200%.');
+ // Canvas usa solo el puente nativo. La subida sigue esperando confirmación.
+ await cdp('Emulation.setDeviceMetricsOverride',{width:375,height:1000,deviceScaleFactor:1,mobile:true});
+ await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-color-scheme',value:'light'}]});
+ await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});
+ await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);
+ const documento=fs.readFileSync('.cache/programa-sintetico.pdf').toString('base64');
+ await evaluar(`S.tenant='uc';S.ramos[0].sigla='MAT1620';S.ramos[0].periodo='2026-2';
+   S.modo='claro';aplicarModo();window.pdfCanvasQA=${JSON.stringify(documento)};window.canvasConsultas=[];window.termQA='2026 Segundo Semestre';
+   window.pausarDescargaQA=false;window.archivosQA=[{id:67,nombre:'Programa del curso',tipo:'archivo',modulo:'Programa'},{id:68,nombre:'Guía.pdf',tipo:'pdf',modulo:'Archivos'}];
+   window.Capacitor={...window.Capacitor,Plugins:{...window.Capacitor?.Plugins,GradeHubCanvas:{
+     estado:async()=>{canvasConsultas.push('estado');return {conectado:true,pdfOriginal:true};},
+     get:async args=>{canvasConsultas.push(args);return {data:[{id:42,course_code:'MAT1620-2',term:{name:termQA}}]};},
+     archivosCurso:async args=>{canvasConsultas.push(args);return {data:archivosQA};},
+     leerArchivo:async args=>{canvasConsultas.push(args);if(pausarDescargaQA)await new Promise(r=>window.terminarDescargaQA=r);return {tipo:'pdf',nombre:'Programa Calc II.pdf',base64:pdfCanvasQA};}
+   }}};`);
+ await evaluar("duplicadoQA=true;abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");
+ assert.equal(await evaluar('canvasConsultas.length'),0,'un programa registrado no consulta Canvas');
+ await evaluar("closeModal();duplicadoQA=false;duplicadoSeccionQA=true;abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");
+ assert.equal(await evaluar('canvasConsultas.some(x=>x.curso===42)'),false,'comprueba la sección inferida antes de pedir archivos');
+ await evaluar("closeModal();duplicadoSeccionQA=false;termQA='2026 Primer Semestre';abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('período y sección')");
+ assert.equal(await evaluar('canvasConsultas.some(x=>x.curso===42)'),false,'el período debe coincidir');
+ await evaluar("closeModal();termQA='2026 Segundo Semestre';archivosQA.push({id:69,nombre:'Syllabus B.pdf',tipo:'pdf'});abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("!document.querySelector('[data-programa-opciones-canvas]').hidden");
+ assert.equal(await evaluar('canvasConsultas.some(x=>x.pdfOriginal===true)'),false,'si hay varios candidatos espera la elección');
+ await value('[data-programa-opciones-canvas] select','1','change');
+ await esperar("!!document.querySelector('[data-programa-archivo-detalle]').textContent.match(/Canvas · 1 página/)");
+ assert.equal(await evaluar('cargas.length'),0,'la selección desde Canvas no sube el PDF sola');
+ assert.equal(await evaluar("document.querySelector('[name=seccion]').value"),'2','infiere la sección de la matrícula');
+ await evaluar("closeModal();archivosQA=archivosQA.slice(0,2);canvasConsultas=[];pausarDescargaQA=true;abrirProgramaPdf(S.ramos[0].id)");
+ await esperar("typeof terminarDescargaQA==='function'&&document.querySelector('[data-programa-progreso]').dataset.paso==='descargando'");
+ assert.equal(await evaluar("getComputedStyle(document.querySelector('.programa-pdf-elegir')).display"),'none','la descarga de Canvas también muestra el círculo en lugar del selector');
+ await evaluar('terminarDescargaQA()');
+ await esperar("!document.querySelector('.programa-pdf-form [type=submit]').hidden");
+ assert.match(await text('[data-programa-archivo-detalle]'),/Canvas/);
+ assert.equal(await evaluar('canvasConsultas.filter(x=>x.pdfOriginal===true).length'),1,'si hay coincidencia única adjunta el PDF solo');
+ await delay(300);await captura('canvas-375-claro.png');
+ await evaluar("document.querySelector('.programa-pdf-form').requestSubmit()");
+ await esperar("!!document.querySelector('.programa-pdf-recibo')");
+ assert.equal(await evaluar('cargas.length'),1,'el envío usa el mismo flujo privado');
+ assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_seccion"),2);
+ assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_autoriza_ia"),true);
+ console.log('PASS navegador: pdf.js real, CSP, PDF inválido/escaneo/texto, metadatos, envío y estado, notas intactas, deduplicación, Canvas por período/sección, archivo automático y elección, Admin y motivo, 375/1440 claro/oscuro y texto 200%.');
  }finally{server.close();browser.kill();await delay(300);try{fs.rmSync(perfilTemporal,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{};}})().catch(e=>{console.error(e);process.exitCode=1;});
