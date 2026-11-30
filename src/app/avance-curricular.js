@@ -99,8 +99,15 @@ function ramosHistorialAvance(filas){
 }
 
 let avance={filas:[],bloqueadas:[],omitidos:0};
+let versionLecturaAvance=0;
 
 function avanceCurricularDisponible(){return !esCuentaProfesor()&&!!AVANCE_CURRICULAR[S.tenant];}
+
+function iniciarLecturaAvance(campoVigente){
+  const version=++versionLecturaAvance,cuenta=currentUser?.id,tenant=S.tenant;
+  return ()=>version===versionLecturaAvance&&currentUser?.id===cuenta&&S.tenant===tenant&&
+    campoVigente()&&document.getElementById('modal')?.classList.contains('open');
+}
 
 function openAvanceCurricular(){
   if(!avanceCurricularDisponible())return;
@@ -145,22 +152,19 @@ async function leerAvancePegado(){
       :'No reconocimos el texto. Copia la tabla de la ficha o la página de Seguimiento Curricular.';
     return;
   }
-  await revisarFilasAvance(filas,omitidos,()=>document.getElementById('m-avance-texto')===campo);
+  const vigente=iniciarLecturaAvance(()=>document.getElementById('m-avance-texto')===campo);
+  await revisarFilasAvance(filas,omitidos,vigente);
 }
 
 // Lo comparten el texto pegado y la ficha académica en PDF: completa nombre y
 // créditos desde el catálogo, marca lo que no se puede importar y abre la
-// revisión. `sigueAbierto` evita pintar sobre otra pantalla si la persona
-// cerró el modal, cambió de cuenta o de universidad mientras se cargaba.
-async function revisarFilasAvance(filas,omitidos,sigueAbierto){
-  const boton=document.getElementById('m-avance-leer');
-  const cuenta=currentUser?.id,tenant=S.tenant;
-  if(boton)boton.disabled=true;
+// revisión si todavía corresponde a la última lectura de la hoja.
+async function revisarFilasAvance(filas,omitidos,vigente){
+  if(!vigente())return;
   // El nombre y los créditos oficiales salen del catálogo. Sin él (sin conexión)
   // quedan el nombre leído y créditos en null, igual que un ramo escrito a mano.
   await cargarCursosUC();
-  if(currentUser?.id!==cuenta||S.tenant!==tenant||!sigueAbierto()||
-    !document.getElementById('modal')?.classList.contains('open'))return;
+  if(!vigente())return;
   const actual=semester();
   const conDatos=filas.map(r=>{
     const fila=cursoUcCompleto(null,r.sigla),nombre=(fila&&fila[1])||r.nombre;

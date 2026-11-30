@@ -182,6 +182,9 @@ check('el menú del perfil tiene «Cargar semestres pasados» junto a la calcula
 });
 
 async function probarImportacion(){
+  ctx.currentUser={id:'cuenta-sintetica'};
+  ctx.document.getElementById=id=>id==='m-avance-ficha'?ctx.__inputFicha
+    :id==='modal'?{classList:{contains:c=>c==='open'}}:stub;
   run(`cargarPdfJs=async()=>({});
     lineasDePdf=async()=>__lineasPdf;
     revisarFilasAvance=async filas=>{globalThis.__revisionFicha=filas;};`);
@@ -225,5 +228,52 @@ async function probarImportacion(){
   });
 }
 
-probarImportacion().then(()=>console.log(`\nPASS: ${ok}   FAIL: 0`))
+async function probarLecturasConcurrentes(){
+  const lecturas=new Map(),revisadas=[];
+  const antigua='TST9001\t1\t10\tRamo anterior\t5,0\t1\t2025';
+  const nueva='TST9002\t1\t10\tRamo nuevo\t6,0\t2\t2025';
+  let abierto=true;
+  ctx.__leerPdf=archivo=>new Promise(resolve=>lecturas.set(archivo.name,resolve));
+  ctx.__guardarRevision=filas=>revisadas.push(Array.from(filas,fila=>fila.sigla));
+  ctx.document.getElementById=id=>id==='m-avance-ficha'?ctx.__inputFicha
+    :id==='modal'?{classList:{contains:c=>c==='open'&&abierto}}:stub;
+  run('lineasDePdf=__leerPdf;cargarCursosUC=async()=>{};renderRevisionAvance=()=>__guardarRevision(avance.filas);');
+  const subir=async(nombre,reabrir=false)=>{
+    if(reabrir||!ctx.__inputFicha)ctx.__inputFicha={files:[],value:''};
+    ctx.__inputFicha.files=[{name:nombre,size:100,type:'application/pdf'}];
+    const tarea=run('subirFichaAcademica(__inputFicha)');
+    await new Promise(setImmediate);
+    assert.ok(lecturas.has(nombre),'comenzó la lectura de '+nombre);
+    return {tarea};
+  };
+
+  const anterior=await subir('A.pdf',true);
+  abierto=false;
+  abierto=true;
+  const reciente=await subir('B.pdf',true);
+  lecturas.get('A.pdf')([antigua]);
+  await anterior.tarea;
+  lecturas.get('B.pdf')([nueva]);
+  await reciente.tarea;
+  check('cerrar y reabrir la hoja invalida el PDF de la apertura anterior',()=>{
+    assert.deepEqual(revisadas,[['TST9002']]);
+  });
+
+  const primerArchivo=await subir('C.pdf',true);
+  const reemplazo=await subir('D.pdf');
+  lecturas.get('D.pdf')([nueva]);
+  await reemplazo.tarea;
+  lecturas.get('C.pdf')([antigua]);
+  await primerArchivo.tarea;
+  check('un archivo nuevo invalida una lectura anterior en el mismo selector',()=>{
+    assert.deepEqual(revisadas,[['TST9002'],['TST9002']]);
+  });
+}
+
+const revisarAvanceReal=run('revisarFilasAvance');
+probarImportacion().then(()=>{
+  ctx.__revisarAvanceReal=revisarAvanceReal;
+  run('revisarFilasAvance=__revisarAvanceReal');
+  return probarLecturasConcurrentes();
+}).then(()=>console.log(`\nPASS: ${ok}   FAIL: 0`))
   .catch(error=>{console.error(error);process.exitCode=1;});
