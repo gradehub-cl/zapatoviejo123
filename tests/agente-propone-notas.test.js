@@ -99,6 +99,24 @@ const nota = (ramoRun, cat, slot) => {
   chk('Controles casilla 2 queda en 4,8', nota(a.run, 'c3', 1) === 4.8);
   chk('y no se llenó la casilla 1', nota(a.run, 'c3', 0) === undefined);
 
+  console.log('\n=== Una casilla que ya no existe no reemplaza una nota ===');
+  a = app(fila([{ evaluacion: 'Interrogación 1', valor: 4.8, casilla: 2 }]));
+  await a.ctx.aplicarPropuestaNotas('11111111-2222-3333-4444-555555555555');
+  chk('la nota directa sigue en 6,2', nota(a.run, 'c1') === 6.2);
+  chk('la propuesta sigue pendiente', a.resueltas.length === 0 && a.run('propuestasNotasAgente.length') === 1);
+
+  console.log('\n=== Una evaluación eliminada tampoco consume la propuesta ===');
+  a = app(fila([{ evaluacion: 'Evaluación eliminada', valor: 4.8 }]));
+  await a.ctx.aplicarPropuestaNotas('11111111-2222-3333-4444-555555555555');
+  chk('sin evaluación coincidente la propuesta sigue pendiente', a.resueltas.length === 0 && a.run('propuestasNotasAgente.length') === 1);
+  chk('se informa que la propuesta sigue pendiente', a.toasts.some(t => t.e && /sigue pendiente/.test(t.m)));
+
+  console.log('\n=== Una propuesta mixta aplica las casillas que siguen vigentes ===');
+  a = app(fila([{ evaluacion: 'Interrogación 1', valor: 4.8, casilla: 2 }, { evaluacion: 'Interrogación 2', valor: 5.5, casilla: 1 }]));
+  await a.ctx.aplicarPropuestaNotas('11111111-2222-3333-4444-555555555555');
+  chk('conserva la nota existente y guarda la casilla 1 de la evaluación directa', nota(a.run, 'c1') === 6.2 && nota(a.run, 'c2') === 5.5);
+  chk('informa que guardó una de dos y marca la propuesta aplicada', a.toasts.some(t => t.e && /1 de 2/.test(t.m)) && a.resueltas[0]?.p_accion === 'aplicada');
+
   console.log('\n=== Editar aplica lo editado, no lo propuesto ===');
   a = app(fila([{ evaluacion: 'Interrogación 2', valor: 5.5 }]));
   a.campos['prop-nota-0'] = { value: '4,0' };
