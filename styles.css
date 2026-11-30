@@ -6829,6 +6829,7 @@ html.app-nativa .reglas-ramo footer{font-size:.8125rem;color:var(--fg2);line-hei
 .perfil-username{color:var(--fg);font-weight:500;}
 .amigos-username-estado{min-height:1.4em;margin:0;font-size:.8125rem;color:var(--fg2);}
 .amigos-username-estado.libre{color:var(--primary);}
+.amigos-username-estado.error{color:var(--red);}
 .amigos-buscar{display:flex;gap:8px;margin-bottom:12px;}
 .amigos-buscar .amigos-campo{flex:1;min-width:0;}
 .amigos-encontrado{padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
