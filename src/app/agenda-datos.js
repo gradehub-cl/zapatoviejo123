@@ -45,7 +45,7 @@ function mostRiskyRamo(){
     if(nivelRamo(r,avg)==='good')return; // no está en riesgo
     const needed=notaNecesaria(r);
     if(needed===null)return; // ya evaluado todo
-    if(needed<=1.0)return;   // trivial: le sobra con cualquier nota
+    if(needed<=escalaNotas().min)return;   // trivial: le sobra con cualquier nota
     // Un ramo que ya no se puede aprobar con lo que queda es el que MÁS
     // necesita aparecer. Antes se descartaba, y la tarjeta vacía se leía como
     // "no hay problema" justo para quien peor está.

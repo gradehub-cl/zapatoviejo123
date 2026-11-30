@@ -48,7 +48,7 @@ function medidorRamoAgendaHTML(e){
   if(!Number.isFinite(e.necesita)||!alertaRamoAgendaHTML(e))return '';
   const exigencia=exigenciaNotaNecesaria(e.necesita);
   const imposible=e.necesita>escalaNotas().max+0.05;
-  const cifra=imposible?'—':nfNecesaria(Math.max(1,e.necesita));
+  const cifra=imposible?'—':nfNecesaria(Math.max(escalaNotas().min,e.necesita));
   const lectura=imposible?'Lo pendiente no alcanza para aprobar el ramo':`Necesitas ${cifra} promedio en lo pendiente para aprobar el ramo`;
   return `<div class="ag-need" role="img" aria-label="${esc(lectura)}. ${exigencia.palabra}.">
     <span class="ag-need-context" aria-hidden="true"><strong>En lo pendiente</strong><span>Para llegar al ${notaDeAprobar()}</span></span>
@@ -107,7 +107,7 @@ function referenciaEvaluacionAgenda(e){
     titulo:'No alcanza solo con lo pendiente',
     texto:'Abre el ramo para revisar alternativas y reglas de aprobación.',
   };
-  if(e.necesita<=1.0)return {
+  if(e.necesita<=escalaNotas().min)return {
     titulo:'Tienes margen para aprobar',
     texto:'Incluso un promedio bajo en lo pendiente mantiene el ramo sobre '+notaDeAprobar()+'.',
   };

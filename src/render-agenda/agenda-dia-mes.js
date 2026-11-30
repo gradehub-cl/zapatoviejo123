@@ -81,7 +81,7 @@ function eventoAgendaFilaHTML(e,{conFecha=false}={}){
 function necesitaAgendaHTML(e){
   if(e.estadoAgenda==='con_nota'||!Number.isFinite(e.necesita))return '';
   const imposible=e.necesita>escalaNotas().max+0.05;
-  return `<span class="agenda-dia-nec"><small>${imposible?'Lo pendiente':'Necesitas'}</small><b>${imposible?'No alcanza':nfNecesaria(Math.max(1,e.necesita))}</b><small>${imposible?'para aprobar':'en lo pendiente'}</small></span>`;
+  return `<span class="agenda-dia-nec"><small>${imposible?'Lo pendiente':'Necesitas'}</small><b>${imposible?'No alcanza':nfNecesaria(Math.max(escalaNotas().min,e.necesita))}</b><small>${imposible?'para aprobar':'en lo pendiente'}</small></span>`;
 }
 function filaEvaluacionDiaHTML(e,hora){
   return `<button type="button" class="agenda-dia-fila es-eval" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
