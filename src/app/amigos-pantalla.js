@@ -31,13 +31,34 @@ function amigosVisible(){
 }
 function linkAmigo(username){return `${URL_AMIGOS}?amigo=${encodeURIComponent(username)}`;}
 // Los mensajes del SQL ya están escritos para la persona; solo se les pone mayúscula.
+// Solo se muestra tal cual lo que el SQL escribe para la persona: un `raise
+// exception` (código P0001). Los demás errores de Postgres o PostgREST (llave
+// foránea, duplicado, JWT) son técnicos: antes salían crudos, p. ej. «insert
+// or update on table "usernames" violates foreign key constraint» al elegir
+// username con una sesión de una cuenta que ya no existe.
+const TEXTO_SESION_AMIGOS='Tu sesión ya no es válida. Vuelve a entrar para seguir.';
+function sesionAmigosInvalida(error){
+  if(!error)return false;
+  const code=String(error.code||''),m=String(error.message||'');
+  return /^PGRST30[0-3]$/.test(code)||error.status===401||/jwt|iniciado sesi[oó]n/i.test(m);
+}
 function mensajeErrorAmigos(error){
+  if(sesionAmigosInvalida(error))return TEXTO_SESION_AMIGOS;
+  const code=String(error&&error.code||'');
+  if(code&&code!=='P0001')return 'No se pudo completar. Intenta de nuevo.';
   const m=String(error&&error.message||'').replace(/^.*?exception:\s*/i,'').trim();
-  return m&&m.length<=139&&!/function|relation|permission|column|syntax/i.test(m)?m.charAt(0).toUpperCase()+m.slice(1):'No se pudo conectar. Intenta de nuevo.';
+  return m&&m.length<=139&&!/function|relation|permission|column|syntax|constraint|violates|fetch|network|load failed/i.test(m)?m.charAt(0).toUpperCase()+m.slice(1):'No se pudo conectar. Intenta de nuevo.';
 }
 async function rpcAmigos(nombre,args){
   if(!supabaseClient||!currentUser)throw new Error('hay que haber iniciado sesión');
-  const {data,error}=await supabaseClient.rpc(nombre,args||{});
+  const usuario=currentUser;
+  let {data,error}=await supabaseClient.rpc(nombre,args||{});
+  // Un JWT vencido (la app quedó días abierta) se arregla solo: se refresca
+  // una vez y se reintenta, como rpcAgente.
+  if(error&&sesionAmigosInvalida(error)&&currentUser===usuario){
+    try{await supabaseClient.auth.refreshSession();}catch(e){}
+    if(currentUser===usuario)({data,error}=await supabaseClient.rpc(nombre,args||{}));
+  }
   if(error)throw error;
   return data;
 }
@@ -352,6 +373,7 @@ function pintarElegirUsername(caja){
 function revisarUsername(valor){
   clearTimeout(_usernameTimer);
   const est=document.getElementById('amigos-username-estado'),ok=document.getElementById('amigos-username-ok');
+  if(ok.dataset.reentrar)return;
   const n=String(valor||'').trim().replace(/^@+/,'').toLowerCase();
   ok.disabled=true;est.className='amigos-username-estado';
   if(!n){est.textContent='';return;}
@@ -362,11 +384,29 @@ function revisarUsername(valor){
       const r=await rpcAmigos('amigos_username_disponible',{p_username:n});
       if(document.getElementById('amigos-username')?.value.trim().replace(/^@+/,'').toLowerCase()!==n)return;
       est.textContent=TEXTO_USERNAME[r]||'';est.classList.toggle('libre',r==='disponible');ok.disabled=r!=='disponible';
-    }catch(e){est.textContent=mensajeErrorAmigos(e);}
+    }catch(e){mostrarErrorUsername(e);}
   },350);
 }
+// El error va en rojo (nunca con el verde de «Disponible»). Si la sesión ya no
+// sirve, el botón principal pasa a «Volver a entrar»: una sola acción, la que
+// arregla el problema. La llave foránea de usernames apunta a auth.users, así
+// que un 23503 al fijarlo es una cuenta que ya no existe: también es sesión.
+function sesionUsernameInvalida(e){return sesionAmigosInvalida(e)||String(e&&e.code||'')==='23503';}
+function mostrarErrorUsername(e){
+  const est=document.getElementById('amigos-username-estado'),ok=document.getElementById('amigos-username-ok');
+  const sesion=sesionUsernameInvalida(e);
+  if(est){est.textContent=sesion?TEXTO_SESION_AMIGOS:mensajeErrorAmigos(e);est.className='amigos-username-estado error';}
+  if(!ok)return;
+  if(sesion){ok.textContent='Volver a entrar';ok.dataset.reentrar='1';ok.disabled=false;}
+}
+function volverAEntrarDesdeUsername(){
+  if(typeof closeModal==='function')closeModal();
+  if(typeof signOut==='function')signOut();
+}
 async function guardarUsername(valor){
-  const ok=document.getElementById('amigos-username-ok');if(ok)ok.disabled=true;
+  const ok=document.getElementById('amigos-username-ok');
+  if(ok&&ok.dataset.reentrar){volverAEntrarDesdeUsername();return;}
+  if(ok)ok.disabled=true;
   try{
     const u=await rpcAmigos('fijar_username',{p_username:valor});
     amigosEstadoCache={...(amigosEstadoCache||{}),username:u};
@@ -374,8 +414,8 @@ async function guardarUsername(valor){
     renderAmigos();
     abrirAmigoPendiente();
   }catch(e){
-    const est=document.getElementById('amigos-username-estado');if(est)est.textContent=mensajeErrorAmigos(e);
     if(ok)ok.disabled=false;
+    mostrarErrorUsername(e);
   }
 }
 
@@ -411,7 +451,9 @@ function abrirCambiarUsername(){
   input.addEventListener('input',()=>{if(input.value.trim().replace(/^@+/,'').toLowerCase()===e.username){clearTimeout(_usernameTimer);document.getElementById('amigos-username-estado').textContent='';document.getElementById('amigos-username-ok').disabled=true;}else revisarUsername(input.value);});
   document.getElementById('amigos-username-cambiar').addEventListener('submit',async ev=>{
     ev.preventDefault();
-    const ok=document.getElementById('amigos-username-ok');ok.disabled=true;
+    const ok=document.getElementById('amigos-username-ok');
+    if(ok.dataset.reentrar){volverAEntrarDesdeUsername();return;}
+    ok.disabled=true;
     try{
       const u=await rpcAmigos('fijar_username',{p_username:input.value});
       amigosEstadoCache={...(amigosEstadoCache||{}),username:u,cambiado_at:new Date().toISOString()};
@@ -419,7 +461,7 @@ function abrirCambiarUsername(){
       closeModal();showToast(`Ahora eres @${u}`);
       if(typeof renderPerfil==='function')renderPerfil();
       pintarAmigos();
-    }catch(err){document.getElementById('amigos-username-estado').textContent=mensajeErrorAmigos(err);ok.disabled=false;}
+    }catch(err){ok.disabled=false;mostrarErrorUsername(err);}
   });
   setTimeout(()=>{input.focus();input.select();},60);
 }
