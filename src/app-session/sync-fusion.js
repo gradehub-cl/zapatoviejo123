@@ -157,7 +157,72 @@ function conciliarEdicionesNotasSync(f,b,l,n,clave=''){
   return out;
 }
 
+// La misma evaluación anotada en dos dispositivos antes de que uno viera la
+// nota del otro (issue #1446): cada cliente crea su nota con un id propio y,
+// emparejando solo por id, la fusión guardaba las dos. Una evaluación de nota
+// única quedaba con 2,0 y 5,5 (promedio 3,8) y una casilla fija mostraba la
+// nota más antigua. Antes de fusionar, la nota local de esa evaluación o
+// casilla toma el id de la nota de la nube; así se fusionan como una sola: la
+// calificación se resuelve por fecha de edición (conciliarNotaEditadaSync) y
+// los cambios independientes, como la fecha, se conservan.
+// Solo se empareja lo que no puede ser dos notas: la única nota de una
+// evaluación directa sin casillas, o la nota de la misma casilla. Las listas
+// abiertas suman las notas de ambos lados, como siempre.
+function emparejarNotasSync(base,local,nube){
+  if(!objetoSync(local)||!objetoSync(nube))return {base,local};
+  const lista=v=>Array.isArray(v)?v:[];
+  const conId=a=>lista(a).filter(x=>objetoSync(x)&&typeof x.id==='string');
+  const porId=a=>new Map(conId(a).map(x=>[x.id,x]));
+  const cambios=[];   // [id semestre|'', id ramo, id categoría, id local, id nube]
+  const revisarRamos=(rl,rn,hid)=>{
+    const RN=porId(rn);
+    for(const r of conId(rl)){
+      const r2=RN.get(r.id);if(!r2)continue;
+      const CN=porId(r2.categorias);
+      for(const c of conId(r.categorias)){
+        const c2=CN.get(c.id);if(!c2)continue;
+        const nl=conId(c.notas),nn=conId(c2.notas);
+        const idsL=new Set(nl.map(x=>x.id)),idsN=new Set(nn.map(x=>x.id));
+        const soloL=nl.filter(x=>!idsN.has(x.id)),soloN=nn.filter(x=>!idsL.has(x.id));
+        if(!soloL.length||!soloN.length)continue;
+        const casillas=[c,c2].some(x=>Number.isInteger(x.slots)&&x.slots>1);
+        if(casillas){
+          const enCasilla=(a,s)=>a.filter(x=>x.slot===s);
+          for(const x of soloL){
+            if(!Number.isInteger(x.slot))continue;
+            const l=enCasilla(soloL,x.slot),n=enCasilla(soloN,x.slot);
+            if(l.length===1&&n.length===1)cambios.push([hid,r.id,c.id,x.id,n[0].id]);
+          }
+        }else if(c.directNota===true&&c2.directNota===true&&nl.length===1&&nn.length===1){
+          cambios.push([hid,r.id,c.id,nl[0].id,nn[0].id]);
+        }
+      }
+    }
+  };
+  revisarRamos(local.ramos,nube.ramos,'');
+  const HN=porId(nube.historial);
+  for(const h of conId(local.historial))if(HN.has(h.id))revisarRamos(h.ramos,HN.get(h.id).ramos,h.id);
+  if(!cambios.length)return {base,local};
+  const renombrar=doc=>{
+    if(!objetoSync(doc))return doc;
+    const copia=clonarSync(doc);
+    for(const [hid,rid,cid,de,a] of cambios){
+      const ramos=hid?(porId(copia.historial).get(hid)||{}).ramos:copia.ramos;
+      const cat=porId((porId(ramos).get(rid)||{}).categorias).get(cid);
+      if(!cat)continue;
+      const notas=conId(cat.notas);
+      // En la base solo si el id de la nube no estaba ya: no se crean choques.
+      if(notas.some(x=>x.id===a))continue;
+      const nota=notas.find(x=>x.id===de);
+      if(nota)nota.id=a;
+    }
+    return copia;
+  };
+  return {base:renombrar(base),local:renombrar(local)};
+}
+
 function fusionarSync(base,local,nube){
+  ({base,local}=emparejarNotasSync(base,local,nube));
   const gana=base?'local':'nube';
   const fusion=conciliarEdicionesNotasSync(fusionarValorSync(base||undefined,local,nube,gana),base,local,nube);
   // El tipo de cuenta lo puede corregir el servidor. Una copia vieja del
