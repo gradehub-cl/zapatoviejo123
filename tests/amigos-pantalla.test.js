@@ -155,6 +155,29 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('cambiar el username: el límite de 14 días se dice antes',run(`proximoCambioUsername('2026-11-10T00:00:00Z',new Date('2026-11-20T00:00:00Z'))`)!==null&&run(`proximoCambioUsername('2026-10-01T00:00:00Z',new Date('2026-11-20T00:00:00Z'))`)===null);
   chk('a los 13 días todavía no y a los 15 ya se puede',run(`proximoCambioUsername('2026-11-07T00:00:00Z',new Date('2026-11-20T00:00:00Z'))`)!==null&&run(`proximoCambioUsername('2026-11-05T00:00:00Z',new Date('2026-11-20T00:00:00Z'))`)===null);
   chk('la fecha que se anuncia es 14 días después del último cambio',run(`proximoCambioUsername('2026-11-10T00:00:00Z',new Date('2026-11-20T00:00:00Z')).toISOString()`)==='2026-11-24T00:00:00.000Z');
+
+  console.log('\n=== Elegir username con un error del servidor ===');
+  const fkError=`{message:'insert or update on table "usernames" violates foreign key constraint "usernames_user_id_fkey"',code:'23503'}`;
+  chk('un error técnico de Postgres nunca sale crudo',run(`mensajeErrorAmigos(${fkError})`)==='No se pudo completar. Intenta de nuevo.'
+    &&run(`mensajeErrorAmigos({message:'duplicate key value violates unique constraint "usernames_username_key"',code:'23505'})`)==='No se pudo completar. Intenta de nuevo.'
+    &&run(`mensajeErrorAmigos({message:'TypeError: Failed to fetch',code:''})`)==='No se pudo conectar. Intenta de nuevo.');
+  chk('lo que escribe el SQL para la persona sí se muestra',run(`mensajeErrorAmigos({message:'ese username ya está ocupado',code:'P0001'})`)==='Ese username ya está ocupado');
+  chk('JWT vencido o sin sesión: se pide volver a entrar',run(`mensajeErrorAmigos({message:'JWT expired',code:'PGRST303'})`)===run('TEXTO_SESION_AMIGOS')
+    &&run(`mensajeErrorAmigos({message:'hay que haber iniciado sesión',code:'42501'})`)===run('TEXTO_SESION_AMIGOS'));
+  let rpcsUsername=0,refrescos=0;ctx.contarRpc=()=>++rpcsUsername;ctx.contarRefresco=()=>++refrescos;
+  run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={auth:{refreshSession:async()=>contarRefresco()},rpc:async()=>contarRpc()===1?{data:null,error:{message:'JWT expired',code:'PGRST303'}}:{data:'ana_s',error:null}};`);
+  chk('con el JWT vencido se refresca una vez y se reintenta',await run(`rpcAmigos('fijar_username',{p_username:'ana_s'})`)==='ana_s'&&rpcsUsername===2&&refrescos===1);
+  const estado=el('amigos-username-estado'),boton=el('amigos-username-ok');
+  estado.className='amigos-username-estado libre';boton.textContent='Continuar';boton.disabled=true;
+  run(`supabaseClient={auth:{refreshSession:async()=>({})},rpc:async()=>({data:null,error:${fkError}})};`);
+  await run(`guardarUsername('ana_s')`);
+  chk('cuenta que ya no existe: mensaje legible, en rojo y no en verde',estado.textContent===run('TEXTO_SESION_AMIGOS')&&estado.className==='amigos-username-estado error');
+  chk('el botón principal pasa a «Volver a entrar»',boton.textContent==='Volver a entrar'&&boton.dataset.reentrar==='1'&&boton.disabled===false);
+  let salio=0;ctx.salirPrueba=()=>++salio;run(`signOut=()=>salirPrueba();`);
+  await run(`guardarUsername('ana_s')`);
+  chk('y al tocarlo cierra la sesión para entrar de nuevo',salio===1);
+  boton.dataset={};
+  chk('el error del username tiene su color rojo',/\.amigos-username-estado\.error\{color:var\(--red\);\}/.test(css));
   chk('la app y la base dicen el mismo plazo',run('DIAS_CAMBIO_USERNAME')===14&&/interval '14 days'[\s\S]{0,80}una vez cada 14 días/.test(fs.readFileSync(raiz+'supabase/amigos.sql','utf8')));
   chk('el admin ve una tarjeta por cuenta, con sus denuncias juntas',(()=>{const g=JSON.parse(run(`JSON.stringify(gruposDenunciasUsuarios([{id:1,username:'malo',username_actual:'malo',motivo:'acoso',detalle:'x',created_at:'2026-11-19'},{id:2,username:'malo',username_actual:'malo',motivo:'spam',detalle:null,created_at:'2026-11-18'},{id:3,username:'otro',username_actual:'otro',motivo:'spam',created_at:'2026-11-20'}]))`));
     return g.length===2&&g[0].total===2&&g[0].motivos.join()==='acoso,spam'&&!/user_id|denunciante/.test(JSON.stringify(g));})());
