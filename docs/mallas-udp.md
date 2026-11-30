@@ -85,8 +85,20 @@ Decisiones para revisar:
   ramos y notas no cambian; en Ajustes ve su carrera como la escribió y puede
   elegir su plan.
 
+**Siglas** (2026-11-30): en `SIGLAS_UDP_EXTRA`, una tabla por malla, porque
+los planes comparten nombres con códigos distintos (Química: CBQ1100 en 2026,
+CBQ1000 en 2020). Salen de `programas.tsv`: el código de la página, sin guion,
+cuando el PDF del programa coincide o no imprime código. 40 de 43 en 2026
+(Inglés General I a III no tienen programa) y 37 de 43 en 2020: sin sigla
+quedan Redes de Datos (página CIT-2114, PDF CIT-2100), Electricidad y
+Magnetismo (CBF-1002 / CBM1002), Inglés I (CIG-1012 / CIG1002), Inglés II
+(CIG-1013 / CIG1003), Introducción a la Economía (CII-2100 / CII-2000) y
+Proyecto en TICs II (CIT-3203 / CIT-2303). La sigla se busca con la carrera con
+que se cargó el ramo; sin ella no se adivina el plan.
+
 Pendiente de esta carrera: créditos (los programas los declaran, pero la tabla
-de créditos existe solo para UC y FEN), siglas y pautas. De los 86 programas
+de créditos existe solo para UC y FEN; cambiarían el promedio general), las 6
+siglas en conflicto (la oferta XLS podría zanjarlas) y pautas. De los 86 programas
 leídos, 43 traen el peso de cada evaluación, y solo 11 son de 2026. El detalle
 está en la [PR #1381](https://github.com/gradehub-cl/zapatoviejo123/pull/1381),
 `docs/investigacion/programas-universidades/udp/`.
@@ -95,7 +107,7 @@ está en la [PR #1381](https://github.com/gradehub-cl/zapatoviejo123/pull/1381),
 
 1. Aviso de promedio general aproximado.
 2. Pautas de Derecho por plan (5.3 y 6.0).
-3. Malla de Ciencia de Datos (`eit.udp.cl/asignaturas-2`), y siglas y créditos
-   de Informática y Telecomunicaciones, cuya malla ya está.
+3. Malla de Ciencia de Datos (`eit.udp.cl/asignaturas-2`), y créditos de
+   Informática y Telecomunicaciones, cuya malla y siglas ya están.
 4. Resto de mallas desde los PDF, limpiando la tabla a mano; siglas desde la
    oferta XLS si las trae.
