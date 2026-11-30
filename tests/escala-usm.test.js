@@ -67,6 +67,47 @@ eq('el simulador del semestre topa en 100', run('simGlobalNormaliza(150)'), 100)
 eq('en 0', run('simGlobalNormaliza(-3)'), 0);
 eq('y va en puntos enteros', run('simGlobalNormaliza(62.4)'), 62);
 
+console.log('\n=== USM: «+ Puntos» en la ficha (#1446) ===');
+run(`save=()=>{};animarPromedio=()=>{};renderRamo=()=>{};renderHome=()=>{};showToast=()=>{};track=()=>{};avisoErrorNativo=()=>{};
+  S.ramos=[{id:'p',nombre:'Física',categorias:[{id:'cert',nombre:'Certamen',peso:100,directNota:true,puntajeTotal:100,exigencia:55,notas:[]}]}];currentRamoId='p';`);
+eq('100 de 100 es un 100, no un 7', run("leerNotaEnCategoria('100',S.ramos[0],S.ramos[0].categorias[0]).valor"), 100);
+eq('0 de 100 es un 0', run("leerNotaEnCategoria('0',S.ramos[0],S.ramos[0].categorias[0]).valor"), 0);
+eq('el puntaje de aprobación vale 55', run("leerNotaEnCategoria('55',S.ramos[0],S.ramos[0].categorias[0]).valor"), 55);
+eq('con 60 % de exigencia, 30 de 60 (bajo el corte de 36) vale 45,8', run('notaDesdePuntaje(30,60,60)'), 45.8);
+eq('más puntos que el total no es nota', run("leerNotaEnCategoria('101',S.ramos[0],S.ramos[0].categorias[0]).valor"), NaN);
+run(`(()=>{const c=S.ramos[0].categorias[0],l=leerNotaEnCategoria('100',S.ramos[0],c);setDirectNota(c.id,String(l.valor),l.puntos);})()`);
+eq('y se guarda 100 en la evaluación', run('S.ramos[0].categorias[0].notas[0].valor'), 100);
+eq('con los puntos de los que salió', run('S.ramos[0].categorias[0].notas[0].puntos.obtenido'), 100);
+
+console.log('\n=== USM: widget y Agenda (#1446) ===');
+// 60 en la primera mitad y la segunda pendiente: hacen falta 50.
+const mitades = (a, pa = 50) => `(()=>{const r={id:'w',nombre:'Química',categorias:[{id:'a',nombre:'Primera',peso:${pa},directNota:true,notas:[{id:'an',valor:${a},peso:1}]},{id:'b',nombre:'Segunda',peso:${100 - pa},directNota:true,notas:[]}]};S.ramos=[r];return r;})()`;
+run(`__r=${mitades(60)}`);
+eq('el widget pide 50, no «sola no alcanza»', run("JSON.stringify(notaParaIrConCuatro({ramo:__r,cat:__r.categorias[1],nota:null}))"), '{"nota":"50"}');
+run(`__r=${mitades(5)}`);
+eq('con 5 en la primera, ni un 100 alcanza', run("JSON.stringify(notaParaIrConCuatro({ramo:__r,cat:__r.categorias[1],nota:null}))"), '{"inalcanzable":true}');
+run(`__r=${mitades(70, 90)}`);
+eq('con 70 en el 90 %, cualquier nota aprueba', run("JSON.stringify(notaParaIrConCuatro({ramo:__r,cat:__r.categorias[1],nota:null}))"), '{"margen":true}');
+// 61 en el 90 %: un 0 en el 10 % restante deja 54,9.
+run(`__r=${mitades(61, 90)}`);
+chk('con 61 en el 90 %, Agenda no dice que hay margen', !/margen/.test(run('lecturaDespuesDeNota(__r)')));
+chk('ni la ficha de la evaluación', run("referenciaEvaluacionAgenda({estadoAgenda:'por_venir',pending:true,ramo:__r,necesita:notaNecesaria(__r)}).titulo") !== 'Tienes margen para aprobar');
+eq('pide 1 punto en lo pendiente', run('nfNecesaria(notaNecesaria(__r))'), '1');
+chk('necesitar 80 pesa más que necesitar 20', run('factorAprobar(80)>factorAprobar(20)'));
+cerca('necesitar 55 es neutro, como el 4,0', run('factorAprobar(55)'), 1);
+
+console.log('\n=== USM: simulador (#1446) ===');
+run(`S.ramos=[{id:'s',nombre:'Mecánica',categorias:[{id:'c',nombre:'Certamen',peso:100,directNota:true,notas:[]}]}];currentRamoId='s';simState={};simAusencias={};renderSimuladorResumen=()=>{};`);
+chk('el campo muestra la escala de la cuenta', /placeholder="0–100"/.test(run("simCampoNotaHTML(S.ramos[0],S.ramos[0].categorias[0],null,0,null,false)")));
+const campo = v => `({value:'${v}',dataset:{},closest(){return null},setAttribute(k,x){this[k]=x},removeAttribute(k){delete this[k]}})`;
+run(`__c=${campo('-1')};simNotaAlEscribir('c',null,__c)`);
+chk('−1 no entra como hipótesis', !run('(simState.c||[]).length'));
+chk('y el campo queda marcado', run("__c['aria-invalid']") === 'true');
+run(`simNotaAlSalir('c',null,__c)`);
+eq('al salir no se transforma en otra nota', run('__c.value'), '');
+run(`__c=${campo('72')};simNotaAlEscribir('c',null,__c)`);
+eq('72 entra como 72', run('simState.c[0].valor'), 72);
+
 console.log('\n=== El resto de las universidades no cambia ===');
 for (const t of ['uc', 'fen', 'uandes', 'udd']) {
   run(`S.tenant='${t}'`);
@@ -80,6 +121,11 @@ for (const t of ['uc', 'fen', 'uandes', 'udd']) {
   eq(`${t}: el rango del mensaje`, run('rangoNotasTexto()'), 'entre 1,0 y 7,0');
   eq(`${t}: la necesaria sube a la décima`, run('nfNecesaria(3.80357)'), '3,9');
   eq(`${t}: el simulador topa en 7,0`, run('simGlobalNormaliza(55)'), 7);
+  eq(`${t}: 20 de 50 con 50 % sigue siendo 3,4`, run('notaDesdePuntaje(20,50,50)'), 3.4);
+  eq(`${t}: 50 de 50 sigue siendo 7,0`, run('notaDesdePuntaje(50,50,50)'), 7);
+  cerca(`${t}: necesitar 4,0 sigue neutro`, run('factorAprobar(4)'), 1);
+  cerca(`${t}: necesitar 7,0 sigue al doble`, run('factorAprobar(7)'), 2);
+  chk(`${t}: el simulador sigue en 1,0–7,0`, /placeholder="1,0–7,0( o D\/A\/R)?"/.test(run("simCampoNotaHTML(S.ramos[0],S.ramos[0].categorias[0],null,0,null,false)")));
 }
 run("S.tenant='uc'");
 cerca('uc: con 5,0 y 3,0 falta 3,875 en el último', necesita(5, 3, null), 3.875);

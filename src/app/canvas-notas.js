@@ -13,14 +13,17 @@ const EXIGENCIA_DEFECTO=50;
 // Exigencia en %, entre 1 y 99. Sin dato válido, la de siempre: 50 %.
 function exigenciaValida(v){const e=Number(typeof v==='string'?v.replace('%','').replace(',','.').trim():v);return Number.isFinite(e)&&e>=1&&e<=99?Math.round(e*10)/10:null;}
 function exigenciaRamo(r){return exigenciaValida(r&&r.exigencia)??EXIGENCIA_DEFECTO;}
-// Escala chilena: bajo la exigencia va de 1,0 a 4,0 y desde ahí de 4,0 a 7,0.
-// Se aproxima a la décima (3,95 es 4,0), como la calculadora de gradehub.cl.
+// La fórmula de la calculadora de gradehub.cl (gh_notaDesdePuntaje) con la
+// escala de la cuenta: bajo la exigencia va de la mínima a la de aprobación y
+// desde ahí hasta la máxima. En la escala común, de 1,0 a 4,0 y de 4,0 a 7,0;
+// en la USM, de 0 a 55 y de 55 a 100. Antes estaba escrita para 1 a 7 y un
+// 100 de 100 en la USM se guardaba como 7. Se aproxima a la décima (3,95 es 4,0).
 function notaDesdePuntaje(obtenido,total,exigencia){
   const e=exigenciaValida(exigencia);
   if(e===null||!(total>0)||!Number.isFinite(obtenido)||obtenido<0)return null;
-  const p=Math.min(obtenido,total),corte=total*e/100;
-  const n=p<corte?1+3*p/corte:4+3*(p-corte)/(total-corte);
-  return Math.min(7,Math.max(1,Math.round(n*10+1e-9)/10));
+  const s=escalaNotas();
+  const r=gh_notaDesdePuntaje(Math.min(obtenido,total),total,{exigencia:e/100,nmin:s.min,naprob:s.aprueba,nmax:s.max});
+  return r?Math.min(s.max,Math.max(s.min,r.nota)):null;
 }
 // {valor, crudo} o null si no hay nada que proponer (sin publicar, eximida,
 // aprobado/reprobado o sin nota).
