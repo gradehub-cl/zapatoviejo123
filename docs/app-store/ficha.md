@@ -161,6 +161,35 @@ Recorrido sugerido (la interfaz está en español):
 Sin relación con ninguna universidad.
 ```
 
+### Build 1.0 (11), 30-nov: lleva la versión B y dos funciones nuevas
+
+El build que se arma el 30-nov incluye la versión B (#1166, por decisión de
+Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor
+«Usar mis notas para elegir anuncios» no aparece**. La frase «Ads» de arriba
+describe lo contrario, así que con este build hay que reemplazarla por la de
+abajo antes de enviar. Si se decide enviar con los anuncios elegidos por notas,
+se revierte `aad43205` en `ios`, se rearma el build y vale la frase de arriba.
+
+Reemplazo del párrafo «Ads» y dos párrafos que se agregan después de «Sign in»:
+
+```
+Ads: the app shows ads for private tutoring classes, always labeled "Publicidad · Clase particular" (Spanish for "Ad · Private class"). In this version they appear only in the "Apoyo" tab, a catalog the student opens and searches; it is the same for every student of that university. Grades are not used to choose ads and no classes are recommended on the Home screen. Ads are managed by GradeHub directly with the tutors; the app has no purchases and no payment links. Contacting a tutor opens outside the app (WhatsApp, Instagram or a web link), and the class price shown is what the tutor charges the student for an in-person or one-to-one class.
+
+Syllabus upload: on a course screen, "Subir programa (PDF)" lets a signed-in student send the official course syllabus as a PDF so our team can check the grading scheme. The file is stored privately, reviewed by our team and never shown to other users. It does not contain the student's grades.
+
+Control Center (iOS 18 or later): the "Calculadora de notas" control opens the grade calculator inside the app.
+```
+
+En español, de referencia:
+
+```
+Anuncios: la app muestra anuncios de clases particulares, siempre marcados «Publicidad · Clase particular». En esta versión aparecen solo en la pestaña «Apoyo», un catálogo que la persona abre y busca; es el mismo para todos los estudiantes de esa universidad. Las notas no se usan para elegir anuncios y no se recomiendan clases en Inicio. Los anuncios los gestiona GradeHub directamente con los profesores; la app no tiene compras ni enlaces de pago. El contacto con el profesor se abre fuera de la app (WhatsApp, Instagram o un enlace web), y el precio que se ve es lo que el profesor le cobra al estudiante por una clase presencial o individual.
+
+Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF para que el equipo revise la pauta. El archivo queda guardado en privado, lo revisa el equipo y no se muestra a otras personas. No contiene las notas del estudiante.
+
+Centro de control (iOS 18 o posterior): el control «Calculadora de notas» abre la calculadora dentro de la app.
+```
+
 Antes de cargarla, verificar en el build que se envía: que estén #1161
 (sin compras en la app) y #1163 (interruptor de anuncios por notas), y que
 cada ruta nombrada exista con ese texto en la app.
