@@ -957,9 +957,35 @@ function proximoDestacadoHTML(d,ahora=Date.now()){
         <span class="grupo-destacado-cuando"><b>${esc(falta)}</b>${cuando?` · ${esc(cuando)}`:''}</span>
         <span class="grupo-destacado-titulo">${sala?ICONO_SALA:ICONO_PRUEBA}<span>${esc(titulo)}</span></span>
         ${extra}${FLECHA_GRUPO}</button>
-      ${!sala?`<button type="button" class="btn-primary grupo-destacado-accion" data-amigos="grupo-estudiar" data-id="${id}" data-prueba="${esc(ev.clave)}">Estudiar juntos</button>`:''}
+      ${!sala?`<button type="button" class="btn-primary grupo-destacado-accion" data-amigos="grupo-estudiar" data-id="${id}" data-prueba="${esc(ev.clave)}">Estudiar juntos</button>`:asistenciaSalaHTML(d,ev)}
       ${despues?`<p class="grupo-destacado-despues">Después: ${esc(despues.titulo)} · ${esc(diaCortoGrupo(despues.fecha).toLowerCase())}</p>`:''}
     </div></section>`;
+}
+// ─── «Voy» en la sala (Lucas, 2026-11-30) ───
+// Cada uno dice si va; todos ven quiénes. Tocar otra vez lo mismo lo quita.
+// Quien anotó la sala cuenta como que va, salvo que diga lo contrario.
+function asistenciaSalaHTML(d,ev){
+  if(!Array.isArray(d.asist))return '';
+  const resp=d.asist.filter(a=>a.reserva===ev.id);
+  const mia=resp.find(a=>a.yo),yo=mia?mia.va:(ev.yo?true:null);
+  const van=[...(ev.yo||resp.some(a=>a.username===ev.username)?[]:[{username:ev.username,nombre:ev.nombre,yo:false}]),...resp.filter(a=>a.va&&!a.yo)];
+  if(yo)van.unshift({yo:true});
+  const no=resp.filter(a=>a.va===false&&!a.yo).length;
+  const boton=(va,texto)=>`<button type="button" class="grupo-voy${va?' si':''}" data-amigos="reserva-voy" data-id="${esc(d.id)}" data-reserva="${esc(ev.id)}" data-va="${va}" aria-pressed="${yo===va}">${texto}</button>`;
+  const linea=[van.length?`${van.length===1&&van[0].yo?'Vas tú':'Van '+participantesGrupo(van).replace(/^Tú(?=[ ,])/,'tú')}`:'Nadie ha dicho que va',no?(no===1?'1 no puede':no+' no pueden'):''].filter(Boolean).join(' · ');
+  return `<div class="grupo-voy-fila" role="group" aria-label="¿Vas a la sala?">${boton(true,'Voy')}${boton(false,'No puedo')}</div>
+    <p class="grupo-voy-quienes" aria-live="polite">${esc(linea)}</p>`;
+}
+async function marcarVoy(d,reserva,va){
+  const antes=(d.asist||[]).slice(),mia=antes.find(a=>a.reserva===reserva&&a.yo);
+  const ev=eventosGrupo(d.cal).find(e=>e.id===reserva);
+  const actual=mia?mia.va:(ev?.yo?true:null),nuevo=actual===va?null:va;
+  d.asist=antes.filter(a=>!(a.reserva===reserva&&a.yo));
+  if(nuevo!==null)d.asist.push({reserva,yo:true,va:nuevo});
+  pintarActividadGrupo(d);
+  if(typeof vibrar==='function')vibrar('seleccion');
+  try{await rpcAmigos('marcar_asistencia_reserva',{p_reserva:reserva,p_va:nuevo});}
+  catch(e){if(d===amigosGrupoDetalle){d.asist=antes;pintarActividadGrupo(d);showToast(mensajeErrorAmigos(e),true);}}
 }
 // Lo que llegó desde tu última visita a este grupo. Solo en este teléfono: es
 // una comodidad, no un dato tuyo (no va en gradehub_v1 ni en la nube).
@@ -1389,11 +1415,13 @@ async function cargarActividadGrupo(d){
   const vigente=()=>amigosGrupoDetalle===d&&v===amigosVersion&&currentUser?.id===cuenta;
   try{
     // Novedades: si su SQL no está aplicado, vuelve null y se muestra la agenda de antes.
-    const [filas,cal,nov]=await Promise.all([rpcAmigos('grupo_detalle',{p_grupo:d.id}),
+    // «Voy»: si amigos_grupo_asistencia.sql no está aplicado, vuelve null y no hay botones.
+    const [filas,cal,nov,asist]=await Promise.all([rpcAmigos('grupo_detalle',{p_grupo:d.id}),
       amigosCalendarioDisponible?rpcAmigos('grupo_calendario',{p_grupo:d.id,p_dias:DIAS_CALENDARIO_GRUPO}).catch(()=>null):null,
-      rpcAmigos('grupo_novedades',{p_grupo:d.id}).catch(()=>null)]);
+      rpcAmigos('grupo_novedades',{p_grupo:d.id}).catch(()=>null),
+      amigosCalendarioDisponible?rpcAmigos('grupo_asistencia',{p_grupo:d.id}).catch(()=>null):null]);
     if(!vigente())return;
-    d.filas=filas||[];d.cal=cal;d.nov=Array.isArray(nov)?nov:null;d.error=false;
+    d.filas=filas||[];d.cal=cal;d.nov=Array.isArray(nov)?nov:null;d.asist=Array.isArray(asist)?asist:null;d.error=false;
     recordarVisitaGrupo(d);
     if(amigosGrupoNuevas.get(d.id)?.n){amigosGrupoNuevas.set(d.id,{n:0,ultima:null});pintarInsigniaAmigos();}
     if(Array.isArray(cal))amigosGrupoProximo.set(d.id,proximoGrupoTexto(cal));
@@ -1695,6 +1723,11 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
       if(acc==='grupo-dia')d.franjaFecha=b.dataset.fecha;else d.verAnteriores=true;
       pintarActividadGrupo(d);
       if(acc==='grupo-dia')document.querySelector(`#amigos-body [data-amigos="grupo-dia"][data-fecha="${CSS.escape(b.dataset.fecha)}"]`)?.focus?.({preventScroll:true});
+    }
+    else if(acc==='reserva-voy'){
+      const d=amigosGrupoDetalle;
+      if(d?.id!==id)return;
+      marcarVoy(d,b.dataset.reserva,b.dataset.va==='true');
     }
     else if(acc==='grupo-reserva')abrirReservaGrupo(id,b.dataset.reserva);
     else if(acc==='grupo-prueba')abrirPruebaGrupo(id,b.dataset.prueba);

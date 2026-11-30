@@ -201,4 +201,15 @@ chk('la lista y la pestaña cuentan lo nuevo de cada grupo',()=>{
   assert.equal(run(`textoNovedadCorta(__d)`,x.ultima),'Eli se unió al grupo');
   assert.match(run(`textoNovedadCorta(__d)`,{tipo:'sala',nombre:'Beto',datos:{lugar:'Sala 9',fecha:'2099-03-03',inicio:'12:10'}}),/^Beto anotó Sala 9 para el /);
 });
+chk('«Voy» en la sala: quiénes van, tu respuesta marcada y sin SQL no aparece',()=>{
+  const ev={tipo:'reserva',id:'r1',username:'beto',nombre:'Beto',yo:false};
+  assert.equal(run(`asistenciaSalaHTML({id:'g1',asist:null},__d)`,ev),'','sin amigos_grupo_asistencia.sql no hay botones');
+  const nadie=run(`asistenciaSalaHTML({id:'g1',asist:[]},__d)`,ev);
+  assert.match(nadie,/Van Beto</,'quien anotó la sala cuenta como que va');assert.equal((nadie.match(/aria-pressed="true"/g)||[]).length,0);
+  const h=run(`asistenciaSalaHTML({id:'g1',asist:[{reserva:'r1',yo:true,va:true},{reserva:'r1',username:'carla',nombre:'Carla',va:true},{reserva:'r1',username:'dani',nombre:'Dani',va:false},{reserva:'otra',username:'eli',nombre:'Eli',va:true}]},__d)`,ev);
+  assert.match(h,/data-va="true" aria-pressed="true">Voy</);assert.match(h,/data-va="false" aria-pressed="false">No puedo</);
+  assert.match(h,/Van tú, Beto y Carla · 1 no puede/);assert.ok(!/Eli/.test(h),'solo las respuestas de esta sala');
+  const mia=run(`asistenciaSalaHTML({id:'g1',asist:[]},__d)`,{...ev,yo:true,username:'ana'});
+  assert.match(mia,/Vas tú/);assert.match(mia,/data-va="true" aria-pressed="true"/,'si la anotaste tú, cuentas como que vas');
+});
 console.log(`\nPASS: ${ok}`);

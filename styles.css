@@ -6957,6 +6957,12 @@ html.app-nativa .grupo-identidad>.perfil-flecha{flex:none;color:var(--fg3);}
 /* Lista: lo nuevo de cada grupo, en la fila (como Mensajes). */
 html.app-nativa .grupo-insignia{flex:none;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;line-height:22px;text-align:center;font-variant-numeric:tabular-nums;}
 html.app-nativa .grupo-fila.con-nuevas .amigo-texto>b{font-weight:700;}
+/* «Voy» en la sala: dos botones de 44 pt; el elegido, lleno (2026-11-30). */
+html.app-nativa .grupo-voy-fila{display:flex;gap:8px;margin:0 1rem;}
+html.app-nativa .grupo-voy{flex:1;min-height:44px;border:1px solid var(--border);border-radius:22px;background:var(--bg2);color:var(--fg);font:inherit;font-size:.9375rem;font-weight:650;cursor:pointer;}
+html.app-nativa .grupo-voy[aria-pressed="true"]{border-color:transparent;background:var(--fg);color:var(--bg2);}
+html.app-nativa .grupo-voy.si[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg);}
+html.app-nativa .grupo-voy-quienes{margin:.5rem 1rem .9rem;font-size:.8125rem;color:var(--fg2);}
 /* Invitación a un grupo: el nombre completo y los botones debajo (2026-11-30). */
 html.app-nativa .grupo-invitaciones .amigo-solicitud{flex-wrap:wrap;}
 html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto{flex:1 1 calc(100% - 64px);}
