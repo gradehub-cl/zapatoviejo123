@@ -140,6 +140,16 @@ confirmar Tracking: No. No se revisó esa configuración de producción.
   (`NSPhotoLibraryAddUsageDescription`) → no se declara.
 - Avisos y Actividad en Vivo: locales (`src/app/ios-avisos-pruebas.js`) → no se declaran.
 
+### Programa en PDF (2026-11-30): qué cambia en App Store Connect
+
+Nada nuevo que marcar. El PDF que la persona envía desde la ficha del ramo
+(#1108) queda vinculado a su cuenta y cae en **User Content → Other User
+Content**, App Functionality, que ya está declarado. No hay tracking. El envío
+a un proveedor de IA (#1415) está apagado: sin `PROGRAMAS_IA_*` en Cloudflare
+Pages, `functions/programa-sugerir.js` responde «desactivado» y ningún PDF sale
+de Supabase. **Antes de configurar un proveedor hay que nombrarlo en
+`privacidad.html`** (la política lo promete) y revisar si cambia esta etiqueta.
+
 ### Verificaciones del repo y pendientes antes de enviar
 
 Comprobación de código, **no auditoría del proyecto desplegado**. La definición

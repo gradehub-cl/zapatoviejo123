@@ -13,8 +13,25 @@
 Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
-· versión **1.0**. Último build armado: **8** (25-nov, sobre `ios`); el
-próximo es el **9**.
+· versión **1.0**. Último build subido: **9** (29-nov). El de lanzamiento es el
+**11** (30-nov, sobre `ios`); el 10 (29-nov) quedó reemplazado. El próximo es
+el **12**.
+
+## 0. Lanzamiento (30-nov): lo que falta, en orden
+
+- [ ] **[Martín]** Subir con Transporter
+      `~/Library/Developer/Xcode/Archives/2026-11-30/GradeHub-1.0-11.ipa`.
+- [ ] **[Lucas]** En App Store Connect, elegir el build 11 en la versión 1.0 y
+      reemplazar el párrafo «Ads» de las notas al revisor por el de
+      `ficha.md` («Build 1.0 (11)»): el build lleva la versión B y la nota
+      cargada describe un interruptor que en este build no existe.
+- [ ] **[Lucas/Martín]** Probar el build 11 en un iPhone con TestFlight antes
+      de enviar: entrar con una cuenta existente y comprobar que están sus
+      ramos y notas, poner una nota, «Subir programa (PDF)» con un PDF de
+      prueba, la calculadora y su control del Centro de control, y borrar una
+      cuenta de prueba que tenga un PDF subido.
+- [ ] **[Lucas]** Enviar a revisión con publicación manual.
+- [ ] **[Martín]** Google Play: ver la sección 6.
 
 ## 1. Antes del primer build
 
@@ -57,9 +74,8 @@ próximo es el **9**.
       Desde el Mac de Martín la subida por Xcode falla
       (`Actor/relationships/providerId`, Xcode 27.0): ahí se exporta el `.ipa` y
       se sube con **Transporter**. Así subió la 1.0 (6) el 24-nov.
-- [ ] **[Martín]** Subir con Transporter los builds armados que falten: la
-      1.0 (8) está en `~/Library/Developer/Xcode/Archives/2026-11-25/`. Confirmar
-      en App Store Connect cuál es el último build procesado antes de armar el 9.
+- [ ] **[Martín]** Subir con Transporter el build de lanzamiento (sección 0).
+      La 8 y la 9 ya se subieron (26 y 29-nov).
 - [ ] **[Lucas]** Esperar el procesamiento; con `ITSAppUsesNonExemptEncryption`
       no debería preguntar por cifrado.
 - [x] **[Lucas]** TestFlight → grupo interno (Lucas, Martín) → probar.
@@ -83,10 +99,11 @@ próximo es el **9**.
       clave, URLs de soporte y marketing, notas al revisor (`ficha.md`, en inglés).
 - [x] **[código]** En la app no se compran campañas (3.1.1): #1161.
 - [x] **[código]** Interruptor «Usar mis notas para elegir anuncios» (5.1.2 / 2.5.18): #1163, mergeada.
-- [ ] **[código]** Versión B lista por si rechazan por 2.5.18: anuncios sin notas
-      en la app. Es #1166, en borrador desde el 17-nov: **hay que ponerla al día
-      con `ios` antes de enviar**, para que un rechazo se responda en horas y no
-      en días. Decisión de Lucas (23-nov): se envía con los anuncios por notas.
+- [x] **[código]** Versión B (#1166): anuncios sin notas en la app. Entró a
+      `ios` el 29-nov (#1442) por decisión de Martín, así que el build 11 va
+      **sin** recomendaciones en Inicio; cambia lo decidido por Lucas el 23-nov
+      (enviar con los anuncios por notas). Volver atrás es revertir `aad43205`
+      en `ios` y rearmar. La nota al revisor para este build está en `ficha.md`.
 - [x] **[tras merge]** App Privacy: cargar las etiquetas de `privacidad.md`
       (tracking: No). Lucas las cargó el 23-nov y calzan con
       `PrivacyInfo.xcprivacy` (#1267), según su comentario en #665.
@@ -100,10 +117,9 @@ próximo es el **9**.
       2026» y trae el párrafo «En la app» (#1293) y las filas de Amigos.
 - [ ] **[Lucas]** Cerrar las verificaciones pendientes de `privacidad.md`
       (tablas base creadas desde el Dashboard).
-- [ ] **[código]** La política dice «En la app para iPhone» al explicar que la
-      analítica parte después de iniciar sesión. En Android pasa lo mismo
-      (`analiticaPermitida` pregunta por app nativa): corregir el texto antes de
-      publicar en Play.
+- [x] **[código]** La política ya nombra iPhone y Android al explicar que la
+      analítica parte después de iniciar sesión, y trae la fila del programa en
+      PDF (30-nov).
 - [ ] **[Lucas]** Capturas de 6,9". Sin iPad: la app parte solo en iPhone (#1131).
 - [ ] **[Lucas]** Precio: gratis. **Disponibilidad: todos los países menos los
       27 de la Unión Europea** (decisión de Lucas; evita las obligaciones de
@@ -128,10 +144,8 @@ y solo cuando su SQL está aplicado; sin SQL, la app queda como estaba.
       (Desde la nube no se puede: no hay token y quitar el clic de confirmación
       quedó descartado.) El 26-nov esa consulta da 3 y también existen
       `grupo_calendario` y `registrar_dispositivo`.
-- [ ] **[Martín]** Confirmar que `supabase/amigos_notas.sql` se **reaplicó**
-      después de #1268. Que la función exista no dice si es la versión corregida;
-      con la anterior, dos cuentas sin universidad pueden ver los promedios de la
-      otra.
+- [x] **[Martín]** `supabase/amigos_notas.sql` se reaplicó después de #1268:
+      el 30-nov `amigos_notas()` en producción usa `amigos_misma_u`.
 - [x] **[código]** Pantalla en el panel de admin para las denuncias de usuarios.
 - [ ] **[Lucas]** Avisos push: llave APNs, Push Notifications en el App ID,
       secretos, `supabase functions deploy avisos-push` y el Database Webhook.
