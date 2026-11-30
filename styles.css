@@ -7529,3 +7529,81 @@ button.amigos-cifra:active{opacity:.55;}
 
 .app-nativa #avisos-canvas-inicio,.app-nativa #avisos-canvas-ficha{margin-inline:20px}
 .app-nativa #avisos-canvas-ficha{border-top:1px solid var(--border);padding-top:1rem}
+
+/* ── Liquid Glass (solo app) ─────────────────────────────────────────────
+   Como iOS 26: el vidrio vive en la capa que flota sobre el contenido
+   (barras, botones de barra y la barra de pestañas), nunca en las tarjetas de
+   notas, que siguen opacas para que el semáforo se lea igual
+   (HIG Materials: «Liquid Glass» es para controles y navegación).
+   WebKit no deja deformar lo de atrás (sin filtros SVG en backdrop-filter):
+   se imita con desenfoque, saturación, un borde de luz arriba y sombra suave.
+   Con Reducir transparencia o Aumentar contraste vuelve a ser opaco (abajo). */
+.app-nativa{
+  --vidrio-relleno:color-mix(in srgb,var(--bg2) 62%,transparent);
+  --vidrio-boton:color-mix(in srgb,var(--bg2) 50%,transparent);
+  --vidrio-filtro:blur(24px) saturate(190%);
+  --vidrio-luz:rgba(255,255,255,.75);
+  --vidrio-borde:rgba(0,0,0,.06);
+  --vidrio-sombra:0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06);
+  --vidrio-activo:color-mix(in srgb,var(--fg) 8%,rgba(255,255,255,.55));
+}
+.app-nativa[data-modo="oscuro"]{
+  --vidrio-relleno:color-mix(in srgb,var(--bg2) 58%,transparent);
+  --vidrio-boton:color-mix(in srgb,#fff 9%,transparent);
+  --vidrio-luz:rgba(255,255,255,.2);
+  --vidrio-borde:rgba(255,255,255,.08);
+  --vidrio-sombra:0 10px 32px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3);
+  --vidrio-activo:rgba(255,255,255,.14);
+}
+@media (prefers-color-scheme:dark){
+  .app-nativa:not([data-modo="claro"]){
+    --vidrio-relleno:color-mix(in srgb,var(--bg2) 58%,transparent);
+    --vidrio-boton:color-mix(in srgb,#fff 9%,transparent);
+    --vidrio-luz:rgba(255,255,255,.2);
+    --vidrio-borde:rgba(255,255,255,.08);
+    --vidrio-sombra:0 10px 32px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3);
+    --vidrio-activo:rgba(255,255,255,.14);
+  }
+}
+
+/* Barra de pestañas: cápsula de vidrio con borde de luz y la pestaña activa
+   como una gota más clara. Al tocar, el ícono se hunde apenas. */
+.app-nativa .bottom-nav{border:.5px solid var(--vidrio-borde);background:var(--vidrio-relleno);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);box-shadow:inset 0 1px 0 var(--vidrio-luz),inset 0 -1px 0 rgba(0,0,0,.04),var(--vidrio-sombra);}
+.app-nativa .bottom-nav .nav-item.active,.app-nativa .bottom-nav .nav-item.nav-bajo-dedo{background:var(--vidrio-activo);box-shadow:inset 0 1px 0 var(--vidrio-luz);}
+.app-nativa .bottom-nav .nav-item.active .nav-icon{color:var(--fg);}
+.app-nativa .bottom-nav .nav-icon{transition:transform var(--motion-press) var(--ease-out);}
+.app-nativa .bottom-nav .nav-item:active .nav-icon{transform:scale(.88);}
+
+/* Barra de arriba: sin línea dura. El contenido se funde bajo ella al subir
+   («scroll edge effect» de iOS 26): una sombra del color del fondo, sin
+   degradados nuevos y sin tapar toques. */
+.app-nativa .topbar{position:relative;z-index:6;border-bottom-color:transparent;box-shadow:0 8px 12px 2px var(--bg2);}
+
+/* Botones de barra (volver, más, herramientas, Calendario, Editar): pastillas
+   de vidrio de 44 pt con el mismo borde de luz. */
+.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{background:var(--vidrio-boton);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);border:.5px solid var(--vidrio-borde);box-shadow:inset 0 1px 0 var(--vidrio-luz),0 2px 8px rgba(0,0,0,.06);color:var(--fg);transition:transform var(--motion-press) var(--ease-out);}
+.app-nativa .topbar .topbar-icono{width:44px;height:44px;margin:-10px -6px -10px 0;border-radius:50%;}
+.app-nativa .topbar .icon-btn:active,.app-nativa .topbar .topbar-link:active,.app-nativa .topbar .topbar-icono:active{transform:scale(.94);}
+
+/* Hojas: esquinas como las del iPhone y la barra de la hoja como vidrio sobre
+   lo que pasa por debajo al hacer scroll. */
+.app-nativa .modal-sheet{border-radius:34px 34px 0 0;}
+.app-nativa .hoja-barra{background:color-mix(in srgb,var(--fondo-hoja) 72%,transparent);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);}
+.app-nativa .hoja-cerrar,.app-nativa .hoja-volver{background:var(--vidrio-boton);border:.5px solid var(--vidrio-borde);box-shadow:inset 0 1px 0 var(--vidrio-luz);}
+
+@media (prefers-reduced-motion:reduce){
+  .app-nativa .bottom-nav .nav-icon,.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{transition:none;}
+  .app-nativa .bottom-nav .nav-item:active .nav-icon,.app-nativa .topbar .icon-btn:active,.app-nativa .topbar .topbar-link:active,.app-nativa .topbar .topbar-icono:active{transform:none;}
+}
+@media (prefers-reduced-transparency:reduce){
+  .app-nativa .bottom-nav,.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono,.app-nativa .hoja-barra{backdrop-filter:none;-webkit-backdrop-filter:none;}
+  .app-nativa .bottom-nav{background:var(--bg2);}
+  .app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono,.app-nativa .hoja-cerrar,.app-nativa .hoja-volver{background:var(--muted);}
+  .app-nativa .hoja-barra{background:var(--fondo-hoja);}
+}
+@media (prefers-contrast:more){
+  .app-nativa .bottom-nav,.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono,.app-nativa .hoja-barra{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+  .app-nativa .bottom-nav{background:var(--bg2);border-color:var(--fg3);}
+  .app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{background:var(--muted);border-color:var(--fg3);}
+  .app-nativa .hoja-barra{background:var(--fondo-hoja);}
+}
