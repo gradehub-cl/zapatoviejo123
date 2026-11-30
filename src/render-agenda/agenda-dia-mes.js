@@ -95,11 +95,12 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
   const hoyIso=isoHoyAgenda(ahora),esHoy=fecha===hoyIso;
   const todos=agendaEvents();
   const evs=todos.filter(e=>e.fecha===fecha).map(withPriority);
+  const porRendir=esHoy?evs.filter(e=>estadoEventoAgenda(e,0,ahora)==='por_venir'):evs;
   const clases=bloquesSemanaHorario(S.ramos||[]).get(claveDiaAgenda(fecha))||[];
   const p=partesHorarioChile(ahora),minutoAhora=Number(p.hour)*60+Number(p.minute);
   let html='';
-  if(evs.length){
-    html+=`<h2 class="section-hd-title agenda-dia-seccion">${esHoy?'Se rinde hoy':'Se rinde ese día'}</h2><div class="agenda-dia-pruebas">${evs.map(e=>`<button type="button" class="agenda-dia-prueba" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
+  if(porRendir.length){
+    html+=`<h2 class="section-hd-title agenda-dia-seccion">${esHoy?'Se rinde hoy':'Se rinde ese día'}</h2><div class="agenda-dia-pruebas">${porRendir.map(e=>`<button type="button" class="agenda-dia-prueba" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
       <i aria-hidden="true"></i>
       <span class="agenda-dia-que"><b>${esc(nombreEventoAgenda(e))}</b><span>${esc(e.ramo.nombre)}</span><span>${[horaValidaAgenda(e.hora)?esc(e.hora):'',pesoEventoAgendaTexto(e),e.estadoAgenda==='con_nota'?'ya evaluada':''].filter(Boolean).join(' · ')}</span></span>
       ${necesitaAgendaHTML(e)}</button>`).join('')}</div>`;
@@ -120,8 +121,8 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
     if(linea&&filas.length)partes.push(linea);
     html+=`<h2 class="section-hd-title agenda-dia-seccion">Tu día</h2><div class="agenda-dia-linea">${partes.join('')}${sinHora.map(e=>filaEvaluacionDiaHTML(e,'Sin hora')).join('')}</div>`;
   }else{
-    const proxima=todos.filter(e=>e.fecha>fecha&&e.pending!==false).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0];
-    html+=`<div class="agenda-dia-vacio"><p>Nada agendado ${esHoy?'para hoy':'este día'}.</p>${proxima?`<button type="button" class="agenda-dia-proxima" data-agenda-ir-dia="${esc(proxima.fecha)}">Lo próximo: ${esc(nombreEventoAgenda(proxima))} · ${esc(proxima.ramo.nombre)}, ${esc(nombreFechaAgenda(proxima.fecha).toLowerCase())}</button>`:''}</div>`;
+    const proxima=todos.find(e=>e.fecha>fecha&&estadoEventoAgenda(e,undefined,ahora)==='por_venir');
+    html+=`<div class="agenda-dia-vacio"><p>Nada agendado ${esHoy?'para hoy':'este día'}.</p>${proxima?`<button type="button" class="agenda-dia-proxima" data-agenda-ir-dia="${esc(proxima.fecha)}">Lo próximo: ${esc(nombreEventoAgenda(proxima))} · ${esc(proxima.ramo.nombre)}, ${esc(nombreFechaAgenda(proxima.fecha).toLowerCase())}${horaValidaAgenda(proxima.hora)?' a las '+esc(proxima.hora):''}</button>`:''}</div>`;
   }
   // Lo pendiente (notas por poner, fechas por revisar) solo en hoy: es lo que
   // hay que resolver ahora, no algo de un día cualquiera.

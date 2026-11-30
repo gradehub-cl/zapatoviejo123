@@ -5,10 +5,13 @@ function agendaSinFecha(){
   S.ramos.forEach(r=>{
     const calculo=calculoRamoConCompuertas(r);
     const pendientes=new Set(calculo.res.emptyLeaves.map(n=>n.id));
+    // Un examen eximido que recibe una nota calculada conserva su peso en
+    // la estructura, aunque no haya ninguna nota real que fechar.
+    const eximidos=new Set(calculo.res.eximiciones.filter(e=>e.activa).map(e=>e.examenId));
     (r.categorias||[]).forEach(c=>{
-      if(c.fecha)return;
+      if(c.fecha||eximidos.has(c.id))return;
       const grupo=calculo.estructura.children.find(g=>g.id===c.id);
-      // La estructura ya excluye eximidos y resuelve ausencias justificadas.
+      // La estructura excluye las eximiciones que no asignan nota y resuelve ausencias.
       if(!grupo||!(grupo.weight>0))return;
       const fechadas=new Set((c.notas||[]).filter(n=>n.fecha).map(n=>n.id));
       // Una primera nota no cierra las demás casillas. Tampoco se pide fecha
@@ -108,15 +111,14 @@ function ordenarAgenda(pendientes,orden='recomendado'){
   const criterio=AGENDA_ORDENES.includes(orden)?orden:'recomendado';
   // La hora también es cronología: dos pruebas el mismo día salían por puntaje
   // y "Después" podía apuntar a la de la tarde estando la de la mañana.
-  const cuando=e=>`${e.fecha}T${e.hora||''}`;
   return [...pendientes].sort((a,b)=>{
     if(criterio==='fecha'){
-      const porFecha=cuando(a).localeCompare(cuando(b));
+      const porFecha=compararFechaAgenda(a,b);
       return porFecha||b.score-a.score;
     }
     if(criterio==='peso'){
       const porPeso=(pesoEventoAgenda(b)??-1)-(pesoEventoAgenda(a)??-1);
-      return porPeso||cuando(a).localeCompare(cuando(b))||b.score-a.score;
+      return porPeso||compararFechaAgenda(a,b)||b.score-a.score;
     }
     // Hoy y mañana van primero, en orden de hora (Lucas, 2026-10-22): mañana
     // se rinde igual aunque en el ramo tengas un 7, y el puntaje la dejaba bajo
@@ -125,7 +127,7 @@ function ordenarAgenda(pendientes,orden='recomendado'){
     // pasado mañana manda el puntaje de siempre: cercanía × peso × riesgo.
     const inmediata=e=>e.dias>=0&&e.dias<=1&&!(e.necesita!=null&&e.necesita>escalaNotas().max+0.05);
     if(inmediata(a)!==inmediata(b))return inmediata(a)?-1:1;
-    if(inmediata(a))return cuando(a).localeCompare(cuando(b))||b.score-a.score;
+    if(inmediata(a))return compararFechaAgenda(a,b)||b.score-a.score;
     return b.score-a.score;
   });
 }
