@@ -61,15 +61,31 @@ console.log('\n=== Pantalla del grupo ===');
 run(`S.ramos=__d.yo;currentUser={id:'u'};`,{yo:yo.ramos});
 const filas=[{username:'ana',nombre:'Ana',estado:'miembro',yo:true},{username:'beto',nombre:'Beto',estado:'miembro',ramos:beto.ramos},
   {username:'carla',nombre:'Carla',estado:'miembro',ramos:carla.ramos},{username:'dani',nombre:'Dani',estado:'miembro',ramos:null},{username:'flor',nombre:'Flor',estado:'invitado'}];
-chk('Ahora en la u: quiénes libres, quiénes en clases (hasta cuándo) y el próximo módulo',()=>{
+chk('Ahora: una frase con quién te juntas y hasta cuándo, y cómo está cada uno',()=>{
   const h=run(`ahoraGrupoHTML({id:'g1',filas:__d},new Date('${lunes}'))`,filas);
-  assert.match(h,/Ahora en la u/);
-  assert.match(h,/3 de 4 en la u/,'en la u: libres más en clases, de los integrantes');
-  assert.match(h,/class="grupo-ahora-par"/,'Libres y En clases van mitad y mitad');
-  assert.match(h,/<b>Libres<\/b>[\s\S]*?<small>Tú y Beto<\/small>/);
-  assert.match(h,/<b>En clases<\/b>[\s\S]*?<small>Carla hasta las 11:00<\/small>/);
-  assert.ok(!/Flor|Dani/.test(h),'sin horario o invitado no se cuenta como libre ni en clases');
+  assert.match(h,/<p class="grupo-ahora-etiqueta">Ahora<\/p>/);
+  assert.match(h,/Beto y tú están libres hasta las 12:00/,'sigue la ventana mientras sigan los mismos, aunque se sume Carla a las 11');
+  assert.match(h,/class="grupo-ahora-tarjeta juntos"/);
+  assert.match(h,/<b>Beto<\/b> libre/);assert.match(h,/<b>Carla<\/b> sale 11:00/);assert.match(h,/<b>Dani<\/b> sin horario/);
+  assert.ok(h.indexOf('<b>Beto</b>')<h.indexOf('<b>Carla</b>')&&h.indexOf('<b>Carla</b>')<h.indexOf('<b>Dani</b>'),'libres primero');
+  assert.ok(!/Flor/.test(h),'una invitación pendiente no es del grupo todavía');
   assert.ok(/data-amigos="grupo-miembro"[^>]*data-user="beto"/.test(h)&&!/data-user="ana"/.test(h),'tocar a otro abre su ficha; tú no eres botón');
+  assert.match(h,/Después: <b>[^<]+ 09:30–11:00<\/b> con Beto/,'la próxima vez, otro día (lo de hoy ya está en la frase)');
+});
+chk('la franja del día: una fila por persona, lo libre en común pintado y se lee sin tocar',()=>{
+  const h=run(`franjaGrupoHTML({id:'g1',filas:__d},new Date('${lunes}'))`,filas);
+  assert.match(h,/Cuándo coinciden/);
+  assert.equal((h.match(/class="grupo-franja-fila"/g)||[]).length,3,'Tú, Beto y Carla; Dani no comparte horario');
+  assert.ok(h.indexOf('<b>Tú</b>')<h.indexOf('<b>Beto</b>'),'tú primero');
+  assert.equal((h.match(/class="grupo-franja-juntos"/g)||[]).length,2,'9:30–11:00 Tú y Beto; 11:00–12:00 los tres');
+  assert.match(h,/class="grupo-franja-ahora"/);
+  assert.match(h,/aria-pressed="true">[^<]+</);assert.equal((h.match(/aria-pressed="true"/g)||[]).length,1);
+  assert.match(h,/role="img" aria-label="[^:"]+: libres juntos 09:30 a 11:00, Tú y Beto; 11:00 a 12:00, Tú, Beto y Carla"/);
+  assert.ok(!/reserva-nueva/.test(h),'no abre Anotar sala (Lucas, 2026-11-22)');
+  const otro=run(`sumarDiasAgenda(fechaHorarioChile(Date.parse('${lunes}')),1)`);
+  const m=run(`franjaGrupoHTML({id:'g1',filas:__d,franjaFecha:'${otro}'},new Date('${lunes}'))`,filas);
+  assert.match(m,new RegExp(`data-fecha="${otro}" aria-pressed="true"`));assert.ok(!/grupo-franja-ahora/.test(m),'la raya de ahora solo hoy');
+  assert.equal(run(`franjaGrupoHTML({id:'g1',filas:__d},new Date('${lunes}'))`,[filas[0],filas[3]]),'');
 });
 chk('libre ahora es estar en la u entre clases; el próximo bloque es el siguiente módulo',()=>{
   const mods={1:['08:20','09:30'],2:['09:40','10:50'],3:['11:00','12:10'],4:['12:20','13:30']};
@@ -82,13 +98,6 @@ chk('libre ahora es estar en la u entre clases; el próximo bloque es el siguien
 });
 chk('si nadie más comparte su horario, no aparece',()=>{
   assert.equal(run(`ahoraGrupoHTML({id:'g1',filas:__d})`,[filas[0],filas[3]]),'');
-});
-chk('Libres juntos: cada ventana dice cuándo y con quiénes, sin acción',()=>{
-  const h=run(`libresJuntosHTML({id:'g1',filas:__d},new Date('${lunes}'))`,filas);
-  assert.match(h,/Libres juntos/);assert.match(h,/<b>[^<]+<\/b><span>10:00–11:00<\/span>/);
-  assert.ok(!/data-amigos=|<button/.test(h),'tocar una ventana no abre Anotar sala ni nada');
-  assert.match(h,/Tú, Beto y Carla/);
-  assert.ok(!/anotar una sala<\/span>|Anotar sala</.test(h),'«Anotar sala» se ve una sola vez, en Lo que viene');
 });
 chk('Estudiar juntos solo en una prueba compartida contigo',()=>{
   const cal=[{tipo:'prueba',username:'ana',nombre:'Ana',yo:true,fecha:'2099-02-10',inicio:'18:30',titulo:'Prueba 2',detalle:'SYN1'},
@@ -108,11 +117,18 @@ chk('Anotar sala acepta día y horas, y los valida',()=>{
   assert.match(f,/abrirReservaNueva\(id,\{fecha:b\.dataset\.fecha,inicio:b\.dataset\.inicio,fin:b\.dataset\.fin\}\)/);
 });
 
-chk('sin nadie en la u, una sola línea en vez de tres «Nadie ahora»',()=>{
+chk('sin nadie libre ahora, la frase dice la próxima vez que coinciden',()=>{
   const noche=new Date(new Date(lunes).getTime()+11*3600e3).toISOString();
   const h=run(`ahoraGrupoHTML({id:'g1',filas:__d},new Date('${noche}'))`,filas);
-  assert.match(h,/Nadie del grupo está en la u ahora/);
-  assert.ok(!/Nadie ahora|grupo-ahora-par|de 4 en la u/.test(h));
+  assert.match(h,/Próximo libre juntos/);assert.match(h,/grupo-ahora-frase">[^<]+ 09:30–11:00 con Beto</);
+  assert.ok(!/class="grupo-ahora-tarjeta juntos"/.test(h));
+  assert.match(h,/<b>Beto<\/b> ya se fue/);
+});
+chk('alguien libre mientras tú estás en clases',()=>{
+  const ocho=new Date(new Date(lunes).getTime()-90*6e4).toISOString();// 8:30, Ana en clases
+  const conLibre=[...filas.slice(0,2),{username:'eli',nombre:'Eli',estado:'miembro',ramos:[ramo('SYN3',[[L,'08:00','08:20'],[L,'10:00','11:00']])]}];
+  const h=run(`ahoraGrupoHTML({id:'g1',filas:__d},new Date('${ocho}'))`,conLibre);
+  assert.match(h,/Eli está libre ahora/);assert.match(h,/Tú sales de clases a las 09:30/);
 });
 chk('Lo próximo: la sala o la prueba compartida contigo, con cuánto falta; lo que ya terminó no',()=>{
   const ahora=Date.parse(lunes);
@@ -141,7 +157,7 @@ chk('el hilo: sala con código, fecha con «Ponerla» si la tienes y quién entr
     {id:'e2',tipo:'sala',username:'beto',nombre:'Beto',yo:false,creado:new Date().toISOString(),datos:{reserva:'r9',lugar:'Sala 9',fecha:'2099-03-03',inicio:'12:10',fin:'14:00',codigo:'4821'}},
     {id:'e3',tipo:'fecha',username:'dani',nombre:'Dani',yo:false,creado:new Date().toISOString(),datos:{ramo:'Otro',sigla:'SYN777',nombre:'Control 4',fecha:'2099-03-05',hora:null}},
     {id:'e4',tipo:'union',username:'dani',nombre:'Dani',yo:false,creado:new Date().toISOString(),datos:{}}];
-  const h=run(`novedadesGrupoHTML({id:'g1',nov:__d})`,nov);
+  const h=run(`novedadesGrupoHTML({id:'g1',nov:__d,verAnteriores:true})`,nov);
   assert.match(h,/Fecha nueva · Beto/);assert.match(h,/Sala reservada · Beto/);assert.equal((h.match(/data-amigos="grupo-ponerla"/g)||[]).length,1,'solo donde tienes la evaluación');
   assert.match(h,/Código <b>4821<\/b>/);assert.match(h,/Nuevo en el grupo<\/small><b>Dani<\/b>/);
   run(`S.ramos[0].categorias[0].fecha='2099-03-04';S.ramos[0].categorias[0].hora='18:30';`);
@@ -159,7 +175,30 @@ chk('«Nuevo» marca lo que llegó desde tu última visita, no lo tuyo ni la pri
     {id:'c',tipo:'union',username:'ana',nombre:'Ana',yo:true,creado:t(1),datos:{}}];
   const h=run(`novedadesGrupoHTML({id:'g1',nov:__d,vistoAntes:'${t(10)}'})`,nov);
   assert.equal((h.match(/grupo-nuevo-raya/g)||[]).length,1);
-  assert.ok(h.indexOf('grupo-nuevo-raya')<h.indexOf('<b>Eli</b>')&&h.indexOf('grupo-nuevo-raya')>h.indexOf('<b>Dani</b>'));
+  assert.ok(h.indexOf('grupo-nuevo-raya')<h.indexOf('<b>Eli</b>'));
+  assert.ok(!/<b>Dani<\/b>/.test(h)&&/data-amigos="grupo-anteriores"[^>]*>Ver 2 anteriores/.test(h),'lo ya visto queda detrás de «Ver anteriores»');
+  const todo=run(`novedadesGrupoHTML({id:'g1',nov:__d,vistoAntes:'${t(10)}',verAnteriores:true})`,nov);
+  assert.match(todo,/<b>Dani<\/b>/);assert.ok(!/grupo-anteriores/.test(todo));
   assert.ok(!/grupo-nuevo-raya/.test(run(`novedadesGrupoHTML({id:'g1',nov:__d,vistoAntes:null})`,nov)),'la primera visita no marca todo como nuevo');
+});
+chk('lo que ya pasó sale del hilo; lo vigente queda aunque ya lo hayas visto',()=>{
+  const ahora=Date.parse(lunes),hoy=run(`fechaHorarioChile(${ahora})`),ayer=run(`sumarDiasAgenda('${hoy}',-1)`),manana=run(`sumarDiasAgenda('${hoy}',1)`);
+  const c=new Date(ahora-3600e3).toISOString();
+  assert.equal(run(`novedadVigente(__d,${ahora})`,{tipo:'sala',creado:c,datos:{fecha:ayer,inicio:'10:00',fin:'12:00'}}),false);
+  assert.equal(run(`novedadVigente(__d,${ahora})`,{tipo:'sala',creado:c,datos:{fecha:hoy,inicio:'08:00',fin:'09:00'}}),false,'la sala de hoy que ya terminó');
+  assert.equal(run(`novedadVigente(__d,${ahora})`,{tipo:'sala',creado:c,datos:{fecha:manana,inicio:'15:00',fin:'17:00'}}),true);
+  assert.equal(run(`novedadVigente(__d,${ahora})`,{tipo:'fecha',creado:c,datos:{fecha:hoy}}),true,'la prueba de hoy sigue');
+  assert.equal(run(`novedadVigente(__d,${ahora})`,{tipo:'union',creado:new Date(ahora-8*864e5).toISOString(),datos:{}}),false);
+  const sinNada=run(`novedadesGrupoHTML({id:'g1',nov:__d},${ahora})`,[{id:'x',tipo:'sala',creado:c,datos:{fecha:ayer,fin:'12:00'}}]);
+  assert.match(sinNada,/Todavía no hay novedades/);
+});
+chk('la lista y la pestaña cuentan lo nuevo de cada grupo',()=>{
+  const t=h=>new Date(Date.now()-h*3600e3).toISOString();
+  const nov=[{id:'b',tipo:'union',username:'eli',nombre:'Eli Soto',creado:t(2),datos:{}},{id:'c',tipo:'union',username:'ana',nombre:'Ana',yo:true,creado:t(1),datos:{}},
+    {id:'a',tipo:'union',username:'dani',nombre:'Dani',creado:t(100),datos:{}}];
+  const x=run(`nuevasDeGrupo('g1',__d)`,nov);
+  assert.equal(x.n,1,'sin visita guardada: lo de otros de los últimos tres días, nunca lo tuyo');
+  assert.equal(run(`textoNovedadCorta(__d)`,x.ultima),'Eli se unió al grupo');
+  assert.match(run(`textoNovedadCorta(__d)`,{tipo:'sala',nombre:'Beto',datos:{lugar:'Sala 9',fecha:'2099-03-03',inicio:'12:10'}}),/^Beto anotó Sala 9 para el /);
 });
 console.log(`\nPASS: ${ok}`);

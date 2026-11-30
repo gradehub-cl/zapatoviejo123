@@ -77,7 +77,7 @@ function olvidarAmigos(){
   borrarAmigosWidget();
   amigosVersion++;amigosDisponibleCache=false;amigosEstadoCache=null;amigosListaCache=null;amigosHorariosCache=new Map();
   amigosGruposDisponible=false;amigosGruposCache=null;amigosNotasDisponible=false;amigosNotasComparte=false;amigosNotasCache=new Map();
-  amigosGrupoDetalle=null;amigosGrupoProximo=new Map();
+  amigosGrupoDetalle=null;amigosGrupoProximo=new Map();amigosGrupoNuevas=new Map();
   _notasPublicadas=null;clearTimeout(_notasTimer);
   amigosCalendarioDisponible=false;amigosPruebasComparte=false;_pruebasPublicadas=null;amigosAvisosDisponible=false;
   _amigosFirma=null;if(_amigosTimer)clearInterval(_amigosTimer);_amigosTimer=null;
@@ -124,12 +124,12 @@ function pendientesAmigos(){
 // El número de solicitudes, sobre el ícono de la pestaña (HIG: Tab bars, badges).
 function pintarInsigniaAmigos(){
   const btn=typeof document!=='undefined'&&document.getElementById('nav-amigos');if(!btn)return;
-  const n=pendientesAmigos();
+  const n=pendientesAmigos()+totalNuevasGrupos();
   let marca=btn.querySelector('.nav-insignia');
   if(!n){if(marca)marca.remove();btn.setAttribute('aria-label','Amigos');return;}
   if(!marca){marca=document.createElement('span');marca.className='nav-insignia';marca.setAttribute('aria-hidden','true');btn.querySelector('.nav-icon').appendChild(marca);}
   marca.textContent=n>9?'9+':String(n);
-  btn.setAttribute('aria-label',`Amigos, ${n} ${n===1?'pendiente':'pendientes'}`);
+  btn.setAttribute('aria-label',`Amigos, ${n} ${n===1?'novedad':'novedades'}`);
 }
 
 // ─── Widget «Hoy en la u» (app iOS) ───
@@ -805,66 +805,126 @@ function participantesGrupo(personas){
   const nombres=[...personas].sort((a,b)=>Number(!!b.yo)-Number(!!a.yo)||quienGrupo(a).localeCompare(quienGrupo(b),'es')).map(quienGrupo);
   return listaNombres(nombres.length>3?[...nombres.slice(0,3),`${nombres.length-3} más`]:nombres);
 }
-// ─── Lo de ahora en el grupo (Lucas, 2026-11-22) ───
-// Lo que sirve para juntarse va arriba: quién está en la u y cuándo coinciden
-// libres. Solo con horarios (nunca ubicación), y lo tuyo sale de tus ramos.
 function personasGrupo(d){
   return (d?.filas||[]).filter(f=>f.estado==='miembro').map(f=>({clave:f.username,yo:!!f.yo,nombre:f.nombre,username:f.username,
     ramos:f.yo?S.ramos:(f.ramos?normalizarRamosAmigo(f.ramos):null)}));
-}
-function ahoraGrupoHTML(d,ahora=new Date()){
-  const personas=personasGrupo(d);
-  // Si nadie más comparte horario, no hay nada que responder todavía.
-  if(!personas.some(p=>!p.yo&&(p.ramos||[]).some(r=>copiarHorario(r.horario).length)))return '';
-  const r=libresAhoraYProximo(personas,ahora,typeof MODULOS_HORARIO_POR_TENANT!=='undefined'?MODULOS_HORARIO_POR_TENANT[S.tenant]||null:null);
-  const caras=claves=>{
-    const gente=personas.filter(p=>claves.includes(p.clave)).sort((x,y)=>Number(y.yo)-Number(x.yo));
-    const resto=Math.max(0,gente.length-4);
-    return `<span class="grupo-caras-fila">${gente.slice(0,4).map(p=>p.yo
-      ?`<span class="amigo-avatar" aria-hidden="true">${inicialAmigo(p)}</span>`
-      :`<button type="button" class="amigo-avatar" data-amigos="grupo-miembro" data-id="${esc(d.id)}" data-user="${esc(p.username)}" aria-label="Ver la ficha de ${esc(nombreAmigo(p))}">${inicialAmigo(p)}</button>`).join('')}${resto?`<span class="grupo-caras-mas" aria-hidden="true">+${resto}</span>`:''}</span>`;
-  };
-  const fila=(titulo,detalle,claves,vacio)=>`<li class="grupo-ahora-fila"><span class="grupo-ahora-texto"><b>${esc(titulo)}</b>
-      <small>${esc(claves.length?participantesGrupo(personas.filter(p=>claves.includes(p.clave))):vacio)}${detalle?` · ${esc(detalle)}`:''}</small></span>${claves.length?caras(claves):''}</li>`;
-  const filas=[];
-  // En clases, con la hora en que salen: así se sabe cuándo se suman.
-  const enClase=personas.map(p=>({p,e:p.ramos?estadoAhoraAmigo(p.ramos,ahora):null})).filter(x=>x.e?.estado==='clase').sort((x,y)=>x.e.hasta.localeCompare(y.e.hasta));
-  // «2 de 4 en la u»: libres entre clases más los que están en clases.
-  const enLaU=new Set([...r.ahora,...enClase.map(x=>x.p.clave)]).size;
-  // Sin nadie en la u, una sola línea: tres «Nadie ahora» no dicen nada (2026-11-27).
-  if(!enLaU){
-    const p=r.hayJornada&&r.proximo?.claves.length?r.proximo:null;
-    filas.push(`<li class="grupo-ahora-fila"><span class="grupo-ahora-texto"><b>${r.hayJornada?'Nadie del grupo está en la u ahora':'Hoy nadie del grupo tiene clases'}</b>${p?`<small>${esc(participantesGrupo(personas.filter(x=>p.claves.includes(x.clave))))} libres desde las ${esc(p.inicio)}</small>`:''}</span></li>`);
-  }else{
-    // Libres y En clases, mitad y mitad (Lucas, 2026-11-22).
-    const celda=(titulo,claves,texto)=>`<div class="grupo-ahora-celda"><b>${esc(titulo)}</b>${claves.length?caras(claves):''}<small>${esc(texto)}</small></div>`;
-    filas.push(`<li class="grupo-ahora-par">
-      ${celda('Libres',r.ahora,r.ahora.length?participantesGrupo(personas.filter(p=>r.ahora.includes(p.clave))):'Nadie ahora')}
-      ${celda('En clases',enClase.map(x=>x.p.clave),enClase.length?listaNombres(enClase.map(({p,e})=>`${quienGrupo(p)} hasta las ${e.hasta}`)):'Nadie ahora')}</li>`);
-    if(r.proximo)filas.push(fila(r.proximo.modulo?`Próximo módulo · ${r.proximo.inicio}–${r.proximo.fin}`:`Próxima hora · ${r.proximo.inicio}–${r.proximo.fin}`,'',r.proximo.claves,'Nadie libre en ese bloque'));
-  }
-  return `<section class="grupo-ahora" aria-labelledby="grupo-ahora-titulo">
-    <div class="grupo-seccion-titulo"><h2 id="grupo-ahora-titulo">Ahora en la u</h2>${enLaU?`<span>${enLaU} de ${personas.length} en la u</span>`:''}</div>
-    <ul class="grupo-libres grupo-ahora-lista">${filas.join('')}</ul></section>`;
 }
 // «Hoy», «Mañana» o «Lunes 24»: corto, para leer de un vistazo.
 function diaCortoGrupo(fecha){
   const e=etiquetaDiaCalendario(fecha);
   return e==='Hoy'||e==='Mañana'?e:e.replace(/,.*$/,'')+' '+Number(fecha.slice(8,10));
 }
-function libresJuntosHTML(d,ahora=new Date()){
+// ─── Lo de ahora en el grupo (rediseño 2026-11-30, propuesta A + franja) ───
+// Al entrar se responde una sola pregunta, en una frase: «¿con quién me junto
+// y hasta cuándo?». Debajo, cómo está cada uno (toca para ver su ficha) y la
+// franja del día con lo libre en común pintado. Solo horarios, nunca ubicación.
+const conHorarioGrupo=p=>!!(p&&(p.ramos||[]).some(r=>copiarHorario(r.horario).length));
+const minutoChile=ms=>{const p=partesHorarioChile(ms);return +p.hour*60+ +p.minute;};
+// La ventana libre que contiene este minuto, con quienes están en ella, y
+// hasta cuándo siguen juntos esos mismos (aunque después se sume alguien).
+function libresJuntosAhora(personas,ahora=new Date()){
+  const ms=new Date(ahora).getTime(),min=minutoChile(ms);
+  const v=libresJuntosDia(personas,diaAmigoChile(ms),{minimo:0,desde:min});
+  if(!v.length||minutosAmigo(v[0].inicio)!==min)return null;
+  const claves=v[0].claves;let fin=v[0].fin;
+  for(const w of v.slice(1)){if(w.inicio!==fin||!claves.every(c=>w.claves.includes(c)))break;fin=w.fin;}
+  return minutosAmigo(fin)-min>=15?{inicio:v[0].inicio,fin,claves}:null;
+}
+// «Hoy 11:00–12:20», «Mañana 09:40–10:50», «Jueves 3 13:30–14:20».
+const cuandoVentanaGrupo=v=>`${diaCortoGrupo(v.fecha)} ${v.inicio}–${v.fin}`;
+// Cómo está cada uno ahora, en una ficha corta. Libre primero.
+const ORDEN_CHIP_GRUPO={libre:0,clase:1,termino:2,sinclases:3,sinhorario:4};
+function chipPersonaGrupo(d,p,ahora){
+  const e=p.ramos?estadoAhoraAmigo(p.ramos,ahora):{estado:'sinhorario'};
+  const texto=e.estado==='libre'?'libre':e.estado==='clase'?`sale ${e.hasta}`:e.estado==='termino'?'ya se fue':e.estado==='sinclases'?'no viene hoy':'sin horario';
+  const largo=e.estado==='libre'?'libre ahora':e.estado==='clase'?`en clases hasta las ${e.hasta}`:e.estado==='termino'?'terminó sus clases de hoy':e.estado==='sinclases'?'no tiene clases hoy':'no comparte horario';
+  return {e,html:`<li><button type="button" class="grupo-chip${e.estado==='libre'?' libre':''}" data-amigos="grupo-miembro" data-id="${esc(d.id)}" data-user="${esc(p.username)}" aria-label="${esc(nombreAmigo(p))}, ${esc(largo)}">
+    <span class="amigo-avatar" aria-hidden="true">${inicialAmigo(p)}</span><span><b>${esc(quienGrupo(p))}</b> ${esc(texto)}</span></button></li>`};
+}
+function ahoraGrupoHTML(d,ahora=new Date()){
   const personas=personasGrupo(d);
-  const conHorario=personas.filter(p=>(p.ramos||[]).some(r=>copiarHorario(r.horario).length));
-  if(!(conHorario.length>=2))return '';
-  const yoSinHorario=!personas.some(p=>p.yo&&conHorario.includes(p));
-  const ventanas=proximasLibresJuntos(personas,ahora,{cuantas:2});
+  // Si nadie más comparte horario, no hay nada que responder todavía.
+  if(!personas.some(p=>!p.yo&&conHorarioGrupo(p)))return '';
+  const yo=personas.find(p=>p.yo),conmigo=conHorarioGrupo(yo);
+  const nombres=claves=>listaNombres(personas.filter(p=>claves.includes(p.clave)&&!p.yo).map(quienGrupo));
+  const juntos=libresJuntosAhora(personas,ahora);
+  const proximas=proximasLibresJuntos(personas,ahora,{cuantas:3});
+  const despues=proximas.find(v=>!juntos||v.fecha!==fechaHorarioChile(new Date(ahora).getTime())||minutosAmigo(v.inicio)>=minutosAmigo(juntos.fin));
+  let etiqueta='Ahora',frase,detalle='';
+  if(juntos){
+    const otros=juntos.claves.filter(c=>c!==yo?.clave);
+    frase=juntos.claves.includes(yo?.clave)
+      ?`${nombres(otros)} y tú están libres hasta las ${juntos.fin}`
+      :`${nombres(juntos.claves)} están libres juntos hasta las ${juntos.fin}`;
+  }else{
+    const libres=libresAhoraYProximo(personas,ahora,null).ahora.filter(c=>c!==yo?.clave);
+    const mio=conmigo?estadoAhoraAmigo(yo.ramos,ahora):null;
+    if(libres.length){
+      frase=`${nombres(libres)} ${libres.length===1?'está libre':'están libres'} ahora`;
+      if(mio?.estado==='clase')detalle=`Tú sales de clases a las ${mio.hasta}`;
+    }else if(despues){
+      etiqueta='Próximo libre juntos';
+      frase=`${cuandoVentanaGrupo(despues)} con ${nombres(despues.claves)}`;
+    }else{
+      etiqueta='Esta semana';
+      frase='No coinciden libres en la u';
+      if(!conmigo)detalle='Agrega tu horario para ver cuándo te juntas tú.';
+    }
+  }
+  const sigue=juntos||etiqueta==='Ahora'?despues:proximas.find(v=>v!==despues);
+  const chips=personas.filter(p=>!p.yo).map(p=>({p,...chipPersonaGrupo(d,p,ahora)}))
+    .sort((x,y)=>(ORDEN_CHIP_GRUPO[x.e.estado]??9)-(ORDEN_CHIP_GRUPO[y.e.estado]??9)||quienGrupo(x.p).localeCompare(quienGrupo(y.p),'es'));
+  return `<section class="grupo-ahora" aria-labelledby="grupo-ahora-titulo">
+    <div class="grupo-ahora-tarjeta${juntos?' juntos':''}">
+      <p class="grupo-ahora-etiqueta">${esc(etiqueta)}</p>
+      <h2 id="grupo-ahora-titulo" class="grupo-ahora-frase">${esc(frase)}</h2>
+      ${detalle?`<p class="grupo-ahora-detalle">${esc(detalle)}</p>`:''}
+      <ul class="grupo-chips" aria-label="Cómo está cada uno">${chips.slice(0,8).map(x=>x.html).join('')}</ul>
+      ${sigue?`<p class="grupo-ahora-despues">${ICONO_RELOJ}<span>Después: <b>${esc(cuandoVentanaGrupo(sigue))}</b> con ${esc(nombres(sigue.claves)||'el grupo')}</span></p>`:''}
+    </div>
+  </section>`;
+}
+const ICONO_RELOJ='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+// ─── La franja del día (propuesta C, 2026-11-30) ───
+// Una fila por persona con sus clases; lo libre en común, pintado de arriba
+// abajo. Se lee, no se toca (Lucas, 2026-11-22: «Libres juntos se lee»).
+// Días: los próximos con clases de alguien, para cambiar con un toque.
+function diasFranjaGrupo(personas,ahora=new Date(),cuantos=5){
+  const hoy=fechaHorarioChile(new Date(ahora).getTime()),out=[];
+  for(let i=0;i<14&&out.length<cuantos;i++){
+    const f=sumarDiasAgenda(hoy,i),dia=diaDeFechaAmigo(f);
+    if(personas.some(p=>tramosOcupados(p.ramos,dia).length))out.push(f);
+  }
+  return out;
+}
+function franjaGrupoHTML(d,ahora=new Date()){
+  const personas=personasGrupo(d).filter(conHorarioGrupo).sort((x,y)=>Number(y.yo)-Number(x.yo)||quienGrupo(x).localeCompare(quienGrupo(y),'es'));
+  if(personas.length<2)return '';
+  const dias=diasFranjaGrupo(personas,ahora);
+  if(!dias.length)return '';
+  const fecha=dias.includes(d.franjaFecha)?d.franjaFecha:dias[0],dia=diaDeFechaAmigo(fecha);
+  const filas=personas.map(p=>({p,t:tramosOcupados(p.ramos,dia)}));
+  const todos=filas.flatMap(f=>f.t);
+  const a=Math.min(8*60,...todos.map(t=>Math.floor(t[0]/60)*60)),b=Math.max(18*60,...todos.map(t=>Math.ceil(t[1]/60)*60));
+  const pos=m=>((Math.min(Math.max(m,a),b)-a)/(b-a)*100).toFixed(2)+'%',ancho=(i,f)=>((Math.min(f,b)-Math.max(i,a))/(b-a)*100).toFixed(2)+'%';
+  const juntos=libresJuntosDia(personas,dia,{minimo:30});
+  const ms=new Date(ahora).getTime(),esHoy=fecha===fechaHorarioChile(ms),min=minutoChile(ms);
   const quienes=v=>participantesGrupo(personas.filter(p=>v.claves.includes(p.clave)));
-  const cuerpo=ventanas.length?`<ul class="grupo-libres">${ventanas.map(v=>`<li class="grupo-libre">
-      <span class="grupo-libre-cuando"><b>${esc(diaCortoGrupo(v.fecha))}</b><span>${esc(v.inicio)}–${esc(v.fin)}</span></span>
-      <span class="grupo-libre-quienes">${esc(quienes(v))}</span></li>`).join('')}</ul>`
-    :`<p class="grupo-nota">Esta semana no coinciden libres en la u. ${yoSinHorario?'Agrega tu horario para ver cuándo te juntas tú.':''}</p>`;
-  return `<section class="grupo-libres-seccion" aria-labelledby="grupo-libres-titulo">
-    <div class="grupo-seccion-titulo"><h2 id="grupo-libres-titulo">Libres juntos</h2></div>${cuerpo}</section>`;
+  const resumen=juntos.length?juntos.map(v=>`${v.inicio} a ${v.fin}, ${quienes(v)}`).join('; '):'sin libres en común';
+  const horas=[];for(let h=a;h<=b;h+=120)horas.push(h);
+  const etiqueta=f=>{const e=diaCortoGrupo(f);return e==='Hoy'||e==='Mañana'?e:e.replace(/^(\S{3})\S*/,'$1');};
+  return `<section class="grupo-franja-seccion" aria-labelledby="grupo-franja-titulo">
+    <div class="grupo-seccion-titulo"><h2 id="grupo-franja-titulo">Cuándo coinciden</h2></div>
+    <div class="grupo-franja">
+    <div class="grupo-franja-dias" role="group" aria-label="Elegir día">${dias.map(f=>`<button type="button" class="grupo-franja-dia" data-amigos="grupo-dia" data-id="${esc(d.id)}" data-fecha="${esc(f)}" aria-pressed="${f===fecha}">${esc(etiqueta(f))}</button>`).join('')}</div>
+    <div class="grupo-franja-tabla" role="img" aria-label="${esc(`${diaCortoGrupo(fecha)}: libres juntos ${resumen}`)}">
+      <div class="grupo-franja-capa" aria-hidden="true">${juntos.map(v=>`<span class="grupo-franja-juntos" style="left:${pos(minutosAmigo(v.inicio))};width:${ancho(minutosAmigo(v.inicio),minutosAmigo(v.fin))}"></span>`).join('')}
+        ${esHoy&&min>a&&min<b?`<span class="grupo-franja-ahora" style="left:${pos(min)}"></span>`:''}</div>
+      ${filas.map(({p,t})=>`<div class="grupo-franja-fila" aria-hidden="true"><b>${esc(quienGrupo(p))}</b><span class="grupo-franja-barra">${t.length?t.map(([i,f])=>`<span class="grupo-franja-clase" style="left:${pos(i)};width:${ancho(i,f)}"></span>`).join(''):'<small>No viene</small>'}</span></div>`).join('')}
+      <div class="grupo-franja-horas" aria-hidden="true">${horas.map(h=>`<span style="left:${pos(h)}">${h/60}</span>`).join('')}</div>
+    </div>
+    <p class="grupo-franja-leyenda"><span class="grupo-franja-muestra clase"></span>Clases<span class="grupo-franja-muestra juntos"></span>Libres juntos</p>
+  </div></section>`;
 }
 // ─── Lo próximo (2026-11-27) ───
 // Lo primero al entrar: el plan concreto del grupo y cuánto falta. Una sala
@@ -935,10 +995,26 @@ function paraCuandoGrupo(fecha,hora){
   return (dia==='Hoy'||dia==='Mañana'?dia.toLowerCase():'el '+dia.toLowerCase())+(hora?' a las '+hora:'');
 }
 function fechaCortaGrupo(fecha,hora){return [diaCortoGrupo(fecha),hora].filter(Boolean).join(' · ');}
-function novedadesGrupoHTML(d){
-  if(!d.nov.length)return '<p class="grupo-nota">Todavía no hay novedades. Cuando alguien anote una sala o ponga una fecha, aparece acá.</p>';
+// Lo que ya pasó sale del hilo: una sala o una fecha que ya fue, o alguien que
+// entró hace más de una semana (Lucas, 2026-11-30). Lo que sigue sirviendo se
+// queda, aunque ya lo hayas visto: la sala de mañana con su código, por ejemplo.
+function novedadVigente(e,ahora=Date.now()){
+  const x=e.datos||{},hoy=fechaHorarioChile(ahora),p=partesHorarioChile(ahora),hora=`${p.hour}:${p.minute}`;
+  if(e.tipo==='sala')return !!x.fecha&&(x.fecha>hoy||x.fecha===hoy&&!(x.fin&&x.fin<=hora));
+  if(e.tipo==='fecha')return !!x.fecha&&x.fecha>=hoy;
+  return ahora-new Date(e.creado).getTime()<7*864e5;
+}
+// Arriba, lo nuevo desde tu última visita, con la raya «Nuevo». Lo ya visto y
+// vigente queda detrás de «Ver anteriores» (un toque). Sin nada nuevo, se ven
+// las últimas tres y el resto detrás del mismo botón.
+const NOVEDADES_A_LA_VISTA=3;
+function novedadesGrupoHTML(d,ahora=Date.now()){
+  const vigentes=(d.nov||[]).filter(e=>novedadVigente(e,ahora));
+  if(!vigentes.length)return '<p class="grupo-nota">Todavía no hay novedades. Cuando alguien anote una sala o ponga una fecha, aparece acá.</p>';
+  const nuevas=vigentes.filter(e=>esNovedadNueva(d,e));
+  const visibles=d.verAnteriores?vigentes:nuevas.length?nuevas:vigentes.slice(0,NOVEDADES_A_LA_VISTA),ocultas=vigentes.length-visibles.length;
   const porDia=new Map();
-  for(const e of d.nov){const k=fechaHorarioChile(new Date(e.creado).getTime());if(!porDia.has(k))porDia.set(k,[]);porDia.get(k).push(e);}
+  for(const e of visibles){const k=fechaHorarioChile(new Date(e.creado).getTime());if(!porDia.has(k))porDia.set(k,[]);porDia.get(k).push(e);}
   const quien=e=>e.yo?'Tú':(e.nombre||'@'+e.username).split(' ')[0];
   const fila=e=>{
     const x=e.datos||{};
@@ -960,7 +1036,8 @@ function novedadesGrupoHTML(d){
   // Una raya «Nuevo» antes de lo primero que no habías visto, como en Mensajes.
   let raya=false;
   const conRaya=e=>{if(raya||!esNovedadNueva(d,e))return fila(e);raya=true;return `<li class="grupo-nuevo-raya"><span>Nuevo</span></li>${fila(e)}`;};
-  return `<ol class="grupo-hilo">${[...porDia].map(([k,l])=>`<li><h3>${esc(k===ayer?'Ayer':diaCortoGrupo(k))}</h3><ul>${l.map(conRaya).join('')}</ul></li>`).join('')}</ol>`;
+  return `<ol class="grupo-hilo">${[...porDia].map(([k,l])=>`<li><h3>${esc(k===ayer?'Ayer':diaCortoGrupo(k))}</h3><ul>${l.map(conRaya).join('')}</ul></li>`).join('')}</ol>
+    ${ocultas?`<button type="button" class="grupo-anteriores" data-amigos="grupo-anteriores" data-id="${esc(d.id)}">Ver ${ocultas===1?'1 anterior':ocultas+' anteriores'}</button>`:''}`;
 }
 // «Ponerla»: la fecha de otro, sugerida, con la hora fácil. Si no trae hora, se
 // propone la de tu clase de ese ramo ese día. Guardar es tu decisión (origen usuario).
@@ -1142,13 +1219,37 @@ function proximoGrupoTexto(cal){
   const cuando=diaCortoGrupo(ev.fecha);
   return ev.tipo==='reserva'?`Sala ${cuando.toLowerCase()}${ev.inicio?' a las '+ev.inicio:''}`:`${ev.titulo} · ${cuando.toLowerCase()}`;
 }
+// Lo nuevo de cada grupo desde tu última visita (en este teléfono), para la
+// fila y la pestaña: «traer el dato al botón», como el contador de Mensajes.
+// Sin visita guardada, cuenta lo de otros de los últimos tres días.
+let amigosGrupoNuevas=new Map();
+function nuevasDeGrupo(id,nov,ahora=Date.now()){
+  let visto=null;try{visto=localStorage.getItem(CLAVE_GRUPO_VISTO+id);}catch(e){}
+  const desde=visto?Date.parse(visto):ahora-3*864e5;
+  const nuevas=(nov||[]).filter(e=>!e.yo&&new Date(e.creado).getTime()>desde&&novedadVigente(e,ahora));
+  return {n:nuevas.length,ultima:nuevas[0]||null};
+}
+function textoNovedadCorta(e){
+  const x=e.datos||{},quien=(e.nombre||'@'+e.username).split(' ')[0];
+  if(e.tipo==='sala')return `${quien} anotó ${x.lugar||'una sala'} para ${paraCuandoGrupo(x.fecha,x.inicio)}`;
+  if(e.tipo==='fecha')return `${quien} puso fecha a ${x.nombre||'una evaluación'}${x.sigla?' de '+x.sigla:''}`;
+  return `${quien} se unió al grupo`;
+}
+function totalNuevasGrupos(){let n=0;for(const x of amigosGrupoNuevas.values())n+=x.n;return n;}
 async function cargarProximosGrupos(){
   if(!amigosCalendarioDisponible||!amigosGruposCache)return;
   const v=amigosVersion,mios=amigosGruposCache.filter(g=>g.estado==='miembro').slice(0,6);
-  const res=await Promise.allSettled(mios.map(g=>rpcAmigos('grupo_calendario',{p_grupo:g.id,p_dias:14})));
+  const [res,nov]=await Promise.all([Promise.allSettled(mios.map(g=>rpcAmigos('grupo_calendario',{p_grupo:g.id,p_dias:14}))),
+    Promise.allSettled(mios.map(g=>rpcAmigos('grupo_novedades',{p_grupo:g.id,p_limite:10})))]);
   if(v!==amigosVersion)return;
   let cambio=false;
   res.forEach((r,i)=>{if(r.status!=='fulfilled')return;const t=proximoGrupoTexto(r.value);if(amigosGrupoProximo.get(mios[i].id)!==t){amigosGrupoProximo.set(mios[i].id,t);cambio=true;}});
+  nov.forEach((r,i)=>{
+    if(r.status!=='fulfilled'||!Array.isArray(r.value))return;
+    const id=mios[i].id,x=amigosGrupoDetalle?.id===id?{n:0,ultima:null}:nuevasDeGrupo(id,r.value),antes=amigosGrupoNuevas.get(id);
+    if(!antes||antes.n!==x.n||antes.ultima?.id!==x.ultima?.id){amigosGrupoNuevas.set(id,x);cambio=true;}
+  });
+  pintarInsigniaAmigos();
   if(cambio&&typeof currentTab!=='undefined'&&currentTab==='amigos'&&!amigosGrupoDetalle&&!escribiendoEnAmigos())pintarAmigos();
 }
 // «Beto, Dani y Flor»: la lista que muestran WhatsApp e Instagram bajo un grupo.
@@ -1184,10 +1285,12 @@ function seccionGruposHTML(){
       <button type="button" class="amigo-boton principal" data-amigos="grupo-aceptar" data-id="${esc(g.id)}" aria-label="Unirme a ${esc(g.nombre)}">Unirme</button></span></li>`).join('')}</ul>`:''}
     ${mios.length&&invit.length?'<h3 class="grupo-etiqueta">Tus grupos</h3>':''}
     <ul class="grupo-celdas" role="list">
-    ${mios.map(g=>`<li><button type="button" class="amigo-fila" data-amigos="grupo" data-id="${esc(g.id)}">
+    ${mios.map(g=>{const nv=amigosGrupoNuevas.get(g.id),n=nv?.n||0,prox=amigosGrupoProximo.get(g.id);
+      return `<li><button type="button" class="amigo-fila grupo-fila${n?' con-nuevas':''}" data-amigos="grupo" data-id="${esc(g.id)}" aria-label="${esc([g.nombre,n?(n===1?'1 novedad':n+' novedades'):'',prox].filter(Boolean).join(', '))}">
       ${avatarGrupoHTML(g.nombres)}
-      <span class="amigo-texto"><b>${esc(g.nombre)}</b><small>${esc(lineaGrupo(g))}</small>${amigosGrupoProximo.get(g.id)?`<small class="grupo-proximo">${esc(amigosGrupoProximo.get(g.id))}</small>`:''}</span>
-      ${FLECHA_GRUPO}</button></li>`).join('')}
+      <span class="amigo-texto"><b>${esc(g.nombre)}</b>${n&&nv.ultima?`<small class="grupo-novedad">${esc(textoNovedadCorta(nv.ultima))}</small>`
+        :`${prox?`<small class="grupo-proximo">${esc(prox)}</small>`:''}<small>${esc(lineaGrupo(g))}</small>`}</span>
+      ${n?`<span class="grupo-insignia" aria-hidden="true">${n>9?'9+':n}</span>`:FLECHA_GRUPO}</button></li>`;}).join('')}
     <li><button type="button" class="amigo-fila amigos-fila-mas" data-amigos="grupo-nuevo">
       <span class="amigo-avatar" aria-hidden="true">${ICONO_MAS}</span>
       <span class="amigo-texto"><b>Crear grupo</b>${mios.length?'':'<small>Comparte pruebas, salas y horarios</small>'}</span>${FLECHA_GRUPO}</button></li>
@@ -1292,6 +1395,7 @@ async function cargarActividadGrupo(d){
     if(!vigente())return;
     d.filas=filas||[];d.cal=cal;d.nov=Array.isArray(nov)?nov:null;d.error=false;
     recordarVisitaGrupo(d);
+    if(amigosGrupoNuevas.get(d.id)?.n){amigosGrupoNuevas.set(d.id,{n:0,ultima:null});pintarInsigniaAmigos();}
     if(Array.isArray(cal))amigosGrupoProximo.set(d.id,proximoGrupoTexto(cal));
     const g=amigosGruposCache?.find(g=>g.id===d.id),miembros=d.filas.filter(f=>f.estado==='miembro');
     d.resumen={estado:'miembro',miembros:miembros.length,nombres:miembros.filter(f=>!f.yo).map(quienGrupo)};
@@ -1323,7 +1427,7 @@ function pintarActividadGrupo(d){
   const id=esc(d.id);
   const acceso=(accion,texto)=>`<button type="button" class="amigos-link" data-amigos="${accion}" data-id="${id}">${texto}</button>`;
   const nombre=esc(g?.nombre||'Grupo');
-  const nuevas=(d.nov||[]).filter(e=>esNovedadNueva(d,e)).length;
+  const nuevas=(d.nov||[]).filter(e=>esNovedadNueva(d,e)&&novedadVigente(e)).length;
   let actividad;
   if(!amigosCalendarioDisponible)actividad='<p>El calendario del grupo aún no está disponible.</p>';
   else if(d.cal===null)actividad=`<p>No se pudo actualizar el calendario.</p>${acceso('grupo','Reintentar')}`;
@@ -1335,12 +1439,12 @@ function pintarActividadGrupo(d){
     <h1 id="grupo-actividad-titulo" tabindex="-1"><button type="button" class="grupo-identidad" data-amigos="grupo-info" data-id="${id}" ${d.cargando||d.error?'disabled':''} aria-label="Información de ${nombre}" aria-describedby="grupo-participantes">
       ${avatarGrupoHTML(cabecera?.nombres)}<span class="grupo-rotulo"><strong>${nombre}</strong>
       ${cabecera&&!d.error?`<small id="grupo-participantes">${esc(lineaGrupo(cabecera))}${pendientes&&!d.cargando?` · ${pendientes===1?'1 invitación':pendientes+' invitaciones'}`:''}</small>`:''}</span>
-    </button></h1></header>
+      ${FLECHA_GRUPO}</button></h1></header>
     ${d.cargando?'<p role="status">Cargando grupo…</p>':d.error?`<p role="status">No se pudo cargar el grupo.</p>${acceso('grupo','Reintentar')}`:`
     ${cabecera?.miembros===1&&!pendientes?acceso('grupo-enlace','Invitar con enlace'):''}
-    ${proximoDestacadoHTML(d)}
     ${ahoraGrupoHTML(d)}
-    ${libresJuntosHTML(d)}
+    ${proximoDestacadoHTML(d)}
+    ${franjaGrupoHTML(d)}
     <div class="grupo-actividad-titulo grupo-seccion-titulo"><h2>${d.nov?'Novedades':'Lo que viene'}${d.nov&&nuevas?` <span class="grupo-nuevas">${nuevas===1?'1 nueva':nuevas+' nuevas'}</span>`:''}</h2>${amigosCalendarioDisponible?acceso('reserva-nueva','Anotar sala'):''}</div>
     ${d.nov?novedadesGrupoHTML(d):actividad}`}</section>`;
   if(d.html!==contenido||!caja.querySelector('.grupo-actividad')){
@@ -1584,6 +1688,13 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
       const d=amigosGrupoDetalle;
       if(d?.id!==id||d.cargando)return;
       if(d.error)closeModal();else pintarGrupo(id,d.filas,acc==='grupo-pendientes'?'pendientes':null);
+    }
+    else if(acc==='grupo-dia'||acc==='grupo-anteriores'){
+      const d=amigosGrupoDetalle;
+      if(d?.id!==id)return;
+      if(acc==='grupo-dia')d.franjaFecha=b.dataset.fecha;else d.verAnteriores=true;
+      pintarActividadGrupo(d);
+      if(acc==='grupo-dia')document.querySelector(`#amigos-body [data-amigos="grupo-dia"][data-fecha="${CSS.escape(b.dataset.fecha)}"]`)?.focus?.({preventScroll:true});
     }
     else if(acc==='grupo-reserva')abrirReservaGrupo(id,b.dataset.reserva);
     else if(acc==='grupo-prueba')abrirPruebaGrupo(id,b.dataset.prueba);
