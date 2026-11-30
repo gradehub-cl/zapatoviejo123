@@ -85,12 +85,13 @@ function resumenParaWidgets(ahora){
     rango:proy&&{piso:nfDato(proy.piso),techo:nfDato(proy.techo),nivelPiso:nivelNota(proy.piso),nivelTecho:nivelNota(proy.techo)},
     exigente:exige?{ramoId:exige.ramo.id,ramo:exige.ramo.nombre,color:exige.ramo.color||null,
       necesitas:exige.necesita>escalaNotas().max+0.05?null:nfNecesariaDato(Math.max(escalaNotas().min,exige.necesita))}:null};
+  const notaMinima=nfNecesariaDato(escalaNotas().min);
   const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy).slice(0,8).map(e=>{
-    const cuatro=notaParaIrConCuatro(e)||{};
+    const meta=notaParaIrConCuatro(e)||{};
     return {ramoId:e.ramo.id,ramo:e.ramo.nombre,sigla:sigla(e.ramo),color:e.ramo.color||null,
       evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,
-      // En esta evaluación, para ir con 4 después de rendirla (ver notaParaIrConCuatro).
-      necesitas:cuatro.nota||null,margen:!!cuatro.margen,inalcanzable:!!cuatro.inalcanzable,
+      // El widget y Siri reciben la mínima de la cuenta cuando ya basta para aprobar.
+      necesitas:meta.nota??(meta.margen?notaMinima:null),margen:!!meta.margen,inalcanzable:!!meta.inalcanzable,
       // Cuánto del ramo define, igual que en la Agenda. Si no es fijo (se descarta
       // una nota, no se sabe cuántas habrá), no va: no se inventa un porcentaje.
       parte:(p=>typeof p==='number'&&Number.isFinite(p)&&p>0?Math.round(p*10)/10:null)(pesoEventoAgenda(e))};

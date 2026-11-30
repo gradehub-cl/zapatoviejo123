@@ -72,6 +72,16 @@ chk('las estadísticas son las mismas de la pantalla Estadísticas',r.estadistic
   &&r.estadisticas.exigente.ramoId===a.run('loQueFaltaPorRamo(S.ramos)[0].ramo.id')&&r.estadisticas.exigente.necesitas===a.run('nfNecesariaDato(loQueFaltaPorRamo(S.ramos)[0].necesita)'));
 chk('no lleva notas individuales ni nombres de personas',!JSON.stringify(r).includes('"valor"')&&!('userName' in r));
 
+console.log('\n=== El widget recibe la mínima de la universidad cuando basta para aprobar ===');
+const metas=contexto(false);
+for(const [tenant,hecha,esperada] of [['uc',6,'1.0'],['usm',70,'0']]){
+  metas.run(`S.tenant='${tenant}';S.ramos=[{id:'r',nombre:'Ramo sintético',categorias:[
+    {id:'p',nombre:'Prueba',peso:90,notas:[{id:'q',valor:${hecha}}]},
+    {id:'f',nombre:'Final',peso:10,fecha:'2026-12-01',notas:[]}]}];`);
+  const meta=metas.run('resumenParaWidgets(new Date(2026,10,30,12)).agenda[0]');
+  chk(`la mínima de ${tenant} llega en necesitas (${esperada})`,meta?.margen===true&&meta.necesitas===esperada);
+}
+
 console.log('\n=== Pendientes, en orden de urgencia (#639) ===');
 const p=contexto(false);
 p.run(`S.ramos[1].categorias[1].notas[0].recorreccionPendiente=true;S.ramos[1].categorias[1].notas[0].nombre='Control 1';delete S.ramos[0].categorias[2].fecha;`);
