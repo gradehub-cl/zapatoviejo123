@@ -57,6 +57,7 @@ insert into public.programas_alcances(tenant,sigla,periodo,coordinado,secciones_
 -- Aditivo: un envío antiguo sin sección conserva su estado y queda revisable.
 alter table public.programas_enviados drop constraint if exists programas_enviados_tenant_check;
 alter table public.programas_enviados add column if not exists seccion integer check(seccion between 1 and 999);
+alter table public.programas_enviados add column if not exists autoriza_ia boolean not null default false;
 create or replace function public.programas_tenant_valido(p_tenant text)
 returns boolean language plpgsql stable set search_path='' as $$
 begin
@@ -116,7 +117,7 @@ returns boolean language sql stable security definer set search_path='' as $$
 $$;
 create or replace function public.estado_programa_curso(p_tenant text,p_sigla text,p_periodo text,p_seccion integer)
 returns text language plpgsql stable security definer set search_path='' as $$
-declare a public.programas_alcances%rowtype; codigo text:=upper(nullif(btrim(p_sigla),''));
+declare a public.programas_alcances%rowtype; lectura text; codigo text:=upper(nullif(btrim(p_sigla),''));
 begin
  if auth.uid() is null then raise exception 'Inicia sesión' using errcode='42501'; end if;
  if not public.programas_tenant_valido(p_tenant) or p_periodo is null or p_periodo !~ '^[0-9]{4}-[12v]$'
@@ -128,6 +129,12 @@ begin
  select * into a from public.programas_alcances where tenant=p_tenant and sigla=codigo and periodo=p_periodo;
  if a.coordinado=false and p_seccion is null then return 'falta_seccion'; end if;
  if (case when a.coordinado then 0 else p_seccion end)=any(a.secciones_catalogo) then return 'publicado'; end if;
+ -- La constancia de un intento pagado también cubre este alcance tras el borrado del PDF.
+ if to_regprocedure('public.programa_ia_vista(text,text,text,integer)') is not null then
+   lectura:=public.programa_ia_vista(p_tenant,codigo,p_periodo,p_seccion)->>'estado';
+   if lectura='publicado' then return 'publicado'; end if;
+   if lectura is not null then return 'pendiente'; end if;
+ end if;
  -- Sin coordinación verificada una sección nunca bloquea otra.
  return coalesce((select estado from public.programas_enviados
   where tenant=p_tenant and sigla=codigo and periodo=p_periodo
@@ -137,7 +144,8 @@ begin
 end;
 $$;
 drop function if exists public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean);
-create or replace function public.enviar_programa(p_tenant text,p_carrera text,p_sigla text,p_ramo text,p_periodo text,p_ramo_id text,p_ruta text,p_bytes integer,p_sha256 text,p_paginas integer,p_con_texto boolean,p_seccion integer default null)
+drop function if exists public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean,integer);
+create or replace function public.enviar_programa(p_tenant text,p_carrera text,p_sigla text,p_ramo text,p_periodo text,p_ramo_id text,p_ruta text,p_bytes integer,p_sha256 text,p_paginas integer,p_con_texto boolean,p_seccion integer default null,p_autoriza_ia boolean default false)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare uid uuid:=auth.uid();p public.programas_enviados%rowtype;nuevo uuid;estado_curso text;codigo text;dia date:=(now() at time zone 'America/Santiago')::date;
 begin
@@ -171,14 +179,14 @@ begin
  end if;
  if not exists(select 1 from storage.objects o where o.bucket_id='programas' and o.name=p_ruta and (o.metadata->>'size')::bigint=p_bytes) then raise exception 'El archivo no terminó de subir. Intenta de nuevo.'; end if;
  nuevo:=replace(split_part(p_ruta,'/',2),'.pdf','')::uuid;
- insert into public.programas_enviados(id,user_id,tenant,carrera,sigla,ramo,periodo,ramo_id,ruta,bytes,sha256,paginas,con_texto,seccion)
- values(nuevo,uid,p_tenant,nullif(btrim(p_carrera),''),upper(nullif(btrim(p_sigla),'')),btrim(p_ramo),btrim(p_periodo),p_ramo_id,p_ruta,p_bytes,p_sha256,p_paginas,p_con_texto,p_seccion);
+ insert into public.programas_enviados(id,user_id,tenant,carrera,sigla,ramo,periodo,ramo_id,ruta,bytes,sha256,paginas,con_texto,seccion,autoriza_ia)
+ values(nuevo,uid,p_tenant,nullif(btrim(p_carrera),''),upper(nullif(btrim(p_sigla),'')),btrim(p_ramo),btrim(p_periodo),p_ramo_id,p_ruta,p_bytes,p_sha256,p_paginas,p_con_texto,p_seccion,coalesce(p_autoriza_ia,false));
  return jsonb_build_object('id',nuevo);
 end;
 $$;
 create or replace function public.mis_programas_enviados(p_ramo_id text)
 returns jsonb language sql stable security definer set search_path='' as $$
- select coalesce(jsonb_agg(jsonb_build_object('id',id,'tenant',tenant,'ramo',ramo,'periodo',periodo,'estado',estado,'motivo',motivo,'created_at',created_at) order by created_at desc),'[]'::jsonb)
+ select coalesce(jsonb_agg(jsonb_build_object('id',id,'tenant',tenant,'ramo',ramo,'sigla',sigla,'periodo',periodo,'seccion',seccion,'estado',estado,'motivo',motivo,'created_at',created_at) order by created_at desc),'[]'::jsonb)
  from public.programas_enviados where user_id=auth.uid() and ramo_id=p_ramo_id;
 $$;
 create or replace function public.admin_programas_enviados(p_tenant text default null)
@@ -186,7 +194,7 @@ returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
  if not public.programas_es_admin() then raise exception 'Sin acceso' using errcode='42501'; end if;
  return (select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at),'[]'::jsonb) from
-  (select id,tenant,carrera,sigla,ramo,periodo,seccion,ruta,bytes,paginas,con_texto,estado,motivo,created_at from public.programas_enviados
+  (select id,tenant,carrera,sigla,ramo,periodo,seccion,ruta,bytes,paginas,con_texto,autoriza_ia,estado,motivo,created_at from public.programas_enviados
    where estado='pendiente' and (p_tenant is null or tenant=p_tenant) order by created_at limit 100) x);
 end;
 $$;
@@ -221,8 +229,8 @@ $$;
 revoke all on function public.exigir_borrado_programas_cuenta() from public,anon,authenticated;
 drop trigger if exists exigir_borrado_programas_cuenta on auth.users;
 create trigger exigir_borrado_programas_cuenta before delete on auth.users for each row execute function public.exigir_borrado_programas_cuenta();
-revoke all on function public.programas_es_admin(),public.programa_archivo_permitido(text,boolean),public.programa_ya_recibido(text,text,text,text),public.estado_programa_curso(text,text,text,integer),public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean,integer),public.mis_programas_enviados(text),public.admin_programas_enviados(text),public.admin_revisar_programa(uuid,text,text) from public,anon;
-grant execute on function public.programas_es_admin(),public.programa_archivo_permitido(text,boolean),public.programa_ya_recibido(text,text,text,text),public.estado_programa_curso(text,text,text,integer),public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean,integer),public.mis_programas_enviados(text),public.admin_programas_enviados(text),public.admin_revisar_programa(uuid,text,text) to authenticated;
+revoke all on function public.programas_es_admin(),public.programa_archivo_permitido(text,boolean),public.programa_ya_recibido(text,text,text,text),public.estado_programa_curso(text,text,text,integer),public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean,integer,boolean),public.mis_programas_enviados(text),public.admin_programas_enviados(text),public.admin_revisar_programa(uuid,text,text) from public,anon;
+grant execute on function public.programas_es_admin(),public.programa_archivo_permitido(text,boolean),public.programa_ya_recibido(text,text,text,text),public.estado_programa_curso(text,text,text,integer),public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean,integer,boolean),public.mis_programas_enviados(text),public.admin_programas_enviados(text),public.admin_revisar_programa(uuid,text,text) to authenticated;
 revoke all on function public.programas_tenant_valido(text) from public,anon,authenticated;
 -- Auditoría de acceso/borrado: no público; dueño carpeta propia; admin solo
 -- aal2; no escritura directa; FK CASCADE; borrar binarios por API y recién

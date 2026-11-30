@@ -5,16 +5,18 @@ function programaUuid(){
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
   const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');
 }
-async function validarProgramaPdf(archivo,pdfjs=null){
+async function validarProgramaPdf(archivo,pdfjs=null,informar=()=>{}){
   if(!archivo||!Number.isFinite(archivo.size)||archivo.size<5)throw Error('Elige un PDF válido.');
   if(archivo.size>PROGRAMA_PDF_MAX)throw Error('El PDF debe pesar 10 MB o menos.');
   const cabecera=new Uint8Array(await archivo.slice(0,5).arrayBuffer());
   if(String.fromCharCode(...cabecera)!=='%PDF-')throw Error('Ese archivo no es un PDF.');
+  informar('leyendo');
   pdfjs=pdfjs||await cargarPdfJs();if(!pdfjs)throw Error('No pudimos cargar el lector de PDF. Revisa tu conexión.');
   let lectura;
   try{lectura=await lineasDePdf(archivo,pdfjs,{metadatos:true,maxPaginas:Infinity,pararConTexto:true});}
   catch{throw Error('No pudimos leer ese PDF. Si tiene contraseña, manda una copia sin contraseña.');}
   if(!Number.isInteger(lectura.paginas)||lectura.paginas<1)throw Error('No pudimos leer las páginas del PDF.');
+  informar('comprobando');
   const sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await archivo.arrayBuffer()))].map(n=>n.toString(16).padStart(2,'0')).join('');
   return {bytes:archivo.size,sha256,paginas:lectura.paginas,con_texto:lectura.lineas.some(l=>String(l).trim().length>0)};
 }
@@ -29,15 +31,22 @@ function pintarProgramaPdfRamo(r){
   if(!caja){caja=document.createElement('section');caja.id='ramo-programa-pdf';caja.className='programa-pdf-ficha';origen.insertAdjacentElement('afterend',caja);}
   if(!enAppNativa()||esCuentaProfesor()){caja.hidden=true;return;}caja.hidden=false;
   const oficial=!!definicionPresetDelRamo(r)&&!pautaEditada(r),version=++versionProgramaFicha,usuario=currentUser?.id;
-  caja.innerHTML=`<button type="button" class="programa-pdf-boton${oficial?'':' programa-pdf-destacado'}">Mandar el programa (PDF)</button><p class="programa-pdf-estado" role="status"></p>`;
+  caja.innerHTML=`<button type="button" class="programa-pdf-boton${oficial?'':' programa-pdf-destacado'}">Subir programa (PDF)</button><p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>`;
   caja.querySelector('button').addEventListener('click',()=>abrirProgramaPdf(r.id));
   if(!supabaseClient||!usuario)return;
   const clave=usuario+':'+r.id,cached=programasFichaCache.get(clave);
-  if(cached&&Date.now()-cached.fecha<30000){caja.querySelector('.programa-pdf-estado').textContent=estadoProgramaTexto(cached.programa);return;}
+  const vigente=()=>version===versionProgramaFicha&&currentUser?.id===usuario&&currentRamoId===r.id&&caja.isConnected;
+  const mostrar=programa=>{
+    const actual=programa?.periodo&&programa.periodo!==periodoReporte(r)?null:programa;
+    caja.querySelector('.programa-pdf-estado').textContent=estadoProgramaTexto(actual);
+    cargarVistaProgramaPdf(caja,r,actual,vigente);
+  };
+  if(cached&&Date.now()-cached.fecha<30000){mostrar(cached.programa);return;}
   supabaseClient.rpc('mis_programas_enviados',{p_ramo_id:r.id}).then(({data,error})=>{
-    if(error||version!==versionProgramaFicha||currentUser?.id!==usuario||!caja.isConnected)return;
-    const programa=Array.isArray(data)?data[0]:null;programasFichaCache.set(clave,{fecha:Date.now(),programa});
-    caja.querySelector('.programa-pdf-estado').textContent=estadoProgramaTexto(programa);
+    if(!vigente())return;
+    const programa=!error&&Array.isArray(data)?data[0]:null;
+    if(!error)programasFichaCache.set(clave,{fecha:Date.now(),programa});
+    mostrar(programa);
   }).catch(()=>{});
 }
 function datosProgramaCurso(datos){
@@ -55,10 +64,11 @@ async function consultarProgramaCurso(cliente,datos){
     throw Error('No pudimos comprobar si ya tenemos el programa. Intenta de nuevo.');
   return data;
 }
-async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={}){
-  const cliente=supabaseClient,usuario=currentUser?.id;if(!cliente||!usuario)throw Error('Inicia sesión para mandar un programa.');
-  const args={...datosProgramaCurso(datos),p_carrera:datos.carrera||null,p_ramo:datos.ramo,p_ramo_id:datos.ramoId,p_bytes:meta.bytes,p_sha256:meta.sha256,p_paginas:meta.paginas,p_con_texto:meta.con_texto};
+async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={},informar=()=>{}){
+  const cliente=supabaseClient,usuario=currentUser?.id;if(!cliente||!usuario)throw Error('Inicia sesión para subir el programa.');
+  const args={...datosProgramaCurso(datos),p_carrera:datos.carrera||null,p_ramo:datos.ramo,...(datos.autorizaIA?{p_autoriza_ia:true}:{}),p_ramo_id:datos.ramoId,p_bytes:meta.bytes,p_sha256:meta.sha256,p_paginas:meta.paginas,p_con_texto:meta.con_texto};
   if(!estadoCarga.ruta){
+    informar('buscando');
     const previo=await consultarProgramaCurso(cliente,datos);
     if(currentUser?.id!==usuario)throw Error('La sesión cambió. Vuelve a abrir el envío.');
     if(previo==='falta_seccion')throw Error(avisoProgramaCurso(previo));
@@ -67,12 +77,14 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={}){
   }
   const almacen=cliente.storage.from('programas');
   if(!estadoCarga.subido){
+    informar('subiendo');
     const sube=await almacen.upload(estadoCarga.ruta,archivo,{contentType:'application/pdf',upsert:false});
     // Si la respuesta se perdió, un reintento puede encontrar su mismo objeto.
     if(sube.error&&!['409','Duplicate','23505'].includes(String(sube.error.statusCode||sube.error.code)))throw Error('No pudimos subir el PDF. Revisa tu conexión y vuelve a intentar.');
     estadoCarga.subido=true;
   }
   if(currentUser?.id!==usuario)throw Error('La sesión cambió. Vuelve a abrir el envío.');
+  informar('confirmando');
   const envio=await cliente.rpc('enviar_programa',{...args,p_ruta:estadoCarga.ruta});
   if(envio.error)throw Error(envio.error.code==='P0001'?'Puedes mandar hasta 5 programas al día. Intenta mañana.':'No pudimos confirmar el envío. Vuelve a intentarlo.');
   if(envio.data?.duplicado){
@@ -84,79 +96,179 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={}){
   if(!envio.data?.id)throw Error('No pudimos confirmar el envío. Vuelve a intentarlo.');
   return envio.data;
 }
+// Los hitos delimitan la animación. Los bytes y el tiempo restante son desconocidos.
+const PASOS_SUBIR_PROGRAMA={
+  buscando:['Comprobando si ya tenemos el programa…',.23],
+  abriendo:['Preparando el PDF…',.28],
+  leyendo:['Leyendo el PDF…',.52],
+  comprobando:['Comprobando el archivo…',.65],
+  subiendo:['Subiendo el PDF…',.79],
+  confirmando:['Confirmando el envío…',.92],
+};
+function indicadorProgramaPdf(activo=false){
+  return `<div class="programa-pdf-indicador${activo?' programa-pdf-indicador-activo':''}" aria-hidden="true">
+    <span class="programa-pdf-arco"></span><span class="programa-pdf-orbita"></span><span class="programa-pdf-centro"></span>
+  </div>`;
+}
+function mostrarRecepcionProgramaPdf(duplicado){
+  const caja=document.getElementById('modal-content');
+  caja.innerHTML=`<div class="programa-pdf-recibo">
+    <div class="programa-pdf-recibo-cuerpo">
+      ${duplicado?'':indicadorProgramaPdf()}
+      <h2 class="modal-title" tabindex="-1">${duplicado?'Ya recibimos este programa':'Programa recibido'}</h2>
+      <p class="modal-desc">${duplicado?'En la ficha del ramo puedes consultar el estado o ver las ponderaciones disponibles.':
+        'El PDF quedó en revisión. Puedes ver el estado en la ficha del ramo.'}</p>
+    </div>
+    <div class="modal-btns"><button type="button" class="btn-confirm" data-programa-volver>Volver al ramo</button></div>
+  </div>`;
+  caja.querySelector('[data-programa-volver]').addEventListener('click',()=>{
+    closeModal();
+    document.querySelector('#ramo-programa-pdf [data-programa-vista] button')?.focus({preventScroll:true});
+  });
+  openModal();
+  caja.querySelector('h2').focus({preventScroll:true});
+}
 function abrirProgramaPdf(ramoId){
   const r=S.ramos.find(x=>x.id===ramoId);if(!r||!enAppNativa()||esCuentaProfesor())return;
-  if(!supabaseClient||!currentUser){showToast('Inicia sesión para mandar el programa.',true);return;}
+  if(!supabaseClient||!currentUser){showToast('Inicia sesión para subir el programa.',true);return;}
   const usuario=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content');
+  const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||'',periodo=periodoReporte(r),seccion=seccionReporte(r);
   let archivo=null,meta=null,leyendo=false,estadoCarga={};
-  caja.innerHTML=`<form class="programa-pdf-form"><h2 class="modal-title">Manda el programa del ramo</h2><p class="modal-desc">Ayuda a tus compañeros: sube el programa y podremos revisar las ponderaciones para todos.</p>
-    <div class="programa-pdf-campos"><label>Universidad<select name="tenant">${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===(r.origen?.tenant||S.tenant)?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label>
-    <label>Carrera <small>(opcional)</small><input name="carrera" type="text" maxlength="100" value="${esc(r.origen?.carrera||S.carrera||'')}"></label>
-    <label>Sigla <small>(si aparece en el programa)</small><input name="sigla" type="text" maxlength="${SIGLA_PROGRAMA_MAX}" value="${esc(siglaDeRamo(r)||'')}"></label>
-    <label>Ramo<input name="ramo" type="text" maxlength="160" required value="${esc(r.nombre)}"></label>
-    <label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" maxlength="6" required value="${esc(periodoReporte(r))}" placeholder="Ej.: 2026-2"></label>
-    <label>Sección <small>(si la sabes)</small><input name="seccion" type="number" min="1" max="999" step="1" value="${seccionReporte(r)??''}"></label></div>
-    <label class="programa-pdf-elegir" hidden>Elegir PDF<input type="file" accept="application/pdf,.pdf" aria-label="Elegir programa en PDF" disabled></label>
-    <p class="programa-pdf-archivo" role="status" aria-live="polite">Comprobando si ya tenemos el programa…</p>
+  caja.innerHTML=`<form class="programa-pdf-form">
+    <h2 class="modal-title">Subir programa</h2>
+    <p class="programa-pdf-ramo" data-programa-ramo></p>
+    <label class="programa-pdf-elegir" hidden>
+      <span class="programa-pdf-sello" aria-hidden="true">PDF</span>
+      <span class="programa-pdf-eleccion"><strong data-programa-archivo>Elegir PDF</strong><small data-programa-archivo-detalle>Hasta 10 MB</small></span>
+      <span class="programa-pdf-cambiar" hidden>Cambiar</span>
+      <input type="file" accept="application/pdf,.pdf" aria-label="Elegir PDF" disabled>
+    </label>
+    <div class="programa-pdf-progreso" data-programa-progreso>
+      ${indicadorProgramaPdf()}
+      <p class="programa-pdf-archivo" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
     <button type="button" class="programa-pdf-boton" data-programa-reintentar hidden>Volver a comprobar</button>
-    <p class="programa-pdf-privacidad">Lo revisa una persona antes de publicarlo. Tu nombre no aparece en las ponderaciones.</p><p class="programa-pdf-error" role="alert"></p>
-    <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cancelar</button><button type="submit" class="btn-confirm" disabled>Mandar programa</button></div></form>`;
-  const form=caja.querySelector('form'),estado=caja.querySelector('.programa-pdf-archivo'),error=caja.querySelector('.programa-pdf-error'),enviar=form.querySelector('[type=submit]');
+    <details data-programa-datos><summary>Editar datos del ramo</summary><div class="programa-pdf-campos">
+      <label>Universidad<select name="tenant">${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label>
+      <label>Carrera <small>(opcional)</small><input name="carrera" type="text" maxlength="100" value="${esc(r.origen?.carrera||S.carrera||'')}"></label>
+      <label>Sigla <small>(si aparece en el programa)</small><input name="sigla" type="text" maxlength="${SIGLA_PROGRAMA_MAX}" value="${esc(sigla)}"></label>
+      <label>Ramo<input name="ramo" type="text" maxlength="160" required value="${esc(r.nombre)}"></label>
+      <label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" maxlength="6" required value="${esc(periodo)}" placeholder="Ej. 2026-2"></label>
+      <label>Sección <small>(si la sabes)</small><input name="seccion" type="number" min="1" max="999" step="1" value="${seccion??''}"></label>
+    </div></details>
+    <p class="programa-pdf-error" role="alert"></p>
+    <div class="programa-pdf-pie">
+      <p class="programa-pdf-privacidad" id="programa-pdf-aviso" hidden>Al subirlo, podremos enviar el PDF a un proveedor de IA solo para extraer las ponderaciones.</p>
+      <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" aria-describedby="programa-pdf-aviso" hidden disabled>Subir programa</button></div>
+    </div>
+  </form>`;
+  const form=caja.querySelector('form'),estado=form.querySelector('.programa-pdf-archivo'),error=form.querySelector('.programa-pdf-error');
+  const progreso=form.querySelector('[data-programa-progreso]'),enviar=form.querySelector('[type=submit]');
   const vigente=()=>currentUser?.id===usuario&&form.isConnected&&document.getElementById('modal')?.classList.contains('open');
-  caja.querySelector('[data-programa-cancelar]').addEventListener('click',closeModal);
+  const cerrar=form.querySelector('[data-programa-cancelar]');
+  cerrar.addEventListener('click',closeModal);
   const input=form.querySelector('[type=file]'),elegir=input.closest('label'),reintentar=form.querySelector('[data-programa-reintentar]');
+  const detalles=form.querySelector('[data-programa-datos]');
+  const privacidad=form.querySelector('.programa-pdf-privacidad'),resumen=form.querySelector('[data-programa-ramo]');
+  const nombreArchivo=form.querySelector('[data-programa-archivo]'),detalleArchivo=form.querySelector('[data-programa-archivo-detalle]');
+  const cambiar=form.querySelector('.programa-pdf-cambiar');
+  const mostrarArchivo=(nombre,detalle)=>{
+    nombreArchivo.textContent=nombre||'Elegir PDF';
+    detalleArchivo.textContent=detalle||'Hasta 10 MB';
+    cambiar.hidden=!nombre;
+    input.setAttribute('aria-label',nombre?'Cambiar PDF':'Elegir PDF');
+  };
   const datosFormulario=()=>{
     const datos={ramoId:r.id,...Object.fromEntries(['tenant','carrera','sigla','ramo','periodo'].map(k=>[k,form.elements[k].value.trim()]))};
     datos.sigla=datos.sigla.toUpperCase().replace(/\s/g,'');
     datos.seccion=form.elements.seccion.value===''?null:Number(form.elements.seccion.value);
     return datos;
   };
+  const mostrarPaso=(paso,especial='')=>{
+    const datos=PASOS_SUBIR_PROGRAMA[paso];
+    progreso.dataset.paso=paso;
+    progreso.style.setProperty('--programa-avance',datos?.[1]||0);
+    estado.textContent=especial||datos?.[0]||'';
+  };
   let consulta=0,habilitado=false;
   const camposIdentidad='[name=tenant],[name=sigla],[name=periodo],[name=seccion]';
+  const actualizarResumen=()=>{
+    const d=datosFormulario();
+    resumen.textContent=[d.ramo,d.sigla,d.periodo,d.seccion?'sección '+d.seccion:null].filter(Boolean).join(' · ');
+  };
   const comprobar=async()=>{
     const version=++consulta,datos=datosFormulario();
-    archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;enviar.disabled=true;
+    archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;
+    privacidad.hidden=true;enviar.hidden=true;enviar.disabled=true;
+    mostrarArchivo();actualizarResumen();
     error.textContent='';reintentar.hidden=true;
     if(!/^\d{4}-[12v]$/.test(datos.periodo)||!form.elements.seccion.validity.valid||
       (datos.sigla&&!/^[A-Z0-9_-]{1,40}$/.test(datos.sigla))){
-      estado.textContent='Revisa la sigla, el período y la sección.';return;
+      detalles.open=true;mostrarPaso('aviso','Revisa la sigla, el período y la sección.');return;
     }
-    estado.textContent='Comprobando si ya tenemos el programa…';
+    mostrarPaso('buscando');
     try{
       const previo=await consultarProgramaCurso(cliente,datos);
       if(!vigente()||version!==consulta)return;
-      habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;
-      estado.textContent=avisoProgramaCurso(previo)||'Máximo 10 MB. El archivo se guarda en privado.';
+      habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;privacidad.hidden=!habilitado;
+      if(previo==='falta_seccion')detalles.open=true;
+      mostrarPaso('aviso',avisoProgramaCurso(previo));
     }catch(e){
       if(!vigente()||version!==consulta)return;
-      estado.textContent=e.message;reintentar.hidden=false;
+      mostrarPaso('aviso',e.message);reintentar.hidden=false;
     }
   };
   form.querySelectorAll(camposIdentidad).forEach(n=>n.addEventListener('change',comprobar));
+  form.elements.ramo.addEventListener('change',actualizarResumen);
   reintentar.addEventListener('click',comprobar);
   input.addEventListener('change',async()=>{
     const elegido=input.files?.[0],version=consulta;if(!elegido||leyendo||!habilitado)return;
+    const lecturaVigente=()=>vigente()&&version===consulta;
     form.querySelectorAll(camposIdentidad).forEach(n=>n.disabled=true);
-    leyendo=true;input.disabled=true;enviar.disabled=true;error.textContent='';estado.textContent='Revisando el PDF en tu dispositivo…';
+    leyendo=true;input.disabled=true;enviar.disabled=true;error.textContent='';
+    mostrarArchivo(elegido.name,'Revisando el archivo');mostrarPaso('abriendo');
     try{
-      const leido=await validarProgramaPdf(elegido);if(!vigente()||version!==consulta)return;
+      const leido=await validarProgramaPdf(elegido,null,paso=>{if(lecturaVigente())mostrarPaso(paso);});
+      if(!lecturaVigente())return;
       archivo=elegido;meta=leido;estadoCarga={};
-      estado.textContent=`${elegido.name} · ${meta.paginas} ${meta.paginas===1?'página':'páginas'}`+(meta.con_texto?'':' · No detectamos texto: lo aceptamos, pero la revisión será más lenta.');enviar.disabled=false;
-    }catch(e){if(vigente()&&version===consulta){archivo=null;meta=null;error.textContent=e.message;estado.textContent='Elige otro PDF.';}}
-    finally{leyendo=false;form.querySelectorAll(camposIdentidad).forEach(n=>n.disabled=false);if(version===consulta)input.disabled=!habilitado;}
+      mostrarArchivo(elegido.name,`${meta.paginas} ${meta.paginas===1?'página':'páginas'}`);
+      mostrarPaso('aviso',meta.con_texto?'':'Es un escaneo. La revisión puede tardar un poco más.');
+      enviar.hidden=false;enviar.disabled=false;enviar.textContent='Subir programa';
+    }catch(e){
+      if(lecturaVigente()){
+        archivo=null;meta=null;input.value='';mostrarArchivo();mostrarPaso('aviso');
+        enviar.hidden=true;error.textContent=e.message;
+      }
+    }finally{
+      leyendo=false;form.querySelectorAll(camposIdentidad).forEach(n=>n.disabled=false);
+      if(version===consulta)input.disabled=!habilitado;
+    }
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(enviar.disabled||!archivo||!meta||!vigente())return;
-    const datos=datosFormulario();
-    if(datos.sigla&&!/^[A-Z0-9_-]{1,40}$/.test(datos.sigla)){error.textContent='Revisa la sigla: usa letras, números, guion o guion bajo.';return;}
-    form.querySelectorAll('input,select').forEach(n=>n.disabled=true);enviar.disabled=true;enviar.textContent='Enviando…';error.textContent='';
+    const datos={...datosFormulario(),autorizaIA:true};
+    form.querySelectorAll('input,select').forEach(n=>n.disabled=true);
+    form.dataset.enviando='true';
+    enviar.disabled=true;enviar.textContent='Enviando…';error.textContent='';
     try{
-      const resultado=await mandarProgramaPdf(archivo,datos,meta,estadoCarga);if(!vigente())return;
-      programasFichaCache.delete(usuario+':'+r.id);closeModal();if(currentRamoId===r.id)renderRamo();
-      showToast(resultado.duplicado?'Ya lo tenemos, gracias.':'Programa enviado · en revisión');
-    }catch(e){if(vigente())error.textContent=e.message;}
-    finally{if(!estadoCarga.ruta)form.querySelectorAll('input,select').forEach(n=>n.disabled=false);enviar.disabled=false;enviar.textContent='Mandar programa';}
-  });openModal();void comprobar();
+      const resultado=await mandarProgramaPdf(archivo,datos,meta,estadoCarga,paso=>{if(vigente())mostrarPaso(paso);});
+      if(currentUser?.id!==usuario)return;
+      const clave=usuario+':'+r.id;
+      programasFichaCache.delete(clave);
+      if(!resultado.duplicado)programasFichaCache.set(clave,{fecha:Date.now(),programa:{...datos,estado:'pendiente'}});
+      if(currentRamoId===r.id)pintarProgramaPdfRamo(r);
+      if(vigente())mostrarRecepcionProgramaPdf(resultado.duplicado);
+    }catch(e){
+      if(vigente()){mostrarPaso('aviso');error.textContent=e.message;enviar.textContent='Reintentar envío';}
+    }finally{
+      if(!estadoCarga.ruta){
+        delete form.dataset.enviando;
+        form.querySelectorAll('input,select').forEach(n=>n.disabled=false);
+      }
+      enviar.disabled=false;
+    }
+  });
+  openModal();void comprobar();
 }
 // La revisión vive dentro de la bandeja existente, sin alterar los reportes de texto.
 function prepararPestanasProgramas(caja){
@@ -173,7 +285,7 @@ async function pintarColaProgramas(caja,tenant=''){
   let resultado;try{resultado=await supabaseClient.rpc('admin_programas_enviados',{p_tenant:tenant||null});}catch{resultado={error:true};}
   const {data,error}=resultado;if(!caja.isConnected)return;
   if(error){caja.innerHTML='<p role="alert">No pudimos cargar los PDFs. Revisa que tengas la verificación en dos pasos e intenta más tarde.</p>';return;}
-  caja.innerHTML=`<label>Universidad<select data-programas-tenant><option value="">Todas</option>${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label><p>Usa «Publicado» cuando las ponderaciones ya estén disponibles para estudiantes.</p>${(data||[]).length?(data||[]).map(p=>`<article class="programa-pdf-revision"><h4>${esc(p.ramo)}</h4><p>${esc([TENANTS[p.tenant]?.short,p.sigla,p.carrera,p.periodo,p.seccion?'Sección '+p.seccion:null].filter(Boolean).join(' · '))} · ${p.paginas} páginas${p.con_texto?'':' · Sin texto'}</p><button type="button" class="programa-pdf-boton" data-descargar="${esc(p.id)}">Descargar PDF</button><label>Motivo<input type="text" maxlength="240" data-motivo="${esc(p.id)}" placeholder="Resultado de la revisión"></label><div class="programa-pdf-acciones"><button type="button" class="programa-pdf-boton" data-revisar="${esc(p.id)}" data-estado="publicado">Publicado</button><button type="button" class="programa-pdf-boton" data-revisar="${esc(p.id)}" data-estado="descartado">No sirvió</button></div><p role="status" data-estado-programa="${esc(p.id)}"></p></article>`).join(''):'<p>No hay programas pendientes en esta universidad.</p>'}`;
+  caja.innerHTML=`<label>Universidad<select data-programas-tenant><option value="">Todas</option>${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label><p>Usa «Publicado» cuando las ponderaciones ya estén disponibles para estudiantes.</p>${(data||[]).length?(data||[]).map(p=>`<article class="programa-pdf-revision"><h4>${esc(p.ramo)}</h4><p>${esc([TENANTS[p.tenant]?.short,p.sigla,p.carrera,p.periodo,p.seccion?'Sección '+p.seccion:null].filter(Boolean).join(' · '))} · ${p.paginas} páginas${p.con_texto?'':' · Sin texto'}</p><button type="button" class="programa-pdf-boton" data-descargar="${esc(p.id)}">Descargar PDF</button>${controlesLecturaProgramaPdf(p)}<label>Motivo<input type="text" maxlength="240" data-motivo="${esc(p.id)}" placeholder="Resultado de la revisión"></label><div class="programa-pdf-acciones"><button type="button" class="programa-pdf-boton" data-revisar="${esc(p.id)}" data-estado="publicado">Publicado</button><button type="button" class="programa-pdf-boton" data-revisar="${esc(p.id)}" data-estado="descartado">No sirvió</button></div><p role="status" data-estado-programa="${esc(p.id)}"></p></article>`).join(''):'<p>No hay programas pendientes en esta universidad.</p>'}`;
   caja.querySelector('[data-programas-tenant]').addEventListener('change',e=>pintarColaProgramas(caja,e.target.value));
   caja.querySelectorAll('[data-descargar]').forEach(b=>b.addEventListener('click',async()=>{
     const p=data.find(p=>p.id===b.dataset.descargar),aviso=caja.querySelector('[data-estado-programa="'+p.id+'"]');b.disabled=true;
@@ -182,11 +294,215 @@ async function pintarColaProgramas(caja,tenant=''){
     if(typeof enAppNativa==='function'&&enAppNativa()){abrirFuera(r.data.signedUrl);return;}
     const a=document.createElement('a');a.href=r.data.signedUrl;a.rel='noopener noreferrer';a.target='_blank';a.download='programa-'+p.id+'.pdf';a.click();
   }));
+  prepararLecturasProgramaPdf(caja,data||[],tenant);
   caja.querySelectorAll('[data-revisar]').forEach(b=>b.addEventListener('click',async()=>{
     const motivo=caja.querySelector('[data-motivo="'+b.dataset.revisar+'"]').value.trim(),aviso=caja.querySelector('[data-estado-programa="'+b.dataset.revisar+'"]');
     if(motivo.length<MIN_MOTIVO_PROGRAMA){aviso.textContent='Escribe un motivo breve para la persona que lo mandó.';return;}
     b.disabled=true;let r;try{r=await supabaseClient.rpc('admin_revisar_programa',{p_id:b.dataset.revisar,p_estado:b.dataset.estado,p_motivo:motivo});}catch{r={error:true};}
     if(r.error||r.data!==true){aviso.textContent='No pudimos guardar la revisión. Intenta de nuevo.';b.disabled=false;return;}pintarColaProgramas(caja,tenant);
+  }));
+}
+
+// La propuesta vive en el servidor. Aceptarla solo rellena el borrador del editor.
+function htmlSugerenciaProgramaPdf(p){
+  const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))} % (pág. ${esc(String(e.pagina))})</li>`);
+  const reglas=(p.reglas||[]).map(e=>`<li>${esc(e.texto)} (pág. ${esc(String(e.pagina))})</li>`);
+  const avisos=[...(p.faltantes||[]),...(p.dudas||[])].map(t=>`<li>${esc(t)}</li>`);
+  return (evals.length?'<h4>Evaluaciones del programa</h4><ul>'+evals.join('')+'</ul>':'')
+    +(reglas.length?'<h4>Reglas para revisar</h4><ul>'+reglas.join('')+'</ul>':'')
+    +(avisos.length?'<h4>Datos por confirmar</h4><ul>'+avisos.join('')+'</ul>':'');
+}
+function cargarVistaProgramaPdf(caja,r,programa,vigente){
+  const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||programa?.sigla,periodo=periodoReporte(r);
+  const seccion=seccionReporte(r)??(programa?.periodo===periodo?programa.seccion:null);
+  const datos={tenant,sigla,periodo,seccion};
+  const botonSubir=caja.querySelector('.programa-pdf-boton'),estado=caja.querySelector('.programa-pdf-estado');
+  const vista=caja.querySelector('[data-programa-vista]');
+  let timer=null,consultando=false;
+
+  const consultar=async(turnos=10)=>{
+    clearTimeout(timer);
+    if(!vigente()||!sigla||consultando)return;
+    consultando=true;
+    try{
+      const {data,error}=await supabaseClient.rpc('programa_ia_vista',datosProgramaCurso(datos));
+      if(error||!vigente())return;
+      mostrar(data);
+      if(data?.estado==='procesando'&&turnos>0&&document.visibilityState!=='hidden'&&caja.closest('.screen.active')){
+        timer=setTimeout(()=>{if(document.visibilityState!=='hidden'&&caja.closest('.screen.active'))void consultar(turnos-1);},6000);
+      }
+    }catch{}
+    finally{consultando=false;}
+  };
+
+  const mostrar=data=>{
+    const fase=data?.estado;
+    if(data?.propuesta){
+      estado.textContent='Ponderaciones listas para revisar.';
+      botonSubir.hidden=true;
+      vista.innerHTML='<button type="button" class="programa-pdf-boton">Ver ponderaciones del programa</button>';
+      vista.querySelector('button').addEventListener('click',()=>abrirSugerenciaProgramaPdf(r,data.propuesta,vigente));
+      return;
+    }
+    if(!fase&&programa?.estado!=='pendiente')return;
+    botonSubir.hidden=true;
+    estado.textContent=fase==='revision'?'El programa requiere revisión.':
+      fase==='procesando'?'Extrayendo las ponderaciones…':'Programa recibido. Está en revisión.';
+    const vistaActual=fase||'pendiente';
+    if(vista.dataset.fasePrograma===vistaActual)return;
+    vista.dataset.fasePrograma=vistaActual;
+    vista.innerHTML=(fase==='procesando'?indicadorProgramaPdf(true):'')
+      +'<button type="button" class="programa-pdf-actualizar">Actualizar estado</button>';
+    vista.querySelector('button').addEventListener('click',()=>{
+      if(sigla){void consultar();return;}
+      programasFichaCache.delete(currentUser.id+':'+r.id);
+      pintarProgramaPdfRamo(r);
+    });
+  };
+
+  mostrar(null);
+  void consultar();
+}
+function abrirSugerenciaProgramaPdf(r,propuesta,vigente){
+  if(!vigente()||currentRamoId!==r.id)return;
+  const caja=document.getElementById('modal-content');
+  // Los pesos por IA siempre son una propuesta. Las reglas citadas se revisan en el programa.
+  caja.innerHTML=`<div class="modal-title">Ponderaciones del programa</div>
+    <p class="modal-desc">Revisa la sugerencia y sus páginas antes de usarla.</p>
+    ${htmlSugerenciaProgramaPdf(propuesta)}
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-pdf-cerrar>Cerrar</button>
+    ${propuesta.importable?'<button type="button" class="btn-confirm" data-pdf-usar>Revisar en el editor</button>':''}</div>`;
+  caja.querySelector('[data-pdf-cerrar]').addEventListener('click',closeModal);
+  caja.querySelector('[data-pdf-usar]')?.addEventListener('click',()=>{
+    if(!vigente()||currentRamoId!==r.id)return;
+    openPautaManualModal();
+    pautaDraft=filasProgramaParaEditor(propuesta.evaluaciones,pautaDraft,r);
+    renderPautaManualModal();
+  });
+  openModal();
+}
+function controlesLecturaProgramaPdf(p){
+  if(!p.sigla)return '';
+  return `<label>Alcance confirmado en el programa<select data-lectura-alcance>
+    <option value="">Selecciona el alcance</option><option value="ramo">Ramo coordinado</option>
+    ${p.seccion?'<option value="seccion">Solo la sección indicada</option>':''}</select></label>
+    <div class="programa-pdf-acciones">
+    <button type="button" class="programa-pdf-boton" data-programa-leer="${esc(p.id)}">Confirmar archivo y extraer</button>
+    <button type="button" class="programa-pdf-boton" data-programa-ver="${esc(p.id)}">Ver lectura</button></div>
+    <p>Comprueba la sigla, el período, la sección y que el archivo contenga solo información del curso.</p>
+    <div data-programa-resultado></div>`;
+}
+function propuestaLocalProgramaPdf(lectura,p,coordinado){
+  if(!lectura||lectura.paginas>20||!Array.isArray(lectura.detalle))return null;
+  // Solo la vía clara del lector existente. Fechas, fórmulas y agrupaciones
+  // deben conservar su evidencia original y quedan para revisión.
+  const filas=GH_PROGRAMA_PAUTA.extraerDeTexto(lectura.lineas.join('\n'),{courseCode:p.sigla,encabezadosAmplios:true});
+  const cabecera=lectura.lineas.slice(0,25);
+  const periodo=cabecera.map(l=>/^(?:per[ií]odo|semestre)[:\s]+(\d{4}-[12v])\s*$/i.exec(l)?.[1]).find(Boolean);
+  const seccion=cabecera.map(l=>/^secci[oó]n[:\s]+(\d{1,3})\s*$/i.exec(l)?.[1]).find(Boolean);
+  if(filas.status!=='auto_importable'||filas.detectedCourseCode!==p.sigla||periodo!==p.periodo||
+    (!coordinado&&Number(seccion)!==p.seccion)||filas.filas.length>30)return null;
+  const ponderaciones=new Set(filas.parsedLines);
+  const otrasReglas=lectura.lineas.some(linea=>{
+    const texto=linea.trim();
+    if(ponderaciones.has(texto))return false;
+    const tieneAsistencia=/\b(?:asistencia m[ií]nima|asistencia obligatoria|requisito de asistencia)\b/i.test(texto);
+    return tieneAsistencia||GH_PROGRAMA_PAUTA.senalesComplejidad(texto).some(r=>r!=='conditional_rule_detected');
+  });
+  if(otrasReglas)return null;
+  const evaluaciones=filas.filas.map(f=>{
+    const paginas=lectura.detalle.map((lineas,i)=>lineas.some(l=>l.trim()===f.linea)?i+1:null).filter(Boolean);
+    if(paginas.length!==1||f.detalleDetectado||f.nombre.length>80)return null;
+    return {nombre:f.nombre,peso:f.peso,pagina:paginas[0]};
+  });
+  if(evaluaciones.some(e=>!e))return null;
+  return {evaluaciones,reglas:[],faltantes:[],dudas:[],importable:true};
+}
+async function extraerProgramaLocal(cliente,p,coordinado){
+  if(p.con_texto===false||p.paginas>20)return null;
+  let lectura;
+  try{
+    const pdfjs=await cargarPdfJs();
+    if(!pdfjs)return null;
+    const {data,error}=await cliente.storage.from('programas').download(p.ruta);
+    if(error||!data)return null;
+    lectura=await lineasDePdf(data,pdfjs,{metadatos:true,maxPaginas:20,porPagina:true});
+  }catch{return null;}
+  const propuesta=propuestaLocalProgramaPdf(lectura,p,coordinado);
+  if(!propuesta)return null;
+  const {data,error}=await cliente.rpc('programa_ia_reservar',{p_id:p.id,p_coordinado:coordinado,p_cupo:null,p_local:true});
+  if(error)return {estado:'revision'};
+  if(data?.estado!=='procesar')return data||{estado:'revision'};
+  const fin=await cliente.rpc('programa_ia_finalizar',{p_reclamo:data.reclamo,p_propuesta:propuesta});
+  return fin.error||fin.data!==true?{estado:'revision'}:{estado:'listo',propuesta};
+}
+function prepararLecturasProgramaPdf(caja,programas,tenant){
+  const trabajo=boton=>{
+    const p=programas.find(x=>x.id===(boton.dataset.programaLeer||boton.dataset.programaVer));
+    const tarjeta=boton.closest('article');
+    return {p,tarjeta,mostrar:r=>{
+      if(!tarjeta.isConnected)return;
+      const salida=tarjeta.querySelector('[data-programa-resultado]');
+      salida.innerHTML=r?.propuesta?htmlSugerenciaProgramaPdf(r.propuesta):'';
+      if(r?.estado==='listo'&&r.propuesta?.importable&&(!r.programa_id||r.programa_id===p.id)){
+        salida.insertAdjacentHTML('beforeend','<button type="button" class="programa-pdf-boton" data-programa-compartir>Compartir sugerencia revisada</button>');
+        const compartir=salida.querySelector('[data-programa-compartir]');
+        compartir.addEventListener('click',async()=>{
+          const motivo=tarjeta.querySelector('[data-motivo]').value.trim(),aviso=tarjeta.querySelector('[role=status]');
+          if(motivo.length<MIN_MOTIVO_PROGRAMA){aviso.textContent='Escribe un motivo para la persona que lo mandó.';return;}
+          compartir.disabled=true;
+          try{
+            const {data,error}=await supabaseClient.rpc('programa_ia_publicar',{p_id:p.id,p_motivo:motivo});
+            if(error||data!==true)throw Error('Publicación');
+            if(caja.isConnected)pintarColaProgramas(caja,tenant);
+          }catch{aviso.textContent='No pudimos compartir las ponderaciones.';compartir.disabled=false;}
+        });
+      }
+      const estados={
+        datos:'Revisa la sigla, la sección, la autorización y el límite de 20 páginas.',
+        publicado:'Ya hay ponderaciones publicadas para este alcance.',
+        reservado:'Ya existe una lectura para este alcance. Puedes consultar su estado.',
+        pendiente:'La propuesta está en revisión.',
+        revision:'El programa necesita revisión manual.',
+        alcance:'El alcance indicado no coincide con el registrado para el ramo.',
+        desactivado:'La extracción automática no está habilitada.',
+        cupo:'Se alcanzó el cupo mensual de lecturas.',
+        sin_autorizacion:'La lectura local necesita revisión. El envío a un proveedor requiere autorización.',
+        archivo:'No se pudo verificar el PDF.',
+        sesion:'Inicia sesión con la verificación en dos pasos.',
+        listo:'Revisa las evaluaciones y reglas antes de publicar.',
+      };
+      tarjeta.querySelector('[role=status]').textContent=estados[r?.estado]||'No hay una lectura disponible.';
+    }};
+  };
+  caja.querySelectorAll('[data-programa-ver]').forEach(b=>b.addEventListener('click',async()=>{
+    const {p,mostrar}=trabajo(b);
+    b.disabled=true;
+    try{
+      const {data,error}=await supabaseClient.rpc('programa_ia_vista',datosProgramaCurso(p));
+      mostrar(error?{estado:'revision'}:data);
+    }catch{mostrar({estado:'revision'});}
+    finally{b.disabled=false;}
+  }));
+  caja.querySelectorAll('[data-programa-leer]').forEach(b=>b.addEventListener('click',async()=>{
+    const {p,tarjeta,mostrar}=trabajo(b),alcance=tarjeta.querySelector('[data-lectura-alcance]').value;
+    if(!alcance){mostrar({estado:'datos'});return;}
+    b.disabled=true;tarjeta.querySelector('[role=status]').textContent='Extrayendo ponderaciones…';
+    try{
+      const previa=await supabaseClient.rpc('programa_ia_vista',datosProgramaCurso(p));
+      if(previa.data?.estado){mostrar(previa.data);return;}
+      const local=await extraerProgramaLocal(supabaseClient,p,alcance==='ramo');
+      if(local){mostrar(local);return;}
+      if(!p.autoriza_ia){mostrar({estado:'sin_autorizacion'});return;}
+      const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;
+      if(!token){mostrar({estado:'sesion'});return;}
+      const respuesta=await fetch(paginaPublica('/programa-sugerir'),{
+        method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({id:p.id,coordinado:alcance==='ramo'}),
+      });
+      mostrar(await respuesta.json());
+    }catch{mostrar({estado:'revision'});}
+    finally{b.disabled=false;}
   }));
 }
 
