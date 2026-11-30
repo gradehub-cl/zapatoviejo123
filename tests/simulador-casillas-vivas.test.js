@@ -53,7 +53,9 @@ chk('el promedio proyectado cambia sin tocar Agregar',run('simProjectedAvg(S.ram
 chk('Tu meta se vuelve a calcular al escribir',get('sim-needed').textContent!==metaAntes);
 chk('escribir no reconstruye los campos ni quita el foco',get('sim-cats').innerHTML===html);
 control.value='9';run('simNotaAlEscribir')('casillas',0,control);
-chk('9 topa en 7,0',run('simState.casillas[0].valor')===7);
+chk('9 no entra: la ficha tampoco lo acepta',run('(simState.casillas||[]).length')===0);
+control.value='-1';run('simNotaAlEscribir')('casillas',0,control);
+chk('−1 no se convierte en 1,0',run('(simState.casillas||[]).length')===0);
 control.value='';run('simNotaAlEscribir')('casillas',0,control);
 chk('borrar quita la hipótesis',run('(simState.casillas||[]).length')===0);
 

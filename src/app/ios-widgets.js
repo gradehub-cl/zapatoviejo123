@@ -29,18 +29,23 @@ function ramoConNotaHipotetica(r,e,x){
 }
 // `ramosContexto` son los ramos donde buscar el vinculado (el laboratorio de
 // Dinámica); sin él, los de la persona. El panel del profesor pasa los del alumno.
+// Busca en la escala de la cuenta, de a su paso: décimas de 1,0 a 7,0 o puntos
+// enteros de 0 a 100 en la USM. Antes buscaba siempre entre 1 y 7, y en la USM
+// un ramo al que le bastaba un 50 salía «sola no alcanza».
 function notaParaIrConCuatro(e,ramosContexto){
-  const aprueba=decimas=>{
-    const r=ramoConNotaHipotetica(e.ramo,e,decimas/10);if(!r)return null;
+  const s=escalaNotas(),pasos=Math.round((s.max-s.min)/s.paso),decimales=s.paso<1?1:0;
+  const nota=i=>Math.round((s.min+i*s.paso)*10)/10;
+  const aprueba=i=>{
+    const r=ramoConNotaHipotetica(e.ramo,e,nota(i));if(!r)return null;
     const v=ramoAvg(r,undefined,ramosContexto);return v===null?null:notaAprobadaRamo(r,v);
   };
-  const conUno=aprueba(10),conSiete=aprueba(70);
-  if(conUno===null||conSiete===null)return null;
-  if(conUno)return {margen:true};
-  if(!conSiete)return {inalcanzable:true};
-  let bajo=10,alto=70;
+  const conMinima=aprueba(0),conMaxima=aprueba(pasos);
+  if(conMinima===null||conMaxima===null)return null;
+  if(conMinima)return {margen:true};
+  if(!conMaxima)return {inalcanzable:true};
+  let bajo=0,alto=pasos;
   while(alto-bajo>1){const m=(bajo+alto)>>1;if(aprueba(m))alto=m;else bajo=m;}
-  return {nota:(alto/10).toFixed(1)};
+  return {nota:nota(alto).toFixed(decimales)};
 }
 // Lo que hay que hacer, en orden de urgencia (#639): lo de hoy o mañana, mandar
 // a recorregir, lo que ya pasó sin nota y lo que no tiene fecha. Se deriva de

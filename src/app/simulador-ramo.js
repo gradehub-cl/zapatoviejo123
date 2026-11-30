@@ -342,7 +342,8 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
   const id=`sim-in-${c.id}${indice?'-'+indice:''}`;
   const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot)
     :simNotaSola(r,c)?'Nota hipotética':`Nota ${indice+1}`;
-  const sugerencia=conceptosNota().length?'1,0–7,0 o D/A/R':'1,0–7,0';
+  const s=escalaNotas(),rango=`${notaDeEscala(s.min)}–${notaDeEscala(s.max)}`;
+  const sugerencia=conceptosNota().length?rango+' o D/A/R':rango;
   return `<div class="sim-field-row">
     <label for="${esc(id)}">${esc(etiqueta)}</label>
     <div class="sim-field-control">
@@ -375,11 +376,14 @@ function simCamposNotaHTML(r,c){
 function simNotaAlEscribir(catId,slot,input){
   const r=S.ramos.find(x=>x.id===currentRamoId);
   const c=r&&(r.categorias||[]).find(x=>x.id===catId);if(!c||!input)return;
-  const raw=input.value,val=parseNota(raw);
-  // Primero la traducción habitual de notas (55 → 5,5; D/A/R). Una cifra
-  // realmente fuera de escala, como 9, se acerca al borde como en el stepper.
-  const fuera=/^\s*[+-]?\d(?:[.,]\d{0,2})?\s*$/.test(raw)?parseFloat(raw.replace(',','.')):NaN;
-  const nota=!isNaN(val)?val:Number.isFinite(fuera)?Math.min(7,Math.max(1,fuera)):NaN;
+  // La misma lectura de la ficha (parseNota): 55 → 5,5 y D/A/R en la escala
+  // común, 0 a 100 en la USM. Lo que la ficha rechaza no entra como hipótesis.
+  // Antes una cifra fuera de escala se acercaba al borde: un −1 quedaba en 1,0
+  // y se podía guardar como nota real.
+  const raw=input.value,nota=parseNota(raw);
+  if(input.setAttribute&&input.removeAttribute){
+    if(raw.trim()&&isNaN(nota))input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
+  }
   const lista=simState[catId]||(simState[catId]=[]);
   const fija=Number.isInteger(slot);
   const id=input.dataset?.simId||'';
@@ -420,6 +424,10 @@ function simNotaAlEscribir(catId,slot,input){
   if(falta)falta.hidden=!simPuedeFaltar(c);
 }
 function simNotaAlSalir(catId,slot,input){
+  if(input.value.trim()&&isNaN(parseNota(input.value))){
+    if(input.removeAttribute)input.removeAttribute('aria-invalid');
+    showToast('Ingresa una nota '+rangoNotasTexto(),true);
+  }
   const lista=simState[catId]||[];
   const nota=Number.isInteger(slot)?lista.find(n=>n.slot===slot)
     :lista.find(n=>n.id===input.dataset?.simId);
