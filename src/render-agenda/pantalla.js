@@ -1,6 +1,28 @@
+let agendaReloj=null;
+function programarRelojAgenda(eventos,ahora){
+  clearTimeout(agendaReloj);
+  if(currentTab!=='agenda'||document.visibilityState!=='visible')return;
+  const hoy=fechaHorarioChile(ahora),manana=sumarDiasAgenda(hoy,1);
+  // En el cambio al horario de verano, el día empieza a la 01:00.
+  const cambioDeDia=instanteHorarioChile(manana,'00:00')||instanteHorarioChile(manana,'01:00');
+  const proximos=eventos.filter(e=>e.fecha===hoy&&e.pending&&horaHorarioValida(e.hora))
+    .map(e=>Date.parse(instanteHorarioChile(e.fecha,e.hora)))
+    .filter(ms=>ms>ahora.getTime());
+  const cambio=Math.min(Date.parse(cambioDeDia),...proximos);
+  if(!Number.isFinite(cambio)||cambio<=ahora.getTime())return;
+  agendaReloj=setTimeout(()=>{
+    if(currentTab==='agenda'&&document.visibilityState==='visible')renderAgenda();
+  },cambio-ahora.getTime());
+}
+
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('visibilitychange',()=>{
+  if(currentTab==='agenda'&&document.visibilityState==='visible')renderAgenda();
+});
 
 function renderAgenda(){
   const body=document.getElementById("agenda-body");if(!body)return;
+  const ahora=new Date(),eventos=agendaEvents();
+  programarRelojAgenda(eventos,ahora);
   activarAccionesAgenda(body);
   agendaDetalleAbierto=null;
   // Las fechas de compañeros llegan una vez por sesión; al llegar, se repinta
@@ -12,32 +34,32 @@ function renderAgenda(){
   // El título, el resumen y «Calendario» no cambian al pasar de una vista a
   // otra (Lucas, 2026-11-21: «está mezclado y es difícil entenderlo»). Cada
   // vista pinta solo su cuerpo.
-  encabezadoAgenda();
-  if(vista==='horario'){renderHorarioSemana(body);return;}
-  renderListaAgenda(body,vista==='evaluaciones');
+  encabezadoAgenda(ahora,eventos);
+  if(vista==='horario'){renderHorarioSemana(body,ahora);return;}
+  renderListaAgenda(body,vista==='evaluaciones',ahora,eventos);
 }
 // El resumen de arriba habla siempre de evaluaciones, en las tres vistas.
-function resumenAgendaTexto(ahora=new Date()){
-  const events=agendaEvents(),listaPendientes=pendientesDeAgenda(ahora),rendidas=agendaRendidas();
+function resumenAgendaTexto(ahora=new Date(),events=agendaEvents()){
+  const listaPendientes=pendientesDeAgenda(ahora),rendidas=agendaRendidas();
   if(events.length===0&&listaPendientes.length===0&&rendidas.length===0)return '';
   if(events.length===0)return listaPendientes.length?`${listaPendientes.length} pendiente${listaPendientes.length!==1?'s':''}`:'Todo al día';
-  const pendientesEv=events.map(e=>({...e,estadoAgenda:estadoEventoAgenda(e)})).filter(e=>e.estadoAgenda!=='con_nota');
+  const pendientesEv=events.map(e=>({...e,estadoAgenda:estadoEventoAgenda(e,undefined,ahora)})).filter(e=>e.estadoAgenda!=='con_nota');
   const porVenir=pendientesEv.filter(e=>e.estadoAgenda==='por_venir');
   const fechasPasadas=pendientesEv.filter(e=>e.estadoAgenda==='esperando_nota'||e.estadoAgenda==='requiere_revision');
   const fechasPorRevisar=fechasPasadas.filter(e=>e.estadoAgenda==='requiere_revision');
   if(listaPendientes.length>0)return `${listaPendientes.length} pendiente${listaPendientes.length!==1?'s':''}${porVenir.length?` · ${porVenir.length} por venir`:''}`;
   if(porVenir.length===0&&fechasPasadas.length===0)return 'Todo al día';
   if(porVenir.length===0)return `${fechasPasadas.length} fecha${fechasPasadas.length!==1?'s':''} pasada${fechasPasadas.length!==1?'s':''} sin nota`;
-  const prox=porVenir.map(withPriority).reduce((min,e)=>e.dias<min.dias?e:min);
-  const partes=[`${porVenir.length} por venir`,`la próxima ${cuandoTexto(prox.dias).toLowerCase()}`];
+  const prox=porVenir[0];
+  const partes=[`${porVenir.length} por venir`,`la próxima ${cuandoTexto(diasHasta(prox.fecha,ahora)).toLowerCase()}${horaHorarioValida(prox.hora)?' a las '+prox.hora:''}`];
   if(fechasPasadas.length)partes.push(`${fechasPasadas.length} sin nota`);
   if(fechasPorRevisar.length)partes.push(`${fechasPorRevisar.length} por revisar`);
   return partes.join(' · ');
 }
-function encabezadoAgenda(ahora=new Date()){
+function encabezadoAgenda(ahora=new Date(),eventos=agendaEvents()){
   const titulo=document.getElementById('agenda-title'),sub=document.getElementById('agenda-sub');
   if(titulo)titulo.textContent='Qué se viene';
-  if(sub)sub.textContent=resumenAgendaTexto(ahora);
+  if(sub)sub.textContent=resumenAgendaTexto(ahora,eventos);
   // Importar fechas sirve justo cuando la Agenda aún no tiene ninguna. El menú
   // decide cuáles opciones de salida aplican; esconder el acceso lo volvería
   // inaccesible para su caso principal.
@@ -47,10 +69,10 @@ function encabezadoAgenda(ahora=new Date()){
 // El mes es opcional: abierto empujaba «Tus prioridades» fuera de la pantalla.
 const CLAVE_MES_AGENDA='gh_agenda_mes';
 let agendaMesVisible=(()=>{try{return localStorage.getItem(CLAVE_MES_AGENDA)==='1';}catch(e){return false;}})();
-function renderListaAgenda(body,conMes=false){
+function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvents()){
   // La grilla del mes va arriba de la lista, si se pidió; sin fechas no hay grilla.
-  const mesPosible=conMes&&typeof mesAgendaHTML==='function'&&agendaEvents().length>0;
-  const mes=mesPosible&&agendaMesVisible?mesAgendaHTML():'';
+  const mesPosible=conMes&&typeof mesAgendaHTML==='function'&&events.length>0;
+  const mes=mesPosible&&agendaMesVisible?mesAgendaHTML(ahora):'';
   if(conMes&&typeof accionVistaAgenda==='function')accionVistaAgenda(mesPosible?`<button type="button" class="agenda-vista-accion" data-agenda-mes-toggle aria-expanded="${agendaMesVisible}">${agendaMesVisible?'Ocultar mes':'Ver mes'}</button>`:'',()=>{
     agendaMesVisible=!agendaMesVisible;
     try{localStorage.setItem(CLAVE_MES_AGENDA,agendaMesVisible?'1':'0');}catch(e){}
@@ -58,10 +80,8 @@ function renderListaAgenda(body,conMes=false){
     document.querySelector('#agenda-vista [data-agenda-mes-toggle]')?.focus();
   });
   const pintar=html=>{body.innerHTML=mes+html;if(mes)enlazarMesAgenda(body);};
-  const events=agendaEvents();
   const sinFecha=agendaSinFecha();
   const rendidas=agendaRendidas();
-  const ahora=new Date();
   const listaPendientes=pendientesDeAgenda(ahora);
 
   if(events.length===0&&listaPendientes.length===0&&rendidas.length===0){
@@ -100,8 +120,7 @@ function renderListaAgenda(body,conMes=false){
     return;
   }
 
-  const clasificados=events.map(e=>({...e,estadoAgenda:estadoEventoAgenda(e)}));
-  const eventosPendientes=clasificados.filter(e=>e.estadoAgenda!=='con_nota').map(withPriority);
+  const eventosPendientes=events.filter(e=>e.pending).map(withPriority);
   // Hoy y mañana también: son lo más próximo y van en "Tus prioridades".
   const porVenir=eventosPendientes.filter(e=>e.estadoAgenda==='por_venir');
   const ordenadas=ordenarAgenda(porVenir,agendaOrdenActual);
