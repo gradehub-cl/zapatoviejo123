@@ -31,6 +31,8 @@
 		A6E800000000000000000003 /* Resumen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E800000000000000000001 /* Resumen.swift */; };
 		A6E800000000000000000005 /* Atajos.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E800000000000000000004 /* Atajos.swift */; };
 		A6E800000000000000000007 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = A6E800000000000000000006 /* AppShortcuts.strings */; };
+		A6E900000000000000000002 /* AbrirCalculadoraNotas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E900000000000000000001 /* AbrirCalculadoraNotas.swift */; };
+		A6E900000000000000000003 /* AbrirCalculadoraNotas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E900000000000000000001 /* AbrirCalculadoraNotas.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +87,7 @@
 		A6E100000000000000000001 /* ActividadPrueba.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActividadPrueba.swift; sourceTree = "<group>"; };
 		A6E800000000000000000001 /* Resumen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Resumen.swift; sourceTree = "<group>"; };
 		A6E800000000000000000004 /* Atajos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atajos.swift; sourceTree = "<group>"; };
+		A6E900000000000000000001 /* AbrirCalculadoraNotas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AbrirCalculadoraNotas.swift; sourceTree = "<group>"; };
 		A6E800000000000000000008 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -168,6 +171,7 @@
 			isa = PBXGroup;
 			children = (
 				A6E100000000000000000001 /* ActividadPrueba.swift */,
+				A6E900000000000000000001 /* AbrirCalculadoraNotas.swift */,
 				A6E800000000000000000001 /* Resumen.swift */,
 			);
 			path = Shared;
@@ -315,6 +319,7 @@
 				A6E100000000000000000002 /* ActividadPrueba.swift in Sources */,
 				A6E800000000000000000002 /* Resumen.swift in Sources */,
 				A6E800000000000000000005 /* Atajos.swift in Sources */,
+				A6E900000000000000000002 /* AbrirCalculadoraNotas.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -325,6 +330,7 @@
 				A6E00000000000000000000A /* GradeHubWidgets.swift in Sources */,
 				A6E100000000000000000003 /* ActividadPrueba.swift in Sources */,
 				A6E800000000000000000003 /* Resumen.swift in Sources */,
+				A6E900000000000000000003 /* AbrirCalculadoraNotas.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -493,7 +499,7 @@
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(GRADEHUB_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG GRADEHUB_APP";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -516,7 +522,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(GRADEHUB_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = GRADEHUB_APP;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
