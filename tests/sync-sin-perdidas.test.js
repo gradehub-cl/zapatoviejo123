@@ -498,6 +498,80 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     chk('cerrar y abrir con la caché existente conserva fecha y valor',recargado.run("S.ramos[0].categorias[0].notas[0].editadaEn==='2026-10-31T12:00:00.000Z'&&S.ramos[0].categorias[0].notas[0].valor===6"));
   }
 
+  console.log('\n=== 14. La misma evaluación vacía anotada en dos dispositivos (#1446) ===');
+  {
+    // Cada cliente crea su nota con su propio id. Antes la fusión las veía como
+    // dos notas distintas: la evaluación de nota única quedaba con 2,0 y 5,5
+    // (promedio 3,8) y la casilla fija mostraba el 2,0 antiguo.
+    const conPauta=categorias=>{const e=estadoInicial();e.ramos[0].categorias=categorias;return e;};
+    const unica=()=>[{id:'c1',nombre:'Solemne 1',peso:50,directNota:true,ponderaNotas:false,notas:[]},
+      {id:'c2',nombre:'Solemne 2',peso:50,directNota:true,ponderaNotas:false,notas:[]}];
+    const casillas=()=>[{id:'c1',nombre:'Controles',peso:50,directNota:true,ponderaNotas:false,slots:3,notas:[]},
+      {id:'c2',nombre:'Examen',peso:50,directNota:true,ponderaNotas:false,notas:[]}];
+    const lista=()=>[{id:'c1',nombre:'Tareas',peso:50,directNota:false,ponderaNotas:false,notas:[]},
+      {id:'c2',nombre:'Examen',peso:50,directNota:true,ponderaNotas:false,notas:[]}];
+    // Como en la ficha: setDirectNota o setSlotNota con la hora fijada.
+    const anotarEn=(d,iso,codigo)=>{
+      d.ctx.__horaNota=iso;
+      d.run(`{const D=Date;Date=class extends D{constructor(...a){super(...(a.length?a:[__horaNota]));}};
+        currentRamoId='r1';renderRamo=()=>{};animarPromedio=()=>{};mostrarEcoGpa=()=>{};vibrar=()=>{};track=()=>{};
+        ${codigo};clearTimeout(_syncTimer);_syncTimer=null;Date=D;}`);
+    };
+    const dosClientes=async inicial=>{
+      const nube=crearNube();nube.filas.set('u1',inicial);
+      const cel=dispositivo(nube),pc=dispositivo(nube);
+      await cel.entrar('u1');await pc.entrar('u1');
+      return {nube,cel,pc};
+    };
+    const cat0=(nube,i=0)=>nube.filas.get('u1').ramos[0].categorias[i];
+    const T1='2026-11-30T10:00:00.000Z',T2='2026-11-30T10:05:00.000Z';
+
+    for(const [titulo,primero] of [['el más reciente sube después','cel'],['el más reciente sube antes','pc']]){
+      const {nube,cel,pc}=await dosClientes(conPauta(unica()));
+      anotarEn(cel,T1,`setDirectNota('c1','2,0')`);
+      anotarEn(pc,T2,`setDirectNota('c1','5,5')`);
+      if(primero==='cel'){await cel.subir();await pc.subir();}else{await pc.subir();await cel.subir();}
+      const notas=cat0(nube).notas;
+      chk(`nota única, ${titulo}: queda una sola nota (${notas.map(n=>n.valor).join(', ')})`,notas.length===1);
+      chk(`nota única, ${titulo}: gana la edición más reciente`,notas[0]?.valor===5.5&&notas[0]?.editadaEn===T2);
+      chk(`nota única, ${titulo}: el promedio del ramo es 5,5 y no 3,8`,Math.abs(pc.run(`ramoAvg(S.ramos[0])`)-5.5)<1e-9);
+      await cel.run('loadFromCloud().then(d=>{S=normalize({...freshState(),...d});})');
+      chk(`nota única, ${titulo}: el otro dispositivo converge`,JSON.stringify(cel.notas())===JSON.stringify(pc.notas()));
+    }
+
+    {
+      const {nube,cel,pc}=await dosClientes(conPauta(casillas()));
+      anotarEn(cel,T1,`setSlotNota('c1',0,'2,0')`);
+      anotarEn(pc,T2,`setSlotNota('c1',0,'5,5')`);
+      anotarEn(pc,T2,`setSlotNota('c1',1,'6,0')`);
+      await cel.subir();await pc.subir();
+      const notas=cat0(nube).notas;
+      const casilla0=notas.filter(n=>n.slot===0);
+      chk(`casilla fija: una sola nota en la casilla 1 (${casilla0.map(n=>n.valor).join(', ')})`,casilla0.length===1);
+      chk('casilla fija: muestra la edición más reciente, no el 2,0 antiguo',casilla0[0]?.valor===5.5);
+      chk('casilla fija: la otra casilla no se toca',notas.some(n=>n.slot===1&&n.valor===6));
+    }
+
+    {
+      // Cambios independientes sobre la misma evaluación: la fecha anotada en
+      // un lado y la nota en el otro se conservan las dos.
+      const {nube,cel,pc}=await dosClientes(conPauta(casillas()));
+      anotarEn(cel,T1,`setSlotNota('c1',0,'2,0');S.ramos[0].categorias[0].notas[0].fecha='2026-12-04';save()`);
+      anotarEn(pc,T2,`setSlotNota('c1',0,'5,5')`);
+      await cel.subir();await pc.subir();
+      const casilla0=cat0(nube).notas.filter(n=>n.slot===0);
+      chk('casilla fija: la fecha de un lado y la nota del otro se juntan',casilla0.length===1&&casilla0[0].valor===5.5&&casilla0[0].fecha==='2026-12-04');
+    }
+
+    {
+      // Una evaluación con varias notas sí suma las de los dos dispositivos.
+      const {nube,cel,pc}=await dosClientes(conPauta(lista()));
+      cel.anotar(0,4.0,'tarea-cel');await cel.subir();
+      pc.anotar(0,6.0,'tarea-pc');await pc.subir();
+      chk('lista abierta: las notas de los dos dispositivos se conservan',JSON.stringify(cat0(nube).notas.map(n=>n.valor).sort())==='[4,6]');
+    }
+  }
+
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
