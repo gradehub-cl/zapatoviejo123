@@ -65,7 +65,7 @@ function excelEsRelleno(celda){
 // «Interrogación 1», «I1», «Int. 1» → {tipo:'interrogacion', numero:1}.
 function excelClave(nombre){
   const t=normName(String(nombre||'')).replace(/[.#°º:_-]+/g,' ').replace(/\s+/g,' ').trim();
-  const m=t.match(/^([a-zñ]+(?: [a-zñ]+)*?)\s*0*(\d{1,3})?$/);
+  const m=t.match(/^([a-zñ]+(?: [a-zñ]+)*?)\s*(?:0*(\d{1,3}))?$/);
   if(!m)return {tipo:t||null,numero:null};
   const numero=m[2]?Number(m[2]):null;
   const palabras=m[1].split(' ');
@@ -147,7 +147,8 @@ function excelCategoria(evaluacion,ramo){
   const grupo=claves.filter(c=>c.tipo===k.tipo&&c.numero===null);
   if(grupo.length!==1)return null;
   const cat=grupo[0].cat,slots=Number.isInteger(cat.slots)&&cat.slots>1?cat.slots:1;
-  if(slots>1)return {cat,casilla:k.numero!==null&&k.numero<=slots?k.numero:null};
+  // Una evaluación numerada fuera del grupo queda para revisión manual.
+  if(slots>1)return k.numero===null||(k.numero>=1&&k.numero<=slots)?{cat,casilla:k.numero}:null;
   return k.numero===null||k.numero===1?{cat,casilla:null}:null;
 }
 
