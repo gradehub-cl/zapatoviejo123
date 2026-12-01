@@ -14,22 +14,35 @@ Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
 · versión **1.0**. Último build subido: **9** (29-nov). El de lanzamiento es el
-**11** (30-nov, sobre `ios`); el 10 (29-nov) quedó reemplazado. El próximo es
-el **12**.
+**12** (sobre `ios`, desde el 30-nov); el 10 y el 11 quedaron reemplazados. El
+próximo es el **13**.
 
 ## 0. Lanzamiento (30-nov): lo que falta, en orden
 
-- [ ] **[Martín]** Subir con Transporter
-      `~/Library/Developer/Xcode/Archives/2026-11-30/GradeHub-1.0-11.ipa`.
-- [ ] **[Lucas]** En App Store Connect, elegir el build 11 en la versión 1.0 y
+El build de lanzamiento pasa a ser el **12**: el 11 no trae dos arreglos que
+entraron a `main` el 30-nov (#1451, sync de la misma evaluación en dos
+dispositivos; #1452, escala USM), que llegaron a `ios` con #1455. El 12 suma
+además el vidrio de iOS 26 en barras, botones de barra y hojas (#1459).
+El 11 no se envía.
+
+- [ ] **[Martín]** En `ios` al día: `npm ci` → `npm run ios:preparar` →
+      `python3 bin/verificar-build-ios.py` → Archive (Any iOS Device) → exportar
+      el `.ipa` y subir **GradeHub-1.0-12** con Transporter.
+- [ ] **[Martín]** Ícono: armar `AppIcon.icon` en Icon Composer con las tres
+      capas del logo (fondo #111113) y reemplazar el `AppIcon.appiconset`
+      antes de Archive. Opcional: si no está listo, el 12 puede ir con el PNG actual.
+- [ ] **[Lucas]** En App Store Connect, elegir el build 12 en la versión 1.0 y
       reemplazar el párrafo «Ads» de las notas al revisor por el de
-      `ficha.md` («Build 1.0 (11)»): el build lleva la versión B y la nota
+      `ficha.md` («Build 1.0 (12)»): el build lleva la versión B y la nota
       cargada describe un interruptor que en este build no existe.
-- [ ] **[Lucas/Martín]** Probar el build 11 en un iPhone con TestFlight antes
+- [ ] **[Lucas]** Subir las 5 capturas de 6,9" (1320×2868, datos sintéticos).
+      Están en los archivos del proyecto de Claude, `app-store/capturas-6.9/`.
+- [ ] **[Lucas/Martín]** Probar el build 12 en un iPhone con TestFlight antes
       de enviar: entrar con una cuenta existente y comprobar que están sus
-      ramos y notas, poner una nota, «Subir programa (PDF)» con un PDF de
-      prueba, la calculadora y su control del Centro de control, y borrar una
-      cuenta de prueba que tenga un PDF subido.
+      ramos y notas, poner una nota en el iPhone y otra en la web en la misma
+      evaluación (#1451), «Subir programa (PDF)» con un PDF de prueba, la
+      calculadora y su control del Centro de control, el vidrio con Reducir
+      transparencia activado, y borrar una cuenta de prueba que tenga un PDF subido.
 - [ ] **[Lucas]** Enviar a revisión con publicación manual.
 - [ ] **[Martín]** Google Play: ver la sección 6.
 
@@ -100,7 +113,7 @@ el **12**.
 - [x] **[código]** En la app no se compran campañas (3.1.1): #1161.
 - [x] **[código]** Interruptor «Usar mis notas para elegir anuncios» (5.1.2 / 2.5.18): #1163, mergeada.
 - [x] **[código]** Versión B (#1166): anuncios sin notas en la app. Entró a
-      `ios` el 29-nov (#1442) por decisión de Martín, así que el build 11 va
+      `ios` el 29-nov (#1442) por decisión de Martín, así que el build 12 va
       **sin** recomendaciones en Inicio; cambia lo decidido por Lucas el 23-nov
       (enviar con los anuncios por notas). Volver atrás es revertir `aad43205`
       en `ios` y rearmar. La nota al revisor para este build está en `ficha.md`.
