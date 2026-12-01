@@ -10,7 +10,13 @@
 // pulsa «Semestre terminado» y el motor revisa el cierre antes de la sorpresa.
 // Fechas civiles en Chile, inicio inclusivo y término exclusivo. Sin atajos URL.
 const WRAPPED_DESDE='2026-12-01',WRAPPED_HASTA='2027-02-01',WRAPPED_PERIODO='2026-2';
+// Pausado el 1-dic-2026: la apertura se atrasa a una fecha por definir. Con
+// esto apagado no sale el botón de Inicio ni se abren las historias para nadie
+// (la vista previa del admin sigue). Para reabrir: pon la fecha nueva en
+// WRAPPED_DESDE (y HASTA si corresponde) y cambia esto a true, en main e ios.
+let WRAPPED_ABIERTO=false;
 function wrappedDisponible(hoy){
+  if(!WRAPPED_ABIERTO)return false;
   const d=hoy||new Date();
   if(!Number.isFinite(d.getTime()))return false;
   const partes=new Intl.DateTimeFormat('en',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
