@@ -122,7 +122,7 @@ function agendaEvents(ramos){
       });
     });
   });
-  out.sort((a,b)=>a.fecha.localeCompare(b.fecha)||(a.hora||'').localeCompare(b.hora||''));
+  out.sort(compararFechaAgenda);
   return out;
 }
 

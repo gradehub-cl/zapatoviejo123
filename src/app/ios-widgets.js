@@ -52,17 +52,16 @@ function notaParaIrConCuatro(e,ramosContexto){
 // lo que ya existe y no guarda nada. `ahora` se inyecta en los tests.
 function pendientes(ahora){
   ahora=ahora||new Date();
-  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const m=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+1);
-  const manana=isoOf(m.getFullYear(),m.getMonth(),m.getDate());
+  const manana=sumarDiasAgenda(fechaHorarioChile(ahora),1);
   // El mismo nombre que usa la Agenda para cada casilla.
   const item=(tipo,ramo,cat,nota,fecha,hora)=>({tipo,ramo,cat,nota:nota||null,fecha:fecha||null,hora:hora||null,
     nombre:(nota&&nombreNotaCasilla(ramo,cat,nota))||cat.nombre});
-  const fechadas=agendaEvents().filter(e=>e.pending&&e.fecha<=manana);
+  const fechadas=agendaEvents().filter(e=>e.pending&&e.fecha<=manana)
+    .map(e=>({...e,estadoAgenda:estadoEventoAgenda(e,undefined,ahora)}));
   return [
-    ...fechadas.filter(e=>e.fecha>=hoy).map(e=>item('hoy',e.ramo,e.cat,e.nota,e.fecha,e.hora)),
+    ...fechadas.filter(e=>e.estadoAgenda==='por_venir').map(e=>item('hoy',e.ramo,e.cat,e.nota,e.fecha,e.hora)),
     ...recorreccionesPendientes().map(x=>item('recorregir',x.ramo,x.cat,x.nota,x.plazo&&x.plazo.fecha)),
-    ...fechadas.filter(e=>e.fecha<hoy).map(e=>item('sin-nota',e.ramo,e.cat,e.nota,e.fecha)),
+    ...fechadas.filter(e=>e.estadoAgenda!=='por_venir').map(e=>item('sin-nota',e.ramo,e.cat,e.nota,e.fecha,e.hora)),
     ...agendaSinFecha().map(x=>item('sin-fecha',x.ramo,x.cat)),
   ];
 }
