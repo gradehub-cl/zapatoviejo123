@@ -8,8 +8,10 @@ function agendaSinFecha(){
     (r.categorias||[]).forEach(c=>{
       if(c.fecha)return;
       const grupo=calculo.estructura.children.find(g=>g.id===c.id);
-      // La estructura ya excluye eximidos y resuelve ausencias justificadas.
-      if(!grupo||!(grupo.weight>0))return;
+      // La estructura resuelve ausencias justificadas y saca a los eximidos,
+      // salvo el examen que el programa reemplaza por otra nota: ese conserva
+      // su peso, pero tampoco se rinde ni necesita fecha.
+      if(!grupo||!(grupo.weight>0)||categoriaEximida(r,c))return;
       const fechadas=new Set((c.notas||[]).filter(n=>n.fecha).map(n=>n.id));
       // Una primera nota no cierra las demás casillas. Tampoco se pide fecha
       // para las pendientes que ya aparecen con fecha propia en la Agenda.

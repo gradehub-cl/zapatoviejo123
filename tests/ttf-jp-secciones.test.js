@@ -26,4 +26,12 @@ const otro=propio(1);otro.sigla='TEB110';assert.equal(ctx.definicionPresetDelRam
 // Aceptar un programa oficial sí conserva sus reglas; una pauta de estudiantes
 // con pesos iguales no se convierte en el programa de JP.
 const datos=propio(1);datos.pautaSugerida={aceptada:{fuente:'programa',secciones:[1,2]}};assert.ok(ctx.definicionPresetDelRamo(datos)?.eximicion);datos.pautaSugerida.aceptada.fuente='catalogo';assert.equal(ctx.definicionPresetDelRamo(datos),null);
+// Examen eximido por la máxima nota: conserva su 30%, pero el cierre del
+// semestre y la Agenda no lo piden como pendiente. Sin eximición, sí.
+for(const [valores,eximido] of [[[7,7,7,null],true],[[4,4.5,5,null],false]]){
+  cargar(propio(1,valores));
+  const cierre=plain(run('revisionCierreSemestre({actual:true,ramos:S.ramos})'));
+  assert.equal(cierre.listo,eximido);
+  assert.deepEqual(plain(run('agendaSinFecha().map(x=>x.cat.nombre)')),eximido?[]:['Examen final']);
+}
 console.log('OK TTF012: JP1/2, otros3/4 y sin sección, pesos coincidentes, ámbito persistido/MCP, cambio inmediato, guardado, recarga y sync; notas y contadores intactos');
