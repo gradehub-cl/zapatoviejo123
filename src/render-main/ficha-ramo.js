@@ -375,8 +375,6 @@ function renderRamo(){
     }
   }
 
-  pintarProgramaPdfRamo(r);
-
   // La pauta oficial cambió y este ramo sigue con la vieja. No se toca nada sin
   // que el estudiante apriete: es su ramo y su promedio va a cambiar.
   const pcw=document.getElementById('pauta-cambio');
@@ -598,7 +596,7 @@ function renderRamo(){
   // avisar que su pauta está mal. Va acá, al pie de las evaluaciones, que es
   // donde el estudiante se da cuenta.
   // Va sin await: es una lectura de red y la ficha ya está pintada.
-  pintarConsensoDisponible(r);
+  const sugerenciasPauta=pintarConsensoDisponible(r);
 
   const rep=document.getElementById('ramo-report');
   if(rep){
@@ -638,13 +636,16 @@ function renderRamo(){
     const sub=avisoSeccion||(delCatalogo
       ? 'Ármalas con el programa del curso: el nombre de cada evaluación y su porcentaje.'
       : 'Agrega tus pruebas, controles o tareas con su porcentaje del ramo. Puedes incluir la fecha para que aparezcan en la Agenda.');
+    const ofrecerPdf=enAppNativa()&&!esCuentaProfesor()&&!pautaPendiente(r);
+    const crear=`<button type="button" class="btn-primary empty-accion" onclick="openPautaManualModal()">${ofrecerPdf?'Crear evaluaciones':delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>`;
     cl.innerHTML=`<div class="empty" style="padding:32px 20px;">
       <div class="empty-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
       <div class="empty-title">${titulo}</div>
       <div class="empty-sub">${esc(sub)}</div>
-      <button type="button" class="btn-primary empty-accion" onclick="openPautaManualModal()">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
+      ${ofrecerPdf?`<div class="pauta-inicio-acciones">${crear}<button type="button" class="programa-pdf-boton" data-programa-subir hidden>Subir PDF del programa</button></div>`:crear}
     </div>`;
   }
+  pintarProgramaPdfRamo(r,sugerenciasPauta);
   const series=seriesNumeradasFicha(r.categorias.filter(c=>!(categoriaEximida(r,c)&&eximicion&&eximicion.regla.ocultaEvaluacion===true)));
   const listasSeries=new Map();
   const adjuntarCategoria=(nodo,cat)=>{

@@ -25,17 +25,26 @@ function estadoProgramaTexto(p){
   return (p.estado==='publicado'?'Programa enviado · Publicado':p.estado==='descartado'?'Programa enviado · No sirvió':'Programa enviado · en revisión')+(p.motivo?' · '+p.motivo:'');
 }
 let versionProgramaFicha=0;const programasFichaCache=new Map();
-function pintarProgramaPdfRamo(r){
-  const origen=document.getElementById('pauta-periodo');if(!origen||typeof origen.insertAdjacentElement!=='function')return;
+function pintarProgramaPdfRamo(r,sugerenciasPauta){
+  const origen=document.getElementById('cat-list');if(!origen||typeof origen.insertAdjacentElement!=='function')return;
   let caja=document.getElementById('ramo-programa-pdf');
-  if(!caja){caja=document.createElement('section');caja.id='ramo-programa-pdf';caja.className='programa-pdf-ficha';origen.insertAdjacentElement('afterend',caja);}
+  if(!caja){caja=document.createElement('section');caja.id='ramo-programa-pdf';caja.className='programa-pdf-ficha';origen.insertAdjacentElement('beforebegin',caja);}
   if(!enAppNativa()||esCuentaProfesor()){caja.hidden=true;return;}caja.hidden=false;
-  const oficial=!!definicionPresetDelRamo(r)&&!pautaEditada(r),version=++versionProgramaFicha,usuario=currentUser?.id;
-  caja.innerHTML=`<button type="button" class="programa-pdf-boton${oficial?'':' programa-pdf-destacado'}">Subir programa (PDF)</button><p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>`;
-  caja.querySelector('button').addEventListener('click',()=>abrirProgramaPdf(r.id));
+  const version=++versionProgramaFicha,usuario=currentUser?.id,boton=origen.querySelector('[data-programa-subir]');
+  caja.innerHTML='<p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>';
+  if(boton)boton.hidden=true;
   if(!supabaseClient||!usuario)return;
   const clave=usuario+':'+r.id,cached=programasFichaCache.get(clave);
   const vigente=()=>version===versionProgramaFicha&&currentUser?.id===usuario&&currentRamoId===r.id&&caja.isConnected;
+  const repintar=()=>pintarProgramaPdfRamo(r,sugerenciasPauta);
+  let sinSugerencias=false,admiteSubida=false;
+  const actualizarBoton=()=>{
+    if(vigente()&&boton?.isConnected)boton.hidden=!(sinSugerencias&&admiteSubida);
+  };
+  if(boton){
+    boton.onclick=()=>{if(vigente()&&!boton.hidden)abrirProgramaPdf(r.id,repintar);};
+    sugerenciasPauta?.then(haySugerencias=>{sinSugerencias=haySugerencias===false;actualizarBoton();},()=>{});
+  }
   const consultarEnvio=async()=>{
     try{
       const {data,error}=await supabaseClient.rpc('mis_programas_enviados',{p_ramo_id:r.id});
@@ -45,14 +54,11 @@ function pintarProgramaPdfRamo(r){
       return entrada;
     }catch{return null;}
   };
-  const actualizar=async()=>{
-    if(await consultarEnvio()&&vigente())pintarProgramaPdfRamo(r);
-  };
+  const actualizar=async()=>{if(await consultarEnvio()&&vigente())repintar();};
   const mostrar=programa=>{
     const actual=programa?.periodo&&programa.periodo!==periodoReporte(r)?null:programa;
     caja.querySelector('.programa-pdf-estado').textContent=estadoProgramaTexto(actual);
-    caja.querySelector('.programa-pdf-boton').hidden=actual?.estado==='publicado';
-    cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar);
+    cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar,disponible=>{admiteSubida=disponible;actualizarBoton();});
   };
   if(cached&&Date.now()-cached.fecha<30000){mostrar(cached.programa);return;}
   consultarEnvio().then(entrada=>{if(vigente())mostrar(entrada?.programa);});
@@ -138,7 +144,7 @@ function mostrarRecepcionProgramaPdf(duplicado){
   openModal();
   caja.querySelector('h2').focus({preventScroll:true});
 }
-function abrirProgramaPdf(ramoId){
+function abrirProgramaPdf(ramoId,repintar=pintarProgramaPdfRamo){
   const r=S.ramos.find(x=>x.id===ramoId);if(!r||!enAppNativa()||esCuentaProfesor())return;
   if(!supabaseClient||!currentUser){showToast('Inicia sesión para subir el programa.',true);return;}
   const usuario=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content');
@@ -343,7 +349,7 @@ function abrirProgramaPdf(ramoId){
       const clave=usuario+':'+r.id;
       programasFichaCache.delete(clave);
       if(!resultado.duplicado)programasFichaCache.set(clave,{fecha:Date.now(),programa:{...datos,estado:'pendiente'}});
-      if(currentRamoId===r.id)pintarProgramaPdfRamo(r);
+      if(currentRamoId===r.id)repintar(r);
       if(vigente())mostrarRecepcionProgramaPdf(resultado.duplicado);
     }catch(e){
       if(vigente()){mostrarPaso('aviso');error.textContent=e.message;enviar.textContent='Reintentar envío';}
@@ -399,11 +405,11 @@ function htmlSugerenciaProgramaPdf(p){
     +(reglas.length?'<h4>Reglas para revisar</h4><ul>'+reglas.join('')+'</ul>':'')
     +(avisos.length?'<h4>Datos por confirmar</h4><ul>'+avisos.join('')+'</ul>':'');
 }
-function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
+function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar,cambiarSubida){
   const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||programa?.sigla,periodo=periodoReporte(r);
   const seccion=seccionReporte(r)??(programa?.periodo===periodo?programa.seccion:null);
   const datos={tenant,sigla,periodo,seccion};
-  const botonSubir=caja.querySelector('.programa-pdf-boton'),estado=caja.querySelector('.programa-pdf-estado');
+  const estado=caja.querySelector('.programa-pdf-estado');
   const vista=caja.querySelector('[data-programa-vista]');
   let timer=null,consultando=false;
 
@@ -413,12 +419,13 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
     consultando=true;
     try{
       const {data,error}=await supabaseClient.rpc('programa_ia_vista',datosProgramaCurso(datos));
-      if(error||!vigente())return;
+      if(!vigente())return;
+      if(error){if(!vista.dataset.fasePrograma)mostrar(null);return;}
       mostrar(data);
       if(data?.estado==='procesando'&&turnos>0&&document.visibilityState!=='hidden'&&caja.closest('.screen.active')){
         timer=setTimeout(()=>{if(document.visibilityState!=='hidden'&&caja.closest('.screen.active'))void consultar(turnos-1);},6000);
       }
-    }catch{}
+    }catch{if(vigente()&&!vista.dataset.fasePrograma)mostrar(null);}
     finally{consultando=false;}
   };
 
@@ -426,16 +433,24 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
     const fase=data?.estado;
     if(data?.propuesta){
       estado.textContent='Ponderaciones listas para revisar.';
-      botonSubir.hidden=true;
+      cambiarSubida(false);
       vista.innerHTML='<button type="button" class="programa-pdf-boton">Ver ponderaciones del programa</button>';
       vista.querySelector('button').addEventListener('click',()=>abrirSugerenciaProgramaPdf(r,data.propuesta,vigente));
       return;
     }
-    if(!fase&&programa?.estado!=='pendiente')return;
-    botonSubir.hidden=true;
-    // Una extracción sin propuesta puede seguir en revisión tras el descarte.
-    // La ficha conserva el resultado y el motivo de la revisión manual.
-    if(['publicado','descartado'].includes(programa?.estado))return;
+    // La extracción puede seguir en revisión tras un descarte manual.
+    if(programa?.estado==='publicado'||programa?.estado==='descartado'){
+      cambiarSubida(programa.estado==='descartado');
+      return;
+    }
+    if(!fase&&programa?.estado!=='pendiente'){
+      estado.textContent=estadoProgramaTexto(programa);
+      delete vista.dataset.fasePrograma;
+      vista.replaceChildren();
+      cambiarSubida(true);
+      return;
+    }
+    cambiarSubida(false);
     estado.textContent=fase==='revision'?'El programa requiere revisión.':
       fase==='procesando'?'Extrayendo las ponderaciones…':'Programa recibido. Está en revisión.';
     const vistaActual=fase||'pendiente';
@@ -450,7 +465,7 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
     });
   };
 
-  mostrar(null);
+  if(!sigla||programa?.estado==='pendiente')mostrar(null);
   void consultar();
 }
 function abrirSugerenciaProgramaPdf(r,propuesta,vigente){

@@ -315,7 +315,8 @@ function pautaSugeridaEnFicha(r){
   return currentRamoId===r.id&&document.getElementById('screen-ramo')?.classList.contains('active');
 }
 async function pintarPautaSugerida(r,el){
-  if(!elegiblePautaSugerida(r)||!pautaSugeridaEnFicha(r))return;
+  if(!pautaSugeridaEnFicha(r))return;
+  if(!elegiblePautaSugerida(r))return false;
   const consulta=++consultaPautaSugerida,estado=S,usuario=currentUser.id,ctx=contextoPautaSugerida(r);
   const vigente=()=>consulta===consultaPautaSugerida&&S===estado&&currentUser?.id===usuario&&
     S.ramos.find(x=>x.id===r.id)===r&&pautaSugeridaEnFicha(r)&&elegiblePautaSugerida(r)&&
@@ -342,7 +343,7 @@ async function pintarPautaSugerida(r,el){
     // Sin nada que sugerir todavía, la sección igual sirve: con ella llegan
     // el programa de su sección y lo que reporten sus compañeros de curso.
     if(pedirSeccion)mostrarPedirSeccion(el,r,false,vigente);
-    return;
+    return false;
   }
   const noCoordinado=ramoNoCoordinado(r);
   el.className='pauta-sugerida';
@@ -380,4 +381,5 @@ async function pintarPautaSugerida(r,el){
     }
     terminar('pauta_sugerida_aceptada');
   });
+  return true;
 }

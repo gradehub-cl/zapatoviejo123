@@ -7172,13 +7172,18 @@ button.amigos-cifra:active{opacity:.55;}
 .pauta-seccion-oferta button{min-width:44px;min-height:44px;white-space:normal;}
 
 /* ─── Envío privado de programas PDF ──────────────────────────────────── */
-.programa-pdf-ficha{padding:0 20px;margin:10px 0 16px;font-family:var(--font-ui);}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin-top:8px;font-size:.8125rem;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
+.programa-pdf-ficha{padding:0 20px;margin:10px 0 16px;font-family:var(--font-ui);}
+.programa-pdf-ficha:not(:has(.programa-pdf-estado:not(:empty),[data-programa-vista]:not(:empty))){display:none;}
+.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}
+.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin-top:8px;font-size:.8125rem;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
+.pauta-inicio-acciones{display:grid;gap:8px;width:min(100%,280px);margin:16px auto 0;}
+.pauta-inicio-acciones .empty-accion{min-height:44px;margin:0;white-space:normal;}
 #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){
-  height:82dvh;
+  height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
   max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
-  padding-top:24px;
+  padding-top:16px;
 }
-#modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo) #modal-content{display:flex;min-height:100%;}
+#modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo) #modal-content{display:flex;flex-direction:column;min-height:100%;}
 @media (min-width:768px){
   #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){width:min(640px,calc(100% - 48px));max-width:640px;height:min(620px,84dvh);padding:28px;}
 }
