@@ -77,7 +77,10 @@ function fechaEdicionNotaValida(valor){
   return new Date(tiempo).toISOString();
 }
 function asignarValorNota(n,valor){
-  if(n.valor!==valor)n.editadaEn=new Date().toISOString();
+  if(n.valor!==valor){
+    n.editadaEn=new Date().toISOString();
+    delete n.puntos;
+  }
   n.valor=valor;
   return n;
 }
@@ -87,7 +90,10 @@ function asignarCalificacionNota(n,raw,valor,tenant){
   const conceptual=calificacionConceptual(raw,tenant);
   if(conceptual&&conceptual.valor===valor)n.calificacionConceptual=conceptual.concepto;
   else delete n.calificacionConceptual;
-  if(conceptoAnterior!==calificacionConceptualGuardada(n,tenant))n.editadaEn=new Date().toISOString();
+  if(conceptoAnterior!==calificacionConceptualGuardada(n,tenant)){
+    n.editadaEn=new Date().toISOString();
+    delete n.puntos;
+  }
   return n;
 }
 function textoCalificacionNota(n,tenant){
@@ -149,8 +155,15 @@ function leerNotaEnCategoria(raw,r,cat){
   const valor=obtenido<=p.total?notaDesdePuntaje(obtenido,p.total,p.exigencia):null;
   return valor===null?{valor:NaN}:{valor,puntos:{obtenido,total:p.total,exigencia:p.exigencia}};
 }
-// Guarda (o quita) de qué puntaje salió la nota, para poder mostrarlo.
-function asignarPuntosNota(n,puntos){if(puntos)n.puntos={...puntos};else delete n.puntos;return n;}
+// Dos conversiones pueden redondear a la misma nota con puntajes distintos.
+function asignarPuntosNota(n,puntos){
+  const anterior=n.puntos;
+  const cambio=puntos?(!anterior||puntos.obtenido!==anterior.obtenido||
+    puntos.total!==anterior.total||puntos.exigencia!==anterior.exigencia):!!anterior;
+  if(cambio)n.editadaEn=new Date().toISOString();
+  if(puntos)n.puntos={...puntos};else delete n.puntos;
+  return n;
+}
 function textoPuntosNota(p){return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} pts con ${nf(p.exigencia,Number.isInteger(p.exigencia)?0:1)} %`;}
 // initials recibe texto plano; esc() se aplica después sobre el resultado
 function initials(s){return s.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}

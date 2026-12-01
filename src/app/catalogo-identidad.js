@@ -195,6 +195,14 @@ function siglaDeRamo(r,tenant){
     const fila=clave?tabla[clave]:null;
     if(fila&&typeof fila[1]==='string')return fila[1];
   }
+  // Universidades con sigla por plan: solo con la carrera con que se cargó el
+  // ramo. Sin ella no se adivina, porque el mismo nombre tiene otra sigla en
+  // el otro plan.
+  const carrera=r.origen&&r.origen.carrera,porMalla=carrera&&siglasExtraDe(tenant),deMalla=porMalla&&porMalla[carrera];
+  if(deMalla){
+    const clave=claveCatalogo(r.nombre,Object.keys(deMalla),tenant);
+    if(clave)return deMalla[clave];
+  }
   // La sigla de un ramo que solo existe como preset. Los OFG y electivos no
   // están en ninguna malla, así que `CREDITOS_UC` no los tiene, y el catálogo
   // completo se baja aparte —solo al buscar un ramo— así que en la pantalla de

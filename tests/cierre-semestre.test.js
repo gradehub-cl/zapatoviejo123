@@ -50,6 +50,6 @@ ctx.save=()=>guardados++;ctx.closeModal=()=>{};ctx.openModal=()=>{};ctx.renderHo
  const tope={...completo,gates:[{type:'min_grade_required',catId:'Examen',min:4,cap:3.9}],categorias:[cat('Prueba',60,7),cat('Examen',40,3)]};
  estado([tope]);run('confirmArchiveSemester()');ids['cierre-oficial-0'].value='4,2';run('guardarArchivoRevisado()');
  assert.equal(run('S.historial[0].ramos[0].cierre.calculada'),3.9,'la captura conserva el tope real del motor');assert.equal(run('gpaHistorial(S.historial[0])'),4.2);
- const fuente=fs.readFileSync('src/render-main/wrapped-datos.js','utf8');assert(fuente.includes("WRAPPED_DESDE='2026-12-01'"));
+ const fuente=fs.readFileSync('src/render-main/wrapped-datos.js','utf8');assert(fuente.includes("WRAPPED_DESDE='2026-12-10'"));
  console.log('PASS cierre: pendientes, portal, acumulado, Wrapped, legado, validación y sync real');
 })().catch(e=>{console.error(e);process.exit(1)});

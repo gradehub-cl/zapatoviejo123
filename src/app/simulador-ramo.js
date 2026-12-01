@@ -446,7 +446,7 @@ function simAddNota(catId){
   let slot;
   if(tieneCasillas){
     const ocupadas=new Set([
-      ...(cat.notas||[]).filter(n=>Number.isInteger(n.slot)).map(n=>n.slot),
+      ...(cat.notas||[]).filter(n=>n.valor!=null&&Number.isInteger(n.slot)).map(n=>n.slot),
       ...simState[catId].filter(n=>Number.isInteger(n.slot)).map(n=>n.slot),
     ]);
     slot=Array.from({length:cat.slots},(_,i)=>i).find(i=>!ocupadas.has(i));
@@ -458,22 +458,39 @@ function simAddNota(catId){
 }
 function simCommit(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
-  const total=Object.values(simState).reduce((a,arr)=>a+(arr?arr.length:0),0);
+  const simuladas=simState;
+  const total=Object.values(simuladas).reduce((a,arr)=>a+(arr?arr.length:0),0);
   if(total===0)return;
   showConfirm('Guardar como notas reales',`Se agregarán ${total} nota${total!==1?'s':''} hipotética${total!==1?'s':''} como notas reales en este ramo.`,()=>{
-    r.categorias.forEach(c=>{
-      (simState[c.id]||[]).forEach(s=>{
+    if(simState!==simuladas||currentRamoId!==r.id)return;
+    const vigente=S.ramos.find(x=>x.id===r.id);
+    let guardadas=0;
+    for(const c of vigente?.categorias||[]){
+      const fija=Number.isInteger(c.slots)&&c.slots>1;
+      const sola=!fija&&simNotaSola(vigente,c);
+      for(const s of simuladas[c.id]||[]){
         const conCasilla=Number.isInteger(s.slot);
-        c.notas.push({
-          id:uid(),nombre:conCasilla?nombreCasilla(r,c,s.slot):'Simulada '+(c.notas.length+1),
-          valor:s.valor,peso:1,editadaEn:new Date().toISOString(),...(s.calificacionConceptual?{calificacionConceptual:s.calificacionConceptual}:{}),...(conCasilla?{slot:s.slot}:{}),
-        });
+        if(fija!==conCasilla||(fija&&(s.slot<0||s.slot>=c.slots)))continue;
+        const notas=c.notas||[];
+        // La casilla puede tener fecha o haberse llenado mientras se confirmaba.
+        const enLugar=fija?notas.filter(n=>n.slot===s.slot):sola?notas:[];
+        if(enLugar.some(n=>n.valor!=null))continue;
+        const pendiente=enLugar[0];
+        const nota=pendiente||{
+          id:uid(),nombre:fija?nombreCasilla(vigente,c,s.slot):'Simulada '+(notas.length+1),
+          peso:1,...(fija?{slot:s.slot}:{}),
+        };
+        asignarCalificacionNota(nota,s.calificacionConceptual??String(s.valor),s.valor);
+        if(!pendiente){notas.push(nota);c.notas=notas;}
+        guardadas++;
         openCats[c.id]=true;
-      });
-    });
+      }
+    }
     simState={};
-    save();track('sim_commit',{notas:total});
+    if(guardadas){save();track('sim_commit',{notas:guardadas});}
     closeModal();renderRamo();
-    showToast('✓ Notas agregadas');
+    if(guardadas===total)showToast('✓ Notas agregadas');
+    else showToast(guardadas?`Guardamos ${guardadas} de ${total} notas. Algunas evaluaciones cambiaron.`
+      :'Las evaluaciones cambiaron. No se guardaron notas.',true);
   },{label:'Guardar',danger:false});
 }

@@ -110,15 +110,14 @@ function ordenarAgenda(pendientes,orden='recomendado'){
   const criterio=AGENDA_ORDENES.includes(orden)?orden:'recomendado';
   // La hora también es cronología: dos pruebas el mismo día salían por puntaje
   // y "Después" podía apuntar a la de la tarde estando la de la mañana.
-  const cuando=e=>`${e.fecha}T${e.hora||''}`;
   return [...pendientes].sort((a,b)=>{
     if(criterio==='fecha'){
-      const porFecha=cuando(a).localeCompare(cuando(b));
+      const porFecha=compararFechaAgenda(a,b);
       return porFecha||b.score-a.score;
     }
     if(criterio==='peso'){
       const porPeso=(pesoEventoAgenda(b)??-1)-(pesoEventoAgenda(a)??-1);
-      return porPeso||cuando(a).localeCompare(cuando(b))||b.score-a.score;
+      return porPeso||compararFechaAgenda(a,b)||b.score-a.score;
     }
     // Hoy y mañana van primero, en orden de hora (Lucas, 2026-10-22): mañana
     // se rinde igual aunque en el ramo tengas un 7, y el puntaje la dejaba bajo
@@ -127,7 +126,7 @@ function ordenarAgenda(pendientes,orden='recomendado'){
     // pasado mañana manda el puntaje de siempre: cercanía × peso × riesgo.
     const inmediata=e=>e.dias>=0&&e.dias<=1&&!(e.necesita!=null&&e.necesita>escalaNotas().max+0.05);
     if(inmediata(a)!==inmediata(b))return inmediata(a)?-1:1;
-    if(inmediata(a))return cuando(a).localeCompare(cuando(b))||b.score-a.score;
+    if(inmediata(a))return compararFechaAgenda(a,b)||b.score-a.score;
     return b.score-a.score;
   });
 }

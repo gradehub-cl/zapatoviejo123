@@ -3,10 +3,14 @@
 // La lista no ordena solo por fecha: pondera urgencia × peso × riesgo del ramo.
 // Un examen de 40% en 5 días importa más que un control de 5% mañana.
 
-function diasHasta(iso){
-  const hoy=new Date();hoy.setHours(0,0,0,0);
-  const d=new Date(iso+'T00:00:00');
-  return Math.round((d-hoy)/86400000);
+function diasHasta(iso,ahora=new Date()){
+  return (Date.parse(iso)-Date.parse(fechaHorarioChile(ahora)))/86400000;
+}
+
+// La hora desconocida queda al final de su propio día.
+function compararFechaAgenda(a,b){
+  const hora=e=>horaHorarioValida(e.hora)?e.hora:'24:00';
+  return a.fecha.localeCompare(b.fecha)||hora(a).localeCompare(hora(b));
 }
 
 // Cuánto necesita el estudiante en lo que le queda para aprobar el ramo (o null)
@@ -46,11 +50,18 @@ const DIAS_PARA_REVISAR_FECHA=42;
 // haya rendido. Una fecha pasada sin nota sigue pendiente para los cálculos,
 // pero en la Agenda es otra clase de pendiente: espera confirmación o la nota,
 // no compite con lo que todavía se puede estudiar.
-function estadoEventoAgenda(e,dias){
+function estadoEventoAgenda(e,dias,ahora=new Date()){
   if(!e.pending)return 'con_nota';
-  const d=Number.isFinite(dias)?dias:diasHasta(e.fecha);
+  const d=Number.isFinite(dias)?dias:diasHasta(e.fecha,ahora);
   if(d<-DIAS_PARA_REVISAR_FECHA)return 'requiere_revision';
-  return d<0?'esperando_nota':'por_venir';
+  if(d<0)return 'esperando_nota';
+  if(d===0&&horaHorarioValida(e.hora)){
+    const instante=instanteHorarioChile(e.fecha,e.hora);
+    const {hour,minute}=partesHorarioChile(ahora);
+    const paso=instante?Date.parse(instante)<=ahora.getTime():e.hora<=hour+':'+minute;
+    if(paso)return 'esperando_nota';
+  }
+  return 'por_venir';
 }
 
 // Recomendado prioriza APROBAR los ramos (Lucas, 2026-11-19). Antes el riesgo
@@ -70,11 +81,11 @@ function factorAprobar(necesita){
 }
 
 function withPriority(e){
-  const dias=diasHasta(e.fecha);
+  const ahora=new Date(),dias=diasHasta(e.fecha,ahora);
   const peso=pesoEventoAgenda(e)||0;
   const avg=ramoAvg(e.ramo);
   const necesita=notaNecesaria(e.ramo);
-  const estadoAgenda=estadoEventoAgenda(e,dias);
+  const estadoAgenda=estadoEventoAgenda(e,dias,ahora);
 
   // Una fecha pasada sin nota no desaparece, pero tampoco puede ser "Tu foco
   // ahora": la nota suele llegar días después y la prueba puede haberse movido.

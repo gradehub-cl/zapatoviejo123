@@ -169,5 +169,69 @@ nuevo=vm.createContext({...ctx});vm.runInContext(src,nuevo);
 chk('quien tenía Mes guardado abre en Evaluaciones',vm.runInContext('agendaVista',nuevo)==='evaluaciones');
 chk('no toca gradehub_v1',![...almacen.keys()].includes('gradehub_v1'));
 
+console.log('\n=== La próxima evaluación se elige con el reloj de Chile ===');
+const tarde="new Date('2026-11-18T16:00:00Z')";
+const RealDate=Date;
+let horaSimulada='2026-11-18T16:00:00Z';
+ctx.Date=class extends RealDate{
+  constructor(...a){super(...(a.length?a:[horaSimulada]));}
+  static now(){return RealDate.parse(horaSimulada);}
+};
+run(`S=normalize({tenant:'uc',ramos:[{id:'r',nombre:'Ramo de prueba',color:'#3b82f6',gates:[],categorias:[
+  {id:'sin-hora',nombre:'Entrega sin hora',peso:10,fecha:'2026-11-18',notas:[]},
+  {id:'tarde',nombre:'Prueba de tarde',peso:20,fecha:'2026-11-18',hora:'15:30',notas:[]},
+  {id:'pasada',nombre:'Prueba de la mañana',peso:20,fecha:'2026-11-18',hora:'09:00',notas:[]},
+  {id:'grupo',nombre:'Controles',peso:20,slots:2,notas:[{id:'casilla',nombre:'Control con hora',slot:0,valor:null,fecha:'2026-11-18',hora:'13:00'}]},
+  {id:'siguiente',nombre:'Prueba de mañana',peso:30,fecha:'2026-11-19',hora:'09:00',notas:[]}
+]}]});agendaOrdenActual='fecha';agendaVista='evaluaciones';renderAgenda()`);
+const [prioridad,pendientesTarde]=get('agenda-body').innerHTML.split('aria-label="Pendientes"');
+chk('la de la tarde es la próxima de Inicio y de Agenda',run('nextExam()?.cat.id')==='tarde'
+  &&/Próxima evaluación<\/span>\s*<div class="ag-priority-name">Prueba de tarde/.test(prioridad));
+chk('lo de hoy sin hora sigue por venir, detrás de las evaluaciones con hora',/Entrega sin hora/.test(prioridad)
+  &&prioridad.indexOf('Prueba de tarde')<prioridad.indexOf('Entrega sin hora'));
+chk('la prueba de la mañana y la casilla que empieza a las 13:00 pasan a Pendientes',!!pendientesTarde
+  &&/Prueba de la mañana/.test(pendientesTarde)&&/Control con hora/.test(pendientesTarde)
+  &&!/Prueba de la mañana|Control con hora/.test(prioridad));
+chk('un día histórico apunta a lo próximo desde ahora e indica su hora',/Lo próximo: Prueba de tarde[^<]*15:30/.test(run(`diaAgendaHTML('2026-11-17',${tarde})`)));
+const hoyTarde=run(`diaAgendaHTML('2026-11-18',${tarde})`);
+chk('las de hora pasada quedan en la cronología y salen del bloque «Se rinde hoy»',
+  /Prueba de la mañana/.test(hoyTarde.split('Tu día')[1]||'')&&!/Prueba de la mañana|Control con hora/.test(hoyTarde.split('Tu día')[0]));
+chk('en el minuto de inicio deja de estar por venir, aunque no tenga nota',run(
+  "estadoEventoAgenda({fecha:'2026-11-18',hora:'13:00',pending:true})")==='esperando_nota');
+const estadoSinHora=instante=>run(`estadoEventoAgenda({fecha:'2026-11-18',pending:true},undefined,new Date('${instante}'))`);
+chk('sin hora queda por venir hasta la medianoche de Chile',
+  estadoSinHora('2026-11-19T02:59:59Z')==='por_venir'&&estadoSinHora('2026-11-19T03:00:00Z')==='esperando_nota');
+const timersAgenda=[];
+ctx.document.visibilityState='visible';
+ctx.setTimeout=(fn,ms)=>{timersAgenda.push({fn,ms});return timersAgenda.length;};
+ctx.clearTimeout=()=>{};
+horaSimulada='2026-11-18T15:59:00Z';
+run('renderAgenda()');
+chk('un minuto antes la casilla de las 13:00 es la próxima',/Próxima evaluación<\/span>\s*<div class="ag-priority-name">Control con hora/.test(get('agenda-body').innerHTML));
+const cambioDeHora=timersAgenda.find(t=>t.ms===60000);
+horaSimulada='2026-11-18T16:00:00Z';
+cambioDeHora?.fn();
+chk('si Agenda queda abierta, cambia la prioridad al llegar la hora',!!cambioDeHora
+  &&/Próxima evaluación<\/span>\s*<div class="ag-priority-name">Prueba de tarde/.test(get('agenda-body').innerHTML));
+delete ctx.document.visibilityState;
+ctx.setTimeout=setTimeout;
+ctx.clearTimeout=clearTimeout;
+ctx.Date=RealDate;
+
+console.log('\n=== El examen con nota por eximición tampoco pide fecha ===');
+run(`S=normalize({tenant:'uc',ramos:[{id:'fe',nombre:'Revelación y Fe',sigla:'TTF012',seccion:1,
+  origen:{tenant:'uc',carrera:'ING-PC',ramoKey:'TTF012'},faltas:{activo:true,cantidad:1,limite:6},gates:[],
+  categorias:PRESETS_UC['Revelación y Fe'].porSeccion[1].evals.map(([nombre,peso],i)=>({
+    id:'fe'+i,nombre,peso,directNota:true,notas:i<3?[{id:'previa'+i,nombre,valor:6.5,peso:1}]:[]
+  }))}]});`);
+chk('la pauta de TTF012 activa la eximición con datos sintéticos',run('estadoEximicion(S.ramos[0])?.activa')===true);
+chk('el examen eximido sin fecha no aparece pendiente en la agenda',run(`!pendientesDeAgenda(${tarde}).some(p=>p.cat.id==='fe3')`));
+run("S.ramos[0].categorias[3].fecha='2026-11-18';S.ramos[0].categorias[3].hora='16:30'");
+chk('con fecha tampoco aparece en la lista, día ni mes',run(`!agendaEvents().some(e=>e.cat.id==='fe3')&&
+  !diaAgendaHTML('2026-11-18',${tarde}).includes('Examen final')&&!mesAgendaHTML(${tarde}).includes('Examen final')`));
+run('S.ramos[0].faltas.cantidad=7');
+chk('si la eximición deja de aplicar el examen reaparece con su horario',run(
+  "agendaEvents().some(e=>e.cat.id==='fe3'&&e.hora==='16:30')"));
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

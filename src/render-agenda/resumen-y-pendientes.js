@@ -29,15 +29,14 @@ function agendaSinFechaHTML(sinFecha){
 }
 
 // Lo que hay que resolver y no tiene una fecha por delante: mandar a
-// recorregir, fechas pasadas sin nota y evaluaciones sin fecha. Lo de hoy y
-// mañana NO va acá: es lo más próximo que hay y vive en "Tus prioridades".
+// recorregir, fechas pasadas sin nota y evaluaciones sin fecha. Las de hoy
+// cuya hora aún no llega, y las de mañana, viven en "Tus prioridades".
 // Va debajo de las prioridades y plegado como "Después".
 function pendientesDeAgenda(ahora){return pendientes(ahora).filter(p=>p.tipo!=='hoy');}
 function agendaPendientesHTML(items,ahora=new Date()){
   if(!items.length)return '';
-  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const fechaAntigua=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()-42);
-  const limiteRevision=isoOf(fechaAntigua.getFullYear(),fechaAntigua.getMonth(),fechaAntigua.getDate());
+  const hoy=fechaHorarioChile(ahora);
+  const limiteRevision=sumarDiasAgenda(hoy,-DIAS_PARA_REVISAR_FECHA);
   const etiqueta=p=>p.tipo==='hoy'?(p.fecha===hoy?'Hoy':'Mañana')
     :p.tipo==='recorregir'?'Mandar a recorregir'
     :p.tipo==='sin-nota'?(p.fecha<limiteRevision?'Revisar fecha':'Fecha pasada sin nota'):'Sin fecha';
@@ -46,7 +45,7 @@ function agendaPendientesHTML(items,ahora=new Date()){
   const fechaTexto=p=>{
     if(!p.fecha)return '';
     const f=formatEventDate(p.fecha);
-    return `${p.tipo==='recorregir'?'Plazo: ':''}${f.day} ${f.mon}`;
+    return `${p.tipo==='recorregir'?'Plazo: ':''}${f.day} ${f.mon}${horaHorarioValida(p.hora)?' · '+p.hora:''}`;
   };
   const ocultas=Math.max(0,items.length-AGENDA_RESTANTES_VISIBLES);
   const plegada=!agendaPendientesAbiertas&&ocultas>0;

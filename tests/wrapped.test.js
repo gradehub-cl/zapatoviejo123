@@ -15,6 +15,7 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventLi
 vm.createContext(ctx);vm.runInContext(src,ctx);
 let fail=0;const chk=(n,c)=>{console.log(`  ${c?'OK  ':'FAIL'} ${n}`);if(!c)fail++;};
 const run=code=>vm.runInContext(code,ctx);
+run('WRAPPED_ABIERTO=false');
 chk('pausado: no aparece ni en plena ventana',!run('wrappedDisponible(new Date(2026,11,21))'));
 run('WRAPPED_ABIERTO=true'); // Las pruebas de la ventana suponen el Wrapped abierto.
 
@@ -48,9 +49,10 @@ chk('un ramo reprobado nunca es estrella ni su nota la mejor',!JSON.stringify(fi
 ctx.__ramos[0].nombre='<img src=x onerror=alert(1)>';
 chk('los nombres se escapan',!run('JSON.stringify(slidesWrapped(datosWrapped(__ramos),null,"x"))').includes('<img'));
 
-// Ventana de esta campaña: diciembre y enero, según el calendario de Chile.
+// Ventana de esta campaña: del 10 de diciembre a enero, según el calendario de Chile.
 chk('no aparece el 30 de noviembre',!run('wrappedDisponible(new Date(2026,10,30))'));
-chk('aparece el 1 de diciembre',run('wrappedDisponible(new Date(2026,11,1))'));
+chk('no aparece el 9 de diciembre',!run('wrappedDisponible(new Date(2026,11,9,23,59))'));
+chk('aparece el 10 de diciembre',run('wrappedDisponible(new Date(2026,11,10))'));
 chk('se va el 1 de febrero',!run('wrappedDisponible(new Date(2027,1,1))'));
 
 // Las piezas visuales dicen lo mismo que los números.

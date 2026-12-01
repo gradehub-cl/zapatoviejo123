@@ -52,3 +52,50 @@ MALLAS_UDP_EXTRA['UDP-EIT-2020']={
   9:['Arquitecturas Emergentes','Arquitectura de Software','Data Science'],
   10:['Proyecto en TICs II'],
 };
+
+// ─── Siglas, por plan ────────────────────────────────────────────────────────
+// Van por malla y no en una tabla de toda la UDP porque los dos planes
+// comparten nombres con códigos distintos: «Química» es CBQ1100 en 2026 y
+// CBQ1000 en 2020. Una tabla por nombre le pondría a la mitad de los ramos la
+// sigla del otro plan, y esa sigla queda guardada en el ramo.
+//
+// Salen de programas.tsv (docs/investigacion/programas-universidades/udp/):
+// el código que la página de asignaturas da a cada programa, escrito sin guion,
+// cuando el PDF del programa dice lo mismo o no imprime código. Donde los dos
+// no coinciden el ramo queda SIN sigla, en vez de elegir uno: en 2020, Redes de
+// Datos, Electricidad y Magnetismo, Inglés I y II, Introducción a la Economía y
+// Proyecto en TICs II. Inglés General I, II y III (2026) no tienen programa
+// publicado. Solo siglas: los créditos (SCT) cambiarían el promedio general y
+// van aparte.
+var SIGLAS_UDP_EXTRA={};
+SIGLAS_UDP_EXTRA['UDP-EIT-2026']={
+  'Introducción al Álgebra':'CBM1100', 'Introducción al Cálculo':'CBM1101', 'Química':'CBQ1100',
+  'Programación':'CIT1100', 'Introducción a la Ingeniería':'FIC1100', 'Álgebra Lineal':'CBM1102',
+  'Cálculo Diferencial e Integral':'CBM1103', 'Mecánica':'CBF1100', 'Programación Avanzada':'CIT1110',
+  'Ecuaciones Diferenciales':'CBM1105', 'Cálculo en Varias Variables':'CBM1106', 'Calor y Ondas':'CBF1101',
+  'Estructuras de Datos y Algoritmos':'CIT2306', 'Redes de Datos':'CIT2414', 'Probabilidades y Estadísticas':'CIT2504',
+  'Electrónica y Electrotecnia':'CIT2407', 'Electromagnetismo y Física Moderna':'CBF1102', 'Bases de Datos':'CIT2307',
+  'Desarrollo Web y Móvil':'CIT2308', 'Optimización':'CIT1410', 'Taller de Redes y Servicios':'CIT2408',
+  'Proyecto en TICs I':'CIT2505', 'Big Data':'CIT2309', 'Gestión Organizacional':'CIT2506',
+  'Arquitectura y Organización de Computadores':'CIT2409', 'Señales y Sistemas':'CIT2410', 'Sistemas Operativos':'CIT2310',
+  'Introducción a la Economía':'EII1300', 'Inteligencia Artificial':'CIT2313', 'Fundamentos de Ingeniería y Arquitectura de Software':'CIT2312',
+  'Comunicaciones Digitales':'CIT2411', 'Sistemas Distribuidos':'CIT2311', 'Inteligencia Artificial Avanzada':'CIT2314',
+  'Tecnologías Inalámbricas':'CIT2412', 'Criptografía y Seguridad en Redes':'CIT2413', 'Evaluación de Proyectos TICs':'CIT2507',
+  'Redes Avanzadas y Seguridad de la Información':'CIT3600', 'Desarrollo Ágil y QA':'CIT3610', 'Data Science':'CIT3620',
+  'Proyecto en TICs II':'CIT3621',
+};
+SIGLAS_UDP_EXTRA['UDP-EIT-2020']={
+  'Álgebra y Geometría':'CBM1000', 'Cálculo I':'CBM1001', 'Química':'CBQ1000',
+  'Programación':'CIT1000', 'Comunicación para la Ingeniería':'FIC1000', 'Álgebra Lineal':'CBM1002',
+  'Cálculo II':'CBM1003', 'Mecánica':'CBF1000', 'Programación Avanzada':'CIT1010',
+  'Ecuaciones Diferenciales':'CBM1005', 'Cálculo III':'CBM1006', 'Calor y Ondas':'CBF1001',
+  'Estructuras de Datos y Algoritmos':'CIT2006', 'Probabilidades y Estadísticas':'CIT2204', 'Electrónica y Electrotecnia':'CIT2107',
+  'Bases de Datos':'CIT2007', 'Desarrollo Web y Móvil':'CIT2008', 'Optimización':'CII2750',
+  'Taller de Redes y Servicios':'CIT2108', 'Proyecto en TICs I':'CIT2205', 'Bases de Datos Avanzadas':'CIT2009',
+  'Contabilidad y Costos':'CII1000', 'Arquitectura y Organización de Computadores':'CIT2109', 'Señales y Sistemas':'CIT2110',
+  'Sistemas Operativos':'CIT2010', 'Inglés III':'CIG1014', 'Gestión Organizacional':'CIT2206',
+  'Sistemas Distribuidos':'CIT2011', 'Comunicaciones Digitales':'CIT2111', 'Ingeniería de Software':'CIT2012',
+  'Tecnologías Inalámbricas':'CIT2112', 'Criptografía y Seguridad en Redes':'CIT2113', 'Inteligencia Artificial':'CIT2013',
+  'Evaluación de Proyectos TIC':'CIT2207', 'Arquitecturas Emergentes':'CIT3100', 'Arquitectura de Software':'CIT3000',
+  'Data Science':'CIT3202',
+};

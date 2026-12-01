@@ -60,6 +60,11 @@ console.log('\nCalzar evaluaciones');
   chk('I1 va a Interrogación 1',c[0].estado==='lista'&&c[0].catId==='c11');
   chk('Ex va a Examen',c[1].catId==='c13');
   chk('Lab 2 va a la casilla 2 de Laboratorio',c[2].catId==='c14'&&c[2].casilla===2);
+  const fuera=calzar(['Cálculo Inventado'+T+'Lab 4'+T+'6,0','Cálculo Inventado'+T+'Lab 0'+T+'5,0'].join('\n'),rs);
+  chk('las casillas 4 y 0 de un grupo de 3 quedan para asignar',fuera.every(n=>n.estado==='sin_evaluacion'));
+  chk('guardar el borrador sin resolver no cambia ninguna casilla',ctx.excelAplicar(fuera,rs).puestas===0&&rs[0].categorias[3].notas.length===0);
+  const c03=calzar('Cálculo Inventado'+T+'Lab 03'+T+'6,0',rs)[0];
+  chk('Lab 03 sigue calzando con la casilla 3',c03.catId==='c14'&&c03.casilla===3);
   const f=calzar('Física Ficticia'+T+'C3'+T+'6,5',rs);
   chk('C3 va a la casilla 3 de Controles',f[0].catId==='c21'&&f[0].casilla===3);
   const sin=calzar('Cálculo Inventado'+T+'Tarea extra'+T+'7,0',rs);
@@ -135,6 +140,10 @@ console.log('\nPantalla');
   elementos['m-excel-texto'].value='solo texto sin notas';
   run('revisarNotasDesdeExcel()');
   chk('sin notas, explica qué copiar',/No encontramos notas/.test(elementos['m-excel-aviso'].textContent));
+  elementos['m-excel-texto'].value='Cálculo Inventado\tLab 4\t6,0';
+  run('revisarNotasDesdeExcel()');
+  const fuera=elementos['modal-content'].innerHTML;
+  chk('la revisión muestra Lab 4 para elegir y no habilita el guardado',/Elige dónde va/.test(fuera)&&/Lab 4/.test(fuera)&&/class="btn-confirm" disabled/.test(fuera));
 }
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
