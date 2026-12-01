@@ -6,7 +6,10 @@ function revisionCierreSemestre(base){
     if(notaPortalValida(r.notaOficial)||(!base.actual&&Number.isFinite(r.avgOverride)))continue;
     const {res,estructura}=calculoRamoConCompuertas(r);
     const faltantes=res.emptyLeaves.filter(n=>n.effectiveWeight>0).map(n=>n.name||'Evaluación sin nota');
-    for(const c of estructura.children||[]){if(c.weight>0&&!c.children.length)faltantes.push(c.name||'Evaluaciones sin registrar');}
+    // Un examen eximido que vale la mayor nota previa conserva su peso sin
+    // notas propias: el motor ya le puso valor, así que no queda pendiente.
+    const eximidos=new Set((res.eximiciones||[]).filter(e=>e.activa).map(e=>e.examenId));
+    for(const c of estructura.children||[]){if(c.weight>0&&!c.children.length&&!eximidos.has(c.id))faltantes.push(c.name||'Evaluaciones sin registrar');}
     if(!Number.isFinite(ramoAvg(r,undefined,base.ramos)))faltantes.push('Revisa las ponderaciones y las notas de este ramo');
     if(faltantes.length)pendientes.push({id:r.id,nombre:r.nombre,evaluaciones:[...new Set(faltantes)]});
   }
