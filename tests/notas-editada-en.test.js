@@ -27,8 +27,11 @@ reloj('2026-10-31T15:00:00.000Z');run("escribirNotaPropuesta(S.ramos[0].categori
 run("escribirNotaPropuesta(S.ramos[0].categorias[1],{valor:5},S.ramos[0])");assert.equal(run('S.ramos[0].categorias[1].notas[0].calificacionConceptual'),'A');
 run("escribirFechaPropuesta(S.ramos[0],S.ramos[0].categorias[0],{casilla:3,fecha:'2026-11-25'})");assert.equal(run('S.ramos[0].categorias[0].notas.find(n=>n.slot===2).editadaEn'),'2026-10-31T15:00:00.000Z','una evaluación nueva pendiente se fecha al crearla');
 // Simular mantiene S intacto; el guardado real usa la hora de confirmación.
-const antesSimular=run('JSON.stringify(S)');run("simState={ex:[asignarCalificacionNota({id:'sim'},'4.5',4.5)]}");assert.equal(run('JSON.stringify(S)'),antesSimular);
-reloj('2026-10-31T16:00:00.000Z');run('showConfirm=(t,d,aceptar)=>aceptar();simCommit()');assert.equal(run('S.ramos[0].categorias[1].notas.at(-1).editadaEn'),'2026-10-31T16:00:00.000Z');
+const antesSimular=run('JSON.stringify(S)');run("simState={p:[asignarCalificacionNota({id:'sim',slot:2},'4.5',4.5)]}");assert.equal(run('JSON.stringify(S)'),antesSimular);
+reloj('2026-10-31T16:00:00.000Z');run('showConfirm=(t,d,aceptar)=>aceptar();simCommit();S=loadData().data');
+const simulada=json('S.ramos[0].categorias[0].notas.filter(n=>n.slot===2)');
+assert.equal(simulada.length,1);assert.equal(simulada[0].valor,4.5);assert.equal(simulada[0].fecha,'2026-11-25');
+assert.equal(simulada[0].editadaEn,'2026-10-31T16:00:00.000Z');
 for(const mala of [null,17,'ayer','2026-02-30T12:00:00.000Z','2026-10-31']){ctx.__mala=mala;assert.equal(run('fechaEdicionNotaValida(__mala)'),null);}
 assert.equal(run("fechaEdicionNotaValida('2026-10-31T10:00:00-03:00')"),'2026-10-31T13:00:00.000Z');
 // Una fusión conserva fecha y valor juntos, además de cambios independientes.
@@ -50,6 +53,68 @@ mezcla=fusion(base,l,c);assert.equal(historica(mezcla).valor,7);assert.equal(his
 // No mezcla una letra de un valor con el número de otro.
 l=copiar(base);c=copiar(base);nota(l).valor=6;nota(l).editadaEn='2026-10-31T13:00:00.000Z';nota(c).valor=5;nota(c).calificacionConceptual='A';delete nota(c).editadaEn;
 mezcla=fusion(base,l,c);assert.equal(nota(mezcla).valor,6);assert.equal(nota(mezcla).calificacionConceptual,undefined);assert.equal(nota(mezcla).editadaEn,nota(l).editadaEn);
+// Agregar una fecha a una casilla nueva también le asigna una marca temporal.
+// Esa marca describe el pendiente y no puede borrar una nota real de otro equipo.
+const vacia=copiar(base);
+const notas=d=>d.ramos[0].categorias[0].notas;
+notas(vacia).splice(notas(vacia).findIndex(n=>n.slot===2),1);
+const tNota='2026-10-31T11:00:00.000Z',tFecha='2026-10-31T12:00:00.000Z';
+ctx.__vacia=vacia;
+reloj(tNota);
+run("S=clonarSync(__vacia);setSlotNota('p',2,'5,5')");
+const conNota=json('S');
+reloj(tFecha);
+run("S=clonarSync(__vacia);abrirCasilla('p',2)");
+get('m-nota-name').value='Tercera';get('m-nota-val').value='';
+get('m-nota-fecha').value='2026-11-12';get('m-nota-hora').value='10:00';
+run("confirmEditNota('p',S.ramos[0].categorias[0].notas.find(n=>n.slot===2).id)");
+const conFecha=json('S');
+for(const [local,nube] of [[conNota,conFecha],[conFecha,conNota]]){
+  const tercera=notas(fusion(vacia,local,nube)).filter(n=>n.slot===2);
+  assert.equal(tercera.length,1);
+  assert.equal(tercera[0].valor,5.5,'una fecha anotada después no borra la calificación');
+  assert.equal(tercera[0].editadaEn,tNota,'la calificación conserva su propia fecha de edición');
+  assert.equal(tercera[0].fecha,'2026-11-12');
+  assert.equal(tercera[0].hora,'10:00');
+}
+l=copiar(base);c=copiar(base);
+Object.assign(nota(l),{valor:6.5,editadaEn:tNota});
+Object.assign(nota(c),{valor:null,editadaEn:tFecha});
+assert.equal(nota(fusion(base,l,c)).valor,null,'vaciar una calificación que sí estaba en la base sigue siendo una edición');
+
+// El cambio de puntaje se fecha aunque siga dando la misma nota redondeada.
+reloj(tNota);
+run("setSlotNota('p',1,'5,0',{obtenido:26.7,total:40,exigencia:50})");
+reloj(tFecha);
+run("setSlotNota('p',1,'5,0',{obtenido:44,total:60,exigencia:60})");
+assert.equal(nota(json('S')).editadaEn,tFecha);
+// Renombrar desde la hoja conserva los puntos. Cambiar la nota los quita.
+get('m-nota-name').value='Nombre corregido';get('m-nota-val').value='5,0';
+run("confirmEditNota('p','pend')");
+assert.equal(nota(json('S')).puntos?.obtenido,44);
+get('m-nota-val').value='6,0';run("confirmEditNota('p','pend');S=loadData().data;");
+assert.equal(nota(json('S')).valor,6);
+assert.equal(nota(json('S')).puntos,undefined,'corregir la nota desde la hoja quita el puntaje anterior');
+
+l=copiar(base);c=copiar(base);
+const puntosCel={obtenido:32,total:40,exigencia:50};
+Object.assign(nota(l),{valor:5.8,puntos:puntosCel,editadaEn:tNota,fecha:'2026-11-12'});
+Object.assign(nota(c),{valor:6,editadaEn:tFecha});
+for(const [local,nube] of [[l,c],[c,l]]){
+  const guardada=nota(fusion(base,local,nube));
+  assert.equal(guardada.valor,6);
+  assert.equal(guardada.puntos,undefined,'la calificación manual no hereda el puntaje del otro dispositivo');
+  assert.equal(guardada.fecha,'2026-11-12');
+}
+// Dos conversiones pueden producir el mismo 5,0. Viajan los tres campos de la
+// edición reciente juntos, sin armar una conversión que nadie anotó.
+l=copiar(base);c=copiar(base);
+Object.assign(nota(l),{puntos:{obtenido:26.7,total:40,exigencia:50},editadaEn:tNota});
+const puntosPc={obtenido:44,total:60,exigencia:60};
+Object.assign(nota(c),{puntos:puntosPc,editadaEn:tFecha});
+const conPuntos=nota(fusion(base,l,c));
+assert.deepEqual(conPuntos.puntos,puntosPc);
+assert.equal(conPuntos.editadaEn,tFecha);
 // No se mutan las copias recibidas; metadatos ajenos a notas no se reinterpretan.
 const antes=JSON.stringify([base,l,c]);fusion(base,l,c);assert.equal(JSON.stringify([base,l,c]),antes);
 console.log('OK: editadaEn aditivo, guardadores reales, persistencia local, agentes, simulación y fusión coherente');

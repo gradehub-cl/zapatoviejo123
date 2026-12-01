@@ -86,4 +86,30 @@ chk('Falté tiene objetivo táctil de al menos 44 pt',
 run('simCommit()');
 chk('solo Guardar como reales escribe en S',ctx.__guardado===1&&run('S.ramos[0].categorias[1].notas.length')===0
   &&run('S.ramos[0].categorias[3].notas[2].valor')===4.5);
+
+run(`S.ramos[0].categorias[1].notas=[
+  {id:'control-agendado',nombre:'Control del lunes',valor:null,peso:1,slot:0,fecha:'2026-11-16',hora:'10:00'}
+];S.ramos[0].categorias[2].notas=[
+  {id:'examen-pendiente',nombre:'Examen recuperativo',valor:null,peso:1}
+];
+showConfirm=(titulo,detalle,aceptar)=>globalThis.confirmarGuardar=aceptar;
+showToast=(m,e)=>globalThis.aviso={m,e};`);
+run('simNotaAlEscribir')('casillas',0,input('5,5'));
+run('simNotaAlEscribir')('casillas',1,input('6,0'));
+run('simNotaAlEscribir')('unica',null,input('A'));
+run(`simCommit();S.ramos[0].categorias[1].notas.push({id:'control-real',nombre:'Control 2',valor:4.2,peso:1,slot:1});
+  confirmarGuardar();`);
+const [controlGuardado,controlReal]=run('S.ramos[0].categorias[1].notas');
+chk('la casilla con fecha se completa conservando su id, nombre y horario',
+  controlGuardado.id==='control-agendado'&&controlGuardado.valor===5.5&&controlGuardado.nombre==='Control del lunes'
+  &&controlGuardado.fecha==='2026-11-16'&&controlGuardado.hora==='10:00');
+chk('una nota que llegó mientras se confirmaba ocupa su casilla sin duplicados',
+  run('S.ramos[0].categorias[1].notas.length')===2&&controlReal.valor===4.2);
+chk('la evaluación única completa el pendiente con su calificación conceptual',
+  run('S.ramos[0].categorias[2].notas.length===1&&S.ramos[0].categorias[2].notas[0].id==="examen-pendiente"&&S.ramos[0].categorias[2].notas[0].calificacionConceptual==="A"'));
+chk('el guardado parcial cuenta las notas que realmente se guardaron',ctx.__guardado===2&&/2 de 3/.test(ctx.aviso.m));
+
+run(`simState={casillas:[{slot:1,valor:7}]};simCommit();confirmarGuardar();`);
+chk('si el único destino ahora está ocupado no guarda ni confirma éxito',
+  ctx.__guardado===2&&run('S.ramos[0].categorias[1].notas.length')===2&&ctx.aviso.e);
 console.log('Simulador por casillas OK');

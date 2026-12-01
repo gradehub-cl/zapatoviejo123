@@ -165,12 +165,15 @@ function destinoNotaPropuesta(cat,propuesta){
   if(!cat)return null;
   const notas=Array.isArray(cat.notas)?cat.notas:[];
   const slots=Number.isInteger(cat.slots)&&cat.slots>1?cat.slots:1;
+  let slot;
+  if(propuesta.casilla!=null){
+    slot=slotDeCasilla(cat,propuesta.casilla);
+    if(slot===undefined)return null;
+  }
   if(slots===1)return {slot:null,nota:notas.find(n=>n.valor===null||n.valor===undefined)||notas[0]};
   // Sin casilla, va a la primera libre. Antes caía en cat.notas[0] cuando
   // todas tenían nota: pisaba una nota ya ingresada sin avisar.
-  let slot;
-  if(propuesta.casilla)slot=slotDeCasilla(cat,propuesta.casilla);
-  else for(let i=0;i<slots&&slot===undefined;i++){
+  for(let i=0;i<slots&&slot===undefined;i++){
     const n=notas.find(x=>x.slot===i);
     if(!n||n.valor===null||n.valor===undefined)slot=i;
   }
@@ -202,13 +205,17 @@ async function aplicarPropuestaNotas(id,valores){
   const ramo=S.ramos.find(r=>propuestasNotasDeRamo(r).some(p=>p.id===id));
   if(!ramo){showToast('Ese ramo ya no está en tu semestre',true);return;}
   const aplicar=(valores&&valores.length?valores:propuesta.notas);
+  const categoriaDe=n=>(ramo.categorias||[]).find(c=>normName(c.nombre)===normName(n.evaluacion));
+  if(!aplicar.some(n=>destinoNotaPropuesta(categoriaDe(n),n))){
+    showToast('Ninguna nota coincide con las evaluaciones del ramo. La propuesta sigue pendiente.',true);
+    return;
+  }
   try{
     await resolverPropuestaPauta(id,'aplicada');
     propuestasNotasAgente=propuestasNotasAgente.filter(p=>p.id!==id);
     let puestas=0;
     aplicar.forEach(n=>{
-      const cat=(ramo.categorias||[]).find(c=>normName(c.nombre)===normName(n.evaluacion));
-      if(escribirNotaPropuesta(cat,n,ramo))puestas++;
+      if(escribirNotaPropuesta(categoriaDe(n),n,ramo))puestas++;
     });
     save();
     track('notas_agente_confirmadas',{notas:puestas,editadas:!!(valores&&valores.length)});

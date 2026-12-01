@@ -111,9 +111,10 @@ function esSeguimientoCurricular(lineas){
 const FICHA_PDF_MAX=5*1024*1024;
 async function subirFichaAcademica(input){
   const archivo=input&&input.files&&input.files[0];
-  const aviso=document.getElementById('m-avance-aviso');
-  const decir=t=>{if(aviso)aviso.textContent=t;};
   if(!archivo)return;
+  const vigente=iniciarLecturaAvance(()=>document.getElementById('m-avance-ficha')===input);
+  const aviso=document.getElementById('m-avance-aviso');
+  const decir=t=>{if(aviso&&vigente())aviso.textContent=t;};
   input.value='';
   if(archivo.size>FICHA_PDF_MAX){
     decir('El archivo supera los 5 MB. Puedes pegar la tabla de la ficha más abajo.');
@@ -125,10 +126,12 @@ async function subirFichaAcademica(input){
   }
   decir('Leyendo tu ficha…');
   const pdfjs=await cargarPdfJs();
+  if(!vigente())return;
   if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e inténtalo de nuevo.');return;}
   let lineas;
   try{lineas=await lineasDePdf(archivo,pdfjs);}
   catch(e){decir('No pudimos abrir ese PDF. Descarga la ficha de nuevo o pega la tabla de la ficha más abajo.');return;}
+  if(!vigente())return;
   const {filas,omitidos}=leerFichaAcademica(lineas);
   if(!filas.length){
     if(!lineas.length){
@@ -140,5 +143,5 @@ async function subirFichaAcademica(input){
     }
     return;
   }
-  await revisarFilasAvance(filas,omitidos,()=>!!document.getElementById('m-avance-ficha'));
+  await revisarFilasAvance(filas,omitidos,vigente);
 }

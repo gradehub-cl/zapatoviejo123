@@ -26,9 +26,10 @@ vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=c=>vm.runInContext(c,ctx);
 let ok=0,fail=0;const chk=(n,c)=>{console.log(`  ${c?'OK  ':'FAIL'} ${n}`);if(c)ok++;else fail++;};
 
-// Fechas relativas a hoy, en hora local como las guarda la app (YYYY-MM-DD).
-const iso=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+// En UTC ya es mañana; para la Agenda todavía es hoy en Chile.
+const ahora='2026-11-19T01:00:00Z';
+ctx.Date=class extends Date{constructor(...args){super(...(args.length?args:[ahora]));}};
+const iso=n=>run(`sumarDiasAgenda(fechaHorarioChile(new Date()),${n})`);
 
 // Pauta de ejemplo: una Solemne con fecha de categoría y tres Controles en
 // casillas, cada uno con su propia fecha y todavía sin nota. Los nombres de

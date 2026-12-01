@@ -28,14 +28,10 @@ const funcionAgenda = nombre => vm.runInContext(`typeof ${nombre} === 'function'
 let ok = 0, fail = 0;
 const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail++; console.log('  FAIL ' + n); } };
 
-// La fecha se arma con los componentes LOCALES, no con toISOString(). Esa
-// devuelve UTC: en Chile, pasadas las 20:00, `iso(-1)` daba hoy en vez de ayer
-// y los chequeos de "vencida" empezaban a fallar solos. Un test que depende de
-// la hora a la que se corre no prueba nada y hace perder la tarde.
-const iso = d => {
-  const x = new Date(); x.setDate(x.getDate() + d);
-  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-};
+// Fija el reloj y las fechas de las evaluaciones en el calendario de Chile.
+const ahora = '2026-11-18T15:00:00Z';
+ctx.Date = class extends Date { constructor(...args) { super(...(args.length ? args : [ahora])); } };
+const iso = d => vm.runInContext(`sumarDiasAgenda(fechaHorarioChile(new Date()),${d})`, ctx);
 // notas: [] deja el ramo sin promedio → riesgo 0. Para un ramo en riesgo se
 // pasa una nota baja, que es como llega de verdad desde la app.
 const evento = (nombre, dias, peso, notaDelRamo) => {
