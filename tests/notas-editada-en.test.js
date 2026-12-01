@@ -27,8 +27,11 @@ reloj('2026-10-31T15:00:00.000Z');run("escribirNotaPropuesta(S.ramos[0].categori
 run("escribirNotaPropuesta(S.ramos[0].categorias[1],{valor:5},S.ramos[0])");assert.equal(run('S.ramos[0].categorias[1].notas[0].calificacionConceptual'),'A');
 run("escribirFechaPropuesta(S.ramos[0],S.ramos[0].categorias[0],{casilla:3,fecha:'2026-11-25'})");assert.equal(run('S.ramos[0].categorias[0].notas.find(n=>n.slot===2).editadaEn'),'2026-10-31T15:00:00.000Z','una evaluación nueva pendiente se fecha al crearla');
 // Simular mantiene S intacto; el guardado real usa la hora de confirmación.
-const antesSimular=run('JSON.stringify(S)');run("simState={ex:[asignarCalificacionNota({id:'sim'},'4.5',4.5)]}");assert.equal(run('JSON.stringify(S)'),antesSimular);
-reloj('2026-10-31T16:00:00.000Z');run('showConfirm=(t,d,aceptar)=>aceptar();simCommit()');assert.equal(run('S.ramos[0].categorias[1].notas.at(-1).editadaEn'),'2026-10-31T16:00:00.000Z');
+const antesSimular=run('JSON.stringify(S)');run("simState={p:[asignarCalificacionNota({id:'sim',slot:2},'4.5',4.5)]}");assert.equal(run('JSON.stringify(S)'),antesSimular);
+reloj('2026-10-31T16:00:00.000Z');run('showConfirm=(t,d,aceptar)=>aceptar();simCommit();S=loadData().data');
+const simulada=json('S.ramos[0].categorias[0].notas.filter(n=>n.slot===2)');
+assert.equal(simulada.length,1);assert.equal(simulada[0].valor,4.5);assert.equal(simulada[0].fecha,'2026-11-25');
+assert.equal(simulada[0].editadaEn,'2026-10-31T16:00:00.000Z');
 for(const mala of [null,17,'ayer','2026-02-30T12:00:00.000Z','2026-10-31']){ctx.__mala=mala;assert.equal(run('fechaEdicionNotaValida(__mala)'),null);}
 assert.equal(run("fechaEdicionNotaValida('2026-10-31T10:00:00-03:00')"),'2026-10-31T13:00:00.000Z');
 // Una fusión conserva fecha y valor juntos, además de cambios independientes.
