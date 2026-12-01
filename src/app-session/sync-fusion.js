@@ -114,28 +114,37 @@ function idsCompletosSync(doc){
 // Fusión de tres vías. Sin base (el primer arranque de un dispositivo con este
 // código) no se sabe quién cambió qué: se suma lo que exista en cualquiera de
 // las dos y, si un mismo dato difiere, manda la nube, como hacía la app antes.
-// La marca y la calificación son una sola edición. No se puede mezclar el valor
-// local con la fecha de otro valor remoto: falsearía su cronología.
+// La calificación, su puntaje de origen y su marca viajan juntos.
 function conciliarNotaEditadaSync(f,b,l,n){
   if(!objetoSync(f)||!objetoSync(l)||!objetoSync(n))return f;
   const calificacion=x=>({valor:x?.valor,concepto:x?.calificacionConceptual??null});
   const misma=(x,y)=>igualSync(calificacion(x),calificacion(y));
+  const mismosPuntos=(x,y)=>igualSync(x?.puntos??null,y?.puntos??null);
+  const mismaEdicion=(x,y)=>misma(x,y)&&mismosPuntos(x,y);
   const tl=fechaEdicionNotaValida(l.editadaEn),tn=fechaEdicionNotaValida(n.editadaEn);
   let elegida=null;
-  // Solo cambia la resolución de una colisión cuando AMBAS ediciones tienen
-  // una fecha conocida. Los datos antiguos siguen con la regla de tres vías.
-  if(tl&&tn&&tl!==tn&&(!b||!misma(l,b))&&(!b||!misma(n,b)))elegida=tl>tn?l:n;
+  const notaLocal=Number.isFinite(l.valor),notaNube=Number.isFinite(n.valor);
+  // Crear una casilla para ponerle fecha deja valor null y una marca de
+  // edición. Si en la base no había calificación, ese pendiente no borra la
+  // nota que se anotó en el otro dispositivo.
+  if(b?.valor==null&&notaLocal!==notaNube)elegida=notaLocal?l:n;
+  else if(tl&&tn&&tl!==tn&&(!b||!mismaEdicion(l,b))&&(!b||!mismaEdicion(n,b)))elegida=tl>tn?l:n;
   const out={...f};
   if(elegida){
     out.valor=elegida.valor;
     if('calificacionConceptual' in elegida)out.calificacionConceptual=elegida.calificacionConceptual;
     else delete out.calificacionConceptual;
   }
-  // Una app anterior puede omitir este campo al guardar el mismo valor: no
-  // borra la fecha conocida. Si cambió el valor sin fecharlo, no se le asigna
-  // la fecha de otra calificación. Tampoco se inventa una con la hora de sync.
   if('calificacionConceptual' in out&&![l,n,b].some(x=>x&&misma(x,out)))delete out.calificacionConceptual;
-  const fechas=[l,n,b].filter(x=>x&&misma(x,out)).map(x=>fechaEdicionNotaValida(x.editadaEn)).filter(Boolean).sort();
+  const fuentes=[l,n,b].filter(x=>x&&misma(x,out));
+  // La fusión por campos puede combinar el total de un lado y los puntos
+  // del otro. Conserva una conversión completa de la calificación elegida.
+  const fuentePuntos=elegida||fuentes.find(x=>mismosPuntos(x,out))||
+    (b?fuentes[0]:fuentes.find(x=>x===n)||fuentes[0]);
+  if(Number.isFinite(out.valor)&&fuentePuntos?.puntos)out.puntos=clonarSync(fuentePuntos.puntos);
+  else delete out.puntos;
+  // Una copia antigua puede omitir la marca de una edición que aún conocemos.
+  const fechas=fuentes.filter(x=>mismaEdicion(x,out)).map(x=>fechaEdicionNotaValida(x.editadaEn)).filter(Boolean).sort();
   delete out.editadaEn;
   if(fechas.length)out.editadaEn=fechas[fechas.length-1];
   return out;
