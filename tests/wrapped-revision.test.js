@@ -18,7 +18,7 @@ const ctx={Date:Reloj,console,window:{addEventListener(){},matchMedia:q=>({match
 vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(read(f),ctx,{filename:f});
 writes.length=0; // Ignorar la comprobación inicial de disponibilidad de localStorage.
 const run=s=>vm.runInContext(s,ctx),set=(k,v)=>{ctx.fixture=v;run(`${k}=fixture`);};
-assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
+run('WRAPPED_ABIERTO=false');assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
 run('WRAPPED_ABIERTO=true'); // El resto prueba el Wrapped abierto.
 const cat=(id,peso,valor)=>({id,nombre:id,peso,directNota:true,notas:valor==null?[]:[{id:'n-'+id,nombre:'Evaluación '+id,valor,peso:1}]});
 const ramo=(id,valor=5,creditos=null)=>({id,nombre:'Ramo '+id,color:'#456789',creditos,origen:null,categorias:[cat(id,100,valor)],gates:[]});
@@ -53,8 +53,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   run('renderWrappedHome()');assert.equal(reemplazos,0,'el reloj no reemplaza el botón enfocado');
  });
  check('la ventana sigue medianoche de Chile, aunque UTC cambie de día',()=>{
-  assert.equal(run('wrappedDisponible(new Date("2026-12-01T02:59:59Z"))'),false);
-  assert.equal(run('wrappedDisponible(new Date("2026-12-01T03:00:00Z"))'),true);
+  assert.equal(run('wrappedDisponible(new Date("2026-12-10T02:59:59Z"))'),false);
+  assert.equal(run('wrappedDisponible(new Date("2026-12-10T03:00:00Z"))'),true);
   assert.equal(run('wrappedDisponible(new Date("2027-02-01T02:59:59Z"))'),true);
   assert.equal(run('wrappedDisponible(new Date("2027-02-01T03:00:00Z"))'),false);
  });
@@ -107,7 +107,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   assert.equal(ids['home-wrapped'].style.display,'none');
  });
  await run('abrirWrapped()');assert.equal(run('_wrapped'),null);assert.equal(run('_wrappedAbriendo'),false);
- ahora=new Date(2026,11,1).getTime();assert.equal(run('wrappedDisponible()'),true);
+ ahora=new Date(2026,11,9,23,59).getTime();assert.equal(run('wrappedDisponible()'),false);
+ ahora=new Date(2026,11,10).getTime();assert.equal(run('wrappedDisponible()'),true);
  ahora=new Date(2027,0,31,23,59).getTime();assert.equal(run('wrappedDisponible()'),true);
  ahora=new Date(2027,1,1).getTime();assert.equal(run('wrappedDisponible()'),false);
  ahora=new Date(2026,11,21).getTime();

@@ -9,12 +9,12 @@
 // La ventana habilita la acción, no declara completas las notas. El estudiante
 // pulsa «Semestre terminado» y el motor revisa el cierre antes de la sorpresa.
 // Fechas civiles en Chile, inicio inclusivo y término exclusivo. Sin atajos URL.
-const WRAPPED_DESDE='2026-12-01',WRAPPED_HASTA='2027-02-01',WRAPPED_PERIODO='2026-2';
-// Pausado el 1-dic-2026: la apertura se atrasa a una fecha por definir. Con
-// esto apagado no sale el botón de Inicio ni se abren las historias para nadie
-// (la vista previa del admin sigue). Para reabrir: pon la fecha nueva en
-// WRAPPED_DESDE (y HASTA si corresponde) y cambia esto a true, en main e ios.
-let WRAPPED_ABIERTO=false;
+const WRAPPED_DESDE='2026-12-10',WRAPPED_HASTA='2027-02-01',WRAPPED_PERIODO='2026-2';
+// Pausado el 1-dic-2026 y reprogramado ese mismo día: abre el 10 de diciembre
+// (hora de Chile). Con esto en false no sale el botón de Inicio ni se abren las
+// historias para nadie (la vista previa del admin sigue). Mantener igual en
+// main e ios.
+let WRAPPED_ABIERTO=true;
 function wrappedDisponible(hoy){
   if(!WRAPPED_ABIERTO)return false;
   const d=hoy||new Date();
