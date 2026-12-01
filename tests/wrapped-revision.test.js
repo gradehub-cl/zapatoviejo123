@@ -18,6 +18,8 @@ const ctx={Date:Reloj,console,window:{addEventListener(){},matchMedia:q=>({match
 vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(read(f),ctx,{filename:f});
 writes.length=0; // Ignorar la comprobación inicial de disponibilidad de localStorage.
 const run=s=>vm.runInContext(s,ctx),set=(k,v)=>{ctx.fixture=v;run(`${k}=fixture`);};
+assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
+run('WRAPPED_ABIERTO=true'); // El resto prueba el Wrapped abierto.
 const cat=(id,peso,valor)=>({id,nombre:id,peso,directNota:true,notas:valor==null?[]:[{id:'n-'+id,nombre:'Evaluación '+id,valor,peso:1}]});
 const ramo=(id,valor=5,creditos=null)=>({id,nombre:'Ramo '+id,color:'#456789',creditos,origen:null,categorias:[cat(id,100,valor)],gates:[]});
 const mostrar=(rs,tenant='uc')=>{set('S',{...run('freshState()'),tenant,ramos:rs,userName:'Nombre Privado',historial:[]});return run('datosWrapped(S.ramos)');};

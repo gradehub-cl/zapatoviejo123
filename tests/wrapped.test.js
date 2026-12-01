@@ -15,6 +15,8 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventLi
 vm.createContext(ctx);vm.runInContext(src,ctx);
 let fail=0;const chk=(n,c)=>{console.log(`  ${c?'OK  ':'FAIL'} ${n}`);if(!c)fail++;};
 const run=code=>vm.runInContext(code,ctx);
+chk('pausado: no aparece ni en plena ventana',!run('wrappedDisponible(new Date(2026,11,21))'));
+run('WRAPPED_ABIERTO=true'); // Las pruebas de la ventana suponen el Wrapped abierto.
 
 const ramo=(nombre,cats)=>({id:nombre,nombre,color:'#000',categorias:cats.map(([cn,peso,notas],i)=>({id:nombre+i,nombre:cn,peso,directNota:true,notas:notas.map((v,j)=>({id:nombre+i+'-'+j,nombre:cn,valor:v}))})),gates:[]});
 ctx.__ramos=[
