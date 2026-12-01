@@ -4,6 +4,7 @@ function el(){return {value:'',innerHTML:'',textContent:'',dataset:{},style:{set
 const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(){},querySelector(){return el()},querySelectorAll(){return []},documentElement:el(),body:el()},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},setTimeout(){return 1},clearTimeout(){},requestAnimationFrame(){}};
 vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx),set=(key,v)=>{ctx.fixture=v;run(key+'=fixture')};
+run('WRAPPED_ABIERTO=true');
 const cat=(id,peso,nota)=>({id,nombre:id,peso,directNota:true,notas:nota==null?[]:[{id:'n'+id,nombre:id,valor:nota,peso:1}]});
 const completo={id:'a',nombre:'Ramo sintético A',creditos:10,categorias:[cat('Prueba',50,5),cat('Examen',50,5)],gates:[]};
 const parcial={id:'b',nombre:'Ramo sintético B',creditos:20,categorias:[cat('Prueba',50,6),cat('Examen',50,null)],gates:[]};
