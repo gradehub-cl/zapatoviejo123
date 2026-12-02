@@ -165,9 +165,10 @@ const conTabla=[
   notas('Prueba',[1]);notas('Examen',[7]);assert.equal(run('ramoAvg(r)'),7);
   notas('Prueba',[7]);notas('Examen',[1]);assert.equal(run('ramoAvg(r)'),4.6,'el examen solo reemplaza si mejora');
   await preparar('05-minimo-con-tope');
-  run("actualizarReglaPauta(pautaDraft.findIndex(f=>f.nombre==='Prueba'),'min','4,5');actualizarReglaPauta(pautaDraft.findIndex(f=>f.nombre==='Prueba'),'tope','3,5')");
-  assert.match(run('canvasProgramaEditorHTML()'),/Se conserva tu requisito de 4,5, con tope 3,5/);
+  run("actualizarReglaPauta(pautaDraft.findIndex(f=>f.nombre==='Prueba'),'min','4,5')");
+  assert.match(run('canvasProgramaEditorHTML()'),/Se conserva tu requisito de 4,5\./);
   run('guardarPautaManual()');assert.equal(run('r.gates.length'),1);assert.equal(run('r.gates.find(g=>g.origen==="editor").min'),4.5);
+  assert.equal(run('r.gates.find(g=>g.origen==="editor").cap'),3.9,'el editor ya no pregunta el tope: bajo el mínimo se reprueba');
   run('openPautaManualModal()');await run('leerProgramaCanvas()');run('usarProgramaCanvas()');assert.match(run('canvasProgramaEditorHTML()'),/Se conserva tu requisito/);assert.doesNotMatch(run('canvasProgramaEditorHTML()'),/onclick="usarReglasProgramaCanvas\(\)"/);
   run('openPautaManualModal()');assert.equal(run('pautaProgramaCanvasDraft'),null);
   programa={texto:'# Bienvenida\nTexto completo <script>prueba()</script>\n# Evaluación\nPrueba 100%'};
