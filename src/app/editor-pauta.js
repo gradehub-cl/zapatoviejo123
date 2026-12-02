@@ -27,18 +27,16 @@ function reglasEvaluacionEditor(r,cat){
 }
 function validarReglasEvaluacionEditor(reglas,varias,cantidad,escala){
   const descarte=String(reglas.descarte||'').trim();
-  const min=String(reglas.min||'').trim(),tope=String(reglas.tope||'').trim();
+  const min=String(reglas.min||'').trim();
   const n=Number(descarte);
   if(descarte&&(!/^\d+$/.test(descarte)||n<1||n>99))
     return {campo:'descarte',error:'Escribe entre 1 y 99 notas para descartar, o deja el campo vacío.'};
   if(descarte&&(!varias||(cantidad&&n>=cantidad)))
     return {campo:'descarte',error:'Deja al menos una nota que cuente, o quita el descarte para guardar.'};
-  if(min||tope){
-    for(const [campo,valor] of [['min',min],['tope',tope]]){
-      const nota=Number(valor.replace(',','.'));
-      if(!/^\d+(?:[.,]\d{1,2})?$/.test(valor)||nota<escala.min||nota>escala.max)
-        return {campo,error:`Escribe ${campo==='min'?'un mínimo':'un tope'} entre ${escala.min} y ${escala.max}.`};
-    }
+  if(min){
+    const nota=Number(min.replace(',','.'));
+    if(!/^\d+(?:[.,]\d{1,2})?$/.test(min)||nota<escala.min||nota>escala.max)
+      return {campo:'min',error:`Escribe un mínimo entre ${escala.min} y ${escala.max}.`};
   }
   // Puntaje: la evaluación se anota en puntos y se pasa a nota con
   // su exigencia, o la del ramo si no tiene una propia.
@@ -52,8 +50,12 @@ function validarReglasEvaluacionEditor(reglas,varias,cantidad,escala){
       return {campo:'exigencia',error:'La exigencia es un porcentaje entre 1 y 99, como 60.'};
     puntaje.puntajeTotal=puntos?total:null;puntaje.exigencia=exig?exigenciaValida(exig):null;
   }
-  return {count:descarte?n:null,min:min?Number(min.replace(',','.')):null,cap:tope?Number(tope.replace(',','.')):null,...puntaje};
+  return {count:descarte?n:null,min:min?Number(min.replace(',','.')):null,...puntaje};
 }
+// El editor ya no pregunta el tope de una nota mínima: bajo el mínimo se
+// reprueba, así que la final queda un paso bajo la aprobación (3,9 de 1 a 7).
+// La regla que ya tenía un tope escrito lo conserva.
+function topeBajoMinimo(){const e=escalaNotas();return Math.round((e.aprueba-e.paso)*10)/10;}
 function guardarReglasEvaluacionEditor(r,cat,reglas){
   if('puntajeTotal' in reglas){
     if(reglas.puntajeTotal)cat.puntajeTotal=reglas.puntajeTotal;else delete cat.puntajeTotal;
@@ -66,9 +68,9 @@ function guardarReglasEvaluacionEditor(r,cat,reglas){
   }
   const gates=r.gates||[];
   const anterior=gates.find(g=>g.type==='min_grade_required'&&g.origen==='editor'&&g.catId===cat.id);
-  if(!anterior?reglas.min===null:anterior.min===reglas.min&&anterior.cap===reglas.cap)return;
+  if(!anterior?reglas.min===null:anterior.min===reglas.min)return;
   r.gates=gates.filter(g=>g!==anterior);
-  if(reglas.min!==null)r.gates.push({type:'min_grade_required',catId:cat.id,min:reglas.min,cap:reglas.cap,origen:'editor'});
+  if(reglas.min!==null)r.gates.push({type:'min_grade_required',catId:cat.id,min:reglas.min,cap:anterior?.cap??topeBajoMinimo(),origen:'editor'});
 }
 function reglasEvaluacionEditorHTML({reglas={},varias,manual,abierto,id,permiteCambiarVarias=false,oninput='',invalido=()=>''}){
   const campo=(clave,etiqueta,modo)=>`<label><span>${etiqueta}</span><input type="text" inputmode="${modo}" maxlength="5"
@@ -80,8 +82,8 @@ function reglasEvaluacionEditorHTML({reglas={},varias,manual,abierto,id,permiteC
         `<div class="editor-reglas-descarte${!varias&&!reglas.descarte?' editor-reglas-al-marcar-varias':''}">`+campo('descarte','Cantidad de notas que se pueden borrar','numeric')+
         `<small>${manual?'Tú eliges qué notas borrar.':'Se descartan las más bajas y siempre queda al menos una nota que cuenta.'}</small></div>`:''}
       ${reglas.minimoPrograma?'<p>El programa ya indica el mínimo de esta evaluación.</p>':
-        campo('min','Nota mínima','decimal')+campo('tope','Tope de la nota final','decimal')+
-        '<small>Si quedas bajo el mínimo, tu nota final no supera este tope. Deja ambos campos vacíos si no aplica.</small>'}
+        campo('min','Nota mínima','decimal')+
+        `<small>Si quedas bajo el mínimo, tu nota final no pasa de ${esc(reglas.tope||notaDeEscala(topeBajoMinimo()))}. Déjalo vacío si no aplica.</small>`}
       ${campo('puntos','Puntaje total, si te la entregan en puntos','decimal')+campo('exigencia','Exigencia (%)','decimal')+
         '<small>Con puntaje total anotas los puntos que sacaste y te los pasamos a nota. Sin exigencia usamos la del ramo.</small>'}
     </div>
