@@ -31,15 +31,32 @@ let versionProgramaFicha=0;const programasFichaCache=new Map();
 function ramoTieneProgramaCargado(r){
   return !!(r?.pautaSugerida?.aceptada?.fuente==='programa'||definicionPresetDelRamo(r));
 }
+const ICONO_PROGRAMA_PDF='<svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+// Qué dice la tarjeta según el envío propio: una pregunta cuando no hay nada,
+// y el estado en palabras cuando ya mandó su PDF.
+function tarjetaProgramaPdf(p){
+  if(p?.estado==='publicado')return ['Programa publicado',p.motivo||'Ya está disponible para este ramo.'];
+  if(p?.estado==='descartado')return ['No pudimos usar tu programa',p.motivo?'Motivo: '+p.motivo:'Lo revisamos y no nos sirvió para armar las ponderaciones.'];
+  if(p?.estado==='pendiente')return ['Programa en revisión','Recibimos tu PDF y lo estamos revisando.'];
+  return ['¿Tienes el programa del curso?','Súbelo en PDF y te proponemos las ponderaciones para que las revises.'];
+}
+function ponerTarjetaProgramaPdf(caja,titulo,texto){
+  caja.querySelector('.programa-pdf-titulo').textContent=titulo;
+  caja.querySelector('.programa-pdf-estado').textContent=texto;
+}
 function pintarProgramaPdfRamo(r){
-  const origen=document.getElementById('pauta-periodo');if(!origen||typeof origen.insertAdjacentElement!=='function')return;
+  // La tarjeta va justo antes de las evaluaciones, que es lo que el programa
+  // llena: arriba competía con el promedio, que es lo primero que se mira.
+  const lista=document.getElementById('cat-list'),origen=lista||document.getElementById('pauta-periodo');
+  if(!origen||typeof origen.insertAdjacentElement!=='function')return;
   let caja=document.getElementById('ramo-programa-pdf');
-  if(!caja){caja=document.createElement('section');caja.id='ramo-programa-pdf';caja.className='programa-pdf-ficha';origen.insertAdjacentElement('afterend',caja);}
+  if(!caja){caja=document.createElement('section');caja.id='ramo-programa-pdf';caja.className='programa-pdf-ficha';caja.setAttribute('aria-labelledby','programa-pdf-titulo');}
+  if(caja.nextElementSibling!==origen||!lista)origen.insertAdjacentElement(lista?'beforebegin':'afterend',caja);
   ++versionProgramaFicha;
   if(!enAppNativa()||esCuentaProfesor()||ramoTieneProgramaCargado(r)||!supabaseClient||!currentUser?.id){caja.hidden=true;caja.innerHTML='';return;}
   const version=versionProgramaFicha,usuario=currentUser.id;
-  caja.hidden=false;
-  caja.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-destacado" hidden>Subir programa (PDF)</button><p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>';
+  caja.hidden=true;
+  caja.innerHTML=`<span class="programa-pdf-icono" aria-hidden="true">${ICONO_PROGRAMA_PDF}</span><div class="programa-pdf-texto"><h3 class="programa-pdf-titulo" id="programa-pdf-titulo"></h3><p class="programa-pdf-estado" role="status"></p></div><button type="button" class="programa-pdf-boton programa-pdf-destacado" hidden>Subir programa (PDF)</button><div data-programa-vista></div>`;
   caja.querySelector('button').addEventListener('click',()=>abrirProgramaPdf(r.id));
   const tenant=r.origen?.tenant||S.tenant,datosCurso={tenant,sigla:siglaDeRamo(r,tenant)||null,periodo:periodoReporte(r),seccion:seccionReporte(r)??null};
   const clave=usuario+':'+r.id,alcance=[datosCurso.sigla||'',datosCurso.periodo,datosCurso.seccion??''].join(':'),cached=programasFichaCache.get(clave);
@@ -63,14 +80,21 @@ function pintarProgramaPdfRamo(r){
   };
   const mostrar=entrada=>{
     const programa=entrada?.programa,actual=programa?.periodo&&programa.periodo!==periodoReporte(r)?null:programa;
-    caja.querySelector('.programa-pdf-estado').textContent=estadoProgramaTexto(actual);
+    const disponible=entrada?.curso==='disponible';
+    if(!actual&&!disponible){caja.hidden=true;return;}
+    const [titulo,texto]=tarjetaProgramaPdf(actual);
+    ponerTarjetaProgramaPdf(caja,titulo,texto);
     // Sin respuesta clara del servidor el botón queda oculto: es preferible no
     // ofrecerlo a ofrecerlo en un ramo que ya tiene programa.
-    caja.querySelector('.programa-pdf-boton').hidden=entrada?.curso!=='disponible'||actual?.estado==='publicado';
-    if(!actual&&entrada?.curso!=='disponible'){caja.hidden=true;return;}
+    const boton=caja.querySelector('.programa-pdf-boton');
+    boton.hidden=!disponible||actual?.estado==='publicado';
+    boton.textContent=actual?.estado==='descartado'?'Subir otro PDF':'Subir programa (PDF)';
+    caja.hidden=false;
     cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar);
   };
-  if(cached?.alcance===alcance&&Date.now()-cached.fecha<30000){mostrar(cached);return;}
+  // Lo último conocido se muestra al tiro, así la tarjeta no parpadea al
+  // repintar la ficha; pasado medio minuto se vuelve a consultar.
+  if(cached?.alcance===alcance){mostrar(cached);if(Date.now()-cached.fecha<30000)return;}
   consultarEnvio().then(entrada=>{if(vigente())mostrar(entrada);});
 }
 function datosProgramaCurso(datos){
@@ -140,10 +164,10 @@ function mostrarRecepcionProgramaPdf(duplicado){
   const caja=document.getElementById('modal-content');
   caja.innerHTML=`<div class="programa-pdf-recibo">
     <div class="programa-pdf-recibo-cuerpo">
-      ${duplicado?'':indicadorProgramaPdf()}
+      <span class="programa-pdf-listo" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
       <h2 class="modal-title" tabindex="-1">${duplicado?'Ya recibimos este programa':'Programa recibido'}</h2>
       <p class="modal-desc">${duplicado?'En la ficha del ramo puedes consultar el estado o ver las ponderaciones disponibles.':
-        'El PDF quedó en revisión. Puedes ver el estado en la ficha del ramo.'}</p>
+        'Vamos a leerlo para proponerte las ponderaciones. Verás el avance en la ficha del ramo.'}</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-confirm" data-programa-volver>Volver al ramo</button></div>
   </div>`;
@@ -440,9 +464,9 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
   const mostrar=data=>{
     const fase=data?.estado;
     if(data?.propuesta){
-      estado.textContent='Ponderaciones listas para revisar.';
-      botonSubir.hidden=true;
-      vista.innerHTML='<button type="button" class="programa-pdf-boton">Ver ponderaciones del programa</button>';
+      ponerTarjetaProgramaPdf(caja,'Ponderaciones listas','Revísalas antes de usarlas en tu ramo.');
+      botonSubir.hidden=true;delete vista.dataset.fasePrograma;
+      vista.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-principal">Revisar ponderaciones</button>';
       vista.querySelector('button').addEventListener('click',()=>abrirSugerenciaProgramaPdf(r,data.propuesta,vigente));
       return;
     }
@@ -451,13 +475,16 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
     // Una extracción sin propuesta puede seguir en revisión tras el descarte.
     // La ficha conserva el resultado y el motivo de la revisión manual.
     if(['publicado','descartado'].includes(programa?.estado))return;
-    estado.textContent=fase==='revision'?'El programa requiere revisión.':
-      fase==='procesando'?'Extrayendo las ponderaciones…':'Programa recibido. Está en revisión.';
+    if(fase==='procesando')ponerTarjetaProgramaPdf(caja,'Leyendo tu programa','Extrayendo las ponderaciones. Puede tardar unos minutos.');
+    else ponerTarjetaProgramaPdf(caja,'Programa en revisión',fase==='revision'?'Una persona del equipo lo está revisando.':'Recibimos tu PDF y lo estamos revisando.');
     const vistaActual=fase||'pendiente';
     if(vista.dataset.fasePrograma===vistaActual)return;
     vista.dataset.fasePrograma=vistaActual;
-    vista.innerHTML=(fase==='procesando'?indicadorProgramaPdf(true):'')
-      +'<button type="button" class="programa-pdf-actualizar">Actualizar estado</button>';
+    // Mientras se lee, el giro ocupa el lugar del ícono: así el estado y su
+    // título quedan juntos y el botón conserva todo el ancho.
+    const icono=caja.querySelector('.programa-pdf-icono');
+    if(icono)icono.innerHTML=fase==='procesando'?indicadorProgramaPdf(true):ICONO_PROGRAMA_PDF;
+    vista.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>';
     const botonActualizar=vista.querySelector('button');
     botonActualizar.addEventListener('click',async()=>{
       botonActualizar.disabled=true;
