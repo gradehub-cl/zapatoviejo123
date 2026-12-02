@@ -152,9 +152,13 @@ function completeOnboarding({conFoto=false}={}){
   // elegida en el paso de ramos y, si esa sección tiene programa, con sus
   // evaluaciones. Sin sección elegida todo queda como antes.
   const seccionDe=item=>item.manual?null:seccionElegidaNoCoordinado(item.nombre,selectedTenant,selectedCarrera,item.sigla||null);
+  // Con la sigla que trae el ramo (buscado en el catálogo) o la que le pondrá
+  // el catálogo al guardarlo: sin ella, fuera de Ingeniería y Comercial el
+  // ramo entraba vacío aunque su programa estuviera cargado.
+  const siglaDe=item=>siglaParaCrearRamo(item.nombre,item.sigla,selectedTenant,selectedCarrera);
   const presetDe=(item,seccion)=>item.manual?null
-    :seccion!=null?presetRamo(item.nombre,selectedTenant,selectedCarrera,undefined,item.sigla||null,seccion)
-    :presetRamo(item.nombre,selectedTenant,selectedCarrera);
+    :seccion!=null?presetRamo(item.nombre,selectedTenant,selectedCarrera,undefined,siglaDe(item),seccion)
+    :presetRamo(item.nombre,selectedTenant,selectedCarrera,undefined,siglaDe(item));
   ramosOb.forEach(item=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(item.nombre)))return;
     const seccion=seccionDe(item),preset=presetDe(item,seccion);
@@ -228,7 +232,7 @@ function abrirFotoHorarioOnboarding(){
   abrirImportarHorarioBuscacursos();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
-    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera)).length);
+    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))).length);
   };
   alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0);
 }
