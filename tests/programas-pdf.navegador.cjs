@@ -64,6 +64,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);await evaluar('S.modo='+JSON.stringify(modo)+';aplicarModo()');
  // El botón solo aparece si no hay ningún programa para el ramo o su sección.
  await esperar("!document.querySelector('#ramo-programa-pdf > .programa-pdf-boton').hidden");
+ await evaluar("document.querySelector('.programa-pdf-ficha').scrollIntoView({block:'center'})");await delay(300);await captura('ficha-sin-programa-'+ancho+'-'+modo+'.png');
  for(const estado of ['publicado','pendiente','falta_seccion']){
   await evaluar("programasFichaCache.clear();window.estadoCursoQA="+JSON.stringify(estado)+";{const rpc=supabaseClient.rpc;supabaseClient.rpcQA=rpc;supabaseClient.rpc=async(n,p)=>n==='estado_programa_curso'?{data:estadoCursoQA}:rpc(n,p);}pintarProgramaPdfRamo(S.ramos[0]);");
   await new Promise(r=>setTimeout(r,200));
@@ -119,13 +120,13 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  assert.equal(await evaluar('cargas.length'),1);
  assert.equal(await evaluar("llamadas.findLast(x=>x[0]==='enviar_programa')[1].p_autoriza_ia"),true);
  await click('[data-programa-volver]');
- await esperar("document.querySelector('.programa-pdf-estado').textContent.includes('en revisión')");
- assert.equal(await evaluar("!document.querySelector('[data-programa-vista] .programa-pdf-indicador')"),true,'la revisión humana no simula procesamiento');
+ await esperar("document.querySelector('.programa-pdf-titulo').textContent.includes('en revisión')");
+ assert.equal(await evaluar("!document.querySelector('#ramo-programa-pdf .programa-pdf-indicador')"),true,'la revisión humana no simula procesamiento');
  await evaluar("document.querySelector('.programa-pdf-ficha').scrollIntoView({block:'center'})");await delay(500);await captura('ficha-'+ancho+'-'+modo+'.png');
  const consultasAntes=await evaluar("llamadas.length");
  await evaluar("registros=[{estado:'descartado',motivo:'No incluye ponderaciones',periodo:periodoReporte(S.ramos[0])}]");
  await click('.programa-pdf-actualizar');
- await esperar("document.querySelector('.programa-pdf-estado').textContent.includes('No sirvió')");
+ await esperar("document.querySelector('.programa-pdf-titulo').textContent.includes('No pudimos usar')");
  assert.match(await text('.programa-pdf-estado'),/No incluye ponderaciones/);
  assert.equal(await evaluar("document.querySelector('#ramo-programa-pdf > button').hidden"),false,'tras un descarte manual vuelve el botón de subir');
  assert.equal(await evaluar("!!document.querySelector('.programa-pdf-actualizar')"),false,'ya no muestra el control de un envío pendiente');
@@ -133,7 +134,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  assert.equal(await evaluar("llamadas.slice("+consultasAntes+").some(x=>x[0]==='mis_programas_enviados')"),true,'Actualizar estado consulta el envío además de la extracción');
  await evaluar("duplicadoQA=true");await click('.programa-pdf-boton');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Ya recibimos')");assert.equal(await evaluar("document.querySelector('.programa-pdf-elegir').hidden"),true,'duplicado ni siquiera muestra el selector');assert.equal(await evaluar('cargas.length'),1,'duplicado no vuelve a transferirse');
  await evaluar("closeModal();programasFichaCache.clear();registros=[{estado:'pendiente'}];vistaSugerida={estado:'procesando'};pintarProgramaPdfRamo(S.ramos[0]);");
- await esperar("!!document.querySelector('[data-programa-vista] .programa-pdf-indicador-activo')");
+ await esperar("!!document.querySelector('#ramo-programa-pdf .programa-pdf-indicador-activo')");
  assert.match(await text('.programa-pdf-estado'),/Extrayendo las ponderaciones/);
  await captura('procesando-'+ancho+'-'+modo+'.png');
  await evaluar("vistaSugerida={estado:'listo',propuesta:{evaluaciones:[{nombre:'Prueba sintética',peso:70,pagina:1},{nombre:'Tarea sintética',peso:30,pagina:2}],reglas:[],faltantes:[],dudas:[],importable:true}};");

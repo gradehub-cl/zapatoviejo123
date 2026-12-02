@@ -7172,7 +7172,7 @@ button.amigos-cifra:active{opacity:.55;}
 .pauta-seccion-oferta button{min-width:44px;min-height:44px;white-space:normal;}
 
 /* ─── Envío privado de programas PDF ──────────────────────────────────── */
-.programa-pdf-ficha{padding:0 20px;margin:10px 0 16px;font-family:var(--font-ui);}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin-top:8px;font-size:.8125rem;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
+.programa-pdf-ficha{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:12px;align-items:start;margin:4px 20px 16px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);font-family:var(--font-ui);}.programa-pdf-ficha[hidden]{display:none;}.programa-pdf-icono{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary);}.programa-pdf-icono .ic{width:20px;height:20px;}.programa-pdf-texto{min-width:0;}.programa-pdf-titulo{margin:0;font-size:.9375rem;font-weight:650;line-height:1.35;color:var(--fg);letter-spacing:-.005em;}.programa-pdf-ficha>.programa-pdf-boton,.programa-pdf-ficha>[data-programa-vista]{grid-column:1/-1;}.programa-pdf-ficha>[data-programa-vista]:empty{display:none;}.programa-pdf-ficha [data-programa-vista]{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}.programa-pdf-ficha .programa-pdf-boton{width:100%;}.programa-pdf-ficha .programa-pdf-actualizar{width:auto;flex:1;}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);font-weight:600;}.programa-pdf-principal{border-color:var(--primary);background:var(--primary);color:var(--primary-fg);font-weight:600;}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin:3px 0 0;font-size:.8125rem;color:var(--fg2);line-height:1.45;overflow-wrap:anywhere;}
 #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){
   height:82dvh;
   max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
@@ -7237,8 +7237,8 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-recibo{--programa-avance:1;}
 .programa-pdf-recibo-cuerpo{display:grid;flex:1;justify-items:center;align-content:center;gap:14px;text-align:center;padding:24px 0;}
 .programa-pdf-recibo-cuerpo .modal-desc{max-width:36ch;margin:0;}
-.programa-pdf-recibo .programa-pdf-indicador{width:112px;margin:0 0 6px;}
-.programa-pdf-actualizar{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;padding:0 4px;background:none;color:var(--fg2);font:550 .8125rem var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.programa-pdf-listo{display:grid;place-items:center;width:64px;height:64px;margin:0 0 4px;border-radius:50%;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);}.programa-pdf-listo .ic{width:30px;height:30px;stroke-width:2.4;}
+.programa-pdf-icono .programa-pdf-indicador-activo{width:28px;max-width:none;margin:0;}
 @keyframes programa-pdf-orbita{from{transform:rotate(0turn);}to{transform:rotate(1turn);}}
 @media (prefers-reduced-motion:reduce){
   .programa-pdf-indicador .programa-pdf-arco{transition:none;}
