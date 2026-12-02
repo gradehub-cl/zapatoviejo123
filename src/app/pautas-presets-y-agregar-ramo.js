@@ -66,6 +66,21 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
     creditos:(!Array.isArray(def)&&typeof def.creditos==='number')?def.creditos:null};
 }
 
+// La sigla con que se pide el programa al CREAR un ramo del catálogo. Es la
+// misma que `sellarDatosCatalogo` le pone al guardar, y con la que
+// `pautaPendiente` le carga el programa a un ramo vacío en la visita siguiente.
+// Sin esto, en la primera visita un estudiante de Química que agregaba
+// «Cálculo I» desde su malla veía el ramo sin evaluaciones, la escribía a mano
+// y desde ahí el programa ya no entraba solo: su pauta viajaba al consenso como
+// si el ramo no tuviera programa (aportes de MAT1610, MAT1620, IIC1103 y
+// EAE1110 desde otras carreras, 2026-12-01). La sigla solo AGREGA programas
+// (`presetUcDisponible`): a Ingeniería y Comercial no les cambia nada, y fuera
+// de la UC no se usa. Un ramo escrito a mano no pasa por acá.
+function siglaParaCrearRamo(nombre,sigla,tenant,carrera){
+  if(typeof sigla==='string'&&sigla.trim())return sigla;
+  if(tenant!=='uc'||!nombre)return null;
+  return siglaDeRamo({nombre,origen:{tenant,carrera,ramoKey:ramoKey(nombre,tenant,carrera)}},tenant)||null;
+}
 // Pautas por sección (#1004). Una sola puerta para todo lo de esta función:
 // selector, aviso, oferta y la carga al agregar o al poner la sección. Por
 // ahora solo en la app (regla del 2026-11-13); en la web todo queda como en
@@ -125,8 +140,9 @@ function confirmAddMalla(){
     // "Filosofía: ¿Para Qué?" y el preset "Filosofía: ¿para qué?". Buscando
     // exacto no calzaban, así que el ramo se agregaba sin pauta — con la
     // estrella de "pauta oficial" al lado, porque el selector SÍ normaliza.
-    const presetName=findPresetName(n,S.tenant,S.carrera);
-    const preset=presetName?presetRamo(presetName,S.tenant,S.carrera):null;
+    const sigla=siglaParaCrearRamo(n,null,S.tenant,S.carrera);
+    const presetName=findPresetName(n,S.tenant,S.carrera,sigla);
+    const preset=presetName?presetRamo(presetName,S.tenant,S.carrera,undefined,sigla):null;
     S.ramos.push({id:uid(),nombre:n,color:nextRamoColor(n),origen:origenActual(n),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
   });
