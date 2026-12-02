@@ -62,6 +62,20 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  for(const ancho of [1440,375])for(const modo of ['claro','oscuro']){
  await cdp('Emulation.setDeviceMetricsOverride',{width:ancho,height:1000,deviceScaleFactor:1,mobile:ancho===375});await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-color-scheme',value:modo==='claro'?'light':'dark'}]});
  await cdp('Page.navigate',{url:'http://127.0.0.1:'+port+'/.cache/programas-qa.html'});await esperar("typeof abrirProgramaPdf==='function'");await evaluar(semilla);await evaluar('S.modo='+JSON.stringify(modo)+';aplicarModo()');
+ // El botón solo aparece si no hay ningún programa para el ramo o su sección.
+ await esperar("!document.querySelector('#ramo-programa-pdf > .programa-pdf-boton').hidden");
+ for(const estado of ['publicado','pendiente','falta_seccion']){
+  await evaluar("programasFichaCache.clear();window.estadoCursoQA="+JSON.stringify(estado)+";{const rpc=supabaseClient.rpc;supabaseClient.rpcQA=rpc;supabaseClient.rpc=async(n,p)=>n==='estado_programa_curso'?{data:estadoCursoQA}:rpc(n,p);}pintarProgramaPdfRamo(S.ramos[0]);");
+  await new Promise(r=>setTimeout(r,200));
+  assert.equal(await evaluar("!!document.querySelector('#ramo-programa-pdf > .programa-pdf-boton:not([hidden])')&&!document.querySelector('#ramo-programa-pdf').hidden"),false,'sin botón si el curso está '+estado);
+  await evaluar("supabaseClient.rpc=supabaseClient.rpcQA");
+ }
+ await evaluar("programasFichaCache.clear();window.presetQA=definicionPresetDelRamo;definicionPresetDelRamo=()=>({categorias:[]});pintarProgramaPdfRamo(S.ramos[0]);");
+ assert.equal(await evaluar("document.querySelector('#ramo-programa-pdf').hidden&&!document.querySelector('#ramo-programa-pdf .programa-pdf-boton')"),true,'ramo con programa cargado no muestra el botón');
+ await evaluar("definicionPresetDelRamo=presetQA;window.sugeridaQA=S.ramos[0].pautaSugerida;S.ramos[0].pautaSugerida={aceptada:{fuente:'programa'}};pintarProgramaPdfRamo(S.ramos[0]);");
+ assert.equal(await evaluar("document.querySelector('#ramo-programa-pdf').hidden"),true,'pauta del programa aceptada no muestra el botón');
+ await evaluar("S.ramos[0].pautaSugerida=sugeridaQA;if(sugeridaQA===undefined)delete S.ramos[0].pautaSugerida;programasFichaCache.clear();pintarProgramaPdfRamo(S.ramos[0]);");
+ await esperar("!document.querySelector('#ramo-programa-pdf > .programa-pdf-boton').hidden");
  await click('.programa-pdf-boton');await esperar("!document.querySelector('.programa-pdf-elegir').hidden");
  assert.equal(await evaluar("document.querySelector('[type=submit]').hidden"),true,'solo se ofrece elegir el PDF antes de adjuntarlo');
  const altoHoja=await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().height");

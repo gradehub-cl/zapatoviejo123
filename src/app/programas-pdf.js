@@ -25,22 +25,35 @@ function estadoProgramaTexto(p){
   return (p.estado==='publicado'?'Programa enviado · Publicado':p.estado==='descartado'?'Programa enviado · No sirvió':'Programa enviado · en revisión')+(p.motivo?' · '+p.motivo:'');
 }
 let versionProgramaFicha=0;const programasFichaCache=new Map();
+// Subir el PDF solo tiene sentido cuando no existe ningún programa para el ramo
+// (si es coordinado) o para su sección (si no lo es). Un ramo con programa
+// cargado nunca muestra el botón, aunque la pauta esté editada o tenga notas.
+function ramoTieneProgramaCargado(r){
+  return !!(r?.pautaSugerida?.aceptada?.fuente==='programa'||definicionPresetDelRamo(r));
+}
 function pintarProgramaPdfRamo(r){
   const origen=document.getElementById('pauta-periodo');if(!origen||typeof origen.insertAdjacentElement!=='function')return;
   let caja=document.getElementById('ramo-programa-pdf');
   if(!caja){caja=document.createElement('section');caja.id='ramo-programa-pdf';caja.className='programa-pdf-ficha';origen.insertAdjacentElement('afterend',caja);}
-  if(!enAppNativa()||esCuentaProfesor()){caja.hidden=true;return;}caja.hidden=false;
-  const oficial=!!definicionPresetDelRamo(r)&&!pautaEditada(r),version=++versionProgramaFicha,usuario=currentUser?.id;
-  caja.innerHTML=`<button type="button" class="programa-pdf-boton${oficial?'':' programa-pdf-destacado'}">Subir programa (PDF)</button><p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>`;
+  ++versionProgramaFicha;
+  if(!enAppNativa()||esCuentaProfesor()||ramoTieneProgramaCargado(r)||!supabaseClient||!currentUser?.id){caja.hidden=true;caja.innerHTML='';return;}
+  const version=versionProgramaFicha,usuario=currentUser.id;
+  caja.hidden=false;
+  caja.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-destacado" hidden>Subir programa (PDF)</button><p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>';
   caja.querySelector('button').addEventListener('click',()=>abrirProgramaPdf(r.id));
-  if(!supabaseClient||!usuario)return;
-  const clave=usuario+':'+r.id,cached=programasFichaCache.get(clave);
+  const tenant=r.origen?.tenant||S.tenant,datosCurso={tenant,sigla:siglaDeRamo(r,tenant)||null,periodo:periodoReporte(r),seccion:seccionReporte(r)??null};
+  const clave=usuario+':'+r.id,alcance=[datosCurso.sigla||'',datosCurso.periodo,datosCurso.seccion??''].join(':'),cached=programasFichaCache.get(clave);
   const vigente=()=>version===versionProgramaFicha&&currentUser?.id===usuario&&currentRamoId===r.id&&caja.isConnected;
   const consultarEnvio=async()=>{
     try{
-      const {data,error}=await supabaseClient.rpc('mis_programas_enviados',{p_ramo_id:r.id});
-      if(error||!vigente())return null;
-      const entrada={fecha:Date.now(),programa:Array.isArray(data)?data[0]:null};
+      // El curso se consulta en el servidor: si ya hay programa publicado o en
+      // revisión para el ramo o la sección, no se ofrece subir otro.
+      const [envio,curso]=await Promise.all([
+        supabaseClient.rpc('mis_programas_enviados',{p_ramo_id:r.id}),
+        supabaseClient.rpc('estado_programa_curso',datosProgramaCurso(datosCurso)).catch(()=>({error:true}))
+      ]);
+      if(envio.error||!vigente())return null;
+      const entrada={fecha:Date.now(),alcance,programa:Array.isArray(envio.data)?envio.data[0]:null,curso:curso?.error?null:curso?.data};
       programasFichaCache.set(clave,entrada);
       return entrada;
     }catch{return null;}
@@ -48,14 +61,17 @@ function pintarProgramaPdfRamo(r){
   const actualizar=async()=>{
     if(await consultarEnvio()&&vigente())pintarProgramaPdfRamo(r);
   };
-  const mostrar=programa=>{
-    const actual=programa?.periodo&&programa.periodo!==periodoReporte(r)?null:programa;
+  const mostrar=entrada=>{
+    const programa=entrada?.programa,actual=programa?.periodo&&programa.periodo!==periodoReporte(r)?null:programa;
     caja.querySelector('.programa-pdf-estado').textContent=estadoProgramaTexto(actual);
-    caja.querySelector('.programa-pdf-boton').hidden=actual?.estado==='publicado';
+    // Sin respuesta clara del servidor el botón queda oculto: es preferible no
+    // ofrecerlo a ofrecerlo en un ramo que ya tiene programa.
+    caja.querySelector('.programa-pdf-boton').hidden=entrada?.curso!=='disponible'||actual?.estado==='publicado';
+    if(!actual&&entrada?.curso!=='disponible'){caja.hidden=true;return;}
     cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar);
   };
-  if(cached&&Date.now()-cached.fecha<30000){mostrar(cached.programa);return;}
-  consultarEnvio().then(entrada=>{if(vigente())mostrar(entrada?.programa);});
+  if(cached?.alcance===alcance&&Date.now()-cached.fecha<30000){mostrar(cached);return;}
+  consultarEnvio().then(entrada=>{if(vigente())mostrar(entrada);});
 }
 function datosProgramaCurso(datos){
   return {p_tenant:datos.tenant,p_sigla:datos.sigla||null,p_periodo:datos.periodo,p_seccion:datos.seccion??null};
@@ -342,7 +358,6 @@ function abrirProgramaPdf(ramoId){
       if(currentUser?.id!==usuario)return;
       const clave=usuario+':'+r.id;
       programasFichaCache.delete(clave);
-      if(!resultado.duplicado)programasFichaCache.set(clave,{fecha:Date.now(),programa:{...datos,estado:'pendiente'}});
       if(currentRamoId===r.id)pintarProgramaPdfRamo(r);
       if(vigente())mostrarRecepcionProgramaPdf(resultado.duplicado);
     }catch(e){
