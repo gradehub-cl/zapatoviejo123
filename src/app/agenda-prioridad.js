@@ -24,6 +24,7 @@ function lecturaDespuesDeNota(ramo){
   const avg=ramoAvg(ramo);
   if(avg===null)return 'Nota guardada';
   const gate=gatesActivas(ramo)[0];
+  if(gate&&gate.conteo)return `${gate.resumen} · nota topada en ${fmtPromedio(gate.cap)}`;
   if(gate)return `${gate.nombre} quedó en ${fmtPromedio(gate.actual)} · nota topada en ${fmtPromedio(gate.cap)}`;
   const descarteAbierto=reglaDescarteConCantidadAbierta(ramo);
   if(descarteAbierto)return `Vas ${fmtPromedio(avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;

@@ -109,14 +109,18 @@ function reglasNoCalculadas(ramo){
   if(formula&&!calculadas.some(g=>g.type==='conditional_weights'))pendientes.push('La exclusión condicional del programa requiere actualizar a sus ponderaciones. Si personalizaste las evaluaciones, tu versión se conserva y esta regla no se aplica');
   if(limite&&!calculadas.some(g=>g.type==='absence_limit'))pendientes.push('El traspaso por pruebas justificadas y su máximo requieren actualizar a las ponderaciones del programa');
   if(optativos&&!(ramo.reemplazosOptativos||[]).length)pendientes.push('El reemplazo optativo del programa requiere actualizar a sus ponderaciones. Si las personalizaste, tu versión se conserva');
-  const ausencias=estadoAusenciasJustificadas(ramo);
-  if(ausencias&&ausencias.bloqueadas&&ausencias.bloqueadas.length)pendientes.push(`Las pruebas justificadas superan el máximo de ${ausencias.normaAplicada.topePesoDestino}% del examen. El promedio y la nota necesaria quedan pendientes de resolver el derecho a examen o la recuperativa con el curso`);
+  const bloqueadas=estadoAusenciasJustificadas(ramo)?.bloqueadas||[];
+  const sobreTope=bloqueadas.find(a=>a.motivo==='supera_tope');
+  if(sobreTope)pendientes.push(`Las pruebas justificadas superan el máximo de ${sobreTope.topePesoDestino}% del examen. El promedio y la nota necesaria quedan pendientes de resolver el derecho a examen o la recuperativa con el curso`);
+  if(bloqueadas.some(a=>a.motivo==='sin_regla_para_exceso'))pendientes.push('Las inasistencias superan el máximo que cubre el reemplazo del programa. Confirma la calificación final con el curso');
   return pendientes;
 }
 function notaNecesariaCondicional(ramo){return reglasCalculoVigentes(ramo).some(g=>g.type==='conditional_weights');}
 function motivoCalculoPendiente(ramo){
   const base=calculoRamoConCompuertas(ramo);
-  if(base.ausencias?.bloqueadas?.length)return 'El examen supera su ponderación máxima. Confirma con el curso el derecho a examen o la recuperativa antes de calcular la final';
+  const bloqueadas=base.ausencias?.bloqueadas||[];
+  if(bloqueadas.some(a=>a.motivo==='supera_tope'))return 'El examen supera su ponderación máxima. Confirma con el curso el derecho a examen o la recuperativa antes de calcular la final';
+  if(bloqueadas.some(a=>a.motivo==='sin_regla_para_exceso'))return 'Las inasistencias superan el máximo que cubre el reemplazo del programa. Confirma la calificación final con el curso';
   if(base.res.formulas?.some(f=>f.ambigua))return 'El programa se contradice en el límite 3,8. Confirma con el profesor cómo ponderar las tareas';
   return null;
 }

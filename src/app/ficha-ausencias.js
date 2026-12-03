@@ -127,7 +127,7 @@ function ausenciaDeEvaluacion(r,cat,slot){
   const peso=porcentajeAusencia(esCasilla?cat.peso/cat.slots:cat.peso);
   let texto='';
   if(bloqueada)texto=bloqueada.motivo==='sin_regla_para_exceso'
-    ?'El programa no define qué pasa con otra inasistencia justificada. El resultado queda pendiente hasta resolverlo con el curso.'
+    ?'El programa no define una calificación numérica para esta inasistencia. El resultado queda pendiente hasta confirmarlo con el curso.'
     :`El traspaso supera el máximo de ${bloqueada.topePesoDestino}% del examen. El resultado queda pendiente hasta resolverlo con el curso.`;
   else if(inactiva)texto=inactiva.motivo==='tiene_nota'
     ?'La declaración se conserva, pero no se aplica porque esta evaluación tiene nota.'

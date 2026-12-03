@@ -154,6 +154,20 @@ function rechazarNotaInvalida(){
   renderRamo();
   showToast(`No se cambió la nota: revisa el rango y el formato. ${ejemploNotaEntrada()}.`);
 }
+// Corregir una casilla que se anota en puntos (IIC2233): el campo muestra
+// puntos y se vuelve a convertir. Vacío la deja pendiente, como una nota.
+function setSlotPuntos(catId,slot,raw){
+  const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
+  const cat=r.categorias.find(c=>c.id===catId);if(!cat)return;
+  const txt=String(raw||'').trim();
+  if(!txt){setSlotNota(catId,slot,'');return;}
+  const leida=leerNotaEnCategoria(txt,r,cat);
+  if(isNaN(leida.valor)){
+    if(typeof avisoErrorNativo==='function')avisoErrorNativo();
+    renderRamo();showToast(`No se cambió: escribe tus puntos, de 0 a ${nf(cat.puntosCasilla.max,0)}.`);return;
+  }
+  setSlotNota(catId,slot,String(leida.valor),leida.puntos);
+}
 function setSlotNota(catId,slot,raw,puntos){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const cat=r.categorias.find(c=>c.id===catId);if(!cat)return;
@@ -189,7 +203,7 @@ function setSlotNota(catId,slot,raw,puntos){
       pendingGpaFeedback={antes:gpaAntes,despues:gpaDespues};
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
-    showToast((leida?.puntos?`${textoPuntosNota(leida.puntos)} = ${fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r));
+    showToast((leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r));
   }
 }
 // Nota directa para secciones de preset: crea/actualiza/borra la única nota.
@@ -222,7 +236,7 @@ function setDirectNota(catId,raw,puntos){
       pendingGpaFeedback={antes:gpaAntes,despues:gpaDespues};
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
-    showToast((leida?.puntos?`${textoPuntosNota(leida.puntos)} = ${fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r));
+    showToast((leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r));
   }
 }
 function confirmDeleteRamo(){

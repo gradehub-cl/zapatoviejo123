@@ -57,6 +57,18 @@ function modeloReglasRamo(r){
     agregar(nombre,`Si ${g.type==='group_min'?'el promedio de ':''}${nombre} queda bajo ${numeroRegla(g.min)}${g.exacto?' sin aproximar':''}, la final queda topada en ${tope}.${efecto}`,
       typeof g.ayuda==='string'?[g.ayuda]:[],g.origen==='editor'?'De tus ponderaciones':fuente);
   });
+  (r.gates||[]).filter(g=>g.type==='count_below').forEach(g=>{
+    const nombres=(g.catIds||[]).map(id=>r.categorias.find(c=>c.id===id)?.nombre).filter(Boolean);
+    if(nombres.length<g.cantidad||!Number.isFinite(g.min)||!Number.isFinite(g.cap))return;
+    const activa=activas.find(a=>a.conteo&&a.min===g.min&&a.nombre===(g.nombre||'Evaluaciones bajo el mínimo'));
+    agregar(g.nombre||'Evaluaciones bajo el mínimo',`Si ${g.cantidad} o más de ${nombres.join(', ')} quedan bajo ${numeroRegla(g.min)}, repruebas aunque el promedio apruebe: la final queda en ${numeroRegla(g.cap)}.${activa?` Hoy tienes ${activa.resumen}.`:''}`,
+      typeof g.ayuda==='string'?[g.ayuda]:[],fuente);
+  });
+  if((r.gates||[]).some(g=>g.type==='redondeo_parcial'))agregar('Redondeo','Cada nota parcial y la nota de presentación se calculan con dos decimales; la nota final, con uno.',[],fuente);
+  (r.categorias||[]).filter(c=>c.puntosCasilla&&Number.isInteger(c.slots)&&c.slots>c.puntosCasilla.descontar).forEach(c=>{
+    const p=c.puntosCasilla,div=c.slots-p.descontar;
+    agregar(c.nombre,`Anotas los puntos de cada sesión, de 0 a ${numeroRegla(p.max)}. La nota es 1 + puntos ÷ ${div} (las ${c.slots} sesiones menos ${p.descontar}), con tope ${numeroRegla(escalaNotas().max)}. Si el curso hace otra cantidad de sesiones, cambia las casillas y el divisor se ajusta solo.`,[],fuente);
+  });
   // Las compuertas implícitas vienen del reglamento. Solo se anuncia su estado
   // devuelto por el motor; no se replica la elección de examen ni su fórmula.
   activas.filter(a=>!(r.gates||[]).some(g=>g.min===a.min&&(g.nombre||r.categorias.find(c=>c.id===g.catId)?.nombre||'Requisito')===a.nombre))

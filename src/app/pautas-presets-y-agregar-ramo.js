@@ -23,6 +23,8 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
     if(extra&&Number.isInteger(extra.slotStart))cat.slotStart=extra.slotStart;
     if(extra&&Array.isArray(extra.nombresCasillas))cat.nombresCasillas=extra.nombresCasillas.slice();
     if(extra&&Array.isArray(extra.pesosCasillas))cat.pesosCasillas=extra.pesosCasillas.slice();
+    // Casillas que se anotan en puntos y se convierten con denominador variable.
+    if(extra&&extra.puntos&&Number(extra.puntos.max)>0)cat.puntosCasilla={max:Number(extra.puntos.max),descontar:extra.puntos.descontar|0};
     // Una corrección de nombres no puede soltar las notas que alguien ya
     // escribió con la versión anterior. También puede reunir categorías
     // antiguas en casillas concretas si el dato nuevo aclara que eran un grupo.
@@ -35,15 +37,24 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
     // el período venció o no se conoce, simplemente no se ofrece.
     if(extra&&extra.fecha&&incluirFechas){cat.fecha=extra.fecha;cat.fechaOrigen='catalogo';}
     categorias.push(cat);porNombre[nom]=id;
-    if(extra&&extra.min)gates.push({type:'min_grade_required',catId:id,min:extra.min,cap:extra.cap,nombre:nom,...(extra.exacto===true?{exacto:true}:{})});
+    if(extra&&extra.min)gates.push({type:'min_grade_required',catId:id,min:extra.min,cap:extra.cap,nombre:nom,...(extra.exacto===true?{exacto:true}:{}),...(Number.isInteger(extra.decimales)?{decimales:extra.decimales}:{})});
   });
   const aporta=(!Array.isArray(def)&&def.aporta)?{...def.aporta}:null;
   (!Array.isArray(def)&&def.grupos||[]).forEach(g=>{
     const ids=g.evals.map(n=>porNombre[n]).filter(Boolean);
     if(ids.length)gates.push({type:'group_min',catIds:ids,min:g.min,cap:g.cap,nombre:g.nombre,
       ...(g.exacto===true?{exacto:true}:{}),...(g.efecto==='reemplazar'?{efecto:'reemplazar'}:{}),
-      ...(g.redondearPonderado===true&&ids.length===g.evals.length?{redondearPonderado:true}:{})});
+      ...(Number.isInteger(g.decimales)?{decimales:g.decimales}:{}),
+      ...((g.redondearPonderado===true||Number.isInteger(g.redondearPonderado))&&ids.length===g.evals.length?{redondearPonderado:g.redondearPonderado}:{})});
   });
+  // «N evaluaciones bajo X reprueba» (MED310B: tres capítulos bajo 4,0).
+  (!Array.isArray(def)&&def.reprobarPorCantidad||[]).forEach(q=>{
+    const ids=q.evals.map(n=>porNombre[n]).filter(Boolean);
+    if(ids.length===q.evals.length&&Number.isInteger(q.cantidad)&&q.cantidad>0&&q.cantidad<=ids.length)
+      gates.push({type:'count_below',catIds:ids,cantidad:q.cantidad,min:q.min,cap:q.cap,nombre:q.nombre,
+        ...(q.etiqueta?{etiqueta:q.etiqueta}:{}),...(q.ayuda?{ayuda:q.ayuda}:{}),...(q.exacto===true?{exacto:true}:{})});
+  });
+  if(!Array.isArray(def)&&Number.isInteger(def.redondeoParcial))gates.push({type:'redondeo_parcial',decimales:def.redondeoParcial});
   // Las reglas nuevas usan gates; un ramo ya guardado las recibe únicamente
   // cuando su dueño acepta actualizar la pauta.
   const pauta=categorias.map(c=>({catId:c.id,nombre:c.nombre,peso:c.peso,slots:c.slots||1,dropLowest:c.dropLowest||null}));
