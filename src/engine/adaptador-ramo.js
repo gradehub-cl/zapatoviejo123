@@ -726,12 +726,24 @@ function gh_crearCalculoRamo(deps){
           const suyo=ramoAvg(otro);
           if(typeof suyo==='number'&&!gh_cumpleMinimo(suyo,link.min))return (gh_meta(estructura)?.grade_scale?.max??7)+1;
         }
+        // Lo mismo si la parte propia ya no tiene nada pendiente y quedó bajo
+        // el mínimo: ninguna nota del laboratorio la salva.
+        const escalaMax=gh_meta(estructura)?.grade_scale?.max??7;
+        if(!gh_hasPendingLeaf(propio,notas)&&typeof baseInicial.valor==='number'&&!gh_cumpleMinimo(baseInicial.valor,link.min))return escalaMax+1;
+        if(otro&&!gh_hasPendingLeaf(externo,notas)){
+          const suyo=ramoAvg(otro);
+          if(typeof suyo==='number'&&!gh_cumpleMinimo(suyo,link.min))return escalaMax+1;
+        }
         const ponderado=resolver(estructura,objetivo);
         // La parte propia tiene que llegar al mínimo por su cuenta.
         const porSuCuenta=resolver(propio,link.min);
-        if(ponderado===null)return conCompuertas(porSuCuenta);
-        if(porSuCuenta===null)return conCompuertas(ponderado);
-        return conCompuertas(Math.max(ponderado,porSuCuenta));
+        // Y el laboratorio también: la misma nota se proyecta en lo que le
+        // falta, y si con ella queda bajo el mínimo la final es la suya. Sin
+        // esto, con el lab en 1,5 y 3,0 pendiente decía 4,1 y con 4,1 en todo
+        // el lab quedaba en 3,8 y se reprobaba.
+        const porElOtro=otro?resolver(externo,link.min):null;
+        const exigencias=[ponderado,porSuCuenta,porElOtro].filter(v=>v!==null);
+        return exigencias.length?conCompuertas(Math.max(...exigencias)):conCompuertas(null);
       }
     }
     // Solo el solver decide cómo cambia el descarte al rendir; las compuertas
