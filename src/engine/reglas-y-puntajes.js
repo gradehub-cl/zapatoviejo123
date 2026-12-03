@@ -11,7 +11,23 @@ function gh_cumpleMinimo(valor,min){return gh_excelRound(valor+1e-9,1)>=min;}
 // Una compuerta puede exigir el mínimo SIN aproximación (`exacto:true`): ahí
 // 2,96 no es 3,0. Es el art. 27 del reglamento UAndes para dar examen. El 1e-9
 // solo absorbe el punto flotante de un 3,0 exacto, no redondea.
-function gh_cumpleCompuerta(valor,g){return g&&g.exacto===true?valor+1e-9>=g.min:gh_cumpleMinimo(valor,g.min);}
+// Un programa puede medir el mínimo a la centésima (`decimales:2`): IIC2233
+// calcula todas sus notas parciales con dos decimales, así que 3,945 cumple
+// 3,95 y 3,944 no.
+function gh_cumpleCompuerta(valor,g){
+  if(g&&Number.isInteger(g.decimales)&&g.decimales>=0)return gh_excelRound(valor+1e-9,g.decimales)>=g.min-1e-9;
+  return g&&g.exacto===true?valor+1e-9>=g.min:gh_cumpleMinimo(valor,g.min);
+}
+// «Tres o más capítulos bajo 4,0 reprueba» (MED310B). Cuenta las evaluaciones
+// del conjunto que ya tienen nota y quedan bajo el mínimo, medidas como
+// cualquier compuerta. null si ninguna tiene nota todavía.
+function gh_conteoBajoMinimo(g,valorDe){
+  const ids=Array.isArray(g&&g.catIds)?g.catIds:[];
+  const conNota=ids.map(id=>({id,valor:valorDe(id)})).filter(x=>typeof x.valor==='number');
+  if(!conNota.length)return null;
+  const bajo=conNota.filter(x=>!gh_cumpleCompuerta(x.valor,g));
+  return {bajo,cuenta:bajo.length,incumple:bajo.length>=g.cantidad};
+}
 // La nota oficial que ve la persona: redondeada a la décima con margen de punto
 // flotante. Un final de exactamente 3,95 puede llegar como 3,9499999999999993
 // (pasa con los pesos 10/10/23/23/34) y sin el margen se leía 3,9 —reprobado—.

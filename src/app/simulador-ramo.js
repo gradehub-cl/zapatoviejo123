@@ -165,9 +165,9 @@ function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
   const necesaria=notaNecesaria(proyectado,meta,vinculo?{soloPropio:true}:null);
   const deCatedra=vinculo?' de cátedra':'';
   const nodos=new Map((calculo.estructura.children||[]).map(c=>[c.id,c]));
-  const compuertas=(proyectado.gates||[]).map(g=>{
+  const compuertas=(proyectado.gates||[]).filter(g=>['min_grade_required','group_min','count_below'].includes(g?.type)).map(g=>{
     const activa=gatesActivas({...proyectado,gates:[g]})[0]||null;
-    const ids=g.type==='group_min'?g.catIds:[g.catId];
+    const ids=g.type==='group_min'||g.type==='count_below'?g.catIds:[g.catId];
     const pendiente=(ids||[]).some(id=>{
       const nodo=nodos.get(id);
       return nodo&&gh_hasPendingLeaf(nodo,calculo.notas);
@@ -176,12 +176,12 @@ function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
   });
   const bloqueante=compuertas.find(x=>x.activa&&!x.pendiente);
   if(bloqueante&&meta>bloqueante.activa.cap+1e-9)return {texto:`Con esto ya no alcanzas el ${m}`,
-    detalle:`${bloqueante.activa.nombre} está bajo el mínimo de ${fmtPromedio(bloqueante.activa.min)} y topa la nota.`};
+    detalle:bloqueante.activa.conteo?`${bloqueante.activa.texto}: el programa reprueba el curso.`:`${bloqueante.activa.nombre} está bajo el mínimo de ${fmtPromedio(bloqueante.activa.min)} y topa la nota.`};
   if(necesaria===null)return null;
   if(!Number.isFinite(necesaria)||necesaria>escalaNotas().max)return {texto:`Con esto ya no alcanzas el ${m}${deCatedra}`};
 
   const pendientes=compuertas.filter(x=>x.pendiente);
-  const condiciones=pendientes.filter(x=>!gruposSeparados||x.g.type!=='group_min').map(x=>{
+  const condiciones=pendientes.filter(x=>x.g.type!=='count_below'&&(!gruposSeparados||x.g.type!=='group_min')).map(x=>{
     const ids=x.g.type==='group_min'?x.g.catIds:[x.g.catId];
     const nombre=x.g.nombre||(ids||[]).map(id=>(proyectado.categorias||[]).find(c=>c.id===id)?.nombre).filter(Boolean).join(' y ')||'el requisito del ramo';
     return `Además, ${nombre} debe llegar a ${fmtPromedio(x.g.min)} para cumplir su mínimo.`;

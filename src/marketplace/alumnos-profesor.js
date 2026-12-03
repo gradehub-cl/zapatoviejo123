@@ -14,6 +14,7 @@ function motivoPromedioAlumnoPanel(r,contexto){
   if(estadoEximicion(r)?.activa)return '';
   const coma=v=>fmtPromedio(v);
   const g=gatesActivas(r)[0];
+  if(g&&g.conteo)return `${g.texto}: la nota final no pasa de ${coma(g.cap)}`;
   if(g){
     const final=typeof g.cap!=='number'?'reprueba aunque el promedio dé más'
       :g.grupo&&g.efecto==='reemplazar'?`la nota final queda en ${coma(g.cap)}`:`la nota final no pasa de ${coma(g.cap)}`;

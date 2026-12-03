@@ -109,6 +109,26 @@ fecha inventada.
 { type:'group_min', catIds: [...], min: 3.0, cap: 'self', exacto: true }
 ```
 
+```js
+// N evaluaciones del conjunto bajo el mínimo reprueban (MED310B: tres
+// capítulos bajo 4,0). Preset: `reprobarPorCantidad:[{nombre, etiqueta, evals,
+// cantidad, min, cap}]`. La nota necesaria la respeta como las demás.
+{ type:'count_below', catIds:[...], cantidad:3, min:4.0, cap:3.9 }
+
+// decimales:2 → el mínimo se mide a la centésima (IIC2233: 3,945 cumple 3,95).
+{ type:'group_min', catIds:[...], min:3.95, cap:3.9, decimales:2, redondearPonderado:2 }
+
+// Todas las notas parciales y la de presentación con dos decimales (IIC2233).
+// Preset: `redondeoParcial:2`. La final sigue a la décima.
+{ type:'redondeo_parcial', decimales:2 }
+```
+
+Una evaluación en puntos con denominador variable lleva `puntos:{max,
+descontar}` en su fila (en el ramo, `puntosCasilla`). Cada casilla guarda
+`1 + puntos` (0 → 1,0; `max` → 7,0) y la nota es
+`mín(7; 1 + suma/(casillas − descontar))`: si el curso hace otra cantidad de
+sesiones, basta con cambiar las casillas. La ficha muestra y corrige puntos.
+
 En un preset de `data.js` la compuerta de grupo se escribe en `grupos`
 (`{nombre, evals:[nombres], min, cap, exacto}`) y la de una evaluación como
 `{min, cap, exacto}` en su fila. `presetRamo` las copia al ramo.

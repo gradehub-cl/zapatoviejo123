@@ -140,6 +140,8 @@ var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCate
 // Una misma explicación de la compuerta en la ficha y en el panel del profesor.
 function textoCompuertaActiva(g){
   if(!g)return '';
+  // «N evaluaciones bajo X reprueba»: se nombra cuántas, no un promedio.
+  if(g.conteo)return `${g.resumen}: repruebas pese al promedio`;
   return g.grupo
     ? `${g.nombre} va ${fmtPromedio(g.actual)} (mín. ${nf(g.min)}): ${g.efecto==='reemplazar'?'la nota final queda en '+fmtPromedio(g.cap):'topa tu nota final'}`
     : `${g.nombre} bajo ${nf(g.min)}: repruebas pese al promedio`;

@@ -91,22 +91,43 @@ function gh_crearCalculoRamo(deps){
         &&JSON.stringify(c.dropLowest||null)===JSON.stringify(e.dropLowest||null);
     }))));
   }
+  function redondeoParcial(r){
+    const g=Array.isArray(r&&r.gates)?r.gates.find(x=>x&&x.type==='redondeo_parcial'):null;
+    return g&&Number.isInteger(g.decimales)&&g.decimales>=1&&g.decimales<=4?g.decimales:null;
+  }
+  // Puntos con denominador variable: `puntosCasilla:{max, descontar}`. El
+  // denominador sale de las casillas que tiene la evaluación, así que si el
+  // curso hace más o menos sesiones basta con cambiar la cantidad.
+  function escalaPuntos(c){
+    const p=c&&c.puntosCasilla,casillas=Number.isInteger(c&&c.slots)?c.slots:0;
+    if(!p||!(Number(p.max)>0)||!Number.isInteger(p.descontar)||p.descontar<0)return null;
+    const divisor=casillas-p.descontar;
+    return casillas>1&&divisor>0?{casillas,divisor,max:Number(p.max)}:null;
+  }
   function ramoToStructure(r){
     const bonus=gh_bonusActivos(reglasBonusVigentes(r),r.bonusIngresado,r.bonusConfirmado);
     const conBonus=(nodo,lista)=>lista&&lista.length?{...nodo,bonus:lista}:nodo;
-    const redondearGrupo=Array.isArray(r.gates)?r.gates.find(g=>
-      g?.type==='group_min'&&g.redondearPonderado===true&&Array.isArray(g.catIds))?.catIds:undefined;
+    const grupoRedondeado=Array.isArray(r.gates)?r.gates.find(g=>
+      g?.type==='group_min'&&(g.redondearPonderado===true||Number.isInteger(g.redondearPonderado))&&Array.isArray(g.catIds)):undefined;
+    const redondearGrupo=grupoRedondeado?.catIds;
+    const redondearGrupoDecimales=Number.isInteger(grupoRedondeado?.redondearPonderado)?grupoRedondeado.redondearPonderado:undefined;
+    // IIC2233: «todas las notas y promedios del curso serán calculadas con un
+    // redondeo a dos decimales, salvo la nota final». Cada evaluación y la
+    // nota de presentación se redondean ahí; la final sigue a la décima.
+    const parcial=redondeoParcial(r);
     const ex=reglaDeEximicion(r);
     const idDe=n=>(r.categorias||[]).find(c=>normName(c.nombre)===normName(n))?.id;
     const eximicion=ex?.notaExamen==='maxima'&&ex.segun?.every(n=>idDe(n))&&idDe(ex.evaluacion)
       ?{catIds:ex.segun.map(idDe),examenId:idDe(ex.evaluacion),min:ex.min,promedio:ex.promedio,confirmada:ex.requiereConfirmacion!==true||r.eximicionConfirmada===true,
         asistencia:!Number.isInteger(ex.maxInasistencias)||r.faltas?.activo===true&&Number.isInteger(r.faltas.cantidad)&&r.faltas.cantidad<=ex.maxInasistencias}:null;
     return conBonus({__meta:reglasNota(),mejoras:bonus.mejoras,eximicion,redondearGrupo,
+      ...(redondearGrupoDecimales!==undefined?{redondearGrupoDecimales}:{}),...(parcial?{redondear:parcial}:{}),
       id:'final',name:r.nombre||'Ramo',type:'group',aggregation_rule:'weighted_average',
       formulas_condicionales:reglasCalculoVigentes(r).filter(g=>g.type==='conditional_weights'),
       children:categoriasVigentes(r).filter(c=>c.peso>0||(c.optativa===true&&(c.notas||[]).some(n=>Number.isFinite(n.valor)))).map(c=>conBonus({id:c.id,name:c.nombre,weight:c.peso,type:'group',aggregation_rule:'weighted_average',
         drop_lowest:gh_descarteManual(r,typeof deps.tenant==='function'?deps.tenant():null)?null:c.dropLowest||null,
-        partial_weight:Number.isInteger(c.slots)&&c.slots>1,children:hojasCategoria(c)},bonus.porCategoria[c.id]))},bonus.final);
+        partial_weight:Number.isInteger(c.slots)&&c.slots>1,children:hojasCategoria(c),
+        ...(parcial?{redondear:parcial}:{}),...(escalaPuntos(c)?{escalaPuntos:escalaPuntos(c)}:{})},bonus.porCategoria[c.id]))},bonus.final);
   }
   function gradesOf(r){const g={};(r.categorias||[]).forEach(c=>(c.notas||[]).forEach(n=>{if(n.valor!==null&&n.valor!==undefined)g[n.id]=n.valor;}));return g;}
   function avgPond(notas){let tv=0,tp=0;notas.forEach(n=>{if(n.valor!==null){tv+=n.valor*(n.peso||1);tp+=(n.peso||1);}});return tp>0?tv/tp:null;}
@@ -321,6 +342,9 @@ function gh_crearCalculoRamo(deps){
               const tope=(g.cap==='self')?ga:g.cap;
               (g.efecto==='reemplazar'?reemplazos:topes).push(tope);
             }
+          } else if(g.type==='count_below'){
+            const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,res,id));
+            if(conteo&&conteo.incumple)topes.push(g.cap);
           }
         }
         if(reemplazos.length)v=Math.min(...reemplazos);
@@ -450,6 +474,16 @@ function gh_crearCalculoRamo(deps){
         if(ga!==null&&!gh_cumpleCompuerta(ga,g)){
           out.push({nombre:g.nombre||'Requisito',actual:ga,min:g.min,cap:(g.cap==='self')?ga:g.cap,grupo:true,...(g.efecto?{efecto:g.efecto}:{})});
         }
+      } else if(g.type==='count_below'){
+        const conteo=gh_conteoBajoMinimo(g,id=>valorParaCompuerta(r,calculo.res,id));
+        if(conteo&&conteo.incumple){
+          const nombres=conteo.bajo.map(x=>(r.categorias||[]).find(c=>c.id===x.id)?.nombre).filter(Boolean);
+          const peor=Math.min(...conteo.bajo.map(x=>x.valor));
+          const minTxt=(Number.isInteger(g.min)?g.min.toFixed(1):String(g.min)).replace('.',',');
+          out.push({nombre:g.nombre||'Evaluaciones bajo el mínimo',actual:peor,min:g.min,cap:g.cap,conteo:{cuenta:conteo.cuenta,cantidad:g.cantidad,nombres},
+            resumen:`${conteo.cuenta} ${g.etiqueta||'evaluaciones'} bajo ${minTxt}`,
+            texto:`${conteo.cuenta} ${g.etiqueta||'evaluaciones'} bajo ${minTxt} (${nombres.join(', ')})`});
+        }
       }
     });
     return out;
@@ -514,7 +548,7 @@ function gh_crearCalculoRamo(deps){
   // ninguna nota alcanza —la compuerta ya cerró bajo la meta—, se devuelve
   // fuera de escala para que la interfaz diga "ya no es posible".
   function exigenciaDeCompuertas(ramo,raiz,notas,objetivo,base){
-    const compuertas=compuertasEfectivas(ramo).filter(g=>g&&(g.type==='min_grade_required'||g.type==='group_min'));
+    const compuertas=compuertasEfectivas(ramo).filter(g=>g&&(g.type==='min_grade_required'||g.type==='group_min'||g.type==='count_below'));
     if(!compuertas.length)return null;
     const pendientes=calculateFinalGrade(raiz,notas).emptyLeaves;
     if(!pendientes.length)return null;
@@ -541,6 +575,9 @@ function gh_crearCalculoRamo(deps){
         if(g.type==='min_grade_required'){
           const v=valorEvaluacion(g.catId);
           if(v!==null&&!gh_cumpleCompuerta(v,g))t=Math.min(t,g.cap);
+        }else if(g.type==='count_below'){
+          const conteo=gh_conteoBajoMinimo(g,valorEvaluacion);
+          if(conteo&&conteo.incumple)t=Math.min(t,g.cap);
         }else{
           let num=0,den=0;
           (g.catIds||[]).forEach(id=>{

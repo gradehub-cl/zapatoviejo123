@@ -7,7 +7,7 @@ function gh_hasPendingDrop(node,grades){
   return (!!node.drop_lowest&&gh_hasPendingLeaf(node,grades))||node.children.some(c=>gh_hasPendingDrop(c,grades));
 }
 function gh_hasConditionalFormula(node){return !!(node.formulas_condicionales||[]).length||(node.children||[]).some(gh_hasConditionalFormula);}
-function gh_hasRoundedGroup(node){return !!node.redondearGrupo?.length||(node.children||[]).some(gh_hasRoundedGroup);}
+function gh_hasRoundedGroup(node){return !!node.redondearGrupo?.length||Number.isInteger(node.redondear)||!!node.escalaPuntos||(node.children||[]).some(gh_hasRoundedGroup);}
 function gh_projectGrades(grades,emptyLeaves,value){
   const projected={...grades};
   emptyLeaves.forEach(l=>{projected[l.id]=value;});
