@@ -54,6 +54,27 @@ const PROGRAMA_TTF012_JP_2026_2={
     reglasDelCurso:['Una evaluación no rendida sin justificación autorizada dentro de 48 horas recibe un 1,0; ingresa esa nota cuando el profesor la confirme'],
 };
 
+// IIC2223 e IIC2224 comparten programa, notas y fechas (p. 2).
+const PROGRAMA_AUTOMATAS_UC_2026_2={
+  periodo:'2026-2',creditos:10,
+  evals:[
+    ['Interrogación 1',100/3,{fecha:'2026-09-03'}],
+    ['Interrogación 2',100/3,{fecha:'2026-11-05'}],
+    ['Examen',100/3,{fecha:'2026-12-02'}],
+  ],
+  reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',
+    destinos:['Interrogación 1','Interrogación 2'],rendidas:['Interrogación 1','Interrogación 2']}],
+  ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+    {desde:'Interrogación 1',hacia:'Examen'},{desde:'Interrogación 2',hacia:'Examen'},
+  ]},
+  recuperativo:{min:3.8,max:3.9,nota:4},
+  reglasDelCurso:[
+    'Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen',
+    'Una ausencia justificada al examen queda con nota P. Las tareas de preparación son optativas y no ponderan',
+    'El recuperativo oral es el 14 de diciembre para quienes queden desde 3,75 y bajo 3,95 sin aproximar. Si lo apruebas, la nota final queda en 4,0',
+  ],
+};
+
 const PRESETS_UC={
   // MAT1610, programa 2026-1: la primera interrogación justificada toma la
   // nota del examen; las siguientes se recuperan con pruebas especiales (P).
@@ -1404,6 +1425,167 @@ const PRESETS_UC={
         ],
         reglasDelCurso:[
           'La profesora puede sumar décimas al promedio final por asistencia y participación sobresalientes',
+        ],
+      },
+    },
+  },
+  // LICC UC. Programas de curso de 2026. En Discretas, Estructuras e
+  // Ingeniería de Software, los documentos declaran la pauta de las tres secciones.
+  // IIC1001, programa del 17 de marzo, pp. 2–3. Exige 3,95 sin aproximar,
+  // el mismo corte que usa la nota final UC a la décima.
+  'Algoritmos y Sistemas Computacionales':{
+    sigla:'IIC1001',periodo:'2026-1',creditos:5,
+    evals:[
+      ['Actividades en clase',30,{lista:true}],
+      ['Interrogación 1',20,{fecha:'2026-04-14'}],
+      ['Interrogación 2',20,{fecha:'2026-05-26'}],
+      ['Examen',30,{fecha:'2026-07-02'}],
+    ],
+    ausenciasJustificadas:{reemplazos:[
+      {desde:'Interrogación 1',hacia:'Examen'},
+      {desde:'Interrogación 2',hacia:'Examen'},
+    ]},
+    reglasDelCurso:[
+      'Puedes faltar a una o ambas interrogaciones si avisas antes. Marca cada ausencia en la ficha para reemplazarla por la nota del examen',
+    ],
+  },
+  // IIC1253, programa 2026-2, p. 2. Sobre la media de I1, I2, I3 y E, el
+  // examen reemplaza una interrogación si mejora la nota. Es equivalente a
+  // descartar el mínimo de I1, I2, I3, E después de contar el examen dos veces.
+  'Matemáticas Discretas':{
+    sigla:'IIC1253',periodo:'2026-2',creditos:10,
+    evals:[
+      ['Interrogación 1',25,{fecha:'2026-08-28'}],
+      ['Interrogación 2',25,{fecha:'2026-09-25'}],
+      ['Interrogación 3',25,{fecha:'2026-10-30'}],
+      ['Examen',25,{fecha:'2026-12-03'}],
+    ],
+    reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',
+      destinos:['Interrogación 1','Interrogación 2','Interrogación 3'],
+      rendidas:['Interrogación 1','Interrogación 2','Interrogación 3']}],
+    ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+      {desde:'Interrogación 1',hacia:'Examen'},
+      {desde:'Interrogación 2',hacia:'Examen'},
+      {desde:'Interrogación 3',hacia:'Examen'},
+    ]},
+    reglasDelCurso:[
+      'Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen',
+      'Dos o más inasistencias a interrogaciones implican reprobar el curso. La nota de acta la confirma el equipo docente',
+      'Una inasistencia al examen requiere justificar ante Pregrado para solicitar nota P. Las tareas de preparación son optativas y no ponderan',
+    ],
+  },
+  // IIC2133, programa 2026-2, pp. 2–3. Los tres pesos de interrogación son
+  // iguales (2/9 cada uno). Los talleres tienen cinco casillas de igual peso.
+  'Estructuras de Datos y Algoritmos':(()=>{
+    const interrogaciones=['Interrogación 1','Interrogación 2','Interrogación 3'];
+    return {
+      sigla:'IIC2133',periodo:'2026-2',creditos:10,
+      evals:[
+        [interrogaciones[0],200/9,{fecha:'2026-09-23'}],
+        [interrogaciones[1],200/9,{fecha:'2026-10-28'}],
+        [interrogaciones[2],200/9,{fecha:'2026-12-11'}],
+        ['Talleres evaluados',100/3,{slots:5,slotLabel:'Taller'}],
+      ],
+      grupos:[
+        {nombre:'Interrogaciones',evals:interrogaciones,min:3.7,cap:3.9,exacto:true},
+        {nombre:'Talleres',evals:['Talleres evaluados'],min:3.7,cap:3.9,exacto:true},
+        {nombre:'Nota final',evals:[...interrogaciones,'Talleres evaluados'],min:4,cap:3.9,exacto:true},
+      ],
+      reglasDelCurso:[
+        'Una ausencia justificada a la Interrogación 1 o 2 se recupera con preguntas adicionales en la Interrogación 3. Registra la nota de esas preguntas en la evaluación que recuperaste',
+        'Una segunda ausencia a interrogación recibe 1,0, salvo excepción de Pregrado. La ausencia a la Interrogación 3 queda con nota P para el semestre siguiente',
+        'Puedes recuperar un taller con justificación de Pregrado. Una segunda ausencia a taller recibe 1,0',
+      ],
+    };
+  })(),
+  // IIC2143, programa común, pp. 3–5. Sin examen, el 17,5% de la nota final
+  // pasa a las dos interrogaciones. La tarea y el proyecto conservan su peso.
+  'Ingeniería de Software':(()=>{
+    const interrogaciones=['Interrogación 1','Interrogación 2'];
+    return {
+      sigla:'IIC2143',periodo:'2026-2',creditos:10,
+      evals:[
+        ['Tarea',2.5],
+        [interrogaciones[0],15,{fecha:'2026-10-10'}],
+        [interrogaciones[1],15,{fecha:'2026-11-17'}],
+        ['Examen',17.5,{fecha:'2026-11-30'}],
+        ['Entregas parciales del proyecto',30],
+        ['Entrega final del proyecto',10],
+        ['Presentación final del proyecto',10],
+      ],
+      eximicion:{
+        evaluacion:'Examen',
+        segun:interrogaciones,
+        min:5.5,
+        minimos:interrogaciones.map(evaluacion=>({evaluacion,min:3.95})),
+        ignoraDescartes:true,
+        requierePautaOriginal:true,
+        ocultaEvaluacion:true,
+        ayuda:'Ingresa las interrogaciones con las décimas de participación ya sumadas. Con eximición, la cátedra sigue pesando 50% y el proyecto 50%',
+      },
+      formulasCondicionales:[{
+        nombre:'Eximición de examen con promedio de interrogaciones de al menos 5,5 y cada una desde 3,95',
+        cuando:[
+          {tipo:'promedio_min',evals:interrogaciones,min:5.5},
+          {tipo:'promedio_min',evals:[interrogaciones[0]],min:3.95},
+          {tipo:'promedio_min',evals:[interrogaciones[1]],min:3.95},
+        ],
+        pesos:[
+          {evaluacion:interrogaciones[0],peso:23.75},
+          {evaluacion:interrogaciones[1],peso:23.75},
+          {evaluacion:'Examen',peso:0},
+        ],
+      }],
+      grupos:[
+        {nombre:'Cátedra',evals:['Tarea',...interrogaciones,'Examen'],min:3.95,cap:'self',efecto:'reemplazar',exacto:true},
+        {nombre:'Proyecto',evals:['Entregas parciales del proyecto','Entrega final del proyecto','Presentación final del proyecto'],
+          min:3.95,cap:'self',efecto:'reemplazar',exacto:true},
+      ],
+      reglasDelCurso:[
+        'Ingresa las notas de las interrogaciones con las décimas de participación que confirme el curso. Las décimas anteriores a cada interrogación se suman a esa evaluación',
+        'Ingresa la nota de las entregas parciales consolidada por el curso. La nota del proyecto combina las entregas parciales 60%, la entrega final 20% y la presentación final 20%',
+        'Una tarjeta roja en el proyecto puede significar nota 1,0 en el proyecto completo. El equipo docente confirma la aplicación de la sanción',
+      ],
+    };
+  })(),
+  // IIC2223 e IIC2224, mismo programa 2026-2, p. 2. La función declarada
+  // promedia las tres mejores de I1, I2, E y E. El recuperativo usa el rango
+  // oficial a la décima 3,8–3,9, equivalente a 3,75 ≤ NF < 3,95.
+  'Teoría de Autómatas y Lenguajes Formales (IIC2223)':{sigla:'IIC2223',...PROGRAMA_AUTOMATAS_UC_2026_2},
+  'Autómatas y Compiladores':{sigla:'IIC2224',...PROGRAMA_AUTOMATAS_UC_2026_2},
+  // IIC2413, secc. 3, programa del equipo docente, pp. 2–3:
+  // github.com/IIC2413/Syllabus-2026-2-s3/blob/main/Programa/Programa%20del%20curso.pdf
+  // Las secciones 1 y 2 tienen proyecto y otra pauta.
+  'Bases de Datos':{
+    sigla:'IIC2413',periodo:'2026-2',creditos:10,
+    coordinado:false,reglasPorSeccion:true,
+    porSeccion:{
+      3:{
+        evals:[
+          ['Tarea 1',12.5,{fecha:'2026-09-03'}],
+          ['Tarea 2',12.5,{fecha:'2026-10-08'}],
+          ['Tarea 3',12.5,{fecha:'2026-11-05'}],
+          ['Tarea 4',12.5,{fecha:'2026-11-26'}],
+          ['Interrogación 1',50/3,{fecha:'2026-09-05'}],
+          ['Interrogación 2',50/3,{fecha:'2026-10-19'}],
+          ['Examen',50/3,{fecha:'2026-11-30'}],
+        ],
+        reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',
+          destinos:['Interrogación 1','Interrogación 2'],rendidas:['Interrogación 1','Interrogación 2']}],
+        ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+          {desde:'Interrogación 1',hacia:'Examen'},{desde:'Interrogación 2',hacia:'Examen'},
+        ]},
+        grupos:[
+          {nombre:'Tareas',evals:['Tarea 1','Tarea 2','Tarea 3','Tarea 4'],min:3.95,cap:3.9,exacto:true},
+          {nombre:'Interrogaciones y examen',evals:['Interrogación 1','Interrogación 2','Examen'],min:3.95,cap:3.9,exacto:true},
+        ],
+        noCalcula:[
+          'El recuperativo oral requiere que un bloque quede desde 3,75 y bajo 3,95, y el otro sobre 3,75. Confirma el acceso con el curso. Si lo apruebas, la nota final queda en 4,0',
+        ],
+        reglasDelCurso:[
+          'Puedes usar una sola vez el cupón para extender la entrega de una tarea hasta el lunes siguiente',
+          'Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen',
+          'Una inasistencia justificada al examen queda con nota P para el semestre siguiente',
         ],
       },
     },

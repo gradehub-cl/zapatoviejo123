@@ -58,5 +58,18 @@ const PRESETS_UC_MEDICINA=[
   'Morfología I',
   'Biología Molecular de la Célula (BIO239M)',
 ];
+const PRESETS_UC_LICC=[
+  'Algoritmos y Sistemas Computacionales',
+  'Matemáticas Discretas',
+  'Estructuras de Datos y Algoritmos',
+  'Ingeniería de Software',
+  'Bases de Datos',
+  'Teoría de Autómatas y Lenguajes Formales (IIC2223)',
+  'Autómatas y Compiladores',
+];
 // Carreras UC que reciben pautas, además de Ingeniería, que las recibe todas.
-const PRESETS_UC_POR_CARRERA={'COM':PRESETS_UC_COM,'UC-MEDICINA':PRESETS_UC_MEDICINA};
+const PRESETS_UC_POR_CARRERA={
+  'COM':PRESETS_UC_COM,
+  'UC-MEDICINA':PRESETS_UC_MEDICINA,
+  'UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-LA-COMPUTACION':PRESETS_UC_LICC,
+};
