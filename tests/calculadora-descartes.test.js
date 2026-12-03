@@ -38,7 +38,10 @@ assert.ok(Math.abs(c.notaNecesaria(completo)-3.9)<1e-9);
 const vinculado=course('vinculado',[cat('examen',100,[note('ex',4)])],{aporta:{ramo:r.nombre,peso:30,min:4}});
 c.vinculado=vinculado;c.run('S.ramos=[vinculado,r]');
 const necesariaVinculado=c.notaNecesaria(vinculado);
-assert.ok(Math.abs(necesariaVinculado-2.51851851851853)<1e-9,`llegó ${necesariaVinculado}`);
+// Con mínimo 4,0 en el vínculo, el ramo que aporta también tiene que llegar
+// solo a 4,0: el 2,52 del promedio ponderado lo dejaba bajo el mínimo y la
+// final caía a la suya. Pide lo mismo que ese ramo por su cuenta.
+assert.ok(Math.abs(necesariaVinculado-needed)<1e-9,`llegó ${necesariaVinculado}`);
 const borde=course('borde',[cat('primera',50,[note('p',6.8998)]),cat('segunda',50)]);
 assert.ok(Math.abs(c.notaNecesaria(borde,7)-7.0002)<1e-9,'no redondear antes de decidir si cabe en la escala');
 c.borde=borde;

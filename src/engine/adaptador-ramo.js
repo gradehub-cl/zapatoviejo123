@@ -583,7 +583,15 @@ function gh_crearCalculoRamo(deps){
   }
   // `soloPropio` pregunta por la parte propia sin el ramo que le aporta: cuánto
   // necesita la cátedra para llegar sola a la meta.
+  //
+  // Se limpia el ruido de punto flotante: necesitar justo 7,0 llegaba como
+  // 7,000000000000002 y la ficha lo leía como «ya no alcanza» (> 7) aunque un
+  // 7,0 en todo lo pendiente aprobaba.
   function notaNecesaria(ramo,meta,opciones){
+    const v=notaNecesariaSinLimpiar(ramo,meta,opciones);
+    return typeof v==='number'&&Number.isFinite(v)?Math.round(v*1e9)/1e9:v;
+  }
+  function notaNecesariaSinLimpiar(ramo,meta,opciones){
     const objetivo=Number.isFinite(meta)?meta:reglasNota().passing_grade;
     if(definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima'&&ramoCompletamenteEvaluado(ramo))return null;
     const baseInicial=calculoRamoConCompuertas(ramo);
@@ -635,6 +643,19 @@ function gh_crearCalculoRamo(deps){
       while(!alcanza(alto)){if(alto>=64)return maximo+1;alto*=2;}
       let bajo=minimo;
       for(let i=0;i<48;i++){const medio=(bajo+alto)/2;if(alcanza(medio))alto=medio;else bajo=medio;}
+      // La pantalla sube a la décima (`nfNecesaria`), así que esa décima tiene
+      // que aprobar de verdad. Un reemplazo puede subir la final al incumplirse:
+      // en la UAndes un grupo de 3,946 no cumple el mínimo 4,0 de la compuerta,
+      // la final pasa a ser ese 3,946 y aprueba (3,95 → 4,0); con una décima
+      // más el grupo cumple y la final vuelve al promedio normal, que puede ser
+      // 3,94. La búsqueda caía en esa isla y la ficha pedía 3,9 cuando hacía
+      // falta 4,0. Se sube décima a décima hasta una que sí alcance.
+      const paso=maximo>10?1:0.1;
+      let mostrada=Math.round(Math.ceil((alto-1e-9)/paso)*paso*10)/10;
+      if(mostrada<=maximo&&!alcanza(mostrada)){
+        while(mostrada<=maximo&&!alcanza(mostrada))mostrada=Math.round((mostrada+paso)*10)/10;
+        return mostrada<=maximo?mostrada:maximo+1;
+      }
       return alto;
     }
     const notas={};
@@ -705,12 +726,24 @@ function gh_crearCalculoRamo(deps){
           const suyo=ramoAvg(otro);
           if(typeof suyo==='number'&&!gh_cumpleMinimo(suyo,link.min))return (gh_meta(estructura)?.grade_scale?.max??7)+1;
         }
+        // Lo mismo si la parte propia ya no tiene nada pendiente y quedó bajo
+        // el mínimo: ninguna nota del laboratorio la salva.
+        const escalaMax=gh_meta(estructura)?.grade_scale?.max??7;
+        if(!gh_hasPendingLeaf(propio,notas)&&typeof baseInicial.valor==='number'&&!gh_cumpleMinimo(baseInicial.valor,link.min))return escalaMax+1;
+        if(otro&&!gh_hasPendingLeaf(externo,notas)){
+          const suyo=ramoAvg(otro);
+          if(typeof suyo==='number'&&!gh_cumpleMinimo(suyo,link.min))return escalaMax+1;
+        }
         const ponderado=resolver(estructura,objetivo);
         // La parte propia tiene que llegar al mínimo por su cuenta.
         const porSuCuenta=resolver(propio,link.min);
-        if(ponderado===null)return conCompuertas(porSuCuenta);
-        if(porSuCuenta===null)return conCompuertas(ponderado);
-        return conCompuertas(Math.max(ponderado,porSuCuenta));
+        // Y el laboratorio también: la misma nota se proyecta en lo que le
+        // falta, y si con ella queda bajo el mínimo la final es la suya. Sin
+        // esto, con el lab en 1,5 y 3,0 pendiente decía 4,1 y con 4,1 en todo
+        // el lab quedaba en 3,8 y se reprobaba.
+        const porElOtro=otro?resolver(externo,link.min):null;
+        const exigencias=[ponderado,porSuCuenta,porElOtro].filter(v=>v!==null);
+        return exigencias.length?conCompuertas(Math.max(...exigencias)):conCompuertas(null);
       }
     }
     // Solo el solver decide cómo cambia el descarte al rendir; las compuertas

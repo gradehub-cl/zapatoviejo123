@@ -434,13 +434,19 @@ chk('y por lo mismo sigue ponderando por créditos, no cayendo a simple',
 chk('tampoco le pide SCT a un ramo que no entra al promedio',
   sinCreditos([ppa.din, ppa.lab]).length === 0);
 
-// "¿Qué nota necesito?" tiene que contar el 30% del laboratorio. Con la cátedra
-// completa en 3,0 y el lab sin notas, hace falta un 6,17 en el lab para que la
-// nota bruta llegue a 3,95 y la nota oficial redondee a 4,0.
+// "¿Qué nota necesito?" con la cátedra completa en 3,0 y el lab sin notas. El
+// vínculo exige 4,0 en cada parte: la cátedra ya cerró bajo el mínimo y la final
+// cae a ella, así que ninguna nota del lab alcanza. Antes pedía 6,17 en el lab
+// (solo el 70/30) y con 7,0 en todo se reprobaba igual.
 const paraCalc = armar(3, 3, 3, 3, null, null, null);
 const nec = notaNecesaria(paraCalc.din);
-chk(`la nota necesaria cuenta el 30% del laboratorio (${nec === null ? 'null' : nec.toFixed(2)})`,
-  nec !== null && Math.abs(nec - (3.95 * 100 - 3.0 * 70) / 30) < 0.0001);
+chk(`con la cátedra cerrada en 3,0 ya no alcanza (${nec === null ? 'null' : nec.toFixed(2)})`,
+  nec !== null && nec > 7);
+// Con la cátedra en 5,0 lo que manda es el mínimo del lab: 3,95 por su cuenta.
+const paraCalc5 = armar(5, 5, 5, 5, null, null, null);
+const nec5 = notaNecesaria(paraCalc5.din);
+chk(`con la cátedra en 5,0 el lab necesita llegar solo a 3,95 (${nec5 === null ? 'null' : nec5.toFixed(2)})`,
+  nec5 !== null && Math.abs(nec5 - 3.95) < 0.0001);
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);
