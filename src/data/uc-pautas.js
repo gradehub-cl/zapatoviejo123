@@ -1553,6 +1553,43 @@ const PRESETS_UC={
   // oficial a la décima 3,8–3,9, equivalente a 3,75 ≤ NF < 3,95.
   'Teoría de Autómatas y Lenguajes Formales (IIC2223)':{sigla:'IIC2223',...PROGRAMA_AUTOMATAS_UC_2026_2},
   'Autómatas y Compiladores':{sigla:'IIC2224',...PROGRAMA_AUTOMATAS_UC_2026_2},
+  // IIC2413, secc. 3, programa del equipo docente, pp. 2–3:
+  // github.com/IIC2413/Syllabus-2026-2-s3/blob/main/Programa/Programa%20del%20curso.pdf
+  // Las secciones 1 y 2 tienen proyecto y otra pauta.
+  'Bases de Datos':{
+    sigla:'IIC2413',periodo:'2026-2',creditos:10,
+    coordinado:false,reglasPorSeccion:true,
+    porSeccion:{
+      3:{
+        evals:[
+          ['Tarea 1',12.5,{fecha:'2026-09-03'}],
+          ['Tarea 2',12.5,{fecha:'2026-10-08'}],
+          ['Tarea 3',12.5,{fecha:'2026-11-05'}],
+          ['Tarea 4',12.5,{fecha:'2026-11-26'}],
+          ['Interrogación 1',50/3,{fecha:'2026-09-05'}],
+          ['Interrogación 2',50/3,{fecha:'2026-10-19'}],
+          ['Examen',50/3,{fecha:'2026-11-30'}],
+        ],
+        reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',
+          destinos:['Interrogación 1','Interrogación 2'],rendidas:['Interrogación 1','Interrogación 2']}],
+        ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+          {desde:'Interrogación 1',hacia:'Examen'},{desde:'Interrogación 2',hacia:'Examen'},
+        ]},
+        grupos:[
+          {nombre:'Tareas',evals:['Tarea 1','Tarea 2','Tarea 3','Tarea 4'],min:3.95,cap:3.9,exacto:true},
+          {nombre:'Interrogaciones y examen',evals:['Interrogación 1','Interrogación 2','Examen'],min:3.95,cap:3.9,exacto:true},
+        ],
+        noCalcula:[
+          'El recuperativo oral requiere que un bloque quede desde 3,75 y bajo 3,95, y el otro sobre 3,75. Confirma el acceso con el curso. Si lo apruebas, la nota final queda en 4,0',
+        ],
+        reglasDelCurso:[
+          'Puedes usar una sola vez el cupón para extender la entrega de una tarea hasta el lunes siguiente',
+          'Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen',
+          'Una inasistencia justificada al examen queda con nota P para el semestre siguiente',
+        ],
+      },
+    },
+  },
   // ── Medicina UC · 4° semestre. Programas recibidos de Martín el 2026-11-25.
   // Solo llegan a su carrera por PRESETS_UC_MEDICINA (uc-comunicaciones.js).
   //

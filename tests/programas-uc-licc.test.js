@@ -112,4 +112,25 @@ for(const sigla of ['IIC2223','IIC2224']){
   assert.equal(ctx.estadoRecuperativo(final(3.95)).puedeDeclarar,false);
   cerca(ctx.ramoAvg({...final(3.8),recuperativoRendido:'aprobado'}),4);
 }
+
+vm.runInContext('enAppNativa=()=>true;',ctx);
+const bases='Bases de Datos';
+assert.equal(ctx.crearRamoDesdeCatalogo(bases,'IIC2413',1).categorias.length,0);
+assert.equal(ctx.crearRamoDesdeCatalogo(bases,'IIC2413',2).categorias.length,0);
+assert.equal(ctx.presetRamo(bases,'uc',carrera,undefined,'IIC2413'),null);
+const basesSeccion=(tareas,escritas)=>{
+  const r=ctx.crearRamoDesdeCatalogo(bases,'IIC2413',3);
+  const valores={...escritas};
+  tareas.forEach((valor,i)=>{valores[`Tarea ${i+1}`]=valor;});
+  for(const c of r.categorias)c.notas=[{id:c.id+'-nota',nombre:c.nombre,peso:1,valor:valores[c.nombre]}];
+  return r;
+};
+const basesAprobado=basesSeccion([4,5,6,7],{[i1]:3,[i2]:4,[ex]:7});
+assert.equal(basesAprobado.seccion,3);
+assert.equal(ctx.coordinacionRamo(basesAprobado).coordinado,false);
+assert.equal(basesAprobado.categorias.length,7);
+cerca(ctx.ramoAvg(basesAprobado),.5*5.5+.5*(4+7+7)/3);
+assert.equal(ctx.ramoAvg(basesSeccion([3.94,3.94,3.94,3.94],{[i1]:6,[i2]:6,[ex]:6})),3.9);
+assert.equal(ctx.ramoAvg(basesSeccion([6,6,6,6],{[i1]:3.94,[i2]:3.94,[ex]:3.94})),3.9);
+assert.match(ctx.reglasNoCalculadas(basesAprobado).join(' '),/sobre 3,75/);
 console.log('OK programas LICC UC');

@@ -54,6 +54,7 @@ const PRESETS_UC_LICC=[
   'Matemáticas Discretas',
   'Estructuras de Datos y Algoritmos',
   'Ingeniería de Software',
+  'Bases de Datos',
   'Teoría de Autómatas y Lenguajes Formales (IIC2223)',
   'Autómatas y Compiladores',
 ];
