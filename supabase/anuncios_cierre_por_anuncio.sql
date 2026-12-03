@@ -55,6 +55,17 @@ grant execute on function public.cerrar_anuncio_hoy(uuid) to authenticated;
 -- impresión, sin guardar filas nuevas; no toca cobro, alcance ni métricas.
 -- security definer porque los recibos no son legibles por el cliente: solo
 -- lee y borra filas de auth.uid().
+-- Tope por anuncio (Lucas, 2026-12-03): sin fila rigen 5 días contados desde
+-- siempre. Con fila, se cuentan solo los días desde «desde» y el tope es «dias».
+-- Reiniciar no borra recibos, alcance, cobro ni métricas. Sin datos de alumnos.
+create table if not exists public.anuncio_tope_dias (
+  anuncio_id uuid primary key references public.tutor_anuncios(id) on delete cascade,
+  dias integer not null check (dias between 1 and 30),
+  desde timestamptz not null default now()
+);
+alter table public.anuncio_tope_dias enable row level security;
+revoke all on public.anuncio_tope_dias from public, anon, authenticated;
+
 create or replace function public.mis_cierres_anuncios()
 returns table (anuncio_id uuid, oculta_hasta timestamptz)
 language plpgsql security definer set search_path = '' as $$
@@ -69,9 +80,10 @@ begin
     -- que una copia en memoria del cliente quede oculta para siempre.
     return query select r.anuncio_id,now()+interval '30 days'
       from public.anuncio_eventos_recibos r
-      where r.user_id=uid and r.tipo='impresion'
+      left join public.anuncio_tope_dias t on t.anuncio_id=r.anuncio_id
+      where r.user_id=uid and r.tipo='impresion' and (t.desde is null or r.creado_at>=t.desde)
       group by r.anuncio_id
-      having count(distinct (r.creado_at at time zone 'America/Santiago')::date)>=5;
+      having count(distinct (r.creado_at at time zone 'America/Santiago')::date)>=coalesce(max(t.dias),5);
   end if;
 end;
 $$;

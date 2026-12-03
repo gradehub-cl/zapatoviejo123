@@ -48,5 +48,10 @@ await como(a);const topes=(await q('select * from mis_cierres_anuncios()')).map(
 await como(due);assert.equal((await q('select * from mis_cierres_anuncios()')).length,0,'4 días no bastan y no ve los recibos de otra cuenta');
 const tope=cliente(a);assert.equal(await tope.run('sincronizarCierreAnuncios()'),true);tope.ctx.C=C;tope.ctx.D=D;assert(tope.run('anunciosCerradosHoy(leerEstadoMarketplace()).includes(C)'));assert(!tope.run('anunciosCerradosHoy(leerEstadoMarketplace()).includes(D)'));
 await db.exec('reset role');await recibo(due,C,'impresion','2026-11-10T12:00Z');await db.exec('set role authenticated');await como(due);assert.deepEqual((await q('select anuncio_id from mis_cierres_anuncios()')).map(f=>f.anuncio_id),[C],'el quinto día lo oculta');
+// Tope propio por anuncio: reinicia el conteo desde una fecha sin borrar recibos.
+await db.exec('reset role');await q("insert into anuncio_tope_dias values($1,3,'2026-11-10T00:00Z')",[C]);await db.exec('set role authenticated');await assert.rejects(q('select * from anuncio_tope_dias'),/permission denied/);
+await como(due);assert.equal((await q('select * from mis_cierres_anuncios()')).length,0,'el reinicio olvida los días anteriores');
+await db.exec('reset role');for(const t of ['2026-11-11T12:00Z','2026-11-12T12:00Z'])await recibo(due,C,'impresion',t);assert.equal((await q('select count(*)::int n from anuncio_eventos_recibos where anuncio_id=$1',[C]))[0].n,13,'no se borra ningún recibo');
+await db.exec('set role authenticated');await como(due);assert.deepEqual((await q('select anuncio_id from mis_cierres_anuncios()')).map(f=>f.anuncio_id),[C],'3 días desde el reinicio lo ocultan');
 console.log('OK: cierre por anuncio, dos dispositivos, cola, concurrencia, medianoche Chile, legado global, RLS, cascadas, cron, reaplicación y tope de 5 días');
 }finally{await db.close()}})().catch(e=>{console.error(e);process.exitCode=1});
