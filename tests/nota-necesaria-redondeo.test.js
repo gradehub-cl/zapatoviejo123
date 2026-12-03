@@ -107,5 +107,32 @@ console.log('\n=== La décima que se muestra aprueba, aunque un reemplazo cree u
   S.tenant=null;
 }
 
+console.log('\n=== Con laboratorio y mínimo, el lab también tiene que llegar ===');
+// La misma nota va en lo pendiente de la cátedra y del lab. Si el lab queda
+// bajo el mínimo, la final es la suya: el número tiene que cubrir eso.
+{
+  const llenarAmbos=(a,b,v)=>[a,b].map(r=>{const c=JSON.parse(JSON.stringify(r));c.categorias.forEach(cat=>{const n=cat.slots||1;for(let i=0;i<n;i++){
+    const hay=cat.slots?cat.notas.find(x=>x.slot===i):cat.notas.length;
+    if(!hay)cat.notas.push(cat.slots?{id:'f'+cat.id+i,slot:i,valor:v,peso:1}:{id:'f'+cat.id,valor:v,peso:1});}});return c;});
+  const finalCon=(a,b,v)=>{const [x,y]=llenarAmbos(a,b,v);S.ramos=[x,y];return g('notaFinalOficial')(g('ramoAvg')(x));};
+  const lab={id:'lb',nombre:'Laboratorio',color:'#3aa',creditos:0,origen:null,gates:[],categorias:[
+    {id:'l0',nombre:'Informes',peso:75,notas:[]},
+    {id:'l1',nombre:'Quices',peso:25,slots:2,notas:[{id:'q0',slot:0,valor:1.5,peso:1}]}]};
+  const cat={id:'ct',nombre:'Cátedra',color:'#3aa',creditos:10,origen:null,gates:[],aporta:{ramo:'Laboratorio',peso:40,min:4},categorias:[
+    {id:'a0',nombre:'I1',peso:45,notas:[]},
+    {id:'a1',nombre:'Control',peso:10,notas:[{id:'c0',valor:5,peso:1}]},
+    {id:'a2',nombre:'Examen',peso:45,notas:[]}]};
+  S.ramos=[cat,lab];
+  const m=num(nfN(g('notaNecesaria')(cat)));
+  chk(`se muestra ${m} y con ${m} en todo aprueba (${finalCon(cat,lab,m)})`, finalCon(cat,lab,m)>=4);
+  const menos=Math.round((m-0.1)*10)/10;
+  chk(`con ${menos} no alcanza (${finalCon(cat,lab,menos)})`, finalCon(cat,lab,menos)<4);
+  // Cátedra cerrada bajo el mínimo: ninguna nota del lab la salva.
+  const cerrada={...cat,categorias:cat.categorias.map(c=>({...c,notas:c.notas.length?c.notas:[{id:'z'+c.id,valor:2.5,peso:1}]}))};
+  const labAbierto={...lab,categorias:[{id:'l0',nombre:'Informes',peso:100,notas:[]}]};
+  S.ramos=[cerrada,labAbierto];
+  chk('cátedra cerrada en 2,8 con mínimo 4,0: ya no alcanza (> 7)', g('notaNecesaria')(cerrada)>7);
+}
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail?1:0);
