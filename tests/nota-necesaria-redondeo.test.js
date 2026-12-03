@@ -60,5 +60,52 @@ chk(`poniendo ${mostrada} en todo lo pendiente, aprueba (${conNota(mostrada)})`,
 const menos=Math.round((mostrada-0.1)*10)/10;
 chk(`con ${menos} no alcanza (${conNota(menos)}), o sea el número no está inflado`, conNota(menos)<4.0);
 
+console.log('\n=== Necesitar justo 7,0 no es «ya no alcanza» ===');
+// Con todo lo pendiente en 7,0 la final da 3,95 exacto → 4,0. El solver lo
+// devolvía como 7,000000000000002 y la ficha (needed > 7) decía que no había nota.
+{
+  S.tenant='fen';
+  const siete={id:'s7',nombre:'Siete',color:'#3aa',creditos:10,origen:null,gates:[],categorias:[
+    {id:'a',nombre:'Controles',peso:25,slots:2,notas:[]},
+    {id:'b',nombre:'Prueba 1',peso:42,notas:[{id:'b1',valor:1.9,peso:1}]},
+    {id:'c',nombre:'Prueba 2',peso:17,notas:[{id:'c1',valor:5.8,peso:1}]},
+    {id:'d',nombre:'Prueba 3',peso:16,notas:[{id:'d1',valor:2.6,peso:1}]}]};
+  S.ramos=[siete];
+  const n=g('notaNecesaria')(siete);
+  chk(`pide ${n} y cabe en la escala`, n<=7);
+  chk(`y se muestra 7,0 (${nfN(n)})`, nfN(n)==='7,0');
+  S.tenant=null;
+}
+
+console.log('\n=== La décima que se muestra aprueba, aunque un reemplazo cree una isla ===');
+// UAndes redondea 3,946 → 3,95 → 4,0, pero el mínimo de la compuerta se mira a
+// la décima: un grupo en 3,946 no lo cumple, la final pasa a ser ese 3,946 y
+// aprueba. Una décima más arriba el grupo cumple y la final vuelve al
+// promedio normal (3,94). La ficha pedía 3,9 y con 3,9 se reprobaba.
+{
+  S.tenant='uandes';
+  const isla={id:'is',nombre:'Isla',color:'#3aa',creditos:10,origen:null,
+    gates:[{type:'min_grade_required',catId:'c3',min:4,cap:3.9},{type:'group_min',catIds:['c0','c3','c4'],min:4,cap:'self',efecto:'reemplazar',origen:'editor'}],
+    categorias:[
+      {id:'c0',nombre:'Controles',peso:21,slots:3,notas:[]},
+      {id:'c1',nombre:'Tarea',peso:15,notas:[]},
+      {id:'c2',nombre:'Laboratorios',peso:18,slots:2,notas:[]},
+      {id:'c3',nombre:'Pruebas',peso:24,slots:3,notas:[{id:'p0',slot:0,valor:6.6,peso:1},{id:'p1',slot:1,valor:1.7,peso:1}]},
+      {id:'c4',nombre:'Examen',peso:22,notas:[]}],
+    eximicionPropia:{examenId:'c4',segun:['c0','c1','c2','c3'],min:5}};
+  const conTodo=v=>{
+    const c=JSON.parse(JSON.stringify(isla));
+    c.categorias.forEach(cat=>{const n=cat.slots||1;for(let i=0;i<n;i++){
+      const hay=cat.slots?cat.notas.find(x=>x.slot===i):cat.notas.length;
+      if(!hay)cat.notas.push(cat.slots?{id:'f'+cat.id+i,slot:i,valor:v,peso:1}:{id:'f'+cat.id,valor:v,peso:1});}});
+    S.ramos=[c];return g('notaFinalOficial')(g('ramoAvg')(c));
+  };
+  S.ramos=[isla];
+  const m=num(nfN(g('notaNecesaria')(isla)));
+  chk(`se muestra ${m} y con ${m} en todo aprueba (${conTodo(m)})`, conTodo(m)>=4);
+  chk('3,9 no alcanza: la final queda en 3,9', conTodo(3.9)<4);
+  S.tenant=null;
+}
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail?1:0);

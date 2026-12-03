@@ -583,7 +583,15 @@ function gh_crearCalculoRamo(deps){
   }
   // `soloPropio` pregunta por la parte propia sin el ramo que le aporta: cuánto
   // necesita la cátedra para llegar sola a la meta.
+  //
+  // Se limpia el ruido de punto flotante: necesitar justo 7,0 llegaba como
+  // 7,000000000000002 y la ficha lo leía como «ya no alcanza» (> 7) aunque un
+  // 7,0 en todo lo pendiente aprobaba.
   function notaNecesaria(ramo,meta,opciones){
+    const v=notaNecesariaSinLimpiar(ramo,meta,opciones);
+    return typeof v==='number'&&Number.isFinite(v)?Math.round(v*1e9)/1e9:v;
+  }
+  function notaNecesariaSinLimpiar(ramo,meta,opciones){
     const objetivo=Number.isFinite(meta)?meta:reglasNota().passing_grade;
     if(definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima'&&ramoCompletamenteEvaluado(ramo))return null;
     const baseInicial=calculoRamoConCompuertas(ramo);
@@ -635,6 +643,19 @@ function gh_crearCalculoRamo(deps){
       while(!alcanza(alto)){if(alto>=64)return maximo+1;alto*=2;}
       let bajo=minimo;
       for(let i=0;i<48;i++){const medio=(bajo+alto)/2;if(alcanza(medio))alto=medio;else bajo=medio;}
+      // La pantalla sube a la décima (`nfNecesaria`), así que esa décima tiene
+      // que aprobar de verdad. Un reemplazo puede subir la final al incumplirse:
+      // en la UAndes un grupo de 3,946 no cumple el mínimo 4,0 de la compuerta,
+      // la final pasa a ser ese 3,946 y aprueba (3,95 → 4,0); con una décima
+      // más el grupo cumple y la final vuelve al promedio normal, que puede ser
+      // 3,94. La búsqueda caía en esa isla y la ficha pedía 3,9 cuando hacía
+      // falta 4,0. Se sube décima a décima hasta una que sí alcance.
+      const paso=maximo>10?1:0.1;
+      let mostrada=Math.round(Math.ceil((alto-1e-9)/paso)*paso*10)/10;
+      if(mostrada<=maximo&&!alcanza(mostrada)){
+        while(mostrada<=maximo&&!alcanza(mostrada))mostrada=Math.round((mostrada+paso)*10)/10;
+        return mostrada<=maximo?mostrada:maximo+1;
+      }
       return alto;
     }
     const notas={};
