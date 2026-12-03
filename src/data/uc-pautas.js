@@ -54,6 +54,27 @@ const PROGRAMA_TTF012_JP_2026_2={
     reglasDelCurso:['Una evaluación no rendida sin justificación autorizada dentro de 48 horas recibe un 1,0; ingresa esa nota cuando el profesor la confirme'],
 };
 
+// IIC2223 e IIC2224 comparten programa, notas y fechas (p. 2).
+const PROGRAMA_AUTOMATAS_UC_2026_2={
+  periodo:'2026-2',creditos:10,
+  evals:[
+    ['Interrogación 1',100/3,{fecha:'2026-09-03'}],
+    ['Interrogación 2',100/3,{fecha:'2026-11-05'}],
+    ['Examen',100/3,{fecha:'2026-12-02'}],
+  ],
+  reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',
+    destinos:['Interrogación 1','Interrogación 2'],rendidas:['Interrogación 1','Interrogación 2']}],
+  ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+    {desde:'Interrogación 1',hacia:'Examen'},{desde:'Interrogación 2',hacia:'Examen'},
+  ]},
+  recuperativo:{min:3.8,max:3.9,nota:4},
+  reglasDelCurso:[
+    'Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen',
+    'Una ausencia justificada al examen queda con nota P. Las tareas de preparación son optativas y no ponderan',
+    'El recuperativo oral es el 14 de diciembre para quienes queden desde 3,75 y bajo 3,95 sin aproximar. Si lo apruebas, la nota final queda en 4,0',
+  ],
+};
+
 const PRESETS_UC={
   // MAT1610, programa 2026-1: la primera interrogación justificada toma la
   // nota del examen; las siguientes se recuperan con pruebas especiales (P).
@@ -1408,6 +1429,167 @@ const PRESETS_UC={
       },
     },
   },
+  // LICC UC. Programas de curso de 2026. En Discretas, Estructuras e
+  // Ingeniería de Software, los documentos declaran la pauta de las tres secciones.
+  // IIC1001, programa del 17 de marzo, pp. 2–3. Exige 3,95 sin aproximar,
+  // el mismo corte que usa la nota final UC a la décima.
+  'Algoritmos y Sistemas Computacionales':{
+    sigla:'IIC1001',periodo:'2026-1',creditos:5,
+    evals:[
+      ['Actividades en clase',30,{lista:true}],
+      ['Interrogación 1',20,{fecha:'2026-04-14'}],
+      ['Interrogación 2',20,{fecha:'2026-05-26'}],
+      ['Examen',30,{fecha:'2026-07-02'}],
+    ],
+    ausenciasJustificadas:{reemplazos:[
+      {desde:'Interrogación 1',hacia:'Examen'},
+      {desde:'Interrogación 2',hacia:'Examen'},
+    ]},
+    reglasDelCurso:[
+      'Puedes faltar a una o ambas interrogaciones si avisas antes. Marca cada ausencia en la ficha para reemplazarla por la nota del examen',
+    ],
+  },
+  // IIC1253, programa 2026-2, p. 2. Sobre la media de I1, I2, I3 y E, el
+  // examen reemplaza una interrogación si mejora la nota. Es equivalente a
+  // descartar el mínimo de I1, I2, I3, E después de contar el examen dos veces.
+  'Matemáticas Discretas':{
+    sigla:'IIC1253',periodo:'2026-2',creditos:10,
+    evals:[
+      ['Interrogación 1',25,{fecha:'2026-08-28'}],
+      ['Interrogación 2',25,{fecha:'2026-09-25'}],
+      ['Interrogación 3',25,{fecha:'2026-10-30'}],
+      ['Examen',25,{fecha:'2026-12-03'}],
+    ],
+    reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',
+      destinos:['Interrogación 1','Interrogación 2','Interrogación 3'],
+      rendidas:['Interrogación 1','Interrogación 2','Interrogación 3']}],
+    ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+      {desde:'Interrogación 1',hacia:'Examen'},
+      {desde:'Interrogación 2',hacia:'Examen'},
+      {desde:'Interrogación 3',hacia:'Examen'},
+    ]},
+    reglasDelCurso:[
+      'Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen',
+      'Dos o más inasistencias a interrogaciones implican reprobar el curso. La nota de acta la confirma el equipo docente',
+      'Una inasistencia al examen requiere justificar ante Pregrado para solicitar nota P. Las tareas de preparación son optativas y no ponderan',
+    ],
+  },
+  // IIC2133, programa 2026-2, pp. 2–3. Los tres pesos de interrogación son
+  // iguales (2/9 cada uno). Los talleres tienen cinco casillas de igual peso.
+  'Estructuras de Datos y Algoritmos':(()=>{
+    const interrogaciones=['Interrogación 1','Interrogación 2','Interrogación 3'];
+    return {
+      sigla:'IIC2133',periodo:'2026-2',creditos:10,
+      evals:[
+        [interrogaciones[0],200/9,{fecha:'2026-09-23'}],
+        [interrogaciones[1],200/9,{fecha:'2026-10-28'}],
+        [interrogaciones[2],200/9,{fecha:'2026-12-11'}],
+        ['Talleres evaluados',100/3,{slots:5,slotLabel:'Taller'}],
+      ],
+      grupos:[
+        {nombre:'Interrogaciones',evals:interrogaciones,min:3.7,cap:3.9,exacto:true},
+        {nombre:'Talleres',evals:['Talleres evaluados'],min:3.7,cap:3.9,exacto:true},
+        {nombre:'Nota final',evals:[...interrogaciones,'Talleres evaluados'],min:4,cap:3.9,exacto:true},
+      ],
+      reglasDelCurso:[
+        'Una ausencia justificada a la Interrogación 1 o 2 se recupera con preguntas adicionales en la Interrogación 3. Registra la nota de esas preguntas en la evaluación que recuperaste',
+        'Una segunda ausencia a interrogación recibe 1,0, salvo excepción de Pregrado. La ausencia a la Interrogación 3 queda con nota P para el semestre siguiente',
+        'Puedes recuperar un taller con justificación de Pregrado. Una segunda ausencia a taller recibe 1,0',
+      ],
+    };
+  })(),
+  // IIC2143, programa común, pp. 3–5. Sin examen, el 17,5% de la nota final
+  // pasa a las dos interrogaciones. La tarea y el proyecto conservan su peso.
+  'Ingeniería de Software':(()=>{
+    const interrogaciones=['Interrogación 1','Interrogación 2'];
+    return {
+      sigla:'IIC2143',periodo:'2026-2',creditos:10,
+      evals:[
+        ['Tarea',2.5],
+        [interrogaciones[0],15,{fecha:'2026-10-10'}],
+        [interrogaciones[1],15,{fecha:'2026-11-17'}],
+        ['Examen',17.5,{fecha:'2026-11-30'}],
+        ['Entregas parciales del proyecto',30],
+        ['Entrega final del proyecto',10],
+        ['Presentación final del proyecto',10],
+      ],
+      eximicion:{
+        evaluacion:'Examen',
+        segun:interrogaciones,
+        min:5.5,
+        minimos:interrogaciones.map(evaluacion=>({evaluacion,min:3.95})),
+        ignoraDescartes:true,
+        requierePautaOriginal:true,
+        ocultaEvaluacion:true,
+        ayuda:'Ingresa las interrogaciones con las décimas de participación ya sumadas. Con eximición, la cátedra sigue pesando 50% y el proyecto 50%',
+      },
+      formulasCondicionales:[{
+        nombre:'Eximición de examen con promedio de interrogaciones de al menos 5,5 y cada una desde 3,95',
+        cuando:[
+          {tipo:'promedio_min',evals:interrogaciones,min:5.5},
+          {tipo:'promedio_min',evals:[interrogaciones[0]],min:3.95},
+          {tipo:'promedio_min',evals:[interrogaciones[1]],min:3.95},
+        ],
+        pesos:[
+          {evaluacion:interrogaciones[0],peso:23.75},
+          {evaluacion:interrogaciones[1],peso:23.75},
+          {evaluacion:'Examen',peso:0},
+        ],
+      }],
+      grupos:[
+        {nombre:'Cátedra',evals:['Tarea',...interrogaciones,'Examen'],min:3.95,cap:'self',efecto:'reemplazar',exacto:true},
+        {nombre:'Proyecto',evals:['Entregas parciales del proyecto','Entrega final del proyecto','Presentación final del proyecto'],
+          min:3.95,cap:'self',efecto:'reemplazar',exacto:true},
+      ],
+      reglasDelCurso:[
+        'Ingresa las notas de las interrogaciones con las décimas de participación que confirme el curso. Las décimas anteriores a cada interrogación se suman a esa evaluación',
+        'Ingresa la nota de las entregas parciales consolidada por el curso. La nota del proyecto combina las entregas parciales 60%, la entrega final 20% y la presentación final 20%',
+        'Una tarjeta roja en el proyecto puede significar nota 1,0 en el proyecto completo. El equipo docente confirma la aplicación de la sanción',
+      ],
+    };
+  })(),
+  // IIC2223 e IIC2224, mismo programa 2026-2, p. 2. La función declarada
+  // promedia las tres mejores de I1, I2, E y E. El recuperativo usa el rango
+  // oficial a la décima 3,8–3,9, equivalente a 3,75 ≤ NF < 3,95.
+  'Teoría de Autómatas y Lenguajes Formales (IIC2223)':{sigla:'IIC2223',...PROGRAMA_AUTOMATAS_UC_2026_2},
+  'Autómatas y Compiladores':{sigla:'IIC2224',...PROGRAMA_AUTOMATAS_UC_2026_2},
+  // IIC2413, secc. 3, programa del equipo docente, pp. 2–3:
+  // github.com/IIC2413/Syllabus-2026-2-s3/blob/main/Programa/Programa%20del%20curso.pdf
+  // Las secciones 1 y 2 tienen proyecto y otra pauta.
+  'Bases de Datos':{
+    sigla:'IIC2413',periodo:'2026-2',creditos:10,
+    coordinado:false,reglasPorSeccion:true,
+    porSeccion:{
+      3:{
+        evals:[
+          ['Tarea 1',12.5,{fecha:'2026-09-03'}],
+          ['Tarea 2',12.5,{fecha:'2026-10-08'}],
+          ['Tarea 3',12.5,{fecha:'2026-11-05'}],
+          ['Tarea 4',12.5,{fecha:'2026-11-26'}],
+          ['Interrogación 1',50/3,{fecha:'2026-09-05'}],
+          ['Interrogación 2',50/3,{fecha:'2026-10-19'}],
+          ['Examen',50/3,{fecha:'2026-11-30'}],
+        ],
+        reemplazosOptativos:[{tipo:'reemplazo',fuente:'Examen',
+          destinos:['Interrogación 1','Interrogación 2'],rendidas:['Interrogación 1','Interrogación 2']}],
+        ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+          {desde:'Interrogación 1',hacia:'Examen'},{desde:'Interrogación 2',hacia:'Examen'},
+        ]},
+        grupos:[
+          {nombre:'Tareas',evals:['Tarea 1','Tarea 2','Tarea 3','Tarea 4'],min:3.95,cap:3.9,exacto:true},
+          {nombre:'Interrogaciones y examen',evals:['Interrogación 1','Interrogación 2','Examen'],min:3.95,cap:3.9,exacto:true},
+        ],
+        noCalcula:[
+          'El recuperativo oral requiere que un bloque quede desde 3,75 y bajo 3,95, y el otro sobre 3,75. Confirma el acceso con el curso. Si lo apruebas, la nota final queda en 4,0',
+        ],
+        reglasDelCurso:[
+          'Puedes usar una sola vez el cupón para extender la entrega de una tarea hasta el lunes siguiente',
+          'Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen',
+          'Una inasistencia justificada al examen queda con nota P para el semestre siguiente',
+        ],
+      },
+    },
+  },
   // ── Medicina UC · 4° semestre. Programas recibidos de Martín el 2026-11-25.
   // Solo llegan a su carrera por PRESETS_UC_MEDICINA (uc-comunicaciones.js).
   //
@@ -1578,6 +1760,250 @@ const PRESETS_UC={
       'El programa contempla un ensayo recuperativo en caso de necesidad. El curso indica cómo se incorpora a tus notas',
       'Cada inasistencia no justificada a una actividad obligatoria descuenta cinco décimas de la nota del ítem correspondiente',
       'Una falta grave al profesionalismo puede significar la reprobación según lo que resuelvan el curso y Pregrado',
+    ],
+  },
+  // ── Medicina UC · 1° y 2° semestre. Programas recibidos de Martín el
+  // 2026-12-03. Solo llegan a su carrera por PRESETS_UC_MEDICINA.
+  // Razonamiento Matemático (MAT1033) no entra: su programa nombra pruebas,
+  // controles, examen y laboratorios, pero no da ningún porcentaje.
+  //
+  // MED107A y MED108A · cada estudiante rinde 3 de los 5 módulos del curso,
+  // 28% cada uno, y una prueba escrita final de 16%. La app no sabe cuáles
+  // tres le tocaron: van como Módulo 1, 2 y 3 y se ingresa la nota de cada uno.
+  // Hay que aprobar los tres y la prueba; el programa no dice con qué nota queda
+  // el curso si no, así que va el 3,9 de siempre.
+  'Bases y Fundamentos de la Medicina I':{
+    sigla:'MED107A',
+    periodo:'2026-1',
+    creditos:10,
+    evals:[
+      ['Módulo 1',28,{min:4.0,cap:3.9}],
+      ['Módulo 2',28,{min:4.0,cap:3.9}],
+      ['Módulo 3',28,{min:4.0,cap:3.9}],
+      ['Prueba escrita final',16,{min:4.0,cap:3.9}],
+    ],
+    noCalcula:[
+      'Si repruebas un solo módulo, el curso puede darte un examen oral ante comisión: si lo apruebas, ese módulo queda con 4,0. La app no lo aplica sola',
+      'El programa exige aprobar los tres módulos y la prueba final, pero no dice con qué nota queda el curso si no: la app muestra 3,9',
+    ],
+    reglasDelCurso:[
+      'Cada módulo tiene sus propios mínimos además del 4,0: por ejemplo, la Evaluación tutor de Razonamiento clínico y el A+S de Salud comunitaria piden 5,0. Ingresa la nota final de cada módulo',
+      'Si repruebas la prueba escrita final o faltas sin justificar, repruebas el curso sin examen oral',
+    ],
+  },
+  'Bases y Fundamentos de la Medicina II':{
+    sigla:'MED108A',
+    periodo:'2026-2',
+    creditos:10,
+    evals:[
+      ['Módulo 1',28,{min:4.0,cap:3.9}],
+      ['Módulo 2',28,{min:4.0,cap:3.9}],
+      ['Módulo 3',28,{min:4.0,cap:3.9}],
+      ['Prueba escrita final',16,{min:4.0,cap:3.9}],
+    ],
+    noCalcula:[
+      'Si repruebas un solo módulo, el curso puede darte un examen oral ante comisión: si lo apruebas, ese módulo queda con 4,0. La app no lo aplica sola',
+      'El programa exige aprobar los tres módulos y la prueba final, pero no dice con qué nota queda el curso si no: la app muestra 3,9',
+    ],
+    reglasDelCurso:[
+      'Cada módulo tiene sus propios mínimos además del 4,0: por ejemplo, la Evaluación tutor de Razonamiento clínico y el A+S de Salud comunitaria piden 5,0. Ingresa la nota final de cada módulo',
+      'Si repruebas la prueba escrita final o faltas sin justificar, repruebas el curso sin examen oral',
+    ],
+  },
+  // MED109A · "1er AÑO 2026 - Primer SEMESTRE". Dos pruebas de 25% y las
+  // preguntas de aplicación "en su conjunto" 50%; no dice cuántas: lista.
+  'Psicología Médica':{
+    sigla:'MED109A',
+    periodo:'2026-1',
+    creditos:5,
+    evals:[
+      ['Prueba de contenidos 1',25,{fecha:'2026-04-22'}],
+      ['Prueba de contenidos 2',25,{fecha:'2026-07-01'}],
+      ['Preguntas de aplicación',50,{lista:true}],
+    ],
+    reglasDelCurso:[
+      'Una evaluación a la que faltas sin justificar queda con la nota mínima',
+    ],
+  },
+  // QIM201M · reglamento del curso, 1er semestre 2026. NP = 25% cada
+  // interrogación + 25% promedio de los seis controles; NC = 70% NP + 30% EX.
+  // Exime con NP ≥ 5,0, cada interrogación y el promedio de controles ≥ 4,0.
+  // El programa del catálogo no trae porcentajes: manda el reglamento.
+  'Química (QIM201M)':{
+    sigla:'QIM201M',
+    periodo:'2026-1',
+    creditos:10,
+    evals:[
+      ['Interrogación 1',17.5,{fecha:'2026-04-15'}],
+      ['Interrogación 2',17.5,{fecha:'2026-05-27'}],
+      ['Interrogación 3',17.5,{fecha:'2026-06-24'}],
+      ['Controles',17.5,{slots:6,slotLabel:'Control'}],
+      ['Examen',30,{fecha:'2026-07-08'}],
+    ],
+    eximicion:{
+      evaluacion:'Examen',
+      segun:['Interrogación 1','Interrogación 2','Interrogación 3','Controles'],
+      min:5,
+      ignoraDescartes:true,
+      requierePautaOriginal:true,
+      minimos:[
+        {evaluacion:'Interrogación 1',min:4},
+        {evaluacion:'Interrogación 2',min:4},
+        {evaluacion:'Interrogación 3',min:4},
+        {evaluacion:'Controles',min:4},
+      ],
+    },
+    reglasDelCurso:[
+      'Si te eximes, igual puedes pedirle a tu profesor por correo rendir el examen para subir la nota: desde ahí vale 70% presentación y 30% examen, y si no te presentas queda 1,0',
+      'Un control al que faltas sin justificar queda con 1,0. Una segunda interrogación no rendida también queda con 1,0',
+    ],
+  },
+  // FIS119M · el programa del catálogo (Instituto de Física, octubre 2015) da
+  // 3 pruebas integrales 40%, controles 15%, tareas y presentaciones 15% y
+  // examen 30%, sin laboratorio. El documento del laboratorio dice que este
+  // "corresponde a un 30% de la nota final del curso", con controles 10%,
+  // informes 70% y evaluación de pares 20%, sobre 5 experimentos. Se leen
+  // juntos: la cátedra es el 70% restante, con los pesos del catálogo.
+  // POR CONFIRMAR con la coordinación (lo dice la ficha). Para aprobar el
+  // laboratorio, su promedio y el de pares deben ser ≥ 4,0; el programa no
+  // dice con qué nota queda el curso si no: va el 3,9 de siempre.
+  'Física (FIS119M)':{
+    sigla:'FIS119M',
+    creditos:10,
+    evals:[
+      ['Pruebas integrales',28,{slots:3,slotLabel:'Prueba integral'}],
+      ['Controles',10.5,{lista:true}],
+      ['Tareas y presentaciones orales',10.5,{lista:true}],
+      ['Examen final',21],
+      ['Controles de laboratorio',3,{slots:5,slotLabel:'Control'}],
+      ['Informes de laboratorio',21,{slots:5,slotLabel:'Informe'}],
+      ['Evaluación de pares',6,{slots:5,min:4.0,cap:3.9}],
+    ],
+    grupos:[
+      {nombre:'Laboratorio',evals:['Controles de laboratorio','Informes de laboratorio','Evaluación de pares'],min:4.0,cap:3.9},
+    ],
+    noCalcula:[
+      'El programa de cátedra es de 2015 y no menciona el laboratorio. La app asume 70% cátedra con esos pesos y 30% laboratorio, como dice el documento del laboratorio: confírmalo con tu profesor',
+      'Si no haces un control de laboratorio, tu informe de ese experimento queda con nota máxima 4,0',
+      'Dos inasistencias al laboratorio lo reprueban, salvo casos muy justificados',
+    ],
+    reglasDelCurso:[
+      'Necesitas al menos 80% de asistencia',
+      'Si no respondes la evaluación de pares, tu autoevaluación queda con 1,0',
+    ],
+  },
+  // MED104B · "2026", sin semestre declarado (2° en la malla). NF = 70% NP +
+  // 30% NE; NP = 30% I1 + 30% I2 + 15% promedio de 5 quizes + 25% TP.
+  // Exime con NP ≥ 6,0. El calendario no está en el texto del PDF: sin fechas.
+  'Bioestadística (MED104B)':{
+    sigla:'MED104B',
+    creditos:5,
+    evals:[
+      ['Interrogación 1',21],
+      ['Interrogación 2',21],
+      ['Quizes',10.5,{slots:5,slotLabel:'Quiz'}],
+      ['Trabajo práctico ENS2017',17.5],
+      ['Examen',30],
+    ],
+    eximicion:{
+      evaluacion:'Examen',
+      segun:['Interrogación 1','Interrogación 2','Quizes','Trabajo práctico ENS2017'],
+      min:6,
+      ignoraDescartes:true,
+      requierePautaOriginal:true,
+    },
+  },
+  // MED110A · "Programa de curso 2026", agosto 2026. El programa da 65% al
+  // conjunto de cuatro proyectos sin repartirlo: se promedian por igual y la
+  // ficha lo avisa. La Prueba Unidad 2 es el viernes 20 de noviembre.
+  'Integrado Ciencias Médicas I':{
+    sigla:'MED110A',
+    periodo:'2026-2',
+    creditos:5,
+    evals:[
+      ['Proyectos individuales y grupales',65,{slots:4,nombresCasillas:['Creación de un artefacto','Contando una historia en ciencia y salud','Noticias en ciencia y salud','Presentación de proyecto de investigación']}],
+      ['Prueba de contenidos Unidad 2',20,{fecha:'2026-11-20'}],
+      ['Foro Unidad 3',10],
+      ['Evaluación por pares',5],
+    ],
+    noCalcula:[
+      'El programa no dice cuánto pesa cada proyecto dentro del 65%: la app los promedia por igual',
+    ],
+    reglasDelCurso:[
+      'Si faltas a más del 30% de las actividades, con o sin justificación, repruebas el curso',
+      'Si no participas en la evaluación por pares o en una actividad calificada en Canvas, esa nota queda en la mínima',
+    ],
+  },
+  // MED111A · archivo fechado 22SEP2026, "2º semestre". Misma regla que
+  // Morfología III, con tres capítulos (Embriología, Miembro Superior y
+  // Miembro Inferior), cada uno con global, gymkhana y minitest: capítulos =
+  // 55% gymkhanas + 35% globales + 10% minitest; con examen, 70/30. Cada
+  // gymkhana pesa 0,7·55/3 y cada global 0,7·35/3. El examen es reprobatorio
+  // con 3,9 o menos.
+  'Morfología I':(()=>{
+    const capitulos=['Embriología','Miembro Superior','Miembro Inferior'];
+    const gymkhanas=capitulos.map(c=>'Gymkhana '+c),globales=capitulos.map(c=>'Global '+c);
+    const notaCapitulos=[...gymkhanas,...globales,'Minitest'];
+    return {
+      sigla:'MED111A',
+      creditos:5,
+      evals:[
+        ...gymkhanas.map(n=>[n,38.5/3]),
+        ...globales.map(n=>[n,24.5/3]),
+        ['Minitest',7,{lista:true}],
+        ['Examen',30,{min:4.0,cap:3.9,exacto:true}],
+      ],
+      grupos:[
+        {nombre:'Nota de capítulos',evals:notaCapitulos,min:3.6,cap:'self',exacto:true},
+        {nombre:'Nota final',evals:[...notaCapitulos,'Examen'],min:4.0,cap:3.9,exacto:true},
+      ],
+      eximicion:{
+        evaluacion:'Examen',
+        segun:notaCapitulos,
+        min:5.5,
+        ignoraDescartes:true,
+        requierePautaOriginal:true,
+        requiereConfirmacion:true,
+        confirmar:'el curso te informó que tu nota de capítulos es superior a 5,5',
+      },
+      noCalcula:[
+        'El programa exime con nota «superior a 5,5» y manda a examen entre 3,6 y 5,4: no dice qué pasa con un 5,5 justo. Confírmalo con tu profesor',
+        'El curso usa notas con un decimal y sin aproximar (un 4,58 es 4,5). La app redondea a la décima, así que tu nota oficial puede quedar una décima más abajo',
+      ],
+      reglasDelCurso:[
+        'Con nota de capítulos de 3,5 o menos, repruebas sin derecho a examen',
+        'Un minitest que no rindes queda en 1,0, salvo que te acepten formalmente la justificación',
+        'Si faltas a más del 25% de las actividades prácticas, aunque sea con justificación, repites el curso',
+      ],
+    };
+  })(),
+  // BIO239M · programa de la sección 1, 2026, sin semestre declarado. NP =
+  // 60% promedio de 4 interrogaciones + 30% (70% seminario + 30% audiovisual)
+  // + 10% promedio de 3 reportes de laboratorio; NF = 70% NP + 30% examen.
+  // Exime con NP ≥ 5,0. Es el curso de Medicina ("M"); si otra sección trae
+  // otra pauta, la edita y el consenso de reportes lo dirá.
+  'Biología Molecular de la Célula (BIO239M)':{
+    sigla:'BIO239M',
+    creditos:15,
+    evals:[
+      ['Interrogaciones',42,{slots:4,slotLabel:'Interrogación'}],
+      ['Seminario de investigación',14.7],
+      ['Actividad audiovisual',6.3],
+      ['Reportes de laboratorio',7,{slots:3,slotLabel:'Reporte'}],
+      ['Examen',30],
+    ],
+    eximicion:{
+      evaluacion:'Examen',
+      segun:['Interrogaciones','Seminario de investigación','Actividad audiovisual','Reportes de laboratorio'],
+      min:5,
+      ignoraDescartes:true,
+      requierePautaOriginal:true,
+      requiereConfirmacion:true,
+      confirmar:'rendiste las cuatro interrogaciones y no faltaste a más de un laboratorio',
+    },
+    reglasDelCurso:[
+      'Si faltas justificadamente a una interrogación, das el examen y su nota reemplaza la interrogación: no hay recuperativas',
+      'Si faltas a más de un laboratorio, tienes que dar el examen aunque tengas la nota para eximirte',
     ],
   },
 };
