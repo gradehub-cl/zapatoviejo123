@@ -1744,6 +1744,73 @@ const PRESETS_UC={
       'GradeHub usa 3,9 como tope si un mínimo cargado no se cumple. El curso determina la nota oficial de reprobación',
     ],
   },
+  // MED310B, «2026 Programa Bases y Mecs de Enfermedad II v2», 15-01-2026,
+  // tabla de ponderaciones y «Examen final ante Comisión». La presentación
+  // (75%) son los capítulos 85% (S. Nervioso 22, en dos evaluaciones de 11;
+  // Endocrinología 16; Cardiología 22; Digestivo 16; Pediatría 9), los pasos
+  // prácticos de Anatomía Patológica 9% y la presentación oral 6%. El examen
+  // ante comisión pesa 25% solo cuando se requiere: con todo capítulo y los
+  // pasos prácticos desde 4,0 y los capítulos ponderados desde 5,5 se mantiene
+  // la presentación. Reprueba con presentación bajo 4,0, examen bajo 4,0 o tres
+  // capítulos o más bajo 4,0 (la presentación oral no cuenta). El programa no
+  // dice con qué nota queda el acta: se usa el 3,9 de los demás de Medicina.
+  // S. Nervioso se toma como UN capítulo con dos evaluaciones: la tabla lo
+  // pone como un capítulo de 22% con dos jefes.
+  'Bases y Mecanismos de la Enfermedad II':(()=>{
+    const capitulos=['Sistema Nervioso','Endocrinología','Cardiología','Digestivo','Pediatría'];
+    const anatomia='Pasos prácticos de Anatomía Patológica',oral='Presentación oral temática',examen='Examen ante Comisión';
+    const presentacion=[...capitulos,anatomia,oral];
+    return {
+      sigla:'MED310B',
+      periodo:'2026-1',
+      creditos:15,
+      evals:[
+        [capitulos[0],16.5,{slots:2,slotLabel:'Evaluación'}],
+        [capitulos[1],12],
+        [capitulos[2],16.5],
+        [capitulos[3],12],
+        [capitulos[4],6.75],
+        [anatomia,6.75],
+        [oral,4.5],
+        [examen,25,{min:4,cap:3.9}],
+      ],
+      eximicion:{
+        evaluacion:examen,
+        etiqueta:'examen ante Comisión',
+        segun:capitulos,
+        min:5.5,
+        minimos:[...capitulos,anatomia].map(evaluacion=>({evaluacion,min:4})),
+        ignoraDescartes:true,
+        requierePautaOriginal:true,
+        ocultaEvaluacion:true,
+        ayuda:'Sin examen, tu nota final es la de presentación. Puedes rendirlo voluntariamente: si anotas su nota, pesa 25%',
+      },
+      formulasCondicionales:[{
+        nombre:'Sin examen ante Comisión: capítulos ponderados desde 5,5 y cada capítulo y los pasos prácticos desde 4,0',
+        cuando:[
+          {tipo:'promedio_min',evals:capitulos,min:5.5},
+          ...[...capitulos,anatomia].map(evaluacion=>({tipo:'promedio_min',evals:[evaluacion],min:4})),
+        ],
+        pesos:[
+          {evaluacion:capitulos[0],peso:22},{evaluacion:capitulos[1],peso:16},{evaluacion:capitulos[2],peso:22},
+          {evaluacion:capitulos[3],peso:16},{evaluacion:capitulos[4],peso:9},{evaluacion:anatomia,peso:9},
+          {evaluacion:oral,peso:6},{evaluacion:examen,peso:0},
+        ],
+      }],
+      grupos:[
+        {nombre:'Nota de presentación',evals:presentacion,min:4,cap:3.9},
+      ],
+      reprobarPorCantidad:[
+        {nombre:'Capítulos bajo 4,0',etiqueta:'capítulos',evals:capitulos,cantidad:3,min:4,cap:3.9,
+          ayuda:'Tres capítulos o más bajo 4,0 reprueban el curso aunque el promedio apruebe. La presentación oral no cuenta. Los profesores jefe de curso resuelven las situaciones extraordinarias'},
+      ],
+      reglasDelCurso:[
+        'Ingresa la nota de cada capítulo como la publica el curso: 90% la prueba final del capítulo y 10% los seminarios. Sistema Nervioso tiene dos evaluaciones de 11% cada una',
+        'Debes rendir el examen ante Comisión si tienes un capítulo o los pasos prácticos bajo 4,0, los capítulos ponderados bajo 5,5 o notas pendientes. La Comisión puede examinar solo a algunos y ofrecer mantener la nota al resto',
+        'GradeHub usa 3,9 como nota final cuando el programa indica reprobación. El curso define la nota de acta',
+      ],
+    };
+  })(),
   // MED311A, «Programa ICM IV - MED 311 A año 2026», apartado Evaluaciones.
   // La cohorte se divide en grupos de trabajo con una pauta de curso común.
   'Integrado Ciencias Médicas IV':{

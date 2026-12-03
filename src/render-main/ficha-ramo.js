@@ -93,6 +93,14 @@ function seriesNumeradasFicha(categorias){
   return porCategoria;
 }
 
+// Una casilla anotada en puntos (IIC2233) muestra los puntos, no la nota
+// equivalente: la nota de la evaluación sale de la suma con su divisor.
+function htmlCasillaPuntos(cat,slot,nota,etiqueta){
+  const max=Number(cat.puntosCasilla.max),escala=escalaNotas();
+  const puntos=Number.isFinite(nota?.puntos?.obtenido)?nota.puntos.obtenido
+    :Math.round((nota.valor-escala.min)/(escala.max-escala.min)*max*100)/100;
+  return `<span class="eval-puntos"><input class="eval-row-input sm" inputmode="decimal" maxlength="5" value="${esc(nf(puntos,Number.isInteger(puntos)?0:2))}" style="color:${getColor(nota.valor)}" onchange="setSlotPuntos('${cat.id}',${slot},this.value)" onclick="event.stopPropagation();" aria-label="${esc(etiqueta)}, puntos de ${nf(max,0)}"/><span class="eval-puntos-de" aria-hidden="true">/${nf(max,0)}</span></span>`;
+}
 function botonNotaEnFilaHTML(catId,slot,nombre,sombras=null){
   const pendiente=sombrasActivadas()&&sombras?.pendientes.find(p=>p.catId===catId&&p.slot===slot);
   if(pendiente)return botonNotaSombraHTML(sombras,pendiente);
@@ -735,7 +743,7 @@ function renderRamo(){
               ${notasDescartadas.has(nota?.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':sobra?'<span class="eval-sub-aviso">sobra en tus ponderaciones · sigue contando</span>':`<span class="eval-sub-fecha">${v==null?'Pendiente':''}${v==null&&fSub?' · ':''}${esc(fSub)}</span>`}
               ${recorreccion?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
             </button>
-            ${v==null?botonNotaEnFilaHTML(cat.id,i,etiqueta,sombras):`<input class="eval-row-input sm" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(nota))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}',${i},this.value)" onclick="event.stopPropagation();" aria-label="${esc(etiqueta)}"/>`}
+            ${v==null?botonNotaEnFilaHTML(cat.id,i,etiqueta,sombras):cat.puntosCasilla?htmlCasillaPuntos(cat,i,nota,etiqueta):`<input class="eval-row-input sm" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(nota))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}',${i},this.value)" onclick="event.stopPropagation();" aria-label="${esc(etiqueta)}"/>`}
           </div>`;
         }
         // Casillas con nota, no notas: un duplicado de la misma casilla no es

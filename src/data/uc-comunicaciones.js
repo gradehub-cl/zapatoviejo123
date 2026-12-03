@@ -50,6 +50,7 @@ const PRESETS_UC_MEDICINA=[
   'Bases y Mecanismos de la Enfermedad I',
   'Microbiología Médica (MED306B)',
   'Clínica I',
+  'Bases y Mecanismos de la Enfermedad II',
   'Integrado Ciencias Médicas IV',
   'Bases y Fundamentos de la Medicina I',
   'Bases y Fundamentos de la Medicina II',
