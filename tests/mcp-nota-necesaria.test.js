@@ -68,6 +68,10 @@ async function ejecutar(estado,args){
   assert.equal(calculo.meta,4);
   assert.ok(Math.abs(calculo.promedioNecesario-3.61)<0.005,`esperaba 3,61 y llegó ${calculo.promedioNecesario}`);
   assert.equal(calculo.factibleEnEscala,true);
+  // La que se dice sube a la décima: 3,61 se dice 3,7, nunca 3,6.
+  assert.equal(calculo.promedioNecesarioRedondeado,3.7);
+  const exacto=await ejecutar({ramos:[ramo('Exacto',[categoria('P1',50,[nota('p1',4.3)]),categoria('P2',50,[])])]},{ramo:'Exacto'});
+  assert.equal(exacto.promedioNecesarioRedondeado,3.6,'3,6 exacto (por ruido 3,6000000001) se dice 3,6, no 3,7');
   assert.doesNotMatch(JSON.stringify(calculo),/Ramo que no se pidió|Secreto|1\.2/);
 
   const conDescarte=ramo('Curso con descarte',[

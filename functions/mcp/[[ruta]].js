@@ -33,6 +33,7 @@ const INSTRUCCIONES = [
   'Usa la sigla del ramo si está disponible. Antes de simular o proponer notas o fechas, consulta ver_ramo. En una evaluación con varias casillas, usa el nombre del grupo y su número de casilla por separado.',
   'Si ver_ramo indica registrosSinCasilla, confirma a cuál corresponden antes de asumir que una casilla está vacía.',
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
+  'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
   'Para proponer ramos, ponderaciones, notas o fechas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
 ].join(' ');
 
@@ -256,6 +257,19 @@ function calculoPara(ramos, tenant) {
   });
 }
 
+// La nota necesaria exacta (3,6123) es para cuentas; la que se dice es la
+// décima de arriba (3,7), igual que `nfNecesaria` en la app. Un agente que
+// redondea al más cercano diría 3,6, y con 3,6 no se aprueba: es el único
+// error que no se puede cometer. Fuera de escala o sin pendiente, null.
+function necesariaRedondeada(valor, tenant) {
+  if (typeof valor !== 'number' || !Number.isFinite(valor)) return null;
+  const escala = (typeof motorCompartido.gh_reglasNota === 'function' && motorCompartido.gh_reglasNota(tenant)?.grade_scale) || { min: 1, max: 7 };
+  if (valor > escala.max) return null;
+  const paso = escala.max > 10 ? 1 : 0.1;
+  const arriba = Math.ceil((valor - 1e-9) / paso) * paso;
+  return Math.max(escala.min, Math.round(arriba * 10) / 10);
+}
+
 function alcanzaMetaOficial(calculo, ramo, promedio, meta) {
   const final = calculo.notaFinalOficial(promedio);
   const objetivo = calculo.notaFinalOficial(meta);
@@ -372,6 +386,7 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
     ...(ramoObjetivo !== ramo ? { enRamoVinculado: ramoObjetivo.nombre } : {}),
     ...(slotsDe(objetivoCat) > 1 ? { casillas: pendientesObjetivo } : {}),
     notaNecesaria: necesaria,
+    notaNecesariaRedondeada: necesariaRedondeada(necesaria, tenant),
     estado,
     ...(estado === 'no_calculable' ? { motivo: 'El motor no puede proyectar esta evaluación (por ejemplo, una ausencia justificada sin resolver o una eximición ya cerrada).' } : {}),
     ...(comprobacion || {}),
@@ -416,6 +431,7 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
     ...((calculo.reglasCalculoVigentes?.(ramo)||[]).some(g=>g.type==='conditional_weights')?{supuesto:'La misma nota en cada evaluación pendiente. Cambiar una nota puede activar otra fórmula; el resultado no es un mínimo monotónico.'}:{}),
     promedioActual,
     promedioNecesario,
+    promedioNecesarioRedondeado: necesariaRedondeada(promedioNecesario, tenant),
     ...(calculo.estadoEximicion(ramo)?.regla.notaExamen==='maxima'?{eximicion:{
       activa:calculo.estadoEximicion(ramo).activa,presentacion:calculo.estadoEximicion(ramo).promedio,
       notaExamen:calculo.estadoEximicion(ramo).notaExamen,
@@ -982,6 +998,7 @@ function simular(ramos, args, tenant) {
     // Lo que todavía quedaría por rendir después de estas notas: null cuando ya
     // no queda nada pendiente.
     promedioNecesarioEnLoQueQueda: faltaDespues,
+    promedioNecesarioEnLoQueQuedaRedondeado: necesariaRedondeada(faltaDespues, tenant),
     compuertasIncumplidas: calculo.gatesActivas(clon).map(g => ({ nombre: g.nombre, actual: g.actual, minimo: g.min, tope: g.cap })),
     ...(detalleAusencias.length ? { ausenciasSimuladas: detalleAusencias, origenReglaAusencia: estadoAusencias.origenRegla } : {}),
     nota: detalleAusencias.length
@@ -1126,6 +1143,7 @@ function despachar(nombre, estado, args) {
         // El mismo número que contesta `que_necesito_para_aprobar` con meta 4,0,
         // para que el agente no tenga que preguntarlo ramo por ramo.
         necesitaParaAprobar: necesario,
+        necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant),
         proximaEvaluacion: proximaConFecha(r, hoy),
       };
     });
