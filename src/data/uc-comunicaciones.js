@@ -48,6 +48,9 @@ const PRESETS_UC_MEDICINA=[
   'Integrado Ciencias Médicas III',
   'Morfología III',
   'Bases y Mecanismos de la Enfermedad I',
+  'Microbiología Médica (MED306B)',
+  'Clínica I',
+  'Integrado Ciencias Médicas IV',
 ];
 // Carreras UC que reciben pautas, además de Ingeniería, que las recibe todas.
 const PRESETS_UC_POR_CARRERA={'COM':PRESETS_UC_COM,'UC-MEDICINA':PRESETS_UC_MEDICINA};

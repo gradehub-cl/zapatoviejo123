@@ -1511,6 +1511,75 @@ const PRESETS_UC={
       'Una interrogación no rendida y sin justificar a tiempo queda en 1,0 y te obliga a dar el examen',
     ],
   },
+  // Medicina UC, 2026-1. Los programas son comunes para el curso y Buscacursos
+  // registra una sola sección. Los turnos y grupos internos comparten pauta.
+  // MED306B, «Programa de curso 2026», sección IV, pp. 3–4.
+  'Microbiología Médica (MED306B)':{
+    sigla:'MED306B',
+    periodo:'2026-1',
+    creditos:5,
+    evals:[
+      ['Interrogación 1',24.5,{min:4,cap:3.9,exacto:true}],
+      ['Interrogación 2',24.5,{min:4,cap:3.9,exacto:true}],
+      ['Interrogación 3',24.5,{min:4,cap:3.9,exacto:true}],
+      ['Interrogación 4',24.5,{min:4,cap:3.9,exacto:true}],
+      ['Minitests',2,{slots:2,slotLabel:'Minitest'}],
+    ],
+    reglasDelCurso:[
+      'Se permiten hasta dos recuperativas. Una recuperativa aprobada por una interrogación bajo 4,0 deja esa interrogación en 4,0',
+      'Si faltaste a una interrogación por un motivo médico o de emergencia, justifícalo ante Pregrado de Medicina para rendir la recuperativa',
+      'Si recuperas una interrogación, ingresa la calificación que confirme el curso en esa misma evaluación',
+      'GradeHub usa 3,9 como tope si una interrogación queda bajo 4,0. El programa establece la reprobación y deja la nota de acta sin precisar',
+    ],
+  },
+  // MED308A, «Programa Clínica I 2026», evaluación del curso y de la rotación.
+  // Semiología de clases se ingresa como nota del bloque para conservar la
+  // bonificación de ayudantías y la ponderación oficial de su nota consolidada.
+  'Clínica I':{
+    sigla:'MED308A',
+    periodo:'2026-1',
+    creditos:15,
+    evals:[
+      ['Módulo Entrevista Clínica',20,{min:4,cap:3.9,exacto:true}],
+      ['Semiología clases',20,{min:4,cap:3.9,exacto:true}],
+      ['Talleres de simulación',10,{min:4,cap:3.9,exacto:true}],
+      ['Historia clínica 1',2.5],
+      ['Historia clínica 2',2.5],
+      ['Tutor adulto',15],
+      ['Pediatría',5],
+      ['Proyecto Clinical Mind',5],
+      ['ECOE final',20,{min:4,cap:3.9,exacto:true}],
+    ],
+    grupos:[
+      {nombre:'Rotación clínica',evals:['Historia clínica 1','Historia clínica 2','Tutor adulto','Pediatría'],min:4,cap:3.9,exacto:true},
+    ],
+    reglasDelCurso:[
+      'Ingresa la nota oficial de Semiología clases con las décimas que corresponda. El bloque pondera la prueba final 80% y las ayudantías de interpretación de exámenes 20%',
+      'Cada ayudantía optativa con asistencia y participación suma una décima al bloque de clases',
+      'El programa exige también 4,0 en la prueba final de clases. Comprueba ese mínimo por separado de la nota del bloque',
+      'Si una parte queda bajo 4,0, puedes optar a un único examen de remediación siempre que no tengas más de una rotación bajo 4,0. Ingresa después la nota que confirme el curso',
+      'La asistencia a las actividades obligatorias es del 100%. Las ausencias deben justificarse y no pueden superar el 10%. Las faltas al profesionalismo pueden causar reprobación',
+      'GradeHub usa 3,9 como tope si un mínimo cargado no se cumple. El curso determina la nota oficial de reprobación',
+    ],
+  },
+  // MED311A, «Programa ICM IV - MED 311 A año 2026», apartado Evaluaciones.
+  // La cohorte se divide en grupos de trabajo con una pauta de curso común.
+  'Integrado Ciencias Médicas IV':{
+    sigla:'MED311A',
+    periodo:'2026-1',
+    creditos:5,
+    evals:[
+      ['Controles en clases',30,{lista:true}],
+      ['Prueba Módulos 1 y 2',30],
+      ['Tarea escrita final',20],
+      ['Presentación final',20],
+    ],
+    reglasDelCurso:[
+      'El programa contempla un ensayo recuperativo en caso de necesidad. El curso indica cómo se incorpora a tus notas',
+      'Cada inasistencia no justificada a una actividad obligatoria descuenta cinco décimas de la nota del ítem correspondiente',
+      'Una falta grave al profesionalismo puede significar la reprobación según lo que resuelvan el curso y Pregrado',
+    ],
+  },
 };
 
 // PRESETS_UC nació con la malla de Ingeniería. Comercial usa el mismo registro
