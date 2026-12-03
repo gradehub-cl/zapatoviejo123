@@ -155,11 +155,23 @@ function calculateFinalGrade(structure,grades,overrides={}){
       const peso=grupo.reduce((s,k)=>s+k.weight,0);
       if(peso>0){
         const subtotal=grupo.reduce((s,k)=>s+k.value*k.weight,0);
-        acc+=gh_notaOficial(subtotal/peso)*peso-subtotal;
+        const d=node.redondearGrupoDecimales;
+        acc+=(Number.isInteger(d)?gh_excelRound(subtotal/peso+1e-9,d):gh_notaOficial(subtotal/peso))*peso-subtotal;
       }
     }
     let value=ambiguo?null:sumW>0?acc/sumW:null;
     if(node.aggregation_rule==='gated_average'&&value!==null){const p=node.rule_params||{};const off=known.filter(k=>!gh_cumpleMinimo(k.value,p.min_required));const locked=off.filter(o=>o.complete);const ok=off.length===0;gates.push({nodeId:node.id,kind:'gated_average',ok,min_required:p.min_required,fail_cap:p.fail_cap,offenders:off.map(o=>o.child.name),lockedOffenders:locked.map(o=>o.child.name),pending:known.length<node.children.length});if(!ok)value=Math.min(value,p.fail_cap);}
+    // Puntos con denominador variable (IIC2233): cada casilla guarda 1 + los
+    // puntos de esa evaluación, y la nota es mín(7; 1 + puntos/(casillas − k)).
+    // Con casillas pendientes se usa el ritmo de las rendidas, igual que el
+    // promedio parcial de cualquier categoría: con todas, es la fórmula exacta.
+    const ep=node.escalaPuntos;
+    if(value!==null&&ep&&ep.divisor>0&&ep.casillas>0){
+      const escalaMin=gh_meta(structure)?.grade_scale?.min??1.0;
+      value=Math.min(escalaMax,escalaMin+(value-escalaMin)*ep.casillas/ep.divisor);
+    }
+    // Un programa que calcula cada nota parcial con dos decimales.
+    if(value!==null&&Number.isInteger(node.redondear))value=gh_excelRound(value+1e-9,node.redondear);
     // Las décimas van encima del promedio del nodo, nunca sobre la escala.
     if(value!==null&&Array.isArray(node.bonus))for(const b of node.bonus){
       if(b.alCompletar&&!allComplete)continue;

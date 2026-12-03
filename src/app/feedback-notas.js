@@ -141,6 +141,10 @@ function parseNota(raw,tenant){
 // usa el campo «+ Nota» de la ficha, que entrega la nota ya convertida a
 // setSlotNota/setDirectNota; una nota que se corrige sigue siendo nota.
 function puntajeDeCategoria(r,cat){
+  // Puntos de sesión (IIC2233): de 0 a `max`, en línea recta a la escala. La
+  // nota de la evaluación la arma el motor con el denominador variable.
+  const sesion=cat&&cat.puntosCasilla;
+  if(sesion&&Number(sesion.max)>0)return {total:Number(sesion.max),exigencia:50,lineal:true};
   const total=Number(cat&&cat.puntajeTotal);
   // La del ramo: la de Canvas (Editar ramo) o la última de la calculadora.
   const delRamo=exigenciaValida(r&&r.exigencia)??exigenciaValida(r&&r.exigenciaPuntaje)??EXIGENCIA_DEFECTO;
@@ -152,6 +156,14 @@ function leerNotaEnCategoria(raw,r,cat){
   if(!p)return {valor:parseNota(raw)};
   const txt=String(raw==null?'':raw).trim().replace(',','.');
   const obtenido=/^\d+(\.\d{1,2})?$/.test(txt)?Number(txt):NaN;
+  if(p.lineal){
+    // 1 + puntos con 6 de máximo: 0 → 1,0 y 6 → 7,0, sin redondear a la
+    // décima, porque el motor suma los puntos exactos.
+    const escala=escalaNotas();
+    if(!(obtenido<=p.total))return {valor:NaN};
+    const valor=Math.round((escala.min+(escala.max-escala.min)*obtenido/p.total)*100)/100;
+    return {valor,puntos:{obtenido,total:p.total,exigencia:p.exigencia,lineal:true}};
+  }
   const valor=obtenido<=p.total?notaDesdePuntaje(obtenido,p.total,p.exigencia):null;
   return valor===null?{valor:NaN}:{valor,puntos:{obtenido,total:p.total,exigencia:p.exigencia}};
 }
@@ -164,6 +176,6 @@ function asignarPuntosNota(n,puntos){
   if(puntos)n.puntos={...puntos};else delete n.puntos;
   return n;
 }
-function textoPuntosNota(p){return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} pts con ${nf(p.exigencia,Number.isInteger(p.exigencia)?0:1)} %`;}
+function textoPuntosNota(p){if(p.lineal)return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} puntos`;return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} pts con ${nf(p.exigencia,Number.isInteger(p.exigencia)?0:1)} %`;}
 // initials recibe texto plano; esc() se aplica después sobre el resultado
 function initials(s){return s.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}

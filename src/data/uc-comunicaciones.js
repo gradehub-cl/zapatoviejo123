@@ -48,6 +48,32 @@ const PRESETS_UC_MEDICINA=[
   'Integrado Ciencias Médicas III',
   'Morfología III',
   'Bases y Mecanismos de la Enfermedad I',
+  'Microbiología Médica (MED306B)',
+  'Clínica I',
+  'Bases y Mecanismos de la Enfermedad II',
+  'Integrado Ciencias Médicas IV',
+  'Bases y Fundamentos de la Medicina I',
+  'Bases y Fundamentos de la Medicina II',
+  'Psicología Médica',
+  'Química (QIM201M)',
+  'Física (FIS119M)',
+  'Bioestadística (MED104B)',
+  'Integrado Ciencias Médicas I',
+  'Morfología I',
+  'Biología Molecular de la Célula (BIO239M)',
+];
+const PRESETS_UC_LICC=[
+  'Algoritmos y Sistemas Computacionales',
+  'Matemáticas Discretas',
+  'Estructuras de Datos y Algoritmos',
+  'Ingeniería de Software',
+  'Bases de Datos',
+  'Teoría de Autómatas y Lenguajes Formales (IIC2223)',
+  'Autómatas y Compiladores',
 ];
 // Carreras UC que reciben pautas, además de Ingeniería, que las recibe todas.
-const PRESETS_UC_POR_CARRERA={'COM':PRESETS_UC_COM,'UC-MEDICINA':PRESETS_UC_MEDICINA};
+const PRESETS_UC_POR_CARRERA={
+  'COM':PRESETS_UC_COM,
+  'UC-MEDICINA':PRESETS_UC_MEDICINA,
+  'UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-LA-COMPUTACION':PRESETS_UC_LICC,
+};

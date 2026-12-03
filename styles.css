@@ -208,6 +208,8 @@ body{font-family:var(--font-ui);background:var(--bg);background-image:radial-gra
 .eval-sub+.eval-sub{border-top:1px solid color-mix(in srgb,var(--border),transparent 45%);}
 .eval-sub-name{font-size:0.84375rem;color:var(--fg2);font-weight:500;}
 .eval-row-input.sm{width:58px;padding:7px 4px;font-size:1rem;}
+.eval-puntos{display:inline-flex;align-items:center;gap:4px;}
+.eval-puntos-de{font-size:0.8125rem;color:var(--fg3);font-variant-numeric:tabular-nums;}
 .ag-recorrecciones{margin:0 20px 22px;}
 .ag-recorreccion-list{overflow:hidden;border:1px solid color-mix(in srgb,var(--primary),transparent 55%);border-radius:12px;background:var(--card);}
 .ag-recorreccion-row{display:grid;grid-template-columns:3px 1fr auto;align-items:center;gap:11px;padding:12px;border-bottom:1px solid var(--border);}
