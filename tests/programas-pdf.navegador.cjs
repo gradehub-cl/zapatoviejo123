@@ -78,6 +78,12 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await evaluar("S.ramos[0].pautaSugerida=sugeridaQA;if(sugeridaQA===undefined)delete S.ramos[0].pautaSugerida;programasFichaCache.clear();pintarProgramaPdfRamo(S.ramos[0]);");
  await esperar("!document.querySelector('#ramo-programa-pdf > .programa-pdf-boton').hidden");
  await click('.programa-pdf-boton');await esperar("!document.querySelector('.programa-pdf-elegir').hidden");
+ // En la app la barra nativa de cierre se antepone al formulario (hojas-modales.js).
+ const geometria=await evaluar(`(()=>{const caja=document.getElementById('modal-content');armarBarraDeHoja(caja);const barra=caja.querySelector('.hoja-barra'),form=caja.querySelector('form').getBoundingClientRect();
+  return {ancho:Math.round(caja.getBoundingClientRect().width),formulario:Math.round(form.width),barraTermina:barra?Math.round(barra.getBoundingClientRect().bottom):null,formularioEmpieza:Math.round(form.top)};
+ })()`);
+ assert.ok(geometria.formulario>=geometria.ancho-1&&geometria.barraTermina!==null&&geometria.barraTermina<=geometria.formularioEmpieza+1,
+   'la barra de cierre queda arriba y el formulario usa todo el ancho: '+JSON.stringify(geometria));
  assert.equal(await evaluar("document.querySelector('[type=submit]').hidden"),true,'solo se ofrece elegir el PDF antes de adjuntarlo');
  const altoHoja=await evaluar("document.querySelector('.modal-sheet').getBoundingClientRect().height");
  assert.ok(altoHoja>=(ancho===375?780:600),'la hoja aprovecha el alto de la pantalla');

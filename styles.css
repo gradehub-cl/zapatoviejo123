@@ -7194,9 +7194,10 @@ button.amigos-cifra:active{opacity:.55;}
 #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){
   height:82dvh;
   max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
-  padding-top:24px;
+  padding-top:16px;
 }
-#modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo) #modal-content{display:flex;min-height:100%;}
+/* En la app la barra de cierre va antes del formulario: en columna queda arriba y no le quita ancho. */
+#modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo) #modal-content{display:flex;flex-direction:column;min-height:100%;}
 @media (min-width:768px){
   #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){width:min(640px,calc(100% - 48px));max-width:640px;height:min(620px,84dvh);padding:28px;}
 }
