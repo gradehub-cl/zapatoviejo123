@@ -139,7 +139,7 @@ export const HERRAMIENTAS = [
     // compuertas y el ramo vinculado son cuatro reglas que ya se equivocaron
     // acá adentro. Un agente que las reinventa se equivoca igual, pero sin
     // tests que lo atajen.
-    resumen: 'Qué promedio necesita en lo que le queda de un ramo para llegar a una meta. Con «evaluacion» contesta cuánto necesita en ESA evaluación (por ejemplo, el examen) dejando fijo todo lo demás que falta: cada pendiente se fija con «supuestos» o con «resto»; si falta alguno, la respuesta dice cuáles. Incluye las del ramo vinculado (el laboratorio que aporta a la nota). Usa las ponderaciones, sus compuertas y el redondeo oficial; no guarda nada.',
+    resumen: 'Qué promedio necesita en lo que le queda de un ramo para llegar a una meta. Con «evaluacion» contesta cuánto necesita en ESA evaluación (por ejemplo, el examen) dejando fijo todo lo demás que falta: cada pendiente se fija con «supuestos» o con «resto»; si falta alguno, la respuesta dice cuáles. Incluye las del ramo vinculado (el laboratorio que aporta a la nota). Usa las ponderaciones, sus compuertas y el redondeo oficial; no guarda nada. Di la nota con «promedioNecesarioRedondeado» o «notaNecesariaRedondeada» (ya sube a la décima), nunca redondeando la exacta al más cercano.',
     requeridos: ['ramo'],
     args: {
       ramo: 'nombre o sigla',
