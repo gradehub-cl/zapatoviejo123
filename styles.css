@@ -950,7 +950,19 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .clase-apoyo-cerrar .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;}
 .ramo-reordering .clase-apoyo{display:none;}
 /* Lista de anuncios activos en Apoyo (app): el mismo banner, suelto. */
-.directorio-banners .clase-apoyo{margin:0 0 8px;border-radius:10px;border-top:0;}
+/* En la lista no hay X de «ocultar por hoy», que en Inicio deja aire a la
+   derecha del logo: sin ella el logo quedaba pegado al borde y el título se
+   apretaba en dos tercios del ancho. Aquí etiqueta y título usan todo el
+   ancho, y el logo baja a la fila de «Ver clase», que es corta
+   (2026-12-04, Lucas). */
+.directorio-banners .clase-apoyo{position:relative;display:block;margin:0 0 12px;border-radius:14px;border-top:0;}
+.directorio-banners .clase-apoyo-abrir{width:100%;min-height:44px;padding:16px;}
+.directorio-banners .clase-apoyo-texto,.directorio-banners .ca-cabeza{gap:4px;}
+.directorio-banners .clase-apoyo-abrir strong{font-size:1rem;font-weight:650;line-height:1.3;}
+.directorio-banners .ca-pie{gap:0;margin-top:2px;}
+.directorio-banners .clase-apoyo-ver{display:flex;align-items:center;min-height:32px;margin-top:0;}
+.directorio-banners .clase-apoyo-logo,.directorio-banners .clase-apoyo-logo.logo-cuadrado{position:absolute;bottom:16px;inset-inline-end:16px;height:32px;max-width:120px;pointer-events:none;}
+.directorio-banners .clase-apoyo-logo.logo-cuadrado{height:40px;bottom:12px;}
 /* La clase como casilla de la grilla (Inicio en escritorio y la vista previa
    del profesor). El puente cruza el espacio entre columnas con el mismo tinte;
    la etiqueta va encima del título y "Ver clase" a la altura de la barra del
