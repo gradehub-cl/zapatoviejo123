@@ -35,6 +35,7 @@ async function cerrarSesion(){
   if(typeof propuestasNotasAgente!=='undefined')propuestasNotasAgente=[];
   if(typeof propuestasFechasAgente!=='undefined')propuestasFechasAgente=[];
   if(typeof propuestasRamosAgente!=='undefined')propuestasRamosAgente=[];
+  if(typeof propuestasAjustesAgente!=='undefined')propuestasAjustesAgente=[];
   // Limpiar la caché local: si no, el siguiente que entre en este navegador
   // podría ver los datos de la sesión anterior.
   // La base de la sincronización también: es una copia completa de los datos.
