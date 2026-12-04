@@ -56,6 +56,7 @@ function mallaDeCarrera(tenant,carrera){
 // Las mallas que viven en su propio archivo, por universidad.
 function mallasExtraDe(tenant){
   if(tenant==='uc'&&typeof MALLAS_UC_EXTRA!=='undefined')return MALLAS_UC_EXTRA;
+  if(tenant==='fen'&&typeof MALLAS_UCHILE_EXTRA!=='undefined')return MALLAS_UCHILE_EXTRA;
   if(tenant==='uai'&&typeof MALLAS_UAI_EXTRA!=='undefined')return MALLAS_UAI_EXTRA;
   if(tenant==='uandes'&&typeof MALLAS_UANDES_EXTRA!=='undefined')return MALLAS_UANDES_EXTRA;
   if(tenant==='udd'&&typeof MALLAS_UDD_EXTRA!=='undefined')return MALLAS_UDD_EXTRA;
@@ -74,7 +75,17 @@ function siglasExtraDe(tenant){
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js'};
+
+// Los planes UCH- tienen su propia identidad aunque compartan tenant con FEN.
+function usaMallaUchile(tenant,carrera){
+  return tenant==='fen'&&typeof carrera==='string'&&carrera.startsWith('UCH-');
+}
+function cursoMallaUchile(nombre,tenant,carrera){
+  if(!usaMallaUchile(tenant,carrera)||typeof CURSOS_MALLA_UCHILE==='undefined')return null;
+  const cursos=Object.values(CURSOS_MALLA_UCHILE[carrera]||{}).flat();
+  return cursos.find(([n])=>normName(n)===normName(nombre))||null;
+}
 
 // Las mallas extra de UC y UAI se traen cuando se necesitan y no en cada carga:
 // meterlas en data.js habría cobrado ese peso a todo el mundo, incluida la gente

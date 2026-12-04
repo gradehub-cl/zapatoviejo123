@@ -98,7 +98,8 @@ function initCarreraGrid(){
   // Lo marcado `soloAjustes` (los majors de Ingeniería UC) se elige después.
   const todas=carrerasDeclarables(selectedTenant,obGeneracion).filter(c=>!c.soloAjustes);
   // Si se vuelve al inicio y se corrige el año, el plan anterior ya no vale.
-  if(selectedTenant==='ubio'&&selectedCarrera&&!todas.some(c=>c.malla===selectedCarrera)){
+  if(selectedCarrera&&!todas.some(c=>c.malla===selectedCarrera)&&
+    carrerasDeclarables(selectedTenant).some(c=>c.malla===selectedCarrera&&(c.desdeIngreso||c.hastaIngreso))){
     selectedCarrera=null;selectedCarreraNombre=null;
   }
   const busqueda=document.getElementById('ob-carrera-busqueda');

@@ -446,7 +446,7 @@ function openSettings(){
     const g=document.getElementById('s-sem-grid');if(!g)return;g.innerHTML='';
     const total=semestresDeCarrera(settingsTenant,settingsCarrera);
     if(settingsSem>total)settingsSem=total;
-    repintarAlCargarMallas(settingsTenant,renderSettingsSemGrid);
+    repintarAlCargarMallas(settingsTenant,renderSettingsSemGrid,settingsCarrera);
     for(let i=1;i<=total;i++){
       const b=document.createElement('button');b.className='sem-btn'+(i===settingsSem?' sel':'');
       b.textContent=i+'°';b.onclick=()=>{settingsSem=i;renderSettingsSemGrid();};g.appendChild(b);

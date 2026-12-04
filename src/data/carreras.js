@@ -47,6 +47,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería en Diseño (vía Ingeniería Civil)',malla:'UAI-INGENIERIA-EN-DISENO'},
     {n:'Ingeniería en Diseño (vía Ingeniería Comercial)',malla:'UAI-INGENIERIA-EN-DISENO-VIA-COMERCIAL'},
     {n:'Ingeniería en Computer Science',malla:'UAI-INGENIERIA-EN-COMPUTER-SCIENCE'},
+    {n:'Ingeniería Civil (Plan Común)',malla:'UAI-INGENIERIA-CIVIL-PLAN-COMUN',alias:['Ingreso a Ingeniería Civil']},
     {n:'Ingeniería Civil Industrial',malla:'UAI-INGENIERIA-CIVIL-INDUSTRIAL'},
     {n:'Ingeniería Civil Informática',malla:'UAI-INGENIERIA-CIVIL-INFORMATICA'},
     {n:'Ingeniería Civil en Bioingeniería',malla:'UAI-INGENIERIA-CIVIL-EN-BIOINGENIERIA'},
@@ -70,7 +71,9 @@ const CARRERAS_DECLARABLES={
   // más; quien la tenga la sigue viendo por su nombre en Ajustes.
   uandes:[
     {n:'Administración de Servicios',malla:'UA-ADMINISTRACION-DE-SERVICIOS'},
-    {n:'Arquitectura'},
+    {n:'Arquitectura',malla:'UA-ARQUITECTURA',desdeIngreso:2027},
+    {n:'Arquitectura · Mención Emprendimiento y Negocios',malla:'UA-ARQUITECTURA-NEGOCIOS',desdeIngreso:2027,soloAjustes:true},
+    {n:'Arquitectura · Mención Diseño Urbano y Planificación',malla:'UA-ARQUITECTURA-URBANO',desdeIngreso:2027,soloAjustes:true},
     {n:'Ciencia Política',malla:'UA-CIENCIA-POLITICA'},
     {n:'Derecho',malla:'DER-UA'},
     {n:'Derecho y Filosofía',malla:'UA-DERECHO-Y-FILOSOFIA'},
@@ -294,6 +297,7 @@ const CARRERAS_DECLARABLES={
     {n:'Periodismo y Comunicación',malla:'UDD-PERIODISMO-Y-COMUNICACION'},
     {n:'Psicología',malla:'UDD-PSICOLOGIA'},
     {n:'Publicidad y Marketing',malla:'UDD-PUBLICIDAD-Y-MARKETING'},
+    {n:'Publicidad y Marketing + Ingeniería Comercial (Santiago)',malla:'UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL',desdeIngreso:2026,soloAjustes:true},
     {n:'Química y Farmacia',malla:'UDD-QUIMICA-Y-FARMACIA'},
     {n:'Tecnología Médica (Bioanálisis Clínico, Hematología y Medicina Transfusional)',malla:'UDD-TECNOLOGIA-MEDICA-BIOANALISIS'},
     {n:'Tecnología Médica (Imagenología y Física Médica)',malla:'UDD-TECNOLOGIA-MEDICA-IMAGENOLOGIA'},
@@ -330,30 +334,33 @@ const CARRERAS_DECLARABLES={
   // El resto sale de admisionuchile.cl (sitemap de carreras y nombre de cada
   // ficha, leídos el 2026-11-26), salvo el Plan Común, que admisión no lista
   // como carrera aparte y se toma de ingenieria.uchile.cl/carreras/plan-comun.
-  // Ninguna lleva `malla` todavía: se declaran y los ramos se arman a mano.
   // Fuentes, PDF de malla y lo pendiente: docs/mallas-uchile.md.
   fen:[
     // Economía y Negocios
     {n:'Ingeniería Comercial',malla:'IC'},
     {n:'Ingeniería en Información y Control de Gestión',malla:'IICG',alias:['IICG','Control de Gestión']},
-    {n:'Contador Auditor',alias:['Auditoría']},
+    {n:'Contador Auditor (plan 2026)',malla:'UCH-CA-2026',desdeIngreso:2026,alias:['Auditoría','Mod 1D']},
+    {n:'Contador Auditor',hastaIngreso:2025,alias:['Auditoría']},
     // Ciencias Físicas y Matemáticas. Se entra al Plan Común y la especialidad
     // se elige después: igual que los majors UC, las especialidades no salen
     // en el onboarding y se eligen desde Ajustes (Lucas, 2026-11-23).
-    {n:'Plan Común de Ingeniería y Ciencias (FCFM)',alias:['Plan Común','Ingeniería y Ciencias','Ingeniería','FCFM','Beauchef']},
-    {n:'Ingeniería Civil',soloAjustes:true,alias:['FCFM','Obras Civiles','Estructuras','Hidráulica','Transporte']},
-    {n:'Ingeniería Civil de Minas',soloAjustes:true,alias:['FCFM','Minería']},
-    {n:'Ingeniería Civil Eléctrica',soloAjustes:true,alias:['FCFM']},
-    {n:'Ingeniería Civil en Biotecnología',soloAjustes:true,alias:['FCFM']},
-    {n:'Ingeniería Civil en Computación',soloAjustes:true,alias:['FCFM','Informática','Computación']},
-    {n:'Ingeniería Civil Industrial',soloAjustes:true,alias:['FCFM','Industrial']},
-    {n:'Ingeniería Civil Matemática',soloAjustes:true,alias:['FCFM']},
-    {n:'Ingeniería Civil Mecánica',soloAjustes:true,alias:['FCFM']},
-    {n:'Ingeniería Civil Química',soloAjustes:true,alias:['FCFM']},
-    {n:'Geofísica',soloAjustes:true,alias:['FCFM']},
-    {n:'Geología',soloAjustes:true,alias:['FCFM']},
-    {n:'Licenciatura en Ciencias con mención en Astronomía',soloAjustes:true,alias:['FCFM','Astronomía']},
-    {n:'Licenciatura en Ciencias con mención en Física (FCFM)',soloAjustes:true,alias:['Física','Beauchef']},
+    {n:'Plan Común de Ingeniería y Ciencias (FCFM)',malla:'UCH-PLAN-COMUN',desdeIngreso:2019,alias:['Plan Común','Ingeniería y Ciencias','Ingeniería','FCFM','Beauchef']},
+    {n:'Ingeniería Civil',malla:'UCH-CIVIL',desdeIngreso:2019,soloAjustes:true,alias:['FCFM','Obras Civiles']},
+    {n:'Ingeniería Civil · Mención Estructura, Construcción y Geotecnia',malla:'UCH-CIVIL-ESTRUCTURAS',desdeIngreso:2019,soloAjustes:true,alias:['FCFM','Estructuras']},
+    {n:'Ingeniería Civil · Mención Hidráulica, Sanitaria y Ambiental',malla:'UCH-CIVIL-HIDRAULICA',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Ingeniería Civil · Mención Transporte',malla:'UCH-CIVIL-TRANSPORTE',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Ingeniería Civil de Minas',malla:'UCH-MINAS',desdeIngreso:2019,soloAjustes:true,alias:['FCFM','Minería']},
+    {n:'Ingeniería Civil Eléctrica',malla:'UCH-ELECTRICA',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Ingeniería Civil en Biotecnología',malla:'UCH-BIOTECNOLOGIA',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Ingeniería Civil en Computación',malla:'UCH-COMPUTACION',desdeIngreso:2019,soloAjustes:true,alias:['FCFM','Informática','Computación']},
+    {n:'Ingeniería Civil Industrial',malla:'UCH-INDUSTRIAL',desdeIngreso:2019,soloAjustes:true,alias:['FCFM','Industrial']},
+    {n:'Ingeniería Civil Matemática',malla:'UCH-MATEMATICA',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Ingeniería Civil Mecánica',malla:'UCH-MECANICA',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Ingeniería Civil Química',malla:'UCH-QUIMICA',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Geofísica',malla:'UCH-GEOFISICA',soloAjustes:true,alias:['FCFM']},
+    {n:'Geología',malla:'UCH-GEOLOGIA',desdeIngreso:2019,soloAjustes:true,alias:['FCFM']},
+    {n:'Licenciatura en Ciencias con mención en Astronomía',malla:'UCH-ASTRONOMIA',soloAjustes:true,alias:['FCFM','Astronomía']},
+    {n:'Licenciatura en Ciencias con mención en Física (FCFM)',malla:'UCH-FISICA',soloAjustes:true,alias:['Física','Beauchef']},
     // Medicina
     {n:'Medicina'},
     {n:'Enfermería'},
@@ -364,7 +371,8 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología Médica'},
     {n:'Terapia Ocupacional'},
     // Derecho
-    {n:'Derecho',alias:['Ciencias Jurídicas y Sociales']},
+    {n:'Derecho (ingreso desde 2022)',malla:'UCH-DERECHO',desdeIngreso:2022,alias:['Derecho','Ciencias Jurídicas y Sociales']},
+    {n:'Derecho',hastaIngreso:2021,alias:['Ciencias Jurídicas y Sociales']},
     // Ciencias Sociales
     {n:'Antropología - Arqueología',alias:['Antropología','Arqueología','Antropología Social','Antropología Física']},
     {n:'Psicología'},
@@ -441,6 +449,8 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil · Major en Computación (Track Sistemas de Información)',malla:'UC-ING-COMPUTACION-SI',soloAjustes:true},
     {n:'Ingeniería Civil · Major en Geociencias',malla:'UC-ING-GEOCIENCIAS',soloAjustes:true},
     {n:'Ingeniería Civil · Major en Ingeniería Biológica',malla:'UC-ING-BIOLOGICA',soloAjustes:true},
+    {n:'Ingeniería Civil · Major en Ingeniería Biomédica (General)',malla:'UC-ING-BIOMEDICA',soloAjustes:true},
+    {n:'Ingeniería Civil · Major en Ingeniería Biomédica (Premedicina)',malla:'UC-ING-BIOMEDICA-PREMEDICINA',desdeIngreso:2023,soloAjustes:true},
     {n:'Ingeniería Civil · Major en Ingeniería Civil',malla:'UC-ING-CIVIL',soloAjustes:true},
     {n:'Ingeniería Civil · Major en Ingeniería Eléctrica',malla:'UC-ING-ELECTRICA',soloAjustes:true},
     {n:'Ingeniería Civil · Major en Ingeniería Estructural',malla:'UC-ING-ESTRUCTURAL',soloAjustes:true},
