@@ -499,7 +499,7 @@ function openSettings(){
     renderSettingsSemGrid();
     const g=document.getElementById('s-carrera-grid');if(!g)return;g.innerHTML='';
     const q=normName(settingsCarreraFiltro||'');
-    const todas=carrerasDeclarables(settingsTenant);
+    const todas=carrerasDeclarables(settingsTenant,S.generacion);
     // Sin búsqueda se muestra SOLO la carrera elegida. Setenta y un botones
     // empujaban el resto de Ajustes fuera de la pantalla para cambiar un dato que
     // casi nadie toca dos veces. La lista completa aparece al escribir, igual que

@@ -43,5 +43,32 @@ chk('volver a empezar lo limpia otra vez', !run('selectedTenant'));
 chk('con datos explícitos sigue validando el dato, no la global',
   run('obStepValid(2,{tenant:"fen"})')===true && run('obStepValid(2,{tenant:""})')===false);
 
+console.log('\n=== Ingeniería Civil UBB por año de ingreso ===');
+const historica='UBB-CIVIL-2014-2025', vigente='UBB-CIVIL-2026';
+const planes=anio=>Array.from(ctx.carrerasDeclarables('ubio',anio),c=>c.malla);
+chk('2014, 2023 y 2025 ofrecen solo la malla histórica',
+  [2014,2023,2025].every(anio=>planes(anio).length===1&&planes(anio)[0]===historica));
+chk('2026 y siguientes ofrecen solo el Plan 3',
+  [2026,2027].every(anio=>planes(anio).length===1&&planes(anio)[0]===vigente));
+chk('una cuenta sin año puede elegir explícitamente y 2013 queda fuera de ambos planes',
+  planes(null).length===2&&planes(2013).length===0);
+run(`selectedTenant='ubio';obGeneracion=2026;selectedCarrera='${historica}';selectedCarreraNombre='Ingeniería Civil';initCarreraGrid()`);
+chk('corregir el año en el onboarding borra la selección incompatible',run('selectedCarrera')===null);
+run(`selectedCarrera='${vigente}';selectedSem=4`);
+chk('el onboarding 2026 sugiere los ramos del Plan 3',ctx.obRamosActuales().includes('Geomática')&&!ctx.obRamosActuales().includes('Topografía'));
+run(`selectedCarrera='${historica}'`);
+chk('el plan 2023 sugiere los ramos históricos',ctx.obRamosActuales().includes('Topografía')&&!ctx.obRamosActuales().includes('Geomática'));
+chk('las sugerencias del buscador quedan en el plan respectivo',
+  ctx.searchCatalog('Topografía','ubio',historica,4).some(r=>r.nombre==='Topografía')&&
+  !ctx.searchCatalog('Topografía','ubio',vigente,4).length&&
+  !ctx.searchCatalog('Topografía','ubio',null,4).length&&ctx.mallaDeCarrera('uc',historica)===null);
+chk('el cierre reconoce el semestre 11 solo en la malla histórica',
+  ctx.mallaTieneSemestre({tenant:'ubio',carrera:historica},11)&&!ctx.mallaTieneSemestre({tenant:'ubio',carrera:vigente},11));
+run(`S=normalize({tenant:'ubio',carrera:null,carreraNombre:'Ingeniería Civil',generacion:2023,careerSemestre:4,
+  ramos:[{id:'r1',nombre:'Topografía',categorias:[{id:'c1',nombre:'Informe',peso:100,notas:[{id:'n1',valor:5.8}]}]}]})`);
+chk('una cuenta existente conserva su ramo y nota al seleccionar el plan',
+  run(`mallaFaltantes().length===0&&(S.carrera='${historica}',mallaFaltantes().includes('Estática'))&&
+    !mallaFaltantes().includes('Topografía')&&S.ramos[0].categorias[0].notas[0].valor===5.8`));
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
