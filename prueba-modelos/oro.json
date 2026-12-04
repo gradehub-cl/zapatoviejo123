@@ -1,0 +1,1010 @@
+{
+ "IIC2143": {
+  "nombre": "Ingeniería de Software",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Tarea",
+    "peso": 2.5,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 1",
+    "peso": 15,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 15,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 17.5,
+    "slots": 1
+   },
+   {
+    "nombre": "Entregas parciales del proyecto",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Entrega final del proyecto",
+    "peso": 10,
+    "slots": 1
+   },
+   {
+    "nombre": "Presentación final del proyecto",
+    "peso": 10,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "eximicion",
+   "formulasCondicionales",
+   "grupos",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "eximicion": {
+    "evaluacion": "Examen",
+    "segun": [
+     "Interrogación 1",
+     "Interrogación 2"
+    ],
+    "min": 5.5,
+    "minimos": [
+     {
+      "evaluacion": "Interrogación 1",
+      "min": 3.95
+     },
+     {
+      "evaluacion": "Interrogación 2",
+      "min": 3.95
+     }
+    ],
+    "ignoraDescartes": true,
+    "requierePautaOriginal": true,
+    "ocultaEvaluacion": true,
+    "ayuda": "Ingresa las interrogaciones con las décimas de participación ya sumadas. Con eximición, la cátedra sigue pesando 50% y el proyecto 50%"
+   },
+   "formulasCondicionales": [
+    {
+     "nombre": "Eximición de examen con promedio de interrogaciones de al menos 5,5 y cada una desde 3,95",
+     "cuando": [
+      {
+       "tipo": "promedio_min",
+       "evals": [
+        "Interrogación 1",
+        "Interrogación 2"
+       ],
+       "min": 5.5
+      },
+      {
+       "tipo": "promedio_min",
+       "evals": [
+        "Interrogación 1"
+       ],
+       "min": 3.95
+      },
+      {
+       "tipo": "promedio_min",
+       "evals": [
+        "Interrogación 2"
+       ],
+       "min": 3.95
+      }
+     ],
+     "pesos": [
+      {
+       "evaluacion": "Interrogación 1",
+       "peso": 23.75
+      },
+      {
+       "evaluacion": "Interrogación 2",
+       "peso": 23.75
+      },
+      {
+       "evaluacion": "Examen",
+       "peso": 0
+      }
+     ]
+    }
+   ],
+   "grupos": [
+    {
+     "nombre": "Cátedra",
+     "evals": [
+      "Tarea",
+      "Interrogación 1",
+      "Interrogación 2",
+      "Examen"
+     ],
+     "min": 3.95,
+     "cap": "self",
+     "efecto": "reemplazar",
+     "exacto": true
+    },
+    {
+     "nombre": "Proyecto",
+     "evals": [
+      "Entregas parciales del proyecto",
+      "Entrega final del proyecto",
+      "Presentación final del proyecto"
+     ],
+     "min": 3.95,
+     "cap": "self",
+     "efecto": "reemplazar",
+     "exacto": true
+    }
+   ],
+   "reglasDelCurso": [
+    "Ingresa las notas de las interrogaciones con las décimas de participación que confirme el curso. Las décimas anteriores a cada interrogación se suman a esa evaluación",
+    "Ingresa la nota de las entregas parciales consolidada por el curso. La nota del proyecto combina las entregas parciales 60%, la entrega final 20% y la presentación final 20%",
+    "Una tarjeta roja en el proyecto puede significar nota 1,0 en el proyecto completo. El equipo docente confirma la aplicación de la sanción"
+   ]
+  }
+ },
+ "IIC2133": {
+  "nombre": "Estructuras de Datos y Algoritmos",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 22.22222222222222,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 22.22222222222222,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 3",
+    "peso": 22.22222222222222,
+    "slots": 1
+   },
+   {
+    "nombre": "Talleres evaluados",
+    "peso": 33.333333333333336,
+    "slots": 5
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "grupos",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "grupos": [
+    {
+     "nombre": "Interrogaciones",
+     "evals": [
+      "Interrogación 1",
+      "Interrogación 2",
+      "Interrogación 3"
+     ],
+     "min": 3.7,
+     "cap": 3.9,
+     "exacto": true
+    },
+    {
+     "nombre": "Talleres",
+     "evals": [
+      "Talleres evaluados"
+     ],
+     "min": 3.7,
+     "cap": 3.9,
+     "exacto": true
+    },
+    {
+     "nombre": "Nota final",
+     "evals": [
+      "Interrogación 1",
+      "Interrogación 2",
+      "Interrogación 3",
+      "Talleres evaluados"
+     ],
+     "min": 4,
+     "cap": 3.9,
+     "exacto": true
+    }
+   ],
+   "reglasDelCurso": [
+    "Una ausencia justificada a la Interrogación 1 o 2 se recupera con preguntas adicionales en la Interrogación 3. Registra la nota de esas preguntas en la evaluación que recuperaste",
+    "Una segunda ausencia a interrogación recibe 1,0, salvo excepción de Pregrado. La ausencia a la Interrogación 3 queda con nota P para el semestre siguiente",
+    "Puedes recuperar un taller con justificación de Pregrado. Una segunda ausencia a taller recibe 1,0"
+   ]
+  }
+ },
+ "IIC1253": {
+  "nombre": "Matemáticas Discretas",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 25,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 25,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 3",
+    "peso": 25,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 25,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "reemplazosOptativos",
+   "ausenciasJustificadas",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "reemplazosOptativos": [
+    {
+     "tipo": "reemplazo",
+     "fuente": "Examen",
+     "destinos": [
+      "Interrogación 1",
+      "Interrogación 2",
+      "Interrogación 3"
+     ],
+     "rendidas": [
+      "Interrogación 1",
+      "Interrogación 2",
+      "Interrogación 3"
+     ]
+    }
+   ],
+   "ausenciasJustificadas": {
+    "maxReemplazos": 1,
+    "reemplazos": [
+     {
+      "desde": "Interrogación 1",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 2",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 3",
+      "hacia": "Examen"
+     }
+    ]
+   },
+   "reglasDelCurso": [
+    "Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen",
+    "Dos o más inasistencias a interrogaciones implican reprobar el curso. La nota de acta la confirma el equipo docente",
+    "Una inasistencia al examen requiere justificar ante Pregrado para solicitar nota P. Las tareas de preparación son optativas y no ponderan"
+   ]
+  }
+ },
+ "IIC1001": {
+  "nombre": "Algoritmos y Sistemas Computacionales",
+  "periodo": "2026-1",
+  "evals": [
+   {
+    "nombre": "Actividades en clase",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 1",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 30,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "ausenciasJustificadas",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "ausenciasJustificadas": {
+    "reemplazos": [
+     {
+      "desde": "Interrogación 1",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 2",
+      "hacia": "Examen"
+     }
+    ]
+   },
+   "reglasDelCurso": [
+    "Puedes faltar a una o ambas interrogaciones si avisas antes. Marca cada ausencia en la ficha para reemplazarla por la nota del examen"
+   ]
+  }
+ },
+ "IIC2224": {
+  "nombre": "Autómatas y Compiladores",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 33.333333333333336,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 33.333333333333336,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 33.333333333333336,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "reemplazosOptativos",
+   "ausenciasJustificadas",
+   "recuperativo",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "reemplazosOptativos": [
+    {
+     "tipo": "reemplazo",
+     "fuente": "Examen",
+     "destinos": [
+      "Interrogación 1",
+      "Interrogación 2"
+     ],
+     "rendidas": [
+      "Interrogación 1",
+      "Interrogación 2"
+     ]
+    }
+   ],
+   "ausenciasJustificadas": {
+    "maxReemplazos": 1,
+    "reemplazos": [
+     {
+      "desde": "Interrogación 1",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 2",
+      "hacia": "Examen"
+     }
+    ]
+   },
+   "recuperativo": {
+    "min": 3.8,
+    "max": 3.9,
+    "nota": 4
+   },
+   "reglasDelCurso": [
+    "Puedes faltar a una interrogación sin justificar. Marca la ausencia en la ficha para que se considere la nota del examen",
+    "Una ausencia justificada al examen queda con nota P. Las tareas de preparación son optativas y no ponderan",
+    "El recuperativo oral es el 14 de diciembre para quienes queden desde 3,75 y bajo 3,95 sin aproximar. Si lo apruebas, la nota final queda en 4,0"
+   ]
+  }
+ },
+ "MED306B": {
+  "nombre": "Microbiología Médica (MED306B)",
+  "periodo": "2026-1",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 24.5,
+    "slots": 1,
+    "min": 4
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 24.5,
+    "slots": 1,
+    "min": 4
+   },
+   {
+    "nombre": "Interrogación 3",
+    "peso": 24.5,
+    "slots": 1,
+    "min": 4
+   },
+   {
+    "nombre": "Interrogación 4",
+    "peso": 24.5,
+    "slots": 1,
+    "min": 4
+   },
+   {
+    "nombre": "Minitests",
+    "peso": 2,
+    "slots": 2
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "reglasDelCurso": [
+    "Se permiten hasta dos recuperativas. Una recuperativa aprobada por una interrogación bajo 4,0 deja esa interrogación en 4,0",
+    "Si faltaste a una interrogación por un motivo médico o de emergencia, justifícalo ante Pregrado de Medicina para rendir la recuperativa",
+    "Si recuperas una interrogación, ingresa la calificación que confirme el curso en esa misma evaluación",
+    "GradeHub usa 3,9 como tope si una interrogación queda bajo 4,0. El programa establece la reprobación y deja la nota de acta sin precisar"
+   ]
+  }
+ },
+ "MED308A": {
+  "nombre": "Clínica I",
+  "periodo": "2026-1",
+  "evals": [
+   {
+    "nombre": "Módulo Entrevista Clínica",
+    "peso": 20,
+    "slots": 1,
+    "min": 4
+   },
+   {
+    "nombre": "Semiología clases",
+    "peso": 20,
+    "slots": 1,
+    "min": 4
+   },
+   {
+    "nombre": "Talleres de simulación",
+    "peso": 10,
+    "slots": 1,
+    "min": 4
+   },
+   {
+    "nombre": "Historia clínica 1",
+    "peso": 2.5,
+    "slots": 1
+   },
+   {
+    "nombre": "Historia clínica 2",
+    "peso": 2.5,
+    "slots": 1
+   },
+   {
+    "nombre": "Tutor adulto",
+    "peso": 15,
+    "slots": 1
+   },
+   {
+    "nombre": "Pediatría",
+    "peso": 5,
+    "slots": 1
+   },
+   {
+    "nombre": "Proyecto Clinical Mind",
+    "peso": 5,
+    "slots": 1
+   },
+   {
+    "nombre": "ECOE final",
+    "peso": 20,
+    "slots": 1,
+    "min": 4
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "grupos",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "grupos": [
+    {
+     "nombre": "Rotación clínica",
+     "evals": [
+      "Historia clínica 1",
+      "Historia clínica 2",
+      "Tutor adulto",
+      "Pediatría"
+     ],
+     "min": 4,
+     "cap": 3.9,
+     "exacto": true
+    }
+   ],
+   "reglasDelCurso": [
+    "Ingresa la nota oficial de Semiología clases con las décimas que corresponda. El bloque pondera la prueba final 80% y las ayudantías de interpretación de exámenes 20%",
+    "Cada ayudantía optativa con asistencia y participación suma una décima al bloque de clases",
+    "El programa exige también 4,0 en la prueba final de clases. Comprueba ese mínimo por separado de la nota del bloque",
+    "Si una parte queda bajo 4,0, puedes optar a un único examen de remediación siempre que no tengas más de una rotación bajo 4,0. Ingresa después la nota que confirme el curso",
+    "La asistencia a las actividades obligatorias es del 100%. Las ausencias deben justificarse y no pueden superar el 10%. Las faltas al profesionalismo pueden causar reprobación",
+    "GradeHub usa 3,9 como tope si un mínimo cargado no se cumple. El curso determina la nota oficial de reprobación"
+   ]
+  }
+ },
+ "MED311A": {
+  "nombre": "Integrado Ciencias Médicas IV",
+  "periodo": "2026-1",
+  "evals": [
+   {
+    "nombre": "Controles en clases",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Prueba Módulos 1 y 2",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Tarea escrita final",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Presentación final",
+    "peso": 20,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "reglasDelCurso": [
+    "El programa contempla un ensayo recuperativo en caso de necesidad. El curso indica cómo se incorpora a tus notas",
+    "Cada inasistencia no justificada a una actividad obligatoria descuenta cinco décimas de la nota del ítem correspondiente",
+    "Una falta grave al profesionalismo puede significar la reprobación según lo que resuelvan el curso y Pregrado"
+   ]
+  }
+ },
+ "ICS1513": {
+  "nombre": "Introducción a la Economía",
+  "periodo": "2025-1",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Controles",
+    "peso": 15,
+    "slots": 1
+   },
+   {
+    "nombre": "Proyecto escrito",
+    "peso": 15,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "noCalcula",
+   "reglasDelCurso",
+   "porSeccion"
+  ],
+  "detalle": {
+   "noCalcula": [
+    "Puedes eliminar una sola interrogación, sin justificar, y pasar su 20% al examen. Este ajuste no se aplica automáticamente"
+   ],
+   "reglasDelCurso": [
+    "Programa 2025-1, sección 4. Revisa que esta pauta corresponda a tu curso",
+    "Se eliminan los tres peores controles. El programa no fija cuántos habrá; mientras agregas notas, el promedio es parcial",
+    "El proyecto tiene una etapa grupal y otra individual, pero este programa no publica sus pesos internos: ingresa la nota final del proyecto",
+    "El examen es obligatorio y no hay eximición. Si no asistes, la nota es 1,0, salvo que el curso apruebe el procedimiento de nota pendiente"
+   ],
+   "porSeccion": {
+    "2": {
+     "periodo": "2026-2",
+     "evals": [
+      [
+       "Interrogación 1",
+       20,
+       {
+        "fecha": "2026-09-30"
+       }
+      ],
+      [
+       "Interrogación 2",
+       20,
+       {
+        "fecha": "2026-11-12"
+       }
+      ],
+      [
+       "Examen",
+       30,
+       {
+        "fecha": "2026-12-09",
+        "min": 3,
+        "cap": 3.9,
+        "exacto": true
+       }
+      ],
+      [
+       "Controles",
+       15,
+       {
+        "slots": 5,
+        "slotLabel": "Control",
+        "dropLowest": {
+         "count": 1
+        }
+       }
+      ],
+      [
+       "Proyecto escrito",
+       15
+      ]
+     ],
+     "fechasPorSeccion": {
+      "2": {
+       "Controles": [
+        "2026-08-27",
+        "2026-09-10",
+        "2026-10-08",
+        "2026-10-29",
+        "2026-11-26"
+       ]
+      }
+     },
+     "noCalcula": [
+      "Una inasistencia justificada a una interrogación puede transferir su peso al examen. Este ajuste no se aplica automáticamente"
+     ]
+    }
+   }
+  }
+ },
+ "FIS1533": {
+  "nombre": "Electricidad y Magnetismo",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 40,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "aporta",
+   "ausenciasJustificadas",
+   "noCalcula",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "aporta": {
+    "ramo": "Laboratorio de Electricidad y Magnetismo",
+    "peso": 30,
+    "min": 4
+   },
+   "ausenciasJustificadas": {
+    "maxReemplazos": 1,
+    "reemplazos": [
+     {
+      "desde": "Interrogación 1",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 2",
+      "hacia": "Examen"
+     }
+    ]
+   },
+   "noCalcula": [
+    "Con dos inasistencias justificadas a interrogaciones, el programa no dice cómo se calcula: debes consultar a tu facultad"
+   ],
+   "reglasDelCurso": [
+    "Programa 2026-2. El documento indica los mismos criterios para todas las secciones de ese período",
+    "La nota final combina 70% de cátedra y 30% del Laboratorio de Electricidad y Magnetismo. Si una parte reprueba, queda la menor de ambas notas; 4,0 cuenta como aprobado",
+    "El programa no detalla la pauta interna del laboratorio: ingresa sus evaluaciones según las instrucciones de ese curso",
+    "No hay eximición ni pruebas recuperativas. La nota final se redondea a una décima"
+   ]
+  }
+ },
+ "FIS1523": {
+  "nombre": "Termodinámica",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 40,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "aporta",
+   "ausenciasJustificadas",
+   "noCalcula",
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "aporta": {
+    "ramo": "Laboratorio de Termodinámica",
+    "peso": 30,
+    "min": 4
+   },
+   "ausenciasJustificadas": {
+    "maxReemplazos": 1,
+    "reemplazos": [
+     {
+      "desde": "Interrogación 1",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 2",
+      "hacia": "Examen"
+     }
+    ]
+   },
+   "noCalcula": [
+    "Si justificas ambas interrogaciones, el programa exige reprobar el ramo. La app no aplica esa reprobación por inasistencias"
+   ],
+   "reglasDelCurso": [
+    "Programa 2026-2. El documento indica los mismos criterios para todas las secciones de ese período",
+    "La nota final combina 70% de cátedra y 30% del Laboratorio de Termodinámica. Si una parte reprueba, queda la menor de ambas notas; 4,0 cuenta como aprobado",
+    "El programa no detalla la pauta interna del laboratorio: ingresa sus evaluaciones según las instrucciones de ese curso",
+    "No hay eximición ni pruebas recuperativas. Las notas de las evaluaciones y la final se redondean a una décima"
+   ]
+  }
+ },
+ "MAT1630": {
+  "nombre": "Cálculo III",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 3",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Laboratorio",
+    "peso": 10,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 30,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "reglasDelCurso": [
+    "Pauta de un programa anterior. Confirma que corresponda a tu semestre"
+   ]
+  }
+ },
+ "MAT1640": {
+  "nombre": "Ecuaciones Diferenciales",
+  "periodo": "2026-1",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 3",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Laboratorio",
+    "peso": 10,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 30,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "reglasDelCurso"
+  ],
+  "detalle": {
+   "reglasDelCurso": [
+    "Programa 2026-1. El programa solo da el peso de la nota global de laboratorio"
+   ]
+  }
+ },
+ "FIS1514": {
+  "nombre": "Dinámica",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 25,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 25,
+    "slots": 1
+   },
+   {
+    "nombre": "Controles",
+    "peso": 20,
+    "slots": 3
+   },
+   {
+    "nombre": "Examen",
+    "peso": 30,
+    "slots": 1
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "fechasPorSeccion",
+   "aporta",
+   "ausenciasJustificadas",
+   "bonus",
+   "noCalcula"
+  ],
+  "detalle": {
+   "fechasPorSeccion": {
+    "13": {
+     "Controles": [
+      "2026-08-28",
+      "2026-10-09",
+      "2026-11-06"
+     ]
+    }
+   },
+   "aporta": {
+    "ramo": "Laboratorio de Dinámica",
+    "sigla": "FIS0154",
+    "peso": 30,
+    "min": 4
+   },
+   "ausenciasJustificadas": {
+    "traspasos": [
+     {
+      "desde": "Interrogación 1",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 2",
+      "hacia": "Examen"
+     }
+    ]
+   },
+   "bonus": [
+    {
+     "id": "talleres",
+     "pregunta": "Talleres a los que has faltado",
+     "entrada": "faltas",
+     "hasta": 2,
+     "suma": 0.5,
+     "a": "Controles",
+     "alCompletar": true,
+     "ayuda": "Si faltas como máximo a 2 talleres, con o sin justificación, sumas 5 décimas al promedio de los Controles cuando estén los 3 anotados"
+    }
+   ],
+   "noCalcula": [
+    "El programa no indica si se conserva el laboratorio al repetir la cátedra o al revés: confirma en tu Escuela"
+   ]
+  }
+ },
+ "MAT1620": {
+  "nombre": "Cálculo II",
+  "periodo": "2026-2",
+  "evals": [
+   {
+    "nombre": "Interrogación 1",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 2",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Interrogación 3",
+    "peso": 20,
+    "slots": 1
+   },
+   {
+    "nombre": "Examen",
+    "peso": 30,
+    "slots": 1
+   },
+   {
+    "nombre": "Laboratorio",
+    "peso": 10,
+    "slots": 3
+   }
+  ],
+  "suma": 100,
+  "reglas": [
+   "ausenciasJustificadas"
+  ],
+  "detalle": {
+   "ausenciasJustificadas": {
+    "maxReemplazos": 1,
+    "excesoReemplazos": "rezago",
+    "reemplazos": [
+     {
+      "desde": "Interrogación 1",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 2",
+      "hacia": "Examen"
+     },
+     {
+      "desde": "Interrogación 3",
+      "hacia": "Examen"
+     }
+    ]
+   }
+  }
+ }
+}
