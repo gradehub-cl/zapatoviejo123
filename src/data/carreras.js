@@ -17,6 +17,13 @@
 // nombre inventado acá no falla, se queda en la base y después manda a
 // construir la malla equivocada.
 const CARRERAS_DECLARABLES={
+  // Escuela de Ingeniería Civil UBB, campus Concepción: https://eic.ubiobio.cl/malla/
+  ubio:[
+    {n:'Ingeniería Civil (ingreso 2014–2025)',malla:'UBB-CIVIL-2014-2025',desdeIngreso:2014,hastaIngreso:2025,
+      alias:['Malla 2023','Ingreso 2023']},
+    {n:'Ingeniería Civil (ingreso desde 2026)',malla:'UBB-CIVIL-2026',desdeIngreso:2026,
+      alias:['Malla 2026','Plan 3']},
+  ],
   // Carreras y vías verificadas en las mallas oficiales UAI. Cada licenciatura
   // o vía distinta tiene su propia opción: no se unen planes incompatibles.
   // Los códigos existentes se conservan; solo se precisa su nombre visible.
@@ -522,6 +529,48 @@ const CARRERAS_DECLARABLES={
     {n:'Terapia Ocupacional',malla:'UC-TERAPIA-OCUPACIONAL'},
     {n:'Trabajo Social',malla:'UC-TRABAJO-SOCIAL'},
   ],
+};
+
+const CARRERAS_UBB=Object.fromEntries(CARRERAS_DECLARABLES.ubio.map(({malla,n})=>[malla,n]));
+
+// Escuela de Ingeniería Civil UBB, Concepción (código de admisión 29021).
+// La malla histórica cubre los ingresos 2014–2025. El Plan 3 parte en 2026.
+// Diagramas oficiales: https://eic.ubiobio.cl/malla/
+const MALLAS_UBB={
+  'UBB-CIVIL-2014-2025':{
+    1:['Cálculo Diferencial','Álgebra y Trigonometría','Introducción a las Ciencias de la Ingeniería',
+      'Introducción a la Ingeniería Civil','Química General','Formación Integral'],
+    2:['Cálculo Integral','Álgebra Lineal','Física Mecánica','Algoritmos y Programación para Ingeniería Civil','Inglés Comunicacional I'],
+    3:['Cálculo Multivariable','Electromagnetismo','Tecnología de los Materiales','Dibujo Asistido por Computador','Inglés Comunicacional II'],
+    4:['Cálculo Vectorial','Ecuaciones Diferenciales','Estática','Electrotécnica','Topografía','Inglés Comunicacional III'],
+    5:['Estadística','Termodinámica','Mecánica de Sólidos','Economía','Formación Integral','Inglés Comunicacional IV'],
+    6:['Optimización Lineal','Mecánica de Fluidos','Métodos de Simulación en Ingeniería','Análisis de Estructuras',
+      'Introducción a la Ingeniería Ambiental','Expresión Oral y Escrita','Práctica de Inserción'],
+    7:['Métodos de Estadística en Ingeniería','Sistemas Hidráulicos','Geología','Fundamentos de Hormigón Armado',
+      'Gestión de Empresas','Responsabilidad Social','Formación Integral'],
+    8:['Planificación y Control de Proyectos de Ingeniería','Fundamentos de Ingeniería Vial','Mecánica de Suelos',
+      'Análisis de Sistemas de Transporte','Técnicas y Procesos Constructivos','Liderazgo y Emprendimiento','Formación Integral'],
+    9:['Ingeniería Antisísmica','Fundaciones','Hidrología','Asignatura Electiva I','Formulación y Evaluación de Proyectos','Formación Integral'],
+    10:['Estructuras Metálicas','Tratamiento de Aguas','Asignatura Electiva II','Asignatura Electiva III','Práctica Profesional'],
+    11:['Asignatura Electiva IV','Proyecto de Título','Formación Integral Profesional'],
+  },
+  'UBB-CIVIL-2026':{
+    1:['Fundamentos de Cálculo para Ingeniería','Álgebra para Ingeniería','Química','Introducción a la Ingeniería',
+      'Fundamentos de la Ingeniería Civil','Formación Integral Complementaria'],
+    2:['Cálculo Diferencial e Integral','Álgebra Lineal','Física Mecánica','Representación Gráfica de Obras Civiles',
+      'Ingeniería y Sostenibilidad','Inglés Comunicacional I'],
+    3:['Cálculo Multivariable','Electromagnetismo Aplicado','Estática','Tecnología de Materiales','Algoritmos y Programación','Inglés Comunicacional II'],
+    4:['Estadística y Probabilidades','Ecuaciones Diferenciales','Termodinámica','Geomática','Análisis Numérico de Datos','Inglés Comunicacional III'],
+    5:['Mecánica de Fluidos','Mecánica de Sólidos','Métodos de Optimización','Geotecnia','Economía','Inglés Comunicacional IV'],
+    6:['Sistemas Hidráulicos','Análisis de Estructuras','Sistemas de Transporte','Mecánica de Suelos',
+      'Construcción y Planificación','Formación Integral Complementaria','Práctica de Inserción'],
+    7:['Hidrología','Dinámica de Estructuras','Estructuras de Hormigón Armado','Ingeniería Vial','Evaluación de Proyectos','Gestión de la Construcción'],
+    8:['Ingeniería Básica','Estructuras Metálicas','Fundaciones','Electivo I','Electivo II',
+      'Seminario de Ciencias de la Ingeniería','Práctica Profesional'],
+    9:['Tratamiento de Aguas','Proyecto de Ingeniería','Electivo III','Electivo IV',
+      'Innovación y Transferencia Tecnológica','Formación Integral Complementaria'],
+    10:['Electivo V','Habilitación Profesional'],
+  },
 };
 
 // Cada major de Ingeniería UC cursa el mismo plan común: hereda de ING-PC los

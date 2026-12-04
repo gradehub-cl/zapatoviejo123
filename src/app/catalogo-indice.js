@@ -92,7 +92,7 @@ function buildCatalog(filas){
   });
 }
 function catalogRamosUniversidad(tenant,carreraPropia){
-  const mallas=mallaFor(tenant)||{};
+  const mallas=mallaFor(tenant,carreraPropia)||{};
   const propios=new Set(catalogRamos(tenant,carreraPropia).map(r=>normName(r.nombre)));
   const out=[];
   const mallasBuscables=Object.entries(mallas);
