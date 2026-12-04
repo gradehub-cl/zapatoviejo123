@@ -161,9 +161,9 @@ Recorrido sugerido (la interfaz está en español):
 Sin relación con ninguna universidad.
 ```
 
-### Build 1.0 (12), 30-nov: lleva la versión B y dos funciones nuevas
+### Build 1.0 (13), 3-dic: lleva la versión B y dos funciones nuevas
 
-El build de lanzamiento (el 12, que reemplaza al 11 del 30-nov) incluye la versión B (#1166, por decisión de
+El build de lanzamiento (el 13, que reemplaza al 12 del 2-dic) incluye la versión B (#1166, por decisión de
 Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor
 «Usar mis notas para elegir anuncios» no aparece**. La frase «Ads» de arriba
 describe lo contrario, así que con este build hay que reemplazarla por la de
