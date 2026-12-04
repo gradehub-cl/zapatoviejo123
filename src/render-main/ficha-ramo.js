@@ -212,7 +212,8 @@ function renderRamo(){
   if(propEl){
     const pendientes=typeof propuestasNotasDeRamo==='function'?propuestasNotasDeRamo(r):[];
     const pendientesFechas=typeof propuestasFechasDeRamo==='function'?propuestasFechasDeRamo(r):[];
-    if(!pendientes.length&&!pendientesFechas.length){propEl.style.display='none';propEl.innerHTML='';}
+    const ajustes=typeof htmlPropuestaAjustes==='function'?htmlPropuestaAjustes(r):'';
+    if(!pendientes.length&&!pendientesFechas.length&&!ajustes){propEl.style.display='none';propEl.innerHTML='';}
     else{
       propEl.style.display='block';
       propEl.innerHTML=pendientes.map(p=>{
@@ -265,7 +266,7 @@ function renderRamo(){
             <button type="button" class="ramo-action" onclick="confirmarDescartarPropuestaFechas('${esc(p.id)}')">Rechazar</button>
           </div>
         </div>`;
-      }).join('');
+      }).join('')+ajustes;
     }
   }
 

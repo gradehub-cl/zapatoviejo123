@@ -11,6 +11,8 @@ let propuestasPautaAgente=[],propuestasPautaCargando=false;
 let propuestasNotasAgente=[];
 let propuestasFechasAgente=[];
 let propuestasRamosAgente=[];
+// Décimas ganadas y faltas: datos de la persona, se aceptan en la ficha.
+let propuestasAjustesAgente=[];
 
 function fechaAgente(valor,vacio){
   const fecha=valor?new Date(valor):null;

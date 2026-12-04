@@ -92,7 +92,13 @@ async function cargarPropuestasPautaAgente(opts){
     // `tipo` nace con default 'pauta' en la base, así que una propuesta vieja
     // sin la columna se sigue leyendo como lo que es.
     const filas=Array.isArray(data)?data:[];
-    propuestasPautaAgente=filas.filter(f=>(f&&f.tipo||'pauta')==='pauta').map(propuestaPautaLimpia).filter(Boolean);
+    // Un programa con reglas se revisa en la misma tarjeta que las
+    // ponderaciones: es lo mismo, más las reglas que lo acompañan.
+    propuestasPautaAgente=[
+      ...filas.filter(f=>(f&&f.tipo||'pauta')==='pauta').map(propuestaPautaLimpia),
+      ...filas.filter(f=>f&&f.tipo==='programa').map(propuestaProgramaLimpia),
+    ].filter(Boolean);
+    propuestasAjustesAgente=filas.filter(f=>f&&f.tipo==='ajustes').map(propuestaAjustesLimpia).filter(Boolean);
     propuestasNotasAgente=filas.filter(f=>f&&f.tipo==='notas').map(propuestaNotasLimpia).filter(Boolean);
     propuestasFechasAgente=filas.filter(f=>f&&f.tipo==='fechas').map(propuestaFechasLimpia).filter(Boolean);
     propuestasRamosAgente=filas.filter(f=>f&&f.tipo==='ramos').map(propuestaRamosLimpia).filter(Boolean);
@@ -112,6 +118,14 @@ async function cargarPropuestasPautaAgente(opts){
 function filasPropuestaPauta(propuesta){
   return propuesta.evaluaciones.map(e=>`<li><b>${esc(e.nombre)}</b><span>${r2(e.peso)}%${e.casillas?` · ${e.casillas} nota${e.casillas!==1?'s':''}`:''}</span></li>`).join('');
 }
+// Las reglas de un programa, dichas en palabras, debajo de los pesos. Las que
+// el motor no calcula se muestran aparte para que no se lean como calculadas.
+function reglasPropuestaPautaHTML(propuesta){
+  if(!propuesta.programa)return '';
+  const {calculadas,noCalculadas}=textosReglasPrograma(propuesta);
+  return `${calculadas.length?`<p class="agent-proposal-help"><b>Reglas que se calcularán</b></p><ul class="agent-proposal-rules">${calculadas.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+    ${noCalculadas.length?`<p class="agent-proposal-help"><b>Reglas que GradeHub no calcula</b> (se guardan como nota del ramo)</p><ul class="agent-proposal-rules">${noCalculadas.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
+}
 function abrirPropuestasPautaAgente(){
   if(!propuestasPautaAgente.length){showToast('No tienes ponderaciones pendientes');return;}
   const tarjetas=propuestasPautaAgente.map(p=>{
@@ -121,10 +135,11 @@ function abrirPropuestasPautaAgente(){
       <div class="agent-proposal-heading"><div><b>${esc(ramo?ramo.nombre:p.ramo)}</b><span>Propuesta recibida ${esc(fechaAgente(p.createdAt,'recientemente'))}</span></div><span class="agent-proposal-total">100%</span></div>
       <p class="agent-proposal-source"><b>Fuente:</b> ${esc(p.fuente)}</p>
       <ul class="agent-proposal-list">${filasPropuestaPauta(p)}</ul>
-      ${sinRamo?`<p class="agent-proposal-warning">Este ramo ya no está en tu semestre. Puedes descartar la propuesta.</p>`:`<p class="agent-proposal-help">Revisa que calce con tu programa. Aplicarla conserva las notas que ya hayas puesto con el mismo nombre.</p>`}
+      ${reglasPropuestaPautaHTML(p)}
+      ${sinRamo?`<p class="agent-proposal-warning">Este ramo ya no está en tu semestre. Puedes descartar la propuesta.</p>`:`<p class="agent-proposal-help">Revisa que calce con tu programa. Aplicarla conserva las notas que ya hayas puesto con el mismo nombre${p.programa?' y reemplaza las reglas que el ramo tenía por estas':''}.</p>`}
       <div class="modal-btns agent-proposal-actions">
         <button type="button" class="btn-cancel" onclick="confirmarDescartarPropuestaPauta('${esc(p.id)}')">Descartar</button>
-        ${sinRamo?'':`<button type="button" class="btn-confirm" onclick="confirmarAplicarPropuestaPauta('${esc(p.id)}')">Aplicar ponderaciones</button>`}
+        ${sinRamo?'':`<button type="button" class="btn-confirm" onclick="confirmarAplicarPropuestaPauta('${esc(p.id)}')">${p.programa?'Aplicar programa':'Aplicar ponderaciones'}</button>`}
       </div>
     </article>`;
   }).join('');
@@ -146,6 +161,12 @@ function confirmarAplicarPropuestaPauta(id){
   const propuesta=propuestasPautaAgente.find(p=>p.id===id);
   const ramo=ramoDePropuestaPauta(propuesta);
   if(!propuesta||!ramo){showToast('Esta propuesta ya no está disponible',true);return;}
+  // Un programa trae sus propias reglas y reemplaza las anteriores, así que
+  // no hay una regla vieja que perder: la persona ve las nuevas en la tarjeta.
+  if(propuesta.programa){
+    showConfirm(`¿Aplicar el programa de ${ramo.nombre}?`,'Cambiarán las evaluaciones, sus porcentajes y las reglas del ramo por las de la propuesta. Las notas que ya ingresaste se conservan cuando coinciden por nombre.',()=>aplicarPropuestaPauta(id),{label:'Aplicar programa',danger:false,focusCancel:true});
+    return;
+  }
   if(propuestaConReglaQueCambia(ramo,propuesta)){
     showToast('Esta propuesta cambia una evaluación con una regla de aprobación. Revísala manualmente para no perder esa regla.',true);return;
   }
@@ -188,11 +209,13 @@ async function aplicarPropuestaPauta(id){
       return cat;
     });
     fusionarPauta(ramo,nuevas);
-    // El agente leyó ponderaciones, no reglas del programa. Al confirmar su
-    // estructura no inventamos ni reemplazamos compuertas, aportes o recuperativos.
+    // Sin reglas, el agente leyó ponderaciones: no inventamos ni reemplazamos
+    // compuertas, aportes o recuperativos. Con reglas (programa), se escriben
+    // las suyas como si la persona las hubiera puesto en el editor.
+    if(propuesta.programa)aplicarReglasPrograma(ramo,propuesta);
     ramo.pautaHuella=null;
     delete ramo.consensoRespaldos;
-    save();track('pauta_agente_confirmada',{evaluaciones:propuesta.evaluaciones.length});
+    save();track('pauta_agente_confirmada',{evaluaciones:propuesta.evaluaciones.length,programa:!!propuesta.programa});
     if(_aportePautasEnCurso)await _aportePautasEnCurso;
     const reportada=await aportarPropuestaAlCatalogo(ramo);
     if(reportada){
@@ -201,7 +224,8 @@ async function aplicarPropuestaPauta(id){
     }
     closeModal();
     if(currentRamoId===ramo.id)renderRamo();else renderHome();
-    showToast(reportada?'Ponderaciones aplicadas · también las sumamos al consenso':'Ponderaciones aplicadas · no pudimos sumarlas al consenso ahora');
+    const que=propuesta.programa?'Programa aplicado':'Ponderaciones aplicadas';
+    showToast(reportada?`${que} · también lo sumamos al consenso`:`${que} · no pudimos sumarlo al consenso ahora`);
   }catch(e){showToast('No pudimos aplicar estas ponderaciones. Intenta de nuevo.',true);}
   finally{_suspenderAportePautas=false;}
 }
