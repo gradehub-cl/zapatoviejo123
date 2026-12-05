@@ -82,7 +82,7 @@ function programaQueCalza(ramo,def){
 // caché se invalida cuando llegan las mallas diferidas.
 const _nombresMallasCoordinacion={};
 function nombresMallasCoordinacion(tenant){
-  const extra=mallasExtraDe(tenant);
+  const extra=tenant==='fen'?null:mallasExtraDe(tenant);
   const previa=_nombresMallasCoordinacion[tenant];
   if(previa&&previa.extra===extra)return previa.nombres;
   const nombres=new Set();
@@ -96,7 +96,7 @@ function nombresMallasCoordinacion(tenant){
 function coordinacionRamo(r){
   if(!r||!r.nombre)return null;
   const tenant=r.origen?.tenant||S.tenant;
-  if(!tenant)return null;
+  if(!tenant||usaMallaUchile(tenant,r.origen?r.origen.carrera:S.carrera))return null;
   const def=pautaOficialDelRamo(r.nombre,tenant);
   if(def&&!Array.isArray(def)&&typeof def.coordinado==='boolean')
     return {coordinado:def.coordinado,fuente:'programa'};
@@ -108,7 +108,7 @@ function coordinacionRamo(r){
   const nombres=nombresMallasCoordinacion(tenant);
   if(nombres.has(nombre)||(sinonimo&&nombres.has(normName(sinonimo))))return {coordinado:true,fuente:'malla'};
   // Sin las mallas diferidas no se puede afirmar que el ramo está fuera.
-  if(ARCHIVO_MALLAS[tenant]&&!mallasExtraDe(tenant))return null;
+  if(tenant!=='fen'&&ARCHIVO_MALLAS[tenant]&&!mallasExtraDe(tenant))return null;
   return {coordinado:false,fuente:'fuera-de-malla'};
 }
 function ramoNoCoordinado(r){return coordinacionRamo(r)?.coordinado===false;}
@@ -118,6 +118,6 @@ function ramoCoordinado(r){return coordinacionRamo(r)?.coordinado===true;}
 // descarga no resulta, coordinacionRamo sigue devolviendo null para los ramos
 // que no están en la malla base.
 async function asegurarMallasCoordinacion(tenant){
-  if(!tenant||!ARCHIVO_MALLAS[tenant]||mallasExtraDe(tenant))return;
+  if(!tenant||tenant==='fen'||!ARCHIVO_MALLAS[tenant]||mallasExtraDe(tenant))return;
   try{await cargarMallasUC(tenant);}catch(e){}
 }

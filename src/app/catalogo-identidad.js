@@ -114,8 +114,13 @@ function claveCatalogo(nombre,claves,tenant){
 // un dato conocido y exacto; null es "no lo tenemos". Confundirlos es lo que
 // haría que un ramo sin dato se colara al promedio con peso cero.
 const CREDITOS_POR_TENANT={uc:CREDITOS_UC,fen:CREDITOS_FEN};
-function creditosDe(nombre,tenant,preset,sigla){
+function creditosDe(nombre,tenant,preset,sigla,carrera){
   if(preset&&typeof preset.creditos==='number')return preset.creditos;
+  if(usaMallaUchile(tenant,carrera)){
+    const curso=cursoMallaUchile(nombre,tenant,carrera);
+    if(!curso||(sigla&&curso[1]&&normName(sigla)!==normName(curso[1])))return null;
+    return curso[2];
+  }
   const tabla=CREDITOS_POR_TENANT[tenant];
   if(tabla){
     const clave=claveCatalogo(nombre,Object.keys(tabla),tenant);
@@ -176,7 +181,7 @@ function sellarDatosCatalogo(r,tenant){
     const def=pautaCalzaConSigla(r.nombre,r.sigla)?(definicionPresetDelRamo(r)||datosRamoNoCoordinado(r.nombre,r.sigla,t)):null;
     // La sigla, no el ramoKey: en cuentas antiguas el ramoKey es el nombre
     // normalizado y cursoUcCompleto lo tomaba como sigla sin calzar nada.
-    const cr=creditosDe(r.nombre,t,def,r.sigla||r.origen.ramoKey);
+    const cr=creditosDe(r.nombre,t,def,r.sigla||r.origen.ramoKey,r.origen.carrera);
     if(typeof cr==='number'){r.creditos=cr;cambio=true;}
   }
   return cambio;
@@ -189,6 +194,7 @@ function siglaDeRamo(r,tenant){
   // En el onboarding la universidad todavía no está en `S`: se está eligiendo,
   // y vive en `selectedTenant`. Por eso se puede pasar explícita.
   tenant=tenant||(r.origen&&r.origen.tenant)||S.tenant;
+  if(usaMallaUchile(tenant,r.origen?.carrera))return cursoMallaUchile(r.nombre,tenant,r.origen.carrera)?.[1]||null;
   const tabla=CREDITOS_POR_TENANT[tenant];
   if(tabla){
     const clave=claveCatalogo(r.nombre,Object.keys(tabla),tenant);

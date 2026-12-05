@@ -80,7 +80,10 @@ chk('UAndes aparece al elegir universidad', run('tenantsVisibles().some(([codigo
 // Las de registro básico también se ofrecen en la web (Martín, 2026-11-26),
 // con el mismo buscador que en la app.
 chk('la USACH se ofrece también fuera de la app', run('tenantsVisibles().some(([codigo])=>codigo==="usach")'));
-chk('buscar «santiago» deja solo la USACH', run('tenantsVisibles(null,"santiago").map(([codigo])=>codigo).join()')==='usach');
+chk('buscar «santiago» deja solo la USACH, más la salida «Otra institución»', run('tenantsVisibles(null,"santiago").map(([codigo])=>codigo).join()')==='usach,otra');
+chk('una institución que no está deja la salida y nada más', run('tenantsVisibles(null,"harvard").map(([codigo])=>codigo).join()')==='otra');
+chk('«Otra institución» va al final de la lista completa', run('tenantsVisibles(null,"").map(([codigo])=>codigo).pop()')==='otra');
+chk('Duoc se encuentra por su nombre corto', run('tenantsVisibles(null,"duoc").map(([codigo])=>codigo).join()')==='duoc,otra');
 run('selectedTenant="uandes"'); run('selectedCarrera="ING-UA"');
 run('selectedCarreraNombre="Ingeniería Civil"'); run('selectedSem=1'); run('obRamos=[]'); run('obManualOpen=false');
 const introUandes=run('obCoursePickerIntro([])');
