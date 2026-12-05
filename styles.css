@@ -7099,6 +7099,71 @@ html.app-nativa .grupo-celdas.amigo-lista-personas>li:has(.amigo-fila){padding:0
 html.app-nativa .grupo-ficha .grupo-salir{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--celda-agrupada);text-align:left;}
 html.app-nativa .grupo-ficha .grupo-salir .ic{flex:none;}
 
+/* Amigos según la maqueta #1428: Grupos y Tus amigos como control segmentado
+   (HIG: Segmented controls), Solicitudes con su número (HIG: Badges) y un
+   buscador junto a la acción de crear (HIG: Search fields). */
+html.app-nativa .amigos-barra{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px;border-bottom:1px solid var(--border);}
+html.app-nativa .amigos-pestanas{display:flex;gap:20px;min-width:0;}
+html.app-nativa .amigos-pestana{position:relative;min-height:44px;padding:8px 2px 10px;border:0;background:none;color:var(--fg2);font:600 1rem var(--font-ui);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-pestana[aria-selected="true"]{color:var(--fg);font-weight:700;}
+html.app-nativa .amigos-pestana[aria-selected="true"]::after{content:'';position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
+html.app-nativa .amigos-pestana:focus-visible,html.app-nativa .amigos-solicitudes-boton:focus-visible,html.app-nativa .amigos-crear:focus-visible,html.app-nativa .amigos-volver:focus-visible,html.app-nativa .grupo-ajustes:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+html.app-nativa .amigos-barra-titulo{margin:0;padding:8px 0 10px;font-size:1rem;font-weight:700;color:var(--fg);}
+html.app-nativa .amigos-solicitudes-boton{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:2px;padding:0 4px;border:0;background:none;color:var(--fg2);font:600 .9375rem var(--font-ui);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-solicitudes-boton .ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+html.app-nativa .amigos-solicitudes-boton:active{opacity:.6;}
+html.app-nativa .amigos-cuenta{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;}
+html.app-nativa .amigos-panel{padding-top:16px;}
+html.app-nativa :is(.amigos-panel,.amigos-solicitudes) ul.grupo-celdas{list-style:none;}
+html.app-nativa .amigos-barra:first-child{margin-top:0;}
+html.app-nativa .amigos-herramientas{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+html.app-nativa .amigos-filtro{flex:1;min-width:0;gap:8px;color:var(--fg2);}
+html.app-nativa .amigos-filtro .ic{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}
+html.app-nativa .amigos-filtro input[type=search]::placeholder{color:var(--fg2);opacity:1;}
+html.app-nativa .amigos-filtro .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+html.app-nativa .amigos-crear{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:48px;min-width:44px;padding:0 14px;border:1px solid var(--primary);border-radius:8px;background:var(--card);color:var(--primary);font:650 .9375rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-crear .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+html.app-nativa .amigos-crear:active{background:var(--primary-light);}
+html.app-nativa .amigos-panel .amigos-historias{margin-top:0;margin-bottom:14px;}
+html.app-nativa .amigos-panel .amigos-aviso{margin:0 0 14px;}
+html.app-nativa .amigos-panel .amigos-vacio{margin-top:8px;}
+html.app-nativa .amigos-sin-resultados{text-align:center;padding:12px 0;}
+html.app-nativa .amigos-lista-amigos .amigo-fila{min-height:64px;}
+html.app-nativa .amigo-texto small.amigo-turno-linea,html.app-nativa .grupo-celdas .amigo-texto small.amigo-turno-linea{color:var(--primary);font-weight:600;}
+html.app-nativa .grupo-celdas .amigo-chip.perfecto{color:var(--primary);}
+
+/* Solicitudes a pantalla completa (HIG: Navigation bars, título grande). */
+html.app-nativa #screen-amigos:has(.amigos-solicitudes)>.topbar{display:none;}
+html.app-nativa .amigos-vista-barra{display:flex;align-items:center;min-height:44px;margin:4px 0 0 -10px;}
+html.app-nativa .amigos-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;border:0;background:none;color:var(--primary);font:600 1rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-volver .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+html.app-nativa .amigos-volver:active{opacity:.6;}
+html.app-nativa .amigos-vista-titulo{margin:4px 0 16px;font-size:2rem;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:var(--fg);}
+html.app-nativa .amigos-vista-titulo:focus{outline:none;}
+html.app-nativa .amigos-solicitudes-seccion{margin-bottom:22px;}
+html.app-nativa .amigos-solicitudes-seccion h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:1.0625rem;font-weight:700;color:var(--fg);}
+html.app-nativa .amigos-solicitud-fila{flex-wrap:wrap;row-gap:8px;}
+html.app-nativa .amigos-solicitud-fila .amigo-texto{flex:1 1 calc(100% - 56px);}
+html.app-nativa .amigos-solicitud-fila .amigo-acciones{flex:1 1 100%;justify-content:flex-end;}
+html.app-nativa .amigos-solicitud-fila .amigo-boton{min-height:44px;padding:0 16px;}
+
+/* Grupo: título grande y un botón «Ajustes» con las caras del grupo. */
+html.app-nativa .grupo-barra .grupo-atras{width:auto;}
+html.app-nativa .grupo-encabezado{display:flex;align-items:flex-start;gap:12px;padding:6px 1rem 4px;}
+html.app-nativa .grupo-encabezado .grupo-rotulo{flex:1;min-width:0;}
+html.app-nativa .grupo-encabezado h1{margin:0;font-size:1.875rem;font-weight:750;letter-spacing:-.03em;line-height:1.12;color:var(--fg);overflow-wrap:anywhere;}
+html.app-nativa .grupo-encabezado h1:focus{outline:none;}
+html.app-nativa .grupo-encabezado p{margin:4px 0 0;font-size:.875rem;line-height:1.35;color:var(--fg2);}
+html.app-nativa .grupo-ajustes{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:64px;padding:6px 8px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .grupo-ajustes:active{background:var(--primary-light);}
+html.app-nativa .grupo-ajustes:disabled{opacity:.5;cursor:default;}
+html.app-nativa .grupo-ajustes .amigo-avatar{width:34px;height:34px;font-size:.8125rem;}
+html.app-nativa .grupo-ajustes-rotulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+
+/* Ficha de una persona: el nombre arriba y, primero, si pueden hacer turno. */
+html.app-nativa .amigos-ficha-nombre{margin:0 0 12px;text-align:left;font-size:1.5rem;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;}
+html.app-nativa .amigo-turno-bloque{margin:4px 0 12px;}
+
 html.app-nativa .amigos-grupo-form fieldset{min-width:0;}
 html.app-nativa .amigos-grupo-form .amigos-elegir-lista{max-height:none;overflow:visible;}
 html.app-nativa .grupo-celdas .amigos-elegir{min-height:56px;}
