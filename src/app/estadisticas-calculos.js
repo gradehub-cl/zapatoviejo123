@@ -80,9 +80,9 @@ function ramoConPendientesEn(ramo,valor){
 // Devuelve null cuando no hay nada que proyectar: sin ramos, o con todo rendido
 // (ahí el promedio ya no es un rango, es un número y se muestra como tal).
 function proyeccionSemestre(ramos){
-  const lista=(ramos||[]).filter(r=>(r.categorias||[]).length);
+  const lista=(ramos||[]).filter(r=>notaRegistradaRamo(r)!==null||(r.categorias||[]).length);
   if(!lista.length)return null;
-  const pendientes=lista.some(r=>categoriasVigentes(r).some(c=>{
+  const pendientes=lista.some(r=>notaRegistradaRamo(r)===null&&categoriasVigentes(r).some(c=>{
     const objetivo=Number.isInteger(c.slots)&&c.slots>1?c.slots:1;
     return (c.notas||[]).filter(n=>n.valor!==null&&n.valor!==undefined).length<objetivo;
   }));

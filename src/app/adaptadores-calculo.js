@@ -135,6 +135,11 @@ const calculoRamo=gh_crearCalculoRamo({
   tenant:()=>S.tenant,
 });
 var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,estadoParaNotaNecesaria,notaNecesaria}=calculoRamo;
+const {notaRegistradaRamo,promedioCalculadoRamo}=calculoRamo;
+function fmtNotaRamo(r,v){
+  const oficial=notaRegistradaRamo(r);
+  return oficial===null?fmtPromedio(v):oficial.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2,useGrouping:false});
+}
 // Una compuerta es una excepción explícita al promedio: puede reprobar aunque
 // la nota final redondeada llegue a 4,0. Estos helpers mantienen esa excepción
 // visible sin contaminar el redondeo normal de todos los demás ramos.
@@ -152,6 +157,8 @@ function textoCompuertaActiva(g){
 // el ramo al borde aunque el laboratorio suba el promedio combinado.
 const RANGO_NIVEL={bad:0,warn:1,good:2,neutral:3};
 function nivelRamo(r,n){
+  const oficial=notaRegistradaRamo(r);
+  if(oficial!==null)return nivelNota(oficial,true);
   if(gatesActivas(r).length)return 'bad';
   const nivel=nivelNota(n),partes=r&&r.aporta?partesDelVinculo(r):null;
   if(nivel!=='good'||!partes||partes.propio.valor===null||partes.externo.valor===null)return nivel;
@@ -161,6 +168,8 @@ function notaAprobadaRamo(r,n){const nivel=nivelRamo(r,n);return nivel==='warn'|
 function colorClassRamo(r,n){return nivelRamo(r,n);}
 // El color sigue al nivel: un 5,0 combinado con la cátedra al borde no se pinta verde.
 function getColorRamo(r,n){
+  const oficial=notaRegistradaRamo(r);
+  if(oficial!==null)return getColor(oficial,true);
   if(gatesActivas(r).length)return getColor(3.9);
   return nivelRamo(r,n)==='warn'&&nivelNota(n)==='good'?getColor(4.9):getColor(n);
 }

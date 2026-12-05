@@ -115,7 +115,7 @@ function simGlobalClear(ramoId){
 // el mecanismo que `ramoAvg` ya respeta, y el resto lo resuelve `gpa`.
 function simGlobalAvg(){
   const proyectado=S.ramos.map(r=>
-    simGlobalState[r.id]!==undefined?{...r,avgOverride:simGlobalState[r.id]}:r);
+    simGlobalState[r.id]!==undefined?{...r,notaOficial:undefined,avgOverride:simGlobalState[r.id]}:r);
   return gpa(proyectado);
 }
 
@@ -158,7 +158,7 @@ function renderSimGlobalList(){
     const isHyp=hyp!==undefined;
     const prog=ramoProgress(r);
     const metaLeft=realAvg!==null
-      ? `Actual ${fmtPromedio(realAvg)} · ${prog.pct}% evaluado`
+      ? `Actual ${fmtNotaRamo(r,realAvg)} · ${prog.pct}% evaluado`
       : (r.categorias.length?'Sin notas aún':'Sin evaluaciones');
     const id=esc(r.id);
     const val=shown!==null?notaDeEscala(shown):'';

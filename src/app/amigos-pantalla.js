@@ -686,7 +686,7 @@ function resumenNotasAmigos(ramos){
   return (ramos||[]).map(r=>{
     const sigla=String((typeof siglaDeRamo==='function'?siglaDeRamo(r):r&&r.sigla)||'').trim();
     if(!/^[A-Za-z0-9 _.-]{2,20}$/.test(sigla))return null;
-    const avg=ramoAvg(r),prom=notaFinalOficial(avg);
+    const avg=ramoAvg(r),prom=calculoRamo.notaFinalOficial(avg,r);
     return {sigla:sigla.toUpperCase(),nombre:String(r.nombre||'').slice(0,80),promedio:prom,avance:ramoProgress(r).pct,nivel:prom===null?'neutral':nivelRamo(r,avg)};
   }).filter(Boolean).slice(0,30);
 }

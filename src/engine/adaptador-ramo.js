@@ -9,6 +9,7 @@ function gh_crearCalculoRamo(deps){
   const definicionPresetDelRamo=deps.definicionPresetDelRamo;
   // La universidad de la cuenta. Sin ella, la regla común.
   const reglasNota=()=>gh_reglasNota(typeof deps.tenant==='function'?deps.tenant():null);
+  const notaRegistradaRamo=r=>gh_notaRegistradaRamo(r,reglasNota());
   const S={get ramos(){return deps.ramos();}};
 
   // `pesosCasillas` (opcional) dice cuánto pesa cada casilla frente a las
@@ -232,7 +233,7 @@ function gh_crearCalculoRamo(deps){
     const notaExamen=examen?avgPond(examen.notas):null;
     if(notaExamen===null)return {aviso:false,regla};
     if(regla.requiereTodas===true&&!ramoCompletamenteEvaluado(ramo))return {aviso:false,regla};
-    const final=gh_notaOficial(ramoAvg(ramo),reglasNota());
+    const final=gh_notaOficial(promedioCalculadoRamo(ramo,undefined,undefined,true),reglasNota());
     if(final===null)return {aviso:false,regla};
     const promedioPonderado=Number.isFinite(regla.promedioPonderadoMin)
       ?calculoRamoConCompuertas(ramo).res.raw:null;
@@ -323,7 +324,7 @@ function gh_crearCalculoRamo(deps){
       const res=calculateFinalGrade(arbol,notasEvaluadas);
       // Los pesos efectivos solo viven en la copia de cálculo; jamás en las notas.
       Object.entries(res.weightOverrides).forEach(([id,extra])=>{const node=arbol.children.find(n=>n.id===id);if(node)node.weight=extra.weight;});
-      let v=ausencias&&ausencias.bloqueadas&&ausencias.bloqueadas.length?null:res.raw,limitadoPorCompuerta=false;
+      let v=ausencias&&ausencias.bloqueadas&&ausencias.bloqueadas.length?null:res.raw,limitadoPorCompuerta=false,tope=Infinity;
       // El núcleo pondera las casillas conocidas por su fracción rendida.
       // No se recalcula una segunda media que pierda descartes o beneficios.
       if(v!==null){
@@ -348,10 +349,11 @@ function gh_crearCalculoRamo(deps){
           }
         }
         if(reemplazos.length)v=Math.min(...reemplazos);
-        if(topes.length)v=Math.min(v,...topes);
+        tope=Math.min(...topes,...reemplazos);
+        v=Math.min(v,tope);
         limitadoPorCompuerta=v!==inicial;
       }
-      return {res,valor:v,limitadoPorCompuerta,estructura:arbol,notas:notasEvaluadas,ausencias};
+      return {res,valor:v,tope,limitadoPorCompuerta,estructura:arbol,notas:notasEvaluadas,ausencias};
     }
     const elegidas=gh_reemplazosOptativos(estructura,notas,r.reemplazosOptativos,calcular,gradesOf(r));
     return {...calcular(elegidas.notas),reemplazosOptativosAplicados:elegidas.aplicados};
@@ -411,13 +413,28 @@ function gh_crearCalculoRamo(deps){
     return (base.estructura.children||[]).filter(c=>(Number(c.weight)||0)>0).map(c=>({id:c.id,nombre:c.name,peso:Number(c.weight)||0,valor:valores.get(c.id)}));
   }
   function ramoAvg(r,visitados,ramosContexto){
+    return notaRegistradaRamo(r)??promedioCalculadoRamo(r,visitados,ramosContexto);
+  }
+  function redondearPromedioCalculado(promedio,reglas,tope=Infinity){
+    const nota=gh_notaOficial(promedio,reglas);
+    if(nota===null||reglas.rounding.modo!=='arriba'||!Number.isFinite(tope))return nota;
+    // Si la nota subiera por sobre un tope, la última décima válida es la inferior.
+    return Math.min(nota,gh_notaOficial(tope,{rounding:{decimals:1,modo:'truncar'}}));
+  }
+  function promedioCalculadoRamo(r,visitados,ramosContexto,exacto=false){
     // Las correcciones manuales solo viven en un ramo archivado. Si falta la
     // caché del semestre, siguen siendo el resultado que la persona confirmó.
     if(r&&typeof r.avgOverride==='number'&&Number.isFinite(r.avgOverride))return r.avgOverride;
     const base=calculoRamoConCompuertas(r);
     const recuperativo=estadoRecuperativo(r,base);
     const v=recuperativo?recuperativo.valor:base.valor;
-    return combinarConRamoVinculado(r,v,visitados,ramosContexto);
+    const promedio=combinarConRamoVinculado(r,v,visitados,ramosContexto);
+    const modo=gh_modoRedondeoFinal(r);
+    if(exacto||!modo||promedio===null)return promedio;
+    const reglas=gh_reglasNotaFinal(r,reglasNota());
+    const minimoVinculo=r.aporta?.min;
+    const limitadoPorVinculo=Number.isFinite(minimoVinculo)&&!gh_cumpleMinimo(promedio,minimoVinculo)&&ramoVinculado(r,ramosContexto);
+    return redondearPromedioCalculado(promedio,reglas,limitadoPorVinculo?Math.min(base.tope,promedio):base.tope);
   }
   function referenciaRamoVinculado(r){
     if(!r?.aporta?.ramo)return null;
@@ -450,13 +467,14 @@ function gh_crearCalculoRamo(deps){
     vistos.add(r.id);
     const otro=ramoVinculado(r,ramosContexto);
     if(!otro)return propio;
-    const externo=ramoAvg(otro,vistos,ramosContexto);
+    const notaRegistrada=notaRegistradaRamo(otro);
+    const externo=notaRegistrada??promedioCalculadoRamo(otro,vistos,ramosContexto,true);
     if(externo===null)return propio;
     const p=(link.peso||0)/100;
     let v=propio*(1-p)+externo*p;
     const pesos=pesosRendidosVinculo(r,calculoRamoConCompuertas(r),calculoRamoConCompuertas(otro));
-    if(pesos&&pesos.propio+pesos.externo>0)v=(propio*pesos.propio+externo*pesos.externo)/(pesos.propio+pesos.externo);
-    if(typeof link.min==='number'&&(!gh_cumpleMinimo(propio,link.min)||!gh_cumpleMinimo(externo,link.min)))v=Math.min(propio,externo);
+    if(notaRegistrada===null&&pesos&&pesos.propio+pesos.externo>0)v=(propio*pesos.propio+externo*pesos.externo)/(pesos.propio+pesos.externo);
+    if(typeof link.min==='number'&&(!gh_cumpleMinimo(propio,link.min)||(notaRegistrada===null?!gh_cumpleMinimo(externo,link.min):externo<link.min)))v=Math.min(propio,externo);
     return v;
   }
   function gatesActivas(r){
@@ -523,7 +541,7 @@ function gh_crearCalculoRamo(deps){
   function partesDelVinculo(r,ramosContexto){
     const link=r&&r.aporta;
     if(!link||!link.ramo||!link.peso)return null;
-    if(typeof r.avgOverride==='number'&&Number.isFinite(r.avgOverride))return null;
+    if(notaRegistradaRamo(r)!==null||Number.isFinite(r.avgOverride))return null;
     const min=typeof link.min==='number'?link.min:reglasNota().passing_grade;
     const base=calculoRamoConCompuertas(r);
     const recuperativo=estadoRecuperativo(r,base);
@@ -531,7 +549,7 @@ function gh_crearCalculoRamo(deps){
     return {
       min,
       propio:{valor:recuperativo?recuperativo.valor:base.valor,necesaria:notaNecesaria(r,min,{soloPropio:true})},
-      externo:{ramo:otro,valor:otro?ramoAvg(otro,new Set([r.id]),ramosContexto):null},
+      externo:{ramo:otro,valor:otro?(notaRegistradaRamo(otro)??promedioCalculadoRamo(otro,new Set([r.id]),ramosContexto,true)):null},
     };
   }
   // Lo mínimo que hay que sacar en cada evaluación pendiente para que ninguna
@@ -552,7 +570,8 @@ function gh_crearCalculoRamo(deps){
     if(!compuertas.length)return null;
     const pendientes=calculateFinalGrade(raiz,notas).emptyLeaves;
     if(!pendientes.length)return null;
-    const meta=gh_meta(raiz),borde=gh_bordeOficial(objetivo,meta);
+    const meta=gh_meta(raiz);
+    const borde=meta.rounding?.modo==='arriba'?objetivo:gh_bordeOficial(objetivo,meta);
     const escalaMin=meta?.grade_scale?.min??1,escalaMax=meta?.grade_scale?.max??7;
     const nodos=new Map((raiz.children||[]).map(n=>[n.id.slice('propio:'.length),n]));
     const tope=x=>{
@@ -629,7 +648,9 @@ function gh_crearCalculoRamo(deps){
     return typeof v==='number'&&Number.isFinite(v)?Math.round(v*1e9)/1e9:v;
   }
   function notaNecesariaSinLimpiar(ramo,meta,opciones){
+    if(notaRegistradaRamo(ramo)!==null)return null;
     const objetivo=Number.isFinite(meta)?meta:reglasNota().passing_grade;
+    const reglasFinal=gh_reglasNotaFinal(ramo,reglasNota());
     if(definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima'&&ramoCompletamenteEvaluado(ramo))return null;
     const baseInicial=calculoRamoConCompuertas(ramo);
     if(baseInicial.ausencias&&baseInicial.ausencias.bloqueadas&&baseInicial.ausencias.bloqueadas.length)return null;
@@ -654,7 +675,6 @@ function gh_crearCalculoRamo(deps){
         });
       });
       if(!pendientes.length)return null;
-      const borde=gh_bordeOficial(objetivo,gh_meta(baseInicial.estructura));
       const proyectar=nota=>{
         const copia={...ramo,categorias:ramo.categorias.map(c=>({...c,notas:(c.notas||[]).slice()}))};
         pendientes.forEach(({catId,hoja})=>{
@@ -664,17 +684,21 @@ function gh_crearCalculoRamo(deps){
           if(i>=0)c.notas[i]={...c.notas[i],valor:nota};
           else c.notas.push({id:hoja.id,nombre:hoja.name,valor:nota,peso:1,slot:hoja.slot});
         });
-        const normal=calculoRamoConCompuertas(copia).valor;
+        const final=c=>{
+          const {valor,tope}=calculoRamoConCompuertas(c);
+          return redondearPromedioCalculado(valor,reglasFinal,tope);
+        };
+        const normal=final(copia);
         const ex=estadoEximicion(ramo);
         if(ex?.regla.notaExamen==='maxima'&&ex.razon!=='examen_rendido'){
           const sinExamen={...copia,categorias:copia.categorias.map(c=>ex.examenIds.includes(c.id)?ramo.categorias.find(x=>x.id===c.id):c)};
-          if(estadoEximicion(sinExamen)?.activa){const exento=calculoRamoConCompuertas(sinExamen).valor;return normal===null?exento:Math.max(normal,exento);}
+          if(estadoEximicion(sinExamen)?.activa){const exento=final(sinExamen);return normal===null?exento:Math.max(normal,exento);}
         }
         return normal;
       };
       const minimo=gh_meta(baseInicial.estructura)?.grade_scale?.min??1;
       const maximo=gh_meta(baseInicial.estructura)?.grade_scale?.max??7;
-      const alcanza=x=>{const v=proyectar(x);return v!==null&&v+1e-9>=borde;};
+      const alcanza=x=>{const v=proyectar(x);return v!==null&&v>=objetivo;};
       if(alcanza(minimo))return minimo;
       let alto=maximo;
       while(!alcanza(alto)){if(alto>=64)return maximo+1;alto*=2;}
@@ -727,20 +751,22 @@ function gh_crearCalculoRamo(deps){
     }
     const propio=preparar(ramo,'propio:');
     if(!propio.children.some(c=>c.weight>0))return null;
-    let estructura=propio;
+    let estructura={...propio,__meta:reglasFinal};
     const link=ramo.aporta;
     const resolver=(est,meta)=>solveForTarget(est,notas,meta,{}, {precision:null,extrapolate:true}).requiredAverage;
     // Las compuertas son del ramo propio: pesan igual con o sin vinculado.
-    const porCompuertas=exigenciaDeCompuertas(ramo,propio,notas,objetivo,baseInicial);
+    const porCompuertas=exigenciaDeCompuertas(ramo,estructura,notas,objetivo,baseInicial);
     const conCompuertas=v=>v===null||porCompuertas===null?v:Math.max(v,porCompuertas);
-    if(opciones&&opciones.soloPropio)return conCompuertas(resolver(propio,objetivo));
+    if(opciones&&opciones.soloPropio)return conCompuertas(resolver(ramo.aporta?propio:estructura,objetivo));
     if(link&&link.peso){
       const p=link.peso/100;
       const otro=ramoVinculado(ramo);
-      const externo=otro?preparar(otro,'externo:'):{id:'externo',name:link.ramo,type:'leaf'};
+      const notaExterna=notaRegistradaRamo(otro);
+      const externo=otro&&notaExterna===null?preparar(otro,'externo:'):{id:'externo',name:link.ramo,type:'leaf'};
+      if(notaExterna!==null)notas.externo=notaExterna;
       // El bonus de la nota final es del ramo propio: va en su nodo, no otra
       // vez en el que lo combina con el vinculado.
-      estructura={...propio,bonus:undefined,redondearGrupo:undefined,children:[{...propio,id:'propio',weight:1-p},{...externo,id:'externo',weight:p}]};
+      estructura={...estructura,bonus:undefined,redondearGrupo:undefined,children:[{...propio,id:'propio',weight:1-p},{...externo,id:'externo',weight:p}]};
 
       // El promedio ponderado NO basta cuando el vínculo declara un mínimo.
       //
@@ -756,11 +782,12 @@ function gh_crearCalculoRamo(deps){
       // Es el peor error posible en la pregunta que la app existe para
       // responder: no avisa de más, deja reprobar diciendo que vas bien.
       if(typeof link.min==='number'){
+        if(notaExterna!==null&&notaExterna<link.min)return reglasFinal.grade_scale.max+1;
         // Si el laboratorio ya cerró bajo el mínimo, no hay nota propia que
         // alcance: la final será la suya. Se devuelve fuera de escala para que
         // la interfaz diga "ya no es posible" en vez de pedir un número.
         if(otro&&ramoCompletamenteEvaluado(otro)){
-          const suyo=ramoAvg(otro);
+          const suyo=promedioCalculadoRamo(otro,undefined,undefined,true);
           if(typeof suyo==='number'&&!gh_cumpleMinimo(suyo,link.min))return (gh_meta(estructura)?.grade_scale?.max??7)+1;
         }
         // Lo mismo si la parte propia ya no tiene nada pendiente y quedó bajo
@@ -768,7 +795,7 @@ function gh_crearCalculoRamo(deps){
         const escalaMax=gh_meta(estructura)?.grade_scale?.max??7;
         if(!gh_hasPendingLeaf(propio,notas)&&typeof baseInicial.valor==='number'&&!gh_cumpleMinimo(baseInicial.valor,link.min))return escalaMax+1;
         if(otro&&!gh_hasPendingLeaf(externo,notas)){
-          const suyo=ramoAvg(otro);
+          const suyo=promedioCalculadoRamo(otro,undefined,undefined,true);
           if(typeof suyo==='number'&&!gh_cumpleMinimo(suyo,link.min))return escalaMax+1;
         }
         const ponderado=resolver(estructura,objetivo);
@@ -778,7 +805,7 @@ function gh_crearCalculoRamo(deps){
         // falta, y si con ella queda bajo el mínimo la final es la suya. Sin
         // esto, con el lab en 1,5 y 3,0 pendiente decía 4,1 y con 4,1 en todo
         // el lab quedaba en 3,8 y se reprobaba.
-        const porElOtro=otro?resolver(externo,link.min):null;
+        const porElOtro=otro&&notaExterna===null?resolver(externo,link.min):null;
         const exigencias=[ponderado,porSuCuenta,porElOtro].filter(v=>v!==null);
         return exigencias.length?conCompuertas(Math.max(...exigencias)):conCompuertas(null);
       }
@@ -788,7 +815,7 @@ function gh_crearCalculoRamo(deps){
     // diciendo cuál está incumplida hoy.
     return conCompuertas(resolver(estructura,objetivo));
   }
-  return {notaFinalOficial:valor=>gh_notaOficial(valor,reglasNota()),reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria};
+  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota()),notaRegistradaRamo,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={gh_crearCalculoRamo,gh_reglasNota,gh_notaOficial,gh_cumpleCompuerta,gh_bonusActivos,gh_notaDesdePuntaje,gh_tablaPuntaje};

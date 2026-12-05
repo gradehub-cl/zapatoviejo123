@@ -18,6 +18,18 @@ function elegirExigenciaRamo(valor){
   if(caja)caja.innerHTML=exigenciaOpcionesHTML(e,{id:'m-ramo-exig-otra',elegir:'elegirExigenciaRamo(',etiqueta:'Exigencia de las pruebas',titulo:false});
   if(ayuda){ayuda.textContent='Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50 %.';ayuda.classList.remove('error');}
 }
+function camposNotaFinalRamo(r){
+  if(esCuentaProfesor())return '';
+  const modo=gh_modoRedondeoFinal(r)||'',oficial=notaRegistradaRamo(r);
+  const opciones=[['','Según mi universidad'],['normal','Normal'],['arriba','Hacia arriba'],['truncar','Truncar']];
+  return `<label class="modal-label" for="m-ramo-redondeo">Redondeo de la nota final</label>
+    <div class="modal-input"><select id="m-ramo-redondeo" aria-describedby="m-ramo-redondeo-ayuda" style="min-height:44px;width:100%;padding:10px 13px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:10px">${opciones.map(([v,n])=>`<option value="${v}"${v===modo?' selected':''}>${n}</option>`).join('')}</select></div>
+    <p class="exigencia-ayuda" id="m-ramo-redondeo-ayuda">Se aplica a la décima de la nota final del ramo.</p>
+    <label class="modal-label" for="m-ramo-nota-oficial">Nota final oficial (opcional)</label>
+    <div class="modal-input"><input type="text" id="m-ramo-nota-oficial" inputmode="decimal" maxlength="6" value="${oficial===null?'':fmtNotaRamo(r,oficial)}" placeholder="${esc(ejemploNotaEntrada(S.tenant))}" autocomplete="off" aria-describedby="m-ramo-nota-oficial-ayuda m-ramo-nota-oficial-error"/></div>
+    <p class="exigencia-ayuda" id="m-ramo-nota-oficial-ayuda">Anota la nota publicada. Deja el campo vacío para usar la calculada.</p>
+    <p class="exigencia-ayuda error" id="m-ramo-nota-oficial-error" role="alert" hidden></p>`;
+}
 function openEditRamoModal(){
   const r=S.ramos.find(x=>x.id===currentRamoId);
   editRamoError='';
@@ -34,6 +46,7 @@ function openEditRamoModal(){
     <label class="modal-label" for="m-ramo-seccion">Sección</label>
     <div class="modal-input"><input type="text" inputmode="numeric" id="m-ramo-seccion" value="${r.seccion!=null?r.seccion:''}" placeholder="Ej: 3" maxlength="3" autocomplete="off" aria-describedby="m-ramo-seccion-error"/></div>
     <p id="m-ramo-seccion-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
+    ${camposNotaFinalRamo(r)}
     ${exigenciaRamoEditorHTML()}
     <span class="modal-label">Profesor</span>
     <button type="button" class="editar-profe" id="editar-profe"><span>Sin profesor<small>Sin calificar</small></span></button>
@@ -62,6 +75,9 @@ function openEditRamoModal(){
   document.getElementById('m-ramo-seccion').addEventListener('input',()=>limpiarErrorCampo('m-ramo-seccion','m-ramo-seccion-error'));
   document.getElementById('m-ramo-faltas-limite').addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditRamo();});
   document.getElementById('m-ramo-faltas-limite').addEventListener('input',()=>limpiarErrorCampo('m-ramo-faltas-limite','m-ramo-faltas-error'));
+  const oficial=document.getElementById('m-ramo-nota-oficial');
+  oficial?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditRamo();});
+  oficial?.addEventListener('input',()=>limpiarErrorCampo('m-ramo-nota-oficial','m-ramo-nota-oficial-error'));
 }
 function confirmEditRamo(){
   const input=document.getElementById('m-ramo-name');
@@ -74,7 +90,25 @@ function confirmEditRamo(){
   const conFaltas=!!(document.getElementById('m-ramo-faltas')||{}).checked;
   const limiteFaltas=conFaltas?parseLimiteFaltas((document.getElementById('m-ramo-faltas-limite')||{}).value):null;
   if(limiteFaltas===undefined){mostrarErrorCampo('m-ramo-faltas-limite','m-ramo-faltas-error',`El máximo es un número entre 1 y ${FALTAS_MAX}. Déjalo vacío si no lo sabes.`);return false;}
+  const editarNotaFinal=!esCuentaProfesor();
+  const campoOficial=editarNotaFinal?document.getElementById('m-ramo-nota-oficial'):null;
+  const textoOficial=campoOficial?.value.trim();
+  const notaOficial=textoOficial?notaSemestreAnterior(textoOficial):null;
+  if(textoOficial&&!notaPortalValida(notaOficial)){
+    mostrarErrorCampo('m-ramo-nota-oficial','m-ramo-nota-oficial-error',`Escribe una nota ${rangoNotasTexto()} o deja el campo vacío.`);
+    return false;
+  }
   const r=S.ramos.find(x=>x.id===currentRamoId);
+  if(!r)return false;
+  const redondeo=editarNotaFinal?document.getElementById('m-ramo-redondeo'):null;
+  const opcion=redondeo?.selectedOptions?.[0];
+  if(opcion&&!opcion.defaultSelected){
+    const modo=gh_modoRedondeoFinal({redondeoFinal:redondeo.value});
+    if(modo)r.redondeoFinal=modo;else delete r.redondeoFinal;
+  }
+  if(typeof campoOficial?.defaultValue==='string'&&textoOficial!==campoOficial.defaultValue.trim()){
+    if(notaOficial===null)delete r.notaOficial;else r.notaOficial=notaOficial;
+  }
   guardarExclusionPromedio(r,'m-ramo-promedio');
   r.nombre=name;r.color=modalColor;
   r.creditos=parseCreditos((document.getElementById('m-ramo-creditos')||{}).value);

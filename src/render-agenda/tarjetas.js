@@ -29,9 +29,9 @@ function razonDestacadaAgenda(e,conAlerta=false){
   if(e.necesita!==null&&e.necesita>escalaNotas().max+0.05)return 'Con lo pendiente ya no alcanza para aprobar el ramo.';
   if(e.necesita!==null&&notaEnEscalaComun(e.necesita)>5.0)return `Necesitas ${nfNecesaria(e.necesita)} en lo pendiente para aprobar.`;
   // Desde que hoy y mañana entran a las prioridades, "con tiempo" ya no aplica.
-  if(e.avg!==null&&!notaAprobadaRamo(e.ramo,e.avg))return e.dias>=0&&e.dias<=1
-    ?`Vas ${fmtPromedio(e.avg)} en el ramo y es ${e.dias===0?'hoy':'mañana'}: repasa lo esencial.`
-    :`Vas ${fmtPromedio(e.avg)} en el ramo: conviene prepararla con tiempo.`;
+  if(e.avg!==null&&notaRegistradaRamo(e.ramo)===null&&!notaAprobadaRamo(e.ramo,e.avg))return e.dias>=0&&e.dias<=1
+    ?`Vas ${fmtNotaRamo(e.ramo,e.avg)} en el ramo y es ${e.dias===0?'hoy':'mañana'}: repasa lo esencial.`
+    :`Vas ${fmtNotaRamo(e.ramo,e.avg)} en el ramo: conviene prepararla con tiempo.`;
   const peso=pesoEventoAgenda(e);
   if(peso!==null&&peso>=30)return `Define ${r2(peso)}% del ramo.`;
   return focoAgendaCopy(e);
