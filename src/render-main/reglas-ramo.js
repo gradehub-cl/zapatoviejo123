@@ -64,7 +64,8 @@ function modeloReglasRamo(r){
     agregar(g.nombre||'Evaluaciones bajo el mínimo',`Si ${g.cantidad} o más de ${nombres.join(', ')} quedan bajo ${numeroRegla(g.min)}, repruebas aunque el promedio apruebe: la final queda en ${numeroRegla(g.cap)}.${activa?` Hoy tienes ${activa.resumen}.`:''}`,
       typeof g.ayuda==='string'?[g.ayuda]:[],fuente);
   });
-  if((r.gates||[]).some(g=>g.type==='redondeo_parcial'))agregar('Redondeo','Cada nota parcial y la nota de presentación se calculan con dos decimales; la nota final, con uno.',[],fuente);
+  const parcial=(r.gates||[]).find(g=>g.type==='redondeo_parcial');
+  if(parcial)agregar('Redondeo',`Cada nota parcial y la nota de presentación se calculan con ${parcial.decimales===2?'dos':parcial.decimales} decimales; la nota final, con uno.`,[],fuente);
   (r.categorias||[]).filter(c=>c.puntosCasilla&&Number.isInteger(c.slots)&&c.slots>c.puntosCasilla.descontar).forEach(c=>{
     const p=c.puntosCasilla,div=c.slots-p.descontar;
     agregar(c.nombre,`Anotas los puntos de cada sesión, de 0 a ${numeroRegla(p.max)}. La nota es 1 + puntos ÷ ${div} (las ${c.slots} sesiones menos ${p.descontar}), con tope ${numeroRegla(escalaNotas().max)}. Si el curso hace otra cantidad de sesiones, cambia las casillas y el divisor se ajusta solo.`,[],fuente);
@@ -82,6 +83,9 @@ function modeloReglasRamo(r){
   reglasDelCurso(r).forEach(s=>agregar('Regla del curso',s,[s],fuente,'La app no la aplica automáticamente.'));
   const textosCatalogo=new Set([...reglasDelPreset(r,'noCalcula'),...reglasDelPreset(r,'bonus').map(b=>b.ayuda)]);
   reglasNoCalculadas(r).forEach(s=>agregar('Por revisar',s,textosCatalogo.has(s)?[s]:[],textosCatalogo.has(s)?fuente:'Comprobación de tus ponderaciones','Esta condición no está incluida en el promedio.'));
+  // Lo que el programa aplicado desde una propuesta del agente dice y el motor
+  // no calcula: se muestra como cita, nunca como regla aplicada.
+  copiarReglasPropiasTexto(r.reglasPropiasTexto).forEach(s=>agregar('Por revisar',s,[s],'Del programa que aplicaste','Esta condición no está incluida en el promedio.'));
   const canvas=copiarProgramaCanvas(r.programaCanvas);
   if(canvas){
     const origen=canvas.archivo?`De “${canvas.archivo}” en Canvas`:'Del programa escrito en Canvas';

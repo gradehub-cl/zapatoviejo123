@@ -8,7 +8,9 @@ function catalogRamos(tenant,carrera){
       const k=normName(nombre);
       if(vistos.has(k))return;
       vistos.add(k);
-      out.push({nombre,semestre:Number(sem),sigla:tenant==='uc'?siglaCatalogoUC(nombre):null,
+      const curso=cursoMallaUchile(nombre,tenant,carrera);
+      out.push({nombre,semestre:Number(sem),sigla:curso?.[1]||(tenant==='uc'?siglaCatalogoUC(nombre):null),
+                ...(curso?{creditos:curso[2]}:{}),
                 tienePreset:!!findPresetName(nombre,tenant,carrera)});
     });
   });
@@ -92,7 +94,8 @@ function buildCatalog(filas){
   });
 }
 function catalogRamosUniversidad(tenant,carreraPropia){
-  const mallas=mallaFor(tenant)||{};
+  const mallaUchilePropia=usaMallaUchile(tenant,carreraPropia);
+  const mallas=mallaUchilePropia?{}:mallaFor(tenant,carreraPropia);
   const propios=new Set(catalogRamos(tenant,carreraPropia).map(r=>normName(r.nombre)));
   const out=[];
   const mallasBuscables=Object.entries(mallas);
@@ -103,6 +106,7 @@ function catalogRamosUniversidad(tenant,carreraPropia){
   const ajenas=new Set();
   Object.entries(mallasExtraDe(tenant)||{}).forEach(([car,porSem])=>{
     if(Object.prototype.hasOwnProperty.call(mallas,car))return;
+    if(tenant==='fen'&&car!==carreraPropia)return;
     mallasBuscables.push([car,porSem]);
     if(car!==carreraPropia)ajenas.add(car);
   });
@@ -110,11 +114,12 @@ function catalogRamosUniversidad(tenant,carreraPropia){
     Object.keys(porSem).sort((a,b)=>Number(a)-Number(b)).forEach(sem=>{
       (porSem[sem]||[]).forEach(nombre=>{
         const k=normName(nombre);
-        const sigla=tenant==='uc'?siglaCatalogoUC(nombre):null;
+        const curso=cursoMallaUchile(nombre,tenant,car);
+        const sigla=curso?.[1]||(tenant==='uc'?siglaCatalogoUC(nombre):null);
         // La estrella promete el programa que se carga al agregarlo, y eso lo
         // decide la carrera del alumno. Una malla ajena (un major de Ingeniería
         // visto desde Comercial) no puede prometer un programa que no llega.
-        out.push({nombre,semestre:ajenas.has(car)?0:Number(sem),propio:propios.has(k),sigla,
+        out.push({nombre,semestre:ajenas.has(car)?0:Number(sem),propio:propios.has(k),sigla,...(curso?{creditos:curso[2]}:{}),
                   tienePreset:!!findPresetName(nombre,tenant,carreraPropia)||(!ajenas.has(car)&&!!findPresetName(nombre,tenant,car))});
       });
     });
@@ -148,7 +153,7 @@ function catalogRamosUniversidad(tenant,carreraPropia){
   // manda la del programa y esta no entra. En un ramo que no se sabe coordinado
   // el ramo sigue apareciendo, pero sin prometer pauta: la de cinco estudiantes
   // puede ser la de un solo profesor (coordinacion-ramo.js).
-  pautasConsensoCatalogo(tenant).forEach(c=>{
+  (mallaUchilePropia?[]:pautasConsensoCatalogo(tenant)).forEach(c=>{
     if(findPresetName(c.ramo,tenant,carreraPropia))return;
     const nombre=limpiarNombreAjeno(c.ramo);if(!nombre)return;
     const coordinado=ramoCoordinado({nombre,origen:{tenant}});

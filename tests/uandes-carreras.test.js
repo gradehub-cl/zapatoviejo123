@@ -10,7 +10,7 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-uandes.js','utf8')+';globalThis.MU=
 // Las funciones reales del cargador, no una copia: si app.js deja de mirar el
 // archivo de la UAndes, esto falla.
 const app=fs.readFileSync(raiz+'app.js','utf8');
-for(const f of ['mallaFor','mallaDeCarrera','mallasExtraDe'])
+for(const f of ['carrerasDeclarables','mallaFor','mallaDeCarrera','mallasExtraDe'])
   vm.runInContext(app.match(new RegExp('function '+f+'\\([\\s\\S]*?\\n}\\n'))[0],ctx);
 vm.runInContext(app.match(/const ARCHIVO_MALLAS=\{[^}]*\};/)[0].replace('const ','globalThis.'),ctx);
 const ua=ctx.CD.uandes;
@@ -27,7 +27,13 @@ assert.ok(ctx.CU['ING-UA'],'ING-UA sigue resolviendo su nombre para quien ya la 
 for(const c of ua.filter(c=>c.malla))assert.ok(ctx.MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-uandes.js');
 const declaradas=new Set(ua.map(c=>c.malla).filter(Boolean));
 for(const k of Object.keys(ctx.MU))assert.ok(declaradas.has(k),k+' no la declara ninguna carrera');
-assert.equal(ua.filter(c=>!c.malla).map(c=>c.n).join(),'Arquitectura','solo Arquitectura queda sin malla (no publica una)');
+assert.ok(ua.every(c=>c.malla),'todas las opciones declarables tienen malla');
+assert.equal(ctx.carrerasDeclarables('uandes',2026).filter(c=>c.malla.startsWith('UA-ARQUITECTURA')).length,0);
+assert.equal(ctx.carrerasDeclarables('uandes',2027).filter(c=>!c.soloAjustes&&c.malla.startsWith('UA-ARQUITECTURA')).length,1);
+assert.ok(ctx.MU['UA-ARQUITECTURA-NEGOCIOS'][6].includes('Economía y Gestión'));
+assert.ok(!ctx.MU['UA-ARQUITECTURA-URBANO'][6].includes('Economía y Gestión'));
+assert.ok(ctx.MU['UA-ARQUITECTURA-URBANO'][6].includes('Ecología Urbana'));
+assert.ok(!ctx.MU['UA-ARQUITECTURA'][6].includes('Ecología Urbana'));
 for(const [k,m] of Object.entries(ctx.MU)){
   assert.ok(m[1]&&m[1].length,k+' tiene ramos en 1°');
   for(const [s,ramos] of Object.entries(m)){
