@@ -15,6 +15,8 @@ let amigosGruposDisponible=false,amigosGruposCache=null,amigosNotasDisponible=fa
 let _notasPublicadas=null,_notasTimer=null;
 let amigosCalendarioDisponible=false,amigosPruebasComparte=false,_pruebasPublicadas=null;
 let amigosAvisosDisponible=false;
+// Maqueta #1428: Grupos y Tus amigos en pestañas; Solicitudes, a pantalla completa.
+let amigosPestana='grupos',amigosVistaSolicitudes=false;
 
 // Un link gradehub.cl/?amigo=usuario deja el username guardado hasta que la
 // persona tenga sesión y Amigos esté listo; entonces se abre «Agregar».
@@ -78,6 +80,7 @@ function olvidarAmigos(){
   amigosVersion++;amigosDisponibleCache=false;amigosEstadoCache=null;amigosListaCache=null;amigosHorariosCache=new Map();
   amigosGruposDisponible=false;amigosGruposCache=null;amigosNotasDisponible=false;amigosNotasComparte=false;amigosNotasCache=new Map();
   amigosGrupoDetalle=null;amigosGrupoProximo=new Map();amigosGrupoNuevas=new Map();
+  amigosPestana='grupos';amigosVistaSolicitudes=false;
   _notasPublicadas=null;clearTimeout(_notasTimer);
   amigosCalendarioDisponible=false;amigosPruebasComparte=false;_pruebasPublicadas=null;amigosAvisosDisponible=false;
   _amigosFirma=null;if(_amigosTimer)clearInterval(_amigosTimer);_amigosTimer=null;
@@ -212,37 +215,40 @@ function ramosEnComunAmigo(a,ramos){return mismaUAmigo(a)?ramosEnComun(S.ramos,r
 // anillo de color = libre ahora en la u; anillo gris = en clases.
 function anilloAmigo(e){return e&&e.estado==='libre'?' libre':e&&e.estado==='clase'?' en-clase':'';}
 const ORDEN_ESTADO_AMIGO={clase:0,libre:1,termino:2,sinclases:3,sinhorario:4};
+// Turno contigo solo si los dos tienen horario: sin datos no se dice «no
+// coinciden» (la fila ya dice «Sin horario cargado»).
+function turnoConmigo(ramos){
+  const con=l=>(l||[]).some(r=>copiarHorario(r.horario).length);
+  return con(S.ramos)&&con(ramos)?matchTurno(S.ramos,ramos):null;
+}
+// «lun y mié»: los días cortos, para que quepa en una fila de 390 px.
+const diasCortosTurno=m=>listaNombres(m.dias.map(d=>d.nombre.slice(0,3).toLowerCase()));
+// En las listas (Tus amigos y los integrantes de un grupo): «Turno perfecto»
+// como etiqueta y los días si coinciden solo algunos.
+function turnoFilaHTML(m){
+  if(!m||m.tipo==='ninguno')return {linea:'',chip:''};
+  return m.tipo==='perfecto'?{linea:'',chip:'<span class="amigo-chip perfecto">Turno perfecto</span>'}
+    :{linea:`<small class="amigo-turno-linea">Turno ${esc(diasCortosTurno(m))}</small>`,chip:''};
+}
 function filaAmigoHTML(a,ahora){
   const ramos=amigosHorariosCache.get(a.id);
   const est=ramos?estadoAhoraAmigo(ramos,ahora):null;
   const comun=ramos?ramosEnComunAmigo(a,ramos).length:0;
   const linea=est?textoEstadoAmigo(est):'No comparte su horario';
-  return `<li><button type="button" class="amigo-fila" data-amigos="ver" data-id="${esc(a.id)}">
+  const t=turnoFilaHTML(turnoConmigo(ramos));
+  return `<li data-buscar="${buscableAmigo(a)}"><button type="button" class="amigo-fila" data-amigos="ver" data-id="${esc(a.id)}">
     <span class="amigo-avatar${est?anilloAmigo(est):''}" aria-hidden="true">${inicialAmigo(a)}</span>
-    <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${esc(linea)}</small></span>
-    ${comun?`<span class="amigo-comun">${comun} ${comun===1?'ramo':'ramos'} en común</span>`:''}
+    <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${esc(linea)}</small>${t.linea}</span>
+    ${t.chip||(comun?`<span class="amigo-comun">${comun} ${comun===1?'ramo':'ramos'} en común</span>`:'')}
     <svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
   </button></li>`;
 }
 // El match de turno en la ficha: destacado si es perfecto, días si es parcial.
 function turnoFichaHTML(m){
   if(m.tipo==='ninguno')return '<p class="amigos-vacio-texto">Esta semana ningún día llegan y se van a la misma hora.</p>';
-  return `<div class="amigo-turno${m.tipo==='perfecto'?' perfecto':''}"><b>${esc(textoMatchTurno(m))}</b>
+  return `<div class="amigo-turno${m.tipo==='perfecto'?' perfecto':''}"><b>${esc(m.tipo==='perfecto'?'Turno perfecto':`Turno el ${listaDiasTurno(m.dias)}`)}</b>
     ${m.tipo==='perfecto'?'<small>Llegan y se van a la misma hora todos los días que van.</small>':''}</div>
     <ul class="amigo-lista">${m.dias.map(d=>`<li><span>${esc(d.nombre)}</span><span class="amigo-horas">${esc(textoTurno(d))}</span></li>`).join('')}</ul>`;
-}
-// Arriba de la lista: con quién puedes hacer turno, los perfectos primero.
-function seccionTurnoHTML(amigos){
-  if(!S.ramos.some(r=>copiarHorario(r.horario).length))return '';
-  const matches=amigos.map(a=>({a,m:amigosHorariosCache.get(a.id)?matchTurno(S.ramos,amigosHorariosCache.get(a.id)):null}))
-    .filter(x=>x.m&&x.m.tipo!=='ninguno')
-    .sort((x,y)=>(x.m.tipo==='perfecto'?0:1)-(y.m.tipo==='perfecto'?0:1)||y.m.dias.length-x.m.dias.length);
-  if(!matches.length)return '';
-  return `<section class="perfil-grupo amigos-grupo"><h2>Para hacer turno</h2><ul>${matches.map(({a,m})=>`<li><button type="button" class="amigo-fila" data-amigos="ver" data-id="${esc(a.id)}">
-    <span class="amigo-avatar" aria-hidden="true">${inicialAmigo(a)}</span>
-    <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${esc(m.tipo==='perfecto'?'Todos los días que van':listaDiasTurno(m.dias).replace(/^./,c=>c.toUpperCase()))}</small></span>
-    ${m.tipo==='perfecto'?'<span class="amigo-chip perfecto">Match perfecto</span>':''}
-    <svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>`).join('')}</ul></section>`;
 }
 // Lo tuyo (username, cuántos amigos y grupos, compartir perfil) vive en la
 // pestaña Perfil (Lucas, 2026-11-21): acá queda solo lo de los amigos.
@@ -268,10 +274,9 @@ function pintarAmigos(){
   const caja=typeof document!=='undefined'&&document.getElementById('amigos-body');if(!caja)return;
   if(!amigosVisible()){caja.innerHTML='<p class="amigos-vacio-texto">Inicia sesión para agregar amigos.</p>';return;}
   const e=amigosEstadoCache||{};
-  // Sin username no hay a quién agregar todavía: el botón de arriba aparece después.
-  const agregar=document.querySelector('#screen-amigos .topbar-link');if(agregar)agregar.hidden=!e.username;
   if(!e.username){pintarElegirUsername(caja);return;}
   if(amigosGrupoDetalle){pintarActividadGrupo(amigosGrupoDetalle);return;}
+  if(amigosVistaSolicitudes&&amigosListaCache){pintarSolicitudes(caja);return;}
   // Mientras llega la lista, su forma (como Instagram), no un «Cargando…».
   if(!amigosListaCache){caja.innerHTML=`<div class="amigos-esqueleto" role="status" aria-label="Cargando amigos">
     <div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>
@@ -279,27 +284,68 @@ function pintarAmigos(){
   const ahora=new Date(),lista=amigosListaCache;
   const amigos=lista.filter(a=>a.estado==='amigos').map(a=>({a,e:amigosHorariosCache.get(a.id)?estadoAhoraAmigo(amigosHorariosCache.get(a.id),ahora):null}))
     .sort((x,y)=>(ORDEN_ESTADO_AMIGO[x.e?.estado]??5)-(ORDEN_ESTADO_AMIGO[y.e?.estado]??5)||nombreAmigo(x.a).localeCompare(nombreAmigo(y.a),'es')).map(x=>x.a);
-  const recibidas=lista.filter(a=>a.estado==='recibida'),enviadas=lista.filter(a=>a.estado==='enviada');
-  const sub=a=>esc(['@'+a.username,a.universidad&&TENANTS[a.universidad]?TENANTS[a.universidad].short:''].filter(Boolean).join(' · '));
+  const pestana=amigosGruposDisponible?amigosPestana:'amigos';
+  const pend=pendientesDeLista().total;
+  const tab=(clave,texto)=>`<button type="button" role="tab" id="amigos-tab-${clave}" class="amigos-pestana" data-amigos="pestana" data-pestana="${clave}" aria-selected="${pestana===clave}" aria-controls="amigos-panel"${pestana===clave?'':' tabindex="-1"'}>${texto}</button>`;
   caja.innerHTML=`
-    ${preguntarAvisosHTML(amigos.length+recibidas.length>0)}
-    ${historiasAmigosHTML(amigos,ahora)}
-    ${recibidas.length?`<section class="perfil-grupo amigos-grupo"><h2>Solicitudes</h2><ul>${recibidas.map(a=>`<li class="amigo-solicitud recibida">
-      <span class="amigo-avatar" aria-hidden="true">${inicialAmigo(a)}</span>
-      <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${sub(a)}</small></span>
-      <span class="amigo-acciones"><button type="button" class="amigo-boton" data-amigos="rechazar" data-id="${esc(a.id)}" aria-label="Rechazar a ${esc(nombreAmigo(a))}">Rechazar</button>
-      <button type="button" class="amigo-boton principal" data-amigos="aceptar" data-id="${esc(a.id)}" aria-label="Aceptar a ${esc(nombreAmigo(a))}">Aceptar</button></span></li>`).join('')}</ul></section>`:''}
+    ${preguntarAvisosHTML(amigos.length+pend>0)}
+    <div class="amigos-barra">
+      ${amigosGruposDisponible?`<div class="amigos-pestanas" role="tablist" aria-label="Amigos">${tab('grupos','Grupos')}${tab('amigos','Tus amigos')}</div>`:'<h2 class="amigos-barra-titulo">Tus amigos</h2>'}
+      <button type="button" class="amigos-solicitudes-boton" data-amigos="solicitudes" aria-label="${pend?`Solicitudes, ${pend} ${pend===1?'pendiente':'pendientes'}`:'Solicitudes'}">${ICONO_BANDEJA}<span>Solicitudes</span>${pend?`<span class="amigos-cuenta" aria-hidden="true">${pend>99?'99+':pend}</span>`:''}</button>
+    </div>
+    <div id="amigos-panel" class="amigos-panel"${amigosGruposDisponible?` role="tabpanel" aria-labelledby="amigos-tab-${pestana}"`:''}>
+      ${pestana==='grupos'?panelGruposHTML():panelAmigosHTML(amigos,ahora,e)}
+    </div>`;
+}
+// Solicitudes de amistad e invitaciones a grupos, con lo que ya enviaste.
+function pendientesDeLista(){
+  const lista=amigosListaCache||[];
+  const recibidas=lista.filter(a=>a.estado==='recibida'),enviadas=lista.filter(a=>a.estado==='enviada');
+  const invitaciones=amigosGruposDisponible?(amigosGruposCache||[]).filter(g=>g.estado==='invitado'):[];
+  return {recibidas,enviadas,invitaciones,total:recibidas.length+invitaciones.length};
+}
+const ICONO_BANDEJA='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg>';
+const ICONO_LUPA='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>';
+// Para buscar sin tildes ni mayúsculas: «jose» encuentra a José.
+const textoBuscableAmigos=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const buscableAmigo=a=>esc(textoBuscableAmigos([nombreAmigo(a),a.username].join(' ')));
+// El buscador filtra lo que ya está en pantalla: no consulta la red.
+function buscadorAmigosHTML(id,texto){
+  return `<label class="amigos-campo amigos-filtro" for="${id}">${ICONO_LUPA}<span class="sr-only">${texto}</span>
+    <input id="${id}" type="search" placeholder="${texto}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" data-filtro-amigos></label>`;
+}
+function filtrarListaAmigos(input){
+  const raiz=input.closest('.amigos-panel,.amigos-solicitudes');if(!raiz)return;
+  const q=textoBuscableAmigos(input.value.trim());let visibles=0;
+  for(const li of raiz.querySelectorAll('[data-buscar]')){const ok=!q||li.dataset.buscar.includes(q);li.hidden=!ok;if(ok)visibles++;}
+  for(const sec of raiz.querySelectorAll('[data-filtrable]'))sec.hidden=!!q&&!sec.querySelector('[data-buscar]:not([hidden])');
+  const nada=raiz.querySelector('.amigos-sin-resultados');if(nada)nada.hidden=!q||visibles>0;
+}
+function panelGruposHTML(){
+  const mios=(amigosGruposCache||[]).filter(g=>g.estado==='miembro');
+  if(!mios.length)return `<section class="amigos-vacio"><h2>Crea tu primer grupo</h2><p>Comparte pruebas, salas y horarios con tus amigos.</p>
+    <button type="button" class="btn-primary" data-amigos="grupo-nuevo">Crear grupo</button></section>`;
+  return `<div class="amigos-herramientas">${buscadorAmigosHTML('amigos-buscar-grupos','Buscar grupos')}
+      <button type="button" class="amigos-crear" data-amigos="grupo-nuevo" aria-label="Crear grupo">${ICONO_MAS}<span>Grupo</span></button></div>
     ${seccionGruposHTML()}
-    ${seccionTurnoHTML(amigos)}
-    ${amigos.length?`<section class="perfil-grupo amigos-grupo" id="amigos-seccion-amigos"><h2>Tus amigos</h2><ul>${amigos.map(a=>filaAmigoHTML(a,ahora)).join('')}</ul></section>`
-      :`<section class="amigos-vacio"><h2>Agrega a tu primer amigo</h2><p>Mándales tu link o búscalos por su username.</p>
-        <button type="button" class="btn-primary" data-amigos="invitar">Invitar amigos</button>
-        <button type="button" class="amigos-link" data-amigos="agregar">Buscar por username</button></section>`}
-    ${enviadas.length?`<section class="perfil-grupo amigos-grupo"><h2>Enviadas</h2><ul>${enviadas.map(a=>`<li class="amigo-solicitud">
-      <span class="amigo-avatar" aria-hidden="true">${inicialAmigo(a)}</span>
-      <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${sub(a)}</small></span>
-      <span class="amigo-acciones"><button type="button" class="amigo-boton" data-amigos="cancelar" data-id="${esc(a.id)}" aria-label="Cancelar la solicitud a ${esc(nombreAmigo(a))}">Cancelar</button></span></li>`).join('')}</ul></section>`:''}
-    <section class="perfil-grupo amigos-grupo">
+    <p class="amigos-vacio-texto amigos-sin-resultados" role="status" hidden>No tienes grupos con ese nombre.</p>`;
+}
+function panelAmigosHTML(amigos,ahora,e){
+  const mioConHorario=S.ramos.some(r=>copiarHorario(r.horario).length);
+  if(!amigos.length)return `<section class="amigos-vacio"><h2>Agrega a tu primer amigo</h2><p>Mándales tu link o búscalos por su username.</p>
+      <button type="button" class="btn-primary" data-amigos="invitar">Invitar amigos</button>
+      <button type="button" class="amigos-link" data-amigos="agregar">Buscar por username</button></section>
+    ${privacidadAmigosHTML(e)}`;
+  return `${historiasAmigosHTML(amigos,ahora)}
+    <div class="amigos-herramientas">${buscadorAmigosHTML('amigos-buscar-amigos','Buscar amigos')}
+      <button type="button" class="amigos-crear" data-amigos="agregar" aria-label="Agregar amigo">${ICONO_MAS}<span>Amigo</span></button></div>
+    ${mioConHorario?'':'<p class="amigos-aviso">Agrega el horario de tus ramos para ver cuándo coinciden y con quién puedes hacer turno.</p>'}
+    <ul class="grupo-celdas amigos-lista-amigos" id="amigos-seccion-amigos" role="list" aria-label="Tus amigos">${amigos.map(a=>filaAmigoHTML(a,ahora)).join('')}</ul>
+    <p class="amigos-vacio-texto amigos-sin-resultados" role="status" hidden>Ningún amigo coincide con tu búsqueda.</p>
+    ${privacidadAmigosHTML(e)}`;
+}
+function privacidadAmigosHTML(e){
+  return `<section class="perfil-grupo amigos-grupo">
       <h2>Privacidad</h2>
       <ul>
         <li><label class="amigos-ajuste" for="amigos-compartir"><span><b>Compartir mi horario</b><small>${amigosGruposDisponible?'Tus amigos y tus grupos':'Tus amigos'} ven tus ramos y tus clases.${amigosNotasDisponible?'':' Nunca tus notas.'}</small></span>
@@ -311,7 +357,48 @@ function pintarAmigos(){
         <li><button type="button" class="perfil-fila" data-amigos="bloqueados"><span class="perfil-fila-titulo">Bloqueados</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
       </ul>
     </section>`;
-  if(!S.ramos.some(r=>copiarHorario(r.horario).length)&&amigos.length)caja.insertAdjacentHTML('afterbegin','<p class="amigos-aviso">Agrega el horario de tus ramos para ver cuándo coinciden con tus amigos.</p>');
+}
+// Solicitudes a pantalla completa (maqueta #1428): invitaciones a grupos
+// primero, después amistades, y lo que enviaste al final. Con más de cinco
+// pendientes aparece un buscador.
+function pintarSolicitudes(caja){
+  const {recibidas,enviadas,invitaciones,total}=pendientesDeLista();
+  const sub=a=>esc(['@'+a.username,a.universidad&&TENANTS[a.universidad]?TENANTS[a.universidad].short:''].filter(Boolean).join(' · '));
+  const persona=(a,botones)=>`<li class="amigo-solicitud amigos-solicitud-fila" data-buscar="${buscableAmigo(a)}">
+      <span class="amigo-avatar" aria-hidden="true">${inicialAmigo(a)}</span>
+      <span class="amigo-texto"><b>${esc(nombreAmigo(a))}</b><small>${sub(a)}</small></span>
+      <span class="amigo-acciones">${botones}</span></li>`;
+  const seccion=(titulo,n,lista)=>`<section class="amigos-solicitudes-seccion" data-filtrable><h2><span>${titulo}</span>${n?`<span class="amigos-cuenta" aria-label="${n} ${n===1?'pendiente':'pendientes'}">${n}</span>`:''}</h2><ul class="grupo-celdas" role="list">${lista}</ul></section>`;
+  caja.innerHTML=`<section class="amigos-solicitudes" aria-labelledby="amigos-solicitudes-titulo">
+    <div class="amigos-vista-barra"><button type="button" class="amigos-volver" data-amigos="solicitudes-volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>Amigos</button></div>
+    <h1 id="amigos-solicitudes-titulo" class="amigos-vista-titulo" tabindex="-1">Solicitudes</h1>
+    ${total>5?`<div class="amigos-herramientas">${buscadorAmigosHTML('amigos-buscar-solicitudes','Buscar por grupo o persona')}</div>`:''}
+    ${invitaciones.length?seccion('Grupos',invitaciones.length,invitaciones.map(g=>`<li class="amigo-solicitud amigos-solicitud-fila" data-buscar="${esc(textoBuscableAmigos([g.nombre,g.invitado_por].join(' ')))}">
+      ${avatarGrupoHTML(g.nombres)}
+      <span class="amigo-texto"><b>${esc(g.nombre)}</b><small>${esc(g.invitado_por?`@${g.invitado_por} te invitó`:'Te invitaron')}</small>${g.nombres?.length?`<small>${esc(lineaGrupo(g))}</small>`:''}</span>
+      <span class="amigo-acciones"><button type="button" class="amigo-boton" data-amigos="grupo-rechazar" data-id="${esc(g.id)}" aria-label="Rechazar la invitación a ${esc(g.nombre)}">Rechazar</button>
+      <button type="button" class="amigo-boton principal" data-amigos="grupo-aceptar" data-id="${esc(g.id)}" aria-label="Unirme a ${esc(g.nombre)}">Unirme</button></span></li>`).join('')):''}
+    ${recibidas.length?seccion('Amigos',recibidas.length,recibidas.map(a=>persona(a,`<button type="button" class="amigo-boton" data-amigos="rechazar" data-id="${esc(a.id)}" aria-label="Rechazar a ${esc(nombreAmigo(a))}">Rechazar</button>
+      <button type="button" class="amigo-boton principal" data-amigos="aceptar" data-id="${esc(a.id)}" aria-label="Aceptar a ${esc(nombreAmigo(a))}">Aceptar</button>`)).join('')):''}
+    ${enviadas.length?seccion('Enviadas',0,enviadas.map(a=>persona(a,`<button type="button" class="amigo-boton" data-amigos="cancelar" data-id="${esc(a.id)}" aria-label="Cancelar la solicitud a ${esc(nombreAmigo(a))}">Cancelar</button>`)).join('')):''}
+    ${total||enviadas.length?'<p class="amigos-vacio-texto amigos-sin-resultados" role="status" hidden>Nada coincide con tu búsqueda.</p>'
+      :'<section class="amigos-vacio"><h2>Sin solicitudes</h2><p>Cuando alguien te agregue o te invite a un grupo, aparecerá aquí.</p><button type="button" class="amigos-link" data-amigos="agregar">Agregar amigo</button></section>'}
+  </section>`;
+}
+function abrirSolicitudes(){
+  amigosVistaSolicitudes=true;
+  const scroll=document.querySelector('#screen-amigos .scroll');if(scroll)scroll.scrollTop=0;
+  pintarAmigos();
+  document.getElementById('amigos-solicitudes-titulo')?.focus?.({preventScroll:true});
+}
+function volverDeSolicitudes(){
+  amigosVistaSolicitudes=false;pintarAmigos();
+  document.querySelector('#amigos-body [data-amigos="solicitudes"]')?.focus?.({preventScroll:true});
+}
+function cambiarPestanaAmigos(clave){
+  if(clave!=='grupos'&&clave!=='amigos'||clave===amigosPestana)return;
+  amigosPestana=clave;pintarAmigos();
+  document.getElementById('amigos-tab-'+clave)?.focus?.({preventScroll:true});
 }
 
 // ─── Elegir username ───
@@ -561,7 +648,7 @@ function abrirAmigo(id,{grupo=null,ramosGrupo=null}={}){
 function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
   const id=a.id,uni=a.universidad&&TENANTS[a.universidad]?TENANTS[a.universidad].short:'';
   const mioConHorario=S.ramos.some(r=>copiarHorario(r.horario).length);
-  let cuerpo,cifras={comun:'–',libres:'–',turno:'–'},estado=null;
+  let cuerpo,turnoBloque='',cifras={comun:'–',libres:'–',turno:'–'},estado=null;
   if(!ramos)cuerpo='<p class="amigos-vacio-texto">No comparte su horario.</p>';
   else{
     const est=estadoAhoraAmigo(ramos),comun=ramosEnComunAmigo(a,ramos),semana=semanaLibresEnComun(S.ramos,ramos),turno=matchTurno(S.ramos,ramos);
@@ -580,15 +667,16 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
         :'<p class="amigos-vacio-texto">No toman ramos juntos este semestre.</p>'}
       <h3 class="modal-label">Libres a la vez</h3>
       ${sinCruce||(semana.length?`<ul class="amigo-lista">${semana.map(d=>`<li><span>${esc(d.nombre)}</span><span class="amigo-horas">${d.ventanas.map(v=>`${esc(v.inicio)}–${esc(v.fin)}`).join(' · ')}</span></li>`).join('')}</ul>`
-        :'<p class="amigos-vacio-texto">Esta semana no tienen ventanas libres en común.</p>')}
-      <h3 class="modal-label">Hacer turno</h3>
-      ${sinCruce||turnoFichaHTML(turno)}`;
+        :'<p class="amigos-vacio-texto">Esta semana no tienen ventanas libres en común.</p>')}`;
+    // Maqueta #1428: lo primero que se lee es si pueden hacer turno y qué días.
+    turnoBloque=`<section class="amigo-turno-bloque" aria-labelledby="amigo-turno-titulo"><h3 class="modal-label" id="amigo-turno-titulo">Hacer turno</h3>${sinCruce||turnoFichaHTML(turno)}</section>`;
   }
   // El perfil de Instagram: avatar con anillo si está libre, tres cifras de lo
   // que comparten, nombre, «Amigos ▾» (sus opciones) y una acción al lado.
   const anillo=estado&&estado.estado==='libre'?'libre':estado&&estado.estado==='clase'?'en-clase':'';
   document.getElementById('modal-content').innerHTML=`
     <div class="amigos-perfil amigos-perfil-ficha">
+      <h2 class="modal-title amigos-ficha-nombre" id="amigos-ficha-nombre">${esc(nombreAmigo(a))}</h2>
       <div class="amigos-perfil-fila">
         <span class="historia-anillo grande ${anillo}"><span class="amigo-avatar perfil-grande" aria-hidden="true">${inicialAmigo(a)}</span></span>
         <div class="amigos-cifras">
@@ -597,7 +685,6 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
           <div class="amigos-cifra"><b>${esc(cifras.turno)}</b><small>días de turno</small></div>
         </div>
       </div>
-      <b class="amigos-perfil-nombre">${esc(nombreAmigo(a))}</b>
       <span class="amigos-perfil-user">${esc(['@'+a.username,uni,a.carrera].filter(Boolean).join(' · '))}</span>
       ${estado?`<span class="amigo-ahora${estado.estado==='clase'?' en-clase':''}">${esc(textoEstadoAmigo(estado))}</span>`:''}
       <div class="amigos-perfil-botones">
@@ -608,6 +695,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
         :`<button type="button" class="amigo-boton principal" data-amigos="grupo-agregar-amigo" data-user="${esc(a.username)}">Agregar a amigos</button>`}
       </div>
     </div>
+    ${turnoBloque}
     ${amigo&&ramos&&ramos.some(r=>copiarHorario(r.horario).length)?`<button type="button" class="perfil-fila amigo-ver-semana" data-amigos="semana" data-id="${esc(a.id)}"><span class="perfil-fila-titulo">Ver su semana</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}
     ${cuerpo}
     ${grupo&&amigosGrupoDetalle?.id===grupo&&amigosGrupoDetalle.filas.find(f=>f.yo)?.creador?`<button type="button" class="grupo-salir" data-amigos="grupo-quitar" data-id="${esc(grupo)}" data-user="${esc(a.username)}">Sacar del grupo</button>`:''}
@@ -1298,31 +1386,18 @@ function lineaGrupo(g){
   if(resto)quienes.push(`${resto} más`);
   return listaNombres(quienes)||personasTxt(g.miembros||0);
 }
+// Tus grupos, en la pestaña Grupos. Las invitaciones viven en Solicitudes.
 function seccionGruposHTML(){
   if(!amigosGruposDisponible)return '';
-  const grupos=amigosGruposCache||[],invit=grupos.filter(g=>g.estado==='invitado'),mios=grupos.filter(g=>g.estado==='miembro');
-  return `<section id="amigos-seccion-grupos" class="perfil-grupo amigos-grupo amigos-grupos" aria-labelledby="amigos-grupos-titulo">
-    <h2 id="amigos-grupos-titulo">Grupos</h2>
-    ${invit.length?`<h3 class="grupo-etiqueta">Invitaciones</h3><ul class="grupo-celdas grupo-invitaciones" role="list">
-    ${invit.map(g=>`<li class="amigo-solicitud recibida">
-      ${avatarGrupoHTML(g.nombres)}
-      <span class="amigo-texto"><b>${esc(g.nombre)}</b><small>${esc(g.invitado_por?`@${g.invitado_por} te invitó`:'Te invitaron')}</small>${g.nombres?.length?`<small>${esc(lineaGrupo(g))}</small>`:''}</span>
-      <span class="amigo-acciones"><button type="button" class="amigo-boton" data-amigos="grupo-rechazar" data-id="${esc(g.id)}" aria-label="Rechazar la invitación a ${esc(g.nombre)}">Rechazar</button>
-      <button type="button" class="amigo-boton principal" data-amigos="grupo-aceptar" data-id="${esc(g.id)}" aria-label="Unirme a ${esc(g.nombre)}">Unirme</button></span></li>`).join('')}</ul>`:''}
-    ${mios.length&&invit.length?'<h3 class="grupo-etiqueta">Tus grupos</h3>':''}
-    <ul class="grupo-celdas" role="list">
+  const mios=(amigosGruposCache||[]).filter(g=>g.estado==='miembro');
+  return `<ul id="amigos-seccion-grupos" class="grupo-celdas amigos-grupos" role="list" aria-label="Tus grupos">
     ${mios.map(g=>{const nv=amigosGrupoNuevas.get(g.id),n=nv?.n||0,prox=amigosGrupoProximo.get(g.id);
-      return `<li><button type="button" class="amigo-fila grupo-fila${n?' con-nuevas':''}" data-amigos="grupo" data-id="${esc(g.id)}" aria-label="${esc([g.nombre,n?(n===1?'1 novedad':n+' novedades'):'',prox].filter(Boolean).join(', '))}">
+      return `<li data-buscar="${esc(textoBuscableAmigos([g.nombre,...(g.nombres||[])].join(' ')))}"><button type="button" class="amigo-fila grupo-fila${n?' con-nuevas':''}" data-amigos="grupo" data-id="${esc(g.id)}" aria-label="${esc([g.nombre,lineaGrupo(g),n?(n===1?'1 novedad':n+' novedades'):'',prox].filter(Boolean).join(', '))}">
       ${avatarGrupoHTML(g.nombres)}
-      <span class="amigo-texto"><b>${esc(g.nombre)}</b>${n&&nv.ultima?`<small class="grupo-novedad">${esc(textoNovedadCorta(nv.ultima))}</small>`
-        :`${prox?`<small class="grupo-proximo">${esc(prox)}</small>`:''}<small>${esc(lineaGrupo(g))}</small>`}</span>
-      ${n?`<span class="grupo-insignia" aria-hidden="true">${n>9?'9+':n}</span>`:FLECHA_GRUPO}</button></li>`;}).join('')}
-    <li><button type="button" class="amigo-fila amigos-fila-mas" data-amigos="grupo-nuevo">
-      <span class="amigo-avatar" aria-hidden="true">${ICONO_MAS}</span>
-      <span class="amigo-texto"><b>Crear grupo</b>${mios.length?'':'<small>Comparte pruebas, salas y horarios</small>'}</span>${FLECHA_GRUPO}</button></li>
-  </ul>
-
-  </section>`;
+      <span class="amigo-texto"><b>${esc(g.nombre)}</b><small>${esc(lineaGrupo(g))}</small>${n&&nv.ultima?`<small class="grupo-novedad">${esc(textoNovedadCorta(nv.ultima))}</small>`
+        :prox?`<small class="grupo-proximo">${esc(prox)}</small>`:''}</span>
+      ${n?`<span class="grupo-insignia" aria-hidden="true">${n>9?'9+':n}</span>`:''}${FLECHA_GRUPO}</button></li>`;}).join('')}
+  </ul>`;
 }
 // Elegir amigos, como al crear un grupo en WhatsApp: los marcados aparecen
 // arriba como fichas que se pueden quitar. `fuera`: usernames que ya están.
@@ -1401,6 +1476,7 @@ async function abrirGrupo(id){
   if(!amigosVisible()||!id)return;
   if(document.getElementById('modal').classList.contains('open'))closeModal();
   const scroll=document.querySelector('#screen-amigos .scroll');
+  amigosVistaSolicitudes=false;amigosPestana='grupos';
   const d={id,filas:[],cal:null,cargando:true,origenScroll:amigosGrupoDetalle?.origenScroll??scroll?.scrollTop??0};
   if(scroll)scroll.scrollTop=0;
   amigosGrupoDetalle=d;
@@ -1462,12 +1538,17 @@ function pintarActividadGrupo(d){
   else if(d.cal?.length)actividad=calendarioGrupoHTML(d.id,d.cal);
   else if(pendientes&&cabecera?.miembros===1)actividad='<p>Por ahora solo estás tú. Cuando tus amigos se unan, verán aquí las salas y las pruebas que compartan.</p>';
   else actividad=`<p>Aún no hay pruebas compartidas ni salas anotadas para los próximos ${DIAS_CALENDARIO_GRUPO} días.</p>`;
+  // Maqueta #1428: título grande y, a la derecha, un botón que dice «Ajustes»
+  // (con las caras del grupo) para que se entienda que ahí están los
+  // integrantes y las invitaciones. HIG: Navigation bars, botón con texto.
   const contenido=`<section class="grupo-actividad"><header class="grupo-barra">
-    <button type="button" class="grupo-atras" data-amigos="grupo-volver" aria-label="Volver a Amigos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
-    <h1 id="grupo-actividad-titulo" tabindex="-1"><button type="button" class="grupo-identidad" data-amigos="grupo-info" data-id="${id}" ${d.cargando||d.error?'disabled':''} aria-label="Información de ${nombre}" aria-describedby="grupo-participantes">
-      ${avatarGrupoHTML(cabecera?.nombres)}<span class="grupo-rotulo"><strong>${nombre}</strong>
-      ${cabecera&&!d.error?`<small id="grupo-participantes">${esc(lineaGrupo(cabecera))}${pendientes&&!d.cargando?` · ${pendientes===1?'1 invitación':pendientes+' invitaciones'}`:''}</small>`:''}</span>
-      ${FLECHA_GRUPO}</button></h1></header>
+    <button type="button" class="amigos-volver grupo-atras" data-amigos="grupo-volver" aria-label="Volver a Amigos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>Amigos</button></header>
+    <div class="grupo-encabezado">
+      <div class="grupo-rotulo"><h1 id="grupo-actividad-titulo" tabindex="-1">${nombre}</h1>
+      ${cabecera&&!d.error?`<p id="grupo-participantes">${esc(lineaGrupo(cabecera))}${pendientes&&!d.cargando?` · ${pendientes===1?'1 invitación':pendientes+' invitaciones'}`:''}</p>`:''}</div>
+      <button type="button" class="grupo-ajustes" data-amigos="grupo-info" data-id="${id}" ${d.cargando||d.error?'disabled':''} aria-label="Ajustes de ${nombre}: integrantes e invitaciones">
+        ${avatarGrupoHTML(cabecera?.nombres)}<span>Ajustes</span></button>
+    </div>
     ${d.cargando?'<p role="status">Cargando grupo…</p>':d.error?`<p role="status">No se pudo cargar el grupo.</p>${acceso('grupo','Reintentar')}`:`
     ${cabecera?.miembros===1&&!pendientes?acceso('grupo-enlace','Invitar con enlace'):''}
     ${ahoraGrupoHTML(d)}
@@ -1497,21 +1578,22 @@ function pintarGrupo(id,filas,seccion){
   const agendas=[...(mioConHorario?[S.ramos]:[]),...horarios.map(h=>h.ramos)].filter(ramos=>ramos.some(r=>copiarHorario(r.horario).length));
   const horariosSuficientes=agendas.length>=2;
   const semana=horariosSuficientes?semanaLibresGrupo(agendas):[];
-  const turnos=mioConHorario?horarios.map(({f,ramos})=>({f,m:matchTurno(S.ramos,ramos)})).filter(x=>x.m.tipo!=='ninguno'):[];
   const nombres=miembros.filter(f=>!f.yo).map(f=>(f.nombre||f.username).split(' ')[0]);
   const hayInvitables=(amigosListaCache||[]).some(a=>a.estado==='amigos'&&!filas.some(f=>f.username===a.username));
   const filaHTML=f=>{
     const ramos=f.ramos?normalizarRamosAmigo(f.ramos):null,est=ramos?estadoAhoraAmigo(ramos,ahora):null;
     const linea=f.estado==='invitado'||f.yo?'@'+f.username:est?textoEstadoAmigo(est):'Horario no disponible';
+    const t=turnoFilaHTML(f.yo||f.estado!=='miembro'?null:turnoConmigo(ramos));
     const contenido=`<span class="amigo-avatar${est?anilloAmigo(est):''}" aria-hidden="true">${inicialAmigo(f)}</span>
-      <span class="amigo-texto"><b>${f.yo?'Tú':esc(nombreAmigo(f))}</b><small>${esc(linea)}</small></span>
-      ${f.creador?'<span class="amigo-chip">Admin</span>':''}`;
+      <span class="amigo-texto"><b>${f.yo?'Tú':esc(nombreAmigo(f))}</b><small>${esc(linea)}</small>${t.linea}</span>
+      ${t.chip}${f.creador?'<span class="amigo-chip">Admin</span>':''}`;
     return f.yo?`<li class="amigo-solicitud">${contenido}</li>`
       :`<li><button type="button" class="amigo-fila" data-amigos="grupo-miembro" data-id="${esc(id)}" data-user="${esc(f.username)}">${contenido}${FLECHA_GRUPO}</button></li>`;
   };
   document.getElementById('modal-content').innerHTML=`
     <div class="grupo-ficha">
     <div class="grupo-cabecera">
+      <p class="grupo-ajustes-rotulo">Ajustes del grupo</p>
       ${avatarGrupoHTML(nombres,true)}
       <h2 class="modal-title grupo-titulo">${esc(g.nombre)}</h2>
       <p class="amigo-sub">${esc(personasTxt(miembros.length))}</p>
@@ -1538,9 +1620,6 @@ function pintarGrupo(id,filas,seccion){
           <span class="amigo-horas">${d.ventanas.map(v=>`<span>${esc(v.inicio)}–${esc(v.fin)}</span>`).join('')}</span></li>`).join('')}</ul>`
         :'<p class="amigos-vacio-texto">Esta semana no hay ventanas libres en común.</p>'}
     </section>
-    ${turnos.length?`<section class="grupo-seccion"><h3 class="grupo-etiqueta">Hacer turno contigo</h3>
-      <ul class="amigo-lista grupo-celdas grupo-horarios" role="list">${turnos.map(({f,m})=>`<li><b>${esc(nombreAmigo(f))}</b>
-      <span class="amigo-horas">${esc(m.tipo==='perfecto'?'Coinciden todos los días':listaDiasTurno(m.dias))}</span></li>`).join('')}</ul></section>`:''}
     <button type="button" class="grupo-salir" data-amigos="grupo-salir" data-id="${esc(id)}">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>Salir del grupo</button>
     </div>
@@ -1706,6 +1785,9 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     if(!b||!(b.closest('#amigos-body')||b.closest('#modal-content')||b.closest('#screen-amigos')))return;
     const acc=b.dataset.amigos,id=b.dataset.id,user=b.dataset.user;
     if(acc==='ver')abrirAmigo(id);
+    else if(acc==='pestana')cambiarPestanaAmigos(b.dataset.pestana);
+    else if(acc==='solicitudes')abrirSolicitudes();
+    else if(acc==='solicitudes-volver')volverDeSolicitudes();
     else if(acc==='agregar')abrirAgregarAmigo();
     else if(acc==='invitar')invitarAmigos();
     else if(acc==='bloqueados')abrirBloqueados();
@@ -1766,6 +1848,14 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(acc==='grupo-agregar-amigo')accionAmigos('pedir',{user});
     else if(acc.startsWith('grupo-'))accionGrupo(acc,{id,user});
     else accionAmigos(acc,{id,user});
+  });
+  document.addEventListener('input',ev=>{
+    if(ev.target&&ev.target.matches?.('#amigos-body [data-filtro-amigos]'))filtrarListaAmigos(ev.target);
+  });
+  // Pestañas con flechas, como un control segmentado (WAI-ARIA Tabs).
+  document.addEventListener('keydown',ev=>{
+    const t=ev.target;if(!t||!t.matches?.('#amigos-body .amigos-pestana')||!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;
+    ev.preventDefault();cambiarPestanaAmigos(t.dataset.pestana==='grupos'?'amigos':'grupos');
   });
   document.addEventListener('change',ev=>{
     if(ev.target&&ev.target.id==='amigos-compartir')cambiarCompartirHorario(ev.target.checked);
