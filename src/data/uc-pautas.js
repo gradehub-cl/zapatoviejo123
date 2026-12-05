@@ -1498,6 +1498,39 @@ const PRESETS_UC={
       ],
     };
   })(),
+  // IIC2233, «Programa de curso 2026-2», pp. 3–5, común a las cinco
+  // secciones. EE = (3·I1 + 3·I2 + 4·Examen)/10 pesa 60% y EC 40%, con
+  // EC = mín(7; PC/(cantidad de EC − 2) + 1): cada sesión da 1 punto de control
+  // y 5 de actividad. Aprueba con NP, EE y EC desde 3,95; si no, mín(NP; 3,9).
+  // Todo a dos decimales salvo la final, a la décima.
+  //
+  // El programa no dice cuántas evaluaciones de cátedra hay (remite al
+  // calendario del curso) y Buscacursos tampoco. Se ponen 13: los jueves de
+  // clases del 2026-2 sin I1, I2 ni la semana del 18. Es un TOPE, no un dato:
+  // con más casillas que sesiones reales la cátedra sale MÁS BAJA, nunca más
+  // alta, así que la nota necesaria solo puede salir mayor (regla de Lucas).
+  // Cada estudiante ajusta las casillas y el divisor se recalcula solo.
+  'Programación Avanzada':(()=>{
+    const escritas=['Interrogación 1','Interrogación 2','Examen'];
+    return {
+      sigla:'IIC2233',periodo:'2026-2',creditos:10,
+      evals:[
+        [escritas[0],18,{fecha:'2026-09-10'}],
+        [escritas[1],18,{fecha:'2026-10-22'}],
+        [escritas[2],24,{fecha:'2026-11-26'}],
+        ['Evaluaciones de cátedra',40,{slots:13,slotLabel:'Sesión',puntos:{max:6,descontar:2},min:3.95,cap:3.9,decimales:2}],
+      ],
+      grupos:[
+        {nombre:'Evaluaciones escritas',evals:escritas,min:3.95,cap:3.9,decimales:2,redondearPonderado:2},
+      ],
+      redondeoParcial:2,
+      reglasDelCurso:[
+        'Anota en cada sesión los puntos del control (1) y de la actividad (5), de 0 a 6. Una inasistencia vale 0 puntos',
+        'GradeHub parte con 13 sesiones porque el programa no publica la cantidad. Si tu curso hizo otra, cambia las casillas de Evaluaciones de cátedra: el divisor (sesiones − 2) se ajusta solo',
+        'Puedes justificar una sola inasistencia a evaluaciones escritas ante la Dirección de Pregrado. Las evaluaciones de cátedra no tienen recuperativa',
+      ],
+    };
+  })(),
   // IIC2143, programa común, pp. 3–5. Sin examen, el 17,5% de la nota final
   // pasa a las dos interrogaciones. La tarea y el proyecto conservan su peso.
   'Ingeniería de Software':(()=>{

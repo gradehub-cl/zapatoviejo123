@@ -66,6 +66,7 @@ const PRESETS_UC_LICC=[
   'Algoritmos y Sistemas Computacionales',
   'Matemáticas Discretas',
   'Estructuras de Datos y Algoritmos',
+  'Programación Avanzada',
   'Ingeniería de Software',
   'Bases de Datos',
   'Teoría de Autómatas y Lenguajes Formales (IIC2223)',
