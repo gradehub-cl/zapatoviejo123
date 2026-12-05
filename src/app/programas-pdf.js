@@ -87,7 +87,9 @@ function pintarProgramaPdfRamo(r){
     // Sin respuesta clara del servidor el botón queda oculto: es preferible no
     // ofrecerlo a ofrecerlo en un ramo que ya tiene programa.
     const boton=caja.querySelector('.programa-pdf-boton');
-    boton.hidden=!disponible||actual?.estado==='publicado';
+    // Sin evaluaciones el botón vive en el aviso vacío de la ficha.
+    boton.hidden=!disponible||actual?.estado==='publicado'||r.categorias.length===0;
+    if(boton.hidden&&!actual){caja.hidden=true;return;}
     boton.textContent=actual?.estado==='descartado'?'Subir otro PDF':'Subir programa (PDF)';
     caja.hidden=false;
     cargarVistaProgramaPdf(caja,r,actual,vigente,actualizar);
