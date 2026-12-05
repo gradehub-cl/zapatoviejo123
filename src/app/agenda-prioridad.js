@@ -23,6 +23,7 @@ function lecturaDespuesDeNota(ramo){
   const desdeInicio=typeof consumirEntradaNotaInicio==='function'&&consumirEntradaNotaInicio(ramo);
   const avg=ramoAvg(ramo);
   if(avg===null)return 'Nota guardada';
+  if(notaRegistradaRamo(ramo)!==null)return `Nota guardada · final oficial ${fmtNotaRamo(ramo,avg)}`;
   const gate=gatesActivas(ramo)[0];
   if(gate&&gate.conteo)return `${gate.resumen} · nota topada en ${fmtPromedio(gate.cap)}`;
   if(gate)return `${gate.nombre} quedó en ${fmtPromedio(gate.actual)} · nota topada en ${fmtPromedio(gate.cap)}`;
@@ -221,7 +222,7 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
         <span class="ag-row-peso ${peso!==null&&peso>=30?'heavy':''}">${pesoEventoAgendaTexto(e)}</span>
       </div>
       <div class="ag-row-name">${esc(nombreEventoAgenda(e))}</div>
-      <div class="ag-row-sub"><span class="ag-ramo-dot" style="background:${esc(e.ramo.color)}"></span>${esc(e.ramo.nombre)}${e.avg!==null?` · vas ${fmtPromedio(e.avg)}`:''}</div>
+      <div class="ag-row-sub"><span class="ag-ramo-dot" style="background:${esc(e.ramo.color)}"></span>${esc(e.ramo.nombre)}${e.avg!==null?` · ${notaRegistradaRamo(e.ramo)===null?'vas':'final oficial'} ${fmtNotaRamo(e.ramo,e.avg)}`:''}</div>
       ${alerta}
     </div>
     <span class="chevron-r">›</span>
