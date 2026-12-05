@@ -38,6 +38,7 @@ const menuRamo = app.slice(app.indexOf('function abrirMenuRamo'), app.indexOf('f
 chk('eliminar va al final, separado y en rojo', /'sep',\s*\{texto:'Eliminar ramo',peligro:true/.test(menuRamo));
 chk('Escape cierra el menú', /Escape'&&document\.getElementById\('menu-flotante'\)\)cerrarMenu\(\)/.test(app));
 chk('Ajustes se llama igual en el menú y en la hoja', !/Configuración/.test(html + app));
+chk('al tacto, las opciones de menú miden 44 px', /@media\(pointer:coarse\)\{\.user-menu-item,\.ag-empty-cta\{min-height:44px;\}\}/.test(css));
 
 console.log('\n=== Navegar como en iOS ===');
 // Abrir un ramo lo empuja desde la derecha y Volver lo devuelve por el mismo
