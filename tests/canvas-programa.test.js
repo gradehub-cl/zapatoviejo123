@@ -6,7 +6,7 @@ const leer=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const ids=new Map();
 function nodo(id){if(ids.has(id))return ids.get(id);const n={isConnected:true,innerHTML:'',outerHTML:'',textContent:'',value:'',disabled:false,
   style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false},toggle(){}},
-  addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},focus(){},querySelectorAll(){return []},dataset:{}};
+  addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},focus(){},querySelectorAll(){return []},querySelector(){return nodo('query')},closest(){return nodo('hoja')},firstElementChild:{style:{}},dataset:{}};
   ids.set(id,n);return n;}
 let programa={},rutas=[],pedidos=[],guardados=0;
 const plugin={estado:async()=>({conectado:true}),get:async({path,params})=>{rutas.push(path);pedidos.push({path,params});
@@ -17,7 +17,7 @@ const plugin={estado:async()=>({conectado:true}),get:async({path,params})=>{ruta
   archivosCurso:async({curso})=>{llamadasArchivos.push(['lista',curso]);return {data:archivosCurso};},
   leerArchivo:async({curso,archivo})=>{llamadasArchivos.push(['leer',archivo]);return textos[archivo]||{texto:''};}};
 let archivosCurso=[],textos={},llamadasArchivos=[];
-const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),
+const ctx={getComputedStyle:()=>({transitionDuration:"0s"}),console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),
   Capacitor:{isNativePlatform:()=>true,Plugins:{GradeHubCanvas:plugin}}},
   document:{getElementById:nodo,createElement:()=>nodo('nuevo'),addEventListener(){},documentElement:nodo('html'),body:nodo('body'),querySelector:()=>nodo('query'),querySelectorAll:()=>[]},
   localStorage:{getItem(){return null},setItem(){guardados++},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},setTimeout,clearTimeout};
