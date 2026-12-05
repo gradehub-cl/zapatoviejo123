@@ -108,6 +108,8 @@ async function comparacionWrapped(){
     if(top)out.curso={ramo:top.nombre,total:pos[top.id].total,mejorQue:pos[top.id].mejorQue};
   }catch(e){} // La comparación es opcional, incluso si esa RPC no está aplicada.
   if(!vigente())return null;
+  // «Otra institución» junta a gente de lugares distintos: no hay universidad contra la cual comparar.
+  if(TENANTS[tenant]?.alFinal)return out;
   try{
     const {data,error}=await supabaseClient.rpc('universidad_posicion',{p_tenant:tenant});
     if(!vigente())return null;

@@ -37,12 +37,14 @@ let selectedTenant='fen';
 // estudiante ya la tiene seleccionada, para no dejarlo sin su opción actual.
 function tenantsVisibles(actual,consulta=''){
   const palabras=normalizarBusquedaUniversidad(consulta).split(' ').filter(Boolean);
+  // «Otra institución» (alFinal) siempre al final y siempre a la vista, también
+  // cuando la búsqueda no encuentra nada: es la salida de quien no está.
   return Object.entries(TENANTS).filter(([code,cfg])=>{
     if(code!==actual&&cfg.oculto)return false;
-    if(!palabras.length)return true;
+    if(!palabras.length||cfg.alFinal)return true;
     const nombres=normalizarBusquedaUniversidad([code,cfg.short,cfg.name,cfg.nombreCompleto,...(cfg.alias||[])].join(' '));
     return palabras.every(p=>nombres.includes(p));
-  });
+  }).sort((a,b)=>(a[1].alFinal?1:0)-(b[1].alFinal?1:0));
 }
 function normalizarBusquedaUniversidad(texto){
   return normName(texto).replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
