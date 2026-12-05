@@ -43,6 +43,7 @@ chk('con pauta oficial, subir el programa va en el "⋯" y no en la cabecera',
 chk('la invitación a opinar no convive con «Calificar»', /html\.app-nativa #screen-ramo \.ramo-hero:has\(\.ramo-opinion-invitacion\) \.ramo-actions>\.calif-accion\{display:none;\}/.test(css));
 chk('Escape cierra el menú', /Escape'&&document\.getElementById\('menu-flotante'\)\)cerrarMenu\(\)/.test(app));
 chk('Ajustes se llama igual en el menú y en la hoja', !/Configuración/.test(html + app));
+chk('al tacto, las opciones de menú miden 44 px', /@media\(pointer:coarse\)\{\.user-menu-item,\.ag-empty-cta\{min-height:44px;\}\}/.test(css));
 
 console.log('\n=== Navegar como en iOS ===');
 // Abrir un ramo lo empuja desde la derecha y Volver lo devuelve por el mismo

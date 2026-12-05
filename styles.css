@@ -312,6 +312,8 @@ body{font-family:var(--font-ui);background:var(--bg);background-image:radial-gra
    profesor" lleva `hidden` a propósito (va en Ajustes, no en este menú; Lucas,
    2026-09-21) y se veía igual para todos. */
 .user-menu-item[hidden]{display:none;}
+/* Al tacto, cada opción de menú y el botón de los estados vacíos miden 44 px (HIG). Con mouse quedan como estaban. */
+@media(pointer:coarse){.user-menu-item,.ag-empty-cta{min-height:44px;}}
 .user-menu-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;border:none;background:none;border-radius:10px;color:var(--fg2);font-family:var(--font-ui);font-size:0.875rem;font-weight:500;text-align:left;cursor:pointer;letter-spacing:-.01em;transition:background var(--motion-press),color var(--motion-press);}
 .user-menu-item .ic{width:17px;height:17px;flex-shrink:0;color:var(--fg3);transition:color var(--motion-press);}
 @media(hover:hover) and (pointer:fine){.user-menu-item:hover{background:var(--muted);color:var(--fg);}}
