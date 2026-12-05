@@ -165,12 +165,20 @@ function nivelRamo(r,n){
   return [nivel,nivelNota(partes.propio.valor),nivelNota(partes.externo.valor)].reduce((a,b)=>RANGO_NIVEL[b]<RANGO_NIVEL[a]?b:a);
 }
 function notaAprobadaRamo(r,n){const nivel=nivelRamo(r,n);return nivel==='warn'||nivel==='good';}
-function colorClassRamo(r,n){return nivelRamo(r,n);}
+// Un ramo cerrado entre 4,0 y 4,9 ya aprobó: no queda nada pendiente que lo deje
+// «al borde». Su nota se pinta como aprobada, igual que su «✓ Aprobado» en la
+// ficha y la cuenta de Inicio (#1376). El nivel del cálculo (nivelRamo) no cambia.
+// Un ramo con laboratorio vinculado queda fuera: ahí «al borde» lo decide una de
+// sus partes aunque el promedio sea verde (Lucas, 2026-11-07).
+function ramoCerradoAprobado(r,n){return !(r&&r.aporta)&&nivelRamo(r,n)==='warn'&&ramoCompletamenteEvaluado(r);}
+function colorClassRamo(r,n){return ramoCerradoAprobado(r,n)?'good':nivelRamo(r,n);}
 // El color sigue al nivel: un 5,0 combinado con la cátedra al borde no se pinta verde.
 function getColorRamo(r,n){
   const oficial=notaRegistradaRamo(r);
   if(oficial!==null)return getColor(oficial,true);
   if(gatesActivas(r).length)return getColor(3.9);
+  // El primer verde de la escala (5,0 de 1 a 7).
+  if(ramoCerradoAprobado(r,n)){const e=escalaNotas();return getColor(e.aprueba+(e.max-e.aprueba)/3);}
   return nivelRamo(r,n)==='warn'&&nivelNota(n)==='good'?getColor(4.9):getColor(n);
 }
 
