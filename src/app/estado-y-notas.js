@@ -134,8 +134,8 @@ function notaEnEscalaComun(n){
 }
 // «Sin riesgo» parte a un tercio del camino entre aprobar y el máximo: 5,0 de 7
 // y 70 de 100.
-function nivelNota(n){
-  const v=notaFinalOficial(n);
+function nivelNota(n,yaOficial=false){
+  const v=yaOficial===true?n:notaFinalOficial(n);
   if(v===null)return'neutral';
   const e=escalaNotas();
   return v>=e.aprueba+(e.max-e.aprueba)/3?'good':v>=e.aprueba?'warn':'bad';
@@ -164,7 +164,7 @@ function notaHue(n){
 function notaUrgente(n){return notaEnEscalaComun(n)<=1.05;}
 function notaPerfecta(n){return notaEnEscalaComun(n)>=6.95;}
 function claseNotaEspecial(n){return notaUrgente(n)?' grade-urgent':notaPerfecta(n)?' grade-perfect':'';}
-function getColor(n){
+function getColor(n,yaOficial=false){
   if(n===null||isNaN(n))return'var(--fg3)';
   if(notaUrgente(n))return'hsl(352 100% var(--grade-urgent-light))';
   // El 7,0 NO cambia de matiz: se queda en el verde de aprobado, más vivo. El
@@ -174,7 +174,7 @@ function getColor(n){
   // rodea el número pero nunca lo colorea, y por eso no puede confundirse con un
   // estado.
   if(notaPerfecta(n))return'hsl(142 92% var(--grade-perfect-light))';
-  const h=notaHue(notaFinalOficial(n)).toFixed(1);
+  const h=notaHue(yaOficial===true?n:notaFinalOficial(n)).toFixed(1);
   return`hsl(${h} 84% ${luzNotaLegible(Number(h))})`;
 }
 // Una sola luminosidad para todos los matices no se lee igual: a 30% el rojo da

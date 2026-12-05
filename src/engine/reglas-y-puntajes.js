@@ -38,6 +38,9 @@ function gh_conteoBajoMinimo(g,valorDe){
 // esos decimales y después a `decimals`. Ver GH_REGLAS_NOTA_POR_TENANT.
 function gh_redondearNota(value,meta,margen){
   const r=meta?.rounding||{},d=r.decimals??1;
+  const factor=10**d;
+  if(r.modo==='arriba')return Math.ceil((value-1e-9)*factor)/factor;
+  if(r.modo==='truncar')return Math.floor((value+1e-9)*factor)/factor;
   const previo=Number.isInteger(r.previo)&&r.previo>d?gh_excelRound(value+margen,r.previo):value;
   return gh_excelRound(previo+margen,d);
 }
@@ -48,6 +51,8 @@ function gh_roundFinal(value,meta){if(value===null)return null;return gh_redonde
 // (3,945 → 3,95 → 4,0).
 function gh_bordeOficial(target,meta){
   const r=meta?.rounding||{},d=r.decimals??1;
+  if(r.modo==='arriba')return target-10**(-d)+2e-9;
+  if(r.modo==='truncar')return target;
   const previo=Number.isInteger(r.previo)&&r.previo>d?0.5/Math.pow(10,r.previo):0;
   return target-0.5/Math.pow(10,d)-previo;
 }
@@ -97,6 +102,18 @@ function gh_reglasNota(tenant){
     ...(propia.descarte_manual?{descarte_manual:true}:{}),
     ...(propia.descarte_redondeo?{descarte_redondeo:propia.descarte_redondeo}:{}),
     ...(propia.examenFinal?{examenFinal:propia.examenFinal}:{})};
+}
+function gh_modoRedondeoFinal(ramo){
+  const modo=ramo?.redondeoFinal;
+  return ['normal','arriba','truncar'].includes(modo)?modo:null;
+}
+function gh_reglasNotaFinal(ramo,reglas){
+  const modo=gh_modoRedondeoFinal(ramo);
+  return modo?{...reglas,rounding:{decimals:1,modo}}:reglas;
+}
+function gh_notaRegistradaRamo(ramo,reglas){
+  const v=ramo?.notaOficial,{min,max}=reglas.grade_scale;
+  return Number.isFinite(v)&&v>=min&&v<=max?v:null;
 }
 // Manda la universidad del ramo: el estado parte en 'fen' y una cuenta puede
 // tener un ramo de otra. Sin origen, la de la cuenta.

@@ -288,10 +288,11 @@ function necesariaRedondeada(valor, tenant) {
 }
 
 function alcanzaMetaOficial(calculo, ramo, promedio, meta) {
-  const final = calculo.notaFinalOficial(promedio);
+  const registrada = calculo.notaRegistradaRamo(ramo);
+  const final = calculo.notaFinalOficial(promedio, ramo);
   const objetivo = calculo.notaFinalOficial(meta);
   return final !== null && final >= objetivo
-    && !(objetivo >= 4 && calculo.gatesActivas(ramo).length);
+    && !(registrada === null && objetivo >= 4 && calculo.gatesActivas(ramo).length);
 }
 
 // ¿Cuánto necesito en ESTA evaluación, con todo lo demás fijo? `notaNecesaria`
