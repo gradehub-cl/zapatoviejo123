@@ -50,5 +50,15 @@ assert.match(fs.readFileSync(__dirname+'/../app.js','utf8'),/if\(obStep===5\)\{[
 assert.equal(run("mallaCubreTodoElPaso('DOCE')"),true);
 assert.equal(run("mallaCubreTodoElPaso('ONCE')"),true,'las de 11 siguen prometiéndolo, como antes');
 assert.equal(run("mallaCubreTodoElPaso('DIEZ')"),false);
+// Una carrera con duración declarada más corta (bachilleratos UDD de un año)
+// ofrece solo esos: quien venía en 11° por su generación queda en el último.
+run("CARRERAS_DECLARABLES.uandes=(CARRERAS_DECLARABLES.uandes||[]).concat([{n:'Bachillerato sintético',malla:'DOS',semestres:2}])");
+ctx.MALLAS_UANDES_EXTRA.DOS=malla(2);
+assert.equal(run("semestresDeCarrera('uandes','DOS')"),2,'un bachillerato de un año ofrece 2 semestres');
+run(`obSemManual=false;obGeneracion=${new Date().getFullYear()}-6;selectedCarrera='DOS';ajustarSemestreACarrera()`);
+assert.equal(run('selectedSem'),2,'no queda en un semestre que el bachillerato no tiene');
+assert.equal(run("mallaCubreTodoElPaso('DOS')"),true,'y la malla se carga sola');
+assert.equal(run("semestresDeCarrera('udd','UDD-BACHILLERATO-EN-INGENIERIA-COMERCIAL')"),2,'Bachillerato en Ingeniería Comercial UDD: un año');
+assert.equal(run("semestresDeCarrera('udd','UDD-INGENIERIA-COMERCIAL')")>=11,true,'Ingeniería Comercial UDD no cambia');
 console.log('OK: el semestre se ajusta a los que tiene la carrera');
 });
