@@ -256,14 +256,18 @@ const CARRERAS_DECLARABLES={
   // demás que se dictan en las dos sedes publican una sola malla. Sin malla
   // quedan Medicina (currículo por anillos, sin ramos por semestre), el Plan
   // Común de Ingeniería y dos programas nuevos de 2027 que no la publican.
+  //
+  // `semestres` es la duración oficial cuando es más corta que los 11 que el
+  // onboarding ofrece: los bachilleratos UDD son una vía de ingreso de un año
+  // (mallas-udd.js). Sin eso, quien quedaba en 3° o más no recibía su malla.
   udd:[
     {n:'Arquitectura',malla:'UDD-ARQUITECTURA'},
-    {n:'Bachillerato en Derecho, Ciencias Sociales y Humanidades',malla:'UDD-BACHILLERATO-EN-DERECHO-CIENCIAS-SOCIALES-Y-HUMANIDADES'},
-    {n:'Bachillerato en Diseño',malla:'UDD-BACHILLERATO-EN-DISENO'},
-    {n:'Bachillerato en Enfermería',malla:'UDD-BACHILLERATO-EN-ENFERMERIA'},
-    {n:'Bachillerato en Ingeniería Comercial',malla:'UDD-BACHILLERATO-EN-INGENIERIA-COMERCIAL'},
+    {n:'Bachillerato en Derecho, Ciencias Sociales y Humanidades',malla:'UDD-BACHILLERATO-EN-DERECHO-CIENCIAS-SOCIALES-Y-HUMANIDADES',semestres:2},
+    {n:'Bachillerato en Diseño',malla:'UDD-BACHILLERATO-EN-DISENO',semestres:2},
+    {n:'Bachillerato en Enfermería',malla:'UDD-BACHILLERATO-EN-ENFERMERIA',semestres:2},
+    {n:'Bachillerato en Ingeniería Comercial',malla:'UDD-BACHILLERATO-EN-INGENIERIA-COMERCIAL',semestres:2},
     {n:'Bachillerato en Medicina'},
-    {n:'Bachillerato en Psicología',malla:'UDD-BACHILLERATO-EN-PSICOLOGIA'},
+    {n:'Bachillerato en Psicología',malla:'UDD-BACHILLERATO-EN-PSICOLOGIA',semestres:2},
     {n:'Ciencia Política y Políticas Públicas',malla:'UDD-CIENCIA-POLITICA-Y-POLITICAS-PUBLICAS'},
     {n:'Cine y Comunicación Audiovisual',malla:'UDD-CINE-Y-COMUNICACION-AUDIOVISUAL'},
     {n:'Derecho',malla:'UDD-DERECHO'},

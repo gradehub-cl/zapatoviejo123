@@ -33,7 +33,18 @@ function obUltimoPaso(){const p=obPasos();return p[p.length-1];}
 // contra el mismo número, así que la promesa de "tu malla se carga sola" sigue
 // siendo cierta para todos los semestres que se ofrecen.
 const OB_SEMESTRES=11;
+// Una carrera que declara su duración en CARRERAS_DECLARABLES (`semestres`,
+// p. ej. los bachilleratos UDD de un año) ofrece solo esos: si no, quien
+// calculaba el semestre por su generación quedaba en 11° de un bachillerato de
+// dos y no se le cargaba ningún ramo de su malla.
+function duracionDeclaradaCarrera(tenant,codigo){
+  if(!codigo||typeof CARRERAS_DECLARABLES==='undefined')return 0;
+  const c=(CARRERAS_DECLARABLES[tenant]||[]).find(x=>x&&x.malla===codigo);
+  return c&&Number.isInteger(c.semestres)&&c.semestres>0?c.semestres:0;
+}
 function semestresDeCarrera(tenant,codigo){
+  const declarada=duracionDeclaradaCarrera(tenant,codigo);
+  if(declarada)return declarada;
   const malla=codigo?mallaDeCarrera(tenant,codigo):null;
   const ultimo=malla?Math.max(0,...Object.keys(malla).map(Number).filter(Number.isInteger)):0;
   return Math.max(OB_SEMESTRES,ultimo);
