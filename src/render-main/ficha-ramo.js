@@ -744,7 +744,7 @@ function renderRamo(){
               ${notasDescartadas.has(nota?.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':sobra?'<span class="eval-sub-aviso">sobra en tus ponderaciones · sigue contando</span>':`<span class="eval-sub-fecha">${v==null?'Pendiente':''}${v==null&&fSub?' · ':''}${esc(fSub)}</span>`}
               ${recorreccion?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
             </button>
-            ${v==null?botonNotaEnFilaHTML(cat.id,i,etiqueta,sombras):cat.puntosCasilla?htmlCasillaPuntos(cat,i,nota,etiqueta):`<input class="eval-row-input sm" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(nota))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}',${i},this.value)" onclick="event.stopPropagation();" aria-label="${esc(etiqueta)}"/>`}
+            ${v==null?botonNotaEnFilaHTML(cat.id,i,etiqueta,sombras):cat.puntosCasilla?htmlCasillaPuntos(cat,i,nota,etiqueta):`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(nota)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(nota))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}',${i},this.value)" onclick="event.stopPropagation();" aria-label="${esc(etiqueta)}"/>`}
           </div>`;
         }
         // Casillas con nota, no notas: un duplicado de la misma casilla no es
@@ -793,7 +793,7 @@ function renderRamo(){
           <div class="eval-row-name">${esc(cat.nombre)}</div>${derivada}
           <div class="eval-row-weight">${g==null&&!justificada&&!exenta?'Pendiente · ':''}${r2(cat.peso)}% de la nota final${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>
         </div>
-        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">·</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" onchange="setDirectNota('${cat.id}',this.value)" onclick="event.stopPropagation();" aria-label="Nota de ${esc(cat.nombre)}"/>`}
+        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">·</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNotaGuardada(notas[0])}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" onchange="setDirectNota('${cat.id}',this.value)" onclick="event.stopPropagation();" aria-label="Nota de ${esc(cat.nombre)}"/>`}
         ${detalleAusencia}
         ${barraPeso}`;
       adjuntarCategoria(row,cat);
@@ -838,7 +838,7 @@ function renderRamo(){
           ${notasDescartadas.has(n.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':`<span class="eval-sub-fecha">${esc(detalle)}</span>`}
           ${n.recorreccionPendiente===true?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
         </button>
-        ${v==null?`<button type="button" class="nota-en-fila" data-cat-id="${esc(cat.id)}" data-nota-id="${esc(n.id)}" aria-label="Anotar nota de ${esc(n.nombre)}" onclick="event.stopPropagation();abrirNotaEnFila(this)">+ Nota</button>`:`<input class="eval-row-input sm" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(n))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}','${n.id}',this.value)" onclick="event.stopPropagation();" aria-label="${esc(n.nombre)}"/>`}
+        ${v==null?`<button type="button" class="nota-en-fila" data-cat-id="${esc(cat.id)}" data-nota-id="${esc(n.id)}" aria-label="Anotar nota de ${esc(n.nombre)}" onclick="event.stopPropagation();abrirNotaEnFila(this)">+ Nota</button>`:`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(n)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(n))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}','${n.id}',this.value)" onclick="event.stopPropagation();" aria-label="${esc(n.nombre)}"/>`}
       </div>`;
     }).join('');
     const conNota=notas.filter(n=>n&&n.valor!=null).length;

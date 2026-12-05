@@ -112,6 +112,9 @@ function etiquetaNotaEntrada(tenant){
   return `Nota (1,0 – 7,0${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
 }
 function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decimal';}
+// Editar en la fila una nota numérica pide el teclado decimal, igual que «+ Nota».
+// Una nota conceptual guardada (D/A/R) conserva el de letras para poder corregirla.
+function inputModeNotaGuardada(n,tenant){return calificacionConceptualGuardada(n,tenant)?'text':'decimal';}
 function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':escalaNotas().paso<1?'Ej: 5,5':'Ej: 55';}
 
 // Parser de notas: acepta "6.5", "6,5", "65" (autocorrige a 6.5), "70" → 7.0.

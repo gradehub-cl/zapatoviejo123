@@ -86,5 +86,15 @@ conceptos.forEach(c=>{
   eq(`" ${c.toLowerCase()} " en la UC, con espacios y minúscula`,parseNota(' '+c.toLowerCase()+' ','uc'),esperado);
 });
 
+console.log('\n=== c) Teclado al editar una nota en la fila ===');
+// «+ Nota» ya abría el teclado decimal; editar una nota numérica en la UC abría
+// el de letras por las conceptuales. Solo una conceptual guardada lo necesita.
+const c0=conceptos[0],v0=val(`CALIFICACIONES_CONCEPTUALES_POR_TENANT.uc[${JSON.stringify(c0)}]`);
+chk('una nota numérica en la UC pide teclado decimal',val(`inputModeNotaGuardada({valor:5.2},'uc')`)==='decimal');
+chk('una conceptual guardada conserva el teclado de letras',val(`inputModeNotaGuardada({valor:${v0},calificacionConceptual:${JSON.stringify(c0)}},'uc')`)==='text');
+chk('sin conceptuales siempre es decimal',val(`inputModeNotaGuardada({valor:5.2,calificacionConceptual:${JSON.stringify(c0)}},'uai')`)==='decimal');
+chk('las hojas que aceptan conceptuales siguen con letras en la UC',val(`inputModeNota('uc')`)==='text');
+chk('las tres casillas editables de la ficha usan el teclado de la nota guardada',(fs.readFileSync(raiz+'render-main.js','utf8').match(/inputmode="\$\{inputModeNotaGuardada\(/g)||[]).length===3);
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
