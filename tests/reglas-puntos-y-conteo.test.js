@@ -85,6 +85,34 @@ const lect=ctx.leerNotaEnCategoria('4,25',{},{puntosCasilla:{max:6,descontar:2}}
 cerca(lect.valor,5.25);assert.equal(lect.puntos.obtenido,4.25);
 assert.ok(Number.isNaN(ctx.leerNotaEnCategoria('7',{},{puntosCasilla:{max:6,descontar:2}}).valor));
 
+// ── IIC2233, desde el catálogo (13 sesiones: divisor 11).
+const licc='UC-LICENCIATURA-EN-INGENIERIA-EN-CIENCIA-DE-LA-COMPUTACION';
+const pa=ctx.presetRamo('Programación Avanzada','uc',licc);
+assert.ok(pa,'IIC2233 tiene pauta en LICC');
+assert.equal(pa.creditos,10);cerca(pa.categorias.reduce((s,c)=>s+c.peso,0),100);
+const catEc=pa.categorias.find(c=>c.nombre==='Evaluaciones de cátedra');
+assert.equal(catEc.slots,13);assert.deepEqual({...catEc.puntosCasilla},{max:6,descontar:2});
+assert.ok(pa.gates.some(g=>g.type==='redondeo_parcial'&&g.decimales===2));
+function prograCatalogo({i1,i2,ex,puntos}){
+  const r={id:'pa',nombre:'Programación Avanzada',origen:{tenant:'uc',carrera:licc},sigla:'IIC2233',...ctx.presetRamo('Programación Avanzada','uc',licc)};
+  const de=n=>r.categorias.find(c=>c.nombre===n);
+  if(i1!=null)de('Interrogación 1').notas.push(nota(i1));
+  if(i2!=null)de('Interrogación 2').notas.push(nota(i2));
+  if(ex!=null)de('Examen').notas.push(nota(ex));
+  (puntos||[]).forEach((p,i)=>{if(p!=null)de('Evaluaciones de cátedra').notas.push(nota(1+p,i));});
+  return r;
+}
+const ecCat=r=>{const id=r.categorias.find(c=>c.nombre==='Evaluaciones de cátedra').id;return ctx.calculoRamoConCompuertas(r).res.breakdown.find(b=>b.id===id).value;};
+// 44 puntos en 13 sesiones: 1 + 44/11 = 5,0.
+cerca(ecCat(prograCatalogo({puntos:[6,6,6,6,6,6,6,2,0,0,0,0,0]})),5);
+// Una persona que bajó las casillas a 10 recalcula con divisor 8.
+const diez=prograCatalogo({puntos:[6,6,6,6,6,6,4,0,0,0]});
+const c10=diez.categorias.find(c=>c.nombre==='Evaluaciones de cátedra');c10.slots=10;
+cerca(ecCat(diez),6);
+assert.equal(final(prograCatalogo({i1:5,i2:5,ex:5,puntos:Array(13).fill(6)})),5.8); // 0,6·5 + 0,4·7 = 5,8
+revisarNecesaria(prograCatalogo({i1:3.4,i2:4.1,puntos:[6,6,5,0,6,6]}),'IIC2233 del catálogo a mitad de semestre');
+revisarNecesaria(prograCatalogo({i1:5,i2:5,ex:4,puntos:[6,6,6,6,6,6,6,6,6,6,0]}),'IIC2233 del catálogo, solo faltan dos sesiones');
+
 // ── MED310B, desde el catálogo.
 const nombre='Bases y Mecanismos de la Enfermedad II';
 const p=ctx.presetRamo(nombre,'uc','UC-MEDICINA');
