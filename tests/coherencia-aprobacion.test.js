@@ -105,4 +105,18 @@ assert.equal(ctx.run('fmtPromedio(simProjectedAvg(exacto))'),'4,0','el simulador
 ctx.openSimuladorModal();
 assert.equal(ctx.document.getElementById('sim-delta').textContent,'Tu promedio actual: 4,0','el simulador no vuelve a revelar 3,98 como si fuera otro promedio');
 
+// Un ramo cerrado entre 4,0 y 4,9 ya aprobó: su nota no puede verse «al borde»
+// (ámbar) al lado de «✓ Aprobado». El nivel del cálculo sigue siendo el mismo.
+assert.equal(ctx.run('ramoCompletamenteEvaluado(exacto)'),true,'el ramo de 3,98 está cerrado');
+assert.equal(ctx.run('nivelRamo(exacto,ramoAvg(exacto))'),'warn','el nivel del cálculo no cambia');
+assert.equal(ctx.run('colorClassRamo(exacto,ramoAvg(exacto))'),'good','cerrado y aprobado se pinta como aprobado');
+assert.equal(ctx.run('getColorRamo(exacto,ramoAvg(exacto))'),ctx.run('getColor(5)'),'con el primer verde de la escala');
+ctx.abierto=ramo('abierto-42',[categoria('a',50,4.2),{id:'b',nombre:'b',peso:50,directNota:true,notas:[]}]);
+assert.equal(ctx.run('colorClassRamo(abierto,ramoAvg(abierto))'),'warn','con evaluaciones pendientes un 4,2 sigue al borde');
+assert.equal(ctx.run('getColorRamo(abierto,ramoAvg(abierto))'),ctx.run('getColor(4.2)'),'y conserva su ámbar');
+ctx.reprobado=ramo('cerrado-35',[categoria('a',100,3.5)]);
+assert.equal(ctx.run('colorClassRamo(reprobado,ramoAvg(reprobado))'),'bad','un ramo cerrado bajo 4,0 sigue en rojo');
+ctx.verde=ramo('cerrado-62',[categoria('a',100,6.2)]);
+assert.equal(ctx.run('getColorRamo(verde,ramoAvg(verde))'),ctx.run('getColor(6.2)'),'una nota que ya era verde conserva su tono');
+
 console.log('OK: 3,98 se muestra como 4,0 y GradeHub lo considera aprobado');
