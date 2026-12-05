@@ -31,7 +31,8 @@ function pintarProgramaPdfRamo(r){
   if(!caja){caja=document.createElement('section');caja.id='ramo-programa-pdf';caja.className='programa-pdf-ficha';origen.insertAdjacentElement('afterend',caja);}
   if(!enAppNativa()||esCuentaProfesor()){caja.hidden=true;return;}caja.hidden=false;
   const oficial=!!definicionPresetDelRamo(r)&&!pautaEditada(r),version=++versionProgramaFicha,usuario=currentUser?.id;
-  caja.innerHTML=`<button type="button" class="programa-pdf-boton${oficial?'':' programa-pdf-destacado'}">Subir programa (PDF)</button><p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>`;
+  // Con pauta oficial el envío es secundario: va en el «⋯» del ramo (abrirMenuRamo).
+  caja.innerHTML=`<button type="button" class="programa-pdf-boton${oficial?' programa-pdf-en-menu':' programa-pdf-destacado'}">Subir programa (PDF)</button><p class="programa-pdf-estado" role="status"></p><div data-programa-vista></div>`;
   caja.querySelector('button').addEventListener('click',()=>abrirProgramaPdf(r.id));
   if(!supabaseClient||!usuario)return;
   const clave=usuario+':'+r.id,cached=programasFichaCache.get(clave);
@@ -56,6 +57,11 @@ function pintarProgramaPdfRamo(r){
   };
   if(cached&&Date.now()-cached.fecha<30000){mostrar(cached.programa);return;}
   consultarEnvio().then(entrada=>{if(vigente())mostrar(entrada?.programa);});
+}
+// El «⋯» ofrece subir el programa cuando la ficha no muestra el botón (app, estudiante, sin publicar).
+function programaPdfEnMenu(){
+  const caja=document.getElementById('ramo-programa-pdf'),boton=caja?.querySelector('.programa-pdf-en-menu');
+  return !!boton&&!caja.hidden&&!boton.hidden;
 }
 function datosProgramaCurso(datos){
   return {p_tenant:datos.tenant,p_sigla:datos.sigla||null,p_periodo:datos.periodo,p_seccion:datos.seccion??null};

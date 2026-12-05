@@ -5386,6 +5386,9 @@ button.ramo-opinion-resumen{display:block;min-height:44px;width:100%;border:0;pa
 .ramo-opinion-invitacion>span{flex:1 1 100%;}
 .ramo-opinion-invitacion button{min-height:44px;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:none;color:var(--fg);font:inherit;}
 .ramo-opinion-invitacion button[data-rc-descartar]{border-color:transparent;color:var(--fg2);}
+/* En la app, mientras la invitación pide la opinión no se repite «Calificar» al lado; con «Ahora no» vuelve. */
+html.app-nativa #screen-ramo .ramo-hero:has(.ramo-opinion-invitacion) .ramo-actions{grid-template-columns:minmax(0,1fr);}
+html.app-nativa #screen-ramo .ramo-hero:has(.ramo-opinion-invitacion) .ramo-actions>.calif-accion{display:none;}
 @media(max-width:350px){.rc-cargas,.rc-asistencia{grid-template-columns:minmax(0,1fr);}.rr-filas{grid-template-columns:minmax(0,6rem) minmax(2.5rem,1fr) 4.5rem;}}
 
 /* Preparación declarada: filas de selección, sin confundir marcas con notas. */
@@ -7158,7 +7161,7 @@ button.amigos-cifra:active{opacity:.55;}
 .pauta-seccion-oferta button{min-width:44px;min-height:44px;white-space:normal;}
 
 /* ─── Envío privado de programas PDF ──────────────────────────────────── */
-.programa-pdf-ficha{padding:0 20px;margin:10px 0 16px;font-family:var(--font-ui);}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin-top:8px;font-size:.8125rem;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
+.programa-pdf-ficha{margin:10px 0 16px;font-family:var(--font-ui);}.programa-pdf-en-menu,.programa-pdf-ficha:not(:has(> :not(:empty,.programa-pdf-en-menu,[hidden]))){display:none;}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin-top:8px;font-size:.8125rem;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
 #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){
   height:82dvh;
   max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
