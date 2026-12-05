@@ -281,7 +281,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  pendientes[3]({name:'avance.png'});await segunda;pendientes[2]({name:'pregunta.png'});await primera;
  assert.equal(run('_wrapped.archivo.name'),'avance.png');
  check('la universidad siempre va con artículo',()=>{
-  for(const [id,t] of Object.entries(run('TENANTS')))assert.match(t.conArticulo,/^la /,id);
+  // Los institutos se nombran sin artículo («en INACAP») y lo declaran.
+  for(const [id,t] of Object.entries(run('TENANTS')))assert.match(t.conArticulo,t.sinArticulo?/^\S/:/^la /,id);
   mostrar([ramo('a'),ramo('b'),ramo('c'),ramo('d')]);
   const slides=run("slidesWrapped(datosWrapped(S.ramos),{uni:{mejorQue:71,total:120}},semester())");
   const uni=slides.find(x=>/^En la/.test(x.k||''));

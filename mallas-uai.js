@@ -78,3 +78,13 @@ MALLAS_UAI_EXTRA['UAI-INGENIERIA-EN-DISENO-VIA-COMERCIAL']={
   7:['Arte y Humanidades','Taller de Ecología y Entorno','Cartografía y Mapping','Seminario del Diseño Aplicado','Diseño y Construcción de Interfaces','Procesos de Fabricación en la Industria'],
   8:['Taller Complejo'],
 };
+
+// Plan Común de Ingeniería Civil, primeros cuatro semestres de las mallas del
+// folleto oficial. Los bloques CORE que atraviesan columnas se inscriben aparte.
+// https://www.uai.cl/malla/ingenieria-civil-plan-comun
+MALLAS_UAI_EXTRA['UAI-INGENIERIA-CIVIL-PLAN-COMUN']={
+  1:['Escritura Argumentativa','Cálculo Diferencial','Álgebra','Programación','Deporte I'],
+  2:['Física I','Cálculo Integral','Álgebra Lineal','Taller de Introducción a la Ingeniería','Deporte II'],
+  3:['Física II','Cálculo Multivariables','Fundamentos de Ciencias Ambientales','Probabilidad y Estadística','Taller de Expresión Oral I','Deporte III'],
+  4:['Física III','Ecuaciones Diferenciales','Fundamentos de Ciencia de Datos','Taller de Diseño en Ingeniería','Práctica Operario','Deporte IV'],
+};

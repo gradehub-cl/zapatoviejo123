@@ -26,6 +26,7 @@ function estadoPeriodoPauta(periodo,ahora){
   return hoy<fin?'vigente':'vencido';
 }
 function definicionPreset(nombre,tenant,carrera,sigla){
+  if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant];if(!presets)return null;
     const clave=claveCatalogo(nombre,Object.keys(presets),tenant);

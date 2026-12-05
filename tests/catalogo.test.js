@@ -14,7 +14,7 @@ vm.createContext(ctx);
 // promesa que este test cuida —que ninguna carrera diga tener malla sin
 // tenerla— vale igual esté el dato donde esté, y de paso comprueba que ese
 // archivo es JS válido.
-vm.runInContext(['data.js', 'mallas-uc.js', 'mallas-uai.js', 'engine.js', 'app.js', 'render-agenda.js'].map(f => fs.readFileSync(__dirname + '/../' + f, 'utf8')).join('\n'), ctx);
+vm.runInContext(['data.js', 'mallas-uc.js', 'mallas-uai.js', 'mallas-uchile.js', 'engine.js', 'app.js', 'render-agenda.js'].map(f => fs.readFileSync(__dirname + '/../' + f, 'utf8')).join('\n'), ctx);
 const run = e => vm.runInContext(e, ctx);
 const buscar = (q, car) => run('searchCatalog(' + JSON.stringify(q) + ',"fen",' + JSON.stringify(car) + ',2)');
 
@@ -231,7 +231,7 @@ console.log('\n=== Todos pueden decir qué estudian ===');
 const DECL = run('CARRERAS_DECLARABLES');
 const declarables = run('carrerasDeclarables');
 chk('la oferta de pregrado completa de la UC y de la U. de Chile',
-  DECL.uc.length > 40 && DECL.fen.length === 76);
+  DECL.uc.length > 40 && DECL.fen.length === 81);
 // La U. de Chile completa entra sin tocar a la FEN: las tres carreras que ya
 // eligieron cientos de cuentas conservan su nombre exacto y su malla.
 chk('las tres de la FEN siguen iguales',
@@ -245,17 +245,15 @@ chk('ninguna carrera de la Chile se repite',
 const fcfm = DECL.fen.filter(c => (c.alias || []).includes('FCFM') || /\(FCFM\)/.test(c.n));
 chk('el Plan Común sale en el onboarding y las especialidades FCFM solo en Ajustes',
   !DECL.fen.find(c => /^Plan Común/.test(c.n)).soloAjustes &&
-  fcfm.filter(c => !/^Plan Común/.test(c.n)).every(c => c.soloAjustes) && fcfm.length === 14);
+  fcfm.filter(c => !/^Plan Común/.test(c.n)).every(c => c.soloAjustes) && fcfm.length === 17);
 chk('buscar «kine» en la Chile encuentra Kinesiología',
   run('carrerasDeclarables("fen").some(c=>coincideBusquedaCarrera(c,"kine")&&c.n==="Kinesiología")'));
 chk('las que tienen malla siguen apuntando a su código',
   DECL.uc.find(c => c.n === 'Ingeniería Civil').malla === 'ING-PC' &&
   DECL.fen.find(c => c.n === 'Ingeniería Comercial').malla === 'IC');
-// Contador Auditor conserva su malla en MALLA pero se sacó de la oferta a
-// propósito: se declara, no se carga. Reactivarla sería una decisión, no un
-// efecto colateral de esto.
-chk('Contador Auditor se declara pero no carga malla',
-  !DECL.fen.find(c => c.n === 'Contador Auditor').malla);
+chk('Contador Auditor mantiene la declaración libre para ingresos anteriores al plan nuevo',
+  declarables('fen',2025).some(c=>c.n==='Contador Auditor'&&!c.malla)&&
+  declarables('fen',2026).some(c=>c.malla==='UCH-CA-2026'));
 // Toda carrera que diga tener malla tiene que tenerla de verdad, o el
 // estudiante la elige esperando que se cargue sola y no pasa nada.
 // Se pregunta por `mallaDeCarrera` y no por `mallaFor`: la malla puede vivir en

@@ -6,9 +6,11 @@
 // Si no tenemos la oferta de esa universidad, cae a las que sí tienen malla:
 // nunca devuelve vacío, porque un paso obligatorio sin opciones deja al
 // estudiante encerrado en el onboarding.
-function carrerasDeclarables(t){
+function carrerasDeclarables(t,generacion){
   const lista=(typeof CARRERAS_DECLARABLES!=='undefined'&&CARRERAS_DECLARABLES[t])||null;
-  if(lista&&lista.length)return lista.slice().sort((a,b)=>(b.malla?1:0)-(a.malla?1:0)||a.n.localeCompare(b.n,'es'));
+  if(lista&&lista.length)return lista.filter(c=>!Number.isInteger(generacion)||
+    (generacion>=(c.desdeIngreso??-Infinity)&&generacion<=(c.hastaIngreso??Infinity)))
+    .sort((a,b)=>(b.malla?1:0)-(a.malla?1:0)||a.n.localeCompare(b.n,'es'));
   return Object.entries(carrerasFor(t)).filter(([c])=>c!=='OTRA').map(([malla,n])=>({n,malla}));
 }
 // Los sinónimos solo amplían la búsqueda: elegir una opción conserva su nombre
@@ -22,6 +24,7 @@ function carrerasFor(t){
   if(t==='uai')return CARRERAS_UAI;
   if(t==='uandes')return CARRERAS_UANDES;
   if(t==='fen')return CARRERAS;
+  if(t==='ubio')return CARRERAS_UBB;
   // Una universidad sin lista heredada no recibe las carreras de la FEN: al
   // cambiarse a ella en Ajustes, un código como 'IC' quedaba marcado.
   return {};
@@ -30,9 +33,12 @@ function carrerasFor(t){
 // default era `MALLA`, la de la FEN: cualquier universidad que no fuera UC
 // recibía las mallas de Economía y Negocios de la Chile. Con dos tenants
 // visibles no se notaba; al agregar el tercero, sí.
-function mallaFor(t){
+function mallaFor(t,carrera){
   if(t==='uc')return MALLA_UC;
   if(t==='fen')return MALLA;
+  // En UBB los dos planes corresponden a generaciones distintas. El catálogo
+  // solo recibe el plan elegido y las demás carreras siguen con sus ramos propios.
+  if(t==='ubio'&&Object.prototype.hasOwnProperty.call(MALLAS_UBB,carrera))return {[carrera]:MALLAS_UBB[carrera]};
   return {};   // sin malla verificada: el estudiante arma sus ramos
 }
 
@@ -42,7 +48,7 @@ function mallaFor(t){
 // 68 de la UC. Así conserva el contexto del estudiante sin contaminar resultados.
 function mallaDeCarrera(tenant,carrera){
   if(!carrera)return null;
-  const base=(mallaFor(tenant)||{})[carrera];
+  const base=(mallaFor(tenant,carrera)||{})[carrera];
   if(base)return base;
   const extra=mallasExtraDe(tenant);
   return (extra&&extra[carrera])||null;
@@ -50,6 +56,7 @@ function mallaDeCarrera(tenant,carrera){
 // Las mallas que viven en su propio archivo, por universidad.
 function mallasExtraDe(tenant){
   if(tenant==='uc'&&typeof MALLAS_UC_EXTRA!=='undefined')return MALLAS_UC_EXTRA;
+  if(tenant==='fen'&&typeof MALLAS_UCHILE_EXTRA!=='undefined')return MALLAS_UCHILE_EXTRA;
   if(tenant==='uai'&&typeof MALLAS_UAI_EXTRA!=='undefined')return MALLAS_UAI_EXTRA;
   if(tenant==='uandes'&&typeof MALLAS_UANDES_EXTRA!=='undefined')return MALLAS_UANDES_EXTRA;
   if(tenant==='udd'&&typeof MALLAS_UDD_EXTRA!=='undefined')return MALLAS_UDD_EXTRA;
@@ -68,7 +75,17 @@ function siglasExtraDe(tenant){
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js'};
+
+// Los planes UCH- tienen su propia identidad aunque compartan tenant con FEN.
+function usaMallaUchile(tenant,carrera){
+  return tenant==='fen'&&typeof carrera==='string'&&carrera.startsWith('UCH-');
+}
+function cursoMallaUchile(nombre,tenant,carrera){
+  if(!usaMallaUchile(tenant,carrera)||typeof CURSOS_MALLA_UCHILE==='undefined')return null;
+  const cursos=Object.values(CURSOS_MALLA_UCHILE[carrera]||{}).flat();
+  return cursos.find(([n])=>normName(n)===normName(nombre))||null;
+}
 
 // Las mallas extra de UC y UAI se traen cuando se necesitan y no en cada carga:
 // meterlas en data.js habría cobrado ese peso a todo el mundo, incluida la gente

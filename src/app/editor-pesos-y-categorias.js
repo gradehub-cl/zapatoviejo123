@@ -156,10 +156,22 @@ function confirmAddRamo(){
     mostrarErrorCampo('m-ramo-search','m-ramo-error','Escribe el nombre o la sigla del ramo para agregarlo.');
     return false;
   }
+  if(usaMallaUchile(S.tenant,S.carrera)){
+    const q=normName(name);
+    const curso=catalogRamos(S.tenant,S.carrera).find(r=>normName(r.nombre)===q||normName(r.sigla||'')===q);
+    if(curso){
+      if(S.ramos.some(r=>normName(r.nombre)===normName(curso.nombre))){
+        mostrarErrorCampo('m-ramo-search','m-ramo-error','Ya tienes ese ramo en tu semestre.');
+        return false;
+      }
+      addFromCatalog(curso.nombre,curso.sigla);
+      return true;
+    }
+  }
   // Si el nombre coincide con un ramo del catálogo del tenant, carga sus ponderaciones oficiales.
   const presetName=findPresetName(name,S.tenant,S.carrera);
   const preset=presetName?presetRamo(presetName,S.tenant,S.carrera):null;
-  const cr=creditosDe(presetName||name,S.tenant,preset);
+  const cr=creditosDe(presetName||name,S.tenant,preset,null,S.carrera);
   S.ramos.push({id:uid(),nombre:presetName||name,color:nextRamoColor(presetName||name),creditos:cr,origen:presetName?origenActual(presetName):null,categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
   consensoAlAgregar(S.ramos[S.ramos.length-1]);
   const despues=alAgregarRamo;
