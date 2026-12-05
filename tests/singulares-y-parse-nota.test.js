@@ -94,7 +94,10 @@ chk('una nota numérica en la UC pide teclado decimal',val(`inputModeNotaGuardad
 chk('una conceptual guardada conserva el teclado de letras',val(`inputModeNotaGuardada({valor:${v0},calificacionConceptual:${JSON.stringify(c0)}},'uc')`)==='text');
 chk('sin conceptuales siempre es decimal',val(`inputModeNotaGuardada({valor:5.2,calificacionConceptual:${JSON.stringify(c0)}},'uai')`)==='decimal');
 chk('las hojas que aceptan conceptuales siguen con letras en la UC',val(`inputModeNota('uc')`)==='text');
-chk('las tres casillas editables de la ficha usan el teclado de la nota guardada',(fs.readFileSync(raiz+'render-main.js','utf8').match(/inputmode="\$\{inputModeNotaGuardada\(/g)||[]).length===3);
+// La evaluación de una sola nota no abre una hoja con campo de nota: conserva las letras.
+const ficha=fs.readFileSync(raiz+'render-main.js','utf8');
+chk('casillas y listas usan el teclado de la nota guardada',(ficha.match(/class="eval-row-input sm" inputmode="\$\{inputModeNotaGuardada\(/g)||[]).length===2);
+chk('la evaluación de una sola nota conserva el teclado que acepta conceptuales',/class="eval-row-input" inputmode="\$\{inputModeNota\(\)\}"/.test(ficha));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

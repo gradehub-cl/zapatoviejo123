@@ -114,6 +114,8 @@ function etiquetaNotaEntrada(tenant){
 function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decimal';}
 // Editar en la fila una nota numérica pide el teclado decimal, igual que «+ Nota».
 // Una nota conceptual guardada (D/A/R) conserva el de letras para poder corregirla.
+// Solo donde la fila abre una hoja de detalle con letras (casillas y listas): la
+// evaluación de una sola nota no tiene otra forma de escribir una conceptual.
 function inputModeNotaGuardada(n,tenant){return calificacionConceptualGuardada(n,tenant)?'text':'decimal';}
 function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':escalaNotas().paso<1?'Ej: 5,5':'Ej: 55';}
 
