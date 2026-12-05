@@ -13,12 +13,17 @@ const archivo={
   bytes:Buffer.byteLength(pdf),sha256:createHash('sha256').update(pdf).digest('hex'),autoriza_ia:true,
 };
 const salida={
-  sigla:'SYN100',periodo:'2026-2',secciones:[2],
-  evaluaciones:[{nombre:'Control 1',peso:30,pagina:1},{nombre:'Examen',peso:70,pagina:2}],
-  reglas:[{texto:'Asistencia requerida',pagina:2}],faltantes:[],dudas:[],
+  es_programa:true,sigla:'SYN100',periodo:'2026-2',secciones:[2],
+  evaluaciones:[{nombre:'Control',grupo:'Cátedra',cantidad:3,peso_cada_una:10,pagina:1},{nombre:'Examen',grupo:'',cantidad:1,peso_cada_una:70,pagina:2}],
+  formula_literal:'NF = 0,3·C + 0,7·E',
+  requisitos:[{tipo:'minimo_evaluacion',aplica_a:['Examen'],valor:3.5,efecto:'la nota final queda en máximo 3,9',pagina:2}],
+  complejidad:'intermedia',motivo_complejidad:'',confianza:0.95,faltantes:[],dudas:[],
 };
-const env=proveedor=>({
+// Lectura dudosa del modelo principal: pesos que no suman 100.
+const dudosa={...salida,evaluaciones:[{nombre:'Control',grupo:'',cantidad:3,peso_cada_una:0.1,pagina:1},{nombre:'Examen',grupo:'',cantidad:1,peso_cada_una:0.7,pagina:2}]};
+const env=(proveedor,respaldo)=>({
   PROGRAMAS_IA_PROVEEDOR:proveedor,PROGRAMAS_IA_MODELO:'modelo-sintetico',
+  ...(respaldo?{PROGRAMAS_IA_MODELO_RESPALDO:'respaldo-sintetico'}:{}),
   PROGRAMAS_IA_CLAVE:'clave-sintetica',PROGRAMAS_IA_CUPO_MENSUAL:'3',
 });
 const solicitud=(body={id,coordinado:false},sesion=token)=>new Request('https://example.test/programa-sugerir',{
@@ -48,7 +53,11 @@ function escenario(opciones={}){
       return Response.json(true);
     }
     if(opciones.fallar)throw Error('Corte después de enviar');
-    if(endpoint==='/v1/messages')return Response.json({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify(salida)}]});
+    if(endpoint==='/v1/messages'){
+      const lectura=body.model==='respaldo-sintetico'?(opciones.respaldo??salida):(opciones.principal??salida);
+      if(lectura==='rechazo')return Response.json({stop_reason:'refusal',content:[]});
+      return Response.json({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify(lectura)}]});
+    }
     if(endpoint==='/v1/responses')return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(salida)}]}]});
     throw Error('Destino inesperado');
   };
@@ -59,10 +68,22 @@ function escenario(opciones={}){
   const {sugerirPrograma,validarSugerencia}=await import('data:text/javascript;base64,'+Buffer.from(origen).toString('base64'));
   const valida=validarSugerencia(salida,archivo,false);
   assert.equal(valida.importable,true);
+  assert.equal(valida.revisar,false);
+  assert.deepEqual(valida.evaluaciones.map(e=>[e.nombre,e.peso]),[['Control 1',10],['Control 2',10],['Control 3',10],['Examen',70]]);
+  assert.match(valida.reglas[0].texto,/^Nota mínima 3,5 en Examen: la nota final queda en máximo 3,9$/);
+  assert.match(valida.reglas.at(-1).texto,/^Fórmula del programa: NF = 0,3·C \+ 0,7·E$/);
   assert.equal(validarSugerencia({...salida,secciones:[1]},archivo,false).importable,false);
   assert.equal(validarSugerencia({...salida,periodo:'2027-1'},archivo,true).importable,false);
-  assert.equal(validarSugerencia({...salida,evaluaciones:[{nombre:'Solo un control',peso:50,pagina:0}]},archivo,true).importable,false);
-  assert.equal(validarSugerencia({...salida,evaluaciones:[{nombre:'Control',peso:60,pagina:1},{nombre:'Cóntról',peso:40,pagina:2}]},archivo,true).importable,false);
+  const sinPagina=validarSugerencia({...salida,evaluaciones:[{nombre:'Solo un control',grupo:'',cantidad:1,peso_cada_una:50,pagina:0}]},archivo,true);
+  assert.equal(sinPagina.importable,false);assert.equal(sinPagina.revisar,true);
+  assert.equal(validarSugerencia({...salida,evaluaciones:[{nombre:'Control',grupo:'',cantidad:1,peso_cada_una:60,pagina:1},{nombre:'Cóntról',grupo:'',cantidad:1,peso_cada_una:40,pagina:2}]},archivo,true).importable,false);
+  // Decimales en vez de porcentajes, confianza baja o una regla fuera del motor piden la segunda lectura.
+  assert.equal(validarSugerencia(dudosa,archivo,true).revisar,true);
+  const insegura=validarSugerencia({...salida,confianza:0.6},archivo,false);
+  assert.equal(insegura.revisar,true);assert.equal(insegura.importable,false);
+  assert.equal(validarSugerencia({...salida,requisitos:[{tipo:'otro',aplica_a:[],valor:0,efecto:'puntos con divisor variable',pagina:1}]},archivo,false).revisar,true);
+  const guia=validarSugerencia({...salida,es_programa:false,evaluaciones:[],requisitos:[]},archivo,false);
+  assert.equal(guia.importable,false);assert.equal(guia.noPrograma,true);
 
   const an=escenario();
   const doble=await Promise.all([sugerirPrograma(solicitud(),env('anthropic'),an.pedir),
@@ -74,6 +95,35 @@ function escenario(opciones={}){
   assert.equal(Buffer.from(cuerpo.messages[0].content[0].source.data,'base64').toString(),pdf);
   assert.doesNotMatch(JSON.stringify(cuerpo),new RegExp(usuario+'|'+token+'|'+id));
 
+  assert.equal(cuerpo.max_tokens,16000);
+  assert.equal(cuerpo.output_config.effort,'high');
+  assert.equal(cuerpo.model,'modelo-sintetico');
+
+  // Lectura limpia: el respaldo no se llama aunque esté configurado.
+  const limpia=escenario();
+  const rLimpia=await (await sugerirPrograma(solicitud(),env('anthropic',true),limpia.pedir)).json();
+  assert.equal(limpia.pagadas().length,1);assert.equal(rLimpia.propuesta.modelo,'modelo-sintetico');
+  // Lectura dudosa: segunda y última llamada al respaldo, cuya lectura queda guardada.
+  const escala=escenario({principal:dudosa});
+  const rEscala=await (await sugerirPrograma(solicitud(),env('anthropic',true),escala.pedir)).json();
+  assert.deepEqual(escala.pagadas().map(l=>l.body.model),['modelo-sintetico','respaldo-sintetico']);
+  assert.equal(rEscala.estado,'listo');assert.equal(rEscala.propuesta.modelo,'respaldo-sintetico');
+  assert.equal(rEscala.propuesta.importable,true);assert.equal(escala.guardadas.length,1);
+  // Un rechazo del principal también pasa al respaldo; si los dos fallan, queda en revisión.
+  const rechazo=escenario({principal:'rechazo'});
+  assert.equal((await (await sugerirPrograma(solicitud(),env('anthropic',true),rechazo.pedir)).json()).propuesta.modelo,'respaldo-sintetico');
+  const ambos=escenario({principal:'rechazo',respaldo:'rechazo'});
+  assert.equal((await sugerirPrograma(solicitud(),env('anthropic',true),ambos.pedir)).status,502);
+  assert.equal(ambos.pagadas().length,2);assert.deepEqual(ambos.guardadas,[null]);
+  // Sin respaldo configurado, la lectura dudosa se guarda sin poder importarse.
+  const sola=escenario({principal:dudosa});
+  const rSola=await (await sugerirPrograma(solicitud(),env('anthropic'),sola.pedir)).json();
+  assert.equal(sola.pagadas().length,1);assert.equal(rSola.propuesta.importable,false);
+  // Si no es un programa, no se gasta la segunda llamada.
+  const noPrograma=escenario({principal:{...salida,es_programa:false,evaluaciones:[],requisitos:[]}});
+  await sugerirPrograma(solicitud(),env('anthropic',true),noPrograma.pedir);
+  assert.equal(noPrograma.pagadas().length,1);
+
   const open=escenario();
   assert.equal((await sugerirPrograma(solicitud(),env('openai'),open.pedir)).status,200);
   assert.equal(open.pagadas()[0].body.store,false);
@@ -84,6 +134,9 @@ function escenario(opciones={}){
   assert.deepEqual(corte.guardadas,[null]);
   assert.equal((await (await sugerirPrograma(solicitud(),env('anthropic'),corte.pedir)).json()).estado,'reservado');
   assert.equal(corte.pagadas().length,1,'un fallo ambiguo nunca vuelve a llamar al proveedor');
+  const corteRespaldo=escenario({fallar:true});
+  await sugerirPrograma(solicitud(),env('anthropic',true),corteRespaldo.pedir);
+  assert.ok(corteRespaldo.pagadas().length<=2,'nunca más de dos llamadas por reserva');
 
   for(const opciones of [{estado:'publicado'},{estado:'cupo'},{estado:'alcance'},{pdf:'archivo no coincide'},
     {archivo:{autoriza_ia:false}},{archivo:{paginas:21}},{statusArchivo:403}]){
@@ -95,5 +148,5 @@ function escenario(opciones={}){
   assert.equal((await (await sugerirPrograma(solicitud(),{},off.pedir)).json()).estado,'desactivado');
   assert.equal(off.pagadas().length,0);
   assert.equal((await sugerirPrograma(solicitud({id,coordinado:false},'invalido'),env('anthropic'),off.pedir)).status,401);
-  console.log('PASS programa IA servidor: proveedores simulados, reserva antes de llamar, concurrencia, fallo, autorización y validación');
+  console.log('PASS programa IA servidor: lectura principal y respaldo, proveedores simulados, reserva antes de llamar, concurrencia, fallo, autorización y validación');
 })().catch(e=>{console.error(e);process.exitCode=1;});

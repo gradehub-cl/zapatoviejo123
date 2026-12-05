@@ -118,7 +118,13 @@ el punto de entrada.
 - Antes de habilitar el proveedor, documentar en la política de privacidad
   qué servicio procesará los PDFs, su tratamiento y su retención. En Cloudflare
   Pages definir `PROGRAMAS_IA_PROVEEDOR` (`anthropic` u `openai`),
-  `PROGRAMAS_IA_MODELO` (con PDF y salida estructurada),
+  `PROGRAMAS_IA_MODELO` (con PDF y salida estructurada; `claude-haiku-5-5`),
+  opcionalmente `PROGRAMAS_IA_MODELO_RESPALDO` (`claude-sonnet-5-5`),
   `PROGRAMAS_IA_CUPO_MENSUAL` y el secreto `PROGRAMAS_IA_CLAVE`. El cupo cuenta
-  solicitudes, no dólares. La función admite hasta 20 páginas por consulta
-  pagada y pide un máximo de 3000 tokens de salida.
+  programas, no dólares: cada reserva hace una lectura con el modelo principal
+  y, solo si los pesos no suman 100, la confianza es menor a 0,8, hay una regla
+  fuera del motor o la lectura falla, una segunda con el de respaldo (nunca más
+  de dos llamadas). La función admite hasta 20 páginas por consulta y pide un
+  máximo de 16000 tokens de salida, porque los modelos actuales razonan antes
+  de responder. Criterio e instrucción medidos el 04-12-2026 con 20 programas
+  reales: Haiku ~US$0,0035 y Sonnet ~US$0,05 por programa.
