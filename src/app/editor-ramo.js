@@ -19,7 +19,7 @@ function elegirExigenciaRamo(valor){
   if(ayuda){ayuda.textContent='Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50 %.';ayuda.classList.remove('error');}
 }
 function camposNotaFinalRamo(r){
-  if(!enAppNativa()||esCuentaProfesor())return '';
+  if(esCuentaProfesor())return '';
   const modo=gh_modoRedondeoFinal(r)||'',oficial=notaRegistradaRamo(r);
   const opciones=[['','Según mi universidad'],['normal','Normal'],['arriba','Hacia arriba'],['truncar','Truncar']];
   return `<label class="modal-label" for="m-ramo-redondeo">Redondeo de la nota final</label>
@@ -90,7 +90,7 @@ function confirmEditRamo(){
   const conFaltas=!!(document.getElementById('m-ramo-faltas')||{}).checked;
   const limiteFaltas=conFaltas?parseLimiteFaltas((document.getElementById('m-ramo-faltas-limite')||{}).value):null;
   if(limiteFaltas===undefined){mostrarErrorCampo('m-ramo-faltas-limite','m-ramo-faltas-error',`El máximo es un número entre 1 y ${FALTAS_MAX}. Déjalo vacío si no lo sabes.`);return false;}
-  const editarNotaFinal=enAppNativa()&&!esCuentaProfesor();
+  const editarNotaFinal=!esCuentaProfesor();
   const campoOficial=editarNotaFinal?document.getElementById('m-ramo-nota-oficial'):null;
   const textoOficial=campoOficial?.value.trim();
   const notaOficial=textoOficial?notaSemestreAnterior(textoOficial):null;
@@ -101,11 +101,12 @@ function confirmEditRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);
   if(!r)return false;
   const redondeo=editarNotaFinal?document.getElementById('m-ramo-redondeo'):null;
-  if(redondeo&&!redondeo.selectedOptions[0]?.defaultSelected){
+  const opcion=redondeo?.selectedOptions?.[0];
+  if(opcion&&!opcion.defaultSelected){
     const modo=gh_modoRedondeoFinal({redondeoFinal:redondeo.value});
     if(modo)r.redondeoFinal=modo;else delete r.redondeoFinal;
   }
-  if(campoOficial&&textoOficial!==campoOficial.defaultValue.trim()){
+  if(typeof campoOficial?.defaultValue==='string'&&textoOficial!==campoOficial.defaultValue.trim()){
     if(notaOficial===null)delete r.notaOficial;else r.notaOficial=notaOficial;
   }
   guardarExclusionPromedio(r,'m-ramo-promedio');
