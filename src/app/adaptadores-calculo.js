@@ -8,6 +8,7 @@ function definicionPresetDelRamo(ramo){
   if(ramo?.pautaSugerida?.aceptada&&ramo.pautaSugerida.aceptada.fuente!=='programa')return null; // Una pauta reportada no recibe reglas oficiales por coincidencia.
   const origen=ramo&&ramo.origen;
   if(!origen||!origen.tenant)return null;
+  if(usaMallaUchile(origen.tenant,origen.carrera))return null;
   if(origen.tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[origen.tenant];if(!presets)return null;
     const nombre=Object.keys(presets).find(n=>normName(n)===normName(ramo.nombre));

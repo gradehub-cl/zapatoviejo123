@@ -89,6 +89,7 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
 // de la UC no se usa. Un ramo escrito a mano no pasa por acá.
 function siglaParaCrearRamo(nombre,sigla,tenant,carrera){
   if(typeof sigla==='string'&&sigla.trim())return sigla;
+  if(usaMallaUchile(tenant,carrera))return cursoMallaUchile(nombre,tenant,carrera)?.[1]||null;
   if(tenant!=='uc'||!nombre)return null;
   return siglaDeRamo({nombre,origen:{tenant,carrera,ramoKey:ramoKey(nombre,tenant,carrera)}},tenant)||null;
 }
@@ -178,9 +179,9 @@ function openAddRamoModal(despuesDeAgregar,despuesDeCancelar){
     ||presetsFueraDeMalla(S.tenant,S.carrera).length>0
     ||S.tenant==='uc'||!!(S.carrera&&ARCHIVO_MALLAS[S.tenant]);
   const uni=(TENANTS[S.tenant]&&TENANTS[S.tenant].short)||'';
-  const buscaPorSigla=S.tenant==='uc';
+  const buscaPorSigla=S.tenant==='uc'||usaMallaUchile(S.tenant,S.carrera);
   const etiquetaRamo=buscaPorSigla?'Nombre o sigla del ramo':'Nombre del ramo';
-  const ejemploRamo=buscaPorSigla?'Ej.: IIC2333 o Cálculo II':'Ej.: Microeconomía I';
+  const ejemploRamo=S.tenant==='uc'?'Ej.: IIC2333 o Cálculo II':buscaPorSigla?'Ej.: MA1001 o Introducción al Cálculo':'Ej.: Microeconomía I';
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Agregar ramo</div>
     <label class="modal-label">${etiquetaRamo}${hayCatalogo&&uni?` <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">· lo buscamos en la malla ${esc(uni)}</span>`:''}</label>
@@ -275,7 +276,7 @@ function crearRamoDesdeCatalogo(nombre,sigla,seccion){
   const general=presetName?presetRamo(presetName,S.tenant,S.carrera,undefined,sigla):null;
   // Un ramo no coordinado (coordinacion-ramo.js) no trae pauta para todos,
   // pero sus datos siguen valiendo: nombre, sigla y créditos del programa.
-  const referencia=!general?datosRamoNoCoordinado(nombre,sigla):null;
+  const referencia=!general&&!usaMallaUchile(S.tenant,S.carrera)?datosRamoNoCoordinado(nombre,sigla):null;
   const siglaFinal=sigla||referencia?.sigla||null,nombreFinal=presetName||referencia?.nombre||nombre;
   // Pautas por sección (#1004): con la sección conocida (la del horario o la
   // elegida en Agregar ramo) entra la pauta de ESA sección, si tiene programa.
@@ -286,7 +287,7 @@ function crearRamoDesdeCatalogo(nombre,sigla,seccion){
   // Los créditos de la pauta mandan: buscada sin sigla, la fila del catálogo
   // puede ser la del homónimo (TEB110 tiene 8; TTF012, 10).
   const creditos=typeof preset?.creditos==='number'?preset.creditos:typeof referencia?.creditos==='number'?referencia.creditos
-    :fila&&typeof fila[2]==='number'?fila[2]:creditosDe(nombre,S.tenant,preset,siglaFinal);
+    :fila&&typeof fila[2]==='number'?fila[2]:creditosDe(nombre,S.tenant,preset,siglaFinal,S.carrera);
   const ramo={
     id:uid(),nombre:nombreFinal,color:nextRamoColor(nombreFinal),sigla:siglaFinal,
     creditos,...(seccion!=null?{seccion}:{}),origen:origenActual(nombreFinal,siglaFinal),

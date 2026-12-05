@@ -446,7 +446,7 @@ function openSettings(){
     const g=document.getElementById('s-sem-grid');if(!g)return;g.innerHTML='';
     const total=semestresDeCarrera(settingsTenant,settingsCarrera);
     if(settingsSem>total)settingsSem=total;
-    repintarAlCargarMallas(settingsTenant,renderSettingsSemGrid);
+    repintarAlCargarMallas(settingsTenant,renderSettingsSemGrid,settingsCarrera);
     for(let i=1;i<=total;i++){
       const b=document.createElement('button');b.className='sem-btn'+(i===settingsSem?' sel':'');
       b.textContent=i+'°';b.onclick=()=>{settingsSem=i;renderSettingsSemGrid();};g.appendChild(b);
@@ -458,7 +458,7 @@ function openSettings(){
     const scroll=g.scrollTop;
     g.innerHTML='';
     const opciones=tenantsVisibles(settingsTenant,settingsTenantFiltro);
-    anunciarResultadosUniversidad(document.getElementById('s-tenant-estado'),settingsTenantFiltro,opciones.length);
+    anunciarResultadosUniversidad(document.getElementById('s-tenant-estado'),settingsTenantFiltro,opciones.filter(([,cfg])=>!cfg.alFinal).length);
     const buscando=!!settingsTenantFiltro.trim();
     let botonEnfocado=null;
     opciones.forEach(([code,cfg])=>{
@@ -499,7 +499,7 @@ function openSettings(){
     renderSettingsSemGrid();
     const g=document.getElementById('s-carrera-grid');if(!g)return;g.innerHTML='';
     const q=normName(settingsCarreraFiltro||'');
-    const todas=carrerasDeclarables(settingsTenant);
+    const todas=carrerasDeclarables(settingsTenant,S.generacion);
     // Sin búsqueda se muestra SOLO la carrera elegida. Setenta y un botones
     // empujaban el resto de Ajustes fuera de la pantalla para cambiar un dato que
     // casi nadie toca dos veces. La lista completa aparece al escribir, igual que

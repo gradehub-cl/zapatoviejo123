@@ -44,6 +44,10 @@ const DOMINIOS_CORREO_POR_TENANT={
   udp:['mail.udp.cl'],
   // Infografía oficial de la Intranet UNAB (servicioestudiante, abril 2026).
   unab:['uandresbello.edu'],
+  // Correos de alumnos: Duoc UC (@duocuc.cl; el personal usa @duoc.cl) e
+  // INACAP (@inacapmail.cl). Llegaron así con el viral del 25-11-2026.
+  duoc:['duocuc.cl'],
+  inacap:['inacapmail.cl'],
 };
 
 // Equivalencias institucionales para calificaciones que sí participan del
@@ -141,3 +145,29 @@ for(const [id,short,nombreCompleto,alias] of UNIVERSIDADES_CHILE){
   const name=nombreCompleto.replace(/^Universidad /,'U. ');
   TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,registroBasico:true};
 }
+
+// Institutos profesionales y CFT con más matrícula (Mineduc, mismo directorio).
+// Con el video viral del 25-11-2026 llegaron cuentas @duocuc.cl e
+// @inacapmail.cl que no encontraban dónde estudiaban y no podían seguir. Sin
+// artículo: se dice «en Duoc UC», «en INACAP».
+const INSTITUTOS_CHILE=[
+  ['duoc','Duoc UC','Duoc UC',['Duoc','DuocUC'],'DUOC'],
+  ['inacap','INACAP','INACAP',['Instituto Profesional INACAP','CFT INACAP'],'INACAP'],
+  ['aiep','AIEP','Instituto Profesional AIEP'],
+  ['ipst','Santo Tomás','Instituto Profesional Santo Tomás',['CFT Santo Tomás','IP Santo Tomás'],'IPST'],
+  ['ipchile','IPChile','Instituto Profesional de Chile',['IP Chile'],'IPCH'],
+  ['iacc','IACC','Instituto Profesional IACC'],
+];
+// El quinto valor es la sigla del monograma, cuando el nombre corto no cabe.
+for(const [id,short,nombreCompleto,alias,mono] of INSTITUTOS_CHILE){
+  const name=nombreCompleto.replace(/^Instituto Profesional (de )?/,'IP ');
+  TENANTS[id]??={name,nombreCompleto,short,conArticulo:short,sinArticulo:true,alias,...(mono?{mono}:{}),registroBasico:true};
+}
+
+// Salida para quien no encuentra su institución (de otro país, un CFT chico):
+// sin esto el paso 2 del onboarding no dejaba seguir. Va siempre al final de la
+// lista, también al buscar (tenantsVisibles). Sin malla ni programas: la
+// carrera y los ramos se escriben a mano, como en cualquier registro básico.
+// Mezcla instituciones, así que no se compara contra «su universidad» (Wrapped).
+TENANTS.otra??={name:'Otra institución',nombreCompleto:'Otra institución',short:'Otra',conArticulo:'tu institución',sinArticulo:true,
+  alias:['otra','no aparece','extranjera'],registroBasico:true,alFinal:true};
