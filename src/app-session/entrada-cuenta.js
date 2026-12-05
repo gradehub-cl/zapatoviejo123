@@ -53,6 +53,7 @@ async function afterLogin(){
   if(typeof propuestasNotasAgente!=='undefined')propuestasNotasAgente=[];
   if(typeof propuestasFechasAgente!=='undefined')propuestasFechasAgente=[];
   if(typeof propuestasRamosAgente!=='undefined')propuestasRamosAgente=[];
+  if(typeof propuestasAjustesAgente!=='undefined')propuestasAjustesAgente=[];
   if(typeof renderPropuestasPautaHome==='function')renderPropuestasPautaHome();
   if(uid)restaurarCacheApartada(uid);
   // El aviso de Inicio se pide ya, con la universidad de la copia local, para

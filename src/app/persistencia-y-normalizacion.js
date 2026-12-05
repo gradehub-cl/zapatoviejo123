@@ -26,6 +26,7 @@ function estadoPeriodoPauta(periodo,ahora){
   return hoy<fin?'vigente':'vencido';
 }
 function definicionPreset(nombre,tenant,carrera,sigla){
+  if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant];if(!presets)return null;
     const clave=claveCatalogo(nombre,Object.keys(presets),tenant);
@@ -353,6 +354,36 @@ function resolverBonus(def,categorias){
   });
   return out.length?out:null;
 }
+// Décimas que la persona aplicó desde el programa que propuso su agente. Ya
+// vienen con ids de categoría; se copian solo las que siguen calzando con el
+// ramo (un destino o una condición que ya no existe deja fuera esa regla, como
+// en resolverBonus). Mismo formato que el catálogo, sin el destino 'grupo'.
+function copiarBonusPropio(raw,categorias){
+  if(!Array.isArray(raw)||!Array.isArray(categorias))return null;
+  const ids=new Set(categorias.filter(c=>c&&!c.fueraDePauta).map(c=>c.id)),vistos=new Set(),out=[];
+  raw.slice(0,6).forEach(b=>{
+    if(!b||typeof b.id!=='string'||!/^[a-z0-9_-]{1,32}$/.test(b.id)||vistos.has(b.id)||!['decimas','faltas'].includes(b.entrada))return;
+    if(b.destino!=='final'&&!ids.has(b.destino))return;
+    if(b.si&&(!Array.isArray(b.si.catIds)||!b.si.catIds.length||b.si.catIds.some(id=>!ids.has(id))||typeof b.si.mayorQue!=='number'))return;
+    if(b.entrada==='faltas'&&!(Number.isInteger(b.hasta)&&b.hasta>=0&&typeof b.suma==='number'&&b.suma>0&&b.suma<=3))return;
+    if(b.entrada==='decimas'&&b.max!=null&&!(Number.isInteger(b.max)&&b.max>=1&&b.max<=BONUS_MAX))return;
+    vistos.add(b.id);
+    out.push({id:b.id,pregunta:String(b.pregunta||'').slice(0,80),ayuda:String(b.ayuda||'').slice(0,300),entrada:b.entrada,destino:b.destino,
+      ...(b.entrada==='decimas'&&b.max!=null?{max:b.max}:{}),...(b.entrada==='faltas'?{hasta:b.hasta,suma:b.suma}:{}),
+      ...(b.si?{si:{catIds:b.si.catIds.slice(),mayorQue:b.si.mayorQue}}:{}),...(b.alCompletar===true?{alCompletar:true}:{})});
+  });
+  return out.length?out:null;
+}
+// Textos del programa que el motor no calcula, escritos por la persona al
+// aplicar la propuesta de su agente. Solo se muestran.
+function copiarReglasPropiasTexto(raw){
+  return (Array.isArray(raw)?raw:[]).filter(t=>typeof t==='string'&&t.trim()).map(t=>t.trim().slice(0,400)).slice(0,10);
+}
+// Las décimas que rigen en un ramo: las del catálogo mandan; sin ellas, las
+// propias. null si no hay ninguna.
+function bonusDelRamo(r){
+  return resolverBonus(definicionPresetDelRamo(r),r.categorias)||copiarBonusPropio(r.bonusPropio,r.categorias);
+}
 // Los contadores existentes conservan su contrato: enteros entre 0 y BONUS_MAX.
 const BONUS_MAX=60;
 function copiarBonusIngresado(raw){
@@ -578,8 +609,10 @@ function normalize(data) {
     // Las décimas del programa (#631), igual: la regla llega también a los
     // ramos ya creados y se renueva en cada carga para seguir al catálogo. No
     // suma nada hasta que la persona anota lo que ganó (bonusIngresado).
-    const bonusOficial=resolverBonus(definicionPresetDelRamo(r),r.categorias);
-    if(bonusOficial)r.bonus=bonusOficial;
+    // Sin décimas en el catálogo, rigen las del programa que la persona aplicó
+    // desde una propuesta de su agente (bonusPropio), si siguen calzando.
+    const bonusVigente=bonusDelRamo(r);
+    if(bonusVigente)r.bonus=bonusVigente;
     else delete r.bonus;
     // Las reglas informativas del curso (lo que el promedio no incluye, como el
     // 1,0 a una evaluación no rendida sin justificación) y las que el motor

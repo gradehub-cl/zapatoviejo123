@@ -31,11 +31,18 @@ docentes ni de alumnos.
 
 ## Pendiente, en orden
 
-1. **Mallas FCFM** con siglas y créditos desde ingenieria.uchile.cl (Plan Común y 13 especialidades). Archivo diferido `mallas-uchile.js`, igual que `mallas-udd.js`.
-2. **Reglas propias de la FEN por facultad.** `GH_REGLAS_NOTA_POR_TENANT.fen` (descarte manual) hoy aplica a toda la Chile; un ramo de Derecho o de Beauchef no debería heredarlo.
-3. **Mallas de las otras facultades** desde los PDF de admisión, con un lector por posición común a todos. Sin siglas: emparejar por nombre.
-4. **Siglas fuera de FCFM**: solo están en Ucampus. Requiere decidir si un script del equipo las lee.
-5. Al final: Medicina Veterinaria (currículo por unidades) y Bachillerato (casi todo electivo).
+1. **Reglas propias de la FEN por facultad.** `GH_REGLAS_NOTA_POR_TENANT.fen` (descarte manual) hoy aplica a toda la Chile.
+2. **Mallas de las otras facultades** desde los PDF de admisión. Muchos PDF omiten las siglas.
+3. **Siglas de las demás facultades.** Revisar si cada facultad publica un catálogo abierto con códigos.
+4. Al final: Medicina Veterinaria (currículo por unidades) y Bachillerato (casi todo electivo).
+
+## Mallas incorporadas en diciembre de 2026
+
+- **Beauchef.** Plan Común y 13 especialidades de las tablas de la [FCFM](https://ingenieria.uchile.cl/carreras/que-se-estudia-en-la-fcfm). Las tres menciones de Ingeniería Civil se eligen en Ajustes. El plan general de Ingeniería Civil sugiere las asignaturas compartidas entre las menciones. Las siglas alternativas de una misma casilla y los electivos quedan para inscripción manual. El [plan 2019](https://ingenieria.uchile.cl/noticias/153601/nuevo-plan-curricular-de-la-fcfm) se aplica a los ingresos desde ese año en Ingeniería y Geología.
+- **Derecho, ingresos desde 2022.** Asignaturas obligatorias y SCT de la [Facultad de Derecho](https://derecho.uchile.cl/pregrado/derecho). La [Facultad identifica a 2022 como la primera cohorte del plan](https://derecho.uchile.cl/noticias/234494/direccion-de-escuela-entrego-detalles-sobre-memoria-y-nuevo-examen-de-grado).
+- **Contador Auditor, ingreso desde 2026.** Plan Mod. 1D de la [FEN](https://mallas2026.fen.uchile.cl/contador-auditor/). Los cursos alternados del primer año se distribuyen según el semestre de referencia de la tabla oficial de equivalencias. La opción de declarar la carrera sigue disponible para ingresos anteriores.
+
+Las mallas de `mallas-uchile.js` aportan ramos y sus datos curriculares. Los planes nuevos requieren elegir la carrera correspondiente. Las cuentas previas pueden hacerlo en Ajustes y conservan los ramos ya ingresados.
 
 ## Las 75 carreras de admisión
 

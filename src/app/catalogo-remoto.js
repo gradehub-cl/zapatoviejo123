@@ -162,8 +162,8 @@ function priorizarFrecuentesUc(res,yaTengo){
 }
 // El buscador cubre toda la universidad, no solo tu carrera: se piden las
 // mallas diferidas aunque la tuya venga en el archivo base (Ingeniería UC).
-function repintarAlCargarMallas(tenant,repintar){
-  if(!ARCHIVO_MALLAS[tenant]||mallasExtraDe(tenant))return;
+function repintarAlCargarMallas(tenant,repintar,carrera=S.carrera){
+  if(!ARCHIVO_MALLAS[tenant]||mallasExtraDe(tenant)||(tenant==='fen'&&!usaMallaUchile(tenant,carrera)))return;
   cargarMallasUC(tenant).then(ok=>{if(ok)repintar();});
 }
 // Las carreras son de cada universidad: al cambiarla se olvida todo lo del
