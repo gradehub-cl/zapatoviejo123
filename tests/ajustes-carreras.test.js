@@ -13,7 +13,7 @@ let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail
 console.log('=== Ajustes ofrece lo mismo que el onboarding ===');
 const grid=(app.match(/function renderSettingsCarreraGrid\(\)\{[\s\S]*?\n  \}/)||[''])[0];
 chk('la grilla sale de las carreras declarables, no de las tres con malla',
-  /carrerasDeclarables\(settingsTenant\)/.test(grid) && !/Object\.entries\(carrerasFor\(settingsTenant\)\)/.test(grid));
+  /carrerasDeclarables\(settingsTenant,S\.generacion\)/.test(grid) && !/Object\.entries\(carrerasFor\(settingsTenant\)\)/.test(grid));
 chk('y filtra por lo que se escribe', /settingsCarreraFiltro/.test(grid));
 chk('existe el campo de búsqueda', /id="s-carrera-buscar"/.test(app));
 

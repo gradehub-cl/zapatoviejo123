@@ -162,8 +162,8 @@ function priorizarFrecuentesUc(res,yaTengo){
 }
 // El buscador cubre toda la universidad, no solo tu carrera: se piden las
 // mallas diferidas aunque la tuya venga en el archivo base (Ingeniería UC).
-function repintarAlCargarMallas(tenant,repintar){
-  if(!ARCHIVO_MALLAS[tenant]||mallasExtraDe(tenant))return;
+function repintarAlCargarMallas(tenant,repintar,carrera=S.carrera){
+  if(!ARCHIVO_MALLAS[tenant]||mallasExtraDe(tenant)||(tenant==='fen'&&!usaMallaUchile(tenant,carrera)))return;
   cargarMallasUC(tenant).then(ok=>{if(ok)repintar();});
 }
 // Las carreras son de cada universidad: al cambiarla se olvida todo lo del
@@ -181,12 +181,14 @@ function selectTenant(t){
     setTimeout(()=>{if(obStep===2)obNext();},260);
   }
 }
+// `total` cuenta las encontradas por la búsqueda, sin «Otra institución», que
+// siempre está. Si no hay ninguna, el mensaje apunta a esa salida.
 function anunciarResultadosUniversidad(estado,consulta,total){
   if(!estado)return;
   let mensaje='';
   if(consulta.trim()){
-    if(!total)mensaje='No encontramos universidades. Prueba con otro nombre o sigla.';
-    else mensaje=total===1?'1 universidad encontrada':total+' universidades encontradas';
+    if(!total)mensaje='No la encontramos. Elige «Otra institución» para seguir.';
+    else mensaje=total===1?'1 institución encontrada':total+' instituciones encontradas';
   }
   if(estado.textContent!==mensaje)estado.textContent=mensaje;
 }
@@ -196,7 +198,7 @@ function renderTenantPick(reiniciarScroll=false){
   g.innerHTML='';
   const consulta=document.getElementById('ob-tenant-buscar')?.value||'';
   const opciones=tenantsVisibles(selectedTenant,consulta);
-  anunciarResultadosUniversidad(document.getElementById('ob-tenant-estado'),consulta,opciones.length);
+  anunciarResultadosUniversidad(document.getElementById('ob-tenant-estado'),consulta,opciones.filter(([,cfg])=>!cfg.alFinal).length);
   opciones.forEach(([code,cfg])=>{
     const b=document.createElement('button');
     b.type='button';

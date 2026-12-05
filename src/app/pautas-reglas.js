@@ -55,6 +55,7 @@ function siglaParaPrograma(r){
   return r&&!r.consensoRespaldos&&typeof r.sigla==='string'&&r.sigla.trim()?r.sigla:null;
 }
 function findPresetName(nombre,tenant,carrera,sigla){
+  if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant]||{};
     return claveCatalogo(nombre,Object.keys(presets).filter(k=>pautaPresetSuficiente(evalsDePreset(presets[k]))),tenant);

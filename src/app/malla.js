@@ -3,7 +3,7 @@
 function mallaFaltantes(){
   if(!S.carrera) return [];
   // En TAV no hay ramos de malla que sugerir.
-  const ramos=enVerano()?[]:((mallaFor(S.tenant)[S.carrera]||{})[S.careerSemestre]||[]);
+  const ramos=enVerano()?[]:((mallaFor(S.tenant,S.carrera)[S.carrera]||{})[S.careerSemestre]||[]);
   return ramos.filter(nombre=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(nombre)))return false;
     // Un curso ya inscrito puede tener un nombre anterior al de la malla.
@@ -15,7 +15,7 @@ function openMallaModal(){
   if(!S.carrera){showToast('Primero elige tu carrera en Ajustes');return;}
   _mallaList=mallaFaltantes();
   if(!_mallaList.length){
-    const hayMalla=Object.keys((mallaFor(S.tenant)[S.carrera]||{})).length>0;
+    const hayMalla=Object.keys((mallaFor(S.tenant,S.carrera)[S.carrera]||{})).length>0;
     showToast(hayMalla?'Ya tienes los ramos obligatorios de tu semestre':'Aún no tenemos la malla de tu carrera — agrega tus ramos con el botón +');
     return;
   }

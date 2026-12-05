@@ -15,7 +15,7 @@
 // pueda pegar en el lugar equivocado, y desconectar desde Ajustes lo corta de
 // verdad.
 
-import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas } from './herramientas.js';
+import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma } from './herramientas.js';
 import motorCompartido from '../../engine.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
@@ -34,7 +34,7 @@ const INSTRUCCIONES = [
   'Si ver_ramo indica registrosSinCasilla, confirma a cuál corresponden antes de asumir que una casilla está vacía.',
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
   'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
-  'Para proponer ramos, ponderaciones, notas o fechas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
+  'Para proponer ramos, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
 ].join(' ');
 
 // Formato fijo: descarta basura antes de tocar la base.
@@ -128,6 +128,19 @@ function reglasDelRamo(r, calculo) {
         texto: `${g.nombre || sobre.join(' + ')}: mínimo ${coma(g.min)}; si no, ${tope}.` };
     });
   if (compuertas.length) out.compuertas = compuertas;
+  const conteos = (Array.isArray(r.gates) ? r.gates : []).filter(g => g && g.type === 'count_below').map(g => {
+    const sobre = (g.catIds || []).map(nombreDe).filter(Boolean);
+    return { nombre: g.nombre || null, sobre, cantidad: g.cantidad, minimo: g.min, tope: g.cap,
+      texto: `${g.cantidad} o más de ${sobre.join(', ')} bajo ${coma(g.min)} reprueban: la final queda en ${coma(g.cap)}.` };
+  });
+  if (conteos.length) out.reprobarPorCantidad = conteos;
+  const parcial = (Array.isArray(r.gates) ? r.gates : []).find(g => g && g.type === 'redondeo_parcial');
+  if (parcial) out.redondeoParcial = { decimales: parcial.decimales, texto: `Las notas parciales y promedios se calculan con ${parcial.decimales} decimales; la final, a la décima.` };
+  const puntajes = cats.filter(c => Number(c.puntajeTotal) > 0 || c.puntosCasilla).map(c => c.puntosCasilla
+    ? { evaluacion: c.nombre, puntosPorCasilla: { maximo: c.puntosCasilla.max, descontar: c.puntosCasilla.descontar || 0 } }
+    : { evaluacion: c.nombre, puntajeTotal: Number(c.puntajeTotal), ...(Number.isFinite(c.exigencia) ? { exigencia: c.exigencia } : {}) });
+  if (puntajes.length) out.puntajes = puntajes;
+  if (Array.isArray(r.reglasPropiasTexto) && r.reglasPropiasTexto.length) out.reglasNoCalculadasPropias = r.reglasPropiasTexto.filter(t => typeof t === 'string').slice(0, 10);
   const calculadas = (calculo.reglasCalculoVigentes?.(r) || []).map(g => ({ tipo: g.type, nombre: g.nombre || null }));
   if (calculadas.length) out.formulas = calculadas;
   const ex = calculo.estadoEximicion?.(r), regla = ex?.regla || r.eximicion;
@@ -142,7 +155,11 @@ function reglasDelRamo(r, calculo) {
     };
   }
   const bonus = (Array.isArray(r.bonus) ? r.bonus : []).map(b => ({
-    id: b.id, pregunta: b.pregunta || null, texto: b.ayuda || null,
+    id: b.id, pregunta: b.pregunta || null, texto: b.ayuda || null, tipo: b.entrada || null,
+    destino: b.destino === 'final' ? 'nota final' : b.destino === 'grupo' ? (b.catIds || []).map(nombreDe).filter(Boolean) : nombreDe(b.destino),
+    ...(Number.isInteger(b.max) ? { maximo: b.max } : {}),
+    ...(Number.isInteger(b.hasta) ? { hastaFaltas: b.hasta, suma: b.suma } : {}),
+    ...(b.si ? { siPromedioMayorQue: { evaluaciones: (b.si.catIds || []).map(nombreDe).filter(Boolean), nota: b.si.mayorQue } } : {}),
     ...(r.bonusConfirmado && b.id in r.bonusConfirmado ? { confirmado: r.bonusConfirmado[b.id] === true } : {}),
     ...(r.bonusIngresado && b.id in r.bonusIngresado ? { ingresado: r.bonusIngresado[b.id] } : {}),
   }));
@@ -549,17 +566,73 @@ async function guardarPropuestaPauta(token, estado, args) {
   const invalida = validarPropuestaPauta(args);
   if (invalida) return { error: invalida };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
+  // Con reglas es un programa completo y va por su propia RPC (tipo
+  // 'programa'): una app anterior que solo entiende pesos no la ve, en vez de
+  // aplicarla sin sus reglas.
+  const programa = tieneReglasPrograma(args);
   try {
-    const r = await rpc('proponer_pauta_agente', {
+    const r = programa
+      ? await rpc('proponer_programa_agente', {
+        p_token: token,
+        p_ramo: String(ramo.nombre || '').trim(),
+        p_ramo_key: clave,
+        p_programa: { evaluaciones, reglas: args.reglas || {} },
+        p_fuente: String(args.fuente || '').trim(),
+      })
+      : await rpc('proponer_pauta_agente', {
+        p_token: token,
+        p_ramo: String(ramo.nombre || '').trim(),
+        p_ramo_key: clave,
+        p_evaluaciones: evaluaciones,
+        p_fuente: String(args.fuente || '').trim(),
+      });
+    if (!r.ok) return { error: errorPropuesta(await r.json().catch(() => null)) };
+    const data = await r.json();
+    return programa
+      ? { id: data, ramo: ramo.nombre, tipo: 'programa', mensaje: 'Programa propuesto con sus reglas. NO está aplicado: la persona lo revisa en GradeHub y, si lo aplica, sus reglas reemplazan las que el ramo tenía. Las notas se conservan por nombre.' }
+      : { id: data, ramo: ramo.nombre, mensaje: 'Propuesta guardada. La persona la revisará en GradeHub antes de aplicarla.' };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para guardar la propuesta.' };
+  }
+}
+
+// Décimas ganadas y faltas: van contra las reglas que el ramo YA tiene (las
+// del catálogo o las de un programa aplicado). Se resuelve acá el id de cada
+// regla, para que la app no tenga que adivinar a cuál se refería el agente.
+async function guardarPropuestaAjustes(token, estado, args) {
+  const ramo = ramoParaPropuesta(estado, args.ramo);
+  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  const invalida = validarPropuestaAjustes(args);
+  if (invalida) return { error: invalida };
+  const reglas = (Array.isArray(ramo.bonus) ? ramo.bonus : []).filter(b => b && typeof b.id === 'string');
+  const decimas = [];
+  for (const d of args.decimas || []) {
+    const q = norm(d.regla);
+    const regla = reglas.find(b => norm(b.id) === q) || reglas.find(b => norm(b.pregunta) === q);
+    if (!regla) {
+      return { error: reglas.length
+        ? `${ramo.nombre} no tiene la regla «${String(d.regla).trim()}». Sus reglas de décimas son: ${reglas.map(b => `${b.id} («${b.pregunta}»)`).join(', ')}.`
+        : `${ramo.nombre} no tiene reglas de décimas. Si el programa las tiene, propónlas primero con proponer_pauta (reglas.decimas).` };
+    }
+    if (regla.entrada === 'confirmacion') return { error: `«${regla.pregunta}» se marca como sí o no en la app; no lleva cantidad.` };
+    if (regla.entrada === 'decimas' && Number.isInteger(regla.max) && d.cantidad > regla.max) {
+      return { error: `«${regla.pregunta}» cuenta hasta ${regla.max} décimas. Propón la cantidad que cuenta (${regla.max}) o revisa el dato.` };
+    }
+    decimas.push({ id: regla.id, pregunta: regla.pregunta || regla.id, entrada: regla.entrada, cantidad: d.cantidad });
+  }
+  const ajustes = { ...(decimas.length ? { decimas } : {}), ...(Number.isInteger(args.faltas) ? { faltas: args.faltas } : {}) };
+  const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
+  try {
+    const r = await rpc('proponer_ajustes_agente', {
       p_token: token,
       p_ramo: String(ramo.nombre || '').trim(),
       p_ramo_key: clave,
-      p_evaluaciones: evaluaciones,
+      p_ajustes: ajustes,
       p_fuente: String(args.fuente || '').trim(),
     });
     if (!r.ok) return { error: errorPropuesta(await r.json().catch(() => null)) };
     const data = await r.json();
-    return { id: data, ramo: ramo.nombre, mensaje: 'Propuesta guardada. La persona la revisará en GradeHub antes de aplicarla.' };
+    return { id: data, ramo: ramo.nombre, ...ajustes, mensaje: 'Ajustes propuestos. NO están guardados: la persona los acepta o rechaza en la ficha del ramo.' };
   } catch {
     return { error: 'No se pudo conectar con GradeHub para guardar la propuesta.' };
   }
@@ -628,7 +701,7 @@ async function listarPropuestas(token) {
     return {
       pendientes,
       total: pendientes.length,
-      nota: 'Siguen esperando a la persona en la app. retirar_propuesta saca una por su id. Una propuesta nueva de notas o fechas para el mismo ramo, o de ramos, reemplaza sola a la pendiente anterior; una de ponderaciones no: retira la vieja antes de proponer otra.',
+      nota: 'Siguen esperando a la persona en la app. retirar_propuesta saca una por su id. Una propuesta nueva de notas, fechas o ajustes para el mismo ramo, o de ramos, reemplaza sola a la pendiente anterior; una de ponderaciones no (tampoco una de programa): retira la vieja antes de proponer otra.',
     };
   } catch {
     return { error: 'No se pudo conectar con GradeHub para leer las propuestas.' };
@@ -1304,6 +1377,12 @@ export async function onRequestPost({ request, params }) {
 
     if (nombre === 'proponer_notas') {
       const propuesta = await guardarPropuestaNotas(token, estado, argumentos);
+      if (propuesta.error) return error(id, -32602, propuesta.error);
+      return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(propuesta) }] });
+    }
+
+    if (nombre === 'proponer_ajustes') {
+      const propuesta = await guardarPropuestaAjustes(token, estado, argumentos);
       if (propuesta.error) return error(id, -32602, propuesta.error);
       return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(propuesta) }] });
     }

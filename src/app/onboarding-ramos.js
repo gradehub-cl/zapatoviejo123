@@ -250,7 +250,7 @@ function renderObCourseResults(q){
     const input=document.getElementById('ob-course-search');
     if(input&&input.value===q)renderObCourseResults(q);
   };
-  repintarAlCargarMallas(selectedTenant,repintar);
+  repintarAlCargarMallas(selectedTenant,repintar,selectedCarrera);
   repintarAlCargarCursosUC(selectedTenant,repintar,term,selectedCarrera);
   const res=searchCatalog(term,selectedTenant,selectedCarrera,selectedSem).slice(0,6);
   if(!res.length){

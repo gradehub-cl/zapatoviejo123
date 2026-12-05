@@ -133,7 +133,7 @@ function opcionesSiguientePaso({conProximo,conMalla}){
 }
 function mallaTieneSemestre(estado,sem){
   const e=estado||S;
-  return !!(e.carrera&&sem&&(((mallaFor(e.tenant)||{})[e.carrera]||{})[sem]||[]).length);
+  return !!(e.carrera&&sem&&(((mallaFor(e.tenant,e.carrera)||{})[e.carrera]||{})[sem]||[]).length);
 }
 function ofrecerSiguientePasoCierre(copias,label){
   const caja=document.getElementById('modal-content');if(!caja)return;

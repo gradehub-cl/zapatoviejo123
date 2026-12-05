@@ -565,3 +565,23 @@ MALLAS_UDD_EXTRA['UDD-TERAPIA-OCUPACIONAL']={
   9:['Internado I','Internado II'],
   10:['Internado III','Internado Electivo'],
 };
+
+// Doble título disponible desde 2026 para estudiantes de Publicidad y Marketing
+// en Santiago. La práctica de Publicidad se realiza tras el semestre 6 y el PDF
+// la señala al pie. Se incorpora donde la universidad indica que se realiza.
+// https://www.udd.cl/mallas/publicidadingenieriacomercial.pdf
+MALLAS_UDD_EXTRA['UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL']={
+  1:['Taller I','Lenguaje Audiovisual','Branding','Sociedad y Cultura','Comunicación Oral','Comunicación Escrita'],
+  2:['Taller II','Taller de Creación Escrita','Dirección de Arte','Dinámicas de Marketing','Lectura Crítica','Pensamiento Crítico'],
+  3:['Taller III','Chile en la Actualidad','Herramientas Digitales','Investigación de Mercado'],
+  4:['Taller IV','Teoría de la Comunicación','Ética Profesional','Planificación Estratégica de Marketing','Semana i'],
+  5:['Taller V','Storytelling','Seminario de Investigación','Planificación de Medios','Narrativa Digital',
+    'Conversión Digital Estratégica','Introducción al Management'],
+  6:['Proyecto de Título','Creativity and Prototype Performance','Estrategias Digitales Inmersivas','Álgebra','Práctica Profesional de Publicidad y Marketing'],
+  7:['Comportamiento Organizacional','Derecho y Empresa','Cálculo','Introducción a la Economía','Contabilidad I'],
+  8:['Probabilidades e Inferencia','Macroeconomía','Business Tech','Emprender con Impacto','Contabilidad II'],
+  9:['Organizaciones Ágiles','Métodos Estadísticos','Microeconomía','Herramientas para el Análisis de Datos','Finanzas'],
+  10:['Estrategia','Estrategia de Visualización de Datos','Emprendimiento Innovador','Marketing II','Finanzas Corporativas'],
+  11:['Competencia y Mercados','Business Innovation Technologies','Proyecto de Análisis de Datos','Práctica Profesional I'],
+  12:['Capstone: Proyecto Aplicado','Práctica Profesional II','Inserción Laboral'],
+};
