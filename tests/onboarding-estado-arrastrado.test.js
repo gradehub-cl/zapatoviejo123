@@ -30,7 +30,8 @@ let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail
   console.log('=== Cambiar de universidad deja el paso 3 sin elegir ===');
   run(`currentUser={id:'sint-1',email:'sint1@example.com',user_metadata:{}};enterOnboarding();`);
   // Una carrera que existe con el mismo nombre en las dos: el caso que engañaba.
-  const comun=run(`(()=>{const uc=carrerasDeclarables('uc').map(c=>c.n);return (carrerasDeclarables('fen').find(c=>uc.includes(c.n))||{}).n||null;})()`);
+  const comun=run(`(()=>{const uc=carrerasDeclarables('uc').filter(c=>!c.soloAjustes).map(c=>c.n);
+    return (carrerasDeclarables('fen').find(c=>!c.soloAjustes&&uc.includes(c.n))||{}).n||null;})()`);
   chk('hay una carrera con el mismo nombre en UC y FEN para probar', !!comun);
   run(`obStep=2;selectTenant('uc');obStep=3;`);
   run(`{const c=carrerasDeclarables('uc').find(c=>c.n===${JSON.stringify(comun)});selectedCarrera=c.malla||null;selectedCarreraNombre=c.n;}`);

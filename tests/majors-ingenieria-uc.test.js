@@ -52,9 +52,9 @@ chk('cada major está marcado soloAjustes', majors.every(m => m.soloAjustes === 
 chk('la carrera de plan común se llama Ingeniería Civil', run('CARRERAS_DECLARABLES.uc.find(c=>c.malla==="ING-PC").n') === 'Ingeniería Civil');
 chk('buscar «Ingeniería» encuentra Ingeniería Civil', run('coincideBusquedaCarrera(CARRERAS_DECLARABLES.uc.find(c=>c.malla==="ING-PC"),"ingenieria")'));
 const onb = fs.readFileSync(__dirname + '/../src/app/onboarding-estado.js', 'utf8');
-chk('el onboarding filtra soloAjustes', /carrerasDeclarables\(selectedTenant\)\.filter\(c=>!c\.soloAjustes\)/.test(onb));
+chk('el onboarding filtra soloAjustes', /carrerasDeclarables\(selectedTenant,obGeneracion\)\.filter\(c=>!c\.soloAjustes\)/.test(onb));
 const aj = fs.readFileSync(__dirname + '/../src/app/ajustes.js', 'utf8');
-chk('Ajustes sigue ofreciendo todas', /const todas=carrerasDeclarables\(settingsTenant\);/.test(aj));
+chk('Ajustes sigue ofreciendo majors sin filtrar soloAjustes', /const todas=carrerasDeclarables\(settingsTenant,S\.generacion\);/.test(aj));
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);

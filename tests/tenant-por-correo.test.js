@@ -16,6 +16,7 @@ for(const [correo,esperado] of [
   ['ana@uandes.cl',null],                // académicos: no es el dominio de estudiantes
   ['ana@noesmiuandes.cl',null],['ana@miuandes.cl.evil.com',null],['a@miuandes.cl@gmail.com',null],
   ['ana@gmail.com',null],['',null],[null,null],['miuandes.cl',null],
+  ['ana@duocuc.cl','duoc'],['ana@duoc.cl',null],['ana@inacapmail.cl','inacap'],
 ])assert.equal(run(`tenantPorCorreo(${JSON.stringify(correo)})`),esperado,String(correo));
 
 // Primera vez con correo UAndes: paso 1, con la UAndes ya elegida para el paso 2.
