@@ -36,6 +36,11 @@ chk('la opción elegida lleva ✓ y role menuitemradio', /menuitemradio/.test(ap
 chk('editar y eliminar van en el "⋯" del ramo', /id="ramo-mas" onclick="abrirMenuRamo\(this\)"/.test(html) && !/onclick="confirmDeleteRamo\(\)"/.test(html));
 const menuRamo = app.slice(app.indexOf('function abrirMenuRamo'), app.indexOf('function abrirMenuRamo') + 1400);
 chk('eliminar va al final, separado y en rojo', /'sep',\s*\{texto:'Eliminar ramo',peligro:true/.test(menuRamo));
+// Con pauta oficial el envío es secundario: va al "⋯" y la cabecera queda para la nota.
+chk('con pauta oficial, subir el programa va en el "⋯" y no en la cabecera',
+  /programaPdfEnMenu\(\)\?\[\{texto:'Subir programa…'/.test(menuRamo) && /oficial\?' programa-pdf-en-menu':' programa-pdf-destacado'/.test(app)
+  && /\.programa-pdf-en-menu,[^{]*\{display:none;\}/.test(css));
+chk('la invitación a opinar no convive con «Calificar»', /html\.app-nativa #screen-ramo \.ramo-hero:has\(\.ramo-opinion-invitacion\) \.ramo-actions>\.calif-accion\{display:none;\}/.test(css));
 chk('Escape cierra el menú', /Escape'&&document\.getElementById\('menu-flotante'\)\)cerrarMenu\(\)/.test(app));
 chk('Ajustes se llama igual en el menú y en la hoja', !/Configuración/.test(html + app));
 
