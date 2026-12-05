@@ -163,11 +163,13 @@ function renderRamo(){
   const subtitulo=document.getElementById('ramo-subtitulo');
   if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:''].filter(Boolean).join(' · ');
   const avg=ramoAvg(r);
+  const tieneOficial=notaRegistradaRamo(r)!==null;
+  const exacto=tieneOficial?null:gh_modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
   const contextoVinculo=contextoVinculoRamo(r);
   const contextoEl=document.getElementById('ramo-vinculo-contexto');
   if(contextoEl){contextoEl.hidden=!contextoVinculo;contextoEl.innerHTML=contextoVinculo?`<p>${contextoVinculo.soloCatedra?'<b>Solo cátedra</b> · ':''}${contextoVinculo.html}</p>${contextoVinculo.falta?'<button type="button" class="btn-cancel" onclick="agregarLaboratorioVinculado()">Agregar laboratorio</button>':''}`:'';}
   const calculo=calculoRamoConCompuertas(r);
-  const modeloSombras=notasSombraDelRamo(r);
+  const modeloSombras=tieneOficial?null:notasSombraDelRamo(r);
   const sombras=sombrasActivadas()?modeloSombras:null;
   const recuperativo=estadoRecuperativo(r,calculo);
   const eximicion=estadoEximicion(r);
@@ -175,16 +177,16 @@ function renderRamo(){
   const descartes=calculo.res.drops||[];
   const avgEl=document.getElementById('ramo-hero-avg');
   if(avg!==null){
-    const s=fmtPromedio(avg);const dot=s.indexOf(',');
+    const s=fmtNotaRamo(r,avg);const dot=s.indexOf(',');
     avgEl.innerHTML=`${s.slice(0,dot)}<span class="ramo-decimal">${s.slice(dot)}</span>`;
     avgEl.className='ramo-num '+colorClassRamo(r,avg)+claseNotaEspecial(avg);
     avgEl.style.setProperty('--grade-color',getColorRamo(r,avg));
-    avgEl.onclick=()=>{alternarPromedioExacto();pintarPromedioExacto('ramo-hero-exacto',avg);pintarSoloCatedra();};
+    avgEl.onclick=tieneOficial?null:()=>{alternarPromedioExacto();pintarPromedioExacto('ramo-hero-exacto',exacto);pintarSoloCatedra();};
   } else {
     avgEl.textContent='Sin notas';avgEl.className='ramo-num empty';avgEl.onclick=null;
   }
   pintarHorarioRamo(r);
-  pintarPromedioExacto('ramo-hero-exacto',avg);
+  pintarPromedioExacto('ramo-hero-exacto',exacto);
   // La cátedra sola, al lado de la nota final. Se toca igual que el número
   // grande: los dos muestran o esconden su promedio exacto a la vez.
   const soloEl=document.getElementById('ramo-solo-parte');
@@ -194,7 +196,7 @@ function renderRamo(){
     soloEl.hidden=!html;soloEl.innerHTML=html;
   }
   pintarSoloCatedra();
-  if(soloEl)soloEl.onclick=()=>{alternarPromedioExacto();pintarPromedioExacto('ramo-hero-exacto',avg);pintarSoloCatedra();};
+  if(soloEl)soloEl.onclick=()=>{alternarPromedioExacto();pintarPromedioExacto('ramo-hero-exacto',exacto);pintarSoloCatedra();};
   const tp=r.categorias.reduce((a,c)=>a+c.peso,0);
   const categoriasVisibles=r.categorias.filter(c=>!(eximicion&&eximicion.activa&&eximicion.regla.ocultaEvaluacion===true&&eximicion.examenIds.includes(c.id)));
   document.getElementById('ramo-seccion').textContent=r.seccion?`Sección ${r.seccion}`:'';
@@ -274,7 +276,11 @@ function renderRamo(){
   const chipEl=document.getElementById('ramo-min-chip');
   chipEl.textContent='';
   chipEl.removeAttribute('aria-label');
-  if(r.categorias.length>0){
+  if(tieneOficial){
+    chipEl.style.display='inline-flex';
+    chipEl.className='ramo-chip';
+    chipEl.textContent='Nota final oficial';
+  } else if(r.categorias.length>0){
     const categoriasActivas=resumenCategoriasCalculadas(r,calculo);
     const totalPeso=categoriasActivas.reduce((a,c)=>a+c.peso,0);
     // ¿Hay un piso de nota activo? (sección calificada bajo su mínimo → topa la final)
@@ -344,14 +350,14 @@ function renderRamo(){
     } else {chipEl.style.display='none';}
   } else {chipEl.style.display='none';}
 
-  const paraEximir=notaNecesariaEximicion(r);
+  const paraEximir=tieneOficial?null:notaNecesariaEximicion(r);
   if(paraEximir!==null&&paraEximir<=7)chipEl.innerHTML+=`<span class="ficha-mensaje">Podrías eximirte con ${esc(nfNecesaria(paraEximir))} en las evaluaciones previas pendientes, si cumples la asistencia.</span>`;
 
   if(contextoVinculo?.soloCatedra&&/^.[ ](?:Aprobado|Reprobado)$/.test(chipEl.textContent))chipEl.textContent+=' · solo cátedra';
 
   // El simulador, con la meta adentro («Nota mínima» se juntó con él, 2026-10-23)
   const hayCats=r.categorias.length>0;
-  document.getElementById('sim-btn').style.display=hayCats?'inline-flex':'none';
+  document.getElementById('sim-btn').style.display=hayCats&&!tieneOficial?'inline-flex':'none';
 
   // Advertencia de ponderación
   const pw=document.getElementById('peso-warning');

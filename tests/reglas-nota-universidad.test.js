@@ -65,5 +65,52 @@ function servidor(r,tenant){
   // Sin tenant en el estado, el MCP cae en la regla común, igual que antes.
   const sinTenant=await servidor(cerrado(),undefined)('simular',{ramo:'Kinesiología sintética',meta:4,notas:[{evaluacion:'Examen',valor:3.9}]});
   assert.equal(sinTenant.alcanzaLaMeta,false);
+
+  const app=sandbox();
+  app.r=course('Ramo sintético',[cat('Prueba',100,[note('n',6.91)])]);
+  app.run("S.tenant='uc';S.ramos=[r]");
+  for(const [modo,esperada] of [[undefined,'6,9'],['normal','6,9'],['arriba','7,0'],['truncar','6,9']]){
+    app.r.redondeoFinal=modo;
+    assert.equal(app.run('fmtNotaRamo(r,ramoAvg(r))'),esperada);
+  }
+  app.r.categorias[0].notas[0].valor=6.98;
+  assert.equal(app.run('ramoAvg(r)'),6.9,'truncar corta incluso cerca de la décima siguiente');
+  app.r.redondeoFinal='arriba';
+  app.r.categorias[0].notas[0].valor=6.900000000000001;
+  assert.equal(app.run('ramoAvg(r)'),6.9,'no sube una décima exacta por ruido flotante');
+  assert.equal(app.run('gpa(S.ramos)'),6.9);
+
+  app.r.categorias=[cat('Prueba',100,[])];
+  for(const [modo,necesaria] of [['normal','4,0'],['arriba','4,0'],['truncar','4,0']]){
+    app.r.redondeoFinal=modo;
+    assert.equal(app.run('nfNecesaria(notaNecesaria(r,4))'),necesaria,'la décima anunciada alcanza');
+  }
+  const otraPendiente=pendiente();
+  for(const [modo,necesaria,alcanza] of [['normal','4,0',false],['arriba','3,8',true],['truncar','4,1',false]]){
+    otraPendiente.redondeoFinal=modo;
+    app.r=otraPendiente;app.run('S.ramos=[r]');
+    assert.equal(app.run('nfNecesaria(notaNecesaria(r,4))'),necesaria);
+    const sim=await servidor(otraPendiente,'uc')('simular',{ramo:otraPendiente.nombre,meta:4,notas:[{evaluacion:'Examen',valor:3.9}]});
+    assert.equal(sim.alcanzaLaMeta,alcanza,'MCP usa el mismo redondeo');
+  }
+
+  app.r=course('Ramo con requisito',[cat('Prueba',10,[note('p',2)]),cat('Trabajo',90,[note('t',7)])],{
+    redondeoFinal:'arriba',gates:[{type:'min_grade_required',catId:'Prueba',min:4,cap:3.94}]
+  });
+  app.run('S.ramos=[r]');
+  assert.equal(app.run('ramoAvg(r)'),3.9,'el redondeo hacia arriba no rebasa el tope');
+  app.r.notaOficial=3.98;
+  const parciales=JSON.stringify(app.r.categorias);
+  assert.equal(app.run('fmtNotaRamo(r,ramoAvg(r))'),'3,98');
+  assert.equal(app.run('notaAprobadaRamo(r,ramoAvg(r))'),false);
+  assert.ok(Math.abs(app.run('gpa(S.ramos)')-3.98)<1e-9);
+  assert.equal(app.run('notaNecesaria(r,4)'),null);
+  assert.equal(JSON.stringify(app.r.categorias),parciales);
+  assert.equal(app.run('normalize(JSON.parse(JSON.stringify(S))).ramos[0].notaOficial'),3.98);
+  assert.equal(app.run('normalize(JSON.parse(JSON.stringify(S))).ramos[0].redondeoFinal'),'arriba');
+  app.r.notaOficial=5;
+  assert.equal(app.run('notaAprobadaRamo(r,ramoAvg(r))'),true,'manda la nota oficial aunque una compuerta calculada falle');
+  delete app.r.notaOficial;
+  assert.equal(app.run('ramoAvg(r)'),3.9);
   console.log('OK: cada universidad redondea su nota oficial con su propia regla');
 })().catch(e=>{console.error(e);process.exitCode=1;});

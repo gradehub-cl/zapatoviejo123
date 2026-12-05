@@ -59,7 +59,7 @@ function revisarCierreWrapped(base,cierre){
 // Todo sale de `ramoAvg` y `gpa`: son las únicas fórmulas de promedio que hay,
 // y el resumen tiene que decir los mismos números que Inicio.
 function aprobadoWrapped(r,nota){
-  return notaPortalValida(r.notaOficial)?notaAprobada(nota):notaAprobadaRamo(r,nota);
+  return notaAprobadaRamo(r,nota);
 }
 function datosWrapped(ramos){
   const cerrada=r=>notaPortalValida(r.notaOficial)||(ramos!==S.ramos&&notaPortalValida(r.avgOverride))||ramoCompletamenteEvaluado(r,calculoRamoConCompuertas(r));
