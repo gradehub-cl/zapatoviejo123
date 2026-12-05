@@ -458,7 +458,7 @@ function openSettings(){
     const scroll=g.scrollTop;
     g.innerHTML='';
     const opciones=tenantsVisibles(settingsTenant,settingsTenantFiltro);
-    anunciarResultadosUniversidad(document.getElementById('s-tenant-estado'),settingsTenantFiltro,opciones.length);
+    anunciarResultadosUniversidad(document.getElementById('s-tenant-estado'),settingsTenantFiltro,opciones.filter(([,cfg])=>!cfg.alFinal).length);
     const buscando=!!settingsTenantFiltro.trim();
     let botonEnfocado=null;
     opciones.forEach(([code,cfg])=>{

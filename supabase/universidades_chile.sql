@@ -28,7 +28,8 @@ returns text[] language sql immutable set search_path='' as $$
   'uct','uda','udalba','udec','udla','ufro','uft','ugm',
   'ula','ulaleones','ulrep','umag','umayor','umc','umce','unach',
   'unap','uniacc','uoh','upla','usach','usek','userena','usm',
-  'uss','ust','uta','utal','utem','uv','uvm'];
+  'uss','ust','uta','utal','utem','uv','uvm',
+  'duoc','inacap','aiep','ipst','ipchile','iacc','otra'];
 $$;
 revoke all on function public.universidades_basicas() from public,anon;
 grant execute on function public.universidades_basicas() to authenticated;
