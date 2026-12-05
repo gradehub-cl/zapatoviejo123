@@ -14,12 +14,15 @@ Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
 · versión **1.0**. Último build subido: **9** (29-nov). El de lanzamiento es el
-**13** (sobre `ios`, 3-dic); el 10, el 11 y el 12 quedaron reemplazados. El
-próximo es el **14**.
+**14** (sobre `ios`, 5-dic); del 10 al 13 quedaron reemplazados. El
+próximo es el **15**.
 
 ## 0. Lanzamiento (30-nov): lo que falta, en orden
 
-El build de lanzamiento pasa a ser el **13** (3-dic): suma al 12 lo que entró
+El build de lanzamiento pasa a ser el **14** (5-dic): es el 13 del 3-dic más lo
+que entró a `ios` hasta el 5-dic (Amigos #1508, onboarding «Otra institución»
+#1501, mallas #1498/#1499, programa en PDF en la ficha #1509), con otro número
+por si ya se subió un 13. El 13 sumaba al 12 lo que entró
 después (nota necesaria #1484, programa en PDF #1480/#1481/#1488, motor y
 programas de Medicina y LICC UC #1490, anuncios de Apoyo #1492), saca
 nuestros nombres de la app (#1491) y deja cambiar una clase solo un día en la
@@ -31,17 +34,17 @@ El 11 no se envía.
 
 - [ ] **[Martín]** En `ios` al día: `npm ci` → `npm run ios:preparar` →
       `python3 bin/verificar-build-ios.py` → Archive (Any iOS Device) → exportar
-      el `.ipa` y subir **GradeHub-1.0-13** con Transporter.
+      el `.ipa` y subir **GradeHub-1.0-14** con Transporter.
 - [ ] **[Martín]** Ícono: armar `AppIcon.icon` en Icon Composer con las tres
       capas del logo (fondo #111113) y reemplazar el `AppIcon.appiconset`
-      antes de Archive. Opcional: si no está listo, el 13 puede ir con el PNG actual.
-- [ ] **[Lucas]** En App Store Connect, elegir el build 13 en la versión 1.0 y
+      antes de Archive. Opcional: si no está listo, el 14 puede ir con el PNG actual.
+- [ ] **[Lucas]** En App Store Connect, elegir el build 14 en la versión 1.0 y
       reemplazar el párrafo «Ads» de las notas al revisor por el de
-      `ficha.md` («Build 1.0 (13)»): el build lleva la versión B y la nota
+      `ficha.md` («Build 1.0 (14)»): el build lleva la versión B y la nota
       cargada describe un interruptor que en este build no existe.
 - [ ] **[Lucas]** Subir las 5 capturas de 6,9" (1320×2868, datos sintéticos).
       Están en los archivos del proyecto de Claude, `app-store/capturas-6.9/`.
-- [ ] **[Lucas/Martín]** Probar el build 13 en un iPhone con TestFlight antes
+- [ ] **[Lucas/Martín]** Probar el build 14 en un iPhone con TestFlight antes
       de enviar: entrar con una cuenta existente y comprobar que están sus
       ramos y notas, poner una nota en el iPhone y otra en la web en la misma
       evaluación (#1451), «Subir programa (PDF)» con un PDF de prueba, la
@@ -118,7 +121,7 @@ El 11 no se envía.
 - [x] **[código]** En la app no se compran campañas (3.1.1): #1161.
 - [x] **[código]** Interruptor «Usar mis notas para elegir anuncios» (5.1.2 / 2.5.18): #1163, mergeada.
 - [x] **[código]** Versión B (#1166): anuncios sin notas en la app. Entró a
-      `ios` el 29-nov (#1442) por decisión de Martín, así que el build 13 va
+      `ios` el 29-nov (#1442) por decisión de Martín, así que el build 14 va
       **sin** recomendaciones en Inicio; cambia lo decidido por Lucas el 23-nov
       (enviar con los anuncios por notas). Volver atrás es revertir `aad43205`
       en `ios` y rearmar. La nota al revisor para este build está en `ficha.md`.
