@@ -8,6 +8,31 @@ function bloqueHorarioValido(b){
     b.dias.every(d=>DIAS_HORARIO.some(([k])=>k===d))&&horaHorarioValida(b.inicio)&&horaHorarioValida(b.fin)&&b.fin>b.inicio&&
     (b.sala===undefined||typeof b.sala==='string')&&(b.tipo===undefined||typeof b.tipo==='string');
 }
+// Fecha civil AAAA-MM-DD que existe (2026-02-30 no) y su día en DIAS_HORARIO.
+function fechaHorarioValida(f){
+  if(typeof f!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(f))return false;
+  const d=new Date(f+'T12:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===f;
+}
+const diaDeFechaHorario=f=>['D','L','M','W','J','V','S'][new Date(f+'T12:00:00Z').getUTCDay()];
+// `cambios` (Martín, 2026-12-03): lo que cambia UN día, como «Solo este evento»
+// de Calendario. La llave es la fecha en que tocaba la clase; el valor es
+// {noVoy:true} (ese día no va) o {inicio,fin} con `fecha` (se movió a otro día)
+// y `sala` opcionales. Opcional: sin el campo, la clase es la de todas las
+// semanas. Un cambio de un día que ya no es de la clase se bota al copiar.
+const CAMBIOS_HORARIO_MAX=40;
+function copiarCambiosHorario(cambios,dias){
+  if(!cambios||typeof cambios!=='object'||Array.isArray(cambios))return null;
+  const out={};
+  // ponytail: tope de 40 fechas por clase, quedan las más nuevas; si algún día
+  // hace falta el historial completo, se poda por fecha en vez de por cantidad.
+  Object.keys(cambios).filter(f=>fechaHorarioValida(f)&&dias.includes(diaDeFechaHorario(f))).sort().slice(-CAMBIOS_HORARIO_MAX).forEach(f=>{
+    const c=cambios[f];if(!c||typeof c!=='object')return;
+    if(c.noVoy===true){out[f]={noVoy:true};return;}
+    if(!horaHorarioValida(c.inicio)||!horaHorarioValida(c.fin)||c.fin<=c.inicio)return;
+    out[f]={inicio:c.inicio,fin:c.fin,...(fechaHorarioValida(c.fecha)&&c.fecha!==f?{fecha:c.fecha}:{}),...(typeof c.sala==='string'?{sala:c.sala.trim().slice(0,100)}:{})};
+  });
+  return Object.keys(out).length?out:null;
+}
 function copiarHorario(horario){
   if(!Array.isArray(horario))return [];
   const usados=new Set();
@@ -23,7 +48,8 @@ function copiarHorario(horario){
     // `noVoy` (Lucas, 2026-11-17): la persona marcó que no va a esta clase, por
     // ejemplo a la ayudantía. Opcional: sin el campo, va. Solo se guarda cuando
     // es true y no entra al id, así marcarlo no cambia la identidad del bloque.
-    usados.add(id);return {id,dias,inicio:b.inicio,fin:b.fin,sala,tipo,...(b.noVoy===true?{noVoy:true}:{})};
+    const cambios=copiarCambiosHorario(b.cambios,dias);
+    usados.add(id);return {id,dias,inicio:b.inicio,fin:b.fin,sala,tipo,...(b.noVoy===true?{noVoy:true}:{}),...(cambios?{cambios}:{})};
   });
 }
 // Traduce SOLO los módulos con fuente. Cada módulo sigue siendo un bloque:
@@ -87,21 +113,34 @@ function instanteHorarioChile(fecha,hora){
   // La hora inexistente del salto de verano no se mueve a otra clase.
   return null;
 }
+// Las clases de UNA fecha: lo de todas las semanas con los cambios de ese día
+// aplicados. Una clase movida a otra fecha sale en la nueva y no en la suya.
+// `original` es la fecha en que tocaba (la llave del cambio). Sin S ni red.
+function clasesDeFechaHorario(ramos,fecha){
+  const dia=diaDeFechaHorario(fecha),out=[];
+  for(const r of ramos||[])for(const b of copiarHorario(r.horario)){
+    const cambios=b.cambios||{};
+    const poner=(original,c)=>out.push({ramo:r,bloque:b,fecha,original,inicio:c&&c.inicio||b.inicio,fin:c&&c.fin||b.fin,
+      sala:c&&c.sala!==undefined?c.sala:b.sala,noVoy:!!(b.noVoy||c&&c.noVoy),cambio:c||null});
+    if(b.dias.includes(dia)){const c=cambios[fecha];if(!c||!c.fecha)poner(fecha,c);}
+    for(const original of Object.keys(cambios))if(cambios[original].fecha===fecha)poner(original,cambios[original]);
+  }
+  return out;
+}
 // Función única para Inicio y el payload nativo. Sin S, notas, red ni guardados.
 function resumenHorarioClases(ramos,ahora=new Date()){
   const ms=new Date(ahora).getTime(),fechaHoy=fechaHorarioChile(ms),clases=[];
   const [a,m,d]=fechaHoy.split('-').map(Number);
   for(let offset=0;offset<=7;offset++){
     const civil=new Date(Date.UTC(a,m-1,d+offset,12)),fecha=civil.toISOString().slice(0,10);
-    const dia=['D','L','M','W','J','V','S'][civil.getUTCDay()];
-    for(const r of ramos||[])for(const b of copiarHorario(r.horario)){
-      // Una clase a la que no va no sale en el widget ni en los avisos.
-      if(b.noVoy||!b.dias.includes(dia))continue;
-      const inicioAt=instanteHorarioChile(fecha,b.inicio),finAt=instanteHorarioChile(fecha,b.fin);
+    for(const c of clasesDeFechaHorario(ramos,fecha)){
+      // Una clase a la que no va (siempre o ese día) no sale en el widget ni en los avisos.
+      if(c.noVoy)continue;
+      const r=c.ramo,inicioAt=instanteHorarioChile(fecha,c.inicio),finAt=instanteHorarioChile(fecha,c.fin);
       if(!inicioAt||!finAt)continue;
-      clases.push({id:String(r.id)+':'+b.id+':'+fecha,ramoId:r.id,ramo:r.nombre,
+      clases.push({id:String(r.id)+':'+c.bloque.id+':'+fecha+(c.original!==fecha?':'+c.original:''),ramoId:r.id,ramo:r.nombre,
         sigla:(typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla)||null,
-        fecha,inicio:b.inicio,fin:b.fin,inicioAt,finAt,sala:b.sala||null,tipo:b.tipo||null,
+        fecha,inicio:c.inicio,fin:c.fin,inicioAt,finAt,sala:c.sala||null,tipo:c.bloque.tipo||null,
         enlace:'cl.gradehub.app://ramo/'+encodeURIComponent(r.id)});
     }
   }
@@ -132,12 +171,13 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
   // «Voy a esta clase» viene del interruptor del bloque. Si un formulario no lo
   // trae, se conserva la marca del bloque con el mismo id: editar la sala no
   // borra lo que se marcó.
-  const leer=()=>{const noVoy=new Set(bloques.filter(b=>b.noVoy).map(b=>b.id));
+  const leer=()=>{const noVoy=new Set(bloques.filter(b=>b.noVoy).map(b=>b.id)),cambios=new Map(bloques.filter(b=>b.cambios).map(b=>[b.id,b.cambios]));
     bloques=[...caja.querySelectorAll('[data-horario-bloque]')].map(row=>{const voy=row.querySelector('[name=voy]');
     return {id:row.dataset.horarioBloque,
     dias:[...row.querySelectorAll('[name=dia]:checked')].map(n=>n.value),
     ...Object.fromEntries(['inicio','fin','sala','tipo'].map(k=>[k,row.querySelector('[name='+k+']').value])),
-    ...((voy?!voy.checked:noVoy.has(row.dataset.horarioBloque))?{noVoy:true}:{})};});};
+    ...((voy?!voy.checked:noVoy.has(row.dataset.horarioBloque))?{noVoy:true}:{}),
+    ...(cambios.has(row.dataset.horarioBloque)?{cambios:cambios.get(row.dataset.horarioBloque)}:{})};});};
   const pintar=()=>{
     caja.innerHTML=`<form class="horario-editor"><h2 class="modal-title">${esc(titulo)}</h2>
       <p class="modal-desc">Se repite cada semana. Horas de Chile.</p><div class="horario-bloques">${bloques.map((b,i)=>`
@@ -155,7 +195,7 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
     caja.querySelector('[data-cancelar-horario]').addEventListener('click',()=>alCancelar());
     const enfocarUltimo=()=>caja.querySelectorAll('[data-horario-bloque]')[bloques.length-1]?.querySelector('input')?.focus();
     caja.querySelector('[data-agregar-bloque]').addEventListener('click',()=>{leer();bloques.push(nuevo());pintar();enfocarUltimo();});
-    caja.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{leer();bloques.push({...bloques[+b.dataset.copiar],id:uid(),dias:[...bloques[+b.dataset.copiar].dias]});pintar();enfocarUltimo();}));
+    caja.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{leer();bloques.push({...bloques[+b.dataset.copiar],id:uid(),dias:[...bloques[+b.dataset.copiar].dias],cambios:undefined});pintar();enfocarUltimo();}));
     caja.querySelectorAll('[data-quitar]').forEach(b=>b.addEventListener('click',()=>{leer();bloques.splice(+b.dataset.quitar,1);pintar();caja.querySelector('[data-agregar-bloque]').focus();}));
     caja.querySelector('form').addEventListener('submit',e=>{
       e.preventDefault();leer();const error=caja.querySelector('.horario-error');
@@ -205,10 +245,32 @@ function marcarAyudantiasHorario(noVoy){
   if(cambiadas)save();
   return cambiadas;
 }
-// Al reemplazar un horario (foto, BuscaCursos), la marca sigue en el bloque que
-// es la misma clase: mismos días, horas y tipo.
+// Al reemplazar un horario (foto, BuscaCursos), la marca y los cambios de un
+// día siguen en el bloque que es la misma clase: mismos días, horas y tipo.
 function conservarNoVoyHorario(antes,nuevos){
   const clave=b=>[b.dias.join(''),b.inicio,b.fin,normName(b.tipo||'')].join('|');
-  const marcadas=new Set(copiarHorario(antes).filter(b=>b.noVoy).map(clave));
-  return copiarHorario(nuevos).map(b=>marcadas.has(clave(b))?{...b,noVoy:true}:b);
+  const previas=new Map(copiarHorario(antes).filter(b=>b.noVoy||b.cambios).map(b=>[clave(b),b]));
+  return copiarHorario(nuevos).map(b=>{const p=previas.get(clave(b));
+    return p?{...b,...(p.noVoy?{noVoy:true}:{}),...(p.cambios?{cambios:p.cambios}:{})}:b;});
+}
+// ─── SOLO ESTE DÍA (Martín, 2026-12-03) ─────────────────────────────────────
+// `fecha` es el día en que tocaba la clase. `cambio`: {noVoy:true}, o
+// {inicio,fin,fecha?,sala?}; null vuelve ese día al horario de siempre. Un
+// cambio igual a la clase de siempre no se guarda. Solo escribe `cambios`.
+function cambiarDiaHorario(ramoId,bloqueId,fecha,cambio){
+  const ramo=(S.ramos||[]).find(r=>r.id===ramoId);
+  if(!ramo||esCuentaProfesor()||!fechaHorarioValida(fecha))return false;
+  const bloques=copiarHorario(ramo.horario),b=bloques.find(x=>x.id===bloqueId);
+  if(!b||!b.dias.includes(diaDeFechaHorario(fecha)))return false;
+  let nuevo=cambio||null;
+  if(nuevo&&!nuevo.noVoy){
+    if(!horaHorarioValida(nuevo.inicio)||!horaHorarioValida(nuevo.fin)||nuevo.fin<=nuevo.inicio||(nuevo.fecha!==undefined&&!fechaHorarioValida(nuevo.fecha)))return false;
+    const sala=typeof nuevo.sala==='string'?nuevo.sala.trim().slice(0,100):b.sala;
+    const igual=(!nuevo.fecha||nuevo.fecha===fecha)&&nuevo.inicio===b.inicio&&nuevo.fin===b.fin&&sala===b.sala;
+    nuevo=igual?null:{inicio:nuevo.inicio,fin:nuevo.fin,...(nuevo.fecha&&nuevo.fecha!==fecha?{fecha:nuevo.fecha}:{}),...(sala!==b.sala?{sala}:{})};
+  }
+  const cambios={...(b.cambios||{})};
+  if(nuevo)cambios[fecha]=nuevo;else delete cambios[fecha];
+  ramo.horario=copiarHorario(bloques.map(x=>x.id===bloqueId?{...x,cambios}:x));
+  save();return true;
 }
