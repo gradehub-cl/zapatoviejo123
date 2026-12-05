@@ -20,6 +20,7 @@ function copiarPautaSugerida(d){
 // opcional: sin él, la pauta es reportada, como siempre.
 function copiarFuenteSugerida(a){
   if(a?.fuente==='catalogo'||a?.fuente==='seccion'||a?.fuente==='profe')return {fuente:a.fuente};
+  if(a?.fuente==='anterior'&&/^\d{4}-[12v]$/.test(a.periodoReportado||''))return {fuente:'anterior',periodoReportado:a.periodoReportado};
   const secciones=Array.isArray(a?.secciones)?a.secciones.filter(n=>Number.isInteger(n)&&n>=1&&n<=999).slice(0,20):[];
   return a?.fuente==='programa'&&secciones.length?{fuente:'programa',secciones}:{};
 }
@@ -27,6 +28,7 @@ function textoReferenciaSugerida(o){
   if(o?.fuente==='catalogo')return 'Ponderaciones publicadas para este ramo; pueden no ser las de tu sección';
   if(o?.fuente==='programa')return `Programa oficial de la${o.secciones.length>1?'s secciones':' sección'} ${listaY(o.secciones.map(String))}`;
   if(o?.fuente==='seccion'||o?.fuente==='profe')return `Ponderaciones según ${o.respaldos} estudiantes de tu ${o.fuente==='profe'?'profe':'sección'}`;
+  if(o?.fuente==='anterior'&&o.periodoReportado)return `Reportada en ${o.periodoReportado} por ${o.respaldos} estudiante${o.respaldos===1?'':'s'}, sin confirmar`;
   return '';
 }
 function textoProcedenciaSugerida(a){return textoReferenciaSugerida(a)||textoPautaSugerida(a.respaldos);}
@@ -150,12 +152,42 @@ function distribucionRespaldada(dists,total,r){
 // No coordinado: hasta tres, primero la de tu profe o tu sección.
 // `salida.automatica` recibe la opción que se carga sola, si la hay.
 const MAX_OPCIONES_NO_COORDINADO=3;
+// Si nadie reportó el ramo este semestre, se sugiere lo del último semestre
+// que tenga reportes (decisión de Lucas, 2026-12-05): en marzo los mechones
+// agregan ramos que alguien ya reportó en el primer semestre del año anterior.
+// Se dice de qué semestre es y nunca se carga solo: el consenso y la
+// distribución automática siguen siendo solo del semestre actual.
+const SEMESTRES_ATRAS_SUGERENCIA=3;
+function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
+  const m=/^(\d{4})-([12v])$/.exec(periodo||'');if(!m)return [];
+  let y=Number(m[1]),k=m[2]==='v'?1:Number(m[2]);
+  // El verano se cuenta como el primer semestre: lo anterior es el 2° del año antes.
+  if(m[2]!=='v'){if(k===2)k=1;else{k=2;y--;}}
+  else{k=2;y--;}
+  const out=[];
+  while(out.length<n){out.push(`${y}-${k}`);if(k===2)k=1;else{k=2;y--;}}
+  return out;
+}
+async function leerFilasSemestreAnterior(ctx){
+  for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
+    const leidas=await leerFilasDistribucion({...ctx,periodo});
+    if(leidas?.filas?.length)return {...leidas,periodo};
+  }
+  return null;
+}
 async function leerPautaSugerida(ctx,r,cons,salida){
   try{
-    const leidas=await leerFilasDistribucion(ctx)||{filas:[],completas:false};
+    let leidas=await leerFilasDistribucion(ctx)||{filas:[],completas:false};
     // Con la RPC anterior el consenso no viene entre las filas: se suma acá.
-    const extras=leidas.completas?[]:opcionesDeConsensoNoCoordinado(r,cons).filter(Boolean)
+    let extras=leidas.completas?[]:opcionesDeConsensoNoCoordinado(r,cons).filter(Boolean)
       .map(o=>({estructura:o.estructura,respaldos:o.respaldos,seccion:null,profe:null,profesor:null,mio:false}));
+    if(!leidas.filas.length&&!extras.length){
+      const anterior=await leerFilasSemestreAnterior(ctx);
+      if(anterior){
+        if(salida)salida.automatica=null;
+        return opcionesSemestreAnterior(anterior,ctx,r);
+      }
+    }
     const dists=agruparDistribuciones([...leidas.filas,...extras],ctx.seccion);
     if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists);
     // Solo con las filas completas se sabe cuántas personas reportaron.
@@ -185,6 +217,18 @@ async function leerPautaSugerida(ctx,r,cons,salida){
     return [...publicadas.filter(f=>f.tuya),...reportadas,...publicadas.filter(f=>!f.tuya)]
       .slice(0,MAX_OPCIONES_NO_COORDINADO+1);
   }catch(e){return [];}
+}
+// Lo de otro semestre se ofrece como la distribución más respaldada, sin
+// sección ni profe (pueden haber cambiado) y con el semestre a la vista.
+function opcionesSemestreAnterior(leidas,ctx,r){
+  const dists=agruparDistribuciones(leidas.filas,null);
+  const opciones=dists.map(d=>{
+    const o=opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
+    return o&&{...o,fuente:'anterior',periodoReportado:leidas.periodo};
+  }).filter(Boolean);
+  const descartada=r.pautaSugerida?.descartada||0;
+  const max=Math.max(0,...opciones.map(f=>f.respaldos));
+  return opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
 }
 function aceptarPautaSugeridaEnRamo(r,opcion,ctx){
   if(!elegiblePautaSugerida(r)||JSON.stringify(contextoPautaSugerida(r))!==JSON.stringify(ctx))return false;
