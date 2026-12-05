@@ -643,6 +643,10 @@ function renderRamo(){
     // quedó debiendo las evaluaciones, y decírselo es más honesto que un
     // "Sin evaluaciones" que parece que él no hizo algo.
     const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo':'Sin evaluaciones';
+    // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
+    // tarjeta de arriba dependía de una respuesta del servidor y podía no
+    // salir. El formulario revisa si ya tenemos ese programa antes de subir.
+    const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
     const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
     const sub=avisoSeccion||(delCatalogo
       ? 'Ármalas con el programa del curso: el nombre de cada evaluación y su porcentaje.'
@@ -652,7 +656,9 @@ function renderRamo(){
       <div class="empty-title">${titulo}</div>
       <div class="empty-sub">${esc(sub)}</div>
       <button type="button" class="btn-primary empty-accion" onclick="openPautaManualModal()">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
+      ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa (PDF)</button>`:''}
     </div>`;
+    cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
   }
   const series=seriesNumeradasFicha(r.categorias.filter(c=>!(categoriaEximida(r,c)&&eximicion&&eximicion.regla.ocultaEvaluacion===true)));
   const listasSeries=new Map();
