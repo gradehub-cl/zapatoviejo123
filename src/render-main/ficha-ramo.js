@@ -132,7 +132,7 @@ function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   const valido=()=>!input.value.trim()||!isNaN(puntaje?leerNotaEnCategoria(input.value,ramo,cat).valor:parseNota(input.value));
   const guardar=()=>{
     if(terminado)return;
-    if(!valido()){input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una calificación válida');return;}
+    if(!valido()){input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una nota '+rangoNotasTexto());return;}
     terminado=true;
     const raw=input.value.trim();
     if(!raw){input.replaceWith(boton);return;}
@@ -149,7 +149,7 @@ function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   input.addEventListener('blur',guardar);
   input.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();terminado=true;input.replaceWith(boton);boton.focus({preventScroll:true});}
-    else if((e.key==='Enter'||e.key==='Tab')&&!valido()){e.preventDefault();e.stopPropagation();input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una calificación válida');}
+    else if((e.key==='Enter'||e.key==='Tab')&&!valido()){e.preventDefault();e.stopPropagation();input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una nota '+rangoNotasTexto());}
   });
   boton.replaceWith(input);input.focus({preventScroll:true});
   return input;
