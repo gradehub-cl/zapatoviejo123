@@ -13,9 +13,10 @@
 Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
-· versión **1.0**. Último build subido: **9** (29-nov). El de lanzamiento es el
-**14** (sobre `ios`, 5-dic); del 10 al 13 quedaron reemplazados. El
-próximo es el **15**.
+· versión **1.0**. Último build subido: **14** (5-dic); del 10 al 13 quedaron
+reemplazados. El **15** (5-dic, sobre `ios`) es el 14 más lo que entró a `main`
+ese día (#1512–#1516 y el redondeo de la nota final #1517/#1518). El próximo es
+el **16**.
 
 ## 0. Lanzamiento (30-nov): lo que falta, en orden
 

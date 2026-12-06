@@ -52,6 +52,16 @@ const reales=(html.match(/class="sim-chip real"/g)||[]).length;
 chk('la casilla agendada sin nota no aparece entre las reales',reales===1);
 chk('y la que sí tiene nota sigue apareciendo con su valor',/Laboratorio 2<\/span>|Laboratorio 2: 5,4/.test(html)||html.includes('5,4'));
 
+console.log('\n=== En la app, la nota sola no se repite bajo su encabezado ===');
+const chipsDe=(cats,nativa)=>{montar(cats);run(`enAppNativa=()=>${nativa}`);run('openSimuladorModal()');const h=porId('sim-cats').innerHTML;run('enAppNativa=()=>false');return (h.match(/class="sim-chip real">[^<]*/g)||[]).map(x=>x.split('>')[1]);};
+const sola=[{id:'c1',nombre:'Interrogación 1',peso:40,directNota:true,notas:[{id:'n1',nombre:'Interrogación 1',valor:5.2,peso:1}]},{id:'c2',nombre:'Examen',peso:60,directNota:true,notas:[]}];
+chk('en la web la etiqueta sigue como estaba',chipsDe(sola,false).join('|')==='Interrogación 1: 5,2');
+chk('en la app no se repite: el encabezado ya dice nombre y nota',chipsDe(sola,true).length===0);
+const conceptual=JSON.parse(JSON.stringify(sola));conceptual[0].notas[0]={id:'n1',nombre:'Interrogación 1',valor:7,calificacionConceptual:'D',peso:1};
+chk('una conceptual se conserva: el encabezado muestra su equivalente',chipsDe(conceptual,true).join('|')==='Interrogación 1: D');
+const grupo=[{id:'c1',nombre:'Laboratorios',peso:40,slots:3,directNota:true,notas:[{id:'n1',nombre:'Laboratorio 1',valor:5.4,peso:1,slot:0}]},{id:'c2',nombre:'Examen',peso:60,directNota:true,notas:[]}];
+chk('en un grupo las etiquetas siguen: dicen cuál casilla tiene nota',chipsDe(grupo,true).join('|')==='Laboratorio 1: 5,4');
+
 console.log('\n=== El ramo se identifica sin perder el contexto del simulador ===');
 // Al cubrir la pantalla entera, la cabecera de la ficha deja de verse.
 montar([{id:'c1',nombre:'Examen',peso:100,directNota:true,notas:[]}]);
