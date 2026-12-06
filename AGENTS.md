@@ -114,6 +114,13 @@ propia, no `presetRamo()`, y búsquedas por nombre, no índice. Si tocaste auth,
 persistencia, cálculo, caché o Supabase, prueba el camino afectado. En local el
 service worker puede servir código viejo: verifica assets o limpia su caché.
 
+**Cuenta de tester:** para probar con sesión real (sync, amigos, ajustes) entra
+con `tester@gradehub.cl`; no crees cuentas nuevas. La clave no va en el repo,
+que es público: léela de `~/.gradehub-tester` (una línea) y, si no existe,
+pídesela a Martín. Es una cuenta de producción con datos sintéticos: no
+publiques nada que vean otros (calificaciones, encuestas, anuncios) ni le
+cambies correo o clave. Sin sesión basta el modo local de [ios](docs/guia/ios.md).
+
 ## Deploy y lecturas por tema
 
 Merge a `main` publica `dist/` tras tests; no toques `CACHE_NAME`. Si falla el
