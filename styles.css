@@ -563,7 +563,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 /* ONBOARDING POR PASOS */
 .ob-wrap-steps{justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px));}
 .ob-wrap-steps>.ob-icon{width:48px;height:48px;flex-shrink:0;margin-bottom:0;}
-.ob-progress{width:100%;max-width:640px;height:3px;background:var(--muted);border-radius:3px;overflow:hidden;margin:16px 0 26px;}
+.ob-progress{flex-shrink:0;width:100%;max-width:640px;height:3px;background:var(--muted);border-radius:3px;overflow:hidden;margin:16px 0 26px;}
 /* Ancho completo y se encoge con scaleX: animar `width` recalcula el layout en
    cada fotograma, y `transform` lo resuelve el compositor. El contenedor recorta
    con overflow:hidden, así que se ve igual. El avance lo pone obRender(). */
