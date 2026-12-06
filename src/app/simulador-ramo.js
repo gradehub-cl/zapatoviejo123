@@ -299,7 +299,11 @@ function renderSimulador(){
     // Una casilla con fecha y sin nota todavía no es una nota: desde que cada
     // casilla puede tener su propia fecha existen notas con `valor` en null, y
     // se colaban como una etiqueta vacía ("Laboratorio 1: ").
-    const realChips=notasReales.filter(n=>n&&n.valor!==null&&n.valor!==undefined)
+    // En la app, la evaluación de una sola nota ya dice su nombre y su nota en el
+    // encabezado: la etiqueta repetía «Interrogación 1: 5,2» justo debajo. Una
+    // conceptual se conserva, porque el encabezado muestra su equivalente numérico.
+    const repetida=n=>enAppNativa()&&simNotaSola(r,c)&&nombreNotaCasilla(r,c,n)===c.nombre&&!calificacionConceptualGuardada(n);
+    const realChips=notasReales.filter(n=>n&&n.valor!==null&&n.valor!==undefined&&!repetida(n))
       .map(n=>`<span class="sim-chip real">${esc(nombreNotaCasilla(r,c,n))}: ${textoCalificacionNota(n)}</span>`).join('');
     const campos=simCamposNotaHTML(r,c);
     return `
