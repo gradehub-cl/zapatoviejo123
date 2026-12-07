@@ -667,7 +667,11 @@ function gh_crearCalculoRamo(deps){
       const pendientes=[];
       categoriasVigentes(ramo).filter(c=>c.peso>0&&!justificadas.has(c.id)).forEach(c=>{
         const hojas=hojasCategoria(c);
-        if(!hojas.length&&c.directNota!==false)
+        // Una lista todavía sin notas («Trabajos», sin cantidad) también está
+        // pendiente: el solver de estructura la cuenta así. Ignorarla acá
+        // repartía su peso entre lo demás: en la UDD pedía 1,0 cuando con eso
+        // la final quedaba en 3,6, o decía «sin salida» cuando un 7,0 aprobaba.
+        if(!hojas.length)
           hojas.push({id:`__gh_pendiente_direct__${c.id}`,name:c.nombre,weight:1,type:'leaf'});
         hojas.forEach(h=>{
           if(Number.isInteger(h.slot)&&justificadas.has(gh_claveAusenciaCasilla(c.id,h.slot)))return;
