@@ -14,13 +14,15 @@ S=normalize({tenant:'fen',carrera:'IC',tipoCuenta:'estudiante',onboardingDone:tr
 searchCatalog=()=>[{nombre:'Ramo de ejemplo',sigla:'SYN909',creditos:10,semestre:4,tienePreset:false}];
 document.querySelector('.app').classList.add('tab-mode');document.querySelectorAll('.screen').forEach(e=>{e.classList.remove('active');e.hidden=!['screen-home','screen-ramo'].includes(e.id)});document.getElementById('screen-home').classList.add('active');openAddRamoModal();
 },modo);
+// La sección aparece recién al tocar el ramo (Martín, 2026-12-07).
+assert.equal(await p.locator('.ramo-seccion-selector').isVisible(),false);await p.locator('.cat-hit').first().click();
 const select=p.locator('.ramo-seccion-selector select');assert.equal(await select.inputValue(),'');
 assert.match(await p.locator('.ramo-seccion-selector p').innerText(),/sin sección confirmada/);
 await select.selectOption('4');assert.match(await p.locator('.ramo-seccion-selector p').innerText(),/sección 4/);
 await select.selectOption('5');assert.equal(await p.locator('.ramo-seccion-selector p').isVisible(),false);
 assert((await select.boundingBox()).height>=44);const contrasteSelector=await select.evaluate(e=>{const lum=c=>c.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);const a=lum(getComputedStyle(e).color),b=lum(getComputedStyle(e).backgroundColor);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)});assert(contrasteSelector>=4.5);console.log(modo+' contraste selector '+contrasteSelector.toFixed(2));await p.waitForTimeout(220);
 await p.screenshot({path:path.join(out,'selector-375-'+modo+'.png')});
-await p.locator('#m-ramo-search').fill('Ramo de ejemplo');await p.locator('.ramo-seccion-selector select').selectOption('5');await p.locator('#m-add-ramo-btn').click();assert.equal(await p.evaluate(()=>S.ramos[0].seccion),5);assert.equal(await p.evaluate(()=>S.ramos[0].categorias.length),2);
+await p.locator('#m-ramo-search').fill('Ramo de ejemplo');await p.locator('.cat-hit').first().click();await p.locator('.ramo-seccion-selector select').selectOption('5');await p.locator('#m-add-ramo-btn').click();assert.equal(await p.evaluate(()=>S.ramos[0].seccion),5);assert.equal(await p.evaluate(()=>S.ramos[0].categorias.length),2);
 await p.evaluate(()=>{const r=S.ramos[0];globalThis.__antes=JSON.stringify(r);globalThis.__id=r.id;r.seccion=6;openRamo(r.id);});
 const oferta=p.locator('#pauta-cambio');assert.match(await oferta.innerText(),/Hay programa de la sección 6/);
 for(const boton of await oferta.locator('button').all()){const box=await boton.boundingBox();assert(box.width>=44&&box.height>=44);}
