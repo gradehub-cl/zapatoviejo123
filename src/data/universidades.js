@@ -96,7 +96,9 @@ const UNIVERSIDADES_CHILE=[
   ['uahc','UAHC','Universidad Academia de Humanismo Cristiano',['La Academia']],
   ['uda','UDA','Universidad de Atacama'],
   ['uay','UAY','Universidad de Aysén'],
-  ['uautonoma','UA','Universidad Autónoma de Chile',['UAutónoma']],
+  // Monograma «UAut»: «UA» ya es el de la U. de los Andes y en el onboarding
+  // salían dos cuadros iguales uno debajo del otro.
+  ['uautonoma','UA','Universidad Autónoma de Chile',['UAutónoma'],'UAut'],
   ['ubo','UBO',"Universidad Bernardo O’Higgins"],
   ['ubio','UBB','Universidad del Bío-Bío',['Biobío','Bio Bio']],
   ['ubolivariana','UB','Universidad Bolivariana'],
@@ -141,9 +143,9 @@ const UNIVERSIDADES_CHILE=[
   ['uv','UV','Universidad de Valparaíso'],
   ['uvm','UVM','Universidad de Viña del Mar'],
 ];
-for(const [id,short,nombreCompleto,alias] of UNIVERSIDADES_CHILE){
+for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_CHILE){
   const name=nombreCompleto.replace(/^Universidad /,'U. ');
-  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,registroBasico:true};
+  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true};
 }
 
 // Institutos profesionales y CFT con más matrícula (Mineduc, mismo directorio).
