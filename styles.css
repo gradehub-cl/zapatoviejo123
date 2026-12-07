@@ -2449,6 +2449,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   width:100%;max-width:640px;text-align:center;}
 .courses-loaded-count{font-family:var(--font-ui);font-size:1.625rem;font-weight:800;
   color:var(--fg);letter-spacing:-.03em;line-height:1.15;}
+/* App iOS: la hoja abre entera (ver .modal-sheet). El resumen queda al medio
+   y «Ver mis ramos» abajo, al alcance del pulgar, en vez de todo arriba con
+   media hoja vacía debajo. */
+@media (max-width:767px){
+  .app-nativa #modal .modal-sheet:has(.courses-loaded){display:flex;flex-direction:column;}
+  .app-nativa #modal .modal-sheet:has(.courses-loaded) #modal-content{flex:1;display:flex;flex-direction:column;}
+  .app-nativa #modal-content:has(.courses-loaded) > .modal-title{text-align:center;}
+  .app-nativa #modal-content .courses-loaded{margin-block:auto 8px;}
+  .app-nativa #modal-content:has(.courses-loaded) > .modal-btns{margin-top:auto;padding-top:16px;}
+}
 
 /* Pasos para descargar la ficha académica, dentro del modal. */
 .avance-pasos{margin:0 0 8px;padding-left:20px;color:var(--fg2);font-size:0.8125rem;line-height:1.5;}
