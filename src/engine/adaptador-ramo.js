@@ -762,7 +762,12 @@ function gh_crearCalculoRamo(deps){
       const p=link.peso/100;
       const otro=ramoVinculado(ramo);
       const notaExterna=notaRegistradaRamo(otro);
-      const externo=otro&&notaExterna===null?preparar(otro,'externo:'):{id:'externo',name:link.ramo,type:'leaf'};
+      // Un laboratorio «Sin evaluaciones» (su programa no trae pauta) no tiene
+      // nota todavía: cuenta como pendiente, igual que si no estuviera en la
+      // lista. Como grupo vacío pesaba su 30% sin nota posible y Estadísticas
+      // decía «sin salida» a quien aprobaba con 5,5 en cátedra.
+      const externoPreparado=otro&&notaExterna===null?preparar(otro,'externo:'):null;
+      const externo=externoPreparado&&externoPreparado.children.some(c=>c.weight>0)?externoPreparado:{id:'externo',name:link.ramo,type:'leaf'};
       if(notaExterna!==null)notas.externo=notaExterna;
       // El bonus de la nota final es del ramo propio: va en su nodo, no otra
       // vez en el que lo combina con el vinculado.
@@ -805,7 +810,7 @@ function gh_crearCalculoRamo(deps){
         // falta, y si con ella queda bajo el mínimo la final es la suya. Sin
         // esto, con el lab en 1,5 y 3,0 pendiente decía 4,1 y con 4,1 en todo
         // el lab quedaba en 3,8 y se reprobaba.
-        const porElOtro=otro&&notaExterna===null?resolver(externo,link.min):null;
+        const porElOtro=externo===externoPreparado?resolver(externo,link.min):null;
         const exigencias=[ponderado,porSuCuenta,porElOtro].filter(v=>v!==null);
         return exigencias.length?conCompuertas(Math.max(...exigencias)):conCompuertas(null);
       }
