@@ -15,10 +15,107 @@ Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
 · versión **1.0**. Último build subido: **14** (5-dic); del 10 al 13 quedaron
 reemplazados. El **15** (5-dic, sobre `ios`) es el 14 más lo que entró a `main`
-ese día (#1512–#1516 y el redondeo de la nota final #1517/#1518). El próximo es
-el **16**.
+ese día (#1512–#1516 y el redondeo de la nota final #1517/#1518). El de
+lanzamiento es el **16** (sección 0).
 
-## 0. Lanzamiento (30-nov): lo que falta, en orden
+## 0. Lanzamiento (7-dic): lo que falta, en orden
+
+Plan rehecho el 7-dic contra `origin/ios` (6aed122), `origin/main` y los
+requisitos de Apple publicados ese día. El build de lanzamiento es el **16**:
+el 15 (5-dic) más los arreglos de la revisión del 7-dic (#1521, #1522) y las
+PR de pulido que se están cerrando en `ios` (#1510, #1524, #1525 y las que
+salgan de la revisión de pantallas del 7-dic). En `ios` el proyecto todavía
+dice 15: el 16 se arma **después** de ese pulido. `main` solo lleva por
+delante un cambio de documentación (#1519), que no va en la app. El 15 no se sube.
+
+Requisitos de Apple comprobados el 7-dic
+(<https://developer.apple.com/support/upcoming-requirements/>):
+
+- Desde el 28-abr-2026 todo build se compila con **Xcode 26 o posterior y el
+  SDK de iOS 26**. El Mac de Martín tiene Xcode 27: cumple.
+- Desde el 9-sep-2026 la app debe apuntar a iOS 13 o más: `ios` usa 15 (app) y
+  17 (widgets). Cumple.
+- Clasificación por edad con el cuestionario nuevo (vigente desde el
+  31-ene-2026): se responde en App Information; ver `age-rating.md`. Amigos no
+  cambia las respuestas: no hay chat ni feed.
+- Capturas: App Store Connect hoy pide como mínimo la de **iPhone con Dynamic
+  Island, pantalla mediana** (1206×2622 o 1179×2556); la grande (1320×2868)
+  es opcional. Para no depender del escalado de Apple se suben las dos: `app-store/capturas-6.9/`
+  (1320×2868) y `app-store/capturas-6.3/` (1206×2622, las mismas reducidas),
+  en los archivos del proyecto. Sin canal alfa: cumplen.
+- Borrar la cuenta desde la app (5.1.1(v)) y Entrar con Apple (4.8): están.
+- UE: la app no se publica en los 27 países (decisión de Lucas), así que no
+  se pide el estatus de «trader» de la DSA.
+
+### Paso a paso
+
+1. **[Claude]** Cerrar el pulido en `ios` y abrir «iOS: build 16», que sube
+   `CURRENT_PROJECT_VERSION` a 16 en los cuatro targets y actualiza la nota al
+   revisor de `ficha.md`. Si en App Store Connect ya existe un 16, usar el
+   siguiente número libre.
+2. **[Martín, en su Mac]** En `ios` al día: `npm ci` → `npm run ios:preparar`
+   → `python3 bin/verificar-build-ios.py` → Xcode → Archive (Any iOS Device).
+   **Firma de la SpA:** los dos targets con Team **PH6XQV8L2M (GradeHub
+   SpA)** y bundle `cl.gradehub.app`; en Organizer el archive debe decir ese
+   Team y no la cuenta personal (el 12 salió con la personal y hubo que
+   rearmarlo). Exportar el `.ipa` y subir **GradeHub-1.0-16** con Transporter.
+   Ícono `.icon` de Icon Composer: opcional, el PNG actual sirve.
+3. **[Martín/Lucas, Supabase y Apple]** Antes de enviar (ver decisiones al
+   final del plan):
+   - Avisos push de Amigos: llave APNs, secretos, `supabase functions deploy
+     avisos-push` y el Database Webhook (`supabase/functions/avisos-push/LEEME.md`).
+     Al 26-nov `avisos_salientes` estaba vacía: nunca ha salido un aviso.
+   - Cuenta demo al día: sus evaluaciones tenían fechas de noviembre (la nota
+     al revisor dice «30 Nov»), así que en diciembre la Agenda y los widgets
+     salen vacíos. Mover a fechas de las próximas semanas el Examen de
+     Cálculo II y la Tarea 3 de Introducción a la Programación, y anotar la
+     fecha nueva en la nota al revisor.
+   - Amigos en la cuenta demo: un username, un amigo con horario (otra cuenta
+     sintética de la misma universidad, que no sea la de borrado) y un grupo.
+4. **[Martín/Lucas, iPhone con TestFlight]** Probar el 16 antes de enviar:
+   entrar con una cuenta existente y ver sus ramos y notas; una nota en el
+   iPhone y otra en la web en la misma evaluación (#1451); onboarding completo
+   con una cuenta nueva de prueba (barra de avance, buscador sin
+   autocorrector, #1521); Amigos (agregar por username, grupo, denunciar y
+   bloquear); «Subir programa (PDF)» con un PDF de prueba; la calculadora del
+   Centro de control; cambiar una clase solo un día en la Agenda (#1493); el
+   vidrio con Reducir transparencia; borrar una cuenta de prueba que tenga un
+   PDF subido.
+5. **[Martín/Lucas, App Store Connect]** En la versión 1.0:
+   - Elegir el build 16.
+   - Notas al revisor: el texto de `ficha.md` con el reemplazo del párrafo
+     «Ads» y los párrafos del build 16 (incluye Amigos). Credenciales de las
+     dos cuentas demo solo en Sign-In Information.
+   - Capturas: las 5 de 6,9" y las 5 de 6,3".
+   - Age Rating: responder el cuestionario según `age-rating.md` (sale 4+).
+   - App Privacy: ya cargada el 23-nov; revisar que «Other User Content»
+     mencione el programa en PDF y Amigos (no agregan tipos de dato nuevos).
+   - Precio gratis; disponibilidad sin los 27 países de la UE.
+   - App Review Information: contacto y cuenta demo.
+   - Ficha (nombre, subtítulo, descripción, palabras clave, URLs): `ficha.md`.
+6. **[Martín/Lucas]** Enviar a revisión con **publicación manual**. Al
+   aprobarse, publicar cuando estén listos (por ejemplo, junto con el aviso a
+   los usuarios de la web).
+7. **[Después]** Google Play (sección 6). Agendar la renovación del secreto de
+   Entrar con Apple en Supabase (vence cada 6 meses; si vence, nadie entra
+   con Apple).
+
+### Decisiones para Martín (con recomendación)
+
+- **Avisos push de Amigos:** desplegarlos antes de enviar (recomendado: el
+  interruptor «Avisos de Amigos» está en el build y, sin la función, pide
+  permiso y no avisa nada, que es motivo de rechazo por 2.1) o sacar el
+  interruptor en un build 17.
+- **Cuenta amiga de la demo:** crear una tercera cuenta sintética «Revisión
+  Apple · amigo» (recomendado) en vez de usar la de tester, que es compartida.
+- **TestFlight externo:** saltarlo para la 1.0 (recomendado) y enviar directo a
+  revisión tras la prueba interna; la Beta App Review suma uno o dos días.
+- **Publicación:** manual (recomendado), para elegir el día del anuncio.
+
+<details>
+<summary>Historial de la sección 0 hasta el 5-dic (builds 11 a 15)</summary>
+
+### Lanzamiento (30-nov a 5-dic)
 
 El build de lanzamiento pasa a ser el **14** (5-dic): es el 13 del 3-dic más lo
 que entró a `ios` hasta el 5-dic (Amigos #1508, onboarding «Otra institución»
@@ -54,6 +151,9 @@ El 11 no se envía.
       transparencia activado, y borrar una cuenta de prueba que tenga un PDF subido.
 - [ ] **[Lucas]** Enviar a revisión con publicación manual.
 - [ ] **[Martín]** Google Play: ver la sección 6.
+
+
+</details>
 
 ## 1. Antes del primer build
 

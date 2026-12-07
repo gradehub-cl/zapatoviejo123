@@ -161,9 +161,9 @@ Recorrido sugerido (la interfaz está en español):
 Sin relación con ninguna universidad.
 ```
 
-### Build 1.0 (14), 5-dic: lleva la versión B y dos funciones nuevas
+### Build 1.0 (16): lleva la versión B, Amigos y dos funciones nuevas
 
-El build de lanzamiento (el 14, que reemplaza al 13 del 3-dic) incluye la versión B (#1166, por decisión de
+El build de lanzamiento (el 16, que reemplaza al 14 del 5-dic) incluye la versión B (#1166, por decisión de
 Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor
 «Usar mis notas para elegir anuncios» no aparece**. La frase «Ads» de arriba
 describe lo contrario, así que con este build hay que reemplazarla por la de
@@ -178,6 +178,8 @@ Ads: the app shows ads for private tutoring classes, always labeled "Publicidad 
 Syllabus upload: on a course screen, "Subir programa (PDF)" lets a signed-in student send the official course syllabus as a PDF so our team can check the grading scheme. The file is stored privately, reviewed by our team and never shown to other users. It does not contain the student's grades.
 
 Control Center (iOS 18 or later): the "Calculadora de notas" control opens the grade calculator inside the app.
+
+Friends ("Amigos" tab): students of the same university can add each other by username or invite link, see each other's class schedule and share a calendar in groups. Sharing course averages with friends is optional and reciprocal: only students who share their own averages see their friends'. There is no chat or messaging. Every friend profile has "Denunciar" (report) and "Bloquear" (block); usernames and group names are filtered for offensive words. The main demo account has a username, one friend and one group with synthetic data.
 ```
 
 En español, de referencia:
@@ -188,7 +190,13 @@ Anuncios: la app muestra anuncios de clases particulares, siempre marcados «Pub
 Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF para que el equipo revise la pauta. El archivo queda guardado en privado, lo revisa el equipo y no se muestra a otras personas. No contiene las notas del estudiante.
 
 Centro de control (iOS 18 o posterior): el control «Calculadora de notas» abre la calculadora dentro de la app.
+
+Amigos (pestaña «Amigos»): estudiantes de la misma universidad se agregan por username o link de invitación, ven el horario del otro y comparten un calendario en grupos. Compartir los promedios con los amigos es opcional y recíproco: solo ve los de sus amigos quien comparte los suyos. No hay chat ni mensajes. Cada perfil tiene «Denunciar» y «Bloquear»; los usernames y nombres de grupo se filtran contra groserías. La cuenta demo principal tiene username, un amigo y un grupo con datos sintéticos.
 ```
+
+Antes de pegar el párrafo de Amigos, comprobar que la cuenta demo de verdad
+tiene el amigo y el grupo (checklist, sección 0, paso 3), y cambiar en el paso 2
+del recorrido la fecha «30 Nov» por la fecha nueva del Examen de Cálculo II.
 
 Antes de cargarla, verificar en el build que se envía: que estén #1161
 (sin compras en la app) y #1163 (interruptor de anuncios por notas), y que
@@ -198,5 +206,8 @@ cada ruta nombrada exista con ese texto en la app.
 
 - [ ] Que cada función nombrada siga visible en la versión iOS 1.0 (widgets,
       Actividad en Vivo, foto del horario, suscripción de calendario).
-- [ ] Capturas: 6,9" (1320×2868) obligatorias; 6,5" opcionales. No están en este PR.
+- [x] Capturas: listas en los archivos del proyecto, `app-store/capturas-6.9/`
+      (1320×2868) y `app-store/capturas-6.3/` (1206×2622). Al 7-dic App Store
+      Connect pide como mínimo la de iPhone con Dynamic Island mediana
+      (1206×2622 o 1179×2556); se suben las dos.
 - [ ] Si #1112 (Entrar con Apple) entra antes, mencionarlo en "Tus datos".
