@@ -274,6 +274,9 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('parten ocultos en el HTML',/<div id="screen-amigos" class="screen" hidden>/.test(html)&&/id="nav-amigos"[^>]*hidden/.test(html));
   chk('la pantalla entra al carrusel y respeta movimiento reducido',/\.app\.tab-mode #screen-amigos,/.test(css)&&/\.app\.tab-mode #screen-amigos\[hidden\]/.test(css)&&/\.app\.tab-mode\.dragging #screen-amigos,/.test(css));
   chk('filas y botones de al menos 44 px',/\.amigo-fila\{[^}]*min-height:64px/.test(css)&&/\.amigos-invitar,\.amigo-boton\{[^}]*min-height:44px/.test(css));
+  {const f=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8');
+   chk('rechazar es una ✕ con nombre accesible, para que no se corte el nombre',(f.match(/class="amigo-boton amigo-rechazar"[^>]*aria-label="Rechazar[^"]*"><svg/g)||[]).length===2&&!/>Rechazar<\/button>/.test(f));
+   chk('la ✕ mide 44 px con su área ampliada',/\.amigo-solicitud \.amigo-boton\.amigo-rechazar\{[^}]*width:32px/.test(css)&&/\.amigo-solicitud \.amigo-boton\.amigo-rechazar::after\{inset:-6px;\}/.test(css)&&/\.amigo-solicitud \.amigo-boton\{[^}]*min-height:32px/.test(css));}
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});
