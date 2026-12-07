@@ -42,6 +42,13 @@ vm.runInContext('this.filasBuscadasPerfil=filasBuscadasPerfil;', ctx);
  chk('busca por lo que hay adentro', b('cambiar mi carrera').join()==='academico' && b('OSCURO').join()==='apariencia' && b('contraseña').length===0);
  chk('sin tildes y con varias palabras', b('foto horario').join()==='horario' && b('calculadora').join()==='calculadora' && b('ics').join()==='calendario' && b('notificaciones').join()==='avisos');
  chk('el buscador solo existe en la app', /conBuscador=typeof enAppNativa==='function'&&enAppNativa\(\)/.test(fuente));}
+// Ajustes ofrecía «Cambiar contraseña»; la pestaña la había perdido (2026-12-07).
+{const c=claves(ctx.gruposPerfil({ ...base, conClave: true }));
+ chk('con contraseña, se cambia en Tu cuenta, antes de Datos y cuenta', !est.includes('clave') && c.indexOf('clave')===c.indexOf('datos')-1 && typeof ctx.PERFIL_ACCIONES.clave==='function' && !!ctx.PERFIL_ICONOS.clave);
+ chk('el buscador la encuentra por «contraseña»', [...ctx.filasBuscadasPerfil(ctx.gruposPerfil({ ...base, conClave: true }),'contraseña')].join()==='clave');
+ const p=claves(ctx.gruposPerfil({ ...base, soloProfesor: true, conClave: true }));
+ chk('el profesor con contraseña también la cambia', p.join()==='apariencia,sugerencias,clave,datos');
+ chk('se decide con cuentaConClave y solo con sesión', /conClave:conSesion&&typeof cuentaConClave==='function'&&cuentaConClave\(currentUser\)/.test(fuente));}
 console.log('\n=== Herramientas en Inicio ===');
 const herr = o => vm.runInContext('herramientasInicio('+JSON.stringify(o)+')', ctx).map(([c]) => c);
 chk('la calculadora siempre está', herr({}).join() === 'calculadora');
