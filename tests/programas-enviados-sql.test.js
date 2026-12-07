@@ -43,15 +43,32 @@ try{
  await q("select admin_revisar_programa($1,'descartado','Falta el período del programa')",[id(10)]);
  await sesion(1);assert.equal(await estado('udd','SYN100','2026-2',1),'disponible');assert.equal((await q("select mis_programas_enviados('ramo-sintetico') r"))[0].r[0].estado,'descartado');
  await assert.rejects(q('select eliminar_mi_cuenta()'),/Borra primero/,'el servidor evita dejar binarios huérfanos');
- // Cinco envíos aceptados al día; un duplicado no consume una fila adicional.
+ // Cinco envíos aceptados al mes; un duplicado no consume una fila adicional.
  for(let n=1;n<=4;n++){const r=await archivo(1,30+n);assert.equal((await enviar(r,String(n).repeat(64),'uai','SYN10'+n)).id,id(30+n));}
  const ruta6=id(1)+'/'+id(50)+'.pdf';await assert.rejects(q("insert into storage.objects(bucket_id,name,owner) values('programas',$1,$2)",[ruta6,id(1)]),/row-level security/);
  await db.exec('reset role');await q("insert into storage.objects(bucket_id,name,owner,metadata) values('programas',$1,$2,'{\"size\":512}')",[ruta6,id(1)]);
  await sesion(1);await assert.rejects(enviar(ruta6,'f'.repeat(64)),/5 programas/);
  await assert.rejects(enviar(id(2)+'/'+id(99)+'.pdf','e'.repeat(64)),/Revisa/);
- // Un día anterior de Chile libera el cupo, sin depender de la zona de sesión.
- await db.exec('reset role');await q("update programas_enviados set created_at=(((now() at time zone 'America/Santiago')::date-1)::timestamp+interval '23 hours') at time zone 'America/Santiago' where user_id=$1",[id(1)]);
+ // Ayer sigue contando (mismo mes salvo el día 1); el mes anterior de Chile
+ // libera el cupo, sin depender de la zona de sesión.
+ await db.exec('reset role');await q("update programas_enviados set created_at=(date_trunc('month',now() at time zone 'America/Santiago')+interval '1 day') at time zone 'America/Santiago' where user_id=$1",[id(1)]);
+ await sesion(1);await assert.rejects(enviar(ruta6,'f'.repeat(64)),/al mes/);
+ await db.exec('reset role');await q("update programas_enviados set created_at=(date_trunc('month',now() at time zone 'America/Santiago')-interval '1 hour') at time zone 'America/Santiago' where user_id=$1",[id(1)]);
  await sesion(1);assert.equal((await enviar(ruta6,'f'.repeat(64))).id,id(50));
+ // Con otra forma de tener las ponderaciones no se pide el PDF: programa
+ // cargado o reportes de otros estudiantes (este semestre o hasta dos años atrás).
+ await db.exec('reset role');
+ await db.exec("create table public.catalog_reports(id bigserial primary key,user_id uuid,tenant text,ramo_sigla text,periodo text);create table public.pautas_catalogo_registro(tenant text,clave text,periodo text default '',definicion jsonb)");
+ await q("insert into public.catalog_reports(user_id,tenant,ramo_sigla,periodo) values($1,'uc','SYN900','2026-1'),($1,'uc','SYN902','2023-2'),($2,'uc','SYN903','2026-2')",[id(2),id(1)]);
+ await q(`insert into public.pautas_catalogo_registro values('uc','SYN901','','{}'),('uc','SYN904','2026-2','{"coordinado":false}')`);
+ await sesion(1);
+ assert.equal(await estado('uc','SYN900','2026-2',1),'sugerencia','reporte de otro estudiante del semestre anterior');
+ assert.equal(await estado('uc','SYN901','2026-2',1),'publicado','programa cargado');
+ assert.equal(await estado('uc','SYN902','2026-2',1),'disponible','reporte de hace más de dos años');
+ assert.equal(await estado('uc','SYN903','2026-2',1),'disponible','el reporte propio no bloquea');
+ assert.equal(await estado('uc','SYN904','2026-2',1),'disponible','no coordinado: la pauta no es de su sección');
+ assert.equal((await enviar(id(1)+'/'+id(51)+'.pdf','9'.repeat(64),'uc','SYN900')).duplicado,true);
+ await db.exec('reset role');await db.exec('drop table public.catalog_reports;drop table public.pautas_catalogo_registro');await sesion(1);
  // La API Storage elimina objetos primero; el FK borra todas las filas propias.
  await q("delete from storage.objects where bucket_id='programas'");await q('select eliminar_mi_cuenta()');
  await db.exec('reset role');assert.equal((await q('select * from programas_enviados where user_id=$1',[id(1)])).length,0);
@@ -59,5 +76,5 @@ try{
  await sesion(1);await assert.rejects(archivo(1,88),/row-level security/,'token anterior no vuelve a subir después del borrado');
  await db.exec('reset role');await db.exec(sql);assert.equal((await q("select public,file_size_limit,allowed_mime_types from storage.buckets where id='programas'"))[0].public,false);
  await db.exec('set role anon');await assert.rejects(q('select admin_programas_enviados(null)'),/permission denied/);
- console.log('PASS programas SQL: privado, dos usuarios, MFA, UDD, deduplicación, idempotencia, 5/día Chile, grants, cuenta/archivos, token antiguo y reaplicación');
+ console.log('PASS programas SQL: privado, dos usuarios, MFA, UDD, deduplicación, idempotencia, 5/mes Chile, otra fuente de ponderaciones, grants, cuenta/archivos, token antiguo y reaplicación');
 }finally{await db.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -142,7 +142,7 @@ const FECHAS_COMPARTIDAS_MS=15*60*1000,FECHAS_COMPARTIDAS_REINTENTO_MS=60*1000;
 const normFechaCompartida=s=>String(s||'').trim().toLowerCase()
   .replace(/[áéíóúüñ]/g,c=>({á:'a',é:'e',í:'i',ó:'o',ú:'u',ü:'u',ñ:'n'})[c]).replace(/\s+/g,' ');
 const claveFechaCompartida=(tenant,ramoKey,cat,nota,seccion)=>[tenant,ramoKey,cat,nota||'',Number.isInteger(seccion)?'s'+seccion:''].join('|');
-function fechaCompartidaDeFila(f){return {fecha:f.fecha,hora:HORA_RE.test(f.hora||'')?f.hora:null,respaldos:f.fecha_respaldos};}
+function fechaCompartidaDeFila(f){const hora=HORA_RE.test(f.hora||'')?f.hora:null;return {fecha:f.fecha,hora,respaldos:f.fecha_respaldos,horaRespaldos:hora&&Number.isSafeInteger(f.hora_respaldos)?f.hora_respaldos:0};}
 const filaFechaCompartidaValida=f=>f&&FECHA_RE.test(f.fecha||'')&&Number.isSafeInteger(f.fecha_respaldos);
 // ¿Toca pedirlas (nunca se pidieron, cambió la cuenta o ya pasó el plazo)?
 function fechasCompartidasVencidas(){
@@ -187,7 +187,7 @@ function fechaCompartida(r,cat,nombreNota,item){
   const cat_=normFechaCompartida(cat.nombre),nota_=nombreNota==null?'':normFechaCompartida(nombreNota);
   const f=(Number.isInteger(r.seccion)&&_fechasCompartidas.get(claveFechaCompartida(r.origen.tenant,r.origen.ramoKey,cat_,nota_,r.seccion)))
     ||_fechasCompartidas.get(claveFechaCompartida(r.origen.tenant,r.origen.ramoKey,cat_,nota_));
-  if(!f||f.respaldos<3)return null;
+  if(!f||!(f.respaldos>=1))return null;
   if(item&&item.fecha){
     if(item.fecha!==f.fecha||item.hora||item.horaQuitada||!f.hora)return null;
     return {...f,soloHora:true};
@@ -195,9 +195,15 @@ function fechaCompartida(r,cat,nombreNota,item){
   return f;
 }
 function textoFechaCompartida(f){
-  if(f.soloHora)return `${f.respaldos} compañeros la tienen a las ${f.hora}`;
-  const d=formatEventDate(f.fecha);
-  return `${f.respaldos} compañeros la tienen el ${d.dow} ${d.day} ${d.mon}${f.hora?`, ${f.hora}`:''}`;
+  // Con 3 o más es consenso («3 compañeros la tienen»); con 1 o 2 se dice que
+  // es un reporte (#1438), para que se tome como dato a confirmar.
+  const estudiantes=n=>`${n} estudiante${n===1?'':'s'}`;
+  const hr=f.horaRespaldos||f.respaldos;
+  if(f.soloHora)return hr>=3?`${hr} compañeros la tienen a las ${f.hora}`:`Hora reportada por ${estudiantes(hr)}: ${f.hora}`;
+  const d=formatEventDate(f.fecha),dia=`${d.dow} ${d.day} ${d.mon}`;
+  if(f.respaldos<3)return `Reportada por ${estudiantes(f.respaldos)}: ${dia}${f.hora?`, ${f.hora}`:''}`;
+  const hora=!f.hora?'':hr>=3?`, ${f.hora}`:`, ${f.hora} (hora reportada por ${estudiantes(hr)})`;
+  return `${f.respaldos} compañeros la tienen el ${dia}${hora}`;
 }
 // En el editor: una línea bajo el campo de fecha con un botón que la copia.
 // Guardar decide; el botón solo llena los campos.

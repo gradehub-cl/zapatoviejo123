@@ -35,11 +35,12 @@ const ramo=(key,cat,fecha,hora,origen='usuario',seccion)=>({id:'r',nombre:'Curso
   const consenso=async(tenant='uc')=>{await refrescar();await soy(9);return q('select * from date_consensus($1)',[tenant]);};
   await poner(1,[ramo('TST101','Prueba 1',FECHA,'10:00')]);
   await poner(2,[ramo('TST101','prueba  1',FECHA,'10:00')]);
-  chk('con 2 personas no aparece',(await consenso()).length===0);
+  let filas0=await consenso();
+  chk('con 2 personas ya aparece como reporte, con sus 2 respaldos (#1438)',filas0.length===1&&filas0[0].fecha_respaldos===2&&filas0[0].hora_respaldos===2);
   await poner(3,[ramo('TST101','Prueba 1',FECHA,'10:00','catalogo')]);
-  chk('una fecha del catálogo no cuenta como persona',(await consenso()).length===0);
+  chk('una fecha del catálogo no cuenta como persona',(await consenso())[0].fecha_respaldos===2);
   await poner(3,[ramo('TST101','Prueba 1',FECHA,'10:00','consenso')]);
-  chk('una fecha usada desde compañeros tampoco cuenta (sin eco)',(await consenso()).length===0);
+  chk('una fecha usada desde compañeros tampoco cuenta (sin eco)',(await consenso())[0].fecha_respaldos===2);
   await poner(3,[ramo('TST101','PRUEBA 1',FECHA,'10:00')]);
   let filas=await consenso();
   chk('con 3 personas aparece fecha y hora',filas.length===1&&filas[0].fecha===FECHA&&filas[0].hora==='10:00'&&filas[0].fecha_respaldos===3);
@@ -80,10 +81,11 @@ const ramo=(key,cat,fecha,hora,origen='usuario',seccion)=>({id:'r',nombre:'Curso
   await poner(30,[ramo('TST400','Examen',FECHA,'15:00','usuario',1)]);
   await poner(31,[ramo('TST400','Examen',FECHA,'15:00','usuario',2)]);
   await poner(32,[ramo('TST400','Examen',FECHA,'15:00')]);
-  chk('no coordinado: 1 + 1 + sin sección no hacen consenso',(await consenso()).every(f=>f.ramo_key!=='TST400')&&(await secciones()).length===0);
+  {const s=await secciones();chk('no coordinado: cada sección cuenta solo lo suyo y sin sección no cuenta',(await consenso()).every(f=>f.ramo_key!=='TST400')&&s.length===2&&s.every(f=>f.fecha_respaldos===1));}
   await poner(33,[ramo('TST400','Examen',FECHA,'15:00','usuario',1)]);
   await poner(34,[ramo('TST400','Examen',FECHA,'15:00','usuario',1)]);
   let sec=await secciones();
+  sec=sec.filter(f=>f.seccion===1);
   chk('no coordinado: 3 de la sección 1 la sugieren solo con su sección',sec.length===1&&sec[0].seccion===1&&sec[0].ramo_key==='TST400'&&sec[0].fecha===FECHA&&sec[0].fecha_respaldos===3&&sec[0].hora==='15:00');
   chk('date_consensus no trae ramos no coordinados',(await consenso()).every(f=>f.ramo_key!=='TST400'));
   for(const i of [35,36,37])await poner(i,[ramo('TST400','Examen',OTRA,'09:00','usuario',2)]);
@@ -170,6 +172,16 @@ const ramo=(key,cat,fecha,hora,origen='usuario',seccion)=>({id:'r',nombre:'Curso
 
   run(`supabaseClient={rpc:async()=>({data:null,error:{message:'function date_consensus does not exist'}})};currentUser={id:'otra-cuenta'};`);
   chk('sin la función en Supabase, la app sigue sin sugerencias',await run('cargarFechasCompartidas()')===false&&run('fechaCompartida(R,R.categorias[1],"Control 2",R.categorias[1].notas[0])')===null);
+
+  // ─── #1438: el primer aporte se muestra como reporte ───
+  {const T=f=>run(`textoFechaCompartida(${JSON.stringify(f)})`);
+   chk('1 estudiante: «Reportada por 1 estudiante»',/^Reportada por 1 estudiante: \S+ \d+ \S+, 10:00$/.test(T({fecha:FECHA,hora:'10:00',respaldos:1,horaRespaldos:1})));
+   chk('2 estudiantes, en plural',/^Reportada por 2 estudiantes: /.test(T({fecha:FECHA,hora:null,respaldos:2,horaRespaldos:0})));
+   chk('fecha de consenso con hora de 1: lo dice aparte',/^3 compañeros la tienen el .*, 10:00 \(hora reportada por 1 estudiante\)$/.test(T({fecha:FECHA,hora:'10:00',respaldos:3,horaRespaldos:1})));
+   chk('solo la hora, reportada por 1',T({fecha:FECHA,hora:'10:00',respaldos:3,horaRespaldos:1,soloHora:true})==='Hora reportada por 1 estudiante: 10:00');}
+  run(`supabaseClient={rpc:async(n)=>n==='date_consensus'?{data:[{ramo_key:'TST101',categoria_key:'prueba 1',nota_key:null,fecha:'${FECHA}',fecha_respaldos:1,hora:null,hora_respaldos:null}],error:null}:{data:[],error:null}};currentUser={id:'cuenta-primer-aporte'};`);
+  await run('cargarFechasCompartidas()');
+  chk('un solo reporte ya se sugiere',run('fechaCompartida(R,R.categorias[0],null,null)')?.respaldos===1);
 
   // ─── #1438 en la app: sección y reintento ───
   ctx.__secciones=[{ramo_key:'TST400',seccion:1,categoria_key:'examen',nota_key:null,fecha:FECHA,fecha_respaldos:3,hora:'15:00',hora_respaldos:3}];

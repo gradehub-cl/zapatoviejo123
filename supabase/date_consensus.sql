@@ -4,12 +4,15 @@
 -- (docs/guia/desplegar.md). La firma de `date_consensus(text)` no cambia.
 --
 -- La fuente es el blob privado de user_ramos, pero la función proyecta solo la
--- identidad del ramo/evaluación y fecha/hora. Nunca devuelve user_id, notas ni
--- candidatos bajo el umbral. Solo cuentan decisiones explícitas cuyo origen es
--- `usuario`: catálogo y consenso no pueden hacerse eco a sí mismos.
+-- identidad del ramo/evaluación, fecha/hora y cuántas personas la respaldan.
+-- Nunca devuelve user_id ni notas. Solo cuentan decisiones explícitas cuyo
+-- origen es `usuario`: catálogo y consenso no pueden hacerse eco a sí mismos.
 --
--- Umbral: 3 personas distintas, por separado para la fecha y para la hora
--- (era 5; Martín lo bajó a 3 el 2026-11-26 para que aparezca en más ramos).
+-- Respaldo: desde 1 persona se devuelve (#1438, 2026-12-07: la app lo muestra
+-- como «Reportada por 1 estudiante» para sugerir lo antes posible) y con 3
+-- personas distintas es consenso. Fecha y hora se cuentan por separado, cada
+-- una con su empate. Antes solo salía con 3 (era 5; Martín lo bajó a 3 el
+-- 2026-11-26). Las apps viejas siguen filtrando por 3 de su lado.
 --
 -- SE PRECALCULA (2026-11-26). El cálculo descomprime el JSON de TODAS las
 -- cuentas: ~730 ms con 1.887 cuentas, y crece con cada cuenta nueva. El día que
@@ -210,7 +213,7 @@ as $$
     from valid as v
     where fecha_origen = 'usuario'
     group by v.tenant, v.ramo_key, v.periodo, v.seccion, v.categoria_key, v.nota_key, v.fecha
-    having count(distinct user_id) >= 3
+    having count(distinct user_id) >= 1
   ),
   date_top as (
     select tenant, ramo_key, periodo, seccion, categoria_key, nota_key, max(respaldos) as respaldos
@@ -263,7 +266,7 @@ as $$
     where v.hora_origen = 'usuario'
       and v.hora ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'
     group by v.tenant, v.ramo_key, v.periodo, v.seccion, v.categoria_key, v.nota_key, v.fecha, v.hora
-    having count(distinct user_id) >= 3
+    having count(distinct user_id) >= 1
   ),
   hour_top as (
     select tenant, ramo_key, periodo, seccion, categoria_key, nota_key, fecha, max(respaldos) as respaldos
