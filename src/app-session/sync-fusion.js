@@ -297,7 +297,7 @@ function conciliarPautaSugeridaSync(b,l,n,out,gana){
       if(!usadas.has(c.id)&&c.notas?.length)conservadas.push({...c,peso:0,fueraDePauta:true});
     }
     out.categorias=conservadas;
-    for(const campo of ['gates','pautaHuella','consensoRespaldos','consensoAportado','seccionAportada','pautaSugerida']){
+    for(const campo of ['gates','pautaHuella','consensoRespaldos','consensoAportado','seccionAportada','confirmacionAportada','pautaSugerida']){
       if(campo in elegida)out[campo]=elegida[campo];
       else delete out[campo];
     }

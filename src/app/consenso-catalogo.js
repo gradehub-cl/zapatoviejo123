@@ -179,6 +179,66 @@ function pautaPropiaParaConsenso(r){
   if(r.pautaHuella)return pautaEditada(r);
   return true;
 }
+// ─── El catálogo aprende (Lucas, 2026-12-07) ─────────────────────────────────
+// La meta no es solo que cada ramo tenga un programa cargado: es que la mayoría
+// tenga el correcto. Además del voto de quien arma sus ponderaciones, viajan
+// dos señales más, cada una una vez por persona y ramo:
+//
+//   · «correccion»: alguien cambió en el editor el programa del catálogo que
+//     recibió. Antes solo contaba si usaba «Reportar ponderaciones» (#1439).
+//     Una edición personal suelta no hace nada; tres personas que corrigen
+//     igual forman consenso, que se ofrece a quienes tienen el programa
+//     (pintarConsensoDisponible) y llega al banco de programas del admin.
+//   · «confirmacion»: alguien vivió el ramo con lo que recibió —programa,
+//     sugerencia o consenso— sin cambiarlo, hasta llevar 75% evaluado. Recién
+//     ahí, con notas puestas, mantenerlo dice algo. Su voto suma a esa versión:
+//     así la primera persona que arma un ramo y dos que lo confirman al final
+//     llegan a consenso, y un programa que todos mantienen pesa más que dos
+//     correcciones (el 60% de catalog_consensus_periodo).
+//
+// Recibir algo y no tocarlo nunca es un voto antes del 75%: eso evitaría que
+// la primera sugerencia se confirme sola. El servidor sigue contando personas,
+// no envíos, y un reporte explícito nunca se pisa.
+const AVANCE_CONFIRMA_PAUTA=75;
+function pautaCompartible(r){
+  if(!r||!Array.isArray(r.categorias)||!r.categorias.length)return false;
+  if(pautaConReglasNoCompartibles(r)||catsDePauta(r.categorias).some(esListaSinCantidad))return false;
+  return typeof estadoReporte!=='function'||estadoReporte(estructuraDe(r)).lista;
+}
+function programaDelRamo(r){
+  return presetRamo(r.nombre,(r.origen&&r.origen.tenant)||S.tenant,(r.origen&&r.origen.carrera)||S.carrera);
+}
+function huellaVotoRamo(r){return huellaEstructura(estructuraParaConsenso(estructuraDe(r)));}
+function correccionDePrograma(r){
+  if(!pautaCompartible(r)||r.consensoRespaldos||r.pautaSugerida?.aceptada)return false;
+  const oficial=programaDelRamo(r);
+  if(!oficial||!r.pautaHuella||!pautaEditada(r))return false;
+  const mia=huellaVotoRamo(r);
+  if(!mia||mia===huellaEstructura(estructuraParaConsenso(estructuraDe({categorias:oficial.categorias,gates:oficial.gates||[]}))))return false;
+  return !yaAportada(r,estructuraParaConsenso(estructuraDe(r)));
+}
+// ¿Lo que tiene es lo que recibió, sin cambios? Programa del catálogo vigente,
+// sugerencia aceptada o consenso puesto.
+function pautaRecibidaIntacta(r){
+  if(r.pautaSugerida?.aceptada)return pautaSugeridaIntacta(r);
+  if(r.consensoRespaldos)return !!r.consensoAportado&&yaAportada(r,estructuraParaConsenso(estructuraDe(r)));
+  const oficial=programaDelRamo(r);
+  if(!oficial||!r.pautaHuella||pautaEditada(r)||(typeof pautaPendiente==='function'&&pautaPendiente(r)))return false;
+  return huellaPauta(catsDePauta(r.categorias))===huellaPauta(oficial.categorias);
+}
+function confirmacionPendiente(r){
+  if(!pautaCompartible(r)||!pautaRecibidaIntacta(r))return false;
+  if(r.confirmacionAportada&&r.confirmacionAportada===huellaVotoRamo(r))return false;
+  return typeof ramoProgress==='function'&&ramoProgress(r).pct>=AVANCE_CONFIRMA_PAUTA;
+}
+// 'automatico' (pauta propia) | 'correccion' | 'confirmacion' | null.
+function origenAportePauta(r){
+  if(pautaPropiaParaConsenso(r))return 'automatico';
+  if(correccionDePrograma(r))return 'correccion';
+  if(confirmacionPendiente(r))return 'confirmacion';
+  return null;
+}
+
 // Solo viajan evaluaciones y reglas representables; jamás notas. La huella
 // guardada evita reenvíos sin cambios, y un fallo de red deja el aporte pendiente
 // para el siguiente guardado o inicio de sesión.
@@ -192,16 +252,19 @@ async function aportarPautasAlCatalogo(){
     let n=0;
     for(const r of (estado.ramos||[])){
       if(!currentUser||currentUser.id!==usuarioId||S!==estado||estado.aportarPautasAutomaticamente===false)break;
-      if(!pautaPropiaParaConsenso(r))continue;
+      const origen=origenAportePauta(r);
+      if(!origen)continue;
       if(r.origen&&r.origen.tenant&&r.origen.tenant!==S.tenant)continue;
       const est=estructuraParaConsenso(estructuraDe(r)),huella=huellaEstructura(est);
       // Un voto ya enviado se repite una sola vez si le faltó la sección, para
       // que los reportes anteriores a ella también distingan su sección.
       const seccion=seccionReporte(r);
-      if(!huella||(yaAportada(r,est)&&(seccion===null||r.seccionAportada===seccion||_servidorSinSeccion)))continue;
-      const enviado=await aportarPropuestaAlCatalogo(r);
+      if(!huella||(origen==='automatico'&&yaAportada(r,est)&&(seccion===null||r.seccionAportada===seccion||_servidorSinSeccion)))continue;
+      const enviado=await aportarPropuestaAlCatalogo(r,origen);
       if(!currentUser||currentUser.id!==usuarioId||S!==estado||estado.aportarPautasAutomaticamente===false)break;
-      if(enviado){r.consensoAportado=huella;n++;}
+      // La confirmación tiene su propia marca: consensoAportado de una pauta
+      // recibida dice que NO es un voto propio, y así debe seguir.
+      if(enviado){if(origen==='confirmacion')r.confirmacionAportada=huella;else r.consensoAportado=huella;n++;}
     }
     if(n&&currentUser&&currentUser.id===usuarioId&&S===estado)save();
     return n;
