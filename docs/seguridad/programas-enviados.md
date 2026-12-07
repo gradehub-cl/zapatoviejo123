@@ -22,7 +22,11 @@ Pruebas con cuentas, archivos y notas sintéticas; SQL sin aplicar a producción
   Como todo enlace firmado, quien lo reciba puede usarlo hasta que venza.
 - `ramo_id` es una asociación privada con la ficha, para que corregir la sigla o
   el nombre antes de mandar el archivo no haga desaparecer el estado del envío.
-- La RPC limita cinco envíos por día de Chile. Storage limita también cargas
+- La RPC limita cinco envíos por mes de Chile (antes cinco al día; Lucas,
+  07-12-2026). `estado_programa_curso` responde `publicado` si el ramo tiene
+  programa en `pautas_catalogo_registro` y `sugerencia` si otro estudiante
+  reportó ponderaciones de esa sigla en los últimos dos años: en ambos casos
+  no se pide el PDF. Storage limita también cargas
   incompletas y usa el mismo bloqueo por persona. El duplicado se consulta antes
   de subir; si hay una carrera entre dos envíos, el cliente elimina su copia por
   Storage API antes de confirmar «Ya lo tenemos, gracias». El SHA y los metadatos
