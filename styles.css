@@ -865,6 +865,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .simg-hero-delta.down{background:var(--red-bg);color:var(--red);}
 .simg-hero-delta.flat{background:var(--muted);color:var(--fg3);}
 .simg-list{max-height:44vh;overflow-y:auto;margin-bottom:14px;padding-right:2px;}
+/* App iOS: la hoja ya abre entera, así que la lista no se encierra en un 44 %
+   con media hoja vacía debajo de «Reiniciar todo»: crece y la hoja hace scroll. */
+@media (max-width:767px){.app-nativa .simg-list{max-height:none;overflow-y:visible;}}
 .simg-row{padding:13px 0;border-bottom:1px solid var(--border);}
 .simg-row:last-child{border-bottom:none;}
 .simg-row-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px;}
