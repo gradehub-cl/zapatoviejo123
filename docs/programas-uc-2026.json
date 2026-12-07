@@ -592,6 +592,7 @@
       ],
       "aporte_laboratorio": {
         "ramo": "Laboratorio de Termodinámica",
+        "sigla": "FIS0152",
         "peso": 30,
         "min": 4
       },
@@ -640,6 +641,7 @@
       ],
       "aporte_laboratorio": {
         "ramo": "Laboratorio de Electricidad y Magnetismo",
+        "sigla": "FIS0153",
         "peso": 30,
         "min": 4
       },

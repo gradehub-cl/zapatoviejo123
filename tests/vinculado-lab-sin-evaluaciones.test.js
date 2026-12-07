@@ -40,5 +40,16 @@ chk(`con ${v} en la I2 la cátedra queda en ${propio}`,propio>=4.0);
 // Un laboratorio ya cerrado bajo el mínimo sigue sin salida.
 chk('laboratorio cerrado en 3,0 → sin salida',g('notaNecesaria')(escena([{id:'x',nombre:'Nota',peso:100,notas:[{id:'n',valor:3.0,peso:1}]}]))>7);
 
+// Con la cátedra ya cerrada solo queda el laboratorio, y tiene que llegar al
+// mínimo por su cuenta: si cualquiera de las dos partes queda bajo 4,0 manda
+// la menor. Pedía 1,0 (el 70/30 ya pasaba con la cátedra en 5,8).
+const cerrada=labCats=>{const d=escena(labCats);d.categorias=d.categorias.map((c,i)=>({...c,notas:[{id:'k'+i,valor:[5.5,6.0,5.8][i],peso:1}]}));return d;};
+const soloLab=g('notaNecesaria')(cerrada([]));
+chk(`cátedra cerrada en 5,8 y laboratorio sin evaluaciones: pide ${soloLab} (≥ 4,0)`,soloLab>=4.0-1e-9);
+const soloLabSinRamo=(()=>{const d=cerrada([]);S.ramos=[d];return g('notaNecesaria')(d);})();
+chk(`y sin el ramo del laboratorio en la lista: pide ${soloLabSinRamo} (≥ 4,0)`,soloLabSinRamo>=4.0-1e-9);
+const soloLabVacio=g('notaNecesaria')(cerrada([{id:'x',nombre:'Nota',peso:100,notas:[]}]));
+chk(`igual que con una evaluación vacía (${soloLabVacio})`,Math.abs(soloLab-soloLabVacio)<0.05);
+
 console.log(`\n${ok} OK · ${fail} FAIL`);
 process.exit(fail?1:0);

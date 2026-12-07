@@ -240,9 +240,14 @@ function fechaHoraSinCambio(item,fecha,hora){
   const f=fecha||null,h=f&&HORA_RE.test(hora||'')?hora:null;
   return (item&&item.fecha||null)===f&&(item&&item.fecha&&item.hora||null)===h;
 }
+// Cambiar solo la hora no es elegir la fecha (#1438): la fecha conserva su
+// origen (catálogo, compañeros, importada) y solo la hora pasa a ser propia.
 function marcarFechaUsuarioSiCambio(item,fecha,hora){
   if(fechaHoraSinCambio(item,fecha,hora))return false;
+  const mismaFecha=!!(item&&item.fecha)&&item.fecha===(fecha||null);
+  const origen=mismaFecha?item.fechaOrigen:null;
   marcarFechaUsuario(item,fecha,hora);
+  if(mismaFecha&&origen)item.fechaOrigen=origen;
   return true;
 }
 
