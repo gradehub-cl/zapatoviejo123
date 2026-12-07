@@ -404,11 +404,24 @@ function cambiarPestanaAmigos(clave){
 // ─── Elegir username ───
 let _usernameTimer=null;
 const TEXTO_USERNAME={invalido:'De 3 a 20: letras, números, punto o guion bajo.',reservado:'Ese username está reservado.',no_permitido:'Ese username no está permitido.',ocupado:'Ya está ocupado.',disponible:'Disponible.'};
-function sugerenciaUsername(){
-  const base=String(S.userName||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
-  const ap=String(S.userApellido||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
-  const s=(base+(ap?'.'+ap:'')).slice(0,20).replace(/\.$/,'');
-  return s.length>=3?s:'';
+// Variantes del nombre, de la más natural a la menos: nombre.apellido, solo
+// el nombre y luego con dos cifras. Se sugiere la primera que el servidor da
+// por libre; nunca una que al tiro diga «ocupado» o «reservado».
+function sugerenciasUsername(){
+  const limpio=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const nombre=limpio(S.userName),ap=limpio(S.userApellido);
+  const corto=x=>x.slice(0,20).replace(/\.$/,'');
+  const cifras=String(10+Math.floor(Math.random()*90));
+  const base=[ap?nombre+'.'+ap:'',nombre];
+  const todas=[...base,...base.map(b=>b&&corto(b.slice(0,18))+cifras)].map(corto);
+  return [...new Set(todas)].filter(n=>/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(n)&&!/[._]{2}/.test(n));
+}
+async function sugerirUsernameLibre(input){
+  for(const n of sugerenciasUsername()){
+    let r;try{r=await rpcAmigos('amigos_username_disponible',{p_username:n});}catch(e){return;}
+    if(!input.isConnected||input.value)return; // ya escribió algo: no se lo pisamos
+    if(r==='disponible'){input.value=n;revisarUsername(n);return;}
+  }
 }
 function pintarElegirUsername(caja){
   // La primera vez: qué se gana, en tres líneas, y recién ahí el username
@@ -426,7 +439,7 @@ function pintarElegirUsername(caja){
     </div>
     <label class="modal-label" for="amigos-username">Elige tu username</label>
     <label class="amigos-campo" for="amigos-username"><span aria-hidden="true">@</span>
-      <input id="amigos-username" type="text" inputmode="text" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="21" value="${esc(sugerenciaUsername())}" aria-describedby="amigos-username-estado"></label>
+      <input id="amigos-username" type="text" inputmode="text" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="21" value="" aria-describedby="amigos-username-estado"></label>
     <p class="amigos-username-estado" id="amigos-username-estado" role="status" aria-live="polite"></p>
     <button type="submit" class="btn-primary" id="amigos-username-ok" disabled>Continuar</button>
     <p class="amigos-vacio-texto amigos-letra-chica">Solo te encuentran compañeros de tu universidad. Nadie ve tu horario hasta que aceptes una amistad, y nunca tus notas.</p>
@@ -434,7 +447,7 @@ function pintarElegirUsername(caja){
   const input=caja.querySelector('#amigos-username');
   input.addEventListener('input',()=>revisarUsername(input.value));
   caja.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();guardarUsername(input.value);});
-  if(input.value)revisarUsername(input.value);
+  sugerirUsernameLibre(input);
 }
 function revisarUsername(valor){
   clearTimeout(_usernameTimer);
