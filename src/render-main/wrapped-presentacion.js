@@ -159,7 +159,7 @@ async function abrirWrapped(){
   if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');etiqueta.textContent='Revisando tus notas…';}
   const espera=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),4000))]);
   const [comp,recado]=await Promise.all([base.actual?espera(comparacionWrapped()):null,base.actual?espera(recadoWrapped()):null]);
-  if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');etiqueta.textContent='Semestre terminado';}
+  if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');etiqueta.textContent=btn.dataset.etiqueta||'Semestre terminado';}
   _wrappedAbriendo=false;
   const actual=ramosWrapped();
   if(!wrappedDisponible()||(currentUser&&currentUser.id)!==cuenta||S.tenant!==tenant||!actual||actual.ramos!==base.ramos||JSON.stringify(actual.ramos)!==version||!cierreWrapped(actual).listo)return;

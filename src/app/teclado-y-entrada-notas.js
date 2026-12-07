@@ -172,6 +172,8 @@ function setSlotNota(catId,slot,raw,puntos){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const cat=r.categorias.find(c=>c.id===catId);if(!cat)return;
   const promedioAntes=ramoAvg(r);const gpaAntes=gpa(S.ramos);
+  // Si esta nota completa el semestre, el aviso lo dice (cierre y Wrapped).
+  const cierreAntes=typeof estadoCierreWrapped==='function'?estadoCierreWrapped():null;
   const txt=String(raw||'').trim();
   if(txt!==''&&isNaN(parseNota(txt))){rechazarNotaInvalida();return;}
   // La casilla se EDITA, no se rehace. Antes se borraba y se volvía a crear, y
@@ -203,7 +205,8 @@ function setSlotNota(catId,slot,raw,puntos){
       pendingGpaFeedback={antes:gpaAntes,despues:gpaDespues};
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
-    showToast((leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r));
+    const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r);
+    showToast((cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura);
   }
 }
 // Nota directa para secciones de preset: crea/actualiza/borra la única nota.
@@ -211,6 +214,8 @@ function setDirectNota(catId,raw,puntos){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const cat=r.categorias.find(c=>c.id===catId);if(!cat)return;
   const promedioAntes=ramoAvg(r);const gpaAntes=gpa(S.ramos);
+  // Si esta nota completa el semestre, el aviso lo dice (cierre y Wrapped).
+  const cierreAntes=typeof estadoCierreWrapped==='function'?estadoCierreWrapped():null;
   const txt=String(raw||'').trim();
   // Antes el texto inválido ya no borraba nada, pero se repintaba sin decir
   // por qué la nota volvía a la anterior.
@@ -236,7 +241,8 @@ function setDirectNota(catId,raw,puntos){
       pendingGpaFeedback={antes:gpaAntes,despues:gpaDespues};
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
-    showToast((leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r));
+    const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r);
+    showToast((cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura);
   }
 }
 function confirmDeleteRamo(){
