@@ -7423,6 +7423,10 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .settings-search-label{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);}
 .app-nativa input.settings-search,.app-nativa input.universidad-buscar{min-height:44px;padding:8px 12px 8px 36px;border:0;border-radius:12px;background:var(--celda-agrupada) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") 12px 50%/17px no-repeat;font-size:1.0625rem;}
 .app-nativa input.settings-search{margin-bottom:6px;}
+/* En el onboarding el fondo es blanco, no el gris agrupado de Ajustes: con el
+   color de celda el buscador de universidad quedaba invisible (blanco sobre
+   blanco). Toma el gris de relleno, como el buscador de iOS sobre fondo claro. */
+.app-nativa #ob-tenant-buscar{background-color:var(--muted);}
 .app-nativa .settings-nav{gap:0;}
 .app-nativa .settings-nav-group{margin:20px 16px 7px;}
 .app-nativa .settings-nav-card{display:block;background:var(--celda-agrupada);border-radius:14px;overflow:hidden;}
