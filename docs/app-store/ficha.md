@@ -51,7 +51,7 @@ AGENDA
 • Saca una foto de tu horario y GradeHub reconoce las siglas de tus ramos (el reconocimiento corre en tu teléfono).
 
 EN TU IPHONE
-• Widgets para la pantalla de inicio y de bloqueo: Próxima evaluación, Próxima clase, Promedio general (con el rango del semestre y el ramo que más te exige), Pendientes y Hoy en la u. En iPad, también en tamaño grande.
+• Widgets para la pantalla de inicio y de bloqueo: Próxima evaluación, Próxima clase, Promedio general (con el rango del semestre y el ramo que más te exige), Pendientes y Hoy en la u, varios también en tamaño grande para iPad.
 • Avisos antes de una evaluación con hora y una Actividad en Vivo que te acompaña las horas previas (opcionales).
 
 ESTADÍSTICAS

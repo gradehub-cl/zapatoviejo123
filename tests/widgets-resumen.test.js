@@ -196,7 +196,7 @@ console.log('\n=== Qué widgets hay ===');
     ['ProximaEvaluacionWidget()','PromedioGeneralWidget()','PendientesWidget()','ProximaClaseWidget()','ActividadPruebaWidget()','HoyEnLaUWidget()','CalculadoraNotasControl()'].every(x=>paquete.includes(x)));
   chk('«Estadísticas» se fusionó con Promedio general (rango y lo que más te exige)',!/EstadisticasWidget|ElegirEstadistica/.test(w)&&/PUEDE QUEDAR ENTRE/.test(w)&&/Lo que más te exige/.test(w));
   const familias=k=>{const i=w.indexOf('kind: "'+k+'"');return w.slice(i,w.indexOf('supportedFamilies',i)+200);};
-  chk('los widgets del semestre tienen tamaño grande para iPad',['proxima-evaluacion','promedio-general','pendientes','proxima-clase','hoy-en-la-u'].every(k=>/\.systemLarge/.test(familias(k))));
+  chk('los widgets del semestre tienen tamaño grande para iPad',['proxima-evaluacion','promedio-general','proxima-clase','hoy-en-la-u'].every(k=>/\.systemLarge/.test(familias(k))));
   chk('el promedio en el bloqueo es privado',/accessoryCircularCapacity[\s\S]{0,200}/.test(w)&&/Text\(nota\(p\.oficial\)\)\.monospacedDigit\(\)\.privacySensitive\(\)/.test(w));
   chk('el widget no escribe una nota mínima propia: usa la de la escala',!/"1\.0"/.test(w));
 }

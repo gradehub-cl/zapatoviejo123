@@ -285,6 +285,11 @@ enum EnLaU {
         var orden: Int {
             switch estado { case .libre: return 0; case .enClase: return 1; case .llega: return 2 }
         }
+        // Dentro de cada grupo, por la hora que importa: el libre que entra antes
+        // a clases, el que sale antes de clases, el que llega antes.
+        var hora: Date {
+            switch estado { case .libre(let d): return d; case .enClase(let d, _): return d; case .llega(let d): return d }
+        }
     }
 
     // Igual que la app: clases seguidas (a 10 minutos o menos) cuentan como una.
@@ -319,7 +324,7 @@ enum EnLaU {
                 estado = .libre(proxima: sigue.inicio)
             } else { return nil }
             return Persona(id: a.id, nombre: a.nombre, inicial: a.inicial, estado: estado)
-        }.sorted { ($0.orden, $0.nombre) < ($1.orden, $1.nombre) }
+        }.sorted { ($0.orden, $0.hora, $0.nombre) < ($1.orden, $1.hora, $1.nombre) }
     }
 
     // La app manda hoy y los siete días siguientes; pasado eso, pide abrirla.

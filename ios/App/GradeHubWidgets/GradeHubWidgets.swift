@@ -259,7 +259,8 @@ struct ProximaVista: View {
             // El color del ramo vive en su línea lateral, como en Inicio.
             Rectangle().fill(Color(hexRamo: e.color)).frame(width: 3)
             VStack(alignment: .leading, spacing: 2) {
-                Text(e.evaluacion).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
+                // Una línea: «Interrogación 2» se achica antes que dejar el «2» solo abajo.
+                Text(e.evaluacion).font(.headline).lineLimit(1).minimumScaleFactor(0.7).allowsTightening(true)
                 Text(e.sigla ?? e.ramo).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Spacer(minLength: 4)
                 HStack(spacing: 8) {
@@ -699,7 +700,7 @@ struct PendientesWidget: Widget {
         }
         .configurationDisplayName("Pendientes")
         .description("Lo que tienes que hacer, lo más urgente primero.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -789,7 +790,7 @@ struct ProximaClaseVista: View {
                     VStack(alignment: .leading, spacing: 12) {
                         tarjeta(o).fixedSize(horizontal: false, vertical: true)
                         Divider()
-                        despues(Array(vigentes.dropFirst().prefix(5)))
+                        despues(Array(vigentes.dropFirst().prefix(7)))
                     }
                 } else { vacio }
             default:
@@ -1169,7 +1170,7 @@ struct AvatarAmigo: View {
         ZStack {
             Circle().fill(Color.primary.opacity(modo == .fullColor ? 0.07 : 0.15))
             Text(persona.inicial)
-                .font(.system(size: tamano * 0.42, weight: .semibold, design: .rounded))
+                .font(.system(size: tamano * 0.5, weight: .semibold, design: .rounded))
                 .foregroundStyle(persona.orden == 2 ? .secondary : .primary)
         }
         .frame(width: tamano, height: tamano)
