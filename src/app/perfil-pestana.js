@@ -53,7 +53,10 @@ const PERFIL_ACCIONES={
   calculadora:()=>openCalculadoraApp(),
   ficha:()=>openAvanceCurricular(),
   horario:()=>abrirImportarHorarioBuscacursos(),
-  salir:()=>signOut()
+  // Como en Ajustes de iOS: cerrar sesión se confirma, porque un toque por
+  // error te saca de la app. Las notas quedan en la cuenta.
+  salir:()=>showConfirm('¿Cerrar sesión?','Tus notas quedan guardadas en tu cuenta. Para volver a verlas, entra de nuevo con la misma cuenta.',
+    ()=>signOut(),{label:'Cerrar sesión',focusCancel:true})
 };
 // Buscador (Lucas, 2026-11-22; solo en la app): cada fila se encuentra por su
 // título y por lo que hay adentro, con las mismas palabras que Ajustes.

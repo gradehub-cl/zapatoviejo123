@@ -74,6 +74,7 @@ console.log('\n=== Cada fila abre algo ===');
 const todas = claves(ctx.gruposPerfil({ ...base, conHorario: true, conFicha: true, conAmigos: true, conUsername: true }));
 chk('toda fila tiene acción', todas.every(c => typeof ctx.PERFIL_ACCIONES[c] === 'function'));
 chk('toda fila tiene ícono', todas.every(c => !!ctx.PERFIL_ICONOS[c]));
+chk('cerrar sesión pide confirmación antes de salir', /salir:\(\)=>showConfirm\('¿Cerrar sesión\?'[\s\S]{0,200}\(\)=>signOut\(\)/.test(fuente));
 chk('la cabecera y cerrar sesión también', ['cuenta', 'salir'].every(c => typeof ctx.PERFIL_ACCIONES[c] === 'function'));
 
 console.log('\n=== En la barra ===');
