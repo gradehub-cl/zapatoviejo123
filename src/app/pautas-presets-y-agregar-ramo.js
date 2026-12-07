@@ -247,19 +247,36 @@ function renderCatalogResults(q){
     box.innerHTML=`<div class="cat-empty">${texto}</div>`;
     return;
   }
+  // Un ramo con secciones no se agrega al primer toque: se despliega su
+  // «Sección» y un botón para agregarlo. Así la lista no muestra un selector
+  // bajo cada resultado, ya en «Otra / no sé» sin haberlo tocado (Martín,
+  // 2026-12-07). Los demás se agregan al tocarlos, como siempre.
   box.innerHTML=res.map((r,i)=>{
     const tengo=yaTengo.has(normName(r.nombre));
-    return `<div class="cat-hit-fila"><button class="cat-hit${tengo?' ya':''}" ${tengo?'disabled':`onclick="addFromCatalogCodificado('${obCodificarNombre(r.nombre)}','${obCodificarNombre(r.sigla||'')}')"`}>
+    const seccion=tengo?'':selectorSeccionRamoHTML(r.nombre,S.tenant,S.carrera,r.sigla,'agregar-seccion-'+i);
+    const agregar=`addFromCatalogCodificado('${obCodificarNombre(r.nombre)}','${obCodificarNombre(r.sigla||'')}')`;
+    const accion=tengo?'disabled':seccion?`aria-expanded="false" aria-controls="agregar-desplegable-${i}" onclick="desplegarSeccionCatalogo(this)"`:`onclick="${agregar}"`;
+    return `<div class="cat-hit-fila"><button class="cat-hit${tengo?' ya':''}" ${accion}>
       <span class="cat-hit-info">
         <span class="cat-hit-name">${esc(r.nombre)}</span>
         <span class="cat-hit-meta">${obCatalogMeta(r)}</span>
       </span>
       ${tengo?'<span class="cat-hit-tag">ya lo tienes</span>':'<span class="chevron-r">+</span>'}
-    </button>${tengo?'':selectorSeccionRamoHTML(r.nombre,S.tenant,S.carrera,r.sigla,'agregar-seccion-'+i)}</div>`;
+    </button>${seccion?`<div class="cat-hit-desplegable" id="agregar-desplegable-${i}" hidden>${seccion}<button type="button" class="btn-primary cat-hit-agregar" onclick="${agregar}">Agregar ${esc(r.nombre)}</button></div>`:''}</div>`;
   }).join('');
 }
 
 // Agrega directo desde el catálogo, con sello de procedencia y preset si existe
+function desplegarSeccionCatalogo(boton){
+  const fila=boton.closest('.cat-hit-fila'),caja=fila&&fila.querySelector('.cat-hit-desplegable');
+  if(!caja)return;
+  const abrir=caja.hidden;
+  // Uno abierto a la vez: el resto de la lista sigue limpio.
+  fila.parentElement.querySelectorAll('.cat-hit-desplegable').forEach(c=>{c.hidden=true;});
+  fila.parentElement.querySelectorAll('.cat-hit[aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));
+  caja.hidden=!abrir;boton.setAttribute('aria-expanded',String(abrir));
+  if(abrir){const sel=caja.querySelector('select');if(sel)sel.focus({preventScroll:true});caja.scrollIntoView?.({block:'nearest',behavior:movimientoReducido()?'auto':'smooth'});}
+}
 function addFromCatalogCodificado(nombre,sigla){
   addFromCatalog(decodeURIComponent(nombre),sigla?decodeURIComponent(sigla):null);
 }
