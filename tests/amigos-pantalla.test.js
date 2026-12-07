@@ -277,6 +277,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   {const f=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8');
    chk('rechazar es una ✕ con nombre accesible, para que no se corte el nombre',(f.match(/class="amigo-boton amigo-rechazar"[^>]*aria-label="Rechazar[^"]*"><svg/g)||[]).length===2&&!/>Rechazar<\/button>/.test(f));
    chk('la ✕ mide 44 px con su área ampliada',/\.amigo-solicitud \.amigo-boton\.amigo-rechazar\{[^}]*width:32px/.test(css)&&/\.amigo-solicitud \.amigo-boton\.amigo-rechazar::after\{inset:-6px;\}/.test(css)&&/\.amigo-solicitud \.amigo-boton\{[^}]*min-height:32px/.test(css));}
+  chk('en la app, elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html\.app-nativa \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html\.app-nativa \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});

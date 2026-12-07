@@ -7046,6 +7046,10 @@ html.app-nativa .amigos-grupo-form fieldset{min-width:0;}
 html.app-nativa .amigos-grupo-form .amigos-elegir-lista{max-height:none;overflow:visible;}
 html.app-nativa .grupo-celdas .amigos-elegir{min-height:56px;}
 html.app-nativa .grupo-celdas .amigos-elegir input[type=checkbox]{margin-left:auto;}
+/* En la app, elegir amigos usa el círculo con ✓ de iOS (como Mail o Fotos), no el checkbox cuadrado de la web. */
+html.app-nativa .amigos-elegir input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;border:1.5px solid var(--border2);border-radius:50%;background:transparent;cursor:pointer;}
+/* La ✓ es un hueco en el círculo: deja ver el fondo de la fila, con contraste en claro y oscuro. */
+html.app-nativa .amigos-elegir input[type=checkbox]:checked{border:0;background:var(--primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;}
 html.app-nativa .grupo-seleccion-estado{margin:0 0 8px;color:var(--fg2);font-size:.875rem;line-height:1.4;}
 html.app-nativa .amigos-elegidos:not(:empty){margin-bottom:10px;}
 html.app-nativa .amigos-elegido{
