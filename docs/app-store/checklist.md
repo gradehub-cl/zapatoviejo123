@@ -62,9 +62,8 @@ Requisitos de Apple comprobados el 7-dic
    Ícono `.icon` de Icon Composer: opcional, el PNG actual sirve.
 3. **[Martín/Lucas, Supabase y Apple]** Antes de enviar (ver decisiones al
    final del plan):
-   - Avisos push de Amigos: llave APNs, secretos, `supabase functions deploy
-     avisos-push` y el Database Webhook (`supabase/functions/avisos-push/LEEME.md`).
-     Al 26-nov `avisos_salientes` estaba vacía: nunca ha salido un aviso.
+   - Avisos push de Amigos: **ya están montados** (21-nov). Falta la prueba
+     de punta a punta, que nunca se ha hecho: ver sección 5.
    - Cuenta demo al día: sus evaluaciones tenían fechas de noviembre (la nota
      al revisor dice «30 Nov»), así que en diciembre la Agenda y los widgets
      salen vacíos. Mover a fechas de las próximas semanas el Examen de
@@ -102,10 +101,8 @@ Requisitos de Apple comprobados el 7-dic
 
 ### Decisiones para Martín (con recomendación)
 
-- **Avisos push de Amigos:** desplegarlos antes de enviar (recomendado: el
-  interruptor «Avisos de Amigos» está en el build y, sin la función, pide
-  permiso y no avisa nada, que es motivo de rechazo por 2.1) o sacar el
-  interruptor en un build 17.
+- **Avisos push de Amigos:** decidido el 7-dic: van activos en la 1.0. Ya
+  están montados; falta la prueba de punta a punta (sección 5).
 - **Cuenta amiga de la demo:** crear una tercera cuenta sintética «Revisión
   Apple · amigo» (recomendado) en vez de usar la de tester, que es compartida.
 - **TestFlight externo:** saltarlo para la 1.0 (recomendado) y enviar directo a
@@ -269,13 +266,26 @@ y solo cuando su SQL está aplicado; sin SQL, la app queda como estaba.
 - [x] **[Martín]** `supabase/amigos_notas.sql` se reaplicó después de #1268:
       el 30-nov `amigos_notas()` en producción usa `amigos_misma_u`.
 - [x] **[código]** Pantalla en el panel de admin para las denuncias de usuarios.
-- [ ] **[Lucas]** Avisos push: llave APNs, Push Notifications en el App ID,
-      secretos, `supabase functions deploy avisos-push` y el Database Webhook.
-      Paso a paso en `supabase/functions/avisos-push/LEEME.md`. En Xcode, revisar
-      que Signing & Capabilities muestre **Push Notifications** (el permiso ya
-      está en `App.entitlements`). El 26-nov hay dispositivos registrados en
-      `push_dispositivos` pero `avisos_salientes` está vacía: no hay evidencia
-      de que haya salido un aviso push.
+- [x] **[Lucas]** Avisos push montados el 21-nov (llave `A9PZ8Y5P7W`, función
+      y secreto en Vault; `supabase/functions/avisos-push/LEEME.md`).
+      Comprobado el 7-dic en producción, solo lectura: 6 iPhones registrados
+      (5 cuentas, el último ese día), disparador `avisos_push` activo, secreto
+      `avisos_push_secreto` en Vault y la función `avisos-push` activa con
+      `verify_jwt` apagado. `avisos_salientes` vacía es lo normal: la función
+      borra cada fila al mandarla.
+- [ ] **[Martín]** Prueba de punta a punta, que **nunca se ha hecho**: desde
+      el 27-nov no ha habido una amistad, invitación ni sala nueva, así que la
+      función no se ha llamado nunca y no hay ninguna respuesta de Apple
+      guardada. Con el build 16 de TestFlight y «Avisos de Amigos» activado en
+      un iPhone, mandarle a esa cuenta una solicitud de amistad desde otra
+      cuenta de prueba (en la web sirve). Debe llegar el aviso. Justo después
+      (pg_net guarda las respuestas unas 6 horas):
+      `node bin/sql-produccion.js consultar "select status_code, left(content::text,200), created from net._http_response order by created desc limit 5"`
+      → `{"ok":true,"status":200}`. Si dice `BadDeviceToken`, el secreto
+      `APNS_SANDBOX` quedó en 1 y hay que borrarlo (TestFlight y App Store usan
+      producción); ojo que con ese error la función borra el token del
+      iPhone, así que hay que volver a activar el interruptor. Si dice
+      `llave APNs`, faltan o están mal `APNS_KEY_ID`/`APNS_P8`.
 - [ ] **[Lucas/Martín]** Compilar en Xcode y probar en un iPhone: el widget
       «Hoy en la u» (pequeño, mediano, grande y bloqueo) y los avisos. Se
       escribieron sin poder compilar.
