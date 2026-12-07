@@ -18,7 +18,7 @@ GradeHub para iPhone: tus ramos, notas y promedio ponderado, con la nota que nec
 Gracias por probar la primera versión de GradeHub para iPhone. Nos sirve mucho que revises:
 1. Entrar con tu cuenta (correo o Google) y que aparezcan tus ramos de la web.
 2. Agregar un ramo, anotar notas y ver el promedio y "cuánto necesito".
-3. Agregar los widgets (Próxima evaluación, Promedio general, Pendientes, Estadísticas) y ver que se actualicen al cambiar una nota.
+3. Agregar los widgets (Próxima evaluación, Promedio general, Pendientes, Próxima clase, Hoy en la u) y ver que se actualicen al cambiar una nota.
 4. Activar los avisos de una evaluación con hora y la Actividad en Vivo.
 5. Suscribir tus evaluaciones a Calendario o Google Calendar desde Ajustes.
 6. Modo oscuro, textos grandes y usar la app sin internet.

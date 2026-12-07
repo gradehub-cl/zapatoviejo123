@@ -65,6 +65,14 @@ function pendientes(ahora){
     ...agendaSinFecha().map(x=>item('sin-fecha',x.ramo,x.cat)),
   ];
 }
+// Lo que pide un ramo en lo pendiente, redondeado hacia arriba (nunca menos de
+// lo que hace falta). Si redondeado ya pasa la máxima, no alcanza: null. Antes
+// un 7,03 salía «7,1», una nota que no existe.
+function necesitaEnEscala(n){
+  const e=escalaNotas();if(n===null||n===undefined||isNaN(n))return null;
+  const d=nfNecesariaDato(Math.max(e.min,n));
+  return Number(d)>e.max+1e-9?null:d;
+}
 function resumenParaWidgets(ahora){
   ahora=ahora||new Date();
   const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
@@ -83,7 +91,7 @@ function resumenParaWidgets(ahora){
   const estadisticas={avance:avanceEvaluaciones(S.ramos).pct,
     rango:proy&&{piso:nfDato(proy.piso),techo:nfDato(proy.techo),nivelPiso:nivelNota(proy.piso),nivelTecho:nivelNota(proy.techo)},
     exigente:exige?{ramoId:exige.ramo.id,ramo:exige.ramo.nombre,color:exige.ramo.color||null,
-      necesitas:exige.necesita>escalaNotas().max+0.05?null:nfNecesariaDato(Math.max(escalaNotas().min,exige.necesita))}:null};
+      necesitas:necesitaEnEscala(exige.necesita)}:null};
   const notaMinima=nfNecesariaDato(escalaNotas().min);
   const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy).slice(0,8).map(e=>{
     const meta=notaParaIrConCuatro(e)||{};
@@ -96,7 +104,11 @@ function resumenParaWidgets(ahora){
       parte:(p=>typeof p==='number'&&Number.isFinite(p)&&p>0?Math.round(p*10)/10:null)(pesoEventoAgenda(e))};
   });
   const clases=resumenHorarioClases(esCuentaProfesor()?[]:S.ramos,ahora);
+  // La escala va aparte para que los widgets dibujen barras y decimales como la
+  // app (0 a 100 sin decimales en la USM). Aditivo: la versión sigue en 1.
+  const esc=escalaNotas();
   return {...clases,version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
+    escala:{min:esc.min,max:esc.max,aprueba:esc.aprueba,paso:esc.paso},
     promedio:g===null?null:{oficial:notaFinalOficial(g),nivel:nivelNota(g)},ramos,agenda,pendientes:tareas,estadisticas};
 }
 let _pluginWidgets,_widgetsTimer=null;

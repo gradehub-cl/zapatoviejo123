@@ -135,13 +135,41 @@ struct ProximaVista: View {
                 } else {
                     Text(entrada.resumen == nil ? "Abre GradeHub" : "Sin evaluaciones próximas").font(.subheadline)
                 }
+            case .accessoryCircular:
+                circular(e)
             case .systemMedium:
                 if let e { mediano(e) } else { vacio }
+            case .systemLarge, .systemExtraLarge:
+                if let e { grande(e) } else { vacio }
             default:
                 if let e { tarjeta(e) } else { vacio }
             }
         }
         .widgetURL(e.map { enlaceRamo($0.ramoId) } ?? URL(string: "cl.gradehub.app://agenda"))
+    }
+
+    // Bloqueo, circular: cuántos días faltan y de qué ramo. Sin nota: la nota
+    // necesaria no cabe con sentido en 50 pt y queda a la vista con el bloqueo.
+    func circular(_ e: Resumen.Evaluacion?) -> some View {
+        let dias = e.flatMap { Fechas.diasHasta($0.fecha, desde: entrada.date) }
+        return ZStack {
+            AccessoryWidgetBackground()
+            if let e, let dias {
+                VStack(spacing: -1) {
+                    Text(dias == 0 ? "Hoy" : "\(dias)")
+                        .font(.system(dias == 0 ? .title3 : .title2, design: .rounded).weight(.semibold)).monospacedDigit()
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(dias == 0 ? (e.sigla ?? e.ramo) : (dias == 1 ? "día" : "días"))
+                        .font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .padding(5)
+                .widgetAccentable()
+            } else {
+                Image(systemName: "calendar").font(.title3)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(e.map { "\($0.evaluacion) de \($0.ramo), \(Fechas.cuando($0, desde: entrada.date))" } ?? "Sin evaluaciones próximas")
     }
 
     // Las que vienen después de la próxima, en orden.
@@ -151,8 +179,77 @@ struct ProximaVista: View {
             .dropFirst().prefix(cuantas))
     }
 
-    func filaDespues(_ d: Resumen.Evaluacion) -> some View {
-        Fila(ramoId: d.ramoId, color: d.color, titulo: d.evaluacion, detalle: "\(d.sigla ?? d.ramo) · \(Fechas.cuando(d, desde: entrada.date))")
+    // Cada una con lo que necesitas en ella, chico a la derecha: la misma cifra
+    // que calcula la app (redondeada hacia arriba), nunca una propia.
+    func filaDespues(_ d: Resumen.Evaluacion, conNota: Bool = true) -> some View {
+        Fila(ramoId: d.ramoId, color: d.color, titulo: d.evaluacion, detalle: "\(d.sigla ?? d.ramo) · \(Fechas.cuando(d, desde: entrada.date))") {
+            if conNota, let n = necesitas(d) {
+                Text(Nota.coma(n)).font(.subheadline.weight(.semibold)).monospacedDigit().privacySensitive()
+                    .accessibilityLabel("Necesitas \(Nota.coma(n))")
+            } else if conNota, d.inalcanzable == true {
+                Text("No alcanza").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    func necesitas(_ e: Resumen.Evaluacion) -> String? {
+        let minima = entrada.resumen?.escalaNotas.min ?? 1
+        return e.necesitas ?? (e.margen == true ? String(format: "%.\(entrada.resumen?.escalaNotas.decimales ?? 1)f", minima) : nil)
+    }
+
+    // Grande (iPhone y iPad): la próxima arriba, ancha, con la nota que
+    // necesitas a la derecha; abajo, las cinco que siguen con la suya.
+    func grande(_ e: Resumen.Evaluacion) -> some View {
+        let despues = despues(5)
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("PRÓXIMA EVALUACIÓN").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            HStack(alignment: .top, spacing: 10) {
+                Rectangle().fill(Color(hexRamo: e.color)).frame(width: 3)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(e.evaluacion).font(.title3.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(e.ramo).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    HStack(spacing: 8) {
+                        if let p = e.parte { ParteDelRamo(porcentaje: p) }
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(Fechas.cuando(e, desde: entrada.date)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Text(Fechas.corta(e.fecha)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    .padding(.top, 6)
+                }
+                Spacer(minLength: 8)
+                metaGrande(e).privacySensitive()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Divider()
+            HStack {
+                Text("Después").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                if despues.contains(where: { necesitas($0) != nil }) {
+                    Text("Necesitas").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if despues.isEmpty {
+                Text("Nada más por ahora").font(.subheadline).foregroundStyle(.secondary)
+            }
+            ForEach(Array(despues.enumerated()), id: \.offset) { _, d in filaDespues(d) }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    func metaGrande(_ e: Resumen.Evaluacion) -> some View {
+        if let n = necesitas(e) {
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("Necesitas").font(.caption).foregroundStyle(.secondary)
+                Text(Nota.coma(n)).font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .accessibilityElement(children: .combine)
+        } else if e.inalcanzable == true {
+            Text("Sola no alcanza").font(.subheadline.weight(.semibold)).multilineTextAlignment(.trailing)
+        }
     }
 
     // Chico (Lucas, 16-11): qué es y de qué ramo; al medio, el anillo de cuánto
@@ -184,7 +281,7 @@ struct ProximaVista: View {
     // saques la mínima, necesitas un 1,0: se dice igual, con la nota.
     @ViewBuilder
     func meta(_ e: Resumen.Evaluacion) -> some View {
-        if let n = e.necesitas ?? (e.margen == true ? "1.0" : nil) {
+        if let n = necesitas(e) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text("Necesitas").font(.caption).foregroundStyle(.secondary)
                 Text(Nota.coma(n)).font(.title3.weight(.bold)).monospacedDigit()
@@ -231,23 +328,35 @@ struct ProximaEvaluacionWidget: Widget {
         }
         .configurationDisplayName("Próxima evaluación")
         .description("Lo que viene y qué nota necesitas.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
 // MARK: - Promedio general
 
+// También trae lo que era el widget «Estadísticas» (rango y lo que más te
+// exige): en el grande, junto al promedio, que es donde se lee con sentido.
 struct PromedioVista: View {
     @Environment(\.colorScheme) var esquema
     @Environment(\.widgetFamily) var familia
     let entrada: Entrada
 
+    var escala: Resumen.Escala { entrada.resumen?.escalaNotas ?? .comun }
+    func nota(_ v: Double) -> String { Nota.texto(v, escala) }
+
     var body: some View {
         Group {
             switch familia {
+            case .accessoryInline:
+                if let p = entrada.resumen?.promedio { Text("Promedio \(nota(p.oficial))").privacySensitive() }
+                else { Text(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía") }
+            case .accessoryCircular:
+                circular
+            case .accessoryRectangular:
+                rectangular
             // Mediano (Lucas, 16-11): el promedio arriba a la izquierda y seis
             // ramos, que es lo que tiene casi todo el mundo: dos bajo el promedio
-            // y cuatro a la derecha, cada uno con su barra 1–7 y la marca del 4.
+            // y cuatro a la derecha, cada uno con su barra y la marca del 4.
             case .systemMedium:
                 let ramos = ramosConNota
                 HStack(alignment: .top, spacing: 16) {
@@ -262,15 +371,14 @@ struct PromedioVista: View {
                     lista(Array(ramos.dropFirst(2).prefix(4)), repartir: true)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
+            case .systemLarge, .systemExtraLarge:
+                grande
             default:
                 general
             }
         }
         .widgetURL(URL(string: "cl.gradehub.app://inicio"))
     }
-
-    // Con coma decimal y un decimal, como en toda la app.
-    static func nota(_ v: Double) -> String { String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") }
 
     var ramosConNota: [Resumen.Ramo] { (entrada.resumen?.ramos ?? []).filter { $0.promedio != nil } }
 
@@ -280,7 +388,7 @@ struct PromedioVista: View {
     var cabecera: some View {
         Text("PROMEDIO").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
         if let p = entrada.resumen?.promedio {
-            Text(Self.nota(p.oficial))
+            Text(nota(p.oficial))
                 .font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
                 .foregroundStyle(Semaforo.color(p.nivel, esquema))
                 .minimumScaleFactor(0.7).lineLimit(1)
@@ -291,19 +399,19 @@ struct PromedioVista: View {
         }
     }
 
-    func lista(_ ramos: [Resumen.Ramo], repartir: Bool = false) -> some View {
+    func lista(_ ramos: [Resumen.Ramo], repartir: Bool = false, fuente: Font = .caption) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(ramos.enumerated()), id: \.offset) { i, r in
                 if repartir && i > 0 { Spacer(minLength: 0) }
                 Link(destination: enlaceRamo(r.id)) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(r.nombre).font(.caption).lineLimit(1)
+                            Text(r.nombre).font(fuente).lineLimit(1)
                             Spacer(minLength: 4)
-                            Text(r.promedio.map(Self.nota) ?? "—").font(.caption.weight(.semibold)).monospacedDigit()
+                            Text(r.promedio.map(nota) ?? "—").font(fuente.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(Semaforo.color(r.nivel, esquema))
                         }
-                        BarraNota(valor: r.promedio ?? 1, color: Semaforo.color(r.nivel, esquema))
+                        BarraNota(valor: r.promedio ?? escala.min, escala: escala, color: Semaforo.color(r.nivel, esquema))
                     }
                 }
                 .privacySensitive()
@@ -318,7 +426,7 @@ struct PromedioVista: View {
             Text("PROMEDIO").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
             Spacer(minLength: 0)
             if let p = entrada.resumen?.promedio {
-                Text(Self.nota(p.oficial))
+                Text(nota(p.oficial))
                     .font(.system(size: 52, weight: .semibold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(Semaforo.color(p.nivel, esquema))
                     .minimumScaleFactor(0.7).lineLimit(1)
@@ -338,6 +446,114 @@ struct PromedioVista: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    // Grande (iPhone y iPad): arriba el promedio y entre qué notas puede
+    // terminar; al medio todos los ramos con su barra; abajo, el ramo que más
+    // te pide. Una sola cifra grande: el resto acompaña.
+    var grande: some View {
+        let ramos = ramosConNota
+        let stats = entrada.resumen?.estadisticas
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    cabecera
+                }
+                Spacer(minLength: 8)
+                if let r = stats?.rango {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text("PUEDE QUEDAR ENTRE").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(Nota.coma(r.piso)).foregroundStyle(Semaforo.color(r.nivelPiso, esquema))
+                            Text("y").font(.subheadline).foregroundStyle(.secondary)
+                            Text(Nota.coma(r.techo)).foregroundStyle(Semaforo.color(r.nivelTecho, esquema))
+                        }
+                        .font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                        .privacySensitive()
+                    }
+                    .accessibilityElement(children: .combine)
+                    .padding(.bottom, 4)
+                }
+            }
+            if ramos.isEmpty {
+                Spacer(minLength: 0)
+                Text(entrada.resumen == nil ? "Abre GradeHub para ver tus ramos." : "Cuando pongas notas, tus ramos aparecen acá.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            } else {
+                Divider()
+                lista(Array(ramos.prefix(familia == .systemExtraLarge ? 10 : 7)), repartir: true, fuente: .subheadline)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+            if let x = stats?.exigente {
+                Divider()
+                exigente(x)
+            } else if !ramos.isEmpty {
+                Text(conteo).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    // «Lo que más te exige»: el ramo que pide más en lo que le queda.
+    func exigente(_ x: Resumen.Estadisticas.Exigente) -> some View {
+        Link(destination: enlaceRamo(x.ramoId)) {
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 1.5).fill(Color(hexRamo: x.color)).frame(width: 3)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Lo que más te exige").font(.caption).foregroundStyle(.secondary)
+                    Text(x.ramo).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 6)
+                if let n = x.necesitas {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(Nota.coma(n)).font(.title3.weight(.bold)).monospacedDigit()
+                        Text("en lo que queda").font(.caption2).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text("Ya no alcanza").font(.caption.weight(.semibold)).foregroundStyle(Semaforo.color("bad", esquema))
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .privacySensitive()
+        }
+    }
+
+    // Bloqueo: un medidor de la escala con el promedio al centro. El sistema
+    // lo tiñe solo; el número es privado con el iPhone bloqueado.
+    @ViewBuilder
+    var circular: some View {
+        if let p = entrada.resumen?.promedio {
+            Gauge(value: escala.fraccion(p.oficial)) {
+                Text("Prom.")
+            } currentValueLabel: {
+                Text(nota(p.oficial)).monospacedDigit().privacySensitive()
+            }
+            .gaugeStyle(.accessoryCircularCapacity)
+            .widgetAccentable()
+            .accessibilityLabel("Promedio \(nota(p.oficial))")
+        } else {
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: "graduationcap").font(.title3)
+            }
+            .accessibilityLabel(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía")
+        }
+    }
+
+    @ViewBuilder
+    var rectangular: some View {
+        if let p = entrada.resumen?.promedio {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Promedio").font(.caption).foregroundStyle(.secondary)
+                Text(nota(p.oficial)).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
+                    .widgetAccentable().privacySensitive()
+                Text(conteo).font(.caption).lineLimit(1).minimumScaleFactor(0.8).privacySensitive()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            Text(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía").font(.subheadline)
+        }
+    }
+
     var conteo: String {
         let ramos = ramosConNota
         // Como en Inicio: verde va aprobando; ámbar y rojo, en riesgo.
@@ -348,17 +564,18 @@ struct PromedioVista: View {
     }
 }
 
-// Barra de una nota en la escala 1–7, con una marca fina en el 4.
+// Barra de una nota en la escala de la cuenta, con una marca fina en la de aprobar.
 struct BarraNota: View {
     let valor: Double
+    var escala: Resumen.Escala = .comun
     let color: Color
     var body: some View {
         GeometryReader { g in
-            let w = g.size.width, f = { (v: Double) in CGFloat((min(max(v, 1), 7) - 1) / 6) * w }
+            let w = g.size.width, f = { (v: Double) in CGFloat(escala.fraccion(v)) * w }
             ZStack(alignment: .leading) {
                 Capsule().fill(.quaternary)
                 Capsule().fill(color).frame(width: max(4, f(valor)))
-                Rectangle().fill(.secondary).frame(width: 1, height: 8).offset(x: f(4))
+                Rectangle().fill(.secondary).frame(width: 1, height: 8).offset(x: f(escala.aprueba))
             }
         }
         .frame(height: 5)
@@ -372,8 +589,8 @@ struct PromedioGeneralWidget: Widget {
             PromedioVista(entrada: entrada).containerBackground(.background, for: .widget)
         }
         .configurationDisplayName("Promedio general")
-        .description("Tu promedio con su semáforo y cómo va cada ramo.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("Tu promedio, cómo va cada ramo, entre qué notas puedes terminar y qué ramo te exige más.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -482,7 +699,7 @@ struct PendientesWidget: Widget {
         }
         .configurationDisplayName("Pendientes")
         .description("Lo que tienes que hacer, lo más urgente primero.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -564,6 +781,15 @@ struct ProximaClaseVista: View {
                     HStack(alignment: .top, spacing: 16) {
                         tarjeta(o).frame(maxWidth: .infinity, alignment: .leading)
                         despues(Array(vigentes.dropFirst().prefix(3))).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else { vacio }
+            // Grande (iPhone y iPad): la que toca y, abajo, las que siguen.
+            case .systemLarge, .systemExtraLarge:
+                if let o = vigentes.first {
+                    VStack(alignment: .leading, spacing: 12) {
+                        tarjeta(o).fixedSize(horizontal: false, vertical: true)
+                        Divider()
+                        despues(Array(vigentes.dropFirst().prefix(5)))
                     }
                 } else { vacio }
             default:
@@ -681,121 +907,7 @@ struct ProximaClaseWidget: Widget {
         }
         .configurationDisplayName("Próxima clase")
         .description("Qué clase te toca, a qué hora y en qué sala.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
-    }
-}
-
-// MARK: - Estadísticas configurable (#638)
-
-enum Estadistica: String, AppEnum {
-    case rango, exigente
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Estadística"
-    static var caseDisplayRepresentations: [Estadistica: DisplayRepresentation] = [
-        .rango: "Rango del semestre",
-        .exigente: "Lo que más te exige",
-    ]
-}
-
-struct ElegirEstadistica: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Estadística"
-    static var description = IntentDescription("Elige qué estadística ver.")
-    @Parameter(title: "Mostrar", default: .rango) var estadistica: Estadistica
-}
-
-struct EntradaEstadistica: TimelineEntry {
-    let date: Date
-    let resumen: Resumen?
-    let estadistica: Estadistica
-}
-
-// Nada depende de la hora: cambia solo cuando la app guarda un resumen nuevo.
-struct ProveedorEstadistica: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> EntradaEstadistica { EntradaEstadistica(date: .now, resumen: nil, estadistica: .rango) }
-    func snapshot(for c: ElegirEstadistica, in context: Context) async -> EntradaEstadistica {
-        EntradaEstadistica(date: .now, resumen: Almacen.leer(), estadistica: c.estadistica)
-    }
-    func timeline(for c: ElegirEstadistica, in context: Context) async -> Timeline<EntradaEstadistica> {
-        Timeline(entries: [EntradaEstadistica(date: .now, resumen: Almacen.leer(), estadistica: c.estadistica)], policy: .never)
-    }
-}
-
-// 0.5 s: una cifra grande y una línea que dice qué es. Las mismas de Estadísticas.
-struct EstadisticaVista: View {
-    @Environment(\.colorScheme) var esquema
-    let entrada: EntradaEstadistica
-
-    var titulo: String {
-        switch entrada.estadistica {
-        case .rango: return "RANGO DEL SEMESTRE"
-        case .exigente: return "LO QUE MÁS TE EXIGE"
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(titulo).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-            Spacer(minLength: 0)
-            if let s = entrada.resumen?.estadisticas {
-                contenido(s)
-            } else {
-                Text("Abre GradeHub").font(.subheadline)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .widgetURL(URL(string: entrada.estadistica == .exigente
-            ? entrada.resumen?.estadisticas?.exigente.map { "cl.gradehub.app://ramo/\($0.ramoId)" } ?? "cl.gradehub.app://estadisticas"
-            : "cl.gradehub.app://estadisticas"))
-    }
-
-    @ViewBuilder
-    func contenido(_ s: Resumen.Estadisticas) -> some View {
-        switch entrada.estadistica {
-        case .rango:
-            if let r = s.rango {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Nota.coma(r.piso)).foregroundStyle(Semaforo.color(r.nivelPiso, esquema))
-                    Text("y").font(.title3.weight(.semibold)).foregroundStyle(.tertiary)
-                    Text(Nota.coma(r.techo)).foregroundStyle(Semaforo.color(r.nivelTecho, esquema))
-                }
-                .font(.system(size: 36, weight: .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-                .privacySensitive()
-                Text("Tu promedio final puede quedar entre estos dos").font(.caption).foregroundStyle(.secondary).lineLimit(2)
-            } else {
-                Text("Nada pendiente por evaluar").font(.subheadline)
-            }
-        case .exigente:
-            if let x = s.exigente {
-                HStack(alignment: .top, spacing: 8) {
-                    Rectangle().fill(Color(hexRamo: x.color)).frame(width: 3)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(x.ramo).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
-                        Group {
-                            if let n = x.necesitas {
-                                Text(Nota.coma(n)).font(.system(size: 36, weight: .medium)).monospacedDigit()
-                                Text("necesitas en lo pendiente").font(.caption).foregroundStyle(.secondary)
-                            } else {
-                                Text("Ya no alcanza solo con lo pendiente").font(.caption).foregroundStyle(Semaforo.color("bad", esquema))
-                            }
-                        }
-                        .privacySensitive()
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text("Ingresa una nota para verlo").font(.subheadline)
-            }
-        }
-    }
-}
-
-struct EstadisticasWidget: Widget {
-    var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "estadisticas", intent: ElegirEstadistica.self, provider: ProveedorEstadistica()) { entrada in
-            EstadisticaVista(entrada: entrada).containerBackground(.background, for: .widget)
-        }
-        .configurationDisplayName("Estadísticas")
-        .description("Elige qué ver: el rango de tu promedio o lo que más te exige.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -1230,7 +1342,6 @@ struct GradeHubWidgets: WidgetBundle {
         PromedioGeneralWidget()
         PendientesWidget()
         ProximaClaseWidget()
-        EstadisticasWidget()
         ActividadPruebaWidget()
         HoyEnLaUWidget()
         if #available(iOS 18.0, *) {
