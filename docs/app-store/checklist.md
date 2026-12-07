@@ -239,7 +239,10 @@ El 11 no se envía.
 - [x] **[código]** La política ya nombra iPhone y Android al explicar que la
       analítica parte después de iniciar sesión, y trae la fila del programa en
       PDF (30-nov).
-- [ ] **[Lucas]** Capturas de 6,9". Sin iPad: la app parte solo en iPhone (#1131).
+- [ ] **[Lucas]** Capturas de 6,9" y, desde que la app corre en iPad (7-dic), de
+      **iPad 13"** (2064×2752 vertical; Apple las exige si la app corre en iPad).
+      Las 5 de iPad están en los archivos del proyecto, `app-store/capturas-ipad-13/`.
+      Ojo: una vez publicada con iPad, Apple no deja quitarlo en versiones nuevas.
 - [ ] **[Lucas]** Precio: gratis. **Disponibilidad: todos los países menos los
       27 de la Unión Europea** (decisión de Lucas; evita las obligaciones de
       «trader» de la DSA). Revisar también que no quede marcado ningún país de la

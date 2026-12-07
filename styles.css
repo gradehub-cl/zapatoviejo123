@@ -7934,3 +7934,68 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa #modal-content .ponderaciones-ios .pauta-requisito-efecto select{padding:4px;}
 .app-nativa #modal-content .ponderaciones-ios .pauta-plantillas button{min-height:44px;}
 .app-nativa #modal-content .ponderaciones-ios .pauta-copiar select{width:50%;}
+
+/* ═══ iPAD EN LA APP ═════════════════════════════════════════════════════
+   La app nació de teléfono y en iPad heredaba la web: el riel lateral de la
+   web chocaba con la cápsula de vidrio de la app (se estiraba por todo el
+   ancho, con la pestaña activa como una banda gigante encima del contenido).
+   Esto es solo de la app (.app-nativa); la web no cambia.
+
+   HIG · Layout y Sidebars: en ancho regular la navegación pasa a una barra
+   lateral flotante de vidrio, separada de los bordes y con el nombre de cada
+   sección (en la cápsula del iPhone van solo íconos, decisión de Lucas del
+   15-11; acá sobra espacio y la barra lateral sin nombres no se entiende).
+   HIG · Multitasking: entre 600 y 1023 (iPad vertical, Split View, iPhone
+   acostado) se queda la cápsula abajo, centrada y del ancho de un iPhone,
+   para no estirar cuatro íconos de borde a borde.
+   ══════════════════════════════════════════════════════════════════════ */
+@media(min-width:600px) and (max-width:1023px){
+  .app-nativa .bottom-nav{max-width:440px;margin-inline:auto;}
+}
+@media(min-width:600px) and (max-width:767px){
+  /* iPad mini vertical y Split View a dos tercios: la columna de 430 dejaba
+     150 pt vacíos a cada lado. */
+  .app-nativa .app{max-width:min(640px,100%);}
+}
+@media(min-width:1024px){
+  .app-nativa{--rail:calc(268px + env(safe-area-inset-left,0px));}
+  .app-nativa .app{border-left:0;border-right:0;}
+  .app-nativa .bottom-nav{
+    top:calc(env(safe-area-inset-top,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+    left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;width:248px;height:auto;max-width:none;margin:0;
+    flex-direction:column;justify-content:flex-start;gap:2px;padding:12px 10px;border-radius:26px;overflow-y:auto;
+  }
+  .app-nativa .bottom-nav .nav-item{
+    flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;
+    min-height:48px;padding:0 14px;border-radius:14px;
+    color:var(--fg);font-size:1.0625rem;font-weight:500;letter-spacing:-.01em;
+  }
+  .app-nativa .bottom-nav .nav-item .nav-icon{height:24px;color:var(--fg2);}
+  /* La sección abierta: píldora de vidrio, ícono relleno con el color de la
+     app y el nombre en negrita. El nombre no va en verde: sobre la píldora
+     clara el #0d7a6b queda en 4,47:1, bajo el 4,5 que pide el texto. */
+  .app-nativa .bottom-nav .nav-item.active .nav-icon{color:var(--primary);}
+  .app-nativa .bottom-nav .nav-item.active{color:var(--fg);font-weight:650;}
+  .app-nativa .bottom-nav .nav-sub:not([hidden]){padding-left:38px;}
+  .app-nativa .bottom-nav .nav-sub-item{font-size:.9375rem;color:var(--fg2);}
+  .app-nativa .bottom-nav .nav-sub-item[aria-current="page"]{color:var(--primary);}
+  .app-nativa .scroll{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));}
+
+  /* Hojas: en iPad son diálogos centrados con las cuatro esquinas redondas
+     (HIG · Sheets, «form sheet»), no una hoja pegada al borde de abajo. */
+  .app-nativa .modal-overlay{padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 24px) calc(var(--rail) + 24px);}
+  .app-nativa .modal-sheet{border-radius:28px;max-height:min(86vh,860px);}
+  .app-nativa .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 28px);}
+}
+@media(min-width:1024px){
+  /* El teclado esconde la cápsula del iPhone porque se sube con él; la barra
+     lateral no se mueve, así que se queda (HIG · Sidebars). */
+  .app-nativa.nativa-teclado .bottom-nav{visibility:visible;pointer-events:auto;}
+}
+@media(min-width:1024px){
+  /* Ficha del ramo: en iPad acostado las filas de nota medían 1.000 pt y el
+     ojo cruzaba la pantalla para unir «I2» con su 4,1. Ancho de lectura
+     (HIG · Layout, «readable width»), centrado en lo que deja la barra. */
+  .app-nativa #screen-ramo > .scroll{padding-inline:max(0px,calc((100% - 820px) / 2));}
+  .app-nativa #screen-ramo > .topbar{padding-inline:max(20px,calc((100% - 820px) / 2));}
+}

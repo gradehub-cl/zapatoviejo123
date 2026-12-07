@@ -29,7 +29,11 @@ function armarBarraDeHoja(c){
   const fila=filas[filas.length-1];
   const enFila=fila?[...fila.querySelectorAll('button')]:[];
   const cancelar=b=>b.classList.contains('btn-cancel');
-  const izq=c.querySelector('.settings-back')||c.querySelector('.settings-cerrar')
+  // En iPad Ajustes abre con índice y detalle lado a lado y el Volver de la
+  // web está oculto: ahí la barra lleva Cerrar, no un Volver que no lleva a nada.
+  const atras=c.querySelector('.settings-back');
+  const atrasOculto=atras&&typeof getComputedStyle==='function'&&getComputedStyle(atras).display==='none';
+  const izq=(atrasOculto?null:atras)||c.querySelector('.settings-cerrar')
     ||enFila.find(b=>cancelar(b)&&HOJA_CERRAR.test(txt(b)))||enFila.find(b=>cancelar(b)&&HOJA_VOLVER.test(txt(b)));
   const confirmables=enFila.filter(b=>b!==izq&&b.classList.contains('btn-confirm')&&HOJA_CONFIRMAR.test(txt(b)));
   const der=c.querySelector('.settings-save')||(confirmables.length===1?confirmables[0]:null);
