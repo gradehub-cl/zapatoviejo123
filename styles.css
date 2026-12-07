@@ -6278,6 +6278,11 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 /* Reglas opcionales del editor de evaluaciones. */
 #modal-content .editor-reglas{margin:4px 0 12px;color:var(--fg2);font-size:.8125rem;}
 #modal-content .editor-reglas>summary{min-height:44px;align-content:center;cursor:pointer;}
+/* Despliegue como en iOS: chevron a la derecha que gira al abrir, no el ► de la web. */
+#modal-content .editor-reglas>summary,.carrera-manual>summary{display:flex;align-items:center;gap:8px;list-style:none;}
+#modal-content .editor-reglas>summary::-webkit-details-marker,.carrera-manual>summary::-webkit-details-marker{display:none;}
+#modal-content .editor-reglas>summary::after,.carrera-manual>summary::after{content:'›';margin-left:auto;color:var(--fg3);font-size:1.25rem;line-height:1;transition:transform var(--motion-fast) var(--ease-out);}
+#modal-content .editor-reglas[open]>summary::after,.carrera-manual[open]>summary::after{transform:rotate(90deg);}
 #modal-content .editor-reglas-campos{display:grid;gap:8px;padding:8px 12px 12px;border:1px solid var(--border);border-radius:8px;}
 #modal-content .editor-reglas-campos :is(small,p){margin:0;font-size:.8125rem;}
 #modal-content .editor-reglas-campos label{display:grid;grid-template-columns:minmax(0,1fr) minmax(44px,5rem);align-items:center;gap:8px;}
