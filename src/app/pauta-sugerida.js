@@ -400,6 +400,8 @@ function enlazarPedirSeccion(el,r,vigente){
   input.addEventListener('input',()=>limpiarErrorCampo('pedir-seccion-input','pedir-seccion-error'));
 }
 
+// Ramos donde la ficha mostró una sugerencia: ahí no se ofrece subir el PDF.
+const ramosConSugerenciaVista=new Set();
 let consultaPautaSugerida=0;
 let ultimaSugerenciaVista=null;
 function pautaSugeridaEnFicha(r){
@@ -439,6 +441,9 @@ async function pintarPautaSugerida(r,el){
   el.className='pauta-sugerida';
   el.innerHTML=htmlPautaSugerida(opciones,{noCoordinado,sinSeccion:!Number.isInteger(r.seccion),pedirSeccion});
   el.style.display='block';
+  ramosConSugerenciaVista.add(r.id);
+  document.querySelector('[data-ficha-subir-pdf]')?.remove();
+  const tarjetaPdf=document.getElementById('ramo-programa-pdf');if(tarjetaPdf)tarjetaPdf.hidden=true;
   enlazarPedirSeccion(el,r,vigente);
   const varias=opciones.length>1;
   const aceptar=el.querySelector('.btn-confirm'),descartar=el.querySelector('.btn-cancel');

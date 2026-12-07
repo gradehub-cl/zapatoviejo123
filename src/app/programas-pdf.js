@@ -25,11 +25,13 @@ function estadoProgramaTexto(p){
   return (p.estado==='publicado'?'Programa enviado · Publicado':p.estado==='descartado'?'Programa enviado · No sirvió':'Programa enviado · en revisión')+(p.motivo?' · '+p.motivo:'');
 }
 let versionProgramaFicha=0;const programasFichaCache=new Map();
-// Subir el PDF solo tiene sentido cuando no existe ningún programa para el ramo
-// (si es coordinado) o para su sección (si no lo es). Un ramo con programa
-// cargado nunca muestra el botón, aunque la pauta esté editada o tenga notas.
+// Subir el PDF solo tiene sentido cuando no hay otra forma de tener las
+// ponderaciones (Lucas, 07-12-2026): ni programa cargado, ni una sugerencia o
+// consenso de otros estudiantes, aceptada o a la vista en la ficha. Un ramo
+// con programa nunca muestra el botón, aunque la pauta esté editada o tenga notas.
 function ramoTieneProgramaCargado(r){
-  return !!(r?.pautaSugerida?.aceptada?.fuente==='programa'||definicionPresetDelRamo(r));
+  return !!(r?.pautaSugerida?.aceptada||definicionPresetDelRamo(r)||
+    (typeof ramosConSugerenciaVista!=='undefined'&&ramosConSugerenciaVista.has(r?.id)));
 }
 const ICONO_PROGRAMA_PDF='<svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
 // Qué dice la tarjeta según el envío propio: una pregunta cuando no hay nada,
@@ -106,11 +108,12 @@ function avisoProgramaCurso(estado){
   if(estado==='publicado')return 'Ya tenemos el programa para este ramo, en este período.';
   if(estado==='pendiente')return 'Ya recibimos el programa. Está en revisión.';
   if(estado==='falta_seccion')return 'Indica tu sección para revisar si ya tenemos su programa.';
+  if(estado==='sugerencia')return 'Otros estudiantes ya compartieron las ponderaciones de este ramo. Revísalas en la ficha.';
   return '';
 }
 async function consultarProgramaCurso(cliente,datos){
   const {data,error}=await cliente.rpc('estado_programa_curso',datosProgramaCurso(datos));
-  if(error||!['disponible','publicado','pendiente','falta_seccion'].includes(data))
+  if(error||!['disponible','publicado','pendiente','falta_seccion','sugerencia'].includes(data))
     throw Error('No pudimos comprobar si ya tenemos el programa. Intenta de nuevo.');
   return data;
 }
@@ -136,7 +139,7 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={},informar=()=>
   if(currentUser?.id!==usuario)throw Error('La sesión cambió. Vuelve a abrir el envío.');
   informar('confirmando');
   const envio=await cliente.rpc('enviar_programa',{...args,p_ruta:estadoCarga.ruta});
-  if(envio.error)throw Error(envio.error.code==='P0001'?'Puedes mandar hasta 5 programas al día. Intenta mañana.':'No pudimos confirmar el envío. Vuelve a intentarlo.');
+  if(envio.error)throw Error(envio.error.code==='P0001'?'Puedes mandar hasta 5 programas al mes.':'No pudimos confirmar el envío. Vuelve a intentarlo.');
   if(envio.data?.duplicado){
     // Otra persona lo envió en paralelo: no deja una segunda copia privada.
     const borrado=await almacen.remove([estadoCarga.ruta]);
