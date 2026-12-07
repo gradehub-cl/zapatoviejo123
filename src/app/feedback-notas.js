@@ -102,7 +102,7 @@ function textoCalificacionNota(n,tenant){
 // Una nota se muestra como se escribió: 5,1 o 5,14. Los promedios siguen con fmt.
 // También llena los campos editables; `parseNota` lee la coma de vuelta.
 // En la escala de 0 a 100 un entero va sin decimal: «62», no «62,0».
-function fmtNota(n){return n===null?'·':nf(n,Math.round(n*100)%10?2:Math.round(n*10)%10||escalaNotas().paso<1?1:0);}
+function fmtNota(n){return n===null?'—':nf(n,Math.round(n*100)%10?2:Math.round(n*10)%10||escalaNotas().paso<1?1:0);}
 function conceptosNota(tenant){
   const tenantActual=typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null);
   return Object.keys(CALIFICACIONES_CONCEPTUALES_POR_TENANT[tenantActual]||{});
