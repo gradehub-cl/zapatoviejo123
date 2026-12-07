@@ -180,14 +180,22 @@ function cargarFechasCompartidas(){
 // Sugerencia para una evaluación (nota=null) o para una casilla por su nombre.
 // Solo si todavía no tiene fecha y la persona no la quitó a propósito. En un
 // ramo no coordinado, solo la de su propia sección.
+// Si ya tiene la MISMA fecha pero le falta la hora, sugiere solo la hora
+// (soloHora): la fecha que puso la persona no se toca (#1438).
 function fechaCompartida(r,cat,nombreNota,item){
-  if(!_fechasCompartidas||!r||!cat||!r.origen||!r.origen.ramoKey||item&&(item.fecha||item.fechaQuitada))return null;
+  if(!_fechasCompartidas||!r||!cat||!r.origen||!r.origen.ramoKey||item&&item.fechaQuitada)return null;
   const cat_=normFechaCompartida(cat.nombre),nota_=nombreNota==null?'':normFechaCompartida(nombreNota);
   const f=(Number.isInteger(r.seccion)&&_fechasCompartidas.get(claveFechaCompartida(r.origen.tenant,r.origen.ramoKey,cat_,nota_,r.seccion)))
     ||_fechasCompartidas.get(claveFechaCompartida(r.origen.tenant,r.origen.ramoKey,cat_,nota_));
-  return f&&f.respaldos>=3?f:null;
+  if(!f||f.respaldos<3)return null;
+  if(item&&item.fecha){
+    if(item.fecha!==f.fecha||item.hora||item.horaQuitada||!f.hora)return null;
+    return {...f,soloHora:true};
+  }
+  return f;
 }
 function textoFechaCompartida(f){
+  if(f.soloHora)return `${f.respaldos} compañeros la tienen a las ${f.hora}`;
   const d=formatEventDate(f.fecha);
   return `${f.respaldos} compañeros la tienen el ${d.dow} ${d.day} ${d.mon}${f.hora?`, ${f.hora}`:''}`;
 }
@@ -197,21 +205,25 @@ function sugerenciaFechaHTML(idBase,f){
   if(!f)return '';
   return `<p id="${idBase}-compartida" style="display:flex;align-items:center;gap:8px;margin:-6px 0 14px;font-size:0.8125rem;color:var(--fg2);line-height:1.35;">
       <span style="flex:1;min-width:0;">${esc(textoFechaCompartida(f))}</span>
-      <button type="button" onclick="usarFechaCompartida('${idBase}','${f.fecha}','${f.hora||''}')" style="flex:0 0 auto;min-height:44px;padding:0 14px;background:var(--muted);border:none;border-radius:8px;color:var(--fg);font-size:0.8125rem;font-weight:600;cursor:pointer;">Usar</button>
+      <button type="button" onclick="usarFechaCompartida('${idBase}','${f.fecha}','${f.hora||''}',${f.soloHora?'true':'false'})" style="flex:0 0 auto;min-height:44px;padding:0 14px;background:var(--muted);border:none;border-radius:8px;color:var(--fg);font-size:0.8125rem;font-weight:600;cursor:pointer;">Usar</button>
     </p>`;
 }
-function usarFechaCompartida(idBase,fecha,hora){
+// soloHora: la fecha ya es la misma y es de la persona; se llena solo la hora.
+function usarFechaCompartida(idBase,fecha,hora,soloHora){
   const f=document.getElementById(idBase+'-fecha'),h=document.getElementById(idBase+'-hora');
   if(!f)return;
-  f.value=fecha;f.dataset.compartida=fecha;sincronizarHora(idBase);
-  if(h&&hora){h.value=hora;h.dataset.compartida=hora;}
+  if(!soloHora){f.value=fecha;f.dataset.compartida=fecha;}
+  sincronizarHora(idBase);
+  if(h&&hora){h.value=hora;h.dataset.compartida=hora;h.dataset.compartidaFecha=fecha;}
   const linea=document.getElementById(idBase+'-compartida');if(linea)linea.hidden=true;
 }
 // Después de marcarFechaUsuario: si lo guardado es lo que vino de compañeros
-// (sin cambios), queda como 'consenso' y no cuenta como un voto más.
+// (sin cambios), queda como 'consenso' y no cuenta como un voto más. La hora
+// se mira aparte: puede venir sola sobre una fecha propia, pero solo si la
+// fecha sigue siendo aquella a la que corresponde.
 function marcarOrigenCompartido(item,idBase){
   const f=document.getElementById(idBase+'-fecha'),h=document.getElementById(idBase+'-hora');
-  if(!item.fecha||!f||f.dataset.compartida!==item.fecha)return;
-  item.fechaOrigen='consenso';
-  if(item.hora&&h&&h.dataset.compartida===item.hora)item.horaOrigen='consenso';
+  if(!item.fecha)return;
+  if(f&&f.dataset.compartida===item.fecha)item.fechaOrigen='consenso';
+  if(item.hora&&h&&h.dataset.compartida===item.hora&&(h.dataset.compartidaFecha||f&&f.dataset.compartida)===item.fecha)item.horaOrigen='consenso';
 }
