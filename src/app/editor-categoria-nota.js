@@ -232,7 +232,7 @@ function confirmarEliminarNota(catId,notaId){
   const n=r?.categorias.find(c=>c.id===catId)?.notas.find(x=>x.id===notaId);if(!n)return;
   const borrar=()=>{closeModal();deleteNota(catId,notaId);};
   if(n.valor==null&&!n.fecha)return borrar();
-  showConfirm(`Eliminar "${n.nombre}"`,'Se borra esta nota con su fecha. La evaluación sigue ahí.',borrar);
+  showConfirm(`¿Eliminar «${n.nombre}»?`,'Se borra esta nota con su fecha. La evaluación sigue ahí.',borrar);
 }
 function confirmEditNota(catId,notaId){
   const input=document.getElementById('m-nota-name');

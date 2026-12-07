@@ -609,7 +609,7 @@ function quitarPautaFila(i){
   if(!pautaDraft[i])return false;
   if(pautaDraft[i].tieneNotas)return quitarPautaFilaConNotas(i);
   const nombre=String(pautaDraft[i].nombre||'').trim();
-  showConfirm(nombre?`¿Quitar "${nombre}"?`:'¿Quitar esta evaluación?',
+  showConfirm(nombre?`¿Quitar «${nombre}»?`:'¿Quitar esta evaluación?',
     'Se quitará de tus ponderaciones. Puedes volver a agregarla antes de guardar.',()=>{
       limpiarErrorPauta();
       const totalAntes=pautaDraft.reduce((s,f)=>s+(Number(f.peso)||0),0);
@@ -663,7 +663,7 @@ function quitarPautaFilaConNotas(i){
   const desc=gemela
     ?`Hay otra evaluación llamada "${nombre}": sus notas quedan en esa y no se pierde ninguna.`
     :`Se ${n===1?'borra su nota':`borran sus ${n} notas`} al guardar. No se puede deshacer.`;
-  showConfirm(`¿Quitar "${nombre}"?`,desc,()=>{
+  showConfirm(`¿Quitar «${nombre}»?`,desc,()=>{
     limpiarErrorPauta();
     pautaQuitadas.push({id:fila.id,hacia:gemela?gemela.id:null});
     const totalAntes=pautaDraft.reduce((s,f)=>s+(Number(f.peso)||0),0);
