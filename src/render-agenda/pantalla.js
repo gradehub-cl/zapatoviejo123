@@ -47,7 +47,14 @@ function resumenAgendaTexto(ahora=new Date(),events=agendaEvents()){
   const porVenir=pendientesEv.filter(e=>e.estadoAgenda==='por_venir');
   const fechasPasadas=pendientesEv.filter(e=>e.estadoAgenda==='esperando_nota'||e.estadoAgenda==='requiere_revision');
   const fechasPorRevisar=fechasPasadas.filter(e=>e.estadoAgenda==='requiere_revision');
-  if(listaPendientes.length>0)return `${listaPendientes.length} pendiente${listaPendientes.length!==1?'s':''}${porVenir.length?` · ${porVenir.length} por venir`:''}`;
+  // «18 pendientes · 1 por venir» no decía qué faltaba: se separa lo que solo
+  // espera la nota, lo que no tiene fecha y lo demás (recorrecciones).
+  if(listaPendientes.length>0){
+    const cuenta=tipo=>listaPendientes.filter(p=>p.tipo===tipo).length;
+    const sinNota=cuenta('sin-nota'),sinFecha=cuenta('sin-fecha'),otros=listaPendientes.length-sinNota-sinFecha;
+    return [porVenir.length?`${porVenir.length} por venir`:'',sinNota?`${sinNota} sin nota`:'',sinFecha?`${sinFecha} sin fecha`:'',
+      otros?`${otros} pendiente${otros!==1?'s':''}`:''].filter(Boolean).join(' · ');
+  }
   if(porVenir.length===0&&fechasPasadas.length===0)return 'Todo al día';
   if(porVenir.length===0)return `${fechasPasadas.length} fecha${fechasPasadas.length!==1?'s':''} pasada${fechasPasadas.length!==1?'s':''} sin nota`;
   const prox=porVenir[0];
