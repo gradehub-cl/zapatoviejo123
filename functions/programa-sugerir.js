@@ -2,9 +2,14 @@
 const BASE='https://lsulsnswzesyekpsvlql.supabase.co';
 const PUBLICA='sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
 const MAX_BYTES=10*1024*1024,MAX_PAGINAS=20;
+// Las páginas las declara el teléfono; el tamaño real lo mide Anthropic gratis
+// antes de pagar. Un programa de 20 páginas ronda 20 a 50 mil tokens y 80 mil
+// deja a Haiku bajo su tramo de precio de 100 mil.
+const MAX_TOKENS_ENTRADA=80000;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ENDPOINTS={
   anthropic:'https://api.anthropic.com/v1/messages',
+  anthropic_contar:'https://api.anthropic.com/v1/messages/count_tokens',
   openai:'https://api.openai.com/v1/responses',
 };
 
@@ -124,15 +129,27 @@ function codificarPdf(bytes){
   for(let i=0;i<bytes.length;i+=16384)partes.push(String.fromCharCode(...bytes.subarray(i,i+16384)));
   return btoa(partes.join(''));
 }
+const cabeceras=(an,clave)=>({'Content-Type':'application/json',...(an?{'x-api-key':clave,'anthropic-version':'2023-06-01'}:{Authorization:'Bearer '+clave})});
+const mensajesAnthropic=pdf=>[{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:pdf}},
+  {type:'text',text:'Extrae cómo se calcula la nota final de este curso.'}]}];
+// Contar tokens no se cobra. Si no se puede medir, no se lee (falla cerrado).
+async function pdfCabe(pedir,config,pdf){
+  if(config.proveedor!=='anthropic')return true;
+  const r=await pedir(ENDPOINTS.anthropic_contar,{method:'POST',headers:cabeceras(true,config.clave),
+    body:JSON.stringify({model:config.modelo,system:INSTRUCCION,messages:mensajesAnthropic(pdf)}),
+    redirect:'error',signal:AbortSignal.timeout(30000)});
+  if(!r.ok)throw Error('Conteo');
+  const n=JSON.parse(new TextDecoder().decode(await bytesLimitados(r,4096)))?.input_tokens;
+  if(!Number.isInteger(n)||n<1)throw Error('Conteo');
+  return n<=MAX_TOKENS_ENTRADA;
+}
 async function leerProveedor(pedir,proveedor,modelo,clave,pdf){
   const an=proveedor==='anthropic';
-  const headers={'Content-Type':'application/json',...(an?{'x-api-key':clave,'anthropic-version':'2023-06-01'}:{Authorization:'Bearer '+clave})};
+  const headers=cabeceras(an,clave);
   // Los modelos actuales razonan antes de responder y eso cuenta en el tope:
   // con 3000 la respuesta se cortaba y se cobraba igual.
   const body=an?{
-    model:modelo,max_tokens:16000,system:INSTRUCCION,
-    messages:[{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:pdf}},
-      {type:'text',text:'Extrae cómo se calcula la nota final de este curso.'}]}],
+    model:modelo,max_tokens:16000,system:INSTRUCCION,messages:mensajesAnthropic(pdf),
     output_config:{effort:'high',format:{type:'json_schema',schema:esquema}},
   }:{
     model:modelo,max_output_tokens:16000,store:false,instructions:INSTRUCCION,
@@ -189,7 +206,7 @@ export async function sugerirPrograma(request,env,pedir=fetch){
     const config={proveedor:env.PROGRAMAS_IA_PROVEEDOR,modelo:env.PROGRAMAS_IA_MODELO,
       respaldo:env.PROGRAMAS_IA_MODELO_RESPALDO||'',clave:env.PROGRAMAS_IA_CLAVE};
     const cupo=Number(env.PROGRAMAS_IA_CUPO_MENSUAL);
-    if(!Object.hasOwn(ENDPOINTS,config.proveedor)||!config.modelo||!config.clave||!Number.isInteger(cupo)||cupo<1||cupo>1000)
+    if(!['anthropic','openai'].includes(config.proveedor)||!config.modelo||!config.clave||!Number.isInteger(cupo)||cupo<1||cupo>1000)
       return json(503,{estado:'desactivado'});
     const privado=await pedir(BASE+'/storage/v1/object/authenticated/programas/'+ruta.join('/'),{
       headers:{apikey:PUBLICA,Authorization:token[0]},redirect:'error',signal:AbortSignal.timeout(15000),
@@ -208,8 +225,17 @@ export async function sugerirPrograma(request,env,pedir=fetch){
 
     // Una reserva cubre la lectura principal y, si hace falta, una del modelo
     // de respaldo. Un error o corte nunca abre otra reserva.
+    // Antes de pagar se mide el PDF. Si no cabe o no se pudo medir, la lectura
+    // queda en revisión manual sin llamar al modelo.
+    const pdf64=codificarPdf(pdf);
+    let cabe=false;
+    try{cabe=await pdfCabe(pedir,config,pdf64);}catch{}
+    if(!cabe){
+      await rpc('programa_ia_finalizar',{p_reclamo:solicitud.reclamo,p_propuesta:null});
+      return json(422,{estado:'datos'});
+    }
     let propuesta=null;
-    try{propuesta=await leerPrograma(pedir,config,codificarPdf(pdf),archivo,datos.coordinado);}catch{}
+    try{propuesta=await leerPrograma(pedir,config,pdf64,archivo,datos.coordinado);}catch{}
     const guardar=await rpc('programa_ia_finalizar',{p_reclamo:solicitud.reclamo,p_propuesta:propuesta});
     if(!guardar.ok||await guardar.json()!==true||!propuesta)return json(502,{estado:'revision'});
     return json(200,{estado:'listo',propuesta});
