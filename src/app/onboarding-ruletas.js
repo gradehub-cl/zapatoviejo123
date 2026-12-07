@@ -166,8 +166,25 @@ function datosProfesorOnboarding(){
   const campo=id=>(document.getElementById(id)||{}).value||'';
   return {nombrePublico:campo('ob-prof-nombre'),presentacion:campo('ob-prof-presentacion'),mayorDeEdad:!!(document.getElementById('ob-prof-mayor')||{}).checked};
 }
+// En la app el año va en una fila compacta con el selector nativo: al tocarla
+// sube la rueda de iOS desde abajo. La ruleta en la página ocupaba media
+// pantalla y un deslizamiento para bajar que caía sobre ella cambiaba el año
+// sin querer (Martín, 2026-12-07). Misma interfaz que montarRuleta.
+function montarSelectorAnio(contenedor,{valores,etiqueta,inicial=null,vacio=null,alCambiar}){
+  if(!contenedor)return null;
+  contenedor.className='selector-anio';
+  contenedor.innerHTML=`<span class="selector-anio-texto" aria-hidden="true">Año de ingreso</span><select class="selector-anio-campo" aria-labelledby="${esc(etiqueta)}">`+
+    (vacio!==null?`<option value=""${inicial==null?' selected':''}>${esc(vacio)}</option>`:'')+
+    valores.map(v=>`<option value="${v}"${v===inicial?' selected':''}>${v}</option>`).join('')+'</select>';
+  const campo=contenedor.querySelector('select');
+  if(!campo)return null;
+  const valor=()=>campo.value===''?null:Number(campo.value);
+  campo.addEventListener('change',()=>{vibrar('seleccion');if(alCambiar)alCambiar(valor());});
+  const elegir=i=>{const o=campo.options[Math.max(0,Math.min(campo.options.length-1,i))];if(o&&!o.selected){o.selected=true;if(alCambiar)alCambiar(valor());}};
+  return {valor,elegir,sincronizar:()=>{}};
+}
 function montarRuletasOnboarding(){
-  ruletaGeneracion=montarRuleta(document.getElementById('ob-generacion-ruleta'),{valores:rangoAnios(2000,new Date().getFullYear()).reverse(),vacio:'Elegir año',
+  ruletaGeneracion=(enAppNativa()?montarSelectorAnio:montarRuleta)(document.getElementById('ob-generacion-ruleta'),{valores:rangoAnios(2000,new Date().getFullYear()).reverse(),vacio:'Elegir año',
     etiqueta:'ob-generacion-titulo',inicial:obGeneracion,alCambiar:v=>{obGeneracion=v;actualizarSemestreCalculado();if(document.getElementById('sem-grid')&&!document.getElementById('sem-grid').hidden)initSemGrid();checkOb();}});
 }
 
