@@ -376,9 +376,9 @@ function pintarSolicitudes(caja){
     ${invitaciones.length?seccion('Grupos',invitaciones.length,invitaciones.map(g=>`<li class="amigo-solicitud amigos-solicitud-fila" data-buscar="${esc(textoBuscableAmigos([g.nombre,g.invitado_por].join(' ')))}">
       ${avatarGrupoHTML(g.nombres)}
       <span class="amigo-texto"><b>${esc(g.nombre)}</b><small>${esc(g.invitado_por?`@${g.invitado_por} te invitó`:'Te invitaron')}</small>${g.nombres?.length?`<small>${esc(lineaGrupo(g))}</small>`:''}</span>
-      <span class="amigo-acciones"><button type="button" class="amigo-boton" data-amigos="grupo-rechazar" data-id="${esc(g.id)}" aria-label="Rechazar la invitación a ${esc(g.nombre)}">Rechazar</button>
+      <span class="amigo-acciones"><button type="button" class="amigo-boton amigo-rechazar" data-amigos="grupo-rechazar" data-id="${esc(g.id)}" aria-label="Rechazar la invitación a ${esc(g.nombre)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button type="button" class="amigo-boton principal" data-amigos="grupo-aceptar" data-id="${esc(g.id)}" aria-label="Unirme a ${esc(g.nombre)}">Unirme</button></span></li>`).join('')):''}
-    ${recibidas.length?seccion('Amigos',recibidas.length,recibidas.map(a=>persona(a,`<button type="button" class="amigo-boton" data-amigos="rechazar" data-id="${esc(a.id)}" aria-label="Rechazar a ${esc(nombreAmigo(a))}">Rechazar</button>
+    ${recibidas.length?seccion('Amigos',recibidas.length,recibidas.map(a=>persona(a,`<button type="button" class="amigo-boton amigo-rechazar" data-amigos="rechazar" data-id="${esc(a.id)}" aria-label="Rechazar a ${esc(nombreAmigo(a))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button type="button" class="amigo-boton principal" data-amigos="aceptar" data-id="${esc(a.id)}" aria-label="Aceptar a ${esc(nombreAmigo(a))}">Aceptar</button>`)).join('')):''}
     ${enviadas.length?seccion('Enviadas',0,enviadas.map(a=>persona(a,`<button type="button" class="amigo-boton" data-amigos="cancelar" data-id="${esc(a.id)}" aria-label="Cancelar la solicitud a ${esc(nombreAmigo(a))}">Cancelar</button>`)).join('')):''}
     ${total||enviadas.length?'<p class="amigos-vacio-texto amigos-sin-resultados" role="status" hidden>Nada coincide con tu búsqueda.</p>'

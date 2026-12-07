@@ -1,11 +1,19 @@
 // El cierre y Wrapped comparten esta revisión; el motor decide qué queda pendiente.
 function notaPortalValida(v){return typeof v==='number'&&Number.isFinite(v)&&v>=escalaNotas().min&&v<=escalaNotas().max;}
+// Una casilla sin nota llega del motor como «Controles pendiente 3». Se
+// muestra como en la ficha («Control 3», o el nombre propio de la casilla).
+function nombreFaltanteCierre(r,hoja){
+  const m=/^__gh_pendiente_slot__(.+)__(\d+)_*$/.exec(hoja&&hoja.id||'');
+  const cat=m&&(r.categorias||[]).find(c=>c&&c.id===m[1]);
+  if(cat&&typeof nombreCasilla==='function')return nombreCasilla(r,cat,Number(m[2]));
+  return hoja&&hoja.name||'Evaluación sin nota';
+}
 function revisionCierreSemestre(base){
   const pendientes=[];
   for(const r of base&&base.ramos||[]){
     if(notaPortalValida(r.notaOficial)||(!base.actual&&Number.isFinite(r.avgOverride)))continue;
     const {res,estructura}=calculoRamoConCompuertas(r);
-    const faltantes=res.emptyLeaves.filter(n=>n.effectiveWeight>0).map(n=>n.name||'Evaluación sin nota');
+    const faltantes=res.emptyLeaves.filter(n=>n.effectiveWeight>0).map(n=>nombreFaltanteCierre(r,n));
     // Un examen eximido que el programa reemplaza (p. ej. por la máxima nota)
     // conserva su peso, pero no tiene casillas: no es una evaluación faltante.
     for(const c of estructura.children||[]){if(c.weight>0&&!c.children.length&&!categoriaEximida(r,c))faltantes.push(c.name||'Evaluaciones sin registrar');}
