@@ -128,32 +128,63 @@ function agendaEvents(ramos){
 
 // ─── FECHAS DE COMPAÑEROS ────────────────────────────────────────────────────
 // La RPC date_consensus (supabase/date_consensus.sql) devuelve la fecha en que
-// coinciden 3 o más cuentas para una evaluación del mismo ramo. Es solo una
-// sugerencia: nunca llena ni pisa una fecha sola. Se lee una vez por sesión y
-// no se guarda en el estado: "3 compañeros" envejece.
-let _fechasCompartidas=null,_fechasCompartidasClave=null,_fechasCompartidasPromesa=null;
+// coinciden 3 o más cuentas para una evaluación del mismo ramo, del período
+// actual. Es solo una sugerencia: nunca llena ni pisa una fecha sola, y no se
+// guarda en el estado: "3 compañeros" envejece.
+// Ramos no coordinados (#1438): cada sección tiene sus fechas. Esos llegan por
+// date_consensus_secciones con su sección y solo se ofrecen a quien tiene esa
+// misma sección en el ramo; date_consensus ya no los trae.
+// Se vuelve a pedir cada 15 minutos (lo que tarda el servidor en refrescar) y,
+// si falló, al minuto: antes un error o una respuesta vacía quedaba toda la
+// sesión.
+let _fechasCompartidas=null,_fechasCompartidasClave=null,_fechasCompartidasPromesa=null,_fechasCompartidasHasta=0;
+const FECHAS_COMPARTIDAS_MS=15*60*1000,FECHAS_COMPARTIDAS_REINTENTO_MS=60*1000;
 const normFechaCompartida=s=>String(s||'').trim().toLowerCase()
   .replace(/[áéíóúüñ]/g,c=>({á:'a',é:'e',í:'i',ó:'o',ú:'u',ü:'u',ñ:'n'})[c]).replace(/\s+/g,' ');
+const claveFechaCompartida=(tenant,ramoKey,cat,nota,seccion)=>[tenant,ramoKey,cat,nota||'',Number.isInteger(seccion)?'s'+seccion:''].join('|');
+function fechaCompartidaDeFila(f){return {fecha:f.fecha,hora:HORA_RE.test(f.hora||'')?f.hora:null,respaldos:f.fecha_respaldos};}
+const filaFechaCompartidaValida=f=>f&&FECHA_RE.test(f.fecha||'')&&Number.isSafeInteger(f.fecha_respaldos);
+// ¿Toca pedirlas (nunca se pidieron, cambió la cuenta o ya pasó el plazo)?
+function fechasCompartidasVencidas(){
+  if(typeof currentUser==='undefined'||!currentUser||!S.tenant)return false;
+  return _fechasCompartidasClave!==currentUser.id+'|'+S.tenant||Date.now()>=_fechasCompartidasHasta;
+}
 function cargarFechasCompartidas(){
   if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient||!S.tenant)return Promise.resolve(false);
   const clave=currentUser.id+'|'+S.tenant;
-  if(_fechasCompartidasClave===clave)return _fechasCompartidasPromesa;
-  _fechasCompartidasClave=clave;_fechasCompartidas=null;
+  if(_fechasCompartidasClave===clave&&(_fechasCompartidasPromesa&&Date.now()<_fechasCompartidasHasta))return _fechasCompartidasPromesa;
+  // Otra cuenta o universidad: lo anterior no le sirve. Un refresco de la
+  // misma conserva lo que había mientras llega lo nuevo.
+  if(_fechasCompartidasClave!==clave)_fechasCompartidas=null;
+  _fechasCompartidasClave=clave;
+  // Mientras se pide, nadie más pide (se reemplaza al terminar).
+  _fechasCompartidasHasta=Date.now()+FECHAS_COMPARTIDAS_REINTENTO_MS;
   const tenant=S.tenant;
-  _fechasCompartidasPromesa=supabaseClient.rpc('date_consensus',{p_tenant:tenant}).then(({data,error})=>{
-    if(error||_fechasCompartidasClave!==clave||!Array.isArray(data))return false;
-    _fechasCompartidas=new Map(data.filter(f=>FECHA_RE.test(f.fecha||'')&&Number.isSafeInteger(f.fecha_respaldos))
-      .map(f=>[[tenant,f.ramo_key,f.categoria_key,f.nota_key||''].join('|'),{fecha:f.fecha,hora:HORA_RE.test(f.hora||'')?f.hora:null,respaldos:f.fecha_respaldos}]));
-    return _fechasCompartidas.size>0;
-  // Sin la función aplicada o sin red, la app sigue igual, sin sugerencias.
+  const pedir=nombre=>Promise.resolve(supabaseClient.rpc(nombre,{p_tenant:tenant})).then(r=>r||{},e=>({error:e}));
+  _fechasCompartidasPromesa=Promise.all([pedir('date_consensus'),pedir('date_consensus_secciones')]).then(([todos,secciones])=>{
+    if(_fechasCompartidasClave!==clave)return false;
+    // Sin date_consensus (sin red o sin la función) no hay nada que mostrar;
+    // se reintenta al minuto. date_consensus_secciones puede faltar si el SQL
+    // nuevo aún no está aplicado: se sigue solo con lo coordinado.
+    if(todos.error||!Array.isArray(todos.data))return false;
+    const mapa=new Map();
+    for(const f of todos.data)if(filaFechaCompartidaValida(f))mapa.set(claveFechaCompartida(tenant,f.ramo_key,f.categoria_key,f.nota_key),fechaCompartidaDeFila(f));
+    if(!secciones.error&&Array.isArray(secciones.data))for(const f of secciones.data)
+      if(filaFechaCompartidaValida(f)&&Number.isInteger(f.seccion))mapa.set(claveFechaCompartida(tenant,f.ramo_key,f.categoria_key,f.nota_key,f.seccion),fechaCompartidaDeFila(f));
+    _fechasCompartidas=mapa;
+    _fechasCompartidasHasta=Date.now()+FECHAS_COMPARTIDAS_MS;
+    return mapa.size>0;
   },()=>false);
   return _fechasCompartidasPromesa;
 }
 // Sugerencia para una evaluación (nota=null) o para una casilla por su nombre.
-// Solo si todavía no tiene fecha y la persona no la quitó a propósito.
+// Solo si todavía no tiene fecha y la persona no la quitó a propósito. En un
+// ramo no coordinado, solo la de su propia sección.
 function fechaCompartida(r,cat,nombreNota,item){
   if(!_fechasCompartidas||!r||!cat||!r.origen||!r.origen.ramoKey||item&&(item.fecha||item.fechaQuitada))return null;
-  const f=_fechasCompartidas.get([r.origen.tenant,r.origen.ramoKey,normFechaCompartida(cat.nombre),nombreNota==null?'':normFechaCompartida(nombreNota)].join('|'));
+  const cat_=normFechaCompartida(cat.nombre),nota_=nombreNota==null?'':normFechaCompartida(nombreNota);
+  const f=(Number.isInteger(r.seccion)&&_fechasCompartidas.get(claveFechaCompartida(r.origen.tenant,r.origen.ramoKey,cat_,nota_,r.seccion)))
+    ||_fechasCompartidas.get(claveFechaCompartida(r.origen.tenant,r.origen.ramoKey,cat_,nota_));
   return f&&f.respaldos>=3?f:null;
 }
 function textoFechaCompartida(f){
