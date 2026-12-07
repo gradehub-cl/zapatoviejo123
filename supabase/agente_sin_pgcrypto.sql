@@ -66,4 +66,4 @@ begin
 end $$;
 
 grant execute on function public.crear_codigo_agente() to authenticated;
-grant execute on function public.canjear_codigo_agente(text, text) to anon, authenticated;
+revoke all on function public.canjear_codigo_agente(text, text) from public, anon, authenticated;

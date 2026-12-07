@@ -92,8 +92,8 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('programas:'||uid::text,0));
   return exists(select 1 from auth.users where id=uid)
    and p_ruta ~ ('^'||uid::text||'/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$')
-   and (select count(*) from public.programas_enviados where user_id=uid and created_at>=((now() at time zone 'America/Santiago')::date::timestamp at time zone 'America/Santiago'))<5
-   and (select count(*) from storage.objects where bucket_id='programas' and split_part(name,'/',1)=uid::text and created_at>=((now() at time zone 'America/Santiago')::date::timestamp at time zone 'America/Santiago'))<5;
+   and (select count(*) from public.programas_enviados where user_id=uid and created_at>=(date_trunc('month',now() at time zone 'America/Santiago') at time zone 'America/Santiago'))<5
+   and (select count(*) from storage.objects where bucket_id='programas' and split_part(name,'/',1)=uid::text and created_at>=(date_trunc('month',now() at time zone 'America/Santiago') at time zone 'America/Santiago'))<5;
  end if;
  -- Un administrador sin segundo factor no usa el permiso de dueño para saltarlo.
  if exists(select 1 from admin.administradores a where a.user_id=uid) then return public.programas_es_admin(); end if;
@@ -136,18 +136,38 @@ begin
    if lectura is not null then return 'pendiente'; end if;
  end if;
  -- Sin coordinación verificada una sección nunca bloquea otra.
- return coalesce((select estado from public.programas_enviados
+ lectura:=(select estado from public.programas_enviados
   where tenant=p_tenant and sigla=codigo and periodo=p_periodo
     and (a.coordinado is true or seccion is not distinct from p_seccion)
     and estado in ('pendiente','publicado')
-  order by (estado='publicado') desc limit 1),'disponible');
+  order by (estado='publicado') desc limit 1);
+ if lectura is not null then return lectura; end if;
+ -- Solo se pide el PDF cuando no hay otra forma de tener las ponderaciones
+ -- (Lucas, 07-12-2026): un programa ya cargado o lo que reportaron otros
+ -- estudiantes en este semestre o los anteriores, que la app sugiere.
+ -- IF anidados: PL/pgSQL prepara cada consulta recién al ejecutarla, así una
+ -- base sin esas tablas (instalación nueva, pruebas) no falla.
+ if to_regclass('public.pautas_catalogo_registro') is not null then
+  if exists(select 1 from public.pautas_catalogo_registro r where r.tenant=p_tenant and r.clave=codigo
+    and r.periodo in ('',p_periodo) and r.definicion->>'coordinado' is distinct from 'false') then
+   return 'publicado';
+  end if;
+ end if;
+ if to_regclass('public.catalog_reports') is not null then
+  if exists(select 1 from public.catalog_reports cr where cr.tenant=p_tenant and cr.ramo_sigla=codigo
+    and cr.periodo between (split_part(p_periodo,'-',1)::int-2)::text||'-2' and p_periodo
+    and cr.user_id<>auth.uid()) then
+   return 'sugerencia';
+  end if;
+ end if;
+ return 'disponible';
 end;
 $$;
 drop function if exists public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean);
 drop function if exists public.enviar_programa(text,text,text,text,text,text,text,integer,text,integer,boolean,integer);
 create or replace function public.enviar_programa(p_tenant text,p_carrera text,p_sigla text,p_ramo text,p_periodo text,p_ramo_id text,p_ruta text,p_bytes integer,p_sha256 text,p_paginas integer,p_con_texto boolean,p_seccion integer default null,p_autoriza_ia boolean default false)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare uid uuid:=auth.uid();p public.programas_enviados%rowtype;nuevo uuid;estado_curso text;codigo text;dia date:=(now() at time zone 'America/Santiago')::date;
+declare uid uuid:=auth.uid();p public.programas_enviados%rowtype;nuevo uuid;estado_curso text;codigo text;mes timestamptz:=date_trunc('month',now() at time zone 'America/Santiago') at time zone 'America/Santiago';
 begin
  if uid is null then raise exception 'Inicia sesión' using errcode='42501'; end if;
  if not public.programas_tenant_valido(p_tenant) or p_ramo is null or char_length(btrim(p_ramo)) not between 1 and 160
@@ -174,8 +194,9 @@ begin
      and lower(ramo)=lower(btrim(p_ramo)) and sha256=p_sha256 and seccion is not distinct from p_seccion
      and estado in ('pendiente','publicado')
  )) then return jsonb_build_object('duplicado',true); end if;
- if (select count(*) from public.programas_enviados e where e.user_id=uid and e.created_at>=dia::timestamp at time zone 'America/Santiago')>=5 then
-  raise exception 'Puedes mandar hasta 5 programas al día. Intenta mañana.' using errcode='P0001';
+ -- Cinco al mes alcanzan para todos los ramos de un semestre (Lucas, 07-12-2026).
+ if (select count(*) from public.programas_enviados e where e.user_id=uid and e.created_at>=mes)>=5 then
+  raise exception 'Puedes mandar hasta 5 programas al mes.' using errcode='P0001';
  end if;
  if not exists(select 1 from storage.objects o where o.bucket_id='programas' and o.name=p_ruta and (o.metadata->>'size')::bigint=p_bytes) then raise exception 'El archivo no terminó de subir. Intenta de nuevo.'; end if;
  nuevo:=replace(split_part(p_ruta,'/',2),'.pdf','')::uuid;

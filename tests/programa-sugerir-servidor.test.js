@@ -52,6 +52,11 @@ function escenario(opciones={}){
       guardadas.push(body.p_propuesta);
       return Response.json(true);
     }
+    if(endpoint==='/v1/messages/count_tokens'){
+      assert.equal(opts.headers['x-api-key'],'clave-sintetica');
+      if(opciones.conteo==='error')return new Response('error',{status:500});
+      return Response.json({input_tokens:opciones.tokens??20000});
+    }
     if(opciones.fallar)throw Error('Corte después de enviar');
     if(endpoint==='/v1/messages'){
       const lectura=body.model==='respaldo-sintetico'?(opciones.respaldo??salida):(opciones.principal??salida);
@@ -61,7 +66,8 @@ function escenario(opciones={}){
     if(endpoint==='/v1/responses')return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(salida)}]}]});
     throw Error('Destino inesperado');
   };
-  return {pedir,llamadas,guardadas,pagadas:()=>llamadas.filter(l=>l.url.startsWith('https://api.'))};
+  return {pedir,llamadas,guardadas,pagadas:()=>llamadas.filter(l=>l.url.startsWith('https://api.')&&l.endpoint!=='/v1/messages/count_tokens'),
+    conteos:()=>llamadas.filter(l=>l.endpoint==='/v1/messages/count_tokens')};
 }
 
 (async()=>{
@@ -144,6 +150,23 @@ function escenario(opciones={}){
     await sugerirPrograma(solicitud(),env('anthropic'),prueba.pedir);
     assert.equal(prueba.pagadas().length,0,'nunca sale el PDF sin verificar: '+JSON.stringify(opciones));
   }
+  // El tamaño real se mide gratis antes de pagar: un PDF que no cabe o que no
+  // se pudo medir no llega al modelo y su lectura queda en revisión manual.
+  for(const opciones of [{tokens:80001},{conteo:'error'}]){
+    const grande=escenario(opciones);
+    const r=await sugerirPrograma(solicitud(),env('anthropic',true),grande.pedir);
+    assert.equal(r.status,422);assert.equal((await r.json()).estado,'datos');
+    assert.equal(grande.pagadas().length,0,'PDF grande no se paga: '+JSON.stringify(opciones));
+    assert.deepEqual(grande.guardadas,[null]);
+  }
+  const justo=escenario({tokens:80000});
+  assert.equal((await sugerirPrograma(solicitud(),env('anthropic'),justo.pedir)).status,200);
+  assert.equal(justo.conteos().length,1);assert.equal(justo.conteos()[0].body.model,'modelo-sintetico');
+  assert.equal(justo.conteos()[0].body.max_tokens,undefined);
+  // El conteo va después de la reserva: un ramo publicado o sin cupo no envía el PDF.
+  const sinCupo=escenario({estado:'cupo'});
+  await sugerirPrograma(solicitud(),env('anthropic'),sinCupo.pedir);
+  assert.equal(sinCupo.conteos().length,0);
   const off=escenario();
   assert.equal((await (await sugerirPrograma(solicitud(),{},off.pedir)).json()).estado,'desactivado');
   assert.equal(off.pagadas().length,0);
