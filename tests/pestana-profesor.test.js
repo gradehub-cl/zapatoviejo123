@@ -13,7 +13,9 @@ const app=leer('app.js'),html=leer('index.html'),css=leer('styles.css'),mk=leer(
 
 console.log('=== En Ajustes va la puerta, no el trabajo ===');
 chk('hay una sección de clases particulares',
-  /\['Tu cuenta','profesor','Apoyo'/.test(app));
+  /\['Tu cuenta','profesor','Ofrecer clases o material'/.test(app));
+// La hoja se llama igual que la fila de Perfil que la abre (2026-12-07).
+chk('la hoja y la fila de Perfil tienen el mismo nombre', /\['profesor','Ofrecer clases o material'\]/.test(app));
 chk('ofrece pedir autorización', /onclick="postularComoProfesor\(\)"/.test(app));
 chk('y NO arma anuncios ni muestra métricas ahí',
   !/panelProfesor[\s\S]{0,1500}renderBorradorProfesor/.test(app) &&
