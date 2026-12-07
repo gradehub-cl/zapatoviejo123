@@ -37,5 +37,7 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  const ctx={esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;')};vm.createContext(ctx);vm.runInContext(read('src/marketplace/admin-pautas.js'),ctx);
  const html=ctx.filaPautaBancoHTML({...filas[0],nombre:'<script>',variantes:[{personas:1,origen:'explicito',seccion:2,estructura:[],comentarios:['<img onerror=x>']}]},0);
  assert(!html.includes('<script>'));assert(html.includes('&lt;img'));assert(html.includes('Fuente documental no registrada'));
+ const origenes=ctx.filaPautaBancoHTML({...filas[0],variantes:['correccion','confirmacion','automatico'].map(origen=>({personas:3,origen,seccion:null,estructura:[],comentarios:[]}))},0);
+ for(const t of ['Corrección del programa','Confirmación','Automático'])assert(origenes.includes(t),'el admin distingue '+t);
  await db.close();console.log('PASS banco: reaplicación, admin+MFA, RLS, Storage privado, hash, FK y HTML');
 })().catch(e=>{console.error(e);process.exit(1)});
