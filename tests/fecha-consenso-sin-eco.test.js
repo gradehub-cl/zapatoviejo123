@@ -46,10 +46,16 @@ assert.equal(c.fecha,null);assert.notEqual(c.fechaQuitada,true,'no se quita lo q
 abrirCat(cat('ex'),'2026-12-04','10:00',45);run("confirmEditCat('ex')");
 c=cat('ex');
 assert.equal(c.fecha,'2026-12-04');assert.equal(c.fechaOrigen,'usuario','una fecha distinta cuenta como propia');
-// Y cambiar solo la hora, también.
+// Cambiar solo la hora vuelve propia la hora, pero la fecha conserva su origen (#1438).
 abrirNota(nota(),'5,5','2026-11-20','11:30');run("confirmEditNota('ct','c1')");
 n=nota();
-assert.equal(n.hora,'11:30');assert.equal(n.horaOrigen,'usuario');assert.equal(n.fechaOrigen,'usuario');
+assert.equal(n.hora,'11:30');assert.equal(n.horaOrigen,'usuario');assert.equal(n.fechaOrigen,'consenso','cambiar solo la hora no vuelve propia la fecha adoptada');
+assert.equal(run("fechaAportaRespaldo(S.ramos[0].categorias.find(c=>c.id==='ct').notas[0])"),false,'la fecha adoptada sigue sin sumar voto');
+assert.equal(run("horaAportaRespaldo(S.ramos[0].categorias.find(c=>c.id==='ct').notas[0])"),true,'la hora nueva sí');
+// Y cambiar la fecha la vuelve propia.
+abrirNota(nota(),'5,5','2026-11-21','11:30');run("confirmEditNota('ct','c1')");
+n=nota();
+assert.equal(n.fechaOrigen,'usuario');
 // Quitar la fecha deja constancia, como antes.
 abrirNota(nota(),'5,5','','');run("confirmEditNota('ct','c1')");
 n=nota();

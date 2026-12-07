@@ -141,7 +141,21 @@ const ramo=(key,cat,fecha,hora,origen='usuario',seccion)=>({id:'r',nombre:'Curso
   chk('el texto dice cuántos y cuándo',/^3 compañeros la tienen el \S+ \d+ \S+, 10:00$/.test(run('textoFechaCompartida(fechaCompartida(R,R.categorias[0],null,R.categorias[0]))')));
   chk('una casilla recibe la suya por nombre',run('fechaCompartida(R,R.categorias[1],"Control 2",R.categorias[1].notas[0])').fecha===OTRA);
   chk('nada se llenó solo',run('R.categorias[0].fecha')===null&&run('R.categorias[1].notas[0].fecha')===null);
-  chk('si ya tiene fecha, no sugiere',run(`fechaCompartida(R,R.categorias[0],null,{fecha:'${OTRA}'})`)===null);
+  chk('si ya tiene otra fecha, no sugiere',run(`fechaCompartida(R,R.categorias[0],null,{fecha:'${OTRA}'})`)===null);
+  {const s=run(`fechaCompartida(R,R.categorias[0],null,{fecha:'${FECHA}',fechaOrigen:'usuario'})`);
+   chk('misma fecha sin hora: sugiere solo la hora',s&&s.soloHora===true&&s.hora==='10:00');
+   chk('el texto habla solo de la hora',run(`textoFechaCompartida(fechaCompartida(R,R.categorias[0],null,{fecha:'${FECHA}'}))`)==='3 compañeros la tienen a las 10:00');}
+  chk('misma fecha con hora: no sugiere',run(`fechaCompartida(R,R.categorias[0],null,{fecha:'${FECHA}',hora:'11:00'})`)===null);
+  chk('misma fecha y la hora quitada a propósito: no sugiere',run(`fechaCompartida(R,R.categorias[0],null,{fecha:'${FECHA}',horaQuitada:true})`)===null);
+  chk('misma fecha pero compañeros sin hora: no sugiere',run(`fechaCompartida(R,R.categorias[1],"Control 2",{fecha:'${OTRA}'})`)===null);
+  // Usar solo la hora: la fecha propia no se toca y sigue siendo voto propio.
+  run(`var P={nombre:'Prueba 1',fecha:'${FECHA}',hora:null,fechaOrigen:'usuario',horaOrigen:null,notas:[]};
+    for(const k of ['m-ph-fecha','m-ph-hora'])delete document.getElementById(k).dataset.compartida;
+    document.getElementById('m-ph-fecha').value='${FECHA}';document.getElementById('m-ph-hora').value='';
+    usarFechaCompartida('m-ph','${FECHA}','10:00',true);
+    marcarFechaUsuarioSiCambio(P,document.getElementById('m-ph-fecha').value,document.getElementById('m-ph-hora').value);marcarOrigenCompartido(P,'m-ph');`);
+  chk('Usar solo la hora no reescribe la fecha propia',run('P.fecha')===FECHA&&run('P.fechaOrigen')==='usuario'&&run('fechaAportaRespaldo(P)')===true);
+  chk('y la hora adoptada queda como consenso (sin voto)',run('P.hora')==='10:00'&&run('P.horaOrigen')==='consenso'&&run('horaAportaRespaldo(P)')===false);
   chk('si la quitó a propósito, no sugiere',run('fechaCompartida(R,R.categorias[0],null,{fechaQuitada:true})')===null);
   chk('otro ramo no recibe nada',run(`fechaCompartida({origen:{tenant:'uc',ramoKey:'OTRO'}},R.categorias[0],null,null)`)===null);
   chk('el editor muestra el botón Usar',/Usar<\/button>/.test(run(`sugerenciaFechaHTML('m-cat',fechaCompartida(R,R.categorias[0],null,R.categorias[0]))`)));

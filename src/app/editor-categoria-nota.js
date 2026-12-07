@@ -151,7 +151,7 @@ function guardarFechasCasillas(r,cat){
       n=asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,i),peso:1,slot:i},'',null);
       cat.notas.push(n);
     }
-    marcarFechaUsuario(n,fecha,hora);marcarOrigenCompartido(n,'m-casilla-'+i);
+    marcarFechaUsuarioSiCambio(n,fecha,hora);marcarOrigenCompartido(n,'m-casilla-'+i);
   }
 }
 // Las notas que ya tenía pasan a las primeras casillas, en el orden en que se
