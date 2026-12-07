@@ -30,9 +30,39 @@ function wrappedDisponible(hoy){
 function ramosWrapped(){
   // Un ramo vacío también pertenece al cierre: no se oculta detrás del último
   // archivado ni se elimina del resumen para hacer pasar una cuenta parcial.
-  if((S.ramos||[]).length)return {ramos:S.ramos,actual:true,label:WRAPPED_PERIODO};
   const h=(S.historial||[])[0];
-  return h&&h.label===WRAPPED_PERIODO&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
+  const archivado=h&&h.label===WRAPPED_PERIODO&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
+  // Al archivar, la app ofrece armar el semestre siguiente: esos ramos nuevos
+  // (vacíos o de verano) no son el cierre de la campaña. Si el semestre de la
+  // campaña ya está archivado desde noviembre, el resumen es ese. Un archivo
+  // anterior (por error, en plena mitad de semestre) no le gana a los actuales.
+  if(archivado&&(S.ramos||[]).length&&archivadoEnCierreWrapped(h))return archivado;
+  if((S.ramos||[]).length)return {ramos:S.ramos,actual:true,label:WRAPPED_PERIODO};
+  return archivado;
+}
+const WRAPPED_ARCHIVO_DESDE=Date.UTC(2026,10,1,3); // 1-nov-2026, 00:00 en Chile
+function archivadoEnCierreWrapped(h){return Number.isFinite(h&&h.archivedAt)&&h.archivedAt>=WRAPPED_ARCHIVO_DESDE;}
+
+// Cuánto falta para cerrar, para que Inicio lo diga antes de tocar el botón
+// y la ficha avise cuando la última nota completa el semestre. null fuera de
+// la ventana o sin ramos.
+function estadoCierreWrapped(){
+  const base=wrappedDisponible()&&ramosWrapped();
+  if(!base)return null;
+  const c=cierreWrapped(base);
+  return {listo:c.listo,pendientes:c.pendientes,actual:base.actual,label:base.label};
+}
+// Lo que dice el aviso después de guardar una nota, solo cuando esa nota
+// cambió algo del cierre. No anticipa historias ni cifras: solo que se puede
+// cerrar el semestre en Inicio.
+function avisoCierreTrasNota(antes){
+  if(!antes||antes.listo||!antes.actual)return '';
+  const ahora=estadoCierreWrapped();
+  if(!ahora||!ahora.actual)return '';
+  if(ahora.listo)return 'Ya están todas tus notas. Cierra tu semestre en Inicio.';
+  const n=ahora.pendientes.length;
+  if(n<antes.pendientes.length)return `Ramo completo. Para cerrar el semestre, faltan notas en ${n===1?ahora.pendientes[0].nombre:n+' ramos'}.`;
+  return '';
 }
 
 // No calcula promedios nuevos ni modifica el estado. Casillas, eximición,

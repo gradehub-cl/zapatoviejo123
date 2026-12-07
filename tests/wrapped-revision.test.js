@@ -52,6 +52,41 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   Object.defineProperty(ids['home-wrapped'],'innerHTML',{configurable:true,get:()=>html,set:v=>{reemplazos++;html=v;}});
   run('renderWrappedHome()');assert.equal(reemplazos,0,'el reloj no reemplaza el botón enfocado');
  });
+ check('Inicio dice cuánto falta para cerrar, sin anticipar historias',()=>{
+  const parcial=ramo('parcial');parcial.categorias=[cat('Control',50,5),cat('Examen',50,null)];
+  mostrar([ramo('completo'),parcial]);run('renderWrappedHome()');
+  assert.match(ids['home-wrapped'].innerHTML,/Te falta una nota en Ramo parcial/);
+  assert.match(ids['home-wrapped'].innerHTML,/Completar notas/);
+  const otro=ramo('otro',null);
+  mostrar([otro,parcial]);run('renderWrappedHome()');
+  assert.match(ids['home-wrapped'].innerHTML,/Te faltan notas en 2 ramos/);
+  assert.doesNotMatch(ids['home-wrapped'].innerHTML,/en historias|Tu mejor nota|Ver mi semestre|Wrapped/);
+  mostrar([ramo('listo2')]);run('renderWrappedHome()');
+  assert.match(ids['home-wrapped'].innerHTML,/Tu hoja está completa/);
+  assert.match(ids['home-wrapped'].innerHTML,/Semestre terminado/);
+ });
+ check('la nota que completa el semestre avisa que se puede cerrar en Inicio',()=>{
+  const parcial=ramo('parcial');parcial.categorias=[cat('Control',50,5),cat('Examen',50,null)];
+  const otro=ramo('otro');otro.categorias=[cat('Control',50,5),cat('Examen',50,null)];
+  mostrar([parcial,otro]);
+  let antes=run('estadoCierreWrapped()');
+  parcial.categorias[1].notas=[{id:'ex',nombre:'Examen',valor:4.5,peso:1}];
+  ctx.fixture=antes;assert.equal(run('avisoCierreTrasNota(fixture)'),'Ramo completo. Para cerrar el semestre, faltan notas en Ramo otro.');
+  antes=run('estadoCierreWrapped()');
+  ctx.fixture=antes;assert.equal(run('avisoCierreTrasNota(fixture)'),'','otra nota sin cambios en el cierre no repite el aviso');
+  otro.categorias[1].notas=[{id:'ex2',nombre:'Examen',valor:3.2,peso:1}];
+  ctx.fixture=antes;assert.equal(run('avisoCierreTrasNota(fixture)'),'Ya están todas tus notas. Cierra tu semestre en Inicio.');
+  ctx.fixture=run('estadoCierreWrapped()');assert.equal(run('avisoCierreTrasNota(fixture)'),'','con todo listo no vuelve a avisar');
+ });
+ check('el semestre archivado gana a los ramos nuevos del siguiente',()=>{
+  const viejo={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,12),ramos:[ramo('archivado',5.5)]};
+  set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[viejo]});
+  assert.equal(run('ramosWrapped().actual'),false);assert.equal(run('ramosWrapped().ramos[0].id'),'archivado');
+  set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,archivedAt:Date.UTC(2026,8,15)}]});
+  assert.equal(run('ramosWrapped().actual'),true,'un archivo de septiembre no reemplaza el semestre en curso');
+  set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,label:'2026-1'}]});
+  assert.equal(run('ramosWrapped().actual'),true,'un semestre anterior no reemplaza el actual');
+ });
  check('la ventana sigue medianoche de Chile, aunque UTC cambie de día',()=>{
   assert.equal(run('wrappedDisponible(new Date("2026-12-10T02:59:59Z"))'),false);
   assert.equal(run('wrappedDisponible(new Date("2026-12-10T03:00:00Z"))'),true);
