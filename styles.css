@@ -2107,6 +2107,9 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .btn-danger{flex:1;padding:11px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:0.875rem;font-weight:700;cursor:pointer;}
 /* FOOTER */
 .app-footer{text-align:center;padding:16px;font-size:0.6875rem;color:var(--fg3);border-top:1px solid var(--border);}
+/* En la app el pie de página web sobra: Perfil ya cierra con la misma frase
+   y una app de iOS no termina Inicio con un copyright. */
+.app-nativa .app-footer{display:none;}
 /* La frase va sobre el crédito, no al lado: es lo que dice de dónde viene la app,
    y en una línea junto a "hecho en Chile" se leía como una coletilla más. */
 .app-footer-claim{display:block;font-size:0.75rem;font-weight:600;color:var(--fg2);margin-bottom:3px;letter-spacing:-.01em;}
