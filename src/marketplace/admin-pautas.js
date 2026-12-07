@@ -1,3 +1,7 @@
+// Cómo llegó cada variante (catalog_reports.origen). «Confirmación» es quien
+// mantuvo lo recibido hasta el 75% evaluado; «Corrección» es quien cambió el
+// programa del catálogo en el editor (consenso-catalogo.js, 2026-12-07).
+const ORIGEN_REPORTE_BANCO={explicito:'Explícito',automatico:'Automático',correccion:'Corrección del programa',confirmacion:'Confirmación'};
 async function abrirDocumentoPautaBanco(f){
         const nativa=typeof enAppNativa==='function'&&enAppNativa();
         const ventana=nativa?null:window.open('about:blank','_blank');if(ventana)ventana.opener=null;
@@ -21,7 +25,7 @@ function filaPautaBancoHTML(f,i){
     ${f.pauta?pautaBancoEstructuraHTML(f.pauta):'<p>Sin pauta en el catálogo.</p>'}
     <p>${esc(f.fuente||'Fuente documental no registrada')}</p>${f.documento_path?`<button type="button" data-pauta-documento="${i}">Abrir programa</button>`:''}
     ${(f.faltantes||[]).length?`<ul>${f.faltantes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</section>
-    <section><h3>Reportes · ${esc(f.periodo)}</h3>${(f.variantes||[]).length?f.variantes.map(v=>`<article><h4>${v.personas} ${v.personas===1?'persona':'personas'} · ${v.origen==='explicito'?'Explícito':'Automático'} · ${v.seccion?'Sección '+esc(v.seccion):'Sin sección'}</h4>${pautaBancoEstructuraHTML(v.estructura)}${(v.comentarios||[]).map(n=>`<p>${esc(n)}</p>`).join('')}</article>`).join(''):'<p>Sin reportes en este período.</p>'}</section>
+    <section><h3>Reportes · ${esc(f.periodo)}</h3>${(f.variantes||[]).length?f.variantes.map(v=>`<article><h4>${v.personas} ${v.personas===1?'persona':'personas'} · ${ORIGEN_REPORTE_BANCO[v.origen]||'Automático'} · ${v.seccion?'Sección '+esc(v.seccion):'Sin sección'}</h4>${pautaBancoEstructuraHTML(v.estructura)}${(v.comentarios||[]).map(n=>`<p>${esc(n)}</p>`).join('')}</article>`).join(''):'<p>Sin reportes en este período.</p>'}</section>
     <section><h3>Diferencias con el portal</h3><div data-pauta-discrepancias="${i}">Abre la ficha para consultar.</div></section>
     <form data-pauta-form="${i}"><h3>Revisión interna</h3><label>Estado<select name="estado">${['confirmada','en_disputa','sin_pauta'].map(v=>`<option value="${v}"${v===f.estado?' selected':''}>${pautaBancoEstado(v)}</option>`).join('')}</select></label>
     <label>Nota del equipo<textarea name="nota" maxlength="4000" rows="3">${esc(f.nota_interna||'')}</textarea></label>
