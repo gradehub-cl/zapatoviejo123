@@ -206,6 +206,17 @@ async function compartirWrapped(){
   if(_wrapped===estado&&estado.i===historia&&estado.archivo===archivo)descargarWrapped();
 }
 
+// Tres casos: todo listo, falta poco en un ramo, o faltan notas en varios.
+// «Revisa las ponderaciones…» no es una nota: ese ramo se nombra para revisar.
+function textoCierreWrappedHome(estado){
+  if(estado.listo)return {titulo:'Tu hoja está completa',detalle:`Ya están todas tus notas de ${String(estado.label).replace(/-/g,"\u2011")}. Tus ramos y notas se conservan.`,boton:'Semestre terminado'};
+  const p=estado.pendientes,detalle='Cuando estén todas, cierras tu semestre acá.';
+  if(p.length===1){
+    const notas=p[0].evaluaciones.filter(e=>!/^Revisa /.test(e)).length;
+    return {titulo:notas===1?`Te falta una nota en ${p[0].nombre}`:notas>1?`Te faltan ${notas} notas en ${p[0].nombre}`:`Revisa ${p[0].nombre}`,detalle,boton:'Completar notas'};
+  }
+  return {titulo:`Te faltan notas en ${p.length} ramos`,detalle,boton:'Ver qué falta'};
+}
 function renderWrappedHome(){
   clearTimeout(_wrappedVentanaTimer);
   const caja=document.getElementById('home-wrapped');
@@ -215,19 +226,24 @@ function renderWrappedHome(){
   // no terminaba. `unref` no existe en el navegador, donde todo sigue igual.
   if(_wrappedVentanaTimer&&typeof _wrappedVentanaTimer.unref==='function')_wrappedVentanaTimer.unref();
   if(_wrapped&&!_wrapped.vistaPrevia&&!contextoWrappedVigente(_wrapped))cerrarWrapped(true);
-  const base=wrappedDisponible()&&ramosWrapped();
-  if(!base){caja.style.display='none';caja.innerHTML='';if(_wrapped&&!_wrapped.vistaPrevia)cerrarWrapped(true);return;}
+  const estado=estadoCierreWrapped();
+  if(!estado){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;if(_wrapped&&!_wrapped.vistaPrevia)cerrarWrapped(true);return;}
   caja.style.display='grid';
-  // Conservar el botón y su foco mientras la ventana sigue abierta. El reloj
-  // no debe quitarlo bajo el dedo ni desconectar el foco de vuelta del modal.
-  if(caja.innerHTML)return;
+  // La tarjeta dice cuánto falta antes de tocar nada: así se sabe que hay que
+  // poner la última nota, sin anticipar qué viene después (es sorpresa).
+  const texto=textoCierreWrappedHome(estado);
+  // Conservar el botón y su foco mientras nada cambie. El reloj del minuto no
+  // debe quitarlo bajo el dedo ni desconectar el foco de vuelta del modal.
+  const clave=JSON.stringify([estado.label,texto]);
+  if(caja.innerHTML&&caja.dataset.estado===clave)return;
+  caja.dataset.estado=clave;
   caja.innerHTML=`<div class="home-wrapped-texto">
       <span class="home-wrapped-k">Cierre del semestre</span>
-      <strong>¿Ya tienes todas tus notas?</strong>
-      <small>Revisa tu semestre antes de seguir. Tus ramos y notas se conservan.</small>
-      <button id="home-wrapped-btn" type="button"><span>Semestre terminado</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      <strong>${esc(texto.titulo)}</strong>
+      <small>${esc(texto.detalle)}</small>
+      <button id="home-wrapped-btn" type="button" data-etiqueta="${esc(texto.boton)}"><span>${esc(texto.boton)}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </div>
-    <div class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i><b>${esc(base.label)}</b></div>`;
+    <div class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i><b>${esc(estado.label)}</b></div>`;
   document.getElementById('home-wrapped-btn').addEventListener('click',abrirWrapped);
 }
 
