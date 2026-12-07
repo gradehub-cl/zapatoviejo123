@@ -6799,6 +6799,10 @@ html.app-nativa .reglas-ramo footer{font-size:.8125rem;color:var(--fg2);line-hei
 .amigo-solicitud .amigo-boton.principal{background:var(--fg);color:var(--bg2);}
 .amigo-solicitud .amigo-boton::after{content:'';position:absolute;inset:-6px -2px;}
 .amigo-solicitud .amigo-acciones{gap:6px;}
+/* Rechazar es una ✕ (como en Instagram) para que el nombre de quien te agrega no se corte; Aceptar sigue con texto. */
+.amigo-solicitud .amigo-boton.amigo-rechazar{display:inline-grid;place-items:center;width:32px;padding:0;color:var(--fg2);}
+.amigo-solicitud .amigo-boton.amigo-rechazar::after{inset:-6px;}
+.amigo-solicitud .amigo-boton.amigo-rechazar .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
 .amigo-solicitud .amigo-texto b,.amigo-solicitud .amigo-texto small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal;}
 .amigo-estado{font-size:.875rem;color:var(--fg3);}
 .amigos-vacio{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:32px;padding:28px 20px;border:1px solid var(--border);border-radius:8px;background:var(--card);text-align:center;}
