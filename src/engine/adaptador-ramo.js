@@ -814,7 +814,10 @@ function gh_crearCalculoRamo(deps){
         // falta, y si con ella queda bajo el mínimo la final es la suya. Sin
         // esto, con el lab en 1,5 y 3,0 pendiente decía 4,1 y con 4,1 en todo
         // el lab quedaba en 3,8 y se reprobaba.
-        const porElOtro=externo===externoPreparado?resolver(externo,link.min):null;
+        // Sin pauta del laboratorio (o sin el ramo en la lista) su nota es una
+        // sola pendiente: la misma nota proyectada tiene que llegar sola al
+        // mínimo. Sin esto, con la cátedra cerrada en 5,8 pedía 1,0.
+        const porElOtro=notaExterna!==null?null:externo===externoPreparado?resolver(externo,link.min):link.min;
         const exigencias=[ponderado,porSuCuenta,porElOtro].filter(v=>v!==null);
         return exigencias.length?conCompuertas(Math.max(...exigencias)):conCompuertas(null);
       }
