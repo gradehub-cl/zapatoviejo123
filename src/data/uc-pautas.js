@@ -229,10 +229,19 @@ const PRESETS_UC={
       ['Interrogación 1',15],['Interrogación 2',20],['Examen',30],['Tarea 1',5],['Tarea 2',5],['Tarea 3',5],
       ['Nota de participación',16],['Talleres de Inteligencia Artificial',4],
     ]],
+    // Programa 2026-2, "Condiciones para aprobar": (15·I1+20·I2+30·E)/65 ≥ 4,0
+    // y NF ≥ 4,0; si falla alguna, la final es min(NF; 3,9). El promedio es
+    // PONDERADO por los pesos del programa (el grupo los usa), no simple.
     grupos:[{nombre:'Evaluaciones principales',evals:['Interrogación 1','Interrogación 2','Examen'],min:4.0,cap:3.9}],
-    // Sin reglas visibles: el programa solo trae la sustitución automática por
-    // inasistencia justificada y la sanción por no registrar asistencia.
-    // Ninguna de las dos es algo que el estudiante pueda usar a su favor.
+    // "Solo se puede justificar la inasistencia a una interrogación (se
+    // reemplaza por la nota del examen)". A tareas no se puede justificar.
+    ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
+      {desde:'Interrogación 1',hacia:'Examen'},{desde:'Interrogación 2',hacia:'Examen'},
+    ]},
+    reglasDelCurso:[
+      'Si justificas tu inasistencia a una interrogación, márcala en la ficha: se reemplaza por la nota del examen. Solo se puede justificar una',
+      'En interrogaciones y examen debes registrar tu asistencia: si no la registras, quedas con 1,0',
+    ],
   },
   'Principios Ecológicos y Medio Ambiente':{
     sigla:'BIO143M',
