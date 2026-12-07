@@ -54,8 +54,8 @@ sembrar();
 
 console.log('\n=== Los formateadores de presentación devuelven coma ===');
 const casos=[
-  ['nf(5.7)','5,7'],['nf(5.25,2)','5,25'],['nf(4)','4,0'],['fmt(6)','6,0'],['fmt(null)','·'],
-  ['fmtPromedio(5.66)','5,7'],['fmtPromedio(null)','·'],['nfNecesaria(3.80357)','3,9'],['nfNecesaria(null)','·'],
+  ['nf(5.7)','5,7'],['nf(5.25,2)','5,25'],['nf(4)','4,0'],['fmt(6)','6,0'],['fmt(null)','—'],
+  ['fmtPromedio(5.66)','5,7'],['fmtPromedio(null)','—'],['nfNecesaria(3.80357)','3,9'],['nfNecesaria(null)','·'],
   ['fmtNota(5.14)','5,14'],['fmtNota(5.1)','5,1'],['textoCalificacionNota({valor:5.5})','5,5'],
   ['fmtPromedioExacto(3.9499)','3,949'],['fmtPromedioGeneral(5.42)','5,4'],['fmtDiferenciaPromedio(0.04)','0,04'],
   ['textoNotaSombra(4.2)','4,2'],['simConComa((4.5).toFixed(1))','4,5'],

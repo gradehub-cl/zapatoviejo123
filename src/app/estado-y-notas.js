@@ -142,7 +142,7 @@ function nivelNota(n,yaOficial=false){
 }
 function notaAprobada(n){return nivelNota(n)==='warn'||nivelNota(n)==='good';}
 function fmtPromedioDato(n){
-  const v=notaFinalOficial(n);return v===null?'·':v.toFixed(1);
+  const v=notaFinalOficial(n);return v===null?'—':v.toFixed(1);
 }
 function fmtPromedio(n){return notaConComa(fmtPromedioDato(n));}
 // El semáforo conserva sus categorías: una nota bajo 4,0 no puede parecerse a
@@ -207,6 +207,6 @@ function luzNotaLegible(h){
 // presentación. Lo que es dato —el resumen de los widgets de iOS, que Swift lee
 // con punto, o un texto que vuelve a `Number()`— usa las variantes `…Dato`.
 function notaConComa(texto){return String(texto).replace('.',',');}
-function fmt(n){return n===null?'·':nf(n);}
+function fmt(n){return n===null?'—':nf(n);}
 function nfDato(n,dec){return n.toFixed(dec==null?1:dec);}
 function nf(n,dec){return notaConComa(nfDato(n,dec));}
