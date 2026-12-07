@@ -7565,6 +7565,16 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .topbar{flex-shrink:0;}
 .app-nativa .scroll{min-height:0;overscroll-behavior-y:contain;scroll-padding:16px;}
 .app-nativa #screen-auth,.app-nativa #screen-onboard,.app-nativa #screen-reset,.app-nativa #screen-app-error{overflow-y:auto;min-height:0;overscroll-behavior-y:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+/* Onboarding en la app: la lista de universidades o carreras llega hasta el
+   botón Continuar en vez de cortarse a un tercio de pantalla con aire vacío
+   abajo. 454 px es lo que ocupan arriba el logo, el título y el buscador, y
+   abajo los botones; en un iPhone SE baja de 240 a ~213 px y Continuar queda
+   a la vista, que antes se salía. Con el teclado abierto rige el mínimo. */
+/* El WebView de Android (Chrome) dibuja una flecha ▼ en los campos con
+   sugerencias (datalist) al enfocarlos; iOS no. Se esconde para que se vean
+   iguales: las sugerencias siguen apareciendo al escribir. */
+.app-nativa input[list]::-webkit-calendar-picker-indicator{display:none;}
+.app-nativa #tenant-grid,.app-nativa #carrera-grid{max-height:clamp(168px,calc(100dvh - 454px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),560px);}
 .app-nativa body:has(#modal.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa body:has(.confirm-overlay.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
