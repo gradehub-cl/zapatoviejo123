@@ -75,6 +75,29 @@ async function reintentarAppJs(){
   location.reload();
   return true;
 }
+// Cada script de la app termina marcando que llegó entero (fin-de-archivo.js).
+// Si uno no llegó, lo que vive ahí falla adentro con un nombre que no dice la
+// causa (errores_app, 2026-12: "Can't find variable: renderHome").
+const BUNDLES_GH=['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'];
+function bundlesMalos(){
+  try{
+    const cargados=globalThis.GH_CARGADO||{};
+    const esperados=[...document.querySelectorAll('script[src]')]
+      .map(s=>String(s.getAttribute('src')||'').split('?')[0].replace(/^\//,''))
+      .filter(n=>BUNDLES_GH.includes(n));
+    return esperados.filter(n=>!cargados[n]);
+  }catch(e){return [];}
+}
+// Recargar sin vaciar la caché del service worker devuelve la misma copia
+// mezclada o cortada: se borra antes. Una vez por pestaña y versión.
+async function limpiarCacheYRecargar(){
+  const version=versionDeLaApp();
+  try{if(sessionStorage.getItem(REINTENTO_APP_JS)===version)return false;
+      sessionStorage.setItem(REINTENTO_APP_JS,version);}catch(e){return false;}
+  try{if(typeof caches!=='undefined')for(const k of await caches.keys())await caches.delete(k);}catch(e){}
+  location.reload();
+  return true;
+}
 async function boot(){
   let recargando=false;
   try{
@@ -143,6 +166,15 @@ async function boot(){
       showAppErrorScreen('abrir_app');
       return;
     }
+    const malos=bundlesMalos();
+    if(malos.length){
+      const aviso=document.getElementById('carga-inicial-detalle');
+      if(aviso)aviso.textContent='Terminando de descargar GradeHub…';
+      if(await limpiarCacheYRecargar()){recargando=true;return;}
+      registrarErrorArranque(new Error('bundles incompletos: '+malos.join(',')),'cargar_app');
+      showAppErrorScreen('abrir_app');
+      return;
+    }
     // Llegó tras un reintento: se anota para saber cuántas veces el reintento
     // evitó el aviso, y la pestaña queda libre para reintentar otra vez.
     try{
@@ -157,7 +189,11 @@ async function boot(){
       await afterLogin();
       if(esEntradaApple(session.user,entradaApple))mostrarAvisoCuentaApple(session.user,entradaApple);
     }catch(e){
+      // Un TypeError o ReferenceError al abrir suele ser un script de otro
+      // deploy guardado en la caché (errores_app, 2026-12: notaRegistradaRamo,
+      // PRESETS_UC_POR_CARRERA). Se vacía la caché y se recarga una vez.
       registrarErrorArranque(e,'abrir_app');
+      if(e&&(e.name==='TypeError'||e.name==='ReferenceError')&&await limpiarCacheYRecargar()){recargando=true;return;}
       showAppErrorScreen('abrir_app');
     }
   }finally{
