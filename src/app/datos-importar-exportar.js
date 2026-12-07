@@ -117,5 +117,5 @@ function deshacerImport(){
 // política de privacidad promete que no quedan copias y esto lo cumple.
 //
 // Tres confirmaciones a propósito: es la única acción de la app que destruye
-// datos en el dispositivo Y en la nube a la vez. Reiniciar app, en comparación,
+// datos en el dispositivo Y en la nube a la vez. «Borrar datos de este dispositivo», en comparación,
 // conserva la nube.
