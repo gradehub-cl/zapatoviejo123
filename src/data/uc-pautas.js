@@ -551,7 +551,7 @@ const PRESETS_UC={
       ['Interrogación 2',30,{fecha:'2026-11-06'}],
       ['Examen',40], // El 11 de diciembre figura por confirmar.
     ],
-    aporta:{ramo:'Laboratorio de Termodinámica',peso:30,min:4.0},
+    aporta:{ramo:'Laboratorio de Termodinámica',sigla:'FIS0152',peso:30,min:4.0},
     // El examen reemplaza UNA interrogación justificada. Con las dos, el
     // programa exige reprobar: la segunda queda bloqueada y se sigue avisando.
     ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
@@ -578,7 +578,7 @@ const PRESETS_UC={
       ['Interrogación 2',30,{fecha:'2026-11-13'}],
       ['Examen',40,{fecha:'2026-12-01'}],
     ],
-    aporta:{ramo:'Laboratorio de Electricidad y Magnetismo',peso:30,min:4.0},
+    aporta:{ramo:'Laboratorio de Electricidad y Magnetismo',sigla:'FIS0153',peso:30,min:4.0},
     // El examen reemplaza una única interrogación justificada; con dos, el
     // programa remite a la facultad y la segunda queda bloqueada.
     ausenciasJustificadas:{maxReemplazos:1,reemplazos:[
