@@ -629,6 +629,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .auth-footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 24px;width:100%;}
 .auth-footer-links a,.auth-footer-btn{display:inline-flex;align-items:center;min-height:44px;color:var(--fg3);font-size:0.75rem;text-decoration:none;text-underline-offset:3px;}
 .auth-footer-btn{padding:0;border:0;background:none;font-family:var(--font-ui);cursor:pointer;}
+/* En la app el pie del login no manda a la web a quien ya bajó la app: quedan
+   Términos, Privacidad y la entrada de profesores. */
+.app-nativa .auth-footer-links .auth-solo-web{display:none;}
 @media(hover:hover) and (pointer:fine){.auth-footer-links a:hover,.auth-footer-btn:hover{color:var(--fg);text-decoration:underline;}}
 /* Tres cifras bajo el subtítulo del login: estudiantes, ramos, notas. Van en
    una banda suave, cada una con el número grande y la palabra chica, separadas
