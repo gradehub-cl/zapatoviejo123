@@ -128,3 +128,10 @@ el punto de entrada.
   máximo de 16000 tokens de salida, porque los modelos actuales razonan antes
   de responder. Criterio e instrucción medidos el 04-12-2026 con 20 programas
   reales: Haiku ~US$0,0035 y Sonnet ~US$0,05 por programa.
+- Protección de gasto (07-12-2026): solo un Admin con MFA dispara la lectura,
+  una por ramo y sección; las páginas las declara el teléfono, así que tras
+  reservar la función mide el PDF con `count_tokens` de Anthropic (gratis) y,
+  si pasa de 80.000 tokens o no se pudo medir, no llama al modelo y deja la
+  lectura en revisión manual. La key va en una workspace propia de la consola
+  con límite de gasto mensual, crédito prepagado sin recarga automática y la
+  variable marcada como secreta en Cloudflare.
