@@ -175,7 +175,7 @@ function abrirProgramaPdf(ramoId){
     </div></details>
     <p class="programa-pdf-error" role="alert"></p>
     <div class="programa-pdf-pie">
-      <p class="programa-pdf-privacidad" id="programa-pdf-aviso" hidden>Al subirlo, podremos enviar el PDF a un proveedor de IA solo para extraer las ponderaciones.</p>
+      <p class="programa-pdf-privacidad" id="programa-pdf-aviso" hidden>Al subirlo, podremos enviar el PDF a Anthropic (Claude) solo para extraer las ponderaciones, sin tus datos personales.</p>
       <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" aria-describedby="programa-pdf-aviso" hidden disabled>Subir programa</button></div>
     </div>
   </form>`;
