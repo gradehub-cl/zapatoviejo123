@@ -1303,6 +1303,11 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar{flex:1 1 9rem;min-width:44px;min-height:44px;padding:10px 14px;font:inherit;font-weight:600;color:var(--primary);background:var(--primary-light);border:0;border-radius:10px;cursor:pointer;}
 .pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar:focus-visible,.pauta-sugerida .pedir-seccion-fila input[type=text]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .pauta-sugerida .pedir-seccion-error{margin:.4rem 0 0;color:var(--red);font-size:.8125rem;}
+/* Dentro de la tarjeta de sugerencias la sección es un paso aparte: una línea la separa de las opciones. */
+.pauta-sugerida .pedir-seccion.pedir-seccion-sugerencia{padding-bottom:.85rem;border-bottom:1px solid var(--border);}
+/* «Ahora no» es secundario: texto, sin fondo, con área táctil de 44 pt. */
+.pauta-sugerida .pedir-seccion .pedir-seccion-ahora-no{display:block;min-height:44px;margin:.35rem 0 -.5rem -.25rem;padding:0 .25rem;font:inherit;font-size:.9375rem;color:var(--fg2);background:none;border:0;cursor:pointer;}
+.pauta-sugerida .pedir-seccion .pedir-seccion-ahora-no:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 @media(prefers-reduced-motion:reduce){
   .pauta-sugerida .pauta-sugerida-acciones button{transition:none;}
 }

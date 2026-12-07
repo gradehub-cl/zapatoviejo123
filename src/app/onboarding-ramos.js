@@ -200,7 +200,7 @@ function renderObCoursePicker(){
     const sinPauta=variantes.length&&!presetRamo(elegido,selectedTenant,selectedCarrera)
       &&variantes.some(v=>presetRamo(v.nombre,selectedTenant,selectedCarrera));
     const aviso=sinPauta
-      ? `<p class="course-picker-nota">De ${esc(variantesSiglaDe(elegido,variantes))} todavía no tenemos la pauta: sus evaluaciones las armas tú.</p>`
+      ? `<p class="course-picker-nota">De ${esc(variantesSiglaDe(elegido,variantes))} todavía no tenemos el programa: sus evaluaciones las armas tú.</p>`
       : '';
     // Pautas por sección (#1004): en un ramo no coordinado se pregunta la
     // sección acá mismo, para que entre con las evaluaciones de SU sección.
@@ -303,7 +303,10 @@ function seccionElegidaRamo(nombre,tenant,carrera,sigla){
 function avisoSinPautaSeccion(nombre,tenant,carrera,seccion,sigla){
   if(!pautasPorSeccionEnUso()||!datosRamoNoCoordinado(nombre,sigla||null,tenant))return '';
   if(pautaPresetSuficiente(evalsDePreset(definicionPresetDeSeccion(nombre,tenant,carrera,sigla||null,seccion??null))))return '';
-  return `De ${seccion!=null?'la sección '+seccion:'este ramo sin sección confirmada'} todavía no tenemos la pauta: sus evaluaciones las armas tú.`;
+  // «Programa», no «pauta»: lo oficial se llama programa (issue #1070). Sin
+  // sección se avisa que se puede poner después: no se exige al agregar.
+  return seccion!=null?`Todavía no tenemos el programa de la sección ${seccion}: sus evaluaciones las armas tú.`
+    :'Sin tu sección no sabemos qué programa te toca. Puedes agregarla después.';
 }
 // Solo en la app: lo visible nuevo no sale en la web (regla del 2026-11-13).
 // Vale para Agregar ramo y para el onboarding, que pintan el mismo selector.

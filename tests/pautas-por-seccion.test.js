@@ -28,8 +28,8 @@ assert.equal(run(`(()=>{const d={evals:[['A',100]]};return definicionDeSeccion(d
 run(`globalThis.cinco=crearRamoDesdeCatalogo('Pauta sintética por sección','SYN909',5);globalThis.cuatro=crearRamoDesdeCatalogo('Pauta sintética por sección','SYN909',4);globalThis.otra=crearRamoDesdeCatalogo('Pauta sintética por sección','SYN909',null);`);
 assert.equal(run('cinco.seccion'),5);assert.equal(run('cinco.categorias.length'),2);assert.equal(run('cinco.gates[0].min'),4);
 assert.equal(run('cuatro.creditos'),10);assert.equal(run('cuatro.categorias.length'),0);assert.equal(run('otra.categorias.length'),0);
-assert.match(run(`avisoSinPautaSeccion(cuatro.nombre,'fen','IC',4)`),/De la sección 4/);
-assert.match(run(`avisoSinPautaSeccion(otra.nombre,'fen','IC',null)`),/sin sección confirmada/);
+assert.match(run(`avisoSinPautaSeccion(cuatro.nombre,'fen','IC',4)`),/programa de la sección 4/);
+assert.match(run(`avisoSinPautaSeccion(otra.nombre,'fen','IC',null)`),/Sin tu sección no sabemos qué programa te toca/);
 assert.deepEqual(json("reglasDelPreset(cinco,'reglasDelCurso')"),['Solo sección cinco']);
 assert.deepEqual(json("reglasDelPreset(cuatro,'reglasDelCurso')"),[]);
 assert.equal(run('definicionPresetDelRamo(cuatro)'),null,'una sección sin programa no recibe reglas de otra (programaQueCalza)');
@@ -134,7 +134,7 @@ assert.match(run(`campos['m-ramo-results'].innerHTML`),/ramo-seccion-selector/,'
 ctx.document.getElementById=getPrevio;
 
 // Punto 5: un homónimo con otra sigla no recibe el aviso de sección del otro ramo.
-assert.match(run(`avisoSinPautaSeccion('Pauta sintética por sección','fen','IC',4,'SYN909')`),/De la sección 4/);
+assert.match(run(`avisoSinPautaSeccion('Pauta sintética por sección','fen','IC',4,'SYN909')`),/programa de la sección 4/);
 assert.equal(run(`avisoSinPautaSeccion('Pauta sintética por sección','fen','IC',4,'OTR111')`),'');
 // Punto 6: la sigla se compara normalizada, como en el resto de la puerta.
 assert.match(run(`selectorSeccionRamoHTML('Pauta sintética por sección','fen','IC','syn909','selector')`),/5 · Docente Cinco/);
