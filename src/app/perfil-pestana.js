@@ -24,6 +24,7 @@ const PERFIL_ICONOS={
   avisos:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   agentes:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h.01M8 13h.01M11 9h5M11 13h5M8 17h8"/>',
   sugerencias:'<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/>',
+  clave:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   datos:'<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v7c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12v7c0 1.7 3.1 3 7 3s7-1.3 7-3v-7"/>',
   profesor:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h7"/>',
   username:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
@@ -40,6 +41,9 @@ const PERFIL_ACCIONES={
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),
   sugerencias:()=>openSettings('sugerencias',{volverA:'Perfil'}),
   datos:()=>openSettings('datos',{volverA:'Perfil'}),
+  // Las cuentas con correo y contraseña la cambian acá: Ajustes la tenía y la
+  // pestaña la había dejado fuera. Las de Google o Apple no tienen contraseña.
+  clave:()=>abrirCambioClaveCuenta(),
   profesor:()=>openSettings('profesor',{volverA:'Perfil'}),
   // Como «Nombre de usuario» en Editar perfil de Instagram. Sin username todavía,
   // se elige en Amigos, que explica para qué sirve.
@@ -64,6 +68,7 @@ const PERFIL_PALABRAS={
   apariencia:'tema claro oscuro modo color acento fondo',
   avisos:'notificaciones avisos push alertas amigos grupos salas evaluaciones pruebas recordatorio',
   agentes:'chatgpt claude gemini inteligencia artificial agente conectar url',
+  clave:'contraseña clave password seguridad',
   sugerencias:'ayuda problema reportar falla comentario contactar soporte',
   datos:'exportar importar respaldo copia borrar eliminar cuenta reiniciar privacidad terminos bloqueados',
   profesor:'profesor particular clases material apoyo anuncio tutor',
@@ -98,10 +103,10 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conHorario=false,conSesion,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
-    ['Tu cuenta',[['datos','Datos y cuenta']]]
+    ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
   ];
   const semestre=[['academico','Universidad y carrera'],['calendario','Calendario']];
   if(conCanvas)semestre.push(['canvas','Canvas']);
@@ -111,6 +116,7 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conHorario=false,conSesion
   if(conHorario)herramientas.push(['horario','Subir foto de tu horario']);
   // Con username, compartir el perfil va al lado, como en Instagram.
   const cuenta=conAmigos?[['username','Username'],...(conUsername?[['compartir','Compartir perfil']]:[]),['datos','Datos y cuenta']]:[['datos','Datos y cuenta']];
+  if(conClave)cuenta.splice(cuenta.length-1,0,['clave','Cambiar contraseña']);
   if(conSesion)cuenta.push(['profesor','Ofrecer clases o material']);
   return [
     ['Tu semestre',semestre],
@@ -133,6 +139,7 @@ function renderPerfil(){
   const conSesion=typeof currentUser!=='undefined'&&!!currentUser;
   const grupos=gruposPerfil({
     soloProfesor:esCuentaProfesor(),hayRamos:S.ramos.length>0,
+    conClave:conSesion&&typeof cuentaConClave==='function'&&cuentaConClave(currentUser),
     // Donde sabemos leer la foto (UC y FEN), igual que Agregar ramo y el menú.
     conHorario:typeof HORARIO_FOTO_POR_TENANT!=='undefined'&&!!HORARIO_FOTO_POR_TENANT[S.tenant],
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
