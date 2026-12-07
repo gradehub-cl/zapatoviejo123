@@ -24,9 +24,23 @@ struct Resumen: Decodable {
         // Porcentaje del ramo que define (0–100); nil si no es fijo.
         let parte: Double?
     }
+    // La escala de la cuenta (1 a 7 casi siempre, 0 a 100 en la USM). Un resumen
+    // de una versión anterior de la app no la trae: ahí es la de 1 a 7.
+    struct Escala: Decodable {
+        let min: Double
+        let max: Double
+        let aprueba: Double
+        let paso: Double
+        static let comun = Escala(min: 1, max: 7, aprueba: 4, paso: 0.1)
+        var decimales: Int { paso < 1 ? 1 : 0 }
+        // Dónde cae una nota entre la mínima y la máxima, de 0 a 1 (para barras).
+        func fraccion(_ v: Double) -> Double { max > min ? (Swift.min(Swift.max(v, min), max) - min) / (max - min) : 0 }
+    }
     let version: Int
     let actualizado: String
     let promedio: Promedio?
+    let escala: Escala?
+    var escalaNotas: Escala { escala ?? .comun }
     // Lo que hay que hacer (#639): recorregir, sin nota o sin fecha. Lo de hoy
     // o mañana no viene: sale de `agenda`, que el widget mira con la hora real.
     struct Pendiente: Decodable {
@@ -148,6 +162,10 @@ func enlaceRamo(_ id: String) -> URL {
 // Las notas llegan de la app como dato («3.7»); en pantalla van con coma.
 enum Nota {
     static func coma(_ s: String) -> String { s.replacingOccurrences(of: ".", with: ",") }
+    // Un promedio ya oficial, como en la app: «5,3» en 1 a 7, «65» en la USM.
+    static func texto(_ v: Double, _ e: Resumen.Escala) -> String {
+        coma(String(format: "%.\(e.decimales)f", v))
+    }
 }
 
 // MARK: - Próxima clase (#641)
@@ -267,6 +285,11 @@ enum EnLaU {
         var orden: Int {
             switch estado { case .libre: return 0; case .enClase: return 1; case .llega: return 2 }
         }
+        // Dentro de cada grupo, por la hora que importa: el libre que entra antes
+        // a clases, el que sale antes de clases, el que llega antes.
+        var hora: Date {
+            switch estado { case .libre(let d): return d; case .enClase(let d, _): return d; case .llega(let d): return d }
+        }
     }
 
     // Igual que la app: clases seguidas (a 10 minutos o menos) cuentan como una.
@@ -301,7 +324,7 @@ enum EnLaU {
                 estado = .libre(proxima: sigue.inicio)
             } else { return nil }
             return Persona(id: a.id, nombre: a.nombre, inicial: a.inicial, estado: estado)
-        }.sorted { ($0.orden, $0.nombre) < ($1.orden, $1.nombre) }
+        }.sorted { ($0.orden, $0.hora, $0.nombre) < ($1.orden, $1.hora, $1.nombre) }
     }
 
     // La app manda hoy y los siete días siguientes; pasado eso, pide abrirla.
