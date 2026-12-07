@@ -7643,6 +7643,7 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .avisos-canvas h4{font-size:1rem;font-weight:500}
 .app-nativa .avisos-canvas .aviso-nuevo h4{font-weight:750}
 .app-nativa .avisos-canvas time{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.app-nativa .avisos-canvas>p{margin:.25rem 0;font-size:.8125rem;line-height:1.4;color:var(--fg2)}
 .app-nativa .avisos-canvas article p{white-space:pre-line;line-height:1.5;margin:.55rem 0}
 .app-nativa .avisos-canvas button,.app-nativa .avisos-canvas a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-right:.5rem;padding:.25rem .5rem;background:transparent;border:0;color:var(--fg);font:inherit;text-decoration:underline;cursor:pointer}
 .app-nativa #avisos-canvas-inicio>button{display:flex;width:100%;justify-content:space-between;margin:0;padding:0 .25rem;text-decoration:none;font-weight:600;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
