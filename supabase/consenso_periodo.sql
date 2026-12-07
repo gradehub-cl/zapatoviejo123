@@ -15,7 +15,7 @@ alter table public.catalog_reports alter column periodo set not null;
 alter table public.catalog_reports drop constraint if exists catalog_reports_periodo_check;
 alter table public.catalog_reports add constraint catalog_reports_periodo_check check(periodo ~ '^[0-9]{4}-[12v]$');
 alter table public.catalog_reports drop constraint if exists catalog_reports_origen_check;
-alter table public.catalog_reports add constraint catalog_reports_origen_check check(origen in ('automatico','explicito'));
+alter table public.catalog_reports add constraint catalog_reports_origen_check check(origen in ('automatico','explicito','correccion','confirmacion'));
 create index if not exists catalog_reports_periodo_idx on public.catalog_reports(tenant,periodo,ramo_sigla,seccion,user_id);
 create table if not exists public.pautas_catalogo_registro(
  tenant text not null,clave text not null,periodo text not null default '',nombre text not null,nombre_norm text not null,definicion jsonb not null,
@@ -323,7 +323,7 @@ begin
     raise exception 'La universidad del reporte no coincide con la cuenta sincronizada';
   end if;
 
-  if periodo_reporte !~ '^[0-9]{4}-[12v]$' or p_origen not in ('automatico','explicito') or p_origen is null then
+  if periodo_reporte !~ '^[0-9]{4}-[12v]$' or p_origen not in ('automatico','explicito','correccion','confirmacion') or p_origen is null then
     raise exception 'Período u origen inválido';
   end if;
   if p_seccion is not null and p_seccion not between 1 and 999 then
@@ -384,7 +384,9 @@ begin
   -- en la firma para apps viejas y no decide la identidad de la pauta.
   -- También toma reportes antiguos sin sigla por nombre, para migrarlos al
   -- identificador canónico la próxima vez que su autor los actualice.
-  if p_origen='automatico' and exists(select 1 from public.catalog_reports cr where cr.user_id=uid and cr.tenant=p_tenant and cr.periodo=periodo_reporte and cr.origen='explicito' and (cr.ramo_sigla=sigla or cr.ramo_norm=p_ramo_norm)) then return; end if;
+  -- «correccion» y «confirmacion» son aportes automáticos más (consenso-catalogo.js):
+  -- tampoco pisan un reporte explícito.
+  if p_origen<>'explicito' and exists(select 1 from public.catalog_reports cr where cr.user_id=uid and cr.tenant=p_tenant and cr.periodo=periodo_reporte and cr.origen='explicito' and (cr.ramo_sigla=sigla or cr.ramo_norm=p_ramo_norm)) then return; end if;
   update public.catalog_reports
      set ramo = p_ramo,
          ramo_norm = p_ramo_norm,
@@ -440,7 +442,9 @@ language sql stable security definer set search_path=public as $$
  from public.catalog_reports cr join usuarios u on u.user_id=cr.user_id
  where cr.tenant=p_tenant and cr.periodo=p_periodo
  and (cr.origen='explicito' or (jsonb_array_length(cr.estructura)>=2 and not exists(select 1 from jsonb_array_elements(cr.estructura) e where nullif(trim(e->>'nombre'),'') is null or coalesce((e->>'peso')::numeric,0)<=0)))
- and (cr.origen='explicito' or not exists(select 1 from registro p where p.clave=cr.ramo_sigla or p.nombre_norm=cr.ramo_norm))
+ -- En un ramo con programa cuentan el reporte explícito, la corrección hecha en
+ -- el editor y la confirmación de quien lo mantuvo hasta el 75% (2026-12-07).
+ and (cr.origen in ('explicito','correccion','confirmacion') or not exists(select 1 from registro p where p.clave=cr.ramo_sigla or p.nombre_norm=cr.ramo_norm))
  and (p_seccion is null or cr.seccion is null or cr.seccion=p_seccion)
  order by cr.user_id,coalesce(nullif(cr.ramo_sigla,''),cr.ramo_norm),cr.updated_at desc,cr.id desc
  ), ambiguos as (

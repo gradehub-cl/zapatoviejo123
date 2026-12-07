@@ -178,7 +178,7 @@ async function resolverPropuestaPauta(id,accion){
   propuestasPautaAgente=propuestasPautaAgente.filter(p=>p.id!==id);
   renderPropuestasPautaHome();
 }
-async function aportarPropuestaAlCatalogo(r){
+async function aportarPropuestaAlCatalogo(r,origen='automatico'){
   const estructura=estructuraParaConsenso(estructuraDe(r));
   const estado=estadoReporte(estructuraDe(r));
   if(!estructura.length||!estado.lista)return false;
@@ -187,7 +187,7 @@ async function aportarPropuestaAlCatalogo(r){
       p_tenant:S.tenant,p_carrera:(r.origen&&r.origen.carrera)||S.carrera,
       p_ramo:r.nombre,p_ramo_norm:ramoNormReporte(r),p_ramo_sigla:siglaReporteUC(r),
       p_estructura:estructura,p_huella:huellaEstructura(estructura),p_nota:null,
-    },{origen:'automatico'});
+    },{origen});
     if(!error&&conSeccion)r.seccionAportada=seccionReporte(r);
     return !error;
   }catch(e){return false;}
