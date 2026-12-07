@@ -134,7 +134,7 @@ function lineasPerfil(){
   if(esCuentaProfesor())return ['Cuenta de profesor'];
   const t=typeof TENANTS!=='undefined'&&TENANTS[S.tenant];
   const dos=[t?(t.short||t.mono||''):''];
-  if(Number.isFinite(S.careerSemestre))dos.push(`${S.careerSemestre}.º semestre`);
+  if(Number.isFinite(S.careerSemestre))dos.push(`${S.careerSemestre}° semestre`);
   return [S.carreraNombre||'',dos.filter(Boolean).join(' · ')].filter(Boolean);
 }
 function renderPerfil(){

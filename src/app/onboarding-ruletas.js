@@ -117,7 +117,7 @@ function actualizarSemestreCalculado(){
   if(!Number.isInteger(obGeneracion)){caja.textContent='Elige tu año de ingreso para calcular el semestre.';return;}
   const pasaMarzo=!obSemManual&&new Date().getMonth()<2;
   const frase=obVerano?`Estás en <b>${esc(nombreVeranoOnboarding())}</b>.`
-    :`${pasaMarzo?'En marzo empiezas':'Vas en'} tu <b>${selectedSem}.º semestre</b>.`;
+    :`${pasaMarzo?'En marzo empiezas':'Vas en'} tu <b>${selectedSem}° semestre</b>.`;
   caja.innerHTML=`<span>${frase}</span>`+
     (editar&&editar.hidden?'<button type="button" class="ob-sem-cambiar" onclick="mostrarSemestreManual()">Cambiar</button>':'');
   const boton=document.getElementById('ob-sem-verano');
