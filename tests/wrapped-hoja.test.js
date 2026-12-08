@@ -280,6 +280,97 @@ check('la entrada anticipada de vista previa exige el permiso de administración
   ctx.esAdministrador=()=>false;run('abrirWrappedVistaPrevia()');assert.equal(run('_wrapped'),null);
 });
 // El recado nombra el ramo con la misma clave que se usó al calificar (#1409).
+// ─── Lo nuevo va solo a la app (iOS y Android) hasta el lanzamiento ───
+// Deslizar hacia abajo, el sobre de láminas y la primera nota quedan detrás de
+// `enAppNativa()`. En la web el Wrapped sigue siendo el de siempre.
+const enApp=f=>{ctx.window.Capacitor={isNativePlatform:()=>true};try{return f();}finally{delete ctx.window.Capacitor;}};
+const historias=()=>run('slidesWrapped(extrasWrapped(datosWrapped(S.ramos),S.ramos,true),null,"2026-2")');
+const css=fs.readFileSync(raiz+'styles.css','utf8');
+check('en la web no cambia nada: sin sobre ni primera nota, con la pregunta, la semana y la pausa',()=>{
+  datos([ramo('Cálculo',[nota('c1',3.0,'2026-09-14'),nota('c2',3.4,'2026-09-15'),nota('c3',6.8,'2026-09-18'),nota('c4',6.5,'2026-11-20')]),ramo('B',[nota('b1',5,'2026-09-16')])]);
+  const web=historias();
+  assert.ok(!web.some(x=>x.tipo==='laminas'||x.k==='Tu primera nota fue un'));
+  assert.equal(web.filter(x=>x.tipo==='pregunta').length,1);
+  assert.ok(web.some(x=>x.forma==='objeto')&&web.some(x=>/Remontada/.test(JSON.stringify(x.compartible||''))),'la semana y la remontada salen las dos');
+  assert.match(run('montarWrapped.toString()'),/wrappedDeApp\(\)\?deslizarWrapped\(ov\):arrastreWrapped\(ov\)/);
+  assert.match(css,/@keyframes wrappedEntra\{from\{opacity:0;transform:translate\(var\(--entra-x,16px\),var\(--entra-y,0px\)\);\}\}/,'sin la app, entra desde el lado como antes');
+  assert.match(css,/html\.app-nativa \.wrapped\{--entra-x:0px;--entra-y:28px;\}/);
+  // Y en la app, con los mismos datos, la remontada deja fuera a la semana.
+  const app=enApp(historias);
+  assert.ok(!app.some(x=>x.forma==='objeto')&&app.some(x=>/Remontada/.test(JSON.stringify(x.compartible||''))));
+});
+check('en la app la primera nota cuenta cuántas vinieron después y reemplaza a la pregunta',()=>{
+  datos([ramo('A',[nota('a1',5.5,'2026-09-01'),nota('a2',6.5,'2026-10-01')]),ramo('B',[nota('b1',4.8,'2026-09-08'),nota('b2',5.1,'2026-10-08')])]);
+  const s=enApp(historias),primera=s.find(x=>x.k==='Tu primera nota fue un');
+  assert.match(primera.heroe,/hoja-prueba[\s\S]*a1[\s\S]*>5,5</);assert.equal(primera.sub,'Fue el 1 de septiembre. Después anotaste 3 más.');
+  assert.equal(s.filter(x=>x.tipo==='pregunta').length,0);
+  // Sin fechas no hay primera nota que contar: vuelve la pregunta.
+  datos([ramo('A',[nota('a1',5.5),nota('a2',6.5)]),ramo('B',[nota('b1',4.8),nota('b2',5.1)])]);
+  assert.equal(enApp(historias).filter(x=>x.tipo==='pregunta').length,1);
+  // Si la primera es también la mejor, la cuenta la goma.
+  datos([ramo('A',[nota('a1',6.9,'2026-09-01'),nota('a2',6.5,'2026-10-01')]),ramo('B',[nota('b1',4.8,'2026-09-08'),nota('b2',5.1,'2026-10-08')])]);
+  assert.ok(!enApp(historias).some(x=>x.k==='Tu primera nota fue un'));
+});
+check('en la app el sobre trae una lámina por ramo, sin puesto y sin celebrar un ramo reprobado',()=>{
+  datos([ramo('Zoología <b>',[nota('z1',6.8,'2026-09-01'),nota('z2',6.4,'2026-10-01')]),ramo('Álgebra',[nota('a1',3.0,'2026-09-08'),nota('a2',3.4,'2026-10-08')])]);
+  const s=enApp(historias).find(x=>x.tipo==='laminas');
+  assert.deepEqual(Array.from(s.laminas,l=>l.nombre),['Álgebra','Zoología &lt;b&gt;'],'orden de álbum: alfabético, y el nombre va escapado');
+  assert.deepEqual(Array.from(s.laminas,l=>[l.aprobado,l.estrella,l.notas]),[[false,false,2],[true,true,2]]);
+  ctx.__l=s.laminas;const [reprobada,estrella]=run('laminasWrapped(__l)').split('</li>');
+  assert.doesNotMatch(reprobada,/class="nota"|brillante|Ramo estrella/,'sin cifra grande ni brillo');
+  assert.match(reprobada,/reverso[\s\S]*Nota final<\/span><b>3,2</,'su nota va al reverso, como un dato más');
+  assert.match(estrella,/brillante[\s\S]*Nº 2 de 2[\s\S]*class="nota">6,6<[\s\S]*Ramo estrella/);
+  assert.equal((estrella.match(/Nota final/g)||[]).length,1,'cada dato va una sola vez');
+  assert.match(estrella,/Mejor nota<\/span><b>6,8<small>z1</);
+  assert.doesNotMatch(run('laminasWrapped([{...__l[0],color:"red;background:url(x)"}])'),/url\(/,'un color que no es hexadecimal no llega al estilo');
+  assert.match(run('sobreWrapped(2,"2026-2")'),/<button[^>]*aria-label="Abrir el sobre con tus 2 láminas"/);
+  assert.ok(!s.compartible,'los nombres de ramos no salen en una imagen para compartir');
+  assert.doesNotMatch(css.slice(css.indexOf('.hoja-sobre{'),css.indexOf('/* Reducir movimiento: estado final inmediato')),/gradient|var\(--(green|yellow|red)/,'sin degradados ni colores del semáforo');
+  // Con un solo ramo no hay sobre.
+  datos([ramo('A',[nota('a1',5,'2026-09-01'),nota('a2',6,'2026-10-01'),nota('a3',6,'2026-10-05'),nota('a4',6,'2026-10-09')])]);
+  assert.ok(!enApp(historias).some(x=>x.tipo==='laminas'));
+});
+check('en la app las historias se pasan deslizando y nada avanza solo',()=>enApp(()=>{
+  const nodos=new Map(),eventos=new Map(),ov=el();
+  ov.addEventListener=(tipo,fn)=>eventos.set(tipo,fn);
+  ov.querySelector=selector=>{
+    if(!nodos.has(selector))nodos.set(selector,{...el(),hidden:true,getBoundingClientRect:()=>({left:0,width:300})});
+    return nodos.get(selector);
+  };
+  ctx.document.createElement=()=>ov;ctx.document.body.children=[];
+  ctx.DOMParser=class{parseFromString(html){return {body:{textContent:html.replace(/<[^>]*>/g,'')}};}};
+  const click=(selector,dataset={})=>eventos.get('click')({target:{closest:s=>s===selector?{dataset}:null},clientX:290});
+  const boton=paso=>click('[data-paso]',{paso:String(paso)});
+  // Un deslizamiento del dedo: `dy` negativo es hacia arriba (historia siguiente).
+  const deslizar=dy=>{eventos.get('touchstart')({touches:[{clientY:400}],timeStamp:0});
+    eventos.get('touchmove')({touches:[{clientY:400+dy}],timeStamp:80});eventos.get('touchend')();};
+  const caja=ov.querySelector('.wrapped-slide');
+  run(`montarWrapped([
+    {prep:{texto:'La introducción de prueba'},titulo:'El dato de prueba',big:'6,3'},
+    {titulo:'Otra historia'}
+  ],{vistaPrevia:true})`);
+  try{
+    assert.doesNotMatch(ov.innerHTML,/wrapped-pausa/,'sin avance automático no hay qué pausar');
+    assert.equal(caja.dataset.fase,'prep');
+    // Hacia arriba avanza: primero revela, después pasa de historia.
+    deslizar(-140);assert.equal(caja.dataset.fase,'revela');assert.match(caja.innerHTML,/El dato de prueba/);
+    const reloj=ctx.setTimeout;let relojes=0;ctx.setTimeout=(...a)=>{relojes++;return reloj(...a);};
+    run('programarWrapped()');ctx.setTimeout=reloj;assert.equal(relojes,0,'revelada, la historia espera a la persona');
+    deslizar(-40);assert.match(caja.innerHTML,/El dato de prueba/,'un arrastre corto y lento no pasa');
+    click('.wrapped-slide');assert.match(caja.innerHTML,/El dato de prueba/,'un toque suelto no cambia de historia');
+    deslizar(-140);assert.match(caja.innerHTML,/Otra historia/);
+    // En la última deslizar no cierra: solo «Terminar» saca del resumen.
+    deslizar(-200);assert.ok(run('_wrapped'));assert.match(caja.innerHTML,/Otra historia/);
+    // Hacia abajo vuelve a la anterior, que repite su introducción.
+    deslizar(140);assert.equal(caja.dataset.fase,'prep');assert.match(caja.innerHTML,/La introducción de prueba/);
+    // Los botones siguen para VoiceOver y el teclado, y «Terminar» sí cierra.
+    boton(1);boton(1);assert.match(caja.innerHTML,/Otra historia/);boton(1);assert.equal(run('_wrapped.saliendo'),true);
+  }finally{
+    run('cerrarWrapped(true)');
+    ctx.document.createElement=el;delete ctx.document.body.children;delete ctx.DOMParser;
+  }
+}));
+
 (async()=>{
   const recado=async(clave,ramos,claves)=>{
     ctx.__r=ramos;ctx.__cliente={rpc:async()=>({data:[{hay_videos:true,calificaciones:1,profesor:'Profe Sintético',ramo_clave:clave,ramos:claves,archivo:'uc/x.mp4'}]}),
