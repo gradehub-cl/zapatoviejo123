@@ -7377,6 +7377,22 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-eleccion strong{font-size:.9375rem;font-weight:650;}
 .programa-pdf-eleccion small,.programa-pdf-cambiar{font-size:.8125rem;color:var(--fg2);}
 .programa-pdf-cambiar{flex:none;}
+.programa-pdf-sello .ic{width:22px;height:22px;color:var(--primary);}
+.programa-fotos{display:flex;gap:10px;margin:0 0 8px;padding:6px 2px 8px;list-style:none;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
+.programa-fotos>li{position:relative;flex:none;width:78px;height:104px;scroll-snap-align:start;}
+.programa-fotos-pagina img{display:block;width:100%;height:100%;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:var(--bg2);}
+.programa-fotos-numero{position:absolute;left:6px;bottom:6px;min-width:20px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.66);color:#fff;font:600 .75rem var(--font-ui);font-variant-numeric:tabular-nums;text-align:center;}
+.programa-fotos-quitar{position:absolute;top:-10px;right:-10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--fg);cursor:pointer;}
+.programa-fotos-quitar::before{content:"";position:absolute;inset:10px;border:1px solid var(--border2);border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18);}
+.programa-fotos-quitar .ic{position:relative;width:14px;height:14px;stroke-width:2.4;}
+.programa-fotos-quitar:focus-visible{outline:none;}
+.programa-fotos-quitar:focus-visible::before{outline:2px solid var(--primary);outline-offset:1px;}
+.programa-fotos-agregar label{position:relative;display:grid;place-items:center;align-content:center;gap:6px;width:100%;height:100%;padding:6px;border:1px dashed var(--border2);border-radius:8px;background:var(--bg2);color:var(--primary);font:600 .75rem/1.2 var(--font-ui);text-align:center;cursor:pointer;}
+.programa-fotos-agregar .ic{width:22px;height:22px;}
+.programa-fotos-agregar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.programa-fotos-agregar label:focus-within{outline:2px solid var(--primary);outline-offset:2px;}
+.programa-pdf-form[data-enviando] :is(.programa-fotos-quitar,.programa-fotos-agregar),
+.programa-pdf-form:has([data-paso="fotos"]) :is(.programa-pdf-elegir,.programa-fotos){display:none;}
 .programa-pdf-form [hidden],
 .programa-pdf-form[data-enviando] :is(.programa-pdf-elegir,[data-programa-datos],.programa-pdf-privacidad),
 .programa-pdf-form:has([data-paso="abriendo"],[data-paso="descargando"],[data-paso="leyendo"],[data-paso="comprobando"]) .programa-pdf-elegir,

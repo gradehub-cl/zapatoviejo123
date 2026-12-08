@@ -662,7 +662,7 @@ function renderRamo(){
       <div class="empty-title">${titulo}</div>
       <div class="empty-sub">${esc(sub)}</div>
       <button type="button" class="btn-primary empty-accion" onclick="openPautaManualModal()">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
-      ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa (PDF)</button>`:''}
+      ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:''}
     </div>`;
     cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
   }
