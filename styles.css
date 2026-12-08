@@ -6575,6 +6575,15 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 /* Revisión de la foto: las clases leídas de cada ramo, con Corregir al lado. */
 .horario-revision-ramo{border:1px solid var(--border);border-radius:11px;background:var(--bg2);}.horario-revision-ramo>.agent-ramo-row{border:0;background:transparent;align-items:flex-start;padding-bottom:2px;}.horario-revision-ramo .agent-ramo-check{margin-top:1px;}.horario-revision-ramo>.horario-accion{display:block;margin:0 12px 10px auto;}
 .agent-ramo-row small.horario-revision-diferencia{color:var(--fg);font-weight:600;}
+/* Lector de cualquier horario (#1443): un ramo que no está en el catálogo
+   llega con el nombre leído de la foto y se corrige ahí mismo. 16 px para que
+   iOS no acerque la pantalla al escribir; 44 pt de alto (HIG, Layout). */
+.agent-ramo-row.horario-a-mano-row{align-items:flex-start;cursor:default;}
+.horario-a-mano-row>.agent-ramo-check{margin-top:13px;}
+.horario-a-mano-row>span{flex:1;}
+.horario-a-mano-row input.horario-nombre-input[type=text]{box-sizing:border-box;width:100%;min-height:44px;margin:0 0 2px;padding:10px 12px;border:1px solid var(--border2);border-radius:9px;background:var(--card);color:var(--fg);font:600 1rem/1.25 var(--font-ui);}
+.horario-a-mano-row input.horario-nombre-input[type=text]:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.btn-cancel.horario-a-mano{display:block;width:100%;min-height:44px;margin:0 0 12px;}
 .horario-revision-bloques{list-style:none;margin:4px 0 0;padding:0;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}.horario-revision-bloques li{padding:1px 0;}
 /* Agenda «Evaluaciones | Horario» (HIG: Segmented controls), solo en la app. */
 /* Evaluaciones | Horario (Lucas, 16-11: fuera la cápsula gris tipo sistema).

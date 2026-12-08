@@ -162,14 +162,14 @@ function obCatalogMeta(r){
 // sugeridos de la malla y abre la misma importación de Inicio: ahí se revisa
 // todo antes de agregar, y un ramo que ya existe solo recibe su sección.
 function obOfreceFotoHorario(){
-  return obTipo!=='profesor'&&!!selectedTenant&&enAppNativa()&&!!HORARIO_FOTO_POR_TENANT[selectedTenant];
+  return obTipo!=='profesor'&&!!selectedTenant&&enAppNativa()&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
 }
 function obFotoHorarioHTML(){
   if(!obOfreceFotoHorario())return '';
-  const fuente=HORARIO_FOTO_POR_TENANT[selectedTenant];
+  const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
   return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" onclick="obSubirFotoHorario()">
       <strong>Sube una foto de tu horario</strong>
-      <span>Un pantallazo de ${esc(fuente.donde)} basta: leemos tus ramos y su sección, y los revisas antes de agregarlos. La imagen no sale de tu teléfono.</span>
+      <span>Un pantallazo de ${esc(fuente.donde)} basta: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. La imagen no sale de tu teléfono.</span>
     </button>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
 }

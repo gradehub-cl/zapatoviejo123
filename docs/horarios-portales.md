@@ -1,0 +1,45 @@
+# Horarios de cada portal (#1443)
+
+Cómo se ve el horario que sube un estudiante y qué lector lo lee. Lo «visto»
+salió de un pantallazo o un documento oficial; lo «supuesto» todavía no se ha
+comprobado con un pantallazo del portal y hay que confirmarlo.
+
+| U | Dónde lo ve | Forma | Lector | Estado |
+|---|---|---|---|---|
+| UC | Mi UC (Carga Académica), BuscaCursos | Grilla por módulos; la fila dice el número del módulo; `MAT1610-` y la sección abajo; tipo solo por color | `horario-ocr.js` (siglas del catálogo UC + BuscaCursos para salas) | Visto |
+| FEN | Docencia Web | Grilla con `08:00 - 09:20` por fila; `ENMEM1505/02`, `Sala:P-311`, `(CAT)`/`(AYU)` | `bloquesDeFotoHorario` | Visto |
+| UChile (otras carreras) | U-Campus | Supuesto: grilla con rango por fila, `MA1101-3`, nombre, tipo («Cátedra», «Auxiliar»), sala | Genérico | Supuesto |
+| UDD | Portal de alumnos / horarios por grupo | Grilla `MÓDULO · HORARIO · LUNES…`; la fila trae el módulo y `08:30 - 09:40`; celdas solo con el nombre, «Ayudantía X» | Genérico | Visto en los horarios de primer año de Ingeniería UDD 2026 (PDF público); el portal, supuesto |
+| UAI | Portal de alumnos | Supuesto: lista de cursos con «Sección N» y una línea por clase | Genérico | Supuesto |
+| UAndes | miUANDES (Banner) | Supuesto: calendario semanal con horas en punto a la izquierda y la hora dentro del bloque | Genérico | Supuesto |
+| UNAB | Portal de alumnos (Banner) | Supuesto: «horario detallado», un curso `Nombre - SIGLA - sección` y una tabla Tipo/Hora/Días (LU MI)/Lugar | Genérico | Supuesto |
+| UDP | Portal de alumnos | Supuesto: grilla `LUN…VIE` con la hora de inicio a la izquierda y el rango dentro de la celda | Genérico | Supuesto |
+
+## El lector genérico (`src/app/horario-generico.js`)
+
+- **Grilla**: busca la línea con tres o más días en orden. Las filas son las
+  horas a la izquierda: con rango (`08:30 - 09:40`) cada celda toma la hora de
+  su fila; con solo el inicio (`08:00`), la hora sale del rango escrito dentro
+  de la celda. Sin hora legible, el ramo se propone sin horario.
+- **Lista**: una línea con días y rango es una clase del último ramo leído
+  arriba; «Sección N» es la sección de ese ramo.
+- **Nunca** usa una tabla de módulos supuesta: las horas salen de la foto.
+- Lo que está en el catálogo de la U (por código o por un único nombre
+  parecido) entra como ese ramo, con su programa. Lo demás entra como ramo
+  escrito a mano, con el nombre leído y las tildes comunes puestas, y la
+  persona lo corrige en la revisión. Un código fuera del catálogo se guarda
+  solo si se leyó igual en dos celdas.
+- A un ramo que ya tienes solo se le completa la sección y el horario si
+  estaba vacío.
+- Solo en la app (`soloApp` en `HORARIO_FOTO_POR_TENANT`). En la app, una foto
+  de la UC o la FEN sin siglas que el lector propio reconozca también pasa por
+  el genérico antes de rendirse.
+
+## Pruebas
+
+`tests/horarios-sinteticos/pantallas.js` arma una pantalla inventada por
+formato y `leer.js` la lee con el mismo Tesseract de la app; lo leído queda en
+`tests/horarios-sinteticos/<u>.json` y lo revisa `tests/horario-generico.test.js`.
+
+**Falta**: un pantallazo de cada portal «supuesto», con datos inventados o
+tapados. Con uno, se arma su pantalla sintética parecida y se agrega al test.
