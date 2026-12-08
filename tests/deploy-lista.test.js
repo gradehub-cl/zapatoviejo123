@@ -20,7 +20,10 @@ if(!archivos.length){console.log('  SKIP sin git');process.exit(0);}
 // Los siete scripts de raíz ya no se versionan: npm test los ensambla.
 const generados=Object.keys(require('../src/orden.json'));
 chk('los bundles no se duplican como fuentes versionadas',generados.every(f=>!archivos.includes(f)));
-const dist=[...new Set([...archivos.filter(f=>!excluido(f)),...generados])];
+// Las mallas del MCP las arma bin/mallas-mcp.js en un paso propio del deploy.
+const generadosDeploy=/node bin\/mallas-mcp\.js/.test(y)?['functions/mcp/mallas-datos.js']:[];
+chk('las mallas del MCP no se versionan',generadosDeploy.every(f=>!archivos.includes(f)));
+const dist=[...new Set([...archivos.filter(f=>!excluido(f)),...generados,...generadosDeploy])];
 chk('los scripts generados existen antes del deploy',generados.every(f=>fs.existsSync(path.join(raiz,f))));
 chk('las fuentes no se publican',excluido('src/orden.json')&&excluido('src/app/estado-y-notas.js'));
 const sobran=dist.filter(f=>!app.includes(f)),faltan=app.filter(f=>!dist.includes(f));

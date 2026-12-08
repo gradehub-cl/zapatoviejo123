@@ -77,6 +77,11 @@ jobs:
       # Se excluye en vez de elegir: si mañana alguien agrega un archivo y esta
       # lista no lo menciona, se publica igual —que es el comportamiento de
       # siempre— en vez de desaparecer del sitio sin que nadie lo note.
+      # ver_malla del MCP lee las mallas como módulo: un Worker no puede
+      # evaluar data.js ni los mallas-*.js (bin/mallas-mcp.js, #1444).
+      - name: Mallas para el MCP
+        run: node bin/mallas-mcp.js
+
       - name: Armar lo que se publica
         run: |
           ASSET_VERSION="${GITHUB_SHA::7}"
@@ -100,7 +105,7 @@ jobs:
           logo.svg icon.svg icon-192.png icon-512.png og-v3.png og-calculadora.png icon-maskable-512.png
           marcas/google-calendar.svg
           .well-known/assetlinks.json .well-known/apple-app-site-association
-          functions/cuenta-programas.js functions/programa-sugerir.js functions/canvas-calendario.js functions/apple-revocar.js functions/cal/[token].js functions/mcp/[[ruta]].js functions/mcp/herramientas.js functions/ds/[[ruta]].js
+          functions/cuenta-programas.js functions/programa-sugerir.js functions/canvas-calendario.js functions/apple-revocar.js functions/cal/[token].js functions/mcp/[[ruta]].js functions/mcp/herramientas.js functions/mcp/mallas-datos.js functions/ds/[[ruta]].js
           ocr/tesseract.min.js ocr/worker.min.js ocr/tesseract-core-simd-lstm.wasm.js ocr/tesseract-core-lstm.wasm.js ocr/eng.traineddata.gz ocr/LICENSE.txt
           apple/continuar-negro.png apple/continuar-blanco.png
           pdf/pdf.min.mjs pdf/pdf.worker.min.mjs pdf/LICENSE.txt

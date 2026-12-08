@@ -131,6 +131,16 @@ export const HERRAMIENTAS = [
     args: { semestre: 'opcional: solo ese semestre, por ejemplo «2026-1»' },
   },
   {
+    // La malla de la carrera cruzada con lo aprobado y lo que cursa. Solo
+    // nombres: electivos y optativos no están en la malla, así que el avance
+    // es por ramos con nombre y no por créditos (#1444).
+    nombre: 'ver_malla',
+    titulo: 'Ver malla y avance',
+    tipo: 'lectura',
+    resumen: 'La malla de la carrera de la persona, semestre a semestre, con cada ramo marcado como aprobado, cursando, reprobado o pendiente según su historial y su semestre actual, y cuántos lleva. El avance cuenta solo ramos con nombre en la malla (no electivos ni optativos) y no reemplaza al avance oficial de la universidad. Úsala para saber qué le falta o qué viene.',
+    args: {},
+  },
+  {
     // Un agente que pasó a mano los puntos de Canvas a nota se equivocó con los
     // talleres. La fórmula es la de la calculadora pública (gh_notaDesdePuntaje);
     // va aparte porque ninguna otra herramienta pide puntos (#735).
