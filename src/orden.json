@@ -27,6 +27,7 @@
     "src/app/pautas-actualizacion.js",
     "src/app/pautas-presets-y-agregar-ramo.js",
     "src/app/horario-ocr.js",
+    "src/app/horario-generico.js",
     "src/app/horario-importar.js",
     "src/app/catalogo-identidad.js",
     "src/app/catalogo-indice.js",

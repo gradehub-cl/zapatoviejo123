@@ -154,7 +154,7 @@ function renderPerfil(){
     soloProfesor:esCuentaProfesor(),hayRamos:S.ramos.length>0,
     conClave:conSesion&&typeof cuentaConClave==='function'&&cuentaConClave(currentUser),
     // Donde sabemos leer la foto (UC y FEN), igual que Agregar ramo y el menú.
-    conHorario:typeof HORARIO_FOTO_POR_TENANT!=='undefined'&&!!HORARIO_FOTO_POR_TENANT[S.tenant],
+    conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),

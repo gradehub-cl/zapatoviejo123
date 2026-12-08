@@ -34,7 +34,7 @@ function openUserMenu(){
   if(arch)arch.style.display=S.ramos.length?'flex':'none';
   // Solo donde sabemos leer el horario; no es una herramienta de profesor.
   const horario=document.getElementById('um-horario');
-  if(horario)horario.hidden=esCuentaProfesor()||!HORARIO_FOTO_POR_TENANT[S.tenant];
+  if(horario)horario.hidden=esCuentaProfesor()||!fuenteHorarioFoto();
   // Cargar el historial desde la ficha: solo donde hay lector (hoy, la UC).
   const ficha=document.getElementById('um-ficha');
   if(ficha)ficha.hidden=!avanceCurricularDisponible();

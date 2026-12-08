@@ -58,7 +58,9 @@ chk('sin Canvas no se ofrece traer notas', !herr({ conHorario: true, conFicha: t
 // lector para esa universidad. Antes decían «solo UC» y FEN quedaba fuera (2026-11-22).
 for (const f of ['perfil-pestana.js', 'herramientas-inicio.js']) {
   const s = fs.readFileSync(raiz + 'src/app/' + f, 'utf8');
-  chk(f + ': el horario se decide con HORARIO_FOTO_POR_TENANT', s.includes('conHorario:typeof HORARIO_FOTO_POR_TENANT!==\'undefined\'&&!!HORARIO_FOTO_POR_TENANT[S.tenant]') && !/tenant==='uc'/.test(s));
+  // Desde #1443 la pregunta pasa por fuenteHorarioFoto(), que además deja lo
+  // nuevo (cualquier universidad) solo en la app.
+  chk(f + ': el horario se decide con fuenteHorarioFoto', s.includes('conHorario:typeof fuenteHorarioFoto===\'function\'&&!!fuenteHorarioFoto()') && !/tenant==='uc'/.test(s));
 }
 const creditos = fs.readFileSync(raiz + 'src/data/creditos.js', 'utf8');
 chk('FEN tiene lector de horario', /HORARIO_FOTO_POR_TENANT=\{[^;]*\bfen:\{/.test(creditos));
