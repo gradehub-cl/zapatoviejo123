@@ -2,7 +2,8 @@
 // personas de la MISMA sección (o del mismo profe) que el estudiante dieron la
 // misma distribución y son al menos el 60% de quienes reportaron esa sección.
 // Con 1 o 2, de otra sección, o sin sección, se siguen ofreciendo como
-// sugerencia. Decisión de Martín, 2026-11-28. Ramos y pautas sintéticos.
+// sugerencia. Decisión de Martín, 2026-11-28; Lucas confirmó el 2026-12-08 que
+// la pauta del profe se comparte entre sus secciones. Ramos y pautas sintéticos.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');

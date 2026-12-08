@@ -157,9 +157,19 @@ function evidenciaCoordinacionDe(r){
 // (sin sección ni profe) para no dejar a nadie sin sugerencia.
 async function leerFilasDistribucion(ctx){
   const args={p_tenant:ctx.tenant,p_periodo:ctx.periodo,p_ramo_key:ctx.clave,p_seccion:ctx.seccion};
+  // p_periodo_mio: con qué semestre se decide quién es tu profe al leer otro
+  // semestre. Si el servidor aún no lo conoce, se pide sin él y ninguna fila
+  // es «tuya»: la sección de otro semestre no dice nada de tu curso.
+  const otroSemestre=!!ctx.periodoMio&&ctx.periodoMio!==ctx.periodo;
+  if(otroSemestre){
+    try{
+      const {data,error}=await supabaseClient.rpc('pautas_sugeridas',{...args,p_periodo_mio:ctx.periodoMio});
+      if(!error&&Array.isArray(data))return {filas:data,completas:true};
+    }catch(e){}
+  }
   try{
     const {data,error}=await supabaseClient.rpc('pautas_sugeridas',args);
-    if(!error&&Array.isArray(data))return {filas:data,completas:true};
+    if(!error&&Array.isArray(data))return {filas:otroSemestre?data.map(f=>({...f,mio:false})):data,completas:true};
   }catch(e){}
   try{
     const {data,error}=await supabaseClient.rpc('pauta_sugerida',args);

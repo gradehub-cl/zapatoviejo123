@@ -20,7 +20,8 @@ function copiarPautaSugerida(d){
 // opcional: sin él, la pauta es reportada, como siempre.
 function copiarFuenteSugerida(a){
   if(a?.fuente==='catalogo'||a?.fuente==='seccion'||a?.fuente==='profe')return {fuente:a.fuente};
-  if(a?.fuente==='anterior'&&/^\d{4}-[12v]$/.test(a.periodoReportado||''))return {fuente:'anterior',periodoReportado:a.periodoReportado};
+  if(a?.fuente==='anterior'&&/^\d{4}-[12v]$/.test(a.periodoReportado||''))
+    return {fuente:'anterior',periodoReportado:a.periodoReportado,...(a.deTuProfe===true?{deTuProfe:true}:{})};
   const secciones=Array.isArray(a?.secciones)?a.secciones.filter(n=>Number.isInteger(n)&&n>=1&&n<=999).slice(0,20):[];
   return a?.fuente==='programa'&&secciones.length?{fuente:'programa',secciones}:{};
 }
@@ -28,7 +29,8 @@ function textoReferenciaSugerida(o){
   if(o?.fuente==='catalogo')return 'Ponderaciones publicadas para este ramo; pueden no ser las de tu sección';
   if(o?.fuente==='programa')return `Programa oficial de la${o.secciones.length>1?'s secciones':' sección'} ${listaY(o.secciones.map(String))}`;
   if(o?.fuente==='seccion'||o?.fuente==='profe')return `Ponderaciones según ${o.respaldos} estudiantes de tu ${o.fuente==='profe'?'profe':'sección'}`;
-  if(o?.fuente==='anterior'&&o.periodoReportado)return `Reportada en ${o.periodoReportado} por ${o.respaldos} estudiante${o.respaldos===1?'':'s'}, sin confirmar`;
+  if(o?.fuente==='anterior'&&o.periodoReportado)
+    return `Reportada en ${o.periodoReportado} por ${o.respaldos} estudiante${o.respaldos===1?'':'s'}${o.deTuProfe?' de tu profe':''}, sin confirmar`;
   return '';
 }
 function textoProcedenciaSugerida(a){return textoReferenciaSugerida(a)||textoPautaSugerida(a.respaldos);}
@@ -157,7 +159,14 @@ const MAX_OPCIONES_NO_COORDINADO=3;
 // agregan ramos que alguien ya reportó en el primer semestre del año anterior.
 // Se dice de qué semestre es y nunca se carga solo: el consenso y la
 // distribución automática siguen siendo solo del semestre actual.
-const SEMESTRES_ATRAS_SUGERENCIA=3;
+//
+// La pauta de un profe se comparte entre sus secciones y se guarda para otros
+// años (Lucas, 2026-12-08). Por eso, mirando atrás, va primero lo que
+// reportaron los estudiantes de tu profe de este semestre (`mio` con
+// p_periodo_mio), aunque haya un semestre más reciente con reportes de otros.
+// En un ramo no coordinado se busca aunque este semestre ya haya reportes, si
+// ninguno es de tu profe ni de tu sección. Dos años hacia atrás.
+const SEMESTRES_ATRAS_SUGERENCIA=4;
 function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   const m=/^(\d{4})-([12v])$/.exec(periodo||'');if(!m)return [];
   let y=Number(m[1]),k=m[2]==='v'?1:Number(m[2]);
@@ -168,12 +177,29 @@ function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   while(out.length<n){out.push(`${y}-${k}`);if(k===2)k=1;else{k=2;y--;}}
   return out;
 }
-async function leerFilasSemestreAnterior(ctx){
-  for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
-    const leidas=await leerFilasDistribucion({...ctx,periodo});
-    if(leidas?.filas?.length)return {...leidas,periodo};
+// Lo de semestres pasados casi no cambia: una consulta por ramo y sesión.
+const _semestresAnteriores=new Map();
+function leerFilasSemestreAnterior(ctx){
+  const clave=JSON.stringify([ctx.tenant,ctx.periodo,ctx.clave,ctx.seccion]);
+  if(!_semestresAnteriores.has(clave)){
+    const p=buscarSemestreAnterior(ctx);
+    _semestresAnteriores.set(clave,p);
+    // Un fallo no se queda guardado: se vuelve a intentar en la próxima ficha.
+    p.then(x=>{if(x===undefined)_semestresAnteriores.delete(clave);});
   }
-  return null;
+  return _semestresAnteriores.get(clave).then(x=>x||null);
+}
+async function buscarSemestreAnterior(ctx){
+  let primera=null,fallo=false;
+  for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
+    const leidas=await leerFilasDistribucion({...ctx,periodo,periodoMio:ctx.periodo});
+    if(!leidas){fallo=true;continue;}
+    if(!leidas.filas.length)continue;
+    const conPeriodo={...leidas,periodo};
+    if(leidas.filas.some(f=>f?.mio===true))return conPeriodo;
+    primera=primera||conPeriodo;
+  }
+  return primera||(fallo?undefined:null);
 }
 async function leerPautaSugerida(ctx,r,cons,salida){
   try{
@@ -187,6 +213,13 @@ async function leerPautaSugerida(ctx,r,cons,salida){
         if(salida)salida.automatica=null;
         return opcionesSemestreAnterior(anterior,ctx,r);
       }
+    }
+    // Ramo no coordinado sin reportes de tu profe ni de tu sección este
+    // semestre: lo que reportaron con tu profe en otro semestre va primero.
+    let deTuProfeAntes=[];
+    if(ramoNoCoordinado(r)&&leidas.completas&&!leidas.filas.some(f=>f?.mio===true)){
+      const anterior=await leerFilasSemestreAnterior(ctx);
+      if(anterior?.filas.some(f=>f?.mio===true))deTuProfeAntes=opcionesSemestreAnterior(anterior,ctx,r);
     }
     const dists=agruparDistribuciones([...leidas.filas,...extras],ctx.seccion);
     if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists);
@@ -214,19 +247,24 @@ async function leerPautaSugerida(ctx,r,cons,salida){
     // Hasta tres reportadas (la tuya primero) y, al final, lo publicado.
     const reportadas=opciones.filter(f=>f.tuya||f.respaldos>descartada).sort(porPrioridad).slice(0,MAX_OPCIONES_NO_COORDINADO);
     const publicadas=referencias.filter(f=>f.tuya||!descartada);
-    return [...publicadas.filter(f=>f.tuya),...reportadas,...publicadas.filter(f=>!f.tuya)]
+    const antes=deTuProfeAntes.filter(o=>!opciones.some(x=>x.huella===o.huella));
+    return [...publicadas.filter(f=>f.tuya),...antes,...reportadas,...publicadas.filter(f=>!f.tuya)]
       .slice(0,MAX_OPCIONES_NO_COORDINADO+1);
   }catch(e){return [];}
 }
-// Lo de otro semestre se ofrece como la distribución más respaldada, sin
-// sección ni profe (pueden haber cambiado) y con el semestre a la vista.
+// Lo de otro semestre se ofrece como la distribución más respaldada, con el
+// semestre a la vista. Si hay reportes de tu profe, solo esos y marcados así
+// (la sección pudo cambiar, el profe no); si no, de todos, sin sección ni profe.
 function opcionesSemestreAnterior(leidas,ctx,r){
-  const dists=agruparDistribuciones(leidas.filas,null);
+  const mias=leidas.filas.filter(f=>f?.mio===true);
+  const deTuProfe=mias.length>0;
+  const dists=agruparDistribuciones(deTuProfe?mias:leidas.filas,null);
   const opciones=dists.map(d=>{
     const o=opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
-    return o&&{...o,fuente:'anterior',periodoReportado:leidas.periodo};
+    return o&&{...o,fuente:'anterior',periodoReportado:leidas.periodo,
+      ...(deTuProfe?{deTuProfe:true,tuya:'profe'}:{})};
   }).filter(Boolean);
-  const descartada=r.pautaSugerida?.descartada||0;
+  const descartada=deTuProfe?0:r.pautaSugerida?.descartada||0;
   const max=Math.max(0,...opciones.map(f=>f.respaldos));
   return opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
 }
