@@ -6,6 +6,7 @@
 function pintarRamosPropuestos(){
   const el=document.getElementById('ramos-propuestos');
   if(!el)return;
+  if(typeof agenteInicioActivo==='function'&&agenteInicioActivo()){el.style.display='none';el.innerHTML='';renderAgenteInicio();return;}
   const propuesta=propuestasRamosAgente[0];
   const nuevos=propuesta?propuesta.ramos.filter(r=>!ramoPropuestoYaEsta(r)):[];
   if(!propuesta||!nuevos.length){el.style.display='none';el.innerHTML='';return;}
@@ -84,6 +85,9 @@ async function cargarPropuestasPautaAgente(opts){
   opts=opts||{};
   if(!currentUser||!supabaseClient)return [];
   const usuarioId=currentUser.id;
+  // Los avisos del agente se leen a la par: llegan en el mismo momento en que
+  // la persona vuelve de hablar con él. Solo en la app.
+  if(typeof cargarAvisosAgente==='function')cargarAvisosAgente().catch(()=>{});
   propuestasPautaCargando=true;
   try{
     const {data,error}=await supabaseClient.rpc('listar_propuestas_pauta_agente');
