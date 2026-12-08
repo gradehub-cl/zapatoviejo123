@@ -35,7 +35,7 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 
 | Acción en la app | Herramienta | Estado |
 |---|---|---|
-| Ver horario de clases y salas | — | ⏳ lectura (`ver_horario`): los bloques ya vienen en el estado |
+| Ver horario de clases y salas | `ver_horario` | ✅ |
 | Cargar horario de clases | — | ⏳ propuesta de horario (necesita revisión en la app) |
 | «No voy» o cambio de sala de un día | — | ⏳ propuesta |
 | Agenda: ver pendientes del día y la semana | `resumen_para_hoy`, `evaluaciones_proximas` | 🟡 solo evaluaciones con fecha |

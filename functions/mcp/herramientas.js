@@ -110,6 +110,16 @@ export const HERRAMIENTAS = [
     args: { ramo: 'nombre o sigla' },
   },
   {
+    // El horario ya viaja en el estado (bloques de cada ramo con sus cambios
+    // de un día) y ninguna herramienta lo decía: «¿dónde tengo clase?» no
+    // tenía respuesta por MCP (#1444).
+    nombre: 'ver_horario',
+    titulo: 'Ver horario de clases',
+    tipo: 'lectura',
+    resumen: 'Las clases de los próximos días con hora, sala y tipo (cátedra, ayudantía, laboratorio), en hora de Chile, con los cambios de un día ya aplicados (clase movida o cambio de sala). No incluye las clases a las que la persona marcó que no va. Dice qué ramos no tienen horario cargado. Sin notas.',
+    args: { dias: { type: 'integer', minimum: 1, maximum: 14, default: 7, description: 'Cuántos días mirar desde hoy, contando hoy.' } },
+  },
+  {
     // Un agente que pasó a mano los puntos de Canvas a nota se equivocó con los
     // talleres. La fórmula es la de la calculadora pública (gh_notaDesdePuntaje);
     // va aparte porque ninguna otra herramienta pide puntos (#735).
