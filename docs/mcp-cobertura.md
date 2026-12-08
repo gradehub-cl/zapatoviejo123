@@ -1,0 +1,69 @@
+# Qué puede hacer un agente por MCP (cobertura, #1444)
+
+Lista de lo que una persona hace en GradeHub y qué herramienta del conector
+(`functions/mcp/herramientas.js`) lo cubre. La regla no cambia: el agente lee
+todo lo del semestre, y lo que cambia datos queda como **propuesta** que la
+persona acepta en la app. Nada se aplica a ciegas ni pisa notas o pautas
+personalizadas. Lo destructivo no existe por MCP (ver `PROHIBIDO`).
+
+Estados: ✅ cubierto · 🟡 parcial · ⏳ falta (se puede hacer) · 🚫 no va por MCP, con el motivo.
+
+Actualiza esta tabla cuando agregues o quites una herramienta.
+
+## Semestre, ramos y notas
+
+| Acción en la app | Herramienta | Estado |
+|---|---|---|
+| Ver ramos, promedio, riesgo | `listar_ramos`, `estado_semestre`, `ver_ramo` | ✅ |
+| Repaso del día / próximas evaluaciones | `resumen_para_hoy`, `evaluaciones_proximas` | ✅ |
+| Simular notas, nota necesaria, puntaje a nota | `simular`, `que_necesito_para_aprobar`, `puntaje_a_nota` | ✅ |
+| Agregar ramos (desde el horario o a mano) | `proponer_ramos` | ✅ propuesta |
+| Cargar ponderaciones / programa con reglas | `proponer_pauta` (con `reglas`) | ✅ propuesta |
+| Ingresar notas (también por casilla) | `proponer_notas` | ✅ propuesta |
+| Fechas de evaluaciones | `proponer_fechas` | ✅ propuesta |
+| Décimas ganadas y faltas | `proponer_ajustes` | ✅ propuesta |
+| Ver y retirar lo propuesto | `listar_propuestas`, `retirar_propuesta` | ✅ |
+| Avisarle algo a la persona en Inicio | `dejar_aviso`, `listar_avisos`, `retirar_aviso` | ✅ |
+| Editar nombre, sigla, sección o créditos de un ramo | — | ⏳ propuesta de edición de ramo |
+| Asistencia por clase (ausencias justificadas) | `simular` con ausencias (solo cálculo) | 🟡 falta proponer ausencias reales |
+| Eximición y examen | `ver_ramo` y `que_necesito_para_aprobar` la calculan | 🟡 la regla entra con `proponer_pauta`; no hay más que proponer |
+| Recorrección (plazo para reclamar una nota) | — | ⏳ propuesta |
+| Archivar o eliminar un ramo | — | 🚫 destructivo; lo hace la persona |
+| Cerrar el semestre | — | 🚫 mueve todo al historial; lo hace la persona |
+
+## Horario, Agenda e historial
+
+| Acción en la app | Herramienta | Estado |
+|---|---|---|
+| Ver horario de clases y salas | `ver_horario` | ✅ |
+| Cargar horario de clases | — | ⏳ propuesta de horario (necesita revisión en la app) |
+| «No voy» o cambio de sala de un día | — | ⏳ propuesta |
+| Agenda: ver pendientes del día y la semana | `resumen_para_hoy`, `evaluaciones_proximas` | 🟡 solo evaluaciones con fecha |
+| Ver historial y promedio acumulado | — | ⏳ lectura (`ver_historial`) |
+| Agregar semestres anteriores | — | ⏳ propuesta |
+| Malla y avance curricular | — | ⏳ lectura |
+| Armar el próximo semestre (armador, UC) | — | 🚫 por ahora: depende de cupos en vivo y la decide la persona en pantalla |
+
+## Social, perfil y cuenta
+
+| Acción en la app | Herramienta | Estado |
+|---|---|---|
+| Amigos y grupos (ver, invitar, aceptar) | — | 🚫 involucra a otras personas: un agente no manda solicitudes a nombre de nadie |
+| Calificar profesores, encuestas, reportar | — | 🚫 se publica para otros; tiene que escribirlo la persona |
+| Apoyo y anuncios de profes | — | 🚫 comercial; no lo empuja un agente |
+| Ajustes (tema, avisos, privacidad) | — | 🚫 preferencias del dispositivo; bajo valor y riesgo de sorpresa |
+| Correo, contraseña, MFA, borrar cuenta | — | 🚫 `PROHIBIDO` |
+| Conectar o desconectar agentes | — | 🚫 se hace en Ajustes; un agente no se autoriza a sí mismo |
+| Canvas (notas, programa, calendario) | — | ⏳ en #1307 / #1308, en revisión legal; no duplicar |
+
+## Avisos del agente
+
+`dejar_aviso` deja una frase corta que sale en Inicio de la app, donde antes
+estaba la tarjeta «Hoy» (#1404). Las reglas viven en la base
+(`supabase/agente_avisos.sql`) para que ningún cliente se las salte:
+
+- 5 avisos nuevos por persona y por día (hora de Chile), sumando todos sus agentes.
+- 8 vivos a la vez como máximo; el mismo texto vivo no se repite.
+- Vencen solos: por defecto pasado mañana, máximo 14 días.
+- Sin enlaces (lo valida el conector): un aviso dice dónde mirar, no lleva a otro sitio.
+- Se borran con la cuenta y al desvincular el agente que los dejó.

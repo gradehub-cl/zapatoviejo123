@@ -8027,3 +8027,30 @@ button.amigos-cifra:active{opacity:.55;}
   .app-nativa #screen-ramo > .scroll{padding-inline:max(0px,calc((100% - 820px) / 2));}
   .app-nativa #screen-ramo > .topbar{padding-inline:max(20px,calc((100% - 820px) / 2));}
 }
+/* De tu agente (#1444): avisos del agente y propuestas por revisar, en Inicio de
+   la app, donde estaba «Hoy». Lista agrupada al estilo iOS: filas de 44 pt o más,
+   texto que envuelve, una acción por fila. El color es el de la marca y no el del
+   semáforo: un aviso no dice nada sobre si el ramo va aprobado o no. */
+.app-nativa .home-agente{margin:12px 20px 0;padding:4px 14px;border:1px solid color-mix(in srgb,var(--primary),transparent 60%);border-radius:14px;background:var(--primary-light);font-family:var(--font-ui);color:var(--fg);}
+.app-nativa .home-agente-hd{display:flex;align-items:center;gap:8px;min-height:40px;padding-top:6px;}
+.app-nativa .home-agente-hd .section-hd-title{margin:0;}
+.app-nativa .home-agente-lista{list-style:none;margin:0;padding:0;}
+.app-nativa .home-agente-lista+.home-agente-lista,.app-nativa .home-agente-lista>li+li{border-top:1px solid color-mix(in srgb,var(--primary),transparent 78%);}
+.app-nativa .home-agente-aviso{display:flex;align-items:flex-start;gap:10px;padding:10px 0 8px;}
+.app-nativa .home-agente-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--primary),transparent 84%);color:var(--primary);}
+.app-nativa .home-agente-ic .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.app-nativa .home-agente-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere;}
+.app-nativa .home-agente-txt p{margin:3px 0 0;font-size:0.9375rem;line-height:1.35;font-weight:600;color:var(--fg);}
+.app-nativa .home-agente-txt strong{font-size:0.9375rem;line-height:1.35;font-weight:600;color:var(--fg);}
+.app-nativa .home-agente-meta{font-size:0.8125rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.app-nativa .home-agente-link{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 -8px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:0.875rem;font-weight:650;cursor:pointer;}
+.app-nativa .home-agente-cerrar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px -12px 0 0;border:0;border-radius:22px;background:none;color:var(--fg2);cursor:pointer;}
+.app-nativa .home-agente-cerrar .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+.app-nativa .home-agente-revisar{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+.app-nativa .home-agente-cta{flex:none;display:inline-flex;align-items:center;gap:2px;color:var(--primary);font-size:0.875rem;font-weight:650;}
+.app-nativa .home-agente-cta .chevron-r{color:var(--primary);opacity:.8;font-size:1.0625rem;}
+.app-nativa .home-agente-link:focus-visible,.app-nativa .home-agente-cerrar:focus-visible,.app-nativa .home-agente-revisar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+@media(hover:hover){.app-nativa .home-agente-cerrar:hover{background:color-mix(in srgb,var(--fg),transparent 92%);}}
+.app-nativa .home-agente-cerrar:active{background:color-mix(in srgb,var(--fg),transparent 88%);}
+.app-nativa .home-agente-revisar:active{opacity:.7;}
+@media(prefers-reduced-motion:no-preference){.app-nativa .home-agente-revisar,.app-nativa .home-agente-cerrar{transition:opacity var(--motion-base) var(--ease-standard),background-color var(--motion-base) var(--ease-standard);}}

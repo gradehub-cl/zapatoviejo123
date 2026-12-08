@@ -43,6 +43,7 @@ function renderHome(){
   if(typeof pintarAvisosCanvas==='function')pintarAvisosCanvas('inicio');
   if(typeof pintarHerramientasInicio==="function")pintarHerramientasInicio();
   renderPropuestasPautaHome();
+  if(typeof renderAgenteInicio==='function')renderAgenteInicio();
   renderRecorreccionesHome();
   renderNotaPendienteInicio();
   renderWrappedHome();

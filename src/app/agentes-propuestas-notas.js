@@ -302,6 +302,8 @@ function ramoDePropuestaPauta(propuesta){
 function renderPropuestasPautaHome(){
   const caja=document.getElementById('home-pautas-propuestas');
   if(!caja)return;
+  // En la app las propuestas van en «De tu agente», junto con los avisos.
+  if(typeof agenteInicioActivo==='function'&&agenteInicioActivo()){caja.style.display='none';caja.innerHTML='';renderAgenteInicio();return;}
   if(!propuestasPautaAgente.length){caja.style.display='none';caja.innerHTML='';return;}
   caja.style.display='block';
   caja.innerHTML=`
