@@ -98,7 +98,7 @@ function pendientesAgenteInicio(){
     const r=ramoDePropuestaPauta(p);
     if(r)filas.push({titulo:r.nombre,detalle:textoCamposDatos(p),accion:`abrirPropuestaDatos('${esc(p.id)}')`});
   }
-  filas.push(...marcasPendientesInicio());
+  filas.push(...marcasPendientesInicio(),...clasesPendientesInicio(),...semestresPendientesInicio());
   for(const p of (typeof propuestasPautaAgente!=='undefined'?propuestasPautaAgente:[])){
     const r=ramoDePropuestaPauta(p);
     filas.push({titulo:(r&&r.nombre)||p.ramo,detalle:p.tipo==='programa'?'Programa con reglas':'Ponderaciones',accion:'abrirPropuestasPautaAgente()'});
@@ -288,7 +288,7 @@ function abrirPropuestaDatos(id){
   const fuera='notaFinal' in p.datos&&!notaPortalValida(p.datos.notaFinal);
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title">${esc(r.nombre)}</h2>
-    <p class="modal-desc">Tu agente lo sacó de ${esc(p.fuente)}. <b>Todavía no está guardado.</b></p>
+    <p class="modal-desc">Tu agente lo sacó ${esc(deFuenteAgente(p.fuente))}. <b>Todavía no está guardado.</b></p>
     <dl class="agente-datos-lista">${CAMPOS_DATOS_RAMO.filter(([k])=>k in p.datos).map(([k,t])=>`<div>
       <dt>${esc(t)}</dt>
       <dd><span${actual[k]==null||actual[k]===''?'':' class="agente-datos-antes"'}>${esc(valorDatoRamo(k,actual[k]))}</span><span aria-hidden="true">→</span><span class="sr-only">pasa a</span><b>${esc(valorDatoRamo(k,p.datos[k]))}</b></dd>
@@ -421,7 +421,7 @@ function abrirPropuestaMarca(id){
   }
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title">${esc(titulo)}</h2>
-    <p class="modal-desc"><b>${esc(r.nombre)} · ${esc(que)}</b>. Tu agente lo sacó de ${esc(p.fuente)}. Todavía no está guardado.</p>
+    <p class="modal-desc"><b>${esc(r.nombre)} · ${esc(que)}</b>. Tu agente lo sacó ${esc(deFuenteAgente(p.fuente))}. Todavía no está guardado.</p>
     ${cuerpo}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" onclick="descartarPropuestaMarca('${esc(p.id)}')">Descartar</button>
@@ -465,5 +465,188 @@ async function descartarPropuestaMarca(id){
     const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
     if(error)throw error;
     quitarPropuestaMarca(id);closeModal();renderAgenteInicio();showToast('Propuesta descartada');
+  }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
+}
+
+// ─── CAMBIO DE UNA CLASE UN DÍA ──────────────────────────────────────────────
+// Se suspendió, cambió de sala o de hora solo ese día. Se guarda con
+// `cambiarDiaHorario`, lo mismo que «Cambiar solo este día» en Horario.
+let propuestasClaseAgente={uid:null,filas:[]};
+function propuestaClaseLimpia(valor){
+  if(!valor||typeof valor!=='object'||valor.tipo!=='clase')return null;
+  const id=String(valor.id||''),ramo=String(valor.ramo||'').trim(),ramoKey=String(valor.ramo_key||'').trim(),fuente=String(valor.fuente||'').trim();
+  const c=valor.evaluaciones;
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!ramo||!ramoKey||!fuente||!c||typeof c!=='object')return null;
+  if(!fechaHorarioValida(c.fecha)||!horaHorarioValida(c.inicio))return null;
+  const hora=horaHorarioValida(c.nuevoInicio)&&horaHorarioValida(c.nuevoFin)&&c.nuevoFin>c.nuevoInicio;
+  const sala=typeof c.sala==='string'&&c.sala.trim()?c.sala.trim().slice(0,100):null;
+  const suspendida=c.suspendida===true;
+  if(suspendida===!!(sala||hora)||(!suspendida&&!sala&&!hora))return null;
+  return {id,ramo,ramoKey,fuente:fuente.slice(0,500),fecha:c.fecha,inicio:c.inicio,suspendida,sala,
+    ...(hora?{nuevoInicio:c.nuevoInicio,nuevoFin:c.nuevoFin}:{})};
+}
+function propuestasClaseVigentes(){
+  if(!currentUser||propuestasClaseAgente.uid!==currentUser.id)return [];
+  return propuestasClaseAgente.filas;
+}
+function quitarPropuestaClase(id){
+  propuestasClaseAgente={uid:propuestasClaseAgente.uid,filas:propuestasClaseAgente.filas.filter(p=>p.id!==id)};
+}
+function resolverPropuestaClase(id,accion){
+  quitarPropuestaClase(id);
+  return Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:accion})).catch(()=>{});
+}
+function bloqueDePropuestaClase(p){
+  const r=ramoDePropuestaPauta(p);
+  const b=r&&copiarHorario(r.horario).find(x=>x.dias.includes(diaDeFechaHorario(p.fecha))&&x.inicio===p.inicio);
+  return {r,b:b||null};
+}
+// Lo que se guarda en `cambios[fecha]`.
+function cambioDePropuestaClase(p,b){
+  if(p.suspendida)return {noVoy:true};
+  return {inicio:p.nuevoInicio||b.inicio,fin:p.nuevoFin||b.fin,sala:p.sala!==null?p.sala:(b.sala||'')};
+}
+function claseYaCambiada(p){
+  const {b}=bloqueDePropuestaClase(p);
+  const c=b&&b.cambios&&b.cambios[p.fecha];
+  if(!c)return false;
+  if(p.suspendida)return c.noVoy===true;
+  const quiere=cambioDePropuestaClase(p,b);
+  return !c.noVoy&&!c.fecha&&(c.inicio||b.inicio)===quiere.inicio&&(c.fin||b.fin)===quiere.fin&&(c.sala!==undefined?c.sala:(b.sala||''))===quiere.sala;
+}
+// «de el correo» → «del correo»: la fuente la escribe el agente.
+function deFuenteAgente(f){
+  const t=String(f||'').trim();
+  return /^el\s/i.test(t)?'del '+t.slice(3):'de '+t;
+}
+function fechaClaseTexto(f){
+  return typeof nombreFechaAgenda==='function'?nombreFechaAgenda(f).toLowerCase():fechaCorta(f);
+}
+function textoCambioClase(p){
+  if(p.suspendida)return 'Suspendida';
+  return [p.nuevoInicio?`${p.nuevoInicio}–${p.nuevoFin}`:'',p.sala?`sala ${p.sala}`:''].filter(Boolean).join(' · ');
+}
+function clasesPendientesInicio(){
+  const out=[];
+  for(const p of propuestasClaseVigentes().slice()){
+    if(claseYaCambiada(p)){resolverPropuestaClase(p.id,'aplicada');continue;}
+    const {r}=bloqueDePropuestaClase(p);
+    if(!r)continue;
+    out.push({titulo:r.nombre,detalle:`Clase del ${fechaClaseTexto(p.fecha)} · ${textoCambioClase(p)}`,accion:`abrirPropuestaClase('${esc(p.id)}')`});
+  }
+  return out;
+}
+function abrirPropuestaClase(id){
+  const p=propuestasClaseVigentes().find(x=>x.id===id);
+  const {r,b}=p?bloqueDePropuestaClase(p):{};
+  if(!p||!r){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
+  let cuerpo,boton='';
+  if(!b){
+    cuerpo=`<p class="agent-proposal-warning">Esa clase ya no está en tu horario (${esc(p.inicio)}).</p>`;
+  }else{
+    // Solo lo que cambia, con el antes tachado: la hora, la sala o la clase entera.
+    const fila=(t,a,d)=>`<div><dt>${esc(t)}</dt><dd><span class="agente-datos-antes">${esc(a)}</span><span aria-hidden="true">→</span><span class="sr-only">pasa a</span><b>${esc(d)}</b></dd></div>`;
+    const filas=p.suspendida?fila(b.tipo||'Clase',`${b.inicio}–${b.fin}`,'Suspendida')
+      :(p.nuevoInicio?fila('Hora',`${b.inicio}–${b.fin}`,`${p.nuevoInicio}–${p.nuevoFin}`):'')+(p.sala!==null?fila('Sala',b.sala||'Sin sala',p.sala):'');
+    cuerpo=`<dl class="agente-datos-lista">${filas}</dl>
+      <p class="agent-proposal-help">${p.suspendida?'Queda apagada ese día: no sale en tu semana, el widget ni los avisos.':'Solo ese día.'} Las demás semanas no cambian.</p>`;
+    boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaClase('${esc(p.id)}')">Guardar cambio</button>`;
+  }
+  document.getElementById('modal-content').innerHTML=`
+    <h2 class="modal-title">${esc(r.nombre)}</h2>
+    <p class="modal-desc"><b>${esc(fechaClaseTexto(p.fecha).replace(/^./,c=>c.toUpperCase()))}</b>. Tu agente lo sacó ${esc(deFuenteAgente(p.fuente))}. Todavía no está guardado.</p>
+    ${cuerpo}
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" onclick="descartarPropuestaClase('${esc(p.id)}')">Descartar</button>
+      ${boton||'<button type="button" class="btn-confirm" onclick="closeModal()">Cerrar</button>'}
+    </div>`;
+  openModal();
+}
+function aplicarPropuestaClase(id){
+  const p=propuestasClaseVigentes().find(x=>x.id===id);
+  const {r,b}=p?bloqueDePropuestaClase(p):{};
+  if(!p||!r||!b)return closeModal();
+  if(!cambiarDiaHorario(r.id,b.id,p.fecha,cambioDePropuestaClase(p,b))){showToast('No se pudo guardar ese cambio',true);return;}
+  resolverPropuestaClase(id,'aplicada');
+  if(typeof track==='function')track('cambio_clase_agente_aplicado',{suspendida:p.suspendida});
+  closeModal();renderHome();showToast('Cambio guardado solo para ese día');
+}
+async function descartarPropuestaClase(id){
+  try{
+    const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
+    if(error)throw error;
+    quitarPropuestaClase(id);closeModal();renderAgenteInicio();showToast('Propuesta descartada');
+  }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
+}
+
+// ─── SEMESTRES ANTERIORES ────────────────────────────────────────────────────
+// Misma revisión y mismo guardado que «Cargar tus semestres anteriores»
+// (avance-curricular.js): nada pisa un semestre que ya está ni el en curso.
+let propuestasSemestresAgente={uid:null,filas:[]};
+function propuestaSemestresLimpia(valor){
+  if(!valor||typeof valor!=='object'||valor.tipo!=='semestres')return null;
+  const id=String(valor.id||''),fuente=String(valor.fuente||'').trim();
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!fuente||!Array.isArray(valor.evaluaciones))return null;
+  const filas=[];
+  for(const s of valor.evaluaciones.slice(0,16)){
+    if(!s||!Number.isInteger(s.anio)||!['1','2','v'].includes(s.periodo)||!Array.isArray(s.ramos))continue;
+    const periodo=etiquetaSemestre(s.anio,s.periodo);
+    for(const r of s.ramos.slice(0,15)){
+      const nombre=typeof r?.nombre==='string'?r.nombre.trim().slice(0,160):'';
+      if(!nombre||typeof r.nota!=='number'||!(r.nota>=1&&r.nota<=7))continue;
+      filas.push({periodo,nombre,sigla:typeof r.sigla==='string'?r.sigla.slice(0,20):'',nota:r.nota,
+        creditos:Number.isInteger(r.creditos)&&r.creditos>=0&&r.creditos<=60?r.creditos:null});
+    }
+  }
+  return filas.length?{id,fuente:fuente.slice(0,500),filas}:null;
+}
+function propuestasSemestresVigentes(){
+  if(!currentUser||propuestasSemestresAgente.uid!==currentUser.id)return [];
+  return propuestasSemestresAgente.filas;
+}
+function quitarPropuestaSemestres(id){
+  propuestasSemestresAgente={uid:propuestasSemestresAgente.uid,filas:propuestasSemestresAgente.filas.filter(p=>p.id!==id)};
+}
+function filasNuevasSemestres(p){
+  const actual=semester();
+  return p.filas.filter(f=>!bloqueoAvance(f,S.historial,actual));
+}
+function semestresPendientesInicio(){
+  const out=[];
+  for(const p of propuestasSemestresVigentes().slice()){
+    const nuevas=filasNuevasSemestres(p);
+    // Ya los cargó por su cuenta: no queda nada que agregar.
+    if(!nuevas.length){
+      quitarPropuestaSemestres(p.id);
+      Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:p.id,p_accion:'aplicada'})).catch(()=>{});
+      continue;
+    }
+    const sems=[...new Set(nuevas.map(f=>f.periodo))];
+    out.push({titulo:'Semestres anteriores',detalle:`${nuevas.length===1?'1 ramo':`${nuevas.length} ramos`} de ${sems.length>2?`${sems.length} semestres`:sems.join(' y ')}`,accion:`abrirPropuestaSemestres('${esc(p.id)}')`});
+  }
+  return out;
+}
+function abrirPropuestaSemestres(id){
+  const p=propuestasSemestresVigentes().find(x=>x.id===id);
+  if(!p){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
+  const actual=semester();
+  const conDatos=p.filas.map(f=>({...f,
+    creditos:f.creditos!==null?f.creditos:(typeof creditosDe==='function'?creditosDe(f.nombre,S.tenant,null,f.sigla||undefined)??null:null),
+    bloqueo:bloqueoAvance(f,S.historial,actual),marcada:true}));
+  avance={
+    filas:conDatos.filter(r=>!r.bloqueo).sort((a,b)=>ordenSemestre(b.periodo)-ordenSemestre(a.periodo)),
+    bloqueadas:conDatos.filter(r=>r.bloqueo),
+    omitidos:0,
+    propuesta:{id:p.id,fuente:p.fuente},
+  };
+  renderRevisionAvance();
+}
+async function descartarPropuestaSemestres(id){
+  try{
+    const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
+    if(error)throw error;
+    quitarPropuestaSemestres(id);
+    avance={filas:[],bloqueadas:[],omitidos:0};
+    closeModal();renderAgenteInicio();showToast('Propuesta descartada');
   }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
 }
