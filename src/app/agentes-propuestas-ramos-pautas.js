@@ -110,6 +110,8 @@ async function cargarPropuestasPautaAgente(opts){
     if(typeof propuestaHorarioLimpia==='function')propuestasHorarioAgente={uid:usuarioId,filas:filas.filter(f=>f&&f.tipo==='horario').map(propuestaHorarioLimpia).filter(Boolean)};
     if(typeof propuestaDatosLimpia==='function')propuestasDatosAgente={uid:usuarioId,filas:filas.filter(f=>f&&f.tipo==='datos').map(propuestaDatosLimpia).filter(Boolean)};
     if(typeof propuestaMarcaLimpia==='function')propuestasMarcaAgente={uid:usuarioId,filas:filas.map(propuestaMarcaLimpia).filter(Boolean)};
+    if(typeof propuestaClaseLimpia==='function')propuestasClaseAgente={uid:usuarioId,filas:filas.map(propuestaClaseLimpia).filter(Boolean)};
+    if(typeof propuestaSemestresLimpia==='function')propuestasSemestresAgente={uid:usuarioId,filas:filas.map(propuestaSemestresLimpia).filter(Boolean)};
     pintarRamosPropuestos();
     renderPropuestasPautaHome();
     if(opts.mostrar&&propuestasPautaAgente.length)abrirPropuestasPautaAgente();
