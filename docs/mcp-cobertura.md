@@ -24,10 +24,11 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Décimas ganadas y faltas | `proponer_ajustes` | ✅ propuesta |
 | Ver y retirar lo propuesto | `listar_propuestas`, `retirar_propuesta` | ✅ |
 | Avisarle algo a la persona en Inicio | `dejar_aviso`, `listar_avisos`, `retirar_aviso` | ✅ |
-| Editar nombre, sigla, sección o créditos de un ramo | — | ⏳ propuesta de edición de ramo |
-| Asistencia por clase (ausencias justificadas) | `simular` con ausencias (solo cálculo) | 🟡 falta proponer ausencias reales |
+| Sección, créditos o nota final oficial de un ramo | `proponer_datos_ramo` | ✅ propuesta; se revisa en la app |
+| Nombre o sigla de un ramo | — | 🚫 el catálogo reconoce el ramo por ellos; cambiarlos lo desconecta de su programa |
+| Ausencias justificadas | `proponer_ausencia` (y `simular` para calcular) | ✅ propuesta; la app muestra a dónde va el % según el programa |
 | Eximición y examen | `ver_ramo` y `que_necesito_para_aprobar` la calculan | 🟡 la regla entra con `proponer_pauta`; no hay más que proponer |
-| Recorrección (plazo para reclamar una nota) | — | ⏳ propuesta |
+| Recorrección (plazo para reclamar una nota) | `proponer_recorreccion` | ✅ propuesta; se acepta en la app |
 | Archivar o eliminar un ramo | — | 🚫 destructivo; lo hace la persona |
 | Cerrar el semestre | — | 🚫 mueve todo al historial; lo hace la persona |
 
@@ -36,7 +37,7 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Acción en la app | Herramienta | Estado |
 |---|---|---|
 | Ver horario de clases y salas | `ver_horario` | ✅ |
-| Cargar horario de clases | — | ⏳ propuesta de horario (necesita revisión en la app) |
+| Cargar horario de clases | `proponer_horario` | ✅ propuesta; se revisa en la app (no en la web) |
 | «No voy» o cambio de sala de un día | — | ⏳ propuesta |
 | Agenda: ver pendientes del día y la semana | `resumen_para_hoy`, `evaluaciones_proximas` | 🟡 solo evaluaciones con fecha |
 | Ver historial (semestres cerrados y notas finales) | `ver_historial` | ✅ sin acumulado: cada U tiene su regla y vive en la app |

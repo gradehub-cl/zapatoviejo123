@@ -15,7 +15,7 @@
 // pueda pegar en el lugar equivocado, y desconectar desde Ajustes lo corta de
 // verdad.
 
-import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso } from './herramientas.js';
+import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto } from './herramientas.js';
 import motorCompartido from '../../engine.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
@@ -34,7 +34,7 @@ const INSTRUCCIONES = [
   'Si ver_ramo indica registrosSinCasilla, confirma a cuál corresponden antes de asumir que una casilla está vacía.',
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
   'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
-  'Para proponer ramos, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
+  'Para proponer ramos, horario, sección, créditos o nota final, ausencias justificadas, recorrecciones, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
   'Para recordarle algo a la persona (una evaluación de mañana, una nota publicada), usa dejar_aviso: sale en Inicio de la app. Revisa listar_avisos antes para no repetir.',
 ].join(' ');
 
@@ -703,7 +703,7 @@ async function listarPropuestas(token) {
     return {
       pendientes,
       total: pendientes.length,
-      nota: 'Siguen esperando a la persona en la app. retirar_propuesta saca una por su id. Una propuesta nueva de notas, fechas o ajustes para el mismo ramo, o de ramos, reemplaza sola a la pendiente anterior; una de ponderaciones no (tampoco una de programa): retira la vieja antes de proponer otra.',
+      nota: 'Siguen esperando a la persona en la app. retirar_propuesta saca una por su id. Una propuesta nueva de notas, fechas, horario, datos del ramo o ajustes para el mismo ramo, o de ramos, reemplaza sola a la pendiente anterior; una de ponderaciones no (tampoco una de programa): retira la vieja antes de proponer otra.',
     };
   } catch {
     return { error: 'No se pudo conectar con GradeHub para leer las propuestas.' };
@@ -732,6 +732,98 @@ async function retirarPropuesta(token, args) {
 // UC antiguos guardaron ahí el nombre normalizado—. Se devuelve null cuando no
 // se puede saber, que es distinto de inventarla: mismo criterio que usa
 // `siglaDeRamo` en app.js para ese caso.
+// Horario de un ramo (#1444). Queda pendiente; la app lo revisa y lo guarda.
+async function guardarPropuestaHorario(token, estado, args) {
+  const ramo = ramoParaPropuesta(estado, args.ramo);
+  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  const v = validarPropuestaHorario(args);
+  if (v.error) return { error: v.error };
+  const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
+  const yaTiene = Array.isArray(ramo.horario) && ramo.horario.length > 0;
+  try {
+    const r = await rpc('proponer_horario_agente', {
+      p_token: token, p_ramo: String(ramo.nombre || '').trim(), p_ramo_key: clave,
+      p_bloques: v.bloques, p_fuente: String(args.fuente || '').trim(),
+    });
+    if (!r.ok) return { error: errorPropuesta(await r.json().catch(() => null)) };
+    const data = await r.json();
+    return {
+      id: data, ramo: ramo.nombre, bloques: v.bloques.length,
+      mensaje: 'Horario propuesto. NO está guardado: la persona lo revisa en la app y puede corregirlo antes de aceptarlo.'
+        + (yaTiene ? ' Ese ramo ya tiene horario: al aceptarlo se reemplaza.' : ''),
+    };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para guardar la propuesta.' };
+  }
+}
+
+// Sección, créditos o nota final de un ramo. Se dice el valor de hoy junto al
+// propuesto para que el agente no proponga lo que ya está.
+async function guardarPropuestaDatosRamo(token, estado, args) {
+  const ramo = ramoParaPropuesta(estado, args.ramo);
+  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  const invalida = validarPropuestaDatosRamo(args);
+  if (invalida) return { error: invalida };
+  const actual = { seccion: ramo.seccion ?? null, creditos: ramo.creditos ?? null, notaFinal: ramo.notaOficial ?? null };
+  const datos = {};
+  for (const k of ['seccion', 'creditos', 'notaFinal']) {
+    if (args[k] == null) continue;
+    const v = k === 'notaFinal' ? Math.round(args[k] * 100) / 100 : args[k];
+    if (actual[k] !== v) datos[k] = v;
+  }
+  if (!Object.keys(datos).length) return { error: `${ramo.nombre} ya tiene esos datos. No hay nada que proponer.` };
+  const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
+  try {
+    const r = await rpc('proponer_datos_ramo_agente', {
+      p_token: token, p_ramo: String(ramo.nombre || '').trim(), p_ramo_key: clave,
+      p_datos: datos, p_fuente: String(args.fuente || '').trim(),
+    });
+    if (!r.ok) return { error: errorPropuesta(await r.json().catch(() => null)) };
+    const data = await r.json();
+    return { id: data, ramo: ramo.nombre, propuesto: datos, actual, mensaje: 'Datos propuestos. NO están guardados: la persona los revisa y acepta en la app.' };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para guardar la propuesta.' };
+  }
+}
+
+// Ausencia justificada o recorrección sobre UNA evaluación (#1444). Se exige
+// lo mínimo para que la app pueda mostrarla: que la evaluación y la casilla
+// existan y, según el caso, que tenga nota (recorrección) o no (ausencia). Lo
+// que el programa permite lo decide la app con sus reglas al revisarla.
+async function guardarPropuestaMarca(token, estado, args, tipo) {
+  const ramo = ramoParaPropuesta(estado, args.ramo);
+  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el dato.' };
+  if (!textoCorto(args.evaluacion, 120)) return { error: 'Propuesta inválida: indica la evaluación como sale en ver_ramo.' };
+  if (args.casilla != null && !(Number.isInteger(args.casilla) && args.casilla >= 1 && args.casilla <= 100)) return { error: 'Propuesta inválida: la casilla es un entero desde 1.' };
+  if (tipo === 'recorreccion' && args.hasta != null && (typeof args.hasta !== 'string' || !FECHA_OK.test(args.hasta) || Number.isNaN(Date.parse(args.hasta + 'T12:00:00Z')))) return { error: 'Propuesta inválida: «hasta» va como AAAA-MM-DD.' };
+  const sinCalce = validarEvaluacionesDePropuesta(ramo, [{ evaluacion: args.evaluacion, casilla: args.casilla ?? null }]);
+  if (sinCalce) return { error: sinCalce };
+  const cat = (ramo.categorias || []).find(c => norm(c.nombre) === norm(args.evaluacion));
+  const varias = casillasDeCategoria(cat) > 1;
+  if (varias && args.casilla == null && tipo === 'recorreccion') return { error: `«${cat.nombre}» tiene ${casillasDeCategoria(cat)} casillas: indica cuál con «casilla».` };
+  const notas = (cat.notas || []).filter(n => n && Number.isFinite(n.valor));
+  const slot = args.casilla != null ? args.casilla - 1 : null;
+  const tieneNota = slot === null ? notas.length > 0 : notas.some(n => (Number.isInteger(n.slot) ? n.slot : 0) === slot);
+  if (tipo === 'recorreccion' && !tieneNota) return { error: `${cat.nombre}${slot !== null ? ` (casilla ${args.casilla})` : ''} no tiene nota en GradeHub. Si la publicaron, propónla primero con proponer_notas.` };
+  if (tipo === 'ausencia' && tieneNota) return { error: `${cat.nombre}${slot !== null ? ` (casilla ${args.casilla})` : ''} ya tiene nota: una ausencia justificada no aplica.` };
+  const marca = { evaluacion: cat.nombre, ...(args.casilla != null ? { casilla: args.casilla } : {}), ...(tipo === 'recorreccion' && args.hasta ? { hasta: args.hasta } : {}) };
+  const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
+  try {
+    const r = await rpc('proponer_marca_agente', { p_token: token, p_tipo: tipo, p_ramo: String(ramo.nombre || '').trim(), p_ramo_key: clave, p_marca: marca, p_fuente: String(args.fuente).trim() });
+    if (!r.ok) return { error: errorPropuesta(await r.json().catch(() => null)) };
+    const data = await r.json();
+    return {
+      id: data, ramo: ramo.nombre, ...marca,
+      mensaje: tipo === 'ausencia'
+        ? 'Ausencia propuesta. NO está declarada: en la app la persona ve a dónde va ese porcentaje según el programa y decide.'
+        : 'Recorrección propuesta. NO está marcada ni cambia la nota: la persona la acepta en la app.',
+    };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para guardar la propuesta.' };
+  }
+}
+
 // Avisos para Inicio (#1444). La base decide el tope diario, los vivos y el
 // vencimiento; acá se valida la forma y se resuelve el ramo contra el semestre,
 // para que la app pueda ofrecer abrirlo sin adivinar.
@@ -1526,6 +1618,24 @@ export async function onRequestPost({ request, params }) {
         : nombre === 'listar_avisos' ? await listarAvisos(token) : await retirarAviso(token, argumentos);
       if (resultado.error) return error(id, -32602, resultado.error);
       return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(resultado) }] });
+    }
+
+    if (nombre === 'proponer_ausencia' || nombre === 'proponer_recorreccion') {
+      const propuesta = await guardarPropuestaMarca(token, estado, argumentos, nombre === 'proponer_ausencia' ? 'ausencia' : 'recorreccion');
+      if (propuesta.error) return error(id, -32602, propuesta.error);
+      return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(propuesta) }] });
+    }
+
+    if (nombre === 'proponer_datos_ramo') {
+      const propuesta = await guardarPropuestaDatosRamo(token, estado, argumentos);
+      if (propuesta.error) return error(id, -32602, propuesta.error);
+      return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(propuesta) }] });
+    }
+
+    if (nombre === 'proponer_horario') {
+      const propuesta = await guardarPropuestaHorario(token, estado, argumentos);
+      if (propuesta.error) return error(id, -32602, propuesta.error);
+      return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(propuesta) }] });
     }
 
     if (nombre === 'proponer_fechas') {
