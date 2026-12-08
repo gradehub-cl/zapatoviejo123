@@ -17,6 +17,7 @@
 
 import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto, validarCambioClase, validarSemestresAnteriores } from './herramientas.js';
 import motorCompartido from '../../engine.js';
+import MALLAS from './mallas-datos.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
@@ -1421,6 +1422,52 @@ function verHistorial(estado, args, tenant) {
   };
 }
 
+// Malla de la carrera con lo aprobado (historial), lo reprobado y lo que cursa.
+// El calce es por nombre o sigla normalizados; lo que no calza se dice.
+function verMalla(estado, tenant, mallas = MALLAS) {
+  const carrera = typeof estado.carrera === 'string' ? estado.carrera : '';
+  const malla = tenant && carrera && mallas && mallas[tenant] ? mallas[tenant][carrera] : null;
+  if (!malla || !Object.keys(malla).length) {
+    return { sinMalla: true, nota: 'GradeHub no tiene la malla de esta carrera. No la inventes: la persona puede verla en el portal de su universidad.' };
+  }
+  const minimo = (typeof motorCompartido.gh_reglasNota === 'function' && motorCompartido.gh_reglasNota(tenant)?.passing_grade) || 4;
+  const claves = r => [norm(r && r.nombre), norm(siglaDeRamo(r) || '')].filter(Boolean);
+  const aprobados = new Map(), reprobados = new Map();
+  for (const h of Array.isArray(estado.historial) ? estado.historial : []) {
+    if (!h || !Array.isArray(h.ramos)) continue;
+    const calculo = calculoPara(h.ramos, tenant);
+    for (const r of h.ramos.filter(Boolean)) {
+      let nota = null;
+      try { nota = calculo.notaFinalOficial(calculo.ramoAvg(r, undefined, h.ramos), r); } catch { nota = null; }
+      if (typeof nota !== 'number' || !Number.isFinite(nota)) continue;
+      const dato = { nota, semestre: String(h.label || '').slice(0, 40), nombre: r.nombre };
+      for (const k of claves(r)) (nota >= minimo ? aprobados : reprobados).set(k, dato);
+    }
+  }
+  const cursando = new Set((Array.isArray(estado.ramos) ? estado.ramos : []).flatMap(claves));
+  const usados = new Set();
+  const cuenta = { aprobado: 0, cursando: 0, reprobado: 0, pendiente: 0 };
+  const semestres = Object.keys(malla).sort((a, b) => Number(a) - Number(b)).map(sem => ({
+    semestre: Number(sem) || sem,
+    ramos: malla[sem].map(nombre => {
+      const k = norm(nombre);
+      const ap = aprobados.get(k), re = reprobados.get(k);
+      const estadoRamo = ap ? 'aprobado' : cursando.has(k) ? 'cursando' : re ? 'reprobado' : 'pendiente';
+      cuenta[estadoRamo]++;
+      if (ap) usados.add(ap.nombre);
+      return { nombre, estado: estadoRamo, ...(ap ? { nota: ap.nota, semestreAprobado: ap.semestre } : re && estadoRamo === 'reprobado' ? { nota: re.nota } : {}) };
+    }),
+  }));
+  const total = Object.values(cuenta).reduce((a, b) => a + b, 0);
+  const fuera = [...new Set([...aprobados.values()].map(a => a.nombre))].filter(n => !usados.has(n));
+  return {
+    carrera, semestres,
+    resumen: { ...cuenta, total, avanceRamos: total ? Math.round((cuenta.aprobado / total) * 100) : 0 },
+    ...(fuera.length ? { aprobadosFueraDeMalla: fuera.slice(0, 40) } : {}),
+    nota: 'El avance cuenta solo los ramos con nombre en la malla (no electivos, optativos ni formación general) y el calce es por nombre: un ramo con otro nombre en el historial sale como pendiente. El avance oficial está en el portal de la universidad.',
+  };
+}
+
 function despachar(nombre, estado, args) {
   const ramos = Array.isArray(estado.ramos) ? estado.ramos : [];
   const tenant = typeof estado.tenant === 'string' ? estado.tenant : null;
@@ -1428,6 +1475,7 @@ function despachar(nombre, estado, args) {
 
   if (nombre === 'ver_horario') return verHorario(ramos, args);
   if (nombre === 'ver_historial') return verHistorial(estado, args, tenant);
+  if (nombre === 'ver_malla') return verMalla(estado, tenant);
 
   if (nombre === 'listar_ramos') {
     // Prometía "promedio actual, cuánto llevan evaluado y si están en riesgo" y
