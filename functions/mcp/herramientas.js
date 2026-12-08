@@ -120,6 +120,17 @@ export const HERRAMIENTAS = [
     args: { dias: { type: 'integer', minimum: 1, maximum: 14, default: 7, description: 'Cuántos días mirar desde hoy, contando hoy.' } },
   },
   {
+    // Los semestres cerrados viajan en el estado y ninguna herramienta los
+    // mostraba. El promedio acumulado NO se calcula acá: cada universidad tiene
+    // su regla (PPA de la UC, exclusiones, créditos) y vive en la app; una
+    // segunda copia en el servidor es exactamente como se descuadran (#1444).
+    nombre: 'ver_historial',
+    titulo: 'Ver semestres anteriores',
+    tipo: 'lectura',
+    resumen: 'Los semestres ya cerrados, del más nuevo al más antiguo, con cada ramo, sus créditos, su nota final (la registrada si la persona la anotó, si no la calculada) y si quedó aprobado. No calcula el promedio acumulado: ese depende de las reglas de cada universidad y se ve en Estadísticas de la app. Úsala para comparar semestres o ver qué ramos ya aprobó.',
+    args: { semestre: 'opcional: solo ese semestre, por ejemplo «2026-1»' },
+  },
+  {
     // Un agente que pasó a mano los puntos de Canvas a nota se equivocó con los
     // talleres. La fórmula es la de la calculadora pública (gh_notaDesdePuntaje);
     // va aparte porque ninguna otra herramienta pide puntos (#735).

@@ -39,7 +39,7 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Cargar horario de clases | — | ⏳ propuesta de horario (necesita revisión en la app) |
 | «No voy» o cambio de sala de un día | — | ⏳ propuesta |
 | Agenda: ver pendientes del día y la semana | `resumen_para_hoy`, `evaluaciones_proximas` | 🟡 solo evaluaciones con fecha |
-| Ver historial y promedio acumulado | — | ⏳ lectura (`ver_historial`) |
+| Ver historial (semestres cerrados y notas finales) | `ver_historial` | ✅ sin acumulado: cada U tiene su regla y vive en la app |
 | Agregar semestres anteriores | — | ⏳ propuesta |
 | Malla y avance curricular | — | ⏳ lectura |
 | Armar el próximo semestre (armador, UC) | — | 🚫 por ahora: depende de cupos en vivo y la decide la persona en pantalla |
