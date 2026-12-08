@@ -77,8 +77,10 @@ for(const archivo of ['mallas-uchile.js','mallas-uc.js','mallas-uai.js','mallas-
   vm.runInContext(fs.readFileSync(raiz+archivo,'utf8'),ctx);
 }
 const ofertas2026=ctx.carrerasDeclarables('fen',2026);
+// Al menos dos semestres con ramos: Tecnología Médica general trae solo 1°-2°
+// (lo común a sus menciones) y la pedagogía para licenciados dura tres.
 chk('cada plan UChile declarado tiene datos asociados',
-  ofertas2026.filter(c=>c.malla?.startsWith('UCH-')).every(c=>Object.keys(ctx.mallaDeCarrera('fen',c.malla)||{}).length>=4));
+  ofertas2026.filter(c=>c.malla?.startsWith('UCH-')).every(c=>Object.keys(ctx.mallaDeCarrera('fen',c.malla)||{}).length>=2));
 chk('el Plan Común se ofrece desde 2019 y las especialidades van en Ajustes',
   !ctx.carrerasDeclarables('fen',2018).some(c=>c.malla===planComun)&&
   ofertas2026.some(c=>c.malla===planComun&&!c.soloAjustes)&&ofertas2026.some(c=>c.malla===computacion&&c.soloAjustes));
