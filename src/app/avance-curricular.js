@@ -208,15 +208,19 @@ function renderRevisionAvance(){
     </label>`;
   }).join('');
   const fuera=textoNoImportadosAvance();
+  // Desde una propuesta del agente (agentes-inicio.js) no hay paso anterior:
+  // «Atrás» pasa a ser Descartar y se dice de dónde salieron las notas.
+  const propuesta=avance.propuesta||null;
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Revisa antes de guardar</div>
+    ${propuesta?`<p class="modal-desc">Tu agente las sacó ${esc(typeof deFuenteAgente==='function'?deFuenteAgente(propuesta.fuente):'de '+propuesta.fuente)}. <b>Todavía no están guardadas.</b></p>`:''}
     <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin-bottom:10px;">
       ${filas?'Compara con tu portal y desmarca lo que no calce. Se agregan como semestres nuevos a tu historial.':'No hay semestres nuevos para agregar.'}
     </p>
     ${filas?`<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">${filas}</div>`:''}
     ${fuera?`<p class="settings-help">${esc(fuera)}</p>`:''}
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="openAvanceCurricular()">Atrás</button>
+      ${propuesta?`<button class="btn-cancel" onclick="descartarPropuestaSemestres('${esc(propuesta.id)}')">Descartar</button>`:'<button class="btn-cancel" onclick="openAvanceCurricular()">Atrás</button>'}
       <button class="btn-confirm" id="m-avance-guardar" onclick="guardarAvanceCurricular()"></button>
     </div>`;
   actualizarBotonAvance();
@@ -250,7 +254,13 @@ function guardarAvanceCurricular(){
     total+=ramos.length;
     insertarEnHistorial(S.historial,{id:uid(),label,archivedAt:Date.now(),manual:true,gpa:gpa(ramos),ramos});
   }
-  save();track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size});
+  save();track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size,...(avance.propuesta?{agente:true}:{})});
+  // Primero se guarda y después se marca la propuesta: si la red falla, la
+  // persona tiene sus semestres y la propuesta se cierra sola al volver.
+  if(avance.propuesta&&typeof quitarPropuestaSemestres==='function'){
+    quitarPropuestaSemestres(avance.propuesta.id);
+    Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:avance.propuesta.id,p_accion:'aplicada'})).catch(()=>{});
+  }
   avance={filas:[],bloqueadas:[],omitidos:0};
   closeModal();renderHome();renderStats();
   showToast(`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`);
