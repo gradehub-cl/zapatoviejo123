@@ -6860,14 +6860,21 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .denuncia-admin-detalles{margin:6px 0 10px;padding-left:18px;font-size:.8125rem;color:var(--fg2);}
 
 /* Nota pendiente en Inicio: reutiliza el control de la ficha, solo app. */
-html.app-nativa .nota-inicio{margin:8px 20px 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
+html.app-nativa .nota-inicio{position:relative;margin:8px 20px 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
 html.app-nativa .nota-inicio[hidden]{display:none;}
-html.app-nativa .nota-inicio-fila{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;}
+/* La casilla queda centrada con el texto, como en la fila de la ficha; a la
+   derecha se reserva la columna de la X para que no se toquen. */
+html.app-nativa .nota-inicio-fila{display:flex;align-items:center;gap:12px;padding-right:30px;}
 html.app-nativa .nota-inicio-texto{flex:1 1 10rem;min-width:0;}
 html.app-nativa .nota-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
 html.app-nativa .nota-inicio-ramo{margin:4px 0 0;font-size:.8125rem;line-height:1.4;color:var(--fg2);overflow-wrap:anywhere;}
-html.app-nativa .nota-inicio-acciones{display:flex;flex:none;flex-direction:column;align-items:flex-end;gap:0;}
-html.app-nativa .nota-inicio-acciones button[data-nota-inicio-ahora]{min-width:44px;min-height:44px;padding:8px 6px;border:0;border-radius:8px;background:none;color:var(--fg2);font:inherit;font-size:.8125rem;cursor:pointer;}
+html.app-nativa .nota-inicio-acciones{display:flex;flex:none;align-items:center;margin:0;}
+/* X de cerrar: círculo de 24 pt dentro de un área táctil de 44×44 pt (HIG). */
+html.app-nativa .nota-inicio button.nota-inicio-cerrar{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar::before{content:"";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--fg) 10%,transparent);}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar::after{content:"";position:absolute;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar:active::before{background:color-mix(in srgb,var(--fg) 18%,transparent);}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:-4px;}
 html.app-nativa .nota-inicio-acciones button[data-nota-inicio-canvas]{min-width:44px;min-height:44px;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--primary);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
 html.app-nativa .nota-inicio-acciones button:active{opacity:.75;}
 html.app-nativa .nota-inicio-acciones button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
