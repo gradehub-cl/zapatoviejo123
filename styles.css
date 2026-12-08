@@ -7493,3 +7493,11 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .agente-horario-lista li+li{border-top:1px solid var(--border);}
 .app-nativa .agente-horario-lista b{font-size:0.9375rem;font-weight:600;color:var(--fg);}
 .app-nativa .agente-horario-lista span{font-size:0.8125rem;color:var(--fg2);}
+.app-nativa .agente-datos-lista{margin:12px 0 0;border:1px solid var(--border);border-radius:12px;font-family:var(--font-ui);}
+.app-nativa .agente-datos-lista>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 14px;}
+.app-nativa .agente-datos-lista>div+div{border-top:1px solid var(--border);}
+.app-nativa .agente-datos-lista dt{font-size:0.9375rem;color:var(--fg);}
+.app-nativa .agente-datos-lista dd{display:flex;align-items:center;gap:8px;margin:0;font-size:0.9375rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.app-nativa .agente-datos-lista dd b{color:var(--fg);font-weight:650;}
+.app-nativa .agente-datos-antes{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--fg2),transparent 40%);}
+.app-nativa .agente-datos-lista .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}

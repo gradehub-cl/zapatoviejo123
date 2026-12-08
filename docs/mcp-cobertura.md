@@ -24,7 +24,8 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Décimas ganadas y faltas | `proponer_ajustes` | ✅ propuesta |
 | Ver y retirar lo propuesto | `listar_propuestas`, `retirar_propuesta` | ✅ |
 | Avisarle algo a la persona en Inicio | `dejar_aviso`, `listar_avisos`, `retirar_aviso` | ✅ |
-| Editar nombre, sigla, sección o créditos de un ramo | — | ⏳ propuesta de edición de ramo |
+| Sección, créditos o nota final oficial de un ramo | `proponer_datos_ramo` | ✅ propuesta; se revisa en la app |
+| Nombre o sigla de un ramo | — | 🚫 el catálogo reconoce el ramo por ellos; cambiarlos lo desconecta de su programa |
 | Asistencia por clase (ausencias justificadas) | `simular` con ausencias (solo cálculo) | 🟡 falta proponer ausencias reales |
 | Eximición y examen | `ver_ramo` y `que_necesito_para_aprobar` la calculan | 🟡 la regla entra con `proponer_pauta`; no hay más que proponer |
 | Recorrección (plazo para reclamar una nota) | — | ⏳ propuesta |

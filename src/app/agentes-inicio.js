@@ -18,6 +18,8 @@
 let avisosAgente={uid:null,filas:[]};
 // Horarios propuestos (proponer_horario). Con la cuenta, como los avisos.
 let propuestasHorarioAgente={uid:null,filas:[]};
+// Sección, créditos o nota final propuestos (proponer_datos_ramo).
+let propuestasDatosAgente={uid:null,filas:[]};
 
 function agenteInicioActivo(){
   return typeof enAppNativa==='function'&&enAppNativa();
@@ -91,6 +93,10 @@ function pendientesAgenteInicio(){
   for(const p of propuestasHorarioVigentes()){
     const r=ramoDePropuestaPauta(p);
     if(r)filas.push({titulo:r.nombre,detalle:'Horario de clases',accion:`abrirPropuestaHorario('${esc(p.id)}')`});
+  }
+  for(const p of propuestasDatosVigentes()){
+    const r=ramoDePropuestaPauta(p);
+    if(r)filas.push({titulo:r.nombre,detalle:textoCamposDatos(p),accion:`abrirPropuestaDatos('${esc(p.id)}')`});
   }
   for(const p of (typeof propuestasPautaAgente!=='undefined'?propuestasPautaAgente:[])){
     const r=ramoDePropuestaPauta(p);
@@ -241,5 +247,81 @@ async function descartarPropuestaHorario(id){
     const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
     if(error)throw error;
     quitarPropuestaHorario(id);closeModal();renderAgenteInicio();showToast('Propuesta descartada');
+  }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
+}
+
+// ─── SECCIÓN, CRÉDITOS O NOTA FINAL PROPUESTOS ───────────────────────────────
+// Una hoja con el antes y el después de cada dato. Se aplica con las mismas
+// reglas de «Editar ramo»: la sección vuelve a pedir las fechas de esa sección
+// y la nota final solo entra si está en la escala de la universidad.
+const CAMPOS_DATOS_RAMO=[['seccion','Sección'],['creditos','Créditos'],['notaFinal','Nota final oficial']];
+function propuestaDatosLimpia(valor){
+  if(!valor||typeof valor!=='object')return null;
+  const id=String(valor.id||''),ramo=String(valor.ramo||'').trim(),ramoKey=String(valor.ramo_key||'').trim(),fuente=String(valor.fuente||'').trim();
+  const d=valor.evaluaciones;
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!ramo||!ramoKey||!fuente||!d||typeof d!=='object')return null;
+  const datos={};
+  if(Number.isInteger(d.seccion)&&d.seccion>=1&&d.seccion<=999)datos.seccion=d.seccion;
+  if(Number.isInteger(d.creditos)&&d.creditos>=1&&d.creditos<=60)datos.creditos=d.creditos;
+  if(typeof d.notaFinal==='number'&&Number.isFinite(d.notaFinal))datos.notaFinal=d.notaFinal;
+  if(!Object.keys(datos).length)return null;
+  return {id,ramo,ramoKey,fuente:fuente.slice(0,500),datos};
+}
+function propuestasDatosVigentes(){
+  if(!currentUser||propuestasDatosAgente.uid!==currentUser.id)return [];
+  return propuestasDatosAgente.filas;
+}
+function textoCamposDatos(p){
+  const n=CAMPOS_DATOS_RAMO.filter(([k])=>k in p.datos).map(([k,t])=>k==='notaFinal'?'nota final':t.toLowerCase());
+  const t=n.length>1?n.slice(0,-1).join(', ')+' y '+n[n.length-1]:n[0];
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function valorDatoRamo(k,v){
+  if(v===null||v===undefined||v==='')return 'Sin dato';
+  return k==='notaFinal'?nf(v):String(v);
+}
+function abrirPropuestaDatos(id){
+  const p=propuestasDatosVigentes().find(x=>x.id===id),r=p&&ramoDePropuestaPauta(p);
+  if(!p||!r){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
+  const actual={seccion:r.seccion,creditos:r.creditos,notaFinal:r.notaOficial};
+  const fuera='notaFinal' in p.datos&&!notaPortalValida(p.datos.notaFinal);
+  document.getElementById('modal-content').innerHTML=`
+    <h2 class="modal-title">${esc(r.nombre)}</h2>
+    <p class="modal-desc">Tu agente lo sacó de ${esc(p.fuente)}. <b>Todavía no está guardado.</b></p>
+    <dl class="agente-datos-lista">${CAMPOS_DATOS_RAMO.filter(([k])=>k in p.datos).map(([k,t])=>`<div>
+      <dt>${esc(t)}</dt>
+      <dd><span${actual[k]==null||actual[k]===''?'':' class="agente-datos-antes"'}>${esc(valorDatoRamo(k,actual[k]))}</span><span aria-hidden="true">→</span><span class="sr-only">pasa a</span><b>${esc(valorDatoRamo(k,p.datos[k]))}</b></dd>
+    </div>`).join('')}</dl>
+    ${'notaFinal' in p.datos&&!fuera?'<p class="agent-proposal-help">La nota final oficial manda sobre la calculada en tu promedio.</p>':''}
+    ${fuera?`<p class="agent-proposal-warning">La nota final está fuera de la escala de tu universidad; no se va a guardar.</p>`:''}
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" onclick="descartarPropuestaDatos('${esc(p.id)}')">Descartar</button>
+      <button type="button" class="btn-confirm" onclick="aplicarPropuestaDatos('${esc(p.id)}')">Guardar cambios</button>
+    </div>`;
+  openModal();
+}
+function quitarPropuestaDatos(id){
+  propuestasDatosAgente={uid:propuestasDatosAgente.uid,filas:propuestasDatosAgente.filas.filter(p=>p.id!==id)};
+}
+function aplicarPropuestaDatos(id){
+  const p=propuestasDatosVigentes().find(x=>x.id===id),r=p&&ramoDePropuestaPauta(p);
+  if(!p||!r)return closeModal();
+  const d=p.datos;
+  const cambioSeccion='seccion' in d&&r.seccion!==d.seccion;
+  if('seccion' in d)r.seccion=d.seccion;
+  if('creditos' in d)r.creditos=d.creditos;
+  if('notaFinal' in d&&notaPortalValida(d.notaFinal))r.notaOficial=d.notaFinal;
+  if(cambioSeccion&&typeof completarFechasOficiales==='function')completarFechasOficiales(r,{tenant:S.tenant,carrera:S.carrera,soloFechas:false});
+  save();
+  quitarPropuestaDatos(id);
+  Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'aplicada'})).catch(()=>{});
+  if(typeof track==='function')track('datos_ramo_agente_aplicados',{campos:Object.keys(d).length});
+  closeModal();renderHome();showToast('Ramo actualizado');
+}
+async function descartarPropuestaDatos(id){
+  try{
+    const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
+    if(error)throw error;
+    quitarPropuestaDatos(id);closeModal();renderAgenteInicio();showToast('Propuesta descartada');
   }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
 }

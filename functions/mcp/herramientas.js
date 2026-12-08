@@ -463,7 +463,7 @@ export const HERRAMIENTAS = [
     nombre: 'listar_propuestas',
     titulo: 'Ver propuestas pendientes',
     tipo: 'propuesta',
-    resumen: 'Las propuestas que siguen pendientes en la app (ponderaciones, programas con reglas, notas, fechas, horarios, ajustes de décimas y faltas, o ramos), con su id, ramo, fuente y contenido. Úsala antes de proponer de nuevo o para revisar lo que dejaste. No guarda nada.',
+    resumen: 'Las propuestas que siguen pendientes en la app (ponderaciones, programas con reglas, notas, fechas, horarios, datos del ramo, ajustes de décimas y faltas, o ramos), con su id, ramo, fuente y contenido. Úsala antes de proponer de nuevo o para revisar lo que dejaste. No guarda nada.',
   },
   {
     nombre: 'retirar_propuesta',
@@ -499,6 +499,24 @@ export const HERRAMIENTAS = [
         },
       },
       fuente: 'De dónde salió: el horario de la universidad, la captura, el programa',
+    },
+  },
+  {
+    // Lo que se corrige en «Editar ramo» y el agente suele saber mejor: la
+    // sección del horario, los créditos de la malla y, al cierre, la nota final
+    // que publicó la universidad. La nota final es una nota: por eso propuesta.
+    // El nombre no: lo usa el catálogo para reconocer el ramo (#1444).
+    nombre: 'proponer_datos_ramo',
+    titulo: 'Proponer sección, créditos o nota final',
+    tipo: 'propuesta',
+    resumen: 'Propone corregir datos de un ramo que la persona ya tiene: sección, créditos o la nota final que publicó la universidad (la del portal, que manda sobre la calculada). No los guarda: quedan pendientes y la persona ve el antes y el después en la app y los acepta o descarta. Una propuesta nueva para el mismo ramo reemplaza a la pendiente anterior.',
+    requeridos: ['ramo', 'fuente'],
+    args: {
+      ramo: 'nombre o sigla de un ramo que la persona ya tenga agregado',
+      seccion: { type: 'integer', minimum: 1, maximum: 999, description: 'Número de sección' },
+      creditos: { type: 'integer', minimum: 1, maximum: 60, description: 'Créditos del ramo (SCT u otra unidad de la universidad)' },
+      notaFinal: { type: 'number', minimum: 1, maximum: 7, description: 'Nota final oficial publicada por la universidad, de 1,0 a 7,0' },
+      fuente: 'De dónde salió: el portal de la universidad, el horario, la malla',
     },
   },
   {
@@ -572,6 +590,16 @@ export function validarPropuestaHorario(args) {
   const claves = bloques.map(b => JSON.stringify([b.dias, b.inicio, b.fin, b.tipo || '']));
   if (new Set(claves).size !== claves.length) return { error: 'Propuesta inválida: hay bloques repetidos.' };
   return { bloques };
+}
+
+export function validarPropuestaDatosRamo(args) {
+  if (!textoCorto(args.fuente, 500)) return 'Propuesta inválida: di de dónde salió el dato.';
+  const hay = ['seccion', 'creditos', 'notaFinal'].filter(k => args[k] != null);
+  if (!hay.length) return 'Propuesta inválida: propón sección, créditos o nota final.';
+  if (args.seccion != null && !esEntero(args.seccion, 1, 999)) return 'Propuesta inválida: la sección es un entero de 1 a 999.';
+  if (args.creditos != null && !esEntero(args.creditos, 1, 60)) return 'Propuesta inválida: los créditos son un entero de 1 a 60.';
+  if (args.notaFinal != null && !esNota(args.notaFinal)) return 'Propuesta inválida: la nota final va de 1,0 a 7,0.';
+  return null;
 }
 
 // Los avisos se validan acá además de en la base: el agente recibe el motivo
