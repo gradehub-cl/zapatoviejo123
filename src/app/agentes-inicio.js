@@ -98,6 +98,7 @@ function pendientesAgenteInicio(){
     const r=ramoDePropuestaPauta(p);
     if(r)filas.push({titulo:r.nombre,detalle:textoCamposDatos(p),accion:`abrirPropuestaDatos('${esc(p.id)}')`});
   }
+  filas.push(...marcasPendientesInicio());
   for(const p of (typeof propuestasPautaAgente!=='undefined'?propuestasPautaAgente:[])){
     const r=ramoDePropuestaPauta(p);
     filas.push({titulo:(r&&r.nombre)||p.ramo,detalle:p.tipo==='programa'?'Programa con reglas':'Ponderaciones',accion:'abrirPropuestasPautaAgente()'});
@@ -323,5 +324,146 @@ async function descartarPropuestaDatos(id){
     const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
     if(error)throw error;
     quitarPropuestaDatos(id);closeModal();renderAgenteInicio();showToast('Propuesta descartada');
+  }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
+}
+
+// ─── AUSENCIA JUSTIFICADA O RECORRECCIÓN PROPUESTAS ──────────────────────────
+// Marcas sobre una evaluación. La hoja dice lo que va a pasar con las reglas de
+// la app (a dónde va el porcentaje, hasta cuándo se puede pedir) y se aplica con
+// las mismas funciones de la ficha. Si la persona ya lo hizo por su cuenta, la
+// propuesta se da por aplicada sin preguntar.
+let propuestasMarcaAgente={uid:null,filas:[]};
+function propuestaMarcaLimpia(valor){
+  if(!valor||typeof valor!=='object'||!['ausencia','recorreccion'].includes(valor.tipo))return null;
+  const id=String(valor.id||''),ramo=String(valor.ramo||'').trim(),ramoKey=String(valor.ramo_key||'').trim(),fuente=String(valor.fuente||'').trim();
+  const m=valor.evaluaciones;
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!ramo||!ramoKey||!fuente||!m||typeof m!=='object')return null;
+  const evaluacion=typeof m.evaluacion==='string'?m.evaluacion.trim().slice(0,120):'';
+  if(!evaluacion)return null;
+  const casilla=Number.isInteger(m.casilla)&&m.casilla>=1&&m.casilla<=100?m.casilla:null;
+  const hasta=valor.tipo==='recorreccion'&&typeof m.hasta==='string'&&FECHA_RE.test(m.hasta)?m.hasta:null;
+  return {id,tipo:valor.tipo,ramo,ramoKey,fuente:fuente.slice(0,500),evaluacion,casilla,hasta};
+}
+function propuestasMarcaVigentes(){
+  if(!currentUser||propuestasMarcaAgente.uid!==currentUser.id)return [];
+  return propuestasMarcaAgente.filas;
+}
+function quitarPropuestaMarca(id){
+  propuestasMarcaAgente={uid:propuestasMarcaAgente.uid,filas:propuestasMarcaAgente.filas.filter(p=>p.id!==id)};
+}
+// Ramo, evaluación, casilla (0-based solo si la evaluación tiene varias) y nota.
+function destinoMarca(p){
+  const r=ramoDePropuestaPauta(p);
+  const cat=r&&(r.categorias||[]).find(c=>normName(c.nombre)===normName(p.evaluacion));
+  if(!r||!cat)return {r,cat:null,slot:undefined,nota:null};
+  const varias=Number(cat.slots)>1;
+  const slot=varias&&p.casilla?p.casilla-1:undefined;
+  const conValor=(cat.notas||[]).filter(n=>n&&Number.isFinite(n.valor));
+  const buscado=p.casilla?p.casilla-1:null;
+  const nota=buscado===null?conValor[0]||null:conValor.find(n=>(Number.isInteger(n.slot)?n.slot:0)===buscado)||null;
+  return {r,cat,slot,nota};
+}
+function nombreMarca(r,cat,slot){
+  return Number.isInteger(slot)&&typeof etiquetaCasilla==='function'?etiquetaCasilla(r,cat,slot):cat.nombre;
+}
+// true si ya está hecho en la app (la persona lo marcó a mano).
+function marcaYaHecha(p){
+  const {r,cat,slot,nota}=destinoMarca(p);
+  if(!r||!cat)return false;
+  if(p.tipo==='recorreccion')return !!nota&&nota.recorreccionPendiente===true;
+  const a=typeof ausenciaDeEvaluacion==='function'?ausenciaDeEvaluacion(r,cat,slot):null;
+  return !!a&&a.declarada;
+}
+function resolverMarca(id,accion){
+  quitarPropuestaMarca(id);
+  return Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:accion})).catch(()=>{});
+}
+// Las que ya están hechas se cierran solas; el resto va a la lista de Inicio.
+function marcasPendientesInicio(){
+  const out=[];
+  for(const p of propuestasMarcaVigentes().slice()){
+    if(marcaYaHecha(p)){resolverMarca(p.id,'aplicada');continue;}
+    const {r,cat,slot}=destinoMarca(p);
+    if(!r)continue;
+    const que=cat?nombreMarca(r,cat,slot):p.evaluacion;
+    out.push({titulo:r.nombre,detalle:p.tipo==='ausencia'?`Ausencia justificada · ${que}`:`Recorrección · ${que}`,accion:`abrirPropuestaMarca('${esc(p.id)}')`});
+  }
+  return out;
+}
+function abrirPropuestaMarca(id){
+  const p=propuestasMarcaVigentes().find(x=>x.id===id);
+  const d=p&&destinoMarca(p);
+  if(!p||!d.r){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
+  const {r,cat,slot,nota}=d;
+  const titulo=p.tipo==='ausencia'?'Ausencia justificada':'Recorrección';
+  const que=cat?nombreMarca(r,cat,slot):p.evaluacion;
+  let cuerpo='',boton='';
+  if(!cat){
+    cuerpo=`<p class="agent-proposal-warning">«${esc(p.evaluacion)}» ya no está en tus ponderaciones.</p>`;
+  }else if(p.tipo==='ausencia'){
+    const a=typeof ausenciaDeEvaluacion==='function'?ausenciaDeEvaluacion(r,cat,slot):null;
+    if(!a)cuerpo=`<p class="agent-proposal-warning">${evaluacionSinNota(cat)?'Tu programa no dice qué pasa si faltas a esta evaluación, así que no se puede marcar.':'Esta evaluación ya tiene nota: una ausencia no aplica.'}</p>`;
+    else if(a.oficial){
+      cuerpo=`<p class="agente-marca-efecto">${esc(a.texto)}</p>`;
+      boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaMarca('${esc(p.id)}')">Marcar justificada</button>`;
+    }else{
+      cuerpo='<p class="agente-marca-efecto">Tu programa no trae la regla. Elige tú a dónde va el porcentaje, como dice tu curso.</p>';
+      boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaMarca('${esc(p.id)}')">Elegir regla</button>`;
+    }
+  }else if(!nota){
+    cuerpo='<p class="agent-proposal-warning">Esta evaluación no tiene nota en GradeHub, así que no hay qué recorregir.</p>';
+  }else{
+    const plazo=typeof plazoRecorreccion==='function'?plazoRecorreccion({...nota,recorreccionPendiente:true,...(p.hasta?{recorreccionHasta:p.hasta}:{})},cat,S.tenant):{fecha:null};
+    cuerpo=`<dl class="agente-datos-lista"><div><dt>Nota</dt><dd><b>${esc(nf(nota.valor))}</b></dd></div>
+      <div><dt>Plazo</dt><dd>${esc(plazo.fecha?textoPlazoRecorreccion(plazo):'Sin plazo calculable')}</dd></div></dl>
+      <p class="agent-proposal-help">Queda como «Falta mandar» en la ficha. La nota no cambia.</p>`;
+    boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaMarca('${esc(p.id)}')">Marcar pendiente</button>`;
+  }
+  document.getElementById('modal-content').innerHTML=`
+    <h2 class="modal-title">${esc(titulo)}</h2>
+    <p class="modal-desc"><b>${esc(r.nombre)} · ${esc(que)}</b>. Tu agente lo sacó de ${esc(p.fuente)}. Todavía no está guardado.</p>
+    ${cuerpo}
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" onclick="descartarPropuestaMarca('${esc(p.id)}')">Descartar</button>
+      ${boton||`<button type="button" class="btn-confirm" onclick="closeModal()">Cerrar</button>`}
+    </div>`;
+  openModal();
+}
+function aplicarPropuestaMarca(id){
+  const p=propuestasMarcaVigentes().find(x=>x.id===id);
+  const d=p&&destinoMarca(p);
+  if(!p||!d.r||!d.cat)return closeModal();
+  const {r,cat,slot,nota}=d;
+  if(p.tipo==='recorreccion'){
+    if(!nota)return closeModal();
+    nota.recorreccionPendiente=true;
+    if(p.hasta)nota.recorreccionHasta=p.hasta;
+    save();resolverMarca(id,'aplicada');
+    if(typeof track==='function')track('recorreccion_agente_aplicada');
+    closeModal();renderHome();showToast('Recorrección pendiente anotada');
+    return;
+  }
+  const a=typeof ausenciaDeEvaluacion==='function'?ausenciaDeEvaluacion(r,cat,slot):null;
+  if(!a)return closeModal();
+  closeModal();
+  openRamo(r.id);
+  if(!a.oficial){
+    // La persona arma la regla en la hoja de siempre; la propuesta se cierra
+    // sola cuando la ausencia quede declarada.
+    openAusenciaJustificadaModal(cat.id);
+    return;
+  }
+  declararAusenciaJustificada(cat.id,slot);
+  if(marcaYaHecha(p)){
+    resolverMarca(id,'aplicada');
+    if(typeof track==='function')track('ausencia_agente_aplicada');
+    showToast('Ausencia justificada marcada');
+  }
+}
+async function descartarPropuestaMarca(id){
+  try{
+    const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
+    if(error)throw error;
+    quitarPropuestaMarca(id);closeModal();renderAgenteInicio();showToast('Propuesta descartada');
   }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
 }

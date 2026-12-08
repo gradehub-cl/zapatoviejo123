@@ -26,9 +26,9 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Avisarle algo a la persona en Inicio | `dejar_aviso`, `listar_avisos`, `retirar_aviso` | ✅ |
 | Sección, créditos o nota final oficial de un ramo | `proponer_datos_ramo` | ✅ propuesta; se revisa en la app |
 | Nombre o sigla de un ramo | — | 🚫 el catálogo reconoce el ramo por ellos; cambiarlos lo desconecta de su programa |
-| Asistencia por clase (ausencias justificadas) | `simular` con ausencias (solo cálculo) | 🟡 falta proponer ausencias reales |
+| Ausencias justificadas | `proponer_ausencia` (y `simular` para calcular) | ✅ propuesta; la app muestra a dónde va el % según el programa |
 | Eximición y examen | `ver_ramo` y `que_necesito_para_aprobar` la calculan | 🟡 la regla entra con `proponer_pauta`; no hay más que proponer |
-| Recorrección (plazo para reclamar una nota) | — | ⏳ propuesta |
+| Recorrección (plazo para reclamar una nota) | `proponer_recorreccion` | ✅ propuesta; se acepta en la app |
 | Archivar o eliminar un ramo | — | 🚫 destructivo; lo hace la persona |
 | Cerrar el semestre | — | 🚫 mueve todo al historial; lo hace la persona |
 

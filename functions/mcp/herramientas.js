@@ -463,7 +463,7 @@ export const HERRAMIENTAS = [
     nombre: 'listar_propuestas',
     titulo: 'Ver propuestas pendientes',
     tipo: 'propuesta',
-    resumen: 'Las propuestas que siguen pendientes en la app (ponderaciones, programas con reglas, notas, fechas, horarios, datos del ramo, ajustes de décimas y faltas, o ramos), con su id, ramo, fuente y contenido. Úsala antes de proponer de nuevo o para revisar lo que dejaste. No guarda nada.',
+    resumen: 'Las propuestas que siguen pendientes en la app (ponderaciones, programas con reglas, notas, fechas, horarios, datos del ramo, ausencias, recorrecciones, ajustes de décimas y faltas, o ramos), con su id, ramo, fuente y contenido. Úsala antes de proponer de nuevo o para revisar lo que dejaste. No guarda nada.',
   },
   {
     nombre: 'retirar_propuesta',
@@ -517,6 +517,36 @@ export const HERRAMIENTAS = [
       creditos: { type: 'integer', minimum: 1, maximum: 60, description: 'Créditos del ramo (SCT u otra unidad de la universidad)' },
       notaFinal: { type: 'number', minimum: 1, maximum: 7, description: 'Nota final oficial publicada por la universidad, de 1,0 a 7,0' },
       fuente: 'De dónde salió: el portal de la universidad, el horario, la malla',
+    },
+  },
+  {
+    // Faltar con justificativo cambia a dónde va el peso de una evaluación, y
+    // eso lo decide el programa. El agente solo avisa que faltó; la app le
+    // muestra a la persona qué pasa con ese % y ella la declara (#1444).
+    nombre: 'proponer_ausencia',
+    titulo: 'Proponer ausencia justificada',
+    tipo: 'propuesta',
+    resumen: 'Propone marcar que la persona faltó con justificativo a una evaluación que todavía no tiene nota (por ejemplo, entregó certificado médico). No la declara: queda pendiente y en la app la persona ve a dónde va ese porcentaje según el programa y decide. Usa el nombre de la evaluación y la casilla como salen en ver_ramo.',
+    requeridos: ['ramo', 'evaluacion', 'fuente'],
+    args: {
+      ramo: 'nombre o sigla de un ramo que la persona ya tenga agregado',
+      evaluacion: 'nombre de la evaluación como sale en ver_ramo',
+      casilla: { type: 'integer', minimum: 1, maximum: 100, description: 'Número de casilla si la evaluación tiene varias (Control 2 → 2)' },
+      fuente: 'De dónde salió: el correo de la coordinación, el certificado entregado',
+    },
+  },
+  {
+    nombre: 'proponer_recorreccion',
+    titulo: 'Proponer nota por recorregir',
+    tipo: 'propuesta',
+    resumen: 'Propone marcar una nota que ya está en GradeHub como pendiente de mandar a recorregir, con el plazo si se sabe. No cambia la nota: queda pendiente y la persona la acepta en la app, que le recuerda el plazo en Inicio. En la UC la app calcula el máximo reglamentario; un plazo propuesto solo puede acortarlo.',
+    requeridos: ['ramo', 'evaluacion', 'fuente'],
+    args: {
+      ramo: 'nombre o sigla de un ramo que la persona ya tenga agregado',
+      evaluacion: 'nombre de la evaluación como sale en ver_ramo',
+      casilla: { type: 'integer', minimum: 1, maximum: 100, description: 'Número de casilla si la evaluación tiene varias' },
+      hasta: { type: 'string', description: 'Último día para pedirla, AAAA-MM-DD, si el curso lo informó' },
+      fuente: 'De dónde salió: el correo del curso, la publicación de la nota',
     },
   },
   {
@@ -694,7 +724,7 @@ export function tieneReglasPrograma(args) {
 
 const esNota = v => typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 7;
 const esEntero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
-const textoCorto = (v, max) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= max;
+export const textoCorto = (v, max) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= max;
 
 export function validarPropuestaPauta(args) {
   const fuente = String(args && args.fuente || '').trim();
