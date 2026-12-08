@@ -550,6 +550,60 @@ export const HERRAMIENTAS = [
     },
   },
   {
+    // Lo que pasa UN día: se suspendió la clase, cambió la sala o la hora.
+    // Va a la misma marca que «Cambiar solo este día» de la app; las demás
+    // semanas no se tocan (#1444).
+    nombre: 'proponer_cambio_clase',
+    titulo: 'Proponer cambio de una clase',
+    tipo: 'propuesta',
+    resumen: 'Propone un cambio en UNA clase de un día concreto: que se suspendió (queda apagada ese día), o que cambia de sala u hora. Las demás semanas no cambian. No lo guarda: la persona lo acepta en la app. Usa ver_horario antes: la clase tiene que estar en el horario de ese ramo ese día de la semana. Si el ramo tiene más de una clase ese día, di la hora de inicio de la que cambia.',
+    requeridos: ['ramo', 'fecha', 'fuente'],
+    args: {
+      ramo: 'nombre o sigla de un ramo que la persona ya tenga agregado',
+      fecha: { type: 'string', description: 'Día de la clase, AAAA-MM-DD' },
+      inicio: { type: 'string', description: 'HH:MM en que empieza normalmente esa clase; obligatorio si ese día hay más de una' },
+      suspendida: { type: 'boolean', description: 'true si esa clase no se hace ese día' },
+      sala: { type: 'string', maxLength: 100, description: 'Sala nueva solo para ese día' },
+      nuevoInicio: { type: 'string', description: 'HH:MM nuevo, solo ese día' },
+      nuevoFin: { type: 'string', description: 'HH:MM nuevo, solo ese día; va con nuevoInicio' },
+      fuente: 'De dónde salió: el correo del curso, el aviso en Canvas',
+    },
+  },
+  {
+    // Semestres cerrados con su nota final, lo mismo que «Cargar tus semestres
+    // anteriores» desde la ficha académica: la persona revisa en la misma hoja
+    // y nada pisa un semestre que ya está (#1444).
+    nombre: 'proponer_semestres_anteriores',
+    titulo: 'Proponer semestres anteriores',
+    tipo: 'propuesta',
+    resumen: 'Propone agregar semestres ya cerrados al historial, con cada ramo y su nota final (de la ficha académica, el certificado de notas o el portal). No los guarda: la persona los revisa en la app, desmarca lo que no calce y los agrega. Un semestre que ya está en ver_historial o el semestre en curso no se agregan. Sin convalidaciones, retiros ni notas con letra. Una propuesta nueva reemplaza a la pendiente anterior.',
+    requeridos: ['semestres', 'fuente'],
+    args: {
+      semestres: {
+        type: 'array', minItems: 1, maxItems: 16,
+        items: {
+          type: 'object', additionalProperties: false, required: ['semestre', 'ramos'],
+          properties: {
+            semestre: { type: 'string', description: 'AAAA-1, AAAA-2 o «verano AAAA»' },
+            ramos: {
+              type: 'array', minItems: 1, maxItems: 15,
+              items: {
+                type: 'object', additionalProperties: false, required: ['nombre', 'notaFinal'],
+                properties: {
+                  nombre: { type: 'string', maxLength: 160 },
+                  sigla: { type: 'string', maxLength: 20 },
+                  creditos: { type: 'integer', minimum: 0, maximum: 60 },
+                  notaFinal: { type: 'number', minimum: 1, maximum: 7 },
+                },
+              },
+            },
+          },
+        },
+      },
+      fuente: 'De dónde salió: la ficha académica, el certificado de notas, el portal',
+    },
+  },
+  {
     // Avisos en Inicio (#1444). No es una propuesta porque no cambia nada del
     // semestre: es texto corto que la persona ve donde estaba la tarjeta «Hoy»
     // y que vence solo. El tope por día y el máximo de vivos los pone la base,
@@ -941,4 +995,53 @@ export function validarPropuestaRamos(args) {
     vistos.add(clave);
   }
   return null;
+}
+
+// Un cambio de un día. Devuelve un error o la marca que se guarda; el bloque
+// lo busca el conector contra el horario del ramo.
+export function validarCambioClase(args) {
+  if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el cambio.' };
+  if (typeof args.fecha !== 'string' || !FECHA_RE.test(args.fecha) || Number.isNaN(Date.parse(args.fecha + 'T12:00:00Z'))) return { error: 'Propuesta inválida: la fecha va como AAAA-MM-DD.' };
+  if (args.inicio != null && (typeof args.inicio !== 'string' || !HORA_RE.test(args.inicio))) return { error: 'Propuesta inválida: «inicio» va como HH:MM.' };
+  const suspendida = args.suspendida === true;
+  const sala = typeof args.sala === 'string' ? args.sala.replace(/\s+/g, ' ').trim().slice(0, 100) : null;
+  const hora = args.nuevoInicio != null || args.nuevoFin != null;
+  if (hora && !(typeof args.nuevoInicio === 'string' && HORA_RE.test(args.nuevoInicio) && typeof args.nuevoFin === 'string' && HORA_RE.test(args.nuevoFin) && args.nuevoFin > args.nuevoInicio)) return { error: 'Propuesta inválida: nuevoInicio y nuevoFin van juntos como HH:MM y el fin después del inicio.' };
+  if (suspendida && (sala || hora)) return { error: 'Propuesta inválida: una clase suspendida no cambia de sala ni de hora.' };
+  if (!suspendida && !sala && !hora) return { error: 'Propuesta inválida: di si se suspende, la sala nueva o la hora nueva.' };
+  return { marca: { fecha: args.fecha, ...(args.inicio ? { inicio: args.inicio } : {}), ...(suspendida ? { suspendida: true } : {}), ...(sala ? { sala } : {}), ...(hora ? { nuevoInicio: args.nuevoInicio, nuevoFin: args.nuevoFin } : {}) } };
+}
+
+// «2025-1», «2025 - 2», «verano 2025», «TAV 2025» → { anio, periodo: '1'|'2'|'v' }.
+export function leerSemestre(texto) {
+  const t = String(texto || '').trim().toLowerCase();
+  let m = t.match(/^(20\d{2})\s*-\s*([12])$/);
+  if (m) return { anio: Number(m[1]), periodo: m[2] };
+  m = t.match(/^(?:verano|tav)\s+(20\d{2})$/);
+  if (m) return { anio: Number(m[1]), periodo: 'v' };
+  return null;
+}
+
+export function validarSemestresAnteriores(args) {
+  if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salieron las notas.' };
+  if (!Array.isArray(args.semestres) || !args.semestres.length || args.semestres.length > 16) return { error: 'Propuesta inválida: manda entre 1 y 16 semestres.' };
+  const vistos = new Set(), semestres = [];
+  for (const s of args.semestres) {
+    const p = s && leerSemestre(s.semestre);
+    if (!p) return { error: `Propuesta inválida: «${String(s && s.semestre || '').slice(0, 20)}» no es un semestre (AAAA-1, AAAA-2 o «verano AAAA»).` };
+    const clave = p.anio + '-' + p.periodo;
+    if (vistos.has(clave)) return { error: `Propuesta inválida: el semestre ${s.semestre} viene dos veces.` };
+    vistos.add(clave);
+    if (!Array.isArray(s.ramos) || !s.ramos.length || s.ramos.length > 15) return { error: `Propuesta inválida: ${s.semestre} necesita entre 1 y 15 ramos.` };
+    const ramos = [];
+    for (const r of s.ramos) {
+      if (!r || !textoCorto(r.nombre, 160)) return { error: `Propuesta inválida: un ramo de ${s.semestre} no tiene nombre.` };
+      if (!esNota(r.notaFinal)) return { error: `Propuesta inválida: la nota de «${r.nombre.trim()}» va de 1,0 a 7,0.` };
+      if (r.creditos != null && !(Number.isInteger(r.creditos) && r.creditos >= 0 && r.creditos <= 60)) return { error: `Propuesta inválida: los créditos de «${r.nombre.trim()}» van de 0 a 60.` };
+      if (r.sigla != null && !(typeof r.sigla === 'string' && /^[A-Za-z0-9-]{2,20}$/.test(r.sigla.trim()))) return { error: `Propuesta inválida: la sigla de «${r.nombre.trim()}» no es válida.` };
+      ramos.push({ nombre: r.nombre.replace(/\s+/g, ' ').trim(), ...(r.sigla ? { sigla: r.sigla.trim().toUpperCase() } : {}), ...(r.creditos != null ? { creditos: r.creditos } : {}), nota: Math.round(r.notaFinal * 100) / 100 });
+    }
+    semestres.push({ ...p, ramos });
+  }
+  return { semestres };
 }
