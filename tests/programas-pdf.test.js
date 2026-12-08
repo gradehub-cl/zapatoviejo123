@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{webcrypto}=require('node:crypto');
 const root=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(root,f),'utf8'),nodo={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false}},addEventListener(){},appendChild(){},querySelector(){return this},querySelectorAll(){return[]},setAttribute(){},removeAttribute(){}};
-const ctx={console,crypto:webcrypto,Uint8Array,TextDecoder,Blob,setTimeout,clearTimeout,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){}})},document:{getElementById:()=>nodo,addEventListener(){},createElement:()=>nodo,documentElement:nodo,body:nodo,querySelector:()=>nodo},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{},currentUser:{id:'00000000-0000-4000-8000-000000000001'}};
+const ctx={console,crypto:webcrypto,Uint8Array,TextDecoder,TextEncoder,Blob,setTimeout,clearTimeout,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){}})},document:{getElementById:()=>nodo,addEventListener(){},createElement:()=>nodo,documentElement:nodo,body:nodo,querySelector:()=>nodo},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{},currentUser:{id:'00000000-0000-4000-8000-000000000001'}};
 vm.createContext(ctx);vm.runInContext(leer('data.js')+'\n'+leer('engine.js')+'\n'+leer('app.js'),ctx);const run=s=>vm.runInContext(s,ctx);
 const pdf=new Blob(['%PDF-1.4\n PDF sintético']);
 const lector=texto=>({getDocument:()=>({promise:Promise.resolve({numPages:2,getPage:async()=>({getTextContent:async()=>({items:texto?[{str:'Evaluación sintética 100%',transform:[1,0,0,1,10,10]}]:[]})}),destroy(){}})})});
@@ -37,5 +37,14 @@ const lector=texto=>({getDocument:()=>({promise:Promise.resolve({numPages:2,getP
  ctx.__rpc=async()=>({error:{code:'PGRST202'}});run('supabaseClient.rpc=__rpc');assert.equal(await run('borrarProgramasAntesDeCuenta()'),false);
  ctx.__rpc=async()=>({data:true});run("supabaseClient.rpc=__rpc;supabaseClient.auth={getSession:async()=>({data:{session:{access_token:'token-sintetico-sin-cuenta-real'}}})}");assert.equal(await run('borrarProgramasAntesDeCuenta()'),true);assert.equal(fetches,1);
  ctx.fetch=async()=>({ok:false});await assert.rejects(run('borrarProgramasAntesDeCuenta()'),/borrado/);
+ // Fotos (#1382): un PDF válido con una página por foto, xref exacta y tope de 10.
+ const armar=run('armarPdfDeJpegs'),jpeg=new Uint8Array([255,216,255,217]);
+ const hecho=armar([{bytes:jpeg,ancho:900,alto:1200},{bytes:jpeg,ancho:1400,alto:900}]),txt=Buffer.from(hecho).toString('latin1');
+ assert.ok(txt.startsWith('%PDF-1.4'));assert.match(txt,/\/Count 2 /);assert.equal((txt.match(/\/Filter \/DCTDecode/g)||[]).length,2);
+ assert.match(txt,/\/MediaBox \[0 0 595 793\]/,'foto vertical a lo ancho de A4');assert.match(txt,/\/MediaBox \[0 0 595 383\]/);
+ const xref=Number(txt.match(/startxref\n(\d+)/)[1]);assert.ok(txt.slice(xref).startsWith('xref\n0 9\n'));
+ txt.slice(xref).split('\n').slice(3,11).forEach((l,i)=>assert.ok(txt.slice(Number(l.slice(0,10))).startsWith((i+1)+' 0 obj'),'offset objeto '+(i+1)));
+ assert.throws(()=>armar(Array(11).fill({bytes:jpeg,ancho:1,alto:1})),/entre 1 y 10/);assert.throws(()=>armar([]),/entre 1 y 10/);
+ assert.equal(run('esFotoPrograma')({type:'',name:'IMG_0001.HEIC'}),true);assert.equal(run('esPdfPrograma')({type:'',name:'programa.PDF'}),true);assert.equal(run('esFotoPrograma')({type:'application/pdf',name:'a.pdf'}),false);
  console.log('PASS PDF cliente: cabecera/tamaño/texto/escaneo, SHA, duplicado, respuesta perdida, limpieza de carrera, estados, cuenta antigua y borrado fallido');
 })().catch(e=>{console.error(e);process.exitCode=1;});
