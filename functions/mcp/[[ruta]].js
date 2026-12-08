@@ -1184,10 +1184,58 @@ function puntajeANota(ramos, args) {
   };
 }
 
+// El horario de cada ramo, como lo pinta la app (clasesDeFechaHorario en
+// src/app/horario-clases.js): lo de todas las semanas con el cambio de ese día
+// aplicado, y una clase movida sale en su fecha nueva. Lo que la persona marcó
+// «no voy» (siempre o ese día) no sale, igual que en el widget.
+const DIAS_SEMANA = ['D', 'L', 'M', 'W', 'J', 'V', 'S'];
+const NOMBRE_DIA = { D: 'domingo', L: 'lunes', M: 'martes', W: 'miércoles', J: 'jueves', V: 'viernes', S: 'sábado' };
+const HORA_OK = /^([01]\d|2[0-3]):[0-5]\d$/;
+const FECHA_OK = /^\d{4}-\d{2}-\d{2}$/;
+const diaDeFecha = f => DIAS_SEMANA[new Date(f + 'T12:00:00Z').getUTCDay()];
+function bloquesDeRamo(r) {
+  return (Array.isArray(r && r.horario) ? r.horario : []).filter(b => b && Array.isArray(b.dias)
+    && HORA_OK.test(b.inicio) && HORA_OK.test(b.fin) && b.fin > b.inicio);
+}
+function verHorario(ramos, args, hoy = hoyChile()) {
+  const dias = Math.min(14, Number.isInteger(args && args.dias) && args.dias > 0 ? args.dias : 7);
+  const clases = [];
+  for (let i = 0; i < dias; i++) {
+    const fecha = sumarDias(hoy, i), dia = diaDeFecha(fecha);
+    for (const r of ramos) for (const b of bloquesDeRamo(r)) {
+      const cambios = b.cambios && typeof b.cambios === 'object' ? b.cambios : {};
+      const poner = (original, c) => {
+        if (b.noVoy === true || (c && c.noVoy)) return;
+        const inicio = c && HORA_OK.test(c.inicio) ? c.inicio : b.inicio, fin = c && HORA_OK.test(c.fin) ? c.fin : b.fin;
+        const sala = c && typeof c.sala === 'string' ? c.sala : b.sala;
+        clases.push({
+          fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
+          sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
+          tipo: typeof b.tipo === 'string' && b.tipo.trim() ? b.tipo.trim().slice(0, 60) : null,
+          ...(c ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
+        });
+      };
+      if (b.dias.includes(dia)) { const c = cambios[fecha]; if (!c || !c.fecha) poner(fecha, c); }
+      for (const original of Object.keys(cambios)) {
+        const c = cambios[original];
+        if (FECHA_OK.test(original) && c && c.fecha === fecha) poner(original, c);
+      }
+    }
+  }
+  clases.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio) || String(a.ramo).localeCompare(String(b.ramo)));
+  const sinHorario = ramos.filter(r => !bloquesDeRamo(r).length).map(r => r.nombre);
+  return {
+    zonaHoraria: 'America/Santiago', desde: hoy, hasta: sumarDias(hoy, dias - 1), clases,
+    ...(sinHorario.length ? { sinHorario, nota: 'Estos ramos no tienen horario cargado en GradeHub; la persona lo agrega en la ficha del ramo.' } : {}),
+  };
+}
+
 function despachar(nombre, estado, args) {
   const ramos = Array.isArray(estado.ramos) ? estado.ramos : [];
   const tenant = typeof estado.tenant === 'string' ? estado.tenant : null;
   const buscar = q => buscarRamo(ramos, q);
+
+  if (nombre === 'ver_horario') return verHorario(ramos, args);
 
   if (nombre === 'listar_ramos') {
     // Prometía "promedio actual, cuánto llevan evaluado y si están en riesgo" y
