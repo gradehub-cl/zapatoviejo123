@@ -1,5 +1,5 @@
-// La UDP tiene malla en una carrera, Informática y Telecomunicaciones, en sus dos
-// planes (mallas-udp.js). Lo que no puede pasar: que una opción prometa una
+// La UDP tiene malla en todas sus carreras (mallas-udp.js); Informática y
+// Telecomunicaciones, en sus dos planes. Lo que no puede pasar: que una opción prometa una
 // malla que no está, que los planes se mezclen, que la malla traiga electivos,
 // formación general o pasantías como si fueran ramos, o que el archivo no se
 // pida al elegir la UDP.
@@ -25,19 +25,45 @@ assert.match(scripts[0].src,/^mallas-udp\.js/);
 vm.runInContext(fs.readFileSync(raiz+'mallas-udp.js','utf8'),ctx);
 const MA=run('MALLAS_UDP_EXTRA'),udp=run('CARRERAS_DECLARABLES.udp');
 
-// Las 47 carreras que ya estaban siguen, con el mismo nombre y sin malla.
-const conMalla=udp.filter(c=>c.malla),sinMalla=udp.filter(c=>!c.malla);
-assert.equal(sinMalla.length,47);
+// Las 49 opciones llevan malla: Informática y Telecomunicaciones, una por plan;
+// las otras 47, la de su ficha de admisión 2026 (las menciones de una misma
+// ficha comparten código).
+assert.equal(udp.length,49);
+assert.ok(udp.every(c=>c.malla),'ninguna opción sin malla');
 for(const n of ['Derecho','Ingeniería Civil Industrial','Ingeniería Civil en Ciencia de Datos e Inteligencia Artificial','Medicina'])
-  assert.ok(sinMalla.some(c=>c.n===n),'sigue '+n);
+  assert.ok(udp.some(c=>c.n===n),'sigue '+n);
 assert.equal(new Set(udp.map(c=>c.n)).size,udp.length,'sin nombres repetidos');
-
-// Informática y Telecomunicaciones: una opción por plan, cada una con su malla.
-assert.equal(conMalla.map(c=>c.n).join(' | '),
-  'Ingeniería Civil en Informática y Telecomunicaciones (malla 2026) | Ingeniería Civil en Informática y Telecomunicaciones (malla 2020)');
-assert.equal(Object.keys(MA).sort().join(),conMalla.map(c=>c.malla).sort().join(),'las mallas que declaran las carreras, ni una más');
+assert.equal(Object.keys(MA).sort().join(),[...new Set(udp.map(c=>c.malla))].sort().join(),'las mallas que declaran las carreras, ni una más');
+assert.equal(Object.keys(MA).length,43);
 assert.equal(run("carrerasDeclarables('udp').filter(c=>coincideBusquedaCarrera(c,normName('telecomunicaciones'))).map(c=>c.malla).join()"),'UDP-EIT-2020,UDP-EIT-2026','la búsqueda ofrece los dos planes');
-assert.equal(run("carrerasDeclarables('udp').slice(0,2).every(c=>c.malla)"),true,'y son las primeras de la lista, como toda carrera con malla');
+
+// Fichas de admisión: sin casilleros que no son ramos, sin repetidos, y las
+// menciones mezcladas solo en sus semestres comunes.
+for(const [cod,m] of Object.entries(MA)){
+  if(cod.startsWith('UDP-EIT-'))continue;
+  const todos=Object.values(m).flat();
+  assert.equal(new Set(todos).size,todos.length,cod+': sin repetidos');
+  for(const r of todos){
+    assert.doesNotMatch(r,/^(electivo|optat|optativo|curso optativo|curso de formaci[oó]n general|pasant[ií]a|actividad de titulaci[oó]n|trayectoria )/i,cod+': no es un ramo: '+r);
+    assert.doesNotMatch(r,/^Pr[aá]ctica( I| II| Profesional( \d| I| II)?)?$/,cod+': práctica suelta: '+r);
+    assert.doesNotMatch(r,/^Curso de Inglés General$|de Profundización \d+$/,cod+': casillero: '+r);
+  }
+}
+const ult=c=>Math.max(...Object.keys(MA[c]).map(Number));
+assert.equal(ult('UDP-INGENIERIA-COMERCIAL'),6,'Comercial: las menciones se separan en 7°');
+assert.equal(ult('UDP-TECNOLOGIA-MEDICA'),3,'Tecnología Médica: las menciones se separan en 4°');
+assert.equal(ult('UDP-ING-ADMINISTRACION-EMPRESAS'),5,'Adm. de Empresas: las menciones se separan en 6°');
+assert.ok(MA['UDP-INGENIERIA-COMERCIAL'][1].includes('Fundamentos de Administración y Negocios I'));
+assert.ok(MA['UDP-MEDICINA'][11].includes('Internado de Cirugía')&&!Object.entries(MA['UDP-MEDICINA']).some(([s,l])=>s!=='11'&&l.includes('Internado de Cirugía')),'internado anual: solo en su primer semestre');
+assert.ok(MA['UDP-PEDAGOGIA-EN-EDUCACION-PARVULARIA'][4].includes('Formación Práctica 1: Nivel Sala Cuna'),'práctica con nombre: queda');
+assert.equal(run("semestresDeCarrera('udp','UDP-PEDAGOGIA-MEDIA-EN-MATEMATICA')"),2,'programa de un año: el onboarding ofrece 2 semestres');
+const dur=n=>udp.find(c=>c.n===n).semestres;
+assert.equal(dur('Pedagogía Media en Matemática'),2);
+assert.equal(dur('Bachillerato en Ciencias Sociales y Humanidades'),4);
+assert.equal(dur('Ingeniería Comercial mención Economía'),10,'la malla trae 6, la carrera dura 10');
+assert.equal(dur('Medicina'),undefined,'Medicina: la malla misma dice 14');
+assert.equal(run("mallaDeCarrera('udp','UDP-MEDICINA')")?Object.keys(run("mallaDeCarrera('udp','UDP-MEDICINA')")).length:0,14);
+assert.ok(udp.find(c=>c.n==='Contador Auditor (vespertino)').malla==='UDP-CONTADOR-AUDITOR-VESPERTINO','vespertino con su propia malla');
 
 const forma={'UDP-EIT-2026':[5,4,5,6,5,6,4,4,3,1],'UDP-EIT-2020':[5,4,5,6,5,5,4,5,3,1]};
 for(const [cod,porSem] of Object.entries(forma)){
@@ -66,7 +92,7 @@ assert.equal(Object.keys(run("carrerasFor('udp')")).length,0,'la UDP no hereda c
 
 // Siglas por plan: el mismo nombre tiene otra sigla en el otro plan.
 const SI=run('SIGLAS_UDP_EXTRA');
-assert.equal(Object.keys(SI).sort().join(),Object.keys(MA).sort().join(),'una tabla de siglas por malla');
+assert.equal(Object.keys(SI).sort().join(),'UDP-EIT-2020,UDP-EIT-2026','siglas solo donde la escuela las publica, una tabla por plan');
 for(const [cod,t] of Object.entries(SI)){
   const ramos=Object.values(MA[cod]).flat();
   for(const [n,s] of Object.entries(t)){
@@ -95,4 +121,4 @@ assert.equal(r26.creditos,null,'no le inventa créditos');
 assert.equal(r26.origen.ramoKey,'bases de datos','la clave de consenso no cambia');
 const manual={nombre:'Bases de Datos',origen:null};ctx.__r=manual;run('sellarDatosCatalogo(__r)');
 assert.equal(manual.sigla,undefined,'un ramo escrito a mano no recibe sigla');
-console.log('OK UDP: Informática y Telecomunicaciones, mallas 2026 y 2020, 43 ramos cada una, carga diferida sin cruces y siglas por plan');
+console.log('OK UDP: 49 opciones con malla (47 de admisión 2026; Informática y Telecom. 2026 y 2020, 43 ramos cada una), carga diferida sin cruces y siglas por plan');

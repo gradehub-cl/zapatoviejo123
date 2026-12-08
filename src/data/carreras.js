@@ -113,70 +113,71 @@ const CARRERAS_DECLARABLES={
   // Tecnología Médica tienen ficha propia y van como opciones distintas.
   // Las vespertinas (Campus Casco Histórico) llevan «(vespertino)» porque el
   // nombre oficial no lo dice y Contador Auditor existe en las dos jornadas.
-  // Solo Informática y Telecomunicaciones lleva malla: su escuela publica el
-  // plan ramo por ramo. Los PDF de las demás no traen siglas ni créditos.
+  // Todas llevan malla (mallas-udp.js): Informática y Telecomunicaciones la de
+  // su escuela, por plan; las demás la de su ficha de admisión 2026, sin siglas
+  // ni créditos. Las menciones de una misma ficha comparten malla.
   udp:[
     // Administración y Economía
-    {n:'Ingeniería Comercial mención Administración',alias:['Ingeniería Comercial','Comercial']},
-    {n:'Ingeniería Comercial mención Economía',alias:['Ingeniería Comercial','Comercial']},
-    {n:'Ingeniería Comercial mención Emprendimiento',alias:['Ingeniería Comercial','Comercial']},
-    {n:'Contador Auditor – Contador Público',alias:['Contador Auditor','Auditoría']},
-    {n:'Ingeniería en Control de Gestión',alias:['Control de Gestión']},
-    {n:'Administración Pública'},
-    {n:'Bachillerato en Administración y Economía',alias:['Bachillerato']},
+    {n:'Ingeniería Comercial mención Administración',malla:'UDP-INGENIERIA-COMERCIAL',semestres:10,alias:['Ingeniería Comercial','Comercial']},
+    {n:'Ingeniería Comercial mención Economía',malla:'UDP-INGENIERIA-COMERCIAL',semestres:10,alias:['Ingeniería Comercial','Comercial']},
+    {n:'Ingeniería Comercial mención Emprendimiento',malla:'UDP-INGENIERIA-COMERCIAL',semestres:10,alias:['Ingeniería Comercial','Comercial']},
+    {n:'Contador Auditor – Contador Público',malla:'UDP-CONTADOR-AUDITOR-CONTADOR-PUBLICO',alias:['Contador Auditor','Auditoría']},
+    {n:'Ingeniería en Control de Gestión',malla:'UDP-INGENIERIA-EN-CONTROL-DE-GESTION',alias:['Control de Gestión']},
+    {n:'Administración Pública',malla:'UDP-ADMINISTRACION-PUBLICA'},
+    {n:'Bachillerato en Administración y Economía',malla:'UDP-BACHILLERATO-EN-ADMINISTRACION-Y-ECONOMIA',semestres:4,alias:['Bachillerato']},
     // Arquitectura, Arte y Diseño
-    {n:'Arquitectura'},
-    {n:'Artes Visuales',alias:['Arte']},
-    {n:'Diseño'},
+    {n:'Arquitectura',malla:'UDP-ARQUITECTURA'},
+    {n:'Artes Visuales',malla:'UDP-ARTES-VISUALES',alias:['Arte']},
+    {n:'Diseño',malla:'UDP-DISENO'},
     // Ciencias Sociales e Historia
-    {n:'Antropología'},
-    {n:'Ciencia Política'},
-    {n:'Sociología'},
-    {n:'Licenciatura en Historia',alias:['Historia']},
-    {n:'Bachillerato en Ciencias Sociales y Humanidades',alias:['Bachillerato']},
+    {n:'Antropología',malla:'UDP-ANTROPOLOGIA'},
+    {n:'Ciencia Política',malla:'UDP-CIENCIA-POLITICA'},
+    {n:'Sociología',malla:'UDP-SOCIOLOGIA'},
+    {n:'Licenciatura en Historia',malla:'UDP-LICENCIATURA-EN-HISTORIA',alias:['Historia']},
+    {n:'Bachillerato en Ciencias Sociales y Humanidades',malla:'UDP-BACHILLERATO-EN-CIENCIAS-SOCIALES-Y-HUMANIDADES',semestres:4,alias:['Bachillerato']},
     // Comunicación y Letras
-    {n:'Periodismo'},
-    {n:'Publicidad'},
-    {n:'Cine y Realización Audiovisual',alias:['Cine']},
-    {n:'Cine de Animación',alias:['Cine','Animación']},
-    {n:'Literatura Creativa',alias:['Literatura']},
+    {n:'Periodismo',malla:'UDP-PERIODISMO'},
+    {n:'Publicidad',malla:'UDP-PUBLICIDAD'},
+    {n:'Cine y Realización Audiovisual',malla:'UDP-CINE-Y-REALIZACION-AUDIOVISUAL',alias:['Cine']},
+    {n:'Cine de Animación',malla:'UDP-CINE-DE-ANIMACION',alias:['Cine','Animación']},
+    {n:'Literatura Creativa',malla:'UDP-LITERATURA-CREATIVA',alias:['Literatura']},
     // Derecho
-    {n:'Derecho'},
+    {n:'Derecho',malla:'UDP-DERECHO'},
     // Educación
-    {n:'Pedagogía en Educación Parvularia',alias:['Pedagogía','Educación Parvularia']},
-    {n:'Pedagogía en Educación General Básica',alias:['Pedagogía','Educación Básica']},
-    {n:'Pedagogía en Educación Diferencial con mención en Desarrollo Cognitivo',alias:['Pedagogía','Educación Diferencial']},
-    {n:'Pedagogía en Inglés',alias:['Pedagogía','Inglés']},
-    {n:'Pedagogía Media en Matemática',alias:['Pedagogía']},
-    {n:'Pedagogía Media en Historia y Ciencias Sociales',alias:['Pedagogía']},
-    {n:'Pedagogía Media en Lengua Castellana y Comunicación',alias:['Pedagogía','Lenguaje']},
+    {n:'Pedagogía en Educación Parvularia',malla:'UDP-PEDAGOGIA-EN-EDUCACION-PARVULARIA',alias:['Pedagogía','Educación Parvularia']},
+    {n:'Pedagogía en Educación General Básica',malla:'UDP-PEDAGOGIA-EN-EDUCACION-GENERAL-BASICA',alias:['Pedagogía','Educación Básica']},
+    {n:'Pedagogía en Educación Diferencial con mención en Desarrollo Cognitivo',malla:'UDP-PEDAGOGIA-EN-EDUCACION-DIFERENCIAL-CON-MENCION-EN-DESARROLLO-COGNITIVO',alias:['Pedagogía','Educación Diferencial']},
+    {n:'Pedagogía en Inglés',malla:'UDP-PEDAGOGIA-EN-INGLES',alias:['Pedagogía','Inglés']},
+    {n:'Pedagogía Media en Matemática',malla:'UDP-PEDAGOGIA-MEDIA-EN-MATEMATICA',semestres:2,alias:['Pedagogía']},
+    {n:'Pedagogía Media en Historia y Ciencias Sociales',malla:'UDP-PEDAGOGIA-MEDIA-EN-HISTORIA-Y-CIENCIAS-SOCIALES',semestres:2,alias:['Pedagogía']},
+    {n:'Pedagogía Media en Lengua Castellana y Comunicación',malla:'UDP-PEDAGOGIA-MEDIA-EN-LENGUA-CASTELLANA-Y-COMUNICACION',semestres:2,alias:['Pedagogía','Lenguaje']},
     // Ingeniería y Ciencias
-    {n:'Ingeniería Civil Plan Común',alias:['Plan Común','Ingeniería','Ingeniería Civil']},
-    {n:'Ingeniería Civil Industrial',alias:['Industrial']},
+    {n:'Ingeniería Civil Plan Común',malla:'UDP-INGENIERIA-CIVIL-PLAN-COMUN',semestres:2,alias:['Plan Común','Ingeniería','Ingeniería Civil']},
+    {n:'Ingeniería Civil Industrial',malla:'UDP-INGENIERIA-CIVIL-INDUSTRIAL',alias:['Industrial']},
     // Dos planes con estudiantes, cada uno con su malla (mallas-udp.js). Quien
     // la declaró antes de que hubiera malla guardó solo el nombre: sus ramos y
     // notas no cambian, y en Ajustes elige su plan si quiere la sugerencia.
     {n:'Ingeniería Civil en Informática y Telecomunicaciones (malla 2026)',malla:'UDP-EIT-2026',alias:['Informática','EIT']},
     {n:'Ingeniería Civil en Informática y Telecomunicaciones (malla 2020)',malla:'UDP-EIT-2020',alias:['Informática','EIT']},
-    {n:'Ingeniería Civil en Obras Civiles',alias:['Obras Civiles']},
-    {n:'Ingeniería Civil en Ciencia de Datos e Inteligencia Artificial',alias:['Ciencia de Datos','Inteligencia Artificial']},
+    {n:'Ingeniería Civil en Obras Civiles',malla:'UDP-INGENIERIA-CIVIL-EN-OBRAS-CIVILES',alias:['Obras Civiles']},
+    {n:'Ingeniería Civil en Ciencia de Datos e Inteligencia Artificial',malla:'UDP-INGENIERIA-CIVIL-EN-CIENCIA-DE-DATOS-E-INTELIGENCIA-ARTIFICIAL',alias:['Ciencia de Datos','Inteligencia Artificial']},
     // Medicina, Psicología, Salud y Odontología
-    {n:'Medicina'},
-    {n:'Psicología'},
-    {n:'Enfermería'},
-    {n:'Kinesiología'},
-    {n:'Obstetricia y Neonatología',alias:['Obstetricia']},
-    {n:'Odontología',alias:['Dental']},
-    {n:'Tecnología Médica mención Bioanálisis Clínico y Medicina Transfusional',alias:['Tecnología Médica']},
-    {n:'Tecnología Médica mención Imagenología y Física Médica',alias:['Tecnología Médica']},
-    {n:'Tecnología Médica mención en Oftalmología y Optometría',alias:['Tecnología Médica']},
+    {n:'Medicina',malla:'UDP-MEDICINA'},
+    {n:'Psicología',malla:'UDP-PSICOLOGIA'},
+    {n:'Enfermería',malla:'UDP-ENFERMERIA'},
+    {n:'Kinesiología',malla:'UDP-KINESIOLOGIA'},
+    {n:'Obstetricia y Neonatología',malla:'UDP-OBSTETRICIA-Y-NEONATOLOGIA',alias:['Obstetricia']},
+    {n:'Odontología',malla:'UDP-ODONTOLOGIA',alias:['Dental']},
+    {n:'Tecnología Médica mención Bioanálisis Clínico y Medicina Transfusional',malla:'UDP-TECNOLOGIA-MEDICA',semestres:10,alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención Imagenología y Física Médica',malla:'UDP-TECNOLOGIA-MEDICA',semestres:10,alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención en Oftalmología y Optometría',malla:'UDP-TECNOLOGIA-MEDICA',semestres:10,alias:['Tecnología Médica']},
     // Vespertinas
-    {n:'Contador Auditor (vespertino)',alias:['Auditoría']},
-    {n:'Ingeniería en Administración de Empresas mención Gestión de Marketing (vespertino)',alias:['Administración de Empresas']},
-    {n:'Ingeniería en Administración de Empresas mención Gestión Empresarial (vespertino)',alias:['Administración de Empresas']},
-    {n:'Ingeniería en Administración de Empresas mención Gestión en Finanzas (vespertino)',alias:['Administración de Empresas']},
-    {n:'Ingeniería en Industria y Logística (vespertino)',alias:['Logística']},
-    {n:'Ingeniería en Informática y Gestión (vespertino)',alias:['Informática']},
+    {n:'Contador Auditor (vespertino)',malla:'UDP-CONTADOR-AUDITOR-VESPERTINO',alias:['Auditoría']},
+    {n:'Ingeniería en Administración de Empresas mención Gestión de Marketing (vespertino)',malla:'UDP-ING-ADMINISTRACION-EMPRESAS',semestres:8,alias:['Administración de Empresas']},
+    {n:'Ingeniería en Administración de Empresas mención Gestión Empresarial (vespertino)',malla:'UDP-ING-ADMINISTRACION-EMPRESAS',semestres:8,alias:['Administración de Empresas']},
+    {n:'Ingeniería en Administración de Empresas mención Gestión en Finanzas (vespertino)',malla:'UDP-ING-ADMINISTRACION-EMPRESAS',semestres:8,alias:['Administración de Empresas']},
+    {n:'Ingeniería en Industria y Logística (vespertino)',malla:'UDP-INGENIERIA-EN-INDUSTRIA-Y-LOGISTICA',alias:['Logística']},
+    {n:'Ingeniería en Informática y Gestión (vespertino)',malla:'UDP-INGENIERIA-EN-INFORMATICA-Y-GESTION',alias:['Informática']},
   ],
   // UNAB: las 60 carreras diurnas del sitemap de admision.unab.cl
   // (carrera-sitemap.xml, 2026-11-26), con el nombre de su ficha, leídas el
