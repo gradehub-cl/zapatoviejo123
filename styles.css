@@ -3435,6 +3435,11 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .wrapped-pasos{display:flex;justify-content:space-between;gap:12px;flex-shrink:0;}
 .wrapped-pasos button{min-width:44px;height:44px;padding:0 18px;border:1.5px solid var(--tinta);border-radius:22px;background:transparent;color:var(--tinta);font:inherit;font-size:16px;font-weight:600;cursor:pointer;}
 .wrapped-pasos button:disabled{opacity:.35;cursor:default;}
+/* Las flechas dicen hacia dónde se desliza. Son adorno: el botón ya tiene nombre. */
+html.app-nativa .wrapped-pasos button::before,.wrapped-pasos button::after{display:inline-block;width:8px;height:8px;border:solid currentColor;vertical-align:middle;transform:rotate(45deg);}
+html.app-nativa .wrapped-pasos [data-paso="-1"]::before{content:"";margin:4px 10px 0 2px;border-width:2px 0 0 2px;}
+html.app-nativa .wrapped-pasos [data-paso="1"]::after{content:"";margin:0 2px 4px 10px;border-width:0 2px 2px 0;}
+html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]::after{content:none;}
 /* Pantalla ancha: la hoja es una columna centrada, con el tamaño de un teléfono.
    Estirada al ancho del computador, las cifras quedaban pegadas a la izquierda. */
 @media (min-width:768px){
@@ -3444,8 +3449,12 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 }
 @keyframes wrappedAbrir{from{opacity:0;transform:translateY(24px) scale(.98);}}
 @keyframes wrappedSalir{to{opacity:0;transform:translateY(24px) scale(.98);}}
-@keyframes wrappedEntra{from{opacity:0;transform:translateX(16px);}}
-@keyframes wrappedEntraAtras{from{opacity:0;transform:translateX(-16px);}}
+/* En la app las historias se pasan hacia abajo: la siguiente entra desde abajo
+   y la anterior desde arriba, por donde se fue (HIG, Motion: el movimiento
+   sigue al gesto). En la web siguen entrando desde el lado. */
+@keyframes wrappedEntra{from{opacity:0;transform:translate(var(--entra-x,16px),var(--entra-y,0px));}}
+@keyframes wrappedEntraAtras{from{opacity:0;transform:translate(calc(var(--entra-x,16px) * -1),calc(var(--entra-y,0px) * -1));}}
+html.app-nativa .wrapped{--entra-x:0px;--entra-y:28px;}
 @keyframes wrappedPrep{from{opacity:0;transform:translateY(22px);}}
 @keyframes wrappedRevela{from{opacity:0;transform:translateY(14px) scale(.98);}}
 @keyframes hojaTraza{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
@@ -3709,6 +3718,42 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .hoja-pagina.cuaderno .wrapped-k,.hoja-pagina.cuaderno .wrapped-titulo,.hoja-pagina.cuaderno .wrapped-sub{line-height:40px;}
 .hoja-pagina.cuaderno .wrapped-big{height:120px;font-size:120px;line-height:120px;}
 .hoja-pagina.cuaderno .wrapped-viz{padding-top:12px;}
+/* ─── El sobre de láminas: los ramos como láminas de álbum ───
+   Papel y grafito fijos, igual que la prueba: una lámina se ve igual sobre el
+   papel o el pizarrón. El color del ramo va solo en la franja, así el texto
+   pasa 4,5:1 con cualquier color (HIG, Color). La brillante va en el destacador
+   de la historia, liso: sin degradados (Editorial) ni colores del semáforo. */
+.hoja-sobre{--rasga:0;position:relative;display:block;width:min(64vw,250px);aspect-ratio:5/7;margin:8px auto;padding:0;border:0;background:none;font:inherit;color:#1D1D1F;cursor:pointer;touch-action:none;transform:rotate(-3deg);filter:drop-shadow(0 18px 20px rgba(29,29,31,.32));}
+.hoja-sobre .solapa,.hoja-sobre .cuerpo{position:absolute;left:0;right:0;box-sizing:border-box;border:2px solid #1D1D1F;background:var(--acento);}
+/* La solapa se va por donde pasa el dedo: `--rasga` va de 0 a 1. */
+.hoja-sobre .solapa{top:0;height:13%;border-bottom:2px dashed #1D1D1F;border-radius:6px 6px 0 0;clip-path:inset(0 0 0 calc(var(--rasga) * 100%));}
+.hoja-sobre .cuerpo{top:13%;bottom:0;border-top:0;border-radius:0 0 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;}
+.hoja-sobre .cuerpo small{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+.hoja-sobre .cuerpo b{font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1;}
+.hoja-sobre .cuerpo span{padding:4px 12px;border:1.5px solid #1D1D1F;border-radius:999px;background:#FBFAF6;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.hoja-sobre:focus-visible{outline:3px solid var(--tinta);outline-offset:6px;}
+/* El carrusel es desplazamiento nativo con imán; hacia arriba y abajo el gesto
+   sigue siendo el de pasar de historia. La primera y la última quedan al centro. */
+.hoja-laminas{display:flex;gap:14px;margin:0 calc(-24px - env(safe-area-inset-right,0px)) 0 calc(-24px - env(safe-area-inset-left,0px));padding:10px calc(50% + 24px - min(33vw,125px)) 24px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;}
+.hoja-laminas::-webkit-scrollbar{display:none;}
+.hoja-laminas li{flex:none;width:min(66vw,250px);scroll-snap-align:center;}
+.hoja-lamina{display:block;width:100%;aspect-ratio:5/7;padding:0;border:0;border-radius:14px;background:none;font:inherit;color:#1D1D1F;text-align:left;cursor:pointer;perspective:900px;}
+.hoja-lamina:focus-visible{outline:3px solid var(--tinta);outline-offset:4px;}
+.hoja-lamina .giro{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform 520ms var(--ease-out);}
+.hoja-lamina[aria-pressed="true"] .giro{transform:rotateY(180deg);}
+.hoja-lamina .cara{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;padding:28px 16px 16px;border:2px solid #1D1D1F;border-radius:14px;background:#FBFAF6;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 16px 24px -16px rgba(29,29,31,.5);}
+.hoja-lamina .cara::before{content:"";position:absolute;inset:0 0 auto;height:12px;border-bottom:2px solid #1D1D1F;background:var(--color);}
+.hoja-lamina .reverso{transform:rotateY(180deg);}
+.hoja-lamina.brillante .frente{background:var(--acento);}
+.hoja-lamina small{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4A4740;font-variant-numeric:tabular-nums;}
+.hoja-lamina .ramo{font-size:22px;font-weight:800;line-height:1.12;letter-spacing:-.02em;overflow-wrap:anywhere;}
+.hoja-lamina .nota{margin-top:auto;font-size:clamp(56px,18vw,76px);font-weight:900;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums;}
+.hoja-lamina .rotulo{font-size:15px;color:#4A4740;}
+.hoja-lamina .estrella{align-self:flex-start;margin-top:4px;padding:3px 10px;border:1.5px solid #1D1D1F;border-radius:999px;background:#FBFAF6;font-size:13px;font-weight:800;}
+.hoja-lamina .reverso .ramo{margin-bottom:6px;font-size:18px;}
+.hoja-lamina .dato{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0;border-top:1.5px solid #CBD5E3;font-size:15px;color:#4A4740;}
+.hoja-lamina .dato b{font-size:20px;font-weight:800;color:#1D1D1F;text-align:right;font-variant-numeric:tabular-nums;}
+.hoja-lamina .dato small{display:block;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;}
 /* Reducir movimiento: estado final inmediato, sin animación ni transición. */
 @media(prefers-reduced-motion:reduce){
   .wrapped,.wrapped *,.wrapped *::before,.wrapped *::after{animation:none!important;transition:none!important;}
