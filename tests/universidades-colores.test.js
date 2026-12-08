@@ -13,6 +13,16 @@ for(const [code,fondo] of Object.entries(esperado)){
   assert(contraste(t.colores.fondo,t.colores.texto)>=4.5,code+': sigla legible (≥ 4,5:1)');
   assert(/^Universidad |^Pontificia Universidad /.test(t.nombreCompleto),code+': nombre completo');
 }
+// Universidades del directorio con manual de marca público (revisión 2026-12-08).
+const directorio={usm:'#004B85',uv:'#003C58',udec:'#223C6A',ucsc:'#004EAA',utem:'#D12421',uach:'#C20430',ucen:'#004680'};
+for(const [code,fondo] of Object.entries(directorio)){
+  const t=T[code];assert(t&&t.colores,code+' tiene colores');
+  assert.equal(t.colores.fondo,fondo,code+': fondo del manual de marca');
+  assert(contraste(t.colores.fondo,t.colores.texto)>=4.5,code+': sigla legible (≥ 4,5:1)');
+  assert(t.registroBasico,code+': sigue siendo registro básico');
+}
+// Sin manual claro, sin color inventado.
+for(const code of ['udp','usach','ucn','ufro'])assert(!T[code].colores,code+': sin colores hasta tener la fuente');
 assert.equal(T.uc.colores.texto,'#FEC60D','UC: sigla en amarillo');
 // El nombre corto del resto de la app no cambia.
 assert.equal(T.uc.name,'U. Católica');assert.equal(T.uandes.name,'U. de los Andes');
