@@ -19,6 +19,18 @@
 // (`exacto:true`), y si no, reprueba con su nota de presentación (`cap:'self'`,
 // como lo explica la Facultad de Educación en sus "Consideraciones acerca de la
 // evaluación"). "Ensayo o examen final" no la lleva: con ensayo no hay examen.
+//
+// 2026-12-08: la página ya muestra el 1° semestre 2027. Se sumaron los cursos
+// nuevos (periodo '2027-1'). Los que ya estaban quedan con su pauta 2026-2
+// hasta marzo, aunque varios cambian en 2027-1 (La Iglesia, Los Vicios
+// Capitales, Apreciación de la Arquitectura, Apreciación de la Pintura
+// Occidental, El Impresionismo, De Bach al Rock, De la Imprenta a ChatGPT,
+// Arte y Política, Grandes Batallas de la Humanidad): cambiarlas
+// hoy le daría la pauta nueva a quien aún cierra el 2° semestre. Fuera también
+// Actualidad Internacional (ICOM) e Historia del Pensamiento Económico (Tareas
+// 50% sin cantidad: no se ofrecería, como Arte y Política) y los que no publican
+// ponderaciones (Cristo, Iglesia y Mundo; El Desafío de Comunicar la Fe; La Vida
+// en Cristo; Teología del Dolor y Sufrimiento; Aprendiendo a Ver Cine).
 const PRESETS_UANDES={
   // ── Teología III ──
   'Creación y Cuidado del Mundo':{
@@ -491,5 +503,79 @@ const PRESETS_UANDES={
     ],
     grupos:[{nombre:'Presentación a examen',evals:['Taller de análisis de fuentes 1', 'Taller de análisis de fuentes 2', 'Actividades y participación en clase'],min:3.0,cap:'self',exacto:true}],
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Historia y Actualidad), NRC 6433. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
+  // ── Nuevos en el 1° semestre 2027 (misma página, leída el 2026-12-08) ──
+  'La Imagen de Dios en el Hombre':{
+    periodo:'2027-1',
+    evals:[
+      ['Trabajos grupales',70,{slots:2,slotLabel:'Trabajo grupal'}],
+      ['Examen oral individual',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Trabajos grupales'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Teología III), NRC 4617, 6557. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen oral individual y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
+  'Trabajo y Redención (ODO)':{
+    periodo:'2027-1',
+    evals:[
+      ['Trabajos',50,{slots:2,slotLabel:'Trabajo'}],
+      ['Asistencia y participación',20],
+      ['Examen',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Trabajos', 'Asistencia y participación'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Teología III), NRC 7876, 7909. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
+  'Grandes Libros: Interioridad (ODO)':{
+    periodo:'2027-1',
+    evals:[
+      ['Cuestionarios semanales',25,{lista:true}],
+      ['Participación',25],
+      ['Prácticas para el ensayo final',20],
+      ['Examen final',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Cuestionarios semanales', 'Participación', 'Prácticas para el ensayo final'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 7210, 7212, 7213, 7963. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen final y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
+  'Grandes Libros: Interioridad (PSI)':{
+    periodo:'2027-1',
+    evals:[
+      ['Cuestionarios semanales',25,{lista:true}],
+      ['Participación',25],
+      ['Prácticas para el ensayo final',20],
+      ['Examen final',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Cuestionarios semanales', 'Participación', 'Prácticas para el ensayo final'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 7202, 7203, 7204, 7209. Revisa que corresponda a tu sección', 'Se exige al menos 75% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen final y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
+  'Grandes Libros: Interioridad (ICOM)':{
+    periodo:'2027-1',
+    evals:[
+      ['Cuestionarios semanales',25,{lista:true}],
+      ['Participación',25],
+      ['Prácticas para el ensayo final',20],
+      ['Examen final',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Cuestionarios semanales', 'Participación', 'Prácticas para el ensayo final'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 8409, 8410. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen final y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
+  'Grandes Libros: Interioridad (DER)':{
+    periodo:'2027-1',
+    evals:[
+      ['Cuestionarios semanales',25,{lista:true}],
+      ['Participación',25],
+      ['Prácticas para el ensayo final',20],
+      ['Examen final',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Cuestionarios semanales', 'Participación', 'Prácticas para el ensayo final'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 8412, 8415, 8416, 8418, 8420, 8422. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen final y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
+  'Más allá del Señor de los Anillos':{
+    periodo:'2027-1',
+    evals:[
+      ['Pruebas',60,{slots:2,slotLabel:'Prueba'}],
+      ['Participación en clases',10],
+      ['Examen final',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Pruebas', 'Participación en clases'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 7498. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen final y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
   },
 };

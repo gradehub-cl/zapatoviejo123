@@ -33,6 +33,9 @@ for(const n of nombres){
 // Las que dejan la mitad o más en grupos sin cantidad no se ofrecen.
 const sinCargar=nombres.filter(n=>app.run(`presetRamo(${JSON.stringify(n)},'uandes',null)`)===null).sort();
 assert.deepEqual(sinCargar,['Arte y Política','Mundo, Trabajo y Redención','Sismología y Vulcanología','Textos de Grandes Científicos'].sort());
+// Los cursos nuevos del 1° semestre 2027 se suman sin tocar los de 2026-2.
+assert.deepEqual(nombres.filter(n=>P[n].periodo==='2027-1').length,7,'siete cursos nuevos 2027-1');
+assert.equal(P['Grandes Libros: Interioridad (PSI)'].reglasDelCurso[1],'Se exige al menos 75% de asistencia');
 assert.ok(app.run("presetsFueraDeMalla('uandes',null)").includes('Los Vicios Capitales'),'se ofrecen en el buscador');
 
 // De punta a punta: ensayos 2,9 y 3,0 (presentación 2,95) y un 7 en el examen.
