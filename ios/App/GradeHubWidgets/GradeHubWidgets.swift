@@ -790,7 +790,7 @@ struct ProximaClaseVista: View {
                     VStack(alignment: .leading, spacing: 12) {
                         tarjeta(o).fixedSize(horizontal: false, vertical: true)
                         Divider()
-                        despues(Array(vigentes.dropFirst().prefix(7)))
+                        despues(Array(vigentes.dropFirst().prefix(5)))
                     }
                 } else { vacio }
             default:
@@ -1251,8 +1251,10 @@ struct HoyEnLaUVista: View {
                     lista(Array(personas.prefix(3)))
                 }
             case .systemLarge:
+                // El resumen a su alto justo y la lista justo debajo: con pocos
+                // amigos el aire queda al final, no entre el titular y la lista.
                 VStack(alignment: .leading, spacing: 12) {
-                    resumen
+                    resumen.fixedSize(horizontal: false, vertical: true)
                     Divider()
                     lista(Array(personas.prefix(6)))
                 }
