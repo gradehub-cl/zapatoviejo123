@@ -108,6 +108,11 @@ function datosWrapped(ramos){
     // Un color por nota, en orden de ramo: la grilla del semestre.
     notasColores:lista.flatMap(({r})=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(()=>r.color))),
     ranking:orden.map(x=>({nombre:x.r.nombre,color:x.r.color,avg:x.avg})),
+    // Una lámina por ramo, en orden alfabético: el número es el del álbum.
+    laminas:[...lista].sort((a,b)=>String(a.r.nombre).localeCompare(String(b.r.nombre),'es')).map(({r,avg})=>{
+      const notas=(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>({valor:n.valor,nombre:n.nombre||c.nombre})));
+      return {r,avg,aprobado:aprobadoWrapped(r,avg),notas:notas.length,mejor:notas.reduce((m,n)=>!m||n.valor>m.valor?n:m,null)};
+    }),
     aprobando:lista.filter(x=>aprobadoWrapped(x.r,x.avg)).length,
     // Reprobado solo si ya no queda nada por registrar: un ramo abierto no se da por perdido.
     reprobados:lista.filter(x=>cerrada(x.r)&&!aprobadoWrapped(x.r,x.avg)).length,
@@ -258,6 +263,7 @@ function extrasWrapped(d,ramos){
   const fechadas=notasFechadasWrapped(ramos);
   d.valores=ramos.flatMap(r=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>n.valor)));
   d.semana=semanaPesadaWrapped(fechadas);
+  d.primera=fechadas[0]?{valor:fechadas[0].n.valor,nombre:fechadas[0].nombre,ramo:fechadas[0].r.nombre,fecha:fechaCortaWrapped(fechadas[0].fecha)}:null;
   d.remontada=remontadaWrapped(ramos,evolucionWrapped(ramos,fechadas));
   d.mitades=mitadesWrapped(fechadas);
   d.personalidad=personalidadWrapped(d);
