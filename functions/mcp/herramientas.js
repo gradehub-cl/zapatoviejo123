@@ -463,7 +463,7 @@ export const HERRAMIENTAS = [
     nombre: 'listar_propuestas',
     titulo: 'Ver propuestas pendientes',
     tipo: 'propuesta',
-    resumen: 'Las propuestas que siguen pendientes en la app (ponderaciones, programas con reglas, notas, fechas, ajustes de décimas y faltas, o ramos), con su id, ramo, fuente y contenido. Úsala antes de proponer de nuevo o para revisar lo que dejaste. No guarda nada.',
+    resumen: 'Las propuestas que siguen pendientes en la app (ponderaciones, programas con reglas, notas, fechas, horarios, ajustes de décimas y faltas, o ramos), con su id, ramo, fuente y contenido. Úsala antes de proponer de nuevo o para revisar lo que dejaste. No guarda nada.',
   },
   {
     nombre: 'retirar_propuesta',
@@ -472,6 +472,34 @@ export const HERRAMIENTAS = [
     resumen: 'Retira una propuesta tuya que sigue pendiente, por ejemplo porque leíste mal un peso o una nota; deja de aparecerle a la persona. Solo actúa sobre propuestas pendientes: lo que la persona ya aceptó o rechazó no cambia, y no toca su semestre. Para reemplazar unas ponderaciones, retíralas y vuelve a proponer.',
     requeridos: ['id'],
     args: { id: 'el id que devolvió la propuesta o listar_propuestas' },
+  },
+  {
+    // El horario es lo más tedioso de pasar a mano y el agente lo lee de una
+    // captura en segundos. Propuesta y no escritura: la persona lo revisa (y
+    // puede corregir un bloque) antes de guardarlo (#1444).
+    nombre: 'proponer_horario',
+    titulo: 'Proponer horario de clases',
+    tipo: 'propuesta',
+    resumen: 'Propone el horario de clases de UN ramo (días, hora de inicio y fin, sala y tipo: cátedra, ayudantía, laboratorio). No lo guarda: queda pendiente y la persona lo revisa en la app, donde puede corregirlo antes de aceptarlo; al aceptarlo reemplaza el horario que tenga ese ramo. Una propuesta nueva para el mismo ramo reemplaza a la pendiente anterior. Revisa ver_horario antes, para no proponer lo que ya tiene. Una llamada por ramo.',
+    requeridos: ['ramo', 'bloques', 'fuente'],
+    args: {
+      ramo: 'nombre o sigla de un ramo que la persona ya tenga agregado',
+      bloques: {
+        type: 'array', minItems: 1, maxItems: 14,
+        description: 'Un bloque por clase que se repite cada semana. Si la cátedra es lunes y miércoles a la misma hora, es un solo bloque con dos días.',
+        items: {
+          type: 'object', additionalProperties: false, required: ['dias', 'inicio', 'fin'],
+          properties: {
+            dias: { type: 'array', minItems: 1, maxItems: 7, items: { type: 'string', enum: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'] } },
+            inicio: { type: 'string', description: 'HH:MM, 24 horas' },
+            fin: { type: 'string', description: 'HH:MM, 24 horas, después del inicio' },
+            sala: { type: 'string', maxLength: 100 },
+            tipo: { type: 'string', maxLength: 60, description: 'Cátedra, Ayudantía, Laboratorio, Taller…' },
+          },
+        },
+      },
+      fuente: 'De dónde salió: el horario de la universidad, la captura, el programa',
+    },
   },
   {
     // Avisos en Inicio (#1444). No es una propuesta porque no cambia nada del
@@ -519,6 +547,32 @@ export const PROHIBIDO = [
 ];
 
 export const esLectura = h => h.tipo === 'lectura';
+
+// Días del horario como los guarda la app (DIAS_HORARIO en src/data/horarios.js).
+export const DIA_A_LETRA = { lunes: 'L', martes: 'M', miercoles: 'W', jueves: 'J', viernes: 'V', sabado: 'S', domingo: 'D' };
+const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+// Devuelve { error } o { bloques } ya en la forma de la app (letras de día).
+export function validarPropuestaHorario(args) {
+  if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el horario.' };
+  if (!Array.isArray(args.bloques) || args.bloques.length < 1 || args.bloques.length > 14) return { error: 'Propuesta inválida: entrega entre 1 y 14 bloques.' };
+  const bloques = [];
+  for (const [i, b] of args.bloques.entries()) {
+    const n = i + 1;
+    if (!b || typeof b !== 'object' || !Array.isArray(b.dias) || !b.dias.length || b.dias.length > 7) return { error: `Propuesta inválida: el bloque ${n} necesita al menos un día.` };
+    const dias = [...new Set(b.dias.map(d => DIA_A_LETRA[sinTildes(d)]))];
+    if (dias.some(d => !d)) return { error: `Propuesta inválida: el bloque ${n} tiene un día que no existe. Usa lunes a domingo.` };
+    if (!HORA_RE.test(b.inicio || '') || !HORA_RE.test(b.fin || '') || b.fin <= b.inicio) return { error: `Propuesta inválida: el bloque ${n} necesita inicio y fin HH:MM, con el fin después del inicio.` };
+    if (b.sala != null && (typeof b.sala !== 'string' || b.sala.length > 100)) return { error: `Propuesta inválida: la sala del bloque ${n} es demasiado larga.` };
+    if (b.tipo != null && (typeof b.tipo !== 'string' || b.tipo.length > 60)) return { error: `Propuesta inválida: el tipo del bloque ${n} es demasiado largo.` };
+    const fila = { dias: ['L', 'M', 'W', 'J', 'V', 'S', 'D'].filter(d => dias.includes(d)), inicio: b.inicio, fin: b.fin };
+    if (typeof b.sala === 'string' && b.sala.trim()) fila.sala = b.sala.trim();
+    if (typeof b.tipo === 'string' && b.tipo.trim()) fila.tipo = b.tipo.trim();
+    bloques.push(fila);
+  }
+  const claves = bloques.map(b => JSON.stringify([b.dias, b.inicio, b.fin, b.tipo || '']));
+  if (new Set(claves).size !== claves.length) return { error: 'Propuesta inválida: hay bloques repetidos.' };
+  return { bloques };
+}
 
 // Los avisos se validan acá además de en la base: el agente recibe el motivo
 // exacto sin gastar una llamada a Supabase.

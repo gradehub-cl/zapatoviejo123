@@ -36,7 +36,7 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Acción en la app | Herramienta | Estado |
 |---|---|---|
 | Ver horario de clases y salas | `ver_horario` | ✅ |
-| Cargar horario de clases | — | ⏳ propuesta de horario (necesita revisión en la app) |
+| Cargar horario de clases | `proponer_horario` | ✅ propuesta; se revisa en la app (no en la web) |
 | «No voy» o cambio de sala de un día | — | ⏳ propuesta |
 | Agenda: ver pendientes del día y la semana | `resumen_para_hoy`, `evaluaciones_proximas` | 🟡 solo evaluaciones con fecha |
 | Ver historial (semestres cerrados y notas finales) | `ver_historial` | ✅ sin acumulado: cada U tiene su regla y vive en la app |

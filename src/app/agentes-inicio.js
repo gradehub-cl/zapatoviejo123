@@ -16,6 +16,8 @@
 // de que la respuesta llegue, o después, no se pintan: los avisos de una cuenta
 // no pueden asomarse en el Inicio de otra.
 let avisosAgente={uid:null,filas:[]};
+// Horarios propuestos (proponer_horario). Con la cuenta, como los avisos.
+let propuestasHorarioAgente={uid:null,filas:[]};
 
 function agenteInicioActivo(){
   return typeof enAppNativa==='function'&&enAppNativa();
@@ -86,6 +88,10 @@ function pendientesAgenteInicio(){
     titulo:ramos.length===1?'1 ramo para agregar':`${ramos.length} ramos para agregar`,
     detalle:'De tu horario',accion:'abrirRamosPropuestos()',
   });
+  for(const p of propuestasHorarioVigentes()){
+    const r=ramoDePropuestaPauta(p);
+    if(r)filas.push({titulo:r.nombre,detalle:'Horario de clases',accion:`abrirPropuestaHorario('${esc(p.id)}')`});
+  }
   for(const p of (typeof propuestasPautaAgente!=='undefined'?propuestasPautaAgente:[])){
     const r=ramoDePropuestaPauta(p);
     filas.push({titulo:(r&&r.nombre)||p.ramo,detalle:p.tipo==='programa'?'Programa con reglas':'Ponderaciones',accion:'abrirPropuestasPautaAgente()'});
@@ -159,4 +165,81 @@ async function descartarAvisoAgente(id){
       showToast('No pudimos descartar el aviso. Intenta de nuevo.',true);
     }
   }
+}
+
+// ─── HORARIO PROPUESTO ───────────────────────────────────────────────────────
+// Se revisa en dos pasos: una hoja que dice qué llega y qué reemplaza, y el
+// mismo editor de horario de la ficha, ya lleno, donde la persona corrige lo
+// que el agente leyó mal antes de guardar. Nada se escribe hasta Guardar.
+function propuestaHorarioLimpia(valor){
+  if(!valor||typeof valor!=='object')return null;
+  const id=String(valor.id||''),ramo=String(valor.ramo||'').trim(),ramoKey=String(valor.ramo_key||'').trim(),fuente=String(valor.fuente||'').trim();
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!ramo||!ramoKey||!fuente||!Array.isArray(valor.evaluaciones))return null;
+  const bloques=copiarHorario(valor.evaluaciones.slice(0,14));
+  if(!bloques.length)return null;
+  return {id,ramo,ramoKey,fuente:fuente.slice(0,500),bloques};
+}
+function propuestasHorarioVigentes(){
+  if(!currentUser||propuestasHorarioAgente.uid!==currentUser.id)return [];
+  return propuestasHorarioAgente.filas;
+}
+function propuestaHorarioPorId(id){return propuestasHorarioVigentes().find(p=>p.id===id)||null;}
+function quitarPropuestaHorario(id){
+  propuestasHorarioAgente={uid:propuestasHorarioAgente.uid,filas:propuestasHorarioAgente.filas.filter(p=>p.id!==id)};
+}
+// Lo que se conserva al reemplazar: la marca «no voy» de un bloque que sigue
+// igual (mismos días y horas). Así aceptar el horario de la U no le devuelve
+// las ayudantías que ya había apagado.
+function bloquesHorarioPropuestos(ramo,propuesta){
+  const actuales=copiarHorario(ramo&&ramo.horario);
+  const clave=b=>b.dias.join('')+'|'+b.inicio+'|'+b.fin;
+  const apagados=new Set(actuales.filter(b=>b.noVoy).map(clave));
+  return copiarHorario(propuesta.bloques.map(b=>apagados.has(clave(b))?{...b,noVoy:true}:b));
+}
+function textoBloqueHorario(b){
+  return `${diasBloqueHorario(b)} · ${b.inicio}–${b.fin}`;
+}
+function abrirPropuestaHorario(id){
+  const p=propuestaHorarioPorId(id),ramo=p&&ramoDePropuestaPauta(p);
+  if(!p||!ramo){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
+  const actuales=copiarHorario(ramo.horario);
+  document.getElementById('modal-content').innerHTML=`
+    <h2 class="modal-title">Horario de ${esc(ramo.nombre)}</h2>
+    <p class="modal-desc">Tu agente lo leyó de ${esc(p.fuente)}. <b>Todavía no está guardado.</b></p>
+    <ul class="agente-horario-lista">${p.bloques.map(b=>`<li><b>${esc(textoBloqueHorario(b))}</b>${b.tipo||b.sala?`<span>${esc([b.tipo,b.sala].filter(Boolean).join(' · '))}</span>`:''}</li>`).join('')}</ul>
+    ${actuales.length?`<p class="agent-proposal-help">Reemplaza ${actuales.length===1?'el bloque':'los '+actuales.length+' bloques'} que tienes ahora. Las clases que marcaste «no voy» siguen así si no cambian de hora.</p>`:''}
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" onclick="confirmarDescartarPropuestaHorario('${esc(p.id)}')">Descartar</button>
+      <button type="button" class="btn-confirm" onclick="revisarPropuestaHorario('${esc(p.id)}')">Revisar y guardar</button>
+    </div>`;
+  openModal();
+}
+function revisarPropuestaHorario(id){
+  const p=propuestaHorarioPorId(id),ramo=p&&ramoDePropuestaPauta(p);
+  if(!p||!ramo)return closeModal();
+  const ramoId=ramo.id,inicial=JSON.stringify(ramo.horario),cuenta=currentUser&&currentUser.id;
+  abrirEditorHorario({titulo:`Horario de ${ramo.nombre}`,bloques:bloquesHorarioPropuestos(ramo,p),textoGuardar:'Guardar horario',
+    alCancelar:()=>abrirPropuestaHorario(id),
+    alGuardar:bloques=>{
+      const actual=(S.ramos||[]).find(r=>r.id===ramoId);
+      if(!actual||!currentUser||currentUser.id!==cuenta||JSON.stringify(actual.horario)!==inicial)
+        return 'El ramo o su horario cambió. Cierra y vuelve a abrir para revisarlo.';
+      actual.horario=bloques;save();
+      quitarPropuestaHorario(id);
+      // Igual que los ramos propuestos: primero se guarda, después se marca.
+      // Si la red falla, la persona tiene su horario y la propuesta reaparece.
+      Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'aplicada'})).catch(()=>{});
+      if(typeof track==='function')track('horario_agente_aplicado',{bloques:bloques.length});
+      closeModal();renderHome();showToast('Horario guardado');
+    }});
+}
+function confirmarDescartarPropuestaHorario(id){
+  showConfirm('¿Descartar el horario propuesto?','Tu horario queda como está. Tu agente puede proponerlo de nuevo.',()=>descartarPropuestaHorario(id),{label:'Descartar',danger:true,focusCancel:true});
+}
+async function descartarPropuestaHorario(id){
+  try{
+    const {error}=await supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:id,p_accion:'descartada'});
+    if(error)throw error;
+    quitarPropuestaHorario(id);closeModal();renderAgenteInicio();showToast('Propuesta descartada');
+  }catch(e){showToast('No se pudo descartar. Intenta de nuevo.',true);}
 }

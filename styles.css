@@ -7487,3 +7487,9 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .home-agente-cerrar:active{background:color-mix(in srgb,var(--fg),transparent 88%);}
 .app-nativa .home-agente-revisar:active{opacity:.7;}
 @media(prefers-reduced-motion:no-preference){.app-nativa .home-agente-revisar,.app-nativa .home-agente-cerrar{transition:opacity var(--motion-base) var(--ease-standard),background-color var(--motion-base) var(--ease-standard);}}
+/* Horario que propone el agente: la lista que se revisa antes de editarlo. */
+.app-nativa .agente-horario-lista{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--border);border-radius:12px;font-family:var(--font-ui);}
+.app-nativa .agente-horario-lista li{display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center;padding:8px 14px;font-variant-numeric:tabular-nums;}
+.app-nativa .agente-horario-lista li+li{border-top:1px solid var(--border);}
+.app-nativa .agente-horario-lista b{font-size:0.9375rem;font-weight:600;color:var(--fg);}
+.app-nativa .agente-horario-lista span{font-size:0.8125rem;color:var(--fg2);}

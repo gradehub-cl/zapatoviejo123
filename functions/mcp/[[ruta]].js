@@ -15,7 +15,7 @@
 // pueda pegar en el lugar equivocado, y desconectar desde Ajustes lo corta de
 // verdad.
 
-import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso } from './herramientas.js';
+import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario } from './herramientas.js';
 import motorCompartido from '../../engine.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
@@ -34,7 +34,7 @@ const INSTRUCCIONES = [
   'Si ver_ramo indica registrosSinCasilla, confirma a cuál corresponden antes de asumir que una casilla está vacía.',
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
   'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
-  'Para proponer ramos, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
+  'Para proponer ramos, horario, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
   'Para recordarle algo a la persona (una evaluación de mañana, una nota publicada), usa dejar_aviso: sale en Inicio de la app. Revisa listar_avisos antes para no repetir.',
 ].join(' ');
 
@@ -703,7 +703,7 @@ async function listarPropuestas(token) {
     return {
       pendientes,
       total: pendientes.length,
-      nota: 'Siguen esperando a la persona en la app. retirar_propuesta saca una por su id. Una propuesta nueva de notas, fechas o ajustes para el mismo ramo, o de ramos, reemplaza sola a la pendiente anterior; una de ponderaciones no (tampoco una de programa): retira la vieja antes de proponer otra.',
+      nota: 'Siguen esperando a la persona en la app. retirar_propuesta saca una por su id. Una propuesta nueva de notas, fechas, horario o ajustes para el mismo ramo, o de ramos, reemplaza sola a la pendiente anterior; una de ponderaciones no (tampoco una de programa): retira la vieja antes de proponer otra.',
     };
   } catch {
     return { error: 'No se pudo conectar con GradeHub para leer las propuestas.' };
@@ -732,6 +732,31 @@ async function retirarPropuesta(token, args) {
 // UC antiguos guardaron ahí el nombre normalizado—. Se devuelve null cuando no
 // se puede saber, que es distinto de inventarla: mismo criterio que usa
 // `siglaDeRamo` en app.js para ese caso.
+// Horario de un ramo (#1444). Queda pendiente; la app lo revisa y lo guarda.
+async function guardarPropuestaHorario(token, estado, args) {
+  const ramo = ramoParaPropuesta(estado, args.ramo);
+  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  const v = validarPropuestaHorario(args);
+  if (v.error) return { error: v.error };
+  const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
+  const yaTiene = Array.isArray(ramo.horario) && ramo.horario.length > 0;
+  try {
+    const r = await rpc('proponer_horario_agente', {
+      p_token: token, p_ramo: String(ramo.nombre || '').trim(), p_ramo_key: clave,
+      p_bloques: v.bloques, p_fuente: String(args.fuente || '').trim(),
+    });
+    if (!r.ok) return { error: errorPropuesta(await r.json().catch(() => null)) };
+    const data = await r.json();
+    return {
+      id: data, ramo: ramo.nombre, bloques: v.bloques.length,
+      mensaje: 'Horario propuesto. NO está guardado: la persona lo revisa en la app y puede corregirlo antes de aceptarlo.'
+        + (yaTiene ? ' Ese ramo ya tiene horario: al aceptarlo se reemplaza.' : ''),
+    };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para guardar la propuesta.' };
+  }
+}
+
 // Avisos para Inicio (#1444). La base decide el tope diario, los vivos y el
 // vencimiento; acá se valida la forma y se resuelve el ramo contra el semestre,
 // para que la app pueda ofrecer abrirlo sin adivinar.
@@ -1526,6 +1551,12 @@ export async function onRequestPost({ request, params }) {
         : nombre === 'listar_avisos' ? await listarAvisos(token) : await retirarAviso(token, argumentos);
       if (resultado.error) return error(id, -32602, resultado.error);
       return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(resultado) }] });
+    }
+
+    if (nombre === 'proponer_horario') {
+      const propuesta = await guardarPropuestaHorario(token, estado, argumentos);
+      if (propuesta.error) return error(id, -32602, propuesta.error);
+      return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(propuesta) }] });
     }
 
     if (nombre === 'proponer_fechas') {

@@ -106,6 +106,8 @@ async function cargarPropuestasPautaAgente(opts){
     propuestasNotasAgente=filas.filter(f=>f&&f.tipo==='notas').map(propuestaNotasLimpia).filter(Boolean);
     propuestasFechasAgente=filas.filter(f=>f&&f.tipo==='fechas').map(propuestaFechasLimpia).filter(Boolean);
     propuestasRamosAgente=filas.filter(f=>f&&f.tipo==='ramos').map(propuestaRamosLimpia).filter(Boolean);
+    // El horario se revisa solo en la app (agentes-inicio.js).
+    if(typeof propuestaHorarioLimpia==='function')propuestasHorarioAgente={uid:usuarioId,filas:filas.filter(f=>f&&f.tipo==='horario').map(propuestaHorarioLimpia).filter(Boolean)};
     pintarRamosPropuestos();
     renderPropuestasPautaHome();
     if(opts.mostrar&&propuestasPautaAgente.length)abrirPropuestasPautaAgente();
