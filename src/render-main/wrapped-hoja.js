@@ -313,3 +313,21 @@ function curvaWrapped(serie,iMinimo,final){
     <path class="trazo" pathLength="100" d="M${mx-6} ${my-19} C ${mx+22} ${my-22}, ${mx+24} ${my+18}, ${mx} ${my+19} C ${mx-24} ${my+20}, ${mx-24} ${my-13}, ${mx+3} ${my-20}"/>
     <circle class="fin" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="7"/><text class="valor" x="${(fx+14).toFixed(1)}" y="${(fy+7).toFixed(1)}">${fmtPromedio(final)}</text></svg>`;
 }
+
+// ─── El sobre de láminas (Martín, 2026-12-02) ───
+// Los ramos del semestre llegan como las láminas de un álbum: un sobre que se
+// rasga y, adentro, una lámina por ramo que se da vuelta al tocarla. Cada dato
+// va una sola vez, al frente o al reverso, y el botón lleva el texto de las dos
+// caras: VoiceOver lee la lámina completa sin tener que darla vuelta.
+function sobreWrapped(n,periodo){
+  return `<button type="button" class="hoja-sobre" aria-label="Abrir el sobre con tus ${n} láminas"><span class="solapa" aria-hidden="true"></span>
+    <span class="cuerpo" aria-hidden="true"><small>GradeHub · ${periodo}</small><b>Mis ramos</b><span>${n} láminas</span></span></button>`;
+}
+// El color del ramo va solo en la franja de arriba; si no es un hexadecimal,
+// queda en grafito. Sin nota grande al frente cuando el ramo no está aprobado.
+function laminasWrapped(laminas){
+  const dato=(k,v)=>`<span class="dato"><span>${k}</span><b>${v}</b></span>`;
+  return `<ol class="hoja-laminas">${laminas.map((l,i)=>`<li><button type="button" class="hoja-lamina${l.estrella?' brillante':''}" aria-pressed="false" style="--color:${/^#[0-9a-f]{3,8}$/i.test(l.color)?l.color:'#1D1D1F'}"><span class="giro">
+    <span class="cara frente"><small>Nº ${i+1} de ${laminas.length}</small><b class="ramo">${l.nombre}</b>${l.aprobado?`<span class="nota">${l.nota}</span><span class="rotulo">Nota final</span>`:''}${l.estrella?'<span class="estrella">★ Ramo estrella</span>':''}</span>
+    <span class="cara reverso"><b class="ramo">${l.nombre}</b>${l.aprobado?'':dato('Nota final',l.nota)}${dato('Notas anotadas',l.notas)}${l.mejor?dato('Mejor nota',`${l.mejor.valor}<small>${l.mejor.nombre}</small>`):''}</span></span></button></li>`).join('')}</ol>`;
+}

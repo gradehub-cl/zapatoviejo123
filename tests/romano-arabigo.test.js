@@ -77,7 +77,7 @@ const casos = [
         if(!/ (10|[1-9])$/.test(normName(x))||normRamo(x)!==normName(x).replace(/ \\d+$/,' '+['','i','ii','iii','iv','v','vi','vii','viii','ix','x'][normName(x).match(/\\d+$/)[0]]))mal.push(x);});}
     return {cambian,mal};})()`);
   chk(`mallas aparte: solo cambian los ramos que terminan en arábigo (${extra.cambian.length})`, extra.cambian.length > 0 && extra.mal.length === 0);
-  chk('fuera de la UC son los de PUCV, UAI, UAndes y UDD', [...new Set(extra.cambian.map(x => x.split(':')[0]).filter(t => t !== 'uc'))].sort().join() === 'pucv,uai,uandes,udd');
+  chk('fuera de la UC son los de PUCV, UAI, UAndes, UDD, UDP y UNAB', [...new Set(extra.cambian.map(x => x.split(':')[0]).filter(t => t !== 'uc'))].sort().join() === 'pucv,uai,uandes,udd,udp,unab');
 
   console.log('\n=== Lo ya guardado se lee, no se reescribe ===');
   const guardado = { id: 'r', nombre: 'Otro Nombre', origen: { tenant: 'fen', carrera: 'IC', ramoKey: 'ramo  sintetico 2' }, categorias: [], gates: [] };
