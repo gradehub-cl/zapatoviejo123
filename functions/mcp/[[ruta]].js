@@ -1230,12 +1230,50 @@ function verHorario(ramos, args, hoy = hoyChile()) {
   };
 }
 
+// Semestres cerrados. La nota final es la misma que muestra la app para un
+// ramo archivado: la registrada (notaOficial) si existe, si no el promedio con
+// la regla de redondeo de la universidad. Sin acumulado (ver herramientas.js).
+function verHistorial(estado, args, tenant) {
+  const historial = Array.isArray(estado.historial) ? estado.historial : [];
+  const pedido = args && typeof args.semestre === 'string' ? norm(args.semestre) : '';
+  const minimo = (typeof motorCompartido.gh_reglasNota === 'function' && motorCompartido.gh_reglasNota(tenant)?.passing_grade) || 4;
+  const semestres = historial
+    .filter(h => h && Array.isArray(h.ramos) && (!pedido || norm(h.label) === pedido))
+    .map(h => {
+      const calculo = calculoPara(h.ramos, tenant);
+      return {
+        semestre: String(h.label || '').slice(0, 40),
+        ramos: h.ramos.filter(Boolean).map(r => {
+          let nota = null;
+          try { nota = calculo.notaFinalOficial(calculo.ramoAvg(r, undefined, h.ramos), r); } catch { nota = null; }
+          const valida = typeof nota === 'number' && Number.isFinite(nota);
+          return {
+            nombre: r.nombre, sigla: siglaDeRamo(r) || null, creditos: r.creditos ?? null,
+            notaFinal: valida ? nota : null,
+            ...(valida ? { aprobado: nota >= minimo } : { sinNota: 'Le faltan notas o la nota final.' }),
+          };
+        }),
+      };
+    })
+    .sort((a, b) => b.semestre.localeCompare(a.semestre));
+  if (pedido && !semestres.length) {
+    return { error: 'No encontré ese semestre en el historial.', semestres: historial.map(h => h && h.label).filter(Boolean) };
+  }
+  return {
+    semestres,
+    nota: semestres.length
+      ? 'El promedio acumulado depende de las reglas de la universidad y se ve en Estadísticas de la app; no lo calcules sumando estas notas.'
+      : 'Todavía no hay semestres cerrados en GradeHub.',
+  };
+}
+
 function despachar(nombre, estado, args) {
   const ramos = Array.isArray(estado.ramos) ? estado.ramos : [];
   const tenant = typeof estado.tenant === 'string' ? estado.tenant : null;
   const buscar = q => buscarRamo(ramos, q);
 
   if (nombre === 'ver_horario') return verHorario(ramos, args);
+  if (nombre === 'ver_historial') return verHistorial(estado, args, tenant);
 
   if (nombre === 'listar_ramos') {
     // Prometía "promedio actual, cuánto llevan evaluado y si están en riesgo" y
