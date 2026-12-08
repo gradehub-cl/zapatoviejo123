@@ -15,7 +15,7 @@
 // pueda pegar en el lugar equivocado, y desconectar desde Ajustes lo corta de
 // verdad.
 
-import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma } from './herramientas.js';
+import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso } from './herramientas.js';
 import motorCompartido from '../../engine.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
@@ -35,6 +35,7 @@ const INSTRUCCIONES = [
   'Usa simular y que_necesito_para_aprobar para calcular con las reglas guardadas en GradeHub.',
   'Una nota necesaria se dice con su campo «…Redondeado» o «…Redondeada», que ya sube a la décima: nunca la redondees al más cercano, porque una décima menos puede no alcanzar.',
   'Para proponer ramos, ponderaciones, programas con sus reglas, notas, fechas, décimas o faltas, usa una fuente y pide que confirmen los datos faltantes. Cada propuesta queda pendiente de revisión en la app.',
+  'Para recordarle algo a la persona (una evaluación de mañana, una nota publicada), usa dejar_aviso: sale en Inicio de la app. Revisa listar_avisos antes para no repetir.',
 ].join(' ');
 
 // Formato fijo: descarta basura antes de tocar la base.
@@ -731,6 +732,76 @@ async function retirarPropuesta(token, args) {
 // UC antiguos guardaron ahí el nombre normalizado—. Se devuelve null cuando no
 // se puede saber, que es distinto de inventarla: mismo criterio que usa
 // `siglaDeRamo` en app.js para ese caso.
+// Avisos para Inicio (#1444). La base decide el tope diario, los vivos y el
+// vencimiento; acá se valida la forma y se resuelve el ramo contra el semestre,
+// para que la app pueda ofrecer abrirlo sin adivinar.
+function errorAviso(valor) {
+  const mensaje = String((valor && (valor.message || valor.details)) || '');
+  return /^(Aviso inválido:|Ya hay 5|Esta persona ya tiene|No encontré ese aviso|La conexión)/.test(mensaje)
+    ? mensaje
+    : 'No se pudo guardar el aviso.';
+}
+
+async function dejarAviso(token, estado, args) {
+  const hoy = hoyChile();
+  const invalido = validarAviso(args, hoy);
+  if (invalido) return { error: invalido };
+  let ramo = null;
+  if (args.ramo != null) {
+    ramo = ramoParaPropuesta(estado, args.ramo);
+    if (!ramo) return { error: RAMO_NO_ENCONTRADO.replace('Si falta, usa proponer_ramos con la fuente y espera a que la persona lo acepte.', 'O deja el aviso sin ramo.') };
+  }
+  try {
+    const r = await rpc('dejar_aviso_agente', {
+      p_token: token,
+      p_texto: String(args.texto).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim(),
+      p_ramo: ramo ? String(ramo.nombre || '').trim() : null,
+      p_ramo_key: ramo ? String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre)) : null,
+      p_vence: args.vence || null,
+      p_fuente: typeof args.fuente === 'string' && args.fuente.trim() ? args.fuente.trim() : null,
+    });
+    if (!r.ok) return { error: errorAviso(await r.json().catch(() => null)) };
+    const data = await r.json() || {};
+    return {
+      id: data.id,
+      nuevo: data.nuevo !== false,
+      ...(ramo ? { ramo: ramo.nombre } : {}),
+      vence: args.vence || sumarDias(hoy, 2),
+      ...(Number.isInteger(data.quedanHoy) ? { quedanHoy: data.quedanHoy } : {}),
+      mensaje: data.nuevo === false
+        ? 'Ese aviso ya estaba vivo en Inicio; no se repitió.'
+        : 'Aviso dejado: la persona lo ve en Inicio de la app hasta que venza o lo descarte.',
+    };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para dejar el aviso.' };
+  }
+}
+
+async function listarAvisos(token) {
+  try {
+    const r = await rpc('listar_avisos_agente', { p_token: token });
+    if (!r.ok) return { error: errorAviso(await r.json().catch(() => null)) };
+    const data = await r.json() || {};
+    const avisos = Array.isArray(data.avisos) ? data.avisos : [];
+    const nuevosHoy = Number(data.nuevosHoy) || 0;
+    return { avisos, total: avisos.length, nuevosHoy, quedanHoy: Math.max(0, 5 - nuevosHoy) };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para leer los avisos.' };
+  }
+}
+
+async function retirarAviso(token, args) {
+  const id = String(args && args.id || '').trim();
+  if (!ID_PROPUESTA.test(id)) return { error: 'Aviso inválido: el id es el que devolvió dejar_aviso o listar_avisos.' };
+  try {
+    const r = await rpc('retirar_aviso_agente', { p_token: token, p_id: id });
+    if (!r.ok) return { error: errorAviso(await r.json().catch(() => null)) };
+    return { id, retirado: true, mensaje: 'Aviso retirado de Inicio.' };
+  } catch {
+    return { error: 'No se pudo conectar con GradeHub para retirar el aviso.' };
+  }
+}
+
 const FORMA_SIGLA = /^[A-Z]{2,5}\d{3,4}[A-Z]?$/i;
 function siglaDeRamo(r) {
   if (r && typeof r.sigla === 'string' && FORMA_SIGLA.test(r.sigla)) return r.sigla.toUpperCase();
@@ -1360,6 +1431,13 @@ export async function onRequestPost({ request, params }) {
 
     if (nombre === 'listar_propuestas' || nombre === 'retirar_propuesta') {
       const resultado = nombre === 'listar_propuestas' ? await listarPropuestas(token) : await retirarPropuesta(token, argumentos);
+      if (resultado.error) return error(id, -32602, resultado.error);
+      return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(resultado) }] });
+    }
+
+    if (nombre === 'dejar_aviso' || nombre === 'listar_avisos' || nombre === 'retirar_aviso') {
+      const resultado = nombre === 'dejar_aviso' ? await dejarAviso(token, estado, argumentos)
+        : nombre === 'listar_avisos' ? await listarAvisos(token) : await retirarAviso(token, argumentos);
       if (resultado.error) return error(id, -32602, resultado.error);
       return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(resultado) }] });
     }

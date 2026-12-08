@@ -452,6 +452,37 @@ export const HERRAMIENTAS = [
     requeridos: ['id'],
     args: { id: 'el id que devolvió la propuesta o listar_propuestas' },
   },
+  {
+    // Avisos en Inicio (#1444). No es una propuesta porque no cambia nada del
+    // semestre: es texto corto que la persona ve donde estaba la tarjeta «Hoy»
+    // y que vence solo. El tope por día y el máximo de vivos los pone la base,
+    // no este archivo, para que ningún cliente se los salte.
+    nombre: 'dejar_aviso',
+    titulo: 'Dejar un aviso en Inicio',
+    tipo: 'aviso',
+    resumen: 'Deja un aviso corto que la persona ve en Inicio de la app de GradeHub, por ejemplo «Mañana tienes el control 2 de Cálculo» o «Te publicaron la nota del Lab 3 en Canvas». No cambia notas, fechas ni ramos: para eso están las propuestas. Vence solo (por defecto en 2 días, máximo 14) y la persona lo puede descartar. Hay un tope de 5 avisos nuevos por día y 8 vivos a la vez; el mismo texto no se repite. Revisa listar_avisos antes, para no repetir lo que otro agente ya avisó. Escribe en español, en una frase, sin enlaces.',
+    requeridos: ['texto'],
+    args: {
+      texto: { type: 'string', minLength: 3, maxLength: 180, description: 'El aviso, en una frase de hasta 180 caracteres' },
+      ramo: 'nombre o sigla de un ramo del semestre, si el aviso es sobre uno (la app ofrece abrirlo)',
+      vence: { type: 'string', description: 'Último día en que se muestra, AAAA-MM-DD en hora de Chile, entre hoy y 14 días más. Por defecto, pasado mañana. Para una evaluación, usa su fecha.' },
+      fuente: 'De dónde salió: Canvas, el calendario del curso, el correo del profesor',
+    },
+  },
+  {
+    nombre: 'listar_avisos',
+    titulo: 'Ver avisos vivos',
+    tipo: 'aviso',
+    resumen: 'Los avisos que la persona tiene vivos en Inicio, de cualquiera de sus agentes, con su id, texto, ramo y vencimiento, y cuántos avisos nuevos van hoy (el tope es 5). No guarda nada.',
+  },
+  {
+    nombre: 'retirar_aviso',
+    titulo: 'Retirar un aviso',
+    tipo: 'aviso',
+    resumen: 'Saca de Inicio un aviso vivo que ya no sirve o que tenía un error. No toca nada del semestre.',
+    requeridos: ['id'],
+    args: { id: 'el id que devolvió dejar_aviso o listar_avisos' },
+  },
 ];
 
 // Lo que un agente no puede hacer, escrito para que el test lo pueda comprobar
@@ -467,6 +498,24 @@ export const PROHIBIDO = [
 ];
 
 export const esLectura = h => h.tipo === 'lectura';
+
+// Los avisos se validan acá además de en la base: el agente recibe el motivo
+// exacto sin gastar una llamada a Supabase.
+export function validarAviso(args, hoy) {
+  const texto = typeof args.texto === 'string' ? args.texto.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+  if (texto.length < 3 || texto.length > 180) return 'Aviso inválido: escribe entre 3 y 180 caracteres.';
+  if (/https?:\/\/|www\./i.test(texto)) return 'Aviso inválido: sin enlaces. Di dónde mirar («en Canvas», «en el correo del curso»).';
+  if (args.ramo != null && !textoCorto(args.ramo, 160)) return 'Aviso inválido: el ramo no es válido.';
+  if (args.fuente != null && (typeof args.fuente !== 'string' || args.fuente.trim().length > 200)) return 'Aviso inválido: la fuente es demasiado larga.';
+  if (args.vence != null) {
+    if (typeof args.vence !== 'string' || !FECHA_RE.test(args.vence) || Number.isNaN(Date.parse(args.vence + 'T12:00:00Z'))) return 'Aviso inválido: vence va como AAAA-MM-DD.';
+    if (hoy) {
+      const tope = new Date(hoy + 'T12:00:00Z'); tope.setUTCDate(tope.getUTCDate() + 14);
+      if (args.vence < hoy || args.vence > tope.toISOString().slice(0, 10)) return 'Aviso inválido: vence tiene que ser entre hoy y 14 días más.';
+    }
+  }
+  return null;
+}
 export const NOMBRES = HERRAMIENTAS.map(h => h.nombre);
 
 const normalizarNombre = texto => String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
