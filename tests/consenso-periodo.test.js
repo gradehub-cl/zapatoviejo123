@@ -56,6 +56,24 @@ const assert=require('assert/strict'),fs=require('fs'),{PGlite}=require('@electr
  assert.equal((await cons()).length,0,'automático no contradice oficial');
  for(let i=1;i<=3;i++)await report(i,a);assert.equal((await cons())[0].respaldos,3,'explícito sí participa');
  await report(1,b,{origen:'automatico'});assert.equal((await cons())[0].respaldos,3,'auto no reemplaza explícito');
+ // El catálogo aprende (2026-12-07): en un ramo con programa cuentan las
+ // correcciones del editor y las confirmaciones de quien lo mantuvo.
+ await db.exec('delete from catalog_reports');
+ for(let i=1;i<=3;i++)await report(i,b,{origen:'correccion'});
+ assert.equal((await cons())[0].respaldos,3,'tres correcciones iguales forman consenso');
+ for(let i=4;i<=5;i++)await report(i,a,{origen:'confirmacion'});
+ assert.equal((await cons())[0].respaldos,3,'3 de 5 sigue siendo 60%');
+ await report(6,a,{origen:'confirmacion'});
+ assert.equal((await cons()).length,0,'tres confirmaciones del programa dejan la corrección en disputa');
+ for(let i=7;i<=8;i++)await report(i,a,{origen:'confirmacion'});
+ assert.deepEqual((await cons()).map(c=>c.respaldos),[5],'si la mayoría lo mantiene (5 de 8), gana el programa');
+ await report(9,a);await report(9,b,{origen:'confirmacion'});
+ assert.equal((await db.query("select origen from catalog_reports where user_id=$1",[id(9)])).rows[0].origen,'explicito','una confirmación no pisa un reporte explícito');
+ await assert.rejects(report(13,a,{origen:'inventado'}),/origen inválido/);
+ // Sin programa: quien arma y dos que confirman al final llegan a consenso.
+ await report(10,b,{clave:'MAT9997',origen:'automatico'});
+ for(let i=11;i<=12;i++)await report(i,b,{clave:'MAT9997',origen:'confirmacion'});
+ assert.equal((await cons()).find(c=>c.ramo_key==='MAT9997').respaldos,3,'1 que arma + 2 que confirman');
  await assert.rejects(report(8,[{peso:50},{nombre:'Prueba',peso:50}]),/inválida/);
  await assert.rejects(report(8,[{nombre:'Final',peso:100}]),/entre 2 y 30/);
  await assert.rejects(report(8,[{nombre:'',peso:50},{nombre:'Prueba',peso:50}]),/inválida/);

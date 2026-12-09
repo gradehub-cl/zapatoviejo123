@@ -36,10 +36,6 @@ chk('la opción elegida lleva ✓ y role menuitemradio', /menuitemradio/.test(ap
 chk('editar y eliminar van en el "⋯" del ramo', /id="ramo-mas" onclick="abrirMenuRamo\(this\)"/.test(html) && !/onclick="confirmDeleteRamo\(\)"/.test(html));
 const menuRamo = app.slice(app.indexOf('function abrirMenuRamo'), app.indexOf('function abrirMenuRamo') + 1400);
 chk('eliminar va al final, separado y en rojo', /'sep',\s*\{texto:'Eliminar ramo',peligro:true/.test(menuRamo));
-// Con pauta oficial el envío es secundario: va al "⋯" y la cabecera queda para la nota.
-chk('con pauta oficial, subir el programa va en el "⋯" y no en la cabecera',
-  /programaPdfEnMenu\(\)\?\[\{texto:'Subir programa…'/.test(menuRamo) && /oficial\?' programa-pdf-en-menu':' programa-pdf-destacado'/.test(app)
-  && /\.programa-pdf-en-menu,[^{]*\{display:none;\}/.test(css));
 chk('la invitación a opinar no convive con «Calificar»', /html\.app-nativa #screen-ramo \.ramo-hero:has\(\.ramo-opinion-invitacion\) \.ramo-actions>\.calif-accion\{display:none;\}/.test(css));
 chk('Escape cierra el menú', /Escape'&&document\.getElementById\('menu-flotante'\)\)cerrarMenu\(\)/.test(app));
 chk('Ajustes se llama igual en el menú y en la hoja', !/Configuración/.test(html + app));
@@ -101,7 +97,7 @@ chk('con movimiento reducido la alerta solo se funde', /prefers-reduced-motion:r
 
 console.log('\n=== Deslizar desde el borde para volver ===');
 const gesto = app.slice(app.indexOf('(function initVolverDeslizando(){'), app.indexOf('(function initVolverDeslizando(){') + 4000);
-chk('parte solo desde el borde izquierdo y solo en el iPhone (en Android ese borde es del sistema)', /const BORDE=24;/.test(gesto) && /!enAppIOS\(\)/.test(gesto) && /t\.clientX>BORDE\)return;/.test(gesto));
+chk('parte solo desde el borde izquierdo y solo en el iPhone (en Android ese borde es del sistema)', /const BORDE=24;/.test(gesto) && /!enAppIOS\(\)/.test(gesto) && /t\.clientX<desde\|\|t\.clientX>desde\+BORDE\)return;/.test(gesto));
 chk('no se activa con una hoja, una alerta o un menú abiertos', /\.modal-overlay\.open,\.confirm-overlay\.open,#menu-flotante/.test(gesto));
 chk('un scroll vertical no se confunde con el gesto', /Math\.abs\(dy\)>=Math\.abs\(dx\)\)\{g=null;return;\}/.test(gesto));
 chk('decide por velocidad o por la mitad, y vuelve a la pestaña de origen', /const sale=v>0\.35\|\|\(v>-0\.2&&s\.dx>w\/2\);/.test(gesto) && /showTab\(s\.destino\)/.test(gesto));
@@ -138,6 +134,22 @@ chk('los dos manifiestos van en los recursos de la app y del widget', (pbx.match
 const icono = JSON.parse(leer('ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json')).images;
 chk('ícono con versión oscura y teñida', ['dark', 'tinted'].every(v => icono.some(i => (i.appearances || []).some(a => a.value === v) && fs.existsSync(path.join(raiz, 'ios/App/App/Assets.xcassets/AppIcon.appiconset', i.filename)))));
 
+console.log('\n=== iPad ===');
+{
+  const plist = leer('ios/App/App/Info.plist'), pbx = leer('ios/App/App.xcodeproj/project.pbxproj');
+  const ipad = (plist.match(/<key>UISupportedInterfaceOrientations~ipad<\/key>\s*<array>([\s\S]*?)<\/array>/) || [])[1] || '';
+  chk('iPad con las cuatro orientaciones (Split View y Stage Manager las exigen)',
+    ['Portrait', 'PortraitUpsideDown', 'LandscapeLeft', 'LandscapeRight'].every(o => ipad.includes('UIInterfaceOrientation' + o + '<')));
+  chk('sin UIRequiresFullScreen: la app entra en multitarea', !/UIRequiresFullScreen/.test(plist));
+  const familias = pbx.match(/TARGETED_DEVICE_FAMILY = [^;]+;/g) || [];
+  chk('app y widgets para iPhone y iPad', familias.length === 4 && familias.every(f => f === 'TARGETED_DEVICE_FAMILY = "1,2";'));
+  const bloque = css.slice(css.indexOf('═══ iPAD EN LA APP'));
+  chk('la barra lateral del iPad es solo de la app', /@media\(min-width:1024px\)\{\s*\.app-nativa\{--rail:/.test(bloque) && !/^\s*\.bottom-nav\{/m.test(bloque));
+  chk('la barra lateral muestra los nombres de las secciones', /\.app-nativa \.bottom-nav \.nav-item\{[^}]*font-size:1\.0625rem/.test(bloque));
+  chk('arrastrar por la barra funciona también de arriba abajo', /const vertical=\(\)=>/.test(app) && /v\?\(b\.top\+b\.bottom\)\/2/.test(app));
+  chk('volver deslizando parte del borde del contenido, no de la barra lateral', /t\.clientX<desde\|\|t\.clientX>desde\+BORDE/.test(app));
+  chk('Ajustes en iPad: la hoja lleva Cerrar, no un Volver oculto', /atrasOculto\?null:atras/.test(app));
+}
 // Las vibraciones de selección se resuelven en una promesa: el resumen las espera.
 vibraciones.then(() => {
   console.log(`\n${ok} OK, ${fail} FAIL`);

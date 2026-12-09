@@ -83,6 +83,17 @@ function pesoEventoAgenda(e){
 
 // Sin argumento, los ramos de la persona. El panel del profesor le pasa los
 // ramos que un alumno le compartió, para usar exactamente la misma regla.
+// Cómo se dice la sala de una prueba en una línea con «·»: «Sala B12», o tal
+// cual si ya dice qué es («Aula Magna», «Lab. C-11»). Vacío si no hay sala o
+// si no estamos en la app (lo nuevo va solo a la app hasta el lanzamiento).
+function textoSalaEvaluacion(sala){
+  const s=typeof sala==='string'?sala.trim():'';
+  if(!s)return '';
+  return /^(sala|aula|auditorio|aud\.|lab|laboratorio|edificio|edif\.|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)\b/i.test(s)?s:'Sala '+s;
+}
+function salaVisible(item){
+  return item&&typeof salaEvaluacionDisponible==='function'&&salaEvaluacionDisponible()?textoSalaEvaluacion(salaEvaluacion(item)||item.sala):'';
+}
 function agendaEvents(ramos){
   const out=[];
   (ramos||S.ramos).forEach(r=>{

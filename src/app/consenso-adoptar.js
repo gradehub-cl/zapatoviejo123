@@ -93,8 +93,10 @@ async function pintarConsensoDisponible(r){
   if(currentRamoId!==r.id)return;
   if(!hit){
     // Ya tiene ponderaciones: su sección sirve para que sus reportes lleguen a
-    // quienes están en su mismo curso (pauta-sugerida.js).
-    if(pideSeccionRamo(r))mostrarPedirSeccion(el,r,true,()=>currentRamoId===r.id&&S.ramos.includes(r)&&pideSeccionRamo(r));
+    // quienes están en su mismo curso. Se pide una vez al empezar y otra al
+    // final, y se puede descartar (momentoPedirSeccion, pauta-sugerida.js).
+    const momento=momentoPedirSeccion(r);
+    if(momento)mostrarPedirSeccion(el,r,momento,()=>currentRamoId===r.id&&S.ramos.includes(r)&&momentoPedirSeccion(r)===momento);
     return;
   }
   const n=hit.respaldos;

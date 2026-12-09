@@ -580,6 +580,7 @@ async function leerFotoHorario(input,alLeer=reconocerHorarioBuscacursos){
   }catch(e){
     // El lector rechaza con un texto («Error attempting to read image») cuando
     // no puede abrir el archivo: un HEIC o una imagen dañada. No es la conexión.
+    if(document.getElementById('m-horario-estado')===estado)mostrarSalidaAManoHorario();
     if(document.getElementById('m-horario-estado')===estado)
       estado.textContent=/read image/i.test(String(e&&e.message||e))
         ?'Esa imagen no se pudo abrir. Prueba con un pantallazo de tu horario.'

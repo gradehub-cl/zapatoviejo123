@@ -13,25 +13,142 @@
 Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
-· versión **1.0**. Último build subido: **9** (29-nov). El de lanzamiento es el
-**11** (30-nov, sobre `ios`); el 10 (29-nov) quedó reemplazado. El próximo es
-el **12**.
+· versión **1.0**. Último build subido: **14** (5-dic); del 10 al 13 quedaron
+reemplazados. El **15** (5-dic, sobre `ios`) es el 14 más lo que entró a `main`
+ese día (#1512–#1516 y el redondeo de la nota final #1517/#1518). El de
+lanzamiento es el **17** (sección 0).
 
-## 0. Lanzamiento (30-nov): lo que falta, en orden
+## 0. Lanzamiento (7-dic): lo que falta, en orden
 
-- [ ] **[Martín]** Subir con Transporter
-      `~/Library/Developer/Xcode/Archives/2026-11-30/GradeHub-1.0-11.ipa`.
-- [ ] **[Lucas]** En App Store Connect, elegir el build 11 en la versión 1.0 y
+Plan rehecho el 7-dic contra `origin/ios` (6aed122), `origin/main` y los
+requisitos de Apple publicados ese día. El build de lanzamiento es el **17**:
+todo lo de `ios` y `main` al 8-dic. El 16 ya existe en App Store Connect
+(Transporter lo rechazó el 8-dic por número repetido) y no trae lo último, así
+que no se elige. El 15 tampoco se subió.
+
+Requisitos de Apple comprobados el 7-dic
+(<https://developer.apple.com/support/upcoming-requirements/>):
+
+- Desde el 28-abr-2026 todo build se compila con **Xcode 26 o posterior y el
+  SDK de iOS 26**. El Mac de Martín tiene Xcode 27: cumple.
+- Desde el 9-sep-2026 la app debe apuntar a iOS 13 o más: `ios` usa 15 (app) y
+  17 (widgets). Cumple.
+- Clasificación por edad con el cuestionario nuevo (vigente desde el
+  31-ene-2026): se responde en App Information; ver `age-rating.md`. Amigos no
+  cambia las respuestas: no hay chat ni feed.
+- Capturas: App Store Connect hoy pide como mínimo la de **iPhone con Dynamic
+  Island, pantalla mediana** (1206×2622 o 1179×2556); la grande (1320×2868)
+  es opcional. Para no depender del escalado de Apple se suben las dos: `app-store/capturas-6.9/`
+  (1320×2868) y `app-store/capturas-6.3/` (1206×2622, las mismas reducidas),
+  en los archivos del proyecto. Sin canal alfa: cumplen.
+- Borrar la cuenta desde la app (5.1.1(v)) y Entrar con Apple (4.8): están.
+- UE: la app no se publica en los 27 países (decisión de Lucas), así que no
+  se pide el estatus de «trader» de la DSA.
+
+### Paso a paso
+
+1. **[Claude]** Cerrar el pulido en `ios` y abrir «iOS: build 17», que sube
+   `CURRENT_PROJECT_VERSION` a 17 en los cuatro targets y actualiza la nota al
+   revisor de `ficha.md`. Si en App Store Connect ya existe un 17, usar el
+   siguiente número libre.
+2. **[Martín, en su Mac]** En `ios` al día: `npm ci` → `npm run ios:preparar`
+   → `python3 bin/verificar-build-ios.py` → Xcode → Archive (Any iOS Device).
+   **Firma de la SpA:** los dos targets con Team **PH6XQV8L2M (GradeHub
+   SpA)** y bundle `cl.gradehub.app`; en Organizer el archive debe decir ese
+   Team y no la cuenta personal (el 12 salió con la personal y hubo que
+   rearmarlo). Exportar el `.ipa` y subir **GradeHub-1.0-17** con Transporter.
+   Ícono `.icon` de Icon Composer: opcional, el PNG actual sirve.
+3. **[Martín/Lucas, Supabase y Apple]** Antes de enviar (ver decisiones al
+   final del plan):
+   - Avisos push de Amigos: **ya están montados** (21-nov). Falta la prueba
+     de punta a punta, que nunca se ha hecho: ver sección 5.
+   - Cuenta demo al día: sus evaluaciones tenían fechas de noviembre (la nota
+     al revisor dice «30 Nov»), así que en diciembre la Agenda y los widgets
+     salen vacíos. Mover a fechas de las próximas semanas el Examen de
+     Cálculo II y la Tarea 3 de Introducción a la Programación, y anotar la
+     fecha nueva en la nota al revisor.
+   - Amigos en la cuenta demo: un username, un amigo con horario (otra cuenta
+     sintética de la misma universidad, que no sea la de borrado) y un grupo.
+4. **[Martín/Lucas, iPhone con TestFlight]** Probar el 17 antes de enviar:
+   entrar con una cuenta existente y ver sus ramos y notas; una nota en el
+   iPhone y otra en la web en la misma evaluación (#1451); onboarding completo
+   con una cuenta nueva de prueba (barra de avance, buscador sin
+   autocorrector, #1521); Amigos (agregar por username, grupo, denunciar y
+   bloquear); «Subir programa (PDF)» con un PDF de prueba; la calculadora del
+   Centro de control; cambiar una clase solo un día en la Agenda (#1493); el
+   vidrio con Reducir transparencia; borrar una cuenta de prueba que tenga un
+   PDF subido.
+5. **[Martín/Lucas, App Store Connect]** En la versión 1.0:
+   - Elegir el build 17.
+   - Notas al revisor: el texto de `ficha.md` con el reemplazo del párrafo
+     «Ads» y los párrafos del build 17 (incluye Amigos). Credenciales de las
+     dos cuentas demo solo en Sign-In Information.
+   - Capturas: las 5 de 6,9" y las 5 de 6,3".
+   - Age Rating: responder el cuestionario según `age-rating.md` (sale 4+).
+   - App Privacy: ya cargada el 23-nov; revisar que «Other User Content»
+     mencione el programa en PDF y Amigos (no agregan tipos de dato nuevos).
+   - Precio gratis; disponibilidad sin los 27 países de la UE.
+   - App Review Information: contacto y cuenta demo.
+   - Ficha (nombre, subtítulo, descripción, palabras clave, URLs): `ficha.md`.
+6. **[Martín/Lucas]** Enviar a revisión con **publicación manual**. Al
+   aprobarse, publicar cuando estén listos (por ejemplo, junto con el aviso a
+   los usuarios de la web).
+7. **[Después]** Google Play (sección 6). Agendar la renovación del secreto de
+   Entrar con Apple en Supabase (vence cada 6 meses; si vence, nadie entra
+   con Apple).
+
+### Decisiones para Martín (con recomendación)
+
+- **Avisos push de Amigos:** decidido el 7-dic: van activos en la 1.0. Ya
+  están montados; falta la prueba de punta a punta (sección 5).
+- **Cuenta amiga de la demo:** crear una tercera cuenta sintética «Revisión
+  Apple · amigo» (recomendado) en vez de usar la de tester, que es compartida.
+- **TestFlight externo:** saltarlo para la 1.0 (recomendado) y enviar directo a
+  revisión tras la prueba interna; la Beta App Review suma uno o dos días.
+- **Publicación:** manual (recomendado), para elegir el día del anuncio.
+
+<details>
+<summary>Historial de la sección 0 hasta el 5-dic (builds 11 a 15)</summary>
+
+### Lanzamiento (30-nov a 5-dic)
+
+El build de lanzamiento pasa a ser el **14** (5-dic): es el 13 del 3-dic más lo
+que entró a `ios` hasta el 5-dic (Amigos #1508, onboarding «Otra institución»
+#1501, mallas #1498/#1499, programa en PDF en la ficha #1509), con otro número
+por si ya se subió un 13. El 13 sumaba al 12 lo que entró
+después (nota necesaria #1484, programa en PDF #1480/#1481/#1488, motor y
+programas de Medicina y LICC UC #1490, anuncios de Apoyo #1492), saca
+nuestros nombres de la app (#1491) y deja cambiar una clase solo un día en la
+Agenda (#1493). El 12 no se envía. Antes, el 12 había reemplazado al 11: el 11 no trae dos arreglos que
+entraron a `main` el 30-nov (#1451, sync de la misma evaluación en dos
+dispositivos; #1452, escala USM), que llegaron a `ios` con #1455. El 12 suma
+además el vidrio de iOS 26 en barras, botones de barra y hojas (#1459).
+El 11 no se envía.
+
+- [ ] **[Martín]** En `ios` al día: `npm ci` → `npm run ios:preparar` →
+      `python3 bin/verificar-build-ios.py` → Archive (Any iOS Device) → exportar
+      el `.ipa` y subir **GradeHub-1.0-14** con Transporter.
+- [ ] **[Martín]** Ícono: armar `AppIcon.icon` en Icon Composer con las tres
+      capas del logo (fondo #111113) y reemplazar el `AppIcon.appiconset`
+      antes de Archive. Opcional: si no está listo, el 14 puede ir con el PNG actual.
+- [ ] **[Lucas]** En App Store Connect, elegir el build 14 en la versión 1.0 y
       reemplazar el párrafo «Ads» de las notas al revisor por el de
-      `ficha.md` («Build 1.0 (11)»): el build lleva la versión B y la nota
+      `ficha.md` («Build 1.0 (14)»): el build lleva la versión B y la nota
       cargada describe un interruptor que en este build no existe.
-- [ ] **[Lucas/Martín]** Probar el build 11 en un iPhone con TestFlight antes
+- [ ] **[Lucas]** Subir las 5 capturas de 6,9" (1320×2868, datos sintéticos).
+      Están en los archivos del proyecto de Claude, `app-store/capturas-6.9/`.
+- [ ] **[Lucas/Martín]** Probar el build 14 en un iPhone con TestFlight antes
       de enviar: entrar con una cuenta existente y comprobar que están sus
-      ramos y notas, poner una nota, «Subir programa (PDF)» con un PDF de
-      prueba, la calculadora y su control del Centro de control, y borrar una
-      cuenta de prueba que tenga un PDF subido.
+      ramos y notas, poner una nota en el iPhone y otra en la web en la misma
+      evaluación (#1451), «Subir programa (PDF)» con un PDF de prueba, la
+      calculadora y su control del Centro de control, en la Agenda tocar una clase
+      y cambiarla solo ese día (#1493), el vidrio con Reducir
+      transparencia activado, y borrar una cuenta de prueba que tenga un PDF subido.
 - [ ] **[Lucas]** Enviar a revisión con publicación manual.
 - [ ] **[Martín]** Google Play: ver la sección 6.
+
+
+</details>
 
 ## 1. Antes del primer build
 
@@ -100,7 +217,7 @@ el **12**.
 - [x] **[código]** En la app no se compran campañas (3.1.1): #1161.
 - [x] **[código]** Interruptor «Usar mis notas para elegir anuncios» (5.1.2 / 2.5.18): #1163, mergeada.
 - [x] **[código]** Versión B (#1166): anuncios sin notas en la app. Entró a
-      `ios` el 29-nov (#1442) por decisión de Martín, así que el build 11 va
+      `ios` el 29-nov (#1442) por decisión de Martín, así que el build 14 va
       **sin** recomendaciones en Inicio; cambia lo decidido por Lucas el 23-nov
       (enviar con los anuncios por notas). Volver atrás es revertir `aad43205`
       en `ios` y rearmar. La nota al revisor para este build está en `ficha.md`.
@@ -120,7 +237,10 @@ el **12**.
 - [x] **[código]** La política ya nombra iPhone y Android al explicar que la
       analítica parte después de iniciar sesión, y trae la fila del programa en
       PDF (30-nov).
-- [ ] **[Lucas]** Capturas de 6,9". Sin iPad: la app parte solo en iPhone (#1131).
+- [ ] **[Lucas]** Capturas de 6,9" y, desde que la app corre en iPad (7-dic), de
+      **iPad 13"** (2064×2752 vertical; Apple las exige si la app corre en iPad).
+      Las 5 de iPad están en los archivos del proyecto, `app-store/capturas-ipad-13/`.
+      Ojo: una vez publicada con iPad, Apple no deja quitarlo en versiones nuevas.
 - [ ] **[Lucas]** Precio: gratis. **Disponibilidad: todos los países menos los
       27 de la Unión Europea** (decisión de Lucas; evita las obligaciones de
       «trader» de la DSA). Revisar también que no quede marcado ningún país de la
@@ -147,13 +267,26 @@ y solo cuando su SQL está aplicado; sin SQL, la app queda como estaba.
 - [x] **[Martín]** `supabase/amigos_notas.sql` se reaplicó después de #1268:
       el 30-nov `amigos_notas()` en producción usa `amigos_misma_u`.
 - [x] **[código]** Pantalla en el panel de admin para las denuncias de usuarios.
-- [ ] **[Lucas]** Avisos push: llave APNs, Push Notifications en el App ID,
-      secretos, `supabase functions deploy avisos-push` y el Database Webhook.
-      Paso a paso en `supabase/functions/avisos-push/LEEME.md`. En Xcode, revisar
-      que Signing & Capabilities muestre **Push Notifications** (el permiso ya
-      está en `App.entitlements`). El 26-nov hay dispositivos registrados en
-      `push_dispositivos` pero `avisos_salientes` está vacía: no hay evidencia
-      de que haya salido un aviso push.
+- [x] **[Lucas]** Avisos push montados el 21-nov (llave `A9PZ8Y5P7W`, función
+      y secreto en Vault; `supabase/functions/avisos-push/LEEME.md`).
+      Comprobado el 7-dic en producción, solo lectura: 6 iPhones registrados
+      (5 cuentas, el último ese día), disparador `avisos_push` activo, secreto
+      `avisos_push_secreto` en Vault y la función `avisos-push` activa con
+      `verify_jwt` apagado. `avisos_salientes` vacía es lo normal: la función
+      borra cada fila al mandarla.
+- [ ] **[Martín]** Prueba de punta a punta, que **nunca se ha hecho**: desde
+      el 27-nov no ha habido una amistad, invitación ni sala nueva, así que la
+      función no se ha llamado nunca y no hay ninguna respuesta de Apple
+      guardada. Con el build 17 de TestFlight y «Avisos de Amigos» activado en
+      un iPhone, mandarle a esa cuenta una solicitud de amistad desde otra
+      cuenta de prueba (en la web sirve). Debe llegar el aviso. Justo después
+      (pg_net guarda las respuestas unas 6 horas):
+      `node bin/sql-produccion.js consultar "select status_code, left(content::text,200), created from net._http_response order by created desc limit 5"`
+      → `{"ok":true,"status":200}`. Si dice `BadDeviceToken`, el secreto
+      `APNS_SANDBOX` quedó en 1 y hay que borrarlo (TestFlight y App Store usan
+      producción); ojo que con ese error la función borra el token del
+      iPhone, así que hay que volver a activar el interruptor. Si dice
+      `llave APNs`, faltan o están mal `APNS_KEY_ID`/`APNS_P8`.
 - [ ] **[Lucas/Martín]** Compilar en Xcode y probar en un iPhone: el widget
       «Hoy en la u» (pequeño, mediano, grande y bloqueo) y los avisos. Se
       escribieron sin poder compilar.

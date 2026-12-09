@@ -15,7 +15,7 @@ function openEditCatModal(catId){
       <span>Son varias notas que se promedian ${(cat.notas||[]).length>1?'<span style="color:var(--fg3);">(ya tiene varias notas: para volver a una sola, bórralas)</span>':'<span style="color:var(--fg3);">(controles, laboratorios, tareas)</span>'}</span>
     </label>
     ${cantidadVariasHTML(cat,comoLista||(cat.notas||[]).length>1,listaAbiertaPermitida(r,cat))}`}
-    <div id="m-cat-fecha-grupo" ${cat.slots>1&&!cat.fecha?'hidden':''}>${campoFechaHoraHTML('m-cat',cat.fecha,cat.hora,true)}${sugerenciaFechaHTML('m-cat',fechaCompartida(r,cat,null,cat))}</div>
+    <div id="m-cat-fecha-grupo" ${cat.slots>1&&!cat.fecha?'hidden':''}>${campoFechaHoraHTML('m-cat',cat.fecha,cat.hora,true,cat.sala||'')}${sugerenciaFechaHTML('m-cat',fechaCompartida(r,cat,null,cat))}</div>
     <div id="m-cat-fechas-casillas">${cat.slots>1?fechasCasillasHTML(r,cat,cat.slots):''}</div>
     ${cat.directNota===true&&!(Number.isInteger(cat.slots)&&cat.slots>1)?controlRecorreccionHTML((cat.notas||[])[0],cat.fecha):''}
     ${cat.fecha?enlaceGoogleCalHTML(r,cat):''}
@@ -49,7 +49,7 @@ function confirmEditCat(catId){
   const cantidad=varias&&!(cat.slots>1)?leerCantidadVarias(cat,listaAbiertaPermitida(r,cat)):null;if(cantidad===false)return false;
   const reglas=leerReglasEvaluacionModal(r,varias,cantidad||cat.slots);if(!reglas)return false;
   guardarReglasEvaluacionEditor(r,cat,reglas);
-  cat.nombre=name;cat.peso=peso;marcarFechaUsuarioSiCambio(cat,fecha,leerHora('m-cat'));marcarOrigenCompartido(cat,'m-cat');
+  cat.nombre=name;cat.peso=peso;marcarFechaUsuarioSiCambio(cat,fecha,leerHora('m-cat'));marcarOrigenCompartido(cat,'m-cat');asignarSalaEvaluacion(cat,leerSala('m-cat'));
   const notaDirecta=(cat.notas||[])[0];
   aplicarRecorreccion(notaDirecta);
   // La casilla no existe en las de casillas fijas (`slots`), y viene desactivada
@@ -110,7 +110,7 @@ function notasPorFilaCasillas(cat,cantidad){
 }
 function fechasCasillasHTML(r,cat,cantidad){
   const filas=notasPorFilaCasillas(cat,cantidad);
-  return `<label class="modal-label">Fecha de cada una <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparecen en la Agenda)</span></label>
+  return `<label class="modal-label">${salaEvaluacionDisponible()?'Fecha y sala de cada una':'Fecha de cada una'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparecen en la Agenda)</span></label>
     <div class="cat-fechas-casillas" style="display:grid;gap:8px;margin-bottom:14px;">${filas.map((n,i)=>{
       const nombre=cat.slots>1&&n?nombreNotaCasilla(r,cat,n):(n&&n.nombre)||etiquetaCasilla(r,cat,i);
       const f=esc(n&&n.fecha||''),h=esc(n&&n.fecha&&n.hora||''),id='m-casilla-'+i;
@@ -118,6 +118,7 @@ function fechasCasillasHTML(r,cat,cantidad){
         <span style="flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:-8px;font-size:0.8125rem;color:var(--fg2);"><span>${esc(nombre)}</span>${cat.slots>1&&n&&n.fecha?`<a href="${esc(googleCalUrl(r,cat,n))}" target="_blank" rel="noopener noreferrer" aria-label="Agregar ${esc(nombre)} a Google Calendar" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--fg2);font-size:0.75rem;">${iconoGoogleCalendar()} Google Calendar</a>`:''}</span>
         <input type="date" id="${id}-fecha" value="${f}" autocomplete="off" aria-label="Fecha de ${esc(nombre)}" style="flex:1 1 9.5rem;min-width:9rem;" oninput="sincronizarHora('${id}')" onfocus="sembrarFechaHoy('${id}')"/>
         <input type="time" id="${id}-hora" value="${h}" autocomplete="off" aria-label="Hora de ${esc(nombre)} (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${f?'':'disabled'}/>
+        ${campoSalaHTML(id,n&&n.fecha,n&&n.fecha&&n.sala||'',`Sala de ${nombre} (opcional)`)}
       </div>${sugerenciaFechaHTML(id,fechaCompartida(r,cat,n?n.nombre:etiquetaCasilla(r,cat,i),n))}`;}).join('')}</div>
     <p style="margin:-6px 0 14px;font-size:0.8125rem;color:var(--fg3);line-height:1.35;">Para pasarlas todas a tu calendario de una vez: Agenda → Calendario.</p>`;
 }
@@ -132,9 +133,9 @@ function pintarFechasCasillas(r,cat,cantidad){
   const caja=document.getElementById('m-cat-fechas-casillas'),grupo=document.getElementById('m-cat-fecha-grupo');
   if(!caja||cat.slots>1)return;
   const escritas=[];
-  for(let i=0;i<CANTIDAD_VARIAS_MAX;i++){const f=document.getElementById(`m-casilla-${i}-fecha`);if(!f)break;escritas.push([f.value,document.getElementById(`m-casilla-${i}-hora`)?.value||'']);}
+  for(let i=0;i<CANTIDAD_VARIAS_MAX;i++){const f=document.getElementById(`m-casilla-${i}-fecha`);if(!f)break;escritas.push([f.value,document.getElementById(`m-casilla-${i}-hora`)?.value||'',document.getElementById(`m-casilla-${i}-sala`)?.value||'']);}
   caja.innerHTML=cantidad?fechasCasillasHTML(r,cat,cantidad):'';
-  escritas.forEach(([f,h],i)=>{const fe=document.getElementById(`m-casilla-${i}-fecha`),ho=document.getElementById(`m-casilla-${i}-hora`);if(fe&&f){fe.value=f;if(ho){ho.disabled=false;ho.value=h;}}});
+  escritas.forEach(([f,h,s],i)=>{const fe=document.getElementById(`m-casilla-${i}-fecha`),ho=document.getElementById(`m-casilla-${i}-hora`),sa=document.getElementById(`m-casilla-${i}-sala`);if(fe&&f){fe.value=f;if(ho){ho.disabled=false;ho.value=h;}if(sa){sa.disabled=false;sa.value=s;}}});
   if(grupo)grupo.hidden=!!cantidad&&!cat.fecha;
 }
 // Solo escribe las casillas que cambiaron: una fila que sigue vacía no crea una
@@ -143,15 +144,16 @@ function guardarFechasCasillas(r,cat){
   cat.notas=Array.isArray(cat.notas)?cat.notas:[];
   for(let i=0;i<cat.slots;i++){
     const campo=document.getElementById(`m-casilla-${i}-fecha`);if(!campo)continue;
-    const fecha=campo.value||null,hora=fecha?leerHora('m-casilla-'+i):null;
+    const fecha=campo.value||null,hora=fecha?leerHora('m-casilla-'+i):null,sala=leerSala('m-casilla-'+i);
     let n=cat.notas.find(x=>x.slot===i);
-    if(fechaHoraSinCambio(n,fecha,hora))continue;
+    if(fechaHoraSinCambio(n,fecha,hora)){if(n)asignarSalaEvaluacion(n,sala);continue;}
     if(!n){
       if(!fecha)continue;
       n=asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,i),peso:1,slot:i},'',null);
       cat.notas.push(n);
     }
     marcarFechaUsuarioSiCambio(n,fecha,hora);marcarOrigenCompartido(n,'m-casilla-'+i);
+    asignarSalaEvaluacion(n,sala);
   }
 }
 // Las notas que ya tenía pasan a las primeras casillas, en el orden en que se
@@ -201,7 +203,7 @@ function openEditNotaModal(catId,notaId){
     <label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— vacía si todavía no la rindes</span></label>
     <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-nota-val" value="${n.valor!==null?textoCalificacionNota(n):''}" aria-describedby="m-nota-val-error"/></div>
     <p id="m-nota-val-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
-    ${campoFechaHoraHTML('m-nota',n.fecha,n.hora,true)}
+    ${campoFechaHoraHTML('m-nota',n.fecha,n.hora,true,n.sala||'')}
     ${n.fecha?enlaceGoogleCalHTML(r,cat,n):''}
     ${controlRecorreccionHTML(n,n.fecha||cat.fecha,cat.fecha)}
     <div class="toggle-row">
@@ -232,7 +234,7 @@ function confirmarEliminarNota(catId,notaId){
   const n=r?.categorias.find(c=>c.id===catId)?.notas.find(x=>x.id===notaId);if(!n)return;
   const borrar=()=>{closeModal();deleteNota(catId,notaId);};
   if(n.valor==null&&!n.fecha)return borrar();
-  showConfirm(`Eliminar "${n.nombre}"`,'Se borra esta nota con su fecha. La evaluación sigue ahí.',borrar);
+  showConfirm(`¿Eliminar «${n.nombre}»?`,'Se borra esta nota con su fecha. La evaluación sigue ahí.',borrar);
 }
 function confirmEditNota(catId,notaId){
   const input=document.getElementById('m-nota-name');
@@ -252,6 +254,7 @@ function confirmEditNota(catId,notaId){
   n.nombre=name;n.peso=peso;
   asignarCalificacionNota(n,rawNota,val);
   marcarFechaUsuarioSiCambio(n,fechaNota,leerHora('m-nota'));
+  asignarSalaEvaluacion(n,leerSala('m-nota'));
   aplicarRecorreccion(n);
   save();track('edit_nota',{pendiente:val===null});closeModal();renderRamo();
   if(val!==null)vibrar('nota');

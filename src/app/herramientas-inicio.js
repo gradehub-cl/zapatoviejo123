@@ -24,7 +24,7 @@ const ACCIONES_HERRAMIENTAS={
 };
 function herramientasInicioDisponibles(){
   if(esCuentaProfesor())return [];
-  return herramientasInicio({conHorario:typeof HORARIO_FOTO_POR_TENANT!=='undefined'&&!!HORARIO_FOTO_POR_TENANT[S.tenant],conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
+  return herramientasInicio({conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
     conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()});
 }

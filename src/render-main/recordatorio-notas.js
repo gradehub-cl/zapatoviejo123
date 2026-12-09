@@ -121,10 +121,26 @@ function consumirEntradaNotaInicio(ramo){
 function lecturaCanvasGuardadaInicio(){
   return notaInicioYaGuardada(entradaNotaInicio)?lecturaDespuesDeNota(entradaNotaInicio.ramo):null;
 }
+// Lucas, 2026-12-08: al cerrar la tarjeta aparecía al tiro la siguiente casilla
+// pendiente y parecía que la X no respondía. Cerrar la deja fuera hasta mañana.
+const NOTA_INICIO_PAUSA_CLAVE='gradehub_nota_inicio_pausa_v1';
+let notaInicioPausadaHoy=null;
+function notaInicioPausada(ahora=new Date()){
+  const hoy=fechaChileCanvas(ahora);
+  if(notaInicioPausadaHoy===hoy)return true;
+  try{return localStorage.getItem(NOTA_INICIO_PAUSA_CLAVE)===ambitoRecordatoriosNotas()+'|'+hoy;}catch(e){return false;}
+}
 function descartarNotaInicio(item){
-  if(!enAppNativa()||item.estado!==S||item.ambito!==ambitoRecordatoriosNotas()||item.clave!==claveNotaInicio(item))return;
-  recordatoriosNotasSesion.add(item.clave);
-  try{localStorage.setItem(RECORDATORIOS_NOTAS_CLAVE,JSON.stringify([...descartesRecordatoriosNotas()]));}catch(e){}
+  if(!enAppNativa()||item.ambito!==ambitoRecordatoriosNotas())return;
+  // Se busca por clave en el estado actual: una sincronización puede haber
+  // reemplazado S desde que se pintó la tarjeta.
+  const vigente=notasRecientesInicio().find(e=>e.clave===item.clave);
+  if(vigente){
+    recordatoriosNotasSesion.add(vigente.clave);
+    try{localStorage.setItem(RECORDATORIOS_NOTAS_CLAVE,JSON.stringify([...descartesRecordatoriosNotas()]));}catch(e){}
+  }
+  const hoy=fechaChileCanvas(new Date());notaInicioPausadaHoy=hoy;
+  try{localStorage.setItem(NOTA_INICIO_PAUSA_CLAVE,ambitoRecordatoriosNotas()+'|'+hoy);}catch(e){}
   renderNotaPendienteInicio();
 }
 function contextoCanvasInicioVigente(d){return !!d&&lecturaCanvasInicio===d&&d.estado===S&&d.cuenta===currentUser?.id&&d.tenant===S.tenant&&d.periodo===semester()&&canvasDisponible();}
@@ -190,7 +206,7 @@ function guardarNotaInicio(item,raw){
 }
 function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
   const caja=document.getElementById('home-nota-pendiente');if(!caja)return;
-  const items=notasRecientesInicio(ahora),item=items[0],campo=caja.querySelector('#nota-inicio-valor');
+  const items=notaInicioPausada(ahora)?[]:notasRecientesInicio(ahora),item=items[0],campo=caja.querySelector('#nota-inicio-valor');
   // Una lectura de Canvas no borra lo que la persona ya empezó a escribir.
   if(item&&caja.dataset.clave===item.clave&&(campo?.value||campo&&document.activeElement===campo))return;
   caja.hidden=!item;caja.innerHTML='';if(!item)return;
@@ -199,11 +215,10 @@ function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
   caja.innerHTML=`<div class="nota-inicio-fila"><div class="nota-inicio-texto"><h2 id="nota-inicio-titulo">¿Cómo te fue en ${esc(nombre)}?</h2><p class="nota-inicio-ramo">${esc(item.ramo.nombre)}</p></div>
     <form class="nota-inicio-acciones" novalidate>
       ${propuesta?'<button type="button" data-nota-inicio-canvas>Traer de Canvas</button>':`<button type="button" class="nota-en-fila" data-nota-inicio-poner aria-label="Anotar nota de ${esc(nombre)} en ${esc(item.ramo.nombre)}">+ Nota</button>`}
-      <button type="button" data-nota-inicio-ahora>Ahora no</button>
-    </form></div><p id="nota-inicio-error" role="alert" hidden></p>`;
+    </form></div><button type="button" class="nota-inicio-cerrar" data-nota-inicio-ahora aria-label="Cerrar pregunta de ${esc(nombre)}"></button><p id="nota-inicio-error" role="alert" hidden></p>`;
   let cancelada=false;
   const ahoraNo=caja.querySelector('[data-nota-inicio-ahora]');
-  // El toque en «Ahora no» no debe guardar por blur lo que se estaba escribiendo.
+  // El toque en la X no debe guardar por blur lo que se estaba escribiendo.
   ahoraNo.onpointerdown=e=>e.preventDefault();
   ahoraNo.onclick=()=>{cancelada=true;descartarNotaInicio(item);};
   if(propuesta)caja.querySelector('[data-nota-inicio-canvas]').onclick=()=>{

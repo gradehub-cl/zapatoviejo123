@@ -190,7 +190,9 @@ async function pintarAvisosCanvas(vista,ramoId){
     const conectado=await estadoConexionCanvas();
     if(!vigente())return;
     if(conectado===false){limpiarAvisosCanvas(false);return;}
-    if(!conectado)throw Error();
+    // Sin saber si hay conexión (el plugin no respondió) no hay nada que
+    // avisar: quien nunca conectó Canvas no debe ver un error de Canvas.
+    if(conectado!==true)return;
     const grupos=await gruposAvisosCanvas(c,ramoId);
     if(!vigente())return;
     if(vista==='ficha')pintarListaAvisosCanvas(caja,grupos,c);

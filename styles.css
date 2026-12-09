@@ -369,6 +369,16 @@ html.app-nativa,html.app-nativa body{overscroll-behavior-y:none;}
 #screen-auth .invitacion-profesor-contexto{max-width:360px;}
 .ob-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px 20px;width:100%;box-shadow:var(--shadow-lg);margin-bottom:16px;}
 .ob-edad{width:100%;max-width:640px;margin:-4px 0 0;font-size:0.8125rem;line-height:1.5;color:var(--fg2);}
+/* Año de ingreso en la app: una fila con el selector nativo (la rueda de iOS
+   sube desde abajo al tocarlo). El rótulo de arriba queda para VoiceOver. */
+.selector-anio{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;}
+.selector-anio-texto{font-size:1.0625rem;color:var(--fg);}
+.selector-anio-campo{appearance:none;-webkit-appearance:none;min-height:44px;padding:8px 34px 8px 14px;border:0;border-radius:10px;
+  background:var(--muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 9 5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
+  color:var(--fg);font-family:var(--font-ui);font-size:1.0625rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;}
+.selector-anio-campo:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.ob-ruleta-card:has(.selector-anio) #ob-generacion-titulo{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);}
+.ob-ruleta-card:has(.selector-anio){padding-block:14px;}
 /* Ruletas del onboarding (#697): como la del reloj del iPhone, filas de 44 pt. */
 .ruleta{position:relative;height:220px;border-radius:8px;background:var(--bg2);overflow:hidden;outline:none;}
 .ruleta:focus-visible{box-shadow:0 0 0 3px var(--primary-light);}
@@ -479,6 +489,12 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 @media(hover:hover) and (pointer:fine){.cat-hit:hover{border-color:color-mix(in srgb,var(--primary),transparent 55%);background:var(--primary-light);}}
 .cat-hit:active{transform:scale(.99);}
 .cat-hit.ya{opacity:.45;cursor:default;}
+.cat-hit[aria-expanded="true"]{border-color:var(--primary);}
+.cat-hit[aria-expanded="true"] .chevron-r{transform:rotate(45deg);}
+.cat-hit-desplegable[hidden]{display:none;}
+.cat-hit-agregar{width:100%;min-height:44px;margin-top:10px;}
+.cat-hit-desplegable{padding:4px 12px 14px;}
+#m-ramo-results .cat-hit-desplegable .ramo-seccion-selector{padding:0;}
 @media(hover:hover) and (pointer:fine){.cat-hit.ya:hover{border-color:var(--border);background:var(--muted);}}
 .cat-hit-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .cat-hit-name{font-size:0.90625rem;font-weight:600;color:var(--fg);letter-spacing:-.01em;
@@ -563,7 +579,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 /* ONBOARDING POR PASOS */
 .ob-wrap-steps{justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px));}
 .ob-wrap-steps>.ob-icon{width:48px;height:48px;flex-shrink:0;margin-bottom:0;}
-.ob-progress{width:100%;max-width:640px;height:3px;background:var(--muted);border-radius:3px;overflow:hidden;margin:16px 0 26px;}
+.ob-progress{flex-shrink:0;width:100%;max-width:640px;height:3px;background:var(--muted);border-radius:3px;overflow:hidden;margin:16px 0 26px;}
 /* Ancho completo y se encoge con scaleX: animar `width` recalcula el layout en
    cada fotograma, y `transform` lo resuelve el compositor. El contenedor recorta
    con overflow:hidden, así que se ve igual. El avance lo pone obRender(). */
@@ -629,6 +645,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .auth-footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 24px;width:100%;}
 .auth-footer-links a,.auth-footer-btn{display:inline-flex;align-items:center;min-height:44px;color:var(--fg3);font-size:0.75rem;text-decoration:none;text-underline-offset:3px;}
 .auth-footer-btn{padding:0;border:0;background:none;font-family:var(--font-ui);cursor:pointer;}
+/* En la app el pie del login no manda a la web a quien ya bajó la app: quedan
+   Términos, Privacidad y la entrada de profesores. */
+.app-nativa .auth-footer-links .auth-solo-web{display:none;}
 @media(hover:hover) and (pointer:fine){.auth-footer-links a:hover,.auth-footer-btn:hover{color:var(--fg);text-decoration:underline;}}
 /* Tres cifras bajo el subtítulo del login: estudiantes, ramos, notas. Van en
    una banda suave, cada una con el número grande y la palabra chica, separadas
@@ -865,6 +884,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .simg-hero-delta.down{background:var(--red-bg);color:var(--red);}
 .simg-hero-delta.flat{background:var(--muted);color:var(--fg3);}
 .simg-list{max-height:44vh;overflow-y:auto;margin-bottom:14px;padding-right:2px;}
+/* App iOS: la hoja ya abre entera, así que la lista no se encierra en un 44 %
+   con media hoja vacía debajo de «Reiniciar todo»: crece y la hoja hace scroll. */
+@media (max-width:767px){.app-nativa .simg-list{max-height:none;overflow-y:visible;}}
 .simg-row{padding:13px 0;border-bottom:1px solid var(--border);}
 .simg-row:last-child{border-bottom:none;}
 .simg-row-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px;}
@@ -952,7 +974,19 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .clase-apoyo-cerrar .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;}
 .ramo-reordering .clase-apoyo{display:none;}
 /* Lista de anuncios activos en Apoyo (app): el mismo banner, suelto. */
-.directorio-banners .clase-apoyo{margin:0 0 8px;border-radius:10px;border-top:0;}
+/* En la lista no hay X de «ocultar por hoy», que en Inicio deja aire a la
+   derecha del logo: sin ella el logo quedaba pegado al borde y el título se
+   apretaba en dos tercios del ancho. Aquí etiqueta y título usan todo el
+   ancho, y el logo baja a la fila de «Ver clase», que es corta
+   (2026-12-04, Lucas). */
+.directorio-banners .clase-apoyo{position:relative;display:block;margin:0 0 12px;border-radius:14px;border-top:0;}
+.directorio-banners .clase-apoyo-abrir{width:100%;min-height:44px;padding:16px;}
+.directorio-banners .clase-apoyo-texto,.directorio-banners .ca-cabeza{gap:4px;}
+.directorio-banners .clase-apoyo-abrir strong{font-size:1rem;font-weight:650;line-height:1.3;}
+.directorio-banners .ca-pie{gap:0;margin-top:2px;}
+.directorio-banners .clase-apoyo-ver{display:flex;align-items:center;min-height:32px;margin-top:0;}
+.directorio-banners .clase-apoyo-logo,.directorio-banners .clase-apoyo-logo.logo-cuadrado{position:absolute;bottom:16px;inset-inline-end:16px;height:32px;max-width:120px;pointer-events:none;}
+.directorio-banners .clase-apoyo-logo.logo-cuadrado{height:40px;bottom:12px;}
 /* La clase como casilla de la grilla (Inicio en escritorio y la vista previa
    del profesor). El puente cruza el espacio entre columnas con el mismo tinte;
    la etiqueta va encima del título y "Ver clase" a la altura de la barra del
@@ -1269,6 +1303,11 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar{flex:1 1 9rem;min-width:44px;min-height:44px;padding:10px 14px;font:inherit;font-weight:600;color:var(--primary);background:var(--primary-light);border:0;border-radius:10px;cursor:pointer;}
 .pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar:focus-visible,.pauta-sugerida .pedir-seccion-fila input[type=text]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .pauta-sugerida .pedir-seccion-error{margin:.4rem 0 0;color:var(--red);font-size:.8125rem;}
+/* Dentro de la tarjeta de sugerencias la sección es un paso aparte: una línea la separa de las opciones. */
+.pauta-sugerida .pedir-seccion.pedir-seccion-sugerencia{padding-bottom:.85rem;border-bottom:1px solid var(--border);}
+/* «Ahora no» es secundario: texto, sin fondo, con área táctil de 44 pt. */
+.pauta-sugerida .pedir-seccion .pedir-seccion-ahora-no{display:block;min-height:44px;margin:.35rem 0 -.5rem -.25rem;padding:0 .25rem;font:inherit;font-size:.9375rem;color:var(--fg2);background:none;border:0;cursor:pointer;}
+.pauta-sugerida .pedir-seccion .pedir-seccion-ahora-no:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 @media(prefers-reduced-motion:reduce){
   .pauta-sugerida .pauta-sugerida-acciones button{transition:none;}
 }
@@ -1961,6 +2000,24 @@ input.settings-search{margin-bottom:20px;}
 /* El botón de la tarjeta se partía en dos líneas y quedaba flotando al medio
    del texto. Va arriba, alineado con el título, y no se parte. */
 .agent-proposal-entry .agent-refresh{flex:none;align-self:flex-start;margin:0;padding:4px 0;white-space:nowrap;}
+.agent-brand-icon{display:block;width:20px;height:20px;flex:none;}
+/* El Blossom incluye el margen interno de la marca. */
+.agent-brand-chatgpt{width:32px;height:32px;color:#000;}
+:root[data-modo="oscuro"] .agent-brand-chatgpt{color:#fff;}
+@media(prefers-color-scheme:dark){
+  :root:not([data-modo="claro"]) .agent-brand-chatgpt{color:#fff;}
+}
+.app-nativa .settings-nav-item[data-settings-section="agentes"] .settings-nav-icon{background:transparent;}
+.agent-brand-peek{flex:none;opacity:0;--agent-brand-y:5px;}
+button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
+@media(hover:hover) and (pointer:fine){
+  button:hover .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
+}
+@media(prefers-reduced-motion:no-preference){
+  .agent-brand-peek{transform:translateY(var(--agent-brand-y));transition:opacity var(--motion-fast) var(--ease-standard),transform var(--motion-fast) var(--ease-standard);}
+}
+.agent-brand-footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:22px 0 0;padding:14px 0 0;border-top:1px solid var(--border);list-style:none;color:var(--fg2);font-size:.8125rem;}
+.agent-brand-footer li{display:flex;align-items:center;gap:8px;}
 .agent-proposals{display:grid;gap:12px;max-height:min(54vh,520px);overflow:auto;padding:1px 2px 2px;}
 .agent-proposal-card{padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--bg2);}
 .agent-proposal-heading{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
@@ -2074,6 +2131,9 @@ input.settings-search{margin-bottom:20px;}
 .btn-danger{flex:1;padding:11px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:0.875rem;font-weight:700;cursor:pointer;}
 /* FOOTER */
 .app-footer{text-align:center;padding:16px;font-size:0.6875rem;color:var(--fg3);border-top:1px solid var(--border);}
+/* En la app el pie de página web sobra: Perfil ya cierra con la misma frase
+   y una app de iOS no termina Inicio con un copyright. */
+.app-nativa .app-footer{display:none;}
 /* La frase va sobre el crédito, no al lado: es lo que dice de dónde viene la app,
    y en una línea junto a "hecho en Chile" se leía como una coletilla más. */
 .app-footer-claim{display:block;font-size:0.75rem;font-weight:600;color:var(--fg2);margin-bottom:3px;letter-spacing:-.01em;}
@@ -2419,6 +2479,16 @@ input.settings-search{margin-bottom:20px;}
   width:100%;max-width:640px;text-align:center;}
 .courses-loaded-count{font-family:var(--font-ui);font-size:1.625rem;font-weight:800;
   color:var(--fg);letter-spacing:-.03em;line-height:1.15;}
+/* App iOS: la hoja abre entera (ver .modal-sheet). El resumen queda al medio
+   y «Ver mis ramos» abajo, al alcance del pulgar, en vez de todo arriba con
+   media hoja vacía debajo. */
+@media (max-width:767px){
+  .app-nativa #modal .modal-sheet:has(.courses-loaded){display:flex;flex-direction:column;}
+  .app-nativa #modal .modal-sheet:has(.courses-loaded) #modal-content{flex:1;display:flex;flex-direction:column;}
+  .app-nativa #modal-content:has(.courses-loaded) > .modal-title{text-align:center;}
+  .app-nativa #modal-content .courses-loaded{margin-block:auto 8px;}
+  .app-nativa #modal-content:has(.courses-loaded) > .modal-btns{margin-top:auto;padding-top:16px;}
+}
 
 /* Pasos para descargar la ficha académica, dentro del modal. */
 .avance-pasos{margin:0 0 8px;padding-left:20px;color:var(--fg2);font-size:0.8125rem;line-height:1.5;}
@@ -2939,6 +3009,7 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .empty-icon,.ag-empty-icon{background:var(--muted);color:var(--fg2);border-radius:10px;}
 .empty-title{font-weight:600;}
 .empty-accion{max-width:280px;}
+.empty-accion-pdf{display:block;width:100%;min-height:44px;margin:10px auto 0;padding:10px 16px;border:1px solid var(--border2);border-radius:13px;background:transparent;color:var(--fg);font-family:var(--font-ui);font-size:0.96875rem;font-weight:600;cursor:pointer;}
 .ic-despliegue{flex-shrink:0;width:18px;height:18px;margin-left:6px;color:var(--fg3);transition:transform var(--motion-fast) var(--ease-standard);}
 .ic-despliegue.abierto{transform:rotate(180deg);}
 @media(prefers-reduced-motion:reduce){.ic-despliegue{transition:none;}}
@@ -6292,6 +6363,11 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 /* Reglas opcionales del editor de evaluaciones. */
 #modal-content .editor-reglas{margin:4px 0 12px;color:var(--fg2);font-size:.8125rem;}
 #modal-content .editor-reglas>summary{min-height:44px;align-content:center;cursor:pointer;}
+/* Despliegue como en iOS: chevron a la derecha que gira al abrir, no el ► de la web. */
+#modal-content .editor-reglas>summary,.carrera-manual>summary{display:flex;align-items:center;gap:8px;list-style:none;}
+#modal-content .editor-reglas>summary::-webkit-details-marker,.carrera-manual>summary::-webkit-details-marker{display:none;}
+#modal-content .editor-reglas>summary::after,.carrera-manual>summary::after{content:'›';margin-left:auto;color:var(--fg3);font-size:1.25rem;line-height:1;transition:transform var(--motion-fast) var(--ease-out);}
+#modal-content .editor-reglas[open]>summary::after,.carrera-manual[open]>summary::after{transform:rotate(90deg);}
 #modal-content .editor-reglas-campos{display:grid;gap:8px;padding:8px 12px 12px;border:1px solid var(--border);border-radius:8px;}
 #modal-content .editor-reglas-campos :is(small,p){margin:0;font-size:.8125rem;}
 #modal-content .editor-reglas-campos label{display:grid;grid-template-columns:minmax(0,1fr) minmax(44px,5rem);align-items:center;gap:8px;}
@@ -6499,7 +6575,10 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .horario-accion{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}
 .horario-editor{container-type:inline-size;}
 .horario-editor fieldset{min-width:0;margin:0 0 16px;padding:14px;border:1px solid var(--border);border-radius:12px;}.horario-editor legend{font-size:.875rem;font-weight:600;padding:0 6px;}.horario-bloques{margin-top:18px;}
-.horario-dias{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}.horario-dias label{position:relative;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer;}.horario-dias input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}.horario-dias label>span:first-of-type{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:6px;border:1px solid var(--border2);border-radius:9px;font-size:.8125rem;}.horario-dias input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--primary-fg);}.horario-dias input:focus-visible+span{outline:2px solid var(--fg);outline-offset:2px;}
+/* Los 7 días en una sola fila pareja: con flex-wrap el «Dom» quedaba solo abajo.
+   Sin espacio entre celdas para que el área de toque sea la celda entera
+   (≥ 44 pt desde 390 px de ancho); el aire lo pone el margen del cuadro. */
+.horario-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin-bottom:16px;}.horario-dias label{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;cursor:pointer;}.horario-dias input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}.horario-dias label>span:first-of-type{display:flex;align-items:center;justify-content:center;width:calc(100% - 4px);margin:0 2px;min-width:0;min-height:44px;padding:6px 0;border:1px solid var(--border2);border-radius:9px;font-size:.8125rem;}.horario-dias input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--primary-fg);}.horario-dias input:focus-visible+span{outline:2px solid var(--fg);outline-offset:2px;}
 .horario-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}.horario-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}.horario-campos label{min-width:0;display:grid;gap:6px;font-size:.875rem;}.horario-campos small{font-size:.75rem;color:var(--fg2);}.horario-editor input[type=time],.horario-editor input[type=date],.horario-editor input[type=text]{box-sizing:border-box;display:block;-webkit-appearance:none;appearance:none;min-width:0;width:100%;min-height:44px;padding:10px;font:inherit;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--input-bg,var(--bg2));border:1px solid var(--border2);border-radius:8px;color-scheme:light dark;}.horario-bloque-acciones{display:flex;justify-content:space-between;gap:10px;margin-top:14px;}.horario-error{color:var(--red);font-size:.875rem;}.horario-editor .modal-title{overflow-wrap:anywhere;}
 @container(max-width:18rem){.horario-campos{grid-template-columns:minmax(0,1fr);}}
 /* «No voy» (Lucas, 2026-11-17): la clase sigue a la vista en la semana, apagada:
@@ -6541,6 +6620,15 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 /* Revisión de la foto: las clases leídas de cada ramo, con Corregir al lado. */
 .horario-revision-ramo{border:1px solid var(--border);border-radius:11px;background:var(--bg2);}.horario-revision-ramo>.agent-ramo-row{border:0;background:transparent;align-items:flex-start;padding-bottom:2px;}.horario-revision-ramo .agent-ramo-check{margin-top:1px;}.horario-revision-ramo>.horario-accion{display:block;margin:0 12px 10px auto;}
 .agent-ramo-row small.horario-revision-diferencia{color:var(--fg);font-weight:600;}
+/* Lector de cualquier horario (#1443): un ramo que no está en el catálogo
+   llega con el nombre leído de la foto y se corrige ahí mismo. 16 px para que
+   iOS no acerque la pantalla al escribir; 44 pt de alto (HIG, Layout). */
+.agent-ramo-row.horario-a-mano-row{align-items:flex-start;cursor:default;}
+.horario-a-mano-row>.agent-ramo-check{margin-top:13px;}
+.horario-a-mano-row>span{flex:1;}
+.horario-a-mano-row input.horario-nombre-input[type=text]{box-sizing:border-box;width:100%;min-height:44px;margin:0 0 2px;padding:10px 12px;border:1px solid var(--border2);border-radius:9px;background:var(--card);color:var(--fg);font:600 1rem/1.25 var(--font-ui);}
+.horario-a-mano-row input.horario-nombre-input[type=text]:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.btn-cancel.horario-a-mano{display:block;width:100%;min-height:44px;margin:0 0 12px;}
 .horario-revision-bloques{list-style:none;margin:4px 0 0;padding:0;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}.horario-revision-bloques li{padding:1px 0;}
 /* Agenda «Evaluaciones | Horario» (HIG: Segmented controls), solo en la app. */
 /* Evaluaciones | Horario (Lucas, 16-11: fuera la cápsula gris tipo sistema).
@@ -6772,14 +6860,21 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .denuncia-admin-detalles{margin:6px 0 10px;padding-left:18px;font-size:.8125rem;color:var(--fg2);}
 
 /* Nota pendiente en Inicio: reutiliza el control de la ficha, solo app. */
-html.app-nativa .nota-inicio{margin:8px 20px 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
+html.app-nativa .nota-inicio{position:relative;margin:8px 20px 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
 html.app-nativa .nota-inicio[hidden]{display:none;}
-html.app-nativa .nota-inicio-fila{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;}
+/* La casilla queda centrada con el texto, como en la fila de la ficha; a la
+   derecha se reserva la columna de la X para que no se toquen. */
+html.app-nativa .nota-inicio-fila{display:flex;align-items:center;gap:12px;padding-right:30px;}
 html.app-nativa .nota-inicio-texto{flex:1 1 10rem;min-width:0;}
 html.app-nativa .nota-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
 html.app-nativa .nota-inicio-ramo{margin:4px 0 0;font-size:.8125rem;line-height:1.4;color:var(--fg2);overflow-wrap:anywhere;}
-html.app-nativa .nota-inicio-acciones{display:flex;flex:none;flex-direction:column;align-items:flex-end;gap:0;}
-html.app-nativa .nota-inicio-acciones button[data-nota-inicio-ahora]{min-width:44px;min-height:44px;padding:8px 6px;border:0;border-radius:8px;background:none;color:var(--fg2);font:inherit;font-size:.8125rem;cursor:pointer;}
+html.app-nativa .nota-inicio-acciones{display:flex;flex:none;align-items:center;margin:0;}
+/* X de cerrar: círculo de 24 pt dentro de un área táctil de 44×44 pt (HIG). */
+html.app-nativa .nota-inicio button.nota-inicio-cerrar{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar::before{content:"";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--fg) 10%,transparent);}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar::after{content:"";position:absolute;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar:active::before{background:color-mix(in srgb,var(--fg) 18%,transparent);}
+html.app-nativa .nota-inicio button.nota-inicio-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:-4px;}
 html.app-nativa .nota-inicio-acciones button[data-nota-inicio-canvas]{min-width:44px;min-height:44px;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--primary);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
 html.app-nativa .nota-inicio-acciones button:active{opacity:.75;}
 html.app-nativa .nota-inicio-acciones button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
@@ -6990,31 +7085,67 @@ html.app-nativa .grupo-actividad button:focus-visible{outline:2px solid var(--pr
 html.app-nativa .grupo-seccion-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin:1.25rem 1rem .5rem;}
 html.app-nativa .grupo-seccion-titulo h2{margin:0;font-size:1.0625rem;font-weight:650;letter-spacing:-.01em;color:var(--fg);}
 html.app-nativa .grupo-seccion-titulo>span{font-size:.8125rem;color:var(--fg2);text-align:right;}
-html.app-nativa .grupo-caras{margin:0;padding:0 0 .25rem;border-bottom:0;}
-html.app-nativa .grupo-caras ul{padding:0 1rem;}
-html.app-nativa .grupo-caras .amigos-historia small{font-size:.75rem;color:var(--fg2);font-variant-numeric:tabular-nums;white-space:nowrap;}
-html.app-nativa .grupo-libres{list-style:none;margin:0 1rem;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);overflow:hidden;}
-html.app-nativa .grupo-libres>li+li{border-top:1px solid var(--border);}
-/* Libres juntos se lee, no se toca (Lucas, 2026-11-22): «Anotar sala» tiene su enlace. */
-html.app-nativa .grupo-libre{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.25rem .9rem;min-height:56px;padding:.65rem .9rem;color:var(--fg);}
-html.app-nativa .grupo-libre-cuando{display:flex;flex-direction:column;min-width:4.6rem;}
-html.app-nativa .grupo-libre-cuando b{font-size:.9375rem;font-weight:600;}
-html.app-nativa .grupo-libre-cuando span{font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-libre-quienes{min-width:0;font-size:.9375rem;color:var(--fg);overflow-wrap:anywhere;}
-html.app-nativa .grupo-ahora-fila{display:flex;align-items:center;gap:.75rem;min-height:60px;padding:.6rem .9rem;}
-html.app-nativa .grupo-ahora-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-html.app-nativa .grupo-ahora-texto b{font-size:.9375rem;font-weight:600;}
-html.app-nativa .grupo-ahora-texto small{font-size:.875rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-caras-fila{display:flex;flex:none;gap:4px;}
-html.app-nativa .grupo-ahora-par{display:grid;grid-template-columns:1fr 1fr;}
-html.app-nativa .grupo-ahora-celda{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0;padding:.75rem .9rem;}
-html.app-nativa .grupo-ahora-celda+.grupo-ahora-celda{border-left:1px solid var(--border);}
-html.app-nativa .grupo-ahora-celda b{font-size:.9375rem;font-weight:600;}
-html.app-nativa .grupo-ahora-celda small{font-size:.8125rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-/* 36 pt a la vista y 44 pt para el dedo (HIG). */
-html.app-nativa .grupo-caras-fila .amigo-avatar{position:relative;width:36px;height:36px;font-size:.875rem;padding:0;font:inherit;font-weight:600;cursor:pointer;}
-html.app-nativa .grupo-caras-fila button.amigo-avatar::after{content:'';position:absolute;inset:-4px;}
-html.app-nativa .grupo-caras-mas{display:grid;place-items:center;min-width:36px;height:36px;font-size:.8125rem;color:var(--fg2);}
+/* Grupo por dentro (2026-11-30, A + franja): una frase que responde «¿con quién me junto y hasta cuándo?». */
+html.app-nativa .grupo-ahora{margin:1rem 1rem 0;}
+html.app-nativa .grupo-ahora-tarjeta{border:1px solid var(--border);border-radius:18px;background:var(--celda-agrupada);padding:1rem 1rem .9rem;}
+html.app-nativa .grupo-ahora-tarjeta.juntos{border-color:transparent;background:var(--primary-light);}
+html.app-nativa .grupo-ahora-etiqueta{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);}
+html.app-nativa .grupo-ahora-frase{margin:.25rem 0 0;font-size:1.375rem;font-weight:750;line-height:1.2;letter-spacing:-.015em;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+html.app-nativa .grupo-ahora-detalle{margin:.3rem 0 0;font-size:.9375rem;line-height:1.4;color:var(--fg2);}
+html.app-nativa .grupo-chips{display:flex;flex-wrap:wrap;gap:8px 6px;list-style:none;margin:.85rem 0 0;padding:0;}
+/* 34 pt a la vista y 44 pt para el dedo (HIG). */
+html.app-nativa .grupo-chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px 0 4px;border:1px solid var(--border);border-radius:17px;background:var(--bg2);color:var(--fg2);font:inherit;font-size:.8125rem;font-variant-numeric:tabular-nums;cursor:pointer;}
+html.app-nativa .grupo-chip::after{content:'';position:absolute;inset:-5px -3px;}
+html.app-nativa .grupo-chip b{color:var(--fg);font-weight:600;}
+html.app-nativa .grupo-chip.libre{border-color:color-mix(in srgb,var(--primary) 45%,transparent);color:var(--primary);}
+html.app-nativa .grupo-chip .amigo-avatar{width:26px;height:26px;font-size:.75rem;}
+html.app-nativa .grupo-ahora-despues{display:flex;align-items:center;gap:.45rem;margin:.9rem -1rem 0;padding:.75rem 1rem 0;border-top:1px solid var(--border);font-size:.875rem;line-height:1.35;color:var(--fg2);}
+html.app-nativa .grupo-ahora-tarjeta.juntos .grupo-ahora-despues{border-top-color:color-mix(in srgb,var(--primary) 25%,transparent);}
+html.app-nativa .grupo-ahora-despues b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums;}
+html.app-nativa .grupo-ahora-despues .ic{flex:none;width:18px;height:18px;}
+/* La franja del día: se lee, no se toca (Lucas, 2026-11-22). */
+html.app-nativa .grupo-franja{margin:0 1rem;border:1px solid var(--border);border-radius:18px;background:var(--celda-agrupada);padding:.75rem .9rem .7rem;}
+html.app-nativa .grupo-franja-dias{display:flex;gap:6px;margin:0 -.9rem .7rem;padding:.3rem .9rem;overflow-x:auto;scrollbar-width:none;}
+html.app-nativa .grupo-franja-dias::-webkit-scrollbar{display:none;}
+html.app-nativa .grupo-franja-dia{position:relative;flex:none;min-height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--muted);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
+html.app-nativa .grupo-franja-dia::after{content:'';position:absolute;inset:-5px -3px;}
+html.app-nativa .grupo-franja-dia[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg);}
+html.app-nativa .grupo-franja-tabla{--franja-nombre:3.6rem;position:relative;}
+html.app-nativa .grupo-franja-capa{position:absolute;z-index:0;top:0;bottom:1.25rem;left:var(--franja-nombre);right:0;pointer-events:none;}
+html.app-nativa .grupo-franja-juntos{position:absolute;top:0;bottom:0;border-radius:6px;background:color-mix(in srgb,var(--primary) 24%,transparent);}
+html.app-nativa .grupo-franja-ahora{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--red);}
+html.app-nativa .grupo-franja-fila{display:flex;align-items:center;height:30px;}
+html.app-nativa .grupo-franja-fila b{flex:none;width:var(--franja-nombre);padding-right:.4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem;font-weight:600;color:var(--fg);}
+html.app-nativa .grupo-franja-barra{position:relative;z-index:1;flex:1;height:12px;border-radius:6px;background:color-mix(in srgb,var(--fg3) 14%,transparent);}
+html.app-nativa .grupo-franja-clase{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--fg3);}
+html.app-nativa .grupo-franja-barra small{position:absolute;top:50%;left:8px;transform:translateY(-50%);font-size:.6875rem;line-height:1;color:var(--fg2);}
+html.app-nativa .grupo-franja-horas{position:relative;height:1.25rem;margin-left:var(--franja-nombre);font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+html.app-nativa .grupo-franja-horas span{position:absolute;top:.35rem;transform:translateX(-50%);}
+html.app-nativa .grupo-franja-leyenda{display:flex;align-items:center;gap:.35rem;margin:.45rem 0 0;font-size:.75rem;color:var(--fg2);}
+html.app-nativa .grupo-franja-muestra{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--fg3);}
+html.app-nativa .grupo-franja-muestra.juntos{margin-left:.7rem;background:color-mix(in srgb,var(--primary) 40%,transparent);}
+html.app-nativa .grupo-anteriores{display:block;min-height:44px;margin:.35rem auto 0;padding:0 1rem;border:0;background:transparent;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+html.app-nativa .grupo-identidad>.perfil-flecha{flex:none;color:var(--fg3);}
+/* Lista: lo nuevo de cada grupo, en la fila (como Mensajes). */
+html.app-nativa .grupo-insignia{flex:none;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;line-height:22px;text-align:center;font-variant-numeric:tabular-nums;}
+html.app-nativa .grupo-fila.con-nuevas .amigo-texto>b{font-weight:700;}
+/* «Voy» en la sala: dos botones de 44 pt; el elegido, lleno (2026-11-30). */
+html.app-nativa .grupo-voy-fila{display:flex;gap:8px;margin:0 1rem;}
+html.app-nativa .grupo-voy{flex:1;min-height:44px;border:1px solid var(--border);border-radius:22px;background:var(--bg2);color:var(--fg);font:inherit;font-size:.9375rem;font-weight:650;cursor:pointer;}
+html.app-nativa .grupo-voy[aria-pressed="true"]{border-color:transparent;background:var(--fg);color:var(--bg2);}
+html.app-nativa .grupo-voy.si[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg);}
+html.app-nativa .grupo-voy-quienes{margin:.5rem 1rem .9rem;font-size:.8125rem;color:var(--fg2);}
+/* Invitación a un grupo: el nombre completo y los botones debajo (2026-11-30). */
+html.app-nativa .grupo-invitaciones .amigo-solicitud{flex-wrap:wrap;}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto{flex:1 1 calc(100% - 64px);}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto b,html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto small{white-space:normal;overflow-wrap:anywhere;}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-acciones{flex:1 1 100%;justify-content:flex-start;padding-left:52px;}
+html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-boton{min-height:36px;flex:1;}
+html.app-nativa .grupo-novedad{color:var(--fg);}
+@media (prefers-reduced-motion:no-preference){
+  html.app-nativa .grupo-franja-juntos{animation:grupo-franja-entra .35s ease-out both;}
+}
+@keyframes grupo-franja-entra{from{opacity:0;}to{opacity:1;}}
 html.app-nativa .grupo-nota{margin:0 1rem;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
 html.app-nativa .grupo-estudiar{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0 0 .9rem;padding:0 .2rem;border:0;background:none;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
 html.app-nativa .grupo-estudiar-principal{width:100%;margin:0 0 1.25rem;}
@@ -7087,6 +7218,71 @@ html.app-nativa .grupo-horarios .amigo-horas>span{white-space:nowrap;}
 html.app-nativa .grupo-celdas.amigo-lista-personas>li:has(.amigo-fila){padding:0;}
 html.app-nativa .grupo-ficha .grupo-salir{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--celda-agrupada);text-align:left;}
 html.app-nativa .grupo-ficha .grupo-salir .ic{flex:none;}
+
+/* Amigos según la maqueta #1428: Grupos y Tus amigos como control segmentado
+   (HIG: Segmented controls), Solicitudes con su número (HIG: Badges) y un
+   buscador junto a la acción de crear (HIG: Search fields). */
+html.app-nativa .amigos-barra{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px;border-bottom:1px solid var(--border);}
+html.app-nativa .amigos-pestanas{display:flex;gap:20px;min-width:0;}
+html.app-nativa .amigos-pestana{position:relative;min-height:44px;padding:8px 2px 10px;border:0;background:none;color:var(--fg2);font:600 1rem var(--font-ui);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-pestana[aria-selected="true"]{color:var(--fg);font-weight:700;}
+html.app-nativa .amigos-pestana[aria-selected="true"]::after{content:'';position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
+html.app-nativa .amigos-pestana:focus-visible,html.app-nativa .amigos-solicitudes-boton:focus-visible,html.app-nativa .amigos-crear:focus-visible,html.app-nativa .amigos-volver:focus-visible,html.app-nativa .grupo-ajustes:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+html.app-nativa .amigos-barra-titulo{margin:0;padding:8px 0 10px;font-size:1rem;font-weight:700;color:var(--fg);}
+html.app-nativa .amigos-solicitudes-boton{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:2px;padding:0 4px;border:0;background:none;color:var(--fg2);font:600 .9375rem var(--font-ui);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-solicitudes-boton .ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+html.app-nativa .amigos-solicitudes-boton:active{opacity:.6;}
+html.app-nativa .amigos-cuenta{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;}
+html.app-nativa .amigos-panel{padding-top:16px;}
+html.app-nativa :is(.amigos-panel,.amigos-solicitudes) ul.grupo-celdas{list-style:none;}
+html.app-nativa .amigos-barra:first-child{margin-top:0;}
+html.app-nativa .amigos-herramientas{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+html.app-nativa .amigos-filtro{flex:1;min-width:0;gap:8px;color:var(--fg2);}
+html.app-nativa .amigos-filtro .ic{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}
+html.app-nativa .amigos-filtro input[type=search]::placeholder{color:var(--fg2);opacity:1;}
+html.app-nativa .amigos-filtro .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+html.app-nativa .amigos-crear{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:48px;min-width:44px;padding:0 14px;border:1px solid var(--primary);border-radius:8px;background:var(--card);color:var(--primary);font:650 .9375rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-crear .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+html.app-nativa .amigos-crear:active{background:var(--primary-light);}
+html.app-nativa .amigos-panel .amigos-historias{margin-top:0;margin-bottom:14px;}
+html.app-nativa .amigos-panel .amigos-aviso{margin:0 0 14px;}
+html.app-nativa .amigos-panel .amigos-vacio{margin-top:8px;}
+html.app-nativa .amigos-sin-resultados{text-align:center;padding:12px 0;}
+html.app-nativa .amigos-lista-amigos .amigo-fila{min-height:64px;}
+html.app-nativa .amigo-texto small.amigo-turno-linea,html.app-nativa .grupo-celdas .amigo-texto small.amigo-turno-linea{color:var(--primary);font-weight:600;}
+html.app-nativa .grupo-celdas .amigo-chip.perfecto{color:var(--primary);}
+
+/* Solicitudes a pantalla completa (HIG: Navigation bars, título grande). */
+html.app-nativa #screen-amigos:has(.amigos-solicitudes)>.topbar{display:none;}
+html.app-nativa .amigos-vista-barra{display:flex;align-items:center;min-height:44px;margin:4px 0 0 -10px;}
+html.app-nativa .amigos-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;border:0;background:none;color:var(--primary);font:600 1rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .amigos-volver .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+html.app-nativa .amigos-volver:active{opacity:.6;}
+html.app-nativa .amigos-vista-titulo{margin:4px 0 16px;font-size:2rem;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:var(--fg);}
+html.app-nativa .amigos-vista-titulo:focus{outline:none;}
+html.app-nativa .amigos-solicitudes-seccion{margin-bottom:22px;}
+html.app-nativa .amigos-solicitudes-seccion h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:1.0625rem;font-weight:700;color:var(--fg);}
+html.app-nativa .amigos-solicitud-fila{flex-wrap:wrap;row-gap:8px;}
+html.app-nativa .amigos-solicitud-fila .amigo-texto{flex:1 1 calc(100% - 56px);}
+html.app-nativa .amigos-solicitud-fila .amigo-acciones{flex:1 1 100%;justify-content:flex-end;}
+html.app-nativa .amigos-solicitud-fila .amigo-boton{min-height:44px;padding:0 16px;}
+
+/* Grupo: título grande y un botón «Ajustes» con las caras del grupo. */
+html.app-nativa .grupo-barra .grupo-atras{width:auto;}
+html.app-nativa .grupo-encabezado{display:flex;align-items:flex-start;gap:12px;padding:6px 1rem 4px;}
+html.app-nativa .grupo-encabezado .grupo-rotulo{flex:1;min-width:0;}
+html.app-nativa .grupo-encabezado h1{margin:0;font-size:1.875rem;font-weight:750;letter-spacing:-.03em;line-height:1.12;color:var(--fg);overflow-wrap:anywhere;}
+html.app-nativa .grupo-encabezado h1:focus{outline:none;}
+html.app-nativa .grupo-encabezado p{margin:4px 0 0;font-size:.875rem;line-height:1.35;color:var(--fg2);}
+html.app-nativa .grupo-ajustes{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:64px;padding:6px 8px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html.app-nativa .grupo-ajustes:active{background:var(--primary-light);}
+html.app-nativa .grupo-ajustes:disabled{opacity:.5;cursor:default;}
+html.app-nativa .grupo-ajustes .amigo-avatar{width:34px;height:34px;font-size:.8125rem;}
+html.app-nativa .grupo-ajustes-rotulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+
+/* Ficha de una persona: el nombre arriba y, primero, si pueden hacer turno. */
+html.app-nativa .amigos-ficha-nombre{margin:0 0 12px;text-align:left;font-size:1.5rem;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;}
+html.app-nativa .amigo-turno-bloque{margin:4px 0 12px;}
 
 html.app-nativa .amigos-grupo-form fieldset{min-width:0;}
 html.app-nativa .amigos-grupo-form .amigos-elegir-lista{max-height:none;overflow:visible;}
@@ -7217,13 +7413,14 @@ button.amigos-cifra:active{opacity:.55;}
 .pauta-seccion-oferta button{min-width:44px;min-height:44px;white-space:normal;}
 
 /* ─── Envío privado de programas PDF ──────────────────────────────────── */
-.programa-pdf-ficha{margin:10px 0 16px;font-family:var(--font-ui);}.programa-pdf-en-menu,.programa-pdf-ficha:not(:has(> :not(:empty,.programa-pdf-en-menu,[hidden]))){display:none;}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin-top:8px;font-size:.8125rem;color:var(--fg2);line-height:1.5;overflow-wrap:anywhere;}
+.programa-pdf-ficha{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:12px;align-items:start;margin:4px 20px 16px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);font-family:var(--font-ui);}.programa-pdf-ficha[hidden]{display:none;}.programa-pdf-icono{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary);}.programa-pdf-icono .ic{width:20px;height:20px;}.programa-pdf-texto{min-width:0;}.programa-pdf-titulo{margin:0;font-size:.9375rem;font-weight:650;line-height:1.35;color:var(--fg);letter-spacing:-.005em;}.programa-pdf-ficha>.programa-pdf-boton,.programa-pdf-ficha>[data-programa-vista]{grid-column:1/-1;}.programa-pdf-ficha>[data-programa-vista]:empty{display:none;}.programa-pdf-ficha [data-programa-vista]{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}.programa-pdf-ficha .programa-pdf-boton{width:100%;}.programa-pdf-ficha .programa-pdf-actualizar{width:auto;flex:1;}.programa-pdf-boton,.programas-pestanas button{min-height:44px;min-width:44px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:transparent;color:var(--fg);font:500 .875rem var(--font-ui);cursor:pointer;}.programa-pdf-destacado{border-color:var(--primary);color:var(--primary);font-weight:600;}.programa-pdf-principal{border-color:var(--primary);background:var(--primary);color:var(--primary-fg);font-weight:600;}.programa-pdf-estado:empty{display:none;}.programa-pdf-estado{margin:3px 0 0;font-size:.8125rem;color:var(--fg2);line-height:1.45;overflow-wrap:anywhere;}
 #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){
   height:82dvh;
   max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
-  padding-top:24px;
+  padding-top:16px;
 }
-#modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo) #modal-content{display:flex;min-height:100%;}
+/* En la app la barra de cierre va antes del formulario: en columna queda arriba y no le quita ancho. */
+#modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo) #modal-content{display:flex;flex-direction:column;min-height:100%;}
 @media (min-width:768px){
   #modal .modal-sheet:has(.programa-pdf-form,.programa-pdf-recibo){width:min(640px,calc(100% - 48px));max-width:640px;height:min(620px,84dvh);padding:28px;}
 }
@@ -7241,6 +7438,22 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-eleccion strong{font-size:.9375rem;font-weight:650;}
 .programa-pdf-eleccion small,.programa-pdf-cambiar{font-size:.8125rem;color:var(--fg2);}
 .programa-pdf-cambiar{flex:none;}
+.programa-pdf-sello .ic{width:22px;height:22px;color:var(--primary);}
+.programa-fotos{display:flex;gap:10px;margin:0 0 8px;padding:6px 2px 8px;list-style:none;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
+.programa-fotos>li{position:relative;flex:none;width:78px;height:104px;scroll-snap-align:start;}
+.programa-fotos-pagina img{display:block;width:100%;height:100%;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:var(--bg2);}
+.programa-fotos-numero{position:absolute;left:6px;bottom:6px;min-width:20px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.66);color:#fff;font:600 .75rem var(--font-ui);font-variant-numeric:tabular-nums;text-align:center;}
+.programa-fotos-quitar{position:absolute;top:-10px;right:-10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--fg);cursor:pointer;}
+.programa-fotos-quitar::before{content:"";position:absolute;inset:10px;border:1px solid var(--border2);border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.18);}
+.programa-fotos-quitar .ic{position:relative;width:14px;height:14px;stroke-width:2.4;}
+.programa-fotos-quitar:focus-visible{outline:none;}
+.programa-fotos-quitar:focus-visible::before{outline:2px solid var(--primary);outline-offset:1px;}
+.programa-fotos-agregar label{position:relative;display:grid;place-items:center;align-content:center;gap:6px;width:100%;height:100%;padding:6px;border:1px dashed var(--border2);border-radius:8px;background:var(--bg2);color:var(--primary);font:600 .75rem/1.2 var(--font-ui);text-align:center;cursor:pointer;}
+.programa-fotos-agregar .ic{width:22px;height:22px;}
+.programa-fotos-agregar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.programa-fotos-agregar label:focus-within{outline:2px solid var(--primary);outline-offset:2px;}
+.programa-pdf-form[data-enviando] :is(.programa-fotos-quitar,.programa-fotos-agregar),
+.programa-pdf-form:has([data-paso="fotos"]) :is(.programa-pdf-elegir,.programa-fotos){display:none;}
 .programa-pdf-form [hidden],
 .programa-pdf-form[data-enviando] :is(.programa-pdf-elegir,[data-programa-datos],.programa-pdf-privacidad),
 .programa-pdf-form:has([data-paso="abriendo"],[data-paso="descargando"],[data-paso="leyendo"],[data-paso="comprobando"]) .programa-pdf-elegir,
@@ -7282,8 +7495,8 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-recibo{--programa-avance:1;}
 .programa-pdf-recibo-cuerpo{display:grid;flex:1;justify-items:center;align-content:center;gap:14px;text-align:center;padding:24px 0;}
 .programa-pdf-recibo-cuerpo .modal-desc{max-width:36ch;margin:0;}
-.programa-pdf-recibo .programa-pdf-indicador{width:112px;margin:0 0 6px;}
-.programa-pdf-actualizar{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;padding:0 4px;background:none;color:var(--fg2);font:550 .8125rem var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.programa-pdf-listo{display:grid;place-items:center;width:64px;height:64px;margin:0 0 4px;border-radius:50%;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);}.programa-pdf-listo .ic{width:30px;height:30px;stroke-width:2.4;}
+.programa-pdf-icono .programa-pdf-indicador-activo{width:28px;max-width:none;margin:0;}
 @keyframes programa-pdf-orbita{from{transform:rotate(0turn);}to{transform:rotate(1turn);}}
 @media (prefers-reduced-motion:reduce){
   .programa-pdf-indicador .programa-pdf-arco{transition:none;}
@@ -7323,6 +7536,10 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .settings-search-label{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);}
 .app-nativa input.settings-search,.app-nativa input.universidad-buscar{min-height:44px;padding:8px 12px 8px 36px;border:0;border-radius:12px;background:var(--celda-agrupada) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") 12px 50%/17px no-repeat;font-size:1.0625rem;}
 .app-nativa input.settings-search{margin-bottom:6px;}
+/* En el onboarding el fondo es blanco, no el gris agrupado de Ajustes: con el
+   color de celda el buscador de universidad quedaba invisible (blanco sobre
+   blanco). Toma el gris de relleno, como el buscador de iOS sobre fondo claro. */
+.app-nativa #ob-tenant-buscar{background-color:var(--muted);}
 .app-nativa .settings-nav{gap:0;}
 .app-nativa .settings-nav-group{margin:20px 16px 7px;}
 .app-nativa .settings-nav-card{display:block;background:var(--celda-agrupada);border-radius:14px;overflow:hidden;}
@@ -7428,9 +7645,134 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .topbar{flex-shrink:0;}
 .app-nativa .scroll{min-height:0;overscroll-behavior-y:contain;scroll-padding:16px;}
 .app-nativa #screen-auth,.app-nativa #screen-onboard,.app-nativa #screen-reset,.app-nativa #screen-app-error{overflow-y:auto;min-height:0;overscroll-behavior-y:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+/* Onboarding en la app: la lista de universidades o carreras llega hasta el
+   botón Continuar en vez de cortarse a un tercio de pantalla con aire vacío
+   abajo. 454 px es lo que ocupan arriba el logo, el título y el buscador, y
+   abajo los botones; en un iPhone SE baja de 240 a ~213 px y Continuar queda
+   a la vista, que antes se salía. Con el teclado abierto rige el mínimo. */
+/* El WebView de Android (Chrome) dibuja una flecha ▼ en los campos con
+   sugerencias (datalist) al enfocarlos; iOS no. Se esconde para que se vean
+   iguales: las sugerencias siguen apareciendo al escribir. */
+.app-nativa input[list]::-webkit-calendar-picker-indicator{display:none;}
+.app-nativa #tenant-grid,.app-nativa #carrera-grid{max-height:clamp(168px,calc(100dvh - 454px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),560px);}
 .app-nativa body:has(#modal.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa body:has(.confirm-overlay.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
+/* Calculadora de notas a pantalla completa. */
+@property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
+.app-nativa #modal:has(.calc-pantalla){align-items:stretch;padding:0;}
+.app-nativa body:has(#modal.open .calc-pantalla) .screen,
+.app-nativa body:has(#modal.open .calc-pantalla) .bottom-nav{visibility:hidden;}
+.app-nativa #modal .modal-sheet:has(.calc-pantalla){
+  height:100%;max-height:none;max-width:none;padding:0;border:0;border-radius:0;box-shadow:none;
+  --calc-turquesa:#2dd4bf;--calc-turquesa-profundo:#0d7a6b;--calc-tinta:#04231e;
+  --fondo-hoja:color-mix(in srgb,var(--bg2),var(--calc-turquesa) 6%);
+  scroll-padding-block-start:calc(68px + env(safe-area-inset-top,0px));
+}
+.app-nativa .calc-pantalla{color:var(--fg);font-family:var(--font-ui);}
+.app-nativa .calc-barra{
+  position:sticky;z-index:2;top:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--fondo-hoja);border-bottom:1px solid var(--border);
+}
+.app-nativa .calc-barra h1{margin:0;text-align:center;font-size:1.125rem;line-height:1.2;font-weight:740;letter-spacing:-.028em;}
+.app-nativa .calc-barra button{min-width:44px;min-height:44px;border:0;box-shadow:none;cursor:pointer;}
+.app-nativa .calc-barra .hoja-cerrar{border-radius:50%;}
+.app-nativa .calc-limpiar{background:none;color:var(--fg);font:inherit;font-size:.875rem;font-weight:650;padding-inline:6px;text-decoration:underline;text-underline-offset:.2em;}
+.app-nativa .calc-contenido{
+  max-width:960px;margin-inline:auto;padding:clamp(16px,4vw,44px) 20px calc(24px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.app-nativa .calc-principal{display:grid;gap:22px;}
+.app-nativa .calc-resultado{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);align-items:center;gap:12px;
+  padding:clamp(16px,5vw,28px);border-radius:8px;color:#dff7f2;
+  background:radial-gradient(ellipse at 88% -10%,var(--calc-turquesa-profundo),transparent 72%),var(--calc-tinta);
+  box-shadow:0 10px 22px color-mix(in srgb,var(--calc-tinta) 19%,transparent);
+}
+.app-nativa .calc-nota-label{font-size:.9375rem;font-weight:650;}
+.app-nativa .calc-resultado output{
+  display:block;min-height:1em;color:#fff;font-variant-numeric:tabular-nums;
+  font-size:clamp(3rem,1.75rem + 9vw,6.25rem);font-weight:770;line-height:1;letter-spacing:-.085em;
+  margin-block:6px 12px;
+}
+.app-nativa .calc-medidor{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  aspect-ratio:1;width:100%;max-width:140px;justify-self:end;
+  font-variant-numeric:tabular-nums;text-align:center;
+}
+.app-nativa .calc-medidor::before{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(var(--calc-turquesa) var(--calc-progreso,0%),color-mix(in srgb,var(--calc-tinta),var(--calc-turquesa) 28%) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));
+}
+@media(prefers-reduced-motion:no-preference){.app-nativa .calc-medidor{transition:--calc-progreso var(--motion-fast) var(--ease-out);}}
+.app-nativa .calc-medidor strong{font-size:clamp(.875rem,4.8vw,1.4375rem);font-weight:730;letter-spacing:-.04em;max-width:85%;overflow-wrap:anywhere;}
+.app-nativa .calc-medidor span{font-size:clamp(.625rem,2.8vw,.8125rem);}
+.app-nativa .calc-resultado p{margin:0;font-size:.875rem;line-height:1.42;overflow-wrap:anywhere;}
+.app-nativa .calc-entrada{min-width:0;align-self:center;}
+.app-nativa .calc-puntajes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.app-nativa .calc-pantalla label.modal-label{
+  color:var(--fg);font-weight:650;letter-spacing:normal;text-transform:none;line-height:1.35;
+}
+.app-nativa .calc-puntajes>div{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;}
+.app-nativa #modal .calc-puntajes input{
+  height:auto;min-height:60px;padding:10px 14px;margin:0;background:var(--bg2);
+  color:var(--fg);border-radius:8px;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.app-nativa .calc-pantalla input.modal-input, .app-nativa .calc-pantalla select.feedback-select{border-color:color-mix(in srgb,var(--fg) 55%,var(--bg2));}
+.app-nativa .calc-pantalla input.modal-input[aria-invalid="true"]{border-color:var(--red);}
+.app-nativa .calc-pantalla input::placeholder{color:var(--fg2);opacity:1;}
+.app-nativa .calc-exigencia{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-block:12px 0;font-size:.9375rem;font-weight:650;
+}
+.app-nativa .calc-exigencia small{display:block;color:var(--fg2);font-size:.8125rem;font-weight:400;}
+.app-nativa .calc-exigencia>div{position:relative;width:90px;}
+.app-nativa #modal .calc-exigencia input{min-height:44px;margin:0;padding-inline:10px 25px;text-align:end;font-variant-numeric:tabular-nums;}
+.app-nativa .calc-exigencia span{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--fg2);}
+.app-nativa .calc-pantalla #calc-app-error{margin:8px 0 0;color:var(--red);font-size:.875rem;line-height:1.4;}
+.app-nativa .calc-pantalla #calc-app-error:empty{margin:0;}
+.app-nativa .calc-guardar{
+  margin-block-start:22px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);
+}
+.app-nativa .calc-pantalla .calc-guardar>summary{
+  justify-content:space-between;min-height:52px;padding-inline:16px;border-radius:8px;
+  background:var(--calc-turquesa-profundo);color:#fff;
+}
+.app-nativa .calc-guardar[open]>summary{border-radius:7px 7px 0 0;}
+.app-nativa .calc-guardar .calc-opcion-cuerpo{padding:16px;}
+.app-nativa .calc-guardar .modal-desc:empty{display:none;}
+.app-nativa .calc-opciones{
+  margin-block-start:12px;border:1px solid var(--border);border-radius:8px;
+  background:var(--bg2);padding-inline:14px;
+}
+.app-nativa .calc-opciones details{margin:0;}
+.app-nativa .calc-opciones details+details{border-top:1px solid var(--border);}
+.app-nativa .calc-pantalla summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;
+  padding:6px 2px;list-style:none;font-size:.9375rem;font-weight:650;cursor:pointer;
+}
+.app-nativa .calc-pantalla summary::-webkit-details-marker{display:none;}
+.app-nativa .calc-pantalla summary::after{
+  content:"";width:7px;height:7px;flex:none;margin-inline-end:4px;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.app-nativa .calc-pantalla details[open]>summary::after{transform:rotate(225deg);}
+.app-nativa .calc-opcion-cuerpo{padding-block:8px 16px;}
+.app-nativa .calc-opcion-cuerpo input.modal-input{min-height:44px;}
+.app-nativa .calc-opcion-cuerpo .feedback-select{margin-bottom:12px;}
+.app-nativa .calc-guardar #calc-app-guardar{
+  min-height:44px;max-width:100%;padding-inline:16px;border-radius:8px;background:var(--calc-turquesa-profundo);color:#fff;
+}
+.app-nativa .calc-guardar #calc-app-guardar:disabled{background:var(--muted);color:var(--fg2);}
+.app-nativa #modal .calc-pantalla :focus-visible{outline:2px solid var(--fg);outline-offset:2px;}
+@media(min-width:680px){
+  .app-nativa .calc-principal{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);}
+  .app-nativa .calc-guardar{margin-block-start:32px;}
+}
 .app-nativa.nativa-teclado .bottom-nav{visibility:hidden;pointer-events:none;}
 .app-nativa #modal input,.app-nativa #modal textarea,.app-nativa #modal select,.app-nativa #screen-auth input,.app-nativa #screen-onboard input{font-size:max(16px,1rem);}
 .app-nativa #ramo-subtitulo,.app-nativa .course-picker-sigla-fija,.app-nativa .catalogo-clase-ramos strong,.app-nativa .nativa-copiable,.app-nativa [data-copiable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
@@ -7449,6 +7791,7 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .avisos-canvas h4{font-size:1rem;font-weight:500}
 .app-nativa .avisos-canvas .aviso-nuevo h4{font-weight:750}
 .app-nativa .avisos-canvas time{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.app-nativa .avisos-canvas>p{margin:.25rem 0;font-size:.8125rem;line-height:1.4;color:var(--fg2)}
 .app-nativa .avisos-canvas article p{white-space:pre-line;line-height:1.5;margin:.55rem 0}
 .app-nativa .avisos-canvas button,.app-nativa .avisos-canvas a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-right:.5rem;padding:.25rem .5rem;background:transparent;border:0;color:var(--fg);font:inherit;text-decoration:underline;cursor:pointer}
 .app-nativa #avisos-canvas-inicio>button{display:flex;width:100%;justify-content:space-between;margin:0;padding:0 .25rem;text-decoration:none;font-weight:600;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
@@ -7460,6 +7803,282 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa #avisos-canvas-inicio,.app-nativa #avisos-canvas-ficha{margin-inline:20px}
 .app-nativa #avisos-canvas-ficha{border-top:1px solid var(--border);padding-top:1rem}
 
+/* ── Liquid Glass (solo app) ─────────────────────────────────────────────
+   Como iOS 26: el vidrio vive en la capa que flota sobre el contenido
+   (barras, botones de barra y la barra de pestañas), nunca en las tarjetas de
+   notas, que siguen opacas para que el semáforo se lea igual
+   (HIG Materials: «Liquid Glass» es para controles y navegación).
+   WebKit no deja deformar lo de atrás (sin filtros SVG en backdrop-filter):
+   se imita con desenfoque, saturación, un borde de luz arriba y sombra suave.
+   Con Reducir transparencia o Aumentar contraste vuelve a ser opaco (abajo). */
+.app-nativa{
+  --vidrio-relleno:color-mix(in srgb,var(--bg2) 62%,transparent);
+  --vidrio-boton:color-mix(in srgb,var(--bg2) 50%,transparent);
+  --vidrio-filtro:blur(24px) saturate(190%);
+  --vidrio-luz:rgba(255,255,255,.75);
+  --vidrio-borde:rgba(0,0,0,.06);
+  --vidrio-sombra:0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06);
+  --vidrio-activo:color-mix(in srgb,var(--fg) 8%,rgba(255,255,255,.55));
+}
+.app-nativa[data-modo="oscuro"]{
+  --vidrio-relleno:color-mix(in srgb,var(--bg2) 58%,transparent);
+  --vidrio-boton:color-mix(in srgb,#fff 9%,transparent);
+  --vidrio-luz:rgba(255,255,255,.2);
+  --vidrio-borde:rgba(255,255,255,.08);
+  --vidrio-sombra:0 10px 32px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3);
+  --vidrio-activo:rgba(255,255,255,.14);
+}
+@media (prefers-color-scheme:dark){
+  .app-nativa:not([data-modo="claro"]){
+    --vidrio-relleno:color-mix(in srgb,var(--bg2) 58%,transparent);
+    --vidrio-boton:color-mix(in srgb,#fff 9%,transparent);
+    --vidrio-luz:rgba(255,255,255,.2);
+    --vidrio-borde:rgba(255,255,255,.08);
+    --vidrio-sombra:0 10px 32px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.3);
+    --vidrio-activo:rgba(255,255,255,.14);
+  }
+}
+
+/* Barra de pestañas: cápsula de vidrio con borde de luz y la pestaña activa
+   como una gota más clara. Al tocar, el ícono se hunde apenas. */
+.app-nativa .bottom-nav{border:.5px solid var(--vidrio-borde);background:var(--vidrio-relleno);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);box-shadow:inset 0 1px 0 var(--vidrio-luz),inset 0 -1px 0 rgba(0,0,0,.04),var(--vidrio-sombra);}
+.app-nativa .bottom-nav .nav-item.active,.app-nativa .bottom-nav .nav-item.nav-bajo-dedo{background:var(--vidrio-activo);box-shadow:inset 0 1px 0 var(--vidrio-luz);}
+.app-nativa .bottom-nav .nav-item.active .nav-icon{color:var(--fg);}
+.app-nativa .bottom-nav .nav-icon{transition:transform var(--motion-press) var(--ease-out);}
+.app-nativa .bottom-nav .nav-item:active .nav-icon{transform:scale(.88);}
+
+/* Barra de arriba: sin línea dura. El contenido se funde bajo ella al subir
+   («scroll edge effect» de iOS 26): una sombra del color del fondo, sin
+   degradados nuevos y sin tapar toques. */
+.app-nativa .topbar{position:relative;z-index:6;border-bottom-color:transparent;box-shadow:0 8px 12px 2px var(--bg2);}
+
+/* Botones de barra (volver, más, herramientas, Calendario, Editar): pastillas
+   de vidrio de 44 pt con el mismo borde de luz. */
+.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{background:var(--vidrio-boton);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);border:.5px solid var(--vidrio-borde);box-shadow:inset 0 1px 0 var(--vidrio-luz),0 2px 8px rgba(0,0,0,.06);color:var(--fg);transition:transform var(--motion-press) var(--ease-out);}
+.app-nativa .topbar .topbar-icono{width:44px;height:44px;margin:-10px -6px -10px 0;border-radius:50%;}
+.app-nativa .topbar .icon-btn:active,.app-nativa .topbar .topbar-link:active,.app-nativa .topbar .topbar-icono:active{transform:scale(.94);}
+
+/* Hojas: esquinas como las del iPhone y la barra de la hoja como vidrio sobre
+   lo que pasa por debajo al hacer scroll. */
+.app-nativa .modal-sheet{border-radius:34px 34px 0 0;}
+.app-nativa .hoja-barra{background:color-mix(in srgb,var(--fondo-hoja) 72%,transparent);backdrop-filter:var(--vidrio-filtro);-webkit-backdrop-filter:var(--vidrio-filtro);}
+.app-nativa .hoja-cerrar,.app-nativa .hoja-volver{background:var(--vidrio-boton);border:.5px solid var(--vidrio-borde);box-shadow:inset 0 1px 0 var(--vidrio-luz);}
+
+@media (prefers-reduced-motion:reduce){
+  .app-nativa .bottom-nav .nav-icon,.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{transition:none;}
+  .app-nativa .bottom-nav .nav-item:active .nav-icon,.app-nativa .topbar .icon-btn:active,.app-nativa .topbar .topbar-link:active,.app-nativa .topbar .topbar-icono:active{transform:none;}
+}
+@media (prefers-reduced-transparency:reduce){
+  .app-nativa .bottom-nav,.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono,.app-nativa .hoja-barra{backdrop-filter:none;-webkit-backdrop-filter:none;}
+  .app-nativa .bottom-nav{background:var(--bg2);}
+  .app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono,.app-nativa .hoja-cerrar,.app-nativa .hoja-volver{background:var(--muted);}
+  .app-nativa .hoja-barra{background:var(--fondo-hoja);}
+}
+@media (prefers-contrast:more){
+  .app-nativa .bottom-nav,.app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono,.app-nativa .hoja-barra{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+  .app-nativa .bottom-nav{background:var(--bg2);border-color:var(--fg3);}
+  .app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{background:var(--muted);border-color:var(--fg3);}
+  .app-nativa .hoja-barra{background:var(--fondo-hoja);}
+}
+
+/* Editor de ponderaciones para iPhone. */
+.app-nativa #modal .modal-sheet:has(.ponderaciones-ios){
+  --fondo-hoja:var(--fondo-agrupado);
+  scroll-padding-top:190px;
+}
+.app-nativa .ponderaciones-ios{display:grid;gap:12px;min-width:0;color:var(--fg);}
+.app-nativa .pond-titulo{padding:0 2px 3px;}
+.app-nativa .pond-titulo .modal-title{margin:0;font-size:1.6875rem;line-height:1.12;font-weight:700;letter-spacing:-.035em;}
+.app-nativa .pond-titulo p{margin:4px 0 0;color:var(--fg2);font-size:.875rem;overflow-wrap:anywhere;}
+.app-nativa .pond-total{
+  position:sticky;top:52px;z-index:3;display:grid;gap:8px;padding:12px 14px;
+  border:1px solid var(--border);border-radius:14px;background:var(--celda-agrupada);
+  --pond-avance:var(--primary);font-variant-numeric:tabular-nums;
+}
+.app-nativa .pond-total[data-estado="falta"]{--pond-avance:var(--fg3);}
+.app-nativa .pond-total[data-estado="exceso"]{--pond-avance:var(--red);}
+.app-nativa .pond-total-linea{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;}
+.app-nativa .pond-total-numeros{display:flex;align-items:baseline;gap:6px;}
+.app-nativa .pond-total-numeros strong{font-size:1.625rem;line-height:1;font-weight:700;letter-spacing:-.035em;}
+.app-nativa .pond-total-numeros span{font-size:.8125rem;color:var(--fg2);}
+.app-nativa .pond-total-linea p{font-size:.8125rem;font-weight:650;color:var(--pond-avance);}
+.app-nativa .pond-medidor{height:6px;border-radius:6px;background:var(--muted);overflow:hidden;}
+.app-nativa .pond-medidor i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--pond-avance);transform-origin:left center;}
+.app-nativa .pond-total button,.app-nativa .pond-deshacer button,.app-nativa .pond-agregar button{
+  min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:10px;
+  background:var(--primary-light);color:var(--primary);font-size:.875rem;font-weight:650;
+  line-height:1.25;cursor:pointer;
+}
+.app-nativa .pond-total button[hidden],.app-nativa .pond-grupo p[hidden]{display:none;}
+.app-nativa .pond-total button{margin-top:2px;}
+.app-nativa .pond-estado{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);}
+.app-nativa .ponderaciones-ios #m-pauta-error{margin:0 2px;font-size:.875rem;}
+.app-nativa .pond-deshacer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 12px;
+  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);font-size:.875rem;
+}
+.app-nativa .pond-deshacer span{min-width:0;overflow-wrap:anywhere;}
+.app-nativa .pond-deshacer small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;}
+.app-nativa .ponderaciones-ios h3{margin:0 2px 8px;font-size:1rem;font-weight:700;line-height:1.25;}
+.app-nativa .pond-lista{display:grid;gap:6px;list-style:none;}
+.app-nativa .pond-lista:empty{display:none;}
+.app-nativa .pond-fila{
+  position:relative;min-width:0;border-radius:12px;touch-action:pan-y;
+  scroll-margin-top:40px;
+}
+.app-nativa .pond-fila[data-gesto="mover"]{opacity:.68;}
+.app-nativa .pond-fila[data-destino]{outline:2px solid var(--primary);outline-offset:1px;}
+.app-nativa .pond-fila[data-gesto="quitar"]{background:var(--red-bg);}
+.app-nativa .pond-quitar-fondo{
+  position:absolute;inset:0 10px 0 auto;display:none;align-items:center;color:var(--red);
+  font-size:.875rem;font-weight:650;pointer-events:none;
+}
+.app-nativa .pond-fila[data-gesto="quitar"] .pond-quitar-fondo{display:flex;}
+.app-nativa .pond-fila-contenido{
+  position:relative;padding:4px 6px 4px 11px;border:1px solid var(--border);border-radius:inherit;
+  background:var(--celda-agrupada);transform:translateX(var(--pond-desliza,0px));
+}
+.app-nativa .pond-fila-grupo .pond-fila-contenido{padding-bottom:10px;}
+.app-nativa .pond-fila-cabeza{display:grid;grid-template-columns:minmax(0,1fr) 80px 44px;gap:4px;align-items:center;}
+.app-nativa #modal-content .ponderaciones-ios input[type="text"],.app-nativa #modal-content .ponderaciones-ios select{
+  min-width:0;min-height:44px;font-size:1rem;
+}
+.app-nativa .pond-fila-cabeza input.pauta-nombre{
+  width:100%;padding:7px 0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:1rem;
+}
+.app-nativa .pond-fila-grupo .pauta-nombre{font-weight:650;}
+.app-nativa .pond-peso{display:flex;align-items:center;gap:2px;padding:0 7px;background:var(--muted);border-radius:9px;color:var(--fg2);}
+.app-nativa .pond-peso input[type="text"]{
+  width:100%;padding:0;border:0;background:transparent;color:var(--fg);
+  font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;
+}
+.app-nativa .pond-peso span{font-size:.8125rem;}
+.app-nativa .pond-peso:focus-within{outline:2px solid var(--primary);outline-offset:1px;}
+.app-nativa .pond-fila-cabeza .pauta-mas{touch-action:none;cursor:grab;color:var(--fg2);}
+.app-nativa .pond-fila-cabeza .pauta-mas:active{cursor:grabbing;}
+.app-nativa .pond-menu .user-menu-item{min-height:44px;}
+.app-nativa .pond-grupo{
+  display:grid;gap:6px;margin:3px 3px 0 0;padding:6px 8px 8px;border-radius:9px;background:var(--muted);
+}
+.app-nativa .pond-cantidad{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--fg2);font-size:.875rem;}
+.app-nativa .pond-cantidad input[type="text"],.app-nativa .pond-atajo input[type="text"]{
+  max-width:100%;width:3.125rem;padding:0 4px;border:1px solid var(--border2);border-radius:8px;
+  background:var(--celda-agrupada);color:var(--fg);font:inherit;font-variant-numeric:tabular-nums;text-align:center;
+}
+.app-nativa .pond-casillas{display:grid;grid-template-columns:repeat(auto-fill,minmax(27px,1fr));gap:5px;}
+.app-nativa .pond-casillas:empty{display:none;}
+.app-nativa .pond-casillas span{
+  display:grid;place-items:center;min-height:25px;border:1px solid var(--border2);border-radius:6px;
+  background:var(--celda-agrupada);color:var(--fg2);font-size:.75rem;font-variant-numeric:tabular-nums;
+}
+.app-nativa .pond-grupo p{color:var(--fg2);font-size:.8125rem;line-height:1.3;}
+.app-nativa .pond-agregar{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.app-nativa .pond-lista:not(:empty)+.pond-agregar{margin-top:8px;}
+.app-nativa .pond-agregar span{margin-right:3px;font-size:1.15em;}
+.app-nativa .pond-panel{
+  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);
+}
+.app-nativa .pond-panel>summary,.app-nativa .pond-atajo>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;overflow-wrap:anywhere;
+}
+.app-nativa .pond-panel>summary::-webkit-details-marker,.app-nativa .pond-atajo>summary::-webkit-details-marker{display:none;}
+.app-nativa .pond-panel>summary::after,.app-nativa .pond-atajo>summary::after{
+  content:"";width:8px;height:8px;margin-right:3px;flex:none;
+  border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(-45deg);
+}
+.app-nativa .pond-panel[open]>summary::after,.app-nativa .pond-atajo[open]>summary::after{transform:translateY(-2px) rotate(45deg);}
+.app-nativa .pond-panel strong,.app-nativa .pond-atajo strong{font-size:.9375rem;font-weight:650;}
+.app-nativa .pond-panel summary small,.app-nativa .pond-atajo summary small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;line-height:1.3;}
+.app-nativa .pond-atajos-cuerpo{padding:0 10px 3px;}
+.app-nativa .pond-atajo{border-top:1px solid var(--border);}
+.app-nativa .pond-atajo>summary{padding:8px 2px;min-height:54px;}
+.app-nativa .pond-atajo form{
+  display:grid;gap:8px;margin:0 0 8px;padding:8px;border-radius:9px;background:var(--muted);
+}
+.app-nativa .pond-atajo-campos{display:flex;align-items:end;flex-wrap:wrap;gap:6px 15px;}
+.app-nativa .pond-atajo-campos label{display:grid;gap:4px;color:var(--fg2);font-size:.8125rem;}
+.app-nativa .pond-atajo [role="alert"]{color:var(--red);font-size:.875rem;}
+.app-nativa .pond-atajo [role="alert"]:empty{display:none;}
+.app-nativa .pond-atajo .btn-primary{min-height:44px;margin:0;padding:0 12px;border-radius:9px;}
+.app-nativa .pond-reglas-cuerpo{padding:0 10px 6px;}
+.app-nativa .pond-reglas-cuerpo h3{margin:9px 0 2px;font-size:.875rem;}
+.app-nativa #modal-content .ponderaciones-ios .pond-reglas-cuerpo .editor-reglas{
+  margin:0;border-top:1px solid var(--border);font-size:.875rem;overflow-wrap:anywhere;
+}
+.app-nativa #modal-content .ponderaciones-ios .editor-reglas>summary{padding:0 4px;color:var(--fg);}
+.app-nativa #modal-content .ponderaciones-ios .editor-reglas-campos{padding:8px;min-width:0;}
+.app-nativa #modal-content .ponderaciones-ios .pauta-requisito{padding:7px;}
+.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-eval{padding:5px 10px;}
+.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-eval span{overflow-wrap:anywhere;}
+.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-efecto select{padding:4px;}
+.app-nativa #modal-content .ponderaciones-ios .pauta-plantillas button{min-height:44px;}
+.app-nativa #modal-content .ponderaciones-ios .pauta-copiar select{width:50%;}
+
+/* ═══ iPAD EN LA APP ═════════════════════════════════════════════════════
+   La app nació de teléfono y en iPad heredaba la web: el riel lateral de la
+   web chocaba con la cápsula de vidrio de la app (se estiraba por todo el
+   ancho, con la pestaña activa como una banda gigante encima del contenido).
+   Esto es solo de la app (.app-nativa); la web no cambia.
+
+   HIG · Layout y Sidebars: en ancho regular la navegación pasa a una barra
+   lateral flotante de vidrio, separada de los bordes y con el nombre de cada
+   sección (en la cápsula del iPhone van solo íconos, decisión de Lucas del
+   15-11; acá sobra espacio y la barra lateral sin nombres no se entiende).
+   HIG · Multitasking: entre 600 y 1023 (iPad vertical, Split View, iPhone
+   acostado) se queda la cápsula abajo, centrada y del ancho de un iPhone,
+   para no estirar cuatro íconos de borde a borde.
+   ══════════════════════════════════════════════════════════════════════ */
+@media(min-width:600px) and (max-width:1023px){
+  .app-nativa .bottom-nav{max-width:440px;margin-inline:auto;}
+}
+@media(min-width:600px) and (max-width:767px){
+  /* iPad mini vertical y Split View a dos tercios: la columna de 430 dejaba
+     150 pt vacíos a cada lado. */
+  .app-nativa .app{max-width:min(640px,100%);}
+}
+@media(min-width:1024px){
+  .app-nativa{--rail:calc(268px + env(safe-area-inset-left,0px));}
+  .app-nativa .app{border-left:0;border-right:0;}
+  .app-nativa .bottom-nav{
+    top:calc(env(safe-area-inset-top,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+    left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;width:248px;height:auto;max-width:none;margin:0;
+    flex-direction:column;justify-content:flex-start;gap:2px;padding:12px 10px;border-radius:26px;overflow-y:auto;
+  }
+  .app-nativa .bottom-nav .nav-item{
+    flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;
+    min-height:48px;padding:0 14px;border-radius:14px;
+    color:var(--fg);font-size:1.0625rem;font-weight:500;letter-spacing:-.01em;
+  }
+  .app-nativa .bottom-nav .nav-item .nav-icon{height:24px;color:var(--fg2);}
+  /* La sección abierta: píldora de vidrio, ícono relleno con el color de la
+     app y el nombre en negrita. El nombre no va en verde: sobre la píldora
+     clara el #0d7a6b queda en 4,47:1, bajo el 4,5 que pide el texto. */
+  .app-nativa .bottom-nav .nav-item.active .nav-icon{color:var(--primary);}
+  .app-nativa .bottom-nav .nav-item.active{color:var(--fg);font-weight:650;}
+  .app-nativa .bottom-nav .nav-sub:not([hidden]){padding-left:38px;}
+  .app-nativa .bottom-nav .nav-sub-item{font-size:.9375rem;color:var(--fg2);}
+  .app-nativa .bottom-nav .nav-sub-item[aria-current="page"]{color:var(--primary);}
+  .app-nativa .scroll{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));}
+
+  /* Hojas: en iPad son diálogos centrados con las cuatro esquinas redondas
+     (HIG · Sheets, «form sheet»), no una hoja pegada al borde de abajo. */
+  .app-nativa .modal-overlay{padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 24px) calc(var(--rail) + 24px);}
+  .app-nativa .modal-sheet{border-radius:28px;max-height:min(86vh,860px);}
+  .app-nativa .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 28px);}
+}
+@media(min-width:1024px){
+  /* El teclado esconde la cápsula del iPhone porque se sube con él; la barra
+     lateral no se mueve, así que se queda (HIG · Sidebars). */
+  .app-nativa.nativa-teclado .bottom-nav{visibility:visible;pointer-events:auto;}
+}
+@media(min-width:1024px){
+  /* Ficha del ramo: en iPad acostado las filas de nota medían 1.000 pt y el
+     ojo cruzaba la pantalla para unir «I2» con su 4,1. Ancho de lectura
+     (HIG · Layout, «readable width»), centrado en lo que deja la barra. */
+  .app-nativa #screen-ramo > .scroll{padding-inline:max(0px,calc((100% - 820px) / 2));}
+  .app-nativa #screen-ramo > .topbar{padding-inline:max(20px,calc((100% - 820px) / 2));}
+}
 /* De tu agente (#1444): avisos del agente y propuestas por revisar, en Inicio de
    la app, donde estaba «Hoy». Lista agrupada al estilo iOS: filas de 44 pt o más,
    texto que envuelve, una acción por fila. El color es el de la marca y no el del
@@ -7502,3 +8121,8 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .agente-datos-antes{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--fg2),transparent 40%);}
 .app-nativa .agente-datos-lista .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .app-nativa .agente-marca-efecto{margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:0.9375rem;line-height:1.45;color:var(--fg);}
+
+/* Sala de la prueba (solo app): su propia fila bajo la fecha y la hora, en la
+   misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
+.app-nativa input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
+.app-nativa input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}

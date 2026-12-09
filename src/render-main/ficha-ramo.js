@@ -132,7 +132,7 @@ function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   const valido=()=>!input.value.trim()||!isNaN(puntaje?leerNotaEnCategoria(input.value,ramo,cat).valor:parseNota(input.value));
   const guardar=()=>{
     if(terminado)return;
-    if(!valido()){input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una calificación válida');return;}
+    if(!valido()){input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una nota '+rangoNotasTexto());return;}
     terminado=true;
     const raw=input.value.trim();
     if(!raw){input.replaceWith(boton);return;}
@@ -149,7 +149,7 @@ function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   input.addEventListener('blur',guardar);
   input.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();terminado=true;input.replaceWith(boton);boton.focus({preventScroll:true});}
-    else if((e.key==='Enter'||e.key==='Tab')&&!valido()){e.preventDefault();e.stopPropagation();input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una calificación válida');}
+    else if((e.key==='Enter'||e.key==='Tab')&&!valido()){e.preventDefault();e.stopPropagation();input.setAttribute('aria-invalid','true');if(typeof avisoErrorNativo==='function')avisoErrorNativo();showToast(puntaje?`Escribe tus puntos, de 0 a ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`:'Escribe una nota '+rangoNotasTexto());}
   });
   boton.replaceWith(input);input.focus({preventScroll:true});
   return input;
@@ -254,7 +254,7 @@ function renderRamo(){
           // agendada es otra decisión que ponerle fecha a una que no tenía.
           // `formatEventDate` devuelve {day,mon,dow}: acá salía "[object Object]".
           const antes=actual&&actual.fecha?fechaHoraCorta(actual.fecha,actual.hora):'';
-          const nueva=fechaHoraCorta(f.fecha,f.hora);
+          const nueva=[fechaHoraCorta(f.fecha,f.hora),salaVisible(f)].filter(Boolean).join(' · ');
           return `<div class="prop-fila"><span class="prop-eval">${esc(f.evaluacion)}${f.casilla?` · casilla ${f.casilla}`:''}</span>`+
             `<span class="prop-valor">${antes?`<s>${esc(antes)}</s> → `:''}${esc(nueva)}</span></div>`;
         }).join('');
@@ -649,6 +649,10 @@ function renderRamo(){
     // quedó debiendo las evaluaciones, y decírselo es más honesto que un
     // "Sin evaluaciones" que parece que él no hizo algo.
     const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo':'Sin evaluaciones';
+    // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
+    // tarjeta de arriba dependía de una respuesta del servidor y podía no
+    // salir. El formulario revisa si ya tenemos ese programa antes de subir.
+    const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
     const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
     const sub=avisoSeccion||(delCatalogo
       ? 'Ármalas con el programa del curso: el nombre de cada evaluación y su porcentaje.'
@@ -658,7 +662,9 @@ function renderRamo(){
       <div class="empty-title">${titulo}</div>
       <div class="empty-sub">${esc(sub)}</div>
       <button type="button" class="btn-primary empty-accion" onclick="openPautaManualModal()">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
+      ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:''}
     </div>`;
+    cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
   }
   const series=seriesNumeradasFicha(r.categorias.filter(c=>!(categoriaEximida(r,c)&&eximicion&&eximicion.regla.ocultaEvaluacion===true)));
   const listasSeries=new Map();
@@ -686,7 +692,7 @@ function renderRamo(){
     const detalleAusencia=ausencia?.declarada?`<button type="button" class="ausencia-estado" onclick="openDetalleAusenciaJustificada('${esc(cat.id)}');event.stopPropagation()"><strong>${ausencia.inactiva?'Declaración no aplicada':'Justificada'}</strong><span>${esc(ausencia.texto)}</span></button>`:'';
     // La lista abierta que se ve como nota sola guarda la fecha en su nota.
     const fechaVista=cat.fecha?cat:seVeComoNotaSola(r,cat)&&notas[0]?.fecha?notas[0]:null;
-    const fechaChip=fechaVista?`<span class="cat-fecha-chip">${esc(fechaHoraCorta(fechaVista.fecha,fechaVista.hora))}</span>`:'';
+    const fechaChip=fechaVista?`<span class="cat-fecha-chip">${esc([fechaHoraCorta(fechaVista.fecha,fechaVista.hora),salaVisible(fechaVista)].filter(Boolean).join(' · '))}</span>`:'';
     const exenta=categoriaEximida(r,cat);
     const borrables=textoNotasBorrables(r,cat);
     const barraPeso=barraCategoriaFichaHTML(r,cat,calculo);
@@ -741,7 +747,7 @@ function renderRamo(){
           // `formatEventDate` devuelve {day,mon,dow} para la Agenda, no un texto:
           // metido en la plantilla salía "[object Object]" bajo la casilla. El
           // formato corto de la ficha es el mismo que usa el chip del grupo.
-          const fSub=nota&&nota.fecha?fechaHoraCorta(nota.fecha,nota.hora):'';
+          const fSub=nota&&nota.fecha?[fechaHoraCorta(nota.fecha,nota.hora),salaVisible(nota)].filter(Boolean).join(' · '):'';
           const recorreccion=nota&&nota.recorreccionPendiente===true;
           const textoRecorreccion=recorreccion?textoPlazoRecorreccion(plazoRecorreccion(nota,cat,S.tenant)):'';
           rows+=`<div class="eval-sub${sobra?' eval-sub-sobra':''}">
@@ -799,7 +805,7 @@ function renderRamo(){
           <div class="eval-row-name">${esc(cat.nombre)}</div>${derivada}
           <div class="eval-row-weight">${g==null&&!justificada&&!exenta?'Pendiente · ':''}${r2(cat.peso)}% de la nota final${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>
         </div>
-        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">·</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" onchange="setDirectNota('${cat.id}',this.value)" onclick="event.stopPropagation();" aria-label="Nota de ${esc(cat.nombre)}"/>`}
+        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" onchange="setDirectNota('${cat.id}',this.value)" onclick="event.stopPropagation();" aria-label="Nota de ${esc(cat.nombre)}"/>`}
         ${detalleAusencia}
         ${barraPeso}`;
       adjuntarCategoria(row,cat);
@@ -836,7 +842,7 @@ function renderRamo(){
     if(catAvg!=null&&!justificada)wrap.style.borderLeftColor=getColor(catAvg);
     const rows=notas.map(n=>{
       const v=n.valor!=null?n.valor:null;
-      const detalle=[n.peso!==1?`${pesoTexto(n.peso)}%`:'',v==null?'Pendiente':'',n.fecha?fechaHoraCorta(n.fecha,n.hora):''].filter(Boolean).join(' · ');
+      const detalle=[n.peso!==1?`${pesoTexto(n.peso)}%`:'',v==null?'Pendiente':'',n.fecha?fechaHoraCorta(n.fecha,n.hora):'',salaVisible(n)].filter(Boolean).join(' · ');
       const textoRecorreccion=n.recorreccionPendiente===true?textoPlazoRecorreccion(plazoRecorreccion(n,cat,S.tenant)):'';
       return `<div class="eval-sub">
         <button type="button" class="eval-sub-open" onclick="event.stopPropagation();openEditNotaModal('${cat.id}','${n.id}')" title="Fecha y detalle de ${esc(n.nombre)}" aria-label="Fecha y detalle de ${esc(n.nombre)}">

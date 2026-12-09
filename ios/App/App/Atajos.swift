@@ -22,18 +22,19 @@ enum Atajos {
         return "\(Clases.cuando(o, ahora)) a las \(c.inicio): \(c.ramo)\(sala)."
     }
 
-    // La misma regla del widget «Próxima evaluación»: si vas con 4 aunque
-    // saques la mínima, necesitas un 1,0.
+    // La meta viene del resumen. Versiones anteriores solo indicaban
+    // si bastaba la nota mínima.
     static func nota(_ r: Resumen?, ahora: Date) -> String {
         guard let r else { return "Abre la app para ver tus evaluaciones." }
         guard let e = Fechas.proxima(r, desde: ahora) else { return "No tienes evaluaciones por venir." }
         let n = Fechas.diasHasta(e.fecha, desde: ahora) ?? 0
         let dia = n == 0 ? "hoy" : n == 1 ? "mañana" : "en \(n) días"
         let que = "\(e.evaluacion) de \(e.ramo), \(e.hora.map { "\(dia) a las \($0)" } ?? dia)"
-        if let necesitas = e.necesitas ?? (e.margen == true ? "1.0" : nil) {
-            return "\(que): necesitas un \(Nota.coma(necesitas)) para ir con 4."
+        if let necesitas = e.necesitas {
+            return "\(que): necesitas un \(Nota.coma(necesitas)) para ir aprobando el ramo."
         }
-        if e.inalcanzable == true { return "\(que): sola no alcanza para el 4." }
+        if e.margen == true { return "\(que): te basta la nota mínima para seguir aprobando." }
+        if e.inalcanzable == true { return "\(que): con esta evaluación sola no alcanza para ir aprobando." }
         return "Tu próxima evaluación es \(que)."
     }
 }
@@ -53,7 +54,7 @@ struct ProximaClaseIntent: AppIntent {
 @available(iOS 17.0, *)
 struct NotaNecesariaIntent: AppIntent {
     static var title: LocalizedStringResource = "Nota que necesito"
-    static var description = IntentDescription("Tu próxima evaluación y la nota que necesitas en ella para ir con 4.")
+    static var description = IntentDescription("Tu próxima evaluación y la nota que necesitas para ir aprobando el ramo.")
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
