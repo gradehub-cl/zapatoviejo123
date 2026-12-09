@@ -52,10 +52,15 @@ En GradeHub: 46 opciones declarables, 42 con malla, 1.175 ramos únicos.
 
 Sin malla, a propósito: **Medicina** (`medicina.pdf` es un currículo integrado
 por anillos de varios semestres, con temas y no ramos por semestre; asignarlos
-a un semestre sería inventar), **Ingeniería Civil Plan Común** (su página no
-publica malla y las especialidades ya difieren desde 1°), **Bachillerato en
-Medicina** y **Doble Título Ingeniería Comercial + Diseño** (nuevos 2027, sin
-malla publicada al revisar).
+a un semestre sería inventar).
+
+Sumadas el 2026-12-08, cuando la UDD ya publicaba su PDF:
+
+| Carrera | Código | PDF | Notas |
+|---|---|---|---|
+| Bachillerato en Medicina | `UDD-BACHILLERATO-EN-MEDICINA` | `bachillerato_medicina.pdf` | 2 semestres |
+| Ingeniería Civil Plan Común | `UDD-INGENIERIA-CIVIL-PLAN-COMUN` | `ingenieriacivilplancomun.pdf` | 4 semestres; solo lo que comparten Industrial y Obras Civiles |
+| Doble Título Ingeniería Comercial + Diseño | `UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-DISENO` | `Dobletitulo_IngComercial+Diseno.pdf` | 12 semestres; fuera Semana i, Práctica Operativa, prácticas profesionales y electivos |
 
 ## Decisiones de transcripción
 
