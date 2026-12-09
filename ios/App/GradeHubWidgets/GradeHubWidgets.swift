@@ -212,7 +212,7 @@ struct ProximaVista: View {
                         if let p = e.parte { ParteDelRamo(porcentaje: p) }
                         VStack(alignment: .leading, spacing: 0) {
                             Text(Fechas.cuando(e, desde: entrada.date)).font(.subheadline.weight(.semibold)).lineLimit(1)
-                            Text(Fechas.corta(e.fecha)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            Text([Fechas.corta(e.fecha), e.sala].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
                     .padding(.top, 6)

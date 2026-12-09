@@ -5,14 +5,14 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const raiz = path.join(__dirname, '..');
 const leer = f => fs.readFileSync(path.join(raiz, f), 'utf8');
-const src = ['data.js', 'engine.js', 'app.js', 'render-agenda.js'].map(leer).join('\n');
+const src = ['data.js', 'engine.js', 'app.js', 'render-main.js', 'render-agenda.js'].map(leer).join('\n');
 
 const stub = { style: { setProperty() {}, removeProperty() {} }, addEventListener() {}, appendChild() {}, classList: { add() {}, remove() {}, contains() { return false } }, value: '', innerHTML: '', textContent: '', focus() {}, select() {}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null }, querySelectorAll() { return [] }, querySelector() { return stub }, clientWidth: 400, dataset: {}, click() {} };
 const ctx = {
   window: { addEventListener() {}, matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }) },
   document: { getElementById: () => stub, createElement: () => stub, addEventListener() {}, documentElement: { style: { setProperty() {}, removeProperty() {} }, setAttribute() {}, removeAttribute() {}, getAttribute() { return null } }, querySelector: () => stub, querySelectorAll: () => [], body: stub },
   localStorage: { getItem() { return null }, setItem() {}, removeItem() {} },
-  navigator: {}, location: { origin: '', pathname: '/', search: '', hash: '' }, history: { replaceState() {} }, setTimeout, clearTimeout, console,
+  navigator: {}, location: { origin: '', pathname: '/', search: '', hash: '' }, history: { replaceState() {} }, setTimeout, clearTimeout, console, URLSearchParams, URL,
 };
 vm.createContext(ctx); vm.runInContext(src, ctx);
 const run = c => vm.runInContext(c, ctx);
@@ -66,6 +66,53 @@ const anio = new Date().getUTCFullYear();
 chk('una sala corta pasa', validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 'B12' }] }) === null);
 chk('una sala larga no', /sala/.test(validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 'x'.repeat(61) }] }) || ''));
 chk('una sala que no es texto no', /sala/.test(validarPropuestaFechas({ fuente: 'Programa', fechas: [{ evaluacion: 'I1', fecha: `${anio}-04-10`, sala: 12 }] }) || ''));
+
+console.log('\n=== La hoja de la evaluación (solo app) ===');
+ctx.window.Capacitor = null;
+chk('en la web la hoja no ofrece sala', !/-sala"/.test(run(`campoFechaHoraHTML('m-cat','2099-04-10','18:30',true,'B12')`)));
+chk('ni la Agenda la muestra', run(`salaVisible({fecha:'2099-04-10',sala:'B12'})`) === '');
+ctx.window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' };
+const hoja = run(`campoFechaHoraHTML('m-cat','2099-04-10','18:30',true,'B12')`);
+chk('en la app trae el campo con lo guardado', /id="m-cat-sala"[^>]*value="B12"/.test(hoja) && /maxlength="60"/.test(hoja));
+chk('con nombre para VoiceOver', /aria-label="Sala \(opcional\)"/.test(hoja));
+chk('sin fecha queda desactivado', /id="m-cat-sala"[^>]*disabled/.test(run(`campoFechaHoraHTML('m-cat','',null,false,'')`)));
+chk('una hoja que no la pide no la muestra', !/-sala"/.test(run(`campoFechaHoraHTML('m-cat','2099-04-10',null,false)`)));
+chk('la sala se escapa', !/<b>/.test(run(`campoFechaHoraHTML('m-cat','2099-04-10',null,false,'<b>x')`)));
+chk('las casillas también la piden', /id="m-casilla-0-sala"/.test(run(`fechasCasillasHTML(__d.ramos[0],__d.ramos[0].categorias[1],3)`)));
+
+run('globalThis.__i={fecha:"2099-04-10"}');
+chk('asignar una sala la guarda', run(`asignarSalaEvaluacion(__i,'B12')`) === true && run('__i.sala') === 'B12');
+chk('la misma no cuenta como cambio', run(`asignarSalaEvaluacion(__i,'B12')`) === false);
+chk('vacía la borra', run(`asignarSalaEvaluacion(__i,null)`) === true && run(`'sala' in __i`) === false);
+chk('una hoja sin campo no toca la guardada', (run(`__i.sala='A1'`), run(`asignarSalaEvaluacion(__i,undefined)`)) === false && run('__i.sala') === 'A1');
+chk('sin fecha no se guarda', run(`(()=>{const x={fecha:null};asignarSalaEvaluacion(x,'B12');return 'sala' in x;})()`) === false);
+
+console.log('\n=== Cómo se dice ===');
+chk('«B12» se dice «Sala B12»', run(`textoSalaEvaluacion('B12')`) === 'Sala B12');
+chk('«Aula Magna» queda tal cual', run(`textoSalaEvaluacion('Aula Magna')`) === 'Aula Magna');
+chk('«Sala 304» no repite «Sala»', run(`textoSalaEvaluacion('sala 304')`) === 'sala 304');
+chk('la Agenda la muestra en la app', run(`salaVisible(agendaEvents().find(e=>e.cat.id==='c1'))`) === 'Aula Magna');
+const tarjeta = run(`agendaDestacadaHTML({...agendaEvents().find(e=>e.cat.id==='c1'),dias:3,nivel:'ok'},0)`);
+chk('la tarjeta de prioridad dice la sala', /18:30 · Aula Magna/.test(tarjeta));
+chk('la etiqueta de VoiceOver también', /a las 18:30, Aula Magna/.test(run(`etiquetaEventoAgenda(agendaEvents().find(e=>e.cat.id==='c1'))`)));
+
+console.log('\n=== Avisos y Actividad en Vivo ===');
+const aviso = run(`avisosDePrueba({clave:'k',ramoId:'r1',ramo:'Curso',evaluacion:'I1',sala:'B12',inicio:new Date(Date.now()+3*864e5),fin:new Date(Date.now()+3*864e5+36e5)})`);
+chk('«Camina a la sala B12»', aviso.some(a => a.titulo === 'Camina a la sala B12'));
+chk('la noche antes dice «Sala B12»', aviso.some(a => /Sala B12/.test(a.cuerpo)));
+const aviso2 = run(`avisosDePrueba({clave:'k',ramoId:'r1',ramo:'Curso',evaluacion:'Examen',sala:'Aula Magna',inicio:new Date(Date.now()+3*864e5),fin:new Date(Date.now()+3*864e5+36e5)})`);
+chk('«Camina a Aula Magna»', aviso2.some(a => a.titulo === 'Camina a Aula Magna'));
+chk('la sala de la prueba manda sobre la de la clase', /sala:e\.sala\|\|clase&&clase\.sala/.test(leer('src/app/ios-avisos-pruebas.js')));
+
+console.log('\n=== Propuesta de un agente con sala ===');
+const prop = run(`propuestaFechasLimpia({id:'11111111-1111-1111-1111-111111111111',ramo:'Curso',ramo_key:'curso',fuente:'Programa',evaluaciones:[{evaluacion:'Interrogación 1',fecha:'${new Date().getFullYear()}-04-10',sala:'  B   12 '},{evaluacion:'Examen',fecha:'${new Date().getFullYear()}-06-30'}]})`);
+chk('la sala llega limpia', prop.fechas[0].sala === 'B 12');
+chk('sin sala no se inventa', !('sala' in prop.fechas[1]));
+run(`globalThis.__c={id:'c',nombre:'I1',sala:'Mía',notas:[]}`);
+run(`escribirFechaPropuesta(__d.ramos[0],__c,{fecha:'2099-05-05'})`);
+chk('aceptar una fecha sin sala conserva la que anotó la persona', run('__c.sala') === 'Mía');
+run(`escribirFechaPropuesta(__d.ramos[0],__c,{fecha:'2099-05-05',sala:'B12'})`);
+chk('con sala la pone', run('__c.sala') === 'B12');
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);

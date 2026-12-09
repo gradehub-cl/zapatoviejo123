@@ -8121,3 +8121,8 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa .agente-datos-antes{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--fg2),transparent 40%);}
 .app-nativa .agente-datos-lista .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .app-nativa .agente-marca-efecto{margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:0.9375rem;line-height:1.45;color:var(--fg);}
+
+/* Sala de la prueba (solo app): su propia fila bajo la fecha y la hora, en la
+   misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
+.app-nativa input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
+.app-nativa input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}

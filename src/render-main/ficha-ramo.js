@@ -254,7 +254,7 @@ function renderRamo(){
           // agendada es otra decisión que ponerle fecha a una que no tenía.
           // `formatEventDate` devuelve {day,mon,dow}: acá salía "[object Object]".
           const antes=actual&&actual.fecha?fechaHoraCorta(actual.fecha,actual.hora):'';
-          const nueva=fechaHoraCorta(f.fecha,f.hora);
+          const nueva=[fechaHoraCorta(f.fecha,f.hora),salaVisible(f)].filter(Boolean).join(' · ');
           return `<div class="prop-fila"><span class="prop-eval">${esc(f.evaluacion)}${f.casilla?` · casilla ${f.casilla}`:''}</span>`+
             `<span class="prop-valor">${antes?`<s>${esc(antes)}</s> → `:''}${esc(nueva)}</span></div>`;
         }).join('');
@@ -692,7 +692,7 @@ function renderRamo(){
     const detalleAusencia=ausencia?.declarada?`<button type="button" class="ausencia-estado" onclick="openDetalleAusenciaJustificada('${esc(cat.id)}');event.stopPropagation()"><strong>${ausencia.inactiva?'Declaración no aplicada':'Justificada'}</strong><span>${esc(ausencia.texto)}</span></button>`:'';
     // La lista abierta que se ve como nota sola guarda la fecha en su nota.
     const fechaVista=cat.fecha?cat:seVeComoNotaSola(r,cat)&&notas[0]?.fecha?notas[0]:null;
-    const fechaChip=fechaVista?`<span class="cat-fecha-chip">${esc(fechaHoraCorta(fechaVista.fecha,fechaVista.hora))}</span>`:'';
+    const fechaChip=fechaVista?`<span class="cat-fecha-chip">${esc([fechaHoraCorta(fechaVista.fecha,fechaVista.hora),salaVisible(fechaVista)].filter(Boolean).join(' · '))}</span>`:'';
     const exenta=categoriaEximida(r,cat);
     const borrables=textoNotasBorrables(r,cat);
     const barraPeso=barraCategoriaFichaHTML(r,cat,calculo);
@@ -747,7 +747,7 @@ function renderRamo(){
           // `formatEventDate` devuelve {day,mon,dow} para la Agenda, no un texto:
           // metido en la plantilla salía "[object Object]" bajo la casilla. El
           // formato corto de la ficha es el mismo que usa el chip del grupo.
-          const fSub=nota&&nota.fecha?fechaHoraCorta(nota.fecha,nota.hora):'';
+          const fSub=nota&&nota.fecha?[fechaHoraCorta(nota.fecha,nota.hora),salaVisible(nota)].filter(Boolean).join(' · '):'';
           const recorreccion=nota&&nota.recorreccionPendiente===true;
           const textoRecorreccion=recorreccion?textoPlazoRecorreccion(plazoRecorreccion(nota,cat,S.tenant)):'';
           rows+=`<div class="eval-sub${sobra?' eval-sub-sobra':''}">
@@ -842,7 +842,7 @@ function renderRamo(){
     if(catAvg!=null&&!justificada)wrap.style.borderLeftColor=getColor(catAvg);
     const rows=notas.map(n=>{
       const v=n.valor!=null?n.valor:null;
-      const detalle=[n.peso!==1?`${pesoTexto(n.peso)}%`:'',v==null?'Pendiente':'',n.fecha?fechaHoraCorta(n.fecha,n.hora):''].filter(Boolean).join(' · ');
+      const detalle=[n.peso!==1?`${pesoTexto(n.peso)}%`:'',v==null?'Pendiente':'',n.fecha?fechaHoraCorta(n.fecha,n.hora):'',salaVisible(n)].filter(Boolean).join(' · ');
       const textoRecorreccion=n.recorreccionPendiente===true?textoPlazoRecorreccion(plazoRecorreccion(n,cat,S.tenant)):'';
       return `<div class="eval-sub">
         <button type="button" class="eval-sub-open" onclick="event.stopPropagation();openEditNotaModal('${cat.id}','${n.id}')" title="Fecha y detalle de ${esc(n.nombre)}" aria-label="Fecha y detalle de ${esc(n.nombre)}">

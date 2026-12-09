@@ -13,7 +13,7 @@ function openAddNotaModal(catId){
     <label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— déjala vacía si todavía no la rindes</span></label>
     <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-nota-val" aria-describedby="m-nota-val-error" placeholder="${ejemploNotaEntrada()}"/></div>
     <p id="m-nota-val-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
-    ${campoFechaHoraHTML('m-nota','',null,false)}
+    ${campoFechaHoraHTML('m-nota','',null,false,'')}
     <div class="toggle-row">
       <div><div class="toggle-label">Ponderación personalizada</div><div class="toggle-sub">Por defecto se promedia simple</div></div>
       <label class="toggle"><input type="checkbox" id="m-pond-toggle" onchange="togglePondSlider()"/><span class="toggle-slider"></span></label>
@@ -89,6 +89,7 @@ function confirmAddNota(catId){
   const r=S.ramos.find(x=>x.id===currentRamoId);const cat=r.categorias.find(c=>c.id===catId);
   const horaNota=leerHora('m-nota');
   const nueva={id:uid(),nombre:name,peso,fecha:fechaNota,hora:horaNota,fechaOrigen:fechaNota?'usuario':null,horaOrigen:horaNota?'usuario':null};
+  asignarSalaEvaluacion(nueva,leerSala('m-nota'));
   asignarCalificacionNota(nueva,rawNota,val);
   cat.notas.push(nueva);
   openCats[catId]=true;save();track('add_nota',{ponderada:usaPond,pendiente:val===null});closeModal();renderRamo();

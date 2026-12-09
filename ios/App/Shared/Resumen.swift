@@ -18,6 +18,8 @@ struct Resumen: Decodable {
         let evaluacion: String
         let fecha: String
         let hora: String?
+        // La sala de la prueba ya dicha («Sala B12», «Aula Magna»); nil si no se anotó.
+        let sala: String?
         let necesitas: String?
         let margen: Bool?
         let inalcanzable: Bool?
