@@ -20,6 +20,7 @@ writes.length=0; // Ignorar la comprobación inicial de disponibilidad de localS
 const run=s=>vm.runInContext(s,ctx),set=(k,v)=>{ctx.fixture=v;run(`${k}=fixture`);};
 run('WRAPPED_ABIERTO=false');assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
 run('WRAPPED_ABIERTO=true'); // El resto prueba el Wrapped abierto.
+ctx.window.Capacitor={isNativePlatform:()=>true}; // El Wrapped se abre en la app; la web se prueba al final.
 const cat=(id,peso,valor)=>({id,nombre:id,peso,directNota:true,notas:valor==null?[]:[{id:'n-'+id,nombre:'Evaluación '+id,valor,peso:1}]});
 const ramo=(id,valor=5,creditos=null)=>({id,nombre:'Ramo '+id,color:'#456789',creditos,origen:null,categorias:[cat(id,100,valor)],gates:[]});
 const mostrar=(rs,tenant='uc')=>{set('S',{...run('freshState()'),tenant,ramos:rs,userName:'Nombre Privado',historial:[]});return run('datosWrapped(S.ramos)');};
@@ -335,4 +336,17 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   assert.ok(ancho);assert.match(ancho[0],/max-width:430px/);assert.match(ancho[0],/margin-inline:auto/);
   assert.match(read('src/render-main/wrapped-presentacion.js'),/hoja\.left\+hoja\.width\/3/);
  });
+ await (async()=>{
+  // Lucas, 9-dic-2026: en la web el Wrapped no se abre; Inicio invita a la app.
+  delete ctx.window.Capacitor;ahora=new Date(2026,11,21,12).getTime();ctx.location.hash='';set('_wrapped',null);set('currentUser',null);
+  ids['home-wrapped']=undefined;mostrar([ramo('web')]);run('renderWrappedHome()');
+  const web=ids['home-wrapped'].innerHTML;
+  assert.match(web,/Tu Wrapped está en la app/);assert.match(web,/Pronto en App Store y Google Play/);
+  assert.doesNotMatch(web,/home-wrapped-btn|href=/,'sin ficha en las tiendas no hay enlace ni botón del Wrapped');
+  await run('abrirWrapped()');assert.equal(run('_wrapped'),null,'en la web no se abren las historias');
+  const parcial=ramo('web2');parcial.categorias=[cat('Control',50,5),cat('Examen',50,null)];mostrar([parcial]);
+  ctx.fixture=run('estadoCierreWrapped()');parcial.categorias[1].notas=[{id:'e',nombre:'Examen',valor:5,peso:1}];
+  assert.equal(run('avisoCierreTrasNota(fixture)'),'','en la web no se invita a cerrar en Inicio');
+  console.log('  OK   en la web el Wrapped se reemplaza por la invitación a la app');
+ })();
 })().catch(e=>{console.error(e);process.exitCode=1;});

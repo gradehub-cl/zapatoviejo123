@@ -15,6 +15,12 @@ const WRAPPED_DESDE='2026-12-10',WRAPPED_HASTA='2027-02-01',WRAPPED_PERIODO='202
 // historias para nadie (la vista previa del admin sigue). Mantener igual en
 // main e ios.
 let WRAPPED_ABIERTO=true;
+// Lucas, 9-dic-2026: el Wrapped se ve solo en la app (iPhone y Android). En la
+// web Inicio muestra en su lugar una invitación a bajar la app. Las tiendas se
+// enlazan solo cuando la ficha exista: mientras la URL esté vacía la tarjeta
+// dice «muy pronto» y no lleva a una página que no existe.
+const WRAPPED_TIENDA_IOS='',WRAPPED_TIENDA_ANDROID='';
+function wrappedEnEsteDispositivo(){return typeof enAppNativa==='function'&&enAppNativa();}
 function wrappedDisponible(hoy){
   if(!WRAPPED_ABIERTO)return false;
   const d=hoy||new Date();
@@ -56,6 +62,7 @@ function estadoCierreWrapped(){
 // cambió algo del cierre. No anticipa historias ni cifras: solo que se puede
 // cerrar el semestre en Inicio.
 function avisoCierreTrasNota(antes){
+  if(!wrappedEnEsteDispositivo())return '';
   if(!antes||antes.listo||!antes.actual)return '';
   const ahora=estadoCierreWrapped();
   if(!ahora||!ahora.actual)return '';
