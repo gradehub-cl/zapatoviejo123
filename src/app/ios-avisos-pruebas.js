@@ -25,7 +25,8 @@ function horaDe(d){return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'
 // Si la prueba cae dentro de una clase de ese ramo (mismo día y hora), lo
 // más probable es que sea en esa sala y que dure lo que dura la clase: una
 // interrogación en horario de cátedra. Si no calza con ninguna clase (un
-// examen en otro horario), no se adivina la sala: queda «tu sala».
+// examen en otro horario), no se adivina la sala: queda «tu sala». La sala
+// que la persona anotó en la evaluación manda sobre la de la clase.
 const LETRA_DIA_PRUEBA=['D','L','M','W','J','V','S'];
 function claseDeLaPrueba(ramo,inicio){
   if(typeof copiarHorario!=='function')return null;
@@ -45,7 +46,7 @@ function pruebasConHora(ahora,dias){
     const clase=claseDeLaPrueba(e.ramo,inicio),finClase=clase?fechaHoraLocal(e.fecha,clase.fin):null;
     return {clave:[e.ramo.id,e.cat.id,e.nota?e.nota.id:'',e.fecha].join('|'),ramoId:e.ramo.id,ramo:e.ramo.nombre,necesitas:textoNecesitasPrueba(e.ramo),
       sigla:(typeof siglaDeRamo==='function'?siglaDeRamo(e.ramo):null)||null,color:e.ramo.color||null,
-      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,sala:clase&&clase.sala||null,
+      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,sala:e.sala||clase&&clase.sala||null,
       inicio,fin:finClase&&finClase>inicio?finClase:new Date(inicio.getTime()+DURACION_PRUEBA_MIN*6e4)};
   }).filter(p=>p&&p.fin.getTime()>ahora.getTime()&&p.inicio.getTime()<=limite);
 }
@@ -62,10 +63,10 @@ function textoNecesitasPrueba(r){
 }
 // Los textos. Tono de compañero (AGENTS.md); los decide Lucas.
 function avisosDePrueba(p,ahora){
-  const lugar=p.sala?`la sala ${p.sala}`:'tu sala',hora=horaDe(p.inicio);
+  const sala=textoSalaEvaluacion(p.sala),lugar=!sala?'tu sala':/^Sala /.test(sala)?'la sala '+sala.slice(5):sala,hora=horaDe(p.inicio);
   const nocheAntes=new Date(p.inicio);nocheAntes.setDate(nocheAntes.getDate()-1);nocheAntes.setHours(20,0,0,0);
   return [
-    [0,nocheAntes,`Mañana: ${p.evaluacion} de ${p.ramo}`,[hora,p.sala?`Sala ${p.sala}`:null,p.necesitas].filter(Boolean).join(' · '),'ramo'],
+    [0,nocheAntes,`Mañana: ${p.evaluacion} de ${p.ramo}`,[hora,sala||null,p.necesitas].filter(Boolean).join(' · '),'ramo'],
     [1,new Date(p.inicio.getTime()-15*6e4),`Camina a ${lugar}`,`${p.evaluacion} de ${p.ramo} a las ${hora}.`,'ramo'],
     [3,p.fin,`¿Cómo te fue en ${p.evaluacion}?`,'Toca para contarlo y ver cómo quedas.','simular'],
   ].map(([fase,at,titulo,cuerpo,destino])=>({id:idAvisoPrueba(p.clave,fase),at,titulo,cuerpo,url:`cl.gradehub.app://${destino}/${p.ramoId}`}))

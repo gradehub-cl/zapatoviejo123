@@ -58,10 +58,13 @@ function escribirFechaPropuesta(ramo,cat,prop){
         cat.notas.push(n);
       }
       marcarFechaUsuario(n,prop.fecha,prop.hora||'');
+      if(prop.sala)asignarSalaEvaluacion(n,prop.sala);
       return true;
     }
   }
   marcarFechaUsuario(cat,prop.fecha,prop.hora||'');
+  // Sin sala en la propuesta, la que anotó la persona se queda.
+  if(prop.sala)asignarSalaEvaluacion(cat,prop.sala);
   return true;
 }
 async function aplicarPropuestaFechas(id,valores){

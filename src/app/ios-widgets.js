@@ -96,7 +96,7 @@ function resumenParaWidgets(ahora){
   const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy).slice(0,8).map(e=>{
     const meta=notaParaIrConCuatro(e)||{};
     return {ramoId:e.ramo.id,ramo:e.ramo.nombre,sigla:sigla(e.ramo),color:e.ramo.color||null,
-      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,
+      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,sala:salaVisible(e)||null,
       // El widget y Siri reciben la mínima de la cuenta cuando ya basta para aprobar.
       necesitas:meta.nota??(meta.margen?notaMinima:null),margen:!!meta.margen,inalcanzable:!!meta.inalcanzable,
       // Cuánto del ramo define, igual que en la Agenda. Si no es fijo (se descarta

@@ -245,6 +245,11 @@ function exigenciaDelRamo(r) {
   return { porcentaje: null, origen: null, texto: 'La persona no guardó exigencia para este ramo; la app usa 50 % por defecto. Pregúntala o léela del programa antes de convertir puntos.' };
 }
 
+// La sala de una prueba, si la persona la anotó. Como la hora, solo vale con
+// fecha (salaEvaluacion en src/app/persistencia-y-normalizacion.js).
+const salaDe = item => (item && item.fecha && typeof item.sala === 'string' && item.sala.trim()
+  ? item.sala.replace(/\s+/g, ' ').trim().slice(0, 60) : null);
+
 // De dónde salió una fecha o una hora. Los valores son los de la app
 // (ORIGENES_FECHA): 'usuario' la escribió o confirmó la persona —también una
 // propuesta de agente que aceptó—, 'catalogo' viene de la pauta publicada,
@@ -256,7 +261,6 @@ const origenDe = (valor, origen) => (valor ? (ORIGENES.has(origen) ? origen : 'd
 const SIN_DATO = {
   puntajeMaximo: 'GradeHub no guarda el puntaje máximo de cada evaluación. Para pasar puntos a nota usa puntaje_a_nota con el total que diga el programa o Canvas.',
   origenNota: 'No se guarda de dónde salió cada nota (Canvas, correo o a mano). editadaEn dice cuándo cambió su valor, cuando se sabe.',
-  sala: 'No se guarda la sala de las evaluaciones.',
   temario: 'No se guarda qué materia entra en cada evaluación; pídela o léela del programa.',
 };
 
@@ -998,7 +1002,7 @@ function fechasDeRamos(ramos) {
       const casilla = Number.isInteger(n.slot) && n.slot >= 0 && n.slot < casillasDeCategoria(c) ? n.slot + 1 : null;
       out.push({
         ramo: r.nombre, evaluacion: n.nombre || c.nombre, fecha: n.fecha,
-        hora: n.hora || null, origenHora: origenDe(n.hora, n.horaOrigen), peso: c.peso, grupo: c.nombre,
+        hora: n.hora || null, origenHora: origenDe(n.hora, n.horaOrigen), sala: salaDe(n), peso: c.peso, grupo: c.nombre,
         rendida: typeof n.valor === 'number',
         ...(casilla != null ? { casilla } : {}),
       });
@@ -1009,7 +1013,7 @@ function fechasDeRamos(ramos) {
     // como la próxima del ramo, y la app (agendaEvents) ya no la mostraba.
     const conFecha = new Set((c.notas || []).filter(n => n.fecha && Number.isInteger(n.slot)).map(n => n.slot + 1));
     const rendida = !pendientesDeCategoria(c).some(casilla => !conFecha.has(casilla));
-    out.push({ ramo: r.nombre, evaluacion: c.nombre, fecha: c.fecha, hora: c.hora || null, origenHora: origenDe(c.hora, c.horaOrigen), peso: c.peso, rendida });
+    out.push({ ramo: r.nombre, evaluacion: c.nombre, fecha: c.fecha, hora: c.hora || null, origenHora: origenDe(c.hora, c.horaOrigen), sala: salaDe(c), peso: c.peso, rendida });
   }));
   // Mismo orden que la Agenda: dos pruebas el mismo día van por hora.
   return out.sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '').localeCompare(b.hora || ''));
@@ -1037,7 +1041,7 @@ function promedioGeneral(ramos, calculo) {
 
 function proximaConFecha(ramo, hoy) {
   const f = fechasDeRamos([ramo]).find(x => x.fecha >= hoy && !x.rendida);
-  return f ? { evaluacion: f.evaluacion, fecha: f.fecha, hora: f.hora, origenHora: f.origenHora, peso: f.peso,
+  return f ? { evaluacion: f.evaluacion, fecha: f.fecha, hora: f.hora, origenHora: f.origenHora, sala: f.sala, peso: f.peso,
     ...(f.casilla != null ? { grupo: f.grupo, casilla: f.casilla } : {}) } : null;
 }
 
@@ -1533,6 +1537,7 @@ function despachar(nombre, estado, args) {
         hora: c.fecha && c.hora ? c.hora : null,
         origenFecha: origenDe(c.fecha, c.fechaOrigen),
         origenHora: origenDe(c.fecha && c.hora, c.horaOrigen),
+        sala: salaDe(c),
         notas: (c.notas || []).filter(n => typeof n.valor === 'number').map(n => ({
           nombre: n.nombre, valor: n.valor, ...casillaDe(n),
           // Cuándo cambió el valor por última vez. Las notas anteriores a ese
@@ -1543,7 +1548,7 @@ function despachar(nombre, estado, args) {
         // grupo (el Control 2 tres semanas después del 1), tenga o no nota.
         ...((c.notas || []).some(n => n.fecha) ? {
           fechasPorCasilla: (c.notas || []).filter(n => n.fecha).map(n => ({
-            nombre: n.nombre, ...casillaDe(n), fecha: n.fecha, hora: n.hora || null,
+            nombre: n.nombre, ...casillaDe(n), fecha: n.fecha, hora: n.hora || null, sala: salaDe(n),
             origenFecha: origenDe(n.fecha, n.fechaOrigen), origenHora: origenDe(n.hora, n.horaOrigen),
           })),
         } : {}),
