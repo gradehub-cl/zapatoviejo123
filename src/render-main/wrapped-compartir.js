@@ -217,6 +217,26 @@ function textoCierreWrappedHome(estado){
   }
   return {titulo:`Te faltan notas en ${p.length} ramos`,detalle,boton:'Ver qué falta'};
 }
+// En la web el Wrapped no se abre: la misma tarjeta invita a verlo en la app.
+// Un botón por tienda que ya tenga ficha; sin ninguna, el estado «muy pronto».
+function pintarWrappedWebHome(caja,estado){
+  const clave=JSON.stringify(['web',estado.label,WRAPPED_TIENDA_IOS,WRAPPED_TIENDA_ANDROID]);
+  if(caja.innerHTML&&caja.dataset.estado===clave)return;
+  caja.dataset.estado=clave;
+  const tiendas=[[WRAPPED_TIENDA_IOS,'App Store'],[WRAPPED_TIENDA_ANDROID,'Google Play']];
+  const listas=tiendas.filter(t=>t[0]),faltan=tiendas.filter(t=>!t[0]).map(t=>t[1]);
+  const flecha='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+  const botones=listas.map(([url,nombre])=>`<a class="home-wrapped-tienda" href="${esc(url)}" target="_blank" rel="noopener"><span>Bajar en ${esc(nombre)}</span>${flecha}</a>`).join('');
+  const pronto=faltan.length?`<span class="home-wrapped-pronto">${listas.length?esc(faltan.join(' y '))+': pronto':'Pronto en App Store y Google Play'}</span>`:'';
+  caja.innerHTML=`<div class="home-wrapped-texto">
+      <span class="home-wrapped-k">Cierre del semestre</span>
+      <strong>Tu Wrapped está en la app</strong>
+      <small>Tu semestre en historias se ve en la app de GradeHub para iPhone y Android, con las mismas notas que tienes acá.</small>
+      ${botones}${pronto}
+    </div>
+    <div class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i><b>${esc(estado.label)}</b></div>`;
+  caja.querySelectorAll('.home-wrapped-tienda').forEach(a=>a.addEventListener('click',()=>track('wrapped_tienda',{})));
+}
 function renderWrappedHome(){
   clearTimeout(_wrappedVentanaTimer);
   const caja=document.getElementById('home-wrapped');
@@ -229,6 +249,7 @@ function renderWrappedHome(){
   const estado=estadoCierreWrapped();
   if(!estado){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;if(_wrapped&&!_wrapped.vistaPrevia)cerrarWrapped(true);return;}
   caja.style.display='grid';
+  if(!wrappedEnEsteDispositivo()){pintarWrappedWebHome(caja,estado);return;}
   // La tarjeta dice cuánto falta antes de tocar nada: así se sabe que hay que
   // poner la última nota, sin anticipar qué viene después (es sorpresa).
   const texto=textoCierreWrappedHome(estado);
