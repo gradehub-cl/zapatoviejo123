@@ -34,7 +34,7 @@ function openUserMenu(){
   if(arch)arch.style.display=S.ramos.length?'flex':'none';
   // Solo donde sabemos leer el horario; no es una herramienta de profesor.
   const horario=document.getElementById('um-horario');
-  if(horario)horario.hidden=esCuentaProfesor()||!HORARIO_FOTO_POR_TENANT[S.tenant];
+  if(horario)horario.hidden=esCuentaProfesor()||!fuenteHorarioFoto();
   // Cargar el historial desde la ficha: solo donde hay lector (hoy, la UC).
   const ficha=document.getElementById('um-ficha');
   if(ficha)ficha.hidden=!avanceCurricularDisponible();
@@ -128,17 +128,24 @@ function destinosCalculadoraApp(r){
   return destinos;
 }
 function ausenciaActivaCalculadoraApp(a){return !!(a?.declarada&&!a.inactiva);}
+function calculadoraAppPantallaCompleta(){
+  return !!document.getElementById('calc-app-pantalla')?.classList?.contains('calc-pantalla');
+}
 function seleccionarRamoCalculadoraApp(){
   const r=ramoCalculadoraApp();
-  const guardada=Number(r?.exigenciaPuntaje);
-  if(r&&guardada>=1&&guardada<=99){
-    document.getElementById('calc-app-exigencia').value=String(guardada);
-    _exigenciaEditadaCalculadoraApp=false;
-  }else if(!_exigenciaEditadaCalculadoraApp||!r){
-    document.getElementById('calc-app-exigencia').value='50';
-    _exigenciaEditadaCalculadoraApp=false;
+  const pantalla=calculadoraAppPantallaCompleta();
+  // Si ya está calculada, el ramo solo indica dónde guardar esa nota.
+  if(!pantalla||!_resultadoCalculadoraApp){
+    const guardada=Number(r?.exigenciaPuntaje);
+    if(r&&guardada>=1&&guardada<=99){
+      document.getElementById('calc-app-exigencia').value=String(guardada);
+      _exigenciaEditadaCalculadoraApp=false;
+    }else if(!_exigenciaEditadaCalculadoraApp||!r){
+      document.getElementById('calc-app-exigencia').value='50';
+      _exigenciaEditadaCalculadoraApp=false;
+    }
+    if(r&&_exigenciaEditadaCalculadoraApp)recordarExigenciaCalculadoraApp();
   }
-  if(r&&_exigenciaEditadaCalculadoraApp)recordarExigenciaCalculadoraApp();
   _destinosCalculadoraApp=destinosCalculadoraApp(r);
   const selector=document.getElementById('calc-app-destino');
   selector.innerHTML='<option value="">Elige una evaluación o casilla</option>'+
@@ -147,7 +154,7 @@ function seleccionarRamoCalculadoraApp(){
   const aviso=document.getElementById('calc-app-destino-aviso');
   aviso.textContent=r&&!_destinosCalculadoraApp.length
     ?'Este ramo aún no tiene una evaluación simple o casilla donde guardar la nota.'
-    :'Las secciones de varias notas se editan en la ficha del ramo.';
+    :(pantalla?'':'Las secciones de varias notas se editan en la ficha del ramo.');
   calcularNotaApp();
 }
 function calcularNotaApp(){
@@ -170,21 +177,35 @@ function calcularNotaApp(){
   _resultadoCalculadoraApp=resultado;
   campo('error').textContent=error;
   campo('nota').textContent=resultado?formatoCalculadoraApp(resultado.nota,1):'–';
-  campo('detalle').textContent=resultado
+  const pantalla=calculadoraAppPantallaCompleta();
+  campo('detalle').textContent=pantalla ? (resultado
+    ? `El ${formatoCalculadoraApp(naprob,1)} se alcanza con ${puntosTablaCalculadoraApp(resultado.puntajeAprobacion)} puntos.`
+    : (error?'Revisa el campo marcado.':'Ingresa el puntaje obtenido y el total.'))
+    : resultado
     ?`Con ${String(e).replace('.',',')} % de exigencia, el ${formatoCalculadoraApp(naprob,1)} está en ${formatoCalculadoraApp(resultado.puntajeAprobacion,2)} de ${formatoCalculadoraApp(t,2)} puntos.`
     :(error?'Corrige el dato marcado para ver tu nota.':'Escribe tu puntaje y el total de la prueba.');
   const destino=campo('destino'),seleccion=destino.value;
   const elegido=seleccion!==''?_destinosCalculadoraApp[Number(seleccion)]:null;
-  campo('guardar').disabled=!resultado||!ramoCalculadoraApp()||!elegido;
-  campo('guardar-aviso').textContent=elegido?.nota?.valor!=null
-    ?`Guardar reemplazará la nota que ya tiene ${elegido.etiqueta}.`
-    :'El puntaje obtenido y el total no se guardan.';
-  pintarTablaCalculadoraApp({error,t,p:hayP?p:null,escala:{exigencia:e/100,nmin,naprob,nmax,truncar:campo('truncar').checked}});
+  const guardar=campo('guardar'),notaAnterior=elegido?.nota?.valor;
+  guardar.disabled=!resultado||!ramoCalculadoraApp()||!elegido;
+  campo('guardar-aviso').textContent=notaAnterior!=null
+    ?(pantalla?`${elegido.etiqueta} ya tiene un ${formatoCalculadoraApp(notaAnterior,1)}.`:`Guardar reemplazará la nota que ya tiene ${elegido.etiqueta}.`)
+    :pantalla?'':'El puntaje obtenido y el total no se guardan.';
+  if(pantalla){
+    const porcentaje=resultado?p/t*100:0;
+    campo('medidor').style.setProperty('--calc-progreso',`${porcentaje}%`);
+    campo('porcentaje').textContent=resultado?`${puntosTablaCalculadoraApp(Math.round(porcentaje*10)/10)} %`:'–';
+    const accion=notaAnterior==null?'Guardar nota':'Reemplazar por';
+    guardar.textContent=resultado?`${accion} ${formatoCalculadoraApp(resultado.nota,1)}`:'Guardar nota';
+  }
+  const tabla=campo('tabla-det');
+  if(tabla?.dataset?.diferida!=='true'||tabla.open){
+    pintarTablaCalculadoraApp({error,t,p:hayP?p:null,escala:{exigencia:e/100,nmin,naprob,nmax,truncar:campo('truncar').checked}});
+  }
   return resultado;
 }
-// La tabla sale abierta y aparece apenas hay un total: sirve para ver toda la
-// escala antes de saber el puntaje. El incremento lo elige la persona (de a 1 o
-// de a 0,5, u otro); la fila de su puntaje, si calza, va marcada.
+// La tabla sirve para ver toda la escala con solo el puntaje total. El
+// incremento lo elige la persona y se destaca la fila del puntaje ingresado.
 let _pasoCalculadoraApp=1;
 function pintarTablaCalculadoraApp({error,t,p,escala}){
   const tabla=document.getElementById('calc-app-tabla'),aviso=document.getElementById('calc-app-paso-aviso');
@@ -215,32 +236,36 @@ function escribirPasoCalculadoraApp(input){
   document.querySelectorAll('.calc-paso-btn').forEach(b=>b.setAttribute('aria-pressed',String(!valido&&Number(b.dataset.paso)===1)));
   calcularNotaApp();
 }
+function limpiarPuntajesCalculadoraApp(){
+  const puntaje=document.getElementById('calc-app-puntaje');
+  puntaje.value='';
+  document.getElementById('calc-app-total').value='';
+  calcularNotaApp();
+  puntaje.focus();
+}
+function avanzarPuntajesCalculadoraApp(event,siguiente){
+  if(event.key!=='Enter'||event.isComposing)return;
+  event.preventDefault();
+  if(siguiente)document.getElementById(siguiente).focus();
+  else event.target.blur();
+}
 function openCalculadoraApp(){
   if(esCuentaProfesor())return;
   _resultadoCalculadoraApp=null;_destinosCalculadoraApp=[];_exigenciaEditadaCalculadoraApp=false;_pasoCalculadoraApp=1;
-  document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title">Calculadora de nota</div>
-    <p class="modal-desc">Convierte el puntaje de una prueba a nota. Puedes calcular sin elegir un ramo.</p>
+  const nativa=enAppNativa();
+  const puntaje=`
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-puntaje">Puntaje obtenido</label>
-    <input class="modal-input" id="calc-app-puntaje" type="text" inputmode="decimal" autocomplete="off" placeholder="Por ejemplo, 25" oninput="calcularNotaApp()">
+    <input class="modal-input" id="calc-app-puntaje" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 25':'Por ejemplo, 25'}" oninput="calcularNotaApp()"${nativa?' enterkeyhint="next" onkeydown="avanzarPuntajesCalculadoraApp(event,\'calc-app-total\')"':''}>`;
+  const total=`
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-total">Puntaje total</label>
-    <input class="modal-input" id="calc-app-total" type="text" inputmode="decimal" autocomplete="off" placeholder="Por ejemplo, 50" oninput="calcularNotaApp()">
-    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-exigencia">Exigencia (%)</label>
-    <input class="modal-input" id="calc-app-exigencia" type="text" inputmode="decimal" value="50" oninput="editarExigenciaCalculadoraApp()" onchange="recordarExigenciaCalculadoraApp()">
-    <details style="margin-bottom:12px;"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;">Más opciones de escala</summary>
+    <input class="modal-input" id="calc-app-total" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 50':'Por ejemplo, 50'}" oninput="calcularNotaApp()"${nativa?' enterkeyhint="done" onkeydown="avanzarPuntajesCalculadoraApp(event)"':''}>`;
+  const exigencia=`<input class="modal-input" id="calc-app-exigencia" type="text" inputmode="decimal" value="50" oninput="editarExigenciaCalculadoraApp()" onchange="recordarExigenciaCalculadoraApp()">`;
+  const escala=`
       <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmin">Nota mínima</label><input class="modal-input" id="calc-app-nmin" type="text" inputmode="decimal" value="1" oninput="calcularNotaApp()">
       <label class="modal-label" style="font-size:.8125rem;" for="calc-app-naprob">Nota de aprobación</label><input class="modal-input" id="calc-app-naprob" type="text" inputmode="decimal" value="4" oninput="calcularNotaApp()">
       <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmax">Nota máxima</label><input class="modal-input" id="calc-app-nmax" type="text" inputmode="decimal" value="7" oninput="calcularNotaApp()">
-      <label style="min-height:44px;display:flex;align-items:center;gap:10px;"><input id="calc-app-truncar" type="checkbox" onchange="calcularNotaApp()"> Truncar en vez de redondear</label>
-    </details>
-    <p id="calc-app-error" role="alert" style="color:var(--red);font-size:.8125rem;min-height:1.2em;"></p>
-    <div aria-live="polite" style="padding:16px;margin:8px 0 14px;background:var(--muted);border-radius:12px;">
-      <div style="font-size:.8125rem;color:var(--fg2);">Tu nota</div>
-      <strong id="calc-app-nota" style="display:block;font-size:2rem;font-variant-numeric:tabular-nums;">–</strong>
-      <div id="calc-app-detalle" style="font-size:.8125rem;color:var(--fg2);">Escribe tu puntaje y el total de la prueba.</div>
-    </div>
-    <details id="calc-app-tabla-det" class="calc-tabla" open>
-      <summary>Tabla de puntaje a nota</summary>
+      <label style="min-height:44px;display:flex;align-items:center;gap:10px;"><input id="calc-app-truncar" type="checkbox"${nativa?' role="switch"':''} onchange="calcularNotaApp()"> Truncar en vez de redondear</label>`;
+  const tabla=`
       <div class="calc-paso" role="group" aria-label="Incremento de la tabla">
         <span class="calc-paso-label">De a</span>
         <button type="button" class="calc-paso-btn" data-paso="1" aria-pressed="true" onclick="elegirPasoCalculadoraApp(1)">1</button>
@@ -250,18 +275,80 @@ function openCalculadoraApp(){
       </div>
       <p id="calc-app-paso-aviso" class="calc-paso-aviso" aria-live="polite"></p>
       <div class="calc-tabla-scroll"><table><thead><tr><th scope="col">Puntos</th><th scope="col">Nota</th></tr></thead><tbody id="calc-app-tabla"></tbody></table></div>
-    </details>
-    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-ramo">Guardar en un ramo</label>
-    <select id="calc-app-ramo" class="feedback-select" style="min-height:44px;" onchange="seleccionarRamoCalculadoraApp()">
-      <option value="">Solo calcular</option>${S.ramos.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join('')}
+    `;
+  const destino=`
+    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-ramo">${nativa?'Ramo':'Guardar en un ramo'}</label>
+    <select id="calc-app-ramo" class="feedback-select" style="min-height:44px;" onchange="seleccionarRamoCalculadoraApp()"${nativa&&!S.ramos.length?' disabled':''}>
+      <option value="">${nativa?'Elige un ramo':'Solo calcular'}</option>${S.ramos.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join('')}
     </select>
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-destino">Evaluación o casilla</label>
     <select id="calc-app-destino" class="feedback-select" style="min-height:44px;" onchange="calcularNotaApp()" disabled><option value="">Elige un ramo primero</option></select>
-    <p id="calc-app-destino-aviso" class="modal-desc">Las secciones de varias notas se editan en la ficha del ramo.</p>
-    <p id="calc-app-guardar-aviso" class="modal-desc">El puntaje obtenido y el total no se guardan.</p>
+    <p id="calc-app-destino-aviso" class="modal-desc">${nativa
+      ?(S.ramos.length?'':'Agrega un ramo en Inicio para guardar una nota.')
+      :'Las secciones de varias notas se editan en la ficha del ramo.'}</p>
+    <p id="calc-app-guardar-aviso" class="modal-desc">El puntaje obtenido y el total no se guardan.</p>`;
+  const guardar=`<button type="button" class="btn-confirm" id="calc-app-guardar" onclick="guardarNotaCalculadoraApp()" disabled>Guardar como nota</button>`;
+  document.getElementById('modal-content').innerHTML=nativa?`
+    <div class="calc-pantalla" id="calc-app-pantalla">
+      <header class="calc-barra">
+        <button type="button" id="calc-app-cerrar" class="hoja-cerrar" aria-label="Cerrar calculadora" onclick="closeModal()"></button>
+        <h1 id="modal-titulo">Calculadora de notas</h1>
+        <button type="button" class="calc-limpiar" aria-label="Limpiar puntajes" onclick="limpiarPuntajesCalculadoraApp()">Limpiar</button>
+      </header>
+      <div class="calc-contenido">
+        <div class="calc-principal">
+          <section class="calc-resultado" aria-label="Resultado">
+            <div class="calc-lectura">
+              <div class="calc-nota-label" id="calc-app-nota-label">Tu nota</div>
+              <output id="calc-app-nota" aria-labelledby="calc-app-nota-label" for="calc-app-puntaje calc-app-total">–</output>
+              <p id="calc-app-detalle"></p>
+            </div>
+            <div class="calc-medidor" id="calc-app-medidor">
+              <strong id="calc-app-porcentaje">–</strong><span>del total</span>
+            </div>
+          </section>
+          <section class="calc-entrada" aria-label="Puntajes y exigencia">
+            <div class="calc-puntajes"><div>${puntaje}</div><div>${total}</div></div>
+            <div class="calc-exigencia">
+              <label for="calc-app-exigencia">Exigencia <small>Porcentaje para aprobar</small></label>
+              <div>${exigencia}<span aria-hidden="true">%</span></div>
+            </div>
+            <p id="calc-app-error" role="alert"></p>
+          </section>
+        </div>
+        <details class="calc-guardar">
+          <summary tabindex="0">Guardar en GradeHub</summary>
+          <div class="calc-opcion-cuerpo">${destino}${guardar}</div>
+        </details>
+        <div class="calc-opciones">
+          <details>
+            <summary tabindex="0">Escala y redondeo</summary>
+            <div class="calc-opcion-cuerpo">${escala}</div>
+          </details>
+          <details id="calc-app-tabla-det" class="calc-tabla" data-diferida="true" ontoggle="if(this.open)calcularNotaApp()">
+            <summary tabindex="0">Tabla de puntaje a nota</summary>
+            <div class="calc-opcion-cuerpo">${tabla}</div>
+          </details>
+        </div>
+      </div>
+    </div>`:`
+    <div class="modal-title">Calculadora de nota</div>
+    <p class="modal-desc">Convierte el puntaje de una prueba a nota. Puedes calcular sin elegir un ramo.</p>
+    ${puntaje}${total}
+    <label class="modal-label" style="font-size:.8125rem;" for="calc-app-exigencia">Exigencia (%)</label>${exigencia}
+    <details style="margin-bottom:12px;"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;">Más opciones de escala</summary>${escala}</details>
+    <p id="calc-app-error" role="alert" style="color:var(--red);font-size:.8125rem;min-height:1.2em;"></p>
+    <div aria-live="polite" style="padding:16px;margin:8px 0 14px;background:var(--muted);border-radius:12px;">
+      <div style="font-size:.8125rem;color:var(--fg2);">Tu nota</div>
+      <strong id="calc-app-nota" style="display:block;font-size:2rem;font-variant-numeric:tabular-nums;">–</strong>
+      <div id="calc-app-detalle" style="font-size:.8125rem;color:var(--fg2);">Escribe tu puntaje y el total de la prueba.</div>
+    </div>
+    <details id="calc-app-tabla-det" class="calc-tabla" open><summary>Tabla de puntaje a nota</summary>${tabla}</details>
+    ${destino}
     <div class="modal-btns" style="position:sticky;bottom:0;background:var(--bg2);padding:8px 0;z-index:1;"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button>
-      <button type="button" class="btn-confirm" id="calc-app-guardar" onclick="guardarNotaCalculadoraApp()" disabled>Guardar como nota</button></div>`;
+      ${guardar}</div>`;
   openModal();calcularNotaApp();
+  if(nativa)document.getElementById('calc-app-cerrar').focus({preventScroll:true});
 }
 function guardarNotaCalculadoraApp(){
   const resultado=calcularNotaApp(),r=ramoCalculadoraApp();
@@ -270,10 +357,12 @@ function guardarNotaCalculadoraApp(){
   const cat=r?.categorias.find(c=>c.id===destino?.catId);
   if(!resultado||!r||!destino||!cat||!cat.directNota||
     ausenciaActivaCalculadoraApp(ausenciaDeEvaluacion(r,cat))||categoriaEximida(r,cat))return;
-  const e=numeroCalculadoraApp(document.getElementById('calc-app-exigencia').value);
-  // Campo opcional y aditivo: si no se eligió otra exigencia, las cuentas
-  // antiguas siguen sin esta clave y reciben 50 % por defecto.
-  if(e!==50||Object.prototype.hasOwnProperty.call(r,'exigenciaPuntaje'))r.exigenciaPuntaje=e;
+  // En la pantalla completa se guarda el cálculo mostrado. Cambiar la
+  // exigencia del ramo sigue siendo una edición explícita de ese campo.
+  if(!calculadoraAppPantallaCompleta()){
+    const e=numeroCalculadoraApp(document.getElementById('calc-app-exigencia').value);
+    if(e!==50||Object.prototype.hasOwnProperty.call(r,'exigenciaPuntaje'))r.exigenciaPuntaje=e;
+  }
   const nota=resultado.nota.toFixed(1);
   document.getElementById('calc-app-guardar').disabled=true;
   closeModal();showTab('home');openRamo(r.id);
@@ -341,7 +430,6 @@ function abrirMenuRamo(boton){
   abrirMenu(boton,[
     {texto:'Editar ramo',icono:ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),accion:openEditRamoModal},
     {texto:'Editar evaluaciones',icono:ic('<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>'),accion:openPautaManualModal},
-    ...(programaPdfEnMenu()?[{texto:'Subir programa…',icono:ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/>'),accion:()=>abrirProgramaPdf(r.id)}]:[]),
     ...(oficial?[{texto:'Reportar ponderaciones',icono:ic('<path d="M4 21V4h12l-1.5 4L16 12H4"/>'),accion:()=>openReportModal(r.id)}]:[]),
     'sep',
     {texto:'Eliminar ramo',peligro:true,icono:ic('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>'),accion:confirmDeleteRamo}

@@ -93,11 +93,13 @@ function contenidoEvolucionStatsHTML(){
     detalle:textoFechaEvolucion(p)+' · Nota '+nf(p.nota,2)+' · '+textoDeltaEvolucion(p.delta)+(p.delta===null?'':' puntos'),
     lectura:`${p.nombre} de ${p.ramo}, ${textoFechaEvolucion(p)}, nota ${nf(p.nota,2)}. Promedio ${fmtPromedioGeneral(p.valor)}. ${textoDeltaEvolucion(p.delta)}.`}));
   // Una marca por punto de nota en la escala 1 a 7 y cada 10 en la de 0 a 100.
+  // Todas con el formato de la escala («6,0», «5,0», «4,0»): antes solo la de
+  // aprobación llevaba decimal y el eje mezclaba «6», «5» y «4,0».
   const e=escalaNotas(),u=e.max>10?10:1;
   const piso=Math.min(Math.floor(e.aprueba/u)*u,Math.floor(Math.min(...validos.map(p=>p.valor))/u)*u);
   const techo=Math.max(e.aprueba+(e.max-e.aprueba)/3,Math.ceil(Math.max(...validos.map(p=>p.valor))/u)*u);
   const grafico=validos.length?htmlGraficoEvolucion(serie,'notas-estudiante','tu promedio en el tiempo',{
-    recto:true,unPunto:true,piso,techo,referencia:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>n===e.aprueba?notaDeAprobar():n,
+    recto:true,unPunto:true,piso,techo,referencia:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>notaDeEscala(n),
     resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio en orden guardado.'+' Segmentos rectos; línea discontinua en '+notaDeAprobar()+'.'
   }):`<p class="stats-evolucion-vacio">${puntos.length?'Aún no hay un promedio calculable para estas notas.':rangoEvolucionStats==='mes'?'No hay notas con fecha de este mes.':rangoEvolucionStats==='semana'?'No hay notas con fecha de esta semana.':'Todavía no hay notas para este rango.'}</p>`;
   const opciones=[['semana','Semana'],['mes','Mes'],['semestre','Semestre']];

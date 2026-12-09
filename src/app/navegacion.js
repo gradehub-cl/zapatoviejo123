@@ -242,7 +242,11 @@ function goHome(){
     const ramo=document.getElementById('screen-ramo');
     if(!ramo||!ramo.classList.contains('active')||document.documentElement.dataset.nav)return;
     if(document.querySelector('.modal-overlay.open,.confirm-overlay.open,#menu-flotante'))return;
-    const t=e.touches[0];if(t.clientX>BORDE)return;
+    // Con la barra lateral del iPad el borde de donde se vuelve es el del
+    // contenido, no el de la pantalla (ahí está la barra).
+    const nav=document.getElementById('bottom-nav'),rn=nav&&nav.getBoundingClientRect();
+    const desde=rn&&rn.height>rn.width&&rn.left<BORDE?rn.right:0;
+    const t=e.touches[0];if(t.clientX<desde||t.clientX>desde+BORDE)return;
     const destino=NAV_TABS.includes(currentTab)?currentTab:'home';
     const atras=document.getElementById('screen-'+destino);if(!atras)return;
     g={ramo,atras,destino,x0:t.clientX,y0:t.clientY,dx:0,decidido:false,hist:[[t.clientX,Date.now()]]};

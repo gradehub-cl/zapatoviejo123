@@ -46,7 +46,7 @@ const ficha=byId('cat-list').children.map(x=>x.innerHTML).join('\n');
 chk('el examen eximido sigue visible',/Examen/.test(ficha));
 chk('sin «undefined» ni «NaN» en la ficha',!/undefined|NaN/.test(ficha));
 const filaExamen=byId('cat-list').children.map(x=>x.innerHTML).find(h=>/Examen/.test(h)&&/exento/.test(h))||'';
-chk('el examen dice que está exento y no inventa una nota',/exento\/a/.test(filaExamen)&&/ramo-nota neutral[^>]*>·</.test(filaExamen));
+chk('el examen dice que está exento y no inventa una nota',/exento\/a/.test(filaExamen)&&/ramo-nota neutral[^>]*>—</.test(filaExamen));
 chk('el ramo conserva su promedio sin el examen',Math.abs(run('ramoAvg(__ramo)')-6)<0.005);
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail?1:0);

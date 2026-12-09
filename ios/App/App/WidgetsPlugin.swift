@@ -214,9 +214,16 @@ public class GradeHubWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         {"id":"c","nombre":"Programación","color":"#D85A30","promedio":5.9,"nivel":"good"},{"id":"d","nombre":"Economía","color":"#378ADD","promedio":4.2,"nivel":"warn"},
         {"id":"e","nombre":"Química","color":"#BA7517","promedio":6.1,"nivel":"good"},{"id":"f","nombre":"Teología","color":"#D4537E","promedio":5.5,"nivel":"good"}],
         "agenda":[{"ramoId":"demo","ramo":"Cálculo II","sigla":"MAT1620","color":"#7F77DD","evaluacion":"Interrogación 2","fecha":"\(f.string(from: enDosDias))","hora":"17:30","necesitas":"3.7","parte":30},
-        {"ramoId":"b","ramo":"Física","sigla":"FIS1514","color":"#1D9E75","evaluacion":"Control 4","fecha":"\(f.string(from: enDosDias.addingTimeInterval(86400)))"},
-        {"ramoId":"c","ramo":"Programación","sigla":"IIC1103","color":"#D85A30","evaluacion":"Tarea 3","fecha":"\(f.string(from: enDosDias.addingTimeInterval(4 * 86400)))"},
-        {"ramoId":"demo","ramo":"Cálculo II","sigla":"MAT1620","color":"#7F77DD","evaluacion":"Examen","fecha":"\(f.string(from: enDosDias.addingTimeInterval(9 * 86400)))"}]}
+        {"ramoId":"b","ramo":"Física","sigla":"FIS1514","color":"#1D9E75","evaluacion":"Control 4","fecha":"\(f.string(from: enDosDias.addingTimeInterval(86400)))","necesitas":"5.2","parte":10},
+        {"ramoId":"c","ramo":"Programación","sigla":"IIC1103","color":"#D85A30","evaluacion":"Tarea 3","fecha":"\(f.string(from: enDosDias.addingTimeInterval(4 * 86400)))","margen":true,"necesitas":"1.0"},
+        {"ramoId":"d","ramo":"Economía","sigla":"EAE1110","color":"#378ADD","evaluacion":"Prueba 2","fecha":"\(f.string(from: enDosDias.addingTimeInterval(6 * 86400)))","necesitas":"4.4","parte":35},
+        {"ramoId":"demo","ramo":"Cálculo II","sigla":"MAT1620","color":"#7F77DD","evaluacion":"Examen","fecha":"\(f.string(from: enDosDias.addingTimeInterval(9 * 86400)))","necesitas":"3.9","parte":40}],
+        "escala":{"min":1,"max":7,"aprueba":4,"paso":0.1},
+        "pendientes":[{"tipo":"recorregir","ramoId":"b","ramo":"Física","sigla":"FIS1514","color":"#1D9E75","evaluacion":"Control 3","fecha":"\(f.string(from: enDosDias))"},
+        {"tipo":"sin-nota","ramoId":"e","ramo":"Química","sigla":"QIM100","color":"#BA7517","evaluacion":"Laboratorio 5","fecha":null},
+        {"tipo":"sin-fecha","ramoId":"f","ramo":"Teología","sigla":"TTF012","color":"#D4537E","evaluacion":"Ensayo final","fecha":null}],
+        "estadisticas":{"avance":62,"rango":{"piso":"4.1","techo":"6.2","nivelPiso":"warn","nivelTecho":"good"},
+        "exigente":{"ramoId":"b","ramo":"Física","color":"#1D9E75","necesitas":"5.2"}}}
         """
         UserDefaults(suiteName: grupo)?.set(json, forKey: clave)
         WidgetCenter.shared.reloadAllTimelines()

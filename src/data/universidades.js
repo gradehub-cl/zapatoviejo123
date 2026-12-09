@@ -96,7 +96,9 @@ const UNIVERSIDADES_CHILE=[
   ['uahc','UAHC','Universidad Academia de Humanismo Cristiano',['La Academia']],
   ['uda','UDA','Universidad de Atacama'],
   ['uay','UAY','Universidad de Aysén'],
-  ['uautonoma','UA','Universidad Autónoma de Chile',['UAutónoma']],
+  // Monograma «UAut»: «UA» ya es el de la U. de los Andes y en el onboarding
+  // salían dos cuadros iguales uno debajo del otro.
+  ['uautonoma','UA','Universidad Autónoma de Chile',['UAutónoma'],'UAut'],
   ['ubo','UBO',"Universidad Bernardo O’Higgins"],
   ['ubio','UBB','Universidad del Bío-Bío',['Biobío','Bio Bio']],
   ['ubolivariana','UB','Universidad Bolivariana'],
@@ -164,10 +166,10 @@ const COLORES_UNIVERSIDAD={
   // ucentral.cl Brandbook-UCENTRAL-2026.pdf, p. 23: «Azul clásico», Pantone 2154 C
   ucen:'#004680',
 };
-for(const [id,short,nombreCompleto,alias] of UNIVERSIDADES_CHILE){
+for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_CHILE){
   const name=nombreCompleto.replace(/^Universidad /,'U. ');
   const fondo=COLORES_UNIVERSIDAD[id];
-  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,registroBasico:true,...(fondo?{colores:{fondo,texto:'#FFFFFF'}}:{})};
+  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true,...(fondo?{colores:{fondo,texto:'#FFFFFF'}}:{})};
 }
 
 // Institutos profesionales y CFT con más matrícula (Mineduc, mismo directorio).

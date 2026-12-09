@@ -72,6 +72,16 @@ chk('las estadísticas son las mismas de la pantalla Estadísticas',r.estadistic
   &&r.estadisticas.exigente.ramoId===a.run('loQueFaltaPorRamo(S.ramos)[0].ramo.id')&&r.estadisticas.exigente.necesitas===a.run('nfNecesariaDato(loQueFaltaPorRamo(S.ramos)[0].necesita)'));
 chk('no lleva notas individuales ni nombres de personas',!JSON.stringify(r).includes('"valor"')&&!('userName' in r));
 
+console.log('\n=== El widget recibe la mínima de la universidad cuando basta para aprobar ===');
+const metas=contexto(false);
+for(const [tenant,hecha,esperada] of [['uc',6,'1.0'],['usm',70,'0']]){
+  metas.run(`S.tenant='${tenant}';S.ramos=[{id:'r',nombre:'Ramo sintético',categorias:[
+    {id:'p',nombre:'Prueba',peso:90,notas:[{id:'q',valor:${hecha}}]},
+    {id:'f',nombre:'Final',peso:10,fecha:'2026-12-01',notas:[]}]}];`);
+  const meta=metas.run('resumenParaWidgets(new Date(2026,10,30,12)).agenda[0]');
+  chk(`la mínima de ${tenant} llega en necesitas (${esperada})`,meta?.margen===true&&meta.necesitas===esperada);
+}
+
 console.log('\n=== Pendientes, en orden de urgencia (#639) ===');
 const p=contexto(false);
 p.run(`S.ramos[1].categorias[1].notas[0].recorreccionPendiente=true;S.ramos[1].categorias[1].notas[0].nombre='Control 1';delete S.ramos[0].categorias[2].fecha;`);
@@ -142,6 +152,54 @@ chk('el widget y los atajos no calculan notas: no hay promedios ni ponderaciones
 chk('la nota en el widget es privada en la pantalla de bloqueo',/privacySensitive/.test(leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift')));
 // Siri dice ramos, salas y notas en voz alta: con el iPhone bloqueado pide desbloquear antes.
 chk('los atajos de Siri piden desbloquear el iPhone',(leer('ios/App/App/Atajos.swift').match(/authenticationPolicy: IntentAuthenticationPolicy = \.requiresAuthentication/g)||[]).length===2);
+
+console.log('\n=== Nota necesaria del widget: nunca menor que la real (fuerza bruta) ===');
+// Ramos sintéticos al azar (semilla fija): para cada evaluación pendiente se
+// prueba cada décima de 1,0 a 7,0 con el motor y se compara con lo que dice el
+// widget. La nota mostrada tiene que aprobar y la décima anterior no.
+{
+  const d=contexto(false);
+  const res=d.run(`(()=>{
+    let semilla=7,malos=[],casos=0;
+    const azar=()=>{semilla=(semilla*16807)%2147483647;return semilla/2147483647;};
+    for(let k=0;k<150;k++){
+      const n=2+Math.floor(azar()*4),pesos=[];let resto=100;
+      for(let i=0;i<n;i++){const p=i===n-1?resto:Math.max(5,Math.round(azar()*resto/(n-i)*1.6));pesos.push(Math.min(p,resto-(n-1-i)*5));resto-=pesos[i];}
+      const pend=Math.floor(azar()*n);
+      const cats=pesos.map((p,i)=>({id:'c'+i,nombre:'Ev '+i,peso:p,fecha:i===pend?'2026-12-20':undefined,
+        notas:i===pend||azar()<0.3?[]:[{id:'n'+i,valor:Math.round((1+azar()*6)*10)/10}]}));
+      const r=normalize({ramos:[{id:'z'+k,nombre:'Sintético '+k,color:'#000',gates:[],categorias:cats}]}).ramos[0];
+      const e={ramo:r,cat:r.categorias[pend],nota:null};
+      const m=notaParaIrConCuatro(e);if(!m)continue;casos++;
+      const ok=x=>{const c=ramoConNotaHipotetica(r,e,x);const v=ramoAvg(c);return v!==null&&notaAprobadaRamo(c,v);};
+      let real=null;for(let i=10;i<=70;i++)if(ok(i/10)){real=i/10;break;}
+      if(m.margen){if(real!==1)malos.push(k+':margen');continue;}
+      if(m.inalcanzable){if(real!==null)malos.push(k+':inalcanzable '+real);continue;}
+      const x=Number(m.nota);
+      if(!ok(x)||x<real-1e-9)malos.push(k+': muestra '+m.nota+' real '+real);
+    }
+    return {casos,malos};
+  })()`);
+  chk('la nota del widget aprueba y nunca es menor que la mínima real ('+res.casos+' casos)',res.casos>100&&res.malos.length===0);
+  if(res.malos.length)console.log('   ',res.malos.slice(0,5).join(' | '));
+  chk('lo que más te exige: si redondeado pasa el 7,0, dice que no alcanza (no «7,1»)',
+    d.run('necesitaEnEscala(7.03)')===null&&d.run('necesitaEnEscala(7)')==='7.0'&&d.run('necesitaEnEscala(5.21)')==='5.3'&&d.run('necesitaEnEscala(0.4)')==='1.0');
+  const r2=d.run('resumenParaWidgets(new Date(2026,9,6,12))');
+  chk('el resumen trae la escala de la cuenta para barras y decimales',r2.escala&&r2.escala.min===1&&r2.escala.max===7&&r2.escala.aprueba===4&&r2.escala.paso===0.1);
+}
+
+console.log('\n=== Qué widgets hay ===');
+{
+  const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');
+  const paquete=w.slice(w.indexOf('struct GradeHubWidgets: WidgetBundle'));
+  chk('quedan próxima evaluación, promedio, pendientes, próxima clase, hoy en la u, la Actividad y la calculadora',
+    ['ProximaEvaluacionWidget()','PromedioGeneralWidget()','PendientesWidget()','ProximaClaseWidget()','ActividadPruebaWidget()','HoyEnLaUWidget()','CalculadoraNotasControl()'].every(x=>paquete.includes(x)));
+  chk('«Estadísticas» se fusionó con Promedio general (rango y lo que más te exige)',!/EstadisticasWidget|ElegirEstadistica/.test(w)&&/PUEDE QUEDAR ENTRE/.test(w)&&/Lo que más te exige/.test(w));
+  const familias=k=>{const i=w.indexOf('kind: "'+k+'"');return w.slice(i,w.indexOf('supportedFamilies',i)+200);};
+  chk('los widgets del semestre tienen tamaño grande para iPad',['proxima-evaluacion','promedio-general','proxima-clase','hoy-en-la-u'].every(k=>/\.systemLarge/.test(familias(k))));
+  chk('el promedio en el bloqueo es privado',/accessoryCircularCapacity[\s\S]{0,200}/.test(w)&&/Text\(nota\(p\.oficial\)\)\.monospacedDigit\(\)\.privacySensitive\(\)/.test(w));
+  chk('el widget no escribe una nota mínima propia: usa la de la escala',!/"1\.0"/.test(w));
+}
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

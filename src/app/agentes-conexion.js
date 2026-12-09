@@ -247,6 +247,8 @@ function propuestaFechasLimpia(valor){
     const evaluacion=String(fila&&fila.evaluacion||'').trim();
     const fecha=String(fila&&fila.fecha||'').trim();
     const hora=fila&&fila.hora?String(fila.hora).trim():null;
+    // La sala viene del agente: texto corto, sin saltos ni espacios de más.
+    const sala=fila&&typeof fila.sala==='string'?fila.sala.replace(/\s+/g,' ').trim().slice(0,SALA_EVALUACION_MAX):'';
     const casilla=fila&&fila.casilla==null?null:Number(fila.casilla);
     const clave=normName(evaluacion)+'#'+(casilla==null?'':casilla);
     if(!evaluacion||!FECHA_PROP_RE.test(fecha)||vistas.has(clave))return null;
@@ -254,7 +256,7 @@ function propuestaFechasLimpia(valor){
     if(y<anio-1||y>anio+1)return null;
     if(hora&&!HORA_RE.test(hora))return null;
     if(casilla!==null&&(!Number.isInteger(casilla)||casilla<1||casilla>100))return null;
-    vistas.add(clave);fechas.push({evaluacion,fecha,hora:hora||null,casilla});
+    vistas.add(clave);fechas.push({evaluacion,fecha,hora:hora||null,casilla,...(sala?{sala}:{})});
   }
   if(!fechas.length||fechas.length>60)return null;
   return {id,ramo,ramoKey,fuente,fechas,createdAt:valor.created_at||null};

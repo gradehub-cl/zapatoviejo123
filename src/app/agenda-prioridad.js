@@ -218,7 +218,7 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
     <div class="ag-row-main">
       <div class="ag-row-top">
         <span class="ag-row-when ${e.nivel}">${cuandoTexto(e.dias)}</span>
-        <span class="ag-row-date">${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}</span>
+        <span class="ag-row-date">${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}${salaVisible(e)?' · '+esc(salaVisible(e)):''}</span>
         <span class="ag-row-peso ${peso!==null&&peso>=30?'heavy':''}">${pesoEventoAgendaTexto(e)}</span>
       </div>
       <div class="ag-row-name">${esc(nombreEventoAgenda(e))}</div>

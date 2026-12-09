@@ -1,16 +1,35 @@
 
+// Cómo se lee el horario de una universidad (y carrera), o null si la foto no
+// se ofrece. Lo `soloApp` existe solo dentro de la app; en la web sigue igual.
+function fuenteHorarioFoto(tenant=S.tenant,carrera=S.carrera){
+  let f=HORARIO_FOTO_POR_TENANT[tenant]||null;
+  const app=typeof enAppNativa==='function'&&enAppNativa();
+  if(f&&f.fueraDeFen&&app&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
+  return f&&(!f.soloApp||app)?f:null;
+}
+// Si la foto no se puede leer, escribir los ramos a mano sin salir del paso.
+function mostrarSalidaAManoHorario(){
+  const b=document.getElementById('m-horario-a-mano');
+  if(b)b.hidden=false;
+}
+function horarioAMano(){
+  openAddRamoModal(alAgregarRamo,alCancelarAgregarRamo);
+}
 let _horarioUCReconocido=null,_horarioSeccionesUC=[],_horarioClasesUC=[],_horarioAvisosUC=[],_horarioTextoPegado='';
 function abrirImportarHorarioBuscacursos(conservarTexto=false){
-  const fuente=HORARIO_FOTO_POR_TENANT[S.tenant];
+  const fuente=fuenteHorarioFoto();
   if(!fuente)return;
   if(!conservarTexto)_horarioTextoPegado='';
   _horarioUCReconocido=null;_horarioClasesUC=[];
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Subir foto de tu horario</div>
-    <p class="modal-desc">Sube un pantallazo de tu horario de ${fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde)}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.</p>
+    <p class="modal-desc">Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde)}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.</p>
     <label class="btn-confirm horario-foto-btn" for="m-horario-foto">Elegir foto del horario</label>
     <input type="file" id="m-horario-foto" class="horario-foto-input" accept="image/*" onchange="leerFotoHorario(this)" aria-describedby="m-horario-estado"/>
-    <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.</p>
+    <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
+      ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
+      :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>
+    <button type="button" class="btn-cancel horario-a-mano" id="m-horario-a-mano" onclick="horarioAMano()" hidden>Escribir mis ramos a mano</button>
     <details class="horario-texto-alt"${conservarTexto&&_horarioTextoPegado?' open':''}>
       <summary>¿Tienes el horario como texto? Pégalo</summary>
       <textarea id="m-horario-texto" class="horario-importar-texto" rows="5" maxlength="20000" placeholder="Ej.: ${esc(fuente.ejemplo)}" aria-label="Tu horario como texto"></textarea>
@@ -51,8 +70,9 @@ const resumenHorarioFoto=bloques=>bloques.map(b=>`${diasBloqueHorario(b)} ${b.in
 // `lecturasFoto` (las lecturas de una foto) llega de leerFotoHorario; sin él,
 // se lee lo pegado.
 async function reconocerHorarioBuscacursos(lecturasFoto){
-  const tenant=S.tenant,fuente=HORARIO_FOTO_POR_TENANT[tenant];
+  const tenant=S.tenant,fuente=fuenteHorarioFoto();
   if(!fuente)return false;
+  if(fuente.generico)return reconocerHorarioGenerico(lecturasFoto);
   const deFoto=Array.isArray(lecturasFoto)||typeof lecturasFoto==='string';
   const estado=document.getElementById('m-horario-estado');
   const entrada=document.getElementById('m-horario-texto');
@@ -68,7 +88,12 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
     .map(c=>({...c,sigla:sinPrefijo(c.sigla)}));
   let codigos=leer();
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];
+  // En la app, una foto sin siglas de Mi UC o Docencia Web (otra vista, otro
+  // portal) se lee con el lector de cualquier horario antes de rendirse.
+  const app=typeof enAppNativa==='function'&&enAppNativa();
+  if(!codigos.length&&deFoto&&app)return reconocerHorarioGenerico(lecturasFoto);
   if(!codigos.length){
+    mostrarSalidaAManoHorario();
     estado.textContent=deFoto
       ?`No encontramos siglas en la foto. Prueba con un pantallazo más nítido, donde se lean códigos como ${fuente.ejemplo}.`
       :`No encontramos siglas con sección, como ${fuente.ejemplo}. Revisa lo que pegaste.`;
@@ -99,6 +124,7 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   // "IC2233" junto a IIC2233 es la misma sigla leída cortada, no un ramo que
   // falte: avisarla solo haría dudar de un resultado que está bien.
   const conocidas=[...secciones.keys()].filter(sigla=>porSigla.has(sigla));
+  if(!conocidas.length&&deFoto&&app)return reconocerHorarioGenerico(lecturasFoto);
   const desconocidas=[...secciones.keys()].filter(sigla=>!porSigla.has(sigla)&&!conocidas.some(k=>k!==sigla&&k.endsWith(sigla)));
   // El catálogo combinado decide qué nombre corresponde al preset cuando la
   // malla y el archivo completo llaman distinto al mismo ramo.
@@ -160,6 +186,66 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   pintarRevisionHorarioUC();
   return true;
 }
+// Cualquier universidad (#1443): el lector genérico propone ramos con sus
+// clases. Lo que está en el catálogo entra como ramo del catálogo (con su
+// programa, si hay); lo demás, como ramo escrito a mano con el nombre leído,
+// que la persona puede corregir en la revisión. A un ramo que ya tienes solo
+// se le completa la sección y el horario si estaba vacío. Nada se guarda
+// hasta Aplicar.
+async function reconocerHorarioGenerico(lecturasFoto){
+  const tenant=S.tenant,carrera=S.carrera;
+  const deFoto=Array.isArray(lecturasFoto)||typeof lecturasFoto==='string';
+  const estado=document.getElementById('m-horario-estado');
+  const entrada=document.getElementById('m-horario-texto');
+  if(!estado||(!deFoto&&!entrada))return false;
+  if(!deFoto)_horarioTextoPegado=entrada.value;
+  _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];
+  const leidos=ramosDeFotoGenerico(deFoto?lecturasFoto:[entrada.value]);
+  if(!leidos.length){
+    estado.textContent=deFoto
+      ?'No pudimos leer ramos en la foto. Prueba con un pantallazo más nítido de tu horario, o escribe tus ramos a mano.'
+      :'No encontramos ramos con día y hora en lo que pegaste. Revisa el texto o escribe tus ramos a mano.';
+    mostrarSalidaAManoHorario();
+    return false;
+  }
+  const boton=document.getElementById('m-horario-reconocer');
+  if(boton)boton.disabled=true;
+  let porSigla=null;
+  try{porSigla=await siglasParaHorario(tenant);}catch(e){}
+  if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
+  if(boton)boton.disabled=false;
+  const catalogo=indiceBusquedaCatalogo(tenant,carrera).todos.filter(r=>r&&r.nombre);
+  const nuevos=[],completar=[];let yaTienes=0;
+  leidos.forEach(l=>{
+    const enCatalogo=ramoCatalogoParaHorario(l,catalogo,porSigla||new Map());
+    // Un código fuera del catálogo se guarda solo si se leyó igual en dos
+    // celdas: una sigla mal leída quedaría pegada al ramo.
+    const sigla=enCatalogo?enCatalogo.sigla:(l.codigo&&l.codigoVeces>=2?l.codigo:null);
+    const r={sigla,seccion:l.seccion,nombre:enCatalogo?enCatalogo.nombre:acentosNombreHorario(l.nombre),horario:l.horario,generico:true,aMano:!enCatalogo};
+    const ramo=(sigla&&ramoConSigla(sigla))||(S.ramos||[]).find(x=>normName(x.nombre)===normName(r.nombre))||null;
+    if(!ramo){nuevos.push(r);return;}
+    yaTienes++;
+    const seccion=r.seccion!=null&&ramo.seccion!==r.seccion?r.seccion:null;
+    const horario=r.horario.length&&!copiarHorario(ramo.horario).length?r.horario:null;
+    if(seccion!=null||horario)completar.push({id:ramo.id,nombre:ramo.nombre,sigla:ramo.sigla||null,antes:ramo.seccion??null,seccion,horario,generico:true,
+      marcado:seccion==null||ramo.seccion==null});
+  });
+  nuevos.forEach(r=>{r.marcado=true;});
+  _horarioUCReconocido=nuevos;_horarioSeccionesUC=completar;
+  const avisos=[];
+  if(nuevos.some(r=>r.aMano))avisos.push('Los que no están en el catálogo van con el nombre que leímos: corrígelo si hace falta.');
+  if(yaTienes)avisos.push(`${yaTienes} ${yaTienes===1?'ramo ya está':'ramos ya están'} en tu semestre.`);
+  if(nuevos.some(r=>!r.horario.length))avisos.push('Al que le falte el horario se lo puedes poner en su ficha.');
+  avisos.push('¿Falta alguno? Agrégalo a mano o prueba con otra foto.');
+  _horarioAvisosUC=avisos;
+  track('horario_generico_leido',{ramos:leidos.length,a_mano:nuevos.filter(r=>r.aMano).length,de_foto:deFoto});
+  pintarRevisionHorarioUC();
+  return true;
+}
+function nombreRevisionHorario(i,valor){
+  const r=(_horarioUCReconocido||[])[i];
+  if(r&&r.aMano)r.nombre=String(valor||'').slice(0,NOMBRE_MAX);
+}
 // Junta la foto con BuscaCursos. De la foto salen día, módulo y tipo (por el
 // color de la celda); de BuscaCursos, la sala y los profesores de esa sección.
 // Si los dos no calzan, se avisa en la revisión: no se corrige en silencio.
@@ -216,15 +302,23 @@ function recordarMarcasRevisionHorario(){
 }
 function pintarRevisionHorarioUC(){
   const avisos=_horarioAvisosUC||[];
-  const horasHtml=h=>h&&h.length?`<small>${esc(resumenHorarioFoto(h))}</small>`:'';
+  const horasHtml=(h,generico)=>!h||!h.length?'':generico
+    ?`<ul class="horario-revision-bloques">${h.map(b=>`<li>${esc(textoBloqueRevision(b))}</li>`).join('')}</ul>`
+    :`<small>${esc(resumenHorarioFoto(h))}</small>`;
   const conHorario=_horarioSeccionesUC.some(r=>r.horario);
-  const lista=(_horarioUCReconocido||[]).map((r,i)=>`<label class="agent-ramo-row">
+  // Un ramo escrito a mano trae el nombre como lo leyó la foto: se corrige
+  // ahí mismo, antes de agregarlo.
+  const lista=(_horarioUCReconocido||[]).map((r,i)=>r.aMano?`<div class="agent-ramo-row horario-a-mano-row">
+    <input type="checkbox" class="agent-ramo-check horario-ramo-check" data-i="${i}"${r.marcado?' checked':''} aria-label="Agregar este ramo"/>
+    <span><input type="text" class="horario-nombre-input" value="${esc(r.nombre)}" maxlength="${NOMBRE_MAX}" aria-label="Nombre del ramo, leído de tu foto" autocapitalize="sentences" oninput="nombreRevisionHorario(${i},this.value)"/>
+      ${r.sigla||r.seccion!=null?`<small>${[r.sigla,r.seccion!=null?`Sección ${r.seccion}`:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}${horasHtml(r.horario,true)}</span>
+  </div>`:`<label class="agent-ramo-row">
     <input type="checkbox" class="agent-ramo-check horario-ramo-check" data-i="${i}"${r.marcado?' checked':''}/>
-    <span><b>${esc(r.nombre)}</b><small>${esc(r.sigla)}${r.seccion!=null?` · Sección ${r.seccion}`:''}</small>${horasHtml(r.horario)}</span>
+    <span><b>${esc(r.nombre)}</b>${r.sigla||r.seccion!=null?`<small>${esc(r.sigla||'')}${r.sigla&&r.seccion!=null?' · ':''}${r.seccion!=null?`Sección ${r.seccion}`:''}</small>`:''}${horasHtml(r.horario,r.generico)}</span>
   </label>`).join('');
   const listaSecciones=_horarioSeccionesUC.map((r,i)=>`<label class="agent-ramo-row">
     <input type="checkbox" class="agent-ramo-check horario-seccion-check" data-i="${i}"${r.marcado?' checked':''}/>
-    <span><b>${esc(r.nombre)}</b><small>${esc(r.sigla)}${r.seccion==null?'':r.antes==null?` · Sección ${r.seccion}`:` · Sección ${r.antes} → ${r.seccion}`}</small>${horasHtml(r.horario)}</span>
+    <span><b>${esc(r.nombre)}</b>${r.sigla||r.seccion!=null?`<small>${esc(r.sigla||'')}${r.seccion==null?'':`${r.sigla?' · ':''}${r.antes==null?`Sección ${r.seccion}`:`Sección ${r.antes} → ${r.seccion}`}`}</small>`:''}${horasHtml(r.horario,r.generico)}</span>
   </label>`).join('');
   const listaClases=_horarioClasesUC.map((r,i)=>`<div class="horario-revision-ramo">
     <label class="agent-ramo-row">
@@ -265,7 +359,7 @@ function corregirClasesRevisionHorario(i){
     alGuardar:bloques=>{r.bloques=bloques;r.marcado=bloques.length>0;pintarRevisionHorarioUC();}});
 }
 function aplicarHorarioBuscacursos(){
-  if(!HORARIO_FOTO_POR_TENANT[S.tenant]||!Array.isArray(_horarioUCReconocido))return false;
+  if(!fuenteHorarioFoto()||!Array.isArray(_horarioUCReconocido))return false;
   const marcados=[...document.querySelectorAll('.horario-ramo-check')]
     .filter(c=>c.checked).map(c=>_horarioUCReconocido[Number(c.dataset.i)]).filter(Boolean);
   const seccionesMarcadas=[...document.querySelectorAll('.horario-seccion-check')]
@@ -275,6 +369,8 @@ function aplicarHorarioBuscacursos(){
   if(!marcados.length&&!seccionesMarcadas.length&&!clasesMarcadas.length){showToast('No marcaste nada',true);return false;}
   let puestos=0,actualizados=0,horarios=0;
   marcados.forEach(r=>{
+    // Un ramo escrito a mano entra con el nombre que dejó la persona.
+    if(r.aMano){r.nombre=String(r.nombre||'').replace(/\s+/g,' ').trim().slice(0,NOMBRE_MAX);if(!r.nombre)return;}
     if(ramoPropuestoYaEsta(r))return;
     const creado=crearRamoDesdeCatalogo(r.nombre,r.sigla,r.seccion??null);
     if(!creado)return;
@@ -286,7 +382,7 @@ function aplicarHorarioBuscacursos(){
   // cambió la sigla, no se le escribe nada.
   seccionesMarcadas.forEach(r=>{
     const ramo=(S.ramos||[]).find(x=>x.id===r.id);
-    if(!ramo||ramoConSigla(r.sigla)!==ramo)return;
+    if(!ramo||(r.sigla?ramoConSigla(r.sigla)!==ramo:normName(ramo.nombre)!==normName(r.nombre)))return;
     const seccion=r.seccion==null?null:seccionValida(r.seccion);
     if(seccion!==null&&ramo.seccion!==seccion){
       ramo.seccion=seccion;
@@ -308,7 +404,7 @@ function aplicarHorarioBuscacursos(){
   save();
   if(puestos)track('ramos_horario_agregados',{cantidad:puestos});
   if(actualizados)track('secciones_horario_puestas',{cantidad:actualizados});
-  if(horarios)track(HORARIO_FOTO_POR_TENANT[S.tenant].horas?'horarios_clases_puestos':'horarios_foto_guardados',{cantidad:horarios});
+  if(horarios)track(fuenteHorarioFoto().horas||fuenteHorarioFoto().generico?'horarios_clases_puestos':'horarios_foto_guardados',{cantidad:horarios});
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];_horarioTextoPegado='';
   const despues=puestos?alAgregarRamo:null;
   alCancelarAgregarRamo=null;

@@ -41,12 +41,14 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   cliente(`n=>n==='amigos_estado'?{data:{username:'ana_s',recibidas:1},error:null}:n==='mis_grupos'?{data:[{id:'g1',nombre:'Estudio',estado:'invitado',miembros:2,invitado_por:'beto_ej'}],error:null}:{data:null,error:{message:'Could not find the function'}}`);
   await run('cargarAmigos()');
   chk('sin amigos_notas.sql, no se ofrece compartir notas',run('amigosGruposDisponible')===true&&run('amigosNotasDisponible')===false);
-  chk('la sección Grupos muestra la invitación',/Estudio/.test(run('seccionGruposHTML()'))&&/grupo-aceptar/.test(run('seccionGruposHTML()')));
+  // Maqueta #1428: las invitaciones a grupos viven en Solicitudes, primero; la pestaña Grupos lista solo los tuyos.
+  run("pintarSolicitudes(document.getElementById('amigos-body'))");
+  chk('Solicitudes muestra la invitación al grupo para unirse',/Estudio/.test(el('amigos-body').innerHTML)&&/grupo-aceptar/.test(el('amigos-body').innerHTML)&&!/grupo-aceptar/.test(run('seccionGruposHTML()')));
   const nav=el('nav-amigos'),icono=nuevo(),marca={textContent:''};
   nav.querySelector=sel=>sel==='.nav-icon'?icono:null;nav.setAttribute=(k,v)=>{nav['_'+k]=v;};
   ctx.document.createElement=()=>Object.assign(marca,nuevo());
   run('pintarInsigniaAmigos()');ctx.document.createElement=nuevo;
-  chk('la insignia suma solicitudes e invitaciones a grupos',nav['_aria-label']==='Amigos, 2 pendientes'&&marca.textContent==='2');
+  chk('la insignia suma solicitudes, invitaciones a grupos y novedades de grupos',nav['_aria-label']==='Amigos, 2 pendientes'&&marca.textContent==='2');
   chk('bajo el grupo, quiénes están, como WhatsApp',run(`lineaGrupo({estado:'miembro',miembros:5,nombres:['Beto','Dani']})`)==='Tú, Beto, Dani y 2 más'
     &&run(`lineaGrupo({estado:'invitado',miembros:2,nombres:['Dani','Gabi']})`)==='Dani y Gabi'&&run(`listaNombres(['Beto'])`)==='Beto');
   chk('el avatar del grupo son dos iniciales superpuestas',/pila/.test(run(`avatarGrupoHTML(['Beto','Dani'])`))&&!/pila/.test(run(`avatarGrupoHTML([])`)));
@@ -76,10 +78,10 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   run(`amigosGruposDisponible=true;amigosGruposCache=[{id:'g1',nombre:'Estudio & repaso',estado:'miembro',miembros:2}];
     amigosListaCache=[];S.ramos=[];`);
   chk('sin amigos se puede crear un grupo para invitar por enlace',
-    /Estudio &amp; repaso/.test(run('seccionGruposHTML()'))&&/grupo-nuevo/.test(run('seccionGruposHTML()')));
+    /Estudio &amp; repaso/.test(run('panelGruposHTML()'))&&/data-amigos="grupo-nuevo"/.test(run('panelGruposHTML()')));
   run(`amigosListaCache=[{estado:'amigos',username:'beto_ej',nombre:'Beto'}];`);
   chk('con amigos aparece la acción para crear y el selector tiene etiquetas',
-    /Crear grupo/.test(run('seccionGruposHTML()'))&&/role="status"[\s\S]*<label class="amigos-elegir"/.test(run('elegirAmigosHTML([])')));
+    /aria-label="Crear grupo"/.test(run('panelGruposHTML()'))&&/role="status"[\s\S]*<label class="amigos-elegir"/.test(run('elegirAmigosHTML([])')));
   run(`var abrirModalOriginal=openModal;openModal=()=>{};
     pintarGrupo('g1',[{username:'ana_ej',yo:true,creador:true,estado:'miembro'},{username:'beto_ej',nombre:'Beto',estado:'miembro'},
       {username:'carla_ej',nombre:'Carla',estado:'invitado'}]);openModal=abrirModalOriginal;`);
@@ -182,6 +184,56 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
 
   run(`S.tenant='uc';`);
   chk('ramos en común solo dentro de la misma universidad',run(`ramosEnComunAmigo({universidad:'uai'},[{nombre:'X',sigla:'SYN101'}]).length`)===0&&run(`mismaUAmigo({universidad:'uc'})`)===true);
+
+  console.log('\n=== Maqueta de Amigos (#1428) ===');
+  {
+    // Yo: lunes y miércoles 08:20–12:00. Beto: igual (turno perfecto). Dani: solo lunes igual y martes distinto (parcial).
+    // Eli: no carga horario (sin datos, no «no coinciden»). Fran: va a la de las 08:20 pero la marcó «no voy».
+    run(`S.tenant='uc';S.ramos=normalizarRamosAmigo([{nombre:'Mío',sigla:'SYN0',horario:[{dias:['L','W'],inicio:'08:20',fin:'12:00'}]}]);
+      amigosGruposDisponible=true;amigosPestana='grupos';amigosVistaSolicitudes=false;
+      amigosGruposCache=[{id:'g1',nombre:'Estudio',estado:'miembro',miembros:3,nombres:['Beto','Dani']},{id:'g2',nombre:'Repaso',estado:'invitado',miembros:2,nombres:['Eli'],invitado_por:'eli_ej'}];
+      amigosEstadoCache={username:'ana_s',recibidas:1};
+      amigosListaCache=[{id:'b',username:'beto_ej',nombre:'Beto',estado:'amigos'},{id:'d',username:'dani99',nombre:'Dani',estado:'amigos'},
+        {id:'e',username:'eli_ej',nombre:'Elí',estado:'amigos'},{id:'f',username:'fran_ej',nombre:'José Fran',estado:'amigos'},
+        {id:'r',username:'gabi_ej',nombre:'Gabi',estado:'recibida'},{id:'s',username:'hugo_ej',nombre:'Hugo',estado:'enviada'}];
+      amigosHorariosCache=new Map([
+        ['b',normalizarRamosAmigo([{nombre:'B',sigla:'SYN1',horario:[{dias:['L','W'],inicio:'08:30',fin:'11:50'}]}])],
+        ['d',normalizarRamosAmigo([{nombre:'D',sigla:'SYN2',horario:[{dias:['L'],inicio:'08:20',fin:'12:00'},{dias:['W'],inicio:'14:00',fin:'16:00'}]}])],
+        ['e',normalizarRamosAmigo([])],
+        ['f',normalizarRamosAmigo([{nombre:'F',sigla:'SYN3',horario:[{dias:['L','W'],inicio:'08:20',fin:'09:30',noVoy:true},{dias:['L','W'],inicio:'10:00',fin:'12:00'}]}])]]);`);
+    const fila=id=>run(`filaAmigoHTML(amigosListaCache.find(a=>a.id==='${id}'),new Date('2026-11-21T12:00:00-03:00'))`);
+    chk('turno perfecto se ve como etiqueta en la lista',/amigo-chip perfecto">Turno perfecto/.test(fila('b')));
+    chk('un turno parcial dice qué días, cortos',/Turno lun</.test(fila('d'))&&!/Turno perfecto/.test(fila('d')));
+    chk('sin horario no se inventa un turno ni un «no coinciden»',!/Turno/.test(fila('e'))&&/Sin horario cargado/.test(fila('e')));
+    chk('la clase «no voy» no cuenta para el turno: llega 10:00 y yo 08:20',!/Turno/.test(fila('f')));
+    chk('cada fila se puede buscar sin tildes',/data-buscar="[^"]*\beli\b/.test(fila('e'))&&/data-buscar="[^"]*jose fran/.test(fila('f')));
+    chk('Solicitudes cuenta amistades e invitaciones a grupos',run('pendientesDeLista().total')===2&&run('pendientesDeLista().enviadas.length')===1);
+    run("pintarAmigos()");
+    let h=el('amigos-body').innerHTML;
+    chk('abre en Grupos, con Tus amigos al lado como pestañas',/role="tablist"/.test(h)&&/id="amigos-tab-grupos"[^>]*aria-selected="true"/.test(h)&&/id="amigos-tab-amigos"[^>]*aria-selected="false"/.test(h));
+    chk('la pestaña Grupos lista tus grupos y crea uno junto al buscador',/Estudio/.test(h)&&!/Repaso/.test(h)&&/Buscar grupos/.test(h)&&/data-amigos="grupo-nuevo"/.test(h));
+    chk('el botón Solicitudes muestra cuántas esperan respuesta',/data-amigos="solicitudes" aria-label="Solicitudes, 2 pendientes"/.test(h)&&/amigos-cuenta[^>]*>2</.test(h));
+    run("cambiarPestanaAmigos('amigos')");h=el('amigos-body').innerHTML;
+    chk('Tus amigos: buscador, + Amigo y privacidad al final',/Buscar amigos/.test(h)&&/aria-label="Agregar amigo"/.test(h)&&h.indexOf('amigos-seccion-amigos')<h.indexOf('Privacidad'));
+    chk('las solicitudes ya no ocupan la lista de amigos',!/data-amigos="aceptar"/.test(h)&&!/data-amigos="cancelar"/.test(h));
+    run("amigosVistaSolicitudes=true;pintarAmigos()");h=el('amigos-body').innerHTML;
+    chk('Solicitudes a pantalla completa: grupos primero, después amigos y lo enviado',h.indexOf('Repaso')>0&&h.indexOf('Repaso')<h.indexOf('Gabi')&&h.indexOf('Gabi')<h.indexOf('Hugo')&&/data-amigos="solicitudes-volver"/.test(h));
+    chk('con pocas pendientes no hay buscador',!/data-filtro-amigos/.test(h));
+    run(`amigosListaCache=amigosListaCache.concat(Array.from({length:5},(_,i)=>({id:'x'+i,username:'sol_'+i,estado:'recibida'})));pintarAmigos()`);
+    chk('con más de cinco pendientes aparece el buscador',/data-filtro-amigos/.test(el('amigos-body').innerHTML));
+    run("volverDeSolicitudes()");
+    chk('volver deja en Amigos',run('amigosVistaSolicitudes')===false&&/role="tablist"/.test(el('amigos-body').innerHTML));
+    run(`var abrirModalOriginal2=openModal;openModal=()=>{};
+      amigosGrupoDetalle={id:'g1',filas:[{username:'ana_s',yo:true,estado:'miembro'}]};
+      pintarGrupo('g1',[{username:'ana_s',yo:true,estado:'miembro'},{username:'beto_ej',nombre:'Beto',estado:'miembro',ramos:[{nombre:'B',sigla:'SYN1',horario:[{dias:['L','W'],inicio:'08:30',fin:'11:50'}]}]}]);`);
+    chk('en Ajustes del grupo cada integrante muestra su turno contigo',/Ajustes del grupo/.test(el('modal-content').innerHTML)&&/Turno perfecto/.test(el('modal-content').innerHTML));
+    run("abrirAmigo('d')");const fp=el('modal-content').innerHTML;
+    chk('la ficha abre con su nombre arriba y primero si pueden hacer turno',fp.indexOf('amigos-ficha-nombre')<fp.indexOf('Hacer turno')&&fp.indexOf('Hacer turno')<fp.indexOf('Ramos en común')&&/Turno el lunes/.test(fp));
+    run("openModal=abrirModalOriginal2;amigosGrupoDetalle=null;amigosPestana='grupos';");
+    chk('el botón Agregar de arriba pasó a «+ Amigo»',!/topbar-link" type="button" data-amigos="agregar"/.test(html));
+    chk('el grupo ofrece un botón «Ajustes» que se lee como tal',/class="grupo-ajustes" data-amigos="grupo-info"[\s\S]{0,260}<span>Ajustes<\/span>/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
+    chk('los controles nuevos miden al menos 44 pt',[/\.amigos-pestana\{[^}]*min-height:44px/,/\.amigos-solicitudes-boton\{[^}]*min-height:44px/,/\.amigos-crear\{[^}]*min-height:48px/,/\.grupo-ajustes\{[^}]*min-height:64px/,/\.amigos-volver\{[^}]*min-height:44px/].every(r=>r.test(css)));
+  }
 
   console.log('\n=== Calendario del grupo ===');
   run(`S.ramos=[{id:'r1',nombre:'Curso Sintético',sigla:'SYN101',horario:[],categorias:[{id:'c1',nombre:'Prueba 1',peso:40,fecha:'2099-01-10',notas:[{id:'n1',valor:null}]},

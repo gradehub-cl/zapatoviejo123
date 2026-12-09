@@ -61,7 +61,7 @@ console.log('\n=== La interfaz separa los dos vocabularios ===');
 // trocea el fuente se rompe cuando alguien renombra la función —pasó con
 // `plantillaPrincipalPauta`, que hoy se llama `plantillasPauta`— y entonces
 // deja de proteger justo cuando el código cambió.
-const stub = { style: { setProperty() {}, removeProperty() {} }, addEventListener() {}, appendChild() {}, classList: { add() {}, remove() {}, contains() { return false } }, value: '', innerHTML: '', textContent: '', focus() {}, select() {}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null }, querySelectorAll() { return [] }, querySelector() { return stub }, clientWidth: 400, dataset: {}, click() {} };
+const stub = { style: { setProperty() {}, removeProperty() {} }, addEventListener() {}, appendChild() {}, classList: { add() {}, remove() {}, contains() { return false } }, value: '', innerHTML: '', textContent: '', focus() {}, select() {}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null }, querySelectorAll() { return [] }, querySelector() { return stub }, closest() { return stub }, firstElementChild: { style: {} }, clientWidth: 400, dataset: {}, click() {} };
 const appCtx = {
   window: { addEventListener() {}, matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }) },
   document: { getElementById: () => stub, createElement: () => stub, addEventListener() {}, documentElement: { style: { setProperty() {}, removeProperty() {} }, setAttribute() {}, removeAttribute() {}, getAttribute() { return null } }, querySelector: () => stub, querySelectorAll: () => [], body: stub },
@@ -111,10 +111,10 @@ chk('el editor web mantiene su vocabulario general', !stub.innerHTML.includes('<
 appCtx.window.Capacitor={isNativePlatform:()=>true,getPlatform:()=> 'ios'};
 llamar('renderPautaManualModal');
 chk('el editor nativo ofrece los términos de Medicina',
-  /placeholder="Ej: Interrogación 1"/.test(stub.innerHTML)&&['ECOE','Gymkhana','Minitest']
+  /placeholder="Ej. Interrogación"/.test(stub.innerHTML)&&['ECOE','Gymkhana','Minitest']
     .every(nombre=>stub.innerHTML.includes('<option value="'+nombre+'">')));
-chk('el editor nativo de Medicina parte con una evaluación editable',
-  !stub.innerHTML.includes('Parte con una estructura')&&!stub.innerHTML.includes('3 interrogaciones + laboratorio'));
+chk('el editor nativo de Medicina ofrece atajos configurables y la opción de agregar a mano',
+  stub.innerHTML.includes('Pruebas iguales')&&stub.innerHTML.includes('aria-label="Agregar evaluación"')&&!stub.innerHTML.includes('3 interrogaciones + laboratorio'));
 chk('funciona con el nombre declarado de Medicina', llamar('sugerenciasEvaluacion','uc','Medicina').includes('ECOE'));
 chk('Medicina de otra universidad y Veterinaria conservan sus opciones',
   !llamar('sugerenciasEvaluacion','uandes','MED-UA').includes('ECOE')&&

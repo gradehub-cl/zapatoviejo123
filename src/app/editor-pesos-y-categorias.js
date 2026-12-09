@@ -184,14 +184,39 @@ function confirmAddRamo(){
 // Fecha y hora van juntas en la interfaz porque así se piensan ("la I1 es el
 // martes a las 14:00"), pero separadas en el dato. La hora queda deshabilitada
 // mientras no haya fecha: una hora suelta no se puede poner en ninguna agenda.
-function campoFechaHoraHTML(idBase,fecha,hora,conQuitar){
+// La sala de la prueba («B12», «Aula Magna») va debajo, en la misma caja: se
+// anota cuando se sabe dónde es, y sin fecha tampoco tiene dónde aparecer.
+// Solo en la app (hasta el lanzamiento, lo nuevo va solo a la app). `sala`
+// undefined = la hoja no la ofrece.
+function campoFechaHoraHTML(idBase,fecha,hora,conQuitar,sala){
   const f=esc(fecha||''),h=esc(hora||'');
-  return `<label class="modal-label">Fecha <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparece en la Agenda)</span></label>
+  const conSala=sala!==undefined&&salaEvaluacionDisponible();
+  return `<label class="modal-label">${conSala?'Fecha, hora y sala':'Fecha'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparece en la Agenda)</span></label>
     <div class="modal-input" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <input type="date" id="${idBase}-fecha" value="${f}" autocomplete="off" style="flex:1 1 9.5rem;min-width:9rem;" oninput="sincronizarHora('${idBase}')" onfocus="sembrarFechaHoy('${idBase}')"/>
       <input type="time" id="${idBase}-hora" value="${h}" autocomplete="off" aria-label="Hora (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${fecha?'':'disabled'}/>
       ${conQuitar&&fecha?`<button type="button" onclick="limpiarFechaHora('${idBase}')" style="flex:0 0 auto;min-height:44px;padding:10px 12px;background:var(--muted);border:none;border-radius:8px;color:var(--fg2);font-size:0.75rem;font-weight:600;cursor:pointer;">Quitar</button>`:''}
+      ${campoSalaHTML(idBase,fecha,sala,'Sala (opcional)')}
     </div>`;
+}
+function salaEvaluacionDisponible(){return typeof enAppNativa==='function'&&enAppNativa();}
+function campoSalaHTML(idBase,fecha,sala,etiqueta){
+  if(sala===undefined||!salaEvaluacionDisponible())return '';
+  return `<input type="text" id="${idBase}-sala" class="campo-sala-evaluacion" value="${esc(sala||'')}" maxlength="${SALA_EVALUACION_MAX}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Sala (opcional)" aria-label="${esc(etiqueta)}" ${fecha?'':'disabled'}/>`;
+}
+// undefined: la hoja no tiene el campo y la sala guardada no se toca.
+function leerSala(idBase){
+  const s=document.getElementById(idBase+'-sala');
+  if(!s||typeof s.value!=='string')return undefined;
+  const f=document.getElementById(idBase+'-fecha');
+  if(!f||!f.value)return null;
+  return s.value.replace(/\s+/g,' ').trim().slice(0,SALA_EVALUACION_MAX)||null;
+}
+function asignarSalaEvaluacion(item,sala){
+  if(sala===undefined||!item)return false;
+  const antes=item.sala||null;
+  if(sala&&item.fecha)item.sala=sala;else delete item.sala;
+  return antes!==(item.sala||null);
 }
 // El campo nativo parte vacío y obliga a escribir el año completo cada vez, aunque
 // una evaluación del semestre siempre cae en el año en curso. Al entrar al campo
@@ -215,6 +240,8 @@ function sincronizarHora(idBase){
   if(!f||!h)return;
   h.disabled=!f.value;
   if(!f.value)h.value='';
+  const s=document.getElementById(idBase+'-sala');
+  if(s){s.disabled=!f.value;if(!f.value)s.value='';}
   if(idBase==='m-cat'||idBase==='m-nota')actualizarAvisoPlazoRecorreccion(idBase);
 }
 function limpiarFechaHora(idBase){
@@ -267,7 +294,7 @@ function openAddCatModal(prefillDate){
       <span>Son varias notas que se promedian <span style="color:var(--fg3);">(controles, laboratorios, tareas)</span></span>
     </label>
     ${cantidadVariasHTML({notas:[]},false,false)}
-    ${campoFechaHoraHTML('m-cat',prefillDate||'',null,false)}
+    ${campoFechaHoraHTML('m-cat',prefillDate||'',null,false,'')}
     ${reglasEvaluacionEditorHTML({manual:gh_descarteManual(r,S.tenant),id:idReglaModal,permiteCambiarVarias:true})}
     <div class="modal-btns">
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
@@ -302,6 +329,7 @@ function confirmAddCat(){
   const reglas=leerReglasEvaluacionModal(r,varias,cantidad);if(!reglas)return false;
   const hora=leerHora('m-cat');
   const cat={id:uid(),nombre:name,peso,fecha,hora,fechaOrigen:fecha?'usuario':null,horaOrigen:hora?'usuario':null,ponderaNotas:false,directNota:true,notas:[],...(cantidad?{slots:cantidad}:{})};
+  asignarSalaEvaluacion(cat,leerSala('m-cat'));
   guardarReglasEvaluacionEditor(r,cat,reglas);
   r.categorias.push(cat);abrirGrupoVacio(cat);
   save();track('add_categoria',{peso,tiene_fecha:!!fecha,varias_notas:varias});closeModal();renderRamo();
