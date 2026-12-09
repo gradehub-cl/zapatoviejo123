@@ -16,10 +16,16 @@ const WRAPPED_DESDE='2026-12-10',WRAPPED_HASTA='2027-02-01',WRAPPED_PERIODO='202
 // main e ios.
 let WRAPPED_ABIERTO=true;
 // Lucas, 9-dic-2026: el Wrapped se ve solo en la app (iPhone y Android). En la
-// web Inicio muestra en su lugar una invitación a bajar la app. Las tiendas se
-// enlazan solo cuando la ficha exista: mientras la URL esté vacía la tarjeta
-// dice «muy pronto» y no lleva a una página que no existe.
-const WRAPPED_TIENDA_IOS='',WRAPPED_TIENDA_ANDROID='';
+// web Inicio muestra en su lugar una invitación a bajar la app, con la tienda
+// del teléfono (las dos en computador). Fichas verificadas el 9-dic.
+const WRAPPED_TIENDA_IOS='https://apps.apple.com/cl/app/id6834207639',WRAPPED_TIENDA_ANDROID='https://play.google.com/store/apps/details?id=cl.gradehub.app';
+// 'ios', 'android' o '' (computador u otro). iPadOS se presenta como Mac.
+function plataformaTiendaWrapped(){
+  const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
+  if(/Android/i.test(ua))return 'android';
+  if(/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1))return 'ios';
+  return '';
+}
 function wrappedEnEsteDispositivo(){return typeof enAppNativa==='function'&&enAppNativa();}
 function wrappedDisponible(hoy){
   if(!WRAPPED_ABIERTO)return false;
