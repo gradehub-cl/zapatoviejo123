@@ -33,7 +33,7 @@ for(const c of udd.filter(c=>c.malla))assert.ok(MU[c.malla],c.n+' declara '+c.ma
 const declaradas=new Set(udd.map(c=>c.malla).filter(Boolean));
 for(const k of Object.keys(MU))assert.ok(declaradas.has(k),k+' no la declara ninguna carrera');
 assert.equal(udd.filter(c=>!c.malla).map(c=>c.n).sort().join(' | '),
-  'Bachillerato en Medicina | Doble Título Ingeniería Comercial + Diseño | Ingeniería Civil Plan Común | Medicina',
+  'Medicina',
   'sin malla quedan solo las que no publican una por semestre');
 
 for(const [k,m] of Object.entries(MU)){
@@ -64,3 +64,12 @@ assert.equal(run("carrerasFor('fen')['IC']"),'Ing. Comercial','la FEN conserva l
 assert.equal(run(`claveRamoCurso({id:'r1',nombre:'Lectura Crítica',origen:{tenant:'udd',carrera:'UDD-DERECHO',ramoKey:'lectura critica'},categorias:[],gates:[]},'udd')`),'lectura critica');
 // Que cada carrera UDD termine el onboarding lo prueba onboarding-todos-entran.
 console.log('OK: carreras y mallas UDD oficiales, cargadas solo para la UDD');
+
+// Las tres que se sumaron el 2026-12-08 declaran su largo, para que el
+// onboarding no ofrezca 11 semestres.
+for(const [n,sem] of [['Bachillerato en Medicina',2],['Ingeniería Civil Plan Común',4],['Doble Título Ingeniería Comercial + Diseño',12]]){
+  const c=udd.find(x=>x.n===n);
+  assert.ok(c&&c.malla&&MU[c.malla],n+' tiene malla');
+  assert.equal(c.semestres,sem,n+' declara '+sem+' semestres');
+  assert.equal(Math.max(...Object.keys(MU[c.malla]).map(Number)),sem,n+' llega a su último semestre');
+}

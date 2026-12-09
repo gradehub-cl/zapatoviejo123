@@ -16,17 +16,15 @@ Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 · versión **1.0**. Último build subido: **14** (5-dic); del 10 al 13 quedaron
 reemplazados. El **15** (5-dic, sobre `ios`) es el 14 más lo que entró a `main`
 ese día (#1512–#1516 y el redondeo de la nota final #1517/#1518). El de
-lanzamiento es el **16** (sección 0).
+lanzamiento es el **17** (sección 0).
 
 ## 0. Lanzamiento (7-dic): lo que falta, en orden
 
 Plan rehecho el 7-dic contra `origin/ios` (6aed122), `origin/main` y los
-requisitos de Apple publicados ese día. El build de lanzamiento es el **16**:
-el 15 (5-dic) más los arreglos de la revisión del 7-dic (#1521, #1522) y las
-PR de pulido que se están cerrando en `ios` (#1510, #1524, #1525 y las que
-salgan de la revisión de pantallas del 7-dic). En `ios` el proyecto todavía
-dice 15: el 16 se arma **después** de ese pulido. `main` solo lleva por
-delante un cambio de documentación (#1519), que no va en la app. El 15 no se sube.
+requisitos de Apple publicados ese día. El build de lanzamiento es el **17**:
+todo lo de `ios` y `main` al 8-dic. El 16 ya existe en App Store Connect
+(Transporter lo rechazó el 8-dic por número repetido) y no trae lo último, así
+que no se elige. El 15 tampoco se subió.
 
 Requisitos de Apple comprobados el 7-dic
 (<https://developer.apple.com/support/upcoming-requirements/>):
@@ -49,16 +47,16 @@ Requisitos de Apple comprobados el 7-dic
 
 ### Paso a paso
 
-1. **[Claude]** Cerrar el pulido en `ios` y abrir «iOS: build 16», que sube
-   `CURRENT_PROJECT_VERSION` a 16 en los cuatro targets y actualiza la nota al
-   revisor de `ficha.md`. Si en App Store Connect ya existe un 16, usar el
+1. **[Claude]** Cerrar el pulido en `ios` y abrir «iOS: build 17», que sube
+   `CURRENT_PROJECT_VERSION` a 17 en los cuatro targets y actualiza la nota al
+   revisor de `ficha.md`. Si en App Store Connect ya existe un 17, usar el
    siguiente número libre.
 2. **[Martín, en su Mac]** En `ios` al día: `npm ci` → `npm run ios:preparar`
    → `python3 bin/verificar-build-ios.py` → Xcode → Archive (Any iOS Device).
    **Firma de la SpA:** los dos targets con Team **PH6XQV8L2M (GradeHub
    SpA)** y bundle `cl.gradehub.app`; en Organizer el archive debe decir ese
    Team y no la cuenta personal (el 12 salió con la personal y hubo que
-   rearmarlo). Exportar el `.ipa` y subir **GradeHub-1.0-16** con Transporter.
+   rearmarlo). Exportar el `.ipa` y subir **GradeHub-1.0-17** con Transporter.
    Ícono `.icon` de Icon Composer: opcional, el PNG actual sirve.
 3. **[Martín/Lucas, Supabase y Apple]** Antes de enviar (ver decisiones al
    final del plan):
@@ -71,7 +69,7 @@ Requisitos de Apple comprobados el 7-dic
      fecha nueva en la nota al revisor.
    - Amigos en la cuenta demo: un username, un amigo con horario (otra cuenta
      sintética de la misma universidad, que no sea la de borrado) y un grupo.
-4. **[Martín/Lucas, iPhone con TestFlight]** Probar el 16 antes de enviar:
+4. **[Martín/Lucas, iPhone con TestFlight]** Probar el 17 antes de enviar:
    entrar con una cuenta existente y ver sus ramos y notas; una nota en el
    iPhone y otra en la web en la misma evaluación (#1451); onboarding completo
    con una cuenta nueva de prueba (barra de avance, buscador sin
@@ -81,9 +79,9 @@ Requisitos de Apple comprobados el 7-dic
    vidrio con Reducir transparencia; borrar una cuenta de prueba que tenga un
    PDF subido.
 5. **[Martín/Lucas, App Store Connect]** En la versión 1.0:
-   - Elegir el build 16.
+   - Elegir el build 17.
    - Notas al revisor: el texto de `ficha.md` con el reemplazo del párrafo
-     «Ads» y los párrafos del build 16 (incluye Amigos). Credenciales de las
+     «Ads» y los párrafos del build 17 (incluye Amigos). Credenciales de las
      dos cuentas demo solo en Sign-In Information.
    - Capturas: las 5 de 6,9" y las 5 de 6,3".
    - Age Rating: responder el cuestionario según `age-rating.md` (sale 4+).
@@ -279,7 +277,7 @@ y solo cuando su SQL está aplicado; sin SQL, la app queda como estaba.
 - [ ] **[Martín]** Prueba de punta a punta, que **nunca se ha hecho**: desde
       el 27-nov no ha habido una amistad, invitación ni sala nueva, así que la
       función no se ha llamado nunca y no hay ninguna respuesta de Apple
-      guardada. Con el build 16 de TestFlight y «Avisos de Amigos» activado en
+      guardada. Con el build 17 de TestFlight y «Avisos de Amigos» activado en
       un iPhone, mandarle a esa cuenta una solicitud de amistad desde otra
       cuenta de prueba (en la web sirve). Debe llegar el aviso. Justo después
       (pg_net guarda las respuestas unas 6 horas):
