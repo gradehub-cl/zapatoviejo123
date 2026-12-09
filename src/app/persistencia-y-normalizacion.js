@@ -217,6 +217,16 @@ function migrarOrigenesFecha(r){
   });
 }
 
+// La sala de una evaluación (o de una casilla con fecha propia). Como la hora,
+// sin fecha no se puede poner en ninguna agenda, así que solo vale con fecha.
+// Es un dato personal: no viaja a las fechas de compañeros ni a los grupos.
+const SALA_EVALUACION_MAX=60;
+function salaEvaluacion(item){
+  if(!item||!item.fecha||typeof item.sala!=='string')return undefined;
+  const sala=item.sala.replace(/\s+/g,' ').trim().slice(0,SALA_EVALUACION_MAX);
+  return sala||undefined;
+}
+
 // Editar o confirmar vuelve la fecha una decisión del estudiante. Al quitarla,
 // la marca persiste para que ni el catálogo ni una futura sugerencia la reponga.
 function marcarFechaUsuario(item,fecha,hora){
@@ -480,6 +490,9 @@ function normalize(data) {
       horaOrigen: (c.fecha && HORA_RE.test(c.hora || ''))?origenFechaSeguro(c.horaOrigen):null,
       fechaQuitada: !c.fecha && c.fechaQuitada===true,
       horaQuitada: !(c.fecha && HORA_RE.test(c.hora || '')) && c.horaQuitada===true,
+      // La sala de la prueba («B12», «Aula Magna»). Personal: nunca va a las
+      // fechas de compañeros (#1438). Ausente en todas las cuentas previas.
+      sala: salaEvaluacion(c),
       notas: comoLista(c.notas).map(n => ({
         id: idSeguro(n.id),
         nombre: n.nombre || 'Nota',
@@ -515,6 +528,7 @@ function normalize(data) {
         fecha: n.fecha || null,
         fechaOrigen: n.fecha?origenFechaSeguro(n.fechaOrigen):null,
         horaOrigen: (n.fecha && HORA_RE.test(n.hora || ''))?origenFechaSeguro(n.horaOrigen):null,
+        ...(salaEvaluacion(n) ? {sala:salaEvaluacion(n)} : {}),
         // Igual que en una categoría: si alguien quita una fecha propia, no es
         // un hueco que el catálogo o un importador pueda rellenar por su cuenta.
         fechaQuitada: !n.fecha && n.fechaQuitada===true,

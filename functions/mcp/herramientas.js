@@ -385,7 +385,7 @@ export const HERRAMIENTAS = [
     // El calendario del curso vive en un PDF, en un correo o en una
     // publicación, y transcribir diez fechas a mano es justo lo que nadie hace.
     // Sin fechas la Agenda queda vacía, así que esto es lo que la llena.
-    resumen: 'Propone fechas (y hora) para las evaluaciones de un ramo, leídas del calendario del curso. No las guarda: quedan pendientes y el estudiante las acepta, edita o rechaza en la app. Una propuesta nueva de fechas para el mismo ramo reemplaza a la pendiente anterior.',
+    resumen: 'Propone fechas (con hora y sala, si la fuente las dice) para las evaluaciones de un ramo, leídas del calendario del curso. No las guarda: quedan pendientes y el estudiante las acepta, edita o rechaza en la app. Una propuesta nueva de fechas para el mismo ramo reemplaza a la pendiente anterior.',
     requeridos: ['ramo', 'fechas', 'fuente'],
     args: {
       ramo: 'nombre o sigla de un ramo que la persona ya tenga agregado',
@@ -402,6 +402,7 @@ export const HERRAMIENTAS = [
             evaluacion: { type: 'string', description: 'Nombre de la evaluación tal como está en el ramo' },
             fecha: { type: 'string', format: 'date', description: 'Fecha en formato AAAA-MM-DD' },
             hora: { type: 'string', description: 'Hora en formato HH:MM, si el calendario la dice' },
+            sala: { type: 'string', maxLength: 60, description: 'Sala de la prueba («B12», «Aula Magna»), solo si la fuente la dice. No la deduzcas de la sala de clases.' },
             casilla: { type: 'integer', minimum: 1, maximum: 100, description: 'Número de casilla entregado por ver_ramo, contando desde 1. Omítelo para indicar una fecha del grupo completo.' },
           },
         },
@@ -769,6 +770,7 @@ export function validarPropuestaFechas(args) {
     const anio = Number(fecha.slice(0, 4));
     if (anio < anioAhora - 1 || anio > anioAhora + 1) return `Propuesta inválida: "${evaluacion}" cae en ${anio}, fuera del año académico en curso.`;
     if (hora !== null && hora !== '' && !HORA_RE.test(hora)) return `Propuesta inválida: "${evaluacion}" tiene una hora que no es HH:MM.`;
+    if (f?.sala != null && (typeof f.sala !== 'string' || f.sala.length > 60)) return `Propuesta inválida: la sala de "${evaluacion}" es demasiado larga (máximo 60 caracteres).`;
     if (casilla != null && (!Number.isInteger(casilla) || casilla < 1 || casilla > 100)) return 'Propuesta inválida: la casilla debe ser un entero entre 1 y 100.';
     const clave = normalizarNombre(evaluacion) + '#' + (casilla == null ? '' : casilla);
     if (vistas.has(clave)) return `Propuesta inválida: hay dos fechas para "${evaluacion}" en la misma casilla.`;
