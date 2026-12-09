@@ -57,7 +57,7 @@ chk('un ramo manual del mismo nombre no recibe reglas y pierde una copia vieja',
 const pronto = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
 const catsExamen = () => [
   { id: 'e1', nombre: 'Interrogación 1', peso: 35, notas: [{ id: 'ne1', nombre: 'Interrogación 1', valor: 4.8, peso: 1, editadaEn: '2026-09-20T14:05:00.000Z' }] },
-  { id: 'e2', nombre: 'Interrogación 2', peso: 35, fecha: pronto, hora: '22:33', fechaOrigen: 'calendario', horaOrigen: 'calendario', notas: [] },
+  { id: 'e2', nombre: 'Interrogación 2', peso: 35, fecha: pronto, hora: '22:33', sala: '  Aula   Magna ', fechaOrigen: 'calendario', horaOrigen: 'calendario', notas: [] },
   { id: 'e3', nombre: 'Examen', peso: 30, fecha: '2099-12-10', fechaOrigen: 'usuario', notas: [] },
 ];
 const huella = cats => vm.runInContext(`huellaPauta(${JSON.stringify(cats)})`, app);
@@ -68,7 +68,7 @@ const reglamento = { id: 'ud', nombre: 'Curso Sintético UDD', origen: { tenant:
 const sinExamen = { id: 'sx', nombre: 'Taller Sintético', origen: { tenant: 'uc', ramoKey: 'taller sintetico' }, gates: [],
   categorias: [{ id: 't', nombre: 'Talleres', peso: 100, slots: 4, notas: [
     { id: 't1', nombre: 'Taller 1', valor: 5, peso: 1, slot: 0 },
-    { id: 't3', nombre: 'Taller 3', valor: null, peso: 1, slot: 2, fecha: '2099-10-01', fechaOrigen: 'usuario' }] }] };
+    { id: 't3', nombre: 'Taller 3', valor: null, peso: 1, slot: 2, fecha: '2099-10-01', fechaOrigen: 'usuario', sala: 'Lab C-11' }] }] };
 chk('la app ve sin editar la pauta oficial', vm.runInContext(`pautaEditada(${JSON.stringify(sinMinimoOficial)})`, app) === false);
 chk('y editada la que cambió de pesos', vm.runInContext(`pautaEditada(${JSON.stringify(sinMinimoEditada)})`, app) === true);
 
@@ -118,25 +118,30 @@ const tool = async (name, args) => JSON.parse((await crudo(name, args)).content[
 
   console.log('=== fechas, horas y notas con su origen ===');
   const i2 = so.evaluaciones.find(e => e.nombre === 'Interrogación 2');
+  const examenSo = so.evaluaciones.find(e => e.nombre === 'Examen');
   chk('la evaluación trae fecha y hora', i2.fecha === pronto && i2.hora === '22:33');
   chk('y dice que la hora vino de un calendario, no de la persona', i2.origenHora === 'calendario' && i2.origenFecha === 'calendario');
-  const examenSo = so.evaluaciones.find(e => e.nombre === 'Examen');
+  chk('la sala de la prueba sale limpia', i2.sala === 'Aula Magna');
+  chk('sin sala es null, no texto', examenSo.sala === null);
   chk('sin hora no inventa una ni su origen', examenSo.hora === null && examenSo.origenHora === null && examenSo.origenFecha === 'usuario');
   chk('una nota dice cuándo cambió', so.evaluaciones[0].notas[0].editadaEn === '2026-09-20T14:05:00.000Z');
   chk('una nota sin registro no recibe fecha inventada', !('editadaEn' in v.evaluaciones[0].notas[0]));
   const tal = sx.evaluaciones[0];
   chk('la nota dice su casilla contada desde 1', tal.notas[0].casilla === 1 && tal.notas.length === 1);
   chk('la casilla con fecha propia aparece aunque no tenga nota', tal.fechasPorCasilla?.[0]?.casilla === 3 && tal.fechasPorCasilla[0].fecha === '2099-10-01');
+  chk('y con su sala', tal.fechasPorCasilla[0].sala === 'Lab C-11');
   const proximas = await tool('evaluaciones_proximas', { dias: 10 });
   const i2p = proximas.find(p => p.ramo === 'Cálculo Sintético' && p.evaluacion === 'Interrogación 2');
   chk('evaluaciones_proximas lleva el origen de la hora', i2p?.hora === '22:33' && i2p.origenHora === 'calendario');
+  chk('evaluaciones_proximas lleva la sala', i2p?.sala === 'Aula Magna');
 
   console.log('=== exigencia y lo que no se guarda ===');
   chk('la exigencia del ramo con su origen', so.exigencia?.porcentaje === 60 && so.exigencia.origen === 'ramo');
   chk('la de la calculadora si es la única', se.exigencia?.porcentaje === 55 && se.exigencia.origen === 'calculadora');
   chk('sin exigencia lo dice', v.exigencia?.porcentaje === null && /50 %/.test(v.exigencia.texto));
-  chk('sinDato nombra puntaje máximo, origen de la nota, sala y temario',
-    ['puntajeMaximo', 'origenNota', 'sala', 'temario'].every(k => typeof v.sinDato?.[k] === 'string'));
+  chk('sinDato nombra puntaje máximo, origen de la nota y temario',
+    ['puntajeMaximo', 'origenNota', 'temario'].every(k => typeof v.sinDato?.[k] === 'string'));
+  chk('la sala ya no figura como dato que falta', !('sala' in v.sinDato));
 
   console.log('=== puntaje_a_nota usa la fórmula del motor ===');
   const p1 = await tool('puntaje_a_nota', { puntaje: 2, total: 3, exigencia: 60 });

@@ -95,7 +95,7 @@ function agendaEvents(ramos){
       (c.notas||[]).forEach(n=>{
         if(!n.fecha)return;
         out.push({
-          fecha:n.fecha, hora:n.hora||null, ramo:r, cat:c, nota:n,
+          fecha:n.fecha, hora:n.hora||null, sala:salaEvaluacion(n)||null, ramo:r, cat:c, nota:n,
           pending:n.valor===null||n.valor===undefined,
           notas:[n], targetCount:1,
         });
@@ -117,7 +117,7 @@ function agendaEvents(ramos){
       // aporta: mostrarla duplicaría lo mismo en otro día.
       if(conFechaPropia&&notasCount<=0&&(c.slots||0)<=conFechaPropia)return;
       out.push({
-        fecha:c.fecha, hora:c.hora||null, ramo:r, cat:c, pending,
+        fecha:c.fecha, hora:c.hora||null, sala:salaEvaluacion(c)||null, ramo:r, cat:c, pending,
         notas:(c.notas||[]).filter(n=>!n.fecha), targetCount,
       });
     });
