@@ -19,7 +19,8 @@ let WRAPPED_ABIERTO=true;
 // web Inicio muestra en su lugar una invitación a bajar la app. Las tiendas se
 // enlazan solo cuando la ficha exista: mientras la URL esté vacía la tarjeta
 // dice «muy pronto» y no lleva a una página que no existe.
-const WRAPPED_TIENDA_IOS='',WRAPPED_TIENDA_ANDROID='';
+// Lucas, 9-dic-2026: ya están las dos (Apple ID de docs/app-store/ficha.md).
+const WRAPPED_TIENDA_IOS='https://apps.apple.com/cl/app/id6834207639',WRAPPED_TIENDA_ANDROID='https://play.google.com/store/apps/details?id=cl.gradehub.app';
 function wrappedEnEsteDispositivo(){return typeof enAppNativa==='function'&&enAppNativa();}
 function wrappedDisponible(hoy){
   if(!WRAPPED_ABIERTO)return false;
