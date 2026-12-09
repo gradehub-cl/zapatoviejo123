@@ -323,13 +323,36 @@ La ficha, el cuestionario y la seguridad de los datos para Play Console no está
 en el repo: viven en `~/code/gradehub-android/play-store/FICHA.md`, en el Mac de
 Martín (puesta al día el 26-nov para la versión Capacitor y Amigos).
 
-- [x] **[código]** `android/` con Capacitor, versionCode 2 (#1251, #1254, #1309).
-- [ ] **[Martín]** Subir `app-release.aab` (versionCode 2, del 24-nov) a
-      Producción. Sigue vigente mientras no entre nada nativo de Android: la app
-      carga gradehub.cl en vivo.
+- [x] **[código]** `android/` con Capacitor (#1251, #1254, #1309). versionCode
+      **3** desde el 9-dic: el `.aab` del 24-nov (versionCode 2) no trae lo
+      nativo del 24 y 28-nov (Canvas en Android, PDF original). Si el 2 nunca
+      se subió a ningún carril, igual sirve el 3: Play solo pide que suba.
+- [x] **[código]** `main` al día con `ios` (#1615, 9-dic). La app Android carga
+      gradehub.cl, así que recibe lo del build 17 de iOS (horario desde foto,
+      programa desde fotos, editor de ponderaciones, sala de la prueba, Amigos,
+      Wrapped) apenas se mergea, sin pasar por Play. iPad, widgets, Actividad en
+      Vivo y Apple quedan detrás de `enAppIOS()`.
+- [ ] **[Martín]** Armar el `.aab` en su Mac desde `ios` con `npm run
+      android:play` (pide la clave de subida; se detiene si la firma no calza
+      con `assetlinks.json`) y subirlo a Producción. No se compiló en la nube
+      (sin SDK de Android): es la primera compilación tras el cambio.
 - [ ] **[Martín]** Volver a pegar en Play Console lo que cambió en `FICHA.md`:
       instrucciones al revisor, cuestionario de contenido (ahora hay Amigos) y
-      seguridad de los datos (PostHog, fotos de profesores, Amigos).
+      seguridad de los datos (PostHog, fotos de profesores, Amigos). Además,
+      desde el 30-nov: **Archivos y documentos** (el programa en PDF o en fotos
+      que la persona elige subir; se guarda y lo lee la IA de Anthropic como
+      proveedor de GradeHub, no es «compartir»), recogido, opcional, para
+      funcionalidad. El horario desde una foto se lee en el teléfono
+      (Tesseract) y no se declara. La sala de la prueba entra en «Otro
+      contenido del usuario», que ya está. Detalle en `privacidad.md`.
+- [ ] **[Martín]** Política de privacidad en Play: `https://gradehub.cl/privacidad.html`
+      (nombra a Anthropic y a GradeHub SpA desde #1567). Si la cuenta de
+      desarrollador de Play es personal, revisar que el nombre del
+      desarrollador y el de la política calcen (GradeHub SpA).
+- [ ] **[Martín]** «Alarmas y recordatorios»: la app pide el permiso de alarmas
+      exactas para los avisos de evaluaciones. Si Play Console pregunta por él
+      en Contenido de la app, la respuesta es «recordatorios que la persona
+      programa» (calendario/agenda).
 - [ ] **[Martín/Lucas]** Cuenta de prueba para Google con username, un amigo con
       horario y un grupo (la misma receta de `cuenta-demo.md`).
 - [ ] **[Martín/Lucas]** Probar en un teléfono Android real: actualizar encima
