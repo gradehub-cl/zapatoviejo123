@@ -169,6 +169,7 @@ function oscuroWrapped(){
   return m==='oscuro'||(m!=='claro'&&!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));
 }
 async function abrirWrapped(){
+  if(!wrappedEnEsteDispositivo())return;
   const base=wrappedDisponible()&&ramosWrapped();if(!base||_wrapped||_wrappedAbriendo)return;
   const cierre=cierreWrapped(base);if(!cierre.listo){revisarCierreWrapped(base,cierre);return;}
   _wrappedAbriendo=true;
