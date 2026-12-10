@@ -3337,22 +3337,25 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .wrapped{--paso:260ms;transition:background-color var(--motion-base) var(--ease-standard),color var(--motion-base) var(--ease-standard);}
 .wrapped[data-sup="pizarron"]{--sup:var(--grafito);--sello:#9DAAFF;--tinta:var(--papel);--tinta-2:#C9C4B6;--cuad:rgba(243,239,228,.10);--linea:rgba(243,239,228,.32);}
 .wrapped.saliendo{animation:wrappedSalir var(--motion-base) var(--ease-standard) forwards;pointer-events:none;}
-.wrapped-arriba{display:flex;align-items:center;gap:4px;min-height:52px;margin-right:-10px;}
-.wrapped-barras{flex:1;display:flex;align-items:center;min-width:0;}
-.wrapped-barras span{flex:1;display:flex;align-items:center;min-width:0;}
-.wrapped-barras span::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--tinta);box-sizing:border-box;}
-.wrapped-barras span::after{content:"";flex:1;height:1.5px;margin:0 3px;background:var(--linea);}
-.wrapped-barras span:last-child{flex:none;}
-.wrapped-barras span:last-child::after{display:none;}
-.wrapped-barras span.on::before{background:var(--tinta);}
-.wrapped-barras span.on::after{background:var(--tinta);}
-.wrapped-barras span.ahora::before{width:16px;height:16px;background:var(--acento);box-shadow:0 0 0 3px var(--sup),0 0 0 4.5px var(--tinta);}
-.wrapped-barras.muchas span::before{width:8px;height:8px;}
-.wrapped-barras.muchas span.ahora::before{width:13px;height:13px;}
-.wrapped-barras.muchas span::after{margin:0 1px;}
+/* Arriba, como en las historias de Instagram: las barras a todo el ancho, una
+   por historia, y la de ahora se llena mientras corre su tiempo (la anima
+   programarWrapped). Debajo, el índice a la izquierda y sonido, pausa y cerrar
+   a la derecha. Grafito sobre la línea del papel, nunca un color del semáforo. */
+.wrapped{-webkit-touch-callout:none;}
+.wrapped-arriba{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-right:-10px;transition:opacity var(--motion-fast) var(--ease-standard);}
+.wrapped-barras{flex:1 0 100%;display:flex;gap:4px;margin:8px 10px 2px 0;min-width:0;}
+.wrapped-barras span{flex:1;height:3px;min-width:0;border-radius:1.5px;overflow:hidden;background:var(--linea);}
+.wrapped-barras i{display:block;height:100%;background:var(--tinta);transform:scaleX(0);transform-origin:left center;}
+.wrapped-barras span.on i{transform:none;}
+.wrapped-barras.muchas{gap:3px;}
+.wrapped-indice-btn{margin-left:-10px;margin-right:auto;}
+/* Mantener apretado: los controles se apartan para ver la historia entera. */
+.wrapped.sosteniendo .wrapped-arriba,.wrapped.sosteniendo .wrapped-pasos{opacity:0;}
+.wrapped-pasos{transition:opacity var(--motion-fast) var(--ease-standard);}
+@media (prefers-reduced-motion:reduce){.wrapped-arriba,.wrapped-pasos{transition:none;}}
 .wrapped-ctrl{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:22px;background:transparent;color:var(--tinta);cursor:pointer;}
 .wrapped-ctrl:focus-visible,.wrapped-pasos button:focus-visible,.wrapped-accion:focus-visible,.wrapped-compartir:focus-visible,.wrapped-descargar:focus-visible{outline:3px solid var(--tinta);outline-offset:2px;}
-.wrapped-indice{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 62px);right:calc(env(safe-area-inset-right,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);max-height:65vh;overflow-y:auto;background:var(--sup);border:1.5px solid var(--tinta);border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);cursor:auto;}
+.wrapped-indice{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 66px);right:calc(env(safe-area-inset-right,0px) + 16px);left:calc(env(safe-area-inset-left,0px) + 16px);max-height:65vh;overflow-y:auto;background:var(--sup);border:1.5px solid var(--tinta);border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5);cursor:auto;}
 .wrapped-indice ol{list-style:none;margin:0;padding:6px;}
 .wrapped-indice button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:10px;background:transparent;color:var(--tinta);font:inherit;font-size:16px;text-align:left;cursor:pointer;}
 .wrapped-indice button[aria-current]{background:color-mix(in srgb,var(--acento) 55%,transparent);}
@@ -3435,10 +3438,11 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .wrapped-pasos{display:flex;justify-content:space-between;gap:12px;flex-shrink:0;}
 .wrapped-pasos button{min-width:44px;height:44px;padding:0 18px;border:1.5px solid var(--tinta);border-radius:22px;background:transparent;color:var(--tinta);font:inherit;font-size:16px;font-weight:600;cursor:pointer;}
 .wrapped-pasos button:disabled{opacity:.35;cursor:default;}
-/* Las flechas dicen hacia dónde se desliza. Son adorno: el botón ya tiene nombre. */
+/* Las flechas dicen hacia qué lado se pasa: atrás a la izquierda, adelante a la
+   derecha, como el toque. Son adorno: el botón ya tiene nombre. */
 html.app-nativa .wrapped-pasos button::before,.wrapped-pasos button::after{display:inline-block;width:8px;height:8px;border:solid currentColor;vertical-align:middle;transform:rotate(45deg);}
-html.app-nativa .wrapped-pasos [data-paso="-1"]::before{content:"";margin:4px 10px 0 2px;border-width:2px 0 0 2px;}
-html.app-nativa .wrapped-pasos [data-paso="1"]::after{content:"";margin:0 2px 4px 10px;border-width:0 2px 2px 0;}
+html.app-nativa .wrapped-pasos [data-paso="-1"]::before{content:"";margin:0 8px 2px 4px;border-width:0 0 2px 2px;}
+html.app-nativa .wrapped-pasos [data-paso="1"]::after{content:"";margin:0 4px 2px 8px;border-width:2px 2px 0 0;}
 html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]::after{content:none;}
 /* Pantalla ancha: la hoja es una columna centrada, con el tamaño de un teléfono.
    Estirada al ancho del computador, las cifras quedaban pegadas a la izquierda. */
@@ -3449,12 +3453,11 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 }
 @keyframes wrappedAbrir{from{opacity:0;transform:translateY(24px) scale(.98);}}
 @keyframes wrappedSalir{to{opacity:0;transform:translateY(24px) scale(.98);}}
-/* En la app las historias se pasan hacia abajo: la siguiente entra desde abajo
-   y la anterior desde arriba, por donde se fue (HIG, Motion: el movimiento
-   sigue al gesto). En la web siguen entrando desde el lado. */
-@keyframes wrappedEntra{from{opacity:0;transform:translate(var(--entra-x,16px),var(--entra-y,0px));}}
-@keyframes wrappedEntraAtras{from{opacity:0;transform:translate(calc(var(--entra-x,16px) * -1),calc(var(--entra-y,0px) * -1));}}
-html.app-nativa .wrapped{--entra-x:0px;--entra-y:28px;}
+/* Las historias se pasan hacia el lado, como en Instagram: la siguiente entra
+   desde la derecha y la anterior desde la izquierda, del lado que se tocó
+   (HIG, Motion: el movimiento sigue al gesto). */
+@keyframes wrappedEntra{from{opacity:0;transform:translate(var(--entra-x,24px),var(--entra-y,0px));}}
+@keyframes wrappedEntraAtras{from{opacity:0;transform:translate(calc(var(--entra-x,24px) * -1),calc(var(--entra-y,0px) * -1));}}
 @keyframes wrappedPrep{from{opacity:0;transform:translateY(22px);}}
 @keyframes wrappedRevela{from{opacity:0;transform:translateY(14px) scale(.98);}}
 @keyframes hojaTraza{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
