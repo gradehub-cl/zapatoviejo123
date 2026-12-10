@@ -30,7 +30,8 @@ chk('sin ramos, Inicio no deja insight cards viejas',el('home-insights').innerHT
 // del semestre anterior debajo del «—» ni el toque que lo explicaba.
 const toasts=[];ctx.__t=toasts;vm.runInContext('showToast=m=>__t.push(m);',ctx);
 vm.runInContext(`promedioExactoVisible=false;S.ramos=[{id:'r',nombre:'Ramo Sintético',color:'#000',creditos:6,categorias:[
-  {id:'c',nombre:'Examen',peso:100,directNota:true,notas:[{id:'n',nombre:'Examen',valor:5.43,peso:1}]}]}];renderHome();`,ctx);
+  {id:'c',nombre:'Prueba',peso:50,directNota:true,notas:[{id:'n',nombre:'Prueba',valor:5.43,peso:1}]},
+  {id:'e',nombre:'Examen',peso:50,directNota:true,notas:[]}]}];renderHome();`,ctx); // en curso: el exacto es el valor sin redondear
 el('home-gpa').onclick();
 chk('con ramos, tocar el promedio muestra el exacto',el('home-gpa-exacto').textContent==='5,43'&&el('home-gpa-exacto').hidden===false);
 vm.runInContext('S.ramos=[];renderHome();',ctx);

@@ -124,7 +124,7 @@ ctx.__def={evals:copia(evals),eximicion:copia(regla),bonus:[
 run("PRESETS_UC['Curso sintético']=__def");
 function cargar(r){ctx.__ramo=r;run("S={...freshState(),tenant:'uc',carrera:'ING-PC',ramos:[__ramo]};currentRamoId=__ramo.id;save=()=>{};track=()=>{}");}
 r=ramo(undefined,{origen:{tenant:'uc',carrera:'ING-PC'},eximicionConfirmada:true});cargar(r);
-cercaDe(run('ramoAvg(__ramo)'),6.31);cercaDe(run('gpa(S.ramos)'),6.31);
+cercaDe(run('ramoAvg(__ramo)'),6.31);cercaDe(run('gpa(S.ramos)'),6.3); // ramo cerrado: entra con su final
 run('renderRamo()');assert.doesNotMatch(byId('eximicion-warning').innerHTML,/role="switch"/);
 assert.match(byId('cat-list').children.map(x=>x.innerHTML).join(''),/Cuenta como 6,5 por eximición/);
 run('cambiarFaltas(7)');assert.equal(run('estadoEximicion(__ramo).activa'),false);assert.equal(r.categorias.find(c=>c.id==='e').notas.length,0);
