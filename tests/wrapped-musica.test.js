@@ -9,7 +9,7 @@ class Reloj extends Date{constructor(...a){super(...(a.length?a:[ahora]));}stati
 function el(){const subs=new Map();return {style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false;}},dataset:{},children:[],
   addEventListener(){},setAttribute(){},removeAttribute(){},getAttribute(){},querySelector(s){if(!subs.has(s))subs.set(s,el());return subs.get(s);},querySelectorAll(){return [];},
   appendChild(c){return c;},remove(){},focus(){},closest(){return null;}};}
-const iniciadas=[],detenidas=[],guardado={};let cerrado=false,fetches=[];
+const iniciadas=[],detenidas=[],guardado={};let cerrado=false,fetches=[],rangos=[];
 class Gain{constructor(){const g=this;this.gain={value:1,setValueAtTime(v){g.gain.value=v;},linearRampToValueAtTime(v){g.gain.value=v;},cancelScheduledValues(){}};}connect(){}}
 class AC{constructor(){this.currentTime=0;this.state='running';this.destination={};}
   createGain(){return new Gain();}createBuffer(){return {};}
@@ -18,7 +18,7 @@ class AC{constructor(){this.currentTime=0;this.state='running';this.destination=
 const ctx={Date:Reloj,console,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),AudioContext:AC,Capacitor:{isNativePlatform:()=>true}},
  document:{getElementById:()=>el(),createElement:el,addEventListener(){},removeEventListener(){},documentElement:el(),querySelector:()=>el(),querySelectorAll:()=>[],body:el(),activeElement:null},
  localStorage:{getItem:k=>guardado[k]??null,setItem:(k,v)=>{guardado[k]=v;},removeItem(){}},navigator:{audioSession:{type:'auto'}},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},
- fetch:url=>{fetches.push(url);const m=Object.entries({apertura:'apertura',revelaciones:'revela',cierre:'cierre','semestre-dificil':'dificil'}).find(([k])=>url.endsWith('/'+k+'.m4a'))[1];return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve({m})});},
+ fetch:(url,op)=>{fetches.push(url);rangos.push(op&&op.headers&&op.headers.Range);const m=Object.entries({apertura:'apertura',revelaciones:'revela',cierre:'cierre','semestre-dificil':'dificil'}).find(([k])=>url.endsWith('/'+k+'.m4a'))[1];return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve({m,byteLength:1})});},
  setTimeout(fn){return 1;},clearTimeout(){},requestAnimationFrame(){},getComputedStyle:()=>({getPropertyValue:()=>''})};
 vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(read(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
@@ -46,10 +46,11 @@ const check=async(n,fn)=>{await fn();console.log('  OK   '+n);};
  await check('los momentos solo avanzan y se cargan de a uno',async()=>{
   run('prepararMusicaWrapped()');
   assert.equal(ctx.navigator.audioSession.type,'ambient','respeta el modo silencio y no corta la música de la persona');
-  for(const m of [undefined,'revela',undefined,'cierre']){run(`musicaWrapped(${JSON.stringify({musica:m})})`);await espera();await espera();}
+  for(const m of [undefined,'revela',undefined,'cierre']){run(`musicaWrapped(${JSON.stringify({musica:m})})`);for(let k=0;k<6;k++)await espera();}
   assert.deepEqual(iniciadas.map(x=>x.m),['apertura','revela','cierre'],'volver atrás no devuelve la apertura');
   assert.deepEqual(iniciadas.map(x=>x.loop),[true,true,false],'el cierre no se repite');
   assert.ok(!fetches.some(u=>u.includes('semestre-dificil')),'no baja la pista que no va a sonar');
+  assert.ok(rangos.every(r=>r==='bytes=0-'),'pide con Range: Capacitor responde un .m4a sin Range con status 0');
   run(`musicaWrapped({musica:'silencio'})`);assert.ok(detenidas.includes('cierre'));
  });
  await check('silenciar se recuerda y cerrar suelta el audio',()=>{
