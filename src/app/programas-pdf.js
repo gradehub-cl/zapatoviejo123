@@ -292,8 +292,14 @@ function abrirProgramaPdf(ramoId){
     </div></details>
     <p class="programa-pdf-error" role="alert"></p>
     <div class="programa-pdf-pie">
-      <p class="programa-pdf-privacidad" id="programa-pdf-aviso" hidden>Al subirlo, podremos enviar el programa a Anthropic (Claude) solo para extraer las ponderaciones, sin tus datos personales.</p>
-      <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" aria-describedby="programa-pdf-aviso" hidden disabled>Subir programa</button></div>
+      <div class="programa-pdf-privacidad" hidden>
+        <label class="toggle-row">
+          <span class="toggle-label">Permitir que Anthropic lea este PDF</span>
+          <span class="toggle"><input type="checkbox" name="autorizarIA" role="switch" aria-describedby="programa-pdf-aviso"/></span>
+        </label>
+        <p id="programa-pdf-aviso">Anthropic (Claude) recibe el archivo completo para extraer las ponderaciones. Puedes dejarlo apagado y enviarlo a revisión del equipo.</p>
+      </div>
+      <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" hidden disabled>Subir programa</button></div>
     </div>
   </form>`;
   const form=caja.querySelector('form'),estado=form.querySelector('.programa-pdf-archivo'),error=form.querySelector('.programa-pdf-error');
@@ -304,6 +310,11 @@ function abrirProgramaPdf(ramoId){
   const input=form.querySelector('.programa-pdf-elegir input'),elegir=input.closest('label'),reintentar=form.querySelector('[data-programa-reintentar]');
   const detalles=form.querySelector('[data-programa-datos]');
   const privacidad=form.querySelector('.programa-pdf-privacidad'),resumen=form.querySelector('[data-programa-ramo]');
+  const autorizarIA=form.elements.autorizarIA;
+  const restablecerPermisoIA=()=>{
+    autorizarIA.checked=false;
+    privacidad.hidden=true;
+  };
   const nombreArchivo=form.querySelector('[data-programa-archivo]'),detalleArchivo=form.querySelector('[data-programa-archivo-detalle]');
   const cambiar=form.querySelector('.programa-pdf-cambiar'),opcionesCanvas=form.querySelector('[data-programa-opciones-canvas]');
   const sello=form.querySelector('.programa-pdf-sello'),tiraFotos=form.querySelector('[data-programa-fotos]');
@@ -333,6 +344,7 @@ function abrirProgramaPdf(ramoId){
   };
   const limpiarArchivo=()=>{
     ++versionArchivo;archivo=null;meta=null;fotos=[];input.value='';pintarFotos([]);mostrarArchivo();
+    restablecerPermisoIA();
     enviar.hidden=true;enviar.disabled=true;mostrarPaso('aviso');
   };
   const agregarFotos=async nuevas=>{
@@ -359,7 +371,7 @@ function abrirProgramaPdf(ramoId){
     resumen.textContent=[d.ramo,d.sigla,d.periodo,d.seccion?'sección '+d.seccion:null].filter(Boolean).join(' · ');
   };
   const mostrarDisponibilidad=previo=>{
-    habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;privacidad.hidden=!habilitado;
+    habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;
     if(previo==='falta_seccion')detalles.open=true;
     mostrarPaso('aviso',avisoProgramaCurso(previo));
   };
@@ -368,7 +380,7 @@ function abrirProgramaPdf(ramoId){
     ++intentoCanvas;
     opcionesCanvas.hidden=true;opcionesCanvas.replaceChildren();
     archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;fotos=[];pintarFotos([]);
-    privacidad.hidden=true;enviar.hidden=true;enviar.disabled=true;
+    restablecerPermisoIA();enviar.hidden=true;enviar.disabled=true;
     mostrarArchivo();actualizarResumen();
     error.textContent='';reintentar.hidden=true;
     if(!/^\d{4}-[12v]$/.test(datos.periodo)||!form.elements.seccion.validity.valid||
@@ -394,6 +406,7 @@ function abrirProgramaPdf(ramoId){
     const version=consulta,revision=++versionArchivo,desdeCanvas=origen==='canvas',deFotos=origen==='fotos';
     const lecturaVigente=()=>vigente()&&version===consulta&&revision===versionArchivo;
     archivo=null;meta=null;enviar.disabled=true;error.textContent='';
+    restablecerPermisoIA();
     form.querySelectorAll(camposIdentidad).forEach(n=>n.disabled=true);
     input.disabled=true;
     if(deFotos){mostrarArchivo(cuentaFotos(fotos.length),'Preparando las páginas','fotos');mostrarPaso('fotos');}
@@ -421,6 +434,7 @@ function abrirProgramaPdf(ramoId){
         mostrarArchivo(elegido.name,desdeCanvas?'Canvas · '+paginas:paginas,'pdf');
         mostrarPaso('aviso',meta.con_texto?'':'Es un escaneo. La revisión puede tardar un poco más.');
       }
+      privacidad.hidden=false;
       enviar.hidden=false;enviar.disabled=false;enviar.textContent='Subir programa';
     }catch(e){
       if(lecturaVigente()){
@@ -504,7 +518,7 @@ function abrirProgramaPdf(ramoId){
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(enviar.disabled||!archivo||!meta||!vigente())return;
-    const datos={...datosFormulario(),autorizaIA:true};
+    const datos={...datosFormulario(),autorizaIA:autorizarIA.checked};
     ++intentoCanvas;
     form.querySelectorAll('input,select').forEach(n=>n.disabled=true);
     form.dataset.enviando='true';
