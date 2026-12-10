@@ -27,6 +27,37 @@ function ramoConNotaHipotetica(r,e,x){
   cat.notas.push({id:'hipotetica',nombre:cat.nombre,peso:1,valor:x});
   return copia;
 }
+// Lo pendiente que NO viene después de esta evaluación (con fecha anterior o
+// igual, o sin fecha) también recibe la nota hipotética. «Sin suponer nada de
+// lo que viene después» daba por hecho que lo anterior ya tenía nota: con la
+// Tarea 3 sin anotar y la participación sin fecha, el widget decía 1,1 para el
+// examen y la app 1,5 (Lucas, 2026-12-09). Nunca mostrar menos de lo que hace
+// falta. Devuelve null si no había nada así que llenar.
+function conPendientesNoPosteriores(r,e,x){
+  const limite=e.nota?.fecha||e.cat.fecha||null;
+  const antes=f=>!f||!limite||f<=limite;
+  let toco=false;
+  (r.categorias||[]).forEach(c=>{
+    if(c.id===e.cat.id||categoriaEximida(r,c)||!(Number(c.peso)>0))return;
+    c.notas=Array.isArray(c.notas)?c.notas:[];
+    if(Number.isInteger(c.slots)&&c.slots>1){
+      for(let i=0;i<c.slots;i++){
+        const n=c.notas.find(k=>k.slot===i);
+        if(n&&typeof n.valor==='number')continue;
+        if(!antes(n?.fecha||c.fecha))continue;
+        if(n)n.valor=x;else c.notas.push({id:'hipotetica-'+c.id+'-'+i,nombre:c.nombre,peso:1,valor:x,slot:i});
+        toco=true;
+      }
+      return;
+    }
+    if(c.notas.some(n=>typeof n.valor==='number'))return;
+    const vacias=c.notas.filter(n=>antes(n.fecha||c.fecha));
+    if(c.notas.length){vacias.forEach(n=>{n.valor=x;toco=true;});return;}
+    if(!antes(c.fecha))return;
+    c.notas.push({id:'hipotetica-'+c.id,nombre:c.nombre,peso:1,valor:x});toco=true;
+  });
+  return toco?r:null;
+}
 // `ramosContexto` son los ramos donde buscar el vinculado (el laboratorio de
 // Dinámica); sin él, los de la persona. El panel del profesor pasa los del alumno.
 // Busca en la escala de la cuenta, de a su paso: décimas de 1,0 a 7,0 o puntos
@@ -35,17 +66,29 @@ function ramoConNotaHipotetica(r,e,x){
 function notaParaIrConCuatro(e,ramosContexto){
   const s=escalaNotas(),pasos=Math.round((s.max-s.min)/s.paso),decimales=s.paso<1?1:0;
   const nota=i=>Math.round((s.min+i*s.paso)*10)/10;
-  const aprueba=i=>{
-    const r=ramoConNotaHipotetica(e.ramo,e,nota(i));if(!r)return null;
-    const v=ramoAvg(r,undefined,ramosContexto);return v===null?null:notaAprobadaRamo(r,v);
+  const buscar=armar=>{
+    const aprueba=i=>{
+      const r=armar(nota(i));if(!r)return null;
+      const v=ramoAvg(r,undefined,ramosContexto);return v===null?null:notaAprobadaRamo(r,v);
+    };
+    const conMinima=aprueba(0),conMaxima=aprueba(pasos);
+    if(conMinima===null||conMaxima===null)return null;
+    if(conMinima)return {margen:true};
+    if(!conMaxima)return {inalcanzable:true};
+    let bajo=0,alto=pasos;
+    while(alto-bajo>1){const m=(bajo+alto)>>1;if(aprueba(m))alto=m;else bajo=m;}
+    return {nota:nota(alto).toFixed(decimales)};
   };
-  const conMinima=aprueba(0),conMaxima=aprueba(pasos);
-  if(conMinima===null||conMaxima===null)return null;
-  if(conMinima)return {margen:true};
-  if(!conMaxima)return {inalcanzable:true};
-  let bajo=0,alto=pasos;
-  while(alto-bajo>1){const m=(bajo+alto)>>1;if(aprueba(m))alto=m;else bajo=m;}
-  return {nota:nota(alto).toFixed(decimales)};
+  const sola=buscar(x=>ramoConNotaHipotetica(e.ramo,e,x));
+  if(!sola)return null;
+  // Si había pendientes anteriores o sin fecha, se busca también con ellos en
+  // la misma nota y se queda la exigencia mayor: nunca una nota menor.
+  const hipotetica=ramoConNotaHipotetica(e.ramo,e,s.min);
+  if(!hipotetica||!conPendientesNoPosteriores(hipotetica,e,s.min))return sola;
+  const conResto=buscar(x=>{const r=ramoConNotaHipotetica(e.ramo,e,x);return r&&conPendientesNoPosteriores(r,e,x);});
+  if(!conResto)return sola;
+  const rango=m=>m.inalcanzable?Infinity:m.margen?-Infinity:Number(m.nota);
+  return rango(conResto)>rango(sola)?conResto:sola;
 }
 // Lo que hay que hacer, en orden de urgencia (#639): lo de hoy o mañana, mandar
 // a recorregir, lo que ya pasó sin nota y lo que no tiene fecha. Se deriva de

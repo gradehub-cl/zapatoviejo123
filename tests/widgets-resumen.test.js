@@ -188,6 +188,38 @@ console.log('\n=== Nota necesaria del widget: nunca menor que la real (fuerza br
   chk('el resumen trae la escala de la cuenta para barras y decimales',r2.escala&&r2.escala.min===1&&r2.escala.max===7&&r2.escala.aprueba===4&&r2.escala.paso===0.1);
 }
 
+console.log('\n=== Examen con pendientes anteriores o sin fecha (IIC1103, 2026-12-09) ===');
+// Programa sintético con la forma de Intro a la Programación: compuerta
+// ponderada I1+I2+Examen ≥ 4 (si no, 3,9), Tarea 3 ya pasada sin nota y
+// participación sin fecha. Antes el widget ignoraba esas dos y decía «con
+// margen» (1,0) mientras la app pedía 1,3 en lo pendiente.
+{
+  const d=contexto(false);
+  const res=d.run(`(()=>{
+    const r=normalize({ramos:[{id:'p',nombre:'Programación Sintética',color:'#000',
+      gates:[{type:'group_min',catIds:['i1','i2','ex'],min:4,cap:3.9,nombre:'Evaluaciones principales'}],categorias:[
+      {id:'i1',nombre:'Interrogación 1',peso:15,fecha:'2026-09-24',notas:[{id:'a',valor:7}]},
+      {id:'i2',nombre:'Interrogación 2',peso:20,fecha:'2026-10-22',notas:[{id:'b',valor:6.5}]},
+      {id:'ex',nombre:'Examen',peso:30,fecha:'2026-12-10',notas:[]},
+      {id:'t1',nombre:'Tarea 1',peso:5,fecha:'2026-10-02',notas:[{id:'c',valor:7}]},
+      {id:'t2',nombre:'Tarea 2',peso:5,fecha:'2026-10-27',notas:[{id:'d',valor:7}]},
+      {id:'t3',nombre:'Tarea 3',peso:5,fecha:'2026-12-02',notas:[]},
+      {id:'pa',nombre:'Nota de participación',peso:16,notas:[]},
+      {id:'ia',nombre:'Trabajos de IA',peso:4,slots:2,notas:[{id:'e',valor:7,slot:0},{id:'f',valor:7,slot:1}]}]}]}).ramos[0];
+    const e={ramo:r,cat:r.categorias.find(c=>c.nombre==='Examen'),nota:null};
+    const m=notaParaIrConCuatro(e);
+    const todo=x=>{const c=JSON.parse(JSON.stringify(r));c.categorias.filter(k=>['Examen','Tarea 3','Nota de participación'].includes(k.nombre)).forEach(k=>k.notas=[{id:'h'+k.id,valor:x}]);const v=ramoAvg(c);return notaAprobadaRamo(c,v);};
+    let real=null;for(let i=10;i<=70;i++)if(todo(i/10)){real=(i/10).toFixed(1);break;}
+    // Con una tarea futura no cambia: «nada de lo que viene después».
+    const r2=JSON.parse(JSON.stringify(r));r2.categorias.find(c=>c.id==='t3').fecha='2026-12-20';r2.categorias.find(c=>c.id==='pa').fecha='2026-12-20';
+    const m2=notaParaIrConCuatro({ramo:r2,cat:r2.categorias.find(c=>c.id==='ex'),nota:null});
+    return {m,real,app:nfNecesariaDato(notaNecesaria(r)),m2};
+  })()`);
+  chk('pide la misma nota que la app ('+res.app+'), no «con margen»',!res.m.margen&&res.m.nota===res.app);
+  chk('es la mínima que aprueba con esa nota en todo lo pendiente anterior',res.m.nota===res.real);
+  chk('lo pendiente posterior al examen sigue sin suponerse',!!res.m2.margen);
+}
+
 console.log('\n=== Qué widgets hay ===');
 {
   const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');
