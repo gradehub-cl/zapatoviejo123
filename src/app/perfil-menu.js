@@ -426,7 +426,7 @@ function abrirMenuOrden(boton){
 function abrirMenuRamo(boton){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const oficial=r.categorias.length&&r.origen&&r.origen.tenant&&presetRamo(r.nombre,r.origen.tenant,r.origen.carrera);
+  const oficial=r.categorias.length&&r.origen&&r.origen.tenant&&programaDelRamo(r);
   abrirMenu(boton,[
     {texto:'Editar ramo',icono:ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),accion:openEditRamoModal},
     {texto:'Editar evaluaciones',icono:ic('<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>'),accion:openPautaManualModal},
