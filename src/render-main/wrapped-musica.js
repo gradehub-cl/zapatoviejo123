@@ -45,11 +45,16 @@ function prepararMusicaWrapped(){
 function cargarMusicaWrapped(m){
   const mw=_musicaWrapped;if(!mw||!WRAPPED_MUSICA[m])return Promise.resolve(null);
   if(mw.buffers[m])return Promise.resolve(mw.buffers[m]);
-  if(!mw.cargas[m])mw.cargas[m]=fetch(WRAPPED_MUSICA[m].src)
-    .then(r=>{if(!r.ok)throw new Error('musica '+r.status);return r.arrayBuffer();})
+  // En la app, Capacitor responde los .m4a pedidos sin «Range» con una
+  // respuesta que no es HTTP: fetch la ve con status 0 y el audio nunca
+  // llegaba (build 18, Lucas 2026-12-10). Con «Range» devuelve un 206 normal;
+  // y por si acaso, un status 0 con bytes también sirve.
+  if(!mw.cargas[m])mw.cargas[m]=fetch(WRAPPED_MUSICA[m].src,{headers:{Range:'bytes=0-'}})
+    .then(r=>{if(!r.ok&&r.status!==0)throw new Error('musica '+r.status);return r.arrayBuffer();})
+    .then(b=>{if(!b||!b.byteLength)throw new Error('musica vacía');return b;})
     .then(b=>new Promise((ok,mal)=>mw.ctx.decodeAudioData(b,ok,mal)))
     .then(buf=>{if(_musicaWrapped===mw)mw.buffers[m]=buf;return buf;})
-    .catch(()=>{delete mw.cargas[m];return null;});
+    .catch(e=>{delete mw.cargas[m];console.warn('[wrapped] música',m,e&&e.message);return null;});
   return mw.cargas[m];
 }
 function apagarPistaWrapped(pista,seg){
