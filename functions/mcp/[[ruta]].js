@@ -836,13 +836,25 @@ async function guardarPropuestaCambioClase(token, estado, args) {
   if (!ramo) return { error: RAMO_NO_ENCONTRADO };
   const v = validarCambioClase(args);
   if (v.error) return { error: v.error };
-  const dia = diaDeFecha(v.marca.fecha);
-  const delDia = bloquesDeRamo(ramo).filter(b => b.dias.includes(dia));
-  if (!delDia.length) return { error: `${ramo.nombre} no tiene clases los ${NOMBRE_DIA[dia]} en su horario. Revisa ver_horario o propone el horario con proponer_horario.` };
-  const calzan = v.marca.inicio ? delDia.filter(b => b.inicio === v.marca.inicio) : delDia;
-  if (!calzan.length) return { error: `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene clases a las ${delDia.map(b => b.inicio).join(', ')}; ninguna a las ${v.marca.inicio}.` };
-  if (calzan.length > 1 || (!v.marca.inicio && delDia.length > 1)) return { error: `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene más de una clase (${delDia.map(b => b.inicio).join(', ')}): indica cuál con «inicio».` };
-  const marca = { ...v.marca, inicio: calzan[0].inicio };
+  const { fecha, inicio } = v.marca;
+  const dia = diaDeFecha(fecha);
+  const bloques = bloquesDeRamo(ramo);
+  const delDia = ocurrenciasDeFecha(bloques, fecha);
+  if (!delDia.length) return { error: `${ramo.nombre} no tiene clases los ${NOMBRE_DIA[dia]} según el horario vigente para el ${fecha}. Revisa ver_horario.` };
+  const horas = delDia.map(c => c.inicio).join(', ');
+  const calzan = inicio ? delDia.filter(c => c.inicio === inicio || c.bloque.inicio === inicio) : delDia;
+  if (!calzan.length) return { error: `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene clases a las ${horas}. Revisa en ver_horario cuál es la hora vigente.` };
+  if (calzan.length > 1) return { error: inicio
+    ? 'Hay dos clases que coinciden con la misma hora vigente o habitual. Identifica la clase en Horario.'
+    : `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene más de una clase (${horas}). Indica cuál con «inicio».` };
+  const [clase] = calzan;
+  if (clase.original !== fecha) return { error: 'Esa clase fue movida a otro día. Revisa o edita ese cambio directamente en Horario.' };
+  const habitual = clase.bloque.inicio;
+  // La app aplica la propuesta por día de la semana y hora habitual.
+  if (bloques.filter(b => b.dias.includes(dia) && b.inicio === habitual).length !== 1) {
+    return { error: 'Hay más de un bloque con esa hora habitual. Identifica la clase en Horario.' };
+  }
+  const marca = { ...v.marca, inicio: habitual };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
   try {
     const r = await rpc('proponer_cambio_clase_agente', { p_token: token, p_ramo: String(ramo.nombre || '').trim(), p_ramo_key: clave, p_cambio: marca, p_fuente: String(args.fuente).trim() });
@@ -1356,29 +1368,38 @@ function bloquesDeRamo(r) {
   return (Array.isArray(r && r.horario) ? r.horario : []).filter(b => b && Array.isArray(b.dias)
     && HORA_OK.test(b.inicio) && HORA_OK.test(b.fin) && b.fin > b.inicio);
 }
+function ocurrenciasDeFecha(bloques, fecha) {
+  const dia = diaDeFecha(fecha), ocurrencias = [];
+  for (const bloque of bloques) {
+    const cambios = bloque.cambios && typeof bloque.cambios === 'object' ? bloque.cambios : {};
+    const poner = (original, cambio) => {
+      if (bloque.noVoy === true || cambio?.noVoy) return;
+      const inicio = HORA_OK.test(cambio?.inicio) ? cambio.inicio : bloque.inicio;
+      ocurrencias.push({ bloque, original, cambio, inicio });
+    };
+    const cambioDelDia = cambios[fecha];
+    if (bloque.dias.includes(dia) && !cambioDelDia?.fecha) poner(fecha, cambioDelDia);
+    for (const original of Object.keys(cambios)) {
+      const cambio = cambios[original];
+      if (FECHA_OK.test(original) && cambio?.fecha === fecha) poner(original, cambio);
+    }
+  }
+  return ocurrencias;
+}
 function verHorario(ramos, args, hoy = hoyChile()) {
   const dias = Math.min(14, Number.isInteger(args && args.dias) && args.dias > 0 ? args.dias : 7);
   const clases = [];
   for (let i = 0; i < dias; i++) {
     const fecha = sumarDias(hoy, i), dia = diaDeFecha(fecha);
-    for (const r of ramos) for (const b of bloquesDeRamo(r)) {
-      const cambios = b.cambios && typeof b.cambios === 'object' ? b.cambios : {};
-      const poner = (original, c) => {
-        if (b.noVoy === true || (c && c.noVoy)) return;
-        const inicio = c && HORA_OK.test(c.inicio) ? c.inicio : b.inicio, fin = c && HORA_OK.test(c.fin) ? c.fin : b.fin;
-        const sala = c && typeof c.sala === 'string' ? c.sala : b.sala;
-        clases.push({
-          fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
-          sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
-          tipo: typeof b.tipo === 'string' && b.tipo.trim() ? b.tipo.trim().slice(0, 60) : null,
-          ...(c ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
-        });
-      };
-      if (b.dias.includes(dia)) { const c = cambios[fecha]; if (!c || !c.fecha) poner(fecha, c); }
-      for (const original of Object.keys(cambios)) {
-        const c = cambios[original];
-        if (FECHA_OK.test(original) && c && c.fecha === fecha) poner(original, c);
-      }
+    for (const r of ramos) for (const { bloque, original, cambio, inicio } of ocurrenciasDeFecha(bloquesDeRamo(r), fecha)) {
+      const fin = HORA_OK.test(cambio?.fin) ? cambio.fin : bloque.fin;
+      const sala = typeof cambio?.sala === 'string' ? cambio.sala : bloque.sala;
+      clases.push({
+        fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
+        sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
+        tipo: typeof bloque.tipo === 'string' && bloque.tipo.trim() ? bloque.tipo.trim().slice(0, 60) : null,
+        ...(cambio ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
+      });
     }
   }
   clases.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio) || String(a.ramo).localeCompare(String(b.ramo)));
