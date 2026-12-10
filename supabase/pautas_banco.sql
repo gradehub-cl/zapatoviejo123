@@ -116,4 +116,45 @@ revoke all on function public.admin_guardar_pauta_banco(text,text,text,text,text
 grant execute on function public.admin_guardar_pauta_banco(text,text,text,text,text,text,text) to authenticated;
 revoke all on function public.admin_pautas_banco(text,text,text) from public,anon;
 grant execute on function public.admin_pautas_banco(text,text,text) to authenticated;
+-- Quien usa el programa tal cual también lo valida (Lucas, 2026-12-10). La
+-- confirmación que llega a catalog_reports espera al 75% evaluado; esto cuenta
+-- hoy, por programa, a las personas cuyo ramo sigue igual al programa recibido.
+-- Solo agregados para el banco: ni ids ni notas. Compara nombre, peso y
+-- casillas con la huella del consenso.
+create or replace function public.admin_programas_sin_cambios(p_tenant text)
+returns table(clave text,personas integer,ramos integer)
+language plpgsql stable security definer set search_path='' as $$
+#variable_conflict use_column
+begin
+ perform admin.exigir_administrador();
+ return query
+ with reg as (
+  select distinct on (p.clave) p.clave,p.nombre_norm,
+   public.huella_catalogo((select jsonb_agg(jsonb_build_object('nombre',e->>0,'peso',e->1,'slots',case when jsonb_typeof(e->2->'slots')='number' then e->2->'slots' end))
+    from jsonb_array_elements(case when jsonb_typeof(p.definicion)='array' then p.definicion when jsonb_typeof(p.definicion->'evals')='array' then p.definicion->'evals' else '[]'::jsonb end) e
+    where jsonb_typeof(e)='array' and jsonb_typeof(e->1)='number')) hp
+  from public.pautas_catalogo_registro p where p.tenant=p_tenant order by p.clave,p.periodo desc
+ ), ramos as (
+  select u.user_id,x.r from public.user_ramos u
+  cross join lateral jsonb_array_elements(case when jsonb_typeof(u.data->'ramos')='array' then u.data->'ramos' else '[]'::jsonb end) x(r)
+  where u.data->>'tenant'=p_tenant and u.data->>'onboardingDone'='true'
+ ), intactos as (
+  select m.user_id,
+   public.huella_catalogo((select jsonb_agg(jsonb_build_object('nombre',c->>'nombre','peso',c->'peso','slots',case when jsonb_typeof(c->'slots')='number' then c->'slots' end))
+    from jsonb_array_elements(m.r->'categorias') c where jsonb_typeof(c->'peso')='number' and (c->>'peso')::numeric>0)) h,
+   upper(coalesce(nullif(m.r->>'sigla',''),m.r->'origen'->>'ramoKey','')) sigla,
+   translate(lower(coalesce(m.r->>'nombre','')),'áéíóúü','aeiouu') nombre,
+   translate(lower(coalesce(m.r->'origen'->>'ramoKey','')),'áéíóúü','aeiouu') llave
+  from ramos m
+  where m.r ? 'pautaHuella' and not m.r ? 'consensoRespaldos' and m.r->'pautaSugerida'->>'aceptada' is null
+   and m.r->>'cierre' is null and jsonb_typeof(m.r->'categorias')='array'
+   and coalesce(m.r->'origen'->>'tenant',p_tenant)=p_tenant
+ )
+ select g.clave,count(distinct i.user_id)::int,count(*)::int
+ from intactos i join reg g on g.hp=i.h and (upper(g.clave)=i.sigla or g.nombre_norm in (i.nombre,i.llave))
+ group by g.clave;
+end;
+$$;
+revoke all on function public.admin_programas_sin_cambios(text) from public,anon;
+grant execute on function public.admin_programas_sin_cambios(text) to authenticated;
 commit;

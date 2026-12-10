@@ -168,14 +168,12 @@ function pautaPropiaParaConsenso(r){
   const est=estructuraDe(r);
   if(typeof estadoReporte==='function'&&!estadoReporte(est).lista)return false;
   if(repiteVotoSugerido(r,estructuraParaConsenso(est)))return false;
-  if(presetRamo(r.nombre,(r.origen&&r.origen.tenant)||S.tenant,(r.origen&&r.origen.carrera)||S.carrera))return false;
+  if(programaDelRamo(r))return false;
   if(r.consensoRespaldos){
     return !!r.consensoAportado&&!yaAportada(r,estructuraParaConsenso(estructuraDe(r)));
   }
   const o=r.origen;
   if(!o||!o.tenant)return true;
-  const oficial=presetRamo(r.nombre,o.tenant,o.carrera);
-  if(oficial&&huellaPauta(catsDePauta(r.categorias))===huellaPauta(oficial.categorias))return false;
   if(r.pautaHuella)return pautaEditada(r);
   return true;
 }
@@ -205,8 +203,13 @@ function pautaCompartible(r){
   if(pautaConReglasNoCompartibles(r)||catsDePauta(r.categorias).some(esListaSinCantidad))return false;
   return typeof estadoReporte!=='function'||estadoReporte(estructuraDe(r)).lista;
 }
+// Con la sigla, como al cargarlo (pautas-actualizacion.js): un programa UC que
+// llega por sigla —Cálculo I tomado desde College— no se encuentra solo por
+// nombre y carrera. Sin ella, quien lo usaba tal cual nunca lo confirmaba, quien
+// lo corregía no contaba como corrección y la ficha no ofrecía reportarlo.
 function programaDelRamo(r){
-  return presetRamo(r.nombre,(r.origen&&r.origen.tenant)||S.tenant,(r.origen&&r.origen.carrera)||S.carrera);
+  if(!r)return null;
+  return presetRamo(r.nombre,(r.origen&&r.origen.tenant)||S.tenant,(r.origen&&r.origen.carrera)||S.carrera,undefined,siglaParaPrograma(r));
 }
 function huellaVotoRamo(r){return huellaEstructura(estructuraParaConsenso(estructuraDe(r)));}
 function correccionDePrograma(r){
