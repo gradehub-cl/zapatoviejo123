@@ -6979,6 +6979,12 @@ html.app-nativa .reglas-ramo footer{font-size:.8125rem;color:var(--fg2);line-hei
 .amigos-buscar{display:flex;gap:8px;margin-bottom:12px;}
 .amigos-buscar .amigos-campo{flex:1;min-width:0;}
 .amigos-encontrado{padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.amigos-buscar-estado.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.amigos-resultados{min-height:132px;}
+.amigos-resultados-lista{margin:0;padding:0;list-style:none;}
+.amigos-resultado-fila+.amigos-resultado-fila{border-top:1px solid var(--border);}
+.amigos-resultados[aria-busy=true] .amigos-resultados-lista{opacity:.55;}
+@media(prefers-reduced-motion:no-preference){.amigos-resultados-lista{transition:opacity var(--motion-fast) var(--ease-out);}}
 .amigo-cabecera{display:flex;align-items:center;gap:14px;margin-bottom:12px;}
 .amigo-cabecera .modal-title{margin:0;}
 .amigo-sub{margin:2px 0 0;font-size:.875rem;color:var(--fg2);}

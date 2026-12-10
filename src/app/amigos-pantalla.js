@@ -353,9 +353,9 @@ function panelGruposHTML(){
 }
 function panelAmigosHTML(amigos,ahora,e){
   const mioConHorario=S.ramos.some(r=>copiarHorario(r.horario).length);
-  if(!amigos.length)return `<section class="amigos-vacio"><h2>Agrega a tu primer amigo</h2><p>Mándales tu link o búscalos por su username.</p>
+  if(!amigos.length)return `<section class="amigos-vacio"><h2>Agrega a tu primer amigo</h2><p>Mándales tu link o búscalos por su nombre o username.</p>
       <button type="button" class="btn-primary" data-amigos="invitar">Invitar amigos</button>
-      <button type="button" class="amigos-link" data-amigos="agregar">Buscar por username</button></section>
+      <button type="button" class="amigos-link" data-amigos="agregar">Buscar amigos</button></section>
     ${privacidadAmigosHTML(e)}`;
   return `${historiasAmigosHTML(amigos,ahora)}
     <div class="amigos-herramientas">${buscadorAmigosHTML('amigos-buscar-amigos','Buscar amigos')}
@@ -577,44 +577,109 @@ async function invitarAmigos(){
 }
 
 // ─── Agregar ───
+// Como en Instagram (Lucas, 2026-12-10): los resultados salen mientras
+// escribes, por nombre o username, desde la segunda letra. buscar_amigos
+// (supabase/amigos_buscar.sql) da hasta 8, de tu misma U y sin bloqueos; si ese
+// SQL no está, se vuelve a buscar_usuario, que solo encuentra el exacto.
+const AMIGOS_BUSCAR_ESPERA=220,AMIGOS_BUSCAR_MINIMO=2;
+const TEXTO_AYUDA_BUSCAR='Solo aparece gente de tu universidad que usa Amigos.';
+let amigosBusquedaActual=0,_amigosBuscarTimer=null,amigosBuscarCache=new Map(),amigosBuscarParcial=true;
 function abrirAgregarAmigo(prefill){
+  clearTimeout(_amigosBuscarTimer);amigosBuscarCache=new Map();amigosBusquedaActual++;
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Agregar amigo</div>
-    <form class="amigos-buscar" id="amigos-buscar-form" novalidate>
-      <label class="amigos-campo" for="amigos-buscar"><span aria-hidden="true">@</span>
-        <input id="amigos-buscar" type="text" enterkeyhint="search" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="21" placeholder="username" value="${esc(prefill||'')}" aria-label="Username de tu amigo"></label>
-      <button type="submit" class="amigo-boton principal">Buscar</button>
+    <form class="amigos-buscar" id="amigos-buscar-form" role="search" novalidate>
+      <label class="amigos-campo amigos-filtro amigos-buscar-campo" for="amigos-buscar">${ICONO_LUPA}<span class="sr-only">Nombre o username</span>
+        <input id="amigos-buscar" type="search" enterkeyhint="search" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="${NOMBRE_MAX}" placeholder="Nombre o username" value="${esc(prefill||'')}" aria-controls="amigos-resultado"></label>
     </form>
-    <div id="amigos-resultado" aria-live="polite"></div>
+    <p class="sr-only amigos-buscar-estado" id="amigos-buscar-estado" role="status"></p>
+    <div id="amigos-resultado" class="amigos-resultados"><p class="amigos-vacio-texto">${TEXTO_AYUDA_BUSCAR}</p></div>
     <button type="button" class="amigos-link amigos-link-centro" data-amigos="invitar">O mándales tu link</button>
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
   openModal();
-  const form=document.getElementById('amigos-buscar-form');
-  form.addEventListener('submit',ev=>{ev.preventDefault();buscarAmigo(document.getElementById('amigos-buscar').value);});
+  const input=document.getElementById('amigos-buscar');
+  input.addEventListener('input',()=>{
+    clearTimeout(_amigosBuscarTimer);
+    const n=normalizarBusquedaAmigos(input.value);
+    // Borrar o una sola letra responde al tiro, sin esperar ni consultar.
+    if(n.length<AMIGOS_BUSCAR_MINIMO||amigosBuscarCache.has(n)){buscarAmigo(input.value);return;}
+    _amigosBuscarTimer=setTimeout(()=>buscarAmigo(input.value),AMIGOS_BUSCAR_ESPERA);
+  });
+  document.getElementById('amigos-buscar-form').addEventListener('submit',ev=>{ev.preventDefault();clearTimeout(_amigosBuscarTimer);buscarAmigo(input.value);input.blur();});
   if(prefill)buscarAmigo(prefill);else setTimeout(()=>document.getElementById('amigos-buscar')?.focus(),60);
 }
-let amigosBusquedaActual=0;
+const normalizarBusquedaAmigos=v=>String(v||'').trim().replace(/^@+/,'').replace(/\s+/g,' ').slice(0,40);
+const claveBusquedaAmigos=v=>textoBuscableAmigos(normalizarBusquedaAmigos(v));
+function accionBusquedaAmigo(p){
+  const u=esc(p.username);
+  return {yo:'<span class="amigo-estado">Tú</span>',amigos:'<span class="amigo-estado">Amigos</span>',
+    enviada:'<span class="amigo-estado">Enviada</span>',
+    recibida:`<button type="button" class="amigo-boton principal" data-amigos="buscar-pedir" data-user="${u}" aria-label="Aceptar a @${u}">Aceptar</button>`,
+    ninguna:`<button type="button" class="amigo-boton principal" data-amigos="buscar-pedir" data-user="${u}" aria-label="Agregar a @${u}">Agregar</button>`}[p.relacion]||'';
+}
+function filaBusquedaAmigoHTML(p){
+  const comun=Number(p.en_comun)||0;
+  const sub=['@'+p.username,comun?`${comun} ${comun===1?'amigo':'amigos'} en común`:''].filter(Boolean).join(' · ');
+  return `<li class="amigo-solicitud amigos-resultado-fila" data-user="${esc(p.username)}"><span class="amigo-avatar" aria-hidden="true">${inicialAmigo(p)}</span>
+    <span class="amigo-texto"><b>${esc(nombreAmigo(p))}</b><small>${esc(sub)}</small></span>
+    <span class="amigo-acciones">${accionBusquedaAmigo(p)}</span></li>`;
+}
+function pintarBusquedaAmigos(caja,lista,n){
+  const estado=document.getElementById('amigos-buscar-estado');
+  caja.removeAttribute('aria-busy');
+  if(!lista.length){
+    caja.innerHTML=`<p class="amigos-vacio-texto">${amigosBuscarParcial?`Nadie de tu universidad calza con «${esc(n)}».`:'No encontramos a nadie de tu universidad con ese username.'}</p>`;
+    if(estado)estado.textContent='Sin resultados';return;
+  }
+  caja.innerHTML=`<ul class="amigos-resultados-lista" aria-label="Resultados">${lista.map(filaBusquedaAmigoHTML).join('')}</ul>`;
+  if(estado)estado.textContent=lista.length===1?'1 resultado':`${lista.length} resultados`;
+}
 async function buscarAmigo(valor){
   const caja=document.getElementById('amigos-resultado');if(!caja)return;
   const busqueda=++amigosBusquedaActual,v=amigosVersion,cuenta=currentUser?.id;
   const vigente=()=>busqueda===amigosBusquedaActual&&v===amigosVersion&&currentUser?.id===cuenta
     &&document.getElementById('amigos-resultado')===caja;
-  const n=String(valor||'').trim().replace(/^@+/,'');
-  if(!(n.length>=3)){caja.innerHTML='<p class="amigos-vacio-texto">Escribe su username completo.</p>';return;}
-  caja.innerHTML='<p class="amigos-vacio-texto">Buscando…</p>';
+  const n=normalizarBusquedaAmigos(valor),clave=claveBusquedaAmigos(valor);
+  const estado=document.getElementById('amigos-buscar-estado');
+  if(n.length<(amigosBuscarParcial?AMIGOS_BUSCAR_MINIMO:3)){
+    caja.removeAttribute('aria-busy');
+    caja.innerHTML=`<p class="amigos-vacio-texto">${amigosBuscarParcial?TEXTO_AYUDA_BUSCAR:'Escribe su username completo.'}</p>`;
+    if(estado)estado.textContent='';return;
+  }
+  if(amigosBuscarCache.has(clave)){pintarBusquedaAmigos(caja,amigosBuscarCache.get(clave),n);return;}
+  // Mientras llega la respuesta queda lo anterior, atenuado: sin parpadeo.
+  if(caja.querySelector('.amigos-resultados-lista'))caja.setAttribute('aria-busy','true');
+  else caja.innerHTML='<p class="amigos-vacio-texto">Buscando…</p>';
   try{
-    const r=(await rpcAmigos('buscar_usuario',{p_username:n}))||[];
+    let r;
+    if(amigosBuscarParcial){
+      try{r=await rpcAmigos('buscar_amigos',{p_texto:n});}
+      catch(e){
+        if(!/PGRST202|could not find the function/i.test(`${e&&e.code} ${e&&e.message}`))throw e;
+        amigosBuscarParcial=false;if(vigente())buscarAmigo(valor);return;
+      }
+    }else r=await rpcAmigos('buscar_usuario',{p_username:n});
     if(!vigente())return;
-    if(!r.length){caja.innerHTML='<p class="amigos-vacio-texto">No encontramos a nadie de tu universidad con ese username.</p>';return;}
-    const p=r[0],uni=p.universidad&&TENANTS[p.universidad]?TENANTS[p.universidad].short:'';
-    const accion={yo:'<span class="amigo-estado">Eres tú</span>',amigos:'<span class="amigo-estado">Ya son amigos</span>',
-      enviada:'<span class="amigo-estado">Solicitud enviada</span>',
-      recibida:`<button type="button" class="amigo-boton principal" data-amigos="pedir" data-user="${esc(p.username)}">Aceptar</button>`,
-      ninguna:`<button type="button" class="amigo-boton principal" data-amigos="pedir" data-user="${esc(p.username)}">Agregar</button>`}[p.relacion]||'';
-    caja.innerHTML=`<div class="amigo-solicitud amigos-encontrado"><span class="amigo-avatar" aria-hidden="true">${inicialAmigo(p)}</span>
-      <span class="amigo-texto"><b>${esc(nombreAmigo(p))}</b><small>${esc(['@'+p.username,uni].filter(Boolean).join(' · '))}</small></span>
-      <span class="amigo-acciones">${accion}</span></div>`;
-  }catch(e){if(vigente())caja.innerHTML=`<p class="amigos-vacio-texto">${esc(mensajeErrorAmigos(e))}</p>`;}
+    r=Array.isArray(r)?r:[];
+    amigosBuscarCache.set(clave,r);
+    pintarBusquedaAmigos(caja,r,n);
+  }catch(e){if(vigente()){caja.removeAttribute('aria-busy');caja.innerHTML=`<p class="amigos-vacio-texto">${esc(mensajeErrorAmigos(e))}</p>`;}}
+}
+// Agregar desde los resultados no cierra la hoja: se puede seguir buscando al
+// resto del curso. La fila cambia a «Enviada» (o «Amigos» si ya te había pedido).
+async function pedirDesdeBusqueda(boton,user){
+  if(!user||boton.disabled)return;
+  boton.disabled=true;
+  try{
+    const r=await rpcAmigos('solicitar_amistad',{p_username:user});
+    const relacion=r==='amigos'?'amigos':'enviada';
+    for(const lista of amigosBuscarCache.values())for(const p of lista)if(p.username===user)p.relacion=relacion;
+    const acciones=boton.closest('.amigo-acciones');
+    if(acciones)acciones.innerHTML=accionBusquedaAmigo({username:user,relacion});
+    if(typeof vibrar==='function')vibrar('exito');
+    showToast(relacion==='amigos'?`Ahora son amigos con @${user}`:'Solicitud enviada');
+    refrescarAmigos();
+  }catch(e){boton.disabled=false;showToast(mensajeErrorAmigos(e),true);}
 }
 // El link gradehub.cl/?amigo=usuario abre la app si está instalada (Universal
 // Link, ver .well-known/apple-app-site-association en main). Se guarda igual
@@ -1844,6 +1909,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(acc==='solicitudes')abrirSolicitudes();
     else if(acc==='solicitudes-volver')volverDeSolicitudes();
     else if(acc==='agregar')abrirAgregarAmigo();
+    else if(acc==='buscar-pedir')pedirDesdeBusqueda(b,user);
     else if(acc==='invitar')invitarAmigos();
     else if(acc==='bloqueados')abrirBloqueados();
     else if(acc==='denunciar')abrirDenunciarAmigo(user);
