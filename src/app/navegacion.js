@@ -23,7 +23,9 @@ function recalcularNavTabs(){
   const conAlumnos=conProfesor&&!(typeof panelAlumnosOculto==='function'&&panelAlumnosOculto());
   // Amigos (2026-11-19): solo estudiantes con sesión y con el SQL aplicado. Va
   // al medio, entre Agenda y Estadísticas: Inicio · Agenda · Amigos · Estadísticas · Perfil.
-  const conAmigos=!soloProfesor&&typeof amigosVisible==='function'&&amigosVisible();
+  // En la web, la pestaña aparece una sola vez con la invitación a la app
+  // (invitacion-app-web.js).
+  const conAmigos=!soloProfesor&&((typeof amigosVisible==='function'&&amigosVisible())||(typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible()));
   const base=conAmigos?['home','agenda','amigos','stats']:NAV_TABS_BASE;
   const nuevas=[...(soloProfesor?[]:base),...(conProfesor?['profesor']:[]),...(conAlumnos?['alumnos']:[]),...(conAdmin?['admin']:[]),'perfil'];
   // Perfil la tiene toda cuenta y va siempre al final (HIG: Tab bars).
@@ -130,6 +132,8 @@ function showTab(tab,skipAnim){
     else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
     else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
     track('screen_view',{screen_name:tab});
+    // La invitación a la app se ve una vez: al dejar Amigos, la pestaña se va.
+    if(tab!=='amigos'&&typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible())cerrarInvitacionAppWeb();
   } else {
     // Modo overlay (ramo, auth, etc.)
     ['ramo','auth','onboard','reset'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
