@@ -221,6 +221,7 @@ function textoCierreWrappedHome(estado){
 // En el teléfono, solo su tienda; en computador, las dos. Los logos son los
 // badges oficiales en español de Apple y Google (marcas/), sin modificar.
 function pintarWrappedWebHome(caja,estado){
+  if(!estado.listo){pintarWrappedWebPendiente(caja,estado);return;}
   const plataforma=plataformaTiendaWrapped();
   const clave=JSON.stringify(['web',estado.label,plataforma]);
   if(caja.innerHTML&&caja.dataset.estado===clave)return;
@@ -239,6 +240,26 @@ function pintarWrappedWebHome(caja,estado){
     <div class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i><b>${esc(estado.label)}</b></div>
     <div class="home-wrapped-tiendas"><span class="home-wrapped-disponible">${esc(disponible)}</span>${badges}</div>`;
   caja.querySelectorAll('.home-wrapped-badge').forEach(a=>a.addEventListener('click',()=>track('wrapped_tienda',{tienda:a.dataset.tienda})));
+}
+// Lucas, 9-dic-2026: a quien le faltan notas, la web le anticipa una sorpresa
+// sin decir qué es; con todas las notas recién aparece la invitación a la app.
+function pintarWrappedWebPendiente(caja,estado){
+  const falta=textoCierreWrappedHome(estado);
+  const clave=JSON.stringify(['web-pendiente',estado.label,falta.titulo]);
+  if(caja.innerHTML&&caja.dataset.estado===clave)return;
+  caja.dataset.estado=clave;
+  caja.innerHTML=`<div class="home-wrapped-texto">
+      <span class="home-wrapped-k">Cierre del semestre</span>
+      <strong>Completa todas tus notas para una sorpresa</strong>
+      <small>${esc(falta.titulo)}.</small>
+      <button id="home-wrapped-btn" type="button" data-etiqueta="${esc(falta.boton)}"><span>${esc(falta.boton)}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i><b>${esc(estado.label)}</b></div>`;
+  caja.querySelector('#home-wrapped-btn').addEventListener('click',()=>{
+    const base=wrappedDisponible()&&ramosWrapped();if(!base)return;
+    const cierre=cierreWrapped(base);if(cierre.listo){renderWrappedHome();return;}
+    revisarCierreWrapped(base,cierre);
+  });
 }
 function renderWrappedHome(){
   clearTimeout(_wrappedVentanaTimer);
