@@ -1,0 +1,81 @@
+// ─── INVITACIÓN A LA APP DESDE LA WEB (Lucas, 9-dic-2026) ────────────────────
+// Desde el lanzamiento de la app, Amigos, el Wrapped y lo nuevo están solo en
+// la app. La primera vez que una cuenta abre gradehub.cl en un teléfono o una
+// tablet desde que salió esto, aparece la pestaña Amigos con una invitación a
+// bajar la app y el enlace directo a su tienda (App Store en iPhone y iPad,
+// Google Play en Android). Al salir de esa pestaña desaparece.
+//
+// Se recuerda por cuenta en S.invitacionAppWeb (la fecha en que se vio), que
+// viaja con la sincronización: no vuelve a salir en otro navegador. Es un campo
+// nuevo; no cambia ninguno de los que ya existen.
+// En computador no sale (ahí no se puede bajar) ni se marca como vista, para
+// que la vea cuando entre desde el teléfono. Dentro de la app nativa, nunca:
+// la app de Android carga gradehub.cl.
+let invitacionAppWebActiva=false;
+function invitacionAppWebVisible(){return invitacionAppWebActiva;}
+function invitacionAppWebCorresponde(){
+  if(typeof enAppNativa==='function'&&enAppNativa())return false;
+  if(typeof currentUser==='undefined'||!currentUser||!S||!S.onboardingDone||S.invitacionAppWeb)return false;
+  if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;
+  return typeof plataformaTiendaWrapped==='function'&&!!plataformaTiendaWrapped();
+}
+// Se llama cuando la nube ya se concilió al entrar, así una cuenta que la vio
+// en otro dispositivo no la vuelve a ver. No interrumpe: con un ramo, el
+// acceso o un modal abiertos, o fuera de Inicio, espera a la próxima visita.
+function mostrarInvitacionAppWeb(){
+  if(invitacionAppWebActiva||!invitacionAppWebCorresponde())return false;
+  if(typeof currentTab==='undefined'||currentTab!=='home'||typeof document==='undefined')return false;
+  if(['ramo','auth','onboard','reset'].some(p=>document.getElementById('screen-'+p)?.classList.contains('active')))return false;
+  if(document.querySelector('.modal-overlay.open,.confirm-overlay.open,#menu-flotante'))return false;
+  S.invitacionAppWeb=new Date().toISOString().slice(0,10);
+  save();
+  invitacionAppWebActiva=true;
+  recalcularNavTabs();
+  showTab('amigos');
+  track('invitacion_app_web',{accion:'vista',tienda:plataformaTiendaWrapped()});
+  return true;
+}
+// La pestaña se va al cambiar a otra (showTab) o con «Seguir en la web».
+function cerrarInvitacionAppWeb(){
+  if(!invitacionAppWebActiva)return;
+  invitacionAppWebActiva=false;
+  recalcularNavTabs();
+}
+function seguirEnWebInvitacion(){
+  track('invitacion_app_web',{accion:'seguir_web'});
+  showTab('home');
+}
+
+const ICONOS_INVITACION_APP={
+  vivo:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  grupos:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.4 3.2-5.4 6.5-5.4s5.8 2 6.5 5.4"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.9c2 .8 3.2 2.5 3.6 5.1"/></svg>',
+  wrapped:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 6.5h2M13 6.5h2"/><path d="M9 15l2-3 2 2 2-3"/></svg>',
+};
+function pintarInvitacionAppWeb(caja){
+  const plataforma=typeof plataformaTiendaWrapped==='function'?plataformaTiendaWrapped():'';
+  const tienda=plataforma==='android'
+    ?{id:'android',url:WRAPPED_TIENDA_ANDROID,img:'marcas/google-play-es.png',alt:'Disponible en Google Play',ancho:161}
+    :{id:'ios',url:WRAPPED_TIENDA_IOS,img:'marcas/app-store-es.svg',alt:'Descargar en el App Store',ancho:144};
+  const funciones=[
+    ['vivo','Tus amigos, en vivo','Ve quién está en clase y quién está libre ahora.'],
+    ['grupos','Grupos de estudio','Comparten horario y las fechas de lo que viene.'],
+    ...(typeof wrappedDisponible==='function'&&wrappedDisponible()?[['wrapped','Tu Wrapped del semestre','Tu semestre en historias, para compartir.']]:[]),
+  ];
+  // El badge va antes de la lista para que se vea sin desplazar en un iPhone.
+  // Amigos de muestra para la vista previa: nombres inventados, nunca de la cuenta.
+  const muestra=[['C','Cata','Libre','libre'],['T','Tomás','Hasta 11:20','en-clase'],['F','Fran','Libre','libre'],['M','Mati','Hasta 13:00','en-clase']];
+  caja.innerHTML=`<section class="inv-app" aria-labelledby="inv-app-titulo">
+    <div class="inv-app-vista" aria-hidden="true">
+      <span class="inv-app-vista-k">Hoy en la u</span>
+      <ul>${muestra.map(([l,n,s,e])=>`<li><span class="historia-anillo ${e}"><span class="amigo-avatar">${l}</span></span><span class="historia-nombre">${n}</span><small>${s}</small></li>`).join('')}</ul>
+    </div>
+    <span class="inv-app-k">Nuevo en GradeHub</span>
+    <h2 id="inv-app-titulo">Amigos llegó a la app</h2>
+    <p class="inv-app-texto">Lo nuevo de GradeHub está en la app. Descárgala y entra con tu misma cuenta: tus ramos y notas ya están ahí.</p>
+    <a class="inv-app-badge" data-tienda="${tienda.id}" href="${esc(tienda.url)}" target="_blank" rel="noopener"><img src="${tienda.img}" alt="${esc(tienda.alt)}" width="${tienda.ancho}" height="48"></a>
+    <ul class="inv-app-lista">${funciones.map(([ic,t,d])=>`<li><span class="inv-app-ic">${ICONOS_INVITACION_APP[ic]}</span><span><strong>${t}</strong><small>${d}</small></span></li>`).join('')}</ul>
+    <button type="button" class="inv-app-seguir" onclick="seguirEnWebInvitacion()">Seguir en la web</button>
+  </section>`;
+  const a=caja.querySelector('.inv-app-badge');
+  if(a)a.addEventListener('click',()=>track('invitacion_app_web',{accion:'tienda',tienda:a.dataset.tienda}));
+}
