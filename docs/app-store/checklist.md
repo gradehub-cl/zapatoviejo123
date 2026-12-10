@@ -13,14 +13,15 @@
 Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
-· candidato **1.0.1 (18)**, pendiente de verificar en App Store Connect
+· versión candidata **1.0.1**, con número de build por confirmar en App Store Connect
 (sección 0).
 
-## 0. Lanzamiento del candidato 1.0.1 (18)
+## 0. Lanzamiento del candidato 1.0.1
 
 La [PR #1628](https://github.com/gradehub-cl/zapatoviejo123/pull/1628) propone
-actualizar la app y el widget a 1.0.1 (18). Confirmar que el 18 esté libre y que
-el borrador de App Store Connect corresponda a 1.0.1 antes de archivar.
+actualizar la app y el widget a 1.0.1 (18). La [PR #1646](https://github.com/gradehub-cl/zapatoviejo123/pull/1646)
+registra pruebas en un build 18. Antes de archivar, revisar los builds que ya
+recibió App Store Connect para 1.0.1 y elegir el número libre para el nuevo archivo.
 
 Requisitos de Apple comprobados el 7-dic
 (<https://developer.apple.com/support/upcoming-requirements/>):
@@ -44,9 +45,8 @@ Requisitos de Apple comprobados el 7-dic
 
 1. **[Claude]** Cerrar el pulido en `ios` y coordinar la integración de
    [#1628](https://github.com/gradehub-cl/zapatoviejo123/pull/1628).
-   Comprobar `MARKETING_VERSION = 1.0.1` y `CURRENT_PROJECT_VERSION = 18` en
-   Debug y Release, para la app y el widget. Si el 18 ya existe, usar el
-   siguiente número libre en ambas configuraciones.
+   Comprobar `MARKETING_VERSION = 1.0.1` y usar el mismo número elegido para
+   `CURRENT_PROJECT_VERSION` en Debug y Release, para la app y el widget.
 2. **[Martín, en su Mac]** En `ios` al día: `npm ci` → `npm run ios:preparar`
    → `python3 bin/verificar-build-ios.py` → Xcode → Archive (Any iOS Device).
    **Firma de la SpA:** los dos targets con Team **PH6XQV8L2M (GradeHub

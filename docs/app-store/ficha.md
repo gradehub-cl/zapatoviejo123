@@ -115,10 +115,11 @@ Suggested review path
 5. To test deletion, sign out and use the separate disposable test account provided in these notes. Go to Ajustes → Datos y cuenta → Eliminar mi cuenta and follow the confirmations. Accounts using Sign in with Apple require Apple confirmation before deletion.
 ```
 
-### Candidato 1.0.1 (18)
+### Candidato 1.0.1
 
 La [PR #1628](https://github.com/gradehub-cl/zapatoviejo123/pull/1628) propone
-1.0.1 (18) para el siguiente archivo. El bloque describe la versión B (#1166),
+1.0.1 (18). Confirmar el número libre para el próximo archivo según la
+[checklist](checklist.md). El bloque describe la versión B (#1166),
 con anuncios de clases en Apoyo y sin recomendaciones de clases en Inicio.
 Comprobar las rutas y ambas cuentas demo en el build seleccionado antes de
 copiar estas notas.
