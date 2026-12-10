@@ -428,7 +428,8 @@ const ppa = armar(5.0, 5.5, 6.0, 4.5, 6.0, 5.0, 6.0);
 ppa.din.creditos = 10; ppa.lab.creditos = null;   // FIS0154 vale 0 SCT
 const soloDinamica = ramoAvg(ppa.din);
 chk(`el promedio general no cuenta el laboratorio aparte (${gpa([ppa.din, ppa.lab]).toFixed(3)})`,
-  Math.abs(gpa([ppa.din, ppa.lab]) - soloDinamica) < 0.0001);
+  // Dinámica está cerrada: entra con su final a la décima, una sola vez.
+  Math.abs(gpa([ppa.din, ppa.lab]) - vm.runInContext('notaFinalOficial', ctx)(soloDinamica)) < 0.0001);
 chk('y por lo mismo sigue ponderando por créditos, no cayendo a simple',
   gpaMode([ppa.din, ppa.lab]) === 'creditos');
 chk('tampoco le pide SCT a un ramo que no entra al promedio',
