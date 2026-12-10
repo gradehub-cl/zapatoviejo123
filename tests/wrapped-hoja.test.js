@@ -130,7 +130,7 @@ check('el recado: video de un profe bien calificado y nada más; sin video no se
   assert.match(run('videoWrapped({src:null,fallo:true,quien:"P"})'),/No pudimos cargar el video/);
   assert.match(run('videoWrapped({src:"https://ejemplo.invalid/p.mp4",quien:"P"})'),/p\.mp4#t=0\.1/,'sin póster, iPhone pinta el primer cuadro');
   assert.doesNotMatch(run('videoWrapped({src:"https://ejemplo.invalid/p.mp4",poster:"https://ejemplo.invalid/p.jpg",quien:"P"})'),/#t=/);
-  assert.match(run('programarWrapped.toString()'),/s\.tipo==='video'\)\)\)return/,'el recado nunca avanza solo');
+  assert.match(run('programarWrapped.toString()'),/s\.tipo==='video'\|\|s\.tipo==='laminas'\);\n  if\(quieta\|\|espera\)\{/,'el recado nunca avanza solo');
   assert.match(run('videoWrapped({src:"https://ejemplo.invalid/p.mp4",subtitulos:"https://ejemplo.invalid/p.vtt",quien:"Profe <b>"})'),/<track kind="captions"[^>]*>.*Profe &lt;b&gt;/s);
   assert.doesNotMatch(run('videoWrapped({src:"https://ejemplo.invalid/p.mp4",quien:"P"})'),/autoplay/);
   assert.match(fs.readFileSync(raiz+'_headers','utf8'),/media-src 'self' https:\/\/lsulsnswzesyekpsvlql\.supabase\.co;/);
@@ -281,20 +281,19 @@ check('la entrada anticipada de vista previa exige el permiso de administración
 });
 // El recado nombra el ramo con la misma clave que se usó al calificar (#1409).
 // ─── Lo nuevo va solo a la app (iOS y Android) hasta el lanzamiento ───
-// Deslizar hacia abajo, el sobre de láminas y la primera nota quedan detrás de
-// `enAppNativa()`. En la web el Wrapped sigue siendo el de siempre.
+// El sobre de láminas y la primera nota quedan detrás de `enAppNativa()`. Cómo
+// se pasan las historias (como en Instagram) es igual en la app y en la web.
 const enApp=f=>{ctx.window.Capacitor={isNativePlatform:()=>true};try{return f();}finally{delete ctx.window.Capacitor;}};
 const historias=()=>run('slidesWrapped(extrasWrapped(datosWrapped(S.ramos),S.ramos,true),null,"2026-2")');
 const css=fs.readFileSync(raiz+'styles.css','utf8');
-check('en la web no cambia nada: sin sobre ni primera nota, con la pregunta, la semana y la pausa',()=>{
+check('en la web no cambia nada: sin sobre ni primera nota, con la pregunta y la semana',()=>{
   datos([ramo('Cálculo',[nota('c1',3.0,'2026-09-14'),nota('c2',3.4,'2026-09-15'),nota('c3',6.8,'2026-09-18'),nota('c4',6.5,'2026-11-20')]),ramo('B',[nota('b1',5,'2026-09-16')])]);
   const web=historias();
   assert.ok(!web.some(x=>x.tipo==='laminas'||x.k==='Tu primera nota fue un'));
   assert.equal(web.filter(x=>x.tipo==='pregunta').length,1);
   assert.ok(web.some(x=>x.forma==='objeto')&&web.some(x=>/Remontada/.test(JSON.stringify(x.compartible||''))),'la semana y la remontada salen las dos');
-  assert.match(run('montarWrapped.toString()'),/wrappedDeApp\(\)\?deslizarWrapped\(ov\):arrastreWrapped\(ov\)/);
-  assert.match(css,/@keyframes wrappedEntra\{from\{opacity:0;transform:translate\(var\(--entra-x,16px\),var\(--entra-y,0px\)\);\}\}/,'sin la app, entra desde el lado como antes');
-  assert.match(css,/html\.app-nativa \.wrapped\{--entra-x:0px;--entra-y:28px;\}/);
+  assert.match(css,/@keyframes wrappedEntra\{from\{opacity:0;transform:translate\(var\(--entra-x,24px\),var\(--entra-y,0px\)\);\}\}/,'entra desde el lado');
+  assert.doesNotMatch(css,/app-nativa \.wrapped\{[^}]*--entra-y/,'tampoco en la app entra desde abajo');
   // Y en la app, con los mismos datos, la remontada deja fuera a la semana.
   const app=enApp(historias);
   assert.ok(!app.some(x=>x.forma==='objeto')&&app.some(x=>/Remontada/.test(JSON.stringify(x.compartible||''))));
@@ -330,42 +329,51 @@ check('en la app el sobre trae una lámina por ramo, sin puesto y sin celebrar u
   datos([ramo('A',[nota('a1',5,'2026-09-01'),nota('a2',6,'2026-10-01'),nota('a3',6,'2026-10-05'),nota('a4',6,'2026-10-09')])]);
   assert.ok(!enApp(historias).some(x=>x.tipo==='laminas'));
 });
-check('en la app las historias se pasan deslizando y nada avanza solo',()=>enApp(()=>{
+check('en la app las historias se pasan como en Instagram: toque a los lados, barras que corren y mantener para pausar',()=>enApp(()=>{
   const nodos=new Map(),eventos=new Map(),ov=el();
   ov.addEventListener=(tipo,fn)=>eventos.set(tipo,fn);
+  ov.classList={add(){},remove(){}};
   ov.querySelector=selector=>{
     if(!nodos.has(selector))nodos.set(selector,{...el(),hidden:true,getBoundingClientRect:()=>({left:0,width:300})});
     return nodos.get(selector);
   };
   ctx.document.createElement=()=>ov;ctx.document.body.children=[];
   ctx.DOMParser=class{parseFromString(html){return {body:{textContent:html.replace(/<[^>]*>/g,'')}};}};
-  const click=(selector,dataset={})=>eventos.get('click')({target:{closest:s=>s===selector?{dataset}:null},clientX:290});
-  const boton=paso=>click('[data-paso]',{paso:String(paso)});
-  // Un deslizamiento del dedo: `dy` negativo es hacia arriba (historia siguiente).
-  const deslizar=dy=>{eventos.get('touchstart')({touches:[{clientY:400}],timeStamp:0});
-    eventos.get('touchmove')({touches:[{clientY:400+dy}],timeStamp:80});eventos.get('touchend')();};
+  const fuera=()=>({closest:()=>null});
+  const tocar=x=>eventos.get('click')({target:fuera(),clientX:x});
+  const boton=paso=>eventos.get('click')({target:{closest:s=>s==='[data-paso]'?{dataset:{paso:String(paso)}}:null},clientX:290});
   const caja=ov.querySelector('.wrapped-slide');
+  // Un reloj falso: cada setTimeout queda anotado con su espera.
+  const reloj=ctx.setTimeout,borrar=ctx.clearTimeout,relojes=new Map();let n=0;
+  ctx.setTimeout=(fn,ms)=>{relojes.set(++n,{fn,ms});return n;};ctx.clearTimeout=id=>relojes.delete(id);
+  const ultimo=()=>[...relojes.values()].pop();
   run(`montarWrapped([
     {prep:{texto:'La introducción de prueba'},titulo:'El dato de prueba',big:'6,3'},
-    {titulo:'Otra historia'}
+    {titulo:'Otra historia'},
+    {tipo:'final',titulo:'Hoja entregada.',k:'2026-2'}
   ],{vistaPrevia:true})`);
   try{
-    assert.doesNotMatch(ov.innerHTML,/wrapped-pausa/,'sin avance automático no hay qué pausar');
+    assert.match(ov.innerHTML,/wrapped-pausa/,'como avanza solo, se puede pausar');
     assert.equal(caja.dataset.fase,'prep');
-    // Hacia arriba avanza: primero revela, después pasa de historia.
-    deslizar(-140);assert.equal(caja.dataset.fase,'revela');assert.match(caja.innerHTML,/El dato de prueba/);
-    const reloj=ctx.setTimeout;let relojes=0;ctx.setTimeout=(...a)=>{relojes++;return reloj(...a);};
-    run('programarWrapped()');ctx.setTimeout=reloj;assert.equal(relojes,0,'revelada, la historia espera a la persona');
-    deslizar(-40);assert.match(caja.innerHTML,/El dato de prueba/,'un arrastre corto y lento no pasa');
-    click('.wrapped-slide');assert.match(caja.innerHTML,/El dato de prueba/,'un toque suelto no cambia de historia');
-    deslizar(-140);assert.match(caja.innerHTML,/Otra historia/);
-    // En la última deslizar no cierra: solo «Terminar» saca del resumen.
-    deslizar(-200);assert.ok(run('_wrapped'));assert.match(caja.innerHTML,/Otra historia/);
-    // Hacia abajo vuelve a la anterior, que repite su introducción.
-    deslizar(140);assert.equal(caja.dataset.fase,'prep');assert.match(caja.innerHTML,/La introducción de prueba/);
-    // Los botones siguen para VoiceOver y el teclado, y «Terminar» sí cierra.
-    boton(1);boton(1);assert.match(caja.innerHTML,/Otra historia/);boton(1);assert.equal(run('_wrapped.saliendo'),true);
+    assert.equal(ultimo().ms,run('WRAPPED_PREP'),'la preparación corre sola');
+    // Tocar a la derecha adelanta: primero revela, después pasa de historia.
+    tocar(250);assert.equal(caja.dataset.fase,'revela');assert.match(caja.innerHTML,/El dato de prueba/);
+    assert.equal(ultimo().ms,run('WRAPPED_DURACION'),'revelada, corre su tiempo');
+    // Mantener apretado detiene el reloj y al soltar sigue con lo que quedaba.
+    eventos.get('pointerdown')({target:{closest:s=>s==='.wrapped-slide'?{}:null}});
+    assert.equal(run('_wrapped.sosteniendo'),true);assert.equal([...relojes.values()].filter(r=>r.ms===run('WRAPPED_DURACION')).length,0,'apretado no avanza');
+    eventos.get('pointerup')();assert.equal(run('_wrapped.sosteniendo'),false);
+    assert.ok(ultimo().ms<=run('WRAPPED_DURACION'));
+    // Al cumplirse el tiempo pasa sola a la siguiente.
+    ultimo().fn();assert.match(caja.innerHTML,/Otra historia/);
+    // Tocar a la izquierda vuelve, y la anterior repite su introducción.
+    tocar(40);assert.equal(caja.dataset.fase,'prep');assert.match(caja.innerHTML,/La introducción de prueba/);
+    tocar(250);tocar(250);tocar(250);assert.match(caja.innerHTML,/Hoja entregada/);
+    // En la tarjeta final un toque de más no cierra; «Terminar» sí.
+    tocar(250);assert.ok(run('_wrapped')&&!run('_wrapped.saliendo'));assert.match(caja.innerHTML,/Hoja entregada/);
+    boton(1);assert.equal(run('_wrapped.saliendo'),true);
   }finally{
+    ctx.setTimeout=reloj;ctx.clearTimeout=borrar;
     run('cerrarWrapped(true)');
     ctx.document.createElement=el;delete ctx.document.body.children;delete ctx.DOMParser;
   }
