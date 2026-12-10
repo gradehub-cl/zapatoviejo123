@@ -99,7 +99,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
    const antes=JSON.stringify(rs),d=mostrar(rs,tenant);assert.equal(JSON.stringify(rs),antes);
    if(!rs.length){assert.equal(d,null);assert.equal(run('ramosWrapped()'),null);continue;}
    assert.equal(d.gpa,run('gpa(S.ramos)'));
-   for(const x of d.ranking){const r=rs.find(r=>r.nombre===x.nombre);ctx.fixture=r;assert.equal(x.avg,run('ramoAvg(fixture,undefined,S.ramos)'));}
+   for(const x of d.ranking){const r=rs.find(r=>r.nombre===x.nombre);ctx.fixture=r;assert.equal(x.avg,run('notaRamoParaResumen(fixture,S.ramos)'));}
    assert.equal(d.aprobando,rs.filter(r=>{ctx.fixture=r;return run('notaAprobada(ramoAvg(fixture))');}).length);
    assert.doesNotMatch(JSON.stringify(run('slidesWrapped(datosWrapped(S.ramos),null,semester())')),/NaN|undefined/);
    if(rs.length===1)assert.equal(d.dificil,null);
