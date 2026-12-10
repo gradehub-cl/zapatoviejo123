@@ -342,7 +342,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   ids['home-wrapped']=undefined;mostrar([ramo('web')]);run('renderWrappedHome()');
   const web=ids['home-wrapped'].innerHTML;
   assert.match(web,/Tu Wrapped está en la app/);assert.doesNotMatch(web,/home-wrapped-btn/,'en la web no hay botón del Wrapped');
-  assert.match(web,/apps\.apple\.com/);assert.match(web,/play\.google\.com/,'en computador salen las dos tiendas');
+  assert.match(web,/Ya disponible en la App Store y en la Play Store/);assert.match(web,/marcas\/app-store-es\.svg/);assert.match(web,/marcas\/google-play-es\.png/);assert.match(web,/apps\.apple\.com/);assert.match(web,/play\.google\.com/,'en computador salen las dos tiendas');
   const tarjeta=ua=>{ctx.navigator.userAgent=ua;ids['home-wrapped']=undefined;run('renderWrappedHome()');return ids['home-wrapped'].innerHTML;};
   const iphone=tarjeta('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15');
   assert.match(iphone,/Ya disponible en la App Store/);assert.doesNotMatch(iphone,/play\.google\.com/,'en iPhone solo la App Store');

@@ -218,25 +218,27 @@ function textoCierreWrappedHome(estado){
   return {titulo:`Te faltan notas en ${p.length} ramos`,detalle,boton:'Ver qué falta'};
 }
 // En la web el Wrapped no se abre: la misma tarjeta invita a verlo en la app.
-// En el teléfono, solo su tienda; en computador, las dos.
+// En el teléfono, solo su tienda; en computador, las dos. Los logos son los
+// badges oficiales en español de Apple y Google (marcas/), sin modificar.
 function pintarWrappedWebHome(caja,estado){
   const plataforma=plataformaTiendaWrapped();
   const clave=JSON.stringify(['web',estado.label,plataforma]);
   if(caja.innerHTML&&caja.dataset.estado===clave)return;
   caja.dataset.estado=clave;
-  const tiendas=[['ios',WRAPPED_TIENDA_IOS,'App Store'],['android',WRAPPED_TIENDA_ANDROID,'Play Store']].filter(t=>t[1]&&(!plataforma||t[0]===plataforma));
-  const flecha='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
-  const una=tiendas.length===1;
-  const botones=tiendas.map(([id,url,nombre])=>`<a class="home-wrapped-tienda" data-tienda="${id}" href="${esc(url)}" target="_blank" rel="noopener"><span>${una?'Ya disponible en la '+esc(nombre):esc(nombre)}</span>${flecha}</a>`).join('');
-  const detalle=una?'Tu semestre en historias se ve en la app de GradeHub, con las mismas notas que tienes acá.':'Tu semestre en historias se ve en la app de GradeHub, con las mismas notas que tienes acá. Ya disponible en la App Store y en la Play Store.';
+  const tiendas=[
+    ['ios',WRAPPED_TIENDA_IOS,'App Store','marcas/app-store-es.svg','Descargar en el App Store',144],
+    ['android',WRAPPED_TIENDA_ANDROID,'Play Store','marcas/google-play-es.png','Descargar en Google Play',161],
+  ].filter(t=>t[1]&&(!plataforma||t[0]===plataforma));
+  const disponible='Ya disponible en '+tiendas.map(t=>'la '+t[2]).join(' y en ');
+  const badges=tiendas.map(([id,url,,img,alt,ancho])=>`<a class="home-wrapped-badge" data-tienda="${id}" href="${esc(url)}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(alt)}" width="${ancho}" height="48"></a>`).join('');
   caja.innerHTML=`<div class="home-wrapped-texto">
       <span class="home-wrapped-k">Cierre del semestre</span>
       <strong>Tu Wrapped está en la app</strong>
-      <small>${detalle}</small>
+      <small>Tu semestre en historias se ve en la app de GradeHub, con las mismas notas que tienes acá.</small>
     </div>
     <div class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i><b>${esc(estado.label)}</b></div>
-    <div class="home-wrapped-tiendas">${botones}</div>`;
-  caja.querySelectorAll('.home-wrapped-tienda').forEach(a=>a.addEventListener('click',()=>track('wrapped_tienda',{tienda:a.dataset.tienda})));
+    <div class="home-wrapped-tiendas"><span class="home-wrapped-disponible">${esc(disponible)}</span>${badges}</div>`;
+  caja.querySelectorAll('.home-wrapped-badge').forEach(a=>a.addEventListener('click',()=>track('wrapped_tienda',{tienda:a.dataset.tienda})));
 }
 function renderWrappedHome(){
   clearTimeout(_wrappedVentanaTimer);
