@@ -62,6 +62,22 @@ sug.categorias[0].peso=60;sug.categorias[1].peso=40;
 assert.equal(origen(sug),'automatico','si la cambia, es su propia pauta');
 
 // 5. Apagar el aporte en Ajustes lo apaga todo, también estas señales.
+// 5b. Programa UC que llega por sigla a otra carrera (2026-12-10): antes la
+// app lo buscaba solo por nombre y carrera, no lo encontraba y nunca lo
+// confirmaba ni ofrecía reportarlo.
+run("PRESETS_UC['Ramo sintético por sigla']={sigla:'SYN1234',periodo:'2026-2',evals:[['Interrogación 1',30],['Interrogación 2',30],['Examen',40]]}");
+const ucProg=run("presetRamo('Ramo sintético por sigla','uc','CARRERA-SINTETICA',undefined,'SYN1234')");
+assert.ok(ucProg,'el programa sintético llega por sigla');
+assert.equal(run("presetRamo('Ramo sintético por sigla','uc','CARRERA-SINTETICA')"),null,'solo por nombre no se encuentra');
+const porSigla={id:'ps',nombre:'Ramo sintético por sigla',sigla:'SYN1234',origen:{tenant:'uc',carrera:'CARRERA-SINTETICA',ramoKey:'SYN1234'},
+  categorias:ucProg.categorias,gates:ucProg.gates||[],pautaHuella:run('huellaPauta')(ucProg.categorias)};
+assert.ok(run('programaDelRamo')(porSigla),'programaDelRamo usa la sigla');
+assert.equal(origen(porSigla),null,'recibirlo no es voto');
+notas(porSigla,3);
+assert.equal(origen(porSigla),'confirmacion','usado tal cual hasta el final, confirma el programa');
+const ucCorr={...porSigla,id:'pc',categorias:ucProg.categorias.map(c=>({...c,notas:[],peso:c.nombre==='Examen'?50:c.nombre==='Interrogación 1'?20:c.peso}))};
+assert.equal(origen(ucCorr),'correccion','corregido en el editor es corrección, no un voto suelto');
+
 run("S.aportarPautasAutomaticamente=false");
 let llamadas=0;run("aportarPropuestaAlCatalogo=async()=>{throw Error('no debe enviar')}");
 run('aportarPautasAlCatalogo')().then(n=>{assert.equal(n,0);llamadas++;
