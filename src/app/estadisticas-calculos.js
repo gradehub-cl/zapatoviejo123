@@ -112,7 +112,7 @@ function loQueFaltaPorRamo(ramos){
 // tienen, si no simple— y los aportes suman cero. Ordenado de más a menos.
 function aporteAlPromedio(ramos){
   const g=gpa(ramos);if(g===null)return [];
-  const conNota=ramosDelPromedio(ramos).map(r=>({ramo:r,avg:ramoAvg(r,undefined,ramos)})).filter(x=>x.avg!==null);
+  const conNota=ramosDelPromedio(ramos).map(r=>({ramo:r,avg:notaRamoParaResumen(r,ramos)})).filter(x=>x.avg!==null);
   const porCreditos=gpaMode(ramos)==='creditos'&&conNota.reduce((s,x)=>s+x.ramo.creditos,0)>0;
   const peso=x=>porCreditos?x.ramo.creditos:1;
   const total=conNota.reduce((s,x)=>s+peso(x),0);

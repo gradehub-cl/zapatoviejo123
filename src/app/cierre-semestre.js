@@ -32,11 +32,24 @@ function cierreRamoIncompleto(r,ramos){
   return !!(r&&r.cierreIncompleto&&!notaPortalValida(r.notaOficial)&&revisionCierreSemestre({actual:false,ramos:ramos||[r]}).pendientes.some(x=>x.id===r.id));
 }
 function notaFinalCierreRamo(r,v){return gh_notaOficial(v,gh_reglasNota((r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant)||S.tenant));}
+// Un ramo con todas sus notas ya tiene final: la universidad la redondea a la
+// décima y el promedio del semestre se saca con ESA nota, no con el valor
+// exacto. Promediando 5,6467 / 5,925 / 6,94 / 5,355 / 6,888 daba 6,1509 → «6,2»,
+// pero con las finales 5,6 / 5,9 / 6,9 / 5,4 / 6,9 sale 6,14 → «6,1», que es lo
+// que calcula el estudiante y lo que pone la UC (Lucas, 2026-12-10). Si el
+// ramo vinculado (el laboratorio que se combina con él) sigue en curso, la
+// final todavía no existe.
+function ramoConFinalCerrada(r,ramos){
+  if(!r||!ramoCompletamenteEvaluado(r))return false;
+  const otro=ramoVinculado(r,ramos||[]);
+  return !otro||notaPortalValida(otro.notaOficial)||Number.isFinite(otro.avgOverride)||ramoCompletamenteEvaluado(otro);
+}
 function notaRamoParaResumen(r,ramos){
   if(notaPortalValida(r&&r.notaOficial))return r.notaOficial;
   if(cierreRamoIncompleto(r,ramos))return null;
   const valor=ramoAvg(r,undefined,ramos);
-  return r&&r.cierre?notaFinalCierreRamo(r,valor):valor;
+  if(valor===null)return null;
+  return r&&(r.cierre||ramoConFinalCerrada(r,ramos))?notaFinalCierreRamo(r,valor):valor;
 }
 function promedioAcumuladoCierre(historial){
   const politica=gh_reglasNota(S.tenant).promedioAcademico;
