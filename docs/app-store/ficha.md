@@ -117,7 +117,7 @@ Suggested review path
 1. In Inicio, open a course with grades. Use Simular to try a grade for a pending assessment. In Agenda, look for an upcoming assessment. You can change its date and time temporarily to try local alerts or the Live Activity, then restore the original settings.
 2. From the iPhone or iPad Home Screen, add the Próxima evaluación or Próxima clase widget. On iOS 18 or later, Calculadora de notas can be added to Control Center.
 3. In Amigos, open the example friend or group. Friends can share schedules and choose to share course averages. User profiles have reporting and blocking actions. In Apoyo, use Denunciar o bloquear on a tutor listing or profile to inspect the reporting options. Our team reviews reports.
-4. In an eligible course, use Subir programa to attach a synthetic syllabus as a PDF or from photos. GradeHub stores the PDF privately for review. The team may send the file itself to Anthropic (Claude) to extract grading weights, as disclosed in the upload screen. GradeHub does not append account details.
+4. In an eligible course, use Subir programa to attach a synthetic syllabus as a PDF or from photos. GradeHub stores the PDF privately for review. Before uploading, the screen shows a switch, “Permitir que Anthropic lea este PDF”, which is off by default. Only if the user turns it on may the team send the file itself to Anthropic (Claude) to extract grading weights; otherwise the team reviews it manually. GradeHub does not append account details.
 5. To test deletion, sign out and use the separate disposable test account provided in these notes. Go to Ajustes → Datos y cuenta → Eliminar mi cuenta and follow the confirmations. Accounts using Sign in with Apple require Apple confirmation before deletion.
 ```
 
