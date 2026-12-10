@@ -12,8 +12,9 @@
 -- PRIVACIDAD
 --   - Solo entre personas de la misma universidad (profiles.universidad). Si
 --     alguien cambia de U, sus amistades con la anterior dejan de verse.
---   - Nadie aparece en un listado ni en una búsqueda parcial. A una persona se
---     la encuentra escribiendo su username exacto, o abriendo su link.
+--   - Nadie aparece en un listado. buscar_usuario encuentra solo el username
+--     exacto; desde 2026-12-10 buscar_amigos (amigos_buscar.sql) sugiere por
+--     parte del nombre o username, con sus propios límites.
 --   - Antes de aceptar, la otra persona ve solo username, nombre, apellido y
 --     universidad (lo mismo que mostraría un link de invitación).
 --   - Los ramos y el horario se leen únicamente entre amistades aceptadas, y
