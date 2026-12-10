@@ -287,7 +287,7 @@ function conciliarPautaSugeridaSync(b,l,n,out,gana){
       const fusionada=porId.get(c.id);
       if(!fusionada)return c;
       const resultado={...c,notas:fusionada.notas};
-      for(const campo of ['fecha','hora','fechaOrigen','horaOrigen','fechaQuitada','horaQuitada']){
+      for(const campo of ['fecha','hora','sala','fechaOrigen','horaOrigen','fechaQuitada','horaQuitada']){
         if(campo in fusionada)resultado[campo]=fusionada[campo];
         else delete resultado[campo];
       }
