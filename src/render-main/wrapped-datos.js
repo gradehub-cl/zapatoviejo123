@@ -68,11 +68,10 @@ function estadoCierreWrapped(){
 // cambió algo del cierre. No anticipa historias ni cifras: solo que se puede
 // cerrar el semestre en Inicio.
 function avisoCierreTrasNota(antes){
-  if(!wrappedEnEsteDispositivo())return '';
   if(!antes||antes.listo||!antes.actual)return '';
   const ahora=estadoCierreWrapped();
   if(!ahora||!ahora.actual)return '';
-  if(ahora.listo)return 'Ya están todas tus notas. Cierra tu semestre en Inicio.';
+  if(ahora.listo)return wrappedEnEsteDispositivo()?'Ya están todas tus notas. Cierra tu semestre en Inicio.':'Ya están todas tus notas. Tu sorpresa te espera en Inicio.';
   const n=ahora.pendientes.length;
   if(n<antes.pendientes.length)return `Ramo completo. Para cerrar el semestre, faltan notas en ${n===1?ahora.pendientes[0].nombre:n+' ramos'}.`;
   return '';
