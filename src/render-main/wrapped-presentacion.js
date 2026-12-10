@@ -202,7 +202,30 @@ async function abrirWrapped(){
   extrasWrapped(datos,base.ramos);
   const slides=slidesWrapped(datos,comp,base.label,recado);
   track('wrapped_open',{pantallas:slides.length});
+  registrarWrapped('abrir',1,slides.length);
   montarWrapped(slides,{foco,cuenta,tenant,ramos:base.ramos,version});
+}
+// Quién vio el Wrapped (Lucas, 2026-12-10; supabase/wrapped_vistas.sql): GA sin
+// cookies cuenta aperturas, no personas. Una fila por cuenta y semestre con
+// hasta qué pantalla llegó y si compartió; nada del contenido. Respeta
+// «Estadísticas de uso» de Ajustes y falla en silencio sin red o sin la tabla.
+function registrarWrapped(evento,llegoA,pantallas){
+  if(typeof supabaseClient==='undefined'||!supabaseClient||typeof currentUser==='undefined'||!currentUser)return;
+  if(typeof analiticaPermitida==='function'&&!analiticaPermitida())return;
+  let plataforma='web';
+  try{if(enAppNativa())plataforma=window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android'?'android':'ios';}catch(e){}
+  try{
+    Promise.resolve(supabaseClient.rpc('registrar_wrapped',{p_periodo:WRAPPED_PERIODO,p_evento:evento,
+      p_llego_a:llegoA||0,p_pantallas:pantallas||0,p_plataforma:plataforma})).catch(()=>{});
+  }catch(e){}
+}
+// Hasta dónde llegó: se manda al llegar a la última pantalla y al cerrar.
+function avanceWrapped(estado){
+  if(!estado||estado.vistaPrevia||!estado.slides)return;
+  const llego=(estado.llego||0)+1,total=estado.slides.length;
+  if(llego<=(estado.llegoEnviado||0))return;
+  estado.llegoEnviado=llego;
+  registrarWrapped('avance',llego,total);
 }
 // Vista previa para administración (Lucas, 2026-11-02): un semestre sintético,
 // sin la fecha de apertura, sin el servidor y sin medir. Ninguna nota real.
@@ -375,6 +398,7 @@ function arrastreWrapped(ov){
 function pintarWrapped(){
   if(!_wrapped.vistaPrevia&&(!wrappedDisponible()||(_wrapped.version&&!contextoWrappedVigente(_wrapped))))return cerrarWrapped(true);
   const {ov,slides,i}=_wrapped,s=slides[i];
+  if(i>(_wrapped.llego||0)){_wrapped.llego=i;if(i===slides.length-1)avanceWrapped(_wrapped);}
   Object.assign(_wrapped,{imagen:null,archivo:null,vista:null,imagenTerminada:false,conPromedio:false});
   // Cada visita empieza con la preparación, si la historia tiene una.
   _wrapped.fase=s.prep?'prep':'revela';
@@ -791,6 +815,7 @@ function teclaWrapped(e){
 function cerrarWrapped(yaSalio){
   if(!_wrapped||_wrapped.saliendo)return;
   _wrapped.saliendo=true;clearTimeout(_wrapped.timer);
+  avanceWrapped(_wrapped);
   document.removeEventListener('keydown',teclaWrapped);
   cerrarMusicaWrapped();
   if(_wrapped.alCerrar)_wrapped.alCerrar();
