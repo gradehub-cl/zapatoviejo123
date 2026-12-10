@@ -83,6 +83,34 @@ const LUNES = '2026-12-14';
   chk('hora que no calza: dice cuáles hay', /08:20, 14:00/.test(err(r)));
   r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: '2026-12-16', sala: 'B12', fuente: 'Correo sintético' });
   chk('una sola clase ese día: la toma sola', ultimo('proponer_cambio_clase_agente').p_cambio.inicio === '08:20' && ultimo('proponer_cambio_clase_agente').p_cambio.sala === 'B12' && /solo para ese día/.test(r.result?.content?.[0]?.text || ''));
+  const bloques = estado.ramos[0].horario;
+  const cuantosCambios = () => llamadas.filter(x => x.url.endsWith('/proponer_cambio_clase_agente')).length;
+  bloques[0].cambios = { [LUNES]: { inicio: '10:00', fin: '11:10' } };
+  let totalCambios = cuantosCambios();
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '10:00', sala: 'B12', fuente: 'Correo' });
+  chk('acepta la hora vigente y guarda la referencia a la hora habitual',
+    !err(r) && cuantosCambios() === totalCambios + 1 && ultimo('proponer_cambio_clase_agente').p_cambio.inicio === '08:20');
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '08:20', sala: 'B12', fuente: 'Correo' });
+  chk('la hora habitual sigue funcionando si identifica una sola clase', !err(r));
+  bloques[0].cambios[LUNES] = { inicio: '14:00', fin: '15:10' };
+  totalCambios = cuantosCambios();
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '14:00', sala: 'B12', fuente: 'Correo' });
+  chk('si coinciden dos clases en la misma hora, no envía una propuesta al azar',
+    /dos clases.*misma hora/.test(err(r)) && cuantosCambios() === totalCambios);
+  bloques[0].cambios[LUNES] = { noVoy: true };
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '08:20', sala: 'B12', fuente: 'Correo' });
+  chk('una clase marcada como no voy no admite propuestas', !!err(r) && cuantosCambios() === totalCambios);
+  bloques[0].cambios[LUNES] = { fecha: '2026-12-15', inicio: '10:00', fin: '11:10' };
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '08:20', sala: 'B12', fuente: 'Correo' });
+  chk('una clase movida no admite propuestas sobre el día anterior', !!err(r) && cuantosCambios() === totalCambios);
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: '2026-12-15', inicio: '10:00', sala: 'B12', fuente: 'Correo' });
+  chk('explica dónde revisar una clase trasladada y evita guardar otra fecha', /movida/.test(err(r)) && cuantosCambios() === totalCambios);
+  bloques.push({ dias: ['L'], inicio: '08:20', fin: '09:30', noVoy: true });
+  delete bloques[0].cambios;
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '08:20', sala: 'B12', fuente: 'Correo' });
+  chk('dos bloques con la misma referencia habitual requieren distinguirlos en Horario',
+    /más de un bloque.*hora habitual/.test(err(r)) && cuantosCambios() === totalCambios);
+  bloques.pop();
   r = await llamar('proponer_semestres_anteriores', { fuente: 'Ficha sintética', semestres: [
     { semestre: '2025-1', ramos: [{ nombre: 'Ya está', notaFinal: 5 }] },
     { semestre: '2025-2', ramos: [{ nombre: 'Curso A', sigla: 'syn101', creditos: 10, notaFinal: 5.55 }] },
