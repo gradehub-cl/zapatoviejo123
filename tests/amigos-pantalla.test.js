@@ -59,7 +59,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   console.log('\n=== Las búsquedas de amigos pueden responder fuera de orden ===');
   const busquedas=new Map();
   ctx.buscarUsuarioPrueba=usuario=>new Promise(resolver=>busquedas.set(usuario,resolver));
-  run("supabaseClient.rpc=(n,args)=>buscarUsuarioPrueba(args.p_username)");
+  run("supabaseClient.rpc=(n,args)=>buscarUsuarioPrueba(args.p_texto||args.p_username)");
   const primero=run("buscarAmigo('perfil_primero')");
   const segundo=run("buscarAmigo('perfil_segundo')");
   busquedas.get('perfil_segundo')({data:[{username:'perfil_segundo',relacion:'ninguna'}],error:null});
@@ -72,8 +72,26 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   await run("buscarAmigo('a')");
   busquedas.get('perfil_pendiente')({error:{message:'error sintético'}});
   await pendiente;
-  chk('un fallo anterior no reemplaza la validación del username',/username completo/.test(el('amigos-resultado').innerHTML));
+  chk('un fallo anterior no reemplaza la ayuda de una letra',/Solo aparece gente de tu universidad/.test(el('amigos-resultado').innerHTML));
 
+  console.log('\n=== Buscar mientras escribes ===');
+  cliente("()=>({data:null,error:null})");
+  run("supabaseClient.rpc=async(n,a)=>({buscar_amigos:{data:[{username:'luisraza',nombre:'Luis',apellido:'Raza',relacion:'ninguna',en_comun:2},{username:'lucas.p',nombre:'Lucas',apellido:'Pérez',relacion:'recibida',en_comun:1},{username:'lu_c',nombre:'Lucía',relacion:'enviada',en_comun:0}],error:null}}[n]||{data:'enviada',error:null})");
+  run("amigosBuscarCache=new Map();amigosBuscarParcial=true");
+  await run("buscarAmigo('Lu')");
+  const lista=el('amigos-resultado').innerHTML;
+  chk('varias sugerencias, con nombre, @ y amigos en común',/Luis Raza/.test(lista)&&/@luisraza · 2 amigos en común/.test(lista)&&/@lucas.p · 1 amigo en común/.test(lista)&&/>@lu_c</.test(lista));
+  chk('cada fila con su acción: Agregar, Aceptar o Enviada',/aria-label="Agregar a @luisraza">Agregar/.test(lista)&&/aria-label="Aceptar a @lucas.p">Aceptar/.test(lista)&&/>Enviada</.test(lista));
+  run("supabaseClient.rpc=async()=>{throw new Error('no debería consultar')}");
+  await run("buscarAmigo(' lu ')");
+  chk('volver a lo mismo (borrando) no consulta de nuevo',/Luis Raza/.test(el('amigos-resultado').innerHTML));
+  cliente(`n=>n==='buscar_amigos'?{data:null,error:{code:'PGRST202',message:'Could not find the function public.buscar_amigos'}}:{data:[{username:'beto_ej',nombre:'Beto',relacion:'ninguna'}],error:null}`);
+  run("amigosBuscarCache=new Map();amigosBuscarParcial=true");
+  await run("buscarAmigo('beto_ej')");await new Promise(r=>setTimeout(r,0));
+  chk('sin amigos_buscar.sql vuelve al exacto de siempre',run('amigosBuscarParcial')===false&&/data-user="beto_ej"/.test(el('amigos-resultado').innerHTML));
+  await run("buscarAmigo('be')");
+  chk('y ahí pide el username completo',/username completo/.test(el('amigos-resultado').innerHTML));
+  run("amigosBuscarParcial=true");
   console.log('\n=== Ficha de grupo ===');
   run(`amigosGruposDisponible=true;amigosGruposCache=[{id:'g1',nombre:'Estudio & repaso',estado:'miembro',miembros:2}];
     amigosListaCache=[];S.ramos=[];`);
