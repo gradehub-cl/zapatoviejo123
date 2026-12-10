@@ -619,7 +619,7 @@ function renderRamo(){
   if(rep){
     // Reportar catálogo corrige una pauta oficial. Las pautas que la persona
     // armó por su cuenta ya se aportan al consenso al quedar completas.
-    const oficial=r.origen&&r.origen.tenant&&presetRamo(r.nombre,r.origen.tenant,r.origen.carrera);
+    const oficial=r.origen&&r.origen.tenant&&programaDelRamo(r);
     if(r.categorias.length&&oficial){
       rep.style.display='flex';
       rep.onclick=()=>openReportModal(r.id);

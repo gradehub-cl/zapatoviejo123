@@ -278,6 +278,16 @@ async function enviarReporte(ramoId){
     showToast('Estas ponderaciones ya fueron reportadas por otros estudiantes.');
     return;
   }
+  // Reportar lo mismo que el programa cargado no corrige nada: llegaba al
+  // banco como un reporte más (2026-12-10). Lo que haya cambiado en su ramo sí
+  // se guarda; quien usa el programa tal cual ya lo valida al avanzar el ramo.
+  const programa=typeof programaDelRamo==='function'&&programaDelRamo(r);
+  if(programa&&huellaEstructura(est)===huellaEstructura(estructuraParaConsenso(estructuraDe({categorias:programa.categorias,gates:programa.gates||[]})))){
+    if(aplicarReporteAlRamo(r,reporteDraft)==='aplicada'){save();if(currentRamoId===r.id&&typeof renderRamo==='function')renderRamo();}
+    closeModal();reporteDraft=[];reporteRamoId=null;reporteComentarioDraft='';
+    showToast('Es igual al programa cargado, así que no hay nada que reportar. Gracias por revisarlo.');
+    return;
+  }
   const notaEl=document.getElementById('m-rep-nota');
   _suspenderAportePautas=true;
   clearTimeout(_aportePautasTimer);

@@ -19,13 +19,57 @@ function pautaBancoEstructuraHTML(estructura){
   const evals=Array.isArray(estructura)?estructura:estructura&&estructura.evals||[];
   return `<ul class="pautas-banco-pesos">${evals.map(e=>{const nombre=Array.isArray(e)?e[0]:e.nombre,peso=Array.isArray(e)?e[1]:e.peso;return `<li><span>${esc(nombre)}</span><strong>${esc(peso)}%</strong></li>`;}).join('')}</ul>`;
 }
+// Lo que coincide con el programa del catálogo no es un reporte: es alguien
+// que lo usó tal cual (casi siempre una confirmación al 75% evaluado). Mostrarlo
+// como variante hacía parecer que la gente reportaba programas ya cargados
+// (Lucas, 2026-12-10): se cuenta aparte como validación. Se compara solo
+// nombre, peso y casillas, con la misma huella del consenso.
+function estructuraBancoComparable(estructura){
+  const evals=Array.isArray(estructura)?estructura:estructura&&estructura.evals||[];
+  return evals.map(e=>Array.isArray(e)?{nombre:e[0],peso:Number(e[1]),slots:e[2]&&Number(e[2].slots)||1}:{nombre:e&&e.nombre,peso:Number(e&&e.peso),slots:Number(e&&e.slots)||1});
+}
+function variantesBancoSeparadas(f){
+  const variantes=f.variantes||[];
+  const huella=typeof huellaEstructura==='function'?est=>huellaEstructura(estructuraBancoComparable(est)):null;
+  const programa=huella&&f.pauta?huella(f.pauta):'';
+  if(!programa)return {validan:[],distintas:variantes};
+  const validan=[],distintas=[];
+  variantes.forEach(v=>(huella(v.estructura)===programa?validan:distintas).push(v));
+  return {validan,distintas};
+}
+// Sin revisión del equipo, el estado sale de lo que difiere del programa: una
+// corrección o un reporte explícito distinto, o tres personas con otra versión.
+function estadoBancoSugerido(f,distintas){
+  if(f.revisado_at||!f.pauta)return f.estado;
+  const disputa=distintas.some(v=>v.origen==='explicito'||v.origen==='correccion')||distintas.reduce((s,v)=>s+(Number(v.personas)||0),0)>=3;
+  return disputa?'en_disputa':'confirmada';
+}
+// `sinCambios` (admin_programas_sin_cambios) es quien hoy tiene el programa
+// tal cual, avance o no; las confirmaciones son quienes lo mantuvieron hasta
+// el 75% evaluado. Se dicen por separado: una persona puede estar en ambas.
+function validanBancoHTML(validan,sinCambios){
+  const usan=Number(sinCambios&&sinCambios.personas)||0;
+  if(!validan.length&&!usan)return '';
+  const suma=origenes=>validan.filter(v=>origenes.includes(v.origen)).reduce((s,v)=>s+(Number(v.personas)||0),0);
+  const confirman=suma(['confirmacion']),iguales=suma(['automatico','explicito','correccion']);
+  const secciones=[...new Set(validan.map(v=>v.seccion).filter(Boolean))];
+  const lineas=[
+    usan?`<p><strong>${usan} ${usan===1?'persona lo usa':'personas lo usan'} sin cambios</strong></p>`:'',
+    confirman?`<p>${confirman} ${confirman===1?'lo mantuvo':'lo mantuvieron'} hasta el 75% evaluado.</p>`:'',
+    iguales?`<p>${iguales} ${iguales===1?'armó o reportó':'armaron o reportaron'} las mismas ponderaciones.</p>`:'',
+    secciones.length?`<p>Secciones ${secciones.map(s=>esc(s)).join(', ')}.</p>`:''];
+  if(!usan)lineas[1]=lineas[1].replace('<p>','<p><strong>').replace('</p>','</strong></p>');
+  return `<div class="pautas-banco-validan"><h4>Lo validan</h4>${lineas.join('')}</div>`;
+}
 function filaPautaBancoHTML(f,i){
+  const {validan,distintas}=variantesBancoSeparadas(f);
+  f={...f,estado:estadoBancoSugerido(f,distintas)};
   return `<details class="pautas-banco-fila"><summary><span><strong>${esc(f.sigla)}</strong> ${esc(f.nombre)}</span><span>${pautaBancoEstado(f.estado)}</span></summary>
     <div class="pautas-banco-detalle"><section><h3>Pauta del catálogo</h3><p>${esc(f.periodo_catalogo||'Período no declarado')}</p>
     ${f.pauta?pautaBancoEstructuraHTML(f.pauta):'<p>Sin pauta en el catálogo.</p>'}
     <p>${esc(f.fuente||'Fuente documental no registrada')}</p>${f.documento_path?`<button type="button" data-pauta-documento="${i}">Abrir programa</button>`:''}
     ${(f.faltantes||[]).length?`<ul>${f.faltantes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</section>
-    <section><h3>Reportes · ${esc(f.periodo)}</h3>${(f.variantes||[]).length?f.variantes.map(v=>`<article><h4>${v.personas} ${v.personas===1?'persona':'personas'} · ${ORIGEN_REPORTE_BANCO[v.origen]||'Automático'} · ${v.seccion?'Sección '+esc(v.seccion):'Sin sección'}</h4>${pautaBancoEstructuraHTML(v.estructura)}${(v.comentarios||[]).map(n=>`<p>${esc(n)}</p>`).join('')}</article>`).join(''):'<p>Sin reportes en este período.</p>'}</section>
+    <section><h3>Reportes · ${esc(f.periodo)}</h3>${validanBancoHTML(validan,f.sinCambios)}${validan.length&&distintas.length?'<h4 class="pautas-banco-subtitulo">Distintas al programa</h4>':''}${distintas.length?distintas.map(v=>`<article><h4>${v.personas} ${v.personas===1?'persona':'personas'} · ${ORIGEN_REPORTE_BANCO[v.origen]||'Automático'} · ${v.seccion?'Sección '+esc(v.seccion):'Sin sección'}</h4>${pautaBancoEstructuraHTML(v.estructura)}${(v.comentarios||[]).map(n=>`<p>${esc(n)}</p>`).join('')}</article>`).join(''):validan.length?'<p>Nadie reportó ponderaciones distintas.</p>':'<p>Sin reportes en este período.</p>'}</section>
     <section><h3>Diferencias con el portal</h3><div data-pauta-discrepancias="${i}">Abre la ficha para consultar.</div></section>
     <form data-pauta-form="${i}"><h3>Revisión interna</h3><label>Estado<select name="estado">${['confirmada','en_disputa','sin_pauta'].map(v=>`<option value="${v}"${v===f.estado?' selected':''}>${pautaBancoEstado(v)}</option>`).join('')}</select></label>
     <label>Nota del equipo<textarea name="nota" maxlength="4000" rows="3">${esc(f.nota_interna||'')}</textarea></label>
@@ -46,6 +90,13 @@ async function renderAdminPautas(caja){
       if(esta!==peticion||caja.isConnected===false)return;
       if(error)throw error;
       const filas=Array.isArray(data)?data:[];
+      // Opcional: sin el SQL aplicado, el banco se ve igual que antes.
+      try{
+        const usos=await supabaseClient.rpc('admin_programas_sin_cambios',{p_tenant:tenant});
+        if(esta!==peticion)return;
+        const porClave=new Map((usos.error?[]:usos.data||[]).map(u=>[u.clave,u]));
+        filas.forEach(f=>{f.sinCambios=porClave.get(f.sigla)||null;});
+      }catch(e){}
       resultados.innerHTML=filas.length?filas.map(filaPautaBancoHTML).join(''):'No encontramos pautas para esa búsqueda.';
       resultados.querySelectorAll('.pautas-banco-fila').forEach((detalle,i)=>detalle.addEventListener('toggle',async()=>{
         if(!detalle.open||detalle.dataset.discrepanciasCargadas)return;
