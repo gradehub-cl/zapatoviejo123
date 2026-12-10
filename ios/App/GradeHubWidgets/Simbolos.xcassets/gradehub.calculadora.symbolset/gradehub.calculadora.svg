@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Símbolo de plantilla para el control «Calculadora de notas» del Centro de control.
+     Es el logo de GradeHub (tres capas, logo.svg) en un solo color, con el trazo un poco
+     más grueso para que se lea a 17-28 pt. Generado con shapely desde las rutas del logo. -->
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+ <g id="Notes">
+  <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13" transform="matrix(1 0 0 1 263 322)">Weight/Scale Variations</text>
+  <text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end" transform="matrix(1 0 0 1 3036 1951)">Requires Xcode 13 or greater</text>
+  <text id="descriptive-name" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end" transform="matrix(1 0 0 1 3036 1969)">gradehub.calculadora</text>
+ </g>
+ <g id="Guides">
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.54" y2="1055.54"/>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.54" y2="1485.54"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1396.00" x2="1396.00" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1483.89" x2="1483.89" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Regular-M" transform="matrix(1 0 0 1 1400.000 1048.770)">
+   <path d="M1.899 19.905 L1.215 20.418 L0.684 20.931 L0.304 21.443 L0.076 21.956 L0.000 22.469 L0.076 22.981 L0.304 23.494 L0.684 24.007 L1.215 24.520 L1.899 25.032 L2.734 25.545 L14.627 32.234 L2.734 38.924 L1.899 39.437 L1.215 39.949 L0.684 40.462 L0.304 40.975 L0.076 41.487 L0.000 42.000 L0.076 42.513 L0.304 43.025 L0.684 43.538 L1.215 44.051 L1.899 44.563 L2.734 45.076 L14.627 51.766 L2.734 58.455 L1.899 58.968 L1.215 59.480 L0.684 59.993 L0.304 60.506 L0.076 61.019 L0.000 61.531 L0.076 62.044 L0.304 62.557 L0.684 63.069 L1.215 63.582 L1.899 64.095 L2.734 64.607 L34.476 82.462 L35.387 82.932 L36.299 83.316 L37.210 83.615 L38.122 83.829 L39.033 83.957 L39.945 84.000 L40.856 83.957 L41.767 83.829 L42.679 83.615 L43.590 83.316 L44.502 82.932 L45.413 82.462 L77.155 64.607 L77.990 64.095 L78.674 63.582 L79.205 63.069 L79.585 62.557 L79.813 62.044 L79.889 61.531 L79.813 61.019 L79.585 60.506 L79.205 59.993 L78.674 59.480 L77.990 58.968 L77.155 58.455 L65.262 51.766 L58.330 55.665 L68.760 61.531 L40.692 77.319 L40.518 77.409 L40.383 77.466 L40.261 77.506 L40.149 77.532 L40.045 77.547 L39.945 77.552 L39.844 77.547 L39.740 77.532 L39.628 77.506 L39.506 77.466 L39.371 77.409 L39.197 77.319 L11.129 61.531 L21.559 55.665 L15.278 52.132 L34.476 62.931 L35.387 63.401 L36.299 63.785 L37.210 64.084 L38.122 64.298 L39.033 64.426 L39.945 64.469 L40.856 64.426 L41.767 64.298 L42.679 64.084 L43.590 63.785 L44.502 63.401 L45.413 62.931 L77.155 45.076 L77.990 44.563 L78.674 44.051 L79.205 43.538 L79.585 43.025 L79.813 42.513 L79.889 42.000 L79.813 41.487 L79.585 40.975 L79.205 40.462 L78.674 39.949 L77.990 39.437 L77.155 38.924 L65.262 32.234 L58.330 36.134 L68.760 42.000 L40.692 57.788 L40.518 57.878 L40.383 57.935 L40.261 57.975 L40.149 58.001 L40.045 58.016 L39.945 58.020 L39.844 58.016 L39.740 58.001 L39.628 57.975 L39.506 57.935 L39.371 57.878 L39.197 57.788 L11.129 42.000 L21.559 36.134 L17.262 33.717 L34.476 43.400 L35.387 43.869 L36.299 44.254 L37.210 44.553 L38.122 44.767 L39.033 44.895 L39.945 44.938 L40.856 44.895 L41.767 44.767 L42.679 44.553 L43.590 44.254 L44.502 43.869 L45.413 43.400 L77.155 25.545 L77.990 25.032 L78.674 24.520 L79.205 24.007 L79.585 23.494 L79.813 22.981 L79.889 22.469 L79.813 21.956 L79.585 21.443 L79.205 20.931 L78.674 20.418 L77.990 19.905 L77.155 19.393 L45.413 1.538 L44.502 1.068 L43.590 0.684 L42.679 0.385 L41.767 0.171 L40.856 0.043 L39.945 0.000 L39.033 0.043 L38.122 0.171 L37.210 0.385 L36.299 0.684 L35.387 1.068 L34.476 1.538 L2.734 19.393 Z M39.371 6.591 L39.506 6.534 L39.628 6.494 L39.740 6.468 L39.844 6.453 L39.945 6.448 L40.045 6.453 L40.149 6.468 L40.261 6.494 L40.383 6.534 L40.518 6.591 L40.692 6.681 L68.760 22.469 L40.692 38.257 L40.518 38.347 L40.383 38.403 L40.261 38.444 L40.149 38.470 L40.045 38.485 L39.945 38.489 L39.844 38.485 L39.740 38.470 L39.628 38.444 L39.506 38.403 L39.371 38.347 L39.197 38.257 L11.129 22.469 L39.197 6.681 Z"/>
+  </g>
+ </g>
+</svg>
