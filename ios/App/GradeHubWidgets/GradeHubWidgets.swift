@@ -1330,7 +1330,7 @@ struct CalculadoraNotasControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "cl.gradehub.app.control.calculadora") {
             ControlWidgetButton(action: AbrirCalculadoraNotasIntent(target: .calculadora)) {
-                Label("Calculadora de notas", systemImage: "calculator")
+                Label("Calculadora de notas", systemImage: "plus.forwardslash.minus")
             }
         }
         .displayName("Calculadora de notas")
