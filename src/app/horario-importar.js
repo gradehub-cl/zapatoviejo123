@@ -215,14 +215,21 @@ async function reconocerHorarioGenerico(lecturasFoto){
   if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
   if(boton)boton.disabled=false;
   const catalogo=indiceBusquedaCatalogo(tenant,carrera).todos.filter(r=>r&&r.nombre);
-  const nuevos=[],completar=[];let yaTienes=0;
+  const nuevos=[],completar=[];
+  let yaTienes=0,hayHomonimos=false;
   leidos.forEach(l=>{
     const enCatalogo=ramoCatalogoParaHorario(l,catalogo,porSigla||new Map());
     // Un código fuera del catálogo se guarda solo si se leyó igual en dos
     // celdas: una sigla mal leída quedaría pegada al ramo.
     const sigla=enCatalogo?enCatalogo.sigla:(l.codigo&&l.codigoVeces>=2?l.codigo:null);
     const r={sigla,seccion:l.seccion,nombre:enCatalogo?enCatalogo.nombre:acentosNombreHorario(l.nombre),horario:l.horario,generico:true,aMano:!enCatalogo};
-    const ramo=(sigla&&ramoConSigla(sigla))||(S.ramos||[]).find(x=>normName(x.nombre)===normName(r.nombre))||null;
+    const exacto=ramoConSigla(sigla);
+    // El nombre sirve como respaldo si falta la sigla en una de las dos
+    // fichas. Si las dos tienen sigla, una distinta identifica otro ramo.
+    const porNombre=exacto?[]:(S.ramos||[]).filter(x=>normName(x.nombre)===normName(r.nombre)
+      &&(!sigla||!(x.sigla||siglaDeRamo(x,tenant))));
+    if(porNombre.length>1){hayHomonimos=true;return;}
+    const ramo=exacto||porNombre[0];
     if(!ramo){nuevos.push(r);return;}
     yaTienes++;
     const seccion=r.seccion!=null&&ramo.seccion!==r.seccion?r.seccion:null;
@@ -235,6 +242,7 @@ async function reconocerHorarioGenerico(lecturasFoto){
   const avisos=[];
   if(nuevos.some(r=>r.aMano))avisos.push('Los que no están en el catálogo van con el nombre que leímos: corrígelo si hace falta.');
   if(yaTienes)avisos.push(`${yaTienes} ${yaTienes===1?'ramo ya está':'ramos ya están'} en tu semestre.`);
+  if(hayHomonimos)avisos.push('Hay ramos con el mismo nombre. Revisa sus horarios en la ficha.');
   if(nuevos.some(r=>!r.horario.length))avisos.push('Al que le falte el horario se lo puedes poner en su ficha.');
   avisos.push('¿Falta alguno? Agrégalo a mano o prueba con otra foto.');
   _horarioAvisosUC=avisos;
