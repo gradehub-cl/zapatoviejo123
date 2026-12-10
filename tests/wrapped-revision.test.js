@@ -56,7 +56,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  check('Inicio dice cuánto falta para cerrar, sin anticipar historias',()=>{
   const parcial=ramo('parcial');parcial.categorias=[cat('Control',50,5),cat('Examen',50,null)];
   mostrar([ramo('completo'),parcial]);run('renderWrappedHome()');
-  assert.match(ids['home-wrapped'].innerHTML,/Te falta una nota en Ramo parcial/);
+  assert.match(ids['home-wrapped'].innerHTML,/Te falta una nota en Ramo parcial/);assert.match(ids['home-wrapped'].innerHTML,/Completa todas tus notas para una sorpresa/,'en la app también se anticipa la sorpresa');
   assert.match(ids['home-wrapped'].innerHTML,/Completar notas/);
   const otro=ramo('otro',null);
   mostrar([otro,parcial]);run('renderWrappedHome()');

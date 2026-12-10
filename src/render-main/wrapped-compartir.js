@@ -208,14 +208,18 @@ async function compartirWrapped(){
 
 // Tres casos: todo listo, falta poco en un ramo, o faltan notas en varios.
 // «Revisa las ponderaciones…» no es una nota: ese ramo se nombra para revisar.
+// Lucas, 9-dic-2026: mientras falten notas, la tarjeta anticipa una sorpresa
+// (sin decir qué es) y abajo dice qué falta. Igual en la app y en la web.
+const TITULO_SORPRESA_WRAPPED='Completa todas tus notas para una sorpresa';
 function textoCierreWrappedHome(estado){
   if(estado.listo)return {titulo:'Tu hoja está completa',detalle:`Ya están todas tus notas de ${String(estado.label).replace(/-/g,"\u2011")}. Tus ramos y notas se conservan.`,boton:'Semestre terminado'};
-  const p=estado.pendientes,detalle='Cuando estén todas, cierras tu semestre acá.';
+  const p=estado.pendientes;
   if(p.length===1){
     const notas=p[0].evaluaciones.filter(e=>!/^Revisa /.test(e)).length;
-    return {titulo:notas===1?`Te falta una nota en ${p[0].nombre}`:notas>1?`Te faltan ${notas} notas en ${p[0].nombre}`:`Revisa ${p[0].nombre}`,detalle,boton:'Completar notas'};
+    const falta=notas===1?`Te falta una nota en ${p[0].nombre}.`:notas>1?`Te faltan ${notas} notas en ${p[0].nombre}.`:`Revisa ${p[0].nombre}.`;
+    return {titulo:TITULO_SORPRESA_WRAPPED,detalle:falta,boton:'Completar notas'};
   }
-  return {titulo:`Te faltan notas en ${p.length} ramos`,detalle,boton:'Ver qué falta'};
+  return {titulo:TITULO_SORPRESA_WRAPPED,detalle:`Te faltan notas en ${p.length} ramos.`,boton:'Ver qué falta'};
 }
 // En la web el Wrapped no se abre: la misma tarjeta invita a verlo en la app.
 // En el teléfono, solo su tienda; en computador, las dos. Los logos son los
@@ -245,13 +249,13 @@ function pintarWrappedWebHome(caja,estado){
 // sin decir qué es; con todas las notas recién aparece la invitación a la app.
 function pintarWrappedWebPendiente(caja,estado){
   const falta=textoCierreWrappedHome(estado);
-  const clave=JSON.stringify(['web-pendiente',estado.label,falta.titulo]);
+  const clave=JSON.stringify(['web-pendiente',estado.label,falta.detalle]);
   if(caja.innerHTML&&caja.dataset.estado===clave)return;
   caja.dataset.estado=clave;
   caja.innerHTML=`<div class="home-wrapped-texto">
       <span class="home-wrapped-k">Cierre del semestre</span>
-      <strong>Completa todas tus notas para una sorpresa</strong>
-      <small>${esc(falta.titulo)}.</small>
+      <strong>${esc(falta.titulo)}</strong>
+      <small>${esc(falta.detalle)} La sorpresa se abre en la app de GradeHub.</small>
       <button id="home-wrapped-btn" type="button" data-etiqueta="${esc(falta.boton)}"><span>${esc(falta.boton)}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </div>
     <div class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i><b>${esc(estado.label)}</b></div>`;
