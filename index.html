@@ -212,7 +212,7 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube lp-stats" id="lp-s-stats">
+  <section class="lp-band lp-zd lp-sube lp-stats" id="lp-s-stats">
    <div class="lp-stats-cab">
     <h2>Tus estadísticas, sin hacer cuentas</h2>
     <p class="lp-lead">Las mismas tarjetas que ves en la app: cómo va tu promedio, qué ramo lo sube o lo baja, cuánto necesitas y cómo vas frente a tu curso.</p>
@@ -311,7 +311,7 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube" id="lp-s-todo">
+  <section class="lp-band lp-zd lp-sube" id="lp-s-todo">
    <h2>Lo que un Excel no hace</h2>
    <div class="lp-bento">
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>El programa oficial ya está cargado</h3><p>Ponderaciones, eximición y reglas de cada ramo, sacadas del programa de tu U.</p></article>
@@ -343,7 +343,7 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube lp-busca" id="lp-s-busca">
+  <section class="lp-band lp-zd lp-sube lp-busca" id="lp-s-busca">
    <div>
     <h2>Busca tu ramo</h2>
     <p class="lp-lead">Escribe la sigla o el nombre. Si tiene programa oficial, así llega a tu GradeHub.</p>
@@ -387,17 +387,25 @@
 
   <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
        también el --lp-pct de «Entrado» (lo que ha entrado ÷ lo puesto). -->
-  <section class="lp-band lp-sube lp-cuentas" id="lp-s-cuentas">
+  <section class="lp-band lp-zd lp-sube lp-cuentas" id="lp-s-cuentas">
    <h2>Gratis para estudiantes. De verdad.</h2>
    <p class="lp-lead">No te cobramos nada. Así van hoy las cuentas de GradeHub.</p>
    <div class="lp-libro lp-glass">
-    <div class="lp-par lp-rojo"><small>Lo que hemos puesto</small><b>−$600.000</b><span>Servidores, tiendas de apps y todo lo que hace andar la app</span></div>
-    <div class="lp-par lp-verde"><small>Lo que ha entrado</small><b>+$30.000</b><span>De avisos de profes particulares, nunca de estudiantes</span></div>
-    <div class="lp-grafico">
-     <p class="lp-gtit">Lo que ha entrado cubre el <b>5%</b> de lo que hemos puesto</p>
-     <div class="lp-waffle" id="lp-waffle" role="img" aria-label="Gráfico a escala: 120 cuadros de 5 mil pesos son lo puesto, 600 mil pesos; 6 de ellos, 30 mil pesos, ya están cubiertos por lo que ha entrado"></div>
-     <div class="lp-gley"><span><i class="lp-wr"></i>$5.000 puestos</span><span><i class="lp-wv"></i>$5.000 que ya entraron</span></div>
+    <div class="lp-rcab">
+     <small id="lp-rcuando">Balance de GradeHub · hoy</small>
+     <b class="lp-rbal" id="lp-rbal">−$570.000</b>
+     <p class="lp-rsub"><span class="lp-menos" id="lp-rpuesto">−$600.000 puestos</span><span class="lp-mas" id="lp-rentrado">+$30.000 entrados</span></p>
     </div>
+    <svg class="lp-rgraf" id="lp-rgraf" viewBox="0 0 320 170" role="img" aria-label="Desde agosto hemos puesto 600 mil pesos en servidores y tiendas de apps; desde noviembre han entrado 30 mil pesos de avisos de profes">
+     <defs><linearGradient id="lp-rg-r" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+     <g class="lp-rejes" id="lp-rejes"></g>
+     <path class="lp-rarea" id="lp-rarea" d=""/>
+     <polyline class="lp-rlinea lp-rl-g" id="lp-rlg" pathLength="1" points=""/>
+     <polyline class="lp-rlinea lp-rl-i" id="lp-rli" pathLength="1" points=""/>
+     <line class="lp-rcursor" id="lp-rcur" x1="0" x2="0" y1="6" y2="150"/>
+     <circle class="lp-rp-g" id="lp-rpg" r="4.5" cx="0" cy="0"/><circle class="lp-rp-i" id="lp-rpi" r="4.5" cx="0" cy="0"/>
+    </svg>
+    <div class="lp-gley"><span><i class="lp-wr"></i>Lo que hemos puesto</span><span><i class="lp-wv"></i>Lo que ha entrado</span><span class="lp-rpista">Pasa el dedo por el gráfico</span></div>
     <p>Trabajamos para que GradeHub se pague solo, sin tocar el bolsillo de los estudiantes.</p>
    </div>
   </section>
@@ -743,18 +751,24 @@ function repartir(){
   if(avisoR)avisoR.textContent=mejor==='lp-legend'?'¡Legendaria! Sale 1 de cada 200':mejor==='lp-prisma'?'¡Prisma! Sale 1 de cada 30':'';
   orden=[...cajaCromos.children];actualizarMazo();
   orden.forEach(c=>{
-    c.addEventListener('click',()=>{if(c.dataset.top!==undefined&&!arrastre)pasar(-1);});
-    c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||c.dataset.top===undefined)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
-      c.style.setProperty('--hx',(x*100).toFixed(0)+'%');c.style.setProperty('--ha',(x*240).toFixed(0)+'deg');if(!reduce){c.style.setProperty('--alza','10px');c.style.setProperty('--rx2',((x-.5)*6).toFixed(1)+'deg');}});
-    c.addEventListener('pointerleave',()=>{c.style.removeProperty('--alza');c.style.removeProperty('--rx2');});
+    /* Con el mouse: al pasar se muestra entera; al hacer clic se da vuelta.
+       Al tacto: el primer toque la muestra y el segundo la da vuelta. */
+    c.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')mostrarCromo(c);});
+    c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){c.classList.remove('lp-ver');c.style.removeProperty('--rx2');}});
+    c.addEventListener('click',()=>{if(arrastre)return;
+      if(!c.classList.contains('lp-ver')&&c!==orden[0]){mostrarCromo(c);return;}
+      c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true'));});
+    c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+      c.style.setProperty('--hx',(x*100).toFixed(0)+'%');c.style.setProperty('--ha',(x*240).toFixed(0)+'deg');if(!reduce)c.style.setProperty('--rx2',((x-.5)*6).toFixed(1)+'deg');});
   });
 }
+function mostrarCromo(c){orden.forEach(o=>{if(o!==c)o.classList.remove('lp-ver');});c.classList.add('lp-ver');}
 /* El mazo: la de arriba se pasa al fondo con un toque, deslizando o con las
    flechas; «Dar vuelta» muestra su reverso. */
 let orden=[],arrastre=false;
 const ctl=document.getElementById('lp-mazoctl'),cuenta=document.getElementById('lp-mcuenta');
 function actualizarMazo(){
-  orden.forEach((c,i)=>{c.style.setProperty('--p',Math.min(i,4));if(i===0)c.dataset.top='';else delete c.dataset.top;c.tabIndex=-1;c.setAttribute('aria-hidden',String(i!==0));});
+  orden.forEach((c,i)=>{c.style.setProperty('--p',Math.min(i,4));if(i===0)c.dataset.top='';else delete c.dataset.top;c.tabIndex=-1;c.classList.remove('lp-ver');c.setAttribute('aria-hidden',String(i!==0));});
   if(cuenta&&orden[0])cuenta.textContent=(Number(orden[0].style.getPropertyValue('--i'))+1)+' / '+orden.length;
 }
 function pasar(dir){
@@ -765,7 +779,7 @@ function pasar(dir){
   else{const ult=orden.pop();orden.unshift(ult);ult.style.setProperty('--dir',1);ult.classList.add('lp-sale');actualizarMazo();
     requestAnimationFrame(()=>requestAnimationFrame(()=>ult.classList.remove('lp-sale')));}
 }
-function voltear(){const t=orden[0];if(t)t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));}
+function voltear(){const t=orden.find(o=>o.classList.contains('lp-ver'))||orden[0];if(t)t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));}
 if(ctl){
   document.getElementById('lp-mant').addEventListener('click',()=>pasar(1));
   document.getElementById('lp-msig').addEventListener('click',()=>pasar(-1));
@@ -776,9 +790,30 @@ if(ctl){
   cajaCromos.addEventListener('pointerdown',e=>{x0=e.clientX;arrastre=false;});
   cajaCromos.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){arrastre=true;pasar(dx<0?-1:1);setTimeout(()=>{arrastre=false;},0);}});
 }
-/* Cuentas: un cuadro por cada $5.000; verdes los que ya cubrió lo que entró */
-{const w=document.getElementById('lp-waffle');if(w){const PUESTO=600000,ENTRADO=30000,U=5000,n=Math.round(PUESTO/U),v=Math.round(ENTRADO/U);
-  w.innerHTML=Array.from({length:n},(_,k)=>'<i'+(k<v?' class="lp-wv"':'')+' style="--k:'+k+'"></i>').join('');}}
+/* Cuentas: como el gráfico de promedio de la app (y el estilo de Racional):
+   lo puesto y lo entrado, acumulados mes a mes. Al pasar el dedo, el balance
+   de arriba muestra ese mes. MONTOS PROVISORIOS: los exactos los da Lucas. */
+{const g=document.getElementById('lp-rgraf');if(g){
+  const MESES=[['Ago','agosto',90000,0],['Sep','septiembre',180000,0],['Oct','octubre',300000,0],['Nov','noviembre',450000,12000],['Dic','diciembre',600000,30000]];
+  const peso=n=>'$'+Math.round(n).toLocaleString('es-CL');
+  const x0=48,y0=150,y1=10,MAX=600000;let W=320,x1=312,act=MESES.length-1;
+  const X=i=>x0+(x1-x0)*i/(MESES.length-1),Y=v=>y0-(y0-y1)*v/MAX;
+  const bal=document.getElementById('lp-rbal'),cu=document.getElementById('lp-rcuando'),rp=document.getElementById('lp-rpuesto'),re=document.getElementById('lp-rentrado'),cur=document.getElementById('lp-rcur'),dg=document.getElementById('lp-rpg'),di=document.getElementById('lp-rpi');
+  function mostrar(i,hoy){act=i;const m=MESES[i];bal.textContent='−'+peso(m[2]-m[3]);cu.textContent=hoy?'Balance de GradeHub · hoy':'Balance de GradeHub · fines de '+m[1];
+    rp.textContent='−'+peso(m[2])+' puestos';re.textContent='+'+peso(m[3])+' entrados';
+    cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));dg.setAttribute('cx',X(i));dg.setAttribute('cy',Y(m[2]));di.setAttribute('cx',X(i));di.setAttribute('cy',Y(m[3]));}
+  function dibujarR(){W=Math.max(320,Math.round((g.clientWidth||320)*170/250));x1=W-8;g.setAttribute('viewBox','0 0 '+W+' 170');
+    document.getElementById('lp-rejes').innerHTML=[0,200000,400000,600000].map(v=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)+3)+'">'+(v?'$'+v/1000+' mil':'$0')+'</text>').join('')
+      +MESES.map((m,i)=>'<text x="'+X(i)+'" y="166" text-anchor="middle">'+m[0]+'</text>').join('');
+    const pg=MESES.map((m,i)=>[X(i),Y(m[2])]),pi=MESES.map((m,i)=>[X(i),Y(m[3])]),f=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+    document.getElementById('lp-rlg').setAttribute('points',f(pg));document.getElementById('lp-rli').setAttribute('points',f(pi));
+    document.getElementById('lp-rarea').setAttribute('d','M'+pg.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'L'+x1+' '+y0+'L'+x0+' '+y0+'Z');
+    mostrar(act,act===MESES.length-1);}
+  dibujarR();let anchoR=g.clientWidth;addEventListener('resize',()=>{if(Math.abs(g.clientWidth-anchoR)>8){anchoR=g.clientWidth;dibujarR();}});
+  g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*W;
+    const i=Math.max(0,Math.min(MESES.length-1,Math.round((vx-x0)/(x1-x0)*(MESES.length-1))));g.classList.add('lp-scrub');mostrar(i,i===MESES.length-1);});
+  g.addEventListener('pointerleave',()=>{g.classList.remove('lp-scrub');mostrar(MESES.length-1,true);});
+}}
 /* Sobres: cada vez sale una edición distinta */
 const EDICIONES=[['','Edición Plata'],['lp-sb-oro','Edición Oro'],['lp-sb-noche','Edición Noche'],['lp-sb-holo','Edición Holo'],['lp-sb-turq','Edición Turquesa'],['lp-sb-neon','Edición Neón']];
 let edicion=-1;
@@ -797,7 +832,9 @@ function abrir(si){
 if(album){
   nuevoSobre();
   sobre.addEventListener('click',()=>abrir(true));
-  otro.addEventListener('click',()=>abrir(false));
+  otro.addEventListener('click',()=>{if(reduce||!orden.length){abrir(false);return;}
+    otro.disabled=true;orden.forEach(c=>c.style.setProperty('--vx',(Math.random()*2-1).toFixed(2)));album.classList.add('lp-vuela');
+    setTimeout(()=>{album.classList.remove('lp-vuela');otro.disabled=false;abrir(false);sobre.classList.remove('lp-llega');void sobre.offsetWidth;sobre.classList.add('lp-llega');},820);});
   sobre.addEventListener('pointermove',e=>{const r=sobre.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     sobre.style.setProperty('--sx',(x*100).toFixed(0)+'%');
     if(e.pointerType==='mouse'&&!reduce){sobre.style.setProperty('--sry',((x-.5)*16).toFixed(1)+'deg');sobre.style.setProperty('--srx',((.5-y)*12).toFixed(1)+'deg');}});

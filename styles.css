@@ -7888,15 +7888,15 @@ html.landing,html.landing body{overflow:hidden}
 /* Tarjetas que se inclinan hacia el cursor */
 #landing .lp-tarj{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform var(--motion-base) var(--ease-out)}
 /* Wrapped: un sobre metalizado que se rasga y suelta cinco láminas al azar */
-#landing .lp-album{position:relative;height:clamp(440px,46vw,500px);display:grid;place-items:center;--w:min(40vw,196px)}
-@media (max-width:899px){#landing .lp-album{--w:168px;height:440px}}
+#landing .lp-album{position:relative;height:clamp(440px,46vw,500px);display:grid;place-items:center;--w:min(40vw,196px);--sep:40px}
+@media (max-width:899px){#landing .lp-album{--w:160px;--sep:26px;height:440px}}
 #landing .lp-cromos{position:absolute;inset:0;display:grid;place-items:center}
 #landing .lp-cromo{position:absolute;width:var(--w);aspect-ratio:5/7.2;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;perspective:900px;z-index:calc(10 - var(--p,0));
  transform:translateY(60px) scale(.55);opacity:0;transition:transform 800ms var(--ease-out),opacity 400ms var(--ease-out);transition-delay:calc(250ms + var(--i)*110ms)}
-#landing .lp-abierto .lp-cromo{opacity:1;transform:translate(calc(var(--p)*10px),calc(var(--p)*-8px - 24px - var(--alza,0px))) rotate(calc(var(--p)*4deg + var(--rx2,0deg))) scale(calc(1 - var(--p)*.04))}
+#landing .lp-abierto .lp-cromo{opacity:1;transform:translate(calc(var(--p)*var(--sep) - 2*var(--sep)),calc(var(--p)*-10px - 24px)) rotate(calc(var(--p)*5deg)) scale(calc(1 - var(--p)*.03))}
+#landing .lp-abierto .lp-cromo.lp-ver{z-index:20;transform:translate(calc(var(--p)*var(--sep) - 2*var(--sep)),-52px) rotate(var(--rx2,0deg)) scale(1.05)}
 #landing .lp-listo .lp-cromo{transition-delay:0ms;transition-duration:520ms}
 #landing .lp-abierto .lp-cromo.lp-sale{transform:translate(calc(var(--dir,-1)*125%),-60px) rotate(calc(var(--dir,-1)*20deg));transition-duration:340ms}
-#landing .lp-cromo:not([data-top]){cursor:default}
 #landing .lp-mazoctl{position:absolute;left:50%;bottom:52px;z-index:7;display:flex;align-items:center;gap:6px;transform:translateX(-50%);padding:4px;border-radius:999px;background:var(--lp-glass2);border:1px solid var(--lp-edge);box-shadow:0 10px 30px -14px var(--lp-sombra)}
 #landing .lp-mazoctl[hidden]{display:none}
 #landing .lp-mazoctl button{white-space:nowrap;min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;font:inherit;font-weight:750;color:var(--lp-ink);cursor:pointer}
@@ -8083,18 +8083,26 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-rojo{--lp-tono:var(--lp-bad)}
 #landing .lp-verde{--lp-tono:var(--lp-ok)}
 #landing .lp-par b{color:var(--lp-tono)}
-#landing .lp-grafico{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
-#landing .lp-gtit{margin:0;font-size:16px;font-weight:700;color:var(--lp-ink2)}
-#landing .lp-gtit b{color:var(--lp-ok);font-size:20px}
-#landing .lp-waffle{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
-@media (max-width:699px){#landing .lp-waffle{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}}
-#landing .lp-waffle i,#landing .lp-gley i{display:block;aspect-ratio:1;border-radius:4px;background:var(--lp-bad)}
-#landing .lp-waffle i{opacity:0;transform:scale(.4);transition:opacity 400ms var(--ease-out),transform 500ms var(--ease-out);transition-delay:calc(var(--k)*9ms)}
-#landing .lp-vis .lp-waffle i{opacity:.85;transform:none}
-#landing .lp-waffle i.lp-wv,#landing .lp-gley i.lp-wv{background:var(--lp-ok);opacity:1;box-shadow:0 0 0 2px var(--lp-panel),0 0 0 3.5px var(--lp-ok)}
+#landing .lp-libro{grid-template-columns:1fr}
+#landing .lp-rcab{display:flex;flex-direction:column;gap:4px}
+#landing .lp-rcab small{font-size:14px;font-weight:700;color:var(--lp-ink2)}
+#landing .lp-rbal{font-size:clamp(44px,7vw,68px);line-height:1;font-weight:850;letter-spacing:-.04em;color:var(--lp-bad);font-variant-numeric:tabular-nums}
+#landing .lp-rsub{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+#landing .lp-rgraf{color:var(--lp-bad);width:100%;height:auto;overflow:visible;touch-action:pan-y;cursor:crosshair}
+#landing .lp-rejes text{font-size:10px;fill:var(--lp-ink3);font-variant-numeric:tabular-nums}
+#landing .lp-rejes line{stroke:var(--lp-line);stroke-width:1}
+#landing .lp-rarea{fill:url(#lp-rg-r);color:var(--lp-bad)}
+#landing .lp-rlinea{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--lp-llena,0));transition:stroke-dashoffset 1400ms var(--ease-out) 300ms}
+#landing .lp-vis .lp-rlinea{--lp-llena:1}
+#landing .lp-rl-g{stroke:var(--lp-bad)}#landing .lp-rl-i{stroke:var(--lp-ok)}
+#landing .lp-rp-g{fill:var(--lp-bad);stroke:var(--lp-panel);stroke-width:2}#landing .lp-rp-i{fill:var(--lp-ok);stroke:var(--lp-panel);stroke-width:2}
+#landing .lp-rcursor{stroke:var(--lp-ink3);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+#landing .lp-rgraf.lp-scrub .lp-rcursor{opacity:1}
 #landing .lp-gley{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--lp-ink3)}
 #landing .lp-gley span{display:flex;align-items:center;gap:6px}
-#landing .lp-gley i{width:14px}
+#landing .lp-gley i{display:block;width:14px;height:4px;border-radius:2px;background:var(--lp-bad)}
+#landing .lp-gley i.lp-wv{background:var(--lp-ok)}
+#landing .lp-rpista{margin-left:auto}
 #landing .lp-libro p{grid-column:1/-1;margin:0;font-size:17px;font-weight:650}
 #landing .lp-cierre{text-align:center;padding:clamp(32px,6vw,64px) 20px;display:flex;flex-direction:column;align-items:center;gap:6px}
 #landing .lp-qr{display:none}
@@ -8113,7 +8121,21 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-tarj:hover .lp-cons i:nth-child(2){transition-delay:150ms}
 #landing .lp-tarj:hover .lp-cons i:nth-child(3){transition-delay:300ms}
 }
-@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,@media (max-width:899px){#landing .lp-cara{padding:8px}#landing .lp-cfila{font-size:8px;gap:4px}#landing .lp-rareza{padding:1px 5px}#landing .lp-cmarca span+span{display:none}#landing .lp-cetq{font-size:9px}}
+@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea{transition:none}html.landing #landing{scroll-behavior:auto}}
+@media (max-width:899px){#landing .lp-cara{padding:8px}#landing .lp-cfila{font-size:8px;gap:4px}#landing .lp-rareza{padding:1px 5px}#landing .lp-cmarca span+span{display:none}#landing .lp-cetq{font-size:9px}}
+#landing .lp-abierto.lp-vuela .lp-cromo{transform:translate(calc(var(--vx)*70vw),-120vh) rotate(calc(var(--vx)*160deg + 30deg));opacity:0;transition:transform 760ms var(--ease-viaje),opacity 700ms var(--ease-out);transition-delay:calc(var(--i)*50ms)}
+#landing .lp-sobre.lp-llega{animation:lp-llega 640ms var(--ease-out) both}
+@keyframes lp-llega{from{opacity:0;transform:translateY(80px) scale(.7) rotate(-8deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#landing .lp-sobre.lp-llega{animation:none}}
+/* Títulos en zigzag: una sección a la izquierda, la siguiente a la derecha
+   (solo en pantallas anchas; en el celular todo va alineado a la izquierda). */
+@media (min-width:900px){
+ #landing .lp-zd>h2,#landing .lp-zd>.lp-lead,#landing .lp-zd>div>h2,#landing .lp-zd>div>.lp-lead,#landing .lp-zd .lp-stats-cab{text-align:right}
+ #landing .lp-zd>.lp-lead,#landing .lp-zd>div>.lp-lead,#landing .lp-zd .lp-stats-cab{margin-left:auto}
+ #landing .lp-zd>h2{margin-left:auto}
+ #landing .lp-busca.lp-zd>div:first-child{order:2}
+ #landing .lp-zd>h2::after,#landing .lp-zd>div>h2::after{margin-left:auto}
+}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
