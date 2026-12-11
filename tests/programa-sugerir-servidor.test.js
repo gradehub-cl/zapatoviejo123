@@ -30,7 +30,7 @@ const solicitud=(body={id,coordinado:false},sesion=token)=>new Request('https://
   method:'POST',body:JSON.stringify(body),headers:{Authorization:'Bearer '+sesion},
 });
 function escenario(opciones={}){
-  const llamadas=[],guardadas=[];
+  const llamadas=[],guardadas=[],reservas=[],mediciones=[];
   let reservado=false;
   const pedir=async(url,opts)=>{
     const endpoint=new URL(url).pathname;
@@ -43,13 +43,14 @@ function escenario(opciones={}){
     if(endpoint.includes('/storage/v1/object/authenticated/programas/'))return new Response(opciones.pdf??pdf);
     if(endpoint.endsWith('/programa_ia_reservar')){
       assert.equal(body.p_cupo,3);
+      reservas.push(body);
       if(reservado||opciones.estado)return Response.json({estado:opciones.estado||'reservado'});
       reservado=true;
       return Response.json({estado:'procesar',reclamo});
     }
     if(endpoint.endsWith('/programa_ia_finalizar')){
       assert.equal(body.p_reclamo,reclamo);
-      guardadas.push(body.p_propuesta);
+      guardadas.push(body.p_propuesta);mediciones.push(body.p_medicion);
       return Response.json(true);
     }
     if(endpoint==='/v1/messages/count_tokens'){
@@ -61,12 +62,12 @@ function escenario(opciones={}){
     if(endpoint==='/v1/messages'){
       const lectura=body.model==='respaldo-sintetico'?(opciones.respaldo??salida):(opciones.principal??salida);
       if(lectura==='rechazo')return Response.json({stop_reason:'refusal',content:[]});
-      return Response.json({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify(lectura)}]});
+      return Response.json({stop_reason:'end_turn',usage:{input_tokens:1000,output_tokens:200},content:[{type:'text',text:JSON.stringify(lectura)}]});
     }
     if(endpoint==='/v1/responses')return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(salida)}]}]});
     throw Error('Destino inesperado');
   };
-  return {pedir,llamadas,guardadas,pagadas:()=>llamadas.filter(l=>l.url.startsWith('https://api.')&&l.endpoint!=='/v1/messages/count_tokens'),
+  return {pedir,llamadas,guardadas,reservas,mediciones,pagadas:()=>llamadas.filter(l=>l.url.startsWith('https://api.')&&l.endpoint!=='/v1/messages/count_tokens'),
     conteos:()=>llamadas.filter(l=>l.endpoint==='/v1/messages/count_tokens')};
 }
 
@@ -80,6 +81,10 @@ function escenario(opciones={}){
   assert.match(valida.reglas.at(-1).texto,/^Fórmula del programa: NF = 0,3·C \+ 0,7·E$/);
   assert.equal(validarSugerencia({...salida,secciones:[1]},archivo,false).importable,false);
   assert.equal(validarSugerencia({...salida,periodo:'2027-1'},archivo,true).importable,false);
+  // Un programa que no imprime sigla, período ni secciones no queda en duda:
+  // el Admin ya confirmó el alcance. Solo una contradicción lo frena.
+  assert.equal(validarSugerencia({...salida,sigla:'',periodo:'',secciones:[]},archivo,false).importable,true);
+  assert.equal(validarSugerencia({...salida,sigla:'OTR200'},archivo,true).importable,false);
   const sinPagina=validarSugerencia({...salida,evaluaciones:[{nombre:'Solo un control',grupo:'',cantidad:1,peso_cada_una:50,pagina:0}]},archivo,true);
   assert.equal(sinPagina.importable,false);assert.equal(sinPagina.revisar,true);
   assert.equal(validarSugerencia({...salida,evaluaciones:[{nombre:'Control',grupo:'',cantidad:1,peso_cada_una:60,pagina:1},{nombre:'Cóntról',grupo:'',cantidad:1,peso_cada_una:40,pagina:2}]},archivo,true).importable,false);
@@ -129,6 +134,24 @@ function escenario(opciones={}){
   const noPrograma=escenario({principal:{...salida,es_programa:false,evaluaciones:[],requisitos:[]}});
   await sugerirPrograma(solicitud(),env('anthropic',true),noPrograma.pedir);
   assert.equal(noPrograma.pagadas().length,1);
+
+  // Medición: tiempo, tokens de las dos llamadas y nunca el contenido.
+  const medida=escala.mediciones[0];
+  assert.equal(medida.llamadas,2);assert.equal(medida.entrada,2000);assert.equal(medida.salida,400);
+  assert.equal(medida.entrada_respaldo,1000);assert.equal(medida.conteo,20000);assert.equal(medida.modelo,'respaldo-sintetico');
+  assert.ok(Number.isInteger(medida.ms)&&medida.ms>=0);
+  assert.doesNotMatch(JSON.stringify(medida),/Control|Examen|SYN100/);
+
+  // El estudiante que sube su PDF no manda el alcance: vale el del servidor.
+  const propio=escenario({archivo:{coordinado:false}});
+  assert.equal((await (await sugerirPrograma(solicitud({id}),env('anthropic'),propio.pedir)).json()).estado,'listo');
+  assert.equal(propio.reservas[0].p_coordinado,false);
+  // Un ramo sin sigla se lee como alcance propio, sin contrastar sigla.
+  const sinSigla=escenario({archivo:{sigla:null,coordinado:true}});
+  const rSinSigla=await (await sugerirPrograma(solicitud({id}),env('anthropic'),sinSigla.pedir)).json();
+  assert.equal(rSinSigla.estado,'listo');assert.equal(rSinSigla.propuesta.importable,true);
+  assert.equal(sinSigla.reservas[0].p_coordinado,true);
+  assert.equal((await sugerirPrograma(solicitud({id,coordinado:'si'}),env('anthropic'),sinSigla.pedir)).status,400);
 
   const open=escenario();
   assert.equal((await sugerirPrograma(solicitud(),env('openai'),open.pedir)).status,200);

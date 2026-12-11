@@ -106,7 +106,7 @@ jobs:
           marcas/google-calendar.svg marcas/app-store-es.svg marcas/google-play-es.png
           musica/wrapped/apertura.m4a musica/wrapped/revelaciones.m4a musica/wrapped/cierre.m4a musica/wrapped/semestre-dificil.m4a
           .well-known/assetlinks.json .well-known/apple-app-site-association
-          functions/index.js functions/cuenta-programas.js functions/programa-sugerir.js functions/canvas-calendario.js functions/apple-revocar.js functions/cal/[token].js functions/mcp/[[ruta]].js functions/mcp/herramientas.js functions/mcp/mallas-datos.js functions/ds/[[ruta]].js
+          functions/index.js functions/cuenta-programas.js functions/programa-sugerir.js functions/canvas-calendario.js functions/canvas-conexion.js functions/apple-revocar.js functions/cal/[token].js functions/mcp/[[ruta]].js functions/mcp/herramientas.js functions/mcp/canvas-lecturas.js functions/mcp/mallas-datos.js functions/ds/[[ruta]].js
           ocr/tesseract.min.js ocr/worker.min.js ocr/tesseract-core-simd-lstm.wasm.js ocr/tesseract-core-lstm.wasm.js ocr/eng.traineddata.gz ocr/LICENSE.txt
           apple/continuar-negro.png apple/continuar-blanco.png
           pdf/pdf.min.mjs pdf/pdf.worker.min.mjs pdf/LICENSE.txt

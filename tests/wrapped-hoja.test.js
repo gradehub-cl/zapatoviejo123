@@ -318,9 +318,10 @@ check('en la app el sobre trae una lámina por ramo, sin puesto y sin celebrar u
   ctx.__l=s.laminas;const [reprobada,estrella]=run('laminasWrapped(__l)').split('</li>');
   assert.doesNotMatch(reprobada,/class="nota"|brillante|Ramo estrella/,'sin cifra grande ni brillo');
   assert.match(reprobada,/reverso[\s\S]*Nota final<\/span><b>3,2</,'su nota va al reverso, como un dato más');
-  assert.match(estrella,/brillante[\s\S]*Nº 2 de 2[\s\S]*class="nota">6,6<[\s\S]*Ramo estrella/);
+  assert.match(estrella,/brillante[\s\S]*Nº 2 de 2[\s\S]*Ramo estrella[\s\S]*class="nota">6,6</);
   assert.equal((estrella.match(/Nota final/g)||[]).length,1,'cada dato va una sola vez');
-  assert.match(estrella,/Mejor nota<\/span><b>6,8<small>z1</);
+  assert.match(estrella,/<b>6,8<\/b><small>la mejor</);
+  assert.match(estrella,/renglon mejor"><span>z1<\/span><i><\/i><b>6,8</,'al reverso la mejor se marca en su renglón, sin repetir la cifra aparte');
   assert.doesNotMatch(run('laminasWrapped([{...__l[0],color:"red;background:url(x)"}])'),/url\(/,'un color que no es hexadecimal no llega al estilo');
   assert.match(run('sobreWrapped(2,"2026-2")'),/<button[^>]*aria-label="Abrir el sobre con tus 2 láminas"/);
   assert.ok(!s.compartible,'los nombres de ramos no salen en una imagen para compartir');
@@ -328,6 +329,38 @@ check('en la app el sobre trae una lámina por ramo, sin puesto y sin celebrar u
   // Con un solo ramo no hay sobre.
   datos([ramo('A',[nota('a1',5,'2026-09-01'),nota('a2',6,'2026-10-01'),nota('a3',6,'2026-10-05'),nota('a4',6,'2026-10-09')])]);
   assert.ok(!enApp(historias).some(x=>x.tipo==='laminas'));
+});
+check('tu semestre en números cuenta solo lo propio y sale desde cuatro casillas',()=>{
+  const d=datos([ramo('Cálculo',[nota('c1',5.2,'2026-09-02'),nota('c2',5.8,'2026-09-09'),nota('c3',7,'2026-09-16'),nota('c4',3.9,'2026-10-20'),nota('c5',6.1,'2026-11-20')]),
+    ramo('Inglés',[nota('i1',5.5,'2026-09-23'),nota('i2',7,'2026-10-07')])]);
+  assert.equal(run('rachaWrapped(notasFechadasWrapped(S.ramos))'),5,'la racha se corta con el 3,9');
+  assert.deepEqual(Array.from(d.numeros,x=>x.cifra||x.palabra),['7','2','2','5','septiembre','Cálculo']);
+  assert.match(d.numeros[4].texto,/4 evaluaciones/);
+  // Con muy poco que decir no sale la historia.
+  assert.equal(datos([ramo('A',[nota('a1',5),nota('a2',5.5)]),ramo('B',[nota('b1',4.5),nota('b2',5)])]).numeros,null);
+  // Un mes empatado con otro no se nombra.
+  assert.equal(run('mesIntensoWrapped(notasFechadasWrapped(S.ramos))'),null);
+  datos([ramo('Cálculo',[nota('c1',5.2,'2026-09-02'),nota('c2',5.8,'2026-09-09'),nota('c3',7,'2026-09-16'),nota('c4',3.9,'2026-10-20')]),ramo('B',[nota('b1',6,'2026-10-02'),nota('b2',6.2,'2026-10-09'),nota('b3',5,'2026-11-05')])]);
+  assert.equal(run('mesIntensoWrapped(notasFechadasWrapped(S.ramos))'),null,'septiembre y octubre empatan');
+  const s=enApp(historias).find(x=>x.tipo==='numeros');
+  assert.ok(s&&/hoja-libreta/.test(s.viz));
+  assert.ok(!historias().some(x=>x.tipo==='numeros'),'en la web no sale');
+});
+check('la tabla ordena los ramos solo si el semestre salió bien, y las láminas dibujan cada nota',()=>{
+  datos([ramo('Álgebra',[nota('a1',6.2,'2026-09-01'),nota('a2',6.6,'2026-10-01')]),ramo('Biología',[nota('b1',4.4,'2026-09-08'),nota('b2',4.8,'2026-10-08')]),
+    ramo('Cálculo',[nota('c1',5.5,'2026-09-03'),nota('c2',5.1,'2026-10-03')])]);
+  const s=enApp(historias),tabla=s.find(x=>x.tipo==='tabla');
+  assert.match(tabla.titulo,/Álgebra/);assert.match(tabla.sub,/Biología<\/b>\. Igual lo sacaste adelante/);
+  assert.deepEqual(tabla.viz.match(/class="pos" aria-hidden="true">\d<\/b>[^<]+/g).map(x=>x.replace(/.*>/,'')),['Álgebra','Cálculo','Biología']);
+  const l=s.find(x=>x.tipo==='laminas').laminas[2];
+  assert.deepEqual(Array.from(l.serie,n=>n.texto),['5,5','5,1'],'las notas del ramo, en orden de fecha');
+  ctx.__l=[l];const html=run('laminasWrapped(__l)');
+  assert.equal((html.match(/class="b"/g)||[]).length,2);assert.match(html,/class="mono" aria-hidden="true">C</);
+  assert.match(html,/renglon mejor"><span>c1<\/span><i><\/i><b>5,5<\/b><\/span><span class="renglon"><span>c2</);
+  datos([ramo('Álgebra',[nota('a1',6.2,'2026-09-01'),nota('a2',6.6,'2026-10-01')]),ramo('Biología',[nota('b1',3.0,'2026-09-08'),nota('b2',3.2,'2026-10-08')]),
+    ramo('Cálculo',[nota('c1',5.5,'2026-09-03'),nota('c2',5.1,'2026-10-03')])]);
+  assert.ok(!enApp(historias).some(x=>x.tipo==='tabla'),'con un ramo reprobado no hay tabla');
+  assert.equal(run('inicialesLaminaWrapped("Cálculo III")'),'CIII');assert.equal(run('inicialesLaminaWrapped("Historia de la Música")'),'HM');
 });
 check('en la app las historias se pasan como en Instagram: toque a los lados, barras que corren y mantener para pausar',()=>enApp(()=>{
   const nodos=new Map(),eventos=new Map(),ov=el();

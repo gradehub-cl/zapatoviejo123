@@ -307,6 +307,61 @@ controles"), sin decir cuánto pesa cada una. Todos subidos desde 2025:
   LCEL460I, LCG320, TRC460, TRE164 y tres archivos de la FEN sin unidad en el
   encabezado (Economics 101 de 2024, Brand Leadership de 2017, Mesa de Dinero).
 
+## Revisión del 2026-12-11
+
+Se volvió a listar la API pública de medios (`www.udd.cl/wp-json/wp/v2/media`,
+PDF subidos desde el 2026-10-30) y se revisaron las páginas de carreras, de
+Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
+
+- **Carreras.** La oferta de Admisión 2027 son las mismas 32 carreras, 6
+  bachilleratos y el Plan Común. Los tres dobles títulos de Comercial marcados
+  "Nuevo 2027" (+ Derecho, + Diseño, + Psicología) ya están, con malla.
+- **Programas.** De 27 PDF nuevos, 12 son programas: 9 de Economía y Negocios
+  (GBA en su mayoría), 2 de Psicología y un electivo de Comercial.
+  - SPF115 (Procesos Psicológicos, versión con SCT): misma pauta que la
+    cargada. No cambia nada.
+  - STS121 (Teorías Psicodinámicas, **bimestral**, 1° año 2° semestre, 4
+    créditos UDD): certamen 70% y trabajo 30% de los parciales (49% y 21% de
+    la final) y examen 30%. Convive con STS122 (semestral, la cargada); no hay
+    cómo saber cuál cursa cada uno, así que el preset sigue en STS122 y su
+    regla ya avisa que la versión bimestral tiene otra pauta.
+  - ECE117 en inglés ("Introduction to Economics", sección en inglés de
+    Ingeniería Comercial): tareas 15% (se elimina la peor), certámenes 20% y
+    20%, trabajo final escrito 5% y oral 10%, examen 30%. No se carga: el
+    programa en español del mismo código no publica porcentajes y no se puede
+    suponer que todas las secciones de Introducción a la Economía evalúan igual.
+  - Psicología del Emprendimiento (EELE566, electivo de Comercial): certámenes
+    30% y 30%, examen 40%, y "Tareas" y "Controles" sin porcentaje. Queda fuera
+    por esas dos filas.
+  - Management 101 (ECM116G): igual que en octubre (grupos sin cantidad y
+    eximición con 6,0). Microeconomics (EME213G), EIB215G, ECA312G, ECA214G,
+    ECA311G, Economics 101 (ECE117G) y ECD115G nombran las evaluaciones sin
+    porcentajes.
+- **Derecho.** El Reglamento de Asistencia y Evaluaciones del plan semestral
+  (`derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf`)
+  es un escaneo sin texto: no se pudo comprobar si fija ponderaciones. Los
+  horarios 2026-2 publican la modulación de la facultad (1: 08:30–09:40, 2:
+  09:50–11:00, 3: 11:10–12:20, 4: 12:30–13:40, 5: 13:50–15:00, 6: 15:10–16:20,
+  7: 16:30–17:40, 8: 17:50–19:00, 9: "19:00 a 20:20"). No va a
+  `MODULOS_HORARIO_POR_TENANT`: es una facultad, el módulo 9 se topa con el 8
+  y esa tabla activa el lector de grillas de la UC.
+- **Canvas.** La UDD usa Canvas en `udd.instructure.com` (entrada por
+  `auth2.udd.cl`; `canvas.udd.cl` redirige a la ayuda, `auladigital.udd.cl`).
+  No se agregó a `CANVAS_ICS_POR_TENANT`: el calendario empareja por la sigla
+  entre corchetes y hasta el 2026-12-11 los ramos UDD no tenían sigla; aún no se
+  conoce el formato de `course_code` de la UDD sin una cuenta. Ver la
+  recomendación en la PR.
+- **Siglas (cargadas el 2026-12-11).** `SIGLAS_UDD_EXTRA` en `mallas-udd.js`:
+  372 siglas en 28 carreras, del encabezado de 717 programas (2023–2026)
+  cruzados por nombre con cada malla y solo dentro de la facultad que dicta la
+  carrera. Donde dos programas dan siglas distintas para el mismo ramo
+  (Microeconomía, Marketing II, Teorías Psicodinámicas, Guion I…) queda sin
+  sigla. Corrección a lo anotado antes: el consenso de ponderaciones fuera de
+  la UC se agrupa por nombre (`claveReporte`, `siglaReporteUC` vale null), así
+  que la sigla no lo parte. Sí pasan a la sigla la comparación con el curso
+  (`curso_notas`, cada dispositivo retira su clave anterior) y la clave de las
+  calificaciones de ramo y profe del semestre en curso.
+
 ## Pendientes que requieren otra fuente o decisión
 
 - **Reglas de nota.** El art. 35 del Reglamento Académico del Alumno Regular de
@@ -315,17 +370,17 @@ controles"), sin decir cuánto pesa cada una. Todos subidos desde 2025:
   en `GH_REGLAS_NOTA_POR_TENANT`. La aproximación la remite a un instructivo de
   la Vicerrectoría de Pregrado que no está publicado; si aparece y dice algo
   distinto de redondear a la décima, se declara con su artículo.
-- **Examen que reemplaza la final.** El art. 38 registra la nota del examen
-  bajo 3,0; la compuerta solo topa (ver "La compuerta del examen"). Necesita
-  una compuerta nueva en el motor, carril `codex`.
+- **Examen que reemplaza la final.** Resuelto: la compuerta declara
+  `efecto:'reemplazar'` (ver "La compuerta del examen" y
+  `docs/examen-sustitucion-udd.md`).
 - **Pautas por carrera.** "Métodos de Investigación" y "Análisis Estructural"
   tienen programa con porcentajes, pero el mismo nombre es otro curso en otra
   carrera. Se cargan cuando una pauta se pueda acotar a sus carreras.
 - **Derecho.** Sus programas remiten al "Reglamento de Asistencia y Evaluación"
   de la Facultad (`derecho.udd.cl`, DR N° 08/22, plan anual). No se revisó si
   fija ponderaciones aplicables a la malla semestral.
-- **Programas nuevos.** La revisión es del 2026-10-31. Para el próximo semestre,
-  volver a listar la API de medios desde esa fecha: una facultad que empiece a
+- **Programas nuevos.** La última revisión es del 2026-12-11. Para el próximo
+  semestre, volver a listar la API de medios desde esa fecha: una facultad que empiece a
   publicar porcentajes, o un programa de 2023–2024 que se vuelva a subir, se
   carga igual que estos.
 - **Dobles titulaciones** de Periodismo (+ Comunicación Audiovisual, + FPE, +
