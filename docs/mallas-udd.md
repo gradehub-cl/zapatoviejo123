@@ -348,13 +348,19 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
 - **Canvas.** La UDD usa Canvas en `udd.instructure.com` (entrada por
   `auth2.udd.cl`; `canvas.udd.cl` redirige a la ayuda, `auladigital.udd.cl`).
   No se agregó a `CANVAS_ICS_POR_TENANT`: el calendario empareja por la sigla
-  entre corchetes y los ramos UDD casi no tienen sigla en GradeHub, y no se
+  entre corchetes y hasta el 2026-12-11 los ramos UDD no tenían sigla; aún no se
   conoce el formato de `course_code` de la UDD sin una cuenta. Ver la
   recomendación en la PR.
-- **Siglas.** Los ~640 programas publicados dan sigla para buena parte de las
-  mallas, pero sellar siglas en ramos UDD cambia la clave del consenso (sigla
-  en vez de nombre) y dejaría fuera los reportes ya hechos por nombre. Requiere
-  una decisión y, probablemente, que el consenso junte ambas claves.
+- **Siglas (cargadas el 2026-12-11).** `SIGLAS_UDD_EXTRA` en `mallas-udd.js`:
+  372 siglas en 28 carreras, del encabezado de 717 programas (2023–2026)
+  cruzados por nombre con cada malla y solo dentro de la facultad que dicta la
+  carrera. Donde dos programas dan siglas distintas para el mismo ramo
+  (Microeconomía, Marketing II, Teorías Psicodinámicas, Guion I…) queda sin
+  sigla. Corrección a lo anotado antes: el consenso de ponderaciones fuera de
+  la UC se agrupa por nombre (`claveReporte`, `siglaReporteUC` vale null), así
+  que la sigla no lo parte. Sí pasan a la sigla la comparación con el curso
+  (`curso_notas`, cada dispositivo retira su clave anterior) y la clave de las
+  calificaciones de ramo y profe del semestre en curso.
 
 ## Pendientes que requieren otra fuente o decisión
 
