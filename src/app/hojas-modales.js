@@ -57,6 +57,17 @@ function armarBarraDeHoja(c){
   c.prepend(barra);
   if(fila&&!fila.querySelector('button'))fila.remove();
 }
+// En la app, armarBarraDeHoja() saca el botón de envío de su <form> y lo deja
+// unido con el atributo `form`: form.querySelector ya no lo encuentra. Cada
+// formulario de hoja busca su botón con esto (errores_app, dic-2026: postular
+// como profesor fallaba en la app con «null is not an object (boton.disabled)»).
+function botonEnvioDe(form){
+  if(!form||typeof form.querySelector!=='function')return null;
+  const dentro=form.querySelector('[type=submit]');
+  if(dentro)return dentro;
+  if(!form.id||typeof document==='undefined')return null;
+  return [...document.querySelectorAll('button[form],input[form]')].find(b=>b.getAttribute('form')===form.id&&b.type==='submit')||null;
+}
 try{
   const contenido=document.getElementById('modal-content');
   if(contenido&&typeof MutationObserver==='function'&&document.documentElement.classList.contains('app-nativa'))

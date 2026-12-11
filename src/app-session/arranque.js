@@ -55,12 +55,24 @@ function despegar(a,svg,destino){
 // que al día siguiente entraron bien (errores_app, 2026-10-26). Antes de mostrar
 // el aviso se pide de nuevo; si llega entero, se recarga la página, que con el
 // archivo ya en caché arranca desde cero y no a medias (los scripts que corrieron
-// sin app.js quedaron incompletos). Una vez por pestaña y versión: si vuelve a
-// fallar, sale el aviso de recargar en vez de una recarga sin fin.
+// sin app.js quedaron incompletos). Hasta dos veces por pestaña y versión: si
+// vuelve a fallar, sale el aviso de recargar en vez de una recarga sin fin.
+// Con una sola vez, el aviso salía y la persona recargaba a mano unos segundos
+// después y entraba bien (errores_app, 10-12-2026); la segunda vez además
+// vacía la caché del service worker, por si guardó una copia mala.
 const REINTENTO_APP_JS='gradehub_reintento_app_js';
+const MAX_REINTENTOS_APP_JS=2;
+function reintentosAppJs(version){
+  // «abc1234» (formato anterior) es un intento; «abc1234|2», dos.
+  const marca=String(sessionStorage.getItem(REINTENTO_APP_JS)||'');
+  const [v,n]=marca.split('|');
+  return v===version?(Number(n)||1):0;
+}
 async function reintentarAppJs(){
   const version=versionDeLaApp();
-  try{if(sessionStorage.getItem(REINTENTO_APP_JS)===version)return false;}catch(e){return false;}
+  let intentos;
+  try{intentos=reintentosAppJs(version);}catch(e){return false;}
+  if(intentos>=MAX_REINTENTOS_APP_JS)return false;
   const script=document.querySelector('script[src*="app.js?v="]');
   if(!script||!script.src||typeof fetch!=='function')return false;
   const control=typeof AbortController==='function'?new AbortController():null;
@@ -71,7 +83,43 @@ async function reintentarAppJs(){
     await r.text();
   }catch(e){return false;}
   finally{clearTimeout(plazo);}
-  try{sessionStorage.setItem(REINTENTO_APP_JS,version);}catch(e){return false;}
+  try{sessionStorage.setItem(REINTENTO_APP_JS,intentos?version+'|'+(intentos+1):version);}catch(e){return false;}
+  if(intentos){try{if(typeof caches!=='undefined')for(const k of await caches.keys())await caches.delete(k);}catch(e){}}
+  location.reload();
+  return true;
+}
+// Cada script de la app termina marcando que llegó entero (fin-de-archivo.js).
+// Si uno no llegó, lo que vive ahí falla adentro con un nombre que no dice la
+// causa (errores_app, 2026-12: "Can't find variable: renderHome").
+const BUNDLES_GH=['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'];
+function bundlesMalos(){
+  try{
+    const cargados=globalThis.GH_CARGADO||{};
+    const esperados=[...document.querySelectorAll('script[src]')]
+      .map(s=>String(s.getAttribute('src')||'').split('?')[0].replace(/^\//,''))
+      .filter(n=>BUNDLES_GH.includes(n));
+    return esperados.filter(n=>!cargados[n]);
+  }catch(e){return [];}
+}
+// Recargar sin vaciar la caché del service worker devuelve la misma copia
+// mezclada o cortada: se borra antes. Una vez por pestaña y versión.
+// Solo un nombre que falta delata un script de otro deploy. Un error de red
+// también es TypeError («Failed to fetch», «Load failed»): vaciar la caché sin
+// conexión dejaría la app sin abrir hasta volver a tener red.
+function pareceVersionMezclada(e){
+  try{if(typeof navigator!=='undefined'&&navigator.onLine===false)return false;}catch(_){}
+  if(!e)return false;
+  if(e.name==='ReferenceError')return true;
+  return e.name==='TypeError'&&/is not a function|is not a constructor/.test(String(e.message||''));
+}
+// Candado propio: el de app.js se suelta apenas app.js llega, antes de
+// afterLogin, y un error que se repite tras recargar volvería a recargar en bucle.
+const REINTENTO_CACHE='gradehub_reintento_cache';
+async function limpiarCacheYRecargar(){
+  const version=versionDeLaApp();
+  try{if(sessionStorage.getItem(REINTENTO_CACHE)===version)return false;
+      sessionStorage.setItem(REINTENTO_CACHE,version);}catch(e){return false;}
+  try{if(typeof caches!=='undefined')for(const k of await caches.keys())await caches.delete(k);}catch(e){}
   location.reload();
   return true;
 }
@@ -143,6 +191,15 @@ async function boot(){
       showAppErrorScreen('abrir_app');
       return;
     }
+    const malos=bundlesMalos();
+    if(malos.length){
+      const aviso=document.getElementById('carga-inicial-detalle');
+      if(aviso)aviso.textContent='Terminando de descargar GradeHub…';
+      if(await limpiarCacheYRecargar()){recargando=true;return;}
+      registrarErrorArranque(new Error('bundles incompletos: '+malos.join(',')),'cargar_app');
+      showAppErrorScreen('abrir_app');
+      return;
+    }
     // Llegó tras un reintento: se anota para saber cuántas veces el reintento
     // evitó el aviso, y la pestaña queda libre para reintentar otra vez.
     try{
@@ -157,7 +214,11 @@ async function boot(){
       await afterLogin();
       if(esEntradaApple(session.user,entradaApple))mostrarAvisoCuentaApple(session.user,entradaApple);
     }catch(e){
+      // Un nombre que falta al abrir suele ser un script de otro deploy
+      // guardado en la caché (errores_app, 2026-12: notaRegistradaRamo,
+      // PRESETS_UC_POR_CARRERA). Se vacía la caché y se recarga una vez.
       registrarErrorArranque(e,'abrir_app');
+      if(pareceVersionMezclada(e)&&await limpiarCacheYRecargar()){recargando=true;return;}
       showAppErrorScreen('abrir_app');
     }
   }finally{
