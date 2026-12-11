@@ -69,7 +69,7 @@ console.log('\n=== login y signup: primero identify, después el evento ===');
   const login=(entrada.match(/async function afterLogin\(\)\{[\s\S]*?\n\}/)||[''])[0];
   const signup=(entrada.match(/async function afterSignup\(\)\{[\s\S]*?\n\}/)||[''])[0];
   chk('afterLogin no manda login antes de cargar la cuenta',!!login&&!/track\('login'/.test(login)&&/cargasAlEntrar\(origen\)/.test(login)
-    &&/function cargasAlEntrar\(origen\)\{\s*if\(typeof registrarEntradaAnalitica==='function'\)registrarEntradaAnalitica\('login',origen\)/.test(entrada));
+    &&/function cargasAlEntrar\(origen\)\{[\s\S]*?registrarEntradaAnalitica\(evento,origen\)[\s\S]*?cargasDeCuenta\(\)/.test(entrada));
   chk('afterSignup identifica y manda signup solo con la caché ya aislada',!!signup
     &&signup.indexOf("registrarEntradaAnalitica('signup'")>signup.indexOf('aislarCacheEnRegistro(uid)')
     &&signup.indexOf("registrarEntradaAnalitica('signup'")>signup.indexOf('if(!aislamiento)'));
@@ -97,6 +97,26 @@ chk('la librería va fijada a una versión',/posthog-js@\d+\.\d+\.\d+\/dist\/arr
   chk('rechaza cuerpos grandes',(await reenviar(grande,'e/',pedir)).status===413);
   chk('rechaza métodos raros',(await reenviar(new Request('https://gradehub.cl/ds/e/',{method:'DELETE'}),'e/',pedir)).status===405);
   chk('ruta desconocida: 404 sin pedir nada',(pedido=null,(await reenviar(new Request('https://gradehub.cl/ds/api/x'),'api/x',pedir)).status===404&&pedido===null));
+  console.log('\n=== Registros con Google o Apple cuentan como signup ===');
+  {
+    const almacen={};
+    const ls={getItem:k=>k in almacen?almacen[k]:null,setItem:(k,v)=>{almacen[k]=String(v);}};
+    const c6={location:{hostname:'gradehub.cl',protocol:'https:'},console,setTimeout,localStorage:ls};
+    vm.createContext(c6);vm.runInContext(fuente,c6);
+    const ahora=Date.parse('2026-12-11T03:00:00Z');
+    const nueva={id:'00000000-0000-4000-8000-0000000000a1',created_at:'2026-12-11T02:59:58Z',last_sign_in_at:'2026-12-11T02:59:59Z'};
+    const antigua={id:'00000000-0000-4000-8000-0000000000a2',created_at:'2026-11-01T10:00:00Z',last_sign_in_at:'2026-12-11T02:59:59Z'};
+    c6.__n=nueva;c6.__a=antigua;c6.__t=ahora;
+    chk('cuenta recién creada con Google/Apple: es registro',vm.runInContext('esRegistroNuevo(__n,__t)',c6)===true);
+    chk('cuenta antigua que entra en otro dispositivo: login',vm.runInContext('esRegistroNuevo(__a,__t)',c6)===false);
+    chk('sin fechas no se infiere registro',vm.runInContext("esRegistroNuevo({id:'x'},__t)",c6)===false);
+    chk('creada hace más de un día: login',vm.runInContext('esRegistroNuevo(__n,__t+2*864e5)',c6)===false);
+    vm.runInContext('marcarSignupContado(__n.id)',c6);
+    chk('al recargar no se cuenta dos veces',vm.runInContext('esRegistroNuevo(__n,__t)',c6)===false);
+    const entrada=leer('src/app-session/entrada-cuenta.js');
+    chk('cargasAlEntrar decide signup o login',/function cargasAlEntrar[\s\S]*?eventoEntradaAnalitica\(currentUser\)/.test(entrada));
+    chk('afterSignup marca el registro para no repetirlo',(entrada.match(/marcarSignupContado\(uid\)/g)||[]).length===2);
+  }
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);
 })();

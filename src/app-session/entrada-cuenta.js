@@ -6,6 +6,7 @@ async function afterSignup(){
   const aislamiento=uid&&aislarCacheEnRegistro(uid);
   if(!aislamiento){
     // La cuenta se creó, pero se cierra al tiro: el registro cuenta, sin identificar.
+    if(typeof marcarSignupContado==='function')marcarSignupContado(uid);
     track('signup',origen);
     try{await supabaseClient.auth.signOut();}catch(e){}
     currentUser=null;
@@ -15,6 +16,7 @@ async function afterSignup(){
   }
   // Une lo anónimo de antes de registrarse con la cuenta nueva (embudo de
   // registro) y recién ahí manda signup, con la caché ya aislada.
+  if(typeof marcarSignupContado==='function')marcarSignupContado(uid);
   if(typeof registrarEntradaAnalitica==='function')registrarEntradaAnalitica('signup',origen);
   else track('signup',origen);
   if(aislamiento.propia&&S.onboardingDone&&S.ramos.length){
@@ -255,8 +257,10 @@ function tareasConEstadoAlEntrar(){
 }
 // Lo que se lee de la red al entrar y no depende de S. No bloquea nada.
 function cargasAlEntrar(origen){
-  if(typeof registrarEntradaAnalitica==='function')registrarEntradaAnalitica('login',origen);
-  else if(typeof track==='function')track('login',origen);
+  // Una cuenta recién creada con Google o Apple entra por acá: es su signup.
+  const evento=typeof eventoEntradaAnalitica==='function'?eventoEntradaAnalitica(currentUser):'login';
+  if(typeof registrarEntradaAnalitica==='function')registrarEntradaAnalitica(evento,origen);
+  else if(typeof track==='function')track(evento,origen);
   cargasDeCuenta();
 }
 // Lo mismo, sin contar un inicio de sesión: también lo usa afterSignup().

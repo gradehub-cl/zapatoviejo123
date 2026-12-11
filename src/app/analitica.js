@@ -154,6 +154,32 @@ function identificarAnalitica(){
 // login y signup salen después de identificar y con los mismos datos
 // agregados, ya con el estado de la cuenta que entra (no el de la anterior).
 // Si PostHog no ha cargado, la cola guarda identify y el evento en ese orden.
+// Registros con Google o Apple no pasan por afterSignup(): llegan por
+// afterLogin() como cualquier entrada y se contaban como login (dic-2026:
+// PostHog vio 42 signup de 220 cuentas nuevas, justo las de correo). Una
+// cuenta es nueva si su primer acceso coincide con su creación (Supabase no
+// entrega is_new_user acá; mismo criterio que apple-acceso.js). Se cuenta una
+// vez por cuenta y dispositivo: al recargar, last_sign_in_at no cambia.
+const CLAVE_SIGNUP_CONTADO='gradehub_signup_contado';
+const SIGNUP_VENTANA_MS=24*60*60*1000;
+function marcarSignupContado(uid){
+  if(!uid)return;
+  try{localStorage.setItem(CLAVE_SIGNUP_CONTADO,uid);}catch(e){}
+}
+function esRegistroNuevo(user,ahora){
+  if(!user||!user.id)return false;
+  const creada=Date.parse(user.created_at),entrada=Date.parse(user.last_sign_in_at);
+  if(!Number.isFinite(creada)||!Number.isFinite(entrada))return false;
+  const t=Number.isFinite(ahora)?ahora:Date.now();
+  if(entrada<creada||entrada-creada>10000||t-creada>SIGNUP_VENTANA_MS)return false;
+  try{if(localStorage.getItem(CLAVE_SIGNUP_CONTADO)===user.id)return false;}catch(e){return false;}
+  return true;
+}
+function eventoEntradaAnalitica(user){
+  if(!esRegistroNuevo(user))return 'login';
+  marcarSignupContado(user.id);
+  return 'signup';
+}
 function registrarEntradaAnalitica(evento,origen){
   identificarAnalitica();
   track(evento,{...(origen||{}),...propsAnaliticaCuenta()});
