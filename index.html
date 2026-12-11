@@ -901,16 +901,15 @@ if(album){
   const tacho=document.getElementById('lp-tacho'),mano=document.getElementById('lp-mano'),pulgar=document.getElementById('lp-pulgar');
     const anim=(el,k,o)=>el.animate(k,Object.assign({fill:'forwards',easing:'cubic-bezier(.2,.8,.2,1)'},o));
   const esperar=ms=>new Promise(r=>setTimeout(r,ms));
-  const BOLA='<svg viewBox="0 0 100 100"><path d="M48 4L60 10L71 6L86 20L90 33L97 45L90 57L93 70L80 84L66 88L58 97L41 93L27 90L17 78L6 66L9 52L3 39L13 27L22 14L35 12Z" fill="currentColor"/><path d="M50 3L31 9L38 30L58 26L69 8Z" fill="#fff" fill-opacity=".38"/><path d="M14 21L38 30L28 52L4 41Z" fill="#fff" fill-opacity=".18"/><path d="M58 26L87 21L96 42L70 50Z" fill="#000" fill-opacity=".12"/><path d="M38 30L58 26L70 50L50 62L28 52Z" fill="#fff" fill-opacity=".08"/><path d="M70 50L96 42L92 64L81 83L64 72Z" fill="#000" fill-opacity=".2"/><path d="M28 52L50 62L44 84L19 84L7 63Z" fill="#000" fill-opacity=".16"/><path d="M50 62L64 72L61 96L39 95L44 84Z" fill="#000" fill-opacity=".22"/><path d="M38 30L58 26L70 50L50 62L28 52L38 30M50 62L44 84M64 72L70 50M14 21L38 30M58 26L87 21" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M31 9L38 30M69 8L58 26M28 52L4 41" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/></svg>';
   /* Arrugar como papel: la lámina se corta en triángulos (malla de 3×4 con
      los vértices de adentro corridos al azar). Cada triángulo se dobla en 3D
      sobre su propio eje y se junta hacia el centro, con luz distinta según el
      ángulo, así se ven las caras y los pliegues del papel apretándose. */
   function arrugar(c,d,DUR,g){
     const giro=c.querySelector('.lp-giro2');if(!giro)return;
-    const C=3,F=4,V=[];
+    const C=3+(Math.random()<.5?1:0),F=4+(Math.random()<.5?1:0),J=14+Math.random()*14,V=[];
     for(let y=0;y<=F;y++){V[y]=[];for(let x=0;x<=C;x++){const borde=x===0||y===0||x===C||y===F;
-      V[y][x]=[x/C*100+(borde?0:(Math.random()-.5)*18),y/F*100+(borde?0:(Math.random()-.5)*14)];}}
+      V[y][x]=[x/C*100+(borde?0:(Math.random()-.5)*J),y/F*100+(borde?0:(Math.random()-.5)*J*.8)];}}
     const tris=[];
     for(let y=0;y<F;y++)for(let x=0;x<C;x++){const a=V[y][x],b=V[y][x+1],e=V[y+1][x],f=V[y+1][x+1];
       if((x+y)%2){tris.push([a,b,f],[a,f,e]);}else{tris.push([a,b,e],[b,f,e]);}}
@@ -920,14 +919,14 @@ if(album){
       const px=(t[0][0]+t[1][0]+t[2][0])/3,py=(t[0][1]+t[1][1]+t[2][1])/3;h.style.transformOrigin=px+'% '+py+'%';
       h.appendChild(giro.cloneNode(true));c.appendChild(h);
       const dx=(50-px)/100*c.offsetWidth,dy=(50-py)/100*c.offsetHeight;
-      const ang=Math.random()*Math.PI,ax=Math.cos(ang).toFixed(2),ay=Math.sin(ang).toFixed(2),A=(70+Math.random()*90)*(Math.random()<.5?-1:1);
-      const l1=(.75+Math.random()*.4).toFixed(2),l2=(.55+Math.random()*.6).toFixed(2);
+      const ang=Math.random()*Math.PI,ax=Math.cos(ang).toFixed(2),ay=Math.sin(ang).toFixed(2),A=(35+Math.random()*80)*(Math.random()<.5?-1:1),junta=.6+Math.random()*.18;
+      const l1=(.85+Math.random()*.3).toFixed(2),l2=(.72+Math.random()*.5).toFixed(2);
       const z=((Math.random()-.5)*40).toFixed(0);
       anim(h,[
         {transform:'none',filter:'brightness(1)'},
         {transform:'translate3d('+(dx*.25)+'px,'+(dy*.25)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+(A*.35)+'deg)',filter:'brightness('+l1+')',offset:.35},
-        {transform:'translate3d('+(dx*.6)+'px,'+(dy*.6)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+(A*.75)+'deg) scale(.8)',filter:'brightness('+l2+')',offset:.7},
-        {transform:'translate3d('+(dx*.82)+'px,'+(dy*.82)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+A+'deg) scale(.62)',filter:'brightness('+l2+')'}],
+        {transform:'translate3d('+(dx*.6)+'px,'+(dy*.6)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+(A*.75)+'deg) scale(.88)',filter:'brightness('+l2+')',offset:.7},
+        {transform:'translate3d('+(dx*junta)+'px,'+(dy*junta)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+A+'deg) scale(.8)',filter:'brightness('+l2+')'}],
         {duration:DUR,delay:d,easing:'ease-in'});
       return h;});
     /* la lámina original se esconde justo cuando empiezan a doblarse */
@@ -942,27 +941,21 @@ if(album){
     const vuelos=cartas.map((c,n)=>{
       const r=c.getBoundingClientRect(),M=getComputedStyle(c).transform,m=M==='none'?'':M;
       const cx=r.left+r.width/2,cy=r.top+r.height/2,g=Math.random()<.5?-1:1;
-      const S=(sx,sy,k,a)=>m+' rotate('+a+'deg) skewX('+k+'deg) scale('+sx+','+sy+')';
-      const d=n*170,DUR=640;
+      /* La misma lámina arrugada (con su diseño) es la que vuela: cada una
+         con su forma, porque los dobleces salen al azar. */
+      const T=(x,y,sx,sy,k,a)=>'translate('+x+'px,'+y+'px) '+m+' rotate('+a+'deg) skewX('+k+'deg) scale('+sx+','+sy+')';
+      const d=n*170,DUR=640,VUELO=820,TOT=DUR+VUELO,f=DUR/TOT;
+      const dx=bx-cx,dy=by-cy,alto=Math.min(dy,0)-140,q=.6+Math.random()*.12;
       arrugar(c,d,DUR,g);
-      anim(c,[
-        {transform:S(1,1,0,0)},
-        {transform:S(.9,.86,3*g,5*g),offset:.3},
-        {transform:S(.7,.66,-4*g,-4*g),offset:.6},
-        {transform:S(.56,.52,0,12*g),opacity:1,offset:.9},
-        {transform:S(.54,.5,0,14*g),opacity:0}],
-        {duration:DUR,delay:d,easing:'ease-in-out'});
-      const D=Math.round(r.width*.36),b=document.createElement('div');b.className='lp-bola';b.innerHTML=BOLA;
-      b.style.cssText='width:'+D+'px;height:'+D+'px;left:'+(cx-ar.left-D/2)+'px;top:'+(cy-ar.top-D/2)+'px;color:color-mix(in srgb,'+((getComputedStyle(c).getPropertyValue('--c')||'#8a93a0').trim())+' 50%,#f3f0ea)';
-      album.appendChild(b);
-      const dx=bx-cx,dy=by-cy,alto=Math.min(dy,0)-140;
-      return anim(b,[
-        {opacity:0,transform:'translate(0,0) scale(1.05) rotate(0deg)',offset:0},
-        {opacity:1,transform:'translate(0,0) scale(1) rotate('+(g*20)+'deg)',offset:.1},
-        {opacity:1,transform:'translate('+(dx*.5)+'px,'+alto+'px) scale(.92) rotate('+(g*200)+'deg)',offset:.55},
-        {opacity:1,transform:'translate('+dx+'px,'+(dy-6)+'px) scale(.78) rotate('+(g*380)+'deg)',offset:.92},
-        {opacity:0,transform:'translate('+dx+'px,'+(dy+16)+'px) scale(.7) rotate('+(g*400)+'deg)',offset:1}],
-        {duration:820,delay:d+DUR-60,easing:'linear'}).finished.then(()=>{b.remove();tacho.classList.add('lp-con');
+      return anim(c,[
+        {transform:T(0,0,1,1,0,0),offset:0},
+        {transform:T(0,0,.9,.86,3*g,5*g),offset:f*.3},
+        {transform:T(0,0,.72,.68,-4*g,-4*g),offset:f*.6},
+        {transform:T(0,-6,q,q*.95,0,12*g),offset:f},
+        {transform:T(dx*.5,alto,q*.92,q*.88,0,12*g+200*g),offset:f+(1-f)*.5},
+        {transform:T(dx,dy-6,q*.78,q*.74,0,12*g+380*g),opacity:1,offset:f+(1-f)*.92},
+        {transform:T(dx,dy+16,q*.7,q*.66,0,12*g+400*g),opacity:0,offset:1}],
+        {duration:TOT,delay:d,easing:'linear'}).finished.then(()=>{tacho.classList.add('lp-con');
           return anim(tacho,[{transform:'none'},{transform:'translateY(3px) scale(1.05,.94)'},{transform:'none'}],{duration:240,fill:'none'}).finished;});});
     await Promise.all(vuelos);
     await esperar(380);
