@@ -153,7 +153,8 @@
     <button type="button" class="lp-mlink" aria-expanded="false" aria-controls="lp-sub-fun">Funciones<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
     <div class="lp-sublista lp-glass" id="lp-sub-fun">
      <button type="button" data-lp-ir="lp-s-excel"><b>Tu ramo, sin Excel</b><span>Pasa el cursor y mira la ficha</span></button>
-     <button type="button" data-lp-ir="lp-s-sim"><b>Juega con tu examen</b><span>¿Te alcanza para aprobar?</span></button>
+     <button type="button" data-lp-ir="lp-s-busca"><b>Busca tu ramo</b><span>Su programa oficial, al tiro</span></button>
+     <button type="button" data-lp-ir="lp-s-vivo"><b>En vivo</b><span>Las notas que se anotan ahora</span></button>
      <button type="button" data-lp-ir="lp-s-amigos"><b>Amigos</b><span>Ventanas libres a la vez</span></button>
      <button type="button" data-lp-ir="lp-s-todo"><b>Todo lo demás</b><span>Programas, Canvas, agenda, malla</span></button>
     </div>
@@ -197,20 +198,34 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube" id="lp-s-sim">
-   <h2>Juega con tu examen</h2>
-   <p class="lp-lead">Mueve la barra y mira, antes de rendir, si te alcanza.</p>
-   <div class="lp-sim lp-glass">
-    <div>
-     <div class="lp-lbl"><label for="lp-rango">Lo que te sacas en lo que queda (60%)</label><output id="lp-valor" for="lp-rango">4,0</output></div>
-     <input class="lp-rango" id="lp-rango" type="range" min="1" max="7" step="0.1" value="4">
-     <div class="lp-fila"><span>Solemne <em>· 30%</em></span><b>5,5</b></div>
-     <div class="lp-fila"><span>Control 1 <em>· 10%</em></span><b>3,2</b></div>
-     <div class="lp-fila"><span>Lo que queda <em>· 60%</em></span><b id="lp-queda">4,0</b></div>
+  <section class="lp-band lp-sube lp-busca" id="lp-s-busca">
+   <div>
+    <h2>Busca tu ramo</h2>
+    <p class="lp-lead">Escribe la sigla o el nombre. Si tiene programa oficial, así llega a tu GradeHub.</p>
+    <div class="lp-buscador lp-glass">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+     <input id="lp-q" type="search" autocomplete="off" spellcheck="false" placeholder="MAT1610, Microeconomía…" aria-label="Sigla o nombre del ramo" aria-controls="lp-sug" aria-autocomplete="list">
     </div>
-    <div class="lp-resultado lp-glass" aria-live="polite"><small style="color:var(--lp-ink3);font-weight:650">Nota final</small><b id="lp-final">4,4</b><span class="lp-estado" id="lp-estado">Al borde</span></div>
+    <div class="lp-sug" id="lp-sug" role="listbox" aria-label="Ramos encontrados"></div>
+    <div class="lp-ej" id="lp-ej"><span>Prueba con</span><button type="button" data-lp-q="MAT1610">MAT1610</button><button type="button" data-lp-q="Microeconomía">Microeconomía</button><button type="button" data-lp-q="Álgebra">Álgebra</button></div>
    </div>
-   <p class="lp-nota">Un ramo de ejemplo. En la app, cada ramo usa las reglas de su programa.</p>
+   <div class="lp-rficha lp-glass" id="lp-rficha" aria-live="polite">
+    <div class="lp-rvacio"><b>Tu ramo, armado con su programa</b><span>Evaluaciones, ponderaciones y reglas, sacadas del programa oficial de tu U.</span></div>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube lp-envivo" id="lp-s-vivo" hidden>
+   <div>
+    <h2>GradeHub, ahora mismo</h2>
+    <p class="lp-lead">Las notas que se están anotando, sin nombres. Solo de ramos con 30 estudiantes o más en GradeHub.</p>
+    <ul class="lp-muro" id="lp-muro" aria-live="polite"></ul>
+   </div>
+   <div class="lp-hist lp-glass">
+    <div class="lp-hcifras"><div><small>La nota más común</small><b id="lp-comun">—</b></div><div><small>Notas que aprueban</small><b id="lp-aprueban">—</b></div></div>
+    <div class="lp-barras" id="lp-barras" role="img" aria-label="Gráfico de todas las notas anotadas en GradeHub, de 1,0 a 7,0"></div>
+    <div class="lp-eje" aria-hidden="true"><span>1,0</span><span>4,0</span><span>7,0</span></div>
+    <p class="lp-nota">Todas las notas anotadas en GradeHub, de 1,0 a 7,0.</p>
+   </div>
   </section>
 
   <section class="lp-band lp-sube lp-amigos" id="lp-s-amigos">
@@ -236,6 +251,12 @@
    <div class="lp-bento">
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>El programa oficial ya está cargado</h3><p>Ponderaciones, eximición y reglas de cada ramo, sacadas del programa de tu U.</p></article>
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c1-4 9-4 10 0M11 20c1-4 9-4 10 0"/></svg><h3>Tus compañeros completan lo que falta</h3><p>Si tu ramo no tiene programa, te sugerimos las ponderaciones de tu sección. Con tres que coinciden, quedan confirmadas.</p><div class="lp-cons" aria-hidden="true"><i>1</i><i>2</i><i>3</i></div></article>
+    <article class="lp-tarj lp-glass lp-ancha lp-tstats"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Estadísticas de tu semestre</h3><p>Tu avance, tu promedio y lo que te falta, ramo por ramo y del semestre completo.</p></div>
+     <div class="lp-anillos" aria-hidden="true">
+      <div class="lp-anillo" style="--v:.62;--c:var(--lp-teal)"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>62%</b><span>Avance</span></div>
+      <div class="lp-anillo" style="--v:.77;--c:var(--lp-ok)"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>5,4</b><span>Promedio</span></div>
+      <div class="lp-anillo" style="--v:.8;--c:var(--lp-violet)"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>4/5</b><span>Aprobando</span></div>
+     </div></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><h3>Notas desde Canvas</h3><p>Llegan solas; tú las revisas.</p></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg><h3>Programa en PDF</h3><p>Súbelo y lo leemos por ti.</p></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Agenda de pruebas</h3><p>Todo el semestre en un calendario.</p></article>
@@ -446,11 +467,112 @@ if(ctx&&bctx&&esc){
   cv.addEventListener('pointerleave',soltar);cv.addEventListener('pointercancel',soltar);
 }
 
-/* Simulador */
-const rg=document.getElementById('lp-rango'),fin=document.getElementById('lp-final'),est=document.getElementById('lp-estado'),val=document.getElementById('lp-valor'),qd=document.getElementById('lp-queda');
-function sim(){const q=+rg.value,f=(5.5*30+3.2*10+q*60)/100,fr=Math.round(f*10+1e-9)/10;val.value=coma(q);qd.textContent=coma(q);fin.textContent=coma(fr);
-  const [c,t]=fr<4?['var(--lp-bad)','Reprobado']:fr<4.5?['var(--lp-mid)','Al borde']:['var(--lp-ok)','Aprobado'];fin.style.color=c;est.textContent=t;est.style.color=c;}
-if(rg){rg.addEventListener('input',sim);sim();}
+/* Busca tu ramo: lee los programas que ya trae la app (data.js). Se arma
+   recién al escribir, cuando data.js ya cargó. */
+/*CAT*/
+function armarCatalogo(){
+  const out=[];
+  // Son const de data.js: se ven por su nombre, no como window.X. Sin eval (CSP).
+  const SIG=typeof SIGLAS_UC!=='undefined'?SIGLAS_UC:null,CUR=typeof CURSOS_UC!=='undefined'?CURSOS_UC:null,PRE=typeof PRESETS_POR_TENANT!=='undefined'?PRESETS_POR_TENANT:null;
+  const evalsDe=def=>{const ev=Array.isArray(def)?def:(def&&def.evals);return Array.isArray(ev)&&ev.length?ev.filter(e=>Array.isArray(e)&&typeof e[1]==='number').map(([n,p,x])=>[n,p,(x&&x.slots)||1]):null;};
+  const reglasDe=def=>{if(!def||Array.isArray(def))return [];const r=[];
+    if(def.grupos&&def.grupos.length)r.push('Mínimos para aprobar');
+    if(def.reprobarPorCantidad&&def.reprobarPorCantidad.length)r.push('Reprobación por cantidad');
+    if(def.ausenciasJustificadas)r.push('Ausencias justificadas');
+    if(def.bonus)r.push('Décimas extra');
+    if(def.recuperativo)r.push('Recuperativo');
+    if(def.formulasCondicionales&&def.formulasCondicionales.length)r.push('Ponderación condicional');
+    if(def.limiteAusencias)r.push('Límite de ausencias');
+    return r;};
+  const siglaPorNombre={};
+  if(SIG)Object.values(SIG).forEach(m=>Object.entries(m||{}).forEach(([n,s])=>{if(!siglaPorNombre[n])siglaPorNombre[n]=s;}));
+  if(CUR)CUR.forEach(([s,n])=>{if(!siglaPorNombre[n])siglaPorNombre[n]=s;});
+  if(PRE)Object.entries(PRE).forEach(([t,ps])=>Object.entries(ps||{}).forEach(([n,def])=>{
+    const e=evalsDe(def);if(!e)return;
+    out.push({u:t,n,s:t==='uc'?(siglaPorNombre[n]||''):'',e,r:reglasDe(def),seccion:!!(def&&def.coordinado===false)});
+  }));
+  return out;
+}
+/*FIN-CAT*/
+let cat=null;
+const catalogo=()=>cat||(cat=window.__LP_CATALOGO||armarCatalogo());
+const sinTilde=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const COLOR_U={uc:['#173F8A','#FEC60D','UC'],fen:['#004B93','#fff','FEN'],uai:['#1D1E20','#fff','UAI'],uandes:['#E00034','#fff','UA'],udd:['#005293','#fff','UDD'],uach:['#4f5562','#fff','UACh']};
+const NOMBRE_U={uc:'UC',fen:'FEN UChile',uai:'UAI',uandes:'UAndes',udd:'UDD',uach:'UACh'};
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=document.getElementById('lp-q'),sug=document.getElementById('lp-sug'),rf=document.getElementById('lp-rficha');
+let hallados=[],marcado=0,buscado=false;
+function buscar(){
+  const t=sinTilde(q.value.trim());
+  if(t.length<2){hallados=[];sug.innerHTML='';q.removeAttribute('aria-activedescendant');return;}
+  const pts=c=>{const s=sinTilde(c.s),n=sinTilde(c.n);return s===t?0:s.startsWith(t)?1:n.startsWith(t)?2:n.includes(t)?3:s.includes(t)?4:9;};
+  hallados=catalogo().map(c=>[pts(c),c]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.localeCompare(b[1].n)).slice(0,5).map(x=>x[1]);
+  marcado=0;
+  sug.innerHTML=hallados.length?hallados.map((c,i)=>{const k=COLOR_U[c.u]||['var(--lp-teal)','#fff',c.u.toUpperCase()];
+    return '<button type="button" role="option" id="lp-op-'+i+'" aria-selected="'+(i===0)+'" data-i="'+i+'" style="--u:'+k[0]+';--u-t:'+k[1]+'"><i>'+escH(k[2])+'</i><span><b>'+escH(c.n)+'</b><small>'+escH((c.s?c.s+' · ':'')+(NOMBRE_U[c.u]||c.u.toUpperCase()))+'</small></span></button>';}).join('')
+    :'<p class="lp-nota">No lo tenemos con programa todavía. En la app lo agregas igual y tus compañeros completan las ponderaciones.</p>';
+  if(hallados.length)q.setAttribute('aria-activedescendant','lp-op-0');
+  if(!buscado){buscado=true;try{if(typeof track==='function')track('landing_busca');}catch(e){}}
+}
+function mostrar(c){
+  const k=COLOR_U[c.u]||['var(--lp-teal)','#fff',c.u.toUpperCase()],tot=c.e.reduce((a,e)=>a+e[1],0)||100;
+  rf.innerHTML='<div class="lp-rcab" style="--u:'+k[0]+';--u-t:'+k[1]+'"><i>'+escH(k[2])+'</i><div><h3>'+escH(c.n)+'</h3><small>'+escH((c.s?c.s+' · ':'')+'Programa oficial · '+(NOMBRE_U[c.u]||c.u.toUpperCase()))+'</small></div></div>'
+    +c.e.slice(0,7).map(([n,p,sl],i)=>'<div class="lp-reval" style="--i:'+i+';--p:'+Math.max(2,p/tot*100).toFixed(1)+'%"><span>'+escH(n)+(sl>1?' <em>· '+sl+' notas</em>':'')+'</span><b>'+String(p).replace('.',',')+'%</b><i></i></div>').join('')
+    +(c.e.length>7?'<p class="lp-nota">Y '+(c.e.length-7)+' evaluaciones más.</p>':'')
+    +(c.r.length?'<div class="lp-rreglas">'+c.r.map(r=>'<span>'+escH(r)+'</span>').join('')+'</div>':'')
+    +'<p class="lp-rpie">'+(c.seccion?'Ramo no coordinado: en la app eliges tu sección y te llega el programa de tu profe. ':'')+'Al agregarlo en la app, queda listo para anotar tus notas.</p>';
+}
+function marcar(i){
+  const bs=[...sug.querySelectorAll('button')];if(!bs.length)return;
+  marcado=(i+bs.length)%bs.length;bs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===marcado)));
+  q.setAttribute('aria-activedescendant','lp-op-'+marcado);
+}
+if(q){
+  q.addEventListener('input',buscar);
+  q.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();marcar(marcado+1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();marcar(marcado-1);}
+    else if(e.key==='Enter'&&hallados[marcado]){e.preventDefault();mostrar(hallados[marcado]);}
+  });
+  sug.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){marcar(+b.dataset.i);mostrar(hallados[+b.dataset.i]);}});
+  lp.querySelectorAll('[data-lp-q]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.lpQ;buscar();if(hallados[0])mostrar(hallados[0]);}));
+}
+
+/* En vivo: el muro y el gráfico salen de landing_en_vivo(), solo agregados.
+   Si la RPC no existe o no trae nada, la sección no aparece. */
+async function enVivo(){
+  const cli=typeof supabaseClient!=='undefined'?supabaseClient:null;if(!cli)return;
+  let d=null;
+  try{const r=await cli.rpc('landing_en_vivo');if(!r.error)d=r.data;}catch(e){}
+  const hist=d&&d.hist&&typeof d.hist==='object'?d.hist:null;
+  const total=hist?Object.values(hist).reduce((a,b)=>a+(+b||0),0):0;
+  if(total<500)return;
+  const sec=document.getElementById('lp-s-vivo');sec.hidden=false;
+  document.getElementById('lp-comun').textContent=d.comun?coma(+d.comun):'—';
+  document.getElementById('lp-aprueban').textContent=d.aprueban!=null?d.aprueban+'%':'—';
+  const vals=[];for(let i=10;i<=70;i++)vals.push(+(hist[(i/10).toFixed(1)]||0));
+  const max=Math.max(...vals)||1;
+  document.getElementById('lp-barras').innerHTML=vals.map((v,i)=>{const n=1+i/10,cl=n<4?'lp-rojo':n<4.5?'lp-medio':'lp-verde';
+    return '<i class="'+cl+'" style="--i:'+i+';--h:'+(v/max*100).toFixed(1)+'%"></i>';}).join('');
+  const nombres={};catalogo().forEach(c=>{if(c.s&&!nombres[c.s])nombres[c.s]=c.n;});
+  const fin=Date.parse(d.actualizado_at||'')||Date.now(),ini=Date.parse(d.desde||'')||fin-6e5;
+  const ms=(Array.isArray(d.momentos)?d.momentos:[]).filter(m=>m&&/^[A-Z]{2,4}\d{3,4}[A-Z]?$/.test(m.sigla)&&m.nuevas>0).slice(0,8)
+    .map(m=>({...m,t:ini+Math.random()*(fin-ini)})).sort((a,b)=>a.t-b.t);
+  const muro=document.getElementById('lp-muro');
+  if(!ms.length){muro.innerHTML='<li class="lp-glass"><div>Ahora está tranquilo.<small>Las notas nuevas aparecen acá cada 10 minutos.</small></div></li>';return;}
+  const hace=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'hace '+m+' min':'hace más de una hora';};
+  const linea=m=>{const r=nombres[m.sigla]?nombres[m.sigla]+' ('+m.sigla+')':m.sigla;
+    if(m.sietes>0)return ['7,0',m.sietes>1?m.sietes+' notas 7,0 en '+r:'Alguien sacó un 7,0 en '+r,'lp-verde'];
+    if(m.promedio!=null)return [coma(+m.promedio),m.nuevas+' notas nuevas en '+r+', con promedio '+coma(+m.promedio),+m.promedio<4?'lp-rojo':+m.promedio<4.5?'lp-medio':'lp-verde'];
+    return ['+'+m.nuevas,(m.nuevas>1?m.nuevas+' notas nuevas en ':'Una nota nueva en ')+r,''];};
+  muro.innerHTML='';let k=0;
+  const sigue=()=>{if(!activa||k>=ms.length)return;const m=ms[k++],[ic,tx,cl]=linea(m),li=document.createElement('li');
+    li.className='lp-glass';li.innerHTML='<i class="'+cl+'">'+escH(ic)+'</i><div>'+escH(tx)+'<small>'+hace(m.t)+'</small></div>';
+    muro.insertBefore(li,muro.firstChild);if(muro.children.length>5)muro.lastChild.remove();
+    if(k<ms.length)setTimeout(sigue,reduce?0:1800+Math.random()*2400);};
+  sigue();
+}
+if(document.readyState==='complete')enVivo();else window.addEventListener('load',enVivo);
 
 /* Amigos: ventanas libres a la vez (horarios de ejemplo) */
 const MOD=['8:20','9:40','11:00','12:20','14:50','16:10'],DIAS=['Lun','Mar','Mié','Jue','Vie'];
