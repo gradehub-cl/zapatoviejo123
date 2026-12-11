@@ -7775,9 +7775,9 @@ html.landing,html.landing body{overflow:hidden}
 @keyframes lp-respira{50%{transform:scale(1.18);opacity:.55}}
 #landing .lp-ficha{width:min(100%,380px);padding:20px;display:flex;flex-direction:column;gap:12px}
 #landing .lp-ficha small{color:var(--lp-ink3);font-size:13px}
-#landing .lp-prom{display:flex;align-items:center;gap:14px}
-#landing .lp-prom b{font-size:58px;line-height:1;font-weight:850;letter-spacing:-.03em;color:var(--lp-ok)}
-#landing .lp-pill{padding:8px 12px;border-radius:12px;font-size:13px;font-weight:650;background:var(--lp-glass2)}
+#landing .lp-prom{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+#landing .lp-prom b{flex:none;font-size:58px;line-height:1;font-weight:850;letter-spacing:-.03em;color:var(--lp-ok)}
+#landing .lp-pill{flex:1 1 160px;min-width:0;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:650;background:var(--lp-glass2)}
 #landing .lp-fila{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding-top:8px;border-top:1px solid var(--lp-line)}
 #landing .lp-fila em{font-style:normal;color:var(--lp-ink3)}
 #landing .lp-barra{height:6px;border-radius:3px;background:var(--lp-line);overflow:hidden}
