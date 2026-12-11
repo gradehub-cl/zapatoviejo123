@@ -7634,6 +7634,41 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-revision select{min-height:44px;}
 .programas-pestanas{display:flex;gap:8px;margin-bottom:16px;}.programas-pestanas button[aria-selected=true]{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);}.programa-pdf-revision{padding:16px 0;border-bottom:1px solid var(--border);}.programa-pdf-revision p{font-size:.875rem;line-height:1.5;color:var(--fg2);}.programa-pdf-revision label{margin:12px 0;}.programa-pdf-acciones{display:flex;flex-wrap:wrap;gap:8px;}
 
+/* ─── Invitación a la app desde la web (invitacion-app-web.js) ─────────────
+   Una sola vez por cuenta, en un teléfono o una tablet. Una acción principal:
+   el badge oficial de la tienda, sin modificar (HIG: Onboarding; guías de
+   marca de Apple y Google). «Seguir en la web» es la salida, sin competir. */
+.inv-app{display:flex;flex-direction:column;align-items:center;max-width:440px;margin:0 auto;padding:12px 0 calc(28px + env(safe-area-inset-bottom));text-align:center;}
+.inv-app-vista{width:100%;margin-bottom:20px;padding:12px 0 10px;border:1px solid var(--border);border-radius:16px;background:var(--primary-light);box-shadow:var(--shadow);}
+.inv-app-vista-k{display:block;margin:0 16px 8px;text-align:left;font-size:.75rem;font-weight:650;color:var(--fg2);}
+.inv-app-vista ul{display:flex;justify-content:space-around;list-style:none;margin:0;padding:0 8px;}
+.inv-app-vista li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+.inv-app-vista .amigo-avatar{width:44px;height:44px;font-size:1rem;}
+.inv-app-vista .historia-nombre{font-weight:600;color:var(--fg);}
+.inv-app-vista small{font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.inv-app-k{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);}
+.inv-app h2{margin:6px 0 8px;font-size:1.625rem;line-height:1.15;font-weight:750;letter-spacing:-.02em;color:var(--fg);}
+.inv-app-texto{margin:0 0 18px;max-width:34ch;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.inv-app-lista{width:100%;list-style:none;margin:24px 0 4px;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:left;}
+.inv-app-lista li{display:flex;align-items:center;gap:12px;padding:12px 14px;}
+.inv-app-lista li+li{border-top:1px solid var(--border);}
+.inv-app-lista strong{display:block;font-size:.9375rem;font-weight:600;color:var(--fg);}
+.inv-app-lista small{display:block;margin-top:1px;font-size:.8125rem;line-height:1.35;color:var(--fg2);}
+.inv-app-ic{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--primary-light);color:var(--primary);}
+.inv-app-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.inv-app-badge{display:inline-flex;border-radius:9px;transition:transform var(--motion-press) var(--ease-out);}
+.inv-app-badge img{display:block;height:52px;width:auto;}
+.inv-app-badge:active{transform:scale(.97);}
+.inv-app-badge:focus-visible,.inv-app-seguir:focus-visible{outline:3px solid var(--primary);outline-offset:3px;}
+.inv-app-seguir{min-height:44px;margin-top:8px;padding:0 16px;border:0;border-radius:10px;background:none;font:inherit;font-size:.9375rem;font-weight:600;color:var(--primary);cursor:pointer;}
+@media (prefers-reduced-motion:no-preference){
+  .inv-app>*{animation:inv-app-entra var(--motion-screen) var(--ease-out) both;}
+  .inv-app>:nth-child(n+2){animation-delay:40ms;}
+  .inv-app>:nth-child(n+5){animation-delay:80ms;}
+}
+@keyframes inv-app-entra{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.inv-app-badge{transition:none;}}
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
@@ -8252,3 +8287,4 @@ button.amigos-cifra:active{opacity:.55;}
    misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
 .app-nativa input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
 .app-nativa input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
+

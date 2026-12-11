@@ -44,6 +44,16 @@ create index if not exists curso_notas_ramo_idx
 
 alter table public.curso_notas enable row level security;
 
+-- Tipo de cuenta en su propia columna (2026-12-11). Saber si alguien es
+-- profesor con `data->>'tipoCuenta'` obliga a descomprimir su JSON entero
+-- (~14 KB promedio), y curso_posicion lo hacía con cada compañero del curso en
+-- cada llamada: era el segundo mayor gasto de la base. La columna se calcula
+-- sola desde `data` al escribir, así que no hay que mantenerla ni migrar nada;
+-- `data` sigue siendo la fuente. Reaplicable: `if not exists`.
+alter table public.user_ramos
+  add column if not exists dato_tipo_cuenta text
+  generated always as (data->>'tipoCuenta') stored;
+
 -- Nadie lee esta tabla desde el cliente. Las dos funciones de abajo son la
 -- única puerta, y ninguna devuelve una nota que no sea la de quien pregunta.
 revoke all on public.curso_notas from anon, authenticated;
@@ -69,7 +79,7 @@ begin
     raise exception 'hay que haber iniciado sesión';
   end if;
   if exists (select 1 from public.user_ramos ur
-             where ur.user_id = uid and ur.data->>'tipoCuenta' = 'profesor') then
+             where ur.user_id = uid and ur.dato_tipo_cuenta = 'profesor') then
     return;   -- una cuenta solo profesor no vuelve a publicar promedios
   end if;
   if v_sigla is null or v_tenant is null then
@@ -134,7 +144,7 @@ declare
 begin
   if uid is null or v_sigla is null or v_tenant is null or exists (
     select 1 from public.user_ramos ur
-    where ur.user_id = uid and ur.data->>'tipoCuenta' = 'profesor') then
+    where ur.user_id = uid and ur.dato_tipo_cuenta = 'profesor') then
     return;
   end if;
 
@@ -146,8 +156,8 @@ begin
   end if;
 
   -- El total y cuántos quedan en su nota o bajo ella salen de una sola pasada
-  -- (2026-11-26): saber si un compañero es cuenta de profesor obliga a
-  -- descomprimir su JSON completo, y con dos consultas se abría dos veces.
+  -- (2026-11-26). Si un compañero es profesor se lee de `dato_tipo_cuenta`, sin
+  -- abrir su JSON (2026-12-11).
   -- `<=` incluye a quien pregunta: por eso se le resta uno.
   select count(*), count(*) filter (where promedio <= mi) - 1
     into n, debajo_o_igual
@@ -155,7 +165,7 @@ begin
     where tenant = v_tenant and ramo_sigla = v_sigla
       and updated_at > now() - interval '30 days'
       and not exists (select 1 from public.user_ramos ur
-                      where ur.user_id = curso_notas.user_id and ur.data->>'tipoCuenta' = 'profesor');
+                      where ur.user_id = curso_notas.user_id and ur.dato_tipo_cuenta = 'profesor');
 
   -- Cinco contándose a sí mismo: cuatro compañeros no alcanzan para que el
   -- agregado sea anónimo.

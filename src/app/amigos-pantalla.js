@@ -293,6 +293,7 @@ function historiasAmigosHTML(amigos,ahora){
 }
 function pintarAmigos(){
   const caja=typeof document!=='undefined'&&document.getElementById('amigos-body');if(!caja)return;
+  if(typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible()){pintarInvitacionAppWeb(caja);return;}
   if(!amigosVisible()){caja.innerHTML='<p class="amigos-vacio-texto">Inicia sesión para agregar amigos.</p>';return;}
   const e=amigosEstadoCache||{};
   if(!e.username){pintarElegirUsername(caja);return;}
