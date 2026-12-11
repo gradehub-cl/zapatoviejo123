@@ -354,7 +354,7 @@ function laminasWrapped(laminas){
     const filas=(l.serie||[]).slice(0,8),resto=(l.serie||[]).length-filas.length;
     // Al reverso la mejor nota se marca en su renglón: el número ya está al frente.
     const iMejor=filas.reduce((m,n,k)=>m<0||n.valor>filas[m].valor?k:m,-1);
-    return `<li><button type="button" class="hoja-lamina${l.estrella?' brillante':''}" aria-pressed="false" style="--color:${colorLaminaWrapped(l.color)}"><span class="giro">
+    return `<li style="--k:${i}"><button type="button" class="hoja-lamina${l.estrella?' brillante':''}" aria-pressed="false" style="--color:${colorLaminaWrapped(l.color)}"><span class="giro">
     <span class="cara frente"><span class="cabeza"><small class="num">Nº ${i+1} de ${laminas.length}</small><span class="mono" aria-hidden="true">${inicialesLaminaWrapped(l.nombre)}</span></span>
       <b class="ramo">${l.nombre}</b>${sello?`<span class="estrella">${sello}</span>`:''}
       ${l.aprobado?`<span class="nota-fila"><span class="nota">${l.nota}</span><span class="rotulo">Nota final</span></span>`:''}

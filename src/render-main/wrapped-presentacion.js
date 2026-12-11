@@ -30,7 +30,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // cuándo se anotó). Si además es la mejor, la cuenta la goma y no se repite.
   const primeraEsMejor=!!(d.primera&&d.mejor&&d.primera.valor===d.mejor.valor&&d.primera.ramo===d.mejor.ramo&&d.primera.nombre===d.mejor.evaluacion);
   const conPrimera=app&&muestra&&d.primera&&!primeraEsMejor;
-  if(conPrimera)s.push({prep:{texto:'¿Te acuerdas de cómo partió todo?',obj:'sacapuntas'},
+  if(conPrimera)s.push({prep:{texto:'¿Te acuerdas de cómo partió todo?',obj:'lapiz'},
     k:'Tu primera nota fue un',heroe:pruebaWrapped(cifraWrapped(fmt(d.primera.valor),1),esc(d.primera.nombre),esc(d.primera.ramo)),
     sub:`Fue el ${esc(d.primera.fecha)}. Después anotaste ${d.nNotas-1} más.`});
   // Para no alargarlo: la cuenta de notas ya la dice la primera nota, y de la
@@ -41,7 +41,8 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
     viz:grillaWrapped(d.nNotas)});
   if(d.semana&&!(app&&muestra&&d.remontada))s.push({forma:'objeto',prep:{texto:'Busca una semana apretada en tu calendario.',obj:'calendario'},
     k:`Semana del ${esc(d.semana.texto)}`,viz:semanaWrapped(d.semana.dias),titulo:`<b>${d.semana.k}</b> evaluaciones en siete días.`});
-  if(muestra&&d.remontada)s.push({prep:{texto:'Este ramo tuvo una vuelta.',obj:'escuadra'},
+  // El sacapuntas da vueltas: va con el ramo que dio la vuelta (Lucas, 2026-12-11).
+  if(muestra&&d.remontada)s.push({prep:{texto:`${esc(d.remontada.r.nombre)} dio una vuelta.`,obj:'sacapuntas'},
     k:`En ${esc(d.remontada.mes)}, ${esc(d.remontada.r.nombre)} iba en ${fmtPromedio(d.remontada.minimo)}.`,antes:true,
     heroe:curvaWrapped(d.remontada.serie.slice(1),d.remontada.iMinimo-1,d.remontada.final),
     titulo:`Lo cerraste con ${hojaMarca(fmtPromedio(d.remontada.final))}.`,musica:'revela',
