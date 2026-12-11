@@ -399,7 +399,7 @@ export const HERRAMIENTAS = [
           required: ['evaluacion', 'valor'],
           properties: {
             evaluacion: { type: 'string', description: 'Nombre de la evaluación tal como está en el ramo' },
-            valor: { type: 'number', minimum: 1, maximum: 7, description: 'Nota de 1,0 a 7,0' },
+            valor: { type: 'number', minimum: 1, maximum: 7, description: 'Nota de 1,0 a 7,0, con todos los decimales que trae la fuente (6,79, no 6,8). No la redondees: la app redondea solo la nota final, y redondear cada nota la corre.' },
             casilla: { type: 'integer', minimum: 1, maximum: 100, description: 'Número de casilla entregado por ver_ramo, contando desde 1. Indícalo si la evaluación tiene varias casillas.' },
           },
         },

@@ -73,6 +73,34 @@ async function main(){
   const errorSesion=eventos.find(e=>e.evento==='app_boot_error');
   chk('registra aparte el fallo al comprobar sesión',!!errorSesion&&errorSesion.params.fase==='obtener_sesion');
 
+  console.log('\n=== Script de otro deploy (#1578) ===');
+  chk('un nombre que falta parece versión mezclada',vm.runInContext(`pareceVersionMezclada(new ReferenceError("Can't find variable: renderHome"))`,ctx));
+  chk('una función que no existe parece versión mezclada',vm.runInContext(`pareceVersionMezclada(new TypeError('notaRegistradaRamo is not a function'))`,ctx));
+  chk('un error de red no vacía la caché',!vm.runInContext(`pareceVersionMezclada(new TypeError('Failed to fetch'))||pareceVersionMezclada(new TypeError('Load failed'))`,ctx));
+  chk('un error cualquiera del render tampoco',!vm.runInContext(`pareceVersionMezclada(new TypeError('Ramo Sintético no se pudo dibujar'))`,ctx));
+  ctx.navigator.onLine=false;
+  chk('sin conexión nunca vacía la caché',!vm.runInContext(`pareceVersionMezclada(new ReferenceError('x is not defined'))`,ctx));
+  delete ctx.navigator.onLine;
+  // Con sessionStorage y caché: recarga una sola vez por pestaña y versión.
+  let recargas=0;const borradas=[];const sesion={};
+  ctx.sessionStorage={getItem:k=>k in sesion?sesion[k]:null,setItem:(k,v)=>{sesion[k]=String(v);},removeItem:k=>{delete sesion[k];}};
+  ctx.caches={keys:async()=>['gradehub-abc1234'],delete:async k=>{borradas.push(k);return true;}};
+  ctx.location.reload=()=>{recargas++;};
+  vm.runInContext(`supabaseClient.auth.getSession=async()=>({data:{session:{user:{id:'usuario-prueba',email:'persona@example.com',user_metadata:{}}}}});
+    afterLogin=async()=>{throw new ReferenceError("Can't find variable: renderHome");};`,ctx);
+  await vm.runInContext('boot()',ctx);
+  chk('vacía la caché y recarga',recargas===1&&borradas.includes('gradehub-abc1234'));
+  await vm.runInContext('boot()',ctx);
+  chk('la segunda vez muestra el aviso en vez de recargar en bucle',recargas===1&&ids['screen-app-error'].classList.contains('active'));
+  vm.runInContext(`afterLogin=async()=>{throw new TypeError('Failed to fetch');};`,ctx);
+  for(const k of Object.keys(sesion))delete sesion[k];
+  await vm.runInContext('boot()',ctx);
+  chk('un error de red al abrir no recarga',recargas===1);
+  // Pasó por el reintento de app.js y después falla afterLogin: tampoco hay bucle.
+  vm.runInContext(`afterLogin=async()=>{throw new ReferenceError('x is not defined');};`,ctx);
+  for(let i=0;i<3;i++){ctx.sessionStorage.setItem('gradehub_reintento_app_js',vm.runInContext('versionDeLaApp()',ctx));await vm.runInContext('boot()',ctx);}
+  chk('tras el reintento de app.js recarga una sola vez más',recargas===2);
+
   console.log('\nPASS: '+ok+'   FAIL: '+fail);
   process.exit(fail?1:0);
 }
