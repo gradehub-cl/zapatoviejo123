@@ -33,7 +33,22 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // (`linear-gradient(var(--card),var(--card))`) que recorta el brillo del contorno.
 // 2026-11-17: la hoja de cuaderno del Wrapped vuelve con sus renglones (un patrón).
 // La pista sombra distingue el tramo bloqueado y el valor elegido: dos gradientes de datos.
-chk(`hay 27 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 27);
+// 2026-12-11: la landing suma tres de datos: la barra de avance del ramo de
+// ejemplo y la pista del simulador (rojo/al borde/verde), en sus dos motores.
+// Después suma dos de vidrio decorativo: las caras de las formas 3D y las
+// tarjetas de ejemplo del Wrapped, que imitan las de la app. Luego el
+// simulador (sus dos pistas) deja lugar a «Busca tu ramo», que suma la barra
+// del peso de cada evaluación. Las tarjetas del Wrapped pasan a ser láminas
+// como las de la app: brillo holográfico, renglones del reverso y la tira del
+// sobre (tres patrones en vez de los dos degradados de antes).
+// Después Lucas pidió un sobre real y metalizado, con diseño propio: suma el
+// aluminio del sobre y sus pliegues, el metal cepillado de las láminas comunes,
+// el foil holo y el dorado, y el reverso plateado; Estadísticas (como en la app)
+// cambia la barra de comparación por la pista rayada de «Qué mueve tu promedio».
+// Las láminas se rediseñan: el foil holo pasa a un conic-gradient (las rarezas
+// prisma y legendaria también usan conic y radial), así que baja uno.
+// El reverso deja el plateado (dos) y sigue el diseño del frente: quedan 40.
+chk(`hay 40 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 40);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 

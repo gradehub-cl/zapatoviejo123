@@ -29,7 +29,8 @@ check('la marca animada conserva la geometría y los colores del logo original',
 });
 check('registro y onboarding usan el mismo SVG, no dos copias raster antiguas',()=>{
   assert(!/data:image\/png;base64/.test(html));
-  assert.equal((html.match(/<img src="logo\.svg\?v=__ASSET_VERSION__"/g)||[]).length,2);
+  // Registro, onboarding y la barra de la landing (2026-12-11).
+  assert.equal((html.match(/<img src="logo\.svg\?v=__ASSET_VERSION__"/g)||[]).length,3);
 });
 check('el HTML y el precache piden exactamente la misma versión del icono',()=>{
   assert.match(html,/href="icon\.svg\?v=__ASSET_VERSION__"/);

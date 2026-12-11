@@ -55,7 +55,9 @@ chk('render-agenda.js no usa onclick inline', !/\bonclick\s*=/.test(agenda));
 
 console.log('\n=== Todo origen que la app usa está declarado ===');
 // Si se agrega un servicio y no se suma a la CSP, deja de funcionar en silencio.
-const origenes = [...html.matchAll(/(?:src|href)="(https:\/\/[^"/]+)/g)].map(m => m[1].replace('https://', ''));
+// Un <a href> a otro sitio es navegación, no algo que la página carga: la CSP
+// no lo gobierna (la landing enlaza a App Store y Google Play).
+const origenes = [...html.replace(/<a\s[^>]*>/g, '').matchAll(/(?:src|href)="(https:\/\/[^"/]+)/g)].map(m => m[1].replace('https://', ''));
 const supabaseUrl = (app.match(/https:\/\/([a-z0-9]+\.supabase\.co)/) || [])[1];
 [...new Set(origenes)].filter(o => o !== 'gradehub.cl').forEach(o =>
   chk(`${o} está en la CSP`, csp.includes(o)));

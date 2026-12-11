@@ -124,10 +124,1001 @@
      app tampoco hay zoom: ni pellizcando ni al tocar un campo, que acercaba la
      pantalla como una página. En la web se conserva. -->
 <script>try{if(window.Capacitor&&Capacitor.isNativePlatform()){document.documentElement.classList.add('app-nativa');const v=document.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1, user-scalable=no';}}catch(e){}</script>
+<!-- Landing (2026-12-11): quien llega a gradehub.cl por primera vez ve una
+     página que explica GradeHub antes del login. Se decide ANTES de pintar,
+     solo con lo que hay en este equipo: nunca en la app nativa ni instalada
+     como app, nunca con sesión (clave sb-…-auth-token) ni si ya entró alguna
+     vez acá (gradehub_ultimo_login), y nunca con un link especial: cualquier
+     parámetro que no sea de campaña (?amigo=, invitaciones, ?code= de OAuth) o
+     un #fragmento (recuperación de clave) va directo a lo de siempre. -->
+<script>try{(function(d){if(d.classList.contains('app-nativa'))return;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;var p=location.pathname;if(p!=='/'&&p!=='/index.html')return;if(location.hash)return;var ok=true;new URLSearchParams(location.search).forEach(function(v,k){if(!/^(utm_[a-z_]+|fbclid|gclid|igshid|ref)$/.test(k))ok=false;});if(!ok)return;var ls=window.localStorage;for(var i=0;i<ls.length;i++){var k=ls.key(i);if(/^sb-.+-auth-token$/.test(k)||k==='gradehub_ultimo_login')return;}d.classList.add('landing');})(document.documentElement);}catch(e){}</script>
 <link rel="stylesheet" href="styles.css?v=__ASSET_VERSION__"/>
 <link rel="stylesheet" href="festivos.css?v=__ASSET_VERSION__"/>
 </head>
 <body>
+<!-- LANDING: solo web, sin sesión. La muestra el script de <head> (html.landing);
+     estilos en styles.css bajo #landing. «Entrar» lleva al login de siempre. -->
+<div id="landing" aria-label="GradeHub">
+ <div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div class="lp-formas" id="lp-formas" aria-hidden="true">
+  <div class="lp-forma lp-f1"><div class="lp-cubo"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="lp-forma lp-f2"><div class="lp-logo3d" aria-hidden="true"><div class="lp-capa" style="--n:0"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div><div class="lp-capa" style="--n:1"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div><div class="lp-capa" style="--n:2"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div></div></div>
+  <div class="lp-forma lp-f3 lp-bola"><div class="lp-esfera"><div class="lp-orbita"><div class="lp-giro"><b>7,0</b><b>7,0</b></div></div></div></div>
+  <div class="lp-forma lp-f4"><div class="lp-logo3d" aria-hidden="true"><div class="lp-capa" style="--n:0"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div><div class="lp-capa" style="--n:1"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div><div class="lp-capa" style="--n:2"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div></div></div>
+ </div>
+ <header class="lp-nav"><div class="lp-glass">
+  <a class="lp-marca" href="/"><img src="logo.svg?v=__ASSET_VERSION__" alt="" width="28" height="28">GradeHub</a>
+  <nav class="lp-menu" id="lp-menu" aria-label="Secciones">
+   <div class="lp-sub">
+    <button type="button" class="lp-mlink" aria-expanded="false" aria-controls="lp-sub-fun">Qué hace<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+    <div class="lp-sublista lp-glass" id="lp-sub-fun">
+     <button type="button" data-lp-ir="lp-s-excel"><b>Cuánto necesitas para aprobar</b><span>Cada ramo con su programa, nota por nota</span></button>
+     <button type="button" data-lp-ir="lp-s-stats"><b>Estadísticas de tu semestre</b><span>Promedio, prioridades y cómo vas en tu curso</span></button>
+     <button type="button" data-lp-ir="lp-s-amigos"><b>Horarios con tus amigos</b><span>Las ventanas libres que tienen en común</span></button>
+     <button type="button" data-lp-ir="lp-s-todo"><b>Canvas, agenda y malla</b><span>Notas que llegan solas, pruebas y tu carrera</span></button>
+     <button type="button" data-lp-ir="lp-s-busca"><b>El programa de tu ramo</b><span>Búscalo y mira cómo se evalúa</span></button>
+    </div>
+   </div>
+   <button type="button" class="lp-mlink" data-lp-ir="lp-tuu">Tu universidad</button>
+   <button type="button" class="lp-mlink" data-lp-ir="lp-s-wrapped">Wrapped</button>
+   <button type="button" class="lp-mlink" data-lp-ir="lp-s-cuentas">Cómo nos financiamos</button>
+  </nav>
+  <div class="lp-der">
+   <button type="button" class="lp-hamb" id="lp-hamb" aria-expanded="false" aria-controls="lp-menu" aria-label="Menú"><i></i><i></i></button>
+   <button class="lp-btn" type="button" data-lp-entrar>Entrar</button>
+  </div>
+ </div></header>
+ <main class="lp-wrap">
+  <section class="lp-hero" id="lp-s-excel">
+   <div>
+    <h1>Sabe qué nota necesitas. Antes de la prueba.</h1>
+    <p class="lp-lead">Tus ramos llegan con el programa oficial de tu U. Anotas tus notas y GradeHub te dice cuánto te falta para aprobar.</p>
+    <div class="lp-vivo" id="lp-vivo" hidden>
+     <div class="lp-stat lp-glass"><b data-lp-cifra="cuentas" aria-label="—">—</b><span>estudiantes</span></div>
+     <div class="lp-stat lp-glass"><b data-lp-cifra="ramos" aria-label="—">—</b><span>ramos</span></div>
+     <div class="lp-stat lp-glass"><b data-lp-cifra="notas" aria-label="—">—</b><span>notas</span></div>
+    </div>
+    <div class="lp-punto" id="lp-punto" hidden>En vivo</div>
+   </div>
+   <div class="lp-escena lp-glass" id="lp-escena">
+    <div class="lp-debajo">
+     <div class="lp-ficha lp-glass">
+      <div><h3>Introducción a la Microeconomía</h3><small>MIC1505 · 40% evaluado · con programa oficial</small></div>
+      <div class="lp-prom"><b>4,9</b><span class="lp-pill">Necesitas 3,4 en lo que queda para aprobar</span></div>
+      <div class="lp-barra"><i></i></div>
+      <div class="lp-fila"><span>Solemne <em>· 30%</em></span><b style="color:var(--lp-ok)">5,5</b></div>
+      <div class="lp-fila"><span>Control 1 <em>· 10%</em></span><b style="color:var(--lp-bad)">3,2</b></div>
+      <div class="lp-fila"><span>Control 2, Tareas y Examen <em>· 60%</em></span><b style="color:var(--lp-ink3)">—</b></div>
+     </div>
+    </div>
+    <canvas class="lp-lienzo" id="lp-lienzo" role="img" aria-label="Una planilla de Excel desordenada encima de la ficha del ramo en GradeHub: al pasar el cursor se ve el ramo ordenado"></canvas>
+    <div class="lp-aro" id="lp-aro" aria-hidden="true"></div>
+    <div class="lp-pista" id="lp-pista" aria-hidden="true"><i></i><span>Pasa el cursor por tu Excel</span></div>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube lp-envivo" id="lp-s-vivo" hidden>
+   <div>
+    <h2>GradeHub, ahora mismo</h2>
+    <p class="lp-lead">Las notas que se están anotando, sin nombres. Solo de ramos con 30 estudiantes o más en GradeHub.</p>
+    <ul class="lp-muro" id="lp-muro" aria-live="polite"></ul>
+   </div>
+   <div class="lp-hist lp-glass">
+    <div class="lp-hcifras"><div><small>La nota más común</small><b id="lp-comun">—</b></div><div><small>Notas que aprueban</small><b id="lp-aprueban">—</b></div></div>
+    <div class="lp-barras" id="lp-barras" role="img" aria-label="Gráfico de todas las notas anotadas en GradeHub, de 1,0 a 7,0"></div>
+    <div class="lp-eje" aria-hidden="true"><span>1,0</span><span>4,0</span><span>7,0</span></div>
+    <p class="lp-nota">Todas las notas anotadas en GradeHub, de 1,0 a 7,0.</p>
+    <div class="lp-pulso">
+     <div class="lp-pcab"><span class="lp-pvivo">En vivo</span><b id="lp-phora">—</b><small>notas anotadas en la última hora</small></div>
+     <div class="lp-plinea" id="lp-plinea" role="img" aria-label="Cuándo se anotaron las notas de la última hora"></div>
+     <div class="lp-eje" aria-hidden="true"><span>hace 60 min</span><span>hace 30 min</span><span>ahora</span></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="lp-band lp-zd lp-sube lp-stats" id="lp-s-stats">
+   <div class="lp-stats-cab">
+    <h2>Tus estadísticas, sin hacer cuentas</h2>
+    <p class="lp-lead">Las mismas tarjetas que ves en la app: cómo va tu promedio, qué ramo lo sube o lo baja, cuánto necesitas y cómo vas frente a tu curso.</p>
+   </div>
+   <div class="lp-sgrid" role="region" aria-label="Estadísticas de un semestre de ejemplo">
+    <div class="lp-scel lp-s-tiempo">
+     <h3 class="lp-shd">Tu promedio en el tiempo</h3>
+     <div class="lp-scard">
+      <small class="lp-smeta">Semestre actual · 2026-2</small>
+      <b class="lp-sgrande">5,4</b>
+      <p class="lp-sdelta"><b>+0,05</b> con la nota de Introducción a la Programación</p>
+      <svg class="lp-sgraf" id="lp-sgraf" viewBox="0 0 320 150" role="img" aria-label="Tu promedio en el semestre: partió en 5,8, llegó a 6,1 y hoy va en 5,4">
+       <defs><linearGradient id="lp-sarea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+       <g class="lp-sejes"><text x="0" y="14">7,0</text><text x="0" y="54">6,0</text><text x="0" y="94">5,0</text><text x="0" y="134">4,0</text></g>
+       <line class="lp-sref" x1="30" x2="320" y1="130" y2="130"/>
+       <path class="lp-sarea" id="lp-sarea-p" d=""/>
+       <polyline class="lp-slinea" id="lp-slinea" pathLength="1" points=""/>
+       <circle class="lp-spunto" id="lp-spunto" r="4" cx="0" cy="0"/>
+      </svg>
+      <div class="lp-sleyenda"><span id="lp-sdesde">Marzo</span><span>- - - 4,0 · referencia</span></div>
+      <div class="lp-sseg" role="group" aria-label="Período del gráfico">
+       <button type="button" data-lp-per="semana" aria-pressed="false">Semana</button>
+       <button type="button" data-lp-per="mes" aria-pressed="false">Mes</button>
+       <button type="button" data-lp-per="semestre" aria-pressed="true">Semestre</button>
+      </div>
+      <div class="lp-speso" style="--p:84"><svg class="lp-scont" aria-hidden="true"><rect class="lp-scont-pista" pathLength="100"/><rect class="lp-scont-relleno" pathLength="100"/><rect class="lp-scont-halo" pathLength="100"/><rect class="lp-scont-punta" pathLength="100"/></svg><small>Peso evaluado</small><b>84%</b><small>Del peso evaluable de tus ramos.</small></div>
+     </div>
+    </div>
+    <div class="lp-scel lp-s-prior">
+     <h3 class="lp-shd">Tus prioridades hoy</h3>
+     <div class="lp-scard lp-slista">
+      <div class="lp-sprio" style="--rc:#f59e0b"><span class="lp-sramo"><b>Microeconomía</b><small>Vas 4,2</small></span><span class="lp-slee">En lo que te queda necesitas:</span>
+       <span class="lp-smed lp-ok" style="--n:.43"><svg viewBox="0 0 80 46" aria-hidden="true"><defs><linearGradient id="lp-smed-g" x1="0" x2="1" y1="0" y2="0"><stop class="lp-g1" offset="0"/><stop class="lp-g2" offset=".5"/><stop class="lp-g3" offset="1"/></linearGradient></defs><path class="lp-smed-pista" d="M8 40a32 32 0 0 1 64 0"/><line class="lp-smed-aguja" x1="40" y1="40" x2="40" y2="14"/></svg><b>3,6</b><small>Al alcance</small></span></div>
+      <div class="lp-sprio" style="--rc:#ef4444"><span class="lp-sramo"><b>Introducción a la Programación</b><small>Vas 4,1</small></span><span class="lp-slee">En lo que te queda necesitas:</span>
+       <span class="lp-smed lp-bad" style="--n:.75"><svg viewBox="0 0 80 46" aria-hidden="true"><path class="lp-smed-pista" d="M8 40a32 32 0 0 1 64 0"/><line class="lp-smed-aguja" x1="40" y1="40" x2="40" y2="14"/></svg><b>5,5</b><small>Exigente</small></span></div>
+     </div>
+    </div>
+    <div class="lp-scel lp-s-curso">
+     <h3 class="lp-shd">Cómo vas respecto a los demás</h3>
+     <div class="lp-scard lp-slista">
+      <div class="lp-scomp" style="--q:.82"><b>Cálculo I</b><span>Mejor que el <em>82%</em> de tu curso</span><i aria-hidden="true"></i></div>
+      <div class="lp-scomp" style="--q:.64"><b>Álgebra Lineal</b><span>Mejor que el <em>64%</em> de tu curso</span><i aria-hidden="true"></i></div>
+      <div class="lp-scomp" style="--q:.41"><b>Microeconomía</b><span>Mejor que el <em>41%</em> de tu curso</span><i aria-hidden="true"></i></div>
+      <small class="lp-spie">Con quienes tienen tu mismo ramo en GradeHub, sin nombres ni notas ajenas.</small>
+     </div>
+    </div>
+    <div class="lp-scel lp-s-mueven">
+     <h3 class="lp-shd">Qué mueve tu promedio</h3>
+     <div class="lp-scard lp-slista">
+      <div class="lp-smv" style="--d:.28"><span><b>Filosofía</b><em class="lp-mas">+0,28</em></span><i aria-hidden="true"><u></u></i></div>
+      <div class="lp-smv" style="--d:.14"><span><b>Cálculo I</b><em class="lp-mas">+0,14</em></span><i aria-hidden="true"><u></u></i></div>
+      <div class="lp-smv" style="--d:.04"><span><b>Álgebra Lineal</b><em class="lp-mas">+0,04</em></span><i aria-hidden="true"><u></u></i></div>
+      <div class="lp-smv lp-resta" style="--d:-.22"><span><b>Intro. a la Programación</b><em class="lp-menos">−0,22</em></span><i aria-hidden="true"><u></u></i></div>
+      <div class="lp-smv lp-resta" style="--d:-.24"><span><b>Microeconomía</b><em class="lp-menos">−0,24</em></span><i aria-hidden="true"><u></u></i></div>
+      <small class="lp-spie">Cuánto sube o baja cada ramo tu 5,4, según sus créditos.</small>
+     </div>
+    </div>
+    <div class="lp-scel lp-s-rango">
+     <h3 class="lp-shd">Rango del semestre</h3>
+     <div class="lp-scard">
+      <small class="lp-smeta lp-mayus">Tu promedio final puede quedar entre</small>
+      <b class="lp-srango">4,7 <span>y</span> 5,7</b>
+      <div class="lp-sescala" style="--pi:.617;--te:.783;--hoy:.733" aria-hidden="true"><span class="lp-shoy">hoy 5,4</span><i></i><u></u></div>
+      <div class="lp-sescala-n" aria-hidden="true"><span>1,0</span><span>4,0</span><span>7,0</span></div>
+      <small class="lp-spie">Si sacas entre 1,0 y 7,0 en todo lo que queda, con las reglas de cada ramo.</small>
+     </div>
+    </div>
+    <div class="lp-scel lp-s-hist">
+     <h3 class="lp-shd">Historial</h3>
+     <div class="lp-scard">
+      <div class="lp-shbar" aria-label="Promedio por semestre: 2025-1 4,9; 2025-2 5,3; 2026-1 5,1; 2026-2 5,4" role="img">
+       <span style="--v:.3"><b>4,9</b><i></i><small>25-1</small></span><span style="--v:.43"><b>5,3</b><i></i><small>25-2</small></span><span style="--v:.37"><b>5,1</b><i></i><small>26-1</small></span><span class="lp-shoy2" style="--v:.47"><b>5,4</b><i></i><small>Actual</small></span>
+      </div>
+      <div class="lp-sppa"><span>PPA estimado</span><b>5,2</b></div>
+     </div>
+    </div>
+   </div>
+   <p class="lp-nota lp-snota">Un semestre de ejemplo.</p>
+  </section>
+
+  <section class="lp-band lp-sube lp-amigos" id="lp-s-amigos">
+   <div>
+    <h2>Encuentra tu ventana con tus amigos</h2>
+    <p class="lp-lead">Mira quién está en clase ahora, qué ramos comparten y cuándo están libres a la vez. Tus notas no se comparten, salvo que los dos quieran.</p>
+    <div class="lp-chips" role="group" aria-label="Elige un amigo">
+     <button class="lp-chip" type="button" aria-pressed="true" data-lp-amigo="0" style="--lp-c:#7c5cff"><i>S</i>Sofi</button>
+     <button class="lp-chip" type="button" aria-pressed="false" data-lp-amigo="1" style="--lp-c:#0d7a6b"><i>T</i>Tomás</button>
+     <button class="lp-chip" type="button" aria-pressed="false" data-lp-amigo="2" style="--lp-c:#c2410c"><i>C</i>Cata</button>
+    </div>
+    <div class="lp-ahora" id="lp-ahora"></div>
+   </div>
+   <div class="lp-semana lp-glass">
+    <div class="lp-grilla" id="lp-grilla" aria-hidden="true"></div>
+    <div class="lp-leyenda"><span><i style="background:var(--lp-teal)"></i>Tus clases</span><span><i style="border:2px dashed var(--lp-violet)"></i>Las de tu amigo</span><span><i style="background:var(--lp-violet)"></i>Ramo juntos</span><span><i style="box-shadow:inset 0 0 0 2px var(--lp-mid)"></i>Libres a la vez</span></div>
+    <div class="lp-resumen" id="lp-resumen" aria-live="polite"></div>
+   </div>
+  </section>
+
+  <section class="lp-band lp-zd lp-sube" id="lp-s-todo">
+   <h2>Lo que un Excel no hace</h2>
+   <div class="lp-bento">
+    <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>El programa oficial ya está cargado</h3><p>Ponderaciones, eximición y reglas de cada ramo, sacadas del programa de tu U.</p></article>
+    <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c1-4 9-4 10 0M11 20c1-4 9-4 10 0"/></svg><h3>Tus compañeros completan lo que falta</h3><p>Si tu ramo no tiene programa, te sugerimos las ponderaciones de tu sección. Con tres que coinciden, quedan confirmadas.</p><div class="lp-cons" aria-hidden="true"><i>1</i><i>2</i><i>3</i></div></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><h3>Notas desde Canvas</h3><p>Llegan solas; tú las revisas.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg><h3>Programa en PDF</h3><p>Súbelo y lo leemos por ti.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Agenda de pruebas</h3><p>Todo el semestre en un calendario.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3>Malla y horario</h3><p>Tu carrera y tu próximo semestre.</p></article>
+    <article class="lp-tarj lp-glass lp-total"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg><h3>En la web, el iPhone y Android</h3><p>Se sincroniza solo. En el iPhone, tu promedio también vive en un widget, y al cerrar el semestre te espera tu Wrapped.</p></article>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube lp-tuu" id="lp-tuu">
+   <div>
+    <h2 id="lp-tuu-titulo">Hecho para tu U</h2>
+    <p class="lp-lead">Con su vocabulario, sus mallas y sus programas. Elige la tuya.</p>
+    <div class="lp-us" role="group" aria-label="Elige tu universidad">
+     <button type="button" class="lp-u" data-lp-u="uc" aria-pressed="false" style="--u:#173F8A;--u-t:#FEC60D"><i>UC</i>UC</button>
+     <button type="button" class="lp-u" data-lp-u="uch" aria-pressed="false" style="--u:#004B93;--u-t:#fff"><i>UCH</i>UChile y FEN</button>
+     <button type="button" class="lp-u" data-lp-u="uai" aria-pressed="false" style="--u:#1D1E20;--u-t:#fff"><i>UAI</i>UAI</button>
+     <button type="button" class="lp-u" data-lp-u="uandes" aria-pressed="false" style="--u:#E00034;--u-t:#fff"><i>UA</i>UAndes</button>
+     <button type="button" class="lp-u" data-lp-u="udd" aria-pressed="false" style="--u:#005293;--u-t:#fff"><i>UDD</i>UDD</button>
+    </div>
+    <div class="lp-buscador lp-glass lp-ubusca">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+     <input id="lp-uq" type="search" autocomplete="off" spellcheck="false" placeholder="¿Otra? Busca tu universidad" aria-label="Buscar otra universidad" aria-controls="lp-ures">
+    </div>
+    <div class="lp-us lp-ures" id="lp-ures" role="group" aria-label="Universidades encontradas"></div>
+   </div>
+   <div class="lp-uficha lp-glass" id="lp-uficha" aria-live="polite">
+    <div class="lp-mono" id="lp-mono" aria-hidden="true">?</div>
+    <ul id="lp-hechos"><li>Tu malla, con los ramos de tu carrera</li><li>Los programas oficiales de tus ramos</li><li>Las palabras que se usan en tu U</li></ul>
+   </div>
+  </section>
+
+  <section class="lp-band lp-zd lp-sube lp-busca" id="lp-s-busca">
+   <div>
+    <h2>Busca tu ramo</h2>
+    <p class="lp-lead">Escribe la sigla o el nombre. Si tiene programa oficial, así llega a tu GradeHub.</p>
+    <div class="lp-buscador lp-glass">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+     <input id="lp-q" type="search" autocomplete="off" spellcheck="false" placeholder="MAT1610, Microeconomía…" aria-label="Sigla o nombre del ramo" aria-controls="lp-sug" aria-autocomplete="list">
+    </div>
+    <div class="lp-sug" id="lp-sug" role="listbox" aria-label="Ramos encontrados"></div>
+    <div class="lp-ej" id="lp-ej"><span>Prueba con</span><button type="button" data-lp-q="MAT1610">MAT1610</button><button type="button" data-lp-q="Microeconomía">Microeconomía</button><button type="button" data-lp-q="Álgebra">Álgebra</button></div>
+   </div>
+   <div class="lp-rficha lp-glass" id="lp-rficha" aria-live="polite">
+    <div class="lp-rvacio"><b>Tu ramo, armado con su programa</b><span>Evaluaciones, ponderaciones y reglas, sacadas del programa oficial de tu U.</span></div>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube lp-wr" id="lp-s-wrapped">
+   <div>
+    <h2>Y al cerrar el semestre, tu Wrapped</h2>
+    <p class="lp-lead">Tu semestre en láminas para coleccionar y compartir. Rasga el sobre: cada uno trae cinco al azar. Hay holo y doradas, y unas pocas que casi nunca salen.</p>
+    <p class="lp-probs">Común 55% · Holo 28% · Dorada 13% · <b>Prisma 3,5%</b> · <b>Legendaria 0,5%</b></p>
+    <p class="lp-nota">Láminas de ejemplo. El Wrapped está en la app.</p>
+   </div>
+   <div class="lp-album" id="lp-album">
+    <div class="lp-cromos" id="lp-cromos" aria-hidden="true"></div>
+    <p class="lp-aviso-r" id="lp-aviso-r" role="status"></p>
+    <button type="button" class="lp-sobre" id="lp-sobre" aria-label="Rasgar el sobre de ejemplo: trae 5 láminas al azar">
+     <span class="lp-tira" aria-hidden="true"><span>Rasga aquí →</span></span>
+     <span class="lp-boca" aria-hidden="true"></span><span class="lp-labio" aria-hidden="true"></span>
+     <span class="lp-cuerpo" aria-hidden="true">
+      <span class="lp-ed">Edición 2026-2</span>
+      <span class="lp-marca2">GradeHub</span>
+      <span class="lp-wtit">Wrapped</span>
+      <span class="lp-sello3">5 láminas<br>al azar</span>
+      <span class="lp-raro">Puede traer una legendaria</span>
+     </span>
+     <span class="lp-bulto" aria-hidden="true"><i></i></span>
+     <span class="lp-brillo" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="lp-otro-sobre" id="lp-otro" hidden>Abrir otro sobre</button>
+    <div class="lp-tacho" id="lp-tacho" aria-hidden="true"><svg viewBox="0 0 100 124"><defs><pattern id="lp-malla" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e4e7eb"/><rect x="1.2" y="1.2" width="3.6" height="3.6" rx="1.1" fill="#7d8591"/></pattern><linearGradient id="lp-tluz" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".75" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient></defs><ellipse cx="50" cy="16" rx="42" ry="9" fill="#4b525d"/><g class="lp-lleno"><path d="M22 18l6-9 9 2 3 8z" fill="#f4f1ea"/><path d="M38 17l5-10 11-1 5 9-6 5z" fill="#fff"/><path d="M57 17l7-8 10 3 1 7z" fill="#ece8df"/><path d="M30 11l4 4M47 9l2 8M65 12l3 5" stroke="#b9b3a6" stroke-width="1.2"/></g><path d="M8 16l7 92q35 12 70 0l7-92q-42 18-84 0z" fill="url(#lp-malla)"/><path d="M8 16l7 92q35 12 70 0l7-92q-42 18-84 0z" fill="url(#lp-tluz)"/><path d="M14.4 100q35.6 12 71.2 0l-.6 8q-35 12-70 0z" fill="#c3c8cf"/><ellipse cx="50" cy="16" rx="42" ry="9" fill="none" stroke="#d3d7dc" stroke-width="3"/><path d="M8 16q42 18 84 0" fill="none" stroke="#f5f6f8" stroke-width="3.4"/></svg></div>
+    <div class="lp-mano lp-mano-atras" id="lp-mano" aria-hidden="true"><svg viewBox="0 0 200 300"><path d="M62 0h84v96c0 12-18 18-42 18s-42-6-42-18z" fill="#0d7a6b"/><path d="M62 0h18v108c-11-3-18-7-18-12z" fill="#fff" fill-opacity=".1"/><g fill="#eab590" stroke="#c48a66" stroke-width="2.4"><rect x="76" y="196" width="19" height="100" rx="9.5"/><rect x="96" y="200" width="19" height="100" rx="9.5"/><rect x="116" y="198" width="19" height="100" rx="9.5"/><rect x="134" y="192" width="17" height="96" rx="8.5"/></g><path d="M70 110c-8 30-6 70 4 104 6 18 58 22 68 0 10-28 10-74 2-104z" fill="#f0c19c" stroke="#c48a66" stroke-width="2.4"/><path d="M84 204q8 6 16 0M104 206q8 6 16 0M124 202q7 5 14 0" fill="none" stroke="#c48a66" stroke-width="2" stroke-linecap="round"/><path d="M96 130q10 30 4 62" fill="none" stroke="#e2a984" stroke-width="2" stroke-linecap="round" opacity=".7"/><rect x="58" y="88" width="92" height="28" rx="13" fill="#095c51"/></svg></div>
+    <div class="lp-mano lp-mano-pulgar" id="lp-pulgar" aria-hidden="true"><svg viewBox="0 0 200 300"><path d="M74 146c-18 22-12 74 14 116 9 15 27 23 33 12 5-10-6-22-13-38-10-22-12-50-8-78z" fill="#edb994" stroke="#c48a66" stroke-width="2.4"/><ellipse cx="110" cy="270" rx="7" ry="9.5" transform="rotate(-28 110 270)" fill="#f8dccb" stroke="#d9a688" stroke-width="1.4"/><path d="M84 180q6 10 6 22" fill="none" stroke="#d29c79" stroke-width="2" stroke-linecap="round"/></svg></div>
+   </div>
+  </section>
+
+  <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
+       también el --lp-pct de «Entrado» (ingresos ÷ gastos). -->
+  <section class="lp-band lp-centro lp-sube lp-cuentas" id="lp-s-cuentas">
+   <h2>Gratis. De verdad.</h2>
+   <p class="lp-lead">No te cobramos nada. Así van hoy las cuentas de GradeHub.</p>
+   <div class="lp-libro lp-glass">
+    <div class="lp-rcab">
+     <small id="lp-rcuando">Balance de GradeHub · hoy</small>
+     <b class="lp-rbal" id="lp-rbal">−$389.778</b>
+     <p class="lp-rsub"><span class="lp-menos" id="lp-rpuesto">−$394.778 en gastos</span><span class="lp-mas" id="lp-rentrado">+$5.000 en ingresos</span></p>
+    </div>
+    <svg class="lp-rgraf" id="lp-rgraf" viewBox="0 0 320 170" role="img" aria-label="Desde agosto, gastos por 394.778 pesos e ingresos por 5.000 pesos">
+     <defs><linearGradient id="lp-rg-r" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+     <g class="lp-rejes" id="lp-rejes"></g>
+     <path class="lp-rarea" id="lp-rarea" d=""/>
+     <polyline class="lp-rlinea lp-rl-g" id="lp-rlg" pathLength="1" points=""/>
+     <polyline class="lp-rlinea lp-rl-i" id="lp-rli" pathLength="1" points=""/>
+     <line class="lp-rcursor" id="lp-rcur" x1="0" x2="0" y1="6" y2="150"/>
+     <circle class="lp-rp-g" id="lp-rpg" r="4.5" cx="0" cy="0"/><circle class="lp-rp-i" id="lp-rpi" r="4.5" cx="0" cy="0"/>
+    </svg>
+    <div class="lp-gley"><span><i class="lp-wr"></i>Gastos</span><span><i class="lp-wv"></i>Ingresos</span><span class="lp-rpista">Pasa el dedo por el gráfico</span></div>
+    <p>Trabajamos para que GradeHub se pague sin tocar el bolsillo de los estudiantes.</p>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube">
+   <div class="lp-cierre lp-glass">
+    <h2>Tu semestre, más claro.</h2>
+    <p class="lp-lead" style="margin-bottom:18px">Por y para estudiantes.</p>
+    <button class="lp-btn lp-btn-xl" type="button" data-lp-entrar>Entrar gratis</button>
+    <div class="lp-tiendas" style="justify-content:center"><a href="https://apps.apple.com/cl/app/id6834207639" aria-label="Descargar en el App Store"><img src="marcas/app-store-es.svg" alt="" width="120" height="40"></a><a href="https://play.google.com/store/apps/details?id=cl.gradehub.app" aria-label="Disponible en Google Play"><img src="marcas/google-play-es.png" alt="" width="148" height="44"></a></div>
+    <div class="lp-qr lp-glass"><svg class="lp-qr-img" viewBox="0 0 29 29" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM19 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM27 11h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM2 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM2 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z"/></svg><span>¿Estás en el computador?<br>Escanéalo y sigue en tu celular.</span></div>
+   </div>
+  </section>
+ </main>
+ <footer class="lp-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas.html">Preguntas frecuentes</a><button type="button" data-lp-entrar data-lp-profe>Soy profesor particular</button><a href="/terminos.html">Términos</a><a href="/privacidad.html">Privacidad</a></nav><div>GradeHub SpA · Hecha en Chile por estudiantes</div></footer>
+</div>
+<script>
+// La landing vive delante del login solo si el script de <head> puso
+// html.landing. Todo lo de acá es adorno: si algo falla, «Entrar» sigue
+// funcionando porque solo quita esa clase. Va en una función (no en un
+// bloque) para que ningún nombre de acá llegue al ámbito global de la app.
+(function(){
+const raiz=document.documentElement,lp=document.getElementById('landing');
+if(lp&&raiz.classList.contains('landing')){
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const coma=x=>x.toFixed(1).replace('.',',');
+let activa=true;
+function entrar(profe){
+  activa=false;
+  raiz.classList.remove('landing');
+  try{window.scrollTo(0,0);}catch(e){}
+  try{if(typeof track==='function')track('landing_entrar',{profe:!!profe});}catch(e){}
+  if(profe&&typeof alternarEntradaProfesor==='function'){try{alternarEntradaProfesor();}catch(e){}}
+}
+lp.querySelectorAll('[data-lp-entrar]').forEach(b=>b.addEventListener('click',()=>entrar(b.hasAttribute('data-lp-profe'))));
+
+/* Menú: «Funciones» abre su submenú; en el celular todo va en un panel.
+   Se navega con scroll dentro de la landing, sin tocar el hash de la app. */
+const nav=lp.querySelector('.lp-nav'),sub=lp.querySelector('.lp-sub'),subBtn=sub&&sub.querySelector('.lp-mlink'),hamb=document.getElementById('lp-hamb');
+function cerrarMenus(){if(sub){sub.classList.remove('lp-abierto');subBtn.setAttribute('aria-expanded','false');}if(nav){nav.classList.remove('lp-abierto');hamb.setAttribute('aria-expanded','false');}}
+if(subBtn)subBtn.addEventListener('click',e=>{e.stopPropagation();const ab=!sub.classList.contains('lp-abierto');sub.classList.toggle('lp-abierto',ab);subBtn.setAttribute('aria-expanded',String(ab));});
+if(hamb)hamb.addEventListener('click',e=>{e.stopPropagation();const ab=!nav.classList.contains('lp-abierto');nav.classList.toggle('lp-abierto',ab);hamb.setAttribute('aria-expanded',String(ab));});
+lp.querySelectorAll('[data-lp-ir]').forEach(b=>b.addEventListener('click',()=>{
+  const s=document.getElementById(b.dataset.lpIr);cerrarMenus();
+  if(s){s.classList.add('lp-vis');s.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}
+  try{if(typeof track==='function')track('landing_menu',{a:b.dataset.lpIr});}catch(e){}
+}));
+lp.addEventListener('click',e=>{if(nav&&!nav.contains(e.target))cerrarMenus();});
+lp.addEventListener('keydown',e=>{if(e.key==='Escape'){const ab=(sub&&sub.classList.contains('lp-abierto'))||(nav&&nav.classList.contains('lp-abierto'));cerrarMenus();if(ab)(hamb&&hamb.offsetParent?hamb:subBtn).focus();}});
+
+/* Cifras en vivo: la misma RPC pública del login (solo agregados). Con
+   `ritmo` (por segundo, de la última hora) siguen subiendo entre refrescos. */
+const fmt=n=>Math.floor(n).toLocaleString('es-CL');
+function rodillo(b,txt){
+  if(b.dataset.lpTxt===txt)return;
+  b.dataset.lpTxt=txt;
+  if(b.childElementCount!==txt.length||b.querySelector('.lp-dig')===null)
+    b.innerHTML=[...txt].map(c=>/\d/.test(c)?'<span class="lp-dig" aria-hidden="true"><i>'+'0123456789'.split('').map(d=>'<u>'+d+'</u>').join('')+'</i></span>':'<span aria-hidden="true">'+c+'</span>').join('');
+  [...txt].forEach((c,i)=>{const s=b.children[i];if(s&&/\d/.test(c)&&s.firstChild)s.firstChild.style.transform='translateY(-'+(+c*1.2)+'em)';});
+  b.setAttribute('aria-label',txt);
+}
+async function cifras(){
+  const cli=typeof supabaseClient!=='undefined'?supabaseClient:null;
+  if(!cli)return;
+  let d=null;
+  try{const r=await cli.rpc('estadisticas_publicas');if(!r.error)d=r.data;}catch(e){}
+  if(!d||!(Number(d.cuentas)>=100))return;
+  const caja=document.getElementById('lp-vivo');
+  const els=[...caja.querySelectorAll('[data-lp-cifra]')];
+  const base=Date.parse(d.actualizado_at||'')||Date.now(),ritmo=d.ritmo&&typeof d.ritmo==='object'?d.ritmo:null;
+  const valor=k=>{const v=Number(d[k])||0,r=ritmo?Math.max(0,Number(ritmo[k])||0):0;return v+r*Math.max(0,(Date.now()-base)/1000);};
+  caja.hidden=false;
+  if(ritmo)document.getElementById('lp-punto').hidden=false;
+  /* Parten un poco abajo y suben a saltos, a ratos al azar, hasta la cifra
+     real. Lo que se muestra nunca pasa de la cifra real: después de alcanzarla
+     solo sube al ritmo real de la última hora. */
+  const debe={};
+  els.forEach(b=>{const k=b.dataset.lpCifra,v=valor(k);debe[k]=reduce?0:Math.min(v*.02,k==='cuentas'?45:k==='ramos'?220:900);rodillo(b,fmt(v-debe[k]));});
+  const salto=b=>{
+    if(!activa)return;
+    const k=b.dataset.lpCifra;
+    if(debe[k]>0){const paso=Math.max(1,debe[k]*(.08+Math.random()*.22));debe[k]=Math.max(0,debe[k]-paso);}
+    rodillo(b,fmt(valor(k)-debe[k]));
+    if(debe[k]>0||ritmo)setTimeout(()=>salto(b),(debe[k]>0?700:1500)+Math.random()*(debe[k]>0?2200:3500));
+  };
+  if(!reduce)els.forEach((b,i)=>setTimeout(()=>salto(b),500+i*350+Math.random()*600));
+  else if(ritmo)setInterval(()=>{if(activa)els.forEach(b=>rodillo(b,fmt(valor(b.dataset.lpCifra))));},4000);
+}
+if(document.readyState==='complete')cifras();else window.addEventListener('load',cifras);
+
+/* El Excel encima de la ficha: se ve el ramo solo mientras pasa el cursor (o
+   el dedo), con una estela que se va cerrando. Nunca queda borrado. */
+const esc=document.getElementById('lp-escena'),cv=document.getElementById('lp-lienzo'),aro=document.getElementById('lp-aro'),pista=document.getElementById('lp-pista');
+const ctx=cv&&cv.getContext?cv.getContext('2d'):null,buf=document.createElement('canvas'),bctx=buf.getContext?buf.getContext('2d'):null;
+const FILAS=[['','A','B','C','D','E'],['1','Ramo','Nota','%','Pond.','???'],['2','Solemne','5,5','30%','1,65',''],['3','Control 1','3,2','10','0,32','ojo'],['4','Control 2','','10%','#¡REF!',''],['5','Tareas','','15%','#¡VALOR!',''],['6','Examen','','35','=B6*D6',''],['7','TOTAL','','110%','#¡DIV/0!','¿?'],['8','','','','',''],['9','¿necesito?','=(4-E7)/','','','preguntar'],['10','','','','',''],['11','cálculo II','4,1','','???',''],['12','lab','6,0','6,8','',''],['13','','','','',''],['14','¿eximición?','','','',''],['15','','','','',''],['16','FINAL','#N/A','','',''],['17','','','','',''],['18','','','','',''],['19','','','','',''],['20','','','','',''],['21','','','','','']];
+const VIDA=reduce?260:720;
+let W=0,H=0,DPR=1,rastro=[],dentro=null,girando=false,visto=false;
+function dibujar(){
+  if(!ctx||!bctx)return;
+  const r=esc.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=buf.width=Math.round(W*DPR);cv.height=buf.height=Math.round(H*DPR);
+  const c=bctx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const fh=28,c0=30,cw=(W-c0)/5;c.textBaseline='middle';
+  FILAS.forEach((f,i)=>f.forEach((v,j)=>{
+    const x=j?c0+(j-1)*cw:0,y=i*fh,w=j?cw:c0;
+    if(y>H)return;
+    let fondo=null,tinta='#222';
+    if(!i||!j){fondo='#f0f0f0';tinta='#666';}
+    else if(/#/.test(v))tinta='#c00';
+    else if(/\?/.test(v))fondo='#fff2a8';
+    else if(v==='5,5'||v==='6,0')fondo='#c6efce';
+    else if(v==='3,2')fondo='#ffc7ce';
+    if(fondo){c.fillStyle=fondo;c.fillRect(x,y,w,fh);}
+    c.strokeStyle='#d4d4d4';c.strokeRect(x+.5,y+.5,w,fh);
+    if(v){c.save();c.beginPath();c.rect(x,y,w,fh);c.clip();c.fillStyle=tinta;c.font=(/#/.test(v)?'bold ':'')+'12px Calibri, Arial, sans-serif';c.textAlign=(!i||!j)?'center':'left';c.fillText(v,(!i||!j)?x+w/2:x+6,y+fh/2);c.restore();}
+  }));
+  for(let y=FILAS.length*fh;y<H;y+=fh){c.strokeStyle='#d4d4d4';c.strokeRect(.5,y+.5,c0,fh);for(let k=0;k<5;k++)c.strokeRect(c0+k*cw+.5,y+.5,cw,fh);}
+  pintar();
+}
+function pintar(){
+  const ahora=performance.now();
+  rastro=rastro.filter(p=>ahora-p.t<VIDA);
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(buf,0,0);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='destination-out';
+  for(const p of rastro){const a=1-(ahora-p.t)/VIDA;ctx.globalAlpha=Math.min(1,a*1.4);ctx.beginPath();ctx.arc(p.x,p.y,p.r*(.35+.65*a),0,Math.PI*2);ctx.fill();}
+  if(dentro){ctx.globalAlpha=1;ctx.beginPath();ctx.arc(dentro.x,dentro.y,dentro.r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+}
+function girar(){
+  if(!activa){girando=false;return;}
+  pintar();
+  if(dentro||rastro.length)requestAnimationFrame(girar);else girando=false;
+}
+function seguir(x,y,r){
+  const u=rastro[rastro.length-1],t=performance.now();
+  if(u){const d=Math.hypot(x-u.x,y-u.y),n=Math.min(24,Math.floor(d/10));for(let i=1;i<=n;i++)rastro.push({x:u.x+(x-u.x)*i/(n+1),y:u.y+(y-u.y)*i/(n+1),r,t});}
+  rastro.push({x,y,r,t});dentro={x,y,r};
+  aro.style.transform='translate('+x+'px,'+y+'px)';aro.style.opacity=1;pista.style.opacity=0;
+  if(!visto){visto=true;try{if(typeof track==='function')track('landing_excel');}catch(e){}}
+  if(!girando){girando=true;requestAnimationFrame(girar);}
+}
+if(ctx&&bctx&&esc){
+  const tactil=!!(window.matchMedia&&matchMedia('(hover: none)').matches);
+  pista.querySelector('span').textContent=tactil?'Mantén el dedo y arrástralo':'Pasa el cursor por tu Excel';
+  dibujar();
+  let ancho=W;
+  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
+  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  const radio=e=>e.pointerType==='mouse'?58:52;
+  const soltar=()=>{dentro=null;aro.style.opacity=0;if(!girando){girando=true;requestAnimationFrame(girar);}};
+  /* Mouse y lápiz: con pointer events. Dedo: con touch events, para que un
+     deslizón vertical rápido siga haciendo scroll y no deje a nadie pegado en
+     el Excel; si el dedo se queda un momento o va de lado, raspa. */
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;const [x,y]=pos(e);seguir(x,y,radio(e));});
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(e.pointerType!=='mouse'&&!e.buttons&&!dentro)return;const [x,y]=pos(e);seguir(x,y,radio(e));});
+  cv.addEventListener('pointerup',e=>{if(e.pointerType==='pen')soltar();});
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')soltar();});
+  let tq=null;
+  const tpos=t=>{const r=cv.getBoundingClientRect();return [t.clientX-r.left,t.clientY-r.top];};
+  cv.addEventListener('touchstart',e=>{if(e.touches.length!==1){tq=null;return;}const t=e.touches[0];tq={x:t.clientX,y:t.clientY,t:performance.now(),modo:null};
+    tq.hold=setTimeout(()=>{if(tq&&!tq.modo){tq.modo='raspa';const [x,y]=tpos(t);seguir(x,y,52);}},170);},{passive:true});
+  cv.addEventListener('touchmove',e=>{if(!tq)return;const t=e.touches[0];
+    if(!tq.modo){const dx=Math.abs(t.clientX-tq.x),dy=Math.abs(t.clientY-tq.y);if(dx<6&&dy<6)return;tq.modo=dx>dy?'raspa':'scroll';clearTimeout(tq.hold);}
+    if(tq.modo==='raspa'){if(e.cancelable)e.preventDefault();const [x,y]=tpos(t);seguir(x,y,52);}},{passive:false});
+  const fin=()=>{if(tq){clearTimeout(tq.hold);if(tq.modo==='raspa')soltar();}tq=null;};
+  cv.addEventListener('touchend',fin);cv.addEventListener('touchcancel',fin);
+}
+
+/* Busca tu ramo: lee los programas que ya trae la app (data.js). Se arma
+   recién al escribir, cuando data.js ya cargó. */
+/*CAT*/
+function armarCatalogo(){
+  const out=[];
+  // Son const de data.js: se ven por su nombre, no como window.X. Sin eval (CSP).
+  const SIG=typeof SIGLAS_UC!=='undefined'?SIGLAS_UC:null,CUR=typeof CURSOS_UC!=='undefined'?CURSOS_UC:null,PRE=typeof PRESETS_POR_TENANT!=='undefined'?PRESETS_POR_TENANT:null;
+  const evalsDe=def=>{const ev=Array.isArray(def)?def:(def&&def.evals);return Array.isArray(ev)&&ev.length?ev.filter(e=>Array.isArray(e)&&typeof e[1]==='number').map(([n,p,x])=>[n,p,(x&&x.slots)||1]):null;};
+  const reglasDe=def=>{if(!def||Array.isArray(def))return [];const r=[];
+    if(def.grupos&&def.grupos.length)r.push('Mínimos para aprobar');
+    if(def.reprobarPorCantidad&&def.reprobarPorCantidad.length)r.push('Reprobación por cantidad');
+    if(def.ausenciasJustificadas)r.push('Ausencias justificadas');
+    if(def.bonus)r.push('Décimas extra');
+    if(def.recuperativo)r.push('Recuperativo');
+    if(def.formulasCondicionales&&def.formulasCondicionales.length)r.push('Ponderación condicional');
+    if(def.limiteAusencias)r.push('Límite de ausencias');
+    return r;};
+  const siglaPorNombre={};
+  if(SIG)Object.values(SIG).forEach(m=>Object.entries(m||{}).forEach(([n,s])=>{if(!siglaPorNombre[n])siglaPorNombre[n]=s;}));
+  if(CUR)CUR.forEach(([s,n])=>{if(!siglaPorNombre[n])siglaPorNombre[n]=s;});
+  if(PRE)Object.entries(PRE).forEach(([t,ps])=>Object.entries(ps||{}).forEach(([n,def])=>{
+    const e=evalsDe(def);if(!e)return;
+    out.push({u:t,n,s:t==='uc'?(siglaPorNombre[n]||''):'',e,r:reglasDe(def),seccion:!!(def&&def.coordinado===false)});
+  }));
+  return out;
+}
+/*FIN-CAT*/
+let cat=null;
+const catalogo=()=>cat||(cat=window.__LP_CATALOGO||armarCatalogo());
+const sinTilde=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const COLOR_U={uc:['#173F8A','#FEC60D','UC'],fen:['#004B93','#fff','FEN'],uai:['#1D1E20','#fff','UAI'],uandes:['#E00034','#fff','UA'],udd:['#005293','#fff','UDD'],uach:['#4f5562','#fff','UACh']};
+const NOMBRE_U={uc:'UC',fen:'FEN UChile',uai:'UAI',uandes:'UAndes',udd:'UDD',uach:'UACh'};
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=document.getElementById('lp-q'),sug=document.getElementById('lp-sug'),rf=document.getElementById('lp-rficha');
+let hallados=[],marcado=0,buscado=false;
+function buscar(){
+  const t=sinTilde(q.value.trim());
+  if(t.length<2){hallados=[];sug.innerHTML='';q.removeAttribute('aria-activedescendant');return;}
+  const pts=c=>{const s=sinTilde(c.s),n=sinTilde(c.n);return s===t?0:s.startsWith(t)?1:n.startsWith(t)?2:n.includes(t)?3:s.includes(t)?4:9;};
+  hallados=catalogo().map(c=>[pts(c),c]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.localeCompare(b[1].n)).slice(0,5).map(x=>x[1]);
+  marcado=0;
+  sug.innerHTML=hallados.length?hallados.map((c,i)=>{const k=COLOR_U[c.u]||['var(--lp-teal)','#fff',c.u.toUpperCase()];
+    return '<button type="button" role="option" id="lp-op-'+i+'" aria-selected="'+(i===0)+'" data-i="'+i+'" style="--u:'+k[0]+';--u-t:'+k[1]+'"><i>'+escH(k[2])+'</i><span><b>'+escH(c.n)+'</b><small>'+escH((c.s?c.s+' · ':'')+(NOMBRE_U[c.u]||c.u.toUpperCase()))+'</small></span></button>';}).join('')
+    :'<p class="lp-nota">No lo tenemos con programa todavía. En la app lo agregas igual y tus compañeros completan las ponderaciones.</p>';
+  if(hallados.length)q.setAttribute('aria-activedescendant','lp-op-0');
+  if(!buscado){buscado=true;try{if(typeof track==='function')track('landing_busca');}catch(e){}}
+}
+function mostrar(c){
+  const k=COLOR_U[c.u]||['var(--lp-teal)','#fff',c.u.toUpperCase()],tot=c.e.reduce((a,e)=>a+e[1],0)||100;
+  rf.innerHTML='<div class="lp-rcab" style="--u:'+k[0]+';--u-t:'+k[1]+'"><i>'+escH(k[2])+'</i><div><h3>'+escH(c.n)+'</h3><small>'+escH((c.s?c.s+' · ':'')+'Programa oficial · '+(NOMBRE_U[c.u]||c.u.toUpperCase()))+'</small></div></div>'
+    +c.e.slice(0,7).map(([n,p,sl],i)=>'<div class="lp-reval" style="--i:'+i+';--p:'+Math.max(2,p/tot*100).toFixed(1)+'%"><span>'+escH(n)+(sl>1?' <em>· '+sl+' notas</em>':'')+'</span><b>'+String(p).replace('.',',')+'%</b><i></i></div>').join('')
+    +(c.e.length>7?'<p class="lp-nota">Y '+(c.e.length-7)+' evaluaciones más.</p>':'')
+    +(c.r.length?'<div class="lp-rreglas">'+c.r.map(r=>'<span>'+escH(r)+'</span>').join('')+'</div>':'')
+    +'<p class="lp-rpie">'+(c.seccion?'Ramo no coordinado: en la app eliges tu sección y te llega el programa de tu profe. ':'')+'Al agregarlo en la app, queda listo para anotar tus notas.</p>';
+}
+function marcar(i){
+  const bs=[...sug.querySelectorAll('button')];if(!bs.length)return;
+  marcado=(i+bs.length)%bs.length;bs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===marcado)));
+  q.setAttribute('aria-activedescendant','lp-op-'+marcado);
+}
+if(q){
+  q.addEventListener('input',buscar);
+  q.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();marcar(marcado+1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();marcar(marcado-1);}
+    else if(e.key==='Enter'&&hallados[marcado]){e.preventDefault();mostrar(hallados[marcado]);}
+  });
+  sug.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){marcar(+b.dataset.i);mostrar(hallados[+b.dataset.i]);}});
+  lp.querySelectorAll('[data-lp-q]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.lpQ;buscar();if(hallados[0])mostrar(hallados[0]);}));
+}
+
+/* En vivo: el muro y el gráfico salen de landing_en_vivo(), solo agregados.
+   Si la RPC no existe o no trae nada, la sección no aparece. */
+async function enVivo(){
+  const cli=typeof supabaseClient!=='undefined'?supabaseClient:null;if(!cli)return;
+  let d=null;
+  try{const r=await cli.rpc('landing_en_vivo');if(!r.error)d=r.data;}catch(e){}
+  const hist=d&&d.hist&&typeof d.hist==='object'?d.hist:null;
+  const total=hist?Object.values(hist).reduce((a,b)=>a+(+b||0),0):0;
+  if(total<500)return;
+  const sec=document.getElementById('lp-s-vivo');sec.hidden=false;
+  document.getElementById('lp-comun').textContent=d.comun?coma(+d.comun):'—';
+  document.getElementById('lp-aprueban').textContent=d.aprueban!=null?d.aprueban+'%':'—';
+  const vals=[];for(let i=10;i<=70;i++)vals.push(+(hist[(i/10).toFixed(1)]||0));
+  const max=Math.max(...vals)||1;
+  document.getElementById('lp-barras').innerHTML=vals.map((v,i)=>{const n=1+i/10,cl=n<4?'lp-rojo':n<4.5?'lp-medio':'lp-verde';
+    return '<i class="'+cl+'" style="--i:'+i+';--h:'+(v/max*100).toFixed(1)+'%"></i>';}).join('');
+  const nombres={};catalogo().forEach(c=>{if(c.s&&!nombres[c.s])nombres[c.s]=c.n;});
+  const muro=document.getElementById('lp-muro'),linea=document.getElementById('lp-plinea'),phora=document.getElementById('lp-phora');
+  const vistos={},cola=[],hechos=[];let corriendo=false;
+  const limpiar=x=>(Array.isArray(x)?x:[]).filter(m=>m&&/^[A-Z]{2,4}\d{3,4}[A-Z]?$/.test(m.sigla)&&m.recientes>0)
+    .map(m=>({...m,t:Math.min(Date.now(),Date.parse(m.ultimo)||Date.now())})).sort((a,b)=>a.t-b.t);
+  const hace=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'ahora':m<2?'hace 1 min':m<60?'hace '+m+' min':'hace más de una hora';};
+  const texto=m=>{const r=nombres[m.sigla]?nombres[m.sigla]+' ('+m.sigla+')':m.sigla,p=+m.promedio_curso;
+    return [coma(p),(m.recientes>1?m.recientes+' estudiantes de '+r+' anotaron notas':'Alguien de '+r+' anotó una nota'),p<4?'lp-rojo':p<4.5?'lp-medio':'lp-verde',' · promedio del curso '+coma(p)];};
+  /* Reloj: los «hace X min», la línea de la última hora y su total se
+     recalculan cada 15 s, así el muro envejece como un feed de verdad. */
+  const reloj=()=>{const ahora=Date.now();
+    muro.querySelectorAll('span[data-t]').forEach(s=>{s.textContent=hace(+s.dataset.t);});
+    muro.querySelectorAll('li.lp-recien').forEach(li=>{if(ahora-+li.dataset.t>3*6e4)li.classList.remove('lp-recien');});
+    let n=0;linea.querySelectorAll('i').forEach(p=>{const m=(ahora-+p.dataset.t)/6e4;
+      if(m>60){p.remove();return;}p.style.setProperty('--x',(1-m/60).toFixed(4));n+=+p.dataset.n;});
+    phora.textContent=n?n.toLocaleString('es-CL'):'—';};
+  const poner=m=>{vistos[m.sigla]=m.t;hechos.push(m);
+    const [ic,tx,cl,ex]=texto(m),li=document.createElement('li');
+    li.className='lp-glass'+(Date.now()-m.t<3*6e4?' lp-recien':'');li.dataset.t=m.t;
+    li.innerHTML='<i class="'+cl+'">'+escH(ic)+'</i><div>'+escH(tx)+'<small><span data-t="'+m.t+'">'+hace(m.t)+'</span>'+escH(ex)+'</small></div>';
+    const vacio=muro.querySelector('.lp-vacio');if(vacio)vacio.remove();
+    muro.insertBefore(li,muro.firstChild);if(muro.children.length>5)muro.lastChild.remove();
+    if((Date.now()-m.t)/6e4<=60){const p=document.createElement('i');p.className=cl;p.dataset.t=m.t;p.dataset.n=m.recientes;
+      p.style.setProperty('--r',Math.min(1,.45+m.recientes*.1).toFixed(2));linea.appendChild(p);}
+    reloj();};
+  const vaciar=()=>{if(!activa){corriendo=false;return;}const m=cola.shift();if(!m){corriendo=false;return;}
+    poner(m);setTimeout(vaciar,reduce?0:cola.length>2?450:2600+Math.random()*3200);};
+  const sumar=lista=>{lista.forEach(m=>{if(!(vistos[m.sigla]>=m.t)&&!cola.some(c=>c.sigla===m.sigla&&c.t>=m.t))cola.push(m);});
+    cola.sort((a,b)=>a.t-b.t);if(!corriendo&&cola.length){corriendo=true;vaciar();}};
+  muro.innerHTML='';
+  const ini=limpiar(d.momentos).slice(-8);
+  if(!ini.length)muro.innerHTML='<li class="lp-glass lp-vacio"><div>Ahora está tranquilo.<small>Lo que se anote aparece acá.</small></div></li>';
+  sumar(ini);reloj();
+  setInterval(()=>{if(activa&&!document.hidden)reloj();},15e3);
+  /* Pide la foto nueva cada minuto mientras la sección está a la vista;
+     lo que llegó desde la última vez entra al muro de a uno. */
+  let aLaVista=false;new IntersectionObserver(es=>{aLaVista=es[0].isIntersecting;}).observe(sec);
+  setInterval(async()=>{if(!activa||document.hidden||!aLaVista)return;
+    try{const r=await cli.rpc('landing_en_vivo');if(!r.error&&r.data)sumar(limpiar(r.data.momentos));}catch(e){}},6e4);
+}
+if(document.readyState==='complete')enVivo();else window.addEventListener('load',enVivo);
+
+/* Entrar: la luz del botón de la web (medirLaserAuth), con el color de la landing */
+function armarLaser(btn){
+  const w=btn.offsetWidth,h=btn.offsetHeight;if(!w)return;
+  let svg=btn.querySelector('.lp-laser');
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','lp-laser');svg.setAttribute('aria-hidden','true');btn.appendChild(svg);}
+  const r=Math.min(parseFloat(getComputedStyle(btn).borderTopLeftRadius)||0,h/2),a=w-2,b=h-2,ri=Math.max(r-1,0);
+  const per=2*(a+b)-8*ri+2*Math.PI*ri,CAPAS=12;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  while(svg.childElementCount<CAPAS)svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg','rect'));
+  [...svg.children].forEach((rect,i)=>{const t=i/(CAPAS-1),largo=per*(.075-.065*t);
+    [['x',1],['y',1],['width',a],['height',b],['rx',ri],['ry',ri]].forEach(([k,v])=>rect.setAttribute(k,v));
+    Object.assign(rect.style,{stroke:'color-mix(in srgb,var(--lp-cta),#fff '+Math.round(25+75*t)+'%)',strokeWidth:(.5+2.3*t*t)+'px',opacity:(.1+.12*t).toFixed(3)});
+    rect.style.setProperty('--laser-trazo',largo+'px');rect.style.setProperty('--laser-hueco',(per/2-largo)+'px');
+    rect.style.setProperty('--laser-inicio',(largo/2)+'px');rect.style.setProperty('--laser-vuelta',(largo/2-per)+'px');});
+}
+if(!reduce&&window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches)
+  lp.querySelectorAll('.lp-btn[data-lp-entrar]').forEach(b=>b.addEventListener('pointerenter',()=>armarLaser(b)));
+
+/* Amigos: ventanas libres a la vez (horarios de ejemplo) */
+const MOD=['8:20','9:40','11:00','12:20','14:50','16:10'],DIAS=['Lun','Mar','Mié','Jue','Vie'];
+const YO=['0-0','0-1','0-2','1-1','1-2','1-4','2-0','2-1','3-1','3-2','4-0','4-4'];
+const AMIGOS=[
+  {n:'Sofi',c:'#7c5cff',ocup:['0-0','0-1','1-0','1-5','2-0','2-1','2-4','3-0','3-4','4-1','4-2','0-5'],comun:['0-0','0-1','2-0','2-1'],ramo:'Cálculo I',ahora:'En clase · Cálculo I'},
+  {n:'Tomás',c:'#0d7a6b',ocup:['0-4','0-5','1-0','1-1','1-2','2-2','2-5','3-0','3-5','4-1','4-5','0-2'],comun:['1-1','1-2'],ramo:'Microeconomía',ahora:'Libre hasta las 14:50'},
+  {n:'Cata',c:'#c2410c',ocup:['0-4','0-5','1-0','1-4','1-5','2-2','2-4','2-5','3-0','3-4','4-2','4-4'],comun:['1-4','4-4'],ramo:'Química',ahora:'Libre hasta las 16:10'}];
+const grilla=document.getElementById('lp-grilla'),resumen=document.getElementById('lp-resumen'),ahora=document.getElementById('lp-ahora');
+let elegido=0;
+function semana(){
+  if(!grilla)return;
+  const a=AMIGOS[elegido],yo=new Set(YO),ot=new Set(a.ocup),com=new Set(a.comun);let libres=0;
+  let h='<span></span>'+DIAS.map(d=>'<span>'+d+'</span>').join('');
+  MOD.forEach((m,i)=>{h+='<span>'+(i===3?'':m)+'</span>';DIAS.forEach((_,d)=>{const k=d+'-'+i,c=['lp-celda'];
+    if(yo.has(k))c.push('lp-yo');if(ot.has(k))c.push('lp-otro');if(com.has(k))c.push('lp-comun');
+    if(i===3)c.push('lp-almuerzo');else if(!yo.has(k)&&!ot.has(k)){c.push('lp-libres');libres++;}
+    h+='<div class="'+c.join(' ')+'"></div>';});});
+  grilla.innerHTML=h;
+  resumen.textContent='Con '+a.n+': '+libres+' bloques libres a la vez y '+a.ramo+' juntos.';
+}
+function listaAhora(){
+  if(!ahora)return;
+  ahora.innerHTML=AMIGOS.map(a=>'<div class="lp-glass"><i style="background:'+a.c+'"></i><b>'+a.n+'</b><span style="color:var(--lp-ink2)">'+a.ahora+'</span></div>').join('');
+}
+lp.querySelectorAll('[data-lp-amigo]').forEach(b=>b.addEventListener('click',()=>{
+  elegido=+b.dataset.lpAmigo;lp.querySelectorAll('[data-lp-amigo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));semana();
+}));
+semana();listaAhora();
+
+/* Tu U: al elegirla, la página toma su color */
+const US={
+  uc:{t:'la UC',m:'UC',a:['#2f6fe0','#FEC60D'],h:['Mallas de más de 90 carreras','Programas oficiales de tus ramos, con sus reglas','Sección en los ramos no coordinados, para sugerirte la de tu profe']},
+  uch:{t:'la U. de Chile',m:'UCH',a:['#1f7ae0','#56e2e8'],h:['Todas las carreras de la FEN, con malla','Tu correo @ug.uchile.cl para entrar','Programas y ponderaciones de tu sección']},
+  uai:{t:'la UAI',m:'UAI',a:['#8b93a3','#2dd4bf'],h:['Las 26 carreras, con su malla','Programas oficiales de tus ramos','Las reglas de nota de la UAI']},
+  uandes:{t:'la U. de los Andes',m:'UA',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
+  udd:{t:'la UDD',m:'UDD',a:['#1a7fd6','#2dd4bf'],h:['Más de 40 carreras con malla','Los bachilleratos de un año','Las siglas de los ramos de tu carrera']}};
+const mono=document.getElementById('lp-mono'),hechos=document.getElementById('lp-hechos'),tuuTit=document.getElementById('lp-tuu-titulo');
+lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
+  const u=US[b.dataset.lpU];if(!u)return;
+  lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  tuuTit.textContent='Hecho para '+u.t;
+  mono.textContent=u.m;mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
+  mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
+  hechos.innerHTML=u.h.map(x=>'<li>'+x+'</li>').join('');
+  lp.style.setProperty('--lp-a1',u.a[0]);lp.style.setProperty('--lp-a2',u.a[1]);
+  try{if(typeof track==='function')track('landing_u',{u:b.dataset.lpU});}catch(e){}
+}));
+/* ¿Otra U? Busca en la misma lista que el onboarding (TENANTS de data.js),
+   sin las que están ocultas. Las 5 grandes ya están como botones. */
+const uq=document.getElementById('lp-uq'),ures=document.getElementById('lp-ures');
+const GRANDES=new Set(['uc','fen','uai','uandes','udd']);
+let listaU=null;
+function unis(){if(listaU)return listaU;
+  const T=typeof TENANTS!=='undefined'?TENANTS:null,src=window.__LP_US;listaU=[];
+  if(T){for(const k in T){const t=T[k];if(!t||t.oculto||!t.nombreCompleto||GRANDES.has(k))continue;
+      listaU.push({id:k,n:t.nombreCompleto,s:t.short,a:t.alias||[],m:t.mono||t.short,c:t.colores&&t.colores.fondo,ct:t.colores&&t.colores.texto,b:!!t.registroBasico,art:t.conArticulo});}}
+  else if(src){for(const k in src)if(!GRANDES.has(k))listaU.push(Object.assign({id:k},src[k]));}
+  listaU.forEach(u=>{u.q=sinTilde([u.n,u.s,u.m].concat(u.a||[]).join(' '));});return listaU;}
+function elegirOtra(u,b){
+  lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  tuuTit.textContent='Hecho para '+(u.art||u.n);
+  mono.textContent=u.m;mono.style.setProperty('--u',u.c||'var(--lp-a1)');mono.style.setProperty('--u-t',u.ct||'#fff');
+  mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
+  const h=u.b?['Tus promedios y la nota que necesitas para aprobar','Las ponderaciones de cada ramo, a tu manera','Las que comparten tus compañeros, para no partir de cero']
+    :['Las mallas de sus carreras','Tus promedios y la nota que necesitas para aprobar','Las ponderaciones que comparten tus compañeros'];
+  hechos.innerHTML=h.map(x=>'<li>'+x+'</li>').join('');
+  if(u.c){lp.style.setProperty('--lp-a1',u.c);lp.style.setProperty('--lp-a2','#2dd4bf');}
+  try{if(typeof track==='function')track('landing_u',{u:u.id});}catch(e){}
+}
+if(uq&&ures){uq.addEventListener('input',()=>{const q=sinTilde(uq.value).trim();
+  if(q.length<2){ures.innerHTML='';return;}
+  const r=unis().filter(u=>u.q.includes(q)).sort((a,b)=>(a.q.indexOf(q)-b.q.indexOf(q))).slice(0,6);
+  ures.innerHTML=r.length?r.map((u,i)=>'<button type="button" class="lp-u" data-lp-uo="'+i+'" aria-pressed="false" style="--u:'+(u.c||'var(--lp-a1)')+';--u-t:'+(u.ct||'#fff')+'"><i>'+escH(u.m)+'</i>'+escH(u.n)+'</button>').join('')
+    :'<p class="lp-uvacio">No la encontramos, pero igual puedes usar GradeHub y armar tus ramos.</p>';
+  ures.querySelectorAll('[data-lp-uo]').forEach(b=>b.addEventListener('click',()=>elegirOtra(r[+b.dataset.lpUo],b)));});}
+
+/* Wrapped: un sobre que se rasga y trae cinco láminas al azar del mazo;
+   cada lámina sale común, holo o dorada. Al pasar por encima se levanta con
+   brillo y al tocarla se da vuelta. «Abrir otro sobre» baraja de nuevo. */
+const album=document.getElementById('lp-album'),sobre=document.getElementById('lp-sobre'),otro=document.getElementById('lp-otro'),cajaCromos=document.getElementById('lp-cromos');
+const MAZO=[
+ ['Ramo estrella','6,1','Cálculo I','Tu mejor promedio del semestre','#ff4d6d'],
+ ['Remontada','+1,7','Microeconomía','De 3,8 en la I1 a 5,5 en el examen','#ffb020'],
+ ['Notas anotadas','42','en 6 ramos','Ninguna se te pasó','#2dd4bf'],
+ ['Partner de ventanas','9','bloques con Sofi','Mismo horario libre, cero coordinación','#a78bfa'],
+ ['Promedio','5,4','semestre 2026-2','Ponderado por créditos','#38bdf8'],
+ ['Mejor nota','7,0','Filosofía','El ensayo final','#facc15'],
+ ['Racha','6','semanas seguidas','Anotando cada semana','#fb7185'],
+ ['Ramo más parejo','5,5','Álgebra Lineal','Todas las notas entre 5,2 y 5,8','#34d399'],
+ ['Créditos','50','aprobados','Vas al día con la malla','#60a5fa'],
+ ['Hora favorita','23:40','para anotar','Búho certificado','#c084fc'],
+ ['Amigos','7','en GradeHub','3 comparten ramos contigo','#f472b6'],
+ ['Semana top','S9','promedio 6,3','Tu mejor semana del semestre','#22d3ee'],
+ ['Exámenes','5','rendidos','Y sabías qué nota necesitabas','#f97316']];
+const LEYENDA=['Semestre perfecto','7,0','en todos tus ramos','La lámina que casi nadie tiene','#ffe7a1'];
+/* Común 55%, holo 28%, dorada 13%, prisma 3,5%, legendaria 0,5% (1 en 200). */
+function rareza(){const r=Math.random();return r<.005?['lp-legend','Legendaria']:r<.04?['lp-prisma','Prisma']:r<.17?['lp-oro','Dorada']:r<.45?['lp-holo-c','Holo']:['','Común'];}
+function barajar(){const m=MAZO.map((x,i)=>[x,i]);for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[m[i],m[j]]=[m[j],m[i]];}return m.slice(0,5);}
+const avisoR=document.getElementById('lp-aviso-r');
+function repartir(){
+  let mejor='';
+  cajaCromos.innerHTML=barajar().map(([c,n],k)=>{const[cl,ra]=rareza();
+    if(cl==='lp-legend'){c=LEYENDA;mejor='lp-legend';}else if(cl==='lp-prisma'&&!mejor)mejor='lp-prisma';
+    const num=cl==='lp-legend'?'00/'+MAZO.length:String(n+1).padStart(2,'0')+'/'+MAZO.length;
+    return '<button type="button" class="lp-cromo '+cl+'" style="--p:'+k+';--i:'+k+';--c:'+c[4]+'" tabindex="-1" aria-pressed="false" aria-label="'+escH(c[0]+': '+c[1]+' '+c[2]+'. Lámina '+ra.toLowerCase()+'. Lámina '+(k+1)+' de 5')+'">'
+     +'<span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cfondo" aria-hidden="true">'+escH(c[1])+'</span><span class="lp-cfila"><span>'+num+'</span><span class="lp-rareza">'+ra+'</span></span>'
+     +'<span class="lp-cetq">'+escH(c[0])+'</span><b>'+escH(c[1])+'</b><span class="lp-cdato">'+escH(c[2])+'</span><span class="lp-cmarca"><span>GradeHub</span><span>2026-2</span></span><span class="lp-holo"></span></span>'
+     +'<span class="lp-cara lp-rev"><span class="lp-cfondo" aria-hidden="true">'+escH(c[1])+'</span><span class="lp-cfila"><span>'+num+'</span><span class="lp-rareza">'+ra+'</span></span><span class="lp-cetq">'+escH(c[0])+'</span><span class="lp-rtxt">'+escH(c[3])+'</span><span class="lp-cmarca"><span>GradeHub</span><span>'+(cl==='lp-legend'?'1 en 200':'Ejemplo')+'</span></span></span></span></button>';}).join('');
+  album.classList.toggle('lp-hay-legend',mejor==='lp-legend');album.classList.toggle('lp-hay-prisma',mejor==='lp-prisma');
+  if(avisoR)avisoR.textContent=mejor==='lp-legend'?'¡Legendaria! Sale 1 de cada 200':mejor==='lp-prisma'?'¡Prisma! Sale 1 de cada 30':'';
+  orden=[...cajaCromos.children];actualizarMazo();
+  orden.forEach(c=>{
+    /* Con el mouse: al pasar se muestra entera; al hacer clic se da vuelta.
+       Al tacto: el primer toque la muestra y el segundo la da vuelta. */
+    c.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')mostrarCromo(c);});
+    c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){c.classList.remove('lp-ver');c.style.removeProperty('--rx2');}});
+    c.addEventListener('click',()=>{if(arrastre)return;
+      if(!c.classList.contains('lp-ver')&&c!==orden[0]){mostrarCromo(c);return;}
+      c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true'));});
+    c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+      c.style.setProperty('--hx',(x*100).toFixed(0)+'%');c.style.setProperty('--ha',(x*240).toFixed(0)+'deg');if(!reduce)c.style.setProperty('--rx2',((x-.5)*6).toFixed(1)+'deg');});
+  });
+}
+function mostrarCromo(c){orden.forEach(o=>{if(o!==c)o.classList.remove('lp-ver');});c.classList.add('lp-ver');}
+/* El mazo: la de arriba se pasa al fondo con un toque, deslizando o con las
+   flechas (con la lámina de arriba enfocada). */
+let orden=[],arrastre=false;
+function actualizarMazo(){
+  orden.forEach((c,i)=>{c.style.setProperty('--p',Math.min(i,4));if(i===0)c.dataset.top='';else delete c.dataset.top;c.tabIndex=i===0?0:-1;c.classList.remove('lp-ver');c.setAttribute('aria-hidden',String(i!==0));});
+}
+function pasar(dir){
+  if(!orden.length)return;
+  const top=orden[0];top.setAttribute('aria-pressed','false');
+  if(dir<0){top.style.setProperty('--dir',-1);top.classList.add('lp-sale');
+    setTimeout(()=>{top.classList.remove('lp-sale');orden.push(orden.shift());actualizarMazo();},reduce?0:300);}
+  else{const ult=orden.pop();orden.unshift(ult);ult.style.setProperty('--dir',1);ult.classList.add('lp-sale');actualizarMazo();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>ult.classList.remove('lp-sale')));}
+}
+{
+  album.addEventListener('keydown',e=>{if(!album.classList.contains('lp-abierto'))return;
+    if(e.key==='ArrowLeft'){e.preventDefault();pasar(1);}else if(e.key==='ArrowRight'){e.preventDefault();pasar(-1);}});
+  let x0=null;
+  cajaCromos.addEventListener('pointerdown',e=>{x0=e.clientX;arrastre=false;});
+  cajaCromos.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){arrastre=true;pasar(dx<0?-1:1);setTimeout(()=>{arrastre=false;},0);}});
+}
+/* Cuentas: como el gráfico de promedio de la app (y el estilo de Racional):
+   gastos e ingresos, acumulados mes a mes. Al pasar el dedo, el balance
+   de arriba muestra ese mes. MONTOS PROVISORIOS: los exactos los da Lucas. */
+{const g=document.getElementById('lp-rgraf');if(g){
+  /* Montos reales acumulados (Lucas, 11-12-2026): gastos de su registro desde
+     agosto e ingresos de $5.000 el 1 de noviembre. Diciembre va hasta hoy. */
+  const MESES=[['Ago','agosto',30000,0],['Sep','septiembre',50000,0],['Oct','octubre',70000,0],['Nov','noviembre',369028,5000],['Dic','diciembre',394778,5000]];
+  const peso=n=>'$'+Math.round(n).toLocaleString('es-CL');
+  const x0=48,y0=150,y1=10,MAX=400000;let W=320,x1=312,act=MESES.length-1;
+  const X=i=>x0+(x1-x0)*i/(MESES.length-1),Y=v=>y0-(y0-y1)*v/MAX;
+  const bal=document.getElementById('lp-rbal'),cu=document.getElementById('lp-rcuando'),rp=document.getElementById('lp-rpuesto'),re=document.getElementById('lp-rentrado'),cur=document.getElementById('lp-rcur'),dg=document.getElementById('lp-rpg'),di=document.getElementById('lp-rpi');
+  function mostrar(i,hoy){act=i;const m=MESES[i];bal.textContent='−'+peso(m[2]-m[3]);cu.textContent=hoy?'Balance de GradeHub · hoy':'Balance de GradeHub · fines de '+m[1];
+    rp.textContent='−'+peso(m[2])+' en gastos';re.textContent='+'+peso(m[3])+' en ingresos';
+    cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));dg.setAttribute('cx',X(i));dg.setAttribute('cy',Y(m[2]));di.setAttribute('cx',X(i));di.setAttribute('cy',Y(m[3]));}
+  function dibujarR(){W=Math.max(320,Math.round((g.clientWidth||320)*170/250));x1=W-8;g.setAttribute('viewBox','0 0 '+W+' 170');
+    document.getElementById('lp-rejes').innerHTML=[0,100000,200000,300000,400000].map(v=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)+3)+'">'+(v?'$'+v/1000+' mil':'$0')+'</text>').join('')
+      +MESES.map((m,i)=>'<text x="'+X(i)+'" y="166" text-anchor="middle">'+m[0]+'</text>').join('');
+    const pg=MESES.map((m,i)=>[X(i),Y(m[2])]),pi=MESES.map((m,i)=>[X(i),Y(m[3])]),f=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+    document.getElementById('lp-rlg').setAttribute('points',f(pg));document.getElementById('lp-rli').setAttribute('points',f(pi));
+    document.getElementById('lp-rarea').setAttribute('d','M'+pg.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'L'+x1+' '+y0+'L'+x0+' '+y0+'Z');
+    mostrar(act,act===MESES.length-1);}
+  dibujarR();let anchoR=g.clientWidth;addEventListener('resize',()=>{if(Math.abs(g.clientWidth-anchoR)>8){anchoR=g.clientWidth;dibujarR();}});
+  g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*W;
+    const i=Math.max(0,Math.min(MESES.length-1,Math.round((vx-x0)/(x1-x0)*(MESES.length-1))));g.classList.add('lp-scrub');mostrar(i,i===MESES.length-1);});
+  g.addEventListener('pointerleave',()=>{g.classList.remove('lp-scrub');mostrar(MESES.length-1,true);});
+  /* Al aparecer, el cursor recorre los meses junto con la línea y la cifra
+     va cambiando mes a mes hasta hoy. */
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();let i=0;mostrar(0,false);
+      const paso=()=>{if(g.classList.contains('lp-scrub'))return;i++;mostrar(i,i===MESES.length-1);if(i<MESES.length-1)setTimeout(paso,340);};setTimeout(paso,640);},{threshold:.5});
+    io.observe(g);}
+}}
+/* Sobres: cada vez sale una edición distinta */
+const EDICIONES=[['','Edición Plata'],['lp-sb-oro','Edición Oro'],['lp-sb-noche','Edición Noche'],['lp-sb-holo','Edición Holo'],['lp-sb-turq','Edición Turquesa'],['lp-sb-neon','Edición Neón']];
+let edicion=-1;
+function nuevoSobre(){let n;do{n=Math.floor(Math.random()*EDICIONES.length);}while(n===edicion&&EDICIONES.length>1);edicion=n;
+  EDICIONES.forEach(e=>{if(e[0])sobre.classList.remove(e[0]);});if(EDICIONES[n][0])sobre.classList.add(EDICIONES[n][0]);
+  const ed=sobre.querySelector('.lp-ed');if(ed)ed.textContent=EDICIONES[n][1]+' · 2026-2';
+  sobre.setAttribute('aria-label','Rasgar el sobre de ejemplo, '+EDICIONES[n][1]+': trae 5 láminas al azar');}
+function abrir(si){
+  if(si){repartir();void cajaCromos.offsetWidth;}else{album.classList.remove('lp-cortado','lp-abriendo');sobre.style.setProperty('--corte',0);}
+  album.classList.toggle('lp-abierto',si);album.classList.remove('lp-listo');
+  cajaCromos.setAttribute('aria-hidden',String(!si));
+  if(!si)otro.hidden=true;
+  if(si){setTimeout(()=>{album.classList.add('lp-listo');otro.hidden=false;},reduce?0:1500);try{if(typeof track==='function')track('landing_wrapped');}catch(e){}}
+  else{nuevoSobre();sobre.focus({preventScroll:true});album.classList.remove('lp-hay-legend','lp-hay-prisma');if(avisoR)avisoR.textContent='';orden=[];setTimeout(()=>{if(!album.classList.contains('lp-abierto'))cajaCromos.innerHTML='';},reduce?0:700);}
+}
+if(album){
+  nuevoSobre();
+  /* Rasgar de verdad: se arrastra por la tira y el corte sigue al dedo; si
+     pasa de la mitad, termina solo. Un clic (o Enter) rasga en automático.
+     Después el pedazo cae, la boca del sobre se abre y las láminas salen
+     desde dentro mientras el sobre baja. */
+  let corte=0,arrastrando=false,movio=false,xIni=0,abriendo=false;
+  const ponerCorte=v=>{corte=Math.max(0,Math.min(1,v));sobre.style.setProperty('--corte',corte.toFixed(3));};
+  function animarCorte(hasta,dur,fin){const de=corte,t0=performance.now();const paso=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ponerCorte(de+(hasta-de)*e);if(k<1)requestAnimationFrame(paso);else if(fin)fin();};requestAnimationFrame(paso);}
+  function completar(){if(abriendo)return;abriendo=true;
+    if(reduce){abriendo=false;abrir(true);return;}
+    album.classList.add('lp-cortado');
+    setTimeout(()=>album.classList.add('lp-abriendo'),180);
+    setTimeout(()=>{abriendo=false;abrir(true);},520);}
+  sobre.addEventListener('pointerdown',e=>{if(album.classList.contains('lp-abierto')||abriendo)return;const r=sobre.getBoundingClientRect();
+    if(e.clientY-r.top>r.height*.32)return;arrastrando=true;movio=false;xIni=e.clientX;try{sobre.setPointerCapture(e.pointerId);}catch(_){}});
+  sobre.addEventListener('pointermove',e=>{if(!arrastrando)return;const r=sobre.getBoundingClientRect();if(Math.abs(e.clientX-xIni)>6)movio=true;
+    if(movio)ponerCorte((e.clientX-r.left)/r.width);if(corte>.92){arrastrando=false;animarCorte(1,120,completar);}});
+  const soltar=()=>{if(!arrastrando)return;arrastrando=false;if(!movio)return;if(corte>.5)animarCorte(1,200,completar);else animarCorte(0,260);};
+  sobre.addEventListener('pointerup',soltar);sobre.addEventListener('pointercancel',soltar);
+  sobre.addEventListener('click',()=>{if(movio){movio=false;return;}if(abriendo||album.classList.contains('lp-abierto'))return;
+    if(reduce){completar();return;}animarCorte(1,520,completar);});
+  /* Abrir otro sobre: las láminas se arrugan una a una y caen al basurero;
+     después una mano baja con el sobre nuevo, lo deja y se va. */
+  const tacho=document.getElementById('lp-tacho'),mano=document.getElementById('lp-mano'),pulgar=document.getElementById('lp-pulgar');
+    const anim=(el,k,o)=>el.animate(k,Object.assign({fill:'forwards',easing:'cubic-bezier(.2,.8,.2,1)'},o));
+  const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+  /* Arrugar como papel: la lámina se corta en triángulos (malla de 3×4 con
+     los vértices de adentro corridos al azar). Cada triángulo se dobla en 3D
+     sobre su propio eje y se junta hacia el centro, con luz distinta según el
+     ángulo, así se ven las caras y los pliegues del papel apretándose. */
+  function arrugar(c,d,DUR,g){
+    const giro=c.querySelector('.lp-giro2');if(!giro)return;
+    const C=3+(Math.random()<.5?1:0),F=4+(Math.random()<.5?1:0),J=14+Math.random()*14,V=[];
+    for(let y=0;y<=F;y++){V[y]=[];for(let x=0;x<=C;x++){const borde=x===0||y===0||x===C||y===F;
+      V[y][x]=[x/C*100+(borde?0:(Math.random()-.5)*J),y/F*100+(borde?0:(Math.random()-.5)*J*.8)];}}
+    const tris=[];
+    for(let y=0;y<F;y++)for(let x=0;x<C;x++){const a=V[y][x],b=V[y][x+1],e=V[y+1][x],f=V[y+1][x+1];
+      if((x+y)%2){tris.push([a,b,f],[a,f,e]);}else{tris.push([a,b,e],[b,f,e]);}}
+    const hojas=tris.map(t=>{
+      const h=document.createElement('span');h.className='lp-hoja';
+      h.style.clipPath='polygon('+t.map(p=>p[0].toFixed(1)+'% '+p[1].toFixed(1)+'%').join(',')+')';
+      const px=(t[0][0]+t[1][0]+t[2][0])/3,py=(t[0][1]+t[1][1]+t[2][1])/3;h.style.transformOrigin=px+'% '+py+'%';
+      h.appendChild(giro.cloneNode(true));c.appendChild(h);
+      const dx=(50-px)/100*c.offsetWidth,dy=(50-py)/100*c.offsetHeight;
+      const ang=Math.random()*Math.PI,ax=Math.cos(ang).toFixed(2),ay=Math.sin(ang).toFixed(2),A=(35+Math.random()*80)*(Math.random()<.5?-1:1),junta=.6+Math.random()*.18;
+      const l1=(.85+Math.random()*.3).toFixed(2),l2=(.72+Math.random()*.5).toFixed(2);
+      const z=((Math.random()-.5)*40).toFixed(0);
+      anim(h,[
+        {transform:'none',filter:'brightness(1)'},
+        {transform:'translate3d('+(dx*.25)+'px,'+(dy*.25)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+(A*.35)+'deg)',filter:'brightness('+l1+')',offset:.35},
+        {transform:'translate3d('+(dx*.6)+'px,'+(dy*.6)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+(A*.75)+'deg) scale(.88)',filter:'brightness('+l2+')',offset:.7},
+        {transform:'translate3d('+(dx*junta)+'px,'+(dy*junta)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+A+'deg) scale(.8)',filter:'brightness('+l2+')'}],
+        {duration:DUR,delay:d,easing:'ease-in'});
+      return h;});
+    /* la lámina original se esconde justo cuando empiezan a doblarse */
+    anim(giro,[{opacity:1},{opacity:0}],{duration:1,delay:d});
+  }
+  async function botar(){
+    const cartas=orden.slice().reverse(),ar=album.getBoundingClientRect();
+    tacho.classList.remove('lp-con');
+    anim(tacho,[{opacity:0,transform:'translateY(40px) scale(.85)'},{opacity:1,transform:'none'}],{duration:340});
+    await esperar(220);
+    const tr=tacho.getBoundingClientRect(),bx=tr.left+tr.width*.5,by=tr.top+tr.height*.12;
+    const vuelos=cartas.map((c,n)=>{
+      const r=c.getBoundingClientRect(),M=getComputedStyle(c).transform,m=M==='none'?'':M;
+      const cx=r.left+r.width/2,cy=r.top+r.height/2,g=Math.random()<.5?-1:1;
+      /* La misma lámina arrugada (con su diseño) es la que vuela: cada una
+         con su forma, porque los dobleces salen al azar. */
+      const T=(x,y,sx,sy,k,a)=>'translate('+x+'px,'+y+'px) '+m+' rotate('+a+'deg) skewX('+k+'deg) scale('+sx+','+sy+')';
+      const d=n*170,DUR=640,VUELO=820,TOT=DUR+VUELO,f=DUR/TOT;
+      const dx=bx-cx,dy=by-cy,alto=Math.min(dy,0)-140,q=.6+Math.random()*.12;
+      arrugar(c,d,DUR,g);
+      return anim(c,[
+        {transform:T(0,0,1,1,0,0),offset:0},
+        {transform:T(0,0,.9,.86,3*g,5*g),offset:f*.3},
+        {transform:T(0,0,.72,.68,-4*g,-4*g),offset:f*.6},
+        {transform:T(0,-6,q,q*.95,0,12*g),offset:f},
+        {transform:T(dx*.5,alto,q*.92,q*.88,0,12*g+200*g),offset:f+(1-f)*.5},
+        {transform:T(dx,dy-6,q*.78,q*.74,0,12*g+380*g),opacity:1,offset:f+(1-f)*.92},
+        {transform:T(dx,dy+16,q*.7,q*.66,0,12*g+400*g),opacity:0,offset:1}],
+        {duration:TOT,delay:d,easing:'linear'}).finished.then(()=>{tacho.classList.add('lp-con');
+          return anim(tacho,[{transform:'none'},{transform:'translateY(3px) scale(1.05,.94)'},{transform:'none'}],{duration:240,fill:'none'}).finished;});});
+    await Promise.all(vuelos);
+    await esperar(380);
+    anim(tacho,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(30px) scale(.88)'}],{duration:340});
+  }
+  /* La mano agarra el sobre por arriba con el pulgar adelante y el resto de
+     los dedos por detrás (dos capas: atrás del sobre y el pulgar encima). */
+  async function traer(){
+    const sw=sobre.offsetWidth,sh=sobre.offsetHeight,mw=sw*.9,mh=mw*1.5,manos=[mano,pulgar];
+    manos.forEach(x=>Object.assign(x.style,{width:mw+'px',left:(sobre.offsetLeft+sw/2-mw*.53)+'px',top:(sobre.offsetTop-mh*(258/300))+'px'}));
+    const alto=-(sobre.offsetTop+sh+mh);
+    const baja=[{transform:'translateY('+alto+'px) rotate(-6deg)'},{transform:'translateY(12px) rotate(1deg)',offset:.8},{transform:'none'}];
+    anim(sobre,baja,{duration:900,fill:'none',easing:'cubic-bezier(.2,.7,.25,1)'});sobre.style.opacity='';
+    await Promise.all(manos.map(x=>anim(x,baja.map(k=>Object.assign({opacity:1},k)),{duration:900,easing:'cubic-bezier(.2,.7,.25,1)'}).finished));
+    await esperar(140);
+    /* suelta: el pulgar se abre un poco y la mano sube */
+    anim(sobre,[{scale:'1'},{scale:'.985'},{scale:'1'}],{duration:240,fill:'none'});
+    const sube=[{opacity:1,transform:'none'},{opacity:1,transform:'translateY(-16px) rotate(-2deg)',offset:.25},{opacity:0,transform:'translateY('+alto+'px) rotate(-8deg)'}];
+    anim(pulgar,[{opacity:1,transform:'none'},{opacity:1,transform:'translate(-10px,-10px) rotate(-6deg)',offset:.25},{opacity:0,transform:'translateY('+alto+'px) rotate(-10deg)'}],{duration:640,easing:'cubic-bezier(.5,0,.75,0)'});
+    await anim(mano,sube,{duration:640,easing:'cubic-bezier(.5,0,.75,0)'}).finished;
+  }
+  /* Versión 3D (WebGL): se descarga sola cuando el Wrapped se acerca, nunca
+     al abrir la página. Si no hay WebGL o falla, queda la versión de arriba. */
+  let e3=null;
+  const cargar3d=()=>{if(e3||reduce)return e3;
+    const ok=(()=>{try{return !!document.createElement('canvas').getContext('webgl2');}catch(e){return false;}})();
+    e3=ok?import('./landing-3d.js').then(m=>m.crear({album,sobre})).catch(()=>null):Promise.resolve(null);return e3;};
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();cargar3d();}},{rootMargin:'600px 0px'});io.observe(album);}
+  otro.addEventListener('click',async()=>{if(reduce||!orden.length){abrir(false);return;}
+    otro.disabled=true;otro.hidden=true;
+    const g=await Promise.race([cargar3d()||Promise.resolve(null),esperar(1500).then(()=>null)]);
+    if(g){try{await g.botar(orden.slice().reverse());}catch(e){}
+      sobre.style.opacity='0';abrir(false);ponerCorte(0);
+      try{await g.traer();}catch(e){sobre.style.opacity='';}}
+    else if(tacho&&mano&&pulgar){try{await botar();}catch(e){}
+      sobre.style.opacity='0';abrir(false);ponerCorte(0);
+      try{await traer();}catch(e){}}
+    else abrir(false);
+    otro.disabled=false;});
+  sobre.addEventListener('pointermove',e=>{const r=sobre.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    sobre.style.setProperty('--sx',(x*100).toFixed(0)+'%');sobre.style.setProperty('--sy',(y*100).toFixed(0)+'%');
+    if(e.pointerType==='mouse'&&!reduce){sobre.style.setProperty('--sry',((x-.5)*26).toFixed(1)+'deg');sobre.style.setProperty('--srx',((.5-y)*18).toFixed(1)+'deg');}});
+  sobre.addEventListener('pointerleave',()=>{sobre.style.removeProperty('--srx');sobre.style.removeProperty('--sry');});
+}
+
+/* Estadísticas: el gráfico de «Tu promedio en el tiempo» cambia entre
+   semana, mes y semestre, como en la app (escala fija de 4,0 a 7,0). */
+const SERIES={semestre:{d:'Marzo',v:[5.8,6.1,5.65,5.75,5.85,5.85,5.15,5.3,5.6,5.68,5.38,5.35,5.4]},
+  mes:{d:'Noviembre',v:[5.6,5.68,5.5,5.38,5.35,5.4]},semana:{d:'Lunes',v:[5.35,5.36,5.35,5.4]}};
+const graf=document.getElementById('lp-sgraf');
+function graficoProm(per){
+  if(!graf)return;const W=Math.max(320,Math.round((graf.clientWidth||320)*150/210));graf.setAttribute('viewBox','0 0 '+W+' 150');graf.querySelector('.lp-sref').setAttribute('x2',W);
+  const v=SERIES[per].v,x0=34,x1=W-6,y=n=>130-(n-4)/3*120;
+  const pts=v.map((n,i)=>[x0+(x1-x0)*i/(v.length-1),y(n)]);
+  const ps=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const l=document.getElementById('lp-slinea');l.setAttribute('points',ps);
+  document.getElementById('lp-sarea-p').setAttribute('d','M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'L'+x1+' 130L'+x0+' 130Z');
+  const u=pts[pts.length-1],c=document.getElementById('lp-spunto');c.setAttribute('cx',u[0].toFixed(1));c.setAttribute('cy',u[1].toFixed(1));
+  document.getElementById('lp-sdesde').textContent=SERIES[per].d;
+  const fmt=n=>n.toFixed(1).replace('.',',');
+  graf.setAttribute('aria-label','Tu promedio '+(per==='semestre'?'en el semestre':per==='mes'?'este mes':'esta semana')+': partió en '+fmt(v[0])+', el más alto fue '+fmt(Math.max(...v))+' y hoy va en '+fmt(v[v.length-1]));
+  if(!reduce){l.style.transition='none';l.style.strokeDashoffset='1';void l.getBoundingClientRect();l.style.transition='';l.style.strokeDashoffset='';}
+}
+let perAct='semestre';graficoProm(perAct);let anchoG=graf?graf.clientWidth:0;addEventListener('resize',()=>{if(graf&&Math.abs(graf.clientWidth-anchoG)>8){anchoG=graf.clientWidth;graficoProm(perAct);}});
+lp.querySelectorAll('[data-lp-per]').forEach(b=>b.addEventListener('click',()=>{
+  lp.querySelectorAll('[data-lp-per]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));perAct=b.dataset.lpPer;graficoProm(perAct);}));
+
+/* Brillo que sigue al mouse; en el celular se enciende la tarjeta del centro */
+lp.querySelectorAll('.lp-tarj').forEach(t=>{
+  t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.setProperty('--mx',x+'px');t.style.setProperty('--my',y+'px');
+    if(e.pointerType==='mouse'&&!reduce){t.style.setProperty('--ry',((x/r.width-.5)*8).toFixed(2)+'deg');t.style.setProperty('--rx',((.5-y/r.height)*8).toFixed(2)+'deg');}});
+  t.addEventListener('pointerleave',()=>{t.style.removeProperty('--rx');t.style.removeProperty('--ry');});
+});
+/* La aurora se corre un poco hacia el mouse */
+if(!reduce&&window.matchMedia&&matchMedia('(hover: hover)').matches){
+  let pend=false,ux=0,uy=0;
+  lp.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ux=e.clientX/innerWidth-.5;uy=e.clientY/innerHeight-.5;
+    if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;lp.style.setProperty('--lp-px',(ux*-4).toFixed(2)+'vmax');lp.style.setProperty('--lp-py',(uy*-4).toFixed(2)+'vmax');lp.style.setProperty('--lp-fx',(ux*2).toFixed(3));lp.style.setProperty('--lp-fy',(uy*2).toFixed(3));});}});
+}
+/* En el celular las formas giran con el scroll y, si el teléfono lo da sin
+   pedir permiso, con la inclinación */
+if(!reduce){
+  let pendS=false;
+  lp.addEventListener('scroll',()=>{if(!pendS){pendS=true;requestAnimationFrame(()=>{pendS=false;lp.style.setProperty('--lp-fs',Math.min(1.5,lp.scrollTop/900).toFixed(3));});}},{passive:true});
+  if(window.matchMedia&&matchMedia('(hover: none)').matches&&'DeviceOrientationEvent' in window&&typeof DeviceOrientationEvent.requestPermission!=='function'){
+    window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;lp.style.setProperty('--lp-fx',Math.max(-1,Math.min(1,e.gamma/30)).toFixed(3));lp.style.setProperty('--lp-fy',Math.max(-1,Math.min(1,(e.beta-45)/30)).toFixed(3));
+      if(sobre){sobre.style.setProperty('--sx',(50+Math.max(-45,Math.min(45,e.gamma))).toFixed(0)+'%');sobre.style.setProperty('--sy',(30+Math.max(-25,Math.min(25,e.beta-45))).toFixed(0)+'%');}},{passive:true});
+  }
+}
+if('IntersectionObserver' in window){
+  const ioSube=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('lp-vis');ioSube.unobserve(e.target);}}),{threshold:.12});
+  lp.querySelectorAll('.lp-sube').forEach(s=>ioSube.observe(s));
+  /* Piezas: entran de a una al verse, con sus cifras subiendo desde cero */
+  const PIEZAS='.lp-scel,.lp-libro,.lp-tarj,.lp-semana,.lp-uficha,.lp-barras,.lp-muro,.lp-buscador,.lp-envivo .lp-glass';
+  const cuenta=el=>{const t=el.textContent.trim(),m=t.match(/^([+\-−]?\$?)(\d+)(?:,(\d+))?(.*)$/);if(!m)return;
+    const dec=(m[3]||'').length,fin=parseFloat(m[2]+'.'+(m[3]||'0')),t0=performance.now(),dur=1100;
+    const paso=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=m[1]+(fin*e).toFixed(dec).replace('.',',')+m[4];if(k<1)requestAnimationFrame(paso);else el.textContent=t;};requestAnimationFrame(paso);};
+  const ioPieza=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const p=e.target;p.classList.add('lp-ve');ioPieza.unobserve(p);
+    if(!reduce)p.querySelectorAll('.lp-sgrande,.lp-speso b,.lp-smed b,.lp-scomp em,.lp-smv em,.lp-shbar b,.lp-sppa b').forEach(cuenta);}),{threshold:.35});
+  const grupos=new Map();
+  lp.querySelectorAll(PIEZAS).forEach(p=>{if(!p.closest('.lp-hero')){p.classList.add('lp-pieza');const g=p.parentElement;const n=grupos.get(g)||0;p.style.setProperty('--k',Math.min(n,5));grupos.set(g,n+1);}ioPieza.observe(p);});
+  lp.querySelectorAll('.lp-celda').forEach((c,i)=>c.style.setProperty('--k',i));
+  if(window.matchMedia&&matchMedia('(hover: none)').matches){
+    const ioCentro=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('lp-on',e.isIntersecting)),{rootMargin:'-42% 0px -42% 0px'});
+    lp.querySelectorAll('.lp-tarj').forEach(t=>ioCentro.observe(t));
+  }
+}else{lp.querySelectorAll('.lp-sube').forEach(s=>s.classList.add('lp-vis'));lp.querySelectorAll('.lp-scel,.lp-libro,.lp-barras,.lp-semana').forEach(p=>p.classList.add('lp-ve'));}
+try{if(typeof track==='function')track('landing_vista');else window.addEventListener('load',()=>{if(typeof track==='function')track('landing_vista');});}catch(e){}
+}
+})();
+</script>
 <!-- Pantalla de carga de la app. Calza con el splash nativo
      (ios/App/App/Base.lproj/LaunchScreen.storyboard): mismo fondo y el logo de
      96 px al centro. Las capas van por separado, cada una con un "tapa" del color
