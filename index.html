@@ -339,7 +339,11 @@
      <button type="button" class="lp-u" data-lp-u="uandes" aria-pressed="false" style="--u:#E00034;--u-t:#fff"><i>UA</i>UAndes</button>
      <button type="button" class="lp-u" data-lp-u="udd" aria-pressed="false" style="--u:#005293;--u-t:#fff"><i>UDD</i>UDD</button>
     </div>
-    <p class="lp-nota">También UDP, UNAB, UCN y más.</p>
+    <div class="lp-buscador lp-glass lp-ubusca">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+     <input id="lp-uq" type="search" autocomplete="off" spellcheck="false" placeholder="¿Otra? Busca tu universidad" aria-label="Buscar otra universidad" aria-controls="lp-ures">
+    </div>
+    <div class="lp-us lp-ures" id="lp-ures" role="group" aria-label="Universidades encontradas"></div>
    </div>
    <div class="lp-uficha lp-glass" id="lp-uficha" aria-live="polite">
     <div class="lp-mono" id="lp-mono" aria-hidden="true">?</div>
@@ -757,7 +761,7 @@ const US={
 const mono=document.getElementById('lp-mono'),hechos=document.getElementById('lp-hechos'),tuuTit=document.getElementById('lp-tuu-titulo');
 lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
   const u=US[b.dataset.lpU];if(!u)return;
-  lp.querySelectorAll('[data-lp-u]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+u.t;
   mono.textContent=u.m;mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
@@ -765,6 +769,34 @@ lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
   lp.style.setProperty('--lp-a1',u.a[0]);lp.style.setProperty('--lp-a2',u.a[1]);
   try{if(typeof track==='function')track('landing_u',{u:b.dataset.lpU});}catch(e){}
 }));
+/* ¿Otra U? Busca en la misma lista que el onboarding (TENANTS de data.js),
+   sin las que están ocultas. Las 5 grandes ya están como botones. */
+const uq=document.getElementById('lp-uq'),ures=document.getElementById('lp-ures');
+const GRANDES=new Set(['uc','fen','uai','uandes','udd']);
+let listaU=null;
+function unis(){if(listaU)return listaU;
+  const T=typeof TENANTS!=='undefined'?TENANTS:null,src=window.__LP_US;listaU=[];
+  if(T){for(const k in T){const t=T[k];if(!t||t.oculto||!t.nombreCompleto||GRANDES.has(k))continue;
+      listaU.push({id:k,n:t.nombreCompleto,s:t.short,a:t.alias||[],m:t.mono||t.short,c:t.colores&&t.colores.fondo,ct:t.colores&&t.colores.texto,b:!!t.registroBasico,art:t.conArticulo});}}
+  else if(src){for(const k in src)if(!GRANDES.has(k))listaU.push(Object.assign({id:k},src[k]));}
+  listaU.forEach(u=>{u.q=sinTilde([u.n,u.s,u.m].concat(u.a||[]).join(' '));});return listaU;}
+function elegirOtra(u,b){
+  lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  tuuTit.textContent='Hecho para '+(u.art||u.n);
+  mono.textContent=u.m;mono.style.setProperty('--u',u.c||'var(--lp-a1)');mono.style.setProperty('--u-t',u.ct||'#fff');
+  mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
+  const h=u.b?['Tus promedios y la nota que necesitas para aprobar','Las ponderaciones de cada ramo, a tu manera','Las que comparten tus compañeros, para no partir de cero']
+    :['Las mallas de sus carreras','Tus promedios y la nota que necesitas para aprobar','Las ponderaciones que comparten tus compañeros'];
+  hechos.innerHTML=h.map(x=>'<li>'+x+'</li>').join('');
+  if(u.c){lp.style.setProperty('--lp-a1',u.c);lp.style.setProperty('--lp-a2','#2dd4bf');}
+  try{if(typeof track==='function')track('landing_u',{u:u.id});}catch(e){}
+}
+if(uq&&ures){uq.addEventListener('input',()=>{const q=sinTilde(uq.value).trim();
+  if(q.length<2){ures.innerHTML='';return;}
+  const r=unis().filter(u=>u.q.includes(q)).sort((a,b)=>(a.q.indexOf(q)-b.q.indexOf(q))).slice(0,6);
+  ures.innerHTML=r.length?r.map((u,i)=>'<button type="button" class="lp-u" data-lp-uo="'+i+'" aria-pressed="false" style="--u:'+(u.c||'var(--lp-a1)')+';--u-t:'+(u.ct||'#fff')+'"><i>'+escH(u.m)+'</i>'+escH(u.n)+'</button>').join('')
+    :'<p class="lp-uvacio">No la encontramos, pero igual puedes usar GradeHub y armar tus ramos.</p>';
+  ures.querySelectorAll('[data-lp-uo]').forEach(b=>b.addEventListener('click',()=>elegirOtra(r[+b.dataset.lpUo],b)));});}
 
 /* Wrapped: un sobre que se rasga y trae cinco láminas al azar del mazo;
    cada lámina sale común, holo o dorada. Al pasar por encima se levanta con
