@@ -7721,8 +7721,8 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-wrap,#landing .lp-pie{z-index:1}
 #landing .lp-pie{position:relative}
 #landing .lp-forma{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);transform-style:preserve-3d;
- transform:translate3d(calc(var(--lp-fx,0)*var(--p)*30px),calc(var(--lp-fy,0)*var(--p)*30px - var(--lp-fs,0)*var(--p)*90px),0) rotateX(calc(var(--lp-fy,0)*-35deg + var(--lp-fs,0)*120deg)) rotateY(calc(var(--lp-fx,0)*45deg));transition:transform 900ms var(--ease-out)}
-#landing .lp-cubo,#landing .lp-moneda{position:absolute;inset:0;transform-style:preserve-3d;animation:lp-gira var(--d) linear infinite}
+ transform:translate3d(calc(var(--lp-fx,0)*var(--p)*30px),calc(var(--lp-fy,0)*var(--p)*30px - var(--lp-fs,0)*var(--p)*90px),0) rotateX(calc(var(--lp-fy,0)*-15deg + var(--lp-fs,0)*120deg)) rotateY(calc(var(--lp-fx,0)*45deg));transition:transform 900ms var(--ease-out)}
+#landing .lp-cubo,#landing .lp-logo3d{position:absolute;inset:0;transform-style:preserve-3d;animation:lp-gira var(--d) linear infinite}
 @keyframes lp-gira{from{transform:rotateX(-20deg) rotateY(0) rotateZ(8deg)}to{transform:rotateX(-20deg) rotateY(360deg) rotateZ(8deg)}}
 #landing .lp-cubo i{position:absolute;inset:0;border-radius:18%;border:1px solid rgba(255,255,255,.7);background:linear-gradient(135deg,rgba(45,212,191,.38),rgba(167,139,250,.28));box-shadow:inset 0 0 22px rgba(255,255,255,.35)}
 #landing .lp-cubo i:nth-child(1){transform:translateZ(calc(var(--s)/2))}
@@ -7731,13 +7731,31 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-cubo i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
 #landing .lp-cubo i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
 #landing .lp-cubo i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
-#landing .lp-moneda i{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:calc(var(--s)*.3);letter-spacing:-.03em;color:var(--lp-ink);border:1px solid rgba(255,255,255,.8);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.85),rgba(255,255,255,.25) 60%);box-shadow:inset 0 0 18px rgba(255,255,255,.5);transform:translateZ(6px)}
-#landing .lp-moneda i+i{transform:rotateY(180deg) translateZ(6px)}
 #landing .lp-f1{--x:86%;--y:120px;--s:110px;--p:1.4;--d:26s}
-#landing .lp-f2{--x:3%;--y:470px;--s:64px;--p:-1;--d:19s}
-#landing .lp-f3{--x:47%;--y:610px;--s:84px;--p:.8;--d:23s}
-#landing .lp-moneda i{-webkit-backface-visibility:hidden;backface-visibility:hidden}
-@media (max-width:899px){#landing .lp-f1{--x:80%;--y:64px;--s:60px}#landing .lp-f2{--x:-5%;--y:700px;--s:52px}#landing .lp-f3{display:none}}
+#landing .lp-f2{--x:2%;--y:440px;--s:96px;--p:-1;--d:21s}
+#landing .lp-f3{--x:46%;--y:600px;--s:96px;--p:.8;--d:14s}
+#landing .lp-f4{--x:89%;--y:680px;--s:88px;--p:1.8;--d:30s}
+/* El logo en 3D: tres marcos (gris, turquesa, morado) apilados, con grosor */
+#landing .lp-logo3d{animation-name:lp-gira-logo}
+@keyframes lp-gira-logo{from{transform:rotateX(-40deg) rotateY(0)}to{transform:rotateX(-40deg) rotateY(360deg)}}
+#landing .lp-capa{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(calc((var(--n) - 1)*var(--s)*.24))}
+#landing .lp-capa:nth-child(1){--c:#a6a8b1}
+#landing .lp-capa:nth-child(2){--c:#2dd4bf}
+#landing .lp-capa:nth-child(3){--c:#a78bfa}
+#landing .lp-capa i{position:absolute;inset:14%;border-radius:22%;border:calc(var(--s)*.085) solid var(--c);transform:rotateX(90deg) translateZ(calc(var(--k)*-1.6px)) rotateZ(45deg);filter:brightness(calc(1 - var(--k)*.12))}
+#landing .lp-capa i:first-child{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 1px rgba(255,255,255,.3)}
+/* La esfera del 7,0: la luz queda quieta y el número gira por su superficie */
+#landing .lp-forma.lp-bola{transform:translate3d(calc(var(--lp-fx,0)*var(--p)*30px),calc(var(--lp-fy,0)*var(--p)*30px - var(--lp-fs,0)*var(--p)*90px),0)}
+#landing .lp-forma.lp-bola{border-radius:50%;box-shadow:0 28px 40px -18px rgba(0,0,0,.45)}
+#landing .lp-esfera{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-clip-path:circle(50%);clip-path:circle(50%);perspective:calc(var(--s)*3);
+ background:radial-gradient(circle at 33% 27%,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 9%,transparent 24%),radial-gradient(circle at 62% 70%,#c8f7ef 0,#2dd4bf 38%,#0f766e 72%,#063b36 100%);
+ box-shadow:inset -8px -12px 26px rgba(0,0,0,.35),inset 6px 6px 18px rgba(255,255,255,.35)}
+#landing .lp-orbita{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(calc(var(--lp-fy,0)*-25deg)) rotateY(calc(var(--lp-fx,0)*40deg));transition:transform 900ms var(--ease-out)}
+#landing .lp-giro{position:absolute;inset:0;transform-style:preserve-3d;animation:lp-gira-bola var(--d) linear infinite}
+@keyframes lp-gira-bola{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+#landing .lp-giro b{position:absolute;inset:0;opacity:.92;display:grid;place-items:center;font-size:calc(var(--s)*.32);font-weight:900;letter-spacing:-.03em;color:rgba(255,255,255,.95);text-shadow:0 1px 2px rgba(0,0,0,.3);transform:translateZ(calc(var(--s)*.42));-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#landing .lp-giro b+b{transform:rotateY(180deg) translateZ(calc(var(--s)*.42))}
+@media (max-width:899px){#landing .lp-f1{--x:80%;--y:64px;--s:60px}#landing .lp-f2{--x:-6%;--y:690px;--s:72px}#landing .lp-f3{--x:80%;--y:488px;--s:58px}#landing .lp-f4{display:none}}
 /* Raspar el Excel */
 #landing .lp-escena{position:relative;height:min(520px,62vh);min-height:380px;border-radius:28px;overflow:hidden;user-select:none;-webkit-user-select:none}
 #landing .lp-debajo{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 80% at 15% 10%,rgba(45,212,191,.45),transparent 60%),radial-gradient(100% 80% at 90% 95%,rgba(167,139,250,.5),transparent 60%)}
@@ -7877,7 +7895,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-tarj:hover .lp-cons i:nth-child(2){transition-delay:150ms}
 #landing .lp-tarj:hover .lp-cons i:nth-child(3){transition-delay:300ms}
 }
-@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-moneda,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-carta,#landing .lp-aurora,#landing .lp-forma,#landing .lp-gbarra i::after{transition:none}html.landing #landing{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-carta,#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-gbarra i::after{transition:none}html.landing #landing{scroll-behavior:auto}}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
