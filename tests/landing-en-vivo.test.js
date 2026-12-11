@@ -14,7 +14,7 @@ const chk = (n, c) => { if (c) { ok++; console.log('  ok   ' + n); } else { fail
   await db.exec(leer('bin/supabase-stubs.sql'));
   await db.exec(`create table public.user_ramos(user_id uuid primary key references auth.users(id) on delete cascade, data jsonb);
     create table public.curso_notas(user_id uuid not null references auth.users(id) on delete cascade, tenant text not null,
-      ramo_sigla text not null, promedio numeric not null, updated_at timestamptz not null default now(), primary key(user_id, tenant, ramo_sigla));`);
+      ramo_sigla text not null, promedio numeric not null, updated_at timestamptz not null default now(), estado text, estado_at timestamptz, primary key(user_id, tenant, ramo_sigla));`);
   await db.exec(sql);
   await db.exec(sql); // reaplicable
   const comoAnon = async () => {
@@ -43,9 +43,10 @@ const chk = (n, c) => { if (c) { ok++; console.log('  ok   ' + n); } else { fail
   chk('la hora del último cambio va redondeada a 5 minutos', mat && new Date(mat.ultimo).getTime() % 300000 === 0);
   chk('un ramo con menos de 30 cuentas nunca sale', !d.momentos.some(m => m.sigla === 'ABC1234'));
   chk('una clave que no es sigla nunca sale', !JSON.stringify(d).toLowerCase().includes('juan'));
-  chk('no sale ninguna cuenta, sección, U ni nombre de ramo', !/user_id|0000-0000|seccion|Cálculo|"uai"|"uc"/.test(JSON.stringify(d)));
-  chk('cada momento trae solo sigla, recientes, promedio del curso y hora',
-    d.momentos.every(m => Object.keys(m).sort().join() === 'promedio_curso,recientes,sigla,ultimo'));
+  chk('no sale ninguna cuenta ni sección', !/user_id|0000-0000|seccion/.test(JSON.stringify(d)));
+  // Desde el 2026-12-11 (Lucas) sale la U, para «alguien en la UC pasó Cálculo I».
+  chk('cada momento trae solo sigla, U, recientes, promedio del curso, cierres y horas',
+    d.momentos.every(m => Object.keys(m).sort().join() === 'pasaron,por_decimas,promedio_curso,recientes,sigla,u,ultimo,ultimo_cierre'));
 
   await db.exec("update public.curso_notas set updated_at = now() - interval '2 hours'");
   await db.exec('select public.landing_en_vivo_refrescar();');

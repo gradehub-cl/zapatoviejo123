@@ -3,7 +3,8 @@
 -- REAPLICABLE. Cloudflare Pages no ejecuta SQL: se aplica a mano
 -- (docs/guia/desplegar.md). Va aparte de estadisticas_publicas.sql porque esa
 -- función promete devolver solo conteos totales; esta agrupa por ramo.
--- Necesita curso_notas (supabase/curso_posicion.sql), que ya está en producción.
+-- Necesita curso_notas (supabase/curso_posicion.sql) con sus columnas aprobado
+-- y aprobado_at: aplica curso_posicion.sql antes que este archivo.
 --
 -- QUÉ ES. En la landing hay un muro («5 estudiantes de MAT1610 anotaron notas
 -- hace 4 min · promedio del curso 5,2») y un gráfico con todas las notas de la
@@ -15,12 +16,15 @@
 -- sigla como propiedad (la app la deriva del nombre, ver curso-comparaciones.js).
 --
 -- PRIVACIDAD. La llama cualquiera sin sesión, así que:
---   · Nunca sale un user_id, un nombre ni una sección: solo la sigla.
+--   · Nunca sale un user_id, un nombre de persona ni una sección: solo la
+--     sigla (o el nombre normalizado del ramo) y la universidad.
 --   · Un ramo entra al muro solo si 30 cuentas o más tienen su promedio en
 --     curso_notas (MINIMO_CUENTAS_RAMO). curso_posicion usa 5 para que cada uno
 --     vea su lugar; para una página pública se pide bastante más.
---   · Del ramo solo sale cuántos lo movieron en la última hora, el promedio de
---     todo el curso y la hora del último cambio redondeada a 5 minutos.
+--   · Del ramo solo sale su universidad, cuántos lo movieron en la última
+--     hora, cuántos lo pasaron o se lo echaron por 5 décimas o menos en las
+--     últimas 3 horas (solo las décimas), el promedio de todo el curso y la hora del
+--     último cambio redondeada a 5 minutos.
 --   · El gráfico de notas es de toda la plataforma (sin ramo ni U).
 
 -- Valor numérico de una nota, o null si no es una nota de 1 a 7.
@@ -55,18 +59,34 @@ as $$
     'momentos', coalesce((select jsonb_agg(m order by m->>'ultimo' desc) from (
         select jsonb_build_object(
           'sigla', ramo_sigla,
+          -- La universidad, para «alguien en la UC pasó Cálculo I».
+          'u', tenant,
           'recientes', count(*) filter (where updated_at > now() - interval '1 hour'),
           'promedio_curso', round(avg(promedio), 1),
           -- Redondeada a 5 minutos: dice «hace un rato», no quién fue.
-          'ultimo', to_timestamp(floor(extract(epoch from max(updated_at)) / 300) * 300)
+          'ultimo', to_timestamp(floor(extract(epoch from max(updated_at)) / 300) * 300),
+          -- Cuántos cerraron el ramo aprobado en las últimas 3 horas. Solo
+          -- cuenta a quien la app vio pasar de abierto a cerrado.
+          'pasaron', count(*) filter (where estado = 'aprobado' and estado_at > now() - interval '3 hours'),
+          -- Quienes lo cerraron reprobado por 5 décimas o menos, solo las
+          -- décimas (sin nota ni hora exacta).
+          'por_decimas', coalesce(jsonb_agg(round((4.0 - round(promedio, 1)) * 10)::int)
+            filter (where estado = 'reprobado' and estado_at > now() - interval '3 hours'
+                      and round(promedio, 1) between 3.5 and 3.9), '[]'::jsonb),
+          'ultimo_cierre', to_timestamp(floor(extract(epoch from max(estado_at)
+            filter (where estado_at > now() - interval '3 hours')) / 300) * 300)
         ) as m
         from public.curso_notas
+        -- UC y FEN comparten por sigla; UAI, UAndes, UDD, UDP y UNAB, cuando
+        -- no la publican, por el nombre normalizado del ramo.
         where ramo_sigla ~ '^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$'
+           or (tenant in ('uai', 'uandes', 'udd', 'udp', 'unab') and ramo_sigla ~ '^[A-Z0-9 .,()-]{3,80}$')
         group by tenant, ramo_sigla
         having count(*) >= 30   -- MINIMO_CUENTAS_RAMO
-           and count(*) filter (where updated_at > now() - interval '1 hour') > 0
-        order by max(updated_at) desc
-        limit 12) t), '[]'::jsonb)
+           and (count(*) filter (where updated_at > now() - interval '1 hour') > 0
+                or count(*) filter (where estado in ('aprobado', 'reprobado') and estado_at > now() - interval '3 hours') > 0)
+        order by greatest(max(updated_at), coalesce(max(estado_at), max(updated_at))) desc
+        limit 30) t), '[]'::jsonb)
   );
 $$;
 
