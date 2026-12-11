@@ -430,7 +430,7 @@ const CARRERAS_DECLARABLES={
     {n:'Actuación Teatral',malla:'UCH-ACTUACION',semestres:10,alias:['Teatro','Actuación']},
     {n:'Danza',malla:'UCH-DANZA',semestres:10},
     {n:'Diseño Teatral',malla:'UCH-DISENO-TEATRAL',semestres:10},
-    {n:'Ingeniería en Sonido',alias:['Sonido']},
+    {n:'Ingeniería en Sonido',malla:'UCH-SONIDO',semestres:10,alias:['Sonido']},
     {n:'Interpretación Musical',alias:['Música']},
     {n:'Teoría de la Música',malla:'UCH-TEORIA-MUSICA',semestres:12,alias:['Música']},
     {n:'Licenciatura en Artes con mención en Artes Visuales',malla:'UCH-ARTES-VISUALES',semestres:8,alias:['Artes Visuales','Arte']},

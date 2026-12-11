@@ -32,7 +32,7 @@ docentes ni de alumnos.
 ## Pendiente, en orden
 
 1. **Reglas propias de la FEN por facultad.** `GH_REGLAS_NOTA_POR_TENANT.fen` (descarte manual) hoy aplica a toda la Chile.
-2. ~~Mallas de las otras facultades~~ (59, 2026-12-08). Faltan Interpretación Musical e Ingeniería en Sonido.
+2. ~~Mallas de las otras facultades~~ (59, 2026-12-08; Ingeniería en Sonido, 2026-12-11). Falta Interpretación Musical.
 3. **Siglas de las demás facultades.** Revisar si cada facultad publica un catálogo abierto con códigos.
 4. Al final: Medicina Veterinaria (currículo por unidades) y Bachillerato (casi todo electivo).
 
@@ -58,7 +58,8 @@ borraron después.
 - **Tecnología Médica:** la opción general trae 1°-2° (lo común); cada una de las cinco menciones va como opción aparte con su plan completo.
 - **Planes que el PDF corta antes:** Agronomía y Recursos Naturales (hasta 7°, después electivos y título), Ingeniería Forestal (10° es a elección).
 - **Odontología:** 7° a 12° salió con nombres partidos. Las clínicas III y IV (anuales) se reconstruyeron por el patrón de I y II; las casillas ilegibles (urgencias de 9°, actividades de 10°) quedan fuera.
-- **Saltadas:** Interpretación Musical e Ingeniería en Sonido (texto ilegible), Medicina Veterinaria (por unidades) y Bachillerato (casi todo electivo). Siguen declarables sin malla.
+- **Ingeniería en Sonido (2026-12-11):** su texto sale ilegible, así que se transcribió mirando el PDF. Los tres cursos anuales quedan en el semestre en que empiezan; fuera CFG/deportes, cursos electivos de especialización y las dos prácticas profesionales sin nombre.
+- **Saltadas:** Interpretación Musical (ocho especialidades con una etapa básica previa y cursos anuales; texto ilegible), Medicina Veterinaria (por unidades) y Bachillerato (casi todo electivo). Siguen declarables sin malla.
 
 Las mallas de `mallas-uchile.js` aportan ramos y sus datos curriculares. Los planes nuevos requieren elegir la carrera correspondiente. Las cuentas previas pueden hacerlo en Ajustes y conservan los ramos ya ingresados.
 
