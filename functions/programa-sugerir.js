@@ -86,9 +86,15 @@ export function validarSugerencia(salida,archivo,coordinado){
   const formula=limpiarTexto(salida.formula_literal,220);
   if(formula)reglas.push({texto:'Fórmula del programa: '+formula,pagina:reglas[0]?.pagina||evaluaciones[0]?.pagina||1,tipo:'formula'});
   if(filasMalas||reglasMalas)dudas.push('Algunas ponderaciones o reglas quedaron sin una página válida o exceden el formato del editor.');
-  const coincideSigla=limpiarTexto(salida.sigla,40).toUpperCase().replace(/[\s-]/g,'').includes(archivo.sigla.replace(/[\s-]/g,''));
-  const coincidePeriodo=limpiarTexto(salida.periodo,30)===archivo.periodo;
-  if(!coincideSigla||!coincidePeriodo||(!coordinado&&!salida.secciones.includes(archivo.seccion)))
+  // Muchos programas no imprimen el período ni las secciones, y la instrucción
+  // pide dejarlos vacíos: el Admin ya confirmó el alcance. Solo un dato que
+  // contradice el envío deja la lectura en duda.
+  const siglaLeida=limpiarTexto(salida.sigla,40).toUpperCase().replace(/[\s-]/g,''),periodoLeido=limpiarTexto(salida.periodo,30);
+  // Un ramo sin sigla (U sin catálogo) no tiene con qué contrastar.
+  const contradiceSigla=!!archivo.sigla&&siglaLeida!==''&&!siglaLeida.includes(archivo.sigla.replace(/[\s-]/g,''));
+  const contradicePeriodo=periodoLeido!==''&&periodoLeido!==archivo.periodo;
+  const contradiceSeccion=!coordinado&&salida.secciones.length>0&&!salida.secciones.includes(archivo.seccion);
+  if(contradiceSigla||contradicePeriodo||contradiceSeccion)
     dudas.push('Comprueba la sigla, el período y la sección del programa.');
   const suma=evaluaciones.reduce((n,e)=>n+e.peso,0);
   const sumaMal=!evaluaciones.length||Math.abs(suma-100)>0.05;
@@ -141,9 +147,9 @@ async function pdfCabe(pedir,config,pdf){
   if(!r.ok)throw Error('Conteo');
   const n=JSON.parse(new TextDecoder().decode(await bytesLimitados(r,4096)))?.input_tokens;
   if(!Number.isInteger(n)||n<1)throw Error('Conteo');
-  return n<=MAX_TOKENS_ENTRADA;
+  return n<=MAX_TOKENS_ENTRADA?n:false;
 }
-async function leerProveedor(pedir,proveedor,modelo,clave,pdf){
+async function leerProveedor(pedir,proveedor,modelo,clave,pdf,uso={}){
   const an=proveedor==='anthropic';
   const headers=cabeceras(an,clave);
   // Los modelos actuales razonan antes de responder y eso cuenta en el tope:
@@ -160,6 +166,11 @@ async function leerProveedor(pedir,proveedor,modelo,clave,pdf){
   const r=await pedir(ENDPOINTS[proveedor],{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(120000)});
   if(!r.ok)throw Error('Proveedor');
   const resultado=JSON.parse(new TextDecoder().decode(await bytesLimitados(r,256000)));
+  // Se cobra aunque la respuesta no sirva: se suma antes de validarla.
+  const tokens=resultado?.usage||{},sumar=(campo,n)=>{if(Number.isInteger(n)&&n>=0)uso[campo]=(uso[campo]||0)+n;};
+  uso.llamadas=(uso.llamadas||0)+1;
+  sumar('entrada',tokens.input_tokens);sumar('salida',tokens.output_tokens);
+  if(modelo!==uso.principal){sumar('entrada_respaldo',tokens.input_tokens);sumar('salida_respaldo',tokens.output_tokens);}
   // Un rechazo (stop_reason refusal) o un corte llegan sin texto final.
   const salida=an&&resultado.stop_reason==='end_turn'?resultado.content?.find(x=>x.type==='text')?.text:
     !an&&resultado.status==='completed'?resultado.output?.flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text:null;
@@ -169,14 +180,15 @@ async function leerProveedor(pedir,proveedor,modelo,clave,pdf){
 
 // Lee con el modelo principal y, si la lectura queda dudosa o falla, una vez
 // con el de respaldo. Nunca más de dos llamadas pagadas por reserva.
-async function leerPrograma(pedir,config,pdf,archivo,coordinado){
+async function leerPrograma(pedir,config,pdf,archivo,coordinado,uso={}){
+  uso.principal=config.modelo;
   let principal=null;
-  try{principal=validarSugerencia(await leerProveedor(pedir,config.proveedor,config.modelo,config.clave,pdf),archivo,coordinado);}catch{}
+  try{principal=validarSugerencia(await leerProveedor(pedir,config.proveedor,config.modelo,config.clave,pdf,uso),archivo,coordinado);}catch{}
   if(principal&&!principal.revisar)return {...principal,modelo:config.modelo};
   if(!config.respaldo||principal?.noPrograma)
     return principal&&{...principal,modelo:config.modelo};
   try{
-    const respaldo=validarSugerencia(await leerProveedor(pedir,config.proveedor,config.respaldo,config.clave,pdf),archivo,coordinado);
+    const respaldo=validarSugerencia(await leerProveedor(pedir,config.proveedor,config.respaldo,config.clave,pdf,uso),archivo,coordinado);
     return {...respaldo,modelo:config.respaldo};
   }catch{return principal&&{...principal,modelo:config.modelo};}
 }
@@ -187,7 +199,9 @@ export async function sugerirPrograma(request,env,pedir=fetch){
   let datos;
   try{datos=JSON.parse(new TextDecoder().decode(await bytesLimitados(request,1024)));}
   catch{return json(400,{estado:'datos'});}
-  if(!UUID.test(datos?.id||'')||typeof datos.coordinado!=='boolean')return json(400,{estado:'datos'});
+  // El Admin confirma el alcance; el estudiante que sube su PDF no lo manda y
+  // vale el que define el servidor (programa_ia_archivo).
+  if(!UUID.test(datos?.id||'')||!['boolean','undefined'].includes(typeof datos.coordinado))return json(400,{estado:'datos'});
   const headers={apikey:PUBLICA,Authorization:token[0],'Content-Type':'application/json'};
   const rpc=(nombre,args)=>pedir(BASE+'/rest/v1/rpc/'+nombre,{
     method:'POST',headers,body:JSON.stringify(args),redirect:'error',signal:AbortSignal.timeout(12000),
@@ -198,8 +212,9 @@ export async function sugerirPrograma(request,env,pedir=fetch){
     if(!consultar.ok)return json(503,{estado:'revision'});
     const archivo=await consultar.json();
     if(!archivo?.autoriza_ia)return json(422,{estado:'sin_autorizacion'});
-    if(!archivo.sigla||!Number.isInteger(archivo.paginas)||archivo.paginas<1||archivo.paginas>MAX_PAGINAS||
-      !Number.isInteger(archivo.bytes)||archivo.bytes<5||archivo.bytes>MAX_BYTES||(!datos.coordinado&&!archivo.seccion))
+    const coordinado=archivo.sigla?(typeof datos.coordinado==='boolean'?datos.coordinado:archivo.coordinado===true):true;
+    if(!Number.isInteger(archivo.paginas)||archivo.paginas<1||archivo.paginas>MAX_PAGINAS||
+      !Number.isInteger(archivo.bytes)||archivo.bytes<5||archivo.bytes>MAX_BYTES||(!coordinado&&!archivo.seccion))
       return json(422,{estado:'datos'});
     const ruta=typeof archivo.ruta==='string'?archivo.ruta.split('/'):[];
     if(!UUID.test(ruta[0]||'')||ruta[1]!==datos.id+'.pdf'||ruta.length!==2)return json(422,{estado:'datos'});
@@ -217,7 +232,7 @@ export async function sugerirPrograma(request,env,pedir=fetch){
     if(pdf.length!==archivo.bytes||String.fromCharCode(...pdf.subarray(0,5))!=='%PDF-'||huella!==archivo.sha256)
       return json(422,{estado:'archivo'});
 
-    const reserva=await rpc('programa_ia_reservar',{p_id:datos.id,p_coordinado:datos.coordinado,p_cupo:cupo});
+    const reserva=await rpc('programa_ia_reservar',{p_id:datos.id,p_coordinado:coordinado,p_cupo:cupo});
     if(!reserva.ok)return json(503,{estado:'revision'});
     const solicitud=await reserva.json();
     if(solicitud.estado!=='procesar'||!UUID.test(solicitud.reclamo||''))
@@ -227,16 +242,21 @@ export async function sugerirPrograma(request,env,pedir=fetch){
     // de respaldo. Un error o corte nunca abre otra reserva.
     // Antes de pagar se mide el PDF. Si no cabe o no se pudo medir, la lectura
     // queda en revisión manual sin llamar al modelo.
-    const pdf64=codificarPdf(pdf);
+    const pdf64=codificarPdf(pdf),inicio=Date.now(),uso={};
     let cabe=false;
     try{cabe=await pdfCabe(pedir,config,pdf64);}catch{}
     if(!cabe){
-      await rpc('programa_ia_finalizar',{p_reclamo:solicitud.reclamo,p_propuesta:null});
+      await rpc('programa_ia_finalizar',{p_reclamo:solicitud.reclamo,p_propuesta:null,p_medicion:{ms:Date.now()-inicio,motivo:'tamano'}});
       return json(422,{estado:'datos'});
     }
     let propuesta=null;
-    try{propuesta=await leerPrograma(pedir,config,pdf64,archivo,datos.coordinado);}catch{}
-    const guardar=await rpc('programa_ia_finalizar',{p_reclamo:solicitud.reclamo,p_propuesta:propuesta});
+    try{propuesta=await leerPrograma(pedir,config,pdf64,archivo,coordinado,uso);}catch{}
+    // Tiempo, tokens y modelo para medir costo; nunca el contenido del PDF.
+    const medicion={ms:Date.now()-inicio,conteo:typeof cabe==='number'?cabe:null,modelo:propuesta?.modelo||config.modelo,
+      llamadas:uso.llamadas||0,entrada:uso.entrada??null,salida:uso.salida??null,
+      entrada_respaldo:uso.entrada_respaldo??null,salida_respaldo:uso.salida_respaldo??null,
+      revisar:propuesta?.revisar??null,importable:propuesta?.importable??null};
+    const guardar=await rpc('programa_ia_finalizar',{p_reclamo:solicitud.reclamo,p_propuesta:propuesta,p_medicion:medicion});
     if(!guardar.ok||await guardar.json()!==true||!propuesta)return json(502,{estado:'revision'});
     return json(200,{estado:'listo',propuesta});
   }catch{return json(503,{estado:'revision'});}

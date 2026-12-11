@@ -226,8 +226,11 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  assert.equal(await evaluar("document.querySelector('[name=autorizarIA]').checked"),false,'cambiar las páginas restablece la elección');
  await escoger('foto-sintetica-1.jpg','.programa-fotos-agregar input');await esperar("document.querySelectorAll('.programa-fotos-pagina').length===2&&!document.querySelector('.programa-pdf-form [type=submit]').disabled&&document.querySelector('[data-programa-progreso]').dataset.paso==='aviso'");
  await click('[name=autorizarIA]');
- await evaluar("window.subidoQA=null;const sube=supabaseClient.storage.from;supabaseClient.storage.from=()=>({...sube(),upload:async(r,f,o)=>{subidoQA={r,tipo:o.contentType,bytes:new Uint8Array(await f.arrayBuffer())};cargas.push({r});return {data:{}};}});document.querySelector('.programa-pdf-form').requestSubmit()");
+ await evaluar("window.subidoQA=null;const sube=supabaseClient.storage.from;supabaseClient.storage.from=()=>({...sube(),upload:async(r,f,o)=>{subidoQA={r,tipo:o.contentType,bytes:new Uint8Array(await f.arrayBuffer())};cargas.push({r});return {data:{}};}});window.lecturasQA=[];supabaseClient.auth={getSession:async()=>({data:{session:{access_token:'token-sintetico'}}})};const fetchOriginal=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('/programa-sugerir')){lecturasQA.push(JSON.parse(o.body));return new Response(JSON.stringify({estado:'listo'}));}return fetchOriginal(u,o);};document.querySelector('.programa-pdf-form').requestSubmit()");
  await esperar("!!document.querySelector('.programa-pdf-recibo')");
+ assert.match(await text('.programa-pdf-recibo'),/Lo estamos leyendo/);
+ await esperar("lecturasQA.length===1");
+ assert.deepEqual(await evaluar("lecturasQA[0]"),{id:'pdf-sintetico'},'con permiso la lectura parte sola, sin Admin y sin elegir alcance');
  const enviado=await evaluar("(()=>{const e=llamadas.findLast(l=>l[0]==='enviar_programa')[1];return {ruta:subidoQA.r,tipo:subidoQA.tipo,cabecera:String.fromCharCode(...subidoQA.bytes.slice(0,5)),bytes:subidoQA.bytes.length,p_bytes:e.p_bytes,paginas:e.p_paginas,texto:e.p_con_texto,ia:e.p_autoriza_ia,ruta2:e.p_ruta};})()");
  assert.equal(enviado.cabecera,'%PDF-');assert.equal(enviado.tipo,'application/pdf');assert.match(enviado.ruta,/\.pdf$/);assert.equal(enviado.ruta,enviado.ruta2);
  assert.equal(enviado.bytes,enviado.p_bytes);assert.equal(enviado.paginas,2,'una página por foto, en el orden elegido');assert.equal(enviado.texto,false);assert.equal(enviado.ia,true);
