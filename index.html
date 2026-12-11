@@ -737,7 +737,7 @@ function repartir(){
     return '<button type="button" class="lp-cromo '+cl+'" style="--o:'+o+';--a:'+Math.abs(o)+';--i:'+k+';--c:'+c[4]+'" tabindex="-1" aria-pressed="false" aria-label="'+escH(c[0]+': '+c[1]+' '+c[2]+'. Lámina '+ra.toLowerCase()+'. Toca para darla vuelta')+'">'
      +'<span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cfondo" aria-hidden="true">'+escH(c[1])+'</span><span class="lp-cfila"><span>'+num+'</span><span class="lp-rareza">'+ra+'</span></span>'
      +'<span class="lp-cetq">'+escH(c[0])+'</span><b>'+escH(c[1])+'</b><span class="lp-cdato">'+escH(c[2])+'</span><span class="lp-cmarca"><span>GradeHub</span><span>2026-2</span></span><span class="lp-holo"></span></span>'
-     +'<span class="lp-cara lp-rev"><small>'+escH(c[0])+'</small>'+escH(c[3])+'<small>'+(cl==='lp-legend'?'1 en 200':'Ejemplo')+'</small></span></span></button>';}).join('');
+     +'<span class="lp-cara lp-rev"><span class="lp-cfondo" aria-hidden="true">'+escH(c[1])+'</span><span class="lp-cfila"><span>'+num+'</span><span class="lp-rareza">'+ra+'</span></span><span class="lp-cetq">'+escH(c[0])+'</span><span class="lp-rtxt">'+escH(c[3])+'</span><span class="lp-cmarca"><span>GradeHub</span><span>'+(cl==='lp-legend'?'1 en 200':'Ejemplo')+'</span></span></span></span></button>';}).join('');
   album.classList.toggle('lp-hay-legend',mejor==='lp-legend');album.classList.toggle('lp-hay-prisma',mejor==='lp-prisma');
   if(avisoR)avisoR.textContent=mejor==='lp-legend'?'¡Legendaria! Sale 1 de cada 200':mejor==='lp-prisma'?'¡Prisma! Sale 1 de cada 30':'';
   [...cajaCromos.children].forEach(c=>{

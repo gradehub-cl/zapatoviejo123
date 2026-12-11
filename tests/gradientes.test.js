@@ -47,7 +47,8 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // cambia la barra de comparación por la pista rayada de «Qué mueve tu promedio».
 // Las láminas se rediseñan: el foil holo pasa a un conic-gradient (las rarezas
 // prisma y legendaria también usan conic y radial), así que baja uno.
-chk(`hay 42 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 42);
+// El reverso deja el plateado (dos) y sigue el diseño del frente: quedan 40.
+chk(`hay 40 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 40);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 
