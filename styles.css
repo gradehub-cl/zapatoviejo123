@@ -5418,6 +5418,11 @@ html.app-nativa .canvas-nota{padding:1rem 0;border-top:1px solid var(--border);o
 html.app-nativa .canvas-nota-contexto{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem .75rem;}
 html.app-nativa .canvas-nota-contexto h4{margin:0;font-size:1rem;line-height:1.3;font-weight:650;}
 html.app-nativa .canvas-notas-ramo{margin:0 0 1.25rem;}
+html.app-nativa .canvas-nota-paso{display:flex;justify-content:space-between;gap:.75rem;margin:0 0 .25rem;color:var(--fg2);font-size:.8125rem;line-height:1.3;font-weight:600;letter-spacing:.02em;text-transform:uppercase;font-variant-numeric:tabular-nums;}
+html.app-nativa .canvas-nota-paso>span:last-child{flex:none;text-transform:none;letter-spacing:0;}
+html.app-nativa .canvas-nota-paso ~ .canvas-nota-lista>.canvas-nota{border-top:0;padding-top:.5rem;}
+html.app-nativa .canvas-nota-paso ~ .canvas-nota-lista .canvas-nota-contexto h4{font-size:1.375rem;line-height:1.25;font-weight:700;}
+html.app-nativa .canvas-nota-paso ~ .canvas-nota-lista .canvas-nota-contexto{flex-direction:column;align-items:flex-start;}
 html.app-nativa .canvas-notas-ramo>h3{margin:0;padding:.5rem 0;font-size:.8125rem;line-height:1.3;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--fg2);}
 html.app-nativa .canvas-notas-resto{border-top:1px solid var(--border);}
 html.app-nativa .canvas-notas-resto>summary{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:.9375rem;cursor:pointer;}
