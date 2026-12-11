@@ -2,8 +2,9 @@
 
 > **BORRADOR para revisión.** Propuesta de respuestas para App Store Connect →
 > App Privacy, contrastada con el código y el SQL de `origin/ios` (`2b702118`) al
-> 18-nov-2026 y con `origin/main` (`55791f86`). Nada está
-> cargado. Donde dice *verificar*, el repo no alcanza para estar seguro.
+> 18-nov-2026 y con `origin/main` (`55791f86`). La checklist registra que
+> Lucas cargó las etiquetas el 23-nov. Antes del envío hay que contrastarlas
+> con el candidato 1.0.1 y la configuración de producción.
 
 ## 1. Política pública y diferencia entre web e iPhone
 
@@ -28,7 +29,7 @@ del código de auth. No basta mergear esta auditoría para publicar la política
 | Widgets / App Group | Resumen calculado y almacenado en el teléfono, sin servidor para mostrarlo. Incluye notas y horarios: puede ser visible en Inicio/bloqueo según el widget. | `src/app/ios-widgets.js`, `ios/App/App/WidgetsPlugin.swift:26-46` |
 | Avisos / Actividad en Vivo | Programación local; respuestas a «cómo te fue» locales. GA recibe el evento de uso, no la respuesta. | `src/app/ios-avisos-pruebas.js:109-133`, `ios/App/App/WidgetsPlugin.swift`, `ios/App/Shared/ActividadPrueba.swift` |
 | Denuncias / bloqueos | Cuenta, contenido, motivo y texto opcional; revisión con MFA sin mostrar el denunciante al admin. FK por denunciante/bloqueador y autor, con cascada al borrar. | `supabase/denuncias_bloqueos.sql`, `src/marketplace/denuncias.js` (#1137) |
-| Anuncios con notas | Elección en el dispositivo, activada inicialmente. Apagar «Usar mis notas para elegir anuncios» elimina recomendaciones en Inicio; Apoyo sigue disponible. La preferencia en `S` puede sincronizarse, sin enviar notas para elegir el anuncio. | `src/marketplace/recomendacion-inicio.js:23-36,378`, `src/app/ajustes.js:246-250` (#1163) |
+| Anuncios de clases | El candidato iOS muestra anuncios en Apoyo. La versión B (#1166) desactiva las recomendaciones en Inicio y oculta el ajuste «Usar mis notas para elegir anuncios». | `src/marketplace/recomendacion-inicio.js`, `ficha.md` |
 | Analítica | GA se carga en web/iPhone con los cuatro permisos de Consent Mode denegados antes de config. El build iOS también desactiva Google Signals y señales de personalización. No equivale a ausencia de tráfico a Google. | `index.html:97-108`, `src/app/analitica.js` |
 | Agentes elegidos por la persona | El conector entrega sus ramos/notas/fechas al servicio de IA elegido. `agent_links` guarda vínculo, llave, fechas de creación, último uso y vencimiento. `agent_notices` guarda los avisos cortos que el agente deja para Inicio (texto, ramo, vencimiento ≤ 14 días); se borran con la cuenta y al desvincular el agente. No es procesamiento solo local. | `supabase/agente_mcp.sql`, `supabase/agente_url_directa.sql`, `supabase/agente_avisos.sql`, `functions/mcp/[[ruta]].js`, `src/app/agentes-conexion.js` |
 
@@ -77,11 +78,9 @@ antes de responder en App Store Connect. Esto no certifica el proyecto desplegad
 
 Nota sobre **Advertising Data**: Apple define «Third-Party Advertising» como
 mostrar avisos de terceros en la app; los avisos de clases son de profesores
-(terceros) y la app registra por cuenta qué aviso se vio. Aunque al profesor
-solo le llegan totales, lo conservador es declararlo así. La **elección** de qué
-clase recomendar se hace en el dispositivo con las notas (`src/marketplace/recomendacion-inicio.js`);
-lo que se procesa solo en el dispositivo no cuenta como «recogido» para Apple,
-así que las notas **no** se declaran con propósito publicitario.
+(terceros) y la app registra por cuenta qué aviso se vio. Al profesor le
+llegan totales. En el candidato iOS, Apoyo muestra avisos y las notas no se
+usan para elegirlos.
 
 ### Amigos (2026-11-20): qué cambia en App Store Connect
 
@@ -140,15 +139,19 @@ confirmar Tracking: No. No se revisó esa configuración de producción.
   (`NSPhotoLibraryAddUsageDescription`) → no se declara.
 - Avisos y Actividad en Vivo: locales (`src/app/ios-avisos-pruebas.js`) → no se declaran.
 
-### Programa en PDF (2026-11-30): qué cambia en App Store Connect
+### Programa en PDF y permiso de Anthropic (2026-12-10)
 
-Nada nuevo que marcar. El PDF que la persona envía desde la ficha del ramo
-(#1108) queda vinculado a su cuenta y cae en **User Content → Other User
-Content**, App Functionality, que ya está declarado. No hay tracking. El envío
-a un proveedor de IA (#1415) está apagado: sin `PROGRAMAS_IA_*` en Cloudflare
-Pages, `functions/programa-sugerir.js` responde «desactivado» y ningún PDF sale
-de Supabase. **Antes de configurar un proveedor hay que nombrarlo en
-`privacidad.html`** (la política lo promete) y revisar si cambia esta etiqueta.
+El PDF que la persona envía desde la ficha del ramo queda vinculado a su
+cuenta. Corresponde a **User Content → Other User Content**, App Functionality.
+Desde #1609, «Permitir que Anthropic lea este PDF» parte apagado. Con el
+permiso apagado, el PDF queda disponible para revisión del equipo. El servidor
+verifica `autoriza_ia` antes de enviar el archivo a un proveedor.
+
+Antes del envío, comparar el proveedor configurado con el informado en la app
+y en la política pública. Comprobar en TestFlight que el permiso se solicita
+por cada archivo y vuelve a apagarse al reemplazarlo. Los archivos pendientes
+de builds anteriores requieren su propia revisión si quedaron marcados con
+permiso automático. [App Review 5.1.2](https://developer.apple.com/app-store/review/guidelines/#data-use-and-sharing).
 
 ### Verificaciones del repo y pendientes antes de enviar
 

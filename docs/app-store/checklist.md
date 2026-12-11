@@ -13,18 +13,15 @@
 Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
-· versión **1.0**. Último build subido: **14** (5-dic); del 10 al 13 quedaron
-reemplazados. El **15** (5-dic, sobre `ios`) es el 14 más lo que entró a `main`
-ese día (#1512–#1516 y el redondeo de la nota final #1517/#1518). El de
-lanzamiento es el **17** (sección 0).
+· versión candidata **1.0.1**, con número de build por confirmar en App Store Connect
+(sección 0).
 
-## 0. Lanzamiento (7-dic): lo que falta, en orden
+## 0. Lanzamiento del candidato 1.0.1
 
-Plan rehecho el 7-dic contra `origin/ios` (6aed122), `origin/main` y los
-requisitos de Apple publicados ese día. El build de lanzamiento es el **17**:
-todo lo de `ios` y `main` al 8-dic. El 16 ya existe en App Store Connect
-(Transporter lo rechazó el 8-dic por número repetido) y no trae lo último, así
-que no se elige. El 15 tampoco se subió.
+La [PR #1628](https://github.com/gradehub-cl/zapatoviejo123/pull/1628) propone
+actualizar la app y el widget a 1.0.1 (18). La [PR #1646](https://github.com/gradehub-cl/zapatoviejo123/pull/1646)
+registra pruebas en un build 18. Antes de archivar, revisar los builds que ya
+recibió App Store Connect para 1.0.1 y elegir el número libre para el nuevo archivo.
 
 Requisitos de Apple comprobados el 7-dic
 (<https://developer.apple.com/support/upcoming-requirements/>):
@@ -36,60 +33,62 @@ Requisitos de Apple comprobados el 7-dic
 - Clasificación por edad con el cuestionario nuevo (vigente desde el
   31-ene-2026): se responde en App Information; ver `age-rating.md`. Amigos no
   cambia las respuestas: no hay chat ni feed.
-- Capturas: App Store Connect hoy pide como mínimo la de **iPhone con Dynamic
-  Island, pantalla mediana** (1206×2622 o 1179×2556); la grande (1320×2868)
-  es opcional. Para no depender del escalado de Apple se suben las dos: `app-store/capturas-6.9/`
-  (1320×2868) y `app-store/capturas-6.3/` (1206×2622, las mismas reducidas),
-  en los archivos del proyecto. Sin canal alfa: cumplen.
+- Capturas: preparar la serie de iPhone con Dynamic Island de pantalla grande
+  y la serie de iPad de 13 pulgadas. La app y el widget usan
+  `TARGETED_DEVICE_FAMILY = "1,2"`. La serie mediana de iPhone complementa la
+  grande. [Tamaños aceptados por Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).
 - Borrar la cuenta desde la app (5.1.1(v)) y Entrar con Apple (4.8): están.
 - UE: la app no se publica en los 27 países (decisión de Lucas), así que no
   se pide el estatus de «trader» de la DSA.
 
 ### Paso a paso
 
-1. **[Claude]** Cerrar el pulido en `ios` y abrir «iOS: build 17», que sube
-   `CURRENT_PROJECT_VERSION` a 17 en los cuatro targets y actualiza la nota al
-   revisor de `ficha.md`. Si en App Store Connect ya existe un 17, usar el
-   siguiente número libre.
+1. **[Claude]** Cerrar el pulido en `ios` y coordinar la integración de
+   [#1628](https://github.com/gradehub-cl/zapatoviejo123/pull/1628).
+   Comprobar `MARKETING_VERSION = 1.0.1` y usar el mismo número elegido para
+   `CURRENT_PROJECT_VERSION` en Debug y Release, para la app y el widget.
 2. **[Martín, en su Mac]** En `ios` al día: `npm ci` → `npm run ios:preparar`
    → `python3 bin/verificar-build-ios.py` → Xcode → Archive (Any iOS Device).
    **Firma de la SpA:** los dos targets con Team **PH6XQV8L2M (GradeHub
    SpA)** y bundle `cl.gradehub.app`; en Organizer el archive debe decir ese
    Team y no la cuenta personal (el 12 salió con la personal y hubo que
-   rearmarlo). Exportar el `.ipa` y subir **GradeHub-1.0-17** con Transporter.
+   rearmarlo). Exportar el `.ipa` y subir el candidato 1.0.1 con Transporter.
    Ícono `.icon` de Icon Composer: opcional, el PNG actual sirve.
 3. **[Martín/Lucas, Supabase y Apple]** Antes de enviar (ver decisiones al
    final del plan):
    - Avisos push de Amigos: **ya están montados** (21-nov). Falta la prueba
      de punta a punta, que nunca se ha hecho: ver sección 5.
-   - Cuenta demo al día: sus evaluaciones tenían fechas de noviembre (la nota
-     al revisor dice «30 Nov»), así que en diciembre la Agenda y los widgets
-     salen vacíos. Mover a fechas de las próximas semanas el Examen de
-     Cálculo II y la Tarea 3 de Introducción a la Programación, y anotar la
-     fecha nueva en la nota al revisor.
+   - Cuenta demo al día: comprobar fechas y horas futuras en Agenda y widgets,
+     con el [guion de la cuenta](cuenta-demo.md). Usar fechas que sigan vigentes
+     durante la revisión.
    - Amigos en la cuenta demo: un username, un amigo con horario (otra cuenta
      sintética de la misma universidad, que no sea la de borrado) y un grupo.
-4. **[Martín/Lucas, iPhone con TestFlight]** Probar el 17 antes de enviar:
+4. **[Martín/Lucas, iPhone y iPad con TestFlight]** Probar el build que se enviará:
    entrar con una cuenta existente y ver sus ramos y notas; una nota en el
    iPhone y otra en la web en la misma evaluación (#1451); onboarding completo
    con una cuenta nueva de prueba (barra de avance, buscador sin
    autocorrector, #1521); Amigos (agregar por username, grupo, denunciar y
-   bloquear); «Subir programa (PDF)» con un PDF de prueba; la calculadora del
+   bloquear); «Subir programa (PDF)» con un PDF sintético y el permiso para
+   Anthropic apagado, y verificar que queda disponible para revisión del
+   equipo; la calculadora del
    Centro de control; cambiar una clase solo un día en la Agenda (#1493); el
    vidrio con Reducir transparencia; borrar una cuenta de prueba que tenga un
    PDF subido.
-5. **[Martín/Lucas, App Store Connect]** En la versión 1.0:
-   - Elegir el build 17.
-   - Notas al revisor: el texto de `ficha.md` con el reemplazo del párrafo
-     «Ads» y los párrafos del build 17 (incluye Amigos). Credenciales de las
-     dos cuentas demo solo en Sign-In Information.
-   - Capturas: las 5 de 6,9" y las 5 de 6,3".
-   - Age Rating: responder el cuestionario según `age-rating.md` (sale 4+).
+5. **[Martín/Lucas, App Store Connect]** En la versión 1.0.1:
+   - Asociar el build que ya pasó TestFlight.
+   - Copiar las notas al revisor de `ficha.md`. La cuenta principal va en
+     **Sign-In Information** y la cuenta desechable va en **Notes**, en la
+     sección privada de App Review Information.
+   - Verificar las capturas de iPhone y de iPad de 13 pulgadas.
+   - Responder Age Rating según `age-rating.md` y comprobar el resultado que
+     muestra App Store Connect.
    - App Privacy: ya cargada el 23-nov; revisar que «Other User Content»
      mencione el programa en PDF y Amigos (no agregan tipos de dato nuevos).
    - Precio gratis; disponibilidad sin los 27 países de la UE.
    - App Review Information: contacto y cuenta demo.
-   - Ficha (nombre, subtítulo, descripción, palabras clave, URLs): `ficha.md`.
+   - Verificar el nombre, el subtítulo, la descripción, las palabras clave y
+     las URLs de `ficha.md`. Abrir soporte y privacidad sin sesión. Soporte
+     debe mostrar el correo y la política debe describir el permiso del PDF.
 6. **[Martín/Lucas]** Enviar a revisión con **publicación manual**. Al
    aprobarse, publicar cuando estén listos (por ejemplo, junto con el aviso a
    los usuarios de la web).
@@ -99,11 +98,11 @@ Requisitos de Apple comprobados el 7-dic
 
 ### Decisiones para Martín (con recomendación)
 
-- **Avisos push de Amigos:** decidido el 7-dic: van activos en la 1.0. Ya
+- **Avisos push de Amigos:** decidido el 7-dic: van activos en el lanzamiento. Ya
   están montados; falta la prueba de punta a punta (sección 5).
 - **Cuenta amiga de la demo:** crear una tercera cuenta sintética «Revisión
   Apple · amigo» (recomendado) en vez de usar la de tester, que es compartida.
-- **TestFlight externo:** saltarlo para la 1.0 (recomendado) y enviar directo a
+- **TestFlight externo:** saltarlo para el lanzamiento (recomendado) y enviar directo a
   revisión tras la prueba interna; la Beta App Review suma uno o dos días.
 - **Publicación:** manual (recomendado), para elegir el día del anuncio.
 
@@ -156,7 +155,7 @@ El 11 no se envía.
       App ID (hecho por Lucas, 13-nov, issue #1116).
 - [x] El repo usa `group.cl.gradehub.app.shared` (#1111, mergeada en `ios`).
 - [x] `ITSAppUsesNonExemptEncryption = NO` en `ios/App/App/Info.plist` (#1127).
-- [x] Solo iPhone: `TARGETED_DEVICE_FAMILY = 1` (#1131).
+- [x] iPhone y iPad: `TARGETED_DEVICE_FAMILY = "1,2"` en la app y el widget.
 - [x] **[código]** Entrar con Apple (guideline 4.8): #1112, y revocar con Apple al borrar la cuenta: #1133.
 - [x] **[Lucas]** Developer → Certificates, IDs & Profiles → **Keys** → crear una
       key con **Sign in with Apple** habilitado, asociada al App ID primario
@@ -212,7 +211,7 @@ El 11 no se envía.
 
 - [ ] **[tras merge]** App Information: nombre, subtítulo, categoría Educación,
       URL de privacidad (`ficha.md`).
-- [ ] **[tras merge]** Versión 1.0: texto promocional, descripción, palabras
+- [ ] **[tras merge]** Versión 1.0.1: texto promocional, descripción, palabras
       clave, URLs de soporte y marketing, notas al revisor (`ficha.md`, en inglés).
 - [x] **[código]** En la app no se compran campañas (3.1.1): #1161.
 - [x] **[código]** Interruptor «Usar mis notas para elegir anuncios» (5.1.2 / 2.5.18): #1163, mergeada.
@@ -247,7 +246,7 @@ El 11 no se envía.
       UE al agregar regiones nuevas.
 - [ ] **[Lucas]** App Review Information: contacto (Lucas Irarrázaval;
       teléfono y correo solo en App Store Connect) y cuenta demo.
-- [ ] **[Lucas]** Enviar a revisión; publicación manual recomendada para la 1.0.
+- [ ] **[Lucas]** Enviar 1.0.1 a revisión con publicación manual.
 
 ## 5. Amigos (si va en este envío)
 
@@ -277,7 +276,7 @@ y solo cuando su SQL está aplicado; sin SQL, la app queda como estaba.
 - [ ] **[Martín]** Prueba de punta a punta, que **nunca se ha hecho**: desde
       el 27-nov no ha habido una amistad, invitación ni sala nueva, así que la
       función no se ha llamado nunca y no hay ninguna respuesta de Apple
-      guardada. Con el build 17 de TestFlight y «Avisos de Amigos» activado en
+      guardada. Con el candidato de TestFlight y «Avisos de Amigos» activado en
       un iPhone, mandarle a esa cuenta una solicitud de amistad desde otra
       cuenta de prueba (en la web sirve). Debe llegar el aviso. Justo después
       (pg_net guarda las respuestas unas 6 horas):

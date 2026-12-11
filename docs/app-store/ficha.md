@@ -1,9 +1,9 @@
 # Ficha de la App Store — BORRADOR
 
-> **BORRADOR para revisión (Claude / Lucas).** Nada de esto está cargado en App
-> Store Connect. Textos en español de Chile, basados solo en lo que la app hace
-> hoy según el código (`src/`, `ios/`) y el `README.md`. Los límites de
-> caracteres se contaron con espacios.
+> **Textos para revisar contra App Store Connect antes del envío.** La PR
+> [#1628](https://github.com/gradehub-cl/zapatoviejo123/pull/1628) registra que
+> se creó el borrador de la versión 1.0.1 con el nombre y subtítulo de abajo.
+> Falta confirmar lo que figura en la versión seleccionada de App Store Connect.
 
 App en App Store Connect: Apple ID **6834207639** · bundle `cl.gradehub.app` ·
 idioma principal sugerido: **Español (México)** es el único español
@@ -11,16 +11,11 @@ latinoamericano que ofrece App Store Connect; usar ese, con textos chilenos.
 
 ## Nombre (≤30)
 
-`GradeHub` (8)
-
-Alternativa con palabra clave en el nombre, si Lucas la prefiere:
-`GradeHub: notas y promedio` (26)
+`GradeHub: Notas y Promedios` (27)
 
 ## Subtítulo (≤30)
 
-`Tus notas, promedio y agenda` (28)
-
-Alternativas: `Cuánto necesito para aprobar` (28) · `Notas y promedio de la U` (24)
+`Tu semestre, más claro` (22)
 
 ## Texto promocional (≤170)
 
@@ -87,10 +82,9 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 
 ## URLs
 
-- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes; el
-  correo de contacto `gradehub.app@gmail.com` está en `privacidad.html` y
-  `terminos.html`). Si Apple pide una página con contacto visible arriba, usar
-  `https://gradehub.cl/terminos.html` o agregar el correo a `preguntas.html`.
+- Soporte: `https://gradehub.cl/preguntas.html`. Antes del envío, abrir la URL
+  en una ventana sin sesión y verificar que el correo `gradehub.app@gmail.com`
+  esté visible y abra un mensaje nuevo. [App Review 1.5](https://developer.apple.com/app-store/review/guidelines/#developer-information).
 - Marketing: `https://gradehub.cl`
 - Política de privacidad: `https://gradehub.cl/privacidad.html` (ver `privacidad.md`).
 
@@ -121,22 +115,23 @@ Suggested review path
 5. To test deletion, sign out and use the separate disposable test account provided in these notes. Go to Ajustes → Datos y cuenta → Eliminar mi cuenta and follow the confirmations. Accounts using Sign in with Apple require Apple confirmation before deletion.
 ```
 
-### Build 1.0 (17): lleva la versión B, Amigos y dos funciones nuevas
+### Candidato 1.0.1
 
-El build de lanzamiento (el 17, que reemplaza al 14 del 5-dic) incluye la versión B (#1166, por decisión de
-Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor
-«Usar mis notas para elegir anuncios» no aparece**. El bloque anterior describe
-esta configuración. Antes de enviarlo, comprobar que las rutas y la cuenta
-demo calcen con el build seleccionado.
+La [PR #1628](https://github.com/gradehub-cl/zapatoviejo123/pull/1628) propone
+1.0.1 (18). Confirmar el número libre para el próximo archivo según la
+[checklist](checklist.md). El bloque describe la versión B (#1166),
+con anuncios de clases en Apoyo y sin recomendaciones de clases en Inicio.
+Comprobar las rutas y ambas cuentas demo en el build seleccionado antes de
+copiar estas notas.
 
 ## Pendiente de revisar
 
-- [ ] Que cada función nombrada siga visible en la versión iOS 1.0 (widgets,
+- [ ] Que cada función nombrada siga visible en el candidato 1.0.1 (widgets,
       Actividad en Vivo, foto del horario, suscripción de calendario).
-- [x] Capturas: listas en los archivos del proyecto, `app-store/capturas-6.9/`
-      (1320×2868) y `app-store/capturas-6.3/` (1206×2622). Al 7-dic App Store
-      Connect pide como mínimo la de iPhone con Dynamic Island mediana
-      (1206×2622 o 1179×2556); se suben las dos.
+- [ ] Confirmar las capturas de iPhone en la ficha seleccionada. Los archivos
+      del proyecto indican `app-store/capturas-6.9/` (1320×2868) y
+      `app-store/capturas-6.3/` (1206×2622). Priorizar la serie de pantalla
+      grande. [Tamaños aceptados por Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).
 - [ ] Verificar que las capturas de iPad de 13 pulgadas estén cargadas para la
       versión que admite iPad. [Tamaños aceptados por Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).
 - [ ] Verificar que el correo de soporte se vea desde la URL de soporte cargada.
