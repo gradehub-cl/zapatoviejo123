@@ -62,6 +62,18 @@ const { PGlite } = require('@electric-sql/pglite');
   await db.exec('select public.estadisticas_publicas_refrescar(); select public.estadisticas_publicas_refrescar();');
   const d = await comoAnon();
   chk('tras el refresco cuenta cuentas, ramos y solo las notas con valor', d.cuentas === 2 && d.activas_7d === 2 && d.ramos === 2 && d.notas === 2);
+  chk('dice cuándo se contó', typeof d.actualizado_at === 'string' && !Number.isNaN(Date.parse(d.actualizado_at)));
+  chk('con una foto anterior trae el ritmo por segundo, solo de los tres totales',
+    d.ritmo && Object.keys(d.ritmo).sort().join() === 'cuentas,notas,ramos' && d.ritmo.cuentas > 0);
+  // La foto anterior se guarda una vez por hora, no en cada refresco: si no, el
+  // ritmo sería la diferencia de 10 minutos y saltaría de un refresco a otro.
+  await db.exec("update public.estadisticas_publicas_cache set anterior_at = now() - interval '2 hours', actualizado_at = now() - interval '1 minute'");
+  await db.exec('select public.estadisticas_publicas_refrescar();');
+  const d2 = await comoAnon();
+  chk('pasada la hora, la foto anterior pasa a ser la última y sin cambios el ritmo es 0', d2.ritmo && d2.ritmo.cuentas === 0 && d2.ritmo.notas === 0);
+  await db.exec('select public.estadisticas_publicas_refrescar();');
+  const fila = (await db.query('select anterior_at < actualizado_at - interval \'30 seconds\' as vieja from public.estadisticas_publicas_cache')).rows[0];
+  chk('dentro de la hora, refrescar no pisa la foto anterior', fila.vieja === true);
   chk('refrescar no acumula filas', (await db.query('select count(*)::int n from public.estadisticas_publicas_cache')).rows[0].n === 1);
   await db.exec('set role anon');
   for (const s of ['select * from public.estadisticas_publicas_cache', 'select public.estadisticas_publicas_refrescar()', 'select public.estadisticas_publicas_calcular()'])

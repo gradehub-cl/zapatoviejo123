@@ -123,6 +123,10 @@ async function limpiarCacheYRecargar(){
   location.reload();
   return true;
 }
+// La landing (index.html) tapa el login para quien llega por primera vez. Con
+// sesión o al recuperar la clave manda la app; en un entorno sin documento real
+// (tests) no hay nada que quitar.
+function quitarLanding(){try{document.documentElement.classList.remove('landing');}catch(e){}}
 async function boot(){
   let recargando=false;
   try{
@@ -148,6 +152,7 @@ async function boot(){
         currentUser=null;closeModal();showAuthScreen();location.reload();return;
       }
       if(event==='PASSWORD_RECOVERY'){
+        quitarLanding();
         enRecuperacion=true;
         if(session)currentUser=session.user;
         limpiarFragmentoAuth();
@@ -174,6 +179,9 @@ async function boot(){
       if(entradaApple)recordarMetodoLogin('apple');
     }
     currentUser=session.user;
+    // Con sesión no hay landing (index.html la decide antes de pintar con lo
+    // que hay en localStorage; si una sesión aparece igual, manda la sesión).
+    quitarLanding();
     // Si venimos de un correo de recuperación, se muestra la pantalla de nueva
     // contraseña en vez de entrar directo a la app (ver LLEGA_DE_RECUPERACION).
     limpiarFragmentoAuth();

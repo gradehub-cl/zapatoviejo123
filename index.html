@@ -124,10 +124,276 @@
      app tampoco hay zoom: ni pellizcando ni al tocar un campo, que acercaba la
      pantalla como una página. En la web se conserva. -->
 <script>try{if(window.Capacitor&&Capacitor.isNativePlatform()){document.documentElement.classList.add('app-nativa');const v=document.querySelector('meta[name=viewport]');if(v)v.content+=', maximum-scale=1, user-scalable=no';}}catch(e){}</script>
+<!-- Landing (2026-12-11): quien llega a gradehub.cl por primera vez ve una
+     página que explica GradeHub antes del login. Se decide ANTES de pintar,
+     solo con lo que hay en este equipo: nunca en la app nativa ni instalada
+     como app, nunca con sesión (clave sb-…-auth-token) ni si ya entró alguna
+     vez acá (gradehub_ultimo_login), y nunca con un link especial: cualquier
+     parámetro que no sea de campaña (?amigo=, invitaciones, ?code= de OAuth) o
+     un #fragmento (recuperación de clave) va directo a lo de siempre. -->
+<script>try{(function(d){if(d.classList.contains('app-nativa'))return;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;var p=location.pathname;if(p!=='/'&&p!=='/index.html')return;if(location.hash)return;var ok=true;new URLSearchParams(location.search).forEach(function(v,k){if(!/^(utm_[a-z_]+|fbclid|gclid|igshid|ref)$/.test(k))ok=false;});if(!ok)return;var ls=window.localStorage;for(var i=0;i<ls.length;i++){var k=ls.key(i);if(/^sb-.+-auth-token$/.test(k)||k==='gradehub_ultimo_login')return;}d.classList.add('landing');})(document.documentElement);}catch(e){}</script>
 <link rel="stylesheet" href="styles.css?v=__ASSET_VERSION__"/>
 <link rel="stylesheet" href="festivos.css?v=__ASSET_VERSION__"/>
 </head>
 <body>
+<!-- LANDING: solo web, sin sesión. La muestra el script de <head> (html.landing);
+     estilos en styles.css bajo #landing. «Entrar» lleva al login de siempre. -->
+<div id="landing" aria-label="GradeHub">
+ <div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+ <header class="lp-nav"><div class="lp-glass">
+  <a class="lp-marca" href="/"><img src="logo.svg?v=__ASSET_VERSION__" alt="" width="28" height="28">GradeHub</a>
+  <button class="lp-btn" type="button" data-lp-entrar>Entrar</button>
+ </div></header>
+ <main class="lp-wrap">
+  <section class="lp-hero">
+   <div>
+    <h1>Sabe qué nota necesitas. Antes de la prueba.</h1>
+    <p class="lp-lead">Tus ramos llegan con el programa oficial de tu U. Anotas tus notas y GradeHub te dice cuánto te falta para aprobar.</p>
+    <button class="lp-btn lp-btn-xl" type="button" data-lp-entrar>Entrar gratis</button>
+    <div class="lp-tiendas"><a href="https://apps.apple.com/cl/app/id6834207639" aria-label="Descargar en el App Store"><img src="marcas/app-store-es.svg" alt="" width="120" height="40"></a><a href="https://play.google.com/store/apps/details?id=cl.gradehub.app" aria-label="Disponible en Google Play"><img src="marcas/google-play-es.png" alt="" width="148" height="44"></a></div>
+    <div class="lp-vivo" id="lp-vivo" hidden>
+     <div class="lp-stat lp-glass"><b data-lp-cifra="cuentas" aria-label="—">—</b><span>estudiantes</span></div>
+     <div class="lp-stat lp-glass"><b data-lp-cifra="ramos" aria-label="—">—</b><span>ramos</span></div>
+     <div class="lp-stat lp-glass"><b data-lp-cifra="notas" aria-label="—">—</b><span>notas</span></div>
+    </div>
+    <div class="lp-punto" id="lp-punto" hidden>En vivo</div>
+   </div>
+   <div class="lp-escena lp-glass" id="lp-escena">
+    <div class="lp-debajo">
+     <div class="lp-ficha lp-glass">
+      <div><h3>Introducción a la Microeconomía</h3><small>MIC1505 · 40% evaluado · con programa oficial</small></div>
+      <div class="lp-prom"><b>4,9</b><span class="lp-pill">Necesitas 3,4 en lo que queda para aprobar</span></div>
+      <div class="lp-barra"><i></i></div>
+      <div class="lp-fila"><span>Solemne <em>· 30%</em></span><b style="color:var(--lp-ok)">5,5</b></div>
+      <div class="lp-fila"><span>Control 1 <em>· 10%</em></span><b style="color:var(--lp-bad)">3,2</b></div>
+      <div class="lp-fila"><span>Control 2, Tareas y Examen <em>· 60%</em></span><b style="color:var(--lp-ink3)">—</b></div>
+     </div>
+    </div>
+    <canvas class="lp-lienzo" id="lp-lienzo" role="img" aria-label="Una planilla de Excel desordenada que se raspa para mostrar debajo el ramo ordenado en GradeHub"></canvas>
+    <div class="lp-aro" id="lp-aro" aria-hidden="true"></div>
+    <div class="lp-pista" id="lp-pista" aria-hidden="true"><i></i><span>Raspa tu Excel</span></div>
+    <button class="lp-btn lp-btn-sec lp-reset" id="lp-reset" type="button">Mostrarlo de una</button>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube">
+   <h2>Juega con tu examen</h2>
+   <p class="lp-lead">Mueve la barra y mira, antes de rendir, si te alcanza.</p>
+   <div class="lp-sim lp-glass">
+    <div>
+     <div class="lp-lbl"><label for="lp-rango">Lo que te sacas en lo que queda (60%)</label><output id="lp-valor" for="lp-rango">4,0</output></div>
+     <input class="lp-rango" id="lp-rango" type="range" min="1" max="7" step="0.1" value="4">
+     <div class="lp-fila"><span>Solemne <em>· 30%</em></span><b>5,5</b></div>
+     <div class="lp-fila"><span>Control 1 <em>· 10%</em></span><b>3,2</b></div>
+     <div class="lp-fila"><span>Lo que queda <em>· 60%</em></span><b id="lp-queda">4,0</b></div>
+    </div>
+    <div class="lp-resultado lp-glass" aria-live="polite"><small style="color:var(--lp-ink3);font-weight:650">Nota final</small><b id="lp-final">4,4</b><span class="lp-estado" id="lp-estado">Al borde</span></div>
+   </div>
+   <p class="lp-nota">Un ramo de ejemplo. En la app, cada ramo usa las reglas de su programa.</p>
+  </section>
+
+  <section class="lp-band lp-sube lp-amigos">
+   <div>
+    <h2>Encuentra tu ventana con tus amigos</h2>
+    <p class="lp-lead">Mira quién está en clase ahora, qué ramos comparten y cuándo están libres a la vez. Tus notas no se comparten, salvo que los dos quieran.</p>
+    <div class="lp-chips" role="group" aria-label="Elige un amigo">
+     <button class="lp-chip" type="button" aria-pressed="true" data-lp-amigo="0" style="--lp-c:#7c5cff"><i>S</i>Sofi</button>
+     <button class="lp-chip" type="button" aria-pressed="false" data-lp-amigo="1" style="--lp-c:#0d7a6b"><i>T</i>Tomás</button>
+     <button class="lp-chip" type="button" aria-pressed="false" data-lp-amigo="2" style="--lp-c:#c2410c"><i>C</i>Cata</button>
+    </div>
+    <div class="lp-ahora" id="lp-ahora"></div>
+   </div>
+   <div class="lp-semana lp-glass">
+    <div class="lp-grilla" id="lp-grilla" aria-hidden="true"></div>
+    <div class="lp-leyenda"><span><i style="background:var(--lp-teal)"></i>Tus clases</span><span><i style="border:2px dashed var(--lp-violet)"></i>Las de tu amigo</span><span><i style="background:var(--lp-violet)"></i>Ramo juntos</span><span><i style="box-shadow:inset 0 0 0 2px var(--lp-mid)"></i>Libres a la vez</span></div>
+    <div class="lp-resumen" id="lp-resumen" aria-live="polite"></div>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube">
+   <h2>Lo que un Excel no hace</h2>
+   <div class="lp-bento">
+    <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>El programa oficial ya está cargado</h3><p>Ponderaciones, eximición y reglas de cada ramo, sacadas del programa de tu U.</p></article>
+    <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c1-4 9-4 10 0M11 20c1-4 9-4 10 0"/></svg><h3>Tus compañeros completan lo que falta</h3><p>Si tu ramo no tiene programa, te sugerimos las ponderaciones de tu sección. Con tres que coinciden, quedan confirmadas.</p><div class="lp-cons" aria-hidden="true"><i>1</i><i>2</i><i>3</i></div></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><h3>Notas desde Canvas</h3><p>Llegan solas; tú las revisas.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg><h3>Programa en PDF</h3><p>Súbelo y lo leemos por ti.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Agenda de pruebas</h3><p>Todo el semestre en un calendario.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3>Malla y horario</h3><p>Tu carrera y tu próximo semestre.</p></article>
+    <article class="lp-tarj lp-glass lp-total"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg><h3>En la web, el iPhone y Android</h3><p>Se sincroniza solo. En el iPhone, tu promedio también vive en un widget, y al cerrar el semestre te espera tu Wrapped.</p></article>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube">
+   <h2>Hecho para tu U</h2>
+   <p class="lp-lead">Con su vocabulario, sus mallas y sus programas.</p>
+   <div class="lp-us" aria-label="UC, FEN UChile, UAI, UAndes, UDD, UChile, UDP, UNAB y UCN"><div aria-hidden="true"><span class="lp-glass">UC</span><span class="lp-glass">FEN UChile</span><span class="lp-glass">UAI</span><span class="lp-glass">UAndes</span><span class="lp-glass">UDD</span><span class="lp-glass">UChile</span><span class="lp-glass">UDP</span><span class="lp-glass">UNAB</span><span class="lp-glass">UCN</span></div><div aria-hidden="true"><span class="lp-glass">UC</span><span class="lp-glass">FEN UChile</span><span class="lp-glass">UAI</span><span class="lp-glass">UAndes</span><span class="lp-glass">UDD</span><span class="lp-glass">UChile</span><span class="lp-glass">UDP</span><span class="lp-glass">UNAB</span><span class="lp-glass">UCN</span></div></div>
+  </section>
+
+  <section class="lp-band lp-sube">
+   <div class="lp-cierre lp-glass">
+    <h2>Tu semestre, más claro.</h2>
+    <p class="lp-lead" style="margin-bottom:18px">Gratis, hecha en Chile por estudiantes.</p>
+    <button class="lp-btn lp-btn-xl" type="button" data-lp-entrar>Entrar gratis</button>
+    <div class="lp-tiendas" style="justify-content:center"><a href="https://apps.apple.com/cl/app/id6834207639" aria-label="Descargar en el App Store"><img src="marcas/app-store-es.svg" alt="" width="120" height="40"></a><a href="https://play.google.com/store/apps/details?id=cl.gradehub.app" aria-label="Disponible en Google Play"><img src="marcas/google-play-es.png" alt="" width="148" height="44"></a></div>
+    <div class="lp-qr lp-glass"><svg class="lp-qr-img" viewBox="0 0 29 29" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM19 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM27 11h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM2 13h1v1h-1zM7 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM2 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z"/></svg><span>¿Estás en el computador?<br>Escanéalo y sigue en tu celular.</span></div>
+   </div>
+  </section>
+ </main>
+ <footer class="lp-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas.html">Preguntas frecuentes</a><button type="button" data-lp-entrar data-lp-profe>Soy profesor particular</button><a href="/terminos.html">Términos</a><a href="/privacidad.html">Privacidad</a></nav><div>GradeHub SpA · Hecha en Chile por estudiantes</div></footer>
+</div>
+<script>
+// La landing vive delante del login solo si el script de <head> puso
+// html.landing. Todo lo de acá es adorno: si algo falla, «Entrar» sigue
+// funcionando porque solo quita esa clase. Va en una función (no en un
+// bloque) para que ningún nombre de acá llegue al ámbito global de la app.
+(function(){
+const raiz=document.documentElement,lp=document.getElementById('landing');
+if(lp&&raiz.classList.contains('landing')){
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const coma=x=>x.toFixed(1).replace('.',',');
+let activa=true;
+function entrar(profe){
+  activa=false;
+  raiz.classList.remove('landing');
+  try{window.scrollTo(0,0);}catch(e){}
+  try{if(typeof track==='function')track('landing_entrar',{profe:!!profe});}catch(e){}
+  if(profe&&typeof alternarEntradaProfesor==='function'){try{alternarEntradaProfesor();}catch(e){}}
+}
+lp.querySelectorAll('[data-lp-entrar]').forEach(b=>b.addEventListener('click',()=>entrar(b.hasAttribute('data-lp-profe'))));
+
+/* Cifras en vivo: la misma RPC pública del login (solo agregados). Con
+   `ritmo` (por segundo, de la última hora) siguen subiendo entre refrescos. */
+const fmt=n=>Math.floor(n).toLocaleString('es-CL');
+function rodillo(b,txt){
+  if(b.dataset.lpTxt===txt)return;
+  b.dataset.lpTxt=txt;
+  if(b.childElementCount!==txt.length||b.querySelector('.lp-dig')===null)
+    b.innerHTML=[...txt].map(c=>/\d/.test(c)?'<span class="lp-dig" aria-hidden="true"><i>'+'0123456789'.split('').map(d=>'<u>'+d+'</u>').join('')+'</i></span>':'<span aria-hidden="true">'+c+'</span>').join('');
+  [...txt].forEach((c,i)=>{const s=b.children[i];if(s&&/\d/.test(c)&&s.firstChild)s.firstChild.style.transform='translateY(-'+(+c*1.2)+'em)';});
+  b.setAttribute('aria-label',txt);
+}
+async function cifras(){
+  const cli=typeof supabaseClient!=='undefined'?supabaseClient:null;
+  if(!cli)return;
+  let d=null;
+  try{const r=await cli.rpc('estadisticas_publicas');if(!r.error)d=r.data;}catch(e){}
+  if(!d||!(Number(d.cuentas)>=100))return;
+  const caja=document.getElementById('lp-vivo');
+  const els=[...caja.querySelectorAll('[data-lp-cifra]')];
+  const base=Date.parse(d.actualizado_at||'')||Date.now(),ritmo=d.ritmo&&typeof d.ritmo==='object'?d.ritmo:null;
+  const valor=k=>{const v=Number(d[k])||0,r=ritmo?Math.max(0,Number(ritmo[k])||0):0;return v+r*Math.max(0,(Date.now()-base)/1000);};
+  caja.hidden=false;
+  if(ritmo)document.getElementById('lp-punto').hidden=false;
+  els.forEach(b=>rodillo(b,fmt(reduce?valor(b.dataset.lpCifra):valor(b.dataset.lpCifra)*.7)));
+  const pinta=()=>{if(activa)els.forEach(b=>rodillo(b,fmt(valor(b.dataset.lpCifra))));};
+  setTimeout(pinta,reduce?0:120);
+  if(ritmo)setInterval(pinta,1500);
+}
+if(document.readyState==='complete')cifras();else window.addEventListener('load',cifras);
+
+/* Raspar el Excel */
+const esc=document.getElementById('lp-escena'),cv=document.getElementById('lp-lienzo'),aro=document.getElementById('lp-aro'),pista=document.getElementById('lp-pista'),reset=document.getElementById('lp-reset');
+const ctx=cv&&cv.getContext?cv.getContext('2d'):null;
+const FILAS=[['','A','B','C','D','E'],['1','Ramo','Nota','%','Pond.','???'],['2','Solemne','5,5','30%','1,65',''],['3','Control 1','3,2','10','0,32','ojo'],['4','Control 2','','10%','#¡REF!',''],['5','Tareas','','15%','#¡VALOR!',''],['6','Examen','','35','=B6*D6',''],['7','TOTAL','','110%','#¡DIV/0!','¿?'],['8','','','','',''],['9','¿necesito?','=(4-E7)/','','','preguntar'],['10','','','','',''],['11','cálculo II','4,1','','???',''],['12','lab','6,0','6,8','',''],['13','','','','',''],['14','¿eximición?','','','',''],['15','','','','',''],['16','FINAL','#N/A','','',''],['17','','','','',''],['18','','','','',''],['19','','','','',''],['20','','','','',''],['21','','','','','']];
+let W=0,H=0,trazos=0,ultimo=null,listo=false;
+function dibujar(){
+  if(!ctx)return;
+  const r=esc.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const fh=28,c0=30,cw=(W-c0)/5;ctx.font='12px Calibri, Arial, sans-serif';ctx.textBaseline='middle';
+  FILAS.forEach((f,i)=>f.forEach((v,j)=>{
+    const x=j?c0+(j-1)*cw:0,y=i*fh,w=j?cw:c0;
+    if(y>H)return;
+    let fondo=null,tinta='#222';
+    if(!i||!j){fondo='#f0f0f0';tinta='#666';}
+    else if(/^[#=]/.test(v)&&/#/.test(v)){tinta='#c00';}
+    else if(/\?/.test(v))fondo='#fff2a8';
+    else if(v==='5,5'||v==='6,0')fondo='#c6efce';
+    else if(v==='3,2')fondo='#ffc7ce';
+    if(fondo){ctx.fillStyle=fondo;ctx.fillRect(x,y,w,fh);}
+    ctx.strokeStyle='#d4d4d4';ctx.strokeRect(x+.5,y+.5,w,fh);
+    if(v){ctx.save();ctx.beginPath();ctx.rect(x,y,w,fh);ctx.clip();ctx.fillStyle=tinta;ctx.font=(/#/.test(v)?'bold ':'')+'12px Calibri, Arial, sans-serif';ctx.textAlign=(!i||!j)?'center':'left';ctx.fillText(v,(!i||!j)?x+w/2:x+6,y+fh/2);ctx.restore();}
+  }));
+  for(let y=FILAS.length*fh;y<H;y+=fh){ctx.strokeStyle='#d4d4d4';ctx.strokeRect(.5,y+.5,c0,fh);for(let j=0;j<5;j++)ctx.strokeRect(c0+j*cw+.5,y+.5,cw,fh);}
+}
+function avance(){
+  try{const d=ctx.getImageData(0,0,cv.width,cv.height).data;let v=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<20)v++;}return v/t;}catch(e){return 0;}
+}
+function rasparA(x,y,radio){
+  ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=radio*2;
+  ctx.beginPath();ctx.moveTo(ultimo?ultimo[0]:x,ultimo?ultimo[1]:y);ctx.lineTo(x+.01,y);ctx.stroke();ultimo=[x,y];
+  if(++trazos%10===0&&avance()>.5)terminar();
+}
+function terminar(){if(listo)return;listo=true;cv.classList.add('lp-listo');aro.style.opacity=0;esc.classList.add('lp-raspado');reset.textContent='Volver al Excel';try{if(typeof track==='function')track('landing_raspar');}catch(e){}}
+function empezar(){listo=false;trazos=0;ultimo=null;cv.classList.remove('lp-listo');esc.classList.remove('lp-raspado');reset.textContent='Mostrarlo de una';dibujar();}
+if(ctx&&esc){
+  dibujar();
+  let ancho=W;
+  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>40&&!listo){ancho=r.width;empezar();}});
+  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  cv.addEventListener('pointerdown',e=>{ultimo=null;try{cv.setPointerCapture(e.pointerId);}catch(_){}const [x,y]=pos(e);rasparA(x,y,e.pointerType==='mouse'?46:40);pista.style.opacity=0;});
+  cv.addEventListener('pointermove',e=>{
+    const [x,y]=pos(e);aro.style.transform='translate('+x+'px,'+y+'px)';
+    if(e.pointerType==='mouse'||e.buttons){aro.style.opacity=listo?0:1;rasparA(x,y,e.pointerType==='mouse'?46:40);pista.style.opacity=0;}
+  });
+  const soltar=()=>{ultimo=null;aro.style.opacity=0;};
+  cv.addEventListener('pointerup',soltar);cv.addEventListener('pointerleave',soltar);cv.addEventListener('pointercancel',soltar);
+  reset.addEventListener('click',()=>{if(listo){empezar();pista.style.opacity=1;}else terminar();});
+}
+
+/* Simulador */
+const rg=document.getElementById('lp-rango'),fin=document.getElementById('lp-final'),est=document.getElementById('lp-estado'),val=document.getElementById('lp-valor'),qd=document.getElementById('lp-queda');
+function sim(){const q=+rg.value,f=(5.5*30+3.2*10+q*60)/100,fr=Math.round(f*10+1e-9)/10;val.value=coma(q);qd.textContent=coma(q);fin.textContent=coma(fr);
+  const [c,t]=fr<4?['var(--lp-bad)','Reprobado']:fr<4.5?['var(--lp-mid)','Al borde']:['var(--lp-ok)','Aprobado'];fin.style.color=c;est.textContent=t;est.style.color=c;}
+if(rg){rg.addEventListener('input',sim);sim();}
+
+/* Amigos: ventanas libres a la vez (horarios de ejemplo) */
+const MOD=['8:20','9:40','11:00','12:20','14:50','16:10'],DIAS=['Lun','Mar','Mié','Jue','Vie'];
+const YO=['0-0','0-1','0-2','1-1','1-2','1-4','2-0','2-1','3-1','3-2','4-0','4-4'];
+const AMIGOS=[
+  {n:'Sofi',c:'#7c5cff',ocup:['0-0','0-1','1-0','1-5','2-0','2-1','2-4','3-0','3-4','4-1','4-2','0-5'],comun:['0-0','0-1','2-0','2-1'],ramo:'Cálculo I',ahora:'En clase · Cálculo I'},
+  {n:'Tomás',c:'#0d7a6b',ocup:['0-4','0-5','1-0','1-1','1-2','2-2','2-5','3-0','3-5','4-1','4-5','0-2'],comun:['1-1','1-2'],ramo:'Microeconomía',ahora:'Libre hasta las 14:50'},
+  {n:'Cata',c:'#c2410c',ocup:['0-4','0-5','1-0','1-4','1-5','2-2','2-4','2-5','3-0','3-4','4-2','4-4'],comun:['1-4','4-4'],ramo:'Química',ahora:'Libre hasta las 16:10'}];
+const grilla=document.getElementById('lp-grilla'),resumen=document.getElementById('lp-resumen'),ahora=document.getElementById('lp-ahora');
+let elegido=0;
+function semana(){
+  if(!grilla)return;
+  const a=AMIGOS[elegido],yo=new Set(YO),ot=new Set(a.ocup),com=new Set(a.comun);let libres=0;
+  let h='<span></span>'+DIAS.map(d=>'<span>'+d+'</span>').join('');
+  MOD.forEach((m,i)=>{h+='<span>'+(i===3?'':m)+'</span>';DIAS.forEach((_,d)=>{const k=d+'-'+i,c=['lp-celda'];
+    if(yo.has(k))c.push('lp-yo');if(ot.has(k))c.push('lp-otro');if(com.has(k))c.push('lp-comun');
+    if(i===3)c.push('lp-almuerzo');else if(!yo.has(k)&&!ot.has(k)){c.push('lp-libres');libres++;}
+    h+='<div class="'+c.join(' ')+'"></div>';});});
+  grilla.innerHTML=h;
+  resumen.textContent='Con '+a.n+': '+libres+' bloques libres a la vez y '+a.ramo+' juntos.';
+}
+function listaAhora(){
+  if(!ahora)return;
+  ahora.innerHTML=AMIGOS.map(a=>'<div class="lp-glass"><i style="background:'+a.c+'"></i><b>'+a.n+'</b><span style="color:var(--lp-ink2)">'+a.ahora+'</span></div>').join('');
+}
+lp.querySelectorAll('[data-lp-amigo]').forEach(b=>b.addEventListener('click',()=>{
+  elegido=+b.dataset.lpAmigo;lp.querySelectorAll('[data-lp-amigo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));semana();
+}));
+semana();listaAhora();
+
+/* Brillo que sigue al mouse; en el celular se enciende la tarjeta del centro */
+lp.querySelectorAll('.lp-tarj').forEach(t=>{
+  t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)+'px');t.style.setProperty('--my',(e.clientY-r.top)+'px');});
+});
+if('IntersectionObserver' in window){
+  const ioSube=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('lp-vis');ioSube.unobserve(e.target);}}),{threshold:.12});
+  lp.querySelectorAll('.lp-sube').forEach(s=>ioSube.observe(s));
+  if(window.matchMedia&&matchMedia('(hover: none)').matches){
+    const ioCentro=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('lp-on',e.isIntersecting)),{rootMargin:'-42% 0px -42% 0px'});
+    lp.querySelectorAll('.lp-tarj').forEach(t=>ioCentro.observe(t));
+  }
+}else lp.querySelectorAll('.lp-sube').forEach(s=>s.classList.add('lp-vis'));
+try{if(typeof track==='function')track('landing_vista');else window.addEventListener('load',()=>{if(typeof track==='function')track('landing_vista');});}catch(e){}
+}
+})();
+</script>
 <!-- Pantalla de carga de la app. Calza con el splash nativo
      (ios/App/App/Base.lproj/LaunchScreen.storyboard): mismo fondo y el logo de
      96 px al centro. Las capas van por separado, cada una con un "tapa" del color

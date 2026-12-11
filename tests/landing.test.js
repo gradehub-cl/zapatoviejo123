@@ -1,0 +1,54 @@
+// La landing (2026-12-11) se pone delante del login solo para quien llega por
+// primera vez a gradehub.cl en el navegador. Este test revienta si empieza a
+// tapar la app a quien ya tiene sesión, a la app nativa o a un link especial.
+const fs = require('fs'), vm = require('vm');
+const leer = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
+const html = leer('index.html'), css = leer('styles.css'), arranque = leer('src/app-session/arranque.js');
+let ok = 0, fail = 0;
+const chk = (n, c) => { if (c) { ok++; console.log('  ok   ' + n); } else { fail++; console.log('  FAIL ' + n); } };
+
+const decide = html.match(/<script>(try\{\(function\(d\)\{if\(d\.classList\.contains\('app-nativa'\)\)[\s\S]*?)<\/script>/);
+chk('hay un script en <head> que decide antes de pintar', !!decide && html.indexOf(decide[0]) < html.indexOf('<body>'));
+function correr({ ruta = '/', query = '', hash = '', ls = {}, nativa = false, standalone = false, sinStorage = false } = {}) {
+  const clases = new Set(nativa ? ['app-nativa'] : []);
+  const claves = Object.keys(ls);
+  const ctx = {
+    document: { documentElement: { classList: { contains: c => clases.has(c), add: c => clases.add(c) } } },
+    location: { pathname: ruta, search: query, hash },
+    URLSearchParams,
+    navigator: { standalone: false },
+    matchMedia: q => ({ matches: standalone && /standalone/.test(q) }),
+  };
+  ctx.window = ctx;
+  if (sinStorage) Object.defineProperty(ctx, 'localStorage', { get() { throw new Error('bloqueado'); } });
+  else ctx.localStorage = { length: claves.length, key: i => claves[i] };
+  vm.runInNewContext(decide[1], ctx);
+  return clases.has('landing');
+}
+const sesion = { 'sb-lsulsnswzesyekpsvlql-auth-token': '{}' };
+chk('primera visita a la raíz: landing', correr() === true);
+chk('con campaña (utm, Instagram): landing', correr({ query: '?utm_source=qr&fbclid=x&igshid=y' }) === true);
+chk('con sesión guardada: nunca', correr({ ls: sesion }) === false);
+chk('si ya entró antes en este equipo: directo al login', correr({ ls: { gradehub_ultimo_login: 'google' } }) === false);
+chk('en la app nativa (Android carga gradehub.cl): nunca', correr({ nativa: true }) === false);
+chk('instalada como app en la pantalla de inicio: nunca', correr({ standalone: true }) === false);
+chk('link de amigo (?amigo=): nunca', correr({ query: '?amigo=sofi' }) === false);
+chk('vuelta de OAuth (?code=): nunca', correr({ query: '?code=abc' }) === false);
+chk('recuperación de clave (#…): nunca', correr({ hash: '#access_token=x&type=recovery' }) === false);
+chk('otras páginas: nunca', correr({ ruta: '/calculadora' }) === false);
+chk('si el navegador bloquea localStorage: no se arriesga', correr({ sinStorage: true }) === false);
+
+chk('la landing parte oculta y solo html.landing la muestra', /#landing\{display:none\}/.test(css) && /html\.landing #landing\{display:block;/.test(css));
+chk('trae botones «Entrar» que llevan al login', (html.match(/data-lp-entrar/g) || []).length >= 3 && /raiz\.classList\.remove\('landing'\)/.test(html));
+chk('con sesión, el arranque la quita igual', /currentUser=session\.user;[\s\S]{0,300}quitarLanding\(\)/.test(arranque));
+chk('la recuperación de clave también la quita', /PASSWORD_RECOVERY'\)\{\n\s*quitarLanding\(\)/.test(arranque) && /function quitarLanding\(\)\{try\{document\.documentElement\.classList\.remove\('landing'\)/.test(arranque));
+const js = html.slice(html.indexOf('<script>\n// La landing vive'), html.indexOf('</script>', html.indexOf('<script>\n// La landing vive')));
+let compila = true; try { new vm.Script(js.replace('<script>', '')); } catch (e) { compila = false; }
+chk('el script de la landing compila', js.length > 1000 && compila);
+chk('las cifras salen de la misma RPC pública y con el mínimo de cuentas', /rpc\('estadisticas_publicas'\)/.test(js) && /Number\(d\.cuentas\)>=100/.test(js));
+chk('las cifras parten ocultas (si la RPC falla no queda una banda vacía)', /id="lp-vivo" hidden/.test(html) && /#landing \.lp-vivo\[hidden\]\{display:none\}/.test(css));
+chk('respeta reducir movimiento', /#landing[^{]*prefers-reduced-motion|prefers-reduced-motion:reduce\)\{#landing/.test(css) && /prefers-reduced-motion: reduce/.test(js));
+chk('tiendas con sus enlaces oficiales', /apps\.apple\.com\/cl\/app\/id6834207639/.test(html) && /id=cl\.gradehub\.app/.test(html));
+
+console.log(`\n${ok} ok, ${fail} fail`);
+if (fail) process.exit(1);
