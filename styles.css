@@ -7743,14 +7743,15 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-f3{--x:46%;--y:600px;--s:96px;--p:.8;--d:14s}
 #landing .lp-f4{--x:89%;--y:680px;--s:88px;--p:1.8;--d:30s}
 /* El logo en 3D: las tres capas del logo (gris, turquesa, morado) apiladas.
-   Las capas están acostadas, así que nunca deben verse de canto: se miran
-   siempre desde arriba (40°), se balancean ±35° en vez de dar la vuelta, y
-   se contrarresta la inclinación que .lp-forma les da con el mouse o el scroll. */
-#landing .lp-logo3d{transform:rotateY(calc(var(--lp-fx,0)*-45deg)) rotateX(calc(var(--lp-fy,0)*15deg - var(--lp-fs,0)*120deg)) rotateX(-40deg) rotateY(-20deg);animation:lp-logo-balanceo calc(var(--d)/3) var(--ease-standard) infinite alternate}
-@keyframes lp-logo-balanceo{
- from{transform:rotateY(calc(var(--lp-fx,0)*-45deg)) rotateX(calc(var(--lp-fy,0)*15deg - var(--lp-fs,0)*120deg)) rotateX(-40deg) rotateY(-35deg)}
- to{transform:rotateY(calc(var(--lp-fx,0)*-45deg)) rotateX(calc(var(--lp-fy,0)*15deg - var(--lp-fs,0)*120deg)) rotateX(-40deg) rotateY(35deg)}}
-#landing .lp-capa{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(calc((var(--n) - 1)*var(--s)*.24))}
+   Giran completas y las capas respiran (se separan y se juntan). Están
+   acostadas, así que se miran siempre desde arriba (40°) y se contrarresta
+   la inclinación que .lp-forma les da con el mouse o el scroll: nunca quedan
+   de canto. */
+#landing .lp-logo3d{--lp-fija:rotateY(calc(var(--lp-fx,0)*-45deg)) rotateX(calc(var(--lp-fy,0)*15deg - var(--lp-fs,0)*120deg)) rotateX(-40deg);
+ transform:var(--lp-fija) rotateY(-20deg);animation:lp-logo-gira 9s linear infinite}
+@keyframes lp-logo-gira{from{transform:var(--lp-fija) rotateY(0)}to{transform:var(--lp-fija) rotateY(360deg)}}
+#landing .lp-capa{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(calc((var(--n) - 1)*var(--s)*.24));animation:lp-capa-respira 1.8s var(--ease-standard) infinite alternate}
+@keyframes lp-capa-respira{from{transform:translateY(calc((var(--n) - 1)*var(--s)*.17))}to{transform:translateY(calc((var(--n) - 1)*var(--s)*.31))}}
 #landing .lp-capa:nth-child(1){--c:#a6a8b1}
 #landing .lp-capa:nth-child(2){--c:#2dd4bf}
 #landing .lp-capa:nth-child(3){--c:#a78bfa}
@@ -8156,7 +8157,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-tarj:hover .lp-cons i:nth-child(2){transition-delay:150ms}
 #landing .lp-tarj:hover .lp-cons i:nth-child(3){transition-delay:300ms}
 }
-@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-album .lp-sobre,#landing .lp-btn,#landing .lp-laser rect,#landing .lp-plinea i::before,#landing .lp-pvivo::before,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-listo .lp-sobre,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea,#landing .lp-plinea i{transition:none}html.landing #landing{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-capa,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-album .lp-sobre,#landing .lp-btn,#landing .lp-laser rect,#landing .lp-plinea i::before,#landing .lp-pvivo::before,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-listo .lp-sobre,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea,#landing .lp-plinea i{transition:none}html.landing #landing{scroll-behavior:auto}}
 @media (max-width:899px){#landing .lp-cara{padding:8px}#landing .lp-cfila{font-size:8px;gap:4px}#landing .lp-rareza{padding:1px 5px}#landing .lp-cmarca span+span{display:none}#landing .lp-cetq{font-size:9px}}
 #landing .lp-abierto.lp-vuela .lp-cromo{transform:translate(calc(var(--vx)*70vw),-120vh) rotate(calc(var(--vx)*160deg + 30deg));opacity:0;transition:transform 760ms var(--ease-viaje),opacity 700ms var(--ease-out);transition-delay:calc(var(--i)*50ms)}
 #landing .lp-sobre.lp-llega{animation:lp-llega 640ms var(--ease-out) both}
