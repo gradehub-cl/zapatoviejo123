@@ -617,3 +617,236 @@ MALLAS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-PLAN-COMUN']={
   3:['Taller de Programación','Taller de Habilidades Socioemocionales','Taller de Física II','Cálculo Integral','Álgebra Lineal'],
   4:['Taller de Física III','Probabilidades y Estadística'],
 };
+
+// Siglas por carrera. La UDD no publica un catálogo de cursos: las siglas salen
+// del encabezado de los programas de asignatura que cada facultad sube a
+// udd.cl (717 PDF de 2023 a 2026, leídos el 2026-12-11), cruzados por nombre
+// con la malla de arriba y solo dentro de la facultad que dicta la carrera
+// (D Derecho, DI Diseño, E Economía y Negocios —G para Global Business, D para
+// Negocios y Ciencia de Datos—, EB Educación, I Ingeniería —A/T Industrial, W
+// Informática e Innovación, B Obras Civiles, N Plan Común—, CI Cine, P
+// Periodismo y Publicidad, S Psicología, A Arquitectura, FF Enfermería, LC
+// Ciencia Política). Van por carrera porque el mismo nombre cambia de sigla
+// según la facultad: Lectura Crítica es DDCP13 en Derecho y PEDCP13 en
+// Periodismo.
+//
+// Donde dos programas dan siglas distintas para el mismo ramo de una carrera
+// el ramo queda SIN sigla, en vez de elegir uno (p. ej. Microeconomía ECE125 y
+// ECE211, Marketing II, Teorías Psicodinámicas STS121 bimestral y STS122
+// semestral, Guion I y Montaje I en Cine). Los ramos sin programa publicado
+// tampoco tienen. La sigla solo se muestra y ordena: el consenso de
+// ponderaciones de la UDD se agrupa por nombre (claveReporte), así que no se
+// parte entre quienes tienen sigla y quienes no.
+var SIGLAS_UDD_EXTRA={};
+SIGLAS_UDD_EXTRA['UDD-ARQUITECTURA']={
+  'Componentes de la Matemática':'AAM113', 'Teoría de la Ciudad Moderna y Contemporánea':'AAH224',
+  'Análisis Estructural':'ATE223', 'Sistemas Constructivos I':'AAS222', 'Sistemas Constructivos II':'AAS322',
+  'Arquitectura Latinoamericana Contemporánea':'AAH327', 'Elementos de la Ciudad y el Paisaje':'ADA324',
+  'Diseño y Laboratorio Estructural: Sismoresistencia':'ATE322', 'Sustentabilidad':'AAS323',
+  'Administración y Evaluación de Proyectos':'AAA325', 'Estrategia Proyectual':'AAE525',
+};
+SIGLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-DERECHO-CIENCIAS-SOCIALES-Y-HUMANIDADES']={
+  'Teoría General del Derecho':'DEG116', 'Introducción a la Economía':'DEN121',
+  'Fundamentos y Bases Constitucionales':'DEC118', 'Lectura Crítica':'DDCP13',
+};
+SIGLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-DISENO']={
+  'Representación Digital':'DIGI324',
+};
+SIGLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-ENFERMERIA']={
+  'Bases Teóricas de Enfermería y Bioética':'FFF116',
+};
+SIGLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-INGENIERIA-COMERCIAL']={
+  'Introducción al Management':'ECM116', 'Comunicación Oral':'EDCP12B', 'Comunicación Escrita':'EDCP11B',
+  'Introducción a la Economía':'ECE117', 'Contabilidad I':'ECF122',
+  'Pensamiento y Actualidad Económica':'ECA119', 'Business Tech':'ECT127',
+};
+SIGLAS_UDD_EXTRA['UDD-CIENCIA-POLITICA-Y-POLITICAS-PUBLICAS']={
+  'Procesos, Instituciones y Política Comparada':'LCP116', 'Microeconomía I':'LCP127',
+  'Teoría Política I':'LCP213', 'Administración Pública':'LCP218',
+  'Procesos Políticos y Sociales del Mundo Contemporáneo':'LCP126', 'Macroeconomía':'LCP228',
+  'Formación de la Ley y Asesoría Parlamentaria':'LCL226', 'Taller de Herramientas Estadísticas':'LCH227',
+  'Estructura y Dinámica de la Sociedad Internacional':'LCP225',
+  'Sistemas Electorales y Partidos Políticos':'LCP224', 'Teoría Política II':'LCP318',
+  'Proyección de Asia en el Sistema Internacional':'LCA313', 'Comportamiento Electoral':'LCP316',
+  'Teoría Política III':'LCP328', 'Políticas Públicas I':'LCPP320', 'Global Political Economy':'LCI324',
+  'Estrategias de Campaña y Marketing Político':'LCPP322', 'Políticas Públicas II':'LCP410',
+  'Análisis de Política Exterior':'LCA413', 'Opinión Pública y Análisis de Stakeholders':'LCP418',
+  'Evaluación Social de Proyectos':'LCP428',
+};
+SIGLAS_UDD_EXTRA['UDD-CINE-Y-COMUNICACION-AUDIOVISUAL']={
+  'Taller de Ficción I':'CIT112', 'Lenguaje Audiovisual':'CIC115', 'Introducción a la Edición':'CID116',
+  'Producción I':'CIP118', 'Fundamentos de la Dramaturgia':'CIF126',
+  'Movimientos Culturales y Artísticos':'CIH128', 'Producción II':'CIP122', 'Dirección de Fotografía':'CIF227',
+  'Banda Sonora':'CIB229', 'Historia del Documental':'CIH226', 'Guion III':'CIG227', 'Audiencias':'CIA223',
+  'Executive Production I':'CIP318',
+};
+SIGLAS_UDD_EXTRA['UDD-PERIODISMO-Y-COMUNICACION']={
+  'Alfabetización Mediática 1':'PAM111', 'Tendencias en el Periodismo y la Comunicación':'PPC115',
+  'Redacción Periodística 1':'PRP114', 'Fotoperiodismo':'PEF118', 'Alfabetización Mediática 2':'PAM122',
+  'Redacción Periodística 2':'PRP124', 'Taller de Ortografía y Gramática 2':'POG125',
+  'Lectura Crítica':'PEDCP13', 'Taller de Periodismo Informativo':'PDR218',
+  'Taller de Periodismo Radial':'PPR216', 'Periodismo Audiovisual':'PPA224',
+  'Lab de Innovación en Comunicaciones':'PIC223', 'Actualidad e Instituciones Económicas':'PEM222',
+  'Teoría de la Comunicación':'PTC125', 'Ética Profesional':'PEP317',
+  'Métodos de Investigación en Comunicación':'PIC323', 'Taller de Análisis y Visualización de Datos':'PAD324',
+  'Global View':'PEI327',
+};
+SIGLAS_UDD_EXTRA['UDD-PUBLICIDAD-Y-MARKETING']={
+  'Taller I':'PUT119', 'Lenguaje Audiovisual':'PBC117', 'Branding':'PBB211', 'Sociedad y Cultura':'PBH116',
+  'Taller II':'PBL121', 'Taller de Creación Escrita':'PBC124', 'Dinámicas de Marketing':'PBM127',
+  'Taller III':'PBL211', 'Chile en la Actualidad':'PBA212', 'Investigación de Mercado':'PBM215',
+  'Taller IV':'PBL221', 'Teoría de la Comunicación':'PBC121', 'Ética Profesional':'PBS416', 'Taller V':'PBL311',
+  'Storytelling':'PBC214', 'Planificación de Medios':'PBP222', 'Innovation and Seed Capital':'PBI323',
+};
+SIGLAS_UDD_EXTRA['UDD-DERECHO']={
+  'Derecho Romano':'DER117', 'Teoría General del Derecho':'DEG116', 'Historia del Derecho':'DEH119',
+  'Fundamentos y Bases Constitucionales':'DEC118', 'Teoría de la Ley y Sujetos de Derecho':'DCC126',
+  'Derecho Procesal Orgánico':'DDP126', 'Introducción a la Economía':'DEN121',
+  'Taller de Resolución de Casos':'DET124B', 'Lectura Crítica':'DDCP13', 'Ética I':'DES218',
+  'Teoría del Acto Jurídico':'DCC216', 'Normas Comunes de Procedimiento':'DNP212',
+  'Acciones y Órganos Constitucionales':'DEO213', 'Regulación Económica':'DEN217', 'Ética II':'DES228',
+  'Derechos Reales':'DCC226', 'Procedimientos Ordinarios':'DPP223', 'Derecho Administrativo I':'DEA224',
+  'Derecho Internacional Público':'DEI225',
+};
+SIGLAS_UDD_EXTRA['UDD-DISENO-GRAFICO']={
+  'Representación Digital':'DIGI324', 'Taller Gráfico I':'DIGG213', 'Laboratorio de Tipografía':'DIGR213',
+  'Exploración Gráfica':'DIGR214',
+};
+SIGLAS_UDD_EXTRA['UDD-DISENO-ESPACIOS-Y-OBJETOS']={
+  'Representación Digital':'DIGI324', 'Acondicionamiento Ambiental':'DIAM411', 'Diseño Universal':'DIAU323',
+  'Tecnología de la Iluminación':'DIAL412', 'Proyectos de Iluminación':'DIAL422',
+};
+SIGLAS_UDD_EXTRA['UDD-DISENO-INTERACCION-DIGITAL']={
+  'Representación Digital':'DIGI324', 'Narrativa':'DIID213', 'Programación Avanzada':'DIID214',
+};
+SIGLAS_UDD_EXTRA['UDD-DISENO-MODA-Y-GESTION']={
+  'Representación Digital':'DIGI324', 'Ilustración de Moda':'DIM217',
+};
+SIGLAS_UDD_EXTRA['UDD-INGENIERIA-COMERCIAL']={
+  'Introducción a la Economía':'ECE117', 'Pensamiento y Actualidad Económica':'ECA119',
+  'Introducción al Management':'ECM116', 'Comunicación Oral':'EDCP12B', 'Comunicación Escrita':'EDCP11B',
+  'Macroeconomía':'EME126', 'Business Tech':'ECT127', 'Contabilidad I':'ECF122', 'Cálculo':'ECM123',
+  'Comportamiento Organizacional':'ECA214', 'Contabilidad II':'ECF215', 'Probabilidades e Inferencia':'EFM216',
+  'Ética de los Negocios':'ECS221', 'Herramientas para el Análisis de Datos':'ECT224',
+  'Emprender con Impacto':'ECS225', 'Métodos Estadísticos':'EME222', 'Organizaciones Ágiles':'ECA312',
+  'Business Innovation Technologies':'ECT316', 'Estrategia de Visualización de Datos':'EME313',
+  'Finanzas':'EEF315', 'Estrategia':'ECG322', 'Proyecto de Análisis de Datos':'EME323',
+  'Emprendimiento Innovador':'ECS325', 'Finanzas Corporativas':'EEF324',
+};
+SIGLAS_UDD_EXTRA['UDD-GLOBAL-BUSINESS-ADMINISTRATION']={
+  'Economics 101':'ECE117G', 'Management 101':'ECM116G', 'Desafíos Globales':'ECD115G',
+  'Macroeconomics':'EME122G', 'Business Tech':'ECT127G', 'Microeconomics':'EME213G',
+  'International Business':'EIB215G', 'Marketing I':'ECM223G',
+};
+SIGLAS_UDD_EXTRA['UDD-NEGOCIOS-Y-CIENCIA-DE-DATOS']={
+  'Introducción a la Programación':'EIP113D', 'Fundamentos de Data Science':'EDT111D',
+  'Creatividad e Innovación':'ECI122D',
+};
+SIGLAS_UDD_EXTRA['UDD-DOBLE-GRADO-INGENIERIA-COMERCIAL-DERECHO']={
+  'Teoría General del Derecho':'DEG116', 'Introducción al Management':'ECM116', 'Comunicación Oral':'EDCP12B',
+  'Comunicación Escrita':'EDCP11B', 'Teoría de la Ley y Sujetos de Derecho':'DCC126',
+  'Taller de Resolución de Casos':'DET124B', 'Contabilidad I':'ECF122', 'Cálculo':'ECM123',
+  'Lectura Crítica':'DDCP13', 'Teoría del Acto Jurídico':'DCC216', 'Comportamiento Organizacional':'ECA214',
+  'Contabilidad II':'ECF215', 'Herramientas para el Análisis de Datos':'ECT224', 'Derechos Reales':'DCC226',
+  'Procedimientos Ordinarios':'DPP223', 'Macroeconomía':'EME126', 'Business Tech':'ECT127',
+  'Probabilidades e Inferencia':'EFM216', 'Métodos Estadísticos':'EME222', 'Finanzas':'EEF315',
+  'Estrategia de Visualización de Datos':'EME313', 'Proyecto de Análisis de Datos':'EME323',
+  'Emprendimiento Innovador':'ECS325', 'Finanzas Corporativas':'EEF324',
+  'Business Innovation Technologies':'ECT316', 'Estrategia':'ECG322',
+};
+SIGLAS_UDD_EXTRA['UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-DISENO']={
+  'Introducción al Management':'ECM116', 'Introducción a la Economía':'ECE117', 'Comunicación Oral':'EDCP12B',
+  'Comunicación Escrita':'EDCP11B', 'Representación Digital':'DIGI324', 'Contabilidad I':'ECF122',
+  'Cálculo':'ECM123', 'Comportamiento Organizacional':'ECA214', 'Macroeconomía':'EME126',
+  'Contabilidad II':'ECF215', 'Probabilidades e Inferencia':'EFM216', 'Finanzas':'EEF315',
+  'Métodos Estadísticos':'EME222', 'Herramientas para el Análisis de Datos':'ECT224',
+  'Emprender con Impacto':'ECS225', 'Organizaciones Ágiles':'ECA312', 'Estrategia':'ECG322',
+  'Finanzas Corporativas':'EEF324', 'Investigación de Mercado':'EEL500',
+};
+SIGLAS_UDD_EXTRA['UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-PSICOLOGIA']={
+  'Procesos Psicológicos':'SPF115', 'Fundamentos Filosóficos de la Psicología':'SFF118',
+  'Introducción al Management':'ECM116', 'Comunicación Oral':'EDCP12B', 'Comunicación Escrita':'EDCP11B',
+  'Introducción a la Economía':'ECE117', 'Contabilidad I':'ECF122', 'Neurociencias':'SNC123',
+  'Bienestar y Salud':'SBS221', 'Métodos de Investigación':'SMI224', 'Comportamiento Organizacional':'ECA214',
+  'Cálculo':'ECM123', 'Business Tech':'ECT127', 'Macroeconomía':'EME126', 'Contabilidad II':'ECF215',
+  'Probabilidades e Inferencia':'EFM216', 'Teorías Sistémicas':'STS210',
+  'Herramientas para el Análisis de Datos':'ECT224', 'Emprender con Impacto':'ECS225', 'Finanzas':'EEF315',
+  'Diagnóstico Neuropsicológico':'SDN321', 'Estrategia de Visualización de Datos':'EME313',
+  'Emprendimiento Innovador':'ECS325', 'Organizaciones Ágiles':'ECA312', 'Finanzas Corporativas':'EEF324',
+  'Estrategia':'ECG322', 'Business Innovation Technologies':'ECT316',
+};
+SIGLAS_UDD_EXTRA['UDD-PEDAGOGIA-EN-EDUCACION-BASICA']={
+  'Enseñar con Materiales Curriculares':'EBC122',
+  'Aprendizajes Fundamentales para la Enseñanza de la Lengua':'EBL124', 'English Grammar':'EBI315',
+  'English Language Learning II':'EBL129', 'Comunicación Oral':'EBDCP12', 'Evaluar para el Aprendizaje':'EBE212',
+  'Enseñanza de los Números y Operatoria II':'EBM128', 'Enseñanza de los Números y Operatoria III':'EBM229',
+  'Enseñanza de la Historia y Ciudadanía I':'EBH225',
+  'Desarrollo del Pensamiento a través del Currículum Escolar':'EBD326',
+  'Enseñanza de las Ciencias Físicas y Químicas':'EBM413', 'Methods and Approaches in ELT':'EBI328',
+};
+SIGLAS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-INDUSTRIAL']={
+  'Introducción al Cálculo':'IIM117A', 'Cálculo Diferencial':'IIM125A', 'Geometría':'IIG127A',
+  'Taller de Innovación y Diseño':'IID128A', 'Gestión de Empresas':'IIA121A',
+  'Taller de Habilidades para la Autogestión':'ITH129A', 'Química':'IIG212A', 'Gestión de Procesos':'IPP211A',
+  'Física':'IIF223A', 'Probabilidades y Estadística':'IIP227A',
+  'Capstone de Ciencias, Tecnología y Diseño':'IIC221A', 'Mecánica':'IIF216A', 'Contabilidad y Costos':'ICC312A',
+  'Optimización':'IIM319A', 'Gestión de Proyectos':'IIP311A', 'Termodinámica':'IIF325A',
+  'Análisis de Datos':'IIP327A', 'Economía':'IIE328A', 'Tópicos de Optimización':'IIM329A',
+  'Research Seminar':'IIR321A', 'Taller de Liderazgo':'IIT324A', 'Mecánica de Fluidos':'IIM411A',
+  'Finanzas':'IIF417A', 'Taller de Métodos de Innovación Ágiles':'IIT418A',
+  'Simulación y Decisiones bajo Incertidumbre':'IIS414A', 'Ingeniería y Sostenibilidad':'IIB428T',
+  'Evaluación Económica de Proyectos':'IIE429T', 'Taller de Evaluación Técnica de Proyectos':'IIT425A',
+  'Capstone Analytics':'IIC422A', 'Taller de Comunicación Efectiva':'IIT424T', 'Dirección de Personas':'IID513A',
+  'Strategic Management':'IIS516A', 'Strategic Marketing':'IIS526A', 'Ética Profesional':'IIS529A',
+  'Taller de Empleabilidad':'IIT527A',
+};
+SIGLAS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-EN-INFORMATICA-E-INNOVACION-TECNOLOGICA']={
+  'Taller de Programación':'IIT118W', 'Desafíos de la Ingeniería Informática':'IID111W',
+  'Taller de Obtención y Preparación de Datos':'IIT128W', 'Lectura Crítica':'IIDCP13W',
+  'Pensamiento Crítico':'IIDCP14W', 'Taller de Diseño de Servicios y Prototipado':'IIG217W',
+  'Taller de Habilidades Socioemocionales':'IIT225W', 'Computación Paralela y Distribuida':'IIP412W',
+  'Artificial Intelligence Workshop':'IIT414W',
+};
+SIGLAS_UDD_EXTRA['UDD-PSICOLOGIA']={
+  'Procesos Psicológicos':'SPF115', 'Fundamentos Filosóficos de la Psicología':'SFF118',
+  'Neurociencias':'SNC123', 'Métodos de Investigación':'SMI224', 'Bienestar y Salud':'SBS221',
+  'Teorías Sistémicas':'STS210', 'Diagnóstico Neuropsicológico':'SDN321',
+};
+SIGLAS_UDD_EXTRA['UDD-ENFERMERIA-SANTIAGO']={
+  'Bases Teóricas de Enfermería y Bioética':'FFF116', 'Bases del Cuidado de Enfermería':'FFF128',
+  'Microbiología':'FFM219', 'Bioquímica':'FFQ215', 'Enfermería Familiar y de la Comunidad':'FFL218',
+  'Farmacología Clínica':'FFQ225', 'Fisiopatología':'FFF223', 'Psicología de la Salud':'FFP228',
+  'Inglés Técnico':'FFY226', 'Cuidados de Enfermería Clínico':'FFF229', 'Enfermería Psicosocial':'FFP319',
+  'Educación para la Salud':'FFE314', 'Enfermería en Psiquiatría':'FFP237',
+  'Fundamentos Socio Antropológicos de la Salud':'FFA324', 'Physical Exam':'FFP322',
+  'Investigación Cualitativa y Cuantitativa':'FFI416', 'Gestión en Enfermería':'FFA428',
+  'Enfermería Gerontogeriátrica':'FFG427', 'Investigación Aplicada en Salud':'FFI513',
+};
+SIGLAS_UDD_EXTRA['UDD-ENFERMERIA-CONCEPCION']={
+  'Bases Teóricas de Enfermería y Bioética':'FFF116', 'Bases del Cuidado de Enfermería':'FFF128',
+  'Microbiología':'FFM219', 'Bioquímica':'FFQ215', 'Enfermería Familiar y de la Comunidad':'FFL218',
+  'Farmacología Clínica':'FFQ225', 'Fisiopatología':'FFF223', 'Psicología de la Salud':'FFP228',
+  'Inglés Técnico':'FFY226', 'Cuidados de Enfermería Clínico':'FFF229', 'Enfermería Psicosocial':'FFP319',
+  'Educación para la Salud':'FFE314', 'Enfermería en Psiquiatría':'FFP237',
+  'Fundamentos Socio Antropológicos de la Salud':'FFA324', 'Physical Exam':'FFP322',
+  'Investigación Cualitativa y Cuantitativa':'FFI416', 'Gestión en Enfermería':'FFA428',
+  'Enfermería Gerontogeriátrica':'FFG427', 'Investigación Aplicada en Salud':'FFI513',
+};
+SIGLAS_UDD_EXTRA['UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL']={
+  'Taller I':'PUT119', 'Lenguaje Audiovisual':'PBC117', 'Branding':'PBB211', 'Sociedad y Cultura':'PBH116',
+  'Comunicación Oral':'EDCP12B', 'Comunicación Escrita':'EDCP11B', 'Taller II':'PBL121',
+  'Taller de Creación Escrita':'PBC124', 'Dinámicas de Marketing':'PBM127', 'Taller III':'PBL211',
+  'Chile en la Actualidad':'PBA212', 'Taller IV':'PBL221', 'Teoría de la Comunicación':'PBC121',
+  'Taller V':'PBL311', 'Storytelling':'PBC214', 'Planificación de Medios':'PBP222',
+  'Introducción al Management':'ECM116', 'Comportamiento Organizacional':'ECA214', 'Cálculo':'ECM123',
+  'Introducción a la Economía':'ECE117', 'Contabilidad I':'ECF122', 'Probabilidades e Inferencia':'EFM216',
+  'Macroeconomía':'EME126', 'Business Tech':'ECT127', 'Emprender con Impacto':'ECS225',
+  'Contabilidad II':'ECF215', 'Organizaciones Ágiles':'ECA312', 'Métodos Estadísticos':'EME222',
+  'Herramientas para el Análisis de Datos':'ECT224', 'Finanzas':'EEF315', 'Estrategia':'ECG322',
+  'Estrategia de Visualización de Datos':'EME313', 'Emprendimiento Innovador':'ECS325',
+  'Finanzas Corporativas':'EEF324', 'Business Innovation Technologies':'ECT316',
+  'Proyecto de Análisis de Datos':'EME323',
+};
+SIGLAS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-PLAN-COMUN']={
+  'Álgebra':'IPC113N', 'Álgebra Lineal':'IPC213N',
+};
