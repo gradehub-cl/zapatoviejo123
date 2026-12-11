@@ -7938,7 +7938,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-abierto .lp-cuerpo{transform:translateY(55%) scale(.9);opacity:0}
 #landing .lp-abierto .lp-brillo{opacity:0}
 #landing .lp-abierto .lp-sobre{pointer-events:none}
-#landing .lp-otro{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--lp-edge);background:var(--lp-glass2);font:inherit;font-weight:700;color:var(--lp-ink);cursor:pointer;z-index:7}
+#landing .lp-otro-sobre{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--lp-edge);background:var(--lp-glass2);font:inherit;font-weight:700;color:var(--lp-ink);cursor:pointer;z-index:7}
 /* Estadísticas: las tarjetas de la app, tal cual se ven allá (título afuera,
    tarjeta lisa con borde fino), puestas en un mosaico. */
 #landing .lp-stats{display:flex;flex-direction:column;gap:18px}
