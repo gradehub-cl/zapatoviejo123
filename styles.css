@@ -7823,7 +7823,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-hcifras b{font-size:clamp(40px,5vw,56px);line-height:1;font-weight:900;letter-spacing:-.04em}
 #landing .lp-barras{height:160px;display:flex;align-items:flex-end;gap:1px}
 #landing .lp-barras i{flex:1;height:var(--h);min-height:2px;border-radius:2px 2px 0 0;background:var(--lp-tono);transform-origin:bottom;transform:scaleY(.05);transition:transform 900ms var(--ease-out);transition-delay:calc(var(--i)*8ms)}
-#landing .lp-vis .lp-barras i{transform:none}
+#landing .lp-barras.lp-ve i{transform:none}
 #landing .lp-eje{display:flex;justify-content:space-between;font-size:12px;color:var(--lp-ink3)}
 #landing .lp-eje span:nth-child(2){margin-left:-4%}
 #landing .lp-medio{--lp-tono:var(--lp-mid)}
@@ -7964,7 +7964,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sb-holo{--s1:#ffb3e1;--s2:#c4ffe2;--s3:#a8d8ff;--st:#1b1230;--sw:#1b1230;--swt:#fff}
 #landing .lp-sb-turq{--s1:#0a5a50;--s2:#6ff0dc;--s3:#0d7a6b;--st:#fff;--sw:#fff;--swt:#063b34}
 #landing .lp-sb-neon{--s1:#8a1450;--s2:#ff9ad5;--s3:#c0266d;--st:#fff;--sw:#fff;--swt:#6b0f3e}
-#landing .lp-tira,#landing .lp-cuerpo{position:absolute;left:0;right:0;background:linear-gradient(115deg,var(--s1),var(--s2) 16%,var(--s3) 30%,var(--s2) 44%,var(--s3) 58%,var(--s2) 74%,var(--s1));background-size:200% 100%;background-position:var(--sx,50%) 0;
+#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-labio{position:absolute;left:0;right:0;background:linear-gradient(115deg,var(--s1),var(--s2) 16%,var(--s3) 30%,var(--s2) 44%,var(--s3) 58%,var(--s2) 74%,var(--s1));background-size:200% 100%;background-position:var(--sx,50%) 0;
  -webkit-mask-size:12px 51%;mask-size:12px 51%;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x}
 #landing .lp-tira{top:0;height:15%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;
  -webkit-mask-image:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg),linear-gradient(#000,#000);mask-image:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg),linear-gradient(#000,#000);-webkit-mask-position:top,0 6px;mask-position:top,0 6px;-webkit-mask-size:12px 7px,100% 100%;mask-size:12px 7px,100% 100%;-webkit-mask-repeat:repeat-x,no-repeat;mask-repeat:repeat-x,no-repeat;
@@ -8008,7 +8008,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sref{stroke:var(--lp-ink3);stroke-width:1;stroke-dasharray:4 4}
 #landing .lp-sarea{fill:url(#lp-sarea)}
 #landing .lp-slinea{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--lp-llena,0));transition:stroke-dashoffset 1200ms var(--ease-out)}
-#landing .lp-vis .lp-slinea{--lp-llena:1}
+#landing .lp-ve .lp-slinea{--lp-llena:1}
 #landing .lp-spunto{fill:currentColor;stroke:var(--lp-panel);stroke-width:2}
 #landing .lp-sleyenda{display:flex;justify-content:space-between;font-size:11px;color:var(--lp-ink3)}
 #landing .lp-sseg{display:flex;justify-content:center;gap:6px}
@@ -8021,7 +8021,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-speso small:last-child{grid-column:1/-1}
 #landing .lp-sbarra{grid-column:1/-1;height:6px;border-radius:3px;background:var(--lp-line);overflow:hidden}
 #landing .lp-sbarra i{display:block;height:100%;background:var(--lp-ok);border-radius:inherit;transform-origin:left;transform:scaleX(calc(var(--p)*var(--lp-llena,0)));transition:transform 1000ms var(--ease-out) 300ms}
-#landing .lp-vis .lp-sbarra,#landing .lp-vis .lp-smv,#landing .lp-vis .lp-shbar,#landing .lp-vis .lp-smed,#landing .lp-vis .lp-scomp{--lp-llena:1}
+#landing .lp-ve .lp-sbarra,#landing .lp-ve .lp-smv,#landing .lp-ve .lp-shbar,#landing .lp-ve .lp-smed,#landing .lp-ve .lp-scomp{--lp-llena:1}
 #landing .lp-slista{gap:0;padding-top:6px;padding-bottom:12px}
 #landing .lp-sprio{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 10px;align-items:center;padding:12px 0 12px 14px;position:relative}
 #landing .lp-sprio+.lp-sprio{border-top:1px solid var(--lp-line)}
@@ -8093,7 +8093,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-rejes line{stroke:var(--lp-line);stroke-width:1}
 #landing .lp-rarea{fill:url(#lp-rg-r);color:var(--lp-bad)}
 #landing .lp-rlinea{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--lp-llena,0));transition:stroke-dashoffset 1400ms var(--ease-out) 300ms}
-#landing .lp-vis .lp-rlinea{--lp-llena:1}
+#landing .lp-ve .lp-rlinea{--lp-llena:1}
 #landing .lp-rl-g{stroke:var(--lp-bad)}#landing .lp-rl-i{stroke:var(--lp-ok)}
 #landing .lp-rp-g{fill:var(--lp-bad);stroke:var(--lp-panel);stroke-width:2}#landing .lp-rp-i{fill:var(--lp-ok);stroke:var(--lp-panel);stroke-width:2}
 #landing .lp-rcursor{stroke:var(--lp-ink3);stroke-width:1;stroke-dasharray:3 3;opacity:0}
@@ -8153,19 +8153,40 @@ html.landing,html.landing body{overflow:hidden}
 /* Apertura del sobre, en tres tiempos: tirón (el sobre se encoge y se
    sacude), la tira se rasga de izquierda a derecha con un destello, y las
    láminas suben desde dentro mientras el cuerpo cae. */
-#landing .lp-rasgando .lp-sobre{animation:lp-tiron 300ms var(--ease-out)}
-@keyframes lp-tiron{30%{transform:perspective(900px) scale(.95) rotate(-2.5deg)}65%{transform:perspective(900px) scale(1.02) rotate(1.5deg)}}
-#landing .lp-rasgando .lp-tira{animation:lp-rasga 760ms var(--ease-out) var(--motion-press) both}
-@keyframes lp-rasga{0%{transform:none;opacity:1}35%{transform:translateY(-5px) rotate(-3deg);opacity:1}100%{transform:translate(70%,-130%) rotate(30deg);opacity:0}}
 #landing .lp-album::after{content:"";position:absolute;left:50%;top:calc(50% - min(58vw,220px)*.76 + 10px);width:min(70vw,280px);height:70px;margin-left:calc(min(70vw,280px)/-2);pointer-events:none;opacity:0;z-index:8;background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,240,200,.5) 30%,transparent 70%)}
-#landing .lp-rasgando::after{animation:lp-destello 700ms var(--ease-out) 260ms both}
 @keyframes lp-destello{0%{opacity:0;transform:scaleX(.2)}30%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.3) translateY(-20px)}}
 #landing .lp-album:not(.lp-listo) .lp-cromos{z-index:5}
 #landing .lp-abierto:not(.lp-listo) .lp-cromo{animation:lp-salen 1000ms var(--ease-out) both;animation-delay:calc(120ms + var(--i)*90ms)}
 @keyframes lp-salen{0%{opacity:1;transform:translateY(8%) scale(.84)}55%{opacity:1;transform:translateY(-58%) scale(.94) rotate(calc((var(--i) - 2)*6deg))}}
 #landing .lp-abierto .lp-cuerpo{transition-delay:620ms,680ms}
 #landing .lp-centro>h2,#landing .lp-centro>.lp-lead{text-align:center;margin-left:auto;margin-right:auto}
-@media (prefers-reduced-motion:reduce){#landing .lp-rasgando .lp-sobre,#landing .lp-rasgando .lp-tira,#landing .lp-rasgando::after,#landing .lp-abierto:not(.lp-listo) .lp-cromo{animation:none}}
+@media (prefers-reduced-motion:reduce){#landing .lp-cortado .lp-tira,#landing .lp-cortado::after,#landing .lp-abierto:not(.lp-listo) .lp-cromo{animation:none}}
+
+/* Todo se mueve al pasar: cada pieza entra cuando se ve (no toda la sección
+   de una vez) y sus datos parten en reposo: medidores en cero, barras vacías,
+   líneas sin dibujar y cifras que suben. Usa translate/scale sueltos para no
+   pisar la inclinación de las tarjetas. */
+#landing .lp-pieza{opacity:0;translate:0 28px;scale:.97;transition:opacity 600ms var(--ease-out),translate 800ms var(--ease-out),scale 800ms var(--ease-out);transition-delay:calc(var(--k,0)*90ms)}
+#landing .lp-pieza.lp-ve{opacity:1;translate:none;scale:none}
+#landing .lp-celda{scale:.6;opacity:0;transition:scale 500ms var(--ease-out),opacity 400ms var(--ease-out);transition-delay:calc(var(--k,0)*18ms)}
+#landing .lp-ve .lp-celda{scale:none;opacity:1}
+@media (prefers-reduced-motion:reduce){#landing .lp-pieza,#landing .lp-celda{opacity:1;translate:none;scale:none;transition:none}}
+
+/* Sobre de verdad: la tira se rasga siguiendo el dedo (--corte de 0 a 1),
+   el pedazo cae, la boca se abre con el labio doblado hacia afuera y las
+   láminas salen desde dentro. */
+#landing .lp-tira{z-index:4;transform:translateY(calc(var(--corte,0)*-7px)) rotate(calc(var(--corte,0)*-10deg))}
+#landing .lp-album:not(.lp-abierto):not(.lp-cortado) .lp-tira{transition:none}
+#landing .lp-tira::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:2px solid rgba(0,0,0,.6);box-shadow:0 3px 4px rgba(0,0,0,.35);transform-origin:left;transform:scaleX(var(--corte,0))}
+#landing .lp-boca{position:absolute;z-index:3;left:4%;right:4%;top:calc(15% - 4px);height:7%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,#000 45%,rgba(0,0,0,.7) 66%,transparent 72%);transform-origin:left center;transform:scaleX(var(--corte,0)) scaleY(.3);transition:transform 420ms var(--ease-out)}
+#landing .lp-abriendo .lp-boca{transform:scaleX(1) scaleY(1.5)}
+#landing .lp-labio{z-index:3;top:15%;height:10%;pointer-events:none;opacity:0;transform-origin:50% 100%;transform:perspective(300px) rotateX(0);box-shadow:0 -4px 10px rgba(0,0,0,.35);transition:transform 460ms var(--ease-out),opacity 300ms var(--ease-out)}
+#landing .lp-abriendo .lp-labio{opacity:1;transform:perspective(300px) rotateX(-58deg)}
+#landing .lp-abierto .lp-labio,#landing .lp-abierto .lp-boca{opacity:0;transition-delay:620ms}
+#landing .lp-cortado .lp-tira{animation:lp-cae 1000ms var(--ease-viaje) both}
+@keyframes lp-cae{0%{transform:translateY(-7px) rotate(-10deg);opacity:1}18%{transform:translate(8%,-60%) rotate(-16deg);opacity:1}100%{transform:translate(45%,420%) rotate(80deg);opacity:0}}
+#landing .lp-cortado::after{animation:lp-destello 700ms var(--ease-out) both}
+#landing .lp-sobre{touch-action:pan-y}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
