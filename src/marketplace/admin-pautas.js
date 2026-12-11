@@ -108,7 +108,7 @@ async function renderAdminPautas(caja){
         }catch(error){destino.textContent='No pudimos consultar. Revisa que discrepancias_nota.sql esté aplicado e intenta de nuevo.';delete detalle.dataset.discrepanciasCargadas;}
       }));
       resultados.querySelectorAll('[data-pauta-form]').forEach(form=>form.addEventListener('submit',async e=>{
-        e.preventDefault();const fila=filas[Number(form.dataset.pautaForm)],aviso=form.querySelector('[data-pauta-aviso]'),boton=form.querySelector('[type=submit]');boton.disabled=true;
+        e.preventDefault();const fila=filas[Number(form.dataset.pautaForm)],aviso=form.querySelector('[data-pauta-aviso]'),boton=botonEnvioDe(form);boton.disabled=true;
         try{
           let ruta=null,hash=null;const archivo=form.elements.documento.files[0];
           if(archivo){

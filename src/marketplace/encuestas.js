@@ -103,7 +103,7 @@ function abrirHojaEncuesta(e,{vistaPrevia=false}={}){
       <p data-encuesta-estado role="status" aria-live="polite"></p><button type="submit" class="encuesta-enviar">Enviar</button>
     </form><div class="encuesta-confirmar" hidden><p>¿Cerrar sin enviar tu respuesta?</p><button type="button" data-encuesta-seguir>Seguir respondiendo</button><button type="button" data-encuesta-descartar>Cerrar sin enviar</button></div>`;
   document.body.appendChild(hoja);
-  const form=hoja.querySelector('form'),estado=hoja.querySelector('[data-encuesta-estado]'),enviar=form.querySelector('[type=submit]');
+  const form=hoja.querySelector('form'),estado=hoja.querySelector('[data-encuesta-estado]'),enviar=botonEnvioDe(form);
   const respuesta=()=>({p_encuesta:e.id,p_opciones:[...form.querySelectorAll('[name=opcion]:checked')].map(n=>Number(n.value)),p_texto:form.elements.texto?.value.trim()||null});
   const inicial=JSON.stringify(respuesta());let enviando=false;
   const actualizar=()=>{
@@ -205,7 +205,7 @@ async function renderAdminEncuestas(raiz){
     abrirHojaEncuesta({pregunta,tipo,opciones},{vistaPrevia:true});
   });
   form.addEventListener('submit',async event=>{
-    event.preventDefault();const boton=form.querySelector('[type=submit]');if(boton.disabled)return;
+    event.preventDefault();const boton=botonEnvioDe(form);if(boton.disabled)return;
     const opciones=f.tipo.value==='texto'?[]:f.opciones.value.split('\n').map(x=>x.trim()).filter(Boolean);
     if(f.tipo.value!=='texto'&&(opciones.length<2||opciones.length>6)){estado.textContent='Escribe entre 2 y 6 opciones, una por línea.';return;}
     boton.disabled=true;estado.textContent='Creando…';

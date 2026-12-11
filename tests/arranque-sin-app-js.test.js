@@ -92,8 +92,11 @@ let ok=0,fail=0;const chk=(n,c)=>{console.log(`  ${c?'OK  ':'FAIL'} ${n}`);if(c)
   chk('y no registra un error que la persona no vio',!primera.filas.length);
   chk('deja anotado que ya reintentó esta versión',primera.guardado.get('gradehub_reintento_app_js')==='abc1234');
   const segunda=await escenario({marca:'abc1234'});
-  chk('si después de recargar vuelve a fallar, no recarga de nuevo',segunda.recargas===0&&segunda.pedidos.length===0);
-  chk('muestra el aviso y guarda "app.js no cargó"',segunda.aviso&&segunda.filas.length===1&&/app\.js no cargó/.test(segunda.filas[0].f.mensaje));
+  chk('si después de recargar vuelve a fallar, reintenta una segunda vez',segunda.recargas===1&&segunda.pedidos.length===1&&!segunda.aviso);
+  chk('y anota que van dos',segunda.guardado.get('gradehub_reintento_app_js')==='abc1234|2');
+  const tercera=await escenario({marca:'abc1234|2'});
+  chk('tras dos reintentos no recarga de nuevo',tercera.recargas===0&&tercera.pedidos.length===0);
+  chk('muestra el aviso y guarda "app.js no cargó"',tercera.aviso&&tercera.filas.length===1&&/app\.js no cargó/.test(tercera.filas[0].f.mensaje));
   const otraVersion=await escenario({marca:'0000000'});
   chk('una marca de otra versión no impide reintentar',otraVersion.recargas===1);
   const sinRed=await escenario({respuesta:'red'});
