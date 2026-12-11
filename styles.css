@@ -8110,6 +8110,9 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-libro{grid-template-columns:1fr}
 #landing .lp-rcab{display:flex;flex-direction:column;gap:4px}
 #landing .lp-rcab small{font-size:14px;font-weight:700;color:var(--lp-ink2)}
+/* rojo más sobrio para la cuenta de ingresos y gastos (pedido de Lucas) */
+#landing #lp-s-cuentas{--lp-bad:#9b1c2e}
+@media (prefers-color-scheme:dark){#landing #lp-s-cuentas{--lp-bad:#e0566b}}
 #landing .lp-rbal{font-size:clamp(44px,7vw,68px);line-height:1;font-weight:850;letter-spacing:-.04em;color:var(--lp-bad);font-variant-numeric:tabular-nums}
 #landing .lp-rsub{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
 #landing .lp-rgraf{color:var(--lp-bad);width:100%;height:auto;overflow:visible;touch-action:pan-y;cursor:crosshair}
