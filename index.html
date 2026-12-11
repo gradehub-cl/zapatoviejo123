@@ -154,6 +154,7 @@
     <div class="lp-sublista lp-glass" id="lp-sub-fun">
      <button type="button" data-lp-ir="lp-s-excel"><b>Tu ramo, sin Excel</b><span>Pasa el cursor y mira la ficha</span></button>
      <button type="button" data-lp-ir="lp-s-busca"><b>Busca tu ramo</b><span>Su programa oficial, al tiro</span></button>
+     <button type="button" data-lp-ir="lp-s-stats"><b>Estadísticas</b><span>Tu semestre, sin hacer cuentas</span></button>
      <button type="button" data-lp-ir="lp-s-vivo"><b>En vivo</b><span>Las notas que se anotan ahora</span></button>
      <button type="button" data-lp-ir="lp-s-amigos"><b>Amigos</b><span>Ventanas libres a la vez</span></button>
      <button type="button" data-lp-ir="lp-s-todo"><b>Todo lo demás</b><span>Programas, Canvas, agenda, malla</span></button>
@@ -228,6 +229,41 @@
    </div>
   </section>
 
+  <section class="lp-band lp-sube lp-stats" id="lp-s-stats">
+   <div>
+    <h2>Tus estadísticas, sin hacer cuentas</h2>
+    <p class="lp-lead">Tu avance, tu promedio y cuánto te falta, del semestre completo y de cada ramo.</p>
+    <div class="lp-anillos">
+     <div class="lp-anillo" style="--v:0.62;--c:var(--lp-teal)"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>62%</b><span>Avance</span></div>
+     <div class="lp-anillo" style="--v:0.77;--c:var(--lp-ok)"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>5,4</b><span>Promedio</span></div>
+     <div class="lp-anillo" style="--v:0.8;--c:var(--lp-violet)"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>4/5</b><span>Aprobando</span></div>
+    </div>
+    <p class="lp-nota">Un semestre de ejemplo.</p>
+   </div>
+   <div class="lp-spanel lp-glass">
+    <div class="lp-tabs" role="tablist" aria-label="Vista de estadísticas">
+     <button type="button" role="tab" id="lp-tab-sem" aria-selected="true" aria-controls="lp-p-sem">Semestre</button>
+     <button type="button" role="tab" id="lp-tab-ramo" aria-selected="false" aria-controls="lp-p-ramo" tabindex="-1">Por ramo</button>
+    </div>
+    <div class="lp-tpanel" id="lp-p-sem" role="tabpanel" aria-labelledby="lp-tab-sem">
+     <div class="lp-linea-cab"><small>Promedio del semestre</small><b>5,4</b><span>+0,6 desde marzo</span></div>
+     <svg class="lp-linea" viewBox="0 0 320 130" role="img" aria-label="Tu promedio semana a semana: partió en 4,8 y va en 5,4">
+      <line class="lp-umbral" x1="0" x2="320" y1="104" y2="104"/><text x="316" y="98" text-anchor="end">4,0 aprueba</text>
+      <polyline pathLength="1" points="10,72 48,66 86,82 124,62 162,54 200,58 238,42 276,46 310,50"/>
+      <circle cx="310" cy="50" r="5"/>
+     </svg>
+     <div class="lp-sdatos"><div><small>Mejor semana</small><b>Semana 9</b></div><div><small>Pruebas que vienen</small><b>4</b></div><div><small>Créditos en curso</small><b>50</b></div></div>
+    </div>
+    <div class="lp-tpanel" id="lp-p-ramo" role="tabpanel" aria-labelledby="lp-tab-ramo" hidden>
+      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Cálculo I</span><span class="lp-rav" style="--p:70%"><i></i></span><b>6,1</b><span class="lp-rdet">Aprobando, con el examen todavía por delante.</span></button>
+      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Álgebra Lineal</span><span class="lp-rav" style="--p:60%"><i></i></span><b>5,5</b><span class="lp-rdet">Aprobando. Te falta el examen, que vale 30%.</span></button>
+      <button type="button" class="lp-rfila lp-mid" aria-expanded="false"><span class="lp-rn">Microeconomía</span><span class="lp-rav" style="--p:55%"><i></i></span><b>4,3</b><span class="lp-rdet">Al borde: necesitas un 4,2 en lo que queda.</span></button>
+      <button type="button" class="lp-rfila lp-bad" aria-expanded="false"><span class="lp-rn">Química</span><span class="lp-rav" style="--p:50%"><i></i></span><b>3,8</b><span class="lp-rdet">Bajo 4,0: necesitas un 4,6 en el examen para aprobar.</span></button>
+      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Filosofía</span><span class="lp-rav" style="--p:80%"><i></i></span><b>6,4</b><span class="lp-rdet">Aprobando. Solo queda el ensayo final.</span></button>
+    </div>
+   </div>
+  </section>
+
   <section class="lp-band lp-sube lp-amigos" id="lp-s-amigos">
    <div>
     <h2>Encuentra tu ventana con tus amigos</h2>
@@ -251,12 +287,6 @@
    <div class="lp-bento">
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>El programa oficial ya está cargado</h3><p>Ponderaciones, eximición y reglas de cada ramo, sacadas del programa de tu U.</p></article>
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c1-4 9-4 10 0M11 20c1-4 9-4 10 0"/></svg><h3>Tus compañeros completan lo que falta</h3><p>Si tu ramo no tiene programa, te sugerimos las ponderaciones de tu sección. Con tres que coinciden, quedan confirmadas.</p><div class="lp-cons" aria-hidden="true"><i>1</i><i>2</i><i>3</i></div></article>
-    <article class="lp-tarj lp-glass lp-ancha lp-tstats"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Estadísticas de tu semestre</h3><p>Tu avance, tu promedio y lo que te falta, ramo por ramo y del semestre completo.</p></div>
-     <div class="lp-anillos" aria-hidden="true">
-      <div class="lp-anillo" style="--v:.62;--c:var(--lp-teal)"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>62%</b><span>Avance</span></div>
-      <div class="lp-anillo" style="--v:.77;--c:var(--lp-ok)"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>5,4</b><span>Promedio</span></div>
-      <div class="lp-anillo" style="--v:.8;--c:var(--lp-violet)"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16"/></svg><b>4/5</b><span>Aprobando</span></div>
-     </div></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><h3>Notas desde Canvas</h3><p>Llegan solas; tú las revisas.</p></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg><h3>Programa en PDF</h3><p>Súbelo y lo leemos por ti.</p></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Agenda de pruebas</h3><p>Todo el semestre en un calendario.</p></article>
@@ -287,14 +317,19 @@
   <section class="lp-band lp-sube lp-wr" id="lp-s-wrapped">
    <div>
     <h2>Y al cerrar el semestre, tu Wrapped</h2>
-    <p class="lp-lead">Tu semestre en tarjetas, listo para compartir. Toca la tarjeta para pasar a la siguiente.</p>
-    <p class="lp-nota">Tarjetas de ejemplo. El Wrapped está en la app.</p>
+    <p class="lp-lead">Tu semestre en láminas para coleccionar y compartir. Abre el sobre, pasa por encima y dalas vuelta.</p>
+    <p class="lp-nota">Láminas de ejemplo. El Wrapped está en la app.</p>
    </div>
-   <div class="lp-mazo" id="lp-mazo">
-    <button type="button" class="lp-carta" style="--c1:#0d7a6b;--c2:#2dd4bf" aria-label="Tarjeta 1 de 4: 42 notas anotadas este semestre. Toca para ver la siguiente."><small>Tu semestre</small><b>42</b><span>notas anotadas</span></button>
-    <button type="button" class="lp-carta" style="--c1:#4c35b5;--c2:#a78bfa" aria-label="Tarjeta 2 de 4: tu ramo más firme, Cálculo I con 6,1. Toca para ver la siguiente."><small>Tu ramo más firme</small><b>6,1</b><span>Cálculo I</span></button>
-    <button type="button" class="lp-carta" style="--c1:#9a3412;--c2:#fb923c" aria-label="Tarjeta 3 de 4: tu mejor remontada, Microeconomía de 3,2 a 4,9. Toca para ver la siguiente."><small>Tu mejor remontada</small><b>3,2 → 4,9</b><span>Microeconomía</span></button>
-    <button type="button" class="lp-carta" style="--c1:#0b3b8c;--c2:#56e2e8" aria-label="Tarjeta 4 de 4: 9 bloques libres con Sofi. Toca para volver a la primera."><small>Con Sofi</small><b>9</b><span>bloques libres a la vez</span></button>
+   <div class="lp-album" id="lp-album">
+    <div class="lp-cromos" id="lp-cromos" aria-hidden="true">
+    <button type="button" class="lp-cromo" style="--o:-2;--a:2;--i:0;--color:#2F45C4;--mc:#fff" aria-pressed="false" tabindex="-1" aria-label="Lámina 1 de 5. Tu ramo estrella: 6,1, Cálculo I. Toca para darla vuelta."><span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cab"><span class="lp-num">N.º 1</span><span class="lp-mono2">MAT</span></span><span class="lp-tit">Tu ramo estrella</span><b>6,1</b><span class="lp-pie2">Cálculo I</span><span class="lp-holo"></span></span><span class="lp-cara lp-rev"><small>Wrapped 2026-2 · N.º 1</small><span>Tu mejor nota fue un 6,8 en la Interrogación 3.</span><span class="lp-firma">GradeHub</span></span></span></button>
+    <button type="button" class="lp-cromo" style="--o:-1;--a:1;--i:1;--color:#F2F23A;--mc:#1D1D1F" aria-pressed="false" tabindex="-1" aria-label="Lámina 2 de 5. La remontada: subiste 1,7 en Microeconomía. Toca para darla vuelta."><span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cab"><span class="lp-num">N.º 2</span><span class="lp-mono2">EAE</span></span><span class="lp-tit">La remontada</span><b>+1,7</b><span class="lp-pie2">Microeconomía</span><span class="lp-holo"></span></span><span class="lp-cara lp-rev"><small>Wrapped 2026-2 · N.º 2</small><span>Partiste con un 3,2 en el Control 1 y cerraste con un 4,9.</span><span class="lp-firma">GradeHub</span></span></span></button>
+    <button type="button" class="lp-cromo" style="--o:0;--a:0;--i:2;--color:#2DD4BF;--mc:#1D1D1F" aria-pressed="false" tabindex="-1" aria-label="Lámina 3 de 5. Tu semestre en números: 42, notas anotadas. Toca para darla vuelta."><span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cab"><span class="lp-num">N.º 3</span><span class="lp-mono2">42</span></span><span class="lp-tit">Tu semestre en números</span><b>42</b><span class="lp-pie2">notas anotadas</span><span class="lp-holo"></span></span><span class="lp-cara lp-rev"><small>Wrapped 2026-2 · N.º 3</small><span>En 5 ramos, de marzo a julio.</span><span class="lp-firma">GradeHub</span></span></span></button>
+    <button type="button" class="lp-cromo" style="--o:1;--a:1;--i:3;--color:#A78BFA;--mc:#1D1D1F" aria-pressed="false" tabindex="-1" aria-label="Lámina 4 de 5. Tu partner de ventanas: 9, bloques libres con Sofi. Toca para darla vuelta."><span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cab"><span class="lp-num">N.º 4</span><span class="lp-mono2">S</span></span><span class="lp-tit">Tu partner de ventanas</span><b>9</b><span class="lp-pie2">bloques libres con Sofi</span><span class="lp-holo"></span></span><span class="lp-cara lp-rev"><small>Wrapped 2026-2 · N.º 4</small><span>Casi siempre los martes a las 11:00.</span><span class="lp-firma">GradeHub</span></span></span></button>
+    <button type="button" class="lp-cromo" style="--o:2;--a:2;--i:4;--color:#FF7A59;--mc:#1D1D1F" aria-pressed="false" tabindex="-1" aria-label="Lámina 5 de 5. Semestre cerrado: 5,4, promedio del semestre. Toca para darla vuelta."><span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cab"><span class="lp-num">N.º 5</span><span class="lp-mono2">26-2</span></span><span class="lp-tit">Semestre cerrado</span><b>5,4</b><span class="lp-pie2">promedio del semestre</span><span class="lp-timbre">Cerrado</span><span class="lp-holo"></span></span><span class="lp-cara lp-rev"><small>Wrapped 2026-2 · N.º 5</small><span>Todos tus ramos cerrados. Listo para tu historia.</span><span class="lp-firma">GradeHub</span></span></span></button>
+    </div>
+    <button type="button" class="lp-sobre" id="lp-sobre" aria-label="Abrir el sobre de ejemplo del Wrapped"><span class="lp-tapa" aria-hidden="true"></span><span class="lp-cuerpo"><small>Wrapped 2026-2</small><b>Tu semestre</b><span>5 láminas · GradeHub</span><em>Abrir sobre</em></span></button>
+    <button type="button" class="lp-otro" id="lp-otro" hidden>Abrir otro sobre</button>
    </div>
   </section>
 
@@ -622,16 +657,38 @@ lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
   try{if(typeof track==='function')track('landing_u',{u:b.dataset.lpU});}catch(e){}
 }));
 
-/* Wrapped: la de arriba se va al fondo del mazo */
-const cartas=[...lp.querySelectorAll('.lp-carta')];let tope=0;
-function mazo(){cartas.forEach((c,i)=>{const k=(i-tope+cartas.length)%cartas.length;c.style.setProperty('--k',k);c.tabIndex=k?-1:0;c.setAttribute('aria-hidden',k?'true':'false');});}
-cartas.forEach(c=>c.addEventListener('click',()=>{
-  const arriba=cartas[tope];if(c!==arriba)return;
-  const sig=()=>{arriba.classList.remove('lp-vuela');tope=(tope+1)%cartas.length;mazo();cartas[tope].focus({preventScroll:true});};
-  if(reduce){sig();return;}
-  arriba.classList.add('lp-vuela');setTimeout(sig,380);
+/* Wrapped: se abre el sobre, salen las láminas en abanico; al pasar por
+   encima se levantan con brillo y al tocarlas se dan vuelta. */
+const album=document.getElementById('lp-album'),sobre=document.getElementById('lp-sobre'),otro=document.getElementById('lp-otro');
+const cromos=[...lp.querySelectorAll('.lp-cromo')],cajaCromos=document.getElementById('lp-cromos');
+function abrir(si){
+  album.classList.toggle('lp-abierto',si);
+  cajaCromos.setAttribute('aria-hidden',String(!si));
+  cromos.forEach(c=>{c.tabIndex=si?0:-1;c.setAttribute('aria-pressed','false');});
+  otro.hidden=!si;
+  if(si){setTimeout(()=>cromos[2]&&cromos[2].focus({preventScroll:true}),reduce?0:700);try{if(typeof track==='function')track('landing_wrapped');}catch(e){}}
+  else sobre.focus({preventScroll:true});
+}
+if(album){
+  sobre.addEventListener('click',()=>abrir(true));
+  otro.addEventListener('click',()=>abrir(false));
+  cromos.forEach(c=>{
+    c.addEventListener('click',()=>c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true')));
+    c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+      c.style.setProperty('--hx',(x*100).toFixed(0)+'%');if(!reduce){c.style.setProperty('--alza','28px');c.style.setProperty('--rx2',((x-.5)*6).toFixed(1)+'deg');}c.style.zIndex=9;});
+    c.addEventListener('pointerleave',()=>{c.style.removeProperty('--alza');c.style.removeProperty('--rx2');c.style.zIndex='';});
+  });
+}
+
+/* Estadísticas: pestañas Semestre / Por ramo, y cada ramo se despliega */
+const tabs=[...lp.querySelectorAll('.lp-tabs [role=tab]')];
+function pestana(t){tabs.forEach(o=>{const si=o===t;o.setAttribute('aria-selected',String(si));o.tabIndex=si?0:-1;document.getElementById(o.getAttribute('aria-controls')).hidden=!si;});}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>pestana(t));
+  t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const s=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];pestana(s);s.focus();}});});
+lp.querySelectorAll('.lp-rfila').forEach(f=>f.addEventListener('click',()=>{
+  const ab=f.getAttribute('aria-expanded')!=='true';
+  lp.querySelectorAll('.lp-rfila').forEach(o=>o.setAttribute('aria-expanded','false'));f.setAttribute('aria-expanded',String(ab));
 }));
-mazo();
 
 /* Brillo que sigue al mouse; en el celular se enciende la tarjeta del centro */
 lp.querySelectorAll('.lp-tarj').forEach(t=>{

@@ -38,8 +38,10 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // Después suma dos de vidrio decorativo: las caras de las formas 3D y las
 // tarjetas de ejemplo del Wrapped, que imitan las de la app. Luego el
 // simulador (sus dos pistas) deja lugar a «Busca tu ramo», que suma la barra
-// del peso de cada evaluación.
-chk(`hay 31 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 31);
+// del peso de cada evaluación. Las tarjetas del Wrapped pasan a ser láminas
+// como las de la app: brillo holográfico, renglones del reverso y la tira del
+// sobre (tres patrones en vez de los dos degradados de antes).
+chk(`hay 33 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 33);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 
