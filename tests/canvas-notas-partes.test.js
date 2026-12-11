@@ -55,11 +55,18 @@ assert.deepEqual(JSON.parse(run("JSON.stringify(parteCanvas('[SYN300] I1 - P3'))
 // «Parte 1» y «Parte 2» a secas dentro del grupo «I1» de Canvas.
 const grupo=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([{name:'Parte 1',grading_type:'points',points_possible:30,assignment_group:{name:'I1'},submission:{score:20}},{name:'Parte 2',grading_type:'points',points_possible:30,assignment_group:{name:'I1'},submission:{score:25}}],S.ramos[0]).propuestas)`));
 assert.equal(grupo.length,1,'el grupo de Canvas es la evaluación');assert.equal(grupo[0].target,'r|i1|');assert.equal(grupo[0].crudo,'20 + 25 de 60 pts');
-// La hoja: un bloque por ramo, lo que no calza plegado, y el botón dice cuántas.
-run('canvasNotasDraft=resumenNotasCanvas(tareas,S.ramos[0]).propuestas;canvasNotasYaTienes=1;renderRevisionNotasCanvas()');
-const html=modal.innerHTML;
-assert.match(html,/Notas de Canvas/);assert.match(html,/<h3>Ramo sintético<\/h3>/);
-assert.match(html,/1 nota sin casilla libre/);assert.match(html,/la nota que ya tenías no se muestra/);
-assert.match(html,/Guardar 2 notas/);assert.match(html,/3 partes · 10 \+ 15 \+ 12 de 60 pts en Canvas/);
-assert.match(html,/Elige dónde va/);
-console.log('PASS Canvas notas por partes: una nota por evaluación, casilla por número, ambiguas preguntan, revisión por ramo');
+// La revisión: de a una, primero lo que calza o pide elegir; lo que no calza
+// va al final solo si su ramo tiene una casilla vacía.
+run('abrirRevisionNotasCanvas(resumenNotasCanvas(tareas,S.ramos[0]).propuestas,1)');
+const cola=JSON.parse(run('JSON.stringify(canvasNotasCola.map(i=>canvasNotasDraft[i].titulo))'));
+assert.deepEqual(cola,['Interrogación 1','Control extra','Control 2','Tarea 1','Encuesta docente']);
+let html=modal.innerHTML;
+assert.match(html,/Ramo sintético/);assert.match(html,/1 de 5/);assert.match(html,/>Omitir</);
+assert.match(html,/3 partes · 10 \+ 15 \+ 12 de 60 pts en Canvas/);
+run('omitirNotaCanvas()');html=modal.innerHTML;
+assert.match(html,/2 de 5/);assert.match(html,/Elige dónde va/);assert.match(html,/>Omitir</);
+assert.match(html,/disabled>Guardar</,'sin casilla elegida, no se puede guardar');
+for(let k=0;k<4;k++)run('omitirNotaCanvas()');
+assert.match(modal.innerHTML,/No guardaste ninguna nota\. Otra ya la tenías\./);
+assert.equal(run('JSON.stringify(S)'),antes,'omitir todo no escribe nada');
+console.log('PASS Canvas notas por partes: una nota por evaluación, casilla por número, ambiguas preguntan, revisión de a una con Omitir');
