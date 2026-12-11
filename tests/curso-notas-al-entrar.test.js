@@ -56,6 +56,14 @@ const estado=(extra={})=>({onboardingDone:true,tenant:'uc',userName:'Estudiante'
     const antes=s.length;
     await d.run('subirNotasCurso()');
     chk('abrir Estadísticas en la misma visita, sin cambios, no repite la subida',d.subidas().length===antes);
+    // Reabrir la app: la memoria se pierde, la firma guardada en el dispositivo no.
+    await d.run('_firmaNotasCurso=null;subirNotasCurso()');
+    chk('reabrir la app sin cambios no vuelve a subir',d.subidas().length===antes);
+    await d.run(`(()=>{const f=JSON.parse(localStorage.getItem(CURSO_FIRMA_KEY));f.en-=8*864e5;localStorage.setItem(CURSO_FIRMA_KEY,JSON.stringify(f));_firmaNotasCurso=null;})();subirNotasCurso()`);
+    chk('pasada una semana se renueva (curso_posicion ignora filas de más de 30 días)',d.subidas().length>antes);
+    const renovado=d.subidas().length;
+    await d.run(`S.ramos[0].categorias[0].notas[0].valor=6.5;_firmaNotasCurso=null;subirNotasCurso()`);
+    chk('un promedio que cambió se sube aunque la firma sea reciente',d.subidas().length>renovado&&d.subidas().some(l=>l.args.p_promedio===6.5));
   }
   console.log('\n=== Donde no corresponde ===');
   {
