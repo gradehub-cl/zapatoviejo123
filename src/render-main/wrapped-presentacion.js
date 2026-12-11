@@ -107,7 +107,9 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // La hoja completa que se comparte al final (#1409): lo mismo que ya se
   // reveló, escapado como el resto (el canvas lo pasa a texto plano). Nunca un ramo reprobado como estrella ni la mejor
   // nota bajo 4, y la mejor nota sin decir de qué ramo es.
-  const estrella=d.ranking.length>1&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
+  // Con empate arriba no hay un ramo estrella: la hoja no corona a uno al azar.
+  const empateArriba=d.ranking.length>1&&puntaTablaWrapped(d.ranking).length>1;
+  const estrella=d.ranking.length>1&&!empateArriba&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
   const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra}:null,
     estrella:muestra&&estrella&&!estrella.includes('@')?esc(estrella):null,
     mejor:muestra&&d.mejor&&d.mejor.valor>=4?fmt(d.mejor.valor):null,notas:muestra?d.nNotas:null};
@@ -400,15 +402,48 @@ function arrastreWrapped(ov){
     if(y0===null)return;
     y0=null;
     if(movimientoReducido()){if(dy>120||(dy>24&&v>.6))cerrarWrapped(true);return;}
-    ov.style.transition='transform var(--motion-base) var(--ease-out),border-radius var(--motion-base) var(--ease-out)';
-    if(dy>120||(dy>24&&v>.6)){ov.style.transform='translateY(100%) scale(.92)';setTimeout(()=>cerrarWrapped(true),220);}
-    else pintar(0);
+    if(dy>120||(dy>24&&v>.6)){
+      ov.style.transition='transform var(--motion-base) var(--ease-out),border-radius var(--motion-base) var(--ease-out)';
+      ov.style.transform='translateY(100%) scale(.92)';setTimeout(()=>cerrarWrapped(true),220);
+    }else{
+      // Si no alcanzó a cerrar, vuelve a su lugar con un resorte, como una hoja que se suelta.
+      ov.style.transition='transform 560ms var(--resorte),border-radius 560ms var(--resorte)';
+      pintar(0);
+    }
   });
   ov.addEventListener('touchcancel',()=>{
     y0=null;dy=0;v=0;ov.style.transform='';ov.style.borderRadius='';ov.style.transition='';
   });
 }
 
+// Al cambiar de historia, la que se va no desaparece de golpe: una copia
+// quieta, sin toque y debajo de la nueva se desliza hacia el lado contrario y
+// se desenfoca mientras la nueva entra. No hace esperar a nadie: un toque
+// rápido la reemplaza (HIG, Motion: "Let people cancel motion").
+function fantasmaWrapped(ov){
+  ov.querySelectorAll('.wrapped-fantasma').forEach(f=>f.remove());
+  const caja=ov.querySelector('.wrapped-slide');
+  if(!caja||!caja.childElementCount||movimientoReducido()||typeof caja.animate!=='function')return;
+  const a=caja.getBoundingClientRect(),o=ov.getBoundingClientRect(),f=caja.cloneNode(true);
+  // Sin videos ni ids repetidos; la goma se copia como está, para no destapar la nota.
+  f.querySelectorAll('video,audio').forEach(n=>n.remove());
+  f.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  const lienzos=caja.querySelectorAll('canvas');
+  f.querySelectorAll('canvas').forEach((c,k)=>{const o2=lienzos[k];c.width=o2.width;c.height=o2.height;try{c.getContext('2d')?.drawImage(o2,0,0);}catch(e){}});
+  f.className='wrapped-slide wrapped-fantasma';f.inert=true;f.setAttribute('aria-hidden','true');f.removeAttribute('aria-label');
+  Object.assign(f.style,{top:`${a.top-o.top}px`,left:`${a.left-o.left}px`,width:`${a.width}px`,height:`${a.height}px`});
+  f.style.setProperty('--acento',ov.style.getPropertyValue('--acento'));
+  // Va después de la historia real: todo lo que busca `.wrapped-slide` encuentra
+  // primero la de verdad. El z-index la deja debajo.
+  caja.after(f);f.scrollTop=caja.scrollTop;
+  // La copia ya llegó: sus entradas quedan terminadas, no se repiten.
+  f.getAnimations({subtree:true}).forEach(x=>{try{x.finish();}catch(e){x.cancel();}});
+  const lado=ov.dataset.dir==='adelante'?-1:ov.dataset.dir==='atras'?1:0;
+  const fin=lado?`translateX(${lado*56}px) scale(.96)`:'translateY(-20px) scale(.98)';
+  const an=f.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:fin,filter:'blur(8px)'}],
+    {duration:300,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});
+  an.onfinish=an.oncancel=()=>f.remove();
+}
 function pintarWrapped(){
   if(!_wrapped.vistaPrevia&&(!wrappedDisponible()||(_wrapped.version&&!contextoWrappedVigente(_wrapped))))return cerrarWrapped(true);
   const {ov,slides,i}=_wrapped,s=slides[i];
@@ -418,6 +453,7 @@ function pintarWrapped(){
   _wrapped.fase=s.prep?'prep':'revela';
   musicaWrapped(s);
   ov.querySelector('[data-paso="-1"]').disabled=i===0;
+  fantasmaWrapped(ov);
   ov.style.setProperty('--acento',HOJA_ACENTOS[i%HOJA_ACENTOS.length]);
   ov.dataset.sup=oscuroWrapped()?'pizarron':'papel';
   const barras=ov.querySelector('.wrapped-barras');
@@ -444,6 +480,7 @@ function revelarWrapped(){
   if(!_wrapped||_wrapped.fase!=='prep')return;
   reiniciarRelojWrapped();
   _wrapped.ov.dataset.dir='revela';
+  fantasmaWrapped(_wrapped.ov);
   pintarRevelacionWrapped();
 }
 function pintarRevelacionWrapped(){
