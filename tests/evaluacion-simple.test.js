@@ -77,7 +77,7 @@ chk('la acción vacía le dice que puede armar su pauta',
   /pautaCatalogoSinOficial\(r\)[\s\S]{0,500}Armar mis ponderaciones/.test(renderMain));
 chk('guardar una pauta propia usa el aviso informativo único',
   /if\(filas.length\)[\s\S]{0,150}informarAportePauta/.test(src) &&
-  /Tus programas se suman en forma anónima/.test(src) && /Nunca se comparten tus notas/.test(src));
+  /Tus ponderaciones se comparten de forma anónima/.test(src) && /Nunca se comparten tus notas/.test(src));
 
 console.log('\n=== Reportar la pauta se encuentra ===');
 const html = fs.readFileSync(raiz + 'index.html', 'utf8');

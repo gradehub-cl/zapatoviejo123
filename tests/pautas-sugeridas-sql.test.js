@@ -67,6 +67,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{PGlite}=requir
   await soy(8);
   assert.ok((await pedir()).every(f=>f.profesor===null));
 
+  // Otro año (Lucas, 2026-12-08): la pauta de tu profe se guarda. Pidiendo
+  // 2026-2 desde 2027-1, `mio` mira tu profe de 2027-1 y no la sección.
+  const pedirDesde=async(s,mio)=>(await db.query('select * from public.pautas_sugeridas($1,$2,$3,$4,$5)',['uc',periodo,clave,s,mio])).rows;
+  await db.exec('reset role');
+  await db.query(`insert into public.profesor_aportes(user_id,tenant,ramo_clave,seccion,periodo,nombre)
+    values($1,'uc',public.profesor_normalizar($2),5,'2027-1','Ana Perez')`,[id(9),clave]);
+  await soy(9);
+  const desde2027=await pedirDesde(2,'2027-1');
+  assert.ok(desde2027.filter(f=>forma(f.estructura)===forma(A)).every(f=>f.mio),'tu profe de 2027-1 en otra sección de 2026-2');
+  assert.ok(desde2027.filter(f=>forma(f.estructura)===forma(B)).every(f=>!f.mio),'la sección 2 de otro año no es tuya');
+  await soy(10);
+  assert.ok((await pedirDesde(1,'2027-1')).every(f=>!f.mio),'sin profe en 2027-1 nada es tuyo');
+  assert.ok((await pedirDesde(1,null)).some(f=>f.mio),'sin p_periodo_mio la sección sigue contando');
+  assert.deepEqual(await pedirDesde(1,'malo'),[],'período inválido');
+
   // Una pauta oficial coordinada excluye los reportes; una no coordinada, no.
   await db.exec('reset role');
   await db.query(`insert into public.pautas_catalogo_registro(tenant,clave,periodo,nombre,nombre_norm,definicion)

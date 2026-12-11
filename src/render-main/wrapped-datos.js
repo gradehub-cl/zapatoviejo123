@@ -15,6 +15,18 @@ const WRAPPED_DESDE='2026-12-10',WRAPPED_HASTA='2027-02-01',WRAPPED_PERIODO='202
 // historias para nadie (la vista previa del admin sigue). Mantener igual en
 // main e ios.
 let WRAPPED_ABIERTO=true;
+// Lucas, 9-dic-2026: el Wrapped se ve solo en la app (iPhone y Android). En la
+// web Inicio muestra en su lugar una invitación a bajar la app, con la tienda
+// del teléfono (las dos en computador). Fichas verificadas el 9-dic.
+const WRAPPED_TIENDA_IOS='https://apps.apple.com/cl/app/id6834207639',WRAPPED_TIENDA_ANDROID='https://play.google.com/store/apps/details?id=cl.gradehub.app';
+// 'ios', 'android' o '' (computador u otro). iPadOS se presenta como Mac.
+function plataformaTiendaWrapped(){
+  const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
+  if(/Android/i.test(ua))return 'android';
+  if(/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1))return 'ios';
+  return '';
+}
+function wrappedEnEsteDispositivo(){return typeof enAppNativa==='function'&&enAppNativa();}
 function wrappedDisponible(hoy){
   if(!WRAPPED_ABIERTO)return false;
   const d=hoy||new Date();
@@ -59,7 +71,7 @@ function avisoCierreTrasNota(antes){
   if(!antes||antes.listo||!antes.actual)return '';
   const ahora=estadoCierreWrapped();
   if(!ahora||!ahora.actual)return '';
-  if(ahora.listo)return 'Ya están todas tus notas. Cierra tu semestre en Inicio.';
+  if(ahora.listo)return wrappedEnEsteDispositivo()?'Ya están todas tus notas. Cierra tu semestre en Inicio.':'Ya están todas tus notas. Tu sorpresa te espera en Inicio.';
   const n=ahora.pendientes.length;
   if(n<antes.pendientes.length)return `Ramo completo. Para cerrar el semestre, faltan notas en ${n===1?ahora.pendientes[0].nombre:n+' ramos'}.`;
   return '';
@@ -108,6 +120,11 @@ function datosWrapped(ramos){
     // Un color por nota, en orden de ramo: la grilla del semestre.
     notasColores:lista.flatMap(({r})=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(()=>r.color))),
     ranking:orden.map(x=>({nombre:x.r.nombre,color:x.r.color,avg:x.avg})),
+    // Una lámina por ramo, en orden alfabético: el número es el del álbum.
+    laminas:[...lista].sort((a,b)=>String(a.r.nombre).localeCompare(String(b.r.nombre),'es')).map(({r,avg})=>{
+      const notas=(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>({valor:n.valor,nombre:n.nombre||c.nombre})));
+      return {r,avg,aprobado:aprobadoWrapped(r,avg),notas:notas.length,mejor:notas.reduce((m,n)=>!m||n.valor>m.valor?n:m,null)};
+    }),
     aprobando:lista.filter(x=>aprobadoWrapped(x.r,x.avg)).length,
     // Reprobado solo si ya no queda nada por registrar: un ramo abierto no se da por perdido.
     reprobados:lista.filter(x=>cerrada(x.r)&&!aprobadoWrapped(x.r,x.avg)).length,
@@ -258,6 +275,7 @@ function extrasWrapped(d,ramos){
   const fechadas=notasFechadasWrapped(ramos);
   d.valores=ramos.flatMap(r=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>n.valor)));
   d.semana=semanaPesadaWrapped(fechadas);
+  d.primera=fechadas[0]?{valor:fechadas[0].n.valor,nombre:fechadas[0].nombre,ramo:fechadas[0].r.nombre,fecha:fechaCortaWrapped(fechadas[0].fecha)}:null;
   d.remontada=remontadaWrapped(ramos,evolucionWrapped(ramos,fechadas));
   d.mitades=mitadesWrapped(fechadas);
   d.personalidad=personalidadWrapped(d);

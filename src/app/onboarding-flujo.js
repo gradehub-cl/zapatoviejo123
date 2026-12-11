@@ -266,6 +266,8 @@ function mostrarRamosCargados(cantidad,oficiales){
   const ramosTxt=`${cantidad} ramo${cantidad!==1?'s':''} agregado${cantidad!==1?'s':''}`;
   const oficialesTxt=`${oficiales} ramo${oficiales!==1?'s':''} con programa`;
   const pendientes=cantidad-oficiales;
+  // «4 ramos agregados» solo suma algo cuando no todos traen programa; si no,
+  // repetía el «4 ramos con programa» de arriba.
   let titulo,principal,detalle;
   if(oficiales===cantidad){
     titulo='Tu semestre está listo';
@@ -285,7 +287,7 @@ function mostrarRamosCargados(cantidad,oficiales){
     <div class="courses-loaded">
       <div class="courses-loaded-count">${principal}</div>
       <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">${detalle}</p>
-      ${oficiales?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${ramosTxt}</p>`:''}
+      ${oficiales&&pendientes?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${ramosTxt}</p>`:''}
     </div>
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}

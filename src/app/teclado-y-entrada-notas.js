@@ -247,7 +247,7 @@ function setDirectNota(catId,raw,puntos){
 }
 function confirmDeleteRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
-  showConfirm(`Eliminar "${r.nombre}"`,`Se eliminarán todas las secciones y notas. Esta acción no se puede deshacer.`,()=>{
+  showConfirm(`¿Eliminar «${r.nombre}»?`,`Se eliminarán todas las secciones y notas. Esta acción no se puede deshacer.`,()=>{
     track('delete_ramo');S.ramos=S.ramos.filter(x=>x.id!==currentRamoId);save();goHome();
   });
 }
@@ -267,7 +267,7 @@ function confirmDeleteCat(catId){
     reparte?`Su ${r2(cat.peso)}% se reparte entre las demás.`:'',
     'No se puede deshacer.',
   ].filter(Boolean).join(' ');
-  showConfirm(`¿Eliminar "${cat.nombre}"?`,desc,()=>{
+  showConfirm(`¿Eliminar «${cat.nombre}»?`,desc,()=>{
     // La sincronización puede haber reemplazado S con la confirmación abierta.
     const r=S.ramos.find(x=>x.id===ramoId),cat=r?.categorias.find(c=>c.id===catId);if(!cat)return;
     const totalAntes=suma(r.categorias);

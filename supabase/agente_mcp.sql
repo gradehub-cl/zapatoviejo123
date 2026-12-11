@@ -135,6 +135,9 @@ revoke all on function public.crear_codigo_agente() from public, anon;
 revoke all on function public.listar_agentes() from public, anon;
 revoke all on function public.revocar_agente(uuid) from public, anon;
 grant execute on function public.crear_codigo_agente() to authenticated;
-grant execute on function public.canjear_codigo_agente(text, text) to anon, authenticated;
+-- El canje del código de 6 letras quedó retirado (agente_codigo_retirado.sql):
+-- la app conecta con crear_vinculo_agente y el código, sin límite de intentos,
+-- se podía adivinar. Reaplicar este archivo no lo vuelve a abrir.
+revoke all on function public.canjear_codigo_agente(text, text) from public, anon, authenticated;
 grant execute on function public.listar_agentes() to authenticated;
 grant execute on function public.revocar_agente(uuid) to authenticated;

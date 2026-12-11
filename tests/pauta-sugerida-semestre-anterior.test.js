@@ -1,5 +1,5 @@
 // Si nadie reportó el ramo este semestre, se sugiere lo del último semestre que
-// tenga reportes, diciendo cuál, y nunca se carga solo (decisión de Lucas,
+// tenga reportes (hasta dos años), diciendo cuál, y nunca se carga solo (Lucas,
 // 2026-12-05). Datos sintéticos.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -14,8 +14,8 @@ for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext
 const run=s=>vm.runInContext(s,ctx);
 run("coordinacionRamo=()=>({coordinado:true,fuente:'malla'})");
 
-assert.deepEqual([...run("periodosAnterioresSugerencia('2027-1')")],['2026-2','2026-1','2025-2']);
-assert.deepEqual([...run("periodosAnterioresSugerencia('2026-2')")],['2026-1','2025-2','2025-1']);
+assert.deepEqual([...run("periodosAnterioresSugerencia('2027-1')")],['2026-2','2026-1','2025-2','2025-1']);
+assert.deepEqual([...run("periodosAnterioresSugerencia('2026-2')")],['2026-1','2025-2','2025-1','2024-2']);
 assert.deepEqual([...run("periodosAnterioresSugerencia('malo')")],[]);
 
 const est=[{nombre:'Solemne',peso:60,slots:2},{nombre:'Controles',peso:40}];
@@ -60,4 +60,61 @@ const c=run('contextoPautaSugerida')(ramo);
   assert.equal(actuales[0].respaldos,1);
   assert.deepEqual(pedidas.filter(p=>p!=='2027-1'),[],'no consulta semestres anteriores');
   console.log('OK: sin reportes este semestre se sugiere el anterior, sin cargarse solo');
+  // La pauta de tu profe se guarda para otros años (Lucas, 2026-12-08): mirando
+  // atrás va primero lo de tu profe, aunque un semestre más reciente tenga
+  // reportes de otros. `mio` llega solo si se pidió con p_periodo_mio.
+  const est2=[{nombre:'Proyecto',peso:50},{nombre:'Examen',peso:50}];
+  const fila2=(n,mio)=>Array.from({length:n},()=>({estructura:est2,huella:huella2,respaldos:1,seccion:4,profe:'p',profesor:null,mio}));
+  const huella2=run('huellaEstructura')(est2);
+  const conMio={};
+  run(`supabaseClient={rpc:async(nombre,args)=>{globalThis.__pedidas.push(args.p_periodo+'|'+(args.p_periodo_mio||''));
+    const f=globalThis.porPeriodo[args.p_periodo]||[];
+    return {data:args.p_periodo_mio?f:f.map(x=>({...x,mio:false})),error:null};}}`);
+  pedidas.length=0;
+  ctx.porPeriodo={'2026-2':fila(3),'2025-2':fila2(1,true)};
+  run('_semestresAnteriores.clear()');
+  const tercero={id:'t',nombre:'Ramo sintético UDD',periodo:'2027-1',categorias:[],gates:[]};
+  run('S').ramos=[tercero];
+  const deProfe=await run('leerPautaSugerida')(run('contextoPautaSugerida')(tercero),tercero,[],{});
+  assert.equal(deProfe.length,1);
+  assert.equal(deProfe[0].periodoReportado,'2025-2','lo de tu profe gana a un semestre más reciente');
+  assert.equal(deProfe[0].huella,run('opcionPautaSugerida')({huella:huella2,respaldos:1,estructura:est2},tercero).huella);
+  assert.equal(run('textoReferenciaSugerida')(deProfe[0]),'Reportada en 2025-2 por 1 estudiante de tu profe, sin confirmar');
+  assert.ok(pedidas.every(p=>p.startsWith('2027-1|')||p.endsWith('|2027-1')),'los semestres pasados se piden con p_periodo_mio');
+  assert.equal(run('aceptarPautaSugeridaEnRamo')(tercero,deProfe[0],run('contextoPautaSugerida')(tercero)),true);
+  assert.equal(tercero.pautaSugerida.aceptada.deTuProfe,true);
+  assert.equal(run('textoProcedenciaSugerida')(tercero.pautaSugerida.aceptada),'Reportada en 2025-2 por 1 estudiante de tu profe, sin confirmar');
+
+  // Una segunda ficha del mismo ramo no vuelve a consultar el pasado.
+  pedidas.length=0;
+  const cuarto={id:'c',nombre:'Ramo sintético UDD',periodo:'2027-1',categorias:[],gates:[]};
+  run('S').ramos=[cuarto];
+  await run('leerPautaSugerida')(run('contextoPautaSugerida')(cuarto),cuarto,[],{});
+  assert.deepEqual(pedidas,['2027-1|'],'semestres pasados: una vez por sesión');
+
+  // Si el servidor no conoce p_periodo_mio, nada de otro semestre es «tuyo».
+  run(`supabaseClient={rpc:async(nombre,args)=>args.p_periodo_mio?{error:{code:'PGRST202'}}:{data:globalThis.porPeriodo[args.p_periodo]||[],error:null}}`);
+  run('_semestresAnteriores.clear()');
+  const quinto={id:'q',nombre:'Ramo sintético UDD',periodo:'2027-1',categorias:[],gates:[]};
+  run('S').ramos=[quinto];
+  const sinParam=await run('leerPautaSugerida')(run('contextoPautaSugerida')(quinto),quinto,[],{});
+  assert.equal(sinParam[0].periodoReportado,'2026-2','sin el parámetro, el más reciente');
+  assert.equal(sinParam[0].deTuProfe,undefined);
+
+  // No coordinado: aunque este semestre haya reportes de otros, lo de tu profe
+  // de otro año va primero.
+  run("coordinacionRamo=()=>({coordinado:false,fuente:'fuera-de-malla'})");
+  run(`supabaseClient={rpc:async(nombre,args)=>{const f=globalThis.porPeriodo[args.p_periodo]||[];
+    return {data:args.p_periodo_mio?f:f.map(x=>({...x,mio:false})),error:null};}}`);
+  ctx.porPeriodo={'2027-1':fila(2).map(f=>({...f,seccion:9})),'2026-1':fila2(2,true)};
+  run('_semestresAnteriores.clear()');
+  const sexto={id:'s',nombre:'Ramo sintético UDD',periodo:'2027-1',seccion:1,categorias:[],gates:[]};
+  run('S').ramos=[sexto];
+  const mezcla=await run('leerPautaSugerida')(run('contextoPautaSugerida')(sexto),sexto,[],{});
+  assert.equal(mezcla[0].periodoReportado,'2026-1');
+  assert.equal(mezcla[0].tuya,'profe');
+  assert.equal(mezcla[0].respaldos,2);
+  assert.ok(mezcla.some(o=>!o.fuente&&o.respaldos===2),'lo de este semestre sigue ofreciéndose');
+  console.log('OK: la pauta de tu profe de otro año va primero');
+
 })().catch(e=>{console.error(e);process.exit(1);});

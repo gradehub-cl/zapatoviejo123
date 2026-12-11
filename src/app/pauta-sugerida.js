@@ -20,7 +20,8 @@ function copiarPautaSugerida(d){
 // opcional: sin él, la pauta es reportada, como siempre.
 function copiarFuenteSugerida(a){
   if(a?.fuente==='catalogo'||a?.fuente==='seccion'||a?.fuente==='profe')return {fuente:a.fuente};
-  if(a?.fuente==='anterior'&&/^\d{4}-[12v]$/.test(a.periodoReportado||''))return {fuente:'anterior',periodoReportado:a.periodoReportado};
+  if(a?.fuente==='anterior'&&/^\d{4}-[12v]$/.test(a.periodoReportado||''))
+    return {fuente:'anterior',periodoReportado:a.periodoReportado,...(a.deTuProfe===true?{deTuProfe:true}:{})};
   const secciones=Array.isArray(a?.secciones)?a.secciones.filter(n=>Number.isInteger(n)&&n>=1&&n<=999).slice(0,20):[];
   return a?.fuente==='programa'&&secciones.length?{fuente:'programa',secciones}:{};
 }
@@ -28,7 +29,8 @@ function textoReferenciaSugerida(o){
   if(o?.fuente==='catalogo')return 'Ponderaciones publicadas para este ramo; pueden no ser las de tu sección';
   if(o?.fuente==='programa')return `Programa oficial de la${o.secciones.length>1?'s secciones':' sección'} ${listaY(o.secciones.map(String))}`;
   if(o?.fuente==='seccion'||o?.fuente==='profe')return `Ponderaciones según ${o.respaldos} estudiantes de tu ${o.fuente==='profe'?'profe':'sección'}`;
-  if(o?.fuente==='anterior'&&o.periodoReportado)return `Reportada en ${o.periodoReportado} por ${o.respaldos} estudiante${o.respaldos===1?'':'s'}, sin confirmar`;
+  if(o?.fuente==='anterior'&&o.periodoReportado)
+    return `Reportada en ${o.periodoReportado} por ${o.respaldos} estudiante${o.respaldos===1?'':'s'}${o.deTuProfe?' de tu profe':''}, sin confirmar`;
   return '';
 }
 function textoProcedenciaSugerida(a){return textoReferenciaSugerida(a)||textoPautaSugerida(a.respaldos);}
@@ -92,7 +94,7 @@ function opcionPautaSugerida(fila,r){
   // Una compuerta explícita reemplazaría el mínimo institucional que hoy se
   // infiere para un único examen. Esa combinación no se ofrece como sugerencia.
   const norma=gh_reglasNota(r.origen?.tenant||S.tenant).examenFinal;
-  if(norma&&estructura.some(e=>e.min!==undefined)&&estructura.filter(e=>norma.nombres.includes(normName(e.nombre))).length===1)return null;
+  if(norma&&norma.sobre!=='presentacion'&&estructura.some(e=>e.min!==undefined)&&estructura.filter(e=>norma.nombres.includes(normName(e.nombre))).length===1)return null;
   return {huella:fila.huella,respaldos:fila.respaldos,estructura:ordenarEstructuraConsenso(estructura)};
 }
 // En un ramo no coordinado el consenso no se aplica solo (coordinacion-ramo.js)
@@ -157,7 +159,14 @@ const MAX_OPCIONES_NO_COORDINADO=3;
 // agregan ramos que alguien ya reportó en el primer semestre del año anterior.
 // Se dice de qué semestre es y nunca se carga solo: el consenso y la
 // distribución automática siguen siendo solo del semestre actual.
-const SEMESTRES_ATRAS_SUGERENCIA=3;
+//
+// La pauta de un profe se comparte entre sus secciones y se guarda para otros
+// años (Lucas, 2026-12-08). Por eso, mirando atrás, va primero lo que
+// reportaron los estudiantes de tu profe de este semestre (`mio` con
+// p_periodo_mio), aunque haya un semestre más reciente con reportes de otros.
+// En un ramo no coordinado se busca aunque este semestre ya haya reportes, si
+// ninguno es de tu profe ni de tu sección. Dos años hacia atrás.
+const SEMESTRES_ATRAS_SUGERENCIA=4;
 function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   const m=/^(\d{4})-([12v])$/.exec(periodo||'');if(!m)return [];
   let y=Number(m[1]),k=m[2]==='v'?1:Number(m[2]);
@@ -168,12 +177,29 @@ function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   while(out.length<n){out.push(`${y}-${k}`);if(k===2)k=1;else{k=2;y--;}}
   return out;
 }
-async function leerFilasSemestreAnterior(ctx){
-  for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
-    const leidas=await leerFilasDistribucion({...ctx,periodo});
-    if(leidas?.filas?.length)return {...leidas,periodo};
+// Lo de semestres pasados casi no cambia: una consulta por ramo y sesión.
+const _semestresAnteriores=new Map();
+function leerFilasSemestreAnterior(ctx){
+  const clave=JSON.stringify([ctx.tenant,ctx.periodo,ctx.clave,ctx.seccion]);
+  if(!_semestresAnteriores.has(clave)){
+    const p=buscarSemestreAnterior(ctx);
+    _semestresAnteriores.set(clave,p);
+    // Un fallo no se queda guardado: se vuelve a intentar en la próxima ficha.
+    p.then(x=>{if(x===undefined)_semestresAnteriores.delete(clave);});
   }
-  return null;
+  return _semestresAnteriores.get(clave).then(x=>x||null);
+}
+async function buscarSemestreAnterior(ctx){
+  let primera=null,fallo=false;
+  for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
+    const leidas=await leerFilasDistribucion({...ctx,periodo,periodoMio:ctx.periodo});
+    if(!leidas){fallo=true;continue;}
+    if(!leidas.filas.length)continue;
+    const conPeriodo={...leidas,periodo};
+    if(leidas.filas.some(f=>f?.mio===true))return conPeriodo;
+    primera=primera||conPeriodo;
+  }
+  return primera||(fallo?undefined:null);
 }
 async function leerPautaSugerida(ctx,r,cons,salida){
   try{
@@ -187,6 +213,13 @@ async function leerPautaSugerida(ctx,r,cons,salida){
         if(salida)salida.automatica=null;
         return opcionesSemestreAnterior(anterior,ctx,r);
       }
+    }
+    // Ramo no coordinado sin reportes de tu profe ni de tu sección este
+    // semestre: lo que reportaron con tu profe en otro semestre va primero.
+    let deTuProfeAntes=[];
+    if(ramoNoCoordinado(r)&&leidas.completas&&!leidas.filas.some(f=>f?.mio===true)){
+      const anterior=await leerFilasSemestreAnterior(ctx);
+      if(anterior?.filas.some(f=>f?.mio===true))deTuProfeAntes=opcionesSemestreAnterior(anterior,ctx,r);
     }
     const dists=agruparDistribuciones([...leidas.filas,...extras],ctx.seccion);
     if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists);
@@ -214,19 +247,24 @@ async function leerPautaSugerida(ctx,r,cons,salida){
     // Hasta tres reportadas (la tuya primero) y, al final, lo publicado.
     const reportadas=opciones.filter(f=>f.tuya||f.respaldos>descartada).sort(porPrioridad).slice(0,MAX_OPCIONES_NO_COORDINADO);
     const publicadas=referencias.filter(f=>f.tuya||!descartada);
-    return [...publicadas.filter(f=>f.tuya),...reportadas,...publicadas.filter(f=>!f.tuya)]
+    const antes=deTuProfeAntes.filter(o=>!opciones.some(x=>x.huella===o.huella));
+    return [...publicadas.filter(f=>f.tuya),...antes,...reportadas,...publicadas.filter(f=>!f.tuya)]
       .slice(0,MAX_OPCIONES_NO_COORDINADO+1);
   }catch(e){return [];}
 }
-// Lo de otro semestre se ofrece como la distribución más respaldada, sin
-// sección ni profe (pueden haber cambiado) y con el semestre a la vista.
+// Lo de otro semestre se ofrece como la distribución más respaldada, con el
+// semestre a la vista. Si hay reportes de tu profe, solo esos y marcados así
+// (la sección pudo cambiar, el profe no); si no, de todos, sin sección ni profe.
 function opcionesSemestreAnterior(leidas,ctx,r){
-  const dists=agruparDistribuciones(leidas.filas,null);
+  const mias=leidas.filas.filter(f=>f?.mio===true);
+  const deTuProfe=mias.length>0;
+  const dists=agruparDistribuciones(deTuProfe?mias:leidas.filas,null);
   const opciones=dists.map(d=>{
     const o=opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
-    return o&&{...o,fuente:'anterior',periodoReportado:leidas.periodo};
+    return o&&{...o,fuente:'anterior',periodoReportado:leidas.periodo,
+      ...(deTuProfe?{deTuProfe:true,tuya:'profe'}:{})};
   }).filter(Boolean);
-  const descartada=r.pautaSugerida?.descartada||0;
+  const descartada=deTuProfe?0:r.pautaSugerida?.descartada||0;
   const max=Math.max(0,...opciones.map(f=>f.respaldos));
   return opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
 }
@@ -294,7 +332,7 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
     :'Compárala con el programa de tu curso antes de usarla.';
   // Saber la sección de más estudiantes es lo que permite sugerir la correcta.
   // En la app se pide ahí mismo, sin abrir el editor del ramo (pedirSeccion).
-  const pista=pedirSeccion?htmlPedirSeccion(false):noCoordinado&&sinSeccion?`<p class="pauta-sugerida-pista">Si agregas tu sección, te mostramos primero la de tu curso. <button type="button" class="docente-link" data-agregar-seccion>Agregar sección</button></p>`:'';
+  const pista=pedirSeccion?htmlPedirSeccion('sugerencia'):noCoordinado&&sinSeccion?`<p class="pauta-sugerida-pista">Si agregas tu sección, te mostramos primero la de tu curso. <button type="button" class="docente-link" data-agregar-seccion>Agregar sección</button></p>`:'';
   const preelegida=varias&&opciones[0].tuya;
   return `<fieldset>
     <legend>${titulo}</legend>
@@ -314,27 +352,72 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
 // el editor completo del ramo; casi nadie la ponía. Ahora se pide ahí mismo,
 // en la ficha, mientras el ramo no tenga sección. Solo en la app (lo nuevo va
 // a la app hasta el lanzamiento); la web conserva el enlace.
+//
+// Pedirla pronto sin molestar (Lucas, 2026-12-07). Con el ramo vacío la
+// sección es el camino a sus ponderaciones y se pide sin más. Con ponderaciones
+// ya puestas solo sirve a sus compañeros: se pide una vez, con «Ahora no», y
+// vuelve una sola vez al final, cuando el ramo va en 75% o más, que es cuando
+// lo que reportó está completo. Lo descartado vive en este dispositivo, como
+// la oferta del programa de la sección (ficha-ramo.js): no toca gradehub_v1.
+const AVANCE_PEDIR_SECCION_FINAL=75;
+const PREFIJO_PEDIR_SECCION='gradehub_pedir_seccion|';
 function pideSeccionRamo(r){
   return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&!!r&&
     !Number.isInteger(r.seccion)&&!r.cierre&&!Number.isFinite(r.avgOverride)&&ramoNoCoordinado(r);
 }
-function htmlPedirSeccion(conPonderaciones){
-  const para=conPonderaciones?'Así tus compañeros de sección reciben las ponderaciones correctas.'
-    :'Así te mostramos primero las ponderaciones de tu curso.';
-  return `<div class="pedir-seccion">
-    <label for="pedir-seccion-input"><b>¿En qué sección estás?</b><span>Este ramo cambia según la sección. ${para}</span></label>
+function clavePedirSeccion(r){
+  return PREFIJO_PEDIR_SECCION+[typeof currentUser!=='undefined'&&currentUser?.id||'local',r.id].join('|');
+}
+function etapaPedirSeccion(r){
+  const avance=typeof ramoProgress==='function'?ramoProgress(r).pct:0;
+  return avance>=AVANCE_PEDIR_SECCION_FINAL?'final':'temprano';
+}
+// 'temprano' | 'final' | null: cuándo pedirla en un ramo con ponderaciones.
+function momentoPedirSeccion(r){
+  if(!pideSeccionRamo(r))return null;
+  let descartada=null;
+  try{descartada=localStorage.getItem(clavePedirSeccion(r));}catch(e){}
+  const etapa=etapaPedirSeccion(r);
+  if(descartada==='final'||descartada===etapa)return null;
+  return etapa;
+}
+function descartarPedirSeccion(r,etapa){
+  try{localStorage.setItem(clavePedirSeccion(r),etapa);}catch(e){}
+}
+// modo: 'vacio' (ramo sin ponderaciones ni sugerencias), 'sugerencia' (dentro
+// de la tarjeta de sugerencias, que ya dice que el ramo cambia por sección),
+// 'temprano' y 'final' (ramo con ponderaciones; se pueden descartar).
+// Nunca promete lo que no hace: la sección ordena las sugerencias y manda el
+// reporte a quienes comparten sección. No dice que sirva otros semestres.
+function htmlPedirSeccion(modo){
+  const textos={
+    vacio:['¿En qué sección estás?','Este ramo cambia según la sección. Con ella te mostramos el programa o las ponderaciones de tu curso.'],
+    sugerencia:['¿En qué sección estás?','Así ponemos primero la de tu curso.'],
+    temprano:['¿En qué sección estás?','Este ramo cambia según la sección. Con ella, tus ponderaciones les llegan a tus compañeros de sección.'],
+    final:['¿En qué sección estuviste?','Ya vas terminando este ramo. Con tu sección, tus ponderaciones les sirven a quienes están en tu mismo curso.'],
+  };
+  const [titulo,para]=textos[modo]||textos.vacio;
+  const descartable=modo==='temprano'||modo==='final';
+  return `<div class="pedir-seccion pedir-seccion-${modo}">
+    <label for="pedir-seccion-input"><b>${titulo}</b><span>${para}</span></label>
     <div class="pedir-seccion-fila">
       <input type="text" inputmode="numeric" pattern="[0-9]*" id="pedir-seccion-input" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="Ej.: 3" aria-describedby="pedir-seccion-error">
       <button type="button" class="pedir-seccion-guardar" data-guardar-seccion>Guardar sección</button>
     </div>
     <p id="pedir-seccion-error" class="pedir-seccion-error" role="alert" hidden></p>
+    ${descartable?'<button type="button" class="pedir-seccion-ahora-no" data-ahora-no-seccion>Ahora no</button>':''}
   </div>`;
 }
-function mostrarPedirSeccion(el,r,conPonderaciones,vigente){
+function mostrarPedirSeccion(el,r,modo,vigente){
   el.className='pauta-sugerida pauta-sugerida-solo-seccion';
-  el.innerHTML=htmlPedirSeccion(conPonderaciones);
+  el.innerHTML=htmlPedirSeccion(modo);
   el.style.display='block';
   enlazarPedirSeccion(el,r,vigente);
+  el.querySelector('[data-ahora-no-seccion]')?.addEventListener('click',()=>{
+    if(!vigente())return;
+    descartarPedirSeccion(r,modo);track('seccion_ahora_no',{momento:modo});
+    el.style.display='none';el.innerHTML='';
+  });
 }
 function enlazarPedirSeccion(el,r,vigente){
   const input=el.querySelector('#pedir-seccion-input'),boton=el.querySelector('[data-guardar-seccion]');
@@ -344,15 +427,19 @@ function enlazarPedirSeccion(el,r,vigente){
     const seccion=parseSeccion(input.value);
     if(seccion==null){mostrarErrorCampo('pedir-seccion-input','pedir-seccion-error','Escribe tu sección como un número entre 1 y 999.');return;}
     // Lo mismo que guarda el editor del ramo: la sección y sus fechas.
+    const vacio=!r.categorias?.length;
     r.seccion=seccion;
     completarFechasOficiales(r,{tenant:S.tenant,carrera:S.carrera});
     save();track('seccion_desde_ficha');renderRamo();
+    showToast(vacio&&r.categorias?.length?`Sección ${seccion} guardada · cargamos su programa`:`Sección ${seccion} guardada`);
   };
   boton.addEventListener('click',guardar);
   input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();guardar();}});
   input.addEventListener('input',()=>limpiarErrorCampo('pedir-seccion-input','pedir-seccion-error'));
 }
 
+// Ramos donde la ficha mostró una sugerencia: ahí no se ofrece subir el PDF.
+const ramosConSugerenciaVista=new Set();
 let consultaPautaSugerida=0;
 let ultimaSugerenciaVista=null;
 function pautaSugeridaEnFicha(r){
@@ -385,13 +472,16 @@ async function pintarPautaSugerida(r,el){
   if(!opciones.length){
     // Sin nada que sugerir todavía, la sección igual sirve: con ella llegan
     // el programa de su sección y lo que reporten sus compañeros de curso.
-    if(pedirSeccion)mostrarPedirSeccion(el,r,false,vigente);
+    if(pedirSeccion)mostrarPedirSeccion(el,r,'vacio',vigente);
     return;
   }
   const noCoordinado=ramoNoCoordinado(r);
   el.className='pauta-sugerida';
   el.innerHTML=htmlPautaSugerida(opciones,{noCoordinado,sinSeccion:!Number.isInteger(r.seccion),pedirSeccion});
   el.style.display='block';
+  ramosConSugerenciaVista.add(r.id);
+  document.querySelector('[data-ficha-subir-pdf]')?.remove();
+  const tarjetaPdf=document.getElementById('ramo-programa-pdf');if(tarjetaPdf)tarjetaPdf.hidden=true;
   enlazarPedirSeccion(el,r,vigente);
   const varias=opciones.length>1;
   const aceptar=el.querySelector('.btn-confirm'),descartar=el.querySelector('.btn-cancel');

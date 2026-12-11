@@ -28,6 +28,7 @@ const contexto={currentUser:{id:'sintetico'},enAppNativa:()=>false};
 const iPrompts=app.indexOf('const PROMPTS_AGENTE = {');
 vm.runInNewContext(app.slice(iPrompts,app.indexOf('\n};',iPrompts)+3)+';this.PROMPTS_AGENTE=PROMPTS_AGENTE;',contexto);
 vm.runInNewContext(app.match(/function esc\([^]*?\n\}/)[0]+';this.esc=esc;',contexto);
+vm.runInNewContext(app.match(/const MARCAS_AGENTES=\{\n[^]*?\n\};/)[0],contexto);
 const panel=vm.runInNewContext('(function(section){'+app.slice(inicio,fin)+'})',contexto);
 const html=panel('agentes');
 contexto.enAppNativa=()=>true;
@@ -109,6 +110,10 @@ chk('en iOS aparecen las propuestas como una acción que la persona decide aplic
 chk('solo en iOS aparece el ejemplo de importar notas o fechas',
   P.importar.soloApp&&htmlApp.includes(P.importar.titulo)&&!html.includes(P.importar.titulo)&&
   /evaluaci[oó]n y casilla/.test(P.importar.texto)&&/como propuestas/.test(P.importar.texto));
+chk('en la app las marcas van después de las instrucciones y propuestas',
+  !html.includes('agent-brand-footer')&&htmlApp.indexOf('agent-brand-footer')>htmlApp.indexOf('Ver propuestas')&&
+  /<svg class="agent-brand-icon"[^>]*>[^]*?<\/svg>Claude/.test(htmlApp)&&
+  /<svg class="agent-brand-icon agent-brand-chatgpt"[^>]*>[^]*?<\/svg>ChatGPT/.test(htmlApp));
 chk('el mensaje elegido se ve antes de copiarlo',
   /id="s-agent-prompt-texto"/.test(html)&&html.includes(P.repaso.texto.slice(0,40)));
 

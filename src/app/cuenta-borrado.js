@@ -7,7 +7,7 @@ function confirmarEliminarCuenta(){
     : 'Se borra tu cuenta y todo lo asociado, en este dispositivo y en la nube.';
   showConfirm('Eliminar tu cuenta',detalle+'\n\nEsto no se puede deshacer.',()=>{
     // Segunda confirmación: la primera se aprieta sin leer.
-    showConfirm('¿Seguro?','No hay forma de recuperar tus notas después de esto.\n\nSi solo quieres empezar de nuevo en este dispositivo, usa «Reiniciar app»: eso conserva tus notas en la nube.',()=>{
+    showConfirm('¿Seguro?','No hay forma de recuperar tus notas después de esto.\n\nSi solo quieres empezar de nuevo en este dispositivo, usa «Borrar datos de este dispositivo»: eso conserva tus notas en la nube.',()=>{
       // Esta última no repite el mismo gesto: vuelve a mostrar lo que se pierde,
       // deja Cancelar bajo el foco y mueve la acción destructiva a la izquierda.
       const impacto=nRamos
@@ -92,7 +92,7 @@ function confirmResetApp(){
   const desc=conCuenta
     ? 'Se borrarán los datos de este dispositivo y cerrarás sesión. Tus notas en la nube se conservan y vuelven al iniciar sesión.'
     : 'Se borrarán todos tus datos y volverás al inicio. Esta acción no se puede deshacer.';
-  showConfirm('Reiniciar app',desc,async()=>{
+  showConfirm('Borrar datos de este dispositivo',desc,async()=>{
     track('app_reset');
     // Las mismas claves que borra cerrar sesión: la base de sincronización y la
     // copia previa a importar son copias completas de las notas.
@@ -104,7 +104,7 @@ function confirmResetApp(){
       try{await supabaseClient.auth.signOut();}catch(e){}
     }
     location.reload();
-  },{label:'Reiniciar'});
+  },{label:'Borrar datos'});
 }
 
 // El sheet NO se arrastra para cerrarlo. Se probó y se sacó el 2026-09-21:

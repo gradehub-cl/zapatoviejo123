@@ -42,13 +42,17 @@ const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,0);
    assert.equal((await enviar(1,10,'SYN100',1)).id,id(10));
    assert.equal((await enviar(1,11,'SYN200',1,false)).id,id(11));
    assert.equal((await enviar(1,12,'SYN300',1)).id,id(12));
-   await assert.rejects(reservar(10),/Sin acceso/);
-   await assert.rejects(val('programa_ia_archivo($1)',[id(10)]),/Sin acceso/);
+   // Desde el 11-12-2026 quien autoriza a Anthropic dispara su propia lectura,
+   // pero sin autorización, en local o con el archivo de otro, no.
+   await assert.rejects(reservar(11),/Sin acceso/);
+   await assert.rejects(reservar(10,true,6,true),/Sin acceso/);
+   assert.equal((await val('programa_ia_archivo($1)',[id(10)])).coordinado,false,'con sección y sin alcance registrado se lee la sección');
    await assert.rejects(q('select * from programas_lecturas'),/permission denied/);
    await sesion(2);
    assert.equal((await enviar(2,20,'SYN100',2)).id,id(20),'pueden existir dos archivos cuando el alcance aún no se conoce');
    assert.equal((await enviar(2,21,'SYN400',4)).id,id(21));
    assert.equal((await enviar(2,22,'SYN300',2)).id,id(22));
+   await assert.rejects(reservar(10),/Sin acceso/,'el archivo de otra persona no');
    await sesion(3);
    await assert.rejects(reservar(10),/Sin acceso/);
    await sesion(3,'aal2');
@@ -93,6 +97,38 @@ const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,0);
    await sesion(2);
    assert.deepEqual(await vista('SYN200',1),{estado:'revision',propuesta:null});
    assert.deepEqual(await vista('SYN100',2),{estado:'publicado',propuesta},'solo la versión compartida puede sobrevivir al borrado');
-   console.log('PASS programa IA SQL: MFA, cupo, reserva durable, secciones, publicación y borrado');
+
+   // Lectura que dispara el propio estudiante: el alcance no lo elige él.
+   await db.exec('reset role');
+   await q('insert into auth.users(id) values($1)',[id(4)]);
+   await sesion(4);
+   assert.equal((await enviar(4,40,'SYN500',3)).id,id(40));
+   const propia=await reservar(40,true,6);
+   assert.equal(propia.estado,'procesar');
+   await sesion(2);
+   await assert.rejects(val('programa_ia_finalizar($1,$2)',[propia.reclamo,propuesta]),/Sin acceso/,'nadie más cierra su lectura');
+   await sesion(4);
+   assert.equal(await val('programa_ia_finalizar($1,$2,$3)',[propia.reclamo,propuesta,{ms:4200,modelo:'sintetico',entrada:900,salida:300}]),true);
+   assert.deepEqual(await vista('SYN500',3),{estado:'listo',propuesta});
+   assert.equal(await val('programa_ia_uso($1,$2)',[id(40),'vista']),true);
+   assert.equal(await val('programa_ia_uso($1,$2,$3)',[id(40),'guardada',true]),true);
+   assert.equal(await val('programa_ia_uso($1,$2,$3)',[id(40),'guardada',false]),true);
+   await sesion(2);
+   assert.equal(await val('programa_ia_uso($1,$2)',[id(40),'vista']),false,'solo el dueño registra su uso');
+   await db.exec('reset role');
+   const fila=(await q("select via,seccion,editada,medicion->>'ms' ms,terminada_at is not null terminada,editor_at is not null editor from programas_lecturas where programa_id=$1",[id(40)]))[0];
+   assert.deepEqual(fila,{via:'estudiante',seccion:3,editada:true,ms:'4200',terminada:true,editor:true},'la sección queda como alcance y la primera edición manda');
+   assert.equal(await val("(select coordinado from programas_alcances where sigla='SYN500')"),false);
+
+   // Ramo sin sigla (U sin catálogo): la lectura queda privada para el envío.
+   await sesion(4);
+   assert.equal((await enviar(4,41,null,1)).id,id(41));
+   const sinSigla=await reservar(41,false,6);
+   assert.equal(sinSigla.estado,'procesar');
+   assert.equal(await val('programa_ia_finalizar($1,$2)',[sinSigla.reclamo,propuesta]),true);
+   assert.deepEqual(await val('programa_ia_vista_envio($1)',[id(41)]),{estado:'listo',propuesta});
+   await sesion(2);
+   assert.deepEqual(await val('programa_ia_vista_envio($1)',[id(41)]),{},'ni la ve otra persona');
+   console.log('PASS programa IA SQL: MFA, cupo, reserva durable, secciones, publicación, borrado, lectura propia y medición');
  }finally{await db.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

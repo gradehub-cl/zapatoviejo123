@@ -32,7 +32,7 @@ docentes ni de alumnos.
 ## Pendiente, en orden
 
 1. **Reglas propias de la FEN por facultad.** `GH_REGLAS_NOTA_POR_TENANT.fen` (descarte manual) hoy aplica a toda la Chile.
-2. **Mallas de las otras facultades** desde los PDF de admisión. Muchos PDF omiten las siglas.
+2. ~~Mallas de las otras facultades~~ (59, 2026-12-08; Ingeniería en Sonido, 2026-12-11). Falta Interpretación Musical.
 3. **Siglas de las demás facultades.** Revisar si cada facultad publica un catálogo abierto con códigos.
 4. Al final: Medicina Veterinaria (currículo por unidades) y Bachillerato (casi todo electivo).
 
@@ -41,6 +41,25 @@ docentes ni de alumnos.
 - **Beauchef.** Plan Común y 13 especialidades de las tablas de la [FCFM](https://ingenieria.uchile.cl/carreras/que-se-estudia-en-la-fcfm). Las tres menciones de Ingeniería Civil se eligen en Ajustes. El plan general de Ingeniería Civil sugiere las asignaturas compartidas entre las menciones. Las siglas alternativas de una misma casilla y los electivos quedan para inscripción manual. El [plan 2019](https://ingenieria.uchile.cl/noticias/153601/nuevo-plan-curricular-de-la-fcfm) se aplica a los ingresos desde ese año en Ingeniería y Geología.
 - **Derecho, ingresos desde 2022.** Asignaturas obligatorias y SCT de la [Facultad de Derecho](https://derecho.uchile.cl/pregrado/derecho). La [Facultad identifica a 2022 como la primera cohorte del plan](https://derecho.uchile.cl/noticias/234494/direccion-de-escuela-entrego-detalles-sobre-memoria-y-nuevo-examen-de-grado).
 - **Contador Auditor, ingreso desde 2026.** Plan Mod. 1D de la [FEN](https://mallas2026.fen.uchile.cl/contador-auditor/). Los cursos alternados del primer año se distribuyen según el semestre de referencia de la tabla oficial de equivalencias. La opción de declarar la carrera sigue disponible para ingresos anteriores.
+
+### Resto de las facultades (2026-12-08)
+
+59 mallas desde los PDF de admisión 2026 (`recursos.admisionuchile.cl/descargables/`,
+rutas en la tabla de abajo). El texto plano de esos PDF sale fila por fila y se
+salta celdas, así que el semestre se leyó con la posición de cada palabra
+(PDFKit en el Mac): cada palabra va a la columna «N Semestre» más cercana. El
+archivo intermedio (`celdas.txt`, 174.648 bytes) tiene SHA-256
+`1619e860c50a6e18a76e87e2559fd2c66323bfdc324917d76db42a0a32cdaa4f`; los PDF se
+borraron después.
+
+- **Criterio:** fuera CFG, cursos de formación general, deportivos, cursos libres o complementarios, electivos, casilleros de alternativa («X o Y»), prácticas sin nombre y examen de título. Quedan prácticas con nombre (pedagogías, prácticas profesionales por área en salud), internados y seminarios/memorias. Un ramo repetido queda solo en su primer semestre. Nombres en minúscula salvo nombres propios y numerales.
+- **Sin siglas.** El PDF no las trae. El SCT está para las carreras de Humanidades, Gobierno, Medicina y Odontología; en el resto queda `null` (sin dato de créditos).
+- **Solo lo común, por mención:** Danza (1°-8°), Teoría de la Música (1°-8°), Antropología - Arqueología (1°-4°), Lingüística y Literatura (1°-4°), Pedagogía en Educación Básica (1°-8°, después menciones). La duración se declara completa.
+- **Tecnología Médica:** la opción general trae 1°-2° (lo común); cada una de las cinco menciones va como opción aparte con su plan completo.
+- **Planes que el PDF corta antes:** Agronomía y Recursos Naturales (hasta 7°, después electivos y título), Ingeniería Forestal (10° es a elección).
+- **Odontología:** 7° a 12° salió con nombres partidos. Las clínicas III y IV (anuales) se reconstruyeron por el patrón de I y II; las casillas ilegibles (urgencias de 9°, actividades de 10°) quedan fuera.
+- **Ingeniería en Sonido (2026-12-11):** su texto sale ilegible, así que se transcribió mirando el PDF. Los tres cursos anuales quedan en el semestre en que empiezan; fuera CFG/deportes, cursos electivos de especialización y las dos prácticas profesionales sin nombre.
+- **Saltadas:** Interpretación Musical (ocho especialidades con una etapa básica previa y cursos anuales; texto ilegible), Medicina Veterinaria (por unidades) y Bachillerato (casi todo electivo). Siguen declarables sin malla.
 
 Las mallas de `mallas-uchile.js` aportan ramos y sus datos curriculares. Los planes nuevos requieren elegir la carrera correspondiente. Las cuentas previas pueden hacerlo en Ajustes y conservan los ramos ya ingresados.
 

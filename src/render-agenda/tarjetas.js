@@ -67,7 +67,7 @@ function agendaDestacadaHTML(e,posicion){
     <span class="ag-priority-rank">${posicion===0?foco:'Siguiente'}</span>
     <div class="ag-priority-name">${esc(nombreEventoAgenda(e))}</div>
     <div class="ag-priority-course"><span class="ag-ramo-dot" style="background:${esc(e.ramo.color)}" aria-hidden="true"></span>${esc(e.ramo.nombre)}</div>
-    <div class="ag-priority-date">${cuandoTexto(e.dias)} <span>· ${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}</span></div>
+    <div class="ag-priority-date">${cuandoTexto(e.dias)} <span>· ${f.day} ${f.mon}${e.hora?' · '+esc(e.hora):''}${salaVisible(e)?' · '+esc(salaVisible(e)):''}</span></div>
     <span class="ag-priority-weight">${pesoEventoAgendaTexto(e)}</span>
     ${medidor}
   </button>`;

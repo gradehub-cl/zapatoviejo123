@@ -27,6 +27,37 @@ function ramoConNotaHipotetica(r,e,x){
   cat.notas.push({id:'hipotetica',nombre:cat.nombre,peso:1,valor:x});
   return copia;
 }
+// Lo pendiente que NO viene después de esta evaluación (con fecha anterior o
+// igual, o sin fecha) también recibe la nota hipotética. «Sin suponer nada de
+// lo que viene después» daba por hecho que lo anterior ya tenía nota: con la
+// Tarea 3 sin anotar y la participación sin fecha, el widget decía 1,1 para el
+// examen y la app 1,5 (Lucas, 2026-12-09). Nunca mostrar menos de lo que hace
+// falta. Devuelve null si no había nada así que llenar.
+function conPendientesNoPosteriores(r,e,x){
+  const limite=e.nota?.fecha||e.cat.fecha||null;
+  const antes=f=>!f||!limite||f<=limite;
+  let toco=false;
+  (r.categorias||[]).forEach(c=>{
+    if(c.id===e.cat.id||categoriaEximida(r,c)||!(Number(c.peso)>0))return;
+    c.notas=Array.isArray(c.notas)?c.notas:[];
+    if(Number.isInteger(c.slots)&&c.slots>1){
+      for(let i=0;i<c.slots;i++){
+        const n=c.notas.find(k=>k.slot===i);
+        if(n&&typeof n.valor==='number')continue;
+        if(!antes(n?.fecha||c.fecha))continue;
+        if(n)n.valor=x;else c.notas.push({id:'hipotetica-'+c.id+'-'+i,nombre:c.nombre,peso:1,valor:x,slot:i});
+        toco=true;
+      }
+      return;
+    }
+    if(c.notas.some(n=>typeof n.valor==='number'))return;
+    const vacias=c.notas.filter(n=>antes(n.fecha||c.fecha));
+    if(c.notas.length){vacias.forEach(n=>{n.valor=x;toco=true;});return;}
+    if(!antes(c.fecha))return;
+    c.notas.push({id:'hipotetica-'+c.id,nombre:c.nombre,peso:1,valor:x});toco=true;
+  });
+  return toco?r:null;
+}
 // `ramosContexto` son los ramos donde buscar el vinculado (el laboratorio de
 // Dinámica); sin él, los de la persona. El panel del profesor pasa los del alumno.
 // Busca en la escala de la cuenta, de a su paso: décimas de 1,0 a 7,0 o puntos
@@ -35,17 +66,29 @@ function ramoConNotaHipotetica(r,e,x){
 function notaParaIrConCuatro(e,ramosContexto){
   const s=escalaNotas(),pasos=Math.round((s.max-s.min)/s.paso),decimales=s.paso<1?1:0;
   const nota=i=>Math.round((s.min+i*s.paso)*10)/10;
-  const aprueba=i=>{
-    const r=ramoConNotaHipotetica(e.ramo,e,nota(i));if(!r)return null;
-    const v=ramoAvg(r,undefined,ramosContexto);return v===null?null:notaAprobadaRamo(r,v);
+  const buscar=armar=>{
+    const aprueba=i=>{
+      const r=armar(nota(i));if(!r)return null;
+      const v=ramoAvg(r,undefined,ramosContexto);return v===null?null:notaAprobadaRamo(r,v);
+    };
+    const conMinima=aprueba(0),conMaxima=aprueba(pasos);
+    if(conMinima===null||conMaxima===null)return null;
+    if(conMinima)return {margen:true};
+    if(!conMaxima)return {inalcanzable:true};
+    let bajo=0,alto=pasos;
+    while(alto-bajo>1){const m=(bajo+alto)>>1;if(aprueba(m))alto=m;else bajo=m;}
+    return {nota:nota(alto).toFixed(decimales)};
   };
-  const conMinima=aprueba(0),conMaxima=aprueba(pasos);
-  if(conMinima===null||conMaxima===null)return null;
-  if(conMinima)return {margen:true};
-  if(!conMaxima)return {inalcanzable:true};
-  let bajo=0,alto=pasos;
-  while(alto-bajo>1){const m=(bajo+alto)>>1;if(aprueba(m))alto=m;else bajo=m;}
-  return {nota:nota(alto).toFixed(decimales)};
+  const sola=buscar(x=>ramoConNotaHipotetica(e.ramo,e,x));
+  if(!sola)return null;
+  // Si había pendientes anteriores o sin fecha, se busca también con ellos en
+  // la misma nota y se queda la exigencia mayor: nunca una nota menor.
+  const hipotetica=ramoConNotaHipotetica(e.ramo,e,s.min);
+  if(!hipotetica||!conPendientesNoPosteriores(hipotetica,e,s.min))return sola;
+  const conResto=buscar(x=>{const r=ramoConNotaHipotetica(e.ramo,e,x);return r&&conPendientesNoPosteriores(r,e,x);});
+  if(!conResto)return sola;
+  const rango=m=>m.inalcanzable?Infinity:m.margen?-Infinity:Number(m.nota);
+  return rango(conResto)>rango(sola)?conResto:sola;
 }
 // Lo que hay que hacer, en orden de urgencia (#639): lo de hoy o mañana, mandar
 // a recorregir, lo que ya pasó sin nota y lo que no tiene fecha. Se deriva de
@@ -65,6 +108,14 @@ function pendientes(ahora){
     ...agendaSinFecha().map(x=>item('sin-fecha',x.ramo,x.cat)),
   ];
 }
+// Lo que pide un ramo en lo pendiente, redondeado hacia arriba (nunca menos de
+// lo que hace falta). Si redondeado ya pasa la máxima, no alcanza: null. Antes
+// un 7,03 salía «7,1», una nota que no existe.
+function necesitaEnEscala(n){
+  const e=escalaNotas();if(n===null||n===undefined||isNaN(n))return null;
+  const d=nfNecesariaDato(Math.max(e.min,n));
+  return Number(d)>e.max+1e-9?null:d;
+}
 function resumenParaWidgets(ahora){
   ahora=ahora||new Date();
   const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
@@ -83,19 +134,24 @@ function resumenParaWidgets(ahora){
   const estadisticas={avance:avanceEvaluaciones(S.ramos).pct,
     rango:proy&&{piso:nfDato(proy.piso),techo:nfDato(proy.techo),nivelPiso:nivelNota(proy.piso),nivelTecho:nivelNota(proy.techo)},
     exigente:exige?{ramoId:exige.ramo.id,ramo:exige.ramo.nombre,color:exige.ramo.color||null,
-      necesitas:exige.necesita>escalaNotas().max+0.05?null:nfNecesariaDato(Math.max(escalaNotas().min,exige.necesita))}:null};
+      necesitas:necesitaEnEscala(exige.necesita)}:null};
+  const notaMinima=nfNecesariaDato(escalaNotas().min);
   const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy).slice(0,8).map(e=>{
-    const cuatro=notaParaIrConCuatro(e)||{};
+    const meta=notaParaIrConCuatro(e)||{};
     return {ramoId:e.ramo.id,ramo:e.ramo.nombre,sigla:sigla(e.ramo),color:e.ramo.color||null,
-      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,
-      // En esta evaluación, para ir con 4 después de rendirla (ver notaParaIrConCuatro).
-      necesitas:cuatro.nota||null,margen:!!cuatro.margen,inalcanzable:!!cuatro.inalcanzable,
+      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,sala:salaVisible(e)||null,
+      // El widget y Siri reciben la mínima de la cuenta cuando ya basta para aprobar.
+      necesitas:meta.nota??(meta.margen?notaMinima:null),margen:!!meta.margen,inalcanzable:!!meta.inalcanzable,
       // Cuánto del ramo define, igual que en la Agenda. Si no es fijo (se descarta
       // una nota, no se sabe cuántas habrá), no va: no se inventa un porcentaje.
       parte:(p=>typeof p==='number'&&Number.isFinite(p)&&p>0?Math.round(p*10)/10:null)(pesoEventoAgenda(e))};
   });
   const clases=resumenHorarioClases(esCuentaProfesor()?[]:S.ramos,ahora);
+  // La escala va aparte para que los widgets dibujen barras y decimales como la
+  // app (0 a 100 sin decimales en la USM). Aditivo: la versión sigue en 1.
+  const esc=escalaNotas();
   return {...clases,version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
+    escala:{min:esc.min,max:esc.max,aprueba:esc.aprueba,paso:esc.paso},
     promedio:g===null?null:{oficial:notaFinalOficial(g),nivel:nivelNota(g)},ramos,agenda,pendientes:tareas,estadisticas};
 }
 let _pluginWidgets,_widgetsTimer=null;

@@ -387,9 +387,24 @@ const PREFIJO_SIGLA_HORARIO={uc:'',fen:'EN'};
 // arriba y la hora de cada fila a la izquierda ("08:00 - 09:20"), así que de
 // la foto sale también cuándo es cada clase. Así se ve el horario de Docencia
 // Web FEN (Primavera 2026); en la UC la fila dice el módulo y no la hora.
+//
+// `generico` (#1443): la universidad no tiene un lector propio y se usa el de
+// cualquier horario (horario-generico.js): lee nombres, códigos si los hay,
+// días, horas, tipo y sala de una grilla semanal o de una lista de cursos. Lo
+// que no está en el catálogo se propone como ramo escrito a mano. `soloApp`:
+// lo nuevo va solo a la app hasta su lanzamiento. No se nombra un portal que
+// no hayamos visto: se dice «tu portal de alumnos». `fueraDeFen`: lo mismo
+// para las carreras UChile que no son de la FEN (U-Campus, no Docencia Web).
+const HORARIO_FOTO_GENERICO={generico:true,soloApp:true,ejemplo:'Cálculo I · Lunes 08:30 - 09:50 · Sala 304'};
 const HORARIO_FOTO_POR_TENANT={
   uc:{donde:'Mi UC o BuscaCursos',ejemplo:'MAT1610-1'},
-  fen:{donde:'Docencia Web',url:'https://docenciaweb.fen.uchile.cl/',ejemplo:'ENMEM1505/02',horas:true},
+  fen:{donde:'Docencia Web',url:'https://docenciaweb.fen.uchile.cl/',ejemplo:'ENMEM1505/02',horas:true,
+    fueraDeFen:{...HORARIO_FOTO_GENERICO,donde:'U-Campus o tu portal de alumnos'}},
+  uai:{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'},
+  uandes:{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'},
+  udd:{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'},
+  udp:{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'},
+  unab:{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'},
 };
 // Calendario de Canvas fuera de la app (la "Fuente de calendario", .ics): el
 // Canvas de cada universidad y cómo se llama. Sin entrada no se ofrece.
@@ -399,6 +414,16 @@ const HORARIO_FOTO_POR_TENANT={
 const CANVAS_ICS_POR_TENANT={
   uc:{host:'cursos.canvas.uc.cl',nombre:'Canvas UC',universidad:'la UC'},
   fen:{host:'canvas.fen.uchile.cl',nombre:'Canvas FEN',universidad:'la FEN'},
+  // canvas.uandes.cl es solo la portada: el Canvas de la UAndes (y su
+  // "Fuente de calendario") vive en uandes.instructure.com (revisado 2026-12-11).
+  uandes:{host:'uandes.instructure.com',nombre:'Canvas UAndes',universidad:'la U. de los Andes'},
+};
+// Canvas que tu agente puede leer (#1063, 2026-12-10). La lista que manda es
+// HOSTS_CANVAS de functions/canvas-conexion.js y el SQL; esto es solo el nombre.
+const CANVAS_AGENTE_POR_TENANT={
+  uc:{nombre:'Canvas UC'},
+  uandes:{nombre:'Canvas de la UAndes'},
+  udd:{nombre:'Canvas de la UDD'},
 };
 
 // Siglas de TODOS los ramos UC que hoy se pueden cargar desde una malla.

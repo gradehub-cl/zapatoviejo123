@@ -79,7 +79,7 @@ chk('el menú abre una calculadora aparte', /id="um-calculadora"[^>]*openCalcula
 chk('la herramienta usa la fórmula común, no otra copia', inicio >= 0 && fin > inicio && app.slice(inicio, fin).includes('gh_notaDesdePuntaje('));
 chk('cada evaluación sigue pidiendo solo nota', !leer('render-main.js').includes('Desde puntaje'));
 
-function escenarioCalculadora({profesor=false,exigenciaGuardada}={}){
+function escenarioCalculadora({profesor=false,exigenciaGuardada,nativa=false}={}){
   // Pauta sintética: una evaluación directa, dos casillas y una lista abierta.
   // La lista no se reinterpreta como una casilla al guardar.
   const ramo={id:'ramo-sintetico',nombre:'Ramo de prueba',categorias:[
@@ -91,13 +91,17 @@ function escenarioCalculadora({profesor=false,exigenciaGuardada}={}){
   const elementos={};
   function el(id){return elementos[id] ||= {
     value:'',textContent:'',innerHTML:'',disabled:false,checked:false,open:false,attributes:{},
+    classList:{contains:c=>nativa&&id==='calc-app-pantalla'&&c==='calc-pantalla'},
+    dataset:nativa&&id==='calc-app-tabla-det'?{diferida:'true'}:{},
+    style:{setProperty(k,v){this[k]=v;}},
+    focus(){llamadas.push('foco:'+id);},
     setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];}
   };}
   for(const [id,value] of Object.entries({puntaje:'',total:'',exigencia:'50',nmin:'1',naprob:'4',nmax:'7',ramo:'',destino:''}))el('calc-app-'+id).value=value;
   const llamadas=[];
   const ctx=vm.createContext({
     S:{ramos:[ramo]},document:{getElementById:el,querySelectorAll:()=>[]},gh_notaDesdePuntaje,gh_tablaPuntaje,
-    esCuentaProfesor:()=>profesor,ausenciaDeEvaluacion:()=>null,categoriaEximida:()=>false,
+    enAppNativa:()=>nativa,esCuentaProfesor:()=>profesor,ausenciaDeEvaluacion:()=>null,categoriaEximida:()=>false,
     etiquetaCasilla:(_r,c,i)=>`${c.nombre} ${i+1}`,esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),
     openModal:()=>llamadas.push('abrir'),closeModal:()=>llamadas.push('cerrar'),
     showTab:s=>llamadas.push('tab:'+s),openRamo:id=>llamadas.push('ramo:'+id),
@@ -172,7 +176,34 @@ const otro=caso.el('calc-app-paso');otro.value='2';caso.ctx.escribirPasoCalculad
 chk('otro incremento escrito a mano',filas()===3);
 otro.value='abc';caso.ctx.escribirPasoCalculadoraApp(otro);
 chk('uno inválido se marca y vuelve a 1',otro.attributes['aria-invalid']==='true'&&filas()===5);
-chk('la tabla parte abierta en la hoja',/<details id="calc-app-tabla-det" class="calc-tabla" open>/.test(app));
+chk('la tabla parte abierta en la versión web',/<details id="calc-app-tabla-det" class="calc-tabla" open>/.test(caso.el('modal-content').innerHTML));
+
+caso=escenarioCalculadora({nativa:true});
+chk('en la app abre la vista completa y pone el foco en Cerrar',caso.el('modal-content').innerHTML.includes('class="calc-pantalla"')&&caso.llamadas.at(-1)==='foco:calc-app-cerrar');
+chk('el acceso a Guardar en GradeHub está a la vista antes de las opciones',
+  /<details class="calc-guardar">\s*<summary tabindex="0">Guardar en GradeHub<\/summary>/.test(caso.el('modal-content').innerHTML));
+caso.el('calc-app-puntaje').value='30';caso.el('calc-app-total').value='50';caso.el('calc-app-exigencia').value='60';
+caso.ctx.calcularNotaApp();
+chk('la nota en la vista nueva se actualiza y la tabla espera a que se abra',caso.el('calc-app-nota').textContent==='4,0'&&filas()===0);
+caso.el('calc-app-tabla-det').open=true;caso.ctx.calcularNotaApp();
+chk('al abrir la tabla muestra las filas que corresponden al total',filas()===51);
+caso.ctx.limpiarPuntajesCalculadoraApp();
+chk('limpiar borra los puntajes, mantiene la exigencia y enfoca el primer campo',
+  caso.el('calc-app-puntaje').value===''&&caso.el('calc-app-total').value===''&&caso.el('calc-app-exigencia').value==='60'&&
+  caso.el('calc-app-nota').textContent==='–'&&caso.llamadas.at(-1)==='foco:calc-app-puntaje');
+caso=escenarioCalculadora({nativa:true,exigenciaGuardada:60});
+caso.el('calc-app-puntaje').value='37';caso.el('calc-app-total').value='50';
+caso.ctx.calcularNotaApp();
+chk('la nota calculada espera a que el usuario elija ramo y evaluación',caso.el('calc-app-guardar').disabled);
+caso.el('calc-app-ramo').value=caso.ramo.id;caso.ctx.seleccionarRamoCalculadoraApp();
+chk('al elegir ramo ofrece sus evaluaciones y espera la elección',caso.el('calc-app-destino').innerHTML.includes('Prueba')&&caso.el('calc-app-guardar').disabled);
+chk('elegir dónde guardar conserva la nota calculada aunque el ramo use otra exigencia',
+  caso.el('calc-app-nota').textContent==='5,4'&&caso.el('calc-app-exigencia').value==='50');
+caso.el('calc-app-destino').value='0';caso.ctx.calcularNotaApp();
+chk('la acción de guardado indica la nota exacta',!caso.el('calc-app-guardar').disabled&&caso.el('calc-app-guardar').textContent==='Guardar nota 5,4');
+caso.ctx.guardarNotaCalculadoraApp();
+chk('la acción directa guarda la nota en la evaluación elegida y conserva la exigencia del ramo',
+  caso.llamadas.includes('directa:prueba:5.4')&&caso.ramo.exigenciaPuntaje===60);
 
 // «Corrige el dato marcado para ver tu nota»: el campo ya llevaba aria-invalid,
 // pero ningún estilo lo mostraba y el texto hablaba de una marca que no existía

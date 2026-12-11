@@ -39,6 +39,10 @@ const TENANTS={
 // Workspace de los alumnos UAndes (su acceso al correo usa hd=miuandes.cl).
 const DOMINIOS_CORREO_POR_TENANT={
   uandes:['miuandes.cl'],
+  // U. de Chile (tenant `fen`, todas las facultades): el correo de estudiantes
+  // es @ug.uchile.cl según uchile.cl/presentacion/servicios-ayuda/webmail.
+  // Los de facultad (@fen.uchile.cl, @ing.uchile.cl…) mezclan personal: fuera.
+  fen:['ug.uchile.cl'],
   // estudiantes.udp.cl/servicios-academicos/webmail: cuenta Gmail @mail.udp.cl
   // que se crea al matricularse.
   udp:['mail.udp.cl'],
@@ -96,7 +100,9 @@ const UNIVERSIDADES_CHILE=[
   ['uahc','UAHC','Universidad Academia de Humanismo Cristiano',['La Academia']],
   ['uda','UDA','Universidad de Atacama'],
   ['uay','UAY','Universidad de Aysén'],
-  ['uautonoma','UA','Universidad Autónoma de Chile',['UAutónoma']],
+  // Monograma «UAut»: «UA» ya es el de la U. de los Andes y en el onboarding
+  // salían dos cuadros iguales uno debajo del otro.
+  ['uautonoma','UA','Universidad Autónoma de Chile',['UAutónoma'],'UAut'],
   ['ubo','UBO',"Universidad Bernardo O’Higgins"],
   ['ubio','UBB','Universidad del Bío-Bío',['Biobío','Bio Bio']],
   ['ubolivariana','UB','Universidad Bolivariana'],
@@ -141,9 +147,33 @@ const UNIVERSIDADES_CHILE=[
   ['uv','UV','Universidad de Valparaíso'],
   ['uvm','UVM','Universidad de Viña del Mar'],
 ];
-for(const [id,short,nombreCompleto,alias] of UNIVERSIDADES_CHILE){
+// Color institucional de las universidades del directorio, para la sigla. Solo
+// las que publican manual de marca con el valor exacto; el resto usa el acento
+// de la app. Fondo = color principal del manual, sigla en blanco (≥ 4,5:1, lo
+// verifica tests/universidades-colores.test.js). Revisado el 2026-12-08:
+//   usach: sin entrada; su manual 2024 no deja claro cuál es el principal y el
+//          naranjo Pantone 716 no da 4,5:1 con blanco.
+//   ucn: el manual da solo Pantone 652/471 sin HEX; ufro: RGB y HEX no calzan.
+const COLORES_UNIVERSIDAD={
+  // usm.cl/wp-content/uploads/2023/11/Manual-de-Normas-USM.pdf, p. 8: DS 224-2
+  usm:'#004B85',
+  // uv.cl manualdenormasUV2025.pdf, 2.4: «Azul UV Institucional», Pantone 3025
+  uv:'#003C58',
+  // Manual de normas gráficas UdeC (bibliotecas.udec.cl, 2025): Pantone 541C
+  udec:'#223C6A',
+  // direcciones.ucsc.cl Manual_Normas_Graficas_2023.pdf, 4.1: Pantone 2145
+  ucsc:'#004EAA',
+  // utem.cl Manual_IVisual_UTEM_07_25.pdf: rojo Pantone 1795C
+  utem:'#D12421',
+  // diario.uach.cl MANUAL-CORPORATIVO-UACh-23.pdf, p. 13: «Rojo UACh», Pantone 200
+  uach:'#C20430',
+  // ucentral.cl Brandbook-UCENTRAL-2026.pdf, p. 23: «Azul clásico», Pantone 2154 C
+  ucen:'#004680',
+};
+for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_CHILE){
   const name=nombreCompleto.replace(/^Universidad /,'U. ');
-  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,registroBasico:true};
+  const fondo=COLORES_UNIVERSIDAD[id];
+  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true,...(fondo?{colores:{fondo,texto:'#FFFFFF'}}:{})};
 }
 
 // Institutos profesionales y CFT con más matrícula (Mineduc, mismo directorio).

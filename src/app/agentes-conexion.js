@@ -247,6 +247,8 @@ function propuestaFechasLimpia(valor){
     const evaluacion=String(fila&&fila.evaluacion||'').trim();
     const fecha=String(fila&&fila.fecha||'').trim();
     const hora=fila&&fila.hora?String(fila.hora).trim():null;
+    // La sala viene del agente: texto corto, sin saltos ni espacios de más.
+    const sala=fila&&typeof fila.sala==='string'?fila.sala.replace(/\s+/g,' ').trim().slice(0,SALA_EVALUACION_MAX):'';
     const casilla=fila&&fila.casilla==null?null:Number(fila.casilla);
     const clave=normName(evaluacion)+'#'+(casilla==null?'':casilla);
     if(!evaluacion||!FECHA_PROP_RE.test(fecha)||vistas.has(clave))return null;
@@ -254,10 +256,148 @@ function propuestaFechasLimpia(valor){
     if(y<anio-1||y>anio+1)return null;
     if(hora&&!HORA_RE.test(hora))return null;
     if(casilla!==null&&(!Number.isInteger(casilla)||casilla<1||casilla>100))return null;
-    vistas.add(clave);fechas.push({evaluacion,fecha,hora:hora||null,casilla});
+    vistas.add(clave);fechas.push({evaluacion,fecha,hora:hora||null,casilla,...(sala?{sala}:{})});
   }
   if(!fechas.length||fechas.length>60)return null;
   return {id,ramo,ramoKey,fuente,fechas,createdAt:valor.created_at||null};
+}
+// ─── CANVAS PARA TU AGENTE (#1063, Lucas 2026-12-10) ─────────────────────────
+// La persona pega su token de Canvas una vez y el servidor lo guarda cifrado
+// (functions/canvas-conexion.js) para que su agente LEA cursos, notas, avisos y
+// el programa. El token nunca vuelve a la app ni se guarda en S/localStorage.
+// Si el servidor aún no tiene la llave (503), el bloque no se muestra.
+let canvasAgente={estado:'cargando'};
+function urlConexionCanvasAgente(){
+  return typeof location!=='undefined'&&location.protocol==='capacitor:'?'https://gradehub.cl/canvas-conexion':'/canvas-conexion';
+}
+function canvasAgenteDisponible(){
+  return typeof enAppNativa==='function'&&enAppNativa()&&!!currentUser&&!esCuentaProfesor()
+    &&typeof CANVAS_AGENTE_POR_TENANT!=='undefined'&&Object.hasOwn(CANVAS_AGENTE_POR_TENANT,S.tenant);
+}
+async function pedirCanvasAgente(metodo,cuerpo){
+  const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
+  const jwt=sesion&&sesion.session&&sesion.session.access_token;
+  if(!jwt)throw Object.assign(new Error('Inicia sesión de nuevo para seguir.'),{status:401});
+  const r=await fetch(urlConexionCanvasAgente(),{method:metodo,headers:{Authorization:'Bearer '+jwt,...(cuerpo?{'Content-Type':'application/json'}:{})},...(cuerpo?{body:JSON.stringify(cuerpo)}:{})});
+  let datos={};try{datos=await r.json();}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(datos.error||'No pudimos hablar con Canvas. Intenta de nuevo.'),{status:r.status});
+  return datos;
+}
+function fechaCanvasAgente(iso){
+  try{return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'long',timeZone:'America/Santiago'}).format(new Date(iso));}catch(e){return '';}
+}
+function pintarCanvasAgente(){
+  const raiz=document.getElementById('s-agent-canvas');
+  if(!raiz)return;
+  if(!canvasAgenteDisponible()||canvasAgente.estado==='no-disponible'){raiz.hidden=true;raiz.innerHTML='';return;}
+  raiz.hidden=false;
+  const nombre=CANVAS_AGENTE_POR_TENANT[S.tenant].nombre;
+  const titulo='<b>Tu agente puede leer '+esc(nombre)+'</b>';
+  const error=canvasAgente.error?'<p class="agent-canvas-error" role="alert">'+esc(canvasAgente.error)+'</p>':'';
+  if(canvasAgente.estado==='cargando'){raiz.innerHTML='<div class="agent-canvas-card" aria-live="polite">'+titulo+'<span>Revisando…</span></div>';return;}
+  if(canvasAgente.estado==='conectado'){
+    raiz.innerHTML='<div class="agent-canvas-card">'+titulo
+      +'<span>Conectado hasta el '+esc(fechaCanvasAgente(canvasAgente.vence))+'. Tu agente lee tus cursos, notas publicadas, avisos y el programa; no entrega tareas ni escribe mensajes.</span>'
+      +error+'<button type="button" class="agent-canvas-quitar" onclick="quitarCanvasAgente()"'+(canvasAgente.ocupado?' disabled':'')+'>Quitar acceso</button></div>';
+    return;
+  }
+  if(canvasAgente.desdeApp){
+    // La app ya tiene el token (Ajustes › Canvas): se manda con un toque.
+    raiz.innerHTML='<div class="agent-canvas-card">'+titulo
+      +'<span>Así puede ver tus cursos, notas publicadas, avisos y el programa, y proponerte cambios que tú revisas. Solo lee: no entrega tareas ni escribe mensajes.</span>'
+      +error
+      +'<button type="button" class="settings-reset-btn agent-url-create" onclick="conectarCanvasAgenteDesdeApp()"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Dejar que mi agente lea Canvas')+'</button>'
+      +'<span class="agent-explainer-no">Usa la conexión de Canvas que ya tienes en esta app. Queda cifrada en GradeHub por 90 días y la puedes quitar acá cuando quieras.</span></div>';
+    return;
+  }
+  raiz.innerHTML='<div class="agent-canvas-card">'+titulo
+    +'<span>Así puede ver tus cursos, notas publicadas, avisos y el programa, y proponerte cambios que tú revisas. Solo lee: no entrega tareas ni escribe mensajes.</span>'
+    +'<label class="modal-label" for="s-agent-canvas-token">Token de acceso de Canvas</label>'
+    +'<p class="settings-help" style="margin-top:0;">En Canvas, entra a tu cuenta, abre su configuración y toca «Nuevo token de acceso». Cópialo y pégalo acá.</p>'
+    +'<div class="modal-input"><input type="password" id="s-agent-canvas-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234~…" maxlength="120"/></div>'
+    +error
+    +'<button type="button" class="settings-reset-btn agent-url-create" onclick="conectarCanvasAgente()"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Conectar Canvas a mi agente')+'</button>'
+    +'<span class="agent-explainer-no">Queda cifrado en GradeHub por 90 días. Lo puedes quitar acá o borrar el token en Canvas cuando quieras.</span></div>';
+}
+async function cargarCanvasAgente(){
+  if(!canvasAgenteDisponible()){pintarCanvasAgente();return;}
+  const cuenta=currentUser.id;
+  canvasAgente={estado:'cargando'};pintarCanvasAgente();
+  try{
+    const d=await pedirCanvasAgente('GET');
+    if(currentUser?.id!==cuenta)return;
+    canvasAgente=d.conectado?{estado:'conectado',vence:d.vence}:{estado:'desconectado',desdeApp:await canvasAgenteDesdeApp()};
+    if(currentUser?.id!==cuenta)return;
+  }catch(e){
+    if(currentUser?.id!==cuenta)return;
+    // 503: el servidor todavía no tiene Canvas activo. No se ofrece.
+    canvasAgente=e.status===503||e.status===404||e.status===405?{estado:'no-disponible'}:{estado:'desconectado',error:e.message};
+  }
+  pintarCanvasAgente();
+}
+async function conectarCanvasAgente(){
+  const campo=document.getElementById('s-agent-canvas-token');
+  const token=String(campo&&campo.value||'').trim();
+  if(!TOKEN_CANVAS_RE.test(token)){canvasAgente={...canvasAgente,error:'Ese no parece un token de Canvas. Se ve como «1234~» seguido de letras y números.'};pintarCanvasAgente();document.getElementById('s-agent-canvas-token')?.focus();return;}
+  const cuenta=currentUser.id;
+  canvasAgente={estado:'desconectado',ocupado:true};pintarCanvasAgente();
+  try{
+    const vence=new Date(Date.now()+89*86400000).toISOString();
+    const d=await pedirCanvasAgente('POST',{token,vence,universidad:S.tenant});
+    if(currentUser?.id!==cuenta)return;
+    canvasAgente={estado:'conectado',vence:d.vence};
+    track('canvas_agente_conectado',{universidad:S.tenant});
+    showToast('Listo: tu agente ya puede leer Canvas');
+  }catch(e){
+    if(currentUser?.id!==cuenta)return;
+    canvasAgente={estado:'desconectado',error:e.message};
+  }
+  pintarCanvasAgente();
+}
+// ¿Esta app ya tiene el token de Canvas y sabe mandarlo? (UC, build nuevo)
+async function canvasAgenteDesdeApp(){
+  if(S.tenant!=='uc'||typeof canvasDisponible!=='function'||!canvasDisponible()||!canvasEnviaAlAgente())return false;
+  try{return (await pluginCanvas().estado())?.conectado===true;}catch(e){return false;}
+}
+async function conectarCanvasAgenteDesdeApp(){
+  const cuenta=currentUser.id,plugin=pluginCanvas();
+  if(!plugin){canvasAgente={estado:'desconectado'};pintarCanvasAgente();return;}
+  canvasAgente={estado:'desconectado',desdeApp:true,ocupado:true};pintarCanvasAgente();
+  try{
+    const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
+    const jwt=sesion&&sesion.session&&sesion.session.access_token;
+    if(!jwt)throw new Error('Inicia sesión de nuevo para seguir.');
+    const vence=new Date(Date.now()+89*86400000).toISOString();
+    const d=await plugin.enviarAlAgente({jwt,vence});
+    if(currentUser?.id!==cuenta)return;
+    canvasAgente={estado:'conectado',vence:d.vence};
+    track('canvas_agente_conectado',{universidad:S.tenant,desde:'app'});
+    showToast('Listo: tu agente ya puede leer Canvas');
+  }catch(e){
+    if(currentUser?.id!==cuenta)return;
+    // Sin token en el teléfono (lo borró Canvas): se vuelve a pegar.
+    const sinToken=String(e?.code)==='401'&&/Conecta Canvas/.test(e?.message||'');
+    canvasAgente={estado:'desconectado',desdeApp:!sinToken,error:e?.message||'No pudimos conectar Canvas a tu agente.'};
+  }
+  pintarCanvasAgente();
+}
+function quitarCanvasAgente(){
+  showConfirm('¿Quitarle a tu agente el acceso a Canvas?','El token se borra de GradeHub al tiro. Para anularlo del todo, bórralo también en Canvas.',()=>quitarCanvasAgenteYa(),{label:'Quitar acceso',danger:true,focusCancel:true});
+}
+async function quitarCanvasAgenteYa(){
+  const cuenta=currentUser.id;
+  canvasAgente={...canvasAgente,ocupado:true,error:null};pintarCanvasAgente();
+  try{
+    await pedirCanvasAgente('DELETE');
+    if(currentUser?.id!==cuenta)return;
+    canvasAgente={estado:'desconectado',desdeApp:await canvasAgenteDesdeApp()};
+    track('canvas_agente_quitado',{});
+    showToast('Tu agente ya no puede leer Canvas');
+  }catch(e){
+    if(currentUser?.id!==cuenta)return;
+    canvasAgente={...canvasAgente,ocupado:false,error:e.message};
+  }
+  pintarCanvasAgente();
 }
 // Los ramos que propuso un agente, saneados. Frontera de confianza: el nombre
 // lo escribió un agente leyendo un horario, así que pasa por el mismo filtro

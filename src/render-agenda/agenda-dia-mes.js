@@ -68,11 +68,11 @@ function enlazarNavAgenda(raiz,alMover){
   }));
 }
 function etiquetaEventoAgenda(e){
-  return `Evaluación: ${nombreEventoAgenda(e)}, ${e.ramo.nombre}, ${nombreFechaAgenda(e.fecha)}${horaValidaAgenda(e.hora)?' a las '+e.hora:''}`;
+  return `Evaluación: ${nombreEventoAgenda(e)}, ${e.ramo.nombre}, ${nombreFechaAgenda(e.fecha)}${horaValidaAgenda(e.hora)?' a las '+e.hora:''}${salaVisible(e)?', '+salaVisible(e):''}`;
 }
 // Una evaluación en una lista: abre la ficha del ramo (acción «ver-ramo» de la Agenda).
 function eventoAgendaFilaHTML(e,{conFecha=false}={}){
-  const detalle=[e.ramo.nombre,horaValidaAgenda(e.hora)?e.hora:'',conFecha?nombreFechaAgenda(e.fecha):''].filter(Boolean).join(' · ');
+  const detalle=[e.ramo.nombre,horaValidaAgenda(e.hora)?e.hora:'',salaVisible(e),conFecha?nombreFechaAgenda(e.fecha):''].filter(Boolean).join(' · ');
   return `<button type="button" class="agenda-fila-eval" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
     <i aria-hidden="true"></i><span><span class="agenda-fila-t">${esc(nombreEventoAgenda(e))}</span><span class="agenda-fila-s">${esc(detalle)}</span></span></button>`;
 }
@@ -102,7 +102,7 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
   if(porRendir.length){
     html+=`<h2 class="section-hd-title agenda-dia-seccion">${esHoy?'Se rinde hoy':'Se rinde ese día'}</h2><div class="agenda-dia-pruebas">${porRendir.map(e=>`<button type="button" class="agenda-dia-prueba" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
       <i aria-hidden="true"></i>
-      <span class="agenda-dia-que"><b>${esc(nombreEventoAgenda(e))}</b><span>${esc(e.ramo.nombre)}</span><span>${[horaValidaAgenda(e.hora)?esc(e.hora):'',pesoEventoAgendaTexto(e),e.estadoAgenda==='con_nota'?'ya evaluada':''].filter(Boolean).join(' · ')}</span></span>
+      <span class="agenda-dia-que"><b>${esc(nombreEventoAgenda(e))}</b><span>${esc(e.ramo.nombre)}</span><span>${[horaValidaAgenda(e.hora)?esc(e.hora):'',esc(salaVisible(e)),pesoEventoAgendaTexto(e),e.estadoAgenda==='con_nota'?'ya evaluada':''].filter(Boolean).join(' · ')}</span></span>
       ${necesitaAgendaHTML(e)}</button>`).join('')}</div>`;
   }
   // El día en orden: clases y evaluaciones con hora juntas; sin hora, al final.

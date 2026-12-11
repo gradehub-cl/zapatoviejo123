@@ -72,19 +72,19 @@ function guardarReglasEvaluacionEditor(r,cat,reglas){
   r.gates=gates.filter(g=>g!==anterior);
   if(reglas.min!==null)r.gates.push({type:'min_grade_required',catId:cat.id,min:reglas.min,cap:anterior?.cap??topeBajoMinimo(),origen:'editor'});
 }
-function reglasEvaluacionEditorHTML({reglas={},varias,manual,abierto,id,permiteCambiarVarias=false,oninput='',invalido=()=>''}){
+function reglasEvaluacionEditorHTML({reglas={},varias,manual,abierto,id,permiteCambiarVarias=false,oninput='',invalido=()=>'',ios=false,titulo='Reglas de esta evaluación',panel=''}){
   const campo=(clave,etiqueta,modo)=>`<label><span>${etiqueta}</span><input type="text" inputmode="${modo}" maxlength="5"
     id="${id(clave)}" value="${esc(reglas[clave]||'')}"${oninput?` oninput="${oninput(clave)}"`:''}${invalido(clave)}></label>`;
-  return `<details class="editor-reglas"${abierto?' open':''}>
-    <summary>Reglas de esta evaluación</summary>
+  return `<details class="editor-reglas"${panel?` data-panel="${esc(panel)}"`:''}${abierto?(ios?' open data-abrir':' open'):''}>
+    <summary>${titulo}</summary>
     <div class="editor-reglas-campos">
       ${reglas.descartePrograma?'<p>El programa ya indica el descarte.</p>':varias||reglas.descarte||permiteCambiarVarias?
-        `<div class="editor-reglas-descarte${!varias&&!reglas.descarte?' editor-reglas-al-marcar-varias':''}">`+campo('descarte','Cantidad de notas que se pueden borrar','numeric')+
+        `<div class="editor-reglas-descarte${!varias&&!reglas.descarte?' editor-reglas-al-marcar-varias':''}">`+campo('descarte',ios?'Cuántas notas borrar':'Cantidad de notas que se pueden borrar','numeric')+
         `<small>${manual?'Tú eliges qué notas borrar.':'Se descartan las más bajas y siempre queda al menos una nota que cuenta.'}</small></div>`:''}
       ${reglas.minimoPrograma?'<p>El programa ya indica el mínimo de esta evaluación.</p>':
         campo('min','Nota mínima','decimal')+
         `<small>Si quedas bajo el mínimo, tu nota final no pasa de ${esc(reglas.tope||notaDeEscala(topeBajoMinimo()))}. Déjalo vacío si no aplica.</small>`}
-      ${campo('puntos','Puntaje total, si te la entregan en puntos','decimal')+campo('exigencia','Exigencia (%)','decimal')+
+      ${campo('puntos',ios?'Puntaje total':'Puntaje total, si te la entregan en puntos','decimal')+campo('exigencia','Exigencia (%)','decimal')+
         '<small>Con puntaje total anotas los puntos que sacaste y te los pasamos a nota. Sin exigencia usamos la del ramo.</small>'}
     </div>
   </details>`;
@@ -150,7 +150,7 @@ function evalsRequisitoHTML(i){
   if(!filas.length)return '<small>Primero escribe las evaluaciones.</small>';
   return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} onchange="marcarEvalRequisito(${i},'${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join('');
 }
-function requisitosGrupoHTML(){
+function requisitosGrupoHTML(ios=false,abrir=false){
   if(pautaRequisitosDraft===null)return '';
   const r=S.ramos.find(x=>x.id===currentRamoId);
   const programa=(r?.gates||[]).filter(g=>g.type==='group_min'&&g.origen!=='editor').length;
@@ -168,10 +168,10 @@ function requisitosGrupoHTML(){
       ${campo(i,'tope','Tope de la nota final',q.tope,q.efecto==='reemplazar')}
       <button type="button" class="pauta-requisito-quitar" onclick="quitarRequisitoGrupo(${i})">Quitar requisito</button>
     </fieldset>`).join('');
-  return `<details class="editor-reglas pauta-requisitos"${pautaRequisitosDraft.length?' open':''}>
-    <summary>Requisitos que combinan evaluaciones</summary>
+  return `<details class="editor-reglas pauta-requisitos"${ios?' data-panel="partes"':''}${abrir?' open data-abrir':!ios&&pautaRequisitosDraft.length?' open':''}>
+    <summary>${ios?'Aprobar por partes':'Requisitos que combinan evaluaciones'}</summary>
     <div class="editor-reglas-campos">
-      <p>Para cuando el programa exige un mínimo sobre varias evaluaciones juntas, o aprobar cada parte por separado. El promedio usa los pesos de arriba.</p>
+      <p>${ios?'Elige qué evaluaciones van juntas y qué promedio mínimo necesitas en esa parte.':'Para cuando el programa exige un mínimo sobre varias evaluaciones juntas, o aprobar cada parte por separado. El promedio usa los pesos de arriba.'}</p>
       ${programa?`<p>El programa ya indica ${programa===1?'un requisito':programa+' requisitos'} de este tipo; se mantiene${programa===1?'':'n'}.</p>`:''}
       ${items}
       <button type="button" class="pauta-agregar" onclick="agregarRequisitoGrupo()"><span aria-hidden="true">+</span> Agregar requisito</button>
@@ -268,12 +268,12 @@ function detalleEximicionHTML(){
     ${nota('asistencia','Asistencia mínima (%), si la piden',d.asistencia)}
     <small>Si cumples, lo confirmas en la ficha del ramo. El examen deja de contar y tu nota final es el promedio de las demás evaluaciones. La presentación se aproxima a la décima.</small>`;
 }
-function eximicionEditorHTML(){
+function eximicionEditorHTML(ios=false,abrir=false){
   const d=pautaEximicionDraft;if(!d)return '';
-  return `<details class="editor-reglas pauta-requisitos pauta-eximicion"${d.activa?' open':''}>
+  return `<details class="editor-reglas pauta-requisitos pauta-eximicion"${ios?' data-panel="eximicion"':''}${abrir?' open data-abrir':!ios&&d.activa?' open':''}>
     <summary>Eximición del examen</summary>
     <div class="editor-reglas-campos">${d.programa?'<p>El programa ya indica la eximición de este ramo.</p>':`
-      <label class="pauta-requisito-eval pauta-eximicion-activa"><input type="checkbox" id="m-exi-activa"${d.activa?' checked':''} onchange="activarEximicion(this.checked)"><span>El programa permite eximirse del examen</span></label>
+      <label class="pauta-requisito-eval pauta-eximicion-activa"><input type="checkbox" id="m-exi-activa"${d.activa?' checked':''} onchange="activarEximicion(this.checked)"><span>${ios?'Me puedo eximir del examen':'El programa permite eximirse del examen'}</span></label>
       <div id="m-exi-detalle"${d.activa?'':' hidden'}>${d.activa?detalleEximicionHTML():''}</div>`}
     </div>
   </details>`;
@@ -310,6 +310,7 @@ function openPautaManualModal(){
   // Es el camino mayoritario: los ramos sin preset parten sin evaluaciones.
   if(!Array.isArray(r.categorias))r.categorias=[];
   reglasAlAbrirEditor=enAppNativa()?firmaReglasAlEditar(r):null;
+  programaPdfEnEditor=null; // Solo cuenta lo que se guarda desde la propuesta del PDF.
   pautaDraft=r.categorias.map(c=>({id:c.id,nombre:c.nombre,peso:Number(c.peso)||0,tieneNotas:(c.notas||[]).length>0,varias:(c.directNota===false&&!seVeComoNotaSola(r,c))||(Number.isInteger(c.slots)&&c.slots>1),cantidad:Number.isInteger(c.slots)&&c.slots>1?c.slots:null,reglas:reglasEvaluacionEditor(r,c)}));
   pautaDraftError='';pautaDraftErrorIndex=null;pautaDraftErrorTarget='';pautaQuitadas=[];pautaProgramaCanvasDraft=null;
   pautaRequisitosDraft=requisitosGrupoEditor(r);
@@ -317,10 +318,12 @@ function openPautaManualModal(){
   // La lectura pertenece a esta apertura, nunca a otra cuenta o borrador.
   canvasProgramaRamo.delete(r.id);
   pautaArmando=!r.categorias.some(c=>String(c.nombre||'').trim());
-  if(!pautaDraft.length)pautaDraft.push({id:null,nombre:'',peso:0,tieneNotas:false,varias:false,cantidad:null});
-  renderPautaManualModal();openModal();
+  if(enAppIOS())reiniciarPonderacionesIOS();
+  else if(!pautaDraft.length)pautaDraft.push({id:null,nombre:'',peso:0,tieneNotas:false,varias:false,cantidad:null});
+  renderPautaManualModal(true);openModal();
   pautaDraftInicial=firmaPautaDraft();
-  setTimeout(()=>{const i=document.getElementById('m-pauta-nombre-0');if(i)i.focus();},100);
+  if(enAppIOS())enfocarEnHoja(document.getElementById('modal-titulo'));
+  else setTimeout(()=>{const i=document.getElementById('m-pauta-nombre-0');if(i)i.focus();},100);
 }
 // Cancelar y Escape cerraban el editor y botaban todo lo escrito sin preguntar
 // (#1376): una pauta de seis evaluaciones se perdía por una tecla. Si el
@@ -328,7 +331,7 @@ function openPautaManualModal(){
 let pautaDraftInicial='';
 function firmaPautaDraft(){return JSON.stringify([pautaDraft,pautaRequisitosDraft,pautaEximicionDraft,pautaQuitadas]);}
 function pautaManualAbierta(){
-  return document.getElementById('modal').classList.contains('open')&&!!document.querySelector('#modal-content .pauta-lista');
+  return document.getElementById('modal').classList.contains('open')&&!!document.querySelector('#modal-content .pauta-lista, #modal-content .ponderaciones-ios');
 }
 function cancelarPautaManual(){
   if(firmaPautaDraft()===pautaDraftInicial){closeModal();return;}
@@ -469,7 +472,8 @@ function duplicarPautaDesdeRamo(){
     setTimeout(()=>{const i=document.getElementById('m-pauta-peso-0');if(i)i.focus();},0);
   },{label:'Usar ponderaciones'});
 }
-function renderPautaManualModal(){
+function renderPautaManualModal(alAbrir=false){
+  if(enAppIOS()){renderPonderacionesIOS(alAbrir);return;}
   const fuentes=puedeUsarPlantillaPauta()?ramosParaDuplicarPauta(S.ramos,currentRamoId):[];
   const carrera=S.carrera||S.carreraNombre;
   const ejemplo=ejemploEvaluacion(S.tenant,carrera);
@@ -563,16 +567,23 @@ function actualizarReglaPauta(i,clave,valor){
     if(pautaProgramaCanvasDraft)repintarProgramaCanvas();
   }
 }
-function actualizarPautaNombre(i,valor){limpiarErrorPauta();if(pautaDraft[i])pautaDraft[i].nombre=valor;refrescarEvalsRequisitos();}
+function actualizarPautaNombre(i,valor){
+  limpiarErrorPauta();
+  if(pautaDraft[i])pautaDraft[i].nombre=valor;
+  if(enAppIOS())pintarTotalPonderacionesIOS();
+  refrescarEvalsRequisitos();
+}
 function actualizarPautaVarias(i,valor){
   if(!pautaDraft[i])return;
   pautaDraft[i].varias=!!valor;
   if(!valor)pautaDraft[i].cantidad=null;
+  else if(enAppIOS())pautaDraft[i].cantidad=2;
   renderPautaManualModal();
 }
 function actualizarPautaCantidad(i,valor){
   if(!pautaDraft[i])return;
-  const limpio=String(valor||'').replace(/[^0-9]/g,'');
+  let limpio=String(valor||'').replace(/[^0-9]/g,'');
+  if(enAppIOS()&&Number(limpio)>100)limpio='100';
   const cantidad=Math.min(100,parseInt(limpio,10)||0);
   pautaDraft[i].cantidad=cantidad>=2?cantidad:null;
   const input=document.getElementById('m-pauta-cantidad-'+i);if(input&&input.value!==limpio)input.value=limpio;
@@ -596,12 +607,17 @@ function actualizarPautaPeso(i,valor){
   const partes=crudo.split('.');
   const limpio=partes[0]+(partes.length>1?'.'+partes.slice(1).join('').slice(0,2):'');
   const peso=Math.min(100,Number(limpio)||0);
+  const ios=enAppIOS();
+  if(ios&&pautaDraft[i].peso!==peso)delete pautaDraft[i].autoPeso;
   pautaDraft[i].peso=peso;
-  const input=document.getElementById('m-pauta-peso-'+i);if(input&&input.value!==limpio)input.value=limpio;
-  const total=document.getElementById('m-pauta-total');if(total)total.innerHTML=totalPautaHTML();
+  const escrito=ios&&Number(limpio)>100?'100':ios&&String(valor).includes(',')?limpio.replace('.',','):limpio;
+  const input=document.getElementById('m-pauta-peso-'+i);if(input&&input.value!==escrito)input.value=escrito;
+  if(ios)pintarTotalPonderacionesIOS();
+  else{const total=document.getElementById('m-pauta-total');if(total)total.innerHTML=totalPautaHTML();}
   refrescarEvalsRequisitos();
 }
 function agregarPautaFila(){
+  if(enAppIOS()){agregarPonderacionesIOS(false);return;}
   pautaDraft.push({id:null,nombre:'',peso:0,tieneNotas:false,varias:false,cantidad:null});renderPautaManualModal();
   setTimeout(()=>{const i=document.getElementById('m-pauta-nombre-'+(pautaDraft.length-1));if(i)i.focus();},0);
 }
@@ -609,7 +625,7 @@ function quitarPautaFila(i){
   if(!pautaDraft[i])return false;
   if(pautaDraft[i].tieneNotas)return quitarPautaFilaConNotas(i);
   const nombre=String(pautaDraft[i].nombre||'').trim();
-  showConfirm(nombre?`¿Quitar "${nombre}"?`:'¿Quitar esta evaluación?',
+  showConfirm(nombre?`¿Quitar «${nombre}»?`:'¿Quitar esta evaluación?',
     'Se quitará de tus ponderaciones. Puedes volver a agregarla antes de guardar.',()=>{
       limpiarErrorPauta();
       const totalAntes=pautaDraft.reduce((s,f)=>s+(Number(f.peso)||0),0);
@@ -634,7 +650,7 @@ function informarAportePauta(){
   clearTimeout(_aportePautasTimer);_aportePautasTimer=null;
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Tus ponderaciones ayudan a tus compañeros</div>
-    <p class="settings-help">Tus programas se suman en forma anónima para ayudar a tus compañeros. Nunca se comparten tus notas. Puedes cambiarlo cuando quieras en Ajustes.</p>
+    <p class="settings-help">Tus ponderaciones se comparten de forma anónima para ayudar a tus compañeros. Nunca se comparten tus notas. Puedes cambiarlo cuando quieras en Ajustes.</p>
     <div class="modal-btns"><button type="button" class="btn-cancel" onclick="responderAvisoAportePauta(false)">No compartir</button><button type="button" class="btn-confirm" onclick="responderAvisoAportePauta(true)">Entendido</button></div>`;
   openModal();
 }
@@ -663,7 +679,7 @@ function quitarPautaFilaConNotas(i){
   const desc=gemela
     ?`Hay otra evaluación llamada "${nombre}": sus notas quedan en esa y no se pierde ninguna.`
     :`Se ${n===1?'borra su nota':`borran sus ${n} notas`} al guardar. No se puede deshacer.`;
-  showConfirm(`¿Quitar "${nombre}"?`,desc,()=>{
+  showConfirm(`¿Quitar «${nombre}»?`,desc,()=>{
     limpiarErrorPauta();
     pautaQuitadas.push({id:fila.id,hacia:gemela?gemela.id:null});
     const totalAntes=pautaDraft.reduce((s,f)=>s+(Number(f.peso)||0),0);
@@ -688,10 +704,13 @@ function soltarCategoria(r,cat,destino){
 function guardarPautaManual(sobreCienConfirmado){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const filas=pautaDraft.filter(f=>f.nombre.trim());
+  const ios=enAppIOS();
   const escala=gh_reglasNota(r.origen?.tenant||S.tenant).grade_scale;
   const reglas=new Map();
   for(const fila of pautaDraft){
     if(!fila.nombre.trim()){
+      if(ios&&fila.peso)
+        return mostrarErrorPauta(pautaDraft.indexOf(fila),'Ponle un nombre a la evaluación para guardar su peso.','nombre');
       if(['descarte','min','tope','puntos'].some(campo=>fila.reglas?.[campo]?.trim()))
         return mostrarErrorPauta(pautaDraft.indexOf(fila),'Escribe el nombre de la evaluación que lleva la regla.','nombre');
       continue;
@@ -736,12 +755,19 @@ function guardarPautaManual(sobreCienConfirmado){
   // Canvas puede dejar una evaluación con regla que suma de más. Y solo si este
   // cambio sube la suma: una pauta que ya venía sobre 100 se edita sin preguntar.
   const suma=estadoPauta(filas);
-  if(sobreCienConfirmado!==true&&suma.total>100.05&&suma.total>estadoPauta(r.categorias).total+0.05){
-    showConfirm(`Tus ponderaciones suman ${r2(suma.total)}%`,
-      `Te pasas por ${r2(Math.abs(suma.diferencia))}%. Revisa que ninguna esté de más o con un porcentaje mal escrito.`,
-      ()=>guardarPautaManual(true),{label:'Guardar igual',danger:false,focusCancel:true});
+  const excede=suma.total>100.05&&suma.total>estadoPauta(r.categorias).total+0.05;
+  const quitadasIOS=ios?quitadasPonderacionesIOS(r):[];
+  const notasPerdidas=quitadasIOS.reduce((n,q)=>n+q.notas,0);
+  if(sobreCienConfirmado!==true&&(excede||notasPerdidas)){
+    const aviso='Revisa que ninguna esté de más o con un porcentaje mal escrito.';
+    const avisoExceso=`Te pasas por ${r2(Math.abs(suma.diferencia))}%. ${aviso}`;
+    const avisoNotas=notasPerdidas===1?'Se borrará 1 nota.':`Se borrarán ${notasPerdidas} notas.`;
+    showConfirm(notasPerdidas?'¿Guardar y borrar las notas?':`Tus ponderaciones suman ${r2(suma.total)}%`,
+      [notasPerdidas?avisoNotas:'',excede?avisoExceso:''].filter(Boolean).join(' '),
+      ()=>guardarPautaManual(true),{label:notasPerdidas?'Guardar y borrar':'Guardar igual',danger:!!notasPerdidas,focusCancel:true});
     return;
   }
+  if(ios)pautaQuitadas=quitadasIOS;
   const ids=new Set(filas.filter(f=>f.id).map(f=>f.id));
   // Las que la persona quitó con notas: pasan a su gemela o se van.
   const quitadas=new Set();
@@ -781,6 +807,12 @@ function guardarPautaManual(sobreCienConfirmado){
       abrirGrupoVacio(cat);
     }
   });
+  if(ios&&ponderacionesIOS.reordenadas){
+    const ordenadas=new Map(r.categorias.map(c=>[c.id,c]));
+    const orden=filas.map(f=>ordenadas.get(f.catIdGuardado));
+    orden.forEach(c=>ordenadas.delete(c.id));
+    r.categorias=[...orden,...ordenadas.values()];
+  }
   if(requisitos)guardarRequisitosGrupo(r,requisitos.requisitos,f=>f.catIdGuardado);
   guardarEximicionEditor(r,eximicion,f=>f.catIdGuardado);
   pautaRequisitosDraft=null;pautaEximicionDraft=null;
@@ -792,7 +824,8 @@ function guardarPautaManual(sobreCienConfirmado){
     if(!programa.conservarFuente)r.programaCanvas=crearProgramaCanvas(programa.archivo,citas,r);
     pautaProgramaCanvasDraft=null;
   }
-  const estado=estadoPauta(r.categorias);save();track('configurar_pauta',{evaluaciones:filas.length,total:estado.total});closeModal();renderRamo();
+  const estado=estadoPauta(r.categorias);save();track('configurar_pauta',{evaluaciones:filas.length,total:estado.total});
+  registrarGuardadoProgramaPdf(r);closeModal();renderRamo();
   showToast(estado.lista?'✓ Listo, ya suma 100%':estado.diferencia>0?'Guardado · puedes completar el resto después':`Guardado · tus ponderaciones suman ${r2(estado.total)}%`);
   // Aviso informativo de una sola vez por cuenta, sin pedir una decisión ni
   // interrumpir cada edición. También informa si todavía faltan porcentajes:

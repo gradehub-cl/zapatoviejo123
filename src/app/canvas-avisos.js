@@ -3,6 +3,15 @@ let cacheAvisosCanvas=null;
 const turnosAvisosCanvas={inicio:0,ficha:0};
 const fechaPublicacionCanvas=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const claveLeidosCanvas=uid=>'gradehub_canvas_avisos_leidos_'+uid;
+// Desde cuándo cuenta un aviso como nuevo. Al conectar Canvas, cada anuncio del
+// semestre salía como nuevo (hasta 50 por curso: «200 avisos nuevos», Lucas
+// 2026-12-10). Ahora cuentan los de la semana antes de ver la lista por primera
+// vez en este teléfono y los que llegan después, y nunca uno de hace más de 30 días.
+const claveDesdeAvisosCanvas=uid=>'gradehub_canvas_avisos_desde_'+uid;
+const DIA_AVISOS_CANVAS=86400000;
+function limiteNuevosCanvas(c){return Math.max(c.desde,Date.now()-30*DIA_AVISOS_CANVAS);}
+function avisoAntiguoCanvas(c,a){return !(Date.parse(a.posted_at)>=limiteNuevosCanvas(c));}
+function avisoNuevoCanvas(c,a){return !avisoAntiguoCanvas(c,a)&&!c.leidos.has(a.hash);}
 function limpiarAvisosCanvas(borrar){
   // La hoja conserva el DOM al cerrar. Descarta también el borrador abierto desde un aviso.
   if(cacheAvisosCanvas?.revision&&contextoFechasCanvas===cacheAvisosCanvas.revision){
@@ -15,7 +24,7 @@ function limpiarAvisosCanvas(borrar){
   cacheAvisosCanvas=null;
   turnosAvisosCanvas.inicio++;turnosAvisosCanvas.ficha++;
   if(borrar&&typeof currentUser!=='undefined'&&currentUser?.id){
-    try{localStorage.removeItem(claveLeidosCanvas(currentUser.id));}catch(e){}
+    try{localStorage.removeItem(claveLeidosCanvas(currentUser.id));localStorage.removeItem(claveDesdeAvisosCanvas(currentUser.id));}catch(e){}
   }
   for(const vista of ['inicio','ficha']){
     const caja=document.getElementById('avisos-canvas-'+vista);
@@ -30,8 +39,17 @@ function contextoAvisosCanvas(){
   limpiarAvisosCanvas(false);
   let ids=[];
   try{ids=JSON.parse(localStorage.getItem(claveLeidosCanvas(currentUser.id))||'[]');}catch(e){}
-  cacheAvisosCanvas={uid:currentUser.id,estado:S,leidos:new Set(Array.isArray(ids)?ids:[]),cursos:new Map()};
+  let desde=null;
+  try{desde=Number(localStorage.getItem(claveDesdeAvisosCanvas(currentUser.id)));}catch(e){}
+  // Se guarda recién cuando Canvas responde (guardarDesdeAvisosCanvas).
+  const nuevo=!Number.isFinite(desde)||desde<=0;
+  if(nuevo)desde=Date.now()-7*DIA_AVISOS_CANVAS;
+  cacheAvisosCanvas={uid:currentUser.id,estado:S,desde,desdePendiente:nuevo,leidos:new Set(Array.isArray(ids)?ids:[]),cursos:new Map()};
   return cacheAvisosCanvas;
+}
+function guardarDesdeAvisosCanvas(c){
+  if(!c.desdePendiente)return;
+  try{localStorage.setItem(claveDesdeAvisosCanvas(c.uid),String(c.desde));c.desdePendiente=false;}catch(e){}
 }
 function vigenteAvisosCanvas(c){
   return c===cacheAvisosCanvas&&currentUser?.id===c.uid&&S===c.estado&&canvasDisponible();
@@ -96,8 +114,9 @@ function filaAvisoCanvas(aviso,curso,fechas,contexto){
   fila.append(titulo,fecha,cuerpo);
 
   const leido=nodoAvisoCanvas('button');
+  const antiguo=avisoAntiguoCanvas(contexto,aviso);
   function actualizar(){
-    const yaLeido=contexto.leidos.has(aviso.hash);
+    const yaLeido=!avisoNuevoCanvas(contexto,aviso);
     leido.textContent=yaLeido?'Marcar como no leído':'Marcar como leído';
     fila.classList.toggle('aviso-nuevo',!yaLeido);
   }
@@ -142,7 +161,8 @@ function filaAvisoCanvas(aviso,curso,fechas,contexto){
   }
   actualizar();
   leido.onclick=()=>marcar(!contexto.leidos.has(aviso.hash));
-  fila.append(leido);
+  // Uno antiguo nunca cuenta como nuevo: no tiene nada que marcar.
+  if(!antiguo)fila.append(leido);
   return fila;
 }
 function pintarListaAvisosCanvas(caja,grupos,contexto){
@@ -168,6 +188,19 @@ function abrirListaAvisosCanvas(grupos,contexto){
   pintarListaAvisosCanvas(lista,grupos,contexto);
   const titulo=nodoAvisoCanvas('h2','Avisos de Canvas');
   titulo.className='modal-title';
+  const nuevos=()=>grupos.flatMap(g=>g.avisos).filter(a=>avisoNuevoCanvas(contexto,a));
+  if(nuevos().length>1){
+    const todos=nodoAvisoCanvas('button','Marcar todos como leídos');
+    todos.className='avisos-canvas-todos';
+    todos.onclick=()=>{
+      if(!vigenteAvisosCanvas(contexto))return;
+      for(const a of nuevos())contexto.leidos.add(a.hash);
+      try{localStorage.setItem(claveLeidosCanvas(contexto.uid),JSON.stringify([...contexto.leidos]));}catch(e){}
+      pintarAvisosCanvas('inicio');
+      abrirListaAvisosCanvas(grupos,contexto);
+    };
+    lista.prepend(todos);
+  }
   lista.prepend(titulo);
   const cerrar=nodoAvisoCanvas('button','Cerrar');
   cerrar.className='settings-cerrar';
@@ -190,13 +223,16 @@ async function pintarAvisosCanvas(vista,ramoId){
     const conectado=await estadoConexionCanvas();
     if(!vigente())return;
     if(conectado===false){limpiarAvisosCanvas(false);return;}
-    if(!conectado)throw Error();
+    // Sin saber si hay conexión (el plugin no respondió) no hay nada que
+    // avisar: quien nunca conectó Canvas no debe ver un error de Canvas.
+    if(conectado!==true)return;
     const grupos=await gruposAvisosCanvas(c,ramoId);
     if(!vigente())return;
+    if(grupos.some(g=>!g.error))guardarDesdeAvisosCanvas(c);
     if(vista==='ficha')pintarListaAvisosCanvas(caja,grupos,c);
     else{
       caja.replaceChildren();
-      const n=new Set(grupos.flatMap(g=>g.avisos.filter(a=>!c.leidos.has(a.hash)).map(a=>a.hash))).size;
+      const n=new Set(grupos.flatMap(g=>g.avisos.filter(a=>avisoNuevoCanvas(c,a)).map(a=>a.hash))).size;
       if(n){
         const boton=nodoAvisoCanvas('button',n===1?'1 aviso nuevo':n+' avisos nuevos');
         boton.onclick=()=>abrirListaAvisosCanvas(grupos,c);

@@ -6,6 +6,7 @@
 function pintarRamosPropuestos(){
   const el=document.getElementById('ramos-propuestos');
   if(!el)return;
+  if(typeof agenteInicioActivo==='function'&&agenteInicioActivo()){el.style.display='none';el.innerHTML='';renderAgenteInicio();return;}
   const propuesta=propuestasRamosAgente[0];
   const nuevos=propuesta?propuesta.ramos.filter(r=>!ramoPropuestoYaEsta(r)):[];
   if(!propuesta||!nuevos.length){el.style.display='none';el.innerHTML='';return;}
@@ -84,6 +85,9 @@ async function cargarPropuestasPautaAgente(opts){
   opts=opts||{};
   if(!currentUser||!supabaseClient)return [];
   const usuarioId=currentUser.id;
+  // Los avisos del agente se leen a la par: llegan en el mismo momento en que
+  // la persona vuelve de hablar con él. Solo en la app.
+  if(typeof cargarAvisosAgente==='function')cargarAvisosAgente().catch(()=>{});
   propuestasPautaCargando=true;
   try{
     const {data,error}=await supabaseClient.rpc('listar_propuestas_pauta_agente');
@@ -102,6 +106,12 @@ async function cargarPropuestasPautaAgente(opts){
     propuestasNotasAgente=filas.filter(f=>f&&f.tipo==='notas').map(propuestaNotasLimpia).filter(Boolean);
     propuestasFechasAgente=filas.filter(f=>f&&f.tipo==='fechas').map(propuestaFechasLimpia).filter(Boolean);
     propuestasRamosAgente=filas.filter(f=>f&&f.tipo==='ramos').map(propuestaRamosLimpia).filter(Boolean);
+    // El horario se revisa solo en la app (agentes-inicio.js).
+    if(typeof propuestaHorarioLimpia==='function')propuestasHorarioAgente={uid:usuarioId,filas:filas.filter(f=>f&&f.tipo==='horario').map(propuestaHorarioLimpia).filter(Boolean)};
+    if(typeof propuestaDatosLimpia==='function')propuestasDatosAgente={uid:usuarioId,filas:filas.filter(f=>f&&f.tipo==='datos').map(propuestaDatosLimpia).filter(Boolean)};
+    if(typeof propuestaMarcaLimpia==='function')propuestasMarcaAgente={uid:usuarioId,filas:filas.map(propuestaMarcaLimpia).filter(Boolean)};
+    if(typeof propuestaClaseLimpia==='function')propuestasClaseAgente={uid:usuarioId,filas:filas.map(propuestaClaseLimpia).filter(Boolean)};
+    if(typeof propuestaSemestresLimpia==='function')propuestasSemestresAgente={uid:usuarioId,filas:filas.map(propuestaSemestresLimpia).filter(Boolean)};
     pintarRamosPropuestos();
     renderPropuestasPautaHome();
     if(opts.mostrar&&propuestasPautaAgente.length)abrirPropuestasPautaAgente();
@@ -178,7 +188,7 @@ async function resolverPropuestaPauta(id,accion){
   propuestasPautaAgente=propuestasPautaAgente.filter(p=>p.id!==id);
   renderPropuestasPautaHome();
 }
-async function aportarPropuestaAlCatalogo(r){
+async function aportarPropuestaAlCatalogo(r,origen='automatico'){
   const estructura=estructuraParaConsenso(estructuraDe(r));
   const estado=estadoReporte(estructuraDe(r));
   if(!estructura.length||!estado.lista)return false;
@@ -187,7 +197,7 @@ async function aportarPropuestaAlCatalogo(r){
       p_tenant:S.tenant,p_carrera:(r.origen&&r.origen.carrera)||S.carrera,
       p_ramo:r.nombre,p_ramo_norm:ramoNormReporte(r),p_ramo_sigla:siglaReporteUC(r),
       p_estructura:estructura,p_huella:huellaEstructura(estructura),p_nota:null,
-    },{origen:'automatico'});
+    },{origen});
     if(!error&&conSeccion)r.seccionAportada=seccionReporte(r);
     return !error;
   }catch(e){return false;}

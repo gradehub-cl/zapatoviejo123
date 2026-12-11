@@ -1,0 +1,144 @@
+// proponer_cambio_clase y proponer_semestres_anteriores (#1444): un cambio de
+// una clase un día y semestres cerrados con nota final, como propuestas que la
+// persona revisa en la app. Datos sintéticos.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const raiz = path.join(__dirname, '..');
+const leer = f => fs.readFileSync(path.join(raiz, f), 'utf8');
+let ok = 0, fail = 0;
+const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail++; console.log('  FAIL ' + n); } };
+const H = {};
+vm.createContext(H);
+vm.runInContext(leer('functions/mcp/herramientas.js').replace(/^export (const|function)/gm, '$1') + '\n;globalThis.__H={HERRAMIENTAS,NOMBRES,textoCorto,validarCambioClase,validarSemestresAnteriores,leerSemestre};', H);
+const { HERRAMIENTAS, NOMBRES, validarCambioClase: vc, validarSemestresAnteriores: vs, leerSemestre } = H.__H;
+const TOKEN = 'c'.repeat(64), ID = '11111111-2222-4333-8444-555555555555', ID2 = '11111111-2222-4333-8444-666666666666';
+const LUNES = '2026-12-14';
+
+(async () => {
+  console.log('=== Herramientas y validación ===');
+  for (const n of ['proponer_cambio_clase', 'proponer_semestres_anteriores']) chk(n + ' existe y es propuesta', HERRAMIENTAS.some(h => h.nombre === n && h.tipo === 'propuesta') && NOMBRES.includes(n));
+  chk('suspendida pasa', !!vc({ fecha: LUNES, suspendida: true, fuente: 'Correo' }).marca);
+  chk('suspendida con sala no', /suspendida/.test(vc({ fecha: LUNES, suspendida: true, sala: 'K1', fuente: 'x' }).error));
+  chk('sin cambio no', /suspende/.test(vc({ fecha: LUNES, fuente: 'x' }).error));
+  chk('hora sin fin no', /nuevoFin/.test(vc({ fecha: LUNES, nuevoInicio: '10:00', fuente: 'x' }).error));
+  chk('fecha inexistente no', /AAAA-MM-DD/.test(vc({ fecha: '2026-02-30x', sala: 'K', fuente: 'x' }).error));
+  chk('lee 2025-1, verano y TAV', JSON.stringify([leerSemestre('2025-1'), leerSemestre('Verano 2025'), leerSemestre('TAV 2024')]) === '[{"anio":2025,"periodo":"1"},{"anio":2025,"periodo":"v"},{"anio":2024,"periodo":"v"}]');
+  chk('semestre raro no', /no es un semestre/.test(vs({ fuente: 'x', semestres: [{ semestre: 'primero', ramos: [{ nombre: 'A', notaFinal: 5 }] }] }).error));
+  chk('semestre repetido no', /dos veces/.test(vs({ fuente: 'x', semestres: [{ semestre: '2025-1', ramos: [{ nombre: 'A', notaFinal: 5 }] }, { semestre: '2025 - 1', ramos: [{ nombre: 'B', notaFinal: 5 }] }] }).error));
+  chk('nota fuera de escala no', /1,0 a 7,0/.test(vs({ fuente: 'x', semestres: [{ semestre: '2025-1', ramos: [{ nombre: 'A', notaFinal: 70 }] }] }).error));
+
+  console.log('\n=== La base ===');
+  const { PGlite } = require('@electric-sql/pglite');
+  const db = new PGlite(), q = async (sql, p = []) => (await db.query(sql, p)).rows;
+  const fallo = async (sql, p) => { try { await q(sql, p); return ''; } catch (e) { return e.message; } };
+  await db.exec(leer('bin/supabase-stubs.sql'));
+  for (const f of ['agente_mcp', 'agente_sin_pgcrypto', 'agente_propuestas', 'agente_notas_propuestas', 'agente_fechas_propuestas', 'agente_ramos_propuestas', 'agente_propuestas_gestion', 'agente_programa_ajustes', 'agente_horario_propuestas', 'agente_datos_ramo_propuestas', 'agente_ausencia_recorreccion', 'agente_clase_semestres']) await db.exec(leer('supabase/' + f + '.sql'));
+  const ANA = '00000000-0000-0000-0000-000000000001', TA = 'a'.repeat(64);
+  await q('insert into auth.users(id) values($1)', [ANA]);
+  await q("insert into agent_links(user_id,token,expires_at) values($1,$2,now()+interval '1 day')", [ANA, TA]);
+  const sc = 'select proponer_cambio_clase_agente($1,$2,$3,$4::jsonb,$5) id';
+  const a = (await q(sc, [TA, 'Curso', 'SYN100', JSON.stringify({ fecha: LUNES, inicio: '08:20', suspendida: true }), 'Correo']))[0].id;
+  const b = (await q(sc, [TA, 'Curso', 'SYN100', JSON.stringify({ fecha: LUNES, inicio: '08:20', sala: 'K2' }), 'Correo']))[0].id;
+  await q(sc, [TA, 'Curso', 'SYN100', JSON.stringify({ fecha: '2026-12-21', inicio: '08:20', suspendida: true }), 'Correo']);
+  const est = async id => (await q('select status from agent_pauta_proposals where id=$1', [id]))[0].status;
+  chk('la misma clase el mismo día reemplaza; otro día convive', await est(a) === 'descartada' && await est(b) === 'pendiente' && (await q("select count(*)::int n from agent_pauta_proposals where tipo='clase' and status='pendiente'"))[0].n === 2);
+  chk('suspendida con sala no entra', /Propuesta inválida/.test(await fallo(sc, [TA, 'C', 'k', JSON.stringify({ fecha: LUNES, inicio: '08:20', suspendida: true, sala: 'X' }), 'f'])));
+  chk('sin hora de la clase no entra', /Propuesta inválida/.test(await fallo(sc, [TA, 'C', 'k', JSON.stringify({ fecha: LUNES, sala: 'X' }), 'f'])));
+  chk('claves raras no entran', /Propuesta inválida/.test(await fallo(sc, [TA, 'C', 'k', JSON.stringify({ fecha: LUNES, inicio: '08:20', sala: 'X', nota: 7 }), 'f'])));
+  const ss = 'select proponer_semestres_agente($1,$2::jsonb,$3) id';
+  const sem = [{ anio: 2025, periodo: '2', ramos: [{ nombre: 'Curso A', sigla: 'SYN101', creditos: 10, nota: 5.5 }] }];
+  const s1 = (await q(ss, [TA, JSON.stringify(sem), 'Ficha']))[0].id;
+  const s2 = (await q(ss, [TA, JSON.stringify(sem), 'Ficha']))[0].id;
+  chk('una nueva de semestres reemplaza a la anterior', await est(s1) === 'descartada' && await est(s2) === 'pendiente');
+  chk('nota 8 no entra', /Propuesta inválida/.test(await fallo(ss, [TA, JSON.stringify([{ anio: 2025, periodo: '2', ramos: [{ nombre: 'A', nota: 8 }] }]), 'f'])));
+  chk('periodo raro no entra', /Propuesta inválida/.test(await fallo(ss, [TA, JSON.stringify([{ anio: 2025, periodo: '3', ramos: [{ nombre: 'A', nota: 5 }] }]), 'f'])));
+  chk('sin fuente no entra', /dónde/.test(await fallo(ss, [TA, JSON.stringify(sem), ' '])));
+  chk('token vencido no entra', /conexión/.test(await fallo(ss, ['z'.repeat(64), JSON.stringify(sem), 'f'])));
+  const def = (await q('select pg_get_constraintdef(oid) d from pg_constraint where conname=$1', ['agent_pauta_proposals_tipo_chk']))[0].d;
+  chk('el check conserva los tipos anteriores', ['horario', 'datos', 'ausencia', 'recorreccion', 'clase', 'semestres', 'programa'].every(t => def.includes(t)));
+  await db.exec(leer('supabase/agente_clase_semestres.sql'));
+  chk('reaplicable y sin tabla nueva', !/create table/i.test(leer('supabase/agente_clase_semestres.sql')));
+
+  console.log('\n=== El conector ===');
+  const llamadas = [];
+  const estado = {
+    historial: [{ label: '2025-1', ramos: [] }],
+    ramos: [{ id: 'r1', nombre: 'Curso sintético', sigla: 'SYN100', origen: { ramoKey: 'SYN100' }, categorias: [], horario: [
+      { id: 'b1', dias: ['L', 'W'], inicio: '08:20', fin: '09:30', sala: 'K201', tipo: 'Cátedra' },
+      { id: 'b2', dias: ['L'], inicio: '14:00', fin: '15:10', tipo: 'Ayudantía' }] }],
+  };
+  const ctx = { console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], NOMBRES: ['proponer_cambio_clase', 'proponer_semestres_anteriores'],
+    textoCorto: H.__H.textoCorto, validarCambioClase: vc, validarSemestresAnteriores: vs,
+    fetch: async (url, options) => { llamadas.push({ url, options }); return { ok: true, json: async () => url.endsWith('agente_datos') ? estado : ID }; }, module: { exports: {} }, exports: {} };
+  vm.createContext(ctx); vm.runInContext(leer('engine.js'), ctx);
+  ctx.motorCompartido = { gh_crearCalculoRamo: ctx.module.exports.gh_crearCalculoRamo };
+  vm.runInContext(leer('functions/mcp/[[ruta]].js').replace(/^import .*;\s*$/gm, '').replace(/^export /gm, '') + '\n;globalThis.__mcp={onRequestPost};', ctx);
+  const llamar = async (name, args) => (await (await ctx.__mcp.onRequestPost({ params: { ruta: [TOKEN] }, request: { json: async () => ({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) } })).json());
+  const err = r => r.error?.message || '';
+  const ultimo = rpc => JSON.parse(llamadas.filter(x => x.url.endsWith('/' + rpc)).pop().options.body);
+  let r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, suspendida: true, fuente: 'x' });
+  chk('dos clases ese día: pide cuál', /más de una clase/.test(err(r)));
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: '2026-12-15', suspendida: true, fuente: 'x' });
+  chk('sin clase ese día: lo dice', /no tiene clases los martes/.test(err(r)));
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '10:00', sala: 'B1', fuente: 'x' });
+  chk('hora que no calza: dice cuáles hay', /08:20, 14:00/.test(err(r)));
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: '2026-12-16', sala: 'B12', fuente: 'Correo sintético' });
+  chk('una sola clase ese día: la toma sola', ultimo('proponer_cambio_clase_agente').p_cambio.inicio === '08:20' && ultimo('proponer_cambio_clase_agente').p_cambio.sala === 'B12' && /solo para ese día/.test(r.result?.content?.[0]?.text || ''));
+  r = await llamar('proponer_semestres_anteriores', { fuente: 'Ficha sintética', semestres: [
+    { semestre: '2025-1', ramos: [{ nombre: 'Ya está', notaFinal: 5 }] },
+    { semestre: '2025-2', ramos: [{ nombre: 'Curso A', sigla: 'syn101', creditos: 10, notaFinal: 5.55 }] },
+    { semestre: '2030-1', ramos: [{ nombre: 'Futuro', notaFinal: 6 }] }] });
+  const env = ultimo('proponer_semestres_agente').p_semestres;
+  const txt = JSON.parse(r.result?.content?.[0]?.text || '{}');
+  chk('manda solo lo que se puede agregar', env.length === 1 && env[0].anio === 2025 && env[0].periodo === '2' && env[0].ramos[0].sigla === 'SYN101' && env[0].ramos[0].nota === 5.55);
+  chk('y dice lo que quedó fuera', JSON.stringify(txt.sinAgregar) === '["2025-1","2030-1"]');
+  r = await llamar('proponer_semestres_anteriores', { fuente: 'x', semestres: [{ semestre: '2025-1', ramos: [{ nombre: 'A', notaFinal: 5 }] }] });
+  chk('si nada se puede agregar, error', /ya está en el historial/.test(err(r)));
+
+  console.log('\n=== La app ===');
+  const el = () => ({ style: { setProperty() {} }, classList: { add() {}, remove() {}, contains() { return false } }, hidden: false, addEventListener() {}, appendChild() {}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null }, querySelector() { return null }, querySelectorAll() { return [] }, innerHTML: '', textContent: '' });
+  const els = {}; const get = id => els[id] || (els[id] = el());
+  const app = { window: { addEventListener() {}, matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }) },
+    document: { getElementById: get, createElement: el, addEventListener() {}, documentElement: el(), querySelector: () => null, querySelectorAll: () => [], body: el() },
+    localStorage: { getItem() { return null }, setItem() {}, removeItem() {} }, navigator: {}, location: { origin: '', pathname: '/', hash: '' }, setTimeout, clearTimeout, console, syncToCloud() {} };
+  vm.createContext(app); vm.runInContext(['data.js', 'engine.js', 'app.js', 'render-main.js'].map(leer).join('\n'), app);
+  const run = s => vm.runInContext(s, app);
+  app.filas = [
+    { id: ID, tipo: 'clase', ramo: 'Curso sintético', ramo_key: 'SYN100', fuente: 'Correo sintético', evaluaciones: { fecha: LUNES, inicio: '08:20', suspendida: true } },
+    { id: ID2, tipo: 'semestres', ramo: 'Semestres anteriores', ramo_key: 'historial', fuente: 'Ficha sintética', evaluaciones: [
+      { anio: 2025, periodo: '1', ramos: [{ nombre: 'Ya está', nota: 5 }] },
+      { anio: 2025, periodo: '2', ramos: [{ nombre: 'Curso A', sigla: 'SYN101', creditos: 10, nota: 5.5 }, { nombre: 'Curso B', nota: 4.2 }] }] }];
+  app.rpcs = [];
+  run(`enAppNativa=()=>true;renderHome=()=>{};renderStats=()=>{};track=()=>{};esCuentaProfesor=()=>false;currentUser={id:'u1'};openModal=()=>{};closeModal=()=>{};showToast=()=>{};save=()=>{guardados=(typeof guardados==='number'?guardados:0)+1};
+    S.historial=[{id:'h1',label:'2025-1',ramos:[]}];
+    S.ramos=[{id:'r1',nombre:'Curso sintético',origen:{ramoKey:'SYN100'},categorias:[],horario:[{id:'b1',dias:['L','W'],inicio:'08:20',fin:'09:30',sala:'K201',tipo:'Cátedra'}]}];
+    supabaseClient={rpc:async(n,a)=>{rpcs.push({n,a});return n==='listar_propuestas_pauta_agente'?{data:filas,error:null}:{data:[],error:null}}};`);
+  await run('cargarPropuestasPautaAgente()');
+  const caja = get('home-agente').innerHTML;
+  chk('las dos salen en «De tu agente»', /Clase del .* · Suspendida/.test(caja) && /2 ramos de 2025-2/.test(caja));
+  chk('nada cambió al cargar', !run('S.ramos[0].horario[0].cambios') && run('S.historial.length') === 1);
+  run(`abrirPropuestaClase('${ID}')`);
+  chk('la hoja muestra antes y después', /08:20–09:30/.test(get('modal-content').innerHTML) && /Suspendida<\/b>/.test(get('modal-content').innerHTML));
+  run(`aplicarPropuestaClase('${ID}')`);
+  await new Promise(r => setTimeout(r, 0));
+  chk('guarda solo ese día como «no voy»', JSON.stringify(run('S.ramos[0].horario[0].cambios')) === `{"${LUNES}":{"noVoy":true}}` && !run('S.ramos[0].horario[0].noVoy'));
+  chk('y la marca aplicada', app.rpcs.some(x => x.a && x.a.p_id === ID && x.a.p_accion === 'aplicada'));
+  run(`abrirPropuestaSemestres('${ID2}')`);
+  const hoja = get('modal-content').innerHTML;
+  chk('la revisión es la de semestres anteriores, con la fuente', /Revisa antes de guardar/.test(hoja) && /Ficha sintética/.test(hoja) && /Curso A/.test(hoja) && !/Ya está<\/span>/.test(hoja));
+  chk('«Atrás» pasa a Descartar', /descartarPropuestaSemestres/.test(hoja) && !/openAvanceCurricular/.test(hoja));
+  run('guardarAvanceCurricular()');
+  await new Promise(r => setTimeout(r, 0));
+  chk('agrega el semestre al historial en orden, sin tocar el que estaba', JSON.stringify(run('S.historial.map(h=>h.label)')) === '["2025-2","2025-1"]' && run('S.historial[0].ramos.length') === 2 && run('S.historial[0].ramos[0].avgOverride') === 5.5);
+  chk('y la marca aplicada', app.rpcs.some(x => x.a && x.a.p_id === ID2 && x.a.p_accion === 'aplicada'));
+  app.rpcs.length = 0;
+  await run('cargarPropuestasPautaAgente()');
+  await new Promise(r => setTimeout(r, 0));
+  const despues = get('home-agente').innerHTML;
+  chk('si ya está hecho, se cierra solo', !/Semestres anteriores/.test(despues) && !/Suspendida/.test(despues) && app.rpcs.filter(x => x.a && x.a.p_accion === 'aplicada').length === 2);
+  app.filas = [{ id: ID, tipo: 'clase', ramo: 'Curso sintético', ramo_key: 'SYN100', fuente: 'Correo', evaluaciones: { fecha: LUNES, inicio: '11:00', sala: 'B1' } }];
+  await run('cargarPropuestasPautaAgente()');
+  run(`abrirPropuestaClase('${ID}')`);
+  chk('clase que ya no está: solo descartar', /ya no está en tu horario/.test(get('modal-content').innerHTML) && !/aplicarPropuestaClase/.test(get('modal-content').innerHTML));
+  console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
+  process.exit(fail ? 1 : 0);
+})();

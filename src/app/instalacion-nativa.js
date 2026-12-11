@@ -221,15 +221,18 @@ function showMainApp(){
   const raiz=document.documentElement;
   if(!nav||typeof nav.addEventListener!=='function'||!raiz||!raiz.classList||!raiz.classList.contains('app-nativa'))return;
   let inicio=null,arrastrando=false,bajo=null,anularClic=false;
+  // En iPad acostado la barra es lateral (styles.css, «iPad en la app»): ahí
+  // se recorre de arriba abajo y se sale de ella hacia la derecha.
+  const vertical=()=>{const r=nav.getBoundingClientRect();return r.height>r.width;};
   const itemEn=(x,y)=>{
-    const r=nav.getBoundingClientRect();
-    if(y<r.top-40)return null;
+    const r=nav.getBoundingClientRect(),v=r.height>r.width;
+    if(v?x>r.right+40:y<r.top-40)return null;
     // Por posición, no con elementFromPoint: así no importa qué esté encima.
     const visibles=[...nav.querySelectorAll('.nav-item')].filter(i=>i.offsetParent!==null);
     if(!visibles.length)return null;
-    const xs=Math.min(Math.max(x,r.left+1),r.right-1);
-    const centro=i=>{const b=i.getBoundingClientRect();return (b.left+b.right)/2;};
-    return visibles.reduce((a,i)=>Math.abs(xs-centro(i))<Math.abs(xs-centro(a))?i:a);
+    const p=v?Math.min(Math.max(y,r.top+1),r.bottom-1):Math.min(Math.max(x,r.left+1),r.right-1);
+    const centro=i=>{const b=i.getBoundingClientRect();return v?(b.top+b.bottom)/2:(b.left+b.right)/2;};
+    return visibles.reduce((a,i)=>Math.abs(p-centro(i))<Math.abs(p-centro(a))?i:a);
   };
   const marcar=it=>{
     if(it===bajo)return;
@@ -249,7 +252,7 @@ function showMainApp(){
   nav.addEventListener('pointermove',e=>{
     if(!inicio||e.pointerId!==inicio.id)return;
     if(!arrastrando){
-      if(Math.abs(e.clientX-inicio.x)<10)return;
+      if(Math.abs(vertical()?e.clientY-inicio.y:e.clientX-inicio.x)<10)return;
       arrastrando=true;
       try{nav.setPointerCapture(e.pointerId);}catch(_){}
       nav.classList.add('nav-arrastrando');

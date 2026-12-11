@@ -74,6 +74,10 @@ MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-INGENIERIA-COMERCIAL']={
   1:['Fundamentos de la Economía','Pensamiento Matemático','Principios Contables','Introducción al Management','Emprendimiento y Liderazgo','Taller de Aprendizaje Estratégico','Mi Primer Año','Comunicación Oral','Comunicación Escrita'],
   2:['Introducción a la Economía','Álgebra','Contabilidad I','Pensamiento y Actualidad Económica','Business Tech','Análisis de Actualidad','Lectura Crítica','Pensamiento Crítico'],
 };
+MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-MEDICINA']={
+  1:['Fundamentos Biomédicos I','Habilidades Clínicas I','Medicina y Estilos de Vida','Innovación en Salud','Comunicación Oral','Comunicación Escrita'],
+  2:['Fundamentos Biomédicos II','Habilidades Clínicas II','Determinantes Sociales de la Salud','Inteligencia Artificial y Salud Digital','Pensamiento Crítico','Lectura Crítica'],
+};
 MALLAS_UDD_EXTRA['UDD-BACHILLERATO-EN-PSICOLOGIA']={
   1:['Introducción a la Psicología','Procesos Psicológicos I','Bases Neurofisiológicas del Comportamiento','Aprendizaje y Transformación I','Comunicación Oral','Comunicación Escrita','Taller de Aprendizaje Estratégico','Taller de Comunicación No Verbal'],
   2:['Antropología Filosófica','Procesos Psicológicos II','Bases Neurológicas','Aprendizaje y Transformación II','Sociedad Contemporánea','Taller de Debate y Argumentación','Taller de Computación'],
@@ -247,6 +251,23 @@ MALLAS_UDD_EXTRA['UDD-DOBLE-GRADO-INGENIERIA-COMERCIAL-DERECHO']={
   10:['Derecho Comercial II','Derecho Tributario I','Derecho del Trabajo y Gestión del Talento III','Evaluación Legal y Gestión de Proyectos','Práctica Profesional II'],
   11:['Derecho Comercial III','Derecho Tributario II','Legal English','Capstone: Proyecto Aplicado'],
   12:['Seminario Aplicado Derecho Civil','Planificación y Sostenibilidad Tributaria','Seminario Integrado Derecho Procesal y Habilitación de Grado','Inserción Laboral'],
+};
+// Nuevo 2027 (Dobletitulo_IngComercial+Diseno.pdf, revisado 2026-12-08).
+// Fuera Semana i, la Práctica Operativa, las prácticas profesionales y los
+// electivos de 10°.
+MALLAS_UDD_EXTRA['UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-DISENO']={
+  1:['Representación Visual','Observación y Pensamiento Sistémico','Historia del Diseño','Introducción al Management','Introducción a la Economía','Álgebra','Comunicación Oral','Comunicación Escrita'],
+  2:['Fundamentos del Diseño','Fundamentos de Investigación','Representación Digital','Contabilidad I','Cálculo','Pensamiento Crítico','Lectura Crítica'],
+  3:['Taller I','Métodos de Investigación','Fabricación Digital','Diseño Contemporáneo','Comportamiento Organizacional','Macroeconomía'],
+  4:['Taller II','Experiencias, Contextos y Comportamiento Humano','Innovación desde el Diseño','Microeconomía','Contabilidad II','Probabilidades e Inferencia'],
+  5:['Taller III','Investigación para el Diseño de Experiencias','Pensamiento Computacional y Programación','Marketing I','Finanzas','Métodos Estadísticos'],
+  6:['Taller IV','Diseño de Experiencias y Servicios','Diseño y Tecnologías Emergentes','Marketing II','Derecho y Empresa','Competencia y Mercados','Herramientas para el Análisis de Datos'],
+  7:['Taller V','Diseño y Tecnología Aplicada','Gestión de la Sostenibilidad en Diseño','Emprender con Impacto','Organizaciones Ágiles','Data Driven Design'],
+  8:['Taller VI','Ética, Normativa y Transferencia','Estrategia','Finanzas Corporativas','Diseño de Información','Desarrollo Profesional'],
+  9:['Taller VII','Diseño de Interfaces y Productos Digitales','Brand Leadership for Innovation','Investigación de Mercado','Negocios Sostenibles','Design and Entrepreneurship'],
+  10:['Taller VIII','Seminario de Investigación','Diseño de Productos Inteligentes','Marketing Analytics & Metrics'],
+  11:['Taller de Título','Diseño Estratégico'],
+  12:['Inserción Laboral'],
 };
 // Nuevo 2027. Los niveles de inglés van como ramos porque el documento los
 // dibuja en su semestre; el Examen de Grado de 7° es un hito.
@@ -584,4 +605,15 @@ MALLAS_UDD_EXTRA['UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL']={
   10:['Estrategia','Estrategia de Visualización de Datos','Emprendimiento Innovador','Marketing II','Finanzas Corporativas'],
   11:['Competencia y Mercados','Business Innovation Technologies','Proyecto de Análisis de Datos','Práctica Profesional I'],
   12:['Capstone: Proyecto Aplicado','Práctica Profesional II','Inserción Laboral'],
+};
+
+// ─── Ingeniería Civil Plan Común (ingenieriacivilplancomun.pdf, revisado 2026-12-08) ─
+// El PDF dibuja el plan común dentro de las mallas de Industrial y Obras
+// Civiles. Quedan solo los ramos que las dos comparten (4° solo trae lo común);
+// los propios de cada especialidad se eligen al declararla.
+MALLAS_UDD_EXTRA['UDD-INGENIERIA-CIVIL-PLAN-COMUN']={
+  1:['Álgebra','Geometría','Comunicación Oral','Comunicación Escrita','Introducción a la Vida Universitaria','Desafíos de Ingeniería Industrial e Informática','Taller de Exploración Tecnológica'],
+  2:['Introducción al Cálculo','Cálculo Diferencial','Lectura Crítica','Pensamiento Crítico','Taller de Habilidades para la Autogestión','Desafíos de Obras Civiles, Minería y Geología','Taller de Innovación y Tecnología','Taller de Física I'],
+  3:['Taller de Programación','Taller de Habilidades Socioemocionales','Taller de Física II','Cálculo Integral','Álgebra Lineal'],
+  4:['Taller de Física III','Probabilidades y Estadística'],
 };

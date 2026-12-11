@@ -35,7 +35,9 @@ function contextoEnlaceUniversal(destino){
 }
 function recibirEnlaceUniversal(url){
   if(!enAppNativa())return false;
-  const destino=destinoEnlaceUniversal(url);if(!destino)return false;
+  const destino=enAppIOS()&&url==='cl.gradehub.app://calculadora'
+    ?{tipo:'control-calculadora'}:destinoEnlaceUniversal(url);
+  if(!destino)return false;
   _ultimoEnlaceUniversal=_enlaceUniversalPendiente={destino,uid:currentUser?.id||null};
   contextoEnlaceUniversal(destino);
   if(destino.tipo==='profe'){
@@ -56,6 +58,8 @@ function resolverEnlaceUniversalPendiente(){
     if(destino.tipo==='profe'&&profePendiente()===destino.codigo)olvidarProfePendiente();
     return null;
   }
+  // Si ya está visible, un segundo toque no borra los puntajes escritos.
+  if(destino.tipo==='control-calculadora'&&document.querySelector('#modal.open #calc-app-puntaje'))return destino.tipo;
   const cuenta=currentUser.id,visita=_visitaSesion;
   const abrir=()=>{
     // Una confirmación de salida puede quedar abierta mientras cambia la cuenta
@@ -69,7 +73,8 @@ function resolverEnlaceUniversalPendiente(){
         revisarInvitacionProfesor().catch(()=>{});
       }else{
         closeModal();
-        showTab(destino.tipo==='dar-clases'?'profesor':pestanaInicial()); // Conserva los permisos de esta cuenta.
+        if(destino.tipo==='control-calculadora')openCalculadoraApp();
+        else showTab(destino.tipo==='dar-clases'?'profesor':pestanaInicial()); // Conserva los permisos de esta cuenta.
       }
     }catch(e){showTab(pestanaInicial());}
   };
@@ -105,7 +110,7 @@ function registrarEnlacesUniversales(appEnlaces,otrosEnlaces){
   if(typeof appEnlaces.getLaunchUrl==='function'){
     try{Promise.resolve(appEnlaces.getLaunchUrl()).then(ev=>{
       if(recibioEvento)return;
-      // Solo deduplicar si este router consumió el HTTPS. Un callback OAuth
+      // Solo deduplicar si este router consumió el enlace. Un callback OAuth
       // o widget debe seguir llegando al manejador original por el evento.
       if(recibirEnlaceUniversal(ev?.url))desdeLanzamiento=ev.url;
     }).catch(()=>{});}catch(e){}

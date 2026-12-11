@@ -17,9 +17,19 @@
 --   · se devuelven aunque haya consenso: en un ramo no coordinado el consenso
 --     no se aplica solo y se ofrece junto a las demás distribuciones;
 --   · una pauta oficial marcada `coordinado:false` no excluye los reportes.
+--
+-- p_periodo_mio (2026-12-08, Lucas: la pauta de un profe se comparte entre sus
+-- secciones y se guarda para otros años): al pedir un semestre pasado, el
+-- semestre en que se busca el profe de quien pide. Así `mio` marca lo que
+-- reportaron con su profe actual en otro año. En ese caso la sección no cuenta
+-- para `mio`: el mismo número de sección en otro semestre puede ser otro curso.
+-- Se borra la versión de cuatro argumentos para que no queden dos funciones;
+-- las apps que no mandan p_periodo_mio usan el valor por defecto.
 begin;
+drop function if exists public.pautas_sugeridas(text,text,text,integer);
 create or replace function public.pautas_sugeridas(
-  p_tenant text, p_periodo text, p_ramo_key text, p_seccion integer default null
+  p_tenant text, p_periodo text, p_ramo_key text, p_seccion integer default null,
+  p_periodo_mio text default null
 )
 returns table(estructura jsonb, huella text, respaldos integer, seccion integer,
   profe text, profesor text, mio boolean)
@@ -30,6 +40,7 @@ language sql stable security definer set search_path = '' as $$
       and p_periodo ~ '^[0-9]{4}-[12v]$'
       and length(trim(p_ramo_key)) between 1 and 160
       and (p_seccion is null or p_seccion between 1 and 999)
+      and (p_periodo_mio is null or p_periodo_mio ~ '^[0-9]{4}-[12v]$')
       and exists (
         select 1 from public.user_ramos s
         where s.user_id=auth.uid() and s.data->>'tenant'=p_tenant
@@ -66,7 +77,7 @@ language sql stable security definer set search_path = '' as $$
     select public.profesor_normalizar(p_ramo_key) as k
   ), mi_profe as (
     select a.nombre,a.ramo_clave from public.profesor_aportes a, solicitante s, claves c
-    where a.user_id=s.id and a.tenant=p_tenant and a.periodo=p_periodo and a.ramo_clave=c.k
+    where a.user_id=s.id and a.tenant=p_tenant and a.periodo=coalesce(p_periodo_mio,p_periodo) and a.ramo_clave=c.k
     order by (a.seccion=p_seccion) desc nulls last, a.seccion
     limit 1
   ), con_profe as (
@@ -115,7 +126,8 @@ language sql stable security definer set search_path = '' as $$
       -- que informó quien reportó.
       case when v.publicado is not null and (v.aporte is null or public.profesor_coinciden(v.publicado,v.aporte))
         then v.publicado end as profesor,
-      coalesce((p_seccion is not null and v.seccion_final=p_seccion), false)
+      coalesce((p_seccion is not null and v.seccion_final=p_seccion
+          and coalesce(p_periodo_mio,p_periodo)=p_periodo), false)
         or exists (select 1 from mi_profe m where v.aporte is not null
           and public.profesor_coinciden_en_ramo(p_tenant,m.ramo_clave,m.nombre,v.aporte)) as mio
     from validos v
@@ -126,6 +138,6 @@ language sql stable security definer set search_path = '' as $$
   order by count(*) desc,public.huella_catalogo(m.limpia) collate "C",m.seccion_final nulls last
   limit 80;
 $$;
-revoke all on function public.pautas_sugeridas(text,text,text,integer) from public,anon;
-grant execute on function public.pautas_sugeridas(text,text,text,integer) to authenticated;
+revoke all on function public.pautas_sugeridas(text,text,text,integer,text) from public,anon;
+grant execute on function public.pautas_sugeridas(text,text,text,integer,text) to authenticated;
 commit;

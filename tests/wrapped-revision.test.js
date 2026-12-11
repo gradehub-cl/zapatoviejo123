@@ -20,6 +20,7 @@ writes.length=0; // Ignorar la comprobación inicial de disponibilidad de localS
 const run=s=>vm.runInContext(s,ctx),set=(k,v)=>{ctx.fixture=v;run(`${k}=fixture`);};
 run('WRAPPED_ABIERTO=false');assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
 run('WRAPPED_ABIERTO=true'); // El resto prueba el Wrapped abierto.
+ctx.window.Capacitor={isNativePlatform:()=>true}; // El Wrapped se abre en la app; la web se prueba al final.
 const cat=(id,peso,valor)=>({id,nombre:id,peso,directNota:true,notas:valor==null?[]:[{id:'n-'+id,nombre:'Evaluación '+id,valor,peso:1}]});
 const ramo=(id,valor=5,creditos=null)=>({id,nombre:'Ramo '+id,color:'#456789',creditos,origen:null,categorias:[cat(id,100,valor)],gates:[]});
 const mostrar=(rs,tenant='uc')=>{set('S',{...run('freshState()'),tenant,ramos:rs,userName:'Nombre Privado',historial:[]});return run('datosWrapped(S.ramos)');};
@@ -55,7 +56,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  check('Inicio dice cuánto falta para cerrar, sin anticipar historias',()=>{
   const parcial=ramo('parcial');parcial.categorias=[cat('Control',50,5),cat('Examen',50,null)];
   mostrar([ramo('completo'),parcial]);run('renderWrappedHome()');
-  assert.match(ids['home-wrapped'].innerHTML,/Te falta una nota en Ramo parcial/);
+  assert.match(ids['home-wrapped'].innerHTML,/Te falta una nota en Ramo parcial/);assert.match(ids['home-wrapped'].innerHTML,/Completa todas tus notas para una sorpresa/,'en la app también se anticipa la sorpresa');
   assert.match(ids['home-wrapped'].innerHTML,/Completar notas/);
   const otro=ramo('otro',null);
   mostrar([otro,parcial]);run('renderWrappedHome()');
@@ -98,7 +99,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
    const antes=JSON.stringify(rs),d=mostrar(rs,tenant);assert.equal(JSON.stringify(rs),antes);
    if(!rs.length){assert.equal(d,null);assert.equal(run('ramosWrapped()'),null);continue;}
    assert.equal(d.gpa,run('gpa(S.ramos)'));
-   for(const x of d.ranking){const r=rs.find(r=>r.nombre===x.nombre);ctx.fixture=r;assert.equal(x.avg,run('ramoAvg(fixture,undefined,S.ramos)'));}
+   for(const x of d.ranking){const r=rs.find(r=>r.nombre===x.nombre);ctx.fixture=r;assert.equal(x.avg,run('notaRamoParaResumen(fixture,S.ramos)'));}
    assert.equal(d.aprobando,rs.filter(r=>{ctx.fixture=r;return run('notaAprobada(ramoAvg(fixture))');}).length);
    assert.doesNotMatch(JSON.stringify(run('slidesWrapped(datosWrapped(S.ramos),null,semester())')),/NaN|undefined/);
    if(rs.length===1)assert.equal(d.dificil,null);
@@ -335,4 +336,26 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   assert.ok(ancho);assert.match(ancho[0],/max-width:430px/);assert.match(ancho[0],/margin-inline:auto/);
   assert.match(read('src/render-main/wrapped-presentacion.js'),/hoja\.left\+hoja\.width\/3/);
  });
+ await (async()=>{
+  // Lucas, 9-dic-2026: en la web el Wrapped no se abre; Inicio invita a la app.
+  delete ctx.window.Capacitor;ahora=new Date(2026,11,21,12).getTime();ctx.location.hash='';set('_wrapped',null);set('currentUser',null);
+  ids['home-wrapped']=undefined;mostrar([ramo('web')]);run('renderWrappedHome()');
+  const web=ids['home-wrapped'].innerHTML;
+  assert.match(web,/Tu Wrapped está en la app/);assert.doesNotMatch(web,/home-wrapped-btn/,'en la web no hay botón del Wrapped');
+  assert.match(web,/Ya disponible en la App Store y en la Play Store/);assert.match(web,/marcas\/app-store-es\.svg/);assert.match(web,/marcas\/google-play-es\.png/);assert.match(web,/apps\.apple\.com/);assert.match(web,/play\.google\.com/,'en computador salen las dos tiendas');
+  const tarjeta=ua=>{ctx.navigator.userAgent=ua;ids['home-wrapped']=undefined;run('renderWrappedHome()');return ids['home-wrapped'].innerHTML;};
+  const iphone=tarjeta('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15');
+  assert.match(iphone,/Ya disponible en la App Store/);assert.doesNotMatch(iphone,/play\.google\.com/,'en iPhone solo la App Store');
+  const android=tarjeta('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile');
+  assert.match(android,/Ya disponible en la Play Store/);assert.doesNotMatch(android,/apps\.apple\.com/,'en Android solo la Play Store');
+  delete ctx.navigator.userAgent;
+  await run('abrirWrapped()');assert.equal(run('_wrapped'),null,'en la web no se abren las historias');
+  const parcial=ramo('web2');parcial.categorias=[cat('Control',50,5),cat('Examen',50,null)];mostrar([parcial]);
+  ids['home-wrapped']=undefined;run('renderWrappedHome()');const pendiente=ids['home-wrapped'].innerHTML;
+  assert.match(pendiente,/Completa todas tus notas para una sorpresa/);assert.match(pendiente,/Te falta una nota en Ramo web2/);
+  assert.doesNotMatch(pendiente,/Wrapped|apps\.apple\.com|play\.google\.com/,'sin todas las notas no se anticipa el Wrapped ni las tiendas');
+  ctx.fixture=run('estadoCierreWrapped()');parcial.categorias[1].notas=[{id:'e',nombre:'Examen',valor:5,peso:1}];
+  assert.equal(run('avisoCierreTrasNota(fixture)'),'Ya están todas tus notas. Tu sorpresa te espera en Inicio.','en la web la última nota lleva a la sorpresa');
+  console.log('  OK   en la web el Wrapped se reemplaza por la invitación a la app');
+ })();
 })().catch(e=>{console.error(e);process.exitCode=1;});

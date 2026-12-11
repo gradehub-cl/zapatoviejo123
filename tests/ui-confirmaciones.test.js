@@ -233,7 +233,7 @@ function confirmacionQuitarPauta(){
   const kit=arnes(fuente());
   vm.runInContext("pautaDraft=[{id:'a',nombre:'Interrogación 1',peso:30,tieneNotas:false}];quitarPautaFila(0)",kit.ctx);
   return kit.ids['confirm-overlay'].classList.contains('open')&&
-    kit.ids['confirm-title'].textContent==='¿Quitar \"Interrogación 1\"?'&&
+    kit.ids['confirm-title'].textContent==='¿Quitar «Interrogación 1»?'&&
     vm.runInContext('pautaDraft.length',kit.ctx)===1;
 }
 chk('quitar una evaluación pide confirmación antes de sacar la fila',confirmacionQuitarPauta());
