@@ -903,12 +903,37 @@ if(album){
     const anim=(el,k,o)=>el.animate(k,Object.assign({fill:'forwards',easing:'cubic-bezier(.2,.8,.2,1)'},o));
   const esperar=ms=>new Promise(r=>setTimeout(r,ms));
   const BOLA='<svg viewBox="0 0 100 100"><path d="M48 4L60 10L71 6L86 20L90 33L97 45L90 57L93 70L80 84L66 88L58 97L41 93L27 90L17 78L6 66L9 52L3 39L13 27L22 14L35 12Z" fill="currentColor"/><path d="M50 3L31 9L38 30L58 26L69 8Z" fill="#fff" fill-opacity=".38"/><path d="M14 21L38 30L28 52L4 41Z" fill="#fff" fill-opacity=".18"/><path d="M58 26L87 21L96 42L70 50Z" fill="#000" fill-opacity=".12"/><path d="M38 30L58 26L70 50L50 62L28 52Z" fill="#fff" fill-opacity=".08"/><path d="M70 50L96 42L92 64L81 83L64 72Z" fill="#000" fill-opacity=".2"/><path d="M28 52L50 62L44 84L19 84L7 63Z" fill="#000" fill-opacity=".16"/><path d="M50 62L64 72L61 96L39 95L44 84Z" fill="#000" fill-opacity=".22"/><path d="M38 30L58 26L70 50L50 62L28 52L38 30M50 62L44 84M64 72L70 50M14 21L38 30M58 26L87 21" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M31 9L38 30M69 8L58 26M28 52L4 41" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/></svg>';
-  /* Silueta de arrugado: 16 puntos del borde de la lámina que se van
-     juntando hacia el centro, cada uno a su ritmo, como papel que se aprieta. */
-  const BORDE=[[0,0],[25,0],[50,0],[75,0],[100,0],[100,25],[100,50],[100,75],[100,100],[75,100],[50,100],[25,100],[0,100],[0,75],[0,50],[0,25]];
-  const silueta=(k,ruido)=>'polygon('+BORDE.map(([x,y],i)=>{const a=Math.atan2(y-50,x-50),R=(28+ruido[i]*10)*(k>.5?1:1.4),
-    tx=50+Math.cos(a)*R,ty=50+Math.sin(a)*R*.72,q=Math.min(1,k*(0.7+ruido[(i+5)%16]*.6));
-    return (x+(tx-x)*q).toFixed(1)+'% '+(y+(ty-y)*q).toFixed(1)+'%';}).join(',')+')';
+  /* Arrugar como papel: la lámina se corta en triángulos (malla de 3×4 con
+     los vértices de adentro corridos al azar). Cada triángulo se dobla en 3D
+     sobre su propio eje y se junta hacia el centro, con luz distinta según el
+     ángulo, así se ven las caras y los pliegues del papel apretándose. */
+  function arrugar(c,d,DUR,g){
+    const giro=c.querySelector('.lp-giro2');if(!giro)return;
+    const C=3,F=4,V=[];
+    for(let y=0;y<=F;y++){V[y]=[];for(let x=0;x<=C;x++){const borde=x===0||y===0||x===C||y===F;
+      V[y][x]=[x/C*100+(borde?0:(Math.random()-.5)*18),y/F*100+(borde?0:(Math.random()-.5)*14)];}}
+    const tris=[];
+    for(let y=0;y<F;y++)for(let x=0;x<C;x++){const a=V[y][x],b=V[y][x+1],e=V[y+1][x],f=V[y+1][x+1];
+      if((x+y)%2){tris.push([a,b,f],[a,f,e]);}else{tris.push([a,b,e],[b,f,e]);}}
+    const hojas=tris.map(t=>{
+      const h=document.createElement('span');h.className='lp-hoja';
+      h.style.clipPath='polygon('+t.map(p=>p[0].toFixed(1)+'% '+p[1].toFixed(1)+'%').join(',')+')';
+      const px=(t[0][0]+t[1][0]+t[2][0])/3,py=(t[0][1]+t[1][1]+t[2][1])/3;h.style.transformOrigin=px+'% '+py+'%';
+      h.appendChild(giro.cloneNode(true));c.appendChild(h);
+      const dx=(50-px)/100*c.offsetWidth,dy=(50-py)/100*c.offsetHeight;
+      const ang=Math.random()*Math.PI,ax=Math.cos(ang).toFixed(2),ay=Math.sin(ang).toFixed(2),A=(70+Math.random()*90)*(Math.random()<.5?-1:1);
+      const l1=(.75+Math.random()*.4).toFixed(2),l2=(.55+Math.random()*.6).toFixed(2);
+      const z=((Math.random()-.5)*40).toFixed(0);
+      anim(h,[
+        {transform:'none',filter:'brightness(1)'},
+        {transform:'translate3d('+(dx*.25)+'px,'+(dy*.25)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+(A*.35)+'deg)',filter:'brightness('+l1+')',offset:.35},
+        {transform:'translate3d('+(dx*.6)+'px,'+(dy*.6)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+(A*.75)+'deg) scale(.8)',filter:'brightness('+l2+')',offset:.7},
+        {transform:'translate3d('+(dx*.82)+'px,'+(dy*.82)+'px,'+z+'px) rotate3d('+ax+','+ay+',0,'+A+'deg) scale(.62)',filter:'brightness('+l2+')'}],
+        {duration:DUR,delay:d,easing:'ease-in'});
+      return h;});
+    /* la lámina original se esconde justo cuando empiezan a doblarse */
+    anim(giro,[{opacity:1},{opacity:0}],{duration:1,delay:d});
+  }
   async function botar(){
     const cartas=orden.slice().reverse(),ar=album.getBoundingClientRect();
     tacho.classList.remove('lp-con');
@@ -917,18 +942,16 @@ if(album){
     const tr=tacho.getBoundingClientRect(),bx=tr.left+tr.width*.5,by=tr.top+tr.height*.12;
     const vuelos=cartas.map((c,n)=>{
       const r=c.getBoundingClientRect(),M=getComputedStyle(c).transform,m=M==='none'?'':M;
-      const cx=r.left+r.width/2,cy=r.top+r.height/2,g=Math.random()<.5?-1:1,ruido=BORDE.map(()=>Math.random());
+      const cx=r.left+r.width/2,cy=r.top+r.height/2,g=Math.random()<.5?-1:1;
       const S=(sx,sy,k,a)=>m+' rotate('+a+'deg) skewX('+k+'deg) scale('+sx+','+sy+')';
-      const pl=document.createElement('i');pl.className='lp-pliegue';c.appendChild(pl);
-      const d=n*170,DUR=520;
-      anim(pl,[{opacity:0},{opacity:.9,offset:.25},{opacity:1}],{duration:DUR,delay:d});
+      const d=n*170,DUR=640;
+      arrugar(c,d,DUR,g);
       anim(c,[
-        {transform:S(1,1,0,0),clipPath:silueta(0,ruido),filter:'brightness(1)'},
-        {transform:S(.94,.86,5*g,4*g),clipPath:silueta(.25,ruido),filter:'brightness(.95) contrast(1.05)',offset:.22},
-        {transform:S(.8,.9,-7*g,-6*g),clipPath:silueta(.5,ruido),filter:'brightness(.9) contrast(1.15)',offset:.45},
-        {transform:S(.66,.62,4*g,10*g),clipPath:silueta(.78,ruido),filter:'brightness(.85) contrast(1.2)',offset:.7},
-        {transform:S(.52,.5,0,14*g),clipPath:silueta(1,ruido),filter:'brightness(.82) contrast(1.25)',opacity:1,offset:.92},
-        {transform:S(.5,.48,0,15*g),clipPath:silueta(1,ruido),filter:'brightness(.82) contrast(1.25)',opacity:0}],
+        {transform:S(1,1,0,0)},
+        {transform:S(.9,.86,3*g,5*g),offset:.3},
+        {transform:S(.7,.66,-4*g,-4*g),offset:.6},
+        {transform:S(.56,.52,0,12*g),opacity:1,offset:.9},
+        {transform:S(.54,.5,0,14*g),opacity:0}],
         {duration:DUR,delay:d,easing:'ease-in-out'});
       const D=Math.round(r.width*.36),b=document.createElement('div');b.className='lp-bola';b.innerHTML=BOLA;
       b.style.cssText='width:'+D+'px;height:'+D+'px;left:'+(cx-ar.left-D/2)+'px;top:'+(cy-ar.top-D/2)+'px;color:color-mix(in srgb,'+((getComputedStyle(c).getPropertyValue('--c')||'#8a93a0').trim())+' 50%,#f3f0ea)';
