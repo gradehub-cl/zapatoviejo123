@@ -414,6 +414,9 @@ const HORARIO_FOTO_POR_TENANT={
 const CANVAS_ICS_POR_TENANT={
   uc:{host:'cursos.canvas.uc.cl',nombre:'Canvas UC',universidad:'la UC'},
   fen:{host:'canvas.fen.uchile.cl',nombre:'Canvas FEN',universidad:'la FEN'},
+  // canvas.uandes.cl es solo la portada: el Canvas de la UAndes (y su
+  // "Fuente de calendario") vive en uandes.instructure.com (revisado 2026-12-11).
+  uandes:{host:'uandes.instructure.com',nombre:'Canvas UAndes',universidad:'la U. de los Andes'},
 };
 
 // Siglas de TODOS los ramos UC que hoy se pueden cargar desde una malla.

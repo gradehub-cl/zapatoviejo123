@@ -4,7 +4,7 @@ const SUPABASE_ANON_KEY='sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
 const MAX_BYTES=512*1024,MAX_CUERPO=2000,ESPERA_MS=8000;
 // Lista cerrada: los hosts de CANVAS_ICS_POR_TENANT (src/data/creditos.js).
 export function urlCanvasValida(url){
-  return typeof url==='string'&&/^https:\/\/(?:cursos\.canvas\.uc\.cl|canvas\.fen\.uchile\.cl)\/feeds\/calendars\/user_[A-Za-z0-9]{20,80}\.ics$/.test(url);
+  return typeof url==='string'&&/^https:\/\/(?:cursos\.canvas\.uc\.cl|canvas\.fen\.uchile\.cl|uandes\.instructure\.com)\/feeds\/calendars\/user_[A-Za-z0-9]{20,80}\.ics$/.test(url);
 }
 const respuesta=(body,status,tipo='application/json')=>new Response(tipo==='application/json'?JSON.stringify(body):body,{status,headers:{'Content-Type':tipo,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const error=(mensaje,status)=>respuesta({error:mensaje},status);
