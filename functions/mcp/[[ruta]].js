@@ -17,6 +17,7 @@
 
 import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto, validarCambioClase, validarSemestresAnteriores } from './herramientas.js';
 import motorCompartido from '../../engine.js';
+import { consultarCanvas } from './canvas-lecturas.js';
 import MALLAS from './mallas-datos.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
@@ -1649,7 +1650,7 @@ function despachar(nombre, estado, args) {
   return undefined;
 }
 
-export async function onRequestPost({ request, params }) {
+export async function onRequestPost({ request, params, env = {} }) {
   const token = String((params.ruta && params.ruta[0]) || '');
   if (!tokenValido(token)) return json({ error: 'Not found' }, 404);
 
@@ -1691,7 +1692,10 @@ export async function onRequestPost({ request, params }) {
   }
 
   if (method === 'tools/list') {
-    return respuesta(id, { tools: HERRAMIENTAS.map(comoMcp) });
+    // Las lecturas de Canvas aparecen recién cuando el servidor tiene su llave
+    // (CANVAS_TOKEN_KEY): antes, un agente mandaría a conectar algo que no existe.
+    const canvasActivo = !!(env && env.CANVAS_TOKEN_KEY);
+    return respuesta(id, { tools: HERRAMIENTAS.filter(h => canvasActivo || !h.nombre.startsWith('canvas_')).map(comoMcp) });
   }
 
   if (method === 'tools/call') {
@@ -1705,6 +1709,13 @@ export async function onRequestPost({ request, params }) {
     // revisión de qué puede hacer un agente.
     if (!NOMBRES.includes(nombre)) return error(id, -32601, `Herramienta desconocida: ${nombre}`);
     if (!esObjeto(argumentos)) return error(id, -32602, 'Los argumentos de la herramienta tienen que ser un objeto.');
+
+    // Canvas se lee con el token que la persona conectó para su agente; sin
+    // conexión, la herramienta lo dice. Nunca escribe: para eso, proponer_*.
+    if (nombre.startsWith('canvas_')) {
+      const datos = await consultarCanvas(nombre, argumentos, token, request, env, siglaDeRamo);
+      return respuesta(id, { content: [{ type: 'text', text: JSON.stringify(datos) }], ...(datos.error ? { isError: true } : {}) });
+    }
 
     // La base entrega el estado y el despacho se arma acá. Es a propósito: dar
     // forma a cada herramienta en SQL obligaría a reescribir en plpgsql reglas
