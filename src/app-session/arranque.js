@@ -90,10 +90,22 @@ function bundlesMalos(){
 }
 // Recargar sin vaciar la caché del service worker devuelve la misma copia
 // mezclada o cortada: se borra antes. Una vez por pestaña y versión.
+// Solo un nombre que falta delata un script de otro deploy. Un error de red
+// también es TypeError («Failed to fetch», «Load failed»): vaciar la caché sin
+// conexión dejaría la app sin abrir hasta volver a tener red.
+function pareceVersionMezclada(e){
+  try{if(typeof navigator!=='undefined'&&navigator.onLine===false)return false;}catch(_){}
+  if(!e)return false;
+  if(e.name==='ReferenceError')return true;
+  return e.name==='TypeError'&&/is not a function|is not a constructor/.test(String(e.message||''));
+}
+// Candado propio: el de app.js se suelta apenas app.js llega, antes de
+// afterLogin, y un error que se repite tras recargar volvería a recargar en bucle.
+const REINTENTO_CACHE='gradehub_reintento_cache';
 async function limpiarCacheYRecargar(){
   const version=versionDeLaApp();
-  try{if(sessionStorage.getItem(REINTENTO_APP_JS)===version)return false;
-      sessionStorage.setItem(REINTENTO_APP_JS,version);}catch(e){return false;}
+  try{if(sessionStorage.getItem(REINTENTO_CACHE)===version)return false;
+      sessionStorage.setItem(REINTENTO_CACHE,version);}catch(e){return false;}
   try{if(typeof caches!=='undefined')for(const k of await caches.keys())await caches.delete(k);}catch(e){}
   location.reload();
   return true;
@@ -189,11 +201,11 @@ async function boot(){
       await afterLogin();
       if(esEntradaApple(session.user,entradaApple))mostrarAvisoCuentaApple(session.user,entradaApple);
     }catch(e){
-      // Un TypeError o ReferenceError al abrir suele ser un script de otro
-      // deploy guardado en la caché (errores_app, 2026-12: notaRegistradaRamo,
+      // Un nombre que falta al abrir suele ser un script de otro deploy
+      // guardado en la caché (errores_app, 2026-12: notaRegistradaRamo,
       // PRESETS_UC_POR_CARRERA). Se vacía la caché y se recarga una vez.
       registrarErrorArranque(e,'abrir_app');
-      if(e&&(e.name==='TypeError'||e.name==='ReferenceError')&&await limpiarCacheYRecargar()){recargando=true;return;}
+      if(pareceVersionMezclada(e)&&await limpiarCacheYRecargar()){recargando=true;return;}
       showAppErrorScreen('abrir_app');
     }
   }finally{
