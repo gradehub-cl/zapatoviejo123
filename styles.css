@@ -7742,23 +7742,13 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-f2{--x:2%;--y:440px;--s:96px;--p:-1;--d:21s}
 #landing .lp-f3{--x:46%;--y:600px;--s:96px;--p:.8;--d:14s}
 #landing .lp-f4{--x:89%;--y:680px;--s:88px;--p:1.8;--d:30s}
-/* El logo en 3D: tres marcos (gris, turquesa, morado) apilados, con grosor */
-#landing .lp-logo3d{animation-name:lp-gira-logo}
-@keyframes lp-gira-logo{from{transform:rotateX(-40deg) rotateY(0)}to{transform:rotateX(-40deg) rotateY(360deg)}}
-#landing .lp-capa{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(calc((var(--n) - 1)*var(--s)*.24))}
-#landing .lp-capa:nth-child(1){--c:#a6a8b1}
-#landing .lp-capa:nth-child(2){--c:#2dd4bf}
-#landing .lp-capa:nth-child(3){--c:#a78bfa}
-/* Cada capa es un marco con grosor de verdad: cara de arriba, cara de abajo
-   y paredes por fuera y por dentro, así se ve sólido desde cualquier ángulo. */
-#landing .lp-pz{position:absolute;inset:14%;transform-style:preserve-3d;transform:rotateX(90deg) rotateZ(45deg);--t:calc(var(--s)*.1);--b:calc(var(--s)*.085);--r:22%}
-#landing .lp-pz>i{position:absolute;inset:0;border-radius:var(--r);border:var(--b) solid var(--c)}
-#landing .lp-pz>i:first-child{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 1px rgba(255,255,255,.3)}
-#landing .lp-pz>i.lp-fondo{transform:translateZ(calc(-1*var(--t)));filter:brightness(.55)}
-#landing .lp-pz>b{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(calc(var(--g)*90deg))}
-#landing .lp-pz u,#landing .lp-pz s{position:absolute;height:var(--t);transform-origin:50% 0;transform:rotateX(-90deg);background:color-mix(in srgb,var(--c) 72%,#000)}
-#landing .lp-pz u{top:0;left:6%;right:6%}
-#landing .lp-pz s{top:var(--b);left:calc(var(--b) + 2%);right:calc(var(--b) + 2%);background:color-mix(in srgb,var(--c) 55%,#000)}
+/* El logo en 3D: tres marcos sólidos con bordes redondeados (gris, turquesa,
+   morado). Se dibujó aparte en 3D y aquí va como tira de 30 cuadros: el
+   marco es simétrico, así que un cuarto de vuelta basta para girar sin fin.
+   Contrarresta la inclinación de .lp-forma para mirar siempre de frente. */
+#landing .lp-logo3d{transform-style:flat;inset:-8%;background:url(landing-logo3d.webp) 0 0/3000% 100% no-repeat;animation:lp-logo-giro calc(var(--d)/4) steps(30) infinite;
+ transform:rotateY(calc(var(--lp-fx,0)*-45deg)) rotateX(calc(var(--lp-fy,0)*15deg - var(--lp-fs,0)*120deg))}
+@keyframes lp-logo-giro{to{background-position:calc(var(--s)*-1.16*30) 0}}
 /* La esfera del 7,0: la luz queda quieta y el número gira por su superficie */
 #landing .lp-forma.lp-bola{transform:translate3d(calc(var(--lp-fx,0)*var(--p)*30px),calc(var(--lp-fy,0)*var(--p)*30px - var(--lp-fs,0)*var(--p)*90px),0)}
 #landing .lp-forma.lp-bola{border-radius:50%;box-shadow:0 28px 40px -18px rgba(0,0,0,.45)}

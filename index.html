@@ -142,9 +142,9 @@
  <div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
  <div class="lp-formas" id="lp-formas" aria-hidden="true">
   <div class="lp-forma lp-f1"><div class="lp-cubo"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-  <div class="lp-forma lp-f2"><div class="lp-logo3d"><div class="lp-capa" style="--n:0"><span class="lp-pz"><i></i><i class="lp-fondo"></i><b style="--g:0"><u></u><s></s></b><b style="--g:1"><u></u><s></s></b><b style="--g:2"><u></u><s></s></b><b style="--g:3"><u></u><s></s></b></span></div><div class="lp-capa" style="--n:1"><span class="lp-pz"><i></i><i class="lp-fondo"></i><b style="--g:0"><u></u><s></s></b><b style="--g:1"><u></u><s></s></b><b style="--g:2"><u></u><s></s></b><b style="--g:3"><u></u><s></s></b></span></div><div class="lp-capa" style="--n:2"><span class="lp-pz"><i></i><i class="lp-fondo"></i><b style="--g:0"><u></u><s></s></b><b style="--g:1"><u></u><s></s></b><b style="--g:2"><u></u><s></s></b><b style="--g:3"><u></u><s></s></b></span></div></div></div>
+  <div class="lp-forma lp-f2"><i class="lp-logo3d" aria-hidden="true"></i></div>
   <div class="lp-forma lp-f3 lp-bola"><div class="lp-esfera"><div class="lp-orbita"><div class="lp-giro"><b>7,0</b><b>7,0</b></div></div></div></div>
-  <div class="lp-forma lp-f4"><div class="lp-logo3d"><div class="lp-capa" style="--n:0"><span class="lp-pz"><i></i><i class="lp-fondo"></i><b style="--g:0"><u></u><s></s></b><b style="--g:1"><u></u><s></s></b><b style="--g:2"><u></u><s></s></b><b style="--g:3"><u></u><s></s></b></span></div><div class="lp-capa" style="--n:1"><span class="lp-pz"><i></i><i class="lp-fondo"></i><b style="--g:0"><u></u><s></s></b><b style="--g:1"><u></u><s></s></b><b style="--g:2"><u></u><s></s></b><b style="--g:3"><u></u><s></s></b></span></div><div class="lp-capa" style="--n:2"><span class="lp-pz"><i></i><i class="lp-fondo"></i><b style="--g:0"><u></u><s></s></b><b style="--g:1"><u></u><s></s></b><b style="--g:2"><u></u><s></s></b><b style="--g:3"><u></u><s></s></b></span></div></div></div>
+  <div class="lp-forma lp-f4"><i class="lp-logo3d" aria-hidden="true"></i></div>
  </div>
  <header class="lp-nav"><div class="lp-glass">
   <a class="lp-marca" href="/"><img src="logo.svg?v=__ASSET_VERSION__" alt="" width="28" height="28">GradeHub</a>
@@ -977,11 +977,23 @@ if(album){
     anim(pulgar,[{opacity:1,transform:'none'},{opacity:1,transform:'translate(-10px,-10px) rotate(-6deg)',offset:.25},{opacity:0,transform:'translateY('+alto+'px) rotate(-10deg)'}],{duration:640,easing:'cubic-bezier(.5,0,.75,0)'});
     await anim(mano,sube,{duration:640,easing:'cubic-bezier(.5,0,.75,0)'}).finished;
   }
-  otro.addEventListener('click',async()=>{if(reduce||!orden.length||!tacho||!mano||!pulgar){abrir(false);return;}
+  /* Versión 3D (WebGL): se descarga sola cuando el Wrapped se acerca, nunca
+     al abrir la página. Si no hay WebGL o falla, queda la versión de arriba. */
+  let e3=null;
+  const cargar3d=()=>{if(e3||reduce)return e3;
+    const ok=(()=>{try{return !!document.createElement('canvas').getContext('webgl2');}catch(e){return false;}})();
+    e3=ok?import('./landing-3d.js').then(m=>m.crear({album,sobre})).catch(()=>null):Promise.resolve(null);return e3;};
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();cargar3d();}},{rootMargin:'600px 0px'});io.observe(album);}
+  otro.addEventListener('click',async()=>{if(reduce||!orden.length){abrir(false);return;}
     otro.disabled=true;otro.hidden=true;
-    try{await botar();}catch(e){}
-    sobre.style.opacity='0';abrir(false);ponerCorte(0);
-    try{await traer();}catch(e){}
+    const g=await Promise.race([cargar3d()||Promise.resolve(null),esperar(1500).then(()=>null)]);
+    if(g){try{await g.botar(orden.slice().reverse());}catch(e){}
+      sobre.style.opacity='0';abrir(false);ponerCorte(0);
+      try{await g.traer();}catch(e){sobre.style.opacity='';}}
+    else if(tacho&&mano&&pulgar){try{await botar();}catch(e){}
+      sobre.style.opacity='0';abrir(false);ponerCorte(0);
+      try{await traer();}catch(e){}}
+    else abrir(false);
     otro.disabled=false;});
   sobre.addEventListener('pointermove',e=>{const r=sobre.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     sobre.style.setProperty('--sx',(x*100).toFixed(0)+'%');sobre.style.setProperty('--sy',(y*100).toFixed(0)+'%');
