@@ -7742,13 +7742,20 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-f2{--x:2%;--y:440px;--s:96px;--p:-1;--d:21s}
 #landing .lp-f3{--x:46%;--y:600px;--s:96px;--p:.8;--d:14s}
 #landing .lp-f4{--x:89%;--y:680px;--s:88px;--p:1.8;--d:30s}
-/* El logo en 3D: tres marcos sólidos con bordes redondeados (gris, turquesa,
-   morado). Se dibujó aparte en 3D y aquí va como tira de 30 cuadros: el
-   marco es simétrico, así que un cuarto de vuelta basta para girar sin fin.
-   Contrarresta la inclinación de .lp-forma para mirar siempre de frente. */
-#landing .lp-logo3d{transform-style:flat;inset:-8%;background:url(landing-logo3d.webp) 0 0/3000% 100% no-repeat;animation:lp-logo-giro calc(var(--d)/4) steps(30) infinite;
- transform:rotateY(calc(var(--lp-fx,0)*-45deg)) rotateX(calc(var(--lp-fy,0)*15deg - var(--lp-fs,0)*120deg))}
-@keyframes lp-logo-giro{to{background-position:calc(var(--s)*-1.16*30) 0}}
+/* El logo en 3D: tres placas de vidrio redondeadas (gris, turquesa, morado)
+   apiladas, con el mismo vidrio, luz y giro que el cubo. Cada placa tiene
+   tapa, base y cuatro paredes, así se ve sólida desde cualquier ángulo. */
+#landing .lp-capa{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(calc((var(--n) - 1)*var(--s)*.22))}
+#landing .lp-capa:nth-child(1){--c:166,168,177}
+#landing .lp-capa:nth-child(2){--c:45,212,191}
+#landing .lp-capa:nth-child(3){--c:167,139,250}
+#landing .lp-pz{position:absolute;inset:16%;transform-style:preserve-3d;transform:rotateX(90deg) rotateZ(45deg);--t:calc(var(--s)*.1)}
+#landing .lp-pz>i{position:absolute;inset:0;border-radius:24%;transform:translateZ(calc(var(--t)/2));border:1px solid rgba(255,255,255,.75);
+ background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(255,255,255,.22) 31%,rgba(var(--c),.5) 34% 52%,rgba(255,255,255,.4) 53%,rgba(var(--c),.42) 56%);box-shadow:inset 0 0 18px rgba(255,255,255,.4),0 0 14px rgba(var(--c),.35)}
+#landing .lp-pz>i.lp-fondo{transform:translateZ(calc(var(--t)/-2))}
+#landing .lp-pz>b{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(calc(var(--g)*90deg))}
+#landing .lp-pz u{position:absolute;left:12%;right:12%;top:0;height:var(--t);transform-origin:50% 0;transform:translateZ(calc(var(--t)/2)) rotateX(-90deg);
+ border-radius:calc(var(--t)/2);border:1px solid rgba(255,255,255,.6);background:rgba(var(--c),.45);box-shadow:inset 0 0 10px rgba(255,255,255,.35)}
 /* La esfera del 7,0: la luz queda quieta y el número gira por su superficie */
 #landing .lp-forma.lp-bola{transform:translate3d(calc(var(--lp-fx,0)*var(--p)*30px),calc(var(--lp-fy,0)*var(--p)*30px - var(--lp-fs,0)*var(--p)*90px),0)}
 #landing .lp-forma.lp-bola{border-radius:50%;box-shadow:0 28px 40px -18px rgba(0,0,0,.45)}
@@ -8176,6 +8183,8 @@ html.landing,html.landing body{overflow:hidden}
 /* Basurero y mano de «Abrir otro sobre» (los mueve el JS) */
 #landing .lp-tacho{position:absolute;right:4%;bottom:34px;z-index:32;width:clamp(72px,9vw,92px);pointer-events:none;opacity:0;filter:drop-shadow(0 14px 16px rgba(0,0,0,.3))}
 #landing .lp-tacho svg,#landing .lp-mano svg{display:block;width:100%;height:auto;overflow:visible}
+/* mientras la mano 3D trae el sobre, el sobre sigue a la mano sin retraso */
+#landing .lp-3d-trae .lp-sobre,#landing .lp-3d-trae .lp-sobre *{transition:none}
 #landing .lp-mano{position:absolute;z-index:40;pointer-events:none;opacity:0;filter:drop-shadow(0 18px 18px rgba(0,0,0,.28))}
 #landing .lp-mano.lp-mano-atras{z-index:5}
 #landing .lp-lleno{opacity:0;transition:opacity 300ms var(--ease-out)}
