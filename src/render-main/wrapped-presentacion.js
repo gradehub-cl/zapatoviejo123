@@ -49,6 +49,10 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   if(muestra&&d.mejor&&d.mejor.valor>=4)s.push({tipo:'goma',prep:{texto:'Hay una nota bajo el grafito.',sub:'Pasa la goma para verla.',obj:'goma'},
     titulo:`Tu ${hojaMarca('mejor nota')}`,musica:'revela',cifra:fmt(d.mejor.valor),nota:`<b>${esc(d.mejor.ramo)}</b><br>${esc(d.mejor.evaluacion)}`,
     compartible:['Mi mejor nota',fmt(d.mejor.valor),'del semestre']});
+  // Los conteos de la propia hoja, en casillas (Lucas, 2026-12-11: «salen
+  // pocos datos»). No compara con nadie, así que sale también en un semestre difícil.
+  if(app&&muestra&&d.numeros)s.push({tipo:'numeros',musica:'revela',k:periodo,titulo:`Tu semestre en ${hojaMarca('números')}`,
+    viz:libretaWrapped(d.numeros.map(x=>({cifra:x.cifra?cifraWrapped(x.cifra,0):null,palabra:x.palabra?esc(x.palabra):null,texto:esc(x.texto)})))});
   if(dificil&&muestra){
     // Lo bueno primero, con cifras de su propia hoja (Lucas, 2026-11-23).
     const buenas=[`Anotaste <b>${d.nNotas}</b> notas. No te escondiste de ninguna.`];
@@ -63,8 +67,15 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   if(app&&muestra&&d.laminas.length>1){
     const estrella=d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?d.estrella.r:null;
     s.push({tipo:'laminas',musica:'revela',k:periodo,titulo:'Tus ramos vienen en un sobre.',laminas:d.laminas.map(l=>({nombre:esc(l.r.nombre),color:l.r.color,
-      nota:fmtPromedio(l.avg),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmt(l.mejor.valor),nombre:esc(l.mejor.nombre)}}))});
+      nota:fmtPromedio(l.avg),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmt(l.mejor.valor),nombre:esc(l.mejor.nombre)},
+      serie:(l.serie||[]).map(n=>({valor:n.valor,texto:fmt(n.valor),nombre:esc(n.nombre)})),siete:!!l.siete,
+      remontada:!!(d.remontada&&d.remontada.r===l.r),creditos:Number(l.r.creditos)>0?Number(l.r.creditos):null}))});
   }
+  // La tabla de los ramos, de mayor a menor: arriba el estrella y abajo el que
+  // más costó. Solo si el semestre salió bien: no se ordena un ramo reprobado.
+  if(app&&muestra&&!dificil&&d.ranking.length>=3)s.push({tipo:'tabla',musica:'revela',k:'La tabla del semestre',
+    titulo:`Arriba, ${hojaMarca(esc(d.ranking[0].nombre))}.`,viz:tablaWrapped(d.ranking),
+    sub:`Y el que más te costó: <b>${esc(d.ranking[d.ranking.length-1].nombre)}</b>.${d.aprobando===d.nRamos?' Igual lo sacaste adelante.':''}`});
   const curso=comp?.curso,uni=comp?.uni;
   if(muestra&&!dificil){
     const porCurso=posicionWrappedValida(curso)&&curso.mejorQue>=50;
@@ -231,7 +242,9 @@ function avanceWrapped(estado){
 // sin la fecha de apertura, sin el servidor y sin medir. Ninguna nota real.
 function ramosVistaPreviaWrapped(){
   const n=(id,valor,fecha)=>({id,nombre:id,valor,fecha});
-  const r=(id,nombre,notas)=>({id:'vista-'+id,nombre,creditos:10,color:'#000',gates:[],categorias:[{id:'vista-'+id+'c',nombre:'Evaluaciones',peso:100,notas}]});
+  // Colores como los de la paleta de ramos, para ver las láminas como quedan.
+  const colores={a:'#5B7CFA',b:'#F5A524',c:'#B06AE0',d:'#2FB5A6'};
+  const r=(id,nombre,notas)=>({id:'vista-'+id,nombre,creditos:10,color:colores[id],gates:[],categorias:[{id:'vista-'+id+'c',nombre:'Evaluaciones',peso:100,notas}]});
   return [
     // Con sección, para que la vista previa muestre la invitación a calificar.
     {...r('a','Cálculo II',[n('I1',3.2,'2026-08-20'),n('I2',3.6,'2026-09-15'),n('I3',7.0,'2026-10-20'),n('Examen',5.8,'2026-11-25')]),seccion:1},
@@ -482,7 +495,7 @@ function pintarRevelacionWrapped(){
   if(s.tipo==='laminas'){
     caja.innerHTML=s.abierto?p('wrapped-k',`${s.laminas.length} láminas · ${s.k}`)+p('wrapped-titulo','Tus ramos del semestre')
       +`<div class="wrapped-viz" style="--d:${d++}">${laminasWrapped(s.laminas)}</div>`+p('wrapped-ayuda','Toca una lámina para darla vuelta. Hacia el lado están las demás.')
-      :p('wrapped-titulo',s.titulo)+`<div class="wrapped-viz" style="--d:${d++}">${sobreWrapped(s.laminas.length,s.k)}</div>`+p('wrapped-ayuda','Rasga el borde hacia la derecha, o tócalo.');
+      :p('wrapped-titulo',s.titulo)+`<div class="wrapped-viz" style="--d:${d++}">${sobreWrapped(s.laminas.length,s.k,s.laminas.map(l=>l.color))}</div>`+p('wrapped-ayuda','Rasga el borde hacia la derecha, o tócalo.');
     if(!s.abierto)armarSobreWrapped(caja.querySelector('.hoja-sobre'));
     programarWrapped();
     return;
@@ -519,9 +532,9 @@ function pintarRevelacionWrapped(){
     +p('wrapped-titulo',s.titulo)
     +(s.antes||!s.titulo?'':grande)
     // En el ánimo, primero lo bueno y después la frase que lo cierra.
-    +(s.tipo==='animo'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
+    +(s.tipo==='animo'||s.tipo==='tabla'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
     +p('wrapped-sub',s.sub)
-    +(s.viz&&!vizArriba&&s.tipo!=='animo'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
+    +(s.viz&&!vizArriba&&s.tipo!=='animo'&&s.tipo!=='tabla'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
     +(s.nota?`<div style="--d:${d++}">${hojaPostit(s.nota,i%2?3:-3)}</div>`:'')
     +(s.accion?`<button class="wrapped-accion" type="button" data-ramo="${esc(s.accion.ramo)}" style="--d:${d++}">${esc(s.accion.texto)}</button>`:'');
   // El post-it y el cuaderno son una hoja encima de la cuadrícula: todo el
