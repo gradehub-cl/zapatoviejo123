@@ -8015,10 +8015,10 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sseg button{min-height:44px;padding:0 14px;border:0;background:none;font:inherit;font-size:15px;color:var(--lp-ink2);cursor:pointer;position:relative}
 #landing .lp-sseg button[aria-pressed=true]{color:var(--lp-ink);font-weight:700}
 #landing .lp-sseg button[aria-pressed=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:6px;height:2px;border-radius:1px;background:currentColor}
-#landing .lp-speso{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin-top:6px;padding:12px 14px;border-radius:12px;background:var(--lp-line)}
-#landing .lp-speso b{font-size:28px;font-weight:650;letter-spacing:-.02em}
+#landing .lp-speso{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:6px;margin-top:18px;padding:20px;border-radius:8px;background:var(--lp-line)}
+#landing .lp-speso b{font-size:32px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
 #landing .lp-speso small{font-size:12px;color:var(--lp-ink3)}
-#landing .lp-speso small:last-child{grid-column:1/-1}
+
 #landing .lp-sbarra{grid-column:1/-1;height:6px;border-radius:3px;background:var(--lp-line);overflow:hidden}
 #landing .lp-sbarra i{display:block;height:100%;background:var(--lp-ok);border-radius:inherit;transform-origin:left;transform:scaleX(calc(var(--p)*var(--lp-llena,0)));transition:transform 1000ms var(--ease-out) 300ms}
 #landing .lp-ve .lp-sbarra,#landing .lp-ve .lp-smv,#landing .lp-ve .lp-shbar,#landing .lp-ve .lp-smed,#landing .lp-ve .lp-scomp{--lp-llena:1}
@@ -8187,6 +8187,18 @@ html.landing,html.landing body{overflow:hidden}
 @keyframes lp-cae{0%{transform:translateY(-7px) rotate(-10deg);opacity:1}18%{transform:translate(8%,-60%) rotate(-16deg);opacity:1}100%{transform:translate(45%,420%) rotate(80deg);opacity:0}}
 #landing .lp-cortado::after{animation:lp-destello 700ms var(--ease-out) both}
 #landing .lp-sobre{touch-action:pan-y}
+
+/* Peso evaluado: igual que en la app, el contorno de la tarjeta se llena
+   con el avance y una punta con halo marca dónde va. */
+#landing .lp-scont{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#landing .lp-scont rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:8px;fill:none;stroke-width:3}
+#landing .lp-scont-pista{stroke:color-mix(in srgb,var(--lp-ok) 22%,var(--lp-line))}
+#landing .lp-scont-relleno{stroke:var(--lp-ok);stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:calc(100 - var(--p)*var(--lp-llena,0));transition:stroke-dashoffset 1000ms var(--ease-standard) 300ms}
+#landing .lp-scont-punta,#landing .lp-scont-halo{stroke:var(--lp-ok);stroke-linecap:round;stroke-dasharray:0 100;stroke-dashoffset:calc(-1*var(--p)*var(--lp-llena,0));transition:stroke-dashoffset 1000ms var(--ease-standard) 300ms}
+#landing .lp-scont .lp-scont-punta{stroke-width:7}
+#landing .lp-scont .lp-scont-halo{stroke-width:12;opacity:.2}
+#landing .lp-ve .lp-speso{--lp-llena:1}
+@media (prefers-reduced-motion:reduce){#landing .lp-scont-relleno,#landing .lp-scont-punta,#landing .lp-scont-halo{transition:none}}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
