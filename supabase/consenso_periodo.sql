@@ -7,6 +7,16 @@ returns text language sql immutable set search_path='' as $$
  then (extract(year from p_fecha at time zone 'America/Santiago')::int-1)::text||'-2'
  else extract(year from p_fecha at time zone 'America/Santiago')::int::text||case when extract(month from p_fecha at time zone 'America/Santiago')<=7 then '-1' else '-2' end end;
 $$;
+-- Universidad y onboarding en columnas propias (2026-12-11): leerlos de
+-- `data` descomprime el JSON completo de cada cuenta que reportó (~14 KB), y
+-- catalog_consensus_periodo era el mayor gasto de la base. Se calculan solas
+-- desde `data` al escribir; `data` sigue siendo la fuente.
+alter table public.user_ramos
+  add column if not exists dato_tenant text
+  generated always as (data->>'tenant') stored;
+alter table public.user_ramos
+  add column if not exists dato_onboarding_done boolean
+  generated always as ((data->>'onboardingDone')='true') stored;
 alter table public.catalog_reports add column if not exists periodo text;
 alter table public.catalog_reports add column if not exists origen text not null default 'automatico';
 update public.catalog_reports set periodo=public.periodo_catalogo(created_at) where periodo is null;
@@ -482,15 +492,14 @@ $$;
 create or replace function public.catalog_consensus_periodo(p_tenant text,p_periodo text,p_seccion integer default null)
 returns table(ramo text,ramo_key text,estructura jsonb,huella text,respaldos integer,periodo text,seccion integer)
 language sql stable security definer set search_path=public as $$
- -- Mismo resultado que antes, con menos trabajo (2026-11-26). Saber si una
- -- cuenta terminó el onboarding y de qué universidad es obliga a descomprimir
- -- su JSON completo: se hace una vez por cuenta que reportó, no una por
- -- reporte. El registro de pautas del período se lee una vez, no por reporte.
- -- La subconsulta escalar es a propósito: con un join el planificador prefiere
- -- recorrer user_ramos entero y abre el JSON de todas las cuentas.
+ -- Mismo resultado que antes, con menos trabajo (2026-11-26). Si una cuenta
+ -- terminó el onboarding y de qué universidad es se lee de columnas propias,
+ -- sin descomprimir su JSON (2026-12-11). El registro de pautas del período se
+ -- lee una vez, no por reporte. La subconsulta escalar es a propósito: con un
+ -- join el planificador prefiere recorrer user_ramos entero.
  with usuarios as materialized (
  select r.user_id from (select distinct cr.user_id from public.catalog_reports cr where cr.tenant=p_tenant and cr.periodo=p_periodo) r
- where (select u.data->>'onboardingDone'='true' and u.data->>'tenant'=p_tenant from public.user_ramos u where u.user_id=r.user_id)
+ where (select u.dato_onboarding_done and u.dato_tenant=p_tenant from public.user_ramos u where u.user_id=r.user_id)
  ), registro as materialized (
  select p.clave,p.nombre_norm from public.pautas_catalogo_registro p where p.tenant=p_tenant and p.periodo in ('',p_periodo)
  ), vigentes as (
