@@ -62,7 +62,9 @@ function modeloNotasSombra(r,fijas=new Map()){
   if(cats.some(c=>!c.id||c.optativa||!c.directNota||(!(c.slots>1)&&(c.notas||[]).length>1)))return null;
   if(cats.some(c=>c.slots>1&&(c.notas||[]).some((n,i,ns)=>!Number.isInteger(n.slot)||n.slot<0||n.slot>=c.slots||ns.some((o,j)=>j<i&&o.slot===n.slot))))return null;
   const gates=r.gates||[];
-  if(!gates.length&&reglas.examenFinal)return null; // mínimo institucional implícito: fuera de fase 1
+  // Mínimo institucional implícito (UDD, UAndes): fuera de fase 1, solo en los
+  // ramos donde el reglamento de verdad agrega una regla.
+  if(!gates.length&&reglas.examenFinal&&calculoRamo.compuertasEfectivas(r).length>gates.length)return null;
   if(gates.some(g=>g.type!=='min_grade_required'||!Number.isFinite(g.min)||g.min>maximo||!cats.some(c=>c.id===g.catId&&!(c.slots>1))))return null;
   const pendientes=[];
   for(const c of cats){

@@ -94,7 +94,7 @@ function opcionPautaSugerida(fila,r){
   // Una compuerta explícita reemplazaría el mínimo institucional que hoy se
   // infiere para un único examen. Esa combinación no se ofrece como sugerencia.
   const norma=gh_reglasNota(r.origen?.tenant||S.tenant).examenFinal;
-  if(norma&&estructura.some(e=>e.min!==undefined)&&estructura.filter(e=>norma.nombres.includes(normName(e.nombre))).length===1)return null;
+  if(norma&&norma.sobre!=='presentacion'&&estructura.some(e=>e.min!==undefined)&&estructura.filter(e=>norma.nombres.includes(normName(e.nombre))).length===1)return null;
   return {huella:fila.huella,respaldos:fila.respaldos,estructura:ordenarEstructuraConsenso(estructura)};
 }
 // En un ramo no coordinado el consenso no se aplica solo (coordinacion-ramo.js)
