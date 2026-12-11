@@ -7667,7 +7667,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-mlink[aria-expanded=true]{color:var(--lp-ink);background:var(--lp-glass2)}
 #landing .lp-mlink[aria-expanded=true] svg{transform:rotate(180deg)}
 #landing .lp-sub{position:relative}
-#landing .lp-sublista{position:absolute;top:calc(100% + 10px);left:50%;width:340px;margin-left:-170px;padding:8px;display:none;flex-direction:column;gap:2px;border-radius:20px;--lp-glass:var(--lp-panel);box-shadow:0 24px 60px -20px var(--lp-sombra)}
+#landing .lp-sublista{position:absolute;top:calc(100% + 10px);left:50%;width:360px;margin-left:-180px;padding:8px;display:none;flex-direction:column;gap:2px;border-radius:20px;--lp-glass:var(--lp-panel);box-shadow:0 24px 60px -20px var(--lp-sombra)}
 #landing .lp-sub.lp-abierto .lp-sublista{display:flex;animation:lp-baja var(--motion-base) var(--ease-out)}
 @keyframes lp-baja{from{opacity:0;transform:translateY(-6px)}}
 #landing .lp-sublista button,#landing .lp-menu>button.lp-mlink{text-align:left}
