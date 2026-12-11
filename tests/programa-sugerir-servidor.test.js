@@ -80,6 +80,10 @@ function escenario(opciones={}){
   assert.match(valida.reglas.at(-1).texto,/^Fórmula del programa: NF = 0,3·C \+ 0,7·E$/);
   assert.equal(validarSugerencia({...salida,secciones:[1]},archivo,false).importable,false);
   assert.equal(validarSugerencia({...salida,periodo:'2027-1'},archivo,true).importable,false);
+  // Un programa que no imprime sigla, período ni secciones no queda en duda:
+  // el Admin ya confirmó el alcance. Solo una contradicción lo frena.
+  assert.equal(validarSugerencia({...salida,sigla:'',periodo:'',secciones:[]},archivo,false).importable,true);
+  assert.equal(validarSugerencia({...salida,sigla:'OTR200'},archivo,true).importable,false);
   const sinPagina=validarSugerencia({...salida,evaluaciones:[{nombre:'Solo un control',grupo:'',cantidad:1,peso_cada_una:50,pagina:0}]},archivo,true);
   assert.equal(sinPagina.importable,false);assert.equal(sinPagina.revisar,true);
   assert.equal(validarSugerencia({...salida,evaluaciones:[{nombre:'Control',grupo:'',cantidad:1,peso_cada_una:60,pagina:1},{nombre:'Cóntról',grupo:'',cantidad:1,peso_cada_una:40,pagina:2}]},archivo,true).importable,false);

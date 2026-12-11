@@ -86,9 +86,14 @@ export function validarSugerencia(salida,archivo,coordinado){
   const formula=limpiarTexto(salida.formula_literal,220);
   if(formula)reglas.push({texto:'Fórmula del programa: '+formula,pagina:reglas[0]?.pagina||evaluaciones[0]?.pagina||1,tipo:'formula'});
   if(filasMalas||reglasMalas)dudas.push('Algunas ponderaciones o reglas quedaron sin una página válida o exceden el formato del editor.');
-  const coincideSigla=limpiarTexto(salida.sigla,40).toUpperCase().replace(/[\s-]/g,'').includes(archivo.sigla.replace(/[\s-]/g,''));
-  const coincidePeriodo=limpiarTexto(salida.periodo,30)===archivo.periodo;
-  if(!coincideSigla||!coincidePeriodo||(!coordinado&&!salida.secciones.includes(archivo.seccion)))
+  // Muchos programas no imprimen el período ni las secciones, y la instrucción
+  // pide dejarlos vacíos: el Admin ya confirmó el alcance. Solo un dato que
+  // contradice el envío deja la lectura en duda.
+  const siglaLeida=limpiarTexto(salida.sigla,40).toUpperCase().replace(/[\s-]/g,''),periodoLeido=limpiarTexto(salida.periodo,30);
+  const contradiceSigla=siglaLeida!==''&&!siglaLeida.includes(archivo.sigla.replace(/[\s-]/g,''));
+  const contradicePeriodo=periodoLeido!==''&&periodoLeido!==archivo.periodo;
+  const contradiceSeccion=!coordinado&&salida.secciones.length>0&&!salida.secciones.includes(archivo.seccion);
+  if(contradiceSigla||contradicePeriodo||contradiceSeccion)
     dudas.push('Comprueba la sigla, el período y la sección del programa.');
   const suma=evaluaciones.reduce((n,e)=>n+e.peso,0);
   const sumaMal=!evaluaciones.length||Math.abs(suma-100)>0.05;
