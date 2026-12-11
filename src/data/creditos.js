@@ -415,6 +415,13 @@ const CANVAS_ICS_POR_TENANT={
   uc:{host:'cursos.canvas.uc.cl',nombre:'Canvas UC',universidad:'la UC'},
   fen:{host:'canvas.fen.uchile.cl',nombre:'Canvas FEN',universidad:'la FEN'},
 };
+// Canvas que tu agente puede leer (#1063, 2026-12-10). La lista que manda es
+// HOSTS_CANVAS de functions/canvas-conexion.js y el SQL; esto es solo el nombre.
+const CANVAS_AGENTE_POR_TENANT={
+  uc:{nombre:'Canvas UC'},
+  uandes:{nombre:'Canvas de la UAndes'},
+  udd:{nombre:'Canvas de la UDD'},
+};
 
 // Siglas de TODOS los ramos UC que hoy se pueden cargar desde una malla.
 //
