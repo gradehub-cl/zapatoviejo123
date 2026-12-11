@@ -892,6 +892,12 @@ function pasar(dir){
   g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*W;
     const i=Math.max(0,Math.min(MESES.length-1,Math.round((vx-x0)/(x1-x0)*(MESES.length-1))));g.classList.add('lp-scrub');mostrar(i,i===MESES.length-1);});
   g.addEventListener('pointerleave',()=>{g.classList.remove('lp-scrub');mostrar(MESES.length-1,true);});
+  /* Al aparecer, el cursor recorre los meses junto con la línea y la cifra
+     va cambiando mes a mes hasta hoy. */
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();let i=0;mostrar(0,false);
+      const paso=()=>{if(g.classList.contains('lp-scrub'))return;i++;mostrar(i,i===MESES.length-1);if(i<MESES.length-1)setTimeout(paso,340);};setTimeout(paso,640);},{threshold:.5});
+    io.observe(g);}
 }}
 /* Sobres: cada vez sale una edición distinta */
 const EDICIONES=[['','Edición Plata'],['lp-sb-oro','Edición Oro'],['lp-sb-noche','Edición Noche'],['lp-sb-holo','Edición Holo'],['lp-sb-turq','Edición Turquesa'],['lp-sb-neon','Edición Neón']];
