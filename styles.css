@@ -7692,6 +7692,13 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-marca img{width:28px;height:28px}
 #landing .lp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;background:var(--lp-cta);color:var(--lp-cta-ink);box-shadow:0 10px 30px -12px var(--lp-cta),inset 0 1px 0 rgba(255,255,255,.35);transition:transform var(--motion-press) var(--ease-standard),filter var(--motion-fast) var(--ease-standard)}
 #landing .lp-btn:active{transform:scale(.97)}
+#landing .lp-btn{position:relative}
+/* Igual que «Iniciar sesión» de la web: al pasar el cursor se ilumina y dos
+   puntos de luz recorren el contorno. armarLaser() mide el botón. */
+#landing .lp-laser{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0;transition:opacity var(--motion-base) var(--ease-out);filter:blur(.5px) drop-shadow(0 0 4px var(--lp-cta))}
+#landing .lp-laser rect{fill:none;stroke-linecap:round;stroke-dasharray:var(--laser-trazo) var(--laser-hueco);stroke-dashoffset:var(--laser-inicio);animation:lp-laser 9s linear infinite}
+@keyframes lp-laser{to{stroke-dashoffset:var(--laser-vuelta)}}
+@keyframes lp-listo{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--lp-cta),transparent 45%),0 0 0 0 color-mix(in srgb,var(--lp-cta),transparent 100%)}to{box-shadow:0 0 0 12px color-mix(in srgb,var(--lp-cta),transparent 100%),0 0 22px 2px color-mix(in srgb,var(--lp-cta),transparent 50%)}}
 #landing .lp-btn-xl{min-height:60px;font-size:19px;padding:0 34px;width:100%;max-width:420px}
 #landing .lp-btn-sec{background:var(--lp-glass2);color:var(--lp-ink);box-shadow:none;border:1px solid var(--lp-edge)}
 #landing :focus-visible{outline:3px solid var(--lp-violet);outline-offset:3px}
@@ -8132,13 +8139,14 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sube.lp-vis{opacity:1;transform:none}
 @media (hover:hover){
 #landing .lp-mlink:hover,#landing .lp-sublista button:hover{background:var(--lp-glass2);color:var(--lp-ink)}
-#landing .lp-btn:hover{filter:brightness(1.07)}
+#landing .lp-btn:hover{filter:brightness(1.07);box-shadow:0 0 0 12px color-mix(in srgb,var(--lp-cta),transparent 100%),0 0 22px 2px color-mix(in srgb,var(--lp-cta),transparent 50%);animation:lp-listo 900ms var(--ease-out)}
+ #landing .lp-btn:hover>.lp-laser{opacity:1}
 #landing .lp-tarj:hover::after{opacity:1}
 #landing .lp-tarj:hover .lp-cons i{background:var(--lp-violet);color:#fff}
 #landing .lp-tarj:hover .lp-cons i:nth-child(2){transition-delay:150ms}
 #landing .lp-tarj:hover .lp-cons i:nth-child(3){transition-delay:300ms}
 }
-@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-plinea i::before,#landing .lp-pvivo::before,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea,#landing .lp-plinea i{transition:none}html.landing #landing{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-btn,#landing .lp-laser rect,#landing .lp-plinea i::before,#landing .lp-pvivo::before,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea,#landing .lp-plinea i{transition:none}html.landing #landing{scroll-behavior:auto}}
 @media (max-width:899px){#landing .lp-cara{padding:8px}#landing .lp-cfila{font-size:8px;gap:4px}#landing .lp-rareza{padding:1px 5px}#landing .lp-cmarca span+span{display:none}#landing .lp-cetq{font-size:9px}}
 #landing .lp-abierto.lp-vuela .lp-cromo{transform:translate(calc(var(--vx)*70vw),-120vh) rotate(calc(var(--vx)*160deg + 30deg));opacity:0;transition:transform 760ms var(--ease-viaje),opacity 700ms var(--ease-out);transition-delay:calc(var(--i)*50ms)}
 #landing .lp-sobre.lp-llega{animation:lp-llega 640ms var(--ease-out) both}
