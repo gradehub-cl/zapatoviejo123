@@ -388,7 +388,7 @@
 
   <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
        también el --lp-pct de «Entrado» (lo que ha entrado ÷ lo puesto). -->
-  <section class="lp-band lp-zd lp-sube lp-cuentas" id="lp-s-cuentas">
+  <section class="lp-band lp-centro lp-sube lp-cuentas" id="lp-s-cuentas">
    <h2>Gratis para estudiantes. De verdad.</h2>
    <p class="lp-lead">No te cobramos nada. Así van hoy las cuentas de GradeHub.</p>
    <div class="lp-libro lp-glass">
@@ -823,11 +823,12 @@ function nuevoSobre(){let n;do{n=Math.floor(Math.random()*EDICIONES.length);}whi
   const ed=sobre.querySelector('.lp-ed');if(ed)ed.textContent=EDICIONES[n][1]+' · 2026-2';
   sobre.setAttribute('aria-label','Rasgar el sobre de ejemplo, '+EDICIONES[n][1]+': trae 5 láminas al azar');}
 function abrir(si){
-  if(si){repartir();void cajaCromos.offsetWidth;}
+  if(si&&!reduce&&!album.classList.contains('lp-rasgando')){album.classList.add('lp-rasgando');sobre.disabled=true;setTimeout(()=>{sobre.disabled=false;abrir(true);},280);return;}
+  if(si){repartir();void cajaCromos.offsetWidth;}else album.classList.remove('lp-rasgando');
   album.classList.toggle('lp-abierto',si);album.classList.remove('lp-listo');
   cajaCromos.setAttribute('aria-hidden',String(!si));
-  otro.hidden=!si;if(ctl)ctl.hidden=!si;
-  if(si){setTimeout(()=>{album.classList.add('lp-listo');const b=document.getElementById('lp-msig');if(b)b.focus({preventScroll:true});},reduce?0:1300);try{if(typeof track==='function')track('landing_wrapped');}catch(e){}}
+  if(!si){otro.hidden=true;if(ctl)ctl.hidden=true;}
+  if(si){setTimeout(()=>{album.classList.add('lp-listo');otro.hidden=false;if(ctl)ctl.hidden=false;const b=document.getElementById('lp-msig');if(b)b.focus({preventScroll:true});},reduce?0:1500);try{if(typeof track==='function')track('landing_wrapped');}catch(e){}}
   else{nuevoSobre();sobre.focus({preventScroll:true});album.classList.remove('lp-hay-legend','lp-hay-prisma');if(avisoR)avisoR.textContent='';orden=[];setTimeout(()=>{if(!album.classList.contains('lp-abierto'))cajaCromos.innerHTML='';},reduce?0:700);}
 }
 if(album){
