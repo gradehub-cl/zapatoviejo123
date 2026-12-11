@@ -3343,7 +3343,15 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
    en todo el Wrapped (Lucas, 2026-11-17): papel en claro, pizarrón en oscuro;
    el color cambia solo en resaltador, post-its y cinta. Fuente del sistema.
    La dirección anterior (luces, tinta y vidrio) está en docs/wrapped/. */
-.wrapped{--papel:#F3EFE4;--grafito:#1D1D1F;--acento:#F2F23A;--sello:#2F45C4;--sup:var(--papel);--tinta:var(--grafito);--tinta-2:#4A4740;--cuad:#D9D3C3;--linea:#B9B2A0;position:fixed;inset:0;z-index:400;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;font-family:var(--font-ui);background-color:#F3EFE4;background-color:var(--sup);background-image:linear-gradient(var(--cuad) 1px,transparent 1px),linear-gradient(90deg,var(--cuad) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;color:var(--tinta);padding:calc(env(safe-area-inset-top,0px) + 6px) calc(env(safe-area-inset-right,0px) + 24px) calc(env(safe-area-inset-bottom,0px) + 16px) calc(env(safe-area-inset-left,0px) + 24px);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:contain;animation:wrappedAbrir var(--motion-screen) var(--ease-out) backwards;}
+.wrapped{--papel:#F3EFE4;--grafito:#1D1D1F;--acento:#F2F23A;--sello:#2F45C4;--sup:var(--papel);--tinta:var(--grafito);--tinta-2:#4A4740;--cuad:#D9D3C3;--linea:#B9B2A0;position:fixed;inset:0;z-index:400;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;font-family:var(--font-ui);background-color:#F3EFE4;background-color:var(--sup);background-image:linear-gradient(var(--cuad) 1px,transparent 1px),linear-gradient(90deg,var(--cuad) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;color:var(--tinta);padding:calc(env(safe-area-inset-top,0px) + 6px) calc(env(safe-area-inset-right,0px) + 24px) calc(env(safe-area-inset-bottom,0px) + 16px) calc(env(safe-area-inset-left,0px) + 24px);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:contain;animation:wrappedAbrir 600ms var(--resorte) backwards;}
+/* El resorte del Wrapped: llega, se pasa un 4 % y se asienta, como algo con
+   peso que se suelta (HIG, Motion: movimiento realista). Donde el navegador no
+   entiende linear(), queda la curva de siempre. */
+.wrapped{--resorte:var(--ease-out);}
+@supports (transition-timing-function:linear(0,1)){.wrapped{--resorte:linear(0, 0.034, 0.119, 0.232, 0.357, 0.482, 0.598, 0.702, 0.79, 0.862, 0.92, 0.963, 0.995, 1.016, 1.029, 1.036, 1.038, 1.037, 1.034, 1.03, 1.026, 1.021, 1.016, 1.012, 1.009, 1.006, 1.003, 1.002, 1, 1, 1);}}
+.wrapped-fantasma{position:absolute;z-index:-1;box-sizing:border-box;margin:0;pointer-events:none;will-change:transform,opacity,filter;}
+.wrapped-pasos button,.wrapped-ctrl{transition:transform 480ms var(--resorte);}
+.wrapped-pasos button:active,.wrapped-ctrl:active{transform:scale(.93);transition-duration:90ms;}
 .wrapped{--paso:260ms;transition:background-color var(--motion-base) var(--ease-standard),color var(--motion-base) var(--ease-standard);}
 .wrapped[data-sup="pizarron"]{--sup:var(--grafito);--sello:#9DAAFF;--tinta:var(--papel);--tinta-2:#C9C4B6;--cuad:rgba(243,239,228,.10);--linea:rgba(243,239,228,.32);}
 .wrapped.saliendo{animation:wrappedSalir var(--motion-base) var(--ease-standard) forwards;pointer-events:none;}
@@ -3374,7 +3382,7 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
    con padding: así un círculo a lápiz o un post-it girado que sobresale del
    texto entra en el margen en vez de cortarse (Lucas, 2026-11-17). */
 .wrapped-slide{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;justify-content:center;gap:14px;margin-inline:calc(-24px - env(safe-area-inset-left,0px)) calc(-24px - env(safe-area-inset-right,0px));padding:16px calc(24px + env(safe-area-inset-right,0px)) 20px calc(24px + env(safe-area-inset-left,0px));}
-.wrapped-slide>*{animation:wrappedEntra 380ms var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso));}
+.wrapped-slide>*{animation:wrappedEntra 620ms var(--resorte) backwards;animation-delay:calc(var(--d,0) * var(--paso));}
 .wrapped[data-dir="atras"] .wrapped-slide>*{animation-name:wrappedEntraAtras;}
 .wrapped-k{margin:0;font-size:20px;line-height:1.3;font-weight:500;color:var(--tinta);}
 .wrapped-titulo{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.025em;}
@@ -3444,7 +3452,11 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .wrapped-tarjeta img{width:100%;height:100%;display:block;}
 .wrapped-tarjeta .wrapped-pie{color:#4A4740;font-size:15px;}
 .wrapped-promedio{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:17px;cursor:pointer;}
-.wrapped-promedio input{width:22px;height:22px;accent-color:var(--tinta);}
+.wrapped-promedio{gap:14px;}
+.wrapped-promedio input[type=checkbox][role=switch]{background:color-mix(in srgb,var(--tinta) 24%,transparent);}
+.wrapped-promedio input[type=checkbox][role=switch]:checked{background:var(--tinta);}
+.wrapped-promedio input[type=checkbox][role=switch]:checked::before{background:var(--sup);}
+.wrapped-promedio input[type=checkbox][role=switch]:focus-visible{outline-color:var(--tinta);}
 .wrapped-pasos{display:flex;justify-content:space-between;gap:12px;flex-shrink:0;}
 .wrapped-pasos button{min-width:44px;height:44px;padding:0 18px;border:1.5px solid var(--tinta);border-radius:22px;background:transparent;color:var(--tinta);font:inherit;font-size:16px;font-weight:600;cursor:pointer;}
 .wrapped-pasos button:disabled{opacity:.35;cursor:default;}
@@ -3461,15 +3473,15 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
   .wrapped-slide{max-width:478px;}
   .wrapped-indice{left:50%;right:auto;width:min(430px,calc(100% - 32px));transform:translateX(-50%);}
 }
-@keyframes wrappedAbrir{from{opacity:0;transform:translateY(24px) scale(.98);}}
+@keyframes wrappedAbrir{from{opacity:0;transform:translateY(56px) scale(.94);border-radius:36px;}}
 @keyframes wrappedSalir{to{opacity:0;transform:translateY(24px) scale(.98);}}
 /* Las historias se pasan hacia el lado, como en Instagram: la siguiente entra
    desde la derecha y la anterior desde la izquierda, del lado que se tocó
    (HIG, Motion: el movimiento sigue al gesto). */
-@keyframes wrappedEntra{from{opacity:0;transform:translate(var(--entra-x,24px),var(--entra-y,0px));}}
-@keyframes wrappedEntraAtras{from{opacity:0;transform:translate(calc(var(--entra-x,24px) * -1),calc(var(--entra-y,0px) * -1));}}
-@keyframes wrappedPrep{from{opacity:0;transform:translateY(22px);}}
-@keyframes wrappedRevela{from{opacity:0;transform:translateY(14px) scale(.98);}}
+@keyframes wrappedEntra{from{opacity:0;filter:blur(6px);transform:translate(calc(var(--entra-x,24px) * 1.6),var(--entra-y,0px)) scale(.97);}}
+@keyframes wrappedEntraAtras{from{opacity:0;filter:blur(6px);transform:translate(calc(var(--entra-x,24px) * -1.6),calc(var(--entra-y,0px) * -1)) scale(.97);}}
+@keyframes wrappedPrep{from{opacity:0;filter:blur(6px);transform:translateY(26px) scale(.97);}}
+@keyframes wrappedRevela{from{opacity:0;filter:blur(6px);transform:translateY(20px) scale(.96);}}
 @keyframes hojaTraza{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
 @keyframes hojaRellena{from{transform:scale(.4);opacity:0;}}
 @keyframes hojaTimbre{from{transform:rotate(-14deg) scale(1.4);opacity:0;}}
@@ -3530,6 +3542,7 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 /* El útil de cada historia: cae sobre la hoja con un rebote corto y después
    hace lo suyo (el lápiz raya, el timbre marca, la goma deja migas). */
 .hoja-objeto{display:block;width:min(176px,46vw);height:auto;margin:0 0 -4px -8px;overflow:visible;}
+.wrapped-slide[data-fase="prep"] .hoja-objeto{width:min(260px,64vw);margin-bottom:6px;}
 .hoja-objeto path,.hoja-objeto rect,.hoja-objeto circle,.hoja-objeto ellipse{fill:none;stroke:var(--tinta);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
 .hoja-objeto .a{fill:var(--acento);}
 .hoja-objeto .p{fill:var(--sup);}
@@ -3646,11 +3659,15 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .hoja-curva text{fill:var(--tinta);font-family:var(--font-ui);font-variant-numeric:tabular-nums;}
 .hoja-curva .etq{font-size:12px;font-weight:700;fill:var(--tinta-2);}
 .hoja-curva .valor{font-size:20px;font-weight:900;}
+.hoja-curva .bajo{font-size:16px;font-weight:800;fill:var(--tinta-2);animation:wrappedAparece var(--motion-base) var(--ease-out) 1300ms backwards;}
 .wrapped-prep>span[aria-hidden]>span{display:inline-block;animation:wrappedPrep 480ms var(--ease-out) backwards;animation-delay:calc(var(--w,0) * 110ms);}
 .wrapped-prep-sub{margin:0;font-size:22px;line-height:1.3;font-weight:500;color:var(--tinta-2);}
 .wrapped[data-dir="revela"] .wrapped-slide>*{animation-name:wrappedRevela;}
 /* Preguntas: cada alternativa es un botón de toda la fila (44 pt o más). */
 .hoja-pregunta li{min-height:52px;}
+.hoja-pregunta:not(.ya) li+li{border-top:1.5px dashed var(--linea);}
+.hoja-pregunta:not(.ya) .hoja-opcion{min-height:60px;}
+.hoja-pregunta:not(.ya) .hoja-burbuja{width:38px;height:38px;font-size:15px;}
 .hoja-opcion{display:flex;align-items:center;gap:14px;width:calc(100% + 16px);min-height:52px;margin:0 -8px;padding:4px 8px;border:0;border-radius:12px;background:transparent;color:var(--tinta);font:inherit;font-size:20px;text-align:left;cursor:pointer;transition:background-color var(--motion-fast) var(--ease-standard);}
 @media(hover:hover) and (pointer:fine){.hoja-opcion:hover{background:color-mix(in srgb,var(--acento) 35%,transparent);}}
 .hoja-opcion:active{background:color-mix(in srgb,var(--acento) 60%,transparent);}
@@ -3801,21 +3818,37 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .hoja-lamina .dato small{display:block;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;}
 .wrapped-slide[data-fase="revela"] .hoja-lamina .barras .b{animation:hojaSube 520ms var(--ease-out) backwards;animation-delay:calc(400ms + var(--k,0) * 60ms);}
 @keyframes hojaSube{from{transform:scaleY(0);}}
+/* Al abrir el sobre las láminas salen disparadas del paquete, de a una, y se
+   asientan; la estrella pasa un brillo cuando llega (Lucas, 2026-12-11: «efectos
+   como cuando se abre el sobre»). Movimiento reducido: quietas. */
+.wrapped-slide[data-fase="revela"] .wrapped-viz:has(>.hoja-laminas){animation:none;}
+.wrapped-slide[data-fase="revela"] .hoja-laminas li{animation:laminaSale 620ms var(--ease-out) backwards;animation-delay:calc(var(--k,0) * 110ms + 200ms);}
+.wrapped-slide[data-fase="revela"] .hoja-laminas li:nth-child(even){--giro-sale:9deg;}
+@keyframes laminaSale{from{opacity:0;transform:translateY(70px) rotate(var(--giro-sale,-9deg)) scale(.72);}60%{opacity:1;}}
+.hoja-lamina .frente::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:rgba(255,255,255,.6);transform:translateX(-160%) skewX(-18deg);pointer-events:none;}
+.hoja-lamina.brillante .frente::after{animation:laminaBrillo 1100ms var(--ease-out) 900ms both,laminaBrillo 1100ms var(--ease-out) 4200ms both;}
+@keyframes laminaBrillo{from{transform:translateX(-160%) skewX(-18deg);}to{transform:translateX(330%) skewX(-18deg);}}
+.hoja-lamina:active .giro{scale:.97;}
+/* Las piezas que cuentan un dato caen como papel sobre la mesa. */
+.wrapped-heroe>.hoja-prueba{animation:hojaAterriza 620ms var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + 120ms);}
+@keyframes hojaAterriza{from{opacity:0;transform:translateY(-46px) rotate(-9deg) scale(1.06);}55%{opacity:1;}}
 /* Tu semestre en números: casillas de libreta. La primera, resaltada. */
 .hoja-libreta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0;padding:0;list-style:none;max-width:400px;}
-.hoja-libreta li{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 12px 11px;border:2px solid var(--tinta);border-radius:12px;background:var(--sup);animation:wrappedAparece var(--motion-base) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 110ms + 200ms);}
+.hoja-libreta{perspective:700px;}
+.hoja-libreta li{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 12px 11px;border:2px solid var(--tinta);border-radius:12px;background:var(--sup);transform-origin:top center;animation:libretaVoltea 520ms var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 110ms + 200ms);}
 .hoja-libreta li:first-child{background:var(--acento);border-color:#1D1D1F;color:#1D1D1F;}
 .hoja-libreta li:first-child>span{color:#3A3730;}
 .hoja-libreta .cifra{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
 .hoja-libreta .palabra{font-size:22px;font-weight:850;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .hoja-libreta .palabra::first-letter{text-transform:uppercase;}
 .hoja-libreta li>span{font-size:14px;line-height:1.3;color:var(--tinta-2);}
+@keyframes libretaVoltea{from{opacity:0;transform:rotateX(-80deg);}40%{opacity:1;}}
 /* La tabla del semestre: barras en el color de cada ramo sobre 1,0–7,0. */
 .hoja-tabla{display:grid;gap:10px;margin:16px 0 4px;padding:0;list-style:none;max-width:400px;font-variant-numeric:tabular-nums;}
 .hoja-tabla li{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;align-items:center;column-gap:10px;row-gap:4px;animation:wrappedAparece var(--motion-base) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 90ms + 200ms);}
 .hoja-tabla .nombre{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .hoja-tabla .pos{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--tinta);border-radius:50%;font-size:12px;font-weight:800;}
-.hoja-tabla li:first-child .pos{background:var(--acento);border-color:#1D1D1F;color:#1D1D1F;}
+.hoja-tabla li.punta .pos{background:var(--acento);border-color:#1D1D1F;color:#1D1D1F;}
 .hoja-tabla .pista{position:relative;height:18px;box-sizing:border-box;border:1.5px solid var(--tinta);border-radius:5px;overflow:hidden;}
 .hoja-tabla .pista::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1.5px dashed var(--tinta-2);}
 .hoja-tabla .pista i{display:block;width:var(--v);height:100%;box-sizing:border-box;border-right:1.5px solid #1D1D1F;background:var(--color);transform-origin:left center;animation:hojaBarre 700ms var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 90ms + 320ms);}
