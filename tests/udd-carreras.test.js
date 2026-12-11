@@ -61,7 +61,7 @@ assert.deepEqual(Object.keys(run("carrerasFor('udd')")),[],'la UDD no hereda car
 assert.equal(run("carrerasFor('fen')['IC']"),'Ing. Comercial','la FEN conserva las suyas');
 
 // Sin sigla, el ramo se compara por su nombre normalizado, como en UAI y UAndes.
-assert.equal(run(`claveRamoCurso({id:'r1',nombre:'Lectura Crítica',origen:{tenant:'udd',carrera:'UDD-DERECHO',ramoKey:'lectura critica'},categorias:[],gates:[]},'udd')`),'lectura critica');
+assert.equal(run(`claveRamoCurso({id:'r1',nombre:'Microeconomía',origen:{tenant:'udd',carrera:'UDD-INGENIERIA-COMERCIAL',ramoKey:'microeconomia'},categorias:[],gates:[]},'udd')`),'microeconomia');
 // Que cada carrera UDD termine el onboarding lo prueba onboarding-todos-entran.
 console.log('OK: carreras y mallas UDD oficiales, cargadas solo para la UDD');
 
@@ -73,3 +73,46 @@ for(const [n,sem] of [['Bachillerato en Medicina',2],['Ingeniería Civil Plan Co
   assert.equal(c.semestres,sem,n+' declara '+sem+' semestres');
   assert.equal(Math.max(...Object.keys(MU[c.malla]).map(Number)),sem,n+' llega a su último semestre');
 }
+
+// Siglas por carrera (2026-12-11), sacadas de los programas que publica cada
+// facultad. El mismo nombre cambia de sigla según la facultad, así que van por
+// carrera y solo con la carrera con que se cargó el ramo.
+const SU=run('SIGLAS_UDD_EXTRA');
+for(const [cod,t] of Object.entries(SU)){
+  assert.ok(MU[cod],cod+': la tabla es de una carrera con malla');
+  const ramos=Object.values(MU[cod]).flat();
+  for(const [n,s] of Object.entries(t)){
+    assert.ok(ramos.includes(n),cod+': la sigla es de un ramo de su malla: '+n);
+    assert.match(s,/^[A-Z]{1,6}(\d{3}|DCP\d{2})[A-Z]?$/,cod+': forma de sigla UDD: '+s);
+  }
+  assert.equal(new Set(Object.values(t)).size,Object.keys(t).length,cod+': sin siglas repetidas');
+}
+assert.ok(Object.values(SU).reduce((n,t)=>n+Object.keys(t).length,0)>=350,'las siglas de los programas publicados');
+const siglaUdd=(nombre,carrera,extra={})=>run(`siglaDeRamo(${JSON.stringify({nombre,origen:carrera===undefined?{tenant:'udd'}:{tenant:'udd',carrera},...extra})},'udd')`);
+assert.equal(siglaUdd('Lectura Crítica','UDD-DERECHO'),'DDCP13');
+assert.equal(siglaUdd('Lectura Crítica','UDD-PERIODISMO-Y-COMUNICACION'),'PEDCP13','mismo nombre, otra facultad, otra sigla');
+assert.equal(siglaUdd('Contabilidad I','UDD-INGENIERIA-COMERCIAL'),'ECF122');
+assert.equal(siglaUdd('Lectura Crítica'),null,'sin carrera no se adivina la facultad');
+for(const [n,c] of [['Microeconomía','UDD-INGENIERIA-COMERCIAL'],['Teorías Psicodinámicas','UDD-PSICOLOGIA'],['Guion I','UDD-CINE-Y-COMUNICACION-AUDIOVISUAL']])
+  assert.equal(siglaUdd(n,c),null,'dos programas con siglas distintas: no se elige: '+n);
+assert.equal(siglaUdd('Contabilidad I','UDD-INGENIERIA-COMERCIAL',{sigla:'SYN123'}),'SYN123','la sigla guardada manda');
+assert.equal(run(`siglaDeRamo({nombre:'Lectura Crítica',origen:{tenant:'udp',carrera:'UDD-DERECHO'}},'udp')`),null,'no se cruza con otra universidad');
+
+// La protección que pidió Lucas: con o sin sigla, el reporte de ponderaciones
+// de la UDD cae en el mismo grupo, el de su nombre. Ni la clave local ni la
+// que se manda al servidor usan la sigla fuera de la UC.
+const conSigla={id:'r2',nombre:'Contabilidad I',origen:{tenant:'udd',carrera:'UDD-INGENIERIA-COMERCIAL',ramoKey:'contabilidad i'},categorias:[],gates:[]};
+ctx.__r=conSigla;run('sellarDatosCatalogo(__r)');
+assert.equal(conSigla.sigla,'ECF122','el ramo de la malla queda sellado con su sigla');
+assert.equal(conSigla.origen.ramoKey,'contabilidad i','la clave de consenso no cambia');
+const sinSigla={id:'r3',nombre:'Contabilidad I',origen:{tenant:'udd',carrera:'UDD-INGENIERIA-COMERCIAL',ramoKey:'contabilidad i'},categorias:[],gates:[]};
+ctx.__a=conSigla;ctx.__b={...sinSigla,origen:{...sinSigla.origen,carrera:'UDD-DOBLE-GRADO-INGENIERIA-COMERCIAL-DERECHO'},sigla:undefined};
+assert.equal(run('claveReporte(__a)'),run('claveReporte(__b)'),'mismo grupo con y sin sigla');
+assert.equal(run('claveReporte(__a)'),'contabilidad i');
+assert.equal(run('siglaReporteUC(__a)'),null,'al servidor no viaja sigla: agrupa por nombre');
+// La comparación con el curso (curso_notas) sí pasa a la sigla, como en la
+// UDP: cada dispositivo retira su clave anterior al subir la nueva.
+assert.equal(run(`claveRamoCurso(__a,'udd')`),'ECF122');
+const manualUdd={nombre:'Contabilidad I',origen:null};ctx.__r=manualUdd;run('sellarDatosCatalogo(__r)');
+assert.equal(manualUdd.sigla,undefined,'un ramo escrito a mano no recibe sigla');
+console.log('OK UDD: siglas por carrera desde los programas, sin tocar el consenso por nombre');

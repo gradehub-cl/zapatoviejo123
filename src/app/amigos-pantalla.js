@@ -827,7 +827,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
 // mira: las clases no se abren ni se editan, así que no son botones.
 function semanaAmigoHTML(a,ramos){
   if(typeof horarioSemanaHTML!=='function')return '';
-  const comun=new Set(ramosEnComunAmigo(a,ramos).map(r=>r.sigla));
+  const comun=new Set(ramosEnComunAmigo(a,ramos).map(r=>r.suya));
   const conColor=ramos.map(r=>({...r,color:comun.has(String(r.sigla||r.nombre||'').trim().toUpperCase())?'var(--primary)':'var(--fg3)'}));
   return horarioSemanaHTML(conColor,new Date()).replace(/<button type="button"/g,'<div role="img"').replace(/<\/button>/g,'</div>');
 }
