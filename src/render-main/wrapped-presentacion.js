@@ -75,7 +75,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // La tabla de los ramos, de mayor a menor: arriba el estrella y abajo el que
   // más costó. Solo si el semestre salió bien: no se ordena un ramo reprobado.
   if(app&&muestra&&!dificil&&d.ranking.length>=3)s.push({tipo:'tabla',musica:'revela',k:'La tabla del semestre',
-    titulo:`Arriba, ${hojaMarca(esc(d.ranking[0].nombre))}.`,viz:tablaWrapped(d.ranking),
+    titulo:`Arriba, ${hojaMarca(esc(listaYWrapped(puntaTablaWrapped(d.ranking).map(r=>r.nombre))))}.`,viz:tablaWrapped(d.ranking),
     sub:`Y el que más te costó: <b>${esc(d.ranking[d.ranking.length-1].nombre)}</b>.${d.aprobando===d.nRamos?' Igual lo sacaste adelante.':''}`});
   const curso=comp?.curso,uni=comp?.uni;
   if(muestra&&!dificil){
@@ -457,7 +457,7 @@ function pintarRevelacionWrapped(){
   if(s.tipo==='final'){
     caja.innerHTML=`${p('wrapped-titulo',hojaMarca(s.titulo))}${p('wrapped-sub',s.sub)}
       <div class="wrapped-tarjeta" style="--d:${d++}"><p class="wrapped-pie">Preparando tu hoja…</p></div>
-      ${s.big?`<label class="wrapped-promedio" style="--d:${d++}"><input type="checkbox"${_wrapped.conPromedio?' checked':''}><span>Mostrar mi promedio</span></label>`:''}
+      ${s.big?`<label class="wrapped-promedio" style="--d:${d++}"><span>Mostrar mi promedio</span><input type="checkbox" role="switch"${_wrapped.conPromedio?' checked':''}></label>`:''}
       <div class="wrapped-acciones" style="--d:${d++}">
         <button class="wrapped-compartir" type="button" disabled>${ICONO_COMPARTIR}<span>Preparando imagen…</span></button>
         <button class="wrapped-descargar" type="button" disabled>Guardar imagen</button></div>`;

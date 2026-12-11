@@ -429,3 +429,19 @@ check('en la app las historias se pasan como en Instagram: toque a los lados, ba
   run('currentUser=null;supabaseClient=null');
   console.log('  OK   el recado del profe encuentra sus ramos con o sin sigla');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+check('la tabla muestra un empate real sin coronar a uno solo',()=>{
+  const r=(nombre,avg)=>({nombre,avg,color:'#000'});
+  // 6,40 y 6,40 siguen iguales con dos decimales: un decimal, mismo puesto, los dos arriba.
+  const empate=[r('Cálculo III',6.4),r('Inglés IV',6.4),r('Cálculo II',4.9)];
+  ctx.__t=empate;
+  assert.deepEqual(run('promediosTablaWrapped(__t)'),['6,4','6,4','4,9']);
+  assert.equal(run('listaYWrapped(puntaTablaWrapped(__t).map(x=>x.nombre))'),'Cálculo III e Inglés IV');
+  assert.equal((run('tablaWrapped(__t)').match(/class="punta"/g)||[]).length,2);
+  assert.match(run('tablaWrapped(__t)'),/<b class="pos" aria-hidden="true">3<\/b>Cálculo II/);
+  // 6,43 y 6,38 se ven iguales con uno: el segundo decimal desempata y hay uno arriba.
+  ctx.__t=[r('A',6.43),r('B',6.38),r('C',5)];
+  assert.deepEqual(run('promediosTablaWrapped(__t)'),['6,43','6,38','5,0']);
+  assert.equal(run('puntaTablaWrapped(__t).length'),1);
+  assert.equal(run('listaYWrapped(["A","B"])'),'A y B');
+});
