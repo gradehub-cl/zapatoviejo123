@@ -7749,8 +7749,16 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-capa:nth-child(1){--c:#a6a8b1}
 #landing .lp-capa:nth-child(2){--c:#2dd4bf}
 #landing .lp-capa:nth-child(3){--c:#a78bfa}
-#landing .lp-capa i{position:absolute;inset:14%;border-radius:22%;border:calc(var(--s)*.085) solid var(--c);transform:rotateX(90deg) translateZ(calc(var(--k)*-1.6px)) rotateZ(45deg);filter:brightness(calc(1 - var(--k)*.12))}
-#landing .lp-capa i:first-child{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 1px rgba(255,255,255,.3)}
+/* Cada capa es un marco con grosor de verdad: cara de arriba, cara de abajo
+   y paredes por fuera y por dentro, así se ve sólido desde cualquier ángulo. */
+#landing .lp-pz{position:absolute;inset:14%;transform-style:preserve-3d;transform:rotateX(90deg) rotateZ(45deg);--t:calc(var(--s)*.1);--b:calc(var(--s)*.085);--r:22%}
+#landing .lp-pz>i{position:absolute;inset:0;border-radius:var(--r);border:var(--b) solid var(--c)}
+#landing .lp-pz>i:first-child{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 1px rgba(255,255,255,.3)}
+#landing .lp-pz>i.lp-fondo{transform:translateZ(calc(-1*var(--t)));filter:brightness(.55)}
+#landing .lp-pz>b{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(calc(var(--g)*90deg))}
+#landing .lp-pz u,#landing .lp-pz s{position:absolute;height:var(--t);transform-origin:50% 0;transform:rotateX(-90deg);background:color-mix(in srgb,var(--c) 72%,#000)}
+#landing .lp-pz u{top:0;left:6%;right:6%}
+#landing .lp-pz s{top:var(--b);left:calc(var(--b) + 2%);right:calc(var(--b) + 2%);background:color-mix(in srgb,var(--c) 55%,#000)}
 /* La esfera del 7,0: la luz queda quieta y el número gira por su superficie */
 #landing .lp-forma.lp-bola{transform:translate3d(calc(var(--lp-fx,0)*var(--p)*30px),calc(var(--lp-fy,0)*var(--p)*30px - var(--lp-fs,0)*var(--p)*90px),0)}
 #landing .lp-forma.lp-bola{border-radius:50%;box-shadow:0 28px 40px -18px rgba(0,0,0,.45)}
@@ -7957,10 +7965,10 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-legend .lp-cdato{box-shadow:inset 0 0 0 1.5px #ffe7a1}
 #landing .lp-legend .lp-rareza{background:#ffe7a1;color:#1b1206;box-shadow:0 0 12px rgba(255,214,120,.9)}
 #landing .lp-legend .lp-cfondo{-webkit-text-stroke-color:rgba(255,231,161,.25)}
-@keyframes lp-gira{to{transform:rotate(1turn)}}
+@keyframes lp-gira-plano{to{transform:rotate(1turn)}}
 /* Al salir una legendaria o una prisma: destello detrás del abanico */
 #landing .lp-album::before{content:"";position:absolute;inset:-10%;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,214,120,.28) 0 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent);transition:opacity 600ms var(--ease-out)}
-#landing .lp-album.lp-hay-legend::before{opacity:1;animation:lp-gira 24s linear infinite}
+#landing .lp-album.lp-hay-legend::before{opacity:1;animation:lp-gira-plano 24s linear infinite}
 #landing .lp-album.lp-hay-prisma::before{opacity:.6;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(180,140,255,.25) 0 5deg,transparent 5deg 15deg)}
 #landing .lp-aviso-r{position:absolute;top:2%;left:50%;z-index:8;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:#0b0c10;color:#ffe7a1;font-size:13px;font-weight:900;letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,231,161,.7),0 10px 30px -8px rgba(255,200,90,.8)}
 #landing .lp-aviso-r:empty{display:none}
