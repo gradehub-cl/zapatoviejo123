@@ -220,6 +220,32 @@ console.log('\n=== Examen con pendientes anteriores o sin fecha (IIC1103, 2026-1
   chk('lo pendiente posterior al examen sigue sin suponerse',!!res.m2.margen);
 }
 
+console.log('\n=== La nota necesaria con casillas y horas propias ===');
+{
+  const d=contexto(false);
+  const res=d.run(`(()=>{
+    const r={id:'r',nombre:'Ramo sintético',categorias:[{id:'p',nombre:'Prueba',peso:40,notas:[{id:'p1',valor:5}]},
+      {id:'c',nombre:'Controles',peso:60,slots:3,fecha:'2026-12-11',hora:'10:00',notas:[
+        {id:'antes',slot:0,valor:null,fecha:'2026-12-11',hora:'08:30'},
+        {id:'sin-fecha-propia',slot:1,valor:null},
+        {id:'despues',slot:2,valor:null,fecha:'2026-12-11',hora:'15:00'}]}]};
+    const cat=r.categorias[1], e={ramo:r,cat,nota:null};
+    const copia=ramoConNotaHipotetica(r,e,4);
+    const cop = copia.categorias[1].notas.map(n=>n.valor);
+    const conResto=conPendientesNoPosteriores(copia,e,4)?.categorias[1].notas.map(n=>n.valor);
+    const individual={...e,nota:cat.notas[1]};
+    const otra=ramoConNotaHipotetica(r,individual,4);
+    const copiaNota=conPendientesNoPosteriores(otra,individual,4)?.categorias[1].notas.map(n=>n.valor);
+    const desdeResumen=(()=>{S.ramos=[r];return resumenParaWidgets(new Date('2026-12-11T12:00:00Z')).agenda.find(x=>x.evaluacion==='Controles'&&x.hora==='10:00');})();
+    return {cop,conResto,copiaNota,desdeResumen,original:cat.notas.map(n=>n.valor)};
+  })()`);
+  chk('el evento de grupo llena sus casillas ya creadas sin fecha propia',JSON.stringify(res.cop)==='[null,4,null]');
+  chk('también cuenta la casilla anterior del mismo grupo y excluye la de más tarde',JSON.stringify(res.conResto)==='[4,4,null]');
+  chk('una casilla individual incluye pendientes previas de su grupo',JSON.stringify(res.copiaNota)==='[4,4,null]');
+  chk('el resumen muestra una nota necesaria para el evento de grupo ('+res.desdeResumen?.necesitas+')',res.desdeResumen?.necesitas==='2.9');
+  chk('las tres casillas originales quedan vacías',JSON.stringify(res.original)==='[null,null,null]');
+}
+
 console.log('\n=== Qué widgets hay ===');
 {
   const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');
