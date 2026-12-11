@@ -35,7 +35,9 @@ const enMascaras = (css.match(/linear-gradient\(/g) || []).length - total;
 // La pista sombra distingue el tramo bloqueado y el valor elegido: dos gradientes de datos.
 // 2026-12-11: la landing suma tres de datos: la barra de avance del ramo de
 // ejemplo y la pista del simulador (rojo/al borde/verde), en sus dos motores.
-chk(`hay 30 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 30);
+// Después suma dos de vidrio decorativo: las caras de las formas 3D y las
+// tarjetas de ejemplo del Wrapped, que imitan las de la app.
+chk(`hay 32 gradientes que pintan, incluidos Wrapped, peso pendiente de la ficha y el contorno de clases (${total}${enMascaras?` · ${enMascaras} más en máscaras`:''})`, total === 32);
 chk('el sistema declara una dirección para superficies y otra para acentos',
   /--gradient-surface:150deg;--gradient-accent:135deg;/.test(css));
 

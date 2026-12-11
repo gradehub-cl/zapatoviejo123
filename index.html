@@ -140,6 +140,11 @@
      estilos en styles.css bajo #landing. «Entrar» lleva al login de siempre. -->
 <div id="landing" aria-label="GradeHub">
  <div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div class="lp-formas" id="lp-formas" aria-hidden="true">
+  <div class="lp-forma lp-f1"><div class="lp-cubo"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="lp-forma lp-f2"><div class="lp-cubo"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="lp-forma lp-f3"><div class="lp-moneda"><i>7,0</i><i>7,0</i></div></div>
+ </div>
  <header class="lp-nav"><div class="lp-glass">
   <a class="lp-marca" href="/"><img src="logo.svg?v=__ASSET_VERSION__" alt="" width="28" height="28">GradeHub</a>
   <button class="lp-btn" type="button" data-lp-entrar>Entrar</button>
@@ -149,7 +154,6 @@
    <div>
     <h1>Sabe qué nota necesitas. Antes de la prueba.</h1>
     <p class="lp-lead">Tus ramos llegan con el programa oficial de tu U. Anotas tus notas y GradeHub te dice cuánto te falta para aprobar.</p>
-    <button class="lp-btn lp-btn-xl" type="button" data-lp-entrar>Entrar gratis</button>
     <div class="lp-tiendas"><a href="https://apps.apple.com/cl/app/id6834207639" aria-label="Descargar en el App Store"><img src="marcas/app-store-es.svg" alt="" width="120" height="40"></a><a href="https://play.google.com/store/apps/details?id=cl.gradehub.app" aria-label="Disponible en Google Play"><img src="marcas/google-play-es.png" alt="" width="148" height="44"></a></div>
     <div class="lp-vivo" id="lp-vivo" hidden>
      <div class="lp-stat lp-glass"><b data-lp-cifra="cuentas" aria-label="—">—</b><span>estudiantes</span></div>
@@ -169,10 +173,9 @@
       <div class="lp-fila"><span>Control 2, Tareas y Examen <em>· 60%</em></span><b style="color:var(--lp-ink3)">—</b></div>
      </div>
     </div>
-    <canvas class="lp-lienzo" id="lp-lienzo" role="img" aria-label="Una planilla de Excel desordenada que se raspa para mostrar debajo el ramo ordenado en GradeHub"></canvas>
+    <canvas class="lp-lienzo" id="lp-lienzo" role="img" aria-label="Una planilla de Excel desordenada encima de la ficha del ramo en GradeHub: al pasar el cursor se ve el ramo ordenado"></canvas>
     <div class="lp-aro" id="lp-aro" aria-hidden="true"></div>
-    <div class="lp-pista" id="lp-pista" aria-hidden="true"><i></i><span>Raspa tu Excel</span></div>
-    <button class="lp-btn lp-btn-sec lp-reset" id="lp-reset" type="button">Mostrarlo de una</button>
+    <div class="lp-pista" id="lp-pista" aria-hidden="true"><i></i><span>Pasa el cursor por tu Excel</span></div>
    </div>
   </section>
 
@@ -223,10 +226,50 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube">
-   <h2>Hecho para tu U</h2>
-   <p class="lp-lead">Con su vocabulario, sus mallas y sus programas.</p>
-   <div class="lp-us" aria-label="UC, FEN UChile, UAI, UAndes, UDD, UChile, UDP, UNAB y UCN"><div aria-hidden="true"><span class="lp-glass">UC</span><span class="lp-glass">FEN UChile</span><span class="lp-glass">UAI</span><span class="lp-glass">UAndes</span><span class="lp-glass">UDD</span><span class="lp-glass">UChile</span><span class="lp-glass">UDP</span><span class="lp-glass">UNAB</span><span class="lp-glass">UCN</span></div><div aria-hidden="true"><span class="lp-glass">UC</span><span class="lp-glass">FEN UChile</span><span class="lp-glass">UAI</span><span class="lp-glass">UAndes</span><span class="lp-glass">UDD</span><span class="lp-glass">UChile</span><span class="lp-glass">UDP</span><span class="lp-glass">UNAB</span><span class="lp-glass">UCN</span></div></div>
+  <section class="lp-band lp-sube lp-tuu" id="lp-tuu">
+   <div>
+    <h2 id="lp-tuu-titulo">Hecho para tu U</h2>
+    <p class="lp-lead">Con su vocabulario, sus mallas y sus programas. Elige la tuya.</p>
+    <div class="lp-us" role="group" aria-label="Elige tu universidad">
+     <button type="button" class="lp-u" data-lp-u="uc" aria-pressed="false" style="--u:#173F8A;--u-t:#FEC60D"><i>UC</i>UC</button>
+     <button type="button" class="lp-u" data-lp-u="uch" aria-pressed="false" style="--u:#004B93;--u-t:#fff"><i>UCH</i>UChile y FEN</button>
+     <button type="button" class="lp-u" data-lp-u="uai" aria-pressed="false" style="--u:#1D1E20;--u-t:#fff"><i>UAI</i>UAI</button>
+     <button type="button" class="lp-u" data-lp-u="uandes" aria-pressed="false" style="--u:#E00034;--u-t:#fff"><i>UA</i>UAndes</button>
+     <button type="button" class="lp-u" data-lp-u="udd" aria-pressed="false" style="--u:#005293;--u-t:#fff"><i>UDD</i>UDD</button>
+    </div>
+    <p class="lp-nota">También UDP, UNAB, UCN y más.</p>
+   </div>
+   <div class="lp-uficha lp-glass" id="lp-uficha" aria-live="polite">
+    <div class="lp-mono" id="lp-mono" aria-hidden="true">?</div>
+    <ul id="lp-hechos"><li>Tu malla, con los ramos de tu carrera</li><li>Los programas oficiales de tus ramos</li><li>Las palabras que se usan en tu U</li></ul>
+   </div>
+  </section>
+
+  <section class="lp-band lp-sube lp-wr">
+   <div>
+    <h2>Y al cerrar el semestre, tu Wrapped</h2>
+    <p class="lp-lead">Tu semestre en tarjetas, listo para compartir. Toca la tarjeta para pasar a la siguiente.</p>
+    <p class="lp-nota">Tarjetas de ejemplo. El Wrapped está en la app.</p>
+   </div>
+   <div class="lp-mazo" id="lp-mazo">
+    <button type="button" class="lp-carta" style="--c1:#0d7a6b;--c2:#2dd4bf" aria-label="Tarjeta 1 de 4: 42 notas anotadas este semestre. Toca para ver la siguiente."><small>Tu semestre</small><b>42</b><span>notas anotadas</span></button>
+    <button type="button" class="lp-carta" style="--c1:#4c35b5;--c2:#a78bfa" aria-label="Tarjeta 2 de 4: tu ramo más firme, Cálculo I con 6,1. Toca para ver la siguiente."><small>Tu ramo más firme</small><b>6,1</b><span>Cálculo I</span></button>
+    <button type="button" class="lp-carta" style="--c1:#9a3412;--c2:#fb923c" aria-label="Tarjeta 3 de 4: tu mejor remontada, Microeconomía de 3,2 a 4,9. Toca para ver la siguiente."><small>Tu mejor remontada</small><b>3,2 → 4,9</b><span>Microeconomía</span></button>
+    <button type="button" class="lp-carta" style="--c1:#0b3b8c;--c2:#56e2e8" aria-label="Tarjeta 4 de 4: 9 bloques libres con Sofi. Toca para volver a la primera."><small>Con Sofi</small><b>9</b><span>bloques libres a la vez</span></button>
+   </div>
+  </section>
+
+  <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
+       también --lp-pct (lo que ha entrado ÷ lo que se ha puesto). -->
+  <section class="lp-band lp-sube lp-cuentas">
+   <h2>Gratis para estudiantes. De verdad.</h2>
+   <p class="lp-lead">No te cobramos nada. Así van hoy las cuentas de GradeHub.</p>
+   <div class="lp-libro lp-glass" style="--lp-pct:5%">
+    <div class="lp-par"><small>Lo que hemos puesto</small><b>$600.000</b><span>Servidores, tiendas de apps y todo lo que hace andar la app</span></div>
+    <div class="lp-par"><small>Lo que ha entrado</small><b>$30.000</b><span>De avisos de profes particulares, nunca de estudiantes</span></div>
+    <div class="lp-balanza" role="img" aria-label="Lo que ha entrado cubre el 5% de lo que hemos puesto"><i></i></div>
+    <p>Trabajamos para que GradeHub se pague solo, sin tocar el bolsillo de los estudiantes.</p>
+   </div>
   </section>
 
   <section class="lp-band lp-sube">
@@ -284,63 +327,88 @@ async function cifras(){
   const valor=k=>{const v=Number(d[k])||0,r=ritmo?Math.max(0,Number(ritmo[k])||0):0;return v+r*Math.max(0,(Date.now()-base)/1000);};
   caja.hidden=false;
   if(ritmo)document.getElementById('lp-punto').hidden=false;
-  els.forEach(b=>rodillo(b,fmt(reduce?valor(b.dataset.lpCifra):valor(b.dataset.lpCifra)*.7)));
-  const pinta=()=>{if(activa)els.forEach(b=>rodillo(b,fmt(valor(b.dataset.lpCifra))));};
-  setTimeout(pinta,reduce?0:120);
-  if(ritmo)setInterval(pinta,1500);
+  /* Parten un poco abajo y suben a saltos, a ratos al azar, hasta la cifra
+     real. Lo que se muestra nunca pasa de la cifra real: después de alcanzarla
+     solo sube al ritmo real de la última hora. */
+  const debe={};
+  els.forEach(b=>{const k=b.dataset.lpCifra,v=valor(k);debe[k]=reduce?0:Math.min(v*.02,k==='cuentas'?45:k==='ramos'?220:900);rodillo(b,fmt(v-debe[k]));});
+  const salto=b=>{
+    if(!activa)return;
+    const k=b.dataset.lpCifra;
+    if(debe[k]>0){const paso=Math.max(1,debe[k]*(.08+Math.random()*.22));debe[k]=Math.max(0,debe[k]-paso);}
+    rodillo(b,fmt(valor(k)-debe[k]));
+    if(debe[k]>0||ritmo)setTimeout(()=>salto(b),(debe[k]>0?700:1500)+Math.random()*(debe[k]>0?2200:3500));
+  };
+  if(!reduce)els.forEach((b,i)=>setTimeout(()=>salto(b),500+i*350+Math.random()*600));
+  else if(ritmo)setInterval(()=>{if(activa)els.forEach(b=>rodillo(b,fmt(valor(b.dataset.lpCifra))));},4000);
 }
 if(document.readyState==='complete')cifras();else window.addEventListener('load',cifras);
 
-/* Raspar el Excel */
-const esc=document.getElementById('lp-escena'),cv=document.getElementById('lp-lienzo'),aro=document.getElementById('lp-aro'),pista=document.getElementById('lp-pista'),reset=document.getElementById('lp-reset');
-const ctx=cv&&cv.getContext?cv.getContext('2d'):null;
+/* El Excel encima de la ficha: se ve el ramo solo mientras pasa el cursor (o
+   el dedo), con una estela que se va cerrando. Nunca queda borrado. */
+const esc=document.getElementById('lp-escena'),cv=document.getElementById('lp-lienzo'),aro=document.getElementById('lp-aro'),pista=document.getElementById('lp-pista');
+const ctx=cv&&cv.getContext?cv.getContext('2d'):null,buf=document.createElement('canvas'),bctx=buf.getContext?buf.getContext('2d'):null;
 const FILAS=[['','A','B','C','D','E'],['1','Ramo','Nota','%','Pond.','???'],['2','Solemne','5,5','30%','1,65',''],['3','Control 1','3,2','10','0,32','ojo'],['4','Control 2','','10%','#¡REF!',''],['5','Tareas','','15%','#¡VALOR!',''],['6','Examen','','35','=B6*D6',''],['7','TOTAL','','110%','#¡DIV/0!','¿?'],['8','','','','',''],['9','¿necesito?','=(4-E7)/','','','preguntar'],['10','','','','',''],['11','cálculo II','4,1','','???',''],['12','lab','6,0','6,8','',''],['13','','','','',''],['14','¿eximición?','','','',''],['15','','','','',''],['16','FINAL','#N/A','','',''],['17','','','','',''],['18','','','','',''],['19','','','','',''],['20','','','','',''],['21','','','','','']];
-let W=0,H=0,trazos=0,ultimo=null,listo=false;
+const VIDA=reduce?260:720;
+let W=0,H=0,DPR=1,rastro=[],dentro=null,girando=false,visto=false;
 function dibujar(){
-  if(!ctx)return;
-  const r=esc.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
-  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
-  const fh=28,c0=30,cw=(W-c0)/5;ctx.font='12px Calibri, Arial, sans-serif';ctx.textBaseline='middle';
+  if(!ctx||!bctx)return;
+  const r=esc.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=buf.width=Math.round(W*DPR);cv.height=buf.height=Math.round(H*DPR);
+  const c=bctx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  const fh=28,c0=30,cw=(W-c0)/5;c.textBaseline='middle';
   FILAS.forEach((f,i)=>f.forEach((v,j)=>{
     const x=j?c0+(j-1)*cw:0,y=i*fh,w=j?cw:c0;
     if(y>H)return;
     let fondo=null,tinta='#222';
     if(!i||!j){fondo='#f0f0f0';tinta='#666';}
-    else if(/^[#=]/.test(v)&&/#/.test(v)){tinta='#c00';}
+    else if(/#/.test(v))tinta='#c00';
     else if(/\?/.test(v))fondo='#fff2a8';
     else if(v==='5,5'||v==='6,0')fondo='#c6efce';
     else if(v==='3,2')fondo='#ffc7ce';
-    if(fondo){ctx.fillStyle=fondo;ctx.fillRect(x,y,w,fh);}
-    ctx.strokeStyle='#d4d4d4';ctx.strokeRect(x+.5,y+.5,w,fh);
-    if(v){ctx.save();ctx.beginPath();ctx.rect(x,y,w,fh);ctx.clip();ctx.fillStyle=tinta;ctx.font=(/#/.test(v)?'bold ':'')+'12px Calibri, Arial, sans-serif';ctx.textAlign=(!i||!j)?'center':'left';ctx.fillText(v,(!i||!j)?x+w/2:x+6,y+fh/2);ctx.restore();}
+    if(fondo){c.fillStyle=fondo;c.fillRect(x,y,w,fh);}
+    c.strokeStyle='#d4d4d4';c.strokeRect(x+.5,y+.5,w,fh);
+    if(v){c.save();c.beginPath();c.rect(x,y,w,fh);c.clip();c.fillStyle=tinta;c.font=(/#/.test(v)?'bold ':'')+'12px Calibri, Arial, sans-serif';c.textAlign=(!i||!j)?'center':'left';c.fillText(v,(!i||!j)?x+w/2:x+6,y+fh/2);c.restore();}
   }));
-  for(let y=FILAS.length*fh;y<H;y+=fh){ctx.strokeStyle='#d4d4d4';ctx.strokeRect(.5,y+.5,c0,fh);for(let j=0;j<5;j++)ctx.strokeRect(c0+j*cw+.5,y+.5,cw,fh);}
+  for(let y=FILAS.length*fh;y<H;y+=fh){c.strokeStyle='#d4d4d4';c.strokeRect(.5,y+.5,c0,fh);for(let k=0;k<5;k++)c.strokeRect(c0+k*cw+.5,y+.5,cw,fh);}
+  pintar();
 }
-function avance(){
-  try{const d=ctx.getImageData(0,0,cv.width,cv.height).data;let v=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<20)v++;}return v/t;}catch(e){return 0;}
+function pintar(){
+  const ahora=performance.now();
+  rastro=rastro.filter(p=>ahora-p.t<VIDA);
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(buf,0,0);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='destination-out';
+  for(const p of rastro){const a=1-(ahora-p.t)/VIDA;ctx.globalAlpha=Math.min(1,a*1.4);ctx.beginPath();ctx.arc(p.x,p.y,p.r*(.35+.65*a),0,Math.PI*2);ctx.fill();}
+  if(dentro){ctx.globalAlpha=1;ctx.beginPath();ctx.arc(dentro.x,dentro.y,dentro.r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
-function rasparA(x,y,radio){
-  ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=radio*2;
-  ctx.beginPath();ctx.moveTo(ultimo?ultimo[0]:x,ultimo?ultimo[1]:y);ctx.lineTo(x+.01,y);ctx.stroke();ultimo=[x,y];
-  if(++trazos%10===0&&avance()>.5)terminar();
+function girar(){
+  if(!activa){girando=false;return;}
+  pintar();
+  if(dentro||rastro.length)requestAnimationFrame(girar);else girando=false;
 }
-function terminar(){if(listo)return;listo=true;cv.classList.add('lp-listo');aro.style.opacity=0;esc.classList.add('lp-raspado');reset.textContent='Volver al Excel';try{if(typeof track==='function')track('landing_raspar');}catch(e){}}
-function empezar(){listo=false;trazos=0;ultimo=null;cv.classList.remove('lp-listo');esc.classList.remove('lp-raspado');reset.textContent='Mostrarlo de una';dibujar();}
-if(ctx&&esc){
+function seguir(x,y,r){
+  const u=rastro[rastro.length-1],t=performance.now();
+  if(u){const d=Math.hypot(x-u.x,y-u.y),n=Math.min(24,Math.floor(d/10));for(let i=1;i<=n;i++)rastro.push({x:u.x+(x-u.x)*i/(n+1),y:u.y+(y-u.y)*i/(n+1),r,t});}
+  rastro.push({x,y,r,t});dentro={x,y,r};
+  aro.style.transform='translate('+x+'px,'+y+'px)';aro.style.opacity=1;pista.style.opacity=0;
+  if(!visto){visto=true;try{if(typeof track==='function')track('landing_excel');}catch(e){}}
+  if(!girando){girando=true;requestAnimationFrame(girar);}
+}
+if(ctx&&bctx&&esc){
+  const tactil=!!(window.matchMedia&&matchMedia('(hover: none)').matches);
+  pista.querySelector('span').textContent=tactil?'Mantén el dedo y arrástralo':'Pasa el cursor por tu Excel';
   dibujar();
   let ancho=W;
-  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>40&&!listo){ancho=r.width;empezar();}});
+  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
-  cv.addEventListener('pointerdown',e=>{ultimo=null;try{cv.setPointerCapture(e.pointerId);}catch(_){}const [x,y]=pos(e);rasparA(x,y,e.pointerType==='mouse'?46:40);pista.style.opacity=0;});
-  cv.addEventListener('pointermove',e=>{
-    const [x,y]=pos(e);aro.style.transform='translate('+x+'px,'+y+'px)';
-    if(e.pointerType==='mouse'||e.buttons){aro.style.opacity=listo?0:1;rasparA(x,y,e.pointerType==='mouse'?46:40);pista.style.opacity=0;}
-  });
-  const soltar=()=>{ultimo=null;aro.style.opacity=0;};
-  cv.addEventListener('pointerup',soltar);cv.addEventListener('pointerleave',soltar);cv.addEventListener('pointercancel',soltar);
-  reset.addEventListener('click',()=>{if(listo){empezar();pista.style.opacity=1;}else terminar();});
+  const radio=e=>e.pointerType==='mouse'?58:52;
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){try{cv.setPointerCapture(e.pointerId);}catch(_){}}const [x,y]=pos(e);seguir(x,y,radio(e));});
+  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&!e.buttons&&!dentro)return;const [x,y]=pos(e);seguir(x,y,radio(e));});
+  const soltar=()=>{dentro=null;aro.style.opacity=0;if(!girando){girando=true;requestAnimationFrame(girar);}};
+  cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')soltar();});
+  cv.addEventListener('pointerleave',soltar);cv.addEventListener('pointercancel',soltar);
 }
 
 /* Simulador */
@@ -378,10 +446,57 @@ lp.querySelectorAll('[data-lp-amigo]').forEach(b=>b.addEventListener('click',()=
 }));
 semana();listaAhora();
 
+/* Tu U: al elegirla, la página toma su color */
+const US={
+  uc:{t:'la UC',m:'UC',a:['#2f6fe0','#FEC60D'],h:['Mallas de más de 90 carreras','Programas oficiales de tus ramos, con sus reglas','Sección en los ramos no coordinados, para sugerirte la de tu profe']},
+  uch:{t:'la U. de Chile',m:'UCH',a:['#1f7ae0','#56e2e8'],h:['Todas las carreras de la FEN, con malla','Tu correo @ug.uchile.cl para entrar','Programas y ponderaciones de tu sección']},
+  uai:{t:'la UAI',m:'UAI',a:['#8b93a3','#2dd4bf'],h:['Las 26 carreras, con su malla','Programas oficiales de tus ramos','Las reglas de nota de la UAI']},
+  uandes:{t:'la U. de los Andes',m:'UA',a:['#ff3b5c','#a78bfa'],h:['Más de 30 carreras con malla','El redondeo de la nota final como lo pide su reglamento','Tus notas desde Canvas']},
+  udd:{t:'la UDD',m:'UDD',a:['#1a7fd6','#2dd4bf'],h:['Más de 40 carreras con malla','Los bachilleratos de un año','Las siglas de los ramos de tu carrera']}};
+const mono=document.getElementById('lp-mono'),hechos=document.getElementById('lp-hechos'),tuuTit=document.getElementById('lp-tuu-titulo');
+lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
+  const u=US[b.dataset.lpU];if(!u)return;
+  lp.querySelectorAll('[data-lp-u]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  tuuTit.textContent='Hecho para '+u.t;
+  mono.textContent=u.m;mono.style.setProperty('--u',b.style.getPropertyValue('--u'));mono.style.setProperty('--u-t',b.style.getPropertyValue('--u-t'));
+  mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
+  hechos.innerHTML=u.h.map(x=>'<li>'+x+'</li>').join('');
+  lp.style.setProperty('--lp-a1',u.a[0]);lp.style.setProperty('--lp-a2',u.a[1]);
+  try{if(typeof track==='function')track('landing_u',{u:b.dataset.lpU});}catch(e){}
+}));
+
+/* Wrapped: la de arriba se va al fondo del mazo */
+const cartas=[...lp.querySelectorAll('.lp-carta')];let tope=0;
+function mazo(){cartas.forEach((c,i)=>{const k=(i-tope+cartas.length)%cartas.length;c.style.setProperty('--k',k);c.tabIndex=k?-1:0;c.setAttribute('aria-hidden',k?'true':'false');});}
+cartas.forEach(c=>c.addEventListener('click',()=>{
+  const arriba=cartas[tope];if(c!==arriba)return;
+  const sig=()=>{arriba.classList.remove('lp-vuela');tope=(tope+1)%cartas.length;mazo();cartas[tope].focus({preventScroll:true});};
+  if(reduce){sig();return;}
+  arriba.classList.add('lp-vuela');setTimeout(sig,380);
+}));
+mazo();
+
 /* Brillo que sigue al mouse; en el celular se enciende la tarjeta del centro */
 lp.querySelectorAll('.lp-tarj').forEach(t=>{
-  t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)+'px');t.style.setProperty('--my',(e.clientY-r.top)+'px');});
+  t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.setProperty('--mx',x+'px');t.style.setProperty('--my',y+'px');
+    if(e.pointerType==='mouse'&&!reduce){t.style.setProperty('--ry',((x/r.width-.5)*8).toFixed(2)+'deg');t.style.setProperty('--rx',((.5-y/r.height)*8).toFixed(2)+'deg');}});
+  t.addEventListener('pointerleave',()=>{t.style.removeProperty('--rx');t.style.removeProperty('--ry');});
 });
+/* La aurora se corre un poco hacia el mouse */
+if(!reduce&&window.matchMedia&&matchMedia('(hover: hover)').matches){
+  let pend=false,ux=0,uy=0;
+  lp.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ux=e.clientX/innerWidth-.5;uy=e.clientY/innerHeight-.5;
+    if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;lp.style.setProperty('--lp-px',(ux*-4).toFixed(2)+'vmax');lp.style.setProperty('--lp-py',(uy*-4).toFixed(2)+'vmax');lp.style.setProperty('--lp-fx',(ux*2).toFixed(3));lp.style.setProperty('--lp-fy',(uy*2).toFixed(3));});}});
+}
+/* En el celular las formas giran con el scroll y, si el teléfono lo da sin
+   pedir permiso, con la inclinación */
+if(!reduce){
+  let pendS=false;
+  lp.addEventListener('scroll',()=>{if(!pendS){pendS=true;requestAnimationFrame(()=>{pendS=false;lp.style.setProperty('--lp-fs',Math.min(1.5,lp.scrollTop/900).toFixed(3));});}},{passive:true});
+  if(window.matchMedia&&matchMedia('(hover: none)').matches&&'DeviceOrientationEvent' in window&&typeof DeviceOrientationEvent.requestPermission!=='function'){
+    window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;lp.style.setProperty('--lp-fx',Math.max(-1,Math.min(1,e.gamma/30)).toFixed(3));lp.style.setProperty('--lp-fy',Math.max(-1,Math.min(1,(e.beta-45)/30)).toFixed(3));},{passive:true});
+  }
+}
 if('IntersectionObserver' in window){
   const ioSube=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('lp-vis');ioSube.unobserve(e.target);}}),{threshold:.12});
   lp.querySelectorAll('.lp-sube').forEach(s=>ioSube.observe(s));
