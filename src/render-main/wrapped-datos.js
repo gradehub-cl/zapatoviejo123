@@ -122,8 +122,12 @@ function datosWrapped(ramos){
     ranking:orden.map(x=>({nombre:x.r.nombre,color:x.r.color,avg:x.avg})),
     // Una lámina por ramo, en orden alfabético: el número es el del álbum.
     laminas:[...lista].sort((a,b)=>String(a.r.nombre).localeCompare(String(b.r.nombre),'es')).map(({r,avg})=>{
-      const notas=(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>({valor:n.valor,nombre:n.nombre||c.nombre})));
-      return {r,avg,aprobado:aprobadoWrapped(r,avg),notas:notas.length,mejor:notas.reduce((m,n)=>!m||n.valor>m.valor?n:m,null)};
+      const notas=(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>({valor:n.valor,nombre:n.nombre||c.nombre,fecha:String(n.fecha||c.fecha||'').slice(0,10)})));
+      // En orden de fecha cuando las hay (las sin fecha, al final, como están
+      // guardadas): la lámina dibuja cómo le fue en el ramo de principio a fin.
+      const serie=notas.map((n,k)=>({...n,k})).sort((a,b)=>(a.fecha||'~')<(b.fecha||'~')?-1:(a.fecha||'~')>(b.fecha||'~')?1:a.k-b.k);
+      return {r,avg,aprobado:aprobadoWrapped(r,avg),notas:notas.length,mejor:notas.reduce((m,n)=>!m||n.valor>m.valor?n:m,null),
+        serie:serie.map(n=>({valor:n.valor,nombre:n.nombre})),siete:notas.some(n=>n.valor>=7)};
     }),
     aprobando:lista.filter(x=>aprobadoWrapped(x.r,x.avg)).length,
     // Reprobado solo si ya no queda nada por registrar: un ramo abierto no se da por perdido.
@@ -271,6 +275,39 @@ function personalidadWrapped(d){
   const opciones=PERSONALIDADES_WRAPPED.filter(p=>p===elegida||otras.slice(0,4).includes(p)).slice(0,5);
   return {...elegida,opciones,letra:'ABCDE'[opciones.indexOf(elegida)]};
 }
+// La racha más larga de notas seguidas (por fecha) desde `piso`.
+function rachaWrapped(fechadas,piso=5){
+  let mejor=0,actual=0;
+  fechadas.forEach(x=>{actual=x.n.valor>=piso?actual+1:0;if(actual>mejor)mejor=actual;});
+  return mejor;
+}
+// El mes con más evaluaciones rendidas. Desde tres, y solo si no empata con otro.
+function mesIntensoWrapped(fechadas){
+  const por=new Map();
+  fechadas.forEach(x=>{const m=x.fecha.slice(0,7);por.set(m,(por.get(m)||0)+1);});
+  const orden=[...por].sort((a,b)=>b[1]-a[1]);
+  if(!orden.length||orden[0][1]<3||(orden[1]&&orden[1][1]===orden[0][1]))return null;
+  const [y,m]=orden[0][0].split('-').map(Number);
+  return {nombre:new Date(Date.UTC(y,m-1,15)).toLocaleDateString('es-CL',{month:'long',timeZone:'UTC'}),k:orden[0][1]};
+}
+// «Tu semestre en números»: solo las casillas que tienen algo que decir, en
+// un orden fijo. Son conteos de la propia hoja: nada se compara con nadie.
+function numerosWrapped(d,ramos,fechadas){
+  const out=[],valores=d.valores||[];
+  out.push({cifra:String(d.nNotas),texto:d.nNotas===1?'nota anotada':'notas anotadas'});
+  out.push({cifra:String(d.nRamos),texto:d.nRamos===1?'ramo':'ramos'});
+  const sietes=valores.filter(v=>v>=7).length,sobreSeis=valores.filter(v=>v>=6).length;
+  if(sietes)out.push({cifra:String(sietes),texto:sietes===1?'siete':'sietes'});
+  else if(sobreSeis)out.push({cifra:String(sobreSeis),texto:sobreSeis===1?'nota sobre 6,0':'notas sobre 6,0'});
+  const racha=rachaWrapped(fechadas);
+  if(racha>=3)out.push({cifra:String(racha),texto:'notas seguidas sobre 5,0'});
+  const mes=mesIntensoWrapped(fechadas);
+  if(mes)out.push({palabra:mes.nombre,texto:`tu mes más intenso: ${mes.k} evaluaciones`});
+  // El ramo con más notas, si se despega de los demás.
+  const por=(d.laminas||[]).map(l=>[l.r.nombre,l.notas]).sort((a,b)=>b[1]-a[1]);
+  if(por.length>1&&por[0][1]>por[1][1]&&por[0][1]>=4)out.push({palabra:String(por[0][0]),texto:`el ramo con más notas: ${por[0][1]}`});
+  return out.length>=4?out.slice(0,6):null;
+}
 function extrasWrapped(d,ramos){
   const fechadas=notasFechadasWrapped(ramos);
   d.valores=ramos.flatMap(r=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>n.valor)));
@@ -278,6 +315,7 @@ function extrasWrapped(d,ramos){
   d.primera=fechadas[0]?{valor:fechadas[0].n.valor,nombre:fechadas[0].nombre,ramo:fechadas[0].r.nombre,fecha:fechaCortaWrapped(fechadas[0].fecha)}:null;
   d.remontada=remontadaWrapped(ramos,evolucionWrapped(ramos,fechadas));
   d.mitades=mitadesWrapped(fechadas);
+  d.numeros=numerosWrapped(d,ramos,fechadas);
   d.personalidad=personalidadWrapped(d);
   return d;
 }
