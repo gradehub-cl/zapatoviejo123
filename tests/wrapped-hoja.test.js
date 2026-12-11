@@ -292,7 +292,7 @@ check('en la web no cambia nada: sin sobre ni primera nota, con la pregunta y la
   assert.ok(!web.some(x=>x.tipo==='laminas'||x.k==='Tu primera nota fue un'));
   assert.equal(web.filter(x=>x.tipo==='pregunta').length,1);
   assert.ok(web.some(x=>x.forma==='objeto')&&web.some(x=>/Remontada/.test(JSON.stringify(x.compartible||''))),'la semana y la remontada salen las dos');
-  assert.match(css,/@keyframes wrappedEntra\{from\{opacity:0;transform:translate\(var\(--entra-x,24px\),var\(--entra-y,0px\)\);\}\}/,'entra desde el lado');
+  assert.match(css,/@keyframes wrappedEntra\{from\{opacity:0;[^}]*translate\(calc\(var\(--entra-x,24px\) \* 1\.6\),var\(--entra-y,0px\)\)/,'entra desde el lado');
   assert.doesNotMatch(css,/app-nativa \.wrapped\{[^}]*--entra-y/,'tampoco en la app entra desde abajo');
   // Y en la app, con los mismos datos, la remontada deja fuera a la semana.
   const app=enApp(historias);
@@ -444,4 +444,15 @@ check('la tabla muestra un empate real sin coronar a uno solo',()=>{
   assert.deepEqual(run('promediosTablaWrapped(__t)'),['6,43','6,38','5,0']);
   assert.equal(run('puntaTablaWrapped(__t).length'),1);
   assert.equal(run('listaYWrapped(["A","B"])'),'A y B');
+});
+
+check('con empate arriba la hoja compartible no corona un ramo estrella',()=>{
+  // Deja S como estaba: la prueba del recado, que es asíncrona, lo está usando.
+  ctx.__antes=run('S');
+  const d=datos([ramo('A',[nota('a1',6.4,'2026-09-01'),nota('a2',6.4,'2026-10-01')]),ramo('B',[nota('b1',6.4,'2026-09-02'),nota('b2',6.4,'2026-10-02')]),
+    ramo('C',[nota('c1',5,'2026-09-03'),nota('c2',5,'2026-10-03')])]);
+  ctx.__d=d;
+  const hoja=run('slidesWrapped(__d,null,"2026-2").at(-1).hoja');
+  run('S=__antes');
+  assert.ok(!hoja||!hoja.estrella);
 });
