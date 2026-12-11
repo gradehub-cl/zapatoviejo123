@@ -301,6 +301,15 @@ function pintarCanvasAgente(){
       +error+'<button type="button" class="agent-canvas-quitar" onclick="quitarCanvasAgente()"'+(canvasAgente.ocupado?' disabled':'')+'>Quitar acceso</button></div>';
     return;
   }
+  if(canvasAgente.desdeApp){
+    // La app ya tiene el token (Ajustes › Canvas): se manda con un toque.
+    raiz.innerHTML='<div class="agent-canvas-card">'+titulo
+      +'<span>Así puede ver tus cursos, notas publicadas, avisos y el programa, y proponerte cambios que tú revisas. Solo lee: no entrega tareas ni escribe mensajes.</span>'
+      +error
+      +'<button type="button" class="settings-reset-btn agent-url-create" onclick="conectarCanvasAgenteDesdeApp()"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Dejar que mi agente lea Canvas')+'</button>'
+      +'<span class="agent-explainer-no">Usa la conexión de Canvas que ya tienes en esta app. Queda cifrada en GradeHub por 90 días y la puedes quitar acá cuando quieras.</span></div>';
+    return;
+  }
   raiz.innerHTML='<div class="agent-canvas-card">'+titulo
     +'<span>Así puede ver tus cursos, notas publicadas, avisos y el programa, y proponerte cambios que tú revisas. Solo lee: no entrega tareas ni escribe mensajes.</span>'
     +'<label class="modal-label" for="s-agent-canvas-token">Token de acceso de Canvas</label>'
@@ -317,7 +326,8 @@ async function cargarCanvasAgente(){
   try{
     const d=await pedirCanvasAgente('GET');
     if(currentUser?.id!==cuenta)return;
-    canvasAgente=d.conectado?{estado:'conectado',vence:d.vence}:{estado:'desconectado'};
+    canvasAgente=d.conectado?{estado:'conectado',vence:d.vence}:{estado:'desconectado',desdeApp:await canvasAgenteDesdeApp()};
+    if(currentUser?.id!==cuenta)return;
   }catch(e){
     if(currentUser?.id!==cuenta)return;
     // 503: el servidor todavía no tiene Canvas activo. No se ofrece.
@@ -344,6 +354,33 @@ async function conectarCanvasAgente(){
   }
   pintarCanvasAgente();
 }
+// ¿Esta app ya tiene el token de Canvas y sabe mandarlo? (UC, build nuevo)
+async function canvasAgenteDesdeApp(){
+  if(S.tenant!=='uc'||typeof canvasDisponible!=='function'||!canvasDisponible()||!canvasEnviaAlAgente())return false;
+  try{return (await pluginCanvas().estado())?.conectado===true;}catch(e){return false;}
+}
+async function conectarCanvasAgenteDesdeApp(){
+  const cuenta=currentUser.id,plugin=pluginCanvas();
+  if(!plugin){canvasAgente={estado:'desconectado'};pintarCanvasAgente();return;}
+  canvasAgente={estado:'desconectado',desdeApp:true,ocupado:true};pintarCanvasAgente();
+  try{
+    const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
+    const jwt=sesion&&sesion.session&&sesion.session.access_token;
+    if(!jwt)throw new Error('Inicia sesión de nuevo para seguir.');
+    const vence=new Date(Date.now()+89*86400000).toISOString();
+    const d=await plugin.enviarAlAgente({jwt,vence});
+    if(currentUser?.id!==cuenta)return;
+    canvasAgente={estado:'conectado',vence:d.vence};
+    track('canvas_agente_conectado',{universidad:S.tenant,desde:'app'});
+    showToast('Listo: tu agente ya puede leer Canvas');
+  }catch(e){
+    if(currentUser?.id!==cuenta)return;
+    // Sin token en el teléfono (lo borró Canvas): se vuelve a pegar.
+    const sinToken=String(e?.code)==='401'&&/Conecta Canvas/.test(e?.message||'');
+    canvasAgente={estado:'desconectado',desdeApp:!sinToken,error:e?.message||'No pudimos conectar Canvas a tu agente.'};
+  }
+  pintarCanvasAgente();
+}
 function quitarCanvasAgente(){
   showConfirm('¿Quitarle a tu agente el acceso a Canvas?','El token se borra de GradeHub al tiro. Para anularlo del todo, bórralo también en Canvas.',()=>quitarCanvasAgenteYa(),{label:'Quitar acceso',danger:true,focusCancel:true});
 }
@@ -353,7 +390,7 @@ async function quitarCanvasAgenteYa(){
   try{
     await pedirCanvasAgente('DELETE');
     if(currentUser?.id!==cuenta)return;
-    canvasAgente={estado:'desconectado'};
+    canvasAgente={estado:'desconectado',desdeApp:await canvasAgenteDesdeApp()};
     track('canvas_agente_quitado',{});
     showToast('Tu agente ya no puede leer Canvas');
   }catch(e){

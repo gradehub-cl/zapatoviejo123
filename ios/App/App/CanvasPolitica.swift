@@ -8,6 +8,15 @@ enum CanvasPolitica {
     static let host = "cursos.canvas.uc.cl"
     static let api = "https://cursos.canvas.uc.cl/api/v1/"
     static let paginasMax = 10
+    // A dónde puede ir el token cuando la persona deja que su agente lea Canvas.
+    static let servidorAgente = "https://gradehub.cl/canvas-conexion"
+    // La sesión de GradeHub (JWT de Supabase) y el vencimiento ISO del pedido.
+    static func sesionValida(_ jwt: String) -> Bool {
+        jwt.count <= 4096 && calza(jwt, "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$")
+    }
+    static func venceValido(_ vence: String) -> Bool {
+        vence.count <= 40 && calza(vence, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{5,15}(Z|[+-][0-9]{2}:[0-9]{2})$")
+    }
     static let bytesMax = 2 * 1024 * 1024
     static let contextosMax = 10
     // El programa llega como texto plano y con tope: nunca HTML a la web.

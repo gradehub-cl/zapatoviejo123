@@ -50,5 +50,36 @@ const TOKEN='4321~'+'Q'.repeat(24);
   for(const prep of ["enAppNativa=()=>false","enAppNativa=()=>true;S.tenant='uai'","S.tenant='uc';S.tipoCuenta='profesor'"]){
     run(prep);pedidos.length=0;await run('cargarCanvasAgente()');assert.ok(caja.hidden,prep);assert.equal(pedidos.length,0);
   }
-  console.log('PASS Canvas para el agente en Ajustes: oculto sin servidor, token sin guardar en la app, U de la lista, rechazo y quitar');
+  // UC con Canvas ya conectado en la app y build nuevo: un toque, sin pegar.
+  const enviados=[];
+  run("S.tipoCuenta='estudiante';enAppNativa=()=>true;S.tenant='uc'");
+  ctx.window.Capacitor.PluginHeaders=[{name:'GradeHubCanvas',methods:[{name:'estado'},{name:'enviarAlAgente'}]}];
+  ctx.window.Capacitor.Plugins={GradeHubCanvas:{estado:async()=>({conectado:true}),
+    enviarAlAgente:async a=>{enviados.push(a);if(a.falla)throw Object.assign(new Error(a.falla),{code:'401'});return {conectado:true,vence:'2027-03-09T00:00:00.000Z'};}}};
+  respuesta=()=>[200,{conectado:false,vence:null}];
+  await run('cargarCanvasAgente()');
+  assert.match(caja.innerHTML,/Dejar que mi agente lea Canvas/);assert.doesNotMatch(caja.innerHTML,/type="password"/,'no pide pegar');
+  pedidos.length=0;await run('conectarCanvasAgenteDesdeApp()');
+  assert.equal(enviados.length,1);assert.equal(enviados[0].jwt,'jwt-sintetico');assert.equal(enviados[0].cuenta,'cuenta-sintetica');
+  assert.ok(!('token' in enviados[0])&&!('url' in enviados[0]),'la web no elige token ni destino');
+  assert.equal(pedidos.length,0,'el token sale del teléfono, no de la web');assert.match(caja.innerHTML,/Conectado hasta el/);
+  // Build viejo sin el método: vuelve a pedir pegarlo.
+  ctx.window.Capacitor.PluginHeaders=[{name:'GradeHubCanvas',methods:[{name:'estado'}]}];
+  await run('cargarCanvasAgente()');assert.match(caja.innerHTML,/type="password"/);
+  // Sin token en el teléfono: también se pega.
+  ctx.window.Capacitor.PluginHeaders=[{name:'GradeHubCanvas',methods:[{name:'enviarAlAgente'}]}];
+  ctx.window.Capacitor.Plugins.GradeHubCanvas.estado=async()=>({conectado:false});
+  await run('cargarCanvasAgente()');assert.match(caja.innerHTML,/type="password"/);
+  console.log('PASS Canvas para el agente en Ajustes: oculto sin servidor, token sin guardar en la app, U de la lista, rechazo, quitar y envío desde la app');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+// Lo nativo: el destino del token está fijo en el teléfono, nunca lo elige la web.
+{
+  const swift=leer('ios/App/App/CanvasPlugin.swift'),pol=leer('ios/App/App/CanvasPolitica.swift');
+  const java=leer('android/app/src/main/java/cl/gradehub/app/GradeHubCanvas.java'),http=leer('android/app/src/main/java/cl/gradehub/app/CanvasHttp.java'),polJ=leer('android/app/src/main/java/cl/gradehub/app/CanvasPolitica.java');
+  assert.match(swift,/CAPPluginMethod\(name: "enviarAlAgente"/);assert.match(pol,/servidorAgente = "https:\/\/gradehub\.cl\/canvas-conexion"/);
+  assert.match(swift,/URL\(string: CanvasPolitica\.servidorAgente\)/);assert.doesNotMatch(swift,/getString\("url"\)/);
+  assert.match(swift,/CanvasSinRedirecciones\(\), delegateQueue: nil\)\n\s+defer \{ session\.invalidateAndCancel\(\) \}\n\s+var pedido = URLRequest\(url: url/);
+  assert.match(java,/public void enviarAlAgente\(PluginCall call\)/);assert.match(polJ,/SERVIDOR_AGENTE = "https:\/\/gradehub\.cl\/canvas-conexion"/);
+  assert.match(http,/\.url\(CanvasPolitica\.SERVIDOR_AGENTE\)/);assert.doesNotMatch(java,/getString\("url"/);
+  console.log('PASS el token de la app solo puede ir a gradehub.cl/canvas-conexion, sin redirecciones');
+}
