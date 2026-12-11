@@ -55,7 +55,7 @@ Actualiza esta tabla cuando agregues o quites una herramienta.
 | Ajustes (tema, avisos, privacidad) | — | 🚫 preferencias del dispositivo; bajo valor y riesgo de sorpresa |
 | Correo, contraseña, MFA, borrar cuenta | — | 🚫 `PROHIBIDO` |
 | Conectar o desconectar agentes | — | 🚫 se hace en Ajustes; un agente no se autoriza a sí mismo |
-| Canvas (notas, programa, calendario) | — | ⏳ en #1307 / #1308, en revisión legal; no duplicar |
+| Canvas (cursos, evaluaciones, notas, programa, avisos) | `canvas_cursos`, `canvas_evaluaciones`, `canvas_notas`, `canvas_programa`, `canvas_avisos` | ✅ lectura con el token que la persona conecta para su agente (UC, UAndes, UDD); aparecen cuando Pages tiene `CANVAS_TOKEN_KEY` |
 
 ## Avisos del agente
 
