@@ -55,12 +55,24 @@ function despegar(a,svg,destino){
 // que al día siguiente entraron bien (errores_app, 2026-10-26). Antes de mostrar
 // el aviso se pide de nuevo; si llega entero, se recarga la página, que con el
 // archivo ya en caché arranca desde cero y no a medias (los scripts que corrieron
-// sin app.js quedaron incompletos). Una vez por pestaña y versión: si vuelve a
-// fallar, sale el aviso de recargar en vez de una recarga sin fin.
+// sin app.js quedaron incompletos). Hasta dos veces por pestaña y versión: si
+// vuelve a fallar, sale el aviso de recargar en vez de una recarga sin fin.
+// Con una sola vez, el aviso salía y la persona recargaba a mano unos segundos
+// después y entraba bien (errores_app, 10-12-2026); la segunda vez además
+// vacía la caché del service worker, por si guardó una copia mala.
 const REINTENTO_APP_JS='gradehub_reintento_app_js';
+const MAX_REINTENTOS_APP_JS=2;
+function reintentosAppJs(version){
+  // «abc1234» (formato anterior) es un intento; «abc1234|2», dos.
+  const marca=String(sessionStorage.getItem(REINTENTO_APP_JS)||'');
+  const [v,n]=marca.split('|');
+  return v===version?(Number(n)||1):0;
+}
 async function reintentarAppJs(){
   const version=versionDeLaApp();
-  try{if(sessionStorage.getItem(REINTENTO_APP_JS)===version)return false;}catch(e){return false;}
+  let intentos;
+  try{intentos=reintentosAppJs(version);}catch(e){return false;}
+  if(intentos>=MAX_REINTENTOS_APP_JS)return false;
   const script=document.querySelector('script[src*="app.js?v="]');
   if(!script||!script.src||typeof fetch!=='function')return false;
   const control=typeof AbortController==='function'?new AbortController():null;
@@ -71,7 +83,8 @@ async function reintentarAppJs(){
     await r.text();
   }catch(e){return false;}
   finally{clearTimeout(plazo);}
-  try{sessionStorage.setItem(REINTENTO_APP_JS,version);}catch(e){return false;}
+  try{sessionStorage.setItem(REINTENTO_APP_JS,intentos?version+'|'+(intentos+1):version);}catch(e){return false;}
+  if(intentos){try{if(typeof caches!=='undefined')for(const k of await caches.keys())await caches.delete(k);}catch(e){}}
   location.reload();
   return true;
 }

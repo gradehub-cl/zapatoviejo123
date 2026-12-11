@@ -336,7 +336,7 @@ function abrirProgramaPdf(ramoId){
     </div>
   </form>`;
   const form=caja.querySelector('form'),estado=form.querySelector('.programa-pdf-archivo'),error=form.querySelector('.programa-pdf-error');
-  const progreso=form.querySelector('[data-programa-progreso]'),enviar=form.querySelector('[type=submit]');
+  const progreso=form.querySelector('[data-programa-progreso]'),enviar=botonEnvioDe(form);
   const vigente=()=>currentUser?.id===usuario&&form.isConnected&&document.getElementById('modal')?.classList.contains('open');
   const cerrar=form.querySelector('[data-programa-cancelar]');
   cerrar.addEventListener('click',closeModal);
