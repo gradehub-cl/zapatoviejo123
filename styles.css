@@ -3833,16 +3833,21 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .wrapped-heroe>.hoja-prueba{animation:hojaAterriza 620ms var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + 120ms);}
 @keyframes hojaAterriza{from{opacity:0;transform:translateY(-46px) rotate(-9deg) scale(1.06);}55%{opacity:1;}}
 /* Tu semestre en números: casillas de libreta. La primera, resaltada. */
-.hoja-libreta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0;padding:0;list-style:none;max-width:400px;}
-.hoja-libreta{perspective:700px;}
-.hoja-libreta li{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 12px 11px;border:2px solid var(--tinta);border-radius:12px;background:var(--sup);transform-origin:top center;animation:libretaVoltea 520ms var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 110ms + 200ms);}
-.hoja-libreta li:first-child{background:var(--acento);border-color:#1D1D1F;color:#1D1D1F;}
-.hoja-libreta li:first-child>span{color:#3A3730;}
-.hoja-libreta .cifra{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
-.hoja-libreta .palabra{font-size:22px;font-weight:850;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+/* «Tu semestre en números» como un bento de libreta: la primera casilla (las
+   notas anotadas) ocupa todo el ancho con la cifra grande; las demás van de a
+   dos, con la cifra arriba y qué es abajo, alineadas entre sí. Si queda una
+   sola en la última fila, ocupa el ancho completo en vez de dejar un hueco. */
+.hoja-libreta{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(100px,auto);gap:10px;margin:16px 0 0;padding:0;list-style:none;max-width:400px;perspective:700px;}
+.hoja-libreta li{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;padding:14px 14px 13px;border:2px solid var(--tinta);border-radius:16px;background:var(--sup);transform-origin:top center;animation:libretaVoltea 640ms var(--resorte) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 90ms + 200ms);}
+.hoja-libreta li:first-child{grid-column:1/-1;flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:12px;min-height:116px;background:var(--acento);border-color:#1D1D1F;color:#1D1D1F;}
+.hoja-libreta li:first-child>span{padding-bottom:12px;font-size:18px;font-weight:600;color:#3A3730;}
+.hoja-libreta li:last-child:nth-child(even){grid-column:1/-1;}
+.hoja-libreta .cifra{font-size:56px;font-weight:900;line-height:.9;letter-spacing:-.045em;font-variant-numeric:tabular-nums;}
+.hoja-libreta li:first-child .cifra{font-size:96px;line-height:.82;}
+.hoja-libreta .palabra{font-size:22px;font-weight:850;line-height:1.08;letter-spacing:-.025em;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .hoja-libreta .palabra::first-letter{text-transform:uppercase;}
-.hoja-libreta li>span{font-size:14px;line-height:1.3;color:var(--tinta-2);}
-@keyframes libretaVoltea{from{opacity:0;transform:rotateX(-80deg);}40%{opacity:1;}}
+.hoja-libreta li>span{font-size:15px;line-height:1.3;font-weight:500;color:var(--tinta-2);text-wrap:balance;}
+@keyframes libretaVoltea{from{opacity:0;transform:rotateX(-80deg) translateY(-8px);}40%{opacity:1;}}
 /* La tabla del semestre: barras en el color de cada ramo sobre 1,0–7,0. */
 .hoja-tabla{display:grid;gap:10px;margin:16px 0 4px;padding:0;list-style:none;max-width:400px;font-variant-numeric:tabular-nums;}
 .hoja-tabla li{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;align-items:center;column-gap:10px;row-gap:4px;animation:wrappedAparece var(--motion-base) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 90ms + 200ms);}
