@@ -100,6 +100,40 @@ public final class GradeHubCanvas extends Plugin {
         call.reject("No pudimos desconectar Canvas en este teléfono.");
     }
 
+    // Canvas para tu agente (Lucas, 2026-12-11): con el botón de Ajustes ›
+    // Agentes, el teléfono manda el token que ya guarda al servidor de GradeHub,
+    // que lo cifra para que el agente LEA Canvas. El token no vuelve a la web.
+    @PluginMethod
+    public void enviarAlAgente(PluginCall call) {
+        String cuenta = cuenta(call);
+        if (cuenta == null) return;
+        String sesion = call.getString("jwt", "");
+        String vence = call.getString("vence", "");
+        if (!CanvasPolitica.sesionValida(sesion) || !CanvasPolitica.venceValido(vence)) {
+            call.reject("Inicia sesión de nuevo para seguir.");
+            return;
+        }
+        final CanvasTokens.Lectura lectura;
+        try {
+            lectura = tokens.leer(cuenta);
+        } catch (Exception error) {
+            call.reject("No pudimos leer la conexión de Canvas en este teléfono.");
+            return;
+        }
+        if (lectura == null) {
+            call.reject("Conecta Canvas primero.", "401");
+            return;
+        }
+        RED.execute(() -> {
+            try {
+                String hasta = HTTP.enviarAlAgente(lectura.token, sesion, vence);
+                call.resolve(new JSObject().put("conectado", true).put("vence", hasta));
+            } catch (CanvasHttp.Rechazo error) {
+                call.reject(error.getMessage(), String.valueOf(error.codigo));
+            }
+        });
+    }
+
     @PluginMethod
     public void get(PluginCall call) {
         String cuenta = cuenta(call);
