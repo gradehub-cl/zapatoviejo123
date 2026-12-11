@@ -7921,11 +7921,6 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-abierto .lp-cromo.lp-ver{z-index:20;transform:translate(calc(var(--p)*var(--sep) - 2*var(--sep)),-52px) rotate(var(--rx2,0deg)) scale(1.05)}
 #landing .lp-listo .lp-cromo{transition-delay:0ms;transition-duration:520ms}
 #landing .lp-abierto .lp-cromo.lp-sale{transform:translate(calc(var(--dir,-1)*125%),-60px) rotate(calc(var(--dir,-1)*20deg));transition-duration:340ms}
-#landing .lp-mazoctl{position:absolute;left:50%;bottom:52px;z-index:7;display:flex;align-items:center;gap:6px;transform:translateX(-50%);padding:4px;border-radius:999px;background:var(--lp-glass2);border:1px solid var(--lp-edge);box-shadow:0 10px 30px -14px var(--lp-sombra)}
-#landing .lp-mazoctl[hidden]{display:none}
-#landing .lp-mazoctl button{white-space:nowrap;min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;font:inherit;font-weight:750;color:var(--lp-ink);cursor:pointer}
-#landing .lp-mazoctl output{min-width:3.2em;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;color:var(--lp-ink2)}
-@media (hover:hover){#landing .lp-mazoctl button:hover{background:var(--lp-line)}}
 #landing .lp-giro2{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 600ms var(--ease-out)}
 #landing .lp-cromo[aria-pressed=true] .lp-giro2{transform:rotateY(180deg)}
 /* Láminas: cada una con su color (--c), una franja diagonal, la cifra enorme

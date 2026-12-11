@@ -387,7 +387,6 @@
      <span class="lp-bulto" aria-hidden="true"><i></i></span>
      <span class="lp-brillo" aria-hidden="true"></span>
     </button>
-    <div class="lp-mazoctl" id="lp-mazoctl" hidden><button type="button" id="lp-mant" aria-label="Lámina anterior">‹</button><output id="lp-mcuenta" aria-live="polite">1 / 5</output><button type="button" id="lp-mvol">Dar vuelta</button><button type="button" id="lp-msig" aria-label="Siguiente lámina">›</button></div>
     <button type="button" class="lp-otro-sobre" id="lp-otro" hidden>Abrir otro sobre</button>
    </div>
   </section>
@@ -814,12 +813,10 @@ function repartir(){
 }
 function mostrarCromo(c){orden.forEach(o=>{if(o!==c)o.classList.remove('lp-ver');});c.classList.add('lp-ver');}
 /* El mazo: la de arriba se pasa al fondo con un toque, deslizando o con las
-   flechas; «Dar vuelta» muestra su reverso. */
+   flechas (con la lámina de arriba enfocada). */
 let orden=[],arrastre=false;
-const ctl=document.getElementById('lp-mazoctl'),cuenta=document.getElementById('lp-mcuenta');
 function actualizarMazo(){
-  orden.forEach((c,i)=>{c.style.setProperty('--p',Math.min(i,4));if(i===0)c.dataset.top='';else delete c.dataset.top;c.tabIndex=-1;c.classList.remove('lp-ver');c.setAttribute('aria-hidden',String(i!==0));});
-  if(cuenta&&orden[0])cuenta.textContent=(Number(orden[0].style.getPropertyValue('--i'))+1)+' / '+orden.length;
+  orden.forEach((c,i)=>{c.style.setProperty('--p',Math.min(i,4));if(i===0)c.dataset.top='';else delete c.dataset.top;c.tabIndex=i===0?0:-1;c.classList.remove('lp-ver');c.setAttribute('aria-hidden',String(i!==0));});
 }
 function pasar(dir){
   if(!orden.length)return;
@@ -829,11 +826,7 @@ function pasar(dir){
   else{const ult=orden.pop();orden.unshift(ult);ult.style.setProperty('--dir',1);ult.classList.add('lp-sale');actualizarMazo();
     requestAnimationFrame(()=>requestAnimationFrame(()=>ult.classList.remove('lp-sale')));}
 }
-function voltear(){const t=orden.find(o=>o.classList.contains('lp-ver'))||orden[0];if(t)t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));}
-if(ctl){
-  document.getElementById('lp-mant').addEventListener('click',()=>pasar(1));
-  document.getElementById('lp-msig').addEventListener('click',()=>pasar(-1));
-  document.getElementById('lp-mvol').addEventListener('click',voltear);
+{
   album.addEventListener('keydown',e=>{if(!album.classList.contains('lp-abierto'))return;
     if(e.key==='ArrowLeft'){e.preventDefault();pasar(1);}else if(e.key==='ArrowRight'){e.preventDefault();pasar(-1);}});
   let x0=null;
@@ -876,7 +869,7 @@ function abrir(si){
   album.classList.toggle('lp-abierto',si);album.classList.remove('lp-listo');
   cajaCromos.setAttribute('aria-hidden',String(!si));
   if(!si){otro.hidden=true;if(ctl)ctl.hidden=true;}
-  if(si){setTimeout(()=>{album.classList.add('lp-listo');otro.hidden=false;if(ctl)ctl.hidden=false;const b=document.getElementById('lp-msig');if(b)b.focus({preventScroll:true});},reduce?0:1500);try{if(typeof track==='function')track('landing_wrapped');}catch(e){}}
+  if(si){setTimeout(()=>{album.classList.add('lp-listo');otro.hidden=false;},reduce?0:1500);try{if(typeof track==='function')track('landing_wrapped');}catch(e){}}
   else{nuevoSobre();sobre.focus({preventScroll:true});album.classList.remove('lp-hay-legend','lp-hay-prisma');if(avisoR)avisoR.textContent='';orden=[];setTimeout(()=>{if(!album.classList.contains('lp-abierto'))cajaCromos.innerHTML='';},reduce?0:700);}
 }
 if(album){
