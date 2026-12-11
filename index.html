@@ -405,8 +405,8 @@
    <div class="lp-libro lp-glass">
     <div class="lp-rcab">
      <small id="lp-rcuando">Balance de GradeHub · hoy</small>
-     <b class="lp-rbal" id="lp-rbal">−$570.000</b>
-     <p class="lp-rsub"><span class="lp-menos" id="lp-rpuesto">−$600.000 puestos</span><span class="lp-mas" id="lp-rentrado">+$30.000 entrados</span></p>
+     <b class="lp-rbal" id="lp-rbal">−$389.778</b>
+     <p class="lp-rsub"><span class="lp-menos" id="lp-rpuesto">−$394.778 puestos</span><span class="lp-mas" id="lp-rentrado">+$5.000 entrados</span></p>
     </div>
     <svg class="lp-rgraf" id="lp-rgraf" viewBox="0 0 320 170" role="img" aria-label="Desde agosto hemos puesto 600 mil pesos en servidores y tiendas de apps; desde noviembre han entrado 30 mil pesos de avisos de profes">
      <defs><linearGradient id="lp-rg-r" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
@@ -871,16 +871,18 @@ function pasar(dir){
    lo puesto y lo entrado, acumulados mes a mes. Al pasar el dedo, el balance
    de arriba muestra ese mes. MONTOS PROVISORIOS: los exactos los da Lucas. */
 {const g=document.getElementById('lp-rgraf');if(g){
-  const MESES=[['Ago','agosto',90000,0],['Sep','septiembre',180000,0],['Oct','octubre',300000,0],['Nov','noviembre',450000,12000],['Dic','diciembre',600000,30000]];
+  /* Montos reales acumulados (Lucas, 11-12-2026): gastos de su registro desde
+     agosto e ingresos de $5.000 el 1 de noviembre. Diciembre va hasta hoy. */
+  const MESES=[['Ago','agosto',30000,0],['Sep','septiembre',50000,0],['Oct','octubre',70000,0],['Nov','noviembre',369028,5000],['Dic','diciembre',394778,5000]];
   const peso=n=>'$'+Math.round(n).toLocaleString('es-CL');
-  const x0=48,y0=150,y1=10,MAX=600000;let W=320,x1=312,act=MESES.length-1;
+  const x0=48,y0=150,y1=10,MAX=400000;let W=320,x1=312,act=MESES.length-1;
   const X=i=>x0+(x1-x0)*i/(MESES.length-1),Y=v=>y0-(y0-y1)*v/MAX;
   const bal=document.getElementById('lp-rbal'),cu=document.getElementById('lp-rcuando'),rp=document.getElementById('lp-rpuesto'),re=document.getElementById('lp-rentrado'),cur=document.getElementById('lp-rcur'),dg=document.getElementById('lp-rpg'),di=document.getElementById('lp-rpi');
   function mostrar(i,hoy){act=i;const m=MESES[i];bal.textContent='−'+peso(m[2]-m[3]);cu.textContent=hoy?'Balance de GradeHub · hoy':'Balance de GradeHub · fines de '+m[1];
     rp.textContent='−'+peso(m[2])+' puestos';re.textContent='+'+peso(m[3])+' entrados';
     cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));dg.setAttribute('cx',X(i));dg.setAttribute('cy',Y(m[2]));di.setAttribute('cx',X(i));di.setAttribute('cy',Y(m[3]));}
   function dibujarR(){W=Math.max(320,Math.round((g.clientWidth||320)*170/250));x1=W-8;g.setAttribute('viewBox','0 0 '+W+' 170');
-    document.getElementById('lp-rejes').innerHTML=[0,200000,400000,600000].map(v=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)+3)+'">'+(v?'$'+v/1000+' mil':'$0')+'</text>').join('')
+    document.getElementById('lp-rejes').innerHTML=[0,100000,200000,300000,400000].map(v=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)+3)+'">'+(v?'$'+v/1000+' mil':'$0')+'</text>').join('')
       +MESES.map((m,i)=>'<text x="'+X(i)+'" y="166" text-anchor="middle">'+m[0]+'</text>').join('');
     const pg=MESES.map((m,i)=>[X(i),Y(m[2])]),pi=MESES.map((m,i)=>[X(i),Y(m[3])]),f=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
     document.getElementById('lp-rlg').setAttribute('points',f(pg));document.getElementById('lp-rli').setAttribute('points',f(pi));
