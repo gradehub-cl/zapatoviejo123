@@ -890,6 +890,21 @@ const CURSOS_MALLA_UCHILE={
     9:[["Diseño de proyectos de investigación aplicada",null,null],["Seminario de técnicas de investigación aplicadas al diseño escénico",null,null]],
     10:[["Tutoría de práctica profesional",null,null],["Taller de informe de investigación",null,null]],
   },
+  // Ingeniería en Sonido. Leída de la imagen del PDF (su texto sale ilegible):
+  // los cursos anuales (Audición analítica, Taller de lectura y práctica
+  // auditiva, Teclado funcional) quedan en el semestre en que empiezan.
+  'UCH-SONIDO':{
+    1:[["Audición analítica I",null,6],["Taller de lectura y práctica auditiva I",null,6],["Teclado funcional I",null,8],["Introducción al audio",null,3],["Álgebra",null,4],["Cálculo diferencial",null,4],["Programación",null,4],["Inglés 1",null,3],["Historia del arte",null,3]],
+    2:[["Plataformas digitales de audio",null,3],["Álgebra lineal",null,4],["Cálculo integral",null,4],["Física mecánica",null,5],["Inglés 2",null,3]],
+    3:[["Audición analítica II",null,6],["Taller de lectura y práctica auditiva II",null,6],["Teclado funcional II",null,8],["Sonido para artes escénicas",null,4],["Taller de registro sonoro",null,4],["Cálculo multivariable",null,4],["Circuitos eléctricos 1",null,4],["Inglés 3",null,3]],
+    4:[["Física acústica",null,4],["Taller integrado de creación sonora",null,4],["Ecuaciones diferenciales",null,4],["Circuitos eléctricos 2",null,3],["Inglés 4",null,3],["Síntesis de sonido",null,3]],
+    5:[["Taller de teclado y armonía 1",null,4],["Taller de lectura y práctica auditiva III",null,6],["Música popular 1 s. XX-XXI",null,3],["Producción musical 1",null,4],["Taller interdisciplinar 1",null,3],["Psicoacústica y acústica musical",null,4],["Electrónica 1",null,3],["Transducción electro-mecano-acústica",null,3]],
+    6:[["Taller de teclado y armonía 2",null,4],["Música popular 2 s. XX-XXI",null,3],["Producción musical 2",null,4],["Electrónica digital y microprocesadores",null,3],["Acústica arquitectónica",null,3],["Electrónica 2",null,4],["Cajas acústicas",null,3]],
+    7:[["Taller de teclado y armonía 3",null,4],["Taller de banda sonora: semántica y diseño",null,4],["Música docta s. XX-XXI",null,3],["Sistemas interactivos de sonido",null,3],["Refuerzo sonoro 1",null,4],["Audio digital",null,3]],
+    8:[["Taller integrado de instrumentación y arreglo musical",null,5],["Taller de práctica musical",null,3],["Post-producción de obras audiovisuales",null,4],["Refuerzo sonoro 2",null,4],["Proyecto integrador de señales y sistemas sonoros",null,5],["Seminario de investigación",null,3]],
+    9:[["Memoria de título 1",null,6],["Taller de formulación y administración de proyectos",null,3]],
+    10:[["Memoria de título 2",null,21]],
+  },
   // Teoría de la Música
   'UCH-TEORIA-MUSICA':{
     1:[["Lenguaje musical I",null,null],["Taller de teclado I",null,null],["Taller de guitarra I",null,null],["Taller de creación y práctica musical I",null,null],["Investigación musical",null,null],["Inglés I",null,null],["Historia del arte",null,null]],
