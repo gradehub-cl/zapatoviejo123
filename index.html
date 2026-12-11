@@ -568,11 +568,23 @@ if(ctx&&bctx&&esc){
   window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   const radio=e=>e.pointerType==='mouse'?58:52;
-  cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){try{cv.setPointerCapture(e.pointerId);}catch(_){}}const [x,y]=pos(e);seguir(x,y,radio(e));});
-  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&!e.buttons&&!dentro)return;const [x,y]=pos(e);seguir(x,y,radio(e));});
   const soltar=()=>{dentro=null;aro.style.opacity=0;if(!girando){girando=true;requestAnimationFrame(girar);}};
-  cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')soltar();});
-  cv.addEventListener('pointerleave',soltar);cv.addEventListener('pointercancel',soltar);
+  /* Mouse y lápiz: con pointer events. Dedo: con touch events, para que un
+     deslizón vertical rápido siga haciendo scroll y no deje a nadie pegado en
+     el Excel; si el dedo se queda un momento o va de lado, raspa. */
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;const [x,y]=pos(e);seguir(x,y,radio(e));});
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(e.pointerType!=='mouse'&&!e.buttons&&!dentro)return;const [x,y]=pos(e);seguir(x,y,radio(e));});
+  cv.addEventListener('pointerup',e=>{if(e.pointerType==='pen')soltar();});
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')soltar();});
+  let tq=null;
+  const tpos=t=>{const r=cv.getBoundingClientRect();return [t.clientX-r.left,t.clientY-r.top];};
+  cv.addEventListener('touchstart',e=>{if(e.touches.length!==1){tq=null;return;}const t=e.touches[0];tq={x:t.clientX,y:t.clientY,t:performance.now(),modo:null};
+    tq.hold=setTimeout(()=>{if(tq&&!tq.modo){tq.modo='raspa';const [x,y]=tpos(t);seguir(x,y,52);}},170);},{passive:true});
+  cv.addEventListener('touchmove',e=>{if(!tq)return;const t=e.touches[0];
+    if(!tq.modo){const dx=Math.abs(t.clientX-tq.x),dy=Math.abs(t.clientY-tq.y);if(dx<6&&dy<6)return;tq.modo=dx>dy?'raspa':'scroll';clearTimeout(tq.hold);}
+    if(tq.modo==='raspa'){if(e.cancelable)e.preventDefault();const [x,y]=tpos(t);seguir(x,y,52);}},{passive:false});
+  const fin=()=>{if(tq){clearTimeout(tq.hold);if(tq.modo==='raspa')soltar();}tq=null;};
+  cv.addEventListener('touchend',fin);cv.addEventListener('touchcancel',fin);
 }
 
 /* Busca tu ramo: lee los programas que ya trae la app (data.js). Se arma
