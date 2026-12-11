@@ -5416,9 +5416,15 @@ html.app-nativa .canvas-nota-intro{margin:0 0 1rem;color:var(--fg2);font-size:.9
 html.app-nativa .canvas-nota-lista{container-type:inline-size;}
 html.app-nativa .canvas-nota{padding:1rem 0;border-top:1px solid var(--border);overflow-wrap:anywhere;}
 html.app-nativa .canvas-nota-contexto{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem .75rem;}
-html.app-nativa .canvas-nota-contexto h3{font-size:1rem;line-height:1.3;font-weight:650;}
+html.app-nativa .canvas-nota-contexto h4{margin:0;font-size:1rem;line-height:1.3;font-weight:650;}
+html.app-nativa .canvas-notas-ramo{margin:0 0 1.25rem;}
+html.app-nativa .canvas-notas-ramo>h3{margin:0;padding:.5rem 0;font-size:.8125rem;line-height:1.3;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--fg2);}
+html.app-nativa .canvas-notas-resto{border-top:1px solid var(--border);}
+html.app-nativa .canvas-notas-resto>summary{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:.9375rem;cursor:pointer;}
+html.app-nativa .canvas-notas-resto>summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+html.app-nativa .canvas-notas-resto>.canvas-nota-hint{margin:0 0 .25rem;}
 html.app-nativa .canvas-nota-contexto p,html.app-nativa .canvas-nota-hint{color:var(--fg2);font-size:.875rem;line-height:1.4;}
-html.app-nativa .canvas-nota-contexto h3 + p,html.app-nativa .canvas-nota-hint{margin-top:.25rem;}
+html.app-nativa .canvas-nota-contexto h4 + p,html.app-nativa .canvas-nota-hint{margin-top:.25rem;}
 html.app-nativa .canvas-nota-origen{font-variant-numeric:tabular-nums;}
 html.app-nativa .canvas-nota .exigencia-opciones{margin:.7rem 0 0;}
 html.app-nativa .canvas-nota-campos{display:grid;grid-template-columns:minmax(0,1fr) min(36%,5.25rem);gap:.65rem;margin-top:.7rem;}
@@ -7851,6 +7857,7 @@ button.amigos-cifra:active{opacity:.55;}
 .app-nativa #avisos-canvas-inicio>button::after{content:"";width:7px;height:7px;margin-right:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
 .app-nativa .avisos-canvas article button,.app-nativa .avisos-canvas article a{margin-left:-.5rem;margin-right:.85rem;font-size:.875rem;text-underline-offset:.18em}
 .app-nativa .avisos-canvas h3{font-size:1.125rem}
+.app-nativa .avisos-canvas .avisos-canvas-todos{margin-left:-.5rem;font-weight:600;text-underline-offset:.18em}
 .app-nativa #lista-avisos-canvas h3{margin-top:1.5rem}
 
 .app-nativa #avisos-canvas-inicio,.app-nativa #avisos-canvas-ficha{margin-inline:20px}
