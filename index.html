@@ -209,6 +209,11 @@
     <div class="lp-barras" id="lp-barras" role="img" aria-label="Gráfico de todas las notas anotadas en GradeHub, de 1,0 a 7,0"></div>
     <div class="lp-eje" aria-hidden="true"><span>1,0</span><span>4,0</span><span>7,0</span></div>
     <p class="lp-nota">Todas las notas anotadas en GradeHub, de 1,0 a 7,0.</p>
+    <div class="lp-pulso">
+     <div class="lp-pcab"><span class="lp-pvivo">En vivo</span><b id="lp-phora">—</b><small>notas anotadas en la última hora</small></div>
+     <div class="lp-plinea" id="lp-plinea" role="img" aria-label="Cuándo se anotaron las notas de la última hora"></div>
+     <div class="lp-eje" aria-hidden="true"><span>hace 60 min</span><span>hace 30 min</span><span>ahora</span></div>
+    </div>
    </div>
   </section>
 
@@ -653,19 +658,44 @@ async function enVivo(){
   document.getElementById('lp-barras').innerHTML=vals.map((v,i)=>{const n=1+i/10,cl=n<4?'lp-rojo':n<4.5?'lp-medio':'lp-verde';
     return '<i class="'+cl+'" style="--i:'+i+';--h:'+(v/max*100).toFixed(1)+'%"></i>';}).join('');
   const nombres={};catalogo().forEach(c=>{if(c.s&&!nombres[c.s])nombres[c.s]=c.n;});
-  const ms=(Array.isArray(d.momentos)?d.momentos:[]).filter(m=>m&&/^[A-Z]{2,4}\d{3,4}[A-Z]?$/.test(m.sigla)&&m.recientes>0)
-    .map(m=>({...m,t:Math.min(Date.now(),Date.parse(m.ultimo)||Date.now())})).sort((a,b)=>a.t-b.t).slice(-8);
-  const muro=document.getElementById('lp-muro');
-  if(!ms.length){muro.innerHTML='<li class="lp-glass"><div>Ahora está tranquilo.<small>Lo que se anote aparece acá.</small></div></li>';return;}
-  const hace=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'recién':m<60?'hace '+m+' min':'hace más de una hora';};
-  const linea=m=>{const r=nombres[m.sigla]?nombres[m.sigla]+' ('+m.sigla+')':m.sigla,p=+m.promedio_curso;
+  const muro=document.getElementById('lp-muro'),linea=document.getElementById('lp-plinea'),phora=document.getElementById('lp-phora');
+  const vistos={},cola=[],hechos=[];let corriendo=false;
+  const limpiar=x=>(Array.isArray(x)?x:[]).filter(m=>m&&/^[A-Z]{2,4}\d{3,4}[A-Z]?$/.test(m.sigla)&&m.recientes>0)
+    .map(m=>({...m,t:Math.min(Date.now(),Date.parse(m.ultimo)||Date.now())})).sort((a,b)=>a.t-b.t);
+  const hace=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'ahora':m<2?'hace 1 min':m<60?'hace '+m+' min':'hace más de una hora';};
+  const texto=m=>{const r=nombres[m.sigla]?nombres[m.sigla]+' ('+m.sigla+')':m.sigla,p=+m.promedio_curso;
     return [coma(p),(m.recientes>1?m.recientes+' estudiantes de '+r+' anotaron notas':'Alguien de '+r+' anotó una nota'),p<4?'lp-rojo':p<4.5?'lp-medio':'lp-verde',' · promedio del curso '+coma(p)];};
-  muro.innerHTML='';let k=0;
-  const sigue=()=>{if(!activa||k>=ms.length)return;const m=ms[k++],[ic,tx,cl,ex]=linea(m),li=document.createElement('li');
-    li.className='lp-glass';li.innerHTML='<i class="'+cl+'">'+escH(ic)+'</i><div>'+escH(tx)+'<small>'+hace(m.t)+escH(ex)+'</small></div>';
+  /* Reloj: los «hace X min», la línea de la última hora y su total se
+     recalculan cada 15 s, así el muro envejece como un feed de verdad. */
+  const reloj=()=>{const ahora=Date.now();
+    muro.querySelectorAll('span[data-t]').forEach(s=>{s.textContent=hace(+s.dataset.t);});
+    muro.querySelectorAll('li.lp-recien').forEach(li=>{if(ahora-+li.dataset.t>3*6e4)li.classList.remove('lp-recien');});
+    let n=0;linea.querySelectorAll('i').forEach(p=>{const m=(ahora-+p.dataset.t)/6e4;
+      if(m>60){p.remove();return;}p.style.setProperty('--x',(1-m/60).toFixed(4));n+=+p.dataset.n;});
+    phora.textContent=n?n.toLocaleString('es-CL'):'—';};
+  const poner=m=>{vistos[m.sigla]=m.t;hechos.push(m);
+    const [ic,tx,cl,ex]=texto(m),li=document.createElement('li');
+    li.className='lp-glass'+(Date.now()-m.t<3*6e4?' lp-recien':'');li.dataset.t=m.t;
+    li.innerHTML='<i class="'+cl+'">'+escH(ic)+'</i><div>'+escH(tx)+'<small><span data-t="'+m.t+'">'+hace(m.t)+'</span>'+escH(ex)+'</small></div>';
+    const vacio=muro.querySelector('.lp-vacio');if(vacio)vacio.remove();
     muro.insertBefore(li,muro.firstChild);if(muro.children.length>5)muro.lastChild.remove();
-    if(k<ms.length)setTimeout(sigue,reduce?0:1800+Math.random()*2400);};
-  sigue();
+    if((Date.now()-m.t)/6e4<=60){const p=document.createElement('i');p.className=cl;p.dataset.t=m.t;p.dataset.n=m.recientes;
+      p.style.setProperty('--r',Math.min(1,.45+m.recientes*.1).toFixed(2));linea.appendChild(p);}
+    reloj();};
+  const vaciar=()=>{if(!activa){corriendo=false;return;}const m=cola.shift();if(!m){corriendo=false;return;}
+    poner(m);setTimeout(vaciar,reduce?0:cola.length>2?450:2600+Math.random()*3200);};
+  const sumar=lista=>{lista.forEach(m=>{if(!(vistos[m.sigla]>=m.t)&&!cola.some(c=>c.sigla===m.sigla&&c.t>=m.t))cola.push(m);});
+    cola.sort((a,b)=>a.t-b.t);if(!corriendo&&cola.length){corriendo=true;vaciar();}};
+  muro.innerHTML='';
+  const ini=limpiar(d.momentos).slice(-8);
+  if(!ini.length)muro.innerHTML='<li class="lp-glass lp-vacio"><div>Ahora está tranquilo.<small>Lo que se anote aparece acá.</small></div></li>';
+  sumar(ini);reloj();
+  setInterval(()=>{if(activa&&!document.hidden)reloj();},15e3);
+  /* Pide la foto nueva cada minuto mientras la sección está a la vista;
+     lo que llegó desde la última vez entra al muro de a uno. */
+  let aLaVista=false;new IntersectionObserver(es=>{aLaVista=es[0].isIntersecting;}).observe(sec);
+  setInterval(async()=>{if(!activa||document.hidden||!aLaVista)return;
+    try{const r=await cli.rpc('landing_en_vivo');if(!r.error&&r.data)sumar(limpiar(r.data.momentos));}catch(e){}},6e4);
 }
 if(document.readyState==='complete')enVivo();else window.addEventListener('load',enVivo);
 

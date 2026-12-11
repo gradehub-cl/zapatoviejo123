@@ -7825,7 +7825,24 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-barras i{flex:1;height:var(--h);min-height:2px;border-radius:2px 2px 0 0;background:var(--lp-tono);transform-origin:bottom;transform:scaleY(.05);transition:transform 900ms var(--ease-out);transition-delay:calc(var(--i)*8ms)}
 #landing .lp-barras.lp-ve i{transform:none}
 #landing .lp-eje{display:flex;justify-content:space-between;font-size:12px;color:var(--lp-ink3)}
-#landing .lp-eje span:nth-child(2){margin-left:-4%}
+#landing .lp-barras+.lp-eje span:nth-child(2){margin-left:-4%}
+#landing .lp-envivo{align-items:stretch}
+#landing .lp-envivo .lp-hist{justify-content:flex-start}
+#landing .lp-pulso{margin-top:auto;padding-top:16px;border-top:1px solid var(--lp-line);display:flex;flex-direction:column;gap:10px}
+#landing .lp-pcab{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#landing .lp-pcab b{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1}
+#landing .lp-pcab small{font-size:14px;color:var(--lp-ink2)}
+#landing .lp-pvivo{display:inline-flex;align-items:center;gap:6px;align-self:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;color:var(--lp-ok);background:color-mix(in srgb,var(--lp-ok) 14%,transparent)}
+#landing .lp-pvivo::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:lp-late 1600ms ease-in-out infinite}
+@keyframes lp-late{50%{opacity:.25}}
+#landing .lp-plinea{position:relative;height:44px;border-radius:10px;background:var(--lp-glass2)}
+#landing .lp-plinea::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:1px;background:var(--lp-line)}
+#landing .lp-plinea i{position:absolute;z-index:1;left:12px;right:12px;top:50%;height:0;translate:calc(var(--x,1)*100%) 0;transition:translate 900ms var(--ease-out)}
+#landing .lp-plinea i::before{content:"";position:absolute;left:0;top:0;width:calc(26px*var(--r,.6));aspect-ratio:1;border-radius:50%;background:var(--lp-tono);opacity:.9;translate:-50% -50%;animation:lp-cae-punto 700ms var(--ease-out) both}
+@keyframes lp-cae-punto{from{scale:0;opacity:0}60%{scale:1.35}to{scale:1;opacity:.9}}
+#landing .lp-plinea i:last-child::before{box-shadow:0 0 0 6px color-mix(in srgb,var(--lp-tono) 22%,transparent)}
+#landing .lp-muro li.lp-recien{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lp-ok) 55%,transparent)}
+#landing .lp-muro li.lp-recien small span{color:var(--lp-ok);font-weight:700}
 #landing .lp-medio{--lp-tono:var(--lp-mid)}
 /* Amigos */
 #landing .lp-amigos{display:grid;gap:24px;align-items:center}
@@ -7993,7 +8010,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-stats-cab{max-width:720px}
 #landing .lp-sgrid{display:grid;gap:18px}
 @media (min-width:900px){#landing .lp-sgrid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
- #landing .lp-sgrid{grid-template-rows:auto 1fr}#landing .lp-s-tiempo{grid-column:1/3;grid-row:1/3}#landing .lp-s-prior{grid-column:3}#landing .lp-s-curso{grid-column:3}}
+ #landing .lp-sgrid{grid-template-rows:auto 1fr}#landing .lp-s-tiempo{grid-column:1/3;grid-row:1/3}#landing .lp-s-prior{grid-column:3}#landing .lp-s-curso{grid-column:3;align-self:stretch;display:flex;flex-direction:column}#landing .lp-s-curso .lp-scard{flex:1;justify-content:space-around}}
 @media (max-width:899px){#landing .lp-sgrid{grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*clamp(16px,5vw,48px));padding:4px clamp(16px,5vw,48px) 14px;scrollbar-width:none;align-items:start}
  #landing .lp-scel{scroll-snap-align:center}}
 #landing .lp-shd{margin:0 0 8px;font-size:17px;font-weight:750;letter-spacing:-.01em;color:var(--lp-ink)}
@@ -8121,7 +8138,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-tarj:hover .lp-cons i:nth-child(2){transition-delay:150ms}
 #landing .lp-tarj:hover .lp-cons i:nth-child(3){transition-delay:300ms}
 }
-@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea{transition:none}html.landing #landing{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-plinea i::before,#landing .lp-pvivo::before,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-sbarra i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea,#landing .lp-plinea i{transition:none}html.landing #landing{scroll-behavior:auto}}
 @media (max-width:899px){#landing .lp-cara{padding:8px}#landing .lp-cfila{font-size:8px;gap:4px}#landing .lp-rareza{padding:1px 5px}#landing .lp-cmarca span+span{display:none}#landing .lp-cetq{font-size:9px}}
 #landing .lp-abierto.lp-vuela .lp-cromo{transform:translate(calc(var(--vx)*70vw),-120vh) rotate(calc(var(--vx)*160deg + 30deg));opacity:0;transition:transform 760ms var(--ease-viaje),opacity 700ms var(--ease-out);transition-delay:calc(var(--i)*50ms)}
 #landing .lp-sobre.lp-llega{animation:lp-llega 640ms var(--ease-out) both}
