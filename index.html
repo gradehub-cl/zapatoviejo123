@@ -378,6 +378,7 @@
       <span class="lp-sello3">5 láminas<br>al azar</span>
       <span class="lp-raro">Puede traer una legendaria</span>
      </span>
+     <span class="lp-bulto" aria-hidden="true"><i></i></span>
      <span class="lp-brillo" aria-hidden="true"></span>
     </button>
     <div class="lp-mazoctl" id="lp-mazoctl" hidden><button type="button" id="lp-mant" aria-label="Lámina anterior">‹</button><output id="lp-mcuenta" aria-live="polite">1 / 5</output><button type="button" id="lp-mvol">Dar vuelta</button><button type="button" id="lp-msig" aria-label="Siguiente lámina">›</button></div>
@@ -836,8 +837,8 @@ if(album){
     otro.disabled=true;orden.forEach(c=>c.style.setProperty('--vx',(Math.random()*2-1).toFixed(2)));album.classList.add('lp-vuela');
     setTimeout(()=>{album.classList.remove('lp-vuela');otro.disabled=false;abrir(false);sobre.classList.remove('lp-llega');void sobre.offsetWidth;sobre.classList.add('lp-llega');},820);});
   sobre.addEventListener('pointermove',e=>{const r=sobre.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-    sobre.style.setProperty('--sx',(x*100).toFixed(0)+'%');
-    if(e.pointerType==='mouse'&&!reduce){sobre.style.setProperty('--sry',((x-.5)*16).toFixed(1)+'deg');sobre.style.setProperty('--srx',((.5-y)*12).toFixed(1)+'deg');}});
+    sobre.style.setProperty('--sx',(x*100).toFixed(0)+'%');sobre.style.setProperty('--sy',(y*100).toFixed(0)+'%');
+    if(e.pointerType==='mouse'&&!reduce){sobre.style.setProperty('--sry',((x-.5)*26).toFixed(1)+'deg');sobre.style.setProperty('--srx',((.5-y)*18).toFixed(1)+'deg');}});
   sobre.addEventListener('pointerleave',()=>{sobre.style.removeProperty('--srx');sobre.style.removeProperty('--sry');});
 }
 
@@ -881,7 +882,8 @@ if(!reduce){
   let pendS=false;
   lp.addEventListener('scroll',()=>{if(!pendS){pendS=true;requestAnimationFrame(()=>{pendS=false;lp.style.setProperty('--lp-fs',Math.min(1.5,lp.scrollTop/900).toFixed(3));});}},{passive:true});
   if(window.matchMedia&&matchMedia('(hover: none)').matches&&'DeviceOrientationEvent' in window&&typeof DeviceOrientationEvent.requestPermission!=='function'){
-    window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;lp.style.setProperty('--lp-fx',Math.max(-1,Math.min(1,e.gamma/30)).toFixed(3));lp.style.setProperty('--lp-fy',Math.max(-1,Math.min(1,(e.beta-45)/30)).toFixed(3));},{passive:true});
+    window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;lp.style.setProperty('--lp-fx',Math.max(-1,Math.min(1,e.gamma/30)).toFixed(3));lp.style.setProperty('--lp-fy',Math.max(-1,Math.min(1,(e.beta-45)/30)).toFixed(3));
+      if(sobre){sobre.style.setProperty('--sx',(50+Math.max(-45,Math.min(45,e.gamma))).toFixed(0)+'%');sobre.style.setProperty('--sy',(30+Math.max(-25,Math.min(25,e.beta-45))).toFixed(0)+'%');}},{passive:true});
   }
 }
 if('IntersectionObserver' in window){
