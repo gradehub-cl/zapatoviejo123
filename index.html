@@ -363,11 +363,13 @@
   <section class="lp-band lp-sube lp-wr" id="lp-s-wrapped">
    <div>
     <h2>Y al cerrar el semestre, tu Wrapped</h2>
-    <p class="lp-lead">Tu semestre en láminas para coleccionar y compartir. Rasga el sobre: cada uno trae cinco al azar, y con suerte una holo o una dorada.</p>
+    <p class="lp-lead">Tu semestre en láminas para coleccionar y compartir. Rasga el sobre: cada uno trae cinco al azar. Hay holo y doradas, y unas pocas que casi nunca salen.</p>
+    <p class="lp-probs">Común 55% · Holo 28% · Dorada 13% · <b>Prisma 3,5%</b> · <b>Legendaria 0,5%</b></p>
     <p class="lp-nota">Láminas de ejemplo. El Wrapped está en la app.</p>
    </div>
    <div class="lp-album" id="lp-album">
     <div class="lp-cromos" id="lp-cromos" aria-hidden="true"></div>
+    <p class="lp-aviso-r" id="lp-aviso-r" role="status"></p>
     <button type="button" class="lp-sobre" id="lp-sobre" aria-label="Rasgar el sobre de ejemplo: trae 5 láminas al azar">
      <span class="lp-tira" aria-hidden="true"><span>Rasga aquí</span></span>
      <span class="lp-cuerpo" aria-hidden="true">
@@ -375,7 +377,7 @@
       <span class="lp-marca2">GradeHub</span>
       <span class="lp-wtit">Wrapped</span>
       <span class="lp-sello3">5 láminas<br>al azar</span>
-      <span class="lp-raro">Puede traer holo o dorada</span>
+      <span class="lp-raro">Puede traer una legendaria</span>
      </span>
      <span class="lp-brillo" aria-hidden="true"></span>
     </button>
@@ -709,31 +711,39 @@ lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
    brillo y al tocarla se da vuelta. «Abrir otro sobre» baraja de nuevo. */
 const album=document.getElementById('lp-album'),sobre=document.getElementById('lp-sobre'),otro=document.getElementById('lp-otro'),cajaCromos=document.getElementById('lp-cromos');
 const MAZO=[
- ['Ramo estrella','6,1','Cálculo I','Tu mejor promedio del semestre'],
- ['Remontada','+1,7','Microeconomía','De 3,8 en la I1 a 5,5 en el examen'],
- ['Notas anotadas','42','en 6 ramos','Ninguna se te pasó'],
- ['Partner de ventanas','9','bloques con Sofi','Mismo horario libre, cero coordinación'],
- ['Promedio','5,4','semestre 2026-2','Ponderado por créditos'],
- ['Mejor nota','7,0','Filosofía','El ensayo final'],
- ['Racha','6','semanas seguidas','Anotando cada semana'],
- ['Ramo más parejo','5,5','Álgebra Lineal','Todas las notas entre 5,2 y 5,8'],
- ['Créditos','50','aprobados','Vas al día con la malla'],
- ['Hora favorita','23:40','para anotar','Búho certificado'],
- ['Amigos','7','en GradeHub','3 comparten ramos contigo'],
- ['Semana top','S9','promedio 6,3','Tu mejor semana del semestre'],
- ['Exámenes','5','rendidos','Y sabías qué nota necesitabas']];
-function rareza(){const r=Math.random();return r<.12?['lp-oro','Dorada']:r<.40?['lp-holo-c','Holo']:['','Común'];}
+ ['Ramo estrella','6,1','Cálculo I','Tu mejor promedio del semestre','#ff4d6d'],
+ ['Remontada','+1,7','Microeconomía','De 3,8 en la I1 a 5,5 en el examen','#ffb020'],
+ ['Notas anotadas','42','en 6 ramos','Ninguna se te pasó','#2dd4bf'],
+ ['Partner de ventanas','9','bloques con Sofi','Mismo horario libre, cero coordinación','#a78bfa'],
+ ['Promedio','5,4','semestre 2026-2','Ponderado por créditos','#38bdf8'],
+ ['Mejor nota','7,0','Filosofía','El ensayo final','#facc15'],
+ ['Racha','6','semanas seguidas','Anotando cada semana','#fb7185'],
+ ['Ramo más parejo','5,5','Álgebra Lineal','Todas las notas entre 5,2 y 5,8','#34d399'],
+ ['Créditos','50','aprobados','Vas al día con la malla','#60a5fa'],
+ ['Hora favorita','23:40','para anotar','Búho certificado','#c084fc'],
+ ['Amigos','7','en GradeHub','3 comparten ramos contigo','#f472b6'],
+ ['Semana top','S9','promedio 6,3','Tu mejor semana del semestre','#22d3ee'],
+ ['Exámenes','5','rendidos','Y sabías qué nota necesitabas','#f97316']];
+const LEYENDA=['Semestre perfecto','7,0','en todos tus ramos','La lámina que casi nadie tiene','#ffe7a1'];
+/* Común 55%, holo 28%, dorada 13%, prisma 3,5%, legendaria 0,5% (1 en 200). */
+function rareza(){const r=Math.random();return r<.005?['lp-legend','Legendaria']:r<.04?['lp-prisma','Prisma']:r<.17?['lp-oro','Dorada']:r<.45?['lp-holo-c','Holo']:['','Común'];}
 function barajar(){const m=MAZO.map((x,i)=>[x,i]);for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[m[i],m[j]]=[m[j],m[i]];}return m.slice(0,5);}
+const avisoR=document.getElementById('lp-aviso-r');
 function repartir(){
+  let mejor='';
   cajaCromos.innerHTML=barajar().map(([c,n],k)=>{const[cl,ra]=rareza(),o=k-2;
-    return '<button type="button" class="lp-cromo '+cl+'" style="--o:'+o+';--a:'+Math.abs(o)+';--i:'+k+'" tabindex="-1" aria-pressed="false" aria-label="'+escH(c[0]+': '+c[1]+' '+c[2]+'. Lámina '+ra.toLowerCase()+'. Toca para darla vuelta')+'">'
-     +'<span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cfila"><span>'+String(n+1).padStart(2,'0')+'/'+MAZO.length+'</span><span class="lp-rareza">'+ra+'</span></span>'
-     +'<span class="lp-cetq">'+escH(c[0])+'</span><b>'+escH(c[1])+'</b><span class="lp-cdato">'+escH(c[2])+'</span><span class="lp-cmarca">GradeHub</span><span class="lp-holo"></span></span>'
-     +'<span class="lp-cara lp-rev"><small>'+escH(c[0])+'</small>'+escH(c[3])+'<small>Ejemplo</small></span></span></button>';}).join('');
+    if(cl==='lp-legend'){c=LEYENDA;mejor='lp-legend';}else if(cl==='lp-prisma'&&!mejor)mejor='lp-prisma';
+    const num=cl==='lp-legend'?'00/'+MAZO.length:String(n+1).padStart(2,'0')+'/'+MAZO.length;
+    return '<button type="button" class="lp-cromo '+cl+'" style="--o:'+o+';--a:'+Math.abs(o)+';--i:'+k+';--c:'+c[4]+'" tabindex="-1" aria-pressed="false" aria-label="'+escH(c[0]+': '+c[1]+' '+c[2]+'. Lámina '+ra.toLowerCase()+'. Toca para darla vuelta')+'">'
+     +'<span class="lp-giro2"><span class="lp-cara lp-frente"><span class="lp-cfondo" aria-hidden="true">'+escH(c[1])+'</span><span class="lp-cfila"><span>'+num+'</span><span class="lp-rareza">'+ra+'</span></span>'
+     +'<span class="lp-cetq">'+escH(c[0])+'</span><b>'+escH(c[1])+'</b><span class="lp-cdato">'+escH(c[2])+'</span><span class="lp-cmarca"><span>GradeHub</span><span>2026-2</span></span><span class="lp-holo"></span></span>'
+     +'<span class="lp-cara lp-rev"><small>'+escH(c[0])+'</small>'+escH(c[3])+'<small>'+(cl==='lp-legend'?'1 en 200':'Ejemplo')+'</small></span></span></button>';}).join('');
+  album.classList.toggle('lp-hay-legend',mejor==='lp-legend');album.classList.toggle('lp-hay-prisma',mejor==='lp-prisma');
+  if(avisoR)avisoR.textContent=mejor==='lp-legend'?'¡Legendaria! Sale 1 de cada 200':mejor==='lp-prisma'?'¡Prisma! Sale 1 de cada 30':'';
   [...cajaCromos.children].forEach(c=>{
     c.addEventListener('click',()=>c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true')));
     c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
-      c.style.setProperty('--hx',(x*100).toFixed(0)+'%');if(!reduce){c.style.setProperty('--alza','28px');c.style.setProperty('--rx2',((x-.5)*6).toFixed(1)+'deg');}c.style.zIndex=9;});
+      c.style.setProperty('--hx',(x*100).toFixed(0)+'%');c.style.setProperty('--ha',(x*240).toFixed(0)+'deg');if(!reduce){c.style.setProperty('--alza','28px');c.style.setProperty('--rx2',((x-.5)*6).toFixed(1)+'deg');}c.style.zIndex=9;});
     c.addEventListener('pointerleave',()=>{c.style.removeProperty('--alza');c.style.removeProperty('--rx2');c.style.zIndex='';});
   });
 }
@@ -744,7 +754,7 @@ function abrir(si){
   const cs=[...cajaCromos.children];cs.forEach(c=>{c.tabIndex=si?0:-1;});
   otro.hidden=!si;
   if(si){setTimeout(()=>cs[2]&&cs[2].focus({preventScroll:true}),reduce?0:900);try{if(typeof track==='function')track('landing_wrapped');}catch(e){}}
-  else{sobre.focus({preventScroll:true});setTimeout(()=>{if(!album.classList.contains('lp-abierto'))cajaCromos.innerHTML='';},reduce?0:700);}
+  else{sobre.focus({preventScroll:true});album.classList.remove('lp-hay-legend','lp-hay-prisma');if(avisoR)avisoR.textContent='';setTimeout(()=>{if(!album.classList.contains('lp-abierto'))cajaCromos.innerHTML='';},reduce?0:700);}
 }
 if(album){
   sobre.addEventListener('click',()=>abrir(true));
