@@ -255,11 +255,12 @@
      <div class="lp-sdatos"><div><small>Mejor semana</small><b>Semana 9</b></div><div><small>Pruebas que vienen</small><b>4</b></div><div><small>Créditos en curso</small><b>50</b></div></div>
     </div>
     <div class="lp-tpanel" id="lp-p-ramo" role="tabpanel" aria-labelledby="lp-tab-ramo" hidden>
-      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Cálculo I</span><span class="lp-rav" style="--p:70%"><i></i></span><b>6,1</b><span class="lp-rdet">Aprobando, con el examen todavía por delante.</span></button>
-      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Álgebra Lineal</span><span class="lp-rav" style="--p:60%"><i></i></span><b>5,5</b><span class="lp-rdet">Aprobando. Te falta el examen, que vale 30%.</span></button>
-      <button type="button" class="lp-rfila lp-mid" aria-expanded="false"><span class="lp-rn">Microeconomía</span><span class="lp-rav" style="--p:55%"><i></i></span><b>4,3</b><span class="lp-rdet">Al borde: necesitas un 4,2 en lo que queda.</span></button>
-      <button type="button" class="lp-rfila lp-bad" aria-expanded="false"><span class="lp-rn">Química</span><span class="lp-rav" style="--p:50%"><i></i></span><b>3,8</b><span class="lp-rdet">Bajo 4,0: necesitas un 4,6 en el examen para aprobar.</span></button>
-      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Filosofía</span><span class="lp-rav" style="--p:80%"><i></i></span><b>6,4</b><span class="lp-rdet">Aprobando. Solo queda el ensayo final.</span></button>
+     <p class="lp-nota" style="margin:0">Comparado con quienes tienen tu mismo ramo en GradeHub, sin nombres ni notas ajenas.</p>
+      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Cálculo I<small class="lp-rcomp" style="--q:82%">Mejor que el 82% de tu curso</small></span><span class="lp-rav" style="--p:70%"><i></i></span><b>6,1</b><span class="lp-rdet">Aprobando, con el examen todavía por delante.</span></button>
+      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Álgebra Lineal<small class="lp-rcomp" style="--q:64%">Mejor que el 64% de tu curso</small></span><span class="lp-rav" style="--p:60%"><i></i></span><b>5,5</b><span class="lp-rdet">Aprobando. Te falta el examen, que vale 30%.</span></button>
+      <button type="button" class="lp-rfila lp-mid" aria-expanded="false"><span class="lp-rn">Microeconomía<small class="lp-rcomp" style="--q:41%">Mejor que el 41% de tu curso</small></span><span class="lp-rav" style="--p:55%"><i></i></span><b>4,3</b><span class="lp-rdet">Al borde: necesitas un 4,2 en lo que queda.</span></button>
+      <button type="button" class="lp-rfila lp-bad" aria-expanded="false"><span class="lp-rn">Química<small class="lp-rcomp" style="--q:23%">Mejor que el 23% de tu curso</small></span><span class="lp-rav" style="--p:50%"><i></i></span><b>3,8</b><span class="lp-rdet">Bajo 4,0: necesitas un 4,6 en el examen para aprobar.</span></button>
+      <button type="button" class="lp-rfila lp-ok" aria-expanded="false"><span class="lp-rn">Filosofía<small class="lp-rcomp" style="--q:90%">Mejor que el 90% de tu curso</small></span><span class="lp-rav" style="--p:80%"><i></i></span><b>6,4</b><span class="lp-rdet">Aprobando. Solo queda el ensayo final.</span></button>
     </div>
    </div>
   </section>
@@ -590,19 +591,16 @@ async function enVivo(){
   document.getElementById('lp-barras').innerHTML=vals.map((v,i)=>{const n=1+i/10,cl=n<4?'lp-rojo':n<4.5?'lp-medio':'lp-verde';
     return '<i class="'+cl+'" style="--i:'+i+';--h:'+(v/max*100).toFixed(1)+'%"></i>';}).join('');
   const nombres={};catalogo().forEach(c=>{if(c.s&&!nombres[c.s])nombres[c.s]=c.n;});
-  const fin=Date.parse(d.actualizado_at||'')||Date.now(),ini=Date.parse(d.desde||'')||fin-6e5;
-  const ms=(Array.isArray(d.momentos)?d.momentos:[]).filter(m=>m&&/^[A-Z]{2,4}\d{3,4}[A-Z]?$/.test(m.sigla)&&m.nuevas>0).slice(0,8)
-    .map(m=>({...m,t:ini+Math.random()*(fin-ini)})).sort((a,b)=>a.t-b.t);
+  const ms=(Array.isArray(d.momentos)?d.momentos:[]).filter(m=>m&&/^[A-Z]{2,4}\d{3,4}[A-Z]?$/.test(m.sigla)&&m.recientes>0)
+    .map(m=>({...m,t:Math.min(Date.now(),Date.parse(m.ultimo)||Date.now())})).sort((a,b)=>a.t-b.t).slice(-8);
   const muro=document.getElementById('lp-muro');
-  if(!ms.length){muro.innerHTML='<li class="lp-glass"><div>Ahora está tranquilo.<small>Las notas nuevas aparecen acá cada 10 minutos.</small></div></li>';return;}
-  const hace=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'hace '+m+' min':'hace más de una hora';};
-  const linea=m=>{const r=nombres[m.sigla]?nombres[m.sigla]+' ('+m.sigla+')':m.sigla;
-    if(m.sietes>0)return ['7,0',m.sietes>1?m.sietes+' notas 7,0 en '+r:'Alguien sacó un 7,0 en '+r,'lp-verde'];
-    if(m.promedio!=null)return [coma(+m.promedio),m.nuevas+' notas nuevas en '+r+', con promedio '+coma(+m.promedio),+m.promedio<4?'lp-rojo':+m.promedio<4.5?'lp-medio':'lp-verde'];
-    return ['+'+m.nuevas,(m.nuevas>1?m.nuevas+' notas nuevas en ':'Una nota nueva en ')+r,''];};
+  if(!ms.length){muro.innerHTML='<li class="lp-glass"><div>Ahora está tranquilo.<small>Lo que se anote aparece acá.</small></div></li>';return;}
+  const hace=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'recién':m<60?'hace '+m+' min':'hace más de una hora';};
+  const linea=m=>{const r=nombres[m.sigla]?nombres[m.sigla]+' ('+m.sigla+')':m.sigla,p=+m.promedio_curso;
+    return [coma(p),(m.recientes>1?m.recientes+' estudiantes de '+r+' anotaron notas':'Alguien de '+r+' anotó una nota'),p<4?'lp-rojo':p<4.5?'lp-medio':'lp-verde',' · promedio del curso '+coma(p)];};
   muro.innerHTML='';let k=0;
-  const sigue=()=>{if(!activa||k>=ms.length)return;const m=ms[k++],[ic,tx,cl]=linea(m),li=document.createElement('li');
-    li.className='lp-glass';li.innerHTML='<i class="'+cl+'">'+escH(ic)+'</i><div>'+escH(tx)+'<small>'+hace(m.t)+'</small></div>';
+  const sigue=()=>{if(!activa||k>=ms.length)return;const m=ms[k++],[ic,tx,cl,ex]=linea(m),li=document.createElement('li');
+    li.className='lp-glass';li.innerHTML='<i class="'+cl+'">'+escH(ic)+'</i><div>'+escH(tx)+'<small>'+hace(m.t)+escH(ex)+'</small></div>';
     muro.insertBefore(li,muro.firstChild);if(muro.children.length>5)muro.lastChild.remove();
     if(k<ms.length)setTimeout(sigue,reduce?0:1800+Math.random()*2400);};
   sigue();
