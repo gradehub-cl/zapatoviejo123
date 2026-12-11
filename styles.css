@@ -7912,8 +7912,8 @@ html.landing,html.landing body{overflow:hidden}
 /* Tarjetas que se inclinan hacia el cursor */
 #landing .lp-tarj{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform var(--motion-base) var(--ease-out)}
 /* Wrapped: un sobre metalizado que se rasga y suelta cinco láminas al azar */
-#landing .lp-album{position:relative;height:clamp(440px,46vw,500px);display:grid;place-items:center;--w:min(40vw,196px);--sep:56px}
-@media (max-width:899px){#landing .lp-album{--w:160px;--sep:34px;height:440px}}
+#landing .lp-album{position:relative;height:clamp(440px,46vw,500px);display:grid;place-items:center;--w:min(40vw,196px);--sep:72px}
+@media (max-width:899px){#landing .lp-album{--w:160px;--sep:40px;height:440px}}
 #landing .lp-cromos{position:absolute;inset:0;display:grid;place-items:center}
 #landing .lp-cromo{position:absolute;width:var(--w);aspect-ratio:5/7.2;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;perspective:900px;z-index:calc(10 - var(--p,0));
  transform:translateY(60px) scale(.55);opacity:0;transition:transform 800ms var(--ease-out),opacity 400ms var(--ease-out);transition-delay:calc(250ms + var(--i)*110ms)}
