@@ -494,7 +494,8 @@ día siguiente puede volver a aparecer.</p>
 <p><strong>Canvas en iPhone.</strong> Si conectas Canvas UC, el token que pegas
 queda en el llavero de ese iPhone, separado por cuenta y sin sincronizarse a
 Supabase ni a iCloud. El plugin consulta directamente a Canvas: el token se
-usa para esa conexión, no para enviarlo a los servidores de GradeHub. Puede
+usa para esa conexión y no se envía a los servidores de GradeHub, salvo que
+actives «Tu agente puede leer Canvas» (ver abajo). Puede
 leer tus cursos, tareas, fechas, notas y programas del curso. Revisas las
 propuestas antes de guardarlas; las notas, fechas, ramos o ponderaciones que aceptas
 pasan a tus datos de GradeHub y pueden sincronizarse como el resto de tu cuenta.
@@ -502,6 +503,16 @@ pasan a tus datos de GradeHub y pueden sincronizarse como el resto de tu cuenta.
 borrar tu cuenta de GradeHub no revoca por sí solo ese token en Canvas. Para
 quitar la copia del llavero, desconecta Canvas antes de borrar la cuenta; para
 invalidarlo también en Canvas, elimínalo desde sus ajustes.</p>
+<p><strong>Canvas para tu agente.</strong> Si en Ajustes › Agentes activas «Tu
+agente puede leer Canvas», la app manda tu token de Canvas (el que ya guarda o
+el que pegas) a nuestra función en Cloudflare. Ahí se guarda cifrado en
+Supabase, ligado a tu cuenta y a tu universidad, por un máximo de 90 días; la
+llave para descifrarlo no está en la base de datos. Solo se usa cuando un agente
+que conectaste a GradeHub pide leer tus cursos, evaluaciones, notas publicadas,
+avisos o programa: solo lectura, sin entregar tareas ni escribir mensajes. El
+token nunca vuelve a la app ni se muestra al agente. «Quitar acceso» lo borra al
+tiro, y también se borra si borras tu cuenta. Para anularlo del todo, elimínalo
+también en Canvas.</p>
 <p><strong>Calendario de Canvas.</strong> En la web y en Android, para la UC
 (cursos.canvas.uc.cl) y la FEN (canvas.fen.uchile.cl); en iPhone, para la FEN.
 La URL secreta del calendario queda en ese navegador o en la app, vinculada a tu
