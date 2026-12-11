@@ -7640,12 +7640,12 @@ button.amigos-cifra:active{opacity:.55;}
 html.landing #landing{display:block;position:fixed;inset:0;z-index:2000;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
  --lp-bg:#eef3f4;--lp-ink:#141518;--lp-ink2:#45464d;--lp-ink3:#5c5d65;--lp-teal:#0d7a6b;--lp-violet:#6d4fd6;
  --lp-glass:rgba(255,255,255,.58);--lp-glass2:rgba(255,255,255,.8);--lp-edge:rgba(255,255,255,.95);--lp-line:rgba(20,21,24,.1);
- --lp-ok:#0f766e;--lp-mid:#a16207;--lp-bad:#c02b3f;--lp-cta:#0d7a6b;--lp-cta-ink:#fff;--lp-aur:.5;--lp-sombra:rgba(7,23,27,.18);
+ --lp-ok:#0f766e;--lp-mid:#a16207;--lp-bad:#c02b3f;--lp-cta:#0d7a6b;--lp-cta-ink:#fff;--lp-aur:.5;--lp-sombra:rgba(7,23,27,.18);--lp-panel:rgba(250,252,252,.97);
  background:var(--lp-bg);color:var(--lp-ink);font:16px/1.55 var(--font-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);font-variant-numeric:tabular-nums;scroll-behavior:smooth}
 @media (prefers-color-scheme:dark){html.landing #landing{
  --lp-bg:#07080a;--lp-ink:#f1f1f3;--lp-ink2:#b4b4bd;--lp-ink3:#9a9aa4;--lp-teal:#2dd4bf;--lp-violet:#b9a3ff;
  --lp-glass:rgba(16,18,22,.55);--lp-glass2:rgba(255,255,255,.1);--lp-edge:rgba(255,255,255,.14);--lp-line:rgba(255,255,255,.1);
- --lp-ok:#2ecc40;--lp-mid:#ffc94d;--lp-bad:#ff5f7a;--lp-cta:#2dd4bf;--lp-cta-ink:#04231e;--lp-aur:.32;--lp-sombra:rgba(0,0,0,.5)}}
+ --lp-ok:#2ecc40;--lp-mid:#ffc94d;--lp-bad:#ff5f7a;--lp-cta:#2dd4bf;--lp-cta-ink:#04231e;--lp-aur:.32;--lp-sombra:rgba(0,0,0,.5);--lp-panel:rgba(24,26,31,.97)}}
 html.landing,html.landing body{overflow:hidden}
 #landing *{box-sizing:border-box;min-width:0}
 #landing a{color:inherit}
@@ -7659,6 +7659,35 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-wrap{position:relative;max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 #landing .lp-nav{position:sticky;top:0;z-index:3;padding:max(10px,env(safe-area-inset-top)) max(4vw,16px) 0;max-width:1180px;margin:0 auto}
 #landing .lp-nav>div{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;border-radius:999px}
+#landing .lp-nav>div{position:relative}
+#landing .lp-der{display:flex;align-items:center;gap:6px}
+#landing .lp-menu{display:flex;align-items:center;gap:2px}
+#landing .lp-mlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;font:inherit;font-size:15px;font-weight:650;color:var(--lp-ink2);cursor:pointer;transition:background var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard)}
+#landing .lp-mlink svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--motion-base) var(--ease-standard)}
+#landing .lp-mlink[aria-expanded=true]{color:var(--lp-ink);background:var(--lp-glass2)}
+#landing .lp-mlink[aria-expanded=true] svg{transform:rotate(180deg)}
+#landing .lp-sub{position:relative}
+#landing .lp-sublista{position:absolute;top:calc(100% + 10px);left:50%;width:300px;margin-left:-150px;padding:8px;display:none;flex-direction:column;gap:2px;border-radius:20px;--lp-glass:var(--lp-panel);box-shadow:0 24px 60px -20px var(--lp-sombra)}
+#landing .lp-sub.lp-abierto .lp-sublista{display:flex;animation:lp-baja var(--motion-base) var(--ease-out)}
+@keyframes lp-baja{from{opacity:0;transform:translateY(-6px)}}
+#landing .lp-sublista button,#landing .lp-menu>button.lp-mlink{text-align:left}
+#landing .lp-sublista button{display:flex;flex-direction:column;gap:1px;min-height:52px;justify-content:center;padding:6px 12px;border:0;border-radius:14px;background:none;font:inherit;color:var(--lp-ink);cursor:pointer}
+#landing .lp-sublista b{font-size:15px}
+#landing .lp-sublista span{font-size:13px;color:var(--lp-ink3)}
+#landing .lp-hamb{display:none;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#landing .lp-hamb i{display:block;width:18px;height:2px;border-radius:1px;background:var(--lp-ink);transition:transform var(--motion-base) var(--ease-standard)}
+#landing .lp-nav.lp-abierto .lp-hamb i:first-child{transform:translateY(4px) rotate(45deg)}
+#landing .lp-nav.lp-abierto .lp-hamb i:last-child{transform:translateY(-4px) rotate(-45deg)}
+@media (max-width:899px){
+#landing .lp-hamb{display:flex}
+#landing .lp-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);flex-direction:column;align-items:stretch;padding:8px;border-radius:22px;background:var(--lp-panel);border:1px solid var(--lp-edge);box-shadow:0 22px 50px -24px var(--lp-sombra)}
+#landing .lp-nav.lp-abierto .lp-menu{display:flex;animation:lp-baja var(--motion-base) var(--ease-out)}
+#landing .lp-sub>.lp-mlink{display:none}
+#landing .lp-sublista{display:flex;position:static;width:auto;margin:0;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#landing .lp-sub.lp-abierto .lp-sublista{animation:none}
+#landing .lp-menu>.lp-mlink{border-radius:14px;min-height:48px;padding:0 12px;color:var(--lp-ink);font-weight:700}
+}
+#landing [id^=lp-s-],#landing #lp-tuu{scroll-margin-top:84px}
 #landing .lp-marca{display:flex;align-items:center;gap:8px;font-weight:750;font-size:17px;text-decoration:none}
 #landing .lp-marca img{width:28px;height:28px}
 #landing .lp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;background:var(--lp-cta);color:var(--lp-cta-ink);box-shadow:0 10px 30px -12px var(--lp-cta),inset 0 1px 0 rgba(255,255,255,.35);transition:transform var(--motion-press) var(--ease-standard),filter var(--motion-fast) var(--ease-standard)}
@@ -7819,9 +7848,17 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-par small{font-size:14px;font-weight:700;color:var(--lp-ink2)}
 #landing .lp-par b{font-size:clamp(40px,6vw,60px);line-height:1;font-weight:900;letter-spacing:-.04em}
 #landing .lp-par span{font-size:14px;color:var(--lp-ink3)}
-#landing .lp-balanza{grid-column:1/-1;height:14px;border-radius:7px;background:var(--lp-line);overflow:hidden}
-#landing .lp-balanza i{display:block;height:100%;width:var(--lp-pct);border-radius:inherit;background:var(--lp-teal);transform-origin:left;transform:scaleX(.05);transition:transform 1400ms var(--ease-out) 300ms}
-#landing .lp-vis .lp-balanza i{transform:none}
+#landing .lp-rojo{--lp-tono:var(--lp-bad)}
+#landing .lp-verde{--lp-tono:var(--lp-ok)}
+#landing .lp-par b{color:var(--lp-tono)}
+#landing .lp-grafico{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+#landing .lp-gbarra{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:12px;font-size:14px;font-weight:700}
+#landing .lp-gbarra span{color:var(--lp-ink2)}
+#landing .lp-gbarra b{color:var(--lp-tono);min-width:5.5em;text-align:right}
+#landing .lp-gbarra i{height:22px;border-radius:8px;background:var(--lp-line);position:relative;overflow:hidden}
+#landing .lp-gbarra i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--lp-pct);border-radius:inherit;background:var(--lp-tono);transform-origin:left;transform:scaleX(.05);transition:transform 1400ms var(--ease-out) 300ms}
+#landing .lp-verde i::after{min-width:8px}
+#landing .lp-vis .lp-gbarra i::after{transform:none}
 #landing .lp-libro p{grid-column:1/-1;margin:0;font-size:17px;font-weight:650}
 #landing .lp-cierre{text-align:center;padding:clamp(32px,6vw,64px) 20px;display:flex;flex-direction:column;align-items:center;gap:6px}
 #landing .lp-qr{display:none}
@@ -7833,13 +7870,14 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sube{opacity:0;transform:translateY(24px);transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out)}
 #landing .lp-sube.lp-vis{opacity:1;transform:none}
 @media (hover:hover){
+#landing .lp-mlink:hover,#landing .lp-sublista button:hover{background:var(--lp-glass2);color:var(--lp-ink)}
 #landing .lp-btn:hover{filter:brightness(1.07)}
 #landing .lp-tarj:hover::after{opacity:1}
 #landing .lp-tarj:hover .lp-cons i{background:var(--lp-violet);color:#fff}
 #landing .lp-tarj:hover .lp-cons i:nth-child(2){transition-delay:150ms}
 #landing .lp-tarj:hover .lp-cons i:nth-child(3){transition-delay:300ms}
 }
-@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-moneda,#landing .lp-punto::before,#landing .lp-pista i{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-carta,#landing .lp-aurora,#landing .lp-forma,#landing .lp-balanza i{transition:none}html.landing #landing{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-moneda,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-carta,#landing .lp-aurora,#landing .lp-forma,#landing .lp-gbarra i::after{transition:none}html.landing #landing{scroll-behavior:auto}}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió

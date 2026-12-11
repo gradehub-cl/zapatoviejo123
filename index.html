@@ -147,10 +147,27 @@
  </div>
  <header class="lp-nav"><div class="lp-glass">
   <a class="lp-marca" href="/"><img src="logo.svg?v=__ASSET_VERSION__" alt="" width="28" height="28">GradeHub</a>
-  <button class="lp-btn" type="button" data-lp-entrar>Entrar</button>
+  <nav class="lp-menu" id="lp-menu" aria-label="Secciones">
+   <div class="lp-sub">
+    <button type="button" class="lp-mlink" aria-expanded="false" aria-controls="lp-sub-fun">Funciones<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+    <div class="lp-sublista lp-glass" id="lp-sub-fun">
+     <button type="button" data-lp-ir="lp-s-excel"><b>Tu ramo, sin Excel</b><span>Pasa el cursor y mira la ficha</span></button>
+     <button type="button" data-lp-ir="lp-s-sim"><b>Juega con tu examen</b><span>¿Te alcanza para aprobar?</span></button>
+     <button type="button" data-lp-ir="lp-s-amigos"><b>Amigos</b><span>Ventanas libres a la vez</span></button>
+     <button type="button" data-lp-ir="lp-s-todo"><b>Todo lo demás</b><span>Programas, Canvas, agenda, malla</span></button>
+    </div>
+   </div>
+   <button type="button" class="lp-mlink" data-lp-ir="lp-tuu">Tu U</button>
+   <button type="button" class="lp-mlink" data-lp-ir="lp-s-wrapped">Wrapped</button>
+   <button type="button" class="lp-mlink" data-lp-ir="lp-s-cuentas">Gratis</button>
+  </nav>
+  <div class="lp-der">
+   <button type="button" class="lp-hamb" id="lp-hamb" aria-expanded="false" aria-controls="lp-menu" aria-label="Menú"><i></i><i></i></button>
+   <button class="lp-btn" type="button" data-lp-entrar>Entrar</button>
+  </div>
  </div></header>
  <main class="lp-wrap">
-  <section class="lp-hero">
+  <section class="lp-hero" id="lp-s-excel">
    <div>
     <h1>Sabe qué nota necesitas. Antes de la prueba.</h1>
     <p class="lp-lead">Tus ramos llegan con el programa oficial de tu U. Anotas tus notas y GradeHub te dice cuánto te falta para aprobar.</p>
@@ -179,7 +196,7 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube">
+  <section class="lp-band lp-sube" id="lp-s-sim">
    <h2>Juega con tu examen</h2>
    <p class="lp-lead">Mueve la barra y mira, antes de rendir, si te alcanza.</p>
    <div class="lp-sim lp-glass">
@@ -195,7 +212,7 @@
    <p class="lp-nota">Un ramo de ejemplo. En la app, cada ramo usa las reglas de su programa.</p>
   </section>
 
-  <section class="lp-band lp-sube lp-amigos">
+  <section class="lp-band lp-sube lp-amigos" id="lp-s-amigos">
    <div>
     <h2>Encuentra tu ventana con tus amigos</h2>
     <p class="lp-lead">Mira quién está en clase ahora, qué ramos comparten y cuándo están libres a la vez. Tus notas no se comparten, salvo que los dos quieran.</p>
@@ -213,7 +230,7 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube">
+  <section class="lp-band lp-sube" id="lp-s-todo">
    <h2>Lo que un Excel no hace</h2>
    <div class="lp-bento">
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>El programa oficial ya está cargado</h3><p>Ponderaciones, eximición y reglas de cada ramo, sacadas del programa de tu U.</p></article>
@@ -245,7 +262,7 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube lp-wr">
+  <section class="lp-band lp-sube lp-wr" id="lp-s-wrapped">
    <div>
     <h2>Y al cerrar el semestre, tu Wrapped</h2>
     <p class="lp-lead">Tu semestre en tarjetas, listo para compartir. Toca la tarjeta para pasar a la siguiente.</p>
@@ -260,14 +277,17 @@
   </section>
 
   <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
-       también --lp-pct (lo que ha entrado ÷ lo que se ha puesto). -->
-  <section class="lp-band lp-sube lp-cuentas">
+       también el --lp-pct de «Entrado» (lo que ha entrado ÷ lo puesto). -->
+  <section class="lp-band lp-sube lp-cuentas" id="lp-s-cuentas">
    <h2>Gratis para estudiantes. De verdad.</h2>
    <p class="lp-lead">No te cobramos nada. Así van hoy las cuentas de GradeHub.</p>
-   <div class="lp-libro lp-glass" style="--lp-pct:5%">
-    <div class="lp-par"><small>Lo que hemos puesto</small><b>$600.000</b><span>Servidores, tiendas de apps y todo lo que hace andar la app</span></div>
-    <div class="lp-par"><small>Lo que ha entrado</small><b>$30.000</b><span>De avisos de profes particulares, nunca de estudiantes</span></div>
-    <div class="lp-balanza" role="img" aria-label="Lo que ha entrado cubre el 5% de lo que hemos puesto"><i></i></div>
+   <div class="lp-libro lp-glass">
+    <div class="lp-par lp-rojo"><small>Lo que hemos puesto</small><b>−$600.000</b><span>Servidores, tiendas de apps y todo lo que hace andar la app</span></div>
+    <div class="lp-par lp-verde"><small>Lo que ha entrado</small><b>+$30.000</b><span>De avisos de profes particulares, nunca de estudiantes</span></div>
+    <div class="lp-grafico" role="img" aria-label="Gráfico: lo que ha entrado, 30 mil pesos, es el 5% de lo que hemos puesto, 600 mil pesos">
+     <div class="lp-gbarra lp-rojo" style="--lp-pct:100%"><span>Puesto</span><i></i><b>$600 mil</b></div>
+     <div class="lp-gbarra lp-verde" style="--lp-pct:5%"><span>Entrado</span><i></i><b>$30 mil</b></div>
+    </div>
     <p>Trabajamos para que GradeHub se pague solo, sin tocar el bolsillo de los estudiantes.</p>
    </div>
   </section>
@@ -303,6 +323,20 @@ function entrar(profe){
   if(profe&&typeof alternarEntradaProfesor==='function'){try{alternarEntradaProfesor();}catch(e){}}
 }
 lp.querySelectorAll('[data-lp-entrar]').forEach(b=>b.addEventListener('click',()=>entrar(b.hasAttribute('data-lp-profe'))));
+
+/* Menú: «Funciones» abre su submenú; en el celular todo va en un panel.
+   Se navega con scroll dentro de la landing, sin tocar el hash de la app. */
+const nav=lp.querySelector('.lp-nav'),sub=lp.querySelector('.lp-sub'),subBtn=sub&&sub.querySelector('.lp-mlink'),hamb=document.getElementById('lp-hamb');
+function cerrarMenus(){if(sub){sub.classList.remove('lp-abierto');subBtn.setAttribute('aria-expanded','false');}if(nav){nav.classList.remove('lp-abierto');hamb.setAttribute('aria-expanded','false');}}
+if(subBtn)subBtn.addEventListener('click',e=>{e.stopPropagation();const ab=!sub.classList.contains('lp-abierto');sub.classList.toggle('lp-abierto',ab);subBtn.setAttribute('aria-expanded',String(ab));});
+if(hamb)hamb.addEventListener('click',e=>{e.stopPropagation();const ab=!nav.classList.contains('lp-abierto');nav.classList.toggle('lp-abierto',ab);hamb.setAttribute('aria-expanded',String(ab));});
+lp.querySelectorAll('[data-lp-ir]').forEach(b=>b.addEventListener('click',()=>{
+  const s=document.getElementById(b.dataset.lpIr);cerrarMenus();
+  if(s){s.classList.add('lp-vis');s.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});}
+  try{if(typeof track==='function')track('landing_menu',{a:b.dataset.lpIr});}catch(e){}
+}));
+lp.addEventListener('click',e=>{if(nav&&!nav.contains(e.target))cerrarMenus();});
+lp.addEventListener('keydown',e=>{if(e.key==='Escape'){const ab=(sub&&sub.classList.contains('lp-abierto'))||(nav&&nav.classList.contains('lp-abierto'));cerrarMenus();if(ab)(hamb&&hamb.offsetParent?hamb:subBtn).focus();}});
 
 /* Cifras en vivo: la misma RPC pública del login (solo agregados). Con
    `ritmo` (por segundo, de la última hora) siguen subiendo entre refrescos. */
