@@ -7700,6 +7700,9 @@ html.landing,html.landing body{overflow:hidden}
 @keyframes lp-flota{to{transform:translate(8vmax,-6vmax) scale(1.15)}}
 #landing .lp-glass{background:var(--lp-glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--lp-edge);box-shadow:inset 0 1px 0 var(--lp-edge),0 22px 50px -24px var(--lp-sombra);border-radius:24px}
 #landing .lp-wrap{position:relative;max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+/* Nada se sale de lado en el celular: el brillo del álbum (inset -10%) y el
+   carrusel de estadísticas sangraban unos píxeles y dejaban mover la página. */
+#landing .lp-wrap{overflow-x:clip}
 #landing .lp-nav{position:sticky;top:0;z-index:3;padding:max(10px,env(safe-area-inset-top)) max(4vw,16px) 0;max-width:1180px;margin:0 auto}
 #landing .lp-nav>div{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;border-radius:999px}
 #landing .lp-nav>div{position:relative}
@@ -7894,12 +7897,15 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-pvivo{display:inline-flex;align-items:center;gap:6px;align-self:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;color:var(--lp-ok);background:color-mix(in srgb,var(--lp-ok) 14%,transparent)}
 #landing .lp-pvivo::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:lp-late 1600ms ease-in-out infinite}
 @keyframes lp-late{50%{opacity:.25}}
-#landing .lp-plinea{position:relative;height:44px;border-radius:10px;background:var(--lp-glass2)}
+#landing .lp-plinea{position:relative;container-type:inline-size;height:44px;border-radius:10px;background:var(--lp-glass2)}
 #landing .lp-plinea::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:1px;background:var(--lp-line)}
-#landing .lp-plinea i{position:absolute;z-index:1;left:12px;right:12px;top:50%;height:0;translate:calc(var(--x,1)*100%) 0;transition:translate 900ms var(--ease-out)}
+#landing .lp-plinea i{position:absolute;z-index:1;left:12px;width:0;top:50%;height:0;translate:calc(var(--x,1)*(100cqw - 24px)) 0;transition:translate 900ms var(--ease-out)}
 #landing .lp-plinea i::before{content:"";position:absolute;left:0;top:0;width:calc(26px*var(--r,.6));aspect-ratio:1;border-radius:50%;background:var(--lp-tono);opacity:.9;translate:-50% -50%;animation:lp-cae-punto 700ms var(--ease-out) both}
 @keyframes lp-cae-punto{from{scale:0;opacity:0}60%{scale:1.35}to{scale:1;opacity:.9}}
 #landing .lp-plinea i:last-child::before{box-shadow:0 0 0 6px color-mix(in srgb,var(--lp-tono) 22%,transparent)}
+#landing .lp-muro li.lp-entra{animation:lp-muro-entra 560ms var(--ease-out) both}
+@keyframes lp-muro-entra{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#landing .lp-muro li.lp-entra{animation:none}}
 #landing .lp-muro li.lp-recien{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--lp-ok) 55%,transparent)}
 #landing .lp-muro li.lp-recien small span{color:var(--lp-ok);font-weight:700}
 #landing .lp-medio{--lp-tono:var(--lp-mid)}

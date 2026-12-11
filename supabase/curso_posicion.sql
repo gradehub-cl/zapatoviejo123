@@ -44,6 +44,17 @@ create index if not exists curso_notas_ramo_idx
 
 alter table public.curso_notas enable row level security;
 
+-- ¿Pasó el ramo? (2026-12-11, para el muro en vivo de la landing). `estado`
+-- es lo que la app ve del ramo: 'abierto', o cerrado (nota de acta o todo
+-- evaluado) y 'aprobado' o 'reprobado' con las reglas del programa.
+-- `estado_at` es cuándo lo VIMOS pasar de abierto a cerrado: queda null si la
+-- primera vez que llega ya venía cerrado, para no anunciar como recién pasado
+-- a quien terminó hace semanas. Nullable y sin valor por defecto: las filas y
+-- las apps de antes siguen igual.
+alter table public.curso_notas
+  add column if not exists estado text check (estado in ('abierto', 'aprobado', 'reprobado')),
+  add column if not exists estado_at timestamptz;
+
 -- Tipo de cuenta en su propia columna (2026-12-11). Saber si alguien es
 -- profesor con `data->>'tipoCuenta'` obliga a descomprimir su JSON entero
 -- (~14 KB promedio), y curso_posicion lo hacía con cada compañero del curso en
@@ -60,10 +71,15 @@ revoke all on public.curso_notas from anon, authenticated;
 
 -- El estudiante deja su propio promedio de un ramo. Solo el suyo: `auth.uid()`
 -- no es un parámetro, así que no hay forma de escribir por otro.
+-- La firma de tres argumentos se borra: si conviviera con la de cuatro, una
+-- llamada con tres sería ambigua. Las apps viejas siguen llamando con tres y
+-- caen en esta, con `p_estado` null (no cambia lo que ya se sabía).
+drop function if exists public.curso_nota_set(text, text, numeric);
 create or replace function public.curso_nota_set(
   p_tenant text,
   p_sigla text,
-  p_promedio numeric
+  p_promedio numeric,
+  p_estado text default null
 )
 returns void
 language plpgsql
@@ -74,6 +90,8 @@ declare
   uid uuid := auth.uid();
   v_sigla text := nullif(upper(trim(p_sigla)), '');
   v_tenant text := nullif(lower(trim(p_tenant)), '');
+  -- Un valor que no conocemos se ignora, igual que si no viniera.
+  v_estado text := case when p_estado in ('abierto', 'aprobado', 'reprobado') then p_estado end;
 begin
   if uid is null then
     raise exception 'hay que haber iniciado sesión';
@@ -96,10 +114,15 @@ begin
     return;   -- fuera de escala: se ignora en vez de ensuciar el agregado
   end if;
 
-  insert into public.curso_notas (user_id, tenant, ramo_sigla, promedio, updated_at)
-  values (uid, v_tenant, v_sigla, round(p_promedio, 2), now())
+  insert into public.curso_notas (user_id, tenant, ramo_sigla, promedio, updated_at, estado)
+  values (uid, v_tenant, v_sigla, round(p_promedio, 2), now(), v_estado)
   on conflict (user_id, tenant, ramo_sigla)
-    do update set promedio = excluded.promedio, updated_at = now();
+    do update set promedio = excluded.promedio, updated_at = now(),
+      estado = coalesce(excluded.estado, curso_notas.estado),
+      estado_at = case
+        when excluded.estado in ('aprobado', 'reprobado') and curso_notas.estado = 'abierto' then now()
+        when excluded.estado = 'abierto' then null
+        else curso_notas.estado_at end;
 end;
 $$;
 
@@ -180,7 +203,7 @@ end;
 $$;
 
 -- `anon` va aparte de `public`: Supabase se lo otorga por defecto a cada función.
-revoke all on function public.curso_nota_set(text, text, numeric) from public, anon;
+revoke all on function public.curso_nota_set(text, text, numeric, text) from public, anon;
 revoke all on function public.curso_posicion(text, text) from public, anon;
-grant execute on function public.curso_nota_set(text, text, numeric) to authenticated;
+grant execute on function public.curso_nota_set(text, text, numeric, text) to authenticated;
 grant execute on function public.curso_posicion(text, text) to authenticated;

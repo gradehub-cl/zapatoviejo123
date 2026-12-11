@@ -12,7 +12,7 @@ const casos=[
   ['agente_mcp.sql','crear_codigo_agente()'],
   ['agente_mcp.sql','listar_agentes()'],
   ['agente_mcp.sql','revocar_agente(uuid)'],
-  ['curso_posicion.sql','curso_nota_set(text, text, numeric)'],
+  ['curso_posicion.sql','curso_nota_set(text, text, numeric, text)'],
   ['curso_posicion.sql','curso_posicion(text, text)'],
 ];
 const literal=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');

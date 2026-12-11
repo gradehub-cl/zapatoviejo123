@@ -83,10 +83,21 @@ function firmaCursoGuardada(firma){
 function guardarFirmaCurso(firma){
   try{localStorage.setItem(CURSO_FIRMA_KEY,JSON.stringify({firma,en:Date.now()}));}catch(e){}
 }
+// ¿Cómo va el ramo? 'abierto', o cerrado (nota de acta o todo evaluado, como
+// en el Wrapped) y 'aprobado' o 'reprobado' con las reglas del programa. Con
+// esto el servidor ve cuándo alguien cierra un ramo y el muro de la landing
+// puede decir «alguien en la UC pasó Cálculo I». Solo viaja esta palabra.
+function estadoRamoCurso(r,avg){
+  if(avg===null||avg===undefined)return null;
+  try{
+    const cerrado=notaPortalValida(r.notaOficial)||ramoCompletamenteEvaluado(r,calculoRamoConCompuertas(r));
+    return !cerrado?'abierto':notaAprobadaRamo(r,avg)?'aprobado':'reprobado';
+  }catch(e){return null;}
+}
 async function subirNotasCurso(){
   if(esCuentaProfesor())return;
   if(!supabaseClient||!currentUser)return;
-  const firma=currentUser.id+'|'+JSON.stringify((S.ramos||[]).map(r=>[claveRamoCurso(r,S.tenant),ramoAvg(r,undefined,S.ramos)]));
+  const firma=currentUser.id+'|'+JSON.stringify((S.ramos||[]).map(r=>{const a=ramoAvg(r,undefined,S.ramos);return [claveRamoCurso(r,S.tenant),a,estadoRamoCurso(r,a)];}));
   if(firma===_firmaNotasCurso)return;
   if(firmaCursoGuardada(firma)){_firmaNotasCurso=firma;return;}
   invalidarPosicionesCurso();
@@ -102,7 +113,8 @@ async function subirNotasCurso(){
         p_tenant:S.tenant,p_sigla:sigla,
         // null saca el ramo del curso: sin notas no hay con que compararse, y
         // dejarlo congelado en su ultima nota ensuciaria el agregado ajeno.
-        p_promedio:(avg===null||avg===undefined)?null:avg
+        p_promedio:(avg===null||avg===undefined)?null:avg,
+        p_estado:estadoRamoCurso(r,avg)
       });
       // El cliente de Supabase DEVUELVE el error, no lo lanza: sin esta linea
       // el catch no se activa nunca y un rechazo se pierde entero. Es el mismo
