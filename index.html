@@ -678,7 +678,10 @@ async function enVivo(){
      ramo (UAI, UAndes, UDD…); se muestra el nombre que trae data.js. */
   const nombres={},porNombre={};catalogo().forEach(c=>{if(c.s&&!nombres[c.s])nombres[c.s]=c.n;const k=c.u+'|'+sinTilde(c.n).toUpperCase();if(!porNombre[k])porNombre[k]=c.n;});
   const corto=n=>n.length<=34?n:n.slice(0,33).replace(/\s+\S*$/,'')+'…';
-  const ramo=m=>{const s=m.sigla;if(nombres[s])return corto(nombres[s]);const n=porNombre[m.u+'|'+s];if(n)return corto(n);
+  /* Siglas de la FEN (y las de la UC que no traen programa) salen de los créditos de data.js. */
+  const CRED={uc:typeof CREDITOS_UC!=='undefined'?CREDITOS_UC:null,fen:typeof CREDITOS_FEN!=='undefined'?CREDITOS_FEN:null};
+  for(const u in CRED)if(CRED[u])for(const n in CRED[u]){const x=CRED[u][n];if(Array.isArray(x)&&typeof x[1]==='string'){const k=u+'|'+x[1].toUpperCase();if(!porNombre[k])porNombre[k]=n;}}
+  const ramo=m=>{const s=m.sigla;if(porNombre[m.u+'|'+s])return corto(porNombre[m.u+'|'+s]);if(nombres[s])return corto(nombres[s]);
     if(/^[A-Z]{2,6}\d{2,4}[A-Z]?$/.test(s))return s;
     const chica=new Set(['a','al','de','del','el','en','la','las','los','y','e','o','para','por','con']);
     return corto(s.toLowerCase().split(/\s+/).map((w,i)=>/^(i{1,3}|iv|vi{0,3})$/.test(w)?w.toUpperCase():i&&chica.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' '));};
