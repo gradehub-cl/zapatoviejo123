@@ -7952,6 +7952,10 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-tuu,#landing .lp-wr{display:grid;gap:24px;align-items:center}
 @media (min-width:900px){#landing .lp-tuu,#landing .lp-wr{grid-template-columns:1fr 1fr}}
 #landing .lp-us{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+/* En el celular las U van en dos columnas parejas y los amigos en tres, en vez
+   de botones de anchos distintos. */
+@media (max-width:599px){#landing .lp-us{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#landing .lp-us .lp-u{width:100%}
+ #landing .lp-amigos .lp-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#landing .lp-amigos .lp-chip{justify-content:flex-start}}
 #landing .lp-u{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 18px 0 6px;border-radius:16px;font:inherit;font-weight:700;font-size:15px;color:var(--lp-ink);cursor:pointer;background:var(--lp-glass2);border:1px solid var(--lp-edge);transition:transform var(--motion-press) var(--ease-standard),background var(--motion-base) var(--ease-standard)}
 #landing .lp-u i{min-width:40px;height:40px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:850;letter-spacing:-.01em;background:var(--u);color:var(--u-t)}
 #landing .lp-u:active{transform:scale(.97)}
@@ -8080,6 +8084,9 @@ html.landing,html.landing body{overflow:hidden}
  #landing .lp-sgrid{grid-template-rows:auto 1fr}#landing .lp-s-tiempo{grid-column:1/3;grid-row:1/3}#landing .lp-s-prior{grid-column:3}#landing .lp-s-curso{grid-column:3;align-self:stretch;display:flex;flex-direction:column}#landing .lp-s-curso .lp-scard{flex:1;justify-content:space-around}}
 @media (max-width:899px){#landing .lp-sgrid{grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*clamp(16px,5vw,48px));padding:4px clamp(16px,5vw,48px) 14px;scrollbar-width:none;align-items:start}
  #landing .lp-scel{scroll-snap-align:center}}
+/* Todas las tarjetas del carrusel del mismo ancho: el gráfico de la primera
+   la ensanchaba 8 px por su ancho mínimo. */
+@media (max-width:899px){#landing .lp-sgrid>*{min-width:0;width:100%}}
 @media (min-width:600px) and (max-width:899px){#landing .lp-sgrid{grid-auto-columns:58%}}
 #landing .lp-shd{margin:0 0 8px;font-size:17px;font-weight:750;letter-spacing:-.01em;color:var(--lp-ink)}
 #landing .lp-scard{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:16px;background:var(--lp-panel);border:1px solid var(--lp-line);box-shadow:0 18px 40px -28px var(--lp-sombra);font-variant-numeric:tabular-nums}
@@ -8112,7 +8119,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sprio+.lp-sprio{border-top:1px solid var(--lp-line)}
 #landing .lp-sprio::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--rc)}
 #landing .lp-sramo{display:flex;flex-direction:column;gap:3px;min-width:0}
-#landing .lp-sramo b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#landing .lp-sramo b{font-size:15px;font-weight:700;overflow-wrap:anywhere}
 #landing .lp-sramo small{font-size:13px;color:var(--lp-ink3)}
 #landing .lp-slee{grid-row:2;font-size:12px;color:var(--lp-ink2);text-align:right}
 /* En «Tus prioridades hoy» se queda el rojo anterior (pedido de Lucas) */
