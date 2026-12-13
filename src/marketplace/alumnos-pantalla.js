@@ -184,6 +184,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
     try{await navigator.clipboard.writeText(invitacion.link);if(!vigente())return;track('panel_alumnos_link_copiado');showToast('Link copiado.');}
     catch(e){if(!vigente())return;seleccionarLink();showToast('Selecciónalo y cópialo.',true);}
   });
+  enlazarResumenSemanalProfesor(raiz,vigente).catch(()=>{});
   // Lo que no se deshace se confirma en el diálogo de la app (HIG), con Cancelar a mano.
   const renovar=raiz.querySelector('#alumnos-renovar');
   renovar.addEventListener('click',()=>{if(!vigente())return;showConfirm('Cambiar tu link',
