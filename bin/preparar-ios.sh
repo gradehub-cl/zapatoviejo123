@@ -33,7 +33,7 @@ rsync -a ./ ios-web/ \
   --exclude 'ios' --exclude 'ios-web' --exclude 'capacitor.config.*' \
   --exclude 'android' \
   --exclude '/functions' --exclude '/_headers' --exclude '/sitemap.xml' \
-  --exclude '/robots.txt' --exclude '/.well-known'
+  --exclude '/robots.txt' --exclude '/llms.txt' --exclude '/.well-known'
 # La última línea es solo de la app: son archivos que gradehub.cl sí publica,
 # pero para el servidor (las Pages Functions, las cabeceras de Cloudflare, lo
 # que leen los buscadores y Android). Dentro del binario no los usa nadie, y
