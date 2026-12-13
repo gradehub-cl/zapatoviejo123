@@ -6,6 +6,10 @@
 // alumno los guardó: el promedio lo calcula este navegador con ramoAvg, el mismo
 // motor de la app, para que el profesor vea exactamente lo que ve el alumno.
 const CLAVE_PROFE_PENDIENTE='gradehub_profe_pendiente';
+// El ramo que pidió el profesor (Lucas, 2026-12-13: «dale con todo» al plan de
+// Alumnos). Solo la sigla, aparte del código: sirve para ordenar la hoja, nunca
+// para marcar un ramo sin que el alumno lo elija.
+const CLAVE_PROFE_RAMO='gradehub_profe_ramo';
 const URL_PANEL_ALUMNOS='https://gradehub.cl/';
 
 // Misma regla que clave_evaluacion() en SQL: así cada nota encuentra su promedio.
@@ -20,42 +24,78 @@ function codigoProfeValido(codigo){
   const c=String(codigo||'').trim().toUpperCase();
   return /^[A-HJ-NP-Z2-9]{8}$/.test(c)?c:null;
 }
-function linkAlumnosProfesor(codigo){return `${URL_PANEL_ALUMNOS}?profe=${encodeURIComponent(codigo)}`;}
-function mensajeInvitacionAlumnos(){
-  return 'Hola, si quieres compartir conmigo las notas de tus ramos en GradeHub, abre este link. Tú eliges los ramos y puedes dejar de compartir cuando quieras.';
+function siglaInvitacionValida(sigla){
+  const s=String(sigla||'').trim().toUpperCase();
+  return /^[A-Z0-9]{2,12}$/.test(s)?s:null;
 }
-async function compartirInvitacionAlumnos(link){
+function linkAlumnosProfesor(codigo,sigla=null){
+  const s=siglaInvitacionValida(sigla);
+  return `${URL_PANEL_ALUMNOS}?profe=${encodeURIComponent(codigo)}${s?'&ramo='+s:''}`;
+}
+// El mensaje dice qué gana el alumno (Plan Alumnos, 2026-12-13): quién escribe,
+// para qué ramo y para qué sirve compartir. El consentimiento va siempre al final.
+function mensajeInvitacionAlumnos({nombre='',ramo=''}={}){
+  const n=String(nombre||'').trim(),r=String(ramo||'').trim();
+  return `Hola${n?', soy '+n:''}. Si me compartes tu avance${r?' de '+r:''} en GradeHub, preparo nuestras clases con tus notas y vemos juntos qué te falta para aprobar. Tú eliges los ramos y puedes dejar de compartir cuando quieras.`;
+}
+async function compartirInvitacionAlumnos(link,texto=mensajeInvitacionAlumnos()){
   try{
     if(typeof navigator.share==='function'){
-      await navigator.share({text:mensajeInvitacionAlumnos(),url:link});
+      await navigator.share({text:texto,url:link});
       return 'compartido';
     }
   }catch(e){if(e&&e.name==='AbortError')return 'cancelado';}
   try{
-    await navigator.clipboard.writeText(`${mensajeInvitacionAlumnos()}\n${link}`);
+    await navigator.clipboard.writeText(`${texto}\n${link}`);
     return 'copiado';
   }catch(e){return 'fallo';}
 }
 // Invitar (Salva Ramos, 2026-11-03: «invitar cuesta»). El mensaje se ve tal como
 // le llega al alumno, se manda en un toque y al lado se ve si está funcionando.
 // Sin cuenta no se puede compartir notas: Lucas ya lo descartó.
-function whatsappInvitacionAlumnos(link){return `https://wa.me/?text=${encodeURIComponent(`${mensajeInvitacionAlumnos()}\n${link}`)}`;}
+function whatsappInvitacionAlumnos(link,texto=mensajeInvitacionAlumnos()){return `https://wa.me/?text=${encodeURIComponent(`${texto}\n${link}`)}`;}
 function progresoInvitacionPanel(alumnos,ahora=Date.now()){
   const lista=alumnos||[],desde=ahora-7*864e5;
   return {total:lista.length,semana:lista.filter(al=>Date.parse(al.desde)>=desde).length,ramos:lista.reduce((n,al)=>n+(al.ramos||[]).length,0)};
 }
-function invitacionAlumnosHTML({link,codigo,alumnos,ahora=Date.now()}){
+// Los ramos de sus anuncios, para elegir a cuál apunta el link. Sin repetir y
+// con el nombre que GradeHub conoce para esa sigla; si no lo conoce, la sigla.
+function ramosInvitacionDeAnuncios(anuncios){
+  const vistos=new Map();
+  (Array.isArray(anuncios)?anuncios:[]).forEach(a=>{
+    if(!a||['borrador','eliminado'].includes(a.estado))return;
+    const nombres=typeof nombresRamosParaClases==='function'?nombresRamosParaClases(a.tenant||'uc'):{};
+    (Array.isArray(a.ramos_siglas)?a.ramos_siglas:[]).forEach(x=>{
+      const sigla=siglaInvitacionValida(x);
+      if(sigla&&!vistos.has(sigla))vistos.set(sigla,{sigla,nombre:nombres[sigla]||sigla});
+    });
+  });
+  return [...vistos.values()].slice(0,8);
+}
+function textoInvitacionAlumnos({nombre='',ramos=[],sigla=null}={}){
+  const r=(ramos||[]).find(x=>x.sigla===sigla);
+  return mensajeInvitacionAlumnos({nombre,ramo:r?r.nombre:''});
+}
+function invitacionAlumnosHTML({link,codigo,alumnos,ahora=Date.now(),nombre='',ramos=[],sigla=null}){
   const p=progresoInvitacionPanel(alumnos,ahora),nativo=typeof navigator!=='undefined'&&typeof navigator.share==='function';
   const pasos=['Abre tu link','Elige qué ramos compartir','Ves sus notas en Alumnos'];
+  const texto=textoInvitacionAlumnos({nombre,ramos,sigla});
+  const selector=(ramos||[]).length?`<div class="inv-ramos" role="group" aria-label="Para qué ramo es el link">
+          <span>Para</span>
+          <button type="button" data-inv-ramo="" aria-pressed="${sigla?'false':'true'}">Cualquier ramo</button>
+          ${ramos.map(r=>`<button type="button" data-inv-ramo="${esc(r.sigla)}" aria-pressed="${r.sigla===sigla?'true':'false'}" title="${esc(r.sigla)}">${esc(r.nombre)}</button>`).join('')}
+        </div>`:'';
   return `<div class="est inv">
     <div class="inv-grilla">
       <section class="est-tarjeta-grande inv-enviar">
         <h2>${p.total?'Invita a más alumnos':'Invita a tu primer alumno'}</h2>
-        <div class="inv-mensaje"><p>${esc(mensajeInvitacionAlumnos())}</p><code id="alumnos-link">${esc(link)}</code></div>
+        ${selector}
+        <div class="inv-mensaje"><p id="alumnos-mensaje">${esc(texto)}</p><code id="alumnos-link">${esc(link)}</code></div>
         <div class="inv-acciones">
-          <a class="inv-principal" id="alumnos-whatsapp" href="${esc(whatsappInvitacionAlumnos(link))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+          <a class="inv-principal" id="alumnos-whatsapp" href="${esc(whatsappInvitacionAlumnos(link,texto))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
           <button type="button" class="est-control" id="alumnos-compartir">${nativo?'Compartir invitación':'Copiar invitación'}</button>
           <button type="button" class="est-control" id="alumnos-copiar">Copiar link</button>
+          <button type="button" class="est-control" id="alumnos-qr">Mostrar QR</button>
         </div>
       </section>
       <aside class="est-tarjeta-grande inv-progreso" aria-label="Alumnos conectados">
@@ -73,6 +113,51 @@ function invitacionAlumnosHTML({link,codigo,alumnos,ahora=Date.now()}){
     </div>
   </div>`;
 }
+// QR para la clase grupal: el profe lo muestra en su pantalla y cada alumno lo
+// escanea. Se dibuja en este navegador con qrcode-generator (MIT, en /qr/), que
+// se baja solo al pedirlo. El link no sale a ningún servicio de terceros.
+const QR_SCRIPT='/qr/qrcode.js';
+let _qrCargando=null;
+function cargarGeneradorQR(){
+  if(typeof window!=='undefined'&&typeof window.qrcode==='function')return Promise.resolve(true);
+  if(_qrCargando)return _qrCargando;
+  _qrCargando=new Promise(resolve=>{
+    const s=document.createElement('script');
+    s.src=QR_SCRIPT;
+    s.onload=()=>resolve(typeof window.qrcode==='function');
+    s.onerror=()=>{_qrCargando=null;resolve(false);};
+    document.head.appendChild(s);
+  });
+  return _qrCargando;
+}
+// Un trazo por módulo oscuro, con margen de 4 módulos (lo que pide la norma).
+function svgQR(texto,generador=typeof window!=='undefined'?window.qrcode:null){
+  const q=generador(0,'M');q.addData(texto);q.make();
+  const n=q.getModuleCount(),m=4,t=n+m*2;let d='';
+  for(let f=0;f<n;f++)for(let c=0;c<n;c++)if(q.isDark(f,c))d+=`M${c+m} ${f+m}h1v1h-1z`;
+  return `<svg class="inv-qr-img" viewBox="0 0 ${t} ${t}" role="img" aria-label="Código QR de tu link" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+async function mostrarQRInvitacion({link,ramo=''}){
+  if(!await cargarGeneradorQR()){showToast('No pudimos crear el QR. Revisa tu conexión e intenta de nuevo.',true);return false;}
+  const dialogo=document.createElement('dialog');
+  dialogo.className='inv-qr-dialogo';
+  dialogo.setAttribute('aria-labelledby','inv-qr-titulo');
+  dialogo.innerHTML=`<div class="inv-qr">
+    <h2 id="inv-qr-titulo">Escanea para compartir tu avance${ramo?` de ${esc(ramo)}`:''}</h2>
+    ${svgQR(link)}
+    <p>Tú eliges los ramos y puedes dejar de compartir cuando quieras.</p>
+    <code>${esc(link.replace(/^https:\/\//,''))}</code>
+    <button type="button" class="inv-principal" data-inv-qr-cerrar>Listo</button>
+  </div>`;
+  document.body.appendChild(dialogo);
+  const cerrar=()=>{try{dialogo.close();}catch(e){}dialogo.remove();};
+  dialogo.querySelector('[data-inv-qr-cerrar]').addEventListener('click',cerrar);
+  dialogo.addEventListener('close',()=>dialogo.remove());
+  dialogo.addEventListener('click',e=>{if(e.target===dialogo)cerrar();});
+  if(typeof dialogo.showModal==='function')dialogo.showModal();else dialogo.setAttribute('open','');
+  track('panel_alumnos_qr_mostrado');
+  return true;
+}
 function medirInvitacionCompartida(resultado){
   if(resultado==='compartido')track('panel_alumnos_link_compartido');
   if(resultado==='copiado')track('panel_alumnos_link_copiado');
@@ -86,6 +171,12 @@ function guardarProfePendiente(codigo){
   return true;
 }
 function profePendiente(){try{return codigoProfeValido(localStorage.getItem(CLAVE_PROFE_PENDIENTE));}catch(e){return null;}}
+function guardarRamoProfePendiente(sigla){
+  const s=siglaInvitacionValida(sigla);
+  try{if(s)localStorage.setItem(CLAVE_PROFE_RAMO,s);else localStorage.removeItem(CLAVE_PROFE_RAMO);}catch(e){}
+  return s;
+}
+function ramoProfePendiente(){try{return siglaInvitacionValida(localStorage.getItem(CLAVE_PROFE_RAMO));}catch(e){return null;}}
 function mostrarContextoInvitacionProfesor(){
   if(typeof document==='undefined')return;
   const visible=!!profePendiente();
@@ -93,19 +184,20 @@ function mostrarContextoInvitacionProfesor(){
     const el=document.getElementById(id);if(el)el.hidden=!visible;
   });
 }
-function olvidarProfePendiente(){try{localStorage.removeItem(CLAVE_PROFE_PENDIENTE);}catch(e){}mostrarContextoInvitacionProfesor();}
+function olvidarProfePendiente(){try{localStorage.removeItem(CLAVE_PROFE_PENDIENTE);localStorage.removeItem(CLAVE_PROFE_RAMO);}catch(e){}mostrarContextoInvitacionProfesor();}
 function capturarProfeDeUrl(){
   if(typeof location==='undefined'||typeof URLSearchParams==='undefined')return null;
   const params=new URLSearchParams(location.search||'');
   if(!params.has('profe'))return null;
   const c=guardarProfePendiente(params.get('profe'))?profePendiente():null;
+  if(c)guardarRamoProfePendiente(params.get('ramo'));
   if(c){
     track('panel_alumnos_link_abierto');
     try{if(typeof ORIGEN_ENTRADA_KEY==='string')sessionStorage.setItem(ORIGEN_ENTRADA_KEY,'profesor');}catch(e){}
   }
   // Fuera de la barra de direcciones: si la persona comparte la página, no
   // reparte el link de su profesor.
-  params.delete('profe');
+  params.delete('profe');params.delete('ramo');
   try{history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}
   return c;
 }
@@ -148,15 +240,21 @@ async function revisarInvitacionProfesor(){
   finally{invitacionProfeAbierta=false;}
 }
 
-function hojaInvitacionProfesorHTML(profe,ramos,nombre,compartido=null){
+function hojaInvitacionProfesorHTML(profe,ramos,nombre,compartido=null,pedido=null){
   const marcados=new Set(compartido?.ramos||[]);
-  const filas=ramos.map(r=>{
-    const sigla=typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla;
+  const siglaDe=r=>typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla;
+  // El ramo que pidió el profesor va primero y se nombra, pero no se marca:
+  // compartir sigue siendo algo que el alumno elige casilla por casilla.
+  const pide=siglaInvitacionValida(pedido);
+  const esPedido=r=>!!pide&&siglaInvitacionValida(siglaDe(r))===pide;
+  const orden=pide?[...ramos.filter(esPedido),...ramos.filter(r=>!esPedido(r))]:ramos;
+  const filas=orden.map(r=>{
+    const sigla=siglaDe(r);
     return `<label class="compartir-ramo"><input type="checkbox" value="${esc(r.id)}" data-compartir-ramo${marcados.has(r.id)?' checked':''}>
-      <span><b>${esc(r.nombre)}</b>${sigla?`<small>${esc(sigla)}</small>`:''}</span></label>`;
+      <span><b>${esc(r.nombre)}</b>${sigla?`<small>${esc(sigla)}${esPedido(r)?' · <em class="compartir-pedido">Te lo pidió</em>':''}</small>`:''}</span></label>`;
   }).join('');
   return `<div class="compartir-profe">
-    <div class="modal-title" id="modal-titulo">${compartido?'Edita lo que compartes con '+esc(profe.nombre_publico):esc(profe.nombre_publico)+' quiere ver tus notas'}</div>
+    <div class="modal-title" id="modal-titulo">${compartido?'Edita lo que compartes con '+esc(profe.nombre_publico):'Comparte tu avance con '+esc(profe.nombre_publico)}</div>
     <p class="compartir-explica">Elige los ramos en que tomas clases con ${esc(profe.nombre_publico)}. Va a ver cada nota de esos ramos y cómo vas comparado con el resto de GradeHub, y puede descargarlas para hacerte seguimiento. Nada más: ni tus otros ramos ni tu correo.</p>
     ${ramos.length?`<div class="compartir-ramos" role="group" aria-label="Ramos que compartes">${filas}</div>`:'<p class="compartir-explica">Primero agrega un ramo para elegir qué compartir.</p>'}
     ${ramos.length?`
@@ -173,7 +271,7 @@ function hojaInvitacionProfesorHTML(profe,ramos,nombre,compartido=null){
 
 function abrirHojaInvitacionProfesor(codigo,profe,compartido=null){
   const caja=document.getElementById('modal-content');if(!caja)return;
-  caja.innerHTML=hojaInvitacionProfesorHTML(profe,S.ramos||[],compartido?.nombre_visible||S.userName||'',compartido);
+  caja.innerHTML=hojaInvitacionProfesorHTML(profe,S.ramos||[],compartido?.nombre_visible||S.userName||'',compartido,ramoProfePendiente());
   openModal();
   track('panel_alumnos_invitacion_mostrada');
   try{if(typeof ORIGEN_ENTRADA_KEY==='string'&&sessionStorage.getItem(ORIGEN_ENTRADA_KEY)==='profesor')sessionStorage.removeItem(ORIGEN_ENTRADA_KEY);}catch(e){}

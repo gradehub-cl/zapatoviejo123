@@ -66,6 +66,15 @@ function contexto({search='',sesion=false}={}){
   const b=contexto({search:'?profe=ab3cdefg&x=1'});
   chk('al abrir el link se guarda el código para después del login',b.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG');
   chk('y sale de la barra de direcciones, sin tocar lo demás',b.historial[0]==='/?x=1');
+  const conRamo=contexto({search:'?profe=ab3cdefg&ramo=mat1620&x=1'});
+  chk('el ramo que pidió el profesor se guarda aparte, en mayúsculas',conRamo.almacen.get('gradehub_profe_ramo')==='MAT1620');
+  chk('y también sale de la barra de direcciones',conRamo.historial[0]==='/?x=1');
+  const ramoMalo=contexto({search:'?profe=ab3cdefg&ramo=<b>'});
+  chk('un ramo inválido no se guarda, el código sí',!ramoMalo.almacen.has('gradehub_profe_ramo')&&ramoMalo.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG');
+  conRamo.run('olvidarProfePendiente()');
+  chk('olvidar la invitación borra también el ramo',!conRamo.almacen.has('gradehub_profe_ramo')&&!conRamo.almacen.has('gradehub_profe_pendiente'));
+  chk('el link puede llevar el ramo',a.run(`linkAlumnosProfesor('AB3CDEFG','mat1620')`)==='https://gradehub.cl/?profe=AB3CDEFG&ramo=MAT1620'&&
+    a.run(`linkAlumnosProfesor('AB3CDEFG','x y')`)==='https://gradehub.cl/?profe=AB3CDEFG');
   const c=contexto({search:'?profe=<script>'});
   chk('un código inválido no se guarda',!c.almacen.has('gradehub_profe_pendiente'));
   chk('sin sesión no se ofrece compartir todavía',(await b.run('revisarInvitacionProfesor()'))===false&&b.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG');
@@ -134,6 +143,10 @@ function contexto({search='',sesion=false}={}){
   chk('el botón Compartir parte deshabilitado',/id="compartir-si" disabled/.test(hoja));
   chk('dice qué ve el profesor y dónde dejar de compartir',/cada nota de esos ramos/.test(hoja)&&/Ajustes → Datos y cuenta/.test(hoja));
   chk('el nombre del profesor va escapado',/Academia &lt;b&gt;X&lt;\/b&gt;/.test(hoja));
+  chk('el título habla de compartir tu avance',/Comparte tu avance con Academia/.test(hoja)&&!/quiere ver tus notas/.test(hoja));
+  const pedida=a.run(`hojaInvitacionProfesorHTML({nombre_publico:'Academia X'},[{id:'r1',nombre:'Cálculo II',sigla:'MAT1620'},{id:'r2',nombre:'Física',sigla:'FIS1514'}],'Cami',null,'fis1514')`);
+  chk('el ramo pedido va primero y se nombra, pero sin marcar',
+    pedida.indexOf('Física')<pedida.indexOf('Cálculo II')&&/FIS1514 · <em class="compartir-pedido">Te lo pidió/.test(pedida)&&!/checked/.test(pedida));
   const sinRamos=a.run(`hojaInvitacionProfesorHTML({nombre_publico:'Profe de prueba'},[],'Cami')`);
   chk('sin ramos la hoja ofrece una sola acción para continuar',
     /Primero agrega un ramo/.test(sinRamos)&&/id="compartir-agregar">Agregar ramo/.test(sinRamos)&&
@@ -936,7 +949,7 @@ function contexto({search='',sesion=false}={}){
   await ej.run('renderAlumnosProfesor(__raizEj)');
   const vistaEj=ej.run('__raizEj.innerHTML');
   chk('con el modo activo, el panel muestra a los alumnos de ejemplo con la franja',
-    /class="panel-alumnos-ejemplo" role="note"><b>Ejemplo<\/b>/.test(vistaEj)&&/\(ejemplo\)/.test(vistaEj));
+    /class="panel-alumnos-ejemplo[^"]*" role="note">(<p>)?<b>Ejemplo<\/b>/.test(vistaEj)&&/\(ejemplo\)/.test(vistaEj));
   chk('el ejemplo ofrece exportar junto a las demás funciones y avisa que el archivo es sintético',
     /id="alumnos-exportar"/.test(vistaEj)&&/No se guardan en GradeHub; si los exportas, el archivo dirá «ejemplo»/.test(vistaEj));
   ej.run(`showConfirm=(titulo,mensaje,accion)=>{globalThis.__confirmarEj={titulo,mensaje,accion}};
@@ -951,17 +964,24 @@ function contexto({search='',sesion=false}={}){
     ej.run('__archivoEj.ids.every(id=>id.startsWith("ejemplo-alumno-"))'));
   chk('el link de invitación sigue siendo el real',/AB3CDEFG/.test(vistaEj));
   chk('nada de los alumnos de ejemplo se pide ni se escribe en la base',
-    ej.run('__llamadasEj').every(n=>['codigo_alumnos_profesor','mis_alumnos','mis_alumnos_ejemplo'].includes(n)));
+    ej.run('__llamadasEj').every(n=>['codigo_alumnos_profesor','mis_alumnos','mis_alumnos_ejemplo','mis_anuncios_profesor'].includes(n)));
   chk('cambiar una fecha o quitar a un alumno queda en memoria',
     ej.run(`(()=>{const d=ejemploAlumnosPanel.datos,al=d.alumnos[0],r=al.ramos[0];let ok=true;
       return rpcEjemploPanel(d,'fijar_inicio_ramo_alumno',{p_id:al.id,p_ramo:r.id,p_inicio:'2026-09-01'}).then(x=>{ok=ok&&x.data===true&&al.inicio_ramos[r.id]==='2026-09-01';
         return rpcEjemploPanel(d,'quitar_alumno',{p_id:al.id});}).then(x=>ok&&x.data===true&&!d.alumnos.some(y=>y.id===al.id));})()`));
   ej.run(`__activoEj=false;__llamadasEj=[];`);
   await ej.run('renderAlumnosProfesor(__raizEj)');
+  // Plan Alumnos (2026-12-13): sin alumnos reales, el ejemplo sale solo, con
+  // la invitación a mano en la franja.
+  chk('sin alumnos reales el ejemplo sale solo y la franja invita al primero',
+    /panel-alumnos-ejemplo-vacio/.test(ej.run('__raizEj.innerHTML'))&&/id="alumnos-ejemplo-invitar">Invitar a tu primer alumno/.test(ej.run('__raizEj.innerHTML')));
+  const realEj=`[{id:'real-1',nombre_visible:'Alumna real sintética',tenant:'uc',desde:'2026-10-01T10:00:00Z',ramos:[]}]`;
+  ej.run(`const __rpcEjAntes=supabaseClient.rpc;supabaseClient.rpc=(nombre,args)=>nombre==='mis_alumnos'?Promise.resolve({data:${realEj},error:null}):__rpcEjAntes(nombre,args);`);
+  await ej.run('renderAlumnosProfesor(__raizEj)');
   chk('si el administrador lo apaga, al volver a la pestaña está el panel real',
     !/panel-alumnos-ejemplo|\(ejemplo\)/.test(ej.run('__raizEj.innerHTML')));
   ej.run(`supabaseClient.rpc=(nombre)=>nombre==='mis_alumnos_ejemplo'?Promise.resolve({data:null,error:{message:'function does not exist'}})
-    :nombre==='codigo_alumnos_profesor'?Promise.resolve({data:'AB3CDEFG',error:null}):Promise.resolve({data:[],error:null});`);
+    :nombre==='codigo_alumnos_profesor'?Promise.resolve({data:'AB3CDEFG',error:null}):nombre==='mis_alumnos'?Promise.resolve({data:${realEj},error:null}):Promise.resolve({data:[],error:null});`);
   await ej.run('renderAlumnosProfesor(__raizEj)');
   chk('sin el SQL aplicado, el panel sigue siendo el real',!/panel-alumnos-ejemplo/.test(ej.run('__raizEj.innerHTML')));
   const mkEj=leer('marketplace.js');

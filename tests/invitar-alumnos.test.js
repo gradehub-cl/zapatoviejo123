@@ -26,4 +26,28 @@ ctx.navigator.share=()=>{};assert.match(run("invitacionAlumnosHTML({link:__link,
 const cero=run("invitacionAlumnosHTML({link:__link,codigo:'AB3CDEFG',alumnos:[],ahora:__ahora})");
 assert.match(cero,/Invita a tu primer alumno/);assert.match(cero,/Aparecen acá cuando aceptan/);assert.doesNotMatch(cero,/esta semana/);
 assert.match(run("invitacionAlumnosHTML({link:'x\"><b',codigo:'<i>',alumnos:[]})"),/&lt;i&gt;/,'el código va escapado');
-console.log('PASS invitar alumnos: WhatsApp, consentimiento, progreso, estados y escape');
+// Mensaje con quién escribe y para qué ramo; el consentimiento siempre al final.
+const msj=run("mensajeInvitacionAlumnos({nombre:'Martina',ramo:'Cálculo II'})");
+assert.match(msj,/^Hola, soy Martina\. Si me compartes tu avance de Cálculo II en GradeHub/);
+assert.match(msj,/Tú eliges los ramos y puedes dejar de compartir cuando quieras\.$/);
+assert.match(run('mensajeInvitacionAlumnos()'),/^Hola\. Si me compartes tu avance en GradeHub/,'sin nombre ni ramo sigue sirviendo');
+assert.doesNotMatch(msj,/reprob|promedio/i);
+// Ramos para el link: los de sus anuncios vivos, sin repetir; borradores no.
+ctx.__anuncios=[{estado:'publicado',tenant:'uc',ramos_siglas:['mat1620','FIS1514']},{estado:'borrador',tenant:'uc',ramos_siglas:['QIM100E']},{estado:'expirado',tenant:'uc',ramos_siglas:['MAT1620','<x>']}];
+const ramos=JSON.parse(run('JSON.stringify(ramosInvitacionDeAnuncios(__anuncios))'));
+assert.deepEqual(ramos.map(r=>r.sigla),['MAT1620','FIS1514']);
+ctx.__ramos=[{sigla:'MAT1620',nombre:'Cálculo <II>'},{sigla:'FIS1514',nombre:'Dinámica'}];
+const conRamos=run("invitacionAlumnosHTML({link:__link,codigo:'AB3CDEFG',alumnos:[],nombre:'Martina',ramos:__ramos,sigla:'FIS1514'})");
+assert.match(conRamos,/role="group" aria-label="Para qué ramo es el link"/);
+assert.match(conRamos,/data-inv-ramo="FIS1514" aria-pressed="true"/);
+assert.match(conRamos,/data-inv-ramo="" aria-pressed="false">Cualquier ramo/);
+assert.match(conRamos,/Cálculo &lt;II&gt;/,'el nombre del ramo va escapado');
+assert.match(conRamos,/soy Martina\. Si me compartes tu avance de Dinámica/);
+assert.match(conRamos,/id="alumnos-qr">Mostrar QR</);
+assert.doesNotMatch(cero,/inv-ramos/,'sin anuncios no hay selector');
+// QR propio: un trazo por módulo oscuro, margen de 4 y fondo blanco.
+ctx.__gen=()=>({addData(){},make(){},getModuleCount:()=>21,isDark:(f,c)=>f===0&&c<2});
+const svg=run('svgQR("https://gradehub.cl/?profe=AB3CDEFG",__gen)');
+assert.match(svg,/viewBox="0 0 29 29"/);assert.match(svg,/fill="#fff"/);
+assert.equal((svg.match(/h1v1h-1z/g)||[]).length,2);assert.match(svg,/M4 4h1v1h-1zM5 4h1v1h-1z/);
+console.log('PASS invitar alumnos: mensaje con nombre y ramo, selector, QR, WhatsApp, consentimiento, progreso, estados y escape');

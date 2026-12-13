@@ -6249,10 +6249,30 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .inv-pie strong{margin-left:4px;color:var(--fg);font-weight:600;letter-spacing:.06em;user-select:all;}
 .est .inv-pie button{min-height:44px;color:var(--fg2);text-decoration:underline;text-underline-offset:3px;}
 .inv-pie-fin{margin-left:auto;}
+/* Para qué ramo es el link (Plan Alumnos, 2026-12-13). */
+.inv-ramos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.inv-ramos>span{margin-right:2px;font-size:13px;color:var(--fg3);}
+.est .inv-ramos button{min-height:44px;padding:0 14px;border:1px solid var(--est-linea);border-radius:999px;background:transparent;color:var(--fg2);font-size:13.5px;}
+.est .inv-ramos button[aria-pressed="true"]{border-color:var(--est-sel);background:var(--est-sel-suave);color:var(--fg);font-weight:600;}
+.est .inv-ramos button:focus-visible{outline:2px solid var(--est-sel);outline-offset:2px;}
+/* QR a pantalla completa para la clase grupal: siempre negro sobre blanco. */
+.inv-qr-dialogo{margin:auto;width:min(92vw,520px);max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:24px;background:var(--card);color:var(--fg);box-shadow:0 30px 80px -20px rgb(0 0 0/.45);}
+.inv-qr-dialogo::backdrop{background:rgb(0 0 0/.55);}
+.inv-qr{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 24px calc(24px + env(safe-area-inset-bottom));text-align:center;}
+.inv-qr h2{margin:0;font-size:1.375rem;line-height:1.2;font-weight:650;letter-spacing:-.02em;}
+.inv-qr-img{width:min(78vw,380px);height:auto;aspect-ratio:1;border-radius:12px;background:#fff;}
+.inv-qr p{margin:0;max-width:30ch;font-size:.9375rem;line-height:1.4;color:var(--fg2);}
+.inv-qr code{font-family:var(--font-ui);font-size:.875rem;color:var(--fg3);overflow-wrap:anywhere;}
+.inv-qr .inv-principal{justify-content:center;min-width:160px;border:0;cursor:pointer;}
+.panel-alumnos-ejemplo-vacio{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.panel-alumnos-ejemplo-vacio p{flex:1 1 260px;margin:0;}
+.panel-alumnos-ejemplo-vacio .inv-principal{border:0;cursor:pointer;}
+.panel-alumnos-ejemplo-vacio .inv-principal[hidden]{display:none;}
+.compartir-pedido{font-style:normal;font-weight:600;color:var(--primary);}
 @media(max-width:860px){
   .inv-grilla{grid-template-columns:minmax(0,1fr);}
   .inv-principal{flex:1 0 100%;justify-content:center;}
-  .inv-acciones .est-control{flex:1;justify-content:center;}
+  .inv-acciones .est-control{flex:1 1 40%;justify-content:center;}
   .inv-pie-fin{margin-left:0;}
 }
 
