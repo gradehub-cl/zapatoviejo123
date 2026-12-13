@@ -117,6 +117,18 @@ returns text language sql immutable set search_path = '' as $$
     else '−' || admin.rp_num(p_prev - coalesce(p_act, 0)) || ' vs. la semana pasada' end
 $$;
 
+-- Las fechas vienen del respaldo del alumno. Una fecha imposible se omite
+-- para que el resumen pueda seguir procesando el resto de las evaluaciones.
+create or replace function admin.rp_fecha(p text)
+returns date language plpgsql immutable strict set search_path = '' as $$
+begin
+  if p !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then return null; end if;
+  return make_date(substr(p, 1, 4)::int, substr(p, 6, 2)::int, substr(p, 9, 2)::int);
+exception when datetime_field_overflow then
+  return null;
+end;
+$$;
+
 -- Lo que va en el correo de un profesor, en un jsonb.
 create or replace function admin.resumen_profesor_datos(p_tutor uuid, p_ahora timestamptz default now())
 returns jsonb
@@ -146,16 +158,16 @@ begin
   -- Casillas con fecha en los próximos 7 días que todavía no tienen todas sus
   -- notas, de los ramos que cada alumno eligió compartir. Solo nombres y fechas.
   select coalesce(jsonb_agg(jsonb_build_object('alumno_id', pa.alumno_id, 'alumno', pa.nombre_visible, 'ramo', r->>'nombre',
-           'evaluacion', c->>'nombre', 'fecha', (c->>'fecha')::date)), '[]')
+           'evaluacion', c->>'nombre', 'fecha', pendiente.fecha)), '[]')
     into pend
     from public.profesor_alumnos pa
     join public.user_ramos u on u.user_id = pa.alumno_id
     cross join lateral jsonb_array_elements(case when jsonb_typeof(u.data->'ramos') = 'array' then u.data->'ramos' else '[]' end) r
     cross join lateral jsonb_array_elements(case when jsonb_typeof(r->'categorias') = 'array' then r->'categorias' else '[]' end) c
+    cross join lateral (select admin.rp_fecha(c->>'fecha') fecha) pendiente
     where pa.tutor_id = p_tutor
       and r->>'id' = any(pa.ramos)
-      and c->>'fecha' ~ '^\d{4}-\d{2}-\d{2}$'
-      and (c->>'fecha')::date between hoy and hoy + 6
+      and pendiente.fecha between hoy and hoy + 6
       and coalesce(jsonb_array_length(case when jsonb_typeof(c->'notas') = 'array' then c->'notas' end), 0)
           < case when c->>'slots' ~ '^\d{1,3}$' and (c->>'slots')::int >= 1 then (c->>'slots')::int else 1 end;
 
@@ -502,6 +514,7 @@ revoke all on function admin.rp_dia(date) from public, anon, authenticated;
 revoke all on function admin.rp_barras(jsonb, int) from public, anon, authenticated;
 revoke all on function admin.rp_barras_h(jsonb) from public, anon, authenticated;
 revoke all on function admin.rp_delta(bigint, bigint) from public, anon, authenticated;
+revoke all on function admin.rp_fecha(text) from public, anon, authenticated;
 revoke all on function admin.resumen_profesor_datos(uuid, timestamptz) from public, anon, authenticated;
 revoke all on function admin.resumen_profesor_ejemplo(timestamptz) from public, anon, authenticated;
 revoke all on function admin.resumen_profesor_html(jsonb) from public, anon, authenticated;
