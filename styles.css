@@ -7785,6 +7785,12 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sub.lp-abierto .lp-sublista{animation:none}
 #landing .lp-menu>.lp-mlink{border-radius:14px;min-height:48px;padding:0 12px;color:var(--lp-ink);font-weight:700}
 }
+/* «Soy profesor particular» arriba, junto a Entrar (Lucas, 13-12); en el celular va dentro del menú */
+#landing a.lp-mlink{text-decoration:none}
+#landing .lp-nav .lp-mlink{white-space:nowrap}
+@media (min-width:900px) and (max-width:1079px){#landing .lp-nav .lp-mlink{padding:0 9px;font-size:14px}}
+#landing .lp-menu>.lp-mprofe{display:none}
+@media (max-width:899px){#landing .lp-der>.lp-aprofe{display:none}#landing .lp-menu>.lp-mprofe{display:inline-flex}}
 #landing [id^=lp-s-],#landing #lp-tuu{scroll-margin-top:84px}
 #landing .lp-marca{display:flex;align-items:center;gap:8px;font-weight:750;font-size:17px;text-decoration:none}
 #landing .lp-marca img{width:28px;height:28px}

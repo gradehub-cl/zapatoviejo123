@@ -201,7 +201,66 @@
   .fuentes{font-size:13px; color:var(--fg3);}
   .fuentes a{color:var(--fg3);}
 
+
+  /* Movimiento (Lucas, 13-12): como la landing grande. Solo con JS (html.mov)
+     y nunca con «reducir movimiento»: sin eso todo se ve quieto y completo. */
+  .progreso{position:fixed; top:0; left:0; right:0; height:3px; z-index:30; transform-origin:0 50%; transform:scaleX(var(--p,0)); background:linear-gradient(90deg,var(--primary),#8b7bff);}
+  .aurora{position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;}
+  .aurora i{position:absolute; width:60vmax; height:60vmax; border-radius:50%; filter:blur(80px); opacity:.22; animation:deriva 22s ease-in-out infinite alternate;}
+  .aurora i:nth-child(1){background:var(--primary); left:-20vmax; top:-24vmax;}
+  .aurora i:nth-child(2){background:#7c5cff; right:-26vmax; top:30vh; animation-duration:28s; animation-delay:-8s; opacity:.16;}
+  @media (prefers-color-scheme: light){ .aurora i{opacity:.14;} .aurora i:nth-child(2){opacity:.09;} }
+  @keyframes deriva{to{transform:translate(8vmax,6vmax) scale(1.15);}}
+  .top{position:sticky; top:max(8px, env(safe-area-inset-top)); z-index:20; margin:0 -8px; padding:4px 4px 4px 12px; border-radius:999px; border:1px solid transparent; transition:background .3s, border-color .3s, box-shadow .3s;}
+  .top.flota{background:color-mix(in srgb, var(--bg) 70%, transparent); -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); border-color:var(--border); box-shadow:0 12px 40px -20px rgba(0,0,0,.5);}
+  .top .der{display:flex; align-items:center; gap:4px;}
+  .top a.entrar{background:var(--primary); color:var(--primary-fg); border-radius:999px; padding:0 20px; font-weight:700; box-shadow:0 10px 30px -12px var(--primary), inset 0 1px 0 rgba(255,255,255,.35); transition:transform .15s, filter .2s;}
+  .top a.entrar:hover{filter:brightness(1.08);} .top a.entrar:active{transform:scale(.96);}
+  .cta{position:relative; overflow:hidden; box-shadow:0 14px 40px -14px var(--primary); transition:transform .15s, filter .2s;}
+  .cta:hover{filter:brightness(1.08);} .cta:active{transform:scale(.97);}
+  .cta::after{content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%); transform:translateX(-120%);}
+  html.mov .cta::after{animation:brillo 4.5s ease-in-out 1.5s infinite;}
+  @keyframes brillo{0%,70%{transform:translateX(-120%);}100%{transform:translateX(120%);}}
+
+  html.mov .sube{opacity:0; transform:translateY(32px); transition:opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--k,0) * 90ms);}
+  html.mov .sube.vis{opacity:1; transform:none;}
+  html.mov .hero h1 .pal{display:inline-block; opacity:0; transform:translateY(.5em) rotate(2deg); animation:entra .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--k) * 70ms + 100ms);}
+  @keyframes entra{to{opacity:1; transform:none;}}
+  html.mov .telefono{animation:flota 6s ease-in-out infinite; transition:transform .25s ease-out;}
+  @keyframes flota{50%{translate:0 -10px;}}
+  html.mov .aviso{opacity:0; transform:translateY(16px) scale(.96); animation:entra .7s cubic-bezier(.2,.8,.2,1) 1.1s forwards; position:relative;}
+  html.mov .aviso::before{content:''; position:absolute; inset:-2px; border-radius:18px; border:2px solid var(--primary); opacity:0; animation:anillo 2.6s ease-out 2s infinite;}
+  @keyframes anillo{0%{opacity:.7; transform:scale(1);}100%{opacity:0; transform:scale(1.06);}}
+  .u-lista.cinta{flex-wrap:nowrap; overflow:hidden; -webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent); mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);}
+  .cinta .rueda{display:flex; gap:8px; flex:none; padding-right:8px; animation:rueda 24s linear infinite;}
+  html:not(.mov) .cinta .rueda[aria-hidden]{display:none;} html:not(.mov) .u-lista.cinta{flex-wrap:wrap; -webkit-mask:none; mask:none;}
+  @keyframes rueda{to{transform:translateX(-100%);}}
+  /* Barras que crecen al verse */
+  html.mov .crece{transform-origin:0 50%; transform:scaleX(0); transition:transform 1.1s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--k,0) * 120ms);}
+  html.mov .vis .crece,html.mov .crece.vis{transform:none;}
+  html.mov .dias i{transform-origin:50% 100%; transform:scaleY(0); transition:transform .9s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--k,0) * 70ms);}
+  html.mov .vis .dias i{transform:none;}
+  html.mov .escalera i{transform-origin:50% 100%; transform:scaleY(0); transition:transform .9s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--k,0) * 160ms + 200ms);}
+  html.mov .vis .escalera i{transform:none;}
+  .tarjeta,.cifra,.costo{transition:transform .25s ease, border-color .25s ease;}
+  @media (hover:hover){ .tarjeta:hover,.cifra:hover,.costo:hover{transform:translateY(-4px); border-color:color-mix(in srgb, var(--primary) 45%, var(--border));} }
+
+  /* Costos: fijo y variables */
+  .costos{display:grid; grid-template-columns:.8fr 1.6fr; gap:14px; margin-top:22px;}
+  .costo{background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px;}
+  .costo .etq-costo{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--fg3); margin:0 0 12px;}
+  .costo.fijo b{display:block; font-size:clamp(40px,6vw,56px); font-weight:800; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; line-height:1;}
+  .costo.fijo small{display:block; color:var(--fg2); font-size:15px; margin:6px 0 14px;}
+  .costo p{font-size:15px; margin:0;}
+  .escalera{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; align-items:end; margin-bottom:14px;}
+  .escalera div{display:flex; flex-direction:column; justify-content:flex-end; gap:8px;}
+  .escalera i{display:block; border-radius:10px 10px 4px 4px; background:linear-gradient(180deg,var(--primary),color-mix(in srgb, var(--primary) 35%, transparent));}
+  .escalera b{font-size:24px; font-weight:800; font-variant-numeric:tabular-nums;}
+  .escalera small{color:var(--fg3); font-size:14px; margin-top:-6px;}
+  @media (prefers-reduced-motion: reduce){ html.mov .sube,html.mov .hero h1 .pal,html.mov .aviso,html.mov .crece,html.mov .dias i,html.mov .escalera i{opacity:1; transform:none;} .aurora i,.cinta .rueda{animation:none;} }
+
   @media (max-width:860px){
+    .costos{grid-template-columns:1fr;}
     .hero{grid-template-columns:1fr; gap:28px; padding-top:20px;}
     .calc{grid-template-columns:1fr;}
     .grid3{grid-template-columns:1fr;}
@@ -214,11 +273,13 @@
 </style>
 </head>
 <body>
+<div class="progreso" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><i></i><i></i></div>
 <div class="wrap">
 
-<header class="top">
+<header class="top" id="cab">
   <a class="marca" href="/"><img src="/icon.svg?v=capas-1" alt="" width="32" height="32"/>GradeHub</a>
-  <a class="entrar" href="/?dar-clases" data-medir="entrar">Entrar</a>
+  <div class="der"><a class="entrar" href="/?dar-clases" data-medir="entrar">Entrar</a></div>
 </header>
 
 <main>
@@ -242,7 +303,7 @@
   </div>
 </div>
 
-<section aria-labelledby="t-publico">
+<section class="sube" aria-labelledby="t-publico">
   <p class="eyebrow">El público</p>
   <h2 id="t-publico">Los estudiantes ya están acá.</h2>
   <p class="lead">GradeHub es donde llevan sus ramos durante el semestre, con sus evaluaciones y su agenda.</p>
@@ -251,12 +312,12 @@
     <div class="cifra" hidden><div class="valor" id="c-ramos"></div><p>ramos que están cursando o cursaron</p></div>
     <div class="cifra" hidden><div class="valor" id="c-notas"></div><p>notas anotadas</p></div>
   </div>
-  <div class="u-lista" aria-label="Universidades donde puedes anunciar">
-    <span>UC</span><span>FEN UChile</span><span>UAI</span><span>UAndes</span><span>UDD</span><span>UDP</span><span>UNAB</span>
+  <div class="u-lista cinta" aria-label="Universidades donde puedes anunciar">
+    <div class="rueda"><span>UC</span><span>FEN UChile</span><span>UAI</span><span>UAndes</span><span>UDD</span><span>UDP</span><span>UNAB</span></div><div class="rueda" aria-hidden="true"><span>UC</span><span>FEN UChile</span><span>UAI</span><span>UAndes</span><span>UDD</span><span>UDP</span><span>UNAB</span></div>
   </div>
 </section>
 
-<section aria-labelledby="t-cuenta">
+<section class="sube" aria-labelledby="t-cuenta">
   <p class="eyebrow">La cuenta</p>
   <h2 id="t-cuenta">En Instagram pagas por pantallas. Acá, por estudiantes de tu ramo.</h2>
   <p class="lead">Instagram cobra por cada mil veces que alguien ve tu aviso, sea o no de tu ramo. Mueve los números y compara.</p>
@@ -291,7 +352,7 @@
   </details>
 </section>
 
-<section aria-labelledby="t-caso">
+<section class="sube" aria-labelledby="t-caso">
   <p class="eyebrow">Lo que pasa de verdad</p>
   <h2 id="t-caso">1 de cada 6 estudiantes que ve un anuncio lo abre.</h2>
   <div class="caso">
@@ -299,33 +360,48 @@
     <div>
       <p>Así les fue a las campañas de clases en GradeHub este semestre. Cada estudiante se cuenta una sola vez, aunque abra la app diez veces.</p>
       <div class="embudo" aria-label="Resultados de las campañas">
-        <div><i style="width:100%;max-width:220px"></i><span><b>1.381</b> estudiantes vieron un anuncio</span></div>
-        <div><i style="width:15.5%;max-width:220px;min-width:14px"></i><span><b>214</b> lo abrieron</span></div>
-        <div><i style="width:2%;min-width:6px"></i><span><b>26</b> le escribieron al profe</span></div>
+        <div><i class="crece" style="width:100%;max-width:220px"></i><span><b>1.381</b> estudiantes vieron un anuncio</span></div>
+        <div><i class="crece" style="width:15.5%;max-width:220px;min-width:14px"></i><span><b>214</b> lo abrieron</span></div>
+        <div><i class="crece" style="width:2%;min-width:6px"></i><span><b>26</b> le escribieron al profe</span></div>
       </div>
       <p class="ayuda-txt">Un anuncio para el examen de Cálculo II: 398 lo vieron, 58 lo abrieron y 5 escribieron.</p>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="t-pasos">
+<section class="sube" aria-labelledby="t-pasos">
   <p class="eyebrow">Cómo funciona</p>
   <h2 id="t-pasos">Tres pasos y estás publicado.</h2>
   <div class="grid3">
-    <div class="tarjeta"><span class="paso-n">1</span><h3>Postulas</h3><p>Creas tu perfil de profe. Una persona de GradeHub lo revisa antes de aprobarlo.</p></div>
-    <div class="tarjeta"><span class="paso-n">2</span><h3>Armas tu anuncio</h3><p>Ramo, precio, formato y cómo te contactan: WhatsApp, Instagram o correo.</p></div>
-    <div class="tarjeta"><span class="paso-n">3</span><h3>Eliges tu tope</h3><p>Cuántos días y cuánto quieres gastar como máximo. Al llegar al tope, el anuncio se detiene.</p></div>
+    <div class="tarjeta sube"><span class="paso-n">1</span><h3>Postulas</h3><p>Creas tu perfil de profe. Una persona de GradeHub lo revisa antes de aprobarlo.</p></div>
+    <div class="tarjeta sube"><span class="paso-n">2</span><h3>Armas tu anuncio</h3><p>Ramo, precio, formato y cómo te contactan: WhatsApp, Instagram o correo.</p></div>
+    <div class="tarjeta sube"><span class="paso-n">3</span><h3>Eliges tu tope</h3><p>Cuántos días y cuánto quieres gastar como máximo. Al llegar al tope, el anuncio se detiene.</p></div>
   </div>
-  <div class="tarifa" aria-label="Tarifa">
-    <div><b>$100</b><small>por día publicado</small></div>
-    <div><b>$10</b><small>si te ve</small></div>
-    <div><b>$50</b><small>si abre tu anuncio</small></div>
-    <div><b>$1.000</b><small>si te escribe</small></div>
+  <h3 style="margin-top:40px" id="t-costos">Lo que pagas: un fijo y lo que de verdad pasa</h3>
+  <div class="costos" aria-labelledby="t-costos">
+    <div class="costo fijo">
+      <p class="etq-costo">Costo fijo</p>
+      <b>$100</b><small>por día publicado</small>
+      <p>Lo pagas solo los días que tu anuncio está arriba. Una semana: <span class="num">$700</span>.</p>
+    </div>
+    <div class="costo">
+      <p class="etq-costo">Costos variables · por estudiante, una sola vez</p>
+      <div class="escalera" aria-hidden="true">
+        <div><i style="height:24px;--k:0"></i></div>
+        <div><i style="height:56px;--k:1"></i></div>
+        <div><i style="height:104px;--k:2"></i></div>
+      </div>
+      <div class="escalera">
+        <div><b>$10</b><small>si te ve</small></div>
+        <div><b>$50</b><small>si abre tu anuncio</small></div>
+        <div><b>$1.000</b><small>si te escribe</small></div>
+      </div>
+      <p>Mientras más cerca está de tomar clases contigo, más vale. Y nunca pasas del tope que eliges. Puedes agregar un descuento con código para tus alumnos.</p>
+    </div>
   </div>
-  <p class="ayuda-txt">Por estudiante, una sola vez. Puedes agregar un descuento con código para tus alumnos.</p>
 </section>
 
-<section aria-labelledby="t-panel">
+<section class="sube" aria-labelledby="t-panel">
   <p class="eyebrow">Tu panel</p>
   <h2 id="t-panel">Ves cuántos, nunca quiénes.</h2>
   <p class="lead">Cada día sabes cuántos estudiantes vieron tu anuncio, cuántos lo abrieron y cuántos te escribieron, y cuánto llevas gastado de tu tope.</p>
@@ -337,13 +413,13 @@
       <div><b>6</b><small>escribieron</small></div>
     </div>
     <div class="dias" aria-hidden="true">
-      <div><i style="height:38%"></i><span>lu</span></div>
-      <div><i style="height:52%"></i><span>ma</span></div>
-      <div><i style="height:46%"></i><span>mi</span></div>
-      <div><i style="height:71%"></i><span>ju</span></div>
-      <div><i style="height:100%"></i><span>vi</span></div>
-      <div><i style="height:64%"></i><span>sá</span></div>
-      <div><i style="height:83%"></i><span>do</span></div>
+      <div><i style="height:38%;--k:0"></i><span>lu</span></div>
+      <div><i style="height:52%;--k:1"></i><span>ma</span></div>
+      <div><i style="height:46%;--k:2"></i><span>mi</span></div>
+      <div><i style="height:71%;--k:3"></i><span>ju</span></div>
+      <div><i style="height:100%;--k:4"></i><span>vi</span></div>
+      <div><i style="height:64%;--k:5"></i><span>sá</span></div>
+      <div><i style="height:83%;--k:6"></i><span>do</span></div>
     </div>
     <p class="ejemplo">Ejemplo con datos inventados.</p>
   </div>
@@ -353,7 +429,7 @@
   </div>
 </section>
 
-<section aria-labelledby="t-priv">
+<section class="sube" aria-labelledby="t-priv">
   <p class="eyebrow">Privacidad</p>
   <h2 id="t-priv">Lo decide su celular, no nosotros.</h2>
   <div class="privacidad">
@@ -366,7 +442,7 @@
   </div>
 </section>
 
-<section aria-labelledby="t-faq">
+<section class="sube" aria-labelledby="t-faq">
   <h2 id="t-faq">Preguntas</h2>
   <div class="faq">
     <details><summary>¿Cuánto cuesta en total?</summary><p>Lo que tú decidas. Eliges un tope al publicar y el anuncio se detiene al llegar. Por ejemplo, con un tope de $15.000, una semana publicado y unos 400 estudiantes viéndolo, abriéndolo y escribiéndote, llegas cerca del tope.</p></details>
@@ -378,7 +454,7 @@
   </div>
 </section>
 
-<section class="cierre" aria-labelledby="t-cierre">
+<section class="cierre sube" aria-labelledby="t-cierre">
   <h2 id="t-cierre">Tus próximos alumnos ya están en GradeHub.</h2>
   <a class="cta" href="/?dar-clases" data-medir="publicar-cierre">Publicar mi clase</a>
   <p class="nota-cta">Crear tu perfil es gratis. Pagas solo cuando publicas una campaña.</p>
@@ -443,6 +519,71 @@
       if(Number(d.notas)>0)poner('c-notas',miles(Math.floor(Number(d.notas)/1000)*1000)+'+');
     }).catch(function(){});
   }catch(e){}
+
+  // Movimiento, como la landing grande: las secciones suben al verse, las
+  // barras crecen y las cifras cuentan desde cero. Con «reducir movimiento» o
+  // sin IntersectionObserver, la página queda quieta y completa.
+  var raiz=document.documentElement;
+  var quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cab=$('cab'),barraP=document.querySelector('.progreso');
+  function alScroll(){
+    var y=window.scrollY||0,alto=Math.max(1,raiz.scrollHeight-innerHeight);
+    cab.classList.toggle('flota',y>12);
+    if(barraP)barraP.style.setProperty('--p',Math.min(1,y/alto).toFixed(4));
+  }
+  addEventListener('scroll',alScroll,{passive:true});alScroll();
+  if(!quieto&&'IntersectionObserver' in window){
+    raiz.classList.add('mov');
+    // Título palabra por palabra (el texto sigue igual para lectores de pantalla).
+    var h1=document.querySelector('.hero h1'),k=0;
+    [].slice.call(h1.childNodes).forEach(function(n){
+      if(n.nodeType===3){
+        var f=document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function(t){
+          if(!t)return;
+          if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return;}
+          var sp=document.createElement('span');sp.className='pal';sp.style.setProperty('--k',k++);sp.textContent=t;f.appendChild(sp);
+        });
+        h1.replaceChild(f,n);
+      }else{n.classList.add('pal');n.style.setProperty('--k',k++);}
+    });
+    // Tarjetas de a una.
+    [].slice.call(document.querySelectorAll('.grid3,.grid2,.cifras')).forEach(function(g){
+      [].slice.call(g.children).forEach(function(c,i){c.style.setProperty('--k',i);});
+    });
+    // Cifras que cuentan desde cero: «2.600+», «15%», «$100», «1.381».
+    function contar(el){
+      if(el.dataset.contado)return;el.dataset.contado='1';
+      var t=el.textContent.trim(),m=t.match(/^(\$?)(\d[\d.]*)(.*)$/);if(!m)return;
+      var fin=Number(m[2].replace(/\./g,'')),t0=performance.now(),dur=1300;
+      (function paso(now){
+        var p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+        el.textContent=m[1]+Math.round(fin*e).toLocaleString('es-CL')+m[3];
+        if(p<1)requestAnimationFrame(paso);else el.textContent=t;
+      })(t0);
+    }
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      e.target.classList.add('vis');io.unobserve(e.target);
+      [].slice.call(e.target.querySelectorAll('.cifra .valor,.caso .grande,.chips b,.embudo b,.costo b')).forEach(contar);
+      if(e.target.querySelector('.calc'))verCalc();
+    });},{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+    [].slice.call(document.querySelectorAll('.sube')).forEach(function(s){io.observe(s);});
+    // La comparación parte en cero y crece al verse.
+    var bm=$('b-meta'),bg=$('b-gh'),vista=false;
+    bm.style.width='0%';bg.style.width='0%';
+    function verCalc(){if(vista)return;vista=true;setTimeout(pintar,250);}
+    var pintarOrig=pintar;pintar=function(){if(vista)pintarOrig();};
+    // El teléfono se inclina un poco con el cursor.
+    var tel=document.querySelector('.telefono'),hero=document.querySelector('.hero');
+    if(window.matchMedia&&matchMedia('(hover: hover)').matches){
+      hero.addEventListener('pointermove',function(e){
+        var r=tel.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        tel.style.transform='perspective(900px) rotateY('+(x*10).toFixed(2)+'deg) rotateX('+(-y*8).toFixed(2)+'deg)';
+      });
+      hero.addEventListener('pointerleave',function(){tel.style.transform='';});
+    }
+  }
 
   // Medición sin datos personales: qué botón se tocó.
   [].slice.call(document.querySelectorAll('[data-medir]')).forEach(function(a){
