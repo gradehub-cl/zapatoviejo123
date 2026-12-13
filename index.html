@@ -690,7 +690,7 @@ if(pila){const h=document.getElementById('lp-tel-hora'),fd=document.getElementBy
     pila.insertBefore(n,pila.firstChild);while(pila.children.length>3)pila.lastChild.remove();};
   /* Solo llegan mientras el teléfono se ve y la pestaña está activa. */
   let ve=false;if('IntersectionObserver' in window){new IntersectionObserver(es=>{ve=es.some(x=>x.isIntersecting);}).observe(pila);}else ve=true;
-  llega();setTimeout(llega,900);setInterval(()=>{if(ve&&!document.hidden)llega();},3800);}
+  llega();setTimeout(llega,900);if(reduce){setTimeout(llega,1800);return;}setInterval(()=>{if(ve&&!document.hidden)llega();},3800);}
 })();
 
 /* Entrar: la luz del botón de la web (medirLaserAuth), con el color de la landing */
