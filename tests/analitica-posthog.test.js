@@ -2,6 +2,8 @@
 // lleva notas, nombres ni lo que escribe la persona: este test fija las
 // perillas que lo garantizan y el proxy que lo sirve desde nuestro dominio.
 const fs=require('fs'),path=require('path'),vm=require('vm');
+const {gzipSync}=require('node:zlib');
+const {buildSync}=require('esbuild');
 const raiz=path.join(__dirname,'..');
 const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
@@ -76,23 +78,48 @@ console.log('\n=== login y signup: primero identify, después el evento ===');
 }
 
 console.log('\n=== El proxy /ds ===');
-const fn={URL,Headers,Response,AbortSignal,console};
+const fn={URL,URLSearchParams,Headers,Response,AbortSignal,DecompressionStream,TextDecoder,atob,console};
 vm.createContext(fn);
-vm.runInContext(leer('functions/ds/[[ruta]].js').replace(/^export /gm,''),fn);
-const permitida=vm.runInContext('rutaPermitida',fn),reenviar=vm.runInContext('reenviarAnalitica',fn);
-chk('acepta solo las rutas de posthog-js',['e/','e','i/v0/e/','batch/','flags/','array/phc_abcdefghij12/config'].every(permitida));
-chk('rechaza el resto',!['api/surveys/','s/','decide/','../e','array/phc_x/config.js','project/x/person/y',''].some(permitida));
+const compilado=buildSync({entryPoints:[path.join(raiz,'functions/ds/[[ruta]].js')],bundle:true,write:false,
+  format:'iife',globalName:'posthogProxy',logLevel:'silent'}).outputFiles[0].text;
+vm.runInContext(compilado,fn);
+const {rutaPermitida:permitida,reenviarAnalitica:reenviar}=fn.posthogProxy;
+const clave=vm.runInContext('POSTHOG_KEY',ctx),rutaConfig=`array/${clave}/config`;
+chk('acepta las rutas y la configuración del mismo proyecto que el cliente',['e/','e','i/v0/e/','batch/','flags/',rutaConfig].every(permitida));
+chk('rechaza configuraciones ajenas y rutas fuera de la lista',
+  !['api/surveys/','s/','decide/','../e','array/phc_abcdefghij12/config','array/phc_x/config.js','project/x/person/y',''].some(permitida));
 chk('la librería va fijada a una versión',/posthog-js@\d+\.\d+\.\d+\/dist\/array\.no-external\.js/.test(leer('functions/ds/[[ruta]].js')));
 (async()=>{
   let pedido=null;
   const pedir=async(url,op)=>{pedido={url,op};return new Response('{}',{status:200,headers:{'set-cookie':'a=b','content-type':'application/json'}});};
-  const req=new Request('https://gradehub.cl/ds/e/?compression=gzip-js',{method:'POST',body:'xyz',headers:{
+  const url='https://gradehub.cl/ds/e/';
+  const evento={event:'evento_sintetico',properties:{token:clave,distinct_id:'cuenta-sintetica'}};
+  const lote=JSON.stringify({api_key:clave,batch:[evento],sent_at:'2026-12-13T18:00:00Z'});
+  const post=(body=lote,query='')=>new Request(url+query,{method:'POST',body});
+  const req=new Request(`${url}?v=2`,{method:'POST',body:gzipSync(lote),headers:{
     'content-type':'text/plain','cookie':'sb=1','cf-connecting-ip':'1.2.3.4','x-forwarded-for':'1.2.3.4','authorization':'Bearer t'}});
   const r=await reenviar(req,'e/',pedir);
-  chk('reenvía a la nube de la UE con la query',pedido&&pedido.url==='https://eu.i.posthog.com/e/?compression=gzip-js');
+  chk('reenvía los lotes comprimidos de la app como JSON validado',r.status===200&&pedido?.url==='https://eu.i.posthog.com/e/?v=2'&&pedido.op.body===lote);
   const h=pedido.op.headers;
   chk('no reenvía cookies, IP ni sesión',!h.get('cookie')&&!h.get('cf-connecting-ip')&&!h.get('x-forwarded-for')&&!h.get('authorization'));
   chk('devuelve JSON de PostHog sin sus cookies',r.headers.get('content-type')==='application/json'&&!r.headers.get('set-cookie')&&await r.text()==='{}');
+  const formulario=new URLSearchParams({data:Buffer.from(lote).toString('base64')});
+  chk('conserva el formato de respaldo del SDK',
+    (await reenviar(post(formulario,'?compression=base64'),'e/',pedir)).status===200&&pedido.op.body===lote);
+  chk('conserva la captura de un evento mediante el formato anterior',
+    (await reenviar(post(JSON.stringify(evento)),'e/',pedir)).status===200&&JSON.parse(pedido.op.body).event===evento.event);
+  chk('los parámetros de proyecto en la URL no se reenvían',
+    (await reenviar(post(lote,'?token=proyecto-sintetico&v=2'),'e/',pedir)).status===200&&pedido.url==='https://eu.i.posthog.com/e/?v=2');
+  const mezclado=JSON.stringify({api_key:clave,batch:[evento,{...evento,properties:{token:'proyecto-sintetico'}}]});
+  pedido=null;
+  chk('si un lote trae un evento de otro proyecto se rechaza completo',
+    (await reenviar(post(gzipSync(mezclado)),'e/',pedir)).status===400&&pedido===null);
+  chk('si falta el proyecto se rechaza',
+    (await reenviar(post(JSON.stringify({event:'evento_sintetico'})),'e/',pedir)).status===400&&pedido===null);
+  chk('los eventos son solo POST',
+    (await reenviar(new Request(url),'e/',pedir)).status===405&&pedido===null);
+  chk('un lote que supera el límite al descomprimirse queda fuera',
+    (await reenviar(post(gzipSync(JSON.stringify({api_key:clave,batch:[evento],relleno:'a'.repeat(1024*1024)}))),'e/',pedir)).status===413&&pedido===null);
   const grande=new Request('https://gradehub.cl/ds/e/',{method:'POST',body:'x',headers:{'content-length':String(2*1024*1024)}});
   chk('rechaza cuerpos grandes',(await reenviar(grande,'e/',pedir)).status===413);
   let cancelado=false,lecturas=0;
@@ -101,14 +128,14 @@ chk('la librería va fijada a una versión',/posthog-js@\d+\.\d+\.\d+\/dist\/arr
   pedido=null;
   chk('corta la lectura sin Content-Length antes de llamar a PostHog',
     (await reenviar(sinLargo,'e/',pedir)).status===413&&cancelado&&lecturas<=3&&pedido===null);
-  const html=await reenviar(new Request('https://gradehub.cl/ds/e/'),'e/',async()=>new Response('<p>Respuesta</p>',{headers:{
+  const html=await reenviar(post(),'e/',async()=>new Response('<p>Respuesta</p>',{headers:{
     'content-type':'text/html',refresh:'0;url=/otra-ruta','access-control-allow-origin':'capacitor://localhost',vary:'Origin',
   }}));
   chk('entrega contenido ajeno como texto con protección contra interpretación y conserva CORS',
     html.headers.get('content-type')==='text/plain; charset=utf-8'&&html.headers.get('x-content-type-options')==='nosniff'&&
     html.headers.get('content-security-policy').includes('sandbox')&&!html.headers.has('refresh')&&
     html.headers.get('access-control-allow-origin')==='capacitor://localhost'&&await html.text()==='<p>Respuesta</p>');
-  const redir=await reenviar(new Request('https://gradehub.cl/ds/e/'),'e/',async()=>Response.redirect('https://example.invalid'));
+  const redir=await reenviar(post(),'e/',async()=>Response.redirect('https://example.invalid'));
   chk('las redirecciones de analítica no salen del proxy',redir.status===502&&!redir.headers.has('location'));
   const preflight=await reenviar(new Request('https://gradehub.cl/ds/batch/',{method:'OPTIONS'}),'batch/',async()=>new Response(null,{status:204,headers:{
     'access-control-allow-origin':'capacitor://localhost','access-control-allow-methods':'POST','access-control-allow-headers':'content-type',
