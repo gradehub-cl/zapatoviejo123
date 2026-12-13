@@ -1,10 +1,5 @@
-// El feed .ics es el único código de servidor del proyecto y no tenía tests.
-//
-// Es también el único punto donde salen datos de una persona SIN sesión: Google
-// consulta desde sus servidores, así que el secreto viaja en la URL. Lo que se
-// vigila acá es eso: que la respuesta no se pueda guardar en cachés ajenas, que
-// un token con mala pinta no llegue nunca a la base, y que por el .ics no se
-// escape una nota aunque la base algún día devuelva una.
+// Las suscripciones leen el .ics con una URL privada. Las pruebas verifican
+// el alcance del caché, el formato del enlace y los datos de la respuesta.
 const fs = require('fs'), vm = require('vm');
 const raiz = __dirname + '/../';
 const archivo = raiz + 'functions/cal/[token].js';
@@ -31,15 +26,51 @@ const TOKEN = 'a'.repeat(64).replace(/a/g, '0');
 
 (async () => {
 
-console.log('\n=== La respuesta no se guarda en cachés ajenas ===');
+console.log('\n=== La respuesta no se guarda en caché ===');
 {
   respuestaRPC = { ok: true, filas: [] };
   const r = await api.onRequestGet({ params: { token: TOKEN } });
   const cc = r.headers['Cache-Control'] || '';
-  chk('el feed se cachea como privado', /(^|,|\s)private(\s|,|$)/.test(cc));
-  chk('y no como público', !/public/.test(cc));
+  chk('el feed privado requiere una consulta nueva', /(?:^|,)\s*private(?:,|$)/.test(cc) && /(?:^|,)\s*no-store(?:,|$)/.test(cc));
+  chk('la URL privada no viaja como referrer', r.headers['Referrer-Policy'] === 'no-referrer');
   chk('sigue fuera de los buscadores', /noindex/.test(r.headers['X-Robots-Tag'] || ''));
   chk('se sirve como calendario', /text\/calendar/.test(r.headers['Content-Type'] || ''));
+}
+
+console.log('\n=== El service worker guarda solo recursos de la app ===');
+{
+  const eventos = {}, guardados = [], buscados = [];
+  let respuesta = new Response('Recurso público'), sinRed = false;
+  const offline = new Response('Pantalla pública offline');
+  vm.runInNewContext(fs.readFileSync(raiz + 'sw.js', 'utf8'), {
+    URL, Response, location:{origin:'https://gradehub.test'},
+    self:{addEventListener:(tipo,fn)=>{eventos[tipo]=fn;}},
+    caches:{match:async clave=>{
+      buscados.push(typeof clave==='string'?clave:clave.url);
+      return typeof clave==='string'&&clave==='/'?offline:undefined;
+    },open:async()=>({put:async req=>guardados.push(req.url)})},
+    fetch:async()=>{if(sinRed)throw Error('sin red');return respuesta;},
+  });
+  const pedir=async(ruta,{mode='cors',headers={}}={})=>{
+    let gestionado;
+    const pendientes=[];
+    eventos.fetch({request:{url:'https://gradehub.test'+ruta,method:'GET',mode,headers:new Headers(headers)},
+      respondWith:promesa=>{gestionado=promesa;},waitUntil:promesa=>pendientes.push(promesa)});
+    const salida=await gestionado;
+    await Promise.all(pendientes);
+    return salida;
+  };
+  for(const mode of ['cors','navigate'])chk('una suscripción queda fuera del caché en modo '+mode,
+    await pedir('/cal/'+TOKEN,{mode})===undefined && buscados.length===0 && guardados.length===0);
+  chk('el enlace de conexión al agente queda fuera del caché',await pedir('/mcp/'+TOKEN)===undefined);
+  chk('una petición con credenciales queda fuera del caché',await pedir('/app.js',{headers:{Authorization:'Bearer solo-prueba'}})===undefined);
+  chk('el shell sigue guardando los bundles versionados',await pedir('/app.js?v=abc1234')===respuesta && guardados.length===1);
+  respuesta=new Response('Recurso privado',{headers:{'Cache-Control':'private, no-store'}});
+  chk('se respeta no-store incluso en una ruta de recurso',await pedir('/styles.css')===respuesta && guardados.length===1);
+  respuesta=new Response('Invitación');
+  chk('la navegación con parámetros se carga sin guardarla',await pedir('/?amigo=cuenta-ejemplo',{mode:'navigate'})===respuesta && guardados.length===1);
+  sinRed=true;
+  chk('la ruta pública sirve de respaldo offline para la navegación',await pedir('/?amigo=cuenta-ejemplo',{mode:'navigate'})===offline && buscados.at(-1)==='/');
 }
 
 console.log('\n=== Un token con mala pinta no llega a la base ===');
