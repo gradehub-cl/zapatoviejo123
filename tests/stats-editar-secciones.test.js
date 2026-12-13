@@ -56,7 +56,7 @@ chk('y escondida no consulta al servidor',
 
 console.log('\n=== Se llega desde la propia pantalla ===');
 chk('el botón Editar está en la barra de Estadísticas',
-  /id="screen-stats"[\s\S]{0,400}openEditarSeccionesModal\(\)/.test(html));
+  /id="screen-stats"[\s\S]{0,400}data-accion="openEditarSeccionesModal"/.test(html));
 chk('y el interruptor suelto de Ajustes ya no existe',
   !/toggleVerCurso/.test(app) && !/ocultarCurso/.test(app));
 

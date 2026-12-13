@@ -47,6 +47,12 @@ function passwordPolicyError(password){
   return '';
 }
 
+// Enter en la contraseña: si se está creando cuenta pasa a repetirla; si no, entra.
+function enterEnClaveAuth(){
+  const repetir=document.getElementById('auth-pass-confirm-wrap');
+  if(repetir&&repetir.style.display!=='none'){const p2=document.getElementById('auth-pass2');if(p2)p2.focus();}
+  else submitAuth();
+}
 function togglePasswordVisibility(inputId,button){
   const input=document.getElementById(inputId);
   if(!input||!button)return;

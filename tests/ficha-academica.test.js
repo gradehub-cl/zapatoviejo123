@@ -177,7 +177,7 @@ check('el menú del perfil tiene «Cargar semestres pasados» junto a la calcula
   const html=leer('index.html');
   const calc=html.indexOf('id="um-calculadora"'),ficha=html.indexOf('id="um-ficha"'),archivar=html.indexOf('id="um-archivar"');
   assert.ok(calc>0&&ficha>calc&&archivar>ficha);
-  assert.match(html,/id="um-ficha" hidden[^>]*onclick="umGo\(openAvanceCurricular\)"/);
+  assert.match(html,/id="um-ficha" hidden[^>]*data-accion="umGo" data-args='\["\$fn:openAvanceCurricular"\]'/);
   assert.match(leer('src/app/perfil-menu.js'),/ficha\.hidden=!avanceCurricularDisponible\(\)/);
 });
 

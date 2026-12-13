@@ -17,7 +17,7 @@ const chk=(nombre,pasa)=>{console.log(`  ${pasa?'OK  ':'FAIL'} ${nombre}`);pasa?
 
 console.log('\n=== El estudiante tiene una puerta general, separada de sus notas ===');
 chk('Inicio ofrece explorar clases aunque la persona no sea profesora',
-  /id="home-clases"/.test(html)&&/onclick="openCatalogoClases\(\)"/.test(html));
+  /id="home-clases"/.test(html)&&/data-accion="openCatalogoClases"/.test(html));
 chk('existe un filtro puro que no recibe ni inspecciona ramos del estudiante',
   val("typeof prepararCatalogoClases==='function'")&&
   !/\bS\.ramos\b/.test(val('prepararCatalogoClases.toString()')));

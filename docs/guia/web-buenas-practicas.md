@@ -70,9 +70,12 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
 ## Seguridad
 
 - CSP: hoy necesita `'unsafe-inline'` por los `onclick=` y `style=`. **No
-  agregues handlers inline nuevos**: usa `addEventListener` o delegación con
-  `data-*`. Cada `onclick` nuevo aleja la CSP estricta (con hash y
-  `'strict-dynamic'`, que es la indicada para un sitio estático).
+  agregues handlers inline nuevos**: usa `addEventListener` o las acciones de
+  `src/app/acciones.js` (`data-accion="fn" data-args='["x","$this"]'`,
+  `data-al-escribir`, `data-al-cambiar`, `data-al-enter`, `data-solo-fondo`).
+  `index.html` ya no tiene ninguno (lo vigila `tests/acciones.test.js`); quedan
+  los de `src/`, que se migran por partes. Cada `onclick` nuevo aleja la CSP
+  estricta (con hash y `'strict-dynamic'`, la indicada para un sitio estático).
 - Todo texto que venga de usuarios, Supabase o archivos pasa por `esc()` antes
   de ir a `innerHTML`. Sin excepciones, también en atributos.
 - Un servicio externo nuevo se agrega a la CSP en `_headers` **y** en
