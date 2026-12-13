@@ -145,12 +145,15 @@ revoke all on function public.mis_centros() from public, anon;
 grant execute on function public.mis_centros() to authenticated;
 
 -- Directiva visible solo para sus miembros: nombre público de GradeHub, no correo.
+-- El nombre que se muestra es el @ de Amigos, si eligió uno; nunca el correo.
+drop function if exists public.centro_directiva(uuid);
 create or replace function public.centro_directiva(p_centro uuid)
-returns table (user_id uuid, rol text, desde timestamptz, es_yo boolean)
+returns table (user_id uuid, rol text, desde timestamptz, es_yo boolean, username text)
 language plpgsql stable security definer set search_path = public as $$
 begin
   if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
-  return query select m.user_id, m.rol, m.desde, m.user_id = auth.uid()
+  return query select m.user_id, m.rol, m.desde, m.user_id = auth.uid(),
+      (select u.username from public.usernames u where u.user_id = m.user_id)
     from public.centro_miembros m where m.centro_id = p_centro order by m.rol desc, m.desde;
 end; $$;
 revoke all on function public.centro_directiva(uuid) from public, anon;
