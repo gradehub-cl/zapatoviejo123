@@ -1,0 +1,63 @@
+# Mallas USACH
+
+Revisión del 2026-12-13. Fuente: la ficha de cada carrera en
+[admision.usach.cl/busca-tu-carreras](https://admision.usach.cl/busca-tu-carreras)
+y su PDF «Descargar Malla» (`admision.usach.cl/sites/default/files/<año-mes>/<archivo>.pdf`).
+El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
+
+## Qué entró
+
+- `CARRERAS_DECLARABLES.usach`: las 72 fichas de la página, con el Plan Común
+  de Informática partido en sus tres carreras y Comercial en sus dos menciones
+  (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
+  su carrera.
+- `mallas-usach.js`: 48 mallas, cargadas bajo demanda como las de las otras U.
+- `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
+  ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
+  Ingeniería Física 12).
+
+## Criterio
+
+- Nombre y semestre tal como en el PDF. Un casillero partido en dos líneas se
+  une; si el PDF tiene dos columnas superpuestas en un semestre, la carrera
+  queda fuera en vez de adivinar.
+- Fuera: electivos (solo «Seminario Monográfico Electivo» de Pedagogía en
+  Filosofía), prácticas sueltas y titulación. Internados, seminarios de título
+  y talleres con nombre quedan: tienen nota.
+- Erratas corregidas (evidentes en el PDF): Programacióm → Programación,
+  Estatégica → Estratégica, SaludEnfermedad → Salud-Enfermedad,
+  Ling ü ística → Lingüística (ligadura partida), Linguística → Lingüística,
+  Artiflcial/Veriflcación → Artificial/Verificación, Inrtoducción →
+  Introducción, Exámen → Examen, Estádistica → Estadística, Educatica →
+  Educativa, Coroporativa → Corporativa, Espitemología → Epistemología,
+  Medioveo → Medioevo, Clasica → Clásica, Graficos → Gráficos, deTítulo → de
+  Título, «Estratégias de intervención en Función Discunción» → «Estrategias de
+  Intervención en Función y Disfunción», «Fundamentos de Fundamentos de
+  Lingüística General Lingüística General» → «Fundamentos de Lingüística
+  General», «Teoría Crítica de BACHILLER la Cultura…» → «Teoría Crítica de la
+  Cultura…» (el sello «BACHILLER» del PDF se cruzaba). Los asteriscos de
+  Ingeniería Matemática (`*Seminario I`) se quitan.
+- Sin tocar: «Introducción al Saber Histográfico» (Pedagogía en Historia) y
+  «Epistemología y metodos…» van como en el PDF.
+
+## Sin malla (se declaran y los ramos se agregan a mano)
+
+- PDF que no se pudo leer como texto o con columnas que se cruzan:
+  Análisis y Gestión de Procesos Productivos, Diseño Industrial, Ingeniería de
+  Alimentos, Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
+  Física y Matemática (1.er semestre mezclado), Contador Vespertino, Gestión de
+  Personas, Ingeniería de Ejecución en Metalurgia, Ingeniería Estadística,
+  Licenciatura en Historia, Licenciatura en Lingüística Aplicada a la
+  Traducción, Medicina, Pedagogía en Educación Física, Pedagogía en Educación
+  General Básica, Pedagogía en Química y Biología y Terapia Ocupacional.
+- PDF vacío de ramos: Plan Común de Informática y Comercial.
+- Bachillerato en Ciencias y Humanidades: dos años de ramos a elección.
+
+## Cómo se leyó
+
+El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
+Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
+`DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
+texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
+Pendiente: las 27 sin malla, probablemente con OCR o leyendo la malla de cada
+escuela.

@@ -1,0 +1,62 @@
+// La USACH entra con las mallas de las 48 carreras cuyo PDF oficial se pudo
+// leer completo (mallas-usach.js). Lo que no puede pasar: que una carrera
+// prometa una malla que no está, que la malla traiga casilleros que no son
+// ramos o un ramo repetido, que el archivo no se pida al elegirla, que la
+// duración declarada corte la malla, o que las carreras sin malla dejen de
+// poder declararse.
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const raiz=__dirname+'/../';
+const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false;}},
+  addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},
+  querySelector(){return null},querySelectorAll(){return []},focus(){},value:'',innerHTML:'',textContent:'',dataset:{}});
+const scripts=[];
+const ctx={console,setTimeout(){return 1},clearTimeout(){},
+  window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},
+  document:{getElementById:el,createElement:el,addEventListener(){},documentElement:el(),body:el(),
+    head:{appendChild:s=>scripts.push(s)},querySelector(){return null},querySelectorAll(){return []}},
+  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{hash:'',pathname:'/'},history:{replaceState(){}}};
+vm.createContext(ctx);
+for(const f of ['data.js','engine.js','app.js','app-session.js'])vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+
+run("cargarMallasUC('usach')");
+assert.equal(scripts.length,1,'pide la malla diferida');
+assert.match(scripts[0].src,/^mallas-usach\.js/);
+vm.runInContext(fs.readFileSync(raiz+'mallas-usach.js','utf8'),ctx);
+const MU=run('MALLAS_USACH_EXTRA'),usach=run('CARRERAS_DECLARABLES.usach');
+
+const conMalla=usach.filter(c=>c.malla);
+assert.equal(conMalla.length,48,'48 carreras con malla');
+for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
+assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
+assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
+for(const n of ['Medicina','Ingeniería Comercial en Economía','Ingeniería Civil en Informática y Computación','Pedagogía en Física y Matemática','Contador Público y Auditor (Vespertino)'])
+  assert.ok(usach.some(c=>c.n===n&&!c.malla),n+' sigue declarable, sin malla');
+
+for(const [k,m] of Object.entries(MU)){
+  assert.ok(m[1]&&m[1].length>=4,k+' tiene ramos en 1°');
+  const todos=Object.values(m).flat();
+  assert.equal(new Set(todos).size,todos.length,k+' no repite un ramo en dos semestres');
+  for(const r of todos){
+    assert.doesNotMatch(r,/electivo|^pr[aá]ctica( profesional)?( [IVX]+)?$|^titulaci[oó]n$/i,k+': no es un ramo: '+r);
+    assert.doesNotMatch(r,/\*|\s{2}|^\s|\s$| ü |Programacióm|Estatégica|BACHILLER|fl(c|ci)/,k+': errata o marca del PDF: '+r);
+  }
+  const c=conMalla.find(x=>x.malla===k);
+  const ultimo=Math.max(...Object.keys(m).map(Number));
+  assert.ok(!c.semestres||c.semestres>=ultimo,k+': la duración declarada no corta la malla');
+}
+
+// Casos puntuales contra el PDF.
+assert.equal(run("mallaDeCarrera('usach','USACH-INGENIERIA-CIVIL-INDUSTRIAL')[1].join('|')"),['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Ingeniería Industrial','Introducción al Diseño en la Ingeniería'].join('|'));
+assert.ok(run("mallaDeCarrera('usach','USACH-ENFERMERIA')[9].includes('Internado Enfermería Comunitaria')"),'internados de Enfermería en 9°');
+assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-INGLES')[4].includes('Fundamentos de Lingüística General')"),'el casillero partido en dos líneas queda como un ramo');
+assert.equal(run("semestresDeCarrera('usach','USACH-INGENIERIA-DE-EJECUCION-EN-MINAS')"),8,'una ejecución dura 8');
+assert.equal(run("semestresDeCarrera('usach','USACH-TECNICO-UNIVERSITARIO-EN-ANALISIS-QUIMICO-Y-FISICO')"),6,'el técnico dura 6');
+assert.equal(run("semestresDeCarrera('usach','USACH-INGENIERIA-FISICA')"),12,'Ingeniería Física dura 12');
+assert.equal(run("mallaDeCarrera('unab','USACH-DERECHO')"),null,'no se cruza con otra universidad');
+assert.ok(run("carrerasDeclarables('usach').some(c=>c.malla==='USACH-INGENIERIA-CIVIL-EN-MINAS'&&coincideBusquedaCarrera(c,'minas'))"));
+assert.ok(run("carrerasDeclarables('usach').filter(c=>coincideBusquedaCarrera(c,'informática')).length>=4"),'el Plan Común se encuentra buscando «informática»');
+
+// El deploy publica el archivo.
+assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usach\.js/,'deploy.yml publica mallas-usach.js');
+console.log('OK USACH: 48 mallas desde los PDF oficiales, 75 carreras declarables');
