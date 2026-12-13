@@ -38,7 +38,9 @@ function save(){
   });
   if(_storageOK){
     try{
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(S));
+      // Si otra pestaña escribió y todavía no se integra, va la fusión: así
+      // esta pestaña no borra del disco lo que anotó la otra (pestanas.js).
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(typeof estadoParaDiscoPestana==='function'?estadoParaDiscoPestana():S));
       // S y la base de esta pestaña viajan juntas (ver leerBaseSync).
       if(typeof escribirBaseEnDisco==='function')escribirBaseEnDisco();
     }catch(e){

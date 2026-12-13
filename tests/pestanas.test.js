@@ -1,0 +1,90 @@
+// Varias pestañas (informe web, mejora 18). Dos pestañas comparten
+// localStorage; cada una tiene su S. Antes, la que tenía S viejo lo escribía
+// entero al guardar y borraba lo que la otra acababa de anotar (sin sesión, se
+// perdía para siempre). Cada "pestaña" de este test carga la app completa y
+// comparten el mismo almacén; el evento `storage` se dispara a mano, como hace
+// el navegador: solo en las otras pestañas y con el valor anterior.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..');
+const fuente=['data.js','engine.js','app.js','app-session.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n');
+let ok=0,fail=0;
+const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+function el(){let html='';const n={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false;}},children:[],dataset:{},value:'',
+  addEventListener(){},removeEventListener(){},appendChild(h){return h;},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelector(){return el();},querySelectorAll(){return [];},focus(){},remove(){},closest(){return null;},src:''};
+  Object.defineProperty(n,'innerHTML',{get(){return html;},set(v){html=String(v);}});return n;}
+
+function navegador(){
+  const almacen=new Map(),pestanas=[];
+  function pestana(){
+    const ids={},oyentes={};let modalAbierto=false;
+    const modal=el();modal.classList.contains=c=>c==='open'&&modalAbierto;ids.modal=modal;
+    const doc={getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(){},removeEventListener(){},documentElement:el(),querySelector(){return null;},querySelectorAll(){return [];},body:el(),head:{appendChild(){}},visibilityState:'visible',activeElement:null};
+    const yo={};
+    const ls={getItem:k=>almacen.has(k)?almacen.get(k):null,
+      setItem:(k,v)=>{const viejo=almacen.has(k)?almacen.get(k):null;almacen.set(k,String(v));
+        for(const p of pestanas)if(p!==yo)(p.oyentes.storage||[]).forEach(f=>f({key:k,oldValue:viejo,newValue:String(v),storageArea:p.ctx.localStorage}));},
+      removeItem:k=>almacen.delete(k)};
+    const ctx={window:{addEventListener(t,f){(oyentes[t]=oyentes[t]||[]).push(f);},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
+      document:doc,localStorage:ls,navigator:{},location:{origin:'',pathname:'/',hash:'',reload(){}},history:{replaceState(){}},
+      setTimeout,clearTimeout,console:{...console,warn(){}},getComputedStyle:()=>({getPropertyValue:()=>''})};
+    vm.createContext(ctx);vm.runInContext(fuente,ctx);
+    const run=c=>vm.runInContext(c,ctx);
+    run(`showToast=()=>{};renderHome=()=>{};syncToCloud=()=>{};publicarResumenWidgets=()=>{};`);
+    Object.assign(yo,{ctx,run,oyentes,doc,setModal:v=>{modalAbierto=v;},
+      nombres:()=>run('S.ramos.map(r=>r.nombre).sort().join(",")'),
+      agregar:(id,nombre)=>run(`S.ramos.push({id:${JSON.stringify(id)},nombre:${JSON.stringify(nombre)},categorias:[]});save();`)});
+    pestanas.push(yo);
+    run('S=normalize('+JSON.stringify(estado())+');save();');
+    return yo;
+  }
+  return {almacen,pestana,disco:()=>JSON.parse(almacen.get('gradehub_v1')).ramos.map(r=>r.nombre).sort().join(',')};
+}
+const estado=()=>({onboardingDone:true,tenant:'fen',userName:'Estudiante',careerSemestre:1,historial:[],sortMode:'manual',
+  ramos:[{id:'r1',nombre:'Micro',color:'#2563eb',categorias:[],gates:[]}]});
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+
+(async()=>{
+  console.log('=== Lo que anota una pestaña aparece en la otra ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    b.agregar('r2','Macro');await esperar(10);
+    chk('la otra pestaña lo ve sin recargar',a.nombres()==='Macro,Micro');
+    a.agregar('r3','Conta');
+    chk('y al guardar no lo borra del disco',n.disco()==='Conta,Macro,Micro');
+    await esperar(10);
+    chk('la primera también recibe lo de la segunda',b.nombres()==='Conta,Macro,Micro');
+  }
+  console.log('=== Con un formulario abierto, guardar no pisa lo ajeno ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    a.setModal(true);
+    b.agregar('r2','Macro');await esperar(10);
+    chk('con el modal abierto no cambia S debajo del formulario',a.nombres()==='Micro');
+    a.agregar('r3','Conta');
+    chk('pero lo que escribe trae lo de la otra pestaña',n.disco()==='Conta,Macro,Micro');
+    a.run(`S.ramos=S.ramos.filter(r=>r.id!=='r1');save();`);
+    chk('y un borrado propio se respeta en la fusión',n.disco()==='Conta,Macro');
+    a.setModal(false);await esperar(1700);
+    chk('al cerrar el modal se pone al día',a.nombres()==='Conta,Macro');
+    chk('la otra pestaña también',b.nombres()==='Conta,Macro');
+  }
+  console.log('=== Varias escrituras seguidas de la otra pestaña ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    a.setModal(true);
+    b.agregar('r2','Macro');b.agregar('r4','Mate');await esperar(10);
+    a.agregar('r3','Conta');
+    chk('se suma todo lo de la otra, no solo lo último',n.disco()==='Conta,Macro,Mate,Micro');
+    a.setModal(false);await esperar(1700);
+    chk('y queda en S',a.nombres()==='Conta,Macro,Mate,Micro');
+  }
+  console.log('=== Otra cuenta en la otra pestaña ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    b.run(`localStorage.setItem('gradehub_cache_owner','otra');`);
+    b.agregar('r9','De otra cuenta');await esperar(10);
+    chk('no se mezcla en esta pestaña',a.nombres()==='Micro');
+  }
+  console.log(`\n${ok} OK · ${fail} FAIL`);
+  if(fail)process.exit(1);
+})();

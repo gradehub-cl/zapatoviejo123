@@ -12,6 +12,7 @@
     "src/app/catalogo-carga.js",
     "src/app/catalogo-remoto.js",
     "src/app/estado-y-notas.js",
+    "src/app/pestanas.js",
     "src/app/feedback-notas.js",
     "src/app/adaptadores-calculo.js",
     "src/app/onboarding-estado.js",
