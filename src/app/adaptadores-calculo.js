@@ -198,7 +198,7 @@ function htmlSoloCatedra(r,{exacto=null}={}){
   const partes=partesDelVinculo(r);
   if(!partes||partes.propio.valor===null||partes.externo.valor===null)return '';
   const v=partes.propio.valor;
-  return `<span class="solo-parte-num" style="color:${getColorRamo(r,v)}">${fmtPromedio(v)}</span>`+
+  return `<span class="solo-parte-num" style="color:${getColorRamo(r,v)}">${fmtPromedio(v,r)}</span>`+
     `<span class="solo-parte-label">Solo cátedra${exacto?` · ${exacto(v)}`:''}</span>`;
 }
 // Lo que falta para aprobar. En un ramo con laboratorio habla solo de la
@@ -371,7 +371,7 @@ function contextoVinculoRamo(r){
   if(partes.externo.valor===null)return {link,soloCatedra:true,falta:false,html:`Agrega notas en ${esc(link.ramo)} para ver la nota combinada. Por ahora, solo cátedra`};
   const propia=partes.propio.valor,externa=partes.externo.valor;
   const estado=(v)=>v===null?'sin notas':notaFinalOficial(v,r)<partes.min?'bajo el mínimo':'cumple el mínimo';
-  return {link,soloCatedra:false,falta:false,html:`Cátedra ${fmtPromedio(propia)} (${estado(propia)}) · Laboratorio ${fmtPromedio(externa)} (${estado(externa)}). Cada ficha conserva su propia nota`};
+  return {link,soloCatedra:false,falta:false,html:`Cátedra ${fmtPromedio(propia,r)} (${estado(propia)}) · Laboratorio ${fmtPromedio(externa,r)} (${estado(externa)}). Cada ficha conserva su propia nota`};
 }
 function agregarLaboratorioVinculado(){
   const r=S.ramos.find(x=>x.id===currentRamoId),info=contextoVinculoRamo(r);
