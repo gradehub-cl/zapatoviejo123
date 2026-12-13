@@ -15,9 +15,48 @@ html.halloween body::after{bottom:calc(env(safe-area-inset-bottom) + 110px);left
 /* halloween: murciélagos de fondo, muy tenues, detrás de todo */
 html.halloween body,html.halloween .app{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%236b21a8' fill-opacity='.08'><defs><path id='b' d='M18 6L19 3L20 5L21 3L22 6Q30 2 38 4Q34 6 34 9Q31 8 30 10Q27 10 26 13Q23 11 22 11L20 14L18 11Q17 11 14 13Q13 10 10 10Q9 8 6 9Q6 6 2 4Q10 2 18 6Z'/></defs><use href='%23b' transform='translate(30 40) rotate(-12) scale(1)'/><use href='%23b' transform='translate(210 90) rotate(8) scale(0.7)'/><use href='%23b' transform='translate(110 210) rotate(-4) scale(0.85)'/><use href='%23b' transform='translate(260 260) rotate(14) scale(0.6)'/></svg>");background-size:320px 320px;background-attachment:fixed;}
 html.halloween.halloween-oscuro body,html.halloween.halloween-oscuro .app{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='%23c4b5fd' fill-opacity='.07'><defs><path id='b' d='M18 6L19 3L20 5L21 3L22 6Q30 2 38 4Q34 6 34 9Q31 8 30 10Q27 10 26 13Q23 11 22 11L20 14L18 11Q17 11 14 13Q13 10 10 10Q9 8 6 9Q6 6 2 4Q10 2 18 6Z'/></defs><use href='%23b' transform='translate(30 40) rotate(-12) scale(1)'/><use href='%23b' transform='translate(210 90) rotate(8) scale(0.7)'/><use href='%23b' transform='translate(110 210) rotate(-4) scale(0.85)'/><use href='%23b' transform='translate(260 260) rotate(14) scale(0.6)'/></svg>");}
+/* Navidad (Lucas, 13-12-2026): una guirnalda de ampolletas con los colores de
+   la marca. No cambia la paleta ni toca notas: vive dentro de la barra de
+   Inicio (que crece 20 px) y bajo la cápsula de la landing. Turquesa, lila y
+   ámbar; nunca rojo, que en la app es el reprobado. */
+html.navidad,.adu-tema-navidad{--navidad-tira:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='26'%3E%3Cpath d='M0 3Q33 15 66 9T132 3' fill='none' stroke='%2352525b'/%3E%3Crect x='16.4' y='8.2' width='3.2' height='3' rx='.8' fill='%2352525b'/%3E%3Cellipse cx='18' cy='15.6' rx='3.3' ry='4.6' fill='%230d9488'/%3E%3Cellipse cx='17' cy='14.2' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3Crect x='48.4' y='9.6' width='3.2' height='3' rx='.8' fill='%2352525b'/%3E%3Cellipse cx='50' cy='17' rx='3.3' ry='4.6' fill='%237c5ce0'/%3E%3Cellipse cx='49' cy='15.6' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3Crect x='80.4' y='6.8' width='3.2' height='3' rx='.8' fill='%2352525b'/%3E%3Cellipse cx='82' cy='14.2' rx='3.3' ry='4.6' fill='%23d99a2b'/%3E%3Cellipse cx='81' cy='12.8' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3Crect x='112.4' y='4.4' width='3.2' height='3' rx='.8' fill='%2352525b'/%3E%3Cellipse cx='114' cy='11.8' rx='3.3' ry='4.6' fill='%230d9488'/%3E%3Cellipse cx='113' cy='10.4' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E");--navidad-halo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='26'%3E%3Ccircle cx='18' cy='16.2' r='7' fill='%230d9488' fill-opacity='.4'/%3E%3Ccircle cx='50' cy='17.6' r='7' fill='%237c5ce0' fill-opacity='.4'/%3E%3Ccircle cx='82' cy='14.8' r='7' fill='%23d99a2b' fill-opacity='.4'/%3E%3Ccircle cx='114' cy='12.4' r='7' fill='%230d9488' fill-opacity='.4'/%3E%3C/svg%3E");}
+html.navidad.navidad-oscuro{--navidad-tira:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='26'%3E%3Cpath d='M0 3Q33 15 66 9T132 3' fill='none' stroke='%2371717a'/%3E%3Crect x='16.4' y='8.2' width='3.2' height='3' rx='.8' fill='%2371717a'/%3E%3Cellipse cx='18' cy='15.6' rx='3.3' ry='4.6' fill='%232dd4bf'/%3E%3Cellipse cx='17' cy='14.2' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3Crect x='48.4' y='9.6' width='3.2' height='3' rx='.8' fill='%2371717a'/%3E%3Cellipse cx='50' cy='17' rx='3.3' ry='4.6' fill='%23a78bfa'/%3E%3Cellipse cx='49' cy='15.6' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3Crect x='80.4' y='6.8' width='3.2' height='3' rx='.8' fill='%2371717a'/%3E%3Cellipse cx='82' cy='14.2' rx='3.3' ry='4.6' fill='%23f3c969'/%3E%3Cellipse cx='81' cy='12.8' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3Crect x='112.4' y='4.4' width='3.2' height='3' rx='.8' fill='%2371717a'/%3E%3Cellipse cx='114' cy='11.8' rx='3.3' ry='4.6' fill='%232dd4bf'/%3E%3Cellipse cx='113' cy='10.4' rx='.9' ry='1.6' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E");--navidad-halo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='26'%3E%3Ccircle cx='18' cy='16.2' r='7' fill='%232dd4bf' fill-opacity='.4'/%3E%3Ccircle cx='50' cy='17.6' r='7' fill='%23a78bfa' fill-opacity='.4'/%3E%3Ccircle cx='82' cy='14.8' r='7' fill='%23f3c969' fill-opacity='.4'/%3E%3Ccircle cx='114' cy='12.4' r='7' fill='%232dd4bf' fill-opacity='.4'/%3E%3C/svg%3E");}
+html.navidad #screen-home .topbar{padding-bottom:32px;}
+html.navidad #screen-home .topbar::before,
+html.navidad #screen-home .topbar::after,
+html.navidad #landing .lp-nav>.lp-glass::before,
+html.navidad #landing .lp-nav>.lp-glass::after{content:"";position:absolute;left:0;right:0;height:26px;pointer-events:none;background:var(--navidad-tira) repeat-x 6px 0/132px 26px;}
+html.navidad #screen-home .topbar::before,
+html.navidad #screen-home .topbar::after{bottom:4px;}
+html.navidad #landing .lp-nav>.lp-glass{position:relative;}
+html.navidad #landing .lp-nav>.lp-glass::before,
+html.navidad #landing .lp-nav>.lp-glass::after{top:calc(100% - 3px);left:18px;right:18px;}
+html.navidad #screen-home .topbar::before,
+html.navidad #landing .lp-nav>.lp-glass::before{background-image:var(--navidad-halo);filter:blur(3px);opacity:.55;}
+html.navidad.navidad-oscuro #screen-home .topbar::before,
+html.navidad.navidad-oscuro #landing .lp-nav>.lp-glass::before{opacity:.9;}
+@media (prefers-reduced-motion:no-preference){
+  html.navidad #screen-home .topbar::before,
+  html.navidad #landing .lp-nav>.lp-glass::before{animation:navidad-brilla 2.8s var(--ease-standard) infinite alternate;}
+}
+@keyframes navidad-brilla{from{opacity:.25;}}
+@media (forced-colors:active){html.navidad #screen-home .topbar::before,html.navidad #screen-home .topbar::after,html.navidad #landing .lp-nav>.lp-glass::before,html.navidad #landing .lp-nav>.lp-glass::after{display:none;}}
+
+/* Gorrito del Viejito Pascuero sobre la G (Lucas lo pidió, 13-12-2026). Es el
+   único rojo del tema y vive en el logo, lejos de notas y semáforos. */
+html.navidad{--navidad-gorro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M6 22Q10 6 22 4Q33 3 36 16L31 14Q28 9 24 10Q16 12 14 22Z' fill='%23b3263a'/%3E%3Crect x='3' y='20' width='16' height='6' rx='3' fill='%23f4f1ea'/%3E%3Ccircle cx='35' cy='18' r='4' fill='%23f4f1ea'/%3E%3C/svg%3E");}
+html.navidad #screen-home .brand-word,
+html.navidad #landing .lp-marca{position:relative;}
+html.navidad #screen-home .brand-word::before,
+html.navidad #landing .lp-marca::before{content:"";position:absolute;pointer-events:none;background:var(--navidad-gorro) no-repeat center/contain;transform:rotate(-14deg);}
+html.navidad #screen-home .brand-word::before{left:-7px;top:-12px;width:22px;height:17px;}
+html.navidad #landing .lp-marca::before{left:30px;top:-6px;width:19px;height:15px;}
+@media (forced-colors:active){html.navidad #screen-home .brand-word::before,html.navidad #landing .lp-marca::before{display:none;}}
 /* Interruptor del panel de administración (Usuarios). */
 .admin-tema-festivo{border:0;border-top:1px solid var(--border);margin:0 0 8px;padding:16px 0 0;display:grid;}
 .admin-tema-festivo legend{float:left;width:100%;font-size:1rem;font-weight:600;color:var(--fg);}
 .admin-tema-festivo label{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--fg);}
 .admin-tema-festivo input{width:20px;height:20px;margin:0;accent-color:var(--primary);}
 .admin-tema-festivo label:has(input:disabled){color:var(--fg3);}
+/* Muestra de Navidad en el panel: los colores de quien mira, más la guirnalda. */
+.adu .adu-tema-navidad .adu-tema-cabecera{padding-bottom:20px;margin-bottom:-8px;background:var(--navidad-tira) repeat-x 0 100%/99px 19.5px;}
