@@ -110,7 +110,7 @@ const PRESETS_UDD={
       ['Examen',30],
     ],
     grupos:[EXAMEN_UDD],
-    reglasDelCurso:['Programa UDD STS122 (Psicología, semestral). Si tu curso es bimestral, su pauta es otra',REGLA_EXAMEN_UDD],
+    reglasDelCurso:['Programa UDD STS122 (Psicología, semestral). Si tu curso es bimestral, sus ponderaciones son otras',REGLA_EXAMEN_UDD],
   },
   // SNC123, https://www.udd.cl/wp-content/uploads/2026/06/snc123_neurociencia_td.pdf
   // (subido el 2026-06-11). Parciales 70% × (35, 35, 10, 20) + examen 30%. Es

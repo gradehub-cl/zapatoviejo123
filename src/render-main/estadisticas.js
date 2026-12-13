@@ -39,7 +39,7 @@ function renderStats(){
     // La comparación con el semestre anterior ya sale en Inicio (Lucas, 2026-11-03).
     const falta=loQueFaltaPorRamo(S.ramos);
     const filaNecesidad=x=>{
-      const imposible=x.necesita>escalaNotas().max+0.05;
+      const imposible=x.necesita>escalaNotas().max;
       const ex=exigenciaNotaNecesaria(x.necesita)||{palabra:'',color:'var(--fg2)'};
       const valor=imposible?'—':nfNecesaria(Math.max(1,x.necesita));
       // La cifra va del color que marca el medidor y una frase a su izquierda

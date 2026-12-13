@@ -178,10 +178,11 @@ console.log('\n=== «Pauta» no vuelve al texto que ve el estudiante (issue #107
 // prueba. Lo oficial es el «programa» del curso; lo que reportan estudiantes o
 // arma cada uno son «ponderaciones». Solo se vigila el texto visible: nombres
 // internos (pautaSugerida, presetRamo, proponer_pauta…) no cambian.
-// Fuera de alcance por ahora: src/data/ (sus textos están copiados en
-// supabase/consenso_periodo.sql y cambian con SQL), el panel de admin y los
-// documentos legales.
-const FUERA = /^src\/data\/|^src\/marketplace\/(admin-|metricas-anuncios)/;
+// src/data/ también: sus notas salen en «Reglas del ramo» y en los avisos de
+// eximición. Sus textos están copiados en supabase/consenso_periodo.sql: al
+// cambiarlos, `node bin/actualizar-registro-pautas.js` y aplicar ese SQL.
+// Fuera de alcance por ahora: el panel de admin y los documentos legales.
+const FUERA = /^src\/marketplace\/(admin-|metricas-anuncios)/;
 const listar = d => fs.readdirSync(raiz + d, { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? listar(d + '/' + e.name) : /\.js$/.test(e.name) ? [d + '/' + e.name] : []);
 const archivosVisibles = [...listar('src'), 'index.html', 'preguntas.html', 'functions/mcp/herramientas.js', 'functions/mcp/[[ruta]].js']

@@ -659,7 +659,7 @@
           "sinAusenciasJustificadas": true,
           "requierePautaOriginal": true,
           "requiereConfirmacion": true,
-          "confirmar": "rendiste todas las pruebas de la pauta",
+          "confirmar": "rendiste todas las pruebas del programa",
           "ocultaEvaluacion": true
         },
         "grupos": [

@@ -27,7 +27,7 @@ function exigenciaNotaNecesaria(n){
   // `.color` sin revisar reventaba el arranque entero.
   if(n===Infinity)return {palabra:'Sin salida',color:'var(--red)'};
   if(!Number.isFinite(n))return null;
-  if(n>escalaNotas().max+0.05)return {palabra:'Sin salida',color:'var(--red)'};
+  if(n>escalaNotas().max)return {palabra:'Sin salida',color:'var(--red)'};
   if(notaEnEscalaComun(n)<=4)return {palabra:'Al alcance',color:'var(--green)'};
   if(notaEnEscalaComun(n)<=5.5)return {palabra:'Exigente',color:'var(--yellow)'};
   return {palabra:'Muy exigente',color:'var(--red)'};

@@ -267,7 +267,7 @@ const PRESETS_FEN={
     // sección". Los 33 reportes de catalog_reports al 2026-10-27 lo confirman:
     // todos traen 20/20/30 y reparten ese 30% de al menos cinco formas.
     reglasDelCurso:[
-      'Las solemnes y el examen (70%) son iguales en todas las secciones, pero el 30% restante lo reparte cada sección a su manera. Si en la tuya no son Controles 15% y Trabajo Final 15%, edita la pauta',
+      'Las solemnes y el examen (70%) son iguales en todas las secciones, pero el 30% restante lo reparte cada sección a su manera. Si en la tuya no son Controles 15% y Trabajo Final 15%, edita las ponderaciones',
       'Las dos solemnes y el examen comparten una única recuperativa, que se rinde después del examen y a la que solo accede quien justificó su inasistencia',
       'La asistencia a las ayudantías es obligatoria, y los controles se rinden en ese horario',
     ],
@@ -310,7 +310,7 @@ const PRESETS_FEN={
       'Si tu promedio en las evaluaciones individuales (Solemne, Controles y Examen) queda bajo 4,0, las notas grupales no se consideran y tu nota final pasa a ser ese promedio individual',
       'La nota del trabajo grupal se ajusta con un modificador por evaluación de pares, normalmente entre -0,9 y +0,9, aunque el rango cambia cada semestre',
       'Las evaluaciones no se repiten. Con prueba recuperativa autorizada se recupera solo una, Solemne o Examen, y nunca los controles',
-      'La Solemne (25%) es igual en todas las secciones, pero el resto lo reparte cada sección a su manera. Si en la tuya Controles, Trabajo Práctico y Examen Final no valen 25% cada uno, edita la pauta',
+      'La Solemne (25%) es igual en todas las secciones, pero el resto lo reparte cada sección a su manera. Si en la tuya Controles, Trabajo Práctico y Examen Final no valen 25% cada uno, edita las ponderaciones',
     ],
     evals:[
       ['Solemne',25],
@@ -556,7 +556,7 @@ const PRESETS_FEN={
       'Además del 4,0 final, para aprobar necesitas 3,5 o más en el promedio simple entre tu nota de Controles y el Examen',
     ],
     reglasDelCurso:[
-      'Los controles y el examen (80%) son comunes a todas las secciones; el 20% restante lo define cada profesor. Esta pauta es la de las secciones 01 y 02 de Otoño 2026: si en la tuya es distinto, edita la pauta',
+      'Los controles y el examen (80%) son comunes a todas las secciones; el 20% restante lo define cada profesor. Estas ponderaciones son las de las secciones 01 y 02 de Otoño 2026: si en la tuya son distintas, edita las ponderaciones',
       'Si faltas justificadamente a más de un control, ese porcentaje pasa al Examen',
       'Si después del examen no cumples los criterios de aprobación puedes dar un recuperativo, que sirve para cumplirlos pero no para subir tu nota más allá de eso',
       'Cada reporte de Seguimiento Macro pierde un punto por cada 24 horas de atraso',
