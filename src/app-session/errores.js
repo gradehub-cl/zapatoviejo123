@@ -85,11 +85,15 @@ function dondeDelError(archivo,linea,columna){
 // Una promesa rechazada no trae archivo ni línea: se sacan del primer marco del
 // stack. Sin esto, "promesa" no distinguía un error nuestro de uno de una
 // extensión del navegador ("reading 'M_ID'", 2026-10-14, no está en el repo).
-function dondeDeLaPromesa(error){
+function ubicacionDelStack(error){
   const m=String(error&&error.stack||'').match(/([a-z-]+:\/\/[^\s()]+?):(\d+):(\d+)/i);
-  if(!m)return 'promesa';
-  if(/^(chrome|moz|safari-web)-extension:/i.test(m[1]))return 'promesa · extensión';
-  return 'promesa · '+dondeDelError(m[1],m[2],m[3]);
+  if(!m)return '';
+  if(/^(chrome|moz|safari-web)-extension:/i.test(m[1]))return 'extensión';
+  return dondeDelError(m[1],m[2],m[3]);
+}
+function dondeDeLaPromesa(error){
+  const u=ubicacionDelStack(error);
+  return u?'promesa · '+u:'promesa';
 }
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
   window.addEventListener('error',e=>{
@@ -117,5 +121,9 @@ function registrarErrorArranque(error,fase){
   // sesión abierta, sin el aviso de recargar, y errores_app solo recibía
   // "Can't find variable: track" en vez del error de verdad (2026-10-14).
   if(typeof track==='function')track('app_boot_error',{fase:fase,tipo:tipo,detalle:detalle});
-  reportarError(error,'arranque:'+fase);
+  // Con archivo y línea: «arranque:abrir_app» solo no decía qué falló adentro
+  // de afterLogin (17 veces «reading 'color'» de una cuenta, 2026-12-11).
+  // cargar_app se queda igual: reportarError lo reconoce por ese nombre exacto.
+  const u=fase==='cargar_app'?'':ubicacionDelStack(error);
+  reportarError(error,'arranque:'+fase+(u?' · '+u:''));
 }

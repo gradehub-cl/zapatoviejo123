@@ -40,7 +40,7 @@ function renderStats(){
     const falta=loQueFaltaPorRamo(S.ramos);
     const filaNecesidad=x=>{
       const imposible=x.necesita>escalaNotas().max+0.05;
-      const ex=exigenciaNotaNecesaria(x.necesita);
+      const ex=exigenciaNotaNecesaria(x.necesita)||{palabra:'',color:'var(--fg2)'};
       const valor=imposible?'—':nfNecesaria(Math.max(1,x.necesita));
       // La cifra va del color que marca el medidor y una frase a su izquierda
       // dice qué es: se lee sola sin conocer la pantalla (pedido frecuente,
