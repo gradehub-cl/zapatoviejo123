@@ -464,7 +464,7 @@ function normalize(data) {
     // como una regla oficial del programa.
     reglasAusenciaJustificadaUsuario: copiarReglasAusenciaUsuario(r.reglasAusenciaJustificadaUsuario),
     ausenciasJustificadas: ausenciasDeclaradas(r.ausenciasJustificadas),
-    categorias: comoLista(r.categorias).map(c => ({
+    categorias: comoLista(r.categorias).map(({sala,...c}) => ({
       ...c,
       id: idSeguro(c.id),
       // Sin nombre la ficha imprimía literalmente "undefined" donde va el de la
@@ -492,7 +492,7 @@ function normalize(data) {
       horaQuitada: !(c.fecha && HORA_RE.test(c.hora || '')) && c.horaQuitada===true,
       // La sala de la prueba («B12», «Aula Magna»). Personal: nunca va a las
       // fechas de compañeros (#1438). Ausente en todas las cuentas previas.
-      sala: salaEvaluacion(c),
+      ...(salaEvaluacion({fecha:c.fecha,sala}) ? {sala:salaEvaluacion({fecha:c.fecha,sala})} : {}),
       notas: comoLista(c.notas).map(n => ({
         id: idSeguro(n.id),
         nombre: n.nombre || 'Nota',

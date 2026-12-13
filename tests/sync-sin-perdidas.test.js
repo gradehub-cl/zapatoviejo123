@@ -572,6 +572,38 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     }
   }
 
+  console.log('\n=== 15. La sala sigue a la evaluación al resolver un conflicto de ponderaciones ===');
+  for(const [accion,salaInicial,salaNueva] of [
+    ['agregar',null,'B12'],
+    ['corregir','A01','B12'],
+    ['quitar','A01',null],
+  ]){
+    const nube=crearNube(),inicial=estadoInicial(),ramo=inicial.ramos[0];
+    ramo.pautaSugerida={aceptada:{
+      huella:'pauta-sintetica',respaldos:3,firma:'0123456789abcdef',voto:'0123456789abcdef',
+      tenant:'fen',periodo:'2026-2',clave:'SYN100',seccion:null,
+    }};
+    const prueba=ramo.categorias[0];
+    prueba.fecha='2026-12-10';
+    if(salaInicial)prueba.sala=salaInicial;
+    nube.filas.set('u1',inicial);
+    const cel=dispositivo(nube),pc=dispositivo(nube);
+    await cel.entrar('u1');await pc.entrar('u1');
+    pc.run(`{const [a,b]=S.ramos[0].categorias;a.peso=55;b.peso=45;
+      asignarSalaEvaluacion(a,${JSON.stringify(salaNueva)});save();clearTimeout(_syncTimer);_syncTimer=null;}`);
+    chk(`${accion}: ambos dispositivos parten de la pauta aceptada`,
+      [cel,pc].every(d=>d.run("leerBaseSync('u1')?.ramos[0].pautaSugerida?.aceptada?.huella")==='pauta-sintetica'));
+    cel.run(`{const [a,b]=S.ramos[0].categorias;a.peso=60;b.peso=40;
+      save();clearTimeout(_syncTimer);_syncTimer=null;}`);
+    await pc.subir();
+    chk(`${accion}: el primer respaldo guarda la edición de sala`,
+      (nube.filas.get('u1').ramos[0].categorias[0].sala??null)===salaNueva);
+    await cel.subir();
+    const guardadas=nube.filas.get('u1').ramos[0].categorias;
+    chk(`${accion}: gana la pauta elegida y se conserva la edición independiente de sala (${guardadas.map(c=>c.peso).join('/')}, ${guardadas[0].sala??'sin sala'})`,
+      guardadas.map(c=>c.peso).join()==='60,40'&&(guardadas[0].sala??null)===salaNueva);
+  }
+
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
