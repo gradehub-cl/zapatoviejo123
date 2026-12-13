@@ -72,6 +72,21 @@ function enfocarCampo(id){
 }
 function recargarPagina(){location.reload();}
 
+// Safari de iOS solo dispara click en un div (un fondo, un overlay) si él o un
+// ancestro bajo body tiene su propio oyente de click; uno en document no basta.
+// Por eso los elementos con data-accion que no son botones ni enlaces reciben
+// un oyente vacío, como antes lo hacía el onclick en línea.
+function marcarAccionesClicables(raiz){
+  if(!raiz||typeof raiz.querySelectorAll!=='function')return;
+  raiz.querySelectorAll('[data-accion]').forEach(el=>{
+    if(el._ghClicable||/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY|LABEL)$/.test(el.tagName))return;
+    el._ghClicable=true;
+    el.addEventListener('click',()=>{});
+  });
+}
+
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
   Object.keys(GH_ACCIONES_EVENTOS).forEach(tipo=>document.addEventListener(tipo,ejecutarAccionDeclarada));
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>marcarAccionesClicables(document));
+  else marcarAccionesClicables(document);
 }

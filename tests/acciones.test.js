@@ -14,9 +14,12 @@ function el(attrs={},padre=null){
     closest(sel){const k=sel.slice(1,-1);let n=this;while(n){if(n.hasAttribute(k))return n;n=n.parentElement;}return null;}};
 }
 const oyentes={};
+const fondoIos={tagName:'DIV',clics:0,addEventListener(t){if(t==='click')this.clics++;}};
+const botonIos={tagName:'BUTTON',clics:0,addEventListener(t){if(t==='click')this.clics++;}};
+const marcables=[fondoIos,botonIos];
 const llamadas=[];
 const ctx={console:{warn(){llamadas.push(['warn']);},log(){}},
-  document:{addEventListener(t,f){oyentes[t]=f;},getElementById(){return null;}},
+  document:{readyState:'complete',addEventListener(t,f){oyentes[t]=f;},getElementById(){return null;},querySelectorAll(){return marcables;}},
   location:{reload(){llamadas.push(['reload']);}},
   JSON,Array,Object,Function,
 };
@@ -37,6 +40,7 @@ const disparar=(type,target,extra={})=>oyentes[type]({type,target,...extra});
 const reset=()=>llamadas.splice(0);
 
 console.log('=== Despachador ===');
+chk('un div con data-accion recibe su propio oyente (Safari iOS) y un botón no lo necesita',fondoIos.clics===1&&botonIos.clics===0);
 chk('escucha click, input, change y keydown',['click','input','change','keydown'].every(t=>typeof oyentes[t]==='function'));
 
 let boton=el({'data-accion':'showTab','data-args':'["home"]'});
