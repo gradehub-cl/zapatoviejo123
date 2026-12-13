@@ -50,7 +50,7 @@ chk('cada URL corresponde a un archivo que existe',
 chk('ninguna URL lleva .html: Pages la redirigiría', urls.every(u => !u.endsWith('.html')));
 
 console.log('\n=== Metadatos de las páginas ===');
-const PAGINAS = [['index.html', 'la app'], ['preguntas.html', 'las preguntas'], ['privacidad.html', 'la política'], ['terminos.html', 'los términos'], ['calculadora.html', 'la calculadora'], ['profes.html', 'la página de profes']];
+const PAGINAS = [['index.html', 'la app'], ['preguntas.html', 'las preguntas'], ['privacidad.html', 'la política'], ['terminos.html', 'los términos'], ['calculadora.html', 'la calculadora'], ['profes.html', 'la página de profes'], ['centros.html', 'la página de centros de alumnos']];
 PAGINAS.forEach(([f, que]) => {
   const html = leer(f);
   const titulo = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || '';
@@ -141,7 +141,7 @@ const ESPERADO = {
   '--primary-light': TEMA.darkPrimaryLight, '--accent': TEMA.accent,
   '--secondary': TEMA.darkSecondary,
 };
-['404.html', 'preguntas.html', 'privacidad.html', 'calculadora.html', 'profes.html'].forEach(f => {
+['404.html', 'preguntas.html', 'privacidad.html', 'calculadora.html', 'profes.html', 'centros.html'].forEach(f => {
   const bloque = (leer(f).match(/:root\{([^}]+)\}/) || [])[1] || '';
   const fijados = Object.fromEntries(
     bloque.split(';').filter(p => p.includes(':')).map(p => {
