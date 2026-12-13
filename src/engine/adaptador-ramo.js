@@ -738,7 +738,10 @@ function gh_crearCalculoRamo(deps){
       // 3,94. La búsqueda caía en esa isla y la ficha pedía 3,9 cuando hacía
       // falta 4,0. Se sube décima a décima hasta una que sí alcance.
       const paso=maximo>10?1:0.1;
-      let mostrada=Math.round(Math.ceil((alto-1e-9)/paso)*paso*10)/10;
+      // Igual que la pantalla y que solveForTarget: `notaNecesaria` limpia a
+      // 1e-9 y `nfNecesariaDato` resta 1e-9. Sin limpiar, con redondeo hacia
+      // arriba el borde 3,900000001 pasaba por 4,0 aquí y la ficha mostraba 3,9.
+      let mostrada=Math.round(Math.ceil((Math.round(alto*1e9)/1e9-1e-9)/paso)*paso*10)/10;
       if(mostrada<=maximo&&!alcanza(mostrada)){
         while(mostrada<=maximo&&!alcanza(mostrada))mostrada=Math.round((mostrada+paso)*10)/10;
         return mostrada<=maximo?mostrada:maximo+1;

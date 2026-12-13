@@ -30,6 +30,40 @@ console.log('\n=== Hacia arriba + décimas: la décima mostrada alcanza ===');
   if(menos>=1)chk(`  con ${menos} no alcanza`,final(conNota(r,menos))<meta);
 });
 
+console.log('\n=== UDD con Examen y «hacia arriba»: la décima mostrada aprueba ===');
+// Todo ramo UDD con Examen pasa por la proyección (la regla del reglamento lo
+// agrega como compuerta). El borde 3,900000001 se mostraba 3,9 y con 3,9 en
+// todo la final quedaba en 3,9: reprobaba con la nota que la app pedía.
+S.tenant='udd';
+[[3.9,4],[4.6,3.7],[3.2,4.3]].forEach(([s1,esperada])=>{
+  const r={id:'u',nombre:'Ramo UDD',origen:{tenant:'udd'},gates:[],redondeoFinal:'arriba',categorias:[
+    {id:'s1',nombre:'Solemne 1',peso:30,notas:[{id:'n1',valor:s1,peso:1}]},
+    {id:'s2',nombre:'Solemne 2',peso:30,notas:[]},
+    {id:'ex',nombre:'Examen',peso:40,notas:[]}]};
+  S.ramos=[r];
+  const mostrada=Number(g('nfNecesariaDato')(g('notaNecesaria')(r,4)));
+  chk(`Solemne 1 = ${s1}: pide ${mostrada} y con eso aprueba`,mostrada===esperada&&final(conNota(r,mostrada))>=4);
+  chk(`  con ${Math.round((mostrada-0.1)*10)/10} no aprueba`,final(conNota(r,Math.round((mostrada-0.1)*10)/10))<4);
+});
+S.tenant='uc';
+
+console.log('\n=== Descarte y décimas: se decide con la nota oficial ===');
+// 3,9499999 es 4,0 en pantalla (gh_notaOficial) y 3,9 en `.value`: se pedía
+// una décima de más o se decía «ya no alcanza» cuando sí alcanzaba.
+const conDescarte={id:'d',nombre:'Con descarte',origen:null,gates:[],categorias:[
+  {id:'t',nombre:'Tareas',peso:15,slots:2,notas:[{id:'t0',valor:4.0,peso:1,slot:0},{id:'t1',valor:4.2,peso:1,slot:1}]},
+  {id:'c',nombre:'Controles',peso:85,slots:5,dropLowest:{count:1},notas:[]}]};
+S.ramos=[conDescarte];
+const necDescarte=Number(g('nfNecesariaDato')(g('notaNecesaria')(conDescarte,5)));
+const controles=v=>({...conDescarte,categorias:[conDescarte.categorias[0],{...conDescarte.categorias[1],notas:[0,1,2,3,4].map(i=>({id:'c'+i,valor:v,peso:1,slot:i}))}]});
+chk(`meta 5,0 con descarte pide ${necDescarte}, no 5,2`,necDescarte===5.1&&final(controles(5.1))>=5);
+const conDecimas=(p1,dec)=>({id:'x',nombre:'Con décimas',origen:null,gates:[],
+  categorias:[{id:'p',nombre:'Pruebas',peso:50,notas:[{id:'p1',valor:p1,peso:1}]},{id:'e',nombre:'Examen',peso:50,notas:[]}],
+  bonus:[{id:'b',entrada:'decimas',max:5,destino:'final'}],bonusIngresado:{b:dec}});
+const r46=conDecimas(2.3,5);S.ramos=[r46];
+const nec46=Number(g('nfNecesariaDato')(g('notaNecesaria')(r46,4)));
+chk(`2,3 y 5 décimas pide ${nec46}, no 4,7`,nec46===4.6&&final(conNota(r46,4.6))>=4&&final(conNota(r46,4.5))<4);
+
 console.log('\n=== Necesitar entre 7,0 y 7,05 es «ya no alcanza» en todas las pantallas ===');
 const imposible={id:'r2',nombre:'Ramo sin salida',origen:null,gates:[],categorias:[
   {id:'i1',nombre:'Interrogación 1',peso:60,notas:[{id:'n1',valor:1.9,peso:1}]},
