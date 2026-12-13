@@ -170,6 +170,20 @@ function goHome(){
     if(el.closest && el.closest('input,textarea,button,select,.modal-sheet,[role="slider"],input[type=range],.sim-cats,.hist-body'))return;
     sx=t.clientX;sy=t.clientY;st=Date.now();
     tracking=true;decided=false;horizontal=false;dragging=false;
+    escucharMovimiento(true);
+  }
+  // El `touchmove` que puede frenar el scroll (no pasivo, para el
+  // preventDefault del arrastre horizontal) solo existe mientras se está
+  // decidiendo o arrastrando. Antes vivía siempre en `document`: cada scroll
+  // de la app, también el que parte sobre un botón o dentro de una hoja,
+  // esperaba al JS antes de moverse. Ahora, apenas el gesto resulta vertical,
+  // se quita y el navegador desplaza sin esperar.
+  let escuchando=false;
+  function escucharMovimiento(si){
+    if(si===escuchando)return;
+    escuchando=si;
+    if(si)document.addEventListener('touchmove',onMove,{passive:false});
+    else document.removeEventListener('touchmove',onMove,{passive:false});
   }
   function onMove(e){
     if(!tracking)return;
@@ -184,6 +198,7 @@ function goHome(){
         document.querySelector('.app').classList.add('dragging');
       } else {
         tracking=false;
+        escucharMovimiento(false);
         return;
       }
     }
@@ -198,6 +213,7 @@ function goHome(){
     setTabTransforms(currentTabIdx,effective);
   }
   function onEnd(e){
+    escucharMovimiento(false);
     if(!tracking){document.querySelector('.app').classList.remove('dragging');return;}
     tracking=false;
     if(!dragging){document.querySelector('.app').classList.remove('dragging');return;}
@@ -215,7 +231,6 @@ function goHome(){
     showTab(NAV_TABS[next]);
   }
   document.addEventListener('touchstart',onStart,{passive:true});
-  document.addEventListener('touchmove',onMove,{passive:false});
   document.addEventListener('touchend',onEnd,{passive:true});
   document.addEventListener('touchcancel',onEnd,{passive:true});
 })();
