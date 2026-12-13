@@ -914,7 +914,7 @@ async function publicarNotasAmigos(){
   if(!amigosVisible()||!amigosNotasDisponible||!amigosNotasComparte)return;
   const datos=resumenNotasAmigos(ramosParaCompartir()),firma=JSON.stringify(datos),v=amigosVersion;
   if(firma===_notasPublicadas)return;
-  try{await rpcAmigos('publicar_mis_notas',{p_ramos:datos});if(v===amigosVersion)_notasPublicadas=firma;}catch(e){}
+  try{await rpcAmigos('publicar_mis_notas',{p_ramos:datos,p_activar:false});if(v===amigosVersion)_notasPublicadas=firma;}catch(e){}
 }
 // Cada subida a la nube actualiza lo que se comparte (promedios y pruebas).
 function programarPublicarNotasAmigos(){clearTimeout(_notasTimer);_notasTimer=setTimeout(()=>{publicarNotasAmigos();publicarPruebasAmigos();},1500);}
@@ -933,14 +933,24 @@ async function publicarPruebasAmigos(){
   if(!amigosVisible()||!amigosCalendarioDisponible||!amigosPruebasComparte)return;
   const datos=resumenPruebasAmigos(S.ramos),firma=JSON.stringify(datos),v=amigosVersion;
   if(firma===_pruebasPublicadas)return;
-  try{await rpcAmigos('publicar_mis_pruebas',{p_pruebas:datos});if(v===amigosVersion)_pruebasPublicadas=firma;}catch(e){}
+  try{await rpcAmigos('publicar_mis_pruebas',{p_pruebas:datos,p_activar:false});if(v===amigosVersion)_pruebasPublicadas=firma;}catch(e){}
 }
 async function cambiarCompartirPruebas(valor){
-  const sw=document.getElementById('amigos-pruebas');
+  const sw=document.getElementById('amigos-pruebas'),v=amigosVersion;
+  if(sw)sw.disabled=true;
   try{
-    if(valor){const datos=resumenPruebasAmigos(S.ramos);await rpcAmigos('publicar_mis_pruebas',{p_pruebas:datos});_pruebasPublicadas=JSON.stringify(datos);amigosPruebasComparte=true;}
-    else{await rpcAmigos('dejar_de_compartir_pruebas');amigosPruebasComparte=false;_pruebasPublicadas=null;}
-  }catch(e){showToast(mensajeErrorAmigos(e),true);if(sw)sw.checked=!valor;}
+    if(valor){
+      const datos=resumenPruebasAmigos(S.ramos);
+      await rpcAmigos('publicar_mis_pruebas',{p_pruebas:datos,p_activar:true});
+      if(v!==amigosVersion)return;
+      _pruebasPublicadas=JSON.stringify(datos);amigosPruebasComparte=true;
+    }else{
+      await rpcAmigos('dejar_de_compartir_pruebas');
+      if(v!==amigosVersion)return;
+      amigosPruebasComparte=false;_pruebasPublicadas=null;
+    }
+  }catch(e){if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);if(sw)sw.checked=!valor;}}
+  finally{if(sw)sw.disabled=false;}
 }
 
 // ─── Avisos push (app iOS) ───
@@ -1505,17 +1515,21 @@ function notaAmigoHTML(n,a){
   return `<span class="amigo-nota ${esc(['good','warn','bad'].includes(n.nivel)?n.nivel:'neutral')}" aria-label="${esc(quien)} lleva ${esc(txt)}">${esc(txt)}</span>`;
 }
 async function cambiarCompartirNotas(valor){
-  const sw=document.getElementById('amigos-notas');
+  const sw=document.getElementById('amigos-notas'),v=amigosVersion;
+  if(sw)sw.disabled=true;
   try{
     if(valor){
       const datos=resumenNotasAmigos(ramosParaCompartir());
-      await rpcAmigos('publicar_mis_notas',{p_ramos:datos});
+      await rpcAmigos('publicar_mis_notas',{p_ramos:datos,p_activar:true});
+      if(v!==amigosVersion)return;
       _notasPublicadas=JSON.stringify(datos);amigosNotasComparte=true;
     }else{
       await rpcAmigos('dejar_de_compartir_notas');
+      if(v!==amigosVersion)return;
       amigosNotasComparte=false;_notasPublicadas=null;amigosNotasCache=new Map();
     }
-  }catch(e){showToast(mensajeErrorAmigos(e),true);if(sw)sw.checked=!valor;return;}
+  }catch(e){if(v===amigosVersion){showToast(mensajeErrorAmigos(e),true);if(sw)sw.checked=!valor;}return;}
+  finally{if(sw)sw.disabled=false;}
   refrescarAmigos();
 }
 
