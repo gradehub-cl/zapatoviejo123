@@ -306,6 +306,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
         <a href="/terminos.html" target="_blank" rel="noopener">Términos de uso</a>
         <a href="/privacidad.html" target="_blank" rel="noopener">Privacidad</a>
         <button type="button" class="auth-footer-btn" id="auth-dar-clases" onclick="alternarEntradaProfesor()">Soy profesor particular</button>
+        <button type="button" class="auth-footer-btn" id="auth-centro" onclick="alternarEntradaCentro()">Soy centro de alumnos</button>
       </nav>
     </footer>
   </div>
@@ -603,6 +604,12 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   <div class="scroll"><div id="amigos-body"></div></div>
 </div>
 
+<!-- CENTRO: solo cuando se cambió a la cuenta de un centro de alumnos (centros.js). -->
+<div id="screen-centro" class="screen" hidden>
+  <div class="topbar"><span class="brand-word" style="flex:1;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--fg);">Centro</span></div>
+  <div class="scroll"><div id="centro-body"></div></div>
+</div>
+
 <!-- PERFIL: la cuenta, el semestre y las herramientas. Última pestaña de toda cuenta. -->
 <div id="screen-perfil" class="screen">
   <div class="topbar"><span class="brand-word" style="flex:1;font-size:15px;font-weight:800;letter-spacing:-.02em;color:var(--fg);">Perfil</span></div>
@@ -757,6 +764,13 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <button type="button" class="nav-sub-item" data-nav-vista="admin:usuarios" onclick="irAVistaNav('admin','usuarios')">Usuarios</button>
     <button type="button" class="nav-sub-item" data-nav-vista="admin:pautas" onclick="irAVistaNav('admin','pautas')">Pautas</button>
   </div>
+  <button class="nav-item" id="nav-centro" onclick="showTab('centro')" aria-label="Centro" hidden>
+    <span class="nav-icon">
+      <svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>
+      <svg class="ic ic-fill" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M4 4a1 1 0 0 1 1-1h11a1 1 0 0 1 .9 1.45L15.1 8l1.8 3.55A1 1 0 0 1 16 13H6v8a1 1 0 1 1-2 0z"/></svg>
+    </span>
+    Centro
+  </button>
   <button class="nav-item" id="nav-perfil" onclick="showTab('perfil')" aria-label="Perfil">
     <span class="nav-icon">
       <svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.75"/><path d="M4.5 20.5c.9-3.6 3.6-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/></svg>

@@ -46,6 +46,7 @@ function enterApp(){
   document.getElementById('screen-onboard').classList.remove('active');
   showMainApp();
   if(typeof consultarEncuestaAlEntrar==='function')consultarEncuestaAlEntrar().catch(()=>{});
+  if(typeof alEntrarCentros==='function')alEntrarCentros().catch(()=>{});
 }
 
 function traduceAuthError(e,contexto){
