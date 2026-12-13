@@ -16,16 +16,46 @@ const API='https://eu.i.posthog.com';
 const MAX_CUERPO=1024*1024;
 const RUTAS_API=[/^e\/?$/,/^i\/v0\/e\/?$/,/^batch\/?$/,/^flags\/?$/,/^array\/phc_[A-Za-z0-9_]{10,80}\/config$/];
 const CABECERAS_QUE_PASAN=['content-type','content-encoding','accept','accept-encoding','user-agent','origin'];
+const CABECERAS_RESPUESTA=['access-control-allow-origin','access-control-allow-methods',
+  'access-control-allow-headers','access-control-allow-credentials','access-control-expose-headers',
+  'access-control-max-age','vary','content-encoding','retry-after'];
 
 export function rutaPermitida(ruta){return RUTAS_API.some(re=>re.test(ruta));}
 
 const vacia=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 
+async function leerCuerpo(request,signal){
+  if(!request.body)return undefined;
+  const lector=request.body.getReader(),partes=[];
+  let total=0;
+  const cancelar=()=>{void lector.cancel().catch(()=>{});};
+  signal.addEventListener('abort',cancelar,{once:true});
+  try{
+    for(;;){
+      signal.throwIfAborted();
+      const {done,value}=await lector.read();
+      signal.throwIfAborted();
+      if(done)break;
+      total+=value.byteLength;
+      if(total>MAX_CUERPO){cancelar();return null;}
+      partes.push(value);
+    }
+    const bytes=new Uint8Array(total);
+    let offset=0;
+    for(const parte of partes){bytes.set(parte,offset);offset+=parte.byteLength;}
+    return bytes;
+  }finally{
+    signal.removeEventListener('abort',cancelar);
+    lector.releaseLock();
+  }
+}
+
 export async function reenviarAnalitica(request,ruta,pedir=fetch){
   const metodo=request.method;
+  const signal=AbortSignal.timeout(10000);
   if(ruta==='lib.js'){
     if(metodo!=='GET')return vacia(405);
-    const r=await pedir(LIB,{cf:{cacheTtl:86400,cacheEverything:true}});
+    const r=await pedir(LIB,{redirect:'manual',signal,cf:{cacheTtl:86400,cacheEverything:true}});
     if(!r.ok)return vacia(502);
     return new Response(r.body,{status:200,headers:{
       'Content-Type':'application/javascript; charset=utf-8',
@@ -47,13 +77,20 @@ export async function reenviarAnalitica(request,ruta,pedir=fetch){
   for(const c of ['access-control-request-method','access-control-request-headers']){const v=request.headers.get(c);if(v)cabeceras.set(c,v);}
   let cuerpo;
   if(metodo==='POST'){
-    cuerpo=await request.arrayBuffer();
-    if(cuerpo.byteLength>MAX_CUERPO)return vacia(413);
+    cuerpo=await leerCuerpo(request,signal);
+    if(cuerpo===null)return vacia(413);
   }
-  const r=await pedir(destino.toString(),{method:metodo,headers:cabeceras,body:cuerpo,redirect:'manual'});
-  const salida=new Headers(r.headers);
-  salida.delete('set-cookie');
-  salida.set('Cache-Control','no-store');
+  const r=await pedir(destino.toString(),{method:metodo,headers:cabeceras,body:cuerpo,redirect:'manual',signal});
+  if(r.status>=300&&r.status<400){if(r.body)void r.body.cancel().catch(()=>{});return vacia(502);}
+  // Estas rutas viven en gradehub.cl. Solo /lib.js sirve código ejecutable.
+  const tipo=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+  const salida=new Headers({
+    'Cache-Control':'no-store',
+    'Content-Type':tipo==='application/json'?'application/json':'text/plain; charset=utf-8',
+    'Content-Security-Policy':"default-src 'none'; sandbox",
+    'X-Content-Type-Options':'nosniff',
+  });
+  for(const c of CABECERAS_RESPUESTA){const v=r.headers.get(c);if(v)salida.set(c,v);}
   return new Response(r.body,{status:r.status,headers:salida});
 }
 

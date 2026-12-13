@@ -76,7 +76,7 @@ console.log('\n=== login y signup: primero identify, después el evento ===');
 }
 
 console.log('\n=== El proxy /ds ===');
-const fn={URL,Headers,Response,console};
+const fn={URL,Headers,Response,AbortSignal,console};
 vm.createContext(fn);
 vm.runInContext(leer('functions/ds/[[ruta]].js').replace(/^export /gm,''),fn);
 const permitida=vm.runInContext('rutaPermitida',fn),reenviar=vm.runInContext('reenviarAnalitica',fn);
@@ -92,9 +92,30 @@ chk('la librería va fijada a una versión',/posthog-js@\d+\.\d+\.\d+\/dist\/arr
   chk('reenvía a la nube de la UE con la query',pedido&&pedido.url==='https://eu.i.posthog.com/e/?compression=gzip-js');
   const h=pedido.op.headers;
   chk('no reenvía cookies, IP ni sesión',!h.get('cookie')&&!h.get('cf-connecting-ip')&&!h.get('x-forwarded-for')&&!h.get('authorization'));
-  chk('no devuelve cookies de PostHog',!r.headers.get('set-cookie'));
+  chk('devuelve JSON de PostHog sin sus cookies',r.headers.get('content-type')==='application/json'&&!r.headers.get('set-cookie')&&await r.text()==='{}');
   const grande=new Request('https://gradehub.cl/ds/e/',{method:'POST',body:'x',headers:{'content-length':String(2*1024*1024)}});
   chk('rechaza cuerpos grandes',(await reenviar(grande,'e/',pedir)).status===413);
+  let cancelado=false,lecturas=0;
+  const cuerpo=new ReadableStream({pull(c){lecturas++;c.enqueue(new Uint8Array(600*1024));},cancel(){cancelado=true;}});
+  const sinLargo=new Request('https://gradehub.cl/ds/e/',{method:'POST',body:cuerpo,duplex:'half'});
+  pedido=null;
+  chk('corta la lectura sin Content-Length antes de llamar a PostHog',
+    (await reenviar(sinLargo,'e/',pedir)).status===413&&cancelado&&lecturas<=3&&pedido===null);
+  const html=await reenviar(new Request('https://gradehub.cl/ds/e/'),'e/',async()=>new Response('<p>Respuesta</p>',{headers:{
+    'content-type':'text/html',refresh:'0;url=/otra-ruta','access-control-allow-origin':'capacitor://localhost',vary:'Origin',
+  }}));
+  chk('entrega contenido ajeno como texto con protección contra interpretación y conserva CORS',
+    html.headers.get('content-type')==='text/plain; charset=utf-8'&&html.headers.get('x-content-type-options')==='nosniff'&&
+    html.headers.get('content-security-policy').includes('sandbox')&&!html.headers.has('refresh')&&
+    html.headers.get('access-control-allow-origin')==='capacitor://localhost'&&await html.text()==='<p>Respuesta</p>');
+  const redir=await reenviar(new Request('https://gradehub.cl/ds/e/'),'e/',async()=>Response.redirect('https://example.invalid'));
+  chk('las redirecciones de analítica no salen del proxy',redir.status===502&&!redir.headers.has('location'));
+  const preflight=await reenviar(new Request('https://gradehub.cl/ds/batch/',{method:'OPTIONS'}),'batch/',async()=>new Response(null,{status:204,headers:{
+    'access-control-allow-origin':'capacitor://localhost','access-control-allow-methods':'POST','access-control-allow-headers':'content-type',
+    'access-control-allow-credentials':'true',
+  }}));
+  chk('el preflight nativo conserva los permisos necesarios',preflight.status===204&&
+    preflight.headers.get('access-control-allow-methods')==='POST'&&preflight.headers.get('access-control-allow-credentials')==='true');
   chk('rechaza métodos raros',(await reenviar(new Request('https://gradehub.cl/ds/e/',{method:'DELETE'}),'e/',pedir)).status===405);
   chk('ruta desconocida: 404 sin pedir nada',(pedido=null,(await reenviar(new Request('https://gradehub.cl/ds/api/x'),'api/x',pedir)).status===404&&pedido===null));
   console.log('\n=== Registros con Google o Apple cuentan como signup ===');
