@@ -455,6 +455,8 @@ function activarTarjetasClases(raiz){
     }
     if(ventana&&!ventana.closed)ventana.location.href=link.href;
     else if(!(nativa&&abrirFuera(link.href))&&typeof window!=='undefined')window.location.assign(link.href);
+    // Al volver de escribirle, la hoja para compartir el avance ya está abierta.
+    if(typeof ofrecerCompartirTrasContacto==='function')setTimeout(()=>{ofrecerCompartirTrasContacto(link.dataset.contactar,link.dataset.sigla).catch(()=>{});},1200);
   }));
   raiz.querySelectorAll('[data-abrir]').forEach(boton=>boton.addEventListener('click',()=>{
     const tarjeta=boton.closest('.catalogo-clase-card'),mas=tarjeta&&tarjeta.querySelector('.catalogo-clase-mas');

@@ -240,6 +240,35 @@ async function revisarInvitacionProfesor(){
   finally{invitacionProfeAbierta=false;}
 }
 
+// Después de escribirle a un profesor desde su anuncio, la app ofrece una vez
+// la misma hoja de compartir (Plan Alumnos, 2026-12-13). El servidor solo da el
+// código si esta cuenta registró el contacto (profesor_alumnos_desde_anuncio.sql).
+// Una vez por anuncio, nunca a quien ya comparte con ese profesor, y nada
+// queda marcado: el ramo del anuncio solo va primero.
+const CLAVE_OFRECIDO_CONTACTO='gradehub_compartir_ofrecido';
+async function ofrecerCompartirTrasContacto(anuncioId,sigla){
+  if(!anuncioId||!supabaseClient||!currentUser||!S.onboardingDone)return false;
+  if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;
+  if(profePendiente())return false;
+  let vistos=[];
+  try{vistos=JSON.parse(localStorage.getItem(CLAVE_OFRECIDO_CONTACTO)||'[]');}catch(e){}
+  if(!Array.isArray(vistos))vistos=[];
+  if(vistos.includes(anuncioId))return false;
+  const uid=currentUser.id;
+  try{
+    const {data,error}=await supabaseClient.rpc('codigo_profesor_de_anuncio',{p_anuncio_id:anuncioId});
+    if(error||currentUser?.id!==uid)return false;
+    const codigo=codigoProfeValido(data);if(!codigo)return false;
+    const previo=await supabaseClient.rpc('mi_compartido_profesor',{p_codigo:codigo});
+    if(currentUser?.id!==uid)return false;
+    if(!previo.error&&Array.isArray(previo.data?.ramos)&&previo.data.ramos.length)return false;
+    try{localStorage.setItem(CLAVE_OFRECIDO_CONTACTO,JSON.stringify([...vistos,anuncioId].slice(-50)));}catch(e){}
+    guardarProfePendiente(codigo);guardarRamoProfePendiente(sigla);
+    track('panel_alumnos_oferta_contacto');
+    return await revisarInvitacionProfesor();
+  }catch(e){return false;}
+}
+
 function hojaInvitacionProfesorHTML(profe,ramos,nombre,compartido=null,pedido=null){
   const marcados=new Set(compartido?.ramos||[]);
   const siglaDe=r=>typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla;
