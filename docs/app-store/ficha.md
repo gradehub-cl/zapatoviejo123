@@ -69,7 +69,7 @@ GradeHub es gratis. Puede mostrar clases particulares de tus ramos, siempre marc
 GradeHub es un proyecto independiente, sin relación con ninguna universidad.
 ```
 
-(≈2.240 caracteres; holgura de sobra.)
+(≈2.380 caracteres; holgura de sobra.)
 
 ## Palabras clave (≤100, separadas por coma, sin espacios)
 

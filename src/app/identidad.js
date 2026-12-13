@@ -113,7 +113,10 @@ function applyTheme(){
   // claro la barra quedaba en el gris fijo del HTML aunque el fondo fuera otro.
   const sel='meta[name="theme-color"]';
   const metas=typeof document.querySelectorAll==='function'?document.querySelectorAll(sel):[document.querySelector(sel)];
-  metas.forEach(m=>{if(m)m.setAttribute('content',surf.bg);});
+  // La landing tiene su propio fondo, que sigue al sistema y no al modo forzado:
+  // mientras está a la vista mandan los valores fijos del HTML.
+  const enLanding=document.documentElement&&document.documentElement.classList&&document.documentElement.classList.contains('landing');
+  if(!enLanding)metas.forEach(m=>{if(m)m.setAttribute('content',surf.bg);});
 }
 // Si el sistema cambia de claro a oscuro, recalcular las superficies del tema
 if(window.matchMedia){
