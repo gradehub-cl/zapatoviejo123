@@ -1,10 +1,16 @@
 // Temas festivos: el admin prende uno en Administración → Usuarios y lo ven
 // todos (supabase/temas_festivos.sql). No guarda nada en gradehub_v1: S.acento
 // y S.fondo de cada usuario quedan intactos y vuelven solos al apagarlo.
-// Navidad ya tiene su botón en el panel, pero todavía no tiene diseño.
+// Navidad (Lucas, 13-12-2026) no cambia la paleta: una guirnalda bajo la barra
+// y frases propias. Se apaga sola fuera del 1-dic al 6-ene aunque quede prendida.
 let temaFestivo=null;
 // Copia de solo lectura para muestras: no activa el tema ni altera su paleta.
 let paletaTemaFestivo=()=>null;
+// Del 1 de diciembre al 6 de enero, en la hora del teléfono.
+function esTemporadaNavidad(fecha=new Date()){
+  const m=fecha.getMonth(),d=fecha.getDate();
+  return m===11||(m===0&&d<=6);
+}
 {
   const _applyTheme=applyTheme,_fraseInicio=fraseInicio;
   const PALETA={
@@ -16,7 +22,10 @@ let paletaTemaFestivo=()=>null;
   paletaTemaFestivo=(tema,oscuro=false)=>tema==='halloween'?{...PALETA[oscuro?'oscuro':'claro']}:null;
   applyTheme=function(){
     _applyTheme();
-    const halloween=temaFestivo==='halloween',dark=prefersDark();
+    const navidad=temaFestivo==='navidad'&&esTemporadaNavidad(),dark=prefersDark();
+    document.documentElement.classList.toggle('navidad',navidad);
+    document.documentElement.classList.toggle('navidad-oscuro',navidad&&dark);
+    const halloween=temaFestivo==='halloween';
     document.documentElement.classList.toggle('halloween',halloween);
     document.documentElement.classList.toggle('halloween-oscuro',halloween&&dark);
     if(!halloween)return;
@@ -42,10 +51,21 @@ let paletaTemaFestivo=()=>null;
     'Tus notas están de miedo',
     'Que la prueba pase susto',
   ];
+  const FRASES_NAVIDAD=[
+    'Feliz Navidad',
+    'Que la última nota sea regalo',
+    'Ya huele a pan de pascua',
+    'Que el Viejito Pascuero te traiga un 7',
+    'Semestre cerrado, Navidad tranquila',
+    'Ya casi, después vacaciones',
+    'Que el examen sea tu regalo',
+  ];
   fraseInicio=function(fecha=new Date()){
-    if(temaFestivo!=='halloween')return _fraseInicio(fecha);
+    const lista=temaFestivo==='halloween'?FRASES:temaFestivo==='navidad'&&esTemporadaNavidad(fecha)?FRASES_NAVIDAD:null;
+    if(!lista)return _fraseInicio(fecha);
+    if(lista===FRASES_NAVIDAD&&fecha.getMonth()===11&&(fecha.getDate()===24||fecha.getDate()===25))return 'Feliz Navidad';
     const dia=Math.floor(Date.UTC(fecha.getFullYear(),fecha.getMonth(),fecha.getDate())/86400000);
-    return FRASES[((dia%FRASES.length)+FRASES.length)%FRASES.length];
+    return lista[((dia%lista.length)+lista.length)%lista.length];
   };
 }
 // El último tema visto se recuerda en este navegador para no parpadear al
