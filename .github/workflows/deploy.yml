@@ -43,7 +43,7 @@ jobs:
       # un HTML nuevo puede pedir un JS viejo desde cache y dejar la app a
       # medias. Por eso cada sed va con `grep -q` antes: preferimos romper el
       # deploy a publicar una app que se congela en la versión instalada.
-      - name: Sellar cache y assets con el commit
+      - name: Sellar cache y versión con el commit
         run: |
           ASSET_VERSION="${GITHUB_SHA::7}"
           grep -q "'gradehub-dev'" sw.js || {
@@ -65,7 +65,13 @@ jobs:
             exit 1
           }
           sed -i "s/'gradehub-dev'/'gradehub-${GITHUB_SHA::7}'/" sw.js
-          sed -i "s/__ASSET_VERSION__/${ASSET_VERSION}/g" index.html sw.js calculadora.html
+          # Acá solo el commit: CACHE_NAME y <meta name="gh-version">. Los
+          # `archivo?v=__ASSET_VERSION__` se sellan con un resumen de cada
+          # archivo después de minificar (bin/sellar-assets.js), para que un
+          # deploy no cambie la URL de lo que no cambió.
+          perl -pi -e "s/(?<!\?v=)__ASSET_VERSION__/${ASSET_VERSION}/g" index.html
+          grep -q "name=\"gh-version\" content=\"${ASSET_VERSION}\"" index.html || {
+            echo "index.html no quedó con <meta name=\"gh-version\"> sellada"; exit 1; }
           grep -n 'CACHE_NAME' sw.js | head -1
 
       # Pages sube el directorio que se le pase, tal cual. Pasarle `.` publicaba
@@ -131,22 +137,6 @@ jobs:
           grep -q "gradehub-${GITHUB_SHA::7}" dist/sw.js || {
             echo "dist/sw.js no quedó sellado con el commit"; exit 1; }
 
-          # Cada asset que pide el HTML tiene que existir con exactamente la
-          # misma URL en el precache. Una URL sin SHA puede devolver código de
-          # un deploy anterior aunque la navegación ya haya traído HTML nuevo.
-          for asset in styles.css data.js engine.js app.js app-session.js marketplace.js render-main.js render-agenda.js icon.svg icon-192.png logo.svg; do
-            grep -Fq "\"${asset}?v=${ASSET_VERSION}\"" dist/index.html || {
-              echo "dist/index.html no selló ${asset}"; exit 1; }
-            grep -Fq "'/${asset}?v=${ASSET_VERSION}'" dist/sw.js || {
-              echo "dist/sw.js no precachea ${asset} sellado"; exit 1; }
-          done
-
-          # La calculadora carga engine.js sola, sin index.html: tiene que pedir
-          # el mismo engine.js sellado que el precache, o un engine viejo en
-          # cache dejaría la página sin la fórmula.
-          grep -Fq "\"/engine.js?v=${ASSET_VERSION}\"" dist/calculadora.html || {
-            echo "dist/calculadora.html no selló engine.js"; exit 1; }
-
           # Las páginas se siguen navegando network-first y el fallback offline
           # busca /index.html sin versión. Versionarlas rompería ese camino.
           for page in / /index.html /preguntas.html /privacidad.html /calculadora.html; do
@@ -165,6 +155,12 @@ jobs:
       - name: Minificar lo publicado
         run: node bin/minificar-dist.js dist
 
+      # Después de minificar: el resumen es de los bytes que baja el teléfono.
+      # El script falla si queda un marcador, si falta un archivo o si el HTML
+      # pide una URL que el precache de sw.js no tiene.
+      - name: Sellar assets por contenido
+        run: node bin/sellar-assets.js dist
+
       # main es la rama de producción del proyecto en Pages; cualquier otra
       # queda como vista previa en <rama>.gradehub.pages.dev.
       - name: Publicar en Cloudflare Pages
@@ -173,3 +169,23 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           RAMA: ${{ github.ref_name }}
+
+      # El service worker guarda un asset solo si sus bytes calzan con el
+      # resumen de su URL. Si Cloudflare llegara a servir bytes distintos de
+      # los de dist/ (una transformación nueva, un caché intermedio), nada
+      # sellado quedaría guardado y la app dejaría de abrir sin red, en
+      # silencio. Esto lo deja en rojo para que alguien lo vea.
+      - name: Comprobar que lo publicado calza con su sello
+        if: github.ref_name == 'main'
+        run: |
+          for f in app.js styles.css icon-192.png; do
+            esperado="$(sha256sum "dist/$f" | cut -c1-10)"
+            ok=0
+            for intento in 1 2 3 4 5 6; do
+              servido="$(curl -fsS --compressed "https://gradehub.cl/$f?v=$esperado" | sha256sum | cut -c1-10)" || servido=""
+              [ "$servido" = "$esperado" ] && { ok=1; break; }
+              sleep 10
+            done
+            [ "$ok" = 1 ] || { echo "gradehub.cl sirve $f con otro contenido ($servido, se esperaba $esperado)"; exit 1; }
+            echo "$f calza ($esperado)"
+          done

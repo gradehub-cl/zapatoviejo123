@@ -40,6 +40,10 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
 - No toques `CACHE_NAME` a mano (lo sella el deploy). El SW solo recarga cuando
   es seguro (sin campo con foco ni cambios pendientes): conserva esa regla.
 - Todo lo que la app necesita para abrir sin red debe estar en el precache.
+- Los `archivo?v=__ASSET_VERSION__` los sella el deploy con un resumen del
+  contenido de cada archivo (`bin/sellar-assets.js`): un deploy solo hace bajar
+  lo que cambió. Un asset nuevo en el HTML va con ese marcador y en el `SHELL`
+  de `sw.js`; uno que se pide desde JS usa `<meta name="gh-version">`.
 - En iOS no hay Background Sync ni Periodic Sync: la sync es oportunista (al
   abrir, en `online`, en `visibilitychange`). No diseñes nada que dependa de
   sincronizar en segundo plano.

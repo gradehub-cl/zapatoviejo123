@@ -39,6 +39,8 @@ const MAX_ERRORES_POR_VISITA=5;
 const _erroresEnviados=new Set();
 function versionDeLaApp(){
   try{
+    const meta=(document.querySelector('meta[name="gh-version"]')||{}).content||'';
+    if(/^[\w-]{1,20}$/.test(meta)&&meta!=='__ASSET_VERSION__')return meta;
     const src=(document.querySelector('script[src*="app-session.js?v="]')||{}).src||'';
     const v=(src.match(/[?&]v=([\w-]{1,20})/)||[])[1];
     return v&&v!=='__ASSET_VERSION__'?v:'dev';

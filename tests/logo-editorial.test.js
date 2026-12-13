@@ -36,7 +36,9 @@ check('el HTML y el precache piden exactamente la misma versión del icono',()=>
   assert.match(html,/href="icon\.svg\?v=__ASSET_VERSION__"/);
   assert.match(sw,/'\/icon\.svg\?v=__ASSET_VERSION__'/);
   assert.match(sw,/'\/logo\.svg\?v=__ASSET_VERSION__'/);
-  assert.match(deploy,/for asset in [^\n]* icon\.svg/);
+  // El deploy los sella por contenido y comprueba que el HTML y el precache
+  // pidan la misma URL (bin/sellar-assets.js, tests/sellar-assets.test.js).
+  assert.match(deploy,/node bin\/sellar-assets\.js dist/);
 });
 check('el fondo de la marca respeta el tema de la app, no solo el sistema',()=>{
   assert.equal((html.match(/class="ob-icon ob-icon-logo ob-icon-brand"/g)||[]).length,2);

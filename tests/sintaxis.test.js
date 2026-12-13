@@ -22,8 +22,8 @@ if (abre !== cierra) {
 const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
 // HTML nuevo + JS viejo deja la app a medio cargar: el HTML pide funciones que
 // todavía no existen. El deploy sella estos once assets —la app, el logo y los
-// iconos— con el mismo SHA que CACHE_NAME para que una cache vieja no pueda
-// responder una URL nueva.
+// iconos— con un resumen de su contenido, igual en el HTML y en el precache,
+// para que una cache vieja no pueda responder una URL nueva.
 const assetsVersionados = ['styles.css', 'data.js', 'engine.js', 'app.js', 'app-session.js', 'marketplace.js', 'render-main.js', 'render-agenda.js', 'icon.svg', 'icon-192.png', 'logo.svg'];
 assetsVersionados.forEach(asset => {
   if (!html.includes(asset + '?v=__ASSET_VERSION__')) {
@@ -118,18 +118,23 @@ if (!/grep -q "'gradehub-dev'" sw\.js/.test(deployYml)) {
 }
 
 // El sellado de assets ata el HTML que llegó de red al mismo conjunto que el
-// precache. Probar solo que existe un sed no basta: un patrón que no calza deja
-// las URLs viejas vivas sin que el deploy falle.
+// precache. Desde la caché por contenido (informe web, mejora 16), el commit
+// solo va en CACHE_NAME y <meta name="gh-version">; cada `archivo?v=` lleva un
+// resumen de su contenido, sellado en dist/ después de minificar. Probar solo
+// que existe el paso no basta: el script mismo falla si queda un marcador o si
+// el HTML pide una URL que el precache no tiene (tests/sellar-assets.test.js).
 if (!/grep -q '__ASSET_VERSION__' index\.html/.test(deployYml) ||
     !/grep -q '__ASSET_VERSION__' sw\.js/.test(deployYml) ||
-    !/sed -i "s\/__ASSET_VERSION__\/\$\{ASSET_VERSION\}\/g" index\.html sw\.js/.test(deployYml)) {
-  console.error('deploy.yml debe comprobar y sellar los marcadores de assets en index.html y sw.js');
+    !/perl -pi -e "s\/\(\?<!\\\?v=\)__ASSET_VERSION__\/\$\{ASSET_VERSION\}\/g" index\.html/.test(deployYml) ||
+    !/name="gh-version" content="__ASSET_VERSION__"/.test(html)) {
+  console.error('deploy.yml debe sellar con el commit la meta gh-version, sin tocar los ?v= de los assets');
   process.exit(1);
 }
-if (!/for asset in styles\.css data\.js engine\.js app\.js app-session\.js marketplace\.js render-main\.js render-agenda\.js icon\.svg icon-192\.png logo\.svg; do/.test(deployYml) ||
-    !/dist\/index\.html no selló/.test(deployYml) ||
-    !/dist\/sw\.js no precachea/.test(deployYml)) {
-  console.error('deploy.yml debe comprobar en dist cada asset sellado, no solo ejecutar el sed');
+const iMin = deployYml.indexOf('node bin/minificar-dist.js dist');
+const iSello = deployYml.indexOf('node bin/sellar-assets.js dist');
+const iPub = deployYml.indexOf('wrangler pages deploy dist');
+if (iMin < 0 || iSello < iMin || iPub < iSello) {
+  console.error('deploy.yml debe sellar los assets por contenido después de minificar y antes de publicar');
   process.exit(1);
 }
 const shaDePrueba = 'bb48503';

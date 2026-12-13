@@ -20,7 +20,10 @@ mismo y el sitio se rompe de nuevo sin que nadie entienda por qué.
 
 **El `CACHE_NAME` de `sw.js` ya no se toca.** Lo sella el deploy con el SHA del
 commit; en el repo dice `gradehub-dev` y así se queda. Si tu PR cambia `sw.js`
-solo para subir un número, sácalo del diff.
+solo para subir un número, sácalo del diff. Los `?v=` de los assets no llevan
+el commit sino un resumen del contenido de cada archivo, sellado en `dist/`
+después de minificar: un archivo que no cambió conserva su URL y el service
+worker reutiliza la copia que ya tenía.
 
 Era un contador de una línea que todas las ramas querían escribir a la vez:
 seis conflictos, uno publicó un service worker con marcadores de conflicto
