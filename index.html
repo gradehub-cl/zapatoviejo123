@@ -688,7 +688,7 @@ async function enVivo(){
   const TEN=typeof TENANTS!=='undefined'?TENANTS:(window.__LP_US||{});
   const enU=u=>{const t=TEN[u]||{};return t.conArticulo||t.art||('la '+(t.short||t.s||String(u||'').toUpperCase()));};
   const muro=document.getElementById('lp-muro'),linea=document.getElementById('lp-plinea'),phora=document.getElementById('lp-phora');
-  const vistos={},cola=[],hechos=[];let corriendo=false;
+  const vistos={},cola=[],hechos=[],previo={};let corriendo=false;
   const tiempo=x=>Math.min(Date.now(),Date.parse(x)||Date.now());
   /* Cada ramo de la foto puede traer tres cosas reales: notas anotadas en la
      última hora, quienes lo pasaron y quienes se lo echaron por pocas décimas. */
@@ -699,12 +699,18 @@ async function enVivo(){
       if(m.pasaron>0)out.push({...base,k:'paso',n:+m.pasaron,t:tiempo(m.ultimo_cierre)});
       const dec={};(Array.isArray(m.por_decimas)?m.por_decimas:[]).forEach(d=>{if(d>=1&&d<=5)dec[d]=(dec[d]||0)+1;});
       Object.keys(dec).forEach(d=>out.push({...base,k:'echo',d:+d,n:dec[d],t:tiempo(m.ultimo_cierre)}));});
-    out.forEach(e=>{e.id=e.k+'|'+e.u+'|'+e.sigla+'|'+(e.d||'');});return out.sort((a,b)=>a.t-b.t);};
+    /* Una entrada por persona («Alguien en la UC pasó X»), nunca «N estudiantes»:
+       de cada grupo salen solo los que no estaban en la foto anterior (o uno si
+       el grupo es el mismo pero con un evento más nuevo), hasta 4 por grupo. */
+    const sueltos=[];out.forEach(e=>{const id=e.k+'|'+e.u+'|'+e.sigla+'|'+(e.d||''),antes=previo[id];
+      let n=antes?(e.t>antes.t?Math.max(1,e.n-antes.n):0):e.n;previo[id]={n:e.n,t:Math.max(e.t,antes?antes.t:0)};
+      const total=n;n=Math.min(4,n);for(let i=0;i<n;i++)sueltos.push({...e,n:1,pn:i?0:total,id:id+'#'+e.t+'.'+i,t:e.t-i*45e3});});
+    return sueltos.sort((a,b)=>a.t-b.t);};
   const hace=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'ahora':m<2?'hace 1 min':m<60?'hace '+m+' min':m<120?'hace 1 hora':'hace '+Math.floor(m/60)+' horas';};
   const texto=e=>{const U=enU(e.u),R=e.r,p=e.p;
-    if(e.k==='paso')return ['✓',e.n>1?e.n+' estudiantes de '+U+' pasaron '+R:'Alguien en '+U+' pasó '+R,'lp-verde',''];
-    if(e.k==='echo')return ['−'+coma(e.d/10),(e.n>1?e.n+' estudiantes de '+U+' se echaron ':'Alguien en '+U+' se echó ')+R+' por '+e.d+(e.d>1?' décimas':' décima'),'lp-rojo',''];
-    return [coma(p),e.n>1?e.n+' estudiantes de '+U+' anotaron notas en '+R:'Alguien en '+U+' anotó una nota en '+R,p<4?'lp-rojo':p<4.5?'lp-medio':'lp-verde',' · promedio del curso '+coma(p)];};
+    if(e.k==='paso')return ['✓','Alguien en '+U+' pasó '+R,'lp-verde',''];
+    if(e.k==='echo')return ['−'+coma(e.d/10),'Alguien en '+U+' se echó '+R+' por '+e.d+(e.d>1?' décimas':' décima'),'lp-rojo',''];
+    return [coma(p),'Alguien en '+U+' anotó una nota en '+R,p<4?'lp-rojo':p<4.5?'lp-medio':'lp-verde',' · promedio del curso '+coma(p)];};
   /* Reloj: los «hace X min», la línea de la última hora y su total se
      recalculan cada 15 s, así el muro envejece como un feed de verdad. */
   const reloj=()=>{const ahora=Date.now();
@@ -714,8 +720,8 @@ async function enVivo(){
       if(m>60){p.remove();return;}p.style.setProperty('--x',(1-m/60).toFixed(4));n+=+p.dataset.n;});
     phora.textContent=n?n.toLocaleString('es-CL'):'—';};
   /* Pulso de la última hora: cada nota real en su hora real. */
-  const pulso=e=>{if(e.k!=='nota'||(Date.now()-e.t)/6e4>60)return;const [,,cl]=texto(e),p=document.createElement('i');p.className=cl;p.dataset.t=e.t;p.dataset.n=e.n;
-    p.style.setProperty('--r',Math.min(1,.45+e.n*.1).toFixed(2));linea.appendChild(p);};
+  const pulso=e=>{if(e.k!=='nota'||!e.pn||(Date.now()-e.t)/6e4>60)return;const [,,cl]=texto(e),p=document.createElement('i');p.className=cl;p.dataset.t=e.t;p.dataset.n=e.pn;
+    p.style.setProperty('--r',Math.min(1,.45+e.pn*.1).toFixed(2));linea.appendChild(p);};
   /* Al muro entra con la hora en que aparece: son eventos reales de la última
      foto (cada 10 min), repartidos en el tiempo como los contadores, para que
      se vea pasar. Lo que ya se mostró no se repite. */
@@ -730,7 +736,13 @@ async function enVivo(){
   /* Intercala universidades y tipos: el siguiente es el más antiguo que no
      repite la U ni el tipo del último que salió, si hay alguno. */
   let ultimo=null;
-  const siguiente=()=>{if(!cola.length)return null;let i=cola.findIndex(e=>!ultimo||(e.u!==ultimo.u&&e.k!==ultimo.k));
+  const recientesR=[];
+  const siguiente=()=>{if(!cola.length)return null;
+    /* Primero, uno de un ramo que no salió en las últimas 3 entradas. */
+    let i=cola.findIndex(e=>!recientesR.includes(e.u+e.sigla)&&(!ultimo||e.u!==ultimo.u||e.k!==ultimo.k));
+    if(i<0)i=cola.findIndex(e=>!recientesR.includes(e.u+e.sigla));
+    if(i>=0){const e=cola.splice(i,1)[0];recientesR.push(e.u+e.sigla);if(recientesR.length>3)recientesR.shift();return e;}
+    i=cola.findIndex(e=>!ultimo||(e.u!==ultimo.u&&e.k!==ultimo.k));
     if(i<0)i=cola.findIndex(e=>!ultimo||e.u!==ultimo.u||e.k!==ultimo.k);if(i<0)i=0;return cola.splice(i,1)[0];};
   /* Lo de una foto se reparte hasta la siguiente: rápido mientras hay harto,
      más espaciado cuando queda poco. */
@@ -826,6 +838,7 @@ lp.querySelectorAll('[data-lp-u]').forEach(b=>b.addEventListener('click',()=>{
 /* ¿Otra U? Busca en la misma lista que el onboarding (TENANTS de data.js),
    sin las que están ocultas. Las 5 grandes ya están como botones. */
 const uq=document.getElementById('lp-uq'),ures=document.getElementById('lp-ures');
+const U_SIN_COLOR='#5b6475';
 const GRANDES=new Set(['uc','fen','uai','uandes','udd']);
 let listaU=null;
 function unis(){if(listaU)return listaU;
@@ -837,18 +850,20 @@ function unis(){if(listaU)return listaU;
 function elegirOtra(u,b){
   lp.querySelectorAll('[data-lp-u],[data-lp-uo]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
   tuuTit.textContent='Hecho para '+(u.art||u.n);
-  mono.textContent=u.m;mono.style.setProperty('--u',u.c||'var(--lp-a1)');mono.style.setProperty('--u-t',u.ct||'#fff');
+  mono.textContent=u.m;mono.style.setProperty('--u',u.c||U_SIN_COLOR);mono.style.setProperty('--u-t',u.c?(u.ct||'#fff'):'#fff');
   mono.classList.remove('lp-pop');void mono.offsetWidth;mono.classList.add('lp-pop');
   const h=u.b?['Tus promedios y la nota que necesitas para aprobar','Las ponderaciones de cada ramo, a tu manera','Las que comparten tus compañeros, para no partir de cero']
     :['Las mallas de sus carreras','Tus promedios y la nota que necesitas para aprobar','Las ponderaciones que comparten tus compañeros'];
   hechos.innerHTML=h.map(x=>'<li>'+x+'</li>').join('');
+  /* Sin color propio vuelve al tinte de partida: si no, queda el de la U anterior. */
   if(u.c){lp.style.setProperty('--lp-a1',u.c);lp.style.setProperty('--lp-a2','#2dd4bf');}
+  else{lp.style.removeProperty('--lp-a1');lp.style.removeProperty('--lp-a2');}
   try{if(typeof track==='function')track('landing_u',{u:u.id});}catch(e){}
 }
 if(uq&&ures){uq.addEventListener('input',()=>{const q=sinTilde(uq.value).trim();
   if(q.length<2){ures.innerHTML='';return;}
   const r=unis().filter(u=>u.q.includes(q)).sort((a,b)=>(a.q.indexOf(q)-b.q.indexOf(q))).slice(0,6);
-  ures.innerHTML=r.length?r.map((u,i)=>'<button type="button" class="lp-u" data-lp-uo="'+i+'" aria-pressed="false" style="--u:'+(u.c||'var(--lp-a1)')+';--u-t:'+(u.ct||'#fff')+'"><i>'+escH(u.m)+'</i>'+escH(u.n)+'</button>').join('')
+  ures.innerHTML=r.length?r.map((u,i)=>'<button type="button" class="lp-u" data-lp-uo="'+i+'" aria-pressed="false" style="--u:'+(u.c||U_SIN_COLOR)+';--u-t:'+(u.c?(u.ct||'#fff'):'#fff')+'"><i>'+escH(u.m)+'</i>'+escH(u.n)+'</button>').join('')
     :'<p class="lp-uvacio">No la encontramos, pero igual puedes usar GradeHub y armar tus ramos.</p>';
   ures.querySelectorAll('[data-lp-uo]').forEach(b=>b.addEventListener('click',()=>elegirOtra(r[+b.dataset.lpUo],b)));});}
 
