@@ -64,6 +64,34 @@ const CALIFICACIONES_CONCEPTUALES_POR_TENANT={
   udp:{AD:7.0,AP:5.0,RP:3.0},
 };
 
+// ─── CÓMO SE LLAMAN LAS EVALUACIONES EN CADA UNIVERSIDAD ─────────────────────
+// Atajos del campo de nombre al armar ponderaciones (sugerenciasEvaluacion) y
+// el ejemplo del placeholder. Solo palabras que salen de documentos de esa
+// universidad: un nombre ajeno («Solemne» en la UC, «Interrogación» fuera de
+// ella) es la señal más rápida de que la app no es para ti. Las comunes
+// (Laboratorio, Informe, Examen…) las agrega la función. FEN, UC, UAI y UAndes
+// siguen en editor-pauta.js; acá van las que se suman.
+const VOCABULARIO_EVALUACION_POR_TENANT={
+  // Los programas oficiales UDD cargados en udd-pautas.js dicen «Certamen» 37
+  // veces y ninguna «Solemne» ni «Prueba»; también «Controles de lectura»,
+  // «Trabajo grupal», «Ejercicios de aplicación», «Análisis de caso», «Bitácora».
+  udd:{ejemplo:'Certamen',nombres:['Certamen 1','Certamen 2','Certamen 3','Control de lectura','Trabajo grupal','Ejercicios de aplicación','Análisis de caso','Bitácora']},
+  // Syllabus CIT-1100 Programación 2026 (Facultad de Ingeniería y Ciencias UDP):
+  // «Solemne 1», «Solemne 2», «Controles», «Laboratorios» y «Examen final».
+  udp:{ejemplo:'Solemne',nombres:['Solemne 1','Solemne 2','Solemne 3','Control 1','Control 2','Control 3']},
+  // Programa MAT022 (Departamento de Matemática USM): tres certámenes, seis
+  // controles y un «Certamen Global» que hace de examen (escala 0 a 100).
+  usm:{ejemplo:'Certamen',nombres:['Certamen 1','Certamen 2','Certamen 3','Certamen Global','Control 1','Control 2','Control 3']},
+  // Programa 3703 de la FAE USACH: «PEP» (prueba escrita parcial) y nota de
+  // ayudantía. Sistema de evaluación del Depto. de Física: «controles, pruebas
+  // parciales programadas, exámenes», y «Examen de Suficiencia» si se reprueba
+  // el examen.
+  usach:{ejemplo:'PEP',nombres:['PEP 1','PEP 2','PEP 3','Prueba parcial','Control 1','Control 2','Control 3','Ayudantía','Examen de suficiencia']},
+  // Programas UACh cargados en uach-pautas.js: «Prueba», «Control parcial»,
+  // «Control de lectura», «Evaluación parcial».
+  uach:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Control parcial','Control de lectura','Evaluación parcial']},
+};
+
 // ─── GLIFOS DE UNIVERSIDAD ───────────────────────────────────────────────────
 // Marcas de línea, sin texto, en el mismo lenguaje de trazo que el resto de los
 // íconos de la app. Cada escudo se reduce a su elemento dominante: a 26px un
@@ -153,7 +181,14 @@ const UNIVERSIDADES_CHILE=[
 // verifica tests/universidades-colores.test.js). Revisado el 2026-12-08:
 //   usach: sin entrada; su manual 2024 no deja claro cuál es el principal y el
 //          naranjo Pantone 716 no da 4,5:1 con blanco.
-//   ucn: el manual da solo Pantone 652/471 sin HEX; ufro: RGB y HEX no calzan.
+//   ucn: el manual da solo Pantone 652/471 sin HEX.
+// Revisado el 2026-12-13: entran ufro (su manual de agosto 2026 ya trae RGB y
+// HEX que calzan), ubio, uautonoma, uah y uft. Siguen fuera:
+//   usach: el manual 2024 2S lista 7 colores sin decir cuál es el principal.
+//   umayor: el HEX del manual (#FEDA3F) no calza con su RGB (255,194,13).
+//   unap: solo Pantone 307 C, sin RGB ni HEX.
+// Un valor es el fondo con sigla blanca, o [fondo, sigla] cuando el blanco no
+// llega a 4,5:1 y el manual da otro color para el texto.
 const COLORES_UNIVERSIDAD={
   // usm.cl/wp-content/uploads/2023/11/Manual-de-Normas-USM.pdf, p. 8: DS 224-2
   usm:'#004B85',
@@ -169,11 +204,27 @@ const COLORES_UNIVERSIDAD={
   uach:'#C20430',
   // ucentral.cl Brandbook-UCENTRAL-2026.pdf, p. 23: «Azul clásico», Pantone 2154 C
   ucen:'#004680',
+  // ufro.cl Manual-Normas-Graficas-Version-Agosto-2026.pdf, p. 22: «azul
+  // institucional», Pantone 541 C, RGB 0 80 146
+  ufro:'#005092',
+  // dgce.ubiobio.cl Manual_de_Normas_Graficas_UBB2025.pdf, p. 24: Pantone 293;
+  // p. 15: «se privilegiará el uso del azul, el gris y los espacios en blanco»
+  ubio:'#014898',
+  // uautonoma.cl Manual de imagen de marca (ene 2025), p. 20: Rojo 485 C
+  uautonoma:'#DA291C',
+  // uahurtado.cl Kit-Digital-Manual-Marca-general_V.1.pdf, p. 17: el color
+  // oficial es el negro (Process Black); el naranjo es de admisión y facultades
+  uah:'#000000',
+  // finis.cl normativa-de-uso-imagen-institucional.pdf, «Paleta cromática
+  // institucional»: cian principal (#0099BB); con blanco da 3,3:1, así que la
+  // sigla va en el negro de la misma paleta (6,3:1)
+  uft:['#0099BB','#000000'],
 };
 for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_CHILE){
   const name=nombreCompleto.replace(/^Universidad /,'U. ');
-  const fondo=COLORES_UNIVERSIDAD[id];
-  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true,...(fondo?{colores:{fondo,texto:'#FFFFFF'}}:{})};
+  const color=COLORES_UNIVERSIDAD[id];
+  const [fondo,texto='#FFFFFF']=Array.isArray(color)?color:[color];
+  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true,...(fondo?{colores:{fondo,texto}}:{})};
 }
 
 // Institutos profesionales y CFT con más matrícula (Mineduc, mismo directorio).

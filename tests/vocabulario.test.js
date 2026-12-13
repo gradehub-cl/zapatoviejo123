@@ -140,19 +140,36 @@ chk('a la UAndes no se le ofrece Solemne ni Interrogación', !sugUA.some(s => SO
 chk('le ofrece Prueba, Examen y Control de lectura', ['Prueba 1', 'Examen', 'Control de lectura'].every(n => sugUA.includes(n)));
 chk('su ejemplo del editor también dice Prueba', llamar('ejemploEvaluacion','uandes')==='Prueba');
 
+console.log('\n=== Cada universidad con documentos propios recibe sus palabras ===');
+// Salen de programas y syllabus de cada una (VOCABULARIO_EVALUACION_POR_TENANT).
+const esperadas = { udd: ['Certamen 1', 'Control de lectura'], udp: ['Solemne 1', 'Control 1'], usm: ['Certamen 1', 'Certamen Global'], usach: ['PEP 1', 'Prueba parcial'], uach: ['Prueba 1', 'Control parcial'] };
+const ejemplos = { udd: 'Certamen', udp: 'Solemne', usm: 'Certamen', usach: 'PEP', uach: 'Prueba' };
+for (const [t, nombres] of Object.entries(esperadas)) {
+  const sug = llamar('sugerenciasEvaluacion', t);
+  chk(`${t} ofrece ${nombres.join(' y ')}`, nombres.every(n => sug.includes(n)));
+  chk(`${t} no recibe Interrogación (UC) ni Casos y ensayos (FEN)`, !sug.some(n => SOLO_UC.test(n) || SOLO_FEN.test(n)));
+  chk(`${t} conserva Examen y sin repetidos`, sug.includes('Examen') && new Set(sug).size === sug.length);
+  chk(`${t}: el ejemplo del editor dice ${ejemplos[t]}`, llamar('ejemploEvaluacion', t) === ejemplos[t]);
+}
+// La UDD no dice «Solemne» ni «Prueba» en ninguno de sus programas cargados.
+chk('la UDD no recibe Solemne', !llamar('sugerenciasEvaluacion', 'udd').some(n => SOLEMNE.test(n)));
+// Ninguna entrada nueva pisa a las que ya tienen vocabulario en el editor.
+chk('el dato no redefine FEN, UC, UAI ni UAndes',
+  ['fen', 'uc', 'uai', 'uandes'].every(t => !Object.prototype.hasOwnProperty.call(val('VOCABULARIO_EVALUACION_POR_TENANT'), t)));
+
 console.log('\n=== Una universidad que no conocemos no hereda el idioma de otra ===');
 // El default de sugerenciasEvaluacion era la lista de FEN, así que a cualquier
 // universidad nueva le habrían aparecido "Solemne 1, Solemne 2". Con dos
 // tenants visibles no se notaba; al agregar el tercero, sí — y es la señal más
 // rápida de que la app no es para ti.
-const neutro = llamar('sugerenciasEvaluacion', 'usach');
+const neutro = llamar('sugerenciasEvaluacion', 'umayor');
 chk('no le ofrece el vocabulario de FEN', !neutro.some(s => /solemne/i.test(s)));
 chk('ni el de la UC', !neutro.some(s => /interrogaci/i.test(s)));
 chk('pero sí le ofrece algo utilizable', neutro.length > 3);
-chk('su ejemplo tampoco hereda Solemne', llamar('ejemploEvaluacion','usach')==='Prueba');
+chk('su ejemplo tampoco hereda Solemne', llamar('ejemploEvaluacion','umayor')==='Prueba');
 // mallaFor devolvía la malla de la FEN por defecto: un estudiante de otra
 // universidad habría visto los ramos de Economía y Negocios de la Chile.
-chk('tampoco hereda la malla de FEN', Object.keys(llamar('mallaFor', 'usach')).length === 0);
+chk('tampoco hereda la malla de FEN', Object.keys(llamar('mallaFor', 'umayor')).length === 0);
 chk('y las dos que sí tenemos siguen intactas',
   Object.keys(llamar('mallaFor', 'fen')).length > 0 && Object.keys(llamar('mallaFor', 'uc')).length > 0);
 
