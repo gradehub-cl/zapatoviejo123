@@ -65,6 +65,7 @@ function mallasExtraDe(tenant){
   if(tenant==='uach'&&typeof MALLAS_UACH_EXTRA!=='undefined')return MALLAS_UACH_EXTRA;
   if(tenant==='udp'&&typeof MALLAS_UDP_EXTRA!=='undefined')return MALLAS_UDP_EXTRA;
   if(tenant==='unab'&&typeof MALLAS_UNAB_EXTRA!=='undefined')return MALLAS_UNAB_EXTRA;
+  if(tenant==='usach'&&typeof MALLAS_USACH_EXTRA!=='undefined')return MALLAS_USACH_EXTRA;
   return null;
 }
 // Siglas por malla, para universidades cuyos planes comparten nombres con
@@ -78,7 +79,7 @@ function siglasExtraDe(tenant){
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js'};
 
 // Los planes UCH- tienen su propia identidad aunque compartan tenant con FEN.
 function usaMallaUchile(tenant,carrera){
