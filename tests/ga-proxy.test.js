@@ -62,6 +62,10 @@ chk('en la app nativa usa la dirección completa',/baseGA = \(window\.Capacitor[
   chk('limpia URL en cada evento del lote y conserva el contenido del evento',
     evento1.get('dl')==='https://gradehub.cl/'&&evento1.get('en')==='vista'&&
     evento2.get('ep.page_referrer')==='capacitor://localhost/entrada'&&evento2.get('en')==='entrada');
+  const campana=new URLSearchParams({dl:'https://gradehub.cl/?utm_source=instagram&utm_campaign=viral&amigo=cuenta-sintetica&code=valor-ficticio'});
+  r=await reenviar(new Request(urlGA+'&'+campana),'g/collect',pedir);
+  chk('conserva los parámetros de campaña y descarta el resto',r.status===204&&
+    new URL(pedido.url).searchParams.get('dl')==='https://gradehub.cl/?utm_source=instagram&utm_campaign=viral');
   pedido=null;
   r=await reenviar(new Request('https://gradehub.cl/ga/x'),'x',pedir);
   chk('ninguna otra ruta',r.status===404);

@@ -18,6 +18,7 @@ const COLLECT='https://region1.google-analytics.com/g/collect';
 const MAX_CUERPO=64*1024;
 const PLAZO_MS=8000;
 const CABECERAS_QUE_PASAN=['content-type','user-agent','accept-language'];
+const PARAMETROS_CAMPANA=/^(utm_(source|medium|campaign|term|content|id)|gclid|gbraid|wbraid|fbclid|ttclid|igshid)$/;
 const CAMPOS_URL=new Set(['dl','dr','page_location','page_referrer','ep.page_location','ep.page_referrer']);
 
 const vacia=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
@@ -27,7 +28,13 @@ function urlSinDatosPrivados(valor){
     const url=new URL(valor);
     if(!['http:','https:'].includes(url.protocol)&&!(url.protocol==='capacitor:'&&url.host==='localhost'))return '';
     const ruta=url.pathname.replace(/^\/(cal|mcp)\/.*$/,'/$1');
-    return url.protocol+'//'+url.host+ruta;
+    // Solo sobreviven los parámetros de campaña: sin ellos GA no sabe que
+    // alguien llegó desde Instagram o TikTok. Todo lo demás (code, amigo,
+    // tokens) se descarta.
+    const campana=new URLSearchParams();
+    for(const [k,v] of url.searchParams)if(PARAMETROS_CAMPANA.test(k))campana.append(k,v.slice(0,200));
+    const resto=campana.toString();
+    return url.protocol+'//'+url.host+ruta+(resto?'?'+resto:'');
   }catch{return '';}
 }
 
