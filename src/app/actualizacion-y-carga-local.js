@@ -6,8 +6,8 @@
 // está abierta conserva el JS viejo aunque eso pase.
 //
 // Un relevo del SW no implica que la página esté vieja: al abrir online el
-// HTML y sus scripts ya pueden traer la versión nueva. Se compara el ?v= del
-// script que está ejecutándose con la versión del SW que acaba de activarse.
+// HTML y sus scripts ya pueden traer la versión nueva. Se compara el commit de
+// la página (<meta name="gh-version">) con el del SW que acaba de activarse.
 //
 // Se actualiza sola, sin botón (Lucas, 2026-11-17: con tantos deploys el
 // aviso «Actualizar» molestaba). Nunca a mitad de algo: solo recarga cuando
@@ -18,6 +18,13 @@
 // Si no es seguro, espera a la próxima ocasión; la versión vieja sigue
 // funcionando mientras tanto.
 let actualizacionPendiente=false,interactuoActualizacion=false;
+// SHA del commit publicado, o null en local / HTML de antes de la meta.
+function versionCommitPagina(){
+  try{
+    const v=(document.querySelector('meta[name="gh-version"]')||{}).content||'';
+    return /^[a-f0-9]{7}$/.test(v)?v:null;
+  }catch(e){return null;}
+}
 const cargaActualizacion=Date.now();
 function recargaSeguraActualizacion(){
   try{if(typeof cambiosSinGuardarNav==='function'&&cambiosSinGuardarNav())return false;}catch(e){}
@@ -42,10 +49,12 @@ function marcarActualizacion(){
 if('serviceWorker' in navigator){
   for(const tipo of ['pointerdown','keydown'])
     window.addEventListener(tipo,()=>{interactuoActualizacion=true;},{capture:true,passive:true});
-  // El deploy sella este ?v= y el cache del SW con el mismo SHA. Se captura
-  // mientras se ejecuta app.js: después currentScript deja de apuntar a él.
+  // El deploy sella <meta name="gh-version"> y el cache del SW con el mismo
+  // SHA del commit (los ?v= llevan un resumen de cada archivo, que no cambia
+  // si el archivo no cambió). HTML viejo sin la meta: el ?v= de app.js, que
+  // entonces era el SHA. currentScript solo apunta a app.js mientras se ejecuta.
   let versionCargada=null;
-  try{versionCargada=new URL(document.currentScript.src).searchParams.get('v');}catch(e){}
+  try{versionCargada=versionCommitPagina()||new URL(document.currentScript.src).searchParams.get('v');}catch(e){}
   let revisionVersion=0;
   const revisarVersionActivada=()=>{
     const revision=++revisionVersion;

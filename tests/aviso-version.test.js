@@ -7,7 +7,7 @@ const raiz=__dirname+'/../';
 const cliente=fs.readFileSync(raiz+'src/app/actualizacion-y-carga-local.js','utf8').split('// ─── CARGA DE LA COPIA LOCAL')[0];
 const worker=fs.readFileSync(raiz+'sw.js','utf8');
 
-function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0}={}){
+function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0,meta=null}={}){
   const swEventos={},eventos={},documentoEventos={},ventanaEventos={},elementos=new Map(),plazos=new Map();
   let reloj=reloj0,temporizador=0,recargas=0,revisiones=0;const estado={formulario:false};
   const mediciones=[],peticiones=[];
@@ -32,7 +32,7 @@ function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0}={}){
       this.port2={close(){},postMessage(data){if(!receptor.closed)receptor.onmessage?.({data});}};
     }
   }
-  const documento={currentScript:{src:'https://ejemplo.invalid/app.js?v='+version},getElementById:id=>elementos.get(id)||null,createElement:nodo,body:cuerpo,addEventListener:(tipo,fn)=>{documentoEventos[tipo]=fn;},visibilityState:'visible',activeElement:null};
+  const documento={currentScript:{src:'https://ejemplo.invalid/app.js?v='+version},querySelector:sel=>meta!==null&&sel==='meta[name="gh-version"]'?{content:meta}:null,getElementById:id=>elementos.get(id)||null,createElement:nodo,body:cuerpo,addEventListener:(tipo,fn)=>{documentoEventos[tipo]=fn;},visibilityState:'visible',activeElement:null};
   vm.runInNewContext(cliente,{
     navigator:{serviceWorker:sw},document:documento,window:{addEventListener:(tipo,fn)=>{ventanaEventos[tipo]=fn;}},
     URL,Date:{now:()=>reloj},MessageChannel:sinCanal?undefined:Canal,console,
@@ -54,6 +54,13 @@ function entorno({version='aaaaaaa',primera=false,sinCanal=false,reloj0=0}={}){
 }
 
 (async()=>{
+  // Caché por contenido: los ?v= llevan un resumen de cada archivo y el commit
+  // va en <meta name="gh-version">. Se compara ese commit con el del SW.
+  let m=entorno({version:'0123456789',meta:'aaaaaaa'});
+  m.cambiar('aaaaaaa');assert.equal(m.recargas,0,'con la meta: mismo commit, no recarga aunque ?v= sea un resumen');
+  m=entorno({version:'0123456789',meta:'aaaaaaa'});m.cambiar('bbbbbbb');assert.equal(m.recargas,1,'con la meta: otro commit, recarga');
+  m=entorno({version:'0123456789',meta:'__ASSET_VERSION__'});m.cambiar('bbbbbbb');assert.equal(m.recargas,0,'en local no hay versión con qué comparar');
+
   // Recién abierta y sin tocar nada: se actualiza al tiro.
   let e=entorno();
   e.cambiar('aaaaaaa');assert.equal(e.recargas,0,'JS y worker nuevos: no recarga lo que ya está actualizado');

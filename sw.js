@@ -43,11 +43,53 @@ self.addEventListener('message', event => {
   }
 });
 
+// ── Assets sellados por contenido ────────────────────────────────────────────
+// El deploy pone en cada ?v= un resumen de 10 caracteres del archivo mismo
+// (bin/sellar-assets.js). Una URL igual entre dos deploys es el mismo archivo,
+// así que la copia del cache anterior sirve tal cual y no se vuelve a bajar.
+// Cloudflare ignora ?v=: lo que llega de la red se compara con el resumen
+// antes de guardarlo, para que una copia de otro deploy nunca quede guardada
+// con una URL que no le corresponde.
+const RESUMEN = /^[a-f0-9]{10}$/;
+function resumenDe(respuesta) {
+  return respuesta.clone().arrayBuffer()
+    .then(bytes => crypto.subtle.digest('SHA-256', bytes))
+    .then(h => Array.from(new Uint8Array(h).slice(0, 5), b => b.toString(16).padStart(2, '0')).join(''));
+}
+// true si la respuesta puede guardarse con esta URL.
+function guardable(url, respuesta) {
+  if (!respuesta || !respuesta.ok) return Promise.resolve(false);
+  const v = url.searchParams.get('v');
+  if (!v) return Promise.resolve(true);
+  if (RESUMEN.test(v)) return resumenDe(respuesta).then(h => h === v).catch(() => false);
+  // Archivos que se piden desde JS con la versión del commit (mallas-*.js):
+  // valen solo para este deploy, como antes. En local no hay nada sellado.
+  return Promise.resolve(VERSION_SW === 'dev' || v === VERSION_SW);
+}
+function precachear(cache, ruta) {
+  const url = new URL(ruta, location.origin);
+  const sellado = RESUMEN.test(url.searchParams.get('v') || '');
+  // Un asset sellado que ya estaba en un cache anterior es el mismo archivo.
+  const previo = sellado ? caches.match(ruta) : Promise.resolve(null);
+  return previo.then(copia => {
+    if (copia) return cache.put(ruta, copia);
+    return fetch(ruta, {cache: 'no-cache'}).then(respuesta =>
+      (sellado ? guardable(url, respuesta) : Promise.resolve(respuesta.ok)).then(ok => {
+        if (ok) return cache.put(ruta, respuesta);
+        if (!respuesta.ok) throw new Error('precache: ' + ruta + ' respondió ' + respuesta.status);
+        // Llegó un archivo de otro deploy (uno nuevo salió mientras se
+        // instalaba). No se guarda con una URL ajena: se baja de la red cuando
+        // se pida. Fallar la instalación dejaría al teléfono pegado en el SW
+        // anterior si esto se repitiera.
+      }));
+  });
+}
+
 // ── INSTALL: precachear la app shell ─────────────────────────────────────────
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(SHELL))
+      .then(cache => Promise.all(SHELL.map(ruta => precachear(cache, ruta))))
       .then(() => self.skipWaiting())
   );
 });
@@ -100,18 +142,17 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Assets estáticos: cache-first
-  // Cloudflare ignora ?v=: pedir data.js?v=VIEJA puede traer el archivo nuevo.
-  // Guardarlo bajo la clave vieja deja versiones mezcladas en el teléfono.
-  const v = url.searchParams.get('v');
-  const otraVersion = !!v && /^[\w-]{1,20}$/.test(v) && v !== VERSION_SW && VERSION_SW !== 'dev';
+  // Assets estáticos: cache-first. Solo se guarda lo que calza con su URL
+  // (ver guardable): Cloudflare ignora ?v= y puede responder otro archivo.
   event.respondWith(
     caches.match(request).then(cached =>
       cached || fetch(request).then(response => {
-        if (response.ok && !otraVersion) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
-        }
+        // La copia se saca ya: cuando termine de revisarse, la página puede
+        // haber leído la respuesta y ya no se podría clonar.
+        const copia = response.ok ? response.clone() : null;
+        guardable(url, copia).then(ok => {
+          if (ok) return caches.open(CACHE_NAME).then(cache => cache.put(request, copia));
+        }).catch(() => {});
         return response;
       })
     ).catch(() => {})

@@ -106,11 +106,13 @@ function cargarMallasUC(tenant){
   _mallasPendientes[tenant]=new Promise(resolve=>{
     if(mallasExtraDe(tenant))return resolve(true);
     const s=document.createElement('script');
-    // Hereda el ?v=<sha> del propio app.js: el deploy sella los assets del HTML y
-    // este se pide desde JS, así que sin copiar ese query quedaría sin versionar
-    // y el service worker podría servir una copia vieja tras un deploy.
+    // Va con el SHA del commit (<meta name="gh-version">): se pide desde JS y
+    // sin versión el service worker podría servir una copia vieja tras un
+    // deploy. Con esa versión el SW la guarda solo para este deploy. HTML viejo
+    // sin la meta: el query de app.js, que entonces era el SHA.
+    const meta=(document.querySelector('meta[name="gh-version"]')||{}).content||'';
     const propio=document.querySelector('script[src*="app.js"]');
-    const qs=propio&&propio.src.includes('?')?propio.src.slice(propio.src.indexOf('?')):'';
+    const qs=/^[a-f0-9]{7}$/.test(meta)?'?v='+meta:(propio&&propio.src.includes('?')?propio.src.slice(propio.src.indexOf('?')):'');
     s.src=archivo+qs;
     s.onload=()=>resolve(true);
     s.onerror=()=>{_mallasPendientes[tenant]=null;resolve(false);};
