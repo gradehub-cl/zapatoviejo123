@@ -23,6 +23,9 @@ function htmlAnillo({fraccion,color='var(--primary)',centro='',marca=null,neutro
 // Cuánto exige la nota necesaria, en palabras. Es riesgo de reprobar, por eso
 // usa el semáforo: lo que pide poco va en verde y lo imposible en rojo.
 function exigenciaNotaNecesaria(n){
+  // Infinity también es «sin salida». Sin esto devolvía null y quien leía
+  // `.color` sin revisar reventaba el arranque entero.
+  if(n===Infinity)return {palabra:'Sin salida',color:'var(--red)'};
   if(!Number.isFinite(n))return null;
   if(n>escalaNotas().max+0.05)return {palabra:'Sin salida',color:'var(--red)'};
   if(notaEnEscalaComun(n)<=4)return {palabra:'Al alcance',color:'var(--green)'};

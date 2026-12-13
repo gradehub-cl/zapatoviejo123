@@ -92,6 +92,25 @@ chk('el escucha de promesas la usa', /unhandledrejection',e=>\{\s*const donde=do
 chk('las promesas de una extensión no se guardan', /if\(donde==='promesa · extensión'\)return;/.test(sesion));
 chk('los errores de una extensión no se guardan', /if\(\/\^\(chrome\|moz\|safari-web\)-extension:\/i\.test\(String\(e\.filename\|\|''\)\)\)return;/.test(sesion));
 
+console.log('\n=== El arranque dice dónde falló ===');
+// errores_app, 2026-12-11: 17 veces «reading 'color'» con donde
+// «arranque:abrir_app» y nada más. Sin archivo y línea no había por dónde partir.
+const arr = arnes();
+vm.runInContext(sesion.slice(sesion.indexOf('function registrarErrorArranque('), sesion.indexOf('\n}\n', sesion.indexOf('function registrarErrorArranque(')) + 3), arr.ctx);
+arr.ctx.console = { error() {} };
+arr.run(`const e=new TypeError("Cannot read properties of null (reading 'color')");
+  e.stack="TypeError: Cannot read properties of null (reading 'color')\\n    at filaNecesidad (https://gradehub.cl/render-main.js?v=abc:812:40)\\n    at Array.map (<anonymous>)";
+  registrarErrorArranque(e,'abrir_app')`);
+chk('abrir_app lleva archivo y línea', (arr.enviados[0] || {}).donde === 'arranque:abrir_app · render-main.js:812:40');
+const arr2 = arnes();
+vm.runInContext(sesion.slice(sesion.indexOf('function registrarErrorArranque('), sesion.indexOf('\n}\n', sesion.indexOf('function registrarErrorArranque(')) + 3), arr2.ctx);
+arr2.ctx.console = { error() {} };
+arr2.run(`registrarErrorArranque({name:'Error',message:'sin stack'},'abrir_app');
+  const c=new Error("app.js no cargó");c.stack="Error\\n    at boot (https://gradehub.cl/app-session.js?v=abc:9:1)";registrarErrorArranque(c,'cargar_app')`);
+chk('sin stack queda como antes y cargar_app no cambia de nombre',
+  arr2.enviados.length === 2 && arr2.enviados[0].donde === 'arranque:abrir_app' && arr2.enviados[1].donde === 'arranque:cargar_app');
+chk('una promesa sigue diciendo extensión', arr.run(`dondeDeLaPromesa({stack:"at x (chrome-extension://abc/inject.js:1:2)"})`) === 'promesa · extensión');
+
 console.log('\n=== La tabla ===');
 chk('el cliente solo inserta, a su nombre', /grant insert \(plataforma, version, tipo, mensaje, donde, pantalla\) on public\.errores_app to authenticated;/.test(sql)
   && /revoke all on public\.errores_app from public, anon, authenticated;/.test(sql) && /with check \(\(select auth\.uid\(\)\) = user_id\)/.test(sql));
