@@ -22,6 +22,8 @@ function navegador(){
     const yo={};
     const ls={getItem:k=>almacen.has(k)?almacen.get(k):null,
       setItem:(k,v)=>{if(k==='gradehub_v1')escrituras.n++;const viejo=almacen.has(k)?almacen.get(k):null;almacen.set(k,String(v));
+        // Como el navegador: sin evento si el valor no cambió.
+        if(viejo===String(v))return;
         for(const p of pestanas)if(p!==yo)(p.oyentes.storage||[]).forEach(f=>f({key:k,oldValue:viejo,newValue:String(v),storageArea:p.ctx.localStorage}));},
       removeItem:k=>almacen.delete(k)};
     const ctx={window:{addEventListener(t,f){(oyentes[t]=oyentes[t]||[]).push(f);},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
@@ -34,7 +36,9 @@ function navegador(){
       nombres:()=>run('S.ramos.map(r=>r.nombre).sort().join(",")'),
       agregar:(id,nombre)=>run(`S.ramos.push({id:${JSON.stringify(id)},nombre:${JSON.stringify(nombre)},categorias:[]});save();`)});
     pestanas.push(yo);
-    run('S=normalize('+JSON.stringify(estado())+');save();');
+    // La primera pestaña arma el estado; las demás lo cargan del disco al
+    // arrancar, como la app (loadData).
+    if(!almacen.has('gradehub_v1'))run('S=normalize('+JSON.stringify(estado())+');save();');
     return yo;
   }
   return {almacen,pestana,escriturasDe:()=>escrituras.n,
@@ -122,6 +126,44 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     const antes=n.escriturasDe();
     b.agregar('r2','Macro');await esperar(50);
     chk('una edición es una sola escritura, sin eco de la otra pestaña',n.escriturasDe()-antes===1);
+  }
+  console.log('=== Una pestaña que reemplazó S entero no firma ni adopta ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    b.agregar('r2','Macro');await esperar(10);
+    b.setModal(true);
+    a.run(`S=freshState();save();`);await esperar(10);
+    b.agregar('r3','Conta');
+    chk('lo que escribe la otra no se vuelve «borrar todo»',n.disco()==='Conta,Macro,Micro');
+    chk('ni deja el disco en el onboarding',JSON.parse(n.almacen.get('gradehub_v1')).onboardingDone===true);
+  }
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    b.agregar('r2','Macro');await esperar(10);
+    // Cerrar sesión: borra el disco y deja S vacío en memoria.
+    a.run(`localStorage.removeItem('gradehub_v1');S=freshState();`);
+    b.run('save();');b.agregar('r3','Conta');await esperar(400);
+    chk('una pestaña que cerró sesión no adopta datos de la cuenta',a.nombres()==='');
+    chk('ni vuelve a escribir un estado recortado',n.disco()==='Conta,Macro,Micro');
+  }
+  console.log('=== Copia antigua sin ids ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    const crudo=JSON.stringify({onboardingDone:true,tenant:'fen',userName:'E',historial:[],ramos:[{nombre:'Micro',categorias:[]},{nombre:'Macro',categorias:[]}]});
+    n.almacen.set('gradehub_v1',crudo);
+    for(const t of [a,b])t.run(`S=normalize(JSON.parse(${JSON.stringify(crudo)}));notarDiscoPestana(${JSON.stringify(crudo)});`);
+    a.run(`S.userName='Otro';save();`);await esperar(400);
+    chk('no se duplican ramos al fusionar',b.nombres()==='Macro,Micro'&&n.disco()==='Macro,Micro');
+  }
+  console.log('=== Al entrar con sesión, las pestañas siguen al día ===');
+  {
+    const n=navegador();n.almacen.set('gradehub_cache_owner','u1');const a=n.pestana(),b=n.pestana();
+    a.run(`currentUser={id:'u1'}`);b.run(`currentUser={id:'u1'}`);
+    // La nube trae un ramo de otro dispositivo; B lo fusiona al entrar.
+    b.run(`aplicarNubeAlEntrar('u1',{...JSON.parse(localStorage.getItem('gradehub_v1')),ramos:[...S.ramos,{id:'rn',nombre:'Del celular',categorias:[]}]},true)`);await esperar(10);
+    chk('la otra pestaña recibe lo que vino de la nube',a.nombres()==='Del celular,Micro');
+    b.agregar('r2','Macro');await esperar(10);
+    chk('y lo siguiente también',a.nombres()==='Del celular,Macro,Micro');
   }
   console.log(`\n${ok} OK · ${fail} FAIL`);
   if(fail)process.exit(1);

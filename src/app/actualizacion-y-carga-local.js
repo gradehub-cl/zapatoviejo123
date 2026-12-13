@@ -116,7 +116,10 @@ if('serviceWorker' in navigator){
 // normalizar; sin red, a una persona con datos en caché le aparecía el
 // onboarding. Acá abajo ya está declarado todo. tests/carga-local.test.js
 // arranca el archivo con un ramo del catálogo guardado y exige que cargue.
-const {data:loaded} = loadData();
+const {data:loaded,raw:copiaLocalCruda} = loadData();
 if(loaded){S={...S,...loaded};}
+// Desde acá esta pestaña sabe con qué copia del disco arrancó su S (pestanas.js).
+// Solo si cargó bien: si no, S no sale de ese texto y no hay base común.
+notarDiscoPestana(loaded?copiaLocalCruda:null);
 selectedTenant=S.tenant||'fen';applyTheme();
 initSemGrid();renderTenantPick();initCarreraGrid();

@@ -74,7 +74,9 @@ function modalAbiertoSync(){
 function fusionarConNube(uid,base,cloud){
   if(modalAbiertoSync()){setTimeout(syncToCloud,1500);return false;}
   const nube=normalize({...freshState(),...clonarSync(cloud)});
+  const anterior=S;
   S=normalize({...freshState(),...fusionarSync(base,S,nube)});
+  if(typeof continuarPestana==='function')continuarPestana(anterior);
   try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   guardarBaseSync(uid,nube);
   repintarTrasFusion();

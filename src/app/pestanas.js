@@ -28,6 +28,11 @@ let _ultimoPestana=null;  // texto del disco con el que esta pestaña está al d
 let _basePestana=null;    // ancestro común de S y de ese texto
 let _cadenaPestana=[];    // escrituras ajenas recibidas: {antes,despues,firmada}
 let _adopcionPestana=null;
+// El objeto S del que valen esa base y ese texto. Si alguien reemplaza S entero
+// (cerrar sesión, entrar sin red, la nube al entrar, cambiar de cuenta), el S
+// nuevo ya no sale de la base: hasta la próxima escritura propia, esta pestaña
+// ni firma ni adopta. Es lo de siempre, y no le borra nada a nadie.
+let _sPestana=null;
 function huellaPestana(t){
   if(t==null)return null;
   let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;
@@ -38,12 +43,31 @@ function leerJsonPestana(texto){
 }
 function completoPestana(x){return normalize({...freshState(),...JSON.parse(JSON.stringify(x))});}
 // La copia con que arrancó esta pestaña (loadData).
-function notarDiscoPestana(texto){_ultimoPestana=_basePestana=texto==null?null:String(texto);_cadenaPestana=[];}
+// Una copia antigua con elementos sin id no sirve de base: normalize() les
+// inventa ids distintos en cada pestaña y fusionar duplicaría ramos (igual
+// que en la nube, idsCompletosSync). Copia propia: esto corre al cargar
+// app.js, antes de que exista app-session.js.
+function idsOkPestana(texto){
+  const doc=leerJsonPestana(texto);
+  const idOk=x=>x&&typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(x.id);
+  const lista=v=>Array.isArray(v)?v:[];
+  const ramosOk=rs=>lista(rs).every(r=>idOk(r)&&lista(r.categorias).every(c=>idOk(c)&&lista(c.notas).every(idOk)));
+  return !!doc&&ramosOk(doc.ramos)&&lista(doc.historial).every(h=>idOk(h)&&ramosOk(h.ramos));
+}
+function notarDiscoPestana(texto){
+  const ok=texto!=null&&idsOkPestana(String(texto));
+  _ultimoPestana=_basePestana=ok?String(texto):null;_cadenaPestana=[];_sPestana=ok?S:null;
+}
+function alDiaPestana(){return _ultimoPestana!=null&&_sPestana===S;}
+// Para quien reemplaza S por una fusión que SALE del S anterior (la nube
+// fusionada con lo local): lo que trae de nuevo son cambios de verdad, y esta
+// pestaña sigue al día. Nunca para un S que no sale del anterior.
+function continuarPestana(anterior){if(_sPestana!=null&&_sPestana===anterior)_sPestana=S;}
 // ¿El disco actual sale, escritura firmada tras escritura firmada, de lo que
 // esta pestaña conoce? Devuelve el texto del disco si sí; null si no.
 function discoConfiablePestana(){
   let disco;try{disco=localStorage.getItem(STORAGE_KEY);}catch(e){return null;}
-  if(disco==null||_ultimoPestana==null)return null;
+  if(disco==null||!alDiaPestana())return null;
   if(disco===_ultimoPestana)return disco;
   let actual=_ultimoPestana;
   for(const e of _cadenaPestana){
@@ -58,19 +82,20 @@ function fusionDiscoPestana(){
   if(disco==null||typeof fusionarSync!=='function')return {estado:S,padre:null,ajeno:false};
   if(disco===_basePestana)return {estado:S,padre:huellaPestana(disco),ajeno:false};
   const base=leerJsonPestana(_basePestana),ajeno=leerJsonPestana(disco);
-  if(!ajeno)return {estado:S,padre:null,ajeno:false};
+  if(!ajeno||!idsOkPestana(disco)||!idsOkPestana(_basePestana))return {estado:S,padre:null,ajeno:false};
   const fusion=completoPestana(fusionarSync(base?completoPestana(base):null,S,completoPestana(ajeno)));
   return {estado:fusion,padre:huellaPestana(disco),ajeno:true};
 }
 // Toda escritura de S de la misma cuenta pasa por acá. Devuelve el texto escrito.
 function escribirEstadoEnDisco(){
   let {estado,padre,ajeno}=fusionDiscoPestana();
-  // Un disco ajeno vacío nunca vacía lo que esta pestaña tiene.
-  if(ajeno&&typeof estadoVacioSync==='function'&&estadoVacioSync(estado)&&!estadoVacioSync(S)){estado=S;padre=null;ajeno=false;}
+  // Lo ajeno nunca vacía lo que esta pestaña tiene ni la devuelve al onboarding.
+  if(ajeno&&((typeof estadoVacioSync==='function'&&estadoVacioSync(estado)&&!estadoVacioSync(S))||(S.onboardingDone&&!estado.onboardingDone))){estado=S;padre=null;ajeno=false;}
   const texto=JSON.stringify(estado);
   localStorage.setItem(STORAGE_KEY,texto);
   try{localStorage.setItem(PESTANA_FIRMA_KEY,JSON.stringify({huella:huellaPestana(texto),padre,dueno:getCacheOwner()||null}));}catch(e){}
-  _ultimoPestana=texto;_cadenaPestana=[];
+  // Lo escrito es S tal cual o S más lo ajeno: desde ahora S sale de acá.
+  _ultimoPestana=idsOkPestana(texto)?texto:null;_cadenaPestana=[];_sPestana=S;
   // S queda como está (puede haber un formulario sobre sus objetos). Si lo
   // escrito trae algo ajeno, S es la base de la próxima fusión y se adopta
   // cuando sea seguro.
@@ -94,6 +119,7 @@ function programarAdopcionPestana(espera){
 function adoptarPestana(){
   _adopcionPestana=null;
   if(_basePestana===_ultimoPestana&&!_cadenaPestana.length)return false;
+  if(!alDiaPestana()){_cadenaPestana=[];return false;}
   const disco=discoConfiablePestana();
   if(disco==null){
     // La firma de la última escritura puede venir en el evento siguiente.
@@ -110,7 +136,7 @@ function adoptarPestana(){
     _cadenaPestana=[];return false;
   }
   const cambio=typeof igualSync==='function'?!igualSync(estado,S):JSON.stringify(estado)!==JSON.stringify(S);
-  S=estado;
+  S=estado;_sPestana=S;
   const ajenoDisco=leerJsonPestana(disco);
   if(typeof igualSync==='function'&&ajenoDisco&&igualSync(completoPestana(ajenoDisco),S)){
     // Lo del disco ya es todo: no se reescribe (así no rebota entre pestañas).
