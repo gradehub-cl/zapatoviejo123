@@ -62,6 +62,18 @@ function solveForTarget(structure,grades,target,overrides={},options={}){
       const mid=(lo+hi)/2;
       if(finalCon(mid)!==null&&finalCon(mid)>=target)hi=mid;else lo=mid;
     }
+    // La pantalla sube a la décima (`nfNecesariaDato`) y esa décima tiene que
+    // alcanzar de verdad. Con redondeo hacia arriba y décimas la búsqueda
+    // terminaba en 3,500000001: se mostraba 3,5, pero con 3,5 la final era
+    // 3,9. Si la décima mostrada no alcanza, se sube de a una hasta la que sí.
+    const paso=scaleMax>10?1:0.1,alcanza=v=>{const f=finalCon(v);return f!==null&&f>=target;};
+    // Se calcula igual que la pantalla: `notaNecesaria` limpia a 1e-9 y
+    // `nfNecesariaDato` resta 1e-9 antes de subir.
+    let mostrada=Math.round(Math.ceil((Math.round(hi*1e9)/1e9-1e-9)/paso)*paso*10)/10;
+    if(mostrada<=scaleMax&&!alcanza(mostrada)){
+      while(mostrada<=scaleMax&&!alcanza(mostrada))mostrada=Math.round((mostrada+paso)*10)/10;
+      hi=mostrada<=scaleMax?mostrada:(options.extrapolate?Math.max(hi,scaleMax+paso):scaleMax+paso);
+    }
     return {feasible:hi<=scaleMax,requiredAverage:requiredValue(hi),emptyLeaves:direct.emptyLeaves,message:'',conditions,gateWarnings,scaleMin,scaleMax,dropAware};
   }
   const required=(targetRaw-known)/remainingWeight;const reqRounded=requiredValue(required);

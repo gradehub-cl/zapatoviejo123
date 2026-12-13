@@ -969,12 +969,14 @@ function siglaDeRamo(r) {
   return typeof clave === 'string' && FORMA_SIGLA.test(clave) ? clave.toUpperCase() : null;
 }
 
-// Los umbrales son los de app.js: bajo 5,0 es riesgo, y sobre 7,05 de exigencia
-// ya no alcanza. Si acá dijeran otra cosa, la app y el agente contestarían
-// distinto sobre el mismo ramo.
+// Los umbrales son los de app.js: bajo 5,0 es riesgo, y sobre 7,0 de exigencia
+// ya no alcanza (`notaNecesaria` ya limpia el ruido de punto flotante; con 7,05
+// de holgura, necesitar 7,025 se leía alcanzable y con 7,0 no se aprobaba). Si
+// acá dijeran otra cosa, la app y el agente contestarían distinto sobre el
+// mismo ramo.
 function riesgoDeRamo(promedio, necesario) {
   if (promedio === null) return 'sin_notas';
-  if (necesario !== null && necesario > 7.05) return 'ya_no_alcanza';
+  if (necesario !== null && necesario > 7) return 'ya_no_alcanza';
   if (Math.round(promedio * 100) / 100 < 5) return 'en_riesgo';
   return 'bien';
 }
@@ -1024,10 +1026,32 @@ function fechasDeRamos(ramos) {
 // mismo que la app: se pondera por créditos SOLO si todos los ramos con nota
 // los tienen, y un ramo que aporta su nota a otro (el laboratorio de Dinámica)
 // no entra por su cuenta, porque ya está contado adentro del otro.
-function promedioGeneral(ramos, calculo) {
+//
+// Desde #1640 un ramo cerrado (todas sus notas, y también las del laboratorio
+// que se combina con él) entra con su final a la décima, con la regla de la
+// universidad del ramo: 5,6467 / 5,925 / 6,94 / 5,355 / 6,888 dan 6,14 → «6,1»,
+// no 6,151 → «6,2». La nota del portal manda. Y los ramos que la universidad
+// saca del promedio académico (UAI) tampoco cuentan acá.
+function notaRamoParaPromedio(r, ramos, calculo, tenant) {
+  const registrada = calculo.notaRegistradaRamo(r);
+  if (registrada != null) return registrada;
+  const valor = calculo.ramoAvg(r);
+  if (valor === null) return null;
+  const otro = calculo.ramoVinculado(r, ramos);
+  const cerrado = !!r.cierre || (calculo.ramoCompletamenteEvaluado(r)
+    && (!otro || calculo.notaRegistradaRamo(otro) != null || Number.isFinite(otro.avgOverride) || calculo.ramoCompletamenteEvaluado(otro)));
+  if (!cerrado || typeof motorCompartido.gh_notaOficial !== 'function') return valor;
+  return motorCompartido.gh_notaOficial(valor, motorCompartido.gh_reglasNota((r.origen && r.origen.tenant) || (r.cierre && r.cierre.tenant) || tenant));
+}
+
+function promedioGeneral(ramos, calculo, tenant) {
   const aportados = new Set(ramos.filter(r => r && r.aporta && r.aporta.ramo).map(r => norm(r.aporta.ramo)));
-  const cuentan = ramos.filter(r => !aportados.has(norm(r.nombre)));
-  const conNota = cuentan.map(r => ({ r, avg: calculo.ramoAvg(r) })).filter(x => x.avg !== null);
+  const excluido = r => {
+    const reglas = typeof motorCompartido.gh_reglasNota === 'function' ? motorCompartido.gh_reglasNota((r.origen && r.origen.tenant) || (r.cierre && r.cierre.tenant) || tenant) : null;
+    return !!(reglas && reglas.promedioAcademico && (reglas.promedioAcademico.exclusiones || []).includes(r.exclusionPromedio));
+  };
+  const cuentan = ramos.filter(r => !aportados.has(norm(r.nombre)) && !excluido(r));
+  const conNota = cuentan.map(r => ({ r, avg: notaRamoParaPromedio(r, ramos, calculo, tenant) })).filter(x => x.avg !== null);
   if (!conNota.length) return { valor: null, modo: 'sin_notas', ramosConNota: 0 };
   const tieneCreditos = r => typeof r.creditos === 'number' && r.creditos >= 0;
   const simple = conNota.reduce((a, x) => a + x.avg, 0) / conNota.length;
@@ -1588,7 +1612,7 @@ function despachar(nombre, estado, args) {
     });
     const proximas = fechasDeRamos(ramos).filter(f => f.fecha >= hoy && f.fecha <= hasta);
     return {
-      promedioGeneral: promedioGeneral(ramos, calculo),
+      promedioGeneral: promedioGeneral(ramos, calculo, tenant),
       ramos: filas,
       proximas,
       // Lo que hay que mirar primero, ya filtrado: un agente que recibe 8 ramos
@@ -1606,7 +1630,9 @@ function despachar(nombre, estado, args) {
     const enRiesgo = ramos.map(r => {
       const promedio = calculo.ramoAvg(r);
       const necesario = calculo.notaNecesaria(r);
-      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, riesgo: riesgoDeRamo(promedio, necesario) };
+      // El agente dice la nota necesaria desde el campo «…Redondeado» (sube a
+      // la décima). Sin él, redondeaba 5,53 a 5,5 y con 5,5 se reprobaba.
+      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario) };
     }).filter(f => f.riesgo === 'en_riesgo' || f.riesgo === 'ya_no_alcanza');
     // Lo que más mueve, mirando el semestre entero y no un ramo: es la respuesta
     // a "¿en qué me conviene ponerme?" cuando hay cuatro cosas encima. Primero
@@ -1624,7 +1650,7 @@ function despachar(nombre, estado, args) {
     return {
       fecha: hoy,
       ventanaDias: dias,
-      promedioGeneral: promedioGeneral(ramos, calculo),
+      promedioGeneral: promedioGeneral(ramos, calculo, tenant),
       hoy: proximas.filter(p => p.esHoy),
       proximas,
       enRiesgo,
