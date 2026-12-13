@@ -10,7 +10,15 @@ const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail
 console.log('\n=== robots.txt ===');
 const robots = leer('robots.txt');
 chk('permite indexar la app', /User-agent: \*/.test(robots) && /Allow: \//.test(robots));
-chk('no bloquea el sitio entero por accidente', !/^Disallow: \/$/m.test(robots));
+// El bloqueo total solo vale para rastreadores de IA con nombre; el grupo «*»
+// (Google, Bing y compañía) nunca puede quedar bloqueado.
+const grupoTodos = (robots.split(/\n\s*\n/).find(g => /^User-agent: \*$/m.test(g)) || '');
+chk('no bloquea el sitio entero por accidente', !/^Disallow: \/$/m.test(grupoTodos));
+chk('Googlebot y Bingbot no están en ningún bloqueo', !/User-agent: (Googlebot|Bingbot)\b/i.test(robots));
+// Los bots de IA leen las páginas (sirve para que nos encuentren), pero no el catálogo.
+const grupoIA = robots.split(/\n\s*\n/).find(g => /^User-agent: GPTBot$/m.test(g)) || '';
+chk('los bots de IA no bajan el catálogo', ['GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended'].every(b => new RegExp('^User-agent: ' + b + '$', 'm').test(grupoIA)) && /^Disallow: \/data\.js$/m.test(grupoIA));
+chk('los bots de IA sí pueden leer las páginas', !/^Disallow: \/$/m.test(robots));
 chk('apunta al sitemap con URL absoluta', /Sitemap: https:\/\/gradehub\.cl\/sitemap\.xml/.test(robots));
 
 console.log('\n=== sitemap.xml ===');
