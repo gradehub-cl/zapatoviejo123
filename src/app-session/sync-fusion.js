@@ -91,6 +91,10 @@ function reconciliarAlEntrar(uid,local,nube,crudo){
   if(igualSync(localSinRev,nubeSinRev))return {estado:nube,subir:false};
   // Se compara el CONTENIDO y no solo `_rev`: una pestaña con la versión
   // anterior de la app todavía abierta escribe sin subir el número.
+  // La copia local quedó vacía (el navegador la borró o falló al leerla) pero
+  // la base dice que hubo datos: manda la nube. Si no, la app abría el
+  // onboarding y, al terminarlo, subía los ramos nuevos encima del respaldo.
+  if(base&&estadoVacioSync(local)&&!estadoVacioSync(base))return {estado:nube,subir:false};
   if(base&&igualSync(nubeSinRev,sinRevSync(base))){
     // Nadie escribió desde la última vez: lo distinto es de este dispositivo.
     return {estado:local,subir:true};

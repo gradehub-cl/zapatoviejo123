@@ -160,6 +160,31 @@ function subirSyncPendiente(){
 function reintentarSubida(){
   if(!_syncTimer&&!_subida&&hayCambiosSinSubir())syncNow();
 }
+// Una subida que falla (sin red o con error del servidor) antes solo dejaba un
+// console.warn: la persona creía tener todo respaldado. Ahora se avisa una vez
+// por racha de fallas, se reintenta solo con espera creciente (5 s, 15 s, 1 min
+// y después cada 5 min) y, cuando por fin sube, se confirma.
+const ESPERAS_REINTENTO_SUBIDA=[5000,15000,60000,300000];
+let _fallosSubida=0,_reintentoSubida=null;
+function subidaFallida(){
+  _fallosSubida++;
+  if(_fallosSubida===1&&typeof showToast==='function'){
+    const sinRed=typeof navigator!=='undefined'&&navigator.onLine===false;
+    showToast(sinRed
+      ?'Sin conexión: lo que anotes queda en este dispositivo y se respalda al volver la red'
+      :'No pudimos respaldar en la nube. Tus cambios siguen en este dispositivo y reintentamos solo',!sinRed);
+  }
+  clearTimeout(_reintentoSubida);
+  const espera=ESPERAS_REINTENTO_SUBIDA[Math.min(_fallosSubida,ESPERAS_REINTENTO_SUBIDA.length)-1];
+  _reintentoSubida=setTimeout(()=>{_reintentoSubida=null;reintentarSubida();},espera);
+  if(_reintentoSubida&&typeof _reintentoSubida.unref==='function')_reintentoSubida.unref();
+}
+function subidaLograda(){
+  if(!_fallosSubida)return;
+  _fallosSubida=0;
+  clearTimeout(_reintentoSubida);_reintentoSubida=null;
+  if(typeof showToast==='function')showToast('Listo: tus cambios quedaron respaldados en la nube');
+}
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden')subirSyncPendiente();
