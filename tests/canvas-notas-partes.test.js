@@ -55,6 +55,45 @@ assert.deepEqual(JSON.parse(run("JSON.stringify(parteCanvas('[SYN300] I1 - P3'))
 // «Parte 1» y «Parte 2» a secas dentro del grupo «I1» de Canvas.
 const grupo=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([{name:'Parte 1',grading_type:'points',points_possible:30,assignment_group:{name:'I1'},submission:{score:20}},{name:'Parte 2',grading_type:'points',points_possible:30,assignment_group:{name:'I1'},submission:{score:25}}],S.ramos[0]).propuestas)`));
 assert.equal(grupo.length,1,'el grupo de Canvas es la evaluación');assert.equal(grupo[0].target,'r|i1|');assert.equal(grupo[0].crudo,'20 + 25 de 60 pts');
+// «P1» y «P2» sueltos en el grupo «Pruebas» son dos pruebas, no partes de una.
+const sueltas=JSON.parse(run(`JSON.stringify(notasCanvasPorEvaluacion([{name:'P1',grading_type:'points',points_possible:60,assignment_group:{name:'Pruebas'},submission:{score:54}},{name:'P2',grading_type:'points',points_possible:60,assignment_group:{name:'Pruebas'},submission:{score:18}}]).items.map(x=>x.nombre))`));
+assert.deepEqual(sueltas,['P1','P2'],'P1 y P2 en «Pruebas» no se suman en una nota');
+// Pero «P1» y «P2» dentro del grupo «I2» sí son partes de la Interrogación 2.
+assert.deepEqual(JSON.parse(run("JSON.stringify(parteCanvas('P2','I2'))")),{base:'I2',parte:'2'});
+// Una lista sin cantidad: la nota ya escrita se reconoce y no se repite en el lugar libre.
+{
+  const lista=`{id:'rl',nombre:'Ramo lista',categorias:[{id:'ta',nombre:'Tareas',peso:60,notas:[{id:'t1',nombre:'Tarea 1',valor:5},{id:'t2',nombre:'Tarea 2',valor:null},{id:'t3',nombre:'Tarea 3',valor:null}]},{id:'ex',nombre:'Examen',peso:40,notas:[]}]}`;
+  const r=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([{name:'Tarea 1',grading_type:'points',points_possible:7,assignment_group:{name:'Tareas'},submission:{score:5}},{name:'Tarea 2',grading_type:'points',points_possible:7,assignment_group:{name:'Tareas'},submission:{score:6}}],${lista}))`));
+  assert.equal(r.conteos.yaTienes,1,'Tarea 1 ya está escrita');
+  assert.deepEqual(r.propuestas.map(p=>[p.titulo,p.target]),[['Tarea 2','rl|ta|']]);
+}
+// Las notas escritas de la lista no esconden otras tareas del mismo grupo.
+{
+  const t=(n,v)=>`{name:'${n}',grading_type:'points',points_possible:7,assignment_group:{name:'Tareas'},submission:{score:${v}}}`;
+  const f=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([${t('Tarea 2',6)},${t('Tarea 3',4)}],{id:'rf',nombre:'F',categorias:[{id:'ta',nombre:'Tareas',peso:100,notas:[{id:'a',nombre:'Tarea 1',valor:5},{id:'b',nombre:'Tarea 2',valor:null},{id:'c',nombre:'Tarea 3',valor:null}]}]}))`));
+  assert.equal(f.conteos.yaTienes,0,'Tarea 3 no es «ya la tienes»');
+  assert.deepEqual(f.propuestas.map(p=>p.titulo),['Tarea 2','Tarea 3']);
+  // Notas que se llaman como la lista no dicen cuál es: se proponen las dos, como antes.
+  const e=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([${t('Tarea 1',5)},${t('Tarea 2',6)}],{id:'re',nombre:'E',categorias:[{id:'ta',nombre:'Tareas',peso:100,notas:[{id:'a',nombre:'Tareas',valor:5},{id:'b',nombre:'Tareas',valor:null}]}]}))`));
+  assert.deepEqual(e.propuestas.map(p=>p.titulo),['Tarea 1','Tarea 2']);
+}
+// «P1», «P2», «P3» en el grupo «Examen» sí son partes del examen (como antes).
+{
+  const pe=(n,v)=>`{name:'${n}',grading_type:'points',points_possible:20,assignment_group:{name:'Examen'},submission:{score:${v}}}`;
+  const r=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([${pe('P1',10)},${pe('P2',15)},${pe('P3',12)}],{id:'rx',nombre:'X',categorias:[{id:'i',nombre:'Interrogaciones',peso:60,slots:2,notas:[]},{id:'ex',nombre:'Examen',peso:40,notas:[]}]}))`));
+  assert.deepEqual(r.propuestas.map(p=>[p.titulo,p.partes,p.target]),[['Examen',3,'rx|ex|']]);
+}
+// Una nota escrita de la lista se reconoce solo con el mismo nombre: «Quiz semana 2» no es «Quiz semana 1».
+{
+  const q=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([{name:'Quiz semana 2',grading_type:'points',points_possible:7,assignment_group:{name:'Quices'},submission:{score:6}}],{id:'rq',nombre:'Q',categorias:[{id:'t',nombre:'Quices',peso:100,notas:[{id:'a',nombre:'Quiz semana 1',valor:5},{id:'b',nombre:'',valor:null}]}]}))`));
+  assert.equal(q.conteos.yaTienes,0);assert.deepEqual(q.propuestas.map(p=>p.target),['rq|t|']);
+}
+// En enero llegan las notas del segundo semestre del año anterior (y las del verano).
+{
+  const cursos=`[{id:1,course_code:'MAT1620-2',term:{name:'2026 Segundo Semestre'}},{id:2,course_code:'MAT1610-1',term:{name:'2026 Primer Semestre'}},{id:3,course_code:'FIL2001-1',term:{name:'2027 TAV'}},{id:4,course_code:'MAT1630-1',term:{name:'2027 Primer Semestre'}}]`;
+  assert.deepEqual(JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date(2027,0,8)).map(c=>c.id))`)),[1,3],'en enero: 2.º semestre anterior y el verano, no el 1.º que viene');
+  assert.deepEqual(JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date(2026,9,21)).map(c=>c.id))`)),[1]);
+}
 // La revisión: de a una, primero lo que calza o pide elegir; lo que no calza
 // va al final solo si su ramo tiene una casilla vacía.
 run('abrirRevisionNotasCanvas(resumenNotasCanvas(tareas,S.ramos[0]).propuestas,1)');

@@ -45,15 +45,21 @@ const TOKEN_CANVAS_RE=/^[0-9]{1,8}~[A-Za-z0-9]{20,100}$/;
 const CODIGO_CANVAS_RE=/^([A-Z]{3,4}[0-9]{3,4}[A-Z]?)-([0-9]{1,3})$/;
 function cursosCanvasDelSemestre(cursos,ahora){
   ahora=ahora||new Date();
-  const anio=String(ahora.getFullYear()),parte=ahora.getMonth()>=6?'segundo':'primer';
+  // En enero y febrero las notas que llegan son las del segundo semestre del
+  // año anterior (y las del verano, que ya llevan el año nuevo). Antes se
+  // buscaba «primer semestre» del año nuevo y no había ningún ramo justo
+  // cuando se publican las finales.
+  const verano=ahora.getMonth()<2;
+  const anio=String(ahora.getFullYear()-(verano?1:0)),parte=verano||ahora.getMonth()>=6?'segundo':'primer';
+  const anioNuevo=String(ahora.getFullYear());
   const conCodigo=(Array.isArray(cursos)?cursos:[]).map(c=>{
     const m=CODIGO_CANVAS_RE.exec(String(c&&c.course_code||'').trim().toUpperCase());
     const id=Number(c&&c.id);
     return m&&Number.isSafeInteger(id)&&id>0
       ?{id,sigla:m[1],seccion:Number(m[2]),nombre:c.name||'',periodo:normName((c.term&&c.term.name)||''),usaPesos:c.apply_assignment_group_weights===true}:null;
   }).filter(Boolean);
-  const actuales=conCodigo.filter(c=>c.periodo.includes(anio)&&c.periodo.includes(parte));
-  return actuales.length?actuales:conCodigo.filter(c=>c.periodo.includes(anio));
+  const actuales=conCodigo.filter(c=>c.periodo.includes(anio)&&c.periodo.includes(parte)||verano&&c.periodo.includes(anioNuevo)&&/\b(tav|verano)\b/.test(c.periodo));
+  return actuales.length?actuales:conCodigo.filter(c=>c.periodo.includes(anioNuevo));
 }
 function avisoCanvas(texto,error){
   const el=document.querySelector('#modal.open #s-canvas-estado');

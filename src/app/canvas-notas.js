@@ -63,10 +63,19 @@ function destinosNotaCanvas(ramo){
     const slots=Number.isInteger(cat.slots)&&cat.slots>1?cat.slots:1;
     const vacia=n=>!n||n.valor===null||n.valor===undefined;
     if(slots===1){
+      // Una lista sin cantidad («Tareas» con Tarea 1 = 5, Tarea 2 y 3 vacías)
+      // tiene un solo lugar libre, pero cada nota ya escrita se reconoce por su
+      // nombre. Antes solo se miraba la primera vacía: «Tarea 1» de Canvas, que
+      // ya estaba escrita, se proponía otra vez en la casilla de la Tarea 2.
       const libre=notas.find(vacia);
-      const llena=notas.length&&!libre;
+      // Sin lugar libre, la evaluación entera está escrita (como antes).
       const nota=libre||notas[0]||null;
-      out.push({ramo,cat,casilla:null,lleno:!!llena,nombres:[cat.nombre,nota&&nota.nombre].filter(Boolean),etiqueta:cat.nombre});
+      out.push({ramo,cat,casilla:null,lleno:!libre&&notas.length>0,nombres:[cat.nombre,nota&&nota.nombre].filter(Boolean),etiqueta:cat.nombre});
+      // Solo con su nombre propio: con el de la lista, cualquier tarea del grupo
+      // «Tareas» calzaba con cualquier nota escrita y se escondía como «ya la
+      // tienes». Una nota que se llama igual que la lista no dice cuál es.
+      notas.filter(n=>!vacia(n)&&n.nombre&&normName(n.nombre)!==normName(cat.nombre))
+        .forEach(n=>out.push({ramo,cat,casilla:null,lleno:true,notaId:n.id,nombres:[n.nombre],etiqueta:cat.nombre}));
       return;
     }
     for(let i=0;i<slots;i++){
@@ -77,17 +86,27 @@ function destinosNotaCanvas(ramo){
   });
   return out;
 }
-function claveNotaCanvas(d){return d.ramo.id+'|'+d.cat.id+'|'+(d.casilla||'');}
+// Las notas ya escritas de una lista llevan su id: así cada una se reconoce
+// una vez y no tapan el lugar libre de la misma lista. Nunca son destino.
+function claveNotaCanvas(d){return d.ramo.id+'|'+d.cat.id+'|'+(d.casilla||'')+(d.notaId?'|'+d.notaId:'');}
 // «Interrogación 1 - Parte 2», «I1 P3», «Control 2 (pregunta 1)»: Canvas
 // califica algunas evaluaciones por partes. Sin juntarlas, cada parte se
 // proponía como si fuera la Interrogación 1 entera (Lucas, 2026-12-10).
 const PARTE_CANVAS_RE=/^(.*?\S)[\s_\-–—:,.(]+(?:parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})\s*\)?\s*$/i;
 // «Parte 2» a secas dentro del grupo «Interrogación 1» de Canvas: el grupo es la evaluación.
-const SOLO_PARTE_CANVAS_RE=/^(?:parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})$/i;
+const SOLO_PARTE_CANVAS_RE=/^(parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})$/i;
 function parteCanvas(nombre,grupo){
   const limpio=String(nombre||'').replace(/\s*\[[^\]]*\]\s{0,}/g,' ').trim();
   const sola=SOLO_PARTE_CANVAS_RE.exec(limpio);
-  if(sola)return String(grupo||'').trim()?{base:String(grupo).trim(),parte:sola[1].toUpperCase()}:null;
+  if(sola){
+    const g=String(grupo||'').trim();
+    // «P1» y «P2» sueltos en el grupo «Pruebas» son Prueba 1 y Prueba 2, no
+    // partes de una evaluación: se sumaban en una sola nota (54 + 18 de 120 →
+    // 4,6 en vez de 6,4 y 2,5). En cualquier otro grupo («Examen»,
+    // «Interrogación 1 (30%)») la «P» sola sigue siendo una parte.
+    if(!g||(/^p$/i.test(sola[1])&&/^pruebas?\b/.test(normName(g))))return null;
+    return {base:g,parte:sola[2].toUpperCase()};
+  }
   const m=PARTE_CANVAS_RE.exec(limpio);
   if(!m)return null;
   const base=m[1].replace(/[\s_\-–—:,.(]+$/,'').trim();
@@ -153,7 +172,10 @@ function resumenNotasCanvas(tareas,ramo){
       .filter(x=>x.p>0).sort((a,b)=>b.p-a.p||(a.d.lleno-b.d.lleno));
     const mejor=candidatos[0];
     // Calza por nombre con una casilla que ya tiene nota: ya la escribiste.
-    if(mejor&&mejor.d.lleno&&mejor.p>=2){usados.add(claveNotaCanvas(mejor.d));conteos.yaTienes++;continue;}
+    // Una nota escrita de una lista solo se reconoce con el mismo nombre: «Quiz
+    // semana 1» y «Quiz semana 2» calzan por prefijo y no son la misma.
+    const exacta=d=>!d.notaId||normName(d.nombres[0])===normName(nombre);
+    if(mejor&&mejor.d.lleno&&mejor.p>=2&&exacta(mejor.d)){usados.add(claveNotaCanvas(mejor.d));conteos.yaTienes++;continue;}
     const libres=candidatos.filter(x=>!x.d.lleno);
     // Por nombre o grupo calza con una sola casilla; solo por el tipo
     // («Control» ↔ «Controles») y con varias libres, se pregunta.
