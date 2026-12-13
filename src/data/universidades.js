@@ -153,7 +153,14 @@ const UNIVERSIDADES_CHILE=[
 // verifica tests/universidades-colores.test.js). Revisado el 2026-12-08:
 //   usach: sin entrada; su manual 2024 no deja claro cuál es el principal y el
 //          naranjo Pantone 716 no da 4,5:1 con blanco.
-//   ucn: el manual da solo Pantone 652/471 sin HEX; ufro: RGB y HEX no calzan.
+//   ucn: el manual da solo Pantone 652/471 sin HEX.
+// Revisado el 2026-12-13: entran ufro (su manual de agosto 2026 ya trae RGB y
+// HEX que calzan), ubio, uautonoma, uah y uft. Siguen fuera:
+//   usach: el manual 2024 2S lista 7 colores sin decir cuál es el principal.
+//   umayor: el HEX del manual (#FEDA3F) no calza con su RGB (255,194,13).
+//   unap: solo Pantone 307 C, sin RGB ni HEX.
+// Un valor es el fondo con sigla blanca, o [fondo, sigla] cuando el blanco no
+// llega a 4,5:1 y el manual da otro color para el texto.
 const COLORES_UNIVERSIDAD={
   // usm.cl/wp-content/uploads/2023/11/Manual-de-Normas-USM.pdf, p. 8: DS 224-2
   usm:'#004B85',
@@ -169,11 +176,27 @@ const COLORES_UNIVERSIDAD={
   uach:'#C20430',
   // ucentral.cl Brandbook-UCENTRAL-2026.pdf, p. 23: «Azul clásico», Pantone 2154 C
   ucen:'#004680',
+  // ufro.cl Manual-Normas-Graficas-Version-Agosto-2026.pdf, p. 22: «azul
+  // institucional», Pantone 541 C, RGB 0 80 146
+  ufro:'#005092',
+  // dgce.ubiobio.cl Manual_de_Normas_Graficas_UBB2025.pdf, p. 24: Pantone 293;
+  // p. 15: «se privilegiará el uso del azul, el gris y los espacios en blanco»
+  ubio:'#014898',
+  // uautonoma.cl Manual de imagen de marca (ene 2025), p. 20: Rojo 485 C
+  uautonoma:'#DA291C',
+  // uahurtado.cl Kit-Digital-Manual-Marca-general_V.1.pdf, p. 17: el color
+  // oficial es el negro (Process Black); el naranjo es de admisión y facultades
+  uah:'#000000',
+  // finis.cl normativa-de-uso-imagen-institucional.pdf, «Paleta cromática
+  // institucional»: cian principal (#0099BB); con blanco da 3,3:1, así que la
+  // sigla va en el negro de la misma paleta (6,3:1)
+  uft:['#0099BB','#000000'],
 };
 for(const [id,short,nombreCompleto,alias,mono] of UNIVERSIDADES_CHILE){
   const name=nombreCompleto.replace(/^Universidad /,'U. ');
-  const fondo=COLORES_UNIVERSIDAD[id];
-  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true,...(fondo?{colores:{fondo,texto:'#FFFFFF'}}:{})};
+  const color=COLORES_UNIVERSIDAD[id];
+  const [fondo,texto='#FFFFFF']=Array.isArray(color)?color:[color];
+  TENANTS[id]??={name,nombreCompleto,short,conArticulo:'la '+name,alias,...(mono?{mono}:{}),registroBasico:true,...(fondo?{colores:{fondo,texto}}:{})};
 }
 
 // Institutos profesionales y CFT con más matrícula (Mineduc, mismo directorio).
