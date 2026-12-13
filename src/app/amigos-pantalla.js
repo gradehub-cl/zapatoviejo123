@@ -914,7 +914,7 @@ async function publicarNotasAmigos(){
   if(!amigosVisible()||!amigosNotasDisponible||!amigosNotasComparte)return;
   const datos=resumenNotasAmigos(ramosParaCompartir()),firma=JSON.stringify(datos),v=amigosVersion;
   if(firma===_notasPublicadas)return;
-  try{await rpcAmigos('publicar_mis_notas',{p_ramos:datos});if(v===amigosVersion)_notasPublicadas=firma;}catch(e){}
+  try{await rpcAmigos('publicar_mis_notas',{p_ramos:datos,p_activar:false});if(v===amigosVersion)_notasPublicadas=firma;}catch(e){}
 }
 // Cada subida a la nube actualiza lo que se comparte (promedios y pruebas).
 function programarPublicarNotasAmigos(){clearTimeout(_notasTimer);_notasTimer=setTimeout(()=>{publicarNotasAmigos();publicarPruebasAmigos();},1500);}
@@ -933,7 +933,7 @@ async function publicarPruebasAmigos(){
   if(!amigosVisible()||!amigosCalendarioDisponible||!amigosPruebasComparte)return;
   const datos=resumenPruebasAmigos(S.ramos),firma=JSON.stringify(datos),v=amigosVersion;
   if(firma===_pruebasPublicadas)return;
-  try{await rpcAmigos('publicar_mis_pruebas',{p_pruebas:datos});if(v===amigosVersion)_pruebasPublicadas=firma;}catch(e){}
+  try{await rpcAmigos('publicar_mis_pruebas',{p_pruebas:datos,p_activar:false});if(v===amigosVersion)_pruebasPublicadas=firma;}catch(e){}
 }
 async function cambiarCompartirPruebas(valor){
   const sw=document.getElementById('amigos-pruebas'),v=amigosVersion;

@@ -68,7 +68,7 @@ const dia=n=>{const d=new Date(Date.now()-3*36e5);d.setUTCDate(d.getUTCDate()+n)
   assert.equal(await uno("select has_function_privilege('anon','public.publicar_mis_pruebas(jsonb,boolean)','EXECUTE')"),false);
   await sesion(A);
   assert.equal(await uno('select public.amigos_pruebas_estado()'),false,'parte apagado');
-  await assert.rejects(uno('select public.publicar_mis_pruebas($1)', ['[]']),/Activa Compartir pruebas/);
+  await assert.rejects(uno('select public.publicar_mis_pruebas(p_pruebas=>$1,p_activar=>false)', ['[]']),/Activa Compartir pruebas/);
   assert.equal(await uno('select public.publicar_mis_pruebas(p_pruebas=>$1,p_activar=>true)',[JSON.stringify([
     {ramo:'Curso Uno',sigla:'syn101',nombre:'Prueba 1',fecha:dia(3),hora:'10:00',nota:6.5,peso:30},
     {ramo:'Curso Uno',nombre:'Control',fecha:'2026-02-30'},{ramo:'Curso Dos',nombre:'Examen',fecha:dia(90)},{ramo:'',nombre:'x',fecha:dia(1)}])]),2,'fechas imposibles y vacíos se descartan');
@@ -78,10 +78,14 @@ const dia=n=>{const d=new Date(Date.now()-3*36e5);d.setUTCDate(d.getUTCDate()+n)
   assert(!JSON.stringify(cal).match(/6\.5|peso|nota/),'nunca notas ni ponderaciones');
   assert.equal((await q('select * from public.grupo_calendario($1,60)',[g])).length,2,'90 días adelante no entra ni pidiendo 60');
   await sesion(A);await uno('select public.dejar_de_compartir_pruebas()');
-  await assert.rejects(uno('select public.publicar_mis_pruebas($1)', [JSON.stringify([{ramo:'X',nombre:'P',fecha:dia(2)}])]),
+  await assert.rejects(uno('select public.publicar_mis_pruebas(p_pruebas=>$1,p_activar=>false)', [JSON.stringify([{ramo:'X',nombre:'P',fecha:dia(2)}])]),
     /Activa Compartir pruebas/,'una sincronización atrasada conserva apagado el permiso');
   assert.equal(await uno('select public.amigos_pruebas_estado()'),false);
   await sesion(C);assert.equal((await q('select * from public.grupo_calendario($1)',[g])).filter(c=>c.tipo==='prueba').length,0,'apagar borra lo publicado');
+  // La app 1.0 del App Store llama con un solo argumento al activar: sigue funcionando.
+  await sesion(A);assert.equal(await uno('select public.publicar_mis_pruebas($1)',['[]']),0);
+  assert.equal(await uno('select public.amigos_pruebas_estado()'),true,'la firma vieja activa como antes');
+  await uno('select public.dejar_de_compartir_pruebas()');
   paso('pruebas: apagadas por defecto, sin notas, validadas y se apagan');
 
   // ─── Bloqueo, otra U y salir ───

@@ -157,9 +157,11 @@ begin
 end;
 $$;
 
+-- Firma de la app 1.0 (App Store) y webs en caché: activa como siempre.
+-- Las versiones nuevas sincronizan con p_activar => false.
 create or replace function public.publicar_mis_pruebas(p_pruebas jsonb)
 returns integer language sql set search_path = '' as $$
-  select public.publicar_mis_pruebas(p_pruebas, false)
+  select public.publicar_mis_pruebas(p_pruebas, true)
 $$;
 
 create or replace function public.dejar_de_compartir_pruebas()

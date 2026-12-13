@@ -133,7 +133,7 @@ const ramo=(nombre,sigla,dias,inicio,fin,nota)=>({id:sigla,nombre,sigla,origen:{
   paso('hasta 15 personas por grupo y 10 grupos por persona');
 
   // ─── Notas ───
-  const pub=(ramos,activar=false)=>uno(activar?'select public.publicar_mis_notas(p_ramos=>$1,p_activar=>true)':'select public.publicar_mis_notas($1)',[JSON.stringify(ramos)]);
+  const pub=(ramos,activar=false)=>uno(activar?'select public.publicar_mis_notas(p_ramos=>$1,p_activar=>true)':'select public.publicar_mis_notas(p_ramos=>$1,p_activar=>false)',[JSON.stringify(ramos)]);
   assert.equal(await uno("select has_function_privilege('anon','public.publicar_mis_notas(jsonb,boolean)','EXECUTE')"),false);
   await sesion(A);
   assert.equal((await uno('select public.amigos_notas_estado()')).comparte,false,'parte apagado');

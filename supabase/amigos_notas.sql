@@ -87,9 +87,11 @@ begin
 end;
 $$;
 
+-- Firma de la app 1.0 (App Store) y webs en caché: activa como siempre.
+-- Las versiones nuevas sincronizan con p_activar => false.
 create or replace function public.publicar_mis_notas(p_ramos jsonb)
 returns integer language sql set search_path = '' as $$
-  select public.publicar_mis_notas(p_ramos, false)
+  select public.publicar_mis_notas(p_ramos, true)
 $$;
 
 create or replace function public.dejar_de_compartir_notas()
