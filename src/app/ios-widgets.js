@@ -19,8 +19,12 @@ function ramoConNotaHipotetica(r,e,x){
   }
   if(Number.isInteger(cat.slots)&&cat.slots>1){
     // Un evento de la categoría cubre sus casillas que no tienen fecha propia.
-    const ocupadas=new Set(cat.notas.filter(n=>Number.isInteger(n.slot)).map(n=>n.slot));
-    for(let i=0;i<cat.slots;i++)if(!ocupadas.has(i))cat.notas.push({id:'hipotetica'+i,nombre:cat.nombre,peso:1,valor:x,slot:i});
+    for(let i=0;i<cat.slots;i++){
+      const n=cat.notas.find(nota=>nota.slot===i);
+      if(n?.fecha||typeof n?.valor==='number')continue;
+      if(n)n.valor=x;
+      else cat.notas.push({id:'hipotetica'+i,nombre:cat.nombre,peso:1,valor:x,slot:i});
+    }
     return copia;
   }
   if(cat.notas.some(n=>typeof n.valor==='number'))return null;
@@ -34,26 +38,32 @@ function ramoConNotaHipotetica(r,e,x){
 // examen y la app 1,5 (Lucas, 2026-12-09). Nunca mostrar menos de lo que hace
 // falta. Devuelve null si no había nada así que llenar.
 function conPendientesNoPosteriores(r,e,x){
-  const limite=e.nota?.fecha||e.cat.fecha||null;
-  const antes=f=>!f||!limite||f<=limite;
+  const evento=e.nota?.fecha?e.nota:e.cat;
+  const antes=(cat,nota)=>{
+    const pendiente=nota?.fecha?nota:cat;
+    if(!pendiente.fecha||!evento.fecha)return true;
+    if(pendiente.fecha!==evento.fecha)return pendiente.fecha<evento.fecha;
+    // Sin una hora conocida no podemos afirmar que venga después.
+    return !pendiente.hora||!evento.hora||pendiente.hora<=evento.hora;
+  };
   let toco=false;
   (r.categorias||[]).forEach(c=>{
-    if(c.id===e.cat.id||categoriaEximida(r,c)||!(Number(c.peso)>0))return;
+    if(categoriaEximida(r,c)||!(Number(c.peso)>0))return;
     c.notas=Array.isArray(c.notas)?c.notas:[];
     if(Number.isInteger(c.slots)&&c.slots>1){
       for(let i=0;i<c.slots;i++){
         const n=c.notas.find(k=>k.slot===i);
         if(n&&typeof n.valor==='number')continue;
-        if(!antes(n?.fecha||c.fecha))continue;
+        if(!antes(c,n))continue;
         if(n)n.valor=x;else c.notas.push({id:'hipotetica-'+c.id+'-'+i,nombre:c.nombre,peso:1,valor:x,slot:i});
         toco=true;
       }
       return;
     }
     if(c.notas.some(n=>typeof n.valor==='number'))return;
-    const vacias=c.notas.filter(n=>antes(n.fecha||c.fecha));
+    const vacias=c.notas.filter(n=>antes(c,n));
     if(c.notas.length){vacias.forEach(n=>{n.valor=x;toco=true;});return;}
-    if(!antes(c.fecha))return;
+    if(!antes(c))return;
     c.notas.push({id:'hipotetica-'+c.id,nombre:c.nombre,peso:1,valor:x});toco=true;
   });
   return toco?r:null;
