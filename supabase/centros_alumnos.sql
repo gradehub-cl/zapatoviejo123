@@ -282,4 +282,150 @@ begin
 end; $$;
 revoke all on function admin.revisar_centro(uuid, text) from public, anon, authenticated;
 
+-- ═══ FASE 2 (2026-12-13): AVISOS A TU CARRERA + REVISIÓN DESDE LA APP ═══════
+-- Un centro aprobado publica hasta 2 avisos cada 7 días. Los avisos se
+-- entregan por universidad y el CELULAR decide si son de su carrera y año,
+-- igual que los anuncios de profes: el servidor nunca sabe quién los vio.
+-- «Alcance» es un contador sin identidad; cada dispositivo suma una vez.
+
+create table if not exists public.centro_avisos (
+  id          uuid primary key default gen_random_uuid(),
+  centro_id   uuid not null references public.centros(id) on delete cascade,
+  autor_id    uuid references auth.users(id) on delete set null,
+  carrera     text check (carrera is null or carrera ~ '^[A-Za-z0-9_-]{2,80}$'),
+  anio        smallint check (anio is null or anio between 1 and 7),
+  titulo      text not null check (char_length(btrim(titulo)) between 3 and 80),
+  cuerpo      text not null check (char_length(btrim(cuerpo)) between 10 and 500),
+  link        text check (link is null or (link ~ '^https://[^[:space:]/@]+[.][^[:space:]@]+$' and char_length(link) <= 200)),
+  desde       timestamptz not null default now(),
+  hasta       timestamptz not null,
+  retirado_at timestamptz,
+  retirado_por_admin boolean not null default false,
+  vistas      integer not null default 0,
+  silencios   integer not null default 0,
+  created_at  timestamptz not null default now(),
+  constraint centro_avisos_vigencia check (hasta > desde and hasta <= desde + interval '15 days')
+);
+create index if not exists centro_avisos_centro on public.centro_avisos (centro_id, created_at desc);
+alter table public.centro_avisos enable row level security;
+revoke all on public.centro_avisos from public, anon, authenticated;
+
+create or replace function public.centro_publicar_aviso(p_centro uuid, p_titulo text, p_cuerpo text,
+  p_link text, p_carrera text, p_anio integer, p_dias integer)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare c public.centros%rowtype; nuevo uuid; recientes integer;
+begin
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  select * into c from public.centros where id = p_centro for update;
+  if c.estado <> 'aprobado' then raise exception 'el centro todavía no está aprobado'; end if;
+  if p_carrera is not null and not (p_carrera = any(c.carreras)) then raise exception 'esa carrera no es de tu centro'; end if;
+  -- Los retirados también cuentan: borrar y volver a publicar no salta el tope.
+  select count(*) into recientes from public.centro_avisos
+   where centro_id = p_centro and created_at > now() - interval '7 days';
+  if recientes >= 2 then raise exception 'tope semanal: ya publicaron 2 avisos en los últimos 7 días'; end if;
+  insert into public.centro_avisos (centro_id, autor_id, carrera, anio, titulo, cuerpo, link, hasta)
+  values (p_centro, auth.uid(), p_carrera, p_anio, btrim(p_titulo), btrim(p_cuerpo), nullif(btrim(p_link), ''),
+          now() + make_interval(days => least(greatest(coalesce(p_dias, 7), 1), 14)))
+  returning id into nuevo;
+  return nuevo;
+end; $$;
+revoke all on function public.centro_publicar_aviso(uuid, text, text, text, text, integer, integer) from public, anon;
+grant execute on function public.centro_publicar_aviso(uuid, text, text, text, text, integer, integer) to authenticated;
+
+create or replace function public.centro_retirar_aviso(p_aviso uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare cid uuid;
+begin
+  select centro_id into cid from public.centro_avisos where id = p_aviso;
+  if cid is null or public.centro_rol(cid) is null then raise exception 'no eres parte de este centro'; end if;
+  update public.centro_avisos set retirado_at = coalesce(retirado_at, now()) where id = p_aviso;
+end; $$;
+revoke all on function public.centro_retirar_aviso(uuid) from public, anon;
+grant execute on function public.centro_retirar_aviso(uuid) to authenticated;
+
+-- Lo que ve la directiva: sus avisos con cuántos los vieron (nunca quiénes).
+create or replace function public.centro_mis_avisos(p_centro uuid)
+returns table (id uuid, titulo text, cuerpo text, carrera text, anio smallint, link text,
+  desde timestamptz, hasta timestamptz, retirado boolean, vistas integer, silencios integer, publicados_semana integer)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  return query select a.id, a.titulo, a.cuerpo, a.carrera, a.anio, a.link, a.desde, a.hasta,
+      a.retirado_at is not null, a.vistas, a.silencios,
+      (select count(*)::integer from public.centro_avisos x where x.centro_id = p_centro and x.created_at > now() - interval '7 days')
+    from public.centro_avisos a where a.centro_id = p_centro order by a.created_at desc limit 30;
+end; $$;
+revoke all on function public.centro_mis_avisos(uuid) from public, anon;
+grant execute on function public.centro_mis_avisos(uuid) to authenticated;
+
+-- Lo que recibe un estudiante: los avisos vigentes de su universidad. El
+-- celular filtra por carrera y año; el servidor no recibe ni la una ni el otro.
+create or replace function public.avisos_centros(p_tenant text)
+returns table (id uuid, centro_id uuid, centro text, carreras text[], carrera text, anio smallint,
+  titulo text, cuerpo text, link text, desde timestamptz, hasta timestamptz)
+language sql stable security definer set search_path = public as $$
+  select a.id, c.id, c.nombre, c.carreras, a.carrera, a.anio, a.titulo, a.cuerpo, a.link, a.desde, a.hasta
+    from public.centro_avisos a join public.centros c on c.id = a.centro_id
+   where c.tenant = p_tenant and c.estado = 'aprobado' and a.retirado_at is null
+     and now() between a.desde and a.hasta
+   order by a.desde desc limit 40;
+$$;
+revoke all on function public.avisos_centros(text) from public, anon;
+grant execute on function public.avisos_centros(text) to authenticated;
+
+-- Contadores sin identidad: el dispositivo recuerda que ya contó.
+create or replace function public.centro_aviso_contar(p_aviso uuid, p_tipo text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return; end if;
+  if p_tipo = 'vista' then
+    update public.centro_avisos set vistas = vistas + 1 where id = p_aviso and retirado_at is null and now() between desde and hasta;
+  elsif p_tipo = 'silencio' then
+    update public.centro_avisos set silencios = silencios + 1 where id = p_aviso;
+  end if;
+end; $$;
+revoke all on function public.centro_aviso_contar(uuid, text) from public, anon;
+grant execute on function public.centro_aviso_contar(uuid, text) to authenticated;
+
+-- ── Revisión desde la pestaña Administración (exige admin con segundo factor) ──
+create or replace function public.admin_centros()
+returns table (id uuid, nombre text, tenant text, carreras text[], correo_contacto text, instagram text,
+  estado text, postulo text, solicitado_at timestamptz, miembros integer, avisos_semana integer)
+language plpgsql stable security definer set search_path = public, admin as $$
+begin
+  perform admin.exigir_administrador();
+  return query select c.id, c.nombre, c.tenant, c.carreras, c.correo_contacto, c.instagram, c.estado,
+      u.email::text, c.solicitado_at,
+      (select count(*)::integer from public.centro_miembros m where m.centro_id = c.id),
+      (select count(*)::integer from public.centro_avisos a where a.centro_id = c.id and a.created_at > now() - interval '7 days')
+    from public.centros c left join auth.users u on u.id = c.solicitado_por
+   order by (c.estado = 'pendiente') desc, c.solicitado_at desc limit 200;
+end; $$;
+revoke all on function public.admin_centros() from public, anon;
+grant execute on function public.admin_centros() to authenticated;
+
+create or replace function public.admin_revisar_centro(p_centro uuid, p_estado text)
+returns text language plpgsql security definer set search_path = public, admin as $$
+declare r text;
+begin
+  perform admin.exigir_administrador();
+  r := admin.revisar_centro(p_centro, p_estado);
+  insert into admin.acciones (admin_id, accion, objetivo, detalle)
+  values (auth.uid(), 'revisar_centro', p_centro, jsonb_build_object('estado', p_estado, 'resultado', r));
+  return r;
+end; $$;
+revoke all on function public.admin_revisar_centro(uuid, text) from public, anon;
+grant execute on function public.admin_revisar_centro(uuid, text) to authenticated;
+
+create or replace function public.admin_retirar_aviso_centro(p_aviso uuid)
+returns void language plpgsql security definer set search_path = public, admin as $$
+begin
+  perform admin.exigir_administrador();
+  update public.centro_avisos set retirado_at = coalesce(retirado_at, now()), retirado_por_admin = true where id = p_aviso;
+  insert into admin.acciones (admin_id, accion, objetivo, detalle)
+  values (auth.uid(), 'retirar_aviso_centro', p_aviso, null);
+end; $$;
+revoke all on function public.admin_retirar_aviso_centro(uuid) from public, anon;
+grant execute on function public.admin_retirar_aviso_centro(uuid) to authenticated;
+
 commit;

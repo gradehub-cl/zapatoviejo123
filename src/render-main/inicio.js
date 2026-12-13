@@ -44,6 +44,7 @@ function renderHome(){
   if(typeof pintarHerramientasInicio==="function")pintarHerramientasInicio();
   renderPropuestasPautaHome();
   if(typeof renderAgenteInicio==='function')renderAgenteInicio();
+  if(typeof renderAvisosCentroInicio==='function')renderAvisosCentroInicio();
   renderRecorreccionesHome();
   renderNotaPendienteInicio();
   renderWrappedHome();
