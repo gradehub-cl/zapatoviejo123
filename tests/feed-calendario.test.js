@@ -13,7 +13,7 @@ const octetos = s => Buffer.byteLength(s, 'utf8');
 // con las mismas APIs que le da el runtime de Cloudflare.
 let ultimaPeticion = null, respuestaRPC = { ok: true, filas: [] };
 const contexto = {
-  TextEncoder, console, Date, URL,
+  TextEncoder, console, Date, URL, AbortSignal,
   fetch: async (url, init) => {
     ultimaPeticion = { url, init };
     if (!respuestaRPC.ok) return { ok: false, json: async () => null };
@@ -85,6 +85,8 @@ console.log('\n=== Un token con mala pinta no llega a la base ===');
   chk('un token bien formado sí consulta', ultimaPeticion !== null);
   chk('y el token viaja en el cuerpo, no en la URL de la RPC',
     !ultimaPeticion.url.includes(TOKEN) && ultimaPeticion.init.body.includes(TOKEN));
+  chk('la RPC lleva plazo y bloquea redirecciones',
+    ultimaPeticion.init.redirect==='manual' && ultimaPeticion.init.signal instanceof AbortSignal);
 }
 
 console.log('\n=== Por el .ics no se escapa una nota ===');

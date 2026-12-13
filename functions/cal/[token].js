@@ -145,6 +145,8 @@ export async function onRequestGet({ params }) {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/calendar_feed_data`, {
       method: 'POST',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8000),
       headers: {
         'Content-Type': 'application/json',
         apikey: SUPABASE_ANON_KEY,
