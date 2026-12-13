@@ -463,10 +463,10 @@
  </div>
   <dialog class="lp-pdfdlg" id="lp-pdfdlg" aria-labelledby="lp-pdf-tit">
    <div class="lp-pdf-cab"><h3 id="lp-pdf-tit">De tu programa en PDF a tu ramo</h3><button type="button" class="lp-pdf-x" data-lp-pdf-cierra aria-label="Cerrar">×</button></div>
-   <p class="lp-pdf-lead">Si tu ramo no tiene programa cargado, sube el PDF o una foto. GradeHub encuentra las ponderaciones y tú las revisas antes de guardarlas.</p>
+   <p class="lp-pdf-lead">Sube el PDF o una foto. GradeHub saca las ponderaciones y tú las revisas.</p>
    <div class="lp-pdf-cuerpo">
-    <div class="lp-pdf-hoja" aria-hidden="true"><b>MAT1610 · Cálculo I</b><small>6. Evaluación</small><p>La nota de presentación se calcula con <mark>tres interrogaciones (20% c/u)</mark> y <mark>controles (10%)</mark>.</p><p>El <mark>examen final pondera 30%</mark>. Para aprobar se requiere nota final ≥ 4,0.</p></div>
-    <div class="lp-pdf-ramo"><span class="lp-pdf-sello">Leído de tu PDF · revísalo</span><b>Cálculo I</b><div id="lp-pdf-filas"></div></div>
+    <div class="lp-pdf-hoja" aria-hidden="true"><span class="lp-pdf-scan"></span><b>MAT1610 · Cálculo I</b><small>Programa del curso · 2026-2</small><div class="lp-pdf-lin"><i></i><i></i><i style="--w:68%"></i></div><small>6. Evaluación</small><p>La nota de presentación se calcula con <mark data-f="0,1,2">tres interrogaciones (20% c/u)</mark> y <mark data-f="3">controles (10%)</mark>.</p><p>El <mark data-f="4">examen final pondera 30%</mark>. Para aprobar se requiere <mark data-f="r">nota final ≥ 4,0</mark>.</p><div class="lp-pdf-lin"><i></i><i style="--w:52%"></i></div></div>
+    <div class="lp-pdf-ramo"><span class="lp-pdf-sello">Leído de tu PDF · revísalo</span><b>Cálculo I</b><div id="lp-pdf-filas"></div><div class="lp-pdf-total" id="lp-pdf-total"><span>Total</span><b><span id="lp-pdf-suma">0</span>%</b></div><span class="lp-pdf-regla" id="lp-pdf-regla">Apruebas con nota final ≥ 4,0</span></div>
    </div>
    <p class="lp-nota">Un programa de ejemplo.</p>
   </dialog>
@@ -729,28 +729,85 @@ const C=[
  {k:['notas','canvas'],m:[['yo','Me saqué un 5,8 en el control 4 de Cálculo. Anótalo en GradeHub y dime cómo quedo.'],['ia','Listo, quedó como <b>propuesta</b>: confírmala en GradeHub y tu promedio se actualiza. Con ese 5,8, lo que necesitas en el examen baja de 4,6 a <b>4,3</b>. También vi en Canvas la nota del control 3 de Micro: ¿te la propongo?','proponer notas · qué necesito para aprobar · Canvas']]}];
 const ctx=[...document.querySelectorAll('#lp-ag-ctx li')];let turno=0,corre=0;
 const espera=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
-async function habla(i){const id=++corre;conv.innerHTML='';ctx.forEach(li=>li.classList.toggle('lp-ag-usa',C[i].k.includes(li.dataset.k)));
-  for(const [q,t,herr] of C[i].m){await espera(q==='ia'?900:150);if(id!==corre)return;
-    const b=document.createElement('div');b.className='lp-ag-burb lp-ag-'+q;
-    b.innerHTML=t+(herr?'<span class="lp-ag-herr">GradeHub · '+herr+'</span>':'');conv.appendChild(b);requestAnimationFrame(()=>b.classList.add('lp-on'));}}
+const toks=t=>t.match(/<[^>]+>|[^<\s]+\s*|\s+/g)||[];
+const pinta=(el,cls)=>{conv.appendChild(el);requestAnimationFrame(()=>el.classList.add(cls||'lp-on'));};
+const abajo=()=>{};
+async function habla(i){const id=++corre;conv.innerHTML='';ctx.forEach(li=>li.classList.remove('lp-ag-usa'));
+  const sigue=()=>id===corre;
+  for(const [q,t,herr] of C[i].m){
+    if(q==='yo'){await espera(200);if(!sigue())return;const b=document.createElement('div');b.className='lp-ag-burb lp-ag-yo';b.innerHTML=t;pinta(b);abajo();continue;}
+    // El agente piensa: puntitos.
+    await espera(350);if(!sigue())return;
+    const pt=document.createElement('div');pt.className='lp-ag-burb lp-ag-ia lp-ag-pts';pt.setAttribute('aria-label','Escribiendo');pt.innerHTML='<i></i><i></i><i></i>';pinta(pt);abajo();
+    await espera(700);if(!sigue())return;pt.remove();
+    // Revisa GradeHub, herramienta por herramienta, y se encienden los datos que usa.
+    const pasos=(herr||'').split(' · ').filter(Boolean);
+    const ul=document.createElement('ul');ul.className='lp-ag-pasos';ul.setAttribute('aria-label','Revisando GradeHub');pinta(ul);
+    const ks=C[i].k;
+    for(let p=0;p<pasos.length;p++){
+      const li=document.createElement('li');li.innerHTML='<span class="lp-ag-giro" aria-hidden="true"></span>'+(p===0?'Revisando GradeHub: ':'')+pasos[p];ul.appendChild(li);requestAnimationFrame(()=>li.classList.add('lp-on'));abajo();
+      ks.forEach((k,n)=>{if(n%pasos.length===p){const c=ctx.find(x=>x.dataset.k===k);if(c)c.classList.add('lp-ag-usa');}});
+      await espera(520);if(!sigue())return;li.classList.add('lp-listo');}
+    if(reduce)ks.forEach(k=>{const c=ctx.find(x=>x.dataset.k===k);if(c)c.classList.add('lp-ag-usa');});
+    // La respuesta se escribe de a poco, con cursor.
+    await espera(250);if(!sigue())return;
+    const b=document.createElement('div');b.className='lp-ag-burb lp-ag-ia lp-ag-escribe';pinta(b);
+    const tk=toks(t);
+    if(reduce){b.innerHTML=t;b.classList.remove('lp-ag-escribe');abajo();continue;}
+    for(let n=1;n<=tk.length;n++){
+      if(tk[n-1][0]==='<')continue;
+      b.innerHTML=tk.slice(0,n).join('')+'<span class="lp-ag-cur" aria-hidden="true"></span>';abajo();
+      await espera(28+Math.random()*38);if(!sigue())return;}
+    b.innerHTML=t;b.classList.remove('lp-ag-escribe');abajo();}}
 document.querySelectorAll('[data-ag]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-ag]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));turno=+b.dataset.ag;habla(turno);}));
 let ya=false;const go=()=>{if(!ya){ya=true;habla(0);}};
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){go();io.disconnect();}},{threshold:.3});io.observe(conv);}else go();
 })();
 
-/* Programa en PDF: panel que se abre desde la tarjeta (Lucas 13-12). */
+/* Programa en PDF: panel que nace de la tarjeta y vuelve a ella (Lucas 13-12).
+   Adentro, un escáner recorre el PDF, destaca cada parte y esa parte viaja a
+   armar el ramo de a poco. */
 (()=>{
 const dlg=document.getElementById('lp-pdfdlg');if(!dlg||!dlg.showModal)return;
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const filas=document.getElementById('lp-pdf-filas'),F=[['Interrogación 1',20],['Interrogación 2',20],['Interrogación 3',20],['Controles',10],['Examen',30]];
+const curva=()=>getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim()||'ease-out';
+const filas=document.getElementById('lp-pdf-filas'),total=document.getElementById('lp-pdf-total'),suma=document.getElementById('lp-pdf-suma'),regla=document.getElementById('lp-pdf-regla');
+const hoja=dlg.querySelector('.lp-pdf-hoja'),scan=dlg.querySelector('.lp-pdf-scan');
+const F=[['Interrogación 1',20],['Interrogación 2',20],['Interrogación 3',20],['Controles',10],['Examen',30]];
 let id=0;const espera=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
-async function anima(){const yo=++id;filas.innerHTML='';const ms=[...dlg.querySelectorAll('mark')];ms.forEach(m=>m.classList.remove('lp-on'));
-  for(const m of ms){await espera(420);if(yo!==id)return;m.classList.add('lp-on');}
-  for(const [n,p] of F){await espera(240);if(yo!==id)return;const f=document.createElement('div');f.className='lp-pdf-fila';f.innerHTML='<span>'+n+'</span><b>'+p+'%</b><i style="--p:'+p*2.5+'%"></i>';filas.appendChild(f);requestAnimationFrame(()=>f.classList.add('lp-on'));}}
-let previo=null;
-document.querySelectorAll('[data-lp-pdf]').forEach(b=>b.addEventListener('click',()=>{previo=b;dlg.showModal();anima();}));
-dlg.querySelector('[data-lp-pdf-cierra]').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+function fila(n,p){const f=document.createElement('div');f.className='lp-pdf-fila';f.innerHTML='<span>'+n+'</span><b>'+p+'%</b><i style="--p:'+p*2.5+'%"></i>';filas.appendChild(f);return f;}
+function vuela(desde,hasta,txt){if(reduce)return Promise.resolve();
+  const a=desde.getBoundingClientRect(),b=hasta.getBoundingClientRect(),c=document.createElement('span');
+  c.className='lp-pdf-vuela';c.textContent=txt;dlg.appendChild(c);
+  const anim=c.animate([{transform:'translate('+a.left+'px,'+a.top+'px)',opacity:1},{transform:'translate('+b.left+'px,'+b.top+'px)',opacity:.2}],{duration:520,easing:curva(),fill:'forwards'});
+  return anim.finished.then(()=>c.remove(),()=>c.remove());}
+async function anima(){const yo=++id;filas.innerHTML='';total.classList.remove('lp-on');regla.classList.remove('lp-on');suma.textContent='0';
+  const ms=[...hoja.querySelectorAll('mark')];ms.forEach(m=>m.classList.remove('lp-on'));scan.classList.remove('lp-on');
+  await espera(380);if(yo!==id)return;scan.classList.add('lp-on');let s=0;
+  for(const m of ms){
+    if(!reduce)scan.style.translate='0 '+(m.offsetTop-6)+'px';
+    await espera(460);if(yo!==id)return;m.classList.add('lp-on');await espera(260);if(yo!==id)return;
+    for(const k of m.dataset.f.split(',')){
+      if(k==='r'){await vuela(m,regla,m.textContent);if(yo!==id)return;regla.classList.add('lp-on');if(dlg.scrollHeight>dlg.clientHeight)regla.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});continue;}
+      const [n,p]=F[+k],f=fila(n,p);await vuela(m,f,n+' · '+p+'%');if(yo!==id)return;
+      requestAnimationFrame(()=>f.classList.add('lp-on'));if(dlg.scrollHeight>dlg.clientHeight)total.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});s+=p;suma.textContent=s;total.classList.add('lp-on');await espera(140);if(yo!==id)return;}}
+  if(!reduce)scan.style.translate='0 '+(hoja.clientHeight-8)+'px';await espera(400);if(yo!==id)return;scan.classList.remove('lp-on');total.classList.add('lp-listo');}
+let previo=null,cerrando=false;
+const tarjeta=()=>previo&&(previo.closest('.lp-tarj')||previo);
+function desde(){const r=tarjeta().getBoundingClientRect(),d=dlg.getBoundingClientRect();
+  return 'translate('+(r.left-d.left)+'px,'+(r.top-d.top)+'px) scale('+(r.width/d.width)+','+(r.height/d.height)+')';}
+function abre(b){previo=b;total.classList.remove('lp-listo');dlg.showModal();dlg.classList.add('lp-crece');
+  if(reduce){dlg.classList.remove('lp-crece');anima();return;}
+  const an=dlg.animate([{transform:desde(),transformOrigin:'0 0',opacity:.4},{transform:'none',transformOrigin:'0 0',opacity:1}],{duration:440,easing:curva()});
+  an.finished.then(()=>{dlg.classList.remove('lp-crece');anima();},()=>{});}
+function cierra(){if(cerrando||!dlg.open)return;id++;
+  if(reduce||!previo){dlg.close();return;}cerrando=true;dlg.classList.add('lp-crece');
+  const an=dlg.animate([{transform:'none',transformOrigin:'0 0',opacity:1},{transform:desde(),transformOrigin:'0 0',opacity:0}],{duration:340,easing:curva(),fill:'forwards'});
+  an.finished.then(()=>{dlg.close();an.cancel();dlg.classList.remove('lp-crece');cerrando=false;},()=>{cerrando=false;});}
+document.querySelectorAll('[data-lp-pdf]').forEach(b=>b.addEventListener('click',()=>abre(b)));
+dlg.querySelector('[data-lp-pdf-cierra]').addEventListener('click',cierra);
+dlg.addEventListener('click',e=>{if(e.target===dlg)cierra();});
+dlg.addEventListener('cancel',e=>{e.preventDefault();cierra();});
 dlg.addEventListener('close',()=>{id++;if(previo)previo.focus();});
 })();
 
