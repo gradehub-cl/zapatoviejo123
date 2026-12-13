@@ -729,10 +729,36 @@ const C=[
  {k:['notas','canvas'],m:[['yo','Me saqué un 5,8 en el control 4 de Cálculo. Anótalo en GradeHub y dime cómo quedo.'],['ia','Listo, quedó como <b>propuesta</b>: confírmala en GradeHub y tu promedio se actualiza. Con ese 5,8, lo que necesitas en el examen baja de 4,6 a <b>4,3</b>. También vi en Canvas la nota del control 3 de Micro: ¿te la propongo?','proponer notas · qué necesito para aprobar · Canvas']]}];
 const ctx=[...document.querySelectorAll('#lp-ag-ctx li')];let turno=0,corre=0;
 const espera=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
-async function habla(i){const id=++corre;conv.innerHTML='';ctx.forEach(li=>li.classList.toggle('lp-ag-usa',C[i].k.includes(li.dataset.k)));
-  for(const [q,t,herr] of C[i].m){await espera(q==='ia'?900:150);if(id!==corre)return;
-    const b=document.createElement('div');b.className='lp-ag-burb lp-ag-'+q;
-    b.innerHTML=t+(herr?'<span class="lp-ag-herr">GradeHub · '+herr+'</span>':'');conv.appendChild(b);requestAnimationFrame(()=>b.classList.add('lp-on'));}}
+const toks=t=>t.match(/<[^>]+>|[^<\s]+\s*|\s+/g)||[];
+const pinta=(el,cls)=>{conv.appendChild(el);requestAnimationFrame(()=>el.classList.add(cls||'lp-on'));};
+const abajo=()=>{};
+async function habla(i){const id=++corre;conv.innerHTML='';ctx.forEach(li=>li.classList.remove('lp-ag-usa'));
+  const sigue=()=>id===corre;
+  for(const [q,t,herr] of C[i].m){
+    if(q==='yo'){await espera(200);if(!sigue())return;const b=document.createElement('div');b.className='lp-ag-burb lp-ag-yo';b.innerHTML=t;pinta(b);abajo();continue;}
+    // El agente piensa: puntitos.
+    await espera(350);if(!sigue())return;
+    const pt=document.createElement('div');pt.className='lp-ag-burb lp-ag-ia lp-ag-pts';pt.setAttribute('aria-label','Escribiendo');pt.innerHTML='<i></i><i></i><i></i>';pinta(pt);abajo();
+    await espera(700);if(!sigue())return;pt.remove();
+    // Revisa GradeHub, herramienta por herramienta, y se encienden los datos que usa.
+    const pasos=(herr||'').split(' · ').filter(Boolean);
+    const ul=document.createElement('ul');ul.className='lp-ag-pasos';ul.setAttribute('aria-label','Revisando GradeHub');pinta(ul);
+    const ks=C[i].k;
+    for(let p=0;p<pasos.length;p++){
+      const li=document.createElement('li');li.innerHTML='<span class="lp-ag-giro" aria-hidden="true"></span>'+(p===0?'Revisando GradeHub: ':'')+pasos[p];ul.appendChild(li);requestAnimationFrame(()=>li.classList.add('lp-on'));abajo();
+      ks.forEach((k,n)=>{if(n%pasos.length===p){const c=ctx.find(x=>x.dataset.k===k);if(c)c.classList.add('lp-ag-usa');}});
+      await espera(520);if(!sigue())return;li.classList.add('lp-listo');}
+    if(reduce)ks.forEach(k=>{const c=ctx.find(x=>x.dataset.k===k);if(c)c.classList.add('lp-ag-usa');});
+    // La respuesta se escribe de a poco, con cursor.
+    await espera(250);if(!sigue())return;
+    const b=document.createElement('div');b.className='lp-ag-burb lp-ag-ia lp-ag-escribe';pinta(b);
+    const tk=toks(t);
+    if(reduce){b.innerHTML=t;b.classList.remove('lp-ag-escribe');abajo();continue;}
+    for(let n=1;n<=tk.length;n++){
+      if(tk[n-1][0]==='<')continue;
+      b.innerHTML=tk.slice(0,n).join('')+'<span class="lp-ag-cur" aria-hidden="true"></span>';abajo();
+      await espera(28+Math.random()*38);if(!sigue())return;}
+    b.innerHTML=t;b.classList.remove('lp-ag-escribe');abajo();}}
 document.querySelectorAll('[data-ag]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-ag]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));turno=+b.dataset.ag;habla(turno);}));
 let ya=false;const go=()=>{if(!ya){ya=true;habla(0);}};
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){go();io.disconnect();}},{threshold:.3});io.observe(conv);}else go();
