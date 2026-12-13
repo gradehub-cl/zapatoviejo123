@@ -150,8 +150,46 @@ console.log('\n=== iPad ===');
   chk('volver deslizando parte del borde del contenido, no de la barra lateral', /t\.clientX<desde\|\|t\.clientX>desde\+BORDE/.test(app));
   chk('Ajustes en iPad: la hoja lleva Cerrar, no un Volver oculto', /atrasOculto\?null:atras/.test(app));
 }
+console.log('\n=== Transición abortada al girar: no es un error ===');
+const abortos = (async () => {
+  const correr = (rechazo) => new Promise(res => {
+    const raiz = { dataset: {}, classList: { contains: c => c === 'app-nativa' } };
+    const sinAtrapar = [];
+    const ctx = { document: { documentElement: raiz, startViewTransition: cb => { cb(); return { finished: Promise.reject(rechazo) }; } },
+      matchMedia: () => ({ matches: false }) };
+    const oir = e => sinAtrapar.push(e);
+    process.on('unhandledRejection', oir);
+    vm.createContext(ctx); vm.runInContext(funcion + ';transicionNativa("push",()=>{})', ctx);
+    setTimeout(() => { process.off('unhandledRejection', oir); res({ sinAtrapar, nav: raiz.dataset.nav }); }, 20);
+  });
+  const abort = Object.assign(new Error('Transition was aborted because of invalid state. Viewport size changed'), { name: 'AbortError' });
+  const a = await correr(abort);
+  chk('un AbortError del navegador no llega a errores_app', a.sinAtrapar.length === 0);
+  chk('y la marca de navegación se limpia igual', a.nav === undefined);
+  const b = await correr(new TypeError('falla de verdad'));
+  chk('un error de verdad al cambiar de pantalla sigue saliendo', b.sinAtrapar.length === 1 && b.sinAtrapar[0].name === 'TypeError');
+})();
+
+console.log('\n=== El botón de envío movido a la barra sigue a mano ===');
+{
+  const fuenteBoton = app.match(/function botonEnvioDe\(form\)\{[\s\S]*?\n\}/)[0];
+  const enviar = { type: 'submit', getAttribute: k => k === 'form' ? 'profesor-postular' : null };
+  const otro = { type: 'submit', getAttribute: k => k === 'form' ? 'otro-form' : null };
+  const ctx = { document: { querySelectorAll: () => [otro, enviar] } };
+  vm.createContext(ctx); vm.runInContext(fuenteBoton, ctx);
+  ctx.__f = { id: 'profesor-postular', querySelector: () => null };
+  chk('en la app lo encuentra por su atributo form', vm.runInContext('botonEnvioDe(__f)', ctx) === enviar);
+  const dentro = { type: 'submit' };
+  ctx.__g = { id: 'x', querySelector: () => dentro };
+  chk('en la web, el de adentro del formulario', vm.runInContext('botonEnvioDe(__g)', ctx) === dentro);
+  ctx.__h = { id: '', querySelector: () => null };
+  chk('sin botón devuelve null, no revienta', vm.runInContext('botonEnvioDe(__h)', ctx) === null);
+  chk('postular como profesor ya no busca el primer botón del formulario',
+    !/const boton=form\.querySelector\('button'\);boton\.disabled=true/.test(leer('marketplace.js')));
+}
+
 // Las vibraciones de selección se resuelven en una promesa: el resumen las espera.
-vibraciones.then(() => {
+Promise.all([vibraciones, abortos]).then(() => {
   console.log(`\n${ok} OK, ${fail} FAIL`);
   if (fail) process.exit(1);
 });

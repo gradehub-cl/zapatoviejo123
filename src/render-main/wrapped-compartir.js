@@ -193,7 +193,7 @@ function descargarWrapped(){
 async function compartirWrapped(){
   if(!archivoWrappedVigente())return;
   const estado=_wrapped,archivo=estado.archivo;
-  if(!estado.vistaPrevia)track('wrapped_share',{});
+  if(!estado.vistaPrevia){track('wrapped_share',{});registrarWrapped('compartir',estado.i+1,estado.slides.length);}
   const historia=estado.i;
   if(!estado.pausa&&estado.slides?.length)pausarWrapped(true);
   try{

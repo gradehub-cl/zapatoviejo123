@@ -49,15 +49,19 @@ function ventanasLibresEnComun(mios,suyos,dia,{minimo=30}={}){
 function semanaLibresEnComun(mios,suyos,opciones){
   return DIAS_HORARIO.filter(([k])=>k!=='D').map(([dia,nombre])=>({dia,nombre,ventanas:ventanasLibresEnComun(mios,suyos,dia,opciones)})).filter(d=>d.ventanas.length);
 }
-// Ramos que toman los dos, por sigla (o nombre si falta). `mismaSeccion` solo
-// cuando ambos la tienen y coincide: así se sabe si van a la misma sala.
+// Ramos que toman los dos: por sigla cuando ambos la tienen y, si a alguno le
+// falta, por nombre. Así no se pierde el ramo en común mientras uno todavía no
+// recibe la sigla nueva de su malla (UDD, 2026-12). `mismaSeccion` solo cuando
+// ambos la tienen y coincide: así se sabe si van a la misma sala. `suya` es la
+// clave con que se pinta su semana (su sigla o su nombre, como la guarda).
 function ramosEnComun(mios,suyos){
-  const clave=r=>((typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla)||r.nombre||'').toString().trim().toUpperCase();
-  const deEl=new Map((suyos||[]).map(r=>[clave(r),r]));
-  return (mios||[]).filter(r=>clave(r)&&deEl.has(clave(r))).map(r=>{
-    const s=deEl.get(clave(r));
-    return {nombre:r.nombre,sigla:clave(r),mismaSeccion:Number.isInteger(r.seccion)&&r.seccion===s.seccion};
-  });
+  const texto=v=>(v||'').toString().trim().toUpperCase();
+  const sigla=r=>texto(typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla);
+  const mismo=(a,b)=>{const sa=sigla(a),sb=sigla(b);return sa&&sb?sa===sb:Boolean(texto(a.nombre))&&texto(a.nombre)===texto(b.nombre);};
+  return (mios||[]).map(r=>{
+    const s=(suyos||[]).find(x=>mismo(r,x));
+    return s?{nombre:r.nombre,sigla:sigla(r)||texto(r.nombre),suya:texto(s.sigla||s.nombre),mismaSeccion:Number.isInteger(r.seccion)&&r.seccion===s.seccion}:null;
+  }).filter(Boolean);
 }
 // Qué está haciendo ahora, solo con su horario (nunca con su ubicación):
 //   clase    → en clases hasta `hasta`, con ramo y sala

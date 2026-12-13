@@ -20,6 +20,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "get", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "archivosCurso", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leerArchivo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "enviarAlAgente", returnType: CAPPluginReturnPromise),
     ]
 
     static let api = CanvasPolitica.api
@@ -304,6 +305,54 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
             case 0: return "No pudimos conectar con Canvas. Revisa tu conexión."
             default: return "Canvas respondió con un error (\(codigo))."
             }
+        }
+    }
+
+    // ─── Canvas para tu agente (Lucas, 2026-12-11) ──────────────────────────
+    // Con el permiso explícito de la persona (botón en Ajustes › Agentes), el
+    // iPhone manda el token que ya guarda al servidor de GradeHub, que lo cifra
+    // para que su agente LEA Canvas. La URL es fija aquí: la web no puede
+    // elegir a dónde va el token, y el token nunca vuelve a la web.
+    @objc func enviarAlAgente(_ call: CAPPluginCall) {
+        guard let cuenta = cuenta(call) else { return }
+        let sesion = call.getString("jwt") ?? ""
+        let vence = call.getString("vence") ?? ""
+        guard CanvasPolitica.sesionValida(sesion), CanvasPolitica.venceValido(vence) else {
+            call.reject("Inicia sesión de nuevo para seguir.")
+            return
+        }
+        guard let token = Self.leerToken(cuenta) else {
+            call.reject("Conecta Canvas primero.", "401")
+            return
+        }
+        Task {
+            guard let url = URL(string: CanvasPolitica.servidorAgente),
+                  let cuerpo = try? JSONSerialization.data(withJSONObject: ["token": token, "vence": vence, "universidad": "uc"]) else {
+                call.reject("No pudimos conectar Canvas a tu agente."); return
+            }
+            let config = URLSessionConfiguration.ephemeral
+            config.urlCache = nil
+            config.httpCookieStorage = nil
+            config.httpShouldSetCookies = false
+            let session = URLSession(configuration: config, delegate: CanvasSinRedirecciones(), delegateQueue: nil)
+            defer { session.invalidateAndCancel() }
+            var pedido = URLRequest(url: url, timeoutInterval: 20)
+            pedido.httpMethod = "POST"
+            pedido.httpBody = cuerpo
+            pedido.setValue("Bearer \(sesion)", forHTTPHeaderField: "Authorization")
+            pedido.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            pedido.setValue("application/json", forHTTPHeaderField: "Accept")
+            guard let (datos, respuesta) = try? await session.data(for: pedido),
+                  let http = respuesta as? HTTPURLResponse, datos.count <= 16_384 else {
+                call.reject("No pudimos conectar con GradeHub. Revisa tu conexión."); return
+            }
+            let json = (try? JSONSerialization.jsonObject(with: datos)) as? [String: Any] ?? [:]
+            guard (200..<300).contains(http.statusCode), json["conectado"] as? Bool == true,
+                  let hasta = json["vence"] as? String, CanvasPolitica.venceValido(hasta) else {
+                let mensaje = (json["error"] as? String).map { String($0.prefix(200)) } ?? "No pudimos conectar Canvas a tu agente."
+                call.reject(mensaje, String(http.statusCode)); return
+            }
+            call.resolve(["conectado": true, "vence": hasta])
         }
     }
 

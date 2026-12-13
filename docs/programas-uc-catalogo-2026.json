@@ -1,0 +1,2495 @@
+{
+ "generado": "2026-12-11",
+ "fuente": "catalogo.uc.cl · programa institucional · sección Evaluación",
+ "alcance": "institutional_program (sin semestre, sección ni NRC)",
+ "parser": "uc-catalogo-3",
+ "cargados": [
+  {
+   "sigla": "ADP304G",
+   "nombre": "Ética Profesional",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ADP304G",
+   "leido": "2026-09-21T13:08:38.641Z",
+   "evaluationHash": "4d71d67a37cd93902e839ffb2e88a0abf20669ee71f51c7c4a0a979191922ff5",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Exposicion grupal: 30%\n-Informe escrito: 30%\n-Examen final escrito: 40%",
+   "evals": [
+    [
+     "Exposición grupal",
+     30
+    ],
+    [
+     "Informe escrito",
+     30
+    ],
+    [
+     "Examen final escrito",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "ADP305G",
+   "nombre": "Entorno y Relación con el Medio",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ADP305G",
+   "leido": "2026-09-21T13:08:39.795Z",
+   "evaluationHash": "855f2aca3f15ac5dfbfcc75e97e1396c2b87a288b3c50b710dda1b275a0eea47",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Control de Lectura: 10%\n-Analisis de casos: 20%\n-Informe parcial: 20%\n-Presentacion oral: 20%\n-Proyecto final: 30%",
+   "evals": [
+    [
+     "Control de lectura",
+     10
+    ],
+    [
+     "Análisis de casos",
+     20
+    ],
+    [
+     "Informe parcial",
+     20
+    ],
+    [
+     "Presentación oral",
+     20
+    ],
+    [
+     "Proyecto final",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "ANT150",
+   "nombre": "Teoría Antropológica II",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ANT150",
+   "leido": "2026-09-21T14:08:37.146Z",
+   "evaluationHash": "fba429c7cef726f8451ebc0c83646b9af745758922a9519919ea1c4d7f0ddd87",
+   "textoFuente": "V.  EVALUACION\n-      3 Pruebas escritas: 20% c/u\n-      Examen oral: 40%",
+   "evals": [
+    [
+     "Pruebas escritas",
+     60,
+     {
+      "slots": 3
+     }
+    ],
+    [
+     "Examen oral",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "ANT160",
+   "nombre": "Teoría Antropológica III",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ANT160",
+   "leido": "2026-09-21T14:08:38.261Z",
+   "evaluationHash": "fba429c7cef726f8451ebc0c83646b9af745758922a9519919ea1c4d7f0ddd87",
+   "textoFuente": "V.  EVALUACION\n-     3 Pruebas escritas: 20% c/u\n-     Examen oral: 40%",
+   "evals": [
+    [
+     "Pruebas escritas",
+     60,
+     {
+      "slots": 3
+     }
+    ],
+    [
+     "Examen oral",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "ANT170",
+   "nombre": "Introducción a la Etnografía",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ANT170",
+   "leido": "2026-09-21T14:08:41.819Z",
+   "evaluationHash": "e6adb836ca1f9470c05186933f268041a9cfd64a2bd221aa145e46ea7ad998e9",
+   "textoFuente": "V.  EVALUACION\n-      2 Pruebas escritas: 30% c/u\n-      Trabajo individual con ponderacion de 40%.",
+   "evals": [
+    [
+     "Pruebas escritas",
+     60,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Trabajo individual",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "ANT180",
+   "nombre": "Etnografía I",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ANT180",
+   "leido": "2026-09-21T14:08:43.045Z",
+   "evaluationHash": "65927e99ae20e0feca887ef0bbf9694e4588409af42643082aabe97fc4b84d35",
+   "textoFuente": "V.  EVALUACION\n-     Informe 1: 25%\n-     Informe 2: 35%\n-     Examen oral: 40%",
+   "evals": [
+    [
+     "Informe 1",
+     25
+    ],
+    [
+     "Informe 2",
+     35
+    ],
+    [
+     "Examen oral",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "ANT190",
+   "nombre": "Etnografía II",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ANT190",
+   "leido": "2026-09-21T14:08:44.208Z",
+   "evaluationHash": "4ac40e47b26c564cbc508e14f954ae73b0b3fa34f7ad1eb4b9d9090f3e51b38f",
+   "textoFuente": "V.   EVALUACION\n-      Ensayo breve inicial: 15%\n-      Ensayo final: 70%\n-      Asistencia, participacion y presentacion de avances en taller de escritura: 15%",
+   "evals": [
+    [
+     "Ensayo breve inicial",
+     15
+    ],
+    [
+     "Ensayo final",
+     70
+    ],
+    [
+     "Asistencia, participación y avances en taller de escritura",
+     15
+    ]
+   ]
+  },
+  {
+   "sigla": "ANT240",
+   "nombre": "Antropología de la Religión",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ANT240",
+   "leido": "2026-09-21T14:09:15.499Z",
+   "evaluationHash": "0f6a2d0f65e7391ff77ff39db3c1af8bd6f3eb94b2db5d28a77d53ba504f5710",
+   "textoFuente": "V.  EVALUACION\n-      2 Pruebas escritas: 30% c/u\n-      2 Ensayos individuales: 20% c/u",
+   "evals": [
+    [
+     "Pruebas escritas",
+     60,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Ensayos individuales",
+     40,
+     {
+      "slots": 2
+     }
+    ]
+   ]
+  },
+  {
+   "sigla": "ANT310",
+   "nombre": "Mediación e Interculturalidad",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ANT310",
+   "leido": "2026-09-21T14:09:52.500Z",
+   "evaluationHash": "5498244008652c1d717878a15144e1e82c220f0473f8963e7cdd172186fb794c",
+   "textoFuente": "V.  EVALUACION\n-       Prueba: 30%\n-       Presentacion oral o trabajo audiovisual: 30%\n-       Informe final sobre una propuesta de mediacion: 40%",
+   "evals": [
+    [
+     "Prueba",
+     30
+    ],
+    [
+     "Presentación oral o trabajo audiovisual",
+     30
+    ],
+    [
+     "Informe final sobre una propuesta de mediación",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "AQF3204",
+   "nombre": "Introducción a las Políticas Públicas",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=AQF3204",
+   "leido": "2026-09-21T14:13:15.425Z",
+   "evaluationHash": "eb094ffe2039b5df84e281ef504e3c2c482979a2e4bf8d90968a618437f51b42",
+   "textoFuente": "IV. EVALUACION\n-    Prueba parcial                                   30%\n-    Examen Final                                     30%\n-    Ensayo: 1? entrega Borrador inicial              10%\n-    2? Entrega Version Final Corregida               30%",
+   "evals": [
+    [
+     "Prueba parcial",
+     30
+    ],
+    [
+     "Examen final",
+     30
+    ],
+    [
+     "Ensayo: 1ª entrega (borrador)",
+     10
+    ],
+    [
+     "Ensayo: 2ª entrega (versión final)",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "BIO321F",
+   "nombre": "Fisiología del Ejercicio",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=BIO321F",
+   "leido": "2026-09-21T14:27:32.592Z",
+   "evaluationHash": "6228f6a3b411045522e196d0786cc27838dedb8403882fb7349f0f0a4d8b9813",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Prueba escrita: 50%\n-Ensayo: 20%\n-Examen final escrito: 30%",
+   "evals": [
+    [
+     "Prueba escrita",
+     50
+    ],
+    [
+     "Ensayo",
+     20
+    ],
+    [
+     "Examen final escrito",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "BIO415C",
+   "nombre": "Seminario de Investigación en Biología I",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=BIO415C",
+   "leido": "2026-09-21T14:29:25.592Z",
+   "evaluationHash": "27b822200ab072f3bfaa964bb2770176f4035fdb471fbd7fe55df74c514c2207",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Propuesta de investigacion escrita: 70%\n-Exposicion oral: 30%",
+   "evals": [
+    [
+     "Propuesta de investigación escrita",
+     70
+    ],
+    [
+     "Exposición oral",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "BIO416C",
+   "nombre": "Seminario de Investigación en Biología II",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=BIO416C",
+   "leido": "2026-09-21T14:29:27.319Z",
+   "evaluationHash": "a507b44062d4e2024ecc25cab1d8abc4ddb52be3a7853bea9338720bab17a1a9",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Informe escrito: 30%\n-Exposicion oral: 70%",
+   "evals": [
+    [
+     "Informe escrito",
+     30
+    ],
+    [
+     "Exposición oral",
+     70
+    ]
+   ]
+  },
+  {
+   "sigla": "COM109",
+   "nombre": "Historia de la Comunicación Social",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=COM109",
+   "leido": "2026-09-21T14:33:29.612Z",
+   "evaluationHash": "3c6e7b85bbc327adaa10846efcef1faca6513e7dcb96f0c22d7897400eef564b",
+   "textoFuente": "V. EVALUACION\n- 2 Controles de lectura: 30% c/u\n- Examen oral final: 40%",
+   "evals": [
+    [
+     "Controles de lectura",
+     60,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Examen oral final",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "COM403",
+   "nombre": "Comunicación y Persuasión",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=COM403",
+   "leido": "2026-09-21T14:34:09.064Z",
+   "evaluationHash": "3217ddf21aebd7422aa6b61b7d752c7393214a4172d9f3564be88b76dd690798",
+   "textoFuente": "V.EVALUACION\n- Trabajo de investigacion con exposicion en clases y trabajo escrito: 20%\n- 2 Controles de lectura: 20% c/u\n- 3 Trabajos en clases/grupales e individuales: 5% c/u\n- Examen final 25%",
+   "evals": [
+    [
+     "Trabajo de investigación con exposición en clases y trabajo escrito",
+     20
+    ],
+    [
+     "Controles de lectura",
+     40,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Trabajos en clases/grupales e individuales",
+     15,
+     {
+      "slots": 3
+     }
+    ],
+    [
+     "Examen final",
+     25
+    ]
+   ]
+  },
+  {
+   "sigla": "COM416",
+   "nombre": "Dirección y Conceptualización Visual Publicitaria",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=COM416",
+   "leido": "2026-09-21T14:34:20.623Z",
+   "evaluationHash": "b1f28f3f8cc199d4e5455ab598dddbfb5ba5458bb61bf7d151ed988e13b8d71b",
+   "textoFuente": "V.  EVALUACION\n-      2 Ensayos: 20% c/u\n-      3 Ejercicios: 10% c/u\n-      Trabajo final en grupo: 30%",
+   "evals": [
+    [
+     "Ensayos",
+     40,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Ejercicios",
+     30,
+     {
+      "slots": 3
+     }
+    ],
+    [
+     "Trabajo final en grupo",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "DNO1022",
+   "nombre": "Percepción y Composición",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=DNO1022",
+   "leido": "2026-09-21T14:47:27.842Z",
+   "evaluationHash": "5c20b604e4aac5b037ee8bdab2e2cbd4d93869b1c49742f815f56d9ad151f2ee",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Bitacora de aprendizaje (informes): 35%\n-Proyecto final: 50%\n-Fundamentacion del proyecto: 15%",
+   "evals": [
+    [
+     "Bitácora de aprendizaje (informes)",
+     35
+    ],
+    [
+     "Proyecto final",
+     50
+    ],
+    [
+     "Fundamentación del proyecto",
+     15
+    ]
+   ]
+  },
+  {
+   "sigla": "DNO1051",
+   "nombre": "Taller de Diseño Estrategico",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=DNO1051",
+   "leido": "2026-09-21T14:47:35.941Z",
+   "evaluationHash": "3ea257d9bd3aa940c9f7235aa7600c5860a08bcbb29201c5d5f8a84c4ad4b0b5",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Reflexion individual: 15%\n-Evaluacion de pares: 10%\n-Exposicion y presentacion oral: 45%\n-Exposicion final y presentacion oral del proyecto: 30%",
+   "evals": [
+    [
+     "Reflexión individual",
+     15
+    ],
+    [
+     "Evaluación de pares",
+     10
+    ],
+    [
+     "Exposición y presentación oral",
+     45
+    ],
+    [
+     "Exposición final y presentación oral del proyecto",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "DNO1052",
+   "nombre": "Formulación de Proyectos de Diseño",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=DNO1052",
+   "leido": "2026-09-21T14:47:36.815Z",
+   "evaluationHash": "4d71d67a37cd93902e839ffb2e88a0abf20669ee71f51c7c4a0a979191922ff5",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Exposicion grupal: 30%\n-Informe escrito: 30%\n-Examen final escrito: 40%",
+   "evals": [
+    [
+     "Exposición grupal",
+     30
+    ],
+    [
+     "Informe escrito",
+     30
+    ],
+    [
+     "Examen final escrito",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "DNO1061",
+   "nombre": "Taller de Diseño Para la Innovación",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=DNO1061",
+   "leido": "2026-09-21T14:47:38.639Z",
+   "evaluationHash": "465030c6c565c790a800f2d4548e164da123d699defa89894adfd0b4dc3c0d43",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Ensayo: 15%\n-Evaluacion de pares: 10%\n-Exposicion y presentacion oral: 45%\n-Exposicion final y presentacion oral del proyecto: 30%",
+   "evals": [
+    [
+     "Ensayo",
+     15
+    ],
+    [
+     "Evaluación de pares",
+     10
+    ],
+    [
+     "Exposición y presentación oral",
+     45
+    ],
+    [
+     "Exposición final y presentación oral del proyecto",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "DNO1082",
+   "nombre": "Ética del Diseño",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=DNO1082",
+   "leido": "2026-09-21T14:47:44.798Z",
+   "evaluationHash": "215a975adde378aa820225724ff6ada270a633edda57e71cf4ef2c693776090d",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Ficha de lectura: 20%\n-Ensayo: 20%\n-Exposicion grupal: 15%\n-Analisis de casos: 15%\n-Proyecto final: 30%",
+   "evals": [
+    [
+     "Ficha de lectura",
+     20
+    ],
+    [
+     "Ensayo",
+     20
+    ],
+    [
+     "Exposición grupal",
+     15
+    ],
+    [
+     "Análisis de casos",
+     15
+    ],
+    [
+     "Proyecto final",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "ENF2530",
+   "nombre": "Internado de Enfermería Electivo",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ENF2530",
+   "leido": "2026-09-21T15:31:28.124Z",
+   "evaluationHash": "08a621e9ecc64ad700a86de85ad23acd7512465cf2a7eae08eef730a8f70ff95",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Informe de Ejecucion Internado: 20%\n-Rubrica de evaluacion de desempe?os clinicos: 70%\n-Autoevaluacion: 10%",
+   "evals": [
+    [
+     "Informe de ejecución internado",
+     20
+    ],
+    [
+     "Rúbrica de evaluación de desempeños clínicos",
+     70
+    ],
+    [
+     "Autoevaluación",
+     10
+    ]
+   ]
+  },
+  {
+   "sigla": "EST214A",
+   "nombre": "Estética Americana",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=EST214A",
+   "leido": "2026-09-21T15:36:35.639Z",
+   "evaluationHash": "59ca2a21273947aa16f30148797a20f5d246be31e76fc8e269cd0dc890f0c41d",
+   "textoFuente": "V.   EVALUACION\n-     2 Informes de lectura: 25% c/u\n-     Trabajo de investigacion: 30%\n-     Presentacion expositiva: 20%",
+   "evals": [
+    [
+     "Informes de lectura",
+     50,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Trabajo de investigación",
+     30
+    ],
+    [
+     "Presentación expositiva",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "GEO3121",
+   "nombre": "Geografías Culturales",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=GEO3121",
+   "leido": "2026-09-21T15:47:14.009Z",
+   "evaluationHash": "2979a98afc400ca2ccf15d8c4ce64e70ab170f0c7f5d198099b4780b763107c9",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Prueba: 60%\n-Ensayo: 40%",
+   "evals": [
+    [
+     "Prueba",
+     60
+    ],
+    [
+     "Ensayo",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "GEO3514",
+   "nombre": "Gestión Territorial y Ambiental",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=GEO3514",
+   "leido": "2026-09-21T15:47:24.313Z",
+   "evaluationHash": "4eae691db3402418c6d52e40ddc931877b0fe9043878d385d1a2893fed8caaea",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Prueba: 40%\n-Control bibliografico: 30%\n-Trabajo final: 30%",
+   "evals": [
+    [
+     "Prueba",
+     40
+    ],
+    [
+     "Control bibliográfico",
+     30
+    ],
+    [
+     "Trabajo final",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "ICP0206",
+   "nombre": "Corrientes de Pensamiento Político Contemporáneo",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ICP0206",
+   "leido": "2026-09-21T15:54:09.728Z",
+   "evaluationHash": "1b0c5116c6824d52dbb6d4a70ef09391e2cd2491b85d30abb6454de312d727f1",
+   "textoFuente": "V.  EVALUACION\n-       Control de lectura 1: 10%\n-       Control de lectura 2: 10%\n-       Control de lectura 3: 10%\n-       Ensayo 1: 20%\n-       Ensayo 2: 20%\n-       Presentacion: 20%\n-       Participacion y asistencia: 10%",
+   "evals": [
+    [
+     "Control de lectura 1",
+     10
+    ],
+    [
+     "Control de lectura 2",
+     10
+    ],
+    [
+     "Control de lectura 3",
+     10
+    ],
+    [
+     "Ensayo 1",
+     20
+    ],
+    [
+     "Ensayo 2",
+     20
+    ],
+    [
+     "Presentación",
+     20
+    ],
+    [
+     "Participación y asistencia",
+     10
+    ]
+   ]
+  },
+  {
+   "sigla": "ICP0601",
+   "nombre": "Redacción en Ciencia Política",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=ICP0601",
+   "leido": "2026-09-21T15:55:27.363Z",
+   "evaluationHash": "218c300ab59f2987ce6c1534ed5da10d7af717f1cfb631e67a6ed1171bca3239",
+   "textoFuente": "V.  EVALUACION\n-      Controles parciales de redaccion (10): 80%\n-      Examen final: 20%",
+   "evals": [
+    [
+     "Controles parciales de redacción",
+     80,
+     {
+      "slots": 10
+     }
+    ],
+    [
+     "Examen final",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "IHI0224",
+   "nombre": "Historia de América Contemporánea",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=IHI0224",
+   "leido": "2026-09-21T16:01:21.972Z",
+   "evaluationHash": "6c105ad59926d31867f9b466072b133ea4d2be46a9da40426a9e111ecc8f4f76",
+   "textoFuente": "V. EVALUACION\n- 2 Ensayos: 20% c/u\n- Control: 25%\n- Examen final: 35%",
+   "evals": [
+    [
+     "Ensayos",
+     40,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Control",
+     25
+    ],
+    [
+     "Examen final",
+     35
+    ]
+   ]
+  },
+  {
+   "sigla": "IHI0301",
+   "nombre": "Investigación Histórica I",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=IHI0301",
+   "leido": "2026-09-21T16:01:24.742Z",
+   "evaluationHash": "9248c1b75e5f9f815ba6fba3f7d987253102e249f969ceb9810c7eb94dcde8b1",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Revision y busqueda de problemas historicos en articulos de investigacion:\t10%\n-Revision de literatura y formulacion de problema historico: 15%\n-Formulacion de hipotesis, objetivos y metodologia:\t15%\n-Integracion de la evidencia y analisis: 15%\n-Coevaluacion entre grupos:\t7,5%\n-Exposicion: 7,5%\n-Trabajo de integracion final y conclusiones: 30%",
+   "evals": [
+    [
+     "Búsqueda de problemas históricos en artículos de investigación",
+     10
+    ],
+    [
+     "Revisión de literatura y formulación de problema histórico",
+     15
+    ],
+    [
+     "Formulación de hipótesis, objetivos y metodología",
+     15
+    ],
+    [
+     "Integración de la evidencia y análisis",
+     15
+    ],
+    [
+     "Coevaluación entre grupos",
+     7.5
+    ],
+    [
+     "Exposición",
+     7.5
+    ],
+    [
+     "Trabajo de integración final y conclusiones",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "IHI0302",
+   "nombre": "Investigación Histórica II",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=IHI0302",
+   "leido": "2026-09-21T16:01:25.630Z",
+   "evaluationHash": "8af9c7511bef1ec3b077acd6e71272ea59f0d07b17c80dc7997d60c2dbd6ff39",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Trabajo Individual. Parte 1: 35%\n-Trabajo Individual. Parte 2: 35%\n-Trabajo Grupal. Parte 1: 15%\n-Trabajo Grupal. Parte 2: 15%",
+   "evals": [
+    [
+     "Trabajo individual, parte 1",
+     35
+    ],
+    [
+     "Trabajo individual, parte 2",
+     35
+    ],
+    [
+     "Trabajo grupal, parte 1",
+     15
+    ],
+    [
+     "Trabajo grupal, parte 2",
+     15
+    ]
+   ]
+  },
+  {
+   "sigla": "IIC2002",
+   "nombre": "Práctica de Ciencia de la Computación",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=IIC2002",
+   "leido": "2026-09-21T16:06:18.064Z",
+   "evaluationHash": "0fef9a1b00cda881e7d16dcd83be51f21df08435b0630ae20f91a67d744983db",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Evaluacion realizada por la institucion en que se desarrolla la practica: 30%\n-Informe escrito: 70%",
+   "evals": [
+    [
+     "Evaluación de la institución de práctica",
+     30
+    ],
+    [
+     "Informe escrito",
+     70
+    ]
+   ]
+  },
+  {
+   "sigla": "KIN409A",
+   "nombre": "Investigación en Kinesiología II",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=KIN409A",
+   "leido": "2026-09-21T16:18:06.943Z",
+   "evaluationHash": "054e081beb74cc583b35066c5f76778d45f20d5a116ea4876263074c64e0d0cc",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Informe estadistica descriptiva: 20%\n-Informe articulo cientifico: 30%\n-Nota de tutor: 10%\n-Co evaluacion: 10%\n-Defensa oral (examen): 30%",
+   "evals": [
+    [
+     "Informe estadística descriptiva",
+     20
+    ],
+    [
+     "Informe artículo científico",
+     30
+    ],
+    [
+     "Nota de tutor",
+     10
+    ],
+    [
+     "Coevaluación",
+     10
+    ],
+    [
+     "Defensa oral (examen)",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "NUT101",
+   "nombre": "Introducción a la Nutrición",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=NUT101",
+   "leido": "2026-09-21T22:01:34.636Z",
+   "evaluationHash": "7a4e5c8548d73d272344e5a1c3c4da4aacc24af3fe467c6c6604b15ec83709e8",
+   "textoFuente": "V. EVALUACION DE APRENDIZAJES\n- Informe bibliografico             : 30%\n- Desarrollo del rol nutricionista  : 25%\n- Test de entrada a catedras        : 10%\n- Trabajo A+S                       : 35%",
+   "evals": [
+    [
+     "Informe bibliográfico",
+     30
+    ],
+    [
+     "Desarrollo del rol nutricionista",
+     25
+    ],
+    [
+     "Test de entrada a cátedras",
+     10
+    ],
+    [
+     "Trabajo A+S",
+     35
+    ]
+   ]
+  },
+  {
+   "sigla": "NUT309A",
+   "nombre": "Ética para Nutrición",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=NUT309A",
+   "leido": "2026-09-21T22:01:57.160Z",
+   "evaluationHash": "8725a3050e91da94eb73b77a6fd13b5bc5c832c2db03e770bccaaecb370dd938",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Mini test: 10%\n-Ensayo: 15%\n-Prueba: 20%\n-Caso etico clinica: 15%\n-Debate: 10%\n-Apreciacion del tutor: 10%\n-Examen: 20%",
+   "evals": [
+    [
+     "Mini test",
+     10
+    ],
+    [
+     "Ensayo",
+     15
+    ],
+    [
+     "Prueba",
+     20
+    ],
+    [
+     "Caso ético clínica",
+     15
+    ],
+    [
+     "Debate",
+     10
+    ],
+    [
+     "Apreciación del tutor",
+     10
+    ],
+    [
+     "Examen",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "NUT413A",
+   "nombre": "Unidad de Investigación en Nutrición II",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=NUT413A",
+   "leido": "2026-09-21T22:02:09.873Z",
+   "evaluationHash": "8e678f052ecf29e248d1daea858ccc43cc7151bccdbbb173f1b98849c18a9864",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Avance escrito evaluado por docentes: 15%\n-Avance escrito coevaluado por pares: 5%\n-Avance oral evaluado por profesor jefe: 10%\n-Avance oral coevaluado por pares: 5%\n-Reporte escrito evaluado por docentes: 25%\n-Presentacion oral evaluada por docentes: 25%\n-Evaluacion de docente tutor: 10%\n-Autoevaluacion: 5%",
+   "evals": [
+    [
+     "Avance escrito evaluado por docentes",
+     15
+    ],
+    [
+     "Avance escrito coevaluado por pares",
+     5
+    ],
+    [
+     "Avance oral evaluado por profesor jefe",
+     10
+    ],
+    [
+     "Avance oral coevaluado por pares",
+     5
+    ],
+    [
+     "Reporte escrito evaluado por docentes",
+     25
+    ],
+    [
+     "Presentación oral evaluada por docentes",
+     25
+    ],
+    [
+     "Evaluación de docente tutor",
+     10
+    ],
+    [
+     "Autoevaluación",
+     5
+    ]
+   ]
+  },
+  {
+   "sigla": "OCU101A",
+   "nombre": "Desarrollo Creativo y Destrezas Terapéuticas",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=OCU101A",
+   "leido": "2026-09-21T22:02:18.965Z",
+   "evaluationHash": "d77e9992fbc13868f4852b6dc80b14fc1c409b74c5d03c16db56a7f851a79bfb",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Trabajo individual: 30%\n-Trabajo grupal : 30%\n-Portafolio: 40%",
+   "evals": [
+    [
+     "Trabajo individual",
+     30
+    ],
+    [
+     "Trabajo grupal",
+     30
+    ],
+    [
+     "Portafolio",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "OCU704A",
+   "nombre": "Investigación Aplicada en Ciencia de la Ocupación",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=OCU704A",
+   "leido": "2026-09-21T22:02:30.081Z",
+   "evaluationHash": "8cdb47bf186eb55cce2ec7200d2d7eea118ee20a69ff23fcc0f1a2159d36d934",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Prueba teorica: 20%\n-Propuesta de investigacion: 80%",
+   "evals": [
+    [
+     "Prueba teórica",
+     20
+    ],
+    [
+     "Propuesta de investigación",
+     80
+    ]
+   ]
+  },
+  {
+   "sigla": "PSI2503",
+   "nombre": "Salud Mental",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=PSI2503",
+   "leido": "2026-09-21T22:07:55.692Z",
+   "evaluationHash": "c4c9439007644e6fd846e4cd606b63416537df25d2735a9d2d29dd632ac70bad",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Evaluacion individual presencial 1: 25%\n-Evaluacion individual presencial 2: 25%\n-Trabajo grupal: 30%\n-Reflexion: 20%",
+   "evals": [
+    [
+     "Evaluación individual presencial 1",
+     25
+    ],
+    [
+     "Evaluación individual presencial 2",
+     25
+    ],
+    [
+     "Trabajo grupal",
+     30
+    ],
+    [
+     "Reflexión",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "QIF112",
+   "nombre": "Internado Clínico",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=QIF112",
+   "leido": "2026-09-21T22:09:58.918Z",
+   "evaluationHash": "6068072776782efe2249d5ca626e3ae41b759d9743b8e64cad4dab75269cec9c",
+   "textoFuente": "IV.  EVALUACION\n- Desempe?o en clinica hospital Clinico PUC: 20 %\n- Desempe?o en Hospital Geriatrico: 20 %\n- Desempe?o en Hospital El Salvador: 20 %\n- Atencion Farmaceutica en Farmacia Privada: 10%\n- Presentacion del Caso clinico: 10 %\n- Prueba I-1: 20 %",
+   "evals": [
+    [
+     "Desempeño en el Hospital Clínico UC",
+     20
+    ],
+    [
+     "Desempeño en hospital geriátrico",
+     20
+    ],
+    [
+     "Desempeño en Hospital El Salvador",
+     20
+    ],
+    [
+     "Atención farmacéutica en farmacia privada",
+     10
+    ],
+    [
+     "Presentación del caso clínico",
+     10
+    ],
+    [
+     "Prueba I-1",
+     20
+    ]
+   ]
+  },
+  {
+   "sigla": "REN290",
+   "nombre": "Taller de Práctica",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=REN290",
+   "leido": "2026-09-21T22:13:19.731Z",
+   "evaluationHash": "318e2ecffd4a187ce3bdc69ae604f647bde6437f56be1b19db276b93a19e02f7",
+   "textoFuente": "V.ESTRATEGIAS EVALUATIVAS\n-Informe de practica: 60%\n-Informe de supervisor de practica a traves de rubrica: 40%",
+   "evals": [
+    [
+     "Informe de práctica",
+     60
+    ],
+    [
+     "Informe de supervisor de práctica a través de rúbrica",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TBD010",
+   "nombre": "Introducción a la Teología",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TBD010",
+   "leido": "2026-09-21T22:18:52.499Z",
+   "evaluationHash": "32d055be7861525a11fd719db214a84e6dc60cef72986d1ece6c835f13581120",
+   "textoFuente": "V.  EVALUACION\n-      Estudio de autores: 20%\n-      Ensayo teologico: 30%\n-      Participacion en clases: 10%\n-      Examen final oral: 40%",
+   "evals": [
+    [
+     "Estudio de autores",
+     20
+    ],
+    [
+     "Ensayo teológico",
+     30
+    ],
+    [
+     "Participación en clases",
+     10
+    ],
+    [
+     "Examen final oral",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TBD020",
+   "nombre": "Mariología",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TBD020",
+   "leido": "2026-09-21T22:18:57.898Z",
+   "evaluationHash": "5add5e2e8a5294c4abbca768285d50dd59244b90b41f49c8490e98a6cec944c0",
+   "textoFuente": "V. EVALUACION\n- Prueba escrita/oral: 60%\n- Trabajo de investigacion: 40%",
+   "evals": [
+    [
+     "Prueba escrita/oral",
+     60
+    ],
+    [
+     "Trabajo de investigación",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TBD021",
+   "nombre": "Sacramentos de Iniciación Cristiana",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TBD021",
+   "leido": "2026-09-21T22:18:58.791Z",
+   "evaluationHash": "ca19cb5b2e7240ffe50d42d8d246eb926fc3de192c030e2e5b7259ca3a15d633",
+   "textoFuente": "V. EVALUACION\n- 2 Controles escritos: 20% c/u\n- Lectura de una serie de textos minimos: 25%\n- Examen final oral: 35%",
+   "evals": [
+    [
+     "Controles escritos",
+     40,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Lectura de una serie de textos mínimos",
+     25
+    ],
+    [
+     "Examen final oral",
+     35
+    ]
+   ]
+  },
+  {
+   "sigla": "TBH041",
+   "nombre": "Historia de la Iglesia en Chile",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TBH041",
+   "leido": "2026-09-21T22:19:06.001Z",
+   "evaluationHash": "8ac2a8f1b4c90707fee0ed8a001882e8549e7886e471492570c8a7cdc67b4688",
+   "textoFuente": "V.  EVALUACION\n-   3 Pruebas: 20% c/u\n-   Examen final: 40%",
+   "evals": [
+    [
+     "Pruebas",
+     60,
+     {
+      "slots": 3
+     }
+    ],
+    [
+     "Examen final",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TSL171",
+   "nombre": "Memoria del Trabajo Social",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TSL171",
+   "leido": "2026-09-21T22:27:18.408Z",
+   "evaluationHash": "105c0cda0cfb1c4841a9e135ace4187097c70b366329975a25908ae9430d8046",
+   "textoFuente": "VI.EVALUACION DE APRENDIZAJES\n-Presentacion oral de lectura: 15%\n-Prueba escrita individual: 25%\n-Prueba oral: 25%\n-Trabajo final escrito individual: 35%",
+   "evals": [
+    [
+     "Presentación oral de lectura",
+     15
+    ],
+    [
+     "Prueba escrita individual",
+     25
+    ],
+    [
+     "Prueba oral",
+     25
+    ],
+    [
+     "Trabajo final escrito individual",
+     35
+    ]
+   ]
+  },
+  {
+   "sigla": "TSL174",
+   "nombre": "Epistemología para el Trabajo Social",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TSL174",
+   "leido": "2026-09-21T22:27:21.908Z",
+   "evaluationHash": "052120ec18a9793468a0b7d09a9b6a70397107853a51b921aa94c46b461b32cc",
+   "textoFuente": "VI.EVALUACION DE APRENDIZAJES\n-Control de lectura: 20%\n-Analisis grupal de lectura: 30%\n-Portafolio de analisis de casos: 50%",
+   "evals": [
+    [
+     "Control de lectura",
+     20
+    ],
+    [
+     "Análisis grupal de lectura",
+     30
+    ],
+    [
+     "Portafolio de análisis de casos",
+     50
+    ]
+   ]
+  },
+  {
+   "sigla": "TSL271",
+   "nombre": "Estrategias de Producción y Análisis de Datos Cualitativos (A+S)",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TSL271",
+   "leido": "2026-09-21T22:27:39.364Z",
+   "evaluationHash": "4ecf49831576a30f2f1b2655314f20c5f95dda34bf23b16613a7fb5ae5aedf9a",
+   "textoFuente": "VI.EVALUACION DE APRENDIZAJES\n-Prueba de analisis critico: 25%\n-Trabajo de investigacion cualitativa: 45%\n-Analisis critico de investigaciones reales terminadas o en curso: 30%",
+   "evals": [
+    [
+     "Prueba de análisis crítico",
+     25
+    ],
+    [
+     "Trabajo de investigación cualitativa",
+     45
+    ],
+    [
+     "Análisis crítico de investigaciones reales terminadas o en curso",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "TSL335",
+   "nombre": "Estrategias de Análisis Organizacional",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TSL335",
+   "leido": "2026-09-21T22:27:59.143Z",
+   "evaluationHash": "fcc802f3b65997d764f8a01c010dcc3a1fd3775f62f1b5050dc6367166eaeddf",
+   "textoFuente": "VI.EVALUACION DE APRENDIZAJES\n-Control de lectura: 15%\n-Analisis de practica: 40%\n-Informe escrito: 45%",
+   "evals": [
+    [
+     "Control de lectura",
+     15
+    ],
+    [
+     "Análisis de práctica",
+     40
+    ],
+    [
+     "Informe escrito",
+     45
+    ]
+   ]
+  },
+  {
+   "sigla": "TSL490",
+   "nombre": "Gestión y Liderazgo de Intervenciones",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TSL490",
+   "leido": "2026-09-21T22:28:53.171Z",
+   "evaluationHash": "6d8d9df490a317b0e1a6d15b7af0ba4af55e374e16d23ae235427fe2f4a872f3",
+   "textoFuente": "VI.EVALUACION DE APRENDIZAJES\n-Ensayo individual: 20%\n-Prueba individual escrita: 35%\n-Trabajo grupal: 45%",
+   "evals": [
+    [
+     "Ensayo individual",
+     20
+    ],
+    [
+     "Prueba individual escrita",
+     35
+    ],
+    [
+     "Trabajo grupal",
+     45
+    ]
+   ]
+  },
+  {
+   "sigla": "TSL496",
+   "nombre": "Políticas Públicas y Ciudadanía",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TSL496",
+   "leido": "2026-09-21T22:28:58.011Z",
+   "evaluationHash": "e22795bfcc27845c1019865c98f681f1dec2e85a16d1d8c32521c38174e8b446",
+   "textoFuente": "VI.EVALUACION DE APRENDIZAJES\n-Ensayo: 35%\n-Propuesta implementacion de politica publica: 65%",
+   "evals": [
+    [
+     "Ensayo",
+     35
+    ],
+    [
+     "Propuesta implementación de política pública",
+     65
+    ]
+   ]
+  }
+ ],
+ "fuera": [
+  {
+   "sigla": "ACT1225",
+   "nombre": "Gestión y Producción Teatral",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios prácticos de aplicación en clases 20%"
+  },
+  {
+   "sigla": "ADP001D",
+   "nombre": "Introducción al Derecho",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 20%"
+  },
+  {
+   "sigla": "ADP001E",
+   "nombre": "Fundamentos de Macroeconomía",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas 20%"
+  },
+  {
+   "sigla": "ADP001G",
+   "nombre": "Justicia y Bien Común",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 30%"
+  },
+  {
+   "sigla": "ADP002D",
+   "nombre": "Instituciones y Garantías del Estado",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 30%"
+  },
+  {
+   "sigla": "ADP002E",
+   "nombre": "Economía del Sector Público",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 50%"
+  },
+  {
+   "sigla": "ADP002G",
+   "nombre": "Gestión Pública I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura y reflexiones críticas 50%"
+  },
+  {
+   "sigla": "ADP005G",
+   "nombre": "Evidencia para la Gestión Pública",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 20%"
+  },
+  {
+   "sigla": "ADP301E",
+   "nombre": "Habilidades Directivas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Casos 20%, Pruebas 20%"
+  },
+  {
+   "sigla": "ADP302G",
+   "nombre": "Probidad y Transparencia",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ensayos 20%"
+  },
+  {
+   "sigla": "ADP303G",
+   "nombre": "Auditoría Gubernamental",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lecturas 10%"
+  },
+  {
+   "sigla": "AGL060",
+   "nombre": "Taller 3",
+   "motivo": "nombre genérico («Taller 3») que choca con otros talleres"
+  },
+  {
+   "sigla": "AGL070",
+   "nombre": "Taller 4",
+   "motivo": "nombre genérico («Taller 4»)"
+  },
+  {
+   "sigla": "AGL090",
+   "nombre": "Taller 5",
+   "motivo": "nombre genérico («Taller 5»)"
+  },
+  {
+   "sigla": "AGR316",
+   "nombre": "Planificación Territorial",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Evaluaciones escritas 50%"
+  },
+  {
+   "sigla": "AGZ303",
+   "nombre": "Producción de Rumiantes",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 50%, Presentaciones e informes 20%"
+  },
+  {
+   "sigla": "ANT106",
+   "nombre": "Análisis de Datos Cuantitativos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos prácticos 30%"
+  },
+  {
+   "sigla": "ANT107",
+   "nombre": "Ética Social",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 25%, Presentaciones y participación en seminario 25%"
+  },
+  {
+   "sigla": "ANT133",
+   "nombre": "Introducción a la Investigación Cualitativa",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 50%"
+  },
+  {
+   "sigla": "ANT1610",
+   "nombre": "Teoría Arqueológica y Cultura Material Moderna",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "ANT200",
+   "nombre": "Antropología del Parentesco y el Genero",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 60%"
+  },
+  {
+   "sigla": "ANT302Q",
+   "nombre": "Prehistoria de América",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 50%"
+  },
+  {
+   "sigla": "AQC0200",
+   "nombre": "Técnicas y Construcción",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones teóricas 66.6%"
+  },
+  {
+   "sigla": "AQH0400",
+   "nombre": "Debates de la Arquitectura Contemporánea",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Grupos de lectura 30%"
+  },
+  {
+   "sigla": "AQT0000",
+   "nombre": "Taller de Formación y Representación I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios grupales 30%, Ejercicios individuales 50%"
+  },
+  {
+   "sigla": "AQT0200",
+   "nombre": "Taller de Formación y Representación II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios semanales, individuales o grupales 70%"
+  },
+  {
+   "sigla": "AQU0300",
+   "nombre": "Ciudad y Paisaje III: Urbanismo Desde el Paisaje",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos de descripción y análisis de caso de estudio (grupal) 30%"
+  },
+  {
+   "sigla": "BCH020",
+   "nombre": "Experiencias de Inmersión Académica y Profesional I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Bitácoras 30%"
+  },
+  {
+   "sigla": "BIO010",
+   "nombre": "Biología Inicial",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles individuales 20%"
+  },
+  {
+   "sigla": "BIO105C",
+   "nombre": "Desafíos de las Ciencias Biologicas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 50%"
+  },
+  {
+   "sigla": "BIO118C",
+   "nombre": "Evolución",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 75%, Informes de talleres prácticos 25%"
+  },
+  {
+   "sigla": "BIO120C",
+   "nombre": "Biología y Diversidad Vegetal",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 50%, Informes de laboratorio 25%"
+  },
+  {
+   "sigla": "BIO140M",
+   "nombre": "Invertebrados Marinos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 55%, Informes 15%"
+  },
+  {
+   "sigla": "BIO205M",
+   "nombre": "Vertebrados Marinos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 60%, Ensayos e informes de actividades prácticas 20%"
+  },
+  {
+   "sigla": "BIO210B",
+   "nombre": "Biología Computacional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 30%, Proyectos 40%"
+  },
+  {
+   "sigla": "BIO215C",
+   "nombre": "Metodología para la Investigación Biológica",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos de taller grupal 30%, Informes escritos 30%"
+  },
+  {
+   "sigla": "BIO230C",
+   "nombre": "Bioestadística",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 75%"
+  },
+  {
+   "sigla": "BIO244C",
+   "nombre": "Genética Integrativa",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 45%, Informes de trabajos prácticos 20%, Controles de ayudantías 35%"
+  },
+  {
+   "sigla": "BIO310C",
+   "nombre": "Biomatemática: Modelación de Sistemas Biológicos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles 50%"
+  },
+  {
+   "sigla": "BIO333C",
+   "nombre": "El Sistema Terrestre",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "BIO385C",
+   "nombre": "Trabajo Experimental en Biología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos de taller 40%"
+  },
+  {
+   "sigla": "BIO390C",
+   "nombre": "Fisiología de Sistemas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 60%, Presentaciones orales 30%, Informes de laboratorio 10%"
+  },
+  {
+   "sigla": "BIO402M",
+   "nombre": "Gestión, Producción y Restauración Marina",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos prácticos 30%"
+  },
+  {
+   "sigla": "BIO412M",
+   "nombre": "Socioecología y Conservación Marina",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 50%, Informes terreno 15%"
+  },
+  {
+   "sigla": "CCL2413",
+   "nombre": "Taller de Habilidades Académicas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Talleres 50%"
+  },
+  {
+   "sigla": "CCL2484",
+   "nombre": "Transformación Digital en la Industria de la Construcción",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Talleres 50%, Informes sobre debates 10%, Pruebas escritas 40%"
+  },
+  {
+   "sigla": "CCL2491",
+   "nombre": "Taller de Desafíos en Construcción",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Presentaciones orales 20%, Informes escritos parciales 20%"
+  },
+  {
+   "sigla": "CLG0000",
+   "nombre": "Seminario College",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios de reflexión y formulación de preguntas 40%, Actividades en aula como controles de entrada o de salida 25%"
+  },
+  {
+   "sigla": "CLG0020",
+   "nombre": "Exploraciones en Ciencias Sociales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios en clase 25%, Informes de lectura 25%"
+  },
+  {
+   "sigla": "CLG0030",
+   "nombre": "Exploraciones Interdisciplinarias en Las Ciencias Naturales y Matemáticas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles individuales en clase 25%"
+  },
+  {
+   "sigla": "COM117",
+   "nombre": "Narración Interactiva",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos en clases 20%"
+  },
+  {
+   "sigla": "CSS301A",
+   "nombre": "Análisis del Movimiento Ocupacional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 70%, Informes de laboratorio 30%"
+  },
+  {
+   "sigla": "DER001L",
+   "nombre": "Instituciones del Estado de Derecho Chileno",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 20%"
+  },
+  {
+   "sigla": "DNO1014",
+   "nombre": "Historias del Diseño y sus Contextos Historicos",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "DNO1023",
+   "nombre": "Diseño, Tecnología y Sociedad",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Lecturas y análisis críticos 30%, Ejercicios prácticos 30%"
+  },
+  {
+   "sigla": "DNO1042",
+   "nombre": "Materiales y Procesos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Proyectos de mejora de materiales y procesos productivos 30%"
+  },
+  {
+   "sigla": "DNO1043",
+   "nombre": "Teoría y Crítica Contemporánea de la Cultura del Diseño",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Exposiciones orales de posturas críticas 20%"
+  },
+  {
+   "sigla": "DNO1062",
+   "nombre": "Diseño Crítico",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Presentaciones de proyectos 30%"
+  },
+  {
+   "sigla": "DNO1063",
+   "nombre": "Pensamiento Computacional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios prácticos clase a clase 20%, Ejercicios prácticos intermedios 40%"
+  },
+  {
+   "sigla": "DNO1071",
+   "nombre": "Taller de Diseño para Escenarios Futuros",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Encargos de taller 60%"
+  },
+  {
+   "sigla": "DNO1072",
+   "nombre": "Diseño de Intangibles y Sistemas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Proyectos aplicados 40%, Informes bibliográfico 20%, Controles de lectura crítica de literatura especializada 30%"
+  },
+  {
+   "sigla": "DNO1081",
+   "nombre": "Taller de Integración Interdisciplinar",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios de taller 60%"
+  },
+  {
+   "sigla": "EAA1520",
+   "nombre": "Inferencia Estadística",
+   "motivo": "otra malla usa ese nombre con otra sigla (EAA1520/EYP2114)"
+  },
+  {
+   "sigla": "EAE1110",
+   "nombre": "Introducción a la Microeconomía",
+   "motivo": "ya tiene programa (sigla)"
+  },
+  {
+   "sigla": "EAF010",
+   "nombre": "Economía y Sociedad",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles 48%"
+  },
+  {
+   "sigla": "ECM2001",
+   "nombre": "Educación Sexual, Autocuidado y Afectividad",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles escritos 55%, Exposiciones orales 20%, Informes escritos del trabajo grupal 25%"
+  },
+  {
+   "sigla": "ECM202M",
+   "nombre": "Modelación Matemática",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas 20%, Pruebas escritas 50%"
+  },
+  {
+   "sigla": "ECM409M",
+   "nombre": "Seminario de Investigación Aplicada a la Enseñanza/Aprendizaje de la Matemática",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Avances del proyecto durante su desarrollo 60%, Instancias de evaluación sumativa 30%"
+  },
+  {
+   "sigla": "ECM451Q",
+   "nombre": "Seminario de Investigación Aplicada a la Enseñanza/Aprendizaje de la Química",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Avances del proyecto durante su desarrollo 60%, Instancias de evaluación sumativa 30%"
+  },
+  {
+   "sigla": "ECM470B",
+   "nombre": "Seminario de Investigación Aplicada a la Enseñanza/Aprendizaje de la Biología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Avances del proyecto durante su desarrollo 60%, Instancias de evaluación sumativa 30%"
+  },
+  {
+   "sigla": "EDU0012",
+   "nombre": "Psicolinguística Evolutiva",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de contenidos 40%, Informes de investigación/monografías 40%"
+  },
+  {
+   "sigla": "EDU0013",
+   "nombre": "Fonoaudiología en Educación",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de contenidos 40%, Trabajos prácticos en contextos educativos 40%"
+  },
+  {
+   "sigla": "ENF1205",
+   "nombre": "Cuidados de Enfermería I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Controles de lectura 10%"
+  },
+  {
+   "sigla": "ENF2208",
+   "nombre": "Cuidados de Enfermería II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Controles de lectura 10%"
+  },
+  {
+   "sigla": "ENF2322",
+   "nombre": "Fundamentos Éticos del Ejercicio Profesional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 45%, Fichas de lectura 5%"
+  },
+  {
+   "sigla": "ENF2420",
+   "nombre": "Cuidados de Enfermería en Personas con Condiciones Crónicas de Salud",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 15%"
+  },
+  {
+   "sigla": "ENF2518",
+   "nombre": "Internado de Enfermería en Urgencias",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%"
+  },
+  {
+   "sigla": "EST260F",
+   "nombre": "Seminario Tutorial",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "ETI0020",
+   "nombre": "Ética Veterinaria",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%"
+  },
+  {
+   "sigla": "ETI1002",
+   "nombre": "Ética para Ingeniería en Recursos Naturales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas de carácter aplicado 40%, Reportes de lectura 15%, Informes de trabajos grupales (presentación oral y escrita) 25%, Informes escritos de análisis de casos (grupales e individuales) 20%"
+  },
+  {
+   "sigla": "ETI195",
+   "nombre": "Ética para Ciencia de Datos y Estadística",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Talleres aplicados 30%, Actividades evaluadas en clase 30%"
+  },
+  {
+   "sigla": "ETI2010",
+   "nombre": "Filosofía y Ética de la Ciencia",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 20%, Pruebas escritas 50%"
+  },
+  {
+   "sigla": "EYP2007",
+   "nombre": "Desarrollo de Carrera y Empleabilidad para Estadísticos",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "FCS010",
+   "nombre": "Paradigmas de las Ciencias Sociales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Trabajos prácticos 40%"
+  },
+  {
+   "sigla": "FCS020",
+   "nombre": "Cambios Culturales del Siglo XXI",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Reportes breves de lectura 60%"
+  },
+  {
+   "sigla": "FIL009",
+   "nombre": "Heidegger",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL019",
+   "nombre": "Filosofía Social",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL021",
+   "nombre": "Historia de la Filosofía Antigua",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL022",
+   "nombre": "Historia de la Filosofía Medieval",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL023",
+   "nombre": "Historia de la Filosofía Moderna",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "FIL024",
+   "nombre": "Historia de la Filosofía Contemporánea",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL026",
+   "nombre": "Introducción a la Filosofía",
+   "motivo": "el programa de catalogo.uc.cl cambió desde la lectura de septiembre (verificado 2026-12-11)"
+  },
+  {
+   "sigla": "FIL027",
+   "nombre": "Teoría del Conocimiento",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL161",
+   "nombre": "Seminario Metodológico",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL167",
+   "nombre": "Seminario de Filosofía Optativo A",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL168",
+   "nombre": "Seminario de Filosofía Optativo B",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL169",
+   "nombre": "Seminario de Filosofía Optativo C",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas de desarrollo 60%"
+  },
+  {
+   "sigla": "FIL185P",
+   "nombre": "Ética para Psicología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 20%"
+  },
+  {
+   "sigla": "FIS0010",
+   "nombre": "Física Inicial",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones individuales 50%"
+  },
+  {
+   "sigla": "FIS109N",
+   "nombre": "Física para Nutrición",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Tareas 15%"
+  },
+  {
+   "sigla": "FIS122F",
+   "nombre": "Física Acústica",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles 20%, Interrogaciones 50%"
+  },
+  {
+   "sigla": "FIS1542",
+   "nombre": "Física Moderna",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "FIZ0121",
+   "nombre": "Mecánica Clásica I",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "FIZ0312",
+   "nombre": "Ondas y Óptica",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "FON101",
+   "nombre": "Introducción a la Fonoaudiología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles 20%"
+  },
+  {
+   "sigla": "FON202",
+   "nombre": "Motricidad Orofacial",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles quincenales 10%"
+  },
+  {
+   "sigla": "FON204A",
+   "nombre": "Evaluación Audiológica Convencional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 60%, Laboratorios 40%"
+  },
+  {
+   "sigla": "FON206A",
+   "nombre": "Curso de Vida y Desarrollo Humano",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones escritas 30%, Estudios de caso 30%, Seminarios 20%"
+  },
+  {
+   "sigla": "FON207A",
+   "nombre": "Sistema Nervioso en el Curso de Vida",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 40%, Seminarios 30%, Controles de lectura 10%"
+  },
+  {
+   "sigla": "FON301A",
+   "nombre": "Evaluación Audiológica Objetiva Y Otoneurología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 40%, Pruebas prácticas (laboratorio) 50%, Controles 10%"
+  },
+  {
+   "sigla": "FON303",
+   "nombre": "Eufonía",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Actividades prácticas 20%"
+  },
+  {
+   "sigla": "FON304A",
+   "nombre": "Evaluación de la Comunicación en Niñas, Niños y Adolescentes.",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Controles 15%, Trabajos grupales 15%"
+  },
+  {
+   "sigla": "FON305A",
+   "nombre": "Intervención Auditiva",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 50%, Visitas clínicas 10%, Controles 10%"
+  },
+  {
+   "sigla": "FON313A",
+   "nombre": "Evaluación y Diagnóstico Vocal",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas teóricas 40%, Controles 10%"
+  },
+  {
+   "sigla": "FON402A",
+   "nombre": "Alteraciones de la Deglución y Alimentación en el Curso de Vida",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones escritas 45%, Seminarios 15%, Procedimientos clínicos 25%, Controles de lectura 5%"
+  },
+  {
+   "sigla": "FON404A",
+   "nombre": "Intervención Vocal",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas teóricas 40%, Controles 10%"
+  },
+  {
+   "sigla": "FON405A",
+   "nombre": "Investigación Fonoaudiológica Aplicada",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tutores 10%"
+  },
+  {
+   "sigla": "FON406A",
+   "nombre": "Intervención de la Comunicación en Niñas, Niños y Adolescentes",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones escritas 45%, Seminarios 15%, Procedimientos clínicos 25%, Controles de lectura 5%, Foros 5%"
+  },
+  {
+   "sigla": "FON413A",
+   "nombre": "Fundamentos de Investigación y Formulación de Proyectos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tutores 10%"
+  },
+  {
+   "sigla": "GEO3111",
+   "nombre": "Fundamentos del Pensamiento Geográfico",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 80%"
+  },
+  {
+   "sigla": "GEO3113",
+   "nombre": "Geografía Física",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Informes de terreno y ejercicios prácticos 30%"
+  },
+  {
+   "sigla": "GEO3123",
+   "nombre": "Geomorfología I: Tectonismo y Relieves Estructurales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Informes de laboratorio y terreno 30%"
+  },
+  {
+   "sigla": "GEO3211",
+   "nombre": "Introducción a la Programación en Geografía",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 50%, Informes de laboratorio 50%"
+  },
+  {
+   "sigla": "GEO3212",
+   "nombre": "Poder y Territorio",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 80%"
+  },
+  {
+   "sigla": "GEO3213",
+   "nombre": "Geomorfología II: Procesos Superficiales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "GEO3224",
+   "nombre": "Teledetección Satelital",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 50%"
+  },
+  {
+   "sigla": "GEO3314",
+   "nombre": "Riesgo de Desastres",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 20%, Pruebas 65%, Ejercicios prácticos 15%"
+  },
+  {
+   "sigla": "GEO3322",
+   "nombre": "Sistemas Naturales y Asentamientos Humanos de Chile",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 10%, Pruebas 50%"
+  },
+  {
+   "sigla": "GEO3323",
+   "nombre": "Geografías del Desarrollo Sustentable",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 50%"
+  },
+  {
+   "sigla": "GEO3411",
+   "nombre": "Investigación en Geografía I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Exposiciones orales 30%, Informes escritos de proyecto 70%"
+  },
+  {
+   "sigla": "GEO3421",
+   "nombre": "Investigación en Geografía II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Exposiciones orales 30%, Informes escritos de proyecto 70%"
+  },
+  {
+   "sigla": "GEO3513",
+   "nombre": "Dinámica y Gestión de Áreas Costeras",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios prácticos 30%"
+  },
+  {
+   "sigla": "GEO3522",
+   "nombre": "Evaluación Ambiental Estrategica",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%"
+  },
+  {
+   "sigla": "GEO3523",
+   "nombre": "Taller de Análisis Territorial",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos prácticos grupales 70%"
+  },
+  {
+   "sigla": "GEO625",
+   "nombre": "Introducción a la Geografía Física General",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones integrales 50%"
+  },
+  {
+   "sigla": "IHI010",
+   "nombre": "La Aventura Humana en el Tiempo y en el Espacio",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes escritos (individual) 20%, Ensayos de interpretación de distintas fuentes 40%"
+  },
+  {
+   "sigla": "IHI0311",
+   "nombre": "Monografía de Licenciatura",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos de bibliografía y fichaje de textos 20%"
+  },
+  {
+   "sigla": "IHI301A",
+   "nombre": "Seminario I Parte A",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de lectura 20%"
+  },
+  {
+   "sigla": "IHI301B",
+   "nombre": "Seminario I Parte B",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de lectura 20%"
+  },
+  {
+   "sigla": "IHI302A",
+   "nombre": "Seminario II Parte a",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de lectura 20%"
+  },
+  {
+   "sigla": "IHI302B",
+   "nombre": "Seminario II Parte B",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de lectura 20%"
+  },
+  {
+   "sigla": "IIC1001",
+   "nombre": "Algoritmos y Sistemas Computacionales",
+   "motivo": "ya tiene programa (sigla)"
+  },
+  {
+   "sigla": "IIC100B",
+   "nombre": "Pensamiento Computacional y Habilidades Digitales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Actividades prácticas 80%"
+  },
+  {
+   "sigla": "IIC2440",
+   "nombre": "Procesamiento de Datos Masivos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Talleres evaluados 40%, Tareas 40%"
+  },
+  {
+   "sigla": "IIQ2133",
+   "nombre": "Procesos Químicos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Actividades 40%"
+  },
+  {
+   "sigla": "IMT2210",
+   "nombre": "Álgebra Lineal para Ciencia de Datos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 40%, Tareas 20%"
+  },
+  {
+   "sigla": "IMT2230",
+   "nombre": "Álgebra Lineal Avanzada y Modelamiento",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 40%, Tareas 20%"
+  },
+  {
+   "sigla": "IMT2250",
+   "nombre": "Optimización para Ciencia de Datos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 40%, Tareas 30%"
+  },
+  {
+   "sigla": "IMT2260",
+   "nombre": "Teoría de Aprendizaje Automático",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 40%, Tareas 30%"
+  },
+  {
+   "sigla": "KIN311",
+   "nombre": "Kinesiología Basada en la Evidencia",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones escritas 70%"
+  },
+  {
+   "sigla": "KIN401A",
+   "nombre": "Kinesiología Cardiorrespiratoria I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 60%, Actividades prácticas y controles 10%, Visitas clínicas 15%"
+  },
+  {
+   "sigla": "KIN410B",
+   "nombre": "Investigación en Kinesiología I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Talleres temáticos 20%"
+  },
+  {
+   "sigla": "KIN411",
+   "nombre": "Rehabilitación Basada en la Comunidad",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 40%, Entregas intermedias de intervención comunitaria 30%"
+  },
+  {
+   "sigla": "LET0010",
+   "nombre": "Habilidades Comunicativas para Estadísticos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes escritos 50%, Presentaciones orales 50%"
+  },
+  {
+   "sigla": "LET005F",
+   "nombre": "Semantica y Pragmática",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ensayos parciales 30%"
+  },
+  {
+   "sigla": "LET011F",
+   "nombre": "Fundamentos Linguisticos para Fonoaudiología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 55%, Seminarios y talleres 15%"
+  },
+  {
+   "sigla": "LET013F",
+   "nombre": "Fonética y Fonología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%, Controles de lectura 10%, Trabajos de análisis con Praat 30%"
+  },
+  {
+   "sigla": "MAT0010",
+   "nombre": "Matemática Inicial I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 50%, Controles 10%, Talleres 10%"
+  },
+  {
+   "sigla": "MAT0020",
+   "nombre": "Matemática Inicial II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 60%, Controles 9%, Talleres 10%"
+  },
+  {
+   "sigla": "MED110A",
+   "nombre": "Integrado Ciencias Médicas I",
+   "motivo": "ya tiene programa (sigla)"
+  },
+  {
+   "sigla": "MED214A",
+   "nombre": "Bases y Mecanismos de la Enfermedad I",
+   "motivo": "ya tiene programa (sigla)"
+  },
+  {
+   "sigla": "MED310B",
+   "nombre": "Bases y Mecanismos de la Enfermedad II",
+   "motivo": "ya tiene programa (sigla)"
+  },
+  {
+   "sigla": "MEK204C",
+   "nombre": "Farmacología para Kinesiología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones escritas 70%"
+  },
+  {
+   "sigla": "MEN206A",
+   "nombre": "Farmacología para Nutrición",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 70%"
+  },
+  {
+   "sigla": "MET102A",
+   "nombre": "Fundamentos Psicológicos para Terapia Ocupacional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 70%, Trabajos de aplicación 30%"
+  },
+  {
+   "sigla": "MET202A",
+   "nombre": "Ciclo Vital y Desarrollo Humano",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%"
+  },
+  {
+   "sigla": "MET502A",
+   "nombre": "Salud Mental Infanto Juvenil",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%"
+  },
+  {
+   "sigla": "MUC704A",
+   "nombre": "Historia de la Música: Edad Media y Renacimiento",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 40%, Pruebas escritas 60%"
+  },
+  {
+   "sigla": "MUC705A",
+   "nombre": "Historia de la Música: Barroco y Clasicismo",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 40%, Pruebas escritas 60%"
+  },
+  {
+   "sigla": "NUT1003",
+   "nombre": "Nutrición y Deporte",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Talleres por contenidos 30%"
+  },
+  {
+   "sigla": "NUT105A",
+   "nombre": "Alimentos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 60%, Controles de salida 20%"
+  },
+  {
+   "sigla": "NUT207A",
+   "nombre": "Nutrición Básica",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%, Seminarios 20%"
+  },
+  {
+   "sigla": "NUT212A",
+   "nombre": "Conducta Alimentaria",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "NUT305A",
+   "nombre": "Integrado de Nutrición Humana del Adulto",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Talleres 15%, Laboratorios 20%"
+  },
+  {
+   "sigla": "NUT505",
+   "nombre": "Internado Alimentación Colectiva",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "NUT507A",
+   "nombre": "Internado Nutrición Deportiva",
+   "motivo": "«Examen final reprobatorio»: regla que el motor no ve"
+  },
+  {
+   "sigla": "OCU102A",
+   "nombre": "Terapia Ocupacional: Profesión y Disciplina",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%"
+  },
+  {
+   "sigla": "OCU201A",
+   "nombre": "Desarrollo Lúdico y Destrezas Terapéuticas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 20%"
+  },
+  {
+   "sigla": "OCU301A",
+   "nombre": "Habilidades y Técnicas Terapéuticas I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 40%, Trabajos prácticos 30%"
+  },
+  {
+   "sigla": "OCU401A",
+   "nombre": "Habilidades y Técnicas Terapéuticas II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 50%, Seminarios 25%"
+  },
+  {
+   "sigla": "OCU501A",
+   "nombre": "Ergonomía y Salud Ocupacional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 50%, Seminarios 25%"
+  },
+  {
+   "sigla": "OCU601A",
+   "nombre": "Tecnologías de Apoyo a la Rehabilitación e Inclusión Social",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 20%"
+  },
+  {
+   "sigla": "OCU602A",
+   "nombre": "Razonamiento Profesional",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 50%, Seminarios 25%"
+  },
+  {
+   "sigla": "OCU603A",
+   "nombre": "Intervención y Rehabilitación Sociolaboral",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "OCU701A",
+   "nombre": "Ortótica",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 20%"
+  },
+  {
+   "sigla": "OCU702A",
+   "nombre": "Evaluación e Intervención en Niños y Adolescentes",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 20%, Seminarios 25%"
+  },
+  {
+   "sigla": "OCU801A",
+   "nombre": "Evaluación e Intervención en Salud Física Adulto y Persona Mayor",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Talleres 30%"
+  },
+  {
+   "sigla": "OCU802A",
+   "nombre": "Evaluación e Intervención en Salud Mental Adulto y Persona Mayor",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Informes escritos 40%"
+  },
+  {
+   "sigla": "OCU903A",
+   "nombre": "Internado Infanto Juvenil",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de casos 10%, Presentaciones de temas y/o casos 10%"
+  },
+  {
+   "sigla": "OCU904A",
+   "nombre": "Internado Socio-Comunitario",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de casos 10%, Presentaciones de temas y/o casos 10%"
+  },
+  {
+   "sigla": "ODO403A",
+   "nombre": "Clínica Integral del Niño I",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "ODO620",
+   "nombre": "Cuidados Especiales en Odontología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Certámenes teóricos 50%, Pautas clínicas 20%, Controles / mini test 10%"
+  },
+  {
+   "sigla": "QIF102",
+   "nombre": "Fármaco-Química II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de trabajos prácticos 10%, Interrogaciones de seminarios (Prueba global TP) 5%, Informes de laboratorios 10%"
+  },
+  {
+   "sigla": "QIF103",
+   "nombre": "Fármaco-Química III",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de trabajos prácticos 10%, Interrogaciones de seminarios (Prueba global TP) 5%, Informes de laboratorios 10%"
+  },
+  {
+   "sigla": "QIF117",
+   "nombre": "El Mundo de los Medicamentos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Evaluaciones escritas 20%"
+  },
+  {
+   "sigla": "QIM117B",
+   "nombre": "Bioquímica",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones escritas 56%, Controles de laboratorio 10%, Informes de análisis de resultados 10%"
+  },
+  {
+   "sigla": "QIM520",
+   "nombre": "Química Moderna: Una Mirada al Mundo de los Átomos y las Moléculas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 40%"
+  },
+  {
+   "sigla": "REN201",
+   "nombre": "Climatología e Hidrología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de tareas y talleres 25%"
+  },
+  {
+   "sigla": "REN202",
+   "nombre": "Sistemas Socioambientales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de entrada e informes de actividades prácticas 25%"
+  },
+  {
+   "sigla": "REN220",
+   "nombre": "Política Ambiental y de los Recursos Naturales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 45%, Controles de lecturas 15%"
+  },
+  {
+   "sigla": "REN225",
+   "nombre": "Metodologías de Investigación",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Interrogaciones 50%, Controles de lectura 10%, Controles prácticos 10%, Trabajos de aplicación 30%"
+  },
+  {
+   "sigla": "REN235",
+   "nombre": "Modelación de Sistemas Naturales(Capstone)",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas de casos de estudio 30%"
+  },
+  {
+   "sigla": "REN305",
+   "nombre": "Análisis de Sustentabilidad de Sistemas Productivos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 20%, Interrogaciones 50%"
+  },
+  {
+   "sigla": "SOL190",
+   "nombre": "Evaluación de Proyectos Sociales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%"
+  },
+  {
+   "sigla": "SOL208",
+   "nombre": "Métodos de Investigación a Través de Encuestas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles 30%, Guías prácticas y participación 15%"
+  },
+  {
+   "sigla": "SOL501",
+   "nombre": "Sociedades Modernas Occidentales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas textos y contenidos 40%, Pruebas escritas 60%"
+  },
+  {
+   "sigla": "SOL504",
+   "nombre": "Teorías Sociales Fundacionales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas periódicas 20%"
+  },
+  {
+   "sigla": "SOL505",
+   "nombre": "Diseño de Investigación Social",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Ejercicios semanales 30%"
+  },
+  {
+   "sigla": "SOL507",
+   "nombre": "Teorías Sociales Interaccionales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas periódicas 20%"
+  },
+  {
+   "sigla": "SOL508",
+   "nombre": "Introducción a la Ciencia de Datos Sociales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas 56%, Trabajos prácticos 44%"
+  },
+  {
+   "sigla": "SOL509",
+   "nombre": "Teorías Sociales Relacionales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas periódicas 20%"
+  },
+  {
+   "sigla": "SOL510",
+   "nombre": "Culturas Modernas Latinoamericanas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Ensayos 70%"
+  },
+  {
+   "sigla": "SOL511",
+   "nombre": "Fundamentos Básicos de las Economías Modernas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas periódicas 30%, Controles 30%"
+  },
+  {
+   "sigla": "SOL512",
+   "nombre": "Probabilidad e Inferencia para Estadística Social",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas 50%, Pruebas 50%"
+  },
+  {
+   "sigla": "SOL514",
+   "nombre": "Teorías Sociales Criticas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Tareas de aplicación individuales/colectivas 30%"
+  },
+  {
+   "sigla": "SOL515",
+   "nombre": "Modelos de Regresión",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Ejercicios grupales 40%"
+  },
+  {
+   "sigla": "SOL516",
+   "nombre": "Análisis Social Cualitativo",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Actividades prácticas en clases 15%"
+  },
+  {
+   "sigla": "TBD024",
+   "nombre": "Matrimonio",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Trabajos de investigación 30%"
+  },
+  {
+   "sigla": "TEP516",
+   "nombre": "Historia de la Iglesia (Antigua y Medieval)",
+   "motivo": "nombre compartido"
+  },
+  {
+   "sigla": "TSL170",
+   "nombre": "Trayectoria Vital",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Fichas bibliográficas 20%, Pruebas de análisis de casos 40%"
+  },
+  {
+   "sigla": "TSL172",
+   "nombre": "Configuración de Problemas Sociales",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Controles de lectura 30%, Reportes de discusión de artículos 20%"
+  },
+  {
+   "sigla": "TSL173",
+   "nombre": "Desafíos del Trabajo Social (A+S)",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes escritos de avance del prototipo 40%, Debates 20%, Presentaciones orales 20%"
+  },
+  {
+   "sigla": "TSL176",
+   "nombre": "Lógicas de Investigación para la Intervención Social",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "TSL330",
+   "nombre": "Ética Aplicada",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Lecturas individuales y análisis grupales 20%, Controles de lectura 25%, Auditorías y comités éticos para los casos analizados 35%"
+  },
+  {
+   "sigla": "TSL331",
+   "nombre": "Diseño y Evaluación de Intervenciones Sociales (A+S)",
+   "motivo": "agrupa notas sin detallar (revisión a mano)"
+  },
+  {
+   "sigla": "TSL333",
+   "nombre": "Estrategias de Producción y Análisis Inferencial de Datos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas escritas 40%, Informes de trabajo grupal 40%, Talleres prácticos utilizando software estadístico 20%"
+  },
+  {
+   "sigla": "TSL491",
+   "nombre": "Derechos Humanos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 25%"
+  },
+  {
+   "sigla": "TSL493",
+   "nombre": "Diseño de Proyectos Sociales (A+S)",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes de avance (formulación de un proyecto social) 40%, Pruebas escritas de carácter aplicada 60%"
+  },
+  {
+   "sigla": "TSL497",
+   "nombre": "Evaluación de Proyectos Sociales (A+S)",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Discusiones grupales y laboratorios de aprendizaje grupal 10%, Informes de trabajo en terreno 10%, Exposiciones orales 10%, Pruebas escritas 20%"
+  },
+  {
+   "sigla": "VET0010",
+   "nombre": "Introducción a la Medicina Veterinaria",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Informes 30%"
+  },
+  {
+   "sigla": "VET0100",
+   "nombre": "Histología y Embriología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%, Seminarios 20%"
+  },
+  {
+   "sigla": "VET0110",
+   "nombre": "Anatomía Veterinaria I",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 70%, Seminarios 10%"
+  },
+  {
+   "sigla": "VET0120",
+   "nombre": "Anatomía Veterinaria II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 75%, Seminarios 10%"
+  },
+  {
+   "sigla": "VET0500",
+   "nombre": "Etología y Bienestar Animal",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Informes 20%"
+  },
+  {
+   "sigla": "VET1000",
+   "nombre": "Economía y Administración Veterinaria",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "VET1130",
+   "nombre": "Fisiopatología Veterinaria",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%"
+  },
+  {
+   "sigla": "VET1140",
+   "nombre": "Enfermedades Parasitarias",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "VET1150",
+   "nombre": "Patología General y Sistemática",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%"
+  },
+  {
+   "sigla": "VET1160",
+   "nombre": "Enfermedades Infecciosas",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 70%"
+  },
+  {
+   "sigla": "VET1180",
+   "nombre": "Farmacología y Toxicología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 70%, Seminarios 15%"
+  },
+  {
+   "sigla": "VET1190",
+   "nombre": "Ginecología y Obstetricia",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%, Informes 20%"
+  },
+  {
+   "sigla": "VET1300",
+   "nombre": "Producción de Monogástricos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 50%, Seminarios 20%"
+  },
+  {
+   "sigla": "VET1400",
+   "nombre": "Ecología Veterinaria",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 20%, Informes 20%"
+  },
+  {
+   "sigla": "VET1600",
+   "nombre": "Salud Pública y Epidemiología",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%"
+  },
+  {
+   "sigla": "VET1700",
+   "nombre": "Calidad e Inocuidad de Productos Pecuarios",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Informes 20%"
+  },
+  {
+   "sigla": "VET1800",
+   "nombre": "Semiología y Métodos Diagnósticos",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Informes 20%"
+  },
+  {
+   "sigla": "VET1810",
+   "nombre": "Patología Clínica",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 30%, Informes 15%"
+  },
+  {
+   "sigla": "VET2800",
+   "nombre": "Cirugía y Anestesia",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 60%"
+  },
+  {
+   "sigla": "VET2810",
+   "nombre": "Cirugía y Anestesia Avanzada",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Informes 15%"
+  },
+  {
+   "sigla": "VET2820",
+   "nombre": "Imagenología Veterinaria",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%, Pruebas prácticas de radiología 30%, Pruebas prácticas de ultrasonografía 30%"
+  },
+  {
+   "sigla": "VET2830",
+   "nombre": "Medicina Interna II",
+   "motivo": "agrupa evaluaciones sin decir cuántas: Pruebas 40%"
+  },
+  {
+   "sigla": "VIL641G",
+   "nombre": "Juego Educación y Naturaleza",
+   "motivo": "nombre compartido"
+  }
+ ]
+}

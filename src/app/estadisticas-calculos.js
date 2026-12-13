@@ -103,7 +103,8 @@ function loQueFaltaPorRamo(ramos){
     const avg=ramoAvg(r);
     const necesita=notaNecesaria(r);
     return {ramo:r,avg,necesita,abierto:!!reglaDescarteConCantidadAbierta(r)};
-  }).filter(x=>x.avg!==null&&x.necesita!==null)
+  // Solo cifras: un NaN o undefined del motor no tiene medidor que pintar.
+  }).filter(x=>x.avg!==null&&typeof x.necesita==='number'&&!Number.isNaN(x.necesita))
     .sort((a,b)=>b.necesita-a.necesita);
 }
 

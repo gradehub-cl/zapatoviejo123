@@ -14,7 +14,11 @@ function transicionNativa(sentido,cambio){
   if(!raiz||!raiz.classList||!raiz.classList.contains('app-nativa')||typeof document.startViewTransition!=='function'){cambio();return;}
   const n=++_navTransicion;
   raiz.dataset.nav=matchMedia('(prefers-reduced-motion: reduce)').matches?'fundido':sentido;
-  document.startViewTransition(cambio).finished.finally(()=>{if(n===_navTransicion)delete raiz.dataset.nav;});
+  // Si el tamaño de la pantalla cambia a mitad (girar, teclado), WebKit aborta
+  // la transición y `finished` se rechaza: el cambio ya se aplicó igual, así
+  // que no es un error (errores_app, dic-2026: «Transition was aborted…»).
+  // Un error de verdad dentro de `cambio` sigue saliendo.
+  document.startViewTransition(cambio).finished.catch(e=>{if(!e||!/^(AbortError|InvalidStateError)$/.test(e.name))throw e;}).finally(()=>{if(n===_navTransicion)delete raiz.dataset.nav;});
 }
 // El contenido nuevo de una hoja (Ajustes) entra desde el lado hacia el que se
 // navega; la barra de arriba se queda, como en iOS.

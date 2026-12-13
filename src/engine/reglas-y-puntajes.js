@@ -74,7 +74,13 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // modificación de marzo de 2026), art. 22: "La nota final de la asignatura
   // se expresa con un decimal. Para su cálculo se aproximan dos decimales."
   // Un 3,946 pasa a 3,95 y queda en 4,0: aprueba. Con la regla común sería 3,9.
-  uandes:{rounding:{decimals:1,previo:2}},
+  // Art. 27 (misma edición): solo da examen quien tiene 3,0 de presentación
+  // "sin aproximación"; si no, reprueba con su presentación (así lo explican la
+  // Facultad de Educación y los programas PEG). Respaldo para pautas armadas a
+  // mano o por consenso, con un único examen. Una pauta con su propio requisito
+  // de presentación —Medicina pide 4,0— manda sobre este.
+  uandes:{rounding:{decimals:1,previo:2},
+    examenFinal:{nombres:['examen','examen final'],min:3,sobre:'presentacion',exacto:true}},
   // En la FEN la nota que el programa permite eliminar la borra cada estudiante.
   // `dropLowest` sigue guardado y solo se muestra como aviso (Martín, 2026-11-03).
   // Un porcentaje se cuenta hacia arriba: con 4 controles sorpresa se borra 1 y

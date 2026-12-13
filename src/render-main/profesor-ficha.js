@@ -111,7 +111,7 @@ function abrirSeccionParaCalificar(r){
       <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">Y te agregamos las secciones automáticamente.</p>`:''}
       <div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Continuar</button></div>
     </form>`;
-  const form=contenido.querySelector('form'),input=form.querySelector('input'),mensaje=form.querySelector('[role=alert]'),boton=form.querySelector('[type=submit]');
+  const form=contenido.querySelector('form'),input=form.querySelector('input'),mensaje=form.querySelector('[role=alert]'),boton=botonEnvioDe(form);
   const vigente=()=>currentUser&&currentUser.id===cuenta&&S.tenant===tenant&&semester()===periodo
     &&S.ramos.includes(r)&&currentRamoId===r.id&&form.isConnected&&contenido.contains(form)
     &&document.getElementById('modal').classList.contains('open');

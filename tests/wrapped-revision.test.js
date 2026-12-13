@@ -256,7 +256,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  assert.equal(preparado.querySelector('.wrapped-slide').querySelector('.wrapped-compartir').disabled,false);
  assert.equal(run('_wrapped.archivo.name'),archivo.name);
  console.log('  OK   preparación lenta habilita compartir solo cuando el File está listo');
- mostrar([ramo('a'),ramo('b'),ramo('c'),ramo('d')]);const final=run('slidesWrapped(datosWrapped(S.ramos),null,semester()).at(-1)');assert.doesNotMatch(JSON.stringify(final),/Nombre Privado|privado-sintetico@example\.invalid|correo|email/);
+ mostrar([ramo('a',6),ramo('b'),ramo('c'),ramo('d')]);const final=run('slidesWrapped(datosWrapped(S.ramos),null,semester()).at(-1)');assert.doesNotMatch(JSON.stringify(final),/Nombre Privado|privado-sintetico@example\.invalid|correo|email/);
  // Exportación sin Canvas.roundRect (Safari antiguo); nunca dibuja la identidad.
  const dibujado=[],curvas=[];
  const canvasCtx={fillRect(){},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(...x){curvas.push(x);},closePath(){},fill(){},stroke(){},clip(){},save(){},restore(){},drawImage(){},arc(){},translate(){},rotate(){},

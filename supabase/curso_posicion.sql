@@ -44,16 +44,42 @@ create index if not exists curso_notas_ramo_idx
 
 alter table public.curso_notas enable row level security;
 
+-- ¿Pasó el ramo? (2026-12-11, para el muro en vivo de la landing). `estado`
+-- es lo que la app ve del ramo: 'abierto', o cerrado (nota de acta o todo
+-- evaluado) y 'aprobado' o 'reprobado' con las reglas del programa.
+-- `estado_at` es cuándo lo VIMOS pasar de abierto a cerrado: queda null si la
+-- primera vez que llega ya venía cerrado, para no anunciar como recién pasado
+-- a quien terminó hace semanas. Nullable y sin valor por defecto: las filas y
+-- las apps de antes siguen igual.
+alter table public.curso_notas
+  add column if not exists estado text check (estado in ('abierto', 'aprobado', 'reprobado')),
+  add column if not exists estado_at timestamptz;
+
+-- Tipo de cuenta en su propia columna (2026-12-11). Saber si alguien es
+-- profesor con `data->>'tipoCuenta'` obliga a descomprimir su JSON entero
+-- (~14 KB promedio), y curso_posicion lo hacía con cada compañero del curso en
+-- cada llamada: era el segundo mayor gasto de la base. La columna se calcula
+-- sola desde `data` al escribir, así que no hay que mantenerla ni migrar nada;
+-- `data` sigue siendo la fuente. Reaplicable: `if not exists`.
+alter table public.user_ramos
+  add column if not exists dato_tipo_cuenta text
+  generated always as (data->>'tipoCuenta') stored;
+
 -- Nadie lee esta tabla desde el cliente. Las dos funciones de abajo son la
 -- única puerta, y ninguna devuelve una nota que no sea la de quien pregunta.
 revoke all on public.curso_notas from anon, authenticated;
 
 -- El estudiante deja su propio promedio de un ramo. Solo el suyo: `auth.uid()`
 -- no es un parámetro, así que no hay forma de escribir por otro.
+-- La firma de tres argumentos se borra: si conviviera con la de cuatro, una
+-- llamada con tres sería ambigua. Las apps viejas siguen llamando con tres y
+-- caen en esta, con `p_estado` null (no cambia lo que ya se sabía).
+drop function if exists public.curso_nota_set(text, text, numeric);
 create or replace function public.curso_nota_set(
   p_tenant text,
   p_sigla text,
-  p_promedio numeric
+  p_promedio numeric,
+  p_estado text default null
 )
 returns void
 language plpgsql
@@ -64,12 +90,14 @@ declare
   uid uuid := auth.uid();
   v_sigla text := nullif(upper(trim(p_sigla)), '');
   v_tenant text := nullif(lower(trim(p_tenant)), '');
+  -- Un valor que no conocemos se ignora, igual que si no viniera.
+  v_estado text := case when p_estado in ('abierto', 'aprobado', 'reprobado') then p_estado end;
 begin
   if uid is null then
     raise exception 'hay que haber iniciado sesión';
   end if;
   if exists (select 1 from public.user_ramos ur
-             where ur.user_id = uid and ur.data->>'tipoCuenta' = 'profesor') then
+             where ur.user_id = uid and ur.dato_tipo_cuenta = 'profesor') then
     return;   -- una cuenta solo profesor no vuelve a publicar promedios
   end if;
   if v_sigla is null or v_tenant is null then
@@ -86,10 +114,15 @@ begin
     return;   -- fuera de escala: se ignora en vez de ensuciar el agregado
   end if;
 
-  insert into public.curso_notas (user_id, tenant, ramo_sigla, promedio, updated_at)
-  values (uid, v_tenant, v_sigla, round(p_promedio, 2), now())
+  insert into public.curso_notas (user_id, tenant, ramo_sigla, promedio, updated_at, estado)
+  values (uid, v_tenant, v_sigla, round(p_promedio, 2), now(), v_estado)
   on conflict (user_id, tenant, ramo_sigla)
-    do update set promedio = excluded.promedio, updated_at = now();
+    do update set promedio = excluded.promedio, updated_at = now(),
+      estado = coalesce(excluded.estado, curso_notas.estado),
+      estado_at = case
+        when excluded.estado in ('aprobado', 'reprobado') and curso_notas.estado = 'abierto' then now()
+        when excluded.estado = 'abierto' then null
+        else curso_notas.estado_at end;
 end;
 $$;
 
@@ -134,7 +167,7 @@ declare
 begin
   if uid is null or v_sigla is null or v_tenant is null or exists (
     select 1 from public.user_ramos ur
-    where ur.user_id = uid and ur.data->>'tipoCuenta' = 'profesor') then
+    where ur.user_id = uid and ur.dato_tipo_cuenta = 'profesor') then
     return;
   end if;
 
@@ -146,8 +179,8 @@ begin
   end if;
 
   -- El total y cuántos quedan en su nota o bajo ella salen de una sola pasada
-  -- (2026-11-26): saber si un compañero es cuenta de profesor obliga a
-  -- descomprimir su JSON completo, y con dos consultas se abría dos veces.
+  -- (2026-11-26). Si un compañero es profesor se lee de `dato_tipo_cuenta`, sin
+  -- abrir su JSON (2026-12-11).
   -- `<=` incluye a quien pregunta: por eso se le resta uno.
   select count(*), count(*) filter (where promedio <= mi) - 1
     into n, debajo_o_igual
@@ -155,7 +188,7 @@ begin
     where tenant = v_tenant and ramo_sigla = v_sigla
       and updated_at > now() - interval '30 days'
       and not exists (select 1 from public.user_ramos ur
-                      where ur.user_id = curso_notas.user_id and ur.data->>'tipoCuenta' = 'profesor');
+                      where ur.user_id = curso_notas.user_id and ur.dato_tipo_cuenta = 'profesor');
 
   -- Cinco contándose a sí mismo: cuatro compañeros no alcanzan para que el
   -- agregado sea anónimo.
@@ -170,7 +203,7 @@ end;
 $$;
 
 -- `anon` va aparte de `public`: Supabase se lo otorga por defecto a cada función.
-revoke all on function public.curso_nota_set(text, text, numeric) from public, anon;
+revoke all on function public.curso_nota_set(text, text, numeric, text) from public, anon;
 revoke all on function public.curso_posicion(text, text) from public, anon;
-grant execute on function public.curso_nota_set(text, text, numeric) to authenticated;
+grant execute on function public.curso_nota_set(text, text, numeric, text) to authenticated;
 grant execute on function public.curso_posicion(text, text) to authenticated;

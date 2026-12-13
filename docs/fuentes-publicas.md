@@ -94,6 +94,38 @@ nombres/correos de personas al formar la referencia del ramo. Si no identifica
 sin ambigüedad ramo/sección/campus, no asigna una sala. **No convertir cada evento
 del jueves en una clase recurrente de todos los jueves.**
 
+### Revisión del 2026-12-11 (UAI)
+
+- **Webcursos es Moodle con servicios móviles encendidos.** La configuración
+  pública (`tool_mobile_get_public_config`, sin sesión) devuelve
+  `enablewebservices=1`, `enablemobilewebservice=1` y `typeoflogin=2`: el
+  ingreso es por navegador con Microsoft, no con clave en el formulario. La app
+  oficial de Moodle obtiene su token así; un tercero solo lo tendría pidiendo la
+  clave del estudiante o imitando ese esquema, y GradeHub no hace ninguna de las
+  dos cosas. Lo que sí está en la app es el calendario exportado de Webcursos
+  (`CALENDARIO_PORTAL_POR_TENANT`). Las notas de Webcursos quedan pendientes
+  de una vía que no pase por la clave: confirmar con un estudiante si la página
+  «Claves de seguridad» de su perfil muestra la clave del servicio móvil.
+- **Reglamento académico enlazado desde Secretaría Académica:**
+  [folleto-reglamentos-uai-2025.pdf](https://uai.cdn7pm.net/documentos/folleto-reglamentos-uai-2025.pdf)
+  (78 páginas, rige a la promoción 2025). Coincide con lo que ya aplica el motor
+  (art. 28: PPP/PPA por créditos y sus exclusiones). No fija nota de
+  presentación, mínima para rendir, eximición ni examen recuperativo generales:
+  todo eso sale del syllabus (art. 20). El profesor **no** puede exigir nota
+  mínima en la evaluación final (art. 22). Faltar sin justificar es 1,0; si se
+  justifica, el peso pasa al examen salvo que el syllabus diga otra cosa
+  (art. 23). Reprobar por asistencia con promedio 4,0 o más deja 3,9 (art. 25).
+- **Deporte I–VI no lleva ponderaciones:** se aprueba con 26 asistencias al
+  semestre (Reglamento de Deportes, art. 1) y queda fuera de los promedios. Hoy
+  la app no lo deduce por el nombre: el estudiante lo marca como Educación
+  Física en el editor del ramo.
+- **Mallas:** el índice oficial no trae carreras nuevas. Siguen sin transcribir
+  las dobles titulaciones de Diseño (Comercial, Civil, Bioingeniería), Industrial
+  con especialidad y la propuesta de Comunicación Estratégica + Comercial.
+- **Programas:** siguen sin repositorio público; los syllabus están en
+  Webcursos. Al 2026-12-11 no hay envíos de PDF de la UAI en
+  `programas_enviados` ni filas en `pautas_banco`.
+
 ## UAndes (`uandes`)
 
 | Dato y URL exacta | Formato y acceso | Actualización / cobertura comprobada | Robots y términos | Lectura | Qué hay hoy / qué se gana |

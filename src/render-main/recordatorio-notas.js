@@ -224,7 +224,7 @@ function renderNotaPendienteInicio(ahora=new Date(),consultar=true){
   if(propuesta)caja.querySelector('[data-nota-inicio-canvas]').onclick=()=>{
     const vigente=notasRecientesInicio().find(e=>e.clave===item.clave),p=vigente&&propuestaCanvasNotaInicio(vigente);
     if(!p)return renderNotaPendienteInicio();
-    entradaNotaInicio=vigente;canvasNotasDraft=[{...p}];renderRevisionNotasCanvas();openModal();
+    entradaNotaInicio=vigente;abrirRevisionNotasCanvas([{...p}],0);openModal();
   };
   else caja.querySelector('[data-nota-inicio-poner]').onclick=e=>{
     abrirNotaEnFila(e.currentTarget,{idCampo:'nota-inicio-valor',alGuardar:raw=>cancelada?false:guardarNotaInicio(item,raw)});

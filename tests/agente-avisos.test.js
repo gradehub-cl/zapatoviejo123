@@ -19,7 +19,7 @@ const TOKEN = 'c'.repeat(64);
   console.log('=== Las herramientas están declaradas y no tocan el semestre ===');
   const dejar = HERRAMIENTAS.find(h => h.nombre === 'dejar_aviso');
   chk('dejar_aviso, listar_avisos y retirar_aviso existen', !!dejar && ['listar_avisos', 'retirar_aviso'].every(n => HERRAMIENTAS.some(h => h.nombre === n)));
-  chk('son de tipo aviso, no escritura', HERRAMIENTAS.filter(h => /aviso/.test(h.nombre)).every(h => h.tipo === 'aviso'));
+  chk('son de tipo aviso, no escritura', HERRAMIENTAS.filter(h => /aviso/.test(h.nombre) && !h.nombre.startsWith('canvas_')) /* canvas_avisos lee anuncios de Canvas */.every(h => h.tipo === 'aviso'));
   chk('dejar_aviso no recibe notas', !Object.keys(dejar.args).some(a => /^(nota|notas|valor|calificacion)$/i.test(a)));
   chk('dice que no cambia notas y que tiene tope', /No cambia notas/.test(dejar.resumen) && /5 avisos nuevos por día/.test(dejar.resumen));
 

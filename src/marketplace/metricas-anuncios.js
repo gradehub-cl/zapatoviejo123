@@ -142,7 +142,7 @@ function renderPostulacionProfesor(raiz){
     if(enviando)return;
     if(!form.reportValidity())return;
     enviando=true;
-    const boton=form.querySelector('button');boton.disabled=true;estado.textContent='Enviando postulación…';
+    const boton=botonEnvioDe(form);boton.disabled=true;estado.textContent='Enviando postulación…';
     const resultado=await postularProfesor(form.querySelector('#profesor-nombre').value,form.querySelector('#profesor-presentacion').value);
     if(resultado.ok){
       // El estado en memoria quedó viejo: sin esto Ajustes seguiría ofreciendo

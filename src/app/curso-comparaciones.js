@@ -66,12 +66,40 @@ function guardarSiglasCurso(siglas){
 // Lo último que se subió, por cuenta. Si cambió un promedio (o es otra cuenta),
 // la comparación guardada ya no vale y se vuelve a pedir; si no cambió nada,
 // no se repiten las llamadas cada vez que se abre Estadísticas.
+// La firma también queda en el dispositivo: antes vivía solo en memoria y cada
+// apertura de la app volvía a mandar un curso_nota_set por ramo aunque nada
+// hubiera cambiado (735 mil llamadas, dic-2026, el segundo mayor gasto de la
+// base). Se renueva igual cada 7 días, porque curso_posicion ignora filas sin
+// actualizar en 30.
 let _firmaNotasCurso=null;
+const CURSO_FIRMA_KEY='gradehub_curso_firma';
+const CURSO_FIRMA_VIGENCIA_MS=7*24*60*60*1000;
+function firmaCursoGuardada(firma){
+  try{
+    const d=JSON.parse(localStorage.getItem(CURSO_FIRMA_KEY)||'null');
+    return !!d&&d.firma===firma&&Number.isFinite(d.en)&&Date.now()-d.en>=0&&Date.now()-d.en<CURSO_FIRMA_VIGENCIA_MS;
+  }catch(e){return false;}
+}
+function guardarFirmaCurso(firma){
+  try{localStorage.setItem(CURSO_FIRMA_KEY,JSON.stringify({firma,en:Date.now()}));}catch(e){}
+}
+// ¿Cómo va el ramo? 'abierto', o cerrado (nota de acta o todo evaluado, como
+// en el Wrapped) y 'aprobado' o 'reprobado' con las reglas del programa. Con
+// esto el servidor ve cuándo alguien cierra un ramo y el muro de la landing
+// puede decir «alguien en la UC pasó Cálculo I». Solo viaja esta palabra.
+function estadoRamoCurso(r,avg){
+  if(avg===null||avg===undefined)return null;
+  try{
+    const cerrado=notaPortalValida(r.notaOficial)||ramoCompletamenteEvaluado(r,calculoRamoConCompuertas(r));
+    return !cerrado?'abierto':notaAprobadaRamo(r,avg)?'aprobado':'reprobado';
+  }catch(e){return null;}
+}
 async function subirNotasCurso(){
   if(esCuentaProfesor())return;
   if(!supabaseClient||!currentUser)return;
-  const firma=currentUser.id+'|'+JSON.stringify((S.ramos||[]).map(r=>[claveRamoCurso(r,S.tenant),ramoAvg(r,undefined,S.ramos)]));
+  const firma=currentUser.id+'|'+JSON.stringify((S.ramos||[]).map(r=>{const a=ramoAvg(r,undefined,S.ramos);return [claveRamoCurso(r,S.tenant),a,estadoRamoCurso(r,a)];}));
   if(firma===_firmaNotasCurso)return;
+  if(firmaCursoGuardada(firma)){_firmaNotasCurso=firma;return;}
   invalidarPosicionesCurso();
   let fallos=0;
   const vigentes=new Map();
@@ -85,7 +113,8 @@ async function subirNotasCurso(){
         p_tenant:S.tenant,p_sigla:sigla,
         // null saca el ramo del curso: sin notas no hay con que compararse, y
         // dejarlo congelado en su ultima nota ensuciaria el agregado ajeno.
-        p_promedio:(avg===null||avg===undefined)?null:avg
+        p_promedio:(avg===null||avg===undefined)?null:avg,
+        p_estado:estadoRamoCurso(r,avg)
       });
       // El cliente de Supabase DEVUELVE el error, no lo lanza: sin esta linea
       // el catch no se activa nunca y un rechazo se pierde entero. Es el mismo
@@ -110,7 +139,7 @@ async function subirNotasCurso(){
   // catch mudo aca fue la razon de que esto llevara dias sin funcionar.
   if(fallos)console.warn('No se pudieron subir '+fallos+' promedios al curso');
   // Con fallos se reintenta la próxima vez en vez de dar la subida por hecha.
-  else _firmaNotasCurso=firma;
+  else{_firmaNotasCurso=firma;guardarFirmaCurso(firma);}
 }
 
 // El total incluye a quien consulta: diez compañeros requieren once personas.

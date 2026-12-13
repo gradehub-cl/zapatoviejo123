@@ -68,10 +68,12 @@ function mallasExtraDe(tenant){
   return null;
 }
 // Siglas por malla, para universidades cuyos planes comparten nombres con
-// códigos distintos (UDP: «Química» es CBQ1100 en 2026 y CBQ1000 en 2020). Viven
-// en el mismo archivo diferido que la malla; antes de que llegue, no hay sigla.
+// códigos distintos (UDP: «Química» es CBQ1100 en 2026 y CBQ1000 en 2020; UDD:
+// Lectura Crítica es DDCP13 en Derecho y PEDCP13 en Periodismo). Viven en el
+// mismo archivo diferido que la malla; antes de que llegue, no hay sigla.
 function siglasExtraDe(tenant){
   if(tenant==='udp'&&typeof SIGLAS_UDP_EXTRA!=='undefined')return SIGLAS_UDP_EXTRA;
+  if(tenant==='udd'&&typeof SIGLAS_UDD_EXTRA!=='undefined')return SIGLAS_UDD_EXTRA;
   return null;
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,

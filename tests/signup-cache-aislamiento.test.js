@@ -78,7 +78,7 @@ let count=0,fail=0;const check=(name,condition)=>{console.log(`  ${condition?'OK
   const cargasFuente=source.slice(source.indexOf('function cargasDeCuenta(){'),source.indexOf('\n}\n',source.indexOf('function cargasDeCuenta(){')));
   check('esas cargas piden la ficha de profesor y no cuentan un inicio de sesión',
     /cargarPerfilProfesor\(\)/.test(cargasFuente)&&/cargarAmigos\(\)/.test(cargasFuente)&&!/'login'/.test(cargasFuente));
-  check('iniciar sesión las sigue pidiendo',/track\('login',origen\);\s*cargasDeCuenta\(\);/.test(source));
+  check('iniciar sesión las sigue pidiendo',/track\(evento,origen\);\s*cargasDeCuenta\(\);/.test(source));
 
   console.log('\n=== Un respaldo corrupto no toca la caché vigente ===');
   const corrupto=harness('cuenta-b');

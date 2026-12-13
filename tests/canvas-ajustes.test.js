@@ -153,14 +153,22 @@ const igual=(a,b,m)=>assert.equal(JSON.stringify(a),JSON.stringify(b),m);
   run("S.ramos[0].exigencia=60");
   assert.equal(JSON.parse(run(`JSON.stringify(resumenNotasCanvas([{id:9,name:'Tarea 1',grading_type:'points',points_possible:25,submission:{score:18}}],S.ramos[0]).propuestas.map(p=>[p.valor,p.exigencia]))`))[0].join(),'4.9,60');
   run("delete S.ramos[0].exigencia");
-  nodo('cn-nota-0').value='5,5';nodo('cn-nota-1').value='6,3';nodo('cn-nota-2').value='';
-  run('confirmarNotasCanvas()');
-  chk(/Tarea 1/.test(nodo('cn-error').textContent),'una fila sin nota detiene el guardado');
-  assert.equal(run('JSON.stringify(S)'),antesNotas,'sin guardar a medias');
-  run("asignarNotaCanvas(2,'')");
+  // De a una, con «Omitir» siempre (Lucas, 2026-12-10). Orden: I1, Control 2, Tarea 1.
+  assert.equal(run('canvasNotasCola.length'),3);
+  chk(/1 de 3/.test(nodo('modal-content').innerHTML)&&/Omitir/.test(nodo('modal-content').innerHTML),'muestra una y su avance');
   // Mientras revisaba, escribió la I1 a mano: esa no se pisa.
   run("S.ramos[0].categorias.find(c=>c.id==='i').notas.push({id:'m',nombre:'Interrogación 1',valor:4,peso:1})");
-  run('confirmarNotasCanvas()');
+  const conManual=run('JSON.stringify(S)');
+  nodo('cn-nota-0').value='5,5';run('guardarNotaCanvas()');
+  chk(/ya tiene nota/.test(nodo('cn-error').textContent),'avisa que esa casilla ya tiene nota');
+  assert.equal(run('JSON.stringify(S)'),conManual,'no pisa la nota escrita a mano');
+  run('omitirNotaCanvas()');assert.equal(run('canvasNotasPos'),1);
+  nodo('cn-nota-1').value='6,3';run('guardarNotaCanvas()');assert.equal(run('canvasNotasPos'),2,'guardar pasa a la siguiente');
+  nodo('cn-nota-2').value='';run('guardarNotaCanvas()');
+  chk(/1,0 y 7,0/.test(nodo('cn-error').textContent),'sin nota no guarda');assert.equal(run('canvasNotasPos'),2);
+  run('omitirNotaCanvas()');
+  chk(/Guardaste 1 nota/.test(nodo('modal-content').innerHTML),'al final, cuántas guardó');
+  run('terminarNotasCanvas()');
   const cats=run('S.ramos[0].categorias');
   igual(cats.find(c=>c.id==='i').notas.map(x=>x.valor),[4],'la nota escrita por la persona no cambia');
   igual(cats.find(c=>c.id==='c').notas.map(x=>[x.slot,x.valor]),[[0,6],[1,6.3]],'Control 2 en su casilla, Control 1 intacto');

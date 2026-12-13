@@ -64,6 +64,8 @@ run(`currentUser={id:'sintetica-a'};S.tenant='uc';S.tipoCuenta='estudiante';
   S.ramos=[{id:'r1',nombre:'Curso A',sigla:'SYN100',seccion:2,categorias:[{id:'i2',nombre:'Interrogación 2',notas:[]}]},
            {id:'r2',nombre:'Curso B',sigla:'SYN101',seccion:1,categorias:[]}];openModal=()=>{};`);
 probarTexto=true;
+// Esta cuenta conectó Canvas el 1 de noviembre: los tres avisos llegaron después.
+almacen.set('gradehub_canvas_avisos_desde_sintetica-a',String(Date.parse('2026-11-01T00:00:00Z')));
 const inicio=nodo('avisos-canvas-inicio'),ficha=nodo('avisos-canvas-ficha');
 const verInicio=()=>run("pintarAvisosCanvas('inicio')"),verFicha=()=>run("pintarAvisosCanvas('ficha','r1')");
 const boton=(padre,texto)=>padre.todos('button').find(b=>b.textContent===texto);
@@ -78,6 +80,7 @@ const boton=(padre,texto)=>padre.todos('button').find(b=>b.textContent===texto);
   assert.equal(ficha.todos('a')[0].href,'https://cursos.canvas.uc.cl/courses/42/announcements');
   assert.equal(solicitudes.filter(p=>p.includes('/42/')).length,1);
   boton(inicio,'3 avisos nuevos').onclick();
+  assert.ok(boton(nodo('modal-content'),'Marcar todos como leídos'),'con varios nuevos, se marcan de una');
   assert.deepEqual(nodo('modal-content').todos('h3').map(n=>n.textContent),['Curso A','Curso B']);
   reloj+=5*60000;await verInicio();
   assert.equal(solicitudes.filter(p=>p.includes('/42/')).length,2,'la caché caduca');
@@ -93,6 +96,8 @@ const boton=(padre,texto)=>padre.todos('button').find(b=>b.textContent===texto);
   await verFicha();boton(ficha,'Marcar como no leído').onclick();await verInicio();assert.ok(boton(inicio,'3 avisos nuevos'));
   boton(ficha,'Marcar como leído').onclick();
   await run('olvidarCanvasCuenta()');assert.ok(inicio.hidden&&ficha.hidden);assert.ok(!almacen.has(clave));
+  assert.ok(!almacen.has('gradehub_canvas_avisos_desde_sintetica-a'),'desconectar olvida también desde cuándo');
+  almacen.set('gradehub_canvas_avisos_desde_sintetica-a',String(Date.parse('2026-11-01T00:00:00Z')));
   conectado=true;fallar=true;await verFicha();assert.match(ficha.todos('p')[0].textContent,/No pudimos/);
   fallar=false;denegado=true;await verInicio();
   assert.ok(boton(inicio,'1 aviso nuevo'),'un permiso denegado en un curso conserva los demás');
@@ -102,5 +107,16 @@ const boton=(padre,texto)=>padre.todos('button').find(b=>b.textContent===texto);
   await run('olvidarCanvasCuenta()');run("currentUser={id:'sintetica-b'}");liberar();await pendiente;
   assert.ok(ficha.hidden);assert.equal(ficha.childElementCount,0);
   await verInicio();assert.ok(inicio.hidden);assert.equal(almacen.size,0);
+  // Recién conectada (Lucas, 2026-12-10): los avisos viejos del semestre no
+  // cuentan como nuevos; solo los de la última semana.
+  conectado=true;pausa=null;await verInicio();
+  assert.ok(boton(inicio,'1 aviso nuevo'),'de los tres, solo el del 18-11 es de la última semana');
+  assert.ok(almacen.has('gradehub_canvas_avisos_desde_sintetica-b'),'guarda desde cuándo cuenta');
+  boton(inicio,'1 aviso nuevo').onclick();
+  const hoja=nodo('modal-content');
+  assert.ok(!boton(hoja,'Marcar todos como leídos'),'con uno solo no hace falta');
+  assert.equal(hoja.todos('article').filter(a=>a.todos('button').some(b=>/leído/.test(b.textContent))).length,1,'los antiguos no tienen nada que marcar');
+  reloj+=40*86400000;run('limpiarAvisosCanvas(false)');await verInicio();
+  assert.ok(inicio.hidden,'un aviso de hace más de 30 días deja de ser nuevo');
   console.log('PASS Avisos Canvas: visibilidad, orden, texto seguro, lectura local, caché, salida, revisión y cambio de cuenta');
 })().catch(e=>{console.error(e);process.exitCode=1});

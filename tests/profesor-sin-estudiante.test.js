@@ -58,7 +58,10 @@ async function exercise(tipo){
   }
   const sql=fs.readFileSync(path.join(root,'supabase/curso_posicion.sql'),'utf8')+
     fs.readFileSync(path.join(root,'supabase/universidad_posicion.sql'),'utf8');
-  assert((sql.match(/ur\.data->>'tipoCuenta' = 'profesor'/g)||[]).length>=5,
+  // curso_posicion lo lee de la columna generada dato_tipo_cuenta (= data->>'tipoCuenta').
+  assert((sql.match(/ur\.(data->>'tipoCuenta'|dato_tipo_cuenta) = 'profesor'/g)||[]).length>=5,
     'las RPC filtran filas antiguas de profesores');
+  assert(/add column if not exists dato_tipo_cuenta text\s+generated always as \(data->>'tipoCuenta'\) stored/.test(sql),
+    'dato_tipo_cuenta sale de data->>\'tipoCuenta\'');
   console.log('PASS profesor-sin-estudiante: profesor puro aislado; estudiantes antiguos y mixtos siguen activos');
 })().catch(e=>{console.error(e);process.exitCode=1;});

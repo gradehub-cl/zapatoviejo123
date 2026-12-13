@@ -24,6 +24,13 @@ const ICS=(eventos)=>['BEGIN:VCALENDAR','VERSION:2.0',...eventos.flatMap(([t,ini
     'https://x.canvas.fen.uchile.cl/feeds/calendars/user_AbCdEf0123456789XyZw.ics','https://canvas.uchile.cl/feeds/calendars/user_AbCdEf0123456789XyZw.ics',
     'https://canvasXfenXuchileXcl/feeds/calendars/user_AbCdEf0123456789XyZw.ics',URL_FEN+'?x=1',URL_FEN.replace('user_','course_')];
   chk('y nada parecido a la FEN',!fenMalas.some(valida));
+  const URL_UANDES=URL_OK.replace('cursos.canvas.uc.cl','uandes.instructure.com');
+  chk('acepta la de Canvas UAndes',valida(URL_UANDES));
+  const uandesMalas=['https://canvas.uandes.cl/feeds/calendars/user_AbCdEf0123456789XyZw.ics',
+    'https://uandes.instructure.com.ejemplo.com/feeds/calendars/user_AbCdEf0123456789XyZw.ics',
+    'https://otra.instructure.com/feeds/calendars/user_AbCdEf0123456789XyZw.ics',
+    'https://x.uandes.instructure.com/feeds/calendars/user_AbCdEf0123456789XyZw.ics',URL_UANDES+'?x=1'];
+  chk('y ningún otro Canvas de Instructure',!uandesMalas.some(valida));
   const malas={'http':URL_OK.replace('https:','http:'),'webcal':URL_OK.replace('https:','webcal:'),
     'otro host':URL_OK.replace('cursos.canvas.uc.cl','cursos.canvas.uc.cl.ejemplo.com'),
     'subdominio ajeno':URL_OK.replace('cursos.','x.cursos.'),'con puerto':URL_OK.replace('.cl/','.cl:8443/'),
@@ -80,7 +87,7 @@ const ICS=(eventos)=>['BEGIN:VCALENDAR','VERSION:2.0',...eventos.flatMap(([t,ini
   chk('un GET: 405',r.status===405);
   chk('la función atiende el preflight',/export async function onRequest\(/.test(leer('functions/canvas-calendario.js')));
   const dato=vm.runInContext(leer('data.js')+';CANVAS_ICS_POR_TENANT',vm.createContext({console}));
-  chk('la función acepta justo los Canvas de CANVAS_ICS_POR_TENANT',Object.keys(dato).join()==='uc,fen'
+  chk('la función acepta justo los Canvas de CANVAS_ICS_POR_TENANT',Object.keys(dato).join()==='uc,fen,uandes'
     &&Object.values(dato).every(c=>valida(URL_OK.replace('cursos.canvas.uc.cl',c.host)))
     &&(leer('functions/canvas-calendario.js').match(/\(\?:([^)]*)\)\\\/feeds/)||[])[1].split('|').length===Object.keys(dato).length);
   chk('el deploy publica la función',/functions\/canvas-calendario\.js/.test(leer('.github/workflows/deploy.yml')));

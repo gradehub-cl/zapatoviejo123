@@ -45,6 +45,43 @@ final class CanvasHttp {
         }
     }
 
+    // Manda el token al servidor de GradeHub (URL fija) para que el agente lea
+    // Canvas. Devuelve el vencimiento que guardó el servidor.
+    static final class Rechazo extends Exception {
+        final int codigo;
+        Rechazo(String mensaje, int codigo) { super(mensaje); this.codigo = codigo; }
+    }
+
+    String enviarAlAgente(String token, String sesion, String vence) throws Rechazo {
+        String generico = "No pudimos conectar Canvas a tu agente.";
+        org.json.JSONObject cuerpo = new org.json.JSONObject();
+        try {
+            cuerpo.put("token", token).put("vence", vence).put("universidad", "uc");
+        } catch (JSONException e) {
+            throw new Rechazo(generico, 0);
+        }
+        Request pedido = new Request.Builder().url(CanvasPolitica.SERVIDOR_AGENTE)
+            .post(okhttp3.RequestBody.create(cuerpo.toString(), okhttp3.MediaType.get("application/json")))
+            .header("Authorization", "Bearer " + sesion).header("Accept", "application/json").build();
+        try (Response respuesta = api.newCall(pedido).execute()) {
+            byte[] datos = bytes(respuesta.body(), 16_384);
+            org.json.JSONObject json;
+            try {
+                Object valor = new JSONTokener(new String(datos, StandardCharsets.UTF_8)).nextValue();
+                json = valor instanceof org.json.JSONObject ? (org.json.JSONObject) valor : new org.json.JSONObject();
+            } catch (JSONException e) {
+                json = new org.json.JSONObject();
+            }
+            String hasta = json.optString("vence", "");
+            if (respuesta.isSuccessful() && json.optBoolean("conectado", false) && CanvasPolitica.venceValido(hasta)) return hasta;
+            String mensaje = json.optString("error", "");
+            if (mensaje.isEmpty()) mensaje = generico;
+            throw new Rechazo(mensaje.length() > 200 ? mensaje.substring(0, 200) : mensaje, respuesta.code());
+        } catch (IOException | IllegalArgumentException e) {
+            throw new Rechazo("No pudimos conectar con GradeHub. Revisa tu conexión.", 0);
+        }
+    }
+
     Object pedir(String ruta, List<CanvasPolitica.Parametro> items, String token, boolean archivos) throws Fallo {
         boolean permitido = archivos
             ? CanvasPolitica.rutaArchivos(ruta) && CanvasPolitica.parametrosArchivos(ruta, items)

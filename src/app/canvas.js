@@ -12,7 +12,8 @@ function pluginCanvas(){
     return respuesta;
   };
   return {estado:()=>invocar('estado'),conectar:args=>invocar('conectar',args),get:args=>invocar('get',args),desconectar:()=>invocar('desconectar'),
-    archivosCurso:args=>invocar('archivosCurso',args),leerArchivo:args=>invocar('leerArchivo',args)};
+    archivosCurso:args=>invocar('archivosCurso',args),leerArchivo:args=>invocar('leerArchivo',args),
+    enviarAlAgente:args=>invocar('enviarAlAgente',args)};
 }
 // Al cerrar sesión, borrar la cuenta o reiniciar la app, el token de Canvas
 // de esa cuenta sale del llavero (auditoría App Store #1193). Se llama ANTES de
@@ -28,6 +29,13 @@ async function olvidarCanvasCuenta(){
   if(typeof equipoDocenciaCanvas!=='undefined')equipoDocenciaCanvas.clear();
   if(typeof revisionDocenciaCanvas!=='undefined')revisionDocenciaCanvas=null;
   if(typeof canvasProgramaRamo!=='undefined')canvasProgramaRamo.clear();
+}
+// Las apps desde el build que trae `enviarAlAgente` pueden mandar al servidor
+// el token que ya guardan, sin que la persona lo vuelva a pegar (Lucas 11-12).
+function canvasEnviaAlAgente(){
+  const cap=typeof window!=='undefined'&&window.Capacitor;
+  const cabecera=Array.isArray(cap?.PluginHeaders)&&cap.PluginHeaders.find(h=>h&&h.name==='GradeHubCanvas');
+  return !!(cabecera&&Array.isArray(cabecera.methods)&&cabecera.methods.some(m=>m&&m.name==='enviarAlAgente'));
 }
 function canvasDisponible(){return !esCuentaProfesor()&&S.tenant==='uc'&&!!pluginCanvas();}
 // La sección Canvas de Ajustes y su fila en Perfil: en la app, el conector;

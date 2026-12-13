@@ -134,9 +134,13 @@ function rayarGomaWrapped(canvas,completa){
   // A pantalla completa, la hoja entera; si no, un borrón con borde a mano.
   if(completa)c.fillRect(0,0,w,h);
   else{c.beginPath();for(let a=0;a<=24;a++){const ang=a/24*Math.PI*2,k=.9+r()*.12;c.lineTo(w/2+Math.cos(ang)*w*.56*k,h/2+Math.sin(ang)*h*.6*k);}c.fill();c.clip();}
-  // Tres pasadas: horizontal y las dos diagonales, cada vez más fina. Cada
-  // raya cruza toda la caja con un pulso irregular, como a mano.
-  [[0,5,11,.9],[.8,4,12,.85],[-.8,3.5,13,.8]].forEach(([pend,ancho,sep,alfa])=>{
+  // A pantalla completa, primero una capa pareja de grafito: sin ella el papel
+  // asoma entre rayas claras que se cruzan y la hoja parece estática de tele.
+  if(completa){c.fillStyle=c.strokeStyle;c.globalAlpha=.42;c.fillRect(0,0,w,h);}
+  // Pasadas horizontal y diagonales, cada vez más fina. A pantalla completa,
+  // trazos finos y apretados encima de esa capa: textura de lápiz, no malla.
+  // Cada raya cruza toda la caja con un pulso irregular, como a mano.
+  (completa?[[.12,1.4,3,.5],[.7,1.1,3.4,.35]]:[[0,5,11,.9],[.8,4,12,.85],[-.8,3.5,13,.8]]).forEach(([pend,ancho,sep,alfa])=>{
     // A pantalla completa el borrón es grafito, no tinta: más claro.
     c.lineWidth=ancho;c.globalAlpha=alfa*(completa?.55:1);c.beginPath();
     const largo=w+h,ux=1/Math.hypot(1,pend),uy=pend*ux,nx=-uy,ny=ux;
@@ -311,6 +315,7 @@ function curvaWrapped(serie,iMinimo,final){
     <path class="umbral" d="M8 ${u}H${w-8}"/><text class="etq" x="8" y="${(y(4)-6).toFixed(1)}">4,0</text>
     <path class="linea" pathLength="100" d="${linea}"/>
     <path class="trazo" pathLength="100" d="M${mx-6} ${my-19} C ${mx+22} ${my-22}, ${mx+24} ${my+18}, ${mx} ${my+19} C ${mx-24} ${my+20}, ${mx-24} ${my-13}, ${mx+3} ${my-20}"/>
+    <text class="bajo" x="${(mx+28).toFixed(1)}" y="${(my+19).toFixed(1)}">${fmtPromedio(pts[iMinimo])}</text>
     <circle class="fin" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="7"/><text class="valor" x="${(fx+14).toFixed(1)}" y="${(fy+7).toFixed(1)}">${fmtPromedio(final)}</text></svg>`;
 }
 
@@ -319,15 +324,78 @@ function curvaWrapped(serie,iMinimo,final){
 // rasga y, adentro, una lámina por ramo que se da vuelta al tocarla. Cada dato
 // va una sola vez, al frente o al reverso, y el botón lleva el texto de las dos
 // caras: VoiceOver lee la lámina completa sin tener que darla vuelta.
-function sobreWrapped(n,periodo){
+// En el sobre asoma un borde de cada lámina, en el color de su ramo.
+function sobreWrapped(n,periodo,colores=[]){
+  const bordes=colores.slice(0,8).map(c=>`<i style="--color:${colorLaminaWrapped(c)}"></i>`).join('');
   return `<button type="button" class="hoja-sobre" aria-label="Abrir el sobre con tus ${n} láminas"><span class="solapa" aria-hidden="true"></span>
-    <span class="cuerpo" aria-hidden="true"><small>GradeHub · ${periodo}</small><b>Mis ramos</b><span>${n} láminas</span></span></button>`;
+    <span class="cuerpo" aria-hidden="true"><small>GradeHub · ${periodo}</small><b>Mis ramos</b><span>${n} láminas</span>${bordes?`<span class="bordes">${bordes}</span>`:''}</span></button>`;
 }
-// El color del ramo va solo en la franja de arriba; si no es un hexadecimal,
-// queda en grafito. Sin nota grande al frente cuando el ramo no está aprobado.
+// Las láminas son cromos de verdad (Lucas, 2026-12-11: «diseñadas pobremente,
+// salen pocos datos»). Al frente: la cabecera en el color del ramo con su
+// número de álbum, el nombre en una placa, la nota final (solo si está
+// aprobado), cómo le fue nota a nota en barras y tres datos al pie. Al
+// reverso, cada evaluación en su renglón. Cada dato va una sola vez.
+// El color del ramo solo pinta la cabecera y las barras; si no es un
+// hexadecimal, queda en grafito. Las barras van en la escala 1,0–7,0 con el
+// 4,0 punteado: dibujan, no juzgan (sin rojo ni verde del semáforo).
+function colorLaminaWrapped(c){return /^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#1D1D1F';}
+function inicialesLaminaWrapped(nombre){
+  const limpio=String(nombre).replace(/&[a-z#0-9]+;/gi,' ').replace(/<[^>]*>/g,'');
+  const pal=limpio.split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)&&!/^(de|del|la|las|el|los|y|e|en|a|para|al)$/i.test(w));
+  const romano=pal.find((w,k)=>k>0&&/^(I{1,3}|IV|VI{0,3}|IX|X|\d+)$/.test(w));
+  const base=(pal[0]||'·').slice(0,1).toUpperCase();
+  return romano?base+romano.toUpperCase():(base+(pal[1]?pal[1].slice(0,1).toUpperCase():''));
+}
+function barrasLaminaWrapped(serie){
+  if(!serie||serie.length<2)return '';
+  const alto=v=>(Math.min(Math.max((v-1)/6,0),1)*100).toFixed(1);
+  return `<span class="barras" aria-hidden="true"><i class="corte"></i>${serie.slice(0,16).map((n,k)=>`<i class="b" style="--h:${alto(n.valor)}%;--k:${k}"></i>`).join('')}</span>`;
+}
 function laminasWrapped(laminas){
   const dato=(k,v)=>`<span class="dato"><span>${k}</span><b>${v}</b></span>`;
-  return `<ol class="hoja-laminas">${laminas.map((l,i)=>`<li><button type="button" class="hoja-lamina${l.estrella?' brillante':''}" aria-pressed="false" style="--color:${/^#[0-9a-f]{3,8}$/i.test(l.color)?l.color:'#1D1D1F'}"><span class="giro">
-    <span class="cara frente"><small>Nº ${i+1} de ${laminas.length}</small><b class="ramo">${l.nombre}</b>${l.aprobado?`<span class="nota">${l.nota}</span><span class="rotulo">Nota final</span>`:''}${l.estrella?'<span class="estrella">★ Ramo estrella</span>':''}</span>
-    <span class="cara reverso"><b class="ramo">${l.nombre}</b>${l.aprobado?'':dato('Nota final',l.nota)}${dato('Notas anotadas',l.notas)}${l.mejor?dato('Mejor nota',`${l.mejor.valor}<small>${l.mejor.nombre}</small>`):''}</span></span></button></li>`).join('')}</ol>`;
+  const pie=(v,k)=>`<span><b>${v}</b><small>${k}</small></span>`;
+  return `<ol class="hoja-laminas">${laminas.map((l,i)=>{
+    const sello=l.estrella?'★ Ramo estrella':l.remontada?'↗ Remontada':l.siete?'Con un 7,0':'';
+    const filas=(l.serie||[]).slice(0,8),resto=(l.serie||[]).length-filas.length;
+    // Al reverso la mejor nota se marca en su renglón: el número ya está al frente.
+    const iMejor=filas.reduce((m,n,k)=>m<0||n.valor>filas[m].valor?k:m,-1);
+    return `<li style="--k:${i}"><button type="button" class="hoja-lamina${l.estrella?' brillante':''}" aria-pressed="false" style="--color:${colorLaminaWrapped(l.color)}"><span class="giro">
+    <span class="cara frente"><span class="cabeza"><small class="num">Nº ${i+1} de ${laminas.length}</small><span class="mono" aria-hidden="true">${inicialesLaminaWrapped(l.nombre)}</span></span>
+      <b class="ramo">${l.nombre}</b>${sello?`<span class="estrella">${sello}</span>`:''}
+      ${l.aprobado?`<span class="nota-fila"><span class="nota">${l.nota}</span><span class="rotulo">Nota final</span></span>`:''}
+      ${barrasLaminaWrapped(l.serie)}
+      <span class="pie">${pie(l.notas,l.notas===1?'nota':'notas')}${l.mejor?pie(l.mejor.valor,'la mejor'):''}${l.creditos?pie(l.creditos,'créditos'):''}</span></span>
+    <span class="cara reverso"><b class="ramo">${l.nombre}</b>${l.aprobado?'':dato('Nota final',l.nota)}
+      ${filas.length?`<span class="renglones">${filas.map((n,k)=>`<span class="renglon${k===iMejor?' mejor':''}"><span>${n.nombre}</span><i></i><b>${n.texto}</b></span>`).join('')}${resto>0?`<span class="renglon mas"><span>y ${resto} más</span></span>`:''}</span>`:dato('Notas anotadas',l.notas)}
+      </span></span></button></li>`;}).join('')}</ol>`;
+}
+// «Tu semestre en números»: casillas de libreta con una cifra o una palabra
+// grande y qué es. Todo viene escapado o formateado.
+function libretaWrapped(casillas){
+  return `<ul class="hoja-libreta">${casillas.map((c,k)=>`<li style="--k:${k}"><b class="${c.palabra?'palabra':'cifra'}">${c.cifra||c.palabra}</b><span>${c.texto}</span></li>`).join('')}</ul>`;
+}
+// La tabla del semestre: cada ramo con su barra en la escala 1,0–7,0, en el
+// color del ramo, de mayor a menor. El 4,0 va punteado.
+// Si dos ramos se ven iguales con un decimal, el segundo desempata (como el
+// ranking). Si con dos siguen iguales es un empate de verdad: quedan con un
+// decimal, comparten puesto y ninguno se corona solo.
+function promediosTablaWrapped(lista){
+  const uno=lista.map(x=>fmtPromedio(x.avg)),dos=lista.map(x=>comaWrapped((Math.round(x.avg*100)/100).toFixed(2)));
+  return uno.map((u,i)=>{const g=dos.filter((v,j)=>uno[j]===u);return g.length>1&&new Set(g).size===g.length?dos[i]:u;});
+}
+function puntaTablaWrapped(ranking){
+  const lista=ranking.slice(0,8),p=promediosTablaWrapped(lista);
+  return lista.filter((x,i)=>p[i]===p[0]);
+}
+// «Cálculo III e Inglés IV»: la «y» pasa a «e» ante el sonido i.
+function listaYWrapped(nombres){
+  if(nombres.length<2)return nombres.join('');
+  const ult=nombres[nombres.length-1];
+  return `${nombres.slice(0,-1).join(', ')} ${/^h?[ií](?![aeouáéóú])/i.test(ult)?'e':'y'} ${ult}`;
+}
+function tablaWrapped(ranking){
+  const lista=ranking.slice(0,8),prom=promediosTablaWrapped(lista),puesto=i=>prom.indexOf(prom[i])+1;
+  return `<ol class="hoja-tabla">${lista.map((x,i)=>`<li${puesto(i)===1?' class="punta"':''} style="--k:${i};--color:${colorLaminaWrapped(x.color)}"><span class="nombre"><b class="pos" aria-hidden="true">${puesto(i)}</b>${esc(x.nombre)}</span>
+    <span class="pista" aria-hidden="true"><i style="--v:${(Math.min(Math.max((x.avg-1)/6,0),1)*100).toFixed(1)}%"></i></span><b class="prom">${prom[i]}</b></li>`).join('')}
+    <li class="escala" aria-hidden="true"><span>1,0</span><span>4,0</span><span>7,0</span></li></ol>`;
 }

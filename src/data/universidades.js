@@ -39,6 +39,10 @@ const TENANTS={
 // Workspace de los alumnos UAndes (su acceso al correo usa hd=miuandes.cl).
 const DOMINIOS_CORREO_POR_TENANT={
   uandes:['miuandes.cl'],
+  // U. de Chile (tenant `fen`, todas las facultades): el correo de estudiantes
+  // es @ug.uchile.cl según uchile.cl/presentacion/servicios-ayuda/webmail.
+  // Los de facultad (@fen.uchile.cl, @ing.uchile.cl…) mezclan personal: fuera.
+  fen:['ug.uchile.cl'],
   // estudiantes.udp.cl/servicios-academicos/webmail: cuenta Gmail @mail.udp.cl
   // que se crea al matricularse.
   udp:['mail.udp.cl'],

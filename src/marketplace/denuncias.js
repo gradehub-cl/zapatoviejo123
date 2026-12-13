@@ -119,7 +119,7 @@ function abrirDenuncia({tipo,id=null,nombre='',contexto=null,origen=null}){
   if(!abierta)raiz.innerHTML='';
   raiz.insertAdjacentHTML('beforeend',vistaDenunciaHTML({tipo,nombre,conVolver:abierta}));
   const vista=raiz.lastElementChild,form=vista.querySelector('form'),alerta=form.querySelector('[role=alert]');
-  const detalle=form.querySelector('textarea'),enviar=form.querySelector('[type=submit]');
+  const detalle=form.querySelector('textarea'),enviar=botonEnvioDe(form);
   const vigente=()=>vista.isConnected&&!vista.hidden&&currentUser&&currentUser.id===uid&&modal.classList.contains('open');
   const volver=()=>{
     if(!vista.isConnected)return;

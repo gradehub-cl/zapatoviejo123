@@ -38,6 +38,10 @@ final class CanvasPolitica {
     private static final Pattern ARCHIVOS = Pattern.compile("courses/" + ID + "/(?:files|modules|files/" + ID + ")");
     private static final Pattern CUENTA = Pattern.compile("[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
     private static final Pattern TOKEN = Pattern.compile("[0-9]{1,8}~[A-Za-z0-9]{20,100}");
+    // Canvas para tu agente: el token solo puede ir a esta URL, fija aquí.
+    static final String SERVIDOR_AGENTE = "https://gradehub.cl/canvas-conexion";
+    private static final Pattern SESION = Pattern.compile("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
+    private static final Pattern VENCE = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{5,15}(?:Z|[+-][0-9]{2}:[0-9]{2})");
     private static final Pattern ENTIDAD = Pattern.compile("&(#(?:x[0-9a-fA-F]{1,6}|[0-9]{1,7})|[A-Za-z]{2,8});");
     private static final Map<String, String> ENTIDADES = entidades();
 
@@ -57,6 +61,8 @@ final class CanvasPolitica {
     static boolean rutaArchivos(String ruta) { return ARCHIVOS.matcher(ruta).matches(); }
     static boolean cuentaValida(String cuenta) { return cuenta != null && CUENTA.matcher(cuenta).matches(); }
     static boolean tokenValido(String token) { return token != null && TOKEN.matcher(token).matches(); }
+    static boolean sesionValida(String jwt) { return jwt != null && jwt.length() <= 4096 && SESION.matcher(jwt).matches(); }
+    static boolean venceValido(String vence) { return vence != null && vence.length() <= 40 && VENCE.matcher(vence).matches(); }
     static boolean idValido(long id) { return id >= 1 && id <= 999_999_999_999L; }
     static boolean entero(Object valor) {
         return valor instanceof Number && ((Number) valor).doubleValue() == ((Number) valor).longValue();

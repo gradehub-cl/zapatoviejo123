@@ -218,6 +218,8 @@ function openSettings(){
       <button type="button" class="settings-reset-btn agent-url-create" id="s-agent-url-create" onclick="crearUrlAgente()">Crear URL de conexión</button>
       <div id="s-agent-url" class="agent-url-wrap" aria-live="polite"></div>
 
+      <div id="s-agent-canvas" class="agent-canvas" hidden></div>
+
       <div class="agent-list-heading"><label class="modal-label">Agentes conectados</label><span>Los puedes desconectar cuando quieras.</span></div>
       <button type="button" class="agent-refresh" onclick="cargarAgentesConectados()">Actualizar lista</button>
       <div id="s-agent-list" class="agent-list" aria-live="polite"></div>
@@ -377,7 +379,7 @@ function openSettings(){
     // Al SALIR de la pantalla la URL se olvida: es una llave y no tiene por qué
     // seguir viva en memoria mientras alguien anda en Apariencia.
     if(activeSection!=='agentes')olvidarUrlAgente();
-    if(activeSection==='agentes'&&currentUser){pintarUrlAgente();cargarAgentesConectados();}
+    if(activeSection==='agentes'&&currentUser){pintarUrlAgente();cargarAgentesConectados();cargarCanvasAgente();}
     if(activeSection==='perfil'){
       const inp=document.getElementById('s-name');
       if(inp){

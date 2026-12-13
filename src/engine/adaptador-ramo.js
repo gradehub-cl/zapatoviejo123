@@ -307,6 +307,16 @@ function gh_crearCalculoRamo(deps){
     const finales=categoriasVigentes(r).filter(c=>c.peso>0&&norma.nombres.includes(normName(c.nombre)));
     if(finales.length!==1)return guardadas;
     const examen=finales[0];
+    // UAndes (art. 27): el mínimo es de la presentación, el promedio de todo lo
+    // que no es el examen. Si la persona ya escribió ese mismo requisito, rige
+    // el suyo; cualquier otra regla personal se suma, como en la UDD.
+    if(norma.sobre==='presentacion'){
+      const resto=categoriasVigentes(r).filter(c=>c.peso>0&&c.id!==examen.id).map(c=>c.id);
+      if(!resto.length)return guardadas;
+      const mismaPresentacion=g=>g?.type==='group_min'&&Array.isArray(g.catIds)&&g.catIds.length===resto.length&&resto.every(id=>g.catIds.includes(id));
+      if(guardadas.some(mismaPresentacion))return guardadas;
+      return [{type:'group_min',catIds:resto,nombre:'Presentación a examen',min:norma.min,cap:'self',...(norma.exacto?{exacto:true}:{})},...guardadas];
+    }
     // Solo un mínimo puesto sobre el examen mismo reemplaza al del reglamento.
     // Un requisito de grupo que además incluye el examen es otra regla: se suma.
     const soloExamen=g=>g.catId===examen.id||(Array.isArray(g.catIds)&&g.catIds.length===1&&g.catIds[0]===examen.id);

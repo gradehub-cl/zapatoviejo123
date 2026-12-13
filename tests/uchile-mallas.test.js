@@ -25,7 +25,7 @@ const uch=fen.filter(c=>c.malla&&c.malla.startsWith('UCH-'));
 for(const c of uch)assert.ok(CU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-uchile.js');
 assert.equal(Object.keys(CU).sort().join(),[...new Set(uch.map(c=>c.malla))].sort().join(),'sin mallas que nadie declara');
 assert.ok(uch.length>=75,'al menos 75 opciones UChile con malla ('+uch.length+')');
-for(const n of ['Ingeniería en Sonido','Interpretación Musical','Medicina Veterinaria','Programa Académico de Bachillerato','Derecho','Contador Auditor'])
+for(const n of ['Interpretación Musical','Medicina Veterinaria','Programa Académico de Bachillerato','Derecho','Contador Auditor'])
   assert.ok(fen.some(c=>c.n===n&&!c.malla),n+' sigue declarable, sin malla');
 
 // Las de Beauchef, Derecho y Contador Auditor llegaron antes con otro criterio
@@ -33,7 +33,7 @@ for(const n of ['Ingeniería en Sonido','Interpretación Musical','Medicina Vete
 const PREVIAS=new Set(['PLAN-COMUN','BIOTECNOLOGIA','COMPUTACION','ELECTRICA','INDUSTRIAL','MATEMATICA','MECANICA','MINAS','QUIMICA',
   'GEOLOGIA','ASTRONOMIA','GEOFISICA','FISICA','CIVIL','CIVIL-ESTRUCTURAS','CIVIL-HIDRAULICA','CIVIL-TRANSPORTE','DERECHO','CA-2026'].map(x=>'UCH-'+x));
 const nuevas=Object.entries(CU).filter(([k])=>!PREVIAS.has(k));
-assert.ok(nuevas.length>=59,'59 mallas de admisión ('+nuevas.length+')');
+assert.ok(nuevas.length>=60,'60 mallas de admisión ('+nuevas.length+')');
 for(const [k,m] of nuevas){
   const todos=Object.values(m).flat();
   for(const r of todos){
@@ -57,6 +57,8 @@ for(const c of uch.filter(c=>c.semestres)){
 // Casos puntuales contra el PDF.
 const malla=(c,s)=>run(`mallaDeCarrera('fen',${JSON.stringify(c)})`)[s];
 assert.ok(malla('UCH-MEDICINA',1).includes('Anatomía I'),'Medicina 1°');
+assert.ok(malla('UCH-SONIDO',1).includes('Teclado funcional I')&&!malla('UCH-SONIDO',2).includes('Teclado funcional I'),'Sonido: el anual queda en su primer semestre');
+assert.ok(malla('UCH-SONIDO',10).includes('Memoria de título 2'),'Sonido 10°');
 assert.ok(malla('UCH-MEDICINA',11).includes('Internado de medicina interna'),'internados de Medicina en 11°');
 assert.equal(run("semestresDeCarrera('fen','UCH-MEDICINA')"),14);
 assert.equal(run("semestresDeCarrera('fen','UCH-PED-MEDIA')"),3,'la pedagogía para licenciados dura 3');

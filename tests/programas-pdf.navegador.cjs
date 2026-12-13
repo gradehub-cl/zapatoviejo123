@@ -92,8 +92,10 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await escoger('no-pdf.pdf');await esperar("document.querySelector('.programa-pdf-error').textContent.includes('no es un PDF')");assert.equal(await evaluar('cargas.length'),0);
  await escoger('escaneo-sintetico.pdf');await esperar("document.querySelector('.programa-pdf-archivo').textContent.includes('Es un escaneo')");
  await escoger('programa-sintetico.pdf');await esperar("!document.querySelector('.programa-pdf-form [type=submit]').disabled");assert.doesNotMatch(await text('.programa-pdf-archivo'),/Es un escaneo/);
- assert.equal(await evaluar("document.querySelector('.programa-pdf-form input[type=checkbox]')===null"),true,'subir no requiere marcar una casilla');
- assert.match(await text('#programa-pdf-aviso'),/Anthropic \(Claude\) solo para extraer las ponderaciones/);
+ assert.equal(await evaluar("document.querySelector('[name=autorizarIA]')?.checked"),false,'adjuntar el PDF deja el permiso apagado');
+ assert.equal(await evaluar("document.querySelector('[name=autorizarIA]').closest('label').getBoundingClientRect().height>=44"),true,'la fila de permiso mide al menos 44 pt');
+ assert.match(await text('#programa-pdf-aviso'),/Anthropic \(Claude\).*extraer las ponderaciones/);
+ assert.match(await text('#programa-pdf-aviso'),/revisión del equipo/);
 
  assert.equal(await evaluar("document.querySelector('[name=tenant]').value"),'udd');assert.equal(await evaluar("document.querySelector('[type=file]').accept"),'application/pdf,.pdf,image/*');
  assert.equal(await evaluar('document.documentElement.scrollWidth>innerWidth'),false);
@@ -124,7 +126,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await delay(300);await captura('recibido-'+ancho+'-'+modo+'.png');
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'cuenta existente conserva notas y pauta');
  assert.equal(await evaluar('cargas.length'),1);
- assert.equal(await evaluar("llamadas.findLast(x=>x[0]==='enviar_programa')[1].p_autoriza_ia"),true);
+ assert.equal(await evaluar("llamadas.findLast(x=>x[0]==='enviar_programa')[1].p_autoriza_ia"),undefined,'subir sin permiso usa la revisión manual');
  await click('[data-programa-volver]');
  await esperar("document.querySelector('.programa-pdf-titulo').textContent.includes('en revisión')");
  assert.equal(await evaluar("!document.querySelector('#ramo-programa-pdf .programa-pdf-indicador')"),true,'la revisión humana no simula procesamiento');
@@ -197,7 +199,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await esperar("!!document.querySelector('.programa-pdf-recibo')");
  assert.equal(await evaluar('cargas.length'),1,'el envío usa el mismo flujo privado');
  assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_seccion"),2);
- assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_autoriza_ia"),true);
+ assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_autoriza_ia"),undefined,'Canvas tampoco concede el permiso al subir');
  // Fotos del programa (#1382): se juntan en un PDF y siguen el mismo envío.
  for(const modo of ['claro','oscuro']){
  await cdp('Emulation.setDeviceMetricsOverride',{width:375,height:900,deviceScaleFactor:2,mobile:true});
@@ -219,10 +221,16 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  assert.ok(await evaluar("[...document.querySelectorAll('.programa-fotos-quitar,.programa-fotos-agregar label')].every(n=>{const b=n.getBoundingClientRect();return b.width>=44&&b.height>=44;})"),'quitar y agregar de 44 pt: '+await evaluar("JSON.stringify([...document.querySelectorAll('.programa-fotos-quitar,.programa-fotos-agregar label')].map(n=>{const b=n.getBoundingClientRect();return [n.className,b.width,b.height]}))"));
  assert.equal(await evaluar('document.documentElement.scrollWidth>innerWidth'),false);
  await delay(300);await captura('fotos-375-'+modo+'.png');
+ await click('[name=autorizarIA]');
  await click('.programa-fotos-quitar');await esperar("document.querySelectorAll('.programa-fotos-pagina').length===1&&!document.querySelector('.programa-pdf-form [type=submit]').disabled&&document.querySelector('[data-programa-progreso]').dataset.paso==='aviso'");
+ assert.equal(await evaluar("document.querySelector('[name=autorizarIA]').checked"),false,'cambiar las páginas restablece la elección');
  await escoger('foto-sintetica-1.jpg','.programa-fotos-agregar input');await esperar("document.querySelectorAll('.programa-fotos-pagina').length===2&&!document.querySelector('.programa-pdf-form [type=submit]').disabled&&document.querySelector('[data-programa-progreso]').dataset.paso==='aviso'");
- await evaluar("window.subidoQA=null;const sube=supabaseClient.storage.from;supabaseClient.storage.from=()=>({...sube(),upload:async(r,f,o)=>{subidoQA={r,tipo:o.contentType,bytes:new Uint8Array(await f.arrayBuffer())};cargas.push({r});return {data:{}};}});document.querySelector('.programa-pdf-form').requestSubmit()");
+ await click('[name=autorizarIA]');
+ await evaluar("window.subidoQA=null;const sube=supabaseClient.storage.from;supabaseClient.storage.from=()=>({...sube(),upload:async(r,f,o)=>{subidoQA={r,tipo:o.contentType,bytes:new Uint8Array(await f.arrayBuffer())};cargas.push({r});return {data:{}};}});window.lecturasQA=[];supabaseClient.auth={getSession:async()=>({data:{session:{access_token:'token-sintetico'}}})};const fetchOriginal=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('/programa-sugerir')){lecturasQA.push(JSON.parse(o.body));return new Response(JSON.stringify({estado:'listo'}));}return fetchOriginal(u,o);};document.querySelector('.programa-pdf-form').requestSubmit()");
  await esperar("!!document.querySelector('.programa-pdf-recibo')");
+ assert.match(await text('.programa-pdf-recibo'),/Lo estamos leyendo/);
+ await esperar("lecturasQA.length===1");
+ assert.deepEqual(await evaluar("lecturasQA[0]"),{id:'pdf-sintetico'},'con permiso la lectura parte sola, sin Admin y sin elegir alcance');
  const enviado=await evaluar("(()=>{const e=llamadas.findLast(l=>l[0]==='enviar_programa')[1];return {ruta:subidoQA.r,tipo:subidoQA.tipo,cabecera:String.fromCharCode(...subidoQA.bytes.slice(0,5)),bytes:subidoQA.bytes.length,p_bytes:e.p_bytes,paginas:e.p_paginas,texto:e.p_con_texto,ia:e.p_autoriza_ia,ruta2:e.p_ruta};})()");
  assert.equal(enviado.cabecera,'%PDF-');assert.equal(enviado.tipo,'application/pdf');assert.match(enviado.ruta,/\.pdf$/);assert.equal(enviado.ruta,enviado.ruta2);
  assert.equal(enviado.bytes,enviado.p_bytes);assert.equal(enviado.paginas,2,'una página por foto, en el orden elegido');assert.equal(enviado.texto,false);assert.equal(enviado.ia,true);

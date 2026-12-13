@@ -96,7 +96,7 @@ function confirmResetApp(){
     track('app_reset');
     // Las mismas claves que borra cerrar sesión: la base de sincronización y la
     // copia previa a importar son copias completas de las notas.
-    [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,PRE_IMPORT_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+    [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,CURSO_FIRMA_KEY,PRE_IMPORT_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
     if(typeof borrarCacheApartada==='function')borrarCacheApartada(conCuenta?currentUser.id:null);
     if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();
     if(conCuenta){

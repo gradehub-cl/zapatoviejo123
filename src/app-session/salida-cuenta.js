@@ -42,6 +42,7 @@ async function cerrarSesion(){
   // Y la copia previa a importar: la siguiente persona podía restaurarla con
   // "Deshacer importación" y quedarse con los datos de esta cuenta.
   try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(CACHE_OWNER_KEY);localStorage.removeItem(SYNC_BASE_KEY);localStorage.removeItem(CURSO_SIGLAS_KEY);localStorage.removeItem(PRE_IMPORT_KEY);}catch(e){}
+  try{if(typeof CURSO_FIRMA_KEY!=='undefined')localStorage.removeItem(CURSO_FIRMA_KEY);}catch(e){}
   olvidarBaseSesion();
   if(typeof olvidarUrlCanvasIcs==='function')olvidarUrlCanvasIcs();
   if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();

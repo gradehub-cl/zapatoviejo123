@@ -30,7 +30,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // cuándo se anotó). Si además es la mejor, la cuenta la goma y no se repite.
   const primeraEsMejor=!!(d.primera&&d.mejor&&d.primera.valor===d.mejor.valor&&d.primera.ramo===d.mejor.ramo&&d.primera.nombre===d.mejor.evaluacion);
   const conPrimera=app&&muestra&&d.primera&&!primeraEsMejor;
-  if(conPrimera)s.push({prep:{texto:'¿Te acuerdas de cómo partió todo?',obj:'sacapuntas'},
+  if(conPrimera)s.push({prep:{texto:'¿Te acuerdas de cómo partió todo?',obj:'lapiz'},
     k:'Tu primera nota fue un',heroe:pruebaWrapped(cifraWrapped(fmt(d.primera.valor),1),esc(d.primera.nombre),esc(d.primera.ramo)),
     sub:`Fue el ${esc(d.primera.fecha)}. Después anotaste ${d.nNotas-1} más.`});
   // Para no alargarlo: la cuenta de notas ya la dice la primera nota, y de la
@@ -41,14 +41,19 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
     viz:grillaWrapped(d.nNotas)});
   if(d.semana&&!(app&&muestra&&d.remontada))s.push({forma:'objeto',prep:{texto:'Busca una semana apretada en tu calendario.',obj:'calendario'},
     k:`Semana del ${esc(d.semana.texto)}`,viz:semanaWrapped(d.semana.dias),titulo:`<b>${d.semana.k}</b> evaluaciones en siete días.`});
-  if(muestra&&d.remontada)s.push({prep:{texto:'Este ramo tuvo una vuelta.',obj:'escuadra'},
+  // El sacapuntas da vueltas: va con el ramo que dio la vuelta (Lucas, 2026-12-11).
+  if(muestra&&d.remontada)s.push({prep:{texto:`${esc(d.remontada.r.nombre)} dio una vuelta.`,obj:'sacapuntas'},
     k:`En ${esc(d.remontada.mes)}, ${esc(d.remontada.r.nombre)} iba en ${fmtPromedio(d.remontada.minimo)}.`,antes:true,
     heroe:curvaWrapped(d.remontada.serie.slice(1),d.remontada.iMinimo-1,d.remontada.final),
-    titulo:`Lo cerraste con ${hojaMarca(fmtPromedio(d.remontada.final))}.`,
+    titulo:`Lo cerraste con ${hojaMarca(fmtPromedio(d.remontada.final))}.`,musica:'revela',
     compartible:['La vuelta del semestre','Remontada','Un ramo que iba bajo el 4 terminó aprobado.']});
   if(muestra&&d.mejor&&d.mejor.valor>=4)s.push({tipo:'goma',prep:{texto:'Hay una nota bajo el grafito.',sub:'Pasa la goma para verla.',obj:'goma'},
-    titulo:`Tu ${hojaMarca('mejor nota')}`,cifra:fmt(d.mejor.valor),nota:`<b>${esc(d.mejor.ramo)}</b><br>${esc(d.mejor.evaluacion)}`,
+    titulo:`Tu ${hojaMarca('mejor nota')}`,musica:'revela',cifra:fmt(d.mejor.valor),nota:`<b>${esc(d.mejor.ramo)}</b><br>${esc(d.mejor.evaluacion)}`,
     compartible:['Mi mejor nota',fmt(d.mejor.valor),'del semestre']});
+  // Los conteos de la propia hoja, en casillas (Lucas, 2026-12-11: «salen
+  // pocos datos»). No compara con nadie, así que sale también en un semestre difícil.
+  if(app&&muestra&&d.numeros)s.push({tipo:'numeros',musica:'revela',k:periodo,titulo:`Tu semestre en ${hojaMarca('números')}`,
+    viz:libretaWrapped(d.numeros.map(x=>({cifra:x.cifra?cifraWrapped(x.cifra,0):null,palabra:x.palabra?esc(x.palabra):null,texto:esc(x.texto)})))});
   if(dificil&&muestra){
     // Lo bueno primero, con cifras de su propia hoja (Lucas, 2026-11-23).
     const buenas=[`Anotaste <b>${d.nNotas}</b> notas. No te escondiste de ninguna.`];
@@ -62,46 +67,58 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // está aprobado, y la brillante es el ramo estrella, también solo aprobado.
   if(app&&muestra&&d.laminas.length>1){
     const estrella=d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?d.estrella.r:null;
-    s.push({tipo:'laminas',k:periodo,titulo:'Tus ramos vienen en un sobre.',laminas:d.laminas.map(l=>({nombre:esc(l.r.nombre),color:l.r.color,
-      nota:fmtPromedio(l.avg),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmt(l.mejor.valor),nombre:esc(l.mejor.nombre)}}))});
+    s.push({tipo:'laminas',musica:'revela',k:periodo,titulo:'Tus ramos vienen en un sobre.',laminas:d.laminas.map(l=>({nombre:esc(l.r.nombre),color:l.r.color,
+      nota:fmtPromedio(l.avg),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmt(l.mejor.valor),nombre:esc(l.mejor.nombre)},
+      serie:(l.serie||[]).map(n=>({valor:n.valor,texto:fmt(n.valor),nombre:esc(n.nombre)})),siete:!!l.siete,
+      remontada:!!(d.remontada&&d.remontada.r===l.r),creditos:Number(l.r.creditos)>0?Number(l.r.creditos):null}))});
   }
+  // La tabla de los ramos, de mayor a menor: arriba el estrella y abajo el que
+  // más costó. Solo si el semestre salió bien: no se ordena un ramo reprobado.
+  if(app&&muestra&&!dificil&&d.ranking.length>=3)s.push({tipo:'tabla',musica:'revela',k:'La tabla del semestre',
+    titulo:`Arriba, ${hojaMarca(esc(listaYWrapped(puntaTablaWrapped(d.ranking).map(r=>r.nombre))))}.`,viz:tablaWrapped(d.ranking),
+    sub:`Y el que más te costó: <b>${esc(d.ranking[d.ranking.length-1].nombre)}</b>.${d.aprobando===d.nRamos?' Igual lo sacaste adelante.':''}`});
   const curso=comp?.curso,uni=comp?.uni;
   if(muestra&&!dificil){
     const porCurso=posicionWrappedValida(curso)&&curso.mejorQue>=50;
     const grupo=porCurso?curso:uni;
-    if(posicionWrappedValida(grupo)&&grupo.mejorQue>=50)s.push({forma:'gigante',prep:{texto:porCurso?'¿Dónde cae tu marca en la regla del curso?':`¿Y en ${u}?`,obj:'regla'},
+    if(posicionWrappedValida(grupo)&&grupo.mejorQue>=50)s.push({forma:'gigante',musica:'revela',prep:{texto:porCurso?'¿Dónde cae tu marca en la regla del curso?':`¿Y en ${u}?`,obj:'regla'},
       k:porCurso?`En ${esc(curso.ramo)} quedaste sobre el`:`En ${u} quedaste sobre el`,antes:true,big:cifraWrapped(grupo.mejorQue+'%',1),
       titulo:porCurso?'de tu curso.':'de quienes usan GradeHub.',
       sub:porCurso?`Entre las ${grupo.total-1} personas de tu ramo que usan GradeHub.`:`Comparamos el promedio simple de tus ramos con el de otras ${grupo.total-1} personas.`,
       viz:reglaWrapped(grupo.mejorQue),fraccion:grupo.mejorQue/100,compartible:['Mi marca en la regla',grupo.mejorQue+'%',porCurso?'de mi curso en GradeHub quedó bajo mi promedio.':'de mi universidad en GradeHub quedó bajo mi promedio simple.']});
   }
-  if(muestra&&notaPortalValida(d.gpa))s.push({tipo:'promedio',prep:{texto:dificil?'Un número no cuenta toda la historia.':'Queda una casilla por llenar.',obj:'timbre'},
+  if(muestra&&notaPortalValida(d.gpa))s.push({tipo:'promedio',musica:'revela',prep:{texto:dificil?'Un número no cuenta toda la historia.':'Queda una casilla por llenar.',obj:'timbre'},
     k:'Tu promedio del semestre',heroe:casillaWrapped(cifraWrapped(fmtPromedio(d.gpa),1),periodo,!dificil)});
   const conApodo=!dificil&&d.personalidad&&d.nNotas>=8&&d.nRamos>=3;
   if(conApodo){
     const p=d.personalidad;
-    s.push({tipo:'pregunta',prep:{texto:'Si tu hoja tuviera un apodo…',obj:'burbujas'},titulo:'¿Cuál le pondrías?',
+    s.push({tipo:'pregunta',musica:'revela',prep:{texto:'Si tu hoja tuviera un apodo…',obj:'burbujas'},titulo:'¿Cuál le pondrías?',
       pregunta:{opciones:p.opciones.map(o=>({texto:esc(o.nombre),correcta:o.id===p.id})),bien:'Elegiste el mismo que tu hoja.',mal:'Así quedó tu hoja:'},
       nota:esc(p.frase)});
   }
-  if(recado?.video)s.push({tipo:'video',prep:{texto:'Antes de guardar la hoja, tienes un recado.',obj:'avion'},k:`Un recado de ${esc(recado.video.quien)}`,video:recado.video});
+  if(recado?.video)s.push({tipo:'video',musica:'silencio',prep:{texto:'Antes de guardar la hoja, tienes un recado.',obj:'avion'},k:`Un recado de ${esc(recado.video.quien)}`,video:recado.video});
   // La invitación a calificar va en su propia página: la tarjeta final tiene
   // una sola acción principal, compartir (HIG, Lucas 2026-11-23).
   const conSeccion=(contexto.ramos||[]).find(r=>r.seccion&&d.ranking.some(x=>x.nombre===r.nombre));
-  if(conSeccion)s.push({forma:'postit',k:'Antes de cerrar',titulo:`¿Cómo fue tu profe de ${esc(conSeccion.nombre)}?`,
+  if(conSeccion)s.push({forma:'postit',musica:'cierre',k:'Antes de cerrar',titulo:`¿Cómo fue tu profe de ${esc(conSeccion.nombre)}?`,
     sub:'Lo que cuentas ayuda al resto a elegir.',accion:{texto:'Calificar profesor',ramo:conSeccion.id}});
   // El consuelo se queda en la pantalla. La imagen que se comparte lleva
   // siempre la frase neutra: no cuenta a otros cómo le fue a nadie.
   // La hoja completa que se comparte al final (#1409): lo mismo que ya se
   // reveló, escapado como el resto (el canvas lo pasa a texto plano). Nunca un ramo reprobado como estrella ni la mejor
   // nota bajo 4, y la mejor nota sin decir de qué ramo es.
-  const estrella=d.ranking.length>1&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
+  // Con empate arriba no hay un ramo estrella: la hoja no corona a uno al azar.
+  const empateArriba=d.ranking.length>1&&puntaTablaWrapped(d.ranking).length>1;
+  const estrella=d.ranking.length>1&&!empateArriba&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
   const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra}:null,
     estrella:muestra&&estrella&&!estrella.includes('@')?esc(estrella):null,
     mejor:muestra&&d.mejor&&d.mejor.valor>=4?fmt(d.mejor.valor):null,notas:muestra?d.nNotas:null};
-  s.push({tipo:'final',k:periodo,titulo:'Hoja entregada.',sub:cierre,big:muestra&&notaPortalValida(d.gpa)?fmtPromedio(d.gpa):null,
+  s.push({tipo:'final',musica:'cierre',k:periodo,titulo:'Hoja entregada.',sub:cierre,big:muestra&&notaPortalValida(d.gpa)?fmtPromedio(d.gpa):null,
     marcas:muestra?d.nNotas:null,compartible:['Mi semestre','Entregué mi hoja.',CIERRE_NEUTRO_WRAPPED],
     hoja:hoja.personalidad||hoja.estrella||hoja.mejor?hoja:null});
+  // El semestre difícil tiene su propia pista de principio a fin, sin el
+  // momento más luminoso de las revelaciones (wrapped-musica.js).
+  if(dificil)s.forEach(x=>{if(x.musica!=='silencio')x.musica='dificil';});
   return s;
 }
 // Pide el recado al servidor y firma sus archivos (el bucket es privado). Ante
@@ -138,7 +155,7 @@ const ICONO_SEGUIR='<svg width="20" height="20" viewBox="0 0 24 24" fill="curren
 const ICONO_INDICE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
 // El ícono de compartir de iOS: cuadrado abierto con la flecha hacia arriba.
 const ICONO_COMPARTIR='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>';
-// Cada historia se queda ~6 s, como las de Spotify. El umbral, la acción y la
+// Cada historia se queda ~7 s, como las de Instagram. El umbral, la acción y la
 // tarjeta esperan a la persona; con movimiento reducido nada avanza solo.
 const WRAPPED_DURACION=7000;
 // La preparación dura lo que toma leerla; tocar la adelanta.
@@ -146,11 +163,18 @@ const WRAPPED_PREP=2600;
 // Cada pieza de la revelación entra después de la anterior: la historia se
 // cuenta de a poco, no aparece de golpe. Mismo valor que `--paso` en el CSS.
 const WRAPPED_PASO=260;
-// Hasta el lanzamiento, lo nuevo va solo a la app (iOS y Android): ahí las
-// historias se pasan deslizando hacia abajo, como al bajar por un feed, y
-// llegan el sobre de láminas y la primera nota (Martín, 2026-12-02). La web
-// sigue igual: toque a los lados, avance solo y pausa.
+// Desde cuánto un toque cuenta como «mantener apretado» (pausa, no pasa).
+const WRAPPED_MANTENER=300;
+// Hasta el lanzamiento, lo nuevo va solo a la app (iOS y Android): ahí llegan
+// el sobre de láminas y la primera nota (Martín, 2026-12-02). Cómo se pasan
+// las historias es igual en todas partes, como las de Instagram (Lucas,
+// 2026-12-10: deslizar hacia abajo como un feed chocaba con las animaciones,
+// que van hacia el lado): tocar a la derecha avanza y a la izquierda vuelve,
+// las barras de arriba se llenan mientras corre el tiempo, mantener apretado
+// pausa y deslizar hacia abajo cierra.
 function wrappedDeApp(){return enAppNativa();}
+// La preparación ocupa el primer tramo de la barra de su historia.
+const WRAPPED_TRAMO_PREP=.3;
 
 let _wrapped=null,_wrappedAbriendo=false,_wrappedVentanaTimer=null;
 function contextoWrappedVigente(estado){
@@ -161,8 +185,8 @@ function contextoWrappedVigente(estado){
 // noche ni un teléfono que despierta mantienen la sorpresa fuera de fecha.
 // Oculta, la historia no avanza sola.
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){renderWrappedHome();programarWrapped();}
-  else if(_wrapped)clearTimeout(_wrapped.timer);
+  if(document.visibilityState==='visible'){renderWrappedHome();programarWrapped();suspenderMusicaWrapped(false);}
+  else{programarWrapped();suspenderMusicaWrapped(true);}
 });
 function oscuroWrapped(){
   const m=document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.modo;
@@ -173,6 +197,7 @@ async function abrirWrapped(){
   const base=wrappedDisponible()&&ramosWrapped();if(!base||_wrapped||_wrappedAbriendo)return;
   const cierre=cierreWrapped(base);if(!cierre.listo){revisarCierreWrapped(base,cierre);return;}
   _wrappedAbriendo=true;
+  prepararMusicaWrapped();
   const cuenta=currentUser&&currentUser.id,tenant=S.tenant;
   const version=JSON.stringify(base.ramos);
   // El foco se guarda ANTES de desactivar el botón: desactivarlo se lo quita,
@@ -186,18 +211,43 @@ async function abrirWrapped(){
   if(btn){btn.disabled=false;btn.removeAttribute('aria-busy');etiqueta.textContent=btn.dataset.etiqueta||'Semestre terminado';}
   _wrappedAbriendo=false;
   const actual=ramosWrapped();
-  if(!wrappedDisponible()||(currentUser&&currentUser.id)!==cuenta||S.tenant!==tenant||!actual||actual.ramos!==base.ramos||JSON.stringify(actual.ramos)!==version||!cierreWrapped(actual).listo)return;
-  const datos=datosWrapped(base.ramos);if(!datos)return;
+  if(!wrappedDisponible()||(currentUser&&currentUser.id)!==cuenta||S.tenant!==tenant||!actual||actual.ramos!==base.ramos||JSON.stringify(actual.ramos)!==version||!cierreWrapped(actual).listo)return cerrarMusicaWrapped();
+  const datos=datosWrapped(base.ramos);if(!datos)return cerrarMusicaWrapped();
   extrasWrapped(datos,base.ramos);
   const slides=slidesWrapped(datos,comp,base.label,recado);
   track('wrapped_open',{pantallas:slides.length});
+  registrarWrapped('abrir',1,slides.length);
   montarWrapped(slides,{foco,cuenta,tenant,ramos:base.ramos,version});
+}
+// Quién vio el Wrapped (Lucas, 2026-12-10; supabase/wrapped_vistas.sql): GA sin
+// cookies cuenta aperturas, no personas. Una fila por cuenta y semestre con
+// hasta qué pantalla llegó y si compartió; nada del contenido. Respeta
+// «Estadísticas de uso» de Ajustes y falla en silencio sin red o sin la tabla.
+function registrarWrapped(evento,llegoA,pantallas){
+  if(typeof supabaseClient==='undefined'||!supabaseClient||typeof currentUser==='undefined'||!currentUser)return;
+  if(typeof analiticaPermitida==='function'&&!analiticaPermitida())return;
+  let plataforma='web';
+  try{if(enAppNativa())plataforma=window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android'?'android':'ios';}catch(e){}
+  try{
+    Promise.resolve(supabaseClient.rpc('registrar_wrapped',{p_periodo:WRAPPED_PERIODO,p_evento:evento,
+      p_llego_a:llegoA||0,p_pantallas:pantallas||0,p_plataforma:plataforma})).catch(()=>{});
+  }catch(e){}
+}
+// Hasta dónde llegó: se manda al llegar a la última pantalla y al cerrar.
+function avanceWrapped(estado){
+  if(!estado||estado.vistaPrevia||!estado.slides)return;
+  const llego=(estado.llego||0)+1,total=estado.slides.length;
+  if(llego<=(estado.llegoEnviado||0))return;
+  estado.llegoEnviado=llego;
+  registrarWrapped('avance',llego,total);
 }
 // Vista previa para administración (Lucas, 2026-11-02): un semestre sintético,
 // sin la fecha de apertura, sin el servidor y sin medir. Ninguna nota real.
 function ramosVistaPreviaWrapped(){
   const n=(id,valor,fecha)=>({id,nombre:id,valor,fecha});
-  const r=(id,nombre,notas)=>({id:'vista-'+id,nombre,creditos:10,color:'#000',gates:[],categorias:[{id:'vista-'+id+'c',nombre:'Evaluaciones',peso:100,notas}]});
+  // Colores como los de la paleta de ramos, para ver las láminas como quedan.
+  const colores={a:'#5B7CFA',b:'#F5A524',c:'#B06AE0',d:'#2FB5A6'};
+  const r=(id,nombre,notas)=>({id:'vista-'+id,nombre,creditos:10,color:colores[id],gates:[],categorias:[{id:'vista-'+id+'c',nombre:'Evaluaciones',peso:100,notas}]});
   return [
     // Con sección, para que la vista previa muestre la invitación a calificar.
     {...r('a','Cálculo II',[n('I1',3.2,'2026-08-20'),n('I2',3.6,'2026-09-15'),n('I3',7.0,'2026-10-20'),n('Examen',5.8,'2026-11-25')]),seccion:1},
@@ -224,6 +274,7 @@ async function videoVistaPreviaWrapped(tenant){
 }
 async function abrirWrappedVistaPrevia(){
   if(_wrapped||_wrappedAbriendo||typeof esAdministrador!=='function'||!esAdministrador())return;
+  prepararMusicaWrapped();
   _wrappedAbriendo=true;
   const foco=document.activeElement;
   const real=await Promise.race([videoVistaPreviaWrapped('uc'),new Promise(r=>setTimeout(()=>r(null),4000))]);
@@ -243,7 +294,8 @@ function montarWrapped(slides,estado){
   ov.innerHTML=`<div class="wrapped-arriba">
       <div class="wrapped-barras${slides.length>12?' muchas':''}" role="img"></div>
       <button class="wrapped-ctrl wrapped-indice-btn" type="button" aria-label="Ver todas las historias" aria-expanded="false">${ICONO_INDICE}</button>
-      ${wrappedDeApp()?'':`<button class="wrapped-ctrl wrapped-pausa" type="button" aria-label="Pausar" aria-pressed="false">${ICONO_PAUSA}</button>`}
+      ${botonSonidoWrapped()}
+      <button class="wrapped-ctrl wrapped-pausa" type="button" aria-label="Pausar" aria-pressed="false">${ICONO_PAUSA}</button>
       <button class="wrapped-ctrl wrapped-cerrar" type="button" aria-label="Cerrar">${ICONO_CERRAR}</button></div>
     <div class="wrapped-indice" hidden></div>
     <div class="wrapped-slide" role="group" aria-live="polite" aria-atomic="true"></div>
@@ -251,16 +303,27 @@ function montarWrapped(slides,estado){
       <button type="button" data-paso="-1">Anterior</button>
       <button type="button" data-paso="1">Siguiente</button></div>`;
   // Tocar el tercio izquierdo vuelve, el resto avanza: igual que las historias.
-  // Mantener presionado pausa, y al soltar no avanza. Los botones "Anterior" y
-  // "Siguiente" hacen lo mismo para VoiceOver y el teclado (HIG, Accessibility:
-  // "Offer alternatives to gestures").
-  let presion=0;
-  ov.addEventListener('pointerdown',e=>{if(e.target.closest('.wrapped-slide')){presion=Date.now();if(_wrapped)clearTimeout(_wrapped.timer);}});
-  ov.addEventListener('pointerup',()=>{if(presion&&Date.now()-presion>=350)setTimeout(programarWrapped,0);});
+  // Mantener presionado pausa (la barra se detiene y, pasado un instante, los
+  // controles se apartan para ver la historia entera); al soltar sigue donde
+  // iba y no avanza. Los botones "Anterior" y "Siguiente" y el de pausa hacen
+  // lo mismo para VoiceOver y el teclado (HIG, Accessibility: "Offer
+  // alternatives to gestures").
+  let presion=0,apartar=null;
+  const soltarPresion=()=>{
+    clearTimeout(apartar);ov.classList.remove('sosteniendo');
+    if(_wrapped&&_wrapped.sosteniendo){_wrapped.sosteniendo=false;programarWrapped();}
+  };
+  ov.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('.wrapped-slide')||!_wrapped)return;
+    presion=Date.now();_wrapped.sosteniendo=true;programarWrapped();
+    clearTimeout(apartar);apartar=setTimeout(()=>ov.classList.add('sosteniendo'),WRAPPED_MANTENER);
+  });
+  ['pointerup','pointercancel'].forEach(ev=>ov.addEventListener(ev,soltarPresion));
   ov.addEventListener('click',e=>{
-    const mantuvo=presion&&Date.now()-presion>=350;presion=0;
+    const mantuvo=presion&&Date.now()-presion>=WRAPPED_MANTENER;presion=0;
     if(e.target.closest('.wrapped-cerrar'))return cerrarWrapped();
     if(e.target.closest('.wrapped-pausa'))return pausarWrapped(!_wrapped.pausa);
+    const sonido=e.target.closest('.wrapped-sonido');if(sonido)return alternarSonidoWrapped(sonido);
     if(e.target.closest('.wrapped-indice-btn'))return indiceWrapped(ov.querySelector('.wrapped-indice').hidden);
     const ir=e.target.closest('[data-ir]');if(ir){indiceWrapped(false);return irWrapped(Number(ir.dataset.ir));}
     if(e.target.closest('.wrapped-indice'))return;
@@ -276,24 +339,19 @@ function montarWrapped(slides,estado){
     if(accion)return calificarEnWrapped(accion);
     if(e.target.closest('.wrapped-promedio,input,label'))return;
     const b=e.target.closest('[data-paso]');
-    // En la app un toque suelto no cambia de historia: adelanta la preparación
-    // o hace asomar la hoja hacia donde se desliza. «Anterior» y «Siguiente»
-    // siguen para VoiceOver, el teclado y quien no quiera deslizar (HIG,
-    // Gestures: «Give people more than one way to interact»).
-    if(wrappedDeApp()){
-      if(b)return avanzarWrapped(Number(b.dataset.paso),true);
-      return _wrapped.fase==='prep'?revelarWrapped():asomarWrapped();
-    }
     if(!b&&mantuvo)return;
     // El tercio se mide en la columna: en pantalla ancha va centrada.
     const hoja=ov.querySelector('.wrapped-slide').getBoundingClientRect();
     const paso=b?Number(b.dataset.paso):e.clientX<hoja.left+hoja.width/3?-1:1;
     // Durante la preparación, avanzar es revelar lo que viene.
     if(paso>0&&_wrapped.fase==='prep')return revelarWrapped();
+    // En la tarjeta final un toque de más no saca a nadie de su resumen: solo
+    // «Terminar», la X o deslizar hacia abajo cierran.
+    if(!b&&paso>0&&_wrapped.i===_wrapped.slides.length-1)return;
     pasarWrapped(paso);
   });
   ov.addEventListener('change',e=>{if(e.target.closest('.wrapped-promedio'))cambiarPromedioWrapped(e.target.checked);});
-  wrappedDeApp()?deslizarWrapped(ov):arrastreWrapped(ov);
+  arrastreWrapped(ov);
   document.addEventListener('keydown',teclaWrapped);
   document.body.appendChild(ov);
   const fondo=[...document.body.children].filter(el=>el!==ov).map(el=>({el,inert:el.inert}));
@@ -318,14 +376,23 @@ function arrastreWrapped(ov){
     ov.style.transform=y?`translateY(${y}px) scale(${1-k*.08})`:'';
     ov.style.borderRadius=y?`${Math.round(k*36)}px`:'';
   };
+  // Las láminas se recorren hacia el lado y el sobre se rasga hacia el lado:
+  // un arrastre que parte horizontal es de ellos, no de cerrar.
+  let x0=0,eje=false;
   ov.addEventListener('touchstart',e=>{
-    y0=ov.querySelector('.wrapped-slide').scrollTop>0||e.target?.closest?.('.hoja-goma,.hoja-video')?null:e.touches[0].clientY;
+    const t=e.touches[0];
+    y0=ov.querySelector('.wrapped-slide').scrollTop>0||e.target?.closest?.('.hoja-goma,.hoja-video,.wrapped-indice')?null:t.clientY;
+    x0=t.clientX||0;eje=false;
     dy=0;v=0;yPrev=y0;tPrev=t0=e.timeStamp;
     ov.style.transition='none';
   },{passive:true});
   ov.addEventListener('touchmove',e=>{
     if(y0===null)return;
-    const y=e.touches[0].clientY;
+    const t=e.touches[0],y=t.clientY,rx=(t.clientX||0)-x0;
+    if(!eje){
+      if(Math.abs(rx)>10&&Math.abs(rx)>Math.abs(y-y0)){y0=null;pintar(0);return;}
+      eje=Math.abs(y-y0)>10;
+    }
     if(e.timeStamp>tPrev)v=(y-yPrev)/(e.timeStamp-tPrev);
     yPrev=y;tPrev=e.timeStamp;
     dy=Math.max(0,y-y0);
@@ -335,115 +402,64 @@ function arrastreWrapped(ov){
     if(y0===null)return;
     y0=null;
     if(movimientoReducido()){if(dy>120||(dy>24&&v>.6))cerrarWrapped(true);return;}
-    ov.style.transition='transform var(--motion-base) var(--ease-out),border-radius var(--motion-base) var(--ease-out)';
-    if(dy>120||(dy>24&&v>.6)){ov.style.transform='translateY(100%) scale(.92)';setTimeout(()=>cerrarWrapped(true),220);}
-    else pintar(0);
+    if(dy>120||(dy>24&&v>.6)){
+      ov.style.transition='transform var(--motion-base) var(--ease-out),border-radius var(--motion-base) var(--ease-out)';
+      ov.style.transform='translateY(100%) scale(.92)';setTimeout(()=>cerrarWrapped(true),220);
+    }else{
+      // Si no alcanzó a cerrar, vuelve a su lugar con un resorte, como una hoja que se suelta.
+      ov.style.transition='transform 560ms var(--resorte),border-radius 560ms var(--resorte)';
+      pintar(0);
+    }
   });
   ov.addEventListener('touchcancel',()=>{
     y0=null;dy=0;v=0;ov.style.transform='';ov.style.borderRadius='';ov.style.transition='';
   });
 }
 
-// En la app (`wrappedDeApp`), en vez del arrastre de arriba:
-// Deslizar hacia arriba pasa a la historia siguiente y hacia abajo vuelve a la
-// anterior: la hoja sigue al dedo 1:1 (HIG, Motion: el movimiento sigue al
-// gesto) y al soltar deciden la distancia o la velocidad, así que un tirón
-// corto y rápido también pasa. En la primera historia, hacia abajo cierra, que
-// es lo que se espera de una pantalla modal en iOS (HIG, Modality): ahí se
-// mueve la pantalla entera y se encoge como una tarjeta que se suelta.
-// Con el texto agrandado la historia se desplaza por dentro y el gesto solo
-// arranca cuando ya llegó al borde. Un arrastre hacia el lado no es de acá:
-// es de las láminas o del sobre.
-function deslizarWrapped(ov){
-  let y0=null,x0=0,dy=0,v=0,yPrev=0,tPrev=0,sube=false,baja=false,eje=false;
-  const hoja=()=>ov.querySelector('.wrapped-slide');
-  const primera=()=>!_wrapped||_wrapped.i===0;
-  const soltar=()=>[ov,hoja()].forEach(el=>{el.style.transform='';el.style.borderRadius='';el.style.opacity='';el.style.transition='';});
-  const pintar=y=>{
-    if(movimientoReducido())return;
-    const c=hoja();
-    if(y>0&&primera()){
-      const k=Math.min(y,400)/400;
-      ov.style.transform=`translateY(${y}px) scale(${1-k*.08})`;ov.style.borderRadius=`${Math.round(k*36)}px`;
-      return;
-    }
-    ov.style.transform='';ov.style.borderRadius='';
-    c.style.transform=y?`translateY(${y}px)`:'';
-    c.style.opacity=y?String(1-Math.min(Math.abs(y),300)/400):'';
-  };
-  ov.addEventListener('touchstart',e=>{
-    const c=hoja(),t=e.touches[0];
-    y0=e.target?.closest?.('.hoja-goma,.hoja-video,.wrapped-indice')?null:t.clientY;
-    x0=t.clientX||0;dy=0;v=0;eje=false;yPrev=y0;tPrev=e.timeStamp;
-    baja=!(c.scrollTop>0);sube=!(c.scrollTop+c.clientHeight<c.scrollHeight-1);
-    ov.style.transition=c.style.transition='none';
-  },{passive:true});
-  ov.addEventListener('touchmove',e=>{
-    if(y0===null)return;
-    const t=e.touches[0],y=t.clientY,ry=y-y0,rx=(t.clientX||0)-x0;
-    if(!eje){
-      if(Math.abs(rx)>10&&Math.abs(rx)>Math.abs(ry)){y0=null;soltar();return;}
-      eje=Math.abs(ry)>10;
-    }
-    if(e.timeStamp>tPrev)v=(y-yPrev)/(e.timeStamp-tPrev);
-    yPrev=y;tPrev=e.timeStamp;
-    dy=ry>0?(baja?ry:0):(sube?ry:0);
-    // En la última no hay más abajo: la hoja cede un poco y vuelve.
-    if(dy<0&&_wrapped&&_wrapped.i===_wrapped.slides.length-1&&_wrapped.fase!=='prep')dy*=.25;
-    pintar(dy);
-  },{passive:true});
-  ov.addEventListener('touchend',()=>{
-    if(y0===null||!_wrapped)return;
-    y0=null;
-    const quieto=movimientoReducido(),c=hoja();
-    const mover='transform var(--motion-base) var(--ease-out),border-radius var(--motion-base) var(--ease-out),opacity var(--motion-base) var(--ease-out)';
-    const vuelve=()=>{if(quieto)return soltar();ov.style.transition=c.style.transition=mover;pintar(0);};
-    if(dy>0&&primera()){
-      if(!(dy>120||(dy>24&&v>.6)))return vuelve();
-      if(quieto)return cerrarWrapped(true);
-      ov.style.transition=mover;ov.style.transform='translateY(100%) scale(.92)';setTimeout(()=>cerrarWrapped(true),220);
-      return;
-    }
-    const paso=dy<0?1:-1;
-    if(!(Math.abs(dy)>90||(Math.abs(dy)>24&&v*-paso>.5)))return vuelve();
-    const antes=_wrapped.i,fase=_wrapped.fase;
-    avanzarWrapped(paso);
-    // Si la historia cambió, la nueva entra sola desde ese lado. Si no (la goma
-    // sin borrar, la última), la hoja vuelve a su lugar.
-    if(_wrapped&&(_wrapped.i!==antes||_wrapped.fase!==fase))soltar();else if(_wrapped)vuelve();
-  });
-  ov.addEventListener('touchcancel',()=>{y0=null;dy=0;v=0;soltar();});
+// Al cambiar de historia, la que se va no desaparece de golpe: una copia
+// quieta, sin toque y debajo de la nueva se desliza hacia el lado contrario y
+// se desenfoca mientras la nueva entra. No hace esperar a nadie: un toque
+// rápido la reemplaza (HIG, Motion: "Let people cancel motion").
+function fantasmaWrapped(ov){
+  ov.querySelectorAll('.wrapped-fantasma').forEach(f=>f.remove());
+  const caja=ov.querySelector('.wrapped-slide');
+  if(!caja||!caja.childElementCount||movimientoReducido()||typeof caja.animate!=='function')return;
+  const a=caja.getBoundingClientRect(),o=ov.getBoundingClientRect(),f=caja.cloneNode(true);
+  // Sin videos ni ids repetidos; la goma se copia como está, para no destapar la nota.
+  f.querySelectorAll('video,audio').forEach(n=>n.remove());
+  f.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  const lienzos=caja.querySelectorAll('canvas');
+  f.querySelectorAll('canvas').forEach((c,k)=>{const o2=lienzos[k];c.width=o2.width;c.height=o2.height;try{c.getContext('2d')?.drawImage(o2,0,0);}catch(e){}});
+  f.className='wrapped-slide wrapped-fantasma';f.inert=true;f.setAttribute('aria-hidden','true');f.removeAttribute('aria-label');
+  Object.assign(f.style,{top:`${a.top-o.top}px`,left:`${a.left-o.left}px`,width:`${a.width}px`,height:`${a.height}px`});
+  f.style.setProperty('--acento',ov.style.getPropertyValue('--acento'));
+  // Va después de la historia real: todo lo que busca `.wrapped-slide` encuentra
+  // primero la de verdad. El z-index la deja debajo.
+  caja.after(f);f.scrollTop=caja.scrollTop;
+  // La copia ya llegó: sus entradas quedan terminadas, no se repiten.
+  f.getAnimations({subtree:true}).forEach(x=>{try{x.finish();}catch(e){x.cancel();}});
+  const lado=ov.dataset.dir==='adelante'?-1:ov.dataset.dir==='atras'?1:0;
+  const fin=lado?`translateX(${lado*56}px) scale(.96)`:'translateY(-20px) scale(.98)';
+  const an=f.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:fin,filter:'blur(8px)'}],
+    {duration:300,easing:'cubic-bezier(.4,0,.9,.6)',fill:'forwards'});
+  an.onfinish=an.oncancel=()=>f.remove();
 }
-// Un paso pedido por la persona. Durante la preparación, avanzar es revelar lo
-// que viene. Al final solo el botón «Terminar» cierra: un deslizamiento de más
-// no saca a nadie de su resumen.
-function avanzarWrapped(paso,conBoton){
-  if(!_wrapped)return;
-  if(paso>0&&_wrapped.fase==='prep')return revelarWrapped();
-  if(paso>0&&!conBoton&&_wrapped.i===_wrapped.slides.length-1)return;
-  pasarWrapped(paso);
-}
-// La hoja asoma hacia arriba y vuelve: muestra hacia dónde se desliza sin
-// cambiar de historia (HIG, Gestures: un gesto propio tiene que poder
-// descubrirse). En la última no hay hacia dónde.
-function asomarWrapped(){
-  const c=_wrapped&&_wrapped.ov.querySelector('.wrapped-slide');
-  if(!c||!c.animate||movimientoReducido()||_wrapped.i===_wrapped.slides.length-1)return;
-  c.animate([{transform:'translateY(0)'},{transform:'translateY(-28px)'},{transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
-}
-
 function pintarWrapped(){
   if(!_wrapped.vistaPrevia&&(!wrappedDisponible()||(_wrapped.version&&!contextoWrappedVigente(_wrapped))))return cerrarWrapped(true);
   const {ov,slides,i}=_wrapped,s=slides[i];
+  if(i>(_wrapped.llego||0)){_wrapped.llego=i;if(i===slides.length-1)avanceWrapped(_wrapped);}
   Object.assign(_wrapped,{imagen:null,archivo:null,vista:null,imagenTerminada:false,conPromedio:false});
   // Cada visita empieza con la preparación, si la historia tiene una.
   _wrapped.fase=s.prep?'prep':'revela';
+  musicaWrapped(s);
   ov.querySelector('[data-paso="-1"]').disabled=i===0;
+  fantasmaWrapped(ov);
   ov.style.setProperty('--acento',HOJA_ACENTOS[i%HOJA_ACENTOS.length]);
   ov.dataset.sup=oscuroWrapped()?'pizarron':'papel';
   const barras=ov.querySelector('.wrapped-barras');
   barras.setAttribute('aria-label',`Historia ${i+1} de ${slides.length}`);
-  barras.innerHTML=slides.map((_,j)=>`<span class="${j<i?'on':j===i?'ahora':''}"></span>`).join('');
+  barras.innerHTML=slides.map((_,j)=>`<span class="${j<i?'on':j===i?'ahora':''}"><i></i></span>`).join('');
+  reiniciarRelojWrapped();
   const caja=ov.querySelector('.wrapped-slide');
   caja.scrollTop=0;caja.dataset.tipo=s.tipo||'';
   caja.setAttribute('aria-label',`Historia ${i+1} de ${slides.length}`);
@@ -462,7 +478,9 @@ function pintarWrapped(){
 // La segunda mitad de la historia: lo que la preparación anunció.
 function revelarWrapped(){
   if(!_wrapped||_wrapped.fase!=='prep')return;
+  reiniciarRelojWrapped();
   _wrapped.ov.dataset.dir='revela';
+  fantasmaWrapped(_wrapped.ov);
   pintarRevelacionWrapped();
 }
 function pintarRevelacionWrapped(){
@@ -476,7 +494,7 @@ function pintarRevelacionWrapped(){
   if(s.tipo==='final'){
     caja.innerHTML=`${p('wrapped-titulo',hojaMarca(s.titulo))}${p('wrapped-sub',s.sub)}
       <div class="wrapped-tarjeta" style="--d:${d++}"><p class="wrapped-pie">Preparando tu hoja…</p></div>
-      ${s.big?`<label class="wrapped-promedio" style="--d:${d++}"><input type="checkbox"${_wrapped.conPromedio?' checked':''}><span>Mostrar mi promedio</span></label>`:''}
+      ${s.big?`<label class="wrapped-promedio" style="--d:${d++}"><span>Mostrar mi promedio</span><input type="checkbox" role="switch"${_wrapped.conPromedio?' checked':''}></label>`:''}
       <div class="wrapped-acciones" style="--d:${d++}">
         <button class="wrapped-compartir" type="button" disabled>${ICONO_COMPARTIR}<span>Preparando imagen…</span></button>
         <button class="wrapped-descargar" type="button" disabled>Guardar imagen</button></div>`;
@@ -515,8 +533,9 @@ function pintarRevelacionWrapped(){
   if(s.tipo==='laminas'){
     caja.innerHTML=s.abierto?p('wrapped-k',`${s.laminas.length} láminas · ${s.k}`)+p('wrapped-titulo','Tus ramos del semestre')
       +`<div class="wrapped-viz" style="--d:${d++}">${laminasWrapped(s.laminas)}</div>`+p('wrapped-ayuda','Toca una lámina para darla vuelta. Hacia el lado están las demás.')
-      :p('wrapped-titulo',s.titulo)+`<div class="wrapped-viz" style="--d:${d++}">${sobreWrapped(s.laminas.length,s.k)}</div>`+p('wrapped-ayuda','Rasga el borde hacia la derecha, o tócalo.');
+      :p('wrapped-titulo',s.titulo)+`<div class="wrapped-viz" style="--d:${d++}">${sobreWrapped(s.laminas.length,s.k,s.laminas.map(l=>l.color))}</div>`+p('wrapped-ayuda','Rasga el borde hacia la derecha, o tócalo.');
     if(!s.abierto)armarSobreWrapped(caja.querySelector('.hoja-sobre'));
+    programarWrapped();
     return;
   }
   if(s.tipo==='video'){
@@ -551,9 +570,9 @@ function pintarRevelacionWrapped(){
     +p('wrapped-titulo',s.titulo)
     +(s.antes||!s.titulo?'':grande)
     // En el ánimo, primero lo bueno y después la frase que lo cierra.
-    +(s.tipo==='animo'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
+    +(s.tipo==='animo'||s.tipo==='tabla'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
     +p('wrapped-sub',s.sub)
-    +(s.viz&&!vizArriba&&s.tipo!=='animo'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
+    +(s.viz&&!vizArriba&&s.tipo!=='animo'&&s.tipo!=='tabla'?`<div class="wrapped-viz" style="--d:${d++}">${s.viz}</div>`:'')
     +(s.nota?`<div style="--d:${d++}">${hojaPostit(s.nota,i%2?3:-3)}</div>`:'')
     +(s.accion?`<button class="wrapped-accion" type="button" data-ramo="${esc(s.accion.ramo)}" style="--d:${d++}">${esc(s.accion.texto)}</button>`:'');
   // El post-it y el cuaderno son una hoja encima de la cuadrícula: todo el
@@ -568,7 +587,7 @@ function responderWrapped(op){
   if(!_wrapped)return;
   const s=_wrapped.slides[_wrapped.i];
   if(s.tipo!=='pregunta'||s.respuesta!==undefined||!s.pregunta.opciones[op])return;
-  s.respuesta=op;
+  s.respuesta=op;reiniciarRelojWrapped();
   pintarRevelacionWrapped();
   _wrapped.ov.querySelector('.wrapped-veredicto')?.setAttribute('role','status');
 }
@@ -598,7 +617,7 @@ function borrarGomaWrapped(){
   if(!_wrapped)return;
   const s=_wrapped.slides[_wrapped.i];
   if(s.tipo!=='goma'||s.borrada)return;
-  s.borrada=true;
+  s.borrada=true;reiniciarRelojWrapped();
   _wrapped.ov.dataset.dir='revela';
   pintarRevelacionWrapped();
 }
@@ -623,31 +642,62 @@ function abrirSobreWrapped(){
   if(!_wrapped)return;
   const s=_wrapped.slides[_wrapped.i];
   if(s.tipo!=='laminas'||s.abierto)return;
-  s.abierto=true;
+  s.abierto=true;reiniciarRelojWrapped();
   _wrapped.ov.dataset.dir='revela';
   pintarRevelacionWrapped();
   // El sobre era el botón enfocado y ya no está: el foco sigue en la primera lámina.
   _wrapped.ov.querySelector('.hoja-lamina')?.focus({preventScroll:true});
 }
 
-// Avanzar solo, salvo donde se espera a la persona o ella lo pidió.
+// Avanzar solo, salvo donde se espera a la persona o ella lo pidió. El reloj
+// de cada tramo (preparación o revelación) guarda cuánto le queda: pausar,
+// mantener apretado, abrir el índice o salir de la app lo detienen y al volver
+// sigue donde iba, igual que la barra de arriba, que se llena con él.
+function reiniciarRelojWrapped(){
+  if(!_wrapped)return;
+  clearTimeout(_wrapped.timer);
+  const r=_wrapped.reloj;if(r&&r.anim)try{r.anim.cancel();}catch(e){}
+  _wrapped.reloj=null;
+}
 function programarWrapped(){
   if(!_wrapped)return;
   clearTimeout(_wrapped.timer);
-  const s=_wrapped.slides[_wrapped.i],prep=_wrapped.fase==='prep';
-  // En la app las historias esperan a que la persona deslice.
-  if(wrappedDeApp()&&!prep)return;
-  // Una pregunta sin responder, una goma sin borrar o el recado del profe
-  // esperan a la persona: son pocos videos y nadie debería perdérselo porque
-  // no alcanzó a apretar play.
-  if(_wrapped.pausa||movimientoReducido()||document.visibilityState==='hidden'
-    ||s.tipo==='umbral'||s.tipo==='final'||s.accion||!_wrapped.ov.querySelector('.wrapped-indice').hidden
-    ||(!prep&&((s.tipo==='pregunta'&&s.respuesta===undefined)||(s.tipo==='goma'&&!s.borrada)||s.tipo==='video')))return;
+  const s=_wrapped.slides[_wrapped.i],prep=_wrapped.fase==='prep',ahora=Date.now();
+  if(!_wrapped.reloj){
+    const corte=s.prep?WRAPPED_TRAMO_PREP:0;
+    _wrapped.reloj={restante:prep?WRAPPED_PREP:WRAPPED_DURACION,inicio:null,anim:null,desde:prep?0:corte,hasta:prep?corte:1};
+  }
+  const r=_wrapped.reloj;
+  if(r.inicio!==null){r.restante-=ahora-r.inicio;r.inicio=null;}
+  const barra=_wrapped.ov.querySelector('.wrapped-barras .ahora i');
+  // El umbral, la tarjeta final, una acción o el movimiento reducido no
+  // avanzan solos: su barra queda llena. Una pregunta sin responder, una goma
+  // sin borrar, el sobre o el recado del profe esperan a la persona (son pocos
+  // videos y nadie debería perdérselo porque no alcanzó a apretar play): su
+  // barra se queda quieta donde parte, y corre cuando la persona ya respondió.
+  const quieta=movimientoReducido()||s.tipo==='umbral'||s.tipo==='final'||s.accion;
+  const espera=!prep&&((s.tipo==='pregunta'&&s.respuesta===undefined)||(s.tipo==='goma'&&!s.borrada)||s.tipo==='video'||s.tipo==='laminas');
+  if(quieta||espera){
+    if(r.anim){try{r.anim.cancel();}catch(e){}r.anim=null;}
+    if(barra&&barra.style)barra.style.transform=`scaleX(${quieta?1:r.desde})`;
+    return;
+  }
+  if(!r.anim&&barra&&typeof barra.animate==='function'){
+    r.anim=barra.animate([{transform:`scaleX(${r.desde})`},{transform:`scaleX(${r.hasta})`}],
+      {duration:prep?WRAPPED_PREP:WRAPPED_DURACION,easing:'linear',fill:'forwards'});
+    // Si el reloj ya corrió un poco (volvió de una pausa), la barra parte desde ahí.
+    r.anim.currentTime=(prep?WRAPPED_PREP:WRAPPED_DURACION)-r.restante;
+  }
+  const detenido=_wrapped.pausa||_wrapped.sosteniendo||_wrapped.calificando||document.visibilityState==='hidden'
+    ||!_wrapped.ov.querySelector('.wrapped-indice').hidden;
+  if(detenido){if(r.anim)r.anim.pause();return;}
+  if(r.anim)r.anim.play();
+  r.inicio=ahora;
   const estado=_wrapped,i=estado.i;
-  estado.timer=setTimeout(()=>{if(_wrapped===estado&&estado.i===i)prep?revelarWrapped():pasarWrapped(1);},prep?WRAPPED_PREP:WRAPPED_DURACION);
+  estado.timer=setTimeout(()=>{if(_wrapped===estado&&estado.i===i&&estado.reloj===r)prep?revelarWrapped():pasarWrapped(1);},Math.max(0,r.restante));
 }
 function pausarWrapped(pausa){
-  if(!_wrapped||wrappedDeApp())return;
+  if(!_wrapped)return;
   _wrapped.pausa=pausa;
   const b=_wrapped.ov.querySelector('.wrapped-pausa');
   b.setAttribute('aria-pressed',String(pausa));b.setAttribute('aria-label',pausa?'Seguir':'Pausar');
@@ -816,7 +866,9 @@ function teclaWrapped(e){
 function cerrarWrapped(yaSalio){
   if(!_wrapped||_wrapped.saliendo)return;
   _wrapped.saliendo=true;clearTimeout(_wrapped.timer);
+  avanceWrapped(_wrapped);
   document.removeEventListener('keydown',teclaWrapped);
+  cerrarMusicaWrapped();
   if(_wrapped.alCerrar)_wrapped.alCerrar();
   const {ov,foco,fondo}=_wrapped;
   const fin=()=>{ov.remove();fondo.forEach(({el,inert})=>{el.inert=inert;});_wrapped=null;if(foco&&foco.isConnected&&foco.focus)foco.focus();};

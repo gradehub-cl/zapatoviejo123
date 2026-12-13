@@ -310,6 +310,7 @@ function openPautaManualModal(){
   // Es el camino mayoritario: los ramos sin preset parten sin evaluaciones.
   if(!Array.isArray(r.categorias))r.categorias=[];
   reglasAlAbrirEditor=enAppNativa()?firmaReglasAlEditar(r):null;
+  programaPdfEnEditor=null; // Solo cuenta lo que se guarda desde la propuesta del PDF.
   pautaDraft=r.categorias.map(c=>({id:c.id,nombre:c.nombre,peso:Number(c.peso)||0,tieneNotas:(c.notas||[]).length>0,varias:(c.directNota===false&&!seVeComoNotaSola(r,c))||(Number.isInteger(c.slots)&&c.slots>1),cantidad:Number.isInteger(c.slots)&&c.slots>1?c.slots:null,reglas:reglasEvaluacionEditor(r,c)}));
   pautaDraftError='';pautaDraftErrorIndex=null;pautaDraftErrorTarget='';pautaQuitadas=[];pautaProgramaCanvasDraft=null;
   pautaRequisitosDraft=requisitosGrupoEditor(r);
@@ -823,7 +824,8 @@ function guardarPautaManual(sobreCienConfirmado){
     if(!programa.conservarFuente)r.programaCanvas=crearProgramaCanvas(programa.archivo,citas,r);
     pautaProgramaCanvasDraft=null;
   }
-  const estado=estadoPauta(r.categorias);save();track('configurar_pauta',{evaluaciones:filas.length,total:estado.total});closeModal();renderRamo();
+  const estado=estadoPauta(r.categorias);save();track('configurar_pauta',{evaluaciones:filas.length,total:estado.total});
+  registrarGuardadoProgramaPdf(r);closeModal();renderRamo();
   showToast(estado.lista?'✓ Listo, ya suma 100%':estado.diferencia>0?'Guardado · puedes completar el resto después':`Guardado · tus ponderaciones suman ${r2(estado.total)}%`);
   // Aviso informativo de una sola vez por cuenta, sin pedir una decisión ni
   // interrumpir cada edición. También informa si todavía faltan porcentajes:

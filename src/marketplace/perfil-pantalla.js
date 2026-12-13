@@ -69,7 +69,7 @@ async function renderPerfilProfesor(caja){
       return;
     }
     mostrarErrorPerfilDirectorio(form,null);
-    guardando=true;const boton=form.querySelector('button[type=submit]');boton.disabled=true;estado.textContent='Guardando…';
+    guardando=true;const boton=botonEnvioDe(form);boton.disabled=true;estado.textContent='Guardando…';
     const r=await guardarPerfilProfesor(entrada);
     guardando=false;boton.disabled=false;
     if(!caja.isConnected)return;

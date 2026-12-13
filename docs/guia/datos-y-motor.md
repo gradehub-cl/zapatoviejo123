@@ -167,10 +167,15 @@ reglas viven en dos niveles, según de quién son:
 - **Una regla de reglamento que solo aplica a ramos con cierta estructura** (por
   ejemplo, "para dar examen") no se infiere por nombre de categoría: va como
   compuerta en el preset de cada ramo, que es lo que el ramo guarda y el MCP
-  lee tal cual.
+  lee tal cual. La excepción es `examenFinal`: un respaldo para pautas armadas
+  a mano o por consenso con **un solo** examen (UDD arts. 36–37, mínimo del
+  examen; UAndes art. 27, `sobre:'presentacion'`, 3,0 sin aproximación). No se
+  guarda en el ramo: lo agrega `compuertasEfectivas` y cede ante una regla del
+  programa o una presentación propia.
 
 Hoy: UAndes declara `rounding:{decimals:1,previo:2}` (Reglamento del Alumno,
-art. 22). Sus normativas por facultad (exámenes 70/30 en Salud, eximición en
+art. 22, edición de marzo de 2026: las evaluaciones con un decimal, la final con
+un decimal aproximando dos; nada autoriza redondear un grupo antes de ponderar). Sus normativas por facultad (exámenes 70/30 en Salud, eximición en
 Medicina, etc.) se cargan como reglas de cada pauta, no del tenant.
 
 ### Cuentas de estudiante y de profesor

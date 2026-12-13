@@ -47,9 +47,15 @@ chk('la semana muestra solo los días con ventanas',()=>{
   assert.deepEqual(s.map(d=>d.dia),['L']);assert.equal(s[0].nombre,'Lunes');
 });
 chk('ramos en común por sigla, con la misma sección cuando coincide',()=>{
-  assert.deepEqual(JSON.parse(JSON.stringify(run('ramosEnComun(__d[0],__d[1])',[mios,suyos]))),[{nombre:'Curso Uno',sigla:'SYN101',mismaSeccion:true}]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run('ramosEnComun(__d[0],__d[1])',[mios,suyos]))),[{nombre:'Curso Uno',sigla:'SYN101',suya:'SYN101',mismaSeccion:true}]);
   const otraSec=run('normalizarRamosAmigo(__d)',[{...servidor[0],seccion:3}]);
   assert.equal(run('ramosEnComun(__d[0],__d[1])[0].mismaSeccion',[mios,otraSec]),false);
+});
+chk('ramos en común por nombre si a uno le falta la sigla, nunca con siglas distintas',()=>{
+  const yo=[{nombre:'Curso Dos',sigla:'SYN202'},{nombre:'Curso Tres',sigla:'SYN303'}];
+  const el=[{nombre:'curso dos'},{nombre:'Curso Tres',sigla:'SYN309'}];
+  const c=JSON.parse(JSON.stringify(run('ramosEnComun(__d[0],__d[1])',[yo,el])));
+  assert.deepEqual(c.map(r=>[r.nombre,r.suya]),[['Curso Dos','CURSO DOS']],'sin sigla del amigo calza por nombre; siglas distintas son cursos distintos');
 });
 // Lunes 2026-11-16 en Santiago (UTC-3 en noviembre).
 const a=h=>new Date(`2026-11-16T${h}:00-03:00`);

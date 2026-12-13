@@ -11,6 +11,7 @@
 // mergearse habrían publicado sin cambiar el cache, en silencio.
 // En local se queda en 'dev': no hay nada que invalidar sirviendo archivos.
 const CACHE_NAME = 'gradehub-dev';
+const VERSION_SW = CACHE_NAME.replace(/^gradehub-/, '');
 const SHELL = [
   '/',
   '/index.html',
@@ -100,10 +101,14 @@ self.addEventListener('fetch', event => {
   }
 
   // Assets estáticos: cache-first
+  // Cloudflare ignora ?v=: pedir data.js?v=VIEJA puede traer el archivo nuevo.
+  // Guardarlo bajo la clave vieja deja versiones mezcladas en el teléfono.
+  const v = url.searchParams.get('v');
+  const otraVersion = !!v && /^[\w-]{1,20}$/.test(v) && v !== VERSION_SW && VERSION_SW !== 'dev';
   event.respondWith(
     caches.match(request).then(cached =>
       cached || fetch(request).then(response => {
-        if (response.ok) {
+        if (response.ok && !otraVersion) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, clone));
         }

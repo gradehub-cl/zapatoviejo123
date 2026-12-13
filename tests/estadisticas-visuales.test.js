@@ -34,6 +34,13 @@ console.log('\n=== Lo que exige la nota necesaria, en palabras ===');
   chk('5,0 es exigente',p(5).palabra==='Exigente');
   chk('6,2 es muy exigente',p(6.2).palabra==='Muy exigente');
   chk('más de 7 no tiene salida',p(7.3).palabra==='Sin salida');
+  // errores_app 2026-12-11: «reading 'color'» al abrir. Infinity devolvía null.
+  chk('Infinity también es sin salida, con color',p(Infinity).palabra==='Sin salida'&&!!p(Infinity).color);
+  ctx.__f=[ramo('x',3),ramo('y',3)];
+  g("var __nn=notaNecesaria;notaNecesaria=r=>r.id==='x'?NaN:__nn(r)");
+  const falta=g('loQueFaltaPorRamo(__f)');
+  g('notaNecesaria=__nn');
+  chk('un NaN del motor no llega al medidor de Estadísticas',falta.every(x=>typeof x.necesita==='number'&&!Number.isNaN(x.necesita)));
 }
 
 console.log('\n=== Las piezas ===');
