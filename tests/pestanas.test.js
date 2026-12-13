@@ -165,6 +165,17 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     b.agregar('r2','Macro');await esperar(10);
     chk('y lo siguiente también',a.nombres()==='Del celular,Macro,Micro');
   }
+  console.log('=== Una escritura ajena mientras la pestaña todavía carga ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    a.run('var __f=fusionarSync;fusionarSync=undefined;');
+    b.agregar('r2','Macro');await esperar(50);
+    a.run('fusionarSync=__f;');
+    a.agregar('r3','Conta');await esperar(400);
+    chk('no se pierde lo de la otra pestaña',n.disco().includes('Macro')||b.nombres().includes('Macro'));
+    b.agregar('r4','Algebra');await esperar(400);
+    chk('y vuelve al disco',n.disco().includes('Macro')&&n.disco().includes('Conta'));
+  }
   console.log(`\n${ok} OK · ${fail} FAIL`);
   if(fail)process.exit(1);
 })();

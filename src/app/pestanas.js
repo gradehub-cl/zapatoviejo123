@@ -88,7 +88,9 @@ function fusionDiscoPestana(){
 }
 // Toda escritura de S de la misma cuenta pasa por acá. Devuelve el texto escrito.
 function escribirEstadoEnDisco(){
-  let {estado,padre,ajeno}=fusionDiscoPestana();
+  let estado=S,padre=null,ajeno=false;
+  // Un error al fusionar nunca impide guardar: se escribe S, sin firma, como antes.
+  try{({estado,padre,ajeno}=fusionDiscoPestana());}catch(e){estado=S;padre=null;ajeno=false;}
   // Lo ajeno nunca vacía lo que esta pestaña tiene ni la devuelve al onboarding.
   if(ajeno&&((typeof estadoVacioSync==='function'&&estadoVacioSync(estado)&&!estadoVacioSync(S))||(S.onboardingDone&&!estado.onboardingDone))){estado=S;padre=null;ajeno=false;}
   const texto=JSON.stringify(estado);
@@ -130,7 +132,16 @@ function adoptarPestana(){
   }
   if(!seguroAdoptarPestana()){programarAdopcionPestana(1500);return false;}
   const {estado,ajeno}=fusionDiscoPestana();
-  if(!ajeno){_ultimoPestana=_basePestana=disco;_cadenaPestana=[];return false;}
+  if(!ajeno){
+    // Solo se avanza si de verdad no hay nada ajeno. Si no se pudo fusionar
+    // (app-session.js todavía cargando, ids incompletos), avanzar haría que la
+    // próxima escritura propia firmara un S sin lo ajeno: la otra pestaña lo
+    // leería como borrado.
+    if(disco===_basePestana){_ultimoPestana=_basePestana=disco;_cadenaPestana=[];}
+    else if(typeof fusionarSync!=='function')programarAdopcionPestana(300);
+    else{_cadenaPestana=[];_ultimoPestana=null;}
+    return false;
+  }
   // Nunca deja vacía una pestaña con datos ni la devuelve al onboarding.
   if((typeof estadoVacioSync==='function'&&estadoVacioSync(estado)&&!estadoVacioSync(S))||(S.onboardingDone&&!estado.onboardingDone)){
     _cadenaPestana=[];return false;
