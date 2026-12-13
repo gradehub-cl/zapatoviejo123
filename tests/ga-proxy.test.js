@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const {buildSync}=require('esbuild');
 const raiz=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
-const fn={URL,URLSearchParams,Headers,Request,Response,AbortSignal,TextDecoder,fetch:()=>{throw new Error('sin red');}};
+const fn={URL,URLSearchParams,Headers,Request,Response,AbortSignal,TextDecoder,TextEncoder,fetch:()=>{throw new Error('sin red');}};
 const codigo=buildSync({entryPoints:[path.join(raiz,'functions/ga/[[ruta]].js')],bundle:true,write:false,
   format:'iife',globalName:'analitica',logLevel:'silent'}).outputFiles[0].text;
 vm.createContext(fn);vm.runInContext(codigo,fn);
@@ -48,6 +48,20 @@ chk('en la app nativa usa la dirección completa',/baseGA = \(window\.Capacitor[
   const lote='en=prueba_a\nen=prueba_b';
   r=await reenviar(new Request(urlGA,{method:'POST',body:lote}),'g/collect',pedir);
   chk('conserva los lotes normales',r.status===204&&new TextDecoder().decode(pedido.op.body)===lote);
+  const vista=new URLSearchParams({dl:'https://gradehub.cl/recuperar?code=valor-ficticio#fragmento-ficticio',
+    dr:'https://gradehub.cl/mcp/enlace-ficticio?origen=prueba'});
+  const vistasEnLote=[
+    new URLSearchParams({en:'vista',dl:'https://gradehub.cl/?amigo=cuenta-sintetica'}).toString(),
+    new URLSearchParams({en:'entrada','ep.page_referrer':'capacitor://localhost/entrada#dato-ficticio'}).toString(),
+  ].join('\r\n');
+  r=await reenviar(new Request(urlGA+'&'+vista,{method:'POST',body:vistasEnLote}),'g/collect',pedir);
+  const limpia=new URL(pedido.url).searchParams;
+  const [evento1,evento2]=new TextDecoder().decode(pedido.op.body).split('\r\n').map(s=>new URLSearchParams(s));
+  chk('limpia las URL de acceso y los enlaces privados en la consulta',r.status===204&&
+    limpia.get('dl')==='https://gradehub.cl/recuperar'&&limpia.get('dr')==='https://gradehub.cl/mcp');
+  chk('limpia URL en cada evento del lote y conserva el contenido del evento',
+    evento1.get('dl')==='https://gradehub.cl/'&&evento1.get('en')==='vista'&&
+    evento2.get('ep.page_referrer')==='capacitor://localhost/entrada'&&evento2.get('en')==='entrada');
   pedido=null;
   r=await reenviar(new Request('https://gradehub.cl/ga/x'),'x',pedir);
   chk('ninguna otra ruta',r.status===404);

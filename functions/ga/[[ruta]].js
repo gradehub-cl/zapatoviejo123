@@ -18,14 +18,35 @@ const COLLECT='https://region1.google-analytics.com/g/collect';
 const MAX_CUERPO=64*1024;
 const PLAZO_MS=8000;
 const CABECERAS_QUE_PASAN=['content-type','user-agent','accept-language'];
+const CAMPOS_URL=new Set(['dl','dr','page_location','page_referrer','ep.page_location','ep.page_referrer']);
 
 const vacia=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 
-function propiedadDelLoteValida(texto){
-  return texto.split(/[\r\n]+/).every(evento=>{
-    const ids=new URLSearchParams(evento).getAll('tid');
-    return !ids.length||(ids.length===1&&ids[0]===ID_GA);
-  });
+function urlSinDatosPrivados(valor){
+  try{
+    const url=new URL(valor);
+    if(!['http:','https:'].includes(url.protocol)&&!(url.protocol==='capacitor:'&&url.host==='localhost'))return '';
+    const ruta=url.pathname.replace(/^\/(cal|mcp)\/.*$/,'/$1');
+    return url.protocol+'//'+url.host+ruta;
+  }catch{return '';}
+}
+
+function limpiarConsulta(consulta){
+  const resultado=new URLSearchParams();
+  for(const [clave,valor] of consulta)resultado.append(clave,CAMPOS_URL.has(clave)?urlSinDatosPrivados(valor):valor);
+  return resultado;
+}
+
+function limpiarLote(texto){
+  const lineas=texto.split(/(\r\n|\r|\n)/);
+  for(let i=0;i<lineas.length;i+=2){
+    if(!lineas[i])continue;
+    const evento=new URLSearchParams(lineas[i]);
+    const ids=evento.getAll('tid');
+    if(ids.length&&(ids.length!==1||ids[0]!==ID_GA))return null;
+    if([...CAMPOS_URL].some(campo=>evento.has(campo)))lineas[i]=limpiarConsulta(evento).toString();
+  }
+  return lineas.join('');
 }
 
 export async function reenviarGA(request,ruta,pedir=fetch){
@@ -60,10 +81,12 @@ export async function reenviarGA(request,ruta,pedir=fetch){
     let texto;
     try{texto=new TextDecoder('utf-8',{fatal:true}).decode(cuerpo);}
     catch{return vacia(400);}
-    if(!propiedadDelLoteValida(texto))return vacia(400);
+    const limpio=limpiarLote(texto);
+    if(limpio===null)return vacia(400);
+    if(limpio!==texto)cuerpo=new TextEncoder().encode(limpio);
   }
   const destino=new URL(COLLECT);
-  destino.search=consulta.toString();
+  destino.search=limpiarConsulta(consulta).toString();
   const cabeceras=new Headers();
   for(const c of CABECERAS_QUE_PASAN){const v=request.headers.get(c);if(v)cabeceras.set(c,v);}
   const r=await pedir(destino.toString(),{method:metodo,headers:cabeceras,body:cuerpo,redirect:'manual',signal});
