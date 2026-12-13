@@ -25,7 +25,12 @@ const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('
   run('enAppNativa=()=>true');
   const b=run(`botonInvitarRamo(${JSON.stringify(r)})`);
   chk('en la app aparece el botón',b.includes('invitarGrupoRamo('));
-  chk('el id va escapado',!b.includes("ra'mo")&&b.includes('ra&#39;mo'));
+  // El navegador decodifica las entidades del atributo antes de correr el JS:
+  // lo que queda tiene que ser una llamada válida con el id tal cual.
+  const onclick=(b.match(/onclick="([^"]*)"/)||[])[1]||'';
+  const js=onclick.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+  let llamado=null;try{new Function('invitarGrupoRamo',js)(id=>{llamado=id;});}catch(e){}
+  chk('el onclick es JS válido con el id exacto',llamado==="ra'mo");
   const t=run(`textoInvitarRamo('Cálculo I')`);
   chk('el texto habla de ponderaciones, no de programa',t.includes('ponderaciones')&&!/programa|pauta/i.test(t));
   run(`track=(e,p)=>{globalThis.__ev=(globalThis.__ev||[]).concat([[e,p]]);};S.ramos=[{id:'c1',nombre:'Cálculo I'}];amigosEstadoCache={username:'ana.sintetica'};`);

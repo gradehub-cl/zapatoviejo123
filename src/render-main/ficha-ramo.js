@@ -951,10 +951,10 @@ function confirmarPautaSeccion(id){
 // nativa (lo nuevo va a la app hasta el lanzamiento en tiendas).
 function botonInvitarRamo(r){
   if(typeof enAppNativa!=='function'||!enAppNativa())return '';
-  return `<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" onclick="invitarGrupoRamo('${esc(r.id)}')">Pídele a tu grupo que las revise</button></div>`;
+  return `<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" onclick="invitarGrupoRamo(${esc(JSON.stringify(String(r.id)))})">Pídele a tu grupo que las revise</button></div>`;
 }
 function textoInvitarRamo(nombre){
-  return `¿Me ayudas con las ponderaciones de ${nombre} en GradeHub? Si tres coincidimos, les aparecen a todos los que toman el ramo:`;
+  return `Estoy usando GradeHub para ${nombre}: el ramo ya viene con las ponderaciones que reportamos los estudiantes. Revisa si te cuadran:`;
 }
 async function invitarGrupoRamo(id){
   const r=(typeof S!=='undefined'&&Array.isArray(S.ramos))?S.ramos.find(x=>x.id===id):null;
