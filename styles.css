@@ -8386,6 +8386,54 @@ html.landing,html.landing body{overflow:hidden}
    el ancho. El carrusel queda para 600–899, con el margen igual al de .lp-wrap. */
 @media (max-width:899px){#landing .lp-sgrid{margin:0 calc(-1*max(4vw,16px));padding:4px max(4vw,16px) 14px;scroll-padding-inline:max(4vw,16px)}}
 @media (max-width:599px){#landing .lp-sgrid{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;margin:0;padding:0}}
+/* ─── Reseñas: tres formatos para elegir ─── */
+#landing .lp-estrellas{display:inline-flex;gap:2px;color:#f5a524;letter-spacing:0}
+#landing .lp-estrellas svg{width:1em;height:1em;fill:currentColor}
+#landing .lp-rnota{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:650;color:var(--lp-ink2)}
+#landing .lp-rnota b{font-size:18px;color:var(--lp-ink);font-variant-numeric:tabular-nums}
+#landing .lp-res{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px 18px;border-radius:20px;width:300px;flex:none}
+#landing .lp-res b{font-size:15px;font-weight:750;color:var(--lp-ink)}
+#landing .lp-res p{margin:0;font-size:14px;line-height:1.45;color:var(--lp-ink2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#landing .lp-res small{font-size:12px;color:var(--lp-ink3)}
+
+/* A · Cinta que pasa por detrás del cierre */
+#landing .lp-rcierre{position:relative;isolation:isolate}
+#landing .lp-cintas{position:absolute;inset:-40px -50vw;z-index:-1;display:flex;flex-direction:column;justify-content:center;gap:18px;transform:rotate(-4deg);pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+#landing .lp-cinta-r{display:flex;gap:18px;width:max-content;animation:lp-cinta-r 60s linear infinite}
+#landing .lp-cinta-r:nth-child(2){animation-duration:75s;animation-direction:reverse;margin-left:-160px}
+@keyframes lp-cinta-r{to{transform:translateX(-50%)}}
+#landing .lp-rcierre .lp-cierre{background:color-mix(in srgb,var(--lp-glass) 70%,transparent)}
+#landing .lp-rcierre .lp-rnota{margin-bottom:8px}
+
+/* B · Notificaciones que llegan a un teléfono */
+#landing .lp-rnotif{display:grid;gap:clamp(24px,5vw,56px);align-items:center}
+@media (min-width:900px){#landing .lp-rnotif{grid-template-columns:1fr 1fr}}
+#landing .lp-rgrande{display:flex;align-items:baseline;gap:14px;margin:14px 0 6px}
+#landing .lp-rgrande b{font-size:clamp(64px,10vw,104px);font-weight:850;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+#landing .lp-rgrande .lp-estrellas{font-size:28px}
+#landing .lp-tel{position:relative;justify-self:center;width:min(340px,100%);aspect-ratio:9/16;border-radius:44px;padding:56px 14px 14px;overflow:hidden;background:color-mix(in srgb,var(--lp-teal) 45%,#14203a);border:6px solid #111;box-shadow:0 40px 80px -40px rgba(0,0,0,.5)}
+#landing .lp-tel-hora{position:absolute;top:70px;left:0;right:0;text-align:center;color:#fff;font-size:64px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#landing .lp-tel-fecha{position:absolute;top:52px;left:0;right:0;text-align:center;color:rgba(255,255,255,.85);font-size:15px;font-weight:600}
+#landing .lp-pila{position:absolute;left:12px;right:12px;bottom:18px;display:flex;flex-direction:column-reverse;gap:8px}
+#landing .lp-notif{display:grid;grid-template-columns:36px 1fr;gap:4px 10px;padding:12px;border-radius:20px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#111;animation:lp-notif-in 600ms var(--ease-out) both;transform-origin:50% 100%}
+#landing .lp-notif:nth-child(n+2){opacity:.92}
+#landing .lp-notif i{grid-row:1/4;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--lp-teal);color:#fff}
+#landing .lp-notif i svg{width:20px;height:20px;fill:#fff}
+#landing .lp-notif header{display:flex;justify-content:space-between;font-size:12px;color:#555}
+#landing .lp-notif header .lp-estrellas{font-size:11px}
+#landing .lp-notif b{font-size:14px}
+#landing .lp-notif p{margin:0;font-size:13.5px;line-height:1.35;color:#222;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes lp-notif-in{from{opacity:0;transform:translateY(-40px) scale(.96)}}
+
+@media (prefers-reduced-motion:reduce){#landing .lp-cinta-r,#landing .lp-notif{animation:none}}
+#landing .lp-rcierre .lp-cierre{max-width:720px;margin:0 auto;-webkit-backdrop-filter:blur(7px) saturate(160%);backdrop-filter:blur(7px) saturate(160%)}
+#landing .lp-cintas .lp-res{background:color-mix(in srgb,var(--lp-panel,#fff) 92%,transparent)}
+#landing .lp-tel-hora{font-size:56px;top:72px}
+#landing .lp-rnota{flex-wrap:wrap;justify-content:center;row-gap:2px}
+@media (max-width:699px){#landing .lp-rcierre{display:flex;flex-direction:column}
+ #landing .lp-cintas{position:relative;inset:auto;order:-1;margin:0 calc(-1*max(4vw,16px)) 18px;transform:rotate(-3deg);gap:12px;z-index:0}
+ #landing .lp-cintas .lp-res{width:250px;padding:12px 14px}
+ #landing .lp-cintas .lp-res p{-webkit-line-clamp:3;font-size:13px}}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
