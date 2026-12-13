@@ -11,7 +11,31 @@ const PERIODOS_SEMESTRE=[
   {id:'v',corto:'',nombre:'Temporada de verano'}
 ];
 // En el onboarding la cuenta todavía no tiene universidad: se pasa la elegida.
-function nombreVerano(tenant=S.tenant){return tenant==='uc'?'TAV':'Verano';}
+function nombreVerano(tenant=S.tenant){const t=typeof TENANTS!=='undefined'&&TENANTS[tenant];return (t&&t.verano)||'Verano';}
+// El año del verano es el de enero: «TAV 2027» va entre 2026-2 y 2027-1. Sale
+// de `S.verano.hasta` (siempre el 1 de marzo de ese año).
+function anioVeranoActual(estado=S){
+  const h=estado&&estado.verano&&estado.verano.hasta;
+  return /^\d{4}-03-01$/.test(h||'')?Number(h.slice(0,4)):null;
+}
+// Lo que se muestra y archiva como «este semestre». En verano no es 2026-2:
+// archivar los ramos de la TAV con la etiqueta del semestre anterior los
+// mezclaba con el 2026-2 ya archivado.
+function etiquetaPeriodoActual(fecha=new Date()){
+  const a=enVerano(fecha)&&anioVeranoActual();
+  return a?etiquetaSemestre(a,'v'):semester();
+}
+// El código que usan los reportes y el consenso: «2027-v», «2026-2».
+function codigoPeriodo(label){
+  const p=parseEtiquetaSemestre(label);
+  return p?`${p.anio}-${p.periodo}`:null;
+}
+function periodoActual(fecha=new Date()){return codigoPeriodo(etiquetaPeriodoActual(fecha))||semester();}
+// Diciembre a febrero: cuando tiene sentido ofrecer el verano a quien ya
+// terminó el semestre. Fuera de eso el botón no aparece (en el onboarding sí).
+function temporadaVerano(fecha=new Date()){const m=fecha.getMonth();return m===11||m<=1;}
+// «en verano», «en TAV»: el nombre común va en minúscula; la sigla, tal cual.
+function enPeriodoVerano(nombre=nombreVerano()){return nombre==='Verano'?'en verano':`en ${nombre}`;}
 function cortoPeriodo(p){return p.id==='v'?nombreVerano():p.corto;}
 
 function etiquetaSemestre(anio,periodo){

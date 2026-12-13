@@ -217,6 +217,10 @@ async function abrirWrapped(){
   const slides=slidesWrapped(datos,comp,base.label,recado);
   track('wrapped_open',{pantallas:slides.length});
   registrarWrapped('abrir',1,slides.length);
+  // Ver el Wrapped cierra las clases del semestre: los grupos dejan de decir
+  // quién está libre (Lucas, 2026-12-13). Clave propia, fuera de gradehub_v1:
+  // el Wrapped no escribe notas ni el estado.
+  marcarCierreVisto(WRAPPED_PERIODO);
   montarWrapped(slides,{foco,cuenta,tenant,ramos:base.ramos,version});
 }
 // Quién vio el Wrapped (Lucas, 2026-12-10; supabase/wrapped_vistas.sql): GA sin

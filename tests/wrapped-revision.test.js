@@ -282,7 +282,10 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
    assert.doesNotMatch(dibujado.join(' '),/@|Apellido|I3 de/);
    assert.ok(dibujado.includes(pagina.hoja?'HOJA DE RESPUESTAS':pagina.compartible[0]));
  }
- assert.equal(writes.length,0,'revisar Wrapped no escribe notas ni gradehub_v1');
+ // Lo único que puede quedar es qué Wrapped se vio (para que los grupos dejen
+// de decir quién está libre): una clave propia, sin notas.
+assert.equal(writes.filter(w=>w[0]!=='gradehub_cierre_visto').length,0,'revisar Wrapped no escribe notas ni gradehub_v1');
+assert.ok(writes.every(w=>!/\d,\d|valor|nota/i.test(String(w[1]||''))),'y esa clave no lleva notas');
  // Esta regresión se complementa con getAnimations y tamaños reales en Chrome.
  check('CSS apaga toda animación y conserva controles/safe areas',()=>{
   const css=read('styles.css');assert.match(css,/\.wrapped,\.wrapped \*,\.wrapped \*::before,\.wrapped \*::after\{animation:none!important;transition:none!important;/);

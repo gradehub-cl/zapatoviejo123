@@ -372,7 +372,7 @@ function privacidadAmigosHTML(e){
       <ul>
         <li><label class="amigos-ajuste" for="amigos-compartir"><span><b>Compartir mi horario</b><small>${amigosGruposDisponible?'Tus amigos y tus grupos':'Tus amigos'} ven tus ramos y tus clases.${amigosNotasDisponible?'':' Nunca tus notas.'}</small></span>
           <input id="amigos-compartir" type="checkbox" role="switch"${e.comparte_horario!==false?' checked':''}></label></li>
-        ${amigosNotasDisponible?`<li><label class="amigos-ajuste" for="amigos-notas"><span><b>Compartir notas</b><small>Solo en ramos que toman juntos y con amigos que también comparten.</small></span>
+        ${amigosNotasDisponible?`<li><label class="amigos-ajuste" for="amigos-notas"><span><b>Compartir notas</b><small>Solo en ramos que toman juntos y con amigos que también comparten.${amigosGruposDisponible?' Tus grupos ven solo cifras de todos.':''}</small></span>
           <input id="amigos-notas" type="checkbox" role="switch"${amigosNotasComparte?' checked':''}></label></li>`:''}
         ${amigosCalendarioDisponible&&amigosGruposDisponible?`<li><label class="amigos-ajuste" for="amigos-pruebas"><span><b>Compartir fechas</b><small>Con tus grupos: ramo, evaluación y fecha de lo que viene. Nunca la nota ni la ponderación.</small></span>
           <input id="amigos-pruebas" type="checkbox" role="switch"${amigosPruebasComparte?' checked':''}></label></li>`:''}
@@ -891,18 +891,28 @@ async function abrirBloqueados(){
 // ─── Notas compartidas ───
 // Lo que se publica sale del motor de siempre (ramoAvg → notaFinalOficial) y
 // del semáforo del ramo: el servidor nunca calcula ni ve notas sueltas.
+// `notas` es solo cuántas lleva anotadas: el grupo lo suma al cierre.
+function notasAnotadasRamo(r){return (r&&r.categorias||[]).reduce((n,c)=>n+(c&&c.notas||[]).filter(x=>x&&notaPortalValida(x.valor)).length,0);}
 function resumenNotasAmigos(ramos){
   return (ramos||[]).map(r=>{
     const sigla=String((typeof siglaDeRamo==='function'?siglaDeRamo(r):r&&r.sigla)||'').trim();
     if(!/^[A-Za-z0-9 _.-]{2,20}$/.test(sigla))return null;
     const avg=ramoAvg(r),prom=calculoRamo.notaFinalOficial(avg,r);
-    return {sigla:sigla.toUpperCase(),nombre:String(r.nombre||'').slice(0,80),promedio:prom,avance:ramoProgress(r).pct,nivel:prom===null?'neutral':nivelRamo(r,avg)};
+    return {sigla:sigla.toUpperCase(),nombre:String(r.nombre||'').slice(0,80),promedio:prom,avance:ramoProgress(r).pct,nivel:prom===null?'neutral':nivelRamo(r,avg),notas:notasAnotadasRamo(r)};
   }).filter(Boolean).slice(0,30);
+}
+// Lo que se comparte: los ramos de ahora. Recién archivado el semestre (hasta
+// que empiece el siguiente), los archivados: antes se publicaba una lista
+// vacía al archivar y los amigos dejaban de ver lo que ya veían el día antes.
+function ramosParaCompartir(){
+  if((S.ramos||[]).length)return S.ramos;
+  const h=(S.historial||[]).find(h=>h&&h.label===semester());
+  return h&&archivoDeCierre(h,semester())?h.ramos||[]:[];
 }
 // Solo si cambió algo desde la última vez: la sincronización llama seguido.
 async function publicarNotasAmigos(){
   if(!amigosVisible()||!amigosNotasDisponible||!amigosNotasComparte)return;
-  const datos=resumenNotasAmigos(S.ramos),firma=JSON.stringify(datos),v=amigosVersion;
+  const datos=resumenNotasAmigos(ramosParaCompartir()),firma=JSON.stringify(datos),v=amigosVersion;
   if(firma===_notasPublicadas)return;
   try{await rpcAmigos('publicar_mis_notas',{p_ramos:datos});if(v===amigosVersion)_notasPublicadas=firma;}catch(e){}
 }
@@ -1092,6 +1102,78 @@ function ahoraGrupoHTML(d,ahora=new Date()){
       ${sigue?`<p class="grupo-ahora-despues">${ICONO_RELOJ}<span>Después: <b>${esc(cuandoVentanaGrupo(sigue))}</b> con ${esc(nombres(sigue.claves)||'el grupo')}</span></p>`:''}
     </div>
   </section>`;
+}
+// ─── Fin de clases (Lucas, 2026-12-13) ───
+// Quien ya vio su Wrapped o archivó el semestre terminó las clases: el grupo
+// deja de responder quién está libre y muestra cómo le fue al grupo. Vuelve
+// solo en verano con ramos con horario, o cuando empieza el semestre siguiente.
+// Un archivo de cierre es de fin de semestre (nov–feb para el 2°, jun–jul para
+// el 1°): archivar por error a mitad de semestre no apaga los libres.
+function archivoDeCierre(h,periodo){
+  const t=Number(h&&h.archivedAt);if(!Number.isFinite(t)||!/^\d{4}-[12]$/.test(periodo||''))return false;
+  const m=new Date(t).getMonth();
+  return periodo.endsWith('-2')?(m>=10||m<=1):(m===5||m===6);
+}
+// Qué Wrapped se vio en este teléfono, por cuenta: «<cuenta>|2026-2».
+const CLAVE_CIERRE_VISTO='gradehub_cierre_visto';
+function cuentaCierreVisto(){return (typeof currentUser!=='undefined'&&currentUser&&currentUser.id)||'local';}
+function marcarCierreVisto(periodo){
+  try{const v=cuentaCierreVisto()+'|'+periodo;if(localStorage.getItem(CLAVE_CIERRE_VISTO)!==v)localStorage.setItem(CLAVE_CIERRE_VISTO,v);}catch(e){}
+}
+function cierreVisto(periodo){
+  try{return localStorage.getItem(CLAVE_CIERRE_VISTO)===cuentaCierreVisto()+'|'+periodo;}catch(e){return false;}
+}
+function clasesTerminadas(fecha=new Date()){
+  if(enVerano(fecha)&&(S.ramos||[]).some(r=>copiarHorario(r.horario).length))return false;
+  const periodo=semester();
+  if(cierreVisto(periodo))return true;
+  return (S.historial||[]).some(h=>h&&h.label===periodo&&archivoDeCierre(h,periodo));
+}
+const cifraGrupo=(valor,etiqueta,detalle='')=>`<div class="grupo-cifra"><dt>${esc(etiqueta)}</dt><dd>${esc(valor)}${detalle?`<small>${esc(detalle)}</small>`:''}</dd></div>`;
+const numeroGrupo=n=>Number(n).toLocaleString('es-CL');
+// Cifras de todos y nunca de menos de tres (amigos_grupo_notas.sql). Un
+// promedio del grupo no es una nota necesaria: aquí no hay ninguna.
+function cierreGrupoHTML(d){
+  const n=d.notas,quienes=personasGrupo(d).length;
+  let frase,detalle='',cuerpo='';
+  if(!amigosNotasDisponible||!n){
+    frase='Se terminaron las clases';
+    detalle=quienes>1?'Ya no mostramos quién está libre. Nos vemos el próximo semestre.':'Ya no mostramos quién está libre.';
+  }else if(!n.comparto){
+    frase='¿Cómo le fue al grupo?';
+    detalle=`Comparte tus notas para ver el promedio del grupo. Se ven solo cifras de todos, desde ${n.minimo||3} personas.`;
+    cuerpo=`<button type="button" class="grupo-cierre-accion" data-amigos="grupo-compartir-notas" data-id="${esc(d.id)}">Compartir mis notas</button>`;
+  }else if(!(n.comparten>=(n.minimo||3))){
+    const faltan=Math.max(1,(n.minimo||3)-(n.comparten||0));
+    frase=`${faltan===1?'Falta 1 persona':`Faltan ${faltan} personas`} para el resumen`;
+    detalle=`${n.comparten===1?'Solo tú compartes':`${n.comparten||0} de ${n.miembros||quienes} comparten`} sus notas. Con menos de ${n.minimo||3} se podría deducir la nota de alguien.`;
+  }else{
+    frase='Así les fue este semestre';
+    const cifras=[];
+    if(Number.isFinite(n.notas)&&n.notas>0)cifras.push(cifraGrupo(numeroGrupo(n.notas),'Notas anotadas',n.notas_personas<n.comparten?`entre ${n.notas_personas} personas`:'entre todos'));
+    if(Number.isFinite(n.promedio))cifras.push(cifraGrupo(notaConComa(Number(n.promedio).toFixed(1)),'Promedio del grupo','promediando a cada uno'));
+    if(Number.isFinite(n.ramos)&&n.ramos>0)cifras.push(cifraGrupo(numeroGrupo(n.ramos),'Ramos con nota'));
+    cifras.push(cifraGrupo(`${n.comparten} de ${n.miembros||quienes}`,'Comparten notas'));
+    const comun=Array.isArray(n.en_comun)?n.en_comun.filter(r=>r&&Number.isFinite(r.promedio)):[];
+    cuerpo=`<dl class="grupo-cifras">${cifras.join('')}</dl>
+      ${comun.length?`<h3 class="grupo-cierre-sub">Los ramos que más comparten</h3><ul class="grupo-cierre-ramos" role="list">${comun.map(r=>`<li><span><b>${esc(r.nombre||r.sigla)}</b><small>${esc(r.sigla)} · ${esc(String(r.personas))} personas</small></span><span class="grupo-cierre-nota" aria-label="Promedio ${esc(notaConComa(Number(r.promedio).toFixed(1)))}">${esc(notaConComa(Number(r.promedio).toFixed(1)))}</span></li>`).join('')}</ul>`:''}`;
+    detalle='';
+  }
+  return `<section class="grupo-ahora grupo-cierre" aria-labelledby="grupo-ahora-titulo">
+    <div class="grupo-ahora-tarjeta">
+      <p class="grupo-ahora-etiqueta">Cierre del semestre</p>
+      <h2 id="grupo-ahora-titulo" class="grupo-ahora-frase">${esc(frase)}</h2>
+      ${detalle?`<p class="grupo-ahora-detalle">${esc(detalle)}</p>`:''}
+      ${cuerpo}
+    </div>
+  </section>`;
+}
+async function compartirNotasDesdeGrupo(boton){
+  if(boton)boton.disabled=true;
+  await cambiarCompartirNotas(true);
+  const d=amigosGrupoDetalle;
+  if(d&&amigosNotasComparte){d.notas=null;await cargarActividadGrupo(d);}
+  else if(boton)boton.disabled=false;
 }
 const ICONO_RELOJ='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 // ─── La franja del día (propuesta C, 2026-11-30) ───
@@ -1426,7 +1508,7 @@ async function cambiarCompartirNotas(valor){
   const sw=document.getElementById('amigos-notas');
   try{
     if(valor){
-      const datos=resumenNotasAmigos(S.ramos);
+      const datos=resumenNotasAmigos(ramosParaCompartir());
       await rpcAmigos('publicar_mis_notas',{p_ramos:datos});
       _notasPublicadas=JSON.stringify(datos);amigosNotasComparte=true;
     }else{
@@ -1613,12 +1695,16 @@ async function cargarActividadGrupo(d){
   try{
     // Novedades: si su SQL no está aplicado, vuelve null y se muestra la agenda de antes.
     // «Voy»: si amigos_grupo_asistencia.sql no está aplicado, vuelve null y no hay botones.
-    const [filas,cal,nov,asist]=await Promise.all([rpcAmigos('grupo_detalle',{p_grupo:d.id}),
+    // Al cierre, cómo le fue al grupo. Sin amigos_grupo_notas.sql vuelve null.
+    const terminadas=clasesTerminadas();
+    const [filas,cal,nov,asist,notas]=await Promise.all([rpcAmigos('grupo_detalle',{p_grupo:d.id}),
       amigosCalendarioDisponible?rpcAmigos('grupo_calendario',{p_grupo:d.id,p_dias:DIAS_CALENDARIO_GRUPO}).catch(()=>null):null,
       rpcAmigos('grupo_novedades',{p_grupo:d.id}).catch(()=>null),
-      amigosCalendarioDisponible?rpcAmigos('grupo_asistencia',{p_grupo:d.id}).catch(()=>null):null]);
+      amigosCalendarioDisponible?rpcAmigos('grupo_asistencia',{p_grupo:d.id}).catch(()=>null):null,
+      terminadas&&amigosNotasDisponible?rpcAmigos('grupo_resumen_notas',{p_grupo:d.id}).catch(()=>null):null]);
     if(!vigente())return;
     d.filas=filas||[];d.cal=cal;d.nov=Array.isArray(nov)?nov:null;d.asist=Array.isArray(asist)?asist:null;d.error=false;
+    d.notas=notas&&typeof notas==='object'&&!Array.isArray(notas)?notas:null;
     recordarVisitaGrupo(d);
     if(amigosGrupoNuevas.get(d.id)?.n){amigosGrupoNuevas.set(d.id,{n:0,ultima:null});pintarInsigniaAmigos();}
     if(Array.isArray(cal))amigosGrupoProximo.set(d.id,proximoGrupoTexto(cal));
@@ -1672,9 +1758,9 @@ function pintarActividadGrupo(d){
     </div>
     ${d.cargando?'<p role="status">Cargando grupo…</p>':d.error?`<p role="status">No se pudo cargar el grupo.</p>${acceso('grupo','Reintentar')}`:`
     ${cabecera?.miembros===1&&!pendientes?acceso('grupo-enlace','Invitar con enlace'):''}
-    ${ahoraGrupoHTML(d)}
+    ${clasesTerminadas()?cierreGrupoHTML(d):ahoraGrupoHTML(d)}
     ${proximoDestacadoHTML(d)}
-    ${franjaGrupoHTML(d)}
+    ${clasesTerminadas()?'':franjaGrupoHTML(d)}
     <div class="grupo-actividad-titulo grupo-seccion-titulo"><h2>${d.nov?'Novedades':'Lo que viene'}${d.nov&&nuevas?` <span class="grupo-nuevas">${nuevas===1?'1 nueva':nuevas+' nuevas'}</span>`:''}</h2>${amigosCalendarioDisponible?acceso('reserva-nueva','Anotar sala'):''}</div>
     ${d.nov?novedadesGrupoHTML(d):actividad}`}</section>`;
   if(d.html!==contenido||!caja.querySelector('.grupo-actividad')){
@@ -1697,14 +1783,15 @@ function pintarGrupo(id,filas,seccion){
   const horarios=miembros.filter(f=>!f.yo&&f.ramos).map(f=>({f,ramos:normalizarRamosAmigo(f.ramos)}));
   const mioConHorario=S.ramos.some(r=>copiarHorario(r.horario).length);
   const agendas=[...(mioConHorario?[S.ramos]:[]),...horarios.map(h=>h.ramos)].filter(ramos=>ramos.some(r=>copiarHorario(r.horario).length));
+  const terminadas=clasesTerminadas();
   const horariosSuficientes=agendas.length>=2;
   const semana=horariosSuficientes?semanaLibresGrupo(agendas):[];
   const nombres=miembros.filter(f=>!f.yo).map(f=>(f.nombre||f.username).split(' ')[0]);
   const hayInvitables=(amigosListaCache||[]).some(a=>a.estado==='amigos'&&!filas.some(f=>f.username===a.username));
   const filaHTML=f=>{
-    const ramos=f.ramos?normalizarRamosAmigo(f.ramos):null,est=ramos?estadoAhoraAmigo(ramos,ahora):null;
-    const linea=f.estado==='invitado'||f.yo?'@'+f.username:est?textoEstadoAmigo(est):'Horario no disponible';
-    const t=turnoFilaHTML(f.yo||f.estado!=='miembro'?null:turnoConmigo(ramos));
+    const ramos=f.ramos?normalizarRamosAmigo(f.ramos):null,est=ramos&&!terminadas?estadoAhoraAmigo(ramos,ahora):null;
+    const linea=f.estado==='invitado'||f.yo||terminadas?'@'+f.username:est?textoEstadoAmigo(est):'Horario no disponible';
+    const t=turnoFilaHTML(f.yo||f.estado!=='miembro'||terminadas?null:turnoConmigo(ramos));
     const contenido=`<span class="amigo-avatar${est?anilloAmigo(est):''}" aria-hidden="true">${inicialAmigo(f)}</span>
       <span class="amigo-texto"><b>${f.yo?'Tú':esc(nombreAmigo(f))}</b><small>${esc(linea)}</small>${t.linea}</span>
       ${t.chip}${f.creador?'<span class="amigo-chip">Admin</span>':''}`;
@@ -1733,14 +1820,14 @@ function pintarGrupo(id,filas,seccion){
     </section>
     ${pendientes.length?`<section class="grupo-seccion"><h3 class="grupo-etiqueta" id="grupo-invitaciones" tabindex="-1">Invitaciones pendientes</h3>
       <ul class="amigo-lista amigo-lista-personas grupo-celdas" role="list">${pendientes.map(filaHTML).join('')}</ul></section>`:''}
-    <section class="grupo-seccion">
+    ${terminadas?'':`<section class="grupo-seccion">
       <h3 class="grupo-etiqueta">Horarios libres en común</h3>
       ${!horariosSuficientes?'<p class="amigos-vacio-texto">Se necesitan al menos dos horarios para calcular las coincidencias.</p>'
         :semana.length?`<ul class="amigo-lista grupo-celdas grupo-horarios" role="list">${semana.map(d=>`<li>
           <span><b>${esc(d.nombre)}</b><small>Libres juntos los ${esc(String(d.personas))} que van ese día</small></span>
           <span class="amigo-horas">${d.ventanas.map(v=>`<span>${esc(v.inicio)}–${esc(v.fin)}</span>`).join('')}</span></li>`).join('')}</ul>`
         :'<p class="amigos-vacio-texto">Esta semana no hay ventanas libres en común.</p>'}
-    </section>
+    </section>`}
     <button type="button" class="grupo-salir" data-amigos="grupo-salir" data-id="${esc(id)}">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>Salir del grupo</button>
     </div>
@@ -1916,6 +2003,7 @@ if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
     else if(acc==='denunciar')abrirDenunciarAmigo(user);
     else if(acc==='grupo')abrirGrupo(id);
     else if(acc==='grupo-volver')volverDeGrupo();
+    else if(acc==='grupo-compartir-notas')compartirNotasDesdeGrupo(b);
     else if(acc==='grupo-info'||acc==='grupo-pendientes'){
       const d=amigosGrupoDetalle;
       if(d?.id!==id||d.cargando)return;

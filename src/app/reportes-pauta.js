@@ -92,7 +92,8 @@ function seccionReporte(r){
 let _servidorSinSeccion=false;
 function periodoReporte(r){
   // El período del ramo no es la antigüedad del programa que le dio su pauta.
-  return r&&/^\d{4}-[12v]$/.test(r.periodo||'')?r.periodo:semester();
+  // En verano los ramos son de «2027-v», no del semestre que ya se cerró.
+  return r&&/^\d{4}-[12v]$/.test(r.periodo||'')?r.periodo:periodoActual();
 }
 async function rpcReporteCatalogo(r,args,{origen='explicito'}={}){
   const seccion=seccionReporte(r);

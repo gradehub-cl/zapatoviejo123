@@ -8,10 +8,14 @@
 // Contraste de la sigla sobre su fondo ≥ 4,5:1. `nombreCompleto` se usa al
 // elegir universidad (sin «de Chile» en la UC para que quepa en una línea a
 // 375 pt); `name` sigue siendo la forma corta del resto de la app.
+// `verano`: cómo llama la universidad a su período de enero y febrero, cuando
+// tiene un nombre propio (UC: Temporada Académica de Verano, «TAV»). Sin el
+// campo se dice «Verano»: la UDD, la UAndes y la FEN lo llaman «semestre de
+// verano» en sus reglamentos (revisado 13-12-2026).
 const TENANTS={
   fen:{name:'U. de Chile', nombreCompleto:'Universidad de Chile', colores:{fondo:'#004B93',texto:'#FFFFFF'}, short:'UChile', conArticulo:'la U. de Chile', mono:'UCH', sub:'Todas las carreras'},
   // profiles guarda el código estable del tenant; name/label son solo visibles.
-  uc :{name:'U. Católica', label:'U. Católica', nombreCompleto:'Pontificia Universidad Católica', colores:{fondo:'#173F8A',texto:'#FEC60D'}, short:'UC', conArticulo:'la UC', mono:'UC', sub:'Ingeniería, Comercial y más carreras'},
+  uc :{name:'U. Católica', label:'U. Católica', nombreCompleto:'Pontificia Universidad Católica', colores:{fondo:'#173F8A',texto:'#FEC60D'}, short:'UC', conArticulo:'la UC', mono:'UC', sub:'Ingeniería, Comercial y más carreras', verano:'TAV'},
   // oculto:true → no se ofrece al elegir universidad, pero sigue funcionando
   // completo (tema, carreras, presets) para quien ya lo tenga seleccionado.
   // Quitar la marca cuando se quiera lanzar.
