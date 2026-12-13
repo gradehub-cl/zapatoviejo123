@@ -24,7 +24,7 @@ chk(`preparar-ios excluye todo lo que excluye el deploy${faltan.length ? ' (falt
 for (const x of ['tests', 'supabase', 'docs', 'bin', '*.md', 'node_modules']) chk(`incluido ${x}`, deIos.has(x));
 for (const x of ['ios', 'ios-web', 'capacitor.config.*', 'android']) chk(`preparar-ios no se copia a sí mismo: ${x}`, deIos.has(x));
 // La web los publica para el servidor, los buscadores y Android; la app no.
-for (const x of ['/functions', '/_headers', '/sitemap.xml', '/robots.txt', '/.well-known']) chk(`el binario no lleva ${x}`, deIos.has(x) && !delDeploy.has(x));
+for (const x of ['/functions', '/_headers', '/sitemap.xml', '/robots.txt', '/llms.txt', '/.well-known']) chk(`el binario no lleva ${x}`, deIos.has(x) && !delDeploy.has(x));
 chk('copia a ios-web y sincroniza con Capacitor', /rsync -a \.\/ ios-web\//.test(preparar) && /cap sync "\$PLATAFORMA"/.test(preparar));
 chk('Android carga gradehub.cl si no se dice otro servidor',
   /GRADEHUB_SERVIDOR="\$\{GRADEHUB_SERVIDOR:-https:\/\/gradehub\.cl\}"/.test(preparar) && /android\/app\/src\/main\/assets\/capacitor\.config\.json/.test(preparar));

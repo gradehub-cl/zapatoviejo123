@@ -1,0 +1,49 @@
+# GradeHub
+
+> GradeHub es una app gratis de notas para estudiantes universitarios en Chile.
+> Registra tus ramos con las ponderaciones del programa oficial, calcula tu
+> promedio ponderado con las reglas de tu universidad, simula escenarios y te
+> dice qué nota necesitas para aprobar. Funciona en gradehub.cl, en iPhone
+> (App Store) y en Android (Google Play).
+
+Datos útiles para un agente:
+
+- Escala chilena de 1,0 a 7,0; se aprueba con 4,0. Algunas universidades usan
+  otra escala (por ejemplo, 0 a 100) y GradeHub la respeta.
+- Las ponderaciones salen del programa oficial de cada curso. Si el programa no
+  dice cuánto vale una evaluación, GradeHub no lo inventa. Lo que reportan los
+  estudiantes se marca como consenso, aparte del programa.
+- Las notas son privadas por defecto. La cuenta se puede borrar desde la app
+  (Ajustes → Datos y cuenta → Eliminar mi cuenta).
+
+## Páginas
+
+- [Inicio](https://gradehub.cl/): qué es GradeHub y cómo se usa.
+- [Preguntas frecuentes](https://gradehub.cl/preguntas): si es gratis, quién ve
+  tus notas, qué universidades sirven y de dónde salen las ponderaciones.
+- [Calculadora de notas por puntaje](https://gradehub.cl/calculadora): convierte
+  un puntaje en nota de 1,0 a 7,0 con cualquier exigencia, sin cuenta.
+- [Profesores particulares](https://gradehub.cl/profes): cómo anunciar una clase
+  a estudiantes que están tomando ese ramo.
+- [Privacidad](https://gradehub.cl/privacidad) y [términos](https://gradehub.cl/terminos).
+
+## Conectar un agente (MCP)
+
+GradeHub tiene un servidor MCP para que ChatGPT, Claude, Gemini u otro agente
+lea los ramos, notas y fechas de un estudiante y le proponga cambios.
+
+- Quien conecta es el estudiante, desde la app: Ajustes → Agentes conectados →
+  «Crear URL de conexión». La URL dura 90 días, se muestra una sola vez y se
+  pega en la configuración de conectores del agente, no en el chat.
+- El agente puede ver el semestre, simular notas, calcular la nota necesaria y
+  dejar avisos en Inicio. Todo cambio (notas, fechas, ponderaciones, ramos)
+  queda como propuesta que el estudiante confirma en la app. El agente no puede
+  borrar nada.
+- Una nota necesaria se informa redondeada hacia arriba, a la décima: una décima
+  menos puede no alcanzar.
+- El estudiante puede desconectar el agente cuando quiera desde la misma pantalla.
+
+## Opcional
+
+- [App en el App Store](https://apps.apple.com/cl/app/id6834207639)
+- [App en Google Play](https://play.google.com/store/apps/details?id=cl.gradehub.app)
