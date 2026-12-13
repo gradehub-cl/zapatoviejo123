@@ -111,7 +111,8 @@ jobs:
           apple/continuar-negro.png apple/continuar-blanco.png
           pdf/pdf.min.mjs pdf/pdf.worker.min.mjs pdf/LICENSE.txt
           festivos.js festivos.css
-          landing-3d.js'
+          landing-3d.js
+          qr/qrcode.js qr/LICENSE.txt'
           for f in $archivos_app; do
             [ -e "dist/$f" ] || { echo "FALTA en dist: $f — no se publica nada"; exit 1; }
           done

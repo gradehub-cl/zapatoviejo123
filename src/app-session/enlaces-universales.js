@@ -13,7 +13,11 @@ function destinoEnlaceUniversal(valor){
     // ?amigo= lo atiende recibirLinkAmigo (amigos-pantalla.js), que ya espera
     // a la cuenta: este router no lo convierte en Inicio.
     if(p.has('amigo'))return null;
-    if(p.getAll('profe').length===1&&!p.has('dar-clases')&&/^[A-HJ-NP-Z2-9]{8}$/i.test(profe||''))return {tipo:'profe',codigo:profe.toUpperCase()};
+    if(p.getAll('profe').length===1&&!p.has('dar-clases')&&/^[A-HJ-NP-Z2-9]{8}$/i.test(profe||'')){
+      // El ramo que pidió el profesor viaja aparte y solo ordena la hoja.
+      const ramo=p.getAll('ramo').length===1&&/^[A-Z0-9]{2,12}$/i.test(p.get('ramo'))?p.get('ramo').toUpperCase():null;
+      return ramo?{tipo:'profe',codigo:profe.toUpperCase(),ramo}:{tipo:'profe',codigo:profe.toUpperCase()};
+    }
     if(p.has('dar-clases')&&!p.has('profe')&&p.getAll('dar-clases').length===1)return {tipo:'dar-clases'};
     if(p.get('desde')==='calculadora')return {tipo:'calculadora'};
   }
@@ -27,6 +31,7 @@ function sesionListaParaEnlaceUniversal(){
 function contextoEnlaceUniversal(destino){
   if(destino.tipo==='profe'&&typeof guardarProfePendiente==='function'){
     guardarProfePendiente(destino.codigo);
+    if(typeof guardarRamoProfePendiente==='function')guardarRamoProfePendiente(destino.ramo||null);
     mostrarContextoInvitacionProfesor();
   }
   if(destino.tipo==='dar-clases'&&!currentUser&&typeof guardarEntradaProfesor==='function'){

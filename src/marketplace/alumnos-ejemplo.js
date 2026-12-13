@@ -164,6 +164,13 @@ async function ejemploAlumnosDeCuenta(){
   let activo=false;
   try{const {data,error}=await supabaseClient.rpc('mis_alumnos_ejemplo');activo=!error&&data===true;}catch(e){}
   if(!activo||(currentUser&&currentUser.id)!==usuario)return null;
+  return datosEjemploPanelVacio();
+}
+// También sin que lo prenda un administrador: el profesor que todavía no tiene
+// alumnos reales ve el ejemplo (Plan Alumnos, 2026-12-13). Mismos datos
+// inventados, guardados por cuenta.
+function datosEjemploPanelVacio(){
+  const usuario=currentUser&&currentUser.id;
   if(ejemploAlumnosPanel.usuario!==usuario||!ejemploAlumnosPanel.datos)
     ejemploAlumnosPanel={usuario,datos:datosEjemploAlumnosPanel()};
   return ejemploAlumnosPanel.datos;

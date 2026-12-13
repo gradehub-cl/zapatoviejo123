@@ -14,12 +14,22 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   // Se pregunta en paralelo con la carga real, para no sumar una espera.
   let ejemplo=null;
   const rpc=(nombre,args)=>ejemplo?rpcEjemploPanel(ejemplo,nombre,args):supabaseClient.rpc(nombre,args);
-  let codigo,alumnos;
+  let codigo,alumnos,nombreProfe='',ramosInvitacion=[],sinAlumnosReales=false;
+  // Nombre y ramos de sus anuncios solo arman el mensaje de invitación. Bajan
+  // en paralelo y nunca atrasan el panel: si no llegan a tiempo o fallan, la
+  // invitación sale sin ellos.
+  const contextoInvitacion=Promise.all([
+    typeof perfilProfesorActual==='function'?perfilProfesorActual().catch(()=>null):null,
+    typeof misAnunciosClase==='function'?misAnunciosClase().catch(()=>null):null]).catch(()=>[null,null]);
   try{
     const [c,reales,datosEjemplo]=await Promise.all([supabaseClient.rpc('codigo_alumnos_profesor'),
       supabaseClient.rpc('mis_alumnos'),ejemploAlumnosDeCuenta()]);
     if(!vigente())return;
-    ejemplo=datosEjemplo;
+    // Sin alumnos todavía, el panel se ve con alumnos de ejemplo (Plan Alumnos,
+    // 2026-12-13): así el profe sabe qué gana antes de invitar. Desaparecen
+    // solos con el primer alumno real.
+    sinAlumnosReales=!reales.error&&Array.isArray(reales.data)&&!reales.data.length;
+    ejemplo=datosEjemplo||(sinAlumnosReales?datosEjemploPanelVacio():null);
     const a=ejemplo?await rpc('mis_alumnos'):reales;
     if(!vigente())return;
     if(c.error||a.error)throw (c.error||a.error);
@@ -70,13 +80,19 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   const compDe=(al,r)=>comparacionPruebasPanel(al,r,porSeccion?compSeccion(al,r):compGeneral(al,r));
   const compFicha=(al,r)=>porSeccion?compSeccion(al,r):compGeneral(al,r);
   const sinSeccionDe=lista=>lista.filter(al=>(al.ramos||[]).some(r=>!claveSeccion(al,r))).length;
-  const link=linkAlumnosProfesor(codigo);
-  const seccionLink=invitacionAlumnosHTML({link,codigo,alumnos});
+  const [perfil,mios]=await Promise.race([contextoInvitacion,new Promise(r=>setTimeout(()=>r([null,null]),1500))]);
+  if(!vigente())return;
+  nombreProfe=perfil?.ok?String(perfil.perfil?.nombre_publico||'').trim():'';
+  ramosInvitacion=mios?.ok?ramosInvitacionDeAnuncios(mios.anuncios):[];
+  const invitacion={sigla:null,link:linkAlumnosProfesor(codigo),texto:textoInvitacionAlumnos({nombre:nombreProfe})};
+  const seccionLink=invitacionAlumnosHTML({link:invitacion.link,codigo,alumnos:ejemplo?[]:alumnos,nombre:nombreProfe,ramos:ramosInvitacion});
   const estadoLista=estadoListaPanel(),filasIniciales=filasListaPanel(alumnos,new Date());
   const privacidad=`<p class="clase-privacidad" id="alumnos-privacidad">“GradeHub” es el promedio de todos los usuarios con ese ramo, esa categoría o esa prueba, desde 5 personas; “Su sección”, el de los que declararon su misma sección, también desde 5. Nunca ves quiénes son.${ejemplo?' Datos de ejemplo: no corresponden a personas reales. No se guardan en GradeHub; si los exportas, el archivo dirá «ejemplo».':''}</p>`;
   // La franja va siempre arriba y no se cierra: nadie puede confundir estos
   // alumnos con los suyos.
-  const franjaEjemplo=ejemplo?`<p class="panel-alumnos-ejemplo" role="note"><b>Ejemplo</b> Alumnos y notas ficticios.</p>`:'';
+  const franjaEjemplo=ejemplo?(sinAlumnosReales
+    ?`<div class="panel-alumnos-ejemplo panel-alumnos-ejemplo-vacio" role="note"><p><b>Ejemplo</b> Así se verán tus alumnos cuando te compartan su avance. Alumnos y notas ficticios.</p><button type="button" class="inv-principal" id="alumnos-ejemplo-invitar">Invitar a tu primer alumno</button></div>`
+    :`<p class="panel-alumnos-ejemplo" role="note"><b>Ejemplo</b> Alumnos y notas ficticios.</p>`):'';
   raiz.innerHTML='<div class="profesor-hig alumnos-editorial">'+
     franjaEjemplo+
     (alumnos.length?'<label class="panel-solo-pruebas"><input type="checkbox" role="switch" data-solo-pruebas>Solo pruebas</label><p class="clase-privacidad">Filtro de referencia; no cambia la nota oficial. El CSV conserva todas las notas y comparaciones originales.</p><p class="clase-privacidad" data-solo-pruebas-estado></p>':'')+
@@ -129,9 +145,27 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   if(botonVolver)botonVolver.addEventListener('click',()=>{if(vigente())volver();});
   const seleccionarLink=()=>{const el=raiz.querySelector('#alumnos-link'),sel=window.getSelection&&window.getSelection();
     if(sel&&el){const rango=document.createRange();rango.selectNodeContents(el);sel.removeAllRanges();sel.addRange(rango);}};
+  // Elegir el ramo cambia el link y el mensaje; los botones leen siempre el actual.
+  const botonesRamo=[...(raiz.querySelector('.inv-ramos')?.querySelectorAll('[data-inv-ramo]')||[])];
+  botonesRamo.forEach(b=>b.addEventListener('click',()=>{
+    if(!vigente())return;
+    invitacion.sigla=siglaInvitacionValida(b.dataset.invRamo);
+    invitacion.link=linkAlumnosProfesor(codigo,invitacion.sigla);
+    invitacion.texto=textoInvitacionAlumnos({nombre:nombreProfe,ramos:ramosInvitacion,sigla:invitacion.sigla});
+    botonesRamo.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    const msj=raiz.querySelector('#alumnos-mensaje'),cod=raiz.querySelector('#alumnos-link'),wa=raiz.querySelector('#alumnos-whatsapp');
+    if(msj)msj.textContent=invitacion.texto;
+    if(cod)cod.textContent=invitacion.link;
+    if(wa)wa.href=whatsappInvitacionAlumnos(invitacion.link,invitacion.texto);
+  }));
+  raiz.querySelector('#alumnos-qr')?.addEventListener('click',()=>{
+    if(!vigente())return;
+    const r=ramosInvitacion.find(x=>x.sigla===invitacion.sigla);
+    mostrarQRInvitacion({link:invitacion.link,ramo:r?r.nombre:''});
+  });
   raiz.querySelector('#alumnos-compartir').addEventListener('click',async()=>{
     if(!vigente())return;
-    const resultado=await compartirInvitacionAlumnos(link);
+    const resultado=await compartirInvitacionAlumnos(invitacion.link,invitacion.texto);
     if(!vigente())return;
     medirInvitacionCompartida(resultado);
     if(resultado==='copiado')showToast('Invitación copiada. Pégala en WhatsApp.');
@@ -140,7 +174,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   raiz.querySelector('#alumnos-whatsapp')?.addEventListener('click',()=>{if(vigente())track('panel_alumnos_link_compartido',{canal:'whatsapp'});});
   raiz.querySelector('#alumnos-copiar').addEventListener('click',async()=>{
     if(!vigente())return;
-    try{await navigator.clipboard.writeText(link);if(!vigente())return;track('panel_alumnos_link_copiado');showToast('Link copiado.');}
+    try{await navigator.clipboard.writeText(invitacion.link);if(!vigente())return;track('panel_alumnos_link_copiado');showToast('Link copiado.');}
     catch(e){if(!vigente())return;seleccionarLink();showToast('Selecciónalo y cópialo.',true);}
   });
   // Lo que no se deshace se confirma en el diálogo de la app (HIG), con Cancelar a mano.
@@ -294,6 +328,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
 
     Object.entries(paneles).forEach(([clave,panel])=>{panel.hidden=clave!==nombre;});
     nav.hidden=nombre==='ficha'||nombre==='invitar'||nombre==='marcar';
+    const botonEjemplo=raiz.querySelector('#alumnos-ejemplo-invitar');if(botonEjemplo)botonEjemplo.hidden=nombre==='invitar';
     raiz.querySelector('#alumnos-cabecera').hidden=nav.hidden;
     raiz.querySelector('#alumnos-vista-titulo').textContent=({resumen:'Resumen',lista:'Tus alumnos',estadisticas:'Estadísticas',ramos:'Por ramo'})[nombre]||'';
     // Estadísticas conserva el control general oculto. Ramos y la ficha
@@ -322,6 +357,11 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   };
   nav.querySelectorAll('[data-panel-vista]').forEach(b=>b.addEventListener('click',()=>activarVista(b.dataset.panelVista)));
   invitar.addEventListener('click',()=>{
+    if(!vigente())return;
+    activarVista('invitar');const compartir=raiz.querySelector('#alumnos-compartir');
+    if(typeof compartir.focus==='function')compartir.focus();
+  });
+  raiz.querySelector('#alumnos-ejemplo-invitar')?.addEventListener('click',()=>{
     if(!vigente())return;
     activarVista('invitar');const compartir=raiz.querySelector('#alumnos-compartir');
     if(typeof compartir.focus==='function')compartir.focus();
@@ -522,7 +562,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
         ()=>{if(vigente())exportarAlumnosPanel(paraExportar,compGeneral,compSeccion,formato,!!ejemplo);},{label:'Exportar',danger:false});
     });
   });
-  if(ejemplo)track('panel_alumnos_ejemplo');
+  if(ejemplo)track('panel_alumnos_ejemplo',{automatico:sinAlumnosReales});
   else track('panel_alumnos_abierto',{alumnos:alumnos.length});
 }
 
