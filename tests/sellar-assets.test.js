@@ -74,7 +74,7 @@ async function check(nombre, fn) {
   function respuesta(texto, ok = true) {
     const cuerpo = Buffer.from(texto);
     return {
-      ok, status: ok ? 200 : 404, texto,
+      ok, status: ok ? 200 : 404, texto, headers: new Headers(),
       clone() { return respuesta(texto, ok); },
       arrayBuffer: async () => cuerpo.buffer.slice(cuerpo.byteOffset, cuerpo.byteOffset + cuerpo.length),
     };
@@ -110,6 +110,17 @@ async function check(nombre, fn) {
     let espera;
     sw.manejadores.install({ waitUntil: p => { espera = p; } });
     await espera;
+  }
+  async function pedirAlWorker(sw, url) {
+    let respuesta;
+    const pendientes = [];
+    sw.manejadores.fetch({
+      request: { method: 'GET', url, mode: 'no-cors', headers: new Headers(), toString: () => url },
+      respondWith: p => { respuesta = p; }, waitUntil: p => pendientes.push(p),
+    });
+    const r = await respuesta;
+    await Promise.all(pendientes);
+    return r;
   }
   const sellar = (shellFuente, bytes) => shellFuente.replace(/'\/([\w./-]+)\?v=__ASSET_VERSION__'/g, (_, r) => `'/${r}?v=${resumen(Buffer.from(bytes[r] ?? ''))}'`);
 
@@ -151,22 +162,15 @@ async function check(nombre, fn) {
   await check('una respuesta que no calza con su resumen no se guarda (ni al instalar ni después)', async () => {
     const sw = montarSW({ red: { '/app.js': 'otro deploy' } });
     const url = '/app.js?v=' + resumen(Buffer.from('lo esperado'));
-    let respondida;
-    sw.manejadores.fetch({ request: { method: 'GET', url: 'https://gradehub.cl' + url, mode: 'no-cors' }, respondWith: p => { respondida = p; } });
-    const r = await respondida;
+    const r = await pedirAlWorker(sw, 'https://gradehub.cl' + url);
     assert.equal(r.texto, 'otro deploy', 'igual se entrega a la página');
-    await new Promise(res => setTimeout(res, 20));
     assert.ok(!(sw.cache() && sw.cache().has('https://gradehub.cl' + url)) && !(sw.cache() && [...sw.cache().keys()].some(k => String(k).includes('app.js'))), 'no quedó guardada');
   });
 
   await check('una respuesta que calza con su resumen se guarda', async () => {
     const sw = montarSW({ red: { '/app.js': 'lo esperado' } });
     const url = 'https://gradehub.cl/app.js?v=' + resumen(Buffer.from('lo esperado'));
-    let respondida;
-    const request = { method: 'GET', url, mode: 'no-cors', toString() { return url; } };
-    sw.manejadores.fetch({ request, respondWith: p => { respondida = p; } });
-    await respondida;
-    await new Promise(res => setTimeout(res, 20));
+    await pedirAlWorker(sw, url);
     assert.ok(sw.cache() && sw.cache().size === 1, 'quedó guardada');
   });
 
@@ -174,10 +178,8 @@ async function check(nombre, fn) {
     const sw = montarSW({ version: 'abc1234', red: { '/mallas-uc.js': 'm' } });
     for (const v of ['abc1234', 'fff0000']) {
       const url = 'https://gradehub.cl/mallas-uc.js?v=' + v;
-      let r; sw.manejadores.fetch({ request: { method: 'GET', url, mode: 'no-cors', toString() { return url; } }, respondWith: p => { r = p; } });
-      await r;
+      await pedirAlWorker(sw, url);
     }
-    await new Promise(res => setTimeout(res, 20));
     const claves = [...(sw.cache() || new Map()).keys()].map(String);
     assert.deepEqual(claves.filter(k => k.includes('mallas')), ['https://gradehub.cl/mallas-uc.js?v=abc1234']);
   });
