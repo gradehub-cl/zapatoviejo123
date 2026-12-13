@@ -7737,6 +7737,16 @@ button.amigos-cifra:active{opacity:.55;}
 .centro-boton-principal:disabled{opacity:.5;cursor:not-allowed;}
 .centro-lista-avisos{margin-bottom:6px;}
 .centro-nota{font-size:.8125rem;}
+.centro-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+.centro-chip{min-height:44px;padding:0 14px;border:1px solid var(--border2);border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
+.centro-chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg);}
+.centro-lista>li.centro-stat{align-items:flex-start;}
+.centro-stat-fecha{flex:0 0 76px;padding-top:1px;font-weight:650;font-size:.875rem;}
+.centro-lista-stats+.centro-nota{margin-top:10px;}
+.centro-lista-stats .num{font-variant-numeric:tabular-nums;}
+.centro-barra{display:flex;height:6px;margin-top:8px;border-radius:3px;background:var(--border);overflow:hidden;}
+.centro-barra-bajo{background:var(--red);}
+.centro-barra-borde{background:var(--yellow);}
 textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min-height:96px;resize:vertical;font:inherit;}
 .centro-campo select.modal-input{display:block;width:100%;margin-top:6px;min-height:44px;}
 .centro-fila-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}

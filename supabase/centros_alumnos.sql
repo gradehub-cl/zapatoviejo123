@@ -428,4 +428,198 @@ end; $$;
 revoke all on function public.admin_retirar_aviso_centro(uuid) from public, anon;
 grant execute on function public.admin_retirar_aviso_centro(uuid) to authenticated;
 
+-- ── Fase 3: choques de evaluaciones y ramos críticos ──
+-- Solo agregados, nunca personas. La base son las cuentas de estudiante de
+-- la(s) carrera(s) del centro en su universidad; bajo 30 no se muestra nada y
+-- tampoco se dice cuántas faltan. Cada choque mostrado junta al menos 5
+-- personas y cada ramo crítico al menos 30.
+-- La fecha y el promedio salen de lo que cada estudiante ya ve en su app
+-- (sus fechas y `curso_notas`); acá no se recalcula ninguna nota.
+
+-- Lo pesado se calcula a lo más cada 6 horas por centro y carrera: leer los
+-- datos de toda una carrera no es gratis y la base anda justa de memoria.
+create table if not exists public.centro_estadisticas (
+  centro_id uuid not null references public.centros(id) on delete cascade,
+  carrera text not null default '',
+  tipo text not null check (tipo in ('choques', 'criticos')),
+  datos jsonb not null,
+  calculado_at timestamptz not null default now(),
+  primary key (centro_id, carrera, tipo)
+);
+alter table public.centro_estadisticas enable row level security;
+revoke all on public.centro_estadisticas from public, anon, authenticated;
+
+create or replace function public.centro_validar(p_centro uuid, p_carrera text)
+returns text
+language plpgsql stable security definer set search_path = public as $$
+declare c public.centros%rowtype;
+begin
+  select * into c from public.centros where id = p_centro;
+  if c.id is null or c.estado <> 'aprobado' then raise exception 'el centro no está aprobado'; end if;
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  if p_carrera is not null and not (p_carrera = any (c.carreras)) then raise exception 'esa carrera no es del centro'; end if;
+  return c.tenant;
+end; $$;
+revoke all on function public.centro_validar(uuid, text) from public, anon, authenticated;
+
+-- Interna: valida al miembro y entrega la base. Nadie la llama desde afuera.
+create or replace function public.centro_base(p_centro uuid, p_carrera text)
+returns table (user_id uuid, data jsonb)
+language plpgsql stable security definer set search_path = public as $$
+declare c public.centros%rowtype;
+begin
+  perform public.centro_validar(p_centro, p_carrera);
+  select * into c from public.centros where id = p_centro;
+  return query
+    select u.user_id, u.data from public.user_ramos u
+     where u.data->>'tenant' = c.tenant
+       and u.data->>'carrera' = any (case when p_carrera is null then c.carreras else array[p_carrera] end)
+       and coalesce(u.data->>'tipoCuenta', '') <> 'profesor';
+end; $$;
+revoke all on function public.centro_base(uuid, text) from public, anon, authenticated;
+
+-- Choques: días de los próximos 60 en que 5 o más personas de la carrera
+-- tienen 2 o más evaluaciones de ramos distintos, con los pares de ramos que
+-- más chocan; y semanas en que 5 o más tienen 3 o más evaluaciones.
+create or replace function public.centro_choques(p_centro uuid, p_carrera text default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare v_base integer; v jsonb;
+begin
+  perform public.centro_validar(p_centro, p_carrera);
+  select datos into v from public.centro_estadisticas
+   where centro_id = p_centro and carrera = coalesce(p_carrera, '') and tipo = 'choques'
+     and calculado_at > now() - interval '6 hours';
+  if v is not null then return v; end if;
+  create temp table if not exists centro_base_tmp (user_id uuid, data jsonb) on commit drop;
+  truncate centro_base_tmp;
+  insert into centro_base_tmp select * from public.centro_base(p_centro, p_carrera);
+  select count(*) into v_base from centro_base_tmp;
+  if v_base < 30 then
+    v := jsonb_build_object('suficiente', false, 'minimo', 30);
+    insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, coalesce(p_carrera, ''), 'choques', v)
+      on conflict (centro_id, carrera, tipo) do update set datos = excluded.datos, calculado_at = now();
+    return v;
+  end if;
+
+  with ramos as (
+    select b.user_id, r,
+      upper(coalesce(nullif(r->>'sigla', ''), nullif(r->'origen'->>'ramoKey', ''), nullif(r->>'nombre', ''))) as ramo
+    from centro_base_tmp b
+    cross join lateral jsonb_array_elements(case when jsonb_typeof(b.data->'ramos') = 'array' then b.data->'ramos' else '[]'::jsonb end) r
+  ),
+  crudo as (
+    select x.user_id, x.ramo, x.r->>'nombre' as nombre, c->>'fecha' as fecha
+      from ramos x cross join lateral jsonb_array_elements(case when jsonb_typeof(x.r->'categorias') = 'array' then x.r->'categorias' else '[]'::jsonb end) c
+    union all
+    select x.user_id, x.ramo, x.r->>'nombre', n->>'fecha'
+      from ramos x cross join lateral jsonb_array_elements(case when jsonb_typeof(x.r->'categorias') = 'array' then x.r->'categorias' else '[]'::jsonb end) c
+      cross join lateral jsonb_array_elements(case when jsonb_typeof(c->'notas') = 'array' then c->'notas' else '[]'::jsonb end) n
+  ),
+  evals as (
+    select distinct user_id, ramo, nombre, fecha::date as dia
+      from crudo
+     where ramo is not null and fecha ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+       and fecha::date between current_date and current_date + 60
+  ),
+  nombres as (select ramo, mode() within group (order by nombre) as nombre from evals group by ramo),
+  por_dia as (
+    select user_id, dia, array_agg(distinct ramo order by ramo) as rs from evals group by user_id, dia
+    having count(distinct ramo) >= 2
+  ),
+  dias as (
+    select dia, count(*)::integer as personas from por_dia group by dia having count(*) >= 5
+  ),
+  pares as (
+    select p.dia, a.ramo as a, b.ramo as b, count(*)::integer as personas,
+      row_number() over (partition by p.dia order by count(*) desc, a.ramo, b.ramo) as k
+      from por_dia p
+      cross join lateral unnest(p.rs) a(ramo)
+      cross join lateral unnest(p.rs) b(ramo)
+     where a.ramo < b.ramo
+     group by p.dia, a.ramo, b.ramo
+    having count(*) >= 5
+  ),
+  semanas as (
+    select date_trunc('week', dia)::date as semana, user_id from evals
+     group by 1, 2 having count(*) >= 3
+  )
+  select jsonb_build_object(
+    'suficiente', true,
+    'base', (v_base / 10) * 10,
+    'dias', coalesce((
+      select jsonb_agg(jsonb_build_object('fecha', d.dia, 'personas', d.personas,
+        'pares', coalesce((select jsonb_agg(jsonb_build_object('a', q.a, 'b', q.b,
+            'nombre_a', na.nombre, 'nombre_b', nb.nombre, 'personas', q.personas) order by q.k)
+          from pares q left join nombres na on na.ramo = q.a left join nombres nb on nb.ramo = q.b
+          where q.dia = d.dia and q.k <= 2), '[]'::jsonb)) order by d.dia)
+      from (select * from dias order by dia limit 12) d), '[]'::jsonb),
+    'semanas', coalesce((
+      select jsonb_agg(jsonb_build_object('semana', s.semana, 'personas', s.personas) order by s.semana)
+      from (select semana, count(*)::integer as personas from semanas group by semana having count(*) >= 5 order by semana limit 9) s), '[]'::jsonb)
+  ) into v;
+  insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, coalesce(p_carrera, ''), 'choques', v)
+    on conflict (centro_id, carrera, tipo) do update set datos = excluded.datos, calculado_at = now();
+  return v;
+end; $$;
+revoke all on function public.centro_choques(uuid, text) from public, anon;
+grant execute on function public.centro_choques(uuid, text) to authenticated;
+
+-- Ramos críticos: los ramos de la carrera (30 o más personas con promedio en
+-- los últimos 150 días) donde a más gente le está costando. Porcentajes
+-- redondeados a 5 y personas a la decena, para que nadie despeje a nadie.
+create or replace function public.centro_ramos_criticos(p_centro uuid, p_carrera text default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare v_base integer; v_tenant text; v jsonb;
+begin
+  v_tenant := public.centro_validar(p_centro, p_carrera);
+  select datos into v from public.centro_estadisticas
+   where centro_id = p_centro and carrera = coalesce(p_carrera, '') and tipo = 'criticos'
+     and calculado_at > now() - interval '6 hours';
+  if v is not null then return v; end if;
+  create temp table if not exists centro_base_tmp (user_id uuid, data jsonb) on commit drop;
+  truncate centro_base_tmp;
+  insert into centro_base_tmp select * from public.centro_base(p_centro, p_carrera);
+  select count(*) into v_base from centro_base_tmp;
+  if v_base < 30 then
+    v := jsonb_build_object('suficiente', false, 'minimo', 30);
+    insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, coalesce(p_carrera, ''), 'criticos', v)
+      on conflict (centro_id, carrera, tipo) do update set datos = excluded.datos, calculado_at = now();
+    return v;
+  end if;
+
+  with notas as (
+    select cn.ramo_sigla as sigla, cn.promedio
+      from public.curso_notas cn join centro_base_tmp b on b.user_id = cn.user_id
+     where cn.tenant = v_tenant and cn.updated_at > now() - interval '150 days'
+  ),
+  agg as (
+    select sigla, count(*)::integer as personas,
+      round(avg(promedio), 1) as promedio,
+      (round(20.0 * count(*) filter (where round(promedio, 1) < 4.0) / count(*)) * 5)::integer as bajo,
+      (round(20.0 * count(*) filter (where round(promedio, 1) between 4.0 and 4.4) / count(*)) * 5)::integer as borde
+      from notas group by sigla having count(*) >= 30
+  ),
+  nombres as (
+    select upper(coalesce(nullif(r->>'sigla', ''), nullif(r->'origen'->>'ramoKey', ''))) as sigla,
+      mode() within group (order by r->>'nombre') as nombre
+      from centro_base_tmp b
+      cross join lateral jsonb_array_elements(case when jsonb_typeof(b.data->'ramos') = 'array' then b.data->'ramos' else '[]'::jsonb end) r
+     group by 1
+  )
+  select jsonb_build_object('suficiente', true, 'base', (v_base / 10) * 10,
+    'ramos', coalesce(jsonb_agg(jsonb_build_object('sigla', a.sigla, 'nombre', n.nombre,
+        'personas', (a.personas / 10) * 10, 'promedio', a.promedio, 'bajo', a.bajo, 'borde', a.borde)
+      order by a.bajo desc, a.borde desc, a.sigla), '[]'::jsonb))
+    into v
+    from (select * from agg order by bajo desc, borde desc, sigla limit 8) a
+    left join nombres n on n.sigla = a.sigla;
+  insert into public.centro_estadisticas (centro_id, carrera, tipo, datos) values (p_centro, coalesce(p_carrera, ''), 'criticos', v)
+    on conflict (centro_id, carrera, tipo) do update set datos = excluded.datos, calculado_at = now();
+  return v;
+end; $$;
+revoke all on function public.centro_ramos_criticos(uuid, text) from public, anon;
+grant execute on function public.centro_ramos_criticos(uuid, text) to authenticated;
+
 commit;

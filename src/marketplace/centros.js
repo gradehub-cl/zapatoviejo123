@@ -141,7 +141,7 @@ async function renderCentro(){
   if(!c){caja.innerHTML='';return;}
   const estado={pendiente:'<span class="centro-pill centro-pill-gris">En revisión</span>',aprobado:'<span class="centro-pill">✓ Centro verificado</span>',suspendido:'<span class="centro-pill centro-pill-gris">Suspendido</span>',rechazado:'<span class="centro-pill centro-pill-gris">No aprobado</span>'}[c.estado]||'';
   const presidencia=c.rol==='presidencia';
-  const proximas=[['Choques de evaluaciones','Días con 3 o más evaluaciones'],['Ramos críticos','Dónde más sirve una ayudantía'],['Ayudantías del CA','En el ramo, antes de la evaluación'],['QR de bienvenida','Para que los novatos entren con todo listo']];
+  const proximas=[['Ayudantías del CA','En el ramo, antes de la evaluación'],['QR de bienvenida','Para que los novatos entren con todo listo']];
   const dir=centroDirectiva[c.id];
   const filasDir=Array.isArray(dir)?dir.map(m=>`<li class="centro-miembro"><span class="perfil-avatar centro-avatar-mini" aria-hidden="true">${esc((m.username||'m')[0].toUpperCase())}</span>
       <span class="centro-miembro-t"><b>${m.es_yo?'Tú':m.username?'@'+esc(m.username):'Miembro sin @'}</b><span>${m.rol==='presidencia'?'Presidencia':'Directiva'}</span></span>
@@ -154,6 +154,7 @@ async function renderCentro(){
     ${c.estado==='pendiente'?`<div class="centro-hero"><span class="centro-hero-k">POSTULACIÓN ENVIADA</span><h3>Estamos revisando tu centro</h3><p>Lo confirmamos con el Instagram o el correo del centro, uno a uno. Cuando quede aprobado, podrás invitar a tu directiva.</p></div>`:''}
     ${c.estado==='aprobado'?`<div class="centro-hero"><span class="centro-hero-k">TU CENTRO YA ESTÁ EN GRADEHUB</span><h3>Suma a tu directiva</h3><p>Cada miembro entra con su propia cuenta, sin claves compartidas. Cuando cambie la directiva, traspasa el mando y nada se pierde.</p></div>`:''}
     ${c.estado==='aprobado'?htmlAvisosCentro(c):''}
+    ${c.estado==='aprobado'?htmlEstadisticasCentro(c):''}
     <h3 class="centro-seccion">Lo que viene</h3>
     <ul class="centro-lista">${proximas.map(([t,d])=>`<li class="centro-item"><span class="centro-miembro-t"><b>${t}</b><span>${d}</span></span><span class="centro-pill centro-pill-gris">Pronto</span></li>`).join('')}</ul>
     ${c.estado==='aprobado'?`<h3 class="centro-seccion">Directiva</h3>
@@ -162,6 +163,7 @@ async function renderCentro(){
     ${presidencia?'<button type="button" class="centro-link" data-accion="abrirTraspasoCentro">Traspasar el mando</button>':'<button type="button" class="centro-link centro-link-gris" data-accion="salirDeCentro">Salir de la directiva</button>'}`:''}`;
   if(c.estado==='aprobado'&&!Array.isArray(dir))cargarDirectivaCentro(c.id);
   if(c.estado==='aprobado'&&!Array.isArray(centroAvisos[c.id]))cargarAvisosCentro(c.id);
+  if(c.estado==='aprobado')pedirEstadisticasCentro(c);
 }
 async function cargarDirectivaCentro(id){
   try{
@@ -312,6 +314,80 @@ async function responderTraspasoCentro(acepto){
   await cargarCentros();
   if(acepto&&centrosPropios().some(c=>c.id===t.id))cambiarACentro(t.id);
   else if(typeof renderPerfil==='function')renderPerfil();
+}
+
+// ── Choques de evaluaciones y ramos críticos (fase 3) ──
+// Solo agregados que arma el servidor: base de 30 cuentas o más y cada fila
+// con 5 (choques) o 30 (ramos) personas. Cuántos, nunca quiénes.
+let centroEstadisticas={};
+let centroCarreraVista={};
+function claveEstadisticasCentro(c){return c.id+'|'+(centroCarreraVista[c.id]||'');}
+function pedirEstadisticasCentro(c){
+  const k=claveEstadisticasCentro(c);
+  if(centroEstadisticas[k])return;
+  centroEstadisticas[k]={cargando:true};
+  const carrera=centroCarreraVista[c.id]||null;
+  const pedir=async nombre=>{
+    try{const {data,error}=await supabaseClient.rpc(nombre,{p_centro:c.id,p_carrera:carrera});return error||!data||typeof data!=='object'?{error:true}:data;}
+    catch(e){return {error:true};}
+  };
+  Promise.all([pedir('centro_choques'),pedir('centro_ramos_criticos')]).then(([choques,criticos])=>{
+    centroEstadisticas[k]={choques,criticos};
+    if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
+  });
+}
+function verCarreraCentro(clave){
+  const c=centroActivo();if(!c)return;
+  centroCarreraVista[c.id]=clave||'';
+  renderCentro();
+}
+function decimalCentro(n){return Number(n).toFixed(1).replace('.',',');}
+function fechaCortaCentro(iso,opciones){
+  const d=new Date(String(iso).slice(0,10)+'T12:00:00');
+  if(isNaN(d))return '';
+  const dia=d.getDate()+' '+d.toLocaleDateString('es-CL',{month:'short'}).replace('.','');
+  return opciones==='sin-dia'?dia:d.toLocaleDateString('es-CL',{weekday:'short'}).replace('.','')+' '+dia;
+}
+function htmlEstadisticasCentro(c){
+  const carreras=c.carreras||[];
+  const sel=centroCarreraVista[c.id]||'';
+  const chips=carreras.length>1?`<div class="centro-chips" role="group" aria-label="Ver por carrera">${[['','Todas'],...carreras.map(k=>[k,nombreCarreraCentro(k)])].map(([k,t])=>
+    `<button type="button" class="centro-chip" aria-pressed="${k===sel}" data-accion="verCarreraCentro" data-args='${esc(JSON.stringify([k]))}'>${esc(t)}</button>`).join('')}</div>`:'';
+  const est=centroEstadisticas[claveEstadisticasCentro(c)];
+  const cargando='<p class="centro-ayuda">Calculando…</p>';
+  const poco='<p class="centro-ayuda">Todavía no hay suficientes cuentas de la carrera para mostrarlo sin exponer a nadie. Aparece cuando haya 30 o más.</p>';
+  const fallo='<p class="centro-ayuda">No pudimos calcularlo ahora. Vuelve a abrir la pestaña en un rato.</p>';
+  let choques=cargando,criticos=cargando;
+  if(est&&!est.cargando){
+    const ch=est.choques,cr=est.criticos;
+    if(ch.error)choques=fallo;else if(!ch.suficiente)choques=poco;else{
+      const dias=Array.isArray(ch.dias)?ch.dias:[],semanas=Array.isArray(ch.semanas)?ch.semanas:[];
+      choques=dias.length||semanas.length?`<ul class="centro-lista centro-lista-stats">${dias.map(d=>`<li class="centro-item centro-stat">
+          <span class="centro-stat-fecha num">${esc(fechaCortaCentro(d.fecha))}</span>
+          <span class="centro-miembro-t"><b class="num">${d.personas} con 2 o más evaluaciones</b>${(d.pares||[]).map(p=>`<span class="num">${esc(p.nombre_a||p.a)} + ${esc(p.nombre_b||p.b)} · ${p.personas}</span>`).join('')}</span></li>`).join('')}
+        ${semanas.map(w=>`<li class="centro-item centro-stat"><span class="centro-stat-fecha num">Sem. ${esc(fechaCortaCentro(w.semana,'sin-dia'))}</span>
+          <span class="centro-miembro-t"><b class="num">${w.personas} con 3 o más evaluaciones esa semana</b></span></li>`).join('')}</ul>`
+        :'<p class="centro-ayuda">No vemos choques en los próximos 60 días.</p>';
+    }
+    if(cr.error)criticos=fallo;else if(!cr.suficiente)criticos=poco;else{
+      const ramos=Array.isArray(cr.ramos)?cr.ramos:[];
+      criticos=ramos.length?`<ul class="centro-lista centro-lista-stats">${ramos.map(r=>{
+          const bajo=Math.max(0,Math.min(100,Number(r.bajo)||0)),borde=Math.max(0,Math.min(100-bajo,Number(r.borde)||0));
+          return `<li class="centro-item centro-critico"><span class="centro-miembro-t"><b>${esc(r.nombre||r.sigla)}</b>
+            <span class="num">${bajo}% bajo 4,0 · ${borde}% al borde · promedio ${esc(decimalCentro(r.promedio))} · ~${r.personas} personas</span>
+            <span class="centro-barra" role="img" aria-label="${bajo}% bajo 4,0 y ${borde}% al borde"><span class="centro-barra-bajo" style="width:${bajo}%"></span><span class="centro-barra-borde" style="width:${borde}%"></span></span></span></li>`;
+        }).join('')}</ul>`
+        :'<p class="centro-ayuda">Ningún ramo tiene todavía 30 personas de la carrera con notas.</p>';
+    }
+  }
+  return `<h3 class="centro-seccion">Choques de evaluaciones</h3>
+    ${chips}
+    <p class="centro-ayuda">Próximos 60 días, según las fechas que cada estudiante tiene en su app.</p>
+    ${choques}
+    <h3 class="centro-seccion">Ramos críticos</h3>
+    <p class="centro-ayuda">Dónde a tu carrera le está costando más. Sirve para decidir dónde poner una ayudantía.</p>
+    ${criticos}
+    <p class="centro-ayuda centro-nota">Ves cuántos, nunca quiénes. Se actualiza cada 6 horas.</p>`;
 }
 
 // ── Avisos a tu carrera (fase 2) ──
