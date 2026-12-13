@@ -1,0 +1,282 @@
+-- CUENTA DE CENTRO DE ALUMNOS (fase 1). Pedido de Lucas del 2026-12-13.
+-- Diseño: https://claude.ai/artifact/KjRXxUjCfshKKnZuGDqK6w
+--
+-- Un centro de alumnos (CA) postula como un profesor particular y el equipo lo
+-- aprueba uno a uno. La cuenta es del CENTRO, no de una persona: sus miembros
+-- entran con su propia cuenta de GradeHub y la presidencia puede traspasar el
+-- mando a otra cuenta, que tiene que aceptarlo. Esta fase no publica nada:
+-- solo postulación, revisión, miembros y traspaso.
+--
+-- Aditivo y reaplicable. No toca user_ramos ni gradehub_v1. Toda tabla con
+-- user_id lleva FK a auth.users ON DELETE CASCADE y RLS. El navegador nunca
+-- escribe estado, roles ni revisión: todo pasa por funciones.
+--
+-- Revisar a mano (SQL Editor):
+--   select * from admin.centros_pendientes();
+--   select admin.revisar_centro('<centro_id>', 'aprobado');  -- o rechazado, suspendido
+
+begin;
+
+create table if not exists public.centros (
+  id               uuid primary key default gen_random_uuid(),
+  nombre           text not null check (char_length(btrim(nombre)) between 3 and 80),
+  tenant           text not null check (tenant ~ '^[a-z]{2,12}$'),
+  carreras         text[] not null check (cardinality(carreras) between 1 and 12),
+  correo_contacto  text check (correo_contacto is null or (correo_contacto ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' and char_length(correo_contacto) <= 120)),
+  instagram        text check (instagram is null or instagram ~ '^[A-Za-z0-9._]{1,30}$'),
+  estado           text not null default 'pendiente'
+                   check (estado in ('pendiente', 'aprobado', 'rechazado', 'suspendido')),
+  solicitado_por   uuid references auth.users(id) on delete set null,
+  solicitado_at    timestamptz not null default now(),
+  revisado_at      timestamptz,
+  created_at       timestamptz not null default now(),
+  constraint centros_revision_coherente check (
+    (estado = 'pendiente' and revisado_at is null)
+    or (estado <> 'pendiente' and revisado_at is not null)
+  )
+);
+-- Las carreras son claves de data.js (p. ej. 'ING-PC').
+create or replace function public.centro_carreras_validas(p text[])
+returns boolean language sql immutable set search_path = '' as $$
+  select p is not null and cardinality(p) between 1 and 12 and not exists (
+    select 1 from unnest(p) c where c !~ '^[A-Za-z0-9_-]{2,80}$');
+$$;
+alter table public.centros drop constraint if exists centros_carreras_validas;
+alter table public.centros add constraint centros_carreras_validas
+  check (public.centro_carreras_validas(carreras));
+
+alter table public.centros enable row level security;
+revoke all on public.centros from public, anon, authenticated;
+
+create table if not exists public.centro_miembros (
+  centro_id   uuid not null references public.centros(id) on delete cascade,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  rol         text not null check (rol in ('presidencia', 'directiva')),
+  desde       timestamptz not null default now(),
+  primary key (centro_id, user_id)
+);
+-- Una sola presidencia por centro.
+create unique index if not exists centro_miembros_una_presidencia
+  on public.centro_miembros (centro_id) where rol = 'presidencia';
+create index if not exists centro_miembros_user on public.centro_miembros (user_id);
+alter table public.centro_miembros enable row level security;
+revoke all on public.centro_miembros from public, anon, authenticated;
+
+-- Invitación a la directiva: un código de un solo uso que la presidencia
+-- comparte por fuera (WhatsApp). Sin correo ni búsqueda de personas.
+create table if not exists public.centro_invitaciones (
+  codigo      text primary key check (codigo ~ '^[A-Z0-9]{10}$'),
+  centro_id   uuid not null references public.centros(id) on delete cascade,
+  creada_por  uuid not null references auth.users(id) on delete cascade,
+  expira_at   timestamptz not null default now() + interval '7 days',
+  usada_por   uuid references auth.users(id) on delete set null,
+  usada_at    timestamptz
+);
+alter table public.centro_invitaciones enable row level security;
+revoke all on public.centro_invitaciones from public, anon, authenticated;
+
+-- Traspaso de la presidencia: queda pendiente hasta que la otra cuenta acepta.
+create table if not exists public.centro_traspasos (
+  id              uuid primary key default gen_random_uuid(),
+  centro_id       uuid not null references public.centros(id) on delete cascade,
+  de_user         uuid not null references auth.users(id) on delete cascade,
+  a_user          uuid not null references auth.users(id) on delete cascade,
+  sacar_directiva boolean not null default false,
+  estado          text not null default 'pendiente' check (estado in ('pendiente', 'aceptado', 'cancelado')),
+  created_at      timestamptz not null default now(),
+  resuelto_at     timestamptz
+);
+create unique index if not exists centro_traspasos_uno_pendiente
+  on public.centro_traspasos (centro_id) where estado = 'pendiente';
+alter table public.centro_traspasos enable row level security;
+revoke all on public.centro_traspasos from public, anon, authenticated;
+
+-- ── Funciones para la app (corren como quien llama; validan con auth.uid()) ──
+
+create or replace function public.centro_rol(p_centro uuid)
+returns text language sql stable security definer set search_path = public as $$
+  select rol from public.centro_miembros where centro_id = p_centro and user_id = auth.uid();
+$$;
+revoke all on function public.centro_rol(uuid) from public, anon;
+grant execute on function public.centro_rol(uuid) to authenticated;
+
+-- Postular: crea el centro pendiente y deja a quien postula como presidencia.
+create or replace function public.postular_centro(p_nombre text, p_tenant text, p_carreras text[],
+  p_correo text, p_instagram text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare yo uuid := auth.uid(); nuevo uuid;
+begin
+  if yo is null then raise exception 'sin sesión'; end if;
+  -- Una postulación abierta por persona, para frenar el spam.
+  if exists (select 1 from public.centros c join public.centro_miembros m on m.centro_id = c.id
+             where m.user_id = yo and c.estado = 'pendiente') then
+    raise exception 'ya tienes una postulación en revisión';
+  end if;
+  insert into public.centros (nombre, tenant, carreras, correo_contacto, instagram, solicitado_por)
+  values (btrim(p_nombre), p_tenant, p_carreras, nullif(btrim(p_correo), ''),
+          nullif(ltrim(btrim(p_instagram), '@'), ''), yo)
+  returning id into nuevo;
+  insert into public.centro_miembros (centro_id, user_id, rol) values (nuevo, yo, 'presidencia');
+  return jsonb_build_object('id', nuevo, 'estado', 'pendiente');
+end; $$;
+revoke all on function public.postular_centro(text, text, text[], text, text) from public, anon;
+grant execute on function public.postular_centro(text, text, text[], text, text) to authenticated;
+
+-- Los centros de quien llama, con su rol y lo que tiene pendiente.
+create or replace function public.mis_centros()
+returns table (id uuid, nombre text, tenant text, carreras text[], estado text, rol text,
+  miembros integer, traspaso_para_mi uuid)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.nombre, c.tenant, c.carreras, c.estado, m.rol,
+         (select count(*)::integer from public.centro_miembros x where x.centro_id = c.id),
+         (select t.id from public.centro_traspasos t
+           where t.centro_id = c.id and t.estado = 'pendiente' and t.a_user = auth.uid())
+    from public.centros c join public.centro_miembros m on m.centro_id = c.id
+   where m.user_id = auth.uid()
+  union all
+  -- Quien recibe un traspaso pero aún no es miembro también lo ve.
+  select c.id, c.nombre, c.tenant, c.carreras, c.estado, null,
+         (select count(*)::integer from public.centro_miembros x where x.centro_id = c.id), t.id
+    from public.centro_traspasos t join public.centros c on c.id = t.centro_id
+   where t.a_user = auth.uid() and t.estado = 'pendiente'
+     and not exists (select 1 from public.centro_miembros m where m.centro_id = c.id and m.user_id = auth.uid());
+$$;
+revoke all on function public.mis_centros() from public, anon;
+grant execute on function public.mis_centros() to authenticated;
+
+-- Directiva visible solo para sus miembros: nombre público de GradeHub, no correo.
+create or replace function public.centro_directiva(p_centro uuid)
+returns table (user_id uuid, rol text, desde timestamptz, es_yo boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  return query select m.user_id, m.rol, m.desde, m.user_id = auth.uid()
+    from public.centro_miembros m where m.centro_id = p_centro order by m.rol desc, m.desde;
+end; $$;
+revoke all on function public.centro_directiva(uuid) from public, anon;
+grant execute on function public.centro_directiva(uuid) to authenticated;
+
+create or replace function public.centro_invitar(p_centro uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare cod text; c public.centros%rowtype;
+begin
+  if public.centro_rol(p_centro) is distinct from 'presidencia' then raise exception 'solo la presidencia invita'; end if;
+  select * into c from public.centros where id = p_centro;
+  if c.estado <> 'aprobado' then raise exception 'el centro todavía no está aprobado'; end if;
+  if (select count(*) from public.centro_miembros where centro_id = p_centro) >= 15 then
+    raise exception 'la directiva tiene el máximo de 15 personas';
+  end if;
+  cod := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 10));
+  insert into public.centro_invitaciones (codigo, centro_id, creada_por) values (cod, p_centro, auth.uid());
+  return cod;
+end; $$;
+revoke all on function public.centro_invitar(uuid) from public, anon;
+grant execute on function public.centro_invitar(uuid) to authenticated;
+
+create or replace function public.centro_unirme(p_codigo text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare i public.centro_invitaciones%rowtype;
+begin
+  if auth.uid() is null then raise exception 'sin sesión'; end if;
+  select * into i from public.centro_invitaciones where codigo = upper(btrim(p_codigo)) for update;
+  if not found or i.usada_at is not null or i.expira_at < now() then
+    raise exception 'la invitación no existe o ya venció';
+  end if;
+  insert into public.centro_miembros (centro_id, user_id, rol) values (i.centro_id, auth.uid(), 'directiva')
+  on conflict (centro_id, user_id) do nothing;
+  update public.centro_invitaciones set usada_por = auth.uid(), usada_at = now() where codigo = i.codigo;
+  return jsonb_build_object('centro', i.centro_id);
+end; $$;
+revoke all on function public.centro_unirme(text) from public, anon;
+grant execute on function public.centro_unirme(text) to authenticated;
+
+-- Salir o sacar a alguien. La presidencia no sale: traspasa.
+create or replace function public.centro_quitar_miembro(p_centro uuid, p_user uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare mi_rol text := public.centro_rol(p_centro);
+begin
+  if p_user = auth.uid() then
+    if mi_rol = 'presidencia' then raise exception 'traspasa el mando antes de salir'; end if;
+  elsif mi_rol is distinct from 'presidencia' then
+    raise exception 'solo la presidencia saca a alguien';
+  end if;
+  delete from public.centro_miembros where centro_id = p_centro and user_id = p_user and rol <> 'presidencia';
+end; $$;
+revoke all on function public.centro_quitar_miembro(uuid, uuid) from public, anon;
+grant execute on function public.centro_quitar_miembro(uuid, uuid) to authenticated;
+
+-- Traspasar el mando a un miembro de la directiva (lo elige de la lista).
+create or replace function public.centro_traspasar(p_centro uuid, p_a uuid, p_sacar_directiva boolean)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare nuevo uuid;
+begin
+  if public.centro_rol(p_centro) is distinct from 'presidencia' then raise exception 'solo la presidencia traspasa'; end if;
+  if p_a = auth.uid() then raise exception 'elige a otra persona'; end if;
+  if not exists (select 1 from public.centro_miembros where centro_id = p_centro and user_id = p_a) then
+    raise exception 'primero invítala a la directiva';
+  end if;
+  update public.centro_traspasos set estado = 'cancelado', resuelto_at = now()
+   where centro_id = p_centro and estado = 'pendiente';
+  insert into public.centro_traspasos (centro_id, de_user, a_user, sacar_directiva)
+  values (p_centro, auth.uid(), p_a, coalesce(p_sacar_directiva, false)) returning id into nuevo;
+  return nuevo;
+end; $$;
+revoke all on function public.centro_traspasar(uuid, uuid, boolean) from public, anon;
+grant execute on function public.centro_traspasar(uuid, uuid, boolean) to authenticated;
+
+create or replace function public.centro_aceptar_traspaso(p_traspaso uuid, p_acepto boolean)
+returns text language plpgsql security definer set search_path = public as $$
+declare t public.centro_traspasos%rowtype;
+begin
+  select * into t from public.centro_traspasos where id = p_traspaso for update;
+  if not found or t.estado <> 'pendiente' or t.a_user is distinct from auth.uid() then
+    raise exception 'no hay un traspaso pendiente para ti';
+  end if;
+  if not p_acepto then
+    update public.centro_traspasos set estado = 'cancelado', resuelto_at = now() where id = t.id;
+    return 'rechazado';
+  end if;
+  -- Primero baja la presidencia anterior (índice único), después sube la nueva.
+  if t.sacar_directiva then
+    delete from public.centro_miembros where centro_id = t.centro_id and user_id <> t.a_user;
+  else
+    update public.centro_miembros set rol = 'directiva' where centro_id = t.centro_id and rol = 'presidencia';
+  end if;
+  insert into public.centro_miembros (centro_id, user_id, rol) values (t.centro_id, t.a_user, 'presidencia')
+  on conflict (centro_id, user_id) do update set rol = 'presidencia', desde = now();
+  update public.centro_traspasos set estado = 'aceptado', resuelto_at = now() where id = t.id;
+  return 'aceptado';
+end; $$;
+revoke all on function public.centro_aceptar_traspaso(uuid, boolean) from public, anon;
+grant execute on function public.centro_aceptar_traspaso(uuid, boolean) to authenticated;
+
+-- ── Admin (SQL Editor; sin grants al navegador) ──
+create or replace function admin.centros_pendientes()
+returns table (id uuid, nombre text, tenant text, carreras text[], correo_contacto text,
+  instagram text, postulo text, solicitado_at timestamptz)
+language sql stable set search_path = public, admin as $$
+  select c.id, c.nombre, c.tenant, c.carreras, c.correo_contacto, c.instagram, u.email, c.solicitado_at
+    from public.centros c left join auth.users u on u.id = c.solicitado_por
+   where c.estado = 'pendiente' order by c.solicitado_at;
+$$;
+revoke all on function admin.centros_pendientes() from public, anon, authenticated;
+
+create or replace function admin.revisar_centro(p_centro uuid, p_decision text)
+returns text language plpgsql set search_path = public, admin as $$
+declare actual text;
+begin
+  if p_decision not in ('aprobado', 'rechazado', 'suspendido') then
+    raise exception 'la decisión tiene que ser aprobado, rechazado o suspendido';
+  end if;
+  select estado into actual from public.centros where id = p_centro for update;
+  if actual is null then raise exception 'no existe el centro %', p_centro; end if;
+  if actual = p_decision then return 'sin cambios: ya estaba ' || actual; end if;
+  if p_decision = 'suspendido' and actual <> 'aprobado' then
+    raise exception 'solo se suspende un centro aprobado (está %)', actual;
+  end if;
+  update public.centros set estado = p_decision, revisado_at = now() where id = p_centro;
+  return actual || ' → ' || p_decision;
+end; $$;
+revoke all on function admin.revisar_centro(uuid, text) from public, anon, authenticated;
+
+commit;
