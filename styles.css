@@ -8308,7 +8308,27 @@ html.landing,html.landing body{overflow:hidden}
  #landing .lp-zd>h2{margin-left:auto}
  #landing .lp-busca.lp-zd>div:first-child{order:2}
  #landing .lp-zd>h2::after,#landing .lp-zd>div>h2::after{margin-left:auto}
+ /* Con título a la derecha, algo ocupa la izquierda (Lucas 13-12): como en amigos. */
+ #landing .lp-zfila{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;margin-bottom:24px}
+ #landing .lp-zfila h2,#landing .lp-zfila .lp-lead{text-align:right;margin-left:auto}
+ #landing .lp-zfila .lp-stats-cab{max-width:none}
 }
+#landing .lp-zlado{display:none}
+@media (min-width:900px){#landing .lp-zlado{display:flex;flex-direction:column;gap:10px;padding:18px 20px}}
+#landing .lp-zlado small{font-size:12px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--lp-ink3)}
+#landing .lp-zhoy div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;padding-top:8px;border-top:1px solid var(--lp-line)}
+#landing .lp-zhoy span{font-size:14px;color:var(--lp-ink2)}
+#landing .lp-zhoy b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#landing .lp-zhoy em{grid-column:1/-1;font-style:normal;font-size:12px;font-weight:750;color:var(--lp-ok)}
+#landing .lp-zhoy em.lp-zexige{color:var(--lp-bad)}
+#landing .lp-zexcel{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#landing .lp-zfx{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--lp-line);background:var(--lp-glass2);font-size:13px;overflow:hidden}
+#landing .lp-zfx i{font-style:italic;color:var(--lp-ink3)}
+#landing .lp-zfx code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lp-ink)}
+#landing .lp-zcel{display:flex;gap:10px;align-items:center;font-size:15px}
+#landing .lp-zcel span{padding:4px 8px;border-radius:6px;background:var(--lp-line);color:var(--lp-ink2);font-size:12px}
+#landing .lp-zcel b{padding:6px 12px;border:2px solid var(--lp-bad);border-radius:4px;color:var(--lp-bad)}
+#landing .lp-zexcel small{font-family:var(--font-ui,-apple-system,sans-serif);text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
 
 /* Volumen del sobre: abombado con las láminas dentro, arrugas del aluminio,
    el contorno de las láminas marcado y un reflejo que sigue al cursor. */
