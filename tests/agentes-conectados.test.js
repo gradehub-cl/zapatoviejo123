@@ -34,11 +34,11 @@ const html=panel('agentes');
 contexto.enAppNativa=()=>true;
 const htmlApp=panel('agentes');
 chk('la pantalla solo ofrece vincular por URL, sin comandos ni código temporal',
-  /onclick="crearUrlAgente\(\)"/.test(html)&&
+  /data-accion="crearUrlAgente"/.test(html)&&
   !/agent-alt|s-agent-code|crearCodigoAgente|ChatGPT|Claude|Gemini|Codex|Generar código|corre comandos/.test(html));
-const iPrompt=html.indexOf('onclick="copiarPromptConectorAgente()"');
+const iPrompt=html.indexOf('data-accion="copiarPromptConectorAgente"');
 const iNombre=html.indexOf('id="s-agent-url-nombre"');
-const iCrear=html.indexOf('onclick="crearUrlAgente()"');
+const iCrear=html.indexOf('data-accion="crearUrlAgente"');
 chk('primero entrega un mensaje y después pide nombre y crea la URL',
   iPrompt>-1&&iPrompt<iNombre&&iNombre<iCrear);
 chk('el mensaje le pide al agente explicar dónde va el conector',
@@ -48,10 +48,10 @@ chk('advierte que la URL no se manda por el chat',
 chk('el botón copia el mismo mensaje que se muestra',
   /async function copiarPromptConectorAgente\(\)[\s\S]*?s-agent-prompt-text[\s\S]*?navigator\.clipboard\.writeText\(texto\)/.test(app));
 chk('quedan la lista revocable y las propuestas pendientes',
-  /id="s-agent-list"/.test(html)&&/cargarAgentesConectados\(\)/.test(html)&&/cargarPropuestasPautaAgente/.test(html));
+  /id="s-agent-list"/.test(html)&&/data-accion="cargarAgentesConectados"/.test(html)&&/cargarPropuestasPautaAgente/.test(html));
 const sinSesion=vm.runInNewContext('(function(section){'+app.slice(inicio,fin)+'})',{currentUser:null})('agentes');
 chk('sin sesión no ofrece crear una URL y explica cómo entrar',
-  /Necesitas iniciar sesión/.test(sinSesion)&&!/onclick="crearUrlAgente/.test(sinSesion));
+  /Necesitas iniciar sesión/.test(sinSesion)&&!/data-accion="crearUrlAgente"/.test(sinSesion));
 
 console.log('\n=== La persona ve y controla quién puede entrar ===');
 chk('la lista sale de listar_agentes',llamaRpc('listar_agentes'));
@@ -103,7 +103,7 @@ chk('los tres están en un solo desplegable, con un botón para copiar',
   /id="s-agent-prompt-pick"/.test(html)&&
   Object.values(P).filter(p=>!p.soloApp).every(p=>html.includes(p.titulo))&&
   (html.match(/<option value="(repaso|proxima|plan)"/g)||[]).length===3&&
-  (html.match(/onclick="copiarPromptAgente\(\)"/g)||[]).length===1);
+  (html.match(/data-accion="copiarPromptAgente"/g)||[]).length===1);
 chk('en iOS aparecen las propuestas como una acción que la persona decide aplicar',
   htmlApp.includes('preparar propuestas de ramos, ponderaciones, notas y fechas')&&
   htmlApp.includes('Tú revisas y eliges qué propuestas aplicar')&&!htmlApp.includes('agregar un ramo'));

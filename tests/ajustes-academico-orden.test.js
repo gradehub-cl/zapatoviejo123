@@ -13,6 +13,6 @@ const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail
 chk('el panel existe', ini > 0 && fin > ini);
 chk('Universidad, Carrera y Semestre de carrera, en ese orden', pos('Universidad') < pos('s-carrera-grid') && pos('s-carrera-grid') < pos('Semestre de carrera'));
 chk('Guardar cambios va después de lo que guarda', pos('Semestre de carrera') < pos('${guardarBtn()}'));
-chk('Semestres que ya cursaste va al final, después de guardar', pos('${guardarBtn()}') < pos('Semestres que ya cursaste') && pos('Semestres que ya cursaste') < pos('openSemestreAnteriorModal'));
+chk('Semestres que ya cursaste va al final, después de guardar', pos('${guardarBtn()}') < pos('Semestres que ya cursaste') && pos('Semestres que ya cursaste') < pos('abrirSemestreAnteriorDesdeAjustes'));
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail ? 1 : 0);

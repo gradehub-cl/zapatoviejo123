@@ -37,7 +37,7 @@ assert.match(profesor.get('settings-nav-list').innerHTML,/«correo», «fondo» 
 profesor.open('academico');
 assert.doesNotMatch(profesor.html(),/id="s-tenant-grid"|id="s-sem-grid"/);
 profesor.open('datos');
-assert.match(profesor.html(),/onclick="confirmarEliminarCuenta\(\)"/);
+assert.match(profesor.html(),/data-accion="confirmarEliminarCuenta"/);
 assert.doesNotMatch(profesor.html(),/settings-compartidos|Tus notas no se tocan/);
 profesor.open('perfil');
 assert.doesNotMatch(profesor.html(),/saludo de inicio/);

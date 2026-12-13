@@ -51,6 +51,6 @@ chk('index.html no carga gtag.js con un <script src> fijo',!/<script[^>]*src="ht
 chk('en la web GA carga al abrir; en la app no',/if \(!\(window\.Capacitor && Capacitor\.isNativePlatform && Capacitor\.isNativePlatform\(\)\)\) cargarGoogleAnalytics\(\);/.test(html));
 const ajustes=leer('src/app/ajustes.js');
 const i=ajustes.indexOf('id="s-analitica"');
-chk('Ajustes tiene el interruptor de estadísticas',i>0&&/cambiarAnaliticaApp\(this\.checked\)/.test(ajustes.slice(i,i+300)));
+chk('Ajustes tiene el interruptor de estadísticas',i>0&&/data-al-cambiar="cambiarAnaliticaApp" data-args="\[&quot;\$marcado&quot;\]"/.test(ajustes.slice(i,i+300)));
 chk('y solo aparece en la app',/enAppNativa\(\)&&typeof cambiarAnaliticaApp==='function'\?`<div class="settings-pautas">\s*<label class="toggle-row" for="s-analitica">/.test(ajustes));
 console.log(`\nPASS: ${ok}   FAIL: 0`);
