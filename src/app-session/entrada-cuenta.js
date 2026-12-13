@@ -58,6 +58,15 @@ async function afterLogin(){
   if(typeof propuestasAjustesAgente!=='undefined')propuestasAjustesAgente=[];
   if(typeof renderPropuestasPautaHome==='function')renderPropuestasPautaHome();
   if(uid)restaurarCacheApartada(uid);
+  // La caché de OTRA cuenta (una sesión que venció sin cerrarse, o alguien que
+  // entra con otra cuenta en este navegador) puede tener notas anotadas sin
+  // red que nunca subieron. Más abajo la nube de esta cuenta pisa el disco: sin
+  // apartarla se perdían para siempre. Se aparta como al registrarse o entrar
+  // con Apple, y vuelve cuando esa cuenta entre de nuevo (restaurarCacheApartada).
+  const ownerPrevio=getCacheOwner();
+  if(uid&&ownerPrevio&&ownerPrevio!==uid&&(S.ramos?.length||S.historial?.length||S.onboardingDone||S.userName)){
+    try{apartarCacheLocal(ownerPrevio);}catch(e){console.warn('apartarCacheLocal:',e);}
+  }
   // El aviso de Inicio se pide ya, con la universidad de la copia local, para
   // que llegue junto con las notas. Si la nube trae otra, Inicio lo vuelve a pedir.
   if(uid&&getCacheOwner()===uid&&S&&S.tenant&&typeof cargarAnunciosRecomendacion==='function')
