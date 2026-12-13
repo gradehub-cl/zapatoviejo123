@@ -8410,29 +8410,29 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-rcierre .lp-rnota{margin-bottom:8px}
 
 /* B · Notificaciones que llegan a un teléfono */
-#landing .lp-rnotif{display:grid;gap:clamp(24px,5vw,56px);align-items:center}
-@media (min-width:900px){#landing .lp-rnotif{grid-template-columns:1fr 1fr}}
+/* B · las calificaciones caen (Lucas 13-12): fichas doradas sólidas, sin degradado */
+#landing .lp-fichas{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:10px;max-width:520px;min-height:150px;margin:28px auto 0;align-content:flex-start}
+#landing .lp-moneda{position:relative;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:2px;padding:0;border:0;font:inherit;font-size:17px;font-weight:850;color:#3b2a00;background:#f5c542;box-shadow:inset 0 -5px 0 rgba(0,0,0,.14),inset 0 4px 0 rgba(255,255,255,.45),0 10px 18px -10px rgba(120,80,0,.6);opacity:0;transform:translateY(-260px)}
+#landing .lp-moneda svg{width:18px;height:18px;fill:#3b2a00}
+#landing .lp-cae .lp-moneda{animation:lp-cae 700ms var(--ease-out) forwards;animation-delay:calc(var(--i)*110ms)}
+@keyframes lp-cae{0%{transform:translateY(-260px) rotate(-30deg);opacity:0}55%{opacity:1}80%{transform:translateY(5px) rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
+#landing .lp-moneda-txt{cursor:pointer;outline:3px solid transparent;outline-offset:3px;transition:outline-color var(--motion-fast) var(--ease-standard)}
+#landing .lp-moneda-txt::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:var(--lp-teal);border:2px solid var(--lp-bg)}
+#landing .lp-moneda-txt:focus-visible,#landing .lp-moneda-txt[aria-expanded=true]{outline-color:var(--lp-teal)}
+@media (hover:hover){#landing .lp-moneda-txt:hover{outline-color:var(--lp-teal)}}
+#landing #lp-s-resenas .lp-rgrande{justify-content:center;flex-direction:column;align-items:center;gap:6px;margin:22px 0 0}
+#landing .lp-globo{max-width:460px;min-height:104px;margin:18px auto 0;padding:16px 18px;text-align:left;display:flex;flex-direction:column;gap:4px}
+#landing .lp-globo p{margin:0;color:var(--lp-ink2)}
+#landing .lp-globo b{font-size:16px;line-height:1.4}
+#landing .lp-globo small{color:var(--lp-ink3);font-size:13px}
+@media (max-width:599px){#landing .lp-moneda{width:54px;height:54px;font-size:15px}#landing .lp-moneda svg{width:15px;height:15px}#landing .lp-fichas{gap:8px;min-height:126px}}
 #landing .lp-rgrande{display:flex;align-items:baseline;gap:14px;margin:14px 0 6px}
 #landing .lp-rgrande b{font-size:clamp(64px,10vw,104px);font-weight:850;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
 #landing .lp-rgrande .lp-estrellas{font-size:28px}
-#landing .lp-tel{position:relative;justify-self:center;width:min(340px,100%);aspect-ratio:9/16;border-radius:44px;padding:56px 14px 14px;overflow:hidden;background:color-mix(in srgb,var(--lp-teal) 45%,#14203a);border:6px solid #111;box-shadow:0 40px 80px -40px rgba(0,0,0,.5)}
-#landing .lp-tel-hora{position:absolute;top:70px;left:0;right:0;text-align:center;color:#fff;font-size:64px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#landing .lp-tel-fecha{position:absolute;top:52px;left:0;right:0;text-align:center;color:rgba(255,255,255,.85);font-size:15px;font-weight:600}
-#landing .lp-pila{position:absolute;left:12px;right:12px;bottom:18px;display:flex;flex-direction:column-reverse;gap:8px}
-#landing .lp-notif{display:grid;grid-template-columns:36px 1fr;gap:4px 10px;padding:12px;border-radius:20px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#111;animation:lp-notif-in 600ms var(--ease-out) both;transform-origin:50% 100%}
-#landing .lp-notif:nth-child(n+2){opacity:.92}
-#landing .lp-notif i{grid-row:1/4;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--lp-teal);color:#fff}
-#landing .lp-notif i svg{width:20px;height:20px;fill:#fff}
-#landing .lp-notif header{display:flex;justify-content:space-between;font-size:12px;color:#555}
-#landing .lp-notif header .lp-estrellas{font-size:11px}
-#landing .lp-notif b{font-size:14px}
-#landing .lp-notif p{margin:0;font-size:13.5px;line-height:1.35;color:#222;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-@keyframes lp-notif-in{from{opacity:0;transform:translateY(-40px) scale(.96)}}
 
-@media (prefers-reduced-motion:reduce){#landing .lp-cinta-r,#landing .lp-notif{animation:none}}
+@media (prefers-reduced-motion:reduce){#landing .lp-cinta-r,#landing .lp-cae .lp-moneda{animation:none}#landing .lp-moneda{opacity:1;transform:none}}
 #landing .lp-rcierre .lp-cierre{max-width:720px;margin:0 auto;-webkit-backdrop-filter:blur(7px) saturate(160%);backdrop-filter:blur(7px) saturate(160%)}
 #landing .lp-cintas .lp-res{background:color-mix(in srgb,var(--lp-panel,#fff) 92%,transparent)}
-#landing .lp-tel-hora{font-size:56px;top:72px}
 #landing .lp-rnota{flex-wrap:wrap;justify-content:center;row-gap:2px}
 @media (max-width:699px){#landing .lp-rcierre{display:flex;flex-direction:column}
  #landing .lp-cintas{position:relative;top:auto;bottom:auto;left:auto;order:-1;width:100vw;margin:0 0 18px calc(50% - 50vw);gap:12px;z-index:0}

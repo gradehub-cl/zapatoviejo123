@@ -386,19 +386,12 @@
   <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
        también el --lp-pct de «Entrado» (ingresos ÷ gastos). -->
 <!-- B · Notificaciones -->
-  <section class="lp-band lp-sube" id="lp-s-resenas">
-   <div class="lp-rnotif">
-    <div>
-     <h2>Lo que dicen en el App Store</h2>
-     <p class="lp-lead">Reseñas reales, tal cual las escribieron.</p>
-     <div class="lp-rgrande"><b id="lp-rnum">5,0</b><span class="lp-estrellas" data-n="5"></span></div>
-     <p class="lp-nota" id="lp-rcount">11 calificaciones en el App Store de Chile</p>
-    </div>
-    <div class="lp-tel" aria-label="Reseñas del App Store llegando como notificaciones">
-     <div class="lp-tel-fecha" id="lp-tel-fecha"></div><div class="lp-tel-hora" id="lp-tel-hora"></div>
-     <div class="lp-pila" id="lp-pila" aria-live="off"></div>
-    </div>
-   </div>
+  <section class="lp-band lp-sube lp-centro" id="lp-s-resenas">
+   <h2 id="lp-rtit">5,0 en el App Store</h2>
+   <p class="lp-lead">Cada ficha es una calificación real del App Store. Las que tienen punto traen comentario: tócalas.</p>
+   <div class="lp-fichas" id="lp-fichas" role="group" aria-label="Calificaciones del App Store"></div>
+   <div class="lp-rgrande"><b id="lp-rnum">5,0</b><span class="lp-estrellas" data-n="5"></span></div>
+   <div class="lp-globo lp-glass" id="lp-globo" aria-live="polite"><p>Toca una ficha con punto para leer lo que escribieron.</p></div>
   </section>
 
   <section class="lp-band lp-centro lp-sube lp-cuentas" id="lp-s-cuentas">
@@ -684,16 +677,26 @@ const ci=document.getElementById('lp-cintas');
 if(ci){const fila=(l)=>{let x=l.slice();while(x.length<8)x=x.concat(l);return x.concat(x).map(r=>tarjeta(r,'lp-glass')).join('');};
   const a=R.lista,b=R.lista.slice().reverse();ci.innerHTML='<div class="lp-cinta-r">'+fila(a)+'</div><div class="lp-cinta-r">'+fila(b)+'</div>';}
 document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=est(5)+'<b>'+coma(R.nota)+'</b><span>en el App Store · '+R.n+' calificaciones</span>');
-/* B · notificaciones */
-const pila=document.getElementById('lp-pila');
-if(pila){const h=document.getElementById('lp-tel-hora'),fd=document.getElementById('lp-tel-fecha');
-  const reloj=()=>{const d=new Date();h.textContent=d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});fd.textContent=d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});};reloj();setInterval(reloj,15000);
-  let i=0;const llega=()=>{const r=R.lista[i++%R.lista.length];const n=document.createElement('div');n.className='lp-notif';
-    n.innerHTML='<i>'+ESTR+'</i><header><span>App Store · reseña</span>'+est(r.r)+'</header><b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p>';
-    pila.insertBefore(n,pila.firstChild);while(pila.children.length>3)pila.lastChild.remove();};
-  /* Solo llegan mientras el teléfono se ve y la pestaña está activa. */
-  let ve=false;if('IntersectionObserver' in window){new IntersectionObserver(es=>{ve=es.some(x=>x.isIntersecting);}).observe(pila);}else ve=true;
-  llega();setTimeout(llega,900);if(reduce){setTimeout(llega,1800);return;}setInterval(()=>{if(ve&&!document.hidden)llega();},3800);}
+/* B · las calificaciones caen: una ficha por calificación; las que traen
+   comentario se abren al tocarlas o al pasar el mouse. */
+const fr=document.getElementById('lp-fichas');
+if(fr){const gl=document.getElementById('lp-globo'),num=document.getElementById('lp-rnum');
+  if(R.nota===5)document.getElementById('lp-rtit').textContent=R.n+' de '+R.n+' dieron 5 estrellas';
+  const con=R.lista.map((r,k)=>Math.round((k+.5)*R.n/R.lista.length-.5));
+  const abre=(b,r)=>{fr.querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded','true');
+    gl.innerHTML=est(r.r)+'<b>'+esc(r.b)+'</b><small>'+esc(r.n)+' · '+fecha(r.f)+'</small>';};
+  let primera=null;
+  for(let i=0;i<R.n;i++){const k=con.indexOf(i),r=R.lista[k];const b=document.createElement(r?'button':'span');b.className='lp-moneda';b.style.setProperty('--i',i);
+    b.innerHTML=ESTR+'<span>'+(r?r.r:Math.round(R.nota))+'</span>';
+    if(r){b.type='button';b.classList.add('lp-moneda-txt');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Calificación de '+r.r+' estrellas de '+r.n+', con comentario');
+      b.addEventListener('click',()=>abre(b,r));b.addEventListener('mouseenter',()=>abre(b,r));if(!primera)primera=()=>abre(b,r);}
+    else b.setAttribute('aria-hidden','true');
+    fr.appendChild(b);}
+  let hecho=false;const anda=()=>{if(hecho)return;hecho=true;fr.classList.add('lp-cae');
+    const D=reduce?0:110*R.n+700;if(!D){num.textContent=coma(R.nota);if(primera)primera();return;}
+    const t0=performance.now();const paso=t=>{const p=Math.min(1,(t-t0)/D);num.textContent=coma(R.nota*p);if(p<1)requestAnimationFrame(paso);else if(primera&&!fr.querySelector('[aria-expanded=true]'))primera();};requestAnimationFrame(paso);};
+  num.textContent=reduce?coma(R.nota):'0,0';
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){anda();io.disconnect();}},{threshold:.35});io.observe(fr);}else anda();}
 })();
 
 /* Entrar: la luz del botón de la web (medirLaserAuth), con el color de la landing */
