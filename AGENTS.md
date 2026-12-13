@@ -114,6 +114,12 @@ propia, no `presetRamo()`, y búsquedas por nombre, no índice. Si tocaste auth,
 persistencia, cálculo, caché o Supabase, prueba el camino afectado. En local el
 service worker puede servir código viejo: verifica assets o limpia su caché.
 
+Si un test falla, arregla el código, no el test. Cambia un test solo si el
+test está mal o la regla cambió, y dilo en la PR. Tras tres intentos fallidos
+con el mismo error, para y pregunta en vez de seguir probando. La PR dice
+cómo se verificó cada cambio (tests, navegador, cuenta de tester) o «sin
+verificar» y por qué.
+
 **Cuenta de tester:** para probar con sesión real (sync, amigos, ajustes) entra
 con `tester@gradehub.cl`; no crees cuentas nuevas. La clave no va en el repo,
 que es público: léela de `~/.gradehub-tester` (una línea) y, si no existe,
@@ -135,6 +141,8 @@ Lee solo la guía que toca tu tarea:
 - UI/tests: [reglas-y-entrega](docs/guia/reglas-y-entrega.md); fuentes/build/buscador: [fuentes-js](docs/guia/fuentes-js.md).
 - Colaboración/conflictos: [colaboración](docs/guia/colaboracion.md); deploy: [desplegar](docs/guia/desplegar.md); iOS: [ios](docs/guia/ios.md).
 - Carga, service worker, sync visible, CSP, gestos o modales: [web-buenas-practicas](docs/guia/web-buenas-practicas.md).
+- Pasos guardados para aplicar SQL, revisar una PR o preparar un build iOS:
+  `.claude/skills/` (cualquier agente puede leerlos).
 - Supabase, seguridad, producto, marketplace, reportes o reglas pendientes:
   [contexto por tema](docs/contexto.md). Es un índice; no leas todas sus ramas.
 

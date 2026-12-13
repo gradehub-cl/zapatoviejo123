@@ -149,6 +149,8 @@ function lineasPerfil(){
 function renderPerfil(){
   const caja=document.getElementById('perfil-body');
   if(!caja)return;
+  // Como el centro de alumnos, Perfil es el del centro y cómo volver (centros.js).
+  if(typeof modoCentro==='function'&&modoCentro()){caja.innerHTML=htmlPerfilCentro()+'<button type="button" class="perfil-salir" data-perfil="salir">Cerrar sesión</button>';return;}
   const conSesion=typeof currentUser!=='undefined'&&!!currentUser;
   const grupos=gruposPerfil({
     soloProfesor:esCuentaProfesor(),hayRamos:S.ramos.length>0,
@@ -193,6 +195,7 @@ function renderPerfil(){
     <input type="search" class="settings-search perfil-buscar" id="perfil-buscar" value="${esc(perfilBusqueda)}" placeholder="Buscar" autocomplete="off" enterkeyhint="search">
     <span class="settings-search-status" id="perfil-buscar-estado" role="status"></span>
     <p class="perfil-buscar-vacio settings-search-empty" hidden>No encontramos esa opción. Prueba con «carrera», «avisos» o «fondo».</p>`:''}
+    ${typeof htmlCentrosEnPerfil==='function'?htmlCentrosEnPerfil():''}
     <div class="perfil-grupos">
       ${grupos.map(([nombre,filas])=>`<section class="perfil-grupo"><h2>${esc(nombre)}</h2><ul>${filas.map(fila).join('')}</ul></section>`).join('')}
     </div>
