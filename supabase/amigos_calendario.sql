@@ -126,8 +126,9 @@ begin
 end;
 $$;
 
--- Lo que no pasa el filtro se descarta: no frena una sincronización.
-create or replace function public.publicar_mis_pruebas(p_pruebas jsonb)
+-- La activación explícita crea la fila. Una sincronización tardía solo puede
+-- actualizar una fila existente, así se respeta la revocación en otro equipo.
+create or replace function public.publicar_mis_pruebas(p_pruebas jsonb, p_activar boolean)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare uid uuid := public.amigos_exigir_sesion(); limpio jsonb;
 begin
@@ -145,10 +146,20 @@ begin
              and char_length(btrim(coalesce(r ->> 'ramo', ''))) between 1 and 200
              and char_length(btrim(coalesce(r ->> 'nombre', ''))) between 1 and 200
            limit 60) t;
-  insert into public.amigos_pruebas(user_id, pruebas) values (uid, limpio)
-  on conflict (user_id) do update set pruebas = excluded.pruebas, updated_at = now();
+  if p_activar is true then
+    insert into public.amigos_pruebas(user_id, pruebas) values (uid, limpio)
+    on conflict (user_id) do update set pruebas = excluded.pruebas, updated_at = now();
+  else
+    update public.amigos_pruebas set pruebas = limpio, updated_at = now() where user_id = uid;
+    if not found then raise exception 'Activa Compartir pruebas en la versión más reciente de GradeHub.'; end if;
+  end if;
   return jsonb_array_length(limpio);
 end;
+$$;
+
+create or replace function public.publicar_mis_pruebas(p_pruebas jsonb)
+returns integer language sql set search_path = '' as $$
+  select public.publicar_mis_pruebas(p_pruebas, false)
 $$;
 
 create or replace function public.dejar_de_compartir_pruebas()
@@ -202,7 +213,7 @@ declare f text;
 begin
   foreach f in array array[
     'agregar_reserva_grupo(uuid, text, date, time, time, text)', 'borrar_reserva_grupo(uuid)', 'amigos_pruebas_estado()',
-    'publicar_mis_pruebas(jsonb)', 'dejar_de_compartir_pruebas()', 'grupo_calendario(uuid, integer)']
+    'publicar_mis_pruebas(jsonb)', 'publicar_mis_pruebas(jsonb, boolean)', 'dejar_de_compartir_pruebas()', 'grupo_calendario(uuid, integer)']
   loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);

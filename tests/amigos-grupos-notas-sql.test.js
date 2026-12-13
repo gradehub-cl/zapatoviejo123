@@ -133,22 +133,26 @@ const ramo=(nombre,sigla,dias,inicio,fin,nota)=>({id:sigla,nombre,sigla,origen:{
   paso('hasta 15 personas por grupo y 10 grupos por persona');
 
   // ─── Notas ───
-  const pub=(ramos)=>uno('select public.publicar_mis_notas($1)',[JSON.stringify(ramos)]);
+  const pub=(ramos,activar=false)=>uno(activar?'select public.publicar_mis_notas(p_ramos=>$1,p_activar=>true)':'select public.publicar_mis_notas($1)',[JSON.stringify(ramos)]);
+  assert.equal(await uno("select has_function_privilege('anon','public.publicar_mis_notas(jsonb,boolean)','EXECUTE')"),false);
   await sesion(A);
   assert.equal((await uno('select public.amigos_notas_estado()')).comparte,false,'parte apagado');
+  await assert.rejects(pub([{sigla:'SYN101',promedio:5}]),/Activa Compartir notas/);
   assert.equal((await q('select * from public.amigos_notas()')).length,0);
   await sesion(B);
   assert.equal(await pub([{sigla:'syn101',nombre:'Curso Uno',promedio:6.14,avance:40,nivel:'good'},{sigla:'SYN303',nombre:'Curso Tres',promedio:3,avance:20,nivel:'bad'},
-    {sigla:'<script>',promedio:7},{sigla:'SYN999',promedio:99,avance:300,nivel:'morado',extra:'x'}]),3,'lo inválido se descarta');
+    {sigla:'<script>',promedio:7},{sigla:'SYN999',promedio:99,avance:300,nivel:'morado',extra:'x'}],true),3,'lo inválido se descarta');
+  await db.exec('reset role');await db.exec(read('supabase/amigos_notas.sql'));
+  await sesion(B);assert.equal((await uno('select public.amigos_notas_estado()')).comparte,true,'reaplicar conserva el permiso existente');
   await sesion(A);
   assert.equal((await q('select * from public.amigos_notas()')).length,0,'recíproco: si no compartes, no ves');
-  await pub([{sigla:'SYN101',nombre:'Curso Uno',promedio:5.5,avance:40,nivel:'good'},{sigla:'SYN202',nombre:'Curso Dos',promedio:4.2,avance:30,nivel:'warn'}]);
+  await pub([{sigla:'SYN101',nombre:'Curso Uno',promedio:5.5,avance:40,nivel:'good'},{sigla:'SYN202',nombre:'Curso Dos',promedio:4.2,avance:30,nivel:'warn'}],true);
   let n=await q('select * from public.amigos_notas()');
   assert.equal(n.length,1,'solo amigos que comparten');
   assert.deepEqual(n[0].ramos,[{sigla:'SYN101',nombre:'Curso Uno',promedio:6.1,avance:40,nivel:'good'}],'solo ramos en común, redondeado');
   const idAB=(await q('select id from public.mis_amistades() where username=$1',['beto_ej']))[0].id;
   assert.equal(n[0].id,idAB);
-  await sesion(E);await pub([{sigla:'SYN101',promedio:5}]);assert.equal((await q('select * from public.amigos_notas()')).length,0,'quien no es amigo no ve');
+  await sesion(E);await pub([{sigla:'SYN101',promedio:5}],true);assert.equal((await q('select * from public.amigos_notas()')).length,0,'quien no es amigo no ve');
   await sesion(B);assert.deepEqual((await q('select * from public.amigos_notas()'))[0].ramos.map(r=>r.sigla),['SYN101'],'B ve SYN101 de A, no SYN202: no lo toma');
   // «En común» son los ramos que quien pregunta publicó, no los de su user_ramos:
   // publicar '[]' (o ramos que no toma con su amiga) no abre las notas de nadie.
@@ -165,11 +169,13 @@ const ramo=(nombre,sigla,dias,inicio,fin,nota)=>({id:sigla,nombre,sigla,origen:{
   await sesion(A);assert.equal((await q('select * from public.amigos_notas()')).length,0,'dos cuentas sin universidad no cuentan como la misma U');
   await db.exec('reset role');await q("update public.profiles set universidad='uc' where id in ($1,$2)",[A,B]);
   await sesion(B);assert.equal(await uno('select public.dejar_de_compartir_notas()'),true);
+  await assert.rejects(pub([{sigla:'SYN101',promedio:6}]),/Activa Compartir notas/,'sincronizar después de revocar conserva la privacidad');
+  assert.equal((await uno('select public.amigos_notas_estado()')).comparte,false);
   await sesion(A);assert.equal((await q('select * from public.amigos_notas()')).length,0,'apagar corta al tiro');
   paso('notas: apagadas por defecto, recíprocas, solo ramos en común y validadas');
 
   // ─── Borrar la cuenta ───
-  await sesion(B);await pub([{sigla:'SYN101',promedio:6}]);
+  await sesion(B);await pub([{sigla:'SYN101',promedio:6}],true);
   const g3=await uno('select public.crear_grupo($1,$2)',['De Beto',['ana_s']]);
   await q('select public.eliminar_mi_cuenta()');
   await db.exec('reset role');
