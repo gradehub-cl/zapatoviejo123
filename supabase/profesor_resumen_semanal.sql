@@ -243,6 +243,10 @@ returns bigint language sql set search_path = '' as $$
     body := jsonb_build_object(
       'from', 'GradeHub <hola@gradehub.cl>',
       'to', jsonb_build_array(p_para),
+      'reply_to', 'hola@gradehub.cl',
+      -- Gmail y Outlook castigan los correos periódicos sin forma de darse de baja.
+      'headers', jsonb_build_object(
+        'List-Unsubscribe', '<mailto:hola@gradehub.cl?subject=No%20quiero%20el%20resumen%20semanal>, <https://gradehub.cl/?dar-clases>'),
       'subject', case when coalesce((d->>'alumnos')::int, 0) = 0 then 'Invita a tus alumnos a GradeHub' else 'Tu semana con tus alumnos en GradeHub' end,
       'html', admin.resumen_profesor_html(d),
       'text', admin.resumen_profesor_texto(d)))
