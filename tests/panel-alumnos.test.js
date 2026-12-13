@@ -75,6 +75,21 @@ function contexto({search='',sesion=false}={}){
   chk('olvidar la invitación borra también el ramo',!conRamo.almacen.has('gradehub_profe_ramo')&&!conRamo.almacen.has('gradehub_profe_pendiente'));
   chk('el link puede llevar el ramo',a.run(`linkAlumnosProfesor('AB3CDEFG','mat1620')`)==='https://gradehub.cl/?profe=AB3CDEFG&ramo=MAT1620'&&
     a.run(`linkAlumnosProfesor('AB3CDEFG','x y')`)==='https://gradehub.cl/?profe=AB3CDEFG');
+  const tras=contexto({sesion:true});
+  tras.run(`S.onboardingDone=true;S.tipoCuenta='estudiante';globalThis.__abiertas=0;globalThis.__yaComparte=false;
+    revisarInvitacionProfesor=async()=>{__abiertas++;return true;};
+    supabaseClient={rpc:async(n,a)=>n==='codigo_profesor_de_anuncio'?{data:a.p_anuncio_id==='sin-panel'?null:'ab3cdefg',error:null}
+      :n==='mi_compartido_profesor'?{data:__yaComparte?{ramos:['r1'],nombre_visible:'Cami'}:null,error:null}:{data:null,error:null}};`);
+  chk('tras contactar un anuncio se ofrece compartir, con el ramo del anuncio',
+    (await tras.run(`ofrecerCompartirTrasContacto('anuncio-1','mat1620')`))===true&&tras.run('__abiertas')===1&&
+    tras.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG'&&tras.almacen.get('gradehub_profe_ramo')==='MAT1620');
+  tras.run('olvidarProfePendiente()');
+  chk('una sola vez por anuncio',(await tras.run(`ofrecerCompartirTrasContacto('anuncio-1','MAT1620')`))===false&&tras.run('__abiertas')===1);
+  chk('sin panel del profesor no se ofrece nada',(await tras.run(`ofrecerCompartirTrasContacto('sin-panel','MAT1620')`))===false&&!tras.almacen.has('gradehub_profe_pendiente'));
+  tras.run('__yaComparte=true');
+  chk('a quien ya comparte con ese profesor no se le vuelve a ofrecer',(await tras.run(`ofrecerCompartirTrasContacto('anuncio-2','MAT1620')`))===false&&tras.run('__abiertas')===1);
+  tras.run(`__yaComparte=false;S.tipoCuenta='profesor';`);
+  chk('una cuenta de profesor no recibe la oferta',(await tras.run(`ofrecerCompartirTrasContacto('anuncio-3','MAT1620')`))===false);
   const c=contexto({search:'?profe=<script>'});
   chk('un código inválido no se guarda',!c.almacen.has('gradehub_profe_pendiente'));
   chk('sin sesión no se ofrece compartir todavía',(await b.run('revisarInvitacionProfesor()'))===false&&b.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG');
