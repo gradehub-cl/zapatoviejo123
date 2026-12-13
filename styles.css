@@ -7785,6 +7785,14 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-sub.lp-abierto .lp-sublista{animation:none}
 #landing .lp-menu>.lp-mlink{border-radius:14px;min-height:48px;padding:0 12px;color:var(--lp-ink);font-weight:700}
 }
+/* «Soy profesor particular» junto a Entrar (Lucas 13-12): en compu va al
+   lado del botón; en celular, al final del menú. */
+#landing .lp-profe{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:650;color:var(--lp-ink2);text-decoration:none;white-space:nowrap;transition:background var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard)}
+@media (hover:hover){#landing .lp-profe:hover{color:var(--lp-ink);background:var(--lp-glass2)}}
+#landing .lp-profe-menu{display:none;text-decoration:none}
+@media (max-width:1199px){#landing .lp-profe-mas{display:none}}
+@media (min-width:900px) and (max-width:1099px){#landing .lp-mlink{padding:0 9px;font-size:14px;white-space:nowrap}#landing .lp-profe{padding:0 8px}}
+@media (max-width:899px){#landing .lp-profe{display:none}#landing .lp-profe-menu{display:inline-flex}}
 #landing [id^=lp-s-],#landing #lp-tuu{scroll-margin-top:84px}
 #landing .lp-marca{display:flex;align-items:center;gap:8px;font-weight:750;font-size:17px;text-decoration:none}
 #landing .lp-marca img{width:28px;height:28px}
