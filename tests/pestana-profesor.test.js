@@ -16,7 +16,7 @@ chk('hay una sección de clases particulares',
   /\['Tu cuenta','profesor','Ofrecer clases o material'/.test(app));
 // La hoja se llama igual que la fila de Perfil que la abre (2026-12-07).
 chk('la hoja y la fila de Perfil tienen el mismo nombre', /\['profesor','Ofrecer clases o material'\]/.test(app));
-chk('ofrece pedir autorización', /onclick="postularComoProfesor\(\)"/.test(app));
+chk('ofrece pedir autorización', /data-accion="postularComoProfesor"/.test(app));
 chk('y NO arma anuncios ni muestra métricas ahí',
   !/panelProfesor[\s\S]{0,1500}renderBorradorProfesor/.test(app) &&
   !/panelProfesor[\s\S]{0,1500}resumen_metricas/.test(app));

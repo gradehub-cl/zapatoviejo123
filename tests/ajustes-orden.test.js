@@ -48,9 +48,9 @@ test('buscar no borra lo escrito en el panel ni guarda estado; volver mantiene l
 });
 test('correo vive en Perfil y las acciones destructivas siguen en Datos y cuenta',()=>{
   const k=kit();vm.runInContext("openSettings('perfil')",k.ctx);
-  assert.match(k.html(),/id="s-account-email"/);assert.doesNotMatch(k.html(),/onclick="confirmarEliminarCuenta/);
+  assert.match(k.html(),/id="s-account-email"/);assert.doesNotMatch(k.html(),/data-accion="confirmarEliminarCuenta"/);
   vm.runInContext("openSettings('datos')",k.ctx);
-  assert.match(k.html(),/onclick="confirmarEliminarCuenta\(\)"/);assert.doesNotMatch(k.html(),/id="s-account-email"/);
+  assert.match(k.html(),/data-accion="confirmarEliminarCuenta"/);assert.doesNotMatch(k.html(),/id="s-account-email"/);
 });
 test('solo la cuenta de origen email ve y puede abrir Cambiar contraseña',()=>{
   const k=kit();

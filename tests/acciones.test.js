@@ -96,6 +96,8 @@ const declaradas=new Set();
 for(const lista of Object.values(orden))for(const f of lista){
   const ast=acorn.parse(fs.readFileSync(path.join(raiz,f),'utf8'),{ecmaVersion:'latest',sourceType:'script',allowHashBang:true});
   for(const n of ast.body)if(n.type==='FunctionDeclaration')declaradas.add(n.id.name);
+  // También valen las que se publican a mano: window.saveSettings=function(){…}
+  for(const m of fs.readFileSync(path.join(raiz,f),'utf8').matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=(?!=)/g))declaradas.add(m[1]);
 }
 const usadas=[];
 html.replace(/data-(?:accion|al-escribir|al-cambiar|al-enter)="([^"]*)"(?:\s+data-args='([^']*)')?/g,(m,fn,args)=>{
@@ -104,6 +106,23 @@ html.replace(/data-(?:accion|al-escribir|al-cambiar|al-enter)="([^"]*)"(?:\s+dat
 });
 const faltan=[...new Set(usadas)].filter(n=>!declaradas.has(n));
 chk('cada acción de index.html es una función global declarada en src/ ('+usadas.length+' usos)'+(faltan.length?' — faltan: '+faltan.join(', '):''),usadas.length>50&&faltan.length===0);
+
+console.log('\n=== Pantallas de src/ ya migradas ===');
+// Cada archivo que se migra entra a esta lista y no puede volver a tener
+// manejadores en línea. Sus data-args van con &quot; porque viven dentro de
+// strings de JS.
+const MIGRADOS=['src/app/ajustes.js'];
+for(const f of MIGRADOS){
+  const src=fs.readFileSync(path.join(raiz,f),'utf8');
+  chk(f+' no tiene onclick/oninput/onchange/onkeydown en línea',!/\son(click|input|change|keydown|keyup|submit)="/.test(src));
+  const nombres=[];
+  src.replace(/data-(?:accion|al-escribir|al-cambiar|al-enter)="([^"$]*)"(?:\s+data-args="([^"]*)")?/g,(m,fn,args)=>{
+    nombres.push(fn);
+    if(args){try{JSON.parse(args.replace(/&quot;/g,'"')).forEach(a=>{if(typeof a==='string'&&a.startsWith('$fn:'))nombres.push(a.slice(4));});}catch(e){nombres.push('(data-args inválido) '+args);}}
+  });
+  const faltanSrc=[...new Set(nombres)].filter(n=>!declaradas.has(n));
+  chk(f+': cada acción existe ('+nombres.length+' usos)'+(faltanSrc.length?' — faltan: '+faltanSrc.join(', '):''),nombres.length>0&&faltanSrc.length===0);
+}
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

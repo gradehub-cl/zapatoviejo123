@@ -8,7 +8,7 @@
 //   <div data-accion="closeConfirm" data-solo-fondo>  (solo si el clic cae en el propio div)
 //
 // data-args es un arreglo JSON. Valores especiales: "$this" (el elemento),
-// "$valor" (su value), "$evento" y "$fn:nombre" (una función global por nombre).
+// "$valor" (su value), "$marcado" (su checked), "$evento" y "$fn:nombre" (una función global por nombre).
 // Solo se llaman funciones globales escritas en GradeHub: nunca una nativa como
 // eval, fetch o alert, aunque alguien logre inyectar un atributo.
 //
@@ -36,6 +36,7 @@ function argumentosDeAccion(el,evento){
   for(const v of lista){
     if(v==='$this')args.push(el);
     else if(v==='$valor')args.push(el.value);
+    else if(v==='$marcado')args.push(!!el.checked);
     else if(v==='$evento')args.push(evento);
     else if(typeof v==='string'&&v.startsWith('$fn:')){
       const fn=funcionDeAccion(v.slice(4));
@@ -71,6 +72,7 @@ function enfocarCampo(id){
   if(el&&typeof el.focus==='function')el.focus();
 }
 function recargarPagina(){location.reload();}
+function seleccionarTexto(el){if(el&&typeof el.select==='function')el.select();}
 
 // Safari de iOS solo dispara click en un div (un fondo, un overlay) si él o un
 // ancestro bajo body tiene su propio oyente de click; uno en document no basta.

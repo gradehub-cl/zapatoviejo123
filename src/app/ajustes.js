@@ -72,7 +72,7 @@ function openSettings(){
     ['La app','sugerencias','Sugerencias y comentarios','Cuéntanos qué mejorar','ayuda problema reportar falla comentario enviar contactar soporte denunciar abuso']
   ].filter(([,id])=>!soloProfesor||seccionesProfesor.includes(id));
 
-  function guardarBtn(){return '<button class="btn-primary settings-save" id="s-save-btn" onclick="saveSettings()">Guardar</button>';}
+  function guardarBtn(){return '<button class="btn-primary settings-save" id="s-save-btn" data-accion="saveSettings">Guardar</button>';}
   // "Soy profesor particular" es una POSTULACIÓN, no un interruptor: apretarlo
   // no enciende nada hasta que alguien del equipo la revise. Por eso el panel
   // muestra siempre en qué va, y no deja a nadie esperando sin saber.
@@ -92,7 +92,7 @@ function openSettings(){
     if(!perfil)return `
       <p class="settings-help settings-help-top">Si haces clases particulares, publica tus avisos acá. Tus notas no se muestran ni se usan en tu anuncio.</p>
       <div class="settings-data-actions" style="margin-bottom:0;">
-        <button type="button" class="btn-primary" onclick="postularComoProfesor()">Soy profesor particular</button>
+        <button type="button" class="btn-primary" data-accion="postularComoProfesor">Soy profesor particular</button>
       </div>
       <p class="settings-help">Revisamos cada postulación antes de que puedas publicar.</p>`;
     const estados={
@@ -127,7 +127,7 @@ function openSettings(){
         <div class="modal-input"><input type="email" id="s-account-email" value="${esc(currentUser.email||'')}" maxlength="60" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" aria-describedby="s-account-email-help s-account-email-status"/></div>
         <p class="settings-help" id="s-account-email-help" style="margin:7px 0 10px;">Te mandaremos un enlace a la dirección nueva para confirmarla. Revisa que esté bien escrita: con ella entras y recuperas tu cuenta.</p>
         <p id="s-account-email-status" role="alert" aria-live="polite" hidden style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;"></p>
-        <button type="button" class="settings-reset-btn" id="s-account-email-save" onclick="cambiarCorreoCuenta()">Cambiar correo</button>
+        <button type="button" class="settings-reset-btn" id="s-account-email-save" data-accion="cambiarCorreoCuenta">Cambiar correo</button>
       </div>`:''}`;
     if(section==='academico')return `
       <label class="modal-label" for="s-tenant-buscar">Universidad</label>
@@ -138,11 +138,11 @@ function openSettings(){
       <div id="s-tenant-grid" class="s-tenant-grid"></div>
       <p class="settings-help">Cambia tu catálogo disponible. Tus ramos y notas no se tocan.</p>
       <label class="modal-label" for="s-carrera-buscar">Carrera</label>
-      <div class="modal-input" style="margin-bottom:10px;"><input type="text" id="s-carrera-buscar" placeholder="Busca tu carrera" autocomplete="off" spellcheck="false" oninput="filtrarCarrerasAjustes(this.value)"/></div>
+      <div class="modal-input" style="margin-bottom:10px;"><input type="text" id="s-carrera-buscar" placeholder="Busca tu carrera" autocomplete="off" spellcheck="false" data-al-escribir="filtrarCarrerasAjustes" data-args="[&quot;$valor&quot;]"/></div>
       <div id="s-carrera-grid" class="settings-carrera-grid"></div>
       <label class="modal-label">Semestre de carrera</label>
       <div class="sem-grid" id="s-sem-grid"></div>
-      ${!soloProfesor&&(settingsVerano||temporadaVerano())?`<label class="sp-semestre ajustes-verano"><input type="checkbox" id="s-verano"${settingsVerano?' checked':''} onchange="marcarVeranoAjustes(this.checked)"><span>Estoy ${esc(enPeriodoVerano(nombreVerano(settingsTenant)))}<small>Tus ramos de ahora se archivan como ${esc(nombreVerano(settingsTenant)+' '+(anioVeranoActual()||finDeVerano().slice(0,4)))}. El 1 de marzo vuelves solo al semestre.</small></span></label>`:''}
+      ${!soloProfesor&&(settingsVerano||temporadaVerano())?`<label class="sp-semestre ajustes-verano"><input type="checkbox" id="s-verano"${settingsVerano?' checked':''} data-al-cambiar="marcarVeranoAjustes" data-args="[&quot;$marcado&quot;]"><span>Estoy ${esc(enPeriodoVerano(nombreVerano(settingsTenant)))}<small>Tus ramos de ahora se archivan como ${esc(nombreVerano(settingsTenant)+' '+(anioVeranoActual()||finDeVerano().slice(0,4)))}. El 1 de marzo vuelves solo al semestre.</small></span></label>`:''}
       ${guardarBtn()}
       <!-- Aparte y al final: no se guarda con el botón de arriba, abre otra hoja.
            Entre Carrera y Semestre partía en dos lo que ese botón guarda, y el
@@ -154,7 +154,7 @@ function openSettings(){
       <label class="modal-label">Semestres que ya cursaste</label>
       <p class="settings-help" style="margin-top:0;">Agrega los que cursaste antes de usar GradeHub, con la nota final de cada ramo.</p>
       <div class="settings-data-actions" style="margin-bottom:0;">
-        <button type="button" onclick="closeModal();openSemestreAnteriorModal()">Agregar un semestre anterior</button>
+        <button type="button" data-accion="abrirSemestreAnteriorDesdeAjustes">Agregar un semestre anterior</button>
       </div>`;
     // Canvas en su propia sección, con su ícono (Lucas, 2026-11-17): antes
     // estaba dentro de Calendario, pero trae ramos, fechas, notas y programa.
@@ -166,10 +166,10 @@ function openSettings(){
       <p class="settings-help settings-help-top">Tus evaluaciones en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada algunas horas.</p>
       ${currentUser?`
       <label class="modal-label">Tu URL de suscripción</label>
-      <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" onclick="this.select()"/></div>
+      <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" data-accion="seleccionarTexto" data-args="[&quot;$this&quot;]"/></div>
       <div class="settings-data-actions">
-        <button type="button" onclick="copiarFeedCalendario()">Copiar URL</button>
-        <button type="button" onclick="revocarFeedCalendario()">Generar una nueva</button>
+        <button type="button" data-accion="copiarFeedCalendario">Copiar URL</button>
+        <button type="button" data-accion="revocarFeedCalendario">Generar una nueva</button>
       </div>
       <p class="settings-help">En Google Calendar: <b>Otros calendarios · + · Desde URL</b>.</p>
       <p class="settings-help">Quien tenga esta URL ve tus evaluaciones y fechas. <b>Tus notas no salen nunca.</b> Si se filtra, genera una nueva.</p>`
@@ -178,7 +178,7 @@ function openSettings(){
       <label class="modal-label">Traer fechas desde un calendario</label>
       <p class="settings-help" style="margin-top:0;">Sube un archivo <b>.ics</b> de tu calendario. Revisas cada fecha antes de agregarla.</p>
       <div class="settings-data-actions" style="margin-bottom:0;">
-        <button type="button" onclick="abrirImportarCalendario()">Importar archivo .ics</button>
+        <button type="button" data-accion="abrirImportarCalendario">Importar archivo .ics</button>
       </div>`;
     if(section==='avisos')return `
       ${avisosAmigosEnAjustes()?`<label class="amigos-ajuste" for="amigos-avisos"><span><b>Amigos y grupos</b><small>Solicitudes, invitaciones a grupos y salas nuevas. Nunca tus notas.</small></span>
@@ -187,7 +187,7 @@ function openSettings(){
       <label class="modal-label">Avisos antes de tus evaluaciones</label>
       <p class="settings-help" style="margin-top:0;">${enAppIOS()?'Para las evaluaciones con hora: último repaso, baño y agua, y el camino a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Solo en este iPhone.'
         :'Para las evaluaciones con hora: la noche anterior y 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Solo en este teléfono.'}</p>
-      <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" id="s-avisos-pruebas" onclick="alternarAvisosPruebas()">${avisosPruebasActivos()?'Desactivar avisos':'Activar avisos'}</button></div>
+      <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" id="s-avisos-pruebas" data-accion="alternarAvisosPruebas">${avisosPruebasActivos()?'Desactivar avisos':'Activar avisos'}</button></div>
       <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>`:''}`;
     if(section==='apariencia')return `
       <p class="settings-help settings-help-top">Se guarda al elegir.</p>
@@ -209,7 +209,7 @@ function openSettings(){
       <p class="settings-help" style="margin-top:0;">Pégalo en el chat y te dirá dónde agregar el conector.</p>
       <div class="agent-prompt-box">
         <p id="s-agent-prompt-text" class="agent-prompt-text">Quiero conectar GradeHub a este agente mediante una URL MCP. Explícame paso a paso dónde debo agregar un conector o servidor MCP en esta aplicación. No me pidas que envíe la URL por el chat: debo pegarla directamente en la configuración del conector.</p>
-        <button type="button" class="agent-refresh" onclick="copiarPromptConectorAgente()">Copiar mensaje para mi agente</button>
+        <button type="button" class="agent-refresh" data-accion="copiarPromptConectorAgente">Copiar mensaje para mi agente</button>
       </div>
 
       <label class="modal-label">2. Ponle un nombre a la conexión</label>
@@ -218,71 +218,71 @@ function openSettings(){
 
       <label class="modal-label">3. Crea la URL y agrégala al conector</label>
       <p class="settings-help" style="margin-top:0;">Pégala donde te indicó tu agente. Dura 90 días y se muestra una vez.</p>
-      <button type="button" class="settings-reset-btn agent-url-create" id="s-agent-url-create" onclick="crearUrlAgente()">Crear URL de conexión</button>
+      <button type="button" class="settings-reset-btn agent-url-create" id="s-agent-url-create" data-accion="crearUrlAgente">Crear URL de conexión</button>
       <div id="s-agent-url" class="agent-url-wrap" aria-live="polite"></div>
 
       <div id="s-agent-canvas" class="agent-canvas" hidden></div>
 
       <div class="agent-list-heading"><label class="modal-label">Agentes conectados</label><span>Los puedes desconectar cuando quieras.</span></div>
-      <button type="button" class="agent-refresh" onclick="cargarAgentesConectados()">Actualizar lista</button>
+      <button type="button" class="agent-refresh" data-accion="cargarAgentesConectados">Actualizar lista</button>
       <div id="s-agent-list" class="agent-list" aria-live="polite"></div>
 
       <div class="agent-proposal-entry agent-prompt-picker"><div>
         <b>Ideas para pedirle</b>
         <span>Elige un mensaje y pégalo en el chat.</span>
-        <select class="feedback-select" id="s-agent-prompt-pick" onchange="pintarPromptAgente()" aria-label="Qué pedirle a tu agente">
+        <select class="feedback-select" id="s-agent-prompt-pick" data-al-cambiar="pintarPromptAgente" aria-label="Qué pedirle a tu agente">
           ${Object.entries(PROMPTS_AGENTE).filter(([,p])=>!p.soloApp||enAppNativa()).map(([clave,p])=>`<option value="${esc(clave)}">${esc(p.titulo)}</option>`).join('')}
         </select>
         <span id="s-agent-prompt-bajada">${esc(PROMPTS_AGENTE.repaso.bajada)}</span>
         <details class="agent-prompt-ver"><summary>Ver el mensaje</summary><span id="s-agent-prompt-texto">${esc(PROMPTS_AGENTE.repaso.texto)}</span></details>
-      </div><button type="button" class="agent-refresh" onclick="copiarPromptAgente()">Copiar</button></div>
+      </div><button type="button" class="agent-refresh" data-accion="copiarPromptAgente">Copiar</button></div>
 
-      <div class="agent-proposal-entry"><div><b>Ponderaciones por revisar</b><span>Nada cambia hasta que la confirmes.</span></div><button type="button" class="agent-refresh" onclick="cargarPropuestasPautaAgente({mostrar:true,avisar:true})">Ver propuestas</button></div>
+      <div class="agent-proposal-entry"><div><b>Ponderaciones por revisar</b><span>Nada cambia hasta que la confirmes.</span></div><button type="button" class="agent-refresh" data-accion="cargarPropuestasPautaAgente" data-args="[{&quot;mostrar&quot;:true,&quot;avisar&quot;:true}]">Ver propuestas</button></div>
 
       ${enAppNativa()?`<ul class="agent-brand-footer" aria-label="Ejemplos de agentes compatibles"><li>${MARCAS_AGENTES.claude}Claude</li><li>${MARCAS_AGENTES.chatgpt}ChatGPT</li></ul>`:''}`
       :`<div class="feedback-empty"><b>Necesitas iniciar sesión</b><p>Así puedes ver y desconectar tus agentes.</p></div>`;
     if(section==='sugerencias'){
-      const contacto=`<p class="feedback-contact">¿Prefieres escribirnos por correo? <a id="feedback-contact" href="${esc(correoSugerenciaHref())}" onclick="actualizarCorreoSugerencia()">gradehub.app@gmail.com</a></p>`;
+      const contacto=`<p class="feedback-contact">¿Prefieres escribirnos por correo? <a id="feedback-contact" href="${esc(correoSugerenciaHref())}" data-accion="actualizarCorreoSugerencia">gradehub.app@gmail.com</a></p>`;
       return currentUser?`
       <p class="settings-help settings-help-top">¿Algo no se entiende, está fallando o podría ser mejor? Lo leemos nosotros.</p>
       ${typeof entradaEncuestaHTML==='function'?entradaEncuestaHTML():''}
       <label class="modal-label" for="s-feedback-type">Tipo de comentario</label>
-      <select class="feedback-select" id="s-feedback-type" onchange="actualizarCorreoSugerencia()">
+      <select class="feedback-select" id="s-feedback-type" data-al-cambiar="actualizarCorreoSugerencia">
         <option value="sugerencia">Tengo una sugerencia</option>
         <option value="problema">Encontré un problema</option>
         <option value="otro">Otro comentario</option>
       </select>
       <label class="modal-label" for="s-feedback-message">Cuéntanos</label>
-      <textarea class="feedback-message" id="s-feedback-message" maxlength="2000" rows="7" placeholder="Escribe acá lo que te gustaría cambiar…" aria-describedby="s-feedback-help s-feedback-count" oninput="actualizarSugerencia();actualizarCorreoSugerencia()"></textarea>
+      <textarea class="feedback-message" id="s-feedback-message" maxlength="2000" rows="7" placeholder="Escribe acá lo que te gustaría cambiar…" aria-describedby="s-feedback-help s-feedback-count" data-al-escribir="alEscribirSugerencia"></textarea>
       <div class="feedback-meta"><span class="feedback-help pending" id="s-feedback-help" aria-live="polite">Mínimo 3 caracteres · queda asociado a tu cuenta.</span><span id="s-feedback-count">0 / 2000</span></div>
-      <button class="btn-primary feedback-send" id="s-feedback-send" type="button" onclick="enviarSugerencia()">Enviar comentario</button>
+      <button class="btn-primary feedback-send" id="s-feedback-send" type="button" data-accion="enviarSugerencia">Enviar comentario</button>
       ${contacto}`
       :`<div class="feedback-empty"><b>Necesitas iniciar sesión</b><p>Así evitamos spam y podemos entender a qué cuenta corresponde el comentario.</p></div>${contacto}`;
     }
     return `
       <p class="settings-help settings-help-top">Guarda una copia antes de cambiar de dispositivo.</p>
       <div class="settings-data-actions">
-        <button type="button" onclick="exportarDatos()">Exportar mis datos</button>
-        <button type="button" onclick="abrirImportar()">Importar datos</button>
+        <button type="button" data-accion="exportarDatos">Exportar mis datos</button>
+        <button type="button" data-accion="abrirImportar">Importar datos</button>
       </div>
       ${!soloProfesor?`<div class="settings-pautas">
         <label class="toggle-row" for="s-compartir-pautas">
           <span class="toggle-label">Compartir mis ponderaciones en forma anónima</span>
-          <span class="toggle"><input id="s-compartir-pautas" type="checkbox" role="switch" ${S.aportarPautasAutomaticamente===false?'':'checked'} onchange="cambiarCompartirPautas(this.checked)" aria-describedby="s-pautas-ayuda"/><span class="toggle-slider"></span></span>
+          <span class="toggle"><input id="s-compartir-pautas" type="checkbox" role="switch" ${S.aportarPautasAutomaticamente===false?'':'checked'} data-al-cambiar="cambiarCompartirPautas" data-args="[&quot;$marcado&quot;]" aria-describedby="s-pautas-ayuda"/><span class="toggle-slider"></span></span>
         </label>
         <p class="settings-help" id="s-pautas-ayuda">Se comparten los nombres y porcentajes de las evaluaciones, nunca tus notas. Al apagarlo dejas de aportar nuevas ponderaciones; lo ya aportado se conserva en el consenso anónimo y agregado.</p>
       </div>`:''}
       ${!soloProfesor&&typeof cambiarAnunciosConNotas==='function'&&(typeof recomendacionesEnInicio!=='function'||recomendacionesEnInicio())?`<div class="settings-pautas">
         <label class="toggle-row" for="s-anuncios-notas">
           <span class="toggle-label">Usar mis notas para elegir anuncios</span>
-          <span class="toggle"><input id="s-anuncios-notas" type="checkbox" role="switch" ${S.anunciosConNotas===false?'':'checked'} onchange="cambiarAnunciosConNotas(this.checked)" aria-describedby="s-anuncios-notas-ayuda"/><span class="toggle-slider"></span></span>
+          <span class="toggle"><input id="s-anuncios-notas" type="checkbox" role="switch" ${S.anunciosConNotas===false?'':'checked'} data-al-cambiar="cambiarAnunciosConNotas" data-args="[&quot;$marcado&quot;]" aria-describedby="s-anuncios-notas-ayuda"/><span class="toggle-slider"></span></span>
         </label>
         <p class="settings-help" id="s-anuncios-notas-ayuda">Las clases particulares recomendadas en Inicio se eligen en este dispositivo según tus ramos y notas; tus notas no se envían para eso. Si lo apagas, no verás recomendaciones en Inicio y puedes seguir buscando en Apoyo.</p>
       </div>`:''}
       ${typeof enAppNativa==='function'&&enAppNativa()&&typeof cambiarAnaliticaApp==='function'?`<div class="settings-pautas">
         <label class="toggle-row" for="s-analitica">
           <span class="toggle-label">Estadísticas de uso</span>
-          <span class="toggle"><input id="s-analitica" type="checkbox" role="switch" ${analiticaApagadaEnEsteTelefono()?'':'checked'} onchange="cambiarAnaliticaApp(this.checked)" aria-describedby="s-analitica-ayuda"/><span class="toggle-slider"></span></span>
+          <span class="toggle"><input id="s-analitica" type="checkbox" role="switch" ${analiticaApagadaEnEsteTelefono()?'':'checked'} data-al-cambiar="cambiarAnaliticaApp" data-args="[&quot;$marcado&quot;]" aria-describedby="s-analitica-ayuda"/><span class="toggle-slider"></span></span>
         </label>
         <p class="settings-help" id="s-analitica-ayuda">Nos dicen qué partes de la app se usan, nunca tus notas, ramos ni tu nombre. Si las apagas, este teléfono deja de enviarlas.</p>
       </div>`:''}
@@ -298,10 +298,10 @@ function openSettings(){
       </div>`:''}
       <div class="settings-danger-zone">
         <div class="settings-danger-label">Zona sensible</div>
-        <button type="button" class="settings-danger-btn" onclick="confirmarEliminarCuenta()">Eliminar mi cuenta</button>
+        <button type="button" class="settings-danger-btn" data-accion="confirmarEliminarCuenta">Eliminar mi cuenta</button>
         <p>${soloProfesor?'Borra tu cuenta y sus datos, en este dispositivo y en la nube.':'Borra tu cuenta y todas tus notas, en este dispositivo y en la nube.'} No se puede deshacer.</p>
       </div>
-      ${currentUser?`<div class="settings-reset-zone"><button type="button" class="settings-reset-btn" onclick="confirmResetApp()">Borrar datos de este dispositivo</button><p>Borra los datos de este dispositivo y cierra sesión. ${soloProfesor?'Tus datos':'Tus notas'} en la nube se conservan.</p></div>`:`<div class="settings-danger-zone settings-reset-danger-zone"><div class="settings-danger-label">Zona sensible</div><button type="button" class="settings-danger-btn" onclick="confirmResetApp()">Borrar datos de este dispositivo</button><p>Borra todos tus datos de este dispositivo. No se puede deshacer.</p></div>`}
+      ${currentUser?`<div class="settings-reset-zone"><button type="button" class="settings-reset-btn" data-accion="confirmResetApp">Borrar datos de este dispositivo</button><p>Borra los datos de este dispositivo y cierra sesión. ${soloProfesor?'Tus datos':'Tus notas'} en la nube se conservan.</p></div>`:`<div class="settings-danger-zone settings-reset-danger-zone"><div class="settings-danger-label">Zona sensible</div><button type="button" class="settings-danger-btn" data-accion="confirmResetApp">Borrar datos de este dispositivo</button><p>Borra todos tus datos de este dispositivo. No se puede deshacer.</p></div>`}
       <p class="settings-privacy"><a href="/terminos.html" target="_blank" rel="noopener">Términos de uso</a> · <a href="/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></p>`;
   }
   function renderSettingsNav(){
@@ -328,7 +328,7 @@ function openSettings(){
     document.getElementById('modal-content').innerHTML=`
       <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}">
         <div id="modal-titulo" class="modal-title settings-modal-title">Ajustes</div>
-        <button type="button" class="settings-cerrar" onclick="closeModal()">Cerrar</button>
+        <button type="button" class="settings-cerrar" data-accion="closeModal">Cerrar</button>
       </div>
       <div class="settings-shell${activeSection?' settings-detail-open':''}">
         <nav class="settings-nav" aria-label="Secciones de Ajustes">
@@ -590,7 +590,7 @@ function abrirCambioClaveCuenta(){
     </div>`;
   document.getElementById('modal-content').innerHTML=`
     <div class="settings-modal-head"><h2 class="modal-title" id="modal-titulo" tabindex="-1">Cambiar contraseña</h2>
-      <button type="button" class="settings-cerrar clave-cerrar" onclick="closeModal()">Cerrar</button></div>
+      <button type="button" class="settings-cerrar clave-cerrar" data-accion="closeModal">Cerrar</button></div>
     <form id="cuenta-clave" novalidate>
       <input type="text" name="username" autocomplete="username" value="${esc(currentUser.email)}" hidden>
       ${campo('clave-actual','Contraseña actual','current-password')}
@@ -612,3 +612,7 @@ function abrirCambioClaveCuenta(){
   openModal();
   document.getElementById('modal-titulo').focus();
 }
+
+// Antes vivían como dos llamadas dentro de un onclick/oninput.
+function abrirSemestreAnteriorDesdeAjustes(){closeModal();openSemestreAnteriorModal();}
+function alEscribirSugerencia(){actualizarSugerencia();actualizarCorreoSugerencia();}
