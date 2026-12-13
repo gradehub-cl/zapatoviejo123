@@ -63,10 +63,13 @@ function destinosNotaCanvas(ramo){
     const slots=Number.isInteger(cat.slots)&&cat.slots>1?cat.slots:1;
     const vacia=n=>!n||n.valor===null||n.valor===undefined;
     if(slots===1){
+      // Una lista sin cantidad («Tareas» con Tarea 1 = 5, Tarea 2 y 3 vacías)
+      // tiene un solo lugar libre, pero cada nota ya escrita se reconoce por su
+      // nombre. Antes solo se miraba la primera vacía: «Tarea 1» de Canvas, que
+      // ya estaba escrita, se proponía otra vez en la casilla de la Tarea 2.
       const libre=notas.find(vacia);
-      const llena=notas.length&&!libre;
-      const nota=libre||notas[0]||null;
-      out.push({ramo,cat,casilla:null,lleno:!!llena,nombres:[cat.nombre,nota&&nota.nombre].filter(Boolean),etiqueta:cat.nombre});
+      if(libre||!notas.length)out.push({ramo,cat,casilla:null,lleno:false,nombres:[cat.nombre,libre&&libre.nombre].filter(Boolean),etiqueta:cat.nombre});
+      notas.filter(n=>!vacia(n)).forEach(n=>out.push({ramo,cat,casilla:null,lleno:true,notaId:n.id,nombres:[cat.nombre,n.nombre].filter(Boolean),etiqueta:cat.nombre}));
       return;
     }
     for(let i=0;i<slots;i++){
@@ -77,17 +80,27 @@ function destinosNotaCanvas(ramo){
   });
   return out;
 }
-function claveNotaCanvas(d){return d.ramo.id+'|'+d.cat.id+'|'+(d.casilla||'');}
+// Las notas ya escritas de una lista llevan su id: así cada una se reconoce
+// una vez y no tapan el lugar libre de la misma lista. Nunca son destino.
+function claveNotaCanvas(d){return d.ramo.id+'|'+d.cat.id+'|'+(d.casilla||'')+(d.notaId?'|'+d.notaId:'');}
 // «Interrogación 1 - Parte 2», «I1 P3», «Control 2 (pregunta 1)»: Canvas
 // califica algunas evaluaciones por partes. Sin juntarlas, cada parte se
 // proponía como si fuera la Interrogación 1 entera (Lucas, 2026-12-10).
 const PARTE_CANVAS_RE=/^(.*?\S)[\s_\-–—:,.(]+(?:parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})\s*\)?\s*$/i;
 // «Parte 2» a secas dentro del grupo «Interrogación 1» de Canvas: el grupo es la evaluación.
-const SOLO_PARTE_CANVAS_RE=/^(?:parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})$/i;
+const SOLO_PARTE_CANVAS_RE=/^(parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})$/i;
 function parteCanvas(nombre,grupo){
   const limpio=String(nombre||'').replace(/\s*\[[^\]]*\]\s{0,}/g,' ').trim();
   const sola=SOLO_PARTE_CANVAS_RE.exec(limpio);
-  if(sola)return String(grupo||'').trim()?{base:String(grupo).trim(),parte:sola[1].toUpperCase()}:null;
+  if(sola){
+    const g=String(grupo||'').trim();
+    // «P1» y «P2» sueltos en el grupo «Pruebas» son Prueba 1 y Prueba 2, no
+    // partes de una evaluación: se sumaban en una sola nota (54 + 18 de 120 →
+    // 4,6 en vez de 6,4 y 2,5). La «P» sola cuenta como parte solo si el grupo
+    // nombra una evaluación con su número («Interrogación 1», «I2»).
+    if(!g||(/^p$/i.test(sola[1])&&!/\d\s*$/.test(g)))return null;
+    return {base:g,parte:sola[2].toUpperCase()};
+  }
   const m=PARTE_CANVAS_RE.exec(limpio);
   if(!m)return null;
   const base=m[1].replace(/[\s_\-–—:,.(]+$/,'').trim();
