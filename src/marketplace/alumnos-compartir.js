@@ -109,6 +109,7 @@ function invitacionAlumnosHTML({link,codigo,alumnos,ahora=Date.now(),nombre='',r
     <div class="inv-pie">
       <span>Tu código <strong>${esc(codigo)}</strong></span>
       <button type="button" id="alumnos-renovar" title="El link actual deja de funcionar. Tus alumnos actuales siguen conectados.">Cambiar link</button>
+      <label class="inv-resumen" id="alumnos-resumen-caja" hidden><input type="checkbox" role="switch" id="alumnos-resumen"> Resumen semanal por correo</label>
       <span class="inv-pie-fin">Piloto gratis: por ahora no se cobra.</span>
     </div>
   </div>`;
@@ -442,4 +443,26 @@ function enlazarNotaPrivadaAlumno(caja,al,notas,rpc,vigente){
   };
   campo.addEventListener('input',()=>{if(estado)estado.textContent='';clearTimeout(espera);espera=setTimeout(guardar,1500);});
   campo.addEventListener('blur',guardar);
+}
+
+// Interruptor del correo semanal (profesor_resumen_semanal.sql). Sin el SQL
+// aplicado la consulta falla y el interruptor queda escondido.
+async function enlazarResumenSemanalProfesor(raiz,vigente){
+  const caja=raiz?.querySelector?.('#alumnos-resumen-caja'),casilla=raiz?.querySelector?.('#alumnos-resumen');
+  if(!caja||!casilla||!supabaseClient)return false;
+  try{
+    const {data,error}=await supabaseClient.rpc('mi_resumen_semanal_profesor');
+    if(error||typeof data!=='boolean'||!vigente())return false;
+    casilla.checked=data;caja.hidden=false;
+  }catch(e){return false;}
+  casilla.addEventListener('change',async()=>{
+    const quiere=casilla.checked;casilla.disabled=true;
+    try{
+      const {error}=await supabaseClient.rpc('fijar_resumen_semanal_profesor',{p_activo:quiere});
+      if(error)throw error;
+      showToast(quiere?'Te llegará un resumen cada domingo.':'Ya no te llegará el resumen semanal.');
+    }catch(e){casilla.checked=!quiere;showToast('No pudimos cambiarlo. Intenta de nuevo.',true);}
+    finally{casilla.disabled=false;}
+  });
+  return true;
 }

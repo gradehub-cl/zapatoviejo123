@@ -990,7 +990,7 @@ function contexto({search='',sesion=false}={}){
     ej.run('__archivoEj.ids.every(id=>id.startsWith("ejemplo-alumno-"))'));
   chk('el link de invitación sigue siendo el real',/AB3CDEFG/.test(vistaEj));
   chk('nada de los alumnos de ejemplo se pide ni se escribe en la base',
-    ej.run('__llamadasEj').every(n=>['codigo_alumnos_profesor','mis_alumnos','mis_alumnos_ejemplo','mis_anuncios_profesor'].includes(n)));
+    ej.run('__llamadasEj').every(n=>['codigo_alumnos_profesor','mis_alumnos','mis_alumnos_ejemplo','mis_anuncios_profesor','mi_resumen_semanal_profesor'].includes(n)));
   chk('cambiar una fecha o quitar a un alumno queda en memoria',
     ej.run(`(()=>{const d=ejemploAlumnosPanel.datos,al=d.alumnos[0],r=al.ramos[0];let ok=true;
       return rpcEjemploPanel(d,'fijar_inicio_ramo_alumno',{p_id:al.id,p_ramo:r.id,p_inicio:'2026-09-01'}).then(x=>{ok=ok&&x.data===true&&al.inicio_ramos[r.id]==='2026-09-01';
