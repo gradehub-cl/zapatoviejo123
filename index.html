@@ -1527,10 +1527,11 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="gpa-sub" id="home-gpa-method" style="display:none;"></div>
       <div class="gpa-tags" id="gpa-tags" style="display:none;"></div>
       <div id="gpa-empty-hint" style="display:none;">
-        <div class="gpa-empty-hint">Agrega tu primer ramo para empezar a llevar tus notas.</div>
+        <div class="gpa-empty-hint" id="gpa-empty-texto">Agrega tu primer ramo para empezar a llevar tus notas.</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
           <button class="gpa-start-btn" onclick="openAddRamoModal()">Agregar ramo</button>
           <button class="gpa-start-btn" id="gpa-malla-btn" onclick="openMallaModal()" style="display:none;">Ver mi malla</button>
+          <button class="gpa-start-btn" id="gpa-verano-btn" type="button" onclick="empezarVerano()" style="display:none;"></button>
         </div>
       </div>
     </div>

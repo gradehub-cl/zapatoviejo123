@@ -95,6 +95,7 @@ function renderHome(){
     if(simGlobalBtn)simGlobalBtn.style.display='none';
     const mb=document.getElementById('gpa-malla-btn');
     if(mb)mb.style.display=mallaFaltantes().length?'inline-flex':'none';
+    pintarVeranoInicio();
     // Las insight cards se pintan más abajo; al salir acá quedaban las del
     // semestre recién archivado, apuntando a ramos que ya no existen.
     const ins=document.getElementById('home-insights');
@@ -136,7 +137,7 @@ function renderHome(){
   }
   const cr=totalCreditos(S.ramos);
   const modo=gpaMode(S.ramos);
-  const periodoActual=semester();
+  const periodoActual=etiquetaPeriodoActual();
   const detalleActual=`${S.ramos.length} ${S.ramos.length===1?'ramo':'ramos'}`
     +(modo==='creditos'?` · ${cr} créditos`:'');
   // El costado derecho del promedio estaba vacío. Llevar aquí el contexto que
@@ -305,3 +306,19 @@ function renderHome(){
 // Si las reglas del programa están desplegadas es una preferencia de lectura de
 // esta sesión, igual que el orden de la Agenda: no entra a S ni a gradehub_v1.
 // Plegar un texto no justifica migrar el estado guardado de nadie.
+// ─── Verano en Inicio vacío (Lucas, 2026-12-13) ───
+// Quien archivó su semestre entre diciembre y febrero puede empezar la TAV o
+// el verano con un toque: los ramos se archivan aparte («TAV 2027») y no le
+// suben el semestre. Ya en verano, el texto dice para qué son los ramos.
+function veranoInicioDisponible(fecha=new Date()){
+  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&temporadaVerano(fecha)
+    &&!enVerano(fecha)&&!!(S.historial||[]).length;
+}
+function pintarVeranoInicio(){
+  const texto=document.getElementById('gpa-empty-texto'),btn=document.getElementById('gpa-verano-btn');
+  if(texto)texto.textContent=enVerano()?`Agrega tus ramos de ${etiquetaPeriodoActual()}. Se archivan aparte de tus semestres.`:'Agrega tu primer ramo para empezar a llevar tus notas.';
+  if(!btn)return;
+  const ver=veranoInicioDisponible();
+  btn.style.display=ver?'inline-flex':'none';
+  if(ver)btn.textContent=`Tomo ramos ${enPeriodoVerano()}`;
+}

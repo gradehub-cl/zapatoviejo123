@@ -11,7 +11,8 @@
 --   - Apagado por defecto. Sin fila en amigos_notas, nadie ve nada.
 --   - Lo que se comparte lo calcula la app con el motor de siempre
 --     (ramoAvg/notaFinalOficial) y lo publica ella misma: por ramo, sigla,
---     nombre, promedio redondeado, % evaluado y nivel del semáforo. El servidor
+--     nombre, promedio redondeado, % evaluado, nivel del semáforo y cuántas
+--     notas lleva (solo el número, desde 2026-12-13). El servidor
 --     nunca lee evaluaciones ni notas sueltas de user_ramos para esto.
 --   - Recíproco: solo ve notas de sus amigos quien también comparte las suyas.
 --   - Solo ramos en común: de cada amigo se entregan únicamente los ramos cuya
@@ -65,7 +66,12 @@ begin
                             then round((r ->> 'promedio')::numeric, 1) end,
            'avance', case when jsonb_typeof(r -> 'avance') = 'number' and (r ->> 'avance')::numeric between 0 and 100
                           then round((r ->> 'avance')::numeric)::integer end,
-           'nivel', case when r ->> 'nivel' in ('good', 'warn', 'bad', 'neutral') then r ->> 'nivel' else 'neutral' end)), '[]'::jsonb)
+           'nivel', case when r ->> 'nivel' in ('good', 'warn', 'bad', 'neutral') then r ->> 'nivel' else 'neutral' end)
+           -- Cuántas notas lleva anotadas en el ramo (2026-12-13): solo el
+           -- conteo, para el resumen del grupo. Las apps anteriores no lo
+           -- mandan y entonces la clave no aparece.
+           || case when jsonb_typeof(r -> 'notas') = 'number' and (r ->> 'notas')::numeric between 0 and 500
+                   then jsonb_build_object('notas', round((r ->> 'notas')::numeric)::integer) else '{}'::jsonb end), '[]'::jsonb)
     into limpio
     from (select r from jsonb_array_elements(case when jsonb_typeof(p_ramos) = 'array' then p_ramos else '[]'::jsonb end) r
            where jsonb_typeof(r) = 'object' and coalesce(btrim(r ->> 'sigla'), '') ~ '^[A-Za-z0-9 _.-]{2,20}$'
