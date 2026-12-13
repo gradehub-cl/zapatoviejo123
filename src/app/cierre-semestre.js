@@ -76,7 +76,8 @@ function promedioAcumuladoCierre(historial){
   return gh_notaOficial(gpa(vigentes),gh_reglasNota(S.tenant));
 }
 function datosCierreRamo(r,ramos,periodo){
-  return {tenant:(r.origen&&r.origen.tenant)||S.tenant,sigla:claveReporte(r),periodo,
+  // «TAV 2027» se guarda como el código que acepta el servidor («2027-v»).
+  return {tenant:(r.origen&&r.origen.tenant)||S.tenant,sigla:claveReporte(r),periodo:(typeof codigoPeriodo==='function'&&codigoPeriodo(periodo))||periodo,
     huella:huellaEstructura(estructuraParaConsenso(estructuraDe(r))),
     calculada:notaFinalCierreRamo(r,ramoAvg({...r,avgOverride:undefined,notaOficial:undefined},undefined,ramos)),
     pauta_origen:r.origen&&r.pautaHuella&&!r.consensoRespaldos&&!r.pautaSugerida?.aceptada&&presetRamo(r.nombre,(r.origen&&r.origen.tenant)||S.tenant,(r.origen&&r.origen.carrera)||S.carrera,undefined,siglaParaPrograma(r))&&!pautaEditada(r)?'oficial':'editada'};
@@ -87,7 +88,7 @@ function prepararArchivoSemestre(){
   if(!archivoSemestreNotas||archivoSemestreNotas.cuenta!==(currentUser&&currentUser.id)||archivoSemestreNotas.estado!==S)archivoSemestreNotas={cuenta:currentUser&&currentUser.id,estado:S,valores:new Map()};
   archivoSemestreDraft={cuenta:currentUser&&currentUser.id,estado:S,version:JSON.stringify(S.ramos)};
   const cierre=revisionCierreSemestre({ramos:S.ramos,actual:true});
-  caja.innerHTML=`<div class="modal-title">Archivar ${esc(semester())}</div>
+  caja.innerHTML=`<div class="modal-title">Archivar ${esc(etiquetaPeriodoActual())}</div>
     <p>Revisa tus finales. Si falta alguna evaluación, puedes archivar igual; ese ramo queda fuera del promedio acumulado hasta completarlo.</p>
     <form id="form-cierre-semestre"><div class="cierre-lista">${S.ramos.map((r,i)=>{
       const pendiente=cierre.pendientes.find(x=>x.id===r.id),calculada=promedioCalculadoRamo(r,undefined,S.ramos);
@@ -110,7 +111,7 @@ function guardarArchivoRevisado(){
     if(texto&&!notaPortalValida(valor)){document.getElementById('cierre-error').textContent='Escribe una nota '+rangoNotasTexto()+', o deja el campo vacío.';campo.setAttribute('aria-invalid','true');campo.focus();return;}
     oficiales.push(valor);
   }
-  const label=semester();
+  const label=etiquetaPeriodoActual(),eraVerano=enVerano();
   const copias=JSON.parse(JSON.stringify(S.ramos));
   copias.forEach((r,i)=>{
     if(oficiales[i]!==null)r.notaOficial=oficiales[i];else delete r.notaOficial;
@@ -121,8 +122,10 @@ function guardarArchivoRevisado(){
     r.cierre=datosCierreRamo(r,copias,label);
   });
   S.historial.unshift({id:uid(),label,archivedAt:Date.now(),careerSemestre:S.careerSemestre,gpa:gpa(copias),ramos:copias});
+  // Archivado el verano, lo que se agregue después ya es del semestre que viene.
+  if(eraVerano)S.verano=null;
   S.ramos=[];archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
-  if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label);
+  if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label,{eraVerano});
   else ofrecerCalificarTrasCierre(copias,label);
 }
 function ofrecerCalificarTrasCierre(copias,label){if(typeof ofrecerCalificarRamosCerrados==='function')ofrecerCalificarRamosCerrados(copias,label);}
@@ -144,24 +147,31 @@ function semestreSiguienteCierre(estado,enTav){
   return n+1<=total?n+1:null;
 }
 // Qué ofrece la hoja, en orden: una sola acción principal. Función pura.
-function opcionesSiguientePaso({conProximo,conMalla}){
+function opcionesSiguientePaso({conProximo,conMalla,verano=null}){
   const lista=[];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre','Revisa requisitos y horarios sin topes']);
   if(conMalla)lista.push(['malla','Agregar ramos de tu malla','Los obligatorios de tu semestre']);
   if(!conProximo)lista.push(['agregar','Agregar ramos','Busca cualquier ramo de tu universidad']);
+  // Entre diciembre y febrero, lo que viene puede ser la TAV o el verano:
+  // ramos sueltos que se archivan aparte, sin subir de semestre. Va al final:
+  // la acción principal sigue siendo el semestre siguiente.
+  if(verano)lista.push(['verano',`Tomo ramos ${enPeriodoVerano(verano)}`,'Se archivan aparte del semestre']);
   return lista;
 }
 function mallaTieneSemestre(estado,sem){
   const e=estado||S;
   return !!(e.carrera&&sem&&(((mallaFor(e.tenant,e.carrera)||{})[e.carrera]||{})[sem]||[]).length);
 }
-function ofrecerSiguientePasoCierre(copias,label){
+function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false}={}){
   const caja=document.getElementById('modal-content');if(!caja)return;
   const tav=typeof enVerano==='function'&&enVerano();
-  const siguiente=semestreSiguienteCierre(S,tav);
+  // Recién archivado el verano no se sube de semestre: ya se subió al cerrar
+  // el semestre anterior.
+  const siguiente=eraVerano?null:semestreSiguienteCierre(S,tav);
   const conProximo=typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible();
   const conMalla=!tav&&mallaTieneSemestre(S,siguiente||Number(S.careerSemestre));
-  const opciones=opcionesSiguientePaso({conProximo,conMalla});
+  const verano=!tav&&!eraVerano&&temporadaVerano()?nombreVerano():null;
+  const opciones=opcionesSiguientePaso({conProximo,conMalla,verano});
   const pendientes=copias.filter(r=>r.cierreIncompleto).length;
   caja.innerHTML=`<div class="modal-title">Archivaste ${esc(label)}</div>
     ${pendientes?`<p>${pendientes===1?'Un ramo quedó':`${pendientes} ramos quedaron`} sin nota final. Cuando la tengas, agrégala en tus semestres pasados.</p>`:''}
@@ -179,6 +189,8 @@ function ofrecerSiguientePasoCierre(copias,label){
 // cambió, no se pisa.
 function elegirSiguientePaso(clave,{siguiente,subir,copias,label}){
   const subio=!!(siguiente&&subir&&Number(S.careerSemestre)===siguiente-1);
+  // Quien elige el verano igual queda con el semestre nuevo marcado: la TAV de
+  // enero va antes de ese semestre, y en verano no se vuelve a subir.
   if(subio){S.careerSemestre=siguiente;save();renderHome();}
   if(typeof track==='function')track('cierre_siguiente_paso',{accion:clave,subio});
   closeModal();
@@ -186,10 +198,19 @@ function elegirSiguientePaso(clave,{siguiente,subir,copias,label}){
     proximo:()=>abrirProximoSemestre(),
     malla:()=>openMallaModal(),
     agregar:()=>openAddRamoModal(),
+    verano:()=>empezarVerano(),
     no:()=>ofrecerCalificarTrasCierre(copias,label),
   };
   if(acciones[clave])acciones[clave]();
   return subio;
+}
+// Marca el verano (hasta el 1 de marzo, como en el onboarding) y abre el
+// buscador de ramos. Se puede deshacer en Ajustes → Académico.
+function empezarVerano(){
+  if(!(typeof enVerano==='function'&&enVerano())){S.verano={hasta:finDeVerano()};save();}
+  if(typeof track==='function')track('verano_empezar',{});
+  renderHome();if(typeof renderStats==='function')renderStats();
+  openAddRamoModal();
 }
 function abrirNotaOficialHistorial(histId,ramoId){
   const h=S.historial.find(x=>x.id===histId),r=h&&(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;

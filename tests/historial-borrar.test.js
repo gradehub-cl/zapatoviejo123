@@ -62,6 +62,8 @@ console.log('\n=== Y se le puede corregir de qué semestre es ===');
   vm.runInContext(src,ctx);
 });
 vm.runInContext((app.match(/\nconst PERIODOS_SEMESTRE=\[[\s\S]*?\n\];/)||[''])[0],ctx);
+// El nombre del verano sale de TENANTS (data.js), como en la app.
+vm.runInContext((fs.readFileSync(raiz+'data.js','utf8').match(/\nconst TENANTS=\{[\s\S]*?\n\};/)||[''])[0],ctx);
 vm.runInContext((app.match(/\nlet histRename=[^\n]*/)||[''])[0],ctx);
 
 // Se abre sobre el semestre que ya estaba, para no obligar a elegir de nuevo.
