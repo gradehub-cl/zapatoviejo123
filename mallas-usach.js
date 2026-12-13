@@ -79,7 +79,7 @@ MALLAS_USACH_EXTRA['USACH-BIOQUIMICA']={
   1:['Química General I','Biología Celular I','Matemáticas I','Introducción a la Bioquímica','Inglés I'],
   2:['Química General II','Biología Celular II','Matemáticas II','Física','Inglés II'],
   3:['Química Orgánica I','Fisicoquímica I','Química Inorgánica','Biofísica','Bioestadística','Inglés III'],
-  4:['Química Orgánica II','Físicoquímica II','Química Analítica','Unidad de Investigación I','Inglés IV'],
+  4:['Química Orgánica II','Fisicoquímica II','Química Analítica','Unidad de Investigación I','Inglés IV'],
   5:['Fisiología Animal','Bioquímica I','Análisis Instrumental','Genética'],
   6:['Química Fisiológica','Bioquímica II','Biología Molecular','Microbiología'],
   7:['Técnicas de Biología Molecular','Bioquímica Vegetal','Inmunología'],
@@ -188,7 +188,7 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-CIVIL-EN-ELECTRICIDAD']={
   1:['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Química','Introducción al Diseño en Ingeniería'],
   2:['Cálculo II para Ingeniería','Álgebra II para Ingeniería','Física II para Ingeniería','Introducción a la Ingeniería Eléctrica','Fundamentos de Programación para Ingeniería','Inglés I'],
   3:['Cálculo para Ingeniería Eléctrica','Ecuaciones Diferenciales para Ingeniería Eléctrica','Física para Ingeniería Eléctrica','Fundamentos de Economía para Ingeniería','Inglés II'],
-  4:['Ingeniería Termodinámica y Fluídos','Redes Eléctricas I','Ingeniería Electromagnética','Programación Aplicada en Ingeniería Eléctrica','Taller de Diseño en Ingeniería','Inglés III'],
+  4:['Ingeniería Termodinámica y Fluidos','Redes Eléctricas I','Ingeniería Electromagnética','Programación Aplicada en Ingeniería Eléctrica','Taller de Diseño en Ingeniería','Inglés III'],
   5:['Fundamentos de Probabilidad y Procesos Aleatorios','Redes Eléctricas II','Sostenibilidad en la Ingeniería Eléctrica','Sistemas Electrónicos','Análisis de Señales','Inglés IV'],
   6:['Métodos Numéricos y Optimización','Conversión Electromecánica de la Energía','Regulación y Seguridad Eléctrica','Sistemas Dinámicos','Sistemas Digitales y Microcontroladores','Inglés Comunicativo I'],
   7:['Electrónica de Potencia','Sistemas de Comunicaciones','Sistemas de Control','Sistemas de Energía Eléctrica','Inglés Comunicativo II'],
@@ -232,7 +232,7 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-CIVIL-EN-MECANICA']={
   3:['Cálculo III para Ingeniería','Ecuaciones Diferenciales para Ingeniería','Electricidad y Magnetismo para Ingeniería','Ingeniería de Materiales','Fundamentos de Economía para Ingeniería','Inglés I'],
   4:['Análisis Estadístico para Ingeniería','Métodos Numéricos para Ingeniería','Procesos de Manufactura I','Estática','Taller de Diseño en Ingeniería','Inglés II'],
   5:['Electrotecnia y Electrónica','Mecánica de Fluidos','Procesos de Manufactura II','Resistencia de Materiales','Proyecto Multidisciplinario I','Inglés III'],
-  6:['Dinámica y Vibraciones','Termodinámica','Dinámica de Fluídos y sus aplicaciones','Diseño Mecánico','Taller integrado de Mecánica','Inglés IV'],
+  6:['Dinámica y Vibraciones','Termodinámica','Dinámica de Fluidos y sus aplicaciones','Diseño Mecánico','Taller integrado de Mecánica','Inglés IV'],
   7:['Sistemas de Control de Procesos','Transferencia de Calor y Masa','Finanzas y Administración de Empresas','Diseño Computarizado','Proyecto Multidisciplinario II'],
   8:['Gestión de Operaciones','Energía y Medioambiente','Investigación de Operaciones','Automatización e Instrumentación','Evaluación de Proyectos'],
   9:['Gestión de Activos','Diseño en Termofluidos'],
@@ -328,7 +328,7 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-CIVIL-MECATRONICA']={
   1:['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Ingeniería Mecatrónica','Introducción al Diseño en Ingeniería'],
   2:['Cálculo II para Ingeniería','Álgebra II para Ingeniería','Física II para Ingeniería','Química General para Ingeniería','Fundamentos de Programación para Ingeniería'],
   3:['Cálculo III para Ingeniería','Análisis Estadístico para Ingeniería','Electricidad y Magnetismo para Ingeniería','Ecuaciones Diferenciales y Métodos Numéricos para Ingeniería','Fundamentos de Economía para Ingeniería','Inglés I'],
-  4:['Redes Eléctricas Interdisciplinaria','Materiales para Ingeniería Mecatrónica','Mecánica de Fluídos','Métodos de Programación Interdisciplinaria','Taller de Diseño en Ingeniería','Inglés II'],
+  4:['Redes Eléctricas Interdisciplinaria','Materiales para Ingeniería Mecatrónica','Mecánica de Fluidos','Métodos de Programación Interdisciplinaria','Taller de Diseño en Ingeniería','Inglés II'],
   5:['Administración de Empresas','Estática y Dinámica de Máquinas','Termodinámica y Transferencia de Calor','Análisis de Algoritmos y Estructura de Datos Interdisciplinaria','Sistemas Electrónicos Interdisciplinaria','Inglés III'],
   6:['Ingeniería Económica Interdisciplinaria','Conversión de Energía para Mecatrónica','Resistencia y Elasticidad de Materiales','Fundamentos de Procesos Industriales','Ingeniería de Software Interdisciplinaria','Inglés IV'],
   7:['Fundamentos de Robótica','Manufactura','Procesos de Transporte Industrial','Estructura de Computadores y Sistemas Distribuidos','Seguridad Industrial','Control Automático Industrial'],
@@ -342,7 +342,7 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-DE-EJECUCION-EN-CLIMATIZACION']={
   1:['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Ingeniería en Climatización','Introducción al Diseño en Ingeniería'],
   2:['Cálculo II para Ingeniería','Álgebra II para Ingeniería','Física II para Ingeniería','Dibujo para Climatización','Fundamentos de Programación para Ingeniería'],
   3:['Análisis Estadístico para Ingeniería','Electricidad y Máquinas Eléctricas','Ecuaciones Diferenciales y Métodos Numéricos para Ingeniería','Modelamiento Digital en Construcción y Edificación','Fundamentos de Economía para Ingeniería','Inglés I'],
-  4:['Mecánica de Fluídos','Prevención de Riesgos y Seguridad Industrial','Microcontroladores y Electrónica','Mecánica Técnica','Administración y Gestión de Empresas','Inglés II'],
+  4:['Mecánica de Fluidos','Prevención de Riesgos y Seguridad Industrial','Microcontroladores y Electrónica','Mecánica Técnica','Administración y Gestión de Empresas','Inglés II'],
   5:['Termodinámica','Resistencia de Materiales','Sistemas de Control Automático','Ventilación','Formulación y Evaluación de Proyectos','Inglés III'],
   6:['Transferencia de Calor','Comunicaciones Industriales','Refrigeración','Energías Renovables','Inglés IV'],
   7:['Calefacción','Aplicaciones Computacionales para HVAC-R','Aire Acondicionado','Seminario de Titulación','Proyecto HVAC-R'],
@@ -350,7 +350,7 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-DE-EJECUCION-EN-CLIMATIZACION']={
 
 // Ingeniería de Ejecución en Computación e Informática · 16014_ING EJECUCION EN COMPUTACION E INFORMATICA_0.pdf
 MALLAS_USACH_EXTRA['USACH-INGENIERIA-DE-EJECUCION-EN-COMPUTACION-E-INFORMATICA']={
-  1:['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Ingeniería informática','Métodos de Estudio','Taller de Desarrollo Personal e Integral'],
+  1:['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Ingeniería Informática','Métodos de Estudio','Taller de Desarrollo Personal e Integral'],
   2:['Cálculo II para Ingeniería','Álgebra II para Ingeniería','Física II para Ingeniería','Fundamentos de Computación y Programación','Química General'],
   3:['Electricidad y Magnetismo para Ingeniería','Comunicación Efectiva','Inglés I','Análisis Estadístico para Ingeniería','Ecuaciones Diferenciales y Métodos Numéricos para Ingeniería','Métodos de Programación'],
   4:['Fundamentos de Economía','Inglés II','Ingeniería de Sistemas','Estructura de Computadores','Paradigmas de Programación','Análisis de Algoritmos y Estructura de Datos'],
@@ -387,7 +387,7 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-DE-EJECUCION-EN-MECANICA']={
   1:['Cálculo I para Ingeniería','Álgebra I para Ingeniería','Física I para Ingeniería','Introducción a la Ingeniería Mecánica','Introducción al Diseño en Ingeniería'],
   2:['Cálculo II para Ingeniería','Álgebra II para Ingeniería','Física II para Ingeniería','Dibujo de Ingeniería','Fundamentos de Programación para Ingeniería'],
   3:['Análisis Estadístico para Ingeniería','Electricidad y Máquinas Eléctricas','Ecuaciones Diferenciales y Métodos Numéricos para Ingeniería','Ingeniería de Materiales','Fundamentos de Economía para Ingeniería','Inglés I'],
-  4:['Mecánica Técnica','Mecánica de Fluídos','Microcontroladores y Electrónica','Prevención de Riesgos y Seguridad Industrial','Administración y Gestión de Empresas','Inglés II'],
+  4:['Mecánica Técnica','Mecánica de Fluidos','Microcontroladores y Electrónica','Prevención de Riesgos y Seguridad Industrial','Administración y Gestión de Empresas','Inglés II'],
   5:['Procesos de Manufactura','Termodinámica','Sistemas de Control Automático','Resistencia de Materiales','Formulación y Evaluación de Proyectos','Inglés III'],
   6:['Máquinas y Herramientas con Control Numérico Computarizado','Transferencia de Calor','Diseño Mecánico','Sistemas Hidráulicos','Inglés IV'],
   7:['Planificación y Control de la Producción','Aplicaciones Computacionales en Ingeniería Mecánica','Seminario de Titulación','Sistemas Térmicos','Ingeniería de Mantenimiento'],
@@ -460,7 +460,7 @@ MALLAS_USACH_EXTRA['USACH-KINESIOLOGIA']={
 };
 
 // Licenciatura en Ciencias de la Actividad Física / Entrenador Deportivo · 16097_LIC EN CIENCIAS DE LA ACTIVIDAD FISICA_ENTRENADOR DEPORTIVO.pdf
-MALLAS_USACH_EXTRA['USACH-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA-ENTRENADOR-DEPORTIVO']={
+MALLAS_USACH_EXTRA['USACH-LCAF-ENTRENADOR-DEPORTIVO']={
   1:['Teoría y Práctica del Juego','Acondicionamiento Físico','Bases de la Motricidad','Introducción al Entrenamiento Deportivo','Bases Biológicas de la Actividad Física','Anatomía General','Inglés I'],
   2:['Iniciación Deportiva','Desarrollo y Aprendizaje Motor','Historia del Deporte y Olimpismo','Bases Bioquímicas de la Actividad Física','Anatomía Aplicada','Recursos Tecnológicos para el Entrenador','Inglés II'],
   3:['Halterofilia','Atletismo','Natación','Sociología del Deporte','Bases Neurológicas y Control Motor','Fisiología General','Inglés III'],
@@ -473,9 +473,9 @@ MALLAS_USACH_EXTRA['USACH-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA-ENTREN
 };
 
 // Licenciatura en Ciencias de la Actividad Física / Terapeuta en Actividad Física y Salud · 16096_LIC EN CIENCIA DE LA ACTIVIDAD FISICA_TERAPEUTA EN ACTIVIDAD FISICA Y SALUD.pdf
-MALLAS_USACH_EXTRA['USACH-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA-TERAPEUTA-EN-ACTIVIDAD-FISICA-Y-SALUD']={
-  1:['Desarrollo y Aprendizaje Motor I','Bases Biológicas de la AF I','Anatomía General','Actividad Física y Deporte I','Comunicación Oral y Escrita FI I','Introducción a la TAFS','Inglés I'],
-  2:['Desarrollo y Aprendizaje Motor II','Bases Biológicas de la AF II','Anatomía Aplicada','Actividad Física y Deporte II','Búsqueda y Análisis de la Literatura Científica FI II','Inglés II'],
+MALLAS_USACH_EXTRA['USACH-LCAF-TERAPEUTA-AF-Y-SALUD']={
+  1:['Desarrollo y Aprendizaje Motor I','Bases Biológicas de la AF I','Anatomía General','Actividad Física y Deporte I','Comunicación Oral y Escrita I','Introducción a la TAFS','Inglés I'],
+  2:['Desarrollo y Aprendizaje Motor II','Bases Biológicas de la AF II','Anatomía Aplicada','Actividad Física y Deporte II','Búsqueda y Análisis de la Literatura Científica II','Inglés II'],
   3:['Fisiología de Sistemas I','Medicina del Deporte y Primeros Auxilios','Biomecánica Aplicada a la AF I','Actividad Física y Deporte III','Desarrollo de la Condición Física I','Ética y Desempeño Profesional','Inglés III'],
   4:['Fisiología de Sistemas II','Neurofisiología y Control Motor','Biomecánica Aplicada a la AF II','Actividad Física y Deporte IV','Desarrollo de la Condición Física II','Psicología Aplicada a la AF','Inglés IV'],
   5:['Fisiopatología y Farmacología de ECNT I','Fisiología del Ejercicio I','Análisis de Movimiento','Evaluación y Planificación del entrenamiento y la AF I','Desarrollo de la Condición Física III','Políticas y Programas de AF y Salud','Metodología de la Investigación'],
@@ -542,11 +542,11 @@ MALLAS_USACH_EXTRA['USACH-PEDAGOGIA-EN-FILOSOFIA']={
 // Pedagogía en Historia y Ciencias Sociales · 16051_PEDAGOGÍA EN HISTORIA Y CIENCIAS SOCIALES.pdf
 MALLAS_USACH_EXTRA['USACH-PEDAGOGIA-EN-HISTORIA-Y-CIENCIAS-SOCIALES']={
   1:['Introducción al Saber Histográfico','Introducción al Saber Geográfico','Introducción al Saber Cs. Sociales','Introducción al Saber Pedagógico','Mundo Indígena en Chile y América','Mundo Clásico y Formación de Occidente','Configuración Territorial de Chile y América'],
-  2:['Epistemología de la Historia','Epistemología de la Geografía','Epistemología del Cs. Sociales','Epistemología del Saber Pedagógico','Mundo Colonial en Chile y América','Medioevo y Modernidad Temprana','Representación Cartográfica de la Información Social','Alfabetización Digital'],
+  2:['Epistemología de la Historia','Epistemología de la Geografía','Epistemología de las Cs. Sociales','Epistemología del Saber Pedagógico','Mundo Colonial en Chile y América','Medioevo y Modernidad Temprana','Representación Cartográfica de la Información Social','Alfabetización Digital'],
   3:['Metodología de la Investigación en Historia','Metodología de la Investigación en Cs Sociales','Sociología de la educación','Chile y América en el Siglo XIX','Mundo Moderno y Procesos Revolucionarios','Geografía del medioambiente y Desarrollo Social'],
   4:['Análisis del Sistema Educativo en Chile','Economía, Política y Sociedad','Chile y América en el Siglo XX','Globalización y Construcción del mundo contemporáneo','Geografía del Mundo Globalizado','Planificación territorial y desarrollo sustentable'],
   5:['Análisis de procesos sociales y culturales en perspectiva histórica','Epistemología y metodos de las didácticas en las CCSS','Fundamentos del currículo en Ciencias Sociales','Evaluación para el aprendizaje','Aprendizaje en la Historia, la Geografía y las Cs. Sociales','Inglés I'],
-  6:['Análisis del procesos políticos en perspectiva histórica','Didáctica e Innovación en Historia','Didáctica e innovación en Geografía','Elaboración de instrumentos evaluativos aplicados a las Cs. Sociales','Diversidades en el aula','Diseño y planificación curricular de situaciones de enseñanza y aprendizaje','Inglés II'],
+  6:['Análisis de procesos políticos en perspectiva histórica','Didáctica e Innovación en Historia','Didáctica e innovación en Geografía','Elaboración de instrumentos evaluativos aplicados a las Cs. Sociales','Diversidades en el aula','Diseño y planificación curricular de situaciones de enseñanza y aprendizaje','Inglés II'],
   7:['Didáctica e Innovación en la enseñanza de la economía y la ciudadanía','Creación de Ambientes de Aprendizaje para las Cs.Sociales con TIC','Evaluación para el aprendizaje de Historia, Geografía y las Cs.Sociales','Clima de aula para una ciudadanía democrática','Inglés III'],
   8:['Investigación Educativa en la E-A de la Historia, Geografía y Cs. Sociales','Innovación en educación para la mejora escolar','Desarrollo profesional docente','Liderazgos pedagógicos en la comunidad escolar','Inglés IV'],
   9:['Seminario de Título I'],

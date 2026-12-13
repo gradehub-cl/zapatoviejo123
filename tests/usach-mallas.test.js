@@ -30,6 +30,8 @@ assert.equal(conMalla.length,48,'48 carreras con malla');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
+// submit_catalog_report rechaza p_carrera de más de 80 caracteres (consenso_periodo.sql).
+for(const c of conMalla)assert.ok(c.malla.length<=80,c.malla+' pasa de 80 caracteres: los reportes de ponderaciones fallarían');
 for(const n of ['Medicina','Ingeniería Comercial en Economía','Ingeniería Civil en Informática y Computación','Pedagogía en Física y Matemática','Contador Público y Auditor (Vespertino)'])
   assert.ok(usach.some(c=>c.n===n&&!c.malla),n+' sigue declarable, sin malla');
 

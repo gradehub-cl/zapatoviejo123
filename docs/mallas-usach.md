@@ -61,3 +61,14 @@ Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
 Pendiente: las 27 sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
+
+## Notas de la revisión
+
+- Claves de malla ≤ 80 caracteres: `submit_catalog_report` rechaza `p_carrera`
+  más largo. Las dos de Actividad Física van abreviadas (`USACH-LCAF-…`).
+- Por confirmar contra el PDF: Administración Pública sin 9.° semestre (en
+  el PDF son prácticas/titulación), Periodismo trae «Historia de las
+  Comunicaciones II» sin la I, Obstetricia 6.° con 3 ramos. «Examen
+  Internado I/II» de Kinesiología queda: es un casillero con nota.
+- Otras erratas corregidas en revisión: «FI I/FI II» (sello) en TAFS,
+  Físicoquímica, Fluídos, «del Cs. Sociales», «del procesos».

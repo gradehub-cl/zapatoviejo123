@@ -255,7 +255,8 @@ const CARRERAS_DECLARABLES={
   // por la carrera a la que llevan. 48 llevan malla (mallas-usach.js, del PDF
   // «Descargar Malla»); las que no, y por qué, en docs/mallas-usach.md.
   // `semestres` es la duración oficial cuando no es la de 10–11 que el
-  // onboarding supone (técnicos, ejecuciones, Ingeniería Física).
+  // onboarding supone (técnicos, ejecuciones, carreras de 9 semestres,
+  // Astrofísica e Ingeniería Física).
   usach:[
     {n:'Administración Pública',malla:'USACH-ADMINISTRACION-PUBLICA'},
     {n:'Análisis y Gestión de Procesos Productivos'},
@@ -304,8 +305,8 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Física',malla:'USACH-INGENIERIA-FISICA',semestres:12},
     {n:'Ingeniería Matemática',malla:'USACH-INGENIERIA-MATEMATICA'},
     {n:'Kinesiología',malla:'USACH-KINESIOLOGIA'},
-    {n:'Licenciatura en Ciencias de la Actividad Física / Entrenador Deportivo',malla:'USACH-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA-ENTRENADOR-DEPORTIVO',alias:['Entrenador']},
-    {n:'Licenciatura en Ciencias de la Actividad Física / Terapeuta en Actividad Física y Salud',malla:'USACH-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA-TERAPEUTA-EN-ACTIVIDAD-FISICA-Y-SALUD',alias:['TAFS']},
+    {n:'Licenciatura en Ciencias de la Actividad Física / Entrenador Deportivo',malla:'USACH-LCAF-ENTRENADOR-DEPORTIVO',alias:['Entrenador']},
+    {n:'Licenciatura en Ciencias de la Actividad Física / Terapeuta en Actividad Física y Salud',malla:'USACH-LCAF-TERAPEUTA-AF-Y-SALUD',alias:['TAFS']},
     {n:'Licenciatura en Estudios Internacionales',malla:'USACH-LICENCIATURA-EN-ESTUDIOS-INTERNACIONALES'},
     {n:'Licenciatura en Historia'},
     {n:'Licenciatura en Lingüística Aplicada a la Traducción Inglés-Japonés e Inglés-Portugués'},
