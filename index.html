@@ -161,6 +161,7 @@
      <button type="button" data-lp-ir="lp-s-amigos"><b>Horarios con tus amigos</b><span>Ventanas libres y con quién hacer turno</span></button>
      <button type="button" data-lp-ir="lp-s-todo"><b>Canvas, agenda y malla</b><span>Notas que llegan solas, pruebas y tu carrera</span></button>
      <button type="button" data-lp-ir="lp-s-busca"><b>El programa de tu ramo</b><span>Búscalo y mira cómo se evalúa</span></button>
+     <button type="button" data-lp-ir="lp-s-agente"><b>Contexto para tu agente de IA</b><span>Ya conoce tus ramos, notas y fechas</span></button>
     </div>
    </div>
    <button type="button" class="lp-mlink" data-lp-ir="lp-tuu">Tu universidad</button>
@@ -323,7 +324,7 @@
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>El programa oficial ya está cargado</h3><p>Ponderaciones, eximición y reglas de cada ramo, sacadas del programa de tu U.</p></article>
     <article class="lp-tarj lp-glass lp-ancha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c1-4 9-4 10 0M11 20c1-4 9-4 10 0"/></svg><h3>Tus compañeros completan lo que falta</h3><p>Si tu ramo no tiene programa, te sugerimos las ponderaciones de tu sección. Con tres que coinciden, quedan confirmadas.</p><div class="lp-cons" aria-hidden="true"><i>1</i><i>2</i><i>3</i></div></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><h3>Notas desde Canvas</h3><p>Llegan solas; tú las revisas.</p></article>
-    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg><h3>Programa en PDF</h3><p>Súbelo y lo leemos por ti.</p></article>
+    <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13l2 2 4-4"/></svg><h3>Programa en PDF</h3><p>Súbelo y lo leemos por ti.</p><button class="lp-tarj-abre" type="button" data-lp-pdf aria-haspopup="dialog">Ver cómo<span aria-hidden="true"> →</span></button></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><h3>Agenda de pruebas</h3><p>Todo el semestre en un calendario.</p></article>
     <article class="lp-tarj lp-glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><h3>Malla y horario</h3><p>Tu carrera y tu próximo semestre.</p></article>
     <article class="lp-tarj lp-glass lp-total"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></svg><h3>En la web, el iPhone y Android</h3><p>Se sincroniza solo. En el iPhone, tu promedio también vive en un widget, y al cerrar el semestre te espera tu Wrapped.</p></article>
@@ -402,12 +403,40 @@
   <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
        también el --lp-pct de «Entrado» (ingresos ÷ gastos). -->
 <!-- B · Notificaciones -->
-  <section class="lp-band lp-sube lp-centro" id="lp-s-resenas">
-   <h2 id="lp-rtit">5,0 en el App Store</h2>
-   <p class="lp-lead">Cada ficha es una calificación real del App Store. Las que tienen punto traen comentario: tócalas.</p>
-   <div class="lp-fichas" id="lp-fichas" role="group" aria-label="Calificaciones del App Store"></div>
-   <div class="lp-rgrande"><b id="lp-rnum">5,0</b><span class="lp-estrellas" data-n="5"></span></div>
-   <div class="lp-globo lp-glass" id="lp-globo" aria-live="polite"><p>Toca una ficha con punto para leer lo que escribieron.</p></div>
+  <section class="lp-band lp-zd lp-sube lp-agente" id="lp-s-agente">
+   <div class="lp-zfila lp-ag-fila">
+    <div class="lp-ag-con">
+     <small>Funciona con</small>
+     <ul>
+      <li><svg  viewBox="0 0 24 24" aria-hidden="true" focusable="false"> <path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/> </svg><span><b>Claude</b>Conector de GradeHub</span></li>
+      <li class="lp-ag-gpt"><svg  viewBox="0 0 716 716" aria-hidden="true" focusable="false"> <path fill="currentColor" d="M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z"/> </svg><span><b>ChatGPT</b>Conector de GradeHub</span></li>
+      <li><img src="marcas/google-calendar.svg" alt="" width="24" height="24"><span><b>Google Calendar</b>Tus pruebas en tu calendario</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#E72429" stroke="none" transform="translate(2 2) scale(.1)" d="M29.2 100c0-14.9-11.2-26.9-25.5-28.4C1.5 80.6 0 89.6 0 100s1.5 19.4 3.7 28.4C18 126.9 29.2 114.2 29.2 100L29.2 100zM46.4 90.3c5 0 9 4 9 9s-4 9-9 9 -9-4-9-9S41.5 90.3 46.4 90.3zM170.8 100c0 14.9 11.2 26.9 25.5 28.4 2.2-9 3.7-18.7 3.7-28.4s-1.5-19.4-3.7-28.4C182 73.1 170.8 85.1 170.8 100L170.8 100zM151.3 90.3c5 0 9 4 9 9s-4 9-9 9c-5 0-9-4-9-9S146.3 90.3 151.3 90.3zM99.6 170.9c-15 0-27 11.2-28.5 25.4 9 2.2 18.7 3.7 28.5 3.7s19.5-1.5 28.5-3.7C126.6 182.1 114.6 170.9 99.6 170.9L99.6 170.9zM98.9 142.5c5 0 9 4 9 9 0 4.9-4 9-9 9 -5 0-9-4-9-9C89.9 146.5 93.9 142.5 98.9 142.5zM99.6 29.1c15 0 27-11.2 28.5-25.4 -9-2.2-18.7-3.7-28.5-3.7S80.1 1.5 71.2 3.7C72.7 17.9 84.6 29.1 99.6 29.1L99.6 29.1zM98.9 38.1c5 0 9 4 9 9s-4 9-9 9c-5 0-9-4-9-9S93.9 38.1 98.9 38.1zM149.8 150c-10.5 10.4-11.2 26.9-2.2 38.1 16.5-9.7 30.7-23.9 40.4-40.3C176.8 138.8 160.3 139.6 149.8 150L149.8 150zM136.3 127.6c5 0 9 4 9 9 0 4.9-4 9-9 9 -5 0-9-4-9-9C127.3 131.6 131.4 127.6 136.3 127.6zM49.4 50c10.5-10.4 11.2-26.9 2.2-38.1C35.2 21.6 21 35.8 11.2 52.2 22.5 61.2 39 60.4 49.4 50L49.4 50zM61.4 53c5 0 9 4 9 9s-4 9-9 9 -9-4-9-9S56.5 53 61.4 53zM149.8 50c10.5 10.4 27 11.2 38.2 2.2 -9.7-16.4-24-30.6-40.4-40.3C138.6 23.1 139.3 39.6 149.8 50L149.8 50zM136.3 53c5 0 9 4 9 9s-4 9-9 9c-5 0-9-4-9-9S131.4 53 136.3 53zM49.4 150c-10.5-10.4-27-11.2-38.2-2.2 9.7 16.4 24 30.6 40.4 40.3C60.7 176.1 59.9 160.4 49.4 150L49.4 150zM61.4 127.6c5 0 9 4 9 9 0 4.9-4 9-9 9s-9-4-9-9C52.4 131.6 56.5 127.6 61.4 127.6z"/></svg><span><b>Canvas</b>Tus notas y avisos</span></li>
+     </ul>
+     <p class="lp-nota">Las marcas son de sus dueños. GradeHub se conecta con ellas, pero no está afiliado.</p>
+    </div>
+    <div class="lp-ag-intro">
+    <h2>Dale contexto a tu agente de IA favorito</h2>
+    <p class="lp-lead">Conecta GradeHub con tu agente de IA (Claude, ChatGPT u otro compatible) y deja de explicarle tu vida: ya conoce tus ramos, tus notas, el programa oficial, tus fechas y tu Canvas. Te ayuda a estudiar, calcula con las reglas de tu U y te deja avisos en la app. Nada cambia sin que lo revises.</p>
+    </div>
+   </div>
+   <div class="lp-ag-grid">
+    <div class="lp-ag-sabe lp-glass">
+     <small>Lo que tu agente ya sabe</small>
+     <ul class="lp-ag-ctx" id="lp-ag-ctx">
+      <li data-k="ramos">Tus ramos y secciones</li><li data-k="notas">Tus notas</li><li data-k="programa">El programa oficial</li><li data-k="fechas">Tus fechas de pruebas</li><li data-k="horario">Tu horario</li><li data-k="canvas">Tu Canvas: notas, avisos y evaluaciones</li><li data-k="malla">Tu malla y tu historial</li>
+     </ul>
+     <small class="lp-ag-sep">Lo que hace por ti</small>
+     <ul class="lp-ag-hace"><li>Calcula cuánto necesitas, con las reglas de tu U</li><li>Te arma un plan de estudio con tus fechas</li><li>Anota notas, fechas y ponderaciones como propuesta: tú apruebas en la app</li><li>Te deja avisos en el Inicio de GradeHub</li></ul>
+    </div>
+    <div class="lp-ag-chat lp-glass">
+     <div class="lp-ag-tabs" role="group" aria-label="Elige qué pedirle">
+      <button type="button" aria-pressed="true" data-ag="0">En qué me enfoco</button><button type="button" aria-pressed="false" data-ag="1">Estudiar</button><button type="button" aria-pressed="false" data-ag="2">Cuánto necesito</button><button type="button" aria-pressed="false" data-ag="3">Anotar</button><button type="button" aria-pressed="false" data-ag="4">Mi semana</button>
+     </div>
+     <div class="lp-ag-conv" id="lp-ag-conv" aria-live="polite"></div>
+     <p class="lp-nota">Conversaciones de ejemplo. Las herramientas son las que tu agente usa de verdad.</p>
+    </div>
+   </div>
   </section>
 
   <section class="lp-band lp-centro lp-sube lp-cuentas" id="lp-s-cuentas">
@@ -448,6 +477,15 @@
    </div>
   </section>
  </div>
+  <dialog class="lp-pdfdlg" id="lp-pdfdlg" aria-labelledby="lp-pdf-tit">
+   <div class="lp-pdf-cab"><h3 id="lp-pdf-tit">De tu programa en PDF a tu ramo</h3><button type="button" class="lp-pdf-x" data-lp-pdf-cierra aria-label="Cerrar">×</button></div>
+   <p class="lp-pdf-lead">Si tu ramo no tiene programa cargado, sube el PDF o una foto. GradeHub encuentra las ponderaciones y tú las revisas antes de guardarlas.</p>
+   <div class="lp-pdf-cuerpo">
+    <div class="lp-pdf-hoja" aria-hidden="true"><b>MAT1610 · Cálculo I</b><small>6. Evaluación</small><p>La nota de presentación se calcula con <mark>tres interrogaciones (20% c/u)</mark> y <mark>controles (10%)</mark>.</p><p>El <mark>examen final pondera 30%</mark>. Para aprobar se requiere nota final ≥ 4,0.</p></div>
+    <div class="lp-pdf-ramo"><span class="lp-pdf-sello">Leído de tu PDF · revísalo</span><b>Cálculo I</b><div id="lp-pdf-filas"></div></div>
+   </div>
+   <p class="lp-nota">Un programa de ejemplo.</p>
+  </dialog>
  <footer class="lp-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas.html">Preguntas frecuentes</a><a href="/profes">Soy profesor particular</a><a href="/terminos.html">Términos</a><a href="/privacidad.html">Privacidad</a></nav><div class="lp-redes"><a href="https://www.instagram.com/gradehub.cl/" target="_blank" rel="noopener" aria-label="GradeHub en Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@gradehub.cl" target="_blank" rel="noopener" aria-label="GradeHub en TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></div><div>GradeHub SpA · Hecha en Chile por estudiantes</div></footer>
 </div>
 <script>
@@ -693,27 +731,46 @@ const ci=document.getElementById('lp-cintas');
 if(ci){const fila=(l)=>{let x=l.slice();while(x.length<8)x=x.concat(l);return x.concat(x).map(r=>tarjeta(r,'lp-glass')).join('');};
   const a=R.lista,b=R.lista.slice().reverse();ci.innerHTML='<div class="lp-cinta-r">'+fila(a)+'</div><div class="lp-cinta-r">'+fila(b)+'</div>';}
 document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=est(5)+'<b>'+coma(R.nota)+'</b><span>en el App Store · '+R.n+' calificaciones</span>');
-/* B · las calificaciones caen: una ficha por calificación; las que traen
-   comentario se abren al tocarlas o al pasar el mouse. */
-const fr=document.getElementById('lp-fichas');
-if(fr){const gl=document.getElementById('lp-globo'),num=document.getElementById('lp-rnum');
-  if(R.nota===5)document.getElementById('lp-rtit').textContent=R.n+' de '+R.n+' dieron 5 estrellas';
-  const con=R.lista.map((r,k)=>Math.round((k+.5)*R.n/R.lista.length-.5));
-  const abre=(b,r)=>{fr.querySelectorAll('[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded','true');
-    gl.innerHTML=est(r.r)+'<b>'+esc(r.b)+'</b><small>'+esc(r.n)+' · '+fecha(r.f)+'</small>';};
-  let primera=null;
-  for(let i=0;i<R.n;i++){const k=con.indexOf(i),r=R.lista[k];const b=document.createElement(r?'button':'span');b.className='lp-moneda';b.style.setProperty('--i',i);
-    b.innerHTML=ESTR+'<span>'+(r?r.r:Math.round(R.nota))+'</span>';
-    if(r){b.type='button';b.classList.add('lp-moneda-txt');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Calificación de '+r.r+' estrellas de '+r.n+', con comentario');
-      b.addEventListener('click',()=>abre(b,r));b.addEventListener('mouseenter',()=>abre(b,r));if(!primera)primera=()=>abre(b,r);}
-    else b.setAttribute('aria-hidden','true');
-    fr.appendChild(b);}
-  let hecho=false;const anda=()=>{if(hecho)return;hecho=true;fr.classList.add('lp-cae');
-    const D=reduce?0:110*R.n+700;if(!D){num.textContent=coma(R.nota);if(primera)primera();return;}
-    const t0=performance.now();const paso=t=>{const p=Math.min(1,(t-t0)/D);num.textContent=coma(R.nota*p);if(p<1)requestAnimationFrame(paso);else if(primera&&!fr.querySelector('[aria-expanded=true]'))primera();};requestAnimationFrame(paso);};
-  num.textContent=reduce?coma(R.nota):'0,0';
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){anda();io.disconnect();}},{threshold:.35});io.observe(fr);}else anda();}
 })();
+
+/* Estudia con tu agente (Lucas 13-12). Conversaciones de ejemplo; las
+   herramientas nombradas son las del conector de GradeHub (functions/mcp). */
+(()=>{
+const conv=document.getElementById('lp-ag-conv');if(!conv)return;
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const C=[
+ {k:['notas','fechas','ramos','programa'],m:[['yo','Revisa GradeHub y dime en qué me conviene invertir mi esfuerzo hoy.'],['ia','Tienes dos ramos en riesgo y esta semana hay prueba en ambos: el <b>examen de Cálculo I</b> el miércoles, que pesa 30% y necesitas un 4,6, y la <b>I3 de Microeconomía</b> el jueves, que pesa 20%. Cálculo pesa mucho más, así que hoy y mañana van para Cálculo. El jueves temprano salvamos lo que se pueda de Micro: con un 3,6 en la I3 todavía llegas al examen.','estado del semestre · qué necesito para aprobar · evaluaciones próximas']]},
+ {k:['fechas','programa','canvas'],m:[['yo','Tengo la I3 de Micro el jueves. Ármame un plan para estudiar.'],['ia','Entran los capítulos 7 a 9 según el programa, y en Canvas tu profe avisó que viene monopolio. Te propongo: <b>hoy</b> competencia perfecta, <b>mañana</b> monopolio con la guía 6 y <b>miércoles</b> la prueba del año pasado. Te dejé un aviso en Inicio para el miércoles.','evaluaciones próximas · Canvas · dejar aviso']]},
+ {k:['notas','programa','ramos'],m:[['yo','¿Cuánto necesito en el examen de Cálculo I para pasar?'],['ia','Con tus notas de hoy necesitas <b>4,6</b> en el examen, que pesa 30%. Si sacas 4,0 quedas con 3,8 final.','qué necesito para aprobar']]},
+ {k:['notas','canvas'],m:[['yo','Me saqué un 5,8 en el control 4 de Cálculo, anótalo.'],['ia','Listo, quedó como <b>propuesta</b>. Ábrela en GradeHub para confirmarla y tu promedio se actualiza. También vi en Canvas la nota del control 3 de Micro: ¿te la propongo?','proponer notas · Canvas']]},
+ {k:['horario','fechas','ramos'],m:[['yo','¿Cómo viene mi semana?'],['ia','Lunes y miércoles sales a las 12:10. El miércoles tienes el <b>examen de Cálculo I</b> (30%) y el jueves la <b>I3 de Micro</b> (20%). Tu ventana más larga es el martes de 11:00 a 14:50.','resumen para hoy · horario · evaluaciones próximas']]}];
+const ctx=[...document.querySelectorAll('#lp-ag-ctx li')];let turno=0,corre=0;
+const espera=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+async function habla(i){const id=++corre;conv.innerHTML='';ctx.forEach(li=>li.classList.toggle('lp-ag-usa',C[i].k.includes(li.dataset.k)));
+  for(const [q,t,herr] of C[i].m){await espera(q==='ia'?900:150);if(id!==corre)return;
+    const b=document.createElement('div');b.className='lp-ag-burb lp-ag-'+q;
+    b.innerHTML=t+(herr?'<span class="lp-ag-herr">GradeHub · '+herr+'</span>':'');conv.appendChild(b);requestAnimationFrame(()=>b.classList.add('lp-on'));}}
+document.querySelectorAll('[data-ag]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-ag]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));turno=+b.dataset.ag;habla(turno);}));
+let ya=false;const go=()=>{if(!ya){ya=true;habla(0);}};
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){go();io.disconnect();}},{threshold:.3});io.observe(conv);}else go();
+})();
+
+/* Programa en PDF: panel que se abre desde la tarjeta (Lucas 13-12). */
+(()=>{
+const dlg=document.getElementById('lp-pdfdlg');if(!dlg||!dlg.showModal)return;
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const filas=document.getElementById('lp-pdf-filas'),F=[['Interrogación 1',20],['Interrogación 2',20],['Interrogación 3',20],['Controles',10],['Examen',30]];
+let id=0;const espera=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+async function anima(){const yo=++id;filas.innerHTML='';const ms=[...dlg.querySelectorAll('mark')];ms.forEach(m=>m.classList.remove('lp-on'));
+  for(const m of ms){await espera(420);if(yo!==id)return;m.classList.add('lp-on');}
+  for(const [n,p] of F){await espera(240);if(yo!==id)return;const f=document.createElement('div');f.className='lp-pdf-fila';f.innerHTML='<span>'+n+'</span><b>'+p+'%</b><i style="--p:'+p*2.5+'%"></i>';filas.appendChild(f);requestAnimationFrame(()=>f.classList.add('lp-on'));}}
+let previo=null;
+document.querySelectorAll('[data-lp-pdf]').forEach(b=>b.addEventListener('click',()=>{previo=b;dlg.showModal();anima();}));
+dlg.querySelector('[data-lp-pdf-cierra]').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+dlg.addEventListener('close',()=>{id++;if(previo)previo.focus();});
+})();
+
 
 /* Entrar: la luz del botón de la web (medirLaserAuth), con el color de la landing */
 function armarLaser(btn){
