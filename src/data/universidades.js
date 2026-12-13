@@ -64,6 +64,34 @@ const CALIFICACIONES_CONCEPTUALES_POR_TENANT={
   udp:{AD:7.0,AP:5.0,RP:3.0},
 };
 
+// ─── CÓMO SE LLAMAN LAS EVALUACIONES EN CADA UNIVERSIDAD ─────────────────────
+// Atajos del campo de nombre al armar ponderaciones (sugerenciasEvaluacion) y
+// el ejemplo del placeholder. Solo palabras que salen de documentos de esa
+// universidad: un nombre ajeno («Solemne» en la UC, «Interrogación» fuera de
+// ella) es la señal más rápida de que la app no es para ti. Las comunes
+// (Laboratorio, Informe, Examen…) las agrega la función. FEN, UC, UAI y UAndes
+// siguen en editor-pauta.js; acá van las que se suman.
+const VOCABULARIO_EVALUACION_POR_TENANT={
+  // Los programas oficiales UDD cargados en udd-pautas.js dicen «Certamen» 37
+  // veces y ninguna «Solemne» ni «Prueba»; también «Controles de lectura»,
+  // «Trabajo grupal», «Ejercicios de aplicación», «Análisis de caso», «Bitácora».
+  udd:{ejemplo:'Certamen',nombres:['Certamen 1','Certamen 2','Certamen 3','Control de lectura','Trabajo grupal','Ejercicios de aplicación','Análisis de caso','Bitácora']},
+  // Syllabus CIT-1100 Programación 2026 (Facultad de Ingeniería y Ciencias UDP):
+  // «Solemne 1», «Solemne 2», «Controles», «Laboratorios» y «Examen final».
+  udp:{ejemplo:'Solemne',nombres:['Solemne 1','Solemne 2','Solemne 3','Control 1','Control 2','Control 3']},
+  // Programa MAT022 (Departamento de Matemática USM): tres certámenes, seis
+  // controles y un «Certamen Global» que hace de examen (escala 0 a 100).
+  usm:{ejemplo:'Certamen',nombres:['Certamen 1','Certamen 2','Certamen 3','Certamen Global','Control 1','Control 2','Control 3']},
+  // Programa 3703 de la FAE USACH: «PEP» (prueba escrita parcial) y nota de
+  // ayudantía. Sistema de evaluación del Depto. de Física: «controles, pruebas
+  // parciales programadas, exámenes», y «Examen de Suficiencia» si se reprueba
+  // el examen.
+  usach:{ejemplo:'PEP',nombres:['PEP 1','PEP 2','PEP 3','Prueba parcial','Control 1','Control 2','Control 3','Ayudantía','Examen de suficiencia']},
+  // Programas UACh cargados en uach-pautas.js: «Prueba», «Control parcial»,
+  // «Control de lectura», «Evaluación parcial».
+  uach:{ejemplo:'Prueba',nombres:['Prueba 1','Prueba 2','Prueba 3','Control parcial','Control de lectura','Evaluación parcial']},
+};
+
 // ─── GLIFOS DE UNIVERSIDAD ───────────────────────────────────────────────────
 // Marcas de línea, sin texto, en el mismo lenguaje de trazo que el resto de los
 // íconos de la app. Cada escudo se reduce a su elemento dominante: a 26px un
