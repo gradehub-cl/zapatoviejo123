@@ -526,7 +526,7 @@ const PRESETS_UC={
       'Puedes eliminar una sola interrogación, sin justificar, y pasar su 20% al examen. Este ajuste no se aplica automáticamente',
     ],
     reglasDelCurso:[
-      'Programa 2025-1, sección 4. Revisa que esta pauta corresponda a tu curso',
+      'Programa 2025-1, sección 4. Revisa que estas ponderaciones correspondan a tu curso',
       'Se eliminan los tres peores controles. El programa no fija cuántos habrá; mientras agregas notas, el promedio es parcial',
       'El proyecto tiene una etapa grupal y otra individual, pero este programa no publica sus pesos internos: ingresa la nota final del proyecto',
       'El examen es obligatorio y no hay eximición. Si no asistes, la nota es 1,0, salvo que el curso apruebe el procedimiento de nota pendiente',
@@ -573,7 +573,7 @@ const PRESETS_UC={
     reglasDelCurso:[
       'Programa 2026-2. El documento indica los mismos criterios para todas las secciones de ese período',
       'La nota final combina 70% de cátedra y 30% del Laboratorio de Termodinámica. Si una parte reprueba, queda la menor de ambas notas; 4,0 cuenta como aprobado',
-      'El programa no detalla la pauta interna del laboratorio: ingresa sus evaluaciones según las instrucciones de ese curso',
+      'El programa no detalla las ponderaciones internas del laboratorio: ingresa sus evaluaciones según las instrucciones de ese curso',
       'No hay eximición ni pruebas recuperativas. Las notas de las evaluaciones y la final se redondean a una décima',
     ],
   },
@@ -600,7 +600,7 @@ const PRESETS_UC={
     reglasDelCurso:[
       'Programa 2026-2. El documento indica los mismos criterios para todas las secciones de ese período',
       'La nota final combina 70% de cátedra y 30% del Laboratorio de Electricidad y Magnetismo. Si una parte reprueba, queda la menor de ambas notas; 4,0 cuenta como aprobado',
-      'El programa no detalla la pauta interna del laboratorio: ingresa sus evaluaciones según las instrucciones de ese curso',
+      'El programa no detalla las ponderaciones internas del laboratorio: ingresa sus evaluaciones según las instrucciones de ese curso',
       'No hay eximición ni pruebas recuperativas. La nota final se redondea a una décima',
     ],
   },
@@ -1009,7 +1009,7 @@ const PRESETS_UC={
     ],
     reglasDelCurso:[
       'Syllabus común 2026-2 para las tres secciones: pruebas a las 17:30 y examen a las 08:20. Las cinco actividades se anuncian por sección',
-      'Si el traspaso por pruebas justificadas hace que el examen supere 60%, habrá una recuperativa adicional definida por el profesor, que puede ser oral. En ese caso ajusta la pauta con sus instrucciones',
+      'Si el traspaso por pruebas justificadas hace que el examen supere 60%, habrá una recuperativa adicional definida por el profesor, que puede ser oral. En ese caso ajusta las ponderaciones con sus instrucciones',
     ],
   },
   // prospecto-mat1630-2025-1.pdf, pp. 1-2. El encabezado dice 2024-1,
@@ -1023,7 +1023,7 @@ const PRESETS_UC={
       ['Laboratorio',10],
       ['Examen',30],
     ],
-    reglasDelCurso:['Pauta de un programa anterior. Confirma que corresponda a tu semestre'],
+    reglasDelCurso:['Ponderaciones de un programa anterior. Confirma que corresponda a tu semestre'],
   },
   // Contenidos-Normativas-MAT1640, pp. 1-2. El calendario es de abril a julio;
   // el recuperativo se ubica al comienzo del segundo semestre de 2026.
