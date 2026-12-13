@@ -23,11 +23,11 @@
     "predeploy": "npm run build"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.5.2",
+    "@capacitor/cli": "8.7.1",
     "@electric-sql/pglite": "0.3.16",
     "@supabase/supabase-js": "2.112.2",
     "acorn": "8.15.0",
-    "wrangler": "4.123.0"
+    "wrangler": "4.173.1"
   },
   "dependencies": {
     "@capacitor/android": "8.5.2",
