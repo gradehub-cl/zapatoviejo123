@@ -1,7 +1,7 @@
 {
   "name": "GradeHub",
   "short_name": "GradeHub",
-  "description": "Tu promedio universitario, claro y al instante. Registra tus notas, simula escenarios y calcula qué nota necesitas para aprobar.",
+  "description": "Tu semestre, más claro. Registra tus notas, simula escenarios y calcula qué nota necesitas para aprobar.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

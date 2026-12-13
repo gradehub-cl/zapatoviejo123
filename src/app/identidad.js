@@ -108,8 +108,12 @@ function applyTheme(){
   r.setProperty('--red',sem.red);
   r.setProperty('--red-bg',sem.redBg);
   SURFACE_KEYS.forEach(k=>r.setProperty('--'+k,surf[k]));
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',surf.bg);
+  // Son dos metas (claro y oscuro, por media). El navegador usa la que calza con
+  // el sistema, así que se actualizan las dos: si solo cambiaba la primera, en
+  // claro la barra quedaba en el gris fijo del HTML aunque el fondo fuera otro.
+  const sel='meta[name="theme-color"]';
+  const metas=typeof document.querySelectorAll==='function'?document.querySelectorAll(sel):[document.querySelector(sel)];
+  metas.forEach(m=>{if(m)m.setAttribute('content',surf.bg);});
 }
 // Si el sistema cambia de claro a oscuro, recalcular las superficies del tema
 if(window.matchMedia){
