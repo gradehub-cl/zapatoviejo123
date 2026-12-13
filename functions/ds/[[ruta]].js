@@ -12,7 +12,8 @@ import { CuerpoDemasiadoGrande, leerBytes } from '../canvas-conexion.js';
 //    Cloudflare. El país sale de ahí o no sale; no necesitamos más.
 //  - Solo se reenvían las rutas y los eventos del proyecto de GradeHub.
 //  - La librería va fijada a una versión: no corre código que cambie solo.
-const LIB='https://cdn.jsdelivr.net/npm/posthog-js@1.446.0/dist/array.no-external.js';
+const VERSION_LIB='1.446.0';
+const LIB=`https://cdn.jsdelivr.net/npm/posthog-js@${VERSION_LIB}/dist/array.no-external.js`;
 const API='https://eu.i.posthog.com';
 const POSTHOG_KEY='phc_ra6Ep8uC7H76FrnScWUnuj3jiJYThtW3sZKuLDoqbZpF';
 const RUTA_CONFIG=`array/${POSTHOG_KEY}/config`;
@@ -66,7 +67,8 @@ async function leerCarga(request,consulta,signal){
 export async function reenviarAnalitica(request,ruta,pedir=fetch){
   const metodo=request.method;
   const signal=AbortSignal.timeout(10000);
-  if(ruta==='lib.js'){
+  // lib.js sigue disponible para las versiones de la app publicadas antes de SRI.
+  if(ruta===`lib-${VERSION_LIB}.js`||ruta==='lib.js'){
     if(metodo!=='GET')return vacia(405);
     const r=await pedir(LIB,{redirect:'manual',signal,cf:{cacheTtl:86400,cacheEverything:true}});
     if(!r.ok)return vacia(502);
@@ -108,7 +110,7 @@ export async function reenviarAnalitica(request,ruta,pedir=fetch){
   }
   const r=await pedir(destino.toString(),{method:metodo,headers:cabeceras,body:cuerpo,redirect:'manual',signal});
   if(r.status>=300&&r.status<400){if(r.body)void r.body.cancel().catch(()=>{});return vacia(502);}
-  // Estas rutas viven en gradehub.cl. Solo /lib.js sirve código ejecutable.
+  // Solo las rutas de la librería sirven código ejecutable desde gradehub.cl.
   const tipo=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
   const salida=new Headers({
     'Cache-Control':'no-store',

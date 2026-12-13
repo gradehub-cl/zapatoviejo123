@@ -52,6 +52,9 @@ function track(event, params){
 // La clave phc_ es pública por diseño (va en el navegador, como la
 // sb_publishable_). Vacía = PostHog apagado y la app queda igual que antes.
 const POSTHOG_KEY='phc_ra6Ep8uC7H76FrnScWUnuj3jiJYThtW3sZKuLDoqbZpF';
+const POSTHOG_LIB='/ds/lib-1.446.0.js';
+// SHA-384 de dist/array.no-external.js en el paquete oficial de esta versión.
+const POSTHOG_INTEGRIDAD='sha384-xZvHFOegBc4yiMdiwRQThwrbgs24/on0IZMVE16Xuna+WaXTLmXrxep979fA9yqg';
 // Solo producción y la app: localhost y las vistas previas no ensucian los datos.
 function analiticaPropiaActiva(){
   if(!POSTHOG_KEY)return false;
@@ -115,7 +118,8 @@ function iniciarAnaliticaPropia(){
   const fallar=()=>{_analiticaPropiaEstado='falló';_analiticaPropiaCola=[];};
   try{
     const s=document.createElement('script');
-    s.src=baseAnaliticaPropia()+'/ds/lib.js';s.async=true;
+    s.integrity=POSTHOG_INTEGRIDAD;s.crossOrigin='anonymous';s.referrerPolicy='no-referrer';
+    s.src=baseAnaliticaPropia()+POSTHOG_LIB;s.async=true;
     s.onerror=fallar;
     s.onload=()=>{
       const ph=window.posthog;
