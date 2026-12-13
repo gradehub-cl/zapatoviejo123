@@ -37,6 +37,7 @@
 --   profiles.id        → auth.users.id   CASCADE
 --   user_ramos.user_id → auth.users.id   CASCADE
 --   catalog_reports.user_id → auth.users.id   CASCADE
+--   user_ramos_versiones.user_id → auth.users.id   CASCADE  (user_ramos_versiones.sql, 2026-12)
 --
 -- Verificado contra `pg_constraint` el 2026-08-07: las tres cascadean, y las
 -- ocho tablas internas de `auth` también. Después de borrar una cuenta real
