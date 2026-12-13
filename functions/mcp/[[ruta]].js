@@ -842,13 +842,23 @@ async function guardarPropuestaCambioClase(token, estado, args) {
   const delDia = ocurrenciasDeFecha(bloques, fecha);
   if (!delDia.length) return { error: `${ramo.nombre} no tiene clases los ${NOMBRE_DIA[dia]} según el horario vigente para el ${fecha}. Revisa ver_horario.` };
   const horas = delDia.map(c => c.inicio).join(', ');
-  const calzan = inicio ? delDia.filter(c => c.inicio === inicio || c.bloque.inicio === inicio) : delDia;
+  // Primero la hora vigente (la que muestra ver_horario); si ninguna calza, la
+  // habitual, pero solo entre las clases propias de ese día: una clase movida
+  // hacia ese día no compite por su hora de siempre.
+  let calzan = inicio ? delDia.filter(c => c.inicio === inicio) : delDia;
+  if (inicio && !calzan.length) calzan = delDia.filter(c => c.original === fecha && c.bloque.inicio === inicio);
   if (!calzan.length) return { error: `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene clases a las ${horas}. Revisa en ver_horario cuál es la hora vigente.` };
   if (calzan.length > 1) return { error: inicio
     ? 'Hay dos clases que coinciden con la misma hora vigente o habitual. Identifica la clase en Horario.'
     : `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene más de una clase (${horas}). Indica cuál con «inicio».` };
   const [clase] = calzan;
   if (clase.original !== fecha) return { error: 'Esa clase fue movida a otro día. Revisa o edita ese cambio directamente en Horario.' };
+  // La app arma el cambio desde la hora y sala habituales y reemplaza el de ese
+  // día: aceptar esta propuesta borraría en silencio lo que la persona ya cambió.
+  const previo = clase.cambio && typeof clase.cambio === 'object' ? clase.cambio : null;
+  if (previo && (HORA_OK.test(previo.inicio) || HORA_OK.test(previo.fin) || typeof previo.sala === 'string')) {
+    return { error: `Esa clase ya tiene un cambio guardado para el ${fecha} (${previo.inicio || clase.bloque.inicio}${typeof previo.sala === 'string' && previo.sala.trim() ? `, sala ${previo.sala.trim()}` : ''}). Pídele a la persona que lo edite en Horario.` };
+  }
   const habitual = clase.bloque.inicio;
   // La app aplica la propuesta por día de la semana y hora habitual.
   if (bloques.filter(b => b.dias.includes(dia) && b.inicio === habitual).length !== 1) {

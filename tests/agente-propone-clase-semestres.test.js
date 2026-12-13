@@ -88,10 +88,17 @@ const LUNES = '2026-12-14';
   bloques[0].cambios = { [LUNES]: { inicio: '10:00', fin: '11:10' } };
   let totalCambios = cuantosCambios();
   r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '10:00', sala: 'B12', fuente: 'Correo' });
-  chk('acepta la hora vigente y guarda la referencia a la hora habitual',
-    !err(r) && cuantosCambios() === totalCambios + 1 && ultimo('proponer_cambio_clase_agente').p_cambio.inicio === '08:20');
+  chk('con un cambio ya guardado ese día no propone otro (la app lo pisaría)',
+    /ya tiene un cambio guardado/.test(err(r)) && cuantosCambios() === totalCambios);
   r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '08:20', sala: 'B12', fuente: 'Correo' });
-  chk('la hora habitual sigue funcionando si identifica una sola clase', !err(r));
+  chk('por la hora habitual tampoco pisa el cambio guardado', /ya tiene un cambio guardado/.test(err(r)) && cuantosCambios() === totalCambios);
+  delete bloques[0].cambios;
+  bloques.push({ dias: ['J'], inicio: '14:00', fin: '15:10', cambios: { '2026-12-17': { fecha: LUNES, inicio: '17:00', fin: '18:10' } } });
+  r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '14:00', sala: 'B12', fuente: 'Correo' });
+  chk('una clase movida a ese día no compite por su hora habitual',
+    !err(r) && cuantosCambios() === totalCambios + 1 && ultimo('proponer_cambio_clase_agente').p_cambio.inicio === '14:00');
+  bloques.pop();
+  bloques[0].cambios = {};
   bloques[0].cambios[LUNES] = { inicio: '14:00', fin: '15:10' };
   totalCambios = cuantosCambios();
   r = await llamar('proponer_cambio_clase', { ramo: 'SYN100', fecha: LUNES, inicio: '14:00', sala: 'B12', fuente: 'Correo' });
