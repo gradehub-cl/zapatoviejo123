@@ -89,7 +89,16 @@ function r2(n){return Math.round(n*100)/100;}
 // Es la misma `gh_notaOficial` del motor, con las reglas de la universidad de
 // la cuenta (GH_REGLAS_NOTA_POR_TENANT): en la UAndes 3,946 → 3,95 → 4,0. Lleva
 // el margen de punto flotante: un 3,95 exacto que llega como 3,9499999… es 4,0.
-function notaFinalOficial(n){return n===null||isNaN(n)?null:gh_notaOficial(Number(n),gh_reglasNota(S.tenant));}
+// Con ramo, la regla de SU universidad (de donde viene, o la de su cierre), como
+// el motor y el promedio del semestre: un ramo de otra U no se ve aprobado en la
+// ficha y entra reprobado al promedio (Lucas, 13-12). Sin ramo, la de la cuenta.
+// Solo si comparte escala con la cuenta: las notas se anotan en la escala de la
+// cuenta, y quien se cambió a la USM (0–100) no puede calcular con la de 1 a 7.
+function tenantDelRamo(r){
+  const propio=(r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant);
+  return propio&&gh_mismaEscalaNotas(propio,S.tenant)?propio:S.tenant;
+}
+function notaFinalOficial(n,r){return n===null||isNaN(n)?null:gh_notaOficial(Number(n),gh_reglasNota(r?tenantDelRamo(r):S.tenant));}
 // La nota que necesitas se redondea HACIA ARRIBA, nunca al más cercano.
 //
 // Con `nf()` la app podía decirte un número menor al que de verdad hace falta:
@@ -141,10 +150,10 @@ function nivelNota(n,yaOficial=false){
   return v>=e.aprueba+(e.max-e.aprueba)/3?'good':v>=e.aprueba?'warn':'bad';
 }
 function notaAprobada(n){return nivelNota(n)==='warn'||nivelNota(n)==='good';}
-function fmtPromedioDato(n){
-  const v=notaFinalOficial(n);return v===null?'—':v.toFixed(1);
+function fmtPromedioDato(n,r){
+  const v=notaFinalOficial(n,r);return v===null?'—':v.toFixed(1);
 }
-function fmtPromedio(n){return notaConComa(fmtPromedioDato(n));}
+function fmtPromedio(n,r){return notaConComa(fmtPromedioDato(n,r));}
 // El semáforo conserva sus categorías: una nota bajo 4,0 no puede parecerse a
 // una aprobada. Dentro de cada categoría sí graduamos el color para que 1,0 y
 // 3,9, por ejemplo, no se sientan igual de urgentes.

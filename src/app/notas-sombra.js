@@ -81,7 +81,7 @@ function modeloNotasSombra(r,fijas=new Map()){
   if(cats.some(c=>c.dropLowest&&pendientes.some(p=>p.catId===c.id)))return null;
   const fijadas=new Map();
   pendientes.forEach(p=>{const v=fijas.get(p.clave);if(Number.isFinite(v))fijadas.set(p.clave,Math.max(p.minimo,Math.min(maximo,Math.round(v*10)/10)));});
-  const finales=valores=>notaFinalOficial(ramoAvg(proyectarNotasSombra(r,pendientes,valores)));
+  const finales=valores=>notaFinalOficial(ramoAvg(proyectarNotasSombra(r,pendientes,valores)),r);
   const base={pendientes,fijas:fijadas,minimo,maximo,meta};
   if(fijadas.size===pendientes.length)return {...base,auto:new Map(),libres:[],necesaria:null,estado:'cerrado',final:finales(fijadas)};
   const auto=new Map(pendientes.filter(p=>!fijadas.has(p.clave)&&p.minimo>minimo).map(p=>[p.clave,p.minimo]));
