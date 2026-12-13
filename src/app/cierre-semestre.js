@@ -31,7 +31,7 @@ function revisionCierreSemestre(base){
 function cierreRamoIncompleto(r,ramos){
   return !!(r&&r.cierreIncompleto&&!notaPortalValida(r.notaOficial)&&revisionCierreSemestre({actual:false,ramos:ramos||[r]}).pendientes.some(x=>x.id===r.id));
 }
-function notaFinalCierreRamo(r,v){return gh_notaOficial(v,gh_reglasNota((r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant)||S.tenant));}
+function notaFinalCierreRamo(r,v){return notaFinalOficial(v,r||{});}
 // Un ramo con todas sus notas ya tiene final: la universidad la redondea a la
 // décima y el promedio del semestre se saca con ESA nota, no con el valor
 // exacto. Promediando 5,6467 / 5,925 / 6,94 / 5,355 / 6,888 daba 6,1509 → «6,2»,

@@ -138,7 +138,7 @@ var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCate
 const {notaRegistradaRamo,promedioCalculadoRamo}=calculoRamo;
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
-  if(oficial===null){const f=notaFinalOficial(v,r);return f===null?'—':notaConComa(f.toFixed(1));}
+  if(oficial===null)return fmtPromedio(v,r);
   return oficial.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2,useGrouping:false});
 }
 // Una compuerta es una excepción explícita al promedio: puede reprobar aunque
@@ -370,7 +370,7 @@ function contextoVinculoRamo(r){
   if(!partes.externo.ramo)return {link,soloCatedra:true,falta:true,html:`Tu nota final incluye un ${r2(link.peso)}% del ${esc(link.ramo)}. Agrégalo para verla completa`};
   if(partes.externo.valor===null)return {link,soloCatedra:true,falta:false,html:`Agrega notas en ${esc(link.ramo)} para ver la nota combinada. Por ahora, solo cátedra`};
   const propia=partes.propio.valor,externa=partes.externo.valor;
-  const estado=(v)=>v===null?'sin notas':notaFinalOficial(v)<partes.min?'bajo el mínimo':'cumple el mínimo';
+  const estado=(v)=>v===null?'sin notas':notaFinalOficial(v,r)<partes.min?'bajo el mínimo':'cumple el mínimo';
   return {link,soloCatedra:false,falta:false,html:`Cátedra ${fmtPromedio(propia)} (${estado(propia)}) · Laboratorio ${fmtPromedio(externa)} (${estado(externa)}). Cada ficha conserva su propia nota`};
 }
 function agregarLaboratorioVinculado(){

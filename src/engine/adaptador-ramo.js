@@ -11,8 +11,15 @@ function gh_crearCalculoRamo(deps){
   // donde viene (`origen`), si no la de su cierre, y si no la de la cuenta. Así
   // la ficha, el promedio del semestre y el cierre dicen lo mismo aunque la
   // persona tenga un ramo de otra U. Sin ramo ni cuenta, la regla común.
-  const tenantDeRamo=r=>(r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant)
-    ||(typeof deps.tenant==='function'?deps.tenant():null);
+  // `origen` guarda la U que tenía la cuenta al agregar el ramo: si la persona
+  // se cambió a una U con OTRA escala (USM 0–100), sus notas ya están en la
+  // escala de la cuenta y calcular con la vieja daría una nota necesaria
+  // absurda. Solo se usa la U del ramo si comparte escala y nota de aprobación.
+  const tenantDeRamo=r=>{
+    const cuenta=typeof deps.tenant==='function'?deps.tenant():null;
+    const propio=(r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant);
+    return propio&&gh_mismaEscalaNotas(propio,cuenta)?propio:cuenta;
+  };
   const reglasNota=r=>gh_reglasNota(tenantDeRamo(r));
   const notaRegistradaRamo=r=>gh_notaRegistradaRamo(r,reglasNota(r));
   const S={get ramos(){return deps.ramos();}};

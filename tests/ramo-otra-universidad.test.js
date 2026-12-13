@@ -55,4 +55,19 @@ run(`S.ramos[0].categorias[1].notas=[{id:'x',nombre:'x',valor:${mostrada},peso:1
 assert.ok(run('notaRamoParaResumen(S.ramos[0],S.ramos)')>=4,'la necesaria alcanza con la regla de la UC');
 run(`S.ramos[0].categorias[1].notas=[{id:'x',nombre:'x',valor:${mostrada-0.1},peso:1}]`);
 assert.ok(run('notaRamoParaResumen(S.ramos[0],S.ramos)')<4,'una décima menos no alcanza');
+
+// 5) Quien se cambió a una U con OTRA escala (USM 0–100) anota en la escala de
+// la cuenta: el ramo con origen de 1 a 7 se calcula con la cuenta, nunca con una
+// necesaria negativa ni un «aprobado» con 40/100.
+cerca(necesaria(ramo('a',40,null,'uc'),'usm'),necesaria(ramo('a',40,null),'usm'),'cuenta USM con ramo de origen UC');
+assert.ok(necesaria(ramo('a',40,null,'uc'),'usm')>=55,'la necesaria sigue en la escala 0–100');
+cerca(necesaria(ramo('a',5.5,null,'usm'),'uc'),necesaria(ramo('a',5.5,null),'uc'),'cuenta UC con ramo de origen USM');
+estado([ramo('a',40,40,'uc')],'usm');
+assert.equal(run('nivelRamo(S.ramos[0],ramoAvg(S.ramos[0]))'),'bad');
+cerca(run('notaRamoParaResumen(S.ramos[0],S.ramos)'),40,'promedio en la escala de la cuenta');
+
+// 6) La animación tras anotar termina en el mismo número y color que la ficha.
+estado([ramo('a',3.946,3.946,'uc')],'uandes');
+assert.equal(run('promedioMarkup(ramoAvg(S.ramos[0]),"ramo",S.ramos[0])'),'3<span class="ramo-decimal">,9</span>');
+assert.equal(run('cambioDeUmbral(4.2,ramoAvg(S.ramos[0]),S.ramos[0])'),true,'de 4,2 a 3,9 cruza a reprobado');
 console.log('ramo de otra universidad OK');
