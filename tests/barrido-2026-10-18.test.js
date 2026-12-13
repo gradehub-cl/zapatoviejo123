@@ -104,6 +104,7 @@ const alto=(css.match(/([^{}]+)\{min-height:44px;\}/g)||[]).join(',');
 (async()=>{
   console.log('\n=== El agente no da por próxima una evaluación con nota ===');
   const ctxMcp={console,Response,structuredClone,Date,Intl,HERRAMIENTAS:[],NOMBRES:['estado_semestre'],validarPropuestaRamos:()=>null,module:{exports:{}},exports:{}};
+  Object.assign(ctxMcp,{AbortSignal,leerJson:peticion=>peticion.json()});
   const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago'}).format(new Date());
   const enDias=n=>{const d=new Date(hoy+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
   const estado={ramos:[{id:'r1',nombre:'Ramo Sintético',gates:[],creditos:10,categorias:[

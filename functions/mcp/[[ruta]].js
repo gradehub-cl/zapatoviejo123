@@ -18,10 +18,13 @@
 import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto, validarCambioClase, validarSemestresAnteriores } from './herramientas.js';
 import motorCompartido from '../../engine.js';
 import { consultarCanvas } from './canvas-lecturas.js';
+import { CuerpoDemasiadoGrande, leerJson } from '../canvas-conexion.js';
 import MALLAS from './mallas-datos.js';
 
 const SUPABASE_URL = 'https://lsulsnswzesyekpsvlql.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
+const MAX_PEDIDO_MCP = 256 * 1024;
+const PLAZO_PEDIDO_MCP = 8000;
 
 // Las versiones que este servidor sabe hablar, de la más nueva a la más vieja.
 // Importa para los conectores de ChatGPT, Claude y Gemini: piden una versión de
@@ -47,6 +50,8 @@ const esObjeto = valor => valor !== null && typeof valor === 'object' && !Array.
 function rpc(nombre, cuerpo) {
   return fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
     method: 'POST',
+    redirect: 'manual',
+    signal: AbortSignal.timeout(12000),
     headers: {
       'Content-Type': 'application/json',
       apikey: SUPABASE_ANON_KEY,
@@ -59,11 +64,16 @@ function rpc(nombre, cuerpo) {
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
   });
 
 const respuesta = (id, result) => json({ jsonrpc: '2.0', id, result });
-const error = (id, code, message) => json({ jsonrpc: '2.0', id, error: { code, message } });
+const error = (id, code, message, status = 200) => json({ jsonrpc: '2.0', id, error: { code, message } }, status);
+
+function origenMcpPermitido(request) {
+  const origen = request?.headers?.get('Origin');
+  return origen == null || origen === new URL(request.url).origin;
+}
 
 // El esquema que MCP espera para cada herramienta. Se arma desde la misma lista
 // que usa el despacho, para que no puedan divergir: una herramienta anunciada y
@@ -1712,13 +1722,17 @@ function despachar(nombre, estado, args) {
 }
 
 export async function onRequestPost({ request, params, env = {} }) {
+  if (!origenMcpPermitido(request)) return error(null, -32600, 'Origen no permitido.', 403);
   const token = String((params.ruta && params.ruta[0]) || '');
   if (!tokenValido(token)) return json({ error: 'Not found' }, 404);
 
+  const signal = AbortSignal.timeout(PLAZO_PEDIDO_MCP);
   let peticion;
   try {
-    peticion = await request.json();
-  } catch {
+    peticion = await leerJson(request, MAX_PEDIDO_MCP, signal);
+  } catch (e) {
+    if (e instanceof CuerpoDemasiadoGrande) return error(null, -32600, 'Solicitud MCP demasiado grande.', 413);
+    if (signal.aborted) return error(null, -32600, 'La solicitud MCP tardó demasiado.', 408);
     return error(null, -32700, 'JSON inválido');
   }
 
@@ -1881,6 +1895,7 @@ export async function onRequestPost({ request, params, env = {} }) {
 
 // Un GET sirve para comprobar que la vinculación quedó viva sin ejecutar nada.
 export async function onRequestGet({ params, request }) {
+  if (!origenMcpPermitido(request)) return error(null, -32600, 'Origen no permitido.', 403);
   const token = String((params.ruta && params.ruta[0]) || '');
   if (!tokenValido(token)) return json({ error: 'Not found' }, 404);
   // Un cliente que abre el canal de eventos pide text/event-stream. No lo

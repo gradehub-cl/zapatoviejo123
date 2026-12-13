@@ -133,7 +133,7 @@ chk('una propuesta de ajustes mal formada no se muestra',run(`propuestaAjustesLi
 // ── Endpoint MCP: qué RPC llama cada propuesta ──
 async function endpoint(estado,name,args){
   const llamadas=[];
-  const c={console,Response,structuredClone,module:{exports:{}},exports:{},
+  const c={console,Response,structuredClone,module:{exports:{}},exports:{},AbortSignal,leerJson:peticion=>peticion.json(),
     fetch:async(url,options)=>{llamadas.push({url,cuerpo:JSON.parse(options.body||'{}')});
       return {ok:true,json:async()=>url.endsWith('/agente_datos')?structuredClone(estado):'00000000-0000-4000-8000-0000000000aa'};}};
   vm.createContext(c);

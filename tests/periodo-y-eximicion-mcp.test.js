@@ -38,6 +38,7 @@ chk('un ramo sin regla en el catálogo no conserva una copia vieja', !('eximicio
 const enApp = run(`(()=>{const r=normalize({tenant:'fen',ramos:[${JSON.stringify(ramo)}]}).ramos[0];S.ramos=[r];return {avance:1-estadoParaNotaNecesaria(r).pendiente,necesita:notaNecesaria(r)};})()`);
 
 const mcp = { console, Response, structuredClone, Intl, HERRAMIENTAS: [], NOMBRES: ['listar_ramos', 'que_necesito_para_aprobar'],
+  AbortSignal, leerJson: peticion => peticion.json(),
   fetch: async () => ({ ok: true, json: async () => ({ ramos: [structuredClone(ramo)] }) }), module: { exports: {} }, exports: {} };
 vm.createContext(mcp);
 vm.runInContext(leer('engine.js'), mcp);

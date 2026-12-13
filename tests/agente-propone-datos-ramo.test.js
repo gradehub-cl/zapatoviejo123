@@ -45,6 +45,7 @@ const TOKEN = 'c'.repeat(64), ID = '11111111-2222-4333-8444-555555555555';
   const llamadas = [];
   const estado = { ramos: [{ id: 'r1', nombre: 'Curso sintético', sigla: 'SYN100', seccion: 3, creditos: 10, categorias: [], origen: { ramoKey: 'SYN100' } }] };
   const ctx = { console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], NOMBRES: ['proponer_datos_ramo'], validarPropuestaDatosRamo: val,
+    AbortSignal, leerJson: peticion => peticion.json(),
     fetch: async (url, options) => { llamadas.push({ url, options }); return { ok: true, json: async () => url.endsWith('agente_datos') ? estado : ID }; }, module: { exports: {} }, exports: {} };
   vm.createContext(ctx); vm.runInContext(leer('engine.js'), ctx);
   ctx.motorCompartido = { gh_crearCalculoRamo: ctx.module.exports.gh_crearCalculoRamo };

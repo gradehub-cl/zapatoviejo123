@@ -21,7 +21,7 @@ const json = (d,headers) => Response.json(d,{headers});
       // mallas-datos.js lo genera el deploy; acá basta uno vacío.
       plugins:[{name:'mallas',setup(b){b.onResolve({filter:/mallas-datos\.js$/},()=>({path:'mallas',namespace:'mallas'}));b.onLoad({filter:/.*/,namespace:'mallas'},()=>({contents:'export default {}'}));}}]});
     const modulo = n => import(pathToFileURL(path.join(dir,n+'.mjs')).href);
-    const {onRequestPost} = await modulo('[[ruta]]'), {cifrarTokenCanvas,llaveDe} = await modulo('canvas-conexion');
+    const {onRequestPost,onRequestGet} = await modulo('[[ruta]]'), {cifrarTokenCanvas,llaveDe} = await modulo('canvas-conexion');
     const vence = '2030-01-01T00:00:00Z';
     let fila = {user_id:uid,host,vence,...await cifrarTokenCanvas(token,uid,vence,await llaveDe(env,1),1,host)};
     const cursos = [{id:3,course_code:'MAT123-2',name:'Ramo sintético',apply_assignment_group_weights:true},
@@ -67,6 +67,30 @@ const json = (d,headers) => Response.json(d,{headers});
       assert.fail('ruta no esperada: '+u.pathname);
     };
     const jsonError = status => new Response(token,{status});
+    const urlMcp='https://gradehub.cl/mcp/'+enlace, paramsMcp={ruta:[enlace]};
+    const ping=JSON.stringify({jsonrpc:'2.0',id:1,method:'ping'});
+    const postMcp=(body,headers={})=>onRequestPost({params:paramsMcp,env,
+      request:new Request(urlMcp,{method:'POST',body,headers,duplex:'half'})});
+    assert.equal((await postMcp(ping, {Origin:'https://gradehub.cl'})).status,200,'origen propio');
+    assert.equal((await postMcp(ping, {Origin:'https://example.invalid'})).status,403,'POST de otro origen');
+    const get=await onRequestGet({params:paramsMcp,request:new Request(urlMcp,{headers:{Origin:'https://example.invalid'}})});
+    assert.equal(get.status,403,'GET de otro origen');
+    assert.equal((await postMcp('{')).status,200,'la respuesta JSON-RPC existente se conserva');
+    let cancelado=false;
+    const grande=new ReadableStream({pull(c){c.enqueue(new Uint8Array(128*1024));},cancel(){cancelado=true;}});
+    assert.equal((await postMcp(grande)).status,413,'tamaño controlado sin Content-Length');
+    assert(cancelado,'deja de leer al cruzar el límite');
+    const timeout=AbortSignal.timeout, vencimiento=new AbortController();
+    try{
+      AbortSignal.timeout=()=>vencimiento.signal;
+      let detenido=false;
+      const lento=new ReadableStream({cancel(){detenido=true;}});
+      const respuesta=postMcp(lento);
+      vencimiento.abort();
+      assert.equal((await respuesta).status,408,'cierra una lectura que no termina');
+      assert(detenido);
+    }finally{AbortSignal.timeout=timeout;}
+    assert.equal(consultas.length,0,'estas solicitudes no necesitan contactar un proveedor');
     async function pedir(name,args={},method='tools/call') {
       const request = new Request(vista+'/mcp/'+enlace,{method:'POST',body:JSON.stringify({jsonrpc:'2.0',id:1,method,params:{name,arguments:args}})});
       const r = await onRequestPost({request,params:{ruta:[enlace]},env: vista === 'https://gradehub.cl' || omitida ? env :

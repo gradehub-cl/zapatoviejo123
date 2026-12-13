@@ -28,7 +28,7 @@ const ramo = (extra = {}) => ({
 function conectar(estado) {
   const llamadas = [];
   const ctx = {
-    console, Response, structuredClone,
+    console, Response, structuredClone, AbortSignal, leerJson: peticion => peticion.json(),
     HERRAMIENTAS: [], NOMBRES: ['simular'],
     fetch: async (url, options) => {
       llamadas.push({ url, options });

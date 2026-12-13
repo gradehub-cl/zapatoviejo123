@@ -67,6 +67,7 @@ const LUNES = '2026-12-14';
       { id: 'b2', dias: ['L'], inicio: '14:00', fin: '15:10', tipo: 'Ayudantía' }] }],
   };
   const ctx = { console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], NOMBRES: ['proponer_cambio_clase', 'proponer_semestres_anteriores'],
+    AbortSignal, leerJson: peticion => peticion.json(),
     textoCorto: H.__H.textoCorto, validarCambioClase: vc, validarSemestresAnteriores: vs,
     fetch: async (url, options) => { llamadas.push({ url, options }); return { ok: true, json: async () => url.endsWith('agente_datos') ? estado : ID }; }, module: { exports: {} }, exports: {} };
   vm.createContext(ctx); vm.runInContext(leer('engine.js'), ctx);

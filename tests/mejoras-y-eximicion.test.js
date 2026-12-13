@@ -174,6 +174,7 @@ console.log('PASS: ficha, gpa de Estadísticas, simulador, meta con eximición, 
  const endpoint=leer('functions/mcp/[[ruta]].js').replace(/^import .*;\s*$/gm,'').replace(/^export /gm,'');
  const s=ramo(undefined,{eximicionConfirmada:true});
  const c=vm.createContext({console,Response,module:{exports:{}},structuredClone,HERRAMIENTAS:[],NOMBRES:['que_necesito_para_aprobar'],validarPropuestaPauta:()=>null,
+  AbortSignal,leerJson:peticion=>peticion.json(),
  fetch:async()=>({ok:true,json:async()=>({tenant:'uc',ramos:[s]})})});
  vm.runInContext(leer('engine.js'),c);c.motorCompartido={gh_crearCalculoRamo:c.module.exports.gh_crearCalculoRamo};
  vm.runInContext(endpoint,c);c.__pedido={params:{ruta:['a'.repeat(64)]},request:{json:async()=>({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'que_necesito_para_aprobar',arguments:{ramo:s.nombre}}})}};

@@ -15,7 +15,7 @@ class Reloj extends Date { constructor(...a) { super(...(a.length ? a : [AHORA])
 function servidor(estado) {
   const llamadas = [];
   const ctx = {
-    console, Response, structuredClone, Date: Reloj, Intl,
+    console, Response, structuredClone, Date: Reloj, Intl, AbortSignal, leerJson: peticion => peticion.json(),
     HERRAMIENTAS: [], NOMBRES: ['estado_semestre', 'resumen_para_hoy', 'evaluaciones_proximas', 'proponer_ramos'],
     validarPropuestaRamos: () => null,
     fetch: async (url, options) => { llamadas.push({ url, cuerpo: JSON.parse(options.body) }); return { ok: true, json: async () => /agente_datos/.test(url) ? structuredClone(estado) : 'id-sintetico' }; },
