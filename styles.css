@@ -7987,6 +7987,15 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-leyenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--lp-ink2)}
 #landing .lp-leyenda i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 #landing .lp-resumen{margin-top:12px;font-size:15px;font-weight:650;min-height:1.5em}
+/* Hacer turno (Lucas 13-12): mismo criterio que la app (matchTurno). */
+#landing .lp-turno{margin-top:12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--lp-teal) 12%,transparent);border:1px solid color-mix(in srgb,var(--lp-teal) 35%,transparent);display:flex;flex-direction:column;gap:2px}
+#landing .lp-turno b{font-size:15px;color:var(--lp-teal)}
+#landing .lp-turno>span{font-size:13px;color:var(--lp-ink2)}
+#landing .lp-turno ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
+#landing .lp-turno li{display:flex;justify-content:space-between;gap:12px}
+#landing .lp-turno li span:last-child{color:var(--lp-ink2)}
+#landing .lp-turno.lp-turno-no{background:none;border-color:var(--lp-line)}
+#landing .lp-turno.lp-turno-no b{color:var(--lp-ink)}
 #landing .lp-ahora{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 #landing .lp-ahora div{display:flex;align-items:center;gap:10px;font-size:14px;padding:10px 12px;border-radius:14px}
 #landing .lp-ahora b{font-weight:700}
