@@ -57,7 +57,7 @@ function parseIcsCalendario(text,{inicioCrudo=false}={}){
   if(!blocks.length)throw new Error('No encontramos eventos en este calendario');
   if(blocks.length>ICS_IMPORT_MAX_EVENTS)throw new Error('El archivo trae más de 250 eventos');
 
-  // Moodle (Webcursos UAI) pone el curso en CATEGORIES y no en el título. En otros
+  // Moodle (Webcursos UAI, Aula USM) pone el curso en CATEGORIES y no en el título. En otros
   // calendarios esa línea es una etiqueta personal y no dice de qué ramo es.
   const esMoodle=lines.some(line=>/^PRODID:.*Moodle/i.test(line));
   return blocks.map((block,index)=>{

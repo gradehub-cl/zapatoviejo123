@@ -131,7 +131,8 @@ chk('una fecha de día completo no se mueve', parsear(archivo(MOODLE,evento('X',
 console.log('\n=== Los pasos salen donde hay portal ===');
 const modal=t=>{val("S.tenant='"+t+"'");val('abrirImportarCalendario()');return stub.innerHTML;};
 chk('la UAI ve cómo exportar desde Webcursos', /webc\.uai\.cl\/calendar\/export\.php" target="_blank" rel="noopener"/.test(modal('uai')));
-chk('las demás no', ['uc','fen','uandes','udd'].every(t=>!/Webcursos|avance-pasos/.test(modal(t))));
+chk('la USM ve cómo exportar desde Aula USM', /aula\.usm\.cl\/calendar\/export\.php" target="_blank" rel="noopener"/.test(modal('usm'))&&/Exportar calendario en Aula USM/.test(modal('usm')));
+chk('las demás no', ['uc','fen','uandes','udd'].every(t=>!/Webcursos|Aula USM|avance-pasos/.test(modal(t))));
 
 console.log('\nPASS: '+ok+'   FAIL: '+fail);
 process.exit(fail?1:0);
