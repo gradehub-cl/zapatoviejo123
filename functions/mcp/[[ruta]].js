@@ -1044,8 +1044,8 @@ function notaRamoParaPromedio(r, ramos, calculo, tenant) {
   const otro = calculo.ramoVinculado(r, ramos);
   const cerrado = !!r.cierre || (calculo.ramoCompletamenteEvaluado(r)
     && (!otro || calculo.notaRegistradaRamo(otro) != null || Number.isFinite(otro.avgOverride) || calculo.ramoCompletamenteEvaluado(otro)));
-  if (!cerrado || typeof motorCompartido.gh_notaOficial !== 'function') return valor;
-  return motorCompartido.gh_notaOficial(valor, motorCompartido.gh_reglasNota((r.origen && r.origen.tenant) || (r.cierre && r.cierre.tenant) || tenant));
+  // La final con la regla de la U del ramo, la misma que usa la app (motor).
+  return cerrado ? calculo.notaFinalOficial(valor, r) : valor;
 }
 
 function promedioGeneral(ramos, calculo, tenant) {

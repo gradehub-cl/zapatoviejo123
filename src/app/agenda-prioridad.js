@@ -28,15 +28,15 @@ function lecturaDespuesDeNota(ramo){
   if(gate&&gate.conteo)return `${gate.resumen} · nota topada en ${fmtPromedio(gate.cap)}`;
   if(gate)return `${gate.nombre} quedó en ${fmtPromedio(gate.actual)} · nota topada en ${fmtPromedio(gate.cap)}`;
   const descarteAbierto=reglaDescarteConCantidadAbierta(ramo);
-  if(descarteAbierto)return `Vas ${fmtPromedio(avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
+  if(descarteAbierto)return `Vas ${fmtNotaRamo(ramo,avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
   const necesita=notaNecesaria(ramo);
-  if(necesita===null)return `Vas ${fmtPromedio(avg)} · ramo completamente evaluado`;
-  if(necesita>escalaNotas().max)return `Vas ${fmtPromedio(avg)} · ya no alcanza sólo con lo pendiente`;
-  if(notaNecesariaCondicional(ramo))return `Vas ${fmtPromedio(avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
-  if(necesita<=escalaNotas().min)return `Vas ${fmtPromedio(avg)} · tienes margen para aprobar`;
+  if(necesita===null)return `Vas ${fmtNotaRamo(ramo,avg)} · ramo completamente evaluado`;
+  if(necesita>escalaNotas().max)return `Vas ${fmtNotaRamo(ramo,avg)} · ya no alcanza sólo con lo pendiente`;
+  if(notaNecesariaCondicional(ramo))return `Vas ${fmtNotaRamo(ramo,avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
+  if(necesita<=escalaNotas().min)return `Vas ${fmtNotaRamo(ramo,avg)} · tienes margen para aprobar`;
   if(desdeInicio)return `Ahora necesitas ${nfNecesaria(necesita)} en lo que queda para aprobar`;
-  if(nivelNota(avg)==='good'&&necesita<=escalaNotas().aprueba)return `Vas ${fmtPromedio(avg)} · buen margen en lo pendiente`;
-  return `Vas ${fmtPromedio(avg)} · necesitas ${nfNecesaria(necesita)} en lo pendiente para aprobar`;
+  if(nivelNota(notaFinalOficial(avg,ramo),true)==='good'&&necesita<=escalaNotas().aprueba)return `Vas ${fmtNotaRamo(ramo,avg)} · buen margen en lo pendiente`;
+  return `Vas ${fmtNotaRamo(ramo,avg)} · necesitas ${nfNecesaria(necesita)} en lo pendiente para aprobar`;
 }
 
 // Hasta dónde llega "ahora". Un mes es lo que alguien alcanza a preparar y

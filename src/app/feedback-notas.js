@@ -12,24 +12,29 @@ function duracionMovimiento(token){
   if(!Number.isFinite(n))return 0;
   return raw.endsWith('ms')?n:raw.endsWith('s')?n*1000:0;
 }
-function promedioMarkup(valor,tipo){
-  const s=fmtPromedio(valor);const dot=s.indexOf(',');
+// Con `ramo`, la nota y el color salen como en la ficha (regla de la U del ramo,
+// compuertas, laboratorio), para que la animación no termine en otro número.
+function promedioMarkup(valor,tipo,ramo){
+  const s=ramo?fmtNotaRamo(ramo,valor):fmtPromedio(valor);const dot=s.indexOf(',');
   const decimal=tipo==='ramo'?'ramo-decimal':'gpa-decimal';
   return `${s.slice(0,dot)}<span class="${decimal}">${s.slice(dot)}</span>`;
 }
-function pintarPromedio(el,valor,tipo,efecto){
-  el.innerHTML=promedioMarkup(valor,tipo);
-  el.className=`${tipo==='ramo'?'ramo-num':'gpa-num'} ${colorClass(valor)}${claseNotaEspecial(valor)}${efecto?' '+efecto:''}`;
-  el.style.setProperty('--grade-color',getColor(valor));
+function pintarPromedio(el,valor,tipo,efecto,ramo){
+  el.innerHTML=promedioMarkup(valor,tipo,ramo);
+  el.className=`${tipo==='ramo'?'ramo-num':'gpa-num'} ${ramo?colorClassRamo(ramo,valor):colorClass(valor)}${claseNotaEspecial(valor)}${efecto?' '+efecto:''}`;
+  el.style.setProperty('--grade-color',ramo?getColorRamo(ramo,valor):getColor(valor));
 }
-function cambioDeUmbral(antes,despues){return antes!==null&&despues!==null&&colorClass(antes)!==colorClass(despues);}
+function cambioDeUmbral(antes,despues,ramo){
+  const clase=v=>ramo?colorClassRamo(ramo,v):colorClass(v);
+  return antes!==null&&despues!==null&&clase(antes)!==clase(despues);
+}
 function cambioDePromedio(antes,despues){return antes!==null&&despues!==null&&Math.abs(antes-despues)>.0001;}
-function animarPromedio(el,antes,despues,tipo){
+function animarPromedio(el,antes,despues,tipo,ramo){
   if(!el||despues===null)return;
-  const cruzaUmbral=cambioDeUmbral(antes,despues);
+  const cruzaUmbral=cambioDeUmbral(antes,despues,ramo);
   const duracion=duracionMovimiento('--motion-base');
   if(!cambioDePromedio(antes,despues)||movimientoReducido()||!duracion){
-    pintarPromedio(el,despues,tipo,antes===null&&!movimientoReducido()?'grade-value-arrival':'');
+    pintarPromedio(el,despues,tipo,antes===null&&!movimientoReducido()?'grade-value-arrival':'',ramo);
     return;
   }
   const inicio=performance.now();
@@ -38,9 +43,9 @@ function animarPromedio(el,antes,despues,tipo){
     // ease-out: se siente inmediato al escribir, sin convertir la nota en espera.
     const eased=1-Math.pow(1-progreso,3);
     const valor=antes+(despues-antes)*eased;
-    pintarPromedio(el,valor,tipo,'grade-value-changing');
+    pintarPromedio(el,valor,tipo,'grade-value-changing',ramo);
     if(progreso<1){requestAnimationFrame(paso);return;}
-    pintarPromedio(el,despues,tipo,cruzaUmbral?'grade-threshold-crossed':'');
+    pintarPromedio(el,despues,tipo,cruzaUmbral?'grade-threshold-crossed':'',ramo);
     if(cruzaUmbral)window.setTimeout(()=>el.classList.remove('grade-threshold-crossed'),duracion);
   };
   requestAnimationFrame(paso);
