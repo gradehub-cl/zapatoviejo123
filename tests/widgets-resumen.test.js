@@ -116,6 +116,7 @@ chk('cerrarSesion lo llama',/borrarResumenWidgets\(\)/.test(leer('app-session.js
   // «Borrar datos de este dispositivo» recarga sin sesión y nadie más limpia
   // los widgets: tienen que borrarse ahí mismo.
   const app=leer('app.js'),ini=app.indexOf('function confirmResetApp');
+  chk('y también borra las copias apartadas de otras cuentas',ini>=0&&/CACHE_APARTADA_PREFIX/.test(app.slice(ini,app.indexOf('location.reload()',ini))));
   chk('Borrar datos de este dispositivo también los borra',ini>=0&&/borrarResumenWidgets\(\)/.test(app.slice(ini,app.indexOf('location.reload()',ini))));
 }
 

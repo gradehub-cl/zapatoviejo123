@@ -98,6 +98,11 @@ function confirmResetApp(){
     // copia previa a importar son copias completas de las notas.
     [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,CURSO_FIRMA_KEY,PRE_IMPORT_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
     if(typeof borrarCacheApartada==='function')borrarCacheApartada(conCuenta?currentUser.id:null);
+    // «Borrar datos de este dispositivo» es todo: también las copias apartadas
+    // de otras cuentas que entraron en este navegador.
+    if(typeof CACHE_APARTADA_PREFIX==='string')try{
+      Object.keys(localStorage).filter(k=>k.startsWith(CACHE_APARTADA_PREFIX)).forEach(k=>localStorage.removeItem(k));
+    }catch(e){}
     if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();
     // Ni widgets, ni Live Activities, ni avisos de pruebas de lo que se borró:
     // al recargar sin sesión nadie más los limpia, y el iPhone seguía
