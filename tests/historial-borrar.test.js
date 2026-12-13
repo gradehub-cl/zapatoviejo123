@@ -28,7 +28,7 @@ const ctx={
   document:{getElementById:id=>campos[id]||campo},openModal:()=>{},
   histRamoAvg:r=>typeof r.avgOverride==='number'?r.avgOverride:null,
   nf:(n,d)=>n.toFixed(d==null?1:d),calificacionConceptual:()=>null,
-  escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1}),rangoNotasTexto:()=>'entre 1,0 y 7,0',
+  escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1}),notaPortalValida:v=>typeof v==='number'&&v>=1&&v<=7,rangoNotasTexto:()=>'entre 1,0 y 7,0',
   recomputeHistGpa:h=>{const v=h.ramos.map(r=>r.avgOverride).filter(x=>typeof x==='number');h.gpa=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
 };
 vm.createContext(ctx);
@@ -56,7 +56,8 @@ console.log('\n=== Y se le puede corregir de qué semestre es ===');
 ['nombreVerano','cortoPeriodo','etiquetaSemestre','parseEtiquetaSemestre','anioActualSemestre',
  'aniosSemestre','selectorSemestreHTML','openRenombrarHistModal','repintarSelectorHistRename',
  'setAnioHistRename','setPeriodoHistRename','confirmRenombrarHist','semester',
- 'alternarBuscadorHistRename','limpiarErrorHistRename','agregarRamoHistRename','quitarRamoHistRename'].forEach(n=>{
+ 'alternarBuscadorHistRename','limpiarErrorHistRename','agregarRamoHistRename','quitarRamoHistRename',
+ 'ordenSemestre','insertarEnHistorial'].forEach(n=>{
   const src=saca(n);
   if(!src){console.log('  FAIL falta la función '+n);fail++;return;}
   vm.runInContext(src,ctx);
@@ -91,6 +92,13 @@ campos['m-hist-ren-nota-0']={value:'9',focus(){}};
 corre("openRenombrarHistModal('b')");
 corre("confirmRenombrarHist('b')");
 chk('una nota fuera de escala no se guarda', b.ramos[0].avgOverride===5.5 && /Cálculo/.test(campo.textContent||''));
+// Con nota del portal, esa es la que se ve y la que se corrige: avgOverride no la mueve.
+b.ramos[1].notaOficial=5.0;
+corre("openRenombrarHistModal('b')");
+campos['m-hist-ren-nota-0']={value:'',focus(){}};campos['m-hist-ren-nota-1']={value:'5,3',focus(){}};
+corre("confirmRenombrarHist('b')");
+chk('corregir un ramo con nota del portal cambia esa nota', b.ramos[1].notaOficial===5.3 && !('avgOverride' in b.ramos[1]));
+delete b.ramos[1].notaOficial;
 for(const k in campos)delete campos[k];
 
 console.log('\n=== Agregar ramos al editar conserva lo que ya estaba ===');
