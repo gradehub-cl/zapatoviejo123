@@ -68,8 +68,14 @@ function destinosNotaCanvas(ramo){
       // nombre. Antes solo se miraba la primera vacía: «Tarea 1» de Canvas, que
       // ya estaba escrita, se proponía otra vez en la casilla de la Tarea 2.
       const libre=notas.find(vacia);
-      if(libre||!notas.length)out.push({ramo,cat,casilla:null,lleno:false,nombres:[cat.nombre,libre&&libre.nombre].filter(Boolean),etiqueta:cat.nombre});
-      notas.filter(n=>!vacia(n)).forEach(n=>out.push({ramo,cat,casilla:null,lleno:true,notaId:n.id,nombres:[cat.nombre,n.nombre].filter(Boolean),etiqueta:cat.nombre}));
+      // Sin lugar libre, la evaluación entera está escrita (como antes).
+      const nota=libre||notas[0]||null;
+      out.push({ramo,cat,casilla:null,lleno:!libre&&notas.length>0,nombres:[cat.nombre,nota&&nota.nombre].filter(Boolean),etiqueta:cat.nombre});
+      // Solo con su nombre propio: con el de la lista, cualquier tarea del grupo
+      // «Tareas» calzaba con cualquier nota escrita y se escondía como «ya la
+      // tienes». Una nota que se llama igual que la lista no dice cuál es.
+      notas.filter(n=>!vacia(n)&&n.nombre&&normName(n.nombre)!==normName(cat.nombre))
+        .forEach(n=>out.push({ramo,cat,casilla:null,lleno:true,notaId:n.id,nombres:[n.nombre],etiqueta:cat.nombre}));
       return;
     }
     for(let i=0;i<slots;i++){
@@ -89,6 +95,7 @@ function claveNotaCanvas(d){return d.ramo.id+'|'+d.cat.id+'|'+(d.casilla||'')+(d
 const PARTE_CANVAS_RE=/^(.*?\S)[\s_\-–—:,.(]+(?:parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})\s*\)?\s*$/i;
 // «Parte 2» a secas dentro del grupo «Interrogación 1» de Canvas: el grupo es la evaluación.
 const SOLO_PARTE_CANVAS_RE=/^(parte|part|pregunta|preg|problema|prob|[íi]tem|p)\s*\.?\s*(\d{1,2}|[ivx]{1,4})$/i;
+const P_SUELTA_CANVAS_RE=/^p\s*\.?\s*\d{1,2}$/i;
 function parteCanvas(nombre,grupo){
   const limpio=String(nombre||'').replace(/\s*\[[^\]]*\]\s{0,}/g,' ').trim();
   const sola=SOLO_PARTE_CANVAS_RE.exec(limpio);
@@ -98,7 +105,7 @@ function parteCanvas(nombre,grupo){
     // partes de una evaluación: se sumaban en una sola nota (54 + 18 de 120 →
     // 4,6 en vez de 6,4 y 2,5). La «P» sola cuenta como parte solo si el grupo
     // nombra una evaluación con su número («Interrogación 1», «I2»).
-    if(!g||(/^p$/i.test(sola[1])&&!/\d\s*$/.test(g)))return null;
+    if(!g||(/^p$/i.test(sola[1])&&!/\d\s*$/.test(g)))return null;  // ver P_SUELTA_CANVAS_RE
     return {base:g,parte:sola[2].toUpperCase()};
   }
   const m=PARTE_CANVAS_RE.exec(limpio);
@@ -126,7 +133,10 @@ function notasCanvasPorEvaluacion(tareas){
     }
     const leida=notaDesdeCanvas(tarea);
     if(!leida){sinNota++;continue;}
-    items.push({nombre:nombreLimpioCanvas(tarea.name)||String(tarea.name||'').trim(),grupo,leida});
+    const nombre=nombreLimpioCanvas(tarea.name)||String(tarea.name||'').trim();
+    // «P1» suelto en un grupo sin número («Examen», «Pruebas») puede ser la
+    // Prueba 1 o la parte 1 del examen: no se adivina la casilla, se pregunta.
+    items.push({nombre,grupo,leida,...(P_SUELTA_CANVAS_RE.test(nombre)?{ambigua:true}:{})});
   }
   const out=[];
   for(const item of items){
@@ -166,12 +176,13 @@ function resumenNotasCanvas(tareas,ramo){
       .filter(x=>x.p>0).sort((a,b)=>b.p-a.p||(a.d.lleno-b.d.lleno));
     const mejor=candidatos[0];
     // Calza por nombre con una casilla que ya tiene nota: ya la escribiste.
-    if(mejor&&mejor.d.lleno&&mejor.p>=2){usados.add(claveNotaCanvas(mejor.d));conteos.yaTienes++;continue;}
+    // Una nota de una lista o un «P1» ambiguo solo se reconoce por su nombre exacto.
+    if(mejor&&mejor.d.lleno&&mejor.p>=(mejor.d.notaId||item.ambigua?3:2)){usados.add(claveNotaCanvas(mejor.d));conteos.yaTienes++;continue;}
     const libres=candidatos.filter(x=>!x.d.lleno);
     // Por nombre o grupo calza con una sola casilla; solo por el tipo
     // («Control» ↔ «Controles») y con varias libres, se pregunta.
     const libre=libres[0]&&(libres[0].p>=2||libres.length===1)?libres[0]:null;
-    const target=libre&&!item.incompleta?claveNotaCanvas(libre.d):null;
+    const target=libre&&!item.incompleta&&!item.ambigua?claveNotaCanvas(libre.d):null;
     if(target)usados.add(target);
     else if(!libres.length){conteos.sinDestino++;if(nota.valor===null&&!item.partes)continue;}
     propuestas.push({titulo:nombre||'Sin nombre',ramoId:ramo.id,target,valor:nota.valor,crudo:nota.crudo,
