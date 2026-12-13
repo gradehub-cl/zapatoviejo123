@@ -103,7 +103,7 @@ const TOKEN = 'c'.repeat(64);
   const servidor = respuestas => {
     const llamadas = [];
     const ctx = {
-      console, Response, structuredClone, Intl, Date,
+      console, Response, structuredClone, Intl, Date, AbortSignal, leerJson: peticion => peticion.json(),
       HERRAMIENTAS: [], NOMBRES: ['dejar_aviso', 'listar_avisos', 'retirar_aviso'], validarAviso,
       fetch: async (url, options) => {
         llamadas.push({ url, options });

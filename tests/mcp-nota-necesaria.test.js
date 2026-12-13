@@ -6,7 +6,7 @@ const leer=f=>fs.readFileSync(path.join(root,f),'utf8');
 function cargarEndpoint(estado){
   const llamadas=[];
   const contexto={
-    console,Response,structuredClone,
+    console,Response,structuredClone,AbortSignal,leerJson:peticion=>peticion.json(),
     HERRAMIENTAS:[],NOMBRES:['que_necesito_para_aprobar','simular'],
     validarPropuestaPauta:()=>null,
     fetch:async(url,options)=>{

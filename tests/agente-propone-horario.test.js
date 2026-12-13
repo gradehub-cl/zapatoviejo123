@@ -54,6 +54,7 @@ const TOKEN = 'c'.repeat(64);
   console.log('\n=== El conector ===');
   const ctx = {
     console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], NOMBRES: ['proponer_horario'], validarPropuestaHorario,
+    AbortSignal, leerJson: peticion => peticion.json(),
     fetch: async (url, options) => { llamadas.push({ url, options }); const n = url.split('/').pop(); return { ok: true, json: async () => n === 'agente_datos' ? estado : ID }; },
     module: { exports: {} }, exports: {},
   };

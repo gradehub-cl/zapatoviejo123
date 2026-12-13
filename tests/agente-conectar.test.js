@@ -40,7 +40,7 @@ const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail
 // ---------- El endpoint MCP ----------
 function cargarEndpoint() {
   const ctx = {
-    console, Response, structuredClone,
+    console, Response, structuredClone, AbortSignal, leerJson: peticion => peticion.json(),
     fetch: async (url, opciones) => {
       const rpc = url.split('/').at(-1);
       const datos = JSON.parse(opciones.body);
@@ -177,7 +177,7 @@ const datos = respuesta => JSON.parse(respuesta.result.content[0].text);
   chk('GET con Accept: text/event-stream → 405', sse.status === 405);
   const diag = await mcp.onRequestGet({
     params: { ruta: [TOKEN] },
-    request: { headers: { get: () => 'application/json' } },
+    request: { headers: new Headers({ Accept: 'application/json' }) },
   });
   chk('GET normal sigue sirviendo para diagnóstico', diag.status === 200);
 

@@ -53,6 +53,7 @@ const TOKEN = 'c'.repeat(64), ID = '11111111-2222-4333-8444-555555555555', ID2 =
     { id: 'ct', nombre: 'Controles', peso: 20, directNota: true, slots: 3, notas: [{ valor: 5.1, slot: 0 }] },
     { id: 'ex', nombre: 'Examen', peso: 50, notas: [] }] }] };
   const ctx = { console, Response, structuredClone, Intl, Date, HERRAMIENTAS: [], NOMBRES: ['proponer_ausencia', 'proponer_recorreccion'], textoCorto: H.__H.textoCorto,
+    AbortSignal, leerJson: peticion => peticion.json(),
     fetch: async (url, options) => { llamadas.push({ url, options }); return { ok: true, json: async () => url.endsWith('agente_datos') ? estado : ID }; }, module: { exports: {} }, exports: {} };
   vm.createContext(ctx); vm.runInContext(leer('engine.js'), ctx);
   ctx.motorCompartido = { gh_crearCalculoRamo: ctx.module.exports.gh_crearCalculoRamo };

@@ -15,6 +15,7 @@ const course=(id,categorias,extra={})=>({id,nombre:id,categorias,creditos:10,ori
 
 function servidor(r,tenant){
   const estado={ramos:[r],tenant},ctx={console,Response,module:{exports:{}},HERRAMIENTAS:[],NOMBRES:['que_necesito_para_aprobar','simular'],fetch:async()=>({ok:true,json:async()=>structuredClone(estado)})};
+  Object.assign(ctx,{AbortSignal,leerJson:peticion=>peticion.json()});
   vm.createContext(ctx);vm.runInContext(fs.readFileSync(root+'/engine.js','utf8'),ctx);ctx.motorCompartido=ctx.module.exports;
   vm.runInContext(fs.readFileSync(root+'/functions/mcp/[[ruta]].js','utf8').replace(/^import .*;\s*$/gm,'').replace(/^export /gm,''),ctx);
   return async(name,args)=>{const response=await ctx.onRequestPost({params:{ruta:['a'.repeat(64)]},request:{json:async()=>({id:1,method:'tools/call',params:{name,arguments:args}})}});const body=await response.json();assert.equal(body.error,undefined);return JSON.parse(body.result.content[0].text);};

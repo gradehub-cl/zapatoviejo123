@@ -131,15 +131,22 @@ function buildICS(filas) {
 
 export async function onRequestGet({ params }) {
   const token = String(params.token || '');
+  const privacidad = {
+    'Cache-Control': 'private, no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Robots-Tag': 'noindex, nofollow',
+  };
   // Formato fijo: dos UUID sin guiones. Descarta basura antes de tocar la base.
   if (!/^[0-9a-f]{64}$/.test(token)) {
-    return new Response('Not found', { status: 404 });
+    return new Response('Not found', { status: 404, headers: privacidad });
   }
 
   let filas;
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/calendar_feed_data`, {
       method: 'POST',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(8000),
       headers: {
         'Content-Type': 'application/json',
         apikey: SUPABASE_ANON_KEY,
@@ -147,10 +154,10 @@ export async function onRequestGet({ params }) {
       },
       body: JSON.stringify({ p_token: token }),
     });
-    if (!r.ok) return new Response('Not found', { status: 404 });
+    if (!r.ok) return new Response('Not found', { status: 404, headers: privacidad });
     filas = await r.json();
   } catch (e) {
-    return new Response('Service unavailable', { status: 503 });
+    return new Response('Service unavailable', { status: 503, headers: privacidad });
   }
 
   // Un token válido sin evaluaciones fechadas devuelve un calendario vacío, no
@@ -162,16 +169,7 @@ export async function onRequestGet({ params }) {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': 'inline; filename="gradehub.ics"',
-      // `private`, no `public`: el token va en la URL y la respuesta dice qué
-      // ramos cursa esta persona y cuándo son sus pruebas. `public` autoriza a
-      // cualquier caché compartida del camino —el edge, un proxy de la U, uno
-      // corporativo— a guardar eso. No es fuga entre usuarios, porque cada
-      // token es su propia URL; es que el día que un token se filtre, los datos
-      // ya están sembrados fuera de la base. Google consulta desde sus
-      // servidores y cachea igual: `private` no lo afecta.
-      'Cache-Control': 'private, max-age=3600',
-      // Es un secreto en la URL: que no quede en índices ni en cachés ajenas.
-      'X-Robots-Tag': 'noindex, nofollow',
+      ...privacidad,
     },
   });
 }

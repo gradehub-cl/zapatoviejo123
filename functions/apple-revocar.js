@@ -1,3 +1,5 @@
+import { leerJson } from './canvas-conexion.js';
+
 // Revocar «Entrar con Apple» al borrar la cuenta (App Review 5.1.1(v)).
 //
 // Apple exige llamar a /auth/revoke con un token DE APPLE. No guardamos tokens:
@@ -70,11 +72,13 @@ export async function revocarApple(request,env={},pedir=fetch,ahora=Date.now()){
   const auth=/^Bearer ([A-Za-z0-9._-]{20,4096})$/.exec(request.headers.get('Authorization')||'');
   if(!auth)return responder(request,{error:'Inicia sesión en GradeHub.'},401);
   const corte=new AbortController(),reloj=setTimeout(()=>corte.abort(),ESPERA_MS);
-  if(Number(request.headers.get('Content-Length')||0)>MAX_CUERPO){clearTimeout(reloj);return responder(request,{error:'Pedido inválido.'},400);}
   try{
-    const crudo=await request.text();
-    if(crudo.length>MAX_CUERPO)return responder(request,{error:'Pedido inválido.'},400);
-    let code;try{code=JSON.parse(crudo)?.code;}catch{return responder(request,{error:'Pedido inválido.'},400);}
+    let code;
+    try{code=(await leerJson(request,MAX_CUERPO,corte.signal))?.code;}
+    catch{
+      if(corte.signal.aborted)return responder(request,{error:'El pedido se demoró demasiado. Intenta de nuevo.'},408);
+      return responder(request,{error:'Pedido inválido.'},400);
+    }
     if(typeof code!=='string'||!/^[A-Za-z0-9._-]{10,512}$/.test(code))return responder(request,{error:'Pedido inválido.'},400);
 
     const sesion=await pedir(SUPABASE_URL+'/auth/v1/user',{redirect:'manual',signal:corte.signal,headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+auth[1]}});

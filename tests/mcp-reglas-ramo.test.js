@@ -73,6 +73,7 @@ chk('la app ve sin editar la pauta oficial', vm.runInContext(`pautaEditada(${JSO
 chk('y editada la que cambió de pesos', vm.runInContext(`pautaEditada(${JSON.stringify(sinMinimoEditada)})`, app) === true);
 
 const mcp = { console, Response, structuredClone, Intl, HERRAMIENTAS: [], NOMBRES: ['ver_ramo', 'que_necesito_para_aprobar', 'puntaje_a_nota', 'evaluaciones_proximas'],
+  AbortSignal, leerJson: peticion => peticion.json(),
   fetch: async () => ({ ok: true, json: async () => ({ tenant: 'uc', ramos: [ramo, conCompuerta, conTexto, sinMinimoOficial, sinMinimoEditada, reglamento, sinExamen].map(x => structuredClone(x)) }) }), module: { exports: {} }, exports: {} };
 vm.createContext(mcp);
 vm.runInContext(leer('engine.js'), mcp);

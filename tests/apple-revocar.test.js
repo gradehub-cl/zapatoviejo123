@@ -5,6 +5,7 @@
 //    falla, la cuenta NO se borra.
 // Todo sintético: llave generada acá, cuentas, códigos y tokens inventados.
 const fs=require('fs'),path=require('path'),vm=require('vm'),{webcrypto}=require('crypto');
+const {buildSync}=require('esbuild');
 const leer=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
@@ -15,8 +16,10 @@ const jwt=payload=>['e30',Buffer.from(JSON.stringify(payload)).toString('base64u
   console.log('=== La función del servidor ===');
   const fn=vm.createContext({Response,Request,URLSearchParams,TextEncoder,TextDecoder,AbortController,setTimeout,clearTimeout,
     Uint8Array,JSON,btoa,atob,String,Number,Math,Date,crypto:webcrypto,console});
-  vm.runInContext(leer('functions/apple-revocar.js').replace(/^export /gm,''),fn);
-  const revocar=vm.runInContext('revocarApple',fn);
+  const codigo=buildSync({entryPoints:[path.join(__dirname,'../functions/apple-revocar.js')],bundle:true,write:false,
+    format:'iife',globalName:'apple',logLevel:'silent'}).outputFiles[0].text;
+  vm.runInContext(codigo,fn);
+  const {revocarApple:revocar}=fn.apple;
   const par=await webcrypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
   const pkcs8=Buffer.from(await webcrypto.subtle.exportKey('pkcs8',par.privateKey)).toString('base64');
   const env={APPLE_TEAM_ID:'ABCDE12345',APPLE_KEY_ID:'KEYID67890',APPLE_P8:'-----BEGIN PRIVATE KEY-----\n'+pkcs8.match(/.{1,64}/g).join('\n')+'\n-----END PRIVATE KEY-----'};
@@ -45,6 +48,11 @@ const jwt=payload=>['e30',Buffer.from(JSON.stringify(payload)).toString('base64u
   chk('un código con forma rara se rechaza',r.status===400&&!llamadas.length);
   r=await revocar(pedido({cuerpo:'{no es json'}),env,pedidor());
   chk('un cuerpo que no es JSON se rechaza',r.status===400);
+  let cancelado=false;
+  const grande=new Request('https://gradehub.cl/apple-revocar',{method:'POST',duplex:'half',headers:pedido().headers,
+    body:new ReadableStream({pull(c){c.enqueue(new Uint8Array(1024));},cancel(){cancelado=true;}})});
+  r=await revocar(grande,env,pedidor());
+  chk('un cuerpo de más de 2 KB se corta sin hablar con Supabase ni Apple',r.status===400&&cancelado&&llamadas.length===0);
   r=await revocar(pedido(),env,pedidor({sesion:401}));
   chk('una sesión inválida no llega a Apple',r.status===401&&!llamadas.some(l=>l.url.includes('appleid')));
   r=await revocar(pedido(),env,pedidor({usuario:{identities:[{provider:'google',identity_data:{sub:'g'}}]}}));

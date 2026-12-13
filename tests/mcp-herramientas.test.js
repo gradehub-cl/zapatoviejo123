@@ -20,7 +20,7 @@ const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail
 function servidor(estado) {
   const llamadas = [];
   const ctx = {
-    console, Response, structuredClone,
+    console, Response, structuredClone, AbortSignal, leerJson: peticion => peticion.json(),
     HERRAMIENTAS: [], NOMBRES: ['estado_semestre', 'simular', 'resumen_para_hoy', 'listar_ramos', 'ver_ramo', 'evaluaciones_proximas', 'que_necesito_para_aprobar', 'proponer_pauta', 'agregar_ramo'],
     validarPropuestaPauta: () => null,
     fetch: async (url, options) => { llamadas.push({ url, options }); return { ok: true, json: async () => structuredClone(estado) }; },
@@ -256,7 +256,7 @@ const ramo = (nombre, notas, extra = {}) => ({
   const servidorPropuestas = respuestas => {
     const llamadas = [];
     const ctx = {
-      console, Response, structuredClone,
+      console, Response, structuredClone, AbortSignal, leerJson: peticion => peticion.json(),
       HERRAMIENTAS: [], NOMBRES: ['listar_propuestas', 'retirar_propuesta'], validarPropuestaPauta: () => null,
       fetch: async (url, options) => {
         llamadas.push({ url, options });
@@ -286,6 +286,8 @@ const ramo = (nombre, notas, extra = {}) => ({
   chk('y explica cómo se reemplaza cada tipo', /reemplaza sola/.test(lp.nota) && /ponderaciones no/.test(lp.nota));
   const rpcListar = rp.llamadas.find(x => x.url.endsWith('/listar_propuestas_agente'));
   chk('a la RPC solo viaja el token', JSON.stringify(JSON.parse(rpcListar.options.body)) === JSON.stringify({ p_token: TOKEN }));
+  chk('la RPC acota la espera y conserva el token en el destino previsto',
+    rpcListar.options.redirect==='manual' && rpcListar.options.signal instanceof AbortSignal);
   llamar = servidorPropuestas({ agente_datos: { cuerpo: { ramos: [] } }, retirar_propuesta_agente: { cuerpo: true } });
   rp = await llamar('retirar_propuesta', { id: ID });
   chk('retirar_propuesta confirma y dice que no tocó el semestre', salida(rp.cuerpo).retirada === true && /No se tocó nada/.test(salida(rp.cuerpo).mensaje));
