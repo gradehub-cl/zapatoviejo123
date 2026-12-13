@@ -14,7 +14,9 @@ for(const [code,fondo] of Object.entries(esperado)){
   assert(/^Universidad |^Pontificia Universidad /.test(t.nombreCompleto),code+': nombre completo');
 }
 // Universidades del directorio con manual de marca público (revisión 2026-12-08).
-const directorio={usm:'#004B85',uv:'#003C58',udec:'#223C6A',ucsc:'#004EAA',utem:'#D12421',uach:'#C20430',ucen:'#004680'};
+const directorio={usm:'#004B85',uv:'#003C58',udec:'#223C6A',ucsc:'#004EAA',utem:'#D12421',uach:'#C20430',ucen:'#004680',
+  // Revisión 2026-12-13.
+  ufro:'#005092',ubio:'#014898',uautonoma:'#DA291C',uah:'#000000',uft:'#0099BB'};
 for(const [code,fondo] of Object.entries(directorio)){
   const t=T[code];assert(t&&t.colores,code+' tiene colores');
   assert.equal(t.colores.fondo,fondo,code+': fondo del manual de marca');
@@ -22,8 +24,10 @@ for(const [code,fondo] of Object.entries(directorio)){
   assert(t.registroBasico,code+': sigue siendo registro básico');
 }
 // Sin manual claro, sin color inventado.
-for(const code of ['udp','usach','ucn','ufro'])assert(!T[code].colores,code+': sin colores hasta tener la fuente');
+for(const code of ['udp','usach','ucn','umayor','unap'])assert(!T[code].colores,code+': sin colores hasta tener la fuente');
 assert.equal(T.uc.colores.texto,'#FEC60D','UC: sigla en amarillo');
+assert.equal(T.uft.colores.texto,'#000000','Finis: sigla negra sobre el cian (el blanco no llega a 4,5:1)');
+assert.equal(T.usm.colores.texto,'#FFFFFF','sin texto propio la sigla va en blanco');
 // El nombre corto del resto de la app no cambia.
 assert.equal(T.uc.name,'U. Católica');assert.equal(T.uandes.name,'U. de los Andes');
 const fuente=leer('src/app/identidad.js');

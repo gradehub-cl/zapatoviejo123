@@ -371,7 +371,8 @@ function editorMedicinaUC(tenant,carrera){
 // Solo alimenta el placeholder del campo: no arma ninguna estructura.
 function ejemploEvaluacion(tenant,carrera){
   if(editorMedicinaUC(tenant,carrera))return 'Interrogación';
-  return esDerechoUC(tenant,carrera)||tenant==='fen'||tenant==='uai'?'Solemne':'Prueba';
+  if(esDerechoUC(tenant,carrera)||tenant==='fen'||tenant==='uai')return 'Solemne';
+  return vocabularioEvaluacion(tenant)?.ejemplo||'Prueba';
 }
 
 // Plantillas de estructura, POR TENANT — y FEN no tiene.
@@ -433,7 +434,13 @@ function sugerenciasEvaluacion(tenant,carrera){
   // (catálogo de Teología III). "Interrogaciones orales" aparece una sola vez,
   // como ejemplo en el reglamento, y "Interrogación" es la señal de la UC: no va.
   if(tenant==='uandes')return ['Prueba 1','Prueba 2','Prueba 3','Control 1','Control 2','Control 3','Control de lectura','Certamen','Ensayo','Trabajo escrito',...comunes];
+  // El resto, desde sus documentos (VOCABULARIO_EVALUACION_POR_TENANT, data.js).
+  const propio=vocabularioEvaluacion(tenant);
+  if(propio)return [...propio.nombres,...comunes.filter(n=>!propio.nombres.includes(n))];
   return ['Prueba 1','Prueba 2','Prueba 3','Control 1','Control 2','Control 3',...comunes];
+}
+function vocabularioEvaluacion(tenant){
+  return Object.prototype.hasOwnProperty.call(VOCABULARIO_EVALUACION_POR_TENANT,tenant)?VOCABULARIO_EVALUACION_POR_TENANT[tenant]:null;
 }
 function opcionesSugerenciasEvaluacion(tenant,carrera){
   return sugerenciasEvaluacion(tenant,carrera).map(nombre=>`<option value="${esc(nombre)}"></option>`).join('');

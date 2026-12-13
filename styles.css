@@ -8133,7 +8133,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-smed-aguja{stroke:var(--lp-ink);stroke-width:2.5;stroke-linecap:round;transform-origin:40px 40px;transform:rotate(calc(-90deg + 180deg*var(--n)*var(--lp-llena,0)));transition:transform 1000ms var(--ease-out) 300ms}
 #landing .lp-smed b{margin-top:-14px;font-size:22px;font-weight:700;letter-spacing:-.02em}
 #landing .lp-smed small{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-#landing .lp-scomp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:11px 0}
+#landing .lp-scomp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 10px;padding:11px 0}
 #landing .lp-scomp+.lp-scomp{border-top:1px solid var(--lp-line)}
 #landing .lp-scomp b{font-size:15px;font-weight:700}
 #landing .lp-scomp span{font-size:13px;color:var(--lp-ink2)}
@@ -8317,6 +8317,14 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-speso{--lp-ok:#0d9488}#landing .lp-speso b{color:var(--lp-ok)}
 @media (prefers-color-scheme:dark){#landing .lp-speso{--lp-ok:#2dd4bf}}
 @media (prefers-reduced-motion:reduce){#landing .lp-scont-relleno,#landing .lp-scont-punta,#landing .lp-scont-halo{transition:none}}
+/* Revisión de tamaños (13-12): «Microeconomía» chocaba con «Mejor que el 41%»
+   en columnas angostas; si no cabe, la cifra baja a su propia línea. */
+#landing .lp-scomp i{flex:0 0 100%}
+/* Tablets en horizontal y laptops bajas: el 4.º logo caía sobre «Tus estadísticas». */
+@media (min-width:900px) and (max-width:1279px) and (max-height:900px){#landing .lp-f4{display:none}}
+/* Monitores anchos: la página respira un poco más. */
+@media (min-width:1680px){#landing .lp-wrap,#landing .lp-pie{max-width:1320px}}
+@media (min-width:2200px){#landing .lp-wrap,#landing .lp-pie{max-width:1440px}}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió

@@ -13,5 +13,13 @@ docs/catalogo-uc-*.json
 docs/catalogo-uc-*.md
 docs/benchmark-pautas-uc-*
 
+# Minificados o de terceros que la app sirve tal cual: una sola línea de
+# cientos de KB que una búsqueda devolvía entera.
+landing-3d.js
+pdf/
+# Tablas crudas de investigación y fixtures SQL de pruebas.
+docs/investigacion/**/*.tsv
+bin/fixtures/
+
 # Los bundles de raíz son generados y ya los ignora .gitignore.
 # Fuentes pequeñas en src/; localiza símbolos con npm run buscar -- consulta.

@@ -837,13 +837,35 @@ async function guardarPropuestaCambioClase(token, estado, args) {
   if (!ramo) return { error: RAMO_NO_ENCONTRADO };
   const v = validarCambioClase(args);
   if (v.error) return { error: v.error };
-  const dia = diaDeFecha(v.marca.fecha);
-  const delDia = bloquesDeRamo(ramo).filter(b => b.dias.includes(dia));
-  if (!delDia.length) return { error: `${ramo.nombre} no tiene clases los ${NOMBRE_DIA[dia]} en su horario. Revisa ver_horario o propone el horario con proponer_horario.` };
-  const calzan = v.marca.inicio ? delDia.filter(b => b.inicio === v.marca.inicio) : delDia;
-  if (!calzan.length) return { error: `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene clases a las ${delDia.map(b => b.inicio).join(', ')}; ninguna a las ${v.marca.inicio}.` };
-  if (calzan.length > 1 || (!v.marca.inicio && delDia.length > 1)) return { error: `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene más de una clase (${delDia.map(b => b.inicio).join(', ')}): indica cuál con «inicio».` };
-  const marca = { ...v.marca, inicio: calzan[0].inicio };
+  const { fecha, inicio } = v.marca;
+  const dia = diaDeFecha(fecha);
+  const bloques = bloquesDeRamo(ramo);
+  const delDia = ocurrenciasDeFecha(bloques, fecha);
+  if (!delDia.length) return { error: `${ramo.nombre} no tiene clases los ${NOMBRE_DIA[dia]} según el horario vigente para el ${fecha}. Revisa ver_horario.` };
+  const horas = delDia.map(c => c.inicio).join(', ');
+  // Primero la hora vigente (la que muestra ver_horario); si ninguna calza, la
+  // habitual, pero solo entre las clases propias de ese día: una clase movida
+  // hacia ese día no compite por su hora de siempre.
+  let calzan = inicio ? delDia.filter(c => c.inicio === inicio) : delDia;
+  if (inicio && !calzan.length) calzan = delDia.filter(c => c.original === fecha && c.bloque.inicio === inicio);
+  if (!calzan.length) return { error: `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene clases a las ${horas}. Revisa en ver_horario cuál es la hora vigente.` };
+  if (calzan.length > 1) return { error: inicio
+    ? 'Hay dos clases que coinciden con la misma hora vigente o habitual. Identifica la clase en Horario.'
+    : `Ese ${NOMBRE_DIA[dia]} ${ramo.nombre} tiene más de una clase (${horas}). Indica cuál con «inicio».` };
+  const [clase] = calzan;
+  if (clase.original !== fecha) return { error: 'Esa clase fue movida a otro día. Revisa o edita ese cambio directamente en Horario.' };
+  // La app arma el cambio desde la hora y sala habituales y reemplaza el de ese
+  // día: aceptar esta propuesta borraría en silencio lo que la persona ya cambió.
+  const previo = clase.cambio && typeof clase.cambio === 'object' ? clase.cambio : null;
+  if (previo && (HORA_OK.test(previo.inicio) || HORA_OK.test(previo.fin) || typeof previo.sala === 'string')) {
+    return { error: `Esa clase ya tiene un cambio guardado para el ${fecha} (${previo.inicio || clase.bloque.inicio}${typeof previo.sala === 'string' && previo.sala.trim() ? `, sala ${previo.sala.trim()}` : ''}). Pídele a la persona que lo edite en Horario.` };
+  }
+  const habitual = clase.bloque.inicio;
+  // La app aplica la propuesta por día de la semana y hora habitual.
+  if (bloques.filter(b => b.dias.includes(dia) && b.inicio === habitual).length !== 1) {
+    return { error: 'Hay más de un bloque con esa hora habitual. Identifica la clase en Horario.' };
+  }
+  const marca = { ...v.marca, inicio: habitual };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
   try {
     const r = await rpc('proponer_cambio_clase_agente', { p_token: token, p_ramo: String(ramo.nombre || '').trim(), p_ramo_key: clave, p_cambio: marca, p_fuente: String(args.fuente).trim() });
@@ -969,13 +991,19 @@ function siglaDeRamo(r) {
   return typeof clave === 'string' && FORMA_SIGLA.test(clave) ? clave.toUpperCase() : null;
 }
 
-// Los umbrales son los de app.js: bajo 5,0 es riesgo, y sobre 7,05 de exigencia
-// ya no alcanza. Si acá dijeran otra cosa, la app y el agente contestarían
-// distinto sobre el mismo ramo.
-function riesgoDeRamo(promedio, necesario) {
+// Los umbrales son los de app.js: bajo 5,0 es riesgo, y sobre 7,0 de exigencia
+// ya no alcanza (`notaNecesaria` ya limpia el ruido de punto flotante; con 7,05
+// de holgura, necesitar 7,025 se leía alcanzable y con 7,0 no se aprobaba). Si
+// acá dijeran otra cosa, la app y el agente contestarían distinto sobre el
+// mismo ramo.
+// La escala es la de la universidad: en la USM (0 a 100) el máximo es 100 y
+// «sin riesgo» parte en 70, igual que `nivelNota` en la app.
+function riesgoDeRamo(promedio, necesario, tenant) {
   if (promedio === null) return 'sin_notas';
-  if (necesario !== null && necesario > 7.05) return 'ya_no_alcanza';
-  if (Math.round(promedio * 100) / 100 < 5) return 'en_riesgo';
+  const reglas = typeof motorCompartido.gh_reglasNota === 'function' ? motorCompartido.gh_reglasNota(tenant) : null;
+  const max = reglas?.grade_scale?.max ?? 7, aprueba = reglas?.passing_grade ?? 4;
+  if (necesario !== null && necesario > max) return 'ya_no_alcanza';
+  if (Math.round(promedio * 100) / 100 < aprueba + (max - aprueba) / 3) return 'en_riesgo';
   return 'bien';
 }
 
@@ -1024,10 +1052,32 @@ function fechasDeRamos(ramos) {
 // mismo que la app: se pondera por créditos SOLO si todos los ramos con nota
 // los tienen, y un ramo que aporta su nota a otro (el laboratorio de Dinámica)
 // no entra por su cuenta, porque ya está contado adentro del otro.
-function promedioGeneral(ramos, calculo) {
+//
+// Desde #1640 un ramo cerrado (todas sus notas, y también las del laboratorio
+// que se combina con él) entra con su final a la décima, con la regla de la
+// universidad del ramo: 5,6467 / 5,925 / 6,94 / 5,355 / 6,888 dan 6,14 → «6,1»,
+// no 6,151 → «6,2». La nota del portal manda. Y los ramos que la universidad
+// saca del promedio académico (UAI) tampoco cuentan acá.
+function notaRamoParaPromedio(r, ramos, calculo, tenant) {
+  const registrada = calculo.notaRegistradaRamo(r);
+  if (registrada != null) return registrada;
+  const valor = calculo.ramoAvg(r);
+  if (valor === null) return null;
+  const otro = calculo.ramoVinculado(r, ramos);
+  const cerrado = !!r.cierre || (calculo.ramoCompletamenteEvaluado(r)
+    && (!otro || calculo.notaRegistradaRamo(otro) != null || Number.isFinite(otro.avgOverride) || calculo.ramoCompletamenteEvaluado(otro)));
+  if (!cerrado || typeof motorCompartido.gh_notaOficial !== 'function') return valor;
+  return motorCompartido.gh_notaOficial(valor, motorCompartido.gh_reglasNota((r.origen && r.origen.tenant) || (r.cierre && r.cierre.tenant) || tenant));
+}
+
+function promedioGeneral(ramos, calculo, tenant) {
   const aportados = new Set(ramos.filter(r => r && r.aporta && r.aporta.ramo).map(r => norm(r.aporta.ramo)));
-  const cuentan = ramos.filter(r => !aportados.has(norm(r.nombre)));
-  const conNota = cuentan.map(r => ({ r, avg: calculo.ramoAvg(r) })).filter(x => x.avg !== null);
+  const excluido = r => {
+    const reglas = typeof motorCompartido.gh_reglasNota === 'function' ? motorCompartido.gh_reglasNota((r.origen && r.origen.tenant) || (r.cierre && r.cierre.tenant) || tenant) : null;
+    return !!(reglas && reglas.promedioAcademico && (reglas.promedioAcademico.exclusiones || []).includes(r.exclusionPromedio));
+  };
+  const cuentan = ramos.filter(r => !aportados.has(norm(r.nombre)) && !excluido(r));
+  const conNota = cuentan.map(r => ({ r, avg: notaRamoParaPromedio(r, ramos, calculo, tenant) })).filter(x => x.avg !== null);
   if (!conNota.length) return { valor: null, modo: 'sin_notas', ramosConNota: 0 };
   const tieneCreditos = r => typeof r.creditos === 'number' && r.creditos >= 0;
   const simple = conNota.reduce((a, x) => a + x.avg, 0) / conNota.length;
@@ -1357,29 +1407,38 @@ function bloquesDeRamo(r) {
   return (Array.isArray(r && r.horario) ? r.horario : []).filter(b => b && Array.isArray(b.dias)
     && HORA_OK.test(b.inicio) && HORA_OK.test(b.fin) && b.fin > b.inicio);
 }
+function ocurrenciasDeFecha(bloques, fecha) {
+  const dia = diaDeFecha(fecha), ocurrencias = [];
+  for (const bloque of bloques) {
+    const cambios = bloque.cambios && typeof bloque.cambios === 'object' ? bloque.cambios : {};
+    const poner = (original, cambio) => {
+      if (bloque.noVoy === true || cambio?.noVoy) return;
+      const inicio = HORA_OK.test(cambio?.inicio) ? cambio.inicio : bloque.inicio;
+      ocurrencias.push({ bloque, original, cambio, inicio });
+    };
+    const cambioDelDia = cambios[fecha];
+    if (bloque.dias.includes(dia) && !cambioDelDia?.fecha) poner(fecha, cambioDelDia);
+    for (const original of Object.keys(cambios)) {
+      const cambio = cambios[original];
+      if (FECHA_OK.test(original) && cambio?.fecha === fecha) poner(original, cambio);
+    }
+  }
+  return ocurrencias;
+}
 function verHorario(ramos, args, hoy = hoyChile()) {
   const dias = Math.min(14, Number.isInteger(args && args.dias) && args.dias > 0 ? args.dias : 7);
   const clases = [];
   for (let i = 0; i < dias; i++) {
     const fecha = sumarDias(hoy, i), dia = diaDeFecha(fecha);
-    for (const r of ramos) for (const b of bloquesDeRamo(r)) {
-      const cambios = b.cambios && typeof b.cambios === 'object' ? b.cambios : {};
-      const poner = (original, c) => {
-        if (b.noVoy === true || (c && c.noVoy)) return;
-        const inicio = c && HORA_OK.test(c.inicio) ? c.inicio : b.inicio, fin = c && HORA_OK.test(c.fin) ? c.fin : b.fin;
-        const sala = c && typeof c.sala === 'string' ? c.sala : b.sala;
-        clases.push({
-          fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
-          sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
-          tipo: typeof b.tipo === 'string' && b.tipo.trim() ? b.tipo.trim().slice(0, 60) : null,
-          ...(c ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
-        });
-      };
-      if (b.dias.includes(dia)) { const c = cambios[fecha]; if (!c || !c.fecha) poner(fecha, c); }
-      for (const original of Object.keys(cambios)) {
-        const c = cambios[original];
-        if (FECHA_OK.test(original) && c && c.fecha === fecha) poner(original, c);
-      }
+    for (const r of ramos) for (const { bloque, original, cambio, inicio } of ocurrenciasDeFecha(bloquesDeRamo(r), fecha)) {
+      const fin = HORA_OK.test(cambio?.fin) ? cambio.fin : bloque.fin;
+      const sala = typeof cambio?.sala === 'string' ? cambio.sala : bloque.sala;
+      clases.push({
+        fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
+        sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
+        tipo: typeof bloque.tipo === 'string' && bloque.tipo.trim() ? bloque.tipo.trim().slice(0, 60) : null,
+        ...(cambio ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
+      });
     }
   }
   clases.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio) || String(a.ramo).localeCompare(String(b.ramo)));
@@ -1508,7 +1567,7 @@ function despachar(nombre, estado, args) {
         // Los mismos umbrales que usa la app para su tarjeta de riesgo (5,0 de
         // promedio y 7,05 de exigencia). Tenerlos escritos de nuevo con otros
         // números diría que un ramo está en riesgo en la app y bien acá.
-        riesgo: riesgoDeRamo(promedio, necesario),
+        riesgo: riesgoDeRamo(promedio, necesario, tenant),
       };
     });
   }
@@ -1578,7 +1637,7 @@ function despachar(nombre, estado, args) {
         creditos: r.creditos ?? null,
         promedio,
         avanceEvaluado: avance && avance.total > 0 ? Math.round((1 - avance.pendiente) * 100) : 0,
-        riesgo: riesgoDeRamo(promedio, necesario),
+        riesgo: riesgoDeRamo(promedio, necesario, tenant),
         // El mismo número que contesta `que_necesito_para_aprobar` con meta 4,0,
         // para que el agente no tenga que preguntarlo ramo por ramo.
         necesitaParaAprobar: necesario,
@@ -1588,7 +1647,7 @@ function despachar(nombre, estado, args) {
     });
     const proximas = fechasDeRamos(ramos).filter(f => f.fecha >= hoy && f.fecha <= hasta);
     return {
-      promedioGeneral: promedioGeneral(ramos, calculo),
+      promedioGeneral: promedioGeneral(ramos, calculo, tenant),
       ramos: filas,
       proximas,
       // Lo que hay que mirar primero, ya filtrado: un agente que recibe 8 ramos
@@ -1606,7 +1665,9 @@ function despachar(nombre, estado, args) {
     const enRiesgo = ramos.map(r => {
       const promedio = calculo.ramoAvg(r);
       const necesario = calculo.notaNecesaria(r);
-      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, riesgo: riesgoDeRamo(promedio, necesario) };
+      // El agente dice la nota necesaria desde el campo «…Redondeado» (sube a
+      // la décima). Sin él, redondeaba 5,53 a 5,5 y con 5,5 se reprobaba.
+      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario, tenant) };
     }).filter(f => f.riesgo === 'en_riesgo' || f.riesgo === 'ya_no_alcanza');
     // Lo que más mueve, mirando el semestre entero y no un ramo: es la respuesta
     // a "¿en qué me conviene ponerme?" cuando hay cuatro cosas encima. Primero
@@ -1624,7 +1685,7 @@ function despachar(nombre, estado, args) {
     return {
       fecha: hoy,
       ventanaDias: dias,
-      promedioGeneral: promedioGeneral(ramos, calculo),
+      promedioGeneral: promedioGeneral(ramos, calculo, tenant),
       hoy: proximas.filter(p => p.esHoy),
       proximas,
       enRiesgo,

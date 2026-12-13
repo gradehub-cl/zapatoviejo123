@@ -432,7 +432,7 @@
    </div>
   </section>
  </main>
- <footer class="lp-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas.html">Preguntas frecuentes</a><button type="button" data-lp-entrar data-lp-profe>Soy profesor particular</button><a href="/terminos.html">Términos</a><a href="/privacidad.html">Privacidad</a></nav><div>GradeHub SpA · Hecha en Chile por estudiantes</div></footer>
+ <footer class="lp-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas.html">Preguntas frecuentes</a><a href="/profes">Soy profesor particular</a><a href="/terminos.html">Términos</a><a href="/privacidad.html">Privacidad</a></nav><div>GradeHub SpA · Hecha en Chile por estudiantes</div></footer>
 </div>
 <script>
 // La landing vive delante del login solo si el script de <head> puso
@@ -951,7 +951,7 @@ function pasar(dir){
   function mostrar(i,hoy){act=i;const m=MESES[i];bal.textContent='−'+peso(m[2]-m[3]);cu.textContent=hoy?'Balance de GradeHub · hoy':'Balance de GradeHub · fines de '+m[1];
     rp.textContent='−'+peso(m[2])+' en gastos';re.textContent='+'+peso(m[3])+' en ingresos';
     cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));dg.setAttribute('cx',X(i));dg.setAttribute('cy',Y(m[2]));di.setAttribute('cx',X(i));di.setAttribute('cy',Y(m[3]));}
-  function dibujarR(){W=Math.max(320,Math.round((g.clientWidth||320)*170/250));x1=W-8;g.setAttribute('viewBox','0 0 '+W+' 170');
+  function dibujarR(){const cw=g.clientWidth||320;W=Math.max(200,Math.round(cw*170/(cw<520?200:250)));x1=W-8;g.setAttribute('viewBox','0 0 '+W+' 170');
     document.getElementById('lp-rejes').innerHTML=[0,100000,200000,300000,400000].map(v=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)+3)+'">'+(v?'$'+v/1000+' mil':'$0')+'</text>').join('')
       +MESES.map((m,i)=>'<text x="'+X(i)+'" y="166" text-anchor="middle">'+m[0]+'</text>').join('');
     const pg=MESES.map((m,i)=>[X(i),Y(m[2])]),pi=MESES.map((m,i)=>[X(i),Y(m[3])]),f=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
@@ -1117,7 +1117,8 @@ const SERIES={semestre:{d:'Marzo',v:[5.8,6.1,5.65,5.75,5.85,5.85,5.15,5.3,5.6,5.
   mes:{d:'Noviembre',v:[5.6,5.68,5.5,5.38,5.35,5.4]},semana:{d:'Lunes',v:[5.35,5.36,5.35,5.4]}};
 const graf=document.getElementById('lp-sgraf');
 function graficoProm(per){
-  if(!graf)return;const W=Math.max(320,Math.round((graf.clientWidth||320)*150/210));graf.setAttribute('viewBox','0 0 '+W+' 150');graf.querySelector('.lp-sref').setAttribute('x2',W);
+  if(!graf)return;/* Sin piso de 320: en celular el piso achicaba el gráfico y sus cifras quedaban de 6 px. */
+  const W=Math.max(180,Math.round((graf.clientWidth||320)*150/210));graf.setAttribute('viewBox','0 0 '+W+' 150');graf.querySelector('.lp-sref').setAttribute('x2',W);
   const v=SERIES[per].v,x0=34,x1=W-6,y=n=>130-(n-4)/3*120;
   const pts=v.map((n,i)=>[x0+(x1-x0)*i/(v.length-1),y(n)]);
   const ps=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
