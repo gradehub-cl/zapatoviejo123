@@ -26,6 +26,13 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- Para profesores particulares: lo que se busca como "publicidad para
+       profesores particulares" y el link que se manda por DM. -->
+  <url>
+    <loc>https://gradehub.cl/profes</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
   <url>
     <loc>https://gradehub.cl/terminos</loc>
     <changefreq>monthly</changefreq>

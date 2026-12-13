@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Publicidad para profesores particulares — GradeHub</title>
+<meta name="description" content="Muestra tu clase a estudiantes que están tomando tu ramo. Pagas $10 por cada estudiante que ve tu anuncio, una sola vez, y nunca más que el tope que eliges."/>
+<meta name="robots" content="index,follow"/>
+<link rel="canonical" href="https://gradehub.cl/profes"/>
+<meta property="og:title" content="Tu clase, frente a quien está tomando tu ramo — GradeHub"/>
+<meta property="og:description" content="Pagas $10 por cada estudiante de tu ramo que ve tu anuncio. Nunca más que tu tope."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="GradeHub"/>
+<meta property="og:locale" content="es_CL"/>
+<meta property="og:url" content="https://gradehub.cl/profes"/>
+<meta property="og:image" content="https://gradehub.cl/og-profes.png"/>
+<meta property="og:image:secure_url" content="https://gradehub.cl/og-profes.png"/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="GradeHub para profesores particulares."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://gradehub.cl/og-profes.png"/>
+<meta name="theme-color" content="#080809" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
+<link rel="icon" href="/icon.svg?v=capas-1" type="image/svg+xml"/>
+<!-- Misma medición sin cookies que la app y la calculadora. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TS791S6PDM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('js', new Date());
+  gtag('config', 'G-TS791S6PDM');
+</script>
+<!-- Página suelta para profesores particulares (Lucas, 2026-12-13). No carga
+     app.js ni pide sesión. Reglas de texto: nunca decir que GradeHub entrega
+     notas, quién vio el anuncio ni «reprobando»; la elección del anuncio pasa en
+     el celular del estudiante (docs/marketplace-clases.md). La tarifa es la de
+     TARIFA_CAMPANA (src/marketplace/campanas-precio.js); un test exige que
+     coincidan. Las cifras de campañas son totales reales del 13-12-2026, sin
+     nombres de profesores. -->
+<style>
+  :root{
+    --font-ui:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --bg:#080809; --card:#111113; --card2:#17171a; --border:#27272c;
+    --fg:#f1f1f3; --fg2:#b4b4bd; --fg3:#92929c;
+    --primary:#2dd4bf; --primary-fg:#04231e;
+    --bien:#34d399; --mal:#ff3b5c;
+    --sombra:0 24px 60px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#ffffff; --card:#f7f7f8; --card2:#efeff1; --border:#e4e4e7; --fg:#19191c; --fg2:#4f4f57; --fg3:#66666e;
+      --primary:#0d7a6b; --primary-fg:#ffffff; --bien:#0d7a5f; --mal:#b0102b; --sombra:0 24px 60px rgba(20,20,30,.12); }
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation:none!important; transition:none!important;} }
+  body{
+    margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-ui);
+    font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%;
+    padding:max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  }
+  .wrap{max-width:1040px; margin:0 auto;}
+  a{color:var(--fg); text-underline-offset:3px;}
+  .num{font-variant-numeric:tabular-nums;}
+  h1,h2,h3{letter-spacing:-0.02em; line-height:1.12; margin:0;}
+  h2{font-size:clamp(26px,4.2vw,38px); margin-bottom:12px;}
+  h3{font-size:19px; margin-bottom:6px;}
+  p{margin:0 0 12px; color:var(--fg2);}
+  strong{color:var(--fg);}
+  section{padding:64px 0 8px;}
+  .eyebrow{font-size:14px; font-weight:600; color:var(--primary); margin:0 0 10px; letter-spacing:.01em;}
+  .lead{font-size:19px; max-width:620px;}
+
+  /* Cabecera */
+  .top{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .marca{display:inline-flex; align-items:center; gap:10px; min-height:44px; text-decoration:none; font-weight:700; font-size:17px;}
+  .marca img{width:32px; height:32px; border-radius:8px;}
+  .entrar{display:inline-flex; align-items:center; min-height:44px; padding:0 14px; color:var(--fg2); text-decoration:none; font-size:15px; font-weight:600;}
+
+  /* Acción principal: una sola en toda la página (se repite al final). */
+  .cta{
+    display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 26px;
+    background:var(--primary); color:var(--primary-fg); border-radius:14px; font-weight:700; font-size:17px; text-decoration:none;
+  }
+  .cta:focus-visible,.entrar:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--primary); outline-offset:3px;}
+  .nota-cta{font-size:14px; color:var(--fg3); margin-top:10px;}
+
+  /* Portada */
+  .hero{display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center; padding-top:40px;}
+  .hero h1{font-size:clamp(38px,6.6vw,64px); margin-bottom:18px;}
+  .hero h1 em{font-style:normal; color:var(--primary);}
+  .telefono{
+    justify-self:center; width:min(300px,100%); border-radius:40px; padding:12px; background:var(--card2);
+    border:1px solid var(--border); box-shadow:var(--sombra);
+  }
+  .pantalla{border-radius:30px; background:var(--bg); padding:22px 16px 18px; min-height:420px;}
+  .pantalla .hola{font-size:13px; color:var(--fg3); margin:0;}
+  .pantalla .titulo{font-size:24px; font-weight:700; margin:0 0 14px;}
+  .ramo{border:1px solid var(--border); border-radius:16px; padding:12px 14px; margin-bottom:10px; background:var(--card);}
+  .ramo b{display:block; font-size:15px;}
+  .ramo small{color:var(--fg3); font-size:13px;}
+  .ramo .prom{float:right; font-weight:700; font-variant-numeric:tabular-nums;}
+  .aviso{border:1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius:16px; padding:12px 14px; background:color-mix(in srgb, var(--primary) 9%, var(--card));}
+  .aviso .pub{font-size:11px; color:var(--fg3); text-transform:uppercase; letter-spacing:.06em;}
+  .aviso b{display:block; font-size:15px; margin:2px 0;}
+  .aviso small{color:var(--fg2); font-size:13px;}
+  .aviso .ver{display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:var(--primary);}
+  .pie-tel{font-size:12px; color:var(--fg3); text-align:center; margin:10px 0 0;}
+
+  /* Cifras */
+  .cifras{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:22px;}
+  .cifra{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:20px;}
+  .cifra .valor{font-size:clamp(34px,5vw,46px); font-weight:800; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; color:var(--fg); line-height:1.05;}
+  .cifra p{margin:6px 0 0; font-size:15px;}
+  .u-lista{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;}
+  .u-lista span{font-size:14px; padding:6px 12px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--fg2);}
+
+  /* Calculadora */
+  .calc{display:grid; grid-template-columns:1fr 1fr; gap:22px; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:24px; margin-top:22px;}
+  .control{margin-bottom:18px;}
+  .control label,.control .etq{display:block; font-weight:600; color:var(--fg); margin-bottom:6px; font-size:16px;}
+  .control output{font-variant-numeric:tabular-nums; color:var(--primary); font-weight:700;}
+  input[type=range]{width:100%; min-height:44px; accent-color:var(--primary);}
+  .opts{display:flex; gap:8px; flex-wrap:wrap;}
+  .opts button{
+    font:inherit; font-size:15px; font-weight:600; min-height:44px; min-width:64px; padding:0 14px; border-radius:12px;
+    border:1px solid var(--border); background:var(--bg); color:var(--fg2); cursor:pointer; font-variant-numeric:tabular-nums;
+  }
+  .opts button[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg);}
+  .ayuda-txt{font-size:14px; color:var(--fg3); margin:8px 0 0;}
+  .barras{display:flex; flex-direction:column; gap:18px; justify-content:center;}
+  .barra .fila{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px;}
+  .barra .fila b{font-size:16px;}
+  .barra .fila span{font-size:22px; font-weight:800; font-variant-numeric:tabular-nums;}
+  .pista{height:18px; border-radius:9px; background:var(--card2); overflow:hidden;}
+  .relleno{height:100%; border-radius:9px; transition:width .45s cubic-bezier(.2,.8,.2,1);}
+  .mal .relleno{background:var(--mal);} .mal .fila span{color:var(--mal);}
+  .bien .relleno{background:var(--bien);} .bien .fila span{color:var(--bien);}
+  .veces{font-size:18px; color:var(--fg); margin:4px 0 0;}
+  .veces strong{font-variant-numeric:tabular-nums;}
+  details.supuestos{margin-top:14px;}
+  details.supuestos summary{min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; color:var(--fg2); font-size:15px;}
+  details.supuestos p{font-size:14px;}
+
+  /* Tarjetas */
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:22px;}
+  .grid2{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:22px;}
+  .tarjeta{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px;}
+  .tarjeta p{font-size:16px; margin:0;}
+  .paso-n{display:inline-flex; width:32px; height:32px; border-radius:10px; align-items:center; justify-content:center; font-weight:800; background:var(--card2); color:var(--fg); margin-bottom:12px; font-variant-numeric:tabular-nums;}
+  .tarifa{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:18px;}
+  .tarifa div{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center;}
+  .tarifa b{display:block; font-size:24px; font-variant-numeric:tabular-nums;}
+  .tarifa small{color:var(--fg3); font-size:14px;}
+
+  /* Caso real */
+  .caso{display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:26px; margin-top:22px;}
+  .caso .grande{font-size:clamp(48px,8vw,80px); font-weight:800; letter-spacing:-0.04em; line-height:1; font-variant-numeric:tabular-nums;}
+  .embudo{display:flex; flex-direction:column; gap:8px; margin-top:14px;}
+  .embudo div{display:flex; align-items:center; gap:12px;}
+  .embudo i{display:block; height:12px; border-radius:6px; background:var(--primary); opacity:.85;}
+  .embudo span{font-size:15px; color:var(--fg2); white-space:nowrap;}
+  .embudo b{font-variant-numeric:tabular-nums; color:var(--fg);}
+
+  /* Panel de ejemplo */
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:22px; padding:22px; margin-top:22px;}
+  .panel-cab{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .panel-cab b{font-size:17px;} .panel-cab small{color:var(--fg3); font-size:14px;}
+  .chips{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;}
+  .chips div{background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px;}
+  .chips b{display:block; font-size:26px; font-variant-numeric:tabular-nums;}
+  .chips small{color:var(--fg3); font-size:13px;}
+  .dias{display:flex; align-items:flex-end; gap:8px; height:110px;}
+  .dias div{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; height:100%;}
+  .dias i{display:block; width:100%; border-radius:6px 6px 3px 3px; background:var(--primary); opacity:.8;}
+  .dias span{font-size:12px; color:var(--fg3);}
+  .ejemplo{font-size:13px; color:var(--fg3); margin:12px 0 0;}
+
+  /* Privacidad */
+  .privacidad{border-radius:22px; padding:28px; margin-top:22px; background:var(--card); border:1px solid var(--border);}
+  .privacidad ul{margin:14px 0 0; padding:0; list-style:none; display:grid; gap:12px;}
+  .privacidad li{padding-left:30px; position:relative; color:var(--fg2);}
+  .privacidad li::before{content:''; position:absolute; left:4px; top:7px; width:12px; height:12px; border-radius:4px; background:var(--primary);}
+
+  /* Preguntas */
+  .faq{margin-top:18px; border-top:1px solid var(--border);}
+  .faq details{border-bottom:1px solid var(--border);}
+  .faq summary{min-height:56px; display:flex; align-items:center; gap:12px; cursor:pointer; font-weight:600; font-size:17px; list-style:none; color:var(--fg);}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{content:'+'; margin-left:auto; color:var(--fg3); font-weight:400; font-size:22px;}
+  .faq details[open] summary::after{content:'−';}
+  .faq details p{font-size:16px; padding-bottom:6px;}
+
+  .cierre{text-align:center; padding:80px 0 30px;}
+  .cierre h2{font-size:clamp(30px,5vw,48px); margin-bottom:22px;}
+  footer{margin-top:40px; padding-top:20px; border-top:1px solid var(--border); font-size:14px; color:var(--fg3); display:flex; flex-wrap:wrap; gap:6px 16px;}
+  footer a{color:var(--fg3); min-height:44px; display:inline-flex; align-items:center;}
+  .fuentes{font-size:13px; color:var(--fg3);}
+  .fuentes a{color:var(--fg3);}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr; gap:28px; padding-top:20px;}
+    .calc{grid-template-columns:1fr;}
+    .grid3{grid-template-columns:1fr;}
+    .grid2{grid-template-columns:1fr;}
+    .tarifa{grid-template-columns:repeat(2,1fr);}
+    .caso{grid-template-columns:1fr;}
+    section{padding-top:52px;}
+  }
+  @media (max-width:420px){ .chips{grid-template-columns:1fr 1fr 1fr;} .chips b{font-size:22px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="marca" href="/"><img src="/icon.svg?v=capas-1" alt="" width="32" height="32"/>GradeHub</a>
+  <a class="entrar" href="/?dar-clases" data-medir="entrar">Entrar</a>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <p class="eyebrow">Para profesores particulares</p>
+    <h1>Tu clase, frente a quien está tomando <em>tu ramo</em>.</h1>
+    <p class="lead">Tu anuncio le aparece a estudiantes que están cursando tu ramo este semestre, justo cuando más les sirve. Pagas <strong class="num">$10</strong> por cada estudiante que lo ve, una sola vez, y nunca más que el tope que tú eliges.</p>
+    <a class="cta" href="/?dar-clases" data-medir="publicar-portada">Publicar mi clase</a>
+    <p class="nota-cta">Sin comisión: tus alumnos te pagan directo a ti.</p>
+  </div>
+  <div class="telefono" aria-label="Ejemplo de un anuncio dentro de GradeHub" role="img">
+    <div class="pantalla" aria-hidden="true">
+      <p class="hola">Domingo 15 de marzo</p>
+      <p class="titulo">Inicio</p>
+      <div class="ramo"><b>Álgebra Lineal</b><small>Próxima: Interrogación 1 · 2 abr</small></div>
+      <div class="ramo"><b>Cálculo II</b><small>Próxima: Interrogación 1 · 4 abr</small></div>
+      <div class="aviso"><span class="pub">Publicidad · Cálculo II</span><b>Clases de Cálculo II para la I1</b><small>Grupal online · $12.000 la clase</small><span class="ver">Ver clase</span></div>
+      <p class="pie-tel">Ejemplo con datos inventados</p>
+    </div>
+  </div>
+</div>
+
+<section aria-labelledby="t-publico">
+  <p class="eyebrow">El público</p>
+  <h2 id="t-publico">Los estudiantes ya están acá.</h2>
+  <p class="lead">GradeHub es donde llevan sus ramos durante el semestre, con sus evaluaciones y su agenda.</p>
+  <div class="cifras">
+    <div class="cifra"><div class="valor" id="c-cuentas">2.600+</div><p>estudiantes con cuenta en GradeHub</p></div>
+    <div class="cifra" hidden><div class="valor" id="c-ramos"></div><p>ramos que están cursando o cursaron</p></div>
+    <div class="cifra" hidden><div class="valor" id="c-notas"></div><p>notas anotadas</p></div>
+  </div>
+  <div class="u-lista" aria-label="Universidades donde puedes anunciar">
+    <span>UC</span><span>FEN UChile</span><span>UAI</span><span>UAndes</span><span>UDD</span><span>UDP</span><span>UNAB</span>
+  </div>
+</section>
+
+<section aria-labelledby="t-cuenta">
+  <p class="eyebrow">La cuenta</p>
+  <h2 id="t-cuenta">En Instagram pagas por pantallas. Acá, por estudiantes de tu ramo.</h2>
+  <p class="lead">Instagram cobra por cada mil veces que alguien ve tu aviso, sea o no de tu ramo. Mueve los números y compara.</p>
+  <div class="calc">
+    <div>
+      <div class="control">
+        <label for="alcance">Estudiantes de tu ramo que quieres que vean tu clase: <output id="alcance-v" for="alcance" class="num">500</output></label>
+        <input type="range" id="alcance" min="100" max="2000" step="50" value="500"/>
+      </div>
+      <div class="control" role="group" aria-labelledby="t-match">
+        <span class="etq" id="t-match">En Instagram, ¿cuántos de cada 100 que ven tu aviso toman tu ramo?</span>
+        <div class="opts" id="match">
+          <button type="button" data-v="1" aria-pressed="false">1</button>
+          <button type="button" data-v="2" aria-pressed="true">2</button>
+          <button type="button" data-v="5" aria-pressed="false">5</button>
+          <button type="button" data-v="10" aria-pressed="false">10</button>
+        </div>
+        <p class="ayuda-txt">Aunque filtres por edad y comuna, la mayoría de quienes ven tu aviso no está cursando tu ramo este semestre.</p>
+      </div>
+    </div>
+    <div class="barras" aria-live="polite">
+      <div class="barra mal"><div class="fila"><b>Instagram y Facebook</b><span id="v-meta" class="num">$90.000</span></div><div class="pista"><div class="relleno" id="b-meta" style="width:100%"></div></div></div>
+      <div class="barra bien"><div class="fila"><b>GradeHub</b><span id="v-gh" class="num">$5.700</span></div><div class="pista"><div class="relleno" id="b-gh" style="width:6%"></div></div></div>
+      <p class="veces" id="veces">Con GradeHub pagas <strong>16 veces menos</strong> por llegar a la misma gente.</p>
+    </div>
+  </div>
+  <details class="supuestos">
+    <summary>Cómo hacemos esta cuenta</summary>
+    <p><strong>Instagram y Facebook:</strong> $1.800 por cada mil pantallas, el precio medio que publican agencias chilenas en 2026 (va de $800 a $4.500, y educación está entre los rubros más caros). Cada persona ve el aviso unas 2 veces. Si de cada 100 que lo ven 2 toman tu ramo, para llegar a 500 estudiantes del ramo necesitas 25.000 personas y 50.000 pantallas.</p>
+    <p><strong>GradeHub:</strong> $10 por cada estudiante que ve tu anuncio, una sola vez, más $100 por cada día publicado (acá, 7 días). Abrirlo y escribirte se cobra aparte: $50 y $1.000. En Instagram un clic o un mensaje también tiene su costo; esta comparación es solo de vistas.</p>
+    <p class="fuentes">Fuentes: <a href="https://blueads.cl/cuanto-cuesta-facebook-ads-chile/" rel="noopener">Blueads</a>, <a href="https://www.seonetdigital.cl/costo-publicidad-en-meta-ads-chile" rel="noopener">Seonet</a>.</p>
+  </details>
+</section>
+
+<section aria-labelledby="t-caso">
+  <p class="eyebrow">Lo que pasa de verdad</p>
+  <h2 id="t-caso">1 de cada 6 estudiantes que ve un anuncio lo abre.</h2>
+  <div class="caso">
+    <div class="grande num">15%</div>
+    <div>
+      <p>Así les fue a las campañas de clases en GradeHub este semestre. Cada estudiante se cuenta una sola vez, aunque abra la app diez veces.</p>
+      <div class="embudo" aria-label="Resultados de las campañas">
+        <div><i style="width:100%;max-width:220px"></i><span><b>1.381</b> estudiantes vieron un anuncio</span></div>
+        <div><i style="width:15.5%;max-width:220px;min-width:14px"></i><span><b>214</b> lo abrieron</span></div>
+        <div><i style="width:2%;min-width:6px"></i><span><b>26</b> le escribieron al profe</span></div>
+      </div>
+      <p class="ayuda-txt">Un anuncio para el examen de Cálculo II: 398 lo vieron, 58 lo abrieron y 5 escribieron.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="t-pasos">
+  <p class="eyebrow">Cómo funciona</p>
+  <h2 id="t-pasos">Tres pasos y estás publicado.</h2>
+  <div class="grid3">
+    <div class="tarjeta"><span class="paso-n">1</span><h3>Postulas</h3><p>Creas tu perfil de profe. Una persona de GradeHub lo revisa antes de aprobarlo.</p></div>
+    <div class="tarjeta"><span class="paso-n">2</span><h3>Armas tu anuncio</h3><p>Ramo, precio, formato y cómo te contactan: WhatsApp, Instagram o correo.</p></div>
+    <div class="tarjeta"><span class="paso-n">3</span><h3>Eliges tu tope</h3><p>Cuántos días y cuánto quieres gastar como máximo. Al llegar al tope, el anuncio se detiene.</p></div>
+  </div>
+  <div class="tarifa" aria-label="Tarifa">
+    <div><b>$100</b><small>por día publicado</small></div>
+    <div><b>$10</b><small>si te ve</small></div>
+    <div><b>$50</b><small>si abre tu anuncio</small></div>
+    <div><b>$1.000</b><small>si te escribe</small></div>
+  </div>
+  <p class="ayuda-txt">Por estudiante, una sola vez. Puedes agregar un descuento con código para tus alumnos.</p>
+</section>
+
+<section aria-labelledby="t-panel">
+  <p class="eyebrow">Tu panel</p>
+  <h2 id="t-panel">Ves cuántos, nunca quiénes.</h2>
+  <p class="lead">Cada día sabes cuántos estudiantes vieron tu anuncio, cuántos lo abrieron y cuántos te escribieron, y cuánto llevas gastado de tu tope.</p>
+  <div class="panel" role="img" aria-label="Ejemplo del panel: 412 vieron, 61 abrieron, 6 escribieron">
+    <div class="panel-cab" aria-hidden="true"><b>Clases de Cálculo II para la I1</b><small>$11.480 de $15.000</small></div>
+    <div class="chips" aria-hidden="true">
+      <div><b>412</b><small>vieron</small></div>
+      <div><b>61</b><small>abrieron</small></div>
+      <div><b>6</b><small>escribieron</small></div>
+    </div>
+    <div class="dias" aria-hidden="true">
+      <div><i style="height:38%"></i><span>lu</span></div>
+      <div><i style="height:52%"></i><span>ma</span></div>
+      <div><i style="height:46%"></i><span>mi</span></div>
+      <div><i style="height:71%"></i><span>ju</span></div>
+      <div><i style="height:100%"></i><span>vi</span></div>
+      <div><i style="height:64%"></i><span>sá</span></div>
+      <div><i style="height:83%"></i><span>do</span></div>
+    </div>
+    <p class="ejemplo">Ejemplo con datos inventados.</p>
+  </div>
+  <div class="grid2">
+    <div class="tarjeta"><h3>Sin comisión</h3><p>Tus alumnos te pagan a ti. No nos quedamos con tu primera clase ni con un porcentaje de cada hora.</p></div>
+    <div class="tarjeta"><h3>Tus alumnos, si quieren</h3><p>Pueden compartir contigo su avance en tu ramo para que prepares las clases. Lo eligen ellos, ramo por ramo, y lo apagan cuando quieran.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="t-priv">
+  <p class="eyebrow">Privacidad</p>
+  <h2 id="t-priv">Lo decide su celular, no nosotros.</h2>
+  <div class="privacidad">
+    <p>Los estudiantes confían en GradeHub. Eso también es bueno para ti: te encuentran en un lugar que cuida sus datos.</p>
+    <ul>
+      <li>El anuncio elige a quién mostrarse dentro del celular de cada estudiante. El pedido de anuncios no lleva sus ramos ni cómo le va.</li>
+      <li>Tú ves totales: cuántos vieron, abrieron y escribieron. Nunca nombres ni correos.</li>
+      <li>Cada anuncio dice que es publicidad y explica por qué aparece. El estudiante puede apagar los anuncios elegidos para él.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="t-faq">
+  <h2 id="t-faq">Preguntas</h2>
+  <div class="faq">
+    <details><summary>¿Cuánto cuesta en total?</summary><p>Lo que tú decidas. Eliges un tope al publicar y el anuncio se detiene al llegar. Por ejemplo, con un tope de $15.000, una semana publicado y unos 400 estudiantes viéndolo, abriéndolo y escribiéndote, llegas cerca del tope.</p></details>
+    <details><summary>¿Qué pasa si pocos lo ven?</summary><p>Pagas solo lo que pasó: los días publicados y los estudiantes que de verdad lo vieron, abrieron o te escribieron. Nunca más que tu tope.</p></details>
+    <details><summary>¿Cómo pago?</summary><p>El pago se coordina con GradeHub antes de publicar tu campaña. Te escribimos cuando tu perfil esté aprobado.</p></details>
+    <details><summary>¿En qué universidades puedo anunciar?</summary><p>UC, FEN UChile, UAI, UAndes, UDD, UDP y UNAB. Hoy la mayoría de los estudiantes son de la UC.</p></details>
+    <details><summary>¿Por qué revisan cada anuncio?</summary><p>Para que los estudiantes vean clases reales, con precio claro y un contacto que funcione. Si editas un anuncio publicado, el cambio pasa por revisión y la versión anterior sigue visible mientras tanto.</p></details>
+    <details><summary>¿Veo quién vio mi anuncio?</summary><p>No. Ves cuántos estudiantes lo vieron, lo abrieron y te escribieron. Los que te escriben llegan directo a tu WhatsApp, Instagram o correo.</p></details>
+  </div>
+</section>
+
+<section class="cierre" aria-labelledby="t-cierre">
+  <h2 id="t-cierre">Tus próximos alumnos ya están en GradeHub.</h2>
+  <a class="cta" href="/?dar-clases" data-medir="publicar-cierre">Publicar mi clase</a>
+  <p class="nota-cta">Crear tu perfil es gratis. Pagas solo cuando publicas una campaña.</p>
+</section>
+</main>
+
+<footer>
+  <span>GradeHub SpA · hecha en Chile por estudiantes</span>
+  <a href="/">Inicio</a>
+  <a href="/preguntas">Preguntas frecuentes</a>
+  <a href="/terminos">Términos</a>
+  <a href="/privacidad">Privacidad</a>
+</footer>
+</div>
+
+<script>
+(function(){
+  // Tarifa de GradeHub: la misma que TARIFA_CAMPANA (test profes-pagina).
+  var TARIFA={dia:100,vista:10,apertura:50,contacto:1000};
+  // Meta en Chile, 2026: CPM medio publicado por agencias y frecuencia típica.
+  var CPM_META=1800,FRECUENCIA=2,DIAS=7;
+  var $=function(id){return document.getElementById(id);};
+  var clp=function(n){return '$'+Math.round(n).toLocaleString('es-CL');};
+  var alcance=$('alcance'),match=2;
+
+  function costoGradeHub(n){return n*TARIFA.vista+DIAS*TARIFA.dia;}
+  function costoMeta(n,porCien){return n/(porCien/100)*FRECUENCIA*CPM_META/1000;}
+  function pintar(){
+    var n=Number(alcance.value),gh=costoGradeHub(n),meta=costoMeta(n,match);
+    $('alcance-v').textContent=n.toLocaleString('es-CL');
+    $('v-meta').textContent=clp(meta);
+    $('v-gh').textContent=clp(gh);
+    var max=Math.max(meta,gh);
+    $('b-meta').style.width=(meta/max*100).toFixed(1)+'%';
+    $('b-gh').style.width=Math.max(1.5,gh/max*100).toFixed(1)+'%';
+    var veces=meta/gh;
+    $('veces').innerHTML=veces>=1.5
+      ?'Con GradeHub pagas <strong>'+Math.round(veces).toLocaleString('es-CL')+' veces menos</strong> por llegar a la misma gente.'
+      :'Con este supuesto los dos cuestan parecido. Pero en GradeHub cada peso es de alguien de tu ramo.';
+  }
+  alcance.addEventListener('input',pintar);
+  [].slice.call(document.querySelectorAll('#match button')).forEach(function(b){
+    b.addEventListener('click',function(){
+      match=Number(b.dataset.v);
+      [].slice.call(document.querySelectorAll('#match button')).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      pintar();
+    });
+  });
+  pintar();
+
+  // Cifras públicas: las mismas que la portada (solo totales, ver
+  // supabase/estadisticas_publicas.sql). Si fallan, queda el texto por defecto.
+  try{
+    fetch('https://lsulsnswzesyekpsvlql.supabase.co/rest/v1/rpc/estadisticas_publicas',{
+      method:'POST',headers:{'apikey':'sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA','Content-Type':'application/json'},body:'{}'
+    }).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(!d)return;
+      var miles=function(n){return Number(n).toLocaleString('es-CL');};
+      if(Number(d.cuentas)>0)$('c-cuentas').textContent=miles(Math.floor(Number(d.cuentas)/100)*100)+'+';
+      var poner=function(id,v){var e=$(id);e.textContent=v;e.parentNode.hidden=false;};
+      if(Number(d.ramos)>0)poner('c-ramos',miles(Math.floor(Number(d.ramos)/100)*100)+'+');
+      if(Number(d.notas)>0)poner('c-notas',miles(Math.floor(Number(d.notas)/1000)*1000)+'+');
+    }).catch(function(){});
+  }catch(e){}
+
+  // Medición sin datos personales: qué botón se tocó.
+  [].slice.call(document.querySelectorAll('[data-medir]')).forEach(function(a){
+    a.addEventListener('click',function(){try{gtag('event','profes_cta',{boton:a.dataset.medir});}catch(e){}});
+  });
+})();
+</script>
+</body>
+</html>
