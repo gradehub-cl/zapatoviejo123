@@ -54,7 +54,7 @@ const PRESETS_UAI={
       'Si apruebas el segundo examen, la final queda en 4,0; si lo repruebas, conservas la final anterior. La app solo avisa cuándo podrías rendirlo',
     ],
     reglasDelCurso:[
-      'Programa MAT124 UAI 2026-2, secciones 1 y 2, Santiago. Esta pauta calcula el camino con examen',
+      'Programa MAT124 UAI 2026-2, secciones 1 y 2, Santiago. Este cálculo sigue el camino con examen',
       'Si rendiste todas las pruebas y controles en sus fechas originales y obtienes al menos 4,0 en el examen, puedes reemplazar una prueba por el examen; no se otorga este beneficio con sanción de Honor',
     ],
   },
@@ -91,7 +91,7 @@ const PRESETS_UAI={
       'Tras rendir el examen, ET y EP deben ser al menos 4,0. Si no se cumple, el curso se reprueba con la menor de ET y EP; este promedio no aplica esa sustitución',
     ],
     reglasDelCurso:[
-      'Programa MAT125 UAI 2026-2, cátedra de Macarena Larrain. Esta pauta calcula el camino con examen',
+      'Programa MAT125 UAI 2026-2, cátedra de Macarena Larrain. Este cálculo sigue el camino con examen',
       'ET es el promedio de dos pruebas; EP es 75% promedio de cinco controles y 25% Trabajo aplicado',
       'En Trabajo aplicado ingresa su nota consolidada: 30% informe y 70% archivo Excel. Los trabajos no son justificables',
       'Si declaraste una ausencia justificada, tienes que rendir ambos exámenes y no puedes eximirte',
@@ -230,7 +230,7 @@ const PRESETS_UAI={
         {evaluaciones:['Laboratorios','Trabajo grupal'],min:4}],
       ignoraDescartes:false,comparaNotaOficial:true,sinAusenciasJustificadas:true,
       requierePautaOriginal:true,
-      requiereConfirmacion:true,confirmar:'rendiste todas las pruebas de la pauta',
+      requiereConfirmacion:true,confirmar:'rendiste todas las pruebas del programa',
       ocultaEvaluacion:true},
     evals:[
       ['Pruebas',35],
