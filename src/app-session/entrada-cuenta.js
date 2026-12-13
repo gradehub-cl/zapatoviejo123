@@ -147,8 +147,12 @@ function aplicarNubeAlEntrar(uid,cloud,mismaCache){
   // y se sube. Ver «Sincronización sin pérdidas», más abajo.
   const nube=normalize({...freshState(),...clonarSync(cloud)});
   const {estado,subir}=mismaCache?reconciliarAlEntrar(uid,S,nube,cloud):{estado:nube,subir:false};
+  const anterior=S;
   S=estado;
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
+  // Una fusión con lo local sale del S anterior (pestanas.js). Cuando manda la
+  // nube tal cual, no: otra pestaña lo leería como borrados.
+  if(estado!==nube&&typeof continuarPestana==='function')continuarPestana(anterior);
+  try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   // Si normalize() corrigió la estructura de un ramo de la nube (una pauta
   // nuestra mal publicada, evaluaciones repetidas), esa corrección también
   // se sube. Antes solo quedaba en el dispositivo: la nube —que es lo que
