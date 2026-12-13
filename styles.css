@@ -7755,6 +7755,8 @@ html.landing,html.landing body{overflow:hidden}
 /* Nada se sale de lado en el celular: el brillo del álbum (inset -10%) y el
    carrusel de estadísticas sangraban unos píxeles y dejaban mover la página. */
 #landing .lp-wrap{overflow-x:clip}
+/* El cierre no recorta: su cinta de reseñas va de borde a borde (#landing ya recorta lo que sobra). */
+#landing .lp-wrap-cierre{overflow-x:visible}
 #landing .lp-nav{position:sticky;top:0;z-index:3;padding:max(10px,env(safe-area-inset-top)) max(4vw,16px) 0;max-width:1180px;margin:0 auto}
 #landing .lp-nav>div{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;border-radius:999px}
 #landing .lp-nav>div{position:relative}
@@ -8398,7 +8400,9 @@ html.landing,html.landing body{overflow:hidden}
 
 /* A · Cinta que pasa por detrás del cierre */
 #landing .lp-rcierre{position:relative;isolation:isolate}
-#landing .lp-cintas{position:absolute;inset:-40px -50vw;z-index:-1;display:flex;flex-direction:column;justify-content:center;gap:18px;transform:rotate(-4deg);pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+/* Cinta horizontal a todo el ancho de la pantalla (Lucas 13-12): las reseñas
+   entran por un borde y salen por el otro, sin difuminar. */
+#landing .lp-cintas{position:absolute;top:-40px;bottom:-40px;left:50%;width:100vw;margin-left:-50vw;z-index:-1;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow:hidden;pointer-events:none}
 #landing .lp-cinta-r{display:flex;gap:18px;width:max-content;animation:lp-cinta-r 60s linear infinite}
 #landing .lp-cinta-r:nth-child(2){animation-duration:75s;animation-direction:reverse;margin-left:-160px}
 @keyframes lp-cinta-r{to{transform:translateX(-50%)}}
@@ -8431,7 +8435,7 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-tel-hora{font-size:56px;top:72px}
 #landing .lp-rnota{flex-wrap:wrap;justify-content:center;row-gap:2px}
 @media (max-width:699px){#landing .lp-rcierre{display:flex;flex-direction:column}
- #landing .lp-cintas{position:relative;inset:auto;order:-1;margin:0 calc(-1*max(4vw,16px)) 18px;transform:rotate(-3deg);gap:12px;z-index:0}
+ #landing .lp-cintas{position:relative;top:auto;bottom:auto;left:auto;order:-1;width:100vw;margin:0 0 18px calc(50% - 50vw);gap:12px;z-index:0}
  #landing .lp-cintas .lp-res{width:250px;padding:12px 14px}
  #landing .lp-cintas .lp-res p{-webkit-line-clamp:3;font-size:13px}}
 
