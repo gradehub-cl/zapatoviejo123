@@ -58,8 +58,8 @@ function cursosCanvasDelSemestre(cursos,ahora){
     return m&&Number.isSafeInteger(id)&&id>0
       ?{id,sigla:m[1],seccion:Number(m[2]),nombre:c.name||'',periodo:normName((c.term&&c.term.name)||''),usaPesos:c.apply_assignment_group_weights===true}:null;
   }).filter(Boolean);
-  const actuales=conCodigo.filter(c=>c.periodo.includes(anio)&&c.periodo.includes(parte)||verano&&c.periodo.includes(anioNuevo)&&!/primer|segundo/.test(c.periodo));
-  return actuales.length?actuales:conCodigo.filter(c=>c.periodo.includes(anio));
+  const actuales=conCodigo.filter(c=>c.periodo.includes(anio)&&c.periodo.includes(parte)||verano&&c.periodo.includes(anioNuevo)&&/\b(tav|verano)\b/.test(c.periodo));
+  return actuales.length?actuales:conCodigo.filter(c=>c.periodo.includes(anioNuevo));
 }
 function avisoCanvas(texto,error){
   const el=document.querySelector('#modal.open #s-canvas-estado');

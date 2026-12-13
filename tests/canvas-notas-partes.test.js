@@ -77,16 +77,21 @@ assert.deepEqual(JSON.parse(run("JSON.stringify(parteCanvas('P2','I2'))")),{base
   const e=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([${t('Tarea 1',5)},${t('Tarea 2',6)}],{id:'re',nombre:'E',categorias:[{id:'ta',nombre:'Tareas',peso:100,notas:[{id:'a',nombre:'Tareas',valor:5},{id:'b',nombre:'Tareas',valor:null}]}]}))`));
   assert.deepEqual(e.propuestas.map(p=>p.titulo),['Tarea 1','Tarea 2']);
 }
-// «P1», «P2», «P3» en el grupo «Examen»: no se adivina; se pregunta y ninguna parte entra sola como el examen.
+// «P1», «P2», «P3» en el grupo «Examen» sí son partes del examen (como antes).
 {
   const pe=(n,v)=>`{name:'${n}',grading_type:'points',points_possible:20,assignment_group:{name:'Examen'},submission:{score:${v}}}`;
   const r=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([${pe('P1',10)},${pe('P2',15)},${pe('P3',12)}],{id:'rx',nombre:'X',categorias:[{id:'i',nombre:'Interrogaciones',peso:60,slots:2,notas:[]},{id:'ex',nombre:'Examen',peso:40,notas:[]}]}))`));
-  assert.ok(r.propuestas.every(p=>p.target===null),'ninguna con casilla puesta');
+  assert.deepEqual(r.propuestas.map(p=>[p.titulo,p.partes,p.target]),[['Examen',3,'rx|ex|']]);
+}
+// Una nota escrita de la lista se reconoce solo con el mismo nombre: «Quiz semana 2» no es «Quiz semana 1».
+{
+  const q=JSON.parse(run(`JSON.stringify(resumenNotasCanvas([{name:'Quiz semana 2',grading_type:'points',points_possible:7,assignment_group:{name:'Quices'},submission:{score:6}}],{id:'rq',nombre:'Q',categorias:[{id:'t',nombre:'Quices',peso:100,notas:[{id:'a',nombre:'Quiz semana 1',valor:5},{id:'b',nombre:'',valor:null}]}]}))`));
+  assert.equal(q.conteos.yaTienes,0);assert.deepEqual(q.propuestas.map(p=>p.target),['rq|t|']);
 }
 // En enero llegan las notas del segundo semestre del año anterior (y las del verano).
 {
   const cursos=`[{id:1,course_code:'MAT1620-2',term:{name:'2026 Segundo Semestre'}},{id:2,course_code:'MAT1610-1',term:{name:'2026 Primer Semestre'}},{id:3,course_code:'FIL2001-1',term:{name:'2027 TAV'}},{id:4,course_code:'MAT1630-1',term:{name:'2027 Primer Semestre'}}]`;
-  assert.deepEqual(JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date(2027,0,8)).map(c=>c.id))`)),[1,3]);
+  assert.deepEqual(JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date(2027,0,8)).map(c=>c.id))`)),[1,3],'en enero: 2.º semestre anterior y el verano, no el 1.º que viene');
   assert.deepEqual(JSON.parse(run(`JSON.stringify(cursosCanvasDelSemestre(${cursos},new Date(2026,9,21)).map(c=>c.id))`)),[1]);
 }
 // La revisión: de a una, primero lo que calza o pide elegir; lo que no calza
