@@ -24,7 +24,7 @@ chk('el login ofrece «Soy centro de alumnos»', /id="auth-centro" data-accion="
 
 console.log('\n=== SQL ===');
 const tablas=[...sql.matchAll(/create table if not exists public\.(\w+)/g)].map(m=>m[1]);
-chk('cuatro tablas', tablas.length===4);
+chk('cinco tablas', tablas.length===5);
 chk('todas con RLS y sin grants directos', tablas.every(t=>sql.includes(`alter table public.${t} enable row level security;`)&&sql.includes(`revoke all on public.${t} from public, anon, authenticated;`)));
 chk('toda columna de usuario apunta a auth.users', !/uuid (not null )?references auth\.users\(id\)(?! on delete (cascade|set null))/.test(sql));
 chk('miembros se borran con la cuenta', /user_id     uuid not null references auth\.users\(id\) on delete cascade/.test(sql));
@@ -32,6 +32,15 @@ chk('una sola presidencia', /unique index if not exists centro_miembros_una_pres
 chk('el admin no queda expuesto al navegador', /revoke all on function admin\.revisar_centro\(uuid, text\) from public, anon, authenticated;/.test(sql));
 chk('ninguna función abre a anon', !/grant execute on function public\.\w+\([^)]*\) to anon/.test(sql));
 chk('el directorio muestra el @, nunca el correo', /centro_directiva[\s\S]{0,600}usernames/.test(sql) && !/centro_directiva[\s\S]{0,600}email/.test(sql));
+
+console.log('\n=== Avisos a tu carrera (fase 2) ===');
+chk('el servidor entrega por universidad, sin carrera ni año del estudiante', /function public\.avisos_centros\(p_tenant text\)/.test(sql) && !/avisos_centros\([^)]*carrera/.test(sql));
+chk('el celular filtra por carrera y año', /function avisosCentroParaMi\(lista\)[\s\S]{0,400}includes\(S\.carrera\)[\s\S]{0,120}a\.anio!==anio/.test(src));
+chk('tope de 2 cada 7 días en el servidor, contando retirados', /recientes >= 2/.test(sql) && /where centro_id = p_centro and created_at > now\(\) - interval '7 days';/.test(sql));
+chk('el alcance no guarda quién vio', !/create table[^;]*centro_aviso_(vistas|recibos)/.test(sql) && /set vistas = vistas \+ 1/.test(sql));
+chk('silenciar y cerrar viven en claves propias', /CLAVE_CENTROS_SILENCIADOS='gradehub_centros_silenciados'/.test(src));
+chk('revisar centros desde la app exige admin con segundo factor', ['admin_centros','admin_revisar_centro','admin_retirar_aviso_centro'].every(f=>new RegExp(`function public\\.${f}\\([\\s\\S]{0,500}perform admin\\.exigir_administrador\\(\\)`).test(sql)));
+chk('Inicio pinta los avisos del centro', /renderAvisosCentroInicio\(\)/.test(leer('render-main.js')) && /id="home-centro"/.test(html));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 if(fail)process.exit(1);

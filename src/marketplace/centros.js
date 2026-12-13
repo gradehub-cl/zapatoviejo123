@@ -141,7 +141,7 @@ async function renderCentro(){
   if(!c){caja.innerHTML='';return;}
   const estado={pendiente:'<span class="centro-pill centro-pill-gris">En revisión</span>',aprobado:'<span class="centro-pill">✓ Centro verificado</span>',suspendido:'<span class="centro-pill centro-pill-gris">Suspendido</span>',rechazado:'<span class="centro-pill centro-pill-gris">No aprobado</span>'}[c.estado]||'';
   const presidencia=c.rol==='presidencia';
-  const proximas=[['Avisos a tu carrera','Hasta 2 por semana, en Inicio de tu carrera'],['Choques de evaluaciones','Días con 3 o más evaluaciones'],['Ramos críticos','Dónde más sirve una ayudantía'],['Ayudantías del CA','En el ramo, antes de la evaluación'],['QR de bienvenida','Para que los novatos entren con todo listo']];
+  const proximas=[['Choques de evaluaciones','Días con 3 o más evaluaciones'],['Ramos críticos','Dónde más sirve una ayudantía'],['Ayudantías del CA','En el ramo, antes de la evaluación'],['QR de bienvenida','Para que los novatos entren con todo listo']];
   const dir=centroDirectiva[c.id];
   const filasDir=Array.isArray(dir)?dir.map(m=>`<li class="centro-miembro"><span class="perfil-avatar centro-avatar-mini" aria-hidden="true">${esc((m.username||'m')[0].toUpperCase())}</span>
       <span class="centro-miembro-t"><b>${m.es_yo?'Tú':m.username?'@'+esc(m.username):'Miembro sin @'}</b><span>${m.rol==='presidencia'?'Presidencia':'Directiva'}</span></span>
@@ -153,6 +153,7 @@ async function renderCentro(){
     </div>
     ${c.estado==='pendiente'?`<div class="centro-hero"><span class="centro-hero-k">POSTULACIÓN ENVIADA</span><h3>Estamos revisando tu centro</h3><p>Lo confirmamos con el Instagram o el correo del centro, uno a uno. Cuando quede aprobado, podrás invitar a tu directiva.</p></div>`:''}
     ${c.estado==='aprobado'?`<div class="centro-hero"><span class="centro-hero-k">TU CENTRO YA ESTÁ EN GRADEHUB</span><h3>Suma a tu directiva</h3><p>Cada miembro entra con su propia cuenta, sin claves compartidas. Cuando cambie la directiva, traspasa el mando y nada se pierde.</p></div>`:''}
+    ${c.estado==='aprobado'?htmlAvisosCentro(c):''}
     <h3 class="centro-seccion">Lo que viene</h3>
     <ul class="centro-lista">${proximas.map(([t,d])=>`<li class="centro-item"><span class="centro-miembro-t"><b>${t}</b><span>${d}</span></span><span class="centro-pill centro-pill-gris">Pronto</span></li>`).join('')}</ul>
     ${c.estado==='aprobado'?`<h3 class="centro-seccion">Directiva</h3>
@@ -160,6 +161,7 @@ async function renderCentro(){
       ${presidencia?`<li><button type="button" class="centro-accion" data-accion="invitarACentro">+ Invitar a la directiva</button></li>`:''}</ul>
     ${presidencia?'<button type="button" class="centro-link" data-accion="abrirTraspasoCentro">Traspasar el mando</button>':'<button type="button" class="centro-link centro-link-gris" data-accion="salirDeCentro">Salir de la directiva</button>'}`:''}`;
   if(c.estado==='aprobado'&&!Array.isArray(dir))cargarDirectivaCentro(c.id);
+  if(c.estado==='aprobado'&&!Array.isArray(centroAvisos[c.id]))cargarAvisosCentro(c.id);
 }
 async function cargarDirectivaCentro(id){
   try{
@@ -310,4 +312,175 @@ async function responderTraspasoCentro(acepto){
   await cargarCentros();
   if(acepto&&centrosPropios().some(c=>c.id===t.id))cambiarACentro(t.id);
   else if(typeof renderPerfil==='function')renderPerfil();
+}
+
+// ── Avisos a tu carrera (fase 2) ──
+// Hasta 2 cada 7 días. Llegan al Inicio de quien estudia esa carrera; el
+// celular decide si le corresponde. «Alcance»: cuántos, nunca quiénes.
+const TOPE_AVISOS_CENTRO=2;
+let centroAvisos={};
+async function cargarAvisosCentro(id){
+  try{
+    const {data,error}=await supabaseClient.rpc('centro_mis_avisos',{p_centro:id});
+    centroAvisos[id]=error?[]:(data||[]);
+  }catch(e){centroAvisos[id]=[];}
+  if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
+}
+function nombreCarreraCentro(clave){
+  if(!clave)return 'Todas sus carreras';
+  const c=(typeof carrerasDeclarables==='function'?carrerasDeclarables(S.tenant,S.generacion):[]).find(x=>x.malla===clave);
+  return c?c.n:clave;
+}
+function avisosSemanaCentro(lista){return Array.isArray(lista)&&lista.length?(lista[0].publicados_semana||0):0;}
+function htmlAvisosCentro(c){
+  const lista=centroAvisos[c.id];
+  const usados=avisosSemanaCentro(lista),quedan=Math.max(0,TOPE_AVISOS_CENTRO-usados);
+  const ahora=Date.now();
+  const filas=Array.isArray(lista)?lista.map(a=>{
+    const vigente=!a.retirado&&new Date(a.hasta).getTime()>ahora;
+    const fecha=new Date(a.desde).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+    const meta=[fecha,`${a.vistas} ${a.vistas===1?'lo vio':'lo vieron'}`,a.silencios?`${a.silencios} ${a.silencios===1?'lo silenció':'lo silenciaron'}`:'',a.retirado?'Retirado':vigente?'':'Terminó'].filter(Boolean).join(' · ');
+    return `<li class="centro-item"><span class="centro-miembro-t"><b>${esc(a.titulo)}</b><span class="num">${esc(meta)}</span></span>${vigente?`<button type="button" class="centro-quitar" data-accion="retirarAvisoCentro" data-args='${esc(JSON.stringify([a.id]))}'>Retirar</button>`:''}</li>`;
+  }).join(''):'<li class="centro-item"><span class="centro-miembro-t"><span>Cargando…</span></span></li>';
+  return `<h3 class="centro-seccion">Avisos a tu carrera</h3>
+    <p class="centro-ayuda num">${quedan?`Te ${quedan===1?'queda':'quedan'} ${quedan} de ${TOPE_AVISOS_CENTRO} esta semana.`:'Ya usaron los 2 avisos de esta semana.'} Les llega en Inicio a quienes estudian tu carrera, y cada uno puede silenciar al centro.</p>
+    <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirAvisoCentro"${quedan&&Array.isArray(lista)?'':' disabled'}>Escribir aviso</button>
+    ${Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista centro-lista-avisos">${filas}</ul>`}
+    <p class="centro-ayuda centro-nota">Ves cuántos lo vieron, nunca quiénes.</p>`;
+}
+function abrirAvisoCentro(){
+  const c=centroActivo();if(!c)return;
+  const carreras=c.carreras||[];
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML=`
+    <div class="modal-title">Aviso a tu carrera</div>
+    <label class="centro-campo">Título<input type="text" id="centro-aviso-titulo" class="modal-input" maxlength="80" autocomplete="off" placeholder="Ej.: Ayudantía masiva de Cálculo"></label>
+    <label class="centro-campo">Mensaje<textarea id="centro-aviso-cuerpo" class="modal-input centro-textarea" maxlength="500" rows="4" placeholder="Qué, cuándo y dónde"></textarea></label>
+    <label class="centro-campo">Link (opcional)<input type="url" id="centro-aviso-link" class="modal-input" maxlength="200" autocomplete="off" placeholder="https://…"></label>
+    <div class="centro-fila-campos">
+      <label class="centro-campo">Para<select id="centro-aviso-carrera" class="modal-input">${carreras.length>1?'<option value="">Todas sus carreras</option>':''}${carreras.map(k=>`<option value="${esc(k)}">${esc(nombreCarreraCentro(k))}</option>`).join('')}</select></label>
+      <label class="centro-campo">Año<select id="centro-aviso-anio" class="modal-input"><option value="">Todos</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}.º año</option>`).join('')}</select></label>
+      <label class="centro-campo">Dura<select id="centro-aviso-dias" class="modal-input">${[[3,'3 días'],[7,'1 semana'],[14,'2 semanas']].map(([d,t])=>`<option value="${d}"${d===7?' selected':''}>${t}</option>`).join('')}</select></label>
+    </div>
+    <p class="centro-error" id="centro-error" role="alert"></p>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button type="button" class="btn-confirm" id="centro-aviso-enviar" data-accion="enviarAvisoCentro">Publicar</button></div>`;
+  openModal();
+}
+async function enviarAvisoCentro(){
+  const c=centroActivo();if(!c)return;
+  const v=id=>(document.getElementById(id)?.value||'').trim();
+  const error=document.getElementById('centro-error'),boton=document.getElementById('centro-aviso-enviar');
+  const decir=t=>{if(error)error.textContent=t;};
+  const titulo=v('centro-aviso-titulo'),cuerpo=v('centro-aviso-cuerpo'),link=v('centro-aviso-link');
+  if(titulo.length<3)return decir('Escribe un título.');
+  if(cuerpo.length<10)return decir('Cuenta un poco más en el mensaje.');
+  if(link&&!/^https:\/\/[^\s/@]+\.[^\s@]+$/.test(link))return decir('El link tiene que partir con https://');
+  if(boton){boton.disabled=true;boton.textContent='Publicando…';}
+  let e=null;
+  try{
+    const r=await supabaseClient.rpc('centro_publicar_aviso',{p_centro:c.id,p_titulo:titulo,p_cuerpo:cuerpo,p_link:link||null,
+      p_carrera:v('centro-aviso-carrera')||null,p_anio:v('centro-aviso-anio')?Number(v('centro-aviso-anio')):null,p_dias:Number(v('centro-aviso-dias'))||7});
+    e=r.error;
+  }catch(x){e=x;}
+  if(e){
+    decir(/tope/.test(e.message||'')?'Ya usaron los 2 avisos de esta semana.':'No pudimos publicar el aviso. Intenta de nuevo.');
+    if(boton){boton.disabled=false;boton.textContent='Publicar';}
+    return;
+  }
+  if(typeof track==='function')track('centro_aviso_publicar',{});
+  closeModal();
+  delete centroAvisos[c.id];renderCentro();
+  if(typeof showToast==='function')showToast('Aviso publicado');
+}
+async function retirarAvisoCentro(id){
+  const c=centroActivo();if(!c)return;
+  try{await supabaseClient.rpc('centro_retirar_aviso',{p_aviso:id});}catch(e){}
+  delete centroAvisos[c.id];renderCentro();
+}
+
+// ── Lo que ve el estudiante en Inicio ──
+// Claves propias de este dispositivo (nunca gradehub_v1): avisos ya contados,
+// cerrados y centros silenciados.
+const CLAVE_AVISOS_CENTRO_VISTOS='gradehub_centro_avisos_vistos';
+const CLAVE_AVISOS_CENTRO_CERRADOS='gradehub_centro_avisos_cerrados';
+const CLAVE_CENTROS_SILENCIADOS='gradehub_centros_silenciados';
+let avisosCentroInicio=null,avisosCentroPedidos=false;
+function listaLocalCentro(k){try{const v=JSON.parse(leerClaveLocal(k)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function sumarListaLocalCentro(k,id){const l=listaLocalCentro(k);if(!l.includes(id)){l.push(id);ponerClaveLocal(k,JSON.stringify(l.slice(-200)));}}
+function anioCarreraEstudiante(){return Number.isFinite(S.careerSemestre)?Math.ceil(S.careerSemestre/2):null;}
+// El filtro corre acá: el servidor entrega los de la universidad y nada más.
+function avisosCentroParaMi(lista){
+  if(!Array.isArray(lista)||!S.carrera||S.tipoCuenta==='profesor')return [];
+  const cerrados=listaLocalCentro(CLAVE_AVISOS_CENTRO_CERRADOS),silenciados=listaLocalCentro(CLAVE_CENTROS_SILENCIADOS);
+  const anio=anioCarreraEstudiante();
+  return lista.filter(a=>{
+    const carreras=a.carrera?[a.carrera]:(a.carreras||[]);
+    if(!carreras.includes(S.carrera))return false;
+    if(a.anio&&anio&&a.anio!==anio)return false;
+    return !cerrados.includes(a.id)&&!silenciados.includes(a.centro_id);
+  }).slice(0,2);
+}
+async function pedirAvisosCentroInicio(){
+  if(avisosCentroPedidos||!sesionCentro()||!S.tenant)return;
+  avisosCentroPedidos=true;
+  try{
+    const {data,error}=await supabaseClient.rpc('avisos_centros',{p_tenant:S.tenant});
+    avisosCentroInicio=error?[]:(data||[]);
+  }catch(e){avisosCentroInicio=[];}
+  renderAvisosCentroInicio();
+}
+function renderAvisosCentroInicio(){
+  const caja=document.getElementById('home-centro');
+  if(!caja)return;
+  if(avisosCentroInicio===null){caja.hidden=true;pedirAvisosCentroInicio();return;}
+  const avisos=avisosCentroParaMi(avisosCentroInicio);
+  if(!avisos.length){caja.hidden=true;caja.innerHTML='';return;}
+  caja.hidden=false;
+  caja.innerHTML=avisos.map(a=>`<article class="home-centro-aviso" aria-label="Aviso de ${esc(a.centro)}">
+      <div class="home-centro-de"><span class="centro-mono centro-mono-mini" aria-hidden="true">${esc(monogramaCentro(a.centro))}</span><b>${esc(a.centro)}</b>
+        <button type="button" class="home-centro-cerrar" data-accion="cerrarAvisoCentro" data-args='${esc(JSON.stringify([a.id]))}' aria-label="Cerrar aviso">${typeof ICONO_AGENTE_CERRAR!=='undefined'?ICONO_AGENTE_CERRAR:'×'}</button></div>
+      <h3>${esc(a.titulo)}</h3>
+      <p>${esc(a.cuerpo)}</p>
+      <div class="home-centro-acciones">${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Abrir link</a>`:''}<button type="button" data-accion="silenciarCentro" data-args='${esc(JSON.stringify([a.centro_id,a.id]))}'>Silenciar al centro</button></div>
+    </article>`).join('');
+  // Alcance: cada dispositivo suma una vez por aviso. Sin identidad en el servidor.
+  const vistos=listaLocalCentro(CLAVE_AVISOS_CENTRO_VISTOS);
+  avisos.filter(a=>!vistos.includes(a.id)).forEach(a=>{
+    sumarListaLocalCentro(CLAVE_AVISOS_CENTRO_VISTOS,a.id);
+    try{supabaseClient.rpc('centro_aviso_contar',{p_aviso:a.id,p_tipo:'vista'}).then(()=>{},()=>{});}catch(e){}
+  });
+}
+function cerrarAvisoCentro(id){sumarListaLocalCentro(CLAVE_AVISOS_CENTRO_CERRADOS,id);renderAvisosCentroInicio();}
+function silenciarCentro(centroId,avisoId){
+  sumarListaLocalCentro(CLAVE_CENTROS_SILENCIADOS,centroId);
+  try{supabaseClient.rpc('centro_aviso_contar',{p_aviso:avisoId,p_tipo:'silencio'}).then(()=>{},()=>{});}catch(e){}
+  renderAvisosCentroInicio();
+  if(typeof showToast==='function')showToast('No verás más avisos de este centro');
+}
+
+// ── Administración: revisar centros (exige el segundo factor en el servidor) ──
+async function pintarCentrosAdmin(raiz){
+  const caja=raiz&&raiz.querySelector('#admin-centros');
+  if(!caja)return;
+  let lista;
+  try{const {data,error}=await supabaseClient.rpc('admin_centros');lista=error?null:(Array.isArray(data)?data:[]);}catch(e){lista=null;}
+  if(!caja.isConnected)return;
+  if(lista===null){caja.hidden=true;return;}
+  const pendientes=lista.filter(c=>c.estado==='pendiente'),otros=lista.filter(c=>c.estado!=='pendiente');
+  const fila=c=>`<article class="admin-centro" data-admin-centro="${esc(c.id)}">
+      <div class="admin-centro-cabeza"><span class="centro-mono" aria-hidden="true">${esc(monogramaCentro(c.nombre))}</span><div><b>${esc(c.nombre)}</b><span>${esc(String(c.tenant||'').toUpperCase())} · ${esc((c.carreras||[]).join(', '))}</span></div><span class="centro-pill${c.estado==='aprobado'?'':' centro-pill-gris'}">${esc({pendiente:'Pendiente',aprobado:'Aprobado',rechazado:'Rechazado',suspendido:'Suspendido'}[c.estado]||c.estado)}</span></div>
+      <p class="admin-centro-meta">Postuló: ${esc(c.postulo||'—')}${c.correo_contacto?` · Correo: ${esc(c.correo_contacto)}`:''}${c.instagram?` · <a href="https://www.instagram.com/${esc(c.instagram)}/" target="_blank" rel="noopener noreferrer">@${esc(c.instagram)}</a>`:''} · ${c.miembros} en la directiva · ${c.avisos_semana} avisos esta semana</p>
+      <div class="admin-revision-acciones">${c.estado==='pendiente'?`<button type="button" class="clase-accion" data-admin-centro-estado="rechazado">Rechazar</button><button type="button" class="btn-confirm" data-admin-centro-estado="aprobado">Aprobar</button>`:c.estado==='aprobado'?`<button type="button" class="clase-accion" data-admin-centro-estado="suspendido">Suspender</button>`:c.estado==='suspendido'||c.estado==='rechazado'?`<button type="button" class="clase-accion" data-admin-centro-estado="aprobado">Aprobar</button>`:''}</div>
+    </article>`;
+  caja.hidden=false;
+  caja.innerHTML=`<h3>Centros de alumnos${pendientes.length?` <span class="ag-count">${pendientes.length}</span>`:''}</h3>
+    ${pendientes.length?pendientes.map(fila).join(''):'<p class="admin-hig-nota">Sin centros por revisar.</p>'}
+    ${otros.length?`<details class="admin-centros-otros"><summary>Ver ${otros.length} ${otros.length===1?'centro revisado':'centros revisados'}</summary>${otros.map(fila).join('')}</details>`:''}
+    <p class="admin-hig-nota">Antes de aprobar, confirma por el Instagram o el correo del centro que quien postuló es de la directiva.</p>`;
+  caja.querySelectorAll('[data-admin-centro-estado]').forEach(b=>b.addEventListener('click',async()=>{
+    const art=b.closest('[data-admin-centro]');if(!art)return;
+    b.disabled=true;
+    try{await supabaseClient.rpc('admin_revisar_centro',{p_centro:art.dataset.adminCentro,p_estado:b.dataset.adminCentroEstado});}catch(e){}
+    pintarCentrosAdmin(raiz);
+  }));
 }

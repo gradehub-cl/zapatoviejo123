@@ -241,6 +241,7 @@ function panelProfesoresAdminHTML(profesores,ahora){
   return `<h2>Profesores</h2>
     <div class="adm-prof-barra"><div class="adm-prof-tabs" role="tablist" aria-label="Estado del profesor">${tabs}</div>
       <div class="adm-prof-buscar"><input type="search" id="admin-buscar-profesor" aria-label="Buscar por nombre" placeholder="Buscar por nombre" autocomplete="off"></div></div>
+    <section class="adm-tarjeta admin-centros" id="admin-centros" aria-label="Centros de alumnos" hidden></section>
     <div id="admin-lista-profesores" role="tabpanel" aria-labelledby="adm-prof-tab-${filtro}">
       <div class="adm-postulaciones">${solicitudes.join('')}</div>
       ${gestion.length?`<section class="adm-prof-atencion" id="admin-prof-gestion"><h3>Por resolver</h3><ul>${gestion.join('')}</ul></section>`:!conteos.pendiente?'<p class="adm-prof-sin-tareas">Sin postulaciones, deudas ni anuncios por revisar.</p>':''}
@@ -405,6 +406,7 @@ async function pintarPanelAdmin(raiz){
   pintarReportesProgramaAdmin(raiz);
   if(typeof pintarDenunciasAdmin==='function')pintarDenunciasAdmin(raiz);
   if(typeof pintarDenunciasUsuariosAdmin==='function')pintarDenunciasUsuariosAdmin(raiz);
+  if(typeof pintarCentrosAdmin==='function')pintarCentrosAdmin(raiz);
   enlazarTemaFestivoAdmin(raiz);
   enlazarGraficosAdmin(raiz,crecimiento,ahora);
   enlazarMetricasAdmin(raiz);
