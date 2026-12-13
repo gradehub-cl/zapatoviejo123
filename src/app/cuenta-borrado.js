@@ -99,6 +99,10 @@ function confirmResetApp(){
     [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,CURSO_FIRMA_KEY,PRE_IMPORT_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
     if(typeof borrarCacheApartada==='function')borrarCacheApartada(conCuenta?currentUser.id:null);
     if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();
+    // Ni widgets, ni Live Activities, ni avisos de pruebas de lo que se borró:
+    // al recargar sin sesión nadie más los limpia, y el iPhone seguía
+    // mostrando los promedios y los amigos en la pantalla de inicio.
+    if(typeof borrarResumenWidgets==='function')borrarResumenWidgets();
     if(conCuenta){
       if(typeof olvidarCanvasCuenta==='function')await olvidarCanvasCuenta();
       try{await supabaseClient.auth.signOut();}catch(e){}

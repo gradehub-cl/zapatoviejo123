@@ -572,6 +572,27 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     }
   }
 
+  console.log('=== Entrar con otra cuenta no borra lo que la anterior no alcanzó a subir ===');
+  {
+    // La sesión de u1 vence sin pasar por «Cerrar sesión» (recarga) y en el
+    // mismo navegador entra u2. La nube de u2 pisa el disco: la nota que u1
+    // anotó sin red tiene que quedar apartada y volver cuando u1 entre.
+    const nube=crearNube();
+    nube.cliente.auth.getSession=async()=>({data:{session:{user:{id:globalThis.__uid}}}});
+    const d=await preparar(nube,'u1');
+    nube.red=false;
+    d.anotar(0,6.2,'sin-red-u1');await d.subir();
+    nube.red=true;
+    nube.filas.set('u2',{onboardingDone:true,tenant:'fen',userName:'Otra cuenta',ramos:[],historial:[]});
+    const d2=dispositivo(nube,d.almacen);
+    d2.run('currentUser=null;');
+    await d2.entrar('u2');await esperar(30);
+    chk('u2 no ve la nota de u1',!JSON.stringify(d2.run('S')).includes('6.2'));
+    chk('la nota de u1 queda apartada en el disco',[...d.almacen.entries()].some(([k,v])=>k!=='gradehub_v1'&&/6\.2/.test(v)));
+    const d3=dispositivo(nube,d.almacen);await d3.entrar('u1');await esperar(30);
+    chk('u1 recupera su nota al volver a entrar',JSON.stringify(d3.notas()).includes('6.2'));
+  }
+
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

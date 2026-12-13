@@ -112,6 +112,12 @@ chk('sin onboarding terminado se borra en vez de mandar',b.llamadas.borrar===1&&
 b.run('borrarResumenWidgets()');
 chk('borrar al cerrar sesión llama al plugin',b.llamadas.borrar===2);
 chk('cerrarSesion lo llama',/borrarResumenWidgets\(\)/.test(leer('app-session.js').slice(leer('app-session.js').indexOf('async function cerrarSesion'),leer('app-session.js').indexOf('async function cerrarSesion')+600)));
+{
+  // «Borrar datos de este dispositivo» recarga sin sesión y nadie más limpia
+  // los widgets: tienen que borrarse ahí mismo.
+  const app=leer('app.js'),ini=app.indexOf('function confirmResetApp');
+  chk('Borrar datos de este dispositivo también los borra',ini>=0&&/borrarResumenWidgets\(\)/.test(app.slice(ini,app.indexOf('location.reload()',ini))));
+}
 
 // Así llega de verdad en la app: sin @capacitor/core no hay registerPlugin, y el
 // puente nativo deja el plugin en Capacitor.Plugins.
