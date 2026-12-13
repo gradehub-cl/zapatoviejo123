@@ -1,0 +1,114 @@
+# Web que no se cae: reglas cortas
+
+> Complementa [AGENTS.md](../../AGENTS.md). Resume el research del 13-12-2026
+> (rendimiento, sensación nativa, sync, seguridad y accesibilidad) aplicado a
+> GradeHub. El informe completo con fuentes está en el doc «Cómo hacer de
+> GradeHub una app web imparable» del proyecto. Léela antes de tocar carga,
+> service worker, sync, cabeceras, gestos o modales.
+
+La idea en una línea: **pinta desde lo local, manda poco código, nunca pierdas
+un cambio sin avisar, endurece sin romper y mide en teléfonos reales.** No hace
+falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
+
+## Rendimiento
+
+- Presupuesto de referencia: teléfono Android de gama media (Galaxy A24), 4G de
+  9 Mbps y 100 ms de RTT. Techo razonable: ~0,6 MiB de JS comprimido para la
+  primera carga. Hoy mandamos ~1 MB brotli entre JS y CSS: no subas eso.
+- Lo que no se usa al abrir se carga a demanda (ya se hace con mallas, cursos
+  UC, OCR, pdf.js y landing 3D). Código de profesor, admin o landing no debería
+  viajar a todos; si agregas algo grande, cárgalo diferido.
+- Una interacción debe responder en menos de 100 ms (meta INP ≤ 200 ms). No
+  hagas trabajo pesado dentro del handler: primero el feedback visual, después
+  el cálculo. Safari no tiene `scheduler.yield()`; usa `setTimeout(…, 0)` para
+  ceder el hilo.
+- Anima solo `transform` y `opacity`. `backdrop-filter`, `box-shadow` grandes y
+  `filter` cuestan caro en Android de gama media: no los sumes en listas.
+- Listeners de `touchmove`, `touchstart` y `wheel` van `{passive:true}` salvo
+  que de verdad necesites `preventDefault`. Para bloquear un eje usa CSS
+  `touch-action` en el contenedor, no un listener en `document`.
+- DOM: Lighthouse alerta sobre 800 nodos. Para listas largas fuera de pantalla
+  usa `content-visibility: auto` con `contain-intrinsic-size`.
+- Cloudflare Pages manda 103 Early Hints desde los `<link rel=preload>` del
+  HTML, pero **se salta los que llevan `fetchpriority` o `crossorigin`**.
+- Cada bundle servido sin hash en el nombre necesita `Cache-Control: no-cache`
+  en `_headers` (revalida con 304). Si agregas un bundle o un archivo que se
+  carga junto a los bundles, súmalo ahí.
+
+## Service worker y offline
+
+- No toques `CACHE_NAME` a mano (lo sella el deploy). El SW solo recarga cuando
+  es seguro (sin campo con foco ni cambios pendientes): conserva esa regla.
+- Todo lo que la app necesita para abrir sin red debe estar en el precache.
+- En iOS no hay Background Sync ni Periodic Sync: la sync es oportunista (al
+  abrir, en `online`, en `visibilitychange`). No diseñes nada que dependa de
+  sincronizar en segundo plano.
+- Dentro de Capacitor iOS no hay service worker (`capacitor://`); los assets van
+  en el binario. Android hoy carga gradehub.cl y sí usa el SW de la web.
+
+## Sync y datos
+
+- `gradehub_v1` no se renombra ni se reinterpreta (regla de AGENTS.md).
+- **Nunca subas a la nube un estado vacío o recién creado si la nube tiene
+  datos.** Es la forma más común de perder datos de verdad (caso Anytype 2026).
+- **Una falla de sync se muestra.** Un `console.warn` no lo ve nadie. Si una
+  subida falla, el usuario debe saber que hay cambios sin respaldar y la app
+  debe reintentar con espera creciente.
+- Escritura condicional por `_rev` + fusión de tres vías: no la reemplaces por
+  «gana el último» sobre el blob entero.
+- Realtime sirve como aviso para volver a leer, no como canal de datos. Al
+  reconectar, siempre reconcilia con una lectura completa.
+- Safari puede borrar el almacenamiento de un sitio sin uso. Pide
+  `navigator.storage.persist()` y confía en la nube como respaldo.
+- supabase-js ≥ 2.107 ya no usa `navigator.locks`; `AuthRefreshDiscardedError`
+  no significa logout.
+
+## Seguridad
+
+- CSP: hoy necesita `'unsafe-inline'` por los `onclick=` y `style=`. **No
+  agregues handlers inline nuevos**: usa `addEventListener` o delegación con
+  `data-*`. Cada `onclick` nuevo aleja la CSP estricta (con hash y
+  `'strict-dynamic'`, que es la indicada para un sitio estático).
+- Todo texto que venga de usuarios, Supabase o archivos pasa por `esc()` antes
+  de ir a `innerHTML`. Sin excepciones, también en atributos.
+- Un servicio externo nuevo se agrega a la CSP en `_headers` **y** en
+  `CABECERAS_SEGURIDAD` de `functions/index.js` (`_headers` no cubre las
+  respuestas de Functions).
+- Funciones `security definer`: con `set search_path`, `revoke` a `public` y
+  `(select auth.uid())` en vez de `auth.uid()` suelto.
+- Solo `sb_publishable_*` en el cliente. Actions fijadas por SHA cuando se
+  toquen; nada de dependencias nuevas sin revisar quién las mantiene.
+
+## Accesibilidad
+
+- Meta: WCAG 2.2 AA y HIG. Blancos de 44×44 pt (WCAG pide 24×24; la HIG
+  manda). El foco nunca queda tapado por barras fijas ni el teclado.
+- No bloquees el zoom. El zoom automático de iOS en campos se evita con
+  `font-size` ≥ 16 px en el input (con selector tan específico como
+  `input[type=text]`), no con `user-scalable=no`.
+- Modales: `role=dialog`, foco atrapado y devuelto, Escape, y el resto de la
+  página `inert` mientras están abiertos.
+- El semáforo no depende solo del color: lleva texto o ícono.
+- `prefers-reduced-motion` en toda animación nueva. Un `<h1>` por pantalla.
+- Dynamic Type y tamaño de letra del sistema: pendiente, choca con
+  `--font-ui`; lo decide Lucas.
+
+## Sensación nativa
+
+- View Transitions de una página ya son estándar (Chrome 111, Safari 18,
+  Firefox 144). Detecta soporte y respeta `prefers-reduced-motion`.
+- Para menús y hojas, `<dialog>` y `popover` antes que librerías.
+- Safe areas: `var(--safe-area-inset-top, env(safe-area-inset-top, 0px))`
+  (Android WebView < 140 reporta mal `env()`; Capacitor 8 inyecta la variable).
+- Estado de presión visible en todo botón propio; indicador de actividad
+  dentro del botón cuando la acción tarda; una acción principal por vista.
+- Hápticos solo para confirmar algo que pasó, no para decorar.
+
+## Calidad como proceso
+
+- Mide antes y después: una mejora de rendimiento sin número no cuenta.
+- Si algo se pone más lento o más pesado, se arregla o se revierte (regla de
+  Figma). Los PRs que suman peso dicen cuánto.
+- Prueba en un teléfono real o con CPU 4x lenta, en claro y oscuro.
+- Bugs de `user_feedback`: graves en 48 h, el resto en 7 días (propuesta, al
+  estilo Linear; pendiente de que el equipo la adopte).

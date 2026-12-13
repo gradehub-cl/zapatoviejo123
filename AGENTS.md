@@ -134,6 +134,7 @@ Lee solo la guía que toca tu tarea:
 - Modelo, cálculo, cuentas profesor y datos: [datos-y-motor](docs/guia/datos-y-motor.md).
 - UI/tests: [reglas-y-entrega](docs/guia/reglas-y-entrega.md); fuentes/build/buscador: [fuentes-js](docs/guia/fuentes-js.md).
 - Colaboración/conflictos: [colaboración](docs/guia/colaboracion.md); deploy: [desplegar](docs/guia/desplegar.md); iOS: [ios](docs/guia/ios.md).
+- Carga, service worker, sync visible, CSP, gestos o modales: [web-buenas-practicas](docs/guia/web-buenas-practicas.md).
 - Supabase, seguridad, producto, marketplace, reportes o reglas pendientes:
   [contexto por tema](docs/contexto.md). Es un índice; no leas todas sus ramas.
 
