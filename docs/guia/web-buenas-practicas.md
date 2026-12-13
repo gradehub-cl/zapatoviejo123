@@ -114,5 +114,5 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
 - Si algo se pone más lento o más pesado, se arregla o se revierte (regla de
   Figma). Los PRs que suman peso dicen cuánto.
 - Prueba en un teléfono real o con CPU 4x lenta, en claro y oscuro.
-- Bugs de `user_feedback`: graves en 48 h, el resto en 7 días (propuesta, al
-  estilo Linear; pendiente de que el equipo la adopte).
+- Bugs: graves en 48 h (o se revierte), el resto en 7 días, sin lista
+  eterna. Detalle en [colaboración](colaboracion.md#plazos-para-bugs).
