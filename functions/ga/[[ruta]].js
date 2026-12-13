@@ -1,3 +1,5 @@
+import { CuerpoDemasiadoGrande, leerBytes } from '../canvas-conexion.js';
+
 // Google Analytics 4 servido desde nuestro dominio (informe web, mejora 21).
 //
 // Por qué: la CSP tenía que permitir www.googletagmanager.com en script-src y
@@ -14,15 +16,24 @@ const ID_GA='G-TS791S6PDM';
 const GTAG='https://www.googletagmanager.com/gtag/js?id='+ID_GA;
 const COLLECT='https://region1.google-analytics.com/g/collect';
 const MAX_CUERPO=64*1024;
+const PLAZO_MS=8000;
 const CABECERAS_QUE_PASAN=['content-type','user-agent','accept-language'];
 
 const vacia=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
 
+function propiedadDelLoteValida(texto){
+  return texto.split(/[\r\n]+/).every(evento=>{
+    const ids=new URLSearchParams(evento).getAll('tid');
+    return !ids.length||(ids.length===1&&ids[0]===ID_GA);
+  });
+}
+
 export async function reenviarGA(request,ruta,pedir=fetch){
   const metodo=request.method;
+  const signal=AbortSignal.timeout(PLAZO_MS);
   if(ruta==='gtag.js'){
     if(metodo!=='GET')return vacia(405);
-    const r=await pedir(GTAG,{cf:{cacheTtl:3600,cacheEverything:true}});
+    const r=await pedir(GTAG,{redirect:'manual',signal,cf:{cacheTtl:3600,cacheEverything:true}});
     if(!r.ok)return vacia(502);
     return new Response(r.body,{status:200,headers:{
       'Content-Type':'application/javascript; charset=utf-8',
@@ -33,19 +44,30 @@ export async function reenviarGA(request,ruta,pedir=fetch){
   if(ruta!=='g/collect')return vacia(404);
   if(metodo!=='GET'&&metodo!=='POST')return vacia(405);
   const consulta=new URL(request.url).searchParams;
-  // Solo nuestra propiedad: nadie puede usar este proxy para otra.
-  if(consulta.get('tid')!==ID_GA)return vacia(400);
-  if(Number(request.headers.get('content-length')||0)>MAX_CUERPO)return vacia(413);
+  const ids=consulta.getAll('tid');
+  if(ids.length!==1||ids[0]!==ID_GA)return vacia(400);
   let cuerpo;
-  if(metodo==='POST'){
-    cuerpo=await request.arrayBuffer();
-    if(cuerpo.byteLength>MAX_CUERPO)return vacia(413);
+  if(metodo==='POST'&&request.body){
+    const codificacion=(request.headers.get('content-encoding')||'identity').toLowerCase();
+    const tipo=(request.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+    if(codificacion!=='identity'||(tipo&&tipo!=='text/plain'&&tipo!=='application/x-www-form-urlencoded'))return vacia(415);
+    try{cuerpo=await leerBytes(request,MAX_CUERPO,signal);}
+    catch(e){
+      if(e instanceof CuerpoDemasiadoGrande)return vacia(413);
+      if(signal.aborted)return vacia(408);
+      throw e;
+    }
+    let texto;
+    try{texto=new TextDecoder('utf-8',{fatal:true}).decode(cuerpo);}
+    catch{return vacia(400);}
+    if(!propiedadDelLoteValida(texto))return vacia(400);
   }
   const destino=new URL(COLLECT);
   destino.search=consulta.toString();
   const cabeceras=new Headers();
   for(const c of CABECERAS_QUE_PASAN){const v=request.headers.get(c);if(v)cabeceras.set(c,v);}
-  const r=await pedir(destino.toString(),{method:metodo,headers:cabeceras,body:cuerpo,redirect:'manual'});
+  const r=await pedir(destino.toString(),{method:metodo,headers:cabeceras,body:cuerpo,redirect:'manual',signal});
+  if(r.body)void r.body.cancel().catch(()=>{});
   // Lo que conteste GA no le sirve al navegador: 204 sin cuerpo ni cookies.
   return vacia(r.ok?204:502);
 }

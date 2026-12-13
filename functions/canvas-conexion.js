@@ -20,8 +20,11 @@ const json = (valor, status = 200) => new Response(JSON.stringify(valor), {
 });
 const error = (mensaje, status) => json({ error: mensaje }, status);
 
+export class CuerpoDemasiadoGrande extends Error {}
+
 // Acota también un cuerpo sin Content-Length o que no termina de llegar.
 export async function leerBytes(r, limite, signal) {
+  if (Number(r.headers.get('Content-Length')) > limite) throw new CuerpoDemasiadoGrande('Tamaño');
   if (!r.body) throw new Error('respuesta');
   const lector = r.body.getReader(), partes = [];
   let total = 0;
@@ -34,7 +37,7 @@ export async function leerBytes(r, limite, signal) {
       if (signal.aborted) throw new Error('plazo');
       if (done) break;
       total += value.byteLength;
-      if (total > limite) { await lector.cancel(); throw new Error('tamaño'); }
+      if (total > limite) { cancelar(); throw new CuerpoDemasiadoGrande('Tamaño'); }
       partes.push(value);
     }
     const bytes = new Uint8Array(total); let i = 0;

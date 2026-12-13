@@ -2,11 +2,14 @@
 // abre Google: ante un XSS, una propiedad de GA ajena era una salida para
 // mandar datos afuera. Este test fija el proxy y que la CSP quedó cerrada.
 const fs=require('fs'),path=require('path'),vm=require('vm');
+const {buildSync}=require('esbuild');
 const raiz=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
-const fn={URL,Headers,Request,Response,fetch:()=>{throw new Error('sin red');}};
-vm.createContext(fn);vm.runInContext(leer('functions/ga/[[ruta]].js').replace(/^export /gm,''),fn);
-const reenviar=vm.runInContext('reenviarGA',fn);
+const fn={URL,URLSearchParams,Headers,Request,Response,AbortSignal,TextDecoder,fetch:()=>{throw new Error('sin red');}};
+const codigo=buildSync({entryPoints:[path.join(raiz,'functions/ga/[[ruta]].js')],bundle:true,write:false,
+  format:'iife',globalName:'analitica',logLevel:'silent'}).outputFiles[0].text;
+vm.createContext(fn);vm.runInContext(codigo,fn);
+const {reenviarGA:reenviar}=fn.analitica;
 
 console.log('=== La CSP no abre Google ===');
 for(const [f,csp] of [['_headers',leer('_headers').split('\n').find(l=>/Content-Security-Policy:/.test(l)&&/default-src/.test(l))],['functions/index.js',(leer('functions/index.js').match(/'Content-Security-Policy':"([^"]+)"/)||[])[1]]]){
@@ -37,10 +40,23 @@ chk('en la app nativa usa la dirección completa',/baseGA = \(window\.Capacitor[
   pedido=null;
   r=await reenviar(new Request('https://gradehub.cl/ga/g/collect?v=2&tid=G-OTRA123',{method:'POST',body:'x'}),'g/collect',pedir);
   chk('no sirve para otra propiedad',r.status===400&&pedido===null);
+  const urlGA='https://gradehub.cl/ga/g/collect?tid=G-TS791S6PDM';
+  r=await reenviar(new Request(urlGA+'&tid=G-TS791S6PDM'),'g/collect',pedir);
+  chk('rechaza identificadores duplicados antes de reenviar',r.status===400&&pedido===null);
+  r=await reenviar(new Request(urlGA,{method:'POST',body:'en=prueba\ntid=G-SINTETICA'}),'g/collect',pedir);
+  chk('valida la propiedad en todo el lote',r.status===400&&pedido===null);
+  const lote='en=prueba_a\nen=prueba_b';
+  r=await reenviar(new Request(urlGA,{method:'POST',body:lote}),'g/collect',pedir);
+  chk('conserva los lotes normales',r.status===204&&new TextDecoder().decode(pedido.op.body)===lote);
+  pedido=null;
   r=await reenviar(new Request('https://gradehub.cl/ga/x'),'x',pedir);
   chk('ninguna otra ruta',r.status===404);
   r=await reenviar(new Request('https://gradehub.cl/ga/g/collect?tid=G-TS791S6PDM',{method:'POST',body:'x'.repeat(70*1024)}),'g/collect',pedir);
   chk('cuerpo acotado',r.status===413);
+  let cancelado=false;
+  const flujo=new ReadableStream({pull(c){c.enqueue(new Uint8Array(40*1024));},cancel(){cancelado=true;}});
+  r=await reenviar(new Request(urlGA,{method:'POST',body:flujo,duplex:'half'}),'g/collect',pedir);
+  chk('aplica el límite mientras lee y no contacta a GA',r.status===413&&cancelado&&pedido===null);
   r=await reenviar(new Request('https://gradehub.cl/ga/gtag.js',{method:'POST',body:'x'}),'gtag.js',pedir);
   chk('gtag.js solo GET',r.status===405);
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);if(fail)process.exit(1);
