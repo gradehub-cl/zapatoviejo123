@@ -1,8 +1,20 @@
 
+// Un estado recién creado (sin ramos, sin historial y sin onboarding) nunca
+// pisa una nube con datos. Es la forma más común de perder datos de verdad:
+// el almacenamiento local se vacía (el navegador lo borró, un error al leerlo)
+// y la app sube los valores por defecto encima del respaldo. Borrar todos los
+// ramos a propósito no calza acá, porque esa cuenta ya terminó el onboarding.
+function estadoVacioSync(d){
+  return !!d&&!(d.ramos&&d.ramos.length)&&!(d.historial&&d.historial.length)&&!d.onboardingDone;
+}
 async function subirConVersion(uid){
   try{
     for(let intento=0;intento<3;intento++){
       const base=leerBaseSync(uid);
+      if(base&&estadoVacioSync(S)&&!estadoVacioSync(base)){
+        console.warn('Subida omitida: la copia local está vacía y la nube tiene datos');
+        return false;
+      }
       // Las ediciones durante el envío deben seguir pendientes frente a esta copia.
       const enviado={...clonarSync(S),_rev:(revSync(base)||0)+1};
       let escrito;
@@ -25,6 +37,7 @@ async function subirConVersion(uid){
         // Si entretanto se cambió de cuenta, S y el disco ya son de la otra:
         // la subida quedó hecha, pero no se le anota esta base ni este dueño.
         if(!currentUser||currentUser.id!==uid)return true;
+        if(typeof subidaLograda==='function')subidaLograda();
         S._rev=enviado._rev;
         guardarBaseSync(uid,enviado);
         if(typeof enviarDiscrepanciasCierre==='function')enviarDiscrepanciasCierre().catch(()=>{});
@@ -44,7 +57,10 @@ async function subirConVersion(uid){
     return false;
   }catch(e){
     console.warn('No se pudo respaldar la copia local:',(e&&e.code)||'error');
-    return false; // localStorage conserva la copia; se reintenta al próximo save
+    // localStorage conserva la copia. Antes esto quedaba solo en la consola:
+    // ahora se avisa una vez y se reintenta con espera creciente.
+    if(typeof subidaFallida==='function')subidaFallida();
+    return false;
   }
 }
 // Con un modal abierto no se reemplaza S: el formulario quedaría editando

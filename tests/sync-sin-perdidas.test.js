@@ -593,6 +593,43 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     chk('u1 recupera su nota al volver a entrar',JSON.stringify(d3.notas()).includes('6.2'));
   }
 
+  console.log('=== Una subida fallida se avisa y se reintenta sola ===');
+  {
+    const nube=crearNube();
+    const cel=await preparar(nube);
+    nube.red=false;
+    cel.anotar(0,5.5,'sin-red-1');
+    chk('sin red la subida no se respalda',(await cel.subir())===false);
+    chk('se avisa una vez que no se pudo respaldar',cel.avisos.filter(m=>/respald/i.test(m)).length===1);
+    cel.anotar(1,6.0,'sin-red-2');await cel.subir();
+    chk('una segunda falla seguida no repite el aviso',cel.avisos.filter(m=>/respald/i.test(m)).length===1);
+    chk('queda programado un reintento',cel.run('_reintentoSubida!==null'));
+    nube.red=true;
+    cel.run('clearTimeout(_reintentoSubida);_reintentoSubida=null;reintentarSubida()');await esperar(20);
+    chk('al reintentar con red se respaldan las dos notas',JSON.stringify(notasEnNube(nube))==='[[[5.5],[6]]]');
+    chk('se confirma que quedó respaldado',/quedaron respaldados/.test(cel.avisos[cel.avisos.length-1]||''));
+    chk('la racha de fallas vuelve a cero',cel.run('_fallosSubida')===0);
+  }
+
+  console.log('=== Un estado vacío nunca pisa una nube con datos ===');
+  {
+    const nube=crearNube();
+    const cel=await preparar(nube);
+    cel.anotar(0,6.4,'respaldada');await cel.subir();
+    // El almacenamiento se vació (el navegador lo borró o falló al leerlo) y
+    // la app quedó con los valores por defecto, pero la base sigue.
+    cel.run('S=normalize(freshState())');
+    chk('la subida se omite',(await cel.subir())===false);
+    chk('la nube conserva la nota',JSON.stringify(notasEnNube(nube))==='[[[6.4],[]]]');
+    // Al volver a abrir con la copia local vacía, manda la nube: no se abre
+    // el onboarding para después subir ramos nuevos encima del respaldo.
+    const r=cel.run('reconciliarAlEntrar("u1",normalize(freshState()),normalize('+JSON.stringify(nube.filas.get('u1'))+'),'+JSON.stringify(nube.filas.get('u1'))+')');
+    chk('al entrar con la copia vacía se recupera la nube sin subir',r.subir===false&&r.estado.ramos.length===1&&r.estado.onboardingDone===true);
+    // Borrar todos los ramos a propósito sí se respalda: esa cuenta ya terminó el onboarding.
+    cel.run('S.ramos=[];S.onboardingDone=true;');
+    chk('borrar todos los ramos a propósito sí se sube',(await cel.subir())===true&&nube.filas.get('u1').ramos.length===0);
+  }
+
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
