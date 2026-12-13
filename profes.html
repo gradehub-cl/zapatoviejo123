@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<!-- Antes de pintar: si hay animación, el título espera a partirse en palabras (si no, se veía un segundo y desaparecía). -->
+<script>if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('mov');</script>
 <title>Publicidad para profesores particulares — GradeHub</title>
 <meta name="description" content="Muestra tu clase a estudiantes que están tomando tu ramo. Pagas $10 por cada estudiante que ve tu anuncio, una sola vez, y nunca más que el tope que eliges."/>
 <meta name="robots" content="index,follow"/>
@@ -241,6 +243,8 @@
   @keyframes brillo{0%,60%{transform:translateX(-120%);}85%,100%{transform:translateX(120%);}}
 
   /* Entrada de la portada: palabra por palabra */
+  .mov .hero h1:not(.partido){visibility:hidden; animation:ver 0s 2.5s forwards;}
+  @keyframes ver{to{visibility:visible;}}
   .hero h1 .pal{display:inline-block; opacity:0; transform:translateY(.5em) rotate(2deg); filter:blur(6px);
     animation:pal .8s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i)*70ms + 120ms);}
   @keyframes pal{to{opacity:1; transform:none; filter:none;}}
@@ -614,6 +618,7 @@
   var todos=function(sel,raiz){return [].slice.call((raiz||document).querySelectorAll(sel));};
   if(quieto||!('IntersectionObserver' in window)){
     todos('.rev').forEach(function(e){e.classList.add('ve');});
+    var h1q=document.querySelector('.hero h1');if(h1q)h1q.classList.add('partido');
   }else{
     // Título palabra por palabra.
     var h1=document.querySelector('.hero h1');
@@ -631,6 +636,7 @@
         }else if(n.nodeType===1){n.classList.add('pal');n.style.setProperty('--i',i++);}
       });
     }
+    if(h1)h1.classList.add('partido');
     // Escalonar lo que viene en grupo.
     todos('.grid3,.grid2').forEach(function(g){todos('.rev',g).forEach(function(e,k){e.style.setProperty('--d',k);});});
     todos('.u-lista span').forEach(function(e,k){e.style.setProperty('--i',k);});
