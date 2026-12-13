@@ -64,12 +64,12 @@ function resumenInicioAlumnosHTML(r,{ramo='',orden='urgencia',dia=0,limite=6}={}
   const puntos=r.dias.map((d,i)=>({eje:d.eje,valor:d.evaluaciones.length,tenue:i===0,
     lectura:`${fechaLargaPanel(d.fecha)}, ${plural(d.evaluaciones.length,'evaluación','evaluaciones')}`}));
   const fila=f=>conUniversidadPanel(f.al.tenant,()=>{
-    const motivo=f.necesita>7.05?'No alcanza':f.nivel==='bad'?'Reprobando':f.nivel==='warn'?'Al borde':'Meta exigente';
+    const motivo=f.necesita>7?'No alcanza':f.nivel==='bad'?'Reprobando':f.nivel==='warn'?'Al borde':'Meta exigente';
     const fecha=f.proxima?fechaCorta(f.proxima.fecha):'—';
-    const meta=f.necesita!==null&&f.necesita<=7.05?' · '+nfNecesaria(f.necesita)+' para aprobar':'';
+    const meta=f.necesita!==null&&f.necesita<=7?' · '+nfNecesaria(f.necesita)+' para aprobar':'';
     return `<li><button type="button" class="ras-fila" data-ver-alumno="${esc(f.al.id)}" data-alumno-ramo="${esc(f.r.id)}">
       <span><b>${esc(f.al.nombre_visible)}</b><small>${esc(f.ramo.nombre)}</small></span>
-      <span class="ras-razon"${f.motivo?` title="${esc(f.motivo)}"`:''}><b class="ras-estado" data-nivel="${f.necesita>7.05?'bad':f.nivel}">${motivo}</b><small>${esc(fecha+meta)}</small></span><span aria-hidden="true">›</span></button></li>`;
+      <span class="ras-razon"${f.motivo?` title="${esc(f.motivo)}"`:''}><b class="ras-estado" data-nivel="${f.necesita>7?'bad':f.nivel}">${motivo}</b><small>${esc(fecha+meta)}</small></span><span aria-hidden="true">›</span></button></li>`;
   });
   return `<div class="ras">
     <div class="ras-filtro"><label>Ramo <select data-ras-ramo>${opcion('','Todos los ramos',ramo)}${[...r.ramos].sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre,'es')).map(([k,x])=>opcion(k,x.nombre,ramo)).join('')}</select></label><time datetime="${esc(r.dias[0].fecha)}">${esc(fechaLargaPanel(r.dias[0].fecha))}</time></div>

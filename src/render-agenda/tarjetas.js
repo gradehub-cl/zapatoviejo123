@@ -26,7 +26,7 @@ function razonDestacadaAgenda(e,conAlerta=false){
     const pesoAlerta=pesoEventoAgenda(e);
     return pesoAlerta!==null&&pesoAlerta>=30?`Define ${r2(pesoAlerta)}% del ramo.`:'Por cercanía, peso y cómo vas.';
   }
-  if(e.necesita!==null&&e.necesita>escalaNotas().max+0.05)return 'Con lo pendiente ya no alcanza para aprobar el ramo.';
+  if(e.necesita!==null&&e.necesita>escalaNotas().max)return 'Con lo pendiente ya no alcanza para aprobar el ramo.';
   if(e.necesita!==null&&notaEnEscalaComun(e.necesita)>5.0)return `Necesitas ${nfNecesaria(e.necesita)} en lo pendiente para aprobar.`;
   // Desde que hoy y mañana entran a las prioridades, "con tiempo" ya no aplica.
   if(e.avg!==null&&notaRegistradaRamo(e.ramo)===null&&!notaAprobadaRamo(e.ramo,e.avg))return e.dias>=0&&e.dias<=1
@@ -47,7 +47,7 @@ function pesoEventoAgendaTexto(e){
 function medidorRamoAgendaHTML(e){
   if(!Number.isFinite(e.necesita)||!alertaRamoAgendaHTML(e))return '';
   const exigencia=exigenciaNotaNecesaria(e.necesita);
-  const imposible=e.necesita>escalaNotas().max+0.05;
+  const imposible=e.necesita>escalaNotas().max;
   const cifra=imposible?'—':nfNecesaria(Math.max(escalaNotas().min,e.necesita));
   const lectura=imposible?'Lo pendiente no alcanza para aprobar el ramo':`Necesitas ${cifra} promedio en lo pendiente para aprobar el ramo`;
   return `<div class="ag-need" role="img" aria-label="${esc(lectura)}. ${exigencia.palabra}.">
@@ -103,7 +103,7 @@ function referenciaEvaluacionAgenda(e){
     titulo:'Todavía no hay una meta calculable',
     texto:'Completa las ponderaciones del ramo para estimar cuánto necesitas.',
   };
-  if(e.necesita>escalaNotas().max+0.05)return {
+  if(e.necesita>escalaNotas().max)return {
     titulo:'No alcanza solo con lo pendiente',
     texto:'Abre el ramo para revisar alternativas y reglas de aprobación.',
   };
