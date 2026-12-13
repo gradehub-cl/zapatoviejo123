@@ -68,7 +68,9 @@ function guardarBaseSync(uid,data){
   // Copia profunda: S suele compartir objetos con `data` (la nube recién
   // leída, o lo que se acaba de subir) y anotar una nota cambiaría la base.
   _baseSesion=data&&uid?{owner:uid,data:clonarSync(data)}:null;
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
+  // Firmada y fusionada con lo de otra pestaña (pestanas.js): el S que se
+  // acaba de subir puede no traer todavía lo que la otra anotó.
+  try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   escribirBaseEnDisco();
 }
 // La llama también save(), justo después de escribir S.

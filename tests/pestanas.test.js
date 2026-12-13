@@ -14,14 +14,14 @@ function el(){let html='';const n={style:{setProperty(){},removeProperty(){}},cl
   Object.defineProperty(n,'innerHTML',{get(){return html;},set(v){html=String(v);}});return n;}
 
 function navegador(){
-  const almacen=new Map(),pestanas=[];
+  const almacen=new Map(),pestanas=[],escrituras={n:0};
   function pestana(){
     const ids={},oyentes={};let modalAbierto=false;
     const modal=el();modal.classList.contains=c=>c==='open'&&modalAbierto;ids.modal=modal;
     const doc={getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(){},removeEventListener(){},documentElement:el(),querySelector(){return null;},querySelectorAll(){return [];},body:el(),head:{appendChild(){}},visibilityState:'visible',activeElement:null};
     const yo={};
     const ls={getItem:k=>almacen.has(k)?almacen.get(k):null,
-      setItem:(k,v)=>{const viejo=almacen.has(k)?almacen.get(k):null;almacen.set(k,String(v));
+      setItem:(k,v)=>{if(k==='gradehub_v1')escrituras.n++;const viejo=almacen.has(k)?almacen.get(k):null;almacen.set(k,String(v));
         for(const p of pestanas)if(p!==yo)(p.oyentes.storage||[]).forEach(f=>f({key:k,oldValue:viejo,newValue:String(v),storageArea:p.ctx.localStorage}));},
       removeItem:k=>almacen.delete(k)};
     const ctx={window:{addEventListener(t,f){(oyentes[t]=oyentes[t]||[]).push(f);},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
@@ -37,7 +37,9 @@ function navegador(){
     run('S=normalize('+JSON.stringify(estado())+');save();');
     return yo;
   }
-  return {almacen,pestana,disco:()=>JSON.parse(almacen.get('gradehub_v1')).ramos.map(r=>r.nombre).sort().join(',')};
+  return {almacen,pestana,escriturasDe:()=>escrituras.n,
+    // Una pestaña con el código anterior: escribe S entero, sin firma.
+    viejo:(estadoTexto)=>{const viejo=almacen.get('gradehub_v1');almacen.set('gradehub_v1',estadoTexto);for(const p of pestanas)(p.oyentes.storage||[]).forEach(f=>f({key:'gradehub_v1',oldValue:viejo,newValue:estadoTexto,storageArea:p.ctx.localStorage}));},disco:()=>JSON.parse(almacen.get('gradehub_v1')).ramos.map(r=>r.nombre).sort().join(',')};
 }
 const estado=()=>({onboardingDone:true,tenant:'fen',userName:'Estudiante',careerSemestre:1,historial:[],sortMode:'manual',
   ramos:[{id:'r1',nombre:'Micro',color:'#2563eb',categorias:[],gates:[]}]});
@@ -84,6 +86,42 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     b.run(`localStorage.setItem('gradehub_cache_owner','otra');`);
     b.agregar('r9','De otra cuenta');await esperar(10);
     chk('no se mezcla en esta pestaña',a.nombres()==='Micro');
+  }
+  console.log('=== Subir a la nube con algo ajeno pendiente no lo borra ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    a.setModal(true);
+    b.agregar('r2','Macro');await esperar(10);
+    a.agregar('r3','Conta');
+    // Lo que hace subirConVersion al lograr la subida: guarda la base y S.
+    a.run(`guardarBaseSync('u1',JSON.parse(JSON.stringify(S)))`);await esperar(10);
+    chk('el disco conserva lo de la otra pestaña',n.disco()==='Conta,Macro,Micro');
+    chk('y la otra pestaña no lo pierde',b.nombres().includes('Macro'));
+    a.setModal(false);await esperar(1700);
+    chk('al cerrar el modal la primera lo tiene',a.nombres()==='Conta,Macro,Micro');
+  }
+  console.log('=== Una pestaña con el código anterior no le borra nada a esta ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    b.agregar('r2','Macro');await esperar(10);
+    // Escribe su S viejo entero (sin Macro) y sin firma.
+    n.viejo(JSON.stringify({...estado()}));await esperar(400);
+    chk('la pestaña nueva conserva Macro en memoria',b.nombres()==='Macro,Micro'&&a.nombres()==='Macro,Micro');
+    b.agregar('r3','Conta');
+    chk('y al guardar lo vuelve a escribir, como antes',n.disco()==='Conta,Macro,Micro');
+  }
+  console.log('=== Otra cuenta deja el disco vacío ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();
+    b.run(`localStorage.setItem('gradehub_v1',JSON.stringify(freshState()));localStorage.setItem('gradehub_cache_owner','otra');`);await esperar(400);
+    chk('esta pestaña no queda vacía',a.nombres()==='Micro'&&a.run('S.onboardingDone')===true);
+  }
+  console.log('=== Sin rebotes ===');
+  {
+    const n=navegador();const a=n.pestana(),b=n.pestana();await esperar(10);
+    const antes=n.escriturasDe();
+    b.agregar('r2','Macro');await esperar(50);
+    chk('una edición es una sola escritura, sin eco de la otra pestaña',n.escriturasDe()-antes===1);
   }
   console.log(`\n${ok} OK · ${fail} FAIL`);
   if(fail)process.exit(1);

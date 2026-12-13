@@ -740,6 +740,8 @@ function esCuentaProfesor(){return !!(S&&S.tipoCuenta==='profesor');}
 function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    // Desde acá esta pestaña sabe con qué copia del disco arrancó (pestanas.js).
+    if (typeof notarDiscoPestana === 'function') notarDiscoPestana(raw);
     if (raw) return { data: normalize(JSON.parse(raw)) };
   } catch(e) {}
   return { data: null };

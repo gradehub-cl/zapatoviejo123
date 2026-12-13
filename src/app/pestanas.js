@@ -1,57 +1,82 @@
 // ─── VARIAS PESTAÑAS ─────────────────────────────────────────────────────────
 // Dos pestañas (o la web y la app instalada en el computador) comparten
-// localStorage pero cada una tiene su propio S en memoria. Antes, la que tenía
-// S viejo lo escribía entero al guardar y borraba del disco lo que la otra
-// acababa de anotar. Con sesión la nube lo recuperaba después (escritura
-// condicional, issue #579); sin sesión se perdía, y en todo caso la pestaña
-// vieja seguía mostrando datos que ya no eran.
+// localStorage, pero cada una tiene su propio S en memoria. Antes, la que
+// tenía S viejo lo escribía entero al guardar y borraba del disco lo que la
+// otra acababa de anotar. Con sesión la nube lo recuperaba después (escritura
+// condicional, issue #579); sin sesión se perdía, y la pestaña vieja seguía
+// mostrando datos que ya no eran.
 //
-// Ahora: cuando otra pestaña escribe, el navegador avisa con `storage` (solo a
-// las demás, nunca a la que escribió). Esta pestaña fusiona en tres vías,
-// igual que con la nube: la BASE es lo que había en el disco antes de esa
-// escritura (`oldValue`), lo local es S y lo ajeno es el disco. Nada que una
-// pestaña agregó se pierde; lo que una borró se va solo si la otra no lo tocó.
-//
-// Si justo hay un modal abierto o un campo con el cursor, adoptar ahora
-// cambiaría el estado debajo del formulario: se espera. Si en esa espera esta
-// pestaña guarda, save() escribe la fusión en el disco (así no pisa lo ajeno)
-// y S se pone al día cuando sea seguro.
-//
-// Solo dentro de la misma cuenta: si otra pestaña entró con otra cuenta o
-// cerró sesión, el disco ya es de otro y no se mezcla (eso lo maneja el
-// aislamiento de caché, como siempre).
-let _ajenoPestana=null;   // {base:texto} mientras haya una escritura ajena sin integrar
+// Cómo se evita, sin arriesgar nada que antes no se perdiera:
+// · Cada escritura de S que pasa por escribirEstadoEnDisco() deja al lado una
+//   FIRMA (PESTANA_FIRMA_KEY, clave aparte; gradehub_v1 no cambia): la huella
+//   de lo escrito, la huella de lo que había antes y el dueño de la caché. La
+//   firma dice «esto ya incluye lo que había en el disco».
+// · Las otras pestañas reciben `storage` por cada escritura, en orden. Si toda
+//   la cadena de escrituras desde lo último que esta pestaña escribió o adoptó
+//   viene firmada, se fusiona en tres vías con fusionarSync, igual que con la
+//   nube: lo agregado en cualquier lado se queda; lo que un lado borró se va
+//   solo si el otro no lo tocó.
+// · Si algún eslabón no viene firmado (una pestaña con el código anterior, un
+//   cambio de cuenta, una escritura de la nube al entrar), no se adopta nada:
+//   queda exactamente como antes de este cambio. Una escritura sin firma no
+//   puede borrarle nada a esta pestaña.
+// · Con un modal abierto o un campo con el cursor no se cambia S debajo del
+//   formulario: se espera. Si en la espera esta pestaña guarda, escribe la
+//   fusión (así no pisa lo ajeno) y S se pone al día cuando sea seguro.
+const PESTANA_FIRMA_KEY='gradehub_v1_pestana';
+let _ultimoPestana=null;  // texto del disco con el que esta pestaña está al día
+let _basePestana=null;    // ancestro común de S y de ese texto
+let _cadenaPestana=[];    // escrituras ajenas recibidas: {antes,despues,firmada}
 let _adopcionPestana=null;
-function duenoPestana(){
-  try{return typeof currentUser!=='undefined'&&currentUser?currentUser.id:null;}catch(e){return null;}
-}
-function mismaCuentaPestana(){
-  return (getCacheOwner()||null)===(duenoPestana()||null);
+function huellaPestana(t){
+  if(t==null)return null;
+  let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;
+  return (h>>>0).toString(36)+'.'+t.length.toString(36);
 }
 function leerJsonPestana(texto){
   try{const v=JSON.parse(texto);return v&&typeof v==='object'&&!Array.isArray(v)?v:null;}catch(e){return null;}
 }
-// Estado que resulta de sumar lo ajeno a S, o null si no hay nada que sumar.
-function fusionPestanas(){
-  if(!_ajenoPestana||typeof fusionarSync!=='function')return null;
+function completoPestana(x){return normalize({...freshState(),...JSON.parse(JSON.stringify(x))});}
+// La copia con que arrancó esta pestaña (loadData).
+function notarDiscoPestana(texto){_ultimoPestana=_basePestana=texto==null?null:String(texto);_cadenaPestana=[];}
+// ¿El disco actual sale, escritura firmada tras escritura firmada, de lo que
+// esta pestaña conoce? Devuelve el texto del disco si sí; null si no.
+function discoConfiablePestana(){
   let disco;try{disco=localStorage.getItem(STORAGE_KEY);}catch(e){return null;}
-  const ajeno=leerJsonPestana(disco);
-  if(!ajeno)return null;
-  const base=leerJsonPestana(_ajenoPestana.base);
-  const completo=x=>normalize({...freshState(),...JSON.parse(JSON.stringify(x))});
-  return completo(fusionarSync(base?completo(base):null,S,completo(ajeno)));
+  if(disco==null||_ultimoPestana==null)return null;
+  if(disco===_ultimoPestana)return disco;
+  let actual=_ultimoPestana;
+  for(const e of _cadenaPestana){
+    if(!e.firmada||e.antes!==actual)return null;
+    actual=e.despues;
+  }
+  return actual===disco?disco:null;
 }
-// La llama save() justo antes de escribir: lo que se escribe ya trae lo ajeno.
-// S queda como está (puede haber un formulario sobre sus objetos) y pasa a ser
-// la base de la próxima fusión: lo que cambie desde acá es de esta pestaña.
-function estadoParaDiscoPestana(){
-  if(!_ajenoPestana)return S;
-  if(!mismaCuentaPestana()){_ajenoPestana=null;return S;}
-  const fusion=fusionPestanas();
-  if(!fusion)return S;
-  _ajenoPestana={base:JSON.stringify(S)};
-  programarAdopcionPestana(0);
-  return fusion;
+// Lo que hay que escribir para no borrar lo ajeno, y con qué firma.
+function fusionDiscoPestana(){
+  const disco=discoConfiablePestana();
+  if(disco==null||typeof fusionarSync!=='function')return {estado:S,padre:null,ajeno:false};
+  if(disco===_basePestana)return {estado:S,padre:huellaPestana(disco),ajeno:false};
+  const base=leerJsonPestana(_basePestana),ajeno=leerJsonPestana(disco);
+  if(!ajeno)return {estado:S,padre:null,ajeno:false};
+  const fusion=completoPestana(fusionarSync(base?completoPestana(base):null,S,completoPestana(ajeno)));
+  return {estado:fusion,padre:huellaPestana(disco),ajeno:true};
+}
+// Toda escritura de S de la misma cuenta pasa por acá. Devuelve el texto escrito.
+function escribirEstadoEnDisco(){
+  let {estado,padre,ajeno}=fusionDiscoPestana();
+  // Un disco ajeno vacío nunca vacía lo que esta pestaña tiene.
+  if(ajeno&&typeof estadoVacioSync==='function'&&estadoVacioSync(estado)&&!estadoVacioSync(S)){estado=S;padre=null;ajeno=false;}
+  const texto=JSON.stringify(estado);
+  localStorage.setItem(STORAGE_KEY,texto);
+  try{localStorage.setItem(PESTANA_FIRMA_KEY,JSON.stringify({huella:huellaPestana(texto),padre,dueno:getCacheOwner()||null}));}catch(e){}
+  _ultimoPestana=texto;_cadenaPestana=[];
+  // S queda como está (puede haber un formulario sobre sus objetos). Si lo
+  // escrito trae algo ajeno, S es la base de la próxima fusión y se adopta
+  // cuando sea seguro.
+  if(ajeno){_basePestana=JSON.stringify(S);programarAdopcionPestana(0);}
+  else _basePestana=texto;
+  return texto;
 }
 function seguroAdoptarPestana(){
   try{
@@ -68,30 +93,50 @@ function programarAdopcionPestana(espera){
 }
 function adoptarPestana(){
   _adopcionPestana=null;
-  if(!_ajenoPestana)return false;
-  if(!mismaCuentaPestana()){_ajenoPestana=null;return false;}
+  if(_basePestana===_ultimoPestana&&!_cadenaPestana.length)return false;
+  const disco=discoConfiablePestana();
+  if(disco==null){
+    // La firma de la última escritura puede venir en el evento siguiente.
+    const ultima=_cadenaPestana[_cadenaPestana.length-1];
+    if(ultima&&!ultima.firmada&&!ultima.reintento){ultima.reintento=true;programarAdopcionPestana(300);}
+    else _cadenaPestana=[];
+    return false;
+  }
   if(!seguroAdoptarPestana()){programarAdopcionPestana(1500);return false;}
-  const fusion=fusionPestanas();
-  _ajenoPestana=null;
-  if(!fusion)return false;
-  const antes=JSON.stringify(S);
-  S=fusion;
-  let disco=null;try{disco=localStorage.getItem(STORAGE_KEY);}catch(e){}
-  const texto=JSON.stringify(S);
-  // Si esta pestaña tenía algo que el disco no, se escribe (la otra lo suma
-  // con el mismo mecanismo). Si no, no se escribe nada: así no rebotan.
-  if(texto!==disco){try{localStorage.setItem(STORAGE_KEY,texto);}catch(e){}}
-  if(texto!==antes&&typeof repintarTrasFusion==='function')repintarTrasFusion();
+  const {estado,ajeno}=fusionDiscoPestana();
+  if(!ajeno){_ultimoPestana=_basePestana=disco;_cadenaPestana=[];return false;}
+  // Nunca deja vacía una pestaña con datos ni la devuelve al onboarding.
+  if((typeof estadoVacioSync==='function'&&estadoVacioSync(estado)&&!estadoVacioSync(S))||(S.onboardingDone&&!estado.onboardingDone)){
+    _cadenaPestana=[];return false;
+  }
+  const cambio=typeof igualSync==='function'?!igualSync(estado,S):JSON.stringify(estado)!==JSON.stringify(S);
+  S=estado;
+  const ajenoDisco=leerJsonPestana(disco);
+  if(typeof igualSync==='function'&&ajenoDisco&&igualSync(completoPestana(ajenoDisco),S)){
+    // Lo del disco ya es todo: no se reescribe (así no rebota entre pestañas).
+    _ultimoPestana=_basePestana=disco;_cadenaPestana=[];
+  }else{
+    try{escribirEstadoEnDisco();}catch(e){}
+  }
+  if(cambio&&typeof repintarTrasFusion==='function')repintarTrasFusion();
   return true;
 }
 if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('storage',e=>{
     try{
-      if(e.key!==STORAGE_KEY||e.newValue==null)return;
       if(e.storageArea&&typeof localStorage!=='undefined'&&e.storageArea!==localStorage)return;
-      // Varias escrituras seguidas: la base es la de antes de la primera.
-      if(!_ajenoPestana)_ajenoPestana={base:e.oldValue};
-      programarAdopcionPestana(0);
+      if(e.key===STORAGE_KEY){
+        _cadenaPestana.push({antes:e.oldValue,despues:e.newValue,firmada:false});
+        programarAdopcionPestana(0);
+      }else if(e.key===PESTANA_FIRMA_KEY){
+        const f=leerJsonPestana(e.newValue),ultima=_cadenaPestana[_cadenaPestana.length-1];
+        if(f&&ultima&&!ultima.firmada&&f.padre&&f.huella===huellaPestana(ultima.despues)&&f.padre===huellaPestana(ultima.antes)&&(f.dueno||null)===(getCacheOwner()||null))
+          ultima.firmada=true;
+        programarAdopcionPestana(0);
+      }else if(e.key===CACHE_OWNER_KEY||e.key===null){
+        // Cambió el dueño de la caché (o se vació todo): nada de lo anterior vale.
+        _cadenaPestana=[];_ultimoPestana=null;
+      }
     }catch(err){}
   });
 }

@@ -75,7 +75,7 @@ function fusionarConNube(uid,base,cloud){
   if(modalAbiertoSync()){setTimeout(syncToCloud,1500);return false;}
   const nube=normalize({...freshState(),...clonarSync(cloud)});
   S=normalize({...freshState(),...fusionarSync(base,S,nube)});
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
+  try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   guardarBaseSync(uid,nube);
   repintarTrasFusion();
   showToast('Sumamos lo que anotaste en otro dispositivo');
