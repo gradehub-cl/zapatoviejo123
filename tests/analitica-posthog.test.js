@@ -88,10 +88,26 @@ const clave=vm.runInContext('POSTHOG_KEY',ctx),rutaConfig=`array/${clave}/config
 chk('acepta las rutas y la configuración del mismo proyecto que el cliente',['e/','e','i/v0/e/','batch/','flags/',rutaConfig].every(permitida));
 chk('rechaza configuraciones ajenas y rutas fuera de la lista',
   !['api/surveys/','s/','decide/','../e','array/phc_abcdefghij12/config','array/phc_x/config.js','project/x/person/y',''].some(permitida));
-chk('la librería va fijada a una versión',/posthog-js@\d+\.\d+\.\d+\/dist\/array\.no-external\.js/.test(leer('functions/ds/[[ruta]].js')));
+const scripts=[];
+const nativo={location:{hostname:'localhost',protocol:'capacitor:'},console,setTimeout,
+  enAppNativa:()=>true,currentUser:{id:'cuenta-sintetica'},document:{createElement:()=>({}),head:{appendChild:s=>scripts.push(s)}}};
+vm.createContext(nativo);vm.runInContext(fuente,nativo);vm.runInContext('iniciarAnaliticaPropia()',nativo);
+const [script]=scripts,version=/\/ds\/lib-(\d+\.\d+\.\d+)\.js$/.exec(script?.src)?.[1];
+chk('el cliente pide una versión concreta con integridad y CORS anónimo',scripts.length===1&&!!version&&
+  script.src.startsWith('https://gradehub.cl/ds/')&&/^sha384-[A-Za-z0-9+/]{64}$/.test(script.integrity)&&
+  script.crossOrigin==='anonymous'&&script.referrerPolicy==='no-referrer');
+script?.onerror();
+chk('si falla la carga descarta los eventos pendientes sin intentar una copia alternativa',
+  scripts.length===1&&vm.runInContext("_analiticaPropiaEstado==='falló'&&_analiticaPropiaCola.length===0",nativo));
 (async()=>{
   let pedido=null;
   const pedir=async(url,op)=>{pedido={url,op};return new Response('{}',{status:200,headers:{'set-cookie':'a=b','content-type':'application/json'}});};
+  const lib=new Request(script.src),cdn=`https://cdn.jsdelivr.net/npm/posthog-js@${version}/dist/array.no-external.js`;
+  const sdk=await reenviar(lib,`lib-${version}.js`,pedir);
+  chk('el proxy entrega esa misma versión y permite verificarla desde la app nativa',
+    sdk.status===200&&pedido?.url===cdn&&sdk.headers.get('access-control-allow-origin')==='*');
+  const anterior=await reenviar(new Request('https://gradehub.cl/ds/lib.js'),'lib.js',pedir);
+  chk('las apps publicadas conservan el acceso en la ruta anterior',anterior.status===200&&pedido?.url===cdn);
   const url='https://gradehub.cl/ds/e/';
   const evento={event:'evento_sintetico',properties:{token:clave,distinct_id:'cuenta-sintetica'}};
   const lote=JSON.stringify({api_key:clave,batch:[evento],sent_at:'2026-12-13T18:00:00Z'});

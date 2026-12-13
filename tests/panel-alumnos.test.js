@@ -1093,6 +1093,9 @@ function contexto({search='',sesion=false}={}){
     evaluaciones:[{clave:'interrogacion 1',promedio:4.6,personas:9}],categorias:[{clave:'interrogaciones',promedio:4.44,personas:31}]}:null)`);
   const lineas=csv.split('\r\n');
   chk('un negativo puro llega como número; el resto que parece fórmula, no',a.run("celdaCsvPanel('-1,0')")==='-1,0'&&a.run("celdaCsvPanel('-1+1')")==="'-1+1"&&a.run("celdaCsvPanel('=1')")==="'=1");
+  chk('protege los signos tras espacios, los de ancho completo y los controles iniciales',
+    [' =texto','　＝texto','＠texto','－texto','＋texto'].every(s=>a.run(`celdaCsvPanel(${JSON.stringify(s)})`)==="'"+s)&&
+    ['\tAlumno','\nAlumno',' \rAlumno'].every(s=>a.run(`celdaCsvPanel(${JSON.stringify(s)})`)==='"\''+s+'"'));
   chk('una fila de títulos con las columnas acordadas',
     lineas[0]==='Alumno;Ramo;Sigla;Categoría;Evaluación;Nota;Promedio del ramo;GradeHub evaluación;GradeHub categoría;GradeHub ramo;Fecha;Antes o desde que empezó;Diferencia con el ramo;Empezó contigo en este ramo;Sección;Sección evaluación;Sección categoría;Sección ramo;Estudiantes en GradeHub (ramo);Estudiantes en GradeHub (sección);Método;Preparó con el profesor;Percentil evaluación;Percentil antes;Percentil ahora;Cambio percentil');
   chk('una fila por evaluación con nota, y una por ramo sin notas',lineas.length===4);

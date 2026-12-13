@@ -42,6 +42,9 @@ function contexto(){
   const peticion=reconecta.ctx.consultarEncuestaAlEntrar();reconecta.ctx.navigator.onLine=false;responder({data:{encuesta:e,mostrar:true}});await peticion;assert.equal(reconecta.vistas.length,0);
   const csv=a.ctx.csvResultadosEncuesta({pregunta:'Pregunta, con "comillas"',publico:'todos'}, {total:2,opciones:[{opcion:'A',total:1}],textos:[{texto:'=SUM(1,2)',total:1},{texto:'\n@comando',total:1}]});
   assert.ok(csv.startsWith('\ufeff'));assert.match(csv,/"Pregunta, con ""comillas"""/);assert.match(csv,/"'=SUM\(1,2\)"/);assert.match(csv,/"'\n@comando"/);
+  const textos=[' ＋texto','　＠texto','\tRespuesta con sangría',' \rRespuesta con salto'];
+  const csvTextos=a.ctx.csvResultadosEncuesta(e,{total:textos.length,textos:textos.map(texto=>({texto,total:1}))});
+  for(const texto of textos)assert.ok(csvTextos.includes(`,"'${texto}","1"`));
   assert.doesNotMatch(csv,/user_id|correo|promedio|No enviar|Nombre privado/);
   assert.match(privacidad,/Respuestas a encuestas opcionales/);
   assert.match(privacidad,/No cruzamos las respuestas con tus notas, ramos ni promedio/);
