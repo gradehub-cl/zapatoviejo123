@@ -151,7 +151,7 @@ function diaChileEncuesta(){
 }
 function csvResultadosEncuesta(e,r){
   // Evita interpretar textos libres como fórmulas en Excel/Numbers.
-  const celda=v=>'"'+String(v??'').replace(/^[\s]*[=+\-@]/,m=>"'"+m).replace(/"/g,'""')+'"';
+  const celda=v=>'"'+protegerTextoCsv(String(v??'')).replace(/"/g,'""')+'"';
   const filas=[['Pregunta','Público','Tipo','Resultado','Cantidad'],[e.pregunta,e.publico,'total','Respuestas',r.total],
     ...(r.opciones||[]).map(x=>[e.pregunta,e.publico,'opcion',x.opcion,x.total]),
     ...(r.textos||[]).map(x=>[e.pregunta,e.publico,'texto',x.texto,x.total])];
