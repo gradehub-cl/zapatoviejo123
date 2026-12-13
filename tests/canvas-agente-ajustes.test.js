@@ -1,4 +1,4 @@
-// Ajustes > Agentes: conectar Canvas para el agente (#1063, 2026-12-10).
+// Ajustes > Agentes: conectar Canvas para el agente (#1063, 2026-12-10; web desde 13-12).
 // Servidor simulado; token sintético. El token nunca queda en S ni localStorage.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const leer=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -47,12 +47,15 @@ const TOKEN='4321~'+'Q'.repeat(24);
   respuesta=()=>[200,{conectado:false,vence:null}];await run('quitarCanvasAgente()');await new Promise(setImmediate);
   assert.match(run('__confirmado'),/Quitarle a tu agente/);assert.equal(pedidos.at(-1).op.method,'DELETE');assert.match(caja.innerHTML,/Token de acceso/);
   // Fuera de la app, profesores o U sin Canvas: no aparece.
-  for(const prep of ["enAppNativa=()=>false","enAppNativa=()=>true;S.tenant='uai'","S.tenant='uc';S.tipoCuenta='profesor'"]){
+  // En la web también aparece (pegando el token), desde el 13-12.
+  run("enAppNativa=()=>false");respuesta=()=>[200,{conectado:false,vence:null}];await run('cargarCanvasAgente()');
+  assert.ok(!caja.hidden);assert.match(caja.innerHTML,/type="password"/);
+  for(const prep of ["S.tenant='uai'","S.tenant='uc';S.tipoCuenta='profesor'","S.tipoCuenta='estudiante';currentUser=null"]){
     run(prep);pedidos.length=0;await run('cargarCanvasAgente()');assert.ok(caja.hidden,prep);assert.equal(pedidos.length,0);
   }
   // UC con Canvas ya conectado en la app y build nuevo: un toque, sin pegar.
   const enviados=[];
-  run("S.tipoCuenta='estudiante';enAppNativa=()=>true;S.tenant='uc'");
+  run("S.tipoCuenta='estudiante';enAppNativa=()=>true;S.tenant='uc';currentUser={id:'cuenta-sintetica'}");
   ctx.window.Capacitor.PluginHeaders=[{name:'GradeHubCanvas',methods:[{name:'estado'},{name:'enviarAlAgente'}]}];
   ctx.window.Capacitor.Plugins={GradeHubCanvas:{estado:async()=>({conectado:true}),
     enviarAlAgente:async a=>{enviados.push(a);if(a.falla)throw Object.assign(new Error(a.falla),{code:'401'});return {conectado:true,vence:'2027-03-09T00:00:00.000Z'};}}};

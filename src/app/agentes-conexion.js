@@ -271,7 +271,7 @@ function urlConexionCanvasAgente(){
   return typeof location!=='undefined'&&location.protocol==='capacitor:'?'https://gradehub.cl/canvas-conexion':'/canvas-conexion';
 }
 function canvasAgenteDisponible(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!!currentUser&&!esCuentaProfesor()
+  return !!currentUser&&!esCuentaProfesor()
     &&typeof CANVAS_AGENTE_POR_TENANT!=='undefined'&&Object.hasOwn(CANVAS_AGENTE_POR_TENANT,S.tenant);
 }
 async function pedirCanvasAgente(metodo,cuerpo){
