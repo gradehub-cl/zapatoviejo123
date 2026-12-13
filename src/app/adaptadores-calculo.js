@@ -138,7 +138,8 @@ var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCate
 const {notaRegistradaRamo,promedioCalculadoRamo}=calculoRamo;
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
-  return oficial===null?fmtPromedio(v):oficial.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2,useGrouping:false});
+  if(oficial===null){const f=notaFinalOficial(v,r);return f===null?'—':notaConComa(f.toFixed(1));}
+  return oficial.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2,useGrouping:false});
 }
 // Una compuerta es una excepción explícita al promedio: puede reprobar aunque
 // la nota final redondeada llegue a 4,0. Estos helpers mantienen esa excepción
@@ -160,9 +161,9 @@ function nivelRamo(r,n){
   const oficial=notaRegistradaRamo(r);
   if(oficial!==null)return nivelNota(oficial,true);
   if(gatesActivas(r).length)return 'bad';
-  const nivel=nivelNota(n),partes=r&&r.aporta?partesDelVinculo(r):null;
+  const nivel=nivelNota(notaFinalOficial(n,r),true),partes=r&&r.aporta?partesDelVinculo(r):null;
   if(nivel!=='good'||!partes||partes.propio.valor===null||partes.externo.valor===null)return nivel;
-  return [nivel,nivelNota(partes.propio.valor),nivelNota(partes.externo.valor)].reduce((a,b)=>RANGO_NIVEL[b]<RANGO_NIVEL[a]?b:a);
+  return [nivel,nivelNota(notaFinalOficial(partes.propio.valor,r),true),nivelNota(notaFinalOficial(partes.externo.valor,r),true)].reduce((a,b)=>RANGO_NIVEL[b]<RANGO_NIVEL[a]?b:a);
 }
 function notaAprobadaRamo(r,n){const nivel=nivelRamo(r,n);return nivel==='warn'||nivel==='good';}
 // Un ramo cerrado entre 4,0 y 4,9 ya aprobó: no queda nada pendiente que lo deje
@@ -179,7 +180,8 @@ function getColorRamo(r,n){
   if(gatesActivas(r).length)return getColor(3.9);
   // El primer verde de la escala (5,0 de 1 a 7).
   if(ramoCerradoAprobado(r,n)){const e=escalaNotas();return getColor(e.aprueba+(e.max-e.aprueba)/3);}
-  return nivelRamo(r,n)==='warn'&&nivelNota(n)==='good'?getColor(4.9):getColor(n);
+  const final=notaFinalOficial(n,r);
+  return nivelRamo(r,n)==='warn'&&nivelNota(final,true)==='good'?getColor(4.9):getColor(final,true);
 }
 
 // ─── CÁTEDRA Y LABORATORIO ───────────────────────────────────────────────────

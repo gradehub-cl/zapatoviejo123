@@ -7,9 +7,14 @@ function gh_crearCalculoRamo(deps){
   const normName=deps.normName;
   const copiarRecuperativo=deps.copiarRecuperativo;
   const definicionPresetDelRamo=deps.definicionPresetDelRamo;
-  // La universidad de la cuenta. Sin ella, la regla común.
-  const reglasNota=()=>gh_reglasNota(typeof deps.tenant==='function'?deps.tenant():null);
-  const notaRegistradaRamo=r=>gh_notaRegistradaRamo(r,reglasNota());
+  // Un ramo se calcula con las reglas de SU universidad (Lucas, 13-12): la de
+  // donde viene (`origen`), si no la de su cierre, y si no la de la cuenta. Así
+  // la ficha, el promedio del semestre y el cierre dicen lo mismo aunque la
+  // persona tenga un ramo de otra U. Sin ramo ni cuenta, la regla común.
+  const tenantDeRamo=r=>(r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant)
+    ||(typeof deps.tenant==='function'?deps.tenant():null);
+  const reglasNota=r=>gh_reglasNota(tenantDeRamo(r));
+  const notaRegistradaRamo=r=>gh_notaRegistradaRamo(r,reglasNota(r));
   const S={get ramos(){return deps.ramos();}};
 
   // `pesosCasillas` (opcional) dice cuánto pesa cada casilla frente a las
@@ -121,12 +126,12 @@ function gh_crearCalculoRamo(deps){
     const eximicion=ex?.notaExamen==='maxima'&&ex.segun?.every(n=>idDe(n))&&idDe(ex.evaluacion)
       ?{catIds:ex.segun.map(idDe),examenId:idDe(ex.evaluacion),min:ex.min,promedio:ex.promedio,confirmada:ex.requiereConfirmacion!==true||r.eximicionConfirmada===true,
         asistencia:!Number.isInteger(ex.maxInasistencias)||r.faltas?.activo===true&&Number.isInteger(r.faltas.cantidad)&&r.faltas.cantidad<=ex.maxInasistencias}:null;
-    return conBonus({__meta:reglasNota(),mejoras:bonus.mejoras,eximicion,redondearGrupo,
+    return conBonus({__meta:reglasNota(r),mejoras:bonus.mejoras,eximicion,redondearGrupo,
       ...(redondearGrupoDecimales!==undefined?{redondearGrupoDecimales}:{}),...(parcial?{redondear:parcial}:{}),
       id:'final',name:r.nombre||'Ramo',type:'group',aggregation_rule:'weighted_average',
       formulas_condicionales:reglasCalculoVigentes(r).filter(g=>g.type==='conditional_weights'),
       children:categoriasVigentes(r).filter(c=>c.peso>0||(c.optativa===true&&(c.notas||[]).some(n=>Number.isFinite(n.valor)))).map(c=>conBonus({id:c.id,name:c.nombre,weight:c.peso,type:'group',aggregation_rule:'weighted_average',
-        drop_lowest:gh_descarteManual(r,typeof deps.tenant==='function'?deps.tenant():null)?null:c.dropLowest||null,
+        drop_lowest:gh_descarteManual(r,tenantDeRamo(r))?null:c.dropLowest||null,
         partial_weight:Number.isInteger(c.slots)&&c.slots>1,children:hojasCategoria(c),
         ...(parcial?{redondear:parcial}:{}),...(escalaPuntos(c)?{escalaPuntos:escalaPuntos(c)}:{})},bonus.porCategoria[c.id]))},bonus.final);
   }
@@ -192,7 +197,7 @@ function gh_crearCalculoRamo(deps){
     const pesoTotal=fuentes.reduce((s,c)=>s+(Number(c.peso)||0),0);
     const promedio=pesoTotal>0?fuentes.reduce((s,c,i)=>s+promedios[i]*(Number(c.peso)||0),0)/pesoTotal:null;
     const cumple=valor=>regla.comparaNotaOficial===true
-      ? gh_notaOficial(valor,reglasNota())>=regla.min
+      ? gh_notaOficial(valor,reglasNota(ramo))>=regla.min
       : valor>=regla.min;
     const minimoFallido=(Array.isArray(regla.minimos)?regla.minimos:[]).find(condicion=>{
       const nombres=Array.isArray(condicion.evaluaciones)?condicion.evaluaciones:[condicion.evaluacion];
@@ -201,14 +206,14 @@ function gh_crearCalculoRamo(deps){
       if(condicion.cadaNota===true){
         const notas=cats.flatMap(notasVigentesSinDescarte);
         return !notas.length||notas.some(n=>regla.comparaNotaOficial===true
-          ?gh_notaOficial(n.valor,reglasNota())<condicion.min:n.valor<condicion.min);
+          ?gh_notaOficial(n.valor,reglasNota(ramo))<condicion.min:n.valor<condicion.min);
       }
       const valores=cats.map(c=>promedioCompletoParaEximicion(c,regla.ignoraDescartes));
       const peso=cats.reduce((s,c)=>s+(Number(c.peso)||0),0);
       const valor=valores.some(v=>v===null)||peso<=0?null
         :cats.reduce((s,c,i)=>s+valores[i]*(Number(c.peso)||0),0)/peso;
       return valor===null||(regla.comparaNotaOficial===true
-        ?gh_notaOficial(valor,reglasNota())<condicion.min:valor<condicion.min);
+        ?gh_notaOficial(valor,reglasNota(ramo))<condicion.min:valor<condicion.min);
     });
     if(minimoFallido)return {...base,promedio,razon:'minimo_categoria',minimoFallido};
     const elegible=promedio!==null&&cumple(promedio);
@@ -233,13 +238,13 @@ function gh_crearCalculoRamo(deps){
     const notaExamen=examen?avgPond(examen.notas):null;
     if(notaExamen===null)return {aviso:false,regla};
     if(regla.requiereTodas===true&&!ramoCompletamenteEvaluado(ramo))return {aviso:false,regla};
-    const final=gh_notaOficial(promedioCalculadoRamo(ramo,undefined,undefined,true),reglasNota());
+    const final=gh_notaOficial(promedioCalculadoRamo(ramo,undefined,undefined,true),reglasNota(ramo));
     if(final===null)return {aviso:false,regla};
     const promedioPonderado=Number.isFinite(regla.promedioPonderadoMin)
       ?calculoRamoConCompuertas(ramo).res.raw:null;
     const aviso=(!Number.isFinite(regla.finalMin)||final>=regla.finalMin)
       &&(!Number.isFinite(regla.finalMax)||final<=regla.finalMax)
-      &&(!Number.isFinite(regla.examenMenorQue)||gh_notaOficial(notaExamen,reglasNota())<regla.examenMenorQue)
+      &&(!Number.isFinite(regla.examenMenorQue)||gh_notaOficial(notaExamen,reglasNota(ramo))<regla.examenMenorQue)
       &&(!Number.isFinite(regla.promedioPonderadoMin)
         ||(promedioPonderado!==null&&promedioPonderado+1e-9>=regla.promedioPonderadoMin));
     return {aviso,final,regla};
@@ -302,7 +307,7 @@ function gh_crearCalculoRamo(deps){
   function compuertasEfectivas(r){
     const guardadas=Array.isArray(r.gates)?r.gates:[];
     if(guardadas.some(g=>g?.origen!=='editor'))return guardadas;
-    const norma=gh_reglasNota(r.origen?.tenant||(typeof deps.tenant==='function'?deps.tenant():null)).examenFinal;
+    const norma=reglasNota(r).examenFinal;
     if(!norma)return guardadas;
     const finales=categoriasVigentes(r).filter(c=>c.peso>0&&norma.nombres.includes(normName(c.nombre)));
     if(finales.length!==1)return guardadas;
@@ -441,7 +446,7 @@ function gh_crearCalculoRamo(deps){
     const promedio=combinarConRamoVinculado(r,v,visitados,ramosContexto);
     const modo=gh_modoRedondeoFinal(r);
     if(exacto||!modo||promedio===null)return promedio;
-    const reglas=gh_reglasNotaFinal(r,reglasNota());
+    const reglas=gh_reglasNotaFinal(r,reglasNota(r));
     const minimoVinculo=r.aporta?.min;
     const limitadoPorVinculo=Number.isFinite(minimoVinculo)&&!gh_cumpleMinimo(promedio,minimoVinculo)&&ramoVinculado(r,ramosContexto);
     return redondearPromedioCalculado(promedio,reglas,limitadoPorVinculo?Math.min(base.tope,promedio):base.tope);
@@ -552,7 +557,7 @@ function gh_crearCalculoRamo(deps){
     const link=r&&r.aporta;
     if(!link||!link.ramo||!link.peso)return null;
     if(notaRegistradaRamo(r)!==null||Number.isFinite(r.avgOverride))return null;
-    const min=typeof link.min==='number'?link.min:reglasNota().passing_grade;
+    const min=typeof link.min==='number'?link.min:reglasNota(r).passing_grade;
     const base=calculoRamoConCompuertas(r);
     const recuperativo=estadoRecuperativo(r,base);
     const otro=ramoVinculado(r,ramosContexto);
@@ -641,7 +646,7 @@ function gh_crearCalculoRamo(deps){
       const copia={...ramo,categorias:ramo.categorias.map(c=>pendientes.includes(c)?{...c,notas:[{id:'__gh_eximir_'+c.id,valor,peso:1}]}:c)};
       return estadoEximicion(copia)?.elegible===true;
     };
-    const escala=reglasNota().grade_scale;
+    const escala=reglasNota(ramo).grade_scale;
     if(!alcanza(escala.max))return escala.max+1;
     if(alcanza(escala.min))return escala.min;
     let bajo=escala.min,alto=escala.max;for(let i=0;i<48;i++){const medio=(bajo+alto)/2;if(alcanza(medio))alto=medio;else bajo=medio;}
@@ -659,8 +664,8 @@ function gh_crearCalculoRamo(deps){
   }
   function notaNecesariaSinLimpiar(ramo,meta,opciones){
     if(notaRegistradaRamo(ramo)!==null)return null;
-    const objetivo=Number.isFinite(meta)?meta:reglasNota().passing_grade;
-    const reglasFinal=gh_reglasNotaFinal(ramo,reglasNota());
+    const objetivo=Number.isFinite(meta)?meta:reglasNota(ramo).passing_grade;
+    const reglasFinal=gh_reglasNotaFinal(ramo,reglasNota(ramo));
     if(definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima'&&ramoCompletamenteEvaluado(ramo))return null;
     const baseInicial=calculoRamoConCompuertas(ramo);
     if(baseInicial.ausencias&&baseInicial.ausencias.bloqueadas&&baseInicial.ausencias.bloqueadas.length)return null;
@@ -837,7 +842,7 @@ function gh_crearCalculoRamo(deps){
     // diciendo cuál está incumplida hoy.
     return conCompuertas(resolver(estructura,objetivo));
   }
-  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota()),notaRegistradaRamo,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria};
+  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={gh_crearCalculoRamo,gh_reglasNota,gh_notaOficial,gh_cumpleCompuerta,gh_bonusActivos,gh_notaDesdePuntaje,gh_tablaPuntaje};
