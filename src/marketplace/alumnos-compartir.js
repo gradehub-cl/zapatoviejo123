@@ -406,3 +406,40 @@ async function pintarCompartidosProfesor(){
     },{label:'Dejar de compartir',focusCancel:true});
   }));
 }
+
+// ─── NOTAS PRIVADAS DEL PROFESOR (Plan Alumnos fase 2, 2026-12-13) ──────────
+// Un texto por alumno que solo ve el profesor (profesor_notas_privadas.sql). Se
+// guarda solo, unos segundos después de dejar de escribir, y al salir del campo.
+function notaPrivadaAlumnoHTML(al,nota){
+  const nombre=esc(al?.nombre_visible||'tu alumno');
+  return `<section class="pe-nota-privada" aria-labelledby="pe-nota-titulo">
+    <h3 id="pe-nota-titulo">Tus notas sobre ${nombre}</h3>
+    <textarea id="pe-nota-texto" maxlength="2000" rows="4" placeholder="Qué vieron en la última clase, qué reforzar, qué traer la próxima vez." aria-describedby="pe-nota-ayuda">${esc(nota?.texto||'')}</textarea>
+    <p id="pe-nota-ayuda" class="pe-nota-ayuda"><span>Solo tú las ves. Se borran si deja de compartir contigo.</span> <span class="pe-nota-estado" data-nota-estado aria-live="polite">${nota?.updated_at?'Guardado':''}</span></p>
+  </section>`;
+}
+function enlazarNotaPrivadaAlumno(caja,al,notas,rpc,vigente){
+  const campo=caja?.querySelector?.('#pe-nota-texto'),estado=caja?.querySelector?.('[data-nota-estado]');
+  if(!campo||!al)return;
+  let espera=null,guardado=(notas.get(al.id)?.texto)||'',enCurso=null;
+  const guardar=async()=>{
+    clearTimeout(espera);espera=null;
+    const texto=campo.value.trim();
+    if(texto===guardado)return;
+    if(enCurso)await enCurso;
+    if(!vigente())return;
+    if(estado)estado.textContent='Guardando…';
+    enCurso=(async()=>{
+      try{
+        const {data,error}=await rpc('guardar_nota_alumno',{p_id:al.id,p_texto:texto});
+        if(error)throw error;
+        guardado=texto;
+        if(texto)notas.set(al.id,{texto,updated_at:data});else notas.delete(al.id);
+        if(vigente()&&estado)estado.textContent=texto?'Guardado':'Nota borrada';
+      }catch(e){if(vigente()&&estado)estado.textContent='No pudimos guardar. Revisa tu conexión.';}
+    })();
+    await enCurso;enCurso=null;
+  };
+  campo.addEventListener('input',()=>{if(estado)estado.textContent='';clearTimeout(espera);espera=setTimeout(guardar,1500);});
+  campo.addEventListener('blur',guardar);
+}

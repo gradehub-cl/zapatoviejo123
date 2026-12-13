@@ -90,6 +90,17 @@ function contexto({search='',sesion=false}={}){
   chk('a quien ya comparte con ese profesor no se le vuelve a ofrecer',(await tras.run(`ofrecerCompartirTrasContacto('anuncio-2','MAT1620')`))===false&&tras.run('__abiertas')===1);
   tras.run(`__yaComparte=false;S.tipoCuenta='profesor';`);
   chk('una cuenta de profesor no recibe la oferta',(await tras.run(`ofrecerCompartirTrasContacto('anuncio-3','MAT1620')`))===false);
+  const np=contexto({sesion:true});
+  np.run(`globalThis.__h={};globalThis.__campo={value:'',addEventListener(t,f){__h[t]=f}};globalThis.__estado={textContent:''};
+    globalThis.__caja={querySelector:s=>s==='#pe-nota-texto'?__campo:__estado};globalThis.__guardadas=[];
+    globalThis.__notas=new Map();
+    enlazarNotaPrivadaAlumno(__caja,{id:'c1'},__notas,async(n,a)=>{__guardadas.push([n,a]);return {data:'2026-12-13T10:00:00Z',error:null};},()=>true);
+    __campo.value='  Repasar derivadas ';`);
+  await np.run('__h.blur()');
+  chk('la nota privada se guarda al salir del campo, recortada',
+    np.run('__guardadas.length')===1&&np.run('__guardadas[0][1].p_texto')==='Repasar derivadas'&&np.run('__estado.textContent')==='Guardado'&&np.run("__notas.get('c1').texto")==='Repasar derivadas');
+  await np.run('__h.blur()');
+  chk('sin cambios no se vuelve a guardar',np.run('__guardadas.length')===1);
   const c=contexto({search:'?profe=<script>'});
   chk('un código inválido no se guarda',!c.almacen.has('gradehub_profe_pendiente'));
   chk('sin sesión no se ofrece compartir todavía',(await b.run('revisarInvitacionProfesor()'))===false&&b.almacen.get('gradehub_profe_pendiente')==='AB3CDEFG');

@@ -50,4 +50,8 @@ ctx.__gen=()=>({addData(){},make(){},getModuleCount:()=>21,isDark:(f,c)=>f===0&&
 const svg=run('svgQR("https://gradehub.cl/?profe=AB3CDEFG",__gen)');
 assert.match(svg,/viewBox="0 0 29 29"/);assert.match(svg,/fill="#fff"/);
 assert.equal((svg.match(/h1v1h-1z/g)||[]).length,2);assert.match(svg,/M4 4h1v1h-1zM5 4h1v1h-1z/);
+// Notas privadas: escapadas, con aviso de privacidad, y se guardan solas.
+const notaHTML=run(`notaPrivadaAlumnoHTML({nombre_visible:'Ana <b>'},{texto:'<script>x</script>',updated_at:'2026-12-13'})`);
+assert.match(notaHTML,/Tus notas sobre Ana &lt;b&gt;/);assert.match(notaHTML,/&lt;script&gt;x&lt;\/script&gt;/);
+assert.match(notaHTML,/Solo tú las ves\. Se borran si deja de compartir contigo\./);assert.match(notaHTML,/maxlength="2000"/);
 console.log('PASS invitar alumnos: mensaje con nombre y ramo, selector, QR, WhatsApp, consentimiento, progreso, estados y escape');
