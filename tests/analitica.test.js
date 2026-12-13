@@ -67,8 +67,9 @@ if (!/typeof\s+gtag\s*===\s*'function'/.test(app)) {
 }
 
 // El script tiene que estar en el HTML, o track() no hace nada
-const idGA = (html.match(/gtag\/js\?id=(G-[A-Z0-9]+)/) || [])[1];
-if (!/googletagmanager\.com\/gtag\/js/.test(html)) {
+// gtag.js llega por nuestro dominio (functions/ga): el id vive en la función.
+const idGA = (require('fs').readFileSync(__dirname + '/../functions/ga/[[ruta]].js', 'utf8').match(/const ID_GA='(G-[A-Z0-9]+)'/) || [])[1];
+if (!/\/ga\/gtag\.js/.test(html)) {
   mal('index.html no carga el script de Google Analytics');
 } else if (html.includes('REEMPLAZAR_GA_ID')) {
   mal('el ID de GA sigue siendo el placeholder — pon el real antes de mergear');
