@@ -17,7 +17,7 @@ for(const [f,csp] of [['_headers',leer('_headers').split('\n').find(l=>/Content-
   chk(f+' sin googletagmanager ni google-analytics',!/googletagmanager|google-analytics/.test(csp||'x'));
 }
 console.log('=== Las páginas cargan gtag desde /ga ===');
-for(const f of ['index.html','calculadora.html','profes.html']){
+for(const f of ['index.html','calculadora.html','profes.html','centros.html']){
   const h=leer(f);
   chk(f+' no pide nada a googletagmanager',!/googletagmanager\.com/.test(h));
   chk(f+' manda los hits a /ga',/server_container_url:[^}]*'\/ga'/.test(h));
