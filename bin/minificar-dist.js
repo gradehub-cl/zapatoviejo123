@@ -3,12 +3,16 @@
 // El repo sigue con el código legible: esto corre en el deploy, después de
 // armar dist/ y antes de subirlo a Cloudflare Pages.
 //
-// Solo quita espacios y comentarios (~30 % menos en brotli, dic-2026). NO
-// renombra nada: los bundles son scripts clásicos que se ven entre sí por el
-// ámbito global y los onclick del HTML llaman funciones por su nombre. Para
-// estar seguros, se comprueba que cada bundle minificado declare exactamente
-// los mismos nombres de nivel superior que el original y que compile. Si algo
-// no calza, el deploy se detiene sin publicar.
+// Quita espacios y comentarios (~30 % menos en brotli, dic-2026). Los nombres
+// de nivel superior NO cambian: los bundles son scripts clásicos que se ven
+// entre sí por el ámbito global y los onclick del HTML llaman funciones por su
+// nombre. esbuild sí hace cambios menores que no alteran el significado: une
+// strings literales contiguos, escribe `void 0` y renombra variables LOCALES
+// que tapan a otra de afuera (`uid` → `uid2`), respetando el ámbito. Se
+// comprueba que cada bundle compile, declare los mismos nombres de nivel
+// superior y siga marcándose en GH_CARGADO. Si algo no calza, el deploy se
+// detiene sin publicar. Los errores de producción quedan con líneas del
+// archivo minificado (app.js:1:<columna>).
 //
 // Uso: node bin/minificar-dist.js dist
 const fs = require('node:fs');
@@ -46,6 +50,11 @@ function minificarJs(codigo, nombre) {
   const antes = nombresDeNivelSuperior(codigo), despues = nombresDeNivelSuperior(salida);
   if (antes.join(',') !== despues.join(','))
     throw new Error(nombre + ': los nombres de nivel superior cambiaron al minificar');
+  // (globalThis.GH_CARGADO=globalThis.GH_CARGADO||{})['app.js']=true;
+  const marca = /GH_CARGADO\s*\|\|\s*\{\}\s*\)\s*\[\s*['"]([\w.-]+)['"]\s*\]\s*=\s*true/;
+  if (!marca.test(codigo)) throw new Error(nombre + ': no tiene la marca GH_CARGADO');
+  if ((salida.match(marca) || [])[1] !== codigo.match(marca)[1])
+    throw new Error(nombre + ': se perdió la marca GH_CARGADO');
   return salida;
 }
 

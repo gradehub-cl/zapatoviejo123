@@ -25,15 +25,15 @@ for(const f of lista){
 // Los siete minificados, uno tras otro en el mismo ámbito, se cargan sin error
 // y dejan las funciones que llama el HTML.
 const ctx=vm.createContext({console:{log(){},warn(){},error(){},info(){}}});
-const comoGlobal=(f)=>minificarJs(fs.readFileSync(path.join(raiz,f),'utf8'),f);
-const cargados=['data.js','engine.js'].map(comoGlobal).join('\n');
-vm.runInContext(cargados,ctx);
+const minificado=f=>minificarJs(fs.readFileSync(path.join(raiz,f),'utf8'),f);
+for(const f of lista.filter(f=>f.endsWith('.js'))){
+  new vm.Script(minificado(f),{filename:f}); // compila
+}
+vm.runInContext(['data.js','engine.js'].map(minificado).join('\n'),ctx);
 assert.equal(typeof vm.runInContext('calculateFinalGrade',ctx),'function','el motor minificado funciona');
 
-// Un minificador que renombrara se detecta.
-assert.throws(()=>{
-  const antes=nombresDeNivelSuperior('function guardar(){}const x=1;');
-  const despues=nombresDeNivelSuperior('function a(){}const x=1;');
-  if(antes.join()!==despues.join())throw new Error('cambió');
-});
-console.log('OK: minificar dist conserva nombres, compila y pesa menos');
+// Las guardas del script detectan un bundle roto.
+assert.throws(()=>minificarJs('function guardar(){} (globalThis.GH_CARGADO=globalThis.GH_CARGADO||{})["x.js"]=true; const = ;','x.js'),'un bundle que no compila no se publica');
+assert.notDeepEqual(nombresDeNivelSuperior('function guardar(){}'),nombresDeNivelSuperior('function a(){}'),'la comparación de nombres distingue un renombre');
+assert.throws(()=>minificarJs('function guardar(){}','x.js'),'un bundle sin marca GH_CARGADO no se publica');
+console.log('OK: minificar dist conserva nombres y marca, compila y pesa menos');
