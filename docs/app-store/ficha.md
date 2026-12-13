@@ -34,10 +34,10 @@ Alternativas: `Cuánto necesito para aprobar` (28) · `Notas y promedio de la U`
 ```
 GradeHub es la app para llevar tus notas de la universidad sin planillas. Anotas lo que te sacaste y la app te dice cómo va cada ramo, tu promedio y cuánto necesitas en lo que queda para aprobar.
 
-TUS RAMOS, CON SU PAUTA
-• Agrega tus ramos y GradeHub les carga la pauta de evaluación cuando la tiene: ponderaciones, controles, solemnes, exámenes y reglas de aprobación.
-• Pautas y mallas para cursos de la UC, la FEN de la Universidad de Chile, la UAI, la Universidad de los Andes y la UDD. Si tu ramo no está, lo armas a mano en un minuto.
-• La fuente de verdad siempre es el programa oficial del curso: puedes revisar y corregir la pauta cuando quieras.
+TUS RAMOS, CON SU PROGRAMA
+• Agrega tus ramos y GradeHub les carga el programa oficial cuando lo tiene: ponderaciones, controles, solemnes, exámenes y reglas de aprobación.
+• Programas y mallas para cursos de la UC, la FEN de la Universidad de Chile, la UAI, la Universidad de los Andes y la UDD. Si tu ramo no está, lo armas a mano en un minuto.
+• La fuente de verdad siempre es el programa oficial del curso: puedes revisar y ajustar tus ponderaciones cuando quieras.
 
 PROMEDIO Y "CUÁNTO NECESITO"
 • Promedio ponderado de cada ramo y del semestre, calculado al instante.
@@ -69,7 +69,7 @@ GradeHub es gratis. Puede mostrar clases particulares de tus ramos, siempre marc
 GradeHub es un proyecto independiente, sin relación con ninguna universidad.
 ```
 
-(≈2.240 caracteres; holgura de sobra.)
+(≈2.380 caracteres; holgura de sobra.)
 
 ## Palabras clave (≤100, separadas por coma, sin espacios)
 
@@ -138,7 +138,7 @@ Not affiliated with any university.
 Referencia en español:
 
 ```
-GradeHub ayuda a estudiantes universitarios de Chile a llevar sus notas: cada ramo sigue su pauta oficial y la app muestra el promedio del ramo, el del semestre y la nota que se necesita en lo que queda para aprobar.
+GradeHub ayuda a estudiantes universitarios de Chile a llevar sus notas: cada ramo sigue su programa oficial y la app muestra el promedio del ramo, el del semestre y la nota que se necesita en lo que queda para aprobar.
 
 Cuenta demo: [CUENTA DEMO] (correo y contraseña, solo datos ficticios). Tiene ramos con notas y evaluaciones próximas para ver la Agenda, Estadísticas y los widgets con contenido.
 
@@ -187,7 +187,7 @@ En español, de referencia:
 ```
 Anuncios: la app muestra anuncios de clases particulares, siempre marcados «Publicidad · Clase particular». En esta versión aparecen solo en la pestaña «Apoyo», un catálogo que la persona abre y busca; es el mismo para todos los estudiantes de esa universidad. Las notas no se usan para elegir anuncios y no se recomiendan clases en Inicio. Los anuncios los gestiona GradeHub directamente con los profesores; la app no tiene compras ni enlaces de pago. El contacto con el profesor se abre fuera de la app (WhatsApp, Instagram o un enlace web), y el precio que se ve es lo que el profesor le cobra al estudiante por una clase presencial o individual.
 
-Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF para que el equipo revise la pauta. El archivo queda guardado en privado, lo revisa el equipo y no se muestra a otras personas. No contiene las notas del estudiante.
+Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF para que el equipo revise sus ponderaciones. El archivo queda guardado en privado, lo revisa el equipo y no se muestra a otras personas. No contiene las notas del estudiante.
 
 Centro de control (iOS 18 o posterior): el control «Calculadora de notas» abre la calculadora dentro de la app.
 

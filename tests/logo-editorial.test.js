@@ -49,15 +49,15 @@ check('el fondo de la marca respeta el tema de la app, no solo el sistema',()=>{
 });
 check('la tarjeta usa el SVG y una URL nueva para las previews cacheadas',()=>{
   assert.match(og,/src="\.\.\/icon\.svg"/);
-  assert.equal((html.match(/content="https:\/\/gradehub\.cl\/og-v3\.png"/g)||[]).length,3);
-  assert.match(deploy,/icon\.svg icon-192\.png icon-512\.png og-v3\.png/);
+  assert.equal((html.match(/content="https:\/\/gradehub\.cl\/og-v4\.png"/g)||[]).length,3);
+  assert.match(deploy,/icon\.svg icon-192\.png icon-512\.png og-v4\.png/);
 });
 check('las salidas PNG existen en sus dimensiones y el social pesa menos de 200 KB',()=>{
-  for(const [file,w,h] of [['icon-192.png',192,192],['icon-512.png',512,512],['og-v3.png',1200,630]]){
+  for(const [file,w,h] of [['icon-192.png',192,192],['icon-512.png',512,512],['og-v4.png',1200,630]]){
     const png=fs.readFileSync(path.join(root,file));
     assert.equal(png.subarray(1,4).toString(),'PNG');
     assert.equal(png.readUInt32BE(16),w);assert.equal(png.readUInt32BE(20),h);
-    if(file==='og-v3.png')assert(png.length<200000);
+    if(file==='og-v4.png')assert(png.length<200000);
   }
 });
 process.exitCode=failed?1:0;

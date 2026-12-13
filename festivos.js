@@ -28,8 +28,9 @@ let paletaTemaFestivo=()=>null;
     r.setProperty('--accent',p.accent);
     r.setProperty('--secondary',p.secondary);
     SURFACE_KEYS.forEach(k=>r.setProperty('--'+k,p[k]));
-    const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.setAttribute('content',p.bg);
+    const sel='meta[name="theme-color"]';
+    const metas=typeof document.querySelectorAll==='function'?document.querySelectorAll(sel):[document.querySelector(sel)];
+    metas.forEach(m=>{if(m)m.setAttribute('content',p.bg);});
   };
   const FRASES=[
     'Las notas salen de la tumba',

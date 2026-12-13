@@ -126,7 +126,9 @@ async function limpiarCacheYRecargar(){
 // La landing (index.html) tapa el login para quien llega por primera vez. Con
 // sesión o al recuperar la clave manda la app; en un entorno sin documento real
 // (tests) no hay nada que quitar.
-function quitarLanding(){try{document.documentElement.classList.remove('landing');}catch(e){}}
+function quitarLanding(){try{document.documentElement.classList.remove('landing');}catch(e){}
+  // La barra del navegador seguía con el color fijo de la landing: se repinta con el tema.
+  try{if(typeof applyTheme==='function')applyTheme();}catch(e){}}
 async function boot(){
   let recargando=false;
   try{
