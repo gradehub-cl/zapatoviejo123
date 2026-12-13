@@ -107,6 +107,29 @@ del PR al lado. La lista es lo primero que lee el siguiente. Pasó el
 2026-10-13: el PR 1 de #697 llevaba un día mergeado (#698), la lista seguía sin
 marcar, y a un agente le pidieron hacerlo de nuevo.
 
+### Plazos para bugs
+
+Adoptado el 2026-12-13 (informe web, mejora 26; Lucas aprobó las mejoras
+grandes). La idea es la de Linear: los bugs no se acumulan en una lista, se
+arreglan con plazo o se cierran diciendo por qué.
+
+- **Grave, 48 horas.** Pierde o mezcla datos, calcula mal una nota o una nota
+  necesaria, no deja entrar, anotar o sincronizar, o es de seguridad. Se toma
+  el mismo día. Si en 48 horas no hay arreglo publicado, se revierte el cambio
+  que lo causó y se arregla con calma después.
+- **El resto, 7 días.** Algo se ve mal, un texto, un caso raro que tiene
+  salida. Si no se va a arreglar en 7 días, se cierra explicando por qué, o
+  pasa a ser una decisión de producto para Lucas. No queda abierto «para
+  algún día».
+- **Una regresión va antes que todo.** Lo que funcionaba y se rompió se
+  arregla o se revierte antes de seguir con cualquier cosa nueva (regla de
+  Figma).
+- **Dónde se miran.** `user_feedback` abiertos, `errores_app` de la última
+  semana y los issues con `bug`. El informe diario los cuenta; quien abre el
+  día revisa que nada pase su plazo.
+- **Cada arreglo lleva su test** que falla antes y pasa después, y si vino de
+  un comentario, el aviso de la sección siguiente.
+
 ### Comentarios de usuarios: del arreglo al aviso
 
 Quien escribe desde la app («Enviar comentario») queda en `public.user_feedback`.
