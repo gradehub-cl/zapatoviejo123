@@ -10,6 +10,11 @@ Allow: /
 # cada deploy: indexarlo solo genera ruido.
 Disallow: /sw.js
 
+# /api/ no existe para la app: es una trampa para bots que ignoran este archivo
+# (functions/api/[[ruta]].js, supabase/trampas.sql). No quitar, ni en el grupo
+# de IA: un bot que respeta robots.txt nunca debe caer en ella.
+Disallow: /api/
+
 # Bots y agentes de IA: pueden leer todas las páginas para entender y resumir
 # qué es GradeHub, pero no los archivos con el catálogo de programas,
 # ponderaciones y mallas (términos, «De quién es GradeHub»). La página no
@@ -36,5 +41,6 @@ Allow: /
 Disallow: /data.js
 Disallow: /cursos-uc.js
 Disallow: /mallas-
+Disallow: /api/
 
 Sitemap: https://gradehub.cl/sitemap.xml
