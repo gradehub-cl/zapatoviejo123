@@ -385,21 +385,18 @@
 
   <!-- Cuentas claras: montos en pesos, a mano. Al cambiarlos, actualizar
        también el --lp-pct de «Entrado» (ingresos ÷ gastos). -->
-  <section class="lp-band lp-zd lp-sube lp-envivo" id="lp-s-vivo" hidden>
-   <div>
-    <h2>GradeHub, ahora mismo</h2>
-    <p class="lp-lead">Lo que se está anotando y cerrando ahora, sin nombres de personas. Solo ramos con 30 estudiantes o más en GradeHub.</p>
-    <ul class="lp-muro" id="lp-muro" aria-live="off"></ul>
-   </div>
-   <div class="lp-hist lp-glass">
-    <div class="lp-hcifras"><div><small>La nota más común</small><b id="lp-comun">—</b></div><div><small>Notas que aprueban</small><b id="lp-aprueban">—</b></div></div>
-    <div class="lp-barras" id="lp-barras" role="img" aria-label="Gráfico de todas las notas anotadas en GradeHub, de 1,0 a 7,0"></div>
-    <div class="lp-eje" aria-hidden="true"><span>1,0</span><span>4,0</span><span>7,0</span></div>
-    <p class="lp-nota">Todas las notas anotadas en GradeHub, de 1,0 a 7,0.</p>
-    <div class="lp-pulso">
-     <div class="lp-pcab"><span class="lp-pvivo">En vivo</span><b id="lp-phora">—</b><small>notas anotadas en la última hora</small></div>
-     <div class="lp-plinea" id="lp-plinea" role="img" aria-label="Cuándo se anotaron las notas de la última hora"></div>
-     <div class="lp-eje" aria-hidden="true"><span>hace 60 min</span><span>hace 30 min</span><span>ahora</span></div>
+<!-- B · Notificaciones -->
+  <section class="lp-band lp-sube" id="lp-s-resenas">
+   <div class="lp-rnotif">
+    <div>
+     <h2>Lo que dicen en el App Store</h2>
+     <p class="lp-lead">Reseñas reales, tal cual las escribieron.</p>
+     <div class="lp-rgrande"><b id="lp-rnum">5,0</b><span class="lp-estrellas" data-n="5"></span></div>
+     <p class="lp-nota" id="lp-rcount">11 calificaciones en el App Store de Chile</p>
+    </div>
+    <div class="lp-tel" aria-label="Reseñas del App Store llegando como notificaciones">
+     <div class="lp-tel-fecha" id="lp-tel-fecha"></div><div class="lp-tel-hora" id="lp-tel-hora"></div>
+     <div class="lp-pila" id="lp-pila" aria-live="off"></div>
     </div>
    </div>
   </section>
@@ -427,8 +424,10 @@
    </div>
   </section>
 
-  <section class="lp-band lp-sube">
+  <section class="lp-band lp-sube lp-rcierre">
+   <div class="lp-cintas" id="lp-cintas" aria-hidden="true"></div>
    <div class="lp-cierre lp-glass">
+    <p class="lp-rnota lp-glass" data-rnota></p>
     <h2>Tu semestre, más claro.</h2>
     <p class="lp-lead" style="margin-bottom:18px">Por y para estudiantes.</p>
     <button class="lp-btn lp-btn-xl" type="button" data-lp-entrar>Entrar gratis</button>
@@ -664,117 +663,35 @@ if(q){
   lp.querySelectorAll('[data-lp-q]').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.lpQ;buscar();if(hallados[0])mostrar(hallados[0]);}));
 }
 
-/* En vivo: el muro y el gráfico salen de landing_en_vivo(), solo agregados.
-   Si la RPC no existe o no trae nada, la sección no aparece. */
-async function enVivo(){
-  const cli=typeof supabaseClient!=='undefined'?supabaseClient:null;if(!cli)return;
-  let d=null;
-  try{const r=await cli.rpc('landing_en_vivo');if(!r.error)d=r.data;}catch(e){}
-  const hist=d&&d.hist&&typeof d.hist==='object'?d.hist:null;
-  const total=hist?Object.values(hist).reduce((a,b)=>a+(+b||0),0):0;
-  if(total<500)return;
-  const sec=document.getElementById('lp-s-vivo');sec.hidden=false;
-  document.getElementById('lp-comun').textContent=d.comun?coma(+d.comun):'—';
-  document.getElementById('lp-aprueban').textContent=d.aprueban!=null?d.aprueban+'%':'—';
-  const vals=[];for(let i=10;i<=70;i++)vals.push(+(hist[(i/10).toFixed(1)]||0));
-  const max=Math.max(...vals)||1;
-  document.getElementById('lp-barras').innerHTML=vals.map((v,i)=>{const n=1+i/10,cl=n<4?'lp-rojo':n<4.5?'lp-medio':'lp-verde';
-    return '<i class="'+cl+'" style="--i:'+i+';--h:'+(v/max*100).toFixed(1)+'%"></i>';}).join('');
-  /* Nombres: lo que llega es la sigla (UC, FEN) o el nombre normalizado del
-     ramo (UAI, UAndes, UDD…); se muestra el nombre que trae data.js. */
-  const nombres={},porNombre={};catalogo().forEach(c=>{if(c.s&&!nombres[c.s])nombres[c.s]=c.n;const k=c.u+'|'+sinTilde(c.n).toUpperCase();if(!porNombre[k])porNombre[k]=c.n;});
-  const corto=n=>n.length<=34?n:n.slice(0,33).replace(/\s+\S*$/,'')+'…';
-  /* Siglas de la FEN (y las de la UC que no traen programa) salen de los créditos de data.js. */
-  const CRED={uc:typeof CREDITOS_UC!=='undefined'?CREDITOS_UC:null,fen:typeof CREDITOS_FEN!=='undefined'?CREDITOS_FEN:null};
-  for(const u in CRED)if(CRED[u])for(const n in CRED[u]){const x=CRED[u][n];if(Array.isArray(x)&&typeof x[1]==='string'){const k=u+'|'+x[1].toUpperCase();if(!porNombre[k])porNombre[k]=n;}}
-  const ramo=m=>{const s=m.sigla;if(porNombre[m.u+'|'+s])return corto(porNombre[m.u+'|'+s]);if(nombres[s])return corto(nombres[s]);
-    if(/^[A-Z]{2,6}\d{2,4}[A-Z]?$/.test(s))return s;
-    const chica=new Set(['a','al','de','del','el','en','la','las','los','y','e','o','para','por','con']);
-    return corto(s.toLowerCase().split(/\s+/).map((w,i)=>/^(i{1,3}|iv|vi{0,3})$/.test(w)?w.toUpperCase():i&&chica.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' '));};
-  const TEN=typeof TENANTS!=='undefined'?TENANTS:(window.__LP_US||{});
-  const enU=u=>{const t=TEN[u]||{};return t.conArticulo||t.art||('la '+(t.short||t.s||String(u||'').toUpperCase()));};
-  const muro=document.getElementById('lp-muro'),linea=document.getElementById('lp-plinea'),phora=document.getElementById('lp-phora');
-  const vistos={},cola=[],hechos=[],previo={};let corriendo=false;
-  const tiempo=x=>Math.min(Date.now(),Date.parse(x)||Date.now());
-  /* Cada ramo de la foto puede traer tres cosas reales: notas anotadas en la
-     última hora, quienes lo pasaron y quienes se lo echaron por pocas décimas. */
-  const limpiar=x=>{const out=[];(Array.isArray(x)?x:[]).forEach(m=>{
-      if(!m||typeof m.sigla!=='string'||!/^[A-Z0-9 .,()-]{3,80}$/.test(m.sigla))return;
-      const base={sigla:m.sigla,u:m.u||'uc',r:ramo(m),p:+m.promedio_curso};
-      if(m.recientes>0)out.push({...base,k:'nota',n:+m.recientes,t:tiempo(m.ultimo)});
-      if(m.pasaron>0)out.push({...base,k:'paso',n:+m.pasaron,t:tiempo(m.ultimo_cierre)});
-      const dec={};(Array.isArray(m.por_decimas)?m.por_decimas:[]).forEach(d=>{if(d>=1&&d<=5)dec[d]=(dec[d]||0)+1;});
-      Object.keys(dec).forEach(d=>out.push({...base,k:'echo',d:+d,n:dec[d],t:tiempo(m.ultimo_cierre)}));});
-    /* Una entrada por persona («Alguien en la UC pasó X»), nunca «N estudiantes»:
-       de cada grupo salen solo los que no estaban en la foto anterior (o uno si
-       el grupo es el mismo pero con un evento más nuevo), hasta 4 por grupo. */
-    const sueltos=[];out.forEach(e=>{const id=e.k+'|'+e.u+'|'+e.sigla+'|'+(e.d||''),antes=previo[id];
-      let n=antes?(e.t>antes.t?Math.max(1,e.n-antes.n):0):e.n;previo[id]={n:e.n,t:Math.max(e.t,antes?antes.t:0)};
-      const total=n;n=Math.min(4,n);for(let i=0;i<n;i++)sueltos.push({...e,n:1,pn:i?0:total,id:id+'#'+e.t+'.'+i,t:e.t-i*45e3});});
-    return sueltos.sort((a,b)=>a.t-b.t);};
-  const hace=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'ahora':m<2?'hace 1 min':m<60?'hace '+m+' min':m<120?'hace 1 hora':'hace '+Math.floor(m/60)+' horas';};
-  const texto=e=>{const U=enU(e.u),R=e.r,p=e.p;
-    if(e.k==='paso')return ['✓','Alguien en '+U+' pasó '+R,'lp-verde',''];
-    if(e.k==='echo')return ['−'+coma(e.d/10),'Alguien en '+U+' se echó '+R+' por '+e.d+(e.d>1?' décimas':' décima'),'lp-rojo',''];
-    return [coma(p),'Alguien en '+U+' anotó una nota en '+R,p<4?'lp-rojo':p<4.5?'lp-medio':'lp-verde',' · promedio del curso '+coma(p)];};
-  /* Reloj: los «hace X min», la línea de la última hora y su total se
-     recalculan cada 15 s, así el muro envejece como un feed de verdad. */
-  const reloj=()=>{const ahora=Date.now();
-    muro.querySelectorAll('span[data-t]').forEach(s=>{s.textContent=hace(+s.dataset.t);});
-    muro.querySelectorAll('li.lp-recien').forEach(li=>{if(ahora-+li.dataset.t>3*6e4)li.classList.remove('lp-recien');});
-    let n=0;linea.querySelectorAll('i').forEach(p=>{const m=(ahora-+p.dataset.t)/6e4;
-      if(m>60){p.remove();return;}p.style.setProperty('--x',(1-m/60).toFixed(4));n+=+p.dataset.n;});
-    phora.textContent=n?n.toLocaleString('es-CL'):'—';};
-  /* Pulso de la última hora: cada nota real en su hora real. */
-  const pulso=e=>{if(e.k!=='nota'||!e.pn||(Date.now()-e.t)/6e4>60)return;const [,,cl]=texto(e),p=document.createElement('i');p.className=cl;p.dataset.t=e.t;p.dataset.n=e.pn;
-    p.style.setProperty('--r',Math.min(1,.45+e.pn*.1).toFixed(2));linea.appendChild(p);};
-  /* Al muro entra con la hora en que aparece: son eventos reales de la última
-     foto (cada 10 min), repartidos en el tiempo como los contadores, para que
-     se vea pasar. Lo que ya se mostró no se repite. */
-  const poner=(e,cuando)=>{vistos[e.id]=e.t;hechos.push(e);const t=cuando||Date.now();
-    const [ic,tx,cl,ex]=texto(e),li=document.createElement('li');
-    li.className='lp-glass lp-entra'+(Date.now()-t<3*6e4?' lp-recien':'');li.dataset.t=t;li.dataset.id=e.id;
-    li.innerHTML='<i class="'+cl+'">'+escH(ic)+'</i><div>'+escH(tx)+'<small><span data-t="'+t+'">'+hace(t)+'</span>'+escH(ex)+'</small></div>';
-    const vacio=muro.querySelector('.lp-vacio');if(vacio)vacio.remove();
-    const igual=muro.querySelector('li[data-id="'+CSS.escape(e.id)+'"]');if(igual)igual.remove();
-    muro.insertBefore(li,muro.firstChild);while(muro.children.length>5)muro.lastChild.remove();
-    reloj();};
-  /* Intercala universidades y tipos: el siguiente es el más antiguo que no
-     repite la U ni el tipo del último que salió, si hay alguno. */
-  let ultimo=null;
-  const recientesR=[];
-  const siguiente=()=>{if(!cola.length)return null;
-    /* Primero, uno de un ramo que no salió en las últimas 3 entradas. */
-    let i=cola.findIndex(e=>!recientesR.includes(e.u+e.sigla)&&(!ultimo||e.u!==ultimo.u||e.k!==ultimo.k));
-    if(i<0)i=cola.findIndex(e=>!recientesR.includes(e.u+e.sigla));
-    if(i>=0){const e=cola.splice(i,1)[0];recientesR.push(e.u+e.sigla);if(recientesR.length>3)recientesR.shift();return e;}
-    i=cola.findIndex(e=>!ultimo||(e.u!==ultimo.u&&e.k!==ultimo.k));
-    if(i<0)i=cola.findIndex(e=>!ultimo||e.u!==ultimo.u||e.k!==ultimo.k);if(i<0)i=0;return cola.splice(i,1)[0];};
-  /* Lo de una foto se reparte hasta la siguiente: rápido mientras hay harto,
-     más espaciado cuando queda poco. */
-  const pausa=()=>reduce?0:(cola.length>4?4500:13e3)*(.7+Math.random()*.6);
-  const vaciar=()=>{if(!activa||document.hidden){setTimeout(vaciar,4000);return;}
-    const e=siguiente();if(!e){corriendo=false;return;}poner(e);ultimo=e;
-    if(cola.length)setTimeout(vaciar,pausa());else corriendo=false;};
-  const sumar=lista=>{lista.forEach(e=>{if(!(vistos[e.id]>=e.t)&&!cola.some(c=>c.id===e.id&&c.t>=e.t)){const i=cola.findIndex(c=>c.id===e.id);if(i>=0)cola.splice(i,1);cola.push(e);pulso(e);}});
-    cola.sort((a,b)=>a.t-b.t);if(!corriendo&&cola.length){corriendo=true;setTimeout(vaciar,pausa());}};
-  muro.innerHTML='';
-  const ini=limpiar(d.momentos).slice(-12);
-  if(!ini.length)muro.innerHTML='<li class="lp-glass lp-vacio"><div>Ahora está tranquilo.<small>Lo que se anote aparece acá.</small></div></li>';
-  /* Los dos primeros ya están; el resto entra de a uno, como si pasara ahora. */
-  cola.push(...ini);ini.forEach(pulso);
-  /* Las dos primeras ya están, hace un par de minutos; el resto va entrando. */
-  for(let k=0;k<2&&cola.length;k++){const e=siguiente();poner(e,Date.now()-(2-k)*(50e3+Math.random()*40e3));ultimo=e;}
-  if(cola.length){corriendo=true;setTimeout(vaciar,reduce?0:2200);}
-  reloj();
-  setInterval(()=>{if(activa&&!document.hidden)reloj();},15e3);
-  /* Pide la foto nueva cada minuto mientras la sección está a la vista;
-     lo que llegó desde la última vez entra al muro de a uno. */
-  let aLaVista=false;new IntersectionObserver(es=>{aLaVista=es[0].isIntersecting;}).observe(sec);
-  setInterval(async()=>{if(!activa||document.hidden||!aLaVista)return;
-    try{const r=await cli.rpc('landing_en_vivo');if(!r.error&&r.data)sumar(limpiar(r.data.momentos));}catch(e){}},6e4);
-}
-if(document.readyState==='complete')enVivo();else window.addEventListener('load',enVivo);
+/* Reseñas reales del App Store (texto tal cual). */
+(()=>{
+/* Reseñas reales del App Store de Chile, leídas de App Store Connect el
+   13-12-2026 (sin la de Lucas, que es del equipo). Al llegar más, agregarlas
+   aquí con su texto tal cual. Google Play todavía no tiene reseñas. */
+const R={"nota": 5.0, "n": 11, "lista": [{"r": 5, "t": "Comentario", "b": "Muy buena aplicación! Me encantó me ayudó mucho este semestre", "n": "j_ortizw", "f": "2026-12-11T09:35:57-08:00"}, {"r": 5, "t": "Gran aplicación", "b": "Funciona muy bien para ver notas, profesores y estadísticas.", "n": "cvender", "f": "2026-12-09T15:20:55-08:00"}, {"r": 5, "t": "👍", "b": "Buena aplicación, mejoren la uai", "n": "Dj_Ruiz", "f": "2026-12-09T17:34:52-08:00"}]};
+const ESTR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const est=n=>'<span class="lp-estrellas" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
+document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerHTML=ESTR.repeat(+e.dataset.n);e.setAttribute('aria-label',e.dataset.n+' de 5 estrellas');});
+const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+const tarjeta=(r,cls)=>'<article class="lp-res '+(cls||'')+'">'+est(r.r)+'<b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p><small>'+esc(r.n)+' · '+fecha(r.f)+'</small></article>';
+const coma=x=>x.toFixed(1).replace('.',',');
+/* A · cinta: se repite la lista hasta llenar dos vueltas */
+const ci=document.getElementById('lp-cintas');
+if(ci){const fila=(l)=>{let x=l.slice();while(x.length<8)x=x.concat(l);return x.concat(x).map(r=>tarjeta(r,'lp-glass')).join('');};
+  const a=R.lista,b=R.lista.slice().reverse();ci.innerHTML='<div class="lp-cinta-r">'+fila(a)+'</div><div class="lp-cinta-r">'+fila(b)+'</div>';}
+document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=est(5)+'<b>'+coma(R.nota)+'</b><span>en el App Store · '+R.n+' calificaciones</span>');
+/* B · notificaciones */
+const pila=document.getElementById('lp-pila');
+if(pila){const h=document.getElementById('lp-tel-hora'),fd=document.getElementById('lp-tel-fecha');
+  const reloj=()=>{const d=new Date();h.textContent=d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});fd.textContent=d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});};reloj();setInterval(reloj,15000);
+  let i=0;const llega=()=>{const r=R.lista[i++%R.lista.length];const n=document.createElement('div');n.className='lp-notif';
+    n.innerHTML='<i>'+ESTR+'</i><header><span>App Store · reseña</span>'+est(r.r)+'</header><b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p>';
+    pila.insertBefore(n,pila.firstChild);while(pila.children.length>3)pila.lastChild.remove();};
+  /* Solo llegan mientras el teléfono se ve y la pestaña está activa. */
+  let ve=false;if('IntersectionObserver' in window){new IntersectionObserver(es=>{ve=es.some(x=>x.isIntersecting);}).observe(pila);}else ve=true;
+  llega();setTimeout(llega,900);setInterval(()=>{if(ve&&!document.hidden)llega();},3800);}
+})();
 
 /* Entrar: la luz del botón de la web (medirLaserAuth), con el color de la landing */
 function armarLaser(btn){
