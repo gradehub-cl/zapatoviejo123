@@ -1,0 +1,47 @@
+// Google Analytics por nuestro dominio (informe web, mejora 21). La CSP ya no
+// abre Google: ante un XSS, una propiedad de GA ajena era una salida para
+// mandar datos afuera. Este test fija el proxy y que la CSP quedó cerrada.
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const raiz=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
+let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+const fn={URL,Headers,Request,Response,fetch:()=>{throw new Error('sin red');}};
+vm.createContext(fn);vm.runInContext(leer('functions/ga/[[ruta]].js').replace(/^export /gm,''),fn);
+const reenviar=vm.runInContext('reenviarGA',fn);
+
+console.log('=== La CSP no abre Google ===');
+for(const [f,csp] of [['_headers',leer('_headers').split('\n').find(l=>/Content-Security-Policy:/.test(l)&&/default-src/.test(l))],['functions/index.js',(leer('functions/index.js').match(/'Content-Security-Policy':"([^"]+)"/)||[])[1]]]){
+  chk(f+' tiene CSP',!!csp);
+  chk(f+' sin googletagmanager ni google-analytics',!/googletagmanager|google-analytics/.test(csp||'x'));
+}
+console.log('=== Las páginas cargan gtag desde /ga ===');
+for(const f of ['index.html','calculadora.html','profes.html']){
+  const h=leer(f);
+  chk(f+' no pide nada a googletagmanager',!/googletagmanager\.com/.test(h));
+  chk(f+' manda los hits a /ga',/server_container_url:[^}]*'\/ga'/.test(h));
+}
+chk('en la app nativa usa la dirección completa',/baseGA = \(window\.Capacitor[^;]*'https:\/\/gradehub\.cl'/.test(leer('index.html')));
+
+(async()=>{
+  console.log('=== El proxy ===');
+  let pedido=null;
+  const pedir=async(url,op)=>{pedido={url,op};return new Response('ok',{status:200,headers:{'set-cookie':'_ga=1'}});};
+  let r=await reenviar(new Request('https://gradehub.cl/ga/gtag.js'),'gtag.js',pedir);
+  chk('gtag.js de nuestro id',pedido.url==='https://www.googletagmanager.com/gtag/js?id=G-TS791S6PDM'&&r.status===200&&/javascript/.test(r.headers.get('content-type')));
+  const req=new Request('https://gradehub.cl/ga/g/collect?v=2&tid=G-TS791S6PDM&en=page_view',{method:'POST',body:'en=x',headers:{
+    'content-type':'text/plain','cookie':'sb=1','cf-connecting-ip':'1.2.3.4','x-forwarded-for':'1.2.3.4','user-agent':'UA'}});
+  r=await reenviar(req,'g/collect',pedir);
+  chk('reenvía a GA con la query',pedido.url==='https://region1.google-analytics.com/g/collect?v=2&tid=G-TS791S6PDM&en=page_view');
+  const h=pedido.op.headers;
+  chk('sin cookies ni IP',!h.get('cookie')&&!h.get('cf-connecting-ip')&&!h.get('x-forwarded-for')&&h.get('user-agent')==='UA');
+  chk('contesta 204 sin cookies',r.status===204&&!r.headers.get('set-cookie'));
+  pedido=null;
+  r=await reenviar(new Request('https://gradehub.cl/ga/g/collect?v=2&tid=G-OTRA123',{method:'POST',body:'x'}),'g/collect',pedir);
+  chk('no sirve para otra propiedad',r.status===400&&pedido===null);
+  r=await reenviar(new Request('https://gradehub.cl/ga/x'),'x',pedir);
+  chk('ninguna otra ruta',r.status===404);
+  r=await reenviar(new Request('https://gradehub.cl/ga/g/collect?tid=G-TS791S6PDM',{method:'POST',body:'x'.repeat(70*1024)}),'g/collect',pedir);
+  chk('cuerpo acotado',r.status===413);
+  r=await reenviar(new Request('https://gradehub.cl/ga/gtag.js',{method:'POST',body:'x'}),'gtag.js',pedir);
+  chk('gtag.js solo GET',r.status===405);
+  console.log(`\nPASS: ${ok}   FAIL: ${fail}`);if(fail)process.exit(1);
+})();

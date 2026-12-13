@@ -20,7 +20,7 @@ export const IMAGEN_AMIGOS='https://gradehub.cl/og-amigos.png';
 // que pasa por acá, se agregan las que falten (tests/og-amigos.test.js revisa
 // que sean idénticas a las de _headers).
 export const CABECERAS_SEGURIDAD={
-  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com https://static.cloudflareinsights.com; connect-src 'self' https://lsulsnswzesyekpsvlql.supabase.co wss://lsulsnswzesyekpsvlql.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' https://lsulsnswzesyekpsvlql.supabase.co; img-src 'self' data: https://lsulsnswzesyekpsvlql.supabase.co https://www.google-analytics.com https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; connect-src 'self' https://lsulsnswzesyekpsvlql.supabase.co wss://lsulsnswzesyekpsvlql.supabase.co https://cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' https://lsulsnswzesyekpsvlql.supabase.co; img-src 'self' data: https://lsulsnswzesyekpsvlql.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'strict-origin-when-cross-origin',
   'Permissions-Policy':'geolocation=(), microphone=(), camera=(), payment=(), usb=()',

@@ -29,13 +29,14 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
 <link rel="icon" href="/icon.svg?v=capas-1" type="image/svg+xml"/>
 <!-- Misma medición sin cookies que la app. Nunca se envían puntajes ni notas. -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-TS791S6PDM"></script>
+<script async src="/ga/gtag.js"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
   gtag('js', new Date());
-  gtag('config', 'G-TS791S6PDM');
+  // Por nuestro dominio (functions/ga): la CSP no abre Google.
+  gtag('config', 'G-TS791S6PDM', { server_container_url: location.origin + '/ga' });
 </script>
 <!-- Una página suelta como preguntas.html: no carga app.js ni pide sesión, para
      que quien llega desde Google tenga su nota antes de saber qué es GradeHub.

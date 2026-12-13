@@ -55,7 +55,7 @@ function authDesde(query,tipo){
 (async()=>{
   const c=calculadora();
   chk('GA usa el mismo ID y consentimiento denegado de la app',
-    html.includes('gtag/js?id=G-TS791S6PDM')&&html.includes("gtag('config', 'G-TS791S6PDM')")&&
+    html.includes('src="/ga/gtag.js"')&&html.includes("gtag('config', 'G-TS791S6PDM'")&&
     html.includes("analytics_storage: 'denied'")&&html.includes("ad_storage: 'denied'"));
   chk('sin resultado válido no hay evento de cálculo',!c.eventos.some(e=>e[1]==='calculadora_calculo'));
   c.ids.puntaje.value='25';c.ids.total.value='50';c.ids.total.listeners.input();

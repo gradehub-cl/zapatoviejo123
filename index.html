@@ -110,12 +110,15 @@
     window.__gaCargado = true;
     var s = document.createElement('script');
     s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-TS791S6PDM';
+    // Desde nuestro dominio (functions/ga): la CSP no abre Google. En la app
+    // la página no vive en gradehub.cl, así que va con la dirección completa.
+    var baseGA = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? 'https://gradehub.cl' : '';
+    s.src = baseGA + '/ga/gtag.js';
     document.head.appendChild(s);
     gtag('js', new Date());
     // Solo analítica propia: sin Google Signals ni señales de anuncios. Así GA no
     // cruza datos con otras apps o sitios y la App Store no lo cuenta como rastreo.
-    gtag('config', 'G-TS791S6PDM', { allow_google_signals: false, allow_ad_personalization_signals: false });
+    gtag('config', 'G-TS791S6PDM', { allow_google_signals: false, allow_ad_personalization_signals: false, server_container_url: (baseGA || location.origin) + '/ga' });
   }
   if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) cargarGoogleAnalytics();
 </script>
