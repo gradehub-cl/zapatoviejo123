@@ -8263,7 +8263,16 @@ html.landing,html.landing body{overflow:hidden}
 @media (min-width:900px) and (hover:hover){#landing .lp-qr{display:flex;gap:14px;align-items:center;margin-top:18px;padding:12px 16px 12px 12px;border-radius:18px;text-align:left;font-size:14px;color:var(--lp-ink2)}}
 #landing .lp-qr-img{width:88px;height:88px;background:#fff;border-radius:10px;padding:7px;fill:#000}
 #landing .lp-pie{padding:30px max(4vw,16px) max(40px,env(safe-area-inset-bottom));font-size:14px;color:var(--lp-ink2);max-width:1180px;margin:0 auto}
-#landing .lp-pie nav{display:flex;flex-wrap:wrap;gap:0 18px}
+/* Pie en una sola línea a todo el ancho (Lucas 13-12): enlaces y «GradeHub SpA»
+   repartidos de borde a borde; si no caben (celular, tablet) la fila se desliza. */
+#landing .lp-pie{display:flex;align-items:center;justify-content:space-between;gap:14px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#landing .lp-pie::-webkit-scrollbar{display:none}
+#landing .lp-pie nav{display:flex;flex:1 0 auto;justify-content:space-between;gap:0 16px}
+#landing .lp-pie>div{flex:none;color:var(--lp-ink3)}
+#landing .lp-pie .lp-redes{display:flex;gap:4px;margin-right:-8px}
+#landing .lp-pie .lp-redes a{justify-content:center;width:44px;height:44px;border-radius:12px;color:var(--lp-ink2)}
+#landing .lp-pie .lp-redes svg{width:20px;height:20px}
+@media (hover:hover){#landing .lp-pie .lp-redes a:hover{color:var(--lp-ink);background:var(--lp-glass2)}}
 #landing .lp-pie a,#landing .lp-pie button{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 #landing .lp-sube{opacity:0;transform:translateY(24px);transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out)}
 #landing .lp-sube.lp-vis{opacity:1;transform:none}
