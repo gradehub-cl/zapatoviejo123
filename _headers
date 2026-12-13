@@ -49,7 +49,7 @@
 #
 # no-cache NO significa "no guardar": el navegador guarda la copia y revalida
 # en cada carga. Si no cambió, el servidor responde 304 sin cuerpo. Se pagan
-# unos milisegundos por carga a cambio de que los cuatro archivos vayan siempre
+# unos milisegundos por carga a cambio de que los bundles vayan siempre
 # sincronizados entre sí. Sin build que ponga hashes en los nombres, es la
 # única forma de garantizarlo.
 /index.html
@@ -59,6 +59,21 @@
 /app.js
   Cache-Control: no-cache
 /styles.css
+  Cache-Control: no-cache
+# Los otros cinco bundles de src/orden.json. Sin esta línea quedaban con las 4
+# horas por defecto de Pages: un engine.js o render-main.js viejo podía
+# combinarse con un app.js nuevo, que es justo la mezcla que este bloque evita.
+# Un bundle nuevo en src/orden.json se agrega acá (lo vigila
+# tests/bundles-no-cache.test.js).
+/engine.js
+  Cache-Control: no-cache
+/app-session.js
+  Cache-Control: no-cache
+/marketplace.js
+  Cache-Control: no-cache
+/render-main.js
+  Cache-Control: no-cache
+/render-agenda.js
   Cache-Control: no-cache
 
 # El service worker aparte: si se cachea, el navegador ni se entera de que hay
