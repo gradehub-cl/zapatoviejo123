@@ -109,6 +109,12 @@ function gh_reglasNota(tenant){
     ...(propia.descarte_redondeo?{descarte_redondeo:propia.descarte_redondeo}:{}),
     ...(propia.examenFinal?{examenFinal:propia.examenFinal}:{})};
 }
+// Dos universidades ponen notas en la misma escala y aprueban con la misma nota.
+// Un ramo se calcula con la regla de su U solo si es así (ver tenantDeRamo).
+function gh_mismaEscalaNotas(a,b){
+  const x=gh_reglasNota(a),y=gh_reglasNota(b);
+  return x.grade_scale.min===y.grade_scale.min&&x.grade_scale.max===y.grade_scale.max&&x.passing_grade===y.passing_grade;
+}
 function gh_modoRedondeoFinal(ramo){
   const modo=ramo?.redondeoFinal;
   return ['normal','arriba','truncar'].includes(modo)?modo:null;

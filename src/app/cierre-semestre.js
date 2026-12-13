@@ -31,7 +31,7 @@ function revisionCierreSemestre(base){
 function cierreRamoIncompleto(r,ramos){
   return !!(r&&r.cierreIncompleto&&!notaPortalValida(r.notaOficial)&&revisionCierreSemestre({actual:false,ramos:ramos||[r]}).pendientes.some(x=>x.id===r.id));
 }
-function notaFinalCierreRamo(r,v){return gh_notaOficial(v,gh_reglasNota((r&&r.origen&&r.origen.tenant)||(r&&r.cierre&&r.cierre.tenant)||S.tenant));}
+function notaFinalCierreRamo(r,v){return notaFinalOficial(v,r||{});}
 // Un ramo con todas sus notas ya tiene final: la universidad la redondea a la
 // décima y el promedio del semestre se saca con ESA nota, no con el valor
 // exacto. Promediando 5,6467 / 5,925 / 6,94 / 5,355 / 6,888 daba 6,1509 → «6,2»,
@@ -91,7 +91,7 @@ function prepararArchivoSemestre(){
     <p>Revisa tus finales. Si falta alguna evaluación, puedes archivar igual; ese ramo queda fuera del promedio acumulado hasta completarlo.</p>
     <form id="form-cierre-semestre"><div class="cierre-lista">${S.ramos.map((r,i)=>{
       const pendiente=cierre.pendientes.find(x=>x.id===r.id),calculada=promedioCalculadoRamo(r,undefined,S.ramos);
-      return `<section class="cierre-ramo"><h3>${esc(r.nombre)}</h3>${pendiente?`<p>Falta: ${pendiente.evaluaciones.map(esc).join(' · ')}</p><button type="button" data-cierre-revisar="${i}">Completar evaluaciones</button>`:`<p>Calculada: ${fmtPromedio(calculada)}</p>`}
+      return `<section class="cierre-ramo"><h3>${esc(r.nombre)}</h3>${pendiente?`<p>Falta: ${pendiente.evaluaciones.map(esc).join(' · ')}</p><button type="button" data-cierre-revisar="${i}">Completar evaluaciones</button>`:`<p>Calculada: ${fmtPromedio(calculada,r)}</p>`}
       <label for="cierre-oficial-${i}">Nota final oficial <span>del portal de tu universidad</span></label><input id="cierre-oficial-${i}" type="text" inputmode="decimal" maxlength="6" placeholder="—" value="${archivoSemestreNotas.valores.has(r.id)?esc(archivoSemestreNotas.valores.get(r.id)):notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):''}"></section>`;
     }).join('')}</div><p id="cierre-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="cancelarArchivoSemestre()">Cancelar</button><button type="submit" class="btn-confirm accion-principal">Archivar semestre</button></div></form>`;
   caja.querySelectorAll('[data-cierre-revisar]').forEach(b=>b.addEventListener('click',()=>{const r=S.ramos[Number(b.dataset.cierreRevisar)];S.ramos.forEach((ramo,i)=>archivoSemestreNotas.valores.set(ramo.id,document.getElementById('cierre-oficial-'+i).value));closeModal();if(r)openRamo(r.id);}));

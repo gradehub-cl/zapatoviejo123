@@ -156,7 +156,7 @@ function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
     // Ramo cerrado: si llegó a la meta o no (era de la calculadora).
     const avg=ramoAvg(proyectado);
     if(avg===null||aprobar)return null;
-    const ok=notaFinalOficial(avg)>=notaFinalOficial(meta);
+    const ok=notaFinalOficial(avg,proyectado)>=notaFinalOficial(meta,proyectado);
     return {texto:ok?`Ya tienes el ${m}`:`Ya no quedan evaluaciones para llegar a ${m}`};
   }
 
@@ -202,7 +202,7 @@ function renderSimuladorResumen(r){
   const hasSim=Object.values(simState).some(arr=>arr&&arr.length);
 
   const avgEl=document.getElementById('sim-avg');
-  avgEl.textContent=proj!==null?fmtPromedio(proj):'—';
+  avgEl.textContent=proj!==null?fmtPromedio(proj,proyectado):'—';
   avgEl.style.color=proj!==null?getColorRamo(proyectado,proj):'var(--fg3)';
 
   const deltaEl=document.getElementById('sim-delta');
@@ -213,10 +213,10 @@ function renderSimuladorResumen(r){
     deltaEl.textContent=`${gateHit.nombre} bajo ${simConComa(gateHit.min.toFixed(1))}: la nota queda topada en ${simConComa(gateHit.cap.toFixed(1))}`;
     deltaEl.style.display='inline-block';
   } else if(proj!==null&&real!==null&&hasSim){
-    const d=r2(notaFinalOficial(proj)-notaFinalOficial(real));
+    const d=r2(notaFinalOficial(proj,proyectado)-notaFinalOficial(real,proyectado));
     const cls=d>0?'up':d<0?'down':'flat';
     deltaEl.className='sim-delta '+cls;
-    deltaEl.textContent=`${d>0?'+':''}${simConComa(d.toFixed(1))} vs tu ${fmtPromedio(real)} actual`;
+    deltaEl.textContent=`${d>0?'+':''}${simConComa(d.toFixed(1))} vs tu ${fmtPromedio(real,proyectado)} actual`;
     deltaEl.style.display='inline-block';
   } else if(real!==null){
     deltaEl.className='sim-delta flat';

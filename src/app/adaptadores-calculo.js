@@ -138,7 +138,8 @@ var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCate
 const {notaRegistradaRamo,promedioCalculadoRamo}=calculoRamo;
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
-  return oficial===null?fmtPromedio(v):oficial.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2,useGrouping:false});
+  if(oficial===null)return fmtPromedio(v,r);
+  return oficial.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2,useGrouping:false});
 }
 // Una compuerta es una excepción explícita al promedio: puede reprobar aunque
 // la nota final redondeada llegue a 4,0. Estos helpers mantienen esa excepción
@@ -160,9 +161,9 @@ function nivelRamo(r,n){
   const oficial=notaRegistradaRamo(r);
   if(oficial!==null)return nivelNota(oficial,true);
   if(gatesActivas(r).length)return 'bad';
-  const nivel=nivelNota(n),partes=r&&r.aporta?partesDelVinculo(r):null;
+  const nivel=nivelNota(notaFinalOficial(n,r),true),partes=r&&r.aporta?partesDelVinculo(r):null;
   if(nivel!=='good'||!partes||partes.propio.valor===null||partes.externo.valor===null)return nivel;
-  return [nivel,nivelNota(partes.propio.valor),nivelNota(partes.externo.valor)].reduce((a,b)=>RANGO_NIVEL[b]<RANGO_NIVEL[a]?b:a);
+  return [nivel,nivelNota(notaFinalOficial(partes.propio.valor,r),true),nivelNota(notaFinalOficial(partes.externo.valor,r),true)].reduce((a,b)=>RANGO_NIVEL[b]<RANGO_NIVEL[a]?b:a);
 }
 function notaAprobadaRamo(r,n){const nivel=nivelRamo(r,n);return nivel==='warn'||nivel==='good';}
 // Un ramo cerrado entre 4,0 y 4,9 ya aprobó: no queda nada pendiente que lo deje
@@ -179,7 +180,8 @@ function getColorRamo(r,n){
   if(gatesActivas(r).length)return getColor(3.9);
   // El primer verde de la escala (5,0 de 1 a 7).
   if(ramoCerradoAprobado(r,n)){const e=escalaNotas();return getColor(e.aprueba+(e.max-e.aprueba)/3);}
-  return nivelRamo(r,n)==='warn'&&nivelNota(n)==='good'?getColor(4.9):getColor(n);
+  const final=notaFinalOficial(n,r);
+  return nivelRamo(r,n)==='warn'&&nivelNota(final,true)==='good'?getColor(4.9):getColor(final,true);
 }
 
 // ─── CÁTEDRA Y LABORATORIO ───────────────────────────────────────────────────
@@ -196,7 +198,7 @@ function htmlSoloCatedra(r,{exacto=null}={}){
   const partes=partesDelVinculo(r);
   if(!partes||partes.propio.valor===null||partes.externo.valor===null)return '';
   const v=partes.propio.valor;
-  return `<span class="solo-parte-num" style="color:${getColorRamo(r,v)}">${fmtPromedio(v)}</span>`+
+  return `<span class="solo-parte-num" style="color:${getColorRamo(r,v)}">${fmtPromedio(v,r)}</span>`+
     `<span class="solo-parte-label">Solo cátedra${exacto?` · ${exacto(v)}`:''}</span>`;
 }
 // Lo que falta para aprobar. En un ramo con laboratorio habla solo de la
@@ -368,8 +370,8 @@ function contextoVinculoRamo(r){
   if(!partes.externo.ramo)return {link,soloCatedra:true,falta:true,html:`Tu nota final incluye un ${r2(link.peso)}% del ${esc(link.ramo)}. Agrégalo para verla completa`};
   if(partes.externo.valor===null)return {link,soloCatedra:true,falta:false,html:`Agrega notas en ${esc(link.ramo)} para ver la nota combinada. Por ahora, solo cátedra`};
   const propia=partes.propio.valor,externa=partes.externo.valor;
-  const estado=(v)=>v===null?'sin notas':notaFinalOficial(v)<partes.min?'bajo el mínimo':'cumple el mínimo';
-  return {link,soloCatedra:false,falta:false,html:`Cátedra ${fmtPromedio(propia)} (${estado(propia)}) · Laboratorio ${fmtPromedio(externa)} (${estado(externa)}). Cada ficha conserva su propia nota`};
+  const estado=(v)=>v===null?'sin notas':notaFinalOficial(v,r)<partes.min?'bajo el mínimo':'cumple el mínimo';
+  return {link,soloCatedra:false,falta:false,html:`Cátedra ${fmtPromedio(propia,r)} (${estado(propia)}) · Laboratorio ${fmtPromedio(externa,r)} (${estado(externa)}). Cada ficha conserva su propia nota`};
 }
 function agregarLaboratorioVinculado(){
   const r=S.ramos.find(x=>x.id===currentRamoId),info=contextoVinculoRamo(r);
