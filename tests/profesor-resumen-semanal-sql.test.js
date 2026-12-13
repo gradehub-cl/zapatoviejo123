@@ -36,13 +36,17 @@ const soy=id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id
       {id:'c1',nombre:'Interrogación 2',fecha:dia(2),notas:[]},
       {id:'c2',nombre:'Interrogación 1',fecha:dia(1),notas:[{id:'n',valor:3.4}]},
       {id:'c3',nombre:'Examen',fecha:dia(20),notas:[]},
-      {id:'c4',nombre:'Controles',fecha:dia(3),slots:3,notas:[{id:'a',valor:6.5}]}]},
+      {id:'c4',nombre:'Controles',fecha:dia(3),slots:3,notas:[{id:'a',valor:6.5}]},
+      {id:'c5',nombre:'Fecha antigua inválida',fecha:'2026-02-30',notas:[]}]},
     {id:'r2',nombre:'Ramo no compartido',categorias:[{id:'x',nombre:'Secreta',fecha:dia(1),notas:[]}]}]})]);
 
   const d=(await q('select admin.resumen_profesor_datos($1) d',[PROFE]))[0].d;
   check('cuenta sus alumnos',d.alumnos===1&&d.nuevos===1);
   check('lista solo evaluaciones pendientes de los próximos 7 días de ramos compartidos',
     JSON.stringify(d.proximas.map(e=>e.evaluacion))===JSON.stringify(['Interrogación 2','Controles']));
+  const fechas=(await q("select admin.rp_fecha('2024-02-29') bisiesta, admin.rp_fecha('2026-02-29') invalida"))[0];
+  check('una fecha inválida del respaldo no interrumpe el correo y el 29 de febrero válido se conserva',
+    fechas.bisiesta instanceof Date&&fechas.bisiesta.toISOString().slice(0,10)==='2024-02-29'&&fechas.invalida===null&&d.pendientes===2);
   check('sin anuncio publicado no hay sección de anuncio',d.anuncio===null);
   check('cuenta evaluaciones por día, por alumno y por ramo',d.pendientes===2&&d.por_dia.length===7&&
     d.por_dia.reduce((a,x)=>a+x.v,0)===2&&d.por_alumno[0].proximas===2&&d.por_alumno[0].ramos===1&&

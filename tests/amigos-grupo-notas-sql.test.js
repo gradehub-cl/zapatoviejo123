@@ -25,7 +25,7 @@ let ok=0;const paso=n=>{ok++;console.log('  OK   '+n);};
   await sesion(A);
   const g=await uno('select public.crear_grupo($1,$2)',['Estudio Sintético',['beto_ej','carla.p','dani99']]);
   for(const x of [B,C,D]){await sesion(x);await uno('select public.responder_grupo($1,true)',[g]);}
-  const pub=async(uid,ramos)=>{await sesion(uid);return uno('select public.publicar_mis_notas($1)',[JSON.stringify(ramos)]);};
+  const pub=async(uid,ramos)=>{await sesion(uid);return uno('select public.publicar_mis_notas($1,true)',[JSON.stringify(ramos)]);};
   const resumen=async uid=>{await sesion(uid);return uno('select public.grupo_resumen_notas($1)',[g]);};
 
   await sesion(E);await assert.rejects(q('select public.grupo_resumen_notas($1)',[g]),/no estás/);
@@ -41,7 +41,7 @@ let ok=0;const paso=n=>{ok++;console.log('  OK   '+n);};
   assert.equal(r.promedio,undefined);
   paso('con dos que comparten no hay cifras: se despejaría la nota del otro');
 
-  // C publica desde una app anterior: sin conteo de notas.
+  // La publicación de C llega sin conteo de notas.
   await pub(C,[{sigla:'SYN101',nombre:'Curso Uno',promedio:4.1,avance:100,nivel:'warn'},{sigla:'SYN303',nombre:'Curso Tres',promedio:6.9,avance:100,nivel:'good'}]);
   r=await resumen(B);
   assert.equal(r.comparten,3);
