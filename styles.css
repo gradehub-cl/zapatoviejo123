@@ -2166,6 +2166,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .app.tab-mode #screen-alumnos,
 .app.tab-mode #screen-perfil,
 .app.tab-mode #screen-amigos,
+.app.tab-mode #screen-centro,
 .app.tab-mode #screen-admin{
   position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;bottom:0;
   display:flex!important;flex-direction:column;
@@ -2186,6 +2187,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .app.tab-mode #screen-alumnos[hidden],
 .app.tab-mode #screen-admin[hidden],
 .app.tab-mode #screen-amigos[hidden],
+.app.tab-mode #screen-centro[hidden],
 .app.tab-mode #screen-perfil[hidden]{display:none!important;}
 .app.tab-mode.dragging #screen-stats,
 .app.tab-mode.dragging #screen-home,
@@ -2194,6 +2196,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .app.tab-mode.dragging #screen-alumnos,
 .app.tab-mode.dragging #screen-admin,
 .app.tab-mode.dragging #screen-amigos,
+.app.tab-mode.dragging #screen-centro,
 .app.tab-mode.dragging #screen-perfil{transition:none;}
 /* Overlay screens (auth, onboard, reset, ramo): pisan a los tab-screens cuando active */
 .app.tab-mode #screen-auth.active,
@@ -2769,6 +2772,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   .app.tab-mode #screen-alumnos,
   .app.tab-mode #screen-admin,
   .app.tab-mode #screen-amigos,
+  .app.tab-mode #screen-centro,
   .app.tab-mode #screen-perfil{transition:none;will-change:auto;}
   .ramo-row,.insight-card,.stat-card,.ag-row,.ag-priority-card,.eval-row,.eval-group{will-change:auto;}
 
@@ -7690,6 +7694,45 @@ button.amigos-cifra:active{opacity:.55;}
 }
 @keyframes inv-app-entra{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @media (prefers-reduced-motion:reduce){.inv-app-badge{transition:none;}}
+
+/* Cuenta de centro de alumnos (centros.js). Fase 1: postular, directiva y traspaso. */
+.centro-mono{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:750;letter-spacing:.02em;}
+.centro-mono-vacio{background:var(--muted);color:var(--fg2);}
+.centro-mono-grande{width:56px;height:56px;border-radius:16px;font-size:1rem;}
+.perfil-avatar.centro-avatar-mini{width:36px;height:36px;font-size:.9375rem;}
+.centro-cabecera{cursor:default;}
+.centro-aviso{margin:14px 0;padding:14px 16px;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:14px;background:var(--card);}
+.centro-aviso p{margin:4px 0 10px;color:var(--fg2);font-size:.875rem;line-height:1.4;}
+#centro-body{padding:14px 20px 24px;}
+.centro-cabecera-pantalla{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.centro-nombre{margin:0 0 4px;font-size:1.25rem;font-weight:750;letter-spacing:-.02em;}
+.centro-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:var(--primary-light);color:var(--primary);font-size:.75rem;font-weight:650;white-space:nowrap;}
+.centro-pill-gris{background:var(--muted);color:var(--fg2);}
+.centro-hero{padding:16px;border-radius:18px;background:var(--primary-light);}
+.centro-hero-k{font-size:.75rem;font-weight:750;letter-spacing:.06em;color:var(--primary);}
+.centro-hero h3{margin:4px 0 6px;font-size:1.25rem;font-weight:750;letter-spacing:-.01em;line-height:1.2;}
+.centro-hero p,.centro-ayuda{margin:0;color:var(--fg2);font-size:.875rem;line-height:1.45;}
+.centro-ayuda{margin-bottom:14px;}
+.centro-seccion{margin:24px 0 10px;font-size:1.0625rem;font-weight:700;}
+.centro-lista{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:16px;background:var(--card);overflow:hidden;}
+.centro-lista>li{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 15px;border-top:1px solid var(--border);}
+.centro-lista>li:first-child{border-top:0;}
+.centro-miembro-t{flex:1;min-width:0;display:flex;flex-direction:column;}
+.centro-miembro-t b{font-weight:600;}
+.centro-miembro-t span{color:var(--fg2);font-size:.8125rem;}
+.centro-quitar,.centro-accion,.centro-link{min-height:44px;border:0;background:none;font:inherit;cursor:pointer;color:var(--primary);font-weight:600;}
+.centro-quitar{padding:0 4px;color:var(--fg2);}
+.centro-accion{width:100%;text-align:left;padding:0;}
+.centro-link{display:block;width:100%;margin-top:10px;}
+.centro-link-gris{color:var(--fg2);}
+.centro-campo{display:block;margin-bottom:4px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+.centro-campo input.modal-input{display:block;width:100%;margin-top:6px;}
+.centro-carreras{margin:0 0 14px;padding:0;border:0;max-height:180px;overflow:auto;}
+.centro-carreras legend{margin-bottom:6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+.centro-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.9375rem;color:var(--fg);}
+.centro-check input{width:20px;height:20px;accent-color:var(--primary);}
+.centro-error{min-height:1em;margin:0 0 8px;color:var(--red);font-size:.8125rem;}
+.centro-link-invitacion{margin:0 0 14px;padding:12px;border-radius:10px;background:var(--muted);font-size:.8125rem;word-break:break-all;font-variant-numeric:tabular-nums;}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió

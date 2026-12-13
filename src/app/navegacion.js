@@ -3,10 +3,11 @@ const NAV_TABS_BASE=['home','agenda','stats'];
 let NAV_TABS=[...NAV_TABS_BASE,'perfil'];
 // Todas las pestañas que pueden existir. Pedir una que esta cuenta no tiene
 // (un widget, un enlace) lleva a su pestaña de entrada en vez de a una pantalla vacía.
-const PESTANAS=['stats','home','agenda','amigos','profesor','alumnos','admin','perfil'];
+const PESTANAS=['stats','home','agenda','amigos','profesor','alumnos','admin','centro','perfil'];
 // Dónde abre la app y a dónde se vuelve: Clases para una cuenta de profesor,
 // Inicio para todas las demás, incluidas las de estudiante que además dan clases.
-function pestanaInicial(){return esCuentaProfesor()?'profesor':'home';}
+// Como el centro de alumnos (centros.js), la app abre en Centro.
+function pestanaInicial(){if(typeof modoCentro==='function'&&modoCentro())return 'centro';return esCuentaProfesor()?'profesor':'home';}
 function recalcularNavTabs(){
   // Una cuenta de profesor (#697) no tiene Inicio, Estadísticas ni Agenda: no
   // estudia acá. Clases y Alumnos las tiene siempre, aprobada o no; mientras
@@ -27,9 +28,12 @@ function recalcularNavTabs(){
   // (invitacion-app-web.js).
   const conAmigos=!soloProfesor&&((typeof amigosVisible==='function'&&amigosVisible())||(typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible()));
   const base=conAmigos?['home','agenda','amigos','stats']:NAV_TABS_BASE;
-  const nuevas=[...(soloProfesor?[]:base),...(conProfesor?['profesor']:[]),...(conAlumnos?['alumnos']:[]),...(conAdmin?['admin']:[]),'perfil'];
+  // Cambiado a la cuenta de un centro de alumnos (centros.js), como cambiar de
+  // cuenta en Instagram: solo las pestañas del centro. Nada de la cuenta propia.
+  const enCentro=typeof modoCentro==='function'&&modoCentro();
+  const nuevas=enCentro?['centro','perfil']:[...(soloProfesor?[]:base),...(conProfesor?['profesor']:[]),...(conAlumnos?['alumnos']:[]),...(conAdmin?['admin']:[]),'perfil'];
   // Perfil la tiene toda cuenta y va siempre al final (HIG: Tab bars).
-  [...NAV_TABS_BASE.map(t=>[t,!soloProfesor]),['profesor',conProfesor],['alumnos',conAlumnos],['admin',conAdmin],['amigos',conAmigos],['perfil',true]].forEach(([t,ver])=>{
+  [...NAV_TABS_BASE.map(t=>[t,!soloProfesor&&!enCentro]),['profesor',conProfesor&&!enCentro],['alumnos',conAlumnos&&!enCentro],['admin',conAdmin&&!enCentro],['amigos',conAmigos&&!enCentro],['centro',enCentro],['perfil',true]].forEach(([t,ver])=>{
     const btn=document.getElementById('nav-'+t);if(btn)btn.hidden=!ver;
     const pantalla=document.getElementById('screen-'+t);if(pantalla)pantalla.hidden=!ver;
   });
@@ -131,6 +135,7 @@ function showTab(tab,skipAnim){
     else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
     else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();
     else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
+    else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
     track('screen_view',{screen_name:tab});
     // La invitación a la app se ve una vez: al dejar Amigos, la pestaña se va.
     if(tab!=='amigos'&&typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible())cerrarInvitacionAppWeb();

@@ -20,9 +20,12 @@ try{
 function pintarSubtituloAuth(){
   const sub=document.getElementById('auth-sub'),boton=document.getElementById('auth-dar-clases');
   const profesor=entradaProfesor();
-  if(sub)sub.textContent=profesor?'Entra para publicar tus clases particulares.'
+  const centro=typeof textoAuthCentro==='function'?textoAuthCentro():'';
+  if(sub)sub.textContent=centro&&!profesor?centro:profesor?'Entra para publicar tus clases particulares.'
     :authMode==='login'?'Tus notas, tu promedio y cuánto te falta para aprobar.':'Guarda tus notas y revísalas desde cualquier dispositivo.';
   if(boton)boton.textContent=profesor?'Soy estudiante':'Soy profesor particular';
+  const botonCentro=document.getElementById('auth-centro');
+  if(botonCentro)botonCentro.textContent=centro?'Soy estudiante':'Soy centro de alumnos';
 }
 function alternarEntradaProfesor(){guardarEntradaProfesor(!entradaProfesor());pintarSubtituloAuth();}
 function authError(msg,kind){

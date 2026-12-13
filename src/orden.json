@@ -135,6 +135,7 @@
     "src/marketplace/encuestas.js",
     "src/marketplace/denuncias.js",
     "src/marketplace/denuncias-usuarios.js",
+    "src/marketplace/centros.js",
     "src/marketplace/fin-de-archivo.js"
   ],
   "app-session.js": [
