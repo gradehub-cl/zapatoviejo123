@@ -11,23 +11,21 @@ latinoamericano que ofrece App Store Connect; usar ese, con textos chilenos.
 
 ## Nombre (≤30)
 
-`GradeHub` (8)
-
-Alternativa con palabra clave en el nombre, si Lucas la prefiere:
-`GradeHub: notas y promedio` (26)
+`GradeHub: Notas y Promedios` (27) — decisión de Lucas para la 1.0.1 (9-12-2026).
 
 ## Subtítulo (≤30)
 
-`Tus notas, promedio y agenda` (28)
-
-Alternativas: `Cuánto necesito para aprobar` (28) · `Notas y promedio de la U` (24)
+`Tu semestre, más claro` (22) — el lema de la marca: es la firma de la web, la
+tarjeta de links y las ferias. Las búsquedas van en el nombre y las palabras clave.
 
 ## Texto promocional (≤170)
 
-> Sabe cuánto necesitas en la próxima prueba antes de darla. Anota tus notas,
-> mira tu promedio ponderado al tiro y deja la agenda del semestre en tu pantalla de inicio.
+Se cambia sin enviar versión nueva.
 
-(166)
+> Antes de la prueba, sabe qué nota necesitas. Tus ramos vienen con su programa
+> y el promedio se calcula solo. Invita a tu grupo a revisar las ponderaciones.
+
+(155)
 
 ## Descripción (≤4000)
 
@@ -73,12 +71,32 @@ GradeHub es un proyecto independiente, sin relación con ninguna universidad.
 
 ## Palabras clave (≤100, separadas por coma, sin espacios)
 
+App Store Chile indexa dos localizaciones: Español (México), la principal, e
+Inglés (Reino Unido), la secundaria. Son dos campos de 100 caracteres que no se
+combinan entre sí. No repetir palabras del nombre ni del subtítulo (GradeHub,
+notas, promedios, semestre, claro): Apple ya las cuenta.
+
+Español (México):
+
 ```
-notas,promedio,ponderado,universidad,ramos,pruebas,examen,calculadora,agenda,UC,uchile,semestre
+calculadora,calcular,ponderado,universidad,ramos,examen,aprobar,necesito,prueba,malla,UC,uchile,FEN
 ```
 
-(95) — no repetir "GradeHub" (el nombre ya cuenta). Revisar si conviene
-cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
+(99)
+
+Inglés (Reino Unido), para más términos de búsqueda:
+
+```
+gpa,grade,calculator,grades,average,college,university,exam,interrogacion,certamen,control,promediar
+```
+
+(100)
+
+Antes de fijarlas, mirar la popularidad de cada término en Apple Ads (pestaña
+de keywords) y reemplazar las que no tengan búsquedas. Revisar que los nombres
+de universidades (UC, uchile, FEN) no choquen con las reglas de marcas de Apple.
+Fuente del criterio: research de marketing del 13-12-2026
+(https://claude.ai/artifact/5Xbdmdpsq9s66ASByCYaao).
 
 ## Categoría
 
