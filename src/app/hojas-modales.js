@@ -74,12 +74,43 @@ try{
     new MutationObserver(()=>armarBarraDeHoja(contenido)).observe(contenido,{childList:true});
 }catch(e){}
 let _quienAbrioModal=null;
+// Con la hoja abierta, el resto de la página queda `inert`: VoiceOver y
+// TalkBack no pueden salirse de la hoja con gestos ni el Tab llegar atrás.
+// #modal vive dentro de `.app`, así que no se puede dejar inerte `.app`
+// entera: se recorre el camino de #modal hasta <body> y se marcan los
+// hermanos de cada nivel. Quedan fuera el aviso (#toast, que se tiene que
+// poder leer) y la confirmación, que se abre ENCIMA de la hoja. Se anota lo
+// que se marcó para devolver cada elemento a como estaba (el Wrapped también
+// usa inert y no se le pisa su estado).
+let _fondoInerteModal=null;
+function fondoInerteModal(activar){
+  if(typeof document==='undefined')return;
+  if(!activar){
+    if(_fondoInerteModal)_fondoInerteModal.forEach(el=>{el.inert=false;});
+    _fondoInerteModal=null;
+    return;
+  }
+  if(_fondoInerteModal)return;
+  const modal=document.getElementById('modal');
+  if(!modal||!modal.parentElement||!('inert' in modal))return;
+  const libres=new Set([document.getElementById('toast'),document.getElementById('confirm-overlay')]);
+  const marcados=[];
+  for(let nodo=modal;nodo&&nodo.parentElement&&nodo!==document.body;nodo=nodo.parentElement){
+    for(const h of nodo.parentElement.children){
+      if(h===nodo||libres.has(h)||h.inert||/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/.test(h.tagName))continue;
+      if([...libres].some(l=>l&&h.contains(l)))continue;
+      h.inert=true;marcados.push(h);
+    }
+  }
+  _fondoInerteModal=marcados;
+}
 
 function openModal(){
   const ov=document.getElementById('modal');
   // Cambiar una hoja ya abierta conserva el punto de regreso original.
   if(!ov.classList.contains('open'))_quienAbrioModal=document.activeElement;
   ov.classList.add('open');
+  fondoInerteModal(true);
   const sheet=document.querySelector('.modal-sheet');
   const contenido=document.getElementById('modal-content');
   const titulo=contenido&&typeof contenido.querySelector==='function'?contenido.querySelector('.modal-title,#modal-titulo'):null;
@@ -133,6 +164,7 @@ function closeModal(){
   alAgregarRamo=null;
   alCancelarAgregarRamo=null;
   document.getElementById('modal').classList.remove('open');
+  fondoInerteModal(false);
   // En el carrusel de pestañas el documento nunca se desplaza: cada pantalla
   // tiene su propio `.scroll`. Si el teclado de iPhone dejó la página corrida
   // al escribir en el modal, se devuelve a su lugar para que el dedo vuelva a
