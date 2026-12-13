@@ -43,6 +43,13 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
     raiz.querySelector('#alumnos-volver').addEventListener('click',()=>{if(vigente())(volver?volver():renderAlumnosProfesor(raiz));});
     return;
   }
+  // Notas privadas: bajan en paralelo y no atrasan el panel. Sin el SQL
+  // aplicado la sección no aparece.
+  const notasPrivadas=new Map();
+  const cargaNotas=alumnos.length?Promise.resolve().then(()=>rpc('mis_notas_alumnos')).then(r=>{
+    if(r?.error||!Array.isArray(r?.data))return false;
+    r.data.forEach(n=>notasPrivadas.set(n.id,{texto:n.texto,updated_at:n.updated_at}));return true;
+  }).catch(()=>false):Promise.resolve(false);
   for(let i=0;i<alumnos.length;i+=4)await Promise.all(alumnos.slice(i,i+4).flatMap(al=>ejemplo?[cargarPreparacionPanel(al,rpc)]:[cargarPreparacionPanel(al,rpc),cargarPercentilesPanel(al,rpc)]));
   if(!vigente())return;
   // Una consulta por ramo distinto, no por alumno. UAI y UAndes pueden usar
@@ -274,6 +281,13 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
     raiz.querySelector('#alumnos-ficha-titulo').textContent=seleccionado.nombre_visible||'Alumno';
     raiz.querySelector('#alumnos-ficha-subtitulo').textContent=subtituloFicha(seleccionado);
     fichaContenido.innerHTML=contenidoAlumnoEditorialHTML(seleccionado,compFicha,ramoFicha,new Date());
+    const alNota=seleccionado;
+    cargaNotas.then(hay=>{
+      const caja=fichaContenido.querySelector('[data-nota-privada]');
+      if(!hay||!caja||!vigente()||seleccionado!==alNota)return;
+      caja.innerHTML=notaPrivadaAlumnoHTML(alNota,notasPrivadas.get(alNota.id));
+      enlazarNotaPrivadaAlumno(caja,alNota,notasPrivadas,rpc,()=>vigente()&&seleccionado===alNota);
+    });
     const pintarRamo=(repintar=true)=>{
       const al=seleccionado,r=(al.ramos||[]).find(r=>r.id===ramoFicha)||(al.ramos||[])[0];
       if(!r)return;ramoFicha=r.id;

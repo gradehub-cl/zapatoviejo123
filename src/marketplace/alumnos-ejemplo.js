@@ -108,6 +108,14 @@ function rpcEjemploPanel(datos,nombre,a={}){
     if(a.p_marcas===null)delete datos.marcas[al.id+'|'+a.p_ramo];else datos.marcas[al.id+'|'+a.p_ramo]=a.p_marcas.map(m=>({...m,huerfana:false}));
     return ok({ramos:preparacionEjemploPanel(datos,al,a.p_ramo)});
   }
+  // Notas privadas del ejemplo: en memoria, se pierden al recargar.
+  if(nombre==='mis_notas_alumnos')return ok(Object.entries(datos.notasPrivadas||{}).map(([id,n])=>({id,...n})));
+  if(nombre==='guardar_nota_alumno'){
+    if(!datos.alumnos.some(x=>x.id===a.p_id))return Promise.resolve({data:null,error:{message:'ese alumno ya no comparte contigo'}});
+    datos.notasPrivadas=datos.notasPrivadas||{};const texto=String(a.p_texto||'').trim();
+    if(!texto){delete datos.notasPrivadas[a.p_id];return ok(null);}
+    const cuando=new Date().toISOString();datos.notasPrivadas[a.p_id]={texto,updated_at:cuando};return ok(cuando);
+  }
   if(nombre==='grupos_parecidos_profesor'){const data=gruposParecidosEjemploPanel(datos,a);
     return Promise.resolve(data?{data,error:null}:{data:null,error:{message:'evaluación de partida no disponible'}});}
   return Promise.resolve({data:null,error:{message:'sin respuesta en el ejemplo'}});

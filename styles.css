@@ -6268,6 +6268,13 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .panel-alumnos-ejemplo-vacio p{flex:1 1 260px;margin:0;}
 .panel-alumnos-ejemplo-vacio .inv-principal{border:0;cursor:pointer;}
 .panel-alumnos-ejemplo-vacio .inv-principal[hidden]{display:none;}
+/* Notas privadas del profesor en la ficha del alumno. */
+.pe-nota-privada{display:grid;gap:8px;margin:24px 0 8px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--card);}
+.pe-nota-privada h3{margin:0;font-size:1rem;font-weight:600;color:var(--fg);}
+.pe-nota-privada textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:15px;line-height:1.45;resize:vertical;box-sizing:border-box;}
+.pe-nota-privada textarea:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.pe-nota-ayuda{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0;font-size:.8125rem;color:var(--fg3);}
+.pe-nota-estado{font-variant-numeric:tabular-nums;color:var(--fg2);}
 .compartir-pedido{font-style:normal;font-weight:600;color:var(--primary);}
 @media(max-width:860px){
   .inv-grilla{grid-template-columns:minmax(0,1fr);}
