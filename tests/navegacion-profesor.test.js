@@ -94,7 +94,7 @@ run("S.tenant='fen';openUserMenu()");
 chk('la FEN también importa su horario de Docencia Web', !el('um-horario').hidden);
 run("S.tenant='uai';openUserMenu()");
 chk('una universidad sin formato de horario no recibe el lector', el('um-horario').hidden);
-chk('el menú abre el mismo importador que Agregar ramo', /id="um-horario"[^>]*umGo\(abrirImportarHorarioBuscacursos\)/.test(html));
+chk('el menú abre el mismo importador que Agregar ramo', /id="um-horario"[^>]*data-accion="umGo" data-args='\["\$fn:abrirImportarHorarioBuscacursos"\]'/.test(html));
 chk('la malla ya no ocupa un lugar en el menú del perfil', !/id="um-malla"/.test(html));
 
 console.log('\n=== Un admin le oculta Alumnos (2026-10-23) ===');

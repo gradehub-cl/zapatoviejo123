@@ -31,9 +31,9 @@ chk('todo el bloque de la app va bajo .app-nativa', reglas.length > 10 && reglas
 chk('la caja de cada grupo de Ajustes no existe en la web', /\.settings-nav-card\{display:contents;\}/.test(css));
 
 console.log('\n=== Menús desplegables ===');
-chk('el orden abre un menú, no cambia con cada toque', /id="sort-btn" onclick="abrirMenuOrden\(this\)" aria-haspopup="menu"/.test(html) && !/cycleSortMode/.test(app + html));
+chk('el orden abre un menú, no cambia con cada toque', /id="sort-btn" data-accion="abrirMenuOrden" data-args='\["\$this"\]' aria-haspopup="menu"/.test(html) && !/cycleSortMode/.test(app + html));
 chk('la opción elegida lleva ✓ y role menuitemradio', /menuitemradio/.test(app) && /it\.marcado\?CHECK_MENU/.test(app));
-chk('editar y eliminar van en el "⋯" del ramo', /id="ramo-mas" onclick="abrirMenuRamo\(this\)"/.test(html) && !/onclick="confirmDeleteRamo\(\)"/.test(html));
+chk('editar y eliminar van en el "⋯" del ramo', /id="ramo-mas" data-accion="abrirMenuRamo" data-args='\["\$this"\]'/.test(html) && !/confirmDeleteRamo/.test(html));
 const menuRamo = app.slice(app.indexOf('function abrirMenuRamo'), app.indexOf('function abrirMenuRamo') + 1400);
 chk('eliminar va al final, separado y en rojo', /'sep',\s*\{texto:'Eliminar ramo',peligro:true/.test(menuRamo));
 chk('la invitación a opinar no convive con «Calificar»', /html\.app-nativa #screen-ramo \.ramo-hero:has\(\.ramo-opinion-invitacion\) \.ramo-actions>\.calif-accion\{display:none;\}/.test(css));

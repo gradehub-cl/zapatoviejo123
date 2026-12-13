@@ -320,7 +320,7 @@ else {fail++;console.log('  FAIL acciones de Datos y cuenta');}
 const respaldosAntesDelPeligro=ajustesSrc.indexOf('settings-data-actions')<ajustesSrc.indexOf('settings-danger-zone')&&ajustesSrc.indexOf('settings-danger-zone')<ajustesSrc.indexOf('confirmarEliminarCuenta()');
 if(respaldosAntesDelPeligro&&ajustesSrc.includes('Zona sensible')){ok++;console.log('  OK   las acciones irreversibles quedan separadas al final');}
 else {fail++;console.log('  FAIL datos y acciones irreversibles quedaron mezclados');}
-if(!h.includes('onclick="umGo(exportarDatos)"')&&!h.includes('onclick="umGo(abrirImportar)"')&&h.includes('onclick="umGo(signOut)"')){ok++;console.log('  OK   datos salen del menú y cerrar sesión se mantiene');}
+if(!h.includes('$fn:exportarDatos')&&!h.includes('$fn:abrirImportar"')&&h.includes(`data-accion="umGo" data-args='["$fn:signOut"]'`)){ok++;console.log('  OK   datos salen del menú y cerrar sesión se mantiene');}
 else {fail++;console.log('  FAIL menú de usuario no quedó coherente');}
 
 console.log('\n=== Agenda · guía y foco ===');

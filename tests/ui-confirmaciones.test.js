@@ -119,7 +119,7 @@ chk('el arrastre se activa solo al renderizar el modo manual',
 
 console.log('\n=== Calendario desde Agenda ===');
 chk('Agenda abre una elección y no descarga el archivo directamente',
-  /id="agenda-export-btn"[^>]*onclick="openAgendaCalendarOptions\(\)"[^>]*>Calendario<\/button>/.test(indexSrc));
+  /id="agenda-export-btn"[^>]*data-accion="openAgendaCalendarOptions"[^>]*>Calendario<\/button>/.test(indexSrc));
 chk('la suscripción es el camino principal y lleva a su sección de Ajustes',
   /function openAgendaCalendarOptions\([\s\S]*?se actualiza sola[\s\S]*?class="btn-primary"[\s\S]*?function openCalendarSubscriptionFromAgenda\([\s\S]*?openSettings\(['"]calendario['"]\)/i.test(appSrc));
 chk('exportar queda como copia secundaria con advertencia específica para iPhone',
