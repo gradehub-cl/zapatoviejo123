@@ -8377,6 +8377,11 @@ html.landing,html.landing body{overflow:hidden}
 /* Monitores anchos: la página respira un poco más. */
 @media (min-width:1680px){#landing .lp-wrap,#landing .lp-pie{max-width:1320px}}
 @media (min-width:2200px){#landing .lp-wrap,#landing .lp-pie{max-width:1440px}}
+/* Celular (Lucas 13-12): «Tu promedio en el tiempo» no ocupaba todo el ancho
+   (carrusel al 86%). Bajo 600 px las tarjetas van una debajo de otra, a todo
+   el ancho. El carrusel queda para 600–899, con el margen igual al de .lp-wrap. */
+@media (max-width:899px){#landing .lp-sgrid{margin:0 calc(-1*max(4vw,16px));padding:4px max(4vw,16px) 14px;scroll-padding-inline:max(4vw,16px)}}
+@media (max-width:599px){#landing .lp-sgrid{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;margin:0;padding:0}}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
