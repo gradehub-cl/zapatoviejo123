@@ -98,6 +98,18 @@ function cursoMallaUchile(nombre,tenant,carrera){
 // disponibles y siempre deja agregar el ramo a mano. Un fallo acá no puede
 // romper el selector completo.
 const _mallasPendientes={};
+// Query para un archivo que se pide desde JS (mallas, catálogo UC): el SHA del
+// commit en <meta name="gh-version">. Los ?v= del HTML llevan el resumen de su
+// propio archivo y no sirven para otro: el SW no guardaría la copia. HTML
+// viejo sin la meta: el query de app.js, que entonces era el SHA.
+function versionCargaDiferida(){
+  try{
+    const meta=(document.querySelector('meta[name="gh-version"]')||{}).content||'';
+    if(/^[a-f0-9]{7}$/.test(meta))return '?v='+meta;
+    const propio=document.querySelector('script[src*="app.js"]');
+    return propio&&propio.src.includes('?')?propio.src.slice(propio.src.indexOf('?')):'';
+  }catch(e){return '';}
+}
 function cargarMallasUC(tenant){
   tenant=tenant||'uc';
   const archivo=ARCHIVO_MALLAS[tenant];
@@ -110,10 +122,7 @@ function cargarMallasUC(tenant){
     // sin versión el service worker podría servir una copia vieja tras un
     // deploy. Con esa versión el SW la guarda solo para este deploy. HTML viejo
     // sin la meta: el query de app.js, que entonces era el SHA.
-    const meta=(document.querySelector('meta[name="gh-version"]')||{}).content||'';
-    const propio=document.querySelector('script[src*="app.js"]');
-    const qs=/^[a-f0-9]{7}$/.test(meta)?'?v='+meta:(propio&&propio.src.includes('?')?propio.src.slice(propio.src.indexOf('?')):'');
-    s.src=archivo+qs;
+    s.src=archivo+versionCargaDiferida();
     s.onload=()=>resolve(true);
     s.onerror=()=>{_mallasPendientes[tenant]=null;resolve(false);};
     document.head.appendChild(s);
@@ -143,11 +152,9 @@ function cargarCursosUC(){
   if(cursosUcExtra())return (_cursosUcPendiente=Promise.resolve(true));
   _cursosUcPendiente=new Promise(resolve=>{
     const s=document.createElement('script');
-    // Igual que las mallas, hereda la versión sellada de app.js para que un
-    // HTML nuevo nunca se mezcle con una copia vieja del catálogo.
-    const propio=document.querySelector('script[src*="app.js"]');
-    const qs=propio&&propio.src.includes('?')?propio.src.slice(propio.src.indexOf('?')):'';
-    s.src='cursos-uc.js'+qs;
+    // Igual que las mallas: la versión del commit, para que un HTML nuevo
+    // nunca se mezcle con una copia vieja del catálogo.
+    s.src='cursos-uc.js'+versionCargaDiferida();
     s.onload=()=>{
       const ok=!!cursosUcExtra();
       if(!ok)_cursosUcPendiente=null;

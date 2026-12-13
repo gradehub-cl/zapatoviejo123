@@ -178,7 +178,7 @@ jobs:
       - name: Comprobar que lo publicado calza con su sello
         if: github.ref_name == 'main'
         run: |
-          for f in app.js styles.css; do
+          for f in app.js styles.css icon-192.png; do
             esperado="$(sha256sum "dist/$f" | cut -c1-10)"
             ok=0
             for intento in 1 2 3 4 5 6; do

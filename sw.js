@@ -76,11 +76,12 @@ function precachear(cache, ruta) {
     return fetch(ruta, {cache: 'no-cache'}).then(respuesta =>
       (sellado ? guardable(url, respuesta) : Promise.resolve(respuesta.ok)).then(ok => {
         if (ok) return cache.put(ruta, respuesta);
-        if (!respuesta.ok) throw new Error('precache: ' + ruta + ' respondió ' + respuesta.status);
         // Llegó un archivo de otro deploy (uno nuevo salió mientras se
-        // instalaba). No se guarda con una URL ajena: se baja de la red cuando
-        // se pida. Fallar la instalación dejaría al teléfono pegado en el SW
-        // anterior si esto se repitiera.
+        // instalaba). Mejor no instalar que instalar a medias: el SW anterior
+        // sigue con su conjunto completo y la próxima revisión trae el sw.js
+        // más nuevo. Que Cloudflare cambie los bytes para siempre lo vigila
+        // el último paso de deploy.yml.
+        throw new Error('precache: ' + ruta + (respuesta.ok ? ' no coincide con su versión' : ' respondió ' + respuesta.status));
       }));
   });
 }

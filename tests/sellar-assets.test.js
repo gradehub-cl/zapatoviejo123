@@ -182,5 +182,33 @@ async function check(nombre, fn) {
     assert.deepEqual(claves.filter(k => k.includes('mallas')), ['https://gradehub.cl/mallas-uc.js?v=abc1234']);
   });
 
+  await check('mallas y catálogo UC piden la versión del commit, no el resumen de app.js', () => {
+    const fuente = fs.readFileSync(path.join(raiz, 'src/app/catalogo-carga.js'), 'utf8');
+    const ini = fuente.indexOf('function versionCargaDiferida(){');
+    const fin = fuente.indexOf('\n}\n', ini) + 3;
+    const correr = (meta, appSrc) => vm.runInNewContext(fuente.slice(ini, fin) + ';versionCargaDiferida()', {
+      document: { querySelector: sel => sel.startsWith('meta') ? (meta === null ? null : { content: meta }) : { src: appSrc } },
+    });
+    assert.equal(correr('abc1234', 'https://x/app.js?v=0123456789'), '?v=abc1234');
+    assert.equal(correr(null, 'https://x/app.js?v=abc1234'), '?v=abc1234', 'HTML viejo: el query de app.js');
+    assert.equal(correr('__ASSET_VERSION__', 'https://x/app.js?v=__ASSET_VERSION__'), '?v=__ASSET_VERSION__', 'en local queda el marcador');
+    assert.equal((fuente.match(/versionCargaDiferida\(\)/g) || []).length, 3, 'mallas y cursos-uc.js la usan');
+  });
+
+  await check('si al instalar llega un archivo de otro deploy, la instalación falla y queda el SW anterior', async () => {
+    const original = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8');
+    const fuente = sellar(original, { 'app.js': 'esperado' }).replace("'gradehub-dev'", "'gradehub-abc1234'");
+    const man = {};
+    const almacenes = {};
+    vm.runInNewContext(fuente, {
+      self: { addEventListener: (t, fn) => { man[t] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
+      caches: { open: async n => { const m = almacenes[n] || (almacenes[n] = new Map()); return { put: async (k, r) => m.set(String(k), r) }; }, match: async () => undefined },
+      crypto: webcrypto, URL, Uint8Array, Array, Promise, location: { origin: 'https://gradehub.cl' },
+      fetch: async url => respuesta(String(url).startsWith('/app.js') ? 'otro deploy' : ''),
+    });
+    let espera; man.install({ waitUntil: p => { espera = p; } });
+    await assert.rejects(espera, /app\.js/);
+  });
+
   if (fallos) { console.log(fallos + ' fallaron'); process.exit(1); }
 })();
