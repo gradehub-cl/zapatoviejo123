@@ -409,7 +409,7 @@ function renderRamo(){
       // Esta pauta la reportaron estudiantes, no sale de un programa oficial.
       // Decirlo es la diferencia entre una pauta y una ponderación inventada.
       pcw.style.display='flex';pcw.className='weight-setup-nudge';
-      pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Ponderaciones reportadas por estudiantes.</b><br>Las enviaron ${r.consensoRespaldos} personas de tu universidad. No salen del programa del curso: compáralas con las tuyas.</div>`;
+      pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Ponderaciones reportadas por estudiantes.</b><br>Las enviaron ${r.consensoRespaldos} personas de tu universidad. No salen del programa del curso: compáralas con las tuyas.${botonInvitarRamo(r)}</div>`;
     }else{pcw.style.display='none';pcw.innerHTML='';}
   }
 
@@ -943,4 +943,28 @@ function confirmarPautaSeccion(id){
     if(!S.ramos.includes(r)||r.seccion!==seccion||!ofertaPautaSeccion(r))return;
     ponerPautaDeSeccion(r,p);save();renderRamo();
   },{label:'Reemplazar evaluaciones',danger:true});
+}
+
+// Invitar al grupo del ramo (research de marketing, 2026-12-13): el consenso
+// de ponderaciones mejora con cada compañero del mismo ramo, así que es el
+// mejor motivo para mandar un link a un grupo de WhatsApp. Solo en la app
+// nativa (lo nuevo va a la app hasta el lanzamiento en tiendas).
+function botonInvitarRamo(r){
+  if(typeof enAppNativa!=='function'||!enAppNativa())return '';
+  return `<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" onclick="invitarGrupoRamo('${esc(r.id)}')">Pídele a tu grupo que las revise</button></div>`;
+}
+function textoInvitarRamo(nombre){
+  return `¿Me ayudas con las ponderaciones de ${nombre} en GradeHub? Si tres coincidimos, les aparecen a todos los que toman el ramo:`;
+}
+async function invitarGrupoRamo(id){
+  const r=(typeof S!=='undefined'&&Array.isArray(S.ramos))?S.ramos.find(x=>x.id===id):null;
+  if(!r)return;
+  const u=typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username;
+  const link=u&&typeof linkAmigo==='function'?linkAmigo(u):'https://gradehub.cl/';
+  const texto=textoInvitarRamo(r.nombre);
+  if(typeof track==='function')track('invitar_ramo',{con_usuario:!!u});
+  try{if(typeof navigator.share==='function'){await navigator.share({text:texto,url:link});return;}}
+  catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(`${texto} ${link}`);showToast('Link copiado');}
+  catch(e){showToast(link);}
 }
