@@ -20,6 +20,8 @@ function openSettings(){
   const soloProfesor=esCuentaProfesor();
   const seccionesProfesor=['clave','perfil','apariencia','datos','sugerencias'];
   let settingsSem=S.careerSemestre;
+  // TAV o verano: aparte del número, que no cambia en enero (Lucas, 2026-12-13).
+  let settingsVerano=enVerano();
   let settingsCarrera=S.carrera,settingsCarreraNombre=S.carreraNombre||null,settingsCarreraFiltro='';
   let settingsName=S.userName;
   let settingsNameError='';
@@ -140,6 +142,7 @@ function openSettings(){
       <div id="s-carrera-grid" class="settings-carrera-grid"></div>
       <label class="modal-label">Semestre de carrera</label>
       <div class="sem-grid" id="s-sem-grid"></div>
+      ${!soloProfesor&&(settingsVerano||temporadaVerano())?`<label class="sp-semestre ajustes-verano"><input type="checkbox" id="s-verano"${settingsVerano?' checked':''} onchange="marcarVeranoAjustes(this.checked)"><span>Estoy ${esc(enPeriodoVerano(nombreVerano(settingsTenant)))}<small>Tus ramos de ahora se archivan como ${esc(nombreVerano(settingsTenant)+' '+(anioVeranoActual()||finDeVerano().slice(0,4)))}. El 1 de marzo vuelves solo al semestre.</small></span></label>`:''}
       ${guardarBtn()}
       <!-- Aparte y al final: no se guarda con el botón de arriba, abre otra hoja.
            Entre Carrera y Semestre partía en dos lo que ese botón guarda, y el
@@ -360,7 +363,7 @@ function openSettings(){
       };
       const malla=document.getElementById('s-malla');
       if(malla)malla.onclick=()=>{
-        if(settingsTenant!==S.tenant||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre
+        if(settingsTenant!==S.tenant||settingsCarrera!==S.carrera||settingsSem!==S.careerSemestre||settingsVerano!==enVerano()
           ||settingsCarreraNombre!==(S.carreraNombre||null)||settingsName!==S.userName||settingsApellido!==(S.userApellido||'')){
           showToast('Guarda tus cambios en Ajustes antes de ver tu malla.');return;
         }
@@ -446,6 +449,7 @@ function openSettings(){
     });
   }
   window.renderFondoGrid=renderFondoGrid;
+  window.marcarVeranoAjustes=v=>{settingsVerano=!!v;};
   function renderSettingsSemGrid(){
     const g=document.getElementById('s-sem-grid');if(!g)return;g.innerHTML='';
     const total=semestresDeCarrera(settingsTenant,settingsCarrera);
@@ -558,6 +562,8 @@ function openSettings(){
     }
     const cambioUni=settingsTenant!==S.tenant;
     S.userName=name;S.userApellido=apellido;S.careerSemestre=settingsSem;S.carrera=settingsCarrera;S.carreraNombre=settingsCarreraNombre;S.tenant=settingsTenant;
+    // Solo cambia si se tocó: así no se alarga ni se acorta un verano vigente.
+    if(!soloProfesor&&settingsVerano!==enVerano())S.verano=settingsVerano?{hasta:finDeVerano()}:null;
     selectedTenant=settingsTenant;
     applyTheme();
     save();syncProfile();track('settings_saved',{cambio_universidad:cambioUni});
