@@ -8,6 +8,9 @@ function estadoVacioSync(d){
   return !!d&&!(d.ramos&&d.ramos.length)&&!(d.historial&&d.historial.length)&&!d.onboardingDone;
 }
 async function subirConVersion(uid){
+  // Salir y volver a entrar con la misma cuenta mientras esta subida viaja: el
+  // uid es el mismo, pero la base ya es la que leyó la nueva entrada.
+  const visita=_visitaSesion,otraSesion=()=>!currentUser||currentUser.id!==uid||visita!==_visitaSesion;
   try{
     for(let intento=0;intento<3;intento++){
       const base=leerBaseSync(uid);
@@ -36,7 +39,7 @@ async function subirConVersion(uid){
       if(escrito){
         // Si entretanto se cambió de cuenta, S y el disco ya son de la otra:
         // la subida quedó hecha, pero no se le anota esta base ni este dueño.
-        if(!currentUser||currentUser.id!==uid)return true;
+        if(otraSesion())return true;
         if(typeof subidaLograda==='function')subidaLograda();
         S._rev=enviado._rev;
         guardarBaseSync(uid,enviado);
@@ -48,9 +51,9 @@ async function subirConVersion(uid){
       }
       // Otro dispositivo escribió desde la última vez: se fusiona y se reintenta.
       // Nunca sobre la cuenta que entró después: loadFromCloud lee la sesión actual.
-      if(!currentUser||currentUser.id!==uid)return false;
+      if(otraSesion())return false;
       const cloud=await loadFromCloud();
-      if(!currentUser||currentUser.id!==uid)return false;
+      if(otraSesion())return false;
       if(cloud===null){guardarBaseSync(uid,null);continue;}
       if(!fusionarConNube(uid,base,cloud))return false;
     }
@@ -75,7 +78,7 @@ function fusionarConNube(uid,base,cloud){
   if(modalAbiertoSync()){setTimeout(syncToCloud,1500);return false;}
   const nube=normalize({...freshState(),...clonarSync(cloud)});
   const anterior=S;
-  S=normalize({...freshState(),...fusionarSync(base,S,nube)});
+  S=normalize({...freshState(),...fusionarSync(baseNormalizadaSync(base),S,nube)});
   if(typeof continuarPestana==='function')continuarPestana(anterior);
   try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   guardarBaseSync(uid,nube);
