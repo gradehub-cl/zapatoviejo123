@@ -159,6 +159,12 @@ jobs:
           echo "Se publican $(find dist -type f | wc -l) archivos"
           echo "Fuera del deploy: $(ls -A | grep -Ev '^(dist|\.git)$' | tr '\n' ' ')"
 
+      # Solo espacios y comentarios, nunca nombres (scripts clásicos con ámbito
+      # global y onclick en el HTML). Si un bundle no conserva sus nombres o no
+      # compila, se detiene sin publicar. El repo queda legible.
+      - name: Minificar lo publicado
+        run: node bin/minificar-dist.js dist
+
       # main es la rama de producción del proyecto en Pages; cualquier otra
       # queda como vista previa en <rama>.gradehub.pages.dev.
       - name: Publicar en Cloudflare Pages
