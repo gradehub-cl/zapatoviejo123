@@ -844,7 +844,12 @@ const AVANCE_CURRICULAR={uc:{portal:'Mi UC',ficha:'ficha académica acumulada',
 // 2026-11-24 que su exportación está encendida (apagada responde "no export"
 // antes de pedir sesión). Se usa el archivo y no la URL de suscripción, que deja
 // leer el calendario a cualquiera que la tenga y habría que cuidar como clave.
-const CALENDARIO_PORTAL_POR_TENANT={uai:{donde:'Webcursos',url:'https://webc.uai.cl/calendar/export.php'}};
+// Aula USM también es Moodle 4.x: el 2026-12-13 su exportación pidió sesión en
+// vez de responder "no export", así que está encendida.
+const CALENDARIO_PORTAL_POR_TENANT={
+  uai:{donde:'Webcursos',url:'https://webc.uai.cl/calendar/export.php'},
+  usm:{donde:'Aula USM',url:'https://aula.usm.cl/calendar/export.php'},
+};
 
 // Portal por universidad: recursos oficiales según el tenant del estudiante.
 const PORTAL_UC=[
