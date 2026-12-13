@@ -602,6 +602,8 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     const guardadas=nube.filas.get('u1').ramos[0].categorias;
     chk(`${accion}: gana la pauta elegida y se conserva la edición independiente de sala (${guardadas.map(c=>c.peso).join('/')}, ${guardadas[0].sala??'sin sala'})`,
       guardadas.map(c=>c.peso).join()==='60,40'&&(guardadas[0].sala??null)===salaNueva);
+  }
+
   console.log('=== Entrar con otra cuenta no borra lo que la anterior no alcanzó a subir ===');
   {
     // La sesión de u1 vence sin pasar por «Cerrar sesión» (recarga) y en el
