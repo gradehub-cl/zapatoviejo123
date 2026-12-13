@@ -212,19 +212,20 @@
   }
   @media (max-width:420px){ .chips{grid-template-columns:1fr 1fr 1fr;} .chips b{font-size:22px;} }
 
+  /* Colores de la aurora = los de la portada (turquesa, lila, celeste), más tenues (Lucas 13-12). */
   /* ── Movimiento, como la portada (Lucas 13-12): aurora, vidrio, todo entra
      al hacer scroll, barras que se llenan y cifras que suben. Con
      prefers-reduced-motion queda todo quieto y visible. ── */
   body{position:relative; overflow-x:clip;}
-  .aurora{position:fixed; inset:-20vmax; pointer-events:none; z-index:-1; filter:blur(70px) saturate(140%); opacity:.55;}
+  .aurora{position:fixed; inset:-20vmax; pointer-events:none; z-index:-1; filter:blur(80px) saturate(120%); opacity:.26;}
   .aurora i{position:absolute; border-radius:50%; width:55vmax; height:55vmax; animation:flota 22s ease-in-out infinite alternate;}
   .aurora i:nth-child(1){background:#2dd4bf; left:5%; top:0;}
-  .aurora i:nth-child(2){background:#3b82f6; right:0; top:30%; animation-duration:28s; animation-delay:-8s;}
-  .aurora i:nth-child(3){background:#a855f7; left:30%; bottom:0; animation-duration:32s; animation-delay:-14s; width:40vmax; height:40vmax;}
-  @media (prefers-color-scheme: light){ .aurora{opacity:.22;} }
+  .aurora i:nth-child(2){background:#a78bfa; right:0; top:30%; animation-duration:28s; animation-delay:-8s;}
+  .aurora i:nth-child(3){background:#56e2e8; left:30%; bottom:0; animation-duration:32s; animation-delay:-14s; width:40vmax; height:40vmax;}
+  @media (prefers-color-scheme: light){ .aurora{opacity:.16;} }
   @media (hover:none),(max-width:860px){ .aurora{filter:blur(44px) saturate(140%);} }
   @keyframes flota{to{transform:translate(8vmax,-6vmax) scale(1.15);}}
-  .progreso{position:fixed; left:0; top:0; height:3px; width:100%; transform-origin:0 50%; transform:scaleX(var(--p,0)); background:linear-gradient(90deg,#2dd4bf,#3b82f6); z-index:20;}
+  .progreso{position:fixed; left:0; top:0; height:3px; width:100%; transform-origin:0 50%; transform:scaleX(var(--p,0)); background:linear-gradient(90deg,#2dd4bf,#56e2e8); z-index:20;}
 
   .top{position:sticky; top:max(10px, env(safe-area-inset-top)); z-index:10; padding:6px 8px 6px 14px; border-radius:999px;
     background:color-mix(in srgb, var(--bg) 62%, transparent); border:1px solid color-mix(in srgb, var(--border) 80%, transparent);
@@ -319,7 +320,7 @@
   .lista-al li b{display:block; font-size:15px;}
   .lista-al li small{display:block; color:var(--fg3); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .av{flex:none; width:38px; height:38px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-weight:800;
-    background:linear-gradient(135deg,#2dd4bf,#3b82f6); color:#04231e;}
+    background:linear-gradient(135deg,#2dd4bf,#56e2e8); color:#04231e;}
   .avance{display:block; height:6px; border-radius:3px; margin-top:7px; background:var(--card2); position:relative; overflow:hidden;}
   .avance::after{content:''; position:absolute; inset:0 auto 0 0; width:0; border-radius:3px; background:var(--primary); transition:width 1.2s .3s cubic-bezier(.2,.8,.2,1);}
   .lista-al.ve .avance::after{width:var(--a);}
