@@ -556,7 +556,7 @@ const PRESETS_FEN={
       'Además del 4,0 final, para aprobar necesitas 3,5 o más en el promedio simple entre tu nota de Controles y el Examen',
     ],
     reglasDelCurso:[
-      'Los controles y el examen (80%) son comunes a todas las secciones; el 20% restante lo define cada profesor. Estas ponderaciones son las de las secciones 01 y 02 de Otoño 2026: si en la tuya es distinto, edita las ponderaciones',
+      'Los controles y el examen (80%) son comunes a todas las secciones; el 20% restante lo define cada profesor. Estas ponderaciones son las de las secciones 01 y 02 de Otoño 2026: si en la tuya son distintas, edita las ponderaciones',
       'Si faltas justificadamente a más de un control, ese porcentaje pasa al Examen',
       'Si después del examen no cumples los criterios de aprobación puedes dar un recuperativo, que sirve para cumplirlos pero no para subir tu nota más allá de eso',
       'Cada reporte de Seguimiento Macro pierde un punto por cada 24 horas de atraso',

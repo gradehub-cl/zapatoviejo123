@@ -1023,7 +1023,7 @@ const PRESETS_UC={
       ['Laboratorio',10],
       ['Examen',30],
     ],
-    reglasDelCurso:['Ponderaciones de un programa anterior. Confirma que corresponda a tu semestre'],
+    reglasDelCurso:['Ponderaciones de un programa anterior. Confirma que correspondan a tu semestre'],
   },
   // Contenidos-Normativas-MAT1640, pp. 1-2. El calendario es de abril a julio;
   // el recuperativo se ubica al comienzo del segundo semestre de 2026.
