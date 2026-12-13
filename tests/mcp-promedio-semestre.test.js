@@ -67,5 +67,9 @@ async function llamar(estado,name,args){
   const sinSalida=ramo('Sin salida',[categoria('I1',60,[nota('i1',1.9)]),categoria('Examen',40,[])]);
   const est2=await llamar({ramos:[sinSalida]},'estado_semestre',{});
   assert.equal(est2.ramos[0].riesgo,'ya_no_alcanza');
+  // USM (0 a 100, aprueba con 55): necesitar 70 no es «ya no alcanza».
+  const usm=ramo('Ramo USM',[categoria('Certamen 1',50,[nota('c1',40)]),categoria('Certamen 2',50,[])]);
+  const est3=await llamar({tenant:'usm',ramos:[usm]},'estado_semestre',{});
+  assert.equal(est3.ramos[0].riesgo,'en_riesgo',JSON.stringify(est3.ramos[0]));
   console.log('mcp-promedio-semestre: OK');
 })().catch(e=>{console.error(e);process.exit(1);});

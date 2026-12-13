@@ -974,10 +974,14 @@ function siglaDeRamo(r) {
 // de holgura, necesitar 7,025 se leía alcanzable y con 7,0 no se aprobaba). Si
 // acá dijeran otra cosa, la app y el agente contestarían distinto sobre el
 // mismo ramo.
-function riesgoDeRamo(promedio, necesario) {
+// La escala es la de la universidad: en la USM (0 a 100) el máximo es 100 y
+// «sin riesgo» parte en 70, igual que `nivelNota` en la app.
+function riesgoDeRamo(promedio, necesario, tenant) {
   if (promedio === null) return 'sin_notas';
-  if (necesario !== null && necesario > 7) return 'ya_no_alcanza';
-  if (Math.round(promedio * 100) / 100 < 5) return 'en_riesgo';
+  const reglas = typeof motorCompartido.gh_reglasNota === 'function' ? motorCompartido.gh_reglasNota(tenant) : null;
+  const max = reglas?.grade_scale?.max ?? 7, aprueba = reglas?.passing_grade ?? 4;
+  if (necesario !== null && necesario > max) return 'ya_no_alcanza';
+  if (Math.round(promedio * 100) / 100 < aprueba + (max - aprueba) / 3) return 'en_riesgo';
   return 'bien';
 }
 
@@ -1532,7 +1536,7 @@ function despachar(nombre, estado, args) {
         // Los mismos umbrales que usa la app para su tarjeta de riesgo (5,0 de
         // promedio y 7,05 de exigencia). Tenerlos escritos de nuevo con otros
         // números diría que un ramo está en riesgo en la app y bien acá.
-        riesgo: riesgoDeRamo(promedio, necesario),
+        riesgo: riesgoDeRamo(promedio, necesario, tenant),
       };
     });
   }
@@ -1602,7 +1606,7 @@ function despachar(nombre, estado, args) {
         creditos: r.creditos ?? null,
         promedio,
         avanceEvaluado: avance && avance.total > 0 ? Math.round((1 - avance.pendiente) * 100) : 0,
-        riesgo: riesgoDeRamo(promedio, necesario),
+        riesgo: riesgoDeRamo(promedio, necesario, tenant),
         // El mismo número que contesta `que_necesito_para_aprobar` con meta 4,0,
         // para que el agente no tenga que preguntarlo ramo por ramo.
         necesitaParaAprobar: necesario,
@@ -1632,7 +1636,7 @@ function despachar(nombre, estado, args) {
       const necesario = calculo.notaNecesaria(r);
       // El agente dice la nota necesaria desde el campo «…Redondeado» (sube a
       // la décima). Sin él, redondeaba 5,53 a 5,5 y con 5,5 se reprobaba.
-      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario) };
+      return { ramo: r.nombre, promedio, necesitaParaAprobar: necesario, necesitaParaAprobarRedondeado: necesariaRedondeada(necesario, tenant), riesgo: riesgoDeRamo(promedio, necesario, tenant) };
     }).filter(f => f.riesgo === 'en_riesgo' || f.riesgo === 'ya_no_alcanza');
     // Lo que más mueve, mirando el semestre entero y no un ramo: es la respuesta
     // a "¿en qué me conviene ponerme?" cuando hay cuatro cosas encima. Primero
