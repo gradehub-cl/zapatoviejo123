@@ -282,7 +282,7 @@ function datosRamoFilaPanel(ramo,contexto){
   if(!Number.isFinite(avg))avg=null;
   return {ramo,avg,nivel,necesita,pendiente,motivo:avg!==null?motivoPromedioAlumnoPanel(ramo,contexto):''};
 }
-const prioridadRamoFilaPanel=d=>d.avg===null?0:d.necesita!==null&&d.necesita>7.05?5:d.necesita!==null&&d.necesita>5?4:d.nivel==='bad'?3:d.nivel==='warn'?2:1;
+const prioridadRamoFilaPanel=d=>d.avg===null?0:d.necesita!==null&&d.necesita>7?5:d.necesita!==null&&d.necesita>5?4:d.nivel==='bad'?3:d.nivel==='warn'?2:1;
 function datosFilaAlumnoPanel(al,ahora=new Date()){
   return conRamosAlumnoPanel(al,contexto=>{
     const visibles=(al.ramos||[]).map(ramoParaPanel);
@@ -312,13 +312,13 @@ function datosFilaAlumnoPanel(al,ahora=new Date()){
 function proximaFilaAlumnoHTML(p,exigente){
   if(!p)return `<span class="panel-alumnos-fila-proxima">Sin próxima evaluación con fecha</span>
     <span class="panel-alumnos-fila-meta">${exigente
-      ?exigente.necesita>7.05?`Con lo pendiente no alcanza para aprobar ${esc(exigente.ramo.nombre)}`
+      ?exigente.necesita>7?`Con lo pendiente no alcanza para aprobar ${esc(exigente.ramo.nombre)}`
         :`Para aprobar ${esc(exigente.ramo.nombre)}: ${esc(nfNecesaria(exigente.necesita))} en lo pendiente`
       :'Aún no se puede calcular cuánto necesita'}</span>`;
   const cuando=fechaCorta(p.fecha)+(p.hora?' · '+p.hora:'');
   let meta='Aún sin notas para calcular cuánto necesita';
   if(p.avg!==null){
-    if(p.necesita!==null&&p.necesita>7.05)meta='Con lo pendiente no alcanza para aprobar';
+    if(p.necesita!==null&&p.necesita>7)meta='Con lo pendiente no alcanza para aprobar';
     else if(p.necesita!==null){
       meta=`Para aprobar: ${nfNecesaria(p.necesita)} en lo pendiente`;
       // Como la Agenda (Lucas, 2026-10-22): si esta sola lo deja en 4,0, se dice
