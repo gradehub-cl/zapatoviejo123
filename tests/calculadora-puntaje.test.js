@@ -79,7 +79,7 @@ chk('el menú abre una calculadora aparte', /id="um-calculadora"[^>]*openCalcula
 chk('la herramienta usa la fórmula común, no otra copia', inicio >= 0 && fin > inicio && app.slice(inicio, fin).includes('gh_notaDesdePuntaje('));
 chk('cada evaluación sigue pidiendo solo nota', !leer('render-main.js').includes('Desde puntaje'));
 
-function escenarioCalculadora({profesor=false,exigenciaGuardada,nativa=false}={}){
+function escenarioCalculadora({profesor=false,exigenciaGuardada,nativa=false,escalaMax=7}={}){
   // Pauta sintética: una evaluación directa, dos casillas y una lista abierta.
   // La lista no se reinterpreta como una casilla al guardar.
   const ramo={id:'ramo-sintetico',nombre:'Ramo de prueba',categorias:[
@@ -101,7 +101,7 @@ function escenarioCalculadora({profesor=false,exigenciaGuardada,nativa=false}={}
   const llamadas=[];
   const ctx=vm.createContext({
     S:{ramos:[ramo]},document:{getElementById:el,querySelectorAll:()=>[]},gh_notaDesdePuntaje,gh_tablaPuntaje,
-    enAppNativa:()=>nativa,esCuentaProfesor:()=>profesor,ausenciaDeEvaluacion:()=>null,categoriaEximida:()=>false,
+    enAppNativa:()=>nativa,esCuentaProfesor:()=>profesor,escalaNotas:()=>({min:escalaMax>10?0:1,max:escalaMax,aprueba:escalaMax>10?55:4}),ausenciaDeEvaluacion:()=>null,categoriaEximida:()=>false,
     etiquetaCasilla:(_r,c,i)=>`${c.nombre} ${i+1}`,esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;'),
     openModal:()=>llamadas.push('abrir'),closeModal:()=>llamadas.push('cerrar'),
     showTab:s=>llamadas.push('tab:'+s),openRamo:id=>llamadas.push('ramo:'+id),
@@ -150,6 +150,14 @@ caso.el('calc-app-puntaje').value='0';caso.ctx.calcularNotaApp();
 chk('0/50 llega a 1,0',caso.el('calc-app-nota').textContent==='1,0');
 caso.el('calc-app-puntaje').value='51';caso.ctx.calcularNotaApp();
 chk('puntaje mayor al total bloquea el guardado',caso.el('calc-app-guardar').disabled&&caso.el('calc-app-error').textContent.includes('superar'));
+// La calculadora da notas de 1 a 7: en la USM (0 a 100) un 5,1 no es un 5 de 100.
+caso=escenarioCalculadora({escalaMax:100});
+caso.el('calc-app-puntaje').value='45';caso.el('calc-app-total').value='60';
+caso.el('calc-app-ramo').value=caso.ramo.id;caso.ctx.seleccionarRamoCalculadoraApp();
+caso.el('calc-app-destino').value='0';caso.ctx.calcularNotaApp();
+chk('en escala 0 a 100 no se puede guardar la nota de 1 a 7',caso.el('calc-app-guardar').disabled&&/1 a 7/.test(caso.el('calc-app-guardar-aviso').textContent));
+caso.ctx.guardarNotaCalculadoraApp();
+chk('y aunque se llame igual, no escribe en el ramo',!caso.llamadas.some(l=>/^(directa|casilla):/.test(l)));
 caso=escenarioCalculadora({profesor:true});
 chk('una cuenta solo profesor no abre la herramienta de estudiante',!caso.llamadas.includes('abrir'));
 
