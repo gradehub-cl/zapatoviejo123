@@ -758,7 +758,7 @@ async function pintarCentrosAdmin(raiz){
 if(typeof funcionDeAccion!=='function'&&typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('click',e=>{
   const el=e.target&&e.target.closest&&e.target.closest('[data-accion]');
   if(!el)return;
-  const permitidas={cambiarACentro,volverACuentaPropia,abrirPostulacionCentro,enviarPostulacionCentro,invitarACentro,compartirInvitacionCentro,entrarAlCentroDesdeModal,quitarMiembroCentro,salirDeCentro,abrirTraspasoCentro,enviarTraspasoCentro,responderTraspasoCentro,abrirAvisoCentro,enviarAvisoCentro,retirarAvisoCentro,cerrarAvisoCentro,silenciarCentro,closeModal};
+  const permitidas={cambiarACentro,volverACuentaPropia,abrirPostulacionCentro,enviarPostulacionCentro,invitarACentro,compartirInvitacionCentro,entrarAlCentroDesdeModal,quitarMiembroCentro,salirDeCentro,abrirTraspasoCentro,enviarTraspasoCentro,responderTraspasoCentro,abrirAvisoCentro,enviarAvisoCentro,retirarAvisoCentro,cerrarAvisoCentro,silenciarCentro,verCarreraCentro,abrirAyudantiaCentro,enviarAyudantiaCentro,retirarAyudantiaCentro,mostrarQRBienvenidaCentro,apuntarseAyudantiaCentro,closeModal};
   const fn=permitidas[el.dataset.accion];
   if(typeof fn!=='function')return;
   let args=[];
