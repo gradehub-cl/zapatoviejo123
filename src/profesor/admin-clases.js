@@ -1,46 +1,6 @@
-
-// ─── ADMINISTRACIÓN DE CLASES ───────────────────────────────────────────────
-//
-// Una pestaña que aparece solo en cuentas de admin.administradores (pedido de
-// Lucas del 2026-09-25). Que aparezca o no es cosmético: cada dato y cada
-// acción pasa por funciones del servidor que exigen estar en la lista Y haber
-// entrado con el segundo factor (supabase/administradores.sql). Por eso la
-// página parte por renderPuertaDosPasos.
-let soyAdministradorCache=false,sesionMarketplaceVersion=0;
-async function cargarSoyAdministrador(){
-  if(!supabaseClient||!currentUser)return false;
-  const cuenta=sesionProfesorClase(),version=sesionMarketplaceVersion;
-  try{
-    const {data,error}=await supabaseClient.rpc('soy_administrador');
-    if(cuenta!==sesionProfesorClase()||version!==sesionMarketplaceVersion)return false;
-    soyAdministradorCache=!error&&data===true;
-  }catch(e){if(cuenta===sesionProfesorClase()&&version===sesionMarketplaceVersion)soyAdministradorCache=false;}
-  return soyAdministradorCache;
-}
-function esAdministrador(){return soyAdministradorCache;}
-// Al cerrar sesión, lo que se sabía de la cuenta anterior se olvida: si no, quien
-// entra después en el mismo navegador sin recargar hereda sus pestañas de
-// profesor y de administración y su ficha de profesor en pantalla (reportado
-// el 2026-09-30 al crear una cuenta nueva tras usar la de admin).
-function olvidarSesionMarketplace(){
-  sesionMarketplaceVersion++;
-  olvidarEncuestas();
-  soyAdministradorCache=false;
-  alcanceFilasAdmin=new Map();
-  vistaAdmin={area:'anuncios',seccion:'campanas',busqueda:'',estado:'publicado',profesores:null,busquedaProfesores:''};
-  olvidarPerfilProfesor();
-  anunciosRecomendacion={tenant:null,lista:null,pidiendo:false};
-}
-
-async function renderAdmin(){
-  const raiz=document.getElementById('admin-body');
-  if(!raiz)return;
-  // El admin usa los gráficos y paneles de profesor.js.
-  if(typeof cargarPanelProfesor==='function'&&!await cargarPanelProfesor())return pintarPanelProfesorFallido(raiz,'admin');
-  if(typeof renderPuertaDosPasos!=='function'){raiz.innerHTML='<p class="profesor-info">No disponible.</p>';return;}
-  await renderPuertaDosPasos(raiz,{titulo:'Entra con tu segundo factor',alPasar:()=>pintarPanelAdmin(raiz)});
-}
-
+// ─── ADMINISTRACIÓN DE CLASES (panel) ───────────────────────────────────────
+// La entrada (quién es admin, renderAdmin y olvidar la sesión) vive en
+// src/marketplace/admin-entrada.js; esto se baja con profesor.js al abrir Admin.
 // Qué pasa con un anuncio hoy, en palabras de quien administra.
 function estadoAdminAnuncio(a,costo,ahora=Date.now()){
   const vig=vigenciaAnuncio(a,ahora);
@@ -321,6 +281,12 @@ function ordenFilasAdmin(x,y){
 // recuerda unos minutos. Desconocido nunca equivale a cero: queda «—».
 const ALCANCE_BAJO_ADMIN=.1,MINIMO_ALCANCE_ADMIN=5,DURACION_ALCANCE_ADMIN=5*60*1000;
 let alcanceFilasAdmin=new Map();
+// Al cerrar sesión (olvidarSesionMarketplace): quien entre después no hereda
+// filtros ni cifras de la cuenta anterior.
+function olvidarPanelAdmin(){
+  alcanceFilasAdmin=new Map();
+  vistaAdmin={...VISTA_ADMIN_INICIAL};
+}
 function alcanceFilaAdminHTML(p){
   const n=p&&p.activos_ramo;
   if(!p||n<MINIMO_ALCANCE_ADMIN)return `<b>—</b>${p?'<small>Muy pocas personas</small>':''}`;

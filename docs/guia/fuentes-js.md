@@ -76,8 +76,8 @@ No necesitas leer el índice ni mantener una lista de funciones a mano.
 | `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador |
 | `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, OCR, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS |
 | `src/app-session/` | cliente, acceso, errores, correo/clave, OAuth, aislamiento de caché, entrada/salida, sync, legal, MFA |
-| `src/marketplace/` | perfil/logo, catálogo, campañas/métricas, recomendación, admin, compartir con profes, encuestas |
-| `src/profesor/` | panel de profes, carga diferida: alumnos, editor de anuncios, gráficos, resumen |
+| `src/marketplace/` | perfil/logo, catálogo, campañas/métricas, recomendación, entrada al admin (`admin-entrada.js`), compartir con profes, encuestas |
+| `src/profesor/` | paneles de profes y admin, carga diferida: alumnos, editor de anuncios, gráficos, resumen, admin |
 | `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor |
 | `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla |
 

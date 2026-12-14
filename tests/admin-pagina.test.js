@@ -30,7 +30,7 @@ function nodo(){const n={textContent:'',value:'',hijos:{},addEventListener(){},q
   let html='';Object.defineProperty(n,'innerHTML',{get(){return html},set(v){html=String(v);}});return n;}
 const ctx={console,Intl,Promise,currentUser:{id:"admin-sintetico"},esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),
   document:{getElementById(){return null;},addEventListener(){}},showToast(){},showConfirm(){}};
-vm.createContext(ctx);vm.runInContext(leer('marketplace.js'),ctx);
+vm.createContext(ctx);vm.runInContext((leer('marketplace.js')+'\n'+leer('profesor.js')),ctx);
 const run=c=>vm.runInContext(c,ctx);
 const ahora=Date.parse('2026-10-01T15:00:00Z');ctx.__ahora=ahora;
 const iso=d=>new Date(ahora+d*864e5).toISOString();

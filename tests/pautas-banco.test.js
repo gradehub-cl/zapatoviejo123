@@ -43,7 +43,7 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  await db.exec('reset role');assert.equal((await db.query("select public from storage.buckets where id='pautas-programas'")).rows[0].public,false);
  await db.query('delete from auth.users where id=$1',[id(1)]);assert.equal((await db.query('select revisado_por from pautas_banco')).rows[0].revisado_por,null,'borrar revisor no borra programa');
  // El HTML escapa comentarios y no presenta una pauta sin documento como verificada.
- const ctx={esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;')};vm.createContext(ctx);vm.runInContext(read('src/marketplace/admin-pautas.js'),ctx);
+ const ctx={esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;')};vm.createContext(ctx);vm.runInContext(read('src/profesor/admin-pautas.js'),ctx);
  const html=ctx.filaPautaBancoHTML({...filas[0],nombre:'<script>',variantes:[{personas:1,origen:'explicito',seccion:2,estructura:[],comentarios:['<img onerror=x>']}]},0);
  assert(!html.includes('<script>'));assert(html.includes('&lt;img'));assert(html.includes('Fuente documental no registrada'));
  const origenes=ctx.filaPautaBancoHTML({...filas[0],variantes:['correccion','confirmacion','automatico'].map(origen=>({personas:3,origen,seccion:null,estructura:[],comentarios:[]}))},0);

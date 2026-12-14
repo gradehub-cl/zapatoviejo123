@@ -22,8 +22,13 @@ const PERMITIDOS={
   // Ya pasaron por cargarPanelProfesor(): renderProfesor y renderAdmin lo
   // esperan antes de pintar; Alumnos se pinta después de la carga.
   'src/marketplace/metricas-anuncios.js':['renderPanelProfesor','renderBorradorProfesor','presupuestoProfesorHTML','barrasDetalleClaseHTML','campanasSeCompranAqui'],
-  'src/marketplace/admin-clases.js':['barrasDetalleClaseHTML','renderBorradorProfesor','numeroPrivado'],
-  'src/marketplace/admin-estadisticas.js':['prepararMetricasClase','detalleMetricasClaseHTML','enlazarSelectoresPrivados','anunciosAdminEditorialHTML','enlazarAdminEditorial'],
+  // renderAdmin espera la carga; olvidarPanelAdmin va con typeof.
+  'src/marketplace/admin-entrada.js':['pintarPanelAdmin','olvidarPanelAdmin'],
+  // Solo los pinta el panel de admin (admin-estadisticas.js), ya cargado.
+  'src/marketplace/encuestas.js':['barrasAdminHTML'],
+  'src/marketplace/denuncias.js':['ordenarDenunciasHoyAdmin'],
+  'src/marketplace/denuncias-usuarios.js':['ordenarDenunciasHoyAdmin'],
+  'src/marketplace/centros.js':['centrosPendientesHoyAdmin'],
   'src/marketplace/alumnos-compartir.js':['verPreparacionCompartida'],
   'src/app/navegacion.js':['renderAlumnosTab'],
 };
@@ -39,10 +44,12 @@ for(const [bundle,fuentes] of Object.entries(orden)){
   }
 }
 chk('fuera del panel solo se nombran funciones del panel después de cargarlo'+(fuera.length?': '+fuera.join(', '):''),!fuera.length);
+chk('el panel de admin también vive en profesor.js',['admin-clases','admin-estadisticas','admin-hoy','admin-pautas','admin-por-cobrar'].every(n=>orden['profesor.js'].includes('src/profesor/'+n+'.js')));
+chk('cerrar sesión no toca el estado del admin si nunca se abrió',/typeof olvidarPanelAdmin==='function'\)olvidarPanelAdmin\(\)/.test(leer('src/marketplace/admin-entrada.js'))&&!/alcanceFilasAdmin|vistaAdmin/.test(leer('src/marketplace/admin-entrada.js')));
 chk('verPreparacionCompartida pasa por conPanelProfesor',/conPanelProfesor\(\(\)=>verPreparacionCompartida/.test(leer('src/marketplace/alumnos-compartir.js')));
 chk('renderProfesor y renderAdmin esperan la carga antes de pintar',
   /async function renderProfesor\(\)\{[\s\S]{0,200}await cargarPanelProfesor\(\)/.test(leer('src/marketplace/metricas-anuncios.js'))
-  &&/async function renderAdmin\(\)\{[\s\S]{0,200}await cargarPanelProfesor\(\)/.test(leer('src/marketplace/admin-clases.js')));
+  &&/async function renderAdmin\(\)\{[\s\S]{0,200}await cargarPanelProfesor\(\)/.test(leer('src/marketplace/admin-entrada.js')));
 
 // El cargador: una sola petición, con la versión del commit, y un fallo deja reintentar.
 const fuente=leer('src/app/catalogo-carga.js');

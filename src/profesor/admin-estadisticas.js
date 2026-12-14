@@ -334,7 +334,8 @@ function enlazarTemaFestivoAdmin(raiz){
 // La vista elegida sobrevive al repintado: cada acción vuelve a pintar el
 // panel, y quien publicaba desde "Por revisar" caía de vuelta en "Campañas"
 // con la búsqueda y el filtro borrados.
-let vistaAdmin={area:'hoy',personas:'profesores',seccion:'campanas',busqueda:'',estado:'publicado',profesores:null,busquedaProfesores:''};
+const VISTA_ADMIN_INICIAL={area:'hoy',personas:'profesores',seccion:'campanas',busqueda:'',estado:'publicado',profesores:null,busquedaProfesores:''};
+let vistaAdmin={...VISTA_ADMIN_INICIAL};
 // Esta bandeja se crea solo después de renderPuertaDosPasos. El RPC vuelve a
 // exigir en el servidor una cuenta administradora con el segundo factor (aal2).
 async function pintarReportesProgramaAdmin(raiz){

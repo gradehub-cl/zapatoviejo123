@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 const consultas=[],ctx={console,URL,S:{tenant:'uc'},currentUser:{id:'propio'},esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
-vm.createContext(ctx);vm.runInContext(read('marketplace.js'),ctx);const run=s=>vm.runInContext(s,ctx),plain=x=>JSON.parse(JSON.stringify(x));
+vm.createContext(ctx);vm.runInContext((read('marketplace.js')+'\n'+read('profesor.js')),ctx);const run=s=>vm.runInContext(s,ctx),plain=x=>JSON.parse(JSON.stringify(x));
 const base={nombre_publico:'Academia de prueba',presentacion:'Descripción sintética del perfil por universidad.',tipo_perfil:'empresa',universidades:['uc','uai','udd'],ramos:'ANT101',ramos_por_universidad:{uc:['SYN101','REPETIDA1'],uai:['UAI101','REPETIDA1'],udd:['UDD101']}};
 const validar=e=>{ctx.e=e;return plain(run('validarPerfilProfesor(e)'))};
 const datos=validar(base);assert.equal(datos.ok,true);assert.deepEqual(datos.datos.ramos_siglas,['SYN101','REPETIDA1','UAI101','UDD101'],'la unión no duplica una sigla de dos universidades');
