@@ -58,7 +58,9 @@ chk('público, ramos, universidad y tipo no se proponen',!/'(criterios|ramos_sig
 chk('aprobar exige administrador',/admin\.exigir_administrador\(\)/.test(resolver));
 chk('aprobar no toca estado, publicación ni medición',!/estado\s*=\s*'|publicado_at\s*=|medicion_desde\s*=/.test(resolver.slice(resolver.indexOf('update public.tutor_anuncios'),resolver.indexOf('where id = p_anuncio_id;'))));
 chk('el descuento exige el permiso del perfil',/not public\.puedo_poner_descuento\(\)/.test(enviar));
-chk('el permiso parte apagado y el cliente no lo escribe',/descuento_propio boolean not null default false/.test(sql)&&!/grant update \(descuento_propio\)/.test(sql));
+// Regla cambiada el 2026-12-14 (Lucas): todo profesor aprobado pone descuentos.
+chk('puede poner descuento todo profesor aprobado, y solo aprobado',(()=>{const f=tramo('function public.puedo_poner_descuento','$$;');return /p\.user_id = auth\.uid\(\) and p\.estado = 'aprobado'/.test(f)&&!/descuento_propio/.test(f.replace(/--.*$/gm,''));})());
+chk('el cliente no escribe descuento_propio',!/grant update \(descuento_propio\)/.test(sql));
 chk('la tabla de ediciones tiene RLS y FK a auth.users con cascade',/alter table public\.tutor_anuncio_ediciones enable row level security/.test(sql)&&/autor_id\s+uuid not null references auth\.users\(id\) on delete cascade/.test(sql));
 chk('el cliente solo lee sus ediciones',/grant select on public\.tutor_anuncio_ediciones to authenticated/.test(sql)&&!/grant (insert|update|delete)[^;]*tutor_anuncio_ediciones/.test(sql));
 
