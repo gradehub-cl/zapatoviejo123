@@ -620,7 +620,7 @@ function contexto({search='',sesion=false}={}){
     (rh.match(/data-ramos-fila/g)||[]).length===2&&
     /aria-expanded="false"/.test(rh)&&/data-ver-ramo="MAT1620" aria-label="Ver alumnos de Cálculo II"/.test(rh));
   chk('reprobando usa el conteo oficial, sin colorear la muestra chica',
-    /Reprobando<\/span><strong>1<\/strong><small>Reforzar/.test(rh)&&
+    /Reprobando<\/span><strong>1<\/strong><small>Necesitan apoyo/.test(rh)&&
     /ramos-gris">[\s\S]*?Diferencia<\/span><strong>−0,2/.test(rh));
   chk('conserva el aviso de causalidad y los blancos de 44 px',
     /no demuestra que se deba a las clases/.test(rh)&&
@@ -781,7 +781,7 @@ function contexto({search='',sesion=false}={}){
     &&/id="alumnos-mas"/.test(inicial51));
   chk('abre en el Resumen, con esta semana y a quién atender, sin la comparación',
     a.run(`__panelNodos['#alumnos-vista-resumen'].hidden`)===false&&a.run(`__panelNodos['#alumnos-vista-lista'].hidden`)===true&&
-    /Esta semana/.test(a.run(`__panelNodos['#alumnos-vista-resumen'].innerHTML`))&&/Necesitan atención/.test(a.run(`__panelNodos['#alumnos-vista-resumen'].innerHTML`))&&
+    /Esta semana/.test(a.run(`__panelNodos['#alumnos-vista-resumen'].innerHTML`))&&/Necesitan apoyo/.test(a.run(`__panelNodos['#alumnos-vista-resumen'].innerHTML`))&&
     a.run(`__panelNodos['#alumnos-compara-wrap'].hidden`)===true);
   a.run(`__tabsPanel[1].handlers.click()`);
   a.run(`__panelNodos['#alumnos-mas'].handlers.click()`);
@@ -1037,7 +1037,7 @@ function contexto({search='',sesion=false}={}){
     /Ahora <b>\+0,7/.test(grafG)&&/<small>Cambio<\/small>\+1,7<small>puntos/.test(grafG));
   // Sin textos explicativos (Lucas, 2026-10-27): cada cifra dice su total («De 12 alumnos»).
   chk('resumen precisa el período y no explica de más',
-    !/Un alumno puede estar al borde en un ramo y reprobando otro/.test(htmlR)&&/Evaluaciones en 7 días/.test(htmlR));
+    !/Un alumno puede estar al borde en un ramo y reprobando otro/.test(htmlR)&&/Dónde poner tu esfuerzo/.test(htmlR)&&/Esta semana/.test(htmlR));
 
   console.log('\n=== Exportar a Excel ===');
   a.run(`globalThis.__exp=[
