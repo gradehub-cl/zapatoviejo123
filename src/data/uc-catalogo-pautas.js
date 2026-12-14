@@ -74,6 +74,13 @@ const PRESETS_UC_CATALOGO={
   'Estrategias de Análisis Organizacional':{sigla:'TSL335',evals:[['Control de lectura',15],['Análisis de práctica',40],['Informe escrito',45]]},
   'Gestión y Liderazgo de Intervenciones':{sigla:'TSL490',evals:[['Ensayo individual',20],['Prueba individual escrita',35],['Trabajo grupal',45]]},
   'Políticas Públicas y Ciudadanía':{sigla:'TSL496',evals:[['Ensayo',35],['Propuesta implementación de política pública',65]]},
+  // 2026-12-14: teológicos que se dictan en 2026-2 (Buscacursos) y que estudiantes
+  // UC ya tienen en la app sin ponderaciones. Fuera de malla, pero todo
+  // estudiante UC toma teológicos; mismo criterio de Lucas (cada evaluación con
+  // su peso y cantidad). Registro en docs/programas-uc-catalogo-2026.json.
+  'Fin de los Tiempos. Mitos y Realidad':{sigla:'TTF073',evals:[['Informe de película',15],['Control de lectura',25],['Prueba escrita',30],['Examen final oral',30]]},
+  'Cristianismo y Disidencia: Una Mirada Histórica':{sigla:'TTF081',evals:[['Pruebas parciales',60,{slots:3}],['Examen final',40]],reglasDelCurso:['Programa del catálogo UC (TTF081). Se exige al menos 75% de asistencia; la app no registra asistencia']},
+  'Arte y Revelación':{sigla:'TTF100',evals:[['Pruebas',60,{slots:2}],['Ensayo',40]]},
 };
 // Se suman a PRESETS_UC sin reemplazar ninguna clave que ya exista.
 for(const [k,v] of Object.entries(PRESETS_UC_CATALOGO))if(!(k in PRESETS_UC))PRESETS_UC[k]=v;
