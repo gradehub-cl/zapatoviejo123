@@ -26,8 +26,9 @@ const TUTORIAL_PASOS={
   ],
   ramo:[
     {el:'.ramo-hero-num-row',titulo:'Cómo vas en el ramo',texto:'Tu promedio con las ponderaciones del programa. El color dice si vas aprobando, al borde o reprobando.'},
-    {el:'#cat-list .eval-sub, #cat-list .eval-row',titulo:'Pon tus notas',texto:'Toca la casilla y escribe la nota. Todo se recalcula al tiro.'},
     {el:'#sim-btn',titulo:'Simula',texto:'Prueba notas que todavía no tienes y mira cuánto necesitas para aprobar.'},
+    {el:'#calif-accion',titulo:'Califica a tu profe',texto:'Tu opinión ayuda a otros a elegir sección y profe.'},
+    {el:'#ramo-mas',titulo:'Más del ramo',texto:'Cambia profe, créditos o color, ajusta las evaluaciones y sus ponderaciones, o reporta si el programa no calza con tu curso.'},
   ],
   agenda:[
     {el:'#agenda-vista .agenda-vista',titulo:'Evaluaciones u horario',texto:'Mira lo que se viene o tu semana de clases.'},
