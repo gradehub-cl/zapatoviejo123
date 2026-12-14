@@ -25,7 +25,7 @@ function alcanceAdminHTML(filas,periodo,metrica,ahora,{comparar=true,enCurso=fal
 }
 // Lo que están gastando las campañas activas y lo ya registrado, sin desplegar.
 const CONCEPTOS_COSTO_ADMIN={vista:'Por vistas',apertura:'Por aperturas',contacto:'Por contactos',dia:'Por días'};
-function dineroAdminHTML(costos,r){
+function dineroAdminHTML(costos,r,debe=r.deuda){
   const pagadas=costos.filter(c=>!c?.sinCosto),costo=pagadas.length&&pagadas.every(Boolean)?sumarCostosCampana(pagadas):null;
   const n=costos.length,titulo=n?`${n} ${n===1?'campaña activa':'campañas activas'}`:'Sin campañas activas';
   const valor=costo?pesosClase(costo.total):n&&!pagadas.length?'Sin costo':'—';
@@ -35,21 +35,21 @@ function dineroAdminHTML(costos,r){
     <div class="adm-metrica adm-metrica-plana"><span>${esc(titulo)}</span><strong>${esc(valor)}</strong>${tope?`<small>de ${esc(pesosClase(tope))} de tope</small>`:''}</div>
     ${tope?`<div class="adm-riel" aria-hidden="true"><i style="transform:scaleX(${Math.min(1,costo.total/tope).toFixed(3)})"></i></div>`:''}
     ${costo?`<div class="adm-partes">${costo.partes.filter(p=>p.subtotal>0).map(p=>`<div class="adm-parte"><span>${esc(CONCEPTOS_COSTO_ADMIN[p.clave]||p.clave)}</span><b>${esc(pesosClase(p.subtotal))}</b></div>`).join('')}</div>`:''}
-    <div class="adm-filas-dato" title="Incluye publicaciones anteriores">${fila('Cobrado',pesosClase(r.cobrado))}${fila('En deuda',pesosClase(r.deuda),r.deuda>0?'est-baja':'')}</div>
+    <div class="adm-filas-dato" title="Incluye publicaciones anteriores">${fila('Cobrado',pesosClase(r.cobrado))}${fila('Por cobrar',pesosClase(debe))}</div>
   </section>`;
 }
-function anunciosAdminEditorialHTML(profesores,ahora,historial=null,alcance=null){
+function anunciosAdminEditorialHTML(profesores,ahora,historial=null,alcance=null,inicios=null){
   const filas=datosAdminEditorial(historial,alcance),r=resumenAdminClases(profesores,ahora);
   const costos=filasAdminHig(profesores,ahora).filter(f=>f.estado[1]==='publicado').map(f=>f.costo);
   return `<div class="est adm" data-pe-admin>
-    ${atencionAdminHTML(profesores,ahora,true)}
+    ${atencionAdminHTML(profesores,ahora,true,inicios)}
     ${historial===null?'<p class="est-aviso" role="status">Historial completo y métricas por anuncio: aplica paneles_historial.sql. El rango usa los días disponibles.</p>':''}
     <div class="adm-dos">
       <section class="adm-tarjeta" aria-label="Alcance de los anuncios">
         <div class="adm-tarjeta-cabeza">${periodoPrivadoHTML('7')}<span class="pe-sub">${filas?.some(d=>Object.hasOwn(d,'vistas_total'))?'En total · día de Chile · histórico mínimo':'Personas por campaña · historial disponible'}</span></div>
         <div data-pe-admin-alcance>${alcanceAdminHTML(filas,'7','vistas',ahora)}</div>
       </section>
-      ${dineroAdminHTML(costos,r)}
+      ${dineroAdminHTML(costos,r,porCobrarAdmin(profesores,ahora,inicios).debe)}
     </div></div>`;
 }
 function enlazarAdminEditorial(raiz,historial,alcance,ahora){
