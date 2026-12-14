@@ -1,0 +1,50 @@
+# Cambios que se decidió NO llevar entre main e ios (bin/divergencia.js los salta).
+# Formato: #PR o sha, tipo y motivo. Tipos:
+#   solo-main  web, landing, deploy o functions/ (se publican solo desde main)
+#   solo-ios   propio de la app y sin sentido en la web ni en Android
+#   ya-esta    la otra rama lo tiene con otra PR (nombrarla)
+#   no-aplica  lo que falta es un puente o ajuste propio de esa rama
+# Una PR gemela que nombra a la original («(de #1774)») no necesita estar acá.
+
+# Landing y páginas públicas de gradehub.cl
+#1686 solo-main landing
+#1692 solo-main landing (muro en vivo)
+#1693 solo-main landing
+#1694 solo-main landing
+#1697 solo-main landing
+#1698 solo-main landing
+#1703 solo-main página /profes
+#1707 solo-main landing y /profes
+#1739 solo-main landing
+#1740 solo-main /profes
+#1744 solo-main /profes
+#1745 solo-main landing
+#1746 solo-main landing
+#1747 solo-main landing
+#1749 solo-main landing
+#1750 solo-main landing
+#1752 solo-main landing
+#1754 solo-main landing
+#1758 solo-main landing y robots.txt
+#1765 solo-main landing
+#1768 solo-main página /centros
+#1771 solo-main landing
+#1776 solo-main landing
+#1778 solo-main pie de las páginas públicas
+#1804 solo-main página /convenios
+
+# Deploy, service worker, proxies y functions/ (solo se publican desde main)
+#1726 solo-main minificar dist/ en el deploy de la web
+#1731 solo-main service worker por contenido (la app no usa el SW)
+#1736 solo-main GA por /ga/ y CSP de la web
+#1757 solo-main proxies de functions/
+#1760 solo-main trampas: functions/api y robots.txt
+#1769 solo-main llms.txt
+#1780 solo-main Canvas pegando el token en la web; la app lo manda sola
+#1809 solo-main herramientas de la app llevadas a la web; ios ya las tenía
+
+# Mismo cambio con otra PR en la otra rama
+#1792 ya-esta ios lo tiene como #1791 (tutorial)
+#1791 ya-esta main lo tiene como #1792 (tutorial)
+#1701 ya-esta main lo tiene como #1730; #1806 lo reemplazó después
+#1784 no-aplica lo que falta en main es el puente data-accion solo de ios (centros.js)
