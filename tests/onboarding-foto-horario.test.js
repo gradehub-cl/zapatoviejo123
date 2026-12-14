@@ -29,7 +29,7 @@ console.log('\n=== Solo en la app y donde sabemos leer el horario ===');
 run('obTipo="estudiante";selectedTenant="uc";');
 chk('en la web no aparece',run('obFotoHorarioHTML()')==='');
 ctx.window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'};
-chk('en la app aparece primero, con su texto',/Sube una foto de tu horario/.test(run('obFotoHorarioHTML()')));
+chk('en la app aparece primero, con su texto',/Sube tu horario/.test(run('obFotoHorarioHTML()')));
 chk('FEN también la tiene',run('selectedTenant="fen";obOfreceFotoHorario()')===true);
 chk(`sin lector para ${sinFoto} no se ofrece`,!sinFoto||run(`selectedTenant=${JSON.stringify(sinFoto)};obFotoHorarioHTML()`)==='');
 chk('el profesor no la ve',run('selectedTenant="uc";obTipo="profesor";obOfreceFotoHorario()')===false);
