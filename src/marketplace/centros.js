@@ -130,6 +130,18 @@ async function alEntrarCentros(){
   abrirPostulacionCentro();
 }
 
+// Al cerrar sesión: el centro activo y lo cargado eran de la cuenta que salió.
+// Sin esto, la siguiente que entra en este navegador veía la pestaña Centro (y
+// la directiva y los avisos ya cargados) de la anterior hasta que llegaban los
+// suyos. Silenciados, cerrados y votos se quedan: son de este dispositivo.
+function olvidarCentros(){
+  ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');
+  centrosCache=null;centrosCargando=null;centroInvitacion=null;
+  centroDirectiva={};centroAvisos={};centroEstadisticas={};centroCarreraVista={};
+  centroAyudantias={};centroBienvenida={};centroEncuestas={};centroVerificaciones={};
+  avisosCentroInicio=null;avisosCentroPedidos=false;ayudantiasCentroInicio=[];
+  encuestasCentroInicio=[];verificacionesCentroInicio=[];resultadosEncuestaInicio={};
+}
 function cambiarACentro(id){
   ponerClaveLocal(CLAVE_CENTRO_ACTIVO,id);
   if(!modoCentro()){ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');return;}
@@ -326,15 +338,16 @@ async function compartirInvitacionCentro(){
   }catch(e){}
 }
 async function unirmeACentro(codigo){
-  let ok=false;
-  try{const {error}=await supabaseClient.rpc('centro_unirme',{p_codigo:codigo});ok=!error;}catch(e){}
+  let ok=false,unido=null;
+  try{const {data,error}=await supabaseClient.rpc('centro_unirme',{p_codigo:codigo});ok=!error;unido=data&&data.centro||null;}catch(e){}
   const modal=document.getElementById('modal-content');
   if(!ok){
     modal.innerHTML='<div class="modal-title">La invitación no sirve</div><p class="centro-ayuda">Ya se usó o venció. Pídele a la presidencia de tu centro un link nuevo.</p><div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Entendido</button></div>';
     openModal();return;
   }
   await cargarCentros();
-  const nuevo=centrosPropios()[centrosPropios().length-1];
+  // El centro al que se unió, no el último de la lista (el orden no está garantizado).
+  const nuevo=centrosPropios().find(c=>c.id===unido)||centrosPropios()[centrosPropios().length-1];
   modal.innerHTML=`<div class="modal-title">Ya eres parte de la directiva</div><p class="centro-ayuda">Puedes cambiar a la cuenta del centro cuando quieras desde Perfil.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Después</button><button type="button" class="btn-confirm" data-accion="entrarAlCentroDesdeModal">Entrar al centro</button></div>`;
   modal.dataset.centro=nuevo?nuevo.id:'';
   openModal();
@@ -346,15 +359,22 @@ function entrarAlCentroDesdeModal(){
   const c=(typeof centrosCache!=='undefined'&&Array.isArray(centrosCache))?centrosCache.find(x=>x.id===id)||centrosPropios()[0]:null;
   if(c)cambiarACentro(c.id);
 }
-async function quitarMiembroCentro(userId){
+// Sacar o salir no tiene vuelta atrás sin un link nuevo: se confirma antes.
+function quitarMiembroCentro(userId){
   const c=centroActivo();if(!c)return;
-  try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:userId});}catch(e){}
-  delete centroDirectiva[c.id];renderCentro();
+  const m=(centroDirectiva[c.id]||[]).find(x=>x.user_id===userId);
+  const quien=m&&m.username?'@'+m.username:'esta persona';
+  showConfirm(`¿Sacar a ${quien} de la directiva?`,`Deja de ver la cuenta de ${c.nombre}. Para que vuelva, tendrás que mandarle un link nuevo.`,async()=>{
+    try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:userId});}catch(e){}
+    delete centroDirectiva[c.id];renderCentro();
+  },{label:'Sacar',focusCancel:true});
 }
-async function salirDeCentro(){
+function salirDeCentro(){
   const c=centroActivo();if(!c||!currentUser)return;
-  try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:currentUser.id});}catch(e){}
-  await cargarCentros();volverACuentaPropia();
+  showConfirm(`¿Salir de ${c.nombre}?`,'Dejas de ver la cuenta del centro. Para volver, la presidencia tendrá que mandarte un link nuevo.',async()=>{
+    try{await supabaseClient.rpc('centro_quitar_miembro',{p_centro:c.id,p_user:currentUser.id});}catch(e){}
+    await cargarCentros();volverACuentaPropia();
+  },{label:'Salir',focusCancel:true});
 }
 
 // ── Traspasar el mando ──
@@ -763,6 +783,9 @@ async function enviarVerificacionCentro(clave,estado){
 let verificacionesCentroInicio=[];
 function selloCentroDeRamo(r){
   if(!r||!r.nombre||!Array.isArray(verificacionesCentroInicio))return null;
+  // Los sellos llegan de los centros de la U de la cuenta: un ramo de otra U
+  // con el mismo nombre se calcula con otro programa y no lleva ese sello.
+  if((r.origen&&r.origen.tenant||S.tenant)!==S.tenant)return null;
   const clave=normName(r.nombre);
   const v=verificacionesCentroInicio.find(x=>x.ramo_key===clave);
   return v?v.centro:null;
@@ -910,10 +933,17 @@ async function votarEncuestaCentro(id,opcion){
   const ids=Object.keys(votadas);if(ids.length>100)delete votadas[ids[0]];
   ponerClaveLocal(CLAVE_ENCUESTAS_VOTADAS,JSON.stringify(votadas));
   renderAvisosCentroInicio();
+  let llego=false;
   try{
     const {data,error}=await supabaseClient.rpc('centro_votar_encuesta',{p_encuesta:id,p_opcion:opcion});
-    if(!error&&data)resultadosEncuestaInicio[id]=data;
+    if(!error&&data){resultadosEncuestaInicio[id]=data;llego=true;}
   }catch(e){}
+  // Sin conexión el voto no se contó: se olvida acá para que pueda votar de nuevo
+  // en vez de quedar como «Votaste» sin que el servidor lo sepa.
+  if(!llego){
+    const v=encuestasVotadasCentro();delete v[id];ponerClaveLocal(CLAVE_ENCUESTAS_VOTADAS,JSON.stringify(v));
+    if(typeof showToast==='function')showToast('No pudimos contar tu voto. Intenta de nuevo.',true);
+  }
   renderAvisosCentroInicio();
 }
 // Solo las de ramos que la persona tiene este semestre, de su carrera.
