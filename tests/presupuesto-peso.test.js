@@ -1,0 +1,41 @@
+// Presupuesto de peso (informe «app web imparable»): lo que baja el teléfono
+// al abrir GradeHub no puede crecer sin que alguien lo decida. Mide brotli de
+// los siete bundles y styles.css tal como salen de `npm run build` (sin
+// minificar: el deploy les saca ~30% más, así que esto es el peor caso).
+//
+// Si una PR pasa un tope: primero mira si se puede cargar después (solo para
+// un rol o una pestaña) o reutilizar algo que ya existe. Si de verdad hace
+// falta, sube el número acá y explica en la PR por qué.
+// Línea base 14-12-2026 (main 605b8e1, brotli 9): 1.087 KB en total.
+const fs=require('fs'),path=require('path'),zlib=require('zlib');
+const raiz=path.join(__dirname,'..');
+const KB=1000;
+// Tope por archivo ≈ línea base + 6%; el total, + 4%: varios archivos pueden
+// crecer un poco, pero no todos a la vez.
+const TOPES={
+  'data.js':99*KB,
+  'engine.js':38*KB,
+  'app.js':458*KB,
+  'app-session.js':51*KB,
+  'marketplace.js':213*KB,
+  'render-main.js':109*KB,
+  'render-agenda.js':25*KB,
+  'styles.css':163*KB,
+};
+const TOPE_TOTAL=1130*KB;
+let ok=0,fail=0,total=0;
+const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
+const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
+for(const [archivo,tope] of Object.entries(TOPES)){
+  const bytes=fs.readFileSync(path.join(raiz,archivo));
+  const br=zlib.brotliCompressSync(bytes,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9,[zlib.constants.BROTLI_PARAM_SIZE_HINT]:bytes.length}}).length;
+  total+=br;
+  chk(`${archivo}: ${kb(br)} de ${kb(tope)}`,br<=tope);
+}
+chk(`total: ${kb(total)} de ${kb(TOPE_TOTAL)}`,total<=TOPE_TOTAL);
+// Los bundles que existen tienen que estar todos medidos.
+const orden=JSON.parse(fs.readFileSync(path.join(raiz,'src/orden.json'),'utf8'));
+const sinTope=Object.keys(orden).filter(f=>!(f in TOPES));
+chk('cada bundle de src/orden.json tiene tope'+(sinTope.length?' — faltan: '+sinTope.join(', '):''),sinTope.length===0);
+console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
+process.exit(fail?1:0);
