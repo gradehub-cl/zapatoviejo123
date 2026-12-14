@@ -167,7 +167,7 @@ function filaAnuncioRevisionCanvas(p,index){
     +'<p style="font-size:.8125rem;color:var(--fg2);line-height:1.5;margin:6px 0 10px;">Según el anuncio “'+esc(p.anuncio.titulo)+'” del '+esc(fechaCorta(p.anuncio.publicado))+'.'
     +(!p.hora&&p.horaAnterior?' La hora no está indicada; se conserva '+esc(p.horaAnterior)+'.':'')+'</p>'
     +'<label class="modal-label" for="ics-evaluacion-'+index+'">Qué hacer</label>'
-    +'<select class="feedback-select" style="min-height:44px;width:100%;margin-bottom:0;" id="ics-evaluacion-'+index+'" data-ics-evaluacion onchange="asignarDestinoIcs('+index+',this.value)">'
+    +'<select class="feedback-select" style="min-height:44px;width:100%;margin-bottom:0;" id="ics-evaluacion-'+index+'" data-ics-evaluacion data-al-cambiar="asignarDestinoIcs" data-args="'+argsAccion(index,'$valor')+'">'
     +'<option value=""'+(!p.target?' selected':'')+'>No importar</option>'
     +'<option value="'+esc(p.targetAnuncio)+'"'+(p.target?' selected':'')+'>'+(anterior?'Aceptar cambio':'Agregar fecha')+'</option></select></div>';
 }

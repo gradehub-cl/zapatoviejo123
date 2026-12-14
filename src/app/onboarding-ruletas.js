@@ -119,7 +119,7 @@ function actualizarSemestreCalculado(){
   const frase=obVerano?`Estás en <b>${esc(nombreVeranoOnboarding())}</b>.`
     :`${pasaMarzo?'En marzo empiezas':'Vas en'} tu <b>${selectedSem}° semestre</b>.`;
   caja.innerHTML=`<span>${frase}</span>`+
-    (editar&&editar.hidden?'<button type="button" class="ob-sem-cambiar" onclick="mostrarSemestreManual()">Cambiar</button>':'');
+    (editar&&editar.hidden?'<button type="button" class="ob-sem-cambiar" data-accion="mostrarSemestreManual">Cambiar</button>':'');
   const boton=document.getElementById('ob-sem-verano');
   if(boton){boton.textContent=nombreVeranoOnboarding();boton.setAttribute('aria-pressed',obVerano?'true':'false');}
 }

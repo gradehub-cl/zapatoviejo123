@@ -57,11 +57,11 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso sintético',sigla:'SY
   check('con los avisos vigentes',/control 2 de Curso sintético/.test(h)&&/Revisa el correo/.test(h));
   check('sin los vencidos ni los mal formados',!/Este ya venció/.test(h)&&!/Basura/.test(h));
   check('dice quién avisó y hasta cuándo',/Claude · Hasta mañana/.test(h)&&/ChatGPT · Hasta hoy/.test(h));
-  check('el aviso con ramo ofrece abrirlo',/onclick="openRamo\('r1'\)">Ver ramo/.test(h));
+  check('el aviso con ramo ofrece abrirlo',/data-accion="openRamo" data-args="\[&quot;r1&quot;\]">Ver ramo/.test(h));
   check('cada aviso se puede descartar con nombre accesible',(h.match(/aria-label="Descartar aviso: /g)||[]).length===2);
-  check('las ponderaciones abren su revisión',/abrirPropuestasPautaAgente\(\)/.test(h)&&/Ponderaciones/.test(h));
-  check('las notas llevan a la ficha',/1 nota/.test(h)&&/openRamo\('r1'\)[^]*Revisar/.test(h));
-  check('los ramos del horario abren su hoja',/1 ramo para agregar/.test(h)&&/abrirRamosPropuestos\(\)/.test(h));
+  check('las ponderaciones abren su revisión',/data-accion="abrirPropuestasPautaAgente"/.test(h)&&/Ponderaciones/.test(h));
+  check('las notas llevan a la ficha',/1 nota/.test(h)&&/"openRamo" data-args="\[&quot;r1&quot;\]"[^]*Revisar/.test(h));
+  check('los ramos del horario abren su hoja',/1 ramo para agregar/.test(h)&&/data-accion="abrirRamosPropuestos"/.test(h));
   check('cuenta todo lo pendiente',/class="ag-count"[^>]*>5</.test(h));
   check('las cajas viejas no duplican',get('home-pautas-propuestas').style.display==='none'&&get('ramos-propuestos').style.display==='none');
   check('nada se aplicó al cargar',run('S.ramos[0].categorias[0].notas.length')===0&&run('S.ramos.length')===1);

@@ -56,8 +56,10 @@ Marca cada punto que la PR toque:
 - **SQL:** si la PR trae `supabase/*.sql` sin aplicar, usa la skill
   `aplicar-sql-produccion`.
 - **ios ↔ main:** lo que entra a `main` y la app también necesita, llega a `ios`
-  con `git merge origin/main` (nunca rebase). Lo de la app que Android necesita
-  tiene que llegar a `main`, porque Android carga gradehub.cl.
+  con una PR gemela que nombra la original («(de #N)»); lo de la app que Android
+  necesita tiene que llegar a `main`, porque Android carga gradehub.cl. Si no va,
+  anótalo en `docs/divergencia-ignorar.txt`. `node bin/divergencia.js` dice qué
+  falta (ver [colaboración](../../../docs/guia/colaboracion.md#main--ios-que-no-se-pierdan-arreglos)).
 - **Feedback:** si la PR dice `Feedback: <id>`, cuando ya esté publicado avisa a
   esa persona con `admin.resolver_feedback` (ver
   [colaboración](../../../docs/guia/colaboracion.md#comentarios-de-usuarios-del-arreglo-al-aviso)).

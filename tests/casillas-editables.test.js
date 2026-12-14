@@ -29,7 +29,7 @@ console.log('\n=== Cantidad de notas de un grupo ===');
 const grupo=notas=>({id:'r1',nombre:'R',color:'#6d5dd3',creditos:6,origen:null,gates:[],categorias:[
   {id:'c1',nombre:'Controles',peso:100,slots:2,directNota:true,notas}]});
 const dos=cargar('fen',grupo([nota('a',6,{slot:0}),nota('b',4,{slot:1})]));
-chk('el grupo ofrece agregar una nota, sin contador',/agregarCasilla\('c1'\)[^<]*>\+ Agregar nota</.test(dos.html)&&!/Cantidad de notas|sim-meta/.test(dos.html));
+chk('el grupo ofrece agregar una nota, sin contador',/"agregarCasilla" data-args="\[&quot;c1&quot;\]"[^<]*>\+ Agregar nota</.test(dos.html)&&!/Cantidad de notas|sim-meta/.test(dos.html));
 chk('con todas las casillas ocupadas no ofrece quitar',!/Quitar la última/.test(dos.html));
 run(`agregarCasilla('c1');agregarCasilla('c1');`);
 chk('con la última vacía ofrece quitarla',/Quitar la última/.test(juntar(byId('cat-list'))));
@@ -46,7 +46,7 @@ cargar('fen',grupo([nota('a',6,{slot:0}),nota('b',4,{slot:1})]));
 run(`agregarCasilla('c1');setSlotNota('c1',2,'7');`);
 const idTercera=run(`S.ramos[0].categorias[0].notas.find(n=>n.slot===2).id`);
 run(`openEditNotaModal('c1','${idTercera}')`);
-chk('la hoja de una casilla ofrece eliminar la nota',/confirmarEliminarNota\('c1'/.test(byId('modal-content').innerHTML));
+chk('la hoja de una casilla ofrece eliminar la nota',/"confirmarEliminarNota" data-args="\[&quot;c1&quot;/.test(byId('modal-content').innerHTML));
 run(`deleteNota('c1','${idTercera}')`);
 chk('la nota se va y el promedio vuelve a 5',run(`S.ramos[0].categorias[0].notas.length`)===2&&cerca(run('ramoAvg(S.ramos[0])'),5));
 chk('la casilla vacía se puede quitar',/Quitar la última/.test(juntar(byId('cat-list'))));

@@ -103,8 +103,8 @@ function pintarCanvasIcsAjustes(){
   const {nombre,host}=canvasIcsTenant();
   caja.innerHTML=urlCanvasIcsGuardada()?`
     <p class="settings-help" style="margin-top:0;"><b>Calendario de Canvas conectado.</b> Su URL está guardada solo en este dispositivo.</p>
-    <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" id="s-canvas-ics-actualizar" onclick="actualizarDesdeCanvasIcs()">Actualizar desde Canvas</button></div>
-    <button type="button" class="settings-reset-btn" onclick="desconectarCanvasIcs()">Desconectar Canvas</button>
+    <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" id="s-canvas-ics-actualizar" data-accion="actualizarDesdeCanvasIcs">Actualizar desde Canvas</button></div>
+    <button type="button" class="settings-reset-btn" data-accion="desconectarCanvasIcs">Desconectar Canvas</button>
     <p class="settings-help" id="s-canvas-ics-estado" role="status" aria-live="polite"></p>`
   :`
     <ol class="canvas-pasos">
@@ -113,7 +113,7 @@ function pintarCanvasIcsAjustes(){
     </ol>
     <label class="modal-label" for="s-canvas-ics-url">URL de la fuente de calendario</label>
     <div class="modal-input"><input type="url" class="campo-url" id="s-canvas-ics-url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" placeholder="https://${host}/feeds/calendars/user_…"/></div>
-    <button type="button" class="btn-confirm" id="s-canvas-ics-conectar" onclick="conectarCanvasIcs()">Conectar calendario de Canvas</button>
+    <button type="button" class="btn-confirm" id="s-canvas-ics-conectar" data-accion="conectarCanvasIcs">Conectar calendario de Canvas</button>
     <p class="settings-help" id="s-canvas-ics-estado" role="status" aria-live="polite">Quien tenga esa URL ve tu calendario: la guardamos solo en este dispositivo y no la sincronizamos.</p>`;
 }
 async function importarDesdeCanvasIcs(url,vigente=()=>true){

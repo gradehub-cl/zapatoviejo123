@@ -284,7 +284,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
         <div class="adu-publico">
           <section class="adm-tarjeta" aria-labelledby="adu-wrapped">
             <div><h3 id="adu-wrapped">Wrapped 2026-2</h3><p class="adu-nota">Abre el 10 de diciembre (hora de Chile)</p></div>
-            <button type="button" class="clase-accion" onclick="abrirWrappedVistaPrevia()">Ver vista previa</button>
+            <button type="button" class="clase-accion" data-accion="abrirWrappedVistaPrevia">Ver vista previa</button>
           </section>
         </div>
       </div>

@@ -104,8 +104,8 @@ function abrirEditarPropuestaFechas(id){
     <div class="prop-nota-lista">${filas}</div>
     <div class="prop-nota-fuente">Según el agente: ${esc(propuesta.fuente)}</div>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" onclick="guardarPropuestaFechasEditada('${esc(id)}')">Guardar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" data-accion="guardarPropuestaFechasEditada" data-args="${argsAccion(String(id))}">Guardar</button>
     </div>`;
   openModal();
 }
@@ -244,8 +244,8 @@ function abrirEditarPropuestaNotas(id){
     <div class="prop-nota-lista">${filas}</div>
     <div class="prop-nota-fuente">Según el agente: ${esc(propuesta.fuente)}</div>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" onclick="guardarPropuestaNotasEditada('${esc(id)}')">Guardar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" data-accion="guardarPropuestaNotasEditada" data-args="${argsAccion(String(id))}">Guardar</button>
     </div>`;
   openModal();
 }
@@ -315,7 +315,7 @@ function renderPropuestasPautaHome(){
       <span class="section-hd-title">Ponderaciones de tu agente por revisar</span>
       <span class="ag-count">${propuestasPautaAgente.length}</span>
     </div>
-    ${propuestasPautaAgente.map(p=>`<button type="button" class="home-propuesta-row" onclick="abrirPropuestasPautaAgente()">
+    ${propuestasPautaAgente.map(p=>`<button type="button" class="home-propuesta-row" data-accion="abrirPropuestasPautaAgente">
       <strong>${esc((ramoDePropuestaPauta(p)||{}).nombre||p.ramo)}</strong>
       <span>Revisar ponderaciones propuestas</span>
     </button>`).join('')}`;

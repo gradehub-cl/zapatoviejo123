@@ -10,7 +10,7 @@ function cambiarSombras(activadas){
   document.getElementById('sombras-activadas')?.focus({preventScroll:true});
 }
 function interruptorSombrasHTML(modelo,enExamen=false){
-  return modelo?`<label class="sombras-interruptor${enExamen?' sombras-interruptor-examen':''}" for="sombras-activadas"><span>Notas sombra</span><input id="sombras-activadas" type="checkbox" role="switch"${sombrasActivadas()?' checked':''} onchange="cambiarSombras(this.checked)"></label>`:'';
+  return modelo?`<label class="sombras-interruptor${enExamen?' sombras-interruptor-examen':''}" for="sombras-activadas"><span>Notas sombra</span><input id="sombras-activadas" type="checkbox" role="switch"${sombrasActivadas()?' checked':''} data-al-cambiar="cambiarSombras" data-args="[&quot;$marcado&quot;]"></label>`:'';
 }
 function pintarInterruptorSombras(modelo){
   document.querySelectorAll('.sombras-interruptor').forEach(el=>el.remove());
@@ -143,7 +143,7 @@ function valorNotaSombra(m,p){return m.fijas.get(p.clave)??m.auto.get(p.clave)??
 function botonNotaSombraHTML(m,p){
   const v=valorNotaSombra(m,p),fija=m.fijas.has(p.clave),texto=v===null?'no alcanza':textoNotaSombra(v);
   const label=`${p.nombre}: ${fija?'fijaste':v===null?'ni con '+textoNotaSombra(m.maximo)+' alcanza; necesitas':'necesitas'} ${texto}. Toca para ${esExamenSombra(p)?'fijar o ':''}anotar la nota real`;
-  return `<button type="button" class="nota-en-fila nota-sombra${fija?' sombra-fija':''}" data-cat-id="${esc(p.catId)}"${p.slot===null?'':` data-slot="${p.slot}"`} data-sombra-clave="${esc(p.clave)}" data-sombra-nombre="${esc(p.nombre)}" data-sombra-valor="${v===null?'':texto}" aria-label="${esc(label)}"${esExamenSombra(p)?` aria-expanded="${m.sesion.abierta===p.clave}"`:''} onclick="event.stopPropagation();abrirSombraEnFila(this)">${texto}</button>`;
+  return `<button type="button" class="nota-en-fila nota-sombra${fija?' sombra-fija':''}" data-cat-id="${esc(p.catId)}"${p.slot===null?'':` data-slot="${p.slot}"`} data-sombra-clave="${esc(p.clave)}" data-sombra-nombre="${esc(p.nombre)}" data-sombra-valor="${v===null?'':texto}" aria-label="${esc(label)}"${esExamenSombra(p)?` aria-expanded="${m.sesion.abierta===p.clave}"`:''} data-accion="abrirSombraEnFila" data-args="[&quot;$this&quot;]" data-detener>${texto}</button>`;
 }
 function abrirSombraEnFila(boton){
   if(!sombrasActivadas())return;
@@ -167,11 +167,11 @@ function panelNotaSombraHTML(m,p){
   const corte=(p.minimo-m.minimo)/(m.maximo-m.minimo)*100;
   return `<div class="sombra-panel" data-sombra-panel="${esc(p.clave)}">
     <div class="sombra-pregunta"><label for="${id}">${esc(pregunta)}</label><output class="sombra-valor" for="${id}">${textoNotaSombra(valor)}</output></div>
-    <div class="sombra-control"><button type="button" data-sombra-menos onclick="pasoNotaSombra(this,-1)" aria-label="Bajar una décima">−</button>
-      <div class="sombra-riel"><input id="${id}" type="range" min="${p.minimo}" max="${m.maximo}" step="0.1" value="${Math.max(p.minimo,valor)}" aria-valuetext="${textoNotaSombra(valor)}" oninput="fijarNotaSombra(this)" style="left:${corte}%;width:${100-corte}%"/></div>
-      <button type="button" data-sombra-mas onclick="pasoNotaSombra(this,1)" aria-label="Subir una décima">+</button></div>
+    <div class="sombra-control"><button type="button" data-sombra-menos data-accion="pasoNotaSombra" data-args="[&quot;$this&quot;,-1]" aria-label="Bajar una décima">−</button>
+      <div class="sombra-riel"><input id="${id}" type="range" min="${p.minimo}" max="${m.maximo}" step="0.1" value="${Math.max(p.minimo,valor)}" aria-valuetext="${textoNotaSombra(valor)}" data-al-escribir="fijarNotaSombra" data-args="[&quot;$this&quot;]" style="left:${corte}%;width:${100-corte}%"/></div>
+      <button type="button" data-sombra-mas data-accion="pasoNotaSombra" data-args="[&quot;$this&quot;,1]" aria-label="Subir una décima">+</button></div>
     <div class="sombra-marcas" aria-hidden="true"><span>${textoNotaSombra(m.minimo)}</span><i style="left:${p.minimo>m.minimo?corte:((m.meta-m.minimo)/(m.maximo-m.minimo)*100)}%">${p.minimo>m.minimo?'mín. '+textoNotaSombra(p.minimo):textoNotaSombra(m.meta)}</i><span>${textoNotaSombra(m.maximo)}</span></div>
-    <p class="sombra-lectura"></p><button type="button" class="sombra-soltar" onclick="soltarNotaSombra(this)"${m.fijas.has(p.clave)?'':' hidden'}>Volver a lo que necesito</button>
+    <p class="sombra-lectura"></p><button type="button" class="sombra-soltar" data-accion="soltarNotaSombra" data-args="[&quot;$this&quot;]"${m.fijas.has(p.clave)?'':' hidden'}>Volver a lo que necesito</button>
   </div>`;
 }
 // Lucas, 2026-11-07: el mensaje de arriba siempre habla de las notas reales.

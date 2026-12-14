@@ -143,7 +143,7 @@ function calendarioDesdeAgendaSinFechas(src){
 }
 const calendarioVacio=calendarioDesdeAgendaSinFechas(fuente());
 chk('con cero fechas, Agenda deja abrir el menú y llegar a importar un .ics',
-  calendarioVacio.botonVisible&&calendarioVacio.abrioModal&&/abrirImportarCalendario\(\)/.test(calendarioVacio.html));
+  calendarioVacio.botonVisible&&calendarioVacio.abrioModal&&/data-accion="abrirImportarCalendario"/.test(calendarioVacio.html));
 
 console.log('\n=== Acciones que explican por qué no pueden continuar ===');
 function rechazoNombre(codigo,campo,error){

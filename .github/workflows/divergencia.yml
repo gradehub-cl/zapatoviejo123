@@ -1,0 +1,28 @@
+name: divergencia
+
+# main e ios tienen historias distintas y los arreglos se llevan con PRs
+# gemelas. Una vez por semana revisa que nada de los últimos 21 días se haya
+# quedado en una sola rama sin estar anotado en docs/divergencia-ignorar.txt.
+# Si falla, GitHub avisa por correo; el detalle está en el log del job.
+on:
+  schedule:
+    - cron: '0 12 * * 1'   # lunes 9:00 en Chile (verano)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: git fetch -q origin ios
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Lo que falta llevar entre main e ios
+        run: node bin/divergencia.js --estricto

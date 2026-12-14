@@ -74,7 +74,7 @@ function pintarInvitacionAppWeb(caja){
     <p class="inv-app-texto">Lo nuevo de GradeHub está en la app. Descárgala y entra con tu misma cuenta: tus ramos y notas ya están ahí.</p>
     <a class="inv-app-badge" data-tienda="${tienda.id}" href="${esc(tienda.url)}" target="_blank" rel="noopener"><img src="${tienda.img}" alt="${esc(tienda.alt)}" width="${tienda.ancho}" height="48"></a>
     <ul class="inv-app-lista">${funciones.map(([ic,t,d])=>`<li><span class="inv-app-ic">${ICONOS_INVITACION_APP[ic]}</span><span><strong>${t}</strong><small>${d}</small></span></li>`).join('')}</ul>
-    <button type="button" class="inv-app-seguir" onclick="seguirEnWebInvitacion()">Seguir en la web</button>
+    <button type="button" class="inv-app-seguir" data-accion="seguirEnWebInvitacion">Seguir en la web</button>
   </section>`;
   const a=caja.querySelector('.inv-app-badge');
   if(a)a.addEventListener('click',()=>track('invitacion_app_web',{accion:'tienda',tienda:a.dataset.tienda}));

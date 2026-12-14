@@ -160,11 +160,15 @@ function opcionAusenciaHojaHTML(r,cat,{slot}={}){
   const desdeCasillaSinRegla=esCasilla&&!a&&!reglasAusenciaOficiales(r);
   if(desdeCasillaSinRegla){a=ausenciaDeEvaluacion(r,cat);esCasilla=false;}
   if(!a)return '';
-  if(a.declarada)return esCasilla?`<button type="button" class="ausencia-hoja" onclick="openDetalleAusenciaJustificada('${esc(cat.id)}',${slot})">Justificada · ver detalle</button>`:'';
+  if(a.declarada)return esCasilla?`<button type="button" class="ausencia-hoja" data-accion="openDetalleAusenciaJustificada" data-args="${argsAccion(String(cat.id),slot)}">Justificada · ver detalle</button>`:'';
   return `<div class="hoja-ausencia">
-      <button type="button" class="ausencia-hoja" onclick="elegirAusenciaDesdeEvaluacion('${esc(cat.id)}'${esCasilla?`,${slot}`:''})">Falté con justificativo</button>
+      <button type="button" class="ausencia-hoja" data-accion="elegirAusenciaDesdeEvaluacion" data-args="${esCasilla?argsAccion(String(cat.id),slot):argsAccion(String(cat.id))}">Falté con justificativo</button>
       <p class="hoja-ausencia-ayuda">${desdeCasillaSinRegla?`Aplica a toda la evaluación ${esc(cat.nombre)}. `:''}Te decimos a dónde va su ${porcentajeAusencia(esCasilla?cat.peso/cat.slots:cat.peso)}%.</p>
     </div>`;
+}
+function declararAusenciaYCerrar(...args){
+  declararAusenciaJustificada(...args);
+  closeModal();
 }
 function elegirAusenciaDesdeEvaluacion(catId,slot){
   const r=S.ramos.find(x=>x.id===currentRamoId);
@@ -175,8 +179,8 @@ function elegirAusenciaDesdeEvaluacion(catId,slot){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Justificar ${esc(Number.isInteger(slot)?etiquetaCasilla(r,cat,slot):cat.nombre)}</div>
     <p class="ausencia-modal-detalle">${esc(ausencia.texto)}</p>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button type="button" class="btn-confirm" onclick="declararAusenciaJustificada('${esc(catId)}'${Number.isInteger(slot)?`,${slot}`:''});closeModal()">Marcar justificada</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button type="button" class="btn-confirm" data-accion="declararAusenciaYCerrar" data-args="${Number.isInteger(slot)?argsAccion(String(catId),slot):argsAccion(String(catId))}">Marcar justificada</button></div>`;
   openModal();
 }
 function openDetalleAusenciaJustificada(catId,slot){
@@ -187,8 +191,8 @@ function openDetalleAusenciaJustificada(catId,slot){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">${ausencia.inactiva?'Declaración no aplicada':'Justificada'} · ${esc(Number.isInteger(slot)?etiquetaCasilla(r,cat,slot):cat.nombre)}</div>
     <p class="ausencia-modal-detalle">${esc(ausencia.texto)}</p>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button>
-      <button type="button" class="btn-danger" onclick="confirmarCorreccionAusenciaJustificada('${esc(catId)}'${Number.isInteger(slot)?`,${slot}`:''})">Deshacer justificación</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
+      <button type="button" class="btn-danger" data-accion="confirmarCorreccionAusenciaJustificada" data-args="${Number.isInteger(slot)?argsAccion(String(catId),slot):argsAccion(String(catId))}">Deshacer justificación</button></div>`;
   openModal();
 }
 function confirmarCorreccionAusenciaJustificada(catId,slot){
@@ -231,13 +235,13 @@ function openAusenciaJustificadaModal(catId){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Inasistencia justificada</div>
     <p style="margin:-2px 0 16px;color:var(--fg2);line-height:1.5;">Según el formulario de <b>${esc(r.nombre)}</b>, ¿qué pasa con el ${porcentajeAusencia(desde.peso)}% de <b>${esc(desde.nombre)}</b>?</p>
-    <button type="button" class="btn-cancel" style="width:100%;margin-bottom:8px;" onclick="declararAusenciaJustificadaEstudiante('${esc(catId)}','rezago')">Rendir en rezago</button>
+    <button type="button" class="btn-cancel" style="width:100%;margin-bottom:8px;" data-accion="declararAusenciaJustificadaEstudiante" data-args="${argsAccion(String(catId),'rezago')}">Rendir en rezago</button>
     <p style="margin:0 0 18px;color:var(--fg3);font-size:.82rem;line-height:1.45;">Mantiene su porcentaje. La evaluación seguirá pendiente hasta que ingreses la nota del rezago.</p>
     ${destinos.length?`<label class="modal-label" for="m-ausencia-destino">Acumular porcentaje en</label>
       <select id="m-ausencia-destino" class="feedback-select" style="width:100%;margin-bottom:10px;">${destinos.map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)} · ${porcentajeAusencia(c.peso)}%</option>`).join('')}</select>
-      <button type="button" class="btn-confirm" style="width:100%;" onclick="declararAusenciaJustificadaEstudiante('${esc(catId)}','traspaso')">Acumular porcentaje</button>
+      <button type="button" class="btn-confirm" style="width:100%;" data-accion="declararAusenciaJustificadaEstudiante" data-args="${argsAccion(String(catId),'traspaso')}">Acumular porcentaje</button>
       <p style="margin:8px 0 0;color:var(--fg3);font-size:.82rem;line-height:1.45;">La evaluación de destino no puede superar 75%. Lo que exceda ese tope cuenta con nota 1,0.</p>`:''}
-    <div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">Cancelar</button></div>`;
+    <div class="modal-btns"><button class="btn-cancel" data-accion="closeModal">Cancelar</button></div>`;
   openModal();
 }
 function declararAusenciaJustificadaEstudiante(catId,tipo){

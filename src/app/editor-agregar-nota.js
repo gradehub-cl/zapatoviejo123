@@ -6,7 +6,7 @@ function openAddNotaModal(catId){
   const pauta=estadoPauta(r.categorias);
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Nueva nota — ${esc(cat.nombre)}</div>
-    ${pauta.lista?'':`<div class="weight-setup-nudge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M3 8h18"/><path d="M4 8l2 10h12l2-10"/></svg><div><b>Tus ponderaciones suman ${r2(pauta.total)}%.</b><br>Esta nota se guarda igual. Completa el resto cuando tengas el programa.<br><button type="button" onclick="abrirPautaDesdeNota()">Editar evaluaciones</button></div></div>`}
+    ${pauta.lista?'':`<div class="weight-setup-nudge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M3 8h18"/><path d="M4 8l2 10h12l2-10"/></svg><div><b>Tus ponderaciones suman ${r2(pauta.total)}%.</b><br>Esta nota se guarda igual. Completa el resto cuando tengas el programa.<br><button type="button" data-accion="abrirPautaDesdeNota">Editar evaluaciones</button></div></div>`}
     <label class="modal-label">Nombre</label>
     <div class="modal-input"><input type="text" id="m-nota-name" placeholder="Ej: Prueba 1" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-nota-error"/></div>
     <p id="m-nota-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
@@ -16,15 +16,15 @@ function openAddNotaModal(catId){
     ${campoFechaHoraHTML('m-nota','',null,false,'')}
     <div class="toggle-row">
       <div><div class="toggle-label" id="m-pond-nombre">Ponderación personalizada</div><div class="toggle-sub" id="m-pond-ayuda">Por defecto se promedia simple</div></div>
-      <label class="toggle"><input type="checkbox" id="m-pond-toggle" role="switch" aria-labelledby="m-pond-nombre" aria-describedby="m-pond-ayuda" onchange="togglePondSlider()"/><span class="toggle-slider"></span></label>
+      <label class="toggle"><input type="checkbox" id="m-pond-toggle" role="switch" aria-labelledby="m-pond-nombre" aria-describedby="m-pond-ayuda" data-al-cambiar="togglePondSlider"/><span class="toggle-slider"></span></label>
     </div>
     <div id="pond-slider-wrap" style="display:none;margin-top:12px;">
       ${pesoNotaHTML(40)}
       <div class="slider-desc">Las notas se ponderan por el porcentaje asignado</div>
     </div>
     <div class="modal-btns" style="margin-top:14px;">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" id="m-add-nota-btn" onclick="confirmAddNota('${catId}')">Agregar nota</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" id="m-add-nota-btn" data-accion="confirmAddNota" data-args="${argsAccion(String(catId))}">Agregar nota</button>
     </div>`;
   openModal();
   enfocarEnHoja(document.getElementById('m-nota-name'));
@@ -46,10 +46,10 @@ function pesoNotaHTML(peso){
   const v=r2(peso||40);
   return `<label class="modal-label" for="m-nota-peso-num">Peso de esta nota</label>
       <div class="peso-control"><div class="peso-field">
-        <input type="text" inputmode="decimal" id="m-nota-peso-num" value="${pesoTexto(v)}" maxlength="6" onfocus="this.select()" oninput="escribirPesoNota(this)" onblur="this.value=pesoTexto(leerPesoNota())"/>
+        <input type="text" inputmode="decimal" id="m-nota-peso-num" value="${pesoTexto(v)}" maxlength="6" data-al-enfocar="seleccionarTexto" data-args-al-enfocar="[&quot;$this&quot;]" data-al-escribir="escribirPesoNota" data-args-al-escribir="[&quot;$this&quot;]" data-al-salir="normalizarPesoNota" data-args-al-salir="[&quot;$this&quot;]"/>
         <span class="peso-pct">%</span>
       </div></div>
-      <input type="range" min="1" max="100" step="1" value="${Math.round(v)}" id="m-nota-peso" class="peso-slider" aria-label="Ajustar el peso de esta nota" oninput="document.getElementById('m-nota-peso-num').value=this.value"/>`;
+      <input type="range" min="1" max="100" step="1" value="${Math.round(v)}" id="m-nota-peso" class="peso-slider" aria-label="Ajustar el peso de esta nota" data-al-escribir="copiarValorACampo" data-args="[&quot;m-nota-peso-num&quot;,&quot;$valor&quot;]"/>`;
 }
 function escribirPesoNota(input){
   const raw=input.value.replace(/[^0-9.,]/g,'');
@@ -58,6 +58,7 @@ function escribirPesoNota(input){
   if(slider&&v>0)slider.value=String(Math.min(100,Math.max(1,Math.round(v))));
 }
 // Vacío o cero vuelve a 40, como antes; más de 100 queda en 100.
+function normalizarPesoNota(campo){campo.value=pesoTexto(leerPesoNota());}
 function leerPesoNota(){
   const v=leerPesoTexto((document.getElementById('m-nota-peso-num')||{}).value);
   return v>0?Math.min(100,v):40;

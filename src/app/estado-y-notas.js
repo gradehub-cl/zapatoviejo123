@@ -85,6 +85,10 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 // externo estaría en zona muerta temporal. Reventaría el arranque de la app.
 function idSeguro(v){return (typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))?v:uid();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// data-args="${argsAccion(a,b)}": JSON escapado para ir dentro de un atributo entre comillas dobles.
+function argsAccion(...valores){
+  return JSON.stringify(valores).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 // Redondea a 2 decimales para evitar errores de punto flotante en comparaciones
 function r2(n){return Math.round(n*100)/100;}
 // La nota final oficial se redondea a una décima antes de decidir su estado:

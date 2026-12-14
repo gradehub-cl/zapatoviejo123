@@ -72,12 +72,35 @@ function reportarError(error,donde){
     _erroresEnviados.add(clave);
     const activa=document.querySelector('.screen.active');
     const pantalla=activa&&activa.id?activa.id.replace(/^screen-/,''):(typeof currentTab==='string'?currentTab:'');
-    supabaseClient.from('errores_app').insert({
+    const fila={
       plataforma:typeof APP_NATIVA!=='undefined'&&APP_NATIVA?'app':'web',
       version:versionDeLaApp(),tipo,mensaje,donde:String(donde||'').slice(0,80),pantalla:String(pantalla).slice(0,20)
-    }).then(()=>{},()=>{});
+    };
+    const pila=pilaDelError(error);
+    const guardar=f=>Promise.resolve(supabaseClient.from('errores_app').insert(f));
+    // Si la columna pila todavía no existe (SQL sin aplicar), se guarda igual sin ella.
+    guardar(pila?{...fila,pila}:fila)
+      .then(r=>{if(pila&&r&&r.error)return guardar(fila);})
+      .then(()=>{},()=>{});
     return true;
   }catch(e){return false;}
+}
+// Las funciones por las que pasó el error, de la más cercana a la más lejana:
+// «ramoAvg < renderRamo < openRamo». Solo nombres de funciones de código (que
+// no cambian entre personas); nunca archivos, líneas ni lo que traiga el
+// mensaje. Con el código minificado los nombres se conservan, y la línea sola
+// del bundle no decía qué pantalla falló.
+function pilaDelError(error){
+  const nombres=[];
+  for(const linea of String(error&&error.stack||'').split('\n').slice(0,20)){
+    const m=linea.match(/^\s*at\s+(?:async\s+)?([^\s(]+)\s+\(/)||linea.match(/^\s*([^@\s]*)@/);
+    if(!m)continue;
+    const nombre=m[1].replace(/^(?:Object|HTML\w*Element|HTMLDocument|Window|Array|Promise)\./,'');
+    if(!/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?$/.test(nombre)||nombre==='eval')continue;
+    if(nombres[nombres.length-1]!==nombre)nombres.push(nombre);
+    if(nombres.length>=6)break;
+  }
+  return nombres.join(' < ').slice(0,300);
 }
 // Solo el nombre del archivo y la línea: la ruta completa delata el dispositivo.
 function dondeDelError(archivo,linea,columna){

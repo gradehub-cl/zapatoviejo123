@@ -97,7 +97,7 @@ console.log('\n=== Se puede llegar a la pantalla ===');
 // Si el botón solo apareciera con historial existente, quien más lo necesita
 // —el que llega sin ninguno— no lo vería nunca.
 chk('el botón está en el historial y no depende de que ya haya semestres',
-  /openSemestreAnteriorModal\(\)/.test(render) && /stats-hist-vacio/.test(render));
+  /data-accion="openSemestreAnteriorModal"/.test(render) && /stats-hist-vacio/.test(render));
 // Y también en Ajustes, que es donde alguien va a buscar "cómo registro lo que ya
 // cursé" cuando no está mirando sus estadísticas.
 chk('y también se llega desde Ajustes', /openSemestreAnteriorModal\(\)/.test(app));

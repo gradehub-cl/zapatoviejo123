@@ -19,6 +19,7 @@ function openSemestreAnteriorModal(){
   openModal();
 }
 
+function volverPasoSemestreAnterior(){histManual.paso=1;renderSemestreAnteriorModal();}
 function renderSemestreAnteriorModal(){
   const box=document.getElementById('modal-content');if(!box)return;
   box.innerHTML = histManual.paso===1 ? pasoRamosSemestreAnterior() : pasoNotasSemestreAnterior();
@@ -32,7 +33,7 @@ function pasoRamosSemestreAnterior(){
   const filas=histManual.ramos.map((r,i)=>`
     <div class="rep-row">
       <div class="rep-name">${esc(r.nombre)}${r.creditos?` <span class="rep-tag">${r.creditos} cr</span>`:''}</div>
-      <button type="button" onclick="quitarRamoSemestreAnterior(${i})" aria-label="Quitar ${esc(r.nombre)}" style="min-height:44px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
+      <button type="button" data-accion="quitarRamoSemestreAnterior" data-args="${argsAccion(i)}" aria-label="Quitar ${esc(r.nombre)}" style="min-height:44px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
     </div>`).join('');
   return `
     <div class="modal-title">Agregar un semestre anterior</div>
@@ -45,10 +46,10 @@ function pasoRamosSemestreAnterior(){
     <div class="course-picker-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="m-hist-buscar" type="text" placeholder="Nombre o sigla" maxlength="${NOMBRE_MAX}" autocomplete="off" spellcheck="false"/></div>
     <div id="m-hist-resultados"></div>
     ${filas?`<label class="modal-label" style="margin-top:14px;">Tus ramos de ese semestre</label><div class="rep-box">${filas}</div>`:''}
-    ${avanceCurricularDisponible()?`<button type="button" class="course-picker-manual" onclick="openAvanceCurricular()">Cargar desde mi ficha académica</button>`:''}
+    ${avanceCurricularDisponible()?`<button type="button" class="course-picker-manual" data-accion="openAvanceCurricular">Cargar desde mi ficha académica</button>`:''}
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" ${histManual.ramos.length?'':'disabled'} onclick="pasarANotasSemestreAnterior()">Continuar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" ${histManual.ramos.length?'':'disabled'} data-accion="pasarANotasSemestreAnterior">Continuar</button>
     </div>`;
 }
 
@@ -82,11 +83,11 @@ function renderBusquedaSemestreAnterior(q,{editar=false}={}){
   box.innerHTML=(!res.length&&catalogoUcEnCamino(S.tenant)
       ?'<p class="course-picker-reassurance">Buscando en el catálogo de la UC…</p>':'')
     +res.map(c=>`
-    <button type="button" class="course-picker-result" onclick="${agregar}('${obCodificarNombre(c.nombre)}','${obCodificarNombre(c.sigla||'')}')">
+    <button type="button" class="course-picker-result" data-accion="${agregar}" data-args="${argsAccion(obCodificarNombre(c.nombre),obCodificarNombre(c.sigla||''))}">
       <span class="course-picker-result-name">${esc(c.nombre)}</span>
     </button>`).join('')
     // Un ramo de hace dos años puede no estar en el catálogo de hoy: se agrega igual.
-    +`<button type="button" class="course-picker-manual" onclick="${agregar}('${obCodificarNombre(texto)}')">Agregar «${esc(texto)}»</button>`;
+    +`<button type="button" class="course-picker-manual" data-accion="${agregar}" data-args="${argsAccion(obCodificarNombre(texto))}">Agregar «${esc(texto)}»</button>`;
 }
 
 function agregarRamoSemestreAnterior(cod,siglaCod){
@@ -107,7 +108,7 @@ function pasoNotasSemestreAnterior(){
   const filas=histManual.ramos.map((r,i)=>`
     <div class="rep-row">
       <div class="rep-name">${esc(r.nombre)}${r.creditos?` <span class="rep-tag">${r.creditos} cr</span>`:''}</div>
-      <span class="rep-peso-field"><input class="rep-peso-input" type="text" inputmode="decimal" id="m-hist-nota-${i}" value="${esc(r.nota)}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" oninput="actualizarNotaSemestreAnterior(${i},this.value)"/></span>
+      <span class="rep-peso-field"><input class="rep-peso-input" type="text" inputmode="decimal" id="m-hist-nota-${i}" value="${esc(r.nota)}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" data-al-escribir="actualizarNotaSemestreAnterior" data-args="${argsAccion(i,'$valor')}"/></span>
     </div>`).join('');
   return `
     <div class="modal-title">Notas finales de ${esc(histManual.label||'ese semestre')}</div>
@@ -118,8 +119,8 @@ function pasoNotasSemestreAnterior(){
     <div class="rep-box">${filas}</div>
     <p class="rep-balance" id="m-hist-aviso" role="status" aria-live="polite">${textoAvisoSemestreAnterior()}</p>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="histManual.paso=1;renderSemestreAnteriorModal()">Atr\u00e1s</button>
-      <button class="btn-confirm" onclick="guardarSemestreAnterior()">Guardar semestre</button>
+      <button class="btn-cancel" data-accion="volverPasoSemestreAnterior">Atr\u00e1s</button>
+      <button class="btn-confirm" data-accion="guardarSemestreAnterior">Guardar semestre</button>
     </div>`;
 }
 

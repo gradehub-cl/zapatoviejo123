@@ -71,8 +71,8 @@ function aniosSemestre(sel){
 function selectorSemestreHTML(anio,periodo,onAnio,onPeriodo){
   const a=Number(anio);
   const anios=aniosSemestre(a).map(y=>`<option value="${y}"${y===a?' selected':''}>${y}</option>`).join('');
-  const pers=PERIODOS_SEMESTRE.map(pp=>`<button type="button" class="sem-btn${pp.id===periodo?' sel':''}" aria-pressed="${pp.id===periodo?'true':'false'}" title="${esc(pp.nombre)}" onclick="${onPeriodo}('${pp.id}')">${esc(cortoPeriodo(pp))}</button>`).join('');
-  return `<select class="feedback-select sem-picker-anio" aria-label="Año" onchange="${onAnio}(this.value)">${anios}</select>
+  const pers=PERIODOS_SEMESTRE.map(pp=>`<button type="button" class="sem-btn${pp.id===periodo?' sel':''}" aria-pressed="${pp.id===periodo?'true':'false'}" title="${esc(pp.nombre)}" data-accion="${esc(onPeriodo)}" data-args="${argsAccion(String(pp.id))}">${esc(cortoPeriodo(pp))}</button>`).join('');
+  return `<select class="feedback-select sem-picker-anio" aria-label="Año" data-al-cambiar="${esc(onAnio)}" data-args="[&quot;$valor&quot;]">${anios}</select>
     <div class="sem-picker-per" role="group" aria-label="Período">${pers}</div>`;
 }
 

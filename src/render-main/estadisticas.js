@@ -52,7 +52,7 @@ function renderStats(){
         : x.abierto
           ? `Vas ${fmtPromedio(x.avg)} · puede bajar según cuántas notas te tomen`
           : `Vas ${fmtPromedio(x.avg)}`;
-      return `<button class="ag-row stats-priority-row" onclick="openRamo('${esc(x.ramo.id)}')">
+      return `<button class="ag-row stats-priority-row" data-accion="openRamo" data-args="${argsAccion(String(x.ramo.id))}">
         <span class="ag-row-bar" style="background:${esc(x.ramo.color)}"></span>
         <div class="ag-row-main stats-priority-texto">
           <div class="ag-row-name">${esc(x.ramo.nombre)}</div>
@@ -79,7 +79,7 @@ function renderStats(){
           const igual=Math.abs(a.aporte)<0.005;
           const texto=igual?'0,00':(a.aporte>0?'+':'−')+fmtDiferenciaPromedio(Math.abs(a.aporte));
           const color=igual?'var(--fg3)':a.aporte>0?'var(--green)':'var(--red)';
-          return `<button type="button" class="stats-mueven-fila" onclick="openRamo('${esc(a.ramo.id)}')">
+          return `<button type="button" class="stats-mueven-fila" data-accion="openRamo" data-args="${argsAccion(String(a.ramo.id))}">
             <span class="stats-mueven-cabeza"><span class="stats-mueven-nombre">${esc(a.ramo.nombre)}</span><b class="stats-mueven-delta" style="color:${color}">${texto}</b></span>
             ${htmlBarraCentrada(a.aporte,max,color)}
             <span class="sr-solo">${igual?'No mueve tu promedio':`${a.aporte>0?'Sube':'Baja'} tu promedio en ${fmtDiferenciaPromedio(Math.abs(a.aporte))}`}</span>
@@ -139,7 +139,7 @@ function renderStats(){
     const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
     let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <span class="section-hd-title">Historial</span>
-      <button type="button" class="stats-hist-add" onclick="openSemestreAnteriorModal()">+ Semestre anterior</button>
+      <button type="button" class="stats-hist-add" data-accion="openSemestreAnteriorModal">+ Semestre anterior</button>
     </div><div class="stat-card stats-section-card stats-history-module">`;
     const acumulado=promedioAcumuladoCierre(validos);
     const politicaPromedio=gh_reglasNota(S.tenant).promedioAcademico;
@@ -158,7 +158,7 @@ function renderStats(){
 
           </div><span class="stats-hist-periodo-actual">${esc(etiqueta(ultimo))}</span></figcaption>
           ${htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiqueta(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioGeneral(x.v),lectura:`${etiqueta(x)}, promedio ${fmtPromedioGeneral(x.v)}`})),'historial')}
-          <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" onclick="cambiarPeriodoHistorial('${id}')">${texto}</button>`).join('')}</div>
+          <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" data-accion="cambiarPeriodoHistorial" data-args="${argsAccion(String(id))}">${texto}</button>`).join('')}</div>
         </figure>`;
       }
     }
@@ -170,7 +170,7 @@ function renderStats(){
         const ramosHistorial=h.ramos.filter(r=>r&&typeof r==='object');
         const ramosRows=ramosHistorial.map(r=>{
           const avg=histRamoAvg(r,h.ramos);
-          return `<button class="hist-ramo-row" onclick="openEditHistRamoModal('${esc(h.id)}','${esc(r.id)}')" aria-label="Editar promedio de ${esc(r.nombre)}">
+          return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="Editar promedio de ${esc(r.nombre)}">
             <span class="hist-ramo-name">${esc(r.nombre)}${cierreRamoIncompleto(r,h.ramos)?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
             <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
             <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
@@ -178,7 +178,7 @@ function renderStats(){
         }).join('');
         hist+=`
           <div class="hist-card">
-            <div class="hist-header" role="button" tabindex="0" onclick="toggleHist('${h.id}')">
+            <div class="hist-header" role="button" tabindex="0" data-accion="toggleHist" data-args="${argsAccion(String(h.id))}">
               <div style="flex:1;">
                 <div style="font-size:0.96875rem;font-weight:700;color:var(--fg);letter-spacing:-.01em;">${esc(h.label)}</div>
                 <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
@@ -189,8 +189,8 @@ function renderStats(){
             <div class="hist-body${isOpen?' open':''}">
               ${ramosRows||'<p style="font-size:0.8125rem;color:var(--fg3);">Sin ramos</p>'}
               <div class="hist-acciones">
-                <button type="button" class="hist-accion" onclick="openRenombrarHistModal('${esc(h.id)}')">Editar</button>
-                <button type="button" class="hist-accion hist-accion-del" onclick="pedirBorrarHistorial('${esc(h.id)}')">Eliminar semestre</button>
+                <button type="button" class="hist-accion" data-accion="openRenombrarHistModal" data-args="${argsAccion(String(h.id))}">Editar</button>
+                <button type="button" class="hist-accion hist-accion-del" data-accion="pedirBorrarHistorial" data-args="${argsAccion(String(h.id))}">Eliminar semestre</button>
               </div>
             </div>
           </div>`;

@@ -61,7 +61,7 @@ async function consultarEncuestaAlEntrar(){
 }
 function entradaEncuestaHTML(){
   return currentUser?.id===encuestaCuenta&&encuestaActiva
-    ?`<div class="agent-proposal-entry"><div><b>Encuesta del equipo</b><span>${encuestaActiva.respuesta?'Puedes editar tu respuesta mientras siga activa.':'Puedes responder cuando quieras.'}</span></div><button type="button" class="agent-refresh" onclick="abrirMiEncuesta()">${encuestaActiva.respuesta?'Editar respuesta':'Responder'}</button></div>`:'';
+    ?`<div class="agent-proposal-entry"><div><b>Encuesta del equipo</b><span>${encuestaActiva.respuesta?'Puedes editar tu respuesta mientras siga activa.':'Puedes responder cuando quieras.'}</span></div><button type="button" class="agent-refresh" data-accion="abrirMiEncuesta">${encuestaActiva.respuesta?'Editar respuesta':'Responder'}</button></div>`:'';
 }
 async function abrirMiEncuesta(){
   const uid=currentUser?.id,version=encuestaVersion;

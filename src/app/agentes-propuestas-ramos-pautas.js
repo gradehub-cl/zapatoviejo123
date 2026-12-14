@@ -12,7 +12,7 @@ function pintarRamosPropuestos(){
   if(!propuesta||!nuevos.length){el.style.display='none';el.innerHTML='';return;}
   el.className='weight-setup-nudge';
   el.style.width='auto';el.style.margin='12px 20px';
-  el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Tu agente te propone ${nuevos.length} ${nuevos.length===1?'ramo':'ramos'}.</b><br>Todavía no están agregados. Míralos y decide tú.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" onclick="abrirRamosPropuestos()">Ver los ramos</button></div></div>`;
+  el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Tu agente te propone ${nuevos.length} ${nuevos.length===1?'ramo':'ramos'}.</b><br>Todavía no están agregados. Míralos y decide tú.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="abrirRamosPropuestos">Ver los ramos</button></div></div>`;
   el.style.display='flex';
 }
 // Cada ramo con su casilla: aceptar la lista entera y aceptar tres de seis son
@@ -36,8 +36,8 @@ function abrirRamosPropuestos(){
     <div class="agent-ramo-list">${filas}</div>
     <p class="agent-proposal-help">A los que tengan programa en el catálogo se les cargan sus ponderaciones al agregarlos. Ninguno llega con notas.</p>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="confirmarDescartarRamosPropuestos()">Descartar</button>
-      <button type="button" class="btn-confirm" onclick="aplicarRamosPropuestos()">Agregar los marcados</button>
+      <button type="button" class="btn-cancel" data-accion="confirmarDescartarRamosPropuestos">Descartar</button>
+      <button type="button" class="btn-confirm" data-accion="aplicarRamosPropuestos">Agregar los marcados</button>
     </div>`;
   openModal();
 }
@@ -148,8 +148,8 @@ function abrirPropuestasPautaAgente(){
       ${reglasPropuestaPautaHTML(p)}
       ${sinRamo?`<p class="agent-proposal-warning">Este ramo ya no está en tu semestre. Puedes descartar la propuesta.</p>`:`<p class="agent-proposal-help">Revisa que calce con tu programa. Aplicarla conserva las notas que ya hayas puesto con el mismo nombre${p.programa?' y reemplaza las reglas que el ramo tenía por estas':''}.</p>`}
       <div class="modal-btns agent-proposal-actions">
-        <button type="button" class="btn-cancel" onclick="confirmarDescartarPropuestaPauta('${esc(p.id)}')">Descartar</button>
-        ${sinRamo?'':`<button type="button" class="btn-confirm" onclick="confirmarAplicarPropuestaPauta('${esc(p.id)}')">${p.programa?'Aplicar programa':'Aplicar ponderaciones'}</button>`}
+        <button type="button" class="btn-cancel" data-accion="confirmarDescartarPropuestaPauta" data-args="${argsAccion(String(p.id))}">Descartar</button>
+        ${sinRamo?'':`<button type="button" class="btn-confirm" data-accion="confirmarAplicarPropuestaPauta" data-args="${argsAccion(String(p.id))}">${p.programa?'Aplicar programa':'Aplicar ponderaciones'}</button>`}
       </div>
     </article>`;
   }).join('');
@@ -157,7 +157,7 @@ function abrirPropuestasPautaAgente(){
     <div class="modal-title">Ponderaciones por revisar</div>
     <p class="modal-desc">Tu agente propuso estas evaluaciones desde un programa. <b>No se han aplicado.</b> Revísalas antes de decidir.</p>
     <div class="agent-proposals">${tarjetas}</div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Lo reviso después</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Lo reviso después</button></div>`;
   openModal();
 }
 function propuestaConReglaQueCambia(r,propuesta){
