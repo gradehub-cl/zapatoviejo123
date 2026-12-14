@@ -70,9 +70,10 @@ function proximaEvaluacionPanelHTML(p){
   if(!p)return '';
   const cuando=esc(fechaCorta(p.fecha))+(p.hora?' · '+esc(p.hora):'');
   // Sin color: el semáforo es para notas, y esto es una meta.
-  const meta=p.necesita?`necesita <b>${esc(p.necesita.replace('.',','))}</b> para ir con 4`
-    :p.margen?'va con 4 con cualquier nota'
-    :p.inalcanzable?'con esta sola no alcanza el 4':'';
+  const cuatro=escalaNotas().aprueba;
+  const meta=p.necesita?`necesita <b>${esc(p.necesita.replace('.',','))}</b> para ir con ${cuatro}`
+    :p.margen?`va con ${cuatro} con cualquier nota`
+    :p.inalcanzable?`con esta sola no alcanza el ${cuatro}`:'';
   return `<p class="panel-alumnos-proxima"><span>Próxima: <b>${esc(p.evaluacion)}</b> · ${cuando}</span>${meta?`<span>${meta}</span>`:''}</p>`;
 }
 // La RPC ya entrega `personas` por agregado. Sin una muestra conocida de

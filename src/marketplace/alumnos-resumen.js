@@ -64,12 +64,13 @@ function resumenInicioAlumnosHTML(r,{ramo='',orden='urgencia',dia=0,limite=6}={}
   const puntos=r.dias.map((d,i)=>({eje:d.eje,valor:d.evaluaciones.length,tenue:i===0,
     lectura:`${fechaLargaPanel(d.fecha)}, ${plural(d.evaluaciones.length,'evaluación','evaluaciones')}`}));
   const fila=f=>conUniversidadPanel(f.al.tenant,()=>{
-    const motivo=f.necesita>7?'No alcanza':f.nivel==='bad'?'Reprobando':f.nivel==='warn'?'Al borde':'Meta exigente';
+    const noAlcanza=f.necesita!==null&&f.necesita>escalaNotas().max;
+    const motivo=noAlcanza?'No alcanza':f.nivel==='bad'?'Reprobando':f.nivel==='warn'?'Al borde':'Meta exigente';
     const fecha=f.proxima?fechaCorta(f.proxima.fecha):'—';
-    const meta=f.necesita!==null&&f.necesita<=7?' · '+nfNecesaria(f.necesita)+' para aprobar':'';
+    const meta=f.necesita!==null&&!noAlcanza?' · '+nfNecesaria(f.necesita)+' para aprobar':'';
     return `<li><button type="button" class="ras-fila" data-ver-alumno="${esc(f.al.id)}" data-alumno-ramo="${esc(f.r.id)}">
       <span><b>${esc(f.al.nombre_visible)}</b><small>${esc(f.ramo.nombre)}</small></span>
-      <span class="ras-razon"${f.motivo?` title="${esc(f.motivo)}"`:''}><b class="ras-estado" data-nivel="${f.necesita>7?'bad':f.nivel}">${motivo}</b><small>${esc(fecha+meta)}</small></span><span aria-hidden="true">›</span></button></li>`;
+      <span class="ras-razon"${f.motivo?` title="${esc(f.motivo)}"`:''}><b class="ras-estado" data-nivel="${noAlcanza?'bad':f.nivel}">${motivo}</b><small>${esc(fecha+meta)}</small></span><span aria-hidden="true">›</span></button></li>`;
   });
   return `<div class="ras">
     <div class="ras-filtro"><label>Ramo <select data-ras-ramo>${opcion('','Todos los ramos',ramo)}${[...r.ramos].sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre,'es')).map(([k,x])=>opcion(k,x.nombre,ramo)).join('')}</select></label><time datetime="${esc(r.dias[0].fecha)}">${esc(fechaLargaPanel(r.dias[0].fecha))}</time></div>
@@ -132,13 +133,16 @@ function alumnosPanelHTML(lista,compDe,ahora=new Date(),{soloFilas=false,limite=
 // Exportar: una fila por alumno, ramo y evaluación, armada en el navegador con
 // lo que el panel ya tiene; no pasa por ningún servidor. Punto y coma y coma
 // decimal, como lo abre Excel en Chile; Google Sheets lo detecta igual.
+function protegerTextoCsv(texto){
+  // Las planillas pueden ignorar espacios iniciales o reconocer signos de ancho completo.
+  return texto.replace(/^[^\S\t\r\n]*[\t\r\n=+\-@＝＋－＠]/u,inicio=>"'"+inicio);
+}
 function celdaCsvPanel(v){
   if(v===null||v===undefined)return '';
-  let s=String(v);
-  // El nombre lo escribe el alumno: "=…" no puede llegar a Excel como fórmula.
-  // Un número negativo ("-1,0") no es una fórmula y tiene que llegar como número.
-  if(/^[=+\-@\t\r]/.test(s)&&!/^-\d+(,\d+)?$/.test(s))s="'"+s;
-  return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  const texto=String(v);
+  // Las diferencias negativas conservan su formato numérico con coma decimal.
+  const s=/^-\d+(,\d+)?$/.test(texto)?texto:protegerTextoCsv(texto);
+  return /[;"\t\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 }
 // `compSeccionDe` da la comparación con la sección de cada alumno: va en las
 // cuatro columnas que siguen al inicio de clases. Los tamaños de muestra se

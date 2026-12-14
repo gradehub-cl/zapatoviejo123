@@ -23,13 +23,14 @@ function estadoComparacionPrivada(comp){
 }
 function barraUltimaPrivadaHTML(ramo,comp,seccion=false){
   const ultima=ultimaNotaPrivada(ramo,comp),muestra=ultima?comparacionEvaluacionPrivada(ramo,{id:ultima.id,nombre:ultima.evaluacion},comp):null,ref=muestra?.promedio??null;
-  const lugar=seccion?'Sección':'Ramo',pos=v=>((Math.max(1,Math.min(7,v))-1)/6*100).toFixed(2);
+  // La barra va en la escala común: el aprobar queda al medio en toda universidad.
+  const e=escalaNotas(),lugar=seccion?'Sección':'Ramo',pos=v=>((Math.max(1,Math.min(7,notaEnEscalaComun(v)))-1)/6*100).toFixed(2);
   const referencia=ref===null?estadoComparacionPrivada(comp):lugar+' · última evaluación: '+fmtPromedio(ref);
   return `<div class="pe-ultima-cabeza"><span>Última nota</span><strong>${ultima?esc(fmt(ultima.nota)):'—'}</strong></div>
     <p class="pe-ultima-fecha">${ultima?esc(ultima.evaluacion)+' · '+esc(fechaCorta(ultima.fecha)):'Sin evaluaciones con fecha'}</p>
     <button type="button" class="pe-ultima" data-pe-ultima="${esc(ramo.id)}" aria-label="${esc(ultima?'Última nota '+fmt(ultima.nota)+'. '+referencia+'. '+(muestra?textoMuestraPanel(muestra)+'.':''):'Sin última evaluación con fecha.')} Comparar con ${seccion?'el ramo':'su sección'}" aria-pressed="${seccion}">
       <span class="pe-nota-pista" aria-hidden="true">${ultima?`<i style="width:${pos(ultima.nota)}%"></i>`:''}${ref!==null?`<b style="left:${pos(ref)}%"></b>`:''}<em style="left:50%"></em></span>
-      <span class="pe-barra-extremos" aria-hidden="true"><span>1</span><span>4</span><span>7</span></span>
+      <span class="pe-barra-extremos" aria-hidden="true"><span>${e.min}</span><span>${e.aprueba}</span><span>${e.max}</span></span>
       <small>${esc(referencia)} <span aria-hidden="true">↔</span></small>${muestra?`<small>${esc(textoMuestraPanel(muestra))}</small>`:''}</button>`;
 }
 function pesoEvaluacionPrivada(e){
@@ -44,8 +45,8 @@ function evaluacionesPrivadasHTML(ramo,comp,contexto,ahora,al=null){
     const meta=notaParaIrConCuatro(e,contexto)||{},nombre=e.nota?.nombre||e.cat.nombre;
     const dias=Math.round((Date.parse(e.fecha+'T12:00:00Z')-Date.parse(hoy+'T12:00:00Z'))/864e5);
     // Esta meta usa lo ya rendido más ESTA evaluación. No supone notas en las demás.
-    const valor=meta.nota?cifraNotaPrivada(meta.nota):meta.margen?'1,0':'—';
-    const condicion=meta.nota||meta.margen?'Para ir con 4,0 después de rendirla':meta.inalcanzable?'Con esta evaluación sola no alcanza el 4,0':'Aún no se puede calcular';
+    const valor=meta.nota?cifraNotaPrivada(meta.nota):meta.margen?notaDeEscala(escalaNotas().min):'—';
+    const condicion=meta.nota||meta.margen?`Para ir con ${notaDeAprobar()} después de rendirla`:meta.inalcanzable?`Con esta evaluación sola no alcanza el ${notaDeAprobar()}`:'Aún no se puede calcular';
     return `<li><div><small>${esc(fechaCorta(e.fecha))} · ${dias===0?'Hoy':dias===1?'Mañana':'En '+dias+' días'}${e.hora?' · '+esc(e.hora):''}</small><b>${esc(nombre)}</b><small>${esc(pesoEvaluacionPrivada(e))}</small></div>
       <div class="pe-proxima-meta"><small>Necesita</small><strong>${esc(valor)}</strong></div><p>${esc(condicion)}</p></li>`;
   }).join('');
@@ -60,7 +61,7 @@ function evaluacionesPrivadasHTML(ramo,comp,contexto,ahora,al=null){
       const percentil=al?percentilEvaluacionPanel(al,ramo,n.id,comp):null;
       const peso=cat?pesoEvaluacionPrivada({ramo,cat,nota:n,historialRendida:true}):'';
       return `<tr><th scope="row">${esc(n.nombre)}<small>${fechas.has(n.id)?esc(fechaCorta(fechas.get(n.id))):'Sin fecha'}${peso?' · '+esc(peso):''}</small></th>
-        <td><b>${esc(fmt(n.valor))}</b><small>${notaAprobada(n.valor)?'Aprobada':'Bajo 4,0'}</small></td><td>${ref===null?'<span aria-label="Comparación no disponible">No disponible</span>':esc(fmtPromedio(ref))+`<small>${esc(textoMuestraPanel(muestra))}</small>`}${percentil===null?'':`<small>Percentil ${Math.round(percentil)} en GradeHub</small>`}</td></tr>`;
+        <td><b>${esc(fmt(n.valor))}</b><small>${notaAprobada(n.valor)?'Aprobada':'Bajo '+notaDeAprobar()}</small></td><td>${ref===null?'<span aria-label="Comparación no disponible">No disponible</span>':esc(fmtPromedio(ref))+`<small>${esc(textoMuestraPanel(muestra))}</small>`}${percentil===null?'':`<small>Percentil ${Math.round(percentil)} en GradeHub</small>`}</td></tr>`;
     }).join('')}</tbody></table></div>`:'<p class="pe-sub">Todavía no tiene notas.</p>'}</section>`;
 }
 // Modelo de presentación: notas del ramo actual, identidades de #976 y motor compartido.
@@ -112,13 +113,14 @@ function graficoFichaAlumnoHTML(m,id){
     detalle:(e.curso===null?'Referencia no disponible':`Referencia ${fmtPromedio(e.curso)} · vs. ${e.cursoPersonas} estudiantes en GradeHub`)+` · ${m.metodo==='manual'?(e.lado==='ahora'?'Preparada':'No preparada'):(e.lado==='ahora'?'Desde el inicio':'Antes del inicio')}`,
     lectura:`${texto(e)}, nota ${fmt(e.nota)}`}));
   // Una referencia ausente corta la línea: no une muestras que no existen.
+  const s=escalaNotas();
   let anterior=false;const trazo=notas.map((e,i)=>{
     if(e.curso===null){anterior=false;return '';}
-    const x=notas.length===1?50:i/(notas.length-1)*100,y=(7-e.curso)/6*100;
+    const x=notas.length===1?50:i/(notas.length-1)*100,y=(s.max-e.curso)/(s.max-s.min)*100;
     const punto=`${anterior?'L':'M'}${x},${y}`;anterior=true;return punto;
   }).join(' ').trim();
-  return htmlGraficoEvolucion(serie,'ficha-'+id,'Notas de las evaluaciones',{recto:true,unPunto:true,marcas:[7,6,5,4,3,2,1],rotulo:n=>n,
-    resumen:'Notas de 1 a 7. Línea continua: alumno. Discontinua: referencia. Puntos rellenos: preparadas o desde el inicio.'})
+  return htmlGraficoEvolucion(serie,'ficha-'+id,'Notas de las evaluaciones',{recto:true,unPunto:true,marcas:s.max>10?[s.max,s.aprueba,s.min]:[7,6,5,4,3,2,1],rotulo:n=>n,
+    resumen:`Notas de ${s.min} a ${s.max}. Línea continua: alumno. Discontinua: referencia. Puntos rellenos: preparadas o desde el inicio.`})
     .replace('</svg>',`<path class="fap-referencia" d="${trazo}"/></svg>`)+
     `<div class="fap-extremos"><span>${esc(fechaCorta(notas[0].fecha))}</span><span>${esc(fechaCorta(notas.at(-1).fecha))}</span></div>`;
 }
@@ -145,7 +147,7 @@ function ramoAlumnoEditorialHTML(al,r,comp,compUltima,seccionUltima,ahora){
   };
   const pendientes=d.filas.filter(e=>e.nota===null).sort((a,b)=>(a.fecha||'9999').localeCompare(b.fecha||'9999'));
   const pasadas=d.filas.filter(e=>e.nota!==null).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  const necesaria=d.necesaria===null?'Aún no se puede calcular lo necesario.':d.necesaria>7?'Con lo pendiente ya no alcanza para aprobar.':`Necesita ${nfNecesaria(d.necesaria)} en cada evaluación pendiente para aprobar.`;
+  const necesaria=d.necesaria===null?'Aún no se puede calcular lo necesario.':d.necesaria>escalaNotas().max?'Con lo pendiente ya no alcanza para aprobar.':`Necesita ${nfNecesaria(d.necesaria)} en cada evaluación pendiente para aprobar.`;
   return `<div class="fap-contexto"><span class="fap-sigla">${esc(r.sigla||'')}</span><span>${Number.isInteger(r.seccion)?'Sección '+esc(r.seccion):'Sin sección declarada'}</span></div>
     <div class="fap-grilla"><section class="est-tarjeta-grande fap-grafico"><div class="fap-promedio"><div><span>Promedio actual</span><strong>${d.promedio===null?'—':esc(fmtPromedio(d.promedio))}</strong></div><span>${pasadas.length} ${pasadas.length===1?'nota compartida':'notas compartidas'}</span></div>
     ${d.motivo?`<details class="fap-tope"><summary>${esc(d.motivo)} · Ver regla</summary>${ramoPanelHTML(r,comp,ahora,ramosDelAlumnoPanel(al),'',true)}</details>`:''}

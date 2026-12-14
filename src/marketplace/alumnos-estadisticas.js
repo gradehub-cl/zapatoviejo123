@@ -19,7 +19,7 @@ function ayudaDiferenciaHTML({metodo,frente,unidad='puntos',grupo=false}){
   const manual=metodo==='manual',quien=grupo?'cada alumno':'este alumno';
   const texto=unidad==='percentil'
     ?`Compara en qué percentil queda ${quien} ${manual?'sin clases y con clases':'antes y después de empezar'}. Un +10 son 10 puestos más arriba de cada 100.`
-    :`Compara cómo va ${quien} ${frente} ${manual?'sin clases y con clases':'antes y después de empezar'}, en la escala de notas de 1 a 7. Si ${manual?'sin clases':'antes'} iba 0,8 bajo y ${manual?'con clases':'después'} 0,2 bajo, la diferencia es +0,6.`;
+    :`Compara cómo va ${quien} ${frente} ${manual?'sin clases y con clases':'antes y después de empezar'}, en la escala de notas de ${escalaNotas().min} a ${escalaNotas().max}. Si ${manual?'sin clases':'antes'} iba 0,8 bajo y ${manual?'con clases':'después'} 0,2 bajo, la diferencia es +0,6.`;
   return `<details class="est-ayuda"><summary aria-label="Qué significa esta cifra"><span aria-hidden="true">?</span></summary><p>${esc(texto)}${grupo?' La cifra grande es la mediana de tus alumnos.':''}</p></details>`;
 }
 const ladosEstPanel=metodo=>metodo==='manual'?['Sin clases','Con clases']:['Antes','Ahora'];
