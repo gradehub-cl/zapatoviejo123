@@ -111,7 +111,7 @@ const datos = respuesta => JSON.parse(respuesta.result.content[0].text);
   chk('los argumentos obligatorios y límites se anuncian en el esquema real',
     ver.inputSchema.required.includes('ramo') &&
     proponerNotas.inputSchema.required.join() === 'ramo,notas,fuente' &&
-    proponerNotas.inputSchema.properties.notas.items.properties.valor.maximum === 7 &&
+    proponerNotas.inputSchema.properties.notas.items.properties.valor.maximum === 100 && // el techo de la USM; el servidor valida con la escala de la cuenta
     tool('estado_semestre').inputSchema.properties.dias.type === 'integer');
   chk('el catálogo ofrece proponer_ramos y omite la escritura que no existía',
     tool('proponer_ramos').inputSchema.required.join() === 'ramos,fuente' && !tool('agregar_ramo'));

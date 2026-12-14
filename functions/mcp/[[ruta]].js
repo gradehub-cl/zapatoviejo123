@@ -287,19 +287,33 @@ function calculoPara(ramos, tenant) {
 // error que no se puede cometer. Fuera de escala o sin pendiente, null.
 function necesariaRedondeada(valor, tenant) {
   if (typeof valor !== 'number' || !Number.isFinite(valor)) return null;
-  const escala = (typeof motorCompartido.gh_reglasNota === 'function' && motorCompartido.gh_reglasNota(tenant)?.grade_scale) || { min: 1, max: 7 };
+  const escala = escalaDe(tenant);
   if (valor > escala.max) return null;
-  const paso = escala.max > 10 ? 1 : 0.1;
+  const paso = escala.paso;
   const arriba = Math.ceil((valor - 1e-9) / paso) * paso;
   return Math.max(escala.min, Math.round(arriba * 10) / 10);
 }
 
-function alcanzaMetaOficial(calculo, ramo, promedio, meta) {
+// La escala de la cuenta: 1,0 a 7,0 con 4,0 para aprobar, o la USM (0 a 100,
+// aprueba con 55). Las notas se anotan en la escala de la cuenta (un ramo de
+// otra U solo usa sus reglas si comparte escala, gh_mismaEscalaNotas), así que
+// metas, supuestos y validaciones se miden con esta.
+function escalaDe(tenant) {
+  const reglas = typeof motorCompartido.gh_reglasNota === 'function' ? motorCompartido.gh_reglasNota(tenant) : null;
+  const e = reglas?.grade_scale || { min: 1, max: 7 };
+  return { min: e.min, max: e.max, aprueba: reglas?.passing_grade ?? 4, paso: e.max > 10 ? 1 : 0.1 };
+}
+const escalaComun = escala => escala.min === 1 && escala.max === 7;
+const notaEnTexto = (v, escala) => (escala.paso >= 1 ? String(Math.round(v)) : v.toFixed(1).replace('.', ','));
+const rangoEscala = escala => `${notaEnTexto(escala.min, escala)} a ${notaEnTexto(escala.max, escala)}`;
+const enEscala = (v, escala) => Number.isFinite(v) && v >= escala.min && v <= escala.max;
+
+function alcanzaMetaOficial(calculo, ramo, promedio, meta, aprueba = 4) {
   const registrada = calculo.notaRegistradaRamo(ramo);
   const final = calculo.notaFinalOficial(promedio, ramo);
   const objetivo = calculo.notaFinalOficial(meta);
   return final !== null && final >= objetivo
-    && !(registrada === null && objetivo >= 4 && calculo.gatesActivas(ramo).length);
+    && !(registrada === null && objetivo >= aprueba && calculo.gatesActivas(ramo).length);
 }
 
 // ¿Cuánto necesito en ESTA evaluación, con todo lo demás fijo? `notaNecesaria`
@@ -311,6 +325,7 @@ function alcanzaMetaOficial(calculo, ramo, promedio, meta) {
 // con su mínimo y el redondeo oficial. Lo único pendiente que queda es la
 // evaluación pedida, así que su respuesta es la nota de esa evaluación.
 function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
+  const escala = escalaDe(tenant);
   const calculoBase = calculoPara(ramos, tenant);
   const vinculado = calculoBase.ramoVinculado ? calculoBase.ramoVinculado(ramo, ramos) : null;
   const partes = [ramo, ...(vinculado ? [vinculado] : [])];
@@ -342,7 +357,7 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
   let resto = null;
   if (args.resto != null) {
     resto = Number(args.resto);
-    if (!Number.isFinite(resto) || resto < 1 || resto > 7) return { error: '«resto» tiene que ser una nota entre 1,0 y 7,0.' };
+    if (!enEscala(resto, escala)) return { error: `«resto» tiene que ser una nota entre ${rangoEscala(escala).replace(' a ', ' y ')}.` };
   }
   const supuestos = args.supuestos == null ? [] : args.supuestos;
   if (!Array.isArray(supuestos) || supuestos.length > 60) return { error: 'Los supuestos tienen que venir en una lista de hasta 60.' };
@@ -353,7 +368,7 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
   for (const s of supuestos) {
     const nombre = String(s && s.evaluacion || '').trim(), valor = Number(s && s.valor), casilla = s && s.casilla;
     if (!nombre) return { error: 'Cada supuesto necesita el nombre de su evaluación.' };
-    if (!Number.isFinite(valor) || valor < 1 || valor > 7) return { error: `El supuesto de "${nombre}" está fuera de la escala 1,0 a 7,0.` };
+    if (!enEscala(valor, escala)) return { error: `El supuesto de "${nombre}" está fuera de la escala ${rangoEscala(escala)}.` };
     const lugar = ubicar(nombre, s.ramo);
     if (lugar.error) return { error: lugar.error };
     if (!casillaValida(lugar.cat, casilla)) return { error: `La casilla de "${nombre}" va de 1 a ${slotsDe(lugar.cat)}.` };
@@ -387,13 +402,13 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
   const necesaria = calculo.notaNecesaria(clones.get(ramo), meta);
   let estado = 'alcanzable';
   if (necesaria === null) estado = 'no_calculable';
-  else if (necesaria > 7) estado = 'fuera_de_escala';
-  else if (necesaria <= 1 + 1e-9) estado = 'con_cualquier_nota';
+  else if (necesaria > escala.max) estado = 'fuera_de_escala';
+  else if (necesaria <= escala.min + 1e-9) estado = 'con_cualquier_nota';
   // La comprobación con la nota puesta: la misma copia con la evaluación
   // pedida en esa nota, para que el agente vea la final y las compuertas.
   let comprobacion = null;
   if (estado === 'alcanzable' || estado === 'con_cualquier_nota') {
-    const valor = Math.max(1, Math.min(7, necesaria));
+    const valor = Math.max(escala.min, Math.min(escala.max, necesaria));
     const conObjetivo = new Map([...clones].map(([orig, c]) => [orig, orig === ramoObjetivo
       ? ramoSimulado(c, pendientesObjetivo.map(casilla => ({ evaluacion: objetivoCat.nombre, valor, casilla })))
       : c]));
@@ -401,7 +416,7 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
     const final = calc2.ramoAvg(conObjetivo.get(ramo));
     comprobacion = {
       finalConEsaNota: final,
-      alcanzaLaMeta: alcanzaMetaOficial(calc2, conObjetivo.get(ramo), final, meta),
+      alcanzaLaMeta: alcanzaMetaOficial(calc2, conObjetivo.get(ramo), final, meta, escala.aprueba),
       compuertasIncumplidas: calc2.gatesActivas(conObjetivo.get(ramo)).map(g => ({ nombre: g.nombre, actual: g.actual, minimo: g.min, tope: g.cap })),
     };
   }
@@ -425,8 +440,9 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
 function queNecesitoParaAprobar(ramos, args, tenant) {
   const ramo = buscarRamo(ramos, args.ramo);
   if (!ramo) return { error: 'No encontré ese ramo', ramos: ramos.map(r => r.nombre) };
-  const meta = args.meta == null ? 4 : Number(args.meta);
-  if (!Number.isFinite(meta) || meta < 1 || meta > 7) return { error: 'La meta debe ser una nota entre 1,0 y 7,0.' };
+  const escala = escalaDe(tenant);
+  const meta = args.meta == null ? escala.aprueba : Number(args.meta);
+  if (!enEscala(meta, escala)) return { error: `La meta debe ser una nota entre ${rangoEscala(escala).replace(' a ', ' y ')}.` };
   if (args.evaluacion != null) return necesitaEnEvaluacion(ramos, ramo, args, meta, tenant);
 
   const calculo = calculoPara(ramos, tenant);
@@ -444,9 +460,9 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
   if(base?.ausencias?.bloqueadas?.length)motivosPendientes.push('Las pruebas justificadas superan el máximo del examen; falta resolver el derecho a examen o la recuperativa con el curso.');
   if(base?.res.formulas?.some(f=>f.ambigua))motivosPendientes.push('El programa se contradice en el límite exacto 3,8: confirma con el profesor cómo ponderar las tareas.');
   let estado = 'alcanzable';
-  if (promedioNecesario === null) estado = promedioActual === null ? 'sin_notas' : (alcanzaMetaOficial(calculo, ramo, promedioActual, meta) ? 'meta_alcanzada' : 'sin_evaluaciones_pendientes');
-  else if (promedioNecesario > 7) estado = 'fuera_de_escala';
-  else if (promedioNecesario < 1) estado = 'con_cualquier_nota';
+  if (promedioNecesario === null) estado = promedioActual === null ? 'sin_notas' : (alcanzaMetaOficial(calculo, ramo, promedioActual, meta, escala.aprueba) ? 'meta_alcanzada' : 'sin_evaluaciones_pendientes');
+  else if (promedioNecesario > escala.max) estado = 'fuera_de_escala';
+  else if (promedioNecesario < escala.min) estado = 'con_cualquier_nota';
 
   if(motivosPendientes.length)estado='requiere_confirmacion_curso';
   return {
@@ -462,7 +478,8 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
       notaExamen:calculo.estadoEximicion(ramo).notaExamen,
       necesariaEnPrevias:calculo.notaNecesariaEximicion(ramo),requiereAsistencia:true,
     }}:{}),
-    factibleEnEscala: promedioNecesario === null ? alcanzaMetaOficial(calculo, ramo, promedioActual, meta) : promedioNecesario <= 7,
+    ...(escalaComun(escala) ? {} : { escala: { min: escala.min, max: escala.max, aprueba: escala.aprueba } }),
+    factibleEnEscala: promedioNecesario === null ? alcanzaMetaOficial(calculo, ramo, promedioActual, meta, escala.aprueba) : promedioNecesario <= escala.max,
     estado,
     // No se esconden detrás del promedio: una compuerta puede impedir aprobar
     // aunque la exigencia ponderada sí quepa dentro de la escala.
@@ -545,7 +562,7 @@ async function guardarPropuestaFechas(token, estado, args) {
 async function guardarPropuestaNotas(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
   if (!ramo) return { error: RAMO_NO_ENCONTRADO };
-  const invalida = validarPropuestaNotas(args) || validarEvaluacionesDePropuesta(ramo, args.notas);
+  const invalida = validarPropuestaNotas(args, escalaDe(estado.tenant)) || validarEvaluacionesDePropuesta(ramo, args.notas);
   if (invalida) return { error: invalida };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
   try {
@@ -571,7 +588,7 @@ async function guardarPropuestaPauta(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
   if (!ramo) return { error: RAMO_NO_ENCONTRADO };
   const evaluaciones = args.evaluaciones;
-  const invalida = validarPropuestaPauta(args);
+  const invalida = validarPropuestaPauta(args, escalaDe(estado.tenant));
   if (invalida) return { error: invalida };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
   // Con reglas es un programa completo y va por su propia RPC (tipo
@@ -768,7 +785,7 @@ async function guardarPropuestaHorario(token, estado, args) {
 async function guardarPropuestaDatosRamo(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
   if (!ramo) return { error: RAMO_NO_ENCONTRADO };
-  const invalida = validarPropuestaDatosRamo(args);
+  const invalida = validarPropuestaDatosRamo(args, escalaDe(estado.tenant));
   if (invalida) return { error: invalida };
   const actual = { seccion: ramo.seccion ?? null, creditos: ramo.creditos ?? null, notaFinal: ramo.notaOficial ?? null };
   const datos = {};
@@ -870,7 +887,7 @@ function ordenSemestreEnCurso(hoy = hoyChile()) {
 // Semestres cerrados con notas finales (#1444). Lo que ya está en el historial
 // o el semestre en curso se dice y no se manda: la app tampoco lo agregaría.
 async function guardarPropuestaSemestres(token, estado, args) {
-  const v = validarSemestresAnteriores(args);
+  const v = validarSemestresAnteriores(args, escalaDe(estado.tenant));
   if (v.error) return { error: v.error };
   const yaEstan = new Set((Array.isArray(estado.historial) ? estado.historial : []).map(h => h && ordenEtiqueta(h.label)).filter(Boolean));
   const enCurso = ordenSemestreEnCurso();
@@ -1098,7 +1115,7 @@ function ramoSimulado(ramo, notas) {
   return clon;
 }
 
-function errorSimulacion(ramo, notas) {
+function errorSimulacion(ramo, notas, escala = { min: 1, max: 7, paso: 0.1 }) {
   if (!Array.isArray(notas)) return 'Las notas tienen que venir en una lista.';
   if (notas.length > 60) return 'Como máximo 60 notas por simulación.';
   const categorias = ramo.categorias || [];
@@ -1107,7 +1124,7 @@ function errorSimulacion(ramo, notas) {
     const valor = Number(n && n.valor);
     const casilla = n && n.casilla;
     if (!evaluacion) return 'Cada nota necesita el nombre de su evaluación.';
-    if (!Number.isFinite(valor) || valor < 1 || valor > 7) return `"${evaluacion}" tiene una nota fuera de la escala 1,0 a 7,0.`;
+    if (!enEscala(valor, escala)) return `"${evaluacion}" tiene una nota fuera de la escala ${rangoEscala(escala)}.`;
     if (casilla != null && (!Number.isInteger(casilla) || casilla < 1 || casilla > 100)) return 'La casilla debe ser un entero entre 1 y 100.';
     const cat = categorias.find(c => norm(c.nombre) === norm(evaluacion));
     if (!cat) {
@@ -1236,6 +1253,10 @@ function detalleCasillasDeCategoria(cat) {
 }
 
 function impactoPendientes(ramos, ramo, meta, tenant) {
+  const escala = escalaDe(tenant);
+  // Lo demás pendiente queda en la nota de aprobación de la escala (4,0, o 55
+  // en la USM): con 4 fijo, en la USM todo lo pendiente quedaba casi en cero.
+  const basePendiente = escalaComun(escala) ? BASE_PENDIENTE : escala.aprueba;
   const pendientes = (ramo.categorias || [])
     .map(cat => ({ cat, casillas: pendientesDeCategoria(cat) }))
     .filter(x => x.casillas.length);
@@ -1246,15 +1267,18 @@ function impactoPendientes(ramos, ramo, meta, tenant) {
     return calculoPara(ramos.map(x => (x === ramo ? clon : x)), tenant).ramoAvg(clon);
   };
   return pendientes.map(({ cat, casillas }) => {
-    const mejor = finalCon(c => (c === cat ? 7 : BASE_PENDIENTE));
-    const peor = finalCon(c => (c === cat ? 1 : BASE_PENDIENTE));
+    const mejor = finalCon(c => (c === cat ? escala.max : basePendiente));
+    const peor = finalCon(c => (c === cat ? escala.min : basePendiente));
     if (mejor === null || peor === null) return null;
     return {
       evaluacion: cat.nombre,
       peso: cat.peso,
       casillasPendientes: casillas.length,
-      notaFinalSiSacas7: mejor,
-      notaFinalSiSacas1: peor,
+      // En la escala común se conservan los nombres de siempre; en otra (USM)
+      // decir «si sacas 7» con 100 confundía al agente.
+      ...(escalaComun(escala)
+        ? { notaFinalSiSacas7: mejor, notaFinalSiSacas1: peor }
+        : { notaFinalConLaMaxima: mejor, notaFinalConLaMinima: peor, escala: { min: escala.min, max: escala.max } }),
       // Cuánto se mueve la nota final entre el mejor y el peor caso: es el
       // orden en que conviene repartir las horas.
       mueveLaFinal: Math.round((mejor - peor) * 100) / 100,
@@ -1289,10 +1313,11 @@ function porRegistrar(ramos, hoy, diasAtras = 45) {
 function simular(ramos, args, tenant) {
   const ramo = buscarRamo(ramos, args.ramo);
   if (!ramo) return { error: 'No encontré ese ramo', ramos: ramos.map(r => r.nombre) };
-  const meta = args.meta == null ? 4 : Number(args.meta);
-  if (!Number.isFinite(meta) || meta < 1 || meta > 7) return { error: 'La meta debe ser una nota entre 1,0 y 7,0.' };
+  const escala = escalaDe(tenant);
+  const meta = args.meta == null ? escala.aprueba : Number(args.meta);
+  if (!enEscala(meta, escala)) return { error: `La meta debe ser una nota entre ${rangoEscala(escala).replace(' a ', ' y ')}.` };
   const notas = args.notas == null ? [] : args.notas;
-  const invalida = errorSimulacion(ramo, notas);
+  const invalida = errorSimulacion(ramo, notas, escala);
   if (invalida) return { error: invalida };
   const ausencias = args.ausencias == null ? [] : args.ausencias;
   const preparadas = prepararAusenciasSimuladas(ramo, ausencias, notas);
@@ -1303,7 +1328,7 @@ function simular(ramos, args, tenant) {
     return {
       ramo: ramo.nombre, meta, promedioActual: actual,
       impacto: impactoPendientes(ramos, ramo, meta, tenant),
-      supuesto: `Para comparar, el resto de lo pendiente se deja en ${BASE_PENDIENTE},0 en los dos escenarios.`,
+      supuesto: `Para comparar, el resto de lo pendiente se deja en ${notaEnTexto(escalaComun(escala) ? BASE_PENDIENTE : escala.aprueba, escala)} en los dos escenarios.`,
       nota: 'Nada de esto está guardado: es lo que pasaría con cada evaluación que le queda.',
     };
   }
@@ -1327,7 +1352,7 @@ function simular(ramos, args, tenant) {
     meta,
     promedioActual: actual,
     promedioSimulado: simulado,
-    alcanzaLaMeta: alcanzaMetaOficial(calculo, clon, simulado, meta),
+    alcanzaLaMeta: alcanzaMetaOficial(calculo, clon, simulado, meta, escala.aprueba),
     // Lo que todavía quedaría por rendir después de estas notas: null cuando ya
     // no queda nada pendiente.
     promedioNecesarioEnLoQueQueda: faltaDespues,
@@ -1643,10 +1668,11 @@ function despachar(nombre, estado, args) {
     // lo que decide aprobar; entre dos que deciden, la que está peor parada —su
     // peor escenario es más grave—, y recién ahí cuánto mueve la final.
     const dondeRinde = ramos
-      .flatMap(r => impactoPendientes(ramos, r, 4, tenant).map(i => ({ ramo: r.nombre, ...i })))
+      .flatMap(r => impactoPendientes(ramos, r, escalaDe(tenant).aprueba, tenant).map(i => ({ ramo: r.nombre, ...i })))
       .sort((a, b) => {
         if (a.decideAprobar !== b.decideAprobar) return a.decideAprobar ? -1 : 1;
-        if (a.notaFinalSiSacas1 !== b.notaFinalSiSacas1) return a.notaFinalSiSacas1 - b.notaFinalSiSacas1;
+        const peorA = a.notaFinalSiSacas1 ?? a.notaFinalConLaMinima, peorB = b.notaFinalSiSacas1 ?? b.notaFinalConLaMinima;
+        if (peorA !== peorB) return peorA - peorB;
         return b.mueveLaFinal - a.mueveLaFinal;
       })
       .slice(0, 3);
