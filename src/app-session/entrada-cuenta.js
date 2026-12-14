@@ -35,11 +35,7 @@ async function afterSignup(){
   // aparecían Amigos ni los avisos. El typeof es por los tests que cargan solo
   // este bloque.
   if(typeof cargasDeCuenta==='function')cargasDeCuenta();
-  if(aislamiento.importable){
-    showConfirm('¿Traer datos de este dispositivo?',
-      'Hay datos guardados sin una cuenta asociada. Solo se copiarán a esta cuenta si eliges traerlos.',
-      ()=>importarCacheSinDueno(uid),{label:'Traer datos',danger:false,focusCancel:true});
-  }
+  if(aislamiento.importable)ofrecerTraerCacheSinDueno(uid);
 }
 async function afterLogin(){
   if(typeof olvidarAvisosFeedback==='function')olvidarAvisosFeedback();
@@ -66,6 +62,14 @@ async function afterLogin(){
   const ownerPrevio=getCacheOwner();
   if(uid&&ownerPrevio&&ownerPrevio!==uid&&(S.ramos?.length||S.historial?.length||S.onboardingDone||S.userName)){
     try{apartarCacheLocal(ownerPrevio);}catch(e){console.warn('apartarCacheLocal:',e);}
+  }
+  // Caché sin dueño (se usó la app sin cuenta en este navegador) y primera
+  // entrada con Google o correo a una cuenta que ya existe: más abajo la nube
+  // pisaba el disco y esos ramos se perdían sin preguntar. Se apartan como al
+  // registrarse y, ya adentro, se ofrece «Traer datos» (importarCacheSinDueno).
+  let ofrecerSinDueno=false;
+  if(uid&&!ownerPrevio&&(S.ramos?.length||S.historial?.length)){
+    try{apartarCacheLocal(null);ofrecerSinDueno=true;}catch(e){console.warn('apartarCacheLocal:',e);}
   }
   // El aviso de Inicio se pide ya, con la universidad de la copia local, para
   // que llegue junto con las notas. Si la nube trae otra, Inicio lo vuelve a pedir.
@@ -133,6 +137,7 @@ async function afterLogin(){
   if(S.onboardingDone)enterApp();else enterOnboarding();
   tareasConEstadoAlEntrar();
   cargasAlEntrar(origen);
+  if(ofrecerSinDueno&&getCacheOwner()===uid)ofrecerTraerCacheSinDueno(uid);
 }
 // Aplica la fila de la nube al entrar. Devuelve qué falta subir: 'local' si
 // este dispositivo tenía algo que la nube no, 'corregida' si normalize()
