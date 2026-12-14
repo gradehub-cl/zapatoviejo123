@@ -9340,3 +9340,14 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .semestre-nuevo-acciones .accion-principal{margin:0;}
 .app-nativa .semestre-nuevo button.semestre-nuevo-siguen{min-width:44px;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
 .app-nativa .semestre-nuevo button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
+/* Calendario académico oficial al pie de la Agenda (solo app). */
+.app-nativa .cal-academico{margin-top:26px;padding:16px 18px 6px;background:var(--card);border:1px solid var(--border);border-radius:18px;}
+.app-nativa .cal-academico-titulo{margin:0 0 8px;font-family:var(--font-ui);font-size:0.9375rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
+.app-nativa .cal-academico-lista{list-style:none;margin:0;padding:0;}
+.app-nativa .cal-academico-fila{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--border);font-size:0.875rem;line-height:1.4;}
+.app-nativa .cal-academico-fila:first-child{border-top:0;}
+.app-nativa .cal-academico-fecha{color:var(--fg2);font-variant-numeric:tabular-nums;font-weight:600;}
+.app-nativa .cal-academico-fila.es-ahora .cal-academico-fecha{color:var(--primary);}
+.app-nativa .cal-academico-texto{color:var(--fg);}
+.app-nativa .cal-academico-hasta{color:var(--fg2);}
+.app-nativa .cal-academico-fuente{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:0.75rem;text-decoration:underline;text-underline-offset:2px;}
