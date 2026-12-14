@@ -78,7 +78,7 @@ function renderBusquedaSemestreAnterior(q,{editar=false}={}){
   const elegidos=editar?[...(h?.ramos||[]),...histRename.nuevos]:histManual.ramos;
   const agregar=editar?'agregarRamoHistRename':'agregarRamoSemestreAnterior';
   const res=searchCatalog(texto,S.tenant,S.carrera,8)
-    .filter(c=>!elegidos.some(r=>r&&normName(r.nombre)===normName(c.nombre)));
+    .filter(c=>!elegidos.some(r=>r&&normName(r.nombre)===normName(c.nombre))).slice(0,8);
   box.innerHTML=(!res.length&&catalogoUcEnCamino(S.tenant)
       ?'<p class="course-picker-reassurance">Buscando en el catálogo de la UC…</p>':'')
     +res.map(c=>`

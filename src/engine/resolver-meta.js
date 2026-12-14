@@ -33,11 +33,15 @@ function solveForTarget(structure,grades,target,overrides={},options={}){
     if(g.kind==='min_grade_required'&&g.pending)conditions.push(`${g.name} debe ser ≥ ${g.min_required} (si no, repruebas pese al promedio).`);
   }
   if(remainingWeight===0){const reached=direct.value;return {feasible:reached>=target&&gateWarnings.length===0,requiredAverage:null,emptyLeaves:direct.emptyLeaves,message:gateWarnings.length?`Curso completo, con tope por compuerta. Nota final: ${direct.value}.`:(reached>=target?`Ya alcanzaste ${target}.`:`No quedan evaluaciones; tu nota final es ${direct.value}.`),conditions,gateWarnings,scaleMin,scaleMax,dropAware:false};}
+  // Si la meta se alcanza se decide con la nota oficial, la que ve la persona
+  // (gh_notaOficial, con su margen de 1e-9): `.value` leía 3,9499999 como 3,9
+  // y pedía una décima de más o decía que la meta ya no se alcanzaba.
+  const oficialCon=value=>{const r=calculateFinalGrade(structure,gh_projectGrades(grades,direct.emptyLeaves,value),overrides);return r.raw===null?null:gh_notaOficial(r.raw,meta);};
   if(gh_hasConditionalFormula(structure)){
     conditions.push('Se proyecta la misma nota en todas las pendientes y se comprueban las fórmulas condicionales del programa.');
     for(let decima=Math.ceil(scaleMin*10);decima<=Math.floor(scaleMax*10);decima++){
       const candidato=decima/10;
-      const final=calculateFinalGrade(structure,gh_projectGrades(grades,direct.emptyLeaves,candidato),overrides).value;
+      const final=oficialCon(candidato);
       if(final!==null&&final>=target)return {feasible:true,requiredAverage:candidato,emptyLeaves:direct.emptyLeaves,message:'',conditions,gateWarnings,scaleMin,scaleMax,dropAware:true};
     }
     return {feasible:false,requiredAverage:options.extrapolate?scaleMax+1:null,emptyLeaves:direct.emptyLeaves,message:'La meta no se alcanza con una misma nota dentro de la escala en todas las pendientes.',conditions,gateWarnings,scaleMin,scaleMax,dropAware:true};
@@ -50,13 +54,13 @@ function solveForTarget(structure,grades,target,overrides={},options={}){
   if(dropAware||gh_tieneBonus(structure)||gh_hasRoundedGroup(structure)){
     if(dropAware)conditions.push('El cálculo supone la misma nota en todas las evaluaciones pendientes y considera que la peor nota del grupo se descarta según la regla del programa.');
     const finalCon=value=>calculateFinalGrade(structure,gh_projectGrades(grades,direct.emptyLeaves,value),overrides).value;
-    const conMax=finalCon(scaleMax);
+    const conMax=oficialCon(scaleMax);
     if(conMax===null||gateWarnings.length>0||(!options.extrapolate&&conMax<target))return {feasible:false,requiredAverage:gh_excelRound(scaleMax,2),emptyLeaves:direct.emptyLeaves,message:'',conditions,gateWarnings,scaleMin,scaleMax,dropAware};
     const conMin=finalCon(scaleMin);
     if(conMin!==null&&conMin>=target)return {feasible:true,requiredAverage:scaleMin,emptyLeaves:direct.emptyLeaves,message:'',conditions,gateWarnings,scaleMin,scaleMax,dropAware};
     let lo=scaleMin,hi=scaleMax;
     if(options.extrapolate){
-      while(finalCon(hi)<target&&Number.isFinite(hi*2))hi*=2;
+      while(oficialCon(hi)<target&&Number.isFinite(hi*2))hi*=2;
     }
     for(let i=0;i<48;i++){
       const mid=(lo+hi)/2;
@@ -66,7 +70,7 @@ function solveForTarget(structure,grades,target,overrides={},options={}){
     // alcanzar de verdad. Con redondeo hacia arriba y décimas la búsqueda
     // terminaba en 3,500000001: se mostraba 3,5, pero con 3,5 la final era
     // 3,9. Si la décima mostrada no alcanza, se sube de a una hasta la que sí.
-    const paso=scaleMax>10?1:0.1,alcanza=v=>{const f=finalCon(v);return f!==null&&f>=target;};
+    const paso=scaleMax>10?1:0.1,alcanza=v=>{const f=oficialCon(v);return f!==null&&f>=target;};
     // Se calcula igual que la pantalla: `notaNecesaria` limpia a 1e-9 y
     // `nfNecesariaDato` resta 1e-9 antes de subir.
     let mostrada=Math.round(Math.ceil((Math.round(hi*1e9)/1e9-1e-9)/paso)*paso*10)/10;

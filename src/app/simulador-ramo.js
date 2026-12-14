@@ -187,7 +187,9 @@ function simNotaNecesaria(proyectado,meta=simMeta,gruposSeparados=false){
     return `Además, ${nombre} debe llegar a ${fmtPromedio(x.g.min)} para cumplir su mínimo.`;
   }).join(' ');
   if(notaNecesariaCondicional(proyectado))return {texto:`Con ${nfNecesaria(necesaria)} en cada evaluación pendiente llegas a ${m}`,detalle:'Cambiar una nota puede activar otra fórmula. Comprueba cada escenario en el simulador.'};
-  if(necesaria<=1)return pendientes.length
+  // El piso de la escala, no un 1 fijo: en la USM (0 a 100) pedir 0,5 no es
+  // tenerlo asegurado.
+  if(necesaria<=escalaNotas().min)return pendientes.length
     ?{texto:`El promedio ponderado ya alcanza el ${m}${deCatedra}`,detalle:condiciones}
     :{texto:`Ya tienes el ${m}${deCatedra} asegurado`};
   return {texto:vinculo

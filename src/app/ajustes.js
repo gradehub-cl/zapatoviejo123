@@ -540,13 +540,6 @@ function openSettings(){
       g.appendChild(b);
     }
   }
-  setTimeout(()=>{
-    const inp=document.getElementById('s-name');
-    if(inp){
-      inp.addEventListener('input',checkSave);
-      inp.addEventListener('keydown',e=>{if(e.key==='Enter')window.saveSettings();});
-    }
-  },120);
   window.saveSettings=function(){
     const name=settingsName.trim();
     if(!name){

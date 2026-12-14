@@ -139,8 +139,9 @@ function actualizarAvisoPlazoRecorreccion(idBase){
 }
 // Lo que se guarda en la nota al cerrar cualquiera de los dos editores.
 function aplicarRecorreccion(n){
-  if(!n)return;
   const marca=document.getElementById('m-recorreccion');
+  // Sin el control en la hoja (grupos, listas) la marca de la nota se queda.
+  if(!n||!marca)return;
   const campo=document.getElementById('m-recorreccion-hasta');
   if(Number.isFinite(n.valor)&&marca?.checked){
     n.recorreccionPendiente=true;

@@ -83,6 +83,11 @@ function escribirBaseEnDisco(){
 // apartada, cerrar sesión) hace que esta pestaña la vuelva a leer de ahí.
 function olvidarBaseSesion(){_baseSesion=undefined;}
 
+// La base pasa por normalize() con el código de hoy, igual que la copia local y
+// la nube (como completoPestana). Si no, lo que normalize rellena tras una
+// actualización (créditos, reglas del catálogo) contaba como editado en este
+// dispositivo y un ramo borrado o archivado en otro volvía a aparecer.
+function baseNormalizadaSync(base){return base?normalize({...freshState(),...clonarSync(base)}):null;}
 // Al entrar con la caché de la misma cuenta. `nube` ya viene normalizada;
 // `crudo` es la fila tal como llegó, para revisar sus ids.
 function reconciliarAlEntrar(uid,local,nube,crudo){
@@ -91,6 +96,10 @@ function reconciliarAlEntrar(uid,local,nube,crudo){
   if(igualSync(localSinRev,nubeSinRev))return {estado:nube,subir:false};
   // Se compara el CONTENIDO y no solo `_rev`: una pestaña con la versión
   // anterior de la app todavía abierta escribe sin subir el número.
+  // La copia local quedó vacía (el navegador la borró o falló al leerla) pero
+  // la base dice que hubo datos: manda la nube. Si no, la app abría el
+  // onboarding y, al terminarlo, subía los ramos nuevos encima del respaldo.
+  if(base&&estadoVacioSync(local)&&!estadoVacioSync(base))return {estado:nube,subir:false};
   if(base&&igualSync(nubeSinRev,sinRevSync(base))){
     // Nadie escribió desde la última vez: lo distinto es de este dispositivo.
     return {estado:local,subir:true};
@@ -101,7 +110,7 @@ function reconciliarAlEntrar(uid,local,nube,crudo){
     // notas. Se hace lo de antes: manda la nube.
     return {estado:nube,subir:false};
   }
-  const fusion=normalize({...freshState(),...fusionarSync(base,local,nube)});
+  const fusion=normalize({...freshState(),...fusionarSync(baseNormalizadaSync(base),local,nube)});
   return {estado:fusion,subir:!igualSync(sinRevSync(fusion),nubeSinRev)};
 }
 function idsCompletosSync(doc){

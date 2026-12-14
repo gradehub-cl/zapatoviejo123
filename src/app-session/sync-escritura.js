@@ -1,8 +1,23 @@
 
+// Un estado recién creado (sin ramos, sin historial y sin onboarding) nunca
+// pisa una nube con datos. Es la forma más común de perder datos de verdad:
+// el almacenamiento local se vacía (el navegador lo borró, un error al leerlo)
+// y la app sube los valores por defecto encima del respaldo. Borrar todos los
+// ramos a propósito no calza acá, porque esa cuenta ya terminó el onboarding.
+function estadoVacioSync(d){
+  return !!d&&!(d.ramos&&d.ramos.length)&&!(d.historial&&d.historial.length)&&!d.onboardingDone;
+}
 async function subirConVersion(uid){
+  // Salir y volver a entrar con la misma cuenta mientras esta subida viaja: el
+  // uid es el mismo, pero la base ya es la que leyó la nueva entrada.
+  const visita=_visitaSesion,otraSesion=()=>!currentUser||currentUser.id!==uid||visita!==_visitaSesion;
   try{
     for(let intento=0;intento<3;intento++){
       const base=leerBaseSync(uid);
+      if(base&&estadoVacioSync(S)&&!estadoVacioSync(base)){
+        console.warn('Subida omitida: la copia local está vacía y la nube tiene datos');
+        return false;
+      }
       // Las ediciones durante el envío deben seguir pendientes frente a esta copia.
       const enviado={...clonarSync(S),_rev:(revSync(base)||0)+1};
       let escrito;
@@ -24,7 +39,8 @@ async function subirConVersion(uid){
       if(escrito){
         // Si entretanto se cambió de cuenta, S y el disco ya son de la otra:
         // la subida quedó hecha, pero no se le anota esta base ni este dueño.
-        if(!currentUser||currentUser.id!==uid)return true;
+        if(otraSesion())return true;
+        if(typeof subidaLograda==='function')subidaLograda();
         S._rev=enviado._rev;
         guardarBaseSync(uid,enviado);
         if(typeof enviarDiscrepanciasCierre==='function')enviarDiscrepanciasCierre().catch(()=>{});
@@ -35,16 +51,19 @@ async function subirConVersion(uid){
       }
       // Otro dispositivo escribió desde la última vez: se fusiona y se reintenta.
       // Nunca sobre la cuenta que entró después: loadFromCloud lee la sesión actual.
-      if(!currentUser||currentUser.id!==uid)return false;
+      if(otraSesion())return false;
       const cloud=await loadFromCloud();
-      if(!currentUser||currentUser.id!==uid)return false;
+      if(otraSesion())return false;
       if(cloud===null){guardarBaseSync(uid,null);continue;}
       if(!fusionarConNube(uid,base,cloud))return false;
     }
     return false;
   }catch(e){
     console.warn('No se pudo respaldar la copia local:',(e&&e.code)||'error');
-    return false; // localStorage conserva la copia; se reintenta al próximo save
+    // localStorage conserva la copia. Antes esto quedaba solo en la consola:
+    // ahora se avisa una vez y se reintenta con espera creciente.
+    if(typeof subidaFallida==='function')subidaFallida();
+    return false;
   }
 }
 // Con un modal abierto no se reemplaza S: el formulario quedaría editando
@@ -58,8 +77,10 @@ function modalAbiertoSync(){
 function fusionarConNube(uid,base,cloud){
   if(modalAbiertoSync()){setTimeout(syncToCloud,1500);return false;}
   const nube=normalize({...freshState(),...clonarSync(cloud)});
-  S=normalize({...freshState(),...fusionarSync(base,S,nube)});
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
+  const anterior=S;
+  S=normalize({...freshState(),...fusionarSync(baseNormalizadaSync(base),S,nube)});
+  if(typeof continuarPestana==='function')continuarPestana(anterior);
+  try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   guardarBaseSync(uid,nube);
   repintarTrasFusion();
   showToast('Sumamos lo que anotaste en otro dispositivo');

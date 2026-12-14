@@ -68,17 +68,24 @@ function confirmarImportar(){
   const data=normalize(parsed);
   const actualR=S.ramos?S.ramos.length:0, actualN=contarNotas(S.ramos);
   const nuevoR=data.ramos.length, nuevoN=contarNotas(data.ramos);
+  // El historial también se reemplaza: con el semestre ya cerrado (0 ramos
+  // actuales) se perdían los semestres archivados sin aviso ni copia.
+  const actualH=(S.historial||[]).length, nuevoH=(data.historial||[]).length;
+  const sems=n=>` y ${n} semestre${n!==1?'s':''} archivado${n!==1?'s':''}`;
 
   // Decir qué se pierde ANTES, con números. "Esto reemplazará tus datos" no
   // dimensiona nada; "vas a perder 3 ramos con 12 notas" sí.
-  const detalle=actualR
-    ? `Vas a reemplazar tus ${actualR} ramo${actualR!==1?'s':''} (${actualN} nota${actualN!==1?'s':''}) por ${nuevoR} ramo${nuevoR!==1?'s':''} (${nuevoN} nota${nuevoN!==1?'s':''}).\n\nGuardamos una copia de lo actual por si te arrepientes.`
+  const detalle=actualR||actualH
+    ? `Vas a reemplazar tus ${actualR} ramo${actualR!==1?'s':''} (${actualN} nota${actualN!==1?'s':''})${actualH?sems(actualH):''} por ${nuevoR} ramo${nuevoR!==1?'s':''} (${nuevoN} nota${nuevoN!==1?'s':''})${actualH?sems(nuevoH):''}.\n\nGuardamos una copia de lo actual por si te arrepientes.`
     : `Se cargarán ${nuevoR} ramo${nuevoR!==1?'s':''} con ${nuevoN} nota${nuevoN!==1?'s':''}.`;
 
   showConfirm('Importar datos',detalle,()=>{
     // Respaldo antes de tocar nada. Si el import resulta ser el archivo
-    // equivocado, esto es lo único que queda.
-    try{ if(actualR) localStorage.setItem(PRE_IMPORT_KEY,JSON.stringify(S)); }catch(e){}
+    // equivocado, esto es lo único que queda: sin copia, no se importa.
+    if(actualR||actualH){
+      try{ localStorage.setItem(PRE_IMPORT_KEY,JSON.stringify(S)); }
+      catch(e){ showToast('No pudimos guardar una copia de tus datos actuales. No se importó nada.',true); return; }
+    }
     S={...S,...data};
     save();track('import_data',{ramos:nuevoR});
     closeModal();

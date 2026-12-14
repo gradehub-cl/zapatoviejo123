@@ -217,9 +217,12 @@ function resumenFechasCanvas(tareas,ramo,ahora,grupos=[],eventos=[]){
 }
 function fechasCanvas(tareas,ramo,ahora,grupos){return resumenFechasCanvas(tareas,ramo,ahora,grupos).propuestas;}
 function prepararImportacionIcs(text){
-  const targets=destinosIcs();
+  const targets=destinosIcs(),usados=new Set();
   return parseIcsCalendario(text).map(evento=>{
-    const target=coincidenciaIcs(evento,targets);
+    // Dos eventos para la misma evaluación: el primero queda elegido. Antes
+    // iban los dos y aplicar rechazaba todo, también las fechas buenas.
+    let target=coincidenciaIcs(evento,targets);
+    if(usados.has(target))target=null;else if(target)usados.add(target);
     return {...evento,target,ramoId:target?targets.find(t=>claveDestinoIcs(t)===target).ramo.id:null};
   });
 }
