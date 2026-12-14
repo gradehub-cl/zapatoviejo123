@@ -47,7 +47,7 @@ const hilo=async g=>(await q('select tipo,username,yo,datos from public.grupo_no
 
   // ─── Fechas ───
   await sesion(B);
-  assert.equal(await uno('select public.publicar_mis_pruebas($1)',[JSON.stringify([{ramo:'Curso Uno',sigla:'SYN101',nombre:'Interrogación 2',fecha:dia(5),hora:'18:30',nota:6.5}])]),1);
+  assert.equal(await uno('select public.publicar_mis_pruebas($1,true)',[JSON.stringify([{ramo:'Curso Uno',sigla:'SYN101',nombre:'Interrogación 2',fecha:dia(5),hora:'18:30',nota:6.5}])]),1);
   await sesion(A);assert.equal((await hilo(g)).filter(e=>e.tipo==='fecha').length,0,'activar «Compartir fechas» no avisa todo de golpe');
   await sesion(B);
   await uno('select public.publicar_mis_pruebas($1)',[JSON.stringify([{ramo:'Curso Uno',sigla:'SYN101',nombre:'Interrogación 2',fecha:dia(5),hora:'18:30'},{ramo:'Curso Uno',sigla:'SYN101',nombre:'Control 3',fecha:dia(6),hora:null}])]);
@@ -55,7 +55,7 @@ const hilo=async g=>(await q('select tipo,username,yo,datos from public.grupo_no
   const f=h.filter(e=>e.tipo==='fecha');
   assert.equal(f.length,1,'solo la fecha nueva');assert.equal(f[0].datos.nombre,'Control 3');assert.equal(f[0].datos.sigla,'SYN101');
   assert.ok(!JSON.stringify(h).match(/6\.5|nota|peso/),'nunca notas ni ponderaciones');
-  await sesion(C);await uno('select public.publicar_mis_pruebas($1)',[JSON.stringify([])]);
+  await sesion(C);await uno('select public.publicar_mis_pruebas($1,true)',[JSON.stringify([])]);
   await uno('select public.publicar_mis_pruebas($1)',[JSON.stringify([{ramo:'Curso Uno',sigla:'SYN101',nombre:'Control 3',fecha:dia(6),hora:null}])]);
   await sesion(A);assert.equal((await hilo(g)).filter(e=>e.tipo==='fecha').length,1,'la misma fecha puesta por otra persona no se repite');
   paso('fechas: solo lo nuevo, sin notas, sin repetir');

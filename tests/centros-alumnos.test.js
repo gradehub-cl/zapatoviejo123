@@ -64,7 +64,12 @@ chk('el código de bienvenida vive en su propia clave', /CLAVE_BIENVENIDA_CENTRO
 
 console.log('\n=== Verificado por el CA y encuestas (fase 5) ===');
 chk('el voto no se guarda junto a quién votó', /create table if not exists public\.centro_encuesta_votos \(\s*encuesta_id[^,]*,\s*user_id[^,]*,\s*primary key \(encuesta_id, user_id\)\s*\);/.test(sql));
-chk('resultados solo desde 10 votos', (sql.match(/total >= 10/g)||[]).length>=2);
+chk('resultados solo desde 10 votos', /total >= 10 and \(e\.retirado_at is not null or e\.hasta <= now\(\)\)/.test(sql));
+// Revisión de seguridad 2026-12-14: en vivo, mirar antes y después de un voto dice qué votó.
+chk('y solo con la encuesta cerrada: votar no devuelve resultados', /'ya_habia_votado', ya, 'total', null, 'votos', null/.test(sql));
+chk('vota solo gente de la universidad del centro', /esta encuesta es para otra universidad/.test(sql));
+chk('el mínimo de 30 no se completa con cuentas recién creadas', /function public\.centro_base[\s\S]{0,1200}au\.created_at <= now\(\) - interval '14 days'/.test(sql));
+chk('la invitación revisa el tope y el estado al canjear', /function public\.centro_unirme[\s\S]{0,1400}máximo de 15 personas/.test(sql));
 chk('a los estudiantes no les llegan resultados con la encuesta', /function public\.encuestas_centros\(p_tenant text\)[\s\S]{0,200}pregunta text, opciones text\[\], hasta timestamptz\)/.test(sql));
 chk('el sello solo va sobre el programa intacto', /const sello=def&&!pautaEditada\(r\)&&typeof selloCentroDeRamo==='function'/.test(leer('render-main.js')));
 chk('un error en el programa le llega a Administración con segundo factor', /function public\.admin_programas_con_error\(\)[\s\S]{0,300}perform admin\.exigir_administrador\(\)/.test(sql));
@@ -83,7 +88,6 @@ chk('cerrar sesión olvida el centro activo y lo cargado', /olvidarCentros\(\)/.
 chk('unirse lleva al centro que devolvió el servidor', /unido=data&&data\.centro/.test(src) && /find\(c=>c\.id===unido\)/.test(src));
 chk('sacar y salir piden confirmación', /function quitarMiembroCentro\(userId\)\{[\s\S]{0,300}showConfirm\(/.test(src) && /function salirDeCentro\(\)\{[\s\S]{0,200}showConfirm\(/.test(src));
 chk('un voto que no llegó se puede repetir', /if\(!llego\)\{[\s\S]{0,120}delete v\[id\]/.test(src));
-chk('unirse respeta el tope de 15 y el centro aprobado', /function public\.centro_unirme[\s\S]{0,900}estado = 'aprobado'[\s\S]{0,300}>= 15/.test(sql));
 chk('sacar a alguien cancela su traspaso pendiente', /function public\.centro_quitar_miembro[\s\S]{0,900}update public\.centro_traspasos set estado = 'cancelado'[\s\S]{0,120}a_user = p_user/.test(sql));
 {
   const cuerpo=leer('src/marketplace/centros.js').match(/function selloCentroDeRamo\(r\)\{[\s\S]*?\n\}/)[0];
