@@ -202,6 +202,7 @@ function tarjetaCatalogoClase(a,{sigla,abierta=false}={}){
         <div class="catalogo-clase-codigos" data-codigos-clase="${esc(a.id)}" hidden></div>
         ${contacto?`<a class="catalogo-clase-contacto" href="${esc(contacto)}" ${a.contacto_tipo==='email'?'':'target="_blank" rel="noopener noreferrer"'} data-contactar="${esc(a.id)}" data-sigla="${esc(siglaMetrica)}">${esc(textoContactoClase(a.contacto_tipo,a))}</a>`
           :'<p class="catalogo-clase-sin-contacto">El contacto de esta clase necesita revisión.</p>'}
+        <section class="catalogo-clase-resenas" data-resenas-clase="${esc(a.id)}" aria-label="Reseñas" hidden></section>
         <div class="catalogo-clase-perfil" data-perfil="${esc(a.id)}"></div>
         ${botonDenunciaHTML('anuncio',a.id,a.titulo||etiquetaTipoClase(a))}
         </div>
@@ -471,9 +472,11 @@ function activarTarjetasClases(raiz){
     const contacto=mas.querySelector('.catalogo-clase-contacto');if(contacto)contacto.focus();
     const perfil=mas.querySelector('[data-perfil]');if(perfil)mostrarPerfilEnClase(perfil);
     const codigos=mas.querySelector('[data-codigos-clase]');if(codigos&&typeof pintarDescuentosClase==='function')pintarDescuentosClase(codigos);
+    const resenas=mas.querySelector('[data-resenas-clase]');if(resenas&&typeof pintarResenasClase==='function')pintarResenasClase(resenas);
   }));
   // La clase que ya viene abierta (recomendación de Inicio) muestra sus descuentos al tiro.
   if(typeof pintarDescuentosClase==='function')raiz.querySelectorAll('.catalogo-clase-mas:not([hidden]) [data-codigos-clase]').forEach(pintarDescuentosClase);
+  if(typeof pintarResenasClase==='function')raiz.querySelectorAll('.catalogo-clase-mas:not([hidden]) [data-resenas-clase]').forEach(pintarResenasClase);
   raiz.querySelectorAll('.catalogo-clase-mas:not([hidden]) [data-perfil]').forEach(mostrarPerfilEnClase);
   raiz.querySelectorAll('[data-logo]').forEach(async caja=>{
     const url=await urlFlyerClase(caja.dataset.logo);

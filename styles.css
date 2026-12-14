@@ -1606,6 +1606,39 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .clase-descuento-pedidos{margin:8px 0 0;font-size:.8125rem;color:var(--fg2);}
 .clase-descuento-pedidos b{color:var(--fg);font-variant-numeric:tabular-nums;}
 .clase-descuento-acciones .clase-accion{width:auto;padding:0 16px;}
+/* Reseñas verificadas de profes (2026-12-14). Estrellas en el color de la marca: nunca verde. */
+.catalogo-clase-resenas[hidden],.clases-resenas[hidden]{display:none;}
+.catalogo-clase-resenas{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.catalogo-clase-resenas h4,.clases-resenas h3{margin:0 0 6px;font-size:.875rem;font-weight:700;color:var(--fg);}
+.clases-resenas{margin:0 0 20px;padding:16px;border:1px solid var(--border);border-radius:14px;}
+.resenas-resumen{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.8125rem;color:var(--fg2);}
+.resenas-resumen b{font-size:1.25rem;color:var(--fg);font-variant-numeric:tabular-nums;}
+.resenas-vacio{color:var(--fg3);}
+.resena-estrellas{color:var(--primary);letter-spacing:1px;font-size:.875rem;}
+.resena-estrellas i{font-style:normal;color:var(--border2);}
+.resenas-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+.resenas-lista li{padding:10px 0;border-top:1px solid var(--border);}
+.resenas-lista li:first-child{border-top:0;padding-top:0;}
+.resenas-lista p{margin:4px 0;font-size:.8125rem;line-height:1.45;color:var(--fg);overflow-wrap:anywhere;}
+.resenas-lista small,.resenas-nota{font-size:.75rem;color:var(--fg3);}
+.resenas-lista small{display:block;margin-top:2px;}
+.resenas-nota{margin:8px 0;line-height:1.4;}
+.resenas-mas{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--primary);font:600 .8125rem var(--font-ui);cursor:pointer;}
+.resenas-mas:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.resena-form{margin-top:8px;display:grid;gap:8px;}
+.resena-form fieldset{border:0;margin:0;padding:0;min-width:0;}
+.resena-form legend{font-size:.8125rem;font-weight:700;color:var(--fg);margin-bottom:4px;}
+.resena-elegir{display:flex;gap:2px;}
+.resena-elegir label{position:relative;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;font-size:1.5rem;color:var(--border2);}
+.resena-elegir input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+.resena-elegir label:has(~ label input:checked),.resena-elegir label:has(input:checked){color:var(--primary);}
+.resena-elegir label:has(input:focus-visible){outline:2px solid var(--primary);outline-offset:-2px;border-radius:10px;}
+.resena-form textarea{display:block;width:100%;box-sizing:border-box;min-height:88px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--fg);font:400 .875rem/1.45 var(--font-ui);resize:vertical;}
+.resena-form textarea:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.resena-anonima{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.8125rem;color:var(--fg);}
+.resena-anonima input{width:22px;height:22px;}
+.resena-acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.resena-acciones .catalogo-clase-contacto{margin-top:0;min-height:44px;padding:0 20px;border:0;cursor:pointer;font-family:var(--font-ui);}
 .catalogo-clase-perfil .perfil-publico-abrir{min-height:44px;}
 .perfil-publico{display:grid;gap:10px;margin-top:10px;}
 .perfil-publico-cabeza{display:flex;align-items:center;gap:12px;}

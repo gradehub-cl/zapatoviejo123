@@ -206,7 +206,7 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
     <section class="panel-alumnos-vista" data-clases-panel="anuncios" aria-label="Tus anuncios" hidden>
     ${enHoja||!crearAnuncio?'':`<div class="profesor-hig-accion">${crearAnuncio}</div>`}
     ${listaAnunciosProfesorHTML(filasAnuncios,pesos,ahora,filtro,compras)}`+
-    '</section><section class="panel-alumnos-vista clases-seccion" data-clases-panel="perfil" aria-label="Tu perfil" hidden><h3>Tu perfil</h3><div id="clases-perfil"></div></section>'+
+    '</section><section class="panel-alumnos-vista clases-seccion" data-clases-panel="perfil" aria-label="Tu perfil" hidden><section class="clases-resenas" id="clases-resenas" hidden></section><h3>Tu perfil</h3><div id="clases-perfil"></div></section>'+
     salida()+'</div>';
   const mostrarFilaAnuncio=enlazarAnunciosProfesor(raiz,filasAnuncios,filtro,compras);
   cargarLogosAnunciosProfesor(raiz);
@@ -230,6 +230,8 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
   if(nueva)nueva.addEventListener('click',()=>renderBorradorProfesor(raiz,null));
   const cajaPerfil=raiz.querySelector('#clases-perfil');
   if(cajaPerfil&&cajaPerfil.isConnected&&typeof cajaPerfil.addEventListener==='function')renderPerfilProfesor(cajaPerfil);
+  const cajaResenas=raiz.querySelector('#clases-resenas');
+  if(cajaResenas&&cajaResenas.isConnected&&typeof pintarMisResenasProfesor==='function')pintarMisResenasProfesor(cajaResenas);
   const porVer=new Map(ediciones.map(e=>[e.anuncio_id,e])),abriendoEdicion=new Set();
   const mostrarEdicion=async id=>{
     const edicion=porVer.get(id),a=anuncios.find(a=>a.id===id);
