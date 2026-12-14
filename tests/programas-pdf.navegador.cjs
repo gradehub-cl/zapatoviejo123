@@ -206,7 +206,7 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  await esperar("!!document.querySelector('.programa-pdf-recibo')");
  assert.equal(await evaluar('cargas.length'),1,'el envío usa el mismo flujo privado');
  assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_seccion"),2);
- assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_autoriza_ia"),undefined,'Canvas tampoco concede el permiso al subir');
+ assert.equal(await evaluar("llamadas.findLast(l=>l[0]==='enviar_programa')[1].p_autoriza_ia"),true,'desde Canvas también se sube con el permiso que activó la persona');
  // Fotos del programa (#1382): se juntan en un PDF y siguen el mismo envío.
  for(const modo of ['claro','oscuro']){
  await cdp('Emulation.setDeviceMetricsOverride',{width:375,height:900,deviceScaleFactor:2,mobile:true});
