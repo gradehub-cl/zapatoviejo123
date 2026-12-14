@@ -33,13 +33,13 @@ function metricaAdminHTML({id,titulo,valor,variacion,pie,elegida}){
 }
 const vistaAdminHTML=(id,elegida,contenido)=>`<div data-adm-vista="${esc(id)}"${elegida?'':' hidden'}>${contenido}</div>`;
 // Lo que espera una decisión, con su salida al lado. Sin pendientes no aparece.
-function atencionAdminHTML(profesores,ahora,conProgramas=false){
+function atencionAdminHTML(profesores,ahora,conProgramas=false,inicios=null){
   const r=resumenAdminClases(profesores,ahora),pl=(n,uno,varios)=>`${milesViz(n)} ${n===1?uno:varios}`;
-  const porCobrar=filasAdminHig(profesores,ahora).filter(cobroPendienteAdmin).length;
+  // Lo mismo que muestra «Por cobrar»: consumido menos pagado, sin anotar a mano.
+  const debe=porCobrarAdmin(profesores,ahora,inicios).debe;
   const items=[[r.pendientes,pl(r.pendientes,'postulación','postulaciones'),'profesores:pendiente'],
     [r.revision,pl(r.revision,'anuncio por revisar','anuncios por revisar'),'anuncios:revision'],
-    [porCobrar,pl(porCobrar,'campaña por cobrar','campañas por cobrar'),'anuncios:cobros'],
-    [r.deuda,`${pesosClase(r.deuda)} en deuda`,'anuncios:cobros','adm-pendiente-deuda']].filter(i=>i[0]>0);
+    [debe,`${pesosClase(debe)} por cobrar`,'anuncios:cobros','adm-pendiente-deuda']].filter(i=>i[0]>0);
   const programas=conProgramas?'<button type="button" class="adm-pendiente adm-pendiente-quieto" data-admin-ir="usuarios">Reportes de programa anteriores</button>':'';
   return items.length||programas?`<div class="adm-atencion" aria-label="Pendientes">${items.map(([,texto,ir,clase])=>`<button type="button" class="adm-pendiente${clase?' '+clase:''}" data-admin-ir="${ir}"><i aria-hidden="true"></i>${esc(texto)}</button>`).join('')}${programas}</div>`:'';
 }
@@ -250,7 +250,7 @@ function panelProfesoresAdminHTML(profesores,ahora){
       <p id="admin-profesores-vacio" role="status" hidden></p>
     </div>`;
 }
-function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcance=null,historial=null){
+function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcance=null,historial=null,inicios=null){
   const filas=filasAdminHig(profesores,ahora);
   const tab=(nombre,texto)=>`<button type="button" role="tab" id="admin-tab-${nombre}" data-admin-area="${nombre}" aria-controls="admin-area-${nombre}" aria-selected="${nombre===area}" tabindex="${nombre===area?'0':'-1'}">${texto}</button>`;
   const panel=(nombre,contenido)=>`<section class="admin-hig-panel${nombre==='usuarios'?' adu adm-lista':''}" role="tabpanel" id="admin-area-${nombre}" data-admin-panel="${nombre}" aria-labelledby="admin-tab-${nombre}" tabindex="0"${nombre===area?'':' hidden'}>${contenido}</section>`;
@@ -261,18 +261,19 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
       ${tab('profesores','Profesores')}${tab('anuncios','Anuncios')}${tab('estadisticas','Estadísticas')}${tab('usuarios','Usuarios')}${tab('pautas','Programas')}
     </div>
     ${panel('profesores',panelProfesoresAdminHTML(profesores,ahora))}
-    ${panel('anuncios',`${anunciosAdminEditorialHTML(profesores,ahora,historial,alcance)}
+    ${panel('anuncios',`${anunciosAdminEditorialHTML(profesores,ahora,historial,alcance,inicios)}
     <div class="adm-lista">
       <div class="adm-lista-barra">
-        <nav class="adm-seg" aria-label="Vistas de administración"><button type="button" data-admin-seccion="campanas" aria-pressed="true">Campañas</button><button type="button" data-admin-seccion="revision" aria-pressed="false">Por revisar</button><button type="button" data-admin-seccion="cobros" aria-pressed="false">Cobros e historial</button></nav>
-        <div class="admin-hig-herramientas"><label class="admin-hig-busqueda" for="admin-hig-buscar"><span class="adm-oculto">Buscar</span><input id="admin-hig-buscar" type="search" placeholder="Profesor, anuncio o ramo" autocomplete="off"></label><label for="admin-hig-estado"><span class="adm-oculto">Estado</span><select id="admin-hig-estado">${[['','Todos'],['publicado','Publicadas'],['programado','Programadas'],['en_revision','En revisión'],['pausado','Pausadas'],['expirado','Terminadas'],['borrador','Borradores'],['agotado','Tope alcanzado'],['suspendido','Profesor no habilitado'],['eliminado','Borrados con cobros anteriores']].map(([v,t])=>`<option value="${v}"${v===vistaAdmin.estado?' selected':''}>${t}</option>`).join('')}</select></label></div>
+        <nav class="adm-seg" aria-label="Vistas de administración"><button type="button" data-admin-seccion="campanas" aria-pressed="true">Campañas</button><button type="button" data-admin-seccion="revision" aria-pressed="false">Por revisar</button><button type="button" data-admin-seccion="cobros" aria-pressed="false">Por cobrar</button></nav>
+        <div class="admin-hig-herramientas" data-admin-solo-campanas><label class="admin-hig-busqueda" for="admin-hig-buscar"><span class="adm-oculto">Buscar</span><input id="admin-hig-buscar" type="search" placeholder="Profesor, anuncio o ramo" autocomplete="off"></label><label for="admin-hig-estado"><span class="adm-oculto">Estado</span><select id="admin-hig-estado">${[['','Todos'],['publicado','Publicadas'],['programado','Programadas'],['en_revision','En revisión'],['pausado','Pausadas'],['expirado','Terminadas'],['borrador','Borradores'],['agotado','Tope alcanzado'],['suspendido','Profesor no habilitado'],['eliminado','Borrados con cobros anteriores']].map(([v,t])=>`<option value="${v}"${v===vistaAdmin.estado?' selected':''}>${t}</option>`).join('')}</select></label></div>
       </div>
-      <div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${filas.length} anuncios</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
+      <div data-admin-por-cobrar hidden>${porCobrarAdminHTML(profesores,ahora,inicios)}</div>
+      <div data-admin-solo-campanas><div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${filas.length} anuncios</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
       <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora)).join('')}</div>
-      <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p>
+      <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p></div>
     </div>`)}
     ${panel('estadisticas',`<div class="est adm"><h2>Estadísticas de GradeHub</h2>
-      ${atencionAdminHTML(profesores,ahora)}
+      ${atencionAdminHTML(profesores,ahora,false,inicios)}
       ${crecimientoAdminHTML(crecimiento,ahora)||'<p class="est-aviso" role="status">No pudimos cargar las cifras de la página por ahora.</p>'}
       ${clasesEstadisticasAdminHTML(profesores,alcance,ahora)}</div>`)}
     ${panel('pautas',`<div id="admin-pautas-contenido"></div>
@@ -385,8 +386,10 @@ async function pintarPanelAdmin(raiz){
   }catch(e){if(!vigente())return;raiz.innerHTML='<p class="profesor-info" role="alert">No pudimos cargar la administración. Intenta de nuevo.</p>';return;}
   // Si el SQL agregado aún no se aplicó, las campañas siguen disponibles.
   // Lo mismo con el alcance diario (admin_estadisticas.sql): null = sin SQL.
-  let crecimiento=[],alcance=null,historial=null;
-  const [rc,ra,rh,re]=await Promise.allSettled([supabaseClient.rpc('crecimiento_semanal_admin'),supabaseClient.rpc('admin_alcance_diario',{p_dias:30}),supabaseClient.rpc('admin_historial_anuncios',{p_dias:null}),supabaseClient.rpc('admin_ediciones_anuncio_pendientes')]);
+  let crecimiento=[],alcance=null,historial=null,inicios=null;
+  const [rc,ra,rh,re,ri]=await Promise.allSettled([supabaseClient.rpc('crecimiento_semanal_admin'),supabaseClient.rpc('admin_alcance_diario',{p_dias:30}),supabaseClient.rpc('admin_historial_anuncios',{p_dias:null}),supabaseClient.rpc('admin_ediciones_anuncio_pendientes'),supabaseClient.rpc('admin_inicio_campanas')]);
+  // Desde cuándo cuenta cada campaña (anuncios_por_cobrar.sql). Sin el SQL, null.
+  if(ri.status==='fulfilled'&&ri.value&&!ri.value.error&&Array.isArray(ri.value.data))inicios=iniciosCampanaAdmin(ri.value.data);
   // Cambios que los profesores enviaron sobre anuncios publicados. Sin el SQL, ninguno.
   if(re.status==='fulfilled'&&re.value&&!re.value.error&&Array.isArray(re.value.data)){
     const porAnuncio=new Map(re.value.data.map(e=>[e.anuncio_id,e]));
@@ -402,7 +405,7 @@ async function pintarPanelAdmin(raiz){
   if(pedida&&AREAS_ADMIN.includes(pedida))vistaAdmin.area=pedida;
   const pendientes=profesores.filter(p=>p.estado==='pendiente').length;
   marcarPendientesNavAdmin(pendientes);
-  raiz.innerHTML=(compatibilidadSqlClases.campanas||compatibilidadSqlClases.cobros?`<p class="profesor-info" role="status">${esc(AVISO_SQL_CLASES)}</p>`:'')+panelAdminHigHTML(profesores,ahora,crecimiento,vistaAdmin.area,alcance,historial);
+  raiz.innerHTML=(compatibilidadSqlClases.campanas||compatibilidadSqlClases.cobros?`<p class="profesor-info" role="status">${esc(AVISO_SQL_CLASES)}</p>`:'')+panelAdminHigHTML(profesores,ahora,crecimiento,vistaAdmin.area,alcance,historial,inicios);
   pintarReportesProgramaAdmin(raiz);
   if(typeof pintarDenunciasAdmin==='function')pintarDenunciasAdmin(raiz);
   if(typeof pintarDenunciasUsuariosAdmin==='function')pintarDenunciasUsuariosAdmin(raiz);
@@ -476,8 +479,11 @@ async function pintarPanelAdmin(raiz){
   const buscar=raiz.querySelector('#admin-hig-buscar'),filtro=raiz.querySelector('#admin-hig-estado');
   buscar.value=vistaAdmin.busqueda;filtro.value=vistaAdmin.estado;
   raiz.querySelectorAll('[data-admin-seccion]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.adminSeccion===seccion)));
+  const porCobrar=raiz.querySelector('[data-admin-por-cobrar]'),soloCampanas=[...raiz.querySelectorAll('[data-admin-solo-campanas]')];
   const filtrar=()=>{
     vistaAdmin={...vistaAdmin,seccion,busqueda:buscar.value,estado:filtro.value};
+    if(porCobrar)porCobrar.hidden=seccion!=='cobros';
+    soloCampanas.forEach(el=>{el.hidden=seccion==='cobros';});
     const filas=filtrarAdminHig(filasAdminHig(profesores,ahora),vistaAdmin),ids=new Set(filas.map(f=>f.a.id));
     raiz.querySelectorAll('[data-admin-fila]').forEach(f=>{f.hidden=!ids.has(f.dataset.adminFila);});
     raiz.querySelector('#admin-hig-cantidad').textContent=`${filas.length} ${filas.length===1?'anuncio':'anuncios'}`;
@@ -492,6 +498,7 @@ async function pintarPanelAdmin(raiz){
   }));
   filtrar();
   pintarAlcanceFilasAdmin(raiz,profesores,ahora,vigente);
+  const pagos=enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,()=>pintarPanelAdmin(raiz));
   // Cada pendiente lleva a donde se resuelve, con su filtro ya puesto.
   raiz.querySelectorAll('[data-admin-ir]').forEach(b=>b.addEventListener('click',()=>{
     const [area,vista]=b.dataset.adminIr.split(':');
@@ -500,7 +507,8 @@ async function pintarPanelAdmin(raiz){
       const profesor=profesores.find(p=>p.user_id===b.dataset.adminGestionProf);
       if(profesor)buscar.value=profesor.nombre||'';
       const boton=raiz.querySelector(`[data-admin-seccion="${vista}"]`);boton?.click();
-      if(profesor){
+      if(profesor&&vista==='cobros'){buscar.value='';pagos?.abrirProfe(profesor.user_id);}
+      else if(profesor){
         // El nombre puede repetirse. Abre el aviso por su ID antes de editar o cobrar.
         const anuncio=(profesor.anuncios||[]).find(a=>vista==='revision'?a.estado==='en_revision':cobrosEnDeudaAdmin(a)>0);
         const fila=anuncio&&[...raiz.querySelectorAll('[data-admin-fila]')].find(f=>f.dataset.adminFila===anuncio.id);
