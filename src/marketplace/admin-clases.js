@@ -428,12 +428,13 @@ function fichaAdminProfesorHTML(p){
     ${accionesProfesorAdminHTML(p)}
   </div>`;
 }
-// El número de postulaciones esperando va en el riel: «Profesores · 2».
+// Lo que espera una decisión va en el riel: «Hoy · 3» (antes solo contaba
+// postulaciones, en «Profesores»).
 function marcarPendientesNavAdmin(n){
   if(typeof document==='undefined'||typeof document.querySelector!=='function')return;
-  const b=document.querySelector('[data-nav-vista="admin:profesores"]');if(!b)return;
-  b.textContent=n?`Profesores · ${n}`:'Profesores';
-  if(n)b.setAttribute('aria-label',`Profesores, ${n} ${n===1?'postulación':'postulaciones'} por revisar`);else b.removeAttribute('aria-label');
+  const b=document.querySelector('[data-nav-vista="admin:hoy"]');if(!b)return;
+  b.textContent=n?`Hoy · ${n}`:'Hoy';
+  if(n)b.setAttribute('aria-label',`Hoy, ${n} ${n===1?'pendiente':'pendientes'}`);else b.removeAttribute('aria-label');
 }
 function filtrarProfesoresAdmin(profesores,{estado='',busqueda=''}={}){
   const palabras=normalizarBusquedaClase(busqueda).split(' ').filter(Boolean);

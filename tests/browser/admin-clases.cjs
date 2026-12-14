@@ -10,7 +10,7 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ADMIN_CAPTURAS||'/
  await page.goto('http://admin.test/');
  await page.waitForTimeout(800);
  await page.evaluate(async()=>{
-  S.tenant='uc';S.onboardingDone=true;S.modo='claro';S.fondo='neutro';applyTheme();currentUser={id:'admin-sintetico'};
+  if(typeof quitarLanding==='function')quitarLanding();S.tenant='uc';S.onboardingDone=true;S.modo='claro';S.fondo='neutro';applyTheme();currentUser={id:'admin-sintetico'};
   window.calls=[];window.nivel='aal1';window.autorizado=true;window.fallo='';
   const fecha=d=>new Date(Date.now()+d*864e5).toISOString();
   const base={estado:'publicado',ramos_siglas:['MAT1620'],precio_clp:15000,publicado_at:fecha(-4),vence_at:fecha(10),campana:{dias:14,tope_clp:15000,dias_cobrados:4,vistas:186,aperturas:24,contactos:3}};
@@ -23,6 +23,7 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ADMIN_CAPTURAS||'/
    calls.push({n,p});if(n==='soy_administrador')return {data:autorizado};
    if(!autorizado||nivel!=='aal2')return {error:{code:'42501',message:'sin acceso'}};
    if(n==='admin_panel_clases')return {data:profesoresQA};
+   if(!['admin_pausar_anuncio','admin_estado_profesor','admin_marcar_cobro_publicacion'].includes(n))return {data:[]};
    if(fallo==='red')throw Error('sin red');if(fallo==='false')return {data:false};
    if(n==='admin_pausar_anuncio'){profesoresQA[0].anuncios.find(a=>a.id===p.p_anuncio_id).estado='pausado';return {data:true};}
    if(n==='admin_estado_profesor'){profesoresQA.find(x=>x.user_id===p.p_user_id).estado=p.p_estado;return {data:true};}
@@ -38,7 +39,7 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ADMIN_CAPTURAS||'/
  async function qa(){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await page.locator('#admin-body').evaluate(el=>el.scrollWidth<=el.clientWidth));}
  for(const width of [390,1280])for(const modo of ['claro','oscuro']){
   await page.setViewportSize({width,height:width===390?844:960});
-  await page.evaluate(async modo=>{S.modo=modo;applyTheme();await pintarPanelAdmin(document.getElementById('admin-body'));document.querySelector('#screen-admin .scroll').scrollTop=0;},modo);
+  await page.evaluate(async modo=>{S.modo=modo;applyTheme();vistaAdmin.area='anuncios';await pintarPanelAdmin(document.getElementById('admin-body'));document.querySelector('#screen-admin .scroll').scrollTop=0;},modo);
   await page.waitForTimeout(800);await qa();await page.screenshot({path:`${salida}/panel-${width}-${modo}.png`});
   await page.locator('[data-admin-seccion="revision"]').click();assert.equal(await page.locator('[data-admin-fila]:visible').count(),1);
   await page.locator('[data-admin-fila="a3"]>summary').click();await page.locator('[data-admin-fila="a3"]').scrollIntoViewIfNeeded();await qa();await page.screenshot({path:`${salida}/revision-${width}-${modo}.png`});

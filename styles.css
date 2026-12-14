@@ -4106,8 +4106,8 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .admin-hig .admin-anuncio details>summary{padding:10px 0;cursor:pointer;}
 .admin-hig-profesores{border-top:1px solid var(--border);}
 /* Administración web: revisión de profesores y directorio de la sesión. */
-#admin-area-profesores{container-type:inline-size;font-family:var(--font-ui);}
-#admin-area-profesores [hidden]{display:none;}
+#admin-area-personas{container-type:inline-size;font-family:var(--font-ui);}
+#admin-area-personas [hidden]{display:none;}
 .adm-prof-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0;}
 .adm-prof-tabs{display:flex;flex-wrap:wrap;gap:2px;}
 .adm-prof-tabs button,.adm-prof-atencion button{min-width:44px;min-height:44px;padding:6px 10px;background:transparent;border:0;color:var(--fg2);font:inherit;font-size:.875rem;cursor:pointer;}
@@ -4151,9 +4151,9 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .adm-prof-fila .admin-hig-ficha-cuerpo :is(.admin-hig-ficha-fila small,.admin-hig-motivo,.modal-label,.admin-hig-historial small){color:var(--fg2);}
 .adm-prof-fila .admin-hig-ficha-cuerpo{padding:16px 8px;overflow-wrap:anywhere;}
 .adm-prof-baja{margin-top:12px;border-top:1px solid var(--border);padding-top:16px;}
-#admin-area-profesores .admin-hig-eliminar{color:color-mix(in srgb,var(--red) 72%,var(--fg));border-color:currentColor;}
-#admin-area-profesores :is(button,summary,input,textarea):focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
-#admin-area-profesores :is(button,textarea){min-height:44px;min-width:44px;}
+#admin-area-personas .admin-hig-eliminar{color:color-mix(in srgb,var(--red) 72%,var(--fg));border-color:currentColor;}
+#admin-area-personas :is(button,summary,input,textarea):focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+#admin-area-personas :is(button,textarea){min-height:44px;min-width:44px;}
 @container (max-width:46rem){
   .adm-prof-buscar{width:100%;}
   .adm-prof-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;}
@@ -6782,6 +6782,73 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .adu #admin-reportes-programa .admin-revision{padding:12px 0;}
 .adu #admin-reportes-programa .admin-revision:last-child{padding-bottom:0;border-bottom:0;}
 @media(max-width:830px){.adu-columnas{grid-template-columns:minmax(0,1fr);}}
+/* Admin rediseñado (2026-12-14): Hoy, Personas, Crecimiento y Comunicar.
+   HIG: Lists and tables (filas enteras tocables), Layout (un solo eje), Charts
+   (cifras también en texto). Toques de 44 pt; semáforo solo para la deuda. */
+/* Mismos colores que Estadísticas, sin el reinicio de botones de .est. */
+:is(.adm-hoy,.adm-personas,.adm-comunicar){--est-sube:#0c7f56;--est-sel:#0d7a6b;--est-baja:var(--red);--est-gris-texto:var(--fg3);--est-tile:color-mix(in srgb,var(--fg) 5%,var(--card));--est-linea:color-mix(in srgb,var(--fg) 10%,transparent);}
+:root[data-modo="oscuro"] :is(.adm-hoy,.adm-personas,.adm-comunicar){--est-sube:#34d399;--est-sel:#2dd4bf;}
+@media(prefers-color-scheme:dark){:root:not([data-modo="claro"]) :is(.adm-hoy,.adm-personas,.adm-comunicar){--est-sube:#34d399;--est-sel:#2dd4bf;}}
+.admin-hig .admin-hig-areas{grid-template-columns:repeat(3,minmax(0,1fr));}
+.admin-hig-areas .adm-hoy-n{display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:10px;background:var(--red);color:#fff;font-size:.75rem;font-variant-numeric:tabular-nums;line-height:18px;}
+.adm-hoy{display:grid;gap:18px;max-width:760px;}
+.adm-hoy .adm-pulso{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.adm-hoy .adm-pulso>span{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--est-tile);}
+.adm-hoy .adm-pulso small{font-size:.75rem;color:var(--fg2);}
+.adm-hoy .adm-pulso strong{font-size:1.375rem;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.adm-hoy .adm-pulso em{font-style:normal;font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;}
+.adm-hoy .adm-pulso:focus-visible{outline:2px solid var(--est-sel);outline-offset:3px;border-radius:14px;}
+.adm-hoy .est-sube{color:var(--est-sube);}.adm-hoy .est-baja{color:var(--est-baja);}.adm-hoy .est-gris{color:var(--est-gris-texto);}
+.adm-hoy-grupo[hidden],.adm-hoy .admin-denuncias[hidden]{display:none;}
+.adm-hoy h3{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:.9375rem;font-weight:650;}
+.adm-hoy-cuenta:not(:empty){padding:1px 8px;border-radius:10px;background:var(--est-tile);color:var(--fg2);font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;}
+.adm-hoy-lista{list-style:none;margin:0;padding:0;border:1px solid var(--est-linea);border-radius:16px;background:var(--card);overflow:hidden;}
+.adm-hoy-lista>li+li{border-top:1px solid var(--est-linea);}
+.adm-hoy .adm-hoy-fila{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+@media(hover:hover){.adm-hoy .adm-hoy-fila:hover{background:var(--est-tile);}}
+.adm-hoy .adm-hoy-fila:focus-visible{outline:2px solid var(--est-sel);outline-offset:-2px;}
+.adm-hoy-icono{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--est-tile);font-size:15px;}
+.adm-hoy-deuda .adm-hoy-icono{color:var(--est-baja);font-weight:700;}
+.adm-hoy-texto{display:flex;flex-direction:column;flex:1;min-width:0;}
+.adm-hoy-texto b{overflow:hidden;font-size:.9375rem;font-weight:600;text-overflow:ellipsis;white-space:nowrap;}
+.adm-hoy-texto small{color:var(--fg2);font-size:.8125rem;overflow-wrap:anywhere;}
+.adm-hoy-accion{flex:none;color:var(--est-sel);font-size:.875rem;font-weight:600;}
+.adm-hoy .admin-denuncias{border-radius:16px;}
+.adm-hoy-vacio{display:grid;justify-items:center;gap:6px;padding:48px 16px;text-align:center;}
+.adm-hoy-vacio[hidden]{display:none;}
+.adm-hoy-vacio>span{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--est-tile);color:var(--fg2);font-size:1.5rem;}
+.adm-hoy-vacio small{color:var(--fg2);}
+.adm-comentarios-lista{border:1px solid var(--est-linea);border-radius:16px;background:var(--card);overflow:hidden;}
+.adm-comentario{padding:12px 14px;}
+.adm-comentario+.adm-comentario{border-top:1px solid var(--est-linea);}
+.adm-hoy .adm-comentario-meta{margin:0;color:var(--fg2);font-size:.75rem;font-variant-numeric:tabular-nums;}
+.adm-hoy .adm-comentario-texto{margin:4px 0 10px;font-size:.9375rem;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line;}
+.adm-comentario-acciones{display:flex;flex-wrap:wrap;gap:8px;}
+.adm-hoy .adm-comentario-acciones .accion-principal{margin:0;}
+.adm-comentario-form{display:grid;gap:6px;margin-top:10px;}
+.adm-comentario-form[hidden]{display:none;}
+.adm-comentario-form label{font-size:.8125rem;font-weight:600;}
+.adm-comentario-form textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;resize:vertical;box-sizing:border-box;}
+.adm-hoy .adm-comentario-ayuda,.adm-hoy .adm-comentario-estado{margin:0;color:var(--fg2);font-size:.75rem;}
+.adm-hoy .adm-comentario-estado:empty{display:none;}
+.adm-hoy .adm-comentario-hecho{margin:0;color:var(--fg2);font-size:.875rem;}
+.adm-hoy .adm-hoy-mas{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--est-sel);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
+.adm-personas{display:grid;gap:16px;}
+.adm-personas .adm-personas-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:420px;}
+.adm-personas .adm-personas-seg button{min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--fg2);font:inherit;font-size:.875rem;cursor:pointer;}
+.adm-personas .adm-personas-seg button[aria-pressed="true"]{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0/.12);}
+.adm-personas .adm-personas-seg button[hidden],.adm-personas [data-personas-vista][hidden]{display:none;}
+.adm-personas [data-personas-vista]>h2{display:none;}
+.admin-hig #admin-crecimiento-extra{margin-top:16px;}
+.admin-hig #admin-crecimiento-extra[hidden]{display:none;}
+.adm-anuncios-graficos{margin-top:24px;}
+.adm-comunicar{display:grid;gap:16px;}
+.adm-comunicar .adu-festivos{margin-top:0;}
+.adm-comunicar .adu-wrapped{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+.adm-comunicar .adu-wrapped h3{margin:0;font-size:1rem;}
+@media(max-width:600px){.admin-hig .admin-hig-areas{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}.admin-hig-areas button{padding:10px 6px;}}
+@media(prefers-reduced-motion:reduce){.adm-hoy .adm-hoy-fila{transition:none;}}
+.adm-prof-columnas[hidden]{display:none;}
 
 /* Beneficios del programa: controles en filas, sin alterar las notas ingresadas. */
 #screen-ramo .mejoras-programa{display:block;margin:12px 20px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--card);font-family:var(--font-ui);color:var(--fg);}
@@ -9433,3 +9500,4 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .cal-academico-texto{color:var(--fg);}
 .app-nativa .cal-academico-hasta{color:var(--fg2);}
 .app-nativa .cal-academico-fuente{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:0.75rem;text-decoration:underline;text-underline-offset:2px;}
+

@@ -1021,7 +1021,8 @@ async function pintarCentrosAdmin(raiz){
   let errores=[];
   if(lista!==null){try{const {data,error}=await supabaseClient.rpc('admin_programas_con_error');errores=error||!Array.isArray(data)?[]:data;}catch(e){errores=[];}}
   if(!caja.isConnected)return;
-  if(lista===null){caja.hidden=true;return;}
+  // Sin el SQL de centros, Personas muestra solo Profesores.
+  if(lista===null){caja.hidden=true;const seg=raiz.querySelector('[data-personas-ver="centros"]');if(seg)seg.hidden=true;return;}
   const pendientes=lista.filter(c=>c.estado==='pendiente'),otros=lista.filter(c=>c.estado!=='pendiente');
   const fila=c=>`<article class="admin-centro" data-admin-centro="${esc(c.id)}">
       <div class="admin-centro-cabeza"><span class="centro-mono" aria-hidden="true">${esc(monogramaCentro(c.nombre))}</span><div><b>${esc(c.nombre)}</b><span>${esc(String(c.tenant||'').toUpperCase())} · ${esc((c.carreras||[]).join(', '))}</span></div><span class="centro-pill${c.estado==='aprobado'?'':' centro-pill-gris'}">${esc({pendiente:'Pendiente',aprobado:'Aprobado',rechazado:'Rechazado',suspendido:'Suspendido'}[c.estado]||c.estado)}</span></div>
@@ -1029,6 +1030,7 @@ async function pintarCentrosAdmin(raiz){
       <div class="admin-revision-acciones">${c.estado==='pendiente'?`<button type="button" class="clase-accion" data-admin-centro-estado="rechazado">Rechazar</button><button type="button" class="btn-confirm" data-admin-centro-estado="aprobado">Aprobar</button>`:c.estado==='aprobado'?`<button type="button" class="clase-accion" data-admin-centro-estado="suspendido">Suspender</button>`:c.estado==='suspendido'||c.estado==='rechazado'?`<button type="button" class="clase-accion" data-admin-centro-estado="aprobado">Aprobar</button>`:''}</div>
     </article>`;
   caja.hidden=false;
+  if(typeof centrosPendientesHoyAdmin==='function')centrosPendientesHoyAdmin(raiz,pendientes);
   caja.innerHTML=`<h3>Centros de alumnos${pendientes.length?` <span class="ag-count">${pendientes.length}</span>`:''}</h3>
     ${pendientes.length?pendientes.map(fila).join(''):'<p class="admin-hig-nota">Sin centros por revisar.</p>'}
     ${otros.length?`<details class="admin-centros-otros"><summary>Ver ${otros.length} ${otros.length===1?'centro revisado':'centros revisados'}</summary>${otros.map(fila).join('')}</details>`:''}
