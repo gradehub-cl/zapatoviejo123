@@ -183,8 +183,35 @@ function actualizarCompartirWrapped(){
 function archivoWrappedVigente(){
   return _wrapped&&_wrapped.archivo&&(_wrapped.vistaPrevia||(wrappedDisponible()&&(!_wrapped.version||contextoWrappedVigente(_wrapped))));
 }
+// En la app de iPhone, `navigator.share` con archivos no abre la hoja de
+// compartir y el enlace `download` no hace nada (WKWebView no descarga): Lucas,
+// 14-dic-2026, «no funcionan». Ahí la imagen va al plugin nativo, que abre la
+// hoja de iOS o la guarda en Fotos. Una app sin el plugin (build antiguo)
+// sigue por el camino web.
+function pluginCompartirWrapped(){
+  const cap=typeof window!=='undefined'?window.Capacitor:null;
+  if(typeof enAppIOS!=='function'||!enAppIOS()||!cap)return null;
+  try{return (cap.Plugins&&cap.Plugins.GradeHubCompartir)||null;}catch(e){return null;}
+}
+async function base64ImagenWrapped(estado){
+  return estado.vista||await vistaImagenWrapped(estado.archivo);
+}
+async function guardarWrappedNativo(plugin,estado){
+  try{
+    const base64=await base64ImagenWrapped(estado);if(!base64)throw new Error('sin imagen');
+    const r=await plugin.guardarImagen({base64});
+    if(r&&r.guardada)showToast('Imagen guardada en Fotos');
+    else if(r&&r.permiso===false)showToast('Para guardarla, permite agregar a Fotos en Ajustes › GradeHub',true);
+    else showToast('No se pudo guardar la imagen',true);
+  }catch(e){showToast('No se pudo guardar la imagen',true);}
+}
 function descargarWrapped(){
   if(!archivoWrappedVigente())return;
+  const nativo=pluginCompartirWrapped();
+  if(nativo){
+    if(!_wrapped.pausa&&_wrapped.slides?.length)pausarWrapped(true);
+    return guardarWrappedNativo(nativo,_wrapped);
+  }
   const archivo=_wrapped.archivo,a=document.createElement('a'),url=URL.createObjectURL(archivo);
   a.href=url;a.download=archivo.name;
   document.body.appendChild(a);a.click();a.remove();
@@ -196,6 +223,15 @@ async function compartirWrapped(){
   if(!estado.vistaPrevia){track('wrapped_share',{});registrarWrapped('compartir',estado.i+1,estado.slides.length);}
   const historia=estado.i;
   if(!estado.pausa&&estado.slides?.length)pausarWrapped(true);
+  const nativo=pluginCompartirWrapped();
+  if(nativo){
+    try{
+      const base64=await base64ImagenWrapped(estado);
+      if(base64){await nativo.compartirImagen({base64,nombre:archivo.name});return;}
+    }catch(e){}
+    if(_wrapped===estado&&estado.archivo===archivo)return guardarWrappedNativo(nativo,estado);
+    return;
+  }
   try{
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[archivo]})){
       await navigator.share({files:[archivo],title:'Mi semestre en GradeHub'});
