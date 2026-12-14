@@ -86,7 +86,7 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
     renderAgenda();
     document.querySelector('#agenda-vista [data-agenda-mes-toggle]')?.focus();
   });
-  const pintar=html=>{body.innerHTML=mes+html;if(mes)enlazarMesAgenda(body);};
+  const pintar=html=>{body.innerHTML=mes+html+(typeof calendarioAcademicoHTML==='function'?calendarioAcademicoHTML(ahora):'');if(mes)enlazarMesAgenda(body);};
   const sinFecha=agendaSinFecha();
   const rendidas=agendaRendidas();
   const listaPendientes=pendientesDeAgenda(ahora);
