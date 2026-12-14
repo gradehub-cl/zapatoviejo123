@@ -636,7 +636,8 @@ function contarBienvenidaCentro(){
 
 // ── Encuestas (fase 5) ──
 // Una pregunta de 2 a 4 opciones. El servidor anota que alguien votó, nunca
-// qué eligió; los resultados se ven desde 10 votos.
+// qué eligió; los resultados se ven desde 10 votos y solo cuando la encuesta
+// cerró (verlos en vivo dejaría despejar votos ajenos; centros_alumnos.sql).
 let centroEncuestas={};
 async function cargarEncuestasCentro(id){
   try{const {data,error}=await supabaseClient.rpc('centro_mis_encuestas',{p_centro:id});centroEncuestas[id]=error||!Array.isArray(data)?[]:data;}
@@ -644,7 +645,7 @@ async function cargarEncuestasCentro(id){
   if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
 }
 function htmlResultadosEncuesta(opciones,votos,total){
-  if(!Array.isArray(votos))return `<span class="num">${total} ${total===1?'voto':'votos'} · los resultados se ven desde 10</span>`;
+  if(!Array.isArray(votos))return `<span class="num">${total} ${total===1?'voto':'votos'} · ${total<10?'los resultados se ven desde 10':'los resultados se ven al cerrar'}</span>`;
   return `<span class="num">${total} votos</span>`+opciones.map((o,i)=>{
     const pct=total?Math.round(100*(votos[i]||0)/total):0;
     return `<span class="encuesta-res"><span class="encuesta-res-t"><span>${esc(o)}</span><span class="num">${pct}%</span></span><span class="encuesta-res-barra" aria-hidden="true"><span style="width:${pct}%"></span></span></span>`;
@@ -980,7 +981,7 @@ function renderAvisosCentroInicio(){
       <div class="home-centro-de"><span class="centro-mono centro-mono-mini" aria-hidden="true">${esc(monogramaCentro(encuesta.centro))}</span><b>${esc(encuesta.centro)}</b>
         <button type="button" class="home-centro-cerrar" data-accion="cerrarAvisoCentro" data-args='${esc(JSON.stringify([encuesta.id]))}' aria-label="Cerrar encuesta">${typeof ICONO_AGENTE_CERRAR!=='undefined'?ICONO_AGENTE_CERRAR:'×'}</button></div>
       <h3>${esc(encuesta.pregunta)}</h3>
-      ${votada?`<p class="encuesta-gracias">Votaste «${esc((encuesta.opciones||[])[votada-1]||'')}». Es anónimo.</p>${res&&Array.isArray(res.votos)?`<div class="encuesta-resultados">${htmlResultadosEncuesta(encuesta.opciones||[],res.votos,res.total||0)}</div>`:''}`
+      ${votada?`<p class="encuesta-gracias">Votaste «${esc((encuesta.opciones||[])[votada-1]||'')}». Es anónimo: el centro ve solo el total cuando cierra.</p>${res&&Array.isArray(res.votos)?`<div class="encuesta-resultados">${htmlResultadosEncuesta(encuesta.opciones||[],res.votos,res.total||0)}</div>`:''}`
         :`<div class="encuesta-opciones" role="group" aria-label="Opciones">${(encuesta.opciones||[]).map((o,i)=>`<button type="button" class="encuesta-opcion" data-accion="votarEncuestaCentro" data-args='${esc(JSON.stringify([encuesta.id,i+1]))}'>${esc(o)}</button>`).join('')}</div><p class="encuesta-nota">Anónimo: nadie sabe qué votaste.</p>`}
     </article>`:'';
   caja.innerHTML=htmlEncuesta+ayudantias.map(a=>`<article class="home-centro-aviso" aria-label="Ayudantía de ${esc(a.centro)}">

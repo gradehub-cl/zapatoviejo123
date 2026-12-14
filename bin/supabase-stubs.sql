@@ -12,7 +12,8 @@ create schema if not exists storage;
 create table auth.users (
   id         uuid primary key default gen_random_uuid(),
   email      text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  email_confirmed_at timestamptz default now()
 );
 
 -- En Supabase auth.uid() lee el JWT de la petición. Acá lee una variable de
