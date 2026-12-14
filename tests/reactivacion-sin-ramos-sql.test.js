@@ -53,6 +53,11 @@ const q=async(sql,args=[])=>(await db.query(sql,args)).rows;
   assert.match(c0.text,/responde «baja»/);
   assert.match(c0.headers['List-Unsubscribe'],/mailto:hola@gradehub\.cl/);
   assert.ok(!/pauta/i.test(c0.text+c0.html),'vocabulario: programa/ponderaciones, no pauta');
+  const deploy=leer('.github/workflows/deploy.yml');
+  for(const img of c0.html.match(/https:\/\/gradehub\.cl\/correo\/[\w.-]+/g)||[]){
+    const f=img.replace('https://gradehub.cl/','');
+    assert.ok(fs.existsSync(path.join(raiz,f))&&deploy.includes(f),`la imagen ${f} existe y se publica`);
+  }
   assert.equal((await q(`select count(*) n from admin.correo_campana_envios where request_id=$1`,[env[0].id]))[0].n,70,'cada envío guarda su petición');
   // Sin respuesta aún: revisar no toca nada. Con 429: vuelven a la fila.
   assert.equal((await q(`select admin.reactivacion_revisar() n`))[0].n,0);

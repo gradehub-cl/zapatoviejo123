@@ -115,6 +115,7 @@ jobs:
           functions/index.js functions/cuenta-programas.js functions/programa-sugerir.js functions/canvas-calendario.js functions/canvas-conexion.js functions/apple-revocar.js functions/cal/[token].js functions/mcp/[[ruta]].js functions/mcp/herramientas.js functions/mcp/canvas-lecturas.js functions/mcp/mallas-datos.js functions/ds/[[ruta]].js functions/ga/[[ruta]].js functions/api/[[ruta]].js
           ocr/tesseract.min.js ocr/worker.min.js ocr/tesseract-core-simd-lstm.wasm.js ocr/tesseract-core-lstm.wasm.js ocr/eng.traineddata.gz ocr/LICENSE.txt
           apple/continuar-negro.png apple/continuar-blanco.png
+          correo/gh-correo-1.jpg correo/gh-correo-2.jpg correo/gh-correo-3.jpg correo/gh-correo-4.jpg
           pdf/pdf.min.mjs pdf/pdf.worker.min.mjs pdf/LICENSE.txt
           festivos.js festivos.css
           landing-3d.js
