@@ -248,6 +248,39 @@ function fusionarSync(base,local,nube){
   // El tipo de cuenta lo puede corregir el servidor. Una copia vieja del
   // teléfono no debe devolver a estudiante una cuenta ya convertida.
   if(objetoSync(fusion)&&objetoSync(nube)&&nube.tipoCuenta==='profesor')fusion.tipoCuenta='profesor';
+  return llevarRamosArchivadosSync(fusion,base);
+}
+// Archivar copia los ramos al historial con el mismo id y vacía `ramos`. Si en
+// otro dispositivo, que aún no veía el archivo, se anotó una nota en uno de esos
+// ramos, la fusión lo guardaba en los dos lados: el ramo volvía a Inicio como
+// activo. No hay forma de desarchivar, así que un id que está en `ramos` y en
+// el historial siempre es eso: la nota se lleva a la copia archivada (fusión de
+// tres vías con la versión activa de la base) y el ramo sale de `ramos`.
+function llevarRamosArchivadosSync(fusion,base){
+  if(!objetoSync(fusion)||!Array.isArray(fusion.ramos)||!fusion.ramos.length||!Array.isArray(fusion.historial))return fusion;
+  const archivados=new Map();
+  for(const h of fusion.historial){
+    if(!objetoSync(h)||!Array.isArray(h.ramos))continue;
+    h.ramos.forEach((r,i)=>{if(objetoSync(r)&&typeof r.id==='string'&&!archivados.has(r.id))archivados.set(r.id,{h,i});});
+  }
+  if(!fusion.ramos.some(r=>objetoSync(r)&&archivados.has(r.id)))return fusion;
+  const enBase=new Map((objetoSync(base)&&Array.isArray(base.ramos)?base.ramos:[]).filter(r=>objetoSync(r)&&typeof r.id==='string').map(r=>[r.id,r]));
+  const tocados=new Set();
+  fusion.ramos=fusion.ramos.filter(activo=>{
+    const lugar=objetoSync(activo)&&archivados.get(activo.id);
+    if(!lugar)return true;
+    const archivado=lugar.h.ramos[lugar.i],b=enBase.get(activo.id);
+    // Lo que trae el archivo (nota oficial, cierre) gana si los dos lados
+    // cambiaron el mismo campo; las notas nuevas de cualquiera se suman.
+    const junto=fusionarValorSync(b,archivado,activo,'local');
+    lugar.h.ramos[lugar.i]=conciliarEdicionesNotasSync(junto,b,archivado,activo);
+    tocados.add(lugar.h);
+    return false;
+  });
+  for(const h of tocados){
+    if(typeof recomputeHistGpa==='function')recomputeHistGpa(h);
+    else if(typeof gpa==='function')h.gpa=gpa(h.ramos);
+  }
   return fusion;
 }
 function fusionarValorSync(b,l,n,gana){

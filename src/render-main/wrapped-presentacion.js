@@ -19,7 +19,7 @@ const CIERRE_NEUTRO_WRAPPED='Ahora sí, guarda el lápiz.';
 function slidesWrapped(d,comp,label,recado,contexto=S){
   const s=[],periodo=esc(label),u=esc(TENANTS[contexto.tenant]?.conArticulo||'tu universidad');
   const muestra=d.nNotas>=4&&d.nRamos>=2;
-  const dificil=d.reprobados>0||(Number.isFinite(d.gpa)&&d.gpa<4);
+  const dificil=d.reprobados>0||(Number.isFinite(d.gpa)&&comunWrapped(d.gpa)<4);
   const cierre=dificil?'Lo que te llevas de este semestre también cuenta para el que viene.':CIERRE_NEUTRO_WRAPPED;
   s.push({tipo:'umbral',k:periodo,titulo:`Lápices<br>${hojaMarca('abajo.')}`,
     sub:muestra?'Antes de guardar la hoja, ¿te acuerdas de todo lo que pasó?':'Antes de guardar la hoja, tómate un respiro.',viz:filasUmbralWrapped()});
@@ -43,11 +43,11 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
     k:`Semana del ${esc(d.semana.texto)}`,viz:semanaWrapped(d.semana.dias),titulo:`<b>${d.semana.k}</b> evaluaciones en siete días.`});
   // El sacapuntas da vueltas: va con el ramo que dio la vuelta (Lucas, 2026-12-11).
   if(muestra&&d.remontada)s.push({prep:{texto:`${esc(d.remontada.r.nombre)} dio una vuelta.`,obj:'sacapuntas'},
-    k:`En ${esc(d.remontada.mes)}, ${esc(d.remontada.r.nombre)} iba en ${fmtPromedio(d.remontada.minimo)}.`,antes:true,
-    heroe:curvaWrapped(d.remontada.serie.slice(1),d.remontada.iMinimo-1,d.remontada.final),
-    titulo:`Lo cerraste con ${hojaMarca(fmtPromedio(d.remontada.final))}.`,musica:'revela',
+    k:`En ${esc(d.remontada.mes)}, ${esc(d.remontada.r.nombre)} iba en ${fmtPromedio(d.remontada.minimo,d.remontada.r)}.`,antes:true,
+    heroe:curvaWrapped(d.remontada.serie.slice(1),d.remontada.iMinimo-1,d.remontada.final,d.remontada.r),
+    titulo:`Lo cerraste con ${hojaMarca(fmtPromedio(d.remontada.final,d.remontada.r))}.`,musica:'revela',
     compartible:['La vuelta del semestre','Remontada','Un ramo que iba bajo el 4 terminó aprobado.']});
-  if(muestra&&d.mejor&&d.mejor.valor>=4)s.push({tipo:'goma',prep:{texto:'Hay una nota bajo el grafito.',sub:'Pasa la goma para verla.',obj:'goma'},
+  if(muestra&&d.mejor&&comunWrapped(d.mejor.valor)>=4)s.push({tipo:'goma',prep:{texto:'Hay una nota bajo el grafito.',sub:'Pasa la goma para verla.',obj:'goma'},
     titulo:`Tu ${hojaMarca('mejor nota')}`,musica:'revela',cifra:fmt(d.mejor.valor),nota:`<b>${esc(d.mejor.ramo)}</b><br>${esc(d.mejor.evaluacion)}`,
     compartible:['Mi mejor nota',fmt(d.mejor.valor),'del semestre']});
   // Los conteos de la propia hoja, en casillas (Lucas, 2026-12-11: «salen
@@ -57,7 +57,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   if(dificil&&muestra){
     // Lo bueno primero, con cifras de su propia hoja (Lucas, 2026-11-23).
     const buenas=[`Anotaste <b>${d.nNotas}</b> notas. No te escondiste de ninguna.`];
-    if(d.mejor&&d.mejor.valor>=4)buenas.push(`Sacaste un <b>${fmt(d.mejor.valor)}</b> en ${esc(d.mejor.ramo)}.`);
+    if(d.mejor&&comunWrapped(d.mejor.valor)>=4)buenas.push(`Sacaste un <b>${fmt(d.mejor.valor)}</b> en ${esc(d.mejor.ramo)}.`);
     if(d.aprobando&&d.completo)buenas.push(`Sacaste adelante <b>${d.aprobando}</b> ramo${d.aprobando===1?'':'s'}.`);
     else buenas.push('Puedes volver a mirar lo que te sirvió y probar otra forma en lo que viene.');
     s.push({tipo:'animo',titulo:'También queda esto.',viz:corchoWrapped(buenas)});
@@ -68,7 +68,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   if(app&&muestra&&d.laminas.length>1){
     const estrella=d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?d.estrella.r:null;
     s.push({tipo:'laminas',musica:'revela',k:periodo,titulo:'Tus ramos vienen en un sobre.',laminas:d.laminas.map(l=>({nombre:esc(l.r.nombre),color:l.r.color,
-      nota:fmtPromedio(l.avg),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmt(l.mejor.valor),nombre:esc(l.mejor.nombre)},
+      nota:fmtPromedio(l.avg,l.r),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmt(l.mejor.valor),nombre:esc(l.mejor.nombre)},
       serie:(l.serie||[]).map(n=>({valor:n.valor,texto:fmt(n.valor),nombre:esc(n.nombre)})),siete:!!l.siete,
       remontada:!!(d.remontada&&d.remontada.r===l.r),creditos:Number(l.r.creditos)>0?Number(l.r.creditos):null}))});
   }
@@ -112,7 +112,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   const estrella=d.ranking.length>1&&!empateArriba&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
   const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra}:null,
     estrella:muestra&&estrella&&!estrella.includes('@')?esc(estrella):null,
-    mejor:muestra&&d.mejor&&d.mejor.valor>=4?fmt(d.mejor.valor):null,notas:muestra?d.nNotas:null};
+    mejor:muestra&&d.mejor&&comunWrapped(d.mejor.valor)>=4?fmt(d.mejor.valor):null,notas:muestra?d.nNotas:null};
   s.push({tipo:'final',musica:'cierre',k:periodo,titulo:'Hoja entregada.',sub:cierre,big:muestra&&notaPortalValida(d.gpa)?fmtPromedio(d.gpa):null,
     marcas:muestra?d.nNotas:null,compartible:['Mi semestre','Entregué mi hoja.',CIERRE_NEUTRO_WRAPPED],
     hoja:hoja.personalidad||hoja.estrella||hoja.mejor?hoja:null});

@@ -517,6 +517,9 @@ function normalize(data) {
         // Si se pierde `slot` al recargar, Informe 0 sigue guardado pero ya no
         // puede volver a dibujarse en ninguna de las seis casillas.
         ...(Number.isInteger(n.slot) ? {slot:n.slot} : {}),
+        // La tarea de Canvas de la que se trajo, si se trajo de Canvas: la
+        // reconoce al reimportar aunque se haya renombrado. Ausente en el resto.
+        ...(Number.isFinite(n.valor) && typeof n.canvasId==='string' && /^p?\w{1,40}$/.test(n.canvasId) ? {canvasId:n.canvasId} : {}),
         // De qué puntaje salió la nota, si se anotó en puntos. Es un
         // dato para mostrar: el motor usa `valor`, que ya es la nota.
         ...(Number.isFinite(n.valor) && n.puntos && [n.puntos.obtenido,n.puntos.total,n.puntos.exigencia].every(Number.isFinite)

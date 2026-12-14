@@ -101,6 +101,20 @@ function revisarCierreWrapped(base,cierre){
   openModal();
 }
 
+// La escala de la cuenta (USM: 0 a 100, aprueba con 55). Los umbrales del
+// Wrapped (el siete, sobre 6,0, sobre 5,0, «al filo» del 4,0) se piensan en la
+// escala común: se comparan pasando la nota por notaEnEscalaComun y los textos
+// dicen la cifra equivalente de la escala propia. En 1 a 7 todo queda igual.
+function escalaComunWrapped(){const e=escalaNotas();return e.min===1&&e.max===7&&e.aprueba===4;}
+function comunWrapped(v){return notaEnEscalaComun(v);}
+function desdeComunWrapped(c){
+  const e=escalaNotas();
+  if(escalaComunWrapped())return c;
+  return c<4?e.min+(c-1)/3*(e.aprueba-e.min):e.aprueba+(c-4)/3*(e.max-e.aprueba);
+}
+function cifraComunWrapped(c){return notaDeEscala(desdeComunWrapped(c));}
+const esMaximaWrapped=v=>comunWrapped(v)>=7-1e-9;
+
 // Todo sale de `ramoAvg` y `gpa`: son las únicas fórmulas de promedio que hay,
 // y el resumen tiene que decir los mismos números que Inicio.
 function aprobadoWrapped(r,nota){
@@ -122,7 +136,8 @@ function datosWrapped(ramos){
     colores:lista.map(x=>x.r.color),
     // Un color por nota, en orden de ramo: la grilla del semestre.
     notasColores:lista.flatMap(({r})=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(()=>r.color))),
-    ranking:orden.map(x=>({nombre:x.r.nombre,color:x.r.color,avg:x.avg})),
+    // Con el ramo: cada promedio se muestra con las reglas de su universidad.
+    ranking:orden.map(x=>({nombre:x.r.nombre,color:x.r.color,avg:x.avg,r:x.r})),
     // Una lámina por ramo, en orden alfabético: el número es el del álbum.
     laminas:[...lista].sort((a,b)=>String(a.r.nombre).localeCompare(String(b.r.nombre),'es')).map(({r,avg})=>{
       const notas=(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>({valor:n.valor,nombre:n.nombre||c.nombre,fecha:String(n.fecha||c.fecha||'').slice(0,10)})));
@@ -130,7 +145,7 @@ function datosWrapped(ramos){
       // guardadas): la lámina dibuja cómo le fue en el ramo de principio a fin.
       const serie=notas.map((n,k)=>({...n,k})).sort((a,b)=>(a.fecha||'~')<(b.fecha||'~')?-1:(a.fecha||'~')>(b.fecha||'~')?1:a.k-b.k);
       return {r,avg,aprobado:aprobadoWrapped(r,avg),notas:notas.length,mejor:notas.reduce((m,n)=>!m||n.valor>m.valor?n:m,null),
-        serie:serie.map(n=>({valor:n.valor,nombre:n.nombre})),siete:notas.some(n=>n.valor>=7)};
+        serie:serie.map(n=>({valor:n.valor,nombre:n.nombre})),siete:notas.some(n=>esMaximaWrapped(n.valor))};
     }),
     aprobando:lista.filter(x=>aprobadoWrapped(x.r,x.avg)).length,
     // Reprobado solo si ya no queda nada por registrar: un ramo abierto no se da por perdido.
@@ -222,7 +237,8 @@ function evolucionWrapped(ramos,fechadas){
     return {x,avgRamo:ramoAvg(copia[ri],undefined,copia),ri};
   });
 }
-// Un ramo que estuvo bajo 4,0 después de su segunda nota y terminó aprobado.
+// Un ramo que estuvo reprobando después de su segunda nota (bajo 4,0, con las
+// reglas de su universidad) y terminó aprobado.
 // `serie` es el promedio del ramo después de cada nota, para dibujar la curva.
 function remontadaWrapped(ramos,evo){
   if(!evo)return null;
@@ -234,7 +250,7 @@ function remontadaWrapped(ramos,evo){
     const final=notaRamoParaResumen(r,ramos);
     if(!notaPortalValida(final)||!aprobadoWrapped(r,final))return;
     const bajo=pasos.slice(1,-1).reduce((m,p)=>!m||p.avgRamo<m.avgRamo?p:m,null);
-    if(!bajo||Number(fmtPromedioDato(bajo.avgRamo))>=4)return;
+    if(!bajo||aprobadoWrapped(r,bajo.avgRamo))return;
     const subida=final-bajo.avgRamo;
     if(!mejor||subida>mejor.subida)mejor={r,subida,minimo:bajo.avgRamo,final,mes:fechaCortaWrapped(bajo.x.fecha).split(' ').pop(),serie:pasos.map(p=>p.avgRamo),iMinimo:pasos.indexOf(bajo)};
   });
@@ -257,31 +273,38 @@ const PERSONALIDADES_WRAPPED=[
   {id:'filo',nombre:'Al filo, pero adentro',frase:'Hubo un ramo que cerraste por unas décimas.'},
   {id:'construccion',nombre:'A tu ritmo',frase:'Cada ramo tuvo su propio ritmo.'},
 ];
+// En otra escala el siete es la nota máxima: «Cien sin miedo» en la USM.
+function textoPersonalidadWrapped(p){
+  if(p.id!=='siete'||escalaComunWrapped())return p;
+  const max=notaDeEscala(escalaNotas().max);
+  return {...p,nombre:max==='100'?'Cien sin miedo':`${max} sin miedo`,frase:`Más de una vez llenaste la casilla con un ${max}.`};
+}
 function personalidadWrapped(d){
-  const valores=d.valores;
+  const valores=(d.valores||[]).map(comunWrapped);
   if(!valores.length)return null;
   const media=valores.reduce((s,v)=>s+v,0)/valores.length;
   const desvio=Math.sqrt(valores.reduce((s,v)=>s+(v-media)**2,0)/valores.length);
-  const todos=d.aprobando===d.nRamos,mit=d.mitades;
+  const todos=d.aprobando===d.nRamos,mit=d.mitades&&{primera:comunWrapped(d.mitades.primera),segunda:comunWrapped(d.mitades.segunda)};
   const reglas={
     remontada:!!d.remontada||(!!mit&&mit.segunda-mit.primera>=0.8),
     siete:valores.filter(v=>v>=7).length>=2,
     parejo:valores.length>=3&&desvio<=0.4,
     arranque:!!mit&&mit.primera-mit.segunda>=0.8&&todos,
     maraton:d.nRamos>=7||(d.semana?.k||0)>=5,
-    filo:todos&&d.ranking.some(x=>{const v=Number(fmtPromedioDato(x.avg));return v>=4&&v<=4.2;}),
+    filo:todos&&d.ranking.some(x=>{const o=notaFinalOficial(x.avg,x.r);if(o===null)return false;const v=comunWrapped(o);return v>=4-1e-9&&v<=4.2+1e-9;}),
     construccion:true,
   };
   const elegida=PERSONALIDADES_WRAPPED.find(p=>reglas[p.id]);
+  const texto=textoPersonalidadWrapped;
   // Se muestran cinco alternativas en el orden fijo, siempre con la elegida.
   const otras=PERSONALIDADES_WRAPPED.filter(p=>p!==elegida&&p.id!=='construccion');
   const opciones=PERSONALIDADES_WRAPPED.filter(p=>p===elegida||otras.slice(0,4).includes(p)).slice(0,5);
-  return {...elegida,opciones,letra:'ABCDE'[opciones.indexOf(elegida)]};
+  return {...texto(elegida),opciones:opciones.map(texto),letra:'ABCDE'[opciones.indexOf(elegida)]};
 }
-// La racha más larga de notas seguidas (por fecha) desde `piso`.
+// La racha más larga de notas seguidas (por fecha) desde `piso` (escala común).
 function rachaWrapped(fechadas,piso=5){
   let mejor=0,actual=0;
-  fechadas.forEach(x=>{actual=x.n.valor>=piso?actual+1:0;if(actual>mejor)mejor=actual;});
+  fechadas.forEach(x=>{actual=comunWrapped(x.n.valor)>=piso-1e-9?actual+1:0;if(actual>mejor)mejor=actual;});
   return mejor;
 }
 // El mes con más evaluaciones rendidas. Desde tres, y solo si no empata con otro.
@@ -299,11 +322,13 @@ function numerosWrapped(d,ramos,fechadas){
   const out=[],valores=d.valores||[];
   out.push({cifra:String(d.nNotas),texto:d.nNotas===1?'nota anotada':'notas anotadas'});
   out.push({cifra:String(d.nRamos),texto:d.nRamos===1?'ramo':'ramos'});
-  const sietes=valores.filter(v=>v>=7).length,sobreSeis=valores.filter(v=>v>=6).length;
-  if(sietes)out.push({cifra:String(sietes),texto:sietes===1?'siete':'sietes'});
-  else if(sobreSeis)out.push({cifra:String(sobreSeis),texto:sobreSeis===1?'nota sobre 6,0':'notas sobre 6,0'});
+  const comunes=valores.map(comunWrapped),comun=escalaComunWrapped();
+  const sietes=comunes.filter(v=>v>=7-1e-9).length,sobreSeis=comunes.filter(v=>v>=6-1e-9).length;
+  const maxima=notaDeEscala(escalaNotas().max);
+  if(sietes)out.push({cifra:String(sietes),texto:comun?(sietes===1?'siete':'sietes'):(sietes===1?`nota de ${maxima}`:`notas de ${maxima}`)});
+  else if(sobreSeis)out.push({cifra:String(sobreSeis),texto:`${sobreSeis===1?'nota':'notas'} sobre ${cifraComunWrapped(6)}`});
   const racha=rachaWrapped(fechadas);
-  if(racha>=3)out.push({cifra:String(racha),texto:'notas seguidas sobre 5,0'});
+  if(racha>=3)out.push({cifra:String(racha),texto:`notas seguidas sobre ${cifraComunWrapped(5)}`});
   const mes=mesIntensoWrapped(fechadas);
   if(mes)out.push({palabra:mes.nombre,texto:`tu mes más intenso: ${mes.k} evaluaciones`});
   // El ramo con más notas, si se despega de los demás.

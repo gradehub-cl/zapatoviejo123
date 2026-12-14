@@ -25,8 +25,8 @@ const diasAdelante = porDefecto => ({
   description: 'Días hacia adelante para buscar evaluaciones con fecha.',
 });
 const notaObjetivo = {
-  type: 'number', minimum: 1, maximum: 7, default: 4,
-  description: 'Nota objetivo de 1,0 a 7,0.',
+  type: 'number', minimum: 0, maximum: 100,
+  description: 'Nota objetivo en la escala de la universidad: de 1,0 a 7,0 (4,0 si la omites); en la USM, de 0 a 100 (55 si la omites).',
 };
 
 export const HERRAMIENTAS = [
@@ -108,7 +108,7 @@ export const HERRAMIENTAS = [
           required: ['evaluacion', 'valor'],
           properties: {
             evaluacion: { type: 'string', description: 'Nombre de la evaluación tal como está en el ramo' },
-            valor: { type: 'number', minimum: 1, maximum: 7, description: 'Nota de 1,0 a 7,0' },
+            valor: { type: 'number', minimum: 0, maximum: 100, description: 'Nota en la escala de la universidad: de 1,0 a 7,0 (en la USM, de 0 a 100)' },
             casilla: { type: 'integer', minimum: 1, maximum: 100, description: 'Número de casilla entregado por ver_ramo, contando desde 1. Indícalo si la evaluación tiene varias casillas.' },
           },
         },
@@ -216,13 +216,13 @@ export const HERRAMIENTAS = [
           required: ['evaluacion', 'valor'],
           properties: {
             evaluacion: { type: 'string', description: 'Nombre de la evaluación tal como está en el ramo' },
-            valor: { type: 'number', minimum: 1, maximum: 7, description: 'Nota de 1,0 a 7,0' },
+            valor: { type: 'number', minimum: 0, maximum: 100, description: 'Nota en la escala de la universidad: de 1,0 a 7,0 (en la USM, de 0 a 100)' },
             casilla: { type: 'integer', minimum: 1, maximum: 100, description: 'Número de casilla entregado por ver_ramo, contando desde 1. Indícalo si la evaluación tiene varias casillas.' },
             ramo: { type: 'string', description: 'Solo si la evaluación es del ramo vinculado y el nombre se repite' },
           },
         },
       },
-      resto: { type: 'number', minimum: 1, maximum: 7, description: 'opcional: una nota para todo lo pendiente que no tenga supuesto' },
+      resto: { type: 'number', minimum: 0, maximum: 100, description: 'opcional: una nota para todo lo pendiente que no tenga supuesto' },
     },
   },
   {
@@ -256,8 +256,8 @@ export const HERRAMIENTAS = [
             nombre: { type: 'string', description: 'Nombre de la evaluación' },
             peso: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Porcentaje de la nota final' },
             casillas: { type: 'integer', minimum: 2, maximum: 100, description: 'Cantidad de notas que se promedian, si el programa la declara' },
-            minimo: { type: 'number', minimum: 1, maximum: 7, description: 'Nota mínima de ESTA evaluación para aprobar el ramo (por ejemplo, examen ≥ 3,5). Bajo ella la nota final queda en «topeSiNoCumple».' },
-            topeSiNoCumple: { type: 'number', minimum: 1, maximum: 7, description: 'Nota final máxima si no se cumple el mínimo. Omítelo si el programa solo dice que se reprueba: se usa 3,9.' },
+            minimo: { type: 'number', minimum: 0, maximum: 100, description: 'Nota mínima de ESTA evaluación para aprobar el ramo (por ejemplo, examen ≥ 3,5). Bajo ella la nota final queda en «topeSiNoCumple».' },
+            topeSiNoCumple: { type: 'number', minimum: 0, maximum: 100, description: 'Nota final máxima si no se cumple el mínimo. Omítelo si el programa solo dice que se reprueba: se usa 3,9.' },
             minimoExacto: { type: 'boolean', description: 'true si el programa dice que el mínimo se mide sin aproximación (2,96 no es 3,0). Por defecto se aproxima a la décima como la nota final.' },
             descartaPeores: { type: 'integer', minimum: 1, maximum: 99, description: 'Cuántas notas más bajas de esta evaluación no cuentan. Requiere «casillas» mayor que este número.' },
             puntajeTotal: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: 'Si la evaluación se corrige en puntos: el puntaje total. La persona anota sus puntos y la app los pasa a nota con la exigencia.' },
@@ -287,9 +287,9 @@ export const HERRAMIENTAS = [
               properties: {
                 nombre: { type: 'string', description: 'Cómo lo llama el programa, por ejemplo «Parte práctica»' },
                 evaluaciones: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'string' } },
-                minimo: { type: 'number', minimum: 1, maximum: 7 },
+                minimo: { type: 'number', minimum: 0, maximum: 100 },
                 siNoCumple: { type: 'string', enum: ['tope', 'promedio_del_grupo'], description: '«tope»: la final no pasa de «tope» (3,9 si lo omites). «promedio_del_grupo»: la final pasa a ser el promedio de ese grupo (aprobar por partes).' },
-                tope: { type: 'number', minimum: 1, maximum: 7 },
+                tope: { type: 'number', minimum: 0, maximum: 100 },
                 exacto: { type: 'boolean', description: 'El mínimo se mide sin aproximación' },
                 decimales: { type: 'integer', minimum: 1, maximum: 4, description: 'El mínimo se mide redondeando a estos decimales (2 si el programa compara 3,945 con 3,95)' },
                 redondearPromedio: { type: 'integer', minimum: 1, maximum: 4, description: 'El promedio del grupo entra a la nota final redondeado a estos decimales (solo un grupo puede tenerlo)' },
@@ -305,8 +305,8 @@ export const HERRAMIENTAS = [
                 nombre: { type: 'string' },
                 evaluaciones: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'string' } },
                 cantidad: { type: 'integer', minimum: 1, maximum: 30 },
-                minimo: { type: 'number', minimum: 1, maximum: 7 },
-                tope: { type: 'number', minimum: 1, maximum: 7, description: 'Nota final si se cumple la reprobación; 3,9 si lo omites' },
+                minimo: { type: 'number', minimum: 0, maximum: 100 },
+                tope: { type: 'number', minimum: 0, maximum: 100, description: 'Nota final si se cumple la reprobación; 3,9 si lo omites' },
               },
             },
           },
@@ -325,7 +325,7 @@ export const HERRAMIENTAS = [
                     properties: {
                       evaluaciones: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'string' } },
                       comparacion: { type: 'string', enum: ['al_menos', 'menor_que'], description: 'Promedio ponderado de esas evaluaciones al menos «nota» (por defecto) o menor que «nota»' },
-                      nota: { type: 'number', minimum: 1, maximum: 7 },
+                      nota: { type: 'number', minimum: 0, maximum: 100 },
                     },
                   },
                 },
@@ -342,8 +342,8 @@ export const HERRAMIENTAS = [
             properties: {
               examen: { type: 'string', description: 'La evaluación de la que se exime' },
               presentacion: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'string' }, description: 'Evaluaciones que forman la nota de presentación' },
-              minimo: { type: 'number', minimum: 1, maximum: 7 },
-              minimos: { type: 'array', maxItems: 30, items: { type: 'object', additionalProperties: false, required: ['evaluacion', 'minimo'], properties: { evaluacion: { type: 'string' }, minimo: { type: 'number', minimum: 1, maximum: 7 } } }, description: 'Mínimos por evaluación para poder eximirse' },
+              minimo: { type: 'number', minimum: 0, maximum: 100 },
+              minimos: { type: 'array', maxItems: 30, items: { type: 'object', additionalProperties: false, required: ['evaluacion', 'minimo'], properties: { evaluacion: { type: 'string' }, minimo: { type: 'number', minimum: 0, maximum: 100 } } }, description: 'Mínimos por evaluación para poder eximirse' },
               asistencia: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Asistencia mínima en %' },
             },
           },
@@ -359,7 +359,7 @@ export const HERRAMIENTAS = [
                 maximo: { type: 'integer', minimum: 1, maximum: 60, description: 'Tipo decimas: máximo de décimas que cuentan' },
                 hastaFaltas: { type: 'integer', minimum: 0, maximum: 60, description: 'Tipo faltas: cuántas faltas se permiten para sumar' },
                 suma: { type: 'number', exclusiveMinimum: 0, maximum: 3, description: 'Tipo faltas: cuánto se suma, en nota (0,5 = 5 décimas)' },
-                siPromedioMayorQue: { type: 'object', additionalProperties: false, required: ['evaluaciones', 'nota'], description: 'Solo suman si el promedio ponderado de esas evaluaciones supera «nota» (estrictamente)', properties: { evaluaciones: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'string' } }, nota: { type: 'number', minimum: 1, maximum: 7 } } },
+                siPromedioMayorQue: { type: 'object', additionalProperties: false, required: ['evaluaciones', 'nota'], description: 'Solo suman si el promedio ponderado de esas evaluaciones supera «nota» (estrictamente)', properties: { evaluaciones: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'string' } }, nota: { type: 'number', minimum: 0, maximum: 100 } } },
                 alCompletar: { type: 'boolean', description: 'Solo suman cuando el destino tiene todas sus notas' },
                 ayuda: { type: 'string', description: 'La regla del programa en una frase, para que la persona la entienda' },
               },
@@ -399,7 +399,7 @@ export const HERRAMIENTAS = [
           required: ['evaluacion', 'valor'],
           properties: {
             evaluacion: { type: 'string', description: 'Nombre de la evaluación tal como está en el ramo' },
-            valor: { type: 'number', minimum: 1, maximum: 7, description: 'Nota de 1,0 a 7,0, con todos los decimales que trae la fuente (6,79, no 6,8). No la redondees: la app redondea solo la nota final, y redondear cada nota la corre.' },
+            valor: { type: 'number', minimum: 0, maximum: 100, description: 'Nota en la escala de la universidad (1,0 a 7,0; en la USM, 0 a 100), con todos los decimales que trae la fuente (6,79, no 6,8). No la redondees: la app redondea solo la nota final, y redondear cada nota la corre.' },
             casilla: { type: 'integer', minimum: 1, maximum: 100, description: 'Número de casilla entregado por ver_ramo, contando desde 1. Indícalo si la evaluación tiene varias casillas.' },
           },
         },
@@ -555,7 +555,7 @@ export const HERRAMIENTAS = [
       ramo: 'nombre o sigla de un ramo que la persona ya tenga agregado',
       seccion: { type: 'integer', minimum: 1, maximum: 999, description: 'Número de sección' },
       creditos: { type: 'integer', minimum: 1, maximum: 60, description: 'Créditos del ramo (SCT u otra unidad de la universidad)' },
-      notaFinal: { type: 'number', minimum: 1, maximum: 7, description: 'Nota final oficial publicada por la universidad, de 1,0 a 7,0' },
+      notaFinal: { type: 'number', minimum: 0, maximum: 100, description: 'Nota final oficial publicada por la universidad, en su escala (1,0 a 7,0; en la USM, 0 a 100)' },
       fuente: 'De dónde salió: el portal de la universidad, el horario, la malla',
     },
   },
@@ -633,7 +633,7 @@ export const HERRAMIENTAS = [
                   nombre: { type: 'string', maxLength: 160 },
                   sigla: { type: 'string', maxLength: 20 },
                   creditos: { type: 'integer', minimum: 0, maximum: 60 },
-                  notaFinal: { type: 'number', minimum: 1, maximum: 7 },
+                  notaFinal: { type: 'number', minimum: 0, maximum: 100 },
                 },
               },
             },
@@ -716,13 +716,13 @@ export function validarPropuestaHorario(args) {
   return { bloques };
 }
 
-export function validarPropuestaDatosRamo(args) {
+export function validarPropuestaDatosRamo(args, escala = ESCALA_COMUN) {
   if (!textoCorto(args.fuente, 500)) return 'Propuesta inválida: di de dónde salió el dato.';
   const hay = ['seccion', 'creditos', 'notaFinal'].filter(k => args[k] != null);
   if (!hay.length) return 'Propuesta inválida: propón sección, créditos o nota final.';
   if (args.seccion != null && !esEntero(args.seccion, 1, 999)) return 'Propuesta inválida: la sección es un entero de 1 a 999.';
   if (args.creditos != null && !esEntero(args.creditos, 1, 60)) return 'Propuesta inválida: los créditos son un entero de 1 a 60.';
-  if (args.notaFinal != null && !esNota(args.notaFinal)) return 'Propuesta inválida: la nota final va de 1,0 a 7,0.';
+  if (args.notaFinal != null && !esNota(args.notaFinal, escala)) return `Propuesta inválida: la nota final va ${deA(escala)}.`;
   return null;
 }
 
@@ -753,7 +753,7 @@ const normalizarNombre = texto => String(texto || '').toLowerCase().normalize('N
 // Las notas se validan acá y no en la base: los rangos y los nombres son del
 // dominio, y un error tiene que volver como mensaje MCP que el agente pueda
 // leer y corregir, no como una excepción de Postgres.
-export function validarPropuestaNotas(args) {
+export function validarPropuestaNotas(args, escala = ESCALA_COMUN) {
   const fuente = String(args && args.fuente || '').trim();
   const notas = args && args.notas;
   if (!fuente) return 'Propuesta inválida: di de dónde salió la nota (el correo, la publicación del curso, la foto).';
@@ -764,9 +764,10 @@ export function validarPropuestaNotas(args) {
     const valor = Number(n && n.valor);
     const casilla = n && n.casilla;
     if (!evaluacion) return 'Propuesta inválida: cada nota necesita el nombre de su evaluación.';
-    // La escala chilena es 1,0 a 7,0. Un 0 o un 8 no es una nota baja o alta:
-    // es un dato mal leído, y aceptarlo lo mete en el promedio de alguien.
-    if (!Number.isFinite(valor) || valor < 1 || valor > 7) return `Propuesta inválida: "${evaluacion}" tiene una nota fuera de la escala 1,0 a 7,0.`;
+    // En la escala chilena (1,0 a 7,0) un 0 o un 8 no es una nota baja o alta:
+    // es un dato mal leído, y aceptarlo lo mete en el promedio de alguien. En
+    // la USM la escala es 0 a 100.
+    if (!esNota(valor, escala)) return `Propuesta inválida: "${evaluacion}" tiene una nota fuera de la escala ${deA(escala).slice(3)}.`;
     if (casilla != null && (!Number.isInteger(casilla) || casilla < 1 || casilla > 100)) return 'Propuesta inválida: la casilla debe ser un entero entre 1 y 100.';
     const clave = normalizarNombre(evaluacion) + '#' + (casilla == null ? '' : casilla);
     if (vistas.has(clave)) return `Propuesta inválida: hay dos notas para "${evaluacion}" en la misma casilla.`;
@@ -817,11 +818,17 @@ export function tieneReglasPrograma(args) {
   return Array.isArray(args && args.evaluaciones) && args.evaluaciones.some(e => e && CAMPOS_REGLA_EVALUACION.some(k => e[k] !== undefined && e[k] !== null));
 }
 
-const esNota = v => typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 7;
+// La escala de la cuenta: 1,0 a 7,0, o la USM (0 a 100). El servidor la saca
+// de las reglas del motor y la pasa a cada validación; sin ella, la común.
+export const ESCALA_COMUN = Object.freeze({ min: 1, max: 7, paso: 0.1 });
+const esNota = (v, escala = ESCALA_COMUN) => typeof v === 'number' && Number.isFinite(v) && v >= escala.min && v <= escala.max;
+const cifraEscala = (v, escala) => (escala.paso >= 1 ? String(v) : v.toFixed(1).replace('.', ','));
+const entre = (escala = ESCALA_COMUN) => `entre ${cifraEscala(escala.min, escala)} y ${cifraEscala(escala.max, escala)}`;
+const deA = (escala = ESCALA_COMUN) => `de ${cifraEscala(escala.min, escala)} a ${cifraEscala(escala.max, escala)}`;
 const esEntero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 export const textoCorto = (v, max) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= max;
 
-export function validarPropuestaPauta(args) {
+export function validarPropuestaPauta(args, escala = ESCALA_COMUN) {
   const fuente = String(args && args.fuente || '').trim();
   const evaluaciones = args && args.evaluaciones;
   if (!fuente) return 'Propuesta inválida: explica de qué documento o sección salieron las ponderaciones.';
@@ -836,19 +843,19 @@ export function validarPropuestaPauta(args) {
     if (!nombre || nombre.length > 120 || !Number.isFinite(peso) || peso <= 0 || peso > 100) return 'Propuesta inválida: cada evaluación necesita un nombre y un peso entre 0 y 100.';
     if (nombres.has(clave)) return 'Propuesta inválida: no repitas una evaluación con el mismo nombre.';
     if (casillas != null && (!Number.isInteger(casillas) || casillas < 2 || casillas > 100)) return 'Propuesta inválida: las casillas deben ser un entero entre 2 y 100.';
-    const error = validarReglasEvaluacion(evaluacion, nombre);
+    const error = validarReglasEvaluacion(evaluacion, nombre, escala);
     if (error) return error;
     nombres.add(clave);suma += peso;
   }
   if (Math.abs(suma - 100) >= 0.05) return `Propuesta inválida: los pesos suman ${suma}; deben sumar 100.`;
-  return validarReglasPrograma(args.reglas, evaluaciones);
+  return validarReglasPrograma(args.reglas, evaluaciones, escala);
 }
 
-function validarReglasEvaluacion(e, nombre) {
+function validarReglasEvaluacion(e, nombre, escala = ESCALA_COMUN) {
   const casillas = Number.isInteger(e.casillas) ? e.casillas : 1;
   const mal = texto => `Propuesta inválida: en «${nombre}», ${texto}`;
-  if (e.minimo != null && !esNota(e.minimo)) return mal('el mínimo es una nota entre 1,0 y 7,0.');
-  if (e.topeSiNoCumple != null && (!esNota(e.topeSiNoCumple) || e.minimo == null)) return mal('«topeSiNoCumple» es una nota entre 1,0 y 7,0 y necesita «minimo».');
+  if (e.minimo != null && !esNota(e.minimo, escala)) return mal(`el mínimo es una nota ${entre(escala)}.`);
+  if (e.topeSiNoCumple != null && (!esNota(e.topeSiNoCumple, escala) || e.minimo == null)) return mal(`«topeSiNoCumple» es una nota ${entre(escala)} y necesita «minimo».`);
   if (e.minimoExacto != null && (typeof e.minimoExacto !== 'boolean' || e.minimo == null)) return mal('«minimoExacto» es true o false y necesita «minimo».');
   if (e.descartaPeores != null && (!esEntero(e.descartaPeores, 1, 99) || e.descartaPeores >= casillas)) return mal('«descartaPeores» es un entero menor que las casillas: siempre queda al menos una nota que cuenta.');
   if (e.puntajeTotal != null && !(typeof e.puntajeTotal === 'number' && e.puntajeTotal > 0 && e.puntajeTotal <= 10000)) return mal('el puntaje total va de 1 a 10.000.');
@@ -869,7 +876,7 @@ function validarReglasEvaluacion(e, nombre) {
 // Las reglas nombran evaluaciones por su nombre. Se comprueba que cada nombre
 // exista en la misma propuesta: una regla sobre «Examen Final» cuando la
 // evaluación se llama «Examen» no calcularía nada, y callarlo es peor.
-export function validarReglasPrograma(reglas, evaluaciones) {
+export function validarReglasPrograma(reglas, evaluaciones, escala = ESCALA_COMUN) {
   if (reglas == null) return null;
   if (typeof reglas !== 'object' || Array.isArray(reglas)) return 'Propuesta inválida: «reglas» es un objeto.';
   const porNombre = new Map(evaluaciones.map(e => [normalizarNombre(e.nombre), e]));
@@ -892,9 +899,9 @@ export function validarReglasPrograma(reglas, evaluaciones) {
     const donde = `el grupo ${g && g.nombre ? '«' + String(g.nombre).trim() + '»' : i + 1}`;
     if (!g || typeof g !== 'object') return `Propuesta inválida: ${donde} no es un objeto.`;
     const e = lista(g.evaluaciones, donde); if (e) return e;
-    if (!esNota(g.minimo)) return `Propuesta inválida: ${donde} necesita un mínimo entre 1,0 y 7,0.`;
+    if (!esNota(g.minimo, escala)) return `Propuesta inválida: ${donde} necesita un mínimo ${entre(escala)}.`;
     if (g.siNoCumple != null && !['tope', 'promedio_del_grupo'].includes(g.siNoCumple)) return `Propuesta inválida: en ${donde}, «siNoCumple» es «tope» o «promedio_del_grupo».`;
-    if (g.tope != null && (!esNota(g.tope) || g.siNoCumple === 'promedio_del_grupo')) return `Propuesta inválida: en ${donde}, «tope» es una nota y no va con «promedio_del_grupo».`;
+    if (g.tope != null && (!esNota(g.tope, escala) || g.siNoCumple === 'promedio_del_grupo')) return `Propuesta inválida: en ${donde}, «tope» es una nota y no va con «promedio_del_grupo».`;
     if (g.decimales != null && !esEntero(g.decimales, 1, 4)) return `Propuesta inválida: en ${donde}, «decimales» va de 1 a 4.`;
     if (g.redondearPromedio != null && !esEntero(g.redondearPromedio, 1, 4)) return `Propuesta inválida: en ${donde}, «redondearPromedio» va de 1 a 4.`;
     if (g.redondearPromedio != null) conRedondeo++;
@@ -909,8 +916,8 @@ export function validarReglasPrograma(reglas, evaluaciones) {
     if (!q || typeof q !== 'object') return `Propuesta inválida: ${donde} no es un objeto.`;
     const e = lista(q.evaluaciones, donde); if (e) return e;
     if (!esEntero(q.cantidad, 1, q.evaluaciones.length)) return `Propuesta inválida: en ${donde}, «cantidad» va de 1 a ${q.evaluaciones.length}.`;
-    if (!esNota(q.minimo)) return `Propuesta inválida: ${donde} necesita un mínimo entre 1,0 y 7,0.`;
-    if (q.tope != null && !esNota(q.tope)) return `Propuesta inválida: en ${donde}, «tope» es una nota entre 1,0 y 7,0.`;
+    if (!esNota(q.minimo, escala)) return `Propuesta inválida: ${donde} necesita un mínimo ${entre(escala)}.`;
+    if (q.tope != null && !esNota(q.tope, escala)) return `Propuesta inválida: en ${donde}, «tope» es una nota ${entre(escala)}.`;
   }
 
   if (reglas.redondeoParcial != null && !esEntero(reglas.redondeoParcial, 1, 4)) return 'Propuesta inválida: «redondeoParcial» es un entero de 1 a 4.';
@@ -923,7 +930,7 @@ export function validarReglasPrograma(reglas, evaluaciones) {
     if (!Array.isArray(f.cuando) || !f.cuando.length || f.cuando.length > 30) return `Propuesta inválida: ${donde} necesita al menos una condición.`;
     for (const c of f.cuando) {
       const e = lista(c && c.evaluaciones, `una condición de ${donde}`); if (e) return e;
-      if (!esNota(c.nota)) return `Propuesta inválida: cada condición de ${donde} compara con una nota entre 1,0 y 7,0.`;
+      if (!esNota(c.nota, escala)) return `Propuesta inválida: cada condición de ${donde} compara con una nota ${entre(escala)}.`;
       if (c.comparacion != null && !['al_menos', 'menor_que'].includes(c.comparacion)) return `Propuesta inválida: en ${donde}, «comparacion» es «al_menos» o «menor_que».`;
     }
     if (!Array.isArray(f.pesos)) return `Propuesta inválida: ${donde} necesita los pesos nuevos.`;
@@ -939,11 +946,11 @@ export function validarReglasPrograma(reglas, evaluaciones) {
     if (!x || typeof x !== 'object' || !existe(x.examen)) return 'Propuesta inválida: la eximición necesita «examen» con el nombre de una evaluación de la propuesta.';
     const e = lista(x.presentacion, 'la presentación de la eximición'); if (e) return e;
     if (x.presentacion.some(n => normalizarNombre(n) === normalizarNombre(x.examen))) return 'Propuesta inválida: el examen no puede ser parte de su propia nota de presentación.';
-    if (!esNota(x.minimo)) return 'Propuesta inválida: la eximición necesita un mínimo de presentación entre 1,0 y 7,0.';
+    if (!esNota(x.minimo, escala)) return `Propuesta inválida: la eximición necesita un mínimo de presentación ${entre(escala)}.`;
     const minimos = x.minimos == null ? [] : x.minimos;
     if (!Array.isArray(minimos) || minimos.length > 30) return 'Propuesta inválida: «minimos» de la eximición es una lista.';
     for (const m of minimos) {
-      if (!m || !existe(m.evaluacion) || normalizarNombre(m.evaluacion) === normalizarNombre(x.examen) || !esNota(m.minimo)) return 'Propuesta inválida: cada mínimo de la eximición nombra una evaluación (que no sea el examen) y una nota entre 1,0 y 7,0.';
+      if (!m || !existe(m.evaluacion) || normalizarNombre(m.evaluacion) === normalizarNombre(x.examen) || !esNota(m.minimo, escala)) return `Propuesta inválida: cada mínimo de la eximición nombra una evaluación (que no sea el examen) y una nota ${entre(escala)}.`;
     }
     if (x.asistencia != null && !(typeof x.asistencia === 'number' && x.asistencia > 0 && x.asistencia <= 100)) return 'Propuesta inválida: la asistencia de la eximición es un porcentaje entre 1 y 100.';
   }
@@ -969,7 +976,7 @@ export function validarReglasPrograma(reglas, evaluaciones) {
     }
     if (d.siPromedioMayorQue != null) {
       const e = lista(d.siPromedioMayorQue && d.siPromedioMayorQue.evaluaciones, `la condición de ${donde}`); if (e) return e;
-      if (!esNota(d.siPromedioMayorQue.nota)) return `Propuesta inválida: la condición de ${donde} compara con una nota entre 1,0 y 7,0.`;
+      if (!esNota(d.siPromedioMayorQue.nota, escala)) return `Propuesta inválida: la condición de ${donde} compara con una nota ${entre(escala)}.`;
     }
     if (d.alCompletar != null && typeof d.alCompletar !== 'boolean') return `Propuesta inválida: en ${donde}, «alCompletar» es true o false.`;
     if (d.ayuda != null && !textoCorto(d.ayuda, 300)) return `Propuesta inválida: la ayuda de ${donde} tiene hasta 300 caracteres.`;
@@ -1063,7 +1070,7 @@ export function leerSemestre(texto) {
   return null;
 }
 
-export function validarSemestresAnteriores(args) {
+export function validarSemestresAnteriores(args, escala = ESCALA_COMUN) {
   if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salieron las notas.' };
   if (!Array.isArray(args.semestres) || !args.semestres.length || args.semestres.length > 16) return { error: 'Propuesta inválida: manda entre 1 y 16 semestres.' };
   const vistos = new Set(), semestres = [];
@@ -1077,7 +1084,7 @@ export function validarSemestresAnteriores(args) {
     const ramos = [];
     for (const r of s.ramos) {
       if (!r || !textoCorto(r.nombre, 160)) return { error: `Propuesta inválida: un ramo de ${s.semestre} no tiene nombre.` };
-      if (!esNota(r.notaFinal)) return { error: `Propuesta inválida: la nota de «${r.nombre.trim()}» va de 1,0 a 7,0.` };
+      if (!esNota(r.notaFinal, escala)) return { error: `Propuesta inválida: la nota de «${r.nombre.trim()}» va ${deA(escala)}.` };
       if (r.creditos != null && !(Number.isInteger(r.creditos) && r.creditos >= 0 && r.creditos <= 60)) return { error: `Propuesta inválida: los créditos de «${r.nombre.trim()}» van de 0 a 60.` };
       if (r.sigla != null && !(typeof r.sigla === 'string' && /^[A-Za-z0-9-]{2,20}$/.test(r.sigla.trim()))) return { error: `Propuesta inválida: la sigla de «${r.nombre.trim()}» no es válida.` };
       ramos.push({ nombre: r.nombre.replace(/\s+/g, ' ').trim(), ...(r.sigla ? { sigla: r.sigla.trim().toUpperCase() } : {}), ...(r.creditos != null ? { creditos: r.creditos } : {}), nota: Math.round(r.notaFinal * 100) / 100 });
