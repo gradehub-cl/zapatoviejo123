@@ -88,6 +88,8 @@ function fondoInerteModal(activar){
   if(!activar){
     if(_fondoInerteModal)_fondoInerteModal.forEach(el=>{el.inert=false;});
     _fondoInerteModal=null;
+    // La pestaña de atrás puede haber cambiado con la hoja abierta.
+    if(typeof pantallasFueraInertes==='function')pantallasFueraInertes();
     return;
   }
   if(_fondoInerteModal)return;
