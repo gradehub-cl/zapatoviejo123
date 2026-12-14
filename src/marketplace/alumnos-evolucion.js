@@ -280,9 +280,12 @@ function datosRamoFilaPanel(ramo,contexto){
     }
   }catch(e){}
   if(!Number.isFinite(avg))avg=null;
-  return {ramo,avg,nivel,necesita,pendiente,motivo:avg!==null?motivoPromedioAlumnoPanel(ramo,contexto):''};
+  // `exigencia` es lo necesario llevado a la escala 1 a 7 con el aprobar en 4:
+  // ordena y prioriza igual a alumnos de universidades con otra escala. Sobre 7
+  // es que ya no alcanza (sobre 100 en la USM); sobre 5, una meta exigente.
+  return {ramo,avg,nivel,necesita,exigencia:necesita===null?0:notaEnEscalaComun(necesita),pendiente,motivo:avg!==null?motivoPromedioAlumnoPanel(ramo,contexto):''};
 }
-const prioridadRamoFilaPanel=d=>d.avg===null?0:d.necesita!==null&&d.necesita>7?5:d.necesita!==null&&d.necesita>5?4:d.nivel==='bad'?3:d.nivel==='warn'?2:1;
+const prioridadRamoFilaPanel=d=>d.avg===null?0:d.exigencia>7?5:d.exigencia>5?4:d.nivel==='bad'?3:d.nivel==='warn'?2:1;
 function datosFilaAlumnoPanel(al,ahora=new Date()){
   return conRamosAlumnoPanel(al,contexto=>{
     const visibles=(al.ramos||[]).map(ramoParaPanel);
@@ -290,7 +293,7 @@ function datosFilaAlumnoPanel(al,ahora=new Date()){
     const datos=visibles.map(ramo=>{const d=datosRamoFilaPanel(ramo,contexto);estados[d.nivel]++;return d;});
     const nivel=estados.bad?'bad':estados.warn?'warn':estados.good?'good':'neutral';
     const prioridad=Math.max(0,...datos.map(prioridadRamoFilaPanel));
-    const exigencia=Math.max(0,...datos.map(d=>Number.isFinite(d.necesita)?d.necesita:0));
+    const exigencia=Math.max(0,...datos.map(d=>d.exigencia));
     const exigente=datos.filter(d=>Number.isFinite(d.necesita)).sort((a,b)=>b.necesita-a.necesita)[0]||null;
     const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
     let proxima=null;
@@ -312,21 +315,21 @@ function datosFilaAlumnoPanel(al,ahora=new Date()){
 function proximaFilaAlumnoHTML(p,exigente){
   if(!p)return `<span class="panel-alumnos-fila-proxima">Sin próxima evaluación con fecha</span>
     <span class="panel-alumnos-fila-meta">${exigente
-      ?exigente.necesita>7?`Con lo pendiente no alcanza para aprobar ${esc(exigente.ramo.nombre)}`
+      ?exigente.necesita>escalaNotas().max?`Con lo pendiente no alcanza para aprobar ${esc(exigente.ramo.nombre)}`
         :`Para aprobar ${esc(exigente.ramo.nombre)}: ${esc(nfNecesaria(exigente.necesita))} en lo pendiente`
       :'Aún no se puede calcular cuánto necesita'}</span>`;
   const cuando=fechaCorta(p.fecha)+(p.hora?' · '+p.hora:'');
   let meta='Aún sin notas para calcular cuánto necesita';
   if(p.avg!==null){
-    if(p.necesita!==null&&p.necesita>7)meta='Con lo pendiente no alcanza para aprobar';
+    if(p.necesita!==null&&p.necesita>escalaNotas().max)meta='Con lo pendiente no alcanza para aprobar';
     else if(p.necesita!==null){
       meta=`Para aprobar: ${nfNecesaria(p.necesita)} en lo pendiente`;
-      // Como la Agenda (Lucas, 2026-10-22): si esta sola lo deja en 4,0, se dice
+      // Como la Agenda (Lucas, 2026-10-22): si esta sola lo deja aprobando, se dice
       // la nota, pese lo que pese; si no, y vale menos del 10% del ramo, pesa poco.
-      if(p.cuatro.nota)meta+=` · ${p.cuatro.nota.replace('.',',')} en esta para ir con 4`;
+      if(p.cuatro.nota)meta+=` · ${p.cuatro.nota.replace('.',',')} en esta para ir con ${escalaNotas().aprueba}`;
       else if(p.pesaPoco)meta+=' · esta evaluación pesa poco';
       else if(p.cuatro.inalcanzable)meta+=' · con esta sola no alcanza';
-    }else if(p.cuatro.nota)meta=`${p.cuatro.nota.replace('.',',')} en esta evaluación para ir con 4`;
+    }else if(p.cuatro.nota)meta=`${p.cuatro.nota.replace('.',',')} en esta evaluación para ir con ${escalaNotas().aprueba}`;
     else meta='Aún no se puede calcular cuánto necesita';
   }
   return `<span class="panel-alumnos-fila-proxima">Próxima: <b>${esc(p.evaluacion)}</b> · ${esc(p.ramo)} · ${esc(cuando)}</span>
