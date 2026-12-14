@@ -7,7 +7,10 @@ vm.runInContext(fs.readFileSync(raiz+'data.js','utf8')+';this.U=PRESETS_UAI;',ct
 const registro=JSON.parse(fs.readFileSync(raiz+'docs/programas-uai-2026.json','utf8'));
 const entradas=new Map(registro.programas.map(p=>[p.nombre_catalogo,p]));
 assert.equal(entradas.size,registro.programas.length,'sin nombres repetidos');
-assert.deepEqual([...entradas.keys()].sort(),Object.keys(ctx.U).sort(),'toda pauta UAI tiene fuente o falta declarada');
+// Los ramos que el reglamento aprueba sin nota (Deporte, sinNota) no tienen
+// programa con ponderaciones: su fuente es el reglamento y la cubre
+// deporte-uai.test.js.
+assert.deepEqual([...entradas.keys()].sort(),Object.keys(ctx.U).filter(k=>ctx.U[k].sinNota!==true).sort(),'toda pauta UAI tiene fuente o falta declarada');
 const estados=new Set(['calza','se_corrigio','falta_fuente']);
 let verificadas=0,pendientes=0;
 for(const [nombre,p] of entradas){

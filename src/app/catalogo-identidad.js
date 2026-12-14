@@ -184,6 +184,16 @@ function sellarDatosCatalogo(r,tenant){
     const cr=creditosDe(r.nombre,t,def,r.sigla||r.origen.ramoKey,r.origen.carrera);
     if(typeof cr==='number'){r.creditos=cr;cambio=true;}
   }
+  // Un ramo que el reglamento deja fuera del promedio (Deporte UAI) se marca
+  // una sola vez. `exclusionPromedioSellada` evita volver a marcarlo si la
+  // persona eligió «Incluido» en Editar ramo: su elección manda.
+  if(r.exclusionPromedioSellada!==true){
+    const def=definicionPresetDelRamo(r),excl=def&&!Array.isArray(def)?def.exclusionPromedio:null;
+    if(excl&&gh_reglasNota(r.origen.tenant).promedioAcademico?.exclusiones.includes(excl)){
+      if(r.exclusionPromedio===undefined)r.exclusionPromedio=excl;
+      r.exclusionPromedioSellada=true;cambio=true;
+    }
+  }
   return cambio;
 }
 function siglaDeRamo(r,tenant){
