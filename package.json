@@ -27,6 +27,7 @@
     "@electric-sql/pglite": "0.3.16",
     "@supabase/supabase-js": "2.112.2",
     "acorn": "8.15.0",
+    "axe-core": "4.11.4",
     "wrangler": "4.123.0"
   },
   "dependencies": {
