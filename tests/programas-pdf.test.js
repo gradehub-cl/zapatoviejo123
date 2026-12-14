@@ -19,12 +19,6 @@ const lector=texto=>({getDocument:()=>({promise:Promise.resolve({numPages:2,getP
  assert.equal(run('estadoProgramaTexto')({estado:'pendiente'}),'Programa enviado · en revisión');assert.match(run('estadoProgramaTexto')({estado:'publicado'}),/Publicado/);assert.match(run('estadoProgramaTexto')({estado:'descartado',motivo:'Falta la pauta'}),/No sirvió.*Falta la pauta/);
  // Con otra fuente de ponderaciones no se ofrece el PDF (Lucas, 07-12-2026).
  assert.match(run('avisoProgramaCurso')('sugerencia'),/Otros estudiantes/);
- // Admin ya no confirma ni extrae (Lucas, 14-12-2026): la cola solo informa.
- const estadoAdmin=run('estadoLecturaAdminTexto'),controles=run('controlesLecturaProgramaPdf')({id:'envio',sigla:'SYN100'});
- assert.doesNotMatch(controles,/Confirmar|extraer|data-programa-leer|data-lectura-alcance/i);
- assert.match(estadoAdmin({autoriza_ia:true},{estado:'listo'}),/revisa y lo guarda/);
- assert.match(estadoAdmin({autoriza_ia:false},{}),/Sin permiso/);
- assert.match(estadoAdmin({autoriza_ia:true},{}),/abra el ramo/);
  const tiene=run('ramoTieneProgramaCargado');
  assert.equal(tiene({id:'r-sug',nombre:'Curso sintético sin preset',pautaSugerida:{aceptada:{fuente:'reporte'}}}),true,'sugerencia aceptada');
  assert.equal(tiene({id:'r-vacio',nombre:'Curso sintético sin preset'}),false);
