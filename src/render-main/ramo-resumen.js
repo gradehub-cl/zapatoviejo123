@@ -129,11 +129,11 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null}
  try{const [d,coordinado]=await Promise.all([cargarResumenRamo(tenant,clave),coordinacionResumenRamo(r,tenant)]);if(vigente())caja.querySelector('[data-rr-body]').innerHTML=contenidoResumenRamoHTML(d,{coordinado});}
  catch(e){if(vigente())caja.querySelector('[data-rr-body]').innerHTML='<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>';}
 }
-// «Cómo es este ramo» no se muestra en el buscador ni en la ficha: cuando el
-// estudiante ya eligió el ramo, no tiene nada que hacer con esa información.
-// Se mostrará solo en la toma de ramos, que aún no definimos (Lucas,
-// 2026-11-18). abrirResumenRamo queda para ese momento. En la ficha solo se
-// pide la opinión propia.
+// «Cómo es este ramo» no se muestra en la ficha ni al agregar un ramo: cuando
+// el estudiante ya eligió el ramo, no tiene nada que hacer con esa información
+// (Lucas, 2026-11-18). Se abre al elegir qué tomar: «Buscar ramos y profes» y
+// el armador (Lucas, 2026-12-14, más abajo). En la ficha solo se pide la
+// opinión propia.
 async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r)){
  const version=++versionResumenRamoFicha,cuenta=typeof currentUser!=='undefined'&&currentUser?.id;
  const hero=document.querySelector('#screen-ramo .ramo-hero');
@@ -152,4 +152,130 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
   linea.querySelector('[data-rc-descartar]')?.addEventListener('click',()=>linea.querySelector('.ramo-opinion-invitacion')?.remove());
   hero.appendChild(linea);if(invitacion)marcarAvisoCalificarRamo(c);
  }catch(e){} // Sin SQL/red, la ficha y el cálculo siguen funcionando igual.
+}
+
+// ─── BUSCAR RAMOS Y PROFES (Lucas, 2026-12-14) ──────────────────────────────
+// Quien ya cerró su semestre elige qué tomar en el siguiente y quiere saber
+// cómo son los ramos y los profes. Se abre desde la llave de Inicio, al
+// archivar y en el armador; no depende de tener ramos este semestre. Solo en
+// la app (regla del 2026-11-13). Las opiniones salen de ramo_resumen_publico,
+// con su piso de cinco cuentas; la búsqueda por profe, de profesor_buscar_ramos
+// (supabase/profesor_buscar.sql), solo con docentes de consenso público.
+const OPINIONES_UNIVERSIDADES=new Set(['uc','fen','uai','uandes','udd','udp','unab']);
+let versionBuscarOpiniones=0,temporizadorBuscarOpiniones=null,consultaBuscarOpiniones='';
+function opinionesRamosDisponibles(){
+ return typeof enAppNativa==='function'&&enAppNativa()&&typeof currentUser!=='undefined'&&!!currentUser
+  &&!esCuentaProfesor()&&OPINIONES_UNIVERSIDADES.has(S.tenant);
+}
+// El ramo del catálogo con la misma identidad que tendría al agregarlo, para
+// que la clave de sus opiniones calce con la de quienes lo cursaron.
+function ramoOpinionDeCatalogo(fila,tenant=S.tenant,carrera=S.carrera){
+ const etiqueta=String(fila?.nombre||'').trim(),nombre=etiqueta.replace(SIGLA_EN_ETIQUETA,'').trim()||etiqueta;
+ const sigla=typeof siglaParaCrearRamo==='function'?siglaParaCrearRamo(nombre,fila?.sigla||null,tenant,carrera):(fila?.sigla||null);
+ return {nombre,...(sigla?{sigla}:{}),semestre:Number(fila?.semestre)||null,propio:!!fila?.propio,
+  origen:{tenant,carrera,ramoKey:ramoKey(nombre,tenant,carrera,sigla||undefined)}};
+}
+// Ramos sugeridos con la búsqueda vacía: los del semestre que viene en su malla.
+function opinionesSugeridas(estado=S){
+ const objetivo=typeof proximoSemestreObjetivo==='function'?proximoSemestreObjetivo(estado):(Number(estado.careerSemestre)||0)+1;
+ if(!objetivo||!estado.carrera)return {objetivo:null,ramos:[]};
+ const ramos=catalogRamos(estado.tenant,estado.carrera).filter(r=>Number(r.semestre)===objetivo)
+  .map(r=>ramoOpinionDeCatalogo(r,estado.tenant,estado.carrera));
+ return {objetivo,ramos};
+}
+function opinionesRamosDeBusqueda(q,estado=S){
+ const texto=String(q||'').trim();if(!texto)return [];
+ const out=[],vistas=new Set();
+ for(const fila of searchCatalog(texto,estado.tenant,estado.carrera,estado.careerSemestre)){
+  const r=ramoOpinionDeCatalogo(fila,estado.tenant,estado.carrera),clave=claveCalificarRamo(r);
+  if(!clave||vistas.has(clave))continue;vistas.add(clave);out.push(r);
+  if(out.length>=8)break;
+ }
+ return out;
+}
+// La RPC devuelve la clave guardada (sigla o nombre normalizado). Se traduce al
+// ramo del catálogo; si el catálogo no lo tiene, queda la sigla en mayúsculas.
+function ramoOpinionDeClave(clave,estado=S){
+ for(const fila of searchCatalog(clave,estado.tenant,estado.carrera,estado.careerSemestre).slice(0,20)){
+  const r=ramoOpinionDeCatalogo(fila,estado.tenant,estado.carrera);
+  if(claveCalificarRamo(r)===clave)return r;
+ }
+ const nombre=String(clave||'').replace(/^./,c=>c.toUpperCase());
+ const sigla=/^[a-z]{2,4}\d{3,4}[a-z]?$/.test(clave)?clave.toUpperCase():null;
+ return {nombre:sigla||nombre,...(sigla?{sigla}:{}),origen:{tenant:estado.tenant,carrera:estado.carrera,ramoKey:sigla||clave}};
+}
+const CHEVRON_OPINIONES='<svg class="ic bo-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+// Una fila: el ramo (o el profe) arriba y el detalle abajo, con chevron de
+// navegación como una lista de iOS.
+function filaOpinionRamoHTML(f,i){
+ const r=f.r,titulo=f.titulo||r.nombre;
+ const sub=f.titulo?f.detalle||'':[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',f.detalle||''].filter(Boolean).join(' · ');
+ return `<button type="button" class="px-resultado bo-fila" data-bo-ramo="${i}"><span class="bo-texto"><span class="bo-nombre">${esc(titulo)}</span>${sub?`<span class="bo-detalle">${esc(sub)}</span>`:''}</span>${CHEVRON_OPINIONES}</button>`;
+}
+function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver=null}={}){
+ if(!opinionesRamosDisponibles())return;
+ const caja=document.getElementById('modal-content');if(!caja)return;
+ if(typeof track==='function')track('opiniones_buscar_abierto',{desde});
+ consultaBuscarOpiniones=q||'';
+ caja.innerHTML=`<div class="modal-title">Buscar ramos y profes</div>
+  <p class="modal-desc">Mira qué opinan quienes ya los tomaron antes de elegir.</p>
+  <label class="px-label" for="bo-buscar">Ramo, sigla o profe</label>
+  <input type="search" id="bo-buscar" class="px-buscar" maxlength="60" autocomplete="off" spellcheck="false" enterkeyhint="search"
+   placeholder="Ej.: Cálculo II o un apellido" aria-describedby="bo-nota"/>
+  <div id="bo-resultados" class="bo-resultados"></div>
+  <p id="bo-estado" class="sr-only" role="status" aria-live="polite"></p>
+  <p id="bo-nota" class="px-nota">Las opiniones aparecen cuando al menos 5 personas distintas opinaron del ramo.</p>
+  <div class="modal-btns"><button type="button" class="btn-cancel" data-bo-cerrar>${alVolver?'Volver':'Cerrar'}</button></div>`;
+ const entrada=caja.querySelector('#bo-buscar');
+ entrada.value=consultaBuscarOpiniones;
+ entrada.addEventListener('input',()=>buscarOpiniones(entrada.value,{alVolver}));
+ caja.querySelector('[data-bo-cerrar]').onclick=()=>alVolver?alVolver():closeModal();
+ openModal();
+ buscarOpiniones(entrada.value,{alVolver,inmediato:true});
+ if(!enAppNativa()||!consultaBuscarOpiniones)entrada.focus();
+}
+function pintarOpiniones(caja,grupos,alVolver){
+ const ramos=[];
+ caja.innerHTML=grupos.filter(g=>g.filas.length||g.vacio).map(g=>`<p class="px-label">${esc(g.titulo)}</p>${g.filas.length?`<div class="px-resultados">${g.filas.map(f=>{ramos.push(f.r);return filaOpinionRamoHTML(f,ramos.length-1);}).join('')}</div>`:`<p class="bo-vacio">${esc(g.vacio)}</p>`}`).join('');
+ caja.querySelectorAll('[data-bo-ramo]').forEach(b=>b.addEventListener('click',()=>{
+  const r=ramos[Number(b.dataset.boRamo)];if(!r)return;
+  if(typeof track==='function')track('opiniones_ramo_abierto',{});
+  abrirResumenRamo(r,{tenant:S.tenant,alVolver:()=>abrirBuscarOpiniones({desde:'volver',alVolver})});
+ }));
+}
+function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
+ const caja=document.getElementById('bo-resultados'),estado=document.getElementById('bo-estado');if(!caja)return;
+ consultaBuscarOpiniones=String(q||'');
+ const texto=consultaBuscarOpiniones.trim(),version=++versionBuscarOpiniones;
+ clearTimeout(temporizadorBuscarOpiniones);
+ if(!texto){
+  const {objetivo,ramos}=opinionesSugeridas();
+  pintarOpiniones(caja,[{titulo:objetivo?`De tu malla (${objetivo}° semestre)`:'De tu malla',filas:ramos.map(r=>({r}))}],alVolver);
+  if(estado)estado.textContent='';return;
+ }
+ const ramos=opinionesRamosDeBusqueda(texto).map(r=>({r,detalle:r.propio&&r.semestre?`${r.semestre}° semestre de tu malla`:''}));
+ const conProfes=normName(texto).length>=3;
+ const pintar=(profes,vacioProfes)=>{
+  if(version!==versionBuscarOpiniones)return;
+  // Sin nada que mostrar, una sola frase; si no, solo los grupos con filas
+  // (o «Buscando profes…» mientras llega la respuesta).
+  const buscando=vacioProfes==='Buscando profes…';
+  if(!ramos.length&&!profes.length&&!buscando)caja.innerHTML=`<p class="bo-vacio">${esc(conProfes?(vacioProfes||'No encontramos ramos ni profes con ese nombre.'):'Sigue escribiendo para buscar.')}</p>`;
+  else pintarOpiniones(caja,[{titulo:'Ramos',filas:ramos},...(conProfes?[{titulo:'Profes',filas:profes,vacio:profes.length?'':vacioProfes}]:[])].filter(g=>g.filas.length||g.vacio),alVolver);
+  if(estado)estado.textContent=`${ramos.length+profes.length} resultados`;
+ };
+ pintar([],conProfes?'Buscando profes…':'');
+ if(!conProfes)return;
+ const cuenta=currentUser?.id,cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
+ if(!cliente){pintar([],'Sin conexión para buscar profes.');return;}
+ temporizadorBuscarOpiniones=setTimeout(async()=>{
+  try{
+   const {data,error}=await cliente.rpc('profesor_buscar_ramos',{p_tenant:S.tenant,p_q:texto});
+   if(error)throw error;
+   if(version!==versionBuscarOpiniones||currentUser?.id!==cuenta)return;
+   const profes=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.ramo_clave==='string'&&typeof x.docente==='string')
+    .map(x=>{const r=ramoOpinionDeClave(x.ramo_clave);return {r,titulo:limpiarTextoProfesor(x.docente,100),detalle:r.sigla&&normName(r.sigla)!==normName(r.nombre)?`${r.nombre} · ${r.sigla}`:r.nombre};});
+   pintar(profes,'');
+  }catch(e){pintar([],'No pudimos buscar profes. Revisa tu conexión.');}
+ },inmediato?0:300);
 }
