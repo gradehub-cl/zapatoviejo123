@@ -77,6 +77,12 @@ function cambioDePauta(r){
   if(!nombre)return null;
   const p=presetRamo(nombre,origen.tenant,origen.carrera,undefined,sigla);
   if(!p)return null;
+  // El programa del semestre siguiente no corrige el de un ramo que se rindió
+  // antes: ofrecerlo le cambiaría los pesos a un semestre que ya pasó.
+  if(p.periodo&&typeof ordenPeriodo==='function'&&typeof periodoReporte==='function'){
+    const delRamo=ordenPeriodo(periodoReporte(r)),delPrograma=ordenPeriodo(p.periodo);
+    if(delRamo!=null&&delPrograma!=null&&delRamo<delPrograma)return null;
+  }
   const actual=huellaPauta(catsDePauta(r.categorias));
   if(!sugerida&&actual!==r.pautaHuella)return null;
   // Una pauta que llegó sola del consenso y nadie editó se ve "al día" si sus

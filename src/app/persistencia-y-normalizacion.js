@@ -25,16 +25,24 @@ function estadoPeriodoPauta(periodo,ahora){
   const fin=semestre===1?`${anio}-08-01`:`${anio+1}-01-01`;
   return hoy<fin?'vigente':'vencido';
 }
+// Un programa que ya publicó su versión del semestre siguiente la trae en
+// `siguiente` ({periodo, evals, …}). Pasa a mandar cuando vence la del período
+// actual (1-ene o 1-ago, hora de Chile): antes, quien está cerrando el semestre
+// sigue con la pauta con que lo rindió.
+function presetDelPeriodo(def,ahora){
+  if(!def||Array.isArray(def)||!def.siguiente||typeof def.siguiente!=='object')return def;
+  return estadoPeriodoPauta(def.periodo,ahora)==='vencido'?def.siguiente:def;
+}
 function definicionPreset(nombre,tenant,carrera,sigla){
   if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant];if(!presets)return null;
     const clave=claveCatalogo(nombre,Object.keys(presets),tenant);
-    return clave?presets[clave]:null;
+    return clave?presetDelPeriodo(presets[clave]):null;
   }
   if(tenant!=='uc'||!presetUcDisponible(nombre,carrera,sigla))return null;
   const clave=claveUc(nombre);
-  return clave?PRESETS_UC[clave]:null;
+  return clave?presetDelPeriodo(PRESETS_UC[clave]):null;
 }
 // Pautas por sección (#1004). Solo para un ramo no coordinado con `porSeccion`
 // y solo si ESA sección tiene programa: devuelve los datos generales más los de
