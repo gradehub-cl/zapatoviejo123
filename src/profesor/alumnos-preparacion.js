@@ -80,12 +80,18 @@ function gruposParecidosFormularioHTML(al,r){
  const pre=preparacionRamoPanel(al,r);if(!pre||al.preparacion?.errorCarga)return '';
  const bases=(pre.evaluaciones||[]).filter(e=>e.nota_id&&Number.isFinite(e.nota)&&e.fecha&&!e.ambigua);
  if(!bases.length)return '';
+ // El rango va en la escala del alumno. Parte en 2,5 a 3,5 de 7, llevado a la
+ // otra escala por la misma cuenta de notaEnEscalaComun y redondeado de a 5
+ // en la de 0 a 100 (30 a 45 en la USM).
+ const escala=escalaNotas(),desdeComun=c=>escala.min+(c-1)/3*(escala.aprueba-escala.min);
+ const redondo=v=>escala.paso<1?Math.round(v*10)/10:Math.round(v/5)*5;
+ const campo=(nombre,v)=>`<input name="${nombre}" type="number" min="${escala.min}" max="${escala.max}" step="${escala.paso}" value="${redondo(desdeComun(v))}" required>`;
  return `<details class="est-tarjeta-grande fap-grupos" data-grupos-parecidos>
    <summary><strong>Alumnos que partieron igual</strong></summary>
    <p>Elige una evaluación y un rango de nota. Se comparan evaluaciones posteriores con fecha en ambos grupos.</p>
    <form>
      <label>Evaluación de partida<select name="base">${bases.map(e=>`<option value="${esc(e.nota_id)}">${esc(e.nombre)}</option>`).join('')}</select></label>
-     <div class="fap-grupos-rango"><label>Nota desde<input name="minimo" type="number" min="1" max="7" step="0.1" value="2.5" required></label><label>Nota hasta<input name="maximo" type="number" min="1" max="7" step="0.1" value="3.5" required></label></div>
+     <div class="fap-grupos-rango"><label>Nota desde${campo('minimo',2.5)}</label><label>Nota hasta${campo('maximo',3.5)}</label></div>
      <button type="submit" class="est-control">Comparar grupo</button>
    </form>
    <div data-grupos-resultado role="status"></div>

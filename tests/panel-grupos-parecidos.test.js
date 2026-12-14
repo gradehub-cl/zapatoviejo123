@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx={esc:s=>String(s),preparacionRamoPanel:al=>al.preparacion,percentilesPanelHTML:()=>'<div>Percentiles</div>',
-  conSignoPanel:n=>(n>0?'+':'')+n,unDecimalPanel:n=>String(n)};
+  conSignoPanel:n=>(n>0?'+':'')+n,unDecimalPanel:n=>String(n),escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1})};
 vm.createContext(ctx);
 const src=fs.readFileSync(__dirname+'/../src/profesor/alumnos-preparacion.js','utf8');
 vm.runInContext(src.slice(src.indexOf('function gruposParecidosFormularioHTML')),ctx);
@@ -14,6 +14,14 @@ const formulario=run('gruposParecidosFormularioHTML')(al,r);
 assert.match(formulario,/Alumnos que partieron igual/);
 assert.match(formulario,/value="n1"/);
 assert.doesNotMatch(formulario,/>I2<|value="n2"/);
+assert.match(formulario,/name="minimo" type="number" min="1" max="7" step="0.1" value="2.5"/,'en 1 a 7, el rango de siempre');
+assert.match(formulario,/name="maximo" type="number" min="1" max="7" step="0.1" value="3.5"/);
+// Un alumno USM elige el rango en 0 a 100; el de partida equivale a 2,5–3,5 de 7.
+ctx.escalaNotas=()=>({min:0,max:100,aprueba:55,paso:1});
+const usm=run('gruposParecidosFormularioHTML')(al,r);
+assert.match(usm,/name="minimo" type="number" min="0" max="100" step="1" value="30"/);
+assert.match(usm,/name="maximo" type="number" min="0" max="100" step="1" value="45"/);
+ctx.escalaNotas=()=>({min:1,max:7,aprueba:4,paso:0.1});
 const datos={disponible:true,propios:{n:6,inicial:3,posterior:5,cambio:2},
   gradehub:{n:5,inicial:3,posterior:4,cambio:1},metodos:['manual']};
 const resultado=run('gruposParecidosResultadoHTML');

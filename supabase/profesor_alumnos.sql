@@ -3,6 +3,8 @@
 -- APLÍCALO a mano en el SQL Editor de Supabase, DESPUÉS de
 -- clases_particulares.sql (tutor_perfiles, tutor_aprobado) y curso_posicion.sql
 -- (curso_notas), y ANTES de mergear el PR que llama a estas funciones.
+-- comparacion_ramo_profesor usa nota_en_escala: aplica panel_escala_notas.sql
+-- justo después de este archivo.
 --
 -- DECISIÓN DE LUCAS (2026-10-08), tras la reunión con Salva Ramos. Cambia la
 -- regla de docs/marketplace-clases.md "un profesor nunca ve notas": ahora un
@@ -486,7 +488,7 @@ begin
       and public.seccion_calza(r, v_seccion)
       and ur.data->>'tipoCuenta' is distinct from 'profesor'
       and jsonb_typeof(n->'valor') = 'number'
-      and (n->>'valor')::numeric between 1 and 7
+      and public.nota_en_escala(v_tenant, (n->>'valor')::numeric)
   ),
   -- Una sola nota por persona y prueba: quien la anotó dos veces no pesa doble.
   por_persona as (
@@ -521,7 +523,7 @@ begin
       and public.seccion_calza(r, v_seccion)
       and ur.data->>'tipoCuenta' is distinct from 'profesor'
       and jsonb_typeof(n->'valor') = 'number'
-      and (n->>'valor')::numeric between 1 and 7
+      and public.nota_en_escala(v_tenant, (n->>'valor')::numeric)
   ),
   por_persona as (
     select public.clave_evaluacion(nombre) as clave, min(nombre) as nombre, user_id,

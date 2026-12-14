@@ -8,8 +8,9 @@ declare pa public.profesor_alumnos;con public.profesor_alumnos;datos jsonb;r jso
 begin
  select * into pa from public.profesor_alumnos where id=p_id;
  if not found or auth.uid() is null or pa.tutor_id<>auth.uid() or not public.panel_alumnos_activo(auth.uid()) then raise exception 'conexión no disponible';end if;
- if p_min is null or p_max is null or p_min<1 or p_max>7 or p_min>p_max then raise exception 'rango inválido';end if;
+ if p_min is null or p_max is null or p_min>p_max then raise exception 'rango inválido';end if;
  select data into datos from public.user_ramos where user_id=pa.alumno_id;t=datos->>'tenant';
+ if not public.nota_en_escala(t,p_min) or not public.nota_en_escala(t,p_max) then raise exception 'rango inválido';end if;
  select value into r from jsonb_array_elements(case when jsonb_typeof(datos->'ramos')='array' then datos->'ramos' else '[]'::jsonb end) where value->>'id'=p_ramo and value->>'id'=any(pa.ramos);
  if r is null then raise exception 'ramo no compartido';end if;
  s=public.clave_curso_comparacion(t,r);
