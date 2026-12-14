@@ -40,7 +40,7 @@ function atencionAdminHTML(profesores,ahora,conProgramas=false,inicios=null){
   const items=[[r.pendientes,pl(r.pendientes,'postulación','postulaciones'),'profesores:pendiente'],
     [r.revision,pl(r.revision,'anuncio por revisar','anuncios por revisar'),'anuncios:revision'],
     [debe,`${pesosClase(debe)} por cobrar`,'anuncios:cobros','adm-pendiente-deuda']].filter(i=>i[0]>0);
-  const programas=conProgramas?'<button type="button" class="adm-pendiente adm-pendiente-quieto" data-admin-ir="usuarios">Reportes de programa anteriores</button>':'';
+  const programas=conProgramas?'<button type="button" class="adm-pendiente adm-pendiente-quieto" data-admin-ir="pautas">Reportes del formulario anterior</button>':'';
   return items.length||programas?`<div class="adm-atencion" aria-label="Pendientes">${items.map(([,texto,ir,clase])=>`<button type="button" class="adm-pendiente${clase?' '+clase:''}" data-admin-ir="${ir}"><i aria-hidden="true"></i>${esc(texto)}</button>`).join('')}${programas}</div>`:'';
 }
 // puntos: [{eje, lectura, valor, tenue}] de lo antiguo a lo nuevo. La columna
@@ -277,7 +277,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
       ${crecimientoAdminHTML(crecimiento,ahora)||'<p class="est-aviso" role="status">No pudimos cargar las cifras de la página por ahora.</p>'}
       <div class="adm-dos" id="admin-crecimiento-extra"></div></div>`)}
     ${panel('pautas',`<div id="admin-pautas-contenido"></div>
-      <section class="admin-hig-profesores" id="admin-reportes-programa" aria-label="Reportes de programa"><h3>Reportes de programa anteriores</h3><p class="profesor-info" role="status">Cargando reportes…</p></section>`)}
+      <section class="admin-hig-profesores" id="admin-reportes-programa" aria-label="Reportes de programa"><h3>Reportes del formulario anterior</h3><p class="profesor-info" role="status">Cargando reportes…</p></section>`)}
     ${panel('comunicar',comunicarAdminHTML(ahora))}
   </div>`;
 }
@@ -341,23 +341,23 @@ let vistaAdmin={...VISTA_ADMIN_INICIAL};
 async function pintarReportesProgramaAdmin(raiz){
   const contenedor=raiz.querySelector('#admin-reportes-programa');
   if(!contenedor)return;
-  const caja=prepararPestanasProgramas(contenedor);
+  const caja=contenedor;
   try{
     const {data,error}=await supabaseClient.rpc('admin_reportes_programa');
     if(!caja.isConnected)return;
     if(error){
-      caja.innerHTML='<h3>Reportes de programa anteriores</h3><p class="profesor-info" role="alert">'+
+      caja.innerHTML='<h3>Reportes del formulario anterior</h3><p class="profesor-info" role="alert">'+
         (sqlClasesDesactualizado(error)?'La bandeja estará disponible cuando se aplique su SQL.':'No pudimos cargar los reportes. Actualiza para intentar de nuevo.')+'</p>';
       return;
     }
     const filas=Array.isArray(data)?data:[];
-    caja.innerHTML=`<h3>Reportes de programa anteriores</h3>`+
+    caja.innerHTML=`<h3>Reportes del formulario anterior</h3>`+
       (filas.length?`<p class="admin-hig-nota">${filas.length} ${filas.length===1?'reporte':'reportes'} del formulario anterior en esta lista</p><div class="admin-hig-lista">${filas.map(f=>`<article class="admin-revision">
         <h4>${esc(f.ramo||'Ramo sin nombre')}</h4>
         <p class="clase-card-meta">${esc(String(f.tenant||'').toUpperCase())}${f.carrera?' · '+esc(f.carrera):''}${f.evaluacion?' · '+esc(f.evaluacion):''} · ${esc(new Date(f.created_at).toLocaleDateString('es-CL'))}</p>
         <p class="admin-revision-descripcion">${esc(f.descripcion||'')}</p>
       </article>`).join('')}</div>`:'<p class="admin-hig-vacio">Todavía no hay diferencias reportadas.</p>');
-  }catch(e){if(caja.isConnected)caja.innerHTML='<h3>Reportes de programa anteriores</h3><p class="profesor-info" role="alert">No pudimos cargar los reportes. Actualiza para intentar de nuevo.</p>';}
+  }catch(e){if(caja.isConnected)caja.innerHTML='<h3>Reportes del formulario anterior</h3><p class="profesor-info" role="alert">No pudimos cargar los reportes. Actualiza para intentar de nuevo.</p>';}
 }
 let versionPanelAdminEditorial=0;
 async function pintarPanelAdmin(raiz){

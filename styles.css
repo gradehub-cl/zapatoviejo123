@@ -5277,7 +5277,31 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .pautas-banco-pesos{list-style:none;margin:12px 0;padding:0}
 .pautas-banco-pesos li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;font-variant-numeric:tabular-nums}
 .pautas-banco-fila :focus-visible,.pautas-banco-filtros :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:600px){.pautas-banco-detalle{grid-template-columns:minmax(0,1fr)}.pautas-banco-filtros label{flex:1 1 140px}.pautas-banco-filtros input{width:100%;box-sizing:border-box}}
+/* Programas por origen (14-12-2026): un grupo con ponderaciones, subgrupos y ficha de estado. */
+.programas-resumen{margin:0 0 16px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.programas-ayuda{margin:4px 0 12px;color:var(--fg2)}
+.programas-grupo{margin:0 0 32px}
+.programas-grupo>h3{margin:0 0 12px;color:var(--fg)}
+.programas-subgrupo{margin:0 0 16px;border-top:1px solid var(--border);padding-top:8px}
+.programas-subgrupo>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;font-weight:600;color:var(--fg)}
+.programas-cuenta{min-width:32px;padding:2px 10px;border-radius:999px;background:var(--bg2);color:var(--fg2);text-align:center;font-variant-numeric:tabular-nums}
+.pautas-banco-fila>summary>span:first-child{min-width:0}
+.programas-linea{display:block;margin-top:2px}
+.programas-chip{flex:none;padding:4px 12px;border-radius:999px;background:var(--bg);color:var(--fg);font-size:.875rem}
+.programas-linea{color:var(--fg2);font-size:.875rem;font-weight:400}
+.pautas-banco-detalle .programas-estado{grid-column:1/-1;padding:12px 16px;background:var(--bg);border-radius:12px}
+.programas-estado p{margin:0 0 8px;color:var(--fg)}
+.programas-profes{list-style:none;margin:8px 0 0;padding:0}
+.programas-profes li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:8px 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+.programas-profes li strong{font-weight:500;color:var(--fg2)}
+.pautas-banco-detalle .programas-pdfs article p{margin:0 0 4px}
+.programas-pdf-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.programas-pdf-acciones button{min-width:44px;min-height:44px;padding:10px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--fg);font:inherit}
+.programas-grupo .programas-pdfs article{margin:12px 0;padding:12px;background:var(--bg2);border-radius:12px}
+.pautas-banco-detalle .programas-notas{grid-column:1/-1}
+.programas-notas>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--fg)}
+.programas-subgrupo>summary:focus-visible,.programas-notas>summary:focus-visible,.programas-pdf-acciones button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.pautas-banco-detalle{grid-template-columns:minmax(0,1fr)}.pautas-banco-filtros label{flex:1 1 140px}.pautas-banco-filtros input,.pautas-banco-filtros select{width:100%;max-width:100%;box-sizing:border-box}.pautas-banco-filtros label{min-width:0}}
 
 /* La evidencia completa de una pauta no debe ensanchar la ficha. */
 [data-pauta-discrepancias]{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}

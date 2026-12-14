@@ -586,38 +586,6 @@ function abrirProgramaPdf(ramoId){
   openModal();void comprobar();
 }
 // La revisión vive dentro de la bandeja existente, sin alterar los reportes de texto.
-function prepararPestanasProgramas(caja){
-  if(typeof caja.insertAdjacentHTML!=='function')return caja; // DOM de pruebas antiguas.
-  caja.innerHTML='<h3>Lo que mandan los estudiantes</h3><div class="programas-pestanas" role="tablist" aria-label="Reportes de programa"><button type="button" role="tab" aria-selected="true" data-programas-tab="textos">Textos</button><button type="button" role="tab" aria-selected="false" data-programas-tab="pdf">PDFs</button></div><div data-programas-textos></div><div data-programas-pdf hidden></div>';
-  caja.querySelectorAll('[data-programas-tab]').forEach(b=>b.addEventListener('click',()=>{
-    const pdf=b.dataset.programasTab==='pdf';caja.querySelector('[data-programas-textos]').hidden=pdf;caja.querySelector('[data-programas-pdf]').hidden=!pdf;
-    caja.querySelectorAll('[data-programas-tab]').forEach(n=>n.setAttribute('aria-selected',String(n===b)));
-    if(pdf)pintarColaProgramas(caja.querySelector('[data-programas-pdf]'));
-  }));return caja.querySelector('[data-programas-textos]');
-}
-async function pintarColaProgramas(caja,tenant=''){
-  caja.innerHTML='<p role="status">Cargando programas…</p>';
-  let resultado;try{resultado=await supabaseClient.rpc('admin_programas_enviados',{p_tenant:tenant||null});}catch{resultado={error:true};}
-  const {data,error}=resultado;if(!caja.isConnected)return;
-  if(error){caja.innerHTML='<p role="alert">No pudimos cargar los PDFs. Revisa que tengas la verificación en dos pasos e intenta más tarde.</p>';return;}
-  caja.innerHTML=`<label>Universidad<select data-programas-tenant><option value="">Todas</option>${Object.entries(TENANTS).map(([k,t])=>`<option value="${k}"${k===tenant?' selected':''}>${esc(t.label||t.name)}</option>`).join('')}</select></label><p>Los PDFs se leen solos y cada persona revisa la lectura en su ficha. Acá solo ves en qué quedó cada uno. Usa «Publicado» si cargaste el programa a mano y «No sirvió» si el archivo no era un programa.</p>${(data||[]).length?(data||[]).map(p=>`<article class="programa-pdf-revision"><h4>${esc(p.ramo)}</h4><p>${esc([TENANTS[p.tenant]?.short,p.sigla,p.carrera,p.periodo,p.seccion?'Sección '+p.seccion:null].filter(Boolean).join(' · '))} · ${p.paginas} páginas${p.con_texto?'':' · Sin texto'}</p><button type="button" class="programa-pdf-boton" data-descargar="${esc(p.id)}">Descargar PDF</button>${controlesLecturaProgramaPdf(p)}<label>Motivo<input type="text" maxlength="240" data-motivo="${esc(p.id)}" placeholder="Resultado de la revisión"></label><div class="programa-pdf-acciones"><button type="button" class="programa-pdf-boton" data-revisar="${esc(p.id)}" data-estado="publicado">Publicado</button><button type="button" class="programa-pdf-boton" data-revisar="${esc(p.id)}" data-estado="descartado">No sirvió</button></div><p role="status" data-estado-programa="${esc(p.id)}"></p></article>`).join(''):'<p>No hay programas pendientes en esta universidad.</p>'}`;
-  caja.querySelector('[data-programas-tenant]').addEventListener('change',e=>pintarColaProgramas(caja,e.target.value));
-  caja.querySelectorAll('[data-descargar]').forEach(b=>b.addEventListener('click',async()=>{
-    const p=data.find(p=>p.id===b.dataset.descargar),aviso=caja.querySelector('[data-estado-programa="'+p.id+'"]');b.disabled=true;
-    let r;try{r=await supabaseClient.storage.from('programas').createSignedUrl(p.ruta,60);}catch{r={error:true};}b.disabled=false;
-    if(r.error||!r.data?.signedUrl){aviso.textContent='No pudimos preparar la descarga. Revisa tu sesión.';return;}
-    if(typeof enAppNativa==='function'&&enAppNativa()){abrirFuera(r.data.signedUrl);return;}
-    const a=document.createElement('a');a.href=r.data.signedUrl;a.rel='noopener noreferrer';a.target='_blank';a.download='programa-'+p.id+'.pdf';a.click();
-  }));
-  prepararLecturasProgramaPdf(caja,data||[]);
-  caja.querySelectorAll('[data-revisar]').forEach(b=>b.addEventListener('click',async()=>{
-    const motivo=caja.querySelector('[data-motivo="'+b.dataset.revisar+'"]').value.trim(),aviso=caja.querySelector('[data-estado-programa="'+b.dataset.revisar+'"]');
-    if(motivo.length<MIN_MOTIVO_PROGRAMA){aviso.textContent='Escribe un motivo breve para la persona que lo mandó.';return;}
-    b.disabled=true;let r;try{r=await supabaseClient.rpc('admin_revisar_programa',{p_id:b.dataset.revisar,p_estado:b.dataset.estado,p_motivo:motivo});}catch{r={error:true};}
-    if(r.error||r.data!==true){aviso.textContent='No pudimos guardar la revisión. Intenta de nuevo.';b.disabled=false;return;}pintarColaProgramas(caja,tenant);
-  }));
-}
-
 // La propuesta vive en el servidor. Aceptarla solo rellena el borrador del editor.
 function htmlSugerenciaProgramaPdf(p){
   const evals=(p.evaluaciones||[]).map(e=>`<li>${esc(e.nombre)} · ${esc(String(e.peso))} % (pág. ${esc(String(e.pagina))})</li>`);
@@ -728,49 +696,6 @@ function abrirSugerenciaProgramaPdf(r,propuesta,vigente,envio=null){
   });
   openModal();
 }
-// Desde el 11-12-2026 la lectura con IA la dispara quien sube el PDF y la
-// revisa en su ficha; un Admin ya no confirma ni extrae (Lucas, 14-12-2026).
-// La cola solo muestra en qué quedó cada lectura, sin publicarla a otros: las
-// ponderaciones que la persona guarda se sugieren por la vía de siempre.
-const ESTADOS_LECTURA_ADMIN={
-  listo:'Leído. La persona lo revisa y lo guarda en su ficha.',
-  procesando:'Leyéndose ahora.',
-  pendiente:'Leyéndose ahora.',
-  publicado:'El ramo ya tiene ponderaciones publicadas.',
-  revision:'No se pudo leer solo (archivo muy grande o la lectura falló). Revísalo a mano si hace falta.',
-};
-function estadoLecturaAdminTexto(p,vista){
-  if(vista?.estado&&ESTADOS_LECTURA_ADMIN[vista.estado])return ESTADOS_LECTURA_ADMIN[vista.estado];
-  if(!p.autoriza_ia)return 'Sin permiso para leerlo con IA. Revísalo a mano si hace falta.';
-  return 'Se leerá cuando la persona abra el ramo en una versión de la app que lo lea sola.';
-}
-function controlesLecturaProgramaPdf(p){
-  return `<p class="programa-pdf-lectura" data-programa-lectura="${esc(p.id)}">Consultando la lectura…</p>
-    <button type="button" class="programa-pdf-boton" data-programa-ver="${esc(p.id)}" hidden>Ver lectura</button>
-    <div data-programa-resultado></div>`;
-}
-function prepararLecturasProgramaPdf(caja,programas){
-  const vistaDe=p=>p.sigla?supabaseClient.rpc('programa_ia_vista',datosProgramaCurso(p)):
-    supabaseClient.rpc('programa_ia_vista_envio',{p_id:p.id});
-  programas.forEach(async p=>{
-    const linea=caja.querySelector(`[data-programa-lectura="${p.id}"]`);
-    if(!linea)return;
-    let vista=null;
-    try{const r=await vistaDe(p);vista=r.error?null:r.data;}catch{}
-    if(!linea.isConnected)return;
-    linea.textContent=estadoLecturaAdminTexto(p,vista);
-    const ver=linea.closest('article')?.querySelector('[data-programa-ver]');
-    if(!ver||!vista?.propuesta)return;
-    ver.hidden=false;
-    ver.addEventListener('click',()=>{
-      const salida=ver.closest('article').querySelector('[data-programa-resultado]');
-      const abierta=!!salida.innerHTML;
-      salida.innerHTML=abierta?'':htmlSugerenciaProgramaPdf(vista.propuesta);
-      ver.textContent=abierta?'Ver lectura':'Ocultar lectura';
-    });
-  });
-}
-
 // Sin PDFs (incluido SQL todavía ausente), conserva la RPC de borrado anterior.
 async function borrarProgramasAntesDeCuenta(){
   const previo=await supabaseClient.rpc('programas_cuenta_tiene_archivos');
