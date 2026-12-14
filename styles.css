@@ -1576,6 +1576,36 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 /* «Ver perfil» del profesor dentro de una clase abierta. */
 .catalogo-clase-perfil:empty{display:none;}
 .catalogo-clase-perfil{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+/* Descuentos por tipo de alumno (2026-12-14): el código se pide con «Ver código». */
+.catalogo-clase-codigos[hidden]{display:none;}
+.catalogo-codigos{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:12px;}
+.catalogo-codigos h4{margin:0 0 6px;font-size:.8125rem;font-weight:700;color:var(--fg);}
+.catalogo-codigos ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;}
+.catalogo-codigos li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:.8125rem;color:var(--fg2);}
+.catalogo-codigos li b{color:var(--primary);font-variant-numeric:tabular-nums;}
+.catalogo-codigos li small{color:var(--fg3);font-size:.75rem;}
+.catalogo-codigo-ver{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--primary);border-radius:10px;background:transparent;color:var(--primary);font:600 .8125rem var(--font-ui);cursor:pointer;}
+.catalogo-codigo-ver:focus-visible,.catalogo-codigo-valor:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.catalogo-codigo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;}
+.catalogo-codigo-valor{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px dashed var(--primary);border-radius:10px;background:var(--primary-light);color:var(--primary);font:inherit;cursor:pointer;}
+.catalogo-codigo-valor b{font-size:.9375rem;letter-spacing:.06em;font-variant-numeric:tabular-nums;}
+.catalogo-codigo-valor small{color:var(--primary);font-size:.6875rem;font-weight:600;}
+/* El profe arma sus dos descuentos dentro del anuncio. */
+.clase-descuentos[hidden]{display:none;}
+.clase-descuentos{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.clase-descuentos h4{margin:0 0 4px;font-size:.9375rem;font-weight:700;color:var(--fg);}
+.clase-descuento-fila{margin:12px 0 0;padding:12px;border:1px solid var(--border);border-radius:12px;min-width:0;}
+.clase-descuento-fila legend{padding:0 4px;font-size:.875rem;font-weight:700;color:var(--fg);}
+.clase-descuento-fila .profesor-info{margin:0 0 8px;}
+.clase-descuento-campos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;}
+.clase-descuento-campos label{display:grid;gap:4px;font-size:.75rem;color:var(--fg3);min-width:0;}
+.clase-descuento-campos input[type]{min-height:44px;width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums;}
+.clase-descuento-pct input[type]{padding-right:28px;}
+.clase-descuento-pct{position:relative;display:block;}
+.clase-descuento-pct i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--fg3);pointer-events:none;}
+.clase-descuento-pedidos{margin:8px 0 0;font-size:.8125rem;color:var(--fg2);}
+.clase-descuento-pedidos b{color:var(--fg);font-variant-numeric:tabular-nums;}
+.clase-descuento-acciones .clase-accion{width:auto;padding:0 16px;}
 .catalogo-clase-perfil .perfil-publico-abrir{min-height:44px;}
 .perfil-publico{display:grid;gap:10px;margin-top:10px;}
 .perfil-publico-cabeza{display:flex;align-items:center;gap:12px;}

@@ -115,7 +115,7 @@ function prepararMetricasClase(a,m){
   // Sin costo en la app: lo que lo muestra (cifras, presupuesto, costo por
   // concepto, resumen) depende de este dato y desaparece con él.
   const compras=campanasSeCompranAqui(),costo=costoCampanaClase(m.campana);
-  return {a,alcance:m.alcance,porCanal:m.porCanal,totales,agregados:m.agregados,campana:m.campana,historial:m.historial,eventos:m.eventos,
+  return {a,alcance:m.alcance,porCanal:m.porCanal,totales,agregados:m.agregados,campana:m.campana,historial:m.historial,eventos:m.eventos,codigos:m.codigos||null,
     error:m.error||a.campanaError,hayCortes:Object.values(totales).some(n=>n>0),costo:compras?costo:null,agotada:!!(costo&&costo.agotada)};
 }
 function detalleMetricasClaseHTML(d,pesos,ahora){
@@ -160,6 +160,7 @@ function tarjetaPanelClase(a,pesos,ahora){
     ${dias!==null?`<div class="clase-vigencia"><span>${dias===0?'Termina hoy':dias===1?'Queda 1 día':`Quedan ${dias} días`}</span>${avance!==null?`<div class="clase-riel"><i style="transform:scaleX(${avance.toFixed(3)})"></i></div>`:''}</div>`
       :`<p class="clase-card-detalle">${esc(empieza?`Empieza el ${empieza}.`:detalle)}</p>`}
     <div class="clase-numeros" data-metricas="${esc(a.id)}"></div>
+    ${compras&&['publicado','programado','pausado','borrador','en_revision'].includes(vig)?`<section class="clase-descuentos" data-descuentos-anuncio="${esc(a.id)}" aria-label="Descuentos del anuncio" hidden></section>`:''}
     ${accion}
   </article>`;
 }

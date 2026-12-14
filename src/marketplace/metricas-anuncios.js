@@ -220,7 +220,7 @@ const ANUNCIO_YA_SE_MOSTRO=new Set(['publicado','pausado','expirado']);
 // aplicar): ahí se usa el total de siempre y todo se cobra como segmentado,
 // que es como se cotizaba antes. Nunca se inventa un reparto.
 async function metricasDeAnuncio(anuncio){
-  const salida={alcance:null,porCanal:null,cortes:[],agregados:null,historial:null,eventos:null,campana:anuncio&&anuncio.campana||null,error:false};
+  const salida={alcance:null,porCanal:null,cortes:[],agregados:null,historial:null,eventos:null,codigos:null,campana:anuncio&&anuncio.campana||null,error:false};
   if(!anuncio||!ANUNCIO_YA_SE_MOSTRO.has(anuncio.estado))return salida;
   // La campaña: personas que vieron, abrieron y contactaron, y días cobrados.
   // Sin el SQL de campañas no hay costo que mostrar, y no se inventa.
@@ -272,6 +272,12 @@ async function metricasDeAnuncio(anuncio){
     const medido=cifras&&!data.anterior&&Number.isFinite(Date.parse(data.desde));
     if(!error&&(anterior||medido))salida.eventos=data;
   }catch(e){} // Nunca usa el agregado heredado como si midiera repeticiones.
+  // Cuántas personas pidieron cada código (anuncio_codigos_tipo.sql). Sin el
+  // SQL o sin descuentos, el embudo termina en los contactos.
+  if(anuncio.descuento_gradehub_pct!=null||anuncio.descuento_vuelve_pct!=null)try{
+    const {data,error}=await supabaseClient.rpc('codigos_pedidos_anuncio',{p_anuncio_id:anuncio.id});
+    if(!error&&Array.isArray(data)){salida.codigos={};data.forEach(f=>{if(Number.isInteger(f.cuentas))salida.codigos[f.tipo]=f.cuentas;});}
+  }catch(e){}
   return salida;
 }
 
@@ -370,7 +376,7 @@ function avanceCampanaAnuncio(a,ahora=Date.now()){
 // Las personas siguen siendo de la campaña. Las veces en total vienen SOLO de
 // resumen_eventos_anuncio: lo medido más una vez por cada persona de antes de
 // la medición. El agregado heredado nunca se usa como sustituto.
-function cifrasClase({alcance,campana,costo,eventos=null},pesos,etiquetaPersonas='personas distintas',conPresupuesto=false){
+function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pesos,etiquetaPersonas='personas distintas',conPresupuesto=false){
   const miles=n=>new Intl.NumberFormat('es-CL').format(n);
   const medido=!!eventos;
   const veces=k=>eventos&&Number.isSafeInteger(eventos[k])&&eventos[k]>=0?eventos[k]:null;
@@ -380,13 +386,16 @@ function cifrasClase({alcance,campana,costo,eventos=null},pesos,etiquetaPersonas
   const etapas=[
     ['Se mostró',campana?campana.vistas:alcance,veces('impresion'),true],
     ['La abrieron',campana?campana.aperturas:null,veces('clic'),false],
-    ['Te contactaron',campana?campana.contactos:null,veces('contacto'),false]];
+    ['Te contactaron',campana?campana.contactos:null,veces('contacto'),false],
+    // El último paso del embudo: quienes pidieron un código en GradeHub.
+    ...(codigos?[['Pidieron el código de primera clase',codigos.primera,null,false,true],['Pidieron el código de alumno que vuelve',codigos.vuelve,null,false,true]]
+      .filter(([t,n])=>Number.isInteger(n)&&(!a||(t.includes('primera')?a.descuento_gradehub_pct:a.descuento_vuelve_pct)!=null)):[])];
   const maxPersonas=Math.max(1,...etapas.map(([,p])=>Number(p)||0));
   const mitad=(v,d)=>`<div><b>${v}</b><small>${d}</small></div>`;
-  const html=etapas.filter(([,p,v,siempre])=>siempre||p!==null&&p!==undefined||v!==null).map(([t,p,v])=>
+  const html=etapas.filter(([,p,v,siempre])=>siempre||p!==null&&p!==undefined||v!==null).map(([t,p,v,,sinVeces])=>
     `<div class="clase-etapa${t==='Te contactaron'?' clase-etapa-contactos':''}"><span>${t}</span><div class="clase-par">${
       [p!==null&&p!==undefined?mitad(miles(p),etiquetaPersonas):campana||!v?mitad('—',etiquetaPersonas):'',
-       medido?mitad(v===null?'—':miles(v),'en total'):''].filter(Boolean).join('<i class="clase-par-sep" aria-hidden="true">/</i>')}</div>${p!==null&&p!==undefined?`<div class="clase-etapa-riel" aria-hidden="true"><i style="transform:scaleX(${(p/maxPersonas).toFixed(4)})"></i></div>`:''}</div>`).join('');
+       medido&&!sinVeces?mitad(v===null?'—':miles(v),'en total'):''].filter(Boolean).join('<i class="clase-par-sep" aria-hidden="true">/</i>')}</div>${p!==null&&p!==undefined?`<div class="clase-etapa-riel" aria-hidden="true"><i style="transform:scaleX(${(p/maxPersonas).toFixed(4)})"></i></div>`:''}</div>`).join('');
   const f=[];
   if(costo&&!costo.sinCosto&&!conPresupuesto)f.push(['Va costando',pesos(costo.total),costo.tope!==null?`de tu tope de ${pesos(costo.tope)}`:'hasta ahora']);
   if(costo&&!costo.sinCosto&&campana&&campana.contactos)f.push(['Por contacto',pesos(Math.round(costo.total/campana.contactos)),'lo que costó cada uno']);

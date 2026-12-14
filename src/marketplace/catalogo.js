@@ -127,8 +127,10 @@ function codigoDescuentoClase(a){
   const c=a&&typeof a.codigo_descuento==='string'?a.codigo_descuento.trim().toUpperCase():'';
   return /^[A-Z0-9][A-Z0-9_-]{2,19}$/.test(c)?c:null;
 }
+// Desde el 2026-12-14 el código no se muestra en la tarjeta: se pide con
+// «Ver código» (codigos-descuento.js) para contar cuántos alumnos trae GradeHub.
 function textoDescuentoClase(p){
-  return p.codigo?`−${p.descuento}% con el código ${p.codigo}`:`−${p.descuento}% por venir de GradeHub`;
+  return `−${p.descuento}% primera clase`;
 }
 // Corto, para la línea bajo el título: "4 clases · $11.250 c/u" o "$11.250".
 // En un pack se lee el precio por clase y no el total (#664): en la primera
@@ -197,6 +199,7 @@ function tarjetaCatalogoClase(a,{sigla,abierta=false}={}){
         ${abierta?'':`<button type="button" class="catalogo-clase-ver" data-abrir="${esc(a.id)}" data-sigla="${esc(siglaMetrica)}" aria-expanded="false">${esMaterialClase(a)?'Ver material':'Ver clase'}</button>`}
         <div class="catalogo-clase-mas"${abierta?'':' hidden'}>
         ${detallesClase(a).length?`<dl class="catalogo-clase-detalles">${detallesClase(a).map(d=>`<div><dt>${esc(d.etiqueta)}</dt><dd>${esc(d.valor)}</dd></div>`).join('')}</dl>`:''}
+        <div class="catalogo-clase-codigos" data-codigos-clase="${esc(a.id)}" hidden></div>
         ${contacto?`<a class="catalogo-clase-contacto" href="${esc(contacto)}" ${a.contacto_tipo==='email'?'':'target="_blank" rel="noopener noreferrer"'} data-contactar="${esc(a.id)}" data-sigla="${esc(siglaMetrica)}">${esc(textoContactoClase(a.contacto_tipo,a))}</a>`
           :'<p class="catalogo-clase-sin-contacto">El contacto de esta clase necesita revisión.</p>'}
         <div class="catalogo-clase-perfil" data-perfil="${esc(a.id)}"></div>
@@ -467,7 +470,10 @@ function activarTarjetasClases(raiz){
     registrarInteraccionMedida(boton.dataset.abrir,'apertura',boton.dataset.sigla);
     const contacto=mas.querySelector('.catalogo-clase-contacto');if(contacto)contacto.focus();
     const perfil=mas.querySelector('[data-perfil]');if(perfil)mostrarPerfilEnClase(perfil);
+    const codigos=mas.querySelector('[data-codigos-clase]');if(codigos&&typeof pintarDescuentosClase==='function')pintarDescuentosClase(codigos);
   }));
+  // La clase que ya viene abierta (recomendación de Inicio) muestra sus descuentos al tiro.
+  if(typeof pintarDescuentosClase==='function')raiz.querySelectorAll('.catalogo-clase-mas:not([hidden]) [data-codigos-clase]').forEach(pintarDescuentosClase);
   raiz.querySelectorAll('.catalogo-clase-mas:not([hidden]) [data-perfil]').forEach(mostrarPerfilEnClase);
   raiz.querySelectorAll('[data-logo]').forEach(async caja=>{
     const url=await urlFlyerClase(caja.dataset.logo);
