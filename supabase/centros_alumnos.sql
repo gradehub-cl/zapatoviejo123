@@ -185,6 +185,15 @@ begin
   if not found or i.usada_at is not null or i.expira_at < now() then
     raise exception 'la invitación no existe o ya venció';
   end if;
+  -- Revisión 14-12: el tope de 15 se miraba solo al crear el link, y varios
+  -- links creados con 14 personas lo pasaban. Un centro suspendido tampoco suma.
+  if not exists (select 1 from public.centros where id = i.centro_id and estado = 'aprobado') then
+    raise exception 'la invitación no existe o ya venció';
+  end if;
+  if not exists (select 1 from public.centro_miembros where centro_id = i.centro_id and user_id = auth.uid())
+     and (select count(*) from public.centro_miembros where centro_id = i.centro_id) >= 15 then
+    raise exception 'la directiva tiene el máximo de 15 personas';
+  end if;
   insert into public.centro_miembros (centro_id, user_id, rol) values (i.centro_id, auth.uid(), 'directiva')
   on conflict (centro_id, user_id) do nothing;
   update public.centro_invitaciones set usada_por = auth.uid(), usada_at = now() where codigo = i.codigo;
@@ -204,6 +213,11 @@ begin
     raise exception 'solo la presidencia saca a alguien';
   end if;
   delete from public.centro_miembros where centro_id = p_centro and user_id = p_user and rol <> 'presidencia';
+  -- Revisión 14-12: un traspaso pendiente hacia quien sale ya no vale. Antes,
+  -- la persona sacada todavía podía aceptarlo y quedarse con la presidencia.
+  update public.centro_traspasos set estado = 'cancelado', resuelto_at = now()
+   where centro_id = p_centro and a_user = p_user and estado = 'pendiente'
+     and not exists (select 1 from public.centro_miembros where centro_id = p_centro and user_id = p_user);
 end; $$;
 revoke all on function public.centro_quitar_miembro(uuid, uuid) from public, anon;
 grant execute on function public.centro_quitar_miembro(uuid, uuid) to authenticated;
