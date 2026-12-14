@@ -327,6 +327,12 @@ function ramosDeFotoGenerico(lecturas){
   porLectura.slice(1).forEach(o=>o.clases.forEach(c=>{
     if(todas.some(t=>(c.codigo&&t.codigo===c.codigo)||(c.nombre&&t.nombre&&parecidosNombreHorario(t.nombre,c.nombre))))todas.push(c);
   }));
+  return juntarClasesGenerico(todas);
+}
+// Clases sueltas ({nombre, codigo, seccion, tipo, sala, dias, inicio, fin,
+// lectura}) juntas por ramo, con el horario en bloques. Lo usan la foto, el
+// PDF y el calendario.
+function juntarClasesGenerico(todas){
   const ramos=[];
   todas.forEach(c=>{
     let r=c.codigo?ramos.find(x=>x.codigo===c.codigo):null;
@@ -403,4 +409,134 @@ function acentosNombreHorario(nombre){
     if(!v)return w;
     return mayus?v.charAt(0).toUpperCase()+v.slice(1):v.charAt(0).toLowerCase()+v.slice(1);
   }).join(' ');
+}
+
+// ─── PDF ────────────────────────────────────────────────────────────────────
+// Muchos portales dejan bajar o imprimir el horario como PDF. Si el PDF trae
+// texto, se lee directo, sin OCR: cada letra es la que escribió el portal.
+// pdf.js entrega trozos de texto con su posición desde abajo a la izquierda,
+// en puntos; aquí pasan a palabras con caja desde arriba a la izquierda, como
+// las del lector de fotos, para que la grilla y la lista se lean igual. Un
+// trozo con espacios se parte en palabras repartiendo su ancho por letra.
+// Las páginas van una debajo de otra: una lista larga sigue en la siguiente.
+const ESCALA_PDF_HORARIO=3,MIN_PALABRAS_PDF_HORARIO=6;
+function palabrasDePaginasPdf(paginas){
+  const palabras=[];let desplazamiento=0;
+  for(const pag of paginas||[]){
+    const alto=Number(pag&&pag.alto)||842;
+    for(const it of (pag&&pag.items)||[]){
+      const s=String(it&&it.str||'');
+      if(!s.trim()||!Array.isArray(it.transform))continue;
+      const [a,b,,d,x,y]=it.transform.map(Number);
+      // Texto girado (un sello, una marca de agua) no es parte del horario.
+      if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(b||0)>Math.abs(a||0))continue;
+      const altoLetra=Math.abs(Number(it.height))||Math.abs(d)||Math.abs(a)||10;
+      const ancho=Math.abs(Number(it.width))||altoLetra*0.5*s.length;
+      const porLetra=ancho/Math.max(1,s.length);
+      const y0=desplazamiento+(alto-y-altoLetra)*ESCALA_PDF_HORARIO,y1=desplazamiento+(alto-y)*ESCALA_PDF_HORARIO;
+      for(const m of s.matchAll(/\S+/g)){
+        const x0=(x+m.index*porLetra)*ESCALA_PDF_HORARIO;
+        palabras.push({texto:m[0],x0,y0,x1:x0+m[0].length*porLetra*ESCALA_PDF_HORARIO,y1});
+      }
+    }
+    desplazamiento+=(alto+40)*ESCALA_PDF_HORARIO;
+  }
+  return palabras;
+}
+// Una lectura como la de una foto. Pocas palabras: el PDF es una imagen
+// escaneada y hay que leerlo con OCR (null).
+function lecturaDePdfHorario(paginas){
+  const palabras=palabrasDePaginasPdf(paginas);
+  if(palabras.length<MIN_PALABRAS_PDF_HORARIO)return null;
+  const texto=frasesGenerico(palabrasGenerico({palabras})).sort((a,b)=>a.cy-b.cy||a.x0-b.x0).map(f=>f.texto).join('\n');
+  return {texto,palabras};
+}
+
+// ─── CALENDARIO (.ics) ──────────────────────────────────────────────────────
+// Un calendario exportado (Google Calendar, Outlook, el portal) trae cada clase
+// como un evento que se repite cada semana: con RRULE semanal, o repetido
+// fecha a fecha. Un evento que pasa una sola vez es una prueba o un trámite, y
+// no es horario. Se lee el título (nombre, a veces código, sección y tipo),
+// el lugar (la sala) y la hora en Chile. Nada sale del teléfono.
+const DIAS_ICS={MO:'L',TU:'M',WE:'W',TH:'J',FR:'V',SA:'S',SU:'D'};
+const DIA_JS_HORARIO=['D','L','M','W','J','V','S'];
+function textoIcs(v){return String(v||'').replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').replace(/\s+/g,' ').trim();}
+// Partes de fecha y hora en la zona dada, de un instante (ms).
+function partesEnZona(ms,zona){
+  try{
+    const f=new Intl.DateTimeFormat('en-CA',{timeZone:zona,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const o={};f.formatToParts(new Date(ms)).forEach(p=>{o[p.type]=p.value;});
+    return {y:+o.year,mo:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute};
+  }catch(e){return null;}
+}
+// «20260309T083000» con su zona (o Z) → fecha y hora en Chile. Una zona que
+// no es la de Chile se convierte; sin zona, la hora es la escrita.
+function fechaIcs(valor,params){
+  const m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(String(valor||'').trim());
+  if(!m)return null;
+  const [,y,mo,d,h,mi,,z]=m;
+  if(h==null)return {diaCompleto:true,y:+y,mo:+mo,d:+d};
+  const tz=(/TZID=([^;:]+)/.exec(params||'')||[])[1];
+  let p={y:+y,mo:+mo,d:+d,h:+h,mi:+mi};
+  if(z||(tz&&tz!==ZONA_HORARIO&&!/santiago/i.test(tz))){
+    let ms=Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi);
+    // Hora escrita en otra zona: se busca el instante cuya hora allá es esa.
+    if(!z&&tz){const allá=partesEnZona(ms,tz);if(!allá)return null;ms-=Date.UTC(allá.y,allá.mo-1,allá.d,allá.h,allá.mi)-ms;}
+    p=partesEnZona(ms,ZONA_HORARIO);
+    if(!p)return null;
+  }
+  const dia=DIA_JS_HORARIO[new Date(Date.UTC(p.y,p.mo-1,p.d)).getUTCDay()];
+  return {...p,dia,hora:String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'),fecha:Date.UTC(p.y,p.mo-1,p.d)};
+}
+function eventosIcs(texto){
+  const lineas=String(texto||'').replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n');
+  const eventos=[];let ev=null;
+  for(const l of lineas){
+    if(/^BEGIN:VEVENT/i.test(l)){ev={};continue;}
+    if(/^END:VEVENT/i.test(l)){if(ev)eventos.push(ev);ev=null;continue;}
+    if(!ev)continue;
+    const i=l.indexOf(':');if(i<0)continue;
+    const izq=l.slice(0,i),valor=l.slice(i+1),[nombre,...params]=izq.split(';');
+    ev[nombre.toUpperCase()]={valor,params:params.join(';')};
+  }
+  return eventos;
+}
+// Devuelve los ramos como ramosDeFotoGenerico. `hoy` (ms) deja fuera lo que
+// terminó hace tiempo o empieza muy lejos: un calendario personal trae años.
+function ramosDeCalendarioIcs(texto,hoy=Date.now()){
+  const DIA=864e5,desde=hoy-120*DIA,hasta=hoy+150*DIA;
+  const clases=[],sueltos=new Map();
+  for(const ev of eventosIcs(texto)){
+    if(/CANCELLED/i.test(ev.STATUS&&ev.STATUS.valor||''))continue;
+    const ini=ev.DTSTART&&fechaIcs(ev.DTSTART.valor,ev.DTSTART.params);
+    const fin=ev.DTEND&&fechaIcs(ev.DTEND.valor,ev.DTEND.params);
+    if(!ini||ini.diaCompleto||!fin||fin.diaCompleto)continue;
+    // Una clase dura entre 20 minutos y 6 horas, y termina el mismo día.
+    const minutos=(fin.fecha-ini.fecha)/6e4+(fin.h*60+fin.mi)-(ini.h*60+ini.mi);
+    if(minutos<20||minutos>360||fin.fecha!==ini.fecha)continue;
+    const titulo=textoIcs(ev.SUMMARY&&ev.SUMMARY.valor);
+    if(!titulo)continue;
+    const partes=partesDeTextoHorario(titulo);
+    if(!partes.nombre&&!partes.codigo)continue;
+    const lugar=textoIcs(ev.LOCATION&&ev.LOCATION.valor).split(/[,;]/)[0].trim().slice(0,40);
+    const clase={nombre:partes.nombre||partes.codigo,codigo:partes.codigo,seccion:partes.seccion,tipo:partes.tipo,
+      sala:partes.sala||lugar.replace(/^sala\s*:?\s*/i,''),inicio:ini.hora,fin:fin.hora,lectura:0};
+    const rrule=ev.RRULE&&ev.RRULE.valor||'';
+    if(rrule){
+      const r={};rrule.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)r[k.toUpperCase()]=v||'';});
+      if(r.FREQ!=='WEEKLY'||(r.INTERVAL&&r.INTERVAL!=='1'))continue;
+      const hastaRegla=r.UNTIL?fechaIcs(r.UNTIL.replace(/Z$/,'').length>8?r.UNTIL:r.UNTIL+'T235959'):null;
+      if(ini.fecha>hasta||(hastaRegla&&hastaRegla.fecha<desde))continue;
+      const dias=(r.BYDAY?r.BYDAY.split(','):[]).map(x=>DIAS_ICS[x.replace(/^[+-]?\d+/,'').toUpperCase()]).filter(Boolean);
+      clases.push({...clase,dias:dias.length?[...new Set(dias)]:[ini.dia]});
+      continue;
+    }
+    // Sin regla: cuenta si el mismo evento se repite en semanas distintas.
+    if(ini.fecha<desde||ini.fecha>hasta)continue;
+    const k=[claveNombreHorario(titulo),ini.dia,ini.hora,fin.hora].join('|');
+    if(!sueltos.has(k))sueltos.set(k,{clase:{...clase,dias:[ini.dia]},fechas:new Set()});
+    sueltos.get(k).fechas.add(ini.fecha);
+  }
+  sueltos.forEach(s=>{if(s.fechas.size>=2)clases.push(s.clase);});
+  return juntarClasesGenerico(clases);
 }

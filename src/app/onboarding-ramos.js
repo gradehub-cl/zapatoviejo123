@@ -168,8 +168,8 @@ function obFotoHorarioHTML(){
   if(!obOfreceFotoHorario())return '';
   const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
   return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" onclick="obSubirFotoHorario()">
-      <strong>Sube una foto de tu horario</strong>
-      <span>Un pantallazo de ${esc(fuente.donde)} basta: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. La imagen no sale de tu teléfono.</span>
+      <strong>Sube tu horario</strong>
+      <span>Un pantallazo de ${esc(fuente.donde)}, su PDF o tu calendario: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. Nada sale de tu teléfono.</span>
     </button>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
 }
