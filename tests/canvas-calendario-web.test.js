@@ -191,6 +191,28 @@ const ICS=(eventos)=>['BEGIN:VCALENDAR','VERSION:2.0',...eventos.flatMap(([t,ini
   await run('actualizarDesdeCanvasIcs()');
   chk('actualizar un calendario vacío mantiene el aviso',/no tiene fechas próximas/.test(estadoVisible.textContent));
 
+  console.log('\n=== Un feed real: cientos de eventos pasados y alguno roto ===');
+  // Canvas trae todos los cursos y semestres. Lo próximo va al final del
+  // archivo: un corte por cantidad antes de quitar lo pasado lo perdería.
+  run(`S.tenant='uc';S.ramos=[{id:'calc',nombre:'Cálculo II',sigla:'MAT1620',gates:[],categorias:[
+      {id:'i2',nombre:'Interrogación 2',peso:50,notas:[]},{id:'i3',nombre:'Interrogación 3',peso:50,notas:[]}]}];icsImportDraft=null`);
+  const pasados=Array.from({length:296},(_,i)=>['Tarea '+i+' [ING1001-1]',';VALUE=DATE:2020'+String(1+i%12).padStart(2,'0')+'15']);
+  const feed=ICS([...pasados,['',';VALUE=DATE:20991020'],['x'.repeat(200)+' [MAT1620-2]',';VALUE=DATE:20991021'],
+    ['Interrogación 2 [MAT1620-2]',':20991016T025900Z'],['Interrogación 3 [MAT1620-2]',';VALUE=DATE:20991120']])
+    .replace('BEGIN:VEVENT\r\nSUMMARY:Tarea 0 [ING1001-1]\r\nDTSTART;VALUE=DATE:20200115','BEGIN:VEVENT\r\nSUMMARY:Sin fecha [MAT1620-2]');
+  chk('el feed sintético trae 300 eventos',(feed.match(/BEGIN:VEVENT/g)||[]).length===300);
+  ctx.fetch=async()=>new Response(feed);
+  chk('Canvas abre la revisión con las fechas válidas',(await run(`importarDesdeCanvasIcs(${JSON.stringify(URL_OK)})`))===true);
+  const draftCanvas=run('icsImportDraft')||[];
+  chk('la I2 y la I3 llegan, con la fecha de Chile',draftCanvas.some(p=>p.target==='calc|i2|'&&p.fecha==='2099-10-15')&&draftCanvas.some(p=>p.target==='calc|i3|'&&p.fecha==='2099-11-20'));
+  chk('lo pasado y los eventos rotos quedan fuera',draftCanvas.length===2);
+  ctx.__feed=feed;
+  const rechaza=c=>{try{run(c);return false;}catch(e){return true;}};
+  chk('el mismo archivo subido a mano se sigue rechazando',rechaza('parseIcsCalendario(__feed)')&&rechaza('prepararImportacionIcs(__feed)'));
+  const roto=t=>ICS([['Interrogación 2 [MAT1620-2]',';VALUE=DATE:20991016'],[t,';VALUE=DATE:20991017']]);
+  chk('a mano, un título vacío o de más de 180 caracteres bota el archivo',rechaza(`parseIcsCalendario(${JSON.stringify(roto(''))})`)&&rechaza(`parseIcsCalendario(${JSON.stringify(roto('x'.repeat(181)))})`));
+  chk('con tolerante, esos mismos se saltan y queda el bueno',run(`parseIcsCalendario(${JSON.stringify(roto(''))},{tolerante:true})`).length===1);
+
   console.log('\n=== En el iPhone: la FEN con calendario, la UC con su token ===');
   let pidioA=null;ctx.fetch=async u=>{pidioA=u;return new Response(ICS([]));};
   await run('actualizarDesdeCanvasIcs()');
