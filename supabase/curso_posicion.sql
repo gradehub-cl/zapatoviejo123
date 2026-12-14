@@ -65,6 +65,22 @@ alter table public.user_ramos
   add column if not exists dato_tipo_cuenta text
   generated always as (data->>'tipoCuenta') stored;
 
+-- Contra el «oráculo» (revisión de seguridad 2026-12-14). Quien puede mover su
+-- propio promedio a voluntad y preguntar su posición después de cada cambio
+-- hace una búsqueda binaria sobre las notas ajenas: con 3 cuentas falsas más
+-- la suya, en un ramo donde el único otro es un compañero, le despeja la nota
+-- exacta. Dos frenos, sin cambiar lo que ve un estudiante normal:
+--   1. El promedio guardado cambia a lo más 6 veces cada 24 horas por ramo
+--      (`cambios`, `cambios_desde`). La app solo lo manda cuando cambió una
+--      nota, así que una persona real casi nunca llega al tope; si llega, la
+--      fila queda con el valor anterior hasta que se abra la ventana.
+--   2. En curso_posicion, el mínimo de cinco y el porcentaje cuentan solo
+--      cuentas con 14 días o más (y correo confirmado). Una cuenta recién
+--      creada ve su posición, pero no cuenta para la de los demás.
+alter table public.curso_notas
+  add column if not exists cambios smallint not null default 0,
+  add column if not exists cambios_desde timestamptz;
+
 -- Nadie lee esta tabla desde el cliente. Las dos funciones de abajo son la
 -- única puerta, y ninguna devuelve una nota que no sea la de quien pregunta.
 revoke all on public.curso_notas from anon, authenticated;
@@ -114,10 +130,26 @@ begin
     return;   -- fuera de escala: se ignora en vez de ensuciar el agregado
   end if;
 
-  insert into public.curso_notas (user_id, tenant, ramo_sigla, promedio, updated_at, estado)
-  values (uid, v_tenant, v_sigla, round(p_promedio, 2), now(), v_estado)
+  insert into public.curso_notas (user_id, tenant, ramo_sigla, promedio, updated_at, estado, cambios, cambios_desde)
+  values (uid, v_tenant, v_sigla, round(p_promedio, 2), now(), v_estado, 1, now())
   on conflict (user_id, tenant, ramo_sigla)
-    do update set promedio = excluded.promedio, updated_at = now(),
+    do update set
+      -- Tope de 6 cambios de promedio por 24 horas (ver arriba). Un envío con
+      -- el mismo número no gasta cambios; pasado el tope se conserva el anterior.
+      promedio = case
+        when excluded.promedio = curso_notas.promedio then curso_notas.promedio
+        when curso_notas.cambios_desde is null or curso_notas.cambios_desde <= now() - interval '24 hours'
+          or curso_notas.cambios < 6 then excluded.promedio
+        else curso_notas.promedio end,
+      cambios = case
+        when excluded.promedio = curso_notas.promedio then curso_notas.cambios
+        when curso_notas.cambios_desde is null or curso_notas.cambios_desde <= now() - interval '24 hours' then 1
+        else least(curso_notas.cambios + 1, 6) end,
+      cambios_desde = case
+        when excluded.promedio = curso_notas.promedio then curso_notas.cambios_desde
+        when curso_notas.cambios_desde is null or curso_notas.cambios_desde <= now() - interval '24 hours' then now()
+        else curso_notas.cambios_desde end,
+      updated_at = now(),
       estado = coalesce(excluded.estado, curso_notas.estado),
       estado_at = case
         when excluded.estado in ('aprobado', 'reprobado') and curso_notas.estado = 'abierto' then now()
@@ -182,13 +214,19 @@ begin
   -- (2026-11-26). Si un compañero es profesor se lee de `dato_tipo_cuenta`, sin
   -- abrir su JSON (2026-12-11).
   -- `<=` incluye a quien pregunta: por eso se le resta uno.
-  select count(*), count(*) filter (where promedio <= mi) - 1
+  -- Solo compañeros con cuenta de 14 días o más y correo confirmado (freno 2
+  -- contra el oráculo, ver arriba). Quien pregunta se suma aparte.
+  select count(*) + 1, count(*) filter (where cn.promedio <= mi)
     into n, debajo_o_igual
-    from public.curso_notas
-    where tenant = v_tenant and ramo_sigla = v_sigla
-      and updated_at > now() - interval '30 days'
+    from public.curso_notas cn
+    join auth.users au on au.id = cn.user_id
+    where cn.tenant = v_tenant and cn.ramo_sigla = v_sigla
+      and cn.user_id <> uid
+      and cn.updated_at > now() - interval '30 days'
+      and au.created_at <= now() - interval '14 days'
+      and au.email_confirmed_at is not null
       and not exists (select 1 from public.user_ramos ur
-                      where ur.user_id = curso_notas.user_id and ur.dato_tipo_cuenta = 'profesor');
+                      where ur.user_id = cn.user_id and ur.dato_tipo_cuenta = 'profesor');
 
   -- Cinco contándose a sí mismo: cuatro compañeros no alcanzan para que el
   -- agregado sea anónimo.

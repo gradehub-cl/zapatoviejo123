@@ -25,7 +25,7 @@ try{
   await db.exec('create table public.user_ramos(user_id uuid primary key, data jsonb not null)');
   await db.exec(leer('supabase/curso_posicion.sql'));
   await db.exec(leer('supabase/universidad_posicion.sql'));
-  for(let i=1;i<=7;i++)await db.query('insert into auth.users(id) values($1)',[u(i)]);
+  for(let i=1;i<=7;i++)await db.query("insert into auth.users(id,created_at) values($1,now()-interval '30 days')",[u(i)]);
 
   console.log('\n=== curso_posicion ===');
   // Cinco al día en MAT1610, más uno congelado hace 90 días con un 7,0 que
@@ -77,6 +77,38 @@ try{
   await soy(u(1));
   check('su fila antigua tampoco cuenta a sus compañeros',(await posicion('MAT1610'))===null);
   check('ni cuenta en Wrapped',(await universidad())===null);
+
+  console.log('\n=== Contra el oráculo (revisión de seguridad 2026-12-14) ===');
+  // Quien mueve su promedio y pregunta después de cada cambio despeja notas
+  // ajenas. Las cuentas nuevas o sin correo confirmado no completan el piso.
+  const n=i=>`00000000-0000-0000-0000-0000000001${String(i).padStart(2,'0')}`;
+  for(let i=1;i<=4;i++)await db.query('insert into auth.users(id) values($1)',[n(i)]);
+  await db.query("insert into auth.users(id,created_at,email_confirmed_at) values($1,now()-interval '30 days',null)",[n(5)]);
+  await db.query("insert into auth.users(id,created_at) values($1,now()-interval '30 days')",[n(6)]);
+  for(let i=1;i<=5;i++)await db.query(`insert into curso_notas(user_id,tenant,ramo_sigla,promedio) values($1,'uc','QIM1001',4.0)`,[n(i)]);
+  await db.query(`insert into curso_notas(user_id,tenant,ramo_sigla,promedio) values($1,'uc','QIM1001',5.5)`,[n(6)]);
+  await soy(n(1));
+  check('cuatro cuentas nuevas más una sin correo confirmado no completan el piso de cinco',(await posicion('QIM1001'))===null);
+  await db.query("update auth.users set created_at=now()-interval '30 days', email_confirmed_at=now() where id=any($1)",[[n(2),n(3),n(4),n(5)]]);
+  p=await posicion('QIM1001');
+  check('con 14 días y correo confirmado sí cuentan',p&&p.total===6);
+  await db.query("update auth.users set created_at=now() where id=$1",[n(1)]);
+  check('una cuenta nueva igual ve su propia posición',(await posicion('QIM1001'))!==null);
+
+  const mio=async()=>Number((await q(`select promedio from curso_notas where user_id=$1 and ramo_sigla='QIM1001'`,[n(1)]))[0].promedio);
+  for(const v of [4.1,4.2,4.3,4.4,4.5])await db.query(`select curso_nota_set('uc','QIM1001',$1)`,[v]);
+  check('hasta 6 cambios en 24 horas se guardan',await mio()===4.5);
+  await db.query(`select curso_nota_set('uc','QIM1001',4.5)`);
+  check('mandar el mismo número no gasta un cambio',await mio()===4.5);
+  await db.query(`select curso_nota_set('uc','QIM1001',4.6)`);
+  check('el sexto cambio se guarda',await mio()===4.6);
+  await db.query(`select curso_nota_set('uc','QIM1001',6.9)`);
+  check('el séptimo en 24 horas se ignora',await mio()===4.6);
+  await db.query(`update curso_notas set cambios_desde=now()-interval '25 hours' where user_id=$1 and ramo_sigla='QIM1001'`,[n(1)]);
+  await db.query(`select curso_nota_set('uc','QIM1001',6.9)`);
+  check('pasadas 24 horas vuelve a cambiar',await mio()===6.9);
+  await db.query(`select curso_nota_set('uc','QIM1001',null)`);
+  check('borrar el ramo siempre funciona',(await q(`select 1 from curso_notas where user_id=$1 and ramo_sigla='QIM1001'`,[n(1)])).length===0);
 
   console.log(`\nPASS: ${pruebas}   FAIL: 0`);
 }catch(e){console.error('  FAIL',e.message);process.exit(1);}
