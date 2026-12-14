@@ -147,7 +147,7 @@ const ICONO_PROGRAMA_PDF='<svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2
 function tarjetaProgramaPdf(p){
   if(p?.estado==='publicado')return ['Programa publicado',p.motivo||'Ya está disponible para este ramo.'];
   if(p?.estado==='descartado')return ['No pudimos usar tu programa',p.motivo?'Motivo: '+p.motivo:'Lo revisamos y no nos sirvió para armar las ponderaciones.'];
-  if(p?.estado==='pendiente')return ['Programa en revisión','Recibimos tu programa y lo estamos revisando.'];
+  if(p?.estado==='pendiente')return ['Leyendo tu programa','Recibimos tu programa y lo estamos leyendo.'];
   return ['¿Tienes el programa del curso?','Súbelo en PDF o sácale fotos y te proponemos las ponderaciones para que las revises.'];
 }
 function ponerTarjetaProgramaPdf(caja,titulo,texto){
@@ -282,7 +282,7 @@ function mostrarRecepcionProgramaPdf(duplicado,conIA=true){
       <h2 class="modal-title" tabindex="-1">${duplicado?'Ya recibimos este programa':'Programa recibido'}</h2>
       <p class="modal-desc">${duplicado?'En la ficha del ramo puedes consultar el estado o ver las ponderaciones disponibles.':
         conIA?'Lo estamos leyendo para proponerte las ponderaciones. Verás el avance en la ficha del ramo.':
-        'El equipo lo va a revisar. Verás el avance en la ficha del ramo.'}</p>
+        'Verás el avance en la ficha del ramo.'}</p>
     </div>
     <div class="modal-btns"><button type="button" class="btn-confirm" data-programa-volver>Volver al ramo</button></div>
   </div>`;
@@ -330,7 +330,7 @@ function abrirProgramaPdf(ramoId){
           <span class="toggle-label">Permitir que Anthropic lea este PDF</span>
           <span class="toggle"><input type="checkbox" name="autorizarIA" role="switch" aria-describedby="programa-pdf-aviso"/></span>
         </label>
-        <p id="programa-pdf-aviso">Anthropic (Claude) recibe el archivo completo para extraer las ponderaciones. Puedes dejarlo apagado y enviarlo a revisión del equipo.</p>
+        <p id="programa-pdf-aviso">Para proponerte las ponderaciones, Anthropic (Claude) lee el archivo completo. Nadie del equipo lo revisa. Si prefieres no compartirlo, puedes armar las ponderaciones a mano.</p>
       </div>
       <div class="modal-btns"><button type="button" class="btn-cancel" data-programa-cancelar>Cerrar</button><button type="submit" class="btn-confirm" hidden disabled>Subir programa</button></div>
     </div>
@@ -348,6 +348,11 @@ function abrirProgramaPdf(ramoId){
     autorizarIA.checked=false;
     privacidad.hidden=true;
   };
+  // Sin lectura no hay a quién mandarlo: el equipo no revisa PDFs (Lucas,
+  // 14-12-2026). Subir exige el permiso; sin él se arma a mano.
+  autorizarIA.addEventListener('change',()=>{
+    if(!form.dataset.enviando&&archivo&&meta&&!enviar.hidden)enviar.disabled=!autorizarIA.checked;
+  });
   const nombreArchivo=form.querySelector('[data-programa-archivo]'),detalleArchivo=form.querySelector('[data-programa-archivo-detalle]');
   const cambiar=form.querySelector('.programa-pdf-cambiar'),opcionesCanvas=form.querySelector('[data-programa-opciones-canvas]');
   const sello=form.querySelector('.programa-pdf-sello'),tiraFotos=form.querySelector('[data-programa-fotos]');
@@ -465,10 +470,10 @@ function abrirProgramaPdf(ramoId){
         error.textContent=avisoFotos||(fallidas?(fallidas===1?'Una foto no se pudo abrir y quedó fuera.':fallidas+' fotos no se pudieron abrir y quedaron fuera.'):'');
       }else{
         mostrarArchivo(elegido.name,desdeCanvas?'Canvas · '+paginas:paginas,'pdf');
-        mostrarPaso('aviso',meta.con_texto?'':'Es un escaneo. La revisión puede tardar un poco más.');
+        mostrarPaso('aviso',meta.con_texto?'':'Es un escaneo. La lectura puede tardar un poco más.');
       }
       privacidad.hidden=false;
-      enviar.hidden=false;enviar.disabled=false;enviar.textContent='Subir programa';
+      enviar.hidden=false;enviar.disabled=!autorizarIA.checked;enviar.textContent='Subir programa';
     }catch(e){
       if(lecturaVigente()){
         input.value='';fotos=[];pintarFotos([]);mostrarArchivo();mostrarPaso('aviso');
@@ -550,7 +555,7 @@ function abrirProgramaPdf(ramoId){
     fotos=[];void agregarFotos(elegidos);
   });
   form.addEventListener('submit',async e=>{
-    e.preventDefault();if(enviar.disabled||!archivo||!meta||!vigente())return;
+    e.preventDefault();if(enviar.disabled||!archivo||!meta||!autorizarIA.checked||!vigente())return;
     const datos={...datosFormulario(),autorizaIA:autorizarIA.checked};
     ++intentoCanvas;
     form.querySelectorAll('input,select').forEach(n=>n.disabled=true);
@@ -641,7 +646,7 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
       const {data,error}=await pedirVista();
       if(error||!vigente())return;
       // Envío propio sin lectura: se pide una vez (sin autorización, el
-      // servidor responde sin leer y queda para el equipo).
+      // servidor responde sin leer y la persona lo arma a mano).
       if(!data?.estado&&programa?.estado==='pendiente'&&programa.id&&!lecturasProgramaPedidas.has(programa.id)){
         mostrar({estado:'procesando'});
         consultando=false;
@@ -671,17 +676,26 @@ function cargarVistaProgramaPdf(caja,r,programa,vigente,actualizar){
     // Una extracción sin propuesta puede seguir en revisión tras el descarte.
     // La ficha conserva el resultado y el motivo de la revisión manual.
     if(['publicado','descartado'].includes(programa?.estado))return;
-    if(fase==='procesando')ponerTarjetaProgramaPdf(caja,'Leyendo tu programa','Extrayendo las ponderaciones. Puede tardar unos minutos.');
-    else ponerTarjetaProgramaPdf(caja,'Programa en revisión',fase==='revision'?'Una persona del equipo lo está revisando.':'Recibimos tu PDF y lo estamos revisando.');
-    const vistaActual=fase||'pendiente';
+    // Nadie del equipo revisa PDFs (Lucas, 14-12-2026): si la lectura no
+    // resultó, la persona arma las ponderaciones con el programa a la vista.
+    const manual=fase==='revision'||(!fase&&!!programa?.id&&lecturasProgramaPedidas.has(programa.id));
+    const leyendo=fase==='procesando'||(!fase&&!manual);
+    if(leyendo)ponerTarjetaProgramaPdf(caja,'Leyendo tu programa','Extrayendo las ponderaciones. Puede tardar unos minutos.');
+    else if(fase==='pendiente')ponerTarjetaProgramaPdf(caja,'Otra persona ya subió este programa','Cuando guarde sus ponderaciones te aparecerán como sugerencia. También puedes armarlas tú.');
+    else ponerTarjetaProgramaPdf(caja,'No pudimos leerlo solo','Arma las ponderaciones con el programa a la vista. Son un par de minutos.');
+    const vistaActual=manual?'manual':leyendo?'leyendo':fase;
     if(vista.dataset.fasePrograma===vistaActual)return;
     vista.dataset.fasePrograma=vistaActual;
     // Mientras se lee, el giro ocupa el lugar del ícono: así el estado y su
     // título quedan juntos y el botón conserva todo el ancho.
     const icono=caja.querySelector('.programa-pdf-icono');
-    if(icono)icono.innerHTML=fase==='procesando'?indicadorProgramaPdf(true):ICONO_PROGRAMA_PDF;
-    vista.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>';
-    const botonActualizar=vista.querySelector('button');
+    if(icono)icono.innerHTML=leyendo?indicadorProgramaPdf(true):ICONO_PROGRAMA_PDF;
+    if(manual||fase==='pendiente'){
+      vista.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-principal">Armar ponderaciones</button>';
+      vista.querySelector('button').addEventListener('click',()=>{if(vigente())openPautaManualModal();});
+      vista.insertAdjacentHTML('beforeend','<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>');
+    }else vista.innerHTML='<button type="button" class="programa-pdf-boton programa-pdf-actualizar">Actualizar estado</button>';
+    const botonActualizar=vista.querySelector('.programa-pdf-actualizar');
     botonActualizar.addEventListener('click',async()=>{
       botonActualizar.disabled=true;
       try{await actualizar();}finally{botonActualizar.disabled=false;}
