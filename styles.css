@@ -5941,6 +5941,8 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .est-falta{font-size:13px;color:var(--fg3);text-align:right;line-height:1.25;}
 .est-flecha{color:var(--fg3);font-size:17px;text-align:right;}
 .est .est-mas,.est-nadie button{display:block;margin:12px auto 10px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--est-tile);font-size:14px;}
+/* Sin esto el display:block le ganaba a `hidden` y «Mostrar 50 más» salía con 3 alumnos. */
+.est .est-mas[hidden]{display:none;}
 .est-nadie{padding:40px 24px;text-align:center;color:var(--fg3);}
 .est-pie{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;color:var(--fg3);font-size:13px;padding:16px 8px 0;}
 /* «Por completar» baja hasta la lista: que la barra de arriba no la tape. */
