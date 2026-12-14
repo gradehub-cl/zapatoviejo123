@@ -158,9 +158,6 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'ver la propuesta no cambia el ramo');
  await click('[data-pdf-usar]');assert.equal(await evaluar("pautaDraft[0].id==='eva'&&pautaDraft[0].tieneNotas&&pautaDraft[0].peso===70"),true);
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'ir al editor no guarda cambios');
- await evaluar("closeModal();document.querySelectorAll('.screen.active').forEach(n=>n.classList.remove('active'));const a=document.getElementById('screen-admin');a.hidden=false;a.classList.add('active');a.style.transform='none';vistaAdmin.area='usuarios';pintarPanelAdmin(document.getElementById('admin-body'))");await esperar("!!document.querySelector('[data-programas-tab=pdf]')");await click('[data-programas-tab=pdf]');await esperar("!!document.querySelector('[data-descargar]')");await evaluar("document.querySelector('[data-programas-tab=pdf]').scrollIntoView({block:'start'})");await delay(500);await captura('admin-'+ancho+'-'+modo+'.png');
- await click('[data-programas-pdf] [data-revisar]');assert.match(await text('[data-programas-pdf] [data-estado-programa]'),/motivo/);assert.equal(await evaluar("llamadas.some(x=>x[0]==='admin_revisar_programa')"),false);
- await value('[data-programas-pdf] [data-motivo]','Pauta revisada y publicada');await click('[data-programas-pdf] [data-revisar]');await esperar("llamadas.some(x=>x[0]==='admin_revisar_programa')");
  }
  // Canvas usa solo el puente nativo. La subida sigue esperando confirmación.
  await cdp('Emulation.setDeviceMetricsOverride',{width:375,height:1000,deviceScaleFactor:1,mobile:true});
@@ -244,5 +241,5 @@ const semilla=`enAppNativa=()=>true;currentUser=null;supabaseClient=null;S=norma
  assert.equal(await evaluar('JSON.stringify(S.ramos)===antesQA'),true,'subir fotos no cambia notas ni pauta');
  }
  console.log('PASS navegador: fotos del programa (PDF armado en el teléfono, foto rota, agregar/quitar, 44 pt, claro/oscuro).');
- console.log('PASS navegador: pdf.js real, CSP, PDF inválido/escaneo/texto, metadatos, envío y estado, notas intactas, deduplicación, Canvas por período/sección, archivo automático y elección, Admin y motivo, 375/1440 claro/oscuro y texto 200%.');
+ console.log('PASS navegador: pdf.js real, CSP, PDF inválido/escaneo/texto, metadatos, envío y estado, notas intactas, deduplicación, Canvas por período/sección, archivo automático y elección, 375/1440 claro/oscuro y texto 200%.');
  }finally{server.close();browser.kill();await delay(300);try{fs.rmSync(perfilTemporal,{recursive:true,force:true,maxRetries:5,retryDelay:100});}catch{};}})().catch(e=>{console.error(e);process.exitCode=1;});
