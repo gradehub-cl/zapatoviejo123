@@ -5,7 +5,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const nodo=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return []},focus(){},remove(){},value:'',innerHTML:'',textContent:'',dataset:{}});
 const ctx={console,setTimeout,clearTimeout,Intl,URL,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},document:{getElementById:nodo,createElement:nodo,addEventListener(){},documentElement:nodo(),body:nodo(),querySelector:()=>null,querySelectorAll:()=>[]},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://example.invalid',pathname:'/',hash:''}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js','marketplace.js','profesor.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 run(`var supabaseClient=null,currentUser=null;
   S=normalize({tenant:'uc',tipoCuenta:'profesor',ramos:[],historial:[]});
@@ -32,7 +32,4 @@ test('dónde poner el esfuerzo: por ramo, de más a menos alumnos que necesitan 
   assert.match(html,/Dónde poner tu esfuerzo/);assert.match(html,/2 de 3 alumnos/);
   assert.doesNotMatch(html,/Necesitan atención|Por apoyar|Reforzar/,'un solo nombre: Necesitan apoyo');
 });
-test('la ficha parte con la nota privada',()=>{
-  const src=fs.readFileSync(__dirname+'/../src/profesor/alumno-editorial.js','utf8');
-  assert.match(src,/<div class="est fap"><div data-nota-privada><\/div><div class="fap-herramientas">/);
-});
+// En ios el panel no tiene notas privadas todavía (solo main, #1717).

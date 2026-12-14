@@ -20,7 +20,7 @@ assert.doesNotMatch(sql,/sb_secret_/);
 // Cliente.
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const ctx={console,esc,URL,Intl};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(raiz,'marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(raiz,'profesor.js'),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(path.join(raiz,'marketplace.js'),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 ctx.__d={primera_pct:15,primera_con_codigo:true,vuelve_pct:10,vuelve_con_codigo:false};
 const filas=run('filasDescuentosClase(__d)');
