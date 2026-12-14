@@ -194,6 +194,9 @@ function escribirNotaPropuesta(cat,propuesta,ramo){
     cat.notas.push(destino);
   }
   asignarValorNota(destino,propuesta.valor);
+  // De qué tarea de Canvas salió (canvas-notas.js): así se reconoce al
+  // reimportar aunque la nota se llame distinto.
+  if(typeof propuesta.canvasId==='string'&&propuesta.canvasId)destino.canvasId=propuesta.canvasId;
   return true;
 }
 // `valores` permite aplicar lo editado en vez de lo propuesto: es el mismo
