@@ -29,6 +29,19 @@ try{
     history.replaceState(history.state,'',url.pathname+url.search+url.hash);
   }
 }catch(e){}
+// gradehub.cl/?bienvenida=CODIGO (QR de bienvenida del centro): deja la
+// universidad y, si el centro tiene una sola carrera, la carrera elegidas en
+// el onboarding. La persona igual las confirma.
+const CLAVE_BIENVENIDA_CENTRO='gradehub_bienvenida_centro';
+try{
+  const p=new URLSearchParams(location.search);
+  if(p.has('bienvenida')){
+    const codigo=String(p.get('bienvenida')||'').trim().toUpperCase();
+    if(/^[A-Z0-9]{8}$/.test(codigo))ponerClaveLocal(CLAVE_BIENVENIDA_CENTRO,codigo);
+    const url=new URL(location.href);url.searchParams.delete('bienvenida');
+    history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }
+}catch(e){}
 function alternarEntradaCentro(){
   ponerClaveLocal(CLAVE_ENTRADA_CENTRO,entradaCentro()?'':'postular');
   if(typeof pintarSubtituloAuth==='function')pintarSubtituloAuth();
@@ -141,7 +154,7 @@ async function renderCentro(){
   if(!c){caja.innerHTML='';return;}
   const estado={pendiente:'<span class="centro-pill centro-pill-gris">En revisión</span>',aprobado:'<span class="centro-pill">✓ Centro verificado</span>',suspendido:'<span class="centro-pill centro-pill-gris">Suspendido</span>',rechazado:'<span class="centro-pill centro-pill-gris">No aprobado</span>'}[c.estado]||'';
   const presidencia=c.rol==='presidencia';
-  const proximas=[['Ayudantías del CA','En el ramo, antes de la evaluación'],['QR de bienvenida','Para que los novatos entren con todo listo']];
+  const proximas=[['Verificado por el CA','Sello en los programas que revisaron'],['Encuestas','Pregúntale algo a tu carrera, en anónimo']];
   const dir=centroDirectiva[c.id];
   const filasDir=Array.isArray(dir)?dir.map(m=>`<li class="centro-miembro"><span class="perfil-avatar centro-avatar-mini" aria-hidden="true">${esc((m.username||'m')[0].toUpperCase())}</span>
       <span class="centro-miembro-t"><b>${m.es_yo?'Tú':m.username?'@'+esc(m.username):'Miembro sin @'}</b><span>${m.rol==='presidencia'?'Presidencia':'Directiva'}</span></span>
@@ -154,7 +167,9 @@ async function renderCentro(){
     ${c.estado==='pendiente'?`<div class="centro-hero"><span class="centro-hero-k">POSTULACIÓN ENVIADA</span><h3>Estamos revisando tu centro</h3><p>Lo confirmamos con el Instagram o el correo del centro, uno a uno. Cuando quede aprobado, podrás invitar a tu directiva.</p></div>`:''}
     ${c.estado==='aprobado'?`<div class="centro-hero"><span class="centro-hero-k">TU CENTRO YA ESTÁ EN GRADEHUB</span><h3>Suma a tu directiva</h3><p>Cada miembro entra con su propia cuenta, sin claves compartidas. Cuando cambie la directiva, traspasa el mando y nada se pierde.</p></div>`:''}
     ${c.estado==='aprobado'?htmlAvisosCentro(c):''}
+    ${c.estado==='aprobado'?htmlAyudantiasCentro(c):''}
     ${c.estado==='aprobado'?htmlEstadisticasCentro(c):''}
+    ${c.estado==='aprobado'?htmlBienvenidaCentro(c):''}
     <h3 class="centro-seccion">Lo que viene</h3>
     <ul class="centro-lista">${proximas.map(([t,d])=>`<li class="centro-item"><span class="centro-miembro-t"><b>${t}</b><span>${d}</span></span><span class="centro-pill centro-pill-gris">Pronto</span></li>`).join('')}</ul>
     ${c.estado==='aprobado'?`<h3 class="centro-seccion">Directiva</h3>
@@ -164,6 +179,7 @@ async function renderCentro(){
   if(c.estado==='aprobado'&&!Array.isArray(dir))cargarDirectivaCentro(c.id);
   if(c.estado==='aprobado'&&!Array.isArray(centroAvisos[c.id]))cargarAvisosCentro(c.id);
   if(c.estado==='aprobado')pedirEstadisticasCentro(c);
+  if(c.estado==='aprobado'&&!Array.isArray(centroAyudantias[c.id]))cargarAyudantiasCentro(c.id);
 }
 async function cargarDirectivaCentro(id){
   try{
@@ -390,6 +406,153 @@ function htmlEstadisticasCentro(c){
     <p class="centro-ayuda centro-nota">Ves cuántos, nunca quiénes. Se actualiza cada 6 horas.</p>`;
 }
 
+// ── Ayudantías del CA (fase 4) ──
+// Le aparece en Inicio a quien tiene ese ramo (lo decide su celular). «Me
+// apunto» es un contador sin nombre; el dispositivo recuerda si fue.
+let centroAyudantias={};
+async function cargarAyudantiasCentro(id){
+  try{
+    const {data,error}=await supabaseClient.rpc('centro_mis_ayudantias',{p_centro:id});
+    centroAyudantias[id]=error||!Array.isArray(data)?[]:data;
+  }catch(e){centroAyudantias[id]=[];}
+  if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
+}
+function cuandoAyudantia(iso){
+  const d=new Date(iso);if(isNaN(d))return '';
+  return fechaCortaCentro(d.toISOString())+', '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function htmlAyudantiasCentro(c){
+  const lista=centroAyudantias[c.id];
+  const ahora=Date.now();
+  const filas=Array.isArray(lista)?lista.map(a=>{
+    const viene=!a.retirado&&new Date(a.inicio).getTime()>ahora;
+    const meta=[cuandoAyudantia(a.inicio),a.lugar,`${a.interesados} ${a.interesados===1?'se apuntó':'se apuntaron'}`,a.retirado?'Retirada':viene?'':'Ya pasó'].filter(Boolean).join(' · ');
+    return `<li class="centro-item"><span class="centro-miembro-t"><b>${esc(a.ramo)} <span class="centro-sigla">${esc(a.sigla)}</span></b><span class="num">${esc(meta)}</span></span>${viene?`<button type="button" class="centro-quitar" data-accion="retirarAyudantiaCentro" data-args='${esc(JSON.stringify([a.id]))}' aria-label="Retirar la ayudantía de ${esc(a.ramo)}">Retirar</button>`:''}</li>`;
+  }).join(''):'<li class="centro-item"><span class="centro-miembro-t"><span>Cargando…</span></span></li>';
+  return `<h3 class="centro-seccion">Ayudantías del CA</h3>
+    <p class="centro-ayuda">Les aparece en Inicio a quienes tienen ese ramo, con la fecha y la sala.</p>
+    <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirAyudantiaCentro"${Array.isArray(lista)?'':' disabled'}>Publicar ayudantía</button>
+    ${Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
+}
+function abrirAyudantiaCentro(sigla,ramo){
+  const c=centroActivo();if(!c)return;
+  const carreras=c.carreras||[];
+  const manana=new Date(Date.now()+86400000);
+  const fecha=`${manana.getFullYear()}-${String(manana.getMonth()+1).padStart(2,'0')}-${String(manana.getDate()).padStart(2,'0')}`;
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML=`
+    <div class="modal-title">Publicar ayudantía</div>
+    <div class="centro-fila-campos">
+      <label class="centro-campo">Sigla<input type="text" id="centro-ay-sigla" class="modal-input" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="MAT1620" value="${esc(sigla||'')}"></label>
+      <label class="centro-campo centro-campo-ancho">Ramo<input type="text" id="centro-ay-ramo" class="modal-input" maxlength="80" autocomplete="off" placeholder="Cálculo II" value="${esc(ramo||'')}"></label>
+    </div>
+    <div class="centro-fila-campos centro-fila-dos">
+      <label class="centro-campo">Día<input type="date" id="centro-ay-dia" class="modal-input" value="${fecha}"></label>
+      <label class="centro-campo">Hora<input type="time" id="centro-ay-hora" class="modal-input" value="18:30"></label>
+    </div>
+    <label class="centro-campo">Dónde<input type="text" id="centro-ay-lugar" class="modal-input" maxlength="80" autocomplete="off" placeholder="Sala B-21 o Zoom"></label>
+    <label class="centro-campo">Detalle (opcional)<textarea id="centro-ay-detalle" class="modal-input centro-textarea" maxlength="300" rows="3" placeholder="Qué materia van a repasar"></textarea></label>
+    <label class="centro-campo">Link (opcional)<input type="url" id="centro-ay-link" class="modal-input" maxlength="200" autocomplete="off" placeholder="https://…"></label>
+    ${carreras.length>1?`<label class="centro-campo">Para<select id="centro-ay-carrera" class="modal-input"><option value="">Todas sus carreras</option>${carreras.map(k=>`<option value="${esc(k)}">${esc(nombreCarreraCentro(k))}</option>`).join('')}</select></label>`:''}
+    <p class="centro-error" id="centro-error" role="alert"></p>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button type="button" class="btn-confirm" id="centro-ay-enviar" data-accion="enviarAyudantiaCentro">Publicar</button></div>`;
+  openModal();
+}
+async function enviarAyudantiaCentro(){
+  const c=centroActivo();if(!c)return;
+  const v=id=>(document.getElementById(id)?.value||'').trim();
+  const error=document.getElementById('centro-error'),boton=document.getElementById('centro-ay-enviar');
+  const decir=t=>{if(error)error.textContent=t;};
+  const sigla=v('centro-ay-sigla').toUpperCase().replace(/\s+/g,''),ramo=v('centro-ay-ramo'),lugar=v('centro-ay-lugar'),link=v('centro-ay-link');
+  if(!/^[A-Z0-9]{2,12}$/.test(sigla))return decir('Escribe la sigla del ramo, como MAT1620.');
+  if(ramo.length<2)return decir('Escribe el nombre del ramo.');
+  if(lugar.length<2)return decir('Cuenta dónde es.');
+  if(link&&!/^https:\/\/[^\s/@]+\.[^\s@]+$/.test(link))return decir('El link tiene que partir con https://');
+  const inicio=new Date(`${v('centro-ay-dia')}T${v('centro-ay-hora')||'00:00'}`);
+  if(isNaN(inicio)||inicio.getTime()<Date.now())return decir('Elige un día y una hora que todavía no pasen.');
+  if(inicio.getTime()>Date.now()+45*86400000)return decir('Publica ayudantías de los próximos 45 días.');
+  if(boton){boton.disabled=true;boton.textContent='Publicando…';}
+  let e=null;
+  try{
+    const r=await supabaseClient.rpc('centro_publicar_ayudantia',{p_centro:c.id,p_sigla:sigla,p_ramo:ramo,p_inicio:inicio.toISOString(),
+      p_lugar:lugar,p_detalle:v('centro-ay-detalle')||null,p_link:link||null,p_carrera:v('centro-ay-carrera')||null});
+    e=r.error;
+  }catch(x){e=x;}
+  if(e){if(boton){boton.disabled=false;boton.textContent='Publicar';}return decir(/7 ayudant/.test(e.message||'')?'Ya publicaron 7 ayudantías esta semana.':'No pudimos publicarla. Intenta de nuevo.');}
+  closeModal();
+  if(typeof showToast==='function')showToast('Ayudantía publicada');
+  delete centroAyudantias[c.id];cargarAyudantiasCentro(c.id);
+}
+async function retirarAyudantiaCentro(id){
+  const c=centroActivo();if(!c)return;
+  try{await supabaseClient.rpc('centro_retirar_ayudantia',{p_ayudantia:id});}catch(e){}
+  delete centroAyudantias[c.id];cargarAyudantiasCentro(c.id);
+}
+
+// ── QR de bienvenida (fase 4) ──
+let centroBienvenida={};
+function linkBienvenidaCentro(codigo){return 'https://gradehub.cl/?bienvenida='+encodeURIComponent(codigo);}
+function htmlBienvenidaCentro(c){
+  const b=centroBienvenida[c.id];
+  return `<h3 class="centro-seccion">QR de bienvenida</h3>
+    <p class="centro-ayuda">Para la semana de novatos: quien lo escanea entra con tu universidad${(c.carreras||[]).length===1?' y tu carrera':''} ya elegidas.</p>
+    <button type="button" class="centro-accion centro-accion-borde" data-accion="mostrarQRBienvenidaCentro">Mostrar el QR</button>
+    ${b&&typeof b.bienvenidas==='number'?`<p class="centro-ayuda centro-nota num">${b.bienvenidas} ${b.bienvenidas===1?'cuenta nueva entró':'cuentas nuevas entraron'} con tu QR.</p>`:''}`;
+}
+async function mostrarQRBienvenidaCentro(){
+  const c=centroActivo();if(!c)return;
+  let datos=null;
+  try{const {data,error}=await supabaseClient.rpc('centro_codigo_bienvenida',{p_centro:c.id});if(!error&&data&&data.codigo)datos=data;}catch(e){}
+  if(!datos){if(typeof showToast==='function')showToast('No pudimos crear el QR. Intenta de nuevo.',true);return;}
+  centroBienvenida[c.id]=datos;renderCentro();
+  if(typeof cargarGeneradorQR!=='function'||!await cargarGeneradorQR()){if(typeof showToast==='function')showToast('No pudimos crear el QR. Revisa tu conexión e intenta de nuevo.',true);return;}
+  const link=linkBienvenidaCentro(datos.codigo);
+  const dialogo=document.createElement('dialog');
+  dialogo.className='inv-qr-dialogo';
+  dialogo.setAttribute('aria-labelledby','centro-qr-titulo');
+  dialogo.innerHTML=`<div class="inv-qr">
+    <h2 id="centro-qr-titulo">Escanea para entrar a GradeHub</h2>
+    ${svgQR(link).replace('Código QR de tu link','Código QR de bienvenida')}
+    <p>Te invita ${esc(c.nombre)}. Cada novato entra con su propia cuenta.</p>
+    <code>${esc(link.replace(/^https:\/\//,''))}</code>
+    <button type="button" class="inv-principal" data-centro-qr-cerrar>Listo</button>
+  </div>`;
+  document.body.appendChild(dialogo);
+  const cerrar=()=>{try{dialogo.close();}catch(e){}dialogo.remove();};
+  dialogo.querySelector('[data-centro-qr-cerrar]').addEventListener('click',cerrar);
+  dialogo.addEventListener('close',()=>dialogo.remove());
+  dialogo.addEventListener('click',e=>{if(e.target===dialogo)cerrar();});
+  if(typeof dialogo.showModal==='function')dialogo.showModal();else dialogo.setAttribute('open','');
+}
+// Onboarding: si llegó por un QR, deja la universidad (y la carrera única)
+// elegidas solo si la persona todavía no eligió nada. Nunca toca S.
+async function aplicarBienvenidaCentro(){
+  const codigo=leerClaveLocal(CLAVE_BIENVENIDA_CENTRO);
+  if(!codigo||!sesionCentro())return;
+  let fila=null;
+  try{const {data,error}=await supabaseClient.rpc('centro_bienvenida',{p_codigo:codigo});if(!error&&Array.isArray(data))fila=data[0]||null;}catch(e){}
+  if(!fila){ponerClaveLocal(CLAVE_BIENVENIDA_CENTRO,'');return;}
+  if(typeof obStep==='undefined'||obStep>2||selectedTenant)return;
+  try{
+    selectedTenant=fila.tenant;
+    if(Array.isArray(fila.carreras)&&fila.carreras.length===1){
+      const c=(typeof carrerasDeclarables==='function'?carrerasDeclarables(fila.tenant,null):[]).find(x=>x.malla===fila.carreras[0]);
+      if(c){selectedCarrera=c.malla;selectedCarreraNombre=c.n;}
+    }
+    if(typeof applyTheme==='function')applyTheme();
+    if(typeof renderTenantPick==='function')renderTenantPick();
+    if(typeof initCarreraGrid==='function')initCarreraGrid();
+    if(typeof checkOb==='function')checkOb();
+    if(typeof showToast==='function')showToast(`Te invita ${fila.centro}`);
+  }catch(e){}
+}
+function contarBienvenidaCentro(){
+  const codigo=leerClaveLocal(CLAVE_BIENVENIDA_CENTRO);
+  if(!codigo)return;
+  ponerClaveLocal(CLAVE_BIENVENIDA_CENTRO,'');
+  try{supabaseClient.rpc('centro_bienvenida_contar',{p_codigo:codigo}).then(()=>{},()=>{});}catch(e){}
+}
+
 // ── Avisos a tu carrera (fase 2) ──
 // Hasta 2 cada 7 días. Llegan al Inicio de quien estudia esa carrera; el
 // celular decide si le corresponde. «Alcance»: cuántos, nunca quiénes.
@@ -496,13 +659,34 @@ function avisosCentroParaMi(lista){
     return !cerrados.includes(a.id)&&!silenciados.includes(a.centro_id);
   }).slice(0,2);
 }
+let ayudantiasCentroInicio=[];
 async function pedirAvisosCentroInicio(){
   if(avisosCentroPedidos||!sesionCentro()||!S.tenant)return;
   avisosCentroPedidos=true;
-  try{
-    const {data,error}=await supabaseClient.rpc('avisos_centros',{p_tenant:S.tenant});
-    avisosCentroInicio=error?[]:(data||[]);
-  }catch(e){avisosCentroInicio=[];}
+  const pedir=async(nombre)=>{
+    try{const {data,error}=await supabaseClient.rpc(nombre,{p_tenant:S.tenant});return error||!Array.isArray(data)?[]:data;}
+    catch(e){return [];}
+  };
+  const [avisos,ayudantias]=await Promise.all([pedir('avisos_centros'),pedir('ayudantias_centros')]);
+  avisosCentroInicio=avisos;ayudantiasCentroInicio=ayudantias;
+  renderAvisosCentroInicio();
+}
+// Solo las de ramos que la persona tiene este semestre, de su carrera.
+const CLAVE_AYUDANTIAS_VOY='gradehub_centro_ayudantias_voy';
+function ayudantiasCentroParaMi(lista){
+  if(!Array.isArray(lista)||!S.carrera||S.tipoCuenta==='profesor')return [];
+  const mias=new Set((S.ramos||[]).map(r=>{try{return String((typeof siglaDeRamo==='function'?siglaDeRamo(r):r.sigla)||'').toUpperCase();}catch(e){return '';}}).filter(Boolean));
+  const cerrados=listaLocalCentro(CLAVE_AVISOS_CENTRO_CERRADOS),silenciados=listaLocalCentro(CLAVE_CENTROS_SILENCIADOS);
+  return lista.filter(a=>{
+    const carreras=a.carrera?[a.carrera]:(a.carreras||[]);
+    return carreras.includes(S.carrera)&&mias.has(String(a.sigla).toUpperCase())&&!cerrados.includes(a.id)&&!silenciados.includes(a.centro_id);
+  }).slice(0,2);
+}
+function apuntarseAyudantiaCentro(id){
+  const voy=listaLocalCentro(CLAVE_AYUDANTIAS_VOY);
+  const ya=voy.includes(id);
+  try{localStorage.setItem(CLAVE_AYUDANTIAS_VOY,JSON.stringify(ya?voy.filter(x=>x!==id):[...voy,id].slice(-100)));}catch(e){}
+  try{supabaseClient.rpc('centro_ayudantia_interes',{p_ayudantia:id,p_voy:!ya}).then(()=>{},()=>{});}catch(e){}
   renderAvisosCentroInicio();
 }
 function renderAvisosCentroInicio(){
@@ -510,9 +694,17 @@ function renderAvisosCentroInicio(){
   if(!caja)return;
   if(avisosCentroInicio===null){caja.hidden=true;pedirAvisosCentroInicio();return;}
   const avisos=avisosCentroParaMi(avisosCentroInicio);
-  if(!avisos.length){caja.hidden=true;caja.innerHTML='';return;}
+  const ayudantias=ayudantiasCentroParaMi(ayudantiasCentroInicio);
+  if(!avisos.length&&!ayudantias.length){caja.hidden=true;caja.innerHTML='';return;}
   caja.hidden=false;
-  caja.innerHTML=avisos.map(a=>`<article class="home-centro-aviso" aria-label="Aviso de ${esc(a.centro)}">
+  const voy=listaLocalCentro(CLAVE_AYUDANTIAS_VOY);
+  caja.innerHTML=ayudantias.map(a=>`<article class="home-centro-aviso" aria-label="Ayudantía de ${esc(a.centro)}">
+      <div class="home-centro-de"><span class="centro-mono centro-mono-mini" aria-hidden="true">${esc(monogramaCentro(a.centro))}</span><b>${esc(a.centro)}</b>
+        <button type="button" class="home-centro-cerrar" data-accion="cerrarAvisoCentro" data-args='${esc(JSON.stringify([a.id]))}' aria-label="Cerrar ayudantía">${typeof ICONO_AGENTE_CERRAR!=='undefined'?ICONO_AGENTE_CERRAR:'×'}</button></div>
+      <h3>Ayudantía de ${esc(a.ramo)}</h3>
+      <p class="num">${esc(cuandoAyudantia(a.inicio))} · ${esc(a.lugar)}${a.detalle?`<br>${esc(a.detalle)}`:''}</p>
+      <div class="home-centro-acciones"><button type="button" class="home-centro-voy" aria-pressed="${voy.includes(a.id)}" data-accion="apuntarseAyudantiaCentro" data-args='${esc(JSON.stringify([a.id]))}'>${voy.includes(a.id)?'✓ Voy':'Me apunto'}</button>${a.link?`<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Abrir link</a>`:''}</div>
+    </article>`).join('')+avisos.map(a=>`<article class="home-centro-aviso" aria-label="Aviso de ${esc(a.centro)}">
       <div class="home-centro-de"><span class="centro-mono centro-mono-mini" aria-hidden="true">${esc(monogramaCentro(a.centro))}</span><b>${esc(a.centro)}</b>
         <button type="button" class="home-centro-cerrar" data-accion="cerrarAvisoCentro" data-args='${esc(JSON.stringify([a.id]))}' aria-label="Cerrar aviso">${typeof ICONO_AGENTE_CERRAR!=='undefined'?ICONO_AGENTE_CERRAR:'×'}</button></div>
       <h3>${esc(a.titulo)}</h3>

@@ -622,4 +622,154 @@ end; $$;
 revoke all on function public.centro_ramos_criticos(uuid, text) from public, anon;
 grant execute on function public.centro_ramos_criticos(uuid, text) to authenticated;
 
+-- ── Fase 4: ayudantías del CA y QR de bienvenida ──
+
+-- Ayudantías: el centro la publica para un ramo; le aparece en Inicio solo a
+-- quien tiene ese ramo. Como los avisos, el servidor entrega por universidad y
+-- el celular decide con sus propios ramos. «Me apunto» es un contador sin nombre.
+create table if not exists public.centro_ayudantias (
+  id          uuid primary key default gen_random_uuid(),
+  centro_id   uuid not null references public.centros(id) on delete cascade,
+  autor_id    uuid references auth.users(id) on delete set null,
+  sigla       text not null check (sigla ~ '^[A-Z0-9]{2,12}$'),
+  ramo        text not null check (char_length(ramo) between 2 and 80),
+  carrera     text,
+  inicio      timestamptz not null,
+  lugar       text not null check (char_length(lugar) between 2 and 80),
+  detalle     text check (detalle is null or char_length(detalle) <= 300),
+  link        text check (link is null or link ~ '^https://[^\s/@]+\.[^\s@]+$'),
+  interesados integer not null default 0,
+  retirado_at timestamptz,
+  created_at  timestamptz not null default now()
+);
+create index if not exists centro_ayudantias_centro on public.centro_ayudantias (centro_id, inicio desc);
+alter table public.centro_ayudantias enable row level security;
+revoke all on public.centro_ayudantias from public, anon, authenticated;
+
+create or replace function public.centro_publicar_ayudantia(p_centro uuid, p_sigla text, p_ramo text,
+  p_inicio timestamptz, p_lugar text, p_detalle text, p_link text, p_carrera text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare c public.centros%rowtype; recientes integer; nuevo uuid;
+begin
+  select * into c from public.centros where id = p_centro;
+  if c.id is null or c.estado <> 'aprobado' then raise exception 'el centro no está aprobado'; end if;
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  if p_carrera is not null and not (p_carrera = any (c.carreras)) then raise exception 'esa carrera no es del centro'; end if;
+  if p_inicio < now() or p_inicio > now() + interval '45 days' then raise exception 'la fecha tiene que ser en los próximos 45 días'; end if;
+  -- Más que los avisos, pero con techo: una ayudantía por día en promedio.
+  select count(*) into recientes from public.centro_ayudantias where centro_id = p_centro and created_at > now() - interval '7 days';
+  if recientes >= 7 then raise exception 'ya publicaron 7 ayudantías esta semana'; end if;
+  insert into public.centro_ayudantias (centro_id, autor_id, sigla, ramo, carrera, inicio, lugar, detalle, link)
+  values (p_centro, auth.uid(), upper(trim(p_sigla)), trim(p_ramo), p_carrera, p_inicio, trim(p_lugar),
+          nullif(trim(coalesce(p_detalle, '')), ''), nullif(trim(coalesce(p_link, '')), ''))
+  returning id into nuevo;
+  return nuevo;
+end; $$;
+revoke all on function public.centro_publicar_ayudantia(uuid, text, text, timestamptz, text, text, text, text) from public, anon;
+grant execute on function public.centro_publicar_ayudantia(uuid, text, text, timestamptz, text, text, text, text) to authenticated;
+
+create or replace function public.centro_retirar_ayudantia(p_ayudantia uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_centro uuid;
+begin
+  select centro_id into v_centro from public.centro_ayudantias where id = p_ayudantia;
+  if v_centro is null or public.centro_rol(v_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  update public.centro_ayudantias set retirado_at = now() where id = p_ayudantia and retirado_at is null;
+end; $$;
+revoke all on function public.centro_retirar_ayudantia(uuid) from public, anon;
+grant execute on function public.centro_retirar_ayudantia(uuid) to authenticated;
+
+create or replace function public.centro_mis_ayudantias(p_centro uuid)
+returns table (id uuid, sigla text, ramo text, carrera text, inicio timestamptz, lugar text, detalle text,
+  link text, interesados integer, retirado boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  return query select a.id, a.sigla, a.ramo, a.carrera, a.inicio, a.lugar, a.detalle, a.link, a.interesados,
+      a.retirado_at is not null
+    from public.centro_ayudantias a
+   where a.centro_id = p_centro and a.inicio > now() - interval '14 days'
+   order by a.inicio limit 30;
+end; $$;
+revoke all on function public.centro_mis_ayudantias(uuid) from public, anon;
+grant execute on function public.centro_mis_ayudantias(uuid) to authenticated;
+
+create or replace function public.ayudantias_centros(p_tenant text)
+returns table (id uuid, centro_id uuid, centro text, carreras text[], carrera text, sigla text, ramo text,
+  inicio timestamptz, lugar text, detalle text, link text)
+language sql stable security definer set search_path = public as $$
+  select a.id, c.id, c.nombre, c.carreras, a.carrera, a.sigla, a.ramo, a.inicio, a.lugar, a.detalle, a.link
+    from public.centro_ayudantias a join public.centros c on c.id = a.centro_id
+   where c.tenant = p_tenant and c.estado = 'aprobado' and a.retirado_at is null
+     and a.inicio between now() - interval '2 hours' and now() + interval '21 days'
+   order by a.inicio limit 60;
+$$;
+revoke all on function public.ayudantias_centros(text) from public, anon;
+grant execute on function public.ayudantias_centros(text) to authenticated;
+
+-- +1 o -1: quien se arrepiente se baja. El dispositivo recuerda su estado.
+create or replace function public.centro_ayudantia_interes(p_ayudantia uuid, p_voy boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesión'; end if;
+  update public.centro_ayudantias
+     set interesados = greatest(0, interesados + case when p_voy then 1 else -1 end)
+   where id = p_ayudantia and retirado_at is null;
+end; $$;
+revoke all on function public.centro_ayudantia_interes(uuid, boolean) from public, anon;
+grant execute on function public.centro_ayudantia_interes(uuid, boolean) to authenticated;
+
+-- QR de bienvenida: un link por centro que deja la universidad (y la carrera,
+-- si el centro tiene una sola) ya elegidas en el onboarding. Solo cuenta
+-- cuántos se crearon la cuenta con él.
+alter table public.centros add column if not exists codigo_bienvenida text unique
+  check (codigo_bienvenida is null or codigo_bienvenida ~ '^[A-Z0-9]{8}$');
+alter table public.centros add column if not exists bienvenidas integer not null default 0;
+
+create or replace function public.centro_codigo_bienvenida(p_centro uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c public.centros%rowtype; v text;
+begin
+  select * into c from public.centros where id = p_centro;
+  if c.id is null or c.estado <> 'aprobado' then raise exception 'el centro no está aprobado'; end if;
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  v := c.codigo_bienvenida;
+  if v is null then
+    loop
+      v := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+      begin
+        update public.centros set codigo_bienvenida = v where id = p_centro;
+        exit;
+      exception when unique_violation then null;
+      end;
+    end loop;
+  end if;
+  return jsonb_build_object('codigo', v, 'bienvenidas', c.bienvenidas);
+end; $$;
+revoke all on function public.centro_codigo_bienvenida(uuid) from public, anon;
+grant execute on function public.centro_codigo_bienvenida(uuid) to authenticated;
+
+-- Lo que el onboarding necesita: universidad, carreras y nombre. Es lo mismo
+-- que el centro muestra en su propia página; nada de sus miembros.
+create or replace function public.centro_bienvenida(p_codigo text)
+returns table (centro text, tenant text, carreras text[])
+language sql stable security definer set search_path = public as $$
+  select c.nombre, c.tenant, c.carreras from public.centros c
+   where c.codigo_bienvenida = upper(trim(p_codigo)) and c.estado = 'aprobado';
+$$;
+revoke all on function public.centro_bienvenida(text) from public, anon;
+grant execute on function public.centro_bienvenida(text) to authenticated;
+
+create or replace function public.centro_bienvenida_contar(p_codigo text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesión'; end if;
+  -- Solo cuentas recién creadas: así un link viejo no infla el número.
+  if not exists (select 1 from auth.users where id = auth.uid() and created_at > now() - interval '2 days') then return; end if;
+  update public.centros set bienvenidas = bienvenidas + 1
+   where codigo_bienvenida = upper(trim(p_codigo)) and estado = 'aprobado';
+end; $$;
+revoke all on function public.centro_bienvenida_contar(text) from public, anon;
+grant execute on function public.centro_bienvenida_contar(text) to authenticated;
+
 commit;
