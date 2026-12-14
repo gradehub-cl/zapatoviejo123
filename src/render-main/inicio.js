@@ -48,6 +48,7 @@ function renderHome(){
   renderRecorreccionesHome();
   renderNotaPendienteInicio();
   renderWrappedHome();
+  renderSemestreNuevoInicio();
   const g=gpa(S.ramos);
   const gpael=document.getElementById('home-gpa');
   const emptyHint=document.getElementById('gpa-empty-hint');
@@ -138,7 +139,7 @@ function renderHome(){
   }
   const cr=totalCreditos(S.ramos);
   const modo=gpaMode(S.ramos);
-  const periodoActual=etiquetaPeriodoActual();
+  const periodoActual=etiquetaPeriodoRamos();
   const detalleActual=`${S.ramos.length} ${S.ramos.length===1?'ramo':'ramos'}`
     +(modo==='creditos'?` · ${cr} créditos`:'');
   // El costado derecho del promedio estaba vacío. Llevar aquí el contexto que
@@ -322,4 +323,36 @@ function pintarVeranoInicio(){
   const ver=veranoInicioDisponible();
   btn.style.display=ver?'inline-flex':'none';
   if(ver)btn.textContent=`Tomo ramos ${enPeriodoVerano()}`;
+}
+
+// ─── EMPEZÓ OTRO SEMESTRE (solo app) ─────────────────────────────────────────
+// El 2 de marzo los ramos de 2026-2 sin archivar seguían en Inicio como si
+// fueran del semestre nuevo. La tarjeta lo dice y lleva al archivo, que ya los
+// guarda como 2026-2. «Siguen mis ramos» la esconde en este dispositivo hasta
+// el semestre siguiente: hay semestres que se alargan (paros, la UChile).
+const CLAVE_SEMESTRE_NUEVO_VISTO='gradehub_semestre_nuevo_visto';
+function claveSemestreNuevoVisto(){return (typeof currentUser!=='undefined'&&currentUser?.id||'local')+'|'+periodoActual();}
+function semestreNuevoDescartado(){try{return localStorage.getItem(CLAVE_SEMESTRE_NUEVO_VISTO)===claveSemestreNuevoVisto();}catch(e){return false;}}
+function descartarSemestreNuevo(){
+  try{localStorage.setItem(CLAVE_SEMESTRE_NUEVO_VISTO,claveSemestreNuevoVisto());}catch(e){}
+  if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'siguen'});
+  renderSemestreNuevoInicio();
+}
+function textoSemestreNuevo(estado=S,fecha=new Date()){
+  if(!semestreDeRamosTerminado(estado,fecha))return null;
+  const p=parseEtiquetaSemestre(periodoActual(fecha));if(!p)return null;
+  const etiqueta=etiquetaPeriodoRamos(estado);
+  return {titulo:`Empezó el ${p.periodo==='1'?'primer':'segundo'} semestre ${p.anio}`,
+    detalle:`Tus ramos son de ${etiqueta}. Archívalos para guardar sus notas y cargar los de este semestre.`,
+    boton:`Archivar ${etiqueta}`};
+}
+function renderSemestreNuevoInicio(){
+  const caja=document.getElementById('home-semestre-nuevo');if(!caja)return;
+  const texto=enAppNativa()&&!esCuentaProfesor()&&!semestreNuevoDescartado()?textoSemestreNuevo():null;
+  if(!texto){caja.hidden=true;caja.innerHTML='';return;}
+  caja.hidden=false;
+  caja.innerHTML=`<h2 id="semestre-nuevo-titulo">${esc(texto.titulo)}</h2><p>${esc(texto.detalle)}</p>
+    <div class="semestre-nuevo-acciones"><button type="button" class="accion-principal" data-semestre-nuevo="archivar">${esc(texto.boton)}</button><button type="button" class="semestre-nuevo-siguen" data-semestre-nuevo="siguen">Mis ramos siguen</button></div>`;
+  caja.querySelector('[data-semestre-nuevo="archivar"]').addEventListener('click',()=>{if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'archivar'});prepararArchivoSemestre();});
+  caja.querySelector('[data-semestre-nuevo="siguen"]').addEventListener('click',descartarSemestreNuevo);
 }
