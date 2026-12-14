@@ -120,7 +120,7 @@ async function importarDesdeCanvasIcs(url,vigente=()=>true){
   const cuenta=currentUser?.id,estado=S;
   const texto=await pedirCalendarioCanvas(url);
   if(currentUser?.id!==cuenta||S!==estado||!vigente())return false;
-  const eventos=/BEGIN:VEVENT/.test(texto)?parseIcsCalendario(texto,{inicioCrudo:true}):[];
+  const eventos=/BEGIN:VEVENT/.test(texto)?parseIcsCalendario(texto,{inicioCrudo:true,tolerante:true}):[];
   const propuestas=propuestasCanvasIcs(eventos);
   track('canvas_ics_fechas',{eventos:eventos.length,propuestas:propuestas.length});
   if(!propuestas.length){avisoCanvasIcs(CANVAS_ICS_SIN_FECHAS);return false;}

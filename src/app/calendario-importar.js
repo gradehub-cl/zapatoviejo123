@@ -27,7 +27,11 @@ function desescaparIcs(value){
     .replace(/\\([\\;,])/g,'$1')
     .replace(/\\\\/g,'\\');
 }
-function parseIcsCalendario(text,{inicioCrudo=false}={}){
+// tolerante: solo para el feed de Canvas, que trae todos los cursos y lo ya
+// pasado. Un evento malo se salta en vez de botar el archivo, y el tope de
+// eventos lo aplica propuestasCanvasIcs después de quitar lo pasado. Un .ics
+// subido a mano sigue estricto.
+function parseIcsCalendario(text,{inicioCrudo=false,tolerante=false}={}){
   if(typeof text!=='string'||!text.trim())throw new Error('El archivo está vacío');
   if(bytesIcs(text)>ICS_IMPORT_MAX_BYTES)throw new Error('El archivo supera el límite de 500 KB');
   if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(text))throw new Error('El archivo contiene caracteres no válidos');
@@ -55,7 +59,7 @@ function parseIcsCalendario(text,{inicioCrudo=false}={}){
   });
   if(event)throw new Error('El archivo tiene eventos sin cerrar');
   if(!blocks.length)throw new Error('No encontramos eventos en este calendario');
-  if(blocks.length>ICS_IMPORT_MAX_EVENTS)throw new Error('El archivo trae más de 250 eventos');
+  if(!tolerante&&blocks.length>ICS_IMPORT_MAX_EVENTS)throw new Error('El archivo trae más de 250 eventos');
 
   // Moodle (Webcursos UAI, Aula USM) pone el curso en CATEGORIES y no en el título. En otros
   // calendarios esa línea es una etiqueta personal y no dice de qué ramo es.
@@ -74,10 +78,10 @@ function parseIcsCalendario(text,{inicioCrudo=false}={}){
     // Una hora en UTC es de otro día cerca de la medianoche: las 23:59 de Chile
     // llegan como las 02:59Z del día siguiente.
     const escrita=fechaDesdeIcs(start),fecha=escrita&&(fechaChileIcs(start)||escrita);
-    if(!summary||summary.length>ICS_IMPORT_TITLE_MAX||/[\u0000-\u001F\u007F]/.test(summary))throw new Error('El evento '+(index+1)+' no trae un título válido');
-    if(!fecha)throw new Error('El evento '+(index+1)+' no trae una fecha válida');
+    const falta=!summary||summary.length>ICS_IMPORT_TITLE_MAX||/[\u0000-\u001F\u007F]/.test(summary)?'un título válido':!fecha?'una fecha válida':'';
+    if(falta){if(tolerante)return null;throw new Error('El evento '+(index+1)+' no trae '+falta);}
     return {titulo:summary,fecha,...(curso?{curso}:{}),...(inicioCrudo?{inicio:start}:{})};
-  });
+  }).filter(Boolean);
 }
 
 function claveDestinoIcs(target){
