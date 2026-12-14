@@ -5,6 +5,7 @@
 // sección, que la web cambie lo que hace hoy, o que un ramo manual o de otra
 // sigla herede la sección de un homónimo.
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const {llamadaDeAccion}=require('./fixtures/acciones.js');
 const raiz=__dirname+'/../';
 const nuevo=()=>({style:{setProperty(){},removeProperty(){}},checked:true,addEventListener(){},appendChild(){},classList:{add(){},remove(){},toggle(){},contains(){return false}},value:'',innerHTML:'',textContent:'',focus(){},select(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelectorAll(){return []},querySelector(){return nuevo()},clientWidth:400,clientHeight:400,scrollTop:0,dataset:{},click(){},closest(){return nuevo()},insertBefore(){},removeChild(){},remove(){},getBoundingClientRect(){return {top:0,left:0,width:0,height:0}},scrollIntoView(){},children:[]});
 const els=new Map(),el=id=>{if(!els.has(id))els.set(id,nuevo());return els.get(id);};
@@ -36,9 +37,9 @@ function preparar(ramos,carrera='IC'){
 function elegirEnPantalla(valor){
   run('renderObCoursePicker()');
   const html=el('ob-course-picker').innerHTML;
-  const m=/<select id="(ob-seccion-\d+)"[^>]*onchange="(elegirSeccionRamo\([^"]*\))"/.exec(html);
+  const m=/<select id="(ob-seccion-\d+)"[^>]*data-al-cambiar="(elegirSeccionRamo)" data-args="([^"]*)"/.exec(html);
   assert.ok(m,'el selector de sección está en el paso de ramos');
-  ctx.__campo={id:m[1],value:valor};run(m[2].replace(',this)',',__campo)'));
+  ctx.__campo={id:m[1],value:valor};run(`(function(){${llamadaDeAccion(m[2],m[3])}}).call(__campo)`);
   return html;
 }
 const terminar=()=>{run('completeOnboarding()');assert.equal(run('S.onboardingDone'),true,'el onboarding termina');return json('S.ramos');};

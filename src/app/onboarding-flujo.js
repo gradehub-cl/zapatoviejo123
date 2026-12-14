@@ -232,7 +232,7 @@ async function completarOnboardingProfesor(name){
   modal.innerHTML=`
     <div class="modal-title">Recibimos tu postulación</div>
     <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">Puedes preparar tu anuncio en Clases mientras revisamos tu postulación. Podrás publicarlo cuando quede aprobada.</p>
-    <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Entendido</button></div>`;
+    <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Entendido</button></div>`;
   openModal();
 }
 // Recién creada la cuenta se abre la misma importación por foto de Inicio. Al
@@ -252,7 +252,7 @@ function abrirFotoHorarioOnboarding(){
 // Encendida para todo estudiante UC desde su 2.º semestre (Lucas, 2026-11-11).
 function ofertaFichaOnboardingHTML(){
   if(!(Number(S.careerSemestre)>1)||!avanceCurricularDisponible()||(S.historial||[]).length)return '';
-  return `<button type="button" class="ob-ficha-oferta" onclick="openAvanceCurricular()">
+  return `<button type="button" class="ob-ficha-oferta" data-accion="openAvanceCurricular">
       <strong>Carga todos tus semestres pasados de una</strong>
       <span>Sube tu ficha académica en PDF y armamos tu historial y tu PPA.</span>
     </button>`;
@@ -266,7 +266,7 @@ function mostrarRamosCargados(cantidad,oficiales){
         <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">Cuando quieras, agrega tu primer ramo desde Inicio.</p>
       </div>
       ${ofertaFichaOnboardingHTML()}
-      <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Ir a Inicio</button></div>`;
+      <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ir a Inicio</button></div>`;
     openModal();return;
   }
 
@@ -298,6 +298,6 @@ function mostrarRamosCargados(cantidad,oficiales){
     </div>
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}
-    <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Ver mis ramos</button></div>`;
+    <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ver mis ramos</button></div>`;
   openModal();
 }

@@ -167,7 +167,7 @@ check('al terminar el onboarding se ofrece la ficha a estudiantes UC desde su 2.
   assert.equal(oferta(1),'','primer semestre: no tiene semestres pasados');
   assert.match(oferta(2),/Carga todos tus semestres pasados de una/,'desde el 2.º semestre ya hay uno pasado');
   assert.match(oferta(3),/Carga todos tus semestres pasados de una/);
-  assert.match(oferta(3),/onclick="openAvanceCurricular\(\)"/);
+  assert.match(oferta(3),/data-accion="openAvanceCurricular"/);
   assert.equal(oferta(3,'uai'),'','solo donde hay lector');
   assert.equal(oferta(3,'uc',[{label:'2025-1',ramos:[]}]),'','quien ya tiene historial no lo necesita');
   run(`S.tenant='uc';S.careerSemestre=1;S.historial=[];`);

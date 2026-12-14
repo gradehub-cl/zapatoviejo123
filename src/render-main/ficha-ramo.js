@@ -99,7 +99,7 @@ function htmlCasillaPuntos(cat,slot,nota,etiqueta){
   const max=Number(cat.puntosCasilla.max),escala=escalaNotas();
   const puntos=Number.isFinite(nota?.puntos?.obtenido)?nota.puntos.obtenido
     :Math.round((nota.valor-escala.min)/(escala.max-escala.min)*max*100)/100;
-  return `<span class="eval-puntos"><input class="eval-row-input sm" inputmode="decimal" maxlength="5" value="${esc(nf(puntos,Number.isInteger(puntos)?0:2))}" style="color:${getColor(nota.valor)}" onchange="setSlotPuntos('${cat.id}',${slot},this.value)" onclick="event.stopPropagation();" aria-label="${esc(etiqueta)}, puntos de ${nf(max,0)}"/><span class="eval-puntos-de" aria-hidden="true">/${nf(max,0)}</span></span>`;
+  return `<span class="eval-puntos"><input class="eval-row-input sm" inputmode="decimal" maxlength="5" value="${esc(nf(puntos,Number.isInteger(puntos)?0:2))}" style="color:${getColor(nota.valor)}" data-al-cambiar="setSlotPuntos" data-args="${argsAccion(String(cat.id),slot,'$valor')}" data-detener aria-label="${esc(etiqueta)}, puntos de ${nf(max,0)}"/><span class="eval-puntos-de" aria-hidden="true">/${nf(max,0)}</span></span>`;
 }
 function botonNotaEnFilaHTML(catId,slot,nombre,sombras=null){
   const pendiente=sombrasActivadas()&&sombras?.pendientes.find(p=>p.catId===catId&&p.slot===slot);
@@ -107,7 +107,7 @@ function botonNotaEnFilaHTML(catId,slot,nombre,sombras=null){
   // Con puntaje total se anotan puntos: el botón lo dice.
   const ramo=S.ramos.find(x=>x.id===currentRamoId),cat=ramo&&(ramo.categorias||[]).find(c=>c.id===catId);
   const enPuntos=!!(cat&&puntajeDeCategoria(ramo,cat));
-  return `<button type="button" class="nota-en-fila" data-cat-id="${esc(catId)}"${slot===null?'':` data-slot="${slot}"`} aria-label="Anotar ${enPuntos?'puntos':'nota'} de ${esc(nombre)}" onclick="event.stopPropagation();abrirNotaEnFila(this)">${enPuntos?'+ Puntos':'+ Nota'}</button>`;
+  return `<button type="button" class="nota-en-fila" data-cat-id="${esc(catId)}"${slot===null?'':` data-slot="${slot}"`} aria-label="Anotar ${enPuntos?'puntos':'nota'} de ${esc(nombre)}" data-accion="abrirNotaEnFila" data-args="[&quot;$this&quot;]" data-detener>${enPuntos?'+ Puntos':'+ Nota'}</button>`;
 }
 function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   if(!boton||!boton.isConnected)return;
@@ -167,7 +167,7 @@ function renderRamo(){
   const exacto=tieneOficial?null:gh_modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
   const contextoVinculo=contextoVinculoRamo(r);
   const contextoEl=document.getElementById('ramo-vinculo-contexto');
-  if(contextoEl){contextoEl.hidden=!contextoVinculo;contextoEl.innerHTML=contextoVinculo?`<p>${contextoVinculo.soloCatedra?'<b>Solo cátedra</b> · ':''}${contextoVinculo.html}</p>${contextoVinculo.falta?'<button type="button" class="btn-cancel" onclick="agregarLaboratorioVinculado()">Agregar laboratorio</button>':''}`:'';}
+  if(contextoEl){contextoEl.hidden=!contextoVinculo;contextoEl.innerHTML=contextoVinculo?`<p>${contextoVinculo.soloCatedra?'<b>Solo cátedra</b> · ':''}${contextoVinculo.html}</p>${contextoVinculo.falta?'<button type="button" class="btn-cancel" data-accion="agregarLaboratorioVinculado">Agregar laboratorio</button>':''}`:'';}
   const calculo=calculoRamoConCompuertas(r);
   const modeloSombras=tieneOficial?null:notasSombraDelRamo(r);
   const sombras=sombrasActivadas()?modeloSombras:null;
@@ -237,9 +237,9 @@ function renderRamo(){
           <div class="prop-notas-lista">${filas}</div>
           <div class="prop-notas-fuente">Según el agente: ${esc(p.fuente)}</div>
           <div class="prop-notas-btns">
-            <button type="button" class="ramo-action primary" onclick="aplicarPropuestaNotas('${esc(p.id)}')">Aceptar</button>
-            <button type="button" class="ramo-action" onclick="abrirEditarPropuestaNotas('${esc(p.id)}')">Editar</button>
-            <button type="button" class="ramo-action" onclick="confirmarDescartarPropuestaNotas('${esc(p.id)}')">Rechazar</button>
+            <button type="button" class="ramo-action primary" data-accion="aplicarPropuestaNotas" data-args="${argsAccion(String(p.id))}">Aceptar</button>
+            <button type="button" class="ramo-action" data-accion="abrirEditarPropuestaNotas" data-args="${argsAccion(String(p.id))}">Editar</button>
+            <button type="button" class="ramo-action" data-accion="confirmarDescartarPropuestaNotas" data-args="${argsAccion(String(p.id))}">Rechazar</button>
           </div>
         </div>`;
       }).join('')+pendientesFechas.map(p=>{
@@ -263,9 +263,9 @@ function renderRamo(){
           <div class="prop-notas-lista">${filas}</div>
           <div class="prop-notas-fuente">Según el agente: ${esc(p.fuente)}</div>
           <div class="prop-notas-btns">
-            <button type="button" class="ramo-action primary" onclick="aplicarPropuestaFechas('${esc(p.id)}')">Aceptar</button>
-            <button type="button" class="ramo-action" onclick="abrirEditarPropuestaFechas('${esc(p.id)}')">Editar</button>
-            <button type="button" class="ramo-action" onclick="confirmarDescartarPropuestaFechas('${esc(p.id)}')">Rechazar</button>
+            <button type="button" class="ramo-action primary" data-accion="aplicarPropuestaFechas" data-args="${argsAccion(String(p.id))}">Aceptar</button>
+            <button type="button" class="ramo-action" data-accion="abrirEditarPropuestaFechas" data-args="${argsAccion(String(p.id))}">Editar</button>
+            <button type="button" class="ramo-action" data-accion="confirmarDescartarPropuestaFechas" data-args="${argsAccion(String(p.id))}">Rechazar</button>
           </div>
         </div>`;
       }).join('')+ajustes;
@@ -402,11 +402,11 @@ function renderRamo(){
     const cambio=cambioDePauta(r);
     if(oferta){
       pcw.style.display='flex';pcw.className='pauta-seccion-oferta';
-      pcw.innerHTML=`<p>Hay programa de la sección ${esc(r.seccion)}.</p><div><button type="button" class="btn-cancel" onclick="confirmarPautaSeccion('${esc(r.id)}')">Cargarlo</button><button type="button" class="btn-cancel" onclick="descartarPautaSeccion('${esc(r.id)}')">Ahora no</button></div>`;
+      pcw.innerHTML=`<p>Hay programa de la sección ${esc(r.seccion)}.</p><div><button type="button" class="btn-cancel" data-accion="confirmarPautaSeccion" data-args="${argsAccion(String(r.id))}">Cargarlo</button><button type="button" class="btn-cancel" data-accion="descartarPautaSeccion" data-args="${argsAccion(String(r.id))}">Ahora no</button></div>`;
     }else if(cambio){
       const cuantos=cambio.cambios.length;
       pcw.style.display='flex';pcw.className='weight-setup-nudge';
-      pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Las ponderaciones de este ramo cambiaron.</b><br>${cuantos} ${cuantos===1?'cambio':'cambios'} respecto de lo que tienes hoy. Tu promedio se calcula con lo que tienes ahora.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" onclick="verCambioDePauta('${esc(r.id)}')">Ver qué cambia</button></div></div>`;
+      pcw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>Las ponderaciones de este ramo cambiaron.</b><br>${cuantos} ${cuantos===1?'cambio':'cambios'} respecto de lo que tienes hoy. Tu promedio se calcula con lo que tienes ahora.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="verCambioDePauta" data-args="${argsAccion(String(r.id))}">Ver qué cambia</button></div></div>`;
     }else if(r.consensoRespaldos&&(!r.pautaSugerida?.aceptada||!pautaEditada(r))){
       // Esta pauta la reportaron estudiantes, no sale de un programa oficial.
       // Decirlo es la diferencia entre una pauta y una ponderación inventada.
@@ -441,7 +441,7 @@ function renderRamo(){
     const resumen=calculadas.length?`${total} reglas del programa: ${calculadas.length} en el cálculo`:`${total} regla${total!==1?'s':''} del programa que el promedio no incluye`;
     const abierto=reglasRamoAbiertas[r.id]===true;
     ncw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div>
-      <button type="button" class="reglas-toggle" aria-expanded="${abierto?'true':'false'}" onclick="toggleReglasRamo('${esc(r.id)}')">
+      <button type="button" class="reglas-toggle" aria-expanded="${abierto?'true':'false'}" data-accion="toggleReglasRamo" data-args="${argsAccion(String(r.id))}">
         <span>${resumen}</span>
         ${iconoDespliegue(abierto)}
       </button>
@@ -463,17 +463,17 @@ function renderRamo(){
 
 
       <p>${eximicion.activa?`Te eximiste. El examen conserva su peso y vale ${nf(eximicion.notaExamen)}, la mayor nota previa.`:eximicion.razon==='examen_rendido'?'La nota de examen que ingresaste se conserva.':eximicion.razon==='asistencia'?(faltasActivas(r)?`Con ${r.faltas.cantidad} inasistencias no cumples el máximo de ${eximicion.regla.maxInasistencias}.`:'Activa tu contador de inasistencias para comprobar la asistencia.'):eximicion.pendiente?'Al completar las evaluaciones previas se comprobará si puedes eximirte.':eximicion.elegible?'La eximición se calcula con tus notas y el contador de inasistencias.':'Todavía no alcanzas el mínimo para eximirte.'}</p>
-      <small>La asistencia usa tu contador de inasistencias: hasta ${eximicion.regla.maxInasistencias} para eximirte.</small>${!faltasActivas(r)?'<button type="button" onclick="openEditRamoModal()">Activar el contador en Editar ramo</button>':''}</div>`;
+      <small>La asistencia usa tu contador de inasistencias: hasta ${eximicion.regla.maxInasistencias} para eximirte.</small>${!faltasActivas(r)?'<button type="button" data-accion="openEditRamoModal">Activar el contador en Editar ramo</button>':''}</div>`;
   }else if(ew&&eximicion&&eximicion.regla.requiereConfirmacion===true){
     let texto='',accion='';
     const examenes=eximicion.regla.etiqueta?`de ${esc(eximicion.regla.etiqueta)}`:`del ${esc(eximicion.regla.evaluacion)}`;
     const varios=eximicion.examenIds.length>1;
     if(eximicion.puedeConfirmar){
       texto=`<b>Por tus notas, puedes eximirte ${examenes}.</b><br>Confirma que ingresaste todas tus notas previas al examen${eximicion.regla.confirmar?` y que ${esc(eximicion.regla.confirmar)}`:''}.`;
-      accion='<button type="button" style="display:inline-flex;align-items:center;min-height:44px" onclick="confirmarEximicionActual()">Confirmar eximición</button>';
+      accion='<button type="button" style="display:inline-flex;align-items:center;min-height:44px" data-accion="confirmarEximicionActual">Confirmar eximición</button>';
     }else if(eximicion.activa){
       texto=`<b>Te eximiste ${examenes}.</b><br>Ya no ${varios?'aparecen':'aparece'} entre tus evaluaciones pendientes y tu nota de presentación queda como nota final.`;
-      accion='<button type="button" style="display:inline-flex;align-items:center;min-height:44px" onclick="corregirEximicionActual()">Corregir confirmación</button>';
+      accion='<button type="button" style="display:inline-flex;align-items:center;min-height:44px" data-accion="corregirEximicionActual">Corregir confirmación</button>';
     }else if(eximicion.confirmada){
       const causa=eximicion.razon==='incompleto'
         ? 'Todavía faltan notas previas al examen.'
@@ -485,7 +485,7 @@ function renderRamo(){
               ? 'Declaraste una ausencia justificada que exige rendir el examen.'
             : `Tu nota de presentación quedó bajo ${nf(eximicion.regla.min)}.`;
       texto=`<b>Tu confirmación se conserva, pero ya no se aplica.</b><br>${causa} Si vuelves a cumplir las condiciones, la eximición se activa sola.`;
-      accion='<button type="button" style="display:inline-flex;align-items:center;min-height:44px" onclick="corregirEximicionActual()">Corregir confirmación</button>';
+      accion='<button type="button" style="display:inline-flex;align-items:center;min-height:44px" data-accion="corregirEximicionActual">Corregir confirmación</button>';
     }
     if(texto){
       ew.style.display='flex';ew.className='weight-setup-nudge eximicion-note';
@@ -514,9 +514,9 @@ function renderRamo(){
       fw.className='faltas-card'+(quedan!==null&&quedan<0?' is-excedido':quedan===0?' is-limite':'');
       fw.innerHTML=`<div class="faltas-txt"><span class="faltas-titulo">Faltas</span><span class="faltas-detalle">${detalle}</span></div>
         <div class="faltas-ctrl">
-          <button type="button" class="faltas-btn" onclick="cambiarFaltas(-1)" aria-label="Restar una falta" ${cantidad===0?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" class="faltas-btn" data-accion="cambiarFaltas" data-args="[-1]" aria-label="Restar una falta" ${cantidad===0?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <span class="faltas-num" aria-live="polite">${cantidad}${limite===null?'':`<small> de ${limite}</small>`}</span>
-          <button type="button" class="faltas-btn" onclick="cambiarFaltas(1)" aria-label="Sumar una falta" ${cantidad>=FALTAS_MAX?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+          <button type="button" class="faltas-btn" data-accion="cambiarFaltas" data-args="[1]" aria-label="Sumar una falta" ${cantidad>=FALTAS_MAX?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
         </div>`;
     }
   }
@@ -549,13 +549,13 @@ function renderRamo(){
           const detalle=!vigente?'Esta regla necesita las ponderaciones del programa. Tus evaluaciones se conservan.'
             :resultados.some(m=>m.pendiente)?'Se aplicará cuando estén todas las notas necesarias.'
             :resultados.filter(m=>m.destinoId).map(m=>`${r.categorias.find(c=>c.id===m.destinoId)?.nombre}: ${nf(m.antes)} pasa a ${nf(m.valor)}.`).join(' ');
-          if(b.entrada==='confirmacion')return `<div class="bonus-card mejoras-programa mejora-texto"><label class="mejoras-interruptor"><span>${esc(b.pregunta)}</span><input type="checkbox" role="switch"${valor===true?' checked':''} onchange="declararMejora('${esc(b.id)}',this.checked)"></label>
+          if(b.entrada==='confirmacion')return `<div class="bonus-card mejoras-programa mejora-texto"><label class="mejoras-interruptor"><span>${esc(b.pregunta)}</span><input type="checkbox" role="switch"${valor===true?' checked':''} data-al-cambiar="declararMejora" data-args="${argsAccion(String(b.id),'$marcado')}"></label>
             <details class="mejora-ayuda"><summary aria-label="Cómo cuenta presentar un texto"><span aria-hidden="true">?</span></summary><p>${esc(b.ayuda)} Se elige la de mayor peso si hay empate. Las notas originales se conservan.</p></details>${detalle?`<p aria-live="polite">${esc(detalle)}</p>`:''}</div>`;
           const n=Number.isInteger(valor)?valor:0;
           return `<div class="bonus-card mejoras-programa"><div class="mejoras-programa-campo"><span>${esc(b.pregunta)}</span><div class="faltas-ctrl">
-            <button type="button" class="faltas-btn" onclick="cambiarBonus('${esc(b.id)}',-1)" aria-label="Restar una décima de talleres"${n===0?' disabled':''}>−</button>
+            <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),-1)}" aria-label="Restar una décima de talleres"${n===0?' disabled':''}>−</button>
             <span class="faltas-num" aria-live="polite">${n}<small>décimas</small></span>
-            <button type="button" class="faltas-btn" onclick="cambiarBonus('${esc(b.id)}',1)" aria-label="Sumar una décima de talleres"${n>=topeBonus(b)?' disabled':''}>+</button>
+            <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),1)}" aria-label="Sumar una décima de talleres"${n>=topeBonus(b)?' disabled':''}>+</button>
             </div></div><p>${esc(detalle||b.ayuda)}</p></div>`;
         }
         const v=r.bonusIngresado&&Number.isInteger(r.bonusIngresado[b.id])?r.bonusIngresado[b.id]:null;
@@ -573,11 +573,11 @@ function renderRamo(){
             :`Con más de ${b.hasta} ${unidad[1]} ya no sumas las ${coma((b.suma*10).toFixed(0))} décimas.`;
         }
         const control=v===null
-          ?`<button type="button" class="bonus-anotar" onclick="cambiarBonus('${esc(b.id)}',null)">Anotar</button>`
+          ?`<button type="button" class="bonus-anotar" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),null)}">Anotar</button>`
           :`<div class="faltas-ctrl">
-              <button type="button" class="faltas-btn" onclick="cambiarBonus('${esc(b.id)}',-1)" aria-label="Restar una ${unidad[0]}" ${v===0?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),-1)}" aria-label="Restar una ${unidad[0]}" ${v===0?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
               <span class="faltas-num" aria-live="polite">${v}<small> de ${b.entrada==='decimas'?topeBonus(b):b.hasta}</small></span>
-              <button type="button" class="faltas-btn" onclick="cambiarBonus('${esc(b.id)}',1)" aria-label="Sumar una ${unidad[0]}" ${v>=topeBonus(b)?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),1)}" aria-label="Sumar una ${unidad[0]}" ${v>=topeBonus(b)?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>`;
         return `<div class="faltas-card bonus-card${b.entrada==='faltas'&&v>b.hasta?' is-excedido':''}" role="group" aria-label="${esc(b.pregunta)}">
           <div class="faltas-txt"><span class="faltas-titulo">${b.entrada==='decimas'?'Décimas':esc(b.pregunta)}</span><span class="faltas-detalle">${detalle}</span></div>${control}</div>`;
@@ -591,13 +591,13 @@ function renderRamo(){
     let texto='',acciones='';
     if(recuperativo.motivo==='pendiente'){
       texto=`<b>¿Rendiste el examen recuperativo?</b><br>Tu promedio final es ${nf(recuperativo.final)}. Elige solo si lo aprobaste o no.`;
-      acciones=`<button type="button" onclick="declararRecuperativo('aprobado')">Aprobé</button><button type="button" onclick="declararRecuperativo('reprobado')" style="margin-left:14px;">No aprobé</button>`;
+      acciones=`<button type="button" data-accion="declararRecuperativo" data-args="[&quot;aprobado&quot;]">Aprobé</button><button type="button" data-accion="declararRecuperativo" data-args="[&quot;reprobado&quot;]" style="margin-left:14px;">No aprobé</button>`;
     }else if(recuperativo.motivo==='aprobado'){
       texto=`<b>Recuperativo aprobado.</b><br>Tu nota final queda en ${nf(recuperativo.valor)}.`;
-      acciones='<button type="button" onclick="corregirRecuperativo()">Cambiar respuesta</button>';
+      acciones='<button type="button" data-accion="corregirRecuperativo">Cambiar respuesta</button>';
     }else if(recuperativo.motivo==='reprobado'){
       texto=`<b>Recuperativo reprobado.</b><br>Tu nota final se mantiene en ${nf(recuperativo.valor)}.`;
-      acciones='<button type="button" onclick="corregirRecuperativo()">Cambiar respuesta</button>';
+      acciones='<button type="button" data-accion="corregirRecuperativo">Cambiar respuesta</button>';
     }else if(recuperativo.declaracion){
       const causa=recuperativo.motivo==='incompleto'
         ? 'faltan evaluaciones por registrar'
@@ -605,7 +605,7 @@ function renderRamo(){
         ? 'un requisito incumplido limitó tu nota final'
         : `al corregir tus notas tu promedio quedó en ${nf(recuperativo.final)}, fuera del rango`;
       texto=`<b>Tu declaración del recuperativo se conserva, pero ya no se aplica.</b><br>Esto pasa porque ${causa}.`;
-      acciones='<button type="button" onclick="corregirRecuperativo()">Cambiar respuesta</button>';
+      acciones='<button type="button" data-accion="corregirRecuperativo">Cambiar respuesta</button>';
     }else{rw.style.display='none';rw.innerHTML='';}
     if(rw.style.display!=='none')rw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div>${texto}${acciones}</div>`;
   }else if(rw){rw.style.display='none';rw.innerHTML='';}
@@ -672,7 +672,7 @@ function renderRamo(){
       <div class="empty-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
       <div class="empty-title">${titulo}</div>
       <div class="empty-sub">${esc(sub)}</div>
-      <button type="button" class="btn-primary empty-accion" onclick="openPautaManualModal()">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
+      <button type="button" class="btn-primary empty-accion" data-accion="openPautaManualModal">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
       ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:''}
     </div>`;
     cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
@@ -700,7 +700,7 @@ function renderRamo(){
     const notas=Array.isArray(cat.notas)?cat.notas:[];
     const ausencia=ausenciaDeEvaluacion(r,cat);
     const justificada=ausencia?.declarada&&!ausencia.inactiva;
-    const detalleAusencia=ausencia?.declarada?`<button type="button" class="ausencia-estado" onclick="openDetalleAusenciaJustificada('${esc(cat.id)}');event.stopPropagation()"><strong>${ausencia.inactiva?'Declaración no aplicada':'Justificada'}</strong><span>${esc(ausencia.texto)}</span></button>`:'';
+    const detalleAusencia=ausencia?.declarada?`<button type="button" class="ausencia-estado" data-accion="openDetalleAusenciaJustificada" data-args="${argsAccion(String(cat.id))}" data-detener><strong>${ausencia.inactiva?'Declaración no aplicada':'Justificada'}</strong><span>${esc(ausencia.texto)}</span></button>`:'';
     // La lista abierta que se ve como nota sola guarda la fecha en su nota.
     const fechaVista=cat.fecha?cat:seVeComoNotaSola(r,cat)&&notas[0]?.fecha?notas[0]:null;
     const fechaChip=fechaVista?`<span class="cat-fecha-chip">${esc([fechaHoraCorta(fechaVista.fecha,fechaVista.hora),salaVisible(fechaVista)].filter(Boolean).join(' · '))}</span>`:'';
@@ -762,12 +762,12 @@ function renderRamo(){
           const recorreccion=nota&&nota.recorreccionPendiente===true;
           const textoRecorreccion=recorreccion?textoPlazoRecorreccion(plazoRecorreccion(nota,cat,S.tenant)):'';
           rows+=`<div class="eval-sub${sobra?' eval-sub-sobra':''}">
-            <button type="button" class="eval-sub-open" onclick="event.stopPropagation();abrirCasilla('${cat.id}',${i})" title="Fecha y detalle de ${esc(etiqueta)}">
+            <button type="button" class="eval-sub-open" data-accion="abrirCasilla" data-args="${argsAccion(String(cat.id),i)}" data-detener title="Fecha y detalle de ${esc(etiqueta)}">
               <span class="eval-sub-name">${esc(etiqueta)}</span>
               ${notasDescartadas.has(nota?.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':sobra?'<span class="eval-sub-aviso">sobra en tus ponderaciones · sigue contando</span>':`<span class="eval-sub-fecha">${v==null?'Pendiente':''}${v==null&&fSub?' · ':''}${esc(fSub)}</span>`}
               ${recorreccion?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
             </button>
-            ${v==null?botonNotaEnFilaHTML(cat.id,i,etiqueta,sombras):cat.puntosCasilla?htmlCasillaPuntos(cat,i,nota,etiqueta):`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(nota)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(nota))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}',${i},this.value)" onclick="event.stopPropagation();" aria-label="${esc(etiqueta)}"/>`}
+            ${v==null?botonNotaEnFilaHTML(cat.id,i,etiqueta,sombras):cat.puntosCasilla?htmlCasillaPuntos(cat,i,nota,etiqueta):`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(nota)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(nota))}" style="color:${getColor(v)}" data-al-cambiar="setSlotNota" data-args="${argsAccion(String(cat.id),i,'$valor')}" data-detener aria-label="${esc(etiqueta)}"/>`}
           </div>`;
         }
         // Casillas con nota, no notas: un duplicado de la misma casilla no es
@@ -784,12 +784,12 @@ function renderRamo(){
         // casilla está vacía, así que nunca se lleva una nota.
         const fijas=Array.isArray(cat.nombresCasillas)||Array.isArray(cat.pesosCasillas);
         const cantidad=`<div class="casillas-pie">
-            ${!fijas&&cat.slots<100?`<button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" onclick="agregarCasilla('${cat.id}')">+ Agregar nota</button>`:''}
-            <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" onclick="openEditCatModal('${cat.id}')">Editar</button>
-            ${!fijas&&cat.slots>minimoCasillas(cat)?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" onclick="cambiarCasillas('${cat.id}',-1)">Quitar la última</button>`:''}
+            ${!fijas&&cat.slots<100?`<button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" data-accion="agregarCasilla" data-args="${argsAccion(String(cat.id))}">+ Agregar nota</button>`:''}
+            <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}">Editar</button>
+            ${!fijas&&cat.slots>minimoCasillas(cat)?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" data-accion="cambiarCasillas" data-args="${argsAccion(String(cat.id),-1)}">Quitar la última</button>`:''}
           </div>`;
         wrap.innerHTML=`
-          <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" onclick="toggleCat('${cat.id}')">
+          <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" data-accion="toggleCat" data-args="${argsAccion(String(cat.id))}">
             <div style="flex:1;min-width:0;">
               <div class="eval-row-name">${esc(cat.nombre)}</div>
               ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
@@ -812,11 +812,11 @@ function renderRamo(){
       const row=document.createElement('div');row.className='eval-row';
       if(g!=null)row.style.borderLeftColor=getColor(g);
       row.innerHTML=`
-        <div class="eval-row-info" role="button" tabindex="0" onclick="openEditCatModal('${cat.id}')" style="cursor:pointer;">
+        <div class="eval-row-info" role="button" tabindex="0" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}" style="cursor:pointer;">
           <div class="eval-row-name">${esc(cat.nombre)}</div>${derivada}
           <div class="eval-row-weight">${g==null&&!justificada&&!exenta?'Pendiente · ':''}${r2(cat.peso)}% de la nota final${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>
         </div>
-        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" onchange="setDirectNota('${cat.id}',this.value)" onclick="event.stopPropagation();" aria-label="Nota de ${esc(cat.nombre)}"/>`}
+        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" data-al-cambiar="setDirectNota" data-args="${argsAccion(String(cat.id),'$valor')}" data-detener aria-label="Nota de ${esc(cat.nombre)}"/>`}
         ${detalleAusencia}
         ${barraPeso}`;
       adjuntarCategoria(row,cat);
@@ -856,23 +856,23 @@ function renderRamo(){
       const detalle=[n.peso!==1?`${pesoTexto(n.peso)}%`:'',v==null?'Pendiente':'',n.fecha?fechaHoraCorta(n.fecha,n.hora):'',salaVisible(n)].filter(Boolean).join(' · ');
       const textoRecorreccion=n.recorreccionPendiente===true?textoPlazoRecorreccion(plazoRecorreccion(n,cat,S.tenant)):'';
       return `<div class="eval-sub">
-        <button type="button" class="eval-sub-open" onclick="event.stopPropagation();openEditNotaModal('${cat.id}','${n.id}')" title="Fecha y detalle de ${esc(n.nombre)}">
+        <button type="button" class="eval-sub-open" data-accion="openEditNotaModal" data-args="${argsAccion(String(cat.id),String(n.id))}" data-detener title="Fecha y detalle de ${esc(n.nombre)}">
           <span class="eval-sub-name">${esc(n.nombre)}</span>
           ${notasDescartadas.has(n.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':`<span class="eval-sub-fecha">${esc(detalle)}</span>`}
           ${n.recorreccionPendiente===true?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
         </button>
-        ${v==null?`<button type="button" class="nota-en-fila" data-cat-id="${esc(cat.id)}" data-nota-id="${esc(n.id)}" aria-label="Anotar nota de ${esc(n.nombre)}" onclick="event.stopPropagation();abrirNotaEnFila(this)">+ Nota</button>`:`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(n)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(n))}" style="color:${getColor(v)}" onchange="setSlotNota('${cat.id}','${n.id}',this.value)" onclick="event.stopPropagation();" aria-label="${esc(n.nombre)}"/>`}
+        ${v==null?`<button type="button" class="nota-en-fila" data-cat-id="${esc(cat.id)}" data-nota-id="${esc(n.id)}" aria-label="Anotar nota de ${esc(n.nombre)}" data-accion="abrirNotaEnFila" data-args="[&quot;$this&quot;]" data-detener>+ Nota</button>`:`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(n)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(n))}" style="color:${getColor(v)}" data-al-cambiar="setSlotNota" data-args="${argsAccion(String(cat.id),String(n.id),'$valor')}" data-detener aria-label="${esc(n.nombre)}"/>`}
       </div>`;
     }).join('');
     const conNota=notas.filter(n=>n&&n.valor!=null).length;
     const ultima=notas[notas.length-1];
     const pie=`<div class="casillas-pie">
-        <button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" onclick="agregarNotaLista('${cat.id}')">+ Agregar nota</button>
-        <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" onclick="openEditCatModal('${cat.id}')">Editar</button>
-        ${ultima&&ultima.valor==null&&!ultima.fecha?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" onclick="deleteNota('${cat.id}','${ultima.id}')">Quitar la última</button>`:''}
+        <button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" data-accion="agregarNotaLista" data-args="${argsAccion(String(cat.id))}">+ Agregar nota</button>
+        <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}">Editar</button>
+        ${ultima&&ultima.valor==null&&!ultima.fecha?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" data-accion="deleteNota" data-args="${argsAccion(String(cat.id),String(ultima.id))}">Quitar la última</button>`:''}
       </div>`;
     wrap.innerHTML=`
-      <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" onclick="toggleCat('${cat.id}')">
+      <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" data-accion="toggleCat" data-args="${argsAccion(String(cat.id))}">
         <div style="flex:1;min-width:0;">
           <div class="eval-row-name">${esc(cat.nombre)}</div>
           ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}

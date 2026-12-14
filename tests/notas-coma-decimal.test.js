@@ -103,10 +103,11 @@ const otras=[];
 for(let c=100;c<=700;c++){const v=c/100,t=run(`textoCalificacionNota({valor:${v}})`),leida=run(`parseNota(${JSON.stringify(t)})`);if(leida!==v)otras.push(`${v} se muestra «${t}» y se lee ${leida}`);}
 chk('de 1,00 a 7,00: lo que muestra un campo se lee como la misma nota',otras.length===0,otras.slice(0,3).join(' · '));
 // La ficha de verdad: se toma cada campo como quedó dibujado y se dispara su
-// propio onchange con ese mismo texto, que es lo que pasa al tocarlo y salir.
+// propio data-al-cambiar con ese mismo texto, que es lo que pasa al tocarlo y salir.
 sembrar();run('renderRamo()');
 const fichaHTML=porId('cat-list').children.map(x=>x.innerHTML).join('\n');
-const campos=[...fichaHTML.matchAll(/<input class="eval-row-input[^>]*? value="([^"]*)"[^>]*? onchange="([^"]*)"/g)].map(m=>({valor:m[1],guardar:m[2].replace(/&#39;|&#x27;/g,"'")}));
+const {llamadaDeAccion}=require('./fixtures/acciones.js');
+const campos=[...fichaHTML.matchAll(/<input class="eval-row-input[^>]*? value="([^"]*)"[^>]*? data-al-cambiar="([^"]*)" data-args="([^"]*)"/g)].map(m=>({valor:m[1],guardar:llamadaDeAccion(m[2],m[3])}));
 chk('la ficha dibuja las cinco notas en campos editables, con coma',campos.length===5&&campos.every(c=>/^\d,\d{1,2}$/.test(c.valor)),campos.map(c=>c.valor).join(' '));
 chk('las centésimas se muestran completas (5,14 y 4,75)',campos.some(c=>c.valor==='5,14')&&campos.some(c=>c.valor==='4,75'));
 const fotoNotas=()=>run('JSON.stringify(S.ramos.map(r=>r.categorias.map(c=>c.notas)))');

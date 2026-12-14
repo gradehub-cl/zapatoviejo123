@@ -157,6 +157,7 @@ function seleccionarRamoCalculadoraApp(){
     :(pantalla?'':'Las secciones de varias notas se editan en la ficha del ramo.');
   calcularNotaApp();
 }
+function calcularTablaSiAbierta(det){if(det&&det.open)calcularNotaApp();}
 function calcularNotaApp(){
   const campo=id=>document.getElementById('calc-app-'+id);
   const p=numeroCalculadoraApp(campo('puntaje').value),t=numeroCalculadoraApp(campo('total').value);
@@ -259,22 +260,22 @@ function openCalculadoraApp(){
   const nativa=enAppNativa();
   const puntaje=`
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-puntaje">Puntaje obtenido</label>
-    <input class="modal-input" id="calc-app-puntaje" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 25':'Por ejemplo, 25'}" oninput="calcularNotaApp()"${nativa?' enterkeyhint="next" onkeydown="avanzarPuntajesCalculadoraApp(event,\'calc-app-total\')"':''}>`;
+    <input class="modal-input" id="calc-app-puntaje" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 25':'Por ejemplo, 25'}" data-al-escribir="calcularNotaApp" data-args-al-escribir="[]"${nativa?' enterkeyhint="next" data-al-enter="avanzarPuntajesCalculadoraApp" data-args-al-enter="[&quot;$evento&quot;,&quot;calc-app-total&quot;]"':''}>`;
   const total=`
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-total">Puntaje total</label>
-    <input class="modal-input" id="calc-app-total" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 50':'Por ejemplo, 50'}" oninput="calcularNotaApp()"${nativa?' enterkeyhint="done" onkeydown="avanzarPuntajesCalculadoraApp(event)"':''}>`;
-  const exigencia=`<input class="modal-input" id="calc-app-exigencia" type="text" inputmode="decimal" value="50" oninput="editarExigenciaCalculadoraApp()" onchange="recordarExigenciaCalculadoraApp()">`;
+    <input class="modal-input" id="calc-app-total" type="text" inputmode="decimal" autocomplete="off" placeholder="${nativa?'Ej. 50':'Por ejemplo, 50'}" data-al-escribir="calcularNotaApp" data-args-al-escribir="[]"${nativa?' enterkeyhint="done" data-al-enter="avanzarPuntajesCalculadoraApp" data-args-al-enter="[&quot;$evento&quot;]"':''}>`;
+  const exigencia=`<input class="modal-input" id="calc-app-exigencia" type="text" inputmode="decimal" value="50" data-al-escribir="editarExigenciaCalculadoraApp" data-args-al-escribir="[]" data-al-cambiar="recordarExigenciaCalculadoraApp" data-args-al-cambiar="[]">`;
   const escala=`
-      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmin">Nota mínima</label><input class="modal-input" id="calc-app-nmin" type="text" inputmode="decimal" value="1" oninput="calcularNotaApp()">
-      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-naprob">Nota de aprobación</label><input class="modal-input" id="calc-app-naprob" type="text" inputmode="decimal" value="4" oninput="calcularNotaApp()">
-      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmax">Nota máxima</label><input class="modal-input" id="calc-app-nmax" type="text" inputmode="decimal" value="7" oninput="calcularNotaApp()">
-      <label style="min-height:44px;display:flex;align-items:center;gap:10px;"><input id="calc-app-truncar" type="checkbox"${nativa?' role="switch"':''} onchange="calcularNotaApp()"> Truncar en vez de redondear</label>`;
+      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmin">Nota mínima</label><input class="modal-input" id="calc-app-nmin" type="text" inputmode="decimal" value="1" data-al-escribir="calcularNotaApp">
+      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-naprob">Nota de aprobación</label><input class="modal-input" id="calc-app-naprob" type="text" inputmode="decimal" value="4" data-al-escribir="calcularNotaApp">
+      <label class="modal-label" style="font-size:.8125rem;" for="calc-app-nmax">Nota máxima</label><input class="modal-input" id="calc-app-nmax" type="text" inputmode="decimal" value="7" data-al-escribir="calcularNotaApp">
+      <label style="min-height:44px;display:flex;align-items:center;gap:10px;"><input id="calc-app-truncar" type="checkbox"${nativa?' role="switch"':''} data-al-cambiar="calcularNotaApp"> Truncar en vez de redondear</label>`;
   const tabla=`
       <div class="calc-paso" role="group" aria-label="Incremento de la tabla">
         <span class="calc-paso-label">De a</span>
-        <button type="button" class="calc-paso-btn" data-paso="1" aria-pressed="true" onclick="elegirPasoCalculadoraApp(1)">1</button>
-        <button type="button" class="calc-paso-btn" data-paso="0.5" aria-pressed="false" onclick="elegirPasoCalculadoraApp(0.5)">0,5</button>
-        <input id="calc-app-paso" class="calc-paso-otro" type="text" inputmode="decimal" autocomplete="off" placeholder="Otro" aria-label="Otro incremento, en puntos" oninput="escribirPasoCalculadoraApp(this)">
+        <button type="button" class="calc-paso-btn" data-paso="1" aria-pressed="true" data-accion="elegirPasoCalculadoraApp" data-args="[1]">1</button>
+        <button type="button" class="calc-paso-btn" data-paso="0.5" aria-pressed="false" data-accion="elegirPasoCalculadoraApp" data-args="[0.5]">0,5</button>
+        <input id="calc-app-paso" class="calc-paso-otro" type="text" inputmode="decimal" autocomplete="off" placeholder="Otro" aria-label="Otro incremento, en puntos" data-al-escribir="escribirPasoCalculadoraApp" data-args="[&quot;$this&quot;]">
         <span class="calc-paso-label">puntos</span>
       </div>
       <p id="calc-app-paso-aviso" class="calc-paso-aviso" aria-live="polite"></p>
@@ -282,22 +283,22 @@ function openCalculadoraApp(){
     `;
   const destino=`
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-ramo">${nativa?'Ramo':'Guardar en un ramo'}</label>
-    <select id="calc-app-ramo" class="feedback-select" style="min-height:44px;" onchange="seleccionarRamoCalculadoraApp()"${nativa&&!S.ramos.length?' disabled':''}>
+    <select id="calc-app-ramo" class="feedback-select" style="min-height:44px;" data-al-cambiar="seleccionarRamoCalculadoraApp"${nativa&&!S.ramos.length?' disabled':''}>
       <option value="">${nativa?'Elige un ramo':'Solo calcular'}</option>${S.ramos.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join('')}
     </select>
     <label class="modal-label" style="font-size:.8125rem;" for="calc-app-destino">Evaluación o casilla</label>
-    <select id="calc-app-destino" class="feedback-select" style="min-height:44px;" onchange="calcularNotaApp()" disabled><option value="">Elige un ramo primero</option></select>
+    <select id="calc-app-destino" class="feedback-select" style="min-height:44px;" data-al-cambiar="calcularNotaApp" disabled><option value="">Elige un ramo primero</option></select>
     <p id="calc-app-destino-aviso" class="modal-desc">${nativa
       ?(S.ramos.length?'':'Agrega un ramo en Inicio para guardar una nota.')
       :'Las secciones de varias notas se editan en la ficha del ramo.'}</p>
     <p id="calc-app-guardar-aviso" class="modal-desc">El puntaje obtenido y el total no se guardan.</p>`;
-  const guardar=`<button type="button" class="btn-confirm" id="calc-app-guardar" onclick="guardarNotaCalculadoraApp()" disabled>Guardar como nota</button>`;
+  const guardar=`<button type="button" class="btn-confirm" id="calc-app-guardar" data-accion="guardarNotaCalculadoraApp" disabled>Guardar como nota</button>`;
   document.getElementById('modal-content').innerHTML=nativa?`
     <div class="calc-pantalla" id="calc-app-pantalla">
       <header class="calc-barra">
-        <button type="button" id="calc-app-cerrar" class="hoja-cerrar" aria-label="Cerrar calculadora" onclick="closeModal()"></button>
+        <button type="button" id="calc-app-cerrar" class="hoja-cerrar" aria-label="Cerrar calculadora" data-accion="closeModal"></button>
         <h1 id="modal-titulo">Calculadora de notas</h1>
-        <button type="button" class="calc-limpiar" aria-label="Limpiar puntajes" onclick="limpiarPuntajesCalculadoraApp()">Limpiar</button>
+        <button type="button" class="calc-limpiar" aria-label="Limpiar puntajes" data-accion="limpiarPuntajesCalculadoraApp">Limpiar</button>
       </header>
       <div class="calc-contenido">
         <div class="calc-principal">
@@ -329,7 +330,7 @@ function openCalculadoraApp(){
             <summary tabindex="0">Escala y redondeo</summary>
             <div class="calc-opcion-cuerpo">${escala}</div>
           </details>
-          <details id="calc-app-tabla-det" class="calc-tabla" data-diferida="true" ontoggle="if(this.open)calcularNotaApp()">
+          <details id="calc-app-tabla-det" class="calc-tabla" data-diferida="true" data-al-abrir="calcularTablaSiAbierta" data-args="[&quot;$this&quot;]">
             <summary tabindex="0">Tabla de puntaje a nota</summary>
             <div class="calc-opcion-cuerpo">${tabla}</div>
           </details>
@@ -349,7 +350,7 @@ function openCalculadoraApp(){
     </div>
     <details id="calc-app-tabla-det" class="calc-tabla" open><summary>Tabla de puntaje a nota</summary>${tabla}</details>
     ${destino}
-    <div class="modal-btns" style="position:sticky;bottom:0;background:var(--bg2);padding:8px 0;z-index:1;"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button>
+    <div class="modal-btns" style="position:sticky;bottom:0;background:var(--bg2);padding:8px 0;z-index:1;"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
       ${guardar}</div>`;
   openModal();calcularNotaApp();
   if(nativa)document.getElementById('calc-app-cerrar').focus({preventScroll:true});

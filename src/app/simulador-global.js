@@ -29,8 +29,8 @@ function openSimGlobalModal(){
     <div class="modal-btns">
       <!-- Lo que más se hace acá es terminar: esa es la acción principal.
            Reiniciar queda al lado, sin competirle (HIG: Buttons). -->
-      <button class="btn-cancel" onclick="simGlobalReset()">Reiniciar todo</button>
-      <button class="btn-confirm" onclick="closeModal()">Listo</button>
+      <button class="btn-cancel" data-accion="simGlobalReset">Reiniciar todo</button>
+      <button class="btn-confirm" data-accion="closeModal">Listo</button>
     </div>`;
   openModal();
   renderSimGlobal();
@@ -172,17 +172,17 @@ function renderSimGlobalList(){
           <div class="simg-row-name"><span class="simg-dot" style="background:${esc(r.color)}"></span><span>${esc(r.nombre)}</span></div>
         </div>
         <div class="simg-stepper">
-          <button type="button" class="simg-step" ${piso?'disabled':''} onclick="simGlobalStep('${id}',-${escalaNotas().paso})" aria-label="Bajar la nota de ${esc(r.nombre)}">−</button>
+          <button type="button" class="simg-step" ${piso?'disabled':''} data-accion="simGlobalStep" data-args="${argsAccion(String(id),-(escalaNotas().paso))}" aria-label="Bajar la nota de ${esc(r.nombre)}">−</button>
           <input class="simg-val ${isHyp?'hyp':'real'}" style="color:${color}" value="${val}" placeholder="—"
             inputmode="decimal" maxlength="4" aria-label="Nota simulada de ${esc(r.nombre)}"
-            oninput="simGlobalTyping('${id}',this.value)"
-            onchange="simGlobalSet('${id}',this.value)"
-            onfocus="this.select()"/>
-          <button type="button" class="simg-step" ${tope?'disabled':''} onclick="simGlobalStep('${id}',${escalaNotas().paso})" aria-label="Subir la nota de ${esc(r.nombre)}">+</button>
+            data-al-escribir="simGlobalTyping" data-args-al-escribir="${argsAccion(String(id),'$valor')}"
+            data-al-cambiar="simGlobalSet" data-args-al-cambiar="${argsAccion(String(id),'$valor')}"
+            data-al-enfocar="seleccionarTexto" data-args-al-enfocar="[&quot;$this&quot;]"/>
+          <button type="button" class="simg-step" ${tope?'disabled':''} data-accion="simGlobalStep" data-args="${argsAccion(String(id),escalaNotas().paso)}" aria-label="Subir la nota de ${esc(r.nombre)}">+</button>
         </div>
         <div class="simg-row-meta">
           <span>${metaLeft}</span>
-          ${isHyp?`<button class="simg-reset" onclick="simGlobalClear('${id}')">Volver al real</button>`:'<span></span>'}
+          ${isHyp?`<button class="simg-reset" data-accion="simGlobalClear" data-args="${argsAccion(String(id))}">Volver al real</button>`:'<span></span>'}
         </div>
       </div>`;
   }).join('');

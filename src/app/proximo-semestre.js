@@ -165,14 +165,14 @@ function abrirProximoSemestre(volviendo=false){
     <p class="modal-desc">Elige los ramos que quieres tomar en ${esc(periodo)}. Te decimos si cumples los prerrequisitos y, cuando BuscaCursos publique la oferta, te armamos horarios sin topes.</p>
     <label class="px-label" for="px-buscar">Agregar ramo</label>
     <input type="search" id="px-buscar" class="px-buscar" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"
-      placeholder="Sigla o nombre, ej.: MAT1620" oninput="proximoBuscar(this.value)" aria-describedby="px-limite"/>
+      placeholder="Sigla o nombre, ej.: MAT1620" data-al-escribir="proximoBuscar" data-args="[&quot;$valor&quot;]" aria-describedby="px-limite"/>
     <div id="px-resultados" class="px-resultados"></div>
     <div id="px-sugeridos"></div>
     <ul id="px-ramos" class="px-ramos" aria-live="polite"></ul>
     <p id="px-limite" class="px-nota">Es una guía con los datos del catálogo UC: la UC decide al inscribir y puede haber convalidaciones que no vemos.</p>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button>
-      <button type="button" class="btn-confirm" id="px-ver-horarios" onclick="proximoVerHorarios()">Ver horarios</button>
+      <button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
+      <button type="button" class="btn-confirm" id="px-ver-horarios" data-accion="proximoVerHorarios">Ver horarios</button>
     </div>`;
   openModal();
   proximoPintarRamos();
@@ -181,9 +181,10 @@ function proximoBuscar(q){
   const caja=document.getElementById('px-resultados');
   if(!caja)return;
   const lista=proximoResultados(q,S,_proximo.ramos.map(r=>r.sigla));
-  caja.innerHTML=lista.map(r=>`<button type="button" class="px-resultado" onclick="proximoAgregar('${r.sigla}',this.dataset.nombre)" data-nombre="${esc(r.nombre)}">
+  caja.innerHTML=lista.map(r=>`<button type="button" class="px-resultado" data-accion="proximoAgregar" data-args="${argsAccion(String(r.sigla),String(r.nombre))}" data-nombre="${esc(r.nombre)}">
     <span class="px-sigla">${esc(r.sigla)}</span><span class="px-nombre">${r.nombre?esc(r.nombre):'Agregar esta sigla'}</span></button>`).join('');
 }
+function cargarSemestresDesdeProximo(){closeModal();openAvanceCurricular();}
 function proximoAgregar(sigla,nombre){
   sigla=String(sigla||'').toUpperCase();
   if(!PROXIMO_SIGLA_RE.test(sigla)||_proximo.ramos.some(r=>r.sigla===sigla))return;
@@ -203,18 +204,18 @@ function proximoRamoHTML(r){
   let req;
   if(_proximo.estadoReq==='cargando'&&!_proximo.requisitos.has(r.sigla))req='<p class="px-req px-neutro">Revisando prerrequisitos…</p>';
   else if(_proximo.estadoReq==='error'&&!_proximo.requisitos.has(r.sigla))
-    req='<p class="px-req px-neutro">No pudimos revisar los prerrequisitos. <button type="button" class="px-enlace" onclick="proximoActualizarRequisitos()">Reintentar</button></p>';
+    req='<p class="px-req px-neutro">No pudimos revisar los prerrequisitos. <button type="button" class="px-enlace" data-accion="proximoActualizarRequisitos">Reintentar</button></p>';
   else{
     const ev=proximoEvaluar(r.sigla),a=proximoAvisoRequisito(ev);
     req=`<p class="px-req px-${a.tono}"><span class="px-punto" aria-hidden="true"></span>${esc(a.titulo)}</p>`
       +(a.detalle?`<p class="px-req-detalle">${esc(a.detalle)}</p>`:'')
       +(a.restriccion?`<p class="px-req-detalle">${esc(a.restriccion)}</p>`:'')
-      +(a.accion==='ficha'&&typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible()?'<button type="button" class="px-enlace" onclick="closeModal();openAvanceCurricular()">Cargar semestres pasados</button>':'')
+      +(a.accion==='ficha'&&typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible()?'<button type="button" class="px-enlace" data-accion="cargarSemestresDesdeProximo">Cargar semestres pasados</button>':'')
       +(ev.texto&&ev.estado!=='sin_requisitos'?`<details class="px-catalogo"><summary>Texto del catálogo</summary><p>${esc(ev.texto)}</p></details>`:'');
   }
   return `<li class="px-ramo">
     <div class="px-ramo-cab"><span class="px-sigla">${esc(r.sigla)}</span><span class="px-nombre">${esc(r.nombre)}</span>
-      <button type="button" class="px-quitar" onclick="proximoQuitar('${r.sigla}')" aria-label="Quitar ${esc(r.sigla)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <button type="button" class="px-quitar" data-accion="proximoQuitar" data-args="${argsAccion(String(r.sigla))}" aria-label="Quitar ${esc(r.sigla)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     ${req}</li>`;
 }
 function proximoPintarRamos(){
@@ -226,7 +227,7 @@ function proximoPintarRamos(){
   if(sug){
     const s=proximoSugeridos(S,elegidas).slice(0,8);
     sug.innerHTML=s.length?`<p class="px-label">De tu malla (${proximoSemestreObjetivo(S)}° semestre)</p><div class="px-chips">${s.map(r=>
-      `<button type="button" class="px-chip" onclick="proximoAgregar('${r.sigla}',this.dataset.nombre)" data-nombre="${esc(r.nombre)}" aria-label="Agregar ${esc(r.nombre)} (${r.sigla})">+ ${esc(r.sigla)}</button>`).join('')}</div>`:'';
+      `<button type="button" class="px-chip" data-accion="proximoAgregar" data-args="${argsAccion(String(r.sigla),String(r.nombre))}" data-nombre="${esc(r.nombre)}" aria-label="Agregar ${esc(r.nombre)} (${r.sigla})">+ ${esc(r.sigla)}</button>`).join('')}</div>`:'';
   }
   const ver=document.getElementById('px-ver-horarios');
   if(ver)ver.disabled=!_proximo.ramos.length;
@@ -271,12 +272,12 @@ function proximoVerHorarios(){
     <div class="px-armador">
     <div class="px-dias" role="group" aria-labelledby="px-dias-titulo">
       <span id="px-dias-titulo" class="px-label">Día libre</span>
-      ${PROXIMO_DIAS_SEMANA.map(d=>`<button type="button" class="px-dia" aria-pressed="${_proximo.diasLibres.has(d)}" aria-label="${nombreDia[d]} libre" onclick="proximoAlternarDia('${d}',this)">${d==='W'?'Mi':nombreDia[d].slice(0,2)}</button>`).join('')}
+      ${PROXIMO_DIAS_SEMANA.map(d=>`<button type="button" class="px-dia" aria-pressed="${_proximo.diasLibres.has(d)}" aria-label="${nombreDia[d]} libre" data-accion="proximoAlternarDia" data-args="${argsAccion(String(d),'$this')}">${d==='W'?'Mi':nombreDia[d].slice(0,2)}</button>`).join('')}
     </div>
     <div id="px-horarios" aria-live="polite"></div>
     </div>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="abrirProximoSemestre(true)">Atrás</button>
+      <button type="button" class="btn-cancel" data-accion="abrirProximoSemestre" data-args="[true]">Atrás</button>
     </div>`;
   if(typeof track==='function')track('proximo_horarios_vistos',{ramos:_proximo.ramos.length});
   const caja=document.getElementById('px-horarios');
@@ -336,7 +337,7 @@ function proximoSeccionTexto(s){
   return `Secc. ${s.seccion}${profes.length?' · '+profes.join(', '):''}${cupos}`;
 }
 function proximoHorariosHTML({periodo,siglas,filas,resultado},estadoRed,opcion=0){
-  if(estadoRed==='error')return `<p class="px-nota">No pudimos traer la oferta. Revisa tu conexión. <button type="button" class="px-enlace" onclick="proximoVerHorarios()">Reintentar</button></p>`;
+  if(estadoRed==='error')return `<p class="px-nota">No pudimos traer la oferta. Revisa tu conexión. <button type="button" class="px-enlace" data-accion="proximoVerHorarios">Reintentar</button></p>`;
   if(!filas.length)return `<p class="px-vacio">BuscaCursos todavía no publica la oferta de ${esc(periodo)}. Cuando esté, aquí verás tus horarios sin topes.</p>`;
   const partes=[];
   if(resultado.sinSecciones.length)partes.push(`<p class="px-vacio">${esc(proximoLista(resultado.sinSecciones))} no ${resultado.sinSecciones.length>1?'tienen':'tiene'} secciones en ${esc(periodo)}. Quítalo para ver horarios.</p>`);
@@ -351,20 +352,20 @@ function proximoHorariosHTML({periodo,siglas,filas,resultado},estadoRed,opcion=0
   const resumen=x=>`${x.diasFijos} día${x.diasFijos!==1?'s':''} · ${x.ventanas} ventana${x.ventanas!==1?'s':''}`;
   const avisos=c.avisos.map(proximoAvisoHorario).filter(Boolean);
   const selector=`<div class="px-selector" role="group" aria-label="Opciones de horario">${resultado.combinaciones.map((x,j)=>
-    `<button type="button" class="px-sel" aria-pressed="${j===i}" aria-controls="px-op-activa" onclick="proximoElegirOpcion(${j})"><span class="px-sel-titulo">Opción ${j+1}</span><span class="px-resumen px-num">${resumen(x)}</span>${x.avisos.length?`<span class="px-sel-aviso">${x.avisos.length} aviso${x.avisos.length!==1?'s':''}</span>`:''}</button>`).join('')}</div>`;
+    `<button type="button" class="px-sel" aria-pressed="${j===i}" aria-controls="px-op-activa" data-accion="proximoElegirOpcion" data-args="${argsAccion(j)}"><span class="px-sel-titulo">Opción ${j+1}</span><span class="px-resumen px-num">${resumen(x)}</span>${x.avisos.length?`<span class="px-sel-aviso">${x.avisos.length} aviso${x.avisos.length!==1?'s':''}</span>`:''}</button>`).join('')}</div>`;
   const nav=total>1?`<div class="px-nav">
-      <button type="button" class="px-flecha" onclick="proximoElegirOpcion(${i-1})" ${i===0?'disabled':''} aria-label="Opción anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" class="px-flecha" data-accion="proximoElegirOpcion" data-args="${argsAccion(i-1)}" ${i===0?'disabled':''} aria-label="Opción anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <span class="px-nav-texto px-num">Opción ${i+1} de ${total}</span>
-      <button type="button" class="px-flecha" onclick="proximoElegirOpcion(${i+1})" ${i===total-1?'disabled':''} aria-label="Opción siguiente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="px-flecha" data-accion="proximoElegirOpcion" data-args="${argsAccion(i+1)}" ${i===total-1?'disabled':''} aria-label="Opción siguiente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>`:'';
-  const activa=`<section class="px-opcion" id="px-op-activa" aria-labelledby="px-op-${i}" ontouchstart="proximoToqueInicio(event)" ontouchend="proximoToqueFin(event)">
+  const activa=`<section class="px-opcion" id="px-op-activa" aria-labelledby="px-op-${i}" data-al-tocar="proximoToqueInicio" data-args-al-tocar="[&quot;$evento&quot;]" data-al-soltar="proximoToqueFin" data-args-al-soltar="[&quot;$evento&quot;]">
       <h3 id="px-op-${i}" class="px-opcion-titulo">Opción ${i+1}<span class="px-resumen px-num">${resumen(c)}</span></h3>
       ${proximoGrillaHTML(c)}
       <ul class="px-secciones">${c.ramos.map(r=>`<li><span class="px-sigla">${esc(r.sigla)}</span> ${esc(proximoSeccionTexto(r.secciones[0]))} <span class="px-nrc px-num">NRC ${esc(r.secciones[0].nrc)}</span>${r.secciones.length>1?`<br><span class="px-otras">Mismo horario: ${r.secciones.slice(1).map(s=>'secc. '+esc(s.seccion)).join(', ')}</span>`:''}</li>`).join('')}</ul>
       ${avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
       <div class="px-acciones">
-        <button type="button" class="btn-cancel px-copiar" onclick="proximoCopiarNRC(${i})">Copiar NRC</button>
-        <button type="button" class="btn-confirm px-compartir" onclick="proximoCompartirHorario(${i})">Compartir horario</button>
+        <button type="button" class="btn-cancel px-copiar" data-accion="proximoCopiarNRC" data-args="${argsAccion(i)}">Copiar NRC</button>
+        <button type="button" class="btn-confirm px-compartir" data-accion="proximoCompartirHorario" data-args="${argsAccion(i)}">Compartir horario</button>
       </div>
     </section>`;
   return `<div class="px-resultados-horario${total>1?' px-varias':''}">${total>1?selector:''}<div class="px-detalle">${nav}${activa}</div></div>`

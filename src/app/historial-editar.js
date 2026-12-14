@@ -28,11 +28,11 @@ function openEditHistRamoModal(histId,ramoId){
     <div class="modal-input"><input type="text" inputmode="decimal" id="m-hist-avg" value="${actual!==null?nf(actual):''}" placeholder="Ej: 5,4" maxlength="4"/></div>
     ${calculado!==null?`<p style="font-size:0.75rem;color:var(--fg3);margin:-6px 0 14px;">Calculado desde sus evaluaciones: <b>${fmtPromedio(calculado)}</b></p>`:''}
     ${selectorExclusionPromedio(r,'m-hist-promedio')}
-    <button type="button" class="btn-cancel" onclick="abrirNotaOficialHistorial('${esc(histId)}','${esc(ramoId)}')">Usar nota del portal</button>
+    <button type="button" class="btn-cancel" data-accion="abrirNotaOficialHistorial" data-args="${argsAccion(String(histId),String(ramoId))}">Usar nota del portal</button>
     <div id="m-hist-err" style="display:none;font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></div>
     <div class="modal-btns">
-      ${esOverride?`<button class="btn-cancel" onclick="resetHistRamoAvg('${esc(histId)}','${esc(ramoId)}')">Restaurar</button>`:`<button class="btn-cancel" onclick="closeModal()">Cancelar</button>`}
-      <button class="btn-confirm" onclick="confirmEditHistRamo('${esc(histId)}','${esc(ramoId)}')">Guardar</button>
+      ${esOverride?`<button class="btn-cancel" data-accion="resetHistRamoAvg" data-args="${argsAccion(String(histId),String(ramoId))}">Restaurar</button>`:`<button class="btn-cancel" data-accion="closeModal">Cancelar</button>`}
+      <button class="btn-confirm" data-accion="confirmEditHistRamo" data-args="${argsAccion(String(histId),String(ramoId))}">Guardar</button>
     </div>`;
   openModal();
   setTimeout(()=>{const i=document.getElementById('m-hist-avg');if(i){i.focus();i.select();}},100);

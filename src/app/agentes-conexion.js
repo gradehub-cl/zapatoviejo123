@@ -23,12 +23,12 @@ const MCP_URL_BASE='https://gradehub.cl/mcp/';
 function pintarAgentesConectados(){
   const raiz=document.getElementById('s-agent-list');if(!raiz)return;
   if(agentesCargando){raiz.innerHTML='<div class="agent-list-empty" aria-live="polite">Buscando tus agentes conectados…</div>';return;}
-  if(agentesError){raiz.innerHTML=`<div class="agent-list-empty" role="alert">${esc(agentesError)} <button type="button" class="agent-retry" onclick="cargarAgentesConectados()">Reintentar</button></div>`;return;}
+  if(agentesError){raiz.innerHTML=`<div class="agent-list-empty" role="alert">${esc(agentesError)} <button type="button" class="agent-retry" data-accion="cargarAgentesConectados">Reintentar</button></div>`;return;}
   if(!agentesConectados.length){raiz.innerHTML='<div class="agent-list-empty">Todavía no tienes agentes conectados.</div>';return;}
   raiz.innerHTML=agentesConectados.map(a=>{
     const nombre=a.agente||'Agente';
     return `<article class="agent-link-card">
-      <div class="agent-link-heading"><div><b>${esc(nombre)}</b><span>Conectado desde ${esc(fechaAgente(a.created_at,'fecha no disponible'))}</span></div><button type="button" class="agent-revoke" onclick="confirmarRevocarAgente('${esc(a.id)}')">Desconectar</button></div>
+      <div class="agent-link-heading"><div><b>${esc(nombre)}</b><span>Conectado desde ${esc(fechaAgente(a.created_at,'fecha no disponible'))}</span></div><button type="button" class="agent-revoke" data-accion="confirmarRevocarAgente" data-args="${argsAccion(String(a.id))}">Desconectar</button></div>
       <dl class="agent-link-meta"><div><dt>Último uso</dt><dd>${esc(fechaAgente(a.last_used_at,'Aún no se ha usado'))}</dd></div><div><dt>Vence</dt><dd>${esc(fechaAgente(a.expires_at,'fecha no disponible'))}</dd></div></dl>
     </article>`;
   }).join('');
@@ -116,7 +116,7 @@ function pintarUrlAgente(){
   raiz.innerHTML=`<div class="agent-url-box">
     <div class="agent-url-warn">Es como una contraseña: quien la tenga ve tus ramos y notas. Pégala solo en el conector; no la envíes por el chat. No se vuelve a mostrar.</div>
     <code class="agent-url-value">${esc(agenteUrlActual)}</code>
-    <button type="button" class="agent-refresh" onclick="copiarUrlAgente()">Copiar URL del conector</button>
+    <button type="button" class="agent-refresh" data-accion="copiarUrlAgente">Copiar URL del conector</button>
   </div>`;
 }
 // Lo que un agente hace con GradeHub no es una función de la app: es lo que el
@@ -298,7 +298,7 @@ function pintarCanvasAgente(){
   if(canvasAgente.estado==='conectado'){
     raiz.innerHTML='<div class="agent-canvas-card">'+titulo
       +'<span>Conectado hasta el '+esc(fechaCanvasAgente(canvasAgente.vence))+'. Tu agente lee tus cursos, notas publicadas, avisos y el programa; no entrega tareas ni escribe mensajes.</span>'
-      +error+'<button type="button" class="agent-canvas-quitar" onclick="quitarCanvasAgente()"'+(canvasAgente.ocupado?' disabled':'')+'>Quitar acceso</button></div>';
+      +error+'<button type="button" class="agent-canvas-quitar" data-accion="quitarCanvasAgente"'+(canvasAgente.ocupado?' disabled':'')+'>Quitar acceso</button></div>';
     return;
   }
   if(canvasAgente.desdeApp){
@@ -306,7 +306,7 @@ function pintarCanvasAgente(){
     raiz.innerHTML='<div class="agent-canvas-card">'+titulo
       +'<span>Así puede ver tus cursos, notas publicadas, avisos y el programa, y proponerte cambios que tú revisas. Solo lee: no entrega tareas ni escribe mensajes.</span>'
       +error
-      +'<button type="button" class="settings-reset-btn agent-url-create" onclick="conectarCanvasAgenteDesdeApp()"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Dejar que mi agente lea Canvas')+'</button>'
+      +'<button type="button" class="settings-reset-btn agent-url-create" data-accion="conectarCanvasAgenteDesdeApp"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Dejar que mi agente lea Canvas')+'</button>'
       +'<span class="agent-explainer-no">Usa la conexión de Canvas que ya tienes en esta app. Queda cifrada en GradeHub por 90 días y la puedes quitar acá cuando quieras.</span></div>';
     return;
   }
@@ -316,7 +316,7 @@ function pintarCanvasAgente(){
     +'<p class="settings-help" style="margin-top:0;">En Canvas, entra a tu cuenta, abre su configuración y toca «Nuevo token de acceso». Cópialo y pégalo acá.</p>'
     +'<div class="modal-input"><input type="password" id="s-agent-canvas-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234~…" maxlength="120"/></div>'
     +error
-    +'<button type="button" class="settings-reset-btn agent-url-create" onclick="conectarCanvasAgente()"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Conectar Canvas a mi agente')+'</button>'
+    +'<button type="button" class="settings-reset-btn agent-url-create" data-accion="conectarCanvasAgente"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Conectar Canvas a mi agente')+'</button>'
     +'<span class="agent-explainer-no">Queda cifrado en GradeHub por 90 días. Lo puedes quitar acá o borrar el token en Canvas cuando quieras.</span></div>';
 }
 async function cargarCanvasAgente(){

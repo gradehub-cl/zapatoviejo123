@@ -94,7 +94,7 @@ function resumenInicioAlumnosHTML(r,{ramo='',orden='urgencia',dia=0,limite=6}={}
 function alumnosDiaResumenHTML(grupo){
   return `<div class="modal-title">${esc(grupo[0].nombre)}</div><p class="modal-desc">${esc(grupo[0].ramo.nombre)}</p>
     <ul class="ras-lista">${grupo.map(e=>`<li><button type="button" class="ras-fila" data-ver-alumno="${esc(e.al.id)}" data-alumno-ramo="${esc(e.ramo.id)}"><b>${esc(e.al.nombre_visible)}</b><span>${esc(e.hora||'—')}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
 }
 function contenidoAlumnoPanelHTML(al,compDe,ahora){
   return `${(al.ramos||[]).map(r=>{const comp=compDe(al,r)||{};return antesAhoraAlumnoHTML(metricasAlumnoRamoPanel(al,r,compDe),{inicios:new Map([[r.id,inicioRamoPanel(al,r)]]),seccion:comp.sinSeccion||Number.isInteger(comp.seccion),sinSeccion:!!comp.sinSeccion});}).join('')}

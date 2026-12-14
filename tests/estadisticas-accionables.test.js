@@ -57,7 +57,7 @@ console.log('\n=== Evolución del promedio por semestre ===');
     gpaHistorial:h=>h.gpa??null,semester:()=> '2026-2',
     fmtPromedio:n=>n.toFixed(1),nf:(n,d)=>n.toFixed(d),
     escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1}),notaDeAprobar:()=>'4,0',
-    esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')};
+    esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),argsAccion:(...a)=>JSON.stringify(a).replaceAll('"','&quot;')};
   vm.createContext(contexto);
   vm.runInContext(fs.readFileSync(path.join(raiz,'engine.js'),'utf8'),contexto);
   vm.runInContext(app.match(/function notaFinalOficial\(.*\n/)[0],contexto);

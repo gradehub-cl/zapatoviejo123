@@ -76,7 +76,7 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
   // no se cierra ni arrastrándolo ni tocando fuera, una ventana sin botón deja a
   // la persona encerrada — y estas son de una sola línea, sin formulario ni
   // botones propios. En la pestaña no va: ahí no hay nada que cerrar.
-  const salida=()=>titulo?'<div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>':'';
+  const salida=()=>titulo?'<div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>':'';
   raiz.innerHTML=cabecera('Espacio de profesor')+'<p class="profesor-info" role="status">Revisando tu acceso…</p>';
   const ficha=await perfilProfesorActual();
   if(!ficha.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
@@ -132,7 +132,7 @@ function renderPostulacionProfesor(raiz){
       <label class="modal-label" for="profesor-nombre">Nombre público</label><input id="profesor-nombre" type="text" maxlength="100" minlength="2" required autocomplete="name">
       <label class="modal-label" for="profesor-presentacion">Qué ramos enseñas y qué experiencia tienes</label><textarea id="profesor-presentacion" minlength="20" maxlength="1500" required></textarea>
       <p class="profesor-info">Nadie verá tus notas. Cada anuncio que prepares necesitará otra aprobación.</p>
-      <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button><button class="btn-confirm" type="submit">Enviar postulación</button></div>
+      <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button class="btn-confirm" type="submit">Enviar postulación</button></div>
       <p class="profesor-estado" role="status" aria-live="polite"></p>
     </form>`;
   const form=raiz.querySelector('#profesor-postular'),estado=form.querySelector('.profesor-estado');
@@ -151,7 +151,7 @@ function renderPostulacionProfesor(raiz){
       if(typeof cargarPerfilProfesor==='function')cargarPerfilProfesor().then(()=>{
         if(typeof renderSettingsSiAbierto==='function')renderSettingsSiAbierto();
       }).catch(()=>{});
-      raiz.innerHTML='<div class="modal-title" id="modal-titulo">Postulación enviada</div><p class="profesor-info" role="status">Quedó pendiente de revisión. Aún no puedes publicar clases. En Ajustes · Apoyo puedes ver en qué va.</p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>';
+      raiz.innerHTML='<div class="modal-title" id="modal-titulo">Postulación enviada</div><p class="profesor-info" role="status">Quedó pendiente de revisión. Aún no puedes publicar clases. En Ajustes · Apoyo puedes ver en qué va.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>';
       return;
     }
     estado.textContent=resultado.error;boton.disabled=false;enviando=false;

@@ -101,7 +101,7 @@ async function pintarConsensoDisponible(r){
   }
   const n=hit.respaldos;
   el.className='weight-setup-nudge';
-  el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>${n} estudiantes de tu universidad reportan otras ponderaciones.</b><br>Coincidieron entre ellos. No salen del programa del curso: míralas y decide tú.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" onclick="verConsensoDisponible('${esc(r.id)}')">Ver la que reportan</button></div></div>`;
+  el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div><b>${n} estudiantes de tu universidad reportan otras ponderaciones.</b><br>Coincidieron entre ellos. No salen del programa del curso: míralas y decide tú.<div style="margin-top:8px;"><button type="button" class="rep-link" style="width:auto;padding:7px 12px;margin:0;" data-accion="verConsensoDisponible" data-args="${argsAccion(String(r.id))}">Ver la que reportan</button></div></div>`;
   el.style.display='flex';
 }
 
@@ -125,8 +125,8 @@ async function verConsensoDisponible(ramoId){
     <ul style="margin:10px 0 0;padding-left:18px;font-size:0.875rem;color:var(--fg2);line-height:1.6;">${pauta.categorias.map(fila).join('')}</ul>
     ${aviso}
     <div class="modal-btns" style="margin-top:16px;">
-      <button type="button" class="btn-cancel" onclick="dejarLaMia('${esc(r.id)}')">Dejar la mía</button>
-      <button type="button" class="btn-confirm" onclick="adoptarConsenso('${esc(r.id)}')">Usar esta</button>
+      <button type="button" class="btn-cancel" data-accion="dejarLaMia" data-args="${argsAccion(String(r.id))}">Dejar la mía</button>
+      <button type="button" class="btn-confirm" data-accion="adoptarConsenso" data-args="${argsAccion(String(r.id))}">Usar esta</button>
     </div>`;
   openModal();
   return mias;

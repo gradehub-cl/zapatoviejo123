@@ -88,20 +88,20 @@ function pendientesAgenteInicio(){
     ?propuestasRamosAgente[0].ramos.filter(r=>!ramoPropuestoYaEsta(r)):[];
   if(ramos.length)filas.push({
     titulo:ramos.length===1?'1 ramo para agregar':`${ramos.length} ramos para agregar`,
-    detalle:'De tu horario',accion:'abrirRamosPropuestos()',
+    detalle:'De tu horario',accion:['abrirRamosPropuestos'],
   });
   for(const p of propuestasHorarioVigentes()){
     const r=ramoDePropuestaPauta(p);
-    if(r)filas.push({titulo:r.nombre,detalle:'Horario de clases',accion:`abrirPropuestaHorario('${esc(p.id)}')`});
+    if(r)filas.push({titulo:r.nombre,detalle:'Horario de clases',accion:['abrirPropuestaHorario',String(p.id)]});
   }
   for(const p of propuestasDatosVigentes()){
     const r=ramoDePropuestaPauta(p);
-    if(r)filas.push({titulo:r.nombre,detalle:textoCamposDatos(p),accion:`abrirPropuestaDatos('${esc(p.id)}')`});
+    if(r)filas.push({titulo:r.nombre,detalle:textoCamposDatos(p),accion:['abrirPropuestaDatos',String(p.id)]});
   }
   filas.push(...marcasPendientesInicio(),...clasesPendientesInicio(),...semestresPendientesInicio());
   for(const p of (typeof propuestasPautaAgente!=='undefined'?propuestasPautaAgente:[])){
     const r=ramoDePropuestaPauta(p);
-    filas.push({titulo:(r&&r.nombre)||p.ramo,detalle:p.tipo==='programa'?'Programa con reglas':'Ponderaciones',accion:'abrirPropuestasPautaAgente()'});
+    filas.push({titulo:(r&&r.nombre)||p.ramo,detalle:p.tipo==='programa'?'Programa con reglas':'Ponderaciones',accion:['abrirPropuestasPautaAgente']});
   }
   for(const r of S.ramos||[]){
     const partes=[];
@@ -111,7 +111,7 @@ function pendientesAgenteInicio(){
     if(notas)partes.push(notas===1?'1 nota':`${notas} notas`);
     if(fechas)partes.push(fechas===1?'1 fecha':`${fechas} fechas`);
     if(ajustes)partes.push(ajustes.decimas.length&&ajustes.faltas!==null?'Décimas y faltas':ajustes.decimas.length?'Décimas':'Faltas');
-    if(partes.length)filas.push({titulo:r.nombre,detalle:partes.join(' · '),accion:`openRamo('${esc(r.id)}')`});
+    if(partes.length)filas.push({titulo:r.nombre,detalle:partes.join(' · '),accion:['openRamo',String(r.id)]});
   }
   return filas;
 }
@@ -142,12 +142,12 @@ function renderAgenteInicio(){
         <div class="home-agente-txt">
           <p>${esc(a.texto)}</p>
           <span class="home-agente-meta">${esc(meta)}</span>
-          ${r?`<button type="button" class="home-agente-link" onclick="openRamo('${esc(r.id)}')">Ver ramo</button>`:''}
+          ${r?`<button type="button" class="home-agente-link" data-accion="openRamo" data-args="${argsAccion(String(r.id))}">Ver ramo</button>`:''}
         </div>
-        <button type="button" class="home-agente-cerrar" onclick="descartarAvisoAgente('${esc(a.id)}')" aria-label="Descartar aviso: ${esc(a.texto)}">${ICONO_AGENTE_CERRAR}</button>
+        <button type="button" class="home-agente-cerrar" data-accion="descartarAvisoAgente" data-args="${argsAccion(String(a.id))}" aria-label="Descartar aviso: ${esc(a.texto)}">${ICONO_AGENTE_CERRAR}</button>
       </li>`;}).join('')}</ul>`:''}
     ${pendientes.length?`<ul class="home-agente-lista" aria-label="Por revisar">${pendientes.map(p=>`<li>
-      <button type="button" class="home-agente-revisar" onclick="${p.accion}">
+      <button type="button" class="home-agente-revisar" data-accion="${esc(p.accion[0])}" data-args="${argsAccion(...p.accion.slice(1))}">
         <span class="home-agente-ic">${ICONO_AGENTE_REVISAR}</span>
         <span class="home-agente-txt"><strong>${esc(p.titulo)}</strong><span class="home-agente-meta">${esc(p.detalle)}</span></span>
         <span class="home-agente-cta">Revisar<span class="chevron-r" aria-hidden="true">›</span></span>
@@ -216,8 +216,8 @@ function abrirPropuestaHorario(id){
     <ul class="agente-horario-lista">${p.bloques.map(b=>`<li><b>${esc(textoBloqueHorario(b))}</b>${b.tipo||b.sala?`<span>${esc([b.tipo,b.sala].filter(Boolean).join(' · '))}</span>`:''}</li>`).join('')}</ul>
     ${actuales.length?`<p class="agent-proposal-help">Reemplaza ${actuales.length===1?'el bloque':'los '+actuales.length+' bloques'} que tienes ahora. Las clases que marcaste «no voy» siguen así si no cambian de hora.</p>`:''}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="confirmarDescartarPropuestaHorario('${esc(p.id)}')">Descartar</button>
-      <button type="button" class="btn-confirm" onclick="revisarPropuestaHorario('${esc(p.id)}')">Revisar y guardar</button>
+      <button type="button" class="btn-cancel" data-accion="confirmarDescartarPropuestaHorario" data-args="${argsAccion(String(p.id))}">Descartar</button>
+      <button type="button" class="btn-confirm" data-accion="revisarPropuestaHorario" data-args="${argsAccion(String(p.id))}">Revisar y guardar</button>
     </div>`;
   openModal();
 }
@@ -296,8 +296,8 @@ function abrirPropuestaDatos(id){
     ${'notaFinal' in p.datos&&!fuera?'<p class="agent-proposal-help">La nota final oficial manda sobre la calculada en tu promedio.</p>':''}
     ${fuera?`<p class="agent-proposal-warning">La nota final está fuera de la escala de tu universidad; no se va a guardar.</p>`:''}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="descartarPropuestaDatos('${esc(p.id)}')">Descartar</button>
-      <button type="button" class="btn-confirm" onclick="aplicarPropuestaDatos('${esc(p.id)}')">Guardar cambios</button>
+      <button type="button" class="btn-cancel" data-accion="descartarPropuestaDatos" data-args="${argsAccion(String(p.id))}">Descartar</button>
+      <button type="button" class="btn-confirm" data-accion="aplicarPropuestaDatos" data-args="${argsAccion(String(p.id))}">Guardar cambios</button>
     </div>`;
   openModal();
 }
@@ -386,7 +386,7 @@ function marcasPendientesInicio(){
     const {r,cat,slot}=destinoMarca(p);
     if(!r)continue;
     const que=cat?nombreMarca(r,cat,slot):p.evaluacion;
-    out.push({titulo:r.nombre,detalle:p.tipo==='ausencia'?`Ausencia justificada · ${que}`:`Recorrección · ${que}`,accion:`abrirPropuestaMarca('${esc(p.id)}')`});
+    out.push({titulo:r.nombre,detalle:p.tipo==='ausencia'?`Ausencia justificada · ${que}`:`Recorrección · ${que}`,accion:['abrirPropuestaMarca',String(p.id)]});
   }
   return out;
 }
@@ -405,10 +405,10 @@ function abrirPropuestaMarca(id){
     if(!a)cuerpo=`<p class="agent-proposal-warning">${evaluacionSinNota(cat)?'Tu programa no dice qué pasa si faltas a esta evaluación, así que no se puede marcar.':'Esta evaluación ya tiene nota: una ausencia no aplica.'}</p>`;
     else if(a.oficial){
       cuerpo=`<p class="agente-marca-efecto">${esc(a.texto)}</p>`;
-      boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaMarca('${esc(p.id)}')">Marcar justificada</button>`;
+      boton=`<button type="button" class="btn-confirm" data-accion="aplicarPropuestaMarca" data-args="${argsAccion(String(p.id))}">Marcar justificada</button>`;
     }else{
       cuerpo='<p class="agente-marca-efecto">Tu programa no trae la regla. Elige tú a dónde va el porcentaje, como dice tu curso.</p>';
-      boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaMarca('${esc(p.id)}')">Elegir regla</button>`;
+      boton=`<button type="button" class="btn-confirm" data-accion="aplicarPropuestaMarca" data-args="${argsAccion(String(p.id))}">Elegir regla</button>`;
     }
   }else if(!nota){
     cuerpo='<p class="agent-proposal-warning">Esta evaluación no tiene nota en GradeHub, así que no hay qué recorregir.</p>';
@@ -417,15 +417,15 @@ function abrirPropuestaMarca(id){
     cuerpo=`<dl class="agente-datos-lista"><div><dt>Nota</dt><dd><b>${esc(nf(nota.valor))}</b></dd></div>
       <div><dt>Plazo</dt><dd>${esc(plazo.fecha?textoPlazoRecorreccion(plazo):'Sin plazo calculable')}</dd></div></dl>
       <p class="agent-proposal-help">Queda como «Falta mandar» en la ficha. La nota no cambia.</p>`;
-    boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaMarca('${esc(p.id)}')">Marcar pendiente</button>`;
+    boton=`<button type="button" class="btn-confirm" data-accion="aplicarPropuestaMarca" data-args="${argsAccion(String(p.id))}">Marcar pendiente</button>`;
   }
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title">${esc(titulo)}</h2>
     <p class="modal-desc"><b>${esc(r.nombre)} · ${esc(que)}</b>. Tu agente lo sacó ${esc(deFuenteAgente(p.fuente))}. Todavía no está guardado.</p>
     ${cuerpo}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="descartarPropuestaMarca('${esc(p.id)}')">Descartar</button>
-      ${boton||`<button type="button" class="btn-confirm" onclick="closeModal()">Cerrar</button>`}
+      <button type="button" class="btn-cancel" data-accion="descartarPropuestaMarca" data-args="${argsAccion(String(p.id))}">Descartar</button>
+      ${boton||`<button type="button" class="btn-confirm" data-accion="closeModal">Cerrar</button>`}
     </div>`;
   openModal();
 }
@@ -544,7 +544,7 @@ function clasesPendientesInicio(){
     if(claseYaCambiada(p)){resolverPropuestaClase(p.id,'aplicada');continue;}
     const {r}=bloqueDePropuestaClase(p);
     if(!r)continue;
-    out.push({titulo:r.nombre,detalle:`Clase del ${fechaClaseTexto(p.fecha)} · ${textoCambioClase(p)}`,accion:`abrirPropuestaClase('${esc(p.id)}')`});
+    out.push({titulo:r.nombre,detalle:`Clase del ${fechaClaseTexto(p.fecha)} · ${textoCambioClase(p)}`,accion:['abrirPropuestaClase',String(p.id)]});
   }
   return out;
 }
@@ -567,15 +567,15 @@ function abrirPropuestaClase(id){
       :(p.nuevoInicio?fila('Hora',horaActual,`${p.nuevoInicio}–${p.nuevoFin}`):'')+(p.sala!==null?fila('Sala',salaActual,p.sala):'');
     cuerpo=`<dl class="agente-datos-lista">${filas}</dl>
       <p class="agent-proposal-help">${esc(alcance)} Las demás semanas no cambian.</p>`;
-    boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaClase('${esc(p.id)}')">Guardar cambio</button>`;
+    boton=`<button type="button" class="btn-confirm" data-accion="aplicarPropuestaClase" data-args="${argsAccion(String(p.id))}">Guardar cambio</button>`;
   }
   document.getElementById('modal-content').innerHTML=`
     <h2 class="modal-title">${esc(r.nombre)}</h2>
     <p class="modal-desc"><b>${esc(fechaClaseTexto(p.fecha).replace(/^./,c=>c.toUpperCase()))}</b>. Tu agente lo sacó ${esc(deFuenteAgente(p.fuente))}. Todavía no está guardado.</p>
     ${cuerpo}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="descartarPropuestaClase('${esc(p.id)}')">Descartar</button>
-      ${boton||'<button type="button" class="btn-confirm" onclick="closeModal()">Cerrar</button>'}
+      <button type="button" class="btn-cancel" data-accion="descartarPropuestaClase" data-args="${argsAccion(String(p.id))}">Descartar</button>
+      ${boton||'<button type="button" class="btn-confirm" data-accion="closeModal">Cerrar</button>'}
     </div>`;
   openModal();
 }
@@ -640,7 +640,7 @@ function semestresPendientesInicio(){
       continue;
     }
     const sems=[...new Set(nuevas.map(f=>f.periodo))];
-    out.push({titulo:'Semestres anteriores',detalle:`${nuevas.length===1?'1 ramo':`${nuevas.length} ramos`} de ${sems.length>2?`${sems.length} semestres`:sems.join(' y ')}`,accion:`abrirPropuestaSemestres('${esc(p.id)}')`});
+    out.push({titulo:'Semestres anteriores',detalle:`${nuevas.length===1?'1 ramo':`${nuevas.length} ramos`} de ${sems.length>2?`${sems.length} semestres`:sems.join(' y ')}`,accion:['abrirPropuestaSemestres',String(p.id)]});
   }
   return out;
 }

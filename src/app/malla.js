@@ -26,7 +26,7 @@ function openMallaModal(){
     :'Desmarca los que no estés tomando. Los electivos los agregas aparte.';
   const rows=_mallaList.map((n,i)=>`
     <label style="display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
-      <input type="checkbox" checked onchange="toggleMalla(${i},this.checked)" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
+      <input type="checkbox" checked data-al-cambiar="toggleMalla" data-args="${argsAccion(i,'$marcado')}" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
       <span style="font-size:0.875rem;color:var(--fg);">${esc(n)}</span>
     </label>`).join('');
   document.getElementById('modal-content').innerHTML=`
@@ -36,8 +36,8 @@ function openMallaModal(){
     <div style="max-height:42vh;overflow-y:auto;margin-bottom:12px;">${rows}</div>
     <p id="malla-error" role="alert" hidden style="margin:0 0 10px;font-size:0.75rem;line-height:1.4;color:var(--red);"></p>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Ahora no</button>
-      <button class="btn-confirm" id="malla-btn" onclick="confirmAddMalla()" aria-describedby="malla-error">Agregar</button>
+      <button class="btn-cancel" data-accion="closeModal">Ahora no</button>
+      <button class="btn-confirm" id="malla-btn" data-accion="confirmAddMalla" aria-describedby="malla-error">Agregar</button>
     </div>`;
   openModal();updateMallaBtn();
 }

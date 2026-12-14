@@ -54,6 +54,9 @@ function listaDocenciaCanvasHTML(personas){
   const grupo=(rol,etiqueta)=>{const nombres=personas.filter(p=>p.rol===rol).map(p=>p.nombre);return nombres.length?'<p style="margin:6px 0;line-height:1.5;overflow-wrap:anywhere;"><b>'+(nombres.length>1?(rol==='profesor'?'Profesores':'Ayudantes'):etiqueta)+':</b> '+nombres.map(esc).join(' · ')+'</p>':'';};
   return grupo('profesor','Profesor')+grupo('ayudante','Ayudante');
 }
+function revisarDocenciaCanvasRamoActual(){
+  return abrirRevisionDocenciaCanvas(S.ramos.filter(r=>r.id===currentRamoId));
+}
 function abrirRevisionDocenciaCanvas(ramos=S.ramos,alTerminar=null){
   const filas=ramos.map(propuestaDocenciaCanvas).filter(Boolean);
   if(!filas.length)return false;
@@ -61,10 +64,10 @@ function abrirRevisionDocenciaCanvas(ramos=S.ramos,alTerminar=null){
   document.getElementById('modal-content').innerHTML='<div class="modal-title">Sección y equipo de Canvas</div>'
     +'<p class="settings-help">La sección se guarda en tu cuenta. El equipo queda en esta sesión de la app. Informar al profesor se confirma aparte al calificar.</p>'
     +filas.map((p,i)=>'<section style="padding:14px 0;border-top:1px solid var(--border);"><h3 style="font-size:1rem;margin:0 0 8px;">'+esc(p.ramo.nombre)+'</h3>'
-      +(!p.seccionAntes?'<label style="display:flex;align-items:center;gap:10px;min-height:44px;"><input type="checkbox" data-canvas-seccion="'+i+'" checked onchange="cambiarSeccionDocenciaCanvas('+i+',this.checked)"><span>Agregar sección '+p.curso.seccion+'</span></label>':'<p class="settings-help">Sección '+p.seccionAntes+' · se conserva</p>')
+      +(!p.seccionAntes?'<label style="display:flex;align-items:center;gap:10px;min-height:44px;"><input type="checkbox" data-canvas-seccion="'+i+'" checked data-al-cambiar="cambiarSeccionDocenciaCanvas" data-args="'+argsAccion(i,'$marcado')+'"><span>Agregar sección '+p.curso.seccion+'</span></label>':'<p class="settings-help">Sección '+p.seccionAntes+' · se conserva</p>')
       +(p.nueva?listaDocenciaCanvasHTML(p.personas)+'<label style="display:flex;align-items:center;gap:10px;min-height:44px;"><input type="checkbox" data-canvas-equipo="'+i+'" checked><span>Mostrar este equipo en mi ficha</span></label>':'')+'</section>').join('')
-    +(alTerminar?'<button type="button" class="docente-link" style="min-height:44px;" onclick="cerrarRevisionDocenciaCanvas()">Seguir solo con fechas</button>':'')
-    +'<p id="canvas-docencia-error" role="alert" class="calif-error"></p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="cancelarRevisionDocenciaCanvas()">Cancelar</button><button type="button" class="btn-confirm" onclick="guardarRevisionDocenciaCanvas()">Guardar datos elegidos</button></div>';
+    +(alTerminar?'<button type="button" class="docente-link" style="min-height:44px;" data-accion="cerrarRevisionDocenciaCanvas">Seguir solo con fechas</button>':'')
+    +'<p id="canvas-docencia-error" role="alert" class="calif-error"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="cancelarRevisionDocenciaCanvas">Cancelar</button><button type="button" class="btn-confirm" data-accion="guardarRevisionDocenciaCanvas">Guardar datos elegidos</button></div>';
   openModal();return true;
 }
 function cambiarSeccionDocenciaCanvas(i,marcada){
@@ -98,7 +101,7 @@ function pintarDocenciaCanvasRamo(r){
   const d=docenciaCanvasDeRamo(r),p=propuestaDocenciaCanvas(r);
   caja.hidden=!d&&!p;
   caja.innerHTML=(d?listaDocenciaCanvasHTML(d.personas)+'<p class="settings-help">De Canvas · '+esc(d.periodo)+' · sección '+d.seccion+'</p>':'')
-    +(p?'<button type="button" class="docente-link" style="min-height:44px;" onclick="abrirRevisionDocenciaCanvas(S.ramos.filter(r=>r.id===currentRamoId))">Revisar sección y equipo de Canvas</button>':'');
+    +(p?'<button type="button" class="docente-link" style="min-height:44px;" data-accion="revisarDocenciaCanvasRamoActual">Revisar sección y equipo de Canvas</button>':'');
 }
 function nombresProfesorCanvasHTML(r){
   const nombres=profesoresCanvasRamo(r);

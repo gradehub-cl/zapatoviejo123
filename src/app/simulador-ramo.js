@@ -15,9 +15,9 @@ function openSimuladorModal(){
       <div id="sim-delta"></div>
       <div class="sim-meta" role="group" aria-labelledby="sim-meta-etiqueta">
         <span id="sim-meta-etiqueta">Tu meta</span>
-        <button type="button" class="sim-meta-btn" id="sim-meta-menos" onclick="simCambiarMeta(-${escalaNotas().paso})" aria-label="Bajar la meta">−</button>
+        <button type="button" class="sim-meta-btn" id="sim-meta-menos" data-accion="simCambiarMeta" data-args="${argsAccion(-(escalaNotas().paso))}" aria-label="Bajar la meta">−</button>
         <output id="sim-meta" aria-live="polite">${notaDeAprobar()}</output>
-        <button type="button" class="sim-meta-btn" id="sim-meta-mas" onclick="simCambiarMeta(${escalaNotas().paso})" aria-label="Subir la meta">+</button>
+        <button type="button" class="sim-meta-btn" id="sim-meta-mas" data-accion="simCambiarMeta" data-args="${argsAccion(escalaNotas().paso)}" aria-label="Subir la meta">+</button>
       </div>
       <div class="sim-needed" id="sim-needed" aria-live="polite" hidden></div>
       ${enAppNativa()?'<div class="sim-needed" id="sim-requisitos" aria-live="polite" hidden></div>':''}
@@ -25,8 +25,8 @@ function openSimuladorModal(){
     <div class="sim-section-label">Evaluaciones</div>
     <div class="sim-cats" id="sim-cats"></div>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cerrar</button>
-      <button class="btn-confirm" id="sim-commit-btn" onclick="simCommit()" disabled>Guardar como reales</button>
+      <button class="btn-cancel" data-accion="closeModal">Cerrar</button>
+      <button class="btn-confirm" id="sim-commit-btn" data-accion="simCommit" disabled>Guardar como reales</button>
     </div>`;
   openModal();
   renderSimulador();
@@ -277,7 +277,7 @@ function simFaltaPromedioHTML(catId,otras,deIds){
   return deIds.map((fuente,indice)=>{
     const id=`sim-falta-${catId}-fuente-${indice}`;
     return `<label class="sim-falta-label" for="${esc(id)}">${indice===0?'Primera evaluación':'Segunda evaluación'}</label>
-      <select id="${esc(id)}" onchange="simSetFaltaFuente(${esc(JSON.stringify(catId))},${indice},this.value)">
+      <select id="${esc(id)}" data-al-cambiar="simSetFaltaFuente" data-args="${argsAccion(catId,indice,'$valor')}">
         <option value="">Elige una evaluación</option>
         ${otras.filter(o=>o.id!==deIds[1-indice]).map(o=>`<option value="${esc(o.id)}"${o.id===fuente?' selected':''}>${esc(o.nombre)}</option>`).join('')}
       </select>`;
@@ -316,9 +316,9 @@ function renderSimulador(){
         </div>
         ${realChips?`<div class="sim-chips">${realChips}</div>`:''}
         ${falta?`<div class="sim-falta activa">
-          <div class="sim-falta-hd"><b>Ausencia simulada</b><button type="button" class="sim-falta-x" onclick="simToggleFalta('${c.id}')" aria-label="Ya no faltar a ${esc(c.nombre)}">✕</button></div>
+          <div class="sim-falta-hd"><b>Ausencia simulada</b><button type="button" class="sim-falta-x" data-accion="simToggleFalta" data-args="${argsAccion(String(c.id))}" aria-label="Ya no faltar a ${esc(c.nombre)}">✕</button></div>
           <label class="sim-falta-label" for="sim-falta-${c.id}">¿Qué pasa con su ${r2(c.peso)}%?</label>
-          <select id="sim-falta-${c.id}" onchange="simSetFalta('${c.id}',this.value)">${
+          <select id="sim-falta-${c.id}" data-al-cambiar="simSetFalta" data-args="${argsAccion(String(c.id),'$valor')}">${
             otras.map(o=>{
               const t=esc(o.nombre);
               return `<option value="traspaso|${esc(o.id)}"${falta.tipo==='traspaso'&&falta.hacia===o.id?' selected':''}>El ${r2(c.peso)}% se suma a ${t}</option>`+
@@ -356,10 +356,10 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
       <input type="text" inputmode="${inputModeNota()}" autocapitalize="characters"
         id="${esc(id)}" data-sim-id="${esc(nota?.id||'')}" value="${nota?esc(textoCalificacionNota(nota)):''}"
         placeholder="${sugerencia}" aria-label="Nota hipotética de ${esc(etiqueta)}"
-        oninput="simNotaAlEscribir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"
-        onblur="simNotaAlSalir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"/>
+        data-al-escribir="simNotaAlEscribir" data-args-al-escribir="${argsAccion(c.id,Number.isInteger(slot)?slot:null,'$this')}"
+        data-al-salir="simNotaAlSalir" data-args-al-salir="${argsAccion(c.id,Number.isInteger(slot)?slot:null,'$this')}"/>
       ${ofreceFalta?`<button type="button" class="sim-falta-btn" id="sim-falta-btn-${esc(c.id)}"
-        onclick="simToggleFalta(${esc(JSON.stringify(c.id))})">Falté</button>`:''}
+        data-accion="simToggleFalta" data-args="${argsAccion(c.id)}">Falté</button>`:''}
     </div>
   </div>`;
 }

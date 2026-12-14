@@ -76,7 +76,7 @@ const ACCIONES_CANVAS={
 };
 const AVISO_AJUSTES_CANVAS='<p class="canvas-aviso" id="s-canvas-estado" role="status" aria-atomic="true"></p>';
 function formularioConexionCanvas(caja,accion){
-  caja.innerHTML=`<form class="canvas-token" onsubmit="event.preventDefault();conectarCanvas()">
+  caja.innerHTML=`<form class="canvas-token" data-al-enviar="enviarTokenCanvas" data-args="[&quot;$evento&quot;]">
     <h3 id="s-canvas-titulo">${ACCIONES_CANVAS[accion]?.titulo||'Conectar Canvas'}</h3>
     <p id="s-canvas-ayuda">Para continuar, pega tu token de Canvas UC autorizado para GradeHub.</p>
     <label for="s-canvas-token">Token de acceso</label>
@@ -85,7 +85,7 @@ function formularioConexionCanvas(caja,accion){
     ${AVISO_AJUSTES_CANVAS}
     <p id="s-canvas-privacidad">El token queda cifrado solo en este teléfono. Podrás volver a usar Canvas sin pegarlo otra vez.</p>
     <button type="submit" class="btn-confirm canvas-conectar" id="s-canvas-conectar">${accion?'Conectar y continuar':'Conectar Canvas'}</button>
-    <button type="button" class="btn-cancel" onclick="this.form.reset();this.form.remove();pintarCanvasAjustes({enfocar:true})">Volver</button>
+    <button type="button" class="btn-cancel" data-accion="cancelarTokenCanvas" data-args="[&quot;$this&quot;]">Volver</button>
   </form>`;
   caja.dataset.accionCanvas=accion||'';
   caja.querySelector('#s-canvas-token').focus();
@@ -172,6 +172,15 @@ async function falloLecturaOpcionalCanvas(error){
   // Canvas usa 401 tanto para falta de permiso como para una credencial
   // inválida. El puente ya comprobó si sigue vigente antes de retirarla.
   return codigo===429||(codigo===401&&!(await estadoConexionCanvas()));
+}
+function enviarTokenCanvas(evento){
+  evento.preventDefault();
+  conectarCanvas();
+}
+function cancelarTokenCanvas(boton){
+  const form=boton.form;
+  if(form){form.reset();form.remove();}
+  pintarCanvasAjustes({enfocar:true});
 }
 async function conectarCanvas(){
   if(!canvasDisponible())return;

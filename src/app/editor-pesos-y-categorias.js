@@ -194,9 +194,9 @@ function campoFechaHoraHTML(idBase,fecha,hora,conQuitar,sala){
   const conSala=sala!==undefined&&salaEvaluacionDisponible();
   return `<label class="modal-label">${conSala?'Fecha, hora y sala':'Fecha'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparece en la Agenda)</span></label>
     <div class="modal-input" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <input type="date" id="${idBase}-fecha" value="${f}" autocomplete="off" style="flex:1 1 9.5rem;min-width:9rem;" oninput="sincronizarHora('${idBase}')" onfocus="sembrarFechaHoy('${idBase}')"/>
+      <input type="date" id="${idBase}-fecha" value="${f}" autocomplete="off" style="flex:1 1 9.5rem;min-width:9rem;" data-al-escribir="sincronizarHora" data-args-al-escribir="${argsAccion(String(idBase))}" data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="${argsAccion(String(idBase))}"/>
       <input type="time" id="${idBase}-hora" value="${h}" autocomplete="off" aria-label="Hora (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${fecha?'':'disabled'}/>
-      ${conQuitar&&fecha?`<button type="button" onclick="limpiarFechaHora('${idBase}')" style="flex:0 0 auto;min-height:44px;padding:10px 12px;background:var(--muted);border:none;border-radius:8px;color:var(--fg2);font-size:0.75rem;font-weight:600;cursor:pointer;">Quitar</button>`:''}
+      ${conQuitar&&fecha?`<button type="button" data-accion="limpiarFechaHora" data-args="${argsAccion(String(idBase))}" style="flex:0 0 auto;min-height:44px;padding:10px 12px;background:var(--muted);border:none;border-radius:8px;color:var(--fg2);font-size:0.75rem;font-weight:600;cursor:pointer;">Quitar</button>`:''}
       ${campoSalaHTML(idBase,fecha,sala,'Sala (opcional)')}
     </div>`;
 }
@@ -298,8 +298,8 @@ function openAddCatModal(prefillDate){
     ${campoFechaHoraHTML('m-cat',prefillDate||'',null,false,'')}
     ${reglasEvaluacionEditorHTML({manual:gh_descarteManual(r,S.tenant),id:idReglaModal,permiteCambiarVarias:true})}
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" id="m-add-cat-btn" onclick="confirmAddCat()">Agregar evaluación</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" id="m-add-cat-btn" data-accion="confirmAddCat">Agregar evaluación</button>
     </div>`;
   openModal();wirePesoControl();
   const varias=document.getElementById('m-cat-varias'),filaCantidad=document.getElementById('m-cat-cantidad-fila');
