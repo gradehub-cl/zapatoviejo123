@@ -151,6 +151,10 @@ function completeOnboarding({conFoto=false}={}){
   const ramosOb=conFoto?[]:obRamos;
   if(typeof contarBienvenidaCentro==='function')contarBienvenidaCentro();
   S.userName=name;S.careerSemestre=selectedSem;S.generacion=obGeneracion;S.verano=obVerano?{hasta:finDeVerano()}:null;S.carrera=selectedCarrera;S.carreraNombre=selectedCarreraNombre;S.tenant=selectedTenant;
+  // En enero y febrero el semestre de arriba es el que empieza en marzo, y los
+  // ramos sugeridos son de ese: quedan como 2027-1 y no como 2026-2. Con
+  // verano, o con ramos que ya tenía, lo decide sellarPeriodoRamos al guardar.
+  if(!obVerano&&!S.ramos.length&&new Date().getMonth()<2)S.periodoRamos=`${new Date().getFullYear()}-1`;
   // Pautas por sección (#1004): un ramo no coordinado entra con la sección
   // elegida en el paso de ramos y, si esa sección tiene programa, con sus
   // evaluaciones. Sin sección elegida todo queda como antes.

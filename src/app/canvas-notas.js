@@ -117,6 +117,13 @@ function parteCanvas(nombre,grupo){
 // exigencia. Partes en nota: promedio simple, avisado como supuesto. Si falta
 // la nota de alguna parte, no se propone casilla: un puntaje a medias daría
 // una nota menor que la real.
+// El id de la tarea en Canvas, para reconocer la nota aunque después se haya
+// guardado o renombrado con otro nombre. Una evaluación por partes usa el de
+// su primera parte.
+function idTareaCanvas(tarea){
+  const id=tarea&&tarea.id;
+  return (typeof id==='number'&&Number.isFinite(id))||(typeof id==='string'&&/^\w{1,40}$/.test(id))?String(id):null;
+}
 function notasCanvasPorEvaluacion(tareas){
   const items=[],porBase=new Map();let sinNota=0;
   for(const tarea of Array.isArray(tareas)?tareas:[]){
@@ -127,20 +134,21 @@ function notasCanvasPorEvaluacion(tareas){
       const clave=normName(parte.base)+'|'+normName(grupo);
       let item=porBase.get(clave);
       if(!item){item={nombre:parte.base,grupo,partes:[]};porBase.set(clave,item);items.push(item);}
-      item.partes.push({parte:parte.parte,leida:notaDesdeCanvas(tarea)});
+      item.partes.push({parte:parte.parte,leida:notaDesdeCanvas(tarea),id:idTareaCanvas(tarea)});
       continue;
     }
     const leida=notaDesdeCanvas(tarea);
     if(!leida){sinNota++;continue;}
-    items.push({nombre:nombreLimpioCanvas(tarea.name)||String(tarea.name||'').trim(),grupo,leida});
+    const canvasId=idTareaCanvas(tarea);
+    items.push({nombre:nombreLimpioCanvas(tarea.name)||String(tarea.name||'').trim(),grupo,leida,...(canvasId?{canvasId}:{})});
   }
   const out=[];
   for(const item of items){
     if(!item.partes){out.push(item);continue;}
     const partes=item.partes,leidas=partes.map(x=>x.leida).filter(Boolean);
     if(!leidas.length){sinNota+=partes.length;continue;}
-    const n=partes.length;
-    const base={nombre:item.nombre,grupo:item.grupo,partes:n};
+    const n=partes.length,ids=partes.map(x=>x.id).filter(Boolean);
+    const base={nombre:item.nombre,grupo:item.grupo,partes:n,...(ids.length?{canvasId:'p'+ids[0]}:{})};
     if(leidas.length<n){
       out.push({...base,incompleta:true,leida:{valor:null,crudo:leidas.length+' de '+n+' partes con nota en Canvas'}});
       continue;
@@ -162,8 +170,14 @@ function resumenNotasCanvas(tareas,ramo){
   const {items,sinNota}=notasCanvasPorEvaluacion(tareas);
   const conteos={total:Array.isArray(tareas)?tareas.length:0,sinNota,yaTienes:0,sinDestino:0};
   const exigencia=exigenciaRamo(ramo);
+  // Las notas que ya se trajeron de Canvas, por el id de su tarea: una nota
+  // guardada en «Quizzes» o renombrada después ya no calza por nombre, y al
+  // reimportar se volvía a proponer.
+  const traidas=new Set();
+  (ramo.categorias||[]).forEach(c=>(c.notas||[]).forEach(n=>{if(n&&typeof n.canvasId==='string'&&n.valor!==null&&n.valor!==undefined)traidas.add(n.canvasId);}));
   for(const item of items){
     const leida=item.leida;
+    if(item.canvasId&&traidas.has(item.canvasId)){conteos.yaTienes++;continue;}
     // Puntos o %: la nota calculada con la exigencia del ramo.
     const calculada=leida.puntos?notaDesdePuntaje(leida.puntos.obtenido,leida.puntos.total,exigencia):null;
     const nota=calculada!==null?{...leida,valor:calculada}:leida;
@@ -183,7 +197,7 @@ function resumenNotasCanvas(tareas,ramo){
     const target=libre&&!item.incompleta?claveNotaCanvas(libre.d):null;
     if(target)usados.add(target);
     else if(!libres.length){conteos.sinDestino++;if(nota.valor===null&&!item.partes)continue;}
-    propuestas.push({titulo:nombre||'Sin nombre',ramoId:ramo.id,target,valor:nota.valor,crudo:nota.crudo,
+    propuestas.push({titulo:nombre||'Sin nombre',ramoId:ramo.id,target,valor:nota.valor,crudo:nota.crudo,...(item.canvasId?{canvasId:item.canvasId}:{}),
       ...(libres.length&&!target&&!item.incompleta?{elegir:true}:{}),
       ...(item.partes?{partes:item.partes}:{}),...(item.incompleta?{incompleta:true}:{}),...(item.promedioPartes?{promedioPartes:true}:{}),
       ...(calculada!==null?{puntos:leida.puntos,exigencia}:{})});
@@ -310,14 +324,14 @@ function guardarNotaCanvas(){
   if(!p||!p.target)return;
   const campo=document.getElementById('cn-nota-'+i);
   const v=parseNota(campo?campo.value:'',S.tenant);
-  if(typeof v!=='number'||!Number.isFinite(v)||v<1||v>7){
-    if(error){error.textContent='Escribe la nota entre 1,0 y 7,0, o toca «Omitir».';error.hidden=false;}
+  if(!notaPortalValida(v)){
+    if(error){error.textContent='Escribe la nota '+rangoNotasTexto()+', o toca «Omitir».';error.hidden=false;}
     if(campo)campo.focus();
     return;
   }
   const ramo=(S.ramos||[]).find(x=>x.id===p.ramoId);
   const d=ramo&&destinosNotaCanvas(ramo).find(x=>!x.lleno&&claveNotaCanvas(x)===p.target);
-  if(!(d&&escribirNotaPropuesta(d.cat,{valor:Math.round(v*100)/100,casilla:d.casilla},ramo))){
+  if(!(d&&escribirNotaPropuesta(d.cat,{valor:Math.round(v*100)/100,casilla:d.casilla,canvasId:p.canvasId},ramo))){
     if(error){error.textContent='Esa evaluación ya tiene nota. Elige otra o toca «Omitir».';error.hidden=false;}
     return;
   }

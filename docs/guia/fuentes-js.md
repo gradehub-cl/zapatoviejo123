@@ -91,8 +91,13 @@ npm run build                 # una sola vez, sin instalar dependencias
 npm run build -- --check      # verifica sin escribir ni regenerar
 npm test                     # ensambla ANTES de ejecutar toda la suite
 npm test -- --resumen         # mismos tests; detalle en .cache/tests.log
+npm test -- canvas sync       # solo los archivos cuyo nombre contiene esas palabras
+npm test -- --serie           # de a uno (por defecto, uno por núcleo a la vez)
 node tests/mi-test.test.js    # después de build, si quieres correr solo uno
 ```
+
+Los tests corren en paralelo, así que uno que escriba archivos usa su propia
+carpeta (`fs.mkdtempSync`), nunca una ruta fija del repo.
 
 También `npm ci`, `npm run deploy` y `bash bin/preparar-ios.sh` ensamblan. Las
 fuentes no se publican ni se empaquetan en iOS. `index.html` y `sw.js` conservan

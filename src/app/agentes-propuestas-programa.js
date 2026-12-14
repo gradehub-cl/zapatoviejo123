@@ -13,7 +13,8 @@
 // vez de aplicarse a medias: una regla que falta puede mostrar una nota
 // necesaria menor a la real.
 
-const PROGRAMA_NOTA=v=>typeof v==='number'&&Number.isFinite(v)&&v>=1&&v<=7;
+// En la escala de la cuenta: 1,0 a 7,0, o 0 a 100 en la USM.
+const PROGRAMA_NOTA=v=>notaPortalValida(v);
 const PROGRAMA_ENTERO=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 const PROGRAMA_TEXTO=(v,max)=>typeof v==='string'&&v.trim().length>=1&&v.trim().length<=max;
 const programaEsFinal=t=>['nota final','final','nota_final'].includes(normName(t));

@@ -4,14 +4,18 @@
 // Canvas y semestres pasados (HIG: Pull-down buttons). Las mismas siguen en
 // Perfil › Herramientas; acá solo quedan más a mano. En la app y en la web
 // (Lucas, 2026-11-23): las herramientas ya existían en la web, esto solo las
-// acerca. Canvas sigue apareciendo solo donde está su plugin nativo.
+// acerca. Desde el 2026-12-14 (Lucas) la web tiene las mismas que la app: el
+// armador del próximo semestre también, y donde no hay plugin nativo de Canvas
+// (web, Android, FEN) se ofrece el calendario .ics para traer las fechas. Las
+// notas de Canvas siguen solo con el plugin: el token vive en el llavero.
 const ICONO_HERRAMIENTAS='<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
 // Qué herramientas ve esta cuenta. Función pura, como gruposPerfil.
-function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false}){
+function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conCanvasFechas=false}){
   const lista=[['calculadora','Calculadora de nota']];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre']);
   if(conHorario)lista.push(['horario','Subir foto del horario']);
   if(conCanvas)lista.push(['canvas','Traer notas de Canvas']);
+  else if(conCanvasFechas)lista.push(['canvasFechas','Traer fechas de Canvas']);
   if(conFicha)lista.push(['ficha','Cargar semestres pasados']);
   return lista;
 }
@@ -20,13 +24,15 @@ const ACCIONES_HERRAMIENTAS={
   horario:()=>abrirImportarHorarioBuscacursos(),
   ficha:()=>openAvanceCurricular(),
   canvas:()=>openSettings('canvas',{volverA:'Inicio',accionCanvas:'notas'}),
+  canvasFechas:()=>openSettings('canvas',{volverA:'Inicio'}),
   proximo:()=>abrirProximoSemestre(),
 };
 function herramientasInicioDisponibles(){
   if(esCuentaProfesor())return [];
   return herramientasInicio({conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
-    conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()});
+    conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
+    conCanvasFechas:typeof canvasIcsDisponible==='function'&&typeof currentUser!=='undefined'&&canvasIcsDisponible()});
 }
 // La llama renderHome: el botón se ve solo si hay herramientas para esta cuenta.
 function pintarHerramientasInicio(){
@@ -39,7 +45,7 @@ function pintarHerramientasInicio(){
   const menu=document.getElementById('herramientas-menu');
   if(!menu)return;
   menu.innerHTML=lista.map(([clave,titulo])=>`<button type="button" role="menuitem" data-herramienta="${clave}">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${clave==='canvas'?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${(clave==='canvas'||clave==='canvasFechas')?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
   menu.querySelectorAll('[data-herramienta]').forEach(b=>b.addEventListener('click',()=>{
     cerrarHerramientasInicio(false);
     const accion=ACCIONES_HERRAMIENTAS[b.dataset.herramienta];if(accion)accion();

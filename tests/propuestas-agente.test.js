@@ -43,7 +43,7 @@ chk('solo el token vigente del agente puede guardar una propuesta',/from public\
 chk('la persona dueña lista y resuelve su propia propuesta',/where user_id = auth\.uid\(\) and status = 'pendiente'/i.test(sql)&&/where id=p_id and user_id=auth\.uid\(\) and status='pendiente'/i.test(sql));
 
 console.log('\n=== Confirmar es el único momento que modifica el semestre y reporta ===');
-chk('el MCP guarda por RPC y devuelve el error corregible al agente',/rpc\('proponer_pauta_agente'/.test(endpoint)&&/validarPropuestaPauta\(args\)/.test(endpoint)&&/error\(id, -32602, propuesta\.error\)/.test(endpoint));
+chk('el MCP guarda por RPC y devuelve el error corregible al agente',/rpc\('proponer_pauta_agente'/.test(endpoint)&&/validarPropuestaPauta\(args[,)]/.test(endpoint)&&/error\(id, -32602, propuesta\.error\)/.test(endpoint));
 chk('al entrar queda un aviso de revisión sin bloquear las notas',/cargarPropuestasPautaAgente\(\)/.test(session)&&/Ponderaciones de tu agente por revisar/.test(app)&&/No se han aplicado/.test(app)&&/Fuente:/.test(app));
 chk('aplicar exige confirmación y conserva notas por nombre',/showConfirm\(`¿Aplicar las ponderaciones de \$\{ramo\.nombre\}\?`/.test(app)&&/fusionarPauta\(ramo,nuevas\)/.test(app));
 chk('la confirmación, no la propuesta, alimenta catalog_reports',/async function aportarPropuestaAlCatalogo/.test(app)&&/rpc\('submit_catalog_report_periodo'/.test(app)&&/await resolverPropuestaPauta\(id,'aplicada'\)/.test(app));

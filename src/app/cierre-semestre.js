@@ -88,7 +88,7 @@ function prepararArchivoSemestre(){
   if(!archivoSemestreNotas||archivoSemestreNotas.cuenta!==(currentUser&&currentUser.id)||archivoSemestreNotas.estado!==S)archivoSemestreNotas={cuenta:currentUser&&currentUser.id,estado:S,valores:new Map()};
   archivoSemestreDraft={cuenta:currentUser&&currentUser.id,estado:S,version:JSON.stringify(S.ramos)};
   const cierre=revisionCierreSemestre({ramos:S.ramos,actual:true});
-  caja.innerHTML=`<div class="modal-title">Archivar ${esc(etiquetaPeriodoActual())}</div>
+  caja.innerHTML=`<div class="modal-title">Archivar ${esc(etiquetaPeriodoRamos())}</div>
     <p>Revisa tus finales. Si falta alguna evaluación, puedes archivar igual; ese ramo queda fuera del promedio acumulado hasta completarlo.</p>
     <form id="form-cierre-semestre"><div class="cierre-lista">${S.ramos.map((r,i)=>{
       const pendiente=cierre.pendientes.find(x=>x.id===r.id),calculada=promedioCalculadoRamo(r,undefined,S.ramos);
@@ -111,7 +111,9 @@ function guardarArchivoRevisado(){
     if(texto&&!notaPortalValida(valor)){document.getElementById('cierre-error').textContent='Escribe una nota '+rangoNotasTexto()+', o deja el campo vacío.';campo.setAttribute('aria-invalid','true');campo.focus();return;}
     oficiales.push(valor);
   }
-  const label=etiquetaPeriodoActual(),eraVerano=enVerano();
+  // La etiqueta es la de los ramos, no la de hoy: archivar en marzo los ramos
+  // de 2026-2 los guardaba como «2027-1».
+  const label=etiquetaPeriodoRamos(),eraVerano=/-v$/.test(periodoDeRamosActuales()||'')||enVerano();
   const copias=JSON.parse(JSON.stringify(S.ramos));
   copias.forEach((r,i)=>{
     if(oficiales[i]!==null)r.notaOficial=oficiales[i];else delete r.notaOficial;

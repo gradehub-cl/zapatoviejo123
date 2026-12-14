@@ -103,6 +103,37 @@ function setTabTransforms(idx, dragPx){
     if(!el)return;
     el.style.transform=`translate3d(calc(${(i-idx)*100}% + ${drag}px), 0, 0)`;
   });
+  if(!drag)pantallasFueraInertes();
+}
+// En el carrusel las pestañas vecinas siguen dibujadas, solo corridas fuera de
+// la pantalla. Sin `inert`, VoiceOver y TalkBack pasaban de Inicio a
+// Estadísticas deslizando el dedo, y el Tab del teclado se perdía en botones
+// que no se ven (WCAG 2.4.3 y 1.3.2). Lo mismo con la ficha, el acceso o el
+// onboarding encima: la pestaña de abajo queda tapada y también inerte. Con una
+// hoja abierta manda fondoInerteModal(), que al cerrarse vuelve a llamar acá.
+// Las mismas que showTab() apaga al volver a una pestaña.
+const PANTALLAS_ENCIMA=['ramo','auth','onboard','reset'];
+function pantallasFueraInertes(){
+  if(typeof document==='undefined'||typeof document.querySelector!=='function')return;
+  if(typeof _fondoInerteModal!=='undefined'&&_fondoInerteModal)return;
+  const app=document.querySelector('.app');
+  const carrusel=!!app?.classList?.contains?.('tab-mode');
+  const tapada=PANTALLAS_ENCIMA.some(p=>document.getElementById('screen-'+p)?.classList?.contains?.('active'));
+  PESTANAS.forEach(tab=>{
+    const el=document.getElementById('screen-'+tab);
+    if(!el||typeof el!=='object'||!('inert' in el))return;
+    const inerte=carrusel&&(tapada||tab!==currentTab);
+    if(el.inert!==inerte)el.inert=inerte;
+  });
+}
+// Las pantallas de encima se abren desde muchos lados (openRamo, el acceso, el
+// onboarding, recuperar clave): se escucha su clase en vez de tocar cada uno.
+if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('DOMContentLoaded',()=>{
+    const obs=new MutationObserver(()=>pantallasFueraInertes());
+    PANTALLAS_ENCIMA.forEach(p=>{const el=document.getElementById('screen-'+p);if(el)obs.observe(el,{attributes:true,attributeFilter:['class']});});
+    const app=document.querySelector('.app');if(app)obs.observe(app,{attributes:true,attributeFilter:['class']});
+  });
 }
 
 function showTab(tab,skipAnim){

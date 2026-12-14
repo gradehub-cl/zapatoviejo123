@@ -148,7 +148,7 @@ function propuestaNotasLimpia(valor){
     const v=Number(fila&&fila.valor);
     const casilla=fila&&fila.casilla==null?null:Number(fila.casilla);
     const clave=normName(evaluacion)+'#'+(casilla==null?'':casilla);
-    if(!evaluacion||!Number.isFinite(v)||v<1||v>7||vistas.has(clave))return null;
+    if(!evaluacion||!notaPortalValida(v)||vistas.has(clave))return null;   // la escala de la cuenta (USM 0 a 100)
     if(casilla!==null&&(!Number.isInteger(casilla)||casilla<1||casilla>100))return null;
     vistas.add(clave);notas.push({evaluacion,valor:Math.round(v*100)/100,casilla});
   }
@@ -194,6 +194,9 @@ function escribirNotaPropuesta(cat,propuesta,ramo){
     cat.notas.push(destino);
   }
   asignarValorNota(destino,propuesta.valor);
+  // De qué tarea de Canvas salió (canvas-notas.js): así se reconoce al
+  // reimportar aunque la nota se llame distinto.
+  if(typeof propuesta.canvasId==='string'&&propuesta.canvasId)destino.canvasId=propuesta.canvasId;
   return true;
 }
 // `valores` permite aplicar lo editado en vez de lo propuesto: es el mismo
@@ -255,7 +258,7 @@ function guardarPropuestaNotasEditada(id){
     const v=parseNota(campo?campo.value:'');
     // Una casilla que quedó vacía o con algo que no es nota se omite, no se
     // guarda como 1,0 ni se inventa: omitir es lo que la persona quiso decir.
-    if(isNaN(v)||v<1||v>7)continue;
+    if(!notaPortalValida(v))continue;
     valores.push({...propuesta.notas[i],valor:v});
   }
   if(!valores.length){showToast('No quedó ninguna nota válida para guardar',true);return;}

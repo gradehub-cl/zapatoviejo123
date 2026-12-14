@@ -1,11 +1,12 @@
 
 // Cómo se lee el horario de una universidad (y carrera), o null si la foto no
-// se ofrece. Lo `soloApp` existe solo dentro de la app; en la web sigue igual.
+// se ofrece. Igual en la app y en la web desde el 2026-12-14 (Lucas): el
+// lector de cualquier horario corre en el dispositivo (OCR local), sin nada
+// nativo.
 function fuenteHorarioFoto(tenant=S.tenant,carrera=S.carrera){
   let f=HORARIO_FOTO_POR_TENANT[tenant]||null;
-  const app=typeof enAppNativa==='function'&&enAppNativa();
-  if(f&&f.fueraDeFen&&app&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
-  return f&&(!f.soloApp||app)?f:null;
+  if(f&&f.fueraDeFen&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
+  return f;
 }
 // Si la foto no se puede leer, escribir los ramos a mano sin salir del paso.
 function mostrarSalidaAManoHorario(){
@@ -23,7 +24,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   _horarioUCReconocido=null;_horarioClasesUC=[];
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Subir foto de tu horario</div>
-    <p class="modal-desc">Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde)}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.</p>
+    <p class="modal-desc">Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde)}. Lo leemos acá mismo: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.</p>
     <label class="btn-confirm horario-foto-btn" for="m-horario-foto">Elegir foto del horario</label>
     <input type="file" id="m-horario-foto" class="horario-foto-input" accept="image/*" data-al-cambiar="leerFotoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
@@ -88,10 +89,9 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
     .map(c=>({...c,sigla:sinPrefijo(c.sigla)}));
   let codigos=leer();
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];
-  // En la app, una foto sin siglas de Mi UC o Docencia Web (otra vista, otro
-  // portal) se lee con el lector de cualquier horario antes de rendirse.
-  const app=typeof enAppNativa==='function'&&enAppNativa();
-  if(!codigos.length&&deFoto&&app)return reconocerHorarioGenerico(lecturasFoto);
+  // Una foto sin siglas de Mi UC o Docencia Web (otra vista, otro portal) se
+  // lee con el lector de cualquier horario antes de rendirse.
+  if(!codigos.length&&deFoto)return reconocerHorarioGenerico(lecturasFoto);
   if(!codigos.length){
     mostrarSalidaAManoHorario();
     estado.textContent=deFoto

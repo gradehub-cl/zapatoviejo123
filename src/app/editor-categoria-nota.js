@@ -207,8 +207,8 @@ function openEditNotaModal(catId,notaId){
     ${n.fecha?enlaceGoogleCalHTML(r,cat,n):''}
     ${controlRecorreccionHTML(n,n.fecha||cat.fecha,cat.fecha)}
     <div class="toggle-row">
-      <div><div class="toggle-label">Ponderación personalizada</div><div class="toggle-sub">Por defecto se promedia simple</div></div>
-      <label class="toggle"><input type="checkbox" id="m-pond-toggle" ${hasPond?'checked':''} data-al-cambiar="togglePondSlider"/><span class="toggle-slider"></span></label>
+      <div><div class="toggle-label" id="m-pond-nombre">Ponderación personalizada</div><div class="toggle-sub" id="m-pond-ayuda">Por defecto se promedia simple</div></div>
+      <label class="toggle"><input type="checkbox" id="m-pond-toggle" role="switch" aria-labelledby="m-pond-nombre" aria-describedby="m-pond-ayuda" ${hasPond?'checked':''} data-al-cambiar="togglePondSlider"/><span class="toggle-slider"></span></label>
     </div>
     <div id="pond-slider-wrap" style="display:${hasPond?'block':'none'};margin-top:12px;">
       ${pesoNotaHTML(n.peso)}

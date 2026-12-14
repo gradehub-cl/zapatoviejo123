@@ -15,8 +15,8 @@ function openAddNotaModal(catId){
     <p id="m-nota-val-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
     ${campoFechaHoraHTML('m-nota','',null,false,'')}
     <div class="toggle-row">
-      <div><div class="toggle-label">Ponderación personalizada</div><div class="toggle-sub">Por defecto se promedia simple</div></div>
-      <label class="toggle"><input type="checkbox" id="m-pond-toggle" data-al-cambiar="togglePondSlider"/><span class="toggle-slider"></span></label>
+      <div><div class="toggle-label" id="m-pond-nombre">Ponderación personalizada</div><div class="toggle-sub" id="m-pond-ayuda">Por defecto se promedia simple</div></div>
+      <label class="toggle"><input type="checkbox" id="m-pond-toggle" role="switch" aria-labelledby="m-pond-nombre" aria-describedby="m-pond-ayuda" data-al-cambiar="togglePondSlider"/><span class="toggle-slider"></span></label>
     </div>
     <div id="pond-slider-wrap" style="display:none;margin-top:12px;">
       ${pesoNotaHTML(40)}

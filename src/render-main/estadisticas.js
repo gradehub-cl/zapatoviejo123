@@ -12,7 +12,7 @@ function renderStats(){
 
   // Hero title dinámico
   if(heroTitle){
-    heroTitle.textContent=totalNotas===0?'Este semestre':enVerano()?etiquetaPeriodoActual():`Sem. ${S.careerSemestre} · ${semester()}`;
+    heroTitle.textContent=totalNotas===0?'Este semestre':/-v$/.test(periodoDeRamosActuales()||'')?etiquetaPeriodoRamos():`Sem. ${S.careerSemestre} · ${etiquetaPeriodoRamos()}`;
   }
 
   let html='';

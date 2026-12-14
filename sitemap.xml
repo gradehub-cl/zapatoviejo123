@@ -39,6 +39,12 @@
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
+  <!-- Convenios: descuentos de marcas para estudiantes. -->
+  <url>
+    <loc>https://gradehub.cl/convenios</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
   <url>
     <loc>https://gradehub.cl/terminos</loc>
     <changefreq>monthly</changefreq>

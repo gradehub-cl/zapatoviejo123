@@ -593,7 +593,7 @@ function propuestaSemestresLimpia(valor){
     const periodo=etiquetaSemestre(s.anio,s.periodo);
     for(const r of s.ramos.slice(0,15)){
       const nombre=typeof r?.nombre==='string'?r.nombre.trim().slice(0,160):'';
-      if(!nombre||typeof r.nota!=='number'||!(r.nota>=1&&r.nota<=7))continue;
+      if(!nombre||!notaPortalValida(r.nota))continue;
       filas.push({periodo,nombre,sigla:typeof r.sigla==='string'?r.sigla.slice(0,20):'',nota:r.nota,
         creditos:Number.isInteger(r.creditos)&&r.creditos>=0&&r.creditos<=60?r.creditos:null});
     }
