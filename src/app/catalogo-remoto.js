@@ -217,4 +217,3 @@ function renderTenantPick(reiniciarScroll=false){
   g.scrollTop=scroll;
 }
 
-function portalFor(tenant){return tenant==='uc'?PORTAL_UC:PORTAL;}

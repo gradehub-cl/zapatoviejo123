@@ -107,38 +107,3 @@ function corregirFechaDesdeAgenda(ramoId,catId,notaId){
   },320);
 }
 
-function agendaFechasPasadasHTML(eventos){
-  if(!eventos.length)return '';
-  const ordenados=[...eventos].sort((a,b)=>{
-    const revisarA=a.estadoAgenda==='requiere_revision'?1:0;
-    const revisarB=b.estadoAgenda==='requiere_revision'?1:0;
-    return revisarB-revisarA||b.fecha.localeCompare(a.fecha);
-  });
-  return `<section class="ag-waiting" aria-label="Fechas pasadas sin nota">
-    <div class="ag-waiting-head">
-      <div>
-        <span class="ag-waiting-kicker">Por completar</span>
-        <strong>Fechas pasadas sin nota</strong>
-      </div>
-      <span class="ag-count">${ordenados.length}</span>
-    </div>
-    <p class="ag-waiting-help">Si ya la rendiste, agrega la nota. Si se movió, corrige la fecha.</p>
-    <div class="ag-waiting-list">${ordenados.map(e=>{
-      const f=formatEventDate(e.fecha);
-      const notaId=e.nota?e.nota.id:'';
-      const revisar=e.estadoAgenda==='requiere_revision';
-      return `<article class="ag-waiting-row${revisar?' needs-review':''}">
-        <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
-        <div class="ag-waiting-copy">
-          <span class="ag-waiting-meta">${revisar?'<b>Revisar fecha</b>':''}<span>${cuandoTexto(e.dias)} · ${f.day} ${f.mon}</span></span>
-          <strong>${esc(nombreEventoAgenda(e))}</strong>
-          <span>${esc(e.ramo.nombre)}</span>
-        </div>
-        <div class="ag-waiting-actions">
-          <button type="button" class="ag-waiting-primary" data-agenda-action="completar-nota" data-ramo-id="${esc(e.ramo.id)}" data-cat-id="${esc(e.cat.id)}" data-nota-id="${esc(notaId)}">${e.nota?'Completar nota':'Poner nota'}</button>
-          <button type="button" class="ag-waiting-secondary" data-agenda-action="corregir-fecha" data-ramo-id="${esc(e.ramo.id)}" data-cat-id="${esc(e.cat.id)}" data-nota-id="${esc(notaId)}">Corregir fecha</button>
-        </div>
-      </article>`;
-    }).join('')}</div>
-  </section>`;
-}
