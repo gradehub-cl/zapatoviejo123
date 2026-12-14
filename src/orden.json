@@ -111,6 +111,7 @@
     "src/marketplace/campanas-precio.js",
     "src/marketplace/catalogo.js",
     "src/marketplace/codigos-descuento.js",
+    "src/marketplace/resenas-profesor.js",
     "src/marketplace/directorio.js",
     "src/marketplace/metricas-anuncios.js",
     "src/marketplace/graficos-profesor.js",
