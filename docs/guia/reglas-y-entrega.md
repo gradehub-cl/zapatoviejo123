@@ -180,6 +180,15 @@ editado. Antes de concluir que un cambio "no funciona", comprueba que la página
 tiene el código nuevo (por ejemplo, que exista la función que agregaste) y, si
 no, borra el registro del service worker y sus cachés y recarga.
 
+**La accesibilidad también se prueba sola.** `tests/accesibilidad-axe.test.js`
+abre la app en un Chrome real (390 px, claro y oscuro, datos sintéticos) y corre
+axe-core en acceso, onboarding, Inicio, ficha, Agenda, Estadísticas, Perfil y
+las hojas de agregar y editar nota.
+Falla con hallazgos serios o críticos de WCAG 2.2 AA, con controles que el Tab o
+VoiceOver alcanzan fuera de la pantalla (las pestañas del carrusel van `inert`)
+o con texto bajo 4,5:1. Sin Chrome en la máquina se salta; `CHROME_PATH` indica
+cuál usar. Si agregas una pantalla o una hoja importante, súmala a `PANTALLAS`.
+
 **Un test nuevo no se registra en ninguna parte: se corre por existir.** `npm test`
 descubre todo `tests/*.test.js` (ver `bin/tests.js`). Antes había que agregarlo a
 mano a una cadena de `&&` en `package.json`, y eso fallaba de las dos formas
