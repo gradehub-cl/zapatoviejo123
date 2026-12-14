@@ -1,0 +1,43 @@
+// Tutorial por pantalla (Lucas, 2026-12-13): un foco y una burbuja la primera
+// vez que se entra a Inicio, la ficha, Agenda y Estadísticas.
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const raiz=path.join(__dirname,'..');
+const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
+const fuente=leer('src/app/tutorial-pantallas.js'),css=leer('styles.css');
+let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+
+console.log('=== Dónde y cuándo aparece ===');
+chk('está en el manifiesto de app.js',JSON.parse(leer('src/orden.json'))['app.js'].includes('src/app/tutorial-pantallas.js'));
+chk('showTab lo pide para cada pestaña',/tutorialPantalla\(tab\)/.test(leer('src/app/navegacion.js')));
+chk('abrir un ramo lo pide para la ficha',/tutorialPantalla\('ramo'\)/.test(leer('src/app/ficha-ausencias.js')));
+chk('tiene pasos para Inicio, ficha, Agenda y Estadísticas',['home:','ramo:','agenda:','stats:'].every(k=>fuente.includes(k)));
+chk('Estadísticas tiene el botón Editar con id para encerrarlo',/id="stats-editar"[^>]*openEditarSeccionesModal/.test(leer('index.html')));
+
+// Con un DOM mínimo: solo en la app, con onboarding listo y no para profesores.
+const almacen={};
+const ctx={S:{onboardingDone:true},localStorage:{getItem:k=>k in almacen?almacen[k]:null,setItem:(k,v)=>{almacen[k]=String(v);},removeItem:k=>{delete almacen[k];}},
+  document:{querySelector:()=>null},window:{},setTimeout:()=>0,clearTimeout(){}};
+vm.createContext(ctx);vm.runInContext(fuente+';this.tutorialDisponible=tutorialDisponible;this.marcarTutorialVisto=marcarTutorialVisto;this.tutorialVistos=tutorialVistos;this.TUTORIAL_PASOS=TUTORIAL_PASOS;',ctx);
+ctx.enAppNativa=()=>false;ctx.esCuentaProfesor=()=>false;
+chk('en la web no aparece (lo nuevo va solo a la app)',!ctx.tutorialDisponible());
+ctx.enAppNativa=()=>true;
+chk('en la app, con el onboarding listo, sí',ctx.tutorialDisponible());
+ctx.S.onboardingDone=false;chk('no tapa el onboarding',!ctx.tutorialDisponible());ctx.S.onboardingDone=true;
+ctx.esCuentaProfesor=()=>true;chk('una cuenta de profesor no lo ve',!ctx.tutorialDisponible());ctx.esCuentaProfesor=()=>false;
+ctx.marcarTutorialVisto('home');
+chk('lo visto se guarda en su propia clave, nunca en gradehub_v1',Object.keys(almacen).join()==='gradehub_tutorial_visto'&&!!ctx.tutorialVistos().home);
+
+console.log('\n=== Lo que dice ===');
+const textos=Object.values(ctx.TUTORIAL_PASOS).flat();
+chk('pocos pasos por pantalla (máximo 4)',Object.values(ctx.TUTORIAL_PASOS).every(p=>p.length>=1&&p.length<=4));
+chk('nunca dice «pauta» (se dice programa o ponderaciones)',textos.every(p=>!/pauta/i.test(p.titulo+p.texto)));
+chk('enseña a conectar un agente',textos.some(p=>/agente/i.test(p.titulo)&&p.accion));
+chk('enseña a ordenar y esconder Estadísticas',textos.some(p=>p.el==='#stats-editar'&&/orden/i.test(p.texto)&&/escond/i.test(p.texto)));
+
+console.log('\n=== HIG ===');
+chk('botones de 44 pt',/\.app-nativa \.tuto-botones button\{[^}]*min-height:44px;min-width:44px/.test(css));
+chk('respeta reducir movimiento',/prefers-reduced-motion:reduce\)\{\s*\.app-nativa \.tuto-foco,\.app-nativa \.tuto-burbuja\{animation:none;\}/.test(css));
+chk('es un diálogo modal con título',/role="dialog" aria-modal="true" aria-labelledby="tuto-titulo"/.test(fuente));
+chk('Escape lo cierra',/e\.key==='Escape'/.test(fuente));
+console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
+process.exit(fail?1:0);
