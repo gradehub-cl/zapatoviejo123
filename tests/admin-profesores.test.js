@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const ctx={console,esc};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8'),ctx);
+vm.runInContext((fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../profesor.js'),'utf8')),ctx);
 const fila=p=>{ctx.__p={user_id:'u1',nombre:'Profe sintético',correo:'profe@ejemplo.cl',anuncios:[],tiene_historial:false,alumnos_conectados:0,...p};return vm.runInContext('personaAdminHigHTML(__p)',ctx);};
 const pend=fila({estado:'pendiente',presentacion:'<b>Enseño</b> cálculo hace años',solicitado_at:'2026-10-20T15:00:00Z'});
 assert.match(pend,/class="accion-principal" data-admin-postulacion="u1" data-estado="aprobado">Aceptar/,'aceptar es la acción principal');

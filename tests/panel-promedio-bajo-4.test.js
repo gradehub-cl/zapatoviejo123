@@ -5,7 +5,7 @@ const nodo=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},r
 const ids=new Map(),get=id=>{if(!ids.has(id))ids.set(id,nodo());return ids.get(id);};
 const ctx={console,setTimeout,clearTimeout,Intl,URL,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},document:{getElementById:get,createElement:nodo,addEventListener(){},documentElement:nodo(),body:nodo(),querySelector:()=>null,querySelectorAll:()=>[]},localStorage:{getItem(){return null},setItem(){throw Error('El panel no debe guardar notas')},removeItem(){}},navigator:{},location:{origin:'https://example.invalid',pathname:'/',hash:''}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+for(const f of ['data.js','engine.js','app.js','marketplace.js','profesor.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 run('var supabaseClient=null,currentUser=null;renderDocenteRamo=()=>{};');
 const cat=(id,nombre,peso,valor,extra={})=>({id,nombre,peso,directNota:true,notas:valor==null?[]:[{id:'n-'+id,nombre,valor,peso:1}],...extra});

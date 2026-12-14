@@ -37,7 +37,7 @@ const SHELL = [
 ];
 const PAGINAS = new Set(SHELL.filter(ruta => ruta === '/' || ruta.endsWith('.html')));
 const RECURSOS = new Set(SHELL.filter(ruta => !PAGINAS.has(ruta)).map(ruta => ruta.split('?')[0]));
-const RECURSOS_ADICIONALES = /^\/(?:mallas-[a-z]+\.js|cursos-uc\.js|festivos\.(?:js|css)|landing-3d\.js|unirse\.js|qr\/qrcode\.js|(?:ocr|pdf|marcas|apple|musica)\/[\w./-]+\.(?:js|mjs|gz|svg|png|m4a))$/;
+const RECURSOS_ADICIONALES = /^\/(?:mallas-[a-z]+\.js|cursos-uc\.js|profesor\.js|festivos\.(?:js|css)|landing-3d\.js|unirse\.js|qr\/qrcode\.js|(?:ocr|pdf|marcas|apple|musica)\/[\w./-]+\.(?:js|mjs|gz|svg|png|m4a))$/;
 
 function puedeGuardar(response) {
   const control = response.headers.get('Cache-Control') || '';

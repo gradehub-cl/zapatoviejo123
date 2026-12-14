@@ -21,7 +21,7 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventLi
  document:{getElementById:porId,createElement:elemento,addEventListener(){},documentElement:{style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null}},querySelector:()=>elemento(),querySelectorAll:()=>[],body:elemento()},
  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},setTimeout,clearTimeout,console};
 vm.createContext(ctx);
-vm.runInContext(['data.js','engine.js','app.js','render-main.js','render-agenda.js','marketplace.js'].map(leer).join('\n'),ctx);
+vm.runInContext(['data.js','engine.js','app.js','render-main.js','render-agenda.js','marketplace.js','profesor.js'].map(leer).join('\n'),ctx);
 const run=c=>vm.runInContext(c,ctx);
 run("openModal=()=>{};closeModal=()=>{};showToast=()=>{};S={ramos:[],tenant:'uc',carrera:'ING-PC',careerSemestre:2,onboardingDone:true,historial:[],sortMode:'manual',userName:''};currentUser={id:'u1'};supabaseClient={};");
 

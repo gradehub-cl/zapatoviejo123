@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{PGlite}=require('@electric-sql/pglite');
-const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');const ctx={console,Intl};vm.createContext(ctx);vm.runInContext(read('marketplace.js'),ctx);const run=s=>vm.runInContext(s,ctx);
+const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');const ctx={console,Intl};vm.createContext(ctx);vm.runInContext((read('marketplace.js')+'\n'+read('profesor.js')),ctx);const run=s=>vm.runInContext(s,ctx);
 const validar=(precio,tope)=>{ctx.e={dias:10,tope_clp:tope};ctx.precio=precio;return run('validarCampanaClase(e,Date.now(),precio)')};
 assert.equal(validar(0,'').datos.tope_clp,null);assert.equal(validar(0,0).ok,true);assert.equal(validar(5000,'').ok,false);assert.equal(validar(5000,999).ok,false);assert.equal(validar(5000,5000001).ok,false);assert.equal(validar(5000,10000).ok,true);
 for(const k of ['dia','vista','apertura','contacto'])assert.equal(run(`tarifaCampanaClase('${k}',true)`),0);

@@ -4,7 +4,7 @@
 // presupuesto ni botones que lleven al editor de campañas. En la web no cambia.
 // Todo sintético.
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const src=fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../profesor.js'),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const ANUNCIO={id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',estado:'publicado',publicado_at:'2026-01-01T00:00:00Z',vence_at:'2099-01-01T00:00:00Z',titulo:'Clase sintética',ramos_siglas:['MAT1620'],precio_clp:15000};

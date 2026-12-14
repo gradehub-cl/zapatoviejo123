@@ -13,7 +13,7 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventLi
 vm.createContext(ctx);
 vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
 vm.runInContext('var supabaseClient=null;var currentUser=null;',ctx);
-vm.runInContext(leer('marketplace.js'),ctx);
+vm.runInContext((leer('marketplace.js')+'\n'+leer('profesor.js')),ctx);
 const run=c=>vm.runInContext(c,ctx);
 
 // «Ver alumnos» de Ramos busca por la sigla. Se resuelve con la universidad
@@ -55,7 +55,7 @@ run(`globalThis.__pedidas=[];globalThis.__repintado=0;
   assert.equal(run('__repintado'),0,'el formulario no se reemplaza');
 
   // Lo que se sacó o cambió de texto.
-  const mk=leer('marketplace.js');
+  const mk=(leer('marketplace.js')+'\n'+leer('profesor.js'));
   assert(!/<summary>Cambiar alumno|data-fap-buscar/.test(mk),'sin «Cambiar alumno» en la ficha');
   assert(/placeholder="Buscar alumno o ramo"/.test(mk),'el buscador dice que también busca ramos');
   assert(!/Marcar evaluaciones o pedir notas/.test(mk),'Por completar no promete lo que no hace');

@@ -134,6 +134,38 @@ function cargarMallasUC(tenant){
   return _mallasPendientes[tenant];
 }
 
+// El panel de profes (profesor.js: alumnos, anuncios, gráficos) no le sirve a
+// quien solo anota notas: se baja recién cuando alguien abre Profesor, Alumnos
+// o Admin. Con la versión del commit, igual que las mallas. Si no llega, el que
+// llama muestra un aviso y deja reintentar; nada del resto de la app depende de él.
+let _panelProfesorPendiente=null;
+function panelProfesorCargado(){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO['profesor.js']);}
+function cargarPanelProfesor(){
+  if(panelProfesorCargado())return Promise.resolve(true);
+  if(_panelProfesorPendiente)return _panelProfesorPendiente;
+  _panelProfesorPendiente=new Promise(resolve=>{
+    const s=document.createElement('script');
+    s.src='profesor.js'+versionCargaDiferida();
+    s.onload=()=>{const ok=panelProfesorCargado();if(!ok)_panelProfesorPendiente=null;resolve(ok);};
+    s.onerror=()=>{_panelProfesorPendiente=null;s.remove();resolve(false);};
+    document.head.appendChild(s);
+  });
+  return _panelProfesorPendiente;
+}
+// Si no llegó: lo dice donde iba el panel y deja reintentar la misma pestaña.
+function pintarPanelProfesorFallido(raiz,tab){
+  if(!raiz)return;
+  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.</p>
+    <button type="button" class="btn-secondary" data-accion="showTab" data-args="${argsAccion(tab)}">Reintentar</button>`;
+}
+// Para un clic o una vista que necesita el panel: lo carga y después corre.
+function conPanelProfesor(fn){
+  return cargarPanelProfesor().then(ok=>{
+    if(ok)return fn();
+    try{showToast('No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+  });
+}
+
 // El catálogo completo de la UC pesa mucho más que el arranque de la app y no
 // le sirve a otros tenants. Conservamos CURSOS_UC como catálogo mínimo y
 // sumamos el archivo diferido cuando llega: si la red falla, buscar sigue

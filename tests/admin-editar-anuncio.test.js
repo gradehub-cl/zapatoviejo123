@@ -1,6 +1,6 @@
 // El mismo editor en modo admin: comandos reales con DOM y anuncios sintéticos.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8');
+const src=(fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','profesor.js'),'utf8'));
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const ad={id:'00000000-0000-0000-0000-000000000904',estado:'publicado',tipo:'clase',tenant:'uc',ramos_siglas:['TEST100'],titulo:'Clase sintética de cálculo',descripcion:'Descripción de la clase completamente ficticia',precio_clp:15000,modalidad:'individual',ubicacion:'online',contacto_tipo:'whatsapp',contacto_valor:'56900000000',criterios:{promedioMenorA:5,avanceMinimo:20},descuento_gradehub_pct:5,codigo_descuento:'PRUEBA'};
 let vuelta=0,modo='ok';const calls=[],toasts=[],confirmaciones=[];
