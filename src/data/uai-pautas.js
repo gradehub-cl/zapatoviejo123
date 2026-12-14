@@ -1,3 +1,10 @@
+const DEPORTE_UAI={
+  sinNota:true,exclusionPromedio:'educacion_fisica',
+  reglasDelCurso:[
+    'Se aprueba con 26 asistencias en el semestre; cada asistencia es una hora de actividad física (Reglamento de Deportes UAI, arts. 1 y 5). La app no registra asistencia',
+    'No lleva nota y no entra a tu promedio (Reglamento Académico, art. 28)',
+  ],
+};
 const PRESETS_UAI={
   // Fuente: Programa 2026 IIS CORE ESCR sec 6 y 7 (DOCX), tabla 6.3 y §6.4.
   // 75% presentación × (5,15,20,30,15,15) + 25% examen.
@@ -331,6 +338,21 @@ const PRESETS_UAI={
       'El curso exige 75% de asistencia: bajo eso repruebas, con 3,9 si tu promedio era 4,0 o más, o con tu promedio si era 3,9 o menos. La app no registra asistencia',
     ],
   },
+  // ── Deporte I–VI (todas las carreras UAI) ──
+  // Reglamento de Deportes, art. 1: se aprueba con 26 asistencias semestrales
+  // (art. 5: una asistencia es una hora de actividad física). Reglamento
+  // Académico de Licenciaturas y Bachilleratos, art. 28: Educación Física no
+  // entra al PPP, al PPA ni a la nota final de egreso. Fuente:
+  // uai.cdn7pm.net/documentos/folleto-reglamentos-uai-2025.pdf, leída el
+  // 2026-12-14. Sin ponderaciones: no lleva nota. `exclusionPromedio` se sella
+  // una vez en el ramo (sellarDatosCatalogo) y la persona puede volver a
+  // incluirlo en Editar ramo. Decisión de Lucas, 2026-12-14.
+  'Deporte I':DEPORTE_UAI,
+  'Deporte II':DEPORTE_UAI,
+  'Deporte III':DEPORTE_UAI,
+  'Deporte IV':DEPORTE_UAI,
+  'Deporte V':DEPORTE_UAI,
+  'Deporte VI':DEPORTE_UAI,
 };
 
 // Registro de contenido: sumar una universidad no exige replicar los cuatro
