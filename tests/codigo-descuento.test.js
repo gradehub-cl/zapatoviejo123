@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const ctx={console,esc,URL};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8'),ctx);
+vm.runInContext((fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../profesor.js'),'utf8')),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const con=a=>{ctx.__a={id:'a1',titulo:'Clase sintética',precio_clp:10000,ramos_siglas:['MAT1620'],...a};return ctx.__a;};
 con({descuento_gradehub_pct:10,codigo_descuento:'salva10'});

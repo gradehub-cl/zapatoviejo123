@@ -55,7 +55,7 @@ Antes de leer código, comprueba rama, cambios locales, PRs y tests. Busca con
 **Edita `src/`, no los ocho JS generados.** `src/orden.json` concatena bytes,
 conservando ámbito global y hoisting, en este orden:
 `data.js` → `engine.js` → `app.js` → `app-session.js` → `marketplace.js` → `render-main.js` → `render-agenda.js`.
-`profesor.js` (panel de profes: alumnos, anuncios, gráficos) no va en el HTML:
+`profesor.js` (paneles de profes y admin: alumnos, anuncios, gráficos) no va en el HTML:
 se baja con `cargarPanelProfesor()` al abrir Clases, Alumnos o Admin. Lo que
 use el estudiante no puede vivir ahí. No cargues las piezas como scripts
 separados ni cambies ese orden. Registra fuentes nuevas en el manifiesto.
@@ -67,8 +67,8 @@ Datos en `src/data/`, comportamiento aparte.
 | Motor, compuertas y nota necesaria | `src/engine/` |
 | Estado, catálogo, navegación, editores, ajustes, historial, OCR | `src/app/` |
 | auth, recuperación, persistencia y sync | `src/app-session/` |
-| Clases, anuncios, admin y encuestas | `src/marketplace/` |
-| Panel de profes (alumnos, editor, gráficos), carga diferida | `src/profesor/` |
+| Clases, anuncios, encuestas y entrada al admin | `src/marketplace/` |
+| Paneles de profes y admin (alumnos, editor, gráficos), carga diferida | `src/profesor/` |
 | Inicio, ficha, estadísticas y calificación de profesor | `src/render-main/` |
 | Agenda | `src/render-agenda/` |
 | Estilos; estructura | `styles.css`; `index.html` |
