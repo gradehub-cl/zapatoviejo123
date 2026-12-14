@@ -133,10 +133,6 @@ function alumnosPanelHTML(lista,compDe,ahora=new Date(),{soloFilas=false,limite=
 // Exportar: una fila por alumno, ramo y evaluación, armada en el navegador con
 // lo que el panel ya tiene; no pasa por ningún servidor. Punto y coma y coma
 // decimal, como lo abre Excel en Chile; Google Sheets lo detecta igual.
-function protegerTextoCsv(texto){
-  // Las planillas pueden ignorar espacios iniciales o reconocer signos de ancho completo.
-  return texto.replace(/^[^\S\t\r\n]*[\t\r\n=+\-@＝＋－＠]/u,inicio=>"'"+inicio);
-}
 function celdaCsvPanel(v){
   if(v===null||v===undefined)return '';
   const texto=String(v);

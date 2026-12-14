@@ -1,6 +1,6 @@
 // Una exposición/clic real tiene una clave; reintentar transporte la conserva.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const fuente=fs.readFileSync(__dirname+'/../marketplace.js','utf8');
+const fuente=(fs.readFileSync(__dirname+'/../marketplace.js','utf8')+'\n'+fs.readFileSync(__dirname+'/../profesor.js','utf8'));
 function montar(){
  const timers=new Map(),observers=[],llamadas=[],recibos=new Set();let siguiente=0,perder=true,legado=false;
  const ctx={console:{warn(){}},Intl,esc:s=>String(s),currentUser:{id:'estudiante-sintetico'},

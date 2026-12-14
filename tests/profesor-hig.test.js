@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const src=fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8');
+const src=(fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../profesor.js'),'utf8'));
 const calls=[],mutaciones=[],toasts=[];let falla=false,metricasFallan=false,confirmacion;
 const ctx={console,Intl,S:{tenant:'uc',get ramos(){throw Error('No leer ramos');}},currentUser:{id:'profesor-sintetico'},
  esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])),

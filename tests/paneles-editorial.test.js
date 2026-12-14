@@ -5,7 +5,7 @@ const nodo=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},r
 const ctx={console,Intl,URL,setTimeout,clearTimeout,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
  document:{getElementById:nodo,createElement:nodo,addEventListener(){},documentElement:nodo(),body:nodo(),querySelector:()=>null,querySelectorAll:()=>[]},
  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://example.invalid',pathname:'/',hash:''}};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(leer(f),ctx);
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','marketplace.js','profesor.js','render-main.js','render-agenda.js'])vm.runInContext(leer(f),ctx);
 const run=s=>vm.runInContext(s,ctx),json=s=>JSON.parse(JSON.stringify(run(s)));
 ctx.__filas=[{dia:'2026-01-01',vistas:100,aperturas:10,contactos:2},{dia:'2026-10-23',vistas:11,aperturas:2,contactos:1},{dia:'2026-10-30',vistas:3,aperturas:1,contactos:0}];
 run('globalThis.__ahora=new Date(2026,9,30,12)');

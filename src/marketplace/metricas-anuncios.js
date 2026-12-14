@@ -55,6 +55,7 @@ async function alcanceAnuncio(anuncioId){
 async function renderProfesor(){
   const raiz=document.getElementById('profesor-body');
   if(!raiz)return;
+  if(typeof cargarPanelProfesor==='function'&&!await cargarPanelProfesor())return pintarPanelProfesorFallido(raiz,'profesor');
   // Ir a Alumnos y volver no borra un anuncio a medias: si se pidió una vista,
   // el formulario pregunta antes de cerrarse; si no, sigue donde quedó.
   if(raiz.querySelector('#profesor-borrador')){

@@ -35,6 +35,8 @@ function olvidarSesionMarketplace(){
 async function renderAdmin(){
   const raiz=document.getElementById('admin-body');
   if(!raiz)return;
+  // El admin usa los gráficos y paneles de profesor.js.
+  if(typeof cargarPanelProfesor==='function'&&!await cargarPanelProfesor())return pintarPanelProfesorFallido(raiz,'admin');
   if(typeof renderPuertaDosPasos!=='function'){raiz.innerHTML='<p class="profesor-info">No disponible.</p>';return;}
   await renderPuertaDosPasos(raiz,{titulo:'Entra con tu segundo factor',alPasar:()=>pintarPanelAdmin(raiz)});
 }
