@@ -272,7 +272,7 @@ function abrirImportarCalendario(){
     '<label class="modal-label" for="ics-file">Archivo de calendario</label>',
     '<div class="modal-input"><input type="file" id="ics-file" accept=".ics,text/calendar" aria-describedby="ics-file-help"/></div>',
     '<p id="ics-file-help" class="settings-help">Máximo 500 KB y 250 eventos. Solo leemos títulos'+(portal?', cursos':'')+' y fechas; tus notas no se tocan.</p>',
-    '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" onclick="closeModal()">Cancelar</button></div>'
+    '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button></div>'
   ].join('');
   openModal();
   document.getElementById('ics-file').addEventListener('change',leerArchivoIcs);
@@ -307,8 +307,8 @@ function renderRevisionIcs(){
     return '<div style="padding:12px 0;border-bottom:1px solid var(--border);">'
       +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;'+(canvasNativo?'flex-wrap:wrap;column-gap:12px;row-gap:4px;':'')+'"><b style="font-size:0.875rem;">'+esc(item.titulo)+'</b><span style="font-size:0.75rem;color:var(--fg3);white-space:nowrap;">'+esc(item.hora?fechaHoraCorta(item.fecha,item.hora):fechaCorta(item.fecha))+'</span></div>'
       +'<div style="font-size:0.75rem;color:var(--fg3);margin:4px 0 8px;">'+(item.curso?esc(item.curso)+' · ':'')+estado+'</div>'
-      +'<div class="modal-input"><label class="modal-label" for="ics-ramo-'+index+'">Ramo</label><select class="feedback-select" style="min-height:44px;margin-bottom:0;" id="ics-ramo-'+index+'" data-ics-ramo aria-label="Ramo de '+esc(item.titulo)+'" onchange="asignarRamoIcs('+index+',this.value)">'+opcionesRamoIcs(ramoId)+'</select></div>'
-      +'<div class="modal-input"><label class="modal-label" for="ics-evaluacion-'+index+'">Evaluación</label><select class="feedback-select" style="min-height:44px;margin-bottom:0;" id="ics-evaluacion-'+index+'" data-ics-evaluacion aria-label="Evaluación de '+esc(item.titulo)+'" onchange="asignarDestinoIcs('+index+',this.value)"'+(ramoId?'':' disabled')+'>'+opcionesDestinoIcs(item.target,used,ramoId)+'</select></div>'
+      +'<div class="modal-input"><label class="modal-label" for="ics-ramo-'+index+'">Ramo</label><select class="feedback-select" style="min-height:44px;margin-bottom:0;" id="ics-ramo-'+index+'" data-ics-ramo aria-label="Ramo de '+esc(item.titulo)+'" data-al-cambiar="asignarRamoIcs" data-args="'+argsAccion(index,'$valor')+'">'+opcionesRamoIcs(ramoId)+'</select></div>'
+      +'<div class="modal-input"><label class="modal-label" for="ics-evaluacion-'+index+'">Evaluación</label><select class="feedback-select" style="min-height:44px;margin-bottom:0;" id="ics-evaluacion-'+index+'" data-ics-evaluacion aria-label="Evaluación de '+esc(item.titulo)+'" data-al-cambiar="asignarDestinoIcs" data-args="'+argsAccion(index,'$valor')+'"'+(ramoId?'':' disabled')+'>'+opcionesDestinoIcs(item.target,used,ramoId)+'</select></div>'
       +'</div>';
   }).join('');
   document.getElementById('modal-content').innerHTML=[
@@ -316,7 +316,7 @@ function renderRevisionIcs(){
     '<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 8px;">'+(canvasNativo?'Confirma a qué evaluación corresponde cada fecha. Elige «No importar» para descartarla.':'Las coincidencias son propuestas. Puedes cambiarlas, dejar una sin importar o asignar manualmente las que no calzaron.')+'</p>',
     (canvasNativo&&contextoFechasCanvas.avisos?'<p class="settings-help" role="status">'+esc(contextoFechasCanvas.avisos)+'</p>':''),
     '<div id="ics-revision-lista" style="'+(canvasNativo?'':'max-height:48vh;overflow:auto;')+'border-top:1px solid var(--border);">'+rows+'</div>',
-    '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" onclick="closeModal()">Cancelar</button><button class="btn-confirm" type="button" onclick="confirmarImportarCalendario()">'+(canvasNativo?'Guardar fechas':'Agregar fechas elegidas')+'</button></div>'
+    '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button><button class="btn-confirm" type="button" data-accion="confirmarImportarCalendario">'+(canvasNativo?'Guardar fechas':'Agregar fechas elegidas')+'</button></div>'
   ].join('');
 }
 function redibujarRevisionIcs(index){

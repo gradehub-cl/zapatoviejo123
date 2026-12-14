@@ -51,7 +51,7 @@ chk('en el verano cuenta el que empieza en marzo: enero de 2027 → 3.º',sem(20
 chk('quien entra este año y es verano: 1.º',sem(2027,2027,1)===1);
 chk('agosto ya es segundo semestre',sem(2026,2026,7)===2&&sem(2026,2026,6)===1);
 chk('nunca menos que el 1.º',sem(2030,2026,9)===1);
-chk('se muestra y se puede cambiar',/id="ob-sem-calculado"/.test(html)&&/id="sem-grid" hidden/.test(html)&&/mostrarSemestreManual\(\)">Cambiar</.test(fs.readFileSync(path.join(raiz,'app.js'),'utf8')));
+chk('se muestra y se puede cambiar',/id="ob-sem-calculado"/.test(html)&&/id="sem-grid" hidden/.test(html)&&/data-accion="mostrarSemestreManual">Cambiar</.test(fs.readFileSync(path.join(raiz,'app.js'),'utf8')));
 chk('la generación se guarda en la cuenta; las anteriores quedan en null',
   val('normalize({ramos:[]}).generacion')===null&&val('normalize({ramos:[],generacion:2024}).generacion')===2024&&val('normalize({ramos:[],generacion:1999}).generacion')===null);
 

@@ -210,9 +210,9 @@ function filaNotaCanvas(p,i,used){
   return '<section class="canvas-nota'+(p.target?'':' sin-destino')+'" aria-labelledby="cn-titulo-'+i+'">'
     +'<header class="canvas-nota-contexto"><h4 id="cn-titulo-'+i+'">'+esc(p.titulo)+'</h4><p class="canvas-nota-origen">'+esc(textoOrigenNotaCanvas(p))+'</p></header>'
     +(pista?'<p class="canvas-nota-hint">'+esc(pista)+'</p>':'')
-    +(p.puntos&&p.target?exigenciaOpcionesHTML(p.exigencia,{id:'cn-exig-'+i,elegir:'exigenciaNotaCanvas('+i+',',etiqueta:'Exigencia de «'+p.titulo+'»'}):'')
-    +'<div class="canvas-nota-campos"><div><label for="cn-eval-'+i+'">Va en</label><select class="feedback-select" id="cn-eval-'+i+'" data-cn-eval onchange="asignarNotaCanvas('+i+',this.value)">'+opcionesNotaCanvas(p.ramoId,p.target,used)+'</select></div>'
-    +'<div><label for="cn-nota-'+i+'">Nota</label><input type="text" id="cn-nota-'+i+'" inputmode="decimal" maxlength="4" autocomplete="off" value="'+esc(p.target?valor:'')+'" placeholder="'+(p.target?'5,5':'—')+'" oninput="canvasNotasDraft['+i+'].editado=this.value"'+(p.target?'':' disabled')+'/></div></div>'
+    +(p.puntos&&p.target?exigenciaOpcionesHTML(p.exigencia,{id:'cn-exig-'+i,elegir:['exigenciaNotaCanvas',i],etiqueta:'Exigencia de «'+p.titulo+'»'}):'')
+    +'<div class="canvas-nota-campos"><div><label for="cn-eval-'+i+'">Va en</label><select class="feedback-select" id="cn-eval-'+i+'" data-cn-eval data-al-cambiar="asignarNotaCanvas" data-args="'+argsAccion(i,'$valor')+'">'+opcionesNotaCanvas(p.ramoId,p.target,used)+'</select></div>'
+    +'<div><label for="cn-nota-'+i+'">Nota</label><input type="text" id="cn-nota-'+i+'" inputmode="decimal" maxlength="4" autocomplete="off" value="'+esc(p.target?valor:'')+'" placeholder="'+(p.target?'5,5':'—')+'" data-al-escribir="editarNotaCanvasEscrita" data-args="'+argsAccion(i,'$valor')+'"'+(p.target?'':' disabled')+'/></div></div>'
     +'</section>';
 }
 // De a una (Lucas, 2026-12-10): cada nota en su pantalla, con «Omitir»
@@ -242,7 +242,7 @@ function renderRevisionNotasCanvas(){
     cont.innerHTML='<h2 class="modal-title" id="modal-titulo">Notas de Canvas</h2>'
       +'<p class="canvas-nota-intro" role="status">'+(g===1?'Guardaste 1 nota.':g?'Guardaste '+g+' notas.':'No guardaste ninguna nota.')
       +(canvasNotasYaTienes?' '+(canvasNotasYaTienes===1?'Otra ya la tenías.':'Otras '+canvasNotasYaTienes+' ya las tenías.'):'')+'</p>'
-      +'<div class="modal-btns"><button class="btn-confirm" type="button" onclick="terminarNotasCanvas()">Listo</button></div>';
+      +'<div class="modal-btns"><button class="btn-confirm" type="button" data-accion="terminarNotasCanvas">Listo</button></div>';
     return;
   }
   const i=canvasNotasCola[canvasNotasPos],p=canvasNotasDraft[i];
@@ -253,20 +253,25 @@ function renderRevisionNotasCanvas(){
     '<h2 class="sr-solo" id="modal-titulo">Notas de Canvas</h2>',
     '<p id="cn-error" role="alert" hidden class="canvas-aviso es-error"></p>',
     '<div class="canvas-nota-lista">'+filaNotaCanvas(p,i,pendientes)+'</div>',
-    '<div class="modal-btns"><button class="btn-cancel" type="button" onclick="omitirNotaCanvas()">Omitir</button><button class="btn-confirm" type="button" onclick="guardarNotaCanvas()"'+(p.target?'':' disabled')+'>Guardar</button></div>'
+    '<div class="modal-btns"><button class="btn-cancel" type="button" data-accion="omitirNotaCanvas">Omitir</button><button class="btn-confirm" type="button" data-accion="guardarNotaCanvas"'+(p.target?'':' disabled')+'>Guardar</button></div>'
   ].join('');
 }
 // 50 % y 60 % a un toque y otra escrita. La usan la revisión de Canvas (por
-// fila) y Editar ramo (la del ramo). `elegir` es el comienzo de la llamada que
-// recibe la exigencia: «exigenciaNotaCanvas(3,».
+// fila) y Editar ramo (la del ramo). `elegir` es la función que recibe la
+// exigencia y los argumentos que van antes: ['exigenciaNotaCanvas',3].
 function exigenciaOpcionesHTML(actual,{id,elegir,etiqueta='Exigencia',titulo=true}){
   const e=exigenciaValida(actual)??EXIGENCIA_DEFECTO,otra=e!==50&&e!==60;
-  const boton=v=>'<button type="button" aria-pressed="'+(e===v)+'" onclick="'+elegir+v+')">'+v+' %</button>';
+  const [fn,...antes]=elegir;
+  const boton=v=>'<button type="button" aria-pressed="'+(e===v)+'" data-accion="'+esc(fn)+'" data-args="'+argsAccion(...antes,v)+'">'+v+' %</button>';
   return '<div class="exigencia-opciones" role="group" aria-label="'+esc(etiqueta)+'">'+(titulo?'<span class="exigencia-titulo" aria-hidden="true">Exigencia</span>':'')+boton(50)+boton(60)
-    +'<label class="exigencia-otra'+(otra?' elegida':'')+'"><span class="sr-solo">Otra exigencia, en porcentaje</span><input type="text" class="exigencia-campo" id="'+esc(id)+'" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="Otra" value="'+(otra?String(e).replace('.',','):'')+'" onchange="'+elegir+'this.value)"></label></div>';
+    +'<label class="exigencia-otra'+(otra?' elegida':'')+'"><span class="sr-solo">Otra exigencia, en porcentaje</span><input type="text" class="exigencia-campo" id="'+esc(id)+'" inputmode="decimal" maxlength="4" autocomplete="off" placeholder="Otra" value="'+(otra?String(e).replace('.',','):'')+'" data-al-cambiar="'+esc(fn)+'" data-args="'+argsAccion(...antes,'$valor')+'"></label></div>';
 }
 // Cambia la exigencia de una fila y vuelve a calcular su nota. Si la persona
 // ya había escrito otra nota a mano, la reemplaza: eligió una exigencia nueva.
+// Lo que la persona escribe a mano en la nota de una fila.
+function editarNotaCanvasEscrita(index,valor){
+  if(canvasNotasDraft[index])canvasNotasDraft[index].editado=valor;
+}
 function exigenciaNotaCanvas(index,valor){
   const p=canvasNotasDraft[index];if(!p||!p.puntos)return;
   const e=exigenciaValida(valor);
@@ -379,7 +384,7 @@ function canvasPesosEditorHTML(){
   if(!r||!siglaRamoCanvas(r))return '';
   const d=canvasPesosRamo.get(r.id);
   let cuerpo;
-  if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="verPesosCanvas()">Ver pesos en Canvas</button></div>';
+  if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" data-accion="verPesosCanvas">Ver pesos en Canvas</button></div>';
   else if(d.cargando)cuerpo='<div class="pauta-plantillas-nota" role="status">Buscando en Canvas…</div>';
   else if(d.error)cuerpo='<div class="pauta-plantillas-nota" role="status">'+esc(d.error)+'</div>';
   else if(!d.usaPesos||!d.grupos.some(g=>Number(g.group_weight)>0))cuerpo='<div class="pauta-plantillas-nota" role="status">Este curso no usa pesos por grupo en Canvas.</div>';

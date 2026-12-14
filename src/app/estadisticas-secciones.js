@@ -47,13 +47,13 @@ function renderEditarSecciones(){
     const visible=!seccionOculta(id);
     return `<div class="sec-row${visible?'':' oculta'}">
       <div class="sec-mover">
-        <button type="button" onclick="moverSeccionStats('${esc(id)}',-1)" ${i===0?'disabled':''} aria-label="Subir ${esc(def.titulo)}">
+        <button type="button" data-accion="moverSeccionStats" data-args="${argsAccion(String(id),-1)}" ${i===0?'disabled':''} aria-label="Subir ${esc(def.titulo)}">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
-        <button type="button" onclick="moverSeccionStats('${esc(id)}',1)" ${i===orden.length-1?'disabled':''} aria-label="Bajar ${esc(def.titulo)}">
+        <button type="button" data-accion="moverSeccionStats" data-args="${argsAccion(String(id),1)}" ${i===orden.length-1?'disabled':''} aria-label="Bajar ${esc(def.titulo)}">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       <span class="sec-nombre">${esc(def.titulo)}</span>
-      <label class="toggle"><input type="checkbox" ${visible?'checked':''} onchange="toggleSeccionStats('${esc(id)}',this.checked)" aria-label="Mostrar ${esc(def.titulo)}"/><span class="toggle-slider"></span></label>
+      <label class="toggle"><input type="checkbox" ${visible?'checked':''} data-al-cambiar="toggleSeccionStats" data-args="${argsAccion(String(id),'$marcado')}" aria-label="Mostrar ${esc(def.titulo)}"/><span class="toggle-slider"></span></label>
     </div>`;
   }).join('');
   box.innerHTML=`
@@ -63,5 +63,5 @@ function renderEditarSecciones(){
       solo cambia tu pantalla.
     </p>
     <div class="sec-lista">${filas}</div>
-    <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Listo</button></div>`;
+    <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Listo</button></div>`;
 }

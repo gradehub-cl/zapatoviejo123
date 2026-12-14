@@ -264,8 +264,8 @@ function htmlPropuestaAjustes(r){
     <div class="prop-notas-lista">${lista}</div>
     <div class="prop-notas-fuente">Según el agente: ${esc(p.fuente)}</div>
     <div class="prop-notas-btns">
-      ${filas.length?`<button type="button" class="ramo-action primary" onclick="aceptarPropuestaAjustes('${esc(p.id)}')">Aceptar</button>`:''}
-      <button type="button" class="ramo-action" onclick="rechazarPropuestaAjustes('${esc(p.id)}')">Rechazar</button>
+      ${filas.length?`<button type="button" class="ramo-action primary" data-accion="aceptarPropuestaAjustes" data-args="${argsAccion(String(p.id))}">Aceptar</button>`:''}
+      <button type="button" class="ramo-action" data-accion="rechazarPropuestaAjustes" data-args="${argsAccion(String(p.id))}">Rechazar</button>
     </div>
   </div>`;
 }

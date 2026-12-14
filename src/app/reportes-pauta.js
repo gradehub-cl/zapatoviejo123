@@ -185,9 +185,9 @@ function openReportModal(ramoId,conservarBorrador=false){
   const estado=estadoReporte(est);
   const filas=est.map((e,i)=>`
     <div class="rep-row">
-      <div class="rep-name"><input type="text" id="m-rep-nombre-${i}" value="${esc(e.nombre)}" placeholder="Ej: Prueba ${i+1}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-label="Nombre de la evaluaci\u00f3n ${i+1}" oninput="actualizarReporteNombre(${i},this)" style="width:100%;min-height:44px;padding:9px 10px;border:1.5px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--fg);font:inherit;font-weight:600;"/>${e.slots?` <span class="rep-tag">${e.slots} notas</span>`:''}${e.min?` <span class="rep-tag">m\u00edn ${nf(e.min)}</span>`:''}</div>
-      <span class="rep-peso-field"><input class="rep-peso-input" type="text" inputmode="decimal" id="m-rep-peso-${i}" name="ponderacion-${i}" value="${r2(e.peso)}" maxlength="5" autocomplete="off" aria-describedby="m-rep-balance" oninput="actualizarReportePeso(${i},this)" onblur="normalizarReportePeso(${i},this)"/><span class="rep-peso-suffix" aria-hidden="true">%</span></span>
-      <button type="button" onclick="quitarReporteFila(${i})" aria-label="Quitar ${esc(e.nombre||'evaluaci\u00f3n')} del reporte" style="min-height:44px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
+      <div class="rep-name"><input type="text" id="m-rep-nombre-${i}" value="${esc(e.nombre)}" placeholder="Ej: Prueba ${i+1}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-label="Nombre de la evaluaci\u00f3n ${i+1}" data-al-escribir="actualizarReporteNombre" data-args="${argsAccion(i,'$this')}" style="width:100%;min-height:44px;padding:9px 10px;border:1.5px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--fg);font:inherit;font-weight:600;"/>${e.slots?` <span class="rep-tag">${e.slots} notas</span>`:''}${e.min?` <span class="rep-tag">m\u00edn ${nf(e.min)}</span>`:''}</div>
+      <span class="rep-peso-field"><input class="rep-peso-input" type="text" inputmode="decimal" id="m-rep-peso-${i}" name="ponderacion-${i}" value="${r2(e.peso)}" maxlength="5" autocomplete="off" aria-describedby="m-rep-balance" data-al-escribir="actualizarReportePeso" data-args-al-escribir="${argsAccion(i,'$this')}" data-al-salir="normalizarReportePeso" data-args-al-salir="${argsAccion(i,'$this')}"/><span class="rep-peso-suffix" aria-hidden="true">%</span></span>
+      <button type="button" data-accion="quitarReporteFila" data-args="${argsAccion(i)}" aria-label="Quitar ${esc(e.nombre||'evaluaci\u00f3n')} del reporte" style="min-height:44px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
     </div>`).join('');
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Reportar ponderaciones</div>
@@ -197,20 +197,20 @@ function openReportModal(ramoId,conservarBorrador=false){
     </p>
     <div class="rep-box">
       ${filas}
-      <button type="button" onclick="agregarReporteFila()" style="width:100%;margin:8px 0 4px;padding:10px;border:1px dashed var(--border2);border-radius:10px;background:none;color:var(--primary);font:600 0.8125rem var(--font-ui);cursor:pointer;">+ Agregar evaluaci\u00f3n</button>
+      <button type="button" data-accion="agregarReporteFila" style="width:100%;margin:8px 0 4px;padding:10px;border:1px dashed var(--border2);border-radius:10px;background:none;color:var(--primary);font:600 0.8125rem var(--font-ui);cursor:pointer;">+ Agregar evaluaci\u00f3n</button>
       <div class="rep-total ${estado.lista?'ok':'warn'}" id="m-rep-total" role="status" aria-live="polite" tabindex="-1">
         <span>Suma</span><span id="m-rep-suma">${r2(estado.total)}%</span>
       </div>
     </div>
     <p class="rep-balance ${estado.lista?'ok':'warn'}" id="m-rep-balance">${textoEstadoReporte(estado)}</p>
     <label class="modal-label" for="m-rep-nota" style="margin-top:16px;">Comentario <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional)</span></label>
-    <div class="modal-input"><input type="text" id="m-rep-nota" value="${esc(reporteComentarioDraft)}" placeholder="Ej: el profe cambi\u00f3 el examen a 40%" maxlength="120" autocomplete="off" oninput="actualizarReporteComentario(this)"/></div>
+    <div class="modal-input"><input type="text" id="m-rep-nota" value="${esc(reporteComentarioDraft)}" placeholder="Ej: el profe cambi\u00f3 el examen a 40%" maxlength="120" autocomplete="off" data-al-escribir="actualizarReporteComentario" data-args="[&quot;$this&quot;]"/></div>
     <p style="font-size:0.71875rem;color:var(--fg3);line-height:1.45;margin:-4px 0 14px;">
       Se env\u00eda solo la estructura del ramo y tu universidad. Nunca tus notas.
     </p>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" id="m-rep-btn" onclick="enviarReporte('${esc(r.id)}')">Enviar reporte</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" id="m-rep-btn" data-accion="enviarReporte" data-args="${argsAccion(String(r.id))}">Enviar reporte</button>
     </div>`;
   openModal();
 }

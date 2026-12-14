@@ -34,9 +34,9 @@ const guardado=ramo([lista('s1','Solemne 1',20,[nota('n1',5.1)]),lista('s2','Sol
 ctx.__antes=JSON.stringify(guardado);
 const html=cargar(guardado);
 const avg=run('ramoAvg(S.ramos[0])');
-chk('Solemne 1 (lista de una nota) es una fila con su nota',/setDirectNota\('s1'/.test(html)&&!/agregarNotaLista\('s1'\)/.test(html));
+chk('Solemne 1 (lista de una nota) es una fila con su nota',/"setDirectNota" data-args="\[&quot;s1&quot;/.test(html)&&!/"agregarNotaLista" data-args="\[&quot;s1&quot;\]"/.test(html));
 chk('Solemne 2 (lista vacía) es una fila con "+ Nota"',/data-cat-id="s2"[^>]*>\+ Nota</.test(html)&&!/agregarNotaLista\('s2'\)/.test(html));
-chk('la lista con dos notas sigue como grupo',/agregarNotaLista\('ct'\)/.test(html));
+chk('la lista con dos notas sigue como grupo',/"agregarNotaLista" data-args="\[&quot;ct&quot;\]"/.test(html));
 chk('el dato guardado no cambia',run(`S.ramos[0].categorias.filter(c=>c.directNota===false).map(c=>c.id).join()`)==='s1,s2,ct');
 run(`setDirectNota('s1','6,0')`);
 chk('escribir en la fila edita esa nota, no agrega otra',run(`S.ramos[0].categorias[0].notas.length`)===1&&run(`S.ramos[0].categorias[0].notas[0].valor`)===6);
@@ -49,7 +49,7 @@ chk('su hoja no la marca como varias notas',!/id="m-cat-varias" checked/.test(by
 console.log('\n=== La lista que el programa declara sin cantidad sigue como grupo ===');
 run(`PRESETS_FEN['Ramo con tareas']=[['Tareas',40,{lista:true}],['Examen',60]]`);
 const programa=cargar({...ramo([lista('t','Tareas',40,[]),{id:'e',nombre:'Examen',peso:60,directNota:true,notas:[]}]),nombre:'Ramo con tareas',origen:{tenant:'fen'}});
-chk('Tareas del programa ofrece "+ Agregar nota"',/agregarNotaLista\('t'\)/.test(programa));
+chk('Tareas del programa ofrece "+ Agregar nota"',/"agregarNotaLista" data-args="\[&quot;t&quot;\]"/.test(programa));
 chk('y puede quedar sin cantidad',run(`listaAbiertaPermitida(S.ramos[0],S.ramos[0].categorias[0])`)===true);
 
 console.log('\n=== "Varias notas" pide cuántas son ===');

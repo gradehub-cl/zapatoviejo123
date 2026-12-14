@@ -21,10 +21,10 @@ function openEditCatModal(catId){
     ${cat.fecha?enlaceGoogleCalHTML(r,cat):''}
     ${reglasEvaluacionEditorHTML({reglas,varias:comoLista||cat.slots>1,manual:gh_descarteManual(r,S.tenant),id:idReglaModal,permiteCambiarVarias:!(cat.slots>1)})}
     ${opcionAusenciaHojaHTML(r,cat)}
-    <button type="button" class="btn-eliminar-nota" onclick="confirmDeleteCat('${catId}')">Eliminar evaluación</button>
+    <button type="button" class="btn-eliminar-nota" data-accion="confirmDeleteCat" data-args="${argsAccion(String(catId))}">Eliminar evaluación</button>
     <div class="modal-btns" style="margin-top:14px;">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" onclick="confirmEditCat('${catId}')">Guardar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" data-accion="confirmEditCat" data-args="${argsAccion(String(catId))}">Guardar</button>
     </div>`;
   openModal();wirePesoControl();
   const varias=document.getElementById('m-cat-varias'),filaCantidad=document.getElementById('m-cat-cantidad-fila');
@@ -116,7 +116,7 @@ function fechasCasillasHTML(r,cat,cantidad){
       const f=esc(n&&n.fecha||''),h=esc(n&&n.fecha&&n.hora||''),id='m-casilla-'+i;
       return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span style="flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:-8px;font-size:0.8125rem;color:var(--fg2);"><span>${esc(nombre)}</span>${cat.slots>1&&n&&n.fecha?`<a href="${esc(googleCalUrl(r,cat,n))}" target="_blank" rel="noopener noreferrer" aria-label="Agregar ${esc(nombre)} a Google Calendar" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--fg2);font-size:0.75rem;">${iconoGoogleCalendar()} Google Calendar</a>`:''}</span>
-        <input type="date" id="${id}-fecha" value="${f}" autocomplete="off" aria-label="Fecha de ${esc(nombre)}" style="flex:1 1 9.5rem;min-width:9rem;" oninput="sincronizarHora('${id}')" onfocus="sembrarFechaHoy('${id}')"/>
+        <input type="date" id="${id}-fecha" value="${f}" autocomplete="off" aria-label="Fecha de ${esc(nombre)}" style="flex:1 1 9.5rem;min-width:9rem;" data-al-escribir="sincronizarHora" data-args-al-escribir="${argsAccion(String(id))}" data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="${argsAccion(String(id))}"/>
         <input type="time" id="${id}-hora" value="${h}" autocomplete="off" aria-label="Hora de ${esc(nombre)} (opcional)" style="flex:1 1 7rem;min-width:6.5rem;" ${f?'':'disabled'}/>
         ${campoSalaHTML(id,n&&n.fecha,n&&n.fecha&&n.sala||'',`Sala de ${nombre} (opcional)`)}
       </div>${sugerenciaFechaHTML(id,fechaCompartida(r,cat,n?n.nombre:etiquetaCasilla(r,cat,i),n))}`;}).join('')}</div>
@@ -208,16 +208,16 @@ function openEditNotaModal(catId,notaId){
     ${controlRecorreccionHTML(n,n.fecha||cat.fecha,cat.fecha)}
     <div class="toggle-row">
       <div><div class="toggle-label">Ponderación personalizada</div><div class="toggle-sub">Por defecto se promedia simple</div></div>
-      <label class="toggle"><input type="checkbox" id="m-pond-toggle" ${hasPond?'checked':''} onchange="togglePondSlider()"/><span class="toggle-slider"></span></label>
+      <label class="toggle"><input type="checkbox" id="m-pond-toggle" ${hasPond?'checked':''} data-al-cambiar="togglePondSlider"/><span class="toggle-slider"></span></label>
     </div>
     <div id="pond-slider-wrap" style="display:${hasPond?'block':'none'};margin-top:12px;">
       ${pesoNotaHTML(n.peso)}
     </div>
     ${Number.isInteger(n.slot)?opcionAusenciaHojaHTML(r,cat,{slot:n.slot}):''}
-    <button type="button" class="btn-eliminar-nota" onclick="confirmarEliminarNota('${catId}','${notaId}')">Eliminar nota</button>
+    <button type="button" class="btn-eliminar-nota" data-accion="confirmarEliminarNota" data-args="${argsAccion(String(catId),String(notaId))}">Eliminar nota</button>
     <div class="modal-btns" style="margin-top:14px;">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" id="m-edit-nota-btn" onclick="confirmEditNota('${catId}','${notaId}')">Guardar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" id="m-edit-nota-btn" data-accion="confirmEditNota" data-args="${argsAccion(String(catId),String(notaId))}">Guardar</button>
     </div>`;
   openModal();
   enfocarEnHoja(document.getElementById('m-nota-name'));

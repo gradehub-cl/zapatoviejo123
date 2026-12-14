@@ -72,9 +72,9 @@ function guardarReglasEvaluacionEditor(r,cat,reglas){
   r.gates=gates.filter(g=>g!==anterior);
   if(reglas.min!==null)r.gates.push({type:'min_grade_required',catId:cat.id,min:reglas.min,cap:anterior?.cap??topeBajoMinimo(),origen:'editor'});
 }
-function reglasEvaluacionEditorHTML({reglas={},varias,manual,abierto,id,permiteCambiarVarias=false,oninput='',invalido=()=>'',ios=false,titulo='Reglas de esta evaluación',panel=''}){
+function reglasEvaluacionEditorHTML({reglas={},varias,manual,abierto,id,permiteCambiarVarias=false,alEscribir=null,invalido=()=>'',ios=false,titulo='Reglas de esta evaluación',panel=''}){
   const campo=(clave,etiqueta,modo)=>`<label><span>${etiqueta}</span><input type="text" inputmode="${modo}" maxlength="5"
-    id="${id(clave)}" value="${esc(reglas[clave]||'')}"${oninput?` oninput="${oninput(clave)}"`:''}${invalido(clave)}></label>`;
+    id="${id(clave)}" value="${esc(reglas[clave]||'')}"${alEscribir?(a=>` data-al-escribir="${esc(a[0])}" data-args="${argsAccion(...a.slice(1),'$valor')}"`)(alEscribir(clave)):''}${invalido(clave)}></label>`;
   return `<details class="editor-reglas"${panel?` data-panel="${esc(panel)}"`:''}${abierto?(ios?' open data-abrir':' open'):''}>
     <summary>${titulo}</summary>
     <div class="editor-reglas-campos">
@@ -148,25 +148,25 @@ function reglasEditorVigentes(gates,vigentes){
 function evalsRequisitoHTML(i){
   const q=pautaRequisitosDraft[i],filas=pautaDraft.filter(f=>f.nombre.trim());
   if(!filas.length)return '<small>Primero escribe las evaluaciones.</small>';
-  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} onchange="marcarEvalRequisito(${i},'${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join('');
+  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} data-al-cambiar="marcarEvalRequisito" data-args="${argsAccion(i,String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join('');
 }
 function requisitosGrupoHTML(ios=false,abrir=false){
   if(pautaRequisitosDraft===null)return '';
   const r=S.ramos.find(x=>x.id===currentRamoId);
   const programa=(r?.gates||[]).filter(g=>g.type==='group_min'&&g.origen!=='editor').length;
   const invalido=(i,t)=>pautaDraftErrorIndex===null&&pautaDraftErrorTarget===`req-${t}-${i}`?' aria-invalid="true" aria-describedby="m-pauta-error"':'';
-  const campo=(i,clave,etiqueta,valor,oculto=false)=>`<label class="pauta-requisito-nota" id="m-req-${clave}-caja-${i}"${oculto?' hidden':''}><span>${etiqueta}</span><input type="text" inputmode="decimal" maxlength="5" id="m-req-${clave}-${i}" value="${esc(valor)}" oninput="actualizarRequisitoGrupo(${i},'${clave}',this.value)"${invalido(i,clave)}></label>`;
+  const campo=(i,clave,etiqueta,valor,oculto=false)=>`<label class="pauta-requisito-nota" id="m-req-${clave}-caja-${i}"${oculto?' hidden':''}><span>${etiqueta}</span><input type="text" inputmode="decimal" maxlength="5" id="m-req-${clave}-${i}" value="${esc(valor)}" data-al-escribir="actualizarRequisitoGrupo" data-args="${argsAccion(i,String(clave),'$valor')}"${invalido(i,clave)}></label>`;
   const items=pautaRequisitosDraft.map((q,i)=>`<fieldset class="pauta-requisito">
       <legend>Requisito ${i+1}</legend>
-      <label class="pauta-requisito-nombre"><span>Nombre</span><input type="text" id="m-req-nombre-${i}" value="${esc(q.nombre)}" placeholder="Ej: Parte práctica" maxlength="${NOMBRE_MAX}" oninput="actualizarRequisitoGrupo(${i},'nombre',this.value)"></label>
+      <label class="pauta-requisito-nombre"><span>Nombre</span><input type="text" id="m-req-nombre-${i}" value="${esc(q.nombre)}" placeholder="Ej: Parte práctica" maxlength="${NOMBRE_MAX}" data-al-escribir="actualizarRequisitoGrupo" data-args="${argsAccion(i,'nombre','$valor')}"></label>
       <div class="pauta-requisito-evals" id="m-req-evals-${i}" role="group" aria-label="Evaluaciones que se promedian"${invalido(i,'evals')}>${evalsRequisitoHTML(i)}</div>
       ${campo(i,'min','Nota mínima del promedio',q.min)}
-      <label class="pauta-requisito-efecto"><span>Si no llegas</span><select id="m-req-efecto-${i}" onchange="actualizarRequisitoGrupo(${i},'efecto',this.value)">
+      <label class="pauta-requisito-efecto"><span>Si no llegas</span><select id="m-req-efecto-${i}" data-al-cambiar="actualizarRequisitoGrupo" data-args="${argsAccion(i,'efecto','$valor')}">
         <option value="tope"${q.efecto!=='reemplazar'?' selected':''}>La final queda topada</option>
         <option value="reemplazar"${q.efecto==='reemplazar'?' selected':''}>La final es este promedio</option>
       </select></label>
       ${campo(i,'tope','Tope de la nota final',q.tope,q.efecto==='reemplazar')}
-      <button type="button" class="pauta-requisito-quitar" onclick="quitarRequisitoGrupo(${i})">Quitar requisito</button>
+      <button type="button" class="pauta-requisito-quitar" data-accion="quitarRequisitoGrupo" data-args="${argsAccion(i)}">Quitar requisito</button>
     </fieldset>`).join('');
   return `<details class="editor-reglas pauta-requisitos"${ios?' data-panel="partes"':''}${abrir?' open data-abrir':!ios&&pautaRequisitosDraft.length?' open':''}>
     <summary>${ios?'Aprobar por partes':'Requisitos que combinan evaluaciones'}</summary>
@@ -174,7 +174,7 @@ function requisitosGrupoHTML(ios=false,abrir=false){
       <p>${ios?'Elige qué evaluaciones van juntas y qué promedio mínimo necesitas en esa parte.':'Para cuando el programa exige un mínimo sobre varias evaluaciones juntas, o aprobar cada parte por separado. El promedio usa los pesos de arriba.'}</p>
       ${programa?`<p>El programa ya indica ${programa===1?'un requisito':programa+' requisitos'} de este tipo; se mantiene${programa===1?'':'n'}.</p>`:''}
       ${items}
-      <button type="button" class="pauta-agregar" onclick="agregarRequisitoGrupo()"><span aria-hidden="true">+</span> Agregar requisito</button>
+      <button type="button" class="pauta-agregar" data-accion="agregarRequisitoGrupo"><span aria-hidden="true">+</span> Agregar requisito</button>
     </div>
   </details>`;
 }
@@ -255,16 +255,16 @@ function detalleEximicionHTML(){
   const d=pautaEximicionDraft;
   const invalido=t=>pautaDraftErrorIndex===null&&pautaDraftErrorTarget==='exi-'+t?' aria-invalid="true" aria-describedby="m-pauta-error"':'';
   const otras=pautaDraft.filter(f=>f.nombre.trim()&&claveFilaPauta(f)!==d.examen);
-  const nota=(clave,etiqueta,valor,modo='decimal')=>`<label class="pauta-requisito-nota"><span>${etiqueta}</span><input type="text" inputmode="${modo}" maxlength="5" id="m-exi-${clave}" value="${esc(valor)}" oninput="actualizarEximicion('${clave}',this.value)"${invalido(clave)}></label>`;
-  return `<label class="pauta-requisito-efecto"><span>Examen</span><select id="m-exi-examen" onchange="elegirExamenEximicion(this.value)"${invalido('examen')}>${opcionesEvalsHTML(d.examen,null)}</select></label>
+  const nota=(clave,etiqueta,valor,modo='decimal')=>`<label class="pauta-requisito-nota"><span>${etiqueta}</span><input type="text" inputmode="${modo}" maxlength="5" id="m-exi-${clave}" value="${esc(valor)}" data-al-escribir="actualizarEximicion" data-args="${argsAccion(String(clave),'$valor')}"${invalido(clave)}></label>`;
+  return `<label class="pauta-requisito-efecto"><span>Examen</span><select id="m-exi-examen" data-al-cambiar="elegirExamenEximicion" data-args="[&quot;$valor&quot;]"${invalido('examen')}>${opcionesEvalsHTML(d.examen,null)}</select></label>
     <p>Tu nota de presentación es el promedio ponderado de:</p>
     <div class="pauta-requisito-evals" id="m-exi-segun" role="group" aria-label="Evaluaciones de la nota de presentación"${invalido('segun')}>${otras.length?otras.map(f=>{const k=claveFilaPauta(f);
-      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} onchange="marcarSegunEximicion('${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} data-al-cambiar="marcarSegunEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
     ${nota('min','Presentación mínima para eximirte',d.min)}
-    ${d.minimos.map((m,i)=>`<div class="pauta-exi-minimo"><label class="pauta-requisito-efecto"><span>Mínimo en</span><select id="m-exi-minimo-eval-${i}" onchange="actualizarMinimoEximicion(${i},'clave',this.value)"${invalido('minimo-eval-'+i)}>${opcionesEvalsHTML(m.clave,d.examen)}</select></label>
-      <label class="pauta-requisito-nota"><span>Nota mínima</span><input type="text" inputmode="decimal" maxlength="5" id="m-exi-minimo-${i}" value="${esc(m.min)}" oninput="actualizarMinimoEximicion(${i},'min',this.value)"${invalido('minimo-'+i)}></label>
-      <button type="button" class="pauta-requisito-quitar" onclick="quitarMinimoEximicion(${i})">Quitar mínimo</button></div>`).join('')}
-    <button type="button" class="pauta-agregar" onclick="agregarMinimoEximicion()"><span aria-hidden="true">+</span> Mínimo en una evaluación</button>
+    ${d.minimos.map((m,i)=>`<div class="pauta-exi-minimo"><label class="pauta-requisito-efecto"><span>Mínimo en</span><select id="m-exi-minimo-eval-${i}" data-al-cambiar="actualizarMinimoEximicion" data-args="${argsAccion(i,'clave','$valor')}"${invalido('minimo-eval-'+i)}>${opcionesEvalsHTML(m.clave,d.examen)}</select></label>
+      <label class="pauta-requisito-nota"><span>Nota mínima</span><input type="text" inputmode="decimal" maxlength="5" id="m-exi-minimo-${i}" value="${esc(m.min)}" data-al-escribir="actualizarMinimoEximicion" data-args="${argsAccion(i,'min','$valor')}"${invalido('minimo-'+i)}></label>
+      <button type="button" class="pauta-requisito-quitar" data-accion="quitarMinimoEximicion" data-args="${argsAccion(i)}">Quitar mínimo</button></div>`).join('')}
+    <button type="button" class="pauta-agregar" data-accion="agregarMinimoEximicion"><span aria-hidden="true">+</span> Mínimo en una evaluación</button>
     ${nota('asistencia','Asistencia mínima (%), si la piden',d.asistencia)}
     <small>Si cumples, lo confirmas en la ficha del ramo. El examen deja de contar y tu nota final es el promedio de las demás evaluaciones. La presentación se aproxima a la décima.</small>`;
 }
@@ -273,7 +273,7 @@ function eximicionEditorHTML(ios=false,abrir=false){
   return `<details class="editor-reglas pauta-requisitos pauta-eximicion"${ios?' data-panel="eximicion"':''}${abrir?' open data-abrir':!ios&&d.activa?' open':''}>
     <summary>Eximición del examen</summary>
     <div class="editor-reglas-campos">${d.programa?'<p>El programa ya indica la eximición de este ramo.</p>':`
-      <label class="pauta-requisito-eval pauta-eximicion-activa"><input type="checkbox" id="m-exi-activa"${d.activa?' checked':''} onchange="activarEximicion(this.checked)"><span>${ios?'Me puedo eximir del examen':'El programa permite eximirse del examen'}</span></label>
+      <label class="pauta-requisito-eval pauta-eximicion-activa"><input type="checkbox" id="m-exi-activa"${d.activa?' checked':''} data-al-cambiar="activarEximicion" data-args="[&quot;$marcado&quot;]"><span>${ios?'Me puedo eximir del examen':'El programa permite eximirse del examen'}</span></label>
       <div id="m-exi-detalle"${d.activa?'':' hidden'}>${d.activa?detalleEximicionHTML():''}</div>`}
     </div>
   </details>`;
@@ -479,6 +479,7 @@ function duplicarPautaDesdeRamo(){
     setTimeout(()=>{const i=document.getElementById('m-pauta-peso-0');if(i)i.focus();},0);
   },{label:'Usar ponderaciones'});
 }
+function volverAPautaManual(){renderPautaManualModal();openModal();}
 function renderPautaManualModal(alAbrir=false){
   if(enAppIOS()){renderPonderacionesIOS(alAbrir);return;}
   const fuentes=puedeUsarPlantillaPauta()?ramosParaDuplicarPauta(S.ramos,currentRamoId):[];
@@ -488,12 +489,12 @@ function renderPautaManualModal(alAbrir=false){
   const disponibles=plantillasPauta(S.tenant,carrera);
   const plantillas=(puedeUsarPlantillaPauta()&&disponibles.length)?`<div class="pauta-plantillas">
     <div class="pauta-plantillas-titulo">Parte con una estructura</div>
-    <div class="pauta-plantillas-opciones">${disponibles.map(p=>`<button type="button" onclick="aplicarPlantillaPauta('${p.tipo}')">${p.label}</button>`).join('')}</div>
+    <div class="pauta-plantillas-opciones">${disponibles.map(p=>`<button type="button" data-accion="aplicarPlantillaPauta" data-args="${argsAccion(String(p.tipo))}">${p.label}</button>`).join('')}</div>
     <div class="pauta-plantillas-nota">Los pesos quedan en 0%. Confírmalos con el programa del curso.</div>
   </div>`:'';
   // Elegir un ramo ya pide confirmación (duplicarPautaDesdeRamo): sin botón aparte.
   const duplicar=fuentes.length?`<label class="pauta-copiar"><span>Copiar de otro ramo</span>
-    <select id="m-pauta-origen" onchange="duplicarPautaDesdeRamo()"><option value="">Elegir</option>${fuentes.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)} · ${r.cantidad} evaluaci${r.cantidad===1?'ón':'ones'}</option>`).join('')}</select></label>`:'';
+    <select id="m-pauta-origen" data-al-cambiar="duplicarPautaDesdeRamo"><option value="">Elegir</option>${fuentes.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)} · ${r.cantidad} evaluaci${r.cantidad===1?'ón':'ones'}</option>`).join('')}</select></label>`:'';
   // Una sola fila vacía no tiene nada que quitar ni marcar.
   const unaVacia=pautaDraft.length===1&&!pautaDraft[0].nombre.trim()&&!pautaDraft[0].peso;
   const manual=gh_descarteManual(S.ramos.find(r=>r.id===currentRamoId),S.tenant);
@@ -503,20 +504,20 @@ function renderPautaManualModal(alAbrir=false){
     const resto=restoParaPautaFila(i);
     const invalido=t=>pautaDraftErrorIndex===i&&pautaDraftErrorTarget===t?' aria-invalid="true" aria-describedby="m-pauta-error"':'';
     const nombre=esc(fila.nombre||'evaluación');
-    const usarResto=!fila.peso&&resto>0?`<button type="button" class="pauta-resto" onclick="usarRestoPauta(${i})">Usar ${r2(resto)}%</button>`:'';
-    const cantidad=fila.varias?`<label class="pauta-cantidad">Varias notas · esperas <input type="text" inputmode="numeric" id="m-pauta-cantidad-${i}" value="${fila.cantidad||''}" placeholder="Ej: 4" maxlength="3"${invalido('cantidad')} oninput="actualizarPautaCantidad(${i},this.value)" aria-label="Cantidad esperada de notas para ${nombre}"/></label>`:'';
-    const mas=unaVacia?'':`<button type="button" class="pauta-mas" id="m-pauta-quitar-${i}" onclick="abrirMenuPautaFila(this,${i})" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones de ${nombre}"${invalido('quitar')}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>`;
+    const usarResto=!fila.peso&&resto>0?`<button type="button" class="pauta-resto" data-accion="usarRestoPauta" data-args="${argsAccion(i)}">Usar ${r2(resto)}%</button>`:'';
+    const cantidad=fila.varias?`<label class="pauta-cantidad">Varias notas · esperas <input type="text" inputmode="numeric" id="m-pauta-cantidad-${i}" value="${fila.cantidad||''}" placeholder="Ej: 4" maxlength="3"${invalido('cantidad')} data-al-escribir="actualizarPautaCantidad" data-args="${argsAccion(i,'$valor')}" aria-label="Cantidad esperada de notas para ${nombre}"/></label>`:'';
+    const mas=unaVacia?'':`<button type="button" class="pauta-mas" id="m-pauta-quitar-${i}" data-accion="abrirMenuPautaFila" data-args="${argsAccion('$this',i)}" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones de ${nombre}"${invalido('quitar')}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>`;
     return `
     <div class="pauta-fila">
       <div class="pauta-fila-main">
-        <input type="text" class="pauta-nombre" id="m-pauta-nombre-${i}" value="${esc(fila.nombre)}" placeholder="Ej: ${ejemplo} ${i+1}" maxlength="${NOMBRE_MAX}" list="m-pauta-sugerencias" autocomplete="off" oninput="actualizarPautaNombre(${i},this.value)" onkeydown="pautaTecla(event,${i},'nombre')" aria-label="Nombre de la evaluación"${invalido('nombre')}/>
-        <label class="pauta-peso"><input type="text" inputmode="decimal" id="m-pauta-peso-${i}" value="${fila.peso?r2(fila.peso):''}" placeholder="0" maxlength="6" oninput="actualizarPautaPeso(${i},this.value)" onkeydown="pautaTecla(event,${i},'peso')" aria-label="Peso de ${nombre}"${invalido('peso')}/><span aria-hidden="true">%</span></label>
+        <input type="text" class="pauta-nombre" id="m-pauta-nombre-${i}" value="${esc(fila.nombre)}" placeholder="Ej: ${ejemplo} ${i+1}" maxlength="${NOMBRE_MAX}" list="m-pauta-sugerencias" autocomplete="off" data-al-escribir="actualizarPautaNombre" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'nombre')}" aria-label="Nombre de la evaluación"${invalido('nombre')}/>
+        <label class="pauta-peso"><input type="text" inputmode="decimal" id="m-pauta-peso-${i}" value="${fila.peso?r2(fila.peso):''}" placeholder="0" maxlength="6" data-al-escribir="actualizarPautaPeso" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'peso')}" aria-label="Peso de ${nombre}"${invalido('peso')}/><span aria-hidden="true">%</span></label>
         ${mas}
       </div>${cantidad||usarResto?`
       <div class="pauta-fila-extra">${cantidad}${usarResto}</div>`:''}
       ${reglasEvaluacionEditorHTML({reglas:fila.reglas,varias:fila.varias,manual,
         abierto:pautaDraftErrorIndex===i&&['descarte','min','tope','puntos','exigencia'].includes(pautaDraftErrorTarget),
-        id:clave=>`m-pauta-${clave}-${i}`,oninput:clave=>`actualizarReglaPauta(${i},'${clave}',this.value)`,invalido})}
+        id:clave=>`m-pauta-${clave}-${i}`,alEscribir:clave=>['actualizarReglaPauta',i,clave],invalido})}
     </div>`;
   }).join('');
   document.getElementById('modal-content').innerHTML=`
@@ -530,13 +531,13 @@ function renderPautaManualModal(alAbrir=false){
     <div class="pauta-total" id="m-pauta-total">${totalPautaHTML()}</div>
     <p id="m-pauta-error" role="alert"${pautaDraftError?'':' hidden'}>${esc(pautaDraftError)}</p>
     <div class="pauta-lista">${filas}
-      <button type="button" class="pauta-agregar" onclick="agregarPautaFila()"><span aria-hidden="true">+</span> Agregar evaluación</button>
+      <button type="button" class="pauta-agregar" data-accion="agregarPautaFila"><span aria-hidden="true">+</span> Agregar evaluación</button>
     </div>
     ${requisitosGrupoHTML()}
     ${eximicionEditorHTML()}
     <div class="modal-btns" style="margin-top:14px;">
-      <button class="btn-cancel" onclick="cancelarPautaManual()">Cancelar</button>
-      <button class="btn-confirm" onclick="guardarPautaManual()">Guardar</button>
+      <button class="btn-cancel" data-accion="cancelarPautaManual">Cancelar</button>
+      <button class="btn-confirm" data-accion="guardarPautaManual">Guardar</button>
     </div>`;
 }
 // El total con su barra. La barra es neutra a propósito: el semáforo es de las
@@ -658,7 +659,7 @@ function informarAportePauta(){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Tus ponderaciones ayudan a tus compañeros</div>
     <p class="settings-help">Tus ponderaciones se comparten de forma anónima para ayudar a tus compañeros. Nunca se comparten tus notas. Puedes cambiarlo cuando quieras en Ajustes.</p>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="responderAvisoAportePauta(false)">No compartir</button><button type="button" class="btn-confirm" onclick="responderAvisoAportePauta(true)">Entendido</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="responderAvisoAportePauta" data-args="[false]">No compartir</button><button type="button" class="btn-confirm" data-accion="responderAvisoAportePauta" data-args="[true]">Entendido</button></div>`;
   openModal();
 }
 function responderAvisoAportePauta(compartir){

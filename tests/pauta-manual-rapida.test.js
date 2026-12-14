@@ -79,6 +79,6 @@ abrir();vm.runInContext("actualizarPautaPeso(1,'40')",ctx);val('cancelarPautaMan
 chk('un porcentaje cambiado también cuenta',val('__cierres')===0&&pregunta()!==null);
 abrir();vm.runInContext("agregarPautaFila()",ctx);val('cancelarPautaManual')();
 chk('y una evaluación agregada',val('__cierres')===0&&pregunta()!==null);
-chk('Escape pasa por el mismo camino que Cancelar',/pautaManualAbierta\(\)\)cancelarPautaManual\(\);/.test(src)&&/onclick="cancelarPautaManual\(\)">Cancelar/.test(src));
+chk('Escape pasa por el mismo camino que Cancelar',/pautaManualAbierta\(\)\)cancelarPautaManual\(\);/.test(src)&&/data-accion="cancelarPautaManual">Cancelar/.test(src));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);

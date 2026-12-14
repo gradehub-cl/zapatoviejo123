@@ -1,4 +1,9 @@
 // ─── EXPORTAR / IMPORTAR ─────────────────────────────────────────────────────
+function copiarTextoExportado(){
+  document.getElementById('export-text').select();
+  document.execCommand('copy');
+  showToast('✓ Copiado');
+}
 function exportarDatos(){
   const json=localStorage.getItem(STORAGE_KEY);
   if(!json){showToast('No hay datos para exportar');return;}
@@ -16,8 +21,8 @@ function _mostrarJsonManual(json){
     <p style="font-size:0.8125rem;color:var(--fg2);margin-bottom:10px;">Copia todo este texto y pégalo al importar en el otro dispositivo.</p>
     <textarea id="export-text" readonly style="width:100%;height:120px;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:0.6875rem;font-family:monospace;resize:none;background:var(--muted);color:var(--fg);">${esc(json)}</textarea>
     <div class="modal-btns" style="margin-top:12px;">
-      <button class="btn-cancel" onclick="closeModal()">Cerrar</button>
-      <button class="btn-confirm" onclick="document.getElementById('export-text').select();document.execCommand('copy');showToast('✓ Copiado');">Copiar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cerrar</button>
+      <button class="btn-confirm" data-accion="copiarTextoExportado">Copiar</button>
     </div>`;
   openModal();
   setTimeout(()=>{const t=document.getElementById('export-text');if(t){t.focus();t.select();}},100);
@@ -28,11 +33,11 @@ function abrirImportar(){
     <p style="font-size:0.8125rem;color:var(--fg2);margin-bottom:10px;">Pega aquí el texto que exportaste desde el otro dispositivo. <b>Esto reemplazará tus datos actuales.</b></p>
     <textarea id="import-text" placeholder="Pega aquí tu código de exportación..." style="width:100%;height:120px;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:0.6875rem;font-family:monospace;resize:none;background:var(--muted);color:var(--fg);"></textarea>
     <div class="modal-btns" style="margin-top:12px;">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" onclick="confirmarImportar()">Importar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" data-accion="confirmarImportar">Importar</button>
     </div>
     ${hayRespaldoPreImport()?`<p style="text-align:center;margin:14px 0 0;font-size:0.78125rem;">
-      <button onclick="deshacerImport()" style="border:none;background:none;padding:0;cursor:pointer;font-family:var(--font-ui);font-size:0.78125rem;font-weight:700;color:var(--primary);">Deshacer la última importación</button></p>`:''}`;
+      <button data-accion="deshacerImport" style="border:none;background:none;padding:0;cursor:pointer;font-family:var(--font-ui);font-size:0.78125rem;font-weight:700;color:var(--primary);">Deshacer la última importación</button></p>`:''}`;
   openModal();
   enfocarEnHoja(document.getElementById('import-text'));
 }

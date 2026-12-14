@@ -22,7 +22,7 @@ const ctx={
   save:()=>{guardados++;},track:()=>{},closeModal:()=>{},renderHome:()=>{},renderStats:()=>{},
   showToast:m=>toasts.push(m),
   showConfirm:(t,d,fn)=>{pedidos.push({t,d,fn});},
-  esc:v=>String(v),NOMBRE_MAX:80,COLORS:['#456789'],uid:()=> 'nuevo-'+(++ctx.__uid),__uid:0,
+  esc:v=>String(v),argsAccion:(...a)=>JSON.stringify(a),NOMBRE_MAX:80,COLORS:['#456789'],uid:()=> 'nuevo-'+(++ctx.__uid),__uid:0,
   normName:v=>String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),
   creditosDe:nombre=>nombre==='Taller anterior'?20:null,enfocarEnHoja:el=>{if(el&&el.focus)el.focus();},
   document:{getElementById:id=>campos[id]||campo},openModal:()=>{},
@@ -220,7 +220,7 @@ chk('y lo guardado sale del selector', /const label=etiquetaSemestre\(histManual
 
 console.log('\n=== Se llega a las dos acciones desde el historial ===');
 chk('la tarjeta del semestre las ofrece',
-  /pedirBorrarHistorial\('\$\{esc\(h\.id\)\}'\)/.test(render) && /openRenombrarHistModal\('\$\{esc\(h\.id\)\}'\)/.test(render));
+  /data-accion="pedirBorrarHistorial" data-args="\$\{argsAccion\(String\(h\.id\)\)\}"/.test(render) && /data-accion="openRenombrarHistModal" data-args="\$\{argsAccion\(String\(h\.id\)\)\}"/.test(render));
 
 console.log('\n=== Un semestre cargado a mano no dice "Sem. undefined" ===');
 // No viene de ningún semestre de carrera: el archivado sí trae el número, el

@@ -64,13 +64,13 @@ function openAgendaCalendarOptions(){
     <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 14px;">
       Recomendado: <b>se actualiza sola</b> cuando cambias una fecha y queda como un calendario aparte.
     </p>
-    <button class="btn-primary" type="button" onclick="openCalendarSubscriptionFromAgenda()">Suscribirme al calendario</button>
+    <button class="btn-primary" type="button" data-accion="openCalendarSubscriptionFromAgenda">Suscribirme al calendario</button>
     <div style="height:1px;background:var(--border);margin:20px 0 16px;"></div>
     <label class="modal-label">Exportar archivo .ics</label>
     <p class="settings-help" style="margin-top:0;">Una copia del momento: no se actualiza si cambias una fecha.</p>
     <p class="settings-help"><b>En iPhone</b> se suman a un calendario que ya existe.</p>
     <div class="settings-data-actions" style="margin-bottom:0;">
-      <button type="button" onclick="exportCalendarSnapshotFromAgenda()">Exportar copia</button>
+      <button type="button" data-accion="exportCalendarSnapshotFromAgenda">Exportar copia</button>
     </div>
     <div style="height:1px;background:var(--border);margin:20px 0 16px;"></div>`:
     `<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 14px;">
@@ -82,9 +82,9 @@ function openAgendaCalendarOptions(){
     <label class="modal-label">Importar archivo .ics</label>
     <p class="settings-help" style="margin-top:0;">Desde Apple, Google u Outlook. Revisas cada fecha antes de agregarla.</p>
     <div class="settings-data-actions" style="margin-bottom:0;">
-      <button${tieneEventos?'':' class="btn-primary"'} type="button" onclick="abrirImportarCalendario()">Importar fechas</button>
+      <button${tieneEventos?'':' class="btn-primary"'} type="button" data-accion="abrirImportarCalendario">Importar fechas</button>
     </div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
   openModal();
   track('calendar_options_opened');
 }

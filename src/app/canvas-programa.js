@@ -193,7 +193,7 @@ function canvasProgramaEditorHTML(){
   const d=canvasProgramaRamo.get(r.id);
   const usado=pautaProgramaCanvasDraft?.ramoId===r.id&&pautaProgramaCanvasDraft.lectura===d&&!!d;
   let cuerpo;
-  if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="leerProgramaCanvas()">Leer el programa de Canvas</button></div>';
+  if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" data-accion="leerProgramaCanvas">Leer el programa de Canvas</button></div>';
   else if(d.cargando)cuerpo='<div class="pauta-plantillas-nota" role="status">Leyendo el programa…</div>';
   else if(d.error)cuerpo='<div class="pauta-plantillas-nota" role="status">'+esc(d.error)+'</div>';
   else if(usado)cuerpo=revisionReglasProgramaHTML(r,d.resultado);
@@ -206,10 +206,10 @@ function canvasProgramaEditorHTML(){
     const avisos=(res.revisar||[]).map(p=>'<li><q>'+esc(p.cita)+'</q> '+esc(p.motivo)+'</li>').join('');
     cuerpo='<ul style="list-style:none;margin:0 0 6px;padding:0;font-size:0.8125rem;line-height:1.6;">'+filas+'</ul>'
       +(avisos?'<details><summary style="min-height:44px">Condiciones para revisar · '+esc((res.senales||[]).join(' · '))+'</summary><ul>'+avisos+'</ul></details>':'')
-      +'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="usarProgramaCanvas()">Usar estas evaluaciones</button></div>'
+      +'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" data-accion="usarProgramaCanvas">Usar estas evaluaciones</button></div>'
       +'<div class="pauta-plantillas-nota">'+(d.archivo?'Sale de «'+esc(d.archivo)+'». ':'')+'Quedan en el editor para revisarlas. Nada cambia hasta que toques Guardar.</div>';
   }
-  if(d?.resultado?.texto)cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" onclick="verProgramaCanvas()">Ver programa</button></div>';
+  if(d?.resultado?.texto)cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="verProgramaCanvas">Ver programa</button></div>';
   return '<div class="pauta-plantillas" id="m-pauta-programa"><div class="pauta-plantillas-titulo">Programa en Canvas</div>'+cuerpo+'</div>';
 }
 function repintarProgramaCanvas(){
@@ -315,7 +315,7 @@ function verProgramaCanvas(){
   const res=canvasProgramaRamo.get(currentRamoId)?.resultado;
   if(!res?.texto)return;
   const contenido=document.getElementById('modal-content');
-  contenido.innerHTML='<button type="button" class="settings-back" onclick="renderPautaManualModal();openModal()">Volver</button><h2 class="modal-title">Programa en Canvas</h2>'
+  contenido.innerHTML='<button type="button" class="settings-back" data-accion="volverAPautaManual">Volver</button><h2 class="modal-title">Programa en Canvas</h2>'
     +(res.recortado?'<p>Canvas entregó solo una parte del programa.</p>':'')
     +'<div style="overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55">'+res.texto.split('\n').map(l=>
       CANVAS_PROGRAMA_ENCABEZADO.test(l)?'<strong>'+esc(l.replace(CANVAS_PROGRAMA_ENCABEZADO,''))+'</strong>':esc(l)).join('\n')+'</div>';
@@ -400,7 +400,7 @@ function revisionReglasProgramaHTML(r,res){
   return '<p>Evaluaciones en el editor.</p>'+(filas?'<h3>Reglas del programa</h3><ul style="list-style:none;padding:0">'+filas+'</ul>':'')
     +citasPendientesCanvasHTML(res)
     +(adoptadas.length?'<p role="status">Reglas en el editor. Revisa los cambios y toca Guardar.</p>':
-      propuestas.some(p=>!diferenciaReglaCanvas(p,r))?'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" onclick="usarReglasProgramaCanvas()">Usar también estas reglas</button></div>':'');
+      propuestas.some(p=>!diferenciaReglaCanvas(p,r))?'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="usarReglasProgramaCanvas">Usar también estas reglas</button></div>':'');
 }
 function usarReglasProgramaCanvas(){
   const r=S.ramos.find(x=>x.id===currentRamoId),d=pautaProgramaCanvasDraft;

@@ -109,7 +109,7 @@ function controlRecorreccionHTML(n,fechaEvaluacion,fechaRespaldo){
   const hasta=marcada&&FECHA_RE.test(n.recorreccionHasta||'')?n.recorreccionHasta:'';
   const maximo=S.tenant==='uc'?sumarDiasHabilesRecorreccionUC(fechaEvaluacion,15):null;
   return `<label class="recorreccion-toggle">
-    <input type="checkbox" id="m-recorreccion" ${marcada?'checked':''} onchange="togglePlazoRecorreccion()"/>
+    <input type="checkbox" id="m-recorreccion" ${marcada?'checked':''} data-al-cambiar="togglePlazoRecorreccion"/>
     <span><b>Pendiente de mandar a recorregir</b><small>Desmárcalo apenas la mandes.</small></span>
   </label>
   <div class="recorreccion-plazo" id="m-recorreccion-plazo" data-fecha-respaldo="${esc(fechaRespaldo||'')}" style="display:${marcada?'block':'none'};">

@@ -42,21 +42,21 @@ console.log('=== En la ventana, cada estado tiene cómo cerrarse ===');
     const caja=elemento();
     ctx.__caja=caja;
     await run('renderEspacioProfesor(__caja,{titulo:true})');
-    chk(nombre, /closeModal\(\)/.test(caja.innerHTML));
+    chk(nombre, /data-accion="closeModal"/.test(caja.innerHTML));
   }
 
   console.log('\n=== En la pestaña no se ofrece cerrar, porque no hay qué ===');
   run(estados['postulación en revisión']);
   const enPestana=elemento(); ctx.__caja=enPestana;
   await run('renderEspacioProfesor(__caja,{titulo:false})');
-  chk('la misma pantalla dentro de la pestaña no lleva botón de cerrar', !/closeModal\(\)/.test(enPestana.innerHTML));
+  chk('la misma pantalla dentro de la pestaña no lleva botón de cerrar', !/data-accion="closeModal"/.test(enPestana.innerHTML));
   chk('y tampoco repite el título de ventana', !/modal-title/.test(enPestana.innerHTML));
 
   console.log('\n=== El formulario de postulación se puede cancelar ===');
   const form=elemento(); ctx.__caja=form;
   run('renderPostulacionProfesor(__caja)');
   chk('tiene Cancelar además de Enviar',
-    /closeModal\(\)/.test(form.innerHTML) && /Enviar postulación/.test(form.innerHTML));
+    /data-accion="closeModal"/.test(form.innerHTML) && /Enviar postulación/.test(form.innerHTML));
 
   console.log('\nPASS: '+ok+'   FAIL: '+fail);
   process.exit(fail?1:0);

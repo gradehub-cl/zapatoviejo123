@@ -11,7 +11,7 @@ function el(attrs={},padre=null){
   return {attrs,parentElement:padre,value:attrs.value||'',
     getAttribute(k){return k in this.attrs?this.attrs[k]:null;},
     hasAttribute(k){return k in this.attrs;},
-    closest(sel){const k=sel.slice(1,-1);let n=this;while(n){if(n.hasAttribute(k))return n;n=n.parentElement;}return null;}};
+    closest(sel){const ks=sel.split(',').map(x=>x.slice(1,-1));let n=this;while(n){if(ks.some(k=>n.hasAttribute(k)))return n;n=n.parentElement;}return null;}};
 }
 const oyentes={};
 const fondoIos={tagName:'DIV',clics:0,addEventListener(t){if(t==='click')this.clics++;}};
@@ -26,6 +26,7 @@ const ctx={console:{warn(){llamadas.push(['warn']);},log(){}},
 ctx.globalThis=ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(raiz,'src/app/acciones.js'),'utf8'),ctx);
+vm.runInContext(fs.readFileSync(path.join(raiz,'src/app/estado-y-notas.js'),'utf8').match(/^function argsAccion[\s\S]*?\n}\n/m)[0],ctx);
 vm.runInContext(`
   function showTab(t){llamadas.push(['showTab',t,this]);}
   function umGo(fn){llamadas.push(['umGo',typeof fn,fn&&fn.name]);}
@@ -36,7 +37,7 @@ vm.runInContext(`
   var evalCopia=eval;
 `,ctx);
 ctx.llamadas=llamadas;
-const disparar=(type,target,extra={})=>oyentes[type]({type,target,...extra});
+const disparar=(type,target,extra={})=>{const ev={type,target,detenido:false,stopPropagation(){this.detenido=true;},...extra};oyentes[type](ev);return ev;};
 const reset=()=>llamadas.splice(0);
 
 console.log('=== Despachador ===');
@@ -73,6 +74,26 @@ const hoja=el({},fondo);
 reset();disparar('click',hoja);disparar('click',fondo);
 chk('data-solo-fondo ignora clics dentro de la hoja',llamadas.length===1);
 
+const filaConAccion=el({'data-accion':'checkOb'});
+const menuDetenido=el({'data-detener':''},filaConAccion);
+const dentroMenu=el({},menuDetenido);
+reset();const evDetenido=disparar('click',dentroMenu);
+chk('data-detener corta el clic: el ancestro con acción no corre y se detiene la propagación',llamadas.length===0&&evDetenido.detenido);
+const botonEnMenu=el({'data-accion':'checkOb','data-detener':''},filaConAccion);
+reset();const evBoton=disparar('click',botonEnMenu);
+chk('un botón con data-detener corre su acción y corta la propagación',llamadas.length===1&&evBoton.detenido);
+reset();disparar('input',el({'data-al-escribir':'checkOb'},menuDetenido));
+chk('data-detener solo corta clics',llamadas.length===1);
+chk('escucha también focusin, focusout, submit, toggle (captura) y toques pasivos',['focusin','focusout','submit','toggle','touchstart','touchend'].every(t=>typeof oyentes[t]==='function'));
+const enviar=el({'data-al-enviar':'marcar','data-args':'["$this",1,"$evento"]'});
+reset();disparar('submit',enviar);
+chk('data-al-enviar pasa el formulario y el evento',llamadas[0]&&llamadas[0][1]===enviar&&llamadas[0][3]==='submit');
+const doble=el({'data-al-escribir':'marcar','data-args-al-escribir':'["$this",1]','data-al-enter':'submitAuth','data-args-al-enter':'[]','data-args':'["no"]'});
+reset();disparar('input',doble);disparar('keydown',doble,{key:'Enter'});
+chk('con dos eventos, cada uno usa sus data-args-<evento>',llamadas.length===2&&llamadas[0][0]==='marcar'&&llamadas[0][1]===doble&&llamadas[0][2]===1&&llamadas[1][0]==='submitAuth');
+chk('argsAccion escapa para un atributo entre comillas dobles',ctx.argsAccion('a"b',"<c>",3,"d'e")==='[&quot;a\\&quot;b&quot;,&quot;&lt;c&gt;&quot;,3,&quot;d&#39;e&quot;]');
+chk('argsAccion vuelve a dar los mismos valores al leerlo',JSON.stringify(JSON.parse(ctx.argsAccion('x"y',{a:1},null).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')))==='["x\\"y",{"a":1},null]');
+
 console.log('\n=== No se deja usar para otra cosa ===');
 reset();
 disparar('click',el({'data-accion':'evalCopia','data-args':'["1"]'}));
@@ -89,7 +110,7 @@ chk('un clic fuera de toda acción no hace nada',llamadas.length===0);
 
 console.log('\n=== index.html ===');
 const html=fs.readFileSync(path.join(raiz,'index.html'),'utf8');
-chk('no quedan onclick, oninput, onchange, onkeydown ni onsubmit en línea',!/\son(click|input|change|keydown|keyup|submit|focus|blur)=/i.test(html));
+chk('no quedan onclick, oninput, onchange, onkeydown ni onsubmit en línea',!/\son[a-z]+=["']/i.test(html));
 const orden=JSON.parse(fs.readFileSync(path.join(raiz,'src/orden.json'),'utf8'));
 chk('acciones.js va primero en app.js (corre antes que los demás oyentes de document)',orden['app.js'][0]==='src/app/acciones.js');
 const declaradas=new Set();
@@ -100,29 +121,47 @@ for(const lista of Object.values(orden))for(const f of lista){
   for(const m of fs.readFileSync(path.join(raiz,f),'utf8').matchAll(/\bwindow\.([A-Za-z_$][\w$]*)\s*=(?!=)/g))declaradas.add(m[1]);
 }
 const usadas=[];
-html.replace(/data-(?:accion|al-escribir|al-cambiar|al-enter)="([^"]*)"(?:\s+data-args='([^']*)')?/g,(m,fn,args)=>{
+html.replace(/data-(?:accion|al-escribir|al-cambiar|al-enter|al-enfocar|al-salir|al-enviar|al-abrir|al-tocar|al-soltar)="([^"]*)"(?:\s+data-args='([^']*)')?/g,(m,fn,args)=>{
   usadas.push(fn);
   if(args){try{JSON.parse(args).forEach(a=>{if(typeof a==='string'&&a.startsWith('$fn:'))usadas.push(a.slice(4));});}catch(e){usadas.push('(data-args inválido) '+args);}}
 });
 const faltan=[...new Set(usadas)].filter(n=>!declaradas.has(n));
 chk('cada acción de index.html es una función global declarada en src/ ('+usadas.length+' usos)'+(faltan.length?' — faltan: '+faltan.join(', '):''),usadas.length>50&&faltan.length===0);
 
-console.log('\n=== Pantallas de src/ ya migradas ===');
-// Cada archivo que se migra entra a esta lista y no puede volver a tener
-// manejadores en línea. Sus data-args van con &quot; porque viven dentro de
-// strings de JS.
-const MIGRADOS=['src/app/ajustes.js'];
-for(const f of MIGRADOS){
+console.log('\n=== Todo src/ sin manejadores en línea ===');
+// Ningún archivo de src/ puede volver a tener onclick="…" y compañía: la CSP
+// sin 'unsafe-inline' los bloquearía. Sus data-args van con &quot; porque viven
+// dentro de strings de JS, o con ${argsAccion(…)} cuando llevan valores.
+const ATRIBUTOS='accion|al-escribir|al-cambiar|al-enter|al-enfocar|al-salir|al-enviar|al-abrir|al-tocar|al-soltar';
+const fuentes=[...new Set(Object.values(orden).flat())].filter(f=>f!=='src/app/acciones.js');
+const conManejador=fuentes.filter(f=>/\son[a-z]+=["'\\]/.test(fs.readFileSync(path.join(raiz,f),'utf8')));
+chk('ningún archivo de src/ tiene onclick/oninput/onchange/onblur/… en línea'+(conManejador.length?' — '+conManejador.join(', '):''),conManejador.length===0);
+const nombres=[],argsMalos=[];
+for(const f of fuentes){
   const src=fs.readFileSync(path.join(raiz,f),'utf8');
-  chk(f+' no tiene onclick/oninput/onchange/onkeydown en línea',!/\son(click|input|change|keydown|keyup|submit)="/.test(src));
-  const nombres=[];
-  src.replace(/data-(?:accion|al-escribir|al-cambiar|al-enter)="([^"$]*)"(?:\s+data-args="([^"]*)")?/g,(m,fn,args)=>{
+  src.replace(new RegExp('data-(?:'+ATRIBUTOS+')="([^"$\'+]*)"(?:\\s+data-args(?:-[a-z-]+)?="([^"]*)")?','g'),(m,fn,args)=>{
     nombres.push(fn);
-    if(args){try{JSON.parse(args.replace(/&quot;/g,'"')).forEach(a=>{if(typeof a==='string'&&a.startsWith('$fn:'))nombres.push(a.slice(4));});}catch(e){nombres.push('(data-args inválido) '+args);}}
+    if(args&&!/^(\$\{|'\+)/.test(args)){
+      try{JSON.parse(args.replace(/&quot;/g,'"')).forEach(a=>{if(typeof a==='string'&&a.startsWith('$fn:'))nombres.push(a.slice(4));});}
+      catch(e){argsMalos.push(f+': '+args);}
+    }
   });
-  const faltanSrc=[...new Set(nombres)].filter(n=>!declaradas.has(n));
-  chk(f+': cada acción existe ('+nombres.length+' usos)'+(faltanSrc.length?' — faltan: '+faltanSrc.join(', '):''),nombres.length>0&&faltanSrc.length===0);
 }
+// Un mismo elemento con dos eventos no puede compartir un data-args: el
+// navegador se queda con el primero y el otro evento recibiría argumentos ajenos.
+const compartidos=[];
+for(const f of fuentes){
+  const src=fs.readFileSync(path.join(raiz,f),'utf8');
+  for(const m of src.matchAll(/<[a-z]+\b(?:[^<>$]|\$(?!\{)|\$\{(?:[^{}]|\{[^{}]*\})*\})*>/g)){
+    const eventos=(m[0].match(new RegExp('data-(?:'+ATRIBUTOS+')="','g'))||[]).length;
+    if(eventos>1&&/\sdata-args="/.test(m[0]))compartidos.push(f+': '+m[0].slice(0,80));
+  }
+}
+const conDos=fuentes.reduce((n,f)=>n+[...fs.readFileSync(path.join(raiz,f),'utf8').matchAll(/<[a-z]+\b(?:[^<>$]|\$(?!\{)|\$\{(?:[^{}]|\{[^{}]*\})*\})*>/g)].filter(m=>(m[0].match(new RegExp('data-(?:'+ATRIBUTOS+')="','g'))||[]).length>1).length,0);
+chk('ningún elemento con dos eventos comparte data-args ('+conDos+' con dos o más)'+(compartidos.length?' — '+compartidos.join(' | '):''),compartidos.length===0);
+const faltanSrc=[...new Set(nombres)].filter(n=>!declaradas.has(n));
+chk('cada acción fija de src/ es una función global ('+nombres.length+' usos)'+(faltanSrc.length?' — faltan: '+faltanSrc.join(', '):''),nombres.length>300&&faltanSrc.length===0);
+chk('cada data-args fijo de src/ es JSON válido'+(argsMalos.length?' — '+argsMalos.join(' | '):''),argsMalos.length===0);
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

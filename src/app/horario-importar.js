@@ -25,18 +25,18 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
     <div class="modal-title">Subir foto de tu horario</div>
     <p class="modal-desc">Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde)}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.</p>
     <label class="btn-confirm horario-foto-btn" for="m-horario-foto">Elegir foto del horario</label>
-    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="image/*" onchange="leerFotoHorario(this)" aria-describedby="m-horario-estado"/>
+    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="image/*" data-al-cambiar="leerFotoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
       :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>
-    <button type="button" class="btn-cancel horario-a-mano" id="m-horario-a-mano" onclick="horarioAMano()" hidden>Escribir mis ramos a mano</button>
+    <button type="button" class="btn-cancel horario-a-mano" id="m-horario-a-mano" data-accion="horarioAMano" hidden>Escribir mis ramos a mano</button>
     <details class="horario-texto-alt"${conservarTexto&&_horarioTextoPegado?' open':''}>
       <summary>¿Tienes el horario como texto? Pégalo</summary>
       <textarea id="m-horario-texto" class="horario-importar-texto" rows="5" maxlength="20000" placeholder="Ej.: ${esc(fuente.ejemplo)}" aria-label="Tu horario como texto"></textarea>
-      <button type="button" class="btn-cancel" id="m-horario-reconocer" onclick="reconocerHorarioBuscacursos()">Revisar texto</button>
+      <button type="button" class="btn-cancel" id="m-horario-reconocer" data-accion="reconocerHorarioBuscacursos">Revisar texto</button>
     </details>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
     </div>`;
   openModal();
   const entrada=document.getElementById('m-horario-texto');
@@ -310,7 +310,7 @@ function pintarRevisionHorarioUC(){
   // ahí mismo, antes de agregarlo.
   const lista=(_horarioUCReconocido||[]).map((r,i)=>r.aMano?`<div class="agent-ramo-row horario-a-mano-row">
     <input type="checkbox" class="agent-ramo-check horario-ramo-check" data-i="${i}"${r.marcado?' checked':''} aria-label="Agregar este ramo"/>
-    <span><input type="text" class="horario-nombre-input" value="${esc(r.nombre)}" maxlength="${NOMBRE_MAX}" aria-label="Nombre del ramo, leído de tu foto" autocapitalize="sentences" oninput="nombreRevisionHorario(${i},this.value)"/>
+    <span><input type="text" class="horario-nombre-input" value="${esc(r.nombre)}" maxlength="${NOMBRE_MAX}" aria-label="Nombre del ramo, leído de tu foto" autocapitalize="sentences" data-al-escribir="nombreRevisionHorario" data-args="${argsAccion(i,'$valor')}"/>
       ${r.sigla||r.seccion!=null?`<small>${[r.sigla,r.seccion!=null?`Sección ${r.seccion}`:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}${horasHtml(r.horario,true)}</span>
   </div>`:`<label class="agent-ramo-row">
     <input type="checkbox" class="agent-ramo-check horario-ramo-check" data-i="${i}"${r.marcado?' checked':''}/>
@@ -328,7 +328,7 @@ function pintarRevisionHorarioUC(){
         ${r.profesores&&r.profesores.length?`<small>${r.profesores.length===1?'Profesor':'Profesores'} según BuscaCursos: ${esc(r.profesores.join(', '))}</small>`:''}
         ${r.diferencias&&r.diferencias.length?`<small class="horario-revision-diferencia">No calza con BuscaCursos: ${esc(r.diferencias.join('; '))}. Revísalo en Corregir.</small>`:''}</span>
     </label>
-    <button type="button" class="horario-accion" onclick="corregirClasesRevisionHorario(${i})" aria-label="Corregir las clases de ${esc(r.nombre)}">Corregir</button>
+    <button type="button" class="horario-accion" data-accion="corregirClasesRevisionHorario" data-args="${argsAccion(i)}" aria-label="Corregir las clases de ${esc(r.nombre)}">Corregir</button>
   </div>`).join('');
   const partes=[lista,listaSecciones,listaClases].filter(Boolean).length;
   const textoBoton=partes>1?'Aplicar lo marcado':lista?'Agregar los marcados':listaSecciones?(conHorario?'Completar los marcados':'Poner las secciones'):'Guardar el horario';
@@ -344,9 +344,9 @@ function pintarRevisionHorarioUC(){
     <p class="horario-importar-estado">Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está. Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>
-      ${partes?`<button type="button" class="btn-confirm" onclick="aplicarHorarioBuscacursos()">${textoBoton}</button>`:''}
+      <button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button type="button" class="btn-cancel" data-accion="abrirImportarHorarioBuscacursos" data-args="[true]">Volver</button>
+      ${partes?`<button type="button" class="btn-confirm" data-accion="aplicarHorarioBuscacursos">${textoBoton}</button>`:''}
     </div>`;
 }
 // Corregir abre la misma hoja de edición de la ficha, pero lo editado vuelve a

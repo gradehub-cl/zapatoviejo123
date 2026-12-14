@@ -114,8 +114,8 @@ chk('una misma pauta genera la misma huella aunque se agregue en otro orden',
   editorEstructuraPresente && huellaEstructura(estructuraCorregida) === huellaEstructura([...estructuraCorregida].reverse()));
 chk('el modal permite editar nombres, quitar y agregar evaluaciones',
   /id="m-rep-nombre-\$\{i\}"/.test(src) &&
-  /onclick="quitarReporteFila\(\$\{i\}\)"/.test(src) &&
-  /onclick="agregarReporteFila\(\)"/.test(src));
+  /data-accion="quitarReporteFila" data-args="\$\{argsAccion\(i\)\}"/.test(src) &&
+  /data-accion="agregarReporteFila"/.test(src));
 
 console.log('\n=== Huella: la misma pauta escrita distinto ===');
 const h = e => huellaEstructura(e);

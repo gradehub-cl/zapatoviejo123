@@ -141,8 +141,8 @@ function verCambioDePauta(ramoId){
     <ul style="margin:10px 0 0;padding-left:18px;font-size:0.875rem;color:var(--fg2);line-height:1.6;">${cambio.cambios.map(fila).join('')}</ul>
     ${aviso}
     <div class="modal-btns" style="margin-top:16px;">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Dejar como está</button>
-      <button type="button" class="btn-confirm" onclick="aplicarPautaNueva('${esc(r.id)}')">Actualizar</button>
+      <button type="button" class="btn-cancel" data-accion="closeModal">Dejar como está</button>
+      <button type="button" class="btn-confirm" data-accion="aplicarPautaNueva" data-args="${argsAccion(String(r.id))}">Actualizar</button>
     </div>`;
   openModal();
 }

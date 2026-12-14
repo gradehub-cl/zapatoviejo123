@@ -24,7 +24,7 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso de prueba',origen:{ra
   await run('cargarPropuestasPautaAgente()');
   const aviso=get('home-pautas-propuestas');
   check('la bandeja muestra aviso en Inicio',aviso.style.display==='block'&&/Curso de prueba/.test(aviso.innerHTML));
-  check('el aviso abre la revisión sin aplicar',/abrirPropuestasPautaAgente\(\)/.test(aviso.innerHTML)
+  check('el aviso abre la revisión sin aplicar',/data-accion="abrirPropuestasPautaAgente"/.test(aviso.innerHTML)
     &&run('S.ramos[0].categorias.length')===0);
   check('las propuestas no se abren como modal al iniciar',get('modal-content').innerHTML==='');
   ctx.openModal=()=>{};

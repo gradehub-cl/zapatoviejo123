@@ -94,7 +94,7 @@ for(const [caso,extra] of [['sin notas',{notas:[]}],['con nota',{notas:[{id:'n',
   ['lista',{directNota:false,notas:[{id:'n',nombre:'x',valor:5,peso:1},{id:'m',nombre:'y',valor:4,peso:1}]}]]){
   armar({id:'b',nombre:'B',peso:40,directNota:true,...extra});
   run("openEditCatModal('b')");
-  chk(`${caso}: la hoja la ofrece`,/confirmDeleteCat\('b'\)/.test(ids['modal-content'].innerHTML));
+  chk(`${caso}: la hoja la ofrece`,/"confirmDeleteCat" data-args="\[&quot;b&quot;\]"/.test(ids['modal-content'].innerHTML));
   run("confirmDeleteCat('b')");
   chk(`${caso}: no borra antes de confirmar`,run('S.ramos[0].categorias.length')===2);
   run('confirmacionPendiente()');

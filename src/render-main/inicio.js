@@ -32,7 +32,7 @@ function renderRecorreccionesHome(){
       <span class="section-hd-title">Por mandar a recorregir</span>
       <span class="ag-count">${items.length}</span>
     </div>
-    ${items.map(x=>`<article class="home-recorreccion-row${x.dias!==null&&x.dias<=RECORRECCION_DIAS_URGENTE?' urgente':''}" role="button" tabindex="0" onclick="openRamo('${esc(x.ramo.id)}')">
+    ${items.map(x=>`<article class="home-recorreccion-row${x.dias!==null&&x.dias<=RECORRECCION_DIAS_URGENTE?' urgente':''}" role="button" tabindex="0" data-accion="openRamo" data-args="${argsAccion(String(x.ramo.id))}">
       <div>
         <strong>${esc(nombreNotaCasilla(x.ramo,x.cat,x.nota))}</strong>
         <span>${esc(x.ramo.nombre)} · ${esc(plazo(x))}</span>
@@ -209,7 +209,7 @@ function renderHome(){
       const daysLabel=ne.daysUntil===0?'Hoy':ne.daysUntil===1?'Mañana':`${ne.daysUntil} días`;
       const fecha=[ne.date.getFullYear(),String(ne.date.getMonth()+1).padStart(2,'0'),String(ne.date.getDate()).padStart(2,'0')].join('-');
       cards.push(`
-        <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Próxima evaluación</h2><button type="button" class="insight-card home-academic-row" onclick="openRamo('${esc(ne.ramo.id)}')">
+        <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Próxima evaluación</h2><button type="button" class="insight-card home-academic-row" data-accion="openRamo" data-args="${argsAccion(String(ne.ramo.id))}">
           <span class="insight-body">
 
             <span class="insight-title">${esc(ne.nombre)}</span>
@@ -226,7 +226,7 @@ function renderHome(){
       const lg=latestGrade();
       if(lg){
         cards.push(`
-          <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Última nota</h2><button type="button" class="insight-card home-academic-row" onclick="openRamo('${esc(lg.ramo.id)}')">
+          <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Última nota</h2><button type="button" class="insight-card home-academic-row" data-accion="openRamo" data-args="${argsAccion(String(lg.ramo.id))}">
             <span class="insight-body">
 
               <span class="insight-title">${esc(lg.cat.nombre)}</span>
