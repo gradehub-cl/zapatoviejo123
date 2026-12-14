@@ -96,7 +96,9 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     assert.match(directorio,/perfiles=sinPerfilesBloqueados\(r\.data,await bloqueosVigentes\(\)\);/);
     assert.match(leer('src/render-main/profesor-calificar.js'),/abrirDenuncia\(\{tipo:'opinion',nombre:publico,contexto/);
     const ajustes=leer('src/app/ajustes.js');assert.match(ajustes,/id="s-bloqueos"/);assert.match(ajustes,/pintarBloqueosAjustes\(\)/);
-    assert.match(leer('src/marketplace/admin-estadisticas.js'),/id="admin-denuncias"[\s\S]*pintarDenunciasAdmin\(raiz\)/);
+    // Desde 2026-12-14 las denuncias van en «Hoy» (admin-hoy.js) y se piden al pintar el panel.
+    assert.match(leer('src/marketplace/admin-hoy.js'),/id="admin-denuncias"/);
+    assert.match(leer('src/marketplace/admin-estadisticas.js'),/pintarDenunciasAdmin\(raiz\)/);
     const orden=JSON.parse(leer('src/orden.json'))['marketplace.js'];
     assert(orden.includes('src/marketplace/denuncias.js'));
   }

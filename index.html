@@ -1853,7 +1853,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <button type="button" class="nav-sub-item" data-nav-vista="alumnos:estadisticas" data-accion="irAVistaNav" data-args='["alumnos","estadisticas"]'>Estadísticas</button>
     <button type="button" class="nav-sub-item" data-nav-vista="alumnos:ramos" data-accion="irAVistaNav" data-args='["alumnos","ramos"]'>Ramos</button>
   </div>
-  <button class="nav-item nav-grupo" id="nav-admin" data-accion="irAVistaNav" data-args='["admin","anuncios"]' aria-controls="nav-sub-admin" aria-label="Administración" hidden>
+  <button class="nav-item nav-grupo" id="nav-admin" data-accion="irAVistaNav" data-args='["admin","hoy"]' aria-controls="nav-sub-admin" aria-label="Administración" hidden>
     <span class="nav-icon">
       <svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
       <svg class="ic ic-fill" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l9 3.4V12c0 5-3.8 9.3-9 10-5.2-.7-9-5-9-10V5.4zm-1 13.4 5.7-5.7-1.4-1.4-4.3 4.3-2.3-2.3-1.4 1.4z"/></svg>
@@ -1862,11 +1862,12 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   </button>
   <!-- Secciones de Administración, como las de Clases y Alumnos (2026-10-23). -->
   <div class="nav-sub" id="nav-sub-admin" data-nav-grupo="admin" role="group" aria-label="Secciones de Administración" hidden>
-    <button type="button" class="nav-sub-item" data-nav-vista="admin:profesores" data-accion="irAVistaNav" data-args='["admin","profesores"]'>Profesores</button>
+    <button type="button" class="nav-sub-item" data-nav-vista="admin:hoy" data-accion="irAVistaNav" data-args='["admin","hoy"]'>Hoy</button>
+    <button type="button" class="nav-sub-item" data-nav-vista="admin:personas" data-accion="irAVistaNav" data-args='["admin","personas"]'>Personas</button>
     <button type="button" class="nav-sub-item" data-nav-vista="admin:anuncios" data-accion="irAVistaNav" data-args='["admin","anuncios"]'>Anuncios</button>
-    <button type="button" class="nav-sub-item" data-nav-vista="admin:estadisticas" data-accion="irAVistaNav" data-args='["admin","estadisticas"]'>Estadísticas</button>
-    <button type="button" class="nav-sub-item" data-nav-vista="admin:usuarios" data-accion="irAVistaNav" data-args='["admin","usuarios"]'>Usuarios</button>
-    <button type="button" class="nav-sub-item" data-nav-vista="admin:pautas" data-accion="irAVistaNav" data-args='["admin","pautas"]'>Pautas</button>
+    <button type="button" class="nav-sub-item" data-nav-vista="admin:pautas" data-accion="irAVistaNav" data-args='["admin","pautas"]'>Programas</button>
+    <button type="button" class="nav-sub-item" data-nav-vista="admin:crecimiento" data-accion="irAVistaNav" data-args='["admin","crecimiento"]'>Crecimiento</button>
+    <button type="button" class="nav-sub-item" data-nav-vista="admin:comunicar" data-accion="irAVistaNav" data-args='["admin","comunicar"]'>Comunicar</button>
   </div>
   <button class="nav-item" id="nav-centro" data-accion="showTab" data-args='["centro"]' aria-label="Centro" hidden>
     <span class="nav-icon">

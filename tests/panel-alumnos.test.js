@@ -1041,9 +1041,11 @@ function contexto({search='',sesion=false}={}){
   chk('la barra lateral lleva Clases y Alumnos con sus secciones',
     ['profesor:resumen','profesor:anuncios','profesor:perfil','alumnos:resumen','alumnos:lista','alumnos:estadisticas','alumnos:ramos']
       .every(v=>idx.includes(`data-nav-vista="${v}"`))&&/id="nav-alumnos" data-accion="irAVistaNav" data-args='\["alumnos","resumen"\]'/.test(idx));
-  chk('Administración también es un grupo, con sus cuatro secciones (2026-10-23)',
-    ['admin:profesores','admin:anuncios','admin:estadisticas','admin:usuarios'].every(v=>idx.includes(`data-nav-vista="${v}"`))
-    &&/id="nav-admin" data-accion="irAVistaNav" data-args='\["admin","anuncios"\]'/.test(idx)
+  // Rediseño del admin (Lucas, 2026-12-14): parte en «Hoy» y Usuarios ya no existe.
+  chk('Administración también es un grupo, con sus seis secciones (2026-12-14)',
+    ['admin:hoy','admin:personas','admin:anuncios','admin:pautas','admin:crecimiento','admin:comunicar'].every(v=>idx.includes(`data-nav-vista="${v}"`))
+    &&!idx.includes('data-nav-vista="admin:usuarios"')
+    &&/id="nav-admin" data-accion="irAVistaNav" data-args='\["admin","hoy"\]'/.test(idx)
     &&/vistasPanelNav\.admin=/.test(leer('marketplace.js'))&&/\.admin-hig \.admin-hig-areas\{display:none;\}/.test(cssN));
   chk('abajo (celular) las secciones no se despliegan; en el riel sí',
     /\n\.nav-sub\{display:none;\}/.test(cssN)&&/\.nav-sub:not\(\[hidden\]\)\{display:flex;/.test(cssN));

@@ -125,6 +125,7 @@
     "src/marketplace/admin-clases.js",
     "src/marketplace/admin-pautas.js",
     "src/marketplace/admin-estadisticas.js",
+    "src/marketplace/admin-hoy.js",
     "src/marketplace/alumnos-compartir.js",
     "src/marketplace/alumnos-profesor.js",
     "src/marketplace/alumnos-preparacion.js",

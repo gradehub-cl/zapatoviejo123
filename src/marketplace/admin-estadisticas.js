@@ -225,7 +225,7 @@ function crecimientoAdminHTML(semanas,ahora=Date.now()){
     <tbody>${semanas.map(f=>`<tr><th scope="row">${esc(fechaLargaAdmin(f.semana))}</th>${[f.activas,f.activas_estudiantes,f.activas_profesores,f.nuevas,f.vuelven].map(v=>`<td class="num">${v==null?'—':esc(cifra(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`:'';
   return `<section class="adm-tarjeta admin-crecimiento" data-adm-grupo aria-labelledby="admin-crecimiento-titulo"><h3 id="admin-crecimiento-titulo" class="adm-oculto">Crecimiento semanal</h3>${graficosCrecimientoAdminHTML(semanas,ahora)}${tabla}</section>`;
 }
-const AREAS_ADMIN=['profesores','anuncios','estadisticas','usuarios','pautas'];
+const AREAS_ADMIN=['hoy','personas','anuncios','pautas','crecimiento','comunicar'];
 function panelProfesoresAdminHTML(profesores,ahora){
   const conteos=Object.fromEntries(FILTROS_PROFESORES_ADMIN.map(([estado])=>[estado,profesores.filter(p=>p.estado===estado).length]));
   const filtro=vistaAdmin.profesores||(conteos.pendiente?'pendiente':'aprobado');
@@ -241,7 +241,6 @@ function panelProfesoresAdminHTML(profesores,ahora){
   return `<h2>Profesores</h2>
     <div class="adm-prof-barra"><div class="adm-prof-tabs" role="tablist" aria-label="Estado del profesor">${tabs}</div>
       <div class="adm-prof-buscar"><input type="search" id="admin-buscar-profesor" aria-label="Buscar por nombre" placeholder="Buscar por nombre" autocomplete="off"></div></div>
-    <section class="adm-tarjeta admin-centros" id="admin-centros" aria-label="Centros de alumnos" hidden></section>
     <div id="admin-lista-profesores" role="tabpanel" aria-labelledby="adm-prof-tab-${filtro}">
       <div class="adm-postulaciones">${solicitudes.join('')}</div>
       ${gestion.length?`<section class="adm-prof-atencion" id="admin-prof-gestion"><h3>Por resolver</h3><ul>${gestion.join('')}</ul></section>`:!conteos.pendiente?'<p class="adm-prof-sin-tareas">Sin postulaciones, deudas ni anuncios por revisar.</p>':''}
@@ -250,17 +249,18 @@ function panelProfesoresAdminHTML(profesores,ahora){
       <p id="admin-profesores-vacio" role="status" hidden></p>
     </div>`;
 }
-function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcance=null,historial=null){
+function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=null,historial=null){
   const filas=filasAdminHig(profesores,ahora);
   const tab=(nombre,texto)=>`<button type="button" role="tab" id="admin-tab-${nombre}" data-admin-area="${nombre}" aria-controls="admin-area-${nombre}" aria-selected="${nombre===area}" tabindex="${nombre===area?'0':'-1'}">${texto}</button>`;
-  const panel=(nombre,contenido)=>`<section class="admin-hig-panel${nombre==='usuarios'?' adu adm-lista':''}" role="tabpanel" id="admin-area-${nombre}" data-admin-panel="${nombre}" aria-labelledby="admin-tab-${nombre}" tabindex="0"${nombre===area?'':' hidden'}>${contenido}</section>`;
+  const panel=(nombre,contenido)=>`<section class="admin-hig-panel" role="tabpanel" id="admin-area-${nombre}" data-admin-panel="${nombre}" aria-labelledby="admin-tab-${nombre}" tabindex="0"${nombre===area?'':' hidden'}>${contenido}</section>`;
   // Sin cabecera propia: «Administración» va en la barra (Lucas, 2026-10-22).
   // Decía «Todo en orden.» aunque hubiera anuncios esperando revisión.
   return `<div class="admin-hig">
     <div class="admin-hig-areas" role="tablist" aria-label="Secciones de administración">
-      ${tab('profesores','Profesores')}${tab('anuncios','Anuncios')}${tab('estadisticas','Estadísticas')}${tab('usuarios','Usuarios')}${tab('pautas','Programas')}
+      ${tab('hoy','Hoy')}${tab('personas','Personas')}${tab('anuncios','Anuncios')}${tab('pautas','Programas')}${tab('crecimiento','Crecimiento')}${tab('comunicar','Comunicar')}
     </div>
-    ${panel('profesores',panelProfesoresAdminHTML(profesores,ahora))}
+    ${panel('hoy',hoyAdminHTML(profesores,ahora,crecimiento))}
+    ${panel('personas',personasAdminHTML(profesores,ahora,vistaAdmin.personas))}
     ${panel('anuncios',`${anunciosAdminEditorialHTML(profesores,ahora,historial,alcance)}
     <div class="adm-lista">
       <div class="adm-lista-barra">
@@ -270,26 +270,14 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
       <div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${filas.length} anuncios</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
       <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora)).join('')}</div>
       <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p>
-    </div>`)}
-    ${panel('estadisticas',`<div class="est adm"><h2>Estadísticas de GradeHub</h2>
-      ${atencionAdminHTML(profesores,ahora)}
+    </div>
+    <div class="est adm adm-anuncios-graficos">${clasesEstadisticasAdminHTML(profesores,alcance,ahora)}</div>`)}
+    ${panel('crecimiento',`<div class="est adm"><h2 class="adm-oculto">Crecimiento</h2>
       ${crecimientoAdminHTML(crecimiento,ahora)||'<p class="est-aviso" role="status">No pudimos cargar las cifras de la página por ahora.</p>'}
-      ${clasesEstadisticasAdminHTML(profesores,alcance,ahora)}</div>`)}
+      <div class="adm-dos" id="admin-crecimiento-extra"></div></div>`)}
     ${panel('pautas',`<div id="admin-pautas-contenido"></div>
       <section class="admin-hig-profesores" id="admin-reportes-programa" aria-label="Reportes de programa"><h3>Reportes de programa anteriores</h3><p class="profesor-info" role="status">Cargando reportes…</p></section>`)}
-    ${panel('usuarios',`<h2>Usuarios</h2>
-      <section class="adm-tarjeta admin-denuncias" id="admin-denuncias" aria-label="Denuncias"><h3>Denuncias</h3><p class="admin-hig-nota" role="status">Cargando denuncias…</p></section>
-      <section class="adm-tarjeta admin-denuncias" id="admin-denuncias-usuarios" aria-label="Denuncias de usuarios"><h3>Denuncias de usuarios</h3><p class="admin-hig-nota" role="status">Cargando denuncias…</p></section>
-      <div class="adu-columnas">
-        <section class="adm-tarjeta" id="admin-encuestas-contenido" aria-label="Encuestas"><p class="admin-hig-nota" role="status">Cargando encuestas…</p></section>
-        <div class="adu-publico">
-          <section class="adm-tarjeta" aria-labelledby="adu-wrapped">
-            <div><h3 id="adu-wrapped">Wrapped 2026-2</h3><p class="adu-nota">Abre el 10 de diciembre (hora de Chile)</p></div>
-            <button type="button" class="clase-accion" data-accion="abrirWrappedVistaPrevia">Ver vista previa</button>
-          </section>
-        </div>
-      </div>
-      ${temaFestivoAdminHTML()}`)}
+    ${panel('comunicar',comunicarAdminHTML(ahora))}
   </div>`;
 }
 
@@ -305,10 +293,10 @@ function muestraTemaFestivoAdminHTML(tema){
   const estilo=`--muestra-bg:${paleta.bg};--muestra-card:${paleta.card};--muestra-linea:${paleta.border};--muestra-fg:${paleta.fg};--muestra-acento:${paleta.primary};`;
   return `<span class="adu-tema-muestra${tema==='navidad'?' adu-tema-navidad':''}" style="${esc(estilo)}" aria-hidden="true"><span class="adu-tema-cabecera">GradeHub ${tema==='halloween'?'🎃':''}</span><span class="adu-tema-titulo"></span><span class="adu-tema-fila"><i></i><b></b></span><span class="adu-tema-fila"><i></i><b></b></span></span>`;
 }
-function temaFestivoAdminHTML(){
+function temaFestivoAdminHTML(abierto=false){
   const actual=typeof temaFestivo==='string'?temaFestivo:'';
   const nombre=TEMAS_FESTIVOS_ADMIN.find(([v])=>v===actual)?.[1]||'Sin tema';
-  return `<details class="adu-festivos"><summary>Temas festivos<span data-tema-festivo-actual>${esc(nombre)}</span></summary>
+  return `<details class="adu-festivos"${abierto?' open':''}><summary>Tema de la app<span data-tema-festivo-actual>${esc(nombre)}</span></summary>
     <fieldset class="admin-tema-festivo" data-admin-tema-festivo><legend class="adm-oculto">Elegir tema festivo</legend>
     <p class="adu-nota">Lo verán todos, incluso antes de iniciar sesión.</p>
     <div class="adu-temas" role="group" aria-label="Tema festivo">${TEMAS_FESTIVOS_ADMIN.map(([v,t,off])=>`<button type="button" class="adu-tema" data-elegir-tema="${v}" aria-pressed="${v===actual}"${off?' disabled':''}>${muestraTemaFestivoAdminHTML(v)}<span class="adu-tema-nombre">${t}</span><span class="adu-tema-actual" aria-hidden="true">${v===actual?'✓ Actual':off?'Diseño pendiente':''}</span></button>`).join('')}</div>
@@ -345,7 +333,7 @@ function enlazarTemaFestivoAdmin(raiz){
 // La vista elegida sobrevive al repintado: cada acción vuelve a pintar el
 // panel, y quien publicaba desde "Por revisar" caía de vuelta en "Campañas"
 // con la búsqueda y el filtro borrados.
-let vistaAdmin={area:'anuncios',seccion:'campanas',busqueda:'',estado:'publicado',profesores:null,busquedaProfesores:''};
+let vistaAdmin={area:'hoy',personas:'profesores',seccion:'campanas',busqueda:'',estado:'publicado',profesores:null,busquedaProfesores:''};
 // Esta bandeja se crea solo después de renderPuertaDosPasos. El RPC vuelve a
 // exigir en el servidor una cuenta administradora con el segundo factor (aal2).
 async function pintarReportesProgramaAdmin(raiz){
@@ -399,18 +387,21 @@ async function pintarPanelAdmin(raiz){
   const ahora=Date.now();
   // La sección que pidió la barra lateral manda (2026-10-23).
   const pedida=typeof tomarVistaNav==='function'&&tomarVistaNav('admin');
-  if(pedida&&AREAS_ADMIN.includes(pedida))vistaAdmin.area=pedida;
+  if(pedida&&AREAS_ADMIN.includes(areaAdminVigente(pedida)))vistaAdmin.area=areaAdminVigente(pedida);
+  vistaAdmin.area=AREAS_ADMIN.includes(areaAdminVigente(vistaAdmin.area))?areaAdminVigente(vistaAdmin.area):'hoy';
   const pendientes=profesores.filter(p=>p.estado==='pendiente').length;
-  marcarPendientesNavAdmin(pendientes);
   raiz.innerHTML=(compatibilidadSqlClases.campanas||compatibilidadSqlClases.cobros?`<p class="profesor-info" role="status">${esc(AVISO_SQL_CLASES)}</p>`:'')+panelAdminHigHTML(profesores,ahora,crecimiento,vistaAdmin.area,alcance,historial);
   pintarReportesProgramaAdmin(raiz);
   if(typeof pintarDenunciasAdmin==='function')pintarDenunciasAdmin(raiz);
   if(typeof pintarDenunciasUsuariosAdmin==='function')pintarDenunciasUsuariosAdmin(raiz);
   if(typeof pintarCentrosAdmin==='function')pintarCentrosAdmin(raiz);
+  pintarComentariosAdmin(raiz);
+  contarHoyAdmin(raiz);
   enlazarTemaFestivoAdmin(raiz);
   enlazarGraficosAdmin(raiz,crecimiento,ahora);
   enlazarMetricasAdmin(raiz);
   const lista=raiz.querySelector('#admin-lista-profesores');
+  let filtrarProfesores=null;
   if(lista&&typeof lista.querySelectorAll==='function'){
     const buscar=raiz.querySelector('#admin-buscar-profesor'),tabs=[...raiz.querySelectorAll('[data-admin-filtro-prof]')];
     buscar.value=vistaAdmin.busquedaProfesores||'';
@@ -444,8 +435,10 @@ async function pintarPanelAdmin(raiz){
       });
     });
     buscar.addEventListener('input',filtrar);filtrar();
+    filtrarProfesores=filtrar;
   }
-  const mostrarArea=nombre=>{
+  const mostrarArea=pedido=>{
+    const nombre=areaAdminVigente(pedido);
     if(!AREAS_ADMIN.includes(nombre))return;
     vistaAdmin.area=nombre;
     raiz.querySelectorAll('[data-admin-area]').forEach(b=>{
@@ -455,7 +448,8 @@ async function pintarPanelAdmin(raiz){
     raiz.querySelectorAll('[data-admin-panel]').forEach(p=>{p.hidden=p.dataset.adminPanel!==nombre;});
     if(typeof marcarVistaNav==='function')marcarVistaNav('admin',nombre);
     if(nombre==='pautas')renderAdminPautas(raiz.querySelector('#admin-pautas-contenido'));
-    if(nombre==='usuarios'){
+    if(nombre==='crecimiento')pintarCrecimientoExtraAdmin(raiz);
+    if(nombre==='comunicar'){
       const caja=raiz.querySelector('#admin-encuestas-contenido');
       if(caja&&!caja.querySelector('.encuestas-admin'))renderAdminEncuestas(caja);
     }
@@ -493,11 +487,11 @@ async function pintarPanelAdmin(raiz){
   filtrar();
   pintarAlcanceFilasAdmin(raiz,profesores,ahora,vigente);
   // Cada pendiente lleva a donde se resuelve, con su filtro ya puesto.
-  raiz.querySelectorAll('[data-admin-ir]').forEach(b=>b.addEventListener('click',()=>{
-    const [area,vista]=b.dataset.adminIr.split(':');
+  const irAdmin=(destino,profesorId)=>{
+    const [pedida,vista]=String(destino||'').split(':'),area=areaAdminVigente(pedida);
     mostrarArea(area);
     if(area==='anuncios'){
-      const profesor=profesores.find(p=>p.user_id===b.dataset.adminGestionProf);
+      const profesor=profesores.find(p=>p.user_id===profesorId);
       if(profesor)buscar.value=profesor.nombre||'';
       const boton=raiz.querySelector(`[data-admin-seccion="${vista}"]`);boton?.click();
       if(profesor){
@@ -508,11 +502,22 @@ async function pintarPanelAdmin(raiz){
         else boton?.focus();
       }
     }
-    if(area==='profesores'){
-      const campo=raiz.querySelector('#admin-buscar-profesor');campo.value='';
-      const boton=raiz.querySelector(`[data-admin-filtro-prof="${vista}"]`);boton?.click();boton?.focus();
+    if(area==='personas'){
+      verPersonasAdmin(raiz,vista==='centros'?'centros':'profesores');
+      if(vista==='centros'){raiz.querySelector('#admin-centros')?.focus?.();return;}
+      const campo=raiz.querySelector('#admin-buscar-profesor');if(campo)campo.value='';
+      const boton=vista&&raiz.querySelector(`[data-admin-filtro-prof="${vista}"]`);
+      if(boton){vistaAdmin.profesores=vista;vistaAdmin.busquedaProfesores='';filtrarProfesores?.();boton.focus?.();}
     }
-  }));
+    if(area==='crecimiento')raiz.querySelector('#admin-tab-crecimiento')?.focus();
+  };
+  raiz.querySelectorAll('[data-admin-ir]').forEach(b=>b.addEventListener('click',()=>irAdmin(b.dataset.adminIr,b.dataset.adminGestionProf)));
+  // En Hoy las filas llegan también después (centros): un solo oyente para todas.
+  raiz.querySelector('[data-admin-panel="hoy"]')?.addEventListener('click',e=>{
+    const b=e.target&&e.target.closest&&e.target.closest('[data-hoy-ir]');
+    if(b)irAdmin(b.dataset.hoyIr,b.dataset.adminGestionProf);
+  });
+  raiz.querySelectorAll('[data-personas-ver]').forEach(b=>b.addEventListener('click',()=>verPersonasAdmin(raiz,b.dataset.personasVer)));
   enlazarAdminEditorial(raiz,historial,alcance,ahora);
   enlazarSelectoresPrivados(raiz);
   const repintar=()=>pintarPanelAdmin(raiz);
