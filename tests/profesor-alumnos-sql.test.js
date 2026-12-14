@@ -28,6 +28,7 @@ try{
   await db.exec(leer('supabase/clases_particulares.sql'));
   await db.exec(leer('supabase/curso_posicion.sql'));
   await db.exec(leer('supabase/profesor_alumnos.sql'));
+  await db.exec(leer('supabase/panel_escala_notas.sql'));
   for(const id of [PROFE,PENDIENTE,ALUMNA,OTRO,u(20),u(21),u(22),u(23),u(24)])await db.query('insert into auth.users(id) values($1)',[id]);
   await db.query(`insert into tutor_perfiles(user_id,nombre_publico,presentacion,estado,revisado_at)
     values($1,'Academia Sintética','Presentación ficticia para probar el panel','aprobado',now())`,[PROFE]);
