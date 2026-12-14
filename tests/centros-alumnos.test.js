@@ -70,5 +70,12 @@ chk('el sello solo va sobre el programa intacto', /const sello=def&&!pautaEditad
 chk('un error en el programa le llega a Administración con segundo factor', /function public\.admin_programas_con_error\(\)[\s\S]{0,300}perform admin\.exigir_administrador\(\)/.test(sql));
 chk('el sello no toca ponderaciones', !/function (enviarVerificacionCentro|abrirVerificacionCentro)[\s\S]{0,1600}(r|ramo)\.categorias\s*=/.test(src));
 
+console.log('\n=== Onboarding del centro ===');
+chk('al volver a la app se avisa que aprobaron el centro', /centrosCargando=null;\s*revisarAprobacionCentro\(\);/.test(src) && /vistos\[c\.id\]==='pendiente'/.test(src));
+chk('el estado visto vive en su propia clave, no en gradehub_v1', /CLAVE_CENTROS_VISTOS='gradehub_centros_vistos'/.test(src));
+chk('en revisión, rechazado y suspendido tienen salida a la cuenta propia', (src.match(/\$\{volver\}/g)||[]).length>=3);
+chk('un centro rechazado puede postular de nuevo', /c\.estado==='rechazado'[\s\S]{0,800}data-accion="abrirPostulacionCentro"/.test(src) && /propios\.some\(c=>c\.estado!=='rechazado'\)/.test(src));
+chk('el link de la página no abre una segunda postulación', /centrosPropios\(\)\.find\(c=>c\.estado!=='rechazado'\)/.test(src));
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 if(fail)process.exit(1);

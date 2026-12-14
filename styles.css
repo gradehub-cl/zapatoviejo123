@@ -7735,6 +7735,17 @@ button.amigos-cifra:active{opacity:.55;}
 .centro-link-invitacion{margin:0 0 14px;padding:12px;border-radius:10px;background:var(--muted);font-size:.8125rem;word-break:break-all;font-variant-numeric:tabular-nums;}
 .centro-boton-principal{width:100%;margin-bottom:10px;}
 .centro-boton-principal:disabled{opacity:.5;cursor:not-allowed;}
+.centro-hero-gris{background:var(--card);border:1px solid var(--border);}
+.centro-hero-gris .centro-hero-k{color:var(--fg2);}
+.centro-hero+.centro-boton-principal{margin-top:12px;}
+a.centro-link-a{display:flex;align-items:center;justify-content:center;text-decoration:none;}
+.centro-pasos{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.centro-paso{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);}
+.centro-paso-n{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:.875rem;background:var(--primary);color:var(--primary-fg);}
+.centro-paso-hecho .centro-paso-n{background:var(--border);color:var(--fg2);}
+.centro-paso-hecho b{color:var(--fg2);}
+.centro-paso .centro-miembro-t{flex:1;min-width:0;}
+.centro-paso-boton{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:22px;background:var(--primary-light);color:var(--primary);font:inherit;font-weight:650;cursor:pointer;}
 .centro-lista-avisos{margin-bottom:6px;}
 .centro-nota{font-size:.8125rem;}
 .centro-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
