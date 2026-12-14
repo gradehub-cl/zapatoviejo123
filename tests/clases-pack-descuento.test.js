@@ -32,12 +32,12 @@ chk('línea corta: el precio por clase, "4 clases · $11.250 c/u" (#664)',run('p
 let html=run('precioCatalogoHTML(__p)');
 chk('el total del pack va tachado',/<del>[^]*\$50\.000<\/del>/.test(html));
 chk('y el precio con descuento al lado',/\$45\.000 <small>pack de 4<\/small>/.test(html));
-chk('el chip dice de dónde viene el descuento',/−10% por venir de GradeHub/.test(html));
+chk('el chip dice el descuento de la primera clase',/−10% primera clase/.test(html));
 chk('el precio por clase también, tachado y con descuento',/<del>[^]*\$12\.500<\/del> \$11\.250 por clase/.test(html));
 chk('lo tachado se anuncia como "antes" a lectores de pantalla',(html.match(/sr-precio">antes/g)||[]).length===2);
 ctx.__p={...base,pack_clases:4};
 html=run('precioCatalogoHTML(__p)');
-chk('pack sin descuento: nada tachado',!/<del>/.test(html)&&/\$50\.000 <small>pack de 4<\/small>/.test(html)&&!/por venir de GradeHub/.test(html));
+chk('pack sin descuento: nada tachado',!/<del>/.test(html)&&/\$50\.000 <small>pack de 4<\/small>/.test(html)&&!/primera clase/.test(html));
 ctx.__p={...base};
 chk('sin pack: se ve igual que antes',/\$12\.500 <small>por clase<\/small>/.test(run('precioCatalogoHTML(__p)')));
 
