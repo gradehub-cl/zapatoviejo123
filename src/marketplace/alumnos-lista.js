@@ -20,7 +20,7 @@ function filasListaPanel(alumnos,ahora=new Date()){
       return {al,r,...d,proxima,prioridad:prioridadRamoFilaPanel(d),enSemana:!!proxima&&proxima.fecha<=finSemana};
     }));
   });
-  return filas.sort((a,b)=>b.prioridad-a.prioridad||(b.necesita??0)-(a.necesita??0)||
+  return filas.sort((a,b)=>b.prioridad-a.prioridad||(b.exigencia??0)-(a.exigencia??0)||
     (a.proxima?.fecha||'9999').localeCompare(b.proxima?.fecha||'9999')||
     String(a.al.nombre_visible||'').localeCompare(String(b.al.nombre_visible||''),'es'));
 }
@@ -52,7 +52,7 @@ function filaListaHTML(f){
   return conUniversidadPanel(f.al.tenant,()=>{
     const texto={bad:'Reprobando',warn:'Al borde',good:'Aprobando',neutral:'Sin notas'}[f.nivel];
     const seccion=f.ramo&&f.ramo.seccion?`Sección ${esc(f.ramo.seccion)}`:'';
-    const noAlcanza=f.necesita!==null&&f.necesita>7;
+    const noAlcanza=f.necesita!==null&&f.necesita>escalaNotas().max;
     const necesita=noAlcanza?'<b class="est-baja">No alcanza</b>':f.necesita!==null?`<b>${esc(nfNecesaria(f.necesita))}</b><small>en lo pendiente</small>`:'<b class="est-gris">—</b>';
     const proxima=f.proxima?`<b>${esc(f.proxima.evaluacion)}</b><small>${esc(fechaCorta(f.proxima.fecha))}${f.proxima.hora?' · '+esc(f.proxima.hora):''}</small>`:'<b class="est-gris">—</b>';
     return `<button type="button" class="al-fila" data-ver-alumno="${esc(f.al.id)}"${f.r?` data-alumno-ramo="${esc(f.r.id)}"`:''}>
