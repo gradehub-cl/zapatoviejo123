@@ -53,7 +53,9 @@ function simGlobalNormaliza(v){
 function simGlobalBase(ramoId){
   if(simGlobalState[ramoId]!==undefined)return simGlobalState[ramoId];
   const r=S.ramos.find(x=>x.id===ramoId);
-  const real=r?ramoAvg(r):null;
+  // Desde la nota oficial, la misma de la ficha: con el promedio crudo un
+  // 3,9499 se leía 3,9 aquí y 4,0 en el ramo.
+  const real=r?notaFinalOficial(ramoAvg(r),r):null;
   return real!==null&&real!==undefined?real:escalaNotas().aprueba;
 }
 function simGlobalStep(ramoId,delta){
@@ -154,7 +156,7 @@ function renderSimGlobalList(){
   list.innerHTML=S.ramos.map(r=>{
     const realAvg=ramoAvg(r);
     const hyp=simGlobalState[r.id];
-    const shown=hyp!==undefined?hyp:realAvg;
+    const shown=hyp!==undefined?hyp:notaFinalOficial(realAvg,r);
     const isHyp=hyp!==undefined;
     const prog=ramoProgress(r);
     const metaLeft=realAvg!==null
