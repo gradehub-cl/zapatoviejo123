@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const ctx={esc:s=>String(s),preparacionRamoPanel:al=>al.preparacion,percentilesPanelHTML:()=>'<div>Percentiles</div>',
   conSignoPanel:n=>(n>0?'+':'')+n,unDecimalPanel:n=>String(n)};
 vm.createContext(ctx);
-const src=fs.readFileSync(__dirname+'/../src/marketplace/alumnos-preparacion.js','utf8');
+const src=fs.readFileSync(__dirname+'/../src/profesor/alumnos-preparacion.js','utf8');
 vm.runInContext(src.slice(src.indexOf('function gruposParecidosFormularioHTML')),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const al={id:'al',preparacion:{evaluaciones:[

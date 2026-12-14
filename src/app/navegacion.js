@@ -162,6 +162,7 @@ function showTab(tab,skipAnim){
     else if(tab==='stats')renderStats();
     else if(tab==='agenda')renderAgenda();
     else if(tab==='profesor'&&typeof renderProfesor==='function')renderProfesor();
+    else if(tab==='alumnos'&&typeof cargarPanelProfesor==='function')cargarPanelProfesor().then(ok=>ok?renderAlumnosTab():pintarPanelProfesorFallido(document.getElementById('alumnos-body'),'alumnos'));
     else if(tab==='alumnos'&&typeof renderAlumnosTab==='function')renderAlumnosTab();
     else if(tab==='admin'&&typeof renderAdmin==='function')renderAdmin();
     else if(tab==='perfil'&&typeof renderPerfil==='function')renderPerfil();

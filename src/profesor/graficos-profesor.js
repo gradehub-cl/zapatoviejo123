@@ -4,8 +4,6 @@
 // Barras para comparar categorías; el valor se lee junto a su etiqueta.
 // El acento informa, el semáforo queda reservado para riesgo académico.
 const CANALES_VIZ=[['recomendacion','Recomendado en Inicio','viz-c1'],['busqueda','Buscaron el ramo','viz-c2'],['lista','Vieron el catálogo','viz-c3']];
-const milesViz=n=>new Intl.NumberFormat('es-CL').format(n);
-const pctViz=(n,t)=>t?new Intl.NumberFormat('es-CL',{style:'percent',maximumFractionDigits:0}).format(n/t):'—';
 
 // Solo se usa en Profesor/Admin. Un dato ausente no recibe una barra de cero.
 function barrasDetalleClaseHTML({titulo,filas,unidad='',detalle=''}){

@@ -72,7 +72,7 @@ S.ramos=[imposible];
 const nec=g('notaNecesaria')(imposible);
 chk(`necesita ${nec} (> 7)`,nec>7&&nec<7.05);
 chk('con 7,0 en el examen la final no llega a 4,0',final(conNota(imposible,7))<4);
-const fuentes=['src/app/agenda-prioridad.js','src/app/agenda-datos.js','src/app/estadisticas-piezas.js','src/render-main/estadisticas.js','src/render-agenda/tarjetas.js','src/render-agenda/agenda-dia-mes.js','src/render-agenda/estado-y-orden.js','src/marketplace/alumnos-lista.js','src/marketplace/alumnos-resumen.js','src/marketplace/alumnos-evolucion.js'];
+const fuentes=['src/app/agenda-prioridad.js','src/app/agenda-datos.js','src/app/estadisticas-piezas.js','src/render-main/estadisticas.js','src/render-agenda/tarjetas.js','src/render-agenda/agenda-dia-mes.js','src/render-agenda/estado-y-orden.js','src/profesor/alumnos-lista.js','src/profesor/alumnos-resumen.js','src/profesor/alumnos-evolucion.js'];
 fuentes.forEach(f=>chk(`${f} compara contra el máximo, sin 0,05 de holgura`,!/escalaNotas\(\)\.max\+0\.05|necesita[<>]=?7\.05/.test(fs.readFileSync(raiz+f,'utf8'))));
 
 console.log(`\n${ok} OK, ${fail} FAIL`);

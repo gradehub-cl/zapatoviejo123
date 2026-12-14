@@ -6,7 +6,7 @@ const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appe
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:{style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null}},querySelector:()=>stub,querySelectorAll:()=>[],body:stub},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console};
 ctx.URL=URL; // los links de contacto se arman con URL
 vm.createContext(ctx);
-['data.js','engine.js','app.js','marketplace.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
+['data.js','engine.js','app.js','marketplace.js','profesor.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
 const run=s=>vm.runInContext(s,ctx);
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const base=extra=>({tenant:'uc',ramos_siglas:['MAT1620'],criterios:{promedioMenorA:7,avanceMinimo:0},titulo:'Guía sintética de Cálculo',
@@ -41,7 +41,7 @@ chk('el WhatsApp de un material parte diciendo que es un material',/vi tu materi
 chk('el filtro aparece en el catálogo',/id="catalogo-tipo"[\s\S]*Clase particular[\s\S]*Material de apoyo/.test(run('cabeceraCatalogoClasesHTML()')));
 
 console.log('\n=== En el formulario ===');
-const mk=fs.readFileSync(raiz+'marketplace.js','utf8');
+const mk=(fs.readFileSync(raiz+'marketplace.js','utf8')+'\n'+fs.readFileSync(raiz+'profesor.js','utf8'));
 chk('el selector «Qué publicas» solo aparece para el profesor si el servidor ya guarda el tipo',/!edicion&&\(capasColumnasClase>=4\|\|esMaterialClase\(anuncio\)\)\?`<fieldset class="profesor-tipo"/.test(mk));
 chk('formato, dónde y pack van en un bloque que se esconde con material',/<div class="profesor-solo-clase" id="pr-solo-clase"/.test(mk)&&/soloClase\.hidden=material/.test(mk));
 chk('sin el SQL, un material no se guarda como clase: se avisa',/sin-material/.test(mk));

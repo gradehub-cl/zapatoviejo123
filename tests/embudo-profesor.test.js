@@ -22,7 +22,7 @@ function pagina(search){
   vm.createContext(ctx);
   vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
   vm.runInContext("const ORIGEN_ENTRADA_KEY='gradehub_origen_entrada';var supabaseClient=null;var currentUser=null;",ctx);
-  vm.runInContext(leer('marketplace.js'),ctx);
+  vm.runInContext((leer('marketplace.js')+'\n'+leer('profesor.js')),ctx);
   return {ctx,eventos,localStorage,sessionStorage,urls,run:s=>vm.runInContext(s,ctx)};
 }
 function auth(tipo,origen){

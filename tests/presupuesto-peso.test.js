@@ -21,6 +21,7 @@ const TOPES={
   'app.js':458*KB,
   'app-session.js':51*KB,
   'marketplace.js':213*KB,
+  'profesor.js':100*KB,
   'render-main.js':109*KB,
   'render-agenda.js':25*KB,
   'styles.css':163*KB,

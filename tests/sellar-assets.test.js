@@ -194,7 +194,7 @@ async function check(nombre, fn) {
     assert.equal(correr('abc1234', 'https://x/app.js?v=0123456789'), '?v=abc1234');
     assert.equal(correr(null, 'https://x/app.js?v=abc1234'), '?v=abc1234', 'HTML viejo: el query de app.js');
     assert.equal(correr('__ASSET_VERSION__', 'https://x/app.js?v=__ASSET_VERSION__'), '?v=__ASSET_VERSION__', 'en local queda el marcador');
-    assert.equal((fuente.match(/versionCargaDiferida\(\)/g) || []).length, 3, 'mallas y cursos-uc.js la usan');
+    assert.equal((fuente.match(/versionCargaDiferida\(\)/g) || []).length, 4, 'mallas, cursos-uc.js y profesor.js la usan');
   });
 
   await check('si al instalar llega un archivo de otro deploy, la instalación falla y queda el SW anterior', async () => {

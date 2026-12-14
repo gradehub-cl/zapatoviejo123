@@ -23,7 +23,7 @@ try{
     /var\(--motion-fast\) var\(--ease-out\)/.test(bandaDemo)&&
     /--motion-fast:160ms/.test(demo)&&/--ease-out:cubic-bezier\(\.22,1,\.36,1\)/.test(demo));
   check('la vista previa del profesor usa el mismo contenido que el banner de Inicio',
-    /contenidoRecomendacionClase\(borrador/.test(fs.readFileSync(path.join(raiz,'marketplace.js'),'utf8')));
+    /contenidoRecomendacionClase\(borrador/.test((fs.readFileSync(path.join(raiz,'marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(raiz,'profesor.js'),'utf8'))));
   check('los paneles de formulario no se anuncian como tarjetas accionables',
     !/\.panel:hover\s*\{[^}]*transform:/.test(demo)&&!/\.profesor-form:hover\s*\{[^}]*transform:/.test(css));
   console.log(`Animación del anuncio OK: ${n}`);

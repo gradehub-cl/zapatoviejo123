@@ -20,6 +20,7 @@ xcuserdata/
 # Generados desde src/orden.json; npm ci / npm run build los reconstruye.
 /app.js
 /marketplace.js
+/profesor.js
 /app-session.js
 /render-main.js
 /render-agenda.js

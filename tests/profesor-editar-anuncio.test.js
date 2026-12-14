@@ -6,7 +6,7 @@ const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appe
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:{classList:{contains(){return false}},style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null}},querySelector:()=>stub,querySelectorAll:()=>[],body:stub},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console};
 ctx.URL=URL;
 vm.createContext(ctx);
-['data.js','engine.js','app.js','marketplace.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
+['data.js','engine.js','app.js','marketplace.js','profesor.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
 const run=s=>vm.runInContext(s,ctx);
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
@@ -23,7 +23,7 @@ chk('en la app no aparece Editar (el editor es de la web)',!/data-editar-publica
 delete ctx.enAppNativa;
 
 console.log('\n=== Editor ===');
-const mk=fs.readFileSync(raiz+'marketplace.js','utf8');
+const mk=(fs.readFileSync(raiz+'marketplace.js','utf8')+'\n'+fs.readFileSync(raiz+'profesor.js','utf8'));
 chk('el editor envía con profesor_editar_anuncio',/rpc\(propio\?'profesor_editar_anuncio':'admin_editar_anuncio'/.test(mk));
 chk('el botón dice que va a revisión',/propio\?'Enviar cambios a revisión'/.test(mk));
 chk('el descuento solo aparece si puedo_poner_descuento dice que sí',/rpc\('puedo_poner_descuento'\)/.test(mk)&&/data!==true/.test(mk));
