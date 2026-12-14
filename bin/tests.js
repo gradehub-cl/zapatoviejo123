@@ -43,6 +43,11 @@ if(filtros.length){
 // demás va a fallar por la misma causa y con mensajes peores.
 archivos.sort((a, b) => (b === 'sintaxis.test.js') - (a === 'sintaxis.test.js'));
 
+// Los que abren un navegador real corren solos, al final: con el resto de la
+// suite compitiendo por la CPU, Chrome en CI se atrasa y la prueba se corta
+// («Inspected target navigated or closed», deploy del 14-12-2026).
+const conNavegador=new Set(archivos.filter(f=>/remote-debugging|CHROME_PATH/.test(fs.readFileSync(path.join(dir,f),'utf8'))));
+
 const paralelo=args.includes('--serie')?1:Math.max(1,(os.availableParallelism?os.availableParallelism():os.cpus().length));
 
 // Un test puede fallar de dos formas y NO se ven igual: puede terminar con
@@ -82,10 +87,10 @@ function correr(f){
       siguienteImprimir++;
     }
   };
-  let proximo=0;
+  const pendientes=archivos.map((f,i)=>i).filter(i=>!conNavegador.has(archivos[i]));
   const trabajador=async()=>{
-    while(proximo<archivos.length){
-      const i=proximo++;
+    while(pendientes.length){
+      const i=pendientes.shift();
       resultados[i]=await correr(archivos[i]);
       terminados++;
       if(resumen&&terminados%50===0)console.log('Tests: '+terminados+'/'+archivos.length);
@@ -94,11 +99,18 @@ function correr(f){
   };
   // sintaxis corre sola antes que el resto: si falla, su error es lo primero.
   if(archivos[0]==='sintaxis.test.js'){
+    pendientes.shift();
     resultados[0]=await correr(archivos[0]);
-    terminados=proximo=1;
+    terminados=1;
     vaciar();
   }
   await Promise.all(Array.from({length:Math.min(paralelo,archivos.length)},trabajador));
+  for(const f of conNavegador){
+    const i=archivos.indexOf(f);
+    resultados[i]=await correr(f);
+    terminados++;
+    vaciar();
+  }
   vaciar();
 
   if(resumen){
