@@ -7737,7 +7737,39 @@ button.amigos-cifra:active{opacity:.55;}
 .centro-boton-principal:disabled{opacity:.5;cursor:not-allowed;}
 .centro-lista-avisos{margin-bottom:6px;}
 .centro-nota{font-size:.8125rem;}
-textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min-height:96px;resize:vertical;font:inherit;}
+.centro-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+.centro-chip{min-height:44px;padding:0 14px;border:1px solid var(--border2);border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
+.centro-chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg);}
+.centro-lista>li.centro-stat{align-items:flex-start;}
+.centro-stat-fecha{flex:0 0 76px;padding-top:1px;font-weight:650;font-size:.875rem;}
+.centro-lista-stats+.centro-nota{margin-top:10px;}
+.centro-sigla{margin-left:4px;color:var(--fg2);font-size:.8125rem;font-weight:500;font-variant-numeric:tabular-nums;}
+.centro-accion.centro-accion-borde{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--border2);border-radius:12px;}
+.centro-fila-campos .centro-campo-ancho{grid-column:span 2;}
+.centro-fila-campos.centro-fila-dos{grid-template-columns:repeat(2,minmax(0,1fr));}
+.home-centro-acciones button.home-centro-voy{color:var(--primary);}
+.home-centro-acciones button.home-centro-voy[aria-pressed="true"]{color:var(--fg);}
+.centro-pill.centro-pill-error{background:var(--red-bg);color:var(--red);}
+.centro-lista>li>.centro-fila-boton{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.centro-lista-programa{margin-bottom:14px;}
+.centro-lista>li.centro-encuesta-item{align-items:flex-start;}
+.encuesta-res{display:block;margin-top:8px;color:var(--fg);}
+.encuesta-res-t{display:flex;justify-content:space-between;gap:12px;font-size:.875rem;}
+.centro-miembro-t .encuesta-res-t span{color:var(--fg);font-size:.875rem;}
+.encuesta-res-barra{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--border);overflow:hidden;}
+.encuesta-res-barra>span{display:block;height:100%;background:var(--primary);}
+.encuesta-opciones{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.encuesta-opcion{min-height:44px;padding:10px 14px;border:1px solid var(--border2);border-radius:12px;background:transparent;color:var(--fg);font:inherit;font-size:.9375rem;font-weight:600;text-align:left;cursor:pointer;}
+.encuesta-nota,.encuesta-gracias{margin-top:8px;color:var(--fg2);font-size:.8125rem;}
+.encuesta-resultados{margin-top:4px;}
+.encuesta-resultados>.num:first-child{color:var(--fg2);font-size:.8125rem;}
+.pauta-periodo:has(.pauta-sello-centro){flex-wrap:wrap;}
+.pauta-sello-centro{flex-basis:100%;margin-top:2px;color:var(--fg2);font-weight:600;}
+.centro-lista-stats .num{font-variant-numeric:tabular-nums;}
+.centro-barra{display:flex;height:6px;margin-top:8px;border-radius:3px;background:var(--border);overflow:hidden;}
+.centro-barra-bajo{background:var(--red);}
+.centro-barra-borde{background:var(--yellow);}
+textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min-height:96px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);resize:vertical;font:inherit;font-size:1rem;}
 .centro-campo select.modal-input{display:block;width:100%;margin-top:6px;min-height:44px;}
 .centro-fila-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .home-centro{display:flex;flex-direction:column;gap:10px;margin:12px 20px 0;}

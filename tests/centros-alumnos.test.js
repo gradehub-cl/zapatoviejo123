@@ -24,7 +24,7 @@ chk('el login ofrece «Soy centro de alumnos»', /id="auth-centro" (data-accion=
 
 console.log('\n=== SQL ===');
 const tablas=[...sql.matchAll(/create table if not exists public\.(\w+)/g)].map(m=>m[1]);
-chk('cinco tablas', tablas.length===5);
+chk('diez tablas', tablas.length===10);
 chk('todas con RLS y sin grants directos', tablas.every(t=>sql.includes(`alter table public.${t} enable row level security;`)&&sql.includes(`revoke all on public.${t} from public, anon, authenticated;`)));
 chk('toda columna de usuario apunta a auth.users', !/uuid (not null )?references auth\.users\(id\)(?! on delete (cascade|set null))/.test(sql));
 chk('miembros se borran con la cuenta', /user_id     uuid not null references auth\.users\(id\) on delete cascade/.test(sql));
@@ -41,6 +41,34 @@ chk('el alcance no guarda quién vio', !/create table[^;]*centro_aviso_(vistas|r
 chk('silenciar y cerrar viven en claves propias', /CLAVE_CENTROS_SILENCIADOS='gradehub_centros_silenciados'/.test(src));
 chk('revisar centros desde la app exige admin con segundo factor', ['admin_centros','admin_revisar_centro','admin_retirar_aviso_centro'].every(f=>new RegExp(`function public\\.${f}\\([\\s\\S]{0,500}perform admin\\.exigir_administrador\\(\\)`).test(sql)));
 chk('Inicio pinta los avisos del centro', /renderAvisosCentroInicio\(\)/.test(leer('render-main.js')) && /id="home-centro"/.test(html));
+
+console.log('\n=== Choques y ramos críticos (fase 3) ===');
+chk('la base de la carrera no se puede pedir desde el navegador', /revoke all on function public\.centro_base\(uuid, text\) from public, anon, authenticated;/.test(sql) && !/grant execute on function public\.centro_base/.test(sql));
+chk('bajo 30 cuentas no se muestra nada', ['centro_choques','centro_ramos_criticos'].every(f=>new RegExp(`function public\\.${f}\\([\\s\\S]{0,900}if v_base < 30 then`).test(sql)));
+chk('cada choque junta al menos 5 personas', /having count\(\*\) >= 5\s*\),\s*pares/.test(sql) && (sql.match(/having count\(\*\) >= 5/g)||[]).length>=3);
+chk('cada ramo crítico junta al menos 30', /from notas group by sigla having count\(\*\) >= 30/.test(sql));
+chk('porcentajes de a 5 y personas a la decena', /\* 5\)::integer as bajo/.test(sql) && /'personas', \(a\.personas \/ 10\) \* 10/.test(sql));
+chk('las cuentas de profesor no cuentan', /coalesce\(u\.data->>'tipoCuenta', ''\) <> 'profesor'/.test(sql));
+chk('se recalcula a lo más cada 6 horas', (sql.match(/calculado_at > now\(\) - interval '6 hours'/g)||[]).length===2);
+chk('solo miembros de un centro aprobado y carreras propias', /function public\.centro_validar[\s\S]{0,500}estado <> 'aprobado'[\s\S]{0,200}centro_rol\(p_centro\) is null[\s\S]{0,200}any \(c\.carreras\)/.test(sql));
+chk('la pantalla dice cuántos, nunca quiénes', /Ves cuántos, nunca quiénes/.test(src));
+
+console.log('\n=== Ayudantías y QR de bienvenida (fase 4) ===');
+chk('las ayudantías llegan por universidad y el celular decide por sus ramos', /function public\.ayudantias_centros\(p_tenant text\)/.test(sql) && /function ayudantiasCentroParaMi\(lista\)[\s\S]{0,900}mias\.has\(/.test(src));
+chk('«Me apunto» no guarda quién', !/create table[^;]*ayudantia_(inscritos|asistentes)/.test(sql) && /set interesados = greatest\(0, interesados \+/.test(sql));
+chk('techo de 7 ayudantías por semana y fechas de los próximos 45 días', /recientes >= 7/.test(sql) && /interval '45 days'/.test(sql));
+chk('el QR no se resuelve sin sesión', /grant execute on function public\.centro_bienvenida\(text\) to authenticated;/.test(sql));
+chk('solo cuentas nuevas suman a la bienvenida', /created_at > now\(\) - interval '2 days'/.test(sql));
+chk('el QR solo propone universidad y carrera si la persona no eligió', /function aplicarBienvenidaCentro\(\)[\s\S]{0,700}obStep>2\|\|selectedTenant\)return;/.test(src) && !/function aplicarBienvenidaCentro\(\)[\s\S]{0,1400}S\.(tenant|carrera)=/.test(src));
+chk('el código de bienvenida vive en su propia clave', /CLAVE_BIENVENIDA_CENTRO='gradehub_bienvenida_centro'/.test(src));
+
+console.log('\n=== Verificado por el CA y encuestas (fase 5) ===');
+chk('el voto no se guarda junto a quién votó', /create table if not exists public\.centro_encuesta_votos \(\s*encuesta_id[^,]*,\s*user_id[^,]*,\s*primary key \(encuesta_id, user_id\)\s*\);/.test(sql));
+chk('resultados solo desde 10 votos', (sql.match(/total >= 10/g)||[]).length>=2);
+chk('a los estudiantes no les llegan resultados con la encuesta', /function public\.encuestas_centros\(p_tenant text\)[\s\S]{0,200}pregunta text, opciones text\[\], hasta timestamptz\)/.test(sql));
+chk('el sello solo va sobre el programa intacto', /const sello=def&&!pautaEditada\(r\)&&typeof selloCentroDeRamo==='function'/.test(leer('render-main.js')));
+chk('un error en el programa le llega a Administración con segundo factor', /function public\.admin_programas_con_error\(\)[\s\S]{0,300}perform admin\.exigir_administrador\(\)/.test(sql));
+chk('el sello no toca ponderaciones', !/function (enviarVerificacionCentro|abrirVerificacionCentro)[\s\S]{0,1600}(r|ramo)\.categorias\s*=/.test(src));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 if(fail)process.exit(1);

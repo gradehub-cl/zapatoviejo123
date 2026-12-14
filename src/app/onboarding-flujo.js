@@ -31,6 +31,8 @@ function obIniciar(){
   if(typeof initCarreraGrid==='function')initCarreraGrid();
   elegirTipoCuenta(typeof consumirEntradaProfesor==='function'&&consumirEntradaProfesor()?'profesor':'estudiante');
   montarRuletasOnboarding();renderTenantPick();obRender();checkOb();
+  // QR de bienvenida de un centro: deja la universidad elegida si nadie eligió.
+  if(typeof aplicarBienvenidaCentro==='function')aplicarBienvenidaCentro().catch(()=>{});
 }
 
 function obRender(){
@@ -147,6 +149,7 @@ function completeOnboarding({conFoto=false}={}){
   // Con la foto, los ramos salen del horario y no de lo marcado en el paso 5:
   // ahí venían premarcados los sugeridos de la malla, que son una suposición.
   const ramosOb=conFoto?[]:obRamos;
+  if(typeof contarBienvenidaCentro==='function')contarBienvenidaCentro();
   S.userName=name;S.careerSemestre=selectedSem;S.generacion=obGeneracion;S.verano=obVerano?{hasta:finDeVerano()}:null;S.carrera=selectedCarrera;S.carreraNombre=selectedCarreraNombre;S.tenant=selectedTenant;
   // Pautas por sección (#1004): un ramo no coordinado entra con la sección
   // elegida en el paso de ramos y, si esa sección tiene programa, con sus
