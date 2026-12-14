@@ -149,11 +149,13 @@ function semestreSiguienteCierre(estado,enTav){
   return n+1<=total?n+1:null;
 }
 // Qué ofrece la hoja, en orden: una sola acción principal. Función pura.
-function opcionesSiguientePaso({conProximo,conMalla,verano=null}){
+function opcionesSiguientePaso({conProximo,conMalla,verano=null,conOpiniones=false}){
   const lista=[];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre','Revisa requisitos y horarios sin topes']);
   if(conMalla)lista.push(['malla','Agregar ramos de tu malla','Los obligatorios de tu semestre']);
   if(!conProximo)lista.push(['agregar','Agregar ramos','Busca cualquier ramo de tu universidad']);
+  // Antes de elegir, qué opinan de los ramos y profes (Lucas, 2026-12-14).
+  if(conOpiniones)lista.push(['opiniones','Buscar ramos y profes','Mira qué opinan quienes ya los tomaron']);
   // Entre diciembre y febrero, lo que viene puede ser la TAV o el verano:
   // ramos sueltos que se archivan aparte, sin subir de semestre. Va al final:
   // la acción principal sigue siendo el semestre siguiente.
@@ -173,7 +175,8 @@ function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false}={}){
   const conProximo=typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible();
   const conMalla=!tav&&mallaTieneSemestre(S,siguiente||Number(S.careerSemestre));
   const verano=!tav&&!eraVerano&&temporadaVerano()?nombreVerano():null;
-  const opciones=opcionesSiguientePaso({conProximo,conMalla,verano});
+  const conOpiniones=typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();
+  const opciones=opcionesSiguientePaso({conProximo,conMalla,verano,conOpiniones});
   const pendientes=copias.filter(r=>r.cierreIncompleto).length;
   caja.innerHTML=`<div class="modal-title">Archivaste ${esc(label)}</div>
     ${pendientes?`<p>${pendientes===1?'Un ramo quedó':`${pendientes} ramos quedaron`} sin nota final. Cuando la tengas, agrégala en tus semestres pasados.</p>`:''}
@@ -201,6 +204,7 @@ function elegirSiguientePaso(clave,{siguiente,subir,copias,label}){
     malla:()=>openMallaModal(),
     agregar:()=>openAddRamoModal(),
     verano:()=>empezarVerano(),
+    opiniones:()=>abrirBuscarOpiniones({desde:'cierre'}),
     no:()=>ofrecerCalificarTrasCierre(copias,label),
   };
   if(acciones[clave])acciones[clave]();

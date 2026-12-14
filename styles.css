@@ -2550,6 +2550,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-req-detalle{margin:4px 0 0 16px;font-size:0.75rem;line-height:1.4;color:var(--fg2);}
 .px-enlace{min-height:44px;margin-left:16px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:0.8125rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .px-req .px-enlace{margin-left:4px;min-height:auto;padding:12px 0;}
+.px-ramo .px-opiniones{display:block;margin:0;}
+.modal-desc+.px-opiniones{display:block;margin:0 0 4px;text-align:left;}
+/* Buscar ramos y profes (2026-12-14): filas de dos líneas con chevron, como una lista de iOS. */
+.bo-resultados .px-resultado.bo-fila{min-height:52px;padding:8px 10px 8px 12px;}
+.bo-texto{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;}
+.bo-nombre{color:var(--fg);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bo-detalle{color:var(--fg2);font-size:0.8125rem;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bo-chevron{flex:none;width:18px;height:18px;color:var(--fg3);}
+.bo-vacio{margin:4px 0 0;font-size:0.875rem;color:var(--fg2);}
+#bo-estado.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .px-catalogo{margin:4px 0 0 16px;font-size:0.75rem;color:var(--fg2);}
 .px-catalogo summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--fg2);}
 .px-catalogo p{margin:0 0 6px;line-height:1.5;overflow-wrap:anywhere;}
