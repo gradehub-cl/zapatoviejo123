@@ -2,7 +2,7 @@
 // +56 9 1234 5678, @usuario— y la página de Clases no le dice "publicado" a una
 // campaña que ya terminó.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8');
+const src=(fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','profesor.js'),'utf8'));
 const ctx={console,Intl,URL,S:{tenant:'uc'},currentUser:{id:'u1'},supabaseClient:null,
   document:{getElementById(){return null;}},esc:s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
 vm.createContext(ctx);vm.runInContext(src,ctx);
@@ -47,7 +47,7 @@ chk('pero no se envía a revisión',!lista('+56 9 9123 45678').ok&&/9 dígitos/.
 chk('sin el +56 tampoco se envía',!lista('9 1234 5678').ok);
 chk('bien escrito sí se envía',lista('+56 9 1234 5678').ok);
 chk('Instagram no pasa por esta revisión',run("contactoListoParaPublicar({contacto_tipo:'instagram',contacto_valor:'@profe'})").ok);
-chk('enviar a revisión la usa',/const listo=contactoListoParaPublicar\(valido\.datos\);\s*if\(!listo\.ok\)return listo;/.test(require('fs').readFileSync(require('path').join(__dirname,'..','marketplace.js'),'utf8')));
+chk('enviar a revisión la usa',/const listo=contactoListoParaPublicar\(valido\.datos\);\s*if\(!listo\.ok\)return listo;/.test((require('fs').readFileSync(require('path').join(__dirname,'..','marketplace.js'),'utf8')+'\n'+require('fs').readFileSync(require('path').join(__dirname,'..','profesor.js'),'utf8'))));
 chk('un número completo sí pasa',valida('whatsapp','+56 9 1234 5678').ok);
 chk('en una clase pagada Instagram no se acepta',!valida('instagram','@profe.calculo').ok&&/WhatsApp/.test(valida('instagram','@profe.calculo').error));
 chk('ni un link de inscripción',!valida('enlace','https://forms.gle/abc').ok);

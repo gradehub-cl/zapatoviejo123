@@ -27,7 +27,7 @@ const leer=f=>fs.readFileSync(__dirname+'/../'+f,'utf8'),id=n=>'00000000-0000-00
   const resumen=(await q('select resumen_eventos_anuncio($1) r',[id(10)]))[0].r;
   assert.deepEqual([resumen.impresion,resumen.clic,resumen.contacto],[3,3,3],'1 persona UTC anterior + 2 eventos; la fila chilena no se suma doble');
   const nuevo=(await q("insert into anuncio_alcance(anuncio_id,user_id,publicacion) values($1,$2,'2026-10-01') returning dia::text,dia_zona",[id(10),id(5)]))[0];
-  const ctx={Intl,console};vm.createContext(ctx);vm.runInContext(leer('marketplace.js'),ctx);
+  const ctx={Intl,console};vm.createContext(ctx);vm.runInContext((leer('marketplace.js')+'\n'+leer('profesor.js')),ctx);
   const run=s=>vm.runInContext(s,ctx);
   assert.equal(nuevo.dia,run('diaMetricasChile()'));assert.equal(nuevo.dia_zona,'America/Santiago');
   // Abril: la hora repetida sigue siendo el mismo día chileno. Septiembre: salta 00:00.

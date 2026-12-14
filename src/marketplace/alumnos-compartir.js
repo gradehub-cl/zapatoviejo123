@@ -391,7 +391,7 @@ async function pintarCompartidosProfesor(){
       <button type="button" class="settings-danger-btn" data-dejar="${esc(p.id)}" data-nombre="${esc(p.nombre_publico)}">Dejar de compartir</button>
     </div>`;
   }).join('');
-  caja.querySelectorAll('[data-ver-preparacion]').forEach(b=>b.addEventListener('click',()=>verPreparacionCompartida(b.dataset.verPreparacion)));
+  caja.querySelectorAll('[data-ver-preparacion]').forEach(b=>b.addEventListener('click',()=>conPanelProfesor(()=>verPreparacionCompartida(b.dataset.verPreparacion))));
   // Destructivo: se confirma en el diálogo de la app (HIG), con Cancelar a mano.
   caja.querySelectorAll('[data-dejar]').forEach(b=>b.addEventListener('click',()=>{
     showConfirm(`Dejar de compartir con ${b.dataset.nombre}`,

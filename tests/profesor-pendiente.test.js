@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8');
+const src=(fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','profesor.js'),'utf8'));
 const ctx={console,Intl,Date,document:{getElementById(){return null;}},
   esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
 vm.createContext(ctx);

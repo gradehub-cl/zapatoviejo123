@@ -20,7 +20,7 @@ function contexto({search='',sesion=false}={}){
   vm.createContext(ctx);
   vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
   vm.runInContext(`var supabaseClient=${sesion?'{rpc:async()=>({data:[],error:null})}':'null'};var currentUser=${sesion?'{id:"u"}':'null'};`,ctx);
-  vm.runInContext(leer('marketplace.js'),ctx);
+  vm.runInContext((leer('marketplace.js')+'\n'+leer('profesor.js')),ctx);
   vm.runInContext(leer('render-main.js'),ctx);
   return {run:c=>vm.runInContext(c,ctx),almacen,historial};
 }
@@ -510,7 +510,7 @@ function contexto({search='',sesion=false}={}){
   const filaSec=csvSec.find(f=>f[0]==='Ana'&&f[4]==='Interrogación 1'),filaSin=csvSec.find(f=>f[0]==='Beto');
   chk('el Excel suma la sección y sus promedios al final',filaSec[14]==='3'&&filaSec[15]==='3,5'&&filaSec[17]==='5,2'&&filaSec[7]==='4,0');
   chk('y dice "no declarada" cuando falta',filaSin[14]==='no declarada'&&filaSin[15]===''&&filaSin[17]==='');
-  const mkSec=leer('marketplace.js');
+  const mkSec=(leer('marketplace.js')+'\n'+leer('profesor.js'));
   chk('por sección consulta con p_seccion y Ramos usa la misma referencia que la ficha',
     /p_seccion:Number\(seccion\)/.test(mkSec)&&/resumenRamosVistaPanel\(alumnos,compFicha,\{seccion,soloPruebas\}\)/.test(mkSec)
     &&/exportarAlumnosPanel\(paraExportar,compGeneral,compSeccion,formato,!!ejemplo\)/.test(mkSec));
@@ -541,7 +541,7 @@ function contexto({search='',sesion=false}={}){
     /\.panel-alumnos-alumno\[open\]>summary::after,\.panel-alumnos-alumno details\[open\]>summary::after\{transform:rotate\(90deg\)/.test(css)
     &&!/\.panel-alumnos-alumno\[open\] summary::after/.test(css));
   chk('la hoja del alumno pide los ramos en que toma clases con ese profesor',
-    /Elige los ramos en que tomas clases con \$\{esc\(profe\.nombre_publico\)\}/.test(leer('marketplace.js')));
+    /Elige los ramos en que tomas clases con \$\{esc\(profe\.nombre_publico\)\}/.test((leer('marketplace.js')+'\n'+leer('profesor.js'))));
 
   console.log('\n=== Antes y ahora: la pantalla (#697) ===');
   const gh=a.run('antesAhoraGrupoHTML(metricasGrupoPanel([__antesAhora,__poco],__cursoAA))');
@@ -1010,7 +1010,7 @@ function contexto({search='',sesion=false}={}){
     :nombre==='codigo_alumnos_profesor'?Promise.resolve({data:'AB3CDEFG',error:null}):nombre==='mis_alumnos'?Promise.resolve({data:${realEj},error:null}):Promise.resolve({data:[],error:null});`);
   await ej.run('renderAlumnosProfesor(__raizEj)');
   chk('sin el SQL aplicado, el panel sigue siendo el real',!/panel-alumnos-ejemplo/.test(ej.run('__raizEj.innerHTML')));
-  const mkEj=leer('marketplace.js');
+  const mkEj=(leer('marketplace.js')+'\n'+leer('profesor.js'));
   chk('el administrador lo activa por profesor aprobado, desde su ficha',
     /data-admin-ejemplo="\$\{esc\(p\.user_id\)\}"/.test(mkEj)&&/llamar\('admin_fijar_alumnos_ejemplo',\{p_user_id:id,p_activo:!activo\}/.test(mkEj));
 
@@ -1044,7 +1044,7 @@ function contexto({search='',sesion=false}={}){
   chk('Administración también es un grupo, con sus cuatro secciones (2026-10-23)',
     ['admin:profesores','admin:anuncios','admin:estadisticas','admin:usuarios'].every(v=>idx.includes(`data-nav-vista="${v}"`))
     &&/id="nav-admin" data-accion="irAVistaNav" data-args='\["admin","anuncios"\]'/.test(idx)
-    &&/vistasPanelNav\.admin=/.test(leer('marketplace.js'))&&/\.admin-hig \.admin-hig-areas\{display:none;\}/.test(cssN));
+    &&/vistasPanelNav\.admin=/.test((leer('marketplace.js')+'\n'+leer('profesor.js')))&&/\.admin-hig \.admin-hig-areas\{display:none;\}/.test(cssN));
   chk('abajo (celular) las secciones no se despliegan; en el riel sí',
     /\n\.nav-sub\{display:none;\}/.test(cssN)&&/\.nav-sub:not\(\[hidden\]\)\{display:flex;/.test(cssN));
   chk('una sección de la pestaña abierta cambia la vista sin recargar',
@@ -1147,7 +1147,7 @@ function contexto({search='',sesion=false}={}){
   a.run(`__opciones[1].handlers.click()`);
   chk('elegir resumen cierra la hoja antes de confirmar',a.run('__opcionElegida')==='resumen'&&a.run('__hojaAbierta')===false);
   a.run(`document.getElementById=__getElementOriginal`);
-  const mk=leer('marketplace.js');
+  const mk=(leer('marketplace.js')+'\n'+leer('profesor.js'));
   chk('exportar pide confirmar con el recordatorio de los términos',
     /showConfirm\(ejemplo\?'Exportar ejemplo':'Exportar notas'/.test(mk)&&
     /no lo publiques ni se lo pases a nadie/.test(mk));
@@ -1178,7 +1178,7 @@ function contexto({search='',sesion=false}={}){
     salida.run('__tracksExport.length')===2);
 
   console.log('\n=== El panel en su propia pestaña (#697) ===');
-  const appSrc=leer('app.js'),htmlSrc=leer('index.html'),mkSrc=leer('marketplace.js');
+  const appSrc=leer('app.js'),htmlSrc=leer('index.html'),mkSrc=(leer('marketplace.js')+'\n'+leer('profesor.js'));
   chk('un profesor aprobado tiene Clases y Alumnos',/conProfesor\?\['profesor'\]:\[\]\),\.\.\.\(conAlumnos\?\['alumnos'\]/.test(appSrc)&&/conAlumnos=conProfesor&&!/.test(appSrc)&&/tab==='alumnos'[^\n]*renderAlumnosTab\(\)/.test(appSrc));
   chk('la pestaña y su botón existen, ocultos hasta que corresponda',/id="screen-alumnos" class="screen" hidden/.test(htmlSrc)&&/id="nav-alumnos"[^>]*aria-label="Alumnos" hidden/.test(htmlSrc));
   chk('Clases ya no lleva la sección de alumnos',!/Ver mis alumnos/.test(mkSrc)&&!/clase-alumnos/.test(mkSrc));

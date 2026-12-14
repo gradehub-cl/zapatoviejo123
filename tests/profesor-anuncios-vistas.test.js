@@ -43,7 +43,7 @@ function raiz(items){
       ?[{dias:14,tope_clp:15000,vistas:8,aperturas:2,contactos:1,dias_cobrados:2}]:[]};},
     from:t=>{assert.equal(t,'tutor_anuncio_ediciones');return {select:async()=>({data:[{anuncio_id:'activo',estado:'pendiente',datos:{titulo:'Título privado propuesto'}}]})}}},
     medir:()=>{medidas++}});
-  vm.runInContext(leer('marketplace.js'),ctx);
+  vm.runInContext((leer('marketplace.js')+'\n'+leer('profesor.js')),ctx);
   const run=s=>vm.runInContext(s,ctx);
   run('registrarInteraccionMedida=medir;registrarMetricaAnuncio=medir;registrarAlcanceAnuncio=medir;observarImpresionesClases=medir;observarRecomendacionClase=medir');
   const render=r=>{ctx.panel=r;return run("renderPanelProfesor(panel,anuncios,{cabecera:()=>'',salida:()=>''})")};

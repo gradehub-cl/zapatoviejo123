@@ -148,3 +148,12 @@ async function perfilProfesorActual(){
     return {ok:true,perfil:data||null};
   }catch(e){console.warn('No se pudo leer la ficha de profesor:',e);return {ok:false,error:'El espacio de profesor todavía no está disponible. Tus notas no se han tocado.'};}
 }
+
+// Formatos compartidos por el panel de profes (profesor.js, se carga después),
+// el admin y lo que ve el estudiante: viven acá para estar desde el arranque.
+const milesViz=n=>new Intl.NumberFormat('es-CL').format(n);
+const pctViz=(n,t)=>t?new Intl.NumberFormat('es-CL',{style:'percent',maximumFractionDigits:0}).format(n/t):'—';
+function protegerTextoCsv(texto){
+  // Las planillas pueden ignorar espacios iniciales o reconocer signos de ancho completo.
+  return texto.replace(/^[^\S\t\r\n]*[\t\r\n=+\-@＝＋－＠]/u,inicio=>"'"+inicio);
+}
