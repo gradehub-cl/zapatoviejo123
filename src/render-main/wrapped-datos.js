@@ -49,7 +49,10 @@ function ramosWrapped(){
   // campaña ya está archivado desde noviembre, el resumen es ese. Un archivo
   // anterior (por error, en plena mitad de semestre) no le gana a los actuales.
   if(archivado&&(S.ramos||[]).length&&archivadoEnCierreWrapped(h))return archivado;
-  if((S.ramos||[]).length)return {ramos:S.ramos,actual:true,label:WRAPPED_PERIODO};
+  // Ramos de otro semestre (un novato que cargó 2027-1 en enero) no son el
+  // cierre de esta campaña.
+  const deCampana=typeof periodoDeRamosActuales!=='function'||periodoDeRamosActuales()===codigoPeriodo(WRAPPED_PERIODO);
+  if((S.ramos||[]).length&&deCampana)return {ramos:S.ramos,actual:true,label:WRAPPED_PERIODO};
   return archivado;
 }
 const WRAPPED_ARCHIVO_DESDE=Date.UTC(2026,10,1,3); // 1-nov-2026, 00:00 en Chile

@@ -93,7 +93,10 @@ let _servidorSinSeccion=false;
 function periodoReporte(r){
   // El período del ramo no es la antigüedad del programa que le dio su pauta.
   // En verano los ramos son de «2027-v», no del semestre que ya se cerró.
-  return r&&/^\d{4}-[12v]$/.test(r.periodo||'')?r.periodo:periodoActual();
+  if(r&&/^\d{4}-[12v]$/.test(r.periodo||''))return r.periodo;
+  // Un ramo de 2026-2 que se completa en marzo sigue votando en 2026-2: no
+  // puede sumarse al consenso del semestre nuevo (historial-periodos.js).
+  return (!r||(S.ramos||[]).includes(r))&&periodoDeRamosActuales()||periodoActual();
 }
 async function rpcReporteCatalogo(r,args,{origen='explicito'}={}){
   const seccion=seccionReporte(r);

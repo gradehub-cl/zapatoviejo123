@@ -20,6 +20,8 @@ try{const k='__fen_test__';localStorage.setItem(k,'1');localStorage.removeItem(k
 catch(e){_storageOK=false;}
 
 function save(){
+  // De qué semestre son los ramos actuales (historial-periodos.js).
+  sellarPeriodoRamos(S);
   // Se sella acá y no solo al cargar: un ramo agregado en esta sesión, o uno
   // cuya sigla recién se pudo resolver porque el catálogo terminó de bajarse al
   // buscar, quedan con el dato guardado en el momento en que se supo, sin

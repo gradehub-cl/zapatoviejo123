@@ -31,7 +31,7 @@ function serieEvolucionSemestres(validos,promedio,periodo){
   // Los semestres ingresados a mano pueden haberse agregado fuera de orden.
   const orden=x=>x.fecha?x.fecha.anio*10+(x.fecha.periodo==='v'?0:Number(x.fecha.periodo)):-Infinity;
   completa.sort((a,b)=>orden(a)-orden(b));
-  if(promedio!==null)completa.push({label:semester(),v:promedio,actual:true});
+  if(promedio!==null)completa.push({label:(typeof etiquetaPeriodoRamos==='function'?etiquetaPeriodoRamos():semester()),v:promedio,actual:true});
   return periodo==='anterior'?completa.slice(-2):periodo==='5'?completa.slice(-5):completa;
 }
 
