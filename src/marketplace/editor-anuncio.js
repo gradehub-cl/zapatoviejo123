@@ -134,12 +134,11 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
     supabaseClient.rpc('puedo_poner_descuento').then(({data,error})=>{
       const caja=form.querySelector('#pr-descuento');
       if(error||data!==true||!caja||!form.isConnected)return;
-      const pct=anuncio.descuento_gradehub_pct,codigo=codigoDescuentoClase(anuncio);
-      caja.innerHTML=`<label class="modal-label" for="pr-descuento-pct">Descuento por venir de GradeHub · % · opcional</label><input id="pr-descuento-pct" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="Ej. 10" aria-describedby="pr-descuento-ayuda" value="${pct==null?'':esc(pct)}">
-        <p class="profesor-info" id="pr-descuento-ayuda">Quienes lleguen desde GradeHub ven el precio rebajado. Déjalo vacío para no ofrecer descuento.</p>
-        <label class="modal-label" for="pr-descuento-codigo">Código de descuento · opcional</label><input id="pr-descuento-codigo" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej. GRADEHUB" aria-describedby="pr-descuento-codigo-ayuda" value="${esc(codigo||'')}">
-        <p class="profesor-info" id="pr-descuento-codigo-ayuda">El estudiante te lo dice al contactarte. De 3 a 20 letras o números.</p>`;
-      caja.hidden=false;descuentoListo=true;actualizarVista();
+      // Desde el 2026-12-14 los descuentos (primera clase y alumno que vuelve)
+      // se cambian en el anuncio, en «Descuentos», y se aplican al tiro: no
+      // pasan por revisión. Acá queda solo dónde encontrarlos.
+      caja.innerHTML='<p class="profesor-info">Tus descuentos para alumnos de GradeHub se cambian desde el anuncio, en «Descuentos». No pasan por revisión.</p>';
+      caja.hidden=false;
     }).catch(()=>{});
   }
   // Vista previa en vivo: el mismo contenido que verá el estudiante en Inicio,

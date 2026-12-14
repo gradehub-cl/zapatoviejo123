@@ -257,7 +257,10 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
       if(pendientes&&!pendientes.children.length)pendientes.innerHTML='<li>Nada pendiente de tu parte.</li>';
     }catch(e){}finally{abriendoEdicion.delete(id);}
   };
-  raiz.querySelectorAll('[data-profesor-anuncio]').forEach(f=>f.addEventListener('toggle',()=>{if(f.open)mostrarEdicion(f.dataset.profesorAnuncio);}));
+  // Los descuentos se piden al abrir el anuncio, no por cada fila de la lista.
+  raiz.querySelectorAll('[data-profesor-anuncio]').forEach(f=>f.addEventListener('toggle',()=>{if(!f.open)return;
+    if(typeof pintarDescuentosProfesor==='function'&&typeof f.querySelector==='function')pintarDescuentosProfesor(f.querySelector('[data-descuentos-anuncio]'));
+    return mostrarEdicion(f.dataset.profesorAnuncio);}));
   const verAnuncio=id=>{
     activarVistaClases('anuncios');
     mostrarFilaAnuncio(id);
