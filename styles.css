@@ -7749,6 +7749,22 @@ button.amigos-cifra:active{opacity:.55;}
 .centro-fila-campos.centro-fila-dos{grid-template-columns:repeat(2,minmax(0,1fr));}
 .home-centro-acciones button.home-centro-voy{color:var(--primary);}
 .home-centro-acciones button.home-centro-voy[aria-pressed="true"]{color:var(--fg);}
+.centro-pill.centro-pill-error{background:var(--red-bg);color:var(--red);}
+.centro-lista>li>.centro-fila-boton{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.centro-lista-programa{margin-bottom:14px;}
+.centro-lista>li.centro-encuesta-item{align-items:flex-start;}
+.encuesta-res{display:block;margin-top:8px;color:var(--fg);}
+.encuesta-res-t{display:flex;justify-content:space-between;gap:12px;font-size:.875rem;}
+.centro-miembro-t .encuesta-res-t span{color:var(--fg);font-size:.875rem;}
+.encuesta-res-barra{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--border);overflow:hidden;}
+.encuesta-res-barra>span{display:block;height:100%;background:var(--primary);}
+.encuesta-opciones{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.encuesta-opcion{min-height:44px;padding:10px 14px;border:1px solid var(--border2);border-radius:12px;background:transparent;color:var(--fg);font:inherit;font-size:.9375rem;font-weight:600;text-align:left;cursor:pointer;}
+.encuesta-nota,.encuesta-gracias{margin-top:8px;color:var(--fg2);font-size:.8125rem;}
+.encuesta-resultados{margin-top:4px;}
+.encuesta-resultados>.num:first-child{color:var(--fg2);font-size:.8125rem;}
+.pauta-periodo:has(.pauta-sello-centro){flex-wrap:wrap;}
+.pauta-sello-centro{flex-basis:100%;margin-top:2px;color:var(--fg2);font-weight:600;}
 .centro-lista-stats .num{font-variant-numeric:tabular-nums;}
 .centro-barra{display:flex;height:6px;margin-top:8px;border-radius:3px;background:var(--border);overflow:hidden;}
 .centro-barra-bajo{background:var(--red);}

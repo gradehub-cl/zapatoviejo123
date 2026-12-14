@@ -772,4 +772,199 @@ end; $$;
 revoke all on function public.centro_bienvenida_contar(text) from public, anon;
 grant execute on function public.centro_bienvenida_contar(text) to authenticated;
 
+-- ── Fase 5: verificado por el CA y encuestas ──
+
+-- Verificado por el CA: la directiva revisa el programa que GradeHub tiene de
+-- un ramo de su carrera. «Coincide» pone un sello en la ficha de ese ramo;
+-- «tiene un error» le llega a Administración con la nota. El programa sigue
+-- mandando: el sello no cambia ninguna ponderación.
+create table if not exists public.centro_verificaciones (
+  centro_id   uuid not null references public.centros(id) on delete cascade,
+  ramo_key    text not null check (char_length(ramo_key) between 2 and 120),
+  ramo        text not null check (char_length(ramo) between 2 and 120),
+  sigla       text check (sigla is null or sigla ~ '^[A-Z0-9-]{2,16}$'),
+  estado      text not null check (estado in ('coincide', 'difiere')),
+  nota        text check (nota is null or char_length(nota) <= 500),
+  autor_id    uuid references auth.users(id) on delete set null,
+  revisado_at timestamptz not null default now(),
+  primary key (centro_id, ramo_key)
+);
+alter table public.centro_verificaciones enable row level security;
+revoke all on public.centro_verificaciones from public, anon, authenticated;
+
+create or replace function public.centro_verificar_programa(p_centro uuid, p_ramo_key text, p_ramo text,
+  p_sigla text, p_estado text, p_nota text)
+returns void language plpgsql security definer set search_path = public as $$
+declare c public.centros%rowtype;
+begin
+  select * into c from public.centros where id = p_centro;
+  if c.id is null or c.estado <> 'aprobado' then raise exception 'el centro no está aprobado'; end if;
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  if p_estado not in ('coincide', 'difiere') then raise exception 'estado inválido'; end if;
+  if p_estado = 'difiere' and char_length(trim(coalesce(p_nota, ''))) < 5 then raise exception 'cuenta qué no coincide'; end if;
+  insert into public.centro_verificaciones (centro_id, ramo_key, ramo, sigla, estado, nota, autor_id, revisado_at)
+  values (p_centro, trim(p_ramo_key), trim(p_ramo), nullif(upper(trim(coalesce(p_sigla, ''))), ''), p_estado,
+          nullif(trim(coalesce(p_nota, '')), ''), auth.uid(), now())
+  on conflict (centro_id, ramo_key) do update
+    set ramo = excluded.ramo, sigla = excluded.sigla, estado = excluded.estado, nota = excluded.nota,
+        autor_id = excluded.autor_id, revisado_at = now();
+end; $$;
+revoke all on function public.centro_verificar_programa(uuid, text, text, text, text, text) from public, anon;
+grant execute on function public.centro_verificar_programa(uuid, text, text, text, text, text) to authenticated;
+
+create or replace function public.centro_mis_verificaciones(p_centro uuid)
+returns table (ramo_key text, ramo text, sigla text, estado text, nota text, revisado_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  return query select v.ramo_key, v.ramo, v.sigla, v.estado, v.nota, v.revisado_at
+    from public.centro_verificaciones v where v.centro_id = p_centro order by v.revisado_at desc limit 200;
+end; $$;
+revoke all on function public.centro_mis_verificaciones(uuid) from public, anon;
+grant execute on function public.centro_mis_verificaciones(uuid) to authenticated;
+
+-- Lo que ve un estudiante: los sellos vigentes (180 días) de su universidad.
+create or replace function public.verificaciones_centros(p_tenant text)
+returns table (ramo_key text, centro text, revisado_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select distinct on (v.ramo_key) v.ramo_key, c.nombre, v.revisado_at
+    from public.centro_verificaciones v join public.centros c on c.id = v.centro_id
+   where c.tenant = p_tenant and c.estado = 'aprobado' and v.estado = 'coincide'
+     and v.revisado_at > now() - interval '180 days'
+   order by v.ramo_key, v.revisado_at desc;
+$$;
+revoke all on function public.verificaciones_centros(text) from public, anon;
+grant execute on function public.verificaciones_centros(text) to authenticated;
+
+create or replace function public.admin_programas_con_error()
+returns table (centro text, tenant text, ramo text, sigla text, nota text, revisado_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform admin.exigir_administrador();
+  return query select c.nombre, c.tenant, v.ramo, v.sigla, v.nota, v.revisado_at
+    from public.centro_verificaciones v join public.centros c on c.id = v.centro_id
+   where v.estado = 'difiere' and v.revisado_at > now() - interval '90 days'
+   order by v.revisado_at desc limit 50;
+end; $$;
+revoke all on function public.admin_programas_con_error() from public, anon;
+grant execute on function public.admin_programas_con_error() to authenticated;
+
+-- Encuestas: una pregunta de 2 a 4 opciones a la carrera. El voto se cuenta en
+-- la encuesta y, aparte, se anota SOLO que esa cuenta ya votó (para que vote
+-- una vez). Nunca se guarda qué eligió quién. Los resultados se ven desde 10
+-- votos, para que nadie despeje el voto de un compañero.
+create table if not exists public.centro_encuestas (
+  id          uuid primary key default gen_random_uuid(),
+  centro_id   uuid not null references public.centros(id) on delete cascade,
+  autor_id    uuid references auth.users(id) on delete set null,
+  pregunta    text not null check (char_length(pregunta) between 5 and 140),
+  opciones    text[] not null check (array_length(opciones, 1) between 2 and 4),
+  votos       integer[] not null,
+  total       integer not null default 0,
+  carrera     text,
+  anio        smallint check (anio is null or anio between 1 and 7),
+  desde       timestamptz not null default now(),
+  hasta       timestamptz not null,
+  retirado_at timestamptz,
+  created_at  timestamptz not null default now(),
+  check (array_length(votos, 1) = array_length(opciones, 1)),
+  check (hasta > desde and hasta <= desde + interval '15 days')
+);
+create index if not exists centro_encuestas_centro on public.centro_encuestas (centro_id, created_at desc);
+alter table public.centro_encuestas enable row level security;
+revoke all on public.centro_encuestas from public, anon, authenticated;
+
+create table if not exists public.centro_encuesta_votos (
+  encuesta_id uuid not null references public.centro_encuestas(id) on delete cascade,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  primary key (encuesta_id, user_id)
+);
+alter table public.centro_encuesta_votos enable row level security;
+revoke all on public.centro_encuesta_votos from public, anon, authenticated;
+
+create or replace function public.centro_crear_encuesta(p_centro uuid, p_pregunta text, p_opciones text[],
+  p_carrera text, p_anio smallint, p_dias integer)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare c public.centros%rowtype; recientes integer; nuevo uuid; ops text[]; d integer;
+begin
+  select * into c from public.centros where id = p_centro;
+  if c.id is null or c.estado <> 'aprobado' then raise exception 'el centro no está aprobado'; end if;
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  if p_carrera is not null and not (p_carrera = any (c.carreras)) then raise exception 'esa carrera no es del centro'; end if;
+  select array_agg(trim(o)) into ops from unnest(p_opciones) o where char_length(trim(o)) between 1 and 60;
+  if ops is null or array_length(ops, 1) not between 2 and 4 then raise exception 'pon entre 2 y 4 opciones'; end if;
+  select count(*) into recientes from public.centro_encuestas where centro_id = p_centro and created_at > now() - interval '7 days';
+  if recientes >= 2 then raise exception 'ya hicieron 2 encuestas esta semana'; end if;
+  d := least(greatest(coalesce(p_dias, 3), 1), 14);
+  insert into public.centro_encuestas (centro_id, autor_id, pregunta, opciones, votos, carrera, anio, hasta)
+  values (p_centro, auth.uid(), trim(p_pregunta), ops, array_fill(0, array[array_length(ops, 1)]), p_carrera, p_anio,
+          now() + make_interval(days => d))
+  returning id into nuevo;
+  return nuevo;
+end; $$;
+revoke all on function public.centro_crear_encuesta(uuid, text, text[], text, smallint, integer) from public, anon;
+grant execute on function public.centro_crear_encuesta(uuid, text, text[], text, smallint, integer) to authenticated;
+
+create or replace function public.centro_retirar_encuesta(p_encuesta uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_centro uuid;
+begin
+  select centro_id into v_centro from public.centro_encuestas where id = p_encuesta;
+  if v_centro is null or public.centro_rol(v_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  update public.centro_encuestas set retirado_at = now() where id = p_encuesta and retirado_at is null;
+end; $$;
+revoke all on function public.centro_retirar_encuesta(uuid) from public, anon;
+grant execute on function public.centro_retirar_encuesta(uuid) to authenticated;
+
+create or replace function public.centro_mis_encuestas(p_centro uuid)
+returns table (id uuid, pregunta text, opciones text[], votos integer[], total integer, carrera text, anio smallint,
+  desde timestamptz, hasta timestamptz, retirado boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
+  return query select e.id, e.pregunta, e.opciones,
+      case when e.total >= 10 then e.votos end, e.total, e.carrera, e.anio, e.desde, e.hasta, e.retirado_at is not null
+    from public.centro_encuestas e where e.centro_id = p_centro order by e.created_at desc limit 20;
+end; $$;
+revoke all on function public.centro_mis_encuestas(uuid) from public, anon;
+grant execute on function public.centro_mis_encuestas(uuid) to authenticated;
+
+-- Lo que recibe un estudiante: las vigentes de su universidad, sin resultados.
+-- El celular filtra por carrera y año.
+create or replace function public.encuestas_centros(p_tenant text)
+returns table (id uuid, centro_id uuid, centro text, carreras text[], carrera text, anio smallint,
+  pregunta text, opciones text[], hasta timestamptz)
+language sql stable security definer set search_path = public as $$
+  select e.id, c.id, c.nombre, c.carreras, e.carrera, e.anio, e.pregunta, e.opciones, e.hasta
+    from public.centro_encuestas e join public.centros c on c.id = e.centro_id
+   where c.tenant = p_tenant and c.estado = 'aprobado' and e.retirado_at is null
+     and now() between e.desde and e.hasta
+   order by e.desde desc limit 20;
+$$;
+revoke all on function public.encuestas_centros(text) from public, anon;
+grant execute on function public.encuestas_centros(text) to authenticated;
+
+-- Votar devuelve los resultados (desde 10 votos) para mostrarlos al tiro.
+create or replace function public.centro_votar_encuesta(p_encuesta uuid, p_opcion integer)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare yo uuid := auth.uid(); e public.centro_encuestas%rowtype; ya boolean := false;
+begin
+  if yo is null then raise exception 'sin sesión'; end if;
+  select * into e from public.centro_encuestas where id = p_encuesta;
+  if e.id is null or e.retirado_at is not null or now() not between e.desde and e.hasta then raise exception 'la encuesta ya cerró'; end if;
+  if p_opcion is null or p_opcion < 1 or p_opcion > array_length(e.opciones, 1) then raise exception 'opción inválida'; end if;
+  begin
+    insert into public.centro_encuesta_votos (encuesta_id, user_id) values (p_encuesta, yo);
+  exception when unique_violation then ya := true;
+  end;
+  if not ya then
+    update public.centro_encuestas set votos[p_opcion] = votos[p_opcion] + 1, total = total + 1
+     where id = p_encuesta returning * into e;
+  end if;
+  return jsonb_build_object('ya_habia_votado', ya, 'total', e.total,
+    'votos', case when e.total >= 10 then to_jsonb(e.votos) end);
+end; $$;
+revoke all on function public.centro_votar_encuesta(uuid, integer) from public, anon;
+grant execute on function public.centro_votar_encuesta(uuid, integer) to authenticated;
+
 commit;
