@@ -9,14 +9,21 @@ function datosResumenAlumnosPanel(alumnos,filas,ahora=new Date()){
     return {fecha:isoOf(d.getFullYear(),d.getMonth(),d.getDate()),eje:d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric'}),evaluaciones:[]};
   });
   const porFecha=new Map(dias.map(d=>[d.fecha,d]));
+  // Lo que viene en dos semanas, para avisar con tiempo (Lucas, 2026-12-14:
+  // «en una semana 30 de tus alumnos tienen el Control 2 de Cálculo»).
+  const hasta=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+13),desde=dias[0].fecha;
+  const proximas=[];
   alumnos.forEach(al=>conRamosAlumnoPanel(al,()=>{
     agendaEvents((al.ramos||[]).map(ramoParaPanel)).forEach(e=>{
+      if(!e.pending)return;
+      const ev={al,ramo:e.ramo,hora:e.hora||null,fecha:e.fecha,nombre:e.nota?.nombre||e.cat.nombre,categoria:e.cat.nombre};
       const dia=porFecha.get(e.fecha);
-      if(e.pending&&dia)dia.evaluaciones.push({al,ramo:e.ramo,hora:e.hora||null,nombre:e.nota?.nombre||e.cat.nombre,categoria:e.cat.nombre});
+      if(dia)dia.evaluaciones.push(ev);
+      if(e.fecha>=desde&&e.fecha<=hasta)proximas.push(ev);
     });
   }));
   const ramos=new Map(filas.filter(f=>f.ramo).map(f=>[claveRamoResumenPanel(f.al,f.ramo),f.ramo]));
-  return {alumnos,filas,dias,ramos};
+  return {alumnos,filas,dias,ramos,proximas};
 }
 function alcanceResumenAlumnosPanel(datos,{ramo='',orden='urgencia'}={}){
   const coincide=(al,r)=>!ramo||(r&&claveRamoResumenPanel(al,r)===ramo);
@@ -29,7 +36,19 @@ function alcanceResumenAlumnosPanel(datos,{ramo='',orden='urgencia'}={}){
   // Un caso es un alumno en un ramo. Quien ya no tiene ramos compartidos no cuenta.
   const niveles={bad:0,warn:0,good:0,neutral:0};
   filas.forEach(f=>{if(f.ramo)niveles[f.nivel]++;});
-  return {casos,dias,niveles,evaluaciones:dias.flatMap(d=>d.evaluaciones),
+  // Dónde poner el esfuerzo: por ramo, cuántos alumnos necesitan apoyo.
+  const esfuerzo=new Map();
+  filas.forEach(f=>{if(!f.ramo)return;const k=claveRamoResumenPanel(f.al,f.ramo);
+    if(!esfuerzo.has(k))esfuerzo.set(k,{clave:k,nombre:f.ramo.nombre,alumnos:new Set(),apoyo:new Set()});
+    const e=esfuerzo.get(k);e.alumnos.add(f.al.id);if(casos.includes(f))e.apoyo.add(f.al.id);});
+  const porRamo=[...esfuerzo.values()].map(e=>({clave:e.clave,nombre:e.nombre,alumnos:e.alumnos.size,apoyo:e.apoyo.size}))
+    .sort((a,b)=>b.apoyo-a.apoyo||b.alumnos-a.alumnos||a.nombre.localeCompare(b.nombre,'es'));
+  const casoDe=new Set(casos.map(f=>JSON.stringify([f.al.id,claveRamoResumenPanel(f.al,f.ramo)])));
+  const viene=gruposResumenAlumnosPanel((datos.proximas||[]).filter(e=>coincide(e.al,e.ramo)))
+    .map(g=>({grupo:g,fecha:g.map(e=>e.fecha).sort()[0],personas:personasResumenPanel(g),
+      apoyo:new Set(g.filter(e=>casoDe.has(JSON.stringify([e.al.id,claveRamoResumenPanel(e.al,e.ramo)]))).map(e=>e.al.id)).size}))
+    .sort((a,b)=>b.personas-a.personas||a.fecha.localeCompare(b.fecha));
+  return {casos,dias,niveles,evaluaciones:dias.flatMap(d=>d.evaluaciones),porRamo,viene,
     alumnos:ramo?personasResumenPanel(filas):datos.alumnos.length,atencion:personasResumenPanel(casos),ramos:datos.ramos};
 }
 // Sin nada hoy, la agenda parte en el primer día que tenga evaluaciones.
@@ -58,7 +77,30 @@ function comoVanResumenHTML(niveles){
     <div class="ras-semaforo" aria-hidden="true">${NIVELES_RESUMEN.filter(([k])=>niveles[k]).map(([k])=>`<i data-nivel="${k}" style="flex-grow:${niveles[k]}"></i>`).join('')}</div>
     <ul class="ras-leyenda">${NIVELES_RESUMEN.map(([k,nombre])=>`<li data-nivel="${k}"${niveles[k]?'':' class="ras-cero"'}><b>${niveles[k]}</b> ${nombre}</li>`).join('')}</ul></section>`;
 }
-function resumenInicioAlumnosHTML(r,{ramo='',orden='urgencia',dia=0,limite=6}={}){
+// «Dónde poner tu esfuerzo» (Lucas, 2026-12-14): por ramo, cuántos de tus
+// alumnos necesitan apoyo. Tocar un ramo filtra el Resumen por ese ramo.
+function esfuerzoResumenHTML(r,ramo){
+  const filas=(r.porRamo||[]).slice(0,5);
+  if(!filas.length)return '';
+  const max=Math.max(1,...filas.map(f=>f.alumnos));
+  return `<section class="ras-tarjeta ras-esfuerzo" aria-labelledby="ras-esfuerzo"><header class="ras-cabeza"><div><h2 id="ras-esfuerzo">Dónde poner tu esfuerzo</h2><small>Alumnos que necesitan apoyo, por ramo</small></div></header>
+    <ul class="ras-lista ras-esfuerzo-lista">${filas.map(f=>`<li><button type="button" class="ras-fila" data-ras-ramo-elegir="${esc(ramo===f.clave?'':f.clave)}" aria-pressed="${ramo===f.clave}">
+      <span><b>${esc(f.nombre)}</b><small>${f.apoyo} de ${pluralResumenPanel(f.alumnos,'alumno','alumnos')}</small></span>
+      <span class="ras-esfuerzo-barra" aria-hidden="true"><i style="width:${(f.alumnos/max*100).toFixed(1)}%"><i style="width:${f.alumnos?(f.apoyo/f.alumnos*100).toFixed(1):0}%"></i></i></span>
+      <span class="ras-esfuerzo-n"><b>${f.apoyo}</b></span></button></li>`).join('')}</ul></section>`;
+}
+// Lo más grande que viene en dos semanas, dicho en una línea.
+function alertaVieneResumenHTML(r,ahora=new Date()){
+  const v=(r.viene||[])[0];
+  if(!v||v.personas<2)return '';
+  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+  const dias=Math.round((new Date(v.fecha+'T12:00:00')-new Date(hoy+'T12:00:00'))/864e5);
+  const cuando=dias<=0?'Hoy':dias===1?'Mañana':dias<7?`En ${dias} días`:dias<14?'En '+(dias<=8?'una semana':`${dias} días`):'';
+  const e=v.grupo[0];
+  return `<aside class="ras-alerta" aria-label="Lo que viene"><p><b>${esc(cuando)}</b>, ${v.personas} de tus alumnos tienen ${esc(e.nombre)} de ${esc(e.ramo.nombre)}${v.apoyo?` · ${pluralResumenPanel(v.apoyo,'necesita','necesitan')} apoyo`:''}.</p>
+    <button type="button" class="agent-refresh" data-ras-viene="0">Ver quiénes</button></aside>`;
+}
+function resumenInicioAlumnosHTML(r,{ramo='',orden='urgencia',dia=0,limite=6,ahora=new Date()}={}){
   const plural=pluralResumenPanel,elegido=r.dias[dia],grupos=gruposResumenAlumnosPanel(elegido.evaluaciones);
   const opcion=(id,n,sel)=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(n)}</option>`;
   const puntos=r.dias.map((d,i)=>({eje:d.eje,valor:d.evaluaciones.length,tenue:i===0,
@@ -73,13 +115,14 @@ function resumenInicioAlumnosHTML(r,{ramo='',orden='urgencia',dia=0,limite=6}={}
       <span class="ras-razon"${f.motivo?` title="${esc(f.motivo)}"`:''}><b class="ras-estado" data-nivel="${noAlcanza?'bad':f.nivel}">${motivo}</b><small>${esc(fecha+meta)}</small></span><span aria-hidden="true">›</span></button></li>`;
   });
   return `<div class="ras">
+    ${alertaVieneResumenHTML(r,ahora)}
     <div class="ras-filtro"><label>Ramo <select data-ras-ramo>${opcion('','Todos los ramos',ramo)}${[...r.ramos].sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre,'es')).map(([k,x])=>opcion(k,x.nombre,ramo)).join('')}</select></label><time datetime="${esc(r.dias[0].fecha)}">${esc(fechaLargaPanel(r.dias[0].fecha))}</time></div>
-    <div class="ras-arriba">${comoVanResumenHTML(r.niveles)}
-    <div class="ras-cifras">${metricaAdminHTML({titulo:'Alumnos conectados',valor:r.alumnos})}${metricaAdminHTML({titulo:'Necesitan atención',valor:r.atencion})}${metricaAdminHTML({titulo:'Evaluaciones en 7 días',valor:r.evaluaciones.length})}</div></div>
+    <div class="ras-arriba">${comoVanResumenHTML(r.niveles)}${esfuerzoResumenHTML(r,ramo)||`
+    <div class="ras-cifras">${metricaAdminHTML({titulo:'Alumnos conectados',valor:r.alumnos})}${metricaAdminHTML({titulo:'Necesitan apoyo',valor:r.atencion})}${metricaAdminHTML({titulo:'Evaluaciones en 7 días',valor:r.evaluaciones.length})}</div>`}</div>
     <div class="ras-grid">
-      <section class="ras-tarjeta" aria-labelledby="ras-atencion"><header class="ras-cabeza"><div><h2 id="ras-atencion">Necesitan atención</h2><small>${plural(r.casos.length,'caso','casos')} · ${plural(r.atencion,'alumno','alumnos')}</small></div>
+      <section class="ras-tarjeta" aria-labelledby="ras-atencion"><header class="ras-cabeza"><div><h2 id="ras-atencion">Necesitan apoyo</h2><small>${plural(r.casos.length,'caso','casos')} · ${plural(r.atencion,'alumno','alumnos')}</small></div>
       <label>Orden <select data-ras-orden>${opcion('urgencia','Por urgencia',orden)}${opcion('fecha','Próxima evaluación',orden)}</select></label></header>
-      ${r.casos.length?`<ul class="ras-lista">${r.casos.slice(0,limite).map(fila).join('')}</ul>`:'<p class="profesor-hig-vacio">Ningún alumno necesita atención en este alcance.</p>'}
+      ${r.casos.length?`<ul class="ras-lista">${r.casos.slice(0,limite).map(fila).join('')}</ul>`:'<p class="profesor-hig-vacio">Ningún alumno necesita apoyo en este alcance.</p>'}
       ${r.casos.length>limite?'<button type="button" class="agent-refresh ras-mas" data-ras-mas>Ver más casos</button>':''}</section>
       <section class="ras-tarjeta" aria-labelledby="ras-semana"><header class="ras-cabeza"><div><h2 id="ras-semana">Esta semana</h2><small>${plural(personasResumenPanel(r.evaluaciones),'alumno','alumnos')} · ${esc(fechaCorta(r.dias[0].fecha))} al ${esc(fechaCorta(r.dias.at(-1).fecha))}</small></div></header>
       ${columnasAdminHTML({titulo:'Evaluaciones por día',puntos,elegido:dia,sinCabeza:true,porDia:true})}

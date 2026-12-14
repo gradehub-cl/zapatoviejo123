@@ -193,7 +193,7 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
     `<nav class="panel-alumnos-vistas tres-vistas" aria-label="Vistas de Clases">
       <button type="button" data-clases-vista="resumen" aria-pressed="true">Resumen</button>
       <button type="button" data-clases-vista="anuncios" aria-pressed="false">Anuncios</button>
-      <button type="button" data-clases-vista="perfil" aria-pressed="false">Perfil</button>
+      <button type="button" data-clases-vista="perfil" aria-pressed="false">Perfil público</button>
     </nav>
     <section class="panel-alumnos-vista cr-panel" data-clases-panel="resumen" aria-label="Resumen de tus clases">
       <section class="cr-pendientes"><h2>Pendientes</h2>
