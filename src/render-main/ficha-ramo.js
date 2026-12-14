@@ -645,7 +645,16 @@ function renderRamo(){
     // después del horario y había que bajar para encontrarla.
     addCatBtn.hidden=r.categorias.length===0;
   }
-  if(r.categorias.length===0){
+  if(r.categorias.length===0&&ramoSinNota(r)){
+    // Deporte UAI: el reglamento lo aprueba por asistencia y sin nota. Pedirle
+    // ponderaciones sería pedir algo que no existe; las reglas del curso, con
+    // su artículo, ya salen en la ficha. Se puede armar igual a mano.
+    const incluido=!gh_reglasNota(r.origen?.tenant||S.tenant).promedioAcademico?.exclusiones.includes(r.exclusionPromedio);
+    cl.innerHTML=`<div class="empty" style="padding:32px 20px;">
+      <div class="empty-title">Este ramo no lleva nota</div>
+      <div class="empty-sub">${incluido?'Se aprueba por asistencia. Lo tienes incluido en tu promedio: puedes sacarlo en Editar ramo.':'Se aprueba por asistencia y no cuenta para tu promedio.'}</div>
+    </div>`;
+  } else if(r.categorias.length===0){
     // Un ramo del catálogo sin pauta oficial NO es lo mismo que uno que el
     // estudiante creó a mano. En el primero la app le prometió el ramo y le
     // quedó debiendo las evaluaciones, y decírselo es más honesto que un
