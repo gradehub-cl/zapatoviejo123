@@ -6,14 +6,17 @@
 // Si una PR pasa un tope: primero mira si se puede cargar después (solo para
 // un rol o una pestaña) o reutilizar algo que ya existe. Si de verdad hace
 // falta, sube el número acá y explica en la PR por qué.
-// Línea base 14-12-2026 (main 605b8e1, brotli 9): 1.087 KB en total.
+// Línea base 14-12-2026 (main 79b7f84, brotli 9): 1.100 KB en total.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const raiz=path.join(__dirname,'..');
 const KB=1000;
 // Tope por archivo ≈ línea base + 6%; el total, + 4%: varios archivos pueden
 // crecer un poco, pero no todos a la vez.
+// data.js es la excepción: crece con cada universidad nueva (carreras,
+// créditos, reglas) y en un día subió 6%. Tiene más holgura hasta que se
+// parta por universidad (mejora 23); ahí su tope vuelve a ser estrecho.
 const TOPES={
-  'data.js':99*KB,
+  'data.js':120*KB,
   'engine.js':38*KB,
   'app.js':458*KB,
   'app-session.js':51*KB,
@@ -22,7 +25,7 @@ const TOPES={
   'render-agenda.js':25*KB,
   'styles.css':163*KB,
 };
-const TOPE_TOTAL=1130*KB;
+const TOPE_TOTAL=1165*KB;  // + 4% sobre 1.100 KB y la holgura de data.js
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
