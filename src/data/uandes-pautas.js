@@ -20,6 +20,11 @@
 // como lo explica la Facultad de Educación en sus "Consideraciones acerca de la
 // evaluación"). "Ensayo o examen final" no la lleva: con ensayo no hay examen.
 //
+// 2026-12-14: los que cambian en 2027-1 llevan su versión nueva en `siguiente`,
+// que manda desde el 1-ene (presetDelPeriodo). De Bach al Rock no: sus pesos
+// publicados suman 99,9% (33,3 + 66,6) y no se redondean a mano. Arte y
+// Política no aparece en 2027-1. De la Imprenta a ChatGPT es nuevo.
+//
 // 2026-12-08: la página ya muestra el 1° semestre 2027. Se sumaron los cursos
 // nuevos (periodo '2027-1'). Los que ya estaban quedan con su pauta 2026-2
 // hasta marzo, aunque varios cambian en 2027-1 (La Iglesia, Los Vicios
@@ -60,6 +65,17 @@ const PRESETS_UANDES={
       ['Control 3',35],
     ],
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Teología III), NRC 6375. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia'],
+    // Programa del 1° semestre 2027 (misma página, leída el 2026-12-14).
+    siguiente:{
+      periodo:'2027-1',
+      evals:[
+        ['Participación',10],
+        ['Prueba 1',30],
+        ['Prueba 2',30],
+        ['Prueba 3',30],
+      ],
+      reglasDelCurso:['PEG UAndes 1° semestre 2027 (Teología III), NRC 7223. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia'],
+    },
   },
   'Los Vicios Capitales':{
     periodo:'2026-2',
@@ -69,6 +85,17 @@ const PRESETS_UANDES={
     ],
     grupos:[{nombre:'Presentación a examen',evals:['Ensayos'],min:3.0,cap:'self',exacto:true}],
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Teología III), NRC 2199, 7944. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+    // Programa del 1° semestre 2027 (misma página, leída el 2026-12-14).
+    siguiente:{
+      periodo:'2027-1',
+      evals:[
+        ['Prueba',35],
+        ['Presentación',35],
+        ['Examen',30],
+      ],
+      grupos:[{nombre:'Presentación a examen',evals:['Prueba', 'Presentación'],min:3.0,cap:'self',exacto:true}],
+      reglasDelCurso:['PEG UAndes 1° semestre 2027 (Teología III), NRC 2411. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+    },
   },
   'Mundo: Realidad Divina':{
     periodo:'2026-2',
@@ -130,6 +157,18 @@ const PRESETS_UANDES={
     ],
     grupos:[{nombre:'Presentación a examen',evals:['Controles'],min:3.0,cap:'self',exacto:true}],
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Arte y Literatura), NRC 5417. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+    // Programa del 1° semestre 2027 (misma página, leída el 2026-12-14).
+    siguiente:{
+      periodo:'2027-1',
+      evals:[
+        ['Entrega 01',25],
+        ['Entrega 02',25],
+        ['Examen',20],
+        ['Nota asistencia',30],
+      ],
+      grupos:[{nombre:'Presentación a examen',evals:['Entrega 01', 'Entrega 02', 'Nota asistencia'],min:3.0,cap:'self',exacto:true}],
+      reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 6538. Revisa que corresponda a tu sección', 'Se exige al menos 70% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)', 'El examen no es eximible'],
+    },
   },
   'Apreciación de la Pintura Occidental':{
     periodo:'2026-2',
@@ -139,6 +178,16 @@ const PRESETS_UANDES={
     ],
     grupos:[{nombre:'Presentación a examen',evals:['Control'],min:3.0,cap:'self',exacto:true}],
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Arte y Literatura), NRC 5320. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+    // Programa del 1° semestre 2027 (misma página, leída el 2026-12-14).
+    siguiente:{
+      periodo:'2027-1',
+      evals:[
+        ['Prácticas',50,{slots:2,slotLabel:'Práctica'}],
+        ['Trabajo en grupo',25],
+        ['Trabajo individual',25],
+      ],
+      reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 7197. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia'],
+    },
   },
   'Arte y Cultura Griega':{
     periodo:'2026-2',
@@ -204,6 +253,16 @@ const PRESETS_UANDES={
     ],
     grupos:[{nombre:'Presentación a examen',evals:['Control'],min:3.0,cap:'self',exacto:true}],
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Arte y Literatura), NRC 6702. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+    // Programa del 1° semestre 2027 (misma página, leída el 2026-12-14).
+    siguiente:{
+      periodo:'2027-1',
+      evals:[
+        ['Prácticas',50,{slots:2,slotLabel:'Práctica'}],
+        ['Trabajo en grupo',25],
+        ['Trabajo individual',25],
+      ],
+      reglasDelCurso:['PEG UAndes 1° semestre 2027 (Arte y Literatura), NRC 6541. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia'],
+    },
   },
   'La Belleza en el Arte':{
     periodo:'2026-2',
@@ -397,6 +456,17 @@ const PRESETS_UANDES={
     ],
     grupos:[{nombre:'Presentación a examen',evals:['Control de lectura 1', 'Control de lectura 2', 'Prueba de materia'],min:3.0,cap:'self',exacto:true}],
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Historia y Actualidad), NRC 1672. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+    // Programa del 1° semestre 2027 (misma página, leída el 2026-12-14).
+    siguiente:{
+      periodo:'2027-1',
+      evals:[
+        ['Controles de lectura',45,{slots:3,slotLabel:'Control de lectura'}],
+        ['Prueba de materia',25],
+        ['Examen',30],
+      ],
+      grupos:[{nombre:'Presentación a examen',evals:['Controles de lectura', 'Prueba de materia'],min:3.0,cap:'self',exacto:true}],
+      reglasDelCurso:['PEG UAndes 1° semestre 2027 (Historia y Actualidad), NRC 2083. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+    },
   },
   'Grandes Exploradores':{
     periodo:'2026-2',
@@ -505,6 +575,17 @@ const PRESETS_UANDES={
     reglasDelCurso:['PEG UAndes 2° semestre 2026 (Historia y Actualidad), NRC 6433. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
   },
   // ── Nuevos en el 1° semestre 2027 (misma página, leída el 2026-12-08) ──
+  'De la Imprenta a ChatGPT':{
+    periodo:'2027-1',
+    evals:[
+      ['Controles de materia',20,{slots:2,slotLabel:'Control de materia'}],
+      ['Trabajo grupal',10],
+      ['Ejercicios individuales',40,{slots:2,slotLabel:'Ejercicio individual'}],
+      ['Examen',30],
+    ],
+    grupos:[{nombre:'Presentación a examen',evals:['Controles de materia', 'Trabajo grupal', 'Ejercicios individuales'],min:3.0,cap:'self',exacto:true}],
+    reglasDelCurso:['PEG UAndes 1° semestre 2027 (Ciencias), NRC 6552. Revisa que corresponda a tu sección', 'Se exige al menos 60% de asistencia', 'Con presentación bajo 3,0, sin aproximación, no puedes dar examen y repruebas con esa nota (Reglamento del Alumno, art. 27)'],
+  },
   'La Imagen de Dios en el Hombre':{
     periodo:'2027-1',
     evals:[

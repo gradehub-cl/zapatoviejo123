@@ -14,7 +14,10 @@ function pautasCatalogo(){
   if(!(Array.isArray(def)?def:def.evals)?.length&&!(def&&def.coordinado===false))continue;
   const siglas=new Set(tenant==='uc'?[datos.creditos[nombre]?.[1],...Object.values(datos.siglas).map(x=>x[nombre])].filter(Boolean):[]);
   const clave=def.sigla||(siglas.size===1?[...siglas][0]:norm(nombre));
-  filas.push({tenant,clave,nombre,nombre_norm:norm(nombre),periodo:(!Array.isArray(def)&&def.periodo)||'',definicion:def});
+  // La versión del semestre siguiente (`siguiente`) es su propia fila, con su período.
+  const {siguiente,...actual}=Array.isArray(def)?{}:def;
+  filas.push({tenant,clave,nombre,nombre_norm:norm(nombre),periodo:(!Array.isArray(def)&&def.periodo)||'',definicion:Array.isArray(def)?def:actual});
+  if(siguiente&&siguiente.periodo&&siguiente.evals?.length)filas.push({tenant,clave,nombre,nombre_norm:norm(nombre),periodo:siguiente.periodo,definicion:siguiente});
  }
  return JSON.parse(JSON.stringify(filas));
 }
