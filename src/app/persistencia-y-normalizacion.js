@@ -732,6 +732,9 @@ function normalize(data) {
   // Año de ingreso a la universidad (#697). Las cuentas anteriores no lo tienen.
   // TAV o verano marcado a mano en el onboarding: vale hasta el 1 de marzo.
   data.verano = data.verano&&typeof data.verano.hasta==='string'&&/^\d{4}-03-01$/.test(data.verano.hasta)?{hasta:data.verano.hasta}:null;
+  // Semestre de los ramos actuales (historial-periodos.js). Las cuentas
+  // anteriores no lo tienen y se deduce; uno con otra forma se descarta.
+  data.periodoRamos = typeof data.periodoRamos==='string'&&/^\d{4}-[12v]$/.test(data.periodoRamos)?data.periodoRamos:null;
   data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()?data.generacion:null;
   return data;
 }

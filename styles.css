@@ -9330,3 +9330,13 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
 
 
+
+/* Empezó otro semestre y los ramos son del anterior (solo app). */
+.app-nativa .semestre-nuevo{margin:8px 20px 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
+.app-nativa .semestre-nuevo[hidden]{display:none;}
+.app-nativa .semestre-nuevo h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;}
+.app-nativa .semestre-nuevo p{margin:4px 0 12px;font-size:.875rem;line-height:1.4;color:var(--fg2);}
+.app-nativa .semestre-nuevo-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.app-nativa .semestre-nuevo-acciones .accion-principal{margin:0;}
+.app-nativa .semestre-nuevo button.semestre-nuevo-siguen{min-width:44px;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+.app-nativa .semestre-nuevo button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
