@@ -162,8 +162,10 @@ function confirmRenombrarHist(histId,confirmado=false){
     return;
   }
   if(h.label===label&&!cambios.length&&!nuevos.length&&!quitados.length){histRename.id='';closeModal();return;}
-  h.label=label;
-  cambios.forEach(([r,v])=>{r.avgOverride=v;});
+  // Con otro año o período cambia su lugar: Inicio y Wrapped leen el primero.
+  if(h.label!==label){h.label=label;S.historial.splice(S.historial.indexOf(h),1);insertarEnHistorial(S.historial,h);}
+  // La nota del portal manda sobre avgOverride: corregirla es corregir esa.
+  cambios.forEach(([r,v])=>{if(notaPortalValida(r.notaOficial))r.notaOficial=v;else r.avgOverride=v;});
   if(nuevos.length||quitados.length)h.ramos=[...(h.ramos||[]).filter(r=>!r||!histRename.quitados.includes(r.id)),...nuevos];
   if(cambios.length||nuevos.length||quitados.length)recomputeHistGpa(h);
   histRename.id='';

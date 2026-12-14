@@ -428,8 +428,8 @@ function enlazarNotaPrivadaAlumno(caja,al,notas,rpc,vigente){
     const texto=campo.value.trim();
     if(texto===guardado)return;
     if(enCurso)await enCurso;
-    if(!vigente())return;
-    if(estado)estado.textContent='Guardando…';
+    // Se guarda aunque ya se vea otro alumno: lo escrito no se pierde por navegar.
+    if(vigente()&&estado)estado.textContent='Guardando…';
     enCurso=(async()=>{
       try{
         const {data,error}=await rpc('guardar_nota_alumno',{p_id:al.id,p_texto:texto});

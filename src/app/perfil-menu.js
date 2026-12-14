@@ -187,8 +187,12 @@ function calcularNotaApp(){
   const destino=campo('destino'),seleccion=destino.value;
   const elegido=seleccion!==''?_destinosCalculadoraApp[Number(seleccion)]:null;
   const guardar=campo('guardar'),notaAnterior=elegido?.nota?.valor;
-  guardar.disabled=!resultado||!ramoCalculadoraApp()||!elegido;
-  campo('guardar-aviso').textContent=notaAnterior!=null
+  // La calculadora da notas de 1 a 7: en una escala 0–100 (USM) se guardaba un
+  // 5,1 como si fuera 5 de 100.
+  const otraEscala=escalaNotas().max>10;
+  guardar.disabled=!resultado||!ramoCalculadoraApp()||!elegido||otraEscala;
+  campo('guardar-aviso').textContent=otraEscala?'Esta calculadora usa notas de 1 a 7. Anota tu nota en la ficha del ramo.'
+    :notaAnterior!=null
     ?(pantalla?`${elegido.etiqueta} ya tiene un ${formatoCalculadoraApp(notaAnterior,1)}.`:`Guardar reemplazará la nota que ya tiene ${elegido.etiqueta}.`)
     :pantalla?'':'El puntaje obtenido y el total no se guardan.';
   if(pantalla){
@@ -355,7 +359,7 @@ function guardarNotaCalculadoraApp(){
   const valor=document.getElementById('calc-app-destino')?.value;
   const destino=valor!==''?_destinosCalculadoraApp[Number(valor)]:null;
   const cat=r?.categorias.find(c=>c.id===destino?.catId);
-  if(!resultado||!r||!destino||!cat||!cat.directNota||
+  if(!resultado||!r||!destino||!cat||!cat.directNota||escalaNotas().max>10||
     ausenciaActivaCalculadoraApp(ausenciaDeEvaluacion(r,cat))||categoriaEximida(r,cat))return;
   // En la pantalla completa se guarda el cálculo mostrado. Cambiar la
   // exigencia del ramo sigue siendo una edición explícita de ese campo.

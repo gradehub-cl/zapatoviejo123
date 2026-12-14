@@ -92,6 +92,16 @@ const nota = (ramoRun, cat, slot) => {
   chk('la propuesta se marcó aplicada en el servidor', a.resueltas.some(x => x && x.p_accion === 'aplicada'));
   chk('y desaparece de las pendientes', a.run('propuestasNotasAgente.length') === 0);
 
+  console.log('\n=== Con dos ramos del mismo nombre, va al de su clave ===');
+  // TEB110 y TTF012 se llaman igual: por nombre la propuesta salía en los dos y
+  // se escribía en el primero de la lista, pisando una nota ajena.
+  a = app(fila([{ evaluacion: 'Interrogación 1', valor: 3.2 }]));
+  a.run(`S.ramos.unshift({...JSON.parse(JSON.stringify(S.ramos[0])),id:'r0',origen:{tenant:'uc',carrera:'ING-PC',ramoKey:'FIS0000'}})`);
+  chk('solo aparece en el ramo de su clave', a.run('propuestasNotasDeRamo(S.ramos[0]).length') === 0 && a.run('propuestasNotasDeRamo(S.ramos[1]).length') === 1);
+  await a.ctx.aplicarPropuestaNotas('11111111-2222-3333-4444-555555555555');
+  chk('el homónimo conserva su 6,2', a.run(`S.ramos[0].categorias[0].notas[0].valor`) === 6.2);
+  chk('y la nota entra en el de su clave', a.run(`S.ramos[1].categorias[0].notas[0].valor`) === 3.2);
+
   console.log('\n=== Una casilla concreta va a su casilla ===');
   a = app(fila([{ evaluacion: 'Controles', valor: 4.8, casilla: 2 }]));
   await a.ctx.aplicarPropuestaNotas('11111111-2222-3333-4444-555555555555');

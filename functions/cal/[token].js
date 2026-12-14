@@ -154,7 +154,9 @@ export async function onRequestGet({ params }) {
       },
       body: JSON.stringify({ p_token: token }),
     });
-    if (!r.ok) return new Response('Not found', { status: 404, headers: privacidad });
+    // Una caída de Supabase no es un token inexistente: con 404 Google deja de
+    // sincronizar la suscripción para siempre; con 503 vuelve a intentar.
+    if (!r.ok) return new Response('Service unavailable', { status: 503, headers: privacidad });
     filas = await r.json();
   } catch (e) {
     return new Response('Service unavailable', { status: 503, headers: privacidad });
