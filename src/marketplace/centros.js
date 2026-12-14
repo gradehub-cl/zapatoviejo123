@@ -49,7 +49,8 @@ function alternarEntradaCentro(){
 function textoAuthCentro(){
   const e=entradaCentro();
   if(!e)return '';
-  return e.startsWith('codigo:')?'Entra con tu cuenta para unirte a la directiva de tu centro.':'Entra con tu cuenta para postular tu centro de alumnos.';
+  // Quien llega sin cuenta también tiene que entender que puede crearla.
+  return e.startsWith('codigo:')?'Entra o crea tu cuenta para unirte a la directiva de tu centro.':'Entra o crea tu cuenta de estudiante. Con ella postulas a tu centro, y la cuenta del centro queda aparte.';
 }
 
 function sesionCentro(){return typeof supabaseClient!=='undefined'&&supabaseClient&&typeof currentUser!=='undefined'&&currentUser&&currentUser.id;}
@@ -79,9 +80,36 @@ async function cargarCentros(){
     // Si dejó de ser miembro (traspaso, lo sacaron), vuelve a su cuenta.
     if(centroActivoId()&&!centroActivo())ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');
     centrosCargando=null;
+    revisarAprobacionCentro();
     return centrosCache;
   })();
   return centrosCargando;
+}
+
+// Aviso de aprobación: la directiva postula y se va; cuando vuelve, la app le
+// cuenta que ya la aprobaron. Se recuerda el último estado visto por centro en
+// su propia clave local. Un centro aprobado que nunca se vio en este
+// dispositivo y donde la presidencia sigue sola también se avisa (postuló
+// antes de que existiera este aviso, o desde otro dispositivo).
+const CLAVE_CENTROS_VISTOS='gradehub_centros_vistos';
+function revisarAprobacionCentro(){
+  if(!Array.isArray(centrosCache))return;
+  let vistos={};
+  try{const v=JSON.parse(leerClaveLocal(CLAVE_CENTROS_VISTOS)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))vistos=v;}catch(e){}
+  const nuevo=centrosPropios().find(c=>c.estado==='aprobado'&&(vistos[c.id]==='pendiente'||(!vistos[c.id]&&c.rol==='presidencia'&&c.miembros===1)));
+  const siguiente={};
+  centrosPropios().forEach(c=>{siguiente[c.id]=c.estado;});
+  ponerClaveLocal(CLAVE_CENTROS_VISTOS,JSON.stringify(siguiente));
+  if(nuevo)avisarAprobacionCentro(nuevo);
+}
+function avisarAprobacionCentro(c){
+  const modal=document.getElementById('modal-content');
+  if(!modal||typeof openModal!=='function')return;
+  modal.innerHTML=`<div class="modal-title">Aprobamos ${esc(c.nombre)}</div>
+    <p class="centro-ayuda">Tu centro ya está en GradeHub. Entra a su cuenta para invitar a tu directiva y publicar el primer aviso a tu carrera.</p>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Después</button><button type="button" class="btn-confirm" data-accion="entrarAlCentroDesdeModal">Entrar al centro</button></div>`;
+  modal.dataset.centro=c.id;
+  openModal();
 }
 
 // Lo llama enterApp(): carga los centros y atiende el link con que llegó.
@@ -94,8 +122,12 @@ async function alEntrarCentros(){
   const entrada=entradaCentro();
   if(!entrada)return;
   ponerClaveLocal(CLAVE_ENTRADA_CENTRO,'');
-  if(entrada.startsWith('codigo:'))unirmeACentro(entrada.slice(7));
-  else abrirPostulacionCentro();
+  if(entrada.startsWith('codigo:'))return unirmeACentro(entrada.slice(7));
+  // Si ya tiene un centro andando (o en revisión), el botón «Postular» de la
+  // página lo lleva a ese centro en vez de abrir una segunda postulación.
+  const actual=centrosPropios().find(c=>c.estado!=='rechazado');
+  if(actual){if(!modoCentro())cambiarACentro(actual.id);return;}
+  abrirPostulacionCentro();
 }
 
 function cambiarACentro(id){
@@ -118,14 +150,15 @@ function htmlTraspasoPendiente(){
     <p>Si aceptas, pasas a manejar el centro: su directiva, sus avisos y sus cifras.</p>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="responderTraspasoCentro" data-args='[false]'>Rechazar</button><button type="button" class="btn-confirm" data-accion="responderTraspasoCentro" data-args='[true]'>Aceptar</button></div></div>`;
 }
+const ESTADO_CENTRO_PERFIL={pendiente:'En revisión',rechazado:'No aprobado',suspendido:'Suspendido'};
 // Grupo «Centro de alumnos» en el Perfil de la cuenta propia.
 function htmlCentrosEnPerfil(){
   if(!sesionCentro()||!Array.isArray(centrosCache))return '';
   const propios=centrosPropios();
   const filas=propios.map(c=>`<li><button type="button" class="perfil-fila centro-fila" data-accion="cambiarACentro" data-args='${esc(JSON.stringify([c.id]))}'>
       <span class="centro-mono" aria-hidden="true">${esc(monogramaCentro(c.nombre))}</span>
-      <span class="perfil-fila-titulo">Cambiar a ${esc(c.nombre)}</span>${c.estado==='pendiente'?'<span class="perfil-fila-valor">En revisión</span>':''}${CENTRO_FLECHA}</button></li>`).join('');
-  const postular=propios.length?'':`<li><button type="button" class="perfil-fila" data-accion="abrirPostulacionCentro">
+      <span class="perfil-fila-titulo">Cambiar a ${esc(c.nombre)}</span>${ESTADO_CENTRO_PERFIL[c.estado]?`<span class="perfil-fila-valor">${ESTADO_CENTRO_PERFIL[c.estado]}</span>`:''}${CENTRO_FLECHA}</button></li>`).join('');
+  const postular=propios.some(c=>c.estado!=='rechazado')?'':`<li><button type="button" class="perfil-fila" data-accion="abrirPostulacionCentro">
       <span class="centro-mono centro-mono-vacio" aria-hidden="true">CA</span>
       <span class="perfil-fila-titulo">Soy de un centro de alumnos</span>${CENTRO_FLECHA}</button></li>`;
   return `${htmlTraspasoPendiente()}<section class="perfil-grupo"><h2>Centro de alumnos</h2><ul>${filas}${postular}</ul></section>`;
@@ -164,8 +197,7 @@ async function renderCentro(){
       <span class="centro-mono centro-mono-grande" aria-hidden="true">${esc(monogramaCentro(c.nombre))}</span>
       <div><h2 class="centro-nombre">${esc(c.nombre)}</h2>${estado}</div>
     </div>
-    ${c.estado==='pendiente'?`<div class="centro-hero"><span class="centro-hero-k">POSTULACIÓN ENVIADA</span><h3>Estamos revisando tu centro</h3><p>Lo confirmamos con el Instagram o el correo del centro, uno a uno. Cuando quede aprobado, podrás invitar a tu directiva.</p></div>`:''}
-    ${c.estado==='aprobado'?`<div class="centro-hero"><span class="centro-hero-k">TU CENTRO YA ESTÁ EN GRADEHUB</span><h3>Suma a tu directiva</h3><p>Cada miembro entra con su propia cuenta, sin claves compartidas. Cuando cambie la directiva, traspasa el mando y nada se pierde.</p></div>`:''}
+    ${htmlHeroCentro(c)}
     ${c.estado==='aprobado'?htmlAvisosCentro(c):''}
     ${c.estado==='aprobado'?htmlAyudantiasCentro(c):''}
     ${c.estado==='aprobado'?htmlEstadisticasCentro(c):''}
@@ -184,6 +216,31 @@ async function renderCentro(){
   if(c.estado==='aprobado'&&!Array.isArray(centroAyudantias[c.id]))cargarAyudantiasCentro(c.id);
   if(c.estado==='aprobado'&&!Array.isArray(centroEncuestas[c.id]))cargarEncuestasCentro(c.id);
   if(c.estado==='aprobado'&&!Array.isArray(centroVerificaciones[c.id]))cargarVerificacionesCentro(c.id);
+}
+// Lo de arriba de la pantalla según el estado: qué pasa ahora y qué hacer.
+const CORREO_CONTACTO_CENTROS='gradehub.app@gmail.com';
+function htmlHeroCentro(c){
+  const volver='<button type="button" class="centro-link" data-accion="volverACuentaPropia">Volver a tu cuenta</button>';
+  const escribenos=`<a class="centro-link centro-link-a" href="mailto:${CORREO_CONTACTO_CENTROS}?subject=${encodeURIComponent('Centro de alumnos: '+c.nombre)}">Escríbenos</a>`;
+  if(c.estado==='pendiente')return `<div class="centro-hero"><span class="centro-hero-k">POSTULACIÓN ENVIADA</span><h3>Estamos revisando tu centro</h3>
+    <p>Lo confirmamos con el Instagram o el correo del centro, uno a uno. Mientras tanto usas GradeHub como siempre: cuando quede aprobado, te avisamos al abrir la app y podrás invitar a tu directiva.</p></div>${volver}`;
+  if(c.estado==='rechazado')return `<div class="centro-hero centro-hero-gris"><span class="centro-hero-k">NO PUDIMOS VERIFICARLO</span><h3>Tu postulación no quedó aprobada</h3>
+    <p>No logramos confirmar que el centro sea real con el Instagram o el correo que dejaste. Si fue un error, escríbenos o postula de nuevo con otro dato de contacto.</p></div>
+    ${c.rol==='presidencia'?'<button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirPostulacionCentro">Postular de nuevo</button>':''}${escribenos}${volver}`;
+  if(c.estado==='suspendido')return `<div class="centro-hero centro-hero-gris"><span class="centro-hero-k">CUENTA EN PAUSA</span><h3>Suspendimos el centro por ahora</h3>
+    <p>Mientras esté suspendido no salen avisos ni ayudantías, y nada se borra. Escríbenos para saber por qué y volver a activarlo.</p></div>${escribenos}${volver}`;
+  if(c.estado!=='aprobado')return '';
+  // Primeros pasos: desaparecen cuando están hechos.
+  const presidencia=c.rol==='presidencia';
+  const dir=centroDirectiva[c.id],avisos=centroAvisos[c.id];
+  const pasos=[];
+  if(presidencia)pasos.push({hecho:(Array.isArray(dir)?dir.length:c.miembros||1)>1,t:'Invita a tu directiva',d:'Un link por persona, cada una con su cuenta.',accion:'invitarACentro'});
+  pasos.push({hecho:Array.isArray(avisos)&&avisos.length>0,t:'Publica tu primer aviso',d:'Le llega en Inicio a quienes estudian tu carrera.',accion:'abrirAvisoCentro'});
+  if(!Array.isArray(avisos)||pasos.every(p=>p.hecho))return '';
+  return `<div class="centro-hero"><span class="centro-hero-k">TU CENTRO YA ESTÁ EN GRADEHUB</span><h3>Primeros pasos</h3>
+    <ol class="centro-pasos">${pasos.map((p,i)=>`<li class="centro-paso${p.hecho?' centro-paso-hecho':''}"><span class="centro-paso-n num" aria-hidden="true">${p.hecho?'✓':i+1}</span>
+      <span class="centro-miembro-t"><b>${p.t}</b><span>${p.hecho?'Listo':p.d}</span></span>
+      ${p.hecho?'':`<button type="button" class="centro-paso-boton" data-accion="${p.accion}">${p.accion==='invitarACentro'?'Invitar':'Escribir'}</button>`}</li>`).join('')}</ol></div>`;
 }
 async function cargarDirectivaCentro(id){
   try{
@@ -252,7 +309,7 @@ async function invitarACentro(){
   centroInvitacion=link;
   modal.innerHTML=codigo?`
     <div class="modal-title">Invita a tu directiva</div>
-    <p class="centro-ayuda">Mándale este link a una persona de la directiva. Sirve una vez y vence en 7 días.</p>
+    <p class="centro-ayuda">Mándale este link a una persona de la directiva. Sirve una vez y vence en 7 días; para otra persona, crea otro link.</p>
     <p class="centro-link-invitacion">${esc(link)}</p>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Listo</button><button type="button" class="btn-confirm" data-accion="compartirInvitacionCentro">Compartir link</button></div>`
     :`<div class="modal-title">No pudimos crear la invitación</div><p class="centro-ayuda">Intenta de nuevo en un rato.</p><div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Entendido</button></div>`;
