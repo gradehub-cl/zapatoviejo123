@@ -24,7 +24,7 @@ chk('el login ofrece «Soy centro de alumnos»', /id="auth-centro" data-accion="
 
 console.log('\n=== SQL ===');
 const tablas=[...sql.matchAll(/create table if not exists public\.(\w+)/g)].map(m=>m[1]);
-chk('siete tablas', tablas.length===7);
+chk('diez tablas', tablas.length===10);
 chk('todas con RLS y sin grants directos', tablas.every(t=>sql.includes(`alter table public.${t} enable row level security;`)&&sql.includes(`revoke all on public.${t} from public, anon, authenticated;`)));
 chk('toda columna de usuario apunta a auth.users', !/uuid (not null )?references auth\.users\(id\)(?! on delete (cascade|set null))/.test(sql));
 chk('miembros se borran con la cuenta', /user_id     uuid not null references auth\.users\(id\) on delete cascade/.test(sql));
@@ -61,6 +61,14 @@ chk('el QR no se resuelve sin sesión', /grant execute on function public\.centr
 chk('solo cuentas nuevas suman a la bienvenida', /created_at > now\(\) - interval '2 days'/.test(sql));
 chk('el QR solo propone universidad y carrera si la persona no eligió', /function aplicarBienvenidaCentro\(\)[\s\S]{0,700}obStep>2\|\|selectedTenant\)return;/.test(src) && !/function aplicarBienvenidaCentro\(\)[\s\S]{0,1400}S\.(tenant|carrera)=/.test(src));
 chk('el código de bienvenida vive en su propia clave', /CLAVE_BIENVENIDA_CENTRO='gradehub_bienvenida_centro'/.test(src));
+
+console.log('\n=== Verificado por el CA y encuestas (fase 5) ===');
+chk('el voto no se guarda junto a quién votó', /create table if not exists public\.centro_encuesta_votos \(\s*encuesta_id[^,]*,\s*user_id[^,]*,\s*primary key \(encuesta_id, user_id\)\s*\);/.test(sql));
+chk('resultados solo desde 10 votos', (sql.match(/total >= 10/g)||[]).length>=2);
+chk('a los estudiantes no les llegan resultados con la encuesta', /function public\.encuestas_centros\(p_tenant text\)[\s\S]{0,200}pregunta text, opciones text\[\], hasta timestamptz\)/.test(sql));
+chk('el sello solo va sobre el programa intacto', /const sello=def&&!pautaEditada\(r\)&&typeof selloCentroDeRamo==='function'/.test(leer('render-main.js')));
+chk('un error en el programa le llega a Administración con segundo factor', /function public\.admin_programas_con_error\(\)[\s\S]{0,300}perform admin\.exigir_administrador\(\)/.test(sql));
+chk('el sello no toca ponderaciones', !/function (enviarVerificacionCentro|abrirVerificacionCentro)[\s\S]{0,1600}(r|ramo)\.categorias\s*=/.test(src));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 if(fail)process.exit(1);

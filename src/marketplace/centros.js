@@ -154,7 +154,7 @@ async function renderCentro(){
   if(!c){caja.innerHTML='';return;}
   const estado={pendiente:'<span class="centro-pill centro-pill-gris">En revisión</span>',aprobado:'<span class="centro-pill">✓ Centro verificado</span>',suspendido:'<span class="centro-pill centro-pill-gris">Suspendido</span>',rechazado:'<span class="centro-pill centro-pill-gris">No aprobado</span>'}[c.estado]||'';
   const presidencia=c.rol==='presidencia';
-  const proximas=[['Verificado por el CA','Sello en los programas que revisaron'],['Encuestas','Pregúntale algo a tu carrera, en anónimo']];
+  const proximas=[];
   const dir=centroDirectiva[c.id];
   const filasDir=Array.isArray(dir)?dir.map(m=>`<li class="centro-miembro"><span class="perfil-avatar centro-avatar-mini" aria-hidden="true">${esc((m.username||'m')[0].toUpperCase())}</span>
       <span class="centro-miembro-t"><b>${m.es_yo?'Tú':m.username?'@'+esc(m.username):'Miembro sin @'}</b><span>${m.rol==='presidencia'?'Presidencia':'Directiva'}</span></span>
@@ -169,9 +169,11 @@ async function renderCentro(){
     ${c.estado==='aprobado'?htmlAvisosCentro(c):''}
     ${c.estado==='aprobado'?htmlAyudantiasCentro(c):''}
     ${c.estado==='aprobado'?htmlEstadisticasCentro(c):''}
+    ${c.estado==='aprobado'?htmlEncuestasCentro(c):''}
+    ${c.estado==='aprobado'?htmlVerificadoCentro(c):''}
     ${c.estado==='aprobado'?htmlBienvenidaCentro(c):''}
-    <h3 class="centro-seccion">Lo que viene</h3>
-    <ul class="centro-lista">${proximas.map(([t,d])=>`<li class="centro-item"><span class="centro-miembro-t"><b>${t}</b><span>${d}</span></span><span class="centro-pill centro-pill-gris">Pronto</span></li>`).join('')}</ul>
+    ${proximas.length?`<h3 class="centro-seccion">Lo que viene</h3>`:''}
+    ${proximas.length?`<ul class="centro-lista">${proximas.map(([t,d])=>`<li class="centro-item"><span class="centro-miembro-t"><b>${t}</b><span>${d}</span></span><span class="centro-pill centro-pill-gris">Pronto</span></li>`).join('')}</ul>`:''}
     ${c.estado==='aprobado'?`<h3 class="centro-seccion">Directiva</h3>
     <ul class="centro-lista">${filasDir}
       ${presidencia?`<li><button type="button" class="centro-accion" data-accion="invitarACentro">+ Invitar a la directiva</button></li>`:''}</ul>
@@ -180,6 +182,8 @@ async function renderCentro(){
   if(c.estado==='aprobado'&&!Array.isArray(centroAvisos[c.id]))cargarAvisosCentro(c.id);
   if(c.estado==='aprobado')pedirEstadisticasCentro(c);
   if(c.estado==='aprobado'&&!Array.isArray(centroAyudantias[c.id]))cargarAyudantiasCentro(c.id);
+  if(c.estado==='aprobado'&&!Array.isArray(centroEncuestas[c.id]))cargarEncuestasCentro(c.id);
+  if(c.estado==='aprobado'&&!Array.isArray(centroVerificaciones[c.id]))cargarVerificacionesCentro(c.id);
 }
 async function cargarDirectivaCentro(id){
   try{
@@ -553,6 +557,160 @@ function contarBienvenidaCentro(){
   try{supabaseClient.rpc('centro_bienvenida_contar',{p_codigo:codigo}).then(()=>{},()=>{});}catch(e){}
 }
 
+// ── Encuestas (fase 5) ──
+// Una pregunta de 2 a 4 opciones. El servidor anota que alguien votó, nunca
+// qué eligió; los resultados se ven desde 10 votos.
+let centroEncuestas={};
+async function cargarEncuestasCentro(id){
+  try{const {data,error}=await supabaseClient.rpc('centro_mis_encuestas',{p_centro:id});centroEncuestas[id]=error||!Array.isArray(data)?[]:data;}
+  catch(e){centroEncuestas[id]=[];}
+  if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
+}
+function htmlResultadosEncuesta(opciones,votos,total){
+  if(!Array.isArray(votos))return `<span class="num">${total} ${total===1?'voto':'votos'} · los resultados se ven desde 10</span>`;
+  return `<span class="num">${total} votos</span>`+opciones.map((o,i)=>{
+    const pct=total?Math.round(100*(votos[i]||0)/total):0;
+    return `<span class="encuesta-res"><span class="encuesta-res-t"><span>${esc(o)}</span><span class="num">${pct}%</span></span><span class="encuesta-res-barra" aria-hidden="true"><span style="width:${pct}%"></span></span></span>`;
+  }).join('');
+}
+function htmlEncuestasCentro(c){
+  const lista=centroEncuestas[c.id];
+  const ahora=Date.now();
+  const filas=Array.isArray(lista)?lista.map(e=>{
+    const abierta=!e.retirado&&new Date(e.hasta).getTime()>ahora;
+    return `<li class="centro-item centro-encuesta-item"><span class="centro-miembro-t"><b>${esc(e.pregunta)}</b>${htmlResultadosEncuesta(e.opciones||[],e.votos,e.total||0)}<span>${e.retirado?'Retirada':abierta?'Abierta hasta el '+esc(fechaCortaCentro(e.hasta)):'Cerrada'}</span></span>${abierta?`<button type="button" class="centro-quitar" data-accion="retirarEncuestaCentro" data-args='${esc(JSON.stringify([e.id]))}' aria-label="Cerrar la encuesta">Cerrar</button>`:''}</li>`;
+  }).join(''):'<li class="centro-item"><span class="centro-miembro-t"><span>Cargando…</span></span></li>';
+  return `<h3 class="centro-seccion">Encuestas</h3>
+    <p class="centro-ayuda">Pregúntale algo a tu carrera. Es anónimo: nadie sabe qué votó quién, ni ustedes. Hasta 2 por semana.</p>
+    <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirEncuestaCentro"${Array.isArray(lista)?'':' disabled'}>Nueva encuesta</button>
+    ${Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
+}
+function abrirEncuestaCentro(){
+  const c=centroActivo();if(!c)return;
+  const carreras=c.carreras||[];
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML=`
+    <div class="modal-title">Nueva encuesta</div>
+    <label class="centro-campo">Pregunta<input type="text" id="centro-enc-pregunta" class="modal-input" maxlength="140" autocomplete="off" placeholder="¿Qué día prefieren la ayudantía?"></label>
+    ${[1,2,3,4].map(n=>`<label class="centro-campo">Opción ${n}${n>2?' (opcional)':''}<input type="text" id="centro-enc-op${n}" class="modal-input" maxlength="60" autocomplete="off"></label>`).join('')}
+    <div class="centro-fila-campos">
+      <label class="centro-campo">Para<select id="centro-enc-carrera" class="modal-input">${carreras.length>1?'<option value="">Todas sus carreras</option>':''}${carreras.map(k=>`<option value="${esc(k)}">${esc(nombreCarreraCentro(k))}</option>`).join('')}</select></label>
+      <label class="centro-campo">Año<select id="centro-enc-anio" class="modal-input"><option value="">Todos</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}.º año</option>`).join('')}</select></label>
+      <label class="centro-campo">Dura<select id="centro-enc-dias" class="modal-input">${[[1,'1 día'],[3,'3 días'],[7,'1 semana']].map(([d,t])=>`<option value="${d}"${d===3?' selected':''}>${t}</option>`).join('')}</select></label>
+    </div>
+    <p class="centro-error" id="centro-error" role="alert"></p>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button type="button" class="btn-confirm" id="centro-enc-enviar" data-accion="enviarEncuestaCentro">Publicar</button></div>`;
+  openModal();
+}
+async function enviarEncuestaCentro(){
+  const c=centroActivo();if(!c)return;
+  const v=id=>(document.getElementById(id)?.value||'').trim();
+  const error=document.getElementById('centro-error'),boton=document.getElementById('centro-enc-enviar');
+  const decir=t=>{if(error)error.textContent=t;};
+  const pregunta=v('centro-enc-pregunta');
+  const opciones=[1,2,3,4].map(n=>v('centro-enc-op'+n)).filter(Boolean);
+  if(pregunta.length<5)return decir('Escribe la pregunta.');
+  if(opciones.length<2)return decir('Pon al menos 2 opciones.');
+  if(boton){boton.disabled=true;boton.textContent='Publicando…';}
+  let e=null;
+  try{
+    const r=await supabaseClient.rpc('centro_crear_encuesta',{p_centro:c.id,p_pregunta:pregunta,p_opciones:opciones,
+      p_carrera:v('centro-enc-carrera')||null,p_anio:v('centro-enc-anio')?Number(v('centro-enc-anio')):null,p_dias:Number(v('centro-enc-dias'))||3});
+    e=r.error;
+  }catch(x){e=x;}
+  if(e){if(boton){boton.disabled=false;boton.textContent='Publicar';}return decir(/2 encuestas/.test(e.message||'')?'Ya hicieron 2 encuestas esta semana.':'No pudimos publicarla. Intenta de nuevo.');}
+  closeModal();
+  if(typeof showToast==='function')showToast('Encuesta publicada');
+  delete centroEncuestas[c.id];cargarEncuestasCentro(c.id);
+}
+async function retirarEncuestaCentro(id){
+  const c=centroActivo();if(!c)return;
+  try{await supabaseClient.rpc('centro_retirar_encuesta',{p_encuesta:id});}catch(e){}
+  delete centroEncuestas[c.id];cargarEncuestasCentro(c.id);
+}
+
+// ── Verificado por el CA (fase 5) ──
+// La directiva compara el programa que tenemos con el de su carrera. Si
+// coincide, la ficha del ramo muestra «Revisado por …»; si no, le llega a
+// Administración. El sello nunca cambia una ponderación.
+let centroVerificaciones={};
+async function cargarVerificacionesCentro(id){
+  try{const {data,error}=await supabaseClient.rpc('centro_mis_verificaciones',{p_centro:id});centroVerificaciones[id]=error||!Array.isArray(data)?[]:data;}
+  catch(e){centroVerificaciones[id]=[];}
+  if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
+}
+function evalsDePrograma(def){const l=Array.isArray(def)?def:(def&&Array.isArray(def.evals)?def.evals:[]);return l.filter(x=>Array.isArray(x)&&x.length>=2);}
+function ramosConProgramaCentro(c){
+  const vistos=new Set(),out=[];
+  (c.carreras||[]).forEach(k=>{
+    const malla=typeof mallaDeCarrera==='function'?mallaDeCarrera(c.tenant,k):null;
+    if(!malla)return;
+    Object.values(malla).forEach(sem=>(Array.isArray(sem)?sem:[]).forEach(n=>{
+      const nombre=typeof n==='string'?n:(n&&(n.nombre||n.n));
+      if(!nombre)return;
+      const clave=normName(nombre);
+      if(vistos.has(clave))return;
+      const def=typeof pautaOficialDelRamo==='function'?pautaOficialDelRamo(nombre,c.tenant):null;
+      if(!def||!evalsDePrograma(def).length)return;
+      vistos.add(clave);
+      let sigla=null;try{sigla=siglaDeRamo({nombre,origen:{tenant:c.tenant,carrera:k}},c.tenant);}catch(e){}
+      out.push({nombre,clave,sigla});
+    }));
+  });
+  return out;
+}
+function htmlVerificadoCentro(c){
+  const lista=centroVerificaciones[c.id];
+  const ramos=ramosConProgramaCentro(c);
+  if(!ramos.length)return '';
+  const por=new Map((Array.isArray(lista)?lista:[]).map(v=>[v.ramo_key,v]));
+  const revisados=ramos.filter(r=>por.has(r.clave)).length;
+  return `<h3 class="centro-seccion">Verificado por el CA</h3>
+    <p class="centro-ayuda num">Revisen el programa que tenemos de cada ramo. Si coincide, sus compañeros ven «Revisado por ${esc(c.nombre)}» en la ficha. Llevan ${revisados} de ${ramos.length}.</p>
+    <ul class="centro-lista">${ramos.map(r=>{
+      const v=por.get(r.clave);
+      const pill=!v?'<span class="centro-pill centro-pill-gris">Revisar</span>':v.estado==='coincide'?'<span class="centro-pill">✓ Coincide</span>':'<span class="centro-pill centro-pill-error">Con error</span>';
+      return `<li><button type="button" class="centro-fila-boton" data-accion="abrirVerificacionCentro" data-args='${esc(JSON.stringify([r.clave]))}'><span class="centro-miembro-t"><b>${esc(r.nombre)}${r.sigla?` <span class="centro-sigla">${esc(r.sigla)}</span>`:''}</b></span>${pill}</button></li>`;
+    }).join('')}</ul>`;
+}
+function abrirVerificacionCentro(clave){
+  const c=centroActivo();if(!c)return;
+  const r=ramosConProgramaCentro(c).find(x=>x.clave===clave);if(!r)return;
+  const def=pautaOficialDelRamo(r.nombre,c.tenant);
+  const evals=evalsDePrograma(def);
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML=`
+    <div class="modal-title">${esc(r.nombre)}</div>
+    <p class="centro-ayuda">Así calculamos este ramo. Compáralo con el programa de este semestre.</p>
+    <ul class="centro-lista centro-lista-programa">${evals.map(([n,p,o])=>`<li class="centro-item"><span class="centro-miembro-t"><b>${esc(n)}${o&&o.slots>1?` <span class="centro-sigla">×${o.slots}</span>`:''}</b></span><span class="num">${esc(String(p).replace('.',','))}%</span></li>`).join('')}</ul>
+    <label class="centro-campo">Si algo no coincide, cuéntanos qué<textarea id="centro-ver-nota" class="modal-input centro-textarea" maxlength="500" rows="3" placeholder="Ej.: el examen vale 40%, no 30%"></textarea></label>
+    <p class="centro-error" id="centro-error" role="alert"></p>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="enviarVerificacionCentro" data-args='${esc(JSON.stringify([clave,'difiere']))}'>Tiene un error</button><button type="button" class="btn-confirm" data-accion="enviarVerificacionCentro" data-args='${esc(JSON.stringify([clave,'coincide']))}'>Coincide</button></div>`;
+  openModal();
+}
+async function enviarVerificacionCentro(clave,estado){
+  const c=centroActivo();if(!c)return;
+  const r=ramosConProgramaCentro(c).find(x=>x.clave===clave);if(!r)return;
+  const nota=(document.getElementById('centro-ver-nota')?.value||'').trim();
+  const error=document.getElementById('centro-error');
+  if(estado==='difiere'&&nota.length<5){if(error)error.textContent='Cuenta qué no coincide, así lo corregimos.';return;}
+  let e=null;
+  try{const res=await supabaseClient.rpc('centro_verificar_programa',{p_centro:c.id,p_ramo_key:clave,p_ramo:r.nombre,p_sigla:r.sigla||null,p_estado:estado,p_nota:nota||null});e=res.error;}
+  catch(x){e=x;}
+  if(e){if(error)error.textContent='No pudimos guardarlo. Intenta de nuevo.';return;}
+  closeModal();
+  if(typeof showToast==='function')showToast(estado==='coincide'?'Listo: tus compañeros verán el sello':'Gracias, lo vamos a revisar');
+  delete centroVerificaciones[c.id];cargarVerificacionesCentro(c.id);
+}
+// Ficha del ramo: sello si un centro aprobado revisó este programa.
+let verificacionesCentroInicio=[];
+function selloCentroDeRamo(r){
+  if(!r||!r.nombre||!Array.isArray(verificacionesCentroInicio))return null;
+  const clave=normName(r.nombre);
+  const v=verificacionesCentroInicio.find(x=>x.ramo_key===clave);
+  return v?v.centro:null;
+}
+
 // ── Avisos a tu carrera (fase 2) ──
 // Hasta 2 cada 7 días. Llegan al Inicio de quien estudia esa carrera; el
 // celular decide si le corresponde. «Alcance»: cuántos, nunca quiénes.
@@ -667,8 +825,38 @@ async function pedirAvisosCentroInicio(){
     try{const {data,error}=await supabaseClient.rpc(nombre,{p_tenant:S.tenant});return error||!Array.isArray(data)?[]:data;}
     catch(e){return [];}
   };
-  const [avisos,ayudantias]=await Promise.all([pedir('avisos_centros'),pedir('ayudantias_centros')]);
-  avisosCentroInicio=avisos;ayudantiasCentroInicio=ayudantias;
+  const [avisos,ayudantias,encuestas,verificaciones]=await Promise.all([pedir('avisos_centros'),pedir('ayudantias_centros'),pedir('encuestas_centros'),pedir('verificaciones_centros')]);
+  avisosCentroInicio=avisos;ayudantiasCentroInicio=ayudantias;encuestasCentroInicio=encuestas;verificacionesCentroInicio=verificaciones;
+  renderAvisosCentroInicio();
+}
+// Encuestas en Inicio: una a la vez. El celular recuerda qué votó para
+// mostrarle su elección; el servidor no lo sabe.
+let encuestasCentroInicio=[];
+const CLAVE_ENCUESTAS_VOTADAS='gradehub_centro_encuestas_votadas';
+let resultadosEncuestaInicio={};
+function encuestasVotadasCentro(){try{const v=JSON.parse(leerClaveLocal(CLAVE_ENCUESTAS_VOTADAS)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+function encuestaCentroParaMi(lista){
+  if(!Array.isArray(lista)||!S.carrera||S.tipoCuenta==='profesor')return null;
+  const cerrados=listaLocalCentro(CLAVE_AVISOS_CENTRO_CERRADOS),silenciados=listaLocalCentro(CLAVE_CENTROS_SILENCIADOS);
+  const anio=anioCarreraEstudiante();
+  return lista.find(e=>{
+    const carreras=e.carrera?[e.carrera]:(e.carreras||[]);
+    if(!carreras.includes(S.carrera))return false;
+    if(e.anio&&anio&&e.anio!==anio)return false;
+    return !cerrados.includes(e.id)&&!silenciados.includes(e.centro_id);
+  })||null;
+}
+async function votarEncuestaCentro(id,opcion){
+  const votadas=encuestasVotadasCentro();
+  if(votadas[id])return;
+  votadas[id]=opcion;
+  const ids=Object.keys(votadas);if(ids.length>100)delete votadas[ids[0]];
+  ponerClaveLocal(CLAVE_ENCUESTAS_VOTADAS,JSON.stringify(votadas));
+  renderAvisosCentroInicio();
+  try{
+    const {data,error}=await supabaseClient.rpc('centro_votar_encuesta',{p_encuesta:id,p_opcion:opcion});
+    if(!error&&data)resultadosEncuestaInicio[id]=data;
+  }catch(e){}
   renderAvisosCentroInicio();
 }
 // Solo las de ramos que la persona tiene este semestre, de su carrera.
@@ -695,10 +883,20 @@ function renderAvisosCentroInicio(){
   if(avisosCentroInicio===null){caja.hidden=true;pedirAvisosCentroInicio();return;}
   const avisos=avisosCentroParaMi(avisosCentroInicio);
   const ayudantias=ayudantiasCentroParaMi(ayudantiasCentroInicio);
-  if(!avisos.length&&!ayudantias.length){caja.hidden=true;caja.innerHTML='';return;}
+  const encuesta=encuestaCentroParaMi(encuestasCentroInicio);
+  if(!avisos.length&&!ayudantias.length&&!encuesta){caja.hidden=true;caja.innerHTML='';return;}
   caja.hidden=false;
   const voy=listaLocalCentro(CLAVE_AYUDANTIAS_VOY);
-  caja.innerHTML=ayudantias.map(a=>`<article class="home-centro-aviso" aria-label="Ayudantía de ${esc(a.centro)}">
+  const votada=encuesta?encuestasVotadasCentro()[encuesta.id]:null;
+  const res=encuesta?resultadosEncuestaInicio[encuesta.id]:null;
+  const htmlEncuesta=encuesta?`<article class="home-centro-aviso" aria-label="Encuesta de ${esc(encuesta.centro)}">
+      <div class="home-centro-de"><span class="centro-mono centro-mono-mini" aria-hidden="true">${esc(monogramaCentro(encuesta.centro))}</span><b>${esc(encuesta.centro)}</b>
+        <button type="button" class="home-centro-cerrar" data-accion="cerrarAvisoCentro" data-args='${esc(JSON.stringify([encuesta.id]))}' aria-label="Cerrar encuesta">${typeof ICONO_AGENTE_CERRAR!=='undefined'?ICONO_AGENTE_CERRAR:'×'}</button></div>
+      <h3>${esc(encuesta.pregunta)}</h3>
+      ${votada?`<p class="encuesta-gracias">Votaste «${esc((encuesta.opciones||[])[votada-1]||'')}». Es anónimo.</p>${res&&Array.isArray(res.votos)?`<div class="encuesta-resultados">${htmlResultadosEncuesta(encuesta.opciones||[],res.votos,res.total||0)}</div>`:''}`
+        :`<div class="encuesta-opciones" role="group" aria-label="Opciones">${(encuesta.opciones||[]).map((o,i)=>`<button type="button" class="encuesta-opcion" data-accion="votarEncuestaCentro" data-args='${esc(JSON.stringify([encuesta.id,i+1]))}'>${esc(o)}</button>`).join('')}</div><p class="encuesta-nota">Anónimo: nadie sabe qué votaste.</p>`}
+    </article>`:'';
+  caja.innerHTML=htmlEncuesta+ayudantias.map(a=>`<article class="home-centro-aviso" aria-label="Ayudantía de ${esc(a.centro)}">
       <div class="home-centro-de"><span class="centro-mono centro-mono-mini" aria-hidden="true">${esc(monogramaCentro(a.centro))}</span><b>${esc(a.centro)}</b>
         <button type="button" class="home-centro-cerrar" data-accion="cerrarAvisoCentro" data-args='${esc(JSON.stringify([a.id]))}' aria-label="Cerrar ayudantía">${typeof ICONO_AGENTE_CERRAR!=='undefined'?ICONO_AGENTE_CERRAR:'×'}</button></div>
       <h3>Ayudantía de ${esc(a.ramo)}</h3>
@@ -732,6 +930,8 @@ async function pintarCentrosAdmin(raiz){
   if(!caja)return;
   let lista;
   try{const {data,error}=await supabaseClient.rpc('admin_centros');lista=error?null:(Array.isArray(data)?data:[]);}catch(e){lista=null;}
+  let errores=[];
+  if(lista!==null){try{const {data,error}=await supabaseClient.rpc('admin_programas_con_error');errores=error||!Array.isArray(data)?[]:data;}catch(e){errores=[];}}
   if(!caja.isConnected)return;
   if(lista===null){caja.hidden=true;return;}
   const pendientes=lista.filter(c=>c.estado==='pendiente'),otros=lista.filter(c=>c.estado!=='pendiente');
@@ -744,6 +944,7 @@ async function pintarCentrosAdmin(raiz){
   caja.innerHTML=`<h3>Centros de alumnos${pendientes.length?` <span class="ag-count">${pendientes.length}</span>`:''}</h3>
     ${pendientes.length?pendientes.map(fila).join(''):'<p class="admin-hig-nota">Sin centros por revisar.</p>'}
     ${otros.length?`<details class="admin-centros-otros"><summary>Ver ${otros.length} ${otros.length===1?'centro revisado':'centros revisados'}</summary>${otros.map(fila).join('')}</details>`:''}
+    ${errores.length?`<details class="admin-centros-otros" open><summary>${errores.length} ${errores.length===1?'programa con error':'programas con error'} según los centros</summary>${errores.map(e=>`<article class="admin-centro"><div class="admin-centro-cabeza"><div><b>${esc(e.ramo)}${e.sigla?` · ${esc(e.sigla)}`:''}</b><span>${esc(e.centro)} · ${esc(String(e.tenant||'').toUpperCase())}</span></div></div><p class="admin-centro-meta">${esc(e.nota||'')}</p></article>`).join('')}</details>`:''}
     <p class="admin-hig-nota">Antes de aprobar, confirma por el Instagram o el correo del centro que quien postuló es de la directiva.</p>`;
   caja.querySelectorAll('[data-admin-centro-estado]').forEach(b=>b.addEventListener('click',async()=>{
     const art=b.closest('[data-admin-centro]');if(!art)return;
