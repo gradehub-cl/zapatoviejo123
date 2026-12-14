@@ -162,6 +162,12 @@ jobs:
       - name: Sellar assets por contenido
         run: node bin/sellar-assets.js dist
 
+      # CSP sin 'unsafe-inline' en modo «solo informar»: resúmenes de los
+      # <script> en línea de lo que se publica. No bloquea nada; los avisos
+      # llegan a /csp-reporte (PostHog, evento csp_violacion).
+      - name: CSP estricta en modo informe
+        run: node bin/csp-estricta.js dist
+
       # main es la rama de producción del proyecto en Pages; cualquier otra
       # queda como vista previa en <rama>.gradehub.pages.dev.
       - name: Publicar en Cloudflare Pages
