@@ -107,7 +107,7 @@ chk('sin coincidencia segura, null (va escrito a mano)',enCat({nombre:'Derecho R
 
 console.log('\n=== En la app: de la foto a la revisión y a los ramos ===');
 run(`S.tenant='udd';S.carrera=null;S.ramos=[];save=()=>{};renderHome=()=>{};track=()=>{};showToast=(m)=>{globalThis.__toast=m;};closeModal=()=>{};openModal=()=>{};`);
-chk('en la web la UDD no tiene la foto',run('fuenteHorarioFoto()')===null);
+chk('en la web la UDD también tiene la foto (2026-12-14)',run('!!fuenteHorarioFoto()&&fuenteHorarioFoto().generico===true'));
 ctx.window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'};
 chk('en la app sí, con el lector de cualquier horario',run('!!fuenteHorarioFoto()&&fuenteHorarioFoto().generico===true'));
 run('abrirImportarHorarioBuscacursos()');

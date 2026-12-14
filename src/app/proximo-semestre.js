@@ -1,4 +1,4 @@
-// ─── ARMA TU PRÓXIMO SEMESTRE (solo app, solo UC) ───────────────────────────
+// ─── ARMA TU PRÓXIMO SEMESTRE (app y web, solo UC) ──────────────────────────
 // Pantalla del armador (2/4, motor en armador-horario.js) con el aviso de
 // requisitos (3/3, motor en requisitos-uc.js). El estudiante elige los ramos
 // que quiere tomar el próximo período; por cada uno le decimos si cumple los
@@ -13,6 +13,7 @@
 //
 // Solo UC porque la oferta y los requisitos salen de BuscaCursos y del
 // catálogo UC; no hay fuente equivalente para otras universidades.
+// En la web también desde el 2026-12-14 (Lucas): solo lee datos públicos.
 const PROXIMO_UNIVERSIDADES=new Set(['uc']);
 const PROXIMO_ESPERA_MS=8000;
 const PROXIMO_MAX_RAMOS=8;
@@ -25,7 +26,7 @@ function proximoEstadoInicial(dueno=null){
     estadoReq:'listo',estadoHorarios:'listo',paso:'ramos',opcion:0};
 }
 function proximoSemestreDisponible(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&PROXIMO_UNIVERSIDADES.has(S.tenant);
+  return !esCuentaProfesor()&&PROXIMO_UNIVERSIDADES.has(S.tenant);
 }
 // '2026-2' → '2027-1'; '2027-1' → '2027-2'. Fuera de forma, null.
 function periodoSiguiente(periodo){

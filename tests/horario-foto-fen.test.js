@@ -98,9 +98,9 @@ const grilla=[
   await run('leerFotoHorario(__input)');
   chk('en la UC no se propone horario aunque la foto traiga horas',run("_horarioUCReconocido.length===1&&_horarioUCReconocido[0].horario.length===0"));
   run("S.tenant='uai'");
-  // La UAI usa el lector de cualquier horario (#1443), pero solo en la app:
-  // en la web el importador no se abre.
-  chk('en la web, una universidad con lector solo de la app no abre el importador',run("abrirImportarHorarioBuscacursos()")===undefined&&run("fuenteHorarioFoto('uai')")===null&&run("HORARIO_FOTO_POR_TENANT.uai.soloApp")===true);
+  // La UAI usa el lector de cualquier horario (#1443); desde el 2026-12-14
+  // también en la web (Lucas: las herramientas de la app, en la web).
+  chk('en la web la UAI también tiene el lector de cualquier horario',run("fuenteHorarioFoto('uai').generico")===true);
 
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);

@@ -140,7 +140,8 @@ const codigos=t=>run(`extraerCodigosHorarioBuscacursos(normalizarTextoOcrHorario
   chk('si el lector no carga, lo dice',/No pudimos leer la foto/.test(get('m-horario-estado').textContent)&&run('__g===1'));
   run("leerFotoOcr=async()=>[{texto:'Lunes Martes CAT',palabras:[]}]");
   await run('leerFotoHorario(__input)');
-  chk('una foto sin siglas lo dice',/No encontramos siglas en la foto/.test(get('m-horario-estado').textContent));
+  // Desde el 2026-12-14 la web, como la app, prueba el lector de cualquier horario antes de rendirse.
+  chk('una foto sin siglas ni ramos lo dice y ofrece escribirlos a mano',/escribe tus ramos a mano/.test(get('m-horario-estado').textContent)&&get('m-horario-a-mano').hidden===false);
 
   console.log('\n=== El lector vive en este dominio ===');
   const archivos=['tesseract.min.js','worker.min.js','tesseract-core-simd-lstm.wasm.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz','LICENSE.txt'];
