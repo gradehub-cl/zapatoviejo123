@@ -25,6 +25,9 @@ const PANTALLAS={
  onboard:"S.onboardingDone=false;enterOnboarding()",
  home:"showTab('home')",ramo:"showTab('home');openRamo('r1')",
  agenda:"showTab('agenda')",stats:"showTab('stats')",perfil:"showTab('perfil')",
+ // Las hojas más usadas: anotar y editar una nota.
+ 'agregar nota':"showTab('home');openRamo('r1');openAddNotaModal('c1')",
+ 'editar nota':"showTab('home');openRamo('r1');openEditNotaModal('c1','n1')",
 };
 const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'gh-axe-'));
 const chrome=spawn(ejecutable,['--headless','--no-sandbox','--no-proxy-server','--remote-debugging-pipe','--no-first-run','--no-default-browser-check','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+perfil,'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});
@@ -75,5 +78,5 @@ const FUERA=`[...document.querySelectorAll('a[href],button,input,select,textarea
 }catch(e){fallas.push('Error: '+(e.stack||e));}
  finally{const fin=new Promise(r=>chrome.once('exit',r));chrome.kill();await Promise.race([fin,delay(3000)]);server.close();try{fs.rmSync(perfil,{recursive:true,force:true});}catch{}}
  if(fallas.length){console.error('\n'+fallas.join('\n'));process.exitCode=1;}
- else console.log('PASS accesibilidad: axe WCAG 2.2 AA sin hallazgos serios, nada alcanzable fuera de pantalla y contraste ≥ 4,5:1 en 7 pantallas × claro/oscuro.');
+ else console.log('PASS accesibilidad: axe WCAG 2.2 AA sin hallazgos serios, nada alcanzable fuera de pantalla y contraste ≥ 4,5:1 en '+Object.keys(PANTALLAS).length+' pantallas × claro/oscuro.');
 })();

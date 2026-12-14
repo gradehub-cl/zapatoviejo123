@@ -182,7 +182,8 @@ no, borra el registro del service worker y sus cachés y recarga.
 
 **La accesibilidad también se prueba sola.** `tests/accesibilidad-axe.test.js`
 abre la app en un Chrome real (390 px, claro y oscuro, datos sintéticos) y corre
-axe-core en acceso, onboarding, Inicio, ficha, Agenda, Estadísticas y Perfil.
+axe-core en acceso, onboarding, Inicio, ficha, Agenda, Estadísticas, Perfil y
+las hojas de agregar y editar nota.
 Falla con hallazgos serios o críticos de WCAG 2.2 AA, con controles que el Tab o
 VoiceOver alcanzan fuera de la pantalla (las pestañas del carrusel van `inert`)
 o con texto bajo 4,5:1. Sin Chrome en la máquina se salta; `CHROME_PATH` indica
