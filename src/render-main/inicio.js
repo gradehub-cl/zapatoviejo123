@@ -267,7 +267,7 @@ function renderHome(){
     const recienCerrado=ramoRecienCerrado(progresosAnteriores.get(r.id),prog.pct);
     let metaHtml;
     if(nc===0){
-      metaHtml=`<span class="ramo-meta-text">Sin evaluaciones</span>`;
+      metaHtml=`<span class="ramo-meta-text">${ramoSinNota(r)?'Sin nota · por asistencia':'Sin evaluaciones'}</span>`;
     } else if(nn===0){
       metaHtml=`<span class="ramo-meta-text">${nc} ${nc===1?'evaluación':'evaluaciones'}</span>`;
     } else {

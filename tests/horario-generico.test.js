@@ -132,6 +132,24 @@ chk('agrega los dos ramos con su horario',ramos.length===4&&ramos.filter(x=>x.ho
 chk('con el nombre corregido, sin espacios de más',ramos.some(x=>x.nombre==='Introducción a la Minería'));
 chk('a Álgebra solo se le puso el horario: notas y ponderaciones iguales',(x=>x.categorias[0].evaluaciones[0].nota===5.5&&x.horario.length===3)(ramos.find(x=>x.id==='r1')));
 chk('el horario que ya tenía Comunicación quedó igual',JSON.stringify(ramos.find(x=>x.id==='r2').horario.map(b=>[b.dias,b.inicio,b.fin]))===JSON.stringify([[['L'],'09:00','10:00']]));
+// Dos ramos con el mismo nombre y distintas siglas no comparten sección ni horario.
+run(`var leerOriginal=ramosDeFotoGenerico;
+  ramosDeFotoGenerico=()=>[{nombre:'Taller Sintético',codigo:'SYN200',codigoVeces:2,seccion:3,
+    horario:[{dias:['L'],inicio:'11:00',fin:'12:00'}]}];
+  S.ramos=[{id:'homonimo',nombre:'Taller Sintético',sigla:'SYN100',categorias:[],horario:[]}];`);
+await run('reconocerHorarioGenerico(__l)');
+chk('una sigla distinta ofrece el ramo nuevo',run("_horarioUCReconocido.some(r=>r.sigla==='SYN200')&&_horarioSeccionesUC.length===0"));
+run(`ctx_checks=[..._horarioUCReconocido.map((r,i)=>({checked:true,dataset:{i:String(i)},cls:'.horario-ramo-check'})),
+  ..._horarioSeccionesUC.map((r,i)=>({checked:true,dataset:{i:String(i)},cls:'.horario-seccion-check'}))];`);
+run('aplicarHorarioBuscacursos()');
+chk('ni la sección ni el bloque caen en el homónimo',run("S.ramos.length===2&&S.ramos[0].seccion==null&&S.ramos[0].horario.length===0&&S.ramos[1].sigla==='SYN200'&&S.ramos[1].horario.length===1"));
+run(`ramosDeFotoGenerico=()=>[{nombre:'Taller Sintético',codigo:null,seccion:3,
+    horario:[{dias:['L'],inicio:'11:00',fin:'12:00'}]}];
+  S.ramos=[{id:'s1',nombre:'Taller Sintético',sigla:'SYN100',categorias:[],horario:[]},
+    {id:'s2',nombre:'Taller Sintético',sigla:'SYN200',categorias:[],horario:[]}];`);
+await run('reconocerHorarioGenerico(__l)');
+chk('sin sigla y con homónimos, deja la decisión para la ficha',run("_horarioSeccionesUC.length===0&&_horarioUCReconocido.length===0&&_horarioAvisosUC.some(t=>t.includes('mismo nombre'))"));
+run('ramosDeFotoGenerico=leerOriginal;');
 // Un nombre borrado no crea un ramo vacío.
 run(`S.ramos=[];`);await run('reconocerHorarioGenerico(__l)');
 run(`_horarioUCReconocido.forEach((r,i)=>nombreRevisionHorario(i,'   '));ctx_checks=_horarioUCReconocido.map((r,i)=>({checked:true,dataset:{i:String(i)},cls:'.horario-ramo-check'}));`);
