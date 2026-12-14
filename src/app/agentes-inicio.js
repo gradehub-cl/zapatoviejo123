@@ -501,18 +501,30 @@ function bloqueDePropuestaClase(p){
   const b=r&&copiarHorario(r.horario).find(x=>x.dias.includes(diaDeFechaHorario(p.fecha))&&x.inicio===p.inicio);
   return {r,b:b||null};
 }
-// Lo que se guarda en `cambios[fecha]`.
+// Una propuesta altera solo los campos que trae para esa ocurrencia.
 function cambioDePropuestaClase(p,b){
   if(p.suspendida)return {noVoy:true};
-  return {inicio:p.nuevoInicio||b.inicio,fin:p.nuevoFin||b.fin,sala:p.sala!==null?p.sala:(b.sala||'')};
+  const actual=b.cambios?.[p.fecha];
+  return {
+    inicio:p.nuevoInicio??actual?.inicio??b.inicio,
+    fin:p.nuevoFin??actual?.fin??b.fin,
+    sala:p.sala??actual?.sala??b.sala,
+    ...(actual?.fecha?{fecha:actual.fecha}:{}),
+  };
+}
+function conflictoPropuestaClase(p,actual){
+  if(p.suspendida&&actual?.fecha)return 'Ya moviste esa clase a otro día. Revisa su nueva fecha en Horario.';
+  if(!p.suspendida&&actual?.noVoy)return 'Marcaste que no vas ese día. Para guardar el cambio, vuelve a activar la clase en Horario.';
+  return '';
 }
 function claseYaCambiada(p){
   const {b}=bloqueDePropuestaClase(p);
-  const c=b&&b.cambios&&b.cambios[p.fecha];
-  if(!c)return false;
-  if(p.suspendida)return c.noVoy===true;
-  const quiere=cambioDePropuestaClase(p,b);
-  return !c.noVoy&&!c.fecha&&(c.inicio||b.inicio)===quiere.inicio&&(c.fin||b.fin)===quiere.fin&&(c.sala!==undefined?c.sala:(b.sala||''))===quiere.sala;
+  const actual=b?.cambios?.[p.fecha];
+  if(!actual)return false;
+  if(p.suspendida)return actual.noVoy===true;
+  return !actual.noVoy
+    &&(!p.nuevoInicio||(actual.inicio===p.nuevoInicio&&actual.fin===p.nuevoFin))
+    &&(p.sala===null||(actual.sala??b.sala)===p.sala);
 }
 // «de el correo» → «del correo»: la fuente la escribe el agente.
 function deFuenteAgente(f){
@@ -540,16 +552,21 @@ function abrirPropuestaClase(id){
   const p=propuestasClaseVigentes().find(x=>x.id===id);
   const {r,b}=p?bloqueDePropuestaClase(p):{};
   if(!p||!r){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
+  const actual=b?.cambios?.[p.fecha];
+  const conflicto=b?conflictoPropuestaClase(p,actual):`Esa clase ya no está en tu horario (${p.inicio}).`;
   let cuerpo,boton='';
-  if(!b){
-    cuerpo=`<p class="agent-proposal-warning">Esa clase ya no está en tu horario (${esc(p.inicio)}).</p>`;
+  if(conflicto){
+    cuerpo=`<p class="agent-proposal-warning">${esc(conflicto)}</p>`;
   }else{
-    // Solo lo que cambia, con el antes tachado: la hora, la sala o la clase entera.
+    const horaActual=`${actual?.inicio??b.inicio}–${actual?.fin??b.fin}`;
+    const salaActual=(actual?.sala??b.sala)||'Sin sala';
+    const alcance=p.suspendida?'Queda apagada ese día: no sale en tu semana, el widget ni los avisos.'
+      :actual?.fecha?`La clase sigue movida al ${fechaClaseTexto(actual.fecha)}.`:'Solo ese día.';
     const fila=(t,a,d)=>`<div><dt>${esc(t)}</dt><dd><span class="agente-datos-antes">${esc(a)}</span><span aria-hidden="true">→</span><span class="sr-only">pasa a</span><b>${esc(d)}</b></dd></div>`;
-    const filas=p.suspendida?fila(b.tipo||'Clase',`${b.inicio}–${b.fin}`,'Suspendida')
-      :(p.nuevoInicio?fila('Hora',`${b.inicio}–${b.fin}`,`${p.nuevoInicio}–${p.nuevoFin}`):'')+(p.sala!==null?fila('Sala',b.sala||'Sin sala',p.sala):'');
+    const filas=p.suspendida?fila(b.tipo||'Clase',horaActual,'Suspendida')
+      :(p.nuevoInicio?fila('Hora',horaActual,`${p.nuevoInicio}–${p.nuevoFin}`):'')+(p.sala!==null?fila('Sala',salaActual,p.sala):'');
     cuerpo=`<dl class="agente-datos-lista">${filas}</dl>
-      <p class="agent-proposal-help">${p.suspendida?'Queda apagada ese día: no sale en tu semana, el widget ni los avisos.':'Solo ese día.'} Las demás semanas no cambian.</p>`;
+      <p class="agent-proposal-help">${esc(alcance)} Las demás semanas no cambian.</p>`;
     boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaClase('${esc(p.id)}')">Guardar cambio</button>`;
   }
   document.getElementById('modal-content').innerHTML=`
@@ -566,6 +583,7 @@ function aplicarPropuestaClase(id){
   const p=propuestasClaseVigentes().find(x=>x.id===id);
   const {r,b}=p?bloqueDePropuestaClase(p):{};
   if(!p||!r||!b)return closeModal();
+  if(conflictoPropuestaClase(p,b.cambios?.[p.fecha]))return abrirPropuestaClase(id);
   if(!cambiarDiaHorario(r.id,b.id,p.fecha,cambioDePropuestaClase(p,b))){showToast('No se pudo guardar ese cambio',true);return;}
   resolverPropuestaClase(id,'aplicada');
   if(typeof track==='function')track('cambio_clase_agente_aplicado',{suspendida:p.suspendida});
