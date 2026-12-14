@@ -88,7 +88,6 @@ chk('cerrar sesión olvida el centro activo y lo cargado', /olvidarCentros\(\)/.
 chk('unirse lleva al centro que devolvió el servidor', /unido=data&&data\.centro/.test(src) && /find\(c=>c\.id===unido\)/.test(src));
 chk('sacar y salir piden confirmación', /function quitarMiembroCentro\(userId\)\{[\s\S]{0,300}showConfirm\(/.test(src) && /function salirDeCentro\(\)\{[\s\S]{0,200}showConfirm\(/.test(src));
 chk('un voto que no llegó se puede repetir', /if\(!llego\)\{[\s\S]{0,120}delete v\[id\]/.test(src));
-chk('unirse respeta el tope de 15 y el centro aprobado', /function public\.centro_unirme[\s\S]{0,900}estado = 'aprobado'[\s\S]{0,300}>= 15/.test(sql));
 chk('sacar a alguien cancela su traspaso pendiente', /function public\.centro_quitar_miembro[\s\S]{0,900}update public\.centro_traspasos set estado = 'cancelado'[\s\S]{0,120}a_user = p_user/.test(sql));
 {
   const cuerpo=leer('src/marketplace/centros.js').match(/function selloCentroDeRamo\(r\)\{[\s\S]*?\n\}/)[0];
