@@ -6636,6 +6636,19 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 :is(.ras-leyenda li,.ras-estado)::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.4rem;border-radius:50%;background:var(--ras-nivel);vertical-align:.05em;}
 .ras-leyenda .ras-cero::before{background:none;box-shadow:inset 0 0 0 1.5px var(--est-linea2);}
 .ras-razon small{white-space:nowrap;}
+/* «Dónde poner tu esfuerzo» y lo que viene (2026-12-14). */
+.ras-esfuerzo{display:grid;align-content:start;}
+.ras-esfuerzo .ras-cabeza{margin:0 0 .3rem;}
+:where(.profesor-hig) .ras-esfuerzo-lista .ras-fila{grid-template-columns:minmax(0,1fr) minmax(4rem,7rem) 2rem;min-height:48px;}
+.ras-esfuerzo-lista .ras-fila[aria-pressed=true]{background:var(--est-sel-suave);}
+.ras-esfuerzo-barra{display:block;height:.5rem;}
+.ras-esfuerzo-barra>i{display:block;height:100%;border-radius:99px;background:var(--est-linea);}
+.ras-esfuerzo-barra>i>i{display:block;height:100%;border-radius:99px;background:var(--est-sel);}
+.ras-esfuerzo-n{text-align:right;font-variant-numeric:tabular-nums;}
+.ras-esfuerzo-n b{font-size:1.0625rem;}
+.ras-alerta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--est-linea);border-radius:16px;background:var(--est-sel-suave);color:var(--fg);font-size:.9375rem;}
+.ras-alerta p{margin:0;max-width:60ch;}
+.profesor-hig .ras-alerta .agent-refresh{min-height:44px;margin:0;}
 @container(max-width:52rem){.ras-grid,.ras-arriba{grid-template-columns:minmax(0,1fr);}}
 @container(max-width:28rem){
   .ras .ras-cifras .adm-metrica{padding:.65rem .7rem;align-content:start;}

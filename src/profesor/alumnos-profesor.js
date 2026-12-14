@@ -315,7 +315,7 @@ function resumenAlumnosPanelHTML(resumen,{seccion=false,soloPruebas=false,filtro
           ${metricaAdminHTML({titulo:soloPruebas?'Prom. pruebas':'Prom. alumnos',valor:nota(g.promedio),pie:chica&&g.conNotas?`${g.conNotas} con nota`:''})}
           ${metricaAdminHTML({titulo:seccion?'GradeHub · sección':'GradeHub',valor:nota(ref?.promedio),pie:pieReferencia(g,ref)})}
           <div class="${direccion}">${metricaAdminHTML({titulo:'Diferencia',valor:difTexto})}</div>
-          ${metricaAdminHTML({titulo:'Reprobando',valor:g.semaforo.neutral===g.alumnos?'—':String(g.semaforo.bad),pie:g.semaforo.bad?'Reforzar':''})}
+          ${metricaAdminHTML({titulo:'Reprobando',valor:g.semaforo.neutral===g.alumnos?'—':String(g.semaforo.bad),pie:g.semaforo.bad?'Necesitan apoyo':''})}
         </div>
         <div class="ramos-acciones">${marcar?`<button type="button" class="agent-refresh ramos-ver" data-marcar-ramo="${esc(g.clave)}" aria-label="Marcar evaluaciones de ${esc(g.nombre)}">Marcar</button>`:''}<button type="button" class="agent-refresh ramos-ver" data-ver-ramo="${esc(g.sigla||g.nombre)}" aria-label="Ver alumnos de ${esc(g.nombre)}">Ver alumnos</button></div>
       </div>

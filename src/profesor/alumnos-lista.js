@@ -3,7 +3,7 @@
 // alumno con dos ramos puede ir bien en uno y mal en otro (Salva Ramos,
 // 2026-11-03). Sigue a Estadísticas: tokens `.est`, sin teñir por tema, y el
 // rojo solo para quien va reprobando o ya no alcanza.
-const LISTA_PESTANAS=[['todos','Todos'],['apoyo','Por apoyar'],['semana','Esta semana'],['sin','Sin notas']];
+const LISTA_PESTANAS=[['todos','Todos'],['apoyo','Necesitan apoyo'],['semana','Esta semana'],['sin','Sin notas']];
 function estadoListaPanel(){return {tab:'todos',ramo:''};}
 const claveRamoListaPanel=f=>f.ramo?String((typeof siglaDeRamo==='function'&&siglaDeRamo(f.ramo))||f.ramo.sigla||f.ramo.nombre):'';
 function filasListaPanel(alumnos,ahora=new Date()){
