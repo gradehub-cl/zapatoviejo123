@@ -1576,6 +1576,69 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 /* «Ver perfil» del profesor dentro de una clase abierta. */
 .catalogo-clase-perfil:empty{display:none;}
 .catalogo-clase-perfil{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+/* Descuentos por tipo de alumno (2026-12-14): el código se pide con «Ver código». */
+.catalogo-clase-codigos[hidden]{display:none;}
+.catalogo-codigos{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:12px;}
+.catalogo-codigos h4{margin:0 0 6px;font-size:.8125rem;font-weight:700;color:var(--fg);}
+.catalogo-codigos ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;}
+.catalogo-codigos li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:.8125rem;color:var(--fg2);}
+.catalogo-codigos li b{color:var(--primary);font-variant-numeric:tabular-nums;}
+.catalogo-codigos li small{color:var(--fg3);font-size:.75rem;}
+.catalogo-codigo-ver{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--primary);border-radius:10px;background:transparent;color:var(--primary);font:600 .8125rem var(--font-ui);cursor:pointer;}
+.catalogo-codigo-ver:focus-visible,.catalogo-codigo-valor:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.catalogo-codigo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;}
+.catalogo-codigo-valor{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px dashed var(--primary);border-radius:10px;background:var(--primary-light);color:var(--primary);font:inherit;cursor:pointer;}
+.catalogo-codigo-valor b{font-size:.9375rem;letter-spacing:.06em;font-variant-numeric:tabular-nums;}
+.catalogo-codigo-valor small{color:var(--primary);font-size:.6875rem;font-weight:600;}
+/* El profe arma sus dos descuentos dentro del anuncio. */
+.clase-descuentos[hidden]{display:none;}
+.clase-descuentos{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.clase-descuentos h4{margin:0 0 4px;font-size:.9375rem;font-weight:700;color:var(--fg);}
+.clase-descuento-fila{margin:12px 0 0;padding:12px;border:1px solid var(--border);border-radius:12px;min-width:0;}
+.clase-descuento-fila legend{padding:0 4px;font-size:.875rem;font-weight:700;color:var(--fg);}
+.clase-descuento-fila .profesor-info{margin:0 0 8px;}
+.clase-descuento-campos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;}
+.clase-descuento-campos label{display:grid;gap:4px;font-size:.75rem;color:var(--fg3);min-width:0;}
+.clase-descuento-campos input[type]{min-height:44px;width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums;}
+.clase-descuento-pct input[type]{padding-right:28px;}
+.clase-descuento-pct{position:relative;display:block;}
+.clase-descuento-pct i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--fg3);pointer-events:none;}
+.clase-descuento-pedidos{margin:8px 0 0;font-size:.8125rem;color:var(--fg2);}
+.clase-descuento-pedidos b{color:var(--fg);font-variant-numeric:tabular-nums;}
+.clase-descuento-acciones .clase-accion{width:auto;padding:0 16px;}
+/* Reseñas verificadas de profes (2026-12-14). Estrellas en el color de la marca: nunca verde. */
+.catalogo-clase-resenas[hidden],.clases-resenas[hidden]{display:none;}
+.catalogo-clase-resenas{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.catalogo-clase-resenas h4,.clases-resenas h3{margin:0 0 6px;font-size:.875rem;font-weight:700;color:var(--fg);}
+.clases-resenas{margin:0 0 20px;padding:16px;border:1px solid var(--border);border-radius:14px;}
+.resenas-resumen{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.8125rem;color:var(--fg2);}
+.resenas-resumen b{font-size:1.25rem;color:var(--fg);font-variant-numeric:tabular-nums;}
+.resenas-vacio{color:var(--fg3);}
+.resena-estrellas{color:var(--primary);letter-spacing:1px;font-size:.875rem;}
+.resena-estrellas i{font-style:normal;color:var(--border2);}
+.resenas-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+.resenas-lista li{padding:10px 0;border-top:1px solid var(--border);}
+.resenas-lista li:first-child{border-top:0;padding-top:0;}
+.resenas-lista p{margin:4px 0;font-size:.8125rem;line-height:1.45;color:var(--fg);overflow-wrap:anywhere;}
+.resenas-lista small,.resenas-nota{font-size:.75rem;color:var(--fg3);}
+.resenas-lista small{display:block;margin-top:2px;}
+.resenas-nota{margin:8px 0;line-height:1.4;}
+.resenas-mas{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--primary);font:600 .8125rem var(--font-ui);cursor:pointer;}
+.resenas-mas:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.resena-form{margin-top:8px;display:grid;gap:8px;}
+.resena-form fieldset{border:0;margin:0;padding:0;min-width:0;}
+.resena-form legend{font-size:.8125rem;font-weight:700;color:var(--fg);margin-bottom:4px;}
+.resena-elegir{display:flex;gap:2px;}
+.resena-elegir label{position:relative;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;font-size:1.5rem;color:var(--border2);}
+.resena-elegir input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+.resena-elegir label:has(~ label input:checked),.resena-elegir label:has(input:checked){color:var(--primary);}
+.resena-elegir label:has(input:focus-visible){outline:2px solid var(--primary);outline-offset:-2px;border-radius:10px;}
+.resena-form textarea{display:block;width:100%;box-sizing:border-box;min-height:88px;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg2);color:var(--fg);font:400 .875rem/1.45 var(--font-ui);resize:vertical;}
+.resena-form textarea:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.resena-anonima{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.8125rem;color:var(--fg);}
+.resena-anonima input{width:22px;height:22px;}
+.resena-acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.resena-acciones .catalogo-clase-contacto{margin-top:0;min-height:44px;padding:0 20px;border:0;cursor:pointer;font-family:var(--font-ui);}
 .catalogo-clase-perfil .perfil-publico-abrir{min-height:44px;}
 .perfil-publico{display:grid;gap:10px;margin-top:10px;}
 .perfil-publico-cabeza{display:flex;align-items:center;gap:12px;}
@@ -5975,6 +6038,8 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .est-falta{font-size:13px;color:var(--fg3);text-align:right;line-height:1.25;}
 .est-flecha{color:var(--fg3);font-size:17px;text-align:right;}
 .est .est-mas,.est-nadie button{display:block;margin:12px auto 10px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--est-tile);font-size:14px;}
+/* Sin más filas, «Mostrar 50 más» se esconde: la regla de arriba le ganaba a [hidden]. */
+.est .est-mas[hidden]{display:none;}
 .est-nadie{padding:40px 24px;text-align:center;color:var(--fg3);}
 .est-pie{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;color:var(--fg3);font-size:13px;padding:16px 8px 0;}
 /* «Por completar» baja hasta la lista: que la barra de arriba no la tape. */
@@ -6502,6 +6567,19 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 :is(.ras-leyenda li,.ras-estado)::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.4rem;border-radius:50%;background:var(--ras-nivel);vertical-align:.05em;}
 .ras-leyenda .ras-cero::before{background:none;box-shadow:inset 0 0 0 1.5px var(--est-linea2);}
 .ras-razon small{white-space:nowrap;}
+/* «Dónde poner tu esfuerzo» y lo que viene (2026-12-14). */
+.ras-esfuerzo{display:grid;align-content:start;}
+.ras-esfuerzo .ras-cabeza{margin:0 0 .3rem;}
+:where(.profesor-hig) .ras-esfuerzo-lista .ras-fila{grid-template-columns:minmax(0,1fr) minmax(4rem,7rem) 2rem;min-height:48px;}
+.ras-esfuerzo-lista .ras-fila[aria-pressed=true]{background:var(--est-sel-suave);}
+.ras-esfuerzo-barra{display:block;height:.5rem;}
+.ras-esfuerzo-barra>i{display:block;height:100%;border-radius:99px;background:var(--est-linea);}
+.ras-esfuerzo-barra>i>i{display:block;height:100%;border-radius:99px;background:var(--est-sel);}
+.ras-esfuerzo-n{text-align:right;font-variant-numeric:tabular-nums;}
+.ras-esfuerzo-n b{font-size:1.0625rem;}
+.ras-alerta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--est-linea);border-radius:16px;background:var(--est-sel-suave);color:var(--fg);font-size:.9375rem;}
+.ras-alerta p{margin:0;max-width:60ch;}
+.profesor-hig .ras-alerta .agent-refresh{min-height:44px;margin:0;}
 @container(max-width:52rem){.ras-grid,.ras-arriba{grid-template-columns:minmax(0,1fr);}}
 @container(max-width:28rem){
   .ras .ras-cifras .adm-metrica{padding:.65rem .7rem;align-content:start;}

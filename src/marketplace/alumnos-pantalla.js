@@ -369,6 +369,20 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
     if(!vigente()||typeof e.target?.closest!=='function')return;
     const b=e.target.closest('button'),d=b?.dataset||{};
     if(d.rasColumna!==undefined){resumenEstado.dia=Number(d.rasColumna);return pintarResumen(`[data-ras-columna="${resumenEstado.dia}"]`);}
+    // Tocar un ramo en «Dónde poner tu esfuerzo» filtra el Resumen por ese ramo; tocarlo otra vez lo suelta.
+    if(d.rasRamoElegir!==undefined){resumenEstado.ramo=d.rasRamoElegir;resumenEstado.limite=0;return pintarResumen('[data-ras-ramo]');}
+    if(d.rasViene!==undefined){
+      const grupo=(alcanceResumen.viene||[])[Number(d.rasViene)]?.grupo;
+      if(!grupo)return;
+      const modal=document.getElementById('modal-content');
+      modal.innerHTML=alumnosDiaResumenHTML(grupo);openModal();
+      modal.querySelectorAll('[data-ver-alumno]').forEach(fila=>fila.addEventListener('click',()=>{
+        if(!vigente())return;
+        const al=alumnos.find(x=>String(x.id)===fila.dataset.verAlumno);
+        if(al){closeModal();abrirFicha(al,fila);}
+      }));
+      return;
+    }
     if(d.rasMas!==undefined){
       const antes=resumenEstado.limite||paginaResumen();resumenEstado.limite=antes+paginaResumen();
       return pintarResumen(`.ras-tarjeta:first-child .ras-lista li:nth-child(${antes+1}) button`,true);

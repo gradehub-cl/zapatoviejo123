@@ -131,7 +131,7 @@ function editorDescuentoAdminHTML(a,estado='cargando',conCodigo=false){
     :estado==='error'?'No pudimos comprobar si se puede editar el descuento. Vuelve a abrir el panel para intentarlo de nuevo.'
     :'Comprobando edición del descuento…';
   return `<h4>Descuento por venir de GradeHub</h4>
-    <p class="admin-descuento-actual">Actual: <b>${pct===null?'Sin descuento':esc(textoDescuentoClase({descuento:pct,codigo}).replace(/^−/,''))}</b></p>
+    <p class="admin-descuento-actual">Actual: <b>${pct===null?'Sin descuento':esc(pct+'% en la primera clase'+(codigo?' · código '+codigo:''))}</b></p>
     ${estado!=='listo'?`<p class="profesor-info" role="status">${aviso}</p>`:
       `<label for="${campo}">Descuento · %</label>
       <input id="${campo}" type="number" min="1" max="50" step="1" inputmode="numeric" data-descuento-pct value="${pct===null?'':pct}" aria-describedby="${campo}-ayuda ${campo}-error">

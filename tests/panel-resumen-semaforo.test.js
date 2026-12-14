@@ -41,8 +41,11 @@ test('«Cómo van» dice lo más urgente y cada tramo lleva palabra y cuenta',()
   for(const palabra of ['Reprobando','Al borde','Aprobando','Sin notas'])assert.match(html,new RegExp(`<li data-nivel="\\w+"[^>]*><b>\\d+</b> ${palabra}</li>`));
   assert.match(html,/class="ras-semaforo" aria-hidden="true"/,'la barra es decorativa: la leyenda trae los datos');
   assert.match(html,/class="ras-estado" data-nivel="bad">Reprobando/,'la fila de atención marca su estado');
-  // Las tres cifras de siempre siguen ahí.
-  for(const t of ['Alumnos conectados','Necesitan atención','Evaluaciones en 7 días'])assert(html.includes(t));
+  // Desde el 2026-12-14 las tres cifras dejan su lugar a «Dónde poner tu
+  // esfuerzo» (por ramo, cuántos necesitan apoyo) y un solo nombre: «Necesitan apoyo».
+  for(const t of ['Dónde poner tu esfuerzo','Necesitan apoyo'])assert(html.includes(t));
+  assert(!html.includes('Necesitan atención'));
+  assert.match(html,/data-ras-ramo-elegir="[^"]+" aria-pressed="false"/,'tocar un ramo filtra el Resumen');
 });
 
 test('sin casos no hay tarjeta; solo sin notas, no se habla de reprobar',()=>{
