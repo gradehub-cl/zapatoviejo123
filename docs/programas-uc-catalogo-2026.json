@@ -1228,6 +1228,74 @@
      65
     ]
    ]
+  },
+  {
+   "sigla": "TTF073",
+   "nombre": "Fin de los Tiempos. Mitos y Realidad",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF073",
+   "leido": "2026-12-14T02:45:55.998Z",
+   "evaluationHash": "d02e20a3ac9d942c17fd3dd0524e4677ef8afb2924c08a089a108197ba67e6f9",
+   "textoFuente": "V.  EVALUACIONES\n-      Informe de pelicula: 15%\n-      Control de lectura: 25%\n-      Prueba escrita: 30%\n-      Examen final Oral: 30%",
+   "evals": [
+    [
+     "Informe de película",
+     15
+    ],
+    [
+     "Control de lectura",
+     25
+    ],
+    [
+     "Prueba escrita",
+     30
+    ],
+    [
+     "Examen final oral",
+     30
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF081",
+   "nombre": "Cristianismo y Disidencia: Una Mirada Histórica",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF081",
+   "leido": "2026-12-14T02:45:55.998Z",
+   "evaluationHash": "b1c9ad1ed6ced12ffb404044ef48520451ba8e08e31e1aa1723cb4b8d8106fa9",
+   "textoFuente": "V.  EVALUACION\n-      3 Pruebas parciales: 20% c/u\n-      Examen final: 40%\n-      Asistencia minima: 75%",
+   "evals": [
+    [
+     "Pruebas parciales",
+     60,
+     {
+      "slots": 3
+     }
+    ],
+    [
+     "Examen final",
+     40
+    ]
+   ]
+  },
+  {
+   "sigla": "TTF100",
+   "nombre": "Arte y Revelación",
+   "url": "https://catalogo.uc.cl/index.php?tmpl=component&option=com_catalogo&view=programa&sigla=TTF100",
+   "leido": "2026-12-14T02:45:55.998Z",
+   "evaluationHash": "9c684ed4102312acd5aa022375240a601c78857e2c813495476ae65c4f319786",
+   "textoFuente": "V. EVALUACION\n- 2 Pruebas: 30% c/u\n- Ensayo : 40%",
+   "evals": [
+    [
+     "Pruebas",
+     60,
+     {
+      "slots": 2
+     }
+    ],
+    [
+     "Ensayo",
+     40
+    ]
+   ]
   }
  ],
  "fuera": [
