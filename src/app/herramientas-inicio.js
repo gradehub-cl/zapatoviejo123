@@ -5,11 +5,14 @@
 // Perfil › Herramientas; acá solo quedan más a mano. En la app y en la web
 // (Lucas, 2026-11-23): las herramientas ya existían en la web, esto solo las
 // acerca. Canvas sigue apareciendo solo donde está su plugin nativo.
+// Lupa con una estrella: buscar lo que opinan otros de un ramo o un profe.
+const ICONO_OPINIONES='<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/><path d="m10.5 7.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>';
 const ICONO_HERRAMIENTAS='<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
 // Qué herramientas ve esta cuenta. Función pura, como gruposPerfil.
-function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false}){
+function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conOpiniones=false}){
   const lista=[['calculadora','Calculadora de nota']];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre']);
+  if(conOpiniones)lista.push(['opiniones','Buscar ramos y profes']);
   if(conHorario)lista.push(['horario','Subir foto del horario']);
   if(conCanvas)lista.push(['canvas','Traer notas de Canvas']);
   if(conFicha)lista.push(['ficha','Cargar semestres pasados']);
@@ -21,12 +24,14 @@ const ACCIONES_HERRAMIENTAS={
   ficha:()=>openAvanceCurricular(),
   canvas:()=>openSettings('canvas',{volverA:'Inicio',accionCanvas:'notas'}),
   proximo:()=>abrirProximoSemestre(),
+  opiniones:()=>abrirBuscarOpiniones({desde:'inicio'}),
 };
 function herramientasInicioDisponibles(){
   if(esCuentaProfesor())return [];
   return herramientasInicio({conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
-    conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()});
+    conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
+    conOpiniones:typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()});
 }
 // La llama renderHome: el botón se ve solo si hay herramientas para esta cuenta.
 function pintarHerramientasInicio(){
@@ -39,7 +44,7 @@ function pintarHerramientasInicio(){
   const menu=document.getElementById('herramientas-menu');
   if(!menu)return;
   menu.innerHTML=lista.map(([clave,titulo])=>`<button type="button" role="menuitem" data-herramienta="${clave}">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${clave==='canvas'?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${clave==='canvas'?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='opiniones'?ICONO_OPINIONES:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
   menu.querySelectorAll('[data-herramienta]').forEach(b=>b.addEventListener('click',()=>{
     cerrarHerramientasInicio(false);
     const accion=ACCIONES_HERRAMIENTAS[b.dataset.herramienta];if(accion)accion();
