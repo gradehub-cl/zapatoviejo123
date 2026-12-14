@@ -185,9 +185,10 @@ begin
   if not found or i.usada_at is not null or i.expira_at < now() then
     raise exception 'la invitación no existe o ya venció';
   end if;
-  -- Revisión 14-12: el tope de 15 se miraba solo al crear el link, y varios
-  -- links creados con 14 personas lo pasaban. Un centro suspendido tampoco suma.
-  if not exists (select 1 from public.centros where id = i.centro_id and estado = 'aprobado') then
+  -- Revisión de seguridad 2026-12-14: el tope de 15 y el estado se revisan al
+  -- canjear, no solo al crear (varias invitaciones abiertas pasaban el tope, y
+  -- una de un centro suspendido seguía sirviendo).
+  if (select estado from public.centros where id = i.centro_id) <> 'aprobado' then
     raise exception 'la invitación no existe o ya venció';
   end if;
   if not exists (select 1 from public.centro_miembros where centro_id = i.centro_id and user_id = auth.uid())
@@ -484,11 +485,17 @@ declare c public.centros%rowtype;
 begin
   perform public.centro_validar(p_centro, p_carrera);
   select * into c from public.centros where id = p_centro;
+  -- Solo cuentas de 14 días o más con correo confirmado (revisión de seguridad
+  -- 2026-12-14): si no, quien maneja un centro completa el mínimo de 30 con
+  -- cuentas falsas de notas conocidas y despeja a la única persona real.
   return query
     select u.user_id, u.data from public.user_ramos u
+      join auth.users au on au.id = u.user_id
      where u.data->>'tenant' = c.tenant
        and u.data->>'carrera' = any (case when p_carrera is null then c.carreras else array[p_carrera] end)
-       and coalesce(u.data->>'tipoCuenta', '') <> 'profesor';
+       and coalesce(u.data->>'tipoCuenta', '') <> 'profesor'
+       and au.created_at <= now() - interval '14 days'
+       and au.email_confirmed_at is not null;
 end; $$;
 revoke all on function public.centro_base(uuid, text) from public, anon, authenticated;
 
@@ -866,7 +873,8 @@ grant execute on function public.admin_programas_con_error() to authenticated;
 -- Encuestas: una pregunta de 2 a 4 opciones a la carrera. El voto se cuenta en
 -- la encuesta y, aparte, se anota SOLO que esa cuenta ya votó (para que vote
 -- una vez). Nunca se guarda qué eligió quién. Los resultados se ven desde 10
--- votos, para que nadie despeje el voto de un compañero.
+-- votos y SOLO cuando la encuesta cerró (revisión de seguridad 2026-12-14): si
+-- se vieran en vivo, mirar antes y después de que alguien vota dice qué votó.
 create table if not exists public.centro_encuestas (
   id          uuid primary key default gen_random_uuid(),
   centro_id   uuid not null references public.centros(id) on delete cascade,
@@ -937,7 +945,8 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   if public.centro_rol(p_centro) is null then raise exception 'no eres parte de este centro'; end if;
   return query select e.id, e.pregunta, e.opciones,
-      case when e.total >= 10 then e.votos end, e.total, e.carrera, e.anio, e.desde, e.hasta, e.retirado_at is not null
+      case when e.total >= 10 and (e.retirado_at is not null or e.hasta <= now()) then e.votos end,
+      e.total, e.carrera, e.anio, e.desde, e.hasta, e.retirado_at is not null
     from public.centro_encuestas e where e.centro_id = p_centro order by e.created_at desc limit 20;
 end; $$;
 revoke all on function public.centro_mis_encuestas(uuid) from public, anon;
@@ -958,7 +967,9 @@ $$;
 revoke all on function public.encuestas_centros(text) from public, anon;
 grant execute on function public.encuestas_centros(text) to authenticated;
 
--- Votar devuelve los resultados (desde 10 votos) para mostrarlos al tiro.
+-- Votar ya no devuelve resultados: la encuesta sigue abierta y verlos en vivo
+-- dejaría despejar votos ajenos (ver arriba). Solo vota gente de la misma
+-- universidad del centro, para que cuentas de otro lado no inflen una opción.
 create or replace function public.centro_votar_encuesta(p_encuesta uuid, p_opcion integer)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare yo uuid := auth.uid(); e public.centro_encuestas%rowtype; ya boolean := false;
@@ -967,6 +978,10 @@ begin
   select * into e from public.centro_encuestas where id = p_encuesta;
   if e.id is null or e.retirado_at is not null or now() not between e.desde and e.hasta then raise exception 'la encuesta ya cerró'; end if;
   if p_opcion is null or p_opcion < 1 or p_opcion > array_length(e.opciones, 1) then raise exception 'opción inválida'; end if;
+  if not exists (select 1 from public.user_ramos u join public.centros c on c.id = e.centro_id
+                  where u.user_id = yo and u.data->>'tenant' = c.tenant) then
+    raise exception 'esta encuesta es para otra universidad';
+  end if;
   begin
     insert into public.centro_encuesta_votos (encuesta_id, user_id) values (p_encuesta, yo);
   exception when unique_violation then ya := true;
@@ -975,8 +990,7 @@ begin
     update public.centro_encuestas set votos[p_opcion] = votos[p_opcion] + 1, total = total + 1
      where id = p_encuesta returning * into e;
   end if;
-  return jsonb_build_object('ya_habia_votado', ya, 'total', e.total,
-    'votos', case when e.total >= 10 then to_jsonb(e.votos) end);
+  return jsonb_build_object('ya_habia_votado', ya, 'total', null, 'votos', null);
 end; $$;
 revoke all on function public.centro_votar_encuesta(uuid, integer) from public, anon;
 grant execute on function public.centro_votar_encuesta(uuid, integer) to authenticated;

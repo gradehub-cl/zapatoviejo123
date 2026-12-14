@@ -53,9 +53,9 @@ begin
 end;
 $$;
 
--- Publica (o actualiza) lo que la app calculó. Se guarda solo lo que pasa el
--- filtro: lo demás se descarta, no se rechaza, para no frenar una sincronización.
-create or replace function public.publicar_mis_notas(p_ramos jsonb)
+-- La activación explícita crea la fila. Las sincronizaciones actualizan una
+-- fila existente para que una publicación atrasada no revierta la revocación.
+create or replace function public.publicar_mis_notas(p_ramos jsonb, p_activar boolean)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare uid uuid := public.amigos_exigir_sesion(); limpio jsonb;
 begin
@@ -76,10 +76,22 @@ begin
     from (select r from jsonb_array_elements(case when jsonb_typeof(p_ramos) = 'array' then p_ramos else '[]'::jsonb end) r
            where jsonb_typeof(r) = 'object' and coalesce(btrim(r ->> 'sigla'), '') ~ '^[A-Za-z0-9 _.-]{2,20}$'
            limit 30) t;
-  insert into public.amigos_notas(user_id, ramos) values (uid, limpio)
-  on conflict (user_id) do update set ramos = excluded.ramos, updated_at = now();
+  if p_activar is true then
+    insert into public.amigos_notas(user_id, ramos) values (uid, limpio)
+    on conflict (user_id) do update set ramos = excluded.ramos, updated_at = now();
+  else
+    update public.amigos_notas set ramos = limpio, updated_at = now() where user_id = uid;
+    if not found then raise exception 'Activa Compartir notas en la versión más reciente de GradeHub.'; end if;
+  end if;
   return jsonb_array_length(limpio);
 end;
+$$;
+
+-- Firma de la app 1.0 (App Store) y webs en caché: activa como siempre.
+-- Las versiones nuevas sincronizan con p_activar => false.
+create or replace function public.publicar_mis_notas(p_ramos jsonb)
+returns integer language sql set search_path = '' as $$
+  select public.publicar_mis_notas(p_ramos, true)
 $$;
 
 create or replace function public.dejar_de_compartir_notas()
@@ -119,7 +131,8 @@ $$;
 do $$
 declare f text;
 begin
-  foreach f in array array['amigos_notas_estado()', 'publicar_mis_notas(jsonb)', 'dejar_de_compartir_notas()', 'amigos_notas()']
+  foreach f in array array['amigos_notas_estado()', 'publicar_mis_notas(jsonb)', 'publicar_mis_notas(jsonb, boolean)',
+                           'dejar_de_compartir_notas()', 'amigos_notas()']
   loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
