@@ -1,7 +1,8 @@
-// La PUCV entra con Ingeniería Civil y la malla de mallas-pucv.js. Lo que no
-// puede pasar: que la carrera prometa una malla que no está, que la malla traiga
-// casilleros que no son ramos, que el archivo no se pida al elegirla, o que
-// quien estudia otra ingeniería civil de la PUCV caiga en esta por el nombre.
+// La PUCV ofrece sus carreras de pregrado con la malla de mallas-pucv.js. Lo que
+// no puede pasar: que una carrera prometa una malla que no está, que una malla
+// traiga casilleros que no son ramos, que el archivo no se pida al elegirla,
+// que cambie Ingeniería Civil (ya hay cuentas con ella) o que quien estudia otra
+// ingeniería civil caiga en Ingeniería Civil por el nombre.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const raiz=__dirname+'/../';
 const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false;}},
@@ -25,26 +26,61 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-pucv.js','utf8'),ctx);
 const MP=run('MALLAS_PUCV_EXTRA'),pucv=run('CARRERAS_DECLARABLES.pucv');
 
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='pucv')"),'la PUCV se ofrece al elegir universidad');
-assert.equal(pucv.length,1);
-assert.equal(pucv[0].n,'Ingeniería Civil');
-assert.equal(Object.keys(MP).join(),pucv[0].malla,'una malla, la que declara la carrera');
+const conMalla=pucv.filter(c=>c.malla);
+assert.equal(pucv.length,89,'carreras, menciones y especializaciones de pucv.cl/pucv/pregrado');
+assert.equal(conMalla.length,81);
+assert.equal(new Set(pucv.map(c=>c.n)).size,pucv.length,'sin nombres repetidos');
+assert.deepEqual([...Object.keys(MP)].sort(),[...conMalla.map(c=>c.malla)].sort(),'cada malla la declara una carrera y viceversa');
+for(const c of conMalla)assert.ok(c.malla.length<=80,'clave de malla corta: '+c.malla);
 
+const sinMalla=[...pucv.filter(c=>!c.malla).map(c=>c.n)].sort();
+assert.deepEqual(sinMalla,['Diseño','Ingeniería Civil Mecánica Vespertina','Ingeniería Civil Metalúrgica','Ingeniería Civil en Transporte',
+  'Licenciatura en Estudios Teológicos, Bíblicos y Diálogo Ecuménico','Licenciatura en Filosofía','Licenciatura en Lingüística y Literatura',
+  'Tecnología Médica mención Oftalmología'].sort());
+
+for(const [codigo,m] of Object.entries(MP)){
+  const todos=Object.values(m).flat(),sems=Object.keys(m).map(Number);
+  assert.ok(todos.length>=5,codigo+' trae ramos');
+  assert.equal(new Set(todos.map(r=>r.toLowerCase())).size,todos.length,codigo+' sin repetidos');
+  for(const r of todos){
+    assert.doesNotMatch(r,/^(electivo|optativ|formaci[oó]n fundamental|ciclo |licenciatura$|pr[aá]ctica profesional( \d)?$|pr[aá]ctica \d (laboral|profesional)$)|\*|[a-záéíóú]- /i,codigo+': no es un ramo: '+r);
+    assert.match(r,/^[A-ZÁÉÍÓÚÑ0-9]/,codigo+': mayúscula inicial: '+r);
+    if(r.length>4)assert.notEqual(r,r.toUpperCase(),codigo+': no quedó en mayúsculas: '+r);
+  }
+  const c=conMalla.find(x=>x.malla===codigo);
+  if(c.semestres)assert.ok(Math.max(...sems)<=c.semestres,codigo+' no pasa de su duración');
+}
+
+// Ingeniería Civil queda tal cual estaba.
 const m=MP['PUCV-INGENIERIA-CIVIL'],todos=Object.values(m).flat();
 assert.equal(Object.keys(m).join(),'1,2,3,4,5,6,7,8,9,10,11','los 11 semestres del plan');
 assert.equal(todos.length,49,'56 ramos del plan menos 4 electivos y 3 de formación fundamental');
-assert.equal(new Set(todos).size,todos.length,'sin repetidos');
-for(const r of todos)assert.doesNotMatch(r,/^(electivo|formaci[oó]n fundamental)/i,'no es un ramo: '+r);
 for(const r of ['Inglés 1','Inglés 4','Antropología Cristiana','Ética Cristiana','Diseño en Acero'])assert.ok(todos.includes(r),'trae '+r);
+
+// Casos puntuales contra el PDF.
+const malla=n=>MP[pucv.find(c=>c.n===n).malla];
+assert.ok(malla('Ingeniería Civil Informática')[1].length>=4);
+assert.ok(malla('Derecho')[1].includes('Fuentes, Proceso y Bienes en el Derecho Romano'));
+assert.ok(malla('Agronomía especialización Viticultura y Enología')[9].includes('Vinificación'));
+assert.ok(!malla('Agronomía especialización Fruticultura')[9].includes('Vinificación'),'cada especialización con sus ramos');
+assert.ok(malla('Kinesiología')[1].includes('Introducción a la Kinesiología'));
+assert.ok(!Object.values(malla('Kinesiología')).flat().some(r=>/^Práctica Profesional/.test(r)),'sin prácticas sueltas');
+assert.ok(malla('Pedagogía en Matemáticas')[4].includes('Práctica Docente Inicial'),'una práctica con nombre se queda');
+assert.equal(pucv.find(c=>c.n==='Bachillerato en Ciencias').semestres,4);
 
 // El cargador encuentra la malla y solo en la PUCV.
 assert.ok(run("mallaDeCarrera('pucv','PUCV-INGENIERIA-CIVIL')[1].includes('Desafíos en Ingeniería Civil')"));
 assert.equal(run("semestresDeCarrera('pucv','PUCV-INGENIERIA-CIVIL')"),11);
+assert.equal(run("semestresDeCarrera('pucv','PUCV-INGENIERIA-EN-INFORMATICA')"),8);
 assert.equal(run("mallaDeCarrera('ucn','PUCV-INGENIERIA-CIVIL')"),null,'no se cruza con otra universidad');
 assert.equal(run("mallaDeCarrera('pucv','UCN-COQ-ICI')"),null);
 
-// Buscar otra ingeniería civil no devuelve esta: el nombre buscado es más largo.
-for(const q of ['Ingeniería Civil Industrial','Ingeniería Civil Informática','Ingeniería Civil Química'])
-  assert.equal(run(`carrerasDeclarables('pucv').filter(c=>coincideBusquedaCarrera(c,${JSON.stringify(q)})).length`),0,q+' no cae en Ingeniería Civil');
+// Buscar otra ingeniería civil da esa carrera, no Ingeniería Civil.
+for(const q of ['Ingeniería Civil Industrial','Ingeniería Civil Informática','Ingeniería Civil Química']){
+  const r=run(`carrerasDeclarables('pucv').filter(c=>coincideBusquedaCarrera(c,${JSON.stringify(q)})).map(c=>c.n)`);
+  assert.deepEqual([...r],[q],q);
+}
 assert.equal(run("carrerasDeclarables('pucv').filter(c=>coincideBusquedaCarrera(c,'obras civiles')).length"),1);
+assert.equal(run("carrerasDeclarables('pucv').filter(c=>coincideBusquedaCarrera(c,'tecnología médica')).length"),3,'las tres menciones');
 assert.equal(Object.keys(run("carrerasFor('pucv')")).length,0,'la PUCV no hereda carreras de la FEN');
-console.log('OK PUCV: Ingeniería Civil, '+todos.length+' ramos en 11 semestres, carga diferida y sin cruces');
+console.log('OK PUCV: '+conMalla.length+' mallas, '+pucv.length+' opciones declarables, carga diferida y sin cruces');
