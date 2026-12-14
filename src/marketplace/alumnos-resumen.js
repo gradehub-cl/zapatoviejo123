@@ -133,13 +133,16 @@ function alumnosPanelHTML(lista,compDe,ahora=new Date(),{soloFilas=false,limite=
 // Exportar: una fila por alumno, ramo y evaluación, armada en el navegador con
 // lo que el panel ya tiene; no pasa por ningún servidor. Punto y coma y coma
 // decimal, como lo abre Excel en Chile; Google Sheets lo detecta igual.
+function protegerTextoCsv(texto){
+  // Las planillas pueden ignorar espacios iniciales o reconocer signos de ancho completo.
+  return texto.replace(/^[^\S\t\r\n]*[\t\r\n=+\-@＝＋－＠]/u,inicio=>"'"+inicio);
+}
 function celdaCsvPanel(v){
   if(v===null||v===undefined)return '';
-  let s=String(v);
-  // El nombre lo escribe el alumno: "=…" no puede llegar a Excel como fórmula.
-  // Un número negativo ("-1,0") no es una fórmula y tiene que llegar como número.
-  if(/^[=+\-@\t\r]/.test(s)&&!/^-\d+(,\d+)?$/.test(s))s="'"+s;
-  return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  const texto=String(v);
+  // Las diferencias negativas conservan su formato numérico con coma decimal.
+  const s=/^-\d+(,\d+)?$/.test(texto)?texto:protegerTextoCsv(texto);
+  return /[;"\t\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 }
 // `compSeccionDe` da la comparación con la sección de cada alumno: va en las
 // cuatro columnas que siguen al inicio de clases. Los tamaños de muestra se
