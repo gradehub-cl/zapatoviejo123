@@ -645,7 +645,16 @@ function renderRamo(){
     // después del horario y había que bajar para encontrarla.
     addCatBtn.hidden=r.categorias.length===0;
   }
-  if(r.categorias.length===0){
+  if(r.categorias.length===0&&ramoSinNota(r)){
+    // Deporte UAI: el reglamento lo aprueba por asistencia y sin nota. Pedirle
+    // ponderaciones sería pedir algo que no existe; las reglas del curso, con
+    // su artículo, ya salen en la ficha. Se puede armar igual a mano.
+    const incluido=!gh_reglasNota(r.origen?.tenant||S.tenant).promedioAcademico?.exclusiones.includes(r.exclusionPromedio);
+    cl.innerHTML=`<div class="empty" style="padding:32px 20px;">
+      <div class="empty-title">Este ramo no lleva nota</div>
+      <div class="empty-sub">${incluido?'Se aprueba por asistencia. Lo tienes incluido en tu promedio: puedes sacarlo en Editar ramo.':'Se aprueba por asistencia y no cuenta para tu promedio.'}</div>
+    </div>`;
+  } else if(r.categorias.length===0){
     // Un ramo del catálogo sin pauta oficial NO es lo mismo que uno que el
     // estudiante creó a mano. En el primero la app le prometió el ramo y le
     // quedó debiendo las evaluaciones, y decírselo es más honesto que un
@@ -753,7 +762,7 @@ function renderRamo(){
           const recorreccion=nota&&nota.recorreccionPendiente===true;
           const textoRecorreccion=recorreccion?textoPlazoRecorreccion(plazoRecorreccion(nota,cat,S.tenant)):'';
           rows+=`<div class="eval-sub${sobra?' eval-sub-sobra':''}">
-            <button type="button" class="eval-sub-open" onclick="event.stopPropagation();abrirCasilla('${cat.id}',${i})" title="Fecha y detalle de ${esc(etiqueta)}" aria-label="Fecha y detalle de ${esc(etiqueta)}">
+            <button type="button" class="eval-sub-open" onclick="event.stopPropagation();abrirCasilla('${cat.id}',${i})" title="Fecha y detalle de ${esc(etiqueta)}">
               <span class="eval-sub-name">${esc(etiqueta)}</span>
               ${notasDescartadas.has(nota?.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':sobra?'<span class="eval-sub-aviso">sobra en tus ponderaciones · sigue contando</span>':`<span class="eval-sub-fecha">${v==null?'Pendiente':''}${v==null&&fSub?' · ':''}${esc(fSub)}</span>`}
               ${recorreccion?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
@@ -775,7 +784,7 @@ function renderRamo(){
         // casilla está vacía, así que nunca se lleva una nota.
         const fijas=Array.isArray(cat.nombresCasillas)||Array.isArray(cat.pesosCasillas);
         const cantidad=`<div class="casillas-pie">
-            ${!fijas&&cat.slots<100?`<button type="button" class="casillas-btn" aria-label="Agregar una nota en ${esc(cat.nombre)}" onclick="agregarCasilla('${cat.id}')">+ Agregar nota</button>`:''}
+            ${!fijas&&cat.slots<100?`<button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" onclick="agregarCasilla('${cat.id}')">+ Agregar nota</button>`:''}
             <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" onclick="openEditCatModal('${cat.id}')">Editar</button>
             ${!fijas&&cat.slots>minimoCasillas(cat)?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" onclick="cambiarCasillas('${cat.id}',-1)">Quitar la última</button>`:''}
           </div>`;
@@ -847,7 +856,7 @@ function renderRamo(){
       const detalle=[n.peso!==1?`${pesoTexto(n.peso)}%`:'',v==null?'Pendiente':'',n.fecha?fechaHoraCorta(n.fecha,n.hora):'',salaVisible(n)].filter(Boolean).join(' · ');
       const textoRecorreccion=n.recorreccionPendiente===true?textoPlazoRecorreccion(plazoRecorreccion(n,cat,S.tenant)):'';
       return `<div class="eval-sub">
-        <button type="button" class="eval-sub-open" onclick="event.stopPropagation();openEditNotaModal('${cat.id}','${n.id}')" title="Fecha y detalle de ${esc(n.nombre)}" aria-label="Fecha y detalle de ${esc(n.nombre)}">
+        <button type="button" class="eval-sub-open" onclick="event.stopPropagation();openEditNotaModal('${cat.id}','${n.id}')" title="Fecha y detalle de ${esc(n.nombre)}">
           <span class="eval-sub-name">${esc(n.nombre)}</span>
           ${notasDescartadas.has(n.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':`<span class="eval-sub-fecha">${esc(detalle)}</span>`}
           ${n.recorreccionPendiente===true?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
@@ -858,7 +867,7 @@ function renderRamo(){
     const conNota=notas.filter(n=>n&&n.valor!=null).length;
     const ultima=notas[notas.length-1];
     const pie=`<div class="casillas-pie">
-        <button type="button" class="casillas-btn" aria-label="Agregar una nota en ${esc(cat.nombre)}" onclick="agregarNotaLista('${cat.id}')">+ Agregar nota</button>
+        <button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" onclick="agregarNotaLista('${cat.id}')">+ Agregar nota</button>
         <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" onclick="openEditCatModal('${cat.id}')">Editar</button>
         ${ultima&&ultima.valor==null&&!ultima.fecha?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" onclick="deleteNota('${cat.id}','${ultima.id}')">Quitar la última</button>`:''}
       </div>`;

@@ -61,5 +61,5 @@ assert.ok(run("carrerasDeclarables('ucn').some(c=>c.malla==='UCN-COQ-ITI'&&coinc
 // El resto de la UCN no queda encerrado: sin lista heredada de la FEN, y una
 // universidad vecina sin catálogo sigue sin carreras inventadas.
 assert.equal(Object.keys(run("carrerasFor('ucn')")).length,0,'la UCN no hereda carreras de la FEN');
-assert.equal(run("carrerasDeclarables('usm').length"),0,'la USM sigue con registro básico');
+assert.equal(run("carrerasDeclarables('utem').length"),0,'la UTEM sigue con registro básico');
 console.log('OK UCN: 3 carreras de Coquimbo, '+Object.values(MU).reduce((n,m)=>n+Object.values(m).flat().length,0)+' ramos en malla, carga diferida y sin cruces');

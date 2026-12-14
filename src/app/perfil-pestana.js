@@ -186,8 +186,11 @@ function renderPerfil(){
   const lineas=lineasPerfil();
   const buscando=conBuscador&&document.activeElement&&document.activeElement.id==='perfil-buscar';
   const correo=conSesion&&currentUser.email?currentUser.email:'';
+  // El nombre accesible es el texto que se ve (nombre, @usuario, correo): un
+  // aria-label lo tapaba y Control por voz no lo encontraba diciendo el nombre
+  // (WCAG 2.5.3). Qué hace el botón va como descripción.
   caja.innerHTML=`
-    <button type="button" class="perfil-cabecera" data-perfil="cuenta" aria-label="Editar tu nombre y tu cuenta">
+    <button type="button" class="perfil-cabecera" data-perfil="cuenta" aria-describedby="perfil-cabecera-ayuda">
       <span class="perfil-avatar" aria-hidden="true">${esc(userInitial())}</span>
       <span class="perfil-quien">
         <b class="perfil-nombre">${esc(S.userName||'Tu cuenta')}</b>
@@ -196,6 +199,7 @@ function renderPerfil(){
         ${correo?`<span class="perfil-correo">${esc(correo)}</span>`:''}
       </span>${flecha}
     </button>
+    <span id="perfil-cabecera-ayuda" hidden>Editar tu nombre y tu cuenta</span>
     ${conBuscador?`<label class="settings-search-label" for="perfil-buscar">Buscar en Perfil y Ajustes</label>
     <input type="search" class="settings-search perfil-buscar" id="perfil-buscar" value="${esc(perfilBusqueda)}" placeholder="Buscar" autocomplete="off" enterkeyhint="search">
     <span class="settings-search-status" id="perfil-buscar-estado" role="status"></span>

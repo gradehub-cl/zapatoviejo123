@@ -174,3 +174,9 @@ function repartirPesoRestante(categorias,totalAntes){
 function pautaCatalogoSinOficial(r){
   return !!(r&&r.origen&&r.origen.tenant&&!presetRamo(r.nombre,r.origen.tenant,r.origen.carrera,undefined,siglaParaPrograma(r)));
 }
+// Un ramo que el reglamento aprueba sin nota (Deporte UAI, por asistencia). La
+// ficha y el Inicio no le piden ponderaciones que no existen.
+function ramoSinNota(r){
+  const def=definicionPresetDelRamo(r);
+  return !!(def&&!Array.isArray(def)&&def.sinNota===true);
+}
