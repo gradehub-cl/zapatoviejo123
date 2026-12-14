@@ -52,7 +52,7 @@ function grillaWrapped(n){
 // Si dos ramos se ven iguales con un decimal, esos dos llevan el segundo
 // decimal: así se entiende cuál quedó arriba (Lucas, 2026-11-17).
 function rankingWrapped(ranking){
-  const lista=ranking.slice(0,5),uno=lista.map(x=>fmtPromedio(x.avg));
+  const lista=ranking.slice(0,5),uno=lista.map(x=>fmtPromedio(x.avg,x.r));
   const prom=(x,i)=>uno.filter(u=>u===uno[i]).length>1?comaWrapped((Math.round(x.avg*100)/100).toFixed(2)):uno[i];
   return `<ol class="wrapped-ranking">${lista.map((x,i)=>`
     <li class="${i===0?'top':''}"><b class="pos" aria-hidden="true">${i+1}</b><span>${i===0?hojaMarca(esc(x.nombre),2):esc(x.nombre)}</span><b class="prom">${prom(x,i)}</b></li>`).join('')}</ol>`;
@@ -278,23 +278,29 @@ function listaWrapped(filas,promedio){
     +`${resto>0?`<div class="fila mas" style="--i:${ver.length}"><span>y ${resto} más</span></div>`:''}`
     +`<div class="total" style="--i:${ver.length+1}"><span>Promedio</span>${hojaLapiz(`<b>${promedio}</b>`)}</div></div>`;
 }
-// Antes y ahora en barras paralelas sobre la escala de 1,0 a 7,0. La de ahora
+// Los tres hitos de la escala de la cuenta bajo las barras: 1,0 · 4,0 · 7,0, o
+// 0 · 55 · 100 en la USM. Las barras se dibujan en la escala común.
+function escalaHojaWrapped(){const e=escalaNotas();return `<span>${notaDeEscala(e.min)}</span><span>${notaDeAprobar()}</span><span>${notaDeEscala(e.max)}</span>`;}
+// Antes y ahora en barras paralelas sobre la escala de la cuenta. La de ahora
 // va en el color de la historia; la de antes, solo el contorno.
 function barrasWrapped(filas){
-  const ancho=v=>(Math.min(Math.max((v-1)/6,0),1)*100).toFixed(1);
+  const ancho=v=>(Math.min(Math.max((comunWrapped(v)-1)/6,0),1)*100).toFixed(1);
   return `<div class="hoja-barras" aria-hidden="true">${filas.map((f,i)=>`<div class="fila${f.ahora?' ahora':''}" style="--r:${i*.15}"><span class="etq">${f.label}</span>
     <span class="pista"><i style="--v:${ancho(f.valor)}%"></i></span><b>${fmtPromedio(f.valor)}</b></div>`).join('')}
-    <div class="escala"><span>1,0</span><span>4,0</span><span>7,0</span></div></div>`;
+    <div class="escala">${escalaHojaWrapped()}</div></div>`;
 }
 // La nota que pesó más que las otras: cae como un post-it y empuja tu promedio
 // sobre una regla, de antes a después. La franja recorrida queda en el color
 // de la historia. La regla se acerca al tramo que importa (medio punto a cada
 // lado), siempre dentro de 1,0–7,0.
 function empujeWrapped(nota,antes,despues){
-  const lo=Math.max(1,Math.floor(antes*2-1)/2),hi=Math.min(7,Math.ceil(despues*2+1)/2),w=320,pad=14;
+  // Medio punto a cada lado en 1 a 7 (marcas de a décima); cinco puntos en la
+  // USM (marcas de a punto). Siempre dentro de la escala de la cuenta.
+  const e=escalaNotas(),paso=e.paso,u=paso*5;
+  const lo=Math.max(e.min,(Math.floor(antes/u+1e-9)-1)*u),hi=Math.min(e.max,(Math.ceil(despues/u-1e-9)+1)*u),w=320,pad=14;
   const x=v=>pad+(Math.min(Math.max(v,lo),hi)-lo)/(hi-lo)*(w-2*pad),pc=v=>(x(v)/w*100).toFixed(2)+'%';
   let marcas='',etq='';
-  for(let k=Math.round(lo*10);k<=Math.round(hi*10);k++){const xx=x(k/10).toFixed(1);marcas+=`M${xx} 4v${k%5?8:16}`;if(k%5===0)etq+=`<text x="${xx}" y="37" text-anchor="middle">${comaWrapped((k/10).toFixed(1))}</text>`;}
+  for(let k=Math.round(lo/paso);k<=Math.round(hi/paso);k++){const xx=x(k*paso).toFixed(1);marcas+=`M${xx} 4v${k%5?8:16}`;if(k%5===0)etq+=`<text x="${xx}" y="37" text-anchor="middle">${comaWrapped((k*paso).toFixed(paso<1?1:0))}</text>`;}
   return `<div class="hoja-empuje" aria-hidden="true"><div class="cae">${hojaPostit(`<b>${nota}</b>`,-4)}</div>
     <div class="regla" style="--desde:${pc(antes)};--hasta:${pc(despues)}"><svg viewBox="0 0 ${w} 44"><rect x="1" y="1" width="${w-2}" height="42" rx="5"/><path d="${marcas}"/>${etq}</svg>
     <i class="banda"></i><span class="antes">${fmtPromedio(antes)}</span><div class="marca"><i></i><span>${fmtPromedio(despues)}</span></div></div></div>`;
@@ -303,8 +309,11 @@ function empujeWrapped(nota,antes,despues){
 // ahí): el promedio del ramo después de cada nota, la
 // línea del 4,0 punteada y el punto más bajo encerrado a lápiz. En grafito:
 // el semáforo no es decorado.
-function curvaWrapped(serie,iMinimo,final){
-  const pts=serie.slice();if(Math.abs(final-pts[pts.length-1])>=0.05)pts.push(final);
+function curvaWrapped(serie,iMinimo,final,r){
+  const crudos=serie.slice();if(Math.abs(comunWrapped(final)-comunWrapped(crudos[crudos.length-1]))>=0.05)crudos.push(final);
+  // El dibujo va en la escala común (en la USM, 55 queda donde iría el 4,0);
+  // las cifras se escriben en la escala propia y con las reglas del ramo.
+  const pts=crudos.map(comunWrapped);
   // El eje va de un poco bajo lo más bajo a un poco sobre lo más alto, siempre
   // con el 4,0 adentro: en la escala completa la subida se ve plana.
   const lo=Math.max(1,Math.min(...pts,4)-0.6),hi=Math.min(7,Math.max(...pts,4)+0.6);
@@ -312,11 +321,11 @@ function curvaWrapped(serie,iMinimo,final){
   const linea=pts.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
   const mx=x(iMinimo),my=y(pts[iMinimo]),fx=x(pts.length-1),fy=y(pts[pts.length-1]),u=y(4).toFixed(1);
   return `<svg class="hoja-curva" viewBox="0 0 ${w} ${h}" aria-hidden="true">
-    <path class="umbral" d="M8 ${u}H${w-8}"/><text class="etq" x="8" y="${(y(4)-6).toFixed(1)}">4,0</text>
+    <path class="umbral" d="M8 ${u}H${w-8}"/><text class="etq" x="8" y="${(y(4)-6).toFixed(1)}">${notaDeAprobar()}</text>
     <path class="linea" pathLength="100" d="${linea}"/>
     <path class="trazo" pathLength="100" d="M${mx-6} ${my-19} C ${mx+22} ${my-22}, ${mx+24} ${my+18}, ${mx} ${my+19} C ${mx-24} ${my+20}, ${mx-24} ${my-13}, ${mx+3} ${my-20}"/>
-    <text class="bajo" x="${(mx+28).toFixed(1)}" y="${(my+19).toFixed(1)}">${fmtPromedio(pts[iMinimo])}</text>
-    <circle class="fin" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="7"/><text class="valor" x="${(fx+14).toFixed(1)}" y="${(fy+7).toFixed(1)}">${fmtPromedio(final)}</text></svg>`;
+    <text class="bajo" x="${(mx+28).toFixed(1)}" y="${(my+19).toFixed(1)}">${fmtPromedio(crudos[iMinimo],r)}</text>
+    <circle class="fin" cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="7"/><text class="valor" x="${(fx+14).toFixed(1)}" y="${(fy+7).toFixed(1)}">${fmtPromedio(final,r)}</text></svg>`;
 }
 
 // ─── El sobre de láminas (Martín, 2026-12-02) ───
@@ -348,14 +357,14 @@ function inicialesLaminaWrapped(nombre){
 }
 function barrasLaminaWrapped(serie){
   if(!serie||serie.length<2)return '';
-  const alto=v=>(Math.min(Math.max((v-1)/6,0),1)*100).toFixed(1);
+  const alto=v=>(Math.min(Math.max((comunWrapped(v)-1)/6,0),1)*100).toFixed(1);
   return `<span class="barras" aria-hidden="true"><i class="corte"></i>${serie.slice(0,16).map((n,k)=>`<i class="b" style="--h:${alto(n.valor)}%;--k:${k}"></i>`).join('')}</span>`;
 }
 function laminasWrapped(laminas){
   const dato=(k,v)=>`<span class="dato"><span>${k}</span><b>${v}</b></span>`;
   const pie=(v,k)=>`<span><b>${v}</b><small>${k}</small></span>`;
   return `<ol class="hoja-laminas">${laminas.map((l,i)=>{
-    const sello=l.estrella?'★ Ramo estrella':l.remontada?'↗ Remontada':l.siete?'Con un 7,0':'';
+    const sello=l.estrella?'★ Ramo estrella':l.remontada?'↗ Remontada':l.siete?`Con un ${notaDeEscala(escalaNotas().max)}`:'';
     const filas=(l.serie||[]).slice(0,8),resto=(l.serie||[]).length-filas.length;
     // Al reverso la mejor nota se marca en su renglón: el número ya está al frente.
     const iMejor=filas.reduce((m,n,k)=>m<0||n.valor>filas[m].valor?k:m,-1);
@@ -380,7 +389,7 @@ function libretaWrapped(casillas){
 // ranking). Si con dos siguen iguales es un empate de verdad: quedan con un
 // decimal, comparten puesto y ninguno se corona solo.
 function promediosTablaWrapped(lista){
-  const uno=lista.map(x=>fmtPromedio(x.avg)),dos=lista.map(x=>comaWrapped((Math.round(x.avg*100)/100).toFixed(2)));
+  const uno=lista.map(x=>fmtPromedio(x.avg,x.r)),dos=lista.map(x=>comaWrapped((Math.round(x.avg*100)/100).toFixed(2)));
   return uno.map((u,i)=>{const g=dos.filter((v,j)=>uno[j]===u);return g.length>1&&new Set(g).size===g.length?dos[i]:u;});
 }
 function puntaTablaWrapped(ranking){
@@ -396,6 +405,6 @@ function listaYWrapped(nombres){
 function tablaWrapped(ranking){
   const lista=ranking.slice(0,8),prom=promediosTablaWrapped(lista),puesto=i=>prom.indexOf(prom[i])+1;
   return `<ol class="hoja-tabla">${lista.map((x,i)=>`<li${puesto(i)===1?' class="punta"':''} style="--k:${i};--color:${colorLaminaWrapped(x.color)}"><span class="nombre"><b class="pos" aria-hidden="true">${puesto(i)}</b>${esc(x.nombre)}</span>
-    <span class="pista" aria-hidden="true"><i style="--v:${(Math.min(Math.max((x.avg-1)/6,0),1)*100).toFixed(1)}%"></i></span><b class="prom">${prom[i]}</b></li>`).join('')}
-    <li class="escala" aria-hidden="true"><span>1,0</span><span>4,0</span><span>7,0</span></li></ol>`;
+    <span class="pista" aria-hidden="true"><i style="--v:${(Math.min(Math.max((comunWrapped(x.avg)-1)/6,0),1)*100).toFixed(1)}%"></i></span><b class="prom">${prom[i]}</b></li>`).join('')}
+    <li class="escala" aria-hidden="true">${escalaHojaWrapped()}</li></ol>`;
 }
