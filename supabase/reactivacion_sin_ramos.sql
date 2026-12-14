@@ -98,22 +98,22 @@ $$;
 
 create or replace function admin.reactivacion_texto() returns text
 language sql immutable set search_path = '' as $$
-  select E'Hola:\n\n'
-    || E'Te creaste una cuenta en GradeHub, pero todavía no tienes ramos cargados. Desde entonces agregamos las universidades e institutos de todo Chile, y la app ya está en App Store y Google Play.\n\n'
-    || E'Carga tus ramos: en la UC, la FEN de la Chile, la UAI, la UAndes y la UDD muchos ya vienen con su programa y sus ponderaciones, y en el resto los armas en un minuto. Con eso ves tu promedio y cuánto necesitas en cada evaluación.\n\n'
+  select E'Ahora sí, carga tus ramos.\n\n'
+    || E'Ya está tu universidad o instituto, y la app está en App Store y Google Play. Ves tu promedio y cuánto necesitas en cada evaluación.\n\n'
     || E'Cargar mis ramos: https://gradehub.cl/\n'
-    || E'iPhone: https://apps.apple.com/cl/app/id6834207639\n'
-    || E'Android: https://play.google.com/store/apps/details?id=cl.gradehub.app\n\n'
+    || E'App Store: https://apps.apple.com/cl/app/id6834207639\n'
+    || E'Google Play: https://play.google.com/store/apps/details?id=cl.gradehub.app\n\n'
     || E'Si no quieres más correos como este, responde «baja».\n\nGradeHub'
 $$;
 
--- El «flyer»: tarjeta oscura con la marca (se ve igual en modo claro y oscuro,
--- y Gmail no la invierte), una ficha de EJEMPLO con datos inventados y los botones.
+-- El «flyer» (Lucas 14-12: atractivo y con poco texto, sin hablar de U puntuales):
+-- tarjeta oscura con la marca (igual en modo claro y oscuro; Gmail no la invierte),
+-- fichas de universidades, una ficha de EJEMPLO con datos inventados y los botones.
 create or replace function admin.reactivacion_html() returns text
 language sql immutable set search_path = '' as $fn$
   select $gh$<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Ya puedes cargar tus ramos en GradeHub</title><style>@media (prefers-color-scheme:dark){.gh-bg{background:#09090b!important}.gh-pie{color:#8b8b94!important}.gh-pie a{color:#8b8b94!important}}@media (max-width:480px){.gh-pad{padding-left:20px!important;padding-right:20px!important}.gh-h1{font-size:30px!important;line-height:34px!important}}</style></head>
 <body class="gh-bg" style="margin:0;padding:0;background:#ececef;-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Ahora están las universidades e institutos de todo Chile. Tu semestre te espera.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Ya está tu universidad o instituto. Tu promedio y cuánto necesitas, al tiro.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="gh-bg" style="background:#ececef;"><tr><td align="center" style="padding:24px 10px 28px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 <tr><td style="background:#111113;border:1px solid #26262c;border-radius:24px;">
@@ -124,19 +124,18 @@ language sql immutable set search_path = '' as $fn$
   <td style="vertical-align:middle;padding-left:10px;font-size:17px;font-weight:700;letter-spacing:-0.2px;color:#f4f4f5;">GradeHub</td>
  </tr></table>
 </td></tr>
-<tr><td class="gh-pad" style="padding:30px 32px 0;">
- <span style="display:inline-block;padding:6px 11px;border-radius:999px;background:#14302c;color:#2dd4bf;font-size:11px;font-weight:700;letter-spacing:0.8px;">TODAS LAS U DE CHILE</span>
- <h1 class="gh-h1" style="margin:16px 0 0;font-size:36px;line-height:40px;font-weight:800;letter-spacing:-0.8px;color:#f4f4f5;">Ahora sí, carga<br><span style="color:#2dd4bf;">tus ramos.</span></h1>
- <p style="margin:16px 0 0;font-size:16px;line-height:24px;color:#b4b4bc;">Te creaste una cuenta en GradeHub, pero todavía no tienes ramos cargados. Desde entonces agregamos las universidades e institutos de todo Chile, y la app ya está en App Store y Google Play.</p>
+<tr><td class="gh-pad" style="padding:28px 32px 0;">
+ <h1 class="gh-h1" style="margin:0;font-size:38px;line-height:42px;font-weight:800;letter-spacing:-0.9px;color:#f4f4f5;">Ahora sí, carga<br><span style="color:#2dd4bf;">tus ramos.</span></h1>
+ <p style="margin:14px 0 0;font-size:17px;line-height:24px;color:#b4b4bc;">Ya está tu universidad o instituto.</p>
+ <div style="margin-top:20px;"><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#14302c;color:#5eead4;font-size:13px;font-weight:600;">UC</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#241f38;color:#c4b5fd;font-size:13px;font-weight:600;">UChile</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#222227;color:#d4d4d8;font-size:13px;font-weight:600;">USACH</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#14302c;color:#5eead4;font-size:13px;font-weight:600;">UdeC</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#241f38;color:#c4b5fd;font-size:13px;font-weight:600;">UDP</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#222227;color:#d4d4d8;font-size:13px;font-weight:600;">UNAB</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#14302c;color:#5eead4;font-size:13px;font-weight:600;">PUCV</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#241f38;color:#c4b5fd;font-size:13px;font-weight:600;">USM</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#222227;color:#d4d4d8;font-size:13px;font-weight:600;">UAI</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#14302c;color:#5eead4;font-size:13px;font-weight:600;">UAndes</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#241f38;color:#c4b5fd;font-size:13px;font-weight:600;">UDD</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#222227;color:#d4d4d8;font-size:13px;font-weight:600;">UFRO</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#14302c;color:#5eead4;font-size:13px;font-weight:600;">UACh</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#241f38;color:#c4b5fd;font-size:13px;font-weight:600;">Duoc UC</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;background:#222227;color:#d4d4d8;font-size:13px;font-weight:600;">INACAP</span><span style="display:inline-block;margin:0 6px 8px 0;padding:7px 12px;border-radius:999px;border:1px dashed #3a3a42;color:#8b8b94;font-size:13px;font-weight:600;">y muchas más</span></div>
 </td></tr>
-<tr><td class="gh-pad" style="padding:26px 32px 0;">
+<tr><td class="gh-pad" style="padding:14px 32px 0;">
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1c1c21;border:1px solid #2a2a31;border-radius:18px;">
  <tr><td style="padding:18px 20px 6px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
    <td style="font-size:16px;font-weight:700;color:#f4f4f5;">Cálculo I</td>
-   <td align="right"><span style="display:inline-block;padding:4px 9px;border-radius:999px;background:#241f38;color:#c4b5fd;font-size:11px;font-weight:600;">Programa oficial</span></td>
+   <td align="right"><span style="display:inline-block;padding:4px 9px;border-radius:999px;background:#241f38;color:#c4b5fd;font-size:11px;font-weight:600;">Ejemplo</span></td>
   </tr></table>
-  <div style="font-size:12px;color:#8b8b94;margin-top:3px;">Ejemplo</div>
  </td></tr>
  <tr><td style="padding:8px 20px 0;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#d4d4d8;font-variant-numeric:tabular-nums;">
@@ -148,14 +147,11 @@ language sql immutable set search_path = '' as $fn$
  </td></tr>
  <tr><td style="padding:10px 12px 12px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#14302c;border-radius:12px;"><tr>
-   <td style="padding:13px 14px;font-size:14px;line-height:19px;color:#ccfbf1;">Para aprobar necesitas en el examen</td>
+   <td style="padding:13px 14px;font-size:14px;line-height:19px;color:#ccfbf1;">Necesitas en el examen</td>
    <td align="right" style="padding:13px 14px;font-size:28px;font-weight:800;color:#2dd4bf;font-variant-numeric:tabular-nums;white-space:nowrap;">3,7</td>
   </tr></table>
  </td></tr>
  </table>
-</td></tr>
-<tr><td class="gh-pad" style="padding:24px 32px 0;">
- <p style="margin:0;font-size:16px;line-height:24px;color:#b4b4bc;">En la <b style="color:#f4f4f5;">UC</b>, la <b style="color:#f4f4f5;">FEN de la Chile</b>, la <b style="color:#f4f4f5;">UAI</b>, la <b style="color:#f4f4f5;">UAndes</b> y la <b style="color:#f4f4f5;">UDD</b> muchos ramos ya vienen con su programa y sus ponderaciones. En el resto los armas en un minuto. Con eso ves tu promedio y cuánto necesitas en cada evaluación.</p>
 </td></tr>
 <tr><td class="gh-pad" style="padding:26px 32px 0;">
  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#2dd4bf;border-radius:14px;">
