@@ -59,7 +59,7 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  const disputa=ctx.filaPautaBancoHTML({...base,variantes:[{personas:1,origen:'correccion',seccion:null,estructura:otra,comentarios:[]}]},0);
  assert(/<summary>.*En disputa<\/span><\/summary>/.test(disputa),'una corrección distinta sí lo pone en disputa');
  const revisada=ctx.filaPautaBancoHTML({...base,revisado_at:'2026-12-01',estado:'sin_pauta',variantes:[]},0);
- assert(/<summary>.*Sin pauta<\/span><\/summary>/.test(revisada),'la revisión del equipo manda');
+ assert(/<summary>.*Sin programa<\/span><\/summary>/.test(revisada),'la revisión del equipo manda');
  const usan=ctx.filaPautaBancoHTML({...base,sinCambios:{personas:40,ramos:41},variantes:[]},0);
  assert(usan.includes('40 personas lo usan sin cambios'),'quien usa el programa tal cual también se ve');
  await db.close();console.log('PASS banco: reaplicación, admin+MFA, RLS, Storage privado, hash, FK y HTML');

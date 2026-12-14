@@ -129,7 +129,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
  assert.equal(tarjetas[2].attrs['aria-pressed'],'true');
  areas[3].listeners.click();
  assert.equal(area('usuarios').hidden,false);
- assert(area('usuarios').querySelector('#admin-reportes-programa'),'los reportes viven en Usuarios sin alterar Anuncios ni Profesores');
+ assert(area('pautas').querySelector('#admin-reportes-programa'),'los PDFs y reportes viven en Programas (Lucas, 14-12-2026)');assert(!area('usuarios').querySelector('#admin-reportes-programa'),'ya no en Usuarios');
  await new Promise(setImmediate);
  assert(area('usuarios').querySelector('.encuesta-crear'),'Usuarios permite crear encuestas');
  const encuestas=area('usuarios').querySelectorAll('[data-encuesta-admin]');

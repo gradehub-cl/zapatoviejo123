@@ -14,7 +14,7 @@ async function abrirDocumentoPautaBanco(f){
         }catch(error){if(ventana)ventana.close();showToast('No pudimos abrir el documento. Intenta de nuevo.');}
 }
 // Banco privado: el catálogo y las pautas de estudiantes no se editan desde acá.
-function pautaBancoEstado(estado){return ({confirmada:'Confirmada',en_disputa:'En disputa',sin_pauta:'Sin pauta'})[estado]||'Sin pauta';}
+function pautaBancoEstado(estado){return ({confirmada:'Confirmada',en_disputa:'En disputa',sin_pauta:'Sin programa'})[estado]||'Sin programa';}
 function pautaBancoEstructuraHTML(estructura){
   const evals=Array.isArray(estructura)?estructura:estructura&&estructura.evals||[];
   return `<ul class="pautas-banco-pesos">${evals.map(e=>{const nombre=Array.isArray(e)?e[0]:e.nombre,peso=Array.isArray(e)?e[1]:e.peso;return `<li><span>${esc(nombre)}</span><strong>${esc(peso)}%</strong></li>`;}).join('')}</ul>`;
@@ -65,8 +65,8 @@ function filaPautaBancoHTML(f,i){
   const {validan,distintas}=variantesBancoSeparadas(f);
   f={...f,estado:estadoBancoSugerido(f,distintas)};
   return `<details class="pautas-banco-fila"><summary><span><strong>${esc(f.sigla)}</strong> ${esc(f.nombre)}</span><span>${pautaBancoEstado(f.estado)}</span></summary>
-    <div class="pautas-banco-detalle"><section><h3>Pauta del catálogo</h3><p>${esc(f.periodo_catalogo||'Período no declarado')}</p>
-    ${f.pauta?pautaBancoEstructuraHTML(f.pauta):'<p>Sin pauta en el catálogo.</p>'}
+    <div class="pautas-banco-detalle"><section><h3>Programa del catálogo</h3><p>${esc(f.periodo_catalogo||'Período no declarado')}</p>
+    ${f.pauta?pautaBancoEstructuraHTML(f.pauta):'<p>Sin programa en el catálogo.</p>'}
     <p>${esc(f.fuente||'Fuente documental no registrada')}</p>${f.documento_path?`<button type="button" data-pauta-documento="${i}">Abrir programa</button>`:''}
     ${(f.faltantes||[]).length?`<ul>${f.faltantes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</section>
     <section><h3>Reportes · ${esc(f.periodo)}</h3>${validanBancoHTML(validan,f.sinCambios)}${validan.length&&distintas.length?'<h4 class="pautas-banco-subtitulo">Distintas al programa</h4>':''}${distintas.length?distintas.map(v=>`<article><h4>${v.personas} ${v.personas===1?'persona':'personas'} · ${ORIGEN_REPORTE_BANCO[v.origen]||'Automático'} · ${v.seccion?'Sección '+esc(v.seccion):'Sin sección'}</h4>${pautaBancoEstructuraHTML(v.estructura)}${(v.comentarios||[]).map(n=>`<p>${esc(n)}</p>`).join('')}</article>`).join(''):validan.length?'<p>Nadie reportó ponderaciones distintas.</p>':'<p>Sin reportes en este período.</p>'}</section>
@@ -79,12 +79,12 @@ function filaPautaBancoHTML(f,i){
 async function renderAdminPautas(caja){
   if(!caja||caja.dataset.pautasLista)return;
   caja.dataset.pautasLista='1';
-  caja.innerHTML=`<h2>Pautas</h2><form class="pautas-banco-filtros"><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required></label><label>Buscar<input name="buscar" type="search" placeholder="Sigla o nombre" maxlength="160"></label><button type="submit">Buscar</button></form><div data-pautas-resultados role="status"></div>`;
+  caja.innerHTML=`<h2>Programas</h2><form class="pautas-banco-filtros"><label>Universidad<select name="tenant">${Object.keys(TENANTS).map(t=>`<option value="${t}">${esc(TENANTS[t].label||TENANTS[t].name)}</option>`).join('')}</select></label><label>Período<input name="periodo" type="text" pattern="[0-9]{4}-[12v]" value="${esc(semester())}" maxlength="6" required></label><label>Buscar<input name="buscar" type="search" placeholder="Sigla o nombre" maxlength="160"></label><button type="submit">Buscar</button></form><div data-pautas-resultados role="status"></div>`;
   const filtros=caja.querySelector('form'),resultados=caja.querySelector('[data-pautas-resultados]');
   let peticion=0;
   async function cargar(){
     const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value;
-    resultados.textContent='Cargando pautas…';
+    resultados.textContent='Cargando programas…';
     try{
       const {data,error}=await supabaseClient.rpc('admin_pautas_banco',{p_tenant:tenant,p_periodo:periodo,p_busqueda:filtros.elements.buscar.value.trim()});
       if(esta!==peticion||caja.isConnected===false)return;
@@ -97,7 +97,7 @@ async function renderAdminPautas(caja){
         const porClave=new Map((usos.error?[]:usos.data||[]).map(u=>[u.clave,u]));
         filas.forEach(f=>{f.sinCambios=porClave.get(f.sigla)||null;});
       }catch(e){}
-      resultados.innerHTML=filas.length?filas.map(filaPautaBancoHTML).join(''):'No encontramos pautas para esa búsqueda.';
+      resultados.innerHTML=filas.length?filas.map(filaPautaBancoHTML).join(''):'No encontramos programas para esa búsqueda.';
       resultados.querySelectorAll('.pautas-banco-fila').forEach((detalle,i)=>detalle.addEventListener('toggle',async()=>{
         if(!detalle.open||detalle.dataset.discrepanciasCargadas)return;
         const f=filas[i],destino=detalle.querySelector('[data-pauta-discrepancias]');detalle.dataset.discrepanciasCargadas='1';

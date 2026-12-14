@@ -258,7 +258,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
   // Decía «Todo en orden.» aunque hubiera anuncios esperando revisión.
   return `<div class="admin-hig">
     <div class="admin-hig-areas" role="tablist" aria-label="Secciones de administración">
-      ${tab('profesores','Profesores')}${tab('anuncios','Anuncios')}${tab('estadisticas','Estadísticas')}${tab('usuarios','Usuarios')}${tab('pautas','Pautas')}
+      ${tab('profesores','Profesores')}${tab('anuncios','Anuncios')}${tab('estadisticas','Estadísticas')}${tab('usuarios','Usuarios')}${tab('pautas','Programas')}
     </div>
     ${panel('profesores',panelProfesoresAdminHTML(profesores,ahora))}
     ${panel('anuncios',`${anunciosAdminEditorialHTML(profesores,ahora,historial,alcance)}
@@ -275,7 +275,8 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
       ${atencionAdminHTML(profesores,ahora)}
       ${crecimientoAdminHTML(crecimiento,ahora)||'<p class="est-aviso" role="status">No pudimos cargar las cifras de la página por ahora.</p>'}
       ${clasesEstadisticasAdminHTML(profesores,alcance,ahora)}</div>`)}
-    ${panel('pautas','<div id="admin-pautas-contenido"></div>')}
+    ${panel('pautas',`<div id="admin-pautas-contenido"></div>
+      <section class="admin-hig-profesores" id="admin-reportes-programa" aria-label="Reportes de programa"><h3>Reportes de programa anteriores</h3><p class="profesor-info" role="status">Cargando reportes…</p></section>`)}
     ${panel('usuarios',`<h2>Usuarios</h2>
       <section class="adm-tarjeta admin-denuncias" id="admin-denuncias" aria-label="Denuncias"><h3>Denuncias</h3><p class="admin-hig-nota" role="status">Cargando denuncias…</p></section>
       <section class="adm-tarjeta admin-denuncias" id="admin-denuncias-usuarios" aria-label="Denuncias de usuarios"><h3>Denuncias de usuarios</h3><p class="admin-hig-nota" role="status">Cargando denuncias…</p></section>
@@ -288,7 +289,6 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='anuncios',alcan
           </section>
         </div>
       </div>
-      <section class="admin-hig-profesores" id="admin-reportes-programa" aria-label="Reportes de programa"><h3>Reportes de programa anteriores</h3><p class="profesor-info" role="status">Cargando reportes…</p></section>
       ${temaFestivoAdminHTML()}`)}
   </div>`;
 }
