@@ -312,4 +312,10 @@ run("simAddNota('cierre')");
 assert.equal(JSON.stringify(explorado),antes,'la simulación conserva intacto el ramo original');
 assert.equal(writes.length,0,'no se toca gradehub_v1 ni otra clave local al simular');
 assert.match(fs.readFileSync(path.join(root,'app.js'),'utf8'),/const necesaria=notaNecesaria\(proyectado,meta[,)]/);
+// USM (0 a 100): pedir 0,5 no es tenerlo asegurado; con 0 la final queda en 54,9.
+S.tenant='usm';
+const usm=ramo([c('cert','Certámenes',90,[n('c1',61)]),c('tar','Tareas',10)],{origen:{tenant:'usm'}});
+S.ramos=[usm];run("currentRamoId='r1';simState={};simAusencias={};");
+assert.doesNotMatch(run(`simNotaNecesaria(simProjectedRamo(S.ramos[0]),55).texto`),/asegurado|ya alcanza/,'en la USM el piso es 0, no 1');
+S.tenant='uc';
 console.log('OK: simulador, compuertas, ausencias y ficha');
