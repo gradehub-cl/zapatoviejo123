@@ -201,8 +201,8 @@ function showMainApp(){
   recalcularNavTabs();
   showTab(pestanaInicial());
   contarVisita();
-  pedirAlmacenamientoPersistente();
   pintarAvisoInstalar();
+  pedirAlmacenamientoPersistente();
   // Si llegó con el link de un profesor, ahora que hay sesión se le ofrece compartir.
   const enlaceUniversal=typeof activarEnlacesUniversales==='function'&&activarEnlacesUniversales();
   if(enlaceUniversal!=='profe'&&typeof revisarInvitacionProfesor==='function')setTimeout(revisarInvitacionProfesor,600);
