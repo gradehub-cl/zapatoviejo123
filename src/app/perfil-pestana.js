@@ -22,6 +22,8 @@ const MARCAS_AGENTES={
 };
 const PERFIL_ICONOS={
   academico:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/>',
+  // Un foco: el círculo del tutorial que encierra cada herramienta.
+  tutorial:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/>',
   calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
   // Canvas (Lucas, 2026-11-17): un anillo de puntos, como su marca, en el trazo
   // monocromo de los demás íconos. No es el logo a color.
@@ -50,6 +52,7 @@ const PERFIL_ACCIONES={
   avisos:()=>openSettings('avisos',{volverA:'Perfil'}),
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),
   sugerencias:()=>openSettings('sugerencias',{volverA:'Perfil'}),
+  tutorial:()=>repetirTutorial(),
   datos:()=>openSettings('datos',{volverA:'Perfil'}),
   // Las cuentas con correo y contraseña la cambian acá: Ajustes la tenía y la
   // pestaña la había dejado fuera. Las de Google o Apple no tienen contraseña.
@@ -83,6 +86,7 @@ const PERFIL_PALABRAS={
   agentes:'chatgpt claude gemini inteligencia artificial agente conectar url',
   clave:'contraseña clave password seguridad',
   sugerencias:'ayuda problema reportar falla comentario contactar soporte',
+  tutorial:'tutorial ayuda como funciona guia recorrido aprender empezar',
   datos:'exportar importar respaldo copia borrar eliminar cuenta reiniciar privacidad terminos bloqueados',
   profesor:'profesor particular clases material apoyo anuncio tutor',
   username:'username usuario arroba amigos nombre',
@@ -116,7 +120,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -134,7 +138,7 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conHorario=false,conSesion
   return [
     ['Tu semestre',semestre],
     ['Herramientas',herramientas],
-    ['La app',[['apariencia','Apariencia'],...(conAvisos?[['avisos','Avisos']]:[]),['agentes','Agentes conectados'],['sugerencias','Sugerencias y comentarios']]],
+    ['La app',[['apariencia','Apariencia'],...(conAvisos?[['avisos','Avisos']]:[]),['agentes','Agentes conectados'],['sugerencias','Sugerencias y comentarios'],...(conTutorial?[['tutorial','Ver el tutorial de nuevo']]:[])]],
     ['Tu cuenta',cuenta]
   ];
 }
@@ -161,7 +165,8 @@ function renderPerfil(){
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),
     conUsername:!!(typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username),
-    conAvisos:typeof avisosSeccionDisponible==='function'&&avisosSeccionDisponible()
+    conAvisos:typeof avisosSeccionDisponible==='function'&&avisosSeccionDisponible(),
+    conTutorial:typeof tutorialDisponible==='function'&&tutorialDisponible()
   });
   const username=typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username;
   // Bajo el @: cuántos amigos y grupos, si la lista ya llegó (nunca un «0» inventado).

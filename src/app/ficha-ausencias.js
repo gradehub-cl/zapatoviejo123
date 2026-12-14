@@ -35,6 +35,7 @@ function openRamo(id){
     ['home','stats','agenda'].forEach(s=>document.getElementById('screen-'+s).classList.remove('active'));
     document.getElementById('screen-ramo').classList.add('active');
     renderRamo();
+    if(typeof tutorialPantalla==='function')tutorialPantalla('ramo');
   });
 }
 function horaCorta(hora){return HORA_RE.test(hora||'')?hora:'';}

@@ -137,6 +137,7 @@ function showTab(tab,skipAnim){
     else if(tab==='amigos'&&typeof renderAmigos==='function')renderAmigos();
     else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
     track('screen_view',{screen_name:tab});
+    if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
     // La invitación a la app se ve una vez: al dejar Amigos, la pestaña se va.
     if(tab!=='amigos'&&typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible())cerrarInvitacionAppWeb();
   } else {
