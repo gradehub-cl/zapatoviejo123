@@ -27,11 +27,11 @@ function ramoConSigla(sigla){
   if(!sigla)return null;
   return (S.ramos||[]).find(x=>{const k=x.sigla||siglaDeRamo(x);return k&&normName(k)===normName(sigla);})||null;
 }
+// Cada propuesta cae en UN ramo, el mismo que la aplica: por nombre, dos
+// homónimos la mostraban los dos y se escribía en el primero de la lista.
 function propuestasFechasDeRamo(ramo){
   if(!ramo)return [];
-  const clave=ramo.origen&&ramo.origen.ramoKey;
-  return propuestasFechasAgente.filter(p=>
-    (clave&&p.ramoKey===clave)||normName(p.ramo)===normName(ramo.nombre));
+  return propuestasFechasAgente.filter(p=>ramoDePropuestaPauta(p)===ramo);
 }
 // Escribe una fecha propuesta. Con casilla va a esa casilla del grupo —y la
 // crea pendiente si no existía, que es el caso normal: la fecha se sabe antes
@@ -70,7 +70,7 @@ function escribirFechaPropuesta(ramo,cat,prop){
 async function aplicarPropuestaFechas(id,valores){
   const propuesta=propuestasFechasAgente.find(p=>p.id===id);
   if(!propuesta)return;
-  const ramo=S.ramos.find(r=>propuestasFechasDeRamo(r).some(p=>p.id===id));
+  const ramo=ramoDePropuestaPauta(propuesta);
   if(!ramo){showToast('Ese ramo ya no está en tu semestre',true);return;}
   const aplicar=(valores&&valores.length?valores:propuesta.fechas);
   try{
@@ -157,9 +157,7 @@ function propuestaNotasLimpia(valor){
 }
 function propuestasNotasDeRamo(ramo){
   if(!ramo)return [];
-  const clave=ramo.origen&&ramo.origen.ramoKey;
-  return propuestasNotasAgente.filter(p=>
-    (clave&&p.ramoKey===clave)||normName(p.ramo)===normName(ramo.nombre));
+  return propuestasNotasAgente.filter(p=>ramoDePropuestaPauta(p)===ramo);
 }
 // Dónde cae una nota propuesta: {slot, nota} con la nota que ya ocupa ese lugar
 // (o undefined si se crea), o null si no calza. La usan escribir la nota y la
@@ -205,7 +203,7 @@ function escribirNotaPropuesta(cat,propuesta,ramo){
 async function aplicarPropuestaNotas(id,valores){
   const propuesta=propuestasNotasAgente.find(p=>p.id===id);
   if(!propuesta)return;
-  const ramo=S.ramos.find(r=>propuestasNotasDeRamo(r).some(p=>p.id===id));
+  const ramo=ramoDePropuestaPauta(propuesta);
   if(!ramo){showToast('Ese ramo ya no está en tu semestre',true);return;}
   const aplicar=(valores&&valores.length?valores:propuesta.notas);
   const categoriaDe=n=>(ramo.categorias||[]).find(c=>normName(c.nombre)===normName(n.evaluacion));

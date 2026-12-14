@@ -682,12 +682,16 @@ function quitarPautaFilaConNotas(i){
   const cat=r&&(r.categorias||[]).find(c=>c.id===fila.id);if(!cat)return false;
   const nombre=String(fila.nombre||cat.nombre||'').trim();
   const gemela=pautaDraft.find((f,j)=>j!==i&&f.id&&normName(f.nombre)===normName(nombre));
-  const n=(cat.notas||[]).filter(x=>typeof x.valor==='number').length;
+  // Las notas que otra repetida ya quitada le pasó a esta también se van con
+  // ella: antes el aviso decía «se borra su nota» y se borraban las dos.
+  const heredadas=pautaQuitadas.filter(q=>q.hacia===fila.id).map(q=>(r.categorias||[]).find(c=>c.id===q.id)).filter(Boolean);
+  const n=[cat,...heredadas].reduce((s,c)=>s+(c.notas||[]).filter(x=>typeof x.valor==='number').length,0);
   const desc=gemela
     ?`Hay otra evaluación llamada "${nombre}": sus notas quedan en esa y no se pierde ninguna.`
     :`Se ${n===1?'borra su nota':`borran sus ${n} notas`} al guardar. No se puede deshacer.`;
   showConfirm(`¿Quitar «${nombre}»?`,desc,()=>{
     limpiarErrorPauta();
+    pautaQuitadas.forEach(q=>{if(q.hacia===fila.id)q.hacia=gemela?gemela.id:null;});
     pautaQuitadas.push({id:fila.id,hacia:gemela?gemela.id:null});
     const totalAntes=pautaDraft.reduce((s,f)=>s+(Number(f.peso)||0),0);
     pautaDraft.splice(i,1);

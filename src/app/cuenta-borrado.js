@@ -92,12 +92,16 @@ function confirmResetApp(){
   const desc=conCuenta
     ? 'Se borrarán los datos de este dispositivo y cerrarás sesión. Tus notas en la nube se conservan y vuelven al iniciar sesión.'
     : 'Se borrarán todos tus datos y volverás al inicio. Esta acción no se puede deshacer.';
-  showConfirm('Borrar datos de este dispositivo',desc,async()=>{
+  const borrar=async()=>{
     track('app_reset');
+    const uid=conCuenta&&currentUser?currentUser.id:null;
+    // Con cuenta, primero se cierra la sesión como en «Cerrar sesión»: borra en
+    // el orden seguro y una subida en vuelo ya no reescribe el disco al volver.
+    if(conCuenta)await cerrarSesion();
     // Las mismas claves que borra cerrar sesión: la base de sincronización y la
     // copia previa a importar son copias completas de las notas.
     [STORAGE_KEY,CACHE_OWNER_KEY,SYNC_BASE_KEY,CURSO_SIGLAS_KEY,CURSO_FIRMA_KEY,PRE_IMPORT_KEY].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
-    if(typeof borrarCacheApartada==='function')borrarCacheApartada(conCuenta?currentUser.id:null);
+    if(typeof borrarCacheApartada==='function')borrarCacheApartada(uid);
     // «Borrar datos de este dispositivo» es todo: también las copias apartadas
     // de otras cuentas que entraron en este navegador.
     if(typeof CACHE_APARTADA_PREFIX==='string')try{
@@ -108,11 +112,17 @@ function confirmResetApp(){
     // al recargar sin sesión nadie más los limpia, y el iPhone seguía
     // mostrando los promedios y los amigos en la pantalla de inicio.
     if(typeof borrarResumenWidgets==='function')borrarResumenWidgets();
-    if(conCuenta){
-      if(typeof olvidarCanvasCuenta==='function')await olvidarCanvasCuenta();
-      try{await supabaseClient.auth.signOut();}catch(e){}
-    }
     location.reload();
+  };
+  showConfirm('Borrar datos de este dispositivo',desc,async()=>{
+    // Lo que no alcanzó a subir no «vuelve al iniciar sesión»: se perdería.
+    if(conCuenta&&!(await respaldoAlDia())){
+      showConfirm('Tienes cambios sin respaldar',
+        'Lo último que anotaste no alcanzó a guardarse en la nube. Si borras los datos ahora, se pierde. Conéctate a internet y vuelve a intentarlo.',
+        borrar,{label:'Borrar igual',focusCancel:true});
+      return;
+    }
+    await borrar();
   },{label:'Borrar datos'});
 }
 

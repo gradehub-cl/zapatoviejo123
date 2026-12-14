@@ -7,7 +7,8 @@
 function leerPesoTexto(t){return r2(parseFloat(String(t||'').replace(',','.')));}
 function pesoTexto(v){return String(r2(v)).replace('.',',');}
 function pesoControlHTML(valor,excluirCatId){
-  const v=r2(valor||30);
+  // Un 0 % es real (controles optativos del programa): solo sin valor va 30.
+  const v=r2(valor==null?30:valor);
   const r=S.ramos.find(x=>x.id===currentRamoId);
   let usado=0;
   if(r)r.categorias.forEach(c=>{if(c.id!==excluirCatId)usado+=(c.peso||0);});
