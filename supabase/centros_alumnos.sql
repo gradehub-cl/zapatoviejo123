@@ -214,6 +214,11 @@ begin
     raise exception 'solo la presidencia saca a alguien';
   end if;
   delete from public.centro_miembros where centro_id = p_centro and user_id = p_user and rol <> 'presidencia';
+  -- Revisión 14-12: un traspaso pendiente hacia quien sale ya no vale. Antes,
+  -- la persona sacada todavía podía aceptarlo y quedarse con la presidencia.
+  update public.centro_traspasos set estado = 'cancelado', resuelto_at = now()
+   where centro_id = p_centro and a_user = p_user and estado = 'pendiente'
+     and not exists (select 1 from public.centro_miembros where centro_id = p_centro and user_id = p_user);
 end; $$;
 revoke all on function public.centro_quitar_miembro(uuid, uuid) from public, anon;
 grant execute on function public.centro_quitar_miembro(uuid, uuid) to authenticated;

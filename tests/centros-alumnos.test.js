@@ -82,5 +82,20 @@ chk('en revisión, rechazado y suspendido tienen salida a la cuenta propia', (sr
 chk('un centro rechazado puede postular de nuevo', /c\.estado==='rechazado'[\s\S]{0,800}data-accion="abrirPostulacionCentro"/.test(src) && /propios\.some\(c=>c\.estado!=='rechazado'\)/.test(src));
 chk('el link de la página no abre una segunda postulación', /centrosPropios\(\)\.find\(c=>c\.estado!=='rechazado'\)/.test(src));
 
+console.log('\n=== Revisión de bugs 14-12 ===');
+const salida=leer('src/app-session/salida-cuenta.js');
+chk('cerrar sesión olvida el centro activo y lo cargado', /olvidarCentros\(\)/.test(salida) && /function olvidarCentros\(\)\{[\s\S]{0,200}ponerClaveLocal\(CLAVE_CENTRO_ACTIVO,''\)[\s\S]{0,120}centrosCache=null/.test(src) && /function olvidarCentros\(\)\{[\s\S]{0,600}centroDirectiva=\{\}[\s\S]{0,400}avisosCentroInicio=null/.test(src));
+chk('unirse lleva al centro que devolvió el servidor', /unido=data&&data\.centro/.test(src) && /find\(c=>c\.id===unido\)/.test(src));
+chk('sacar y salir piden confirmación', /function quitarMiembroCentro\(userId\)\{[\s\S]{0,300}showConfirm\(/.test(src) && /function salirDeCentro\(\)\{[\s\S]{0,200}showConfirm\(/.test(src));
+chk('un voto que no llegó se puede repetir', /if\(!llego\)\{[\s\S]{0,120}delete v\[id\]/.test(src));
+chk('sacar a alguien cancela su traspaso pendiente', /function public\.centro_quitar_miembro[\s\S]{0,900}update public\.centro_traspasos set estado = 'cancelado'[\s\S]{0,120}a_user = p_user/.test(sql));
+{
+  const cuerpo=leer('src/marketplace/centros.js').match(/function selloCentroDeRamo\(r\)\{[\s\S]*?\n\}/)[0];
+  const ctx={S:{tenant:'uc'},normName:x=>String(x).toLowerCase(),verificacionesCentroInicio:[{ramo_key:'cálculo i',centro:'CAi'}]};
+  vm.runInNewContext(cuerpo+';this.sello=selloCentroDeRamo;',ctx);
+  chk('sello en un ramo de la U de la cuenta', ctx.sello({nombre:'Cálculo I',origen:{tenant:'uc'}})==='CAi' && ctx.sello({nombre:'Cálculo I'})==='CAi');
+  chk('sin sello en un ramo de otra U con el mismo nombre', ctx.sello({nombre:'Cálculo I',origen:{tenant:'uandes'}})===null);
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 if(fail)process.exit(1);
