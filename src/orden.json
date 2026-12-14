@@ -117,6 +117,7 @@
     "src/marketplace/perfil-pantalla.js",
     "src/marketplace/recomendacion-inicio.js",
     "src/marketplace/admin-clases.js",
+    "src/marketplace/admin-por-cobrar.js",
     "src/marketplace/admin-pautas.js",
     "src/marketplace/admin-estadisticas.js",
     "src/marketplace/admin-hoy.js",

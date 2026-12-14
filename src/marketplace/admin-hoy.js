@@ -27,11 +27,11 @@ function pulsoAdminHTML(semanas,ahora){
 }
 // Lo que ya se sabe al cargar el panel va de inmediato; centros, denuncias y
 // comentarios llegan después y se suman solos (contarHoyAdmin).
-function hoyAdminHTML(profesores,ahora,semanas){
+function hoyAdminHTML(profesores,ahora,semanas,inicios=null){
   const pendientes=profesores.filter(p=>p.estado==='pendiente');
   const r=resumenAdminClases(profesores,ahora);
   const porCobrar=filasAdminHig(profesores,ahora).filter(cobroPendienteAdmin);
-  const cobro=typeof porCobrarAdmin==='function'?porCobrarAdmin(profesores,ahora):null;
+  const cobro=typeof porCobrarAdmin==='function'?porCobrarAdmin(profesores,ahora,inicios):null;
   const deuda=cobro&&Number.isFinite(Number(cobro.debe))?Number(cobro.debe):r.deuda;
   const nombres=lista=>[...new Set(lista.map(x=>x||'Sin nombre'))].slice(0,2).join(', ')+(new Set(lista).size>2?'…':'');
   const decide=pendientes.map(p=>filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.profe,titulo:p.nombre||'Sin nombre',meta:'Postula a profesor',ir:'personas:pendiente'}));
