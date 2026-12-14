@@ -108,16 +108,16 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- El «flyer» (Lucas 14-12: atractivo y con poco texto, sin hablar de U puntuales):
--- tarjeta oscura con la marca (igual en modo claro y oscuro; Gmail no la invierte),
+-- todo oscuro siempre (Lucas 14-12: «cásate con oscuro»; Gmail no invierte lo oscuro),
 -- fichas de universidades y 4 funciones (Lucas: cuánto necesitas, agenda, amigos,
 -- estadísticas) con imágenes en gradehub.cl/correo/ hechas con pantallas de la app
 -- y datos de EJEMPLO inventados; luego los botones.
 create or replace function admin.reactivacion_html() returns text
 language sql immutable set search_path = '' as $fn$
-  select $gh$<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Ya puedes cargar tus ramos en GradeHub</title><style>@media (prefers-color-scheme:dark){.gh-bg{background:#09090b!important}.gh-pie{color:#8b8b94!important}.gh-pie a{color:#8b8b94!important}}@media (max-width:480px){.gh-pad{padding-left:18px!important;padding-right:18px!important}.gh-h1{font-size:32px!important;line-height:36px!important}}</style></head>
-<body class="gh-bg" style="margin:0;padding:0;background:#ececef;-webkit-text-size-adjust:100%;">
+  select $gh$<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Ya puedes cargar tus ramos en GradeHub</title><style>@media (prefers-color-scheme:dark){.gh-bg{background:#09090b!important}.gh-pie{color:#8b8b94!important}.gh-pie a{color:#8b8b94!important}}@media (max-width:480px){.gh-pad{padding-left:18px!important;padding-right:18px!important}.gh-h1{font-size:32px!important;line-height:36px!important}}</style></head>
+<body class="gh-bg" bgcolor="#0b0b0d" style="margin:0;padding:0;background:#0b0b0d;-webkit-text-size-adjust:100%;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Sumamos muchas más universidades e institutos. Ya está la tuya.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="gh-bg" style="background:#ececef;"><tr><td align="center" style="padding:24px 10px 28px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="gh-bg" style="background:#0b0b0d;"><tr><td align="center" style="padding:24px 10px 28px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 <tr><td style="background:#111113;border:1px solid #26262c;border-radius:24px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -141,7 +141,7 @@ language sql immutable set search_path = '' as $fn$
  <td width="50%" style="padding:0 0 0 5px;"><a href="https://play.google.com/store/apps/details?id=cl.gradehub.app" style="display:block;text-align:center;padding:12px 8px;border:1px solid #3a3a42;border-radius:12px;font-size:14px;font-weight:600;color:#f4f4f5;text-decoration:none;">Google Play</a></td>
 </tr></table></td></tr>
 </table></td></tr>
-<tr><td class="gh-pie" align="center" style="padding:18px 20px 0;font-size:12px;line-height:18px;color:#6c6c74;">Tu semestre, más claro.<br>Pantallas con datos de ejemplo. Si no quieres más correos como este, responde «baja».<br><a href="https://gradehub.cl/" style="color:#6c6c74;">gradehub.cl</a></td></tr>
+<tr><td class="gh-pie" align="center" style="padding:18px 20px 0;font-size:12px;line-height:18px;color:#8b8b94;">Tu semestre, más claro.<br>Pantallas con datos de ejemplo. Si no quieres más correos como este, responde «baja».<br><a href="https://gradehub.cl/" style="color:#8b8b94;">gradehub.cl</a></td></tr>
 </table></td></tr></table></body></html>$gh$::text
 $fn$;
 
