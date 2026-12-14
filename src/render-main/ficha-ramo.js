@@ -385,7 +385,9 @@ function renderRamo(){
     if(!texto){periodoEl.style.display='none';periodoEl.innerHTML='';}
     else{
       periodoEl.className='pauta-periodo';
-      periodoEl.innerHTML=`<span>${texto}</span>`;
+      // Sello del centro de alumnos: solo sobre el programa intacto.
+      const sello=def&&!pautaEditada(r)&&typeof selloCentroDeRamo==='function'?selloCentroDeRamo(r):null;
+      periodoEl.innerHTML=`<span>${texto}</span>${sello?`<span class="pauta-sello-centro">✓ Revisado por ${esc(sello)}</span>`:''}`;
       periodoEl.style.display='inline-flex';
     }
   }
