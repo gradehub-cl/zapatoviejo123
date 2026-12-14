@@ -100,11 +100,9 @@ console.log('\nPantalla con Supabase de mentira');
   ctx.__r=[{...ramo('TST1002',null),origen:{tenant:'uc'}}];
   run("S={...S,tenant:'uc',userName:'Persona Sintética',carrera:null,careerSemestre:4,historial:__h,ramos:__r}");
 
+  // Desde el 2026-12-14 también en la web (Lucas): se abre sin la app.
   run('abrirProximoSemestre()');
-  chk('fuera de la app no se abre',elementos['modal-content']===undefined||!/próximo semestre/.test(elementos['modal-content'].innerHTML));
-  ctx.window.Capacitor={isNativePlatform:()=>true};
-  run('abrirProximoSemestre()');
-  chk('en la app se abre con el período siguiente',/Arma tu próximo semestre/.test(elementos['modal-content'].innerHTML)&&elementos['modal-content'].innerHTML.includes(periodo));
+  chk('en la web se abre con el período siguiente',/Arma tu próximo semestre/.test(elementos['modal-content'].innerHTML)&&elementos['modal-content'].innerHTML.includes(periodo));
   chk('sin ramos no se puede pedir horarios',elementos['px-ver-horarios'].disabled===true);
 
   run("proximoAgregar('TST2001','Ramo Uno')");

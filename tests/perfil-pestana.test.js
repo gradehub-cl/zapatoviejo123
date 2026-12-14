@@ -54,6 +54,9 @@ const herr = o => vm.runInContext('herramientasInicio('+JSON.stringify(o)+')', c
 chk('la calculadora siempre está', herr({}).join() === 'calculadora');
 chk('UC con Canvas y ficha: las cuatro, en orden', herr({ conHorario: true, conCanvas: true, conFicha: true }).join() === 'calculadora,horario,canvas,ficha');
 chk('sin Canvas no se ofrece traer notas', !herr({ conHorario: true, conFicha: true }).includes('canvas'));
+chk('en la web, el calendario de Canvas trae las fechas', herr({ conCanvasFechas: true }).join() === 'calculadora,canvasFechas');
+chk('con el conector de la app no se ofrecen las dos', herr({ conCanvas: true, conCanvasFechas: true }).join() === 'calculadora,canvas');
+chk('el armador del próximo semestre ya no exige la app', !/enAppNativa/.test(fs.readFileSync(raiz + 'src/app/proximo-semestre.js', 'utf8').split('function proximoSemestreDisponible')[1].split('}')[0]));
 // Perfil y la llave inglesa preguntan lo mismo que Agregar ramo y el menú: si hay
 // lector para esa universidad. Antes decían «solo UC» y FEN quedaba fuera (2026-11-22).
 for (const f of ['perfil-pestana.js', 'herramientas-inicio.js']) {
