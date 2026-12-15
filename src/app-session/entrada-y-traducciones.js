@@ -51,7 +51,10 @@ function enterApp(){
 
 // Lo ve quien intenta crear cuenta con un correo temporal o un alias de
 // reenvío (src/data/correos-bloqueados.js).
-var MSG_CORREO_BLOQUEADO='Con ese correo no se puede crear una cuenta. Usa el correo que revisas, o entra con Apple o Google.';
+var MSG_CORREO_BLOQUEADO='No aceptamos correos temporales ni alias que reenvían el correo (como Proton Pass o SimpleLogin), para evitar cuentas falsas. Usa el correo que revisas, o entra con Apple o Google.';
+// Con el correo a mano se explica el motivo exacto (Lucas, 2026-12-15).
+var MSG_CORREO_TEMPORAL='Ese es un correo temporal: se borra solo y no podrías recuperar tu cuenta si olvidas la clave. Usa el correo que revisas, o entra con Apple o Google.';
+var MSG_CORREO_ALIAS='No aceptamos alias que reenvían el correo (como Proton Pass, SimpleLogin o addy.io), para evitar cuentas falsas. Usa tu correo directo, o entra con Apple o Google.';
 function traduceAuthError(e,contexto){
   if(e&&e.code==='CACHE_LOCAL_NO_AISLADA')return 'No pudimos proteger los ramos guardados en este dispositivo. La cuenta se creó, pero no se copiaron. Libera espacio o entra desde otro navegador.';
   if(e?.code==='APPLE_CACHE_NO_AISLADA')return 'No pudimos proteger los ramos guardados en este dispositivo. No se mezclaron con Apple. Libera espacio o entra desde otro navegador.';
