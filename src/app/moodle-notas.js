@@ -118,12 +118,14 @@ function tareasCursoMoodle(curso){
 // (2026-2)» calza con el ramo «Microeconomía». Si dos ramos calzan igual de
 // bien, no se adivina: la persona elige.
 function palabrasMoodle(t){return normName(String(t||'')).replace(/[^a-z0-9ñ]+/g,' ').trim();}
+// Un nombre de ramo muy corto («AE») calzaría dentro de cualquier curso.
+const NOMBRE_RAMO_MOODLE_MIN=3;
 function ramoDeCursoMoodle(curso,ramos){
   const textos=[curso&&curso.nombre,curso&&curso.corto].map(palabrasMoodle).filter(Boolean).map(t=>' '+t+' ');
   let mejor=null,largo=0,empate=false;
   for(const r of ramos||[]){
     const n=palabrasMoodle(r&&r.nombre);
-    if(n.length<3||!textos.some(t=>t.includes(' '+n+' ')))continue;
+    if(n.length<NOMBRE_RAMO_MOODLE_MIN||!textos.some(t=>t.includes(' '+n+' ')))continue;
     if(n.length>largo){mejor=r;largo=n.length;empate=false;}
     else if(n.length===largo)empate=true;
   }
