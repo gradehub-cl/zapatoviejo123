@@ -55,6 +55,14 @@ ctx.save=()=>guardados++;ctx.closeModal=()=>{};ctx.openModal=()=>{};ctx.renderHo
  {const ev=JSON.parse(JSON.stringify(run('revisionCierreSemestre({actual:true,ramos:S.ramos}).pendientes[0].evaluaciones')));
   assert.deepEqual(ev,['Control 2','Control 3'],'casillas vacías con su etiqueta: '+ev.join());
   run('confirmArchiveSemester()');assert(ids['modal-content'].innerHTML.includes('Falta: Control 2 · Control 3'));assert(!ids['modal-content'].innerHTML.includes('pendiente'));}
+ // La nota final sale rellenada (sin «Calculada»); si no se toca, no se guarda como oficial.
+ estado([completo]);run('confirmArchiveSemester()');{const sug=run('notaFinalSugeridaCierre(S.ramos[0],S.ramos)'),html=ids['modal-content'].innerHTML;
+  assert.ok(sug,'hay nota sugerida');assert(html.includes('value="'+sug+'"'),'el campo viene rellenado');assert(!/Calculad/.test(html),'sin «Calculada»');
+  ids['cierre-oficial-0']=Object.assign(el(),{value:sug,dataset:{sugerida:sug}});run('guardarArchivoRevisado()');
+  assert.equal(run('S.historial[0].ramos[0].notaOficial'),undefined,'la rellenada no pasa a oficial');assert.equal(run('gpaHistorial(S.historial[0])'),5);}
+ estado([completo]);run('confirmArchiveSemester()');{const sug=run('notaFinalSugeridaCierre(S.ramos[0],S.ramos)');
+  ids['cierre-oficial-0']=Object.assign(el(),{value:'5,6',dataset:{sugerida:sug}});run('guardarArchivoRevisado()');
+  assert.equal(run('S.historial[0].ramos[0].notaOficial'),5.6,'si la cambia, cuenta como la del portal');}
  const fuente=fs.readFileSync('src/render-main/wrapped-datos.js','utf8');assert(fuente.includes("WRAPPED_DESDE='2026-12-10'"));
  console.log('PASS cierre: pendientes, portal, acumulado, Wrapped, legado, validación y sync real');
 })().catch(e=>{console.error(e);process.exit(1)});

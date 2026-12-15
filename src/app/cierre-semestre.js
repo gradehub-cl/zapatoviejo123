@@ -82,6 +82,14 @@ function datosCierreRamo(r,ramos,periodo){
     calculada:notaFinalCierreRamo(r,ramoAvg({...r,avgOverride:undefined,notaOficial:undefined},undefined,ramos)),
     pauta_origen:r.origen&&r.pautaHuella&&!r.consensoRespaldos&&!r.pautaSugerida?.aceptada&&presetRamo(r.nombre,(r.origen&&r.origen.tenant)||S.tenant,(r.origen&&r.origen.carrera)||S.carrera,undefined,siglaParaPrograma(r))&&!pautaEditada(r)?'oficial':'editada'};
 }
+// La nota final como la mostrará el semestre guardado, para rellenar el
+// campo (Lucas, 2026-12-15: nada de «Calculada» al lado de un campo vacío).
+function notaFinalSugeridaCierre(r,ramos){
+  try{
+    const v=notaFinalCierreRamo(r,ramoAvg({...r,avgOverride:undefined,notaOficial:undefined},undefined,ramos));
+    return typeof v==='number'&&isFinite(v)?fmtNotaRamo(r,v):'';
+  }catch(e){return '';}
+}
 let archivoSemestreDraft=null,archivoSemestreNotas=null;
 function prepararArchivoSemestre(){
   const caja=document.getElementById('modal-content');if(!caja||!S.ramos.length)return;
@@ -91,9 +99,9 @@ function prepararArchivoSemestre(){
   caja.innerHTML=`<div class="modal-title">Archivar ${esc(etiquetaPeriodoRamos())}</div>
     <p>Revisa tus finales. Si falta alguna evaluación, puedes archivar igual; ese ramo queda fuera del promedio acumulado hasta completarlo.</p>
     <form id="form-cierre-semestre"><div class="cierre-lista">${S.ramos.map((r,i)=>{
-      const pendiente=cierre.pendientes.find(x=>x.id===r.id),calculada=promedioCalculadoRamo(r,undefined,S.ramos);
-      return `<section class="cierre-ramo"><h3>${esc(r.nombre)}</h3>${pendiente?`<p>Falta: ${pendiente.evaluaciones.map(esc).join(' · ')}</p><button type="button" data-cierre-revisar="${i}">Completar evaluaciones</button>`:`<p>Calculada: ${fmtPromedio(calculada,r)}</p>`}
-      <label for="cierre-oficial-${i}">Nota final oficial <span>del portal de tu universidad</span></label><input id="cierre-oficial-${i}" type="text" inputmode="decimal" maxlength="6" placeholder="—" value="${archivoSemestreNotas.valores.has(r.id)?esc(archivoSemestreNotas.valores.get(r.id)):notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):''}"></section>`;
+      const pendiente=cierre.pendientes.find(x=>x.id===r.id),sugerida=pendiente?'':notaFinalSugeridaCierre(r,S.ramos);
+      return `<section class="cierre-ramo"><h3>${esc(r.nombre)}</h3>${pendiente?`<p>Falta: ${pendiente.evaluaciones.map(esc).join(' · ')}</p><button type="button" data-cierre-revisar="${i}">Completar evaluaciones</button>`:''}
+      <label for="cierre-oficial-${i}">Nota final <span>Si tu portal dice otra, cámbiala</span></label><input id="cierre-oficial-${i}" type="text" inputmode="decimal" maxlength="6" placeholder="—" data-sugerida="${esc(sugerida)}" value="${archivoSemestreNotas.valores.has(r.id)?esc(archivoSemestreNotas.valores.get(r.id)):notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):esc(sugerida)}"></section>`;
     }).join('')}</div><p id="cierre-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="cancelarArchivoSemestre()">Cancelar</button><button type="submit" class="btn-confirm accion-principal">Archivar semestre</button></div></form>`;
   caja.querySelectorAll('[data-cierre-revisar]').forEach(b=>b.addEventListener('click',()=>{const r=S.ramos[Number(b.dataset.cierreRevisar)];S.ramos.forEach((ramo,i)=>archivoSemestreNotas.valores.set(ramo.id,document.getElementById('cierre-oficial-'+i).value));closeModal();if(r)openRamo(r.id);}));
   caja.querySelector('form').addEventListener('submit',e=>{e.preventDefault();guardarArchivoRevisado();});openModal();
@@ -106,7 +114,10 @@ function guardarArchivoRevisado(){
   }
   const oficiales=[];
   for(let i=0;i<S.ramos.length;i++){
-    const campo=document.getElementById('cierre-oficial-'+i),texto=campo.value.trim();
+    const campo=document.getElementById('cierre-oficial-'+i),escrito=campo.value.trim();
+    // La nota que trae el campo rellenado no se guarda como oficial: sigue
+    // siendo la del cálculo. Solo lo que la persona cambie cuenta como oficial.
+    const texto=escrito&&escrito===(campo.dataset.sugerida||'')&&!notaPortalValida(S.ramos[i].notaOficial)?'':escrito;
     const valor=texto?notaSemestreAnterior(texto):null;
     if(texto&&!notaPortalValida(valor)){document.getElementById('cierre-error').textContent='Escribe una nota '+rangoNotasTexto()+', o deja el campo vacío.';campo.setAttribute('aria-invalid','true');campo.focus();return;}
     oficiales.push(valor);
@@ -233,10 +244,11 @@ function empezarVerano(){
 }
 function abrirNotaOficialHistorial(histId,ramoId){
   const h=S.historial.find(x=>x.id===histId),r=h&&(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
-  const caja=document.getElementById('modal-content');
-  caja.innerHTML=`<div class="modal-title">${esc(r.nombre)}</div><p>Anota la nota publicada. Deja el campo vacío para usar la calculada.</p><label class="modal-label" for="hist-nota-oficial">Nota final oficial</label><div class="modal-input"><input id="hist-nota-oficial" type="text" inputmode="decimal" maxlength="6" value="${notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):''}" placeholder="—"></div>${selectorExclusionPromedio(r,'hist-oficial-promedio')}<p id="hist-oficial-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button><button type="button" class="btn-confirm accion-principal" id="hist-oficial-guardar">Guardar</button></div>`;
+  const caja=document.getElementById('modal-content'),sugerida=r.cierreIncompleto?'':notaFinalSugeridaCierre(r,h.ramos);
+  caja.innerHTML=`<div class="modal-title">${esc(r.nombre)}</div><p>Si tu portal dice otra nota, cámbiala.</p><label class="modal-label" for="hist-nota-oficial">Nota final</label><div class="modal-input"><input id="hist-nota-oficial" type="text" inputmode="decimal" maxlength="6" value="${notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):esc(sugerida)}" placeholder="—"></div>${selectorExclusionPromedio(r,'hist-oficial-promedio')}<p id="hist-oficial-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button><button type="button" class="btn-confirm accion-principal" id="hist-oficial-guardar">Guardar</button></div>`;
   caja.querySelector('#hist-oficial-guardar').addEventListener('click',()=>{
-    const campo=document.getElementById('hist-nota-oficial'),texto=campo.value.trim(),valor=texto?notaSemestreAnterior(texto):null;
+    const campo=document.getElementById('hist-nota-oficial'),escrito=campo.value.trim();
+    const texto=escrito&&escrito===sugerida&&!notaPortalValida(r.notaOficial)?'':escrito,valor=texto?notaSemestreAnterior(texto):null;
     if(texto&&!notaPortalValida(valor)){document.getElementById('hist-oficial-error').textContent='Escribe una nota '+rangoNotasTexto()+'.';campo.focus();return;}
     guardarExclusionPromedio(r,'hist-oficial-promedio');
     if(valor===null){
