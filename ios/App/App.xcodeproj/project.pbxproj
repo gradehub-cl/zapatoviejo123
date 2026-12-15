@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A6E400000000000000000002 /* AppleSignInPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E400000000000000000001 /* AppleSignInPlugin.swift */; };
 		A6E500000000000000000002 /* CanvasPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000001 /* CanvasPlugin.swift */; };
+		A6E500000000000000000012 /* MoodlePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000011 /* MoodlePlugin.swift */; };
 		A6E500000000000000000004 /* CanvasPolitica.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000003 /* CanvasPolitica.swift */; };
 		A6E300000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		A6E300000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000003 /* PrivacyInfo.xcprivacy */; };
@@ -62,6 +63,7 @@
 /* Begin PBXFileReference section */
 		A6E400000000000000000001 /* AppleSignInPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInPlugin.swift; sourceTree = "<group>"; };
 		A6E500000000000000000001 /* CanvasPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPlugin.swift; sourceTree = "<group>"; };
+		A6E500000000000000000011 /* MoodlePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodlePlugin.swift; sourceTree = "<group>"; };
 		A6E500000000000000000003 /* CanvasPolitica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPolitica.swift; sourceTree = "<group>"; };
 		A6E300000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A6E300000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -141,6 +143,7 @@
 				A6E800000000000000000006 /* AppShortcuts.strings */,
 				A6E400000000000000000001 /* AppleSignInPlugin.swift */,
 				A6E500000000000000000001 /* CanvasPlugin.swift */,
+				A6E500000000000000000011 /* MoodlePlugin.swift */,
 				A6E500000000000000000003 /* CanvasPolitica.swift */,
 				A6E000000000000000000003 /* App.entitlements */,
 				A6E300000000000000000001 /* PrivacyInfo.xcprivacy */,
@@ -315,6 +318,7 @@
 				A6E000000000000000000008 /* WidgetsPlugin.swift in Sources */,
 				A6E400000000000000000002 /* AppleSignInPlugin.swift in Sources */,
 				A6E500000000000000000002 /* CanvasPlugin.swift in Sources */,
+				A6E500000000000000000012 /* MoodlePlugin.swift in Sources */,
 				A6E500000000000000000004 /* CanvasPolitica.swift in Sources */,
 				A6E100000000000000000002 /* ActividadPrueba.swift in Sources */,
 				A6E800000000000000000002 /* Resumen.swift in Sources */,
