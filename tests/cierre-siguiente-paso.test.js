@@ -28,11 +28,17 @@ chk('en verano no se sube',run('semestreSiguienteCierre(S,true)')===null);
 chk('sin semestre no se propone',run('semestreSiguienteCierre({...S,careerSemestre:null},false)')===null);
 chk('no pasa del último semestre de la carrera',run('semestreSiguienteCierre({...S,careerSemestre:semestresDeCarrera(S.tenant,S.carrera)},false)')===null);
 
-console.log('Archivar en la web no cambia');
+console.log('Archivar en la web también sube de semestre');
 run('enAppNativa=()=>false');estado({});run('prepararArchivoSemestre()');ids['cierre-oficial-0']=Object.assign(el(),{value:''});ids['cierre-oficial-1']=Object.assign(el(),{value:''});
 abiertos.length=0;run('guardarArchivoRevisado()');
 chk('web: sigue ofreciendo calificar, sin hoja nueva',abiertos.join()==='calificar'&&!ids['modal-content'].innerHTML.includes('Archivaste'));
-chk('web: el semestre de carrera no cambia',run('S.careerSemestre')===3);
+chk('web: el semestre de carrera sube al archivar (Lucas, 2026-12-15)',run('S.careerSemestre')===4&&run('S.historial[0].careerSemestre')===3);
+chk('web: «Ver ramos de mi malla» mira el semestre nuevo',run('mallaFaltantes.toString()').includes('S.careerSemestre'));
+
+// Con una malla real: archivó 2.° y el botón ofrece los ramos del 3.°.
+const conMalla=run(`Object.keys(mallaFor('uc')).find(k=>((mallaFor('uc')[k]||{})[2]||[]).length&&((mallaFor('uc')[k]||{})[3]||[]).length)`);
+estado({carrera:conMalla,careerSemestre:2});run('prepararArchivoSemestre()');ids['cierre-oficial-0'].value='';ids['cierre-oficial-1'].value='';run('guardarArchivoRevisado()');
+chk('web: archivó 2.° y «Ver ramos de mi malla» ofrece los del 3.°',!!conMalla&&run('S.careerSemestre')===3&&JSON.stringify(run('mallaFaltantes()'))===JSON.stringify(run(`mallaFor('uc')[${JSON.stringify(conMalla)}][3]`)));
 
 console.log('Archivar en la app');
 run('enAppNativa=()=>true');estado({});run('prepararArchivoSemestre()');ids['cierre-oficial-0'].value='';ids['cierre-oficial-1'].value='';
@@ -42,16 +48,26 @@ chk('muestra la hoja',hoja.includes('Archivaste')&&hoja.includes('¿Qué sigue?'
 chk('propone 4° semestre, marcado',hoja.includes('Ahora estoy en 4° semestre')&&hoja.includes('id="sp-subir" checked'));
 chk('avisa el ramo sin nota final',hoja.includes('Un ramo quedó sin nota final'));
 chk('una sola acción principal',(hoja.match(/sp-principal/g)||[]).length===1);
-chk('no sube nada antes de elegir',run('S.careerSemestre')===3);
+chk('ya subió al archivar, sin esperar a que elija (cerrar la hoja no lo deja atrás)',run('S.careerSemestre')===4);
 chk('archivó con el semestre de entonces',run('S.historial[0].careerSemestre')===3);
 
 console.log('Elegir');
 const antes=guardados;
-chk('subir y agregar ramos',run('elegirSiguientePaso("agregar",{siguiente:4,subir:true,copias:S.historial[0].ramos,label:"2026-2"})')===true&&run('S.careerSemestre')===4&&abiertos.join()==='agregar'&&guardados>antes);
-chk('elegir dos veces no sube dos veces',run('elegirSiguientePaso("no",{siguiente:4,subir:true,copias:S.historial[0].ramos,label:"2026-2"})')===false&&run('S.careerSemestre')===4);
+chk('casilla marcada y agregar ramos',run('elegirSiguientePaso("agregar",{siguiente:4,subir:true,copias:S.historial[0].ramos,label:"2026-2"})')===true&&run('S.careerSemestre')===4&&abiertos.join()==='agregar'&&guardados>=antes);
+chk('elegir dos veces no sube dos veces',run('elegirSiguientePaso("no",{siguiente:4,subir:true,copias:S.historial[0].ramos,label:"2026-2"})')===true&&run('S.careerSemestre')===4);
 chk('«Ahora no» ofrece calificar',abiertos.includes('calificar'));
-estado({});abiertos.length=0;
-chk('casilla desmarcada: no sube',run('elegirSiguientePaso("proximo",{siguiente:4,subir:false,copias:[],label:"2026-2"})')===false&&run('S.careerSemestre')===3&&abiertos.join()==='proximo');
+estado({careerSemestre:4});abiertos.length=0;
+chk('casilla desmarcada: vuelve al semestre de antes',run('elegirSiguientePaso("proximo",{siguiente:4,subir:false,copias:[],label:"2026-2"})')===false&&run('S.careerSemestre')===3&&abiertos.join()==='proximo');
+estado({careerSemestre:6});
+chk('si otra pantalla lo cambió, desmarcar no lo pisa',run('elegirSiguientePaso("no",{siguiente:4,subir:false,copias:[],label:"2026-2"})')===false&&run('S.careerSemestre')===6);
+
+console.log('Cuándo no sube');
+run('enAppNativa=()=>false');
+estado({verano:{hasta:'2099-03-01'}});run('prepararArchivoSemestre()');run('guardarArchivoRevisado()');
+chk('archivar el verano no sube',run('S.careerSemestre')===3);
+estado({careerSemestre:null});run('S.careerSemestre=semestresDeCarrera(S.tenant,S.carrera)');const ult=run('S.careerSemestre');run('prepararArchivoSemestre()');run('guardarArchivoRevisado()');
+chk('en el último semestre de la carrera no sube',run('S.careerSemestre')===ult);
+run('enAppNativa=()=>true');
 
 console.log('Próximo semestre después de subir');
 estado({ramos:[]});
