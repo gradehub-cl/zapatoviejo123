@@ -63,4 +63,77 @@ chk('archivó sin subir: el que viene es el 4°',run('proximoSemestreObjetivo(S)
 estado({});
 chk('con ramos en curso: el siguiente',run('proximoSemestreObjetivo(S)')===4);
 
+let terminado=false;
+process.on('exit',c=>{if(!terminado&&!c){console.error('FAIL: el test no llegó al final');process.exitCode=1;}});
+(async()=>{
+console.log('Cargar el horario guardado al empezar el semestre');
+run('enAppNativa=()=>true');
+// Recién archivado 2026-2 (en diciembre), lista vacía. Horarios guardados en
+// el armador (#1908) del período que viene; siglas inventadas.
+const archivado=[{id:'h',label:'2026-2',careerSemestre:3,archivedAt:Date.UTC(2026,11,10),ramos:[]}];
+const ramoG=(sigla,seccion,nrc)=>({sigla,nombre:'Ramo sintético '+sigla,seccion,nrc,profesores:[],otras:[]});
+const guardado=(id,inscritos,extra={})=>({id,nombre:'Horario '+id,periodo:'2027-1',creado:'2026-12-15T12:00:00Z',diasLibres:[],
+  ramos:[ramoG('TST2001',2,5001),ramoG('TST2002',1,5003),ramoG('TST2003',1,5005)],
+  bloques:[{sigla:'TST2001',dia:'L',modulo:2,tipo:'CLAS',fijo:true},{sigla:'TST2001',dia:'W',modulo:2,tipo:'CLAS',fijo:true},
+    {sigla:'TST2002',dia:'M',modulo:3,tipo:'CLAS',fijo:true},{sigla:'TST2003',dia:'J',modulo:4,tipo:'CLAS',fijo:true}],
+  diasFijos:4,ventanas:0,inscritos,...extra});
+const conGuardados=(lista,extra)=>{estado({ramos:[],historial:archivado,...extra});set('S.horariosGuardados',run('copiarHorariosGuardados')(lista));};
+const pedidos=[];
+ctx.proponerHorarioDesdeCatalogo=async a=>{pedidos.push(a);return a.sigla==='TST2001'?{celdas:[{dia:'L',mod:2,tipo:'Cátedra',sala:'B12'},{dia:'W',mod:2,tipo:'Cátedra',sala:'B12'}],profesores:[]}:null;};
+conGuardados([guardado('a',['TST2001','TST2002'])]);
+chk('el horario guardado pasa el saneo y es de 2027-1',run('S.horariosGuardados.length')===1&&run('periodoParaRamosNuevos(S)')==='2027-1');
+const h=run('horarioGuardadoParaCargar()');
+chk('se ofrece con la lista vacía, solo con lo inscrito',!!h&&h.ramos.map(r=>r.sigla).join()==='TST2001,TST2002');
+chk('en la hoja va primero y dice cuántos y de qué horario',JSON.stringify(run('opcionesSiguientePaso({conProximo:true,conMalla:true,horario:horarioGuardadoParaCargar()})').map(x=>x[0]))==='["horario","proximo","malla"]'&&
+  run('opcionesSiguientePaso({conProximo:true,conMalla:false,horario:horarioGuardadoParaCargar()})')[0][1]==='Cargar tus ramos de 2027-1'&&
+  /2 ramos de «Horario a»/.test(run('opcionesSiguientePaso({conProximo:true,conMalla:false,horario:horarioGuardadoParaCargar()})')[0][2]));
+conGuardados([guardado('a',[]),guardado('b',['TST2003'])]);
+chk('con varios, el que tiene inscritos',run('horarioGuardadoParaCargar().id')==='b');
+conGuardados([guardado('a',[])]);
+chk('uno solo sin inscritos: todos sus ramos',run('horarioGuardadoParaCargar().ramos.length')===3);
+conGuardados([guardado('a',[]),guardado('b',[])]);
+chk('varios sin inscritos: no adivina',run('horarioGuardadoParaCargar()')===null);
+conGuardados([guardado('a',['TST2001'])],{ramos:[{id:'x',nombre:'Ramo que ya está',categorias:[]}]});
+chk('con ramos en la lista no se ofrece: nunca encima de lo que hay',run('horarioGuardadoParaCargar()')===null);
+conGuardados([guardado('a',['TST2001'])],{verano:{hasta:'2099-01-01'}});
+chk('en verano no se ofrece: esos ramos serían de la TAV',run('horarioGuardadoParaCargar()')===null);
+conGuardados([guardado('a',['TST2001'],{periodo:'2026-2'})]);
+chk('un horario de otro período no se ofrece',run('horarioGuardadoParaCargar()')===null);
+run('enAppNativa=()=>false');conGuardados([guardado('a',['TST2001'])]);
+chk('en la web no se ofrece',run('horarioGuardadoParaCargar()')===null);
+run('enAppNativa=()=>true');
+
+conGuardados([guardado('a',['TST2001','TST2002'])]);
+const guardadoAntes=JSON.stringify(run('S.horariosGuardados')),antesCarga=guardados;
+chk('carga el horario',await run('cargarHorarioGuardado()')===true);
+const r1=run("S.ramos.find(r=>r.sigla==='TST2001')"),r2=run("S.ramos.find(r=>r.sigla==='TST2002')");
+chk('entran solo los inscritos, con su sección',run('S.ramos.length')===2&&r1&&r1.seccion===2&&r2&&r2.seccion===1);
+chk('pidió las salas del período del horario, por sección',pedidos.length===2&&pedidos.every(p=>p.periodo==='2027-1')&&pedidos.find(p=>p.sigla==='TST2001').seccion===2);
+chk('con BuscaCursos: horario con sala',r1.horario.length===1&&r1.horario[0].sala==='B12'&&r1.horario[0].dias.join()==='L,W');
+chk('sin BuscaCursos: el horario guardado, sin sala',r2.horario.length===1&&r2.horario[0].dias.join()==='M'&&r2.horario[0].tipo==='Cátedra'&&!r2.horario[0].sala);
+chk('se sellan como 2027-1 y se guarda',run('periodoDeRamosActuales(S)')==='2027-1'&&guardados>antesCarga);
+chk('el horario guardado no se toca',JSON.stringify(run('S.horariosGuardados'))===guardadoAntes);
+chk('cargar otra vez no hace nada',await run('cargarHorarioGuardado()')===false&&run('S.ramos.length')===2);
+
+// Mientras se espera la red aparece un ramo: no se carga nada encima.
+conGuardados([guardado('a',['TST2001','TST2002'])]);
+const soltar=[];ctx.proponerHorarioDesdeCatalogo=()=>new Promise(r=>{soltar.push(r);});
+const enCurso=run('cargarHorarioGuardado()');
+chk('dos toques no cargan dos veces',await run('cargarHorarioGuardado()')===false);
+run("S.ramos.push({id:'y',nombre:'Agregado mientras tanto',categorias:[]})");
+soltar.forEach(r=>r(null));
+chk('si cambió la lista mientras esperaba, no agrega nada',await enCurso===false&&run('S.ramos.length')===1);
+
+console.log('Inicio vacío');
+conGuardados([guardado('a',['TST2001','TST2002'])]);
+const btn=Object.assign(el(),{style:{display:'none'}}),caja=el(),texto=el();
+let conClase=null;caja.classList={add:c=>{if(c==='con-plan')conClase=true;},remove:c=>{if(c==='con-plan')conClase=false;},toggle(){},contains(){return false}};
+ids['gpa-plan-btn']=btn;ids['gpa-empty-hint']=caja;ids['gpa-empty-texto']=texto;
+run('pintarHorarioGuardadoInicio()');
+chk('muestra «Cargar mis ramos de 2027-1» como acción principal',btn.style.display==='inline-flex'&&btn.textContent==='Cargar mis ramos de 2027-1'&&conClase===true&&/«Horario a» para 2027-1: 2 ramos/.test(texto.textContent));
+run('S.horariosGuardados=[];pintarHorarioGuardadoInicio()');
+chk('sin horario guardado se esconde',btn.style.display==='none'&&conClase===false);
+
+terminado=true;
 console.log(`\n${ok} OK, 0 FAIL`);
+})().catch(e=>{console.error(e);process.exit(1);});
