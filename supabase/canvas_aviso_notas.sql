@@ -159,7 +159,7 @@ begin
     and encode(sha256(convert_to(p_secreto, 'UTF8')), 'hex') = encode(sha256(convert_to(s, 'UTF8')), 'hex');
 end $$;
 
--- Toma hasta p_limite conexiones con aviso que no se revisan hace 4 minutos y
+-- Toma hasta p_limite conexiones con aviso que no se revisan hace 4 minutos (30 en vacaciones) y
 -- las marca, para que dos llamadas seguidas no revisen a la misma persona.
 create or replace function public.canvas_aviso_lote(p_secreto text, p_limite integer)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -169,7 +169,10 @@ begin
   delete from public.canvas_conexiones where vence <= now() and not agente;
   with lote as (
     select user_id from public.canvas_conexiones
-     where aviso and vence > now() and (aviso_revisado is null or aviso_revisado < now() - interval '4 minutes')
+     where aviso and vence > now() and (aviso_revisado is null or aviso_revisado < now() - case
+       -- Fuera del semestre (enero, febrero y julio) basta cada 30 minutos.
+       when extract(month from now() at time zone 'America/Santiago') in (1, 2, 7) then interval '30 minutes'
+       else interval '4 minutes' end)
      order by aviso_revisado nulls first limit least(greatest(coalesce(p_limite, 0), 0), 40)
      for update skip locked),
   marcadas as (
@@ -204,7 +207,7 @@ end $$;
 -- 'rechazado': Canvas ya no acepta el token; se apaga el aviso y se avisa una vez.
 create or replace function public.canvas_aviso_guardar(p_secreto text, p_resultados jsonb)
 returns integer language plpgsql security definer set search_path = '' as $$
-declare r jsonb; uid uuid; n integer := 0; titulo text; cuerpo text;
+declare r jsonb; uid uuid; n integer := 0; titulo text; cuerpo text; v_vistos integer[];
 begin
   if not public.canvas_revisar_autorizado(p_secreto) then raise exception 'no autorizado'; end if;
   if jsonb_typeof(p_resultados) <> 'array' or jsonb_array_length(p_resultados) > 40 then raise exception 'pedido'; end if;
@@ -219,10 +222,11 @@ begin
       delete from public.canvas_conexiones where user_id = uid and aviso and not agente;
       update public.canvas_conexiones set aviso = false, aviso_base = false, aviso_vistos = '{}' where user_id = uid;
     else
-      update public.canvas_conexiones set aviso_base = true,
-        aviso_vistos = (select coalesce(array_agg(x::integer), '{}') from (
-          select x from jsonb_array_elements_text(coalesce(r->'vistos', '[]'::jsonb)) x where x ~ '^[0-9]{1,10}$' limit 400) t)
-       where user_id = uid and aviso;
+      v_vistos := (select coalesce(array_agg(x::integer), '{}') from (
+          select x from jsonb_array_elements_text(coalesce(r->'vistos', '[]'::jsonb)) x where x ~ '^[0-9]{1,10}$' limit 400) t);
+      -- Si nada cambió no se escribe: la mayoría de las vueltas.
+      update public.canvas_conexiones set aviso_base = true, aviso_vistos = v_vistos
+       where user_id = uid and aviso and (not aviso_base or aviso_vistos is distinct from v_vistos);
       if not found then continue; end if;
       titulo := left(r->>'titulo', 80); cuerpo := left(r->>'cuerpo', 200);
     end if;
