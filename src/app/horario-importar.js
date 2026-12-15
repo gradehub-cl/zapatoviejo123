@@ -22,11 +22,14 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   if(!fuente)return;
   if(!conservarTexto)_horarioTextoPegado='';
   _horarioUCReconocido=null;_horarioClasesUC=[];
+  // También sirven el PDF del portal y un calendario (.ics), en la app y en la
+  // web: todo se lee en el dispositivo.
+  const donde=fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde);
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title">Subir foto de tu horario</div>
-    <p class="modal-desc">Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde)}. Lo leemos acá mismo: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.</p>
-    <label class="btn-confirm horario-foto-btn" for="m-horario-foto">Elegir foto del horario</label>
-    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="image/*" data-al-cambiar="leerFotoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
+    <div class="modal-title">Sube tu horario</div>
+    <p class="modal-desc">Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos acá mismo: <b>nada sale de tu dispositivo</b>, y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
+    <label class="btn-confirm horario-foto-btn" for="m-horario-foto">Elegir foto, PDF o calendario</label>
+    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${ACEPTA_ARCHIVO_HORARIO}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
       :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>
@@ -42,6 +45,80 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   openModal();
   const entrada=document.getElementById('m-horario-texto');
   entrada.value=_horarioTextoPegado;
+}
+// ─── PDF Y CALENDARIO (solo app) ────────────────────────────────────────────
+// El mismo botón recibe una foto, el PDF del horario o un calendario .ics. Todo
+// se lee en el teléfono: el PDF con pdf.js (/pdf/) y, si es una imagen
+// escaneada, con el mismo OCR de las fotos; el calendario, como texto.
+const ACEPTA_ARCHIVO_HORARIO='image/*,application/pdf,.pdf,text/calendar,.ics';
+const PDF_HORARIO_MAX=10*1024*1024,ICS_HORARIO_MAX=5*1024*1024;
+const tipoArchivoHorario=f=>{
+  const n=String(f&&f.name||'').toLowerCase(),t=String(f&&f.type||'').toLowerCase();
+  if(t==='application/pdf'||n.endsWith('.pdf'))return 'pdf';
+  if(t==='text/calendar'||n.endsWith('.ics')||n.endsWith('.ical'))return 'calendario';
+  if(/^image\//.test(t))return 'foto';
+  return '';
+};
+async function leerArchivoHorario(input,alLeer=reconocerHorarioBuscacursos){
+  const file=input&&input.files&&input.files[0];
+  const estado=document.getElementById('m-horario-estado');
+  if(!file||!estado)return false;
+  const tipo=tipoArchivoHorario(file);
+  if(tipo==='foto')return leerFotoHorario(input,alLeer);
+  if(!tipo){estado.textContent='Elige un pantallazo, un PDF o un calendario (.ics) con tu horario.';input.value='';return false;}
+  if(_horarioLeyendoFoto){estado.textContent='Estamos terminando de leer el archivo anterior. Intenta de nuevo en un momento.';input.value='';return false;}
+  if(file.size>(tipo==='pdf'?PDF_HORARIO_MAX:ICS_HORARIO_MAX)){estado.textContent='Ese archivo pesa demasiado. Prueba con un pantallazo del horario.';input.value='';return false;}
+  _horarioLeyendoFoto=true;input.disabled=true;
+  const vigente=()=>document.getElementById('m-horario-estado')===estado;
+  let lecturas=null;
+  try{
+    if(tipo==='calendario'){
+      estado.textContent='Leyendo tu calendario…';
+      const leidos=ramosDeCalendarioIcs(await file.text());
+      _horarioLeyendoFoto=false;
+      if(!vigente())return false;
+      track('horario_archivo_leido',{tipo});
+      return reconocerHorarioGenerico({leidos,origen:'calendario'});
+    }
+    estado.textContent='Abriendo el PDF…';
+    lecturas=await lecturasDePdfHorario(file,p=>{if(vigente())estado.textContent=`Leyendo tu horario… ${Math.round(p*100)}%`;});
+  }catch(e){
+    if(vigente()){
+      mostrarSalidaAManoHorario();
+      estado.textContent=tipo==='pdf'
+        ?'No pudimos abrir ese PDF. Si tiene contraseña, prueba con un pantallazo del horario.'
+        :'No pudimos leer ese calendario. Prueba con una foto de tu horario.';
+    }
+    return false;
+  }finally{_horarioLeyendoFoto=false;input.disabled=false;input.value='';}
+  if(!vigente())return false;
+  track('horario_archivo_leido',{tipo,escaneado:!!lecturas.escaneado});
+  return alLeer(lecturas);
+}
+// Las lecturas de un PDF, con la forma de las de una foto. Con texto, se lee
+// directo (hasta 4 páginas); escaneado, la primera página pasa por el OCR.
+async function lecturasDePdfHorario(file,progreso){
+  const pdfjs=await cargarPdfJs();
+  if(!pdfjs)throw Error('pdf-no-carga');
+  const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
+  try{
+    const paginas=[];
+    for(let p=1;p<=Math.min(doc.numPages,4);p++){
+      const pagina=await doc.getPage(p);
+      const vista=pagina.getViewport({scale:1});
+      paginas.push({alto:vista.height,items:(await pagina.getTextContent()).items});
+    }
+    const lectura=lecturaDePdfHorario(paginas);
+    if(lectura)return Object.assign([lectura],{origen:'pdf'});
+    const pagina=await doc.getPage(1);
+    const vista=pagina.getViewport({scale:2});
+    const c=document.createElement('canvas');
+    c.width=Math.round(vista.width);c.height=Math.round(vista.height);
+    await pagina.render({canvasContext:c.getContext('2d'),viewport:vista}).promise;
+    const imagen=await new Promise(r=>c.toBlob(b=>r(b),'image/png'));
+    if(!imagen)throw Error('pdf-sin-imagen');
+    return Object.assign(await leerFotoOcr(imagen,progreso),{origen:'pdf',escaneado:true});
+  }finally{try{doc.destroy();}catch(e){}}
 }
 // Las siglas que el horario puede proponer, con su nombre. La UC además baja
 // su catálogo completo (~660 KB); null si no llegó.
@@ -74,6 +151,7 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   const tenant=S.tenant,fuente=fuenteHorarioFoto();
   if(!fuente)return false;
   if(fuente.generico)return reconocerHorarioGenerico(lecturasFoto);
+  if(lecturasFoto&&Array.isArray(lecturasFoto.leidos))return reconocerHorarioGenerico(lecturasFoto);
   const deFoto=Array.isArray(lecturasFoto)||typeof lecturasFoto==='string';
   const estado=document.getElementById('m-horario-estado');
   const entrada=document.getElementById('m-horario-texto');
@@ -194,15 +272,21 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
 // hasta Aplicar.
 async function reconocerHorarioGenerico(lecturasFoto){
   const tenant=S.tenant,carrera=S.carrera;
-  const deFoto=Array.isArray(lecturasFoto)||typeof lecturasFoto==='string';
+  // Un calendario (.ics) llega ya leído: {leidos, origen:'calendario'}.
+  const preLeidos=lecturasFoto&&!Array.isArray(lecturasFoto)&&Array.isArray(lecturasFoto.leidos)?lecturasFoto.leidos:null;
+  const origen=preLeidos?(lecturasFoto.origen||'calendario'):(lecturasFoto&&lecturasFoto.origen)||'foto';
+  const deFoto=!!preLeidos||Array.isArray(lecturasFoto)||typeof lecturasFoto==='string';
   const estado=document.getElementById('m-horario-estado');
   const entrada=document.getElementById('m-horario-texto');
   if(!estado||(!deFoto&&!entrada))return false;
   if(!deFoto)_horarioTextoPegado=entrada.value;
   _horarioUCReconocido=null;_horarioSeccionesUC=[];_horarioClasesUC=[];
-  const leidos=ramosDeFotoGenerico(deFoto?lecturasFoto:[entrada.value]);
+  const leidos=preLeidos||ramosDeFotoGenerico(deFoto?lecturasFoto:[entrada.value]);
   if(!leidos.length){
-    estado.textContent=deFoto
+    estado.textContent=origen==='calendario'
+      ?'No encontramos clases que se repitan cada semana en ese calendario. Prueba con una foto de tu horario, o escribe tus ramos a mano.'
+      :origen==='pdf'?'No pudimos leer ramos en ese PDF. Prueba con un pantallazo de tu horario, o escribe tus ramos a mano.'
+      :deFoto
       ?'No pudimos leer ramos en la foto. Prueba con un pantallazo más nítido de tu horario, o escribe tus ramos a mano.'
       :'No encontramos ramos con día y hora en lo que pegaste. Revisa el texto o escribe tus ramos a mano.';
     mostrarSalidaAManoHorario();
@@ -237,16 +321,19 @@ async function reconocerHorarioGenerico(lecturasFoto){
     if(seccion!=null||horario)completar.push({id:ramo.id,nombre:ramo.nombre,sigla:ramo.sigla||null,antes:ramo.seccion??null,seccion,horario,generico:true,
       marcado:seccion==null||ramo.seccion==null});
   });
-  nuevos.forEach(r=>{r.marcado=true;});
+  // Un calendario personal trae también el gimnasio o el turno: lo que no está
+  // en el catálogo ni dice cátedra, ayudantía, un código o una sala queda sin marcar.
+  nuevos.forEach(r=>{r.marcado=origen!=='calendario'||!r.aMano||!!r.sigla||r.horario.some(b=>b.tipo||/\d/.test(b.sala||''));});
   _horarioUCReconocido=nuevos;_horarioSeccionesUC=completar;
   const avisos=[];
   if(nuevos.some(r=>r.aMano))avisos.push('Los que no están en el catálogo van con el nombre que leímos: corrígelo si hace falta.');
   if(yaTienes)avisos.push(`${yaTienes} ${yaTienes===1?'ramo ya está':'ramos ya están'} en tu semestre.`);
   if(hayHomonimos)avisos.push('Hay ramos con el mismo nombre. Revisa sus horarios en la ficha.');
   if(nuevos.some(r=>!r.horario.length))avisos.push('Al que le falte el horario se lo puedes poner en su ficha.');
-  avisos.push('¿Falta alguno? Agrégalo a mano o prueba con otra foto.');
+  if(origen==='calendario'&&nuevos.some(r=>!r.marcado))avisos.push('Marca solo los que son ramos: un calendario trae también otras cosas que se repiten.');
+  avisos.push(`¿Falta alguno? Agrégalo a mano o prueba con ${origen==='foto'?'otra foto':'otro archivo'}.`);
   _horarioAvisosUC=avisos;
-  track('horario_generico_leido',{ramos:leidos.length,a_mano:nuevos.filter(r=>r.aMano).length,de_foto:deFoto});
+  track('horario_generico_leido',{ramos:leidos.length,a_mano:nuevos.filter(r=>r.aMano).length,de_foto:deFoto,origen});
   pintarRevisionHorarioUC();
   return true;
 }
