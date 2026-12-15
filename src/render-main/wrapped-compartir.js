@@ -278,7 +278,11 @@ function renderWrappedHome(){
   const estado=estadoCierreWrapped();
   if(!estado){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;if(_wrapped&&!_wrapped.vistaPrevia)cerrarWrapped(true);return;}
   caja.style.display='grid';
-  if(!wrappedEnEsteDispositivo()){pintarWrappedWebHome(caja,estado);return;}
+  // Quien ya lo vio (en la app) tampoco ve en la web la invitación a verlo.
+  if(!wrappedEnEsteDispositivo()){
+    if(wrappedYaVisto()){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;return;}
+    consultarWrappedVistoServidor();pintarWrappedWebHome(caja,estado);return;
+  }
   // Quien ya lo vio no lo tiene más en Inicio: vuelve a verlo desde Perfil.
   // No se cierra el Wrapped abierto: la marca se pone justo al abrirlo.
   if(wrappedYaVisto()){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;return;}
