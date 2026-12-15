@@ -130,7 +130,7 @@ async function cambiarClaveCuenta(form){
     temporal=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{
       persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'verificar-'+crypto.randomUUID()
     }});
-    const ingreso=await temporal.auth.signInWithPassword({email:usuario.email,password:actual});
+    const ingreso=await temporal.auth.signInWithPassword({email:usuario.email,password:actual,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
     verificada=!!ingreso.data?.session;
     if(!vigente())return false;
     if(ingreso.error)throw ingreso.error;
