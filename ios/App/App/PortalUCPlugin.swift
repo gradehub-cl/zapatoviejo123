@@ -90,7 +90,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         estilo.buttonSize = .large
         traer.configuration = estilo
         traer.isEnabled = false
-        traer.addTarget(self, action: #selector(traerPagina), for: .touchUpInside)
+        traer.addTarget(self, action: #selector(tocarTraer), for: .touchUpInside)
 
         let pie = UIStackView(arrangedSubviews: [aviso, traer])
         pie.axis = .vertical
@@ -166,7 +166,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { actualizarLugar() }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { actualizarLugar() }
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { actualizarLugar() }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        actualizarLugar()
+        if PortalUCPolitica.esCargaAcademica(webView.url) { traerPagina(automatico: true) }
+    }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { actualizarLugar() }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         actualizarLugar()
@@ -202,7 +205,9 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     }
 
     // ─── Leer la página que la persona tiene abierta ────────────────────────
-    @objc private func traerPagina() {
+    @objc private func tocarTraer() { traerPagina(automatico: false) }
+
+    private func traerPagina(automatico: Bool) {
         let url = webView.url
         guard PortalUCPolitica.lecturaPermitida(url) else { actualizarLugar(); return }
         traer.isEnabled = false
@@ -211,7 +216,11 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             // Si la página cambió mientras se leía, no se usa.
             guard self.webView.url == url, case .success(let valor) = resultado,
                   let dic = valor as? [String: Any], let texto = dic["texto"] as? String,
-                  !texto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                  !texto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  !automatico || PortalUCPolitica.pareceCargaAcademica(texto) else {
+                // Sola, sin siglas (otro semestre vacío, página a medio cargar):
+                // no se dice nada y la persona puede elegir.
+                if automatico { self.actualizarLugar(); return }
                 self.aviso.text = "No encontramos texto en esta página. Abre la sección con tus ramos e inténtalo de nuevo."
                 self.actualizarLugar(); return
             }

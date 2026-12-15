@@ -111,7 +111,7 @@ await check('los modales ponen Mi UC como acción principal solo cuando está di
 
 await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
   const plugin=leer('ios/App/App/PortalUCPlugin.swift'),pol=leer('ios/App/App/PortalUCPolitica.swift');
-  assert(pol.includes('"miuc": "https://mi.uc.cl/"')&&pol.includes('"avance": "https://seguimientocurricular.uc.cl/"'));
+  assert(pol.includes('"miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance": "https://seguimientocurricular.uc.cl/"'));
   assert(plugin.includes('PortalUCPolitica.destino(call.getString("destino")'),'la web no elige la URL');
   assert(plugin.includes('WKWebsiteDataStore.nonPersistent()'),'la sesión UC no queda en disco');
   assert(plugin.includes('removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes()'),'y se borra al cerrar');
@@ -122,6 +122,7 @@ await check('Swift: destinos cerrados, sin canal de la página, sesión que no s
   assert(plugin.includes('PortalUCPolitica.navegacionPermitida(action.request.url)'),'solo páginas de la UC');
   assert(plugin.includes('PortalUCPolitica.esPdf(datos)')&&plugin.includes('removeItem(at: url)'),'el PDF se valida y el temporal se borra');
   assert(!/customUserAgent|applicationNameForUserAgent/.test(plugin),'no se hace pasar por otro navegador');
+  assert(plugin.includes('esCargaAcademica(webView.url) { traerPagina(automatico: true) }')&&plugin.includes('!automatico || PortalUCPolitica.pareceCargaAcademica(texto)'),'la Carga Académica se trae sola solo si trae siglas con sección');
   assert(plugin.includes('cargando.startAnimating()'),'mientras carga la UC se ve que está cargando');
   const pbx=leer('ios/App/App.xcodeproj/project.pbxproj');
   for(const f of ['PortalUCPlugin.swift','PortalUCPolitica.swift'])assert(pbx.includes(f+' in Sources'));
@@ -133,10 +134,13 @@ if(process.platform==='darwin'){
   try{
     fs.writeFileSync(path.join(dir,'main.swift'),`import Foundation
 let P = PortalUCPolitica.self
-assert(P.destino("miuc")?.host == "mi.uc.cl" && P.destino("https://evil.example") == nil)
+assert(P.destino("miuc")?.host == "portal.uc.cl" && P.destino("https://evil.example") == nil)
 for u in ["https://sso.uc.cl/cas/login","https://mi.uc.cl/","https://seguimientocurricular.uc.cl/x","https://experience.elluciancloud.com/uc/"] { assert(P.navegacionPermitida(URL(string:u)), u) }
 for u in ["http://mi.uc.cl/","https://uc.cl.evil.com/","https://evilelluciancloud.com/","https://user:pw@mi.uc.cl/","javascript:alert(1)","https://gradehub.cl/"] { assert(!P.navegacionPermitida(URL(string:u)), u) }
-assert(P.subMarcoPermitido(URL(string:"about:blank")) && !P.subMarcoPermitido(URL(string:"https://evil.example/")))
+assert(P.subMarcoPermitido(URL(string:"about:blank")) && P.subMarcoPermitido(URL(string:"https://eee-prod.s3.us-east-1.amazonaws.com/x")))
+assert(!P.subMarcoPermitido(URL(string:"http://evil.example/")) && !P.subMarcoPermitido(URL(string:"javascript:alert(1)")))
+assert(P.esCargaAcademica(URL(string:"https://portal.uc.cl/web/comunidad-uc/carga-academica")) && !P.esCargaAcademica(URL(string:"https://portal.uc.cl/web/comunidad-uc/home")))
+assert(P.pareceCargaAcademica("Lunes MAT1620-2 IIC2233-11") && !P.pareceCargaAcademica("Carga Academica sin cursos"))
 assert(!P.lecturaPermitida(URL(string:"https://sso.uc.cl/cas/login")) && !P.lecturaPermitida(URL(string:"https://cambiaclave.uc.cl/")))
 assert(P.lecturaPermitida(URL(string:"https://seguimientocurricular.uc.cl/ficha")))
 assert(P.rutaVisible(URL(string:"https://mi.uc.cl/a/b?ticket=ST-123#x")) == "mi.uc.cl/a/b")

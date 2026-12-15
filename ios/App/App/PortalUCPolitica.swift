@@ -11,7 +11,9 @@ import Foundation
 enum PortalUCPolitica {
     // La web solo elige un destino de esta lista; nunca manda una URL.
     static let destinos: [String: String] = [
-        "miuc": "https://mi.uc.cl/",
+        // Mi UC (Ellucian) solo tiene tarjetas con enlaces; la Carga Académica
+        // real está en el portal (visto con sesión real, 15-12-2026).
+        "miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
         "avance": "https://seguimientocurricular.uc.cl/",
     ]
     static func destino(_ clave: String) -> URL? {
@@ -39,11 +41,21 @@ enum PortalUCPolitica {
         return dominiosNavegacion.contains { enDominio(host, $0) }
     }
 
-    // Un marco interno (una tarjeta de Mi UC) puede cargar about:blank o
-    // about:srcdoc; cualquier otra cosa sigue la regla del marco principal.
+    // Los marcos internos (las tarjetas de Mi UC vienen de S3 de Ellucian)
+    // se dejan cargar por https: nunca se leen ni pueden mover la página
+    // principal fuera de la UC, que sigue la regla de arriba.
     static func subMarcoPermitido(_ url: URL?) -> Bool {
-        if let url = url, url.scheme?.lowercased() == "about" { return true }
-        return navegacionPermitida(url)
+        guard let url = url, let esquema = url.scheme?.lowercased() else { return false }
+        return esquema == "about" || (esquema == "https" && url.user == nil && url.password == nil)
+    }
+
+    // La Carga Académica se trae sola apenas carga, si trae siglas con
+    // sección (MAT1620-2): la persona ya pidió traerla al tocar el botón.
+    static func esCargaAcademica(_ url: URL?) -> Bool {
+        url?.host?.lowercased() == "portal.uc.cl" && url?.path.lowercased() == "/web/comunidad-uc/carga-academica"
+    }
+    static func pareceCargaAcademica(_ texto: String) -> Bool {
+        texto.range(of: "\\b[A-Z]{3}[0-9]{4}[A-Z]?-[0-9]{1,2}\\b", options: .regularExpression) != nil
     }
 
     static func lecturaPermitida(_ url: URL?) -> Bool {
