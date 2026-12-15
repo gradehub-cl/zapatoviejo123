@@ -103,6 +103,14 @@ function chk(n,c){if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('
     run("normalize({tenant:'uc',ramos:[{nombre:'Revelación y Fe',sigla:'TTF012',creditos:null,origen:{tenant:'uc',carrera:'ING-PC',ramoKey:'TTF012'},categorias:[]}]}).ramos[0].creditos===10"));
   chk('un TEB110 guardado conserva sus créditos',
     run("normalize({tenant:'uc',ramos:[{nombre:'Revelación y Fe',sigla:'TEB110',creditos:8,origen:{tenant:'uc',carrera:'ING-PC',ramoKey:'TEB110'},categorias:[]}]}).ramos[0].creditos===8"));
+
+  console.log('\n=== agregarRamosPropuestos: el camino compartido ===');
+  run("S.ramos=[];var __bloque=[{dias:['L'],inicio:'08:20',fin:'09:30'}]");
+  chk('agrega con sección y horario, y dice cuántos',run(`agregarRamosPropuestos([
+    {nombre:'Revelación y Fe',sigla:'TEB110',seccion:3,horario:__bloque},
+    {nombre:'Ramo a mano',sigla:null,aMano:true}])===2&&S.ramos.length===2&&S.ramos[0].seccion===3&&S.ramos[0].horario.length===1`));
+  chk('se salta lo que ya está y un nombre a mano vacío',
+    run("agregarRamosPropuestos([{nombre:'Revelación y Fe',sigla:'TEB110',seccion:3},{nombre:'   ',aMano:true}])===0&&S.ramos.length===2"));
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

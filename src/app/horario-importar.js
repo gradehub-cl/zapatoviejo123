@@ -1,8 +1,11 @@
 
 // Cómo se lee el horario de una universidad (y carrera), o null si la foto no
 // se ofrece. Lo `soloApp` existe solo dentro de la app; en la web sigue igual.
+// Una universidad sin lector propio (las del directorio, Duoc, INACAP) usa el
+// de cualquier horario: lee nombre, días y horas, y lo que no está en un
+// catálogo entra como ramo escrito a mano.
 function fuenteHorarioFoto(tenant=S.tenant,carrera=S.carrera){
-  let f=HORARIO_FOTO_POR_TENANT[tenant]||null;
+  let f=HORARIO_FOTO_POR_TENANT[tenant]||(tenant&&TENANTS[tenant]?{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'}:null);
   const app=typeof enAppNativa==='function'&&enAppNativa();
   if(f&&f.fueraDeFen&&app&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
   return f&&(!f.soloApp||app)?f:null;
@@ -455,6 +458,25 @@ function corregirClasesRevisionHorario(i){
     alCancelar:pintarRevisionHorarioUC,
     alGuardar:bloques=>{r.bloques=bloques;r.marcado=bloques.length>0;pintarRevisionHorarioUC();}});
 }
+// Agrega a este semestre ramos propuestos ({nombre, sigla, seccion, horario,
+// aMano}) por el mismo camino que el catálogo: con su programa, créditos y
+// origen. Se salta los que ya están. No guarda ni repinta: devuelve cuántos
+// agregó, y quien llama decide. La usan la foto del horario y el plan del
+// próximo semestre.
+function agregarRamosPropuestos(lista){
+  let puestos=0;
+  for(const r of lista){
+    // Un ramo escrito a mano entra con el nombre que dejó la persona.
+    if(r.aMano){r.nombre=String(r.nombre||'').replace(/\s+/g,' ').trim().slice(0,NOMBRE_MAX);if(!r.nombre)continue;}
+    if(ramoPropuestoYaEsta(r))continue;
+    const creado=crearRamoDesdeCatalogo(r.nombre,r.sigla,r.seccion??null);
+    if(!creado)continue;
+    if(r.seccion!=null)creado.seccion=r.seccion;
+    if(r.horario&&r.horario.length)creado.horario=copiarHorario(r.horario);
+    puestos++;
+  }
+  return puestos;
+}
 function aplicarHorarioBuscacursos(){
   if(!fuenteHorarioFoto()||!Array.isArray(_horarioUCReconocido))return false;
   const marcados=[...document.querySelectorAll('.horario-ramo-check')]
@@ -464,17 +486,8 @@ function aplicarHorarioBuscacursos(){
   const clasesMarcadas=[...document.querySelectorAll('.horario-clases-check')]
     .filter(c=>c.checked).map(c=>(_horarioClasesUC||[])[Number(c.dataset.i)]).filter(Boolean);
   if(!marcados.length&&!seccionesMarcadas.length&&!clasesMarcadas.length){showToast('No marcaste nada',true);return false;}
-  let puestos=0,actualizados=0,horarios=0;
-  marcados.forEach(r=>{
-    // Un ramo escrito a mano entra con el nombre que dejó la persona.
-    if(r.aMano){r.nombre=String(r.nombre||'').replace(/\s+/g,' ').trim().slice(0,NOMBRE_MAX);if(!r.nombre)return;}
-    if(ramoPropuestoYaEsta(r))return;
-    const creado=crearRamoDesdeCatalogo(r.nombre,r.sigla,r.seccion??null);
-    if(!creado)return;
-    if(r.seccion!=null)creado.seccion=r.seccion;
-    if(r.horario&&r.horario.length)creado.horario=copiarHorario(r.horario);
-    puestos++;
-  });
+  const puestos=agregarRamosPropuestos(marcados);
+  let actualizados=0,horarios=0;
   // Se vuelve a buscar el ramo por id Y sigla: si entretanto se borró o se le
   // cambió la sigla, no se le escribe nada.
   seccionesMarcadas.forEach(r=>{

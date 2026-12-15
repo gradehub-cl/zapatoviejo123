@@ -884,3 +884,52 @@ async function proximoCompartirHorario(i){
   try{await nav.clipboard.writeText(texto);showToast('Horario copiado');}
   catch(e){showToast('No se pudo compartir');}
 }
+
+// ── Cargar el horario guardado al empezar el semestre (solo app) ────────────
+// Con la lista de ramos vacía (recién archivado) y cuando el semestre que viene
+// es el del horario (el mismo período que tendrían ramos agregados hoy, así
+// quedan sellados bien y en verano no se ofrece), se ofrece cargar el horario
+// guardado como ramos. Cuál: el que tiene ramos marcados como inscritos (el
+// que de verdad se tomó; con varios, el de más inscritos), y de él solo los
+// inscritos. Sin ninguno marcado, solo si hay un único horario guardado: con
+// varios no se adivina. El horario guardado no se toca.
+function horarioGuardadoParaCargar(){
+  if(typeof enAppNativa!=='function'||!enAppNativa()||!proximoSemestreDisponible()||(S.ramos||[]).length)return null;
+  const periodo=periodoParaRamosNuevos(S);
+  const delPeriodo=proximoGuardados().filter(g=>g.periodo===periodo&&Array.isArray(g.ramos)&&g.ramos.length);
+  const conInscritos=delPeriodo.filter(g=>(g.inscritos||[]).length).sort((a,b)=>b.inscritos.length-a.inscritos.length);
+  const g=conInscritos[0]||(delPeriodo.length===1?delPeriodo[0]:null);
+  if(!g)return null;
+  const inscritos=new Set(g.inscritos||[]);
+  const ramos=inscritos.size?g.ramos.filter(r=>inscritos.has(r.sigla)):g.ramos;
+  return ramos.length?{id:g.id,nombre:g.nombre,periodo,ramos,bloques:g.bloques||[]}:null;
+}
+// Los ramos entran por el camino del catálogo (agregarRamosPropuestos): programa,
+// créditos y sección. El horario, con salas desde BuscaCursos; sin red, con los
+// bloques guardados (sin sala). Si mientras se esperaba la red cambió la cuenta,
+// aparecieron ramos o cambió el horario, no hace nada: nunca encima de otros.
+let _cargandoHorarioGuardado=false;
+async function cargarHorarioGuardado(){
+  const plan=horarioGuardadoParaCargar();
+  if(!plan||_cargandoHorarioGuardado)return false;
+  _cargandoHorarioGuardado=true;
+  const estado=S,cuenta=proximoDueno(),firma=JSON.stringify(plan);
+  try{
+    showToast('Cargando tu horario…');
+    const deCatalogo=await Promise.all(plan.ramos.map(r=>
+      proponerHorarioDesdeCatalogo({tenant:S.tenant,sigla:r.sigla,seccion:r.seccion,periodo:plan.periodo}).catch(()=>null)));
+    const ahora=horarioGuardadoParaCargar();
+    if(S!==estado||proximoDueno()!==cuenta||!ahora||JSON.stringify(ahora)!==firma)return false;
+    const lista=plan.ramos.map((r,i)=>{
+      const celdas=deCatalogo[i]&&deCatalogo[i].celdas.length?deCatalogo[i].celdas
+        :plan.bloques.filter(b=>b.sigla===r.sigla).map(b=>({dia:b.dia,mod:b.modulo,tipo:TIPOS_BUSCACURSOS[b.tipo]||'',sala:''}));
+      return {nombre:r.nombre||r.sigla,sigla:r.sigla,seccion:r.seccion,horario:bloquesDeCeldasHorario(S.tenant,celdas)};
+    });
+    const puestos=agregarRamosPropuestos(lista);
+    save();
+    if(typeof track==='function')track('horario_guardado_cargado',{ramos:puestos,inscritos:plan.ramos.length,salas:deCatalogo.filter(Boolean).length});
+    renderHome();
+    showToast(puestos===1?'Cargamos 1 ramo de tu horario':`Cargamos ${puestos} ramos de tu horario`);
+    return true;
+  }finally{_cargandoHorarioGuardado=false;}
+}
