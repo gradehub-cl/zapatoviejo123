@@ -73,3 +73,7 @@ check('el semestre siguiente sale bien',()=>{
   assert.equal(run('periodoSiguienteCierre("2027-1")'),'2027-2');
   assert.equal(run('periodoSiguienteCierre("TAV 2027")'),'');
 });
+check('la hoja a la carpeta no se anima con Reducir movimiento, y sin foto no espera nada',async()=>{
+  assert.equal(run('fotoPaginaCierre()'),null,'con Reducir movimiento no hay foto que guardar');
+  assert.equal(typeof run('animarCierrePagina(null)').then,'function');
+});
