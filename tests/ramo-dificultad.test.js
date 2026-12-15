@@ -92,6 +92,7 @@ chk('profes ocultos no salen ni por sección', /profesor_ocultos/.test(sql) && /
 chk('del semestre en curso solo la oficial', /case when p_archivado and/.test(sql));
 chk('USM (0 a 100) fuera', /p_tenant <> 'usm'/.test(sql));
 chk('se refresca una vez al día', /cron\.schedule\('gradehub-ramo-finales', '0 8 \* \* \*'/.test(sql));
+chk('UC: nombre a sigla con el catálogo, solo si es única', /having count\(distinct c\.sigla\) = 1/.test(sql) && /ramo_finales_siglas/.test(sql));
 chk('reaplicable', /create table if not exists/.test(sql) && !/^\s*create function/m.test(sql));
 
 console.log(`\n${ok} OK, ${fail} FAIL`);

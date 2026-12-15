@@ -113,6 +113,20 @@ declare n integer;
 begin
   create temporary table if not exists ramo_finales_nuevas (like public.ramo_finales) on commit drop;
   truncate ramo_finales_nuevas;
+  -- UN RAMO UC, UNA CLAVE (medición en producción 2026-12-15). Los ramos UC
+  -- agregados antes de tener su sigla en el catálogo guardaron el nombre:
+  -- Cálculo I quedaba en dos grupos, 103 cuentas como «calculo i» y 38 como
+  -- «mat1610», y el armador, que pregunta por sigla, veía solo 38. Se traduce
+  -- el nombre a su sigla con public.catalogo_uc cuando hay UNA sola sigla con
+  -- ese nombre; si hay dos o ninguna, queda por nombre (la misma regla de
+  -- sigla_catalogo_uc). Es dato del catálogo, no una regla de nota.
+  create temporary table if not exists ramo_finales_siglas (nombre text primary key, sigla text) on commit drop;
+  truncate ramo_finales_siglas;
+  if to_regclass('public.catalogo_uc') is not null then
+    execute 'insert into ramo_finales_siglas
+      select public.profesor_normalizar(c.nombre), min(public.profesor_normalizar(c.sigla))
+      from public.catalogo_uc c group by 1 having count(distinct c.sigla) = 1';
+  end if;
   insert into ramo_finales_nuevas (user_id, tenant, ramo_clave, periodo, seccion, nota, previo)
   with docs as materialized (
     select u.user_id, u.data from public.user_ramos u
@@ -137,7 +151,10 @@ begin
     -- Un ramo repetido en el mismo período (archivado y todavía en curso, o
     -- duplicado) cuenta una vez: gana el archivado.
     select distinct on (x.user_id, x.tenant, x.clave, x.periodo) x.*
-    from (select ra.user_id, ra.tenant, public.ramo_finales_clave(ra.r) as clave, ra.periodo,
+    from (select ra.user_id, ra.tenant, case when ra.tenant = 'uc' and public.ramo_finales_clave(ra.r) !~ '[0-9]'
+              then coalesce((select m.sigla from ramo_finales_siglas m where m.nombre = public.ramo_finales_clave(ra.r)),
+                            public.ramo_finales_clave(ra.r))
+              else public.ramo_finales_clave(ra.r) end as clave, ra.periodo,
             case when ra.r->>'seccion' ~ '^[0-9]{1,3}$' and (ra.r->>'seccion')::int between 1 and 999
               then (ra.r->>'seccion')::int end as seccion,
             public.ramo_finales_nota(ra.r, ra.archivado) as nota, ra.archivado
