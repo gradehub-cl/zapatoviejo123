@@ -5711,6 +5711,13 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .rr-reparto-escala{display:flex;justify-content:space-between;margin-top:6px;font-size:.6875rem;color:var(--fg3,var(--fg2));}
 .rr-metrica+.rr-metrica{margin-top:20px;}
 .rr-metrica h4{margin:0 0 10px;font-size:.8125rem;font-weight:500;color:var(--fg2);line-height:1.4;}
+.rr-notas .rr-metrica{margin-top:20px;}
+.rr-bloque .rr-leyenda{margin:24px 0 0;font-size:.75rem;}
+.rr-notas .rr-diferencia{margin:-8px 0 16px;color:var(--fg);font-size:.875rem;}
+.rr-como-tu{margin:20px 0 0;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--fg),transparent 95%);}
+.rr-como-tu h4{margin:0 0 4px;font-size:.8125rem;font-weight:600;color:var(--fg);line-height:1.4;}
+.rr-bloque .rr-como-tu p{margin:0;}
+.rr-como-tu b,.px-notas{font-variant-numeric:tabular-nums;}
 .rr-filas{list-style:none;display:grid;grid-template-columns:minmax(0,9rem) minmax(3rem,1fr) 4.75rem;align-items:center;gap:12px;margin:0;padding:0;font-size:.875rem;line-height:1.3;}
 /* Las filas comparten columnas (subgrid): barras y cifras quedan alineadas
    sin perder la semántica de lista que display:contents le quita a VoiceOver. */

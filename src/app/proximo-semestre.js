@@ -214,9 +214,13 @@ function proximoRamoHTML(r){
       +(a.accion==='ficha'&&typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible()?'<button type="button" class="px-enlace" data-accion="cargarSemestresDesdeProximo">Cargar semestres pasados</button>':'')
       +(ev.texto&&ev.estado!=='sin_requisitos'?`<details class="px-catalogo"><summary>Texto del catálogo</summary><p>${esc(ev.texto)}</p></details>`:'');
   }
-  // Qué opinan del ramo y de cada profe, sin salir del armador (Lucas, 2026-12-14).
-  const opiniones=typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()
-    ?`<button type="button" class="px-enlace px-opiniones" data-accion="proximoVerOpiniones" data-args="${argsAccion(String(r.sigla))}">Ver opiniones de ramo y profes</button>`:'';
+  // Qué opinan del ramo y de cada profe, sin salir del armador (Lucas, 2026-12-14),
+  // y cómo les fue de verdad: promedio final y cuántos aprueban (2026-12-15).
+  const conOpiniones=typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();
+  const breve=conOpiniones&&typeof dificultadBreveDe==='function'?dificultadBreveTexto(dificultadBreveDe(S.tenant,claveCalificarRamo({sigla:r.sigla}))):'';
+  const opiniones=conOpiniones
+    ?(breve?`<p class="px-req-detalle px-notas">${esc(breve)}</p>`:'')
+      +`<button type="button" class="px-enlace px-opiniones" data-accion="proximoVerOpiniones" data-args="${argsAccion(String(r.sigla))}">Ver notas y opiniones</button>`:'';
   return `<li class="px-ramo">
     <div class="px-ramo-cab"><span class="px-sigla">${esc(r.sigla)}</span><span class="px-nombre">${esc(r.nombre)}</span>
       <button type="button" class="px-quitar" data-accion="proximoQuitar" data-args="${argsAccion(String(r.sigla))}" aria-label="Quitar ${esc(r.sigla)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -235,6 +239,8 @@ function proximoPintarRamos(){
   if(!lista)return;
   const elegidas=_proximo.ramos.map(r=>r.sigla);
   lista.innerHTML=_proximo.ramos.map(proximoRamoHTML).join('');
+  if(typeof asegurarDificultadBreve==='function'&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles())
+    asegurarDificultadBreve(S.tenant,_proximo.ramos.map(x=>claveCalificarRamo({sigla:x.sigla})),proximoPintarRamos);
   const sug=document.getElementById('px-sugeridos');
   if(sug){
     const s=proximoSugeridos(S,elegidas).slice(0,8);

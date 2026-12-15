@@ -106,6 +106,103 @@ function contenidoResumenRamoHTML(d,{coordinado=null}={}){
  ${conDatos.length?comparacionRamoHTML(conDatos):'<p class="rr-pocos">Todavía no alcanzan para separarlas por profesor.</p>'}
  ${conDatos.length&&pocos.length?`<p class="rr-pocos">Con pocas opiniones todavía: ${pocos.map(p=>esc(p.nombre)).join(', ')}.</p>`:''}</section>`;
 }
+// ─── CÓMO LES FUE: NOTAS FINALES REALES (Lucas, 2026-12-15) ─────────────────
+// Además de lo que opinan, cómo terminaron: el promedio final, cuántos
+// aprueban, cuánto sacan respecto de su propio promedio, por profe, semestre
+// y sección, y «gente como tú» (quienes llegaron con un promedio parecido).
+// Sale de ramo_dificultad (supabase/ramo_dificultad.sql), que lee las finales
+// ya archivadas y publica solo grupos de 10 cuentas o más, con cifras gruesas.
+// Nunca baja una nota ajena: la app no manda nada y solo pinta agregados.
+const dificultadesRamo=new Map(),dificultadBreve=new Map();
+const PISO_NOTAS_RAMO=10;
+async function cargarDificultadRamo(tenant,clave){
+ if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return null;
+ const cuenta=currentUser.id,cliente=supabaseClient,k=cuenta+'|'+tenant+'|'+clave,cache=dificultadesRamo.get(k);
+ if(cache&&Date.now()-cache.hora<300000)return cache.promesa;
+ const promesa=(async()=>{const {data,error}=await cliente.rpc('ramo_dificultad',{p_tenant:tenant,p_ramo_clave:clave});if(error)throw error;return currentUser?.id===cuenta&&supabaseClient===cliente?data:null;})();
+ dificultadesRamo.set(k,{hora:Date.now(),promesa});try{return await promesa;}catch(e){dificultadesRamo.delete(k);throw e;}
+}
+const notaRamoValida=v=>Number.isFinite(Number(v))&&Number(v)>=1&&Number(v)<=7;
+const pctRamoValido=v=>Number.isInteger(v)&&v>=0&&v<=100;
+function grupoNotasValido(b){return !!b&&Number.isSafeInteger(b.total)&&b.total>=PISO_NOTAS_RAMO&&notaRamoValida(b.promedio)&&pctRamoValido(b.aprueban);}
+function dificultadDisponible(d){return d?.disponible===true&&grupoNotasValido(d);}
+// «0,6 menos que en sus otros ramos». Bajo una décima se dice «lo mismo».
+function diferenciaRamoTexto(v){
+ const n=Number(v);if(v===null||v===undefined||!Number.isFinite(n)||Math.abs(n)>6)return '';
+ if(Math.abs(n)<0.05)return 'Sacan lo mismo que su promedio de antes.';
+ return `Sacan ${decimalRamo(Math.abs(n))} ${n<0?'menos':'más'} que su promedio de antes.`;
+}
+// Tramos fijos de promedio previo, los mismos del SQL.
+const TRAMOS_PREVIO_RAMO=['bajo 5,0','entre 5,0 y 5,4','entre 5,5 y 5,9','de 6,0 o más'];
+function tramoPrevioRamo(v){return !notaRamoValida(v)?null:v<5?1:v<5.5?2:v<6?3:4;}
+// El promedio de antes de quien mira, con la misma regla que el servidor:
+// promedio simple de sus finales en esa universidad, desde tres ramos.
+function promedioPrevioPropio(tenant,estado=S){
+ const notas=[];
+ for(const h of estado.historial||[])for(const r of h.ramos||[]){
+  if((r.origen?.tenant||r.cierre?.tenant||estado.tenant)!==tenant)continue;
+  let v=null;try{v=notaRamoParaResumen(r,h.ramos);}catch(e){}
+  if(notaRamoValida(v))notas.push(Math.round(Number(v)*10)/10);
+ }
+ for(const r of estado.ramos||[])if((r.origen?.tenant||estado.tenant)===tenant&&notaRamoValida(r.notaOficial))notas.push(Math.round(r.notaOficial*10)/10);
+ return notas.length>=3?notas.reduce((a,b)=>a+b,0)/notas.length:null;
+}
+const escala7Ramo=v=>Math.max(0,Math.min(1,(Number(v)-1)/6));
+function filasNotasRamoHTML(titulo,grupos,quien){
+ const filas=grupos.filter(grupoNotasValido);if(!filas.length)return '';
+ return `<section class="rr-metrica"><h4>${esc(titulo)}</h4><ul class="rr-filas">${filas.map(g=>filaRamoHTML(quien(g),{f:escala7Ramo(g.promedio),texto:decimalRamo(g.promedio),de:`${g.aprueban}%`})).join('')}</ul></section>`;
+}
+function periodoRamoTexto(p){const m=/^(\d{4})-([12v])$/.exec(String(p||''));return !m?'':m[2]==='v'?`${nombreVerano()} ${m[1]}`:`${m[1]}-${m[2]}`;}
+function notasRamoHTML(d,{tenant=S.tenant,estado=S}={}){
+ if(!dificultadDisponible(d))return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Las notas finales aparecen cuando al menos ${PISO_NOTAS_RAMO} personas cerraron el ramo en GradeHub. Nadie ve notas individuales.</p></section>`;
+ const periodos=(Array.isArray(d.periodos)?d.periodos:[]).filter(g=>grupoNotasValido(g)&&periodoRamoTexto(g.periodo));
+ const tramos=[1,2,3,4].map(i=>{const t=(Array.isArray(d.tramos)?d.tramos:[]).find(x=>x?.tramo===i);return {i,pct:pctRamoValido(t?.pct)?t.pct:0};});
+ const etiquetasTramo=['bajo 4,0','4,0 a 4,9','5,0 a 5,9','6,0 a 7,0'],moda=tramos.reduce((m,x)=>x.pct>m.pct?x:m,{pct:0});
+ const reparto=moda.pct?`<div class="rr-horas"><div class="rr-horas-cabeza"><span>Notas finales</span><b>${esc(etiquetasTramo[moda.i-1])} <small>${moda.pct}%</small></b></div>
+  <div class="rr-reparto" role="img" aria-label="${esc(tramos.map(x=>`${etiquetasTramo[x.i-1]}: ${x.pct}%`).join('; '))}">${tramos.filter(x=>x.pct).map(x=>`<i${x===moda?' class="rr-destacada"':''} style="flex-grow:${x.pct}"></i>`).join('')}</div>
+  <div class="rr-reparto-escala" aria-hidden="true"><span>1,0</span><span>7,0</span></div></div>`:'';
+ // Gente como tú: solo el tramo de quien mira, nunca los demás.
+ const previo=promedioPrevioPropio(tenant,estado),tramo=tramoPrevioRamo(previo);
+ const suyo=tramo&&(Array.isArray(d.como_tu)?d.como_tu:[]).find(x=>x?.tramo===tramo&&grupoNotasValido(x));
+ const comoTu=!tramo?'':suyo
+  ?`<div class="rr-como-tu"><h4>Gente como tú</h4><p>Quienes llegaron con un promedio ${esc(TRAMOS_PREVIO_RAMO[tramo-1])}, como tú, terminaron con <b>${decimalRamo(suyo.promedio)}</b> y el ${suyo.aprueban}% aprobó.${diferenciaRamoTexto(suyo.diferencia)?' '+esc(diferenciaRamoTexto(suyo.diferencia)):''}</p></div>`
+  :`<div class="rr-como-tu"><h4>Gente como tú</h4><p>Todavía no hay suficientes personas con un promedio ${esc(TRAMOS_PREVIO_RAMO[tramo-1])} que lo hayan cerrado.</p></div>`;
+ const docentes=(Array.isArray(d.docentes)?d.docentes:[]).filter(g=>typeof g?.nombre==='string');
+ const secciones=(Array.isArray(d.secciones)?d.secciones:[]).filter(g=>Number.isInteger(g?.seccion)&&periodoRamoTexto(g.periodo));
+ const ultimo=secciones[0]?.periodo,deUltimo=secciones.filter(g=>g.periodo===ultimo);
+ const rango=periodos.length>1?` entre ${periodoRamoTexto(periodos[periodos.length-1].periodo)} y ${periodoRamoTexto(periodos[0].periodo)}`:periodos.length?` en ${periodoRamoTexto(periodos[0].periodo)}`:'';
+ return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p>Notas finales de ${d.total} cursadas${esc(rango)}, de quienes cerraron el ramo en GradeHub.</p>
+ <div class="stats-anillos-fila rr-anillos">
+  ${anilloRamoHTML({fraccion:escala7Ramo(d.promedio),valor:decimalRamo(d.promedio),de:'de 7',pie:'Promedio final',etiqueta:`Promedio final ${decimalRamo(d.promedio)} de 7`})}
+  ${anilloRamoHTML({fraccion:d.aprueban/100,valor:d.aprueban+'%',de:'',pie:'Aprueban',etiqueta:`Aprueba el ${d.aprueban}%`})}
+ </div>
+ ${diferenciaRamoTexto(d.diferencia)?`<p class="rr-diferencia">${esc(diferenciaRamoTexto(d.diferencia))}</p>`:''}
+ ${reparto}${comoTu}
+ ${docentes.length||periodos.length>1||deUltimo.length>1?'<p class="rr-leyenda">Promedio final y % que aprueba</p>':''}
+ ${filasNotasRamoHTML('Con cada profe',docentes,g=>g.nombre)}
+ ${periodos.length>1?filasNotasRamoHTML('Por semestre',periodos,g=>periodoRamoTexto(g.periodo)):''}
+ ${deUltimo.length>1?filasNotasRamoHTML(`Por sección, ${periodoRamoTexto(ultimo)}`,deUltimo,g=>`Sección ${g.seccion}${typeof g.docente==='string'&&g.docente?' · '+g.docente:''}`):''}
+ </section>`;
+}
+// La lista del armador: una línea por ramo con el promedio final y cuántos
+// aprueban. Una sola llamada por tanda; lo que ya se pidió no se repite.
+function dificultadBreveDe(tenant,clave){const x=dificultadBreve.get(tenant+'|'+clave);return x&&x!=='pidiendo'?x:null;}
+async function asegurarDificultadBreve(tenant,claves,alLlegar){
+ if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return;
+ const faltan=[...new Set(claves.filter(Boolean))].filter(c=>!dificultadBreve.has(tenant+'|'+c)).slice(0,30);
+ if(!faltan.length)return;
+ faltan.forEach(c=>dificultadBreve.set(tenant+'|'+c,'pidiendo'));
+ const cuenta=currentUser.id;let nuevos=0;
+ try{
+  const {data,error}=await supabaseClient.rpc('ramos_dificultad_breve',{p_tenant:tenant,p_claves:faltan});
+  if(error)throw error;
+  if(currentUser?.id!==cuenta)return;
+  faltan.forEach(c=>dificultadBreve.set(tenant+'|'+c,false));
+  for(const x of Array.isArray(data)?data:[])if(typeof x?.clave==='string'&&grupoNotasValido(x)){dificultadBreve.set(tenant+'|'+x.clave,x);nuevos++;}
+ }catch(e){faltan.forEach(c=>dificultadBreve.delete(tenant+'|'+c));return;}
+ if(nuevos&&typeof alLlegar==='function')alLlegar();
+}
+function dificultadBreveTexto(x){return grupoNotasValido(x)?`Promedio final ${decimalRamo(x.promedio)} · ${x.aprueban}% aprueba`:'';}
 // Espera las mallas diferidas para saber si el ramo es coordinado. Sin dato, null.
 async function coordinacionResumenRamo(r,tenant){
  try{if(typeof asegurarMallasCoordinacion==='function')await asegurarMallasCoordinacion(tenant);}catch(e){}
@@ -120,14 +217,19 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null}
  const caja=document.getElementById('modal-content');if(!caja)return;const version=++versionHojaResumenRamo,clave=claveCalificarRamo(r);
  const vigente=()=>version===versionHojaResumenRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.querySelector('[data-rr-body]')&&document.getElementById('modal').classList.contains('open');
  const propio=cuenta&&!esCuentaProfesor()?encontrarRamoParaCalificar(tenant,clave):null;
- caja.innerHTML=`<div class="modal-title rr-titulo">Cómo es este ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><div class="rr-contenido" data-rr-body><p role="status">${cuenta?'Cargando opiniones…':'Inicia sesión para ver las opiniones.'}</p></div>
+ caja.innerHTML=`<div class="modal-title rr-titulo">Cómo es este ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><div class="rr-contenido" data-rr-body><p role="status">${cuenta?'Cargando notas y opiniones…':'Inicia sesión para ver cómo les fue y las opiniones.'}</p></div>
  <div class="modal-btns"><button type="button" class="btn-cancel" data-rr-volver>${alVolver?'Volver':'Cerrar'}</button>${alAgregar?'<button type="button" class="btn-confirm" data-rr-agregar>Agregar ramo</button>':propio?'<button type="button" class="btn-confirm" data-rr-calificar>Dar mi opinión</button>':''}</div>`;
  caja.querySelector('[data-rr-volver]').onclick=()=>alVolver?alVolver():closeModal();
  const agregar=caja.querySelector('[data-rr-agregar]');if(agregar)agregar.onclick=alAgregar;
  const calificar=caja.querySelector('[data-rr-calificar]');if(calificar)calificar.onclick=()=>abrirCalificarRamo(propio.r,{periodo:propio.periodo,alVolver:()=>abrirResumenRamo(r,{tenant,alVolver,alAgregar})});
  openModal();const titulo=caja.querySelector('.modal-title');titulo.setAttribute('tabindex','-1');enfocarEnHoja(titulo);if(!cuenta)return;
- try{const [d,coordinado]=await Promise.all([cargarResumenRamo(tenant,clave),coordinacionResumenRamo(r,tenant)]);if(vigente())caja.querySelector('[data-rr-body]').innerHTML=contenidoResumenRamoHTML(d,{coordinado});}
- catch(e){if(vigente())caja.querySelector('[data-rr-body]').innerHTML='<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>';}
+ // Las notas y las opiniones se cargan juntas, pero una que falle (o falte su
+ // SQL) no tapa a la otra.
+ const [notas,opiniones,coordinado]=await Promise.all([cargarDificultadRamo(tenant,clave).then(d=>({d}),()=>null),
+  cargarResumenRamo(tenant,clave).then(d=>({d}),()=>null),coordinacionResumenRamo(r,tenant)]);
+ if(!vigente())return;
+ caja.querySelector('[data-rr-body]').innerHTML=(notas?notasRamoHTML(notas.d,{tenant}):'')
+  +(opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
 }
 // «Cómo es este ramo» no se muestra en la ficha ni al agregar un ramo: cuando
 // el estudiante ya eligió el ramo, no tiene nada que hacer con esa información
