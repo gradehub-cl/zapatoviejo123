@@ -68,7 +68,7 @@
     "src/app/historial-periodos.js",
     "src/app/historial-renombrar.js",
     "src/app/cierre-semestre.js",
-    "src/app/cierre-arrugar.js",
+    "src/app/cierre-carpeta.js",
     "src/app/historial-agregar.js",
     "src/app/avance-curricular.js",
     "src/app/ficha-academica.js",

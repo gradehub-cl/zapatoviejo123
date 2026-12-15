@@ -126,8 +126,8 @@ function guardarArchivoRevisado(){
   S.historial.unshift({id:uid(),label,archivedAt:Date.now(),careerSemestre:S.careerSemestre,gpa:gpa(copias),ramos:copias});
   // Archivado el verano, lo que se agregue después ya es del semestre que viene.
   if(eraVerano)S.verano=null;
-  // La foto de Inicio se toma antes de vaciarlo: es la hoja que se arruga.
-  const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre():null;
+  // La foto de Inicio se toma antes de vaciarlo: es la hoja que se guarda en la carpeta.
+  const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre(label):null;
   S.ramos=[];archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
   const seguir=()=>{
     if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label,{eraVerano});
