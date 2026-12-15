@@ -753,9 +753,19 @@ document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=est(5)+'<b>'+co
 /* Logos de «Funciona con» apilados: con el cursor (o un toque) se separan
    y quedan flotando (Lucas 15-12). */
 (()=>{const p=document.getElementById('lp-ag-pila');if(!p)return;
-/* Una vez abiertos se quedan abiertos (Lucas 15-12). */
-const abrir=()=>p.classList.add('lp-abre');
-p.addEventListener('pointerenter',abrir);p.addEventListener('click',abrir);})();
+/* Se abren al pasar el cursor o con un toque. Se cierran solos un rato
+   después (Lucas 15-12): 2,5 s tras sacar el cursor, o cuando la pila sale
+   de la pantalla (en el celular no hay cursor que salga). */
+let t=0;const abrir=()=>{clearTimeout(t);p.classList.add('lp-abre');};
+const cerrar=()=>{clearTimeout(t);p.classList.remove('lp-abre');};
+/* La salida se mide en todo el bloque: las tarjetas flotan y, si se mide en
+   la pila, un cursor quieto «sale» solo cuando la tarjeta sube. */
+const zona=p.closest('.lp-ag-con')||p;
+p.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')abrir();});
+zona.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')clearTimeout(t);});
+zona.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&p.classList.contains('lp-abre')){clearTimeout(t);t=setTimeout(cerrar,2500);}});
+p.addEventListener('click',abrir);
+if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)cerrar();})).observe(p);})();
 
 /* Estudia con tu agente (Lucas 13-12). Conversaciones de ejemplo; las
    herramientas nombradas son las del conector de GradeHub (functions/mcp). */

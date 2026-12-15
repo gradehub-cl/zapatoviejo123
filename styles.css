@@ -8914,9 +8914,11 @@ html.landing,html.landing body{overflow:hidden}
  #landing .lp-ag-fila .lp-ag-intro{grid-column:2;grid-row:1;text-align:right;margin-left:auto}
  #landing .lp-ag-fila .lp-ag-intro>.lp-lead{margin-left:auto}
  #landing .lp-ag-fila .lp-ag-con{grid-column:1;grid-row:1;margin-top:0;display:flex;flex-direction:column}
- #landing .lp-ag-con>small{order:1;margin:6px 0 0}
+ #landing .lp-ag-con>small{order:0;margin:0;position:relative;z-index:5;transition:translate 520ms var(--ease-out)}
+ /* «Funciona con» sube con los logos, para que se lea encima de ellos. */
+ #landing .lp-ag-con:has(.lp-ag-pila.lp-abre)>small{translate:0 -148px}
  #landing .lp-ag-con .lp-nota{order:2}
- #landing .lp-ag-pila{display:grid;padding:22px 0 0}
+ #landing .lp-ag-pila{display:grid;padding:30px 0 0}
  #landing .lp-ag-pila li,#landing .lp-ag-pila li+li{grid-area:1/1;margin-left:0}
  #landing .lp-ag-pila li:nth-child(2){translate:-10px -7px}
  #landing .lp-ag-pila li:nth-child(3){translate:-20px -14px}
@@ -8924,7 +8926,7 @@ html.landing,html.landing body{overflow:hidden}
  #landing .lp-ag-pila.lp-abre li:nth-child(1){translate:0 0}
  #landing .lp-ag-pila.lp-abre li:nth-child(2){translate:34px -70px}
  #landing .lp-ag-pila.lp-abre li:nth-child(3){translate:8px -140px}}
-@media (prefers-reduced-motion:reduce){#landing .lp-ag-con .lp-ag-pila li{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){#landing .lp-ag-con .lp-ag-pila li,#landing .lp-ag-con>small{transition:none;animation:none}}
 
 /* Chat de agentes vivo (Lucas 13-12): puntitos, «Revisando GradeHub» paso a
    paso y la respuesta que se escribe de a poco. */
