@@ -37,6 +37,14 @@ chk('no está marcado como manual (es reaplicable)',!/sql-produccion:\s*manual/.
 const registro=leer('src/app-session/login-registro.js');
 chk('crear cuenta revisa el correo antes de mandarlo',/esCorreoBloqueado\(email\)/.test(registro));
 chk('cambiar el correo también lo revisa',/esCorreoBloqueado\(correo\)/.test(leer('src/app-session/correo-y-clave.js')));
+const fuenteMsg=registro.match(/function mensajeCorreoBloqueado\(correo\)\{[\s\S]*?\n\}/)[0];
+const traducciones=leer('src/app-session/entrada-y-traducciones.js');
+const ctxM={};vm.createContext(ctxM);
+vm.runInContext(leer('src/data/correos-bloqueados.js')+'\n'+traducciones.match(/var MSG_CORREO_BLOQUEADO[^\n]*\n[^\n]*\nvar MSG_CORREO_TEMPORAL[^\n]*\nvar MSG_CORREO_ALIAS[^\n]*/)[0]+'\n'+fuenteMsg+';this.m=mensajeCorreoBloqueado;',ctxM);
+chk('un temporal explica que se borra solo y qué hacer',/temporal/.test(ctxM.m('a@yopmail.com'))&&/recuperar/.test(ctxM.m('a@yopmail.com'))&&/Apple o Google/.test(ctxM.m('a@yopmail.com')));
+chk('un alias explica que es un alias y qué hacer',/alias/.test(ctxM.m('a@passmail.net'))&&/cuentas falsas/.test(ctxM.m('a@passmail.net'))&&/Apple o Google/.test(ctxM.m('a@sub.anonaddy.com')));
+chk('el mensaje del servidor también dice por qué',/temporales/.test(traducciones)&&/cuentas falsas/.test(traducciones));
+chk('cambiar el correo explica el motivo',/estadoCambioCorreo\(mensajeCorreoBloqueado\(correo\),true\)/.test(leer('src/app-session/correo-y-clave.js')));
 chk('el error del servidor se traduce',/correo_bloqueado/.test(leer('src/app-session/entrada-y-traducciones.js')));
 chk('la lista está en el bundle de datos',JSON.parse(leer('src/orden.json'))['data.js'].includes('src/data/correos-bloqueados.js'));
 

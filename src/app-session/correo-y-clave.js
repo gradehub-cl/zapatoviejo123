@@ -23,7 +23,7 @@ async function cambiarCorreoCuenta(){
     return false;
   }
   if(esCorreoBloqueado(correo)){
-    estadoCambioCorreo('Ese correo no sirve para tu cuenta. Usa el correo que revisas.',true);
+    estadoCambioCorreo(mensajeCorreoBloqueado(correo),true);
     if(input)input.focus();
     return false;
   }
