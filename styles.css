@@ -8328,13 +8328,12 @@ html.landing,html.landing body{overflow:hidden}
 /* Tu U: tiñe la aurora con su color */
 #landing .lp-tuu,#landing .lp-wr{display:grid;gap:24px;align-items:center}
 @media (min-width:900px){#landing .lp-tuu,#landing .lp-wr{grid-template-columns:1fr 1fr}}
-/* «Hecho para tu U» con el título a la derecha (Lucas 15-12): la ficha pasa a
-   la izquierda y el texto, los botones y el buscador se alinean al borde
-   derecho. Solo en pantallas anchas. */
-@media (min-width:900px){#landing .lp-tuu>div:first-child{order:2;text-align:right}
- #landing .lp-tuu>div:first-child>.lp-lead,#landing .lp-tuu>div:first-child>h2{margin-left:auto}
- #landing .lp-tuu .lp-us{justify-content:flex-end}
- #landing .lp-tuu .lp-ubusca{margin-left:auto}}
+/* Zigzag natural (Lucas 15-12): en las secciones de dos columnas el título
+   alterna de lado sin tarjetas extra. Portada izq., Amigos der., Tu U izq.,
+   Busca tu ramo der., Wrapped izq.; las de ancho completo no cuentan. */
+@media (min-width:900px){#landing .lp-busca>div:first-child{order:2;text-align:right}
+ #landing .lp-busca>div:first-child>h2,#landing .lp-busca>div:first-child>.lp-lead,#landing .lp-busca>div:first-child>.lp-bnota{margin-left:auto}
+ #landing .lp-busca .lp-ej{justify-content:flex-end}}
 #landing .lp-us{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 /* En el celular las U van en dos columnas parejas y los amigos en tres, en vez
    de botones de anchos distintos. */
