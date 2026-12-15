@@ -1047,6 +1047,17 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .ramo-progress-track{position:absolute;left:12px;right:30px;bottom:8px;height:2px;background:var(--border);overflow:hidden;}
 .ramo-progress-fill{display:block;width:100%;height:100%;background:var(--fg3);transform:scaleX(var(--ramo-progress-scale,0));transform-origin:left;transition:transform var(--motion-base) var(--ease-out),opacity var(--motion-base) var(--ease-out);}
 .ramo-row.is-complete .ramo-progress-fill{background:var(--fg2);}
+/* App: al cerrar un ramo (100% evaluado) la línea de color del ramo se vuelca
+   en la tarjeta. Es cierre, no aprobación: usa el color propio del ramo, nunca
+   el semáforo, y la nota conserva su color. Queda un relleno tenue mientras el
+   ramo siga cerrado; el barrido solo ocurre al cruzar de menos de 100 a 100. */
+html.app-nativa .ramo-row.has-progress.is-complete::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:color-mix(in srgb,var(--ramo-tint) 7%,transparent);}
+html.app-nativa .ramo-row.just-completed::before{animation:ramo-cierre-relleno 1100ms var(--ease-out) var(--motion-fast) backwards;}
+@keyframes ramo-cierre-relleno{
+  0%{clip-path:inset(0 100% 0 0);background-color:color-mix(in srgb,var(--ramo-tint) 16%,transparent);}
+  55%{clip-path:inset(0 0 0 0);background-color:color-mix(in srgb,var(--ramo-tint) 16%,transparent);}
+  100%{clip-path:inset(0 0 0 0);background-color:color-mix(in srgb,var(--ramo-tint) 7%,transparent);}
+}
 .ramo-grade-action{display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:28px;}
 .ramo-info{flex:1;min-width:0;}
 .ramo-name{font-size:1rem;font-weight:600;color:var(--fg);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -2870,11 +2881,14 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   .ob-step{animation-name:ob-step-in-reduce;}
   /* El cierre conserva el fundido que confirma el cambio, sin desplazamiento. */
   .ramo-row.just-completed .ramo-progress-fill{animation-name:ramo-row-close-reduce;}
+  /* El relleno del cierre aparece por fundido, sin barrido. */
+  html.app-nativa .ramo-row.just-completed::before{animation-name:ramo-cierre-relleno-reduce;}
 }
 @keyframes screen-rise-reduce{from{opacity:0;}to{opacity:1;}}
 @keyframes um-in-reduce{from{opacity:0;}to{opacity:1;}}
 @keyframes ob-step-in-reduce{from{opacity:0;}to{opacity:1;}}
 @keyframes ramo-row-close-reduce{from{opacity:.42;}to{opacity:1;}}
+@keyframes ramo-cierre-relleno-reduce{from{opacity:0;}to{opacity:1;}}
 /* El levantarse al apuntar solo existe detrás de la barrera táctil, así que
    anularlo también va detrás: fuera de ella no hay nada que anular, y una
    regla `:hover` suelta con transform es justo lo que el test prohíbe. */
@@ -7307,6 +7321,22 @@ html.app-nativa .nota-inicio-acciones button[data-nota-inicio-canvas]{min-width:
 html.app-nativa .nota-inicio-acciones button:active{opacity:.75;}
 html.app-nativa .nota-inicio-acciones button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
 html.app-nativa #nota-inicio-error{margin:8px 0 0;font-size:.8125rem;color:var(--fg2);}
+
+/* Pedir el programa en Inicio: misma tarjeta que la nota pendiente, con el
+   ícono del programa de la ficha. Una acción principal y una X para «Ahora no». */
+html.app-nativa .programa-inicio{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;margin:8px 20px 14px;padding:14px 44px 14px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
+html.app-nativa .programa-inicio[hidden]{display:none;}
+html.app-nativa .programa-inicio-texto{min-width:0;}
+html.app-nativa .programa-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
+html.app-nativa .programa-inicio p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
+html.app-nativa .programa-inicio button.programa-inicio-subir{min-width:44px;min-height:44px;margin-top:12px;padding:10px 14px;border:1px solid var(--primary);border-radius:10px;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;touch-action:manipulation;}
+html.app-nativa .programa-inicio button.programa-inicio-subir:active{opacity:.75;}
+html.app-nativa .programa-inicio button.programa-inicio-subir:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
+html.app-nativa .programa-inicio button.programa-inicio-cerrar{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html.app-nativa .programa-inicio button.programa-inicio-cerrar::before{content:"";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--fg) 10%,transparent);}
+html.app-nativa .programa-inicio button.programa-inicio-cerrar::after{content:"";position:absolute;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
+html.app-nativa .programa-inicio button.programa-inicio-cerrar:active::before{background:color-mix(in srgb,var(--fg) 18%,transparent);}
+html.app-nativa .programa-inicio button.programa-inicio-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:-4px;}
 
 /* ─── Reglas del ramo: lectura por capas, solo app ─────────────────────── */
 html.app-nativa .reglas-ramo{--est-linea:var(--border);--est-gris:var(--fg3);margin:20px 0 24px;padding:0 20px;color:var(--fg);font-family:var(--font-ui);}
