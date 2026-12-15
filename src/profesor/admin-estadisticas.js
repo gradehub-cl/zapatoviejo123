@@ -269,7 +269,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
       </div>
       <div data-admin-por-cobrar hidden>${porCobrarAdminHTML(profesores,ahora,inicios)}</div>
       <div data-admin-solo-campanas><div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${filas.length} anuncios</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
-      <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora)).join('')}</div>
+      <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora,inicios)).join('')}</div>
       <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p></div>
     </div>
     <div class="est adm adm-anuncios-graficos">${clasesEstadisticasAdminHTML(profesores,alcance,ahora)}</div>`)}
@@ -334,7 +334,7 @@ function enlazarTemaFestivoAdmin(raiz){
 // La vista elegida sobrevive al repintado: cada acción vuelve a pintar el
 // panel, y quien publicaba desde "Por revisar" caía de vuelta en "Campañas"
 // con la búsqueda y el filtro borrados.
-const VISTA_ADMIN_INICIAL={area:'hoy',personas:'profesores',seccion:'campanas',busqueda:'',estado:'publicado',profesores:null,busquedaProfesores:''};
+const VISTA_ADMIN_INICIAL={area:'hoy',personas:'profesores',seccion:'campanas',busqueda:'',estado:'publicado',profesores:null,busquedaProfesores:'',centro:null};
 let vistaAdmin={...VISTA_ADMIN_INICIAL};
 // Esta bandeja se crea solo después de renderPuertaDosPasos. El RPC vuelve a
 // exigir en el servidor una cuenta administradora con el segundo factor (aal2).
@@ -493,19 +493,8 @@ async function pintarPanelAdmin(raiz){
   }));
   filtrar();
   pintarAlcanceFilasAdmin(raiz,profesores,ahora,vigente);
-  // Abre un anuncio en Campañas sin filtros que lo escondan (una campaña
-  // terminada no sale en «Publicadas»), con sus estadísticas ya cargándose.
-  const verAnuncioAdmin=id=>{
-    const fila=[...raiz.querySelectorAll('[data-admin-fila]')].find(f=>f.dataset.adminFila===id);
-    if(!fila)return;
-    raiz.querySelector('[data-admin-seccion="campanas"]')?.click();
-    buscar.value='';filtro.value='';filtrar();
-    fila.hidden=false;fila.open=true;
-    const resumen=fila.querySelector('summary');
-    resumen?.scrollIntoView?.({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-    resumen?.focus?.({preventScroll:true});
-  };
-  const pagos=enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,()=>pintarPanelAdmin(raiz),verAnuncioAdmin);
+  const pagos=enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,()=>pintarPanelAdmin(raiz));
+  const centro=enlazarCentroAnuncioAdmin(raiz,profesores,ahora,inicios,()=>pintarPanelAdmin(raiz));
   // Cada pendiente lleva a donde se resuelve, con su filtro ya puesto.
   const irAdmin=(destino,profesorId)=>{
     const [pedida,vista]=String(destino||'').split(':'),area=areaAdminVigente(pedida);
@@ -518,9 +507,11 @@ async function pintarPanelAdmin(raiz){
       else if(profesor){
         // El nombre puede repetirse. Abre el aviso por su ID antes de editar o cobrar.
         const anuncio=(profesor.anuncios||[]).find(a=>vista==='revision'?a.estado==='en_revision':cobrosEnDeudaAdmin(a)>0);
-        const fila=anuncio&&[...raiz.querySelectorAll('[data-admin-fila]')].find(f=>f.dataset.adminFila===anuncio.id);
-        if(fila){fila.open=true;fila.querySelector('summary')?.focus();}
-        else boton?.focus();
+        if(!anuncio||!centro.abrir(anuncio.id))boton?.focus();
+      }else if(vista==='revision'){
+        // Si hay uno solo por revisar, se abre directo.
+        const enRevision=profesores.flatMap(p=>p.anuncios||[]).filter(a=>a.estado==='en_revision'||a.edicion_pendiente);
+        if(enRevision.length===1)centro.abrir(enRevision[0].id);
       }
     }
     if(area==='personas'){
@@ -548,7 +539,7 @@ async function pintarPanelAdmin(raiz){
     const caja=raiz.querySelector('#admin-estadisticas-'+b.dataset.adminEstadisticas);
     if(!a||!caja||b.disabled)return;
     if(!caja.hidden&&b.dataset.estadisticasEstado==='lista'){
-      caja.hidden=true;b.textContent='Ver estadísticas';b.setAttribute('aria-expanded','false');return;
+      caja.hidden=true;b.textContent='Ver estadísticas detalladas';b.setAttribute('aria-expanded','false');return;
     }
     caja.hidden=false;b.setAttribute('aria-expanded','true');
     b.disabled=true;caja.innerHTML='<p class="clase-sin-datos" role="status">Cargando estadísticas…</p>';
@@ -567,7 +558,7 @@ async function pintarPanelAdmin(raiz){
       const vig=vigenciaAnuncio(actual,Date.now());
       if(!ANUNCIO_YA_SE_MOSTRO.has(actual.estado)||vig==='programado'){
         caja.innerHTML=`<p class="clase-sin-datos">${vig==='programado'?'Todavía no empieza, así que no hay nada que medir ni cobrar.':actual.estado==='en_revision'?'Cuando se apruebe y empiece a mostrarse, sus estadísticas aparecerán acá.':'Todavía no se publica, así que no hay estadísticas.'}</p>`;
-        b.dataset.estadisticasEstado='lista';b.textContent='Ocultar estadísticas';return;
+        b.dataset.estadisticasEstado='lista';b.textContent='Ocultar estadísticas detalladas';return;
       }
       const [m,publico]=await Promise.all([metricasDeAnuncio({...actual,campana:null}),publicoAdminAnuncio(actual)]);
       if(caja.isConnected===false)return;
@@ -576,16 +567,11 @@ async function pintarPanelAdmin(raiz){
       const pesos=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
       caja.innerHTML='<h4>Estadísticas del aviso</h4>'+detalleMetricasClaseHTML(d,pesos,Date.now())+publicoAdminAnuncioHTML({...actual,campana:m.campana},publico)+
         '<p class="clase-privacidad">Solo totales por anuncio. Nunca nombres ni notas de estudiantes.</p>';
-      b.dataset.estadisticasEstado='lista';b.textContent='Ocultar estadísticas';
+      b.dataset.estadisticasEstado='lista';b.textContent='Ocultar estadísticas detalladas';
     }catch(e){
       if(caja.isConnected!==false)caja.innerHTML='<p class="clase-sin-datos" role="alert">No pudimos cargar las estadísticas. Revisa tu conexión e intenta de nuevo.</p>';
       b.dataset.estadisticasEstado='error';b.textContent='Reintentar estadísticas';
     }finally{if(b.isConnected!==false)b.disabled=false;}
-  }));
-  // Abrir un anuncio ya muestra sus estadísticas: no hace falta otro botón.
-  raiz.querySelectorAll('[data-admin-fila]').forEach(fila=>fila.addEventListener('toggle',()=>{
-    const b=fila.open&&fila.querySelector('[data-admin-estadisticas]');
-    if(b&&!b.dataset.estadisticasEstado&&!b.disabled)b.click();
   }));
   raiz.querySelectorAll('[data-admin-flyer]').forEach(caja=>{
     urlFlyerClase(caja.dataset.adminFlyer).then(url=>{
@@ -645,6 +631,20 @@ async function pintarPanelAdmin(raiz){
     showConfirm('¿Terminar esta campaña?',costoCampanaClase(anunciosPorId.get(b.dataset.adminTerminar)?.campana)?.sinCosto?'El aviso ya está pausado. El cierre conserva sus métricas y no genera cobros.':'El aviso ya está pausado. El cierre conserva sus métricas y el costo acumulado; quedará listo para registrar el cobro.',
       ()=>llamar('admin_terminar_anuncio_pausado',{p_anuncio_id:b.dataset.adminTerminar,p_publicado_at:b.dataset.publicadoAt},costoCampanaClase(anunciosPorId.get(b.dataset.adminTerminar)?.campana)?.sinCosto?'Campaña terminada sin costo':'Campaña terminada y lista para cobro'),
       {label:'Terminar campaña',danger:false})));
+  // Terminar una campaña que se está mostrando: se pausa y se cierra, en ese
+  // orden y con las mismas RPC de siempre. Si el cierre falla, queda pausada.
+  raiz.querySelectorAll('[data-admin-terminar-activo]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.adminTerminarActivo,sinCosto=costoCampanaClase(anunciosPorId.get(id)?.campana)?.sinCosto;
+    showConfirm('¿Terminar esta campaña?',`Deja de mostrarse al tiro y se cierra con lo que lleva. ${sinCosto?'No genera cobros.':'Queda lista para cobrar lo consumido.'} Para volver a mostrarla, el profesor la manda a revisión otra vez.`,async()=>{
+      try{
+        const pausa=await supabaseClient.rpc('admin_pausar_anuncio',{p_anuncio_id:id});
+        if(pausa.error||pausa.data!==true){showToast(pausa.error?.message||'No se pudo terminar. Actualiza el panel e intenta de nuevo.',true);return;}
+        const fin=await supabaseClient.rpc('admin_terminar_anuncio_pausado',{p_anuncio_id:id,p_publicado_at:b.dataset.publicadoAt});
+        if(fin.error||fin.data!==true){showToast('Quedó pausada, pero no se pudo cerrar. Abre la campaña y aprieta «Terminar campaña».',true);await repintar();return;}
+        showToast(sinCosto?'Campaña terminada sin costo':'Campaña terminada y lista para cobro');await repintar();
+      }catch(e){showToast('No pudimos terminar la campaña. Revisa tu conexión e intenta de nuevo.',true);await repintar();}
+    },{label:'Terminar campaña',danger:false});
+  }));
   raiz.querySelectorAll('[data-admin-pausar]').forEach(b=>b.addEventListener('click',()=>
     showConfirm('¿Pausar este aviso?','Deja de mostrarse al tiro. Para volver, el profesor lo manda a revisión otra vez.',
       ()=>llamar('admin_pausar_anuncio',{p_anuncio_id:b.dataset.adminPausar},'Aviso pausado'),{label:'Pausar',danger:false})));
