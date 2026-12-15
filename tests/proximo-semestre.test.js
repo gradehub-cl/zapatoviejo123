@@ -226,10 +226,80 @@ console.log('\nPantalla con Supabase de mentira');
   delete ctx.window.Capacitor;
 }
 
-console.log('\nNo toca lo guardado');
+console.log('\nHorarios guardados (Lucas, 2026-12-15)');
+{
+  const periodo=run('proximoPeriodo()');
+  const fila=(sigla,seccion,nrc,dias,modulo,tipo='CLAS')=>({sigla,nombre:'Ramo '+sigla,seccion,nrc,profesores:['Persona Sintética'],vacantes_disponibles:5,horario:[{tipo,dias,modulo}]});
+  ctx.__oferta={TST5001:[fila('TST5001',1,7001,['L','W'],2),fila('TST5001',2,7002,['M','J'],2)],TST5002:[fila('TST5002',1,7003,['L','W'],3)]};
+  ctx.supabaseClient={from:()=>({select:()=>({in:()=>Promise.resolve({data:[],error:null})})}),rpc:(fn,a)=>Promise.resolve(fn==='catalogo_uc_secciones_publicas'?{data:ctx.__oferta[a.p_sigla]||[],error:null}:{data:null,error:{code:'sin-red'}})};
+  ctx.currentUser={id:'cuenta-horarios'};
+  let guardados=0;ctx.save=()=>{guardados++;};
+  run("S={...S,tenant:'uc',ramos:[],historial:[]};delete S.horariosGuardados");
+  run("abrirProximoSemestre();proximoAgregar('TST5001','Ramo Cinco');proximoAgregar('TST5002','Ramo Seis');proximoVerHorarios()");
+  await pausa();await pausa();await pausa();
+  chk('la opción ofrece guardar',/Guardar horario/.test(elementos['px-horarios'].innerHTML));
+  run('proximoGuardarHorario(0)');
+  const g=plano(run('S.horariosGuardados'));
+  chk('guarda una foto con sección, NRC y bloques',g.length===1&&g[0].nombre==='Horario 1'&&g[0].periodo===periodo
+    &&g[0].ramos.map(r=>r.sigla+':'+r.nrc).join()==='TST5001:7001,TST5002:7003'&&g[0].bloques.length===4&&guardados===1);
+  chk('ya guardada: lo dice en vez de ofrecerlo otra vez',/Guardado como «Horario 1»/.test(elementos['px-horarios'].innerHTML));
+  run('proximoGuardarHorario(0)');
+  chk('no se guarda dos veces la misma opción',run('S.horariosGuardados.length')===1&&toasts.includes('Ya está guardado como «Horario 1»'));
+  chk('lo que se guarda pasa el saneo tal cual',JSON.stringify(plano(run('copiarHorariosGuardados(S.horariosGuardados)')))===JSON.stringify(g));
+  // Abrirlo trae de vuelta sus ramos y su día libre.
+  run("proximoQuitar('TST5002');_proximo.diasLibres=new Set(['V'])");
+  run(`proximoAbrirGuardado('${g[0].id}')`);
+  await pausa();await pausa();
+  chk('abrir uno devuelve sus ramos y día libre',run("_proximo.ramos.map(r=>r.sigla).join()")==='TST5001,TST5002'&&run('_proximo.diasLibres.size')===0);
+  chk('se ve la foto guardada con su nombre',/Horario 1/.test(elementos['px-horarios'].innerHTML)&&/NRC 7003/.test(elementos['px-horarios'].innerHTML));
+  ctx.navigator.clipboard={writeText:async t=>{ctx.__copiado=t;}};
+  await run("proximoCopiarNRC('guardado')");
+  chk('copiar NRC del guardado',ctx.__copiado==='TST5001 NRC 7001\nTST5002 NRC 7003');
+  run(`proximoRenombrarListo('${g[0].id}','  Plan   A  ')`);
+  chk('renombrar limpia espacios',run('S.horariosGuardados[0].nombre')==='Plan A');
+  run(`proximoRenombrarListo('${g[0].id}','   ')`);
+  chk('un nombre vacío no borra el anterior',run('S.horariosGuardados[0].nombre')==='Plan A');
+  // Borrar pide confirmación.
+  let confirmar=null;ctx.showConfirm=(t,d,fn)=>{confirmar=fn;};
+  run(`proximoBorrarGuardado('${g[0].id}')`);
+  chk('borrar pregunta antes',run('S.horariosGuardados.length')===1&&typeof confirmar==='function');
+  confirmar();
+  chk('al confirmar se borra y deja de verse',run('S.horariosGuardados.length')===0&&run('_proximo.guardado')===null);
+  // Otra cuenta no ve los de esta: viven en S, que es de cada cuenta.
+  chk('el tope es de 12',run('PROXIMO_MAX_GUARDADOS')===12);
+  ctx.currentUser=null;
+}
+
+console.log('\nSaneo de horarios guardados');
+{
+  const bueno={id:'h_1',nombre:'Plan',periodo:'2027-1',creado:'2026-12-15T12:00:00.000Z',diasLibres:['V','X'],
+    ramos:[{sigla:'TST1001',nombre:'Ramo',seccion:1,nrc:'123',profesores:['A','B','C','D']}],
+    bloques:[{sigla:'TST1001',dia:'L',modulo:2,tipo:'CLAS',fijo:true},{sigla:'QQQ0001',dia:'L',modulo:3,tipo:'CLAS',fijo:true},{sigla:'TST1001',dia:'Z',modulo:2}],diasFijos:1,ventanas:0};
+  ctx.__h=[bueno,{...bueno},{id:'<script>',periodo:'2027-1',ramos:bueno.ramos,bloques:bueno.bloques},'x',null,{...bueno,id:'h_2',periodo:'2027-3'}];
+  const r=plano(run('copiarHorariosGuardados(__h)'));
+  chk('descarta repetidos, ids raros, períodos inválidos y basura',r.length===1&&r[0].id==='h_1');
+  chk('NRC en texto pasa a número; hasta 3 profes',r[0].ramos[0].nrc===123&&r[0].ramos[0].profesores.length===3);
+  chk('solo bloques de sus ramos y con día válido',r[0].bloques.length===1);
+  chk('días libres válidos',JSON.stringify(r[0].diasLibres)==='["V"]');
+  chk('no es lista: queda vacía',plano(run('copiarHorariosGuardados({})')).length===0);
+  ctx.__muchos=Array.from({length:20},(_, i)=>({...bueno,id:'h'+i}));
+  chk('hasta 12',run('copiarHorariosGuardados(__muchos).length')===12);
+  chk('una cuenta sin horarios no recibe el campo al normalizar',!('horariosGuardados' in run("normalize({ramos:[],historial:[]})")));
+  chk('una con horarios los conserva saneados',run("normalize({ramos:[],historial:[],horariosGuardados:__h}).horariosGuardados.length")===1);
+  // Dos dispositivos guardan cada uno el suyo: la fusión del sync conserva ambos.
+  const sync={console};vm.createContext(sync);
+  vm.runInContext(fs.readFileSync(path.join(raiz,'src/app-session/sync-fusion.js'),'utf8'),sync);
+  sync.__a=[{horariosGuardados:[]},{horariosGuardados:[{...bueno,id:'h_l'}]},{horariosGuardados:[{...bueno,id:'h_n'}]}];
+  chk('la fusión del sync junta los guardados de dos dispositivos',vm.runInContext("fusionarSync(...__a).horariosGuardados.map(x=>x.id).sort().join()",sync)==='h_l,h_n');
+  sync.__a=[{horariosGuardados:[{...bueno,id:'h_x'}]},{horariosGuardados:[{...bueno,id:'h_x'}]},{horariosGuardados:[]}];
+  chk('borrado en otro dispositivo: se va también acá',vm.runInContext("fusionarSync(...__a).horariosGuardados.length",sync)===0);
+}
+
+console.log('\nSolo escribe sus horarios guardados');
 {
   const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
-  chk('no escribe en localStorage ni sincroniza',!/localStorage|syncToCloud|saveState|persist\(/.test(fuente));
+  chk('no escribe en localStorage ni sincroniza por su cuenta',!/localStorage|syncToCloud|saveState|persist\(/.test(fuente));
+  chk('en S solo escribe horariosGuardados',!/\bS\.(?!horariosGuardados\b)[A-Za-z_]+\s*=(?!=)/.test(fuente));
   chk('no inserta ni actualiza en Supabase',!/\.from\([^)]*\)[\s\S]{0,40}\.(insert|update|upsert|delete)\(/.test(fuente)&&(fuente.match(/\.from\(/g)||[]).length===1);
 }
 
