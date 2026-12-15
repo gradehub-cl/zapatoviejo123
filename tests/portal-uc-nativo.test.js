@@ -134,7 +134,7 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   await run(vacio,'traerTodoDePortalUC()');
   // En el HTML de la hoja, no en la fila de botones: la app la quita al subir «Cerrar» a la barra.
   const nada=vacio.__nodos['modal-content'].innerHTML;
-  assert.match(nada,/No trajimos nada/);assert.match(nada,/onclick="traerTodoDePortalUC\(\)">Intentar de nuevo/);
+  assert.match(nada,/No trajimos nada/);assert.match(nada,/(onclick="traerTodoDePortalUC\(\)"|data-accion="traerTodoDePortalUC")>Intentar de nuevo/);
 });
 
 if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
