@@ -1,0 +1,10 @@
+{
+  "resource": "https://gradehub.cl/mcp",
+  "authorization_servers": ["https://gradehub.cl"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["gradehub"],
+  "resource_name": "GradeHub",
+  "resource_documentation": "https://gradehub.cl/preguntas.html",
+  "resource_policy_uri": "https://gradehub.cl/privacidad.html",
+  "resource_tos_uri": "https://gradehub.cl/terminos.html"
+}

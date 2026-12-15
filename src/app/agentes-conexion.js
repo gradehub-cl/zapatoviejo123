@@ -402,3 +402,68 @@ async function quitarCanvasAgenteYa(){
 // Los ramos que propuso un agente, saneados. Frontera de confianza: el nombre
 // lo escribió un agente leyendo un horario, así que pasa por el mismo filtro
 // que las pautas ajenas antes de tocar la pantalla.
+
+// ─── «PERMITIR» PARA UN AGENTE QUE SE CONECTA CON OAUTH ──────────────────────
+// Gemini, Claude o ChatGPT mandan a la persona a /oauth/autorizar, que la deja
+// en /?conectar=<solicitud firmada>. Acá, ya con sesión, se pregunta una vez;
+// «Permitir» crea la misma llave de siempre (crear_vinculo_agente, 90 días,
+// se desconecta en Ajustes › Agentes) y el servidor la entrega cifrada al
+// agente. Nada de esto se guarda en el dispositivo más allá de la pestaña.
+const CLAVE_CONEXION_AGENTE='gradehub_conectar_agente';
+(function capturarConexionAgente(){
+  try{
+    if(typeof location==='undefined'||!location.search)return;
+    const q=new URLSearchParams(location.search),s=q.get('conectar');
+    if(!s||s.length>4096||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(s))return;
+    sessionStorage.setItem(CLAVE_CONEXION_AGENTE,s);
+    // Se saca de la barra: así no queda en el historial ni se comparte por error.
+    q.delete('conectar');
+    const resto=q.toString();
+    history.replaceState(history.state,'',location.pathname+(resto?'?'+resto:'')+location.hash);
+  }catch(e){}
+})();
+// La solicitud se puede leer (va firmada, no cifrada): de ahí sale el nombre
+// del agente, que el servidor fijó según a dónde vuelve, no según lo que el
+// agente dijo de sí mismo. Si alguien la altera, el servidor la rechaza.
+function leerSolicitudAgente(s){
+  try{
+    const b=s.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');
+    const d=JSON.parse(decodeURIComponent(escape(atob(b+'='.repeat((4-b.length%4)%4)))));
+    if(!d||d.tipo!=='solicitud'||typeof d.ag!=='string')return null;
+    if(Number(d.exp)*1000<Date.now())return null;
+    return d;
+  }catch(e){return null;}
+}
+async function enviarConexionAgente(solicitud,extra){
+  const r=await fetch('/oauth/codigo',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({solicitud,...extra}),cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d||typeof d.redirect!=='string')throw new Error(d&&d.error||'No pudimos conectar el agente.');
+  return d.redirect;
+}
+function revisarConexionAgentePendiente(){
+  let s=null;try{s=sessionStorage.getItem(CLAVE_CONEXION_AGENTE);}catch(e){}
+  if(!s||!currentUser||!supabaseClient)return;
+  try{sessionStorage.removeItem(CLAVE_CONEXION_AGENTE);}catch(e){}
+  const d=leerSolicitudAgente(s);
+  if(!d){showToast('El pedido de conexión venció. Vuelve a conectar desde tu agente.',true);return;}
+  const usuario=currentUser;
+  showConfirm(`¿Conectar ${d.ag} a tu GradeHub?`,
+    `${d.ag} podrá ver tus ramos, notas, ponderaciones, fechas y horario, y proponerte cambios que revisas en la app antes de que cuenten. No puede borrar ni cambiar tus notas por su cuenta. La conexión dura 90 días y la cortas cuando quieras en Ajustes › Agentes.`,
+    async()=>{
+      if(currentUser!==usuario)return;
+      try{
+        const {data,error}=await rpcAgente('crear_vinculo_agente',{p_agente:d.ag});
+        if(error)throw error;
+        const fila=Array.isArray(data)?data[0]:data;
+        const token=fila&&fila.token;
+        if(typeof token!=='string'||!/^[0-9a-f]{64}$/.test(token))throw new Error('token inválido');
+        const destino=await enviarConexionAgente(s,{token});
+        showToast(`Listo. Volviendo a ${d.ag}…`);
+        location.assign(destino);
+      }catch(e){
+        const motivo=(e&&(e.message||e.msg))||'';
+        showToast(sesionCaducada(e)?'Tu sesión expiró. Vuelve a entrar y conecta otra vez desde tu agente.':('No pudimos conectar '+d.ag+(motivo?': '+motivo:'.')),true);
+      }
+    },{label:'Permitir',danger:false,focusCancel:true});
+}

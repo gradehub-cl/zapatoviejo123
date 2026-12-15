@@ -283,6 +283,8 @@ function cargasAlEntrar(origen){
 }
 // Lo mismo, sin contar un inicio de sesión: también lo usa afterSignup().
 function cargasDeCuenta(){
+  // Un agente que pidió «Permitir» (OAuth) antes de que la persona entrara.
+  if(typeof revisarConexionAgentePendiente==='function')setTimeout(()=>{try{revisarConexionAgentePendiente();}catch(e){}},400);
   if(typeof cargarAvisosFeedback==='function')cargarAvisosFeedback().catch(()=>{});
   // Si esta persona está aprobada como profesor particular, le aparece una
   // cuarta pestaña. Se pregunta una vez al entrar y no bloquea nada: si el SQL
