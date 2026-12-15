@@ -137,23 +137,33 @@ function guardarArchivoRevisado(){
   S.historial.unshift({id:uid(),label,archivedAt:Date.now(),careerSemestre:S.careerSemestre,gpa:gpa(copias),ramos:copias});
   // Archivado el verano, lo que se agregue después ya es del semestre que viene.
   if(eraVerano)S.verano=null;
+  // El semestre de carrera avanza al archivar, en la app y en la web (Lucas,
+  // 2026-12-15: archivó 2.° y «Ver ramos de mi malla» seguía ofreciendo los
+  // del 2.°). Antes solo subía si elegía una opción de la hoja; cerrarla o
+  // archivar en la web lo dejaba igual. No sube al archivar el verano, en
+  // temporada de TAV, en el último semestre ni en cuentas de profesor. Se
+  // corrige desmarcando la casilla de la hoja o en Ajustes.
+  const siguiente=eraVerano||(typeof esCuentaProfesor==='function'&&esCuentaProfesor())?null:semestreSiguienteCierre(S,typeof enVerano==='function'&&enVerano());
+  if(siguiente)S.careerSemestre=siguiente;
   // La foto de Inicio se toma antes de vaciarlo: es la hoja que se guarda en la carpeta.
   const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre(label):null;
   S.ramos=[];archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
   const seguir=()=>{
-    if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label,{eraVerano});
-    else ofrecerCalificarTrasCierre(copias,label);
+    if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label,{eraVerano,siguiente});
+    else{
+      if(siguiente)showToast(`Pasaste a ${siguiente}° semestre. Puedes cambiarlo en Ajustes.`);
+      ofrecerCalificarTrasCierre(copias,label);
+    }
   };
   if(foto)animarCierrePagina(foto).then(seguir,seguir);else seguir();
 }
 function ofrecerCalificarTrasCierre(copias,label){if(typeof ofrecerCalificarRamosCerrados==='function')ofrecerCalificarRamosCerrados(copias,label);}
 
 // ─── SIGUIENTE PASO AL ARCHIVAR (solo app; Lucas, 2026-11-23) ───────────────
-// Archivar dejaba Inicio vacío y el semestre de carrera igual. Ahora una hoja
-// propone pasar al siguiente semestre y lleva a la toma de ramos: armar el
-// próximo semestre (UC) o agregar los ramos de la malla. Nada se aplica solo:
-// el semestre cambia únicamente si la casilla queda marcada, y se puede
-// corregir en Ajustes. Solo app: hasta el lanzamiento, lo nuevo va a la app.
+// Una hoja muestra el semestre nuevo (ya subido al archivar, con una casilla
+// para deshacerlo) y lleva a la toma de ramos: armar el próximo semestre (UC)
+// o agregar los ramos de la malla. Solo app: hasta el lanzamiento, lo nuevo va
+// a la app; en la web basta un aviso.
 function siguientePasoCierreDisponible(){
   return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor();
 }
@@ -186,14 +196,12 @@ function mallaTieneSemestre(estado,sem){
   const e=estado||S;
   return !!(e.carrera&&sem&&(((mallaFor(e.tenant,e.carrera)||{})[e.carrera]||{})[sem]||[]).length);
 }
-function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false}={}){
+// «siguiente» es el semestre al que ya se subió al archivar (null si no subió).
+function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false,siguiente=null}={}){
   const caja=document.getElementById('modal-content');if(!caja)return;
   const tav=typeof enVerano==='function'&&enVerano();
-  // Recién archivado el verano no se sube de semestre: ya se subió al cerrar
-  // el semestre anterior.
-  const siguiente=eraVerano?null:semestreSiguienteCierre(S,tav);
   const conProximo=typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible();
-  const conMalla=!tav&&mallaTieneSemestre(S,siguiente||Number(S.careerSemestre));
+  const conMalla=!tav&&mallaTieneSemestre(S,Number(S.careerSemestre));
   const verano=!tav&&!eraVerano&&temporadaVerano()?nombreVerano():null;
   const conOpiniones=typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();
   const horario=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
@@ -212,13 +220,17 @@ function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false}={}){
   }));
   openModal();
 }
-// Solo sube si el semestre sigue siendo el de antes: si otra pantalla ya lo
-// cambió, no se pisa.
+// Ya subió al archivar: desmarcar la casilla lo devuelve. Solo se toca si el
+// semestre sigue siendo uno de esos dos: si otra pantalla lo cambió, no se pisa.
+// Devuelve si queda en el semestre nuevo.
 function elegirSiguientePaso(clave,{siguiente,subir,copias,label}){
-  const subio=!!(siguiente&&subir&&Number(S.careerSemestre)===siguiente-1);
+  const actual=Number(S.careerSemestre);
+  if(siguiente&&!subir&&actual===siguiente){S.careerSemestre=siguiente-1;save();renderHome();}
+  // Por si viene de una hoja sin la subida hecha.
+  else if(siguiente&&subir&&actual===siguiente-1){S.careerSemestre=siguiente;save();renderHome();}
+  const subio=!!(siguiente&&Number(S.careerSemestre)===siguiente);
   // Quien elige el verano igual queda con el semestre nuevo marcado: la TAV de
   // enero va antes de ese semestre, y en verano no se vuelve a subir.
-  if(subio){S.careerSemestre=siguiente;save();renderHome();}
   if(typeof track==='function')track('cierre_siguiente_paso',{accion:clave,subio});
   closeModal();
   const acciones={
