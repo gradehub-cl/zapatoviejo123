@@ -50,6 +50,8 @@ const PERFIL_ACCIONES={
   academico:()=>openSettings('academico',{volverA:'Perfil'}),
   calendario:()=>openSettings('calendario',{volverA:'Perfil'}),
   canvas:()=>openSettings('canvas',{volverA:'Perfil'}),
+  // Visto el Wrapped, se vuelve a ver desde acá (Lucas, 2026-12-15).
+  wrapped:()=>{if(typeof abrirWrapped==='function')abrirWrapped();},
   apariencia:()=>openSettings('apariencia',{volverA:'Perfil'}),
   avisos:()=>openSettings('avisos',{volverA:'Perfil'}),
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),
@@ -213,6 +215,7 @@ function renderPerfil(){
     <span class="settings-search-status" id="perfil-buscar-estado" role="status"></span>
     <p class="perfil-buscar-vacio settings-search-empty" hidden>No encontramos esa opción. Prueba con «carrera», «avisos» o «fondo».</p>`:''}
     ${typeof htmlCentrosEnPerfil==='function'?htmlCentrosEnPerfil():''}
+    ${typeof htmlWrappedPerfil==='function'?htmlWrappedPerfil():''}
     <div class="perfil-grupos">
       ${grupos.map(([nombre,filas])=>`<section class="perfil-grupo"><h2>${esc(nombre)}</h2><ul>${filas.map(fila).join('')}</ul></section>`).join('')}
     </div>
