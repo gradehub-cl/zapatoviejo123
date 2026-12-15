@@ -126,9 +126,14 @@ function guardarArchivoRevisado(){
   S.historial.unshift({id:uid(),label,archivedAt:Date.now(),careerSemestre:S.careerSemestre,gpa:gpa(copias),ramos:copias});
   // Archivado el verano, lo que se agregue después ya es del semestre que viene.
   if(eraVerano)S.verano=null;
+  // La foto de Inicio se toma antes de vaciarlo: es la hoja que se guarda en la carpeta.
+  const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre(label):null;
   S.ramos=[];archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
-  if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label,{eraVerano});
-  else ofrecerCalificarTrasCierre(copias,label);
+  const seguir=()=>{
+    if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label,{eraVerano});
+    else ofrecerCalificarTrasCierre(copias,label);
+  };
+  if(foto)animarCierrePagina(foto).then(seguir,seguir);else seguir();
 }
 function ofrecerCalificarTrasCierre(copias,label){if(typeof ofrecerCalificarRamosCerrados==='function')ofrecerCalificarRamosCerrados(copias,label);}
 
