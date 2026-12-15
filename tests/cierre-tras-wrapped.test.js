@@ -94,3 +94,7 @@ check('en la web: el cierre sale con la hoja completa, y la invitación se va si
   assert.equal(ids['home-wrapped'].innerHTML,'','tras la respuesta la invitación desaparece');
   console.log('  OK   la web pregunta una vez y guarda la marca');
 })();
+check('la hoja al basurero no se anima con Reducir movimiento, y sin foto no espera nada',async()=>{
+  assert.equal(run('fotoPaginaCierre()'),null,'con Reducir movimiento no hay foto que arrugar');
+  assert.equal(typeof run('animarCierrePagina(null)').then,'function');
+});
