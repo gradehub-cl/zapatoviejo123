@@ -7,6 +7,9 @@
 // en la revisión se cambia por fila: 50 %, 60 % u otra (Lucas, 2026-11-17).
 // La nota calculada se ve y se puede corregir antes de guardarla.
 let canvasNotasDraft=[];
+// De dónde vienen las notas en revisión: Canvas o el Moodle de la U
+// (moodle-notas.js, «Webcursos»). La revisión de a una es la misma.
+let fuenteNotasRevision='Canvas';
 
 function numeroCanvas(v){return Number.isFinite(v)?String(Math.round(v*100)/100).replace('.',','):'';}
 const EXIGENCIA_DEFECTO=50;
@@ -150,7 +153,7 @@ function notasCanvasPorEvaluacion(tareas){
     const n=partes.length,ids=partes.map(x=>x.id).filter(Boolean);
     const base={nombre:item.nombre,grupo:item.grupo,partes:n,...(ids.length?{canvasId:'p'+ids[0]}:{})};
     if(leidas.length<n){
-      out.push({...base,incompleta:true,leida:{valor:null,crudo:leidas.length+' de '+n+' partes con nota en Canvas'}});
+      out.push({...base,incompleta:true,leida:{valor:null,crudo:leidas.length+' de '+n+' partes con nota en '+fuenteNotasRevision}});
       continue;
     }
     if(leidas.every(l=>l.puntos)){
@@ -212,11 +215,11 @@ function opcionesNotaCanvas(ramoId,selected,used){
   }):[]).join('');
 }
 function textoOrigenNotaCanvas(p){
-  return (p.partes?p.partes+' partes · ':'')+p.crudo+(p.incompleta?'':' en Canvas');
+  return (p.partes?p.partes+' partes · ':'')+p.crudo+(p.incompleta?'':' en '+fuenteNotasRevision);
 }
 function filaNotaCanvas(p,i,used){
   const valor=p.editado!=null?p.editado:p.valor!=null?(Number.isInteger(p.valor)?p.valor.toFixed(1):String(p.valor)).replace('.',','):'';
-  const pista=p.incompleta?'Canvas aún no publica todas las partes. Guárdala cuando estén, o escríbela si ya la sabes.'
+  const pista=p.incompleta?fuenteNotasRevision+' aún no publica todas las partes. Guárdala cuando estén, o escríbela si ya la sabes.'
     :p.promedioPartes?'Promedio simple de las partes. Si tu programa las pondera distinto, corrígela.'
     :p.elegir?'¿En qué casilla va? Hay más de una libre que podría ser.'
     :!p.target?'No calza con ninguna evaluación vacía. Si sabes dónde va, elígela; si no, omítela.'
@@ -243,8 +246,8 @@ function colaNotasCanvas(){
   return idx.filter(i=>activa(canvasNotasDraft[i])||conVacia(canvasNotasDraft[i].ramoId))
     .sort((x,y)=>pesoDe(x)-pesoDe(y)||orden(canvasNotasDraft[x].ramoId)-orden(canvasNotasDraft[y].ramoId)||x-y);
 }
-function abrirRevisionNotasCanvas(propuestas,yaTienes){
-  canvasNotasDraft=propuestas;canvasNotasYaTienes=yaTienes||0;
+function abrirRevisionNotasCanvas(propuestas,yaTienes,fuente='Canvas'){
+  fuenteNotasRevision=fuente;canvasNotasDraft=propuestas;canvasNotasYaTienes=yaTienes||0;
   canvasNotasCola=colaNotasCanvas();canvasNotasPos=0;canvasNotasGuardadas=0;
   renderRevisionNotasCanvas();
 }
@@ -253,7 +256,7 @@ function renderRevisionNotasCanvas(){
   const total=canvasNotasCola.length;
   if(canvasNotasPos>=total){
     const g=canvasNotasGuardadas;
-    cont.innerHTML='<h2 class="modal-title" id="modal-titulo">Notas de Canvas</h2>'
+    cont.innerHTML='<h2 class="modal-title" id="modal-titulo">Notas de '+esc(fuenteNotasRevision)+'</h2>'
       +'<p class="canvas-nota-intro" role="status">'+(g===1?'Guardaste 1 nota.':g?'Guardaste '+g+' notas.':'No guardaste ninguna nota.')
       +(canvasNotasYaTienes?' '+(canvasNotasYaTienes===1?'Otra ya la tenías.':'Otras '+canvasNotasYaTienes+' ya las tenías.'):'')+'</p>'
       +'<div class="modal-btns"><button class="btn-confirm" type="button" onclick="terminarNotasCanvas()">Listo</button></div>';
@@ -264,7 +267,7 @@ function renderRevisionNotasCanvas(){
   const pendientes=new Set(canvasNotasCola.slice(canvasNotasPos+1).map(j=>canvasNotasDraft[j].target).filter(Boolean));
   cont.innerHTML=[
     '<p class="canvas-nota-paso"><span>'+esc(ramo?ramo.nombre:'Ramo')+'</span><span>'+(canvasNotasPos+1)+' de '+total+'</span></p>',
-    '<h2 class="sr-solo" id="modal-titulo">Notas de Canvas</h2>',
+    '<h2 class="sr-solo" id="modal-titulo">Notas de '+esc(fuenteNotasRevision)+'</h2>',
     '<p id="cn-error" role="alert" hidden class="canvas-aviso es-error"></p>',
     '<div class="canvas-nota-lista">'+filaNotaCanvas(p,i,pendientes)+'</div>',
     '<div class="modal-btns"><button class="btn-cancel" type="button" onclick="omitirNotaCanvas()">Omitir</button><button class="btn-confirm" type="button" onclick="guardarNotaCanvas()"'+(p.target?'':' disabled')+'>Guardar</button></div>'
@@ -335,23 +338,25 @@ function guardarNotaCanvas(){
   // Detrás de la hoja ya se ve la nota, por si la cierran antes de terminar.
   if(typeof currentRamoId!=='undefined'&&currentRamoId&&typeof renderRamo==='function')renderRamo();
   else if(typeof renderHome==='function')renderHome();
-  track('canvas_nota_guardada',{partes:p.partes||0});
+  track(fuenteNotasRevision==='Canvas'?'canvas_nota_guardada':'portal_nota_guardada',{partes:p.partes||0});
   siguienteNotaCanvas();
 }
 function terminarNotasCanvas(){
   const g=canvasNotasGuardadas;
-  canvasNotasDraft=[];canvasNotasCola=[];canvasNotasPos=0;canvasNotasGuardadas=0;
+  const fuente=fuenteNotasRevision;
+  canvasNotasDraft=[];canvasNotasCola=[];canvasNotasPos=0;canvasNotasGuardadas=0;fuenteNotasRevision='Canvas';
   closeModal();
   if(typeof currentRamoId!=='undefined'&&currentRamoId&&typeof renderRamo==='function')renderRamo();
   else if(typeof renderHome==='function')renderHome();
   if(g){
-    track('canvas_notas_guardadas',{notas:g});
+    track(fuente==='Canvas'?'canvas_notas_guardadas':'portal_notas_guardadas',{notas:g});
     const lecturaInicio=typeof lecturaCanvasGuardadaInicio==='function'?lecturaCanvasGuardadaInicio():null;
     showToast(lecturaInicio||g+' nota'+(g===1?' guardada':'s guardadas'));
   }
 }
 async function traerNotasCanvas(vistaVigente=()=>true){
   if(!canvasDisponible())return;
+  fuenteNotasRevision='Canvas';
   avisoCanvas('Buscando tus notas en Canvas…');
   let propuestas=[],ramos=0;const conteos={total:0,sinNota:0,yaTienes:0,sinDestino:0};
   try{
