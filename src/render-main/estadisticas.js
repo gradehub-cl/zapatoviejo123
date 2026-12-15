@@ -152,12 +152,12 @@ function renderStats(){
       const serie=serieEvolucionSemestres(validos,g,periodo);
       if(serie.length>=2){
         const ultimo=serie[serie.length-1];
-        const etiqueta=x=>x.actual?`Actual · ${x.label}`:x.label||'Semestre anterior';
         hist+=`<figure class="stats-hist-comparacion">
-          <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioGeneral(ultimo.v)}</strong>
+          <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong>
 
-          </div><span class="stats-hist-periodo-actual">${esc(etiqueta(ultimo))}</span></figcaption>
-          ${htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiqueta(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioGeneral(x.v),lectura:`${etiqueta(x)}, promedio ${fmtPromedioGeneral(x.v)}`})),'historial')}
+          </div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
+          ${graficoHistorialSemestresHTML(serie)}
+          <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
           <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" data-accion="cambiarPeriodoHistorial" data-args="${argsAccion(String(id))}">${texto}</button>`).join('')}</div>
         </figure>`;
       }

@@ -5481,10 +5481,10 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .stats-evolucion-ultimo{font-size:.8125rem;line-height:1.6;color:var(--fg2);margin:0 0 28px;overflow-wrap:anywhere;}
 .stats-evolucion-ultimo strong{font-weight:650;font-variant-numeric:tabular-nums;}
 .stats-evolucion-grafico{min-height:16rem;display:grid;align-items:center;}
-.stats-evolucion .evolucion-marco{grid-template-columns:1.6rem minmax(0,1fr);}
+.stats-evolucion .evolucion-marco,.stats-hist-comparacion .evolucion-marco{grid-template-columns:1.6rem minmax(0,1fr);}
 .stats-evolucion .evolucion-trazado{height:15rem;}
 .stats-evolucion .evolucion-linea{filter:none;}
-.stats-evolucion .evolucion-referencia{opacity:.75;}
+.stats-evolucion .evolucion-referencia,.stats-hist-comparacion .evolucion-referencia{opacity:.75;}
 .stats-evolucion .evolucion-punto.es-actual{opacity:1;}
 .stats-evolucion-fechas{display:flex;justify-content:space-between;gap:16px;margin:8px 0 0 2.1rem;color:var(--fg2);font-size:.6875rem;line-height:1.5;font-variant-numeric:tabular-nums;}
 .stats-evolucion-clave{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:8px 0 16px;color:var(--fg2);font-size:.6875rem;line-height:1.5;}
