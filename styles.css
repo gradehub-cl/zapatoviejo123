@@ -8895,7 +8895,6 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-ag-pila li+li{margin-left:-196px}
 #landing .lp-ag-pila li>*{transition:opacity 360ms var(--ease-out)}
 #landing .lp-ag-pila:not(.lp-abre) li+li>*{opacity:0}
-@media (hover:hover){#landing .lp-ag-pila:hover li+li>*{opacity:1}}
 #landing .lp-ag-pila li:nth-child(1){z-index:4}
 #landing .lp-ag-pila li:nth-child(2){z-index:3;scale:.95;translate:0 -7px}
 #landing .lp-ag-pila li:nth-child(3){z-index:2;scale:.9;translate:0 -14px}
@@ -8905,10 +8904,24 @@ html.landing,html.landing body{overflow:hidden}
 #landing .lp-ag-pila li:nth-child(2){--d:-1.2s}
 #landing .lp-ag-pila li:nth-child(3){--d:-2.4s}
 #landing .lp-ag-pila li:nth-child(4){--d:-.6s}
-@media (hover:hover){#landing .lp-ag-pila:hover li+li{margin-left:12px}#landing .lp-ag-pila:hover li{scale:1;opacity:1;translate:0 0;animation:lp-levita 3.6s ease-in-out infinite;animation-delay:calc(520ms + var(--d,0ms))}}
 @keyframes lp-levita{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media (prefers-color-scheme:dark){#landing .lp-ag-con .lp-ag-pila li{background:#191b20;box-shadow:0 10px 24px -14px rgba(0,0,0,.8)}}
 @media (max-width:599px){#landing .lp-ag-pila{flex-wrap:nowrap}#landing .lp-ag-pila.lp-abre{flex-wrap:wrap;row-gap:10px}#landing .lp-ag-pila.lp-abre li+li{margin-left:0}#landing .lp-ag-pila.lp-abre{column-gap:10px}}
+/* En computador (Lucas 15-12): título a la izquierda y los logos a su
+   derecha, abajo. Se abren hacia arriba en arco, por el espacio libre junto al
+   título, así no lo tapan. */
+@media (min-width:900px){#landing .lp-ag-fila{display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:40px;align-items:end}
+ #landing .lp-ag-fila .lp-ag-con{margin-top:0;display:flex;flex-direction:column}
+ #landing .lp-ag-con>small{order:1;margin:6px 0 0}
+ #landing .lp-ag-con .lp-nota{order:2}
+ #landing .lp-ag-pila{display:grid;padding:22px 0 0}
+ #landing .lp-ag-pila li,#landing .lp-ag-pila li+li{grid-area:1/1;margin-left:0}
+ #landing .lp-ag-pila li:nth-child(2){translate:10px -7px}
+ #landing .lp-ag-pila li:nth-child(3){translate:20px -14px}
+ #landing .lp-ag-pila.lp-abre li+li{margin-left:0}
+ #landing .lp-ag-pila.lp-abre li:nth-child(1){translate:0 0}
+ #landing .lp-ag-pila.lp-abre li:nth-child(2){translate:-34px -70px}
+ #landing .lp-ag-pila.lp-abre li:nth-child(3){translate:-8px -140px}}
 @media (prefers-reduced-motion:reduce){#landing .lp-ag-con .lp-ag-pila li{transition:none;animation:none}}
 
 /* Chat de agentes vivo (Lucas 13-12): puntitos, «Revisando GradeHub» paso a
