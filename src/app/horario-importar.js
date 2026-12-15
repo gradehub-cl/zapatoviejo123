@@ -448,7 +448,7 @@ function pintarRevisionHorarioUC(){
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>
+      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" onclick="seguirTrasHorarioMiUC()">Saltar este paso</button>':'<button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>'}
       ${partes?`<button type="button" class="btn-confirm" onclick="aplicarHorarioBuscacursos()">${textoBoton}</button>`:''}
     </div>`;
 }
@@ -529,5 +529,7 @@ function aplicarHorarioBuscacursos(){
   if(horarios)partes.push(horarios===1?'1 horario guardado':`${horarios} horarios guardados`);
   showToast((partes.length>1?partes.slice(0,-1).join(', ')+' y '+partes[partes.length-1]:partes[0])+' desde tu horario');
   if(despues)despues();
+  // «Traer todo desde Mi UC»: siguen los semestres pasados (portal-uc.js).
+  if(typeof seguirTrasHorarioMiUC==='function')seguirTrasHorarioMiUC();
   return true;
 }

@@ -109,10 +109,36 @@ await check('los modales ponen Mi UC como acción principal solo cuando está di
   assert.match(w.__nodos['modal-content'].innerHTML,/class="btn-confirm horario-foto-btn" for="m-avance-ficha"/);
 });
 
+await check('Traer todo: un botón en Perfil, un login, resumen y después las dos revisiones',async()=>{
+  const ficha=['Ficha Académica Acumulada','Sigla\tSección\tCr.\tNombre Curso\tCalif(*)\tSem.\tAño\t(**)','TST1001\t1\t10\tRamo Sintético Uno\t6.2\t1\t2025\t','TST1002\t2\t10\tRamo Sintético Dos\t4.5\t2\t2025\t'].join('\n\n');
+  const carga='Carga Académica 2026-2\nMAT1620-3 Cálculo II\nIIC2233-1 Programación Avanzada';
+  const pedidos=[];const c=contexto({plugin:{abrir:async a=>{pedidos.push(a.destino);return {tipo:'todo',carga,ficha:'Persona Sintética\n'+ficha,lugar:'x'}}}});
+  run(c,'openModal=()=>{}');
+  const g=run(c,'JSON.stringify(gruposPerfil({hayRamos:false,conFicha:true,conMiUC:true}))');
+  assert.match(g,/\["miuc","Traer todo desde Mi UC"\]/);
+  assert.doesNotMatch(run(c,'JSON.stringify(gruposPerfil({hayRamos:false,conFicha:true}))'),/miuc/,'sin Mi UC no aparece');
+  await run(c,'traerTodoDePortalUC()');
+  assert.deepEqual(pedidos,['todo']);
+  const html=c.__nodos['modal-content'].innerHTML;
+  assert.match(html,/Este semestre:<\/b> 2 ramos con sección y horario/);
+  assert.match(html,/Semestres pasados:<\/b> 2 ramos con nota en 2 semestres/);
+  assert.doesNotMatch(html,/Persona Sintética/,'el nombre no se muestra ni se guarda');
+  run(c,`var __rec=0,__rev=null;reconocerHorarioBuscacursos=async()=>{__rec++;return true};revisarFilasAvance=async f=>{__rev=f};`);
+  run(c,'revisarTodoMiUC()');
+  assert.equal(run(c,'__rec'),1,'primero el semestre');
+  assert.match(c.__nodos['m-horario-texto'].value,/MAT1620-3/);
+  assert.equal(run(c,'__rev'),null,'los pasados esperan a que se guarde u omita el semestre');
+  run(c,'seguirTrasHorarioMiUC()');
+  assert.deepEqual(JSON.parse(run(c,'JSON.stringify(__rev.map(f=>f.sigla))')),['TST1001','TST1002']);
+  const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});run(vacio,'openModal=()=>{}');
+  await run(vacio,'traerTodoDePortalUC()');
+  assert.match(vacio.__nodos['m-miuc-estado'].textContent,/No trajimos nada/);
+});
+
 if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
   const plugin=leer('ios/App/App/PortalUCPlugin.swift'),pol=leer('ios/App/App/PortalUCPolitica.swift');
-  assert(pol.includes('"miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance": "https://seguimientocurricular.uc.cl/"'));
-  assert(plugin.includes('PortalUCPolitica.destino(call.getString("destino")'),'la web no elige la URL');
+  assert(pol.includes('"miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance": "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml"'));
+  assert(plugin.includes('PortalUCPolitica.destino(clave)')&&plugin.includes('let clave = call.getString("destino")'),'la web no elige la URL');
   assert(plugin.includes('WKWebsiteDataStore.nonPersistent()'),'la sesión UC no queda en disco');
   assert(plugin.includes('removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes()'),'y se borra al cerrar');
   assert(!/addScriptMessageHandler|add\(self, name:|WKScriptMessageHandler/.test(plugin),'la página no puede hablarle a la app');
@@ -128,6 +154,8 @@ if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check
   assert(/consultasMax = 2/.test(pol),'Consultar se toca a lo más dos veces');
   assert(pol.includes('.filter(a => a.offsetParent !== null)'),'las pestañas ocultas antes de Consultar no cuentan (visto en la página real)');
   assert(plugin.includes('cargando.startAnimating()'),'mientras carga la UC se ve que está cargando');
+  assert(pol.includes('"todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('todo: clave == "todo"')&&plugin.includes('irAlAvance()')&&plugin.includes('"tipo": "todo"'),'Traer todo: carga y después avance con la misma sesión');
+  assert(plugin.includes('vueltasAvance < 2'),'si Seguimiento abre en su inicio, va directo al Avance');
   const pbx=leer('ios/App/App.xcodeproj/project.pbxproj');
   for(const f of ['PortalUCPlugin.swift','PortalUCPolitica.swift'])assert(pbx.includes(f+' in Sources'));
   assert(leer('ios/App/App/MainViewController.swift').includes('registerPluginInstance(GradeHubPortalUCPlugin())'));
@@ -141,8 +169,8 @@ if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/Grade
   const cuerpo=pol.split('static final String SCRIPT_AVANCE = ""')[1].split(';\n')[0];
   const deJava=[...cuerpo.matchAll(/\+ "((?:[^"\\]|\\.)*)"(?: \+ TEXTO_MAX \+ "((?:[^"\\]|\\.)*)")?/g)].map(m=>JSON.parse('"'+m[1]+'"')+(m[2]!==undefined?'200000'+JSON.parse('"'+m[2]+'"'):'')).join('').trim();
   assert.equal(deJava,deSwift.trim());
-  assert(pol.includes('"miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance", "https://seguimientocurricular.uc.cl/"'));
-  assert(plugin.includes('PortalUCPolitica.destino(call.getString("destino", ""))'),'la web no elige la URL');
+  assert(pol.includes('"miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance", "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml"'));
+  assert(plugin.includes('PortalUCPolitica.destino(clave)')&&plugin.includes('String clave = call.getString("destino", "")'),'la web no elige la URL');
   assert(plugin.includes('WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)'),'sin perfiles no abre');
   assert(plugin.indexOf('WebViewCompat.setProfile(web, PERFIL)')<plugin.indexOf('web.getSettings()'),'el perfil se pone antes de usar la vista');
   assert((plugin.match(/limpiar\(perfil\)/g)||[]).length>=2,'se borra al abrir y al cerrar');
@@ -150,6 +178,7 @@ if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/Grade
   assert(!/setUserAgentString/.test(plugin),'no se hace pasar por otro navegador');
   assert(plugin.includes('PortalUCPolitica.lecturaPermitida(actual)')&&pol.includes('"sso.uc.cl"'),'nunca se lee el login');
   assert(plugin.includes('pedido.isForMainFrame() ? PortalUCPolitica.navegacionPermitida(destino) : PortalUCPolitica.subMarcoPermitido(destino)'));
+  assert(pol.includes('"todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('mostrar(call, url, "todo".equals(clave))')&&plugin.includes('.put("tipo", "todo")'),'Android también trae todo');
   assert(plugin.includes('gen != generacion[0]')&&plugin.includes('generacion[0]++;'),'una lectura de la página anterior se descarta si Consultar recarga');
   assert(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java').includes('registerPlugin(GradeHubPortalUC.class)'));
   assert(leer('android/app/build.gradle').includes('androidx.webkit:webkit:$androidxWebkitVersion'));
@@ -161,11 +190,11 @@ await check('onboarding UC: Mi UC primero para los ramos y para los semestres pa
   assert.match(run(c,'obFotoHorarioHTML()'),/obSubirFotoHorario(\(true\)|" data-args="\[true\]")[\s\S]*Trae tus ramos desde Mi UC/);
   run(c,`selectedTenant='uai'`);assert.doesNotMatch(run(c,'obFotoHorarioHTML()'),/Mi UC/,'otra U sigue con la foto');
   run(c,`abrirFotoHorarioOnboarding(true)`);await new Promise(r=>setImmediate(r));
-  assert.deepEqual(llamadas,['miuc'],'eligió Mi UC: la página de la UC se abre al tiro');
+  assert.deepEqual(llamadas,['todo'],'eligió Mi UC: trae todo con un login');
   run(c,`S.careerSemestre=3;S.historial=[]`);
   assert.match(run(c,'ofertaFichaOnboardingHTML()'),/abrirFichaDesdeMiUC\b/);
   run(c,'abrirFichaDesdeMiUC()');await new Promise(r=>setImmediate(r));
-  assert.deepEqual(llamadas,['miuc','avance']);
+  assert.deepEqual(llamadas,['todo','todo']);
   const w=contexto({nativa:false});run(w,`S.careerSemestre=3;S.historial=[]`);
   assert.doesNotMatch(run(w,'ofertaFichaOnboardingHTML()'),/MiUC/,'la web queda igual');
 });

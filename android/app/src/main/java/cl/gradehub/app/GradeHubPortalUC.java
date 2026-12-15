@@ -53,7 +53,8 @@ public final class GradeHubPortalUC extends Plugin {
 
     @PluginMethod
     public void abrir(PluginCall call) {
-        String url = PortalUCPolitica.destino(call.getString("destino", ""));
+        String clave = call.getString("destino", "");
+        String url = PortalUCPolitica.destino(clave);
         if (url == null) { call.reject("Ese destino no está permitido."); return; }
         getActivity().runOnUiThread(() -> {
             if (dialogo != null) { call.reject("Ya hay una ventana abierta."); return; }
@@ -61,7 +62,7 @@ public final class GradeHubPortalUC extends Plugin {
                 call.reject("Actualiza Android System WebView para usar Mi UC.", "NO_DISPONIBLE");
                 return;
             }
-            mostrar(call, url);
+            mostrar(call, url, "todo".equals(clave));
         });
     }
 
@@ -84,13 +85,19 @@ public final class GradeHubPortalUC extends Plugin {
         return s.toString();
     }
 
-    private void mostrar(PluginCall call, String url) {
+    private void mostrar(PluginCall call, String url, boolean todo) {
         final boolean[] terminado = {false};
         final boolean[] leyendo = {false};
         final int[] consultas = {0};
         // Sube con cada página nueva: una lectura de la página anterior se descarta
         // (como lecturaFicha en iOS). «Consultar» puede recargar la página entera.
         final int[] generacion = {0};
+        final int[] vueltasAvance = {0};
+        // «Traer todo»: la carga leída (o null) y si ya se pasó al Avance.
+        final String[] cargaTodo = {null};
+        final boolean[] cargaLista = {false};
+        final int[] intentosCarga = {0};
+        final int[] vueltasCarga = {0};
         final Handler reloj = new Handler(Looper.getMainLooper());
         final Profile perfil = ProfileStore.getInstance().getOrCreateProfile(PERFIL);
         limpiar(perfil);
@@ -148,7 +155,7 @@ public final class GradeHubPortalUC extends Plugin {
         aviso.setText("Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión.");
         aviso.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         Button traer = new Button(getContext());
-        traer.setText("Traer esta página a GradeHub");
+        traer.setText(todo ? "Traer lo que encontramos" : "Traer esta página a GradeHub");
         traer.setMinHeight(dp(48));
         traer.setEnabled(false);
         pie.addView(aviso);
@@ -224,6 +231,47 @@ public final class GradeHubPortalUC extends Plugin {
             });
         };
 
+        // Junta lo traído (carga, ficha y seguimiento) y termina.
+        java.util.function.Consumer<String> terminarTodo = ficha -> {
+            java.util.function.Consumer<String> fin = seguimiento -> {
+                if (cargaTodo[0] == null && ficha == null && seguimiento == null) {
+                    aviso.setText("Todavía no encontramos tus ramos. Entra con tu cuenta UC y espera un momento.");
+                    return;
+                }
+                JSObject r = new JSObject().put("tipo", "todo").put("lugar", PortalUCPolitica.rutaVisible(web.getUrl()));
+                if (cargaTodo[0] != null) r.put("carga", cargaTodo[0]);
+                if (ficha != null) r.put("ficha", PortalUCPolitica.recortar(ficha));
+                if (seguimiento != null) r.put("seguimiento", PortalUCPolitica.recortar(seguimiento));
+                terminar.accept(r);
+            };
+            if (ficha == null || !PortalUCPolitica.esAvance(web.getUrl())) { fin.accept(null); return; }
+            aviso.setText("Leyendo tu avance curricular…");
+            correr.accept(PortalUCPolitica.envolver("__VAR__", PortalUCPolitica.SCRIPT_SEGUIMIENTO, false), r -> {
+                String t = r == null ? "" : r.optString("texto", "");
+                fin.accept(t.isEmpty() ? null : t);
+            });
+        };
+        Runnable irAlAvance = () -> {
+            cargaLista[0] = true;
+            aviso.setText("Ahora tus semestres pasados…");
+            web.loadUrl(PortalUCPolitica.DESTINOS.get("avance"));
+        };
+        Runnable[] leerCargaTodo = new Runnable[1];
+        leerCargaTodo[0] = () -> {
+            String actual = web.getUrl();
+            if (cargaLista[0] || leyendo[0] || !PortalUCPolitica.esCargaAcademica(actual)) return;
+            leyendo[0] = true;
+            aviso.setText("Leyendo tus ramos de este semestre…");
+            correr.accept(PortalUCPolitica.envolver("__VAR__", PortalUCPolitica.SCRIPT_LECTURA, false), r -> {
+                leyendo[0] = false;
+                if (cargaLista[0]) return;
+                String texto = r == null ? "" : r.optString("texto", "");
+                if (PortalUCPolitica.pareceCargaAcademica(texto)) { cargaTodo[0] = PortalUCPolitica.recortar(texto); irAlAvance.run(); }
+                else if (intentosCarga[0] < PortalUCPolitica.INTENTOS_CARGA) { intentosCarga[0]++; reloj.postDelayed(leerCargaTodo[0], 1500); }
+                else irAlAvance.run();
+            });
+        };
+
         Runnable traerFicha = () -> {
             String actual = web.getUrl();
             if (leyendo[0] || !PortalUCPolitica.esAvance(actual)) return;
@@ -235,6 +283,7 @@ public final class GradeHubPortalUC extends Plugin {
                 String estado = r == null ? "" : r.optString("estado", "");
                 if ("ficha".equals(estado) && PortalUCPolitica.esAvance(web.getUrl())) {
                     String texto = r.optString("texto", "");
+                    if (todo) { terminarTodo.accept(texto); return; }
                     terminar.accept(new JSObject()
                         .put("tipo", "texto")
                         .put("texto", PortalUCPolitica.recortar(texto))
@@ -249,6 +298,22 @@ public final class GradeHubPortalUC extends Plugin {
             });
         };
         traer.setOnClickListener(v -> {
+            if (todo && !PortalUCPolitica.esAvance(web.getUrl())) {
+                if (PortalUCPolitica.esCargaAcademica(web.getUrl()) && !cargaLista[0]) { intentosCarga[0] = PortalUCPolitica.INTENTOS_CARGA; leerCargaTodo[0].run(); }
+                else terminarTodo.accept(null);
+                return;
+            }
+            if (todo && leyendo[0]) return;
+            if (todo) {
+                // En el Avance: la ficha si se puede; si no, lo que ya hay.
+                leyendo[0] = true;
+                correr.accept(PortalUCPolitica.envolver("__VAR__", PortalUCPolitica.SCRIPT_AVANCE, false), r -> {
+                    leyendo[0] = false;
+                    boolean ficha = r != null && "ficha".equals(r.optString("estado", ""));
+                    terminarTodo.accept(ficha ? r.optString("texto", "") : null);
+                });
+                return;
+            }
             if (PortalUCPolitica.esAvance(web.getUrl())) traerFicha.run();
             else traerPagina.accept(false);
         });
@@ -272,6 +337,21 @@ public final class GradeHubPortalUC extends Plugin {
                 cargando.setVisibility(View.GONE);
                 direccion.setText("🔒 " + PortalUCPolitica.rutaVisible(actual).split("/", 2)[0]);
                 traer.setEnabled(PortalUCPolitica.lecturaPermitida(actual));
+                // Seguimiento Curricular puede abrir en su inicio: directo al Avance.
+                if ("seguimientocurricular.uc.cl".equals(PortalUCPolitica.rutaVisible(actual).split("/", 2)[0])
+                        && !PortalUCPolitica.esAvance(actual) && vueltasAvance[0] < 2) {
+                    vueltasAvance[0]++;
+                    view.loadUrl(PortalUCPolitica.DESTINOS.get("avance"));
+                    return;
+                }
+                if (todo) {
+                    if (PortalUCPolitica.esCargaAcademica(actual) && !cargaLista[0]) leerCargaTodo[0].run();
+                    else if (!cargaLista[0] && "portal.uc.cl".equals(PortalUCPolitica.rutaVisible(actual).split("/", 2)[0]) && vueltasCarga[0] < 2) {
+                        vueltasCarga[0]++;
+                        view.loadUrl(url);
+                    } else if (PortalUCPolitica.esAvance(actual)) traerFicha.run();
+                    return;
+                }
                 if (PortalUCPolitica.esCargaAcademica(actual)) traerPagina.accept(true);
                 else if (PortalUCPolitica.esAvance(actual)) traerFicha.run();
             }

@@ -19,8 +19,11 @@ final class PortalUCPolitica {
     // La web solo elige un destino de esta lista; nunca manda una URL.
     static final Map<String, String> DESTINOS = Map.of(
         "miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica",
-        "avance", "https://seguimientocurricular.uc.cl/"
+        "avance", "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml",
+        // «Traer todo»: Carga Académica y después Avance, con un solo login.
+        "todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"
     );
+    static final int INTENTOS_CARGA = 4;
     static final String[] DOMINIOS_NAVEGACION = {"uc.cl", "elluciancloud.com"};
     // Páginas que nunca se leen: el login y las de clave o cuenta.
     static final Set<String> HOSTS_SIN_LECTURA = Set.of("sso.uc.cl", "cambiaclave.uc.cl", "micuenta.uc.cl");
@@ -122,6 +125,17 @@ final class PortalUCPolitica {
         + "const texto = String(document.body.innerText || '');\n"
         + "if (!encabezado.test(texto.replace(/[ \\t]+/g, ' '))) return {estado: 'sin-ficha'};\n"
         + "return {estado: 'ficha', texto: texto.slice(0, " + TEXTO_MAX + ")};\n";
+
+    // Mismo texto que scriptSeguimiento en iOS: la pestaña del avance por malla.
+    static final String SCRIPT_SEGUIMIENTO = ""
+        + "const dormir = ms => new Promise(r => setTimeout(r, ms));\n"
+        + "const encabezado = /sigla\\s+curso\\s+realizado/i;\n"
+        + "const pestana = [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null).find(a => /Seguimiento Curricular/i.test(a.innerText));\n"
+        + "if (!pestana) return null;\n"
+        + "pestana.click();\n"
+        + "for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);\n"
+        + "const texto = String(document.body.innerText || '');\n"
+        + "return encabezado.test(texto.replace(/[ \\t]+/g, ' ')) ? {texto: texto.slice(0, " + TEXTO_MAX + ")} : null;\n";
 
     // Envuelve un cuerpo async: el resultado queda en una variable con nombre
     // al azar por apertura, y el plugin la lee cada 300 ms y la borra.

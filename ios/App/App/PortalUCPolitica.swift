@@ -14,8 +14,15 @@ enum PortalUCPolitica {
         // Mi UC (Ellucian) solo tiene tarjetas con enlaces; la Carga Académica
         // real está en el portal (visto con sesión real, 15-12-2026).
         "miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
-        "avance": "https://seguimientocurricular.uc.cl/",
+        "avance": "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml",
+        // «Traer todo»: parte en la Carga Académica y sigue sola al Avance
+        // Curricular con la misma sesión (un solo inicio de sesión).
+        "todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
     ]
+    static let avanceURL = URL(string: "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml")!
+    // Cuántas veces se relee la Carga Académica (cada 1,5 s) antes de seguir
+    // sin ella: fuera de semestre puede venir sin ramos.
+    static let intentosCarga = 4
     static func destino(_ clave: String) -> URL? {
         destinos[clave].flatMap { URL(string: $0) }
     }
@@ -87,6 +94,19 @@ enum PortalUCPolitica {
     const texto = String(document.body.innerText || '');
     if (!encabezado.test(texto.replace(/[ \\t]+/g, ' '))) return {estado: 'sin-ficha'};
     return {estado: 'ficha', texto: texto.slice(0, \(textoMax))};
+    """
+
+    // Después de la ficha, la pestaña «Seguimiento Curricular» (avance por la
+    // malla). Opcional: si no aparece, se sigue sin ella.
+    static let scriptSeguimiento = """
+    const dormir = ms => new Promise(r => setTimeout(r, ms));
+    const encabezado = /sigla\\s+curso\\s+realizado/i;
+    const pestana = [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null).find(a => /Seguimiento Curricular/i.test(a.innerText));
+    if (!pestana) return null;
+    pestana.click();
+    for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);
+    const texto = String(document.body.innerText || '');
+    return encabezado.test(texto.replace(/[ \\t]+/g, ' ')) ? texto.slice(0, \(textoMax)) : null;
     """
 
     static func pareceCargaAcademica(_ texto: String) -> Bool {

@@ -19,13 +19,14 @@ public class GradeHubPortalUCPlugin: CAPPlugin, CAPBridgedPlugin {
     private weak var abierto: PortalUCViewController?
 
     @objc func abrir(_ call: CAPPluginCall) {
-        guard let destino = PortalUCPolitica.destino(call.getString("destino") ?? "") else {
+        let clave = call.getString("destino") ?? ""
+        guard let destino = PortalUCPolitica.destino(clave) else {
             call.reject("Destino inválido"); return
         }
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let vc = self.bridge?.viewController else { call.reject("Sin pantalla"); return }
             if self.abierto != nil { call.reject("Ya está abierto"); return }
-            let portal = PortalUCViewController(destino: destino) { resultado in
+            let portal = PortalUCViewController(destino: destino, todo: clave == "todo") { resultado in
                 call.resolve(resultado)
             }
             self.abierto = portal
@@ -49,9 +50,17 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private let lugar = UILabel()
     private let cargando = UIActivityIndicatorView(style: .large)
     private var archivoDescarga: URL?
+    // «Traer todo»: Carga Académica y después Avance Curricular, con un login.
+    private let todo: Bool
+    private var cargaTodo: String?
+    private var cargaLista = false
+    private var intentosCarga = 0
+    private var vueltasCarga = 0
+    private var vueltasAvance = 0
 
-    init(destino: URL, alTerminar: @escaping ([String: Any]) -> Void) {
+    init(destino: URL, todo: Bool = false, alTerminar: @escaping ([String: Any]) -> Void) {
         self.destino = destino
+        self.todo = todo
         self.alTerminar = alTerminar
         super.init(nibName: nil, bundle: nil)
     }
@@ -85,7 +94,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         aviso.text = "Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión."
 
         var estilo = UIButton.Configuration.filled()
-        estilo.title = "Traer esta página a GradeHub"
+        estilo.title = todo ? "Traer lo que encontramos" : "Traer esta página a GradeHub"
         estilo.cornerStyle = .large
         estilo.buttonSize = .large
         traer.configuration = estilo
@@ -168,8 +177,74 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { actualizarLugar() }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         actualizarLugar()
+        // Seguimiento Curricular puede abrir en otra página (su inicio): se va
+        // directo al Avance, donde está la ficha (a lo más dos veces).
+        if webView.url?.host?.lowercased() == "seguimientocurricular.uc.cl", !PortalUCPolitica.esAvance(webView.url), vueltasAvance < 2 {
+            vueltasAvance += 1
+            webView.load(URLRequest(url: PortalUCPolitica.avanceURL))
+            return
+        }
+        if todo {
+            if PortalUCPolitica.esCargaAcademica(webView.url) && !cargaLista { leerCargaTodo() }
+            // Después del login el portal puede dejarte en su inicio: se vuelve
+            // a la Carga Académica (a lo más dos veces).
+            else if !cargaLista, webView.url?.host?.lowercased() == "portal.uc.cl", vueltasCarga < 2 {
+                vueltasCarga += 1
+                webView.load(URLRequest(url: destino))
+            }
+            if PortalUCPolitica.esAvance(webView.url) { traerFicha() }
+            return
+        }
         if PortalUCPolitica.esCargaAcademica(webView.url) { traerPagina(automatico: true) }
         if PortalUCPolitica.esAvance(webView.url) { traerFicha() }
+    }
+
+    // ─── Traer todo ─────────────────────────────────────────────────────────
+    // Lee la Carga Académica (si trae ramos) y sigue sola al Avance Curricular.
+    private func leerCargaTodo() {
+        let url = webView.url
+        guard PortalUCPolitica.esCargaAcademica(url), !cargaLista else { return }
+        aviso.text = "Leyendo tus ramos de este semestre…"
+        webView.evaluateJavaScript(PortalUCPolitica.scriptLectura, in: nil, in: .defaultClient) { [weak self] resultado in
+            guard let self = self, self.alTerminar != nil, !self.cargaLista, self.webView.url == url else { return }
+            var texto: String?
+            if case .success(let valor) = resultado, let dic = valor as? [String: Any] { texto = dic["texto"] as? String }
+            if let t = texto, PortalUCPolitica.pareceCargaAcademica(t) {
+                self.cargaTodo = PortalUCPolitica.recortarTexto(t).0
+                self.irAlAvance()
+            } else if self.intentosCarga < PortalUCPolitica.intentosCarga {
+                // Liferay puede pintar la tabla un poco después.
+                self.intentosCarga += 1
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.leerCargaTodo() }
+            } else {
+                self.irAlAvance()
+            }
+        }
+    }
+    private func irAlAvance() {
+        cargaLista = true
+        aviso.text = "Ahora tus semestres pasados…"
+        webView.load(URLRequest(url: PortalUCPolitica.avanceURL))
+    }
+    // Junta lo traído: la ficha (y el seguimiento, si está) más la carga.
+    private func terminarTodo(ficha: String?, url: URL?) {
+        let fin: (String?) -> Void = { [weak self] seguimiento in
+            guard let self = self else { return }
+            var r: [String: Any] = ["tipo": "todo", "lugar": PortalUCPolitica.rutaVisible(url)]
+            if let c = self.cargaTodo { r["carga"] = c }
+            if let f = ficha { r["ficha"] = PortalUCPolitica.recortarTexto(f).0 }
+            if let s = seguimiento { r["seguimiento"] = PortalUCPolitica.recortarTexto(s).0 }
+            if r["carga"] == nil && r["ficha"] == nil && r["seguimiento"] == nil {
+                self.aviso.text = "Todavía no encontramos tus ramos. Entra con tu cuenta UC y espera un momento."
+                return
+            }
+            self.terminar(r)
+        }
+        guard ficha != nil, PortalUCPolitica.esAvance(webView.url) else { fin(nil); return }
+        aviso.text = "Leyendo tu avance curricular…"
+        webView.callAsyncJavaScript(PortalUCPolitica.scriptSeguimiento, arguments: [:], in: nil, in: .defaultClient) { resultado in
+            if case .success(let valor) = resultado, let t = valor as? String { fin(t) } else { fin(nil) }
+        }
     }
 
     // Avance Curricular: «Consultar» y la pestaña de la ficha, solos.
@@ -194,6 +269,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             switch dic["estado"] as? String {
             case "ficha":
                 guard self.webView.url == url, let texto = dic["texto"] as? String else { return }
+                if self.todo { self.terminarTodo(ficha: texto, url: url); return }
                 let (recortado, cortado) = PortalUCPolitica.recortarTexto(texto)
                 self.terminar(["tipo": "texto", "texto": recortado, "recortado": cortado,
                                "titulo": "Ficha Académica Acumulada", "lugar": PortalUCPolitica.rutaVisible(url)])
@@ -242,7 +318,33 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     }
 
     // ─── Leer la página que la persona tiene abierta ────────────────────────
-    @objc private func tocarTraer() { traerPagina(automatico: false) }
+    @objc private func tocarTraer() {
+        guard todo else { traerPagina(automatico: false); return }
+        // Traer todo: en el Avance se intenta la ficha; si no sale, se trae lo
+        // que ya se leyó (la carga), o la página abierta como ficha pegada.
+        if PortalUCPolitica.esAvance(webView.url) {
+            traerFichaOTerminar()
+        } else if PortalUCPolitica.esCargaAcademica(webView.url) && !cargaLista {
+            intentosCarga = PortalUCPolitica.intentosCarga
+            leerCargaTodo()
+        } else {
+            terminarTodo(ficha: nil, url: webView.url)
+        }
+    }
+    private func traerFichaOTerminar() {
+        let url = webView.url
+        traer.isEnabled = false
+        webView.callAsyncJavaScript(PortalUCPolitica.scriptAvance, arguments: ["consultar": false],
+                                    in: nil, in: .defaultClient) { [weak self] resultado in
+            guard let self = self, self.alTerminar != nil else { return }
+            if case .success(let valor) = resultado, let dic = valor as? [String: Any],
+               dic["estado"] as? String == "ficha", let texto = dic["texto"] as? String, self.webView.url == url {
+                self.terminarTodo(ficha: texto, url: url)
+            } else {
+                self.terminarTodo(ficha: nil, url: url)
+            }
+        }
+    }
 
     private func traerPagina(automatico: Bool) {
         let url = webView.url
