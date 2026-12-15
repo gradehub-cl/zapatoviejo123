@@ -135,7 +135,7 @@ chk('"ese correo ya existe" responde el mismo texto',
 // si no calza, el MISMO aviso: sigue sin revelarse si el correo existe.
 const sinSesion=(src.match(/if\(!data\.session\)\{[\s\S]*?\n      \}/)||[''])[0];
 chk('sin sesión, intenta entrar con el mismo correo y la misma contraseña',
-  /signInWithPassword\(\{email,password:p\}\)/.test(sinSesion));
+  /signInWithPassword\(\{email,password:p(,options:typeof captchaActivo==='function'&&captchaActivo\(\)\?await opcionesConCaptcha\(\):undefined)?\}\)/.test(sinSesion));
 chk('si no calza, pasa a Iniciar sesión y responde el mismo texto que un registro nuevo',
   /if\(errorEntrada\|\|!entrada\|\|!entrada\.session\)\{ponerModoAuth\('login'\);authError\(MSG_VERIFICA,'info'\)/.test(sinSesion));
 // Con la confirmación apagada, Supabase responde 422 «User already registered»
@@ -167,7 +167,7 @@ console.log('\n=== Todas las contraseñas aceptan el mismo largo ===');
     largos.length>=4&&largos.every(l=>l==='72')&&/maxlength="72"/.test(plantilla)
     &&(src.match(/\$\{campo\('clave-(?:actual|nueva|repetida)'/g)||[]).length===3);
   chk('el login prueba también los primeros 60 de una contraseña más larga',
-    /p\.length>60&&[\s\S]{0,120}signInWithPassword\(\{email,password:p\.slice\(0,60\)\}\)/.test(src));
+    /p\.length>60&&[\s\S]{0,120}signInWithPassword\(\{email,password:p\.slice\(0,60\)(,options:typeof captchaActivo==='function'&&captchaActivo\(\)\?await opcionesConCaptcha\(\):undefined)?\}\)/.test(src));
 }
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
