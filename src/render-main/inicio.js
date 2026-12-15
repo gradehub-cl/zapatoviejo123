@@ -99,6 +99,7 @@ function renderHome(){
     const mb=document.getElementById('gpa-malla-btn');
     if(mb)mb.style.display=mallaFaltantes().length?'inline-flex':'none';
     pintarVeranoInicio();
+    pintarHorarioGuardadoInicio();
     // Las insight cards se pintan más abajo; al salir acá quedaban las del
     // semestre recién archivado, apuntando a ramos que ya no existen.
     const ins=document.getElementById('home-insights');
@@ -328,6 +329,21 @@ function pintarVeranoInicio(){
   const ver=veranoInicioDisponible();
   btn.style.display=ver?'inline-flex':'none';
   if(ver)btn.textContent=`Tomo ramos ${enPeriodoVerano()}`;
+}
+
+// ─── Horario guardado del próximo semestre en Inicio vacío ───
+// Quien guardó su horario en el armador lo carga desde aquí si no lo hizo al
+// archivar. Solo cuando corresponde: horarioGuardadoParaCargar.
+function pintarHorarioGuardadoInicio(){
+  const btn=document.getElementById('gpa-plan-btn'),caja=document.getElementById('gpa-empty-hint');
+  if(!btn)return;
+  const h=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
+  btn.style.display=h?'inline-flex':'none';
+  if(caja)caja.classList[h?'add':'remove']('con-plan');
+  if(!h)return;
+  btn.textContent=`Cargar mis ramos de ${h.periodo}`;
+  const texto=document.getElementById('gpa-empty-texto'),n=h.ramos.length;
+  if(texto)texto.textContent=`Guardaste «${h.nombre}» para ${h.periodo}: ${n===1?'1 ramo. Cárgalo':n+' ramos. Cárgalos'} con su programa y horario.`;
 }
 
 // ─── EMPEZÓ OTRO SEMESTRE (solo app) ─────────────────────────────────────────
