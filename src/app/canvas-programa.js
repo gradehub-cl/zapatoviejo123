@@ -199,6 +199,9 @@ function canvasProgramaEditorHTML(){
   else if(usado)cuerpo=revisionReglasProgramaHTML(r,d.resultado);
   else if(d.resultado.estado!=='propuesta'){
     cuerpo='<p role="status">'+esc(mensajeProgramaCanvas(d.resultado))+'</p>'+citasPendientesCanvasHTML(d.resultado);
+    if(ofreceLectorDesdeEditorCanvas(r,d.resultado))
+      cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="abrirProgramaPdfEditorCanvas">Leer el PDF por mí</button></div>'
+        +'<div class="pauta-plantillas-nota">Buscamos el PDF del programa en tu Canvas y, con tu permiso, lo leemos para proponerte las ponderaciones.</div>';
   }
   else{
     const res=d.resultado;
@@ -457,3 +460,47 @@ function guardarReglasProgramaCanvas(r,aceptadas){
     if(p.tipo==='reemplazo')r.reemplazosOptativos=[reemplazoDesdeLineaCanvas(p,r.categorias)];
   }
 }
+
+// ─── Ofrecer el programa de Canvas antes de abrir el formulario ───────────
+// Lucas 15-12: a quien ya conectó Canvas, la app le lee el programa del ramo.
+// El formulario de subida ya trae el PDF solo; esto revisa ANTES, sin
+// descargar nada, si ese PDF existe, para que la ficha (y el aviso de Inicio)
+// digan «Traer programa de Canvas» en vez de pedirle un archivo. Usa la misma
+// búsqueda que el formulario: curso del período y sección, PDF cuyo nombre o
+// módulo dice «programa». Una respuesta por cuenta y ramo cada 10 minutos.
+const programaCanvasFicha=new Map();
+const PROGRAMA_CANVAS_FICHA_MS=10*60*1000;
+function programaCanvasDelRamo(r){
+  if(!r||typeof canvasDisponible!=='function'||!canvasDisponible())return Promise.resolve(null);
+  const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||'';
+  if(tenant!=='uc'||!sigla)return Promise.resolve(null);
+  const datos={sigla,periodo:periodoReporte(r),seccion:seccionReporte(r)??null};
+  if(!/^\d{4}-[12]$/.test(datos.periodo))return Promise.resolve(null);
+  const plug=pluginCanvas();if(!plug)return Promise.resolve(null);
+  const clave=[currentUser.id,r.id,datos.sigla,datos.periodo,datos.seccion??''].join(':');
+  const previo=programaCanvasFicha.get(clave);
+  if(previo&&Date.now()-previo.fecha<PROGRAMA_CANVAS_FICHA_MS)return previo.promesa;
+  const promesa=(async()=>{
+    const conexion=await plug.estado();
+    if(!conexion?.conectado||conexion.pdfOriginal!==true)return null;
+    const lista=await plug.get({path:'courses',params:{enrollment_state:'active','include[]':['term'],per_page:50}});
+    const curso=cursoParaPdfProgramaCanvas(lista?.data,datos);
+    if(!curso)return null;
+    const archivos=await plug.archivosCurso({curso:curso.id});
+    const candidatos=pdfsProgramaCanvas(archivos?.data,PROGRAMA_PDF_MAX);
+    return candidatos.length?{nombre:String(candidatos[0].nombre||'Programa del curso').slice(0,120),cantidad:candidatos.length}:null;
+  })().catch(()=>null);
+  programaCanvasFicha.set(clave,{fecha:Date.now(),promesa});
+  // Un error o «no está» se vuelve a preguntar antes: puede que recién lo suban.
+  promesa.then(v=>{if(!v&&programaCanvasFicha.get(clave)?.promesa===promesa)programaCanvasFicha.set(clave,{fecha:Date.now()-PROGRAMA_CANVAS_FICHA_MS+60000,promesa});});
+  return promesa;
+}
+// Si el texto del programa no se pudo leer acá (escaneado, sin porcentajes,
+// alternativas), el lector de programas puede leer el PDF con su permiso.
+function ofreceLectorDesdeEditorCanvas(r,res){
+  return !!(r&&res&&res.estado!=='propuesta'&&res.estado!=='otro_ramo'&&res.estado!=='sin_acceso'&&
+    typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&
+    !(typeof ramoTieneProgramaCargado==='function'&&ramoTieneProgramaCargado(r))&&
+    !(pautaDraft||[]).some(f=>String(f.nombre||'').trim()));
+}
+function abrirProgramaPdfEditorCanvas(){if(typeof abrirProgramaPdf==='function'&&currentRamoId)abrirProgramaPdf(currentRamoId);}
