@@ -69,7 +69,7 @@
 <a class="volver" href="/">&larr; Volver a GradeHub</a>
 
 <h1>Política de privacidad</h1>
-<p class="sub">Última actualización: 13 de diciembre de 2026</p>
+<p class="sub">Última actualización: 15 de diciembre de 2026</p>
 
 <p>GradeHub guarda tus notas para calcularte el promedio. Esta página explica
 exactamente qué datos toca la app, dónde quedan y cómo pedir que los borremos.
@@ -497,7 +497,7 @@ día siguiente puede volver a aparecer.</p>
 queda en el llavero de ese iPhone, separado por cuenta y sin sincronizarse a
 Supabase ni a iCloud. El plugin consulta directamente a Canvas: el token se
 usa para esa conexión y no se envía a los servidores de GradeHub, salvo que
-actives «Tu agente puede leer Canvas» (ver abajo). Puede
+actives «Tu agente puede leer Canvas» o el aviso de notas nuevas (ver abajo). Puede
 leer tus cursos, tareas, fechas, notas y programas del curso. Revisas las
 propuestas antes de guardarlas; las notas, fechas, ramos o ponderaciones que aceptas
 pasan a tus datos de GradeHub y pueden sincronizarse como el resto de tu cuenta.
@@ -515,6 +515,19 @@ avisos o programa: solo lectura, sin entregar tareas ni escribir mensajes. El
 token nunca vuelve a la app ni se muestra al agente. «Quitar acceso» lo borra al
 tiro, y también se borra si borras tu cuenta. Para anularlo del todo, elimínalo
 también en Canvas.</p>
+<p><strong>Aviso de notas nuevas de Canvas.</strong> Si en el iPhone prendes «Notas
+nuevas de Canvas», la app manda tu token de Canvas a nuestra función en
+Cloudflare, que lo guarda cifrado igual que para el agente (máximo 90 días; la
+app lo renueva sola mientras el aviso siga prendido). Es un permiso aparte: no
+le da Canvas a tu agente. Cada pocos minutos, entre las 7:00 y las 2:00, esa
+función lee en Canvas tus últimas notas publicadas para saber si salió una
+nueva y te manda un aviso al iPhone con el ramo y el nombre de la evaluación,
+nunca la nota. De cada revisión solo guardamos qué evaluaciones ya te avisamos
+(sus números en Canvas); las notas no se guardan ni se registran. También
+guardamos el identificador de avisos de tu iPhone para poder mandártelo. Al
+apagar el aviso, desconectar Canvas o cerrar sesión se borran el token, ese
+registro y el identificador; si Canvas deja de aceptar tu token, el aviso se
+apaga solo. La nota pasa a tus datos de GradeHub solo si la guardas al revisarla.</p>
 <p><strong>Calendario de Canvas.</strong> En la web y en Android, para la UC
 (cursos.canvas.uc.cl) y la FEN (canvas.fen.uchile.cl); en iPhone, para la FEN.
 La URL secreta del calendario queda en ese navegador o en la app, vinculada a tu

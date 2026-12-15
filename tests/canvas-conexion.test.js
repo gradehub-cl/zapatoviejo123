@@ -156,7 +156,7 @@ const req = (cuerpo = { token: TOKEN, vence: vence() }, { method = 'POST', jwt =
       return json({ id: 42 });
     };
     r = await ejecutar(req(undefined, { url: 'https://preview.gradehub.pages.dev/canvas-conexion' }), aislado, pedirAislado);
-    assert.equal(r.status, 200); assert.equal(llamadasAisladas.length, 5);
+    assert.equal(r.status, 200); assert.equal(llamadasAisladas.length, 6, 'incluye canvas_conexion_uso (aviso de notas, 2026-12-15)');
     console.log('PASS: JWT verificado, cuerpo acotado, host/ruta/persona inyectados rechazados y preview aislada de producción');
 
     await reset(); const hasta = vence(); r = await ejecutar(req({ token: TOKEN, vence: hasta }));

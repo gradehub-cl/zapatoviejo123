@@ -1,4 +1,5 @@
-// avisos-push: manda a Apple cada aviso que Amigos deja en avisos_salientes.
+// avisos-push: manda a Apple cada aviso que Amigos (o el aviso de notas de
+// Canvas, supabase/canvas_aviso_notas.sql) deja en avisos_salientes.
 // La llama un Database Webhook de Supabase en cada INSERT de esa tabla (ver
 // LEEME.md). Firma con la llave APNs del equipo y borra la fila al terminar.
 // Si Apple dice que el token murió, lo borra de push_dispositivos.
@@ -56,7 +57,11 @@ Deno.serve(async (req) => {
   let razon: string | null = null;
   if (!r.ok) razon = (await r.json().catch(() => ({})))?.reason ?? null;
   await borrar(`avisos_salientes?id=eq.${Number(fila.id)}`);
-  if (debeOlvidarToken(r.status, razon)) await borrar(`push_dispositivos?token=eq.${fila.token}`);
+  if (debeOlvidarToken(r.status, razon)) {
+    await borrar(`push_dispositivos?token=eq.${fila.token}`);
+    // Aviso de notas de Canvas (supabase/canvas_aviso_notas.sql).
+    await borrar(`canvas_dispositivos?token=eq.${fila.token}`);
+  }
   // Nunca se registra el contenido del aviso ni el token.
   return json({ ok: r.ok, status: r.status, razon });
 });

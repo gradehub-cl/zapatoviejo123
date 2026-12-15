@@ -21,6 +21,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "archivosCurso", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leerArchivo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enviarAlAgente", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "enviarAviso", returnType: CAPPluginReturnPromise),
     ]
 
     static let api = CanvasPolitica.api
@@ -313,7 +314,12 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
     // iPhone manda el token que ya guarda al servidor de GradeHub, que lo cifra
     // para que su agente LEA Canvas. La URL es fija aquí: la web no puede
     // elegir a dónde va el token, y el token nunca vuelve a la web.
-    @objc func enviarAlAgente(_ call: CAPPluginCall) {
+    @objc func enviarAlAgente(_ call: CAPPluginCall) { enviar(call, uso: "agente") }
+    // Aviso de notas nuevas (2026-12-15): el mismo envío, solo para el aviso. Es
+    // otro método para que la web sepa si este build lo trae: un build viejo
+    // mandaría el token como «agente».
+    @objc func enviarAviso(_ call: CAPPluginCall) { enviar(call, uso: "aviso") }
+    private func enviar(_ call: CAPPluginCall, uso: String) {
         guard let cuenta = cuenta(call) else { return }
         let sesion = call.getString("jwt") ?? ""
         let vence = call.getString("vence") ?? ""
@@ -327,7 +333,7 @@ public class GradeHubCanvasPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         Task {
             guard let url = URL(string: CanvasPolitica.servidorAgente),
-                  let cuerpo = try? JSONSerialization.data(withJSONObject: ["token": token, "vence": vence, "universidad": "uc"]) else {
+                  let cuerpo = try? JSONSerialization.data(withJSONObject: ["token": token, "vence": vence, "universidad": "uc", "uso": uso]) else {
                 call.reject("No pudimos conectar Canvas a tu agente."); return
             }
             let config = URLSessionConfiguration.ephemeral
