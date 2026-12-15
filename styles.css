@@ -5613,15 +5613,40 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 /* La evidencia completa de una pauta no debe ensanchar la ficha. */
 [data-pauta-discrepancias]{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
-/* Cierre: un ramo por bloque, campos oficiales opcionales y pendientes explícitos. */
-.cierre-lista{display:grid;gap:16px;margin:20px 0}
-.cierre-ramo{padding:16px;background:var(--card);border:1px solid var(--border);border-radius:8px}
-.cierre-ramo h3{font-size:1rem;margin:0 0 8px;color:var(--fg)}
-.cierre-ramo p,.cierre-ramo label span{color:var(--fg2);font-size:.875rem}
-.cierre-ramo label{display:flex;flex-direction:column;gap:4px;margin-top:12px}
-.cierre-ramo input[type=text]{min-height:44px;width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--border2);border-radius:10px;font-variant-numeric:tabular-nums}
-.cierre-ramo button{min-height:44px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--border2);border-radius:10px;cursor:pointer}
-.cierre-ramo :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Cierre (2026-12-15): resumen, por completar primero y lista agrupada (HIG Lists and tables). */
+.cierre-intro{margin:0 0 16px;color:var(--fg2);font-size:.9375rem;line-height:1.45}
+.cierre-resumen{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin:0 0 20px;background:var(--card);border:1px solid var(--border);border-radius:14px}
+.cierre-resumen>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cierre-resumen-label{font-size:.9375rem;font-weight:600;color:var(--fg)}
+.cierre-resumen-detalle{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums}
+.cierre-resumen-nota{flex:none;font-family:var(--font-ui);font-size:2.25rem;font-weight:750;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--cierre-promedio,var(--fg))}
+.cierre-grupo-titulo{margin:0 0 6px 16px;font-size:.8125rem;font-weight:600;color:var(--fg2)}
+.cierre-grupo{list-style:none;margin:0 0 20px;padding:0;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.cierre-grupo-nota{margin:-14px 16px 20px;font-size:.8125rem;line-height:1.4;color:var(--fg2)}
+.cierre-fila{padding:10px 12px 10px 16px}
+.cierre-fila+.cierre-fila{border-top:1px solid var(--border)}
+.cierre-fila-linea{display:flex;align-items:center;gap:12px;min-height:44px}
+.cierre-fila-texto{flex:1;min-width:0}
+.cierre-fila-nombre{display:block;font-size:1rem;font-weight:600;line-height:1.3;color:var(--fg);overflow-wrap:anywhere}
+.cierre-fila-estado,.cierre-fila-falta{display:flex;align-items:center;gap:6px;margin:3px 0 0;font-size:.8125rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums}
+.cierre-fila-estado i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cierre-punto,var(--fg3))}
+.cierre-fila-estado[data-nivel=neutral] i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--fg3)}
+.cierre-fila .cierre-fila-nota{flex:none;width:76px;min-height:44px;box-sizing:border-box;padding:8px 10px;text-align:center;font:600 1.0625rem/1.2 var(--font-ui);font-variant-numeric:tabular-nums;background:var(--bg2);color:var(--fg);border:1px solid var(--border2);border-radius:10px}
+.cierre-fila .cierre-fila-nota:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 80%)}
+.cierre-fila .cierre-fila-nota[aria-invalid=true]{border-color:var(--red)}
+.cierre-fila-completar{display:flex;align-items:center;justify-content:space-between;width:calc(100% + 28px);min-height:44px;margin:8px -12px -10px -16px;padding:0 16px;font:600 .9375rem var(--font-ui);color:var(--primary);background:none;border:0;border-top:1px solid var(--border);cursor:pointer;text-align:left}
+.cierre-fila-completar span{font-size:1.25rem;font-weight:400;color:var(--fg3)}
+.cierre-fila-completar:active{background:var(--muted)}
+@media(hover:hover) and (pointer:fine){.cierre-fila-completar:hover{background:var(--muted)}}
+.cierre-fila-completar:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+#cierre-error:empty{display:none}
+#cierre-error{margin:0 0 12px;color:var(--red);font-size:.875rem}
+.cierre-pie{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);margin:0 -20px calc(-14px - env(safe-area-inset-bottom,0px) * .5);padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px) * .5);background:var(--bg2);border-top:1px solid var(--border)}
+.cierre-pie button{min-height:48px}
+.modal-sheet:has(.cierre-form){display:flex;flex-direction:column}
+.modal-sheet:has(.cierre-form) #modal-content{display:flex;flex-direction:column;flex:1 0 auto}
+.cierre-form{display:flex;flex-direction:column;flex:1 0 auto}
+.cierre-form .cierre-pie{margin-top:auto}
 .cierre-incompleto{display:block;color:var(--fg2);font-size:.75rem;font-weight:400;margin-top:4px}
 /* Siguiente paso al archivar (solo app): casilla del semestre y opciones en lista. */
 .sp-semestre{display:flex;align-items:center;gap:12px;min-height:44px;margin:12px 0 0;color:var(--fg);cursor:pointer}
