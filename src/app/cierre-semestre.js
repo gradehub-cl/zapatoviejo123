@@ -273,8 +273,27 @@ async function enviarDiscrepanciasCierre(){
 // local que apaga los libres del grupo (gradehub_cierre_visto, por cuenta).
 // Vive acá y no junto al Wrapped por el presupuesto de render-main.js.
 function wrappedYaVisto(){return typeof cierreVisto==='function'&&cierreVisto(WRAPPED_PERIODO);}
+// En la web el Wrapped no se abre: ahí basta la hoja completa (Lucas, 2026-12-15).
 function cierreTrasWrappedListo(estado){
-  return !!(estado&&estado.actual&&estado.listo&&(S.ramos||[]).length&&!(typeof esCuentaProfesor==='function'&&esCuentaProfesor())&&wrappedYaVisto());
+  return !!(estado&&estado.actual&&estado.listo&&(S.ramos||[]).length&&!(typeof esCuentaProfesor==='function'&&esCuentaProfesor())&&(!wrappedEnEsteDispositivo()||wrappedYaVisto()));
+}
+// Quien vio el Wrapped en el teléfono no lo marcó en este navegador: la web le
+// pregunta a Supabase (wrapped_visto, supabase/wrapped_visto.sql) una vez por
+// cuenta y sesión, y guarda la misma marca local. Sin la función, sin sesión o
+// con las estadísticas de uso apagadas (no hay fila), la tarjeta sigue igual.
+let _wrappedVistoConsultado=null;
+function consultarWrappedVistoServidor(){
+  if(typeof supabaseClient==='undefined'||!supabaseClient||typeof currentUser==='undefined'||!currentUser)return;
+  const cuenta=currentUser.id;
+  if(_wrappedVistoConsultado===cuenta||wrappedYaVisto())return;
+  _wrappedVistoConsultado=cuenta;
+  try{
+    Promise.resolve(supabaseClient.rpc('wrapped_visto',{p_periodo:WRAPPED_PERIODO})).then(r=>{
+      if(!r||r.error||r.data!==true||!currentUser||currentUser.id!==cuenta)return;
+      marcarCierreVisto(WRAPPED_PERIODO);
+      if(typeof renderWrappedHome==='function')renderWrappedHome();
+    }).catch(()=>{});
+  }catch(e){}
 }
 // «2026-2» → «2027-1»; «2027-1» → «2027-2». Función pura.
 function periodoSiguienteCierre(label){
@@ -294,7 +313,7 @@ function textoCierreTrasWrapped(label,{verano=null}={}){
 const colorCierreHome=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#8E8E93';
 function renderCierreSemestreHome(){
   const caja=document.getElementById('home-cierre');if(!caja)return;
-  const estado=wrappedEnEsteDispositivo()&&estadoCierreWrapped();
+  const estado=estadoCierreWrapped();
   if(!cierreTrasWrappedListo(estado)){caja.hidden=true;caja.innerHTML='';delete caja.dataset.estado;return;}
   const verano=typeof temporadaVerano==='function'&&temporadaVerano()&&!(typeof enVerano==='function'&&enVerano())?nombreVerano():null;
   const texto=textoCierreTrasWrapped(estado.label,{verano});

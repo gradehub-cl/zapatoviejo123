@@ -3828,11 +3828,11 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .home-wrapped-pila b{font-size:13px;font-variant-numeric:tabular-nums;}
 /* En pantallas angostas el botón necesita todo el ancho: las burbujas se van. */
 @media(max-width:359px){.home-wrapped{grid-template-columns:1fr;}.home-wrapped-pila{display:none;}}
-/* Cerrar el semestre tras el Wrapped: la tarjeta de Inicio de siempre, con una
-   caja donde entran los ramos y un espacio punteado para lo que viene. */
-.app-nativa .home-cierre:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;animation:homeWrappedEntra var(--motion-screen) var(--ease-out) backwards;}
-.app-nativa .home-cierre .home-cierre-texto p{margin-bottom:14px;}
-.app-nativa .home-cierre .accion-principal{margin:0;}
+.home-cierre.semestre-nuevo{margin:8px 20px 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
+.home-cierre.semestre-nuevo h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;}
+.home-cierre.semestre-nuevo p{margin:4px 0 14px;font-size:.875rem;line-height:1.4;color:var(--fg2);}
+.home-cierre.semestre-nuevo:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;animation:homeWrappedEntra var(--motion-screen) var(--ease-out) backwards;}
+.home-cierre.semestre-nuevo .accion-principal{margin:0;}
 .home-cierre-espacio{display:flex;flex-direction:column;align-items:center;gap:10px;width:72px;}
 .hce-nuevo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:56px;border:2px dashed var(--fg3);border-radius:12px;box-sizing:border-box;color:var(--fg);}
 .hce-nuevo span{font-size:22px;line-height:1;font-weight:700;animation:hceLatido 2.8s var(--ease-standard) infinite;}
@@ -3843,14 +3843,13 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .hce-caja span::before{content:"";position:absolute;left:22px;right:22px;top:9px;height:2.5px;border-radius:2px;background:var(--bg2);}
 @keyframes hceEntra{0%,15%{transform:translateY(-6px);}45%,80%{transform:translateY(4px);}100%{transform:translateY(-6px);}}
 @keyframes hceLatido{0%,70%,100%{transform:none;}80%{transform:scale(1.2);}}
-@media(max-width:359px){.app-nativa .home-cierre:not([hidden]){grid-template-columns:1fr;}.home-cierre-espacio{display:none;}}
-/* Perfil: volver a ver el Wrapped, con la hoja cuadriculada de su tarjeta. */
+@media(max-width:359px){.home-cierre.semestre-nuevo:not([hidden]){grid-template-columns:1fr;}.home-cierre-espacio{display:none;}}
 .home-wrapped.perfil-wrapped{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin:20px 0 0;padding:16px 18px;min-height:44px;border:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--motion-press) var(--ease-out);}
 .home-wrapped.perfil-wrapped:active{transform:scale(.98);}
 .home-wrapped.perfil-wrapped:focus-visible{outline:3px solid #2F45C4;outline-offset:3px;}
 .perfil-wrapped-texto{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .perfil-wrapped strong{font-size:19px;font-variant-numeric:tabular-nums;}
-@media(prefers-reduced-motion:reduce){.app-nativa .home-cierre:not([hidden]),.hce-nuevo span,.hce-caja i,.perfil-wrapped .home-wrapped-pila i:nth-child(n){animation:none;}.perfil-wrapped .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}.perfil-wrapped .home-wrapped-pila i:nth-child(3){background:#F2F23A;}}
+@media(prefers-reduced-motion:reduce){.home-cierre.semestre-nuevo:not([hidden]),.hce-nuevo span,.hce-caja i,.perfil-wrapped .home-wrapped-pila i:nth-child(n){animation:none;}.perfil-wrapped .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}.perfil-wrapped .home-wrapped-pila i:nth-child(3){background:#F2F23A;}}
 @keyframes homeWrappedEntra{from{opacity:0;transform:translateY(10px) scale(.98);}}
 @keyframes homeWrappedBrillo{0%{transform:translateX(-140%) skewX(-20deg);}45%,100%{transform:translateX(340%) skewX(-20deg);}}
 @keyframes homeWrappedFlecha{0%,60%,100%{transform:none;}30%{transform:translateX(3px);}}

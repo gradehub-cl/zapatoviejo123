@@ -73,3 +73,24 @@ check('el semestre siguiente sale bien',()=>{
   assert.equal(run('periodoSiguienteCierre("2027-1")'),'2027-2');
   assert.equal(run('periodoSiguienteCierre("TAV 2027")'),'');
 });
+check('en la web: el cierre sale con la hoja completa, y la invitación se va si ya lo vio',()=>{
+  ctx.window.Capacitor=undefined;ctx.navigator.userAgent='Mozilla/5.0 (iPhone)';
+  visto=null;let v=mostrar([ramo('a')]);
+  assert.match(v.wrapped,/Tu Wrapped está en la app/);assert.match(v.cierre,/Cerrar 2026‑2/,'en la web no hay Wrapped que esperar');
+  assert.equal(mostrar([ramo('a',null)]).cierre,'','con notas pendientes no');
+  visto='local|2026-2';v=mostrar([ramo('a')]);
+  assert.equal(v.wrapped,'','quien ya lo vio no ve la invitación');assert.match(v.cierre,/Haz espacio/);
+  ctx.window.Capacitor={isNativePlatform:()=>true};
+});
+(async()=>{
+  ctx.window.Capacitor=undefined;visto=null;let llamadas=0,guardado=null;
+  ctx.localStorage.setItem=(k,v)=>{if(k==='gradehub_cierre_visto'){guardado=v;visto=v;}};
+  set('currentUser',{id:'cuenta-web'});
+  ctx.fixtureRpc=(nombre,args)=>{llamadas++;assert.equal(nombre,'wrapped_visto');assert.equal(args.p_periodo,'2026-2');return Promise.resolve({data:true,error:null});};
+  run('supabaseClient={rpc:(...a)=>fixtureRpc(...a)}');
+  mostrar([ramo('a')]);mostrar([ramo('a')]);
+  await new Promise(r=>setImmediate(r));
+  assert.equal(llamadas,1,'una sola consulta por cuenta');assert.equal(guardado,'cuenta-web|2026-2');
+  assert.equal(ids['home-wrapped'].innerHTML,'','tras la respuesta la invitación desaparece');
+  console.log('  OK   la web pregunta una vez y guarda la marca');
+})();
