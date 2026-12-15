@@ -493,7 +493,19 @@ async function pintarPanelAdmin(raiz){
   }));
   filtrar();
   pintarAlcanceFilasAdmin(raiz,profesores,ahora,vigente);
-  const pagos=enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,()=>pintarPanelAdmin(raiz));
+  // Abre un anuncio en Campañas sin filtros que lo escondan (una campaña
+  // terminada no sale en «Publicadas»), con sus estadísticas ya cargándose.
+  const verAnuncioAdmin=id=>{
+    const fila=[...raiz.querySelectorAll('[data-admin-fila]')].find(f=>f.dataset.adminFila===id);
+    if(!fila)return;
+    raiz.querySelector('[data-admin-seccion="campanas"]')?.click();
+    buscar.value='';filtro.value='';filtrar();
+    fila.hidden=false;fila.open=true;
+    const resumen=fila.querySelector('summary');
+    resumen?.scrollIntoView?.({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    resumen?.focus?.({preventScroll:true});
+  };
+  const pagos=enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,()=>pintarPanelAdmin(raiz),verAnuncioAdmin);
   // Cada pendiente lleva a donde se resuelve, con su filtro ya puesto.
   const irAdmin=(destino,profesorId)=>{
     const [pedida,vista]=String(destino||'').split(':'),area=areaAdminVigente(pedida);
@@ -569,6 +581,11 @@ async function pintarPanelAdmin(raiz){
       if(caja.isConnected!==false)caja.innerHTML='<p class="clase-sin-datos" role="alert">No pudimos cargar las estadísticas. Revisa tu conexión e intenta de nuevo.</p>';
       b.dataset.estadisticasEstado='error';b.textContent='Reintentar estadísticas';
     }finally{if(b.isConnected!==false)b.disabled=false;}
+  }));
+  // Abrir un anuncio ya muestra sus estadísticas: no hace falta otro botón.
+  raiz.querySelectorAll('[data-admin-fila]').forEach(fila=>fila.addEventListener('toggle',()=>{
+    const b=fila.open&&fila.querySelector('[data-admin-estadisticas]');
+    if(b&&!b.dataset.estadisticasEstado&&!b.disabled)b.click();
   }));
   raiz.querySelectorAll('[data-admin-flyer]').forEach(caja=>{
     urlFlyerClase(caja.dataset.adminFlyer).then(url=>{

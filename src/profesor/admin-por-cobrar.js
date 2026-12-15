@@ -97,7 +97,7 @@ function campanaCobroAdminHTML(k,ahora){
   const boton=k.saldo>0?`<button type="button" class="${k.enCurso?'clase-accion':'accion-principal'}" data-pc-pagar="${esc(a.id)}" aria-expanded="false" aria-controls="pc-hoja-${esc(a.id)}">${k.enCurso?'Cobrar ahora':'Marcar pagado'}</button>`
     :k.pagadoPublicacion>0?`<button type="button" class="clase-accion" data-pc-deshacer="${esc(a.id)}">Deshacer</button>`:'';
   return `<li class="pc-campana" data-pc-campana="${esc(a.id)}">
-    <div class="pc-c-id"><b>${esc(a.titulo||'Sin título')}</b>${chipCampanaAdmin(k,ahora)}<small>${esc(meta)}</small></div>
+    <div class="pc-c-id"><button type="button" class="pc-c-ver" data-pc-ver="${esc(a.id)}"><b>${esc(a.titulo||'Sin título')}</b><span class="pc-c-ver-pista">Ver estadísticas <i aria-hidden="true">›</i></span></button>${chipCampanaAdmin(k,ahora)}<small>${esc(meta)}</small></div>
     <div class="pc-c-consumo">${barraCobroAdminHTML([[k.enCurso?'curso':k.saldo?'debe':'pagado',k.consumido],['resto',Math.max(0,(tope||k.consumido)-k.consumido)]],'pc-barra-fina')}
       <small><span>${esc(pesosClase(k.consumido))}${tope?` de ${esc(pesosClase(tope))}`:''}</span>${pct!=null?`<span>${pct}%</span>`:''}</small></div>
     <span class="pc-num pc-c-pagado"><small>Pagado</small><b class="${k.pagado?'pc-ok':''}">${esc(pesosClase(k.pagado))}</b></span>
@@ -150,7 +150,9 @@ function porCobrarAdminHTML(profesores,ahora=Date.now(),inicios=null){
   </section>`;
 }
 // Pagar suma al cobro de la publicación actual: lo de antes no se pisa.
-function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar){
+// Apretar una campaña abre su ficha en Campañas, con estadísticas y acciones
+// (pausar, editar, descuento). verAnuncio lo pone pintarPanelAdmin.
+function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar,verAnuncio=null){
   const caja=raiz.querySelector('[data-admin-por-cobrar]');
   if(!caja||typeof caja.querySelectorAll!=='function')return;
   const cuentas=new Map(profesores.flatMap(p=>(p.anuncios||[]).map(a=>[a.id,cuentaCampanaAdmin(a,ahora,inicios)])).filter(([,k])=>k));
@@ -162,6 +164,7 @@ function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar){
     d?.querySelector('summary')?.focus();
     return null;
   };
+  if(typeof verAnuncio==='function')caja.querySelectorAll('[data-pc-ver]').forEach(b=>b.addEventListener('click',()=>verAnuncio(b.dataset.pcVer)));
   caja.querySelectorAll('[data-pc-ir]').forEach(b=>b.addEventListener('click',()=>{
     const boton=abrirProfe(b.dataset.pcIrProf,b.dataset.pcIr);
     if(boton&&!cuentas.get(b.dataset.pcIr)?.enCurso)boton.click();
