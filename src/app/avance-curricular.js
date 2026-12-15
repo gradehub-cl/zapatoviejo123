@@ -117,6 +117,10 @@ function openAvanceCurricular(){
   // El PDF va primero. La misma ficha y el seguimiento se pueden pegar como texto.
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Cargar tus semestres anteriores</div>
+    ${miUC?`<p class="modal-desc">Entra a ${esc(fuente.sistema)} con tu cuenta UC y trae tu ${esc(fuente.ficha)}. La leemos en tu teléfono y antes de agregar nada vas a poder revisarlo.</p>
+    ${botonPortalUC('traerAvanceDePortalUC()','Traer desde Mi UC')}
+    <details class="horario-texto-alt">
+      <summary>Prefiero subir el PDF</summary>`:''}
     <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. La leemos en tu teléfono: <b>el archivo no sale de tu dispositivo</b>, y antes de agregar nada vas a poder revisarlo.</p>
     <ol class="avance-pasos">
       <li>Abre <a href="${esc(fuente.url)}" target="_blank" rel="noopener">${esc(fuente.sistema)}</a> con tu cuenta UC. Elige tu programa y toca «Consultar».</li>
@@ -124,9 +128,9 @@ function openAvanceCurricular(){
       <li>Descarga el PDF y vuelve a GradeHub.</li>
     </ol>
     <p class="settings-help">Si el enlace falla, entra desde ${esc(fuente.alternativa)}.</p>
-    ${miUC?botonPortalUC('traerAvanceDePortalUC()','Traer desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-avance-ficha">Subir ficha en PDF</label>
     <input type="file" id="m-avance-ficha" class="horario-foto-input" accept="application/pdf,.pdf" onchange="subirFichaAcademica(this)" aria-describedby="m-avance-aviso"/>
+    ${miUC?'</details>':''}
     <p class="settings-help" id="m-avance-aviso" role="status" aria-live="polite">Solo leemos siglas, créditos, notas y semestres.</p>
     <details class="horario-texto-alt">
       <summary>Pegar texto de ${esc(fuente.portal)}</summary>

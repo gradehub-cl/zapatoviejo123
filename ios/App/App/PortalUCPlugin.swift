@@ -47,6 +47,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private let traer = UIButton(type: .system)
     private let aviso = UILabel()
     private let lugar = UILabel()
+    private let cargando = UIActivityIndicatorView(style: .large)
     private var archivoDescarga: URL?
 
     init(destino: URL, alTerminar: @escaping ([String: Any]) -> Void) {
@@ -99,8 +100,14 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         pie.translatesAutoresizingMaskIntoConstraints = false
         pie.backgroundColor = .secondarySystemBackground
 
+        // La UC puede tardar unos segundos: sin esto la hoja se ve en blanco.
+        cargando.hidesWhenStopped = true
+        cargando.accessibilityLabel = "Cargando la página de la UC"
+        cargando.translatesAutoresizingMaskIntoConstraints = false
+
         view.addSubview(webView)
         view.addSubview(pie)
+        view.addSubview(cargando)
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -110,6 +117,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             pie.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             pie.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             traer.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            cargando.centerXAnchor.constraint(equalTo: webView.centerXAnchor),
+            cargando.centerYAnchor.constraint(equalTo: webView.centerYAnchor),
         ])
         actualizarLugar()
         webView.load(URLRequest(url: destino))
@@ -123,6 +132,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         lugar.sizeToFit()
         navigationController?.navigationBar.setNeedsLayout()
         lugar.accessibilityLabel = "Página de la UC: " + host
+        if webView?.isLoading == true { cargando.startAnimating() } else { cargando.stopAnimating() }
         traer.isEnabled = !webView.isLoading && PortalUCPolitica.lecturaPermitida(webView.url)
     }
 

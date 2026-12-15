@@ -99,7 +99,7 @@ await check('los modales ponen Mi UC como acción principal solo cuando está di
   run(c,'openModal=()=>{}');
   run(c,'openAvanceCurricular()');
   let html=c.__nodos['modal-content'].innerHTML;
-  assert.match(html,/traerAvanceDePortalUC\(\)/);assert.match(html,/Tu clave la recibe la UC/);
+  assert.match(html,/traerAvanceDePortalUC\(\)/);assert.match(html,/<summary>Prefiero subir el PDF<\/summary>/,'los pasos del PDF quedan plegados');assert.match(html,/Tu clave la recibe la UC/);
   assert.match(html,/class="btn-cancel horario-foto-btn" for="m-avance-ficha"/,'el PDF pasa a secundario');
   run(c,'abrirImportarHorarioBuscacursos()');
   html=c.__nodos['modal-content'].innerHTML;
@@ -122,6 +122,7 @@ await check('Swift: destinos cerrados, sin canal de la página, sesión que no s
   assert(plugin.includes('PortalUCPolitica.navegacionPermitida(action.request.url)'),'solo páginas de la UC');
   assert(plugin.includes('PortalUCPolitica.esPdf(datos)')&&plugin.includes('removeItem(at: url)'),'el PDF se valida y el temporal se borra');
   assert(!/customUserAgent|applicationNameForUserAgent/.test(plugin),'no se hace pasar por otro navegador');
+  assert(plugin.includes('cargando.startAnimating()'),'mientras carga la UC se ve que está cargando');
   const pbx=leer('ios/App/App.xcodeproj/project.pbxproj');
   for(const f of ['PortalUCPlugin.swift','PortalUCPolitica.swift'])assert(pbx.includes(f+' in Sources'));
   assert(leer('ios/App/App/MainViewController.swift').includes('registerPluginInstance(GradeHubPortalUCPlugin())'));
