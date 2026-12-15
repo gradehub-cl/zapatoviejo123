@@ -163,17 +163,17 @@ function htmlTraspasoPendiente(){
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="responderTraspasoCentro" data-args='[false]'>Rechazar</button><button type="button" class="btn-confirm" data-accion="responderTraspasoCentro" data-args='[true]'>Aceptar</button></div></div>`;
 }
 const ESTADO_CENTRO_PERFIL={pendiente:'En revisión',rechazado:'No aprobado',suspendido:'Suspendido'};
-// Grupo «Centro de alumnos» en el Perfil de la cuenta propia.
+// Grupo «Centro de alumnos» en el Perfil de la cuenta propia: solo para quien
+// ya es parte de un centro. Postular no va en Perfil (Lucas 2026-12-15): se
+// entra por gradehub.cl/centros (?centro) o «Soy centro de alumnos» del login.
 function htmlCentrosEnPerfil(){
   if(!sesionCentro()||!Array.isArray(centrosCache))return '';
   const propios=centrosPropios();
+  if(!propios.length)return htmlTraspasoPendiente();
   const filas=propios.map(c=>`<li><button type="button" class="perfil-fila centro-fila" data-accion="cambiarACentro" data-args='${esc(JSON.stringify([c.id]))}'>
       <span class="centro-mono" aria-hidden="true">${esc(monogramaCentro(c.nombre))}</span>
       <span class="perfil-fila-titulo">Cambiar a ${esc(c.nombre)}</span>${ESTADO_CENTRO_PERFIL[c.estado]?`<span class="perfil-fila-valor">${ESTADO_CENTRO_PERFIL[c.estado]}</span>`:''}${CENTRO_FLECHA}</button></li>`).join('');
-  const postular=propios.some(c=>c.estado!=='rechazado')?'':`<li><button type="button" class="perfil-fila" data-accion="abrirPostulacionCentro">
-      <span class="centro-mono centro-mono-vacio" aria-hidden="true">CA</span>
-      <span class="perfil-fila-titulo">Soy de un centro de alumnos</span>${CENTRO_FLECHA}</button></li>`;
-  return `${htmlTraspasoPendiente()}<section class="perfil-grupo"><h2>Centro de alumnos</h2><ul>${filas}${postular}</ul></section>`;
+  return `${htmlTraspasoPendiente()}<section class="perfil-grupo"><h2>Centro de alumnos</h2><ul>${filas}</ul></section>`;
 }
 // Perfil cuando se está como el centro: la cuenta del centro arriba y cómo volver.
 function htmlPerfilCentro(){
@@ -1013,27 +1013,113 @@ function silenciarCentro(centroId,avisoId){
 }
 
 // ── Administración: revisar centros (exige el segundo factor en el servidor) ──
+// ── Administración: todo lo de los centros (Lucas 2026-12-15) ──
+// Lista para aprobar y, por centro, «Ver todo»: directiva, avisos, ayudantías,
+// encuestas, sellos y QR (supabase/centros_admin.sql). Sin ese SQL se ve la
+// lista como antes. Los botones usan oyentes propios (no data-accion) para que
+// el mismo código sirva en main y en ios.
+const ROL_CENTRO_ADMIN={presidencia:'Presidencia',directiva:'Directiva'};
+function cifraCentroAdmin(n){return Number(n||0).toLocaleString('es-CL');}
+function pluralCentroAdmin(n,uno,varios){return `${cifraCentroAdmin(n)} ${Number(n)===1?uno:varios}`;}
+function resumenCentrosAdminHTML(r){
+  if(!r)return '';
+  const vigente=(r.avisos_vigentes||0)+(r.ayudantias_proximas||0)+(r.encuestas_abiertas||0);
+  return `<div class="admin-hig-resumen admin-centros-resumen">
+    <div><span>Centros aprobados</span><strong>${cifraCentroAdmin(r.aprobados)}</strong><p>${cifraCentroAdmin(r.centros)} en total${r.pendientes?` · ${cifraCentroAdmin(r.pendientes)} por revisar`:''}</p></div>
+    <div><span>En directivas</span><strong>${cifraCentroAdmin(r.miembros)}</strong><p>${r.traspasos_pendientes?`${cifraCentroAdmin(r.traspasos_pendientes)} ${r.traspasos_pendientes===1?'traspaso pendiente':'traspasos pendientes'}`:'Sin traspasos pendientes'}</p></div>
+    <div><span>Publicado ahora</span><strong>${cifraCentroAdmin(vigente)}</strong><p>${pluralCentroAdmin(r.avisos_vigentes,'aviso','avisos')} · ${pluralCentroAdmin(r.ayudantias_proximas,'ayudantía','ayudantías')} · ${pluralCentroAdmin(r.encuestas_abiertas,'encuesta','encuestas')}</p></div>
+    <div><span>Llegaron con el QR</span><strong>${cifraCentroAdmin(r.bienvenidas)}</strong><p>Cuentas nuevas con el QR de bienvenida</p></div>
+  </div>`;
+}
+function fechaHoraCentroAdmin(iso){
+  const d=new Date(iso);if(isNaN(d))return '';
+  return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+}
+function aQuienCentroAdmin(x){return [x.carrera||'Todas sus carreras',x.anio?`${x.anio}° año`:''].filter(Boolean).join(' · ');}
+function itemsCentroAdmin(lista,vacio,fila){return Array.isArray(lista)&&lista.length?`<ul class="centro-lista">${lista.map(fila).join('')}</ul>`:`<p class="admin-hig-nota">${vacio}</p>`;}
+function detalleCentroAdminHTML(d){
+  const c=d.centro||{},ahora=Date.now();
+  const directiva=itemsCentroAdmin(d.directiva,'Nadie en la directiva.',m=>`<li class="centro-item"><span class="centro-miembro-t"><b>${m.username?'@'+esc(m.username):'Sin nombre de usuario'}</b><span>${esc(ROL_CENTRO_ADMIN[m.rol]||m.rol)}${m.correo?' · '+esc(m.correo):''} · desde ${esc(fechaCortaCentro(m.desde,'sin-dia'))}</span></span></li>`);
+  const traspaso=d.traspaso?`<p class="admin-centro-meta">Traspaso pendiente: ${d.traspaso.de?'@'+esc(d.traspaso.de):'—'} le ofreció la presidencia a ${d.traspaso.a?'@'+esc(d.traspaso.a):'—'} el ${esc(fechaCortaCentro(d.traspaso.created_at))}.</p>`:'';
+  const avisos=itemsCentroAdmin(d.avisos,'Todavía no publica avisos.',a=>{
+    const vigente=!a.retirado&&new Date(a.hasta).getTime()>ahora;
+    const estado=a.retirado?(a.retirado_por_admin?'Retirado por el equipo':'Retirado'):vigente?'Vigente hasta el '+fechaCortaCentro(a.hasta):'Terminó';
+    return `<li class="centro-item admin-centro-item"><span class="centro-miembro-t"><b>${esc(a.titulo)}</b><span class="admin-centro-cuerpo">${esc(a.cuerpo)}</span>${a.link?`<span><a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.link)}</a></span>`:''}<span class="num">${esc(fechaHoraCentroAdmin(a.desde))} · ${esc(aQuienCentroAdmin(a))} · ${cifraCentroAdmin(a.vistas)} lo vieron · ${cifraCentroAdmin(a.silencios)} lo silenciaron · ${esc(estado)}</span></span>${vigente?`<button type="button" class="centro-quitar" data-admin-centro-retirar="aviso" data-id="${esc(a.id)}" aria-label="Retirar el aviso ${esc(a.titulo)}">Retirar</button>`:''}</li>`;
+  });
+  const ayudantias=itemsCentroAdmin(d.ayudantias,'Todavía no publica ayudantías.',a=>{
+    const proxima=!a.retirado&&new Date(a.inicio).getTime()>ahora;
+    return `<li class="centro-item admin-centro-item"><span class="centro-miembro-t"><b>${esc(a.sigla)} · ${esc(a.ramo)}</b><span class="num">${esc(fechaHoraCentroAdmin(a.inicio))} · ${esc(a.lugar)} · ${cifraCentroAdmin(a.interesados)} ${a.interesados===1?'se apuntó':'se apuntaron'}${a.retirado?' · Retirada':proxima?'':' · Ya pasó'}</span>${a.detalle?`<span class="admin-centro-cuerpo">${esc(a.detalle)}</span>`:''}</span>${proxima?`<button type="button" class="centro-quitar" data-admin-centro-retirar="ayudantia" data-id="${esc(a.id)}" aria-label="Retirar la ayudantía de ${esc(a.ramo)}">Retirar</button>`:''}</li>`;
+  });
+  const encuestas=itemsCentroAdmin(d.encuestas,'Todavía no hace encuestas.',e=>{
+    const abierta=!e.retirado&&new Date(e.hasta).getTime()>ahora;
+    return `<li class="centro-item centro-encuesta-item"><span class="centro-miembro-t"><b>${esc(e.pregunta)}</b>${htmlResultadosEncuesta(e.opciones||[],e.votos,e.total||0)}<span>${esc(aQuienCentroAdmin(e))} · ${e.retirado?'Retirada':abierta?'Abierta hasta el '+esc(fechaCortaCentro(e.hasta)):'Cerrada'}</span></span>${abierta?`<button type="button" class="centro-quitar" data-admin-centro-retirar="encuesta" data-id="${esc(e.id)}" aria-label="Cerrar la encuesta">Cerrar</button>`:''}</li>`;
+  });
+  const ver=Array.isArray(d.verificaciones)?d.verificaciones:[];
+  const difieren=ver.filter(v=>v.estado==='difiere'),coinciden=ver.length-difieren.length;
+  const sellos=ver.length?`<p class="admin-centro-meta num">${cifraCentroAdmin(coinciden)} ${coinciden===1?'programa revisado coincide':'programas revisados coinciden'} · ${cifraCentroAdmin(difieren.length)} con error</p>${itemsCentroAdmin(difieren,'',v=>`<li class="centro-item admin-centro-item"><span class="centro-miembro-t"><b>${esc(v.ramo)}${v.sigla?' · '+esc(v.sigla):''}</b><span class="admin-centro-cuerpo">${esc(v.nota||'Sin detalle')}</span><span>${esc(fechaCortaCentro(v.revisado_at))}</span></span></li>`).replace('<p class="admin-hig-nota"></p>','')}`:'<p class="admin-hig-nota">Todavía no revisa programas.</p>';
+  const qr=c.codigo_bienvenida?`${cifraCentroAdmin(c.bienvenidas)} ${c.bienvenidas===1?'cuenta nueva llegó':'cuentas nuevas llegaron'} con su QR (código ${esc(c.codigo_bienvenida)}).`:'Todavía no genera su QR de bienvenida.';
+  return `<h4 class="admin-centro-sub">Directiva</h4>${directiva}${traspaso}
+    <p class="admin-centro-meta num">${cifraCentroAdmin(d.invitaciones_activas)} ${d.invitaciones_activas===1?'invitación sin usar':'invitaciones sin usar'} · revisado ${c.revisado_at?esc(fechaCortaCentro(c.revisado_at)):'—'} · postuló el ${esc(fechaCortaCentro(c.solicitado_at))}</p>
+    <h4 class="admin-centro-sub">Avisos a la carrera</h4>${avisos}
+    <h4 class="admin-centro-sub">Ayudantías</h4>${ayudantias}
+    <h4 class="admin-centro-sub">Encuestas</h4>${encuestas}
+    <p class="admin-hig-nota">Los resultados se ven cuando la encuesta cierra y tiene 10 votos o más. Nunca quién votó.</p>
+    <h4 class="admin-centro-sub">Programas revisados</h4>${sellos}
+    <h4 class="admin-centro-sub">QR de bienvenida</h4><p class="admin-centro-meta num">${qr}</p>`;
+}
+async function verCentroAdmin(art,boton,forzar){
+  const caja=art.querySelector('[data-admin-centro-detalle]');if(!caja)return;
+  const abrir=forzar||boton.getAttribute('aria-expanded')!=='true';
+  boton.setAttribute('aria-expanded',String(abrir));boton.textContent=abrir?'Ocultar':'Ver todo';
+  caja.hidden=!abrir;
+  if(!abrir)return;
+  caja.innerHTML='<p class="admin-hig-nota" role="status">Cargando…</p>';
+  let d=null;
+  try{const {data,error}=await supabaseClient.rpc('admin_centro_detalle',{p_centro:art.dataset.adminCentro});d=error?null:data;}catch(e){d=null;}
+  if(!caja.isConnected)return;
+  if(!d){caja.innerHTML='<p class="admin-hig-nota" role="alert">No se pudo cargar. Falta aplicar supabase/centros_admin.sql o se cortó la conexión.</p>';return;}
+  caja.innerHTML=detalleCentroAdminHTML(d);
+  caja.querySelectorAll('[data-admin-centro-retirar]').forEach(b=>b.addEventListener('click',async()=>{
+    const tipo=b.dataset.adminCentroRetirar;
+    const rpc={aviso:['admin_retirar_aviso_centro','p_aviso'],ayudantia:['admin_retirar_ayudantia_centro','p_ayudantia'],encuesta:['admin_retirar_encuesta_centro','p_encuesta']}[tipo];
+    if(!rpc)return;
+    b.disabled=true;
+    let ok=false;
+    try{const {error}=await supabaseClient.rpc(rpc[0],{[rpc[1]]:b.dataset.id});ok=!error;}catch(e){ok=false;}
+    if(!ok){b.disabled=false;if(typeof showToast==='function')showToast('No se retiró. Intenta de nuevo.',true);return;}
+    if(typeof showToast==='function')showToast(tipo==='encuesta'?'Encuesta cerrada':tipo==='aviso'?'Aviso retirado':'Ayudantía retirada');
+    verCentroAdmin(art,boton,true);
+  }));
+}
 async function pintarCentrosAdmin(raiz){
   const caja=raiz&&raiz.querySelector('#admin-centros');
   if(!caja)return;
   let lista;
   try{const {data,error}=await supabaseClient.rpc('admin_centros');lista=error?null:(Array.isArray(data)?data:[]);}catch(e){lista=null;}
-  let errores=[];
-  if(lista!==null){try{const {data,error}=await supabaseClient.rpc('admin_programas_con_error');errores=error||!Array.isArray(data)?[]:data;}catch(e){errores=[];}}
+  let errores=[],resumen=null;
+  if(lista!==null){
+    try{const {data,error}=await supabaseClient.rpc('admin_programas_con_error');errores=error||!Array.isArray(data)?[]:data;}catch(e){errores=[];}
+    try{const {data,error}=await supabaseClient.rpc('admin_centros_resumen');resumen=error?null:data;}catch(e){resumen=null;}
+  }
   if(!caja.isConnected)return;
   // Sin el SQL de centros, Personas muestra solo Profesores.
   if(lista===null){caja.hidden=true;const seg=raiz.querySelector('[data-personas-ver="centros"]');if(seg)seg.hidden=true;return;}
   const pendientes=lista.filter(c=>c.estado==='pendiente'),otros=lista.filter(c=>c.estado!=='pendiente');
+  const aprobados=otros.filter(c=>c.estado==='aprobado'),resto=otros.filter(c=>c.estado!=='aprobado');
   const fila=c=>`<article class="admin-centro" data-admin-centro="${esc(c.id)}">
       <div class="admin-centro-cabeza"><span class="centro-mono" aria-hidden="true">${esc(monogramaCentro(c.nombre))}</span><div><b>${esc(c.nombre)}</b><span>${esc(String(c.tenant||'').toUpperCase())} · ${esc((c.carreras||[]).join(', '))}</span></div><span class="centro-pill${c.estado==='aprobado'?'':' centro-pill-gris'}">${esc({pendiente:'Pendiente',aprobado:'Aprobado',rechazado:'Rechazado',suspendido:'Suspendido'}[c.estado]||c.estado)}</span></div>
-      <p class="admin-centro-meta">Postuló: ${esc(c.postulo||'—')}${c.correo_contacto?` · Correo: ${esc(c.correo_contacto)}`:''}${c.instagram?` · <a href="https://www.instagram.com/${esc(c.instagram)}/" target="_blank" rel="noopener noreferrer">@${esc(c.instagram)}</a>`:''} · ${c.miembros} en la directiva · ${c.avisos_semana} avisos esta semana</p>
-      <div class="admin-revision-acciones">${c.estado==='pendiente'?`<button type="button" class="clase-accion" data-admin-centro-estado="rechazado">Rechazar</button><button type="button" class="btn-confirm" data-admin-centro-estado="aprobado">Aprobar</button>`:c.estado==='aprobado'?`<button type="button" class="clase-accion" data-admin-centro-estado="suspendido">Suspender</button>`:c.estado==='suspendido'||c.estado==='rechazado'?`<button type="button" class="clase-accion" data-admin-centro-estado="aprobado">Aprobar</button>`:''}</div>
+      <p class="admin-centro-meta">Postuló: ${esc(c.postulo||'—')}${c.correo_contacto?` · Correo: ${esc(c.correo_contacto)}`:''}${c.instagram?` · <a href="https://www.instagram.com/${esc(c.instagram)}/" target="_blank" rel="noopener noreferrer">@${esc(c.instagram)}</a>`:''} · ${c.miembros} en la directiva · ${pluralCentroAdmin(c.avisos_semana,'aviso','avisos')} esta semana</p>
+      <div class="admin-revision-acciones">${resumen?`<button type="button" class="clase-accion" data-admin-centro-ver aria-expanded="false" aria-controls="admin-centro-detalle-${esc(c.id)}">Ver todo</button>`:''}${c.estado==='pendiente'?`<button type="button" class="clase-accion" data-admin-centro-estado="rechazado">Rechazar</button><button type="button" class="btn-confirm" data-admin-centro-estado="aprobado">Aprobar</button>`:c.estado==='aprobado'?`<button type="button" class="clase-accion" data-admin-centro-estado="suspendido">Suspender</button>`:c.estado==='suspendido'||c.estado==='rechazado'?`<button type="button" class="clase-accion" data-admin-centro-estado="aprobado">Aprobar</button>`:''}</div>
+      <div class="admin-centro-detalle" id="admin-centro-detalle-${esc(c.id)}" data-admin-centro-detalle hidden></div>
     </article>`;
   caja.hidden=false;
   if(typeof centrosPendientesHoyAdmin==='function')centrosPendientesHoyAdmin(raiz,pendientes);
   caja.innerHTML=`<h3>Centros de alumnos${pendientes.length?` <span class="ag-count">${pendientes.length}</span>`:''}</h3>
+    ${resumenCentrosAdminHTML(resumen)}
+    <h4 class="admin-centro-sub">Por revisar</h4>
     ${pendientes.length?pendientes.map(fila).join(''):'<p class="admin-hig-nota">Sin centros por revisar.</p>'}
-    ${otros.length?`<details class="admin-centros-otros"><summary>Ver ${otros.length} ${otros.length===1?'centro revisado':'centros revisados'}</summary>${otros.map(fila).join('')}</details>`:''}
+    ${aprobados.length?`<h4 class="admin-centro-sub">Aprobados</h4>${aprobados.map(fila).join('')}`:''}
+    ${resto.length?`<details class="admin-centros-otros"><summary>Ver ${resto.length} ${resto.length===1?'centro rechazado o suspendido':'centros rechazados o suspendidos'}</summary>${resto.map(fila).join('')}</details>`:''}
     ${errores.length?`<details class="admin-centros-otros" open><summary>${errores.length} ${errores.length===1?'programa con error':'programas con error'} según los centros</summary>${errores.map(e=>`<article class="admin-centro"><div class="admin-centro-cabeza"><div><b>${esc(e.ramo)}${e.sigla?` · ${esc(e.sigla)}`:''}</b><span>${esc(e.centro)} · ${esc(String(e.tenant||'').toUpperCase())}</span></div></div><p class="admin-centro-meta">${esc(e.nota||'')}</p></article>`).join('')}</details>`:''}
     <p class="admin-hig-nota">Antes de aprobar, confirma por el Instagram o el correo del centro que quien postuló es de la directiva.</p>`;
   caja.querySelectorAll('[data-admin-centro-estado]').forEach(b=>b.addEventListener('click',async()=>{
@@ -1041,5 +1127,8 @@ async function pintarCentrosAdmin(raiz){
     b.disabled=true;
     try{await supabaseClient.rpc('admin_revisar_centro',{p_centro:art.dataset.adminCentro,p_estado:b.dataset.adminCentroEstado});}catch(e){}
     pintarCentrosAdmin(raiz);
+  }));
+  caja.querySelectorAll('[data-admin-centro-ver]').forEach(b=>b.addEventListener('click',()=>{
+    const art=b.closest('[data-admin-centro]');if(art)verCentroAdmin(art,b);
   }));
 }
