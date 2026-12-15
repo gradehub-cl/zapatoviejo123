@@ -435,6 +435,11 @@ input[type=date]::-webkit-calendar-picker-indicator{width:22px;height:22px;paddi
 .password-toggle:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 @media(hover:hover){.password-toggle:hover{background:var(--muted);color:var(--primary);}}
 input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 85%);}
+/* Un solo marco de foco por campo. Cuando el campo vive dentro de una caja que
+   ya marca el foco (:focus-within), el halo va en la caja; si el campo también
+   lo dibujaba, quedaba un rectángulo turquesa adentro. Y los campos de texto
+   marcan el foco con borde + halo, sin sumar además un outline encima. */
+:is(.lp-buscador,.peso-field,.pauta-peso,.pond-peso,.amigos-campo,.catalogo-clases-busqueda,.course-picker-search) :is(input,textarea):is(:focus,:focus-visible){box-shadow:none;outline:none;}
 /* Neutraliza el amarillo del autofill de Chrome/iOS para que respete el tema */
 input:-webkit-autofill,input:-webkit-autofill:focus,input:-webkit-autofill:active{
   -webkit-text-fill-color:var(--fg)!important;
@@ -598,7 +603,6 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 #carrera-grid{padding:2px;}
 #tenant-grid:empty,#s-tenant-grid:empty{display:none;}
 .universidad-busqueda{margin-block-end:10px;}
-.universidad-busqueda input:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .universidad-busqueda-ayuda,.universidad-busqueda-estado{color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 .universidad-busqueda-ayuda,.universidad-busqueda-estado:not(:empty){margin-block-start:6px;}
 #carrera-grid .carrera-opt{flex-shrink:0;min-height:44px;}
@@ -1312,7 +1316,7 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .pauta-sugerida .pedir-seccion-fila input[type=text]{flex:0 1 6.5rem;min-width:5rem;min-height:44px;padding:10px 13px;font:inherit;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:10px;}
 .pauta-sugerida .pedir-seccion-fila input[type=text][aria-invalid=true]{border-color:var(--red);}
 .pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar{flex:1 1 9rem;min-width:44px;min-height:44px;padding:10px 14px;font:inherit;font-weight:600;color:var(--primary);background:var(--primary-light);border:0;border-radius:10px;cursor:pointer;}
-.pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar:focus-visible,.pauta-sugerida .pedir-seccion-fila input[type=text]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.pauta-sugerida .pedir-seccion-fila .pedir-seccion-guardar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .pauta-sugerida .pedir-seccion-error{margin:.4rem 0 0;color:var(--red);font-size:.8125rem;}
 /* Dentro de la tarjeta de sugerencias la sección es un paso aparte: una línea la separa de las opciones. */
 .pauta-sugerida .pedir-seccion.pedir-seccion-sugerencia{padding-bottom:.85rem;border-bottom:1px solid var(--border);}
@@ -1356,7 +1360,7 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .profesor-form .modal-label{margin:8px 0 0;}
 .profesor-form input,.profesor-form select,.profesor-form textarea{width:100%;min-width:0;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--fg);font:inherit;font-size:1rem;}
 .profesor-form textarea{min-height:100px;resize:vertical;line-height:1.45;}
-.profesor-form input:focus-visible,.profesor-form select:focus-visible,.profesor-form textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.profesor-form select:focus-visible,.profesor-form textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .profesor-form .profesor-info{margin:2px 0 4px;}
 .profesor-flyer-preview{border:1px solid var(--border);border-radius:10px;overflow:hidden;max-height:220px;}
 .profesor-flyer-preview[hidden],.profesor-form button[hidden]{display:none;}
@@ -1475,9 +1479,6 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .catalogo-clases-busqueda:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 86%);}
 .catalogo-clases-busqueda .ic{width:18px;height:18px;flex:none;color:var(--fg3);}
 .catalogo-clases-busqueda input{width:100%;min-width:0;padding:12px 0;border:0;outline:0;background:transparent;color:var(--fg);font:inherit;font-size:1rem;}
-/* El halo lo pone la caja (:focus-within). Sin esto, la regla general input:focus
-   le dibujaba otro al campo de adentro, corrido por el padding de la caja. */
-.catalogo-clases-busqueda input:focus,.catalogo-clases-busqueda input:focus-visible{box-shadow:none;outline:0;}
 .catalogo-clases-estado{min-height:18px;margin:0 0 12px;color:var(--fg3);font-size:.75rem;line-height:1.45;}
 .catalogo-clases-resultados{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
 .catalogo-clase-card{display:flex;min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--card);}
@@ -2515,9 +2516,6 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   border:1.5px solid var(--border);background:var(--bg2);border-radius:8px;
   transition:border-color var(--motion-fast),box-shadow var(--motion-fast);}
 .course-picker-search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 85%);}
-/* El halo lo pone la caja. Sin esto, la regla general input:focus le dibujaba
-   otro al campo de adentro y se veían dos marcos. */
-.course-picker-search input:focus{box-shadow:none;}
 .course-picker-search input{flex:1;min-width:0;border:none;background:none;outline:none;
   font-family:var(--font-ui);font-size:1rem;color:var(--fg);letter-spacing:-.01em;}
 .course-picker-search input::placeholder{color:var(--fg3);}
@@ -2598,7 +2596,6 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
    requisitos (cumple / depende / falta) con un punto, no tiñe la fila. */
 .px-label{display:block;margin:12px 0 6px;font-size:0.75rem;font-weight:600;color:var(--fg2);}
 .px-buscar{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;}
-.px-buscar:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .px-resultados:empty{display:none;}
 .px-resultados{margin-top:4px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
 .px-resultado{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--border);background:var(--card);color:var(--fg);font:inherit;font-size:0.875rem;text-align:left;cursor:pointer;}
