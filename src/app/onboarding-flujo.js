@@ -239,10 +239,9 @@ async function completarOnboardingProfesor(name){
 // terminar se muestra el resumen de siempre, contando lo que quedó en el
 // semestre; si cancela, el de "agrega tu primer ramo desde Inicio".
 function abrirFotoHorarioOnboarding(miUC=false){
+  // Eligió Mi UC: trae todo (semestre y semestres pasados) con un login.
+  if(miUC&&typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
   abrirImportarHorarioBuscacursos();
-  // Eligió Mi UC: se abre la página de la UC al tiro; si cierra, queda la hoja
-  // de siempre con la foto como respaldo.
-  if(miUC&&typeof portalUCDisponible==='function'&&portalUCDisponible())traerHorarioDePortalUC();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
     mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))).length);
@@ -266,8 +265,8 @@ function ofertaFichaOnboardingHTML(){
 }
 // Abre la hoja de semestres anteriores y, de una, la página de la UC.
 function abrirFichaDesdeMiUC(){
+  if(typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
   openAvanceCurricular();
-  if(typeof portalUCDisponible==='function'&&portalUCDisponible())traerAvanceDePortalUC();
 }
 function mostrarRamosCargados(cantidad,oficiales){
   const modal=document.getElementById('modal-content');

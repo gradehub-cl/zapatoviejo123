@@ -25,6 +25,11 @@ async function traerDePortalUC(destino){
     if(!r||r.cancelado)return null;
     if(r.tipo==='texto'&&typeof r.texto==='string'&&r.texto.trim())return {tipo:'texto',texto:r.texto};
     if(r.tipo==='pdf'&&typeof r.base64==='string'&&r.base64)return {tipo:'pdf',archivo:blobDeBase64Pdf(r.base64)};
+    if(r.tipo==='todo'){
+      const txt=v=>typeof v==='string'&&v.trim()?v:'';
+      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento)};
+      return todo.carga||todo.ficha||todo.seguimiento?todo:null;
+    }
     return null;
   }catch(e){return null;}
   finally{_portalUCAbierto=false;}
@@ -90,4 +95,73 @@ async function traerHorarioDePortalUC(){
 function botonPortalUC(accion,texto){
   return `<button type="button" class="btn-confirm portal-uc-btn" data-accion="${esc(accion)}">${esc(texto)}</button>
     <p class="settings-help portal-uc-nota">Entras tú, en la página de la UC. Tu clave la recibe la UC: GradeHub no la ve ni la guarda.</p>`;
+}
+
+// ─── TRAER TODO DESDE MI UC ─────────────────────────────────────────────────
+// Un botón en Perfil (Lucas, 15-12-2026): un solo inicio de sesión y la app
+// recorre la Carga Académica y el Avance Curricular. Primero dice qué
+// encontró; después se revisa el semestre (ramos, secciones, horario) y
+// enseguida los semestres pasados. Nada se guarda sin confirmar.
+let _miucTodo=null,_despuesHorarioMiUC=null;
+function htmlTraerTodoMiUC(estadoTexto){
+  return `<div class="modal-title">Traer todo desde Mi UC</div>
+    <p class="modal-desc">Entras tú, en la página de la UC, una sola vez. Traemos tus ramos de este semestre con su sección y horario, y tus semestres pasados con sus notas. Revisas todo antes de guardar.</p>
+    <p class="settings-help portal-uc-nota">Tu clave la recibe la UC: GradeHub no la ve ni la guarda.</p>
+    <p id="m-miuc-estado" class="horario-importar-estado" role="status" aria-live="polite">${esc(estadoTexto)}</p>
+    <div class="modal-btns" id="m-miuc-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
+}
+async function traerTodoDePortalUC(){
+  if(!portalUCDisponible())return;
+  _miucTodo=null;_despuesHorarioMiUC=null;
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML=htmlTraerTodoMiUC('Abriendo la página de la UC…');
+  openModal();
+  const estado=document.getElementById('m-miuc-estado');
+  const vigente=()=>document.getElementById('m-miuc-estado')===estado;
+  const r=await traerDePortalUC('todo');
+  if(!vigente())return;
+  const botones=document.getElementById('m-miuc-btns');
+  if(!r||r.tipo!=='todo'){
+    estado.textContent='No trajimos nada. Puedes volver a intentarlo.';
+    if(botones)botones.innerHTML=`<button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
+      <button type="button" class="btn-confirm" data-accion="traerTodoDePortalUC">Intentar de nuevo</button>`;
+    return;
+  }
+  const lectura=(r.ficha&&leerFichaPegada(r.ficha))||(r.seguimiento&&leerAvanceCurricular(r.seguimiento))||(r.ficha&&leerAvanceCurricular(r.ficha))||{filas:[],omitidos:0};
+  const filas=lectura.filas||[],omitidos=lectura.omitidos||0;
+  const actuales=r.carga?new Set(extraerCodigosHorarioBuscacursos(r.carga.replace(/\//g,'-')).filter(c=>c.seccion!=null).map(c=>c.sigla)).size:0;
+  const semestres=new Set(filas.map(f=>f.periodo)).size;
+  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length});
+  _miucTodo={carga:actuales?r.carga:'',filas,omitidos};
+  const lineas=[
+    actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
+    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:'<li><b>Semestres pasados:</b> no encontramos ramos con nota</li>'
+  ];
+  const hay=actuales||filas.length;
+  modal.innerHTML=`<div class="modal-title">${hay?'Esto encontramos en Mi UC':'No encontramos ramos'}</div>
+    <ul class="miuc-resumen">${lineas.join('')}</ul>
+    <p class="modal-desc">${hay?'Ahora los revisas: primero este semestre y después tus semestres pasados. <b>Todavía no guardamos nada.</b>':'Puede que tu Carga Académica esté vacía o que la UC no haya cargado la ficha. Puedes intentarlo de nuevo.'}</p>
+    <div class="modal-btns">
+      <button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
+      ${hay?'<button type="button" class="btn-confirm" data-accion="revisarTodoMiUC">Revisar y guardar</button>':'<button type="button" class="btn-confirm" data-accion="traerTodoDePortalUC">Intentar de nuevo</button>'}
+    </div>`;
+}
+function revisarTodoMiUC(){
+  const t=_miucTodo;if(!t)return;
+  const pasados=()=>{
+    _despuesHorarioMiUC=null;_miucTodo=null;
+    if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'));
+  };
+  if(!t.carga){pasados();return;}
+  _despuesHorarioMiUC=t.filas.length?pasados:null;
+  abrirImportarHorarioBuscacursos();
+  const entrada=document.getElementById('m-horario-texto');
+  if(!entrada){pasados();return;}
+  entrada.value=t.carga;
+  reconocerHorarioBuscacursos();
+}
+// Tras guardar (u omitir) el semestre, sigue con los semestres pasados.
+function seguirTrasHorarioMiUC(){
+  const f=_despuesHorarioMiUC;_despuesHorarioMiUC=null;
+  if(typeof f==='function')f();
 }
