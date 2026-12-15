@@ -47,6 +47,7 @@ function renderHome(){
   if(typeof renderAvisosCentroInicio==='function')renderAvisosCentroInicio();
   renderRecorreccionesHome();
   renderNotaPendienteInicio();
+  void renderProgramaInicio();
   renderWrappedHome();
   renderSemestreNuevoInicio();
   const g=gpa(S.ramos);
@@ -98,6 +99,7 @@ function renderHome(){
     const mb=document.getElementById('gpa-malla-btn');
     if(mb)mb.style.display=mallaFaltantes().length?'inline-flex':'none';
     pintarVeranoInicio();
+    pintarHorarioGuardadoInicio();
     // Las insight cards se pintan más abajo; al salir acá quedaban las del
     // semestre recién archivado, apuntando a ramos que ya no existen.
     const ins=document.getElementById('home-insights');
@@ -254,6 +256,7 @@ function renderHome(){
   const progresosAnteriores=new Map([...c.querySelectorAll('.ramo-row[data-progress]')]
     .map(fila=>[fila.dataset.ramoId,Number(fila.dataset.progress)]));
   c.innerHTML='';
+  let algunoRecienCerrado=false;
   ramos.forEach(r=>{
     const avg=ramoAvg(r);const nc=r.categorias.length;
     // La lista ya se vació. Si una integración dejó una categoría sin el
@@ -281,7 +284,7 @@ function renderHome(){
     if(nn>0){
       div.classList.add('has-progress');
       if(completo)div.classList.add('is-complete');
-      if(recienCerrado)div.classList.add('just-completed');
+      if(recienCerrado){div.classList.add('just-completed');algunoRecienCerrado=true;}
     }
     if(S.sortMode==='manual')div.dataset.reorderable='true';
     div.style.setProperty('--ramo-tint',r.color);
@@ -298,6 +301,9 @@ function renderHome(){
       ${nc>0?'<span class="ramo-progress-track" aria-hidden="true"><span class="ramo-progress-fill"></span></span>':''}`;
     c.appendChild(div);
   });
+  // En la app el cierre se siente además de verse: una sola vibración suave,
+  // aunque se cierren dos ramos a la vez (HIG Playing haptics).
+  if(algunoRecienCerrado)vibrar('exito');
   montarRecordatoriosNotasHome(c,recordatoriosNotas);
   if(!enAppNativa())actualizarRecordatoriosProfesorHome(c);
   if(S.sortMode==='manual')activarReordenRamos(c);
@@ -323,6 +329,26 @@ function pintarVeranoInicio(){
   const ver=veranoInicioDisponible();
   btn.style.display=ver?'inline-flex':'none';
   if(ver)btn.textContent=`Tomo ramos ${enPeriodoVerano()}`;
+}
+
+// ─── Horario guardado del próximo semestre en Inicio vacío ───
+// Quien guardó su horario en el armador lo carga desde aquí si no lo hizo al
+// archivar. Solo cuando corresponde: horarioGuardadoParaCargar.
+function pintarHorarioGuardadoInicio(){
+  const btn=document.getElementById('gpa-plan-btn'),caja=document.getElementById('gpa-empty-hint');
+  if(!btn)return;
+  const h=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
+  btn.style.display=h?'inline-flex':'none';
+  // Sin horario guardado, cualquier universidad puede subir el de su portal
+  // (solo app, secundario: «Agregar ramo» sigue siendo la acción principal).
+  const foto=document.getElementById('gpa-foto-btn');
+  if(foto)foto.style.display=!h&&typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()
+    &&typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto()?'inline-flex':'none';
+  if(caja)caja.classList[h?'add':'remove']('con-plan');
+  if(!h)return;
+  btn.textContent=`Cargar mis ramos de ${h.periodo}`;
+  const texto=document.getElementById('gpa-empty-texto'),n=h.ramos.length;
+  if(texto)texto.textContent=`Guardaste «${h.nombre}» para ${h.periodo}: ${n===1?'1 ramo. Cárgalo':n+' ramos. Cárgalos'} con su programa y horario.`;
 }
 
 // ─── EMPEZÓ OTRO SEMESTRE (solo app) ─────────────────────────────────────────
@@ -355,4 +381,99 @@ function renderSemestreNuevoInicio(){
     <div class="semestre-nuevo-acciones"><button type="button" class="accion-principal" data-semestre-nuevo="archivar">${esc(texto.boton)}</button><button type="button" class="semestre-nuevo-siguen" data-semestre-nuevo="siguen">Mis ramos siguen</button></div>`;
   caja.querySelector('[data-semestre-nuevo="archivar"]').addEventListener('click',()=>{if(typeof track==='function')track('semestre_nuevo_aviso',{accion:'archivar'});prepararArchivoSemestre();});
   caja.querySelector('[data-semestre-nuevo="siguen"]').addEventListener('click',descartarSemestreNuevo);
+}
+// ─── Pedir el programa a quien tiene el ramo (Lucas, 2026-12-15) ───
+// Las fuentes públicas se agotaron: lo que falta lo tienen los estudiantes. A
+// quien tiene un ramo del catálogo sin ponderaciones, Inicio le pide el
+// programa, un ramo a la vez. Es el mismo flujo de la ficha (abrirProgramaPdf):
+// mismo cupo de 5 al mes, mismo permiso de lectura y nada que revise el equipo.
+// Antes de pedirlo se pregunta al servidor si ya hay programa, una lectura en
+// curso o ponderaciones de otros estudiantes (estado_programa_curso): solo con
+// 'disponible' sale el aviso. Sin respuesta clara, no se pide nada.
+const CLAVE_PROGRAMA_INICIO_NO='gh_programa_inicio_no';
+const PROGRAMA_INICIO_VIGENCIA=10*60*1000,PROGRAMA_INICIO_CONSULTAS=4;
+const estadosProgramaInicio=new Map(),programaInicioVisto=new Set();
+let versionProgramaInicio=0;
+function claveProgramaInicio(r){return (currentUser?.id||'local')+'|'+r.id+'|'+periodoReporte(r);}
+function programaInicioDescartados(){
+  try{const v=JSON.parse(localStorage.getItem(CLAVE_PROGRAMA_INICIO_NO)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
+}
+function descartarProgramaInicio(r){
+  const lista=programaInicioDescartados().filter(c=>c!==claveProgramaInicio(r));
+  lista.push(claveProgramaInicio(r));
+  try{localStorage.setItem(CLAVE_PROGRAMA_INICIO_NO,JSON.stringify(lista.slice(-60)));}catch(e){}
+}
+// Ramos que podrían recibir el programa: del catálogo, sin evaluaciones, que
+// no se aprueban sin nota y sin programa ni sugerencia a la vista. Primero los
+// que tienen sigla: su programa les sirve a todos los que toman ese curso.
+function candidatosProgramaInicio(estado=S){
+  if(!enAppNativa()||esCuentaProfesor()||typeof abrirProgramaPdf!=='function')return [];
+  const no=new Set(programaInicioDescartados());
+  return (estado.ramos||[]).filter(r=>Array.isArray(r.categorias)&&r.categorias.length===0&&
+    pautaCatalogoSinOficial(r)&&!ramoSinNota(r)&&!ramoTieneProgramaCargado(r)&&!no.has(claveProgramaInicio(r)))
+    .map((r,i)=>({r,i,sigla:siglaDeRamo(r,r.origen?.tenant||estado.tenant)?1:0}))
+    .sort((a,b)=>b.sigla-a.sigla||a.i-b.i).map(x=>x.r);
+}
+async function estadoProgramaInicio(r){
+  const clave=claveProgramaInicio(r),guardado=estadosProgramaInicio.get(clave);
+  if(guardado&&Date.now()-guardado.fecha<PROGRAMA_INICIO_VIGENCIA)return guardado.estado;
+  const tenant=r.origen?.tenant||S.tenant;
+  const datos={tenant,sigla:siglaDeRamo(r,tenant)||null,periodo:periodoReporte(r),seccion:seccionReporte(r)??null};
+  let estado=null;
+  try{
+    const {data,error}=await supabaseClient.rpc('estado_programa_curso',datosProgramaCurso(datos));
+    if(!error&&typeof data==='string')estado=data;
+  }catch(e){}
+  estadosProgramaInicio.set(clave,{estado,fecha:Date.now()});
+  return estado;
+}
+function ocultarProgramaInicio(caja){caja.hidden=true;caja.innerHTML='';delete caja.dataset.clave;}
+async function renderProgramaInicio(){
+  const caja=document.getElementById('home-programa');if(!caja)return;
+  const version=++versionProgramaInicio;
+  // Una pregunta a la vez: si Inicio ya pide una nota, el programa espera.
+  const notaVisible=document.getElementById('home-nota-pendiente')?.hidden===false;
+  if(notaVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
+  const usuario=currentUser.id,estado=S;
+  const vigente=()=>version===versionProgramaInicio&&currentUser?.id===usuario&&S===estado;
+  for(const r of candidatosProgramaInicio().slice(0,PROGRAMA_INICIO_CONSULTAS)){
+    const curso=await estadoProgramaInicio(r);
+    if(!vigente())return;
+    if(curso==='disponible'){pintarProgramaInicio(caja,r);return;}
+  }
+  ocultarProgramaInicio(caja);
+}
+function pintarProgramaInicio(caja,r){
+  const clave=claveProgramaInicio(r);
+  if(caja.dataset.clave===clave&&!caja.hidden)return;
+  caja.dataset.clave=clave;
+  const nombre=esc(r.nombre);
+  caja.innerHTML=`<span class="programa-pdf-icono" aria-hidden="true">${ICONO_PROGRAMA_PDF}</span>
+    <div class="programa-inicio-texto">
+      <h2 id="programa-inicio-titulo">¿Tienes el programa de ${nombre}?</h2>
+      <p>Aún no tenemos sus ponderaciones. Súbelo en PDF o con fotos y te las armamos. Al guardarlas, se las sugerimos a tus compañeros.</p>
+      <button type="button" class="programa-inicio-subir" data-programa-inicio-subir>Subir programa</button>
+    </div>
+    <button type="button" class="programa-inicio-cerrar" data-programa-inicio-no aria-label="Ahora no: programa de ${nombre}"></button>`;
+  caja.hidden=false;
+  if(!programaInicioVisto.has(clave)){programaInicioVisto.add(clave);if(typeof track==='function')track('programa_inicio',{accion:'ver'});}
+  const subir=caja.querySelector('[data-programa-inicio-subir]');
+  // Si el PDF ya está en su Canvas, el botón lo dice: el flujo es el mismo.
+  if(typeof programaCanvasDelRamo==='function'){
+    Promise.resolve(programaCanvasDelRamo(r)).then(pdf=>{
+      if(pdf&&caja.dataset.clave===clave&&subir.isConnected)subir.textContent='Traer de Canvas';
+    },()=>{});
+  }
+  subir.addEventListener('click',()=>{
+    if(typeof track==='function')track('programa_inicio',{accion:'subir'});
+    // Al volver a Inicio se pregunta de nuevo: si lo subió, ya no se pide.
+    estadosProgramaInicio.delete(clave);
+    openRamo(r.id);abrirProgramaPdf(r.id);
+  });
+  caja.querySelector('[data-programa-inicio-no]').addEventListener('click',()=>{
+    if(typeof track==='function')track('programa_inicio',{accion:'ahora_no'});
+    descartarProgramaInicio(r);
+    delete caja.dataset.clave;
+    void renderProgramaInicio();
+  });
 }

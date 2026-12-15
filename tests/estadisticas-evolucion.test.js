@@ -34,6 +34,8 @@ assert.equal(run('rangoEvolucionStats'),'semestre','el valor anterior Carrera vu
 run("rangoEvolucionStats='otro-valor'");run('tarjetaEvolucionStatsHTML(5)');assert.equal(run('rangoEvolucionStats'),'semestre');
 // Segmentos rectos, no curvas; una sola nota es visible y explorable.
 const h=run("rangoEvolucionStats='semestre';contenidoEvolucionStatsHTML()");assert(h.includes(' d="M'));assert(!/class="evolucion-linea" d="[^"]* C/.test(h));assert(h.includes('Ver línea de tiempo'));assert(h.includes('<ol'));assert(h.includes('role="slider"'));
+// La línea punteada es la media del rango (Lucas, 15-12-2026), no el 4,0.
+assert(h.includes('Media 5,00')&&!h.includes('4,0 · referencia'),'la clave nombra la media del rango');
 calcular([ramo('<Inventado>',10,[cat('Prueba',100,[nota('<P1>',5)])])]);const unico=run('contenidoEvolucionStatsHTML()');assert(unico.includes('left:50.000%'));assert(unico.includes('&lt;P1&gt;'));assert(!unico.includes('<Inventado>'));assert(unico.includes('aria-valuemax="0"'));
 assert(!run('contenidoEvolucionStatsHTML()').includes('data-evolucion-rango="carrera"'),'sin archivos no ofrece Carrera');
 // La línea de tiempo parte por cinco hitos recientes y conserva todo el detalle.

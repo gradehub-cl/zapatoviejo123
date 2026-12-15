@@ -27,7 +27,7 @@ function camposNotaFinalRamo(r){
     <p class="exigencia-ayuda" id="m-ramo-redondeo-ayuda">Se aplica a la décima de la nota final del ramo.</p>
     <label class="modal-label" for="m-ramo-nota-oficial">Nota final oficial (opcional)</label>
     <div class="modal-input"><input type="text" id="m-ramo-nota-oficial" inputmode="decimal" maxlength="6" value="${oficial===null?'':fmtNotaRamo(r,oficial)}" placeholder="${esc(ejemploNotaEntrada(S.tenant))}" autocomplete="off" aria-describedby="m-ramo-nota-oficial-ayuda m-ramo-nota-oficial-error"/></div>
-    <p class="exigencia-ayuda" id="m-ramo-nota-oficial-ayuda">Anota la nota publicada. Deja el campo vacío para usar la calculada.</p>
+    <p class="exigencia-ayuda" id="m-ramo-nota-oficial-ayuda">Anota la nota que publicó tu universidad.</p>
     <p class="exigencia-ayuda error" id="m-ramo-nota-oficial-error" role="alert" hidden></p>`;
 }
 function openEditRamoModal(){

@@ -17,7 +17,6 @@ function openEditHistRamoModal(histId,ramoId){
   const r=(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
   if(r.cierre||notaPortalValida(r.notaOficial)){abrirNotaOficialHistorial(histId,ramoId);return;}
   const actual=histRamoAvg(r,h.ramos);
-  const calculado=ramoAvg({...r,avgOverride:undefined},undefined,h.ramos);
   const esOverride=typeof r.avgOverride==='number';
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">${esc(r.nombre)}</div>
@@ -26,7 +25,6 @@ function openEditHistRamoModal(histId,ramoId){
     </p>
     <label class="modal-label">Promedio final (1,0 – 7,0)</label>
     <div class="modal-input"><input type="text" inputmode="decimal" id="m-hist-avg" value="${actual!==null?nf(actual):''}" placeholder="Ej: 5,4" maxlength="4"/></div>
-    ${calculado!==null?`<p style="font-size:0.75rem;color:var(--fg3);margin:-6px 0 14px;">Calculado desde sus evaluaciones: <b>${fmtPromedio(calculado)}</b></p>`:''}
     ${selectorExclusionPromedio(r,'m-hist-promedio')}
     <button type="button" class="btn-cancel" onclick="abrirNotaOficialHistorial('${esc(histId)}','${esc(ramoId)}')">Usar nota del portal</button>
     <div id="m-hist-err" style="display:none;font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></div>
@@ -61,5 +59,5 @@ function resetHistRamoAvg(histId,ramoId){
   delete r.avgOverride;
   recomputeHistGpa(h);
   save();closeModal();renderStats();
-  showToast('Se restauró el promedio calculado');
+  showToast('Se restauró el promedio');
 }
