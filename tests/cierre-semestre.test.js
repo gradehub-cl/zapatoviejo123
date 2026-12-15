@@ -63,6 +63,14 @@ ctx.save=()=>guardados++;ctx.closeModal=()=>{};ctx.openModal=()=>{};ctx.renderHo
  estado([completo]);run('confirmArchiveSemester()');{const sug=run('notaFinalSugeridaCierre(S.ramos[0],S.ramos)');
   ids['cierre-oficial-0']=Object.assign(el(),{value:'5,6',dataset:{sugerida:sug}});run('guardarArchivoRevisado()');
   assert.equal(run('S.historial[0].ramos[0].notaOficial'),5.6,'si la cambia, cuenta como la del portal');}
+ // El promedio en vivo de la hoja es el mismo que queda archivado (rediseño 2026-12-15).
+ estado([completo,parcial]);run('confirmArchiveSemester()');
+ ids['cierre-oficial-0']=Object.assign(el(),{value:'5,0',dataset:{sugerida:'5,0'}});ids['cierre-oficial-1']=Object.assign(el(),{value:'',dataset:{sugerida:''}});run('actualizarResumenCierre()');
+ assert.equal(ids['cierre-promedio'].textContent,'5,0','pendiente fuera del promedio de la hoja');assert.equal(ids['cierre-resumen-detalle'].textContent,'1 ramo · 1 por completar');
+ ids['cierre-oficial-0']=Object.assign(el(),{value:'4,5',dataset:{sugerida:'5,0'}});ids['cierre-oficial-1']=Object.assign(el(),{value:'6',dataset:{sugerida:''}});
+ run('actualizarResumenCierre()');const vista=ids['cierre-promedio'].textContent;assert.equal(ids['cierre-resumen-detalle'].textContent,'2 ramos');
+ run('guardarArchivoRevisado()');assert.equal(vista,run('fmtPromedioGeneral(gpaHistorial(S.historial[0]))'),'la hoja muestra lo que se archiva');
+ assert.equal(JSON.stringify(run('estadoFilaCierre({},3.4,"")')).includes('Reprobado'),true);assert.equal(run('estadoFilaCierre({},"","").nivel'),'neutral');
  const fuente=fs.readFileSync('src/render-main/wrapped-datos.js','utf8');assert(fuente.includes("WRAPPED_DESDE='2026-12-10'"));
  console.log('PASS cierre: pendientes, portal, acumulado, Wrapped, legado, validación y sync real');
 })().catch(e=>{console.error(e);process.exit(1)});
