@@ -23,13 +23,16 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   _horarioUCReconocido=null;_horarioClasesUC=[];
   // En la app también sirven el PDF del portal y un calendario (.ics).
   const archivos=typeof enAppNativa==='function'&&enAppNativa();
+  // En la app UC, Mi UC va primero: sin pantallazos (portal-uc.js).
+  const miUC=typeof portalUCDisponible==='function'&&portalUCDisponible();
   const donde=fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde);
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">${archivos?'Sube tu horario':'Subir foto de tu horario'}</div>
     <p class="modal-desc">${archivos
       ?`Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos en tu teléfono: <b>nada sale de tu dispositivo</b>, y revisas todo antes de agregarlo.`
       :`Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${donde}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.`}</p>
-    <label class="btn-confirm horario-foto-btn" for="m-horario-foto">${archivos?'Elegir foto, PDF o calendario':'Elegir foto del horario'}</label>
+    ${miUC?botonPortalUC('traerHorarioDePortalUC()','Traer mi carga académica desde Mi UC'):''}
+    <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">${archivos?'Elegir foto, PDF o calendario':'Elegir foto del horario'}</label>
     <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${archivos?ACEPTA_ARCHIVO_HORARIO:'image/*'}" onchange="${archivos?'leerArchivoHorario(this)':'leerFotoHorario(this)'}" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'

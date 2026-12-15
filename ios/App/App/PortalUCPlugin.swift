@@ -1,0 +1,222 @@
+import Capacitor
+import UIKit
+import WebKit
+
+// Mi UC dentro de la app (15-12-2026). Ver PortalUCPolitica.swift.
+//
+// Abre la página oficial de la UC en un navegador aparte, con datos que no se
+// guardan en disco: al cerrar, la sesión UC desaparece. No hay canal de la
+// página hacia la app (ningún message handler): la app solo lee cuando la
+// persona toca «Traer a GradeHub», o recibe el PDF que ella misma descarga.
+@objc(GradeHubPortalUCPlugin)
+public class GradeHubPortalUCPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "GradeHubPortalUCPlugin"
+    public let jsName = "GradeHubPortalUC"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "abrir", returnType: CAPPluginReturnPromise),
+    ]
+
+    private weak var abierto: PortalUCViewController?
+
+    @objc func abrir(_ call: CAPPluginCall) {
+        guard let destino = PortalUCPolitica.destino(call.getString("destino") ?? "") else {
+            call.reject("Destino inválido"); return
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, let vc = self.bridge?.viewController else { call.reject("Sin pantalla"); return }
+            if self.abierto != nil { call.reject("Ya está abierto"); return }
+            let portal = PortalUCViewController(destino: destino) { resultado in
+                call.resolve(resultado)
+            }
+            self.abierto = portal
+            let nav = UINavigationController(rootViewController: portal)
+            nav.modalPresentationStyle = .pageSheet
+            // Solo se cierra con «Cerrar» o al traer algo: así la promesa
+            // siempre termina.
+            nav.isModalInPresentation = true
+            vc.present(nav, animated: true)
+        }
+    }
+}
+
+final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDownloadDelegate {
+    private let destino: URL
+    private var alTerminar: (([String: Any]) -> Void)?
+    private let almacen = WKWebsiteDataStore.nonPersistent()
+    private var webView: WKWebView!
+    private let traer = UIButton(type: .system)
+    private let aviso = UILabel()
+    private let lugar = UILabel()
+    private var archivoDescarga: URL?
+
+    init(destino: URL, alTerminar: @escaping ([String: Any]) -> Void) {
+        self.destino = destino
+        self.alTerminar = alTerminar
+        super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { fatalError("no se usa") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        // Bajo el pie (área segura inferior) se ve el mismo fondo del pie.
+        view.backgroundColor = .secondarySystemBackground
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = almacen
+        config.allowsInlineMediaPlayback = false
+        webView = WKWebView(frame: .zero, configuration: config)
+        webView.navigationDelegate = self
+        webView.allowsLinkPreview = false
+        webView.translatesAutoresizingMaskIntoConstraints = false
+
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Cerrar", style: .plain, target: self, action: #selector(cerrar))
+        // La dirección siempre a la vista: la persona ve que está en la UC.
+        lugar.font = UIFont.preferredFont(forTextStyle: .subheadline)
+        lugar.adjustsFontForContentSizeCategory = true
+        lugar.textAlignment = .center
+        lugar.accessibilityTraits = .header
+        navigationItem.titleView = lugar
+
+        aviso.font = UIFont.preferredFont(forTextStyle: .footnote)
+        aviso.adjustsFontForContentSizeCategory = true
+        aviso.textColor = .secondaryLabel
+        aviso.numberOfLines = 0
+        aviso.textAlignment = .center
+        aviso.text = "Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión."
+
+        var estilo = UIButton.Configuration.filled()
+        estilo.title = "Traer esta página a GradeHub"
+        estilo.cornerStyle = .large
+        estilo.buttonSize = .large
+        traer.configuration = estilo
+        traer.isEnabled = false
+        traer.addTarget(self, action: #selector(traerPagina), for: .touchUpInside)
+
+        let pie = UIStackView(arrangedSubviews: [aviso, traer])
+        pie.axis = .vertical
+        pie.spacing = 8
+        pie.isLayoutMarginsRelativeArrangement = true
+        pie.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+        pie.translatesAutoresizingMaskIntoConstraints = false
+        pie.backgroundColor = .secondarySystemBackground
+
+        view.addSubview(webView)
+        view.addSubview(pie)
+        NSLayoutConstraint.activate([
+            webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webView.bottomAnchor.constraint(equalTo: pie.topAnchor),
+            pie.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            pie.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            pie.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            traer.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+        ])
+        actualizarLugar()
+        webView.load(URLRequest(url: destino))
+    }
+
+    private func actualizarLugar() {
+        let host = webView?.url?.host ?? destino.host ?? ""
+        lugar.text = "🔒 " + host
+        lugar.accessibilityLabel = "Página de la UC: " + host
+        traer.isEnabled = !webView.isLoading && PortalUCPolitica.lecturaPermitida(webView.url)
+    }
+
+    // ─── Navegación: solo páginas de la UC ──────────────────────────────────
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let principal = action.targetFrame?.isMainFrame ?? true
+        let ok = principal ? PortalUCPolitica.navegacionPermitida(action.request.url)
+                           : PortalUCPolitica.subMarcoPermitido(action.request.url)
+        if !ok {
+            if principal { aviso.text = "Esa página no es de la UC, así que no se abre acá." }
+            decisionHandler(.cancel); return
+        }
+        // Un enlace que abriría otra ventana se abre en esta misma.
+        if action.targetFrame == nil { webView.load(action.request); decisionHandler(.cancel); return }
+        decisionHandler(action.shouldPerformDownload ? .download : .allow)
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor respuesta: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        // El PDF de la ficha se descarga y vuelve a la app, si viene de la UC.
+        let pdf = respuesta.response.mimeType?.lowercased() == "application/pdf"
+        if pdf && respuesta.isForMainFrame && PortalUCPolitica.lecturaPermitida(respuesta.response.url) {
+            decisionHandler(.download); return
+        }
+        decisionHandler(respuesta.canShowMIMEType ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { actualizarLugar() }
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { actualizarLugar() }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { actualizarLugar() }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { actualizarLugar() }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        actualizarLugar()
+        if (error as NSError).code != NSURLErrorCancelled { aviso.text = "No pudimos abrir la página de la UC. Revisa tu conexión." }
+    }
+
+    // ─── PDF descargado ─────────────────────────────────────────────────────
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
+                  suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let esperado = response.expectedContentLength
+        guard PortalUCPolitica.lecturaPermitida(response.url),
+              esperado <= Int64(PortalUCPolitica.pdfBytesMax) else {
+            aviso.text = "Ese archivo no se puede traer."; completionHandler(nil); return
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
+        archivoDescarga = url
+        completionHandler(url)
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let url = archivoDescarga else { return }
+        defer { try? FileManager.default.removeItem(at: url); archivoDescarga = nil }
+        guard let datos = try? Data(contentsOf: url), PortalUCPolitica.esPdf(datos) else {
+            aviso.text = "Eso no era un PDF que podamos leer."; return
+        }
+        terminar(["tipo": "pdf", "base64": datos.base64EncodedString(), "lugar": PortalUCPolitica.rutaVisible(webView.url)])
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        if let url = archivoDescarga { try? FileManager.default.removeItem(at: url) }
+        archivoDescarga = nil
+        aviso.text = "No pudimos descargar ese archivo."
+    }
+
+    // ─── Leer la página que la persona tiene abierta ────────────────────────
+    @objc private func traerPagina() {
+        let url = webView.url
+        guard PortalUCPolitica.lecturaPermitida(url) else { actualizarLugar(); return }
+        traer.isEnabled = false
+        webView.evaluateJavaScript(PortalUCPolitica.scriptLectura, in: nil, in: .defaultClient) { [weak self] resultado in
+            guard let self = self else { return }
+            // Si la página cambió mientras se leía, no se usa.
+            guard self.webView.url == url, case .success(let valor) = resultado,
+                  let dic = valor as? [String: Any], let texto = dic["texto"] as? String,
+                  !texto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                self.aviso.text = "No encontramos texto en esta página. Abre la sección con tus ramos e inténtalo de nuevo."
+                self.actualizarLugar(); return
+            }
+            let (recortado, cortado) = PortalUCPolitica.recortarTexto(texto)
+            self.terminar(["tipo": "texto", "texto": recortado, "recortado": cortado,
+                           "titulo": PortalUCPolitica.tituloValido(dic["titulo"] as? String ?? ""),
+                           "lugar": PortalUCPolitica.rutaVisible(url)])
+        }
+    }
+
+    @objc private func cerrar() { terminar(["cancelado": true]) }
+
+    private func terminar(_ resultado: [String: Any]) {
+        guard let fin = alTerminar else { return }
+        alTerminar = nil
+        webView.stopLoading()
+        webView.navigationDelegate = nil
+        // La sesión UC no sobrevive: se borra todo lo que guardó la página.
+        almacen.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
+        dismiss(animated: true) { fin(resultado) }
+    }
+}
