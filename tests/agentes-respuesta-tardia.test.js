@@ -2,9 +2,9 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const app=fs.readFileSync(__dirname+'/../app.js','utf8');
 function arnes(){
-  const ids={},el=id=>ids[id]||(ids[id]={disabled:false,textContent:'',value:'',innerHTML:''});
+  const ids={},el=id=>ids[id]||(ids[id]={disabled:false,textContent:'',value:'',innerHTML:'',dataset:{}});
   const calls=[],toasts=[],pendientes=[];
-  const ctx={document:{getElementById:el},currentUser:{id:'a'},console:{warn(){}},showToast:m=>toasts.push(m),esc:String,
+  const ctx={document:{getElementById:el,querySelectorAll:()=>[]},currentUser:{id:'a'},console:{warn(){}},showToast:m=>toasts.push(m),esc:String,argsAccion:(...a)=>JSON.stringify(a),
     supabaseClient:{rpc:(nombre)=>{calls.push(nombre);return new Promise((resolve,reject)=>pendientes.push({resolve,reject}));},auth:{refreshSession:async()=>{}}}};
   vm.createContext(ctx);
   vm.runInContext(app.slice(app.indexOf('let agentesConectados='),app.indexOf('// Las propuestas no viven en S:')),ctx);
