@@ -88,6 +88,9 @@ public final class GradeHubPortalUC extends Plugin {
         final boolean[] terminado = {false};
         final boolean[] leyendo = {false};
         final int[] consultas = {0};
+        // Sube con cada página nueva: una lectura de la página anterior se descarta
+        // (como lecturaFicha en iOS). «Consultar» puede recargar la página entera.
+        final int[] generacion = {0};
         final Handler reloj = new Handler(Looper.getMainLooper());
         final Profile perfil = ProfileStore.getInstance().getOrCreateProfile(PERFIL);
         limpiar(perfil);
@@ -173,13 +176,14 @@ public final class GradeHubPortalUC extends Plugin {
         // Corre un cuerpo async en la página y entrega su resultado (o null).
         java.util.function.BiConsumer<String, java.util.function.Consumer<JSONObject>> correr = (script, alTerminar) -> {
             String var = variable();
+            final int gen = generacion[0];
             long inicio = System.currentTimeMillis();
             web.evaluateJavascript(script.replace("__VAR__", var), null);
             Runnable consultar = new Runnable() {
                 @Override public void run() {
-                    if (terminado[0]) return;
+                    if (terminado[0] || gen != generacion[0]) return;
                     web.evaluateJavascript("(function(){var v=window." + var + ";if(v!==null&&v!==undefined)delete window." + var + ";return v===undefined?null:v;})()", valor -> {
-                        if (terminado[0]) return;
+                        if (terminado[0] || gen != generacion[0]) return;
                         if (valor == null || "null".equals(valor)) {
                             if (System.currentTimeMillis() - inicio > ESPERA_MAX_MS) alTerminar.accept(null);
                             else reloj.postDelayed(this, 300);
@@ -257,6 +261,8 @@ public final class GradeHubPortalUC extends Plugin {
                 return !ok;
             }
             @Override public void onPageStarted(WebView view, String actual, android.graphics.Bitmap icono) {
+                generacion[0]++;
+                leyendo[0] = false;
                 cargando.setVisibility(View.VISIBLE);
                 traer.setEnabled(false);
                 direccion.setText("🔒 " + PortalUCPolitica.rutaVisible(actual).split("/", 2)[0]);
