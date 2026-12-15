@@ -2666,8 +2666,11 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-nrc{color:var(--fg3);white-space:nowrap;}
 .px-otras{font-size:0.75rem;color:var(--fg3);}
 .px-avisos{margin:8px 0 0;padding-left:18px;font-size:0.75rem;line-height:1.45;color:var(--fg2);}
-.px-acciones{display:flex;gap:8px;margin-top:12px;}
+.px-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
 .px-acciones>button{min-height:44px;margin:0;}
+/* «Usar este horario» (o el aviso de que ya es tu plan) ocupa su fila arriba. */
+.px-acciones>.px-usar,.px-acciones>.px-usado{flex-basis:100%;}
+.px-usado{margin:0;padding:12px 0;font-size:0.875rem;font-weight:600;color:var(--fg2);text-align:center;}
 /* Armador: una opción a la vez. Celular: flechas «Opción N de M» y deslizar.
    Pantalla ancha (teléfono horizontal, tablet): lista de opciones al lado. */
 .px-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 0;}

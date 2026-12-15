@@ -161,6 +161,33 @@ console.log('\nPantalla con Supabase de mentira');
   chk('con hoja de compartir manda el texto',ctx.__compartido&&/^Mi horario /.test(ctx.__compartido.text));
   delete ctx.navigator.share;
 
+  // Plan guardado: solo app (en la web el botón no aparece).
+  chk('en la web no ofrece «Usar este horario»',!/Usar este horario/.test(elementos['px-horarios'].innerHTML));
+  ctx.window.Capacitor={isNativePlatform:()=>true};
+  let guardados=0;const saveReal=ctx.save;ctx.save=()=>{guardados++;};
+  run('proximoPintarHorarios()');
+  chk('en la app ofrece «Usar este horario» como acción principal',/btn-confirm px-usar[^>]*>Usar este horario/.test(elementos['px-horarios'].innerHTML)&&/btn-cancel px-compartir/.test(elementos['px-horarios'].innerHTML));
+  const ramosAntes=JSON.stringify(run('S.ramos'));
+  run(`proximoUsarHorario(${run('_proximo.opcion')})`);
+  const plan=plano(run('S.planSemestre'));
+  chk('guarda el plan del período siguiente con sigla, nombre, sección y NRC',plan.periodo===periodo&&plan.tenant==='uc'&&plan.ramos.length===2&&
+    plan.ramos.every(r=>/^TST200[12]$/.test(r.sigla)&&/^Ramo /.test(r.nombre)&&Number.isInteger(r.seccion)&&/^\d+$/.test(r.nrc)));
+  chk('guarda una vez y no toca los ramos de este semestre',guardados===1&&JSON.stringify(run('S.ramos'))===ramosAntes&&toasts.includes('Guardamos tu plan para '+periodo));
+  chk('la opción guardada lo dice en vez del botón',/Es tu plan para/.test(elementos['px-horarios'].innerHTML)&&!/Usar este horario/.test(elementos['px-horarios'].innerHTML));
+  chk('el plan guardado se reconoce',run(`!!planSemestreGuardado('${periodo}')`)&&!run("planSemestreGuardado('1999-1')"));
+  // Al volver a abrir (otra visita), el armador parte del plan guardado.
+  run("_proximo=proximoEstadoInicial('otra-visita')");
+  run('abrirProximoSemestre()');
+  chk('al volver, el armador trae los ramos del plan',plano(run('_proximo.ramos.map(r=>r.sigla)')).sort().join()==='TST2001,TST2002');
+  chk('un plan mal formado o de otra universidad se ignora',
+    !run("planSemestreGuardado(null,{tenant:'uc',planSemestre:{periodo:'2027-1',tenant:'uc',ramos:[{sigla:'x',nombre:'',seccion:1}]}})")&&
+    !run("planSemestreGuardado(null,{tenant:'fen',planSemestre:S.planSemestre})")&&
+    !run("planSemestreGuardado(null,{tenant:'uc',planSemestre:{...S.planSemestre,ramos:[{...S.planSemestre.ramos[0],seccion:0}]}})"));
+  ctx.save=saveReal;delete ctx.window.Capacitor;
+  run('delete S.planSemestre;_proximo=proximoEstadoInicial(proximoDueno())');
+  run("proximoAgregar('TST2001','Ramo Uno');proximoAgregar('TST2002','Ramo Dos');proximoVerHorarios()");
+  await pausa();await pausa();await pausa();
+
   // Oferta todavía sin publicar.
   oferta={};
   run("_proximo.secciones.clear();_proximo.ramos=[{sigla:'TST2001',nombre:''}]");
@@ -226,10 +253,11 @@ console.log('\nPantalla con Supabase de mentira');
   delete ctx.window.Capacitor;
 }
 
-console.log('\nNo toca lo guardado');
+console.log('\nNo toca lo guardado (salvo el plan)');
 {
   const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
   chk('no escribe en localStorage ni sincroniza',!/localStorage|syncToCloud|saveState|persist\(/.test(fuente));
+  chk('solo escribe S.planSemestre, nunca los ramos ni el historial',!/S\.(ramos|historial)\s*(=[^=]|\.push|\.splice)/.test(fuente)&&(fuente.match(/\bsave\(\)/g)||[]).length===1);
   chk('no inserta ni actualiza en Supabase',!/\.from\([^)]*\)[\s\S]{0,40}\.(insert|update|upsert|delete)\(/.test(fuente)&&(fuente.match(/\.from\(/g)||[]).length===1);
 }
 

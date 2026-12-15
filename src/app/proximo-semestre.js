@@ -5,11 +5,13 @@
 // prerrequisitos según su historial y, si BuscaCursos ya publicó la oferta, le
 // proponemos horarios sin topes.
 //
-// Solo LEE: la oferta (catalogo_uc_secciones_publicas) y los requisitos
-// (catalogo_uc_requisitos) son públicos. No escribe en `gradehub_v1`, en
+// La oferta (catalogo_uc_secciones_publicas) y los requisitos
+// (catalogo_uc_requisitos) son públicos: solo se leen. Nunca escribe en
 // Supabase ni en los ramos de este semestre. Lo elegido vive en memoria y se
-// olvida al cambiar de cuenta. El aviso nunca bloquea: la UC decide al
-// inscribir y hay convalidaciones que no vemos.
+// olvida al cambiar de cuenta, salvo que la persona toque «Usar este horario»:
+// eso guarda la opción en `S.planSemestre` (ver «Plan guardado» abajo). El
+// aviso nunca bloquea: la UC decide al inscribir y hay convalidaciones que no
+// vemos.
 //
 // Solo UC porque la oferta y los requisitos salen de BuscaCursos y del
 // catálogo UC; no hay fuente equivalente para otras universidades.
@@ -156,7 +158,12 @@ function proximoDueno(){return (typeof currentUser!=='undefined'&&currentUser?.i
 function abrirProximoSemestre(volviendo=false){
   if(!proximoSemestreDisponible())return;
   const dueno=proximoDueno();
-  if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
+  if(_proximo.dueno!==dueno){
+    _proximo=proximoEstadoInicial(dueno);
+    // Un plan guardado vuelve a aparecer: no se arma dos veces.
+    const plan=planSemestreGuardado(proximoPeriodo());
+    if(plan)_proximo.ramos=plan.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre}));
+  }
   _proximo.paso='ramos';
   if(!volviendo&&typeof track==='function')track('proximo_semestre_abierto');
   const periodo=proximoPeriodo();
@@ -382,8 +389,11 @@ function proximoHorariosHTML({periodo,siglas,filas,resultado},estadoRed,opcion=0
       <ul class="px-secciones">${c.ramos.map(r=>`<li><span class="px-sigla">${esc(r.sigla)}</span> ${esc(proximoSeccionTexto(r.secciones[0]))} <span class="px-nrc px-num">NRC ${esc(r.secciones[0].nrc)}</span>${r.secciones.length>1?`<br><span class="px-otras">Mismo horario: ${r.secciones.slice(1).map(s=>'secc. '+esc(s.seccion)).join(', ')}</span>`:''}</li>`).join('')}</ul>
       ${avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
       <div class="px-acciones">
+        ${planSemestreDisponible()?(planEsCombinacion(planSemestreGuardado(periodo),c)
+          ?'<p class="px-usado" role="status">Es tu plan para '+esc(periodo)+'</p>'
+          :`<button type="button" class="btn-confirm px-usar" data-accion="proximoUsarHorario" data-args="${argsAccion(i)}">Usar este horario</button>`):''}
         <button type="button" class="btn-cancel px-copiar" data-accion="proximoCopiarNRC" data-args="${argsAccion(i)}">Copiar NRC</button>
-        <button type="button" class="btn-confirm px-compartir" data-accion="proximoCompartirHorario" data-args="${argsAccion(i)}">Compartir horario</button>
+        <button type="button" class="${planSemestreDisponible()?'btn-cancel':'btn-confirm'} px-compartir" data-accion="proximoCompartirHorario" data-args="${argsAccion(i)}">Compartir horario</button>
       </div>
     </section>`;
   return `<div class="px-resultados-horario${total>1?' px-varias':''}">${total>1?selector:''}<div class="px-detalle">${nav}${activa}</div></div>`
@@ -424,6 +434,49 @@ async function proximoCopiarNRC(i){
   const texto=c.ramos.map(r=>`${r.sigla} NRC ${r.secciones[0].nrc}`).join('\n');
   try{await navigator.clipboard.writeText(texto);showToast('NRC copiados');}
   catch(e){showToast('No se pudo copiar');}
+}
+// ── Plan guardado ───────────────────────────────────────────────────────────
+// «Usar este horario» guarda la opción en S.planSemestre: campo nuevo y
+// opcional de `gradehub_v1` que viaja con el sync como cualquier otro. No toca
+// los ramos de este semestre; se cargan cuando empieza el semestre del plan.
+// Uno mal formado, de otra universidad o de otro período se ignora.
+// Solo app: hasta el lanzamiento, lo nuevo va a la app. Para la web basta
+// quitar enAppNativa() de aquí.
+function planSemestreDisponible(){
+  return typeof enAppNativa==='function'&&enAppNativa()&&proximoSemestreDisponible();
+}
+function planSemestreValido(p){
+  return !!p&&typeof p==='object'&&/^\d{4}-[12]$/.test(String(p.periodo))&&typeof p.tenant==='string'&&
+    Array.isArray(p.ramos)&&p.ramos.length>0&&p.ramos.length<=PROXIMO_MAX_RAMOS&&
+    p.ramos.every(r=>r&&PROXIMO_SIGLA_RE.test(r.sigla)&&typeof r.nombre==='string'&&seccionValida(r.seccion)!==null);
+}
+function planSemestreGuardado(periodo,estado){
+  const e=estado||S,p=e&&e.planSemestre;
+  return planSemestreValido(p)&&p.tenant===e.tenant&&(!periodo||p.periodo===periodo)?p:null;
+}
+function planDesdeCombinacion(c,periodo,tenant,elegidos=[]){
+  const nombres=new Map(elegidos.filter(r=>r.nombre).map(r=>[r.sigla,r.nombre]));
+  return {periodo,tenant,ramos:(c&&c.ramos||[]).map(r=>{
+    const s=r.secciones[0];
+    return {sigla:r.sigla,nombre:nombres.get(r.sigla)||proximoNombreLimpio(r.nombre)||r.sigla,
+      seccion:Number(s.seccion),nrc:String(s.nrc??'')};
+  })};
+}
+function planEsCombinacion(plan,c){
+  if(!plan||!c)return false;
+  const clave=rs=>rs.map(r=>r.sigla+'-'+Number(r.seccion)).sort().join(',');
+  return clave(plan.ramos)===clave(c.ramos.map(r=>({sigla:r.sigla,seccion:r.secciones[0].seccion})));
+}
+function proximoUsarHorario(i){
+  if(!planSemestreDisponible())return;
+  const {periodo,resultado}=proximoResultadoActual(),c=resultado.combinaciones[i];
+  const plan=c&&planDesdeCombinacion(c,periodo,S.tenant,_proximo.ramos);
+  if(!planSemestreValido(plan)){showToast('No pudimos guardar este horario',true);return;}
+  S.planSemestre={...plan,guardado:new Date().toISOString()};
+  save();
+  if(typeof track==='function')track('plan_semestre_guardado',{ramos:plan.ramos.length});
+  showToast(`Guardamos tu plan para ${periodo}`);
+  proximoPintarHorarios();
 }
 // ── Compartir el horario ────────────────────────────────────────────────────
 // Texto con los ramos por día y los NRC, y una imagen de la grilla si el
