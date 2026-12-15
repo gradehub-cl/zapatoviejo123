@@ -156,6 +156,22 @@ run(`_horarioUCReconocido.forEach((r,i)=>nombreRevisionHorario(i,'   '));ctx_che
 run('aplicarHorarioBuscacursos()');
 chk('un nombre borrado no crea un ramo',run('S.ramos.length')===0);
 
+console.log('\n=== Universidad del directorio (sin catálogo): la misma foto funciona ===');
+// Desde el 2026-12-15 toda universidad tiene foto. La UACh no tiene catálogo
+// en la app: todo lo leído entra como ramo escrito a mano, con su horario.
+run(`S.tenant='uach';S.carrera=null;S.ramos=[];`);
+chk('la UACh tiene el lector de cualquier horario',run("fuenteHorarioFoto().generico===true&&fuenteHorarioFoto().donde==='tu portal de alumnos'"));
+run('abrirImportarHorarioBuscacursos()');
+chk('la hoja se abre y dice «tu portal de alumnos»',/tu portal de alumnos/.test(get('modal-content').innerHTML));
+ctx.__l=lectura('udd');
+chk('lee la foto sin catálogo',await run('reconocerHorarioGenerico(__l)')===true);
+const delDirectorio=JSON.parse(run('JSON.stringify(_horarioUCReconocido)'));
+chk('propone los ramos escritos a mano y marcados',delDirectorio.length>=2&&delDirectorio.every(x=>x.aMano&&x.marcado&&!x.sigla));
+run(`ctx_checks=_horarioUCReconocido.map((r,i)=>({checked:true,dataset:{i:String(i)},cls:'.horario-ramo-check'}));`);
+chk('aplica',run('aplicarHorarioBuscacursos()')===true);
+chk('entran con su horario y sin pauta inventada',run('S.ramos.length')===delDirectorio.length&&run("S.ramos.every(r=>r.horario.length>0&&!(r.categorias||[]).length&&r.origen&&r.origen.tenant==='uach')"));
+run(`S.tenant='udd';`);
+
 console.log('\n=== Sin nada legible: salida a mano en el mismo paso ===');
 run('abrirImportarHorarioBuscacursos()');get('m-horario-a-mano').hidden=true;
 chk('una foto sin ramos no avanza…',await run('reconocerHorarioGenerico([{texto:"",palabras:[]}])')===false);

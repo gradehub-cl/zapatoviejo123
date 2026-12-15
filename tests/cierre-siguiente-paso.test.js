@@ -134,6 +134,28 @@ chk('muestra «Cargar mis ramos de 2027-1» como acción principal',btn.style.di
 run('S.horariosGuardados=[];pintarHorarioGuardadoInicio()');
 chk('sin horario guardado se esconde',btn.style.display==='none'&&conClase===false);
 
+console.log('Todas las universidades: subir el horario');
+const claves=o=>JSON.stringify(run(`opcionesSiguientePaso(${JSON.stringify(o)})`).map(x=>x[0]));
+chk('sin armador: la foto va primero, antes de la malla',claves({conProximo:false,conMalla:true,conFoto:true})==='["foto","malla","agregar"]');
+chk('UC: horario guardado y armador antes que la foto',JSON.stringify(run('opcionesSiguientePaso({conProximo:true,conMalla:true,conFoto:true,horario:{periodo:"2027-1",nombre:"H",ramos:[{}]}})').map(x=>x[0]))==='["horario","proximo","foto","malla"]');
+const fotoAbierta=[];ctx.abrirImportarHorarioBuscacursos=()=>fotoAbierta.push(run('S.tenant'));
+for(const t of ['fen','uai','uandes','udd','udp','unab','uach','usach','duoc','inacap']){
+  estado({tenant:t,ramos:[],historial:archivado});run('ofrecerSiguientePasoCierre([],"2026-2")');
+  const hojaT=ids['modal-content'].innerHTML;
+  if(!(hojaT.includes('Subir tu horario')&&(hojaT.match(/sp-principal/g)||[]).length===1)){chk(`${t}: la hoja ofrece subir el horario`,false);}
+  run('elegirSiguientePaso("foto",{siguiente:null,subir:false,copias:[],label:"2026-2"})');
+}
+chk('FEN, UAI, UAndes, UDD, UDP, UNAB, UACh, USACH, Duoc e INACAP: la hoja ofrece subir el horario y lo abre',fotoAbierta.join()==='fen,uai,uandes,udd,udp,unab,uach,usach,duoc,inacap');
+estado({tenant:'uach',ramos:[],historial:archivado});
+const fotoBtn=Object.assign(el(),{style:{display:'none'}});ids['gpa-foto-btn']=fotoBtn;
+run('pintarHorarioGuardadoInicio()');
+chk('Inicio vacío en la app: «Subir mi horario» para la UACh',fotoBtn.style.display==='inline-flex');
+run('enAppNativa=()=>false;pintarHorarioGuardadoInicio()');
+chk('en la web no aparece en Inicio',fotoBtn.style.display==='none');
+run('enAppNativa=()=>true');
+conGuardados([guardado('a',['TST2001'])]);run('pintarHorarioGuardadoInicio()');
+chk('con un horario guardado para cargar, no compite con él',fotoBtn.style.display==='none');
+
 terminado=true;
 console.log(`\n${ok} OK, 0 FAIL`);
 })().catch(e=>{console.error(e);process.exit(1);});
