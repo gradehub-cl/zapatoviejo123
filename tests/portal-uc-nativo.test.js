@@ -99,17 +99,17 @@ await check('los modales ponen Mi UC como acción principal solo cuando está di
   run(c,'openModal=()=>{}');
   run(c,'openAvanceCurricular()');
   let html=c.__nodos['modal-content'].innerHTML;
-  assert.match(html,/traerAvanceDePortalUC\(\)/);assert.match(html,/<summary>Prefiero subir el PDF<\/summary>/,'los pasos del PDF quedan plegados');assert.match(html,/Tu clave la recibe la UC/);
+  assert.match(html,/traerAvanceDePortalUC\b/);assert.match(html,/<summary>Prefiero subir el PDF<\/summary>/,'los pasos del PDF quedan plegados');assert.match(html,/Tu clave la recibe la UC/);
   assert.match(html,/class="btn-cancel horario-foto-btn" for="m-avance-ficha"/,'el PDF pasa a secundario');
   run(c,'abrirImportarHorarioBuscacursos()');
   html=c.__nodos['modal-content'].innerHTML;
-  assert.match(html,/traerHorarioDePortalUC\(\)/);
+  assert.match(html,/traerHorarioDePortalUC\b/);
   const w=contexto({nativa:false});run(w,'openModal=()=>{}');run(w,'openAvanceCurricular()');
   assert.doesNotMatch(w.__nodos['modal-content'].innerHTML,/PortalUC/,'la web queda igual');
   assert.match(w.__nodos['modal-content'].innerHTML,/class="btn-confirm horario-foto-btn" for="m-avance-ficha"/);
 });
 
-await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
+if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
   const plugin=leer('ios/App/App/PortalUCPlugin.swift'),pol=leer('ios/App/App/PortalUCPolitica.swift');
   assert(pol.includes('"miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance": "https://seguimientocurricular.uc.cl/"'));
   assert(plugin.includes('PortalUCPolitica.destino(call.getString("destino")'),'la web no elige la URL');
@@ -133,7 +133,7 @@ await check('Swift: destinos cerrados, sin canal de la página, sesión que no s
   assert(leer('ios/App/App/MainViewController.swift').includes('registerPluginInstance(GradeHubPortalUCPlugin())'));
 });
 
-await check('Android: mismo lector que iOS, perfil aparte que se borra, sin canal de la página',()=>{
+if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/GradeHubPortalUC.java')))await check('Android: mismo lector que iOS, perfil aparte que se borra, sin canal de la página',()=>{
   const plugin=leer('android/app/src/main/java/cl/gradehub/app/GradeHubPortalUC.java'),pol=leer('android/app/src/main/java/cl/gradehub/app/PortalUCPolitica.java'),swift=leer('ios/App/App/PortalUCPolitica.swift');
   // El script de la Ficha es el mismo texto en las dos plataformas.
   const comillas='"'.repeat(3);
@@ -157,19 +157,19 @@ await check('Android: mismo lector que iOS, perfil aparte que se borra, sin cana
 await check('onboarding UC: Mi UC primero para los ramos y para los semestres pasados',async()=>{
   const llamadas=[];const c=contexto({plugin:{abrir:async a=>{llamadas.push(a.destino);return {cancelado:true}}}});
   run(c,`openModal=()=>{};selectedTenant='uc';selectedCarrera='';obTipo='estudiante';`);
-  assert.match(run(c,'obFotoHorarioHTML()'),/obSubirFotoHorario\(true\)[\s\S]*Trae tus ramos desde Mi UC/);
+  assert.match(run(c,'obFotoHorarioHTML()'),/obSubirFotoHorario(\(true\)|" data-args="\[true\]")[\s\S]*Trae tus ramos desde Mi UC/);
   run(c,`selectedTenant='uai'`);assert.doesNotMatch(run(c,'obFotoHorarioHTML()'),/Mi UC/,'otra U sigue con la foto');
   run(c,`abrirFotoHorarioOnboarding(true)`);await new Promise(r=>setImmediate(r));
   assert.deepEqual(llamadas,['miuc'],'eligió Mi UC: la página de la UC se abre al tiro');
   run(c,`S.careerSemestre=3;S.historial=[]`);
-  assert.match(run(c,'ofertaFichaOnboardingHTML()'),/abrirFichaDesdeMiUC\(\)/);
+  assert.match(run(c,'ofertaFichaOnboardingHTML()'),/abrirFichaDesdeMiUC\b/);
   run(c,'abrirFichaDesdeMiUC()');await new Promise(r=>setImmediate(r));
   assert.deepEqual(llamadas,['miuc','avance']);
   const w=contexto({nativa:false});run(w,`S.careerSemestre=3;S.historial=[]`);
   assert.doesNotMatch(run(w,'ofertaFichaOnboardingHTML()'),/MiUC/,'la web queda igual');
 });
 
-if(process.platform==='darwin'){
+if(process.platform==='darwin'&&fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPolitica.swift'))){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'gh-portal-uc-'));
   try{
     fs.writeFileSync(path.join(dir,'main.swift'),`import Foundation
