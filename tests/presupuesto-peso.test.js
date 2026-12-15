@@ -22,7 +22,10 @@ const TOPES={
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
   'profesor.js':123*KB,
-  'render-main.js':109*KB,
+  // +2 KB (15-12-2026, #1882): «Cómo les fue», notas finales reales en la
+  // hoja «Cómo es este ramo». Lo usan los estudiantes al elegir ramos, así que
+  // no puede ir en profesor.js; la hoja vive en render-main.js.
+  'render-main.js':111*KB,
   'render-agenda.js':25*KB,
   'styles.css':163*KB,
 };
