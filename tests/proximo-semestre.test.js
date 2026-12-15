@@ -261,7 +261,15 @@ console.log('\nHorarios guardados (Lucas, 2026-12-15)');
   chk('renombrar limpia espacios',run('S.horariosGuardados[0].nombre')==='Plan A');
   run(`proximoRenombrarListo('${g[0].id}','   ')`);
   chk('un nombre vacío no borra el anterior',run('S.horariosGuardados[0].nombre')==='Plan A');
-  // Borrar pide confirmación.
+  // Día de la toma: un NRC a la vez y marcar lo inscrito.
+  await run("proximoCopiarUno('7003','TST5002',null)");
+  chk('copia un solo NRC, sin texto extra',ctx.__copiado==='7003'&&toasts.includes('NRC 7003 copiado (TST5002)'));
+  chk('cada NRC tiene su botón para copiar',(elementos['px-horarios'].innerHTML.match(/onclick="proximoCopiarUno\(/g)||[]).length===2);
+  run(`proximoMarcarInscrito('${g[0].id}','TST5001',true)`);
+  chk('marcar inscrito queda en el guardado y se respalda',JSON.stringify(plano(run('S.horariosGuardados[0].inscritos')))==='["TST5001"]'&&guardados>=2);
+  run(`proximoMarcarInscrito('${g[0].id}','TST5001',false)`);
+  chk('desmarcar lo quita',run('S.horariosGuardados[0].inscritos.length')===0);
+
   let confirmar=null;ctx.showConfirm=(t,d,fn)=>{confirmar=fn;};
   run(`proximoBorrarGuardado('${g[0].id}')`);
   chk('borrar pregunta antes',run('S.horariosGuardados.length')===1&&typeof confirmar==='function');
@@ -282,6 +290,9 @@ console.log('\nSaneo de horarios guardados');
   chk('descarta repetidos, ids raros, períodos inválidos y basura',r.length===1&&r[0].id==='h_1');
   chk('NRC en texto pasa a número; hasta 3 profes',r[0].ramos[0].nrc===123&&r[0].ramos[0].profesores.length===3);
   chk('solo bloques de sus ramos y con día válido',r[0].bloques.length===1);
+  const conOtras=plano(run("copiarHorariosGuardados([{...__h[0],ramos:[{...__h[0].ramos[0],otras:[{seccion:3,nrc:'456'},{seccion:'x',nrc:1},null]}],inscritos:['TST1001','TST1001','QQQ0001']}])"))[0];
+  chk('otras secciones saneadas',JSON.stringify(conOtras.ramos[0].otras)==='[{"seccion":3,"nrc":456}]');
+  chk('inscritos: solo ramos del horario y sin repetir',JSON.stringify(conOtras.inscritos)==='["TST1001"]');
   chk('días libres válidos',JSON.stringify(r[0].diasLibres)==='["V"]');
   chk('no es lista: queda vacía',plano(run('copiarHorariosGuardados({})')).length===0);
   ctx.__muchos=Array.from({length:20},(_, i)=>({...bueno,id:'h'+i}));
