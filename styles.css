@@ -8907,22 +8907,26 @@ html.landing,html.landing body{overflow:hidden}
 @keyframes lp-levita{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media (prefers-color-scheme:dark){#landing .lp-ag-con .lp-ag-pila li{background:#191b20;box-shadow:0 10px 24px -14px rgba(0,0,0,.8)}}
 @media (max-width:599px){#landing .lp-ag-pila{flex-wrap:nowrap}#landing .lp-ag-pila.lp-abre{flex-wrap:wrap;row-gap:10px}#landing .lp-ag-pila.lp-abre li+li{margin-left:0}#landing .lp-ag-pila.lp-abre{column-gap:10px}}
-/* En computador (Lucas 15-12): título a la izquierda y los logos a su
-   derecha, abajo. Se abren hacia arriba en arco, por el espacio libre junto al
+/* En computador (Lucas 15-12): título a la derecha (zigzag) y los logos a
+   su izquierda, abajo. Se abren hacia arriba en arco, por el espacio libre junto al
    título, así no lo tapan. */
-@media (min-width:900px){#landing .lp-ag-fila{display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:40px;align-items:end}
- #landing .lp-ag-fila .lp-ag-con{margin-top:0;display:flex;flex-direction:column}
- #landing .lp-ag-con>small{order:1;margin:6px 0 0}
+@media (min-width:900px){#landing .lp-ag-fila{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:40px;align-items:end}
+ #landing .lp-ag-fila .lp-ag-intro{grid-column:2;grid-row:1;text-align:right;margin-left:auto}
+ #landing .lp-ag-fila .lp-ag-intro>.lp-lead{margin-left:auto}
+ #landing .lp-ag-fila .lp-ag-con{grid-column:1;grid-row:1;margin-top:0;display:flex;flex-direction:column}
+ #landing .lp-ag-con>small{order:0;margin:0;position:relative;z-index:5;transition:translate 520ms var(--ease-out)}
+ /* «Funciona con» sube con los logos, para que se lea encima de ellos. */
+ #landing .lp-ag-con:has(.lp-ag-pila.lp-abre)>small{translate:0 -148px}
  #landing .lp-ag-con .lp-nota{order:2}
- #landing .lp-ag-pila{display:grid;padding:22px 0 0}
+ #landing .lp-ag-pila{display:grid;padding:30px 0 0}
  #landing .lp-ag-pila li,#landing .lp-ag-pila li+li{grid-area:1/1;margin-left:0}
- #landing .lp-ag-pila li:nth-child(2){translate:10px -7px}
- #landing .lp-ag-pila li:nth-child(3){translate:20px -14px}
+ #landing .lp-ag-pila li:nth-child(2){translate:-10px -7px}
+ #landing .lp-ag-pila li:nth-child(3){translate:-20px -14px}
  #landing .lp-ag-pila.lp-abre li+li{margin-left:0}
  #landing .lp-ag-pila.lp-abre li:nth-child(1){translate:0 0}
- #landing .lp-ag-pila.lp-abre li:nth-child(2){translate:-34px -70px}
- #landing .lp-ag-pila.lp-abre li:nth-child(3){translate:-8px -140px}}
-@media (prefers-reduced-motion:reduce){#landing .lp-ag-con .lp-ag-pila li{transition:none;animation:none}}
+ #landing .lp-ag-pila.lp-abre li:nth-child(2){translate:34px -70px}
+ #landing .lp-ag-pila.lp-abre li:nth-child(3){translate:8px -140px}}
+@media (prefers-reduced-motion:reduce){#landing .lp-ag-con .lp-ag-pila li,#landing .lp-ag-con>small{transition:none;animation:none}}
 
 /* Chat de agentes vivo (Lucas 13-12): puntitos, «Revisando GradeHub» paso a
    paso y la respuesta que se escribe de a poco. */
