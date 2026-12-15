@@ -164,18 +164,28 @@ function obCatalogMeta(r){
 function obOfreceFotoHorario(){
   return obTipo!=='profesor'&&!!selectedTenant&&enAppNativa()&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
 }
+// En la UC, con la app que trae Mi UC, la primera opción es entrar a la UC y
+// traer la carga académica (portal-uc.js): sin pantallazos ni clave en GradeHub.
+function obOfreceMiUC(){
+  return obOfreceFotoHorario()&&selectedTenant==='uc'&&typeof pluginPortalUC==='function'&&!!pluginPortalUC();
+}
 function obFotoHorarioHTML(){
   if(!obOfreceFotoHorario())return '';
   const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
+  if(obOfreceMiUC())return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario" data-args="[true]">
+      <strong>Trae tus ramos desde Mi UC</strong>
+      <span>Entras tú, en la página de la UC, y traemos tus ramos con su sección y horario. Los revisas antes de agregarlos. Tu clave la recibe la UC: GradeHub no la ve ni la guarda.</span>
+    </button>
+    <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
   return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario">
       <strong>Sube tu horario</strong>
       <span>Un pantallazo de ${esc(fuente.donde)}, su PDF o tu calendario: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. Nada sale de tu teléfono.</span>
     </button>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
 }
-function obSubirFotoHorario(){
+function obSubirFotoHorario(miUC=false){
   if(!obOfreceFotoHorario())return;
-  completeOnboarding({conFoto:true});
+  completeOnboarding({conFoto:true,miUC:miUC&&obOfreceMiUC()});
 }
 function renderObCoursePicker(){
   const box=document.getElementById('ob-course-picker');if(!box)return;
