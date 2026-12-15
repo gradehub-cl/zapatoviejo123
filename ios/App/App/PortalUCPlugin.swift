@@ -169,6 +169,43 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         actualizarLugar()
         if PortalUCPolitica.esCargaAcademica(webView.url) { traerPagina(automatico: true) }
+        if PortalUCPolitica.esAvance(webView.url) { traerFicha() }
+    }
+
+    // Avance Curricular: «Consultar» y la pestaña de la ficha, solos.
+    private var consultas = 0
+    // Si «Consultar» recarga la página, la lectura anterior termina con error
+    // después de que empezó la nueva: solo cuenta la última.
+    private var lecturaFicha = 0
+    private func traerFicha() {
+        let url = webView.url
+        guard PortalUCPolitica.lecturaPermitida(url) else { return }
+        lecturaFicha += 1
+        let esta = lecturaFicha
+        let consultar = consultas < PortalUCPolitica.consultasMax
+        if consultar { consultas += 1 }
+        aviso.text = "Buscando tu Ficha Académica…"
+        webView.callAsyncJavaScript(PortalUCPolitica.scriptAvance, arguments: ["consultar": consultar],
+                                    in: nil, in: .defaultClient) { [weak self] resultado in
+            guard let self = self, esta == self.lecturaFicha, self.alTerminar != nil else { return }
+            guard case .success(let valor) = resultado, let dic = valor as? [String: Any] else {
+                self.actualizarLugar(); return
+            }
+            switch dic["estado"] as? String {
+            case "ficha":
+                guard self.webView.url == url, let texto = dic["texto"] as? String else { return }
+                let (recortado, cortado) = PortalUCPolitica.recortarTexto(texto)
+                self.terminar(["tipo": "texto", "texto": recortado, "recortado": cortado,
+                               "titulo": "Ficha Académica Acumulada", "lugar": PortalUCPolitica.rutaVisible(url)])
+            case "elegir-programa":
+                self.aviso.text = "Elige tu programa, toca «Consultar» y abre «Ficha Académica Acumulada»."
+            case "consultando":
+                // «Consultar» recargó la página: didFinish vuelve a llamar.
+                break
+            default:
+                self.aviso.text = "Abre «Ficha Académica Acumulada» y toca «Traer esta página», o descarga el PDF."
+            }
+        }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { actualizarLugar() }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

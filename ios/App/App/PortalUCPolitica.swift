@@ -54,6 +54,41 @@ enum PortalUCPolitica {
     static func esCargaAcademica(_ url: URL?) -> Bool {
         url?.host?.lowercased() == "portal.uc.cl" && url?.path.lowercased() == "/web/comunidad-uc/carga-academica"
     }
+    // Avance Curricular llega vacío: hay que tocar «Consultar» y abrir la
+    // pestaña «Ficha Académica Acumulada» (visto con sesión real, 15-12-2026).
+    // Con un solo programa, la app da esos dos pasos y lee la ficha; con varios
+    // programas espera a que la persona elija.
+    static func esAvance(_ url: URL?) -> Bool {
+        url?.host?.lowercased() == "seguimientocurricular.uc.cl" && url?.path.lowercased() == "/avance/avancecurricular.xhtml"
+    }
+    static let consultasMax = 2
+    // Cuerpo para callAsyncJavaScript: puede usar await. Devuelve
+    // {estado:'ficha', texto} cuando la ficha está a la vista, o un estado.
+    static let scriptAvance = """
+    if (document.querySelector('input[type=password]')) return {estado: 'login'};
+    const dormir = ms => new Promise(r => setTimeout(r, ms));
+    const encabezado = /sigla\\s+secci[oó]n\\s+cr\\.\\s+nombre\\s+curso\\s+calif/i;
+    // Las pestañas existen ocultas antes de «Consultar»: solo cuentan las visibles.
+    const pestanas = () => [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null);
+    if (!pestanas().some(a => /Ficha Acad/i.test(a.innerText))) {
+      if (!consultar) return {estado: 'sin-pestanas'};
+      const sel = document.querySelector('select');
+      const opciones = sel ? [...sel.options].filter(o => o.value) : [];
+      if (opciones.length !== 1) return {estado: 'elegir-programa'};
+      const boton = [...document.querySelectorAll('button, input[type=submit], a')].find(b => /^\\s*Consultar\\s*$/i.test(b.innerText || b.value || ''));
+      if (!boton) return {estado: 'sin-consultar'};
+      boton.click();
+      for (let i = 0; i < 40 && !pestanas().some(a => /Ficha Acad/i.test(a.innerText)); i++) await dormir(250);
+    }
+    const ficha = pestanas().find(a => /Ficha Acad/i.test(a.innerText));
+    if (!ficha) return {estado: 'consultando'};
+    ficha.click();
+    for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);
+    const texto = String(document.body.innerText || '');
+    if (!encabezado.test(texto.replace(/[ \\t]+/g, ' '))) return {estado: 'sin-ficha'};
+    return {estado: 'ficha', texto: texto.slice(0, \(textoMax))};
+    """
+
     static func pareceCargaAcademica(_ texto: String) -> Bool {
         texto.range(of: "\\b[A-Z]{3}[0-9]{4}[A-Z]?-[0-9]{1,2}\\b", options: .regularExpression) != nil
     }

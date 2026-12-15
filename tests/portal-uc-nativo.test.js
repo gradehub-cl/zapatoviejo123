@@ -123,6 +123,10 @@ await check('Swift: destinos cerrados, sin canal de la página, sesión que no s
   assert(plugin.includes('PortalUCPolitica.esPdf(datos)')&&plugin.includes('removeItem(at: url)'),'el PDF se valida y el temporal se borra');
   assert(!/customUserAgent|applicationNameForUserAgent/.test(plugin),'no se hace pasar por otro navegador');
   assert(plugin.includes('esCargaAcademica(webView.url) { traerPagina(automatico: true) }')&&plugin.includes('!automatico || PortalUCPolitica.pareceCargaAcademica(texto)'),'la Carga Académica se trae sola solo si trae siglas con sección');
+  assert(plugin.includes('if PortalUCPolitica.esAvance(webView.url) { traerFicha() }')&&plugin.includes('esta == self.lecturaFicha'),'Avance: Consultar y la Ficha solos, y solo cuenta la última lectura');
+  assert(pol.includes("if (opciones.length !== 1) return {estado: 'elegir-programa'}"),'con varios programas no elige por la persona');
+  assert(/consultasMax = 2/.test(pol),'Consultar se toca a lo más dos veces');
+  assert(pol.includes('.filter(a => a.offsetParent !== null)'),'las pestañas ocultas antes de Consultar no cuentan (visto en la página real)');
   assert(plugin.includes('cargando.startAnimating()'),'mientras carga la UC se ve que está cargando');
   const pbx=leer('ios/App/App.xcodeproj/project.pbxproj');
   for(const f of ['PortalUCPlugin.swift','PortalUCPolitica.swift'])assert(pbx.includes(f+' in Sources'));
