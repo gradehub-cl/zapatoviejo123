@@ -2,9 +2,11 @@
 // Cómo se lee el horario de una universidad (y carrera), o null si la foto no
 // se ofrece. Igual en la app y en la web desde el 2026-12-14 (Lucas): el
 // lector de cualquier horario corre en el dispositivo (OCR local), sin nada
-// nativo.
+// nativo. Una universidad sin lector propio (las del directorio, Duoc, INACAP)
+// usa el de cualquier horario: lee nombre, días y horas, y lo que no está en
+// un catálogo entra como ramo escrito a mano.
 function fuenteHorarioFoto(tenant=S.tenant,carrera=S.carrera){
-  let f=HORARIO_FOTO_POR_TENANT[tenant]||null;
+  let f=HORARIO_FOTO_POR_TENANT[tenant]||(tenant&&TENANTS[tenant]?{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'}:null);
   if(f&&f.fueraDeFen&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
   return f;
 }
