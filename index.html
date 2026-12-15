@@ -502,9 +502,11 @@ function entrarAnimado(profe){
   if(typeof document.body.animate!=='function'){entrar(profe);return;}
   saliendo=true;
   const v=document.createElement('div');v.className='lp-salida';v.setAttribute('aria-hidden','true');
-  v.innerHTML='<div class="lp-salida-logo"><i></i><img src="logo.svg?v=__ASSET_VERSION__" alt="" width="96" height="96"></div>';
-  document.body.appendChild(v);
-  const logo=v.firstChild;
+  const logo=document.createElement('div');logo.className='lp-salida-logo';logo.appendChild(document.createElement('i'));
+  const img=document.createElement('img');img.alt='';img.width=96;img.height=96;
+  /* El mismo logo.svg de la barra (misma URL sellada, sin otra copia). */
+  const marca=lp.querySelector('.lp-marca img');img.src=marca?marca.src:'logo.svg';
+  logo.appendChild(img);v.appendChild(logo);document.body.appendChild(v);
   const fin=()=>{try{v.remove();}catch(e){}saliendo=false;};
   if(reduce){
     v.classList.add('lp-salida-sola');
