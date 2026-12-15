@@ -21,6 +21,8 @@ function pluginCanvas(){
 // No espera a Canvas ni falla: es solo borrar del llavero de este iPhone.
 async function olvidarCanvasCuenta(){
   if(typeof limpiarAvisosCanvas==='function')limpiarAvisosCanvas(true);
+  // Con la sesión viva: el servidor deja de revisar Canvas para esa cuenta.
+  if(typeof avisoNotasCanvasActivo==='function'&&avisoNotasCanvasActivo())try{await desactivarAvisoNotasCanvas();}catch(e){}
   try{const p=pluginCanvas();if(p)await p.desconectar();}catch(e){}
   if(typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
   if(typeof entradaNotaInicio!=='undefined')entradaNotaInicio=null;
@@ -122,7 +124,7 @@ async function pintarCanvasAjustes({enfocar=false,accion}={}){
           <span><strong>${a.titulo}</strong><small>${a.detalle}</small></span>
           ${iconoAjustesCanvas('<path d="m9 6 6 6-6 6"/>','canvas-fila-flecha')}
         </button>`).join('')}</div>
-    </section>${AVISO_AJUSTES_CANVAS}
+    </section>${conectado&&avisoNotasCanvasHTML()?`<section class="canvas-importar" aria-label="Avisos">${avisoNotasCanvasHTML()}</section>`:''}${AVISO_AJUSTES_CANVAS}
     ${conectado?'<button type="button" class="canvas-desconectar" id="s-canvas-desconectar">Desconectar Canvas</button>':'<button type="button" class="btn-cancel" id="s-canvas-solo-conectar">Solo conectar Canvas</button>'}`;
   for(const boton of caja.querySelectorAll('[data-canvas-importar]')){
     const clave=boton.dataset.canvasImportar;
@@ -223,6 +225,7 @@ function desconectarCanvas(){
       if(typeof entradaNotaInicio!=='undefined')entradaNotaInicio=null;
       propuestasDocenciaCanvas.clear();equipoDocenciaCanvas.clear();revisionDocenciaCanvas=null;
       limpiarAvisosCanvas(false);
+      if(avisoNotasCanvasActivo())desactivarAvisoNotasCanvas();
       canvasPesosRamo.clear();canvasProgramaRamo.clear();
       track('canvas_desconectado');
       await pintarCanvasAjustes({enfocar:true});

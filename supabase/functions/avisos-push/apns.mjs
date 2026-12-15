@@ -35,8 +35,9 @@ export function pedidoApns(fila,{bundle='cl.gradehub.app',sandbox=false,ahora=Da
     headers:{'apns-topic':bundle,'apns-push-type':'alert','apns-priority':'10',
       // Si el iPhone está apagado más de un día, el aviso ya no sirve.
       'apns-expiration':String(Math.floor(ahora/1000)+86400),'content-type':'application/json'},
-    // `thread-id` agrupa los avisos de Amigos en el centro de notificaciones.
-    body:JSON.stringify({aps:{alert:{title:titulo,body:cuerpo},sound:'default','thread-id':'amigos'},enlace:fila.enlace}),
+    // `thread-id` agrupa los avisos en el centro de notificaciones: los de
+    // Amigos por un lado y los de notas de Canvas (2026-12-15) por otro.
+    body:JSON.stringify({aps:{alert:{title:titulo,body:cuerpo},sound:'default','thread-id':fila.enlace==='cl.gradehub.app://notascanvas'?'canvas':'amigos'},enlace:fila.enlace}),
   };
 }
 

@@ -311,6 +311,8 @@ function cargasDeCuenta(){
   if(S.onboardingDone&&typeof cargarPropuestasPautaAgente==='function'){
     cargarPropuestasPautaAgente().catch(()=>{});
   }
+  // Aviso de notas nuevas de Canvas: el teléfono vuelve a vigilar esta cuenta.
+  if(typeof renovarAvisoNotasCanvas==='function')renovarAvisoNotasCanvas().catch(()=>{});
 }
 
 // Cada entrada y cada salida abren una visita nueva. Una lectura de la nube que

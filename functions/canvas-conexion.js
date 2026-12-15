@@ -59,7 +59,7 @@ export async function llaveDe(env, version) {
 }
 // Una RPC pública con JWT o vínculo MCP solo entrega metadatos. Pages prueba
 // posesión de una capacidad por cuenta y versión antes de recibir el cifrado.
-async function pruebaLectura(env, userId, version) {
+export async function pruebaLectura(env, userId, version) {
   if (!UUID.test(userId) || !Number.isInteger(version) || version < 1 || version > 32767) throw new Error('conexión');
   const key = await crypto.subtle.importKey('raw', material(env, version), 'HKDF', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256',
@@ -155,7 +155,8 @@ async function conexionCanvas(request, env, pedir) {
     // Estado para Ajustes: si está conectada, hasta cuándo y de qué universidad. Nunca el token.
     if (request.method === 'GET') {
       const fila = await leerConexionServidor(env, rpc, 'canvas_conexion_mia', {});
-      if (!fila || fila.user_id !== cuenta.id) return json({ conectado: false, vence: null, universidad: null });
+      // Una conexión hecha solo para el aviso de notas no es del agente.
+      if (!fila || fila.user_id !== cuenta.id || fila.agente === false) return json({ conectado: false, vence: null, universidad: null });
       const universidad = Object.keys(HOSTS_CANVAS).find(k => HOSTS_CANVAS[k] === fila.host) || null;
       return json({ conectado: true, vence: fila.vence, universidad });
     }
@@ -166,9 +167,12 @@ async function conexionCanvas(request, env, pedir) {
     let cuerpo;
     try { cuerpo = await leerJson(request, MAX_PEDIDO, corte.signal); }
     catch { if (corte.signal.aborted) throw new Error('plazo'); return error('Pedido inválido.', 400); }
-    if (!cuerpo || Array.isArray(cuerpo) || Object.keys(cuerpo).some(k => !['token', 'vence', 'universidad'].includes(k))
+    if (!cuerpo || Array.isArray(cuerpo) || Object.keys(cuerpo).some(k => !['token', 'vence', 'universidad', 'uso'].includes(k))
       || typeof cuerpo.token !== 'string' || !TOKEN.test(cuerpo.token)
       || typeof cuerpo.vence !== 'string') return error('Revisa el token y su vencimiento.', 400);
+    // Para qué: el agente (lo de siempre) o el aviso de notas nuevas (2026-12-15).
+    const uso = cuerpo.uso == null ? 'agente' : cuerpo.uso;
+    if (uso !== 'agente' && uso !== 'aviso') return error('Pedido inválido.', 400);
     const universidad = cuerpo.universidad == null ? 'uc' : cuerpo.universidad;
     const host = typeof universidad === 'string' && Object.hasOwn(HOSTS_CANVAS, universidad) ? HOSTS_CANVAS[universidad] : null;
     if (!host) return error('Tu universidad todavía no tiene Canvas en GradeHub.', 400);
@@ -200,6 +204,9 @@ async function conexionCanvas(request, env, pedir) {
     if (!Number.isSafeInteger(perfil?.id) || perfil.id <= 0) return error('Canvas no respondió bien. Intenta de nuevo.', 502);
     const cifrado = await cifrarTokenCanvas(cuerpo.token, cuenta.id, vence, llave, version, host);
     await rpc('guardar_canvas_conexion', { p_host: host, p_token_cifrado: cifrado.token_cifrado, p_iv: cifrado.iv, p_vence: vence, p_llave_version: String(version), p_verificador: await huella(await pruebaLectura(env, cuenta.id, version)) });
+    // Sin supabase/canvas_aviso_notas.sql el agente sigue igual; el aviso no.
+    try { await rpc('canvas_conexion_uso', { p_uso: uso, p_tenia: !!anterior }); }
+    catch (e) { if (uso === 'aviso') throw e; }
     return json({ conectado: true, vence });
   } catch {
     return error(corte.signal.aborted ? 'Canvas no respondió a tiempo. Intenta de nuevo.' : 'No pudimos conectar Canvas. Intenta de nuevo.', corte.signal.aborted ? 504 : 503);

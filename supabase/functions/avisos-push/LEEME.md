@@ -36,3 +36,21 @@ invitaciones a grupos y salas nuevas). La cola la llena `supabase/amigos_avisos.
   lo borra. La fila de la cola se borra siempre después de intentarlo.
 - Sin webhook, la cola se limpia sola a las 24 horas (la primera fila nueva
   borra las viejas).
+
+## Aviso de notas nuevas de Canvas (2026-12-15)
+
+`supabase/canvas_aviso_notas.sql` deja en `avisos_salientes` los avisos de
+notas nuevas (enlace `cl.gradehub.app://notascanvas`) para los iPhone de
+`canvas_dispositivos`. Esta función los manda igual que los de Amigos (con
+`thread-id` `canvas`) y, si Apple da un token por muerto, lo borra de las dos
+tablas. Las notas las revisa `functions/canvas-revisar.js` en Cloudflare.
+
+Puesta en marcha, una vez:
+
+1. Aplicar `supabase/canvas_conexion.sql` y después `supabase/canvas_aviso_notas.sql`.
+2. En Cloudflare Pages (producción): `CANVAS_TOKEN_KEY` (`openssl rand -base64 32`)
+   y `CANVAS_REVISAR_SECRETO` (`openssl rand -hex 32`).
+3. En Supabase Vault, `canvas_revisar_secreto` con el MISMO valor que
+   `CANVAS_REVISAR_SECRETO`.
+4. Volver a publicar esta función (`avisos-push`) para el `thread-id` y el
+   borrado en `canvas_dispositivos` (sin esto, los avisos igual llegan).

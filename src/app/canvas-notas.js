@@ -422,3 +422,104 @@ async function verPesosCanvas(){
   }catch(e){canvasPesosRamo.set(id,{error:'No pudimos leer Canvas. Revisa la conexión o el token.'});}
   repintarPesosCanvas();
 }
+
+// ─── AVISO DE NOTAS NUEVAS DE CANVAS (Lucas, 2026-12-15) ────────────────────
+// «De qué le sirve a alguien un aviso de Canvas 60 min tarde»: lo revisa el
+// servidor cada ~5 minutos, aunque la app esté cerrada. Al prenderlo, el iPhone
+// manda su token de Canvas a gradehub.cl/canvas-conexion SOLO para el aviso
+// (queda cifrado; no le da Canvas al agente) y registra su token de avisos.
+// El aviso dice el ramo y la evaluación, nunca la nota; tocarlo abre la
+// revisión de notas de siempre, de a una y con «Omitir». Opcional, por cuenta.
+// Solo iPhone por ahora: Android necesita Firebase para recibir avisos.
+const CLAVE_AVISO_NOTAS_CANVAS='gradehub_canvas_aviso_notas';
+let avisoNotasCanvasPendiente=false;
+function canvasPuedeAvisar(){
+  if(typeof canvasDisponible!=='function'||!canvasDisponible())return false;
+  if(typeof pluginAvisosAmigos!=='function'||!pluginAvisosAmigos())return false;
+  const cap=typeof window!=='undefined'&&window.Capacitor;
+  const cabecera=Array.isArray(cap?.PluginHeaders)&&cap.PluginHeaders.find(h=>h&&h.name==='GradeHubCanvas');
+  return !!(cabecera&&Array.isArray(cabecera.methods)&&cabecera.methods.some(m=>m&&m.name==='enviarAviso'));
+}
+// Se guarda la cuenta: en el mismo iPhone otra cuenta parte apagada.
+function avisoNotasCanvasActivo(){try{return !!currentUser&&localStorage.getItem(CLAVE_AVISO_NOTAS_CANVAS)===currentUser.id;}catch(e){return false;}}
+function avisoNotasCanvasHTML(){
+  if(!canvasPuedeAvisar())return '';
+  return `<label class="amigos-ajuste" for="canvas-aviso-notas"><span><b>Notas nuevas de Canvas</b><small>Te avisamos apenas salga una nota, sin mostrarla.</small></span>
+    <input id="canvas-aviso-notas" type="checkbox" role="switch"${avisoNotasCanvasActivo()?' checked':''} onchange="cambiarAvisoNotasCanvas(this)"></label>`;
+}
+async function cambiarAvisoNotasCanvas(input){
+  input.disabled=true;
+  try{if(input.checked)await activarAvisoNotasCanvas();else await desactivarAvisoNotasCanvas();}
+  finally{for(const i of document.querySelectorAll('#canvas-aviso-notas')){i.checked=avisoNotasCanvasActivo();i.disabled=false;}}
+}
+async function jwtCanvasAviso(){
+  const sesion=supabaseClient&&(await supabaseClient.auth.getSession()).data;
+  const jwt=sesion&&sesion.session&&sesion.session.access_token;
+  if(!jwt)throw new Error('Inicia sesión de nuevo para seguir.');
+  return jwt;
+}
+// El token de avisos de este iPhone (sin diálogo si ya hay permiso).
+async function registrarIphoneAvisoCanvas(){
+  const r=await pluginAvisosAmigos().activar();
+  if(!r||r.permiso!=='concedido'||!r.token)return false;
+  const {error}=await supabaseClient.rpc('canvas_aviso_dispositivo',{p_token:r.token});
+  if(error)throw error;
+  return true;
+}
+// El token de Canvas vence en el servidor a los 89 días; la app lo renueva.
+async function enviarTokenAvisoCanvas(){
+  const vence=new Date(Date.now()+89*864e5).toISOString();
+  await pluginCanvas().enviarAviso({jwt:await jwtCanvasAviso(),vence});
+}
+async function activarAvisoNotasCanvas(){
+  if(!canvasPuedeAvisar())return false;
+  const cuenta=currentUser.id;
+  try{
+    if(!(await pluginCanvas().estado())?.conectado){showToast('Conecta Canvas primero.',true);return false;}
+    if(!await registrarIphoneAvisoCanvas()){
+      showToast('Permite las notificaciones de GradeHub en la app Ajustes del iPhone.',true);return false;
+    }
+    await enviarTokenAvisoCanvas();
+  }catch(e){
+    if(currentUser?.id===cuenta)showToast(e?.message&&/Canvas|sesión/.test(e.message)?e.message:'No pudimos activar el aviso. Inténtalo de nuevo.',true);
+    return false;
+  }
+  if(currentUser?.id!==cuenta)return false;
+  try{localStorage.setItem(CLAVE_AVISO_NOTAS_CANVAS,cuenta);}catch(e){}
+  track('canvas_aviso_notas',{activo:true});
+  if(typeof vibrar==='function')vibrar('exito');
+  showToast('Listo. Te avisaremos apenas salga una nota en Canvas.');
+  return true;
+}
+// Apagar borra del servidor los ids vistos, el token de avisos y, si el
+// agente no usa Canvas, también el token de Canvas.
+async function desactivarAvisoNotasCanvas(){
+  try{localStorage.removeItem(CLAVE_AVISO_NOTAS_CANVAS);}catch(e){}
+  try{if(supabaseClient&&currentUser)await supabaseClient.rpc('canvas_aviso_apagar',{});}catch(e){}
+  track('canvas_aviso_notas',{activo:false});
+}
+// Al entrar: si el servidor lo apagó (Canvas rechazó el token) se refleja; si
+// el token del servidor vence en menos de 30 días, se renueva solo.
+async function renovarAvisoNotasCanvas(){
+  if(avisoNotasCanvasActivo()&&canvasPuedeAvisar()){
+    try{
+      const {data:e,error}=await supabaseClient.rpc('canvas_aviso_estado',{});
+      if(error)throw error;
+      if(!e||!e.activo){try{localStorage.removeItem(CLAVE_AVISO_NOTAS_CANVAS);}catch(x){}}
+      else{
+        const estado=await pluginAvisosAmigos().estado();
+        if(estado&&estado.permiso==='concedido')await registrarIphoneAvisoCanvas();
+        if(!e.vence||Date.parse(e.vence)-Date.now()<30*864e5)await enviarTokenAvisoCanvas();
+      }
+    }catch(e){}
+  }
+  if(avisoNotasCanvasPendiente){avisoNotasCanvasPendiente=false;abrirNotasCanvasDesdeAviso();}
+}
+// Tocar el aviso: la revisión de notas de siempre, de a una y con «Omitir».
+function abrirNotasCanvasDesdeAviso(){
+  if(!currentUser||!canvasDisponible()){avisoNotasCanvasPendiente=true;return false;}
+  showTab('home');
+  track('canvas_aviso_notas_abierto');
+  traerNotasCanvas();
+  return true;
+}
