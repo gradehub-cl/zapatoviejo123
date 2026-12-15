@@ -8867,6 +8867,12 @@ html.landing,html.landing body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#landing .lp-pdf-scan{display:none}#landing .lp-pdf-hoja mark,#landing .lp-pdf-fila i::after,#landing .lp-pdf-total,#landing .lp-pdf-regla,#landing .lp-pdfdlg>*{transition:none}#landing .lp-pdfdlg[open]::backdrop{animation:none}}
 @media (max-width:599px){#landing .lp-pdf-lin{display:none}#landing #lp-pdf-filas{min-height:0}}
 
+/* Paso de la landing al login (Lucas 15-12): negro con el logo que crece. */
+.lp-salida{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;background:#050608;opacity:0;pointer-events:all}
+.lp-salida-logo{position:relative;width:96px;height:96px;opacity:0;will-change:transform,opacity}
+.lp-salida-logo img{position:relative;display:block;width:100%;height:100%}
+.lp-salida-logo i{position:absolute;inset:-70%;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.45),rgba(109,79,214,.25) 40%,transparent 68%);filter:blur(6px)}
+.lp-salida-sola .lp-salida-logo{display:none}
 /* ─── FIN LANDING (lo de abajo no es de la portada) */
 
 /* Cuenta de centro de alumnos (centros.js). Fase 1: postular, directiva y traspaso. */

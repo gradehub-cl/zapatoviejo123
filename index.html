@@ -492,7 +492,37 @@ function entrar(profe){
   try{if(typeof track==='function')track('landing_entrar',{profe:!!profe});}catch(e){}
   if(profe&&typeof alternarEntradaProfesor==='function'){try{alternarEntradaProfesor();}catch(e){}}
 }
-lp.querySelectorAll('[data-lp-entrar]').forEach(b=>b.addEventListener('click',()=>entrar(b.hasAttribute('data-lp-profe'))));
+/* Paso al login (Lucas 15-12): la pantalla se va a negro, el logo crece
+   con un brillo y, ya cambiada la pantalla, se abre hacia el login (~1 s).
+   Con movimiento reducido es solo un fundido. */
+let saliendo=false;
+function entrarAnimado(profe){
+  if(saliendo)return;
+  const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(typeof document.body.animate!=='function'){entrar(profe);return;}
+  saliendo=true;
+  const v=document.createElement('div');v.className='lp-salida';v.setAttribute('aria-hidden','true');
+  v.innerHTML='<div class="lp-salida-logo"><i></i><img src="logo.svg?v=__ASSET_VERSION__" alt="" width="96" height="96"></div>';
+  document.body.appendChild(v);
+  const logo=v.firstChild;
+  const fin=()=>{try{v.remove();}catch(e){}saliendo=false;};
+  if(reduce){
+    v.classList.add('lp-salida-sola');
+    v.animate([{opacity:0},{opacity:1}],{duration:180,fill:'forwards'}).finished.then(()=>{
+      entrar(profe);
+      v.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).finished.then(fin,fin);
+    },()=>{entrar(profe);fin();});
+    return;
+  }
+  v.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out',fill:'forwards'});
+  logo.animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.5},{opacity:1,transform:'scale(1.35)'}],{duration:640,delay:90,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'})
+   .finished.then(()=>{
+     entrar(profe);
+     logo.animate([{opacity:1,transform:'scale(1.35)'},{opacity:0,transform:'scale(3)'}],{duration:380,easing:'cubic-bezier(.45,0,.15,1)',fill:'forwards'});
+     v.animate([{opacity:1},{opacity:0}],{duration:360,delay:80,easing:'ease-in',fill:'forwards'}).finished.then(fin,fin);
+   },()=>{entrar(profe);fin();});
+}
+lp.querySelectorAll('[data-lp-entrar]').forEach(b=>b.addEventListener('click',()=>entrarAnimado(b.hasAttribute('data-lp-profe'))));
 
 /* Menú: «Funciones» abre su submenú; en el celular todo va en un panel.
    Se navega con scroll dentro de la landing, sin tocar el hash de la app. */
