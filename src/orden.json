@@ -219,6 +219,7 @@
     "src/data/colores.js",
     "src/data/fen-malla.js",
     "src/data/universidades.js",
+    "src/data/correos-bloqueados.js",
     "src/data/temas.js",
     "src/data/carreras.js",
     "src/data/uc-pautas.js",
