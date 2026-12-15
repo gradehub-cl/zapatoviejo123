@@ -118,6 +118,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private func actualizarLugar() {
         let host = webView?.url?.host ?? destino.host ?? ""
         lugar.text = "🔒 " + host
+        // La barra no vuelve a medir el título sola: sin esto, al pasar de
+        // mi.uc.cl a sso.uc.cl la dirección queda cortada («sso.u…»).
+        lugar.sizeToFit()
+        navigationController?.navigationBar.setNeedsLayout()
         lugar.accessibilityLabel = "Página de la UC: " + host
         traer.isEnabled = !webView.isLoading && PortalUCPolitica.lecturaPermitida(webView.url)
     }
