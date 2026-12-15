@@ -30,7 +30,7 @@ async function submitAuth(){
   btn.disabled=true;btn.textContent='Cargando...';
   try{
     if(authMode==='signup'){
-      const registro=await supabaseClient.auth.signUp({email,password:p});
+      const registro=await supabaseClient.auth.signUp({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
       // Con la confirmación por correo apagada, un correo que ya tiene cuenta
       // no vuelve «sin sesión»: Supabase responde 422 «User already
       // registered» (comprobado en producción, 2026-11-23). Lanzarlo dejaba a
@@ -44,7 +44,7 @@ async function submitAuth(){
         // cuenta y puso su contraseña queda adentro, que es lo que esperaba al
         // registrarse. Si no calza, pasa a Iniciar sesión con el aviso de
         // siempre, que no dice si el correo existe.
-        const {data:entrada,error:errorEntrada}=await supabaseClient.auth.signInWithPassword({email,password:p});
+        const {data:entrada,error:errorEntrada}=await supabaseClient.auth.signInWithPassword({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
         if(errorEntrada||!entrada||!entrada.session){ponerModoAuth('login');authError(MSG_VERIFICA,'info');orig=btn.textContent;return;}
         recordarMetodoLogin('correo');
         currentUser=entrada.user;
@@ -61,13 +61,13 @@ async function submitAuth(){
       await registrarAceptacionLegal();
       await afterSignup();
     }else{
-      let {data,error}=await supabaseClient.auth.signInWithPassword({email,password:p});
+      let {data,error}=await supabaseClient.auth.signInWithPassword({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
       // Hasta el 2026-11-23 este campo cortaba en 60 caracteres sin avisar, así
       // que quien se registró escribiendo más quedó con los primeros 60 como
       // contraseña. Ahora el campo deja 72 (lo mismo que Ajustes): se prueba
       // también ese corte para no dejar fuera a esas cuentas.
       if(error&&p.length>60&&/invalid login|credentials/i.test(String(error.message||''))){
-        ({data,error}=await supabaseClient.auth.signInWithPassword({email,password:p.slice(0,60)}));
+        ({data,error}=await supabaseClient.auth.signInWithPassword({email,password:p.slice(0,60),options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined}));
       }
       if(error)throw error;
       recordarMetodoLogin('correo');

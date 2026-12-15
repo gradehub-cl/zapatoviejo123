@@ -63,6 +63,8 @@ function traduceAuthError(e,contexto){
   const code=String((e&&e.code)||'');
   // El trigger de supabase/correos_bloqueados.sql frena el registro; Auth lo
   // devuelve como error de base de datos al guardar la cuenta.
+  // CAPTCHA activo en Supabase sin token válido (src/app-session/captcha.js).
+  if(code==='captcha_failed'||m.includes('captcha'))return 'No pudimos comprobar que eres tú. Recarga la página e intenta de nuevo.';
   if(m.includes('correo_bloqueado')||m.includes('database error saving new user'))return MSG_CORREO_BLOQUEADO;
   if(code==='provider_disabled'||code==='unsupported_provider'||m.includes('provider is not enabled')||m.includes('unsupported provider'))return 'Ese método de acceso todavía no está disponible. Entra con Google o con tu correo.';
   if(m.includes('nonce')||m.includes('identity token'))return 'No pudimos verificar el acceso con Apple. Vuelve a intentarlo.';
