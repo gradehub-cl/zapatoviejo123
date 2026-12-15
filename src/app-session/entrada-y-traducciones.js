@@ -49,6 +49,9 @@ function enterApp(){
   if(typeof alEntrarCentros==='function')alEntrarCentros().catch(()=>{});
 }
 
+// Lo ve quien intenta crear cuenta con un correo temporal o un alias de
+// reenvío (src/data/correos-bloqueados.js).
+var MSG_CORREO_BLOQUEADO='Con ese correo no se puede crear una cuenta. Usa el correo que revisas, o entra con Apple o Google.';
 function traduceAuthError(e,contexto){
   if(e&&e.code==='CACHE_LOCAL_NO_AISLADA')return 'No pudimos proteger los ramos guardados en este dispositivo. La cuenta se creó, pero no se copiaron. Libera espacio o entra desde otro navegador.';
   if(e?.code==='APPLE_CACHE_NO_AISLADA')return 'No pudimos proteger los ramos guardados en este dispositivo. No se mezclaron con Apple. Libera espacio o entra desde otro navegador.';
@@ -58,6 +61,9 @@ function traduceAuthError(e,contexto){
   if(e?.code==='APPLE_NO_DISPONIBLE')return 'No pudimos abrir el acceso con Apple. Puedes entrar con Google o con tu correo.';
   const m=((e&&e.message)||'').toLowerCase();
   const code=String((e&&e.code)||'');
+  // El trigger de supabase/correos_bloqueados.sql frena el registro; Auth lo
+  // devuelve como error de base de datos al guardar la cuenta.
+  if(m.includes('correo_bloqueado')||m.includes('database error saving new user'))return MSG_CORREO_BLOQUEADO;
   if(code==='provider_disabled'||code==='unsupported_provider'||m.includes('provider is not enabled')||m.includes('unsupported provider'))return 'Ese método de acceso todavía no está disponible. Entra con Google o con tu correo.';
   if(m.includes('nonce')||m.includes('identity token'))return 'No pudimos verificar el acceso con Apple. Vuelve a intentarlo.';
   if(code==='current_password_required')return 'Escribe tu contraseña actual para poder cambiarla.';

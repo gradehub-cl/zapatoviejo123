@@ -17,6 +17,9 @@ async function submitAuth(){
     const policyError=passwordPolicyError(p);
     if(policyError){authError(policyError);return;}
     if(p!==p2){authError('Las contraseñas no coinciden.');return;}
+    // Correos temporales y alias de reenvío no crean cuentas (Lucas,
+    // 2026-12-15). El servidor también lo frena; acá se avisa antes.
+    if(esCorreoBloqueado(email)){authError(MSG_CORREO_BLOQUEADO);return;}
     // Sin casilla (decisión de Lucas, 2026-11-03): el texto «Al continuar
     // aceptas…» está a la vista sobre este botón, y tocarlo es aceptar. La
     // constancia con fecha y versión se guarda igual, abajo, al crear la cuenta.
@@ -75,6 +78,16 @@ async function submitAuth(){
   }finally{
     btn.disabled=false;btn.textContent=orig;
   }
+}
+
+// true si el correo (o un subdominio suyo) está en src/data/correos-bloqueados.js.
+// Sin la lista cargada no bloquea: el servidor igual lo frena.
+function esCorreoBloqueado(correo){
+  const texto=String(correo||'').trim().toLowerCase();
+  if(!texto.includes('@')||typeof GH_CORREOS_TEMPORALES==='undefined')return false;
+  const dominio=texto.split('@').pop();
+  const lista=GH_CORREOS_TEMPORALES.concat(typeof GH_CORREOS_ALIAS_BLOQUEADOS==='undefined'?[]:GH_CORREOS_ALIAS_BLOQUEADOS);
+  return lista.some(d=>dominio===d||dominio.endsWith('.'+d));
 }
 
 function correoYaRegistrado(error){
