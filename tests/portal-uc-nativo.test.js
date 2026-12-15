@@ -132,7 +132,9 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   assert.deepEqual(JSON.parse(run(c,'JSON.stringify(__rev.map(f=>f.sigla))')),['TST1001','TST1002']);
   const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});run(vacio,'openModal=()=>{}');
   await run(vacio,'traerTodoDePortalUC()');
-  assert.match(vacio.__nodos['m-miuc-estado'].textContent,/No trajimos nada/);
+  // En el HTML de la hoja, no en la fila de botones: la app la quita al subir «Cerrar» a la barra.
+  const nada=vacio.__nodos['modal-content'].innerHTML;
+  assert.match(nada,/No trajimos nada/);assert.match(nada,/onclick="traerTodoDePortalUC\(\)">Intentar de nuevo/);
 });
 
 if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{

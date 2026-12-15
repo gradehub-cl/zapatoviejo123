@@ -236,6 +236,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             if let s = seguimiento { r["seguimiento"] = PortalUCPolitica.recortarTexto(s).0 }
             if r["carga"] == nil && r["ficha"] == nil && r["seguimiento"] == nil {
                 self.aviso.text = "Todavía no encontramos tus ramos. Entra con tu cuenta UC y espera un momento."
+                self.traer.isEnabled = PortalUCPolitica.lecturaPermitida(self.webView.url)
                 return
             }
             self.terminar(r)

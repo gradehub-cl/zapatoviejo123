@@ -103,12 +103,12 @@ function botonPortalUC(accion,texto){
 // encontró; después se revisa el semestre (ramos, secciones, horario) y
 // enseguida los semestres pasados. Nada se guarda sin confirmar.
 let _miucTodo=null,_despuesHorarioMiUC=null;
-function htmlTraerTodoMiUC(estadoTexto){
+function htmlTraerTodoMiUC(estadoTexto,reintentar=false){
   return `<div class="modal-title">Traer todo desde Mi UC</div>
     <p class="modal-desc">Entras tú, en la página de la UC, una sola vez. Traemos tus ramos de este semestre con su sección y horario, y tus semestres pasados con sus notas. Revisas todo antes de guardar.</p>
     <p class="settings-help portal-uc-nota">Tu clave la recibe la UC: GradeHub no la ve ni la guarda.</p>
     <p id="m-miuc-estado" class="horario-importar-estado" role="status" aria-live="polite">${esc(estadoTexto)}</p>
-    <div class="modal-btns" id="m-miuc-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button>${reintentar?'<button type="button" class="btn-confirm" onclick="traerTodoDePortalUC()">Intentar de nuevo</button>':''}</div>`;
 }
 async function traerTodoDePortalUC(){
   if(!portalUCDisponible())return;
@@ -120,11 +120,10 @@ async function traerTodoDePortalUC(){
   const vigente=()=>document.getElementById('m-miuc-estado')===estado;
   const r=await traerDePortalUC('todo');
   if(!vigente())return;
-  const botones=document.getElementById('m-miuc-btns');
   if(!r||r.tipo!=='todo'){
-    estado.textContent='No trajimos nada. Puedes volver a intentarlo.';
-    if(botones)botones.innerHTML=`<button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button>
-      <button type="button" class="btn-confirm" onclick="traerTodoDePortalUC()">Intentar de nuevo</button>`;
+    // Se pinta la hoja entera: en la app, «Cerrar» ya subió a la barra y la
+    // fila de botones, vacía, se quitó (armarBarraDeHoja).
+    modal.innerHTML=htmlTraerTodoMiUC('No trajimos nada. Puedes volver a intentarlo.',true);
     return;
   }
   const lectura=(r.ficha&&leerFichaPegada(r.ficha))||(r.seguimiento&&leerAvanceCurricular(r.seguimiento))||(r.ficha&&leerAvanceCurricular(r.ficha))||{filas:[],omitidos:0};
