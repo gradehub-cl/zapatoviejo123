@@ -200,7 +200,7 @@ function canvasProgramaEditorHTML(){
   else if(d.resultado.estado!=='propuesta'){
     cuerpo='<p role="status">'+esc(mensajeProgramaCanvas(d.resultado))+'</p>'+citasPendientesCanvasHTML(d.resultado);
     if(ofreceLectorDesdeEditorCanvas(r,d.resultado))
-      cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" onclick="abrirProgramaPdf(currentRamoId)">Leer el PDF por mí</button></div>'
+      cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" onclick="abrirProgramaPdfEditorCanvas()">Leer el PDF por mí</button></div>'
         +'<div class="pauta-plantillas-nota">Buscamos el PDF del programa en tu Canvas y, con tu permiso, lo leemos para proponerte las ponderaciones.</div>';
   }
   else{
@@ -503,3 +503,4 @@ function ofreceLectorDesdeEditorCanvas(r,res){
     !(typeof ramoTieneProgramaCargado==='function'&&ramoTieneProgramaCargado(r))&&
     !(pautaDraft||[]).some(f=>String(f.nombre||'').trim()));
 }
+function abrirProgramaPdfEditorCanvas(){if(typeof abrirProgramaPdf==='function'&&currentRamoId)abrirProgramaPdf(currentRamoId);}
