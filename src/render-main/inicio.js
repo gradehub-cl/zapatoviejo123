@@ -339,6 +339,11 @@ function pintarHorarioGuardadoInicio(){
   if(!btn)return;
   const h=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
   btn.style.display=h?'inline-flex':'none';
+  // Sin horario guardado, cualquier universidad puede subir el de su portal
+  // (solo app, secundario: «Agregar ramo» sigue siendo la acción principal).
+  const foto=document.getElementById('gpa-foto-btn');
+  if(foto)foto.style.display=!h&&typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()
+    &&typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto()?'inline-flex':'none';
   if(caja)caja.classList[h?'add':'remove']('con-plan');
   if(!h)return;
   btn.textContent=`Cargar mis ramos de ${h.periodo}`;

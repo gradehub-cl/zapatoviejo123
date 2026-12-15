@@ -1,8 +1,11 @@
 
 // Cómo se lee el horario de una universidad (y carrera), o null si la foto no
 // se ofrece. Lo `soloApp` existe solo dentro de la app; en la web sigue igual.
+// Una universidad sin lector propio (las del directorio, Duoc, INACAP) usa el
+// de cualquier horario: lee nombre, días y horas, y lo que no está en un
+// catálogo entra como ramo escrito a mano.
 function fuenteHorarioFoto(tenant=S.tenant,carrera=S.carrera){
-  let f=HORARIO_FOTO_POR_TENANT[tenant]||null;
+  let f=HORARIO_FOTO_POR_TENANT[tenant]||(tenant&&TENANTS[tenant]?{...HORARIO_FOTO_GENERICO,donde:'tu portal de alumnos'}:null);
   const app=typeof enAppNativa==='function'&&enAppNativa();
   if(f&&f.fueraDeFen&&app&&usaMallaUchile(tenant,carrera))f=f.fueraDeFen;
   return f&&(!f.soloApp||app)?f:null;
