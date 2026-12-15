@@ -163,6 +163,7 @@ function abrirProximoSemestre(volviendo=false){
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Arma tu próximo semestre</div>
     <p class="modal-desc">Elige los ramos que quieres tomar en ${esc(periodo)}. Te decimos si cumples los prerrequisitos y, cuando BuscaCursos publique la oferta, te armamos horarios sin topes.</p>
+    ${typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()?'<button type="button" class="px-enlace px-opiniones" data-accion="proximoBuscarOpiniones">¿Cómo son los ramos y profes? Busca opiniones</button>':''}
     <label class="px-label" for="px-buscar">Agregar ramo</label>
     <input type="search" id="px-buscar" class="px-buscar" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"
       placeholder="Sigla o nombre, ej.: MAT1620" data-al-escribir="proximoBuscar" data-args="[&quot;$valor&quot;]" aria-describedby="px-limite"/>
@@ -213,10 +214,21 @@ function proximoRamoHTML(r){
       +(a.accion==='ficha'&&typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible()?'<button type="button" class="px-enlace" data-accion="cargarSemestresDesdeProximo">Cargar semestres pasados</button>':'')
       +(ev.texto&&ev.estado!=='sin_requisitos'?`<details class="px-catalogo"><summary>Texto del catálogo</summary><p>${esc(ev.texto)}</p></details>`:'');
   }
+  // Qué opinan del ramo y de cada profe, sin salir del armador (Lucas, 2026-12-14).
+  const opiniones=typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()
+    ?`<button type="button" class="px-enlace px-opiniones" data-accion="proximoVerOpiniones" data-args="${argsAccion(String(r.sigla))}">Ver opiniones de ramo y profes</button>`:'';
   return `<li class="px-ramo">
     <div class="px-ramo-cab"><span class="px-sigla">${esc(r.sigla)}</span><span class="px-nombre">${esc(r.nombre)}</span>
       <button type="button" class="px-quitar" data-accion="proximoQuitar" data-args="${argsAccion(String(r.sigla))}" aria-label="Quitar ${esc(r.sigla)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-    ${req}</li>`;
+    ${req}${opiniones}</li>`;
+}
+function proximoBuscarOpiniones(){abrirBuscarOpiniones({desde:'armador',alVolver:()=>abrirProximoSemestre(true)});}
+function proximoVerOpiniones(sigla){
+  const r=_proximo.ramos.find(x=>x.sigla===sigla);
+  if(!r||typeof abrirResumenRamo!=='function')return;
+  if(typeof track==='function')track('opiniones_ramo_abierto',{desde:'armador'});
+  abrirResumenRamo({nombre:r.nombre||r.sigla,sigla:r.sigla,origen:{tenant:S.tenant,carrera:S.carrera,ramoKey:r.sigla}},
+    {tenant:S.tenant,alVolver:()=>abrirProximoSemestre(true)});
 }
 function proximoPintarRamos(){
   const lista=document.getElementById('px-ramos');
