@@ -37,7 +37,7 @@ async function pendientes(){
     create table public.catalogo_uc(sigla text primary key,nombre text,creditos int,busqueda text);
     create table public.catalog_reports(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),tenant text,carrera text,ramo text,ramo_norm text,estructura jsonb,huella text,nota text,created_at timestamptz default now());`);
   for(const f of ['clases_particulares','admin_clases','administradores','encuestas','profesores','universidades_reportes',
-    'catalog_consensus','consenso_periodo','pautas_banco','discrepancias_nota','ramo_calificaciones','amigos','profesor_alumnos'])
+    'catalog_consensus','programas_proteccion','consenso_periodo','pautas_banco','discrepancias_nota','ramo_calificaciones','amigos','profesor_alumnos'])
     await db.exec(leer('supabase/'+f+'.sql'));
 
   // Estado de producción: mismas tablas y funciones, sin 'udp' ni 'unab'.

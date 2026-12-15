@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{PGlite}=requir
     create table public.user_ramos(user_id uuid primary key references auth.users(id),data jsonb);
     create table public.catalog_reports(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),
       tenant text,carrera text,ramo text,ramo_norm text,estructura jsonb,huella text,nota text,created_at timestamptz default now());`);
-  for(const file of ['catalog_consensus','consenso_periodo','pauta_sugerida','profesores','pautas_sugeridas','pautas_sugeridas'])
+  for(const file of ['catalog_consensus','programas_proteccion','consenso_periodo','pauta_sugerida','profesores','pautas_sugeridas','pautas_sugeridas'])
     await db.exec(fs.readFileSync(`supabase/${file}.sql`,'utf8'));
   const clave='ZZZ1234',periodo='2026-2';
   const A=[{nombre:'Trabajo final',peso:30},{nombre:'Prueba',peso:70}];
