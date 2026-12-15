@@ -254,6 +254,7 @@ function renderHome(){
   const progresosAnteriores=new Map([...c.querySelectorAll('.ramo-row[data-progress]')]
     .map(fila=>[fila.dataset.ramoId,Number(fila.dataset.progress)]));
   c.innerHTML='';
+  let algunoRecienCerrado=false;
   ramos.forEach(r=>{
     const avg=ramoAvg(r);const nc=r.categorias.length;
     // La lista ya se vació. Si una integración dejó una categoría sin el
@@ -281,7 +282,7 @@ function renderHome(){
     if(nn>0){
       div.classList.add('has-progress');
       if(completo)div.classList.add('is-complete');
-      if(recienCerrado)div.classList.add('just-completed');
+      if(recienCerrado){div.classList.add('just-completed');algunoRecienCerrado=true;}
     }
     if(S.sortMode==='manual')div.dataset.reorderable='true';
     div.style.setProperty('--ramo-tint',r.color);
@@ -298,6 +299,9 @@ function renderHome(){
       ${nc>0?'<span class="ramo-progress-track" aria-hidden="true"><span class="ramo-progress-fill"></span></span>':''}`;
     c.appendChild(div);
   });
+  // En la app el cierre se siente además de verse: una sola vibración suave,
+  // aunque se cierren dos ramos a la vez (HIG Playing haptics).
+  if(algunoRecienCerrado)vibrar('exito');
   montarRecordatoriosNotasHome(c,recordatoriosNotas);
   if(!enAppNativa())actualizarRecordatoriosProfesorHome(c);
   if(S.sortMode==='manual')activarReordenRamos(c);
