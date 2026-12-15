@@ -149,6 +149,7 @@
     "src/app-session/errores.js",
     "src/app-session/enlaces-universales.js",
     "src/app-session/entrada-y-traducciones.js",
+    "src/app-session/captcha.js",
     "src/app-session/correo-y-clave.js",
     "src/app-session/login-registro.js",
     "src/app-session/apple-acceso.js",

@@ -141,6 +141,7 @@ function showAuthScreen(){
   document.getElementById('screen-auth').classList.add('active');
   marcarUltimoLogin();
   ponerModoAuth(modoAuthInicial());
+  if(typeof prepararCaptcha==='function')prepararCaptcha();
   if(typeof mostrarContextoInvitacionProfesor==='function')mostrarContextoInvitacionProfesor();
   // El esqueleto se pinta YA, con el alto definitivo: la RPC tarda cerca de un
   // segundo en producción y, sin esto, los números entraban empujando el botón
