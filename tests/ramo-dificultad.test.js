@@ -92,7 +92,26 @@ chk('profes ocultos no salen ni por sección', /profesor_ocultos/.test(sql) && /
 chk('del semestre en curso solo la oficial', /case when p_archivado and/.test(sql));
 chk('USM (0 a 100) fuera', /p_tenant <> 'usm'/.test(sql));
 chk('se refresca una vez al día', /cron\.schedule\('gradehub-ramo-finales', '0 8 \* \* \*'/.test(sql));
-chk('UC: nombre a sigla con el catálogo, solo si es única', /having count\(distinct c\.sigla\) = 1/.test(sql) && /ramo_finales_siglas/.test(sql));
+chk('nombre a sigla: primero el mapa de la app, después el catálogo UC con sigla única', /from public\.ramo_finales_alias/.test(sql) && /having count\(distinct c\.sigla\) = 1/.test(sql) && /on conflict \(tenant, nombre\) do nothing/.test(sql));
+{
+  // La lista del SQL tiene que ser la misma que usa la app al agregar un ramo.
+  const datos = {}; vm.createContext(datos); vm.runInContext(leer('data.js'), datos);
+  const norm = t => String(t || '').normalize('NFC').toLowerCase().replace(/[áéíóúüñ]/g, x => ({ á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u', ñ: 'n' })[x]).replace(/[^a-z0-9]+/g, ' ').trim();
+  const esperadas = [];
+  for (const [tenant, tabla] of [['uc', 'CREDITOS_UC'], ['fen', 'CREDITOS_FEN']]) {
+    const m = new Map();
+    for (const [n, v] of Object.entries(vm.runInContext(tabla, datos))) {
+      const s = Array.isArray(v) && v[1]; if (!s || !/\d/.test(s)) continue;
+      const k = norm(n); if (!k || /\d/.test(k)) continue;
+      (m.get(k) || m.set(k, new Set()).get(k)).add(norm(s));
+    }
+    for (const [k, ss] of [...m].sort((a, b) => a[0] < b[0] ? -1 : 1)) if (ss.size === 1) esperadas.push(`('${tenant}','${k}','${[...ss][0]}')`);
+  }
+  const bloque = (sql.split('-- alias:inicio')[1] || '').split('-- alias:fin')[0];
+  const enSql = bloque.match(/\('[a-z]+','[^']*','[^']*'\)/g) || [];
+  chk(`el mapa nombre→sigla del SQL es igual al de la app (${esperadas.length})`, enSql.join('\n') === esperadas.join('\n'));
+  chk('Cálculo I → MAT1610 y Métodos Matemáticos I → MEM1005', enSql.includes("('uc','calculo i','mat1610')") && enSql.includes("('fen','metodos matematicos i','mem1005')"));
+}
 chk('reaplicable', /create table if not exists/.test(sql) && !/^\s*create function/m.test(sql));
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
