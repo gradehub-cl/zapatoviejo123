@@ -3333,6 +3333,83 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .agent-prompt-text{margin:0 0 10px;color:var(--fg2);font-size:.75rem;line-height:1.5;}
 .agent-prompt-box .agent-refresh{margin-bottom:0;}
 
+/* ─── Agentes conectados en tres pasos (Lucas, 2026-12-15) ──────────────────
+   Sin agentes: portada corta + elegir agente + crear enlace + pegarlo. Con
+   agentes: la lista arriba y «Conectar otro agente» plegado (HIG: Disclosure
+   controls). El estado lo pone pintarEstadoAgentes() en data-estado. */
+.agentes{display:flex;flex-direction:column;gap:0;}
+.agentes[data-estado="sin"] .agentes-tuyos,.agentes[data-estado="cargando"] .agentes-tuyos{display:none;}
+.agentes:not([data-estado="con"]) .agentes-despues{display:none;}
+.agentes:not([data-estado="con"]) .agentes-otro-sum{display:none;}
+.agentes-tuyos .agent-list-heading{margin:0 0 10px;padding-top:0;border-top:0;}
+.agentes-h{margin:0;color:var(--fg);font-size:.9375rem;font-weight:700;letter-spacing:-.01em;}
+.agentes .agent-refresh{min-height:44px;font-size:.8125rem;}
+.agent-comprobar-lista{align-self:flex-start;margin:2px 0 0;}
+.agentes-otro{margin:0;}
+.agentes[data-estado="con"] .agentes-otro{margin-top:14px;padding-top:4px;border-top:1px solid var(--border);}
+.agentes-otro-sum{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--primary);font-size:.875rem;font-weight:700;cursor:pointer;list-style:none;}
+.agentes-otro-sum::-webkit-details-marker{display:none;}
+.agentes-otro-sum::before{content:"+";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--primary-light);font-size:1rem;line-height:1;}
+.agentes-otro[open] .agentes-otro-sum::before{content:"−";}
+/* Portada: qué gano, con las marcas que la gente ya conoce. */
+.agentes-hero{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 18px;}
+.agentes-hero-marcas{display:flex;align-items:center;margin-bottom:6px;}
+.agentes-hero-marcas>svg{box-sizing:border-box;width:40px;height:40px;padding:8px;border:1px solid var(--border);border-radius:50%;background:var(--card);}
+.agentes-hero-marcas>svg+svg{margin-left:-8px;}
+.agentes-hero-marcas>.agent-brand-chatgpt{padding:2px;}
+.agentes-hero-t{margin:0;color:var(--fg);font-size:1.25rem;font-weight:700;line-height:1.2;letter-spacing:-.02em;text-wrap:balance;}
+.agentes-hero-p{margin:0;color:var(--fg2);font-size:.875rem;line-height:1.45;}
+.agentes .agent-explainer{gap:6px;width:100%;margin:10px 0 0;padding:12px 14px;list-style:none;box-sizing:border-box;}
+.agentes .agent-explainer li{display:flex;gap:9px;align-items:flex-start;}
+.agentes .agent-explainer li::before{content:"";flex:none;width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--primary);}
+.agentes .agent-explainer li.agent-explainer-no::before{background:transparent;border:1.5px solid var(--fg3);box-sizing:border-box;}
+/* Pasos numerados, como una lista de instrucciones de Apple. */
+.agentes-pasos{margin:0;padding:0;list-style:none;}
+.agentes-paso{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:0 0 20px;position:relative;}
+.agentes-paso[hidden]{display:none;}
+.agentes-paso:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:30px;bottom:6px;width:1px;background:var(--border);}
+.agentes-paso:has(+ .agentes-paso[hidden])::after{display:none;}
+.agentes-num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--primary);color:var(--primary-fg);font-size:.8125rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.agentes-paso-cuerpo{min-width:0;}
+.agentes-paso-t{margin:2px 0 8px;color:var(--fg);font-size:.9375rem;font-weight:700;line-height:1.3;}
+.agent-guia-ayuda{margin:0 0 10px;}
+/* Elegir agente: un control segmentado de tarjetas, 2×2 en el teléfono. */
+.agent-opciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+/* Cuatro en fila solo si caben: el panel de Ajustes en el computador es angosto. */
+.agentes-paso-cuerpo{container-type:inline-size;}
+@container (min-width:520px){.agent-opciones{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.agent-opcion{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:.875rem;font-weight:600;text-align:left;cursor:pointer;}
+.agent-opcion .agent-brand-icon{width:24px;height:24px;}
+.agent-opcion .agent-brand-chatgpt{width:32px;height:32px;margin:-4px;}
+.agent-opcion[aria-checked="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);background:var(--primary-light);}
+.agent-opcion:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.agent-brand-generico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;color:var(--fg2);}
+.agent-brand-generico circle{fill:currentColor;stroke:none;}
+@media(prefers-reduced-motion:no-preference){.agent-opcion{transition:border-color var(--motion-fast) var(--ease-standard),background-color var(--motion-fast) var(--ease-standard);}}
+.agentes .agent-url-create{width:100%;min-height:48px;margin:0;}
+.agentes .agent-url-otro{margin:4px 0 0;}
+.agent-url-copiar{min-height:48px;padding:12px;}
+.agentes .agent-url-box{margin-top:0;}
+.agentes .agent-url-warn b{color:var(--fg);}
+.agent-guia{margin:0 0 10px;padding:0 0 0 18px;color:var(--fg);font-size:.875rem;line-height:1.5;}
+.agent-guia li{padding:2px 0;}
+.agent-guia li::marker{color:var(--fg3);font-variant-numeric:tabular-nums;}
+.agent-abrir{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);font-size:.875rem;font-weight:600;text-decoration:none;}
+.agent-abrir .agent-brand-icon{width:20px;height:20px;}
+.agent-abrir .agent-brand-chatgpt{width:28px;height:28px;margin:-4px;}
+.agent-abrir .ic{width:16px;height:16px;color:var(--fg3);}
+.agent-listo{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;margin:12px 0 0;color:var(--fg2);font-size:.8125rem;}
+.agent-listo .agent-refresh{margin:0;}
+/* La lista: logo, nombre y si ya se conectó de verdad. */
+.agent-link-heading{align-items:center;}
+.agent-link-logo{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);}
+.agent-link-logo .agent-brand-chatgpt{width:30px;height:30px;}
+.agent-link-heading>div{flex:1;}
+.agent-link-estado{color:var(--fg3);}
+.agent-link-ok{color:var(--fg2);}
+.agent-revoke{min-height:44px;}
+.agentes-despues{margin-top:8px;}
+
 /* Notas que un agente propuso, dentro de la ficha del ramo. La nota anterior se
    muestra tachada al lado de la nueva: pisar un 6,2 con un 4,0 es una decisión
    distinta de llenar una casilla vacía. */

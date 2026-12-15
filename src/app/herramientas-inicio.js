@@ -12,7 +12,7 @@
 const ICONO_OPINIONES='<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/><path d="m10.5 7.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>';
 const ICONO_HERRAMIENTAS='<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
 // Qué herramientas ve esta cuenta. Función pura, como gruposPerfil.
-function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conCanvasFechas=false,conOpiniones=false}){
+function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conCanvasFechas=false,conOpiniones=false,conAgente=false}){
   const lista=[['calculadora','Calculadora de nota']];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre']);
   if(conOpiniones)lista.push(['opiniones','Buscar ramos y profes']);
@@ -20,6 +20,8 @@ function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conC
   if(conCanvas)lista.push(['canvas','Traer notas de Canvas']);
   else if(conCanvasFechas)lista.push(['canvasFechas','Traer fechas de Canvas']);
   if(conFicha)lista.push(['ficha','Cargar semestres pasados']);
+  // Hasta que un agente se conecta de verdad (Lucas, 2026-12-15).
+  if(conAgente)lista.push(['agente','Conectar tu IA']);
   return lista;
 }
 const ACCIONES_HERRAMIENTAS={
@@ -30,6 +32,7 @@ const ACCIONES_HERRAMIENTAS={
   canvasFechas:()=>openSettings('canvas',{volverA:'Inicio'}),
   proximo:()=>abrirProximoSemestre(),
   opiniones:()=>abrirBuscarOpiniones({desde:'inicio'}),
+  agente:()=>openSettings('agentes',{volverA:'Inicio'}),
 };
 function herramientasInicioDisponibles(){
   if(esCuentaProfesor())return [];
@@ -37,7 +40,8 @@ function herramientasInicioDisponibles(){
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
     conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
     conCanvasFechas:typeof canvasIcsDisponible==='function'&&typeof currentUser!=='undefined'&&canvasIcsDisponible(),
-    conOpiniones:typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()});
+    conOpiniones:typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
+    conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas()});
 }
 // La llama renderHome: el botón se ve solo si hay herramientas para esta cuenta.
 function pintarHerramientasInicio(){
@@ -50,7 +54,7 @@ function pintarHerramientasInicio(){
   const menu=document.getElementById('herramientas-menu');
   if(!menu)return;
   menu.innerHTML=lista.map(([clave,titulo])=>`<button type="button" role="menuitem" data-herramienta="${clave}">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${(clave==='canvas'||clave==='canvasFechas')?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='opiniones'?ICONO_OPINIONES:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${(clave==='canvas'||clave==='canvasFechas')?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='opiniones'?ICONO_OPINIONES:clave==='agente'?PERFIL_ICONOS.conectarAgente:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
   menu.querySelectorAll('[data-herramienta]').forEach(b=>b.addEventListener('click',()=>{
     cerrarHerramientasInicio(false);
     const accion=ACCIONES_HERRAMIENTAS[b.dataset.herramienta];if(accion)accion();
