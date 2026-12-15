@@ -22,6 +22,11 @@ async function cambiarCorreoCuenta(){
     if(input)input.focus();
     return false;
   }
+  if(esCorreoBloqueado(correo)){
+    estadoCambioCorreo('Ese correo no sirve para tu cuenta. Usa el correo que revisas.',true);
+    if(input)input.focus();
+    return false;
+  }
   if(currentUser&&correo===String(currentUser.email||'').toLowerCase()){
     estadoCambioCorreo('Ese ya es el correo de acceso de tu cuenta.',true);
     if(input)input.focus();
