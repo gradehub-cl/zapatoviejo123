@@ -19,7 +19,7 @@ async function submitAuth(){
     if(p!==p2){authError('Las contraseñas no coinciden.');return;}
     // Correos temporales y alias de reenvío no crean cuentas (Lucas,
     // 2026-12-15). El servidor también lo frena; acá se avisa antes.
-    if(esCorreoBloqueado(email)){authError(MSG_CORREO_BLOQUEADO);return;}
+    if(esCorreoBloqueado(email)){authError(mensajeCorreoBloqueado(email));return;}
     // Sin casilla (decisión de Lucas, 2026-11-03): el texto «Al continuar
     // aceptas…» está a la vista sobre este botón, y tocarlo es aceptar. La
     // constancia con fecha y versión se guarda igual, abajo, al crear la cuenta.
@@ -88,6 +88,15 @@ function esCorreoBloqueado(correo){
   const dominio=texto.split('@').pop();
   const lista=GH_CORREOS_TEMPORALES.concat(typeof GH_CORREOS_ALIAS_BLOQUEADOS==='undefined'?[]:GH_CORREOS_ALIAS_BLOQUEADOS);
   return lista.some(d=>dominio===d||dominio.endsWith('.'+d));
+}
+
+// Por qué no se acepta: un temporal se borra solo; un alias se presta para
+// cuentas falsas. Cada uno con su explicación y qué hacer.
+function mensajeCorreoBloqueado(correo){
+  const dominio=String(correo||'').trim().toLowerCase().split('@').pop();
+  const esAlias=typeof GH_CORREOS_ALIAS_BLOQUEADOS!=='undefined'
+    &&GH_CORREOS_ALIAS_BLOQUEADOS.some(d=>dominio===d||dominio.endsWith('.'+d));
+  return esAlias?MSG_CORREO_ALIAS:MSG_CORREO_TEMPORAL;
 }
 
 function correoYaRegistrado(error){
