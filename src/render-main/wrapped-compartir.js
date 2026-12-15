@@ -265,6 +265,57 @@ function pintarWrappedWebPendiente(caja,estado){
     revisarCierreWrapped(base,cierre);
   });
 }
+// ─── CERRAR EL SEMESTRE DESPUÉS DEL WRAPPED (solo app; Lucas, 2026-12-15) ───
+// Archivar vivía escondido en el menú de Perfil. Quien ya vio su Wrapped y
+// sigue con los ramos del semestre ve en Inicio una tarjeta que invita a
+// cerrarlo para hacer espacio al siguiente o a un ramo de verano. Nunca
+// archiva sola: abre la misma revisión de «Archivar semestre», que muestra qué
+// falta en cada ramo y pide confirmar. Sin estado nuevo: la señal es la misma
+// clave local que apaga los libres del grupo (gradehub_cierre_visto).
+function cierreTrasWrappedListo(estado){
+  return !!(estado&&estado.actual&&estado.listo&&(S.ramos||[]).length&&!(typeof esCuentaProfesor==='function'&&esCuentaProfesor())
+    &&typeof cierreVisto==='function'&&cierreVisto(WRAPPED_PERIODO));
+}
+// «2026-2» → «2027-1»; «2027-1» → «2027-2». Función pura.
+function periodoSiguienteCierre(label){
+  const m=/^(\d{4})-([12])$/.exec(String(label||''));
+  if(!m)return '';
+  return m[2]==='2'?`${Number(m[1])+1}-1`:`${m[1]}-2`;
+}
+function textoCierreTrasWrapped(label,{verano=null}={}){
+  const corto=s=>String(s).replace(/-/g,'\u2011');
+  const siguiente=periodoSiguienteCierre(label);
+  const espacio=siguiente?(verano?`${corto(siguiente)} o un ramo ${enPeriodoVerano(verano)}`:corto(siguiente)):(verano?`lo que viene o un ramo ${enPeriodoVerano(verano)}`:'lo que viene');
+  return {titulo:'Haz espacio para lo que viene',
+    detalle:`Tus ramos y notas de ${corto(label)} se guardan en semestres pasados. Inicio queda libre para ${espacio}.`,
+    boton:`Cerrar ${corto(label)}`,siguiente};
+}
+const colorCierreHome=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#8E8E93';
+function pintarCierreSemestreHome(caja,estado){
+  const verano=typeof temporadaVerano==='function'&&temporadaVerano()&&!(typeof enVerano==='function'&&enVerano())?nombreVerano():null;
+  const texto=textoCierreTrasWrapped(estado.label,{verano});
+  const colores=(S.ramos||[]).slice(0,3).map(r=>colorCierreHome(r&&r.color));
+  const clave=JSON.stringify(['cierre',estado.label,texto,colores]);
+  if(caja.innerHTML&&caja.dataset.estado===clave)return;
+  caja.dataset.estado=clave;
+  caja.classList.add('es-cierre');
+  caja.innerHTML=`<div class="home-wrapped-texto">
+      <span class="home-wrapped-k">Cierre del semestre</span>
+      <strong>${esc(texto.titulo)}</strong>
+      <small>${esc(texto.detalle)}</small>
+      <button id="home-cerrar-semestre" type="button"><span>${esc(texto.boton)}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg></button>
+      <button id="home-wrapped-btn" class="home-cierre-otra" type="button" data-etiqueta="Volver a ver tu semestre"><span>Volver a ver tu semestre</span></button>
+    </div>
+    <div class="home-cierre-espacio" aria-hidden="true">
+      <div class="hce-nuevo"><span>+</span><b>${esc(texto.siguiente?texto.siguiente.replace(/-/g,'\u2011'):'')}</b></div>
+      <div class="hce-caja">${colores.map((c,i)=>`<i style="--hce-c:${c};--hce-i:${i}"></i>`).join('')}<span></span></div>
+    </div>`;
+  document.getElementById('home-cerrar-semestre').addEventListener('click',()=>{
+    if(typeof track==='function')track('cierre_inicio',{periodo:estado.label});
+    prepararArchivoSemestre();
+  });
+  document.getElementById('home-wrapped-btn').addEventListener('click',abrirWrapped);
+}
 function renderWrappedHome(){
   clearTimeout(_wrappedVentanaTimer);
   const caja=document.getElementById('home-wrapped');
@@ -278,6 +329,8 @@ function renderWrappedHome(){
   if(!estado){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;if(_wrapped&&!_wrapped.vistaPrevia)cerrarWrapped(true);return;}
   caja.style.display='grid';
   if(!wrappedEnEsteDispositivo()){pintarWrappedWebHome(caja,estado);return;}
+  if(cierreTrasWrappedListo(estado)){pintarCierreSemestreHome(caja,estado);return;}
+  caja.classList.remove('es-cierre');
   // La tarjeta dice cuánto falta antes de tocar nada: así se sabe que hay que
   // poner la última nota, sin anticipar qué viene después (es sorpresa).
   const texto=textoCierreWrappedHome(estado);
