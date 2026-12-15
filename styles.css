@@ -2775,6 +2775,27 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   background:color-mix(in srgb,var(--fg) 5%,var(--card));font-size:0.875rem;font-weight:600;color:var(--fg);}
 .px-guardado-ok .ic{width:18px;height:18px;color:var(--primary);}
 .px-ver-opciones{display:block;margin:8px 0 0;}
+/* Día de la toma: cada NRC se copia de a uno y los inscritos se marcan. */
+.px-sec{display:flex;align-items:flex-start;gap:10px;}
+.px-sec-cuerpo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+.px-sec-titulo{display:flex;align-items:center;gap:6px;min-height:24px;color:var(--fg);cursor:default;}
+label.px-sec-titulo{min-height:44px;cursor:pointer;}
+.px-sec-texto{font-size:0.8125rem;color:var(--fg2);}
+.px-sec-estado{margin-left:2px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--fg) 8%,transparent);font-size:0.6875rem;font-weight:600;color:var(--fg2);}
+.px-sec-hecho .px-sigla{color:var(--fg2);}
+.px-sec-hecho .px-sec-texto{color:var(--fg3);}
+.px-secciones .px-inscrito{flex:none;width:24px;height:24px;margin:10px 0 0;accent-color:var(--fg);cursor:pointer;}
+.px-nrc-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 0;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);
+  color:var(--fg);font:inherit;font-size:0.875rem;font-weight:600;cursor:pointer;}
+.px-nrc-btn .ic{width:16px;height:16px;color:var(--fg3);}
+.px-nrc-btn.px-copiado{border-color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,var(--card));}
+.px-nrc-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+@media(hover:hover){.px-nrc-btn:hover{background:color-mix(in srgb,var(--fg) 5%,var(--card));}}
+.px-otras{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:0.75rem;color:var(--fg3);}
+.px-otras>span:first-child{flex-basis:100%;}
+.px-otra{display:inline-flex;align-items:center;gap:6px;color:var(--fg2);}
+.px-otra .px-nrc-btn{min-height:44px;padding:0 10px;font-size:0.8125rem;font-weight:500;}
+.px-progreso{margin:4px 0 6px;font-size:0.8125rem;font-weight:600;color:var(--fg2);}
 /* Horarios guardados. */
 .px-guardados{list-style:none;margin:0;padding:0;}
 .px-gd{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--border);}

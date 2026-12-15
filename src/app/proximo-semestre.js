@@ -488,8 +488,67 @@ function proximoSelectorHTML(combinaciones,i){
 }
 // Secciones con NRC, avisos y acciones de lo que se está mirando: una opción
 // (i es su número) o un horario guardado (i = 'guardado').
-function proximoSeccionesHTML(c,orden){
-  return `<ul class="px-secciones">${c.ramos.map(r=>`<li>${orden?`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>`:''}<span class="px-sigla">${esc(r.sigla)}</span> ${esc(proximoSeccionTexto(r.secciones[0]))} <span class="px-nrc px-num">NRC ${esc(r.secciones[0].nrc)}</span>${r.secciones.length>1?`<br><span class="px-otras">Mismo horario: ${r.secciones.slice(1).map(s=>'secc. '+esc(s.seccion)).join(', ')}</span>`:''}</li>`).join('')}</ul>`;
+// Lo que se usa el día de la toma de ramos: por ramo, su NRC listo para
+// copiar de a uno (el portal pide uno por casilla), los NRC de las otras
+// secciones con el mismo horario por si esa se llena, y, en un horario
+// guardado, una casilla para ir marcando lo ya inscrito.
+function proximoNrcBoton(nrc,sigla,seccion){
+  return `<button type="button" class="px-nrc-btn px-num" data-accion="proximoCopiarUno" data-args="${argsAccion(String(nrc),String(sigla),'$this')}" aria-label="Copiar NRC ${esc(nrc)} de ${esc(sigla)}, sección ${esc(seccion)}"><span class="px-nrc-texto">NRC ${esc(nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`;
+}
+function proximoSeccionesHTML(c,orden,g=null){
+  const inscritos=new Set(g&&Array.isArray(g.inscritos)?g.inscritos:[]);
+  const filas=c.ramos.map(r=>{
+    const s=r.secciones[0],hecho=inscritos.has(r.sigla);
+    const casilla=g?`<input type="checkbox" class="px-inscrito" id="px-ins-${esc(r.sigla)}" ${hecho?'checked':''} data-al-cambiar="proximoMarcarInscrito" data-args="${argsAccion(g.id,String(r.sigla),'$marcado')}"/>`:'';
+    const titulo=g?`<label class="px-sec-titulo" for="px-ins-${esc(r.sigla)}">`:'<span class="px-sec-titulo">';
+    const otras=r.secciones.slice(1);
+    return `<li class="px-sec${hecho?' px-sec-hecho':''}">
+      ${casilla}
+      <div class="px-sec-cuerpo">
+        ${titulo}${orden?`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>`:''}<span class="px-sigla">${esc(r.sigla)}</span>${hecho?'<span class="px-sec-estado">Inscrito</span>':''}${g?'</label>':'</span>'}
+        <span class="px-sec-texto">${esc(proximoSeccionTexto(s))}</span>
+        ${proximoNrcBoton(s.nrc,r.sigla,s.seccion)}
+        ${otras.length?`<div class="px-otras"><span>Si se llena, mismo horario:</span>${otras.map(o=>`<span class="px-otra">Secc. ${esc(o.seccion)} ${proximoNrcBoton(o.nrc,r.sigla,o.seccion)}</span>`).join('')}</div>`:''}
+      </div></li>`;
+  }).join('');
+  const progreso=g?`<p class="px-progreso px-num" id="px-progreso">${inscritos.size?`${[...inscritos].filter(x=>c.ramos.some(r=>r.sigla===x)).length} de ${c.ramos.length} inscritos`:'Marca cada ramo a medida que lo inscribes'}</p>`:'';
+  return `${progreso}<ul class="px-secciones">${filas}</ul>`;
+}
+async function proximoCopiarUno(nrc,sigla,boton){
+  nrc=String(nrc||'').replace(/\D/g,'');
+  if(!nrc)return;
+  let ok=true;
+  try{await navigator.clipboard.writeText(nrc);}catch(e){ok=false;}
+  if(typeof track==='function')track('proximo_nrc_copiado',{uno:true});
+  if(!ok){showToast('No se pudo copiar');return;}
+  if(typeof vibrar==='function')vibrar('suave');
+  showToast(`NRC ${nrc} copiado (${sigla})`);
+  const texto=boton&&boton.querySelector?boton.querySelector('.px-nrc-texto'):null;
+  if(!texto)return;
+  boton.classList.add('px-copiado');texto.textContent='Copiado';
+  clearTimeout(boton._pxCopia);
+  boton._pxCopia=setTimeout(()=>{boton.classList.remove('px-copiado');texto.textContent='NRC '+nrc;},1600);
+}
+function proximoMarcarInscrito(id,sigla,marcado){
+  const g=proximoGuardados().find(x=>x.id===id);
+  if(!g)return;
+  const set=new Set(g.inscritos||[]);
+  if(marcado)set.add(sigla);else set.delete(sigla);
+  const inscritos=g.ramos.map(r=>r.sigla).filter(x=>set.has(x));
+  S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,inscritos}:x);
+  save();
+  if(typeof track==='function')track('proximo_inscrito_marcado',{marcado:!!marcado,listos:inscritos.length,total:g.ramos.length});
+  // Solo esta fila y el contador: repintar todo movería el foco del teclado.
+  const casilla=document.getElementById('px-ins-'+sigla),fila=casilla&&typeof casilla.closest==='function'?casilla.closest('.px-sec'):null;
+  if(fila){
+    fila.classList.toggle('px-sec-hecho',!!marcado);
+    const titulo=fila.querySelector('.px-sec-titulo');
+    const estado=titulo&&titulo.querySelector('.px-sec-estado');
+    if(marcado&&titulo&&!estado)titulo.insertAdjacentHTML('beforeend','<span class="px-sec-estado">Inscrito</span>');
+    if(!marcado&&estado)estado.remove();
+  }
+  const prog=document.getElementById('px-progreso');
+  if(prog)prog.textContent=inscritos.length?(inscritos.length===g.ramos.length?`Listo: ${inscritos.length} de ${g.ramos.length} inscritos`:`${inscritos.length} de ${g.ramos.length} inscritos`):'Marca cada ramo a medida que lo inscribes';
 }
 function proximoAccionesHTML(c,i,periodo){
   const ya=i==='guardado'?proximoGuardadoVisto():proximoGuardadoDe(c,periodo);
@@ -526,7 +585,7 @@ function proximoHorariosHTML(datos,estadoRed,opcion=0){
   const activa=`<section class="px-opcion" id="px-op-activa" aria-labelledby="${idTitulo}" data-al-tocar="proximoToqueInicio" data-args-al-tocar="[&quot;$evento&quot;]" data-al-soltar="proximoToqueFin" data-args-al-soltar="[&quot;$evento&quot;]">
       <h3 id="${idTitulo}" class="px-opcion-titulo">${titulo}</h3>
       ${proximoGrillaHTML(c)}
-      ${proximoSeccionesHTML(c)}
+      ${proximoSeccionesHTML(c,null,g)}
       ${avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
       ${proximoAccionesHTML(c,g?'guardado':i,g?g.periodo:datos.periodo)}
     </section>`;
@@ -574,7 +633,7 @@ function proximoPintarEscritorio(caja){
   let centro='',detalle='';
   const pie=(c,periodo,i,orden)=>{
     const avisos=(c.avisos||[]).map(proximoAvisoHorario).filter(Boolean);
-    return proximoSeccionesHTML(c,orden)
+    return proximoSeccionesHTML(c,orden,i==='guardado'?proximoGuardadoVisto():null)
       +(avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'')
       +proximoAccionesHTML(c,i,periodo);
   };
@@ -583,7 +642,7 @@ function proximoPintarEscritorio(caja){
     centro=`<div class="px-centro-cab"><h3 class="px-opcion-titulo" id="px-op-guardado">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h3>
         ${p.ramos.length?'<button type="button" class="btn-cancel px-ver-opciones" data-accion="proximoVerOpciones">Ver opciones</button>':''}</div>
       <div class="px-opcion" id="px-op-activa" aria-labelledby="px-op-guardado">${proximoGrillaHTML(c,{grande:true,orden})}</div>`;
-    detalle=`<h3 class="px-col-titulo">Guardado</h3>${pie(c,g.periodo,'guardado',orden)}`;
+    detalle=`<h3 class="px-col-titulo">Para la toma de ramos</h3>${pie(c,g.periodo,'guardado',orden)}`;
   }else if(!p.ramos.length){
     centro=`<div class="px-centro-vacio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PROXIMO}</svg><p class="px-vacio-titulo">Tu semana aparece acá</p><p class="px-vacio">Agrega los ramos que quieres tomar y te mostramos hasta 5 horarios sin topes, de menos a más días con clases.</p></div>`;
   }else if(p.estadoHorarios==='cargando'){
@@ -623,7 +682,7 @@ function proximoGuardadoVisto(){
 }
 function proximoComboDeGuardado(g){
   return {
-    ramos:g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre,secciones:[{seccion:r.seccion,nrc:r.nrc,profesores:r.profesores||[],cupos:null}]})),
+    ramos:g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre,secciones:[{seccion:r.seccion,nrc:r.nrc,profesores:r.profesores||[],cupos:null},...(r.otras||[]).map(o=>({seccion:o.seccion,nrc:o.nrc,profesores:[],cupos:null}))]})),
     bloques:g.bloques.map(b=>({...b})),diasFijos:g.diasFijos,ventanas:g.ventanas,avisos:[],
   };
 }
@@ -645,7 +704,8 @@ function proximoGuardarHorario(i){
     diasLibres:[..._proximo.diasLibres].filter(d=>PROXIMO_DIAS_SEMANA.includes(d)),
     // En el orden en que se eligieron: así cada ramo conserva su color.
     ramos:c.ramos.slice().sort((a,b)=>_proximo.ramos.findIndex(x=>x.sigla===a.sigla)-_proximo.ramos.findIndex(x=>x.sigla===b.sigla)).map(r=>({sigla:r.sigla,nombre:String(nombres.get(r.sigla)||r.nombre||'').slice(0,80),
-      seccion:r.secciones[0].seccion,nrc:r.secciones[0].nrc,profesores:(r.secciones[0].profesores||[]).slice(0,3)})),
+      seccion:r.secciones[0].seccion,nrc:r.secciones[0].nrc,profesores:(r.secciones[0].profesores||[]).slice(0,3),
+      otras:r.secciones.slice(1,6).map(o=>({seccion:o.seccion,nrc:o.nrc}))})),
     bloques:c.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:String(b.tipo||''),fijo:!!b.fijo})),
     diasFijos:c.diasFijos,ventanas:c.ventanas,
   };
