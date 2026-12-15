@@ -12,6 +12,9 @@
 // Acá se leen las tablas, se buscan los ramos y la revisión es la de Canvas
 // (canvas-notas.js): de a una, con «Omitir», sin pisar una casilla con nota.
 //
+// En ios los botones van con onclick, como canvas-notas.js de esta rama
+// (acciones.js con data-accion solo existe en main).
+//
 // Lo que manda el plugin: [{id, nombre, corto, tabla}], con `tabla` el HTML de
 // <table class="user-grade">…</table> que arma grade/report/user de Moodle.
 
@@ -182,8 +185,8 @@ function renderEmparejarMoodle(){
     '<div class="canvas-nota-lista">'+moodleCursosDraft.map((c,i)=>
       '<section class="canvas-nota"><header class="canvas-nota-contexto"><h4 id="wm-curso-'+i+'">'+esc(c.nombre)+'</h4>'
       +'<p class="canvas-nota-origen">'+c.conNota+(c.conNota===1?' nota publicada':' notas publicadas')+'</p></header>'
-      +'<div class="canvas-nota-campos"><div><label for="wm-ramo-'+i+'">Ramo</label><select class="feedback-select" id="wm-ramo-'+i+'" aria-describedby="wm-curso-'+i+'" data-al-cambiar="elegirRamoMoodle" data-args="'+argsAccion(i,'$valor')+'">'+opcionesRamoMoodle(c.ramoId)+'</select></div></div></section>').join('')+'</div>',
-    '<div class="modal-btns"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button><button class="btn-confirm" type="button" data-accion="revisarNotasMoodle">Seguir</button></div>'
+      +'<div class="canvas-nota-campos"><div><label for="wm-ramo-'+i+'">Ramo</label><select class="feedback-select" id="wm-ramo-'+i+'" aria-describedby="wm-curso-'+i+'" onchange="elegirRamoMoodle('+i+',this.value)">'+opcionesRamoMoodle(c.ramoId)+'</select></div></div></section>').join('')+'</div>',
+    '<div class="modal-btns"><button class="btn-cancel" type="button" onclick="closeModal()">Cancelar</button><button class="btn-confirm" type="button" onclick="revisarNotasMoodle()">Seguir</button></div>'
   ].join('');
 }
 function elegirRamoMoodle(i,ramoId){
@@ -247,7 +250,7 @@ function pintarMoodleAjustes(){
       <h4 id="s-moodle-importar">Importar a GradeHub</h4>
       <p>Revisas cada nota antes de guardarla.</p>
       <div class="canvas-filas">
-        <button type="button" class="canvas-fila" data-accion="traerNotasMoodle">
+        <button type="button" class="canvas-fila" onclick="traerNotasMoodle()">
           ${iconoAjustesCanvas(PERFIL_ICONOS.ficha||'','canvas-fila-icono')}
           <span><strong>Traer notas</strong><small>Calificaciones publicadas</small></span>
           ${iconoAjustesCanvas('<path d="m9 6 6 6-6 6"/>','canvas-fila-flecha')}
@@ -256,5 +259,5 @@ function pintarMoodleAjustes(){
     </section>
     <p class="canvas-aviso" id="s-moodle-estado" role="status" aria-atomic="true"></p>
     <p class="settings-help">Tu clave la escribes solo en la página de Microsoft: GradeHub no la ve ni la guarda. Tus notas se leen en este teléfono y solo se guardan las que apruebes.</p>
-    <button type="button" class="canvas-desconectar" data-accion="olvidarSesionMoodle" data-args="[true]">Cerrar sesión de ${esc(portal.nombre)}</button>`;
+    <button type="button" class="canvas-desconectar" onclick="olvidarSesionMoodle(true)">Cerrar sesión de ${esc(portal.nombre)}</button>`;
 }
