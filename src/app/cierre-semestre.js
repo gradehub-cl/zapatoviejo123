@@ -255,3 +255,68 @@ async function enviarDiscrepanciasCierre(){
     if(cambios&&currentUser&&currentUser.id===cuenta&&S===estado)save();
   }
 }
+
+// ─── DESPUÉS DEL WRAPPED (solo app; Lucas, 2026-12-15) ──────────────────────
+// Visto el Wrapped, su tarjeta sale de Inicio y queda una fila en Perfil para
+// verlo de nuevo, con su misma hoja. En Inicio aparece aparte «Haz espacio
+// para lo que viene»: archivar vivía escondido en el menú de Perfil. Nunca
+// archiva sola: abre la revisión de «Archivar semestre», que dice qué falta
+// en cada ramo y pide confirmar. Sin estado nuevo: la señal es la misma clave
+// local que apaga los libres del grupo (gradehub_cierre_visto, por cuenta).
+// Vive acá y no junto al Wrapped por el presupuesto de render-main.js.
+function wrappedYaVisto(){return typeof cierreVisto==='function'&&cierreVisto(WRAPPED_PERIODO);}
+function cierreTrasWrappedListo(estado){
+  return !!(estado&&estado.actual&&estado.listo&&(S.ramos||[]).length&&!(typeof esCuentaProfesor==='function'&&esCuentaProfesor())&&wrappedYaVisto());
+}
+// «2026-2» → «2027-1»; «2027-1» → «2027-2». Función pura.
+function periodoSiguienteCierre(label){
+  const m=/^(\d{4})-([12])$/.exec(String(label||''));
+  if(!m)return '';
+  return m[2]==='2'?`${Number(m[1])+1}-1`:`${m[1]}-2`;
+}
+const periodoSinCorte=s=>String(s).replace(/-/g,'‑');
+function textoCierreTrasWrapped(label,{verano=null}={}){
+  const siguiente=periodoSiguienteCierre(label);
+  const lugar=siguiente?periodoSinCorte(siguiente):'lo que viene';
+  const espacio=verano?`${lugar} o un ramo ${enPeriodoVerano(verano)}`:lugar;
+  return {titulo:'Haz espacio para lo que viene',
+    detalle:`Tus ramos y notas de ${periodoSinCorte(label)} se guardan en semestres pasados. Inicio queda libre para ${espacio}.`,
+    boton:`Cerrar ${periodoSinCorte(label)}`,siguiente};
+}
+const colorCierreHome=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#8E8E93';
+function renderCierreSemestreHome(){
+  const caja=document.getElementById('home-cierre');if(!caja)return;
+  const estado=wrappedEnEsteDispositivo()&&estadoCierreWrapped();
+  if(!cierreTrasWrappedListo(estado)){caja.hidden=true;caja.innerHTML='';delete caja.dataset.estado;return;}
+  const verano=typeof temporadaVerano==='function'&&temporadaVerano()&&!(typeof enVerano==='function'&&enVerano())?nombreVerano():null;
+  const texto=textoCierreTrasWrapped(estado.label,{verano});
+  const colores=(S.ramos||[]).slice(0,3).map(r=>colorCierreHome(r&&r.color));
+  const clave=JSON.stringify([estado.label,texto,colores]);
+  caja.hidden=false;
+  if(caja.innerHTML&&caja.dataset.estado===clave)return;
+  caja.dataset.estado=clave;
+  caja.innerHTML=`<div class="home-cierre-texto">
+      <h2 id="home-cierre-titulo">${esc(texto.titulo)}</h2>
+      <p>${esc(texto.detalle)}</p>
+      <button type="button" class="accion-principal" id="home-cerrar-semestre">${esc(texto.boton)}</button>
+    </div>
+    <div class="home-cierre-espacio" aria-hidden="true">
+      <div class="hce-nuevo"><span>+</span>${texto.siguiente?`<b>${esc(periodoSinCorte(texto.siguiente))}</b>`:''}</div>
+      <div class="hce-caja">${colores.map((c,i)=>`<i style="--hce-c:${c};--hce-i:${i}"></i>`).join('')}<span></span></div>
+    </div>`;
+  document.getElementById('home-cerrar-semestre').addEventListener('click',()=>{
+    if(typeof track==='function')track('cierre_inicio',{periodo:estado.label});
+    prepararArchivoSemestre();
+  });
+}
+// La fila de Perfil: la misma hoja cuadriculada del Wrapped, entera tocable.
+function htmlWrappedPerfil(){
+  if(!wrappedEnEsteDispositivo()||!wrappedYaVisto()||(typeof esCuentaProfesor==='function'&&esCuentaProfesor()))return '';
+  const estado=estadoCierreWrapped();
+  if(!estado||!estado.listo)return '';
+  const label=periodoSinCorte(estado.label);
+  return `<button type="button" class="home-wrapped perfil-wrapped" data-perfil="wrapped">
+      <span class="perfil-wrapped-texto"><span class="home-wrapped-k">Tu Wrapped</span><strong>${esc(label)} en historias</strong><small>Vuelve a ver tu semestre</small></span>
+      <span class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>`;
+}

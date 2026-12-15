@@ -3686,26 +3686,29 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .home-wrapped-pila b{font-size:13px;font-variant-numeric:tabular-nums;}
 /* En pantallas angostas el botón necesita todo el ancho: las burbujas se van. */
 @media(max-width:359px){.home-wrapped{grid-template-columns:1fr;}.home-wrapped-pila{display:none;}}
-/* Cerrar el semestre tras el Wrapped: la misma hoja, ahora con una caja donde
-   entran los ramos y un espacio punteado para el semestre que viene. */
-.home-wrapped.es-cierre .home-wrapped-texto{animation:homeWrappedEntra var(--motion-screen) var(--ease-out) backwards;}
-.home-wrapped.es-cierre button#home-cerrar-semestre svg{animation:none;}
-.home-wrapped.es-cierre button.home-cierre-otra{margin:0;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;box-shadow:none;color:#1D1D1F;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;}
-.home-wrapped.es-cierre button.home-cierre-otra::after{content:none;}
-.home-wrapped.es-cierre button.home-cierre-otra:active{transform:none;opacity:.6;}
-@media(hover:hover) and (pointer:fine){.home-wrapped.es-cierre button.home-cierre-otra:hover{transform:none;box-shadow:none;}}
-.home-cierre-espacio{display:flex;flex-direction:column;align-items:center;gap:10px;width:76px;}
-.hce-nuevo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:68px;height:58px;border:2px dashed #1D1D1F;border-radius:12px;box-sizing:border-box;background:rgba(255,255,255,.55);}
-.hce-nuevo span{font-size:22px;line-height:1;font-weight:800;animation:hceLatido 2.8s var(--ease-standard) infinite;}
-.hce-nuevo b{font-size:13px;font-variant-numeric:tabular-nums;}
-.hce-caja{position:relative;width:68px;height:56px;}
-.hce-caja i{position:absolute;left:calc(8px + var(--hce-i)*5px);right:calc(18px - var(--hce-i)*5px);top:calc(var(--hce-i)*7px);height:26px;border:1.5px solid #1D1D1F;border-radius:5px;background:var(--hce-c);box-sizing:border-box;animation:hceEntra 3.6s var(--ease-standard) infinite;animation-delay:calc(var(--hce-i)*.25s);}
-.hce-caja span{position:absolute;left:0;right:0;bottom:0;height:26px;border:2px solid #1D1D1F;border-radius:4px 4px 8px 8px;box-sizing:border-box;background:#F2F23A;}
-.hce-caja span::before{content:"";position:absolute;left:24px;right:24px;top:9px;height:2px;border-radius:1px;background:#1D1D1F;}
+/* Cerrar el semestre tras el Wrapped: la tarjeta de Inicio de siempre, con una
+   caja donde entran los ramos y un espacio punteado para lo que viene. */
+.app-nativa .home-cierre:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;animation:homeWrappedEntra var(--motion-screen) var(--ease-out) backwards;}
+.app-nativa .home-cierre .home-cierre-texto p{margin-bottom:14px;}
+.app-nativa .home-cierre .accion-principal{margin:0;}
+.home-cierre-espacio{display:flex;flex-direction:column;align-items:center;gap:10px;width:72px;}
+.hce-nuevo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:56px;border:2px dashed var(--fg3);border-radius:12px;box-sizing:border-box;color:var(--fg);}
+.hce-nuevo span{font-size:22px;line-height:1;font-weight:700;animation:hceLatido 2.8s var(--ease-standard) infinite;}
+.hce-nuevo b{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;}
+.hce-caja{position:relative;width:64px;height:54px;}
+.hce-caja i{position:absolute;left:calc(8px + var(--hce-i)*5px);right:calc(18px - var(--hce-i)*5px);top:calc(var(--hce-i)*7px);height:26px;border-radius:5px;background:var(--hce-c);box-shadow:0 0 0 1.5px var(--bg2);animation:hceEntra 3.6s var(--ease-standard) infinite;animation-delay:calc(var(--hce-i)*.25s);}
+.hce-caja span{position:absolute;left:0;right:0;bottom:0;height:26px;border-radius:4px 4px 9px 9px;background:var(--primary);}
+.hce-caja span::before{content:"";position:absolute;left:22px;right:22px;top:9px;height:2.5px;border-radius:2px;background:var(--bg2);}
 @keyframes hceEntra{0%,15%{transform:translateY(-6px);}45%,80%{transform:translateY(4px);}100%{transform:translateY(-6px);}}
 @keyframes hceLatido{0%,70%,100%{transform:none;}80%{transform:scale(1.2);}}
-@media(max-width:359px){.home-cierre-espacio{display:none;}}
-@media(prefers-reduced-motion:reduce){.home-wrapped.es-cierre .home-wrapped-texto,.hce-nuevo span,.hce-caja i{animation:none;}}
+@media(max-width:359px){.app-nativa .home-cierre:not([hidden]){grid-template-columns:1fr;}.home-cierre-espacio{display:none;}}
+/* Perfil: volver a ver el Wrapped, con la hoja cuadriculada de su tarjeta. */
+.home-wrapped.perfil-wrapped{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin:20px 0 0;padding:16px 18px;min-height:44px;border:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--motion-press) var(--ease-out);}
+.home-wrapped.perfil-wrapped:active{transform:scale(.98);}
+.home-wrapped.perfil-wrapped:focus-visible{outline:3px solid #2F45C4;outline-offset:3px;}
+.perfil-wrapped-texto{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.perfil-wrapped strong{font-size:19px;font-variant-numeric:tabular-nums;}
+@media(prefers-reduced-motion:reduce){.app-nativa .home-cierre:not([hidden]),.hce-nuevo span,.hce-caja i,.perfil-wrapped .home-wrapped-pila i:nth-child(n){animation:none;}.perfil-wrapped .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}.perfil-wrapped .home-wrapped-pila i:nth-child(3){background:#F2F23A;}}
 @keyframes homeWrappedEntra{from{opacity:0;transform:translateY(10px) scale(.98);}}
 @keyframes homeWrappedBrillo{0%{transform:translateX(-140%) skewX(-20deg);}45%,100%{transform:translateX(340%) skewX(-20deg);}}
 @keyframes homeWrappedFlecha{0%,60%,100%{transform:none;}30%{transform:translateX(3px);}}

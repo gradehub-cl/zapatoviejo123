@@ -24,20 +24,30 @@ ctx.window.Capacitor={isNativePlatform:()=>true}; // El Wrapped se abre en la ap
 let visto=null;ctx.localStorage.getItem=k=>k==='gradehub_cierre_visto'?visto:null;
 const cat=(id,peso,valor)=>({id,nombre:id,peso,directNota:true,notas:valor==null?[]:[{id:'n-'+id,nombre:'Evaluación '+id,valor,peso:1}]});
 const ramo=(id,valor=5,color='#456789')=>({id,nombre:'Ramo '+id,color,creditos:null,origen:null,categorias:[cat(id,100,valor)],gates:[]});
-const mostrar=(rs,extra={})=>{set('S',{...run('freshState()'),tenant:'uc',ramos:rs,historial:[],...extra});ids['home-wrapped']=undefined;run('renderWrappedHome()');return ids['home-wrapped'].innerHTML;};
 const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
-check('sin ver el Wrapped, Inicio sigue invitando al Wrapped',()=>{
-  visto=null;const html=mostrar([ramo('a')]);
-  assert.match(html,/Semestre terminado/);assert.doesNotMatch(html,/Cerrar 2026/);
+const mostrar=(rs,extra={})=>{set('S',{...run('freshState()'),tenant:'uc',ramos:rs,historial:[],...extra});ids['home-wrapped']=undefined;ids['home-cierre']=undefined;run('renderWrappedHome()');return {wrapped:ids['home-wrapped'].innerHTML,cierre:ids['home-cierre'].innerHTML,oculto:ids['home-cierre'].hidden,perfil:run('htmlWrappedPerfil()')};};
+check('sin ver el Wrapped, Inicio sigue con el Wrapped y sin cierre ni fila en Perfil',()=>{
+  visto=null;const v=mostrar([ramo('a')]);
+  assert.match(v.wrapped,/Semestre terminado/);assert.equal(v.cierre,'');assert.equal(v.oculto,true);assert.equal(v.perfil,'');
 });
-check('tras ver el Wrapped, Inicio ofrece cerrar el semestre y hacer espacio',()=>{
-  visto='local|2026-2';const html=mostrar([ramo('a'),ramo('b',6,'#E0457B')]);
-  assert.match(html,/Haz espacio para lo que viene/);
-  assert.match(html,/Cerrar 2026‑2/);
-  assert.match(html,/2027‑1/,'nombra el semestre que viene');
-  assert.match(html,/un ramo en TAV/,'en diciembre ofrece la TAV de la UC');
-  assert.match(html,/Volver a ver tu semestre/);
-  assert.match(html,/--hce-c:#E0457B/,'la caja usa los colores de los ramos');
+check('tras ver el Wrapped, su tarjeta se va y queda el cierre aparte',()=>{
+  visto='local|2026-2';const v=mostrar([ramo('a'),ramo('b',6,'#E0457B')]);
+  assert.equal(v.wrapped,'','la tarjeta del Wrapped desaparece');
+  assert.equal(v.oculto,false);
+  assert.match(v.cierre,/Haz espacio para lo que viene/);
+  assert.match(v.cierre,/Cerrar 2026‑2/);
+  assert.match(v.cierre,/2027‑1/,'nombra el semestre que viene');
+  assert.match(v.cierre,/un ramo en TAV/,'en diciembre ofrece la TAV de la UC');
+  assert.match(v.cierre,/--hce-c:#E0457B/,'la caja usa los colores de los ramos');
+  assert.doesNotMatch(v.cierre,/Wrapped/);
+});
+check('Perfil ofrece volver a verlo, con la hoja del Wrapped',()=>{
+  visto='local|2026-2';const v=mostrar([ramo('a')]);
+  assert.match(v.perfil,/data-perfil="wrapped"/);assert.match(v.perfil,/2026‑2 en historias/);assert.match(v.perfil,/Vuelve a ver tu semestre/);
+  const arch={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,15),ramos:[ramo('a')]};
+  assert.match(mostrar([],{historial:[arch]}).perfil,/en historias/,'sigue en Perfil después de archivar');
+  ctx.window.Capacitor=undefined;assert.equal(mostrar([ramo('a')]).perfil,'','en la web no hay Wrapped que reabrir');
+  ctx.window.Capacitor={isNativePlatform:()=>true};
 });
 check('el botón no archiva solo: abre la revisión de siempre',()=>{
   visto='local|2026-2';mostrar([ramo('a')]);
@@ -46,17 +56,17 @@ check('el botón no archiva solo: abre la revisión de siempre',()=>{
   assert.equal(abrio,1);assert.equal(run('S.ramos.length'),1);assert.equal(run('S.historial.length'),0);
 });
 check('un color raro no entra al estilo',()=>{
-  visto='local|2026-2';const html=mostrar([ramo('a',5,'red;background:url(x)')]);
-  assert.doesNotMatch(html,/url\(x\)/);assert.match(html,/--hce-c:#8E8E93/);
+  visto='local|2026-2';const v=mostrar([ramo('a',5,'red;background:url(x)')]);
+  assert.doesNotMatch(v.cierre,/url\(x\)/);assert.match(v.cierre,/--hce-c:#8E8E93/);
 });
-check('si falta una nota o ya archivó, no aparece',()=>{
+check('si falta una nota o ya archivó, no hay cierre',()=>{
   visto='local|2026-2';
-  assert.doesNotMatch(mostrar([ramo('a',null)]),/Cerrar 2026/);
+  assert.equal(mostrar([ramo('a',null)]).cierre,'');
   const arch={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,15),ramos:[ramo('a')]};
-  assert.doesNotMatch(mostrar([],{historial:[arch]}),/Cerrar 2026/);
+  const v=mostrar([],{historial:[arch]});assert.equal(v.cierre,'');assert.equal(v.wrapped,'');
 });
 check('otra cuenta en el mismo teléfono no hereda la marca',()=>{
-  visto='otra|2026-2';assert.doesNotMatch(mostrar([ramo('a')]),/Cerrar 2026/);
+  visto='otra|2026-2';const v=mostrar([ramo('a')]);assert.equal(v.cierre,'');assert.match(v.wrapped,/Semestre terminado/);
 });
 check('el semestre siguiente sale bien',()=>{
   assert.equal(run('periodoSiguienteCierre("2026-2")'),'2027-1');
