@@ -267,6 +267,7 @@ function pintarWrappedWebPendiente(caja,estado){
 }
 function renderWrappedHome(){
   clearTimeout(_wrappedVentanaTimer);
+  renderCierreSemestreHome();
   const caja=document.getElementById('home-wrapped');
   if(!caja)return;
   if(ramosWrapped())_wrappedVentanaTimer=setTimeout(renderWrappedHome,60000-Date.now()%60000);
@@ -278,6 +279,9 @@ function renderWrappedHome(){
   if(!estado){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;if(_wrapped&&!_wrapped.vistaPrevia)cerrarWrapped(true);return;}
   caja.style.display='grid';
   if(!wrappedEnEsteDispositivo()){pintarWrappedWebHome(caja,estado);return;}
+  // Quien ya lo vio no lo tiene más en Inicio: vuelve a verlo desde Perfil.
+  // No se cierra el Wrapped abierto: la marca se pone justo al abrirlo.
+  if(wrappedYaVisto()){caja.style.display='none';caja.innerHTML='';delete caja.dataset.estado;return;}
   // La tarjeta dice cuánto falta antes de tocar nada: así se sabe que hay que
   // poner la última nota, sin anticipar qué viene después (es sorpresa).
   const texto=textoCierreWrappedHome(estado);
