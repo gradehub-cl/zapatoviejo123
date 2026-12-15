@@ -7926,7 +7926,6 @@ button.amigos-cifra:active{opacity:.55;}
 
 /* Cuenta de centro de alumnos (centros.js). Fase 1: postular, directiva y traspaso. */
 .centro-mono{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:750;letter-spacing:.02em;}
-.centro-mono-vacio{background:var(--muted);color:var(--fg2);}
 .centro-mono-grande{width:56px;height:56px;border-radius:16px;font-size:1rem;}
 .perfil-avatar.centro-avatar-mini{width:36px;height:36px;font-size:.9375rem;}
 .centro-cabecera{cursor:default;}
@@ -8033,6 +8032,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .admin-centro-meta{margin:8px 0;color:var(--fg2);font-size:.8125rem;line-height:1.5;}
 .admin-centro-meta a{color:var(--primary);font-weight:600;}
 .admin-centros-otros summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--primary);font-weight:600;}
+.admin-centros .admin-centros-resumen{margin:8px 0 4px;}
+.admin-centro-sub{margin:20px 0 8px;font-size:.9375rem;font-weight:650;}
+.admin-centro .admin-revision-acciones{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px;}
+.admin-centro .admin-revision-acciones .btn-confirm{width:100%;}
+.admin-centro-detalle{margin-top:8px;padding:4px 0 8px;}
+.admin-centro-detalle .centro-lista>li.admin-centro-item{align-items:flex-start;}
+.admin-centro-detalle .centro-miembro-t .admin-centro-cuerpo{color:var(--fg);font-size:.875rem;line-height:1.45;margin:2px 0;overflow-wrap:anywhere;white-space:pre-line;}
+.admin-centro-detalle .centro-miembro-t a{color:var(--primary);overflow-wrap:anywhere;}
+.admin-centro-detalle .num{font-variant-numeric:tabular-nums;}
 
 /* ─── Tutorial por pantalla (tutorial-pantallas.js) ─────────────────────────
    Un foco que encierra una herramienta y una burbuja que dice para qué sirve.
