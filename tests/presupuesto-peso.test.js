@@ -21,7 +21,9 @@ const TOPES={
   'app.js':458*KB,
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
-  'profesor.js':123*KB,
+  // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
+  // acciones, cifras y detalle). Solo admin: profesor.js se baja al abrirlo.
+  'profesor.js':125*KB,
   // +2 KB (15-12-2026, #1882): «Cómo les fue», notas finales reales en la
   // hoja «Cómo es este ramo». Lo usan los estudiantes al elegir ramos, así que
   // no puede ir en profesor.js; la hoja vive en render-main.js.
