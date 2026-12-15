@@ -763,6 +763,7 @@ function copiarHorariosGuardados(v){
   const dias=new Set(['L','M','W','J','V','S','D']),texto=(x,n)=>typeof x==='string'?x.replace(/\s+/g,' ').trim().slice(0,n):'';
   const sigla=x=>typeof x==='string'&&/^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$/.test(x)?x:null;
   const entero=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max?x:null;
+  const nrcValido=x=>entero(typeof x==='string'&&/^\d{1,9}$/.test(x)?Number(x):x,0,999999999);
   const vistos=new Set(),out=[];
   for(const g of v){
     if(!g||typeof g!=='object'||Array.isArray(g)||out.length>=12)continue;
@@ -770,8 +771,11 @@ function copiarHorariosGuardados(v){
     const periodo=typeof g.periodo==='string'&&/^\d{4}-[12v]$/.test(g.periodo)?g.periodo:null;
     const ramos=(Array.isArray(g.ramos)?g.ramos:[]).slice(0,8).map(r=>r&&typeof r==='object'?{
       sigla:sigla(r.sigla),nombre:texto(r.nombre,80),seccion:entero(r.seccion,0,999),
-      nrc:entero(typeof r.nrc==='string'&&/^\d{1,9}$/.test(r.nrc)?Number(r.nrc):r.nrc,0,999999999),
+      nrc:nrcValido(r.nrc),
       profesores:(Array.isArray(r.profesores)?r.profesores:[]).map(p=>texto(p,80)).filter(Boolean).slice(0,3),
+      // Otras secciones con el mismo horario: el plan B si esa se llena.
+      otras:(Array.isArray(r.otras)?r.otras:[]).slice(0,5).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc)}:null)
+        .filter(o=>o&&o.seccion!==null&&o.nrc!==null),
     }:null).filter(r=>r&&r.sigla&&r.seccion!==null&&r.nrc!==null);
     const siglas=new Set(ramos.map(r=>r.sigla));
     const bloques=(Array.isArray(g.bloques)?g.bloques:[]).slice(0,120).map(b=>b&&typeof b==='object'?{
@@ -783,7 +787,10 @@ function copiarHorariosGuardados(v){
       id:g.id,nombre:texto(g.nombre,60)||'Horario',periodo,
       creado:typeof g.creado==='string'&&!Number.isNaN(Date.parse(g.creado))?g.creado.slice(0,30):null,
       diasLibres:[...new Set((Array.isArray(g.diasLibres)?g.diasLibres:[]).filter(d=>dias.has(d)))],
-      ramos,bloques,diasFijos:entero(g.diasFijos,0,7)??new Set(bloques.filter(b=>b.fijo).map(b=>b.dia)).size,
+      ramos,bloques,
+      // Ramos que ya marcó como inscritos el día de la toma.
+      inscritos:[...new Set((Array.isArray(g.inscritos)?g.inscritos:[]).filter(x=>siglas.has(x)))],
+      diasFijos:entero(g.diasFijos,0,7)??new Set(bloques.filter(b=>b.fijo).map(b=>b.dia)).size,
       ventanas:entero(g.ventanas,0,99)??0,
     });
   }
