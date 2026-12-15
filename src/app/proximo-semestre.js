@@ -198,7 +198,7 @@ function proximoDiasHTML(){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
   return `<div class="px-dias" role="group" aria-labelledby="px-dias-titulo">
       <span id="px-dias-titulo" class="px-label">Día libre</span>
-      ${PROXIMO_DIAS_SEMANA.map(d=>`<button type="button" class="px-dia" aria-pressed="${_proximo.diasLibres.has(d)}" aria-label="${nombreDia[d]} libre" data-accion="proximoAlternarDia" data-args="${argsAccion(String(d),'$this')}">${d==='W'?'Mi':nombreDia[d].slice(0,2)}</button>`).join('')}
+      ${PROXIMO_DIAS_SEMANA.map(d=>`<button type="button" class="px-dia" aria-pressed="${_proximo.diasLibres.has(d)}" aria-label="${nombreDia[d]} libre" data-dia="${d}" data-accion="proximoAlternarDia" data-args="${argsAccion(String(d),'$this')}">${d==='W'?'Mi':nombreDia[d].slice(0,2)}</button>`).join('')}
     </div>`;
 }
 
@@ -668,7 +668,7 @@ function proximoAbrirGuardado(id){
   _proximo.opcion=0;
   if(typeof track==='function')track('proximo_horario_abierto',{ancho:_proximo.paso==='todo'});
   if(_proximo.paso==='todo'){
-    document.querySelectorAll('#modal .px-dia').forEach(b=>{const d=(JSON.parse(b.dataset.args||'[]')[0]);b.setAttribute('aria-pressed',String(_proximo.diasLibres.has(d)));});
+    document.querySelectorAll('#modal .px-dia').forEach(b=>b.setAttribute('aria-pressed',String(_proximo.diasLibres.has(b.dataset.dia))));
     proximoPintarRamos();
     proximoRecargarHorarios();
   }else proximoVerHorarios();
