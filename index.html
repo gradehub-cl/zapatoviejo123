@@ -753,7 +753,9 @@ document.querySelectorAll('[data-rnota]').forEach(e=>e.innerHTML=est(5)+'<b>'+co
 /* Logos de «Funciona con» apilados: con el cursor (o un toque) se separan
    y quedan flotando (Lucas 15-12). */
 (()=>{const p=document.getElementById('lp-ag-pila');if(!p)return;
-p.addEventListener('click',()=>p.classList.toggle('lp-abre'));})();
+/* Una vez abiertos se quedan abiertos (Lucas 15-12). */
+const abrir=()=>p.classList.add('lp-abre');
+p.addEventListener('pointerenter',abrir);p.addEventListener('click',abrir);})();
 
 /* Estudia con tu agente (Lucas 13-12). Conversaciones de ejemplo; las
    herramientas nombradas son las del conector de GradeHub (functions/mcp). */
