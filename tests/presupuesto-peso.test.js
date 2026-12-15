@@ -31,7 +31,10 @@ const TOPES={
   'render-agenda.js':25*KB,
   'styles.css':163*KB,
 };
-const TOPE_TOTAL=1165*KB;  // + 4% sobre 1.100 KB y la holgura de data.js
+// +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
+// archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
+// de semestre, que ya vive en app.js; no hay pestaña ni rol al que diferirlo.
+const TOPE_TOTAL=1166*KB;  // + 4% sobre 1.100 KB y la holgura de data.js
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

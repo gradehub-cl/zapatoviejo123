@@ -856,6 +856,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .gpa-start-btn{min-height:44px;margin-top:14px;padding:11px 18px;background:var(--primary);color:var(--primary-fg);border:none;border-radius:11px;font-size:0.84375rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;letter-spacing:-.01em;transition:transform var(--motion-press),box-shadow var(--motion-fast);}
 @media(hover:hover) and (pointer:fine){.gpa-start-btn:hover{box-shadow:0 6px 16px -4px color-mix(in srgb,var(--primary),transparent 55%);}}
 .gpa-start-btn:active{transform:scale(.98);}
+/* Horario guardado del próximo semestre en Inicio vacío: va primero y es la única acción principal. */
+#gpa-empty-hint .gpa-plan-btn{order:-1;margin-left:0;background:var(--primary);color:var(--primary-fg);}
+#gpa-empty-hint.con-plan .gpa-start-btn:not(.gpa-plan-btn){background:var(--muted);color:var(--fg);}
 .gpa-start-btn+.gpa-start-btn{margin-left:8px;background:var(--muted);color:var(--fg);}
 /* Chip micro-estadísticas debajo del promedio (aprobados / riesgo / pendientes) */
 .gpa-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
