@@ -37,16 +37,27 @@ function armadorProfeCoincide(preferido,profesor){
   return p.every(x=>palabras.has(x));
 }
 // Los bloques horarios del armador salen de un solo lugar: la tabla de cada
-// universidad en src/data/horarios.js. Hoy solo la UC tiene armador; otra U
-// usará sus propios bloques apenas su tabla exista (sin tocar la pantalla).
+// universidad en src/data/horarios.js. La UC arma con BuscaCursos; las demás
+// U arman a mano sobre sus bloques (armador-manual.js).
 // La tabla es BLOQUES_HORARIO (bloquesHorarioDe): número de módulo → [inicio, fin].
+// Bloques de una hora, de 08:00 a 22:00, para la U o carrera sin tabla
+// oficial: con ellos se arma a mano (armador-manual.js).
+function armadorBloquesGenericos(){
+  const dos=n=>String(n).padStart(2,'0');
+  return {clave:'horas',nombre:'Bloques de una hora',generica:true,almuerzo:null,fuente:'',
+    bloques:Array.from({length:14},(_,i)=>({etiqueta:String(i+1),inicio:`${dos(8+i)}:00`,fin:`${dos(9+i)}:00`}))};
+}
+function armadorTablaBloques(tenant){
+  if(typeof bloquesHorarioDe!=='function')return null;
+  return bloquesHorarioDe(tenant,typeof S!=='undefined'?S.carrera:'')||(tenant&&tenant!=='uc'?armadorBloquesGenericos():bloquesHorarioDe('uc'));
+}
 function armadorModulosValidos(tenant=typeof S!=='undefined'?S.tenant:'uc'){
-  const t=(typeof bloquesHorarioDe==='function'&&(bloquesHorarioDe(tenant,typeof S!=='undefined'?S.carrera:'')||bloquesHorarioDe('uc')));
+  const t=armadorTablaBloques(tenant);
   return t?Object.fromEntries(t.bloques.map(b=>[b.etiqueta,[b.inicio,b.fin]])):{};
 }
 // El primer módulo después del almuerzo de la U, o null si no tiene almuerzo.
 function armadorModuloTrasAlmuerzo(tenant=typeof S!=='undefined'?S.tenant:'uc'){
-  const t=typeof bloquesHorarioDe==='function'&&(bloquesHorarioDe(tenant,typeof S!=='undefined'?S.carrera:'')||bloquesHorarioDe('uc'));
+  const t=armadorTablaBloques(tenant);
   const b=t&&t.almuerzo&&t.bloques.find(x=>x.inicio===t.almuerzo[1]);
   return b?Number(b.etiqueta):null;
 }
@@ -61,7 +72,8 @@ function armadorOrdenDia(d){
 // Lleva una fila de la RPC a bloques {dia,modulo,tipo,fijo} y marca si la
 // fuente traía bloques incompletos (sin día o sin módulo).
 function armadorBloquesSeccion(fila,{ayudantiaFlexible=true}={}){
-  const modulos=armadorModulosValidos(),dias=armadorDiasValidos();
+  // Las secciones vienen de BuscaCursos: sus módulos son siempre los de la UC.
+  const modulos=armadorModulosValidos('uc'),dias=armadorDiasValidos();
   const bloques=[];let incompleto=false;
   for(const b of Array.isArray(fila&&fila.horario)?fila.horario:[]){
     const modulo=Number(b&&b.modulo);

@@ -9548,6 +9548,54 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-punto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rp-score);}
 @media(prefers-reduced-motion:reduce){:root .rp-tarjeta:active{transform:none;}}
 
+/* ─── Ficha de profesor (src/render-main/ramos-profes.js, Lucas 2026-12-16) ───
+   Distinta de la del ramo: cabeza con iniciales (HIG: identidad de una
+   persona), estrellas en vez de anillo, y sus ramos como lista agrupada
+   tocable (HIG: Lists and tables). Filas de 44 pt mínimo y cifras tabulares. */
+:root .fp-cabeza{display:flex;align-items:center;gap:14px;margin:0 0 18px;}
+:root .fp-avatar{flex:0 0 auto;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--primary) 16%,var(--card));color:var(--fg);font-size:1.25rem;font-weight:700;letter-spacing:.02em;}
+:root .fp-cabeza-textos{min-width:0;}
+:root .fp-cabeza .modal-title.fp-nombre{margin:0;}
+:root .fp-sub{margin:2px 0 0;font-size:.875rem;color:var(--fg2);}
+:root .fp-hero{margin:0 0 12px;padding:16px;border-radius:16px;background:var(--muted);}
+:root .fp-hero-titulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+:root .fp-hero-fila{display:flex;align-items:center;gap:14px;}
+:root .fp-hero-cifra{font-size:2.75rem;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .fp-hero-de{display:flex;flex-direction:column;gap:4px;}
+:root .fp-hero-de small{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .fp-hero-vacio p:last-child{margin:0;font-size:.875rem;color:var(--fg2);}
+:root .fp-estrellas{display:inline-flex;gap:2px;}
+:root .fp-estrellas svg{width:22px;height:22px;}
+:root .fp-estrella-fondo{fill:color-mix(in srgb,var(--fg) 16%,transparent);}
+:root .fp-estrella-llena{fill:var(--estrella);}
+:root .fp-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px;}
+:root .fp-dato{padding:10px 12px;border:1px solid var(--border);border-radius:12px;min-width:0;}
+:root .fp-dato b{display:flex;align-items:center;gap:6px;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .fp-dato b small{font-size:.75rem;font-weight:500;color:var(--fg2);}
+:root .fp-dato b.fp-con-punto::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rp-score);}
+:root .fp-dato>span{display:block;margin-top:2px;font-size:.75rem;color:var(--fg2);}
+:root .fp-bloque h3{margin:22px 0 10px;font-size:1rem;font-weight:700;}
+:root .fp-bloque .rp-comentarios{margin-bottom:0;}
+:root .fp-ramos{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card);}
+:root .fp-ramo{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 12px 12px 16px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+:root .fp-ramo+.fp-ramo{border-top:1px solid var(--border);}
+:root .fp-ramo:active{background:var(--muted);}
+:root .fp-ramo:focus-visible,:root .rr-fila-profe:focus-visible,:root .rp-tabla-profe:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+:root .fp-ramo-textos{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+:root .fp-ramo-nombre{font-size:.9375rem;font-weight:650;}
+:root .fp-ramo-sub,:root .fp-ramo-linea{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .fp-ramo-linea{color:var(--fg);}
+:root .fp-ramo-score{flex:0 0 auto;font-variant-numeric:tabular-nums;}
+:root .rr-chevron{flex:none;width:16px;height:16px;color:var(--fg3);}
+/* Filas de profes en la hoja de un ramo: toda la fila es el botón. */
+:root .rr-filas.rr-con-profe{grid-template-columns:minmax(0,9rem) minmax(3rem,1fr) 4.75rem 16px;}
+:root .rr-fila-profe{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;min-height:44px;margin:-6px 0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px;}
+:root .rp-tabla th[scope=row]:has(.rp-tabla-profe){padding:0 4px;}
+:root .rp-tabla-profe{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-weight:600;text-align:left;cursor:pointer;}
+@media(max-width:350px){:root .rr-filas.rr-con-profe{grid-template-columns:minmax(0,6rem) minmax(2.5rem,1fr) 4.5rem 16px;}}
+@media(prefers-reduced-motion:reduce){:root .fp-ramo:active{background:none;}}
+
+
 /* ─── Arma tu horario en la pestaña Agenda (solo app, src/app/arma-tu-horario.js) ───
    Sin ramos cargados, la Agenda pasa a mostrar los planes del armador.
    Segmentos Plan A–D (HIG: Segmented controls), una acción principal. */
@@ -9617,6 +9665,69 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 
 /* En computador, lo de entre semestres no se estira a todo el ancho. */
 @media(min-width:1024px){:root .home-pasos,:root .home-semestres,:root .rp,:root .arma-horario-cuerpo{max-width:760px;}}
+
+/* ─── Arma tu horario a mano (U sin oferta pública, src/app/armador-manual.js) ───
+   Ramos del catálogo y una grilla con los bloques de la U: tocar un bloque pone
+   ahí el ramo elegido. Celdas de 44 pt mínimo (HIG: Layout, hit targets), el
+   color de cada ramo es el mismo del armador UC (tonos fríos, sin semáforo). */
+.am-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.am-cab .modal-desc{margin-bottom:12px;}
+.am-cab-desc{margin:0 0 12px;font-size:.875rem;line-height:1.4;color:var(--fg2);}
+.am-ramos{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.am-ramo{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:12px;background:var(--card);padding-right:10px;}
+.am-ramo.am-activo{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);}
+.am-ramo-elegir{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 4px 6px 12px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:12px;}
+.am-ramo-elegir:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.am-ramo-texto{display:flex;flex-direction:column;min-width:0;}
+.am-ramo-nombre{font-size:.9375rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-ramo-meta{font-size:.8125rem;color:var(--fg2);}
+.am-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-instruccion{margin:16px 0 8px;font-size:.9375rem;line-height:1.4;color:var(--fg);}
+.am-tipos{display:flex;gap:8px;margin:0 0 10px;}
+.am-tipo{width:auto;padding:0 16px;}
+.am-grilla-caja{overflow-x:auto;margin:0 -4px;}
+.px-grilla.am-grilla{border-spacing:3px;}
+.am-grilla thead th:first-child,.am-grilla tbody th{width:48px;}
+.am-grilla tbody th{padding-right:4px;font-size:.75rem;}
+.am-grilla tbody th .px-h-fin{display:block;color:var(--fg3);}
+.px-grilla-grande.am-grilla td{height:auto;padding:0;background:none;overflow:visible;}
+.px-grilla-grande.am-grilla td.px-tope{box-shadow:none;}
+.am-celda{display:flex;flex-direction:column;gap:2px;width:100%;min-height:48px;padding:2px;border:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);border-radius:10px;background:color-mix(in srgb,var(--fg) 2.5%,transparent);color:var(--fg);font:inherit;cursor:pointer;}
+.am-celda:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.am-celda:has(.am-b){border-style:solid;border-color:transparent;background:none;}
+.px-tope .am-celda{border:2px solid var(--yellow);}
+@media(hover:hover){.am-celda:hover{border-color:var(--primary);}}
+.am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
+.am-b-ayu{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
+.am-b-sigla,.am-b-tipo{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-b-tipo{font-weight:500;color:var(--fg2);}
+.am-sabado{margin:8px 0 0;}
+.am-resumen{margin:12px 0 0;font-size:.875rem;color:var(--fg2);}
+.am-acciones{display:flex;flex-direction:column;gap:8px;margin:16px 0 0;}
+.am-acciones .ah-principal{margin:0;}
+.am-acciones .btn-cancel{width:100%;min-height:44px;}
+.am-plan-acciones{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;}
+.am-plan-acciones .px-enlace{min-height:44px;}
+.am-borrar{color:var(--red);}
+.am-fuente{margin-top:16px;}
+@media(min-width:900px){
+  .modal-sheet:has(.am-hoja){max-width:1080px;width:94vw;}
+  .am-cuerpo{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start;}
+  .am-instruccion{margin-top:0;}
+  .am-grilla thead th:first-child,.am-grilla tbody th{width:64px;}
+  .am-celda{min-height:52px;}
+  .am-b{font-size:.75rem;}
+  .am-acciones{flex-direction:row;}
+  .am-acciones .ah-principal,.am-acciones .btn-cancel{width:auto;padding-inline:22px;}
+}
+:root .am-incrustado{padding:20px 28px 40px;}
+:root .arma-horario-cuerpo.ah-ancho:has(.am-incrustado){height:auto;}
+:root #screen-agenda.arma-horario .scroll:has(.am-incrustado){overflow:auto;}
+@media(prefers-reduced-motion:reduce){.am-celda{transition:none;}}
+/* Un plan a mano puede tener topes: en la grilla de la pestaña caben los dos ramos. */
+:root .ah-grilla .px-tope .px-bloque{min-height:0;height:auto;padding:3px 2px;}
+:root .ah-grilla td.px-tope{vertical-align:top;}
+
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
@@ -10259,3 +10370,4 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .cal-academico-texto{color:var(--fg);}
 .app-nativa .cal-academico-hasta{color:var(--fg2);}
 .app-nativa .cal-academico-fuente{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:0.75rem;text-decoration:underline;text-underline-offset:2px;}
+

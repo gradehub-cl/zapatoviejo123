@@ -65,12 +65,12 @@ const conGrafico=vm.runInContext("historialStatsHTML(null,'todo')",ctx),sinGrafi
 chk('Estadísticas (web) conserva el gráfico',/stats-hist-comparacion/.test(conGrafico));
 chk('la hoja «Tus semestres» no repite el gráfico',!/stats-hist-comparacion/.test(sinGrafico)&&/2026-1/.test(sinGrafico)&&/Semestre anterior/.test(sinGrafico));
 
-// Lo que más se repite (Lucas 16-12): tres a la vista y «+N más»; bajo 2 opiniones no sale (piso bajado el 16-12).
-ctx.__op={etiquetas:[{id:'controles_semanales',n:12},{id:'exigente_justo',n:9},{id:'buen_material',n:7},{id:'mucha_lectura',n:5},{id:'trabajo_grupo',n:1},{id:'inventada',n:20}],escritas:[{texto:'Ayudantías clave',n:6},{texto:'<b>x</b>',n:4}]};
+// Lo que más se repite (Lucas 16-12): tres a la vista y «+N más»; sin opiniones no sale (piso 1 desde el 16-12).
+ctx.__op={etiquetas:[{id:'controles_semanales',n:12},{id:'exigente_justo',n:9},{id:'buen_material',n:7},{id:'mucha_lectura',n:5},{id:'trabajo_grupo',n:0},{id:'inventada',n:20}],escritas:[{texto:'Ayudantías clave',n:6},{texto:'<b>x</b>',n:4}]};
 const chips=vm.runInContext('comentariosRepetidosHTML(__op)',ctx);
 chk('el más repetido va primero',chips.indexOf('Controles semanales')<chips.indexOf('Exigente pero justo'));
 chk('tres visibles y el resto escondido con «+3 más»',(chips.match(/<li>/g)||[]).length===4&&(chips.match(/<li hidden>/g)||[]).length===3&&/\+3 más/.test(chips));
-chk('bajo 2 opiniones o etiqueta desconocida no sale',!/Trabajo en grupo/.test(chips)&&!/inventada/.test(chips));
+chk('sin opiniones o etiqueta desconocida no sale',!/Trabajo en grupo/.test(chips)&&!/inventada/.test(chips));
 chk('las escritas se escapan',/&lt;b&gt;/.test(chips)&&!/<b>x/.test(chips));
 const tarjeta=vm.runInContext('comentariosRepetidosHTML(__op,{max:2,conMas:false})',ctx);
 chk('la tarjeta muestra dos, sin lista ni botón',(tarjeta.match(/<span>/g)||[]).length===2&&!/<li|<button/.test(tarjeta));
@@ -84,5 +84,26 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
   chk('solo por estar en la malla no se afirma',await cs({coordinado:true,fuente:'malla'})===null);
   chk('ni por estar fuera de la malla',await cs({coordinado:false,fuente:'fuera-de-malla'})===null);
   chk('sin dato, nada',await cs(null)===null);
+  // Ficha de profesor (Lucas 16-12): mismo profe por nombre, una fila por
+  // profe en la búsqueda y cifras ponderadas por cuántas personas hay detrás.
+  const mp=(a,b)=>vm.runInContext(`mismoProfe(${JSON.stringify(a)},${JSON.stringify(b)})`,ctx);
+  chk('mismo nombre con tildes es el mismo profe',mp('José Pérez','jose perez'));
+  chk('nombre más largo calza con el corto',mp('Francisco Barrios','Francisco Barrios Soto'));
+  chk('solo el apellido no basta',!mp('Barrios','Francisco Barrios'));
+  chk('Francisca no es Francisco',!mp('Francisca Barrios','Francisco Barrios'));
+  ctx.__f=[{ramo_clave:'mat1620',docente:'Ana Rojas'},{ramo_clave:'mat1610',docente:'ana rojas'},{ramo_clave:'mat1620',docente:'Ana Rojas'},{ramo_clave:'mat1203',docente:'Beto Soto'}];
+  const g=vm.runInContext('agruparProfesBusqueda(__f)',ctx);
+  chk('la búsqueda junta los ramos de un mismo profe',g.length===2&&g[0].filas.length===2);
+  ctx.__r=[{op:{total:6,facilidad:4,recomiendan_de_10:8},estrellas:{total:6,promedio:4.5},notas:{total:30,promedio:5.5,aprueban:90,diferencia:0}},
+    {op:{total:2,facilidad:2,recomiendan_de_10:4},estrellas:{total:3,promedio:3},notas:null},{op:null,notas:null,estrellas:null}];
+  const t=vm.runInContext('resumenFichaProfe(__r)',ctx);
+  // (4,5·6 + 3·3) / 9 = 4,0; facilidad (4·6 + 2·2) / 8 = 3,5.
+  chk('estrellas ponderadas por estudiantes',Math.abs(t.estrellas.v-4)<1e-9&&t.estrellas.n===9);
+  chk('facilidad ponderada por opiniones',t.facilidad.v===3.5&&t.opiniones===8);
+  chk('las notas salen solo de donde hay',t.aprueban.v===90&&t.notas===30);
+  chk('con datos hay score del profe',!!t.score);
+  const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
+  chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.score===null&&vacio.etiquetas.length===0);
+  chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');
   console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
 })();
