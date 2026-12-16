@@ -58,7 +58,7 @@ console.log('Inicio vacío');
 estado({ramos:[],historial:[{id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,12),ramos:[]}]});
 run('enVerano=()=>false');
 chk('ofrece el verano en la app a quien ya archivó',run('veranoInicioDisponible()')===true);
-run('enAppNativa=()=>false');chk('en la web no (lo nuevo va a la app)',run('veranoInicioDisponible()')===false);run('enAppNativa=()=>true');
+run('enAppNativa=()=>false');chk('en la web también (Lucas 16-12, «prende todo»)',run('veranoInicioDisponible()')===true);run('enAppNativa=()=>true');
 chk('ni a una cuenta sin semestres archivados',(set('S.historial',[]),run('veranoInicioDisponible()'))===false);
 // Lucas 16-12: tocó «Tomo ramos en TAV» sin querer y no veía cómo salir.
 run('enVerano=function(){return !!(S.verano&&S.verano.hasta)}');

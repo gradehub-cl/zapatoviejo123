@@ -50,11 +50,12 @@ function scoreRamoHTML(s,{grande=false}={}){
 }
 
 function ramosProfesActivo(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro());
+  // App y web (Lucas 16-12: «prende todo»).
+  return !esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro());
 }
-// La pestaña cambia de nombre e ícono solo en la app (HIG: Tab bars, una
+// La pestaña cambia de nombre e ícono (HIG: Tab bars, una
 // pestaña = una sección; Lucas decidió que esta sección pase a ser otra).
-const ICONO_RAMOS_PROFES=`<span class="nav-icon"><svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>`;
+const ICONO_RAMOS_PROFES=`<span class="nav-icon"><svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>Ramos y profes`;
 function ajustarPestanaRamosProfes(){
   const nav=document.getElementById('nav-stats');if(!nav||typeof nav.setAttribute!=='function')return;
   const activo=ramosProfesActivo();
@@ -78,6 +79,11 @@ function rpDatos(r,tenant=S.tenant){
     score:gradehubScore({facilidad:opiniones?.facilidad,recomiendan:opiniones?recomiendanRamo(opiniones):null,
       aprueban:notasOk?.aprueban,diferencia:notasOk?.diferencia,promedio:notasOk?.promedio})};
 }
+// Solo cuando se sabe (Lucas 16-12): la malla es suposición.
+async function rpCoordinacionSabida(r,tenant=S.tenant){
+  try{await asegurarMallasCoordinacion(tenant);const c=coordinacionRamo({...r,origen:{...r.origen,tenant}});
+    return /^(programa|pauta-oficial|reportes)$/.test(c.fuente)?c.coordinado:null;}catch(e){return null;}
+}
 function rpAsegurar(ramos,tenant=S.tenant){
   const claves=ramos.map(r=>claveCalificarRamo(r)).filter(Boolean);
   if(typeof asegurarDificultadBreve==='function')asegurarDificultadBreve(tenant,claves,rpPedirRepintar);
@@ -86,8 +92,8 @@ function rpAsegurar(ramos,tenant=S.tenant){
     if(!rpOpiniones.has(k)){rpOpiniones.set(k,'pidiendo');
       Promise.resolve(typeof cargarResumenRamo==='function'?cargarResumenRamo(tenant,clave):null)
         .then(d=>{rpOpiniones.set(k,d||null);rpPedirRepintar();},()=>rpOpiniones.delete(k));}
-    if(!rpCoordinado.has(k)&&typeof coordinacionResumenRamo==='function'){rpCoordinado.set(k,null);
-      coordinacionResumenRamo(r,tenant).then(c=>{rpCoordinado.set(k,c);if(c!==null)rpPedirRepintar();},()=>{});}
+    if(!rpCoordinado.has(k)){rpCoordinado.set(k,null);
+      rpCoordinacionSabida(r,tenant).then(c=>{rpCoordinado.set(k,c);if(c!==null)rpPedirRepintar();},()=>{});}
   });
 }
 const COLORES_RP=['#2563eb','#db2777','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#4f46e5'];
@@ -122,8 +128,8 @@ function renderRamosProfes(){
       <p id="rp-estado" class="rp-sr" role="status" aria-live="polite"></p>
       <p class="rp-nota">GradeHub Score de 1 a 10: facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan respecto de su promedio. Las opiniones aparecen desde 5 personas y las notas desde 10. Nadie ve respuestas ni notas individuales.</p>
     </div>`;
-    const entrada=body.querySelector('#rp-buscar');entrada.value=rpConsulta;
-    entrada.addEventListener('input',()=>{rpConsulta=entrada.value;pintarListaRamosProfes();});
+    const entrada=body.querySelector('#rp-buscar');if(entrada){entrada.value=rpConsulta;
+    entrada.addEventListener('input',()=>{rpConsulta=entrada.value;pintarListaRamosProfes();});}
   }
   pintarListaRamosProfes();
 }
@@ -214,9 +220,8 @@ function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
 function abrirRamoProfes(r){
   if(typeof track==='function')track('ramos_profes_ramo',{});
   const armador=typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()&&r.sigla;
-  // Coordinado o no sale de la misma fuente que la tarjeta de la lista.
   const k=S.tenant+'|'+claveCalificarRamo(r),coord=rpCoordinado.get(k);
-  abrirResumenRamo(r,{tenant:S.tenant,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:undefined,
+  abrirResumenRamo(r,{tenant:S.tenant,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:null,
     alAgregar:armador?()=>{closeModal();abrirProximoSemestre();if(typeof proximoAgregar==='function')proximoAgregar(r.sigla,r.nombre);}:null});
 }
 

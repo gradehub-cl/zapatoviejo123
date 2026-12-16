@@ -105,7 +105,7 @@ function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
  }
  const conDatos=docentes.filter(p=>bloqueRamoValido(p.opiniones)),pocos=docentes.filter(p=>!bloqueRamoValido(p.opiniones));
  return `${pie}
- <section class="rr-bloque rr-por-profesor"><h3>Depende de con quién lo tomes</h3>${compacto?'':'<p>Cada profesor arma sus pruebas, así que los comparamos lado a lado.</p>'}
+ <section class="rr-bloque rr-por-profesor"><h3>${compacto&&coordinado!==false?'Por profesor':'Depende de con quién lo tomes'}</h3>${compacto?'':'<p>Cada profesor arma sus pruebas, así que los comparamos lado a lado.</p>'}
  ${conDatos.length?comparacionRamoHTML(conDatos):'<p class="rr-pocos">Todavía no alcanzan para separarlas por profesor.</p>'}
  ${conDatos.length&&pocos.length?`<p class="rr-pocos">Con pocas opiniones todavía: ${pocos.map(p=>esc(p.nombre)).join(', ')}.</p>`:''}</section>`;
 }
@@ -276,7 +276,7 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
 const OPINIONES_UNIVERSIDADES=new Set(['uc','fen','uai','uandes','udd','udp','unab']);
 let versionBuscarOpiniones=0,temporizadorBuscarOpiniones=null,consultaBuscarOpiniones='';
 function opinionesRamosDisponibles(){
- return typeof enAppNativa==='function'&&enAppNativa()&&typeof currentUser!=='undefined'&&!!currentUser
+ return typeof currentUser!=='undefined'&&!!currentUser
   &&!esCuentaProfesor()&&OPINIONES_UNIVERSIDADES.has(S.tenant);
 }
 // El ramo del catálogo con la misma identidad que tendría al agregarlo, para

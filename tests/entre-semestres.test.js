@@ -22,7 +22,8 @@ vm.runInContext(`
 const app=v=>vm.runInContext(`enAppNativa=()=>${v};esCuentaProfesor=()=>false;enVerano=()=>false;`,ctx);
 
 app(false);
-chk('en la web no aparece',vm.runInContext('entreSemestresDisponible()',ctx)===false);
+// Regla cambiada (Lucas 16-12, «prende todo»): también en la web.
+chk('en la web también aparece',vm.runInContext('entreSemestresDisponible()',ctx)===true);
 app(true);
 chk('en la app, recién archivado, aparece',vm.runInContext('entreSemestresDisponible()',ctx)===true);
 chk('con ramos cargados ya no aparece',vm.runInContext(`entreSemestresDisponible({...S,ramos:[__ramo(9,5)]})`,ctx)===false);
@@ -48,11 +49,13 @@ vm.runInContext('S.horariosGuardados=[]',ctx);
 vm.runInContext('pintarEntreSemestres()',ctx);
 const html=el('home-pasos').innerHTML;
 chk('pinta «Cerraste 2026-2»',/Cerraste 2026-2/.test(html)&&el('home-pasos').hidden===false);
-chk('dice el semestre nuevo',/3\.° semestre/.test(html));
+// Regla cambiada (Lucas 16-12): la frase «Ahora vas en N.° semestre» confundía y se sacó.
+chk('no dice «Ahora vas en…»',!/Ahora vas en/.test(html));
 chk('una sola acción principal',(html.match(/pasos-accion/g)||[]).length===1);
 chk('marca la tarjeta para esconder «Agrega tu primer ramo»',el('gpa-empty-hint').classList.contains('entre-semestres'));
-app(false);vm.runInContext('pintarEntreSemestres()',ctx);
-chk('en la web se esconde y desmarca',el('home-pasos').hidden===true&&!el('gpa-empty-hint').classList.contains('entre-semestres'));
+vm.runInContext('esCuentaProfesor=()=>true;pintarEntreSemestres()',ctx);
+chk('una cuenta de profesor no lo ve: se esconde y desmarca',el('home-pasos').hidden===true&&!el('gpa-empty-hint').classList.contains('entre-semestres'));
+vm.runInContext('esCuentaProfesor=()=>false',ctx);
 
 // Gráfico abajo de Inicio: solo app, con 2 semestres o más.
 app(true);vm.runInContext('pintarSemestresInicio()',ctx);
@@ -61,7 +64,7 @@ chk('lleva a ver y editar los semestres',/Ver y editar tus semestres/.test(el('h
 vm.runInContext('S.historial=S.historial.slice(0,1)',ctx);vm.runInContext('pintarSemestresInicio()',ctx);
 chk('con un solo semestre no hay gráfico',el('home-semestres').hidden===true);
 app(false);vm.runInContext('S.historial.push({id:"h0",label:"2025-2",archivedAt:1,ramos:[__ramo(5,5)]});pintarSemestresInicio()',ctx);
-chk('en la web no hay gráfico en Inicio',el('home-semestres').hidden===true);
+chk('en la web también hay gráfico en Inicio',el('home-semestres').hidden===false);
 
 console.log(`\n${ok} ok, ${fail} fail`);
 if(fail)process.exit(1);

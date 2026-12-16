@@ -153,7 +153,9 @@ function obCatalogMeta(r){
   const detalles=[r.sigla?esc(r.sigla):'',lugar];
   if(typeof r.creditos==='number')detalles.push(`${r.creditos} créditos`);
   if(r.escuela)detalles.push(esc(r.escuela));
-  if(r.tienePreset)detalles.push(r.consenso?`ponderaciones según ${r.consenso} estudiantes`:'con programa');
+  // Sin «con programa» ni «ponderaciones según N estudiantes»: marcar solo a
+  // algunos hacía ver peor a los que no lo tienen y desmotivaba a elegirlos
+  // (Lucas, 2026-12-16). La ficha igual dice de dónde vienen al agregarlo.
   return detalles.filter(Boolean).join(' · ');
 }
 // Foto del horario como primera opción para cargar ramos (#1054). Solo en la

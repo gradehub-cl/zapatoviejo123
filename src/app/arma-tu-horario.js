@@ -10,8 +10,10 @@
 // Sin listeners en el HTML (data-accion en main, onclick en ios): todo se
 // conecta acá, igual en las dos ramas.
 let armaHorarioSel=null;
+// Una grilla de horario: columnas de días bajo una fila de cabecera.
+const ICONO_ARMA_HORARIO=`<span class="nav-icon"><svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M9 9.5V20M15 9.5V20"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M9 9.5V20M15 9.5V20"/></svg></span>Arma tu horario`;
 function armaHorarioActivo(estado=S){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())
+  return !esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())
     &&!(estado.ramos||[]).length&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible();
 }
 // El plan que se muestra: el elegido, o el último guardado.
@@ -21,7 +23,14 @@ function armaHorarioPlan(estado=S){
 }
 function ajustarPestanaArmaHorario(activo=armaHorarioActivo()){
   const nav=document.getElementById('nav-agenda');
-  if(nav&&typeof nav.setAttribute==='function')nav.setAttribute('aria-label',activo?'Arma tu horario':'Agenda');
+  // Nombre e ícono propios mientras la pestaña es el armador (Lucas 16-12).
+  if(nav&&typeof nav.setAttribute==='function'){
+    nav.setAttribute('aria-label',activo?'Arma tu horario':'Agenda');
+    if(nav.dataset){
+      if(activo&&nav.dataset.armaHorario!=='1'){nav.dataset.iconoAgenda=nav.innerHTML;nav.innerHTML=ICONO_ARMA_HORARIO;nav.dataset.armaHorario='1';}
+      else if(!activo&&nav.dataset.armaHorario==='1'){nav.innerHTML=nav.dataset.iconoAgenda||nav.innerHTML;nav.dataset.armaHorario='';}
+    }
+  }
   const pantalla=document.getElementById('screen-agenda');
   if(typeof pantalla?.classList?.toggle==='function')pantalla.classList.toggle('arma-horario',activo);
   const titulo=typeof document.querySelector==='function'?document.querySelector('#screen-agenda .topbar .brand-word'):null;
@@ -54,8 +63,17 @@ async function armaHorarioCopiarTodos(g){
 function pintarArmaHorario(){
   const activo=armaHorarioActivo();
   ajustarPestanaArmaHorario(activo);
-  if(!activo)return false;
+  if(!activo){
+    // Sin esto, el armador incrustado dejaría sus ids repetidos al abrirlo como ventana.
+    const vieja=document.getElementById('arma-horario');if(vieja&&vieja.innerHTML)vieja.innerHTML='';
+    return false;
+  }
   const caja=armaHorarioCaja();if(!caja||typeof caja.querySelectorAll!=='function')return true;
+  // En computador la pestaña ES el armador de tres columnas, no un resumen
+  // que abre una ventana que solo se cierra con la X (Lucas 16-12).
+  const ancho=typeof proximoEsAncho==='function'&&proximoEsAncho()&&typeof proximoIncrustar==='function';
+  if(typeof caja.classList?.toggle==='function')caja.classList.toggle('ah-ancho',ancho);
+  if(ancho){proximoIncrustar(caja);return true;}
   const lista=proximoGuardados(),g=armaHorarioPlan();
   const periodo=g?.periodo||proximoPeriodo();
   const segmentos=lista.length?`<div class="ah-planes" role="group" aria-label="Planes guardados">${lista.map(x=>`<button type="button" class="ah-plan" data-ah-plan="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.nombre)}</button>`).join('')}
@@ -68,7 +86,7 @@ function pintarArmaHorario(){
     const c=proximoComboDeGuardado(g),orden=g.ramos.map(r=>r.sigla),inscritos=new Set(Array.isArray(g.inscritos)?g.inscritos:[]);
     const listos=g.ramos.filter(r=>inscritos.has(r.sigla)).length;
     cuerpo=`<h2 class="ah-titulo">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h2>
-      <div class="ah-grilla">${proximoGrillaHTML(c)}</div>
+      <div class="ah-grilla">${proximoGrillaHTML(c,{grande:true,orden})}</div>
       <button type="button" class="ah-principal" data-ah-cambiar>Cambiar ramos o secciones</button>
       <h3 class="ah-sub">Inscripción</h3>
       <p class="ah-progreso px-num" role="status">${listos?(listos===g.ramos.length?`Listo: ${listos} de ${g.ramos.length} inscritos`:`${listos} de ${g.ramos.length} inscritos`):'Copia cada NRC y marca el ramo cuando quede inscrito.'}</p>
@@ -78,7 +96,7 @@ function pintarArmaHorario(){
         <button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(r.nrc)}" data-ah-sigla="${esc(r.sigla)}" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.sigla)}"><span class="px-nrc-texto">NRC ${esc(r.nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></li>`).join('')}</ul>
       <button type="button" class="btn-cancel ah-copiar" data-ah-copiar>Copiar todos los NRC</button>`;
   }
-  caja.innerHTML=`${segmentos}${cuerpo}<p class="ah-nota">El armador es más cómodo en un computador: entra a gradehub.cl con tu cuenta.</p>`;
+  caja.innerHTML=`${segmentos}${cuerpo}${typeof enAppNativa==='function'&&enAppNativa()?'<p class="ah-nota">El armador es más cómodo en un computador: entra a gradehub.cl con tu cuenta.</p>':''}`;
   caja.querySelectorAll('[data-ah-plan]').forEach(b=>b.addEventListener('click',()=>{armaHorarioSel=b.dataset.ahPlan;pintarArmaHorario();}));
   caja.querySelectorAll('[data-ah-nuevo]').forEach(b=>b.addEventListener('click',armaHorarioNuevo));
   caja.querySelector('[data-ah-cambiar]')?.addEventListener('click',()=>armaHorarioCambiar(g?.id));
