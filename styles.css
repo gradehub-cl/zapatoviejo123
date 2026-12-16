@@ -4258,6 +4258,14 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 /* Cada anuncio es una tarjeta, con el mismo borde, radio y fondo que la de
    "Enseña a tu manera" (.profesor-hig-intro). */
 .profesor-hig .clase-lista{display:grid;gap:12px;}
+/* Clases › Anuncios (#1971): la vista previa y la fila de su campaña son el
+   mismo anuncio, así que van en una sola tarjeta; la lista ya no va dentro de
+   otra tarjeta (`.profesor-hig .profesor-anuncios`, más abajo). Solo en el panel
+   del profesor: Admin conserva su `.adm-lista`. */
+.profesor-anuncios [data-profesor-fila]:has(>.clase-apoyo:not([hidden])){border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card);}
+.profesor-anuncios [data-profesor-fila]>.clase-apoyo{flex-wrap:wrap;margin:0;border-radius:0;border-top:0;border-bottom:1px solid var(--border);animation:none;}
+.profesor-anuncios [data-profesor-fila]:has(>.clase-apoyo:not([hidden]))>.profesor-hig-fila{border:0;border-radius:0;}
+.profesor-anuncio-previa{flex:1 0 100%;margin:0;padding:10px 14px 0;font-size:.75rem;color:var(--fg2);}
 .profesor-hig-fila{border:1px solid var(--border);border-radius:16px;background:transparent;overflow:hidden;transition:background-color var(--motion-fast);}
 /* Del fondo de la página hasta que el cursor pasa por encima; abierta queda gris
    para que su detalle se lea como un bloque. En táctil no hay hover. */
@@ -8272,7 +8280,7 @@ button.amigos-cifra:active{opacity:.55;}
 .nav-insignia{position:absolute;top:-4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--red);color:#fff;font:700 .6875rem/17px var(--font-ui);text-align:center;font-variant-numeric:tabular-nums;}
 
 /* Clases · anuncios del profesor. Comparte la barra y filtros de Admin. */
-.profesor-hig .profesor-anuncios{--est-tile:color-mix(in srgb,var(--fg) 5%,var(--card));--est-linea:var(--border);margin-top:0;border-radius:8px;padding:12px}
+.profesor-hig .profesor-anuncios{--est-tile:color-mix(in srgb,var(--fg) 5%,var(--card));--est-linea:var(--border);margin-top:0;padding:0;border:0;border-radius:0;background:none}
 .profesor-anuncios .adm-seg{border-radius:8px}
 .profesor-anuncios .adm-seg button{min-width:44px;min-height:44px;border-radius:8px}
 .profesor-anuncios .admin-hig-herramientas :is(input,select){border-radius:8px;color:var(--fg)}
