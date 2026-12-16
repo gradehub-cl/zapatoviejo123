@@ -324,14 +324,14 @@ function renderHome(){
 // el verano con un toque: los ramos se archivan aparte («TAV 2027») y no le
 // suben el semestre. Ya en verano, el texto dice para qué son los ramos.
 function veranoInicioDisponible(fecha=new Date()){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&temporadaVerano(fecha)
+  return !esCuentaProfesor()&&temporadaVerano(fecha)
     &&!enVerano(fecha)&&!!(S.historial||[]).length;
 }
 // Ya en verano y sin ningún ramo, el mismo botón deshace el toque (Lucas
 // 16-12: lo apretó sin querer y no veía cómo salir). Con ramos se sale en
 // Ajustes → Académico, porque ahí sí cambia dónde se archivan.
 function salirVeranoInicioDisponible(fecha=new Date()){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&enVerano(fecha)&&!(S.ramos||[]).length;
+  return !esCuentaProfesor()&&enVerano(fecha)&&!(S.ramos||[]).length;
 }
 function pintarVeranoInicio(){
   const texto=document.getElementById('gpa-empty-texto'),btn=document.getElementById('gpa-verano-btn');

@@ -38,15 +38,16 @@ chk('4,9 es rojo',col(4.9)==='var(--red)');
 
 // Solo en la app y no para profes.
 vm.runInContext('enAppNativa=()=>false;esCuentaProfesor=()=>false;',ctx);
-chk('en la web Estadísticas sigue igual',vm.runInContext('ramosProfesActivo()',ctx)===false);
+// Regla cambiada (Lucas 16-12, «prende todo»): también en la web.
+chk('en la web también es Ramos y profes',vm.runInContext('ramosProfesActivo()',ctx)===true);
 vm.runInContext('enAppNativa=()=>true;',ctx);
 chk('en la app la pestaña es Ramos y profes',vm.runInContext('ramosProfesActivo()',ctx)===true);
 vm.runInContext('esCuentaProfesor=()=>true;',ctx);
 chk('una cuenta de profesor no la ve',vm.runInContext('ramosProfesActivo()',ctx)===false);
 vm.runInContext('esCuentaProfesor=()=>false;ajustarPestanaRamosProfes();',ctx);
 chk('la pestaña cambia de nombre accesible',el('nav-stats').getAttribute('aria-label')==='Ramos y profes');
-vm.runInContext('enAppNativa=()=>false;ajustarPestanaRamosProfes();',ctx);
-chk('y vuelve a Estadísticas fuera de la app',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
+vm.runInContext('esCuentaProfesor=()=>true;ajustarPestanaRamosProfes();esCuentaProfesor=()=>false;',ctx);
+chk('y vuelve a Estadísticas para un profesor',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
 
 // Tabla de profes: junta notas y opiniones por nombre y ordena por score.
 const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:4,promedio:6,aprueban:100}]};
