@@ -34,7 +34,9 @@ const TOPES={
   // (armador-manual.js), pedido por Lucas para todas las universidades.
   // +2 KB (16-12-2026): el armador propone horarios con los NRC de la FCEE
   // UAndes (oferta-secciones.js); los datos van aparte, en oferta-uandes.js.
-  'app.js':475*KB,
+  // +3 KB (16-12-2026): sección por ramo y horarios que pusieron otros en el
+  // armador a mano (horario_consenso.sql), pedido por Lucas para la UChile.
+  'app.js':478*KB,
   // +3 KB (16-12-2026): bienvenida de la app (src/app-session/bienvenida.js),
   // el paseo que ve una vez quien abre la app sin haber entrado nunca. Va antes
   // del login, así que no se puede diferir a un archivo que llegue después.
@@ -90,7 +92,8 @@ const TOPES={
 // +4 KB (16-12-2026): ficha de profesor (render-main.js y styles.css, arriba).
 // +7 KB (16-12-2026): armador a mano para las U sin BuscaCursos (app.js y styles.css).
 // +5 KB (16-12-2026): la bienvenida de la app (JS y estilos de arriba).
-const TOPE_TOTAL=1211*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +3 KB (16-12-2026): horarios por consenso en el armador a mano (app.js y styles.css).
+const TOPE_TOTAL=1214*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
