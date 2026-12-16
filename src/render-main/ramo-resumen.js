@@ -9,13 +9,15 @@ async function cargarResumenRamo(tenant,clave){
  const promesa=(async()=>{const {data,error}=await cliente.rpc('ramo_resumen_publico',{p_tenant:tenant,p_ramo_clave:clave});if(error)throw error;return currentUser?.id===cuenta&&supabaseClient===cliente?data:null;})();
  resumenesRamo.set(k,{hora:Date.now(),promesa});try{return await promesa;}catch(e){resumenesRamo.delete(k);throw e;}
 }
-function resumenRamoDisponible(d){return d?.disponible===true&&Number.isSafeInteger(d.total)&&d.total>=5;}
-const decimalRamo=n=>Number.isFinite(Number(n))?Number(n).toFixed(1).replace('.',','):'—';
-function bloqueRamoValido(b){return !!b&&Number.isSafeInteger(b.total)&&b.total>=5;}
+// Piso 2 (Lucas 16-12); manda ramo_piso_publicacion.
+const PISO_OPINIONES_RAMO=2;
+function resumenRamoDisponible(d){return d?.disponible===true&&Number.isSafeInteger(d.total)&&d.total>=PISO_OPINIONES_RAMO;}
+const decimalRamo=n=>n!=null&&n!==''&&Number.isFinite(Number(n))?Number(n).toFixed(1).replace('.',','):'—';
+function bloqueRamoValido(b){return !!b&&Number.isSafeInteger(b.total)&&b.total>=PISO_OPINIONES_RAMO;}
 // «7 de 9 dicen que no se toma asistencia»: un hecho, contado entre quienes se acuerdan.
 function asistenciaRamoTexto(b){
  const si=Number(b?.asistencia?.si),no=Number(b?.asistencia?.no);
- if(!Number.isSafeInteger(si)||!Number.isSafeInteger(no)||si<0||no<0||si+no<5||si+no>b.total)return '';
+ if(!Number.isSafeInteger(si)||!Number.isSafeInteger(no)||si<0||no<0||si+no<PISO_OPINIONES_RAMO||si+no>b.total)return '';
  return si>=no?`${si} de ${si+no} dicen que se toma asistencia`:`${no} de ${si+no} dicen que no se toma asistencia`;
 }
 function horasRamoTexto(b){
@@ -23,9 +25,9 @@ function horasRamoTexto(b){
  for(const x of lista)if(Number.isSafeInteger(x?.n)&&x.n>0&&x.opcion>=1&&x.opcion<=4&&(!mejor||x.n>mejor.n))mejor=x;
  return mejor?RAMO_CARGAS[mejor.opcion-1]:'—';
 }
-// Las escritas («Otro») solo llegan si las repiten tres cuentas o más.
+// Escritas («Otro»): desde tres cuentas.
 function etiquetasRamoLista(b){
- const lista=(Array.isArray(b?.etiquetas)?b.etiquetas:[]).filter(e=>Number.isSafeInteger(e.n)&&e.n>=3&&RAMO_ETIQUETAS.some(x=>x.id===e.id))
+ const lista=(Array.isArray(b?.etiquetas)?b.etiquetas:[]).filter(e=>Number.isSafeInteger(e.n)&&e.n>=PISO_OPINIONES_RAMO&&RAMO_ETIQUETAS.some(x=>x.id===e.id))
   .map(e=>({texto:RAMO_ETIQUETAS.find(x=>x.id===e.id).texto,n:e.n}));
  const escritas=(Array.isArray(b?.escritas)?b.escritas:[]).filter(e=>typeof e?.texto==='string'&&e.texto.trim()&&Number.isSafeInteger(e.n)&&e.n>=3)
   .map(e=>({texto:e.texto.trim(),n:e.n}));
@@ -49,17 +51,21 @@ const escala5Ramo=v=>Math.max(0,Math.min(1,(Number(v)-1)/4));
 function palabraFacilidadRamo(v){const n=Number(v);return n<2.5?'Difícil':n<=3.5?'Media':'Fácil';}
 function asistenciaRamo(b){
  const si=Number(b?.asistencia?.si),no=Number(b?.asistencia?.no);
- return Number.isSafeInteger(si)&&Number.isSafeInteger(no)&&si>=0&&no>=0&&si+no>=5&&si+no<=b.total?{si,no,n:si+no}:null;
+ return Number.isSafeInteger(si)&&Number.isSafeInteger(no)&&si>=0&&no>=0&&si+no>=PISO_OPINIONES_RAMO&&si+no<=b.total?{si,no,n:si+no}:null;
 }
 function recomiendanRamo(b){return Math.max(0,Math.min(10,Math.round(Number(b?.recomiendan_de_10)||0)));}
+// Vacío (opiniones externas) = null, nunca 0.
+const vacioRamo=v=>v===null||v===undefined||v==='';
+function facilidadRamo(b){const v=b?.facilidad;return vacioRamo(v)||!(v>=1&&v<=5)?null:Number(v);}
+function recomiendanRamoONull(b){const v=b?.recomiendan_de_10;return vacioRamo(v)||!Number.isFinite(Number(v))?null:recomiendanRamo(b);}
 // «Más o menos» va aparte: no suma a los que lo recomiendan.
 function masOMenosRamo(b){return Math.max(0,Math.min(10,Math.round(Number(b?.mas_o_menos_de_10)||0)));}
 function anillosRamoHTML(b){
- const rec=recomiendanRamo(b),asis=asistenciaRamo(b);
+ const rec=recomiendanRamoONull(b),fac=facilidadRamo(b),asis=asistenciaRamo(b);
  const mayoria=asis?(asis.si>=asis.no?{palabra:'Sí',n:asis.si}:{palabra:'No',n:asis.no}):null;
  return `<div class="stats-anillos-fila rr-anillos">
-  ${anilloRamoHTML({fraccion:escala5Ramo(b.facilidad),valor:decimalRamo(b.facilidad),de:palabraFacilidadRamo(b.facilidad),pie:'Facilidad para sacarse buena nota, de 1 a 5',etiqueta:`Facilidad ${decimalRamo(b.facilidad)} de 5: ${palabraFacilidadRamo(b.facilidad).toLowerCase()}`})}
-  ${anilloRamoHTML({fraccion:rec/10,valor:String(rec),de:'de 10',pie:masOMenosRamo(b)?`Lo recomiendan · ${masOMenosRamo(b)} de 10, más o menos`:'Lo recomiendan',etiqueta:`${rec} de cada 10 lo recomiendan${masOMenosRamo(b)?`; ${masOMenosRamo(b)} de cada 10, más o menos`:''}`})}
+  ${fac!==null?anilloRamoHTML({fraccion:escala5Ramo(fac),valor:decimalRamo(fac),de:palabraFacilidadRamo(fac),pie:'Facilidad para sacarse buena nota, de 1 a 5',etiqueta:`Facilidad ${decimalRamo(fac)} de 5: ${palabraFacilidadRamo(fac).toLowerCase()}`}):''}
+  ${rec===null?'':anilloRamoHTML({fraccion:rec/10,valor:String(rec),de:'de 10',pie:masOMenosRamo(b)?`Lo recomiendan · ${masOMenosRamo(b)} de 10, más o menos`:'Lo recomiendan',etiqueta:`${rec} de cada 10 lo recomiendan${masOMenosRamo(b)?`; ${masOMenosRamo(b)} de cada 10, más o menos`:''}`})}
   ${mayoria?anilloRamoHTML({fraccion:mayoria.n/asis.n,valor:mayoria.palabra,de:`${mayoria.n} de ${asis.n}`,pie:'¿Se toma asistencia?',etiqueta:asistenciaRamoTexto(b)}):''}
  </div>`;
 }
@@ -74,8 +80,8 @@ function horasRamoHTML(b){
   <div class="rr-reparto-escala" aria-hidden="true"><span>Menos</span><span>Más</span></div></div>`;
 }
 const METRICAS_RAMO=[
- {titulo:'Facilidad para sacarse buena nota',dato:p=>{const v=Number(p.opiniones?.facilidad);return Number.isFinite(v)?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
- {titulo:'Lo recomiendan',dato:p=>{const v=recomiendanRamo(p.opiniones);return {f:v/10,texto:String(v),de:'de 10'};}},
+ {titulo:'Facilidad para sacarse buena nota',dato:p=>{const v=facilidadRamo(p.opiniones);return v!==null?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
+ {titulo:'Lo recomiendan',dato:p=>{const v=recomiendanRamoONull(p.opiniones);return v===null?null:{f:v/10,texto:String(v),de:'de 10'};}},
  {titulo:'Dicen que se toma asistencia',dato:p=>{const a=asistenciaRamo(p.opiniones);return a?{f:a.si/a.n,texto:String(a.si),de:`de ${a.n}`}:null;}},
  {titulo:'Horas a la semana, lo más común',dato:p=>{const i=RAMO_CARGAS.indexOf(horasRamoTexto(p.opiniones));return i>=0?{f:(i+1)/4,texto:['< 3','3 a 6','6 a 10','> 10'][i],de:'h'}:null;}},
  {titulo:'Cómo enseña',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=3&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
@@ -94,7 +100,7 @@ function comparacionRamoHTML(docentes){
 // del profesor muestra solo cómo enseña. false o null (sin dato) compara a los
 // profesores lado a lado y nunca muestra un promedio que los mezcle.
 function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
- if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3><p>El resumen aparece desde 5 estudiantes. Nadie ve respuestas individuales.</p></div>';
+ if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3><p>El resumen aparece desde 2 opiniones. Nadie ve respuestas individuales.</p></div>';
  const docentes=Array.isArray(d.docentes)?d.docentes.filter(p=>p&&typeof p.nombre==='string'):[];
  const pie=`<p class="rr-participantes">${d.total} estudiantes respondieron <span>Una respuesta por persona · semestre más reciente</span></p>`;
  if(coordinado===true){
@@ -271,7 +277,7 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
 // cómo son los ramos y los profes. Se abre desde la llave de Inicio, al
 // archivar y en el armador; no depende de tener ramos este semestre. Solo en
 // la app (regla del 2026-11-13). Las opiniones salen de ramo_resumen_publico,
-// con su piso de cinco cuentas; la búsqueda por profe, de profesor_buscar_ramos
+// con su piso de dos opiniones; la búsqueda por profe, de profesor_buscar_ramos
 // (supabase/profesor_buscar.sql), solo con docentes de consenso público.
 const OPINIONES_UNIVERSIDADES=new Set(['uc','fen','uai','uandes','udd','udp','unab']);
 let versionBuscarOpiniones=0,temporizadorBuscarOpiniones=null,consultaBuscarOpiniones='';
@@ -336,7 +342,7 @@ function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver
    placeholder="Ej.: Cálculo II o un apellido" aria-describedby="bo-nota"/>
   <div id="bo-resultados" class="bo-resultados"></div>
   <p id="bo-estado" class="sr-only" role="status" aria-live="polite"></p>
-  <p id="bo-nota" class="px-nota">Las opiniones aparecen cuando al menos 5 personas distintas opinaron del ramo.</p>
+  <p id="bo-nota" class="px-nota">Las opiniones aparecen cuando al menos 2 personas opinaron del ramo.</p>
   <div class="modal-btns"><button type="button" class="btn-cancel" data-bo-cerrar>${alVolver?'Volver':'Cerrar'}</button></div>`;
  const entrada=caja.querySelector('#bo-buscar');
  entrada.value=consultaBuscarOpiniones;
