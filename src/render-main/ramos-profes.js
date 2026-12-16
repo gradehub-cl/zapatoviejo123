@@ -103,7 +103,7 @@ function tarjetaRamoProfesHTML(r,i){
   return `<button type="button" class="rp-tarjeta" data-rp-ramo="${i}" style="--rp-color:${COLORES_RP[i%COLORES_RP.length]}">
     <span class="rp-cabeza"><span class="rp-textos"><span class="rp-nombre"><i class="rp-punto-color" aria-hidden="true"></i>${esc(r.nombre)}</span>${sub||coord?`<span class="rp-sub">${coord}${esc(sub)}</span>`:''}</span>
     <span class="rp-score">${scoreRamoHTML(d.score)}</span></span>
-    ${cifras?`<span class="rp-cifras">${cifras}</span>`:`<span class="rp-pocos">${d.cargando?'Cargando…':'Todavía no hay suficientes datos de este ramo.'}</span>`}
+    ${cifras?`<span class="rp-cifras">${cifras}</span>${comentariosRepetidosHTML(o,{max:2,conMas:false})}`:`<span class="rp-pocos">${d.cargando?'Cargando…':'Todavía no hay suficientes datos de este ramo.'}</span>`}
     </button>`;
 }
 
@@ -181,6 +181,25 @@ function rpProfesHTML(notas,opiniones){
     <table class="rp-tabla"><thead><tr><th scope="col">Profe</th><th scope="col">Score</th><th scope="col">Final</th><th scope="col">Aprueban</th><th scope="col">Facilidad</th></tr></thead>
     <tbody>${filas.map(x=>`<tr><th scope="row">${esc(x.nombre)}</th><td><span class="rp-punto" style="--rp-score:${colorScore(x.score.valor)}">${decimalRamo(x.score.valor)}</span></td><td>${x.notas?decimalRamo(x.notas.promedio):'—'}</td><td>${x.notas?x.notas.aprueban+'%':'—'}</td><td>${x.op?decimalRamo(x.op.facilidad):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
+// Lo que más se repite en las opiniones (Lucas 16-12): las etiquetas que marca
+// la gente y las escritas que repiten tres cuentas o más (el corte ya viene del
+// servidor, sobre el piso de 5 opiniones). Tres a la vista y un chip «+N más»
+// que muestra el resto; en la tarjeta de la lista, solo las dos primeras.
+function comentariosRepetidosHTML(o,{max=3,conMas=true}={}){
+  const todas=typeof etiquetasRamoLista==='function'&&o?etiquetasRamoLista(o):[];
+  if(!todas.length)return '';
+  // En la tarjeta (un botón) van como span: una lista no cabe dentro de un botón.
+  if(!conMas)return `<span class="rp-comentarios rp-comentarios-tarjeta">${todas.slice(0,max).map(e=>`<span>${esc(e.texto)}</span>`).join('')}</span>`;
+  const resto=todas.length-max;
+  return `<ul class="rp-comentarios" aria-label="Lo que más se repite en las opiniones">${todas.map((e,i)=>`<li${i>=max?' hidden':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
+}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('[data-rp-mas]');if(!b)return;
+  const ul=b.closest('.rp-comentarios'),nuevos=[...(ul?.querySelectorAll('li[hidden]')||[])];
+  nuevos.forEach(li=>li.hidden=false);b.closest('li')?.remove();
+  // El foco no se pierde al desaparecer el botón: pasa al primer chip nuevo.
+  if(nuevos[0]){nuevos[0].tabIndex=-1;nuevos[0].focus();}
+});
 function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
   const n=typeof dificultadDisponible==='function'&&dificultadDisponible(notas)?notas:null;
   const o=resumenRamoDisponible(opiniones)?opiniones:null;
@@ -189,6 +208,7 @@ function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
   return `<section class="rp-hero">${scoreRamoHTML(s,{grande:true})}<div><h3>GradeHub Score</h3>
     <p>${s?`${palabraScore(s.valor)}. Con ${esc(fuentes)}.`:'Todavía no hay suficientes datos para darle nota a este ramo.'}</p>
     ${coordinado===true?'<p><span class="rp-etiqueta">Coordinado</span></p>':coordinado===false?'<p><span class="rp-etiqueta rp-no-coord">No coordinado</span></p>':''}</div></section>
+    ${comentariosRepetidosHTML(o)}
     ${coordinado===true?'':rpProfesHTML(n,o)}`;
 }
 function abrirRamoProfes(r){
