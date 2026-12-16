@@ -76,4 +76,13 @@ const tarjeta=vm.runInContext('comentariosRepetidosHTML(__op,{max:2,conMas:false
 chk('la tarjeta muestra dos, sin lista ni botón',(tarjeta.match(/<span>/g)||[]).length===2&&!/<li|<button/.test(tarjeta));
 chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)',ctx)==='');
 
-console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
+// Coordinado solo cuando se sabe (Lucas 16-12): por malla o fuera de malla no sale nada.
+(async()=>{
+  const cs=f=>vm.runInContext(`coordinacionRamo=()=>(${JSON.stringify(f)});asegurarMallasCoordinacion=async()=>{};rpCoordinacionSabida({nombre:'Ramo Sintético'},'uc')`,ctx);
+  chk('el programa dice coordinado',await cs({coordinado:true,fuente:'programa'})===true);
+  chk('los reportes dicen que cambia por profe',await cs({coordinado:false,fuente:'reportes'})===false);
+  chk('solo por estar en la malla no se afirma',await cs({coordinado:true,fuente:'malla'})===null);
+  chk('ni por estar fuera de la malla',await cs({coordinado:false,fuente:'fuera-de-malla'})===null);
+  chk('sin dato, nada',await cs(null)===null);
+  console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
+})();

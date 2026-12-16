@@ -8397,6 +8397,19 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .ah-plan[aria-pressed="true"]::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
 :root .ah-plan:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 :root .ah-nuevo{color:var(--primary);}
+/* En computador la pestaña es el armador de tres columnas, a todo el alto. */
+:root .arma-horario-cuerpo.ah-ancho{max-width:none;padding:0;height:calc(100dvh - var(--ah-barra,67px));}
+:root #screen-agenda.arma-horario .scroll:has(.ah-ancho){overflow:hidden;padding:0;}
+:root .px-incrustado .px-cuerpo{grid-template-columns:248px minmax(0,1fr) 268px;}
+:root .px-incrustado .px-col{padding:20px 20px 28px;}
+:root .px-incrustado .px-opcion{padding:8px;}
+:root .px-incrustado .px-grilla-grande thead th:first-child,:root .px-incrustado .px-grilla-grande tbody th{width:52px;}
+:root .px-incrustado .px-b-sigla{font-size:.6875rem;letter-spacing:-.01em;}
+:root .px-incrustado .px-b-tipo{font-size:.6875rem;}
+:root .px-incrustado .px-bloque{padding:6px 5px;box-shadow:none;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
+:root .px-incrustado .px-ayu .px-bloque{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
+:root .px-incrustado .px-b-sigla,:root .px-incrustado .px-b-tipo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(min-width:1500px){:root .px-incrustado .px-cuerpo{grid-template-columns:280px minmax(0,1fr) 300px;}:root .px-incrustado .px-bloque{padding:6px 10px;}:root .px-incrustado .px-b-sigla{font-size:.8125rem;}}
 :root .ah-grilla{overflow-x:visible;margin:0 0 16px;}
 /* Como en la maqueta: bloques con el color del ramo, sin franja a la izquierda (Lucas 15-12). */
 :root .ah-grilla .px-bloque{box-shadow:none;background:color-mix(in srgb,var(--px-c) 24%,var(--card));}
