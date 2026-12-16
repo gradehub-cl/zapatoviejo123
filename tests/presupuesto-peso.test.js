@@ -37,7 +37,10 @@ const TOPES={
   // +3 KB (16-12-2026): sección por ramo y horarios que pusieron otros en el
   // armador a mano (horario_consenso.sql), pedido por Lucas para la UChile.
   'app.js':478*KB,
-  'app-session.js':51*KB,
+  // +3 KB (16-12-2026): bienvenida de la app (src/app-session/bienvenida.js),
+  // el paseo que ve una vez quien abre la app sin haber entrado nunca. Va antes
+  // del login, así que no se puede diferir a un archivo que llegue después.
+  'app-session.js':54*KB,
   'marketplace.js':108*KB,
   // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
   // acciones, cifras y detalle). Solo admin: profesor.js se baja al abrirlo.
@@ -60,7 +63,8 @@ const TOPES={
   // +1 KB (16-12-2026): estilos de «Arma tu horario».
   // +1 KB (16-12-2026): estilos de los ajustes del horario en el armador.
   // +1 KB (16-12-2026): estilos del armador a mano (grilla para tocar).
-  'styles.css':168*KB,
+  // +2 KB (16-12-2026): estilos de la bienvenida de la app.
+  'styles.css':170*KB,
 };
 // +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
 // archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
@@ -87,8 +91,9 @@ const TOPES={
 // (motor, editor de evaluaciones y regla visible; todo de estudiantes).
 // +4 KB (16-12-2026): ficha de profesor (render-main.js y styles.css, arriba).
 // +7 KB (16-12-2026): armador a mano para las U sin BuscaCursos (app.js y styles.css).
+// +5 KB (16-12-2026): la bienvenida de la app (JS y estilos de arriba).
 // +3 KB (16-12-2026): horarios por consenso en el armador a mano (app.js y styles.css).
-const TOPE_TOTAL=1209*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+const TOPE_TOTAL=1214*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
