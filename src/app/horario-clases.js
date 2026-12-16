@@ -163,8 +163,51 @@ function pintarHorarioRamo(r){
 // La hoja de edición sirve para un ramo guardado y para la revisión de la foto
 // (bloques que todavía no se guardan). `alGuardar(bloques)` decide qué hacer
 // con lo validado y devuelve un texto de error si no pudo guardarlo.
+// Los bloques de una U (y carrera) o null. Devuelve copias: quien la llama no
+// puede cambiar la tabla.
+function bloquesHorarioDe(tenant,carrera){
+  const regla=BLOQUES_HORARIO_POR_TENANT[tenant];
+  let clave=typeof regla==='string'?regla:null;
+  if(regla&&Array.isArray(regla.porCarrera)){
+    const fila=regla.porCarrera.find(([re])=>re.test(String(carrera||'')));
+    clave=fila?fila[1]:null;
+  }
+  const t=clave&&BLOQUES_HORARIO[clave];
+  if(!t)return null;
+  return {clave,nombre:t.nombre,bloques:t.bloques.map(b=>({...b})),almuerzo:t.almuerzo?[...t.almuerzo]:null,porConfirmar:!!t.porConfirmar,fuente:t.fuente};
+}
+// Bloques de la U para elegir en el editor (Lucas, 2026-12-16): cada módulo y
+// los pares seguidos (clases de dos módulos, comunes en la UAndes y la
+// UChile), sin cruzar el almuerzo. Sin tabla para la U o la carrera, null y el
+// editor queda con la hora escrita, como siempre. Función pura.
+function opcionesBloquesEditor(tenant,carrera){
+  const t=typeof bloquesHorarioDe==='function'?bloquesHorarioDe(tenant,carrera):null;
+  if(!t||!t.bloques.length)return null;
+  const min=h=>{const [a,b]=String(h).split(':').map(Number);return a*60+b;};
+  const solos=t.bloques.map(b=>({valor:b.inicio+'|'+b.fin,texto:`${b.etiqueta} · ${b.inicio}–${b.fin}`}));
+  const pares=[];
+  for(let i=0;i+1<t.bloques.length;i++){
+    const a=t.bloques[i],b=t.bloques[i+1];
+    if(t.almuerzo&&a.fin===t.almuerzo[0])continue;
+    if(min(b.inicio)-min(a.fin)>20)continue;
+    pares.push({valor:a.inicio+'|'+b.fin,texto:`${a.etiqueta} y ${b.etiqueta} · ${a.inicio}–${b.fin}`});
+  }
+  return {nombre:t.nombre,solos,pares};
+}
+function selectBloquesEditor(opciones,b,i){
+  if(!opciones)return '';
+  const actual=(b.inicio||'')+'|'+(b.fin||'');
+  const op=o=>`<option value="${esc(o.valor)}"${o.valor===actual?' selected':''}>${esc(o.texto)}</option>`;
+  const elegido=opciones.solos.concat(opciones.pares).some(o=>o.valor===actual);
+  return `<label class="horario-modulo">${esc(opciones.nombre)}<select name="modulo" data-modulo="${i}">
+    <option value=""${elegido?'':' selected'}>${b.inicio?'Otra hora':'Elige el módulo'}</option>
+    <optgroup label="Un módulo">${opciones.solos.map(op).join('')}</optgroup>
+    ${opciones.pares.length?`<optgroup label="Dos seguidos">${opciones.pares.map(op).join('')}</optgroup>`:''}</select></label>`;
+}
 function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,alCancelar=closeModal,textoGuardar='Guardar horario'}){
   let bloques=copiarHorario(iniciales);
+  // Solo en la app por ahora (lo nuevo va a la app hasta el lanzamiento).
+  const opcionesModulo=typeof enAppNativa==='function'&&enAppNativa()?opcionesBloquesEditor(S.tenant,S.carrera):null;
   const nuevo=()=>({id:uid(),dias:[],inicio:'',fin:'',sala:'',tipo:''});
   if(!bloques.length||agregar)bloques.push(nuevo());
   const caja=document.getElementById('modal-content');
@@ -183,7 +226,7 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
       <p class="modal-desc">Se repite cada semana. Horas de Chile.</p><div class="horario-bloques">${bloques.map((b,i)=>`
       <fieldset data-horario-bloque="${esc(b.id)}"><legend>Bloque ${i+1}</legend>
         <div class="horario-dias" role="group" aria-label="Días del bloque ${i+1}">${DIAS_HORARIO.map(([k,n])=>`<label><input type="checkbox" name="dia" value="${k}"${b.dias.includes(k)?' checked':''}><span aria-hidden="true">${esc(n.slice(0,3))}</span><span class="horario-sr">${esc(n)}</span></label>`).join('')}</div>
-        <div class="horario-campos"><label>Inicio<input type="time" name="inicio" step="60" required value="${esc(b.inicio)}"></label><label>Fin<input type="time" name="fin" step="60" required value="${esc(b.fin)}"></label>
+        <div class="horario-campos">${selectBloquesEditor(opcionesModulo,b,i)}<label>Inicio<input type="time" name="inicio" step="60" required value="${esc(b.inicio)}"></label><label>Fin<input type="time" name="fin" step="60" required value="${esc(b.fin)}"></label>
         <label>Sala <small>(opcional)</small><input type="text" name="sala" maxlength="100" value="${esc(b.sala)}" placeholder="Ej.: K201"></label>
         <label>Tipo <small>(opcional)</small><input type="text" name="tipo" maxlength="${NOMBRE_MAX}" value="${esc(b.tipo)}" placeholder="Cátedra, ayudantía…" list="horario-tipos"></label></div>
         <label class="horario-voy"><span>Voy a esta clase</span><input type="checkbox" role="switch" name="voy"${b.noVoy?'':' checked'}></label>
@@ -193,6 +236,15 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
       <button type="button" class="horario-accion" data-agregar-bloque>+ Agregar bloque</button>
       <p class="horario-error" role="alert" tabindex="-1"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar-horario>Cancelar</button><button type="submit" class="btn-confirm">${esc(textoGuardar)}</button></div></form>`;
     caja.querySelector('[data-cancelar-horario]').addEventListener('click',()=>alCancelar());
+    // Elegir un módulo llena inicio y fin; escribir la hora a mano deja el
+    // selector en «Otra hora» si ya no calza con ningún módulo.
+    caja.querySelectorAll('[data-horario-bloque]').forEach(row=>{
+      const sel=row.querySelector('[name=modulo]');if(!sel)return;
+      const ini=row.querySelector('[name=inicio]'),fin=row.querySelector('[name=fin]');
+      sel.addEventListener('change',()=>{if(!sel.value)return;const [a,b]=sel.value.split('|');ini.value=a;fin.value=b;});
+      const sincronizar=()=>{const v=ini.value+'|'+fin.value;sel.value=[...sel.options].some(o=>o.value===v)?v:'';if(!sel.value&&sel.options[0])sel.options[0].textContent='Otra hora';};
+      ini.addEventListener('input',sincronizar);fin.addEventListener('input',sincronizar);
+    });
     const enfocarUltimo=()=>caja.querySelectorAll('[data-horario-bloque]')[bloques.length-1]?.querySelector('input')?.focus();
     caja.querySelector('[data-agregar-bloque]').addEventListener('click',()=>{leer();bloques.push(nuevo());pintar();enfocarUltimo();});
     caja.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{leer();bloques.push({...bloques[+b.dataset.copiar],id:uid(),dias:[...bloques[+b.dataset.copiar].dias],cambios:undefined});pintar();enfocarUltimo();}));
