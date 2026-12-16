@@ -10090,3 +10090,44 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .semestres-inicio .evolucion-trazado{height:8.5rem;}
 .app-nativa .semestres-inicio-ver{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 20px;padding:0 2px;background:none;border:0;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
 @media(prefers-reduced-motion:reduce){.app-nativa .pasos-accion:active{transform:none;}}
+
+/* ─── Ramos y profes (solo app, src/render-main/ramos-profes.js) ───
+   Reemplaza a Estadísticas en la app (Lucas, 2026-12-15). Tarjetas tocables
+   de ancho completo (HIG: Lists and tables), score con el color del semáforo
+   (decisión de Lucas) y cifras con tabular-nums. */
+.app-nativa .rp{padding:0 20px 8px;}
+.app-nativa .rp-label{display:block;margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+.app-nativa .rp-grupo{margin:22px 0 10px;font-size:.8125rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg2);}
+.app-nativa .rp-lista .px-resultados{border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.app-nativa .rp-tarjeta{display:flex;flex-direction:column;gap:12px;width:100%;margin:0 0 10px;padding:14px 16px 14px 20px;position:relative;overflow:hidden;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--border);border-radius:14px;cursor:pointer;}
+.app-nativa .rp-tarjeta::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--rp-color);}
+.app-nativa .rp-tarjeta:active{transform:scale(.99);}
+.app-nativa .rp-cabeza{display:flex;align-items:center;gap:12px;}
+.app-nativa .rp-textos{flex:1;min-width:0;}
+.app-nativa .rp-nombre{display:block;font-size:1rem;font-weight:700;letter-spacing:-.01em;}
+.app-nativa .rp-sub{display:block;margin-top:2px;font-size:.8125rem;color:var(--fg2);}
+.app-nativa .rp-score{flex:0 0 auto;}
+.app-nativa .rp-score .anillo-chico{width:58px;}
+.app-nativa .rp-score .anillo-valor{font-size:1.0625rem;}
+.app-nativa .rp-sin-score{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:5px solid var(--muted);color:var(--fg3);font-weight:700;}
+.app-nativa .rp-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:8px;}
+.app-nativa .rp-cifra b{display:block;font-size:1rem;font-variant-numeric:tabular-nums;}
+.app-nativa .rp-cifra small{display:block;font-size:.6875rem;color:var(--fg2);line-height:1.25;}
+.app-nativa .rp-pocos,.app-nativa .rp-vacio{margin:0;font-size:.8125rem;color:var(--fg2);}
+.app-nativa .rp-vacio{margin:16px 0;}
+.app-nativa .rp-coord{display:block;padding-top:10px;border-top:1px solid var(--border);font-size:.8125rem;color:var(--fg2);}
+.app-nativa .rp-no-coord{color:var(--primary);font-weight:600;}
+.app-nativa .rp-nota{margin:18px 0 0;font-size:.75rem;line-height:1.45;color:var(--fg3);}
+.app-nativa .rp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.app-nativa .rp-hero{display:flex;align-items:center;gap:16px;margin:0 0 24px;}
+.app-nativa .rp-hero .anillo{width:104px;flex:0 0 auto;}
+.app-nativa .rp-hero h3{margin:0 0 4px;font-size:1rem;}
+.app-nativa .rp-hero p{margin:0;font-size:.8125rem;color:var(--fg2);}
+.app-nativa .rp-hero .rp-coord{margin-top:8px;border:0;padding:0;}
+.app-nativa .rp-tabla{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums;}
+.app-nativa .rp-tabla th,.app-nativa .rp-tabla td{padding:10px 4px;border-top:1px solid var(--border);text-align:right;}
+.app-nativa .rp-tabla thead th{border-top:0;font-size:.6875rem;font-weight:600;color:var(--fg2);}
+.app-nativa .rp-tabla th[scope=row],.app-nativa .rp-tabla thead th:first-child{text-align:left;font-weight:600;}
+.app-nativa .rp-punto{display:inline-flex;align-items:center;gap:5px;font-weight:700;}
+.app-nativa .rp-punto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rp-score);}
+@media(prefers-reduced-motion:reduce){.app-nativa .rp-tarjeta:active{transform:none;}}
