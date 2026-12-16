@@ -36,8 +36,12 @@ function armadorProfeCoincide(preferido,profesor){
   const palabras=new Set(armadorNombreNormal(profesor).split(' '));
   return p.every(x=>palabras.has(x));
 }
-function armadorModulosValidos(){
-  return (typeof MODULOS_HORARIO_POR_TENANT!=='undefined'&&MODULOS_HORARIO_POR_TENANT.uc)||{};
+// Los bloques horarios del armador salen de un solo lugar: la tabla de cada
+// universidad en src/data/horarios.js. Hoy solo la UC tiene armador; otra U
+// usará sus propios bloques apenas su tabla exista (sin tocar la pantalla).
+function armadorModulosValidos(tenant=typeof S!=='undefined'?S.tenant:'uc'){
+  const tablas=typeof MODULOS_HORARIO_POR_TENANT!=='undefined'?MODULOS_HORARIO_POR_TENANT:{};
+  return tablas[tenant]||tablas.uc||{};
 }
 function armadorDiasValidos(){
   return new Set((typeof DIAS_HORARIO!=='undefined'?DIAS_HORARIO:[]).map(([k])=>k));
