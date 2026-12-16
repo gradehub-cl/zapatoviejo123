@@ -25,8 +25,8 @@ function textoEximicionRegla(e){
     :e.razon==='asistencia'?'falta cumplir o registrar la asistencia'
     :e.pendiente?'faltan notas para comprobarlo':'todavía no cumples todas las condiciones';
   const hoy=Number.isFinite(e.promedio)?`Hoy tienes ${notaEstadoRegla(e.promedio)}: `:'Hoy ';
-  const reparto=Array.isArray(regla.repartirEn)&&regla.repartirEn.length&&regla.notaExamen!=='maxima'
-    ?` Si te eximes, su peso se reparte solo entre ${regla.repartirEn.join(', ')}; lo demás conserva su peso.`:'';
+  const reparto=Array.isArray(e.reparto)&&e.reparto.length
+    ?` Si te eximes, su peso se reparte solo entre ${e.reparto.join(', ')}; lo demás conserva su peso.`:'';
   return `${condicion}. ${hoy}${estado}.${reparto}`;
 }
 function textoBonusRegla(b,r){
