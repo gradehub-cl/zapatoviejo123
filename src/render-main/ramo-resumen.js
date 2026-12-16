@@ -87,13 +87,19 @@ const METRICAS_RAMO=[
  {titulo:'Cómo enseña',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=3&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
 ];
 const ENSENA_RAMO=METRICAS_RAMO[METRICAS_RAMO.length-1];
-function filaRamoHTML(quien,d){
- return `<li><span class="rr-quien">${esc(quien)}</span><span class="rr-riel" aria-hidden="true"><i style="width:${(Math.max(0.03,d.f)*100).toFixed(1)}%"></i></span><span class="rr-valor">${esc(d.texto)} <small>${esc(d.de)}</small></span></li>`;
+// Con profe: la fila entera es un botón que abre su ficha (Lucas, 16-12:
+// «cada uno debe ser cliqueable»), con chevron como una lista de iOS.
+function filaRamoHTML(quien,d,{profe=false}={}){
+ const partes=`<span class="rr-quien">${esc(quien)}</span><span class="rr-riel" aria-hidden="true"><i style="width:${(Math.max(0.03,d.f)*100).toFixed(1)}%"></i></span><span class="rr-valor">${esc(d.texto)} <small>${esc(d.de)}</small></span>`;
+ return profe&&typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?`<li><button type="button" class="rr-fila-profe" data-rr-profe="${esc(quien)}">${partes}${CHEVRON_FICHA_PROFE}</button></li>`:`<li>${partes}</li>`;
 }
+const CHEVRON_FICHA_PROFE='<svg class="ic rr-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function fichaProfeDisponible(){return typeof abrirFichaProfesor==='function'&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();}
+
 function comparacionRamoHTML(docentes){
  return METRICAS_RAMO.map(m=>{
   const filas=docentes.map(p=>({p,d:m.dato(p)})).filter(x=>x.d);
-  return filas.length?`<section class="rr-metrica"><h4>${esc(m.titulo)}</h4><ul class="rr-filas">${filas.map(({p,d})=>filaRamoHTML(p.nombre,d)).join('')}</ul></section>`:'';
+  return filas.length?`<section class="rr-metrica"><h4>${esc(m.titulo)}</h4><ul class="rr-filas${typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?' rr-con-profe':''}">${filas.map(({p,d})=>filaRamoHTML(p.nombre,d,{profe:true})).join('')}</ul></section>`:'';
  }).join('');
 }
 // coordinado: true suma todo al ramo (mismas pruebas en todas las secciones) y
@@ -107,7 +113,7 @@ function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
   const conEstrellas=docentes.filter(p=>ENSENA_RAMO.dato(p));
   return `${pie}
  <section class="rr-bloque"><h3>Cómo es el ramo</h3>${compacto?'':'<p>Coordinado: las mismas pruebas en todas las secciones.</p>'}${anillosRamoHTML(d)}${horasRamoHTML(d)}${compacto?'':etiquetasRamoHTML(d)}</section>
- ${conEstrellas.length?`<section class="rr-bloque"><h3>Cómo enseña cada profesor</h3><ul class="rr-filas">${conEstrellas.map(p=>filaRamoHTML(p.nombre,ENSENA_RAMO.dato(p))).join('')}</ul></section>`:''}`;
+ ${conEstrellas.length?`<section class="rr-bloque"><h3>Cómo enseña cada profesor</h3><ul class="rr-filas${typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?' rr-con-profe':''}">${conEstrellas.map(p=>filaRamoHTML(p.nombre,ENSENA_RAMO.dato(p),{profe:true})).join('')}</ul></section>`:''}`;
  }
  const conDatos=docentes.filter(p=>bloqueRamoValido(p.opiniones)),pocos=docentes.filter(p=>!bloqueRamoValido(p.opiniones));
  return `${pie}
@@ -157,9 +163,9 @@ function promedioPrevioPropio(tenant,estado=S){
  return notas.length>=3?notas.reduce((a,b)=>a+b,0)/notas.length:null;
 }
 const escala7Ramo=v=>Math.max(0,Math.min(1,(Number(v)-1)/6));
-function filasNotasRamoHTML(titulo,grupos,quien){
+function filasNotasRamoHTML(titulo,grupos,quien,{profe=false}={}){
  const filas=grupos.filter(grupoNotasValido);if(!filas.length)return '';
- return `<section class="rr-metrica"><h4>${esc(titulo)}</h4><ul class="rr-filas">${filas.map(g=>filaRamoHTML(quien(g),{f:escala7Ramo(g.promedio),texto:decimalRamo(g.promedio),de:`${g.aprueban}%`})).join('')}</ul></section>`;
+ return `<section class="rr-metrica"><h4>${esc(titulo)}</h4><ul class="rr-filas${profe&&typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?' rr-con-profe':''}">${filas.map(g=>filaRamoHTML(quien(g),{f:escala7Ramo(g.promedio),texto:decimalRamo(g.promedio),de:`${g.aprueban}%`},{profe})).join('')}</ul></section>`;
 }
 function periodoRamoTexto(p){const m=/^(\d{4})-([12v])$/.exec(String(p||''));return !m?'':m[2]==='v'?`${nombreVerano()} ${m[1]}`:`${m[1]}-${m[2]}`;}
 function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
@@ -191,7 +197,7 @@ function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
  ${diferenciaRamoTexto(d.diferencia)?`<p class="rr-diferencia">${esc(diferenciaRamoTexto(d.diferencia))}</p>`:''}
  ${compacto?'':reparto}${comoTu}
  ${docentes.length||periodos.length>1||deUltimo.length>1?'<p class="rr-leyenda">Promedio final y % que aprueba</p>':''}
- ${filasNotasRamoHTML('Con cada profe',docentes,g=>g.nombre)}
+ ${filasNotasRamoHTML('Con cada profe',docentes,g=>g.nombre,{profe:true})}
  ${periodos.length>1?filasNotasRamoHTML('Por semestre',periodos,g=>periodoRamoTexto(g.periodo)):''}
  ${deUltimo.length>1?filasNotasRamoHTML(`Por sección, ${periodoRamoTexto(ultimo)}`,deUltimo,g=>`Sección ${g.seccion}${typeof g.docente==='string'&&g.docente?' · '+g.docente:''}`):''}
  </section>`;
@@ -224,7 +230,10 @@ function encontrarRamoParaCalificar(tenant,clave){
  const candidatos=S.ramos.map(r=>({r,periodo:semester()})).concat((S.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>({r,periodo:h.label}))));
  return candidatos.find(x=>{const c=contextoCalificarRamo(x.r,x.periodo);return c&&c.tenant===tenant&&c.clave===clave;})||null;
 }
+// La última hoja de ramo abierta: la ficha de un profe vuelve a ella.
+let hojaResumenRamoActual=null;
 async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,encabezado=null,textoAgregar='Agregar ramo',coordinado:coordinadoDado}={}){
+ hojaResumenRamoActual={r,reabrir:()=>abrirResumenRamo(r,{tenant,alVolver,alAgregar,encabezado,textoAgregar,coordinado:coordinadoDado})};
  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id,cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
  const caja=document.getElementById('modal-content');if(!caja)return;const version=++versionHojaResumenRamo,clave=claveCalificarRamo(r);
  const vigente=()=>version===versionHojaResumenRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.querySelector('[data-rr-body]')&&document.getElementById('modal').classList.contains('open');
@@ -331,7 +340,7 @@ const CHEVRON_OPINIONES='<svg class="ic bo-chevron" viewBox="0 0 24 24" aria-hid
 function filaOpinionRamoHTML(f,i){
  const r=f.r,titulo=f.titulo||r.nombre;
  const sub=f.titulo?f.detalle||'':[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',f.detalle||''].filter(Boolean).join(' · ');
- return `<button type="button" class="px-resultado bo-fila" data-bo-ramo="${i}"><span class="bo-texto"><span class="bo-nombre">${esc(titulo)}</span>${sub?`<span class="bo-detalle">${esc(sub)}</span>`:''}</span>${CHEVRON_OPINIONES}</button>`;
+ return `<button type="button" class="px-resultado bo-fila" data-bo-ramo="${i}"${f.titulo?` data-bo-profe="${esc(f.titulo)}"`:''}><span class="bo-texto"><span class="bo-nombre">${esc(titulo)}</span>${sub?`<span class="bo-detalle">${esc(sub)}</span>`:''}</span>${CHEVRON_OPINIONES}</button>`;
 }
 function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver=null}={}){
  if(!opinionesRamosDisponibles())return;
@@ -360,8 +369,11 @@ function pintarOpiniones(caja,grupos,alVolver){
  caja.innerHTML=grupos.filter(g=>g.filas.length||g.vacio).map(g=>`<p class="px-label">${esc(g.titulo)}</p>${g.filas.length?`<div class="px-resultados">${g.filas.map(f=>{ramos.push(f.r);return filaOpinionRamoHTML(f,ramos.length-1);}).join('')}</div>`:`<p class="bo-vacio">${esc(g.vacio)}</p>`}`).join('');
  caja.querySelectorAll('[data-bo-ramo]').forEach(b=>b.addEventListener('click',()=>{
   const r=ramos[Number(b.dataset.boRamo)];if(!r)return;
+  const volver=()=>abrirBuscarOpiniones({desde:'volver',alVolver});
+  // Un profe abre su ficha (Lucas, 16-12); un ramo, la hoja del ramo.
+  if(b.dataset.boProfe&&typeof abrirFichaProfesor==='function'){abrirFichaProfesor(b.dataset.boProfe,{r,alVolver:volver});return;}
   if(typeof track==='function')track('opiniones_ramo_abierto',{});
-  abrirResumenRamo(r,{tenant:S.tenant,alVolver:()=>abrirBuscarOpiniones({desde:'volver',alVolver})});
+  abrirResumenRamo(r,{tenant:S.tenant,alVolver:volver});
  }));
 }
 function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
