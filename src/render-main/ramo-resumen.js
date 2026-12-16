@@ -276,7 +276,7 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
 const OPINIONES_UNIVERSIDADES=new Set(['uc','fen','uai','uandes','udd','udp','unab']);
 let versionBuscarOpiniones=0,temporizadorBuscarOpiniones=null,consultaBuscarOpiniones='';
 function opinionesRamosDisponibles(){
- return typeof enAppNativa==='function'&&enAppNativa()&&typeof currentUser!=='undefined'&&!!currentUser
+ return typeof currentUser!=='undefined'&&!!currentUser
   &&!esCuentaProfesor()&&OPINIONES_UNIVERSIDADES.has(S.tenant);
 }
 // El ramo del catálogo con la misma identidad que tendría al agregarlo, para

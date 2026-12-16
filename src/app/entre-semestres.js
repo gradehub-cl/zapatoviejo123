@@ -10,7 +10,8 @@
 
 const ENTRE_SEMESTRES_DIAS=150;
 function entreSemestresDisponible(estado=S,ahora=Date.now()){
-  if(!(typeof enAppNativa==='function'&&enAppNativa())||esCuentaProfesor())return false;
+  // App y web (Lucas 16-12: «prende todo»).
+  if(esCuentaProfesor())return false;
   if((estado.ramos||[]).length||(typeof enVerano==='function'&&enVerano()))return false;
   const h=(estado.historial||[])[0],t=Number(h&&h.archivedAt);
   return !!(h&&Array.isArray(h.ramos)&&Number.isFinite(t)&&ahora-t<=ENTRE_SEMESTRES_DIAS*864e5);
@@ -83,7 +84,7 @@ function escalaSemestresInicio(valores,e=escalaNotas()){
 }
 function pintarSemestresInicio(){
   const caja=document.getElementById('home-semestres');if(!caja)return;
-  const app=typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor();
+  const app=!esCuentaProfesor();
   const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
   const serie=app&&typeof serieEvolucionSemestres==='function'?serieEvolucionSemestres(validos,gpa(S.ramos),'5'):[];
   if(serie.length<=1){caja.hidden=true;caja.innerHTML='';return;}
