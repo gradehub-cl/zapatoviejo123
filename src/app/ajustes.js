@@ -283,12 +283,18 @@ function openSettings(){
   }
   function renderSettings(){
     const current=sections.find(x=>x[1]===activeSection);
+    // Entrando desde Perfil (o Inicio) a una sola sección, en computador se ve
+    // como una página entera de esa pestaña: sin el índice de Ajustes al lado y
+    // con «‹ Perfil» a la vista. Antes abría una ventana angosta con todo
+    // Ajustes adentro y, al moverse por el índice, volver dejaba a la persona
+    // dentro de Ajustes en vez de en Perfil (Lucas, 2026-12-16).
+    const directo=!!(volverA&&activeSection&&activeSection===directSection);
     document.getElementById('modal-content').innerHTML=`
-      <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}">
+      <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}${directo?' settings-directo':''}">
         <div id="modal-titulo" class="modal-title settings-modal-title">Ajustes</div>
         <button type="button" class="settings-cerrar" data-accion="closeModal">Cerrar</button>
       </div>
-      <div class="settings-shell${activeSection?' settings-detail-open':''}">
+      <div class="settings-shell${activeSection?' settings-detail-open':''}${directo?' settings-directo':''}">
         <nav class="settings-nav" aria-label="Secciones de Ajustes">
           <label class="settings-search-label" for="settings-search">Buscar en Ajustes</label>
           <input type="search" class="settings-search" id="settings-search" value="${esc(settingsSearch)}" placeholder="Buscar en Ajustes" autocomplete="off" aria-controls="settings-nav-list"/>
