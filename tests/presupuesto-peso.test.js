@@ -40,7 +40,10 @@ const TOPES={
 // cerrar el semestre (Lucas). Pasa una vez por semestre, pero diferirla exigía
 // un archivo nuevo en deploy.yml, el service worker y el build de iOS para ~2 KB.
 // +1 KB (15-12-2026): el rediseño de la hoja «Archivar» (estilos de arriba).
-const TOPE_TOTAL=1170*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +3 KB (15-12-2026): «Traer desde Mi UC» y «Traer todo» (portal-uc.js). Es el primer paso de
+// la carga de ramos y semestres en la app UC (onboarding incluido); solo se
+// activa si el binario trae el plugin, pero tiene que estar al abrir.
+const TOPE_TOTAL=1173*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -26,11 +26,14 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   _horarioUCReconocido=null;_horarioClasesUC=[];
   // También sirven el PDF del portal y un calendario (.ics), en la app y en la
   // web: todo se lee en el dispositivo.
+  // En la app UC, Mi UC va primero: sin pantallazos (portal-uc.js).
+  const miUC=typeof portalUCDisponible==='function'&&portalUCDisponible();
   const donde=fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde);
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Sube tu horario</div>
     <p class="modal-desc">Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos acá mismo: <b>nada sale de tu dispositivo</b>, y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
-    <label class="btn-confirm horario-foto-btn" for="m-horario-foto">Elegir foto, PDF o calendario</label>
+    ${miUC?botonPortalUC('traerHorarioDePortalUC','Traer mi carga académica desde Mi UC'):''}
+    <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">Elegir foto, PDF o calendario</label>
     <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${ACEPTA_ARCHIVO_HORARIO}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
@@ -442,7 +445,7 @@ function pintarRevisionHorarioUC(){
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
-      <button type="button" class="btn-cancel" data-accion="abrirImportarHorarioBuscacursos" data-args="[true]">Volver</button>
+      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" data-accion="seguirTrasHorarioMiUC">Saltar este paso</button>':'<button type="button" class="btn-cancel" data-accion="abrirImportarHorarioBuscacursos" data-args="[true]">Volver</button>'}
       ${partes?`<button type="button" class="btn-confirm" data-accion="aplicarHorarioBuscacursos">${textoBoton}</button>`:''}
     </div>`;
 }
@@ -523,5 +526,7 @@ function aplicarHorarioBuscacursos(){
   if(horarios)partes.push(horarios===1?'1 horario guardado':`${horarios} horarios guardados`);
   showToast((partes.length>1?partes.slice(0,-1).join(', ')+' y '+partes[partes.length-1]:partes[0])+' desde tu horario');
   if(despues)despues();
+  // «Traer todo desde Mi UC»: siguen los semestres pasados (portal-uc.js).
+  if(typeof seguirTrasHorarioMiUC==='function')seguirTrasHorarioMiUC();
   return true;
 }

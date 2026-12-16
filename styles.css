@@ -2128,6 +2128,10 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .horario-importar-texto{display:block;width:100%;box-sizing:border-box;min-height:132px;padding:12px;border:1px solid var(--border2);border-radius:10px;background:var(--card);color:var(--fg);font:400 .875rem/1.45 var(--font-ui);resize:vertical;}
 .horario-importar-texto:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .horario-foto-btn{display:block;text-align:center;margin:4px 0 0;}
+/* Mi UC dentro de la app (portal-uc.js): acción principal y, debajo, la promesa de la clave. */
+.btn-confirm.portal-uc-btn{display:block;width:100%;min-height:44px;margin:4px 0 0;}
+.settings-help.portal-uc-nota{margin:6px 0 12px;}
+.miuc-resumen{margin:4px 0 12px;padding-left:20px;font-size:0.875rem;line-height:1.6;color:var(--fg);}
 .horario-foto-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
 .horario-foto-btn:has(+ .horario-foto-input:focus-visible){outline:2px solid var(--primary);outline-offset:2px;}
 .horario-foto-btn:has(+ .horario-foto-input:disabled){opacity:.35;cursor:default;}
