@@ -32,7 +32,10 @@ const TOPES={
   // eximirse (editor-pauta.js). Es el editor de evaluaciones del estudiante.
   // +6 KB (16-12-2026): armar el horario a mano en las U sin BuscaCursos
   // (armador-manual.js), pedido por Lucas para todas las universidades.
-  'app.js':473*KB,
+  // +6 KB (16-12-2026): Webcursos UAI en la app (moodle-notas.js): notas,
+  // fechas de avisos y entregas, y programas. Ajustes y Perfil lo abren, y
+  // solo se activa con el plugin nativo, así que no se puede diferir.
+  'app.js':479*KB,
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
   // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
@@ -83,7 +86,8 @@ const TOPES={
 // (motor, editor de evaluaciones y regla visible; todo de estudiantes).
 // +4 KB (16-12-2026): ficha de profesor (render-main.js y styles.css, arriba).
 // +7 KB (16-12-2026): armador a mano para las U sin BuscaCursos (app.js y styles.css).
-const TOPE_TOTAL=1204*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +6 KB (16-12-2026): Webcursos UAI (app.js, arriba).
+const TOPE_TOTAL=1210*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
