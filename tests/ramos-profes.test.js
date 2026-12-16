@@ -1,0 +1,67 @@
+// Ramos y profes (solo app): GradeHub Score de 1 a 10 con lo que ya publican
+// las RPC de opiniones y notas finales, y la pestaña que reemplaza a
+// Estadísticas solo en la app. Datos sintéticos.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..');
+const src=['data.js','engine.js','app.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n');
+const nuevoStub=()=>({hidden:false,style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},closest(){return null;},classList:{add(){},remove(){},contains(){return false;},toggle(){}},value:'',innerHTML:'',textContent:'',focus(){},setAttribute(k,v){this['_'+k]=v;},removeAttribute(){},getAttribute(k){return this['_'+k]??null;},querySelectorAll(){return [];},querySelector(){return null;},dataset:{},click(){}});
+const ids={};const el=id=>ids[id]||(ids[id]=nuevoStub());
+const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:el,createElement:()=>nuevoStub(),addEventListener(){},documentElement:{style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null;},classList:{add(){},remove(){},contains(){return false;},toggle(){}}},querySelector:()=>null,querySelectorAll:()=>[],body:nuevoStub()},localStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console};
+vm.createContext(ctx);vm.runInContext(src,ctx);
+let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+const sc=o=>vm.runInContext(`gradehubScore(${JSON.stringify(o)})`,ctx);
+
+// Fórmula: 1 + 9 × (30% facilidad + 25% recomiendan + 25% aprueban + 20% diferencia).
+chk('todo al máximo da 10',sc({facilidad:5,recomiendan:10,aprueban:100,diferencia:0.5}).valor===10);
+chk('todo al mínimo da 1',sc({facilidad:1,recomiendan:0,aprueban:0,diferencia:-1.5}).valor===1);
+const medio=sc({facilidad:3,recomiendan:5,aprueban:50,diferencia:-0.5});
+chk('todo al medio da 5,5',medio.valor===5.5&&medio.completo===true);
+// Caso concreto: facilidad 1,9; recomiendan 5; aprueba 50%; diferencia −0,8.
+// 0,3·0,225 + 0,25·0,5 + 0,25·0,5 + 0,2·0,35 = 0,3875 → 1 + 9·0,3875 = 4,49 → 4,5.
+chk('caso exigente da 4,5',sc({facilidad:1.9,recomiendan:5,aprueban:50,diferencia:-0.8}).valor===4.5);
+chk('la diferencia se topa (+3 cuenta como +0,5)',sc({facilidad:3,recomiendan:5,aprueban:50,diferencia:3}).valor===sc({facilidad:3,recomiendan:5,aprueban:50,diferencia:0.5}).valor);
+// Sin diferencia, el promedio final ocupa su lugar: 7,0 = 1; 4,0 = 0.
+chk('sin diferencia usa el promedio final',sc({aprueban:100,promedio:7}).valor===10&&sc({aprueban:0,promedio:4}).valor===1);
+chk('solo opiniones alcanza',sc({facilidad:5,recomiendan:10}).valor===10&&sc({facilidad:5,recomiendan:10}).completo===false);
+chk('solo notas alcanza',!!sc({aprueban:80,diferencia:0}));
+chk('una cifra suelta no alcanza',sc({facilidad:4})===null&&sc({recomiendan:9})===null&&sc({promedio:6})===null);
+chk('sin datos no hay score',sc({})===null);
+chk('valores fuera de rango se ignoran',sc({facilidad:9,recomiendan:-1})===null&&sc({aprueban:120,diferencia:0})===null);
+chk('null no cuenta como 0',sc({facilidad:null,recomiendan:null,aprueban:80,promedio:5.5})?.completo===false);
+
+// Colores de Lucas: ≥7 verde, 5–6,9 amarillo, <5 rojo.
+const col=v=>vm.runInContext(`colorScore(${v})`,ctx);
+chk('7,0 es verde',col(7)==='var(--green)');
+chk('6,9 es amarillo',col(6.9)==='var(--yellow)');
+chk('5,0 es amarillo',col(5)==='var(--yellow)');
+chk('4,9 es rojo',col(4.9)==='var(--red)');
+
+// Solo en la app y no para profes.
+vm.runInContext('enAppNativa=()=>false;esCuentaProfesor=()=>false;',ctx);
+chk('en la web Estadísticas sigue igual',vm.runInContext('ramosProfesActivo()',ctx)===false);
+vm.runInContext('enAppNativa=()=>true;',ctx);
+chk('en la app la pestaña es Ramos y profes',vm.runInContext('ramosProfesActivo()',ctx)===true);
+vm.runInContext('esCuentaProfesor=()=>true;',ctx);
+chk('una cuenta de profesor no la ve',vm.runInContext('ramosProfesActivo()',ctx)===false);
+vm.runInContext('esCuentaProfesor=()=>false;ajustarPestanaRamosProfes();',ctx);
+chk('la pestaña cambia de nombre accesible',el('nav-stats').getAttribute('aria-label')==='Ramos y profes');
+vm.runInContext('enAppNativa=()=>false;ajustarPestanaRamosProfes();',ctx);
+chk('y vuelve a Estadísticas fuera de la app',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
+
+// Tabla de profes: junta notas y opiniones por nombre y ordena por score.
+const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:4,promedio:6,aprueban:100}]};
+const opin={docentes:[{nombre:'Profe A',opiniones:{total:6,facilidad:4.1,recomiendan_de_10:8}},{nombre:'Profe B',opiniones:{total:5,facilidad:2,recomiendan_de_10:4}}]};
+ctx.__n=notas;ctx.__o=opin;
+const tabla=vm.runInContext('rpProfesHTML(__n,__o)',ctx);
+chk('la tabla muestra a los profes con datos',/Profe A/.test(tabla)&&/Profe B/.test(tabla));
+chk('un grupo bajo el piso de 10 no aparece',!/Profe C/.test(tabla));
+chk('el de mejor score va primero',tabla.indexOf('Profe A')<tabla.indexOf('Profe B'));
+
+// Historial: la hoja usa el mismo HTML de Estadísticas, sin el gráfico (ya está en Inicio).
+vm.runInContext(`S.historial=[{id:'h1',label:'2026-1',archivedAt:1,ramos:[{id:'r',nombre:'Ramo Sintético',creditos:10,categorias:[{id:'c',nombre:'Examen',peso:100,directNota:true,notas:[{id:'n',nombre:'Examen',valor:5.5,peso:1}]}]}]},
+  {id:'h2',label:'2025-2',archivedAt:1,ramos:[{id:'q',nombre:'Otro Sintético',creditos:10,categorias:[{id:'c',nombre:'Examen',peso:100,directNota:true,notas:[{id:'n',nombre:'Examen',valor:5,peso:1}]}]}]}];`,ctx);
+const conGrafico=vm.runInContext("historialStatsHTML(null,'todo')",ctx),sinGrafico=vm.runInContext("historialStatsHTML(null,'todo',{grafico:false})",ctx);
+chk('Estadísticas (web) conserva el gráfico',/stats-hist-comparacion/.test(conGrafico));
+chk('la hoja «Tus semestres» no repite el gráfico',!/stats-hist-comparacion/.test(sinGrafico)&&/2026-1/.test(sinGrafico)&&/Semestre anterior/.test(sinGrafico));
+
+console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);

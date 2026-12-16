@@ -76,9 +76,10 @@ function pintarSemestresInicio(){
   </figure>
   <button type="button" class="semestres-inicio-ver">Ver y editar tus semestres <span aria-hidden="true">›</span></button>`;
   caja.querySelector('.semestres-inicio-ver')?.addEventListener('click',()=>abrirSemestresInicio());
+  if(typeof enlazarGraficosEvolucion==='function')enlazarGraficosEvolucion(caja);
   caja.hidden=false;
 }
-// Mientras Estadísticas exista, el historial completo sigue ahí.
+// La hoja «Tus semestres» (ramos-profes.js); en la web, Estadísticas.
 function abrirSemestresInicio(){
   if(typeof abrirHistorialHoja==='function')return abrirHistorialHoja();
   showTab('stats');
