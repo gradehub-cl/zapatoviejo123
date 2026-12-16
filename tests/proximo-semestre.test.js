@@ -244,8 +244,9 @@ console.log('\nPantalla con Supabase de mentira');
   ctx.currentUser={id:'tercera-cuenta'};
   elementos['modal-content'].innerHTML='';
   run('abrirProximoSemestre()');
-  chk('otra universidad: no se abre',elementos['modal-content'].innerHTML==='');
-  chk('ni aparece en las herramientas',!plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
+  // Regla cambiada (Lucas 16-12): fuera de la UC se arma a mano (armador-manual.js).
+  chk('otra universidad: abre el armador a mano, sin BuscaCursos',/am-hoja/.test(elementos['modal-content'].innerHTML)&&!/BuscaCursos/.test(elementos['modal-content'].innerHTML));
+  chk('y aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
   run("S={...S,tenant:'uc'}");
   chk('en la UC aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
   delete ctx.window.Capacitor;

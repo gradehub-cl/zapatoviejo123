@@ -8,6 +8,7 @@
     "src/app/armador-horario.js",
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
+    "src/app/armador-manual.js",
     "src/app/arma-tu-horario.js",
     "src/app/entre-semestres.js",
     "src/app/persistencia-y-normalizacion.js",

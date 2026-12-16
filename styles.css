@@ -9666,6 +9666,69 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 /* En computador, lo de entre semestres no se estira a todo el ancho. */
 @media(min-width:1024px){:root .home-pasos,:root .home-semestres,:root .rp,:root .arma-horario-cuerpo{max-width:760px;}}
 
+/* ─── Arma tu horario a mano (U sin oferta pública, src/app/armador-manual.js) ───
+   Ramos del catálogo y una grilla con los bloques de la U: tocar un bloque pone
+   ahí el ramo elegido. Celdas de 44 pt mínimo (HIG: Layout, hit targets), el
+   color de cada ramo es el mismo del armador UC (tonos fríos, sin semáforo). */
+.am-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.am-cab .modal-desc{margin-bottom:12px;}
+.am-cab-desc{margin:0 0 12px;font-size:.875rem;line-height:1.4;color:var(--fg2);}
+.am-ramos{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.am-ramo{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:12px;background:var(--card);padding-right:10px;}
+.am-ramo.am-activo{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);}
+.am-ramo-elegir{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 4px 6px 12px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:12px;}
+.am-ramo-elegir:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.am-ramo-texto{display:flex;flex-direction:column;min-width:0;}
+.am-ramo-nombre{font-size:.9375rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-ramo-meta{font-size:.8125rem;color:var(--fg2);}
+.am-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-instruccion{margin:16px 0 8px;font-size:.9375rem;line-height:1.4;color:var(--fg);}
+.am-tipos{display:flex;gap:8px;margin:0 0 10px;}
+.am-tipo{width:auto;padding:0 16px;}
+.am-grilla-caja{overflow-x:auto;margin:0 -4px;}
+.px-grilla.am-grilla{border-spacing:3px;}
+.am-grilla thead th:first-child,.am-grilla tbody th{width:48px;}
+.am-grilla tbody th{padding-right:4px;font-size:.75rem;}
+.am-grilla tbody th .px-h-fin{display:block;color:var(--fg3);}
+.px-grilla-grande.am-grilla td{height:auto;padding:0;background:none;overflow:visible;}
+.px-grilla-grande.am-grilla td.px-tope{box-shadow:none;}
+.am-celda{display:flex;flex-direction:column;gap:2px;width:100%;min-height:48px;padding:2px;border:1px dashed color-mix(in srgb,var(--fg) 18%,transparent);border-radius:10px;background:color-mix(in srgb,var(--fg) 2.5%,transparent);color:var(--fg);font:inherit;cursor:pointer;}
+.am-celda:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.am-celda:has(.am-b){border-style:solid;border-color:transparent;background:none;}
+.px-tope .am-celda{border:2px solid var(--yellow);}
+@media(hover:hover){.am-celda:hover{border-color:var(--primary);}}
+.am-b{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--px-c) 24%,var(--card));font-size:.6875rem;font-weight:700;line-height:1.15;}
+.am-b-ayu{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--px-barra) 70%,transparent);}
+.am-b-sigla,.am-b-tipo{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.am-b-tipo{font-weight:500;color:var(--fg2);}
+.am-sabado{margin:8px 0 0;}
+.am-resumen{margin:12px 0 0;font-size:.875rem;color:var(--fg2);}
+.am-acciones{display:flex;flex-direction:column;gap:8px;margin:16px 0 0;}
+.am-acciones .ah-principal{margin:0;}
+.am-acciones .btn-cancel{width:100%;min-height:44px;}
+.am-plan-acciones{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;}
+.am-plan-acciones .px-enlace{min-height:44px;}
+.am-borrar{color:var(--red);}
+.am-fuente{margin-top:16px;}
+@media(min-width:900px){
+  .modal-sheet:has(.am-hoja){max-width:1080px;width:94vw;}
+  .am-cuerpo{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start;}
+  .am-instruccion{margin-top:0;}
+  .am-grilla thead th:first-child,.am-grilla tbody th{width:64px;}
+  .am-celda{min-height:52px;}
+  .am-b{font-size:.75rem;}
+  .am-acciones{flex-direction:row;}
+  .am-acciones .ah-principal,.am-acciones .btn-cancel{width:auto;padding-inline:22px;}
+}
+:root .am-incrustado{padding:20px 28px 40px;}
+:root .arma-horario-cuerpo.ah-ancho:has(.am-incrustado){height:auto;}
+:root #screen-agenda.arma-horario .scroll:has(.am-incrustado){overflow:auto;}
+@media(prefers-reduced-motion:reduce){.am-celda{transition:none;}}
+/* Un plan a mano puede tener topes: en la grilla de la pestaña caben los dos ramos. */
+:root .ah-grilla .px-tope .px-bloque{min-height:0;height:auto;padding:3px 2px;}
+:root .ah-grilla td.px-tope{vertical-align:top;}
+
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
@@ -10307,3 +10370,4 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .cal-academico-texto{color:var(--fg);}
 .app-nativa .cal-academico-hasta{color:var(--fg2);}
 .app-nativa .cal-academico-fuente{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:0.75rem;text-decoration:underline;text-underline-offset:2px;}
+
