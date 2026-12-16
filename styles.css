@@ -856,6 +856,7 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .gpa-start-btn{min-height:44px;margin-top:14px;padding:11px 18px;background:var(--primary);color:var(--primary-fg);border:none;border-radius:11px;font-size:0.84375rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;letter-spacing:-.01em;transition:transform var(--motion-press),box-shadow var(--motion-fast);}
 @media(hover:hover) and (pointer:fine){.gpa-start-btn:hover{box-shadow:0 6px 16px -4px color-mix(in srgb,var(--primary),transparent 55%);}}
 .gpa-start-btn:active{transform:scale(.98);}
+.gpa-start-fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
 /* Horario guardado del próximo semestre en Inicio vacío: va primero y es la única acción principal. */
 #gpa-empty-hint .gpa-plan-btn{order:-1;margin-left:0;background:var(--primary);color:var(--primary-fg);}
 #gpa-empty-hint.con-plan .gpa-start-btn:not(.gpa-plan-btn){background:var(--muted);color:var(--fg);}
@@ -10061,3 +10062,31 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .cal-academico-hasta{color:var(--fg2);}
 .app-nativa .cal-academico-fuente{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:0.75rem;text-decoration:underline;text-underline-offset:2px;}
 
+/* ─── Entre semestres en Inicio (solo app, src/app/entre-semestres.js) ───
+   Recién archivado: pasos hacia el semestre siguiente en vez de «Agrega tu
+   primer ramo». Una sola acción principal (HIG: Buttons). Malla y TAV en
+   contorno turquesa, una línea cada uno; con texto grande se apilan. */
+.app-nativa .gpa-card.entre-semestres>.gpa-label,.app-nativa .gpa-card.entre-semestres>.gpa-reading,.app-nativa #gpa-empty-hint.entre-semestres>#gpa-empty-texto{display:none;}
+.app-nativa #gpa-empty-hint.entre-semestres .gpa-start-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));margin-top:12px;}
+.app-nativa #gpa-empty-hint.entre-semestres .gpa-start-fila>.gpa-start-btn{margin:0;justify-content:center;white-space:nowrap;background:transparent;color:var(--primary);border:1.5px solid var(--primary);padding:10px 12px;}
+.app-nativa .home-pasos .pasos-titulo{margin:0;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
+.app-nativa .home-pasos .pasos-sub{margin:4px 0 0;font-size:.875rem;color:var(--fg2);}
+.app-nativa .pasos-tarjeta{margin-top:14px;}
+.app-nativa .pasos-eyebrow{margin:0 0 8px;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);}
+.app-nativa .pasos-lista{list-style:none;margin:0;padding:0;display:grid;gap:14px;}
+.app-nativa .pasos-item{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;}
+.app-nativa .pasos-item strong{display:block;font-size:.9375rem;color:var(--fg);letter-spacing:-.01em;}
+.app-nativa .pasos-detalle{display:block;margin-top:2px;font-size:.8125rem;color:var(--fg2);line-height:1.4;}
+.app-nativa .pasos-punto{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.8125rem;font-weight:700;font-variant-numeric:tabular-nums;background:var(--muted);color:var(--fg2);}
+.app-nativa .pasos-item.hecho .pasos-punto{background:var(--primary);color:var(--primary-fg);}
+.app-nativa .pasos-item.hecho strong{color:var(--fg2);}
+.app-nativa .pasos-item.actual .pasos-punto{box-shadow:0 0 0 2px var(--primary);color:var(--primary);background:transparent;}
+.app-nativa .pasos-accion{min-height:44px;margin-top:10px;padding:11px 18px;width:100%;background:var(--primary);color:var(--primary-fg);border:0;border-radius:11px;font:inherit;font-size:.9375rem;font-weight:700;cursor:pointer;}
+.app-nativa .pasos-accion:active{transform:scale(.98);}
+.app-nativa .pasos-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.app-nativa .home-semestres{margin:8px 0 24px;}
+.app-nativa .home-semestres .semestres-inicio{margin-bottom:6px;}
+.app-nativa .semestres-inicio .stats-hist-titular{margin-bottom:22px;}
+.app-nativa .semestres-inicio .evolucion-trazado{height:8.5rem;}
+.app-nativa .semestres-inicio-ver{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 20px;padding:0 2px;background:none;border:0;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
+@media(prefers-reduced-motion:reduce){.app-nativa .pasos-accion:active{transform:none;}}
