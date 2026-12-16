@@ -194,7 +194,8 @@ function gh_crearCalculoRamo(deps){
     const examenes=nombresExamen.map(nombre=>categorias.find(c=>normName(c.nombre)===normName(nombre)));
     if(examenes.some(c=>!c)||new Set(examenes.map(c=>c.id)).size!==examenes.length)return null;
     const confirmada=ramo.eximicionConfirmada===true;
-    const base={activa:false,pendiente:false,examenId:examenes[0].id,examenIds:examenes.map(c=>c.id),regla,confirmada};
+    const reparto=regla.notaExamen==='maxima'?null:repartoDeEximicion(ramo,regla);
+    const base={activa:false,pendiente:false,examenId:examenes[0].id,examenIds:examenes.map(c=>c.id),regla,confirmada,...(reparto?{reparto}:{})};
     if(regla.notaExamen==='maxima'){
       const res=calculateFinalGrade(ramoToStructure(ramo),gradesOf(ramo));
       const estado=res.eximiciones.find(e=>e.examenId===examenes[0].id);
@@ -242,14 +243,30 @@ function gh_crearCalculoRamo(deps){
   // proporción a su peso, y las otras conservan el suyo: en QIM100E el 21 %
   // del examen va a interrogaciones y talleres (70 % teórico) y el
   // laboratorio sigue en 30 %. Si las elegidas no suman peso, como antes.
+  // A dónde va el peso del examen: lo que diga el programa (`repartirEn` del
+  // catálogo o de la eximición propia) es lo predeterminado, pero la persona
+  // siempre lo puede cambiar. Con una eximición del programa su elección se
+  // guarda aparte, en `r.repartoExamen` ({todas:true} o {catIds}); la propia
+  // la guarda dentro de eximicionPropia. Una elección con evaluaciones que ya
+  // no están no rige y vuelve lo del programa.
+  function repartoDeEximicion(ramo,regla){
+    const cats=(ramo&&ramo.categorias||[]).filter(c=>!c.fueraDePauta);
+    const propio=regla&&regla.origen!=='editor'?ramo&&ramo.repartoExamen:null;
+    if(propio&&typeof propio==='object'){
+      if(propio.todas===true)return null;
+      const nombres=Array.isArray(propio.catIds)?propio.catIds.map(id=>cats.find(c=>c.id===id)?.nombre):[];
+      if(nombres.length&&nombres.every(Boolean))return nombres;
+    }
+    return regla&&Array.isArray(regla.repartirEn)&&regla.repartirEn.length?regla.repartirEn:null;
+  }
   function pesosConEximicion(ramo){
     const regla=reglaDeEximicion(ramo);
-    if(!regla||regla.notaExamen==='maxima'||!Array.isArray(regla.repartirEn)||!regla.repartirEn.length)return null;
+    if(!regla||regla.notaExamen==='maxima')return null;
     const estado=estadoEximicion(ramo);
-    if(!estado||!estado.activa)return null;
+    if(!estado||!estado.activa||!estado.reparto)return null;
     const cats=(ramo.categorias||[]).filter(c=>!c.fueraDePauta);
     const examen=cats.filter(c=>estado.examenIds.includes(c.id)).reduce((s,c)=>s+(Number(c.peso)||0),0);
-    const nombres=new Set(regla.repartirEn.map(normName));
+    const nombres=new Set(estado.reparto.map(normName));
     const destino=cats.filter(c=>!estado.examenIds.includes(c.id)&&nombres.has(normName(c.nombre))&&(Number(c.peso)||0)>0);
     const base=destino.reduce((s,c)=>s+(Number(c.peso)||0),0);
     if(!(examen>0)||!(base>0))return null;

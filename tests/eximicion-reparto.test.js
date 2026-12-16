@@ -86,5 +86,48 @@ chk('si una evaluación elegida ya no existe, vuelve a repartir entre todas',cer
 run(`S.ramos[0].eximicionPropia.repartirEn=['ex'];`);
 chk('el examen no puede recibir su propio peso',cerca(final(),entreTodas));
 
+console.log('\n=== Programa con reparto predeterminado, y la persona lo cambia ===');
+// Un programa sintético que dice «al eximirse, la nota teórica es la
+// presentación»: repartirEn trae solo la parte teórica.
+run(`definicionPresetDelRamo=(function(orig){return r=>r&&r.id==='p'?{eximicion:{evaluacion:'Examen',segun:['Interrogación 1','Interrogación 2','Talleres'],min:4,ignoraDescartes:false,
+  repartirEn:['Interrogación 1','Interrogación 2','Talleres']}}:orig(r);})(definicionPresetDelRamo);`);
+run(`S={tenant:'uc',ramos:[{...${ramo},id:'p',gates:[]}]};currentRamoId='p';`);
+notas(teo);
+chk('eximido por programa, reparte solo en la parte teórica',val('estadoEximicion(S.ramos[0]).activa')===true&&cerca(final(),conReparto));
+val('openPautaManualModal')();
+chk('el editor no deja editar la eximición del programa, pero sí el reparto',val('pautaEximicionDraft.programa')===true&&val('pautaEximicionDraft.examen')==='ex'&&val('pautaEximicionDraft.defecto.join()')==='i1,i2,ta');
+chk('ofrece «Como dice el programa»',/Como dice el programa: Interrogación 1, Interrogación 2, Talleres/.test(val('repartoProgramaHTML()')));
+val('guardarPautaManual')();
+chk('guardar sin tocar no agrega nada',!('repartoExamen' in val('S.ramos[0]')));
+val('openPautaManualModal')();
+val('elegirRepartoEximicion')('todas');
+val('guardarPautaManual')();
+chk('elegir «todas» se guarda aparte',val('JSON.stringify(S.ramos[0].repartoExamen)')==='{"todas":true}');
+chk('y calcula entre todas',cerca(final(),entreTodas));
+chk('la regla visible ya no dice reparto',!/solo entre/.test(val('textoEximicionRegla(estadoEximicion(S.ramos[0]))')));
+val('openPautaManualModal')();
+chk('al reabrir muestra lo elegido',val('pautaEximicionDraft.reparto')==='todas');
+val('elegirRepartoEximicion')('elegir');
+run(`pautaEximicionDraft.repartirEn=['in','co'];`);
+val('guardarPautaManual')();
+chk('elegir a mano guarda los ids',val('JSON.stringify(S.ramos[0].repartoExamen)')==='{"catIds":["in","co"]}');
+chk('todo el 21 % al práctico',cerca(pesos().in,18*(1+21/30))&&cerca(pesos().co,12*(1+21/30))&&pesos().i1===22.05);
+val('openPautaManualModal')();
+val('elegirRepartoEximicion')('programa');
+val('guardarPautaManual')();
+chk('volver a lo del programa borra la elección',!('repartoExamen' in val('S.ramos[0]'))&&cerca(final(),conReparto));
+run(`S.ramos[0].repartoExamen={catIds:['in','borrada']};`);
+chk('una elección con evaluaciones que ya no están vuelve al programa',cerca(final(),conReparto));
+run(`S.ramos[0].repartoExamen={todas:true};S.ramos[0].eximicionPropia={examenId:'ex',segun:['i1'],min:7,minimos:[]};`);
+chk('repartoExamen no pisa una eximición propia (va dentro de ella)',val('estadoEximicion(S.ramos[0]).regla.origen')!=='editor');
+
+console.log('\n=== Agentes: el programa propone el reparto ===');
+run(`S={tenant:'uc',ramos:[${ramo}]};`);
+const traducir=x=>val(`JSON.stringify(reglasProgramaParaRamo({evaluaciones:[],reglas:{eximicion:${JSON.stringify(x)}}},S.ramos[0].categorias))`);
+const conPropuesta=JSON.parse(traducir({examen:'Examen',presentacion:['Interrogación 1','Interrogación 2','Talleres'],minimo:4,repartirEn:['Interrogación 1','Interrogación 2','Talleres']}));
+chk('la propuesta del agente trae repartirEn por id',JSON.stringify(conPropuesta.eximicionPropia?.repartirEn)==='["i1","i2","ta"]');
+chk('sin repartirEn, la propuesta queda como antes',!('repartirEn' in JSON.parse(traducir({examen:'Examen',presentacion:['Talleres'],minimo:4})).eximicionPropia));
+chk('repartir en el examen es inválido',/inválido/.test(JSON.parse(traducir({examen:'Examen',presentacion:['Talleres'],minimo:4,repartirEn:['Examen']})).error||''));
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if(fail)process.exit(1);

@@ -205,7 +205,15 @@ function marcarEvalRequisito(i,clave,marcada){
 // mismo camino del catálogo (eximicionPropia). null = la sección no se mostró.
 let pautaEximicionDraft=null;
 function eximicionEditor(r){
-  if(definicionPresetDelRamo(r)?.eximicion)return {programa:true};
+  if(definicionPresetDelRamo(r)?.eximicion){
+    // La eximición del programa no se edita, pero a dónde va el peso del
+    // examen sí: lo del programa viene marcado y la persona lo puede cambiar.
+    const e=estadoEximicion(r);
+    if(!e||e.regla.notaExamen==='maxima'||e.examenIds.length!==1)return {programa:true};
+    const idsDe=nombres=>(nombres||[]).map(n=>(r.categorias||[]).find(c=>normName(c.nombre)===normName(n))?.id).filter(Boolean);
+    const actual=idsDe(e.reparto);
+    return {programa:true,examen:e.examenIds[0],reparto:actual.length?'elegir':'todas',repartirEn:actual,defecto:idsDe(e.regla.repartirEn)};
+  }
   const p=r.eximicionPropia,ids=new Set((r.categorias||[]).map(c=>c.id));
   if(!p||!ids.has(p.examenId))return {activa:false,examen:'',segun:[],min:'5,0',minimos:[],asistencia:'',reparto:'todas',repartirEn:[]};
   const repartirEn=(Array.isArray(p.repartirEn)?p.repartirEn:[]).filter(id=>ids.has(id)&&id!==p.examenId);
@@ -224,7 +232,24 @@ function partesConExamenEximicion(d){
     .filter((g,_,todas)=>g.nombre&&g.claves.length&&pautaRequisitosDraft[g.i].claves.includes(d.examen));
 }
 function mismasClaves(a,b){return a.length===b.length&&a.every(k=>b.includes(k));}
+// null = entre todas; si no, las filas elegidas.
+function repartoElegidoEditor(d,filas,examen){
+  if(!d.reparto||d.reparto==='todas')return {lista:null};
+  const fila=k=>filas.find(f=>f.nombre.trim()&&claveFilaPauta(f)===k);
+  const lista=[...new Set(d.repartirEn||[])].filter(k=>k!==d.examen).map(fila).filter(Boolean);
+  if(!lista.some(f=>Number(f.peso)>0))return {campo:'reparto',error:'Marca entre qué evaluaciones se reparte el peso del examen (al menos una con peso).'};
+  // Elegir todas es lo mismo que no elegir: se guarda como antes.
+  return {lista:filas.filter(f=>f.nombre.trim()&&f!==examen&&Number(f.peso)>0).every(f=>lista.includes(f))?null:lista};
+}
 function validarEximicionEditor(d,filas,escala){
+  if(d&&d.programa&&d.examen){
+    const examen=filas.find(f=>f.nombre.trim()&&claveFilaPauta(f)===d.examen);
+    if(!examen)return {sinCambios:true};
+    const v=repartoElegidoEditor(d,filas,examen);if(v.error)return v;
+    const claves=(v.lista||[]).map(claveFilaPauta),defecto=d.defecto||[];
+    const comoPrograma=claves.length===defecto.length&&claves.every(k=>defecto.includes(k));
+    return {programa:true,reparto:comoPrograma?null:{lista:v.lista}};
+  }
   if(!d||d.programa)return {sinCambios:true};
   if(!d.activa)return {eximicion:null};
   const fila=k=>filas.find(f=>f.nombre.trim()&&claveFilaPauta(f)===k);
@@ -248,17 +273,17 @@ function validarEximicionEditor(d,filas,escala){
   const a=String(d.asistencia||'').trim(),asistencia=Number(a.replace(',','.').replace('%',''));
   if(a&&!(/^\d+(?:[.,]\d)?\s*%?$/.test(a)&&asistencia>0&&asistencia<=100))
     return {campo:'asistencia',error:'La asistencia mínima es un porcentaje entre 1 y 100, como 75.'};
-  let repartirEn=null;
-  if(d.reparto&&d.reparto!=='todas'){
-    repartirEn=[...new Set(d.repartirEn||[])].filter(k=>k!==d.examen).map(fila).filter(Boolean);
-    if(!repartirEn.some(f=>Number(f.peso)>0))return {campo:'reparto',error:'Marca entre qué evaluaciones se reparte el peso del examen (al menos una con peso).'};
-    // Elegir todas es lo mismo que no elegir: se guarda como antes.
-    if(filas.filter(f=>f.nombre.trim()&&f!==examen&&Number(f.peso)>0).every(f=>repartirEn.includes(f)))repartirEn=null;
-  }
+  const reparto=repartoElegidoEditor(d,filas,examen);if(reparto.error)return reparto;
+  const repartirEn=reparto.lista;
   return {eximicion:{examen,segun,min:min.n,minimos,...(a?{asistencia}:{}),...(repartirEn?{repartirEn}:{})}};
 }
 function guardarEximicionEditor(r,v,idDe){
   if(v.sinCambios)return;
+  if(v.programa){
+    if(!v.reparto)delete r.repartoExamen;
+    else r.repartoExamen=v.reparto.lista?{catIds:v.reparto.lista.map(idDe)}:{todas:true};
+    return;
+  }
   const nueva=v.eximicion&&{examenId:idDe(v.eximicion.examen),segun:v.eximicion.segun.map(idDe),min:v.eximicion.min,
     minimos:v.eximicion.minimos.map(m=>({catId:idDe(m.fila),min:m.min})),...(v.eximicion.asistencia?{asistencia:v.eximicion.asistencia}:{}),
     ...(v.eximicion.repartirEn?{repartirEn:v.eximicion.repartirEn.map(idDe)}:{})};
@@ -293,11 +318,13 @@ function repartoEximicionHTML(d,otras,invalido){
   if(!d.examen||!otras.length)return '';
   const partes=partesConExamenEximicion(d);
   const elegidaParte=d.reparto!=='todas'?partes.find(g=>mismasClaves(g.claves,d.repartirEn||[])):null;
-  const modo=d.reparto==='todas'?'todas':elegidaParte?'parte-'+elegidaParte.i:'elegir';
+  const delPrograma=Array.isArray(d.defecto)&&d.defecto.length?d.defecto:null;
+  const modo=d.reparto==='todas'?'todas':delPrograma&&mismasClaves(delPrograma,d.repartirEn||[])?'programa':elegidaParte?'parte-'+elegidaParte.i:'elegir';
+  const nombreDe=k=>pautaDraft.find(f=>claveFilaPauta(f)===k)?.nombre.trim();
   const radio=(valor,texto)=>`<label class="pauta-requisito-eval"><input type="radio" name="m-exi-reparto"${modo===valor?' checked':''} onchange="elegirRepartoEximicion('${valor}')"><span>${texto}</span></label>`;
   return `<p>Si te eximes, el peso del examen se reparte entre:</p>
     <div class="pauta-requisito-evals" id="m-exi-reparto" role="radiogroup" aria-label="Entre qué evaluaciones se reparte el peso del examen"${invalido('reparto')}>
-      ${radio('todas','Todas las demás')}${partes.map(g=>radio('parte-'+g.i,`Solo «${esc(g.nombre)}»`)).join('')}${radio('elegir','Las que elija')}
+      ${delPrograma?radio('programa',`Como dice el programa: ${esc(delPrograma.map(nombreDe).filter(Boolean).join(', '))}`):''}${radio('todas','Todas las demás'+(Array.isArray(d.defecto)&&!delPrograma?' (programa)':''))}${partes.map(g=>radio('parte-'+g.i,`Solo «${esc(g.nombre)}»`)).join('')}${radio('elegir','Las que elija')}
     </div>
     ${modo==='elegir'?`<div class="pauta-requisito-evals" role="group" aria-label="Evaluaciones que reciben el peso del examen">${otras.map(f=>{const k=claveFilaPauta(f);
       return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} onchange="marcarRepartoEximicion('${esc(k)}',this.checked)"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join('')}</div>`:''}`;
@@ -305,6 +332,7 @@ function repartoEximicionHTML(d,otras,invalido){
 function elegirRepartoEximicion(valor){
   const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();
   if(valor==='todas'){d.reparto='todas';d.repartirEn=[];}
+  else if(valor==='programa'){d.reparto='elegir';d.repartirEn=(d.defecto||[]).slice();}
   else if(valor.startsWith('parte-')){const g=partesConExamenEximicion(d).find(x=>'parte-'+x.i===valor);if(!g)return;d.reparto='elegir';d.repartirEn=g.claves.slice();}
   else{d.reparto='elegir';if(!(d.repartirEn||[]).length)d.repartirEn=[];}
   pintarEximicion();
@@ -315,14 +343,21 @@ function eximicionEditorHTML(ios=false,abrir=false){
   const d=pautaEximicionDraft;if(!d)return '';
   return `<details class="editor-reglas pauta-requisitos pauta-eximicion"${ios?' data-panel="eximicion"':''}${abrir?' open data-abrir':!ios&&d.activa?' open':''}>
     <summary>Eximición del examen</summary>
-    <div class="editor-reglas-campos">${d.programa?'<p>El programa ya indica la eximición de este ramo.</p>':`
+    <div class="editor-reglas-campos">${d.programa?`<p>El programa ya indica la eximición de este ramo.</p>${d.examen?`<div id="m-exi-detalle">${repartoProgramaHTML()}</div>`:''}`:`
       <label class="pauta-requisito-eval pauta-eximicion-activa"><input type="checkbox" id="m-exi-activa"${d.activa?' checked':''} onchange="activarEximicion(this.checked)"><span>${ios?'Me puedo eximir del examen':'El programa permite eximirse del examen'}</span></label>
       <div id="m-exi-detalle"${d.activa?'':' hidden'}>${d.activa?detalleEximicionHTML():''}</div>`}
     </div>
   </details>`;
 }
+function repartoProgramaHTML(){
+  const d=pautaEximicionDraft;
+  const invalido=t=>pautaDraftErrorIndex===null&&pautaDraftErrorTarget==='exi-'+t?' aria-invalid="true" aria-describedby="m-pauta-error"':'';
+  return repartoEximicionHTML(d,pautaDraft.filter(f=>f.nombre.trim()&&claveFilaPauta(f)!==d.examen),invalido)
+    +'<small>Lo predeterminado viene del programa del ramo. Puedes cambiarlo si en tu sección lo hacen distinto.</small>';
+}
 function pintarEximicion(){
   const caja=document.getElementById('m-exi-detalle');
+  if(caja&&pautaEximicionDraft?.programa&&pautaEximicionDraft.examen){caja.innerHTML=repartoProgramaHTML();return;}
   if(caja&&pautaEximicionDraft&&!pautaEximicionDraft.programa){caja.hidden=!pautaEximicionDraft.activa;caja.innerHTML=pautaEximicionDraft.activa?detalleEximicionHTML():'';}
 }
 function activarEximicion(si){
