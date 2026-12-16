@@ -353,6 +353,8 @@ function terminarNotasCanvas(){
     const lecturaInicio=typeof lecturaCanvasGuardadaInicio==='function'?lecturaCanvasGuardadaInicio():null;
     showToast(lecturaInicio||g+' nota'+(g===1?' guardada':'s guardadas'));
   }
+  // Webcursos sigue con las fechas y los programas (moodle-notas.js).
+  if(fuente!=='Canvas'&&typeof seguirTodoMoodle==='function')seguirTodoMoodle();
 }
 async function traerNotasCanvas(vistaVigente=()=>true){
   if(!canvasDisponible())return;

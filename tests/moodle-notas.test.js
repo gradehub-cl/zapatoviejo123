@@ -93,6 +93,38 @@ assert(/\^p\?\\w\{1,40\}\$/.test(leer('src/app/persistencia-y-normalizacion.js')
 assert.equal(run('moodleNotasDisponible()'),false);
 assert.equal(run(`NOTAS_PORTAL_POR_TENANT.uai.host`),'webc.uai.cl');
 
+// Fechas: entregas del calendario (sin «Vencimiento de») y avisos del profe.
+assert.equal(run(`nombreEventoMoodle('Vencimiento de Control 1')`),'Control 1');
+assert.equal(run(`nombreEventoMoodle('Ensayo final cierra')`),'Ensayo final');
+const futuro=Math.floor(Date.UTC(2031,3,14,15,0)/1000);
+ctx.eventosSint=[
+  {id:1,curso:501,nombre:'Vencimiento de Control 1',modulo:'assign',tipo:'due',inicio:futuro,duracion:0},
+  {id:2,curso:501,nombre:'Control 1 abre',modulo:'assign',tipo:'open',inicio:futuro,duracion:0},
+  {id:3,curso:501,nombre:'Clase por Zoom',modulo:'zoom',tipo:'zoom',inicio:futuro,duracion:3600},
+  {id:4,curso:777,nombre:'Vencimiento de Tarea',modulo:'assign',tipo:'due',inicio:futuro,duracion:0}];
+const f501=JSON.parse(run('JSON.stringify(fechasCursoMoodle(eventosSint,501))'));
+assert.deepEqual(f501.tareas.map(t=>t.name),['Control 1'],'solo entregas que vencen, del curso pedido; ni aperturas ni Zoom');
+const anuncios=JSON.parse(run(`JSON.stringify(anunciosCursoMoodle([{curso:501,titulo:'Sala  examen',texto:'Hola  a todos',publicado:${futuro}},{curso:9,titulo:'x',texto:'y',publicado:1}],501))`));
+assert.equal(anuncios.length,1);assert.equal(anuncios[0].title,'Sala examen');assert.equal(anuncios[0].posted_at,new Date(futuro*1000).toISOString());
+ctx.cursosSint=[{id:501,ramoId:'micro',programas:[{id:88,nombre:'Programa del curso   Archivo',pdf:true}]},
+  {id:502,ramoId:'micro',programas:[{id:89,nombre:'Syllabus',pdf:true}]},
+  {id:503,ramoId:'macro',programas:[{id:90,nombre:'Programa del curso',pdf:false}]},
+  {id:504,ramoId:'',programas:[{id:91,nombre:'Programa',pdf:true}]}];
+const fechas=JSON.parse(run(`JSON.stringify(propuestasFechasMoodle(cursosSint,eventosSint,[],new Date(Date.UTC(2031,0,1))))`));
+assert(fechas.length>=1&&fechas.every(p=>p.ramoId==='micro'&&p.origen==='webcursos'),'las fechas van al ramo del curso y dicen de dónde vienen');
+assert.equal(new Set(fechas.map(p=>p.target).filter(Boolean)).size,fechas.filter(p=>p.target).length,'cátedra y ayudantía no repiten evaluación');
+// Programas: uno por ramo, solo PDF, solo ramos emparejados.
+run('ramoTieneProgramaCargado=()=>false');
+const progs=JSON.parse(run('JSON.stringify(programasPendientesMoodle(cursosSint))'));
+assert.deepEqual(progs,[{ramoId:'micro',nombre:'Microeconomía',recurso:88,titulo:'Programa del curso'}]);
+run(`ramoTieneProgramaCargado=r=>r.id==='micro'`);
+assert.equal(run('programasPendientesMoodle(cursosSint).length'),0,'un ramo con programa no se ofrece');
+assert.equal(run('JSON.stringify(S)'),antes,'fechas y programas tampoco escriben nada al proponer');
+// El paso de programas reutiliza el lector de siempre con el PDF ya bajado.
+assert.match(leer('src/app/programas-pdf.js'),/function abrirProgramaPdf\(ramoId,inicial=null\)/);
+assert.match(leer('src/app/calendario-importar.js'),/seguirTodoMoodle\(\)/);
+assert.match(leer('src/app/canvas-notas.js'),/seguirTodoMoodle\(\)/);
+
 // El lector nativo es el mismo en iOS y Android, y los sitios de la lista
 // cerrada son los de NOTAS_PORTAL_POR_TENANT.
 const swiftPath='ios/App/App/MoodlePlugin.swift';
@@ -112,6 +144,8 @@ if(fs.existsSync(path.join(__dirname,'..',swiftPath))){
     assert.equal(lectorJava[1],lectorSwift[1],'iOS y Android leen lo mismo');
     assert(!lectorJava[1].includes('\\'),'sin barras: el texto es idéntico en Swift y en Java');
     assert(java.includes('Set.of("webc.uai.cl")'));
+    assert(java.includes('public void descargarPrograma(') && swift.includes('name: "descargarPrograma"'),'bajar el programa en las dos apps');
+    assert(java.includes('sitio.equalsIgnoreCase(siguiente.getHost())') && swift.includes('url.host?.lowercased() == sitio'),'las cookies no salen del sitio al seguir redirecciones');
     assert(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java').includes('registerPlugin(GradeHubMoodle.class)'));
   }
 }
