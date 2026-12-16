@@ -10,6 +10,8 @@
 // Sin listeners en el HTML (data-accion en main, onclick en ios): todo se
 // conecta acá, igual en las dos ramas.
 let armaHorarioSel=null;
+// Una grilla de horario: columnas de días bajo una fila de cabecera.
+const ICONO_ARMA_HORARIO=`<span class="nav-icon"><svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M9 9.5V20M15 9.5V20"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M9 9.5V20M15 9.5V20"/></svg></span>Arma tu horario`;
 function armaHorarioActivo(estado=S){
   return !esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())
     &&!(estado.ramos||[]).length&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible();
@@ -21,7 +23,14 @@ function armaHorarioPlan(estado=S){
 }
 function ajustarPestanaArmaHorario(activo=armaHorarioActivo()){
   const nav=document.getElementById('nav-agenda');
-  if(nav&&typeof nav.setAttribute==='function')nav.setAttribute('aria-label',activo?'Arma tu horario':'Agenda');
+  // Nombre e ícono propios mientras la pestaña es el armador (Lucas 16-12).
+  if(nav&&typeof nav.setAttribute==='function'){
+    nav.setAttribute('aria-label',activo?'Arma tu horario':'Agenda');
+    if(nav.dataset){
+      if(activo&&nav.dataset.armaHorario!=='1'){nav.dataset.iconoAgenda=nav.innerHTML;nav.innerHTML=ICONO_ARMA_HORARIO;nav.dataset.armaHorario='1';}
+      else if(!activo&&nav.dataset.armaHorario==='1'){nav.innerHTML=nav.dataset.iconoAgenda||nav.innerHTML;nav.dataset.armaHorario='';}
+    }
+  }
   const pantalla=document.getElementById('screen-agenda');
   if(typeof pantalla?.classList?.toggle==='function')pantalla.classList.toggle('arma-horario',activo);
   const titulo=typeof document.querySelector==='function'?document.querySelector('#screen-agenda .topbar .brand-word'):null;
@@ -54,8 +63,17 @@ async function armaHorarioCopiarTodos(g){
 function pintarArmaHorario(){
   const activo=armaHorarioActivo();
   ajustarPestanaArmaHorario(activo);
-  if(!activo)return false;
+  if(!activo){
+    // Sin esto, el armador incrustado dejaría sus ids repetidos al abrirlo como ventana.
+    const vieja=document.getElementById('arma-horario');if(vieja&&vieja.innerHTML)vieja.innerHTML='';
+    return false;
+  }
   const caja=armaHorarioCaja();if(!caja||typeof caja.querySelectorAll!=='function')return true;
+  // En computador la pestaña ES el armador de tres columnas, no un resumen
+  // que abre una ventana que solo se cierra con la X (Lucas 16-12).
+  const ancho=typeof proximoEsAncho==='function'&&proximoEsAncho()&&typeof proximoIncrustar==='function';
+  if(typeof caja.classList?.toggle==='function')caja.classList.toggle('ah-ancho',ancho);
+  if(ancho){proximoIncrustar(caja);return true;}
   const lista=proximoGuardados(),g=armaHorarioPlan();
   const periodo=g?.periodo||proximoPeriodo();
   const segmentos=lista.length?`<div class="ah-planes" role="group" aria-label="Planes guardados">${lista.map(x=>`<button type="button" class="ah-plan" data-ah-plan="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.nombre)}</button>`).join('')}

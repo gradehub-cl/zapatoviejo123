@@ -79,6 +79,11 @@ function rpDatos(r,tenant=S.tenant){
     score:gradehubScore({facilidad:opiniones?.facilidad,recomiendan:opiniones?recomiendanRamo(opiniones):null,
       aprueban:notasOk?.aprueban,diferencia:notasOk?.diferencia,promedio:notasOk?.promedio})};
 }
+// Solo cuando se sabe (Lucas 16-12): la malla es suposición.
+async function rpCoordinacionSabida(r,tenant=S.tenant){
+  try{await asegurarMallasCoordinacion(tenant);const c=coordinacionRamo({...r,origen:{...r.origen,tenant}});
+    return /^(programa|pauta-oficial|reportes)$/.test(c.fuente)?c.coordinado:null;}catch(e){return null;}
+}
 function rpAsegurar(ramos,tenant=S.tenant){
   const claves=ramos.map(r=>claveCalificarRamo(r)).filter(Boolean);
   if(typeof asegurarDificultadBreve==='function')asegurarDificultadBreve(tenant,claves,rpPedirRepintar);
@@ -87,8 +92,8 @@ function rpAsegurar(ramos,tenant=S.tenant){
     if(!rpOpiniones.has(k)){rpOpiniones.set(k,'pidiendo');
       Promise.resolve(typeof cargarResumenRamo==='function'?cargarResumenRamo(tenant,clave):null)
         .then(d=>{rpOpiniones.set(k,d||null);rpPedirRepintar();},()=>rpOpiniones.delete(k));}
-    if(!rpCoordinado.has(k)&&typeof coordinacionResumenRamo==='function'){rpCoordinado.set(k,null);
-      coordinacionResumenRamo(r,tenant).then(c=>{rpCoordinado.set(k,c);if(c!==null)rpPedirRepintar();},()=>{});}
+    if(!rpCoordinado.has(k)){rpCoordinado.set(k,null);
+      rpCoordinacionSabida(r,tenant).then(c=>{rpCoordinado.set(k,c);if(c!==null)rpPedirRepintar();},()=>{});}
   });
 }
 const COLORES_RP=['#2563eb','#db2777','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#4f46e5'];
@@ -215,9 +220,8 @@ function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
 function abrirRamoProfes(r){
   if(typeof track==='function')track('ramos_profes_ramo',{});
   const armador=typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()&&r.sigla;
-  // Coordinado o no sale de la misma fuente que la tarjeta de la lista.
   const k=S.tenant+'|'+claveCalificarRamo(r),coord=rpCoordinado.get(k);
-  abrirResumenRamo(r,{tenant:S.tenant,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:undefined,
+  abrirResumenRamo(r,{tenant:S.tenant,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:null,
     alAgregar:armador?()=>{closeModal();abrirProximoSemestre();if(typeof proximoAgregar==='function')proximoAgregar(r.sigla,r.nombre);}:null});
 }
 

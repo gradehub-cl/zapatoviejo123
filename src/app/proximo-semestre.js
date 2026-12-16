@@ -165,7 +165,12 @@ function abrirProximoSemestre(volviendo=false){
   if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
   if(!volviendo&&typeof track==='function')track('proximo_semestre_abierto',{ancho:proximoEsAncho()});
   proximoVigilarAncho();
-  if(proximoEsAncho()){proximoAbrirEscritorio();return;}
+  if(proximoEsAncho()){
+    // Entre semestres el armador vive en la pestaña «Arma tu horario»: no se
+    // abre otra vez encima como ventana (Lucas 16-12).
+    if(typeof armaHorarioActivo==='function'&&armaHorarioActivo()&&typeof showTab==='function'){if(typeof closeModal==='function')closeModal();showTab('agenda');return;}
+    proximoAbrirEscritorio();return;
+  }
   _proximo.paso='ramos';
   const periodo=proximoPeriodo();
   document.getElementById('modal-content').innerHTML=`
@@ -216,24 +221,30 @@ function proximoVigilarAncho(){
   if(_proximoMq||typeof matchMedia!=='function')return;
   try{_proximoMq=matchMedia(PROXIMO_ANCHO_MQ);}catch(e){return;}
   const alCambiar=()=>{
-    if(typeof document==='undefined'||!document.querySelector('#modal.open #px-buscar,#modal.open #px-horarios'))return;
+    if(typeof document==='undefined')return;
+    if(typeof pintarArmaHorario==='function'&&document.getElementById('screen-agenda')?.classList?.contains('arma-horario')){
+      if(document.querySelector('#modal.open #px-buscar,#modal.open #px-horarios')&&typeof closeModal==='function')closeModal();
+      pintarArmaHorario();return;
+    }
+    if(!document.querySelector('#modal.open #px-buscar,#modal.open #px-horarios'))return;
     if(proximoEsAncho()||_proximo.paso==='todo')abrirProximoSemestre(true);
   };
   if(typeof _proximoMq.addEventListener==='function')_proximoMq.addEventListener('change',alCambiar);
   else if(typeof _proximoMq.addListener==='function')_proximoMq.addListener(alCambiar);
 }
-function proximoAbrirEscritorio(){
-  _proximo.paso='todo';
+// Las tres columnas del armador. `incrustado`: dentro de la pestaña «Arma tu
+// horario», sin cabecera ni botón de cerrar (no es una ventana).
+function proximoEscritorioHTML(incrustado=false){
   const periodo=proximoPeriodo();
-  document.getElementById('modal-content').innerHTML=`
-    <div class="px-pantalla">
-      <header class="px-cab">
+  return `
+    <div class="px-pantalla${incrustado?' px-incrustado':''}">
+      ${incrustado?'':`<header class="px-cab">
         <div class="px-cab-texto">
           <h2 class="modal-title">Arma tu próximo semestre</h2>
           <p class="px-cab-desc">Elige los ramos de <span class="px-num">${esc(periodo)}</span> y te armamos horarios sin topes con la oferta de BuscaCursos.</p>
         </div>
         <button type="button" class="px-cerrar" data-accion="closeModal" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </header>
+      </header>`}
       <div class="px-cuerpo">
         <section class="px-col px-col-ramos" aria-labelledby="px-ramos-titulo">
           <h3 class="px-col-titulo" id="px-ramos-titulo">Tus ramos</h3>
@@ -250,7 +261,26 @@ function proximoAbrirEscritorio(){
         </section>
       </div>
     </div>`;
+}
+function proximoAbrirEscritorio(){
+  _proximo.paso='todo';
+  document.getElementById('modal-content').innerHTML=proximoEscritorioHTML();
   openModal();
+  proximoPintarRamos();
+  proximoRecargarHorarios();
+}
+// El mismo armador dentro de la pestaña. Si ya está pintado no se rehace: se
+// perdería lo que la persona tiene escrito en el buscador.
+function proximoIncrustar(caja){
+  const dueno=proximoDueno();
+  if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
+  proximoVigilarAncho();
+  if(_proximo.paso==='todo'&&caja.querySelector('.px-incrustado'))return;
+  _proximo.paso='todo';
+  caja.innerHTML=proximoEscritorioHTML(true);
+  // Con planes guardados y nada a medio armar, parte mostrando el último en vez de la pantalla vacía.
+  const guardados=_proximo.ramos.length?[]:proximoGuardados();
+  if(guardados.length){proximoAbrirGuardado(guardados[guardados.length-1].id);return;}
   proximoPintarRamos();
   proximoRecargarHorarios();
 }
@@ -733,7 +763,7 @@ function proximoAbrirGuardado(id){
   _proximo.opcion=0;
   if(typeof track==='function')track('proximo_horario_abierto',{ancho:_proximo.paso==='todo'});
   if(_proximo.paso==='todo'){
-    document.querySelectorAll('#modal .px-dia').forEach(b=>b.setAttribute('aria-pressed',String(_proximo.diasLibres.has(b.dataset.dia))));
+    document.querySelectorAll('.px-pantalla .px-dia').forEach(b=>b.setAttribute('aria-pressed',String(_proximo.diasLibres.has(b.dataset.dia))));
     proximoPintarRamos();
     proximoRecargarHorarios();
   }else proximoVerHorarios();

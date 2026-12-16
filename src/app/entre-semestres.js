@@ -57,9 +57,8 @@ function pintarEntreSemestres(){
   const saludo=document.getElementById('home-greeting'),nombre=(S.userName||'').split(' ')[0]||'';
   if(saludo)saludo.innerHTML=`Entre semestres${nombre?', <span class="greet-name">'+esc(nombre)+'</span>':''}`;
   const h=S.historial[0],accion=accionEntreSemestres(),pasos=pasosEntreSemestres();
-  const sem=Number(S.careerSemestre),hacia=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(S):'';
+  const hacia=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(S):'';
   caja.innerHTML=`<h2 class="pasos-titulo">Cerraste ${esc(h.label||'tu semestre')}</h2>
-    ${Number.isInteger(sem)&&sem>0?`<p class="pasos-sub">Ahora vas en ${sem}.° semestre.</p>`:''}
     <div class="pasos-tarjeta">${hacia?`<p class="pasos-eyebrow">Hacia ${esc(hacia)}</p>`:''}
     <ol class="pasos-lista">${pasos.map((p,i)=>`<li class="pasos-item${p.hecho?' hecho':''}${p.clave===accion.paso?' actual':''}">
       <span class="pasos-punto" aria-hidden="true">${p.hecho?'✓':i+1}</span>
