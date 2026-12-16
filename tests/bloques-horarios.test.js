@@ -89,6 +89,9 @@ chk('lee la misma tabla: en la UC, idéntico a los módulos de siempre y almuerz
   assert.deepEqual(run('armadorModulosValidos("uc")'),run('MODULOS_HORARIO_POR_TENANT.uc'));
   assert.equal(run('armadorModuloTrasAlmuerzo("uc")'),5);
   assert.equal(run('armadorModuloTrasAlmuerzo("udd")'),null,'la UDD no tiene almuerzo fijo');
-  assert.equal(run('Object.keys(armadorModulosValidos("uai")).length'),9,'sin tabla, cae a la UC como antes');
+  // Regla cambiada (Lucas 16-12, armador a mano): una U sin tabla ya no toma
+  // los módulos de la UC; arma por horas (armadorBloquesGenericos).
+  assert.equal(run('Object.keys(armadorModulosValidos("uai")).length'),14,'sin tabla, va por horas');
+  assert.deepEqual(run('armadorModulosValidos("uai")[1]'),['08:00','09:00']);
 });
 console.log(`\n${ok} OK`);
