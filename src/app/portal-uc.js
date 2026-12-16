@@ -105,7 +105,7 @@ function botonPortalUC(accion,texto){
 let _miucTodo=null,_despuesHorarioMiUC=null;
 function htmlTraerTodoMiUC(estadoTexto,reintentar=false){
   return `<div class="modal-title">Traer todo desde Mi UC</div>
-    <p class="modal-desc">Entras tú, en la página de la UC, una sola vez. Traemos tus ramos de este semestre con su sección y horario, y tus semestres pasados con sus notas. Revisas todo antes de guardar.</p>
+    <p class="modal-desc">Entras con tu cuenta UC una sola vez. Traemos tus ramos de este semestre con su sección y horario, y tus semestres pasados con sus notas. Revisas todo antes de guardar.</p>
     <p class="settings-help portal-uc-nota">Tu clave va solo a la UC, desde tu teléfono: no llega a GradeHub ni se guarda.</p>
     <p id="m-miuc-estado" class="horario-importar-estado" role="status" aria-live="polite">${esc(estadoTexto)}</p>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>${reintentar?'<button type="button" class="btn-confirm" data-accion="traerTodoDePortalUC">Intentar de nuevo</button>':''}</div>`;
