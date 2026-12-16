@@ -49,7 +49,8 @@ vm.runInContext('S.horariosGuardados=[]',ctx);
 vm.runInContext('pintarEntreSemestres()',ctx);
 const html=el('home-pasos').innerHTML;
 chk('pinta «Cerraste 2026-2»',/Cerraste 2026-2/.test(html)&&el('home-pasos').hidden===false);
-chk('dice el semestre nuevo',/3\.° semestre/.test(html));
+// Regla cambiada (Lucas 16-12): la frase «Ahora vas en N.° semestre» confundía y se sacó.
+chk('no dice «Ahora vas en…»',!/Ahora vas en/.test(html));
 chk('una sola acción principal',(html.match(/pasos-accion/g)||[]).length===1);
 chk('marca la tarjeta para esconder «Agrega tu primer ramo»',el('gpa-empty-hint').classList.contains('entre-semestres'));
 vm.runInContext('esCuentaProfesor=()=>true;pintarEntreSemestres()',ctx);
