@@ -39,9 +39,16 @@ function armadorProfeCoincide(preferido,profesor){
 // Los bloques horarios del armador salen de un solo lugar: la tabla de cada
 // universidad en src/data/horarios.js. Hoy solo la UC tiene armador; otra U
 // usará sus propios bloques apenas su tabla exista (sin tocar la pantalla).
+// La tabla es BLOQUES_HORARIO (bloquesHorarioDe): número de módulo → [inicio, fin].
 function armadorModulosValidos(tenant=typeof S!=='undefined'?S.tenant:'uc'){
-  const tablas=typeof MODULOS_HORARIO_POR_TENANT!=='undefined'?MODULOS_HORARIO_POR_TENANT:{};
-  return tablas[tenant]||tablas.uc||{};
+  const t=(typeof bloquesHorarioDe==='function'&&(bloquesHorarioDe(tenant,typeof S!=='undefined'?S.carrera:'')||bloquesHorarioDe('uc')));
+  return t?Object.fromEntries(t.bloques.map(b=>[b.etiqueta,[b.inicio,b.fin]])):{};
+}
+// El primer módulo después del almuerzo de la U, o null si no tiene almuerzo.
+function armadorModuloTrasAlmuerzo(tenant=typeof S!=='undefined'?S.tenant:'uc'){
+  const t=typeof bloquesHorarioDe==='function'&&(bloquesHorarioDe(tenant,typeof S!=='undefined'?S.carrera:'')||bloquesHorarioDe('uc'));
+  const b=t&&t.almuerzo&&t.bloques.find(x=>x.inicio===t.almuerzo[1]);
+  return b?Number(b.etiqueta):null;
 }
 function armadorDiasValidos(){
   return new Set((typeof DIAS_HORARIO!=='undefined'?DIAS_HORARIO:[]).map(([k])=>k));
