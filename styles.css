@@ -9548,6 +9548,54 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-punto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rp-score);}
 @media(prefers-reduced-motion:reduce){:root .rp-tarjeta:active{transform:none;}}
 
+/* ─── Ficha de profesor (src/render-main/ramos-profes.js, Lucas 2026-12-16) ───
+   Distinta de la del ramo: cabeza con iniciales (HIG: identidad de una
+   persona), estrellas en vez de anillo, y sus ramos como lista agrupada
+   tocable (HIG: Lists and tables). Filas de 44 pt mínimo y cifras tabulares. */
+:root .fp-cabeza{display:flex;align-items:center;gap:14px;margin:0 0 18px;}
+:root .fp-avatar{flex:0 0 auto;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--primary) 16%,var(--card));color:var(--fg);font-size:1.25rem;font-weight:700;letter-spacing:.02em;}
+:root .fp-cabeza-textos{min-width:0;}
+:root .fp-cabeza .modal-title.fp-nombre{margin:0;}
+:root .fp-sub{margin:2px 0 0;font-size:.875rem;color:var(--fg2);}
+:root .fp-hero{margin:0 0 12px;padding:16px;border-radius:16px;background:var(--muted);}
+:root .fp-hero-titulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+:root .fp-hero-fila{display:flex;align-items:center;gap:14px;}
+:root .fp-hero-cifra{font-size:2.75rem;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .fp-hero-de{display:flex;flex-direction:column;gap:4px;}
+:root .fp-hero-de small{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .fp-hero-vacio p:last-child{margin:0;font-size:.875rem;color:var(--fg2);}
+:root .fp-estrellas{display:inline-flex;gap:2px;}
+:root .fp-estrellas svg{width:22px;height:22px;}
+:root .fp-estrella-fondo{fill:color-mix(in srgb,var(--fg) 16%,transparent);}
+:root .fp-estrella-llena{fill:var(--estrella);}
+:root .fp-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px;}
+:root .fp-dato{padding:10px 12px;border:1px solid var(--border);border-radius:12px;min-width:0;}
+:root .fp-dato b{display:flex;align-items:center;gap:6px;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .fp-dato b small{font-size:.75rem;font-weight:500;color:var(--fg2);}
+:root .fp-dato b.fp-con-punto::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rp-score);}
+:root .fp-dato>span{display:block;margin-top:2px;font-size:.75rem;color:var(--fg2);}
+:root .fp-bloque h3{margin:22px 0 10px;font-size:1rem;font-weight:700;}
+:root .fp-bloque .rp-comentarios{margin-bottom:0;}
+:root .fp-ramos{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card);}
+:root .fp-ramo{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 12px 12px 16px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+:root .fp-ramo+.fp-ramo{border-top:1px solid var(--border);}
+:root .fp-ramo:active{background:var(--muted);}
+:root .fp-ramo:focus-visible,:root .rr-fila-profe:focus-visible,:root .rp-tabla-profe:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
+:root .fp-ramo-textos{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+:root .fp-ramo-nombre{font-size:.9375rem;font-weight:650;}
+:root .fp-ramo-sub,:root .fp-ramo-linea{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .fp-ramo-linea{color:var(--fg);}
+:root .fp-ramo-score{flex:0 0 auto;font-variant-numeric:tabular-nums;}
+:root .rr-chevron{flex:none;width:16px;height:16px;color:var(--fg3);}
+/* Filas de profes en la hoja de un ramo: toda la fila es el botón. */
+:root .rr-filas.rr-con-profe{grid-template-columns:minmax(0,9rem) minmax(3rem,1fr) 4.75rem 16px;}
+:root .rr-fila-profe{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;min-height:44px;margin:-6px 0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px;}
+:root .rp-tabla th[scope=row]:has(.rp-tabla-profe){padding:0 4px;}
+:root .rp-tabla-profe{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-weight:600;text-align:left;cursor:pointer;}
+@media(max-width:350px){:root .rr-filas.rr-con-profe{grid-template-columns:minmax(0,6rem) minmax(2.5rem,1fr) 4.5rem 16px;}}
+@media(prefers-reduced-motion:reduce){:root .fp-ramo:active{background:none;}}
+
+
 /* ─── Arma tu horario en la pestaña Agenda (solo app, src/app/arma-tu-horario.js) ───
    Sin ramos cargados, la Agenda pasa a mostrar los planes del armador.
    Segmentos Plan A–D (HIG: Segmented controls), una acción principal. */
