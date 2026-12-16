@@ -11,7 +11,7 @@
 // conecta acá, igual en las dos ramas.
 let armaHorarioSel=null;
 function armaHorarioActivo(estado=S){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())
+  return !esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())
     &&!(estado.ramos||[]).length&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible();
 }
 // El plan que se muestra: el elegido, o el último guardado.
@@ -78,7 +78,7 @@ function pintarArmaHorario(){
         <button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(r.nrc)}" data-ah-sigla="${esc(r.sigla)}" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.sigla)}"><span class="px-nrc-texto">NRC ${esc(r.nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></li>`).join('')}</ul>
       <button type="button" class="btn-cancel ah-copiar" data-ah-copiar>Copiar todos los NRC</button>`;
   }
-  caja.innerHTML=`${segmentos}${cuerpo}<p class="ah-nota">El armador es más cómodo en un computador: entra a gradehub.cl con tu cuenta.</p>`;
+  caja.innerHTML=`${segmentos}${cuerpo}${typeof enAppNativa==='function'&&enAppNativa()?'<p class="ah-nota">El armador es más cómodo en un computador: entra a gradehub.cl con tu cuenta.</p>':''}`;
   caja.querySelectorAll('[data-ah-plan]').forEach(b=>b.addEventListener('click',()=>{armaHorarioSel=b.dataset.ahPlan;pintarArmaHorario();}));
   caja.querySelectorAll('[data-ah-nuevo]').forEach(b=>b.addEventListener('click',armaHorarioNuevo));
   caja.querySelector('[data-ah-cambiar]')?.addEventListener('click',()=>armaHorarioCambiar(g?.id));

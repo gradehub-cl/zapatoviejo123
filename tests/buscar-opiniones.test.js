@@ -32,7 +32,8 @@ chk('cada ramo del armador abre sus opiniones', /data-accion="proximoVerOpinione
 console.log('\n=== Quién lo ve ===');
 const resumen = leer('src/render-main/ramo-resumen.js');
 const disponible = resumen.match(/function opinionesRamosDisponibles\(\)\{[\s\S]*?\n\}/)[0];
-chk('solo en la app', /enAppNativa\(\)/.test(disponible));
+// Regla cambiada (Lucas 16-12, «prende todo»): app y web.
+chk('en app y web', !/enAppNativa\(\)/.test(disponible));
 chk('solo con sesión y sin cuenta de profesor', /currentUser/.test(disponible) && /!esCuentaProfesor\(\)/.test(disponible));
 chk('no depende de tener ramos este semestre', !/S\.ramos/.test(disponible));
 chk('la clave del ramo sale igual que al agregarlo', /ramoKey\(nombre,tenant,carrera,sigla\|\|undefined\)/.test(resumen) && /siglaParaCrearRamo\(/.test(resumen));
