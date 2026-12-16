@@ -72,6 +72,7 @@
     "src/app/avance-curricular.js",
     "src/app/ficha-academica.js",
     "src/app/portal-uc.js",
+    "src/app/fen-docencia.js",
     "src/app/programas-pdf.js",
     "src/app/datos-importar-exportar.js",
     "src/app/cuenta-borrado.js",
