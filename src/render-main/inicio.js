@@ -50,6 +50,7 @@ function renderHome(){
   void renderProgramaInicio();
   renderWrappedHome();
   renderSemestreNuevoInicio();
+  if(typeof pintarSemestresInicio==='function')pintarSemestresInicio();
   const g=gpa(S.ramos);
   const gpael=document.getElementById('home-gpa');
   const emptyHint=document.getElementById('gpa-empty-hint');
@@ -100,12 +101,14 @@ function renderHome(){
     if(mb)mb.style.display=mallaFaltantes().length?'inline-flex':'none';
     pintarVeranoInicio();
     pintarHorarioGuardadoInicio();
+    if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
     // Las insight cards se pintan más abajo; al salir acá quedaban las del
     // semestre recién archivado, apuntando a ramos que ya no existen.
     const ins=document.getElementById('home-insights');
     if(ins){ins.innerHTML='';ins.style.display='none';}
     ramosHd.style.display='none';document.getElementById('home-ramos').innerHTML='';return;
   }
+  if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
   emptyHint.style.display='none';gpaSub.style.display='block';ramosHd.style.display='flex';
   // El simulador global tiene sentido con 2+ ramos (con 1 es igual al del ramo)
   if(simGlobalBtn)simGlobalBtn.style.display=S.ramos.length>=2?'flex':'none';

@@ -1,0 +1,85 @@
+// ─── ENTRE SEMESTRES EN INICIO (solo app; Lucas, 2026-12-15) ────────────────
+// Recién archivado el semestre, Inicio decía «Agrega tu primer ramo» como a
+// alguien nuevo. Ahora muestra los pasos hasta el semestre siguiente: semestre
+// archivado, armar el horario, inscribir y cargar los ramos. Cada paso se
+// marca con lo que ya hay guardado (horarios del armador, casillas de
+// inscritos); nada se guarda nuevo. Abajo de Inicio, siempre, el gráfico de
+// promedio por semestre que antes vivía en Estadísticas.
+// Sin listeners en el HTML (data-accion en main, onclick en ios): los botones
+// se conectan acá, igual en las dos ramas.
+
+const ENTRE_SEMESTRES_DIAS=150;
+function entreSemestresDisponible(estado=S,ahora=Date.now()){
+  if(!(typeof enAppNativa==='function'&&enAppNativa())||esCuentaProfesor())return false;
+  if((estado.ramos||[]).length||(typeof enVerano==='function'&&enVerano()))return false;
+  const h=(estado.historial||[])[0],t=Number(h&&h.archivedAt);
+  return !!(h&&Array.isArray(h.ramos)&&Number.isFinite(t)&&ahora-t<=ENTRE_SEMESTRES_DIAS*864e5);
+}
+// Los cuatro pasos, como datos: la pantalla solo los dibuja. Función pura.
+function pasosEntreSemestres(estado=S){
+  const h=(estado.historial||[])[0]||{},guardados=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
+  const armado=guardados.length>0,inscrito=guardados.some(g=>Array.isArray(g.inscritos)&&g.inscritos.length);
+  const prom=typeof gpaHistorial==='function'?gpaHistorial(h):null,n=(h.ramos||[]).length;
+  return [
+    {clave:'archivado',hecho:true,titulo:`Semestre ${h.label||'anterior'} archivado`,
+      detalle:[prom!==null&&prom!==undefined?`Promedio ${fmtPromedioGeneral(prom)}`:'',`${n} ramo${n===1?'':'s'}`].filter(Boolean).join(' · ')},
+    {clave:'armar',hecho:armado,titulo:'Arma tu horario',detalle:armado?`${guardados.length===1?'1 plan guardado':guardados.length+' planes guardados'}`:'Ramos de tu malla, requisitos y secciones sin topes.'},
+    {clave:'inscribir',hecho:inscrito,titulo:'Inscribe tus ramos',detalle:'Copia los NRC y marca los que quedaron inscritos.'},
+    {clave:'cargar',hecho:false,titulo:'Carga tus ramos',detalle:'Con un toque, desde tu horario guardado.'},
+  ];
+}
+// La acción principal del paso que toca. Una sola por pantalla (HIG).
+function accionEntreSemestres(estado=S){
+  const plan=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
+  if(plan)return {paso:'cargar',texto:`Cargar mis ramos de ${plan.periodo}`,hacer:()=>cargarHorarioGuardado()};
+  if(typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible())return {paso:'armar',texto:'Arma tu próximo semestre',hacer:()=>abrirProximoSemestre()};
+  if(typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto())return {paso:'armar',texto:'Subir mi horario',hacer:()=>abrirImportarHorarioBuscacursos()};
+  return {paso:'armar',texto:'Agregar mis ramos',hacer:()=>openAddRamoModal()};
+}
+function pintarEntreSemestres(){
+  const caja=document.getElementById('home-pasos'),hint=document.getElementById('gpa-empty-hint');
+  if(!caja)return false;
+  const ver=entreSemestresDisponible();
+  const marcar=n=>{if(n&&n.classList&&typeof n.classList.toggle==='function')n.classList.toggle('entre-semestres',ver);};
+  marcar(hint);marcar(typeof hint?.closest==='function'?hint.closest('.gpa-card'):null);
+  if(!ver){const a=typeof hint?.querySelector==='function'?hint.querySelector('.gpa-start-fila>.gpa-start-btn:first-child'):null;if(a&&a.style)a.style.display='';caja.hidden=true;caja.innerHTML='';return false;}
+  // «Agregar ramo», subir foto y cargar plan los reemplaza la acción del paso.
+  // Llevan display en línea (los pinta inicio.js): se esconden igual acá.
+  hint?.querySelectorAll?.('.gpa-start-fila>.gpa-start-btn:first-child,#gpa-plan-btn,#gpa-foto-btn')?.forEach(b=>{b.style.display='none';});
+  const h=S.historial[0],accion=accionEntreSemestres(),pasos=pasosEntreSemestres();
+  const sem=Number(S.careerSemestre),hacia=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(S):'';
+  caja.innerHTML=`<h2 class="pasos-titulo">Cerraste ${esc(h.label||'tu semestre')}</h2>
+    ${Number.isInteger(sem)&&sem>0?`<p class="pasos-sub">Ahora vas en ${sem}.° semestre.</p>`:''}
+    <div class="pasos-tarjeta">${hacia?`<p class="pasos-eyebrow">Hacia ${esc(hacia)}</p>`:''}
+    <ol class="pasos-lista">${pasos.map((p,i)=>`<li class="pasos-item${p.hecho?' hecho':''}${p.clave===accion.paso?' actual':''}">
+      <span class="pasos-punto" aria-hidden="true">${p.hecho?'✓':i+1}</span>
+      <div><strong>${esc(p.titulo)}</strong><span class="pasos-detalle">${esc(p.detalle)}</span>${p.hecho?'<span class="pasos-sr">Hecho.</span>':''}
+      ${p.clave===accion.paso?`<button type="button" class="pasos-accion">${esc(accion.texto)}</button>`:''}</div></li>`).join('')}</ol></div>`;
+  caja.querySelector('.pasos-accion')?.addEventListener('click',()=>{if(typeof track==='function')track('entre_semestres_accion',{paso:accion.paso});accion.hacer();});
+  caja.hidden=false;
+  return true;
+}
+
+// ─── Promedio por semestre al final de Inicio (solo app) ───
+// El mismo gráfico de Estadísticas (graficoHistorialSemestresHTML), más bajo.
+function pintarSemestresInicio(){
+  const caja=document.getElementById('home-semestres');if(!caja)return;
+  const app=typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor();
+  const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
+  const serie=app&&typeof serieEvolucionSemestres==='function'?serieEvolucionSemestres(validos,gpa(S.ramos),'5'):[];
+  if(serie.length<=1){caja.hidden=true;caja.innerHTML='';return;}
+  const ultimo=serie[serie.length-1];
+  caja.innerHTML=`<figure class="stats-hist-comparacion semestres-inicio">
+    <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong></div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
+    ${graficoHistorialSemestresHTML(serie)}
+    <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
+  </figure>
+  <button type="button" class="semestres-inicio-ver">Ver y editar tus semestres <span aria-hidden="true">›</span></button>`;
+  caja.querySelector('.semestres-inicio-ver')?.addEventListener('click',()=>abrirSemestresInicio());
+  caja.hidden=false;
+}
+// Mientras Estadísticas exista, el historial completo sigue ahí.
+function abrirSemestresInicio(){
+  if(typeof abrirHistorialHoja==='function')return abrirHistorialHoja();
+  showTab('stats');
+}
