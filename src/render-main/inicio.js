@@ -327,13 +327,20 @@ function veranoInicioDisponible(fecha=new Date()){
   return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&temporadaVerano(fecha)
     &&!enVerano(fecha)&&!!(S.historial||[]).length;
 }
+// Ya en verano y sin ningún ramo, el mismo botón deshace el toque (Lucas
+// 16-12: lo apretó sin querer y no veía cómo salir). Con ramos se sale en
+// Ajustes → Académico, porque ahí sí cambia dónde se archivan.
+function salirVeranoInicioDisponible(fecha=new Date()){
+  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&enVerano(fecha)&&!(S.ramos||[]).length;
+}
 function pintarVeranoInicio(){
   const texto=document.getElementById('gpa-empty-texto'),btn=document.getElementById('gpa-verano-btn');
   if(texto)texto.textContent=enVerano()?`Agrega tus ramos de ${etiquetaPeriodoActual()}. Se archivan aparte de tus semestres.`:'Agrega tu primer ramo para empezar a llevar tus notas.';
   if(!btn)return;
-  const ver=veranoInicioDisponible();
-  btn.style.display=ver?'inline-flex':'none';
+  const ver=veranoInicioDisponible(),salir=!ver&&salirVeranoInicioDisponible();
+  btn.style.display=ver||salir?'inline-flex':'none';
   if(ver)btn.textContent=`Tomo ramos ${enPeriodoVerano()}`;
+  if(salir){const n=nombreVerano();btn.textContent=`Salir de ${n==='Verano'?'verano':n}`;}
 }
 
 // ─── Horario guardado del próximo semestre en Inicio vacío ───
