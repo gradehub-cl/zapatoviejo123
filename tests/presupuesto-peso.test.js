@@ -29,7 +29,9 @@ const TOPES={
   // no puede ir en profesor.js; la hoja vive en render-main.js.
   'render-main.js':111*KB,
   'render-agenda.js':25*KB,
-  'styles.css':163*KB,
+  // +1 KB (15-12-2026): rediseño de la hoja «Archivar» (resumen con promedio,
+  // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.
+  'styles.css':164*KB,
 };
 // +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
 // archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
@@ -37,10 +39,11 @@ const TOPES={
 // +3 KB (15-12-2026): la hoja de Inicio que se arruga y cae al basurero al
 // cerrar el semestre (Lucas). Pasa una vez por semestre, pero diferirla exigía
 // un archivo nuevo en deploy.yml, el service worker y el build de iOS para ~2 KB.
+// +1 KB (15-12-2026): el rediseño de la hoja «Archivar» (estilos de arriba).
 // +3 KB (15-12-2026): «Traer desde Mi UC» y «Traer todo» (portal-uc.js). Es el primer paso de
 // la carga de ramos y semestres en la app UC (onboarding incluido); solo se
 // activa si el binario trae el plugin, pero tiene que estar al abrir.
-const TOPE_TOTAL=1172*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+const TOPE_TOTAL=1173*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
