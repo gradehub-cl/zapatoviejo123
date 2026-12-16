@@ -19,7 +19,7 @@ const run=s=>vm.runInContext(s,ctx);
 // Filas como las arma Moodle: categoría, actividades y totales.
 const U=9;
 const cat=(id,nombre)=>`<tr><th class="level1 levelodd d1 b1b b1t category column-itemname" id="cat_${id}_${U}" colspan="7"><div><span>${nombre}</span></div></th></tr>`;
-const item=(id,catId,nombre,nota,rango,clase='item b1b')=>`<tr><th class="level2 leveleven ${clase} column-itemname" id="row_ig${id}_${U}" colspan="1"><div class="item d-flex align-items-center"><div class="me-1"><img class="icon"></div><div><span class="d-block text-uppercase small" title="Tarea">Tarea</span><div class="rowtitle"><a href="#">${nombre}</a></div></div></div></th>`
+const item=(id,catId,nombre,nota,rango,clase='item b1b',pre='ig')=>`<tr><th class="level2 leveleven ${clase} column-itemname" id="row_${pre}${id}_${U}" colspan="1"><div class="item d-flex align-items-center"><div class="me-1"><img class="icon"></div><div><span class="d-block text-uppercase small" title="Tarea">Tarea</span><div class="rowtitle"><a href="#">${nombre}</a></div></div></div></th>`
   +`<td class="level2 leveleven ${clase} column-weight" headers="cat_${catId}_${U} row_ig${id}_${U} weight${U}">30,00 %</td>`
   +`<td class="level2 leveleven ${clase} column-grade" headers="cat_${catId}_${U} row_ig${id}_${U} grade${U}"><div class="d-flex"><div>${nota}</div><div class="ps-1"><a aria-label="Menú">…</a></div></div></td>`
   +`<td class="level2 leveleven ${clase} column-range" headers="cat_${catId}_${U} row_ig${id}_${U} range${U}">${rango}</td>`
@@ -31,12 +31,16 @@ const tabla='<table class="generaltable boxaligncenter user-grade" summary="Info
   +item(12,2,'Prueba 2','-','1,00&ndash;7,00')
   +item(13,2,'Total Pruebas','5,50','1,00&ndash;7,00','d2 baggb')
   +item(14,1,'Control 1','42,00','0,00&ndash;60,00')
+  // Como en Webcursos UAI (revisado 2026-12-16): row_<id>_ sin «ig», rangos sin
+  // decimales y la nota 1–7 escrita en una actividad con el rango 0–150.
+  +item(17,1,'Tarea 1','5,8','0&ndash;150','item b1b','')
+  +item(18,1,'Prueba 3','6,1','1&ndash;7','item b1b','')
   +item(15,1,'Taller &amp; foro','Aprobado','Aprobado&ndash;Reprobado')
   +item(16,1,'Total del curso','5,10','1,00&ndash;7,00','d1 baggb')
   +'</tbody></table>';
 
 const filas=JSON.parse(run(`JSON.stringify(filasInformeMoodle(${JSON.stringify(tabla)}))`));
-assert.deepEqual(filas.map(f=>f.nombre),['Prueba 1','Prueba 2','Control 1','Taller & foro'],'los totales de categoría y del curso no son evaluaciones');
+assert.deepEqual(filas.map(f=>f.nombre),['Prueba 1','Prueba 2','Control 1','Tarea 1','Prueba 3','Taller & foro'],'los totales de categoría y del curso no son evaluaciones');
 assert.equal(filas[0].categoria,'Pruebas');assert.equal(filas[0].nota,'5,50');assert.equal(filas[0].id,'11');
 assert.equal(filas[2].categoria,'Microeconomía Sección 2 (2026-2)');
 assert.deepEqual(JSON.parse(run(`JSON.stringify(rangoMoodle('1,00–7,00'))`)),{min:1,max:7});
@@ -48,12 +52,16 @@ run(`S.tenant='uai';S.ramos=[
     {id:'c',nombre:'Controles',peso:40,slots:2,notas:[{id:'c1',nombre:'Control 2',valor:6,slot:1}]}]},
   {id:'macro',nombre:'Macroeconomía',categorias:[{id:'e',nombre:'Examen',peso:100,notas:[]}]}];`);
 const antes=run('JSON.stringify(S)');
-ctx.curso={id:501,nombre:'Microeconomía Sección 2 (2026-2)',corto:'MICRO-S2',tabla};
+ctx.curso={id:501,nombre:'Microeconomía  Sección 2 (2026-2)',corto:'MICRO-S2',tabla};
 const tareas=JSON.parse(run('JSON.stringify(tareasCursoMoodle(curso))'));
+assert.equal(tareas[2].assignment_group.name,'','la categoría raíz se llama como el curso, aunque cambie el espaciado');
 assert.equal(tareas[0].id,'w11','id propio de Webcursos, distinto de cualquier id de Canvas');
-assert.deepEqual(JSON.parse(run(`JSON.stringify(notaDesdeCanvas(tareasCursoMoodle(curso)[0]))`)),{valor:5.5,crudo:'5,5 de 7'},'una nota de 1 a 7 se toma tal cual');
+assert.deepEqual(JSON.parse(run(`JSON.stringify(notaDesdeCanvas(tareasCursoMoodle(curso)[0]))`)),{valor:5.5,crudo:'5,5'},'una nota de 1 a 7 se toma tal cual');
+assert.deepEqual(JSON.parse(run(`JSON.stringify(notaDesdeCanvas(tareasCursoMoodle(curso)[3]))`)),{valor:5.8,crudo:'5,8'},'una nota 1–7 en una actividad 0–150 es la nota, no 5,8 puntos de 150');
+assert.equal(run('tareasCursoMoodle(curso)[3].id'),'w17','row_<id>_ sin «ig» también se lee');
+assert.deepEqual(JSON.parse(run(`JSON.stringify(notaDesdeCanvas(tareasCursoMoodle(curso)[4]))`)),{valor:6.1,crudo:'6,1'});
 assert.equal(run('notaDesdeCanvas(tareasCursoMoodle(curso)[1])'),null,'sin nota publicada no se propone');
-assert.equal(run('notaDesdeCanvas(tareasCursoMoodle(curso)[3])'),null,'una nota en palabras no se propone');
+assert.equal(run('notaDesdeCanvas(tareasCursoMoodle(curso)[5])'),null,'una nota en palabras no se propone');
 const control=JSON.parse(run('JSON.stringify(notaDesdeCanvas(tareasCursoMoodle(curso)[2]))'));
 assert.deepEqual(control.puntos,{obtenido:42,total:60},'un puntaje se pasa a nota con la exigencia del ramo');
 

@@ -69,7 +69,8 @@ function filasInformeMoodle(tabla){
     const cat=/^cat_(\d+)_/.exec(id);
     if(cat&&/\bcategory\b/.test(clase)){categorias.set(cat[1],textoHtmlMoodle(th[2]));continue;}
     if(!/\bcolumn-itemname\b/.test(clase)||/\bbagg[tb]\b/.test(clase))continue;
-    const item=/^row_ig(\d+)_/.exec(id);
+    // Moodle 4.5 de la UAI escribe row_<id>_<usuario>; otras versiones, row_ig<id>_.
+    const item=/^row_(?:ig)?(\d+)_/.exec(id);
     if(!item)continue;
     const titulo=/<div\b[^>]*class="[^"]*\browtitle\b[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(th[2]);
     const nombre=textoHtmlMoodle(titulo?titulo[1]:th[2]).slice(0,200);
@@ -97,16 +98,20 @@ function rangoMoodle(t){
 // lectura (notaDesdeCanvas), las partes y la revisión. Sin nota publicada
 // («-»), o una nota en palabras («Aprobado»), no propone nada.
 function tareaDesdeFilaMoodle(f,cursoNombre){
-  const grupo={name:f.categoria&&normName(f.categoria)!==normName(cursoNombre)?f.categoria:''};
+  // La categoría raíz se llama como el curso (a veces con otro espaciado): no es un grupo.
+  const grupo={name:f.categoria&&palabrasMoodle(f.categoria)!==palabrasMoodle(cursoNombre)?f.categoria:''};
   const base={id:'w'+f.id,name:f.nombre,assignment_group:grupo};
   const nota=String(f.nota||'').trim();
   const valor=/^-?\d/.test(nota)?numeroMoodle(nota):null;
   if(valor===null)return {...base,grading_type:/^[-–—]?$/.test(nota)?'points':'pass_fail',submission:{}};
   if(/%\s*$/.test(nota))return {...base,grading_type:'percent',submission:{grade:String(valor).replace('.',',')+'%',score:null}};
   const r=rangoMoodle(f.rango);
-  if(!r)return {...base,grading_type:'points',points_possible:null,submission:{score:valor}};
-  // En escala de 1 a 7: la nota tal cual. Otro rango: puntaje sobre el
-  // máximo, que la revisión pasa a nota con la exigencia del ramo.
+  // Revisado con una cuenta UAI real (2026-12-16): casi todo se califica de 1
+  // a 7, pero muchas actividades quedan con el rango por defecto (0–150) y
+  // el profe igual escribe la nota 1–7 ahí. Un valor entre 1 y 7 es la nota.
+  if(!r||valor>=1&&valor<=7)return {...base,grading_type:'letter_grade',submission:{grade:String(valor).replace('.',',')}};
+  // Fuera de 1–7: puntaje sobre el máximo, que la revisión pasa a nota con la
+  // exigencia del ramo (y la persona la ve y la corrige antes de guardar).
   return {...base,grading_type:'points',points_possible:r.max,submission:{score:valor}};
 }
 function tareasCursoMoodle(curso){
