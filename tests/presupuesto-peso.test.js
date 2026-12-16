@@ -43,7 +43,10 @@ const TOPES={
   // reemplaza a Estadísticas en la app. Es de estudiantes y vive junto a la
   // hoja «Cómo es este ramo», que ya está en render-main.js.
   // +1 KB (16-12-2026): correcciones de Ramos y profes (ficha compacta).
-  'render-main.js':117*KB,
+  // +3 KB (16-12-2026): ficha de profesor (ramos-profes.js), pedida por Lucas:
+  // se abre al tocar un profe en Ramos y profes. Es de estudiantes, así que no
+  // puede ir en profesor.js.
+  'render-main.js':120*KB,
   'render-agenda.js':25*KB,
   // +1 KB (15-12-2026): rediseño de la hoja «Archivar» (resumen con promedio,
   // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.
@@ -75,7 +78,8 @@ const TOPES={
 // +1 KB (16-12-2026): reparto del examen eximido (app.js, arriba).
 // +1 KB (16-12-2026): reparto predeterminado por el programa y editable
 // (motor, editor de evaluaciones y regla visible; todo de estudiantes).
-const TOPE_TOTAL=1193*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +4 KB (16-12-2026): ficha de profesor (render-main.js y styles.css, arriba).
+const TOPE_TOTAL=1197*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -84,5 +84,26 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
   chk('solo por estar en la malla no se afirma',await cs({coordinado:true,fuente:'malla'})===null);
   chk('ni por estar fuera de la malla',await cs({coordinado:false,fuente:'fuera-de-malla'})===null);
   chk('sin dato, nada',await cs(null)===null);
+  // Ficha de profesor (Lucas 16-12): mismo profe por nombre, una fila por
+  // profe en la búsqueda y cifras ponderadas por cuántas personas hay detrás.
+  const mp=(a,b)=>vm.runInContext(`mismoProfe(${JSON.stringify(a)},${JSON.stringify(b)})`,ctx);
+  chk('mismo nombre con tildes es el mismo profe',mp('José Pérez','jose perez'));
+  chk('nombre más largo calza con el corto',mp('Francisco Barrios','Francisco Barrios Soto'));
+  chk('solo el apellido no basta',!mp('Barrios','Francisco Barrios'));
+  chk('Francisca no es Francisco',!mp('Francisca Barrios','Francisco Barrios'));
+  ctx.__f=[{ramo_clave:'mat1620',docente:'Ana Rojas'},{ramo_clave:'mat1610',docente:'ana rojas'},{ramo_clave:'mat1620',docente:'Ana Rojas'},{ramo_clave:'mat1203',docente:'Beto Soto'}];
+  const g=vm.runInContext('agruparProfesBusqueda(__f)',ctx);
+  chk('la búsqueda junta los ramos de un mismo profe',g.length===2&&g[0].filas.length===2);
+  ctx.__r=[{op:{total:6,facilidad:4,recomiendan_de_10:8},estrellas:{total:6,promedio:4.5},notas:{total:30,promedio:5.5,aprueban:90,diferencia:0}},
+    {op:{total:2,facilidad:2,recomiendan_de_10:4},estrellas:{total:3,promedio:3},notas:null},{op:null,notas:null,estrellas:null}];
+  const t=vm.runInContext('resumenFichaProfe(__r)',ctx);
+  // (4,5·6 + 3·3) / 9 = 4,0; facilidad (4·6 + 2·2) / 8 = 3,5.
+  chk('estrellas ponderadas por estudiantes',Math.abs(t.estrellas.v-4)<1e-9&&t.estrellas.n===9);
+  chk('facilidad ponderada por opiniones',t.facilidad.v===3.5&&t.opiniones===8);
+  chk('las notas salen solo de donde hay',t.aprueban.v===90&&t.notas===30);
+  chk('con datos hay score del profe',!!t.score);
+  const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
+  chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.score===null&&vacio.etiquetas.length===0);
+  chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');
   console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
 })();
