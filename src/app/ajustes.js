@@ -32,7 +32,7 @@ function openSettings(){
   // Se declara acá arriba: los render*Grid() se llaman antes de las definiciones
   // de función y con `let` más abajo caería en la zona muerta temporal (TDZ).
   let settingsTenant=S.tenant||'fen',settingsTenantFiltro='';
-  const directSection=['perfil','profesor','academico','calendario','canvas','avisos','apariencia','agentes','sugerencias','datos'].includes(initialSection)
+  const directSection=['perfil','profesor','academico','calendario','canvas','webcursos','avisos','apariencia','agentes','sugerencias','datos'].includes(initialSection)
     &&(!soloProfesor||seccionesProfesor.includes(initialSection))?initialSection:'';
   let activeSection=directSection||(window.matchMedia('(min-width:768px)').matches?'perfil':'');
   const icons={
@@ -43,6 +43,7 @@ function openSettings(){
     academico:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17A2.5 2.5 0 0 1 6.5 2z"/></svg>',
     calendario:iconoGoogleCalendar(),
     canvas:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONO_CANVAS+'</svg>',
+    webcursos:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+PERFIL_ICONOS.ficha+'</svg>',
     apariencia:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     // El logo de Claude también en la web (Lucas, 2026-12-15): antes solo en la app.
     agentes:MARCAS_AGENTES.claude,
@@ -66,6 +67,7 @@ function openSettings(){
     ['Tu semestre','academico','Información académica','Universidad, carrera y semestre','cambiar carrera universidad agregar semestre anterior historial ramos malla cursos obligatorios'],
     ['Tu semestre','calendario','Calendario','Importar fechas o suscribirte','apple google outlook importar archivo ics fechas copiar url suscripcion'],
     ...(canvasSeccionDisponible()?[['Tu semestre','canvas','Canvas',canvasDisponible()?'Ramos, fechas y notas de Canvas UC':'Fechas de '+canvasIcsTenant().nombre,'canvas uc fen token ramos tareas fechas notas programa pesos calendario']]:[]),
+    ...(typeof moodleNotasDisponible==='function'&&moodleNotasDisponible()?[['Tu semestre','webcursos',portalNotasTenant().nombre,'Trae tus notas publicadas','webcursos moodle uai notas calificaciones importar']]:[]),
     ['La app','apariencia','Apariencia','Modo, acento y fondo','tema claro oscuro sistema color cambiar fondo'],
     // Lucas, 2026-11-22: los avisos de Amigos salen de su Privacidad y se juntan
     // acá con los de evaluaciones. Solo en la app: en la web no hay avisos.
@@ -163,6 +165,7 @@ function openSettings(){
       <p class="settings-help settings-help-top">Nada se agrega sin que lo revises antes.</p>
       <div id="s-canvas"><p class="settings-help">Revisando…</p></div>`
       :canvasIcsDisponible()?'<div id="s-canvas-ics"></div>':'<p class="settings-help settings-help-top">Canvas está disponible para '+new Intl.ListFormat('es',{type:'conjunction'}).format(Object.values(CANVAS_ICS_POR_TENANT).map(c=>c.universidad))+'.</p>';
+    if(section==='webcursos')return '<div id="s-moodle"><p class="settings-help">Revisando…</p></div>';
     if(section==='calendario')return `
       <p class="settings-help settings-help-top">Tus evaluaciones en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada algunas horas.</p>
       ${currentUser?`
@@ -341,6 +344,7 @@ function openSettings(){
       accionCanvas=null;
     }
     if(activeSection==='canvas'&&canvasIcsDisponible())pintarCanvasIcsAjustes();
+    if(activeSection==='webcursos')pintarMoodleAjustes();
     if(activeSection==='datos'&&currentUser&&typeof pintarCompartidosProfesor==='function')pintarCompartidosProfesor();
     if(activeSection==='datos'&&currentUser&&typeof pintarBloqueosAjustes==='function')pintarBloqueosAjustes();
     // Al SALIR de la pantalla la URL se olvida: es una llave y no tiene por qué

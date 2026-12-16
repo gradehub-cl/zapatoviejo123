@@ -1167,6 +1167,14 @@ const CALENDARIO_PORTAL_POR_TENANT={
   uai:{donde:'Webcursos',url:'https://webc.uai.cl/calendar/export.php'},
   usm:{donde:'Aula USM',url:'https://aula.usm.cl/calendar/export.php'},
 };
+// Notas desde el Moodle de la U, en la app (2026-12-15): la persona entra con
+// su cuenta en la página de la U dentro de la app y el teléfono lee el informe
+// de calificaciones. Con login por Microsoft no hay token posible sin imitar a
+// la app oficial de Moodle. `host` debe estar también en la lista cerrada de
+// los plugins nativos (MoodlePlugin.swift y GradeHubMoodle.java).
+const NOTAS_PORTAL_POR_TENANT={
+  uai:{nombre:'Webcursos',host:'webc.uai.cl',cuenta:'tu cuenta UAI'},
+};
 
 // Portal por universidad: recursos oficiales según el tenant del estudiante.
 const PORTAL_UC=[
