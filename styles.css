@@ -2735,6 +2735,23 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-col-ramos .px-req,.px-col-ramos .px-req-detalle,.px-col-ramos .px-catalogo{margin-left:20px;}
 .px-col-ramos .px-opiniones{display:block;margin:8px 0 0;}
 .px-col-ramos .px-ramo-cab{gap:8px;}
+.px-col-ramos[data-vista="ajustes"] .px-v-ramos,.px-col-ramos[data-vista="ramos"] .px-v-ajustes{display:none;}
+.px-aj-ramos,.px-aj-ops{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.px-aj-ramo{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:16px;font-size:.8125rem;font-weight:600;}
+.px-aj-titulo,.px-aj-grupo,.px-aj-horas{margin-top:20px;}
+.px-aj-grupo .px-label,.px-aj-hora .px-label{margin:0 0 6px;}
+.px-aj-op,.px-aj-sel{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
+.px-aj-op[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--card);}
+.px-aj-op:focus-visible,.px-aj-sel:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.px-aj-horas,.px-aj-dias{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.px-aj-dias{grid-template-columns:repeat(5,1fr);gap:4px;}
+.px-aj-dias .px-aj-op{min-width:0;padding:0;}
+.px-aj-sel{width:100%;padding:0 8px;}
+.px-aj-limpiar{margin-top:16px;}
+.px-aj-mas{margin:12px 0;}
+.px-aj-mas summary{min-height:44px;display:flex;align-items:center;font-size:.875rem;font-weight:600;color:var(--primary);cursor:pointer;}
+.px-aj-mas .px-aj-grupo:first-of-type{margin-top:4px;}
+#px-ir-ajustes{margin-top:16px;}
 .px-color{flex:none;width:10px;height:10px;border-radius:3px;background:var(--px-barra,var(--px-c));}
 .px-secciones .px-color{display:inline-block;margin-right:6px;transform:translateY(-1px);}
 /* Ocho tonos fríos o neutros, lejos del verde, ámbar y rojo del semáforo. */
@@ -8403,7 +8420,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 /* En computador la pestaña es el armador de tres columnas, a todo el alto. */
 :root .arma-horario-cuerpo.ah-ancho{max-width:none;padding:0;height:calc(100dvh - var(--ah-barra,67px));}
 :root #screen-agenda.arma-horario .scroll:has(.ah-ancho){overflow:hidden;padding:0;}
-:root .px-incrustado .px-cuerpo{grid-template-columns:248px minmax(0,1fr) 268px;}
+:root .px-incrustado .px-cuerpo{grid-template-columns:260px minmax(0,1fr) 268px;}
+:root .px-incrustado .px-col-ramos{padding-inline:16px;}
 :root .px-incrustado .px-col{padding:20px 20px 28px;}
 :root .px-incrustado .px-opcion{padding:8px;}
 :root .px-incrustado .px-grilla-grande thead th:first-child,:root .px-incrustado .px-grilla-grande tbody th{width:52px;}
