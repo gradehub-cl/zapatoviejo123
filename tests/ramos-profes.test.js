@@ -65,12 +65,12 @@ const conGrafico=vm.runInContext("historialStatsHTML(null,'todo')",ctx),sinGrafi
 chk('Estadísticas (web) conserva el gráfico',/stats-hist-comparacion/.test(conGrafico));
 chk('la hoja «Tus semestres» no repite el gráfico',!/stats-hist-comparacion/.test(sinGrafico)&&/2026-1/.test(sinGrafico)&&/Semestre anterior/.test(sinGrafico));
 
-// Lo que más se repite (Lucas 16-12): tres a la vista y «+N más»; bajo 3 cuentas no sale.
-ctx.__op={etiquetas:[{id:'controles_semanales',n:12},{id:'exigente_justo',n:9},{id:'buen_material',n:7},{id:'mucha_lectura',n:5},{id:'trabajo_grupo',n:2},{id:'inventada',n:20}],escritas:[{texto:'Ayudantías clave',n:6},{texto:'<b>x</b>',n:4}]};
+// Lo que más se repite (Lucas 16-12): tres a la vista y «+N más»; bajo 2 opiniones no sale (piso bajado el 16-12).
+ctx.__op={etiquetas:[{id:'controles_semanales',n:12},{id:'exigente_justo',n:9},{id:'buen_material',n:7},{id:'mucha_lectura',n:5},{id:'trabajo_grupo',n:1},{id:'inventada',n:20}],escritas:[{texto:'Ayudantías clave',n:6},{texto:'<b>x</b>',n:4}]};
 const chips=vm.runInContext('comentariosRepetidosHTML(__op)',ctx);
 chk('el más repetido va primero',chips.indexOf('Controles semanales')<chips.indexOf('Exigente pero justo'));
 chk('tres visibles y el resto escondido con «+3 más»',(chips.match(/<li>/g)||[]).length===4&&(chips.match(/<li hidden>/g)||[]).length===3&&/\+3 más/.test(chips));
-chk('bajo 3 cuentas o etiqueta desconocida no sale',!/Trabajo en grupo/.test(chips)&&!/inventada/.test(chips));
+chk('bajo 2 opiniones o etiqueta desconocida no sale',!/Trabajo en grupo/.test(chips)&&!/inventada/.test(chips));
 chk('las escritas se escapan',/&lt;b&gt;/.test(chips)&&!/<b>x/.test(chips));
 const tarjeta=vm.runInContext('comentariosRepetidosHTML(__op,{max:2,conMas:false})',ctx);
 chk('la tarjeta muestra dos, sin lista ni botón',(tarjeta.match(/<span>/g)||[]).length===2&&!/<li|<button/.test(tarjeta));
