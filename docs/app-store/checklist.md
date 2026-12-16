@@ -137,6 +137,13 @@ El 11 no se envía.
       cargada describe un interruptor que en este build no existe.
 - [ ] **[Lucas]** Subir las 5 capturas de 6,9" (1320×2868, datos sintéticos).
       Están en los archivos del proyecto de Claude, `app-store/capturas-6.9/`.
+- [ ] **[Martín]** Revisar el video de presentación (#1970) y, si quiere música,
+      ponerla sobre `marca/app-preview/gradehub-app-preview.mp4` (hoy la pista
+      va en silencio). Decidir si queda el aviso «Requiere crear una cuenta.» del cierre.
+- [ ] **[Lucas]** Subir el video en App Previews de iPhone 6,9" (886×1920,
+      26 s, H.264, 30 fps; detalle y cómo regenerarlo en `ficha.md`, «Video de
+      presentación»). Elegir la portada: por defecto Apple usa el cuadro de los 5 s
+      (`portada.jpg`). Es opcional: la versión se puede enviar sin video.
 - [ ] **[Lucas/Martín]** Probar el build 14 en un iPhone con TestFlight antes
       de enviar: entrar con una cuenta existente y comprobar que están sus
       ramos y notas, poner una nota en el iPhone y otra en la web en la misma
