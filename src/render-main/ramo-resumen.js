@@ -9,8 +9,8 @@ async function cargarResumenRamo(tenant,clave){
  const promesa=(async()=>{const {data,error}=await cliente.rpc('ramo_resumen_publico',{p_tenant:tenant,p_ramo_clave:clave});if(error)throw error;return currentUser?.id===cuenta&&supabaseClient===cliente?data:null;})();
  resumenesRamo.set(k,{hora:Date.now(),promesa});try{return await promesa;}catch(e){resumenesRamo.delete(k);throw e;}
 }
-// Piso 2 (Lucas 16-12); manda ramo_piso_publicacion.
-const PISO_OPINIONES_RAMO=2;
+// Piso 1 (Lucas 16-12, antes 2); manda ramo_piso_publicacion.
+const PISO_OPINIONES_RAMO=1;
 function resumenRamoDisponible(d){return d?.disponible===true&&Number.isSafeInteger(d.total)&&d.total>=PISO_OPINIONES_RAMO;}
 const decimalRamo=n=>n!=null&&n!==''&&Number.isFinite(Number(n))?Number(n).toFixed(1).replace('.',','):'—';
 function bloqueRamoValido(b){return !!b&&Number.isSafeInteger(b.total)&&b.total>=PISO_OPINIONES_RAMO;}
@@ -84,7 +84,7 @@ const METRICAS_RAMO=[
  {titulo:'Lo recomiendan',dato:p=>{const v=recomiendanRamoONull(p.opiniones);return v===null?null:{f:v/10,texto:String(v),de:'de 10'};}},
  {titulo:'Dicen que se toma asistencia',dato:p=>{const a=asistenciaRamo(p.opiniones);return a?{f:a.si/a.n,texto:String(a.si),de:`de ${a.n}`}:null;}},
  {titulo:'Horas a la semana, lo más común',dato:p=>{const i=RAMO_CARGAS.indexOf(horasRamoTexto(p.opiniones));return i>=0?{f:(i+1)/4,texto:['< 3','3 a 6','6 a 10','> 10'][i],de:'h'}:null;}},
- {titulo:'Cómo enseña',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=3&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
+ {titulo:'Cómo enseña',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
 ];
 const ENSENA_RAMO=METRICAS_RAMO[METRICAS_RAMO.length-1];
 // Con profe: la fila entera es un botón que abre su ficha (Lucas, 16-12:
@@ -106,7 +106,7 @@ function comparacionRamoHTML(docentes){
 // del profesor muestra solo cómo enseña. false o null (sin dato) compara a los
 // profesores lado a lado y nunca muestra un promedio que los mezcle.
 function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
- if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3><p>El resumen aparece desde 2 opiniones. Nadie ve respuestas individuales.</p></div>';
+ if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3><p>El resumen aparece desde la primera opinión. Nadie ve respuestas individuales.</p></div>';
  const docentes=Array.isArray(d.docentes)?d.docentes.filter(p=>p&&typeof p.nombre==='string'):[];
  const pie=`<p class="rr-participantes">${d.total} estudiantes respondieron <span>Una respuesta por persona · semestre más reciente</span></p>`;
  if(coordinado===true){
@@ -129,7 +129,8 @@ function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
 // ya archivadas y publica solo grupos de 10 cuentas o más, con cifras gruesas.
 // Nunca baja una nota ajena: la app no manda nada y solo pinta agregados.
 const dificultadesRamo=new Map(),dificultadBreve=new Map();
-const PISO_NOTAS_RAMO=10;
+// Piso 5 (Lucas 16-12, antes 10); manda ramo_finales_piso.
+const PISO_NOTAS_RAMO=5;
 async function cargarDificultadRamo(tenant,clave){
  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return null;
  const cuenta=currentUser.id,cliente=supabaseClient,k=cuenta+'|'+tenant+'|'+clave,cache=dificultadesRamo.get(k);
@@ -286,7 +287,7 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
 // cómo son los ramos y los profes. Se abre desde la llave de Inicio, al
 // archivar y en el armador; no depende de tener ramos este semestre. Solo en
 // la app (regla del 2026-11-13). Las opiniones salen de ramo_resumen_publico,
-// con su piso de dos opiniones; la búsqueda por profe, de profesor_buscar_ramos
+// con su piso de una opinión; la búsqueda por profe, de profesor_buscar_ramos
 // (supabase/profesor_buscar.sql), solo con docentes de consenso público.
 // Todas las universidades (Lucas, 16-12), igual que opiniones_tenant_valido en
 // supabase/opiniones_todas_universidades.sql. «otra» no: junta cuentas de
@@ -354,7 +355,7 @@ function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver
    placeholder="Ej.: Cálculo II o un apellido" aria-describedby="bo-nota"/>
   <div id="bo-resultados" class="bo-resultados"></div>
   <p id="bo-estado" class="sr-only" role="status" aria-live="polite"></p>
-  <p id="bo-nota" class="px-nota">Las opiniones aparecen cuando al menos 2 personas opinaron del ramo.</p>
+  <p id="bo-nota" class="px-nota">Las opiniones aparecen desde la primera persona que opina del ramo.</p>
   <div class="modal-btns"><button type="button" class="btn-cancel" data-bo-cerrar>${alVolver?'Volver':'Cerrar'}</button></div>`;
  const entrada=caja.querySelector('#bo-buscar');
  entrada.value=consultaBuscarOpiniones;

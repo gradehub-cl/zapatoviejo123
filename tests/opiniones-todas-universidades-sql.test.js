@@ -1,4 +1,5 @@
-// Ramos y profes en todas las universidades (Lucas, 16-12): el delta cambia la
+// Ramos y profes en todas las universidades (Lucas, 16-12), con pisos de 1
+// opinión y 5 notas finales: el delta cambia la
 // lista de siete universidades por opiniones_tenant_valido en checks y
 // funciones, sin perder lo de antes. PostgreSQL real en memoria, datos sintéticos.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{PGlite}=require('@electric-sql/pglite');

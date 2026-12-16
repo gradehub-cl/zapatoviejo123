@@ -14,7 +14,8 @@
 --   2. Las cuatro funciones se reescriben desde su definición actual
 --      (pg_get_functiondef), cambiando solo la lista. Si una no tiene el
 --      patrón esperado, se detiene todo: mejor un error que una función a medias.
--- No toca pisos (2 opiniones, 3 estrellas, 10 notas) ni quién ve qué.
+-- Al final baja los pisos (Lucas 16-12): opiniones y estrellas desde 1, notas
+-- finales desde 5.
 --
 -- Reaplicable: lo que ya usa opiniones_tenant_valido se salta. Reaplicar después
 -- un archivo de origen (profesores.sql, ramo_calificaciones.sql,
@@ -77,6 +78,40 @@ begin
   if not public.opiniones_tenant_valido('uc') or not public.opiniones_tenant_valido('usach')
      or public.opiniones_tenant_valido('nada') or public.opiniones_tenant_valido('otra') or public.opiniones_tenant_valido(null) then
     raise exception 'opiniones_todas_universidades: opiniones_tenant_valido no quedó como se esperaba';
+  end if;
+end $$;
+
+commit;
+
+-- ─── Pisos (Lucas, 2026-12-16) ───────────────────────────────────────────────
+-- Opiniones y estrellas desde 1 persona (antes 2 y 3); notas finales desde 5
+-- (antes 10). Lucas eligió esto sabiendo que con 1 se ve la respuesta de una
+-- persona y que con pocas notas sube el riesgo de deducir la de otro; la
+-- protección «contra la resta» de ramo_dificultad sigue, ahora con piso 5.
+-- La cuenta de nombres para el consenso de un docente (3 cuentas) no cambia.
+begin;
+
+create or replace function public.ramo_piso_publicacion()
+returns integer language sql immutable set search_path = '' as $$ select 1; $$;
+create or replace function public.ramo_finales_piso()
+returns integer language sql immutable set search_path = '' as $$ select 5; $$;
+revoke all on function public.ramo_piso_publicacion() from public,anon,authenticated;
+revoke all on function public.ramo_finales_piso() from public,anon,authenticated;
+
+-- Las estrellas de cada profe en ramo_resumen_publico tenían su propio 3.
+do $$
+declare
+  p regprocedure := to_regprocedure('public.ramo_resumen_publico(text,text)');
+  def text;
+  nuevo text;
+begin
+  def := pg_get_functiondef(p);
+  if def not like '%having count(*)>=public.ramo_piso_publicacion()) as estrellas%' then
+    nuevo := replace(def, 'having count(*)>=3) as estrellas', 'having count(*)>=public.ramo_piso_publicacion()) as estrellas');
+    if nuevo = def then
+      raise exception 'opiniones_todas_universidades: las estrellas de ramo_resumen_publico no tienen la forma esperada';
+    end if;
+    execute nuevo;
   end if;
 end $$;
 
