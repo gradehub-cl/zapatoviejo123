@@ -478,15 +478,19 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="gpa-sub" id="home-gpa-method" style="display:none;"></div>
       <div class="gpa-tags" id="gpa-tags" style="display:none;"></div>
       <div id="gpa-empty-hint" style="display:none;">
+        <section id="home-pasos" class="home-pasos" hidden></section>
         <div class="gpa-empty-hint" id="gpa-empty-texto">Agrega tu primer ramo para empezar a llevar tus notas.</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        <div class="gpa-start-fila">
           <button class="gpa-start-btn" onclick="openAddRamoModal()">Agregar ramo</button>
-          <button class="gpa-start-btn" id="gpa-malla-btn" onclick="openMallaModal()" style="display:none;">Ver mi malla</button>
+          <button class="gpa-start-btn" id="gpa-malla-btn" onclick="openMallaModal()" style="display:none;">Ver ramos de mi malla</button>
           <button class="gpa-start-btn" id="gpa-verano-btn" type="button" onclick="empezarVerano()" style="display:none;"></button>
+          <button class="gpa-start-btn gpa-plan-btn" id="gpa-plan-btn" type="button" onclick="cargarHorarioGuardado()" style="display:none;"></button>
+          <button class="gpa-start-btn" id="gpa-foto-btn" type="button" onclick="abrirImportarHorarioBuscacursos()" style="display:none;">Subir mi horario</button>
         </div>
       </div>
     </div>
     <div id="home-wrapped" class="home-wrapped" style="display:none;"></div>
+    <section id="home-cierre" class="semestre-nuevo home-cierre" aria-labelledby="home-cierre-titulo" hidden></section>
     <section id="home-semestre-nuevo" class="semestre-nuevo" aria-labelledby="semestre-nuevo-titulo" hidden></section>
     <div id="avisos-canvas-inicio" class="avisos-canvas" hidden></div>
     <section id="home-centro" class="home-centro" aria-label="Avisos de tu centro de alumnos" hidden></section>
@@ -505,6 +509,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <div id="ramos-propuestos" style="display:none;"></div>
     <div id="home-pautas-propuestas" role="status" aria-live="polite" style="display:none;"></div>
     <section class="nota-inicio" id="home-nota-pendiente" aria-labelledby="nota-inicio-titulo" hidden></section>
+    <section class="programa-inicio" id="home-programa" aria-labelledby="programa-inicio-titulo" hidden></section>
     <div id="home-recorrecciones" style="display:none;"></div>
     <div id="home-ramos"></div>
     <section class="home-clases" id="home-clases" aria-labelledby="home-clases-title">
@@ -519,6 +524,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       </button>
     </section>
     <div id="home-insights" style="display:none;"></div>
+    <section id="home-semestres" class="home-semestres" aria-label="Promedio por semestre" hidden></section>
     <button class="sim-global-cta" id="sim-global-btn" onclick="openSimGlobalModal()" style="display:none;">
       <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
     </button>

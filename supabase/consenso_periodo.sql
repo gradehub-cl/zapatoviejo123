@@ -1,4 +1,5 @@
 -- Consenso por período, sección y mayoría. Aplicar después de universidades_reportes.sql.
+-- Desde 15-12-2026 aplicar programas_proteccion.sql antes (compuerta de topes).
 -- Registro de presets generado del catálogo del repo, no escrito por estudiantes.
 begin;
 create or replace function public.periodo_catalogo(p_fecha timestamptz)
@@ -499,7 +500,7 @@ create or replace function public.submit_catalog_report(p_tenant text,p_carrera 
 returns void language sql security definer set search_path=public as $$
  select public.submit_catalog_report_periodo(p_tenant,p_carrera,p_ramo,p_ramo_norm,p_ramo_sigla,p_estructura,p_huella,p_nota,p_seccion,null,'automatico');
 $$;
-create or replace function public.catalog_consensus_periodo(p_tenant text,p_periodo text,p_seccion integer default null)
+create or replace function public.catalog_consensus_periodo_datos(p_tenant text,p_periodo text,p_seccion integer default null)
 returns table(ramo text,ramo_key text,estructura jsonb,huella text,respaldos integer,periodo text,seccion integer)
 language sql stable security definer set search_path=public as $$
  -- Mismo resultado que antes, con menos trabajo (2026-11-26). Si una cuenta
@@ -535,9 +536,20 @@ language sql stable security definer set search_path=public as $$
  and (p_seccion is not null or not exists(select 1 from ambiguos a where a.clave=g.clave))
  order by g.n desc,g.clave;
 $$;
+-- Compuerta (programas_proteccion.sql, 15-12-2026): solo cuentas de estudiante
+-- de esa universidad, no marcadas por las trampas y con tope diario.
+revoke all on function public.catalog_consensus_periodo_datos(text,text,integer) from public,anon,authenticated;
+create or replace function public.catalog_consensus_periodo(p_tenant text,p_periodo text,p_seccion integer default null)
+returns table(ramo text,ramo_key text,estructura jsonb,huella text,respaldos integer,periodo text,seccion integer)
+language plpgsql volatile security definer set search_path='' as $$
+begin
+ if not public.programas_permitir_consenso(p_tenant,p_periodo,p_seccion) then return; end if;
+ return query select * from public.catalog_consensus_periodo_datos(p_tenant,p_periodo,p_seccion);
+end;
+$$;
 create or replace function public.catalog_consensus(p_tenant text)
 returns table(ramo text,ramo_key text,estructura jsonb,huella text,respaldos integer)
-language sql stable security definer set search_path=public as $$
+language sql volatile security definer set search_path=public as $$
  select ramo,ramo_key,estructura,huella,respaldos from public.catalog_consensus_periodo(p_tenant,public.periodo_catalogo(now()),null);
 $$;
 revoke all on function public.submit_catalog_report_periodo(text,text,text,text,text,jsonb,text,text,integer,text,text) from public,anon;

@@ -134,6 +134,31 @@ console.log('\nPantalla con Supabase de mentira');
   chk('con martes libre, TST2001 va lunes y miércoles',conLibre.combinaciones.every(c=>c.ramos.find(r=>r.sigla==='TST2001').secciones[0].seccion===1));
   run("proximoAlternarDia('M',null)");
 
+  // Ajustes del horario (Lucas 16-12): llegada, salida, campus y modalidad.
+  {
+    const filas=plano(run('proximoResultadoActual().filas'));
+    const total=res.combinaciones.length;
+    const panel=()=>elementos['px-ajustes'].innerHTML;
+    chk('el tablero ofrece día libre, llegada y salida',/Día libre/.test(panel())&&/Llegar desde/.test(panel())&&/Irme hasta/.test(panel()));
+    chk('con un solo campus y modalidad no ofrece elegirlos',!/Campus|Modalidad/.test(panel()));
+    run("proximoCambiarAjuste('desde','99')");
+    const tarde=plano(run('proximoResultadoActual().resultado'));
+    chk('llegar más tarde que toda la oferta deja ramos sin opciones',tarde.sinOpciones.length>0&&!tarde.combinaciones.length);
+    chk('y lo dice como ajuste, no como día libre',/Con esos ajustes/.test(elementos['px-horarios'].innerHTML));
+    run("proximoCambiarAjuste('desde','')");
+    chk('«Da igual» devuelve las mismas opciones',run('proximoResultadoActual().resultado.combinaciones.length')===total);
+    run("proximoCambiarAjuste('campus','Campus Inventado')");
+    const otro=plano(run('proximoResultadoActual().resultado'));
+    chk('un campus sin secciones cuenta como ajuste, no como ramo sin oferta',otro.sinSecciones.length===0&&otro.sinOpciones.every(x=>x.motivo==='filtro')&&otro.sinOpciones.length===2);
+    chk('la oferta cargada no se toca',run('proximoResultadoActual().filas.length')===filas.length);
+    chk('aparece «Quitar ajustes»',/Quitar ajustes/.test(panel()));
+    run("proximoCambiarAjuste('limpiar')");
+    chk('quitar ajustes deja todo como antes',run('proximoResultadoActual().resultado.combinaciones.length')===total&&!run('proximoHayAjustes()'));
+    run("proximoCambiarAjuste('hasta','3');proximoCambiarAjuste('desde','5')");
+    chk('llegar después de la salida elegida suelta la salida',run('_proximo.desde')===5&&run('_proximo.hasta')===null);
+    run("proximoCambiarAjuste('limpiar')");
+  }
+
   ctx.navigator.clipboard={writeText:async t=>{ctx.__copiado=t;}};
   await run('proximoCopiarNRC(0)');
   chk('copia un NRC por ramo',/^TST2001 NRC \d+\nTST2002 NRC \d+$/.test(ctx.__copiado)&&toasts.includes('NRC copiados'));
@@ -221,17 +246,101 @@ console.log('\nPantalla con Supabase de mentira');
   ctx.currentUser={id:'tercera-cuenta'};
   elementos['modal-content'].innerHTML='';
   run('abrirProximoSemestre()');
-  chk('otra universidad: no se abre',elementos['modal-content'].innerHTML==='');
-  chk('ni aparece en las herramientas',!plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
+  // Regla cambiada (Lucas 16-12): fuera de la UC se arma a mano (armador-manual.js).
+  chk('otra universidad: abre el armador a mano, sin BuscaCursos',/am-hoja/.test(elementos['modal-content'].innerHTML)&&!/BuscaCursos/.test(elementos['modal-content'].innerHTML));
+  chk('y aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
   run("S={...S,tenant:'uc'}");
   chk('en la UC aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
   delete ctx.window.Capacitor;
 }
 
-console.log('\nNo toca lo guardado');
+console.log('\nHorarios guardados (Lucas, 2026-12-15)');
+{
+  const periodo=run('proximoPeriodo()');
+  const fila=(sigla,seccion,nrc,dias,modulo,tipo='CLAS')=>({sigla,nombre:'Ramo '+sigla,seccion,nrc,profesores:['Persona Sintética'],vacantes_disponibles:5,horario:[{tipo,dias,modulo}]});
+  ctx.__oferta={TST5001:[fila('TST5001',1,7001,['L','W'],2),fila('TST5001',2,7002,['M','J'],2)],TST5002:[fila('TST5002',1,7003,['L','W'],3)]};
+  ctx.supabaseClient={from:()=>({select:()=>({in:()=>Promise.resolve({data:[],error:null})})}),rpc:(fn,a)=>Promise.resolve(fn==='catalogo_uc_secciones_publicas'?{data:ctx.__oferta[a.p_sigla]||[],error:null}:{data:null,error:{code:'sin-red'}})};
+  ctx.currentUser={id:'cuenta-horarios'};ctx.window.Capacitor={isNativePlatform:()=>true};
+  let guardados=0;ctx.save=()=>{guardados++;};
+  run("S={...S,tenant:'uc',ramos:[],historial:[]};delete S.horariosGuardados");
+  run("abrirProximoSemestre();proximoAgregar('TST5001','Ramo Cinco');proximoAgregar('TST5002','Ramo Seis');proximoVerHorarios()");
+  await pausa();await pausa();await pausa();
+  chk('la opción ofrece guardar',/Guardar horario/.test(elementos['px-horarios'].innerHTML));
+  run('proximoGuardarHorario(0)');
+  const g=plano(run('S.horariosGuardados'));
+  chk('guarda una foto con sección, NRC y bloques',g.length===1&&g[0].nombre==='Plan A'&&g[0].periodo===periodo
+    &&g[0].ramos.map(r=>r.sigla+':'+r.nrc).join()==='TST5001:7001,TST5002:7003'&&g[0].bloques.length===4&&guardados===1);
+  chk('ya guardada: lo dice en vez de ofrecerlo otra vez',/Guardado como «Plan A»/.test(elementos['px-horarios'].innerHTML));
+  run('proximoGuardarHorario(0)');
+  chk('no se guarda dos veces la misma opción',run('S.horariosGuardados.length')===1&&toasts.includes('Ya está guardado como «Plan A»'));
+  chk('lo que se guarda pasa el saneo tal cual',JSON.stringify(plano(run('copiarHorariosGuardados(S.horariosGuardados)')))===JSON.stringify(g));
+  // Abrirlo trae de vuelta sus ramos y su día libre.
+  run("proximoQuitar('TST5002');_proximo.diasLibres=new Set(['V'])");
+  run(`proximoAbrirGuardado('${g[0].id}')`);
+  await pausa();await pausa();
+  chk('abrir uno devuelve sus ramos y día libre',run("_proximo.ramos.map(r=>r.sigla).join()")==='TST5001,TST5002'&&run('_proximo.diasLibres.size')===0);
+  chk('se ve la foto guardada con su nombre',/Plan A/.test(elementos['px-horarios'].innerHTML)&&/NRC 7003/.test(elementos['px-horarios'].innerHTML));
+  ctx.navigator.clipboard={writeText:async t=>{ctx.__copiado=t;}};
+  await run("proximoCopiarNRC('guardado')");
+  chk('copiar NRC del guardado',ctx.__copiado==='TST5001 NRC 7001\nTST5002 NRC 7003');
+  run(`proximoRenombrarListo('${g[0].id}','  Plan   A  ')`);
+  chk('renombrar limpia espacios',run('S.horariosGuardados[0].nombre')==='Plan A');
+  run(`proximoRenombrarListo('${g[0].id}','   ')`);
+  chk('un nombre vacío no borra el anterior',run('S.horariosGuardados[0].nombre')==='Plan A');
+  // Día de la toma: un NRC a la vez y marcar lo inscrito.
+  await run("proximoCopiarUno('7003','TST5002',null)");
+  chk('copia un solo NRC, sin texto extra',ctx.__copiado==='7003'&&toasts.includes('NRC 7003 copiado (TST5002)'));
+  chk('cada NRC tiene su botón para copiar',(elementos['px-horarios'].innerHTML.match(/onclick="proximoCopiarUno\(/g)||[]).length===2);
+  run(`proximoMarcarInscrito('${g[0].id}','TST5001',true)`);
+  chk('marcar inscrito queda en el guardado y se respalda',JSON.stringify(plano(run('S.horariosGuardados[0].inscritos')))==='["TST5001"]'&&guardados>=2);
+  run(`proximoMarcarInscrito('${g[0].id}','TST5001',false)`);
+  chk('desmarcar lo quita',run('S.horariosGuardados[0].inscritos.length')===0);
+
+  let confirmar=null;ctx.showConfirm=(t,d,fn)=>{confirmar=fn;};
+  run(`proximoBorrarGuardado('${g[0].id}')`);
+  chk('borrar pregunta antes',run('S.horariosGuardados.length')===1&&typeof confirmar==='function');
+  confirmar();
+  chk('al confirmar se borra y deja de verse',run('S.horariosGuardados.length')===0&&run('_proximo.guardado')===null);
+  // Otra cuenta no ve los de esta: viven en S, que es de cada cuenta.
+  // Plan A a D (Lucas, 2026-12-15): antes el tope era 12.
+  chk('el tope es de 4 planes',run('PROXIMO_MAX_GUARDADOS')===4);
+  chk('los nombres van de Plan A a Plan D',run("(()=>{const a=S.horariosGuardados;S.horariosGuardados=[{nombre:'Plan A'},{nombre:'Plan C'}];const n=proximoNombreLibre();S.horariosGuardados=a;return n;})()")==='Plan B');
+  ctx.currentUser=null;delete ctx.window.Capacitor;
+}
+
+console.log('\nSaneo de horarios guardados');
+{
+  const bueno={id:'h_1',nombre:'Plan',periodo:'2027-1',creado:'2026-12-15T12:00:00.000Z',diasLibres:['V','X'],
+    ramos:[{sigla:'TST1001',nombre:'Ramo',seccion:1,nrc:'123',profesores:['A','B','C','D']}],
+    bloques:[{sigla:'TST1001',dia:'L',modulo:2,tipo:'CLAS',fijo:true},{sigla:'QQQ0001',dia:'L',modulo:3,tipo:'CLAS',fijo:true},{sigla:'TST1001',dia:'Z',modulo:2}],diasFijos:1,ventanas:0};
+  ctx.__h=[bueno,{...bueno},{id:'<script>',periodo:'2027-1',ramos:bueno.ramos,bloques:bueno.bloques},'x',null,{...bueno,id:'h_2',periodo:'2027-3'}];
+  const r=plano(run('copiarHorariosGuardados(__h)'));
+  chk('descarta repetidos, ids raros, períodos inválidos y basura',r.length===1&&r[0].id==='h_1');
+  chk('NRC en texto pasa a número; hasta 3 profes',r[0].ramos[0].nrc===123&&r[0].ramos[0].profesores.length===3);
+  chk('solo bloques de sus ramos y con día válido',r[0].bloques.length===1);
+  const conOtras=plano(run("copiarHorariosGuardados([{...__h[0],ramos:[{...__h[0].ramos[0],otras:[{seccion:3,nrc:'456'},{seccion:'x',nrc:1},null]}],inscritos:['TST1001','TST1001','QQQ0001']}])"))[0];
+  chk('otras secciones saneadas',JSON.stringify(conOtras.ramos[0].otras)==='[{"seccion":3,"nrc":456}]');
+  chk('inscritos: solo ramos del horario y sin repetir',JSON.stringify(conOtras.inscritos)==='["TST1001"]');
+  chk('días libres válidos',JSON.stringify(r[0].diasLibres)==='["V"]');
+  chk('no es lista: queda vacía',plano(run('copiarHorariosGuardados({})')).length===0);
+  ctx.__muchos=Array.from({length:20},(_, i)=>({...bueno,id:'h'+i}));
+  chk('al sanear conserva hasta 12 (quien guardó más antes de Plan A-D no pierde ninguno)',run('copiarHorariosGuardados(__muchos).length')===12);
+  chk('una cuenta sin horarios no recibe el campo al normalizar',!('horariosGuardados' in run("normalize({ramos:[],historial:[]})")));
+  chk('una con horarios los conserva saneados',run("normalize({ramos:[],historial:[],horariosGuardados:__h}).horariosGuardados.length")===1);
+  // Dos dispositivos guardan cada uno el suyo: la fusión del sync conserva ambos.
+  const sync={console};vm.createContext(sync);
+  vm.runInContext(fs.readFileSync(path.join(raiz,'src/app-session/sync-fusion.js'),'utf8'),sync);
+  sync.__a=[{horariosGuardados:[]},{horariosGuardados:[{...bueno,id:'h_l'}]},{horariosGuardados:[{...bueno,id:'h_n'}]}];
+  chk('la fusión del sync junta los guardados de dos dispositivos',vm.runInContext("fusionarSync(...__a).horariosGuardados.map(x=>x.id).sort().join()",sync)==='h_l,h_n');
+  sync.__a=[{horariosGuardados:[{...bueno,id:'h_x'}]},{horariosGuardados:[{...bueno,id:'h_x'}]},{horariosGuardados:[]}];
+  chk('borrado en otro dispositivo: se va también acá',vm.runInContext("fusionarSync(...__a).horariosGuardados.length",sync)===0);
+}
+
+console.log('\nSolo escribe sus horarios guardados');
 {
   const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
-  chk('no escribe en localStorage ni sincroniza',!/localStorage|syncToCloud|saveState|persist\(/.test(fuente));
+  chk('no escribe en localStorage ni sincroniza por su cuenta',!/localStorage|syncToCloud|saveState|persist\(/.test(fuente));
+  chk('en S solo escribe horariosGuardados',!/\bS\.(?!horariosGuardados\b)[A-Za-z_]+\s*=(?!=)/.test(fuente));
   chk('no inserta ni actualiza en Supabase',!/\.from\([^)]*\)[\s\S]{0,40}\.(insert|update|upsert|delete)\(/.test(fuente)&&(fuente.match(/\.from\(/g)||[]).length===1);
 }
 

@@ -12,6 +12,8 @@
 		A6E500000000000000000012 /* MoodlePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000011 /* MoodlePlugin.swift */; };
 		A6E500000000000000000004 /* CanvasPolitica.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E500000000000000000003 /* CanvasPolitica.swift */; };
 		C0A100000000000000000002 /* CompartirPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100000000000000000001 /* CompartirPlugin.swift */; };
+		C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A200000000000000000001 /* PortalUCPlugin.swift */; };
+		C0A200000000000000000004 /* PortalUCPolitica.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A200000000000000000003 /* PortalUCPolitica.swift */; };
 		A6E300000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		A6E300000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000003 /* PrivacyInfo.xcprivacy */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -67,6 +69,8 @@
 		A6E500000000000000000011 /* MoodlePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodlePlugin.swift; sourceTree = "<group>"; };
 		A6E500000000000000000003 /* CanvasPolitica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasPolitica.swift; sourceTree = "<group>"; };
 		C0A100000000000000000001 /* CompartirPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompartirPlugin.swift; sourceTree = "<group>"; };
+		C0A200000000000000000001 /* PortalUCPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalUCPlugin.swift; sourceTree = "<group>"; };
+		C0A200000000000000000003 /* PortalUCPolitica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalUCPolitica.swift; sourceTree = "<group>"; };
 		A6E300000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A6E300000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -148,6 +152,8 @@
 				A6E500000000000000000011 /* MoodlePlugin.swift */,
 				A6E500000000000000000003 /* CanvasPolitica.swift */,
 				C0A100000000000000000001 /* CompartirPlugin.swift */,
+				C0A200000000000000000001 /* PortalUCPlugin.swift */,
+				C0A200000000000000000003 /* PortalUCPolitica.swift */,
 				A6E000000000000000000003 /* App.entitlements */,
 				A6E300000000000000000001 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -324,6 +330,8 @@
 				A6E500000000000000000012 /* MoodlePlugin.swift in Sources */,
 				A6E500000000000000000004 /* CanvasPolitica.swift in Sources */,
 				C0A100000000000000000002 /* CompartirPlugin.swift in Sources */,
+				C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */,
+				C0A200000000000000000004 /* PortalUCPolitica.swift in Sources */,
 				A6E100000000000000000002 /* ActividadPrueba.swift in Sources */,
 				A6E800000000000000000002 /* Resumen.swift in Sources */,
 				A6E800000000000000000005 /* Atajos.swift in Sources */,
@@ -495,7 +503,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 24;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -503,7 +511,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(GRADEHUB_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -519,7 +527,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 24;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -527,7 +535,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(GRADEHUB_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = GRADEHUB_APP;
@@ -542,7 +550,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = GradeHubWidgets/GradeHubWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GradeHubWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -551,7 +559,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(GRADEHUB_BUNDLE_ID).widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -567,7 +575,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = GradeHubWidgets/GradeHubWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = GradeHubWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -576,7 +584,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(GRADEHUB_BUNDLE_ID).widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

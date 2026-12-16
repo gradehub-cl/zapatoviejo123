@@ -20,6 +20,8 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
 });
 
 function renderAgenda(){
+  // Entre semestres, en la app, esta pestaña es «Arma tu horario» (arma-tu-horario.js).
+  if(typeof pintarArmaHorario==='function'&&pintarArmaHorario())return;
   const body=document.getElementById("agenda-body");if(!body)return;
   const ahora=new Date(),eventos=agendaEvents();
   programarRelojAgenda(eventos,ahora);

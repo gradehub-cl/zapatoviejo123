@@ -40,6 +40,8 @@ function montar(respuesta) {
     rpcAgente: async () => respuesta,
     agenteUrlActual: '',
     pintarUrlAgente() { pintados++; },
+    pintarFlujoAgente() {},
+    AGENTES_GUIA: { chatgpt: { nombre: 'ChatGPT' } }, agenteElegido: 'chatgpt',
   };
   vm.createContext(ctx);
   vm.runInContext(app.match(/\nasync function crearUrlAgente\([\s\S]*?\n\}/)[0], ctx);
@@ -57,7 +59,7 @@ let m = montar({ data: [{ token, expira: '2026-12-11T00:00:00Z' }], error: null 
   m = montar({ data: [{ token: 'no-es-un-token' }], error: null });
   await m.ctx.__crear();
   chk('no arma ninguna URL', m.ctx.agenteUrlActual === '');
-  chk('y lo dice', m.toasts.some(t => /no pudimos crear la url/i.test(t)));
+  chk('y lo dice', m.toasts.some(t => /no pudimos crear (la url|el enlace)/i.test(t)));
 
   console.log('\n=== La llave no se guarda ni sobrevive a la pantalla ===');
   chk('la URL no se escribe en localStorage ni en el estado guardado',

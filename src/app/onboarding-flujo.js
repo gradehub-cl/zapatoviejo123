@@ -125,7 +125,7 @@ function tituloUniversidadOnboarding(nombre){
   const primero=String(nombre||'').trim().split(/\s+/)[0]||'';
   return primero?`${primero}, ¿cuál es tu universidad?`:'¿Cuál es tu universidad?';
 }
-function completeOnboarding({conFoto=false}={}){
+function completeOnboarding({conFoto=false,miUC=false}={}){
   const name=document.getElementById('ob-name').value.trim();
   // UNA sola fuente de verdad para "¿se puede seguir?": la misma función que
   // decide si el botón va habilitado. Antes esta guarda derivaba su propia
@@ -188,9 +188,9 @@ function completeOnboarding({conFoto=false}={}){
   // texto suyo — lo prohíbe tests/analitica.test.js y lo promete la política.
   // La bandera dice lo único que la analítica necesita: si le pudimos cargar la
   // malla o no. Quién estudia qué se cuenta en la base, no acá.
-  track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto});
+  track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto,...(miUC?{mi_uc:true}:{})});
   enterApp();
-  if(conFoto){abrirFotoHorarioOnboarding();return;}
+  if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
   const oficiales=ramosOb.filter(item=>!!presetDe(item,seccionDe(item))).length;
   mostrarRamosCargados(ramosOb.length,oficiales);
 }
@@ -238,7 +238,9 @@ async function completarOnboardingProfesor(name){
 // Recién creada la cuenta se abre la misma importación por foto de Inicio. Al
 // terminar se muestra el resumen de siempre, contando lo que quedó en el
 // semestre; si cancela, el de "agrega tu primer ramo desde Inicio".
-function abrirFotoHorarioOnboarding(){
+function abrirFotoHorarioOnboarding(miUC=false){
+  // Eligió Mi UC: trae todo (semestre y semestres pasados) con un login.
+  if(miUC&&typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
   abrirImportarHorarioBuscacursos();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
@@ -252,10 +254,19 @@ function abrirFotoHorarioOnboarding(){
 // Encendida para todo estudiante UC desde su 2.º semestre (Lucas, 2026-11-11).
 function ofertaFichaOnboardingHTML(){
   if(!(Number(S.careerSemestre)>1)||!avanceCurricularDisponible()||(S.historial||[]).length)return '';
+  if(typeof portalUCDisponible==='function'&&portalUCDisponible())return `<button type="button" class="ob-ficha-oferta" onclick="abrirFichaDesdeMiUC()">
+      <strong>Carga todos tus semestres pasados de una</strong>
+      <span>Entras tú a la UC y traemos tu ficha académica para armar tu historial y tu PPA. Revisas todo antes de guardarlo.</span>
+    </button>`;
   return `<button type="button" class="ob-ficha-oferta" onclick="openAvanceCurricular()">
       <strong>Carga todos tus semestres pasados de una</strong>
       <span>Sube tu ficha académica en PDF y armamos tu historial y tu PPA.</span>
     </button>`;
+}
+// Abre la hoja de semestres anteriores y, de una, la página de la UC.
+function abrirFichaDesdeMiUC(){
+  if(typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
+  openAvanceCurricular();
 }
 function mostrarRamosCargados(cantidad,oficiales){
   const modal=document.getElementById('modal-content');

@@ -58,8 +58,17 @@ console.log('Inicio vacío');
 estado({ramos:[],historial:[{id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,12),ramos:[]}]});
 run('enVerano=()=>false');
 chk('ofrece el verano en la app a quien ya archivó',run('veranoInicioDisponible()')===true);
-run('enAppNativa=()=>false');chk('en la web no (lo nuevo va a la app)',run('veranoInicioDisponible()')===false);run('enAppNativa=()=>true');
+run('enAppNativa=()=>false');chk('en la web también (Lucas 16-12, «prende todo»)',run('veranoInicioDisponible()')===true);run('enAppNativa=()=>true');
 chk('ni a una cuenta sin semestres archivados',(set('S.historial',[]),run('veranoInicioDisponible()'))===false);
+// Lucas 16-12: tocó «Tomo ramos en TAV» sin querer y no veía cómo salir.
+run('enVerano=function(){return !!(S.verano&&S.verano.hasta)}');
+estado({ramos:[],verano:{hasta:'2027-03-01'},historial:[{id:'h',label:'2026-2',archivedAt:1,ramos:[]}]});
+chk('en TAV sin ramos, el botón ofrece salir',run('salirVeranoInicioDisponible()')===true);
+abiertos.length=0;run('empezarVerano()');
+chk('tocarlo sale de la TAV sin abrir el buscador',run('S.verano')===null&&!abiertos.length);
+chk('y el botón ya no ofrece salir',run('salirVeranoInicioDisponible()')===false);
+estado({ramos:[ramo('a','AAA100',[5,5,5])],verano:{hasta:'2027-03-01'},historial:[]});
+chk('con un ramo en TAV no aparece (se sale en Ajustes)',run('salirVeranoInicioDisponible()')===false);
 
 console.log('Fin de clases en grupos');
 run('enVerano=function(){return !!(S.verano&&S.verano.hasta)}');

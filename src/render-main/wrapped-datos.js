@@ -96,7 +96,7 @@ function revisarCierreWrapped(base,cierre){
   caja.querySelector('.btn-confirm').addEventListener('click',()=>{
     closeModal();
     if(base.actual&&(currentUser&&currentUser.id)===cuenta&&S.tenant===tenant&&S.ramos===base.ramos&&S.ramos.some(r=>r.id===cierre.pendientes[0]?.id))openRamo(cierre.pendientes[0].id);
-    else if(!base.actual&&(currentUser&&currentUser.id)===cuenta){renderStats();showTab('stats');}
+    else if(!base.actual&&(currentUser&&currentUser.id)===cuenta){if(typeof ramosProfesActivo==='function'&&ramosProfesActivo())abrirHistorialHoja();else{renderStats();showTab('stats');}}
   });
   openModal();
 }
