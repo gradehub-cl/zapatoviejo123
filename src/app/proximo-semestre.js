@@ -428,9 +428,9 @@ const PROXIMO_TIPOS={CLAS:'Cátedra',AYU:'Ayudantía',AYUD:'Ayudantía',LAB:'Lab
 // Grilla semanal de una combinación: días con columna, módulos con fila.
 // Muestra L a V siempre y sábado solo si hay clases ese día. `grande` es la
 // de computador: hora de inicio y término, el tipo de clase, un color por
-// ramo y la pausa de almuerzo entre el módulo 4 y el 5.
+// ramo y la pausa de almuerzo donde la U la tiene (en la UC, entre el 4 y el 5).
 function proximoGrillaHTML(combinacion,{grande=false,orden=null}={}){
-  const modulos=armadorModulosValidos();
+  const modulos=armadorModulosValidos(),trasAlmuerzo=armadorModuloTrasAlmuerzo();
   const bloques=combinacion.bloques||[];
   if(!bloques.length)return '';
   const dias=PROXIMO_DIAS_SEMANA.concat(bloques.some(b=>b.dia==='S')?['S']:[]);
@@ -439,7 +439,7 @@ function proximoGrillaHTML(combinacion,{grande=false,orden=null}={}){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
   let filas='';
   for(let m=desde;m<=hasta;m++){
-    if(grande&&m===5&&desde<=4)filas+=`<tr class="px-almuerzo"><th scope="row"><span class="px-oculto">Almuerzo</span></th><td colspan="${dias.length}"><span>Almuerzo</span></td></tr>`;
+    if(grande&&m===trasAlmuerzo&&desde<m)filas+=`<tr class="px-almuerzo"><th scope="row"><span class="px-oculto">Almuerzo</span></th><td colspan="${dias.length}"><span>Almuerzo</span></td></tr>`;
     const hora=modulos[m]?(grande?`<span class="px-num px-h-ini">${modulos[m][0]}</span><span class="px-num px-h-fin">${modulos[m][1]}</span>`:`<span class="px-num">${modulos[m][0]}</span>`):`<span class="px-num">${m}</span>`;
     filas+=`<tr><th scope="row">${hora}</th>`;
     for(const d of dias){
