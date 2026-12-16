@@ -669,7 +669,7 @@ function proximoPintarEscritorio(caja){
   };
   if(g){
     const c=proximoComboDeGuardado(g),orden=g.ramos.map(r=>r.sigla);
-    centro=`<div class="px-centro-cab"><h3 class="px-opcion-titulo" id="px-op-guardado">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h3>
+    centro=`<div class="px-centro-cab"><h3 class="px-opcion-titulo${caja.closest?.('.px-incrustado')?' ah-titulo':''}" id="px-op-guardado">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h3>
         ${p.ramos.length?'<button type="button" class="btn-cancel px-ver-opciones" data-accion="proximoVerOpciones">Ver opciones</button>':''}</div>
       <div class="px-opcion" id="px-op-activa" aria-labelledby="px-op-guardado">${proximoGrillaHTML(c,{grande:true,orden})}</div>`;
     detalle=`<h3 class="px-col-titulo">Para la toma de ramos</h3>${pie(c,g.periodo,'guardado',orden)}`;
@@ -689,9 +689,24 @@ function proximoPintarEscritorio(caja){
       detalle=`<h3 class="px-col-titulo">Opción ${i+1} <span class="px-resumen px-num">${proximoResumen(c)}</span></h3>${pie(c,datos.periodo,i,null)}`;
     }
   }
-  caja.innerHTML=centro;
+  // Dentro de la pestaña, las mismas pestañas Plan A-D del teléfono (Lucas 16-12).
+  const lista=caja.closest?.('.px-incrustado')?proximoGuardados():[];
+  const planes=lista.length?`<div class="ah-planes" role="group" aria-label="Planes guardados">${lista.map(x=>`<button type="button" class="ah-plan" data-px-plan="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.nombre)}</button>`).join('')}
+    ${lista.length<PROXIMO_MAX_GUARDADOS?`<button type="button" class="ah-plan ah-nuevo" data-px-nuevo aria-pressed="${!g}">+ Nuevo</button>`:''}</div>`:'';
+  caja.innerHTML=planes+centro;
+  if(planes){
+    caja.querySelectorAll('[data-px-plan]').forEach(b=>b.addEventListener('click',()=>proximoAbrirGuardado(b.dataset.pxPlan)));
+    caja.querySelector('[data-px-nuevo]')?.addEventListener('click',proximoPlanNuevo);
+  }
   if(det)det.innerHTML=detalle;
   proximoPintarGuardados();
+}
+function proximoPlanNuevo(){
+  if(!_proximo.guardado)return;
+  Object.assign(_proximo,{guardado:null,ramos:[],diasLibres:new Set(),opcion:0});
+  document.querySelectorAll('.px-pantalla .px-dia').forEach(b=>b.setAttribute('aria-pressed','false'));
+  proximoPintarRamos();
+  proximoRecargarHorarios();
 }
 
 // ── Horarios guardados ──────────────────────────────────────────────────────
