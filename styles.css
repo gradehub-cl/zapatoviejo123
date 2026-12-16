@@ -8538,6 +8538,21 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .am-instruccion{margin:16px 0 8px;font-size:.9375rem;line-height:1.4;color:var(--fg);}
 .am-tipos{display:flex;gap:8px;margin:0 0 10px;}
 .am-tipo{width:auto;padding:0 16px;}
+/* Sección del ramo y horarios que pusieron otros (consenso, horario_consenso.sql).
+   Texto y borde, sin colores de semáforo: «confirmado» no es aprobado. */
+.am-seccion-zona{margin:0 0 12px;}
+.am-seccion-label{display:block;}
+.am-opcional{font-weight:400;color:var(--fg3);}
+.am-seccion-zona input[type=text].am-seccion{width:88px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
+.am-seccion-zona input[type=text].am-seccion:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
+.am-sug-titulo{margin-top:12px;}
+.am-sugerencias{display:flex;flex-wrap:wrap;gap:8px;}
+.am-sugerencia{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+.am-sugerencia[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);}
+.am-sugerencia:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.am-sug-cab{font-size:.875rem;font-weight:600;}
+.am-sug-horas{font-size:.8125rem;color:var(--fg);}
+.am-sug-resp{font-size:.75rem;color:var(--fg2);}
 .am-grilla-caja{overflow-x:auto;margin:0 -4px;}
 .px-grilla.am-grilla{border-spacing:3px;}
 .am-grilla thead th:first-child,.am-grilla tbody th{width:48px;}
