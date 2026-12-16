@@ -8397,6 +8397,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .ah-plan[aria-pressed="true"]::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
 :root .ah-plan:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 :root .ah-nuevo{color:var(--primary);}
+:root .ah-nuevo[aria-pressed="true"]{color:var(--primary);}
+.px-incrustado .px-centro-cab{align-items:flex-start;}
+.px-incrustado .ah-titulo{align-items:flex-start;margin:0;}
 /* En computador la pestaña es el armador de tres columnas, a todo el alto. */
 :root .arma-horario-cuerpo.ah-ancho{max-width:none;padding:0;height:calc(100dvh - var(--ah-barra,67px));}
 :root #screen-agenda.arma-horario .scroll:has(.ah-ancho){overflow:hidden;padding:0;}
