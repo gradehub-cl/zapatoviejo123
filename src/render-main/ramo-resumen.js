@@ -212,23 +212,25 @@ function encontrarRamoParaCalificar(tenant,clave){
  const candidatos=S.ramos.map(r=>({r,periodo:semester()})).concat((S.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>({r,periodo:h.label}))));
  return candidatos.find(x=>{const c=contextoCalificarRamo(x.r,x.periodo);return c&&c.tenant===tenant&&c.clave===clave;})||null;
 }
-async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null}={}){
+async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,encabezado=null,textoAgregar='Agregar ramo'}={}){
  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id,cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
  const caja=document.getElementById('modal-content');if(!caja)return;const version=++versionHojaResumenRamo,clave=claveCalificarRamo(r);
  const vigente=()=>version===versionHojaResumenRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.querySelector('[data-rr-body]')&&document.getElementById('modal').classList.contains('open');
  const propio=cuenta&&!esCuentaProfesor()?encontrarRamoParaCalificar(tenant,clave):null;
  caja.innerHTML=`<div class="modal-title rr-titulo">Cómo es este ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><div class="rr-contenido" data-rr-body><p role="status">${cuenta?'Cargando notas y opiniones…':'Inicia sesión para ver cómo les fue y las opiniones.'}</p></div>
- <div class="modal-btns"><button type="button" class="btn-cancel" data-rr-volver>${alVolver?'Volver':'Cerrar'}</button>${alAgregar?'<button type="button" class="btn-confirm" data-rr-agregar>Agregar ramo</button>':propio?'<button type="button" class="btn-confirm" data-rr-calificar>Dar mi opinión</button>':''}</div>`;
+ <div class="modal-btns"><button type="button" class="btn-cancel" data-rr-volver>${alVolver?'Volver':'Cerrar'}</button>${alAgregar?`<button type="button" class="btn-confirm" data-rr-agregar>${esc(textoAgregar)}</button>`:propio?'<button type="button" class="btn-confirm" data-rr-calificar>Dar mi opinión</button>':''}</div>`;
  caja.querySelector('[data-rr-volver]').onclick=()=>alVolver?alVolver():closeModal();
  const agregar=caja.querySelector('[data-rr-agregar]');if(agregar)agregar.onclick=alAgregar;
- const calificar=caja.querySelector('[data-rr-calificar]');if(calificar)calificar.onclick=()=>abrirCalificarRamo(propio.r,{periodo:propio.periodo,alVolver:()=>abrirResumenRamo(r,{tenant,alVolver,alAgregar})});
+ const calificar=caja.querySelector('[data-rr-calificar]');if(calificar)calificar.onclick=()=>abrirCalificarRamo(propio.r,{periodo:propio.periodo,alVolver:()=>abrirResumenRamo(r,{tenant,alVolver,alAgregar,encabezado,textoAgregar})});
  openModal();const titulo=caja.querySelector('.modal-title');titulo.setAttribute('tabindex','-1');enfocarEnHoja(titulo);if(!cuenta)return;
  // Las notas y las opiniones se cargan juntas, pero una que falle (o falte su
  // SQL) no tapa a la otra.
  const [notas,opiniones,coordinado]=await Promise.all([cargarDificultadRamo(tenant,clave).then(d=>({d}),()=>null),
   cargarResumenRamo(tenant,clave).then(d=>({d}),()=>null),coordinacionResumenRamo(r,tenant)]);
  if(!vigente())return;
- caja.querySelector('[data-rr-body]').innerHTML=(notas?notasRamoHTML(notas.d,{tenant}):'')
+ // Ramos y profes antepone el GradeHub Score y la tabla de profes.
+ caja.querySelector('[data-rr-body]').innerHTML=(typeof encabezado==='function'?encabezado(notas?.d,opiniones?.d,coordinado):'')
+  +(notas?notasRamoHTML(notas.d,{tenant}):'')
   +(opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
 }
 // «Cómo es este ramo» no se muestra en la ficha ni al agregar un ramo: cuando

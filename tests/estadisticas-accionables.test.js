@@ -53,7 +53,7 @@ console.log('\n=== Evolución del promedio por semestre ===');
   const vm=require('vm');
   const bloque=render.slice(render.indexOf('    // Un punto por semestre'),render.indexOf('    if(validos.length>0)',render.indexOf('    // Un punto por semestre')));
   const app=fs.readFileSync(path.join(raiz,'app.js'),'utf8');
-  const contexto={g:5.5,periodo:'anterior',hist:'',validos:[],S:{tenant:'uc'},
+  const contexto={g:5.5,periodo:'anterior',hist:'',validos:[],grafico:true,S:{tenant:'uc'},
     gpaHistorial:h=>h.gpa??null,semester:()=> '2026-2',
     fmtPromedio:n=>n.toFixed(1),nf:(n,d)=>n.toFixed(d),
     escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1}),notaDeAprobar:()=>'4,0',
