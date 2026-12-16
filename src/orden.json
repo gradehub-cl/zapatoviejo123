@@ -161,6 +161,7 @@
   "app-session.js": [
     "src/app-session/cliente-y-politicas.js",
     "src/app-session/pantalla-acceso.js",
+    "src/app-session/bienvenida.js",
     "src/app-session/errores.js",
     "src/app-session/enlaces-universales.js",
     "src/app-session/entrada-y-traducciones.js",
