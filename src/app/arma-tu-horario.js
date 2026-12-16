@@ -55,7 +55,7 @@ function pintarArmaHorario(){
   const activo=armaHorarioActivo();
   ajustarPestanaArmaHorario(activo);
   if(!activo)return false;
-  const caja=armaHorarioCaja();if(!caja)return true;
+  const caja=armaHorarioCaja();if(!caja||typeof caja.querySelectorAll!=='function')return true;
   const lista=proximoGuardados(),g=armaHorarioPlan();
   const periodo=g?.periodo||proximoPeriodo();
   const segmentos=lista.length?`<div class="ah-planes" role="group" aria-label="Planes guardados">${lista.map(x=>`<button type="button" class="ah-plan" data-ah-plan="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.nombre)}</button>`).join('')}
