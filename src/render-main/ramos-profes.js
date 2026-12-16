@@ -91,19 +91,20 @@ function rpAsegurar(ramos,tenant=S.tenant){
   });
 }
 const COLORES_RP=['#2563eb','#db2777','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#4f46e5'];
-function rpCifra(valor,texto){return `<span class="rp-cifra"><b>${esc(valor)}</b><small>${esc(texto)}</small></span>`;}
+function rpCifra(valor,texto,de=''){return `<span class="rp-cifra"><b>${esc(valor)}${de?`<small>${esc(de)}</small>`:''}</b><span>${esc(texto)}</span></span>`;}
 function tarjetaRamoProfesHTML(r,i){
   const d=rpDatos(r),n=d.notas,o=d.opiniones;
   const sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',r.propio&&r.semestre?`${r.semestre}.° semestre de tu malla`:''].filter(Boolean).join(' · ');
-  const cifras=[n?rpCifra(decimalRamo(n.promedio),'Promedio final'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
-    o?rpCifra(decimalRamo(o.facilidad),'Facilidad /5'):'',o?rpCifra(String(recomiendanRamo(o)),'Recomiendan /10'):''].filter(Boolean).join('');
-  const coord=d.coordinado===true?'<span class="rp-coord">Coordinado · mismas pruebas en todas las secciones</span>'
-    :d.coordinado===false?'<span class="rp-coord rp-no-coord">No coordinado · cambia según el profe <span aria-hidden="true">›</span></span>':'';
+  // Una línea: cifra arriba y etiqueta corta abajo (Lucas: menos peso).
+  const cifras=[n?rpCifra(decimalRamo(n.promedio),'Final'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
+    o?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',o?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('');
+  const coord=d.coordinado===true?'<span class="rp-etiqueta">Coordinado</span>'
+    :d.coordinado===false?'<span class="rp-etiqueta rp-no-coord">No coordinado</span>':'';
   return `<button type="button" class="rp-tarjeta" data-rp-ramo="${i}" style="--rp-color:${COLORES_RP[i%COLORES_RP.length]}">
-    <span class="rp-cabeza"><span class="rp-textos"><span class="rp-nombre">${esc(r.nombre)}</span>${sub?`<span class="rp-sub">${esc(sub)}</span>`:''}</span>
+    <span class="rp-cabeza"><span class="rp-textos"><span class="rp-nombre"><i class="rp-punto-color" aria-hidden="true"></i>${esc(r.nombre)}</span>${sub||coord?`<span class="rp-sub">${coord}${esc(sub)}</span>`:''}</span>
     <span class="rp-score">${scoreRamoHTML(d.score)}</span></span>
-    ${cifras?`<span class="rp-cifras">${cifras}</span>`:`<span class="rp-pocos">${d.cargando?'Cargando…':'Todavía no hay suficientes datos de este ramo.'}</span>`}
-    ${coord}</button>`;
+    ${cifras?`<span class="rp-cifras">${cifras}</span>${comentariosRepetidosHTML(o,{max:2,conMas:false})}`:`<span class="rp-pocos">${d.cargando?'Cargando…':'Todavía no hay suficientes datos de este ramo.'}</span>`}
+    </button>`;
 }
 
 function renderRamosProfes(){
@@ -111,7 +112,8 @@ function renderRamosProfes(){
   ajustarPestanaRamosProfes();
   const titulo=document.querySelector('#screen-stats .topbar .brand-word');if(titulo)titulo.textContent='Ramos y profes';
   const editar=document.getElementById('stats-editar');if(editar)editar.hidden=true;
-  const hero=document.getElementById('stats-hero-title');if(hero)hero.textContent='Antes de elegir';
+  // Sin titular genérico: el buscador es lo primero (Lucas, 16-12).
+  const hero=document.getElementById('stats-hero-title');if(hero?.parentElement)hero.parentElement.hidden=true;
   if(!body.querySelector('#rp-buscar')){
     body.innerHTML=`<div class="rp">
       <label class="rp-label" for="rp-buscar">Busca un ramo, una sigla o un profe</label>
@@ -175,10 +177,29 @@ function rpProfesHTML(notas,opiniones){
     aprueban:x.notas?.aprueban,diferencia:x.notas?.diferencia,promedio:x.notas?.promedio})})).filter(x=>x.score)
     .sort((a,b)=>b.score.valor-a.score.valor);
   if(!filas.length)return '';
-  return `<section class="rr-bloque rp-profes"><h3>Con cada profe</h3><p>No es coordinado: cada profe arma sus pruebas.</p>
+  return `<section class="rr-bloque rp-profes"><h3>Con cada profe</h3>
     <table class="rp-tabla"><thead><tr><th scope="col">Profe</th><th scope="col">Score</th><th scope="col">Final</th><th scope="col">Aprueban</th><th scope="col">Facilidad</th></tr></thead>
     <tbody>${filas.map(x=>`<tr><th scope="row">${esc(x.nombre)}</th><td><span class="rp-punto" style="--rp-score:${colorScore(x.score.valor)}">${decimalRamo(x.score.valor)}</span></td><td>${x.notas?decimalRamo(x.notas.promedio):'—'}</td><td>${x.notas?x.notas.aprueban+'%':'—'}</td><td>${x.op?decimalRamo(x.op.facilidad):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
+// Lo que más se repite en las opiniones (Lucas 16-12): las etiquetas que marca
+// la gente y las escritas que repiten tres cuentas o más (el corte ya viene del
+// servidor, sobre el piso de 5 opiniones). Tres a la vista y un chip «+N más»
+// que muestra el resto; en la tarjeta de la lista, solo las dos primeras.
+function comentariosRepetidosHTML(o,{max=3,conMas=true}={}){
+  const todas=typeof etiquetasRamoLista==='function'&&o?etiquetasRamoLista(o):[];
+  if(!todas.length)return '';
+  // En la tarjeta (un botón) van como span: una lista no cabe dentro de un botón.
+  if(!conMas)return `<span class="rp-comentarios rp-comentarios-tarjeta">${todas.slice(0,max).map(e=>`<span>${esc(e.texto)}</span>`).join('')}</span>`;
+  const resto=todas.length-max;
+  return `<ul class="rp-comentarios" aria-label="Lo que más se repite en las opiniones">${todas.map((e,i)=>`<li${i>=max?' hidden':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
+}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('[data-rp-mas]');if(!b)return;
+  const ul=b.closest('.rp-comentarios'),nuevos=[...(ul?.querySelectorAll('li[hidden]')||[])];
+  nuevos.forEach(li=>li.hidden=false);b.closest('li')?.remove();
+  // El foco no se pierde al desaparecer el botón: pasa al primer chip nuevo.
+  if(nuevos[0]){nuevos[0].tabIndex=-1;nuevos[0].focus();}
+});
 function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
   const n=typeof dificultadDisponible==='function'&&dificultadDisponible(notas)?notas:null;
   const o=resumenRamoDisponible(opiniones)?opiniones:null;
@@ -186,13 +207,16 @@ function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
   const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} opiniones`:''].filter(Boolean).join(' y ');
   return `<section class="rp-hero">${scoreRamoHTML(s,{grande:true})}<div><h3>GradeHub Score</h3>
     <p>${s?`${palabraScore(s.valor)}. Con ${esc(fuentes)}.`:'Todavía no hay suficientes datos para darle nota a este ramo.'}</p>
-    ${coordinado===true?'<p class="rp-coord">Coordinado · mismas pruebas en todas las secciones</p>':coordinado===false?'<p class="rp-coord rp-no-coord">No coordinado · cambia según el profe</p>':''}</div></section>
+    ${coordinado===true?'<p><span class="rp-etiqueta">Coordinado</span></p>':coordinado===false?'<p><span class="rp-etiqueta rp-no-coord">No coordinado</span></p>':''}</div></section>
+    ${comentariosRepetidosHTML(o)}
     ${coordinado===true?'':rpProfesHTML(n,o)}`;
 }
 function abrirRamoProfes(r){
   if(typeof track==='function')track('ramos_profes_ramo',{});
   const armador=typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()&&r.sigla;
-  abrirResumenRamo(r,{tenant:S.tenant,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',
+  // Coordinado o no sale de la misma fuente que la tarjeta de la lista.
+  const k=S.tenant+'|'+claveCalificarRamo(r),coord=rpCoordinado.get(k);
+  abrirResumenRamo(r,{tenant:S.tenant,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:undefined,
     alAgregar:armador?()=>{closeModal();abrirProximoSemestre();if(typeof proximoAgregar==='function')proximoAgregar(r.sigla,r.nombre);}:null});
 }
 
