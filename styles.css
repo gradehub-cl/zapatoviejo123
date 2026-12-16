@@ -10131,3 +10131,31 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .rp-punto{display:inline-flex;align-items:center;gap:5px;font-weight:700;}
 .app-nativa .rp-punto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rp-score);}
 @media(prefers-reduced-motion:reduce){.app-nativa .rp-tarjeta:active{transform:none;}}
+
+/* ─── Arma tu horario en la pestaña Agenda (solo app, src/app/arma-tu-horario.js) ───
+   Sin ramos cargados, la Agenda pasa a mostrar los planes del armador.
+   Segmentos Plan A–D (HIG: Segmented controls), una acción principal. */
+.app-nativa #screen-agenda.arma-horario .scroll>:not(#arma-horario){display:none;}
+.app-nativa #screen-agenda:not(.arma-horario) #arma-horario{display:none;}
+.app-nativa .arma-horario-cuerpo{padding:8px 20px 112px;}
+.app-nativa .ah-planes{display:flex;gap:4px;padding:3px;margin:0 0 16px;background:var(--muted);border-radius:11px;overflow-x:auto;}
+.app-nativa .ah-plan{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--fg);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
+.app-nativa .ah-plan[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.app-nativa .ah-nuevo{color:var(--primary);}
+.app-nativa .ah-titulo{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
+.app-nativa .ah-titulo .px-resumen{font-size:.8125rem;font-weight:500;color:var(--fg2);}
+.app-nativa .ah-grilla{overflow-x:auto;margin:0 -4px 16px;}
+.app-nativa .ah-principal{display:block;width:100%;min-height:44px;padding:11px 18px;margin:0 0 20px;background:var(--primary);color:var(--primary-fg);border:0;border-radius:11px;font:inherit;font-size:.9375rem;font-weight:700;cursor:pointer;}
+.app-nativa .ah-sub{margin:0 0 4px;font-size:1rem;color:var(--fg);}
+.app-nativa .ah-progreso{margin:0 0 10px;font-size:.8125rem;color:var(--fg2);}
+.app-nativa .ah-ramos{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--card);}
+.app-nativa .ah-ramo{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 12px;min-height:52px;}
+.app-nativa .ah-ramo+.ah-ramo{border-top:1px solid var(--border);}
+.app-nativa .ah-ramo label{display:grid;grid-template-columns:10px 1fr;align-items:center;gap:2px 8px;min-width:0;cursor:pointer;}
+.app-nativa .ah-ramo-nombre{font-size:.9375rem;font-weight:600;color:var(--fg);}
+.app-nativa .ah-ramo-meta{grid-column:2;font-size:.75rem;color:var(--fg2);}
+.app-nativa .ah-ramo.hecho .ah-ramo-nombre{color:var(--fg2);}
+.app-nativa .ah-copiar{width:100%;min-height:44px;}
+.app-nativa .ah-vacio h2{margin:8px 0 6px;font-size:1.25rem;color:var(--fg);}
+.app-nativa .ah-vacio p{margin:0 0 16px;font-size:.875rem;color:var(--fg2);line-height:1.45;}
+.app-nativa .ah-nota{margin:18px 0 0;font-size:.75rem;color:var(--fg3);}

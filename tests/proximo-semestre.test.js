@@ -240,18 +240,18 @@ console.log('\nHorarios guardados (Lucas, 2026-12-15)');
   chk('la opción ofrece guardar',/Guardar horario/.test(elementos['px-horarios'].innerHTML));
   run('proximoGuardarHorario(0)');
   const g=plano(run('S.horariosGuardados'));
-  chk('guarda una foto con sección, NRC y bloques',g.length===1&&g[0].nombre==='Horario 1'&&g[0].periodo===periodo
+  chk('guarda una foto con sección, NRC y bloques',g.length===1&&g[0].nombre==='Plan A'&&g[0].periodo===periodo
     &&g[0].ramos.map(r=>r.sigla+':'+r.nrc).join()==='TST5001:7001,TST5002:7003'&&g[0].bloques.length===4&&guardados===1);
-  chk('ya guardada: lo dice en vez de ofrecerlo otra vez',/Guardado como «Horario 1»/.test(elementos['px-horarios'].innerHTML));
+  chk('ya guardada: lo dice en vez de ofrecerlo otra vez',/Guardado como «Plan A»/.test(elementos['px-horarios'].innerHTML));
   run('proximoGuardarHorario(0)');
-  chk('no se guarda dos veces la misma opción',run('S.horariosGuardados.length')===1&&toasts.includes('Ya está guardado como «Horario 1»'));
+  chk('no se guarda dos veces la misma opción',run('S.horariosGuardados.length')===1&&toasts.includes('Ya está guardado como «Plan A»'));
   chk('lo que se guarda pasa el saneo tal cual',JSON.stringify(plano(run('copiarHorariosGuardados(S.horariosGuardados)')))===JSON.stringify(g));
   // Abrirlo trae de vuelta sus ramos y su día libre.
   run("proximoQuitar('TST5002');_proximo.diasLibres=new Set(['V'])");
   run(`proximoAbrirGuardado('${g[0].id}')`);
   await pausa();await pausa();
   chk('abrir uno devuelve sus ramos y día libre',run("_proximo.ramos.map(r=>r.sigla).join()")==='TST5001,TST5002'&&run('_proximo.diasLibres.size')===0);
-  chk('se ve la foto guardada con su nombre',/Horario 1/.test(elementos['px-horarios'].innerHTML)&&/NRC 7003/.test(elementos['px-horarios'].innerHTML));
+  chk('se ve la foto guardada con su nombre',/Plan A/.test(elementos['px-horarios'].innerHTML)&&/NRC 7003/.test(elementos['px-horarios'].innerHTML));
   ctx.navigator.clipboard={writeText:async t=>{ctx.__copiado=t;}};
   await run("proximoCopiarNRC('guardado')");
   chk('copiar NRC del guardado',ctx.__copiado==='TST5001 NRC 7001\nTST5002 NRC 7003');
@@ -274,7 +274,9 @@ console.log('\nHorarios guardados (Lucas, 2026-12-15)');
   confirmar();
   chk('al confirmar se borra y deja de verse',run('S.horariosGuardados.length')===0&&run('_proximo.guardado')===null);
   // Otra cuenta no ve los de esta: viven en S, que es de cada cuenta.
-  chk('el tope es de 12',run('PROXIMO_MAX_GUARDADOS')===12);
+  // Plan A a D (Lucas, 2026-12-15): antes el tope era 12.
+  chk('el tope es de 4 planes',run('PROXIMO_MAX_GUARDADOS')===4);
+  chk('los nombres van de Plan A a Plan D',run("(()=>{const a=S.horariosGuardados;S.horariosGuardados=[{nombre:'Plan A'},{nombre:'Plan C'}];const n=proximoNombreLibre();S.horariosGuardados=a;return n;})()")==='Plan B');
   ctx.currentUser=null;
 }
 
@@ -294,7 +296,7 @@ console.log('\nSaneo de horarios guardados');
   chk('días libres válidos',JSON.stringify(r[0].diasLibres)==='["V"]');
   chk('no es lista: queda vacía',plano(run('copiarHorariosGuardados({})')).length===0);
   ctx.__muchos=Array.from({length:20},(_, i)=>({...bueno,id:'h'+i}));
-  chk('hasta 12',run('copiarHorariosGuardados(__muchos).length')===12);
+  chk('al sanear conserva hasta 12 (quien guardó más antes de Plan A-D no pierde ninguno)',run('copiarHorariosGuardados(__muchos).length')===12);
   chk('una cuenta sin horarios no recibe el campo al normalizar',!('horariosGuardados' in run("normalize({ramos:[],historial:[]})")));
   chk('una con horarios los conserva saneados',run("normalize({ramos:[],historial:[],horariosGuardados:__h}).horariosGuardados.length")===1);
   // Dos dispositivos guardan cada uno el suyo: la fusión del sync conserva ambos.
