@@ -24,12 +24,15 @@ function horasRamoTexto(b){
  return mejor?RAMO_CARGAS[mejor.opcion-1]:'—';
 }
 // Las escritas («Otro») solo llegan si las repiten tres cuentas o más.
-function etiquetasRamoHTML(b){
+function etiquetasRamoLista(b){
  const lista=(Array.isArray(b?.etiquetas)?b.etiquetas:[]).filter(e=>Number.isSafeInteger(e.n)&&e.n>=3&&RAMO_ETIQUETAS.some(x=>x.id===e.id))
   .map(e=>({texto:RAMO_ETIQUETAS.find(x=>x.id===e.id).texto,n:e.n}));
  const escritas=(Array.isArray(b?.escritas)?b.escritas:[]).filter(e=>typeof e?.texto==='string'&&e.texto.trim()&&Number.isSafeInteger(e.n)&&e.n>=3)
   .map(e=>({texto:e.texto.trim(),n:e.n}));
- const todas=[...lista,...escritas].sort((a,b)=>b.n-a.n).slice(0,8);
+ return [...lista,...escritas].sort((a,b)=>b.n-a.n);
+}
+function etiquetasRamoHTML(b){
+ const todas=etiquetasRamoLista(b).slice(0,8);
  return todas.length?`<ul class="rr-etiquetas">${todas.map(e=>`<li>${esc(e.texto)}</li>`).join('')}</ul>`:'';
 }
 // Cada cifra en su escala (docs/guia/reglas-y-entrega.md, «Estadísticas pone
@@ -97,7 +100,7 @@ function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
  if(coordinado===true){
   const conEstrellas=docentes.filter(p=>ENSENA_RAMO.dato(p));
   return `${pie}
- <section class="rr-bloque"><h3>Cómo es el ramo</h3>${compacto?'':'<p>Coordinado: las mismas pruebas en todas las secciones.</p>'}${anillosRamoHTML(d)}${horasRamoHTML(d)}${etiquetasRamoHTML(d)}</section>
+ <section class="rr-bloque"><h3>Cómo es el ramo</h3>${compacto?'':'<p>Coordinado: las mismas pruebas en todas las secciones.</p>'}${anillosRamoHTML(d)}${horasRamoHTML(d)}${compacto?'':etiquetasRamoHTML(d)}</section>
  ${conEstrellas.length?`<section class="rr-bloque"><h3>Cómo enseña cada profesor</h3><ul class="rr-filas">${conEstrellas.map(p=>filaRamoHTML(p.nombre,ENSENA_RAMO.dato(p))).join('')}</ul></section>`:''}`;
  }
  const conDatos=docentes.filter(p=>bloqueRamoValido(p.opiniones)),pocos=docentes.filter(p=>!bloqueRamoValido(p.opiniones));

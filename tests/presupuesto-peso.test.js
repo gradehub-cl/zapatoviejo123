@@ -58,8 +58,9 @@ const TOPES={
 // estudiante al archivar; no hay pestaña ni rol al que diferirla.
 // +5 KB (16-12-2026): «Ramos y profes» (render-main.js y styles.css, arriba).
 // +2 KB (16-12-2026): «Arma tu horario» (app.js y styles.css, arriba).
-// +1 KB (16-12-2026): correcciones de entre semestres (revisión de Lucas).
-const TOPE_TOTAL=1184*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +2 KB (16-12-2026): correcciones de entre semestres (revisión de Lucas) y
+// chips con lo que más se repite en las opiniones de «Ramos y profes».
+const TOPE_TOTAL=1185*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
