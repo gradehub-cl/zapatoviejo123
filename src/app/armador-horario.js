@@ -72,8 +72,9 @@ function armadorOrdenDia(d){
 // Lleva una fila de la RPC a bloques {dia,modulo,tipo,fijo} y marca si la
 // fuente traía bloques incompletos (sin día o sin módulo).
 function armadorBloquesSeccion(fila,{ayudantiaFlexible=true}={}){
-  // Las secciones vienen de BuscaCursos: sus módulos son siempre los de la UC.
-  const modulos=armadorModulosValidos('uc'),dias=armadorDiasValidos();
+  // Las secciones de BuscaCursos usan los módulos de la UC; las de otra U
+  // (oferta-secciones.js) traen su `tenant` y usan los de esa U.
+  const modulos=armadorModulosValidos(fila&&fila.tenant||'uc'),dias=armadorDiasValidos();
   const bloques=[];let incompleto=false;
   for(const b of Array.isArray(fila&&fila.horario)?fila.horario:[]){
     const modulo=Number(b&&b.modulo);
