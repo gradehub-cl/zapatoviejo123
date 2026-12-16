@@ -9729,6 +9729,17 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .ah-grilla td.px-tope{vertical-align:top;}
 
 
+/* Keyframes de la bienvenida de la app: van fuera del bloque .app-nativa porque
+   sus from/to no son selectores (ver tests/app-nativa-ios.test.js). */
+@keyframes bv-sube{from{opacity:0;transform:translateY(18px);}}
+@keyframes bv-entra{from{opacity:0;transform:translateX(24px);}}
+@keyframes bv-pop{from{opacity:0;transform:scale(.6);}}
+@keyframes bv-llena{from{transform:scaleX(0);}}
+@keyframes bv-arco{from{stroke-dashoffset:196;}}
+@keyframes bv-se-va{to{opacity:0;transform:translateY(-10px);}}
+@keyframes bv-llega{from{opacity:0;transform:translateY(10px);}}
+@keyframes bv-cursor{50%{opacity:0;}}
+@keyframes bv-prende{to{background:var(--green-bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--green-border);}}
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
@@ -10371,3 +10382,84 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .cal-academico-hasta{color:var(--fg2);}
 .app-nativa .cal-academico-fuente{display:flex;align-items:center;min-height:44px;color:var(--fg2);font-size:0.75rem;text-decoration:underline;text-underline-offset:2px;}
 
+
+/* ─── Bienvenida de la app (src/app-session/bienvenida.js) ───
+   Una vez, en la app nativa, encima del login. Colores del tema: claro y oscuro. */
+.app-nativa #bienvenida{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;box-sizing:border-box;max-width:430px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 24px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-variant-numeric:tabular-nums;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+.app-nativa #bienvenida::before{content:"";position:absolute;left:-80px;right:-80px;top:12%;height:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--primary),transparent 84%),transparent);pointer-events:none;}
+.app-nativa #bienvenida>*{position:relative;}
+.app-nativa #bienvenida button{font:inherit;margin:0;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--motion-press) var(--ease-standard);}
+.app-nativa #bienvenida button:active{transform:scale(.97);}
+.app-nativa #bienvenida svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.app-nativa #bienvenida .bv-arriba{display:flex;align-items:center;gap:8px;min-height:44px;}
+.app-nativa #bienvenida .bv-atras{width:44px;height:44px;flex:none;border-radius:22px;background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0;}
+.app-nativa #bienvenida .bv-atras svg{width:22px;height:22px;}
+.app-nativa #bienvenida[data-paso="0"] .bv-atras{visibility:hidden;}
+.app-nativa #bienvenida .bv-avance{flex:1;display:flex;gap:6px;}
+.app-nativa #bienvenida .bv-avance span{flex:1;height:4px;border-radius:2px;background:var(--border);overflow:hidden;}
+.app-nativa #bienvenida .bv-avance i{display:block;height:100%;width:0;background:var(--primary);transform-origin:left;}
+.app-nativa #bienvenida .bv-avance .hecho i,.app-nativa #bienvenida .bv-avance .actual i{width:100%;}
+.app-nativa #bienvenida .bv-avance .actual i{animation:bv-llena .5s var(--ease-out) both;}
+.app-nativa #bienvenida .bv-saltar{flex:none;min-width:64px;height:44px;padding:0 4px;background:transparent;color:var(--fg2);font-size:1rem;font-weight:500;}
+.app-nativa #bienvenida[data-paso="3"] .bv-saltar{visibility:hidden;}
+.app-nativa #bienvenida .bv-escena{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;}
+.app-nativa #bienvenida .bv-col{display:flex;flex-direction:column;gap:12px;}
+.app-nativa #bienvenida .bv-centro{align-items:center;gap:22px;}
+.app-nativa #bienvenida .bv-logo{width:84px;height:84px;}
+.app-nativa #bienvenida .bv-tarjeta{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px;box-shadow:var(--shadow-lg);}
+.app-nativa #bienvenida .bv-ramo{font-size:1.0625rem;font-weight:600;}
+.app-nativa #bienvenida .bv-sub,.app-nativa #bienvenida small{font-size:.8125rem;color:var(--fg3);}
+.app-nativa #bienvenida .bv-prom{display:flex;align-items:center;gap:12px;margin:14px 0;}
+.app-nativa #bienvenida .bv-prom b{font-size:2.75rem;font-weight:700;letter-spacing:-1px;line-height:1;}
+.app-nativa #bienvenida .bv-pill{font-size:.875rem;line-height:1.3;color:var(--primary);background:var(--primary-light);border-radius:12px;padding:8px 12px;transform-origin:left center;}
+.app-nativa #bienvenida .bv-barra{height:6px;border-radius:3px;background:var(--border);overflow:hidden;}
+.app-nativa #bienvenida .bv-barra i{display:block;width:40%;height:100%;background:var(--primary);transform-origin:left;animation:bv-llena 1s var(--ease-out) .6s both;}
+.app-nativa #bienvenida .bv-busca{height:48px;border-radius:14px;background:var(--muted);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:1.0625rem;}
+.app-nativa #bienvenida .bv-busca svg{width:18px;height:18px;color:var(--fg3);}
+.app-nativa #bienvenida .bv-busca i{width:2px;height:20px;margin-left:-8px;background:var(--primary);animation:bv-cursor 1s steps(1) 4;}
+.app-nativa #bienvenida .bv-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.app-nativa #bienvenida .bv-sello{flex:none;font-size:.75rem;font-weight:600;color:var(--primary);border:1px solid var(--green-border);border-radius:999px;padding:4px 9px;}
+.app-nativa #bienvenida .bv-fila{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--border);font-size:1rem;}
+.app-nativa #bienvenida .bv-col .bv-cab{margin-bottom:10px;}
+.app-nativa #bienvenida .bv-fila b{color:var(--fg2);}
+.app-nativa #bienvenida .bv-anillo{position:relative;width:200px;height:200px;}
+.app-nativa #bienvenida .bv-anillo svg{width:200px;height:200px;transform:rotate(-90deg);stroke-width:8;stroke:var(--border);}
+.app-nativa #bienvenida .bv-arco{stroke:var(--primary);stroke-dasharray:326.7;stroke-dashoffset:163;animation:bv-arco 1.1s var(--ease-out) 1.3s both;}
+.app-nativa #bienvenida .bv-anillo>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.app-nativa #bienvenida .bv-cambia{position:relative;width:100px;height:52px;text-align:center;font-size:3rem;font-weight:700;letter-spacing:-1px;line-height:52px;}
+.app-nativa #bienvenida .bv-cambia span{position:absolute;inset:0;}
+.app-nativa #bienvenida .bv-viejo{animation:bv-se-va .3s var(--ease-standard) 1.3s forwards;}
+.app-nativa #bienvenida .bv-nuevo{animation:bv-llega .4s var(--ease-out) 1.6s both;}
+.app-nativa #bienvenida .bv-nota{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:18px;font-size:1rem;}
+.app-nativa #bienvenida .bv-nota em{font-style:normal;color:var(--fg3);}
+.app-nativa #bienvenida .bv-nota b{color:var(--green);background:var(--green-bg);border-radius:10px;padding:6px 10px;}
+.app-nativa #bienvenida .bv-semaforo{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+.app-nativa #bienvenida .bv-semaforo span{display:flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--fg2);background:var(--muted);border-radius:999px;padding:6px 11px;}
+.app-nativa #bienvenida .bv-semaforo span::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--red);}
+.app-nativa #bienvenida .bv-semaforo .bv-ok::before{background:var(--green);}
+.app-nativa #bienvenida .bv-semaforo .bv-borde::before{background:var(--yellow);}
+.app-nativa #bienvenida .bv-semaforo .bv-ok{animation:bv-prende .4s ease-out 1.9s forwards;}
+.app-nativa #bienvenida .bv-grilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.app-nativa #bienvenida .bv-pieza{min-height:132px;padding:16px;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;}
+.app-nativa #bienvenida .bv-pieza b{display:block;font-size:1rem;}
+.app-nativa #bienvenida .bv-pieza small{display:block;line-height:1.3;margin-top:3px;}
+.app-nativa #bienvenida .bv-icono{flex:none;width:40px;height:40px;border-radius:12px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;}
+.app-nativa #bienvenida .bv-icono svg{width:22px;height:22px;stroke-width:2;}
+.app-nativa #bienvenida .bv-chip{font-size:.75rem;font-weight:600;background:var(--muted);border-radius:999px;padding:5px 9px;white-space:nowrap;transform-origin:right top;}
+.app-nativa #bienvenida .bv-textos{min-height:182px;padding-top:24px;}
+.app-nativa #bienvenida .bv-textos h1{margin:0 0 10px;font-size:1.875rem;line-height:1.12;font-weight:700;letter-spacing:-.5px;outline:none;}
+.app-nativa #bienvenida .bv-textos p{margin:0;font-size:1.0625rem;line-height:1.4;color:var(--fg2);}
+.app-nativa #bienvenida .bv-abajo{display:flex;flex-direction:column;gap:4px;padding-top:20px;}
+.app-nativa #bienvenida .bv-principal{height:54px;border-radius:16px;background:var(--primary);color:var(--primary-fg);font-size:1.0625rem;font-weight:600;}
+.app-nativa #bienvenida[data-paso="3"] .bv-principal{animation:auth-respira 2.6s ease-in-out .8s 2;}
+.app-nativa #bienvenida .bv-cuenta{height:44px;background:transparent;color:var(--fg2);font-size:1rem;visibility:hidden;}
+.app-nativa #bienvenida[data-paso="3"] .bv-cuenta{visibility:visible;}
+.app-nativa #bienvenida .bv-sube{animation:bv-sube .6s var(--ease-out) var(--d,0s) both;}
+.app-nativa #bienvenida .bv-entra{animation:bv-entra .5s var(--ease-out) var(--d,0s) both;}
+.app-nativa #bienvenida .bv-pop{animation:bv-pop .45s var(--ease-out) var(--d,0s) both;}
+@media(prefers-reduced-motion:reduce){
+   .app-nativa #bienvenida .bv-sube,.app-nativa #bienvenida .bv-entra,.app-nativa #bienvenida .bv-pop,.app-nativa #bienvenida .bv-barra i,.app-nativa #bienvenida .bv-avance .actual i,.app-nativa #bienvenida .bv-busca i,.app-nativa #bienvenida .bv-arco,.app-nativa #bienvenida .bv-viejo,.app-nativa #bienvenida .bv-nuevo,.app-nativa #bienvenida .bv-semaforo .bv-ok,.app-nativa #bienvenida[data-paso="3"] .bv-principal,.app-nativa #bienvenida button{animation:none;transition:none;}
+   .app-nativa #bienvenida .bv-viejo{display:none;}
+   .app-nativa #bienvenida .bv-semaforo .bv-ok{background:var(--green-bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--green-border);}
+}
+@media(max-height:700px){.app-nativa #bienvenida .bv-logo{display:none;} .app-nativa #bienvenida .bv-textos{min-height:0;} .app-nativa #bienvenida .bv-fila{min-height:36px;}.app-nativa #bienvenida .bv-busca{height:40px;}.app-nativa #bienvenida .bv-col{gap:8px;} .app-nativa #bienvenida .bv-anillo,.app-nativa #bienvenida .bv-anillo svg{width:160px;height:160px;}}
