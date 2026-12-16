@@ -215,7 +215,7 @@ function abrirEnlaceWidget(url){
     if(m[1]==='amigo'&&m[2])Promise.resolve(amigosListaCache||refrescarAmigos()).then(()=>abrirAmigo(m[2]));
     return true;
   }
-  if(m[1]==='estadisticas'){showTab('stats');return true;}
+  if(m[1]==='estadisticas'){showTab(typeof ramosProfesActivo==='function'&&ramosProfesActivo()?'home':'stats');return true;}
   if((m[1]==='ramo'||m[1]==='simular')&&S.ramos.some(r=>r.id===m[2])){
     openRamo(m[2]);
     // "¿Cómo crees que te fue?" abre el simulador del ramo.

@@ -51,6 +51,7 @@ function renderHome(){
   renderWrappedHome();
   renderSemestreNuevoInicio();
   if(typeof pintarSemestresInicio==='function')pintarSemestresInicio();
+  if(typeof ajustarPestanaRamosProfes==='function')ajustarPestanaRamosProfes();
   if(typeof ajustarPestanaArmaHorario==='function')ajustarPestanaArmaHorario();
   const g=gpa(S.ramos);
   const gpael=document.getElementById('home-gpa');
