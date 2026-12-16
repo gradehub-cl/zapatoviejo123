@@ -279,7 +279,10 @@ async function pintarResumenRamoFicha(r,opinion=consultarCalificacionRamoFicha(r
 // la app (regla del 2026-11-13). Las opiniones salen de ramo_resumen_publico,
 // con su piso de dos opiniones; la búsqueda por profe, de profesor_buscar_ramos
 // (supabase/profesor_buscar.sql), solo con docentes de consenso público.
-const OPINIONES_UNIVERSIDADES=new Set(['uc','fen','uai','uandes','udd','udp','unab']);
+// Todas las universidades (Lucas, 16-12), igual que opiniones_tenant_valido en
+// supabase/opiniones_todas_universidades.sql. «otra» no: junta cuentas de
+// universidades distintas y sus ramos se mezclarían.
+const OPINIONES_UNIVERSIDADES={has:t=>typeof t==='string'&&t!=='otra'&&typeof TENANTS==='object'&&!!TENANTS&&Object.prototype.hasOwnProperty.call(TENANTS,t)};
 let versionBuscarOpiniones=0,temporizadorBuscarOpiniones=null,consultaBuscarOpiniones='';
 function opinionesRamosDisponibles(){
  return typeof currentUser!=='undefined'&&!!currentUser
