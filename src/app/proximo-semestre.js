@@ -675,7 +675,10 @@ function proximoPintarEscritorio(caja){
 // grilla y el día libre con que se armó. Se ve igual aunque BuscaCursos cambie
 // la oferta después, y se sincroniza con la cuenta (S.horariosGuardados, ver
 // copiarHorariosGuardados en persistencia-y-normalizacion.js).
-const PROXIMO_MAX_GUARDADOS=12;
+// Plan A a D (Lucas, 2026-12-15). Quien ya tenía más no pierde ninguno:
+// solo no puede guardar otro hasta borrar.
+const PROXIMO_MAX_GUARDADOS=4;
+const PROXIMO_LETRAS_PLAN=['A','B','C','D'];
 function proximoGuardados(){return Array.isArray(S.horariosGuardados)?S.horariosGuardados:[];}
 function proximoFirma(c){return (c.ramos||[]).map(r=>r.sigla+':'+(r.secciones?.[0]?.nrc??r.nrc)).sort().join('|');}
 function proximoGuardadoDe(c,periodo){
@@ -694,16 +697,18 @@ function proximoComboDeGuardado(g){
 }
 function proximoNombreLibre(){
   const usados=new Set(proximoGuardados().map(g=>g.nombre));
+  const letra=PROXIMO_LETRAS_PLAN.find(l=>!usados.has('Plan '+l));
+  if(letra)return 'Plan '+letra;
   let n=proximoGuardados().length+1;
-  while(usados.has('Horario '+n))n++;
-  return 'Horario '+n;
+  while(usados.has('Plan '+n))n++;
+  return 'Plan '+n;
 }
 function proximoGuardarHorario(i){
   const {periodo,resultado}=proximoResultadoActual(),c=resultado.combinaciones[i];
   if(!c)return;
   const ya=proximoGuardadoDe(c,periodo);
   if(ya){showToast(`Ya está guardado como «${ya.nombre}»`);return;}
-  if(proximoGuardados().length>=PROXIMO_MAX_GUARDADOS){showToast(`Puedes guardar hasta ${PROXIMO_MAX_GUARDADOS} horarios. Borra uno para guardar otro.`);return;}
+  if(proximoGuardados().length>=PROXIMO_MAX_GUARDADOS){showToast(`Puedes guardar hasta ${PROXIMO_MAX_GUARDADOS} planes, del A al D. Borra uno para guardar otro.`);return;}
   const nombres=new Map(_proximo.ramos.map(r=>[r.sigla,r.nombre]));
   const nuevo={
     id:uid(),nombre:proximoNombreLibre(),periodo,creado:new Date().toISOString(),
@@ -771,6 +776,8 @@ function proximoBorrarGuardado(id){
   },{label:'Borrar',focusCancel:true});
 }
 function proximoPintarGuardados(){
+  // La pestaña «Arma tu horario» muestra los mismos planes: se repinta con ellos.
+  if(typeof pintarArmaHorario==='function'&&document.getElementById('screen-agenda')?.classList?.contains('arma-horario'))pintarArmaHorario();
   const zona=document.getElementById('px-guardados-zona');
   if(!zona)return;
   const lista=proximoGuardados();
