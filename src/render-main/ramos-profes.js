@@ -50,11 +50,12 @@ function scoreRamoHTML(s,{grande=false}={}){
 }
 
 function ramosProfesActivo(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro());
+  // App y web (Lucas 16-12: «prende todo»).
+  return !esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro());
 }
-// La pestaña cambia de nombre e ícono solo en la app (HIG: Tab bars, una
+// La pestaña cambia de nombre e ícono (HIG: Tab bars, una
 // pestaña = una sección; Lucas decidió que esta sección pase a ser otra).
-const ICONO_RAMOS_PROFES=`<span class="nav-icon"><svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>`;
+const ICONO_RAMOS_PROFES=`<span class="nav-icon"><svg class="ic ic-line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>Ramos y profes`;
 function ajustarPestanaRamosProfes(){
   const nav=document.getElementById('nav-stats');if(!nav||typeof nav.setAttribute!=='function')return;
   const activo=ramosProfesActivo();
@@ -122,8 +123,8 @@ function renderRamosProfes(){
       <p id="rp-estado" class="rp-sr" role="status" aria-live="polite"></p>
       <p class="rp-nota">GradeHub Score de 1 a 10: facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan respecto de su promedio. Las opiniones aparecen desde 5 personas y las notas desde 10. Nadie ve respuestas ni notas individuales.</p>
     </div>`;
-    const entrada=body.querySelector('#rp-buscar');entrada.value=rpConsulta;
-    entrada.addEventListener('input',()=>{rpConsulta=entrada.value;pintarListaRamosProfes();});
+    const entrada=body.querySelector('#rp-buscar');if(entrada){entrada.value=rpConsulta;
+    entrada.addEventListener('input',()=>{rpConsulta=entrada.value;pintarListaRamosProfes();});}
   }
   pintarListaRamosProfes();
 }
