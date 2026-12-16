@@ -6,6 +6,7 @@
     "src/app/horario-clases.js",
     "src/app/amigos-horario.js",
     "src/app/armador-horario.js",
+    "src/app/oferta-secciones.js",
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
     "src/app/armador-manual.js",
