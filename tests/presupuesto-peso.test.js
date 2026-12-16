@@ -20,7 +20,9 @@ const TOPES={
   'engine.js':38*KB,
   // +2 KB (16-12-2026): Inicio entre semestres (src/app/entre-semestres.js),
   // lo primero que ve el estudiante al archivar; ver el total más abajo.
-  'app.js':460*KB,
+  // +2 KB (16-12-2026): «Arma tu horario» en la pestaña Agenda entre semestres
+  // (arma-tu-horario.js). Usa el armador, que ya vive en app.js.
+  'app.js':462*KB,
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
   // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
@@ -33,7 +35,8 @@ const TOPES={
   'render-agenda.js':25*KB,
   // +1 KB (15-12-2026): rediseño de la hoja «Archivar» (resumen con promedio,
   // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.
-  'styles.css':164*KB,
+  // +1 KB (16-12-2026): estilos de «Arma tu horario».
+  'styles.css':165*KB,
 };
 // +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
 // archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
@@ -48,7 +51,8 @@ const TOPES={
 // +3 KB (16-12-2026): Inicio entre semestres (pasos hacia el semestre nuevo y
 // el gráfico de promedio por semestre al final de Inicio, Lucas). Es la pantalla que ve todo
 // estudiante al archivar; no hay pestaña ni rol al que diferirla.
-const TOPE_TOTAL=1176*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +2 KB (16-12-2026): «Arma tu horario» (app.js y styles.css, arriba).
+const TOPE_TOTAL=1178*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
