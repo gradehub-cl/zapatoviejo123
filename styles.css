@@ -10067,7 +10067,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    primer ramo». Una sola acción principal (HIG: Buttons). Malla y TAV en
    contorno turquesa, una línea cada uno; con texto grande se apilan. */
 .app-nativa .gpa-card.entre-semestres>.gpa-label,.app-nativa .gpa-card.entre-semestres>.gpa-reading,.app-nativa #gpa-empty-hint.entre-semestres>#gpa-empty-texto{display:none;}
-.app-nativa #gpa-empty-hint.entre-semestres .gpa-start-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));margin-top:12px;}
+.app-nativa #gpa-empty-hint.entre-semestres .gpa-start-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));margin-top:12px;}
+.app-nativa #screen-home.entre-semestres #home-clases{display:none;}
+.app-nativa .pasos-wrapped{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;margin-top:2px;background:none;border:0;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
 .app-nativa #gpa-empty-hint.entre-semestres .gpa-start-fila>.gpa-start-btn{margin:0;justify-content:center;white-space:nowrap;background:transparent;color:var(--primary);border:1.5px solid var(--primary);padding:10px 12px;}
 .app-nativa .home-pasos .pasos-titulo{margin:0;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
 .app-nativa .home-pasos .pasos-sub{margin:4px 0 0;font-size:.875rem;color:var(--fg2);}
@@ -10087,7 +10089,13 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .home-semestres{margin:8px 0 24px;}
 .app-nativa .home-semestres .semestres-inicio{margin-bottom:6px;}
 .app-nativa .semestres-inicio .stats-hist-titular{margin-bottom:22px;}
-.app-nativa .semestres-inicio .evolucion-trazado{height:8.5rem;}
+.app-nativa .semestres-inicio .evolucion-trazado{height:9rem;}
+.app-nativa .semestres-inicio .evolucion-punto{opacity:1;width:7px;height:7px;}
+.app-nativa .semestres-inicio .evolucion-punto.es-actual{width:10px;height:10px;border-width:2px;}
+.app-nativa .semestres-eje-x{position:relative;height:1.1rem;margin:2px 0 10px calc(1.5rem + 8px);font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.app-nativa .semestres-eje-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}
+.app-nativa .semestres-eje-x span:first-child{transform:none;}
+.app-nativa .semestres-eje-x span:last-child{transform:translateX(-100%);}
 .app-nativa .semestres-inicio-ver{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 20px;padding:0 2px;background:none;border:0;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
 @media(prefers-reduced-motion:reduce){.app-nativa .pasos-accion:active{transform:none;}}
 
@@ -10095,14 +10103,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    Reemplaza a Estadísticas en la app (Lucas, 2026-12-15). Tarjetas tocables
    de ancho completo (HIG: Lists and tables), score con el color del semáforo
    (decisión de Lucas) y cifras con tabular-nums. */
-.app-nativa .rp{padding:0 20px 8px;}
+.app-nativa .rp{padding:16px 20px 8px;}
 .app-nativa .rp-label{display:block;margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 .app-nativa .rp-grupo{margin:22px 0 10px;font-size:.8125rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg2);}
 .app-nativa .rp-lista .px-resultados{border-radius:12px;overflow:hidden;border:1px solid var(--border);}
-.app-nativa .rp-tarjeta{display:flex;flex-direction:column;gap:12px;width:100%;margin:0 0 10px;padding:14px 16px 14px 20px;position:relative;overflow:hidden;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--border);border-radius:14px;cursor:pointer;}
-.app-nativa .rp-tarjeta::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--rp-color);}
+.app-nativa .rp-tarjeta{display:flex;flex-direction:column;gap:12px;width:100%;margin:0 0 10px;padding:14px 16px;position:relative;overflow:hidden;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--border);border-radius:14px;cursor:pointer;}
+.app-nativa .rp-punto-color{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:3px;background:var(--rp-color);vertical-align:.05em;}
 .app-nativa .rp-tarjeta:active{transform:scale(.99);}
 .app-nativa .rp-cabeza{display:flex;align-items:center;gap:12px;}
+@media(max-width:340px){.app-nativa .rp-cifras{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .app-nativa .rp-textos{flex:1;min-width:0;}
 .app-nativa .rp-nombre{display:block;font-size:1rem;font-weight:700;letter-spacing:-.01em;}
 .app-nativa .rp-sub{display:block;margin-top:2px;font-size:.8125rem;color:var(--fg2);}
@@ -10110,9 +10119,26 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .rp-score .anillo-chico{width:58px;}
 .app-nativa .rp-score .anillo-valor{font-size:1.0625rem;}
 .app-nativa .rp-sin-score{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:5px solid var(--muted);color:var(--fg3);font-weight:700;}
-.app-nativa .rp-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:8px;}
-.app-nativa .rp-cifra b{display:block;font-size:1rem;font-variant-numeric:tabular-nums;}
-.app-nativa .rp-cifra small{display:block;font-size:.6875rem;color:var(--fg2);line-height:1.25;}
+.app-nativa .rp-cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.app-nativa .rp-cifra{min-width:0;}
+.app-nativa .rp-cifra b{display:block;font-size:.9375rem;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.app-nativa .rp-cifra b small{font-size:.6875rem;font-weight:500;color:var(--fg2);}
+.app-nativa .rp-cifra>span{display:block;font-size:.6875rem;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.app-nativa .rp-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;}
+.app-nativa .rp-etiqueta{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--muted);color:var(--fg2);font-size:.6875rem;font-weight:600;}
+.app-nativa .rp-etiqueta.rp-no-coord{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);}
+.app-nativa .rp-comentarios{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:4px 0 20px;}
+.app-nativa .rp-comentarios li{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--muted);color:var(--fg);font-size:.8125rem;line-height:1.3;}
+.app-nativa .rp-comentarios li[hidden]{display:none;}
+.app-nativa .rp-comentarios li small{color:var(--fg2);font-size:.75rem;font-variant-numeric:tabular-nums;}
+.app-nativa .rp-comentarios li:has(.rp-comentarios-mas){padding:0;background:none;}
+.app-nativa .rp-comentarios-mas{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--primary);background:transparent;color:var(--primary);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
+.app-nativa .rp-comentarios-mas:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.app-nativa .rp-comentarios-tarjeta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;}
+.app-nativa .rp-comentarios-tarjeta span{padding:3px 10px;border-radius:999px;background:var(--muted);color:var(--fg2);font-size:.75rem;line-height:1.4;}
+.app-nativa .rc-nombre.rr-sigla{margin:-10px 0 14px;font-size:.9375rem;font-weight:500;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.app-nativa .rr-cifras-linea{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 8px;line-height:1.4;font-size:.875rem;color:var(--fg2);}
+.app-nativa .rr-cifras-linea b{color:var(--fg);font-variant-numeric:tabular-nums;}
 .app-nativa .rp-pocos,.app-nativa .rp-vacio{margin:0;font-size:.8125rem;color:var(--fg2);}
 .app-nativa .rp-vacio{margin:16px 0;}
 .app-nativa .rp-coord{display:block;padding-top:10px;border-top:1px solid var(--border);font-size:.8125rem;color:var(--fg2);}
@@ -10159,3 +10185,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 .app-nativa .ah-vacio h2{margin:8px 0 6px;font-size:1.25rem;color:var(--fg);}
 .app-nativa .ah-vacio p{margin:0 0 16px;font-size:.875rem;color:var(--fg2);line-height:1.45;}
 .app-nativa .ah-nota{margin:18px 0 0;font-size:.75rem;color:var(--fg3);}
+/* Casilla de inscrito: la misma casilla redonda de la app (Amigos), no la nativa azul. */
+.app-nativa .ah-ramo input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:10px;border:1.5px solid var(--border2);border-radius:50%;background:transparent;cursor:pointer;}
+.app-nativa .ah-ramo input[type=checkbox]:checked{border:0;background:var(--primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;}
+.app-nativa .ah-ramo input[type=checkbox]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}

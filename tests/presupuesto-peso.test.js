@@ -34,7 +34,8 @@ const TOPES={
   // +4 KB (16-12-2026): «Ramos y profes» (ramos-profes.js), la pestaña que
   // reemplaza a Estadísticas en la app. Es de estudiantes y vive junto a la
   // hoja «Cómo es este ramo», que ya está en render-main.js.
-  'render-main.js':115*KB,
+  // +1 KB (16-12-2026): correcciones de Ramos y profes (ficha compacta).
+  'render-main.js':116*KB,
   'render-agenda.js':25*KB,
   // +1 KB (15-12-2026): rediseño de la hoja «Archivar» (resumen con promedio,
   // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.
@@ -57,7 +58,9 @@ const TOPES={
 // estudiante al archivar; no hay pestaña ni rol al que diferirla.
 // +5 KB (16-12-2026): «Ramos y profes» (render-main.js y styles.css, arriba).
 // +2 KB (16-12-2026): «Arma tu horario» (app.js y styles.css, arriba).
-const TOPE_TOTAL=1183*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +2 KB (16-12-2026): correcciones de entre semestres (revisión de Lucas) y
+// chips con lo que más se repite en las opiniones de «Ramos y profes».
+const TOPE_TOTAL=1185*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
