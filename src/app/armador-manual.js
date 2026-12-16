@@ -77,11 +77,13 @@ function armadorManualPreparar(){
   // Las mallas de casi todas las U viven en un archivo aparte: al llegar, el
   // buscador y las sugerencias de la malla se completan solos.
   if(typeof cargarMallasUC==='function'&&!(typeof mallasExtraDe==='function'&&mallasExtraDe(S.tenant))){
-    cargarMallasUC(S.tenant).then(ok=>{
+    let carga;
+    try{carga=cargarMallasUC(S.tenant);}catch(e){return;}
+    Promise.resolve(carga).then(ok=>{
       if(!ok||!document.getElementById('am-ramos'))return;
       armadorManualPintarRamos();
       const q=document.getElementById('am-buscar');if(q&&q.value)armadorManualBuscar(q.value);
-    });
+    }).catch(()=>{});
   }
 }
 function armadorManualCabeceraTexto(){

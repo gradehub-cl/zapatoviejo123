@@ -12,7 +12,7 @@ vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=c=>vm.runInContext(c,ctx);
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 run(`S.tenant='udd';S.carrera='Ingeniería Civil Industrial';S.careerSemestre=2;S.ramos=[];S.historial=[];S.horariosGuardados=[];
-  esCuentaProfesor=()=>false;showToast=(m)=>{globalThis.__toast=m;};save=()=>{};openModal=()=>{};track=()=>{};`);
+  esCuentaProfesor=()=>false;enAppNativa=()=>true;showToast=(m)=>{globalThis.__toast=m;};save=()=>{};openModal=()=>{};track=()=>{};`);
 
 chk('en la UC no se arma a mano (manda BuscaCursos)',run(`armadorManualDisponible({tenant:'uc'})`)===false);
 chk('en la UDD sí',run(`armadorManualDisponible({tenant:'udd'})`)===true&&run('proximoSemestreDisponible()')===true);
