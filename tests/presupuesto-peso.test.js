@@ -24,7 +24,7 @@ const TOPES={
   // (arma-tu-horario.js). Usa el armador, que ya vive en app.js.
   // +1 KB (16-12-2026): elegir el módulo de tu U en el editor del horario
   // (horario-clases.js); la hoja se abre desde la ficha y la Agenda.
-  'app.js':463*KB,
+  'app.js':467*KB,
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
   // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
@@ -63,7 +63,10 @@ const TOPES={
 // +2 KB (16-12-2026): correcciones de entre semestres (revisión de Lucas) y
 // chips con lo que más se repite en las opiniones de «Ramos y profes».
 // +2 KB (16-12-2026): bloques horarios de cada U (data.js, app.js y styles.css).
-const TOPE_TOTAL=1187*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +4 KB (16-12-2026): «Traer todo desde la FEN» (fen-docencia.js, app.js). Como
+// Mi UC: primer paso para cargar ramos, fechas y semestres en la app FEN; solo
+// se activa si el binario trae el plugin, pero tiene que estar al abrir Perfil.
+const TOPE_TOTAL=1191*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

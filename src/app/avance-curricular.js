@@ -271,4 +271,6 @@ function guardarAvanceCurricular(){
   avance={filas:[],bloqueadas:[],omitidos:0};
   closeModal();renderHome();renderStats();
   showToast(`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`);
+  // «Traer todo desde la FEN» sigue con el paso siguiente (fen-docencia.js).
+  if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }
