@@ -7154,7 +7154,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 #modal-content .pauta-requisito-evals[aria-invalid=true]{outline:2px solid var(--red);outline-offset:2px;border-radius:8px;}
 #modal-content .editor-reglas-campos label.pauta-requisito-eval{display:inline-flex;grid-template-columns:none;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:22px;color:var(--fg);cursor:pointer;}
 #modal-content label.pauta-requisito-eval:has(input:checked){border-color:var(--fg);}
-#modal-content label.pauta-requisito-eval input[type=checkbox]{width:18px;height:18px;margin:0;}
+#modal-content label.pauta-requisito-eval input[type=checkbox],#modal-content label.pauta-requisito-eval input[type=radio]{width:18px;height:18px;margin:0;}
 #modal-content .pauta-requisito-eval span{font-variant-numeric:tabular-nums;}
 #modal-content .editor-reglas-campos label.pauta-requisito-efecto{grid-template-columns:minmax(0,5rem) minmax(0,1fr);}
 #modal-content .pauta-requisito-efecto select{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font:inherit;font-size:.9375rem;}

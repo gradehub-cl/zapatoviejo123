@@ -207,11 +207,23 @@ let pautaEximicionDraft=null;
 function eximicionEditor(r){
   if(definicionPresetDelRamo(r)?.eximicion)return {programa:true};
   const p=r.eximicionPropia,ids=new Set((r.categorias||[]).map(c=>c.id));
-  if(!p||!ids.has(p.examenId))return {activa:false,examen:'',segun:[],min:'5,0',minimos:[],asistencia:''};
+  if(!p||!ids.has(p.examenId))return {activa:false,examen:'',segun:[],min:'5,0',minimos:[],asistencia:'',reparto:'todas',repartirEn:[]};
+  const repartirEn=(Array.isArray(p.repartirEn)?p.repartirEn:[]).filter(id=>ids.has(id)&&id!==p.examenId);
   return {activa:true,examen:p.examenId,segun:(p.segun||[]).filter(id=>ids.has(id)),min:textoNotaEditor(p.min),
     minimos:(p.minimos||[]).filter(m=>ids.has(m.catId)).map(m=>({clave:m.catId,min:textoNotaEditor(m.min)})),
-    asistencia:Number.isFinite(p.asistencia)?String(p.asistencia).replace('.',','):''};
+    asistencia:Number.isFinite(p.asistencia)?String(p.asistencia).replace('.',','):'',
+    reparto:repartirEn.length?'elegir':'todas',repartirEn};
 }
+// Partes del ramo que incluyen el examen (requisitos «aprobar por partes» que
+// la persona escribió, como «Parte teórica»): se ofrecen como atajo para
+// repartir el peso del examen solo dentro de esa parte.
+function partesConExamenEximicion(d){
+  if(!d?.examen||!Array.isArray(pautaRequisitosDraft))return [];
+  const vivas=new Set(pautaDraft.filter(f=>f.nombre.trim()).map(claveFilaPauta));
+  return pautaRequisitosDraft.map((g,i)=>({i,nombre:String(g.nombre||'').trim(),claves:(g.claves||[]).filter(k=>vivas.has(k)&&k!==d.examen)}))
+    .filter((g,_,todas)=>g.nombre&&g.claves.length&&pautaRequisitosDraft[g.i].claves.includes(d.examen));
+}
+function mismasClaves(a,b){return a.length===b.length&&a.every(k=>b.includes(k));}
 function validarEximicionEditor(d,filas,escala){
   if(!d||d.programa)return {sinCambios:true};
   if(!d.activa)return {eximicion:null};
@@ -236,12 +248,20 @@ function validarEximicionEditor(d,filas,escala){
   const a=String(d.asistencia||'').trim(),asistencia=Number(a.replace(',','.').replace('%',''));
   if(a&&!(/^\d+(?:[.,]\d)?\s*%?$/.test(a)&&asistencia>0&&asistencia<=100))
     return {campo:'asistencia',error:'La asistencia mínima es un porcentaje entre 1 y 100, como 75.'};
-  return {eximicion:{examen,segun,min:min.n,minimos,...(a?{asistencia}:{})}};
+  let repartirEn=null;
+  if(d.reparto&&d.reparto!=='todas'){
+    repartirEn=[...new Set(d.repartirEn||[])].filter(k=>k!==d.examen).map(fila).filter(Boolean);
+    if(!repartirEn.some(f=>Number(f.peso)>0))return {campo:'reparto',error:'Marca entre qué evaluaciones se reparte el peso del examen (al menos una con peso).'};
+    // Elegir todas es lo mismo que no elegir: se guarda como antes.
+    if(filas.filter(f=>f.nombre.trim()&&f!==examen&&Number(f.peso)>0).every(f=>repartirEn.includes(f)))repartirEn=null;
+  }
+  return {eximicion:{examen,segun,min:min.n,minimos,...(a?{asistencia}:{}),...(repartirEn?{repartirEn}:{})}};
 }
 function guardarEximicionEditor(r,v,idDe){
   if(v.sinCambios)return;
   const nueva=v.eximicion&&{examenId:idDe(v.eximicion.examen),segun:v.eximicion.segun.map(idDe),min:v.eximicion.min,
-    minimos:v.eximicion.minimos.map(m=>({catId:idDe(m.fila),min:m.min})),...(v.eximicion.asistencia?{asistencia:v.eximicion.asistencia}:{})};
+    minimos:v.eximicion.minimos.map(m=>({catId:idDe(m.fila),min:m.min})),...(v.eximicion.asistencia?{asistencia:v.eximicion.asistencia}:{}),
+    ...(v.eximicion.repartirEn?{repartirEn:v.eximicion.repartirEn.map(idDe)}:{})};
   if(JSON.stringify(nueva||null)===JSON.stringify(r.eximicionPropia||null))return;
   // Una confirmación de la regla anterior no vale para la nueva.
   delete r.eximicionConfirmada;
@@ -266,8 +286,31 @@ function detalleEximicionHTML(){
       <button type="button" class="pauta-requisito-quitar" data-accion="quitarMinimoEximicion" data-args="${argsAccion(i)}">Quitar mínimo</button></div>`).join('')}
     <button type="button" class="pauta-agregar" data-accion="agregarMinimoEximicion"><span aria-hidden="true">+</span> Mínimo en una evaluación</button>
     ${nota('asistencia','Asistencia mínima (%), si la piden',d.asistencia)}
-    <small>Si cumples, lo confirmas en la ficha del ramo. El examen deja de contar y tu nota final es el promedio de las demás evaluaciones. La presentación se aproxima a la décima.</small>`;
+    ${repartoEximicionHTML(d,otras,invalido)}
+    <small>Si cumples, lo confirmas en la ficha del ramo. El examen deja de contar y su peso se reparte en proporción entre ${d.reparto==='todas'?'las demás evaluaciones':'las elegidas; las otras conservan su peso'}. La presentación se aproxima a la décima.</small>`;
 }
+function repartoEximicionHTML(d,otras,invalido){
+  if(!d.examen||!otras.length)return '';
+  const partes=partesConExamenEximicion(d);
+  const elegidaParte=d.reparto!=='todas'?partes.find(g=>mismasClaves(g.claves,d.repartirEn||[])):null;
+  const modo=d.reparto==='todas'?'todas':elegidaParte?'parte-'+elegidaParte.i:'elegir';
+  const radio=(valor,texto)=>`<label class="pauta-requisito-eval"><input type="radio" name="m-exi-reparto"${modo===valor?' checked':''} data-al-cambiar="elegirRepartoEximicion" data-args="${argsAccion(valor)}"><span>${texto}</span></label>`;
+  return `<p>Si te eximes, el peso del examen se reparte entre:</p>
+    <div class="pauta-requisito-evals" id="m-exi-reparto" role="radiogroup" aria-label="Entre qué evaluaciones se reparte el peso del examen"${invalido('reparto')}>
+      ${radio('todas','Todas las demás')}${partes.map(g=>radio('parte-'+g.i,`Solo «${esc(g.nombre)}»`)).join('')}${radio('elegir','Las que elija')}
+    </div>
+    ${modo==='elegir'?`<div class="pauta-requisito-evals" role="group" aria-label="Evaluaciones que reciben el peso del examen">${otras.map(f=>{const k=claveFilaPauta(f);
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} data-al-cambiar="marcarRepartoEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join('')}</div>`:''}`;
+}
+function elegirRepartoEximicion(valor){
+  const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();
+  if(valor==='todas'){d.reparto='todas';d.repartirEn=[];}
+  else if(valor.startsWith('parte-')){const g=partesConExamenEximicion(d).find(x=>'parte-'+x.i===valor);if(!g)return;d.reparto='elegir';d.repartirEn=g.claves.slice();}
+  else{d.reparto='elegir';if(!(d.repartirEn||[]).length)d.repartirEn=[];}
+  pintarEximicion();
+  setTimeout(()=>{const r=document.querySelector('#m-exi-reparto input:checked');if(r)r.focus();},0);
+}
+function marcarRepartoEximicion(clave,si){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d.repartirEn=(d.repartirEn||[]).filter(k=>k!==clave);if(si)d.repartirEn.push(clave);}
 function eximicionEditorHTML(ios=false,abrir=false){
   const d=pautaEximicionDraft;if(!d)return '';
   return `<details class="editor-reglas pauta-requisitos pauta-eximicion"${ios?' data-panel="eximicion"':''}${abrir?' open data-abrir':!ios&&d.activa?' open':''}>
@@ -296,6 +339,7 @@ function elegirExamenEximicion(clave,sinPintar){
   d.segun=d.segun.filter(k=>k!==clave);
   if(!d.segun.length)d.segun=pautaDraft.filter(f=>f.nombre.trim()).map(claveFilaPauta).filter(k=>k!==clave);
   d.minimos.forEach(m=>{if(m.clave===clave)m.clave='';});
+  d.repartirEn=(d.repartirEn||[]).filter(k=>k!==clave);
   if(!sinPintar)pintarEximicion();
 }
 function marcarSegunEximicion(clave,si){const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();d.segun=d.segun.filter(k=>k!==clave);if(si)d.segun.push(clave);}

@@ -28,7 +28,9 @@ const TOPES={
   // «Arma tu horario» en computador, con su nombre e ícono (Lucas).
   // +2 KB (16-12-2026): ajustes del horario en el armador (día libre, jornada,
   // llegada, salida, campus y modalidad), pedidos por Lucas.
-  'app.js':466*KB,
+  // +1 KB (16-12-2026): elegir entre qué evaluaciones se reparte el examen al
+  // eximirse (editor-pauta.js). Es el editor de evaluaciones del estudiante.
+  'app.js':467*KB,
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
   // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
@@ -70,7 +72,8 @@ const TOPES={
 // +2 KB (16-12-2026): bloques horarios de cada U (data.js, app.js y styles.css).
 // +2 KB (16-12-2026): «Arma tu horario» como la maqueta y el armador incrustado (app.js y styles.css).
 // +2 KB (16-12-2026): ajustes del horario en el armador (app.js y styles.css).
-const TOPE_TOTAL=1191*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +1 KB (16-12-2026): reparto del examen eximido (app.js, arriba).
+const TOPE_TOTAL=1192*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
