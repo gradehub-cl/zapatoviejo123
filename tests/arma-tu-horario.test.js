@@ -20,7 +20,8 @@ vm.runInContext(`S.tenant='uc';S.carrera='ING-PC';S.careerSemestre=3;S.ramos=[];
 const app=v=>vm.runInContext(`enAppNativa=()=>${v};`,ctx);
 
 app(false);
-chk('en la web la Agenda no cambia',vm.runInContext('armaHorarioActivo()',ctx)===false);
+// Regla cambiada (Lucas 16-12, «prende todo»): también en la web.
+chk('en la web también se arma el horario',vm.runInContext('armaHorarioActivo()',ctx)===vm.runInContext('(()=>{enAppNativa=()=>true;return armaHorarioActivo()})()',ctx));
 app(true);
 chk('en la app, sin ramos, es Arma tu horario',vm.runInContext('armaHorarioActivo()',ctx)===true);
 chk('con ramos cargados vuelve a ser la Agenda',vm.runInContext(`armaHorarioActivo({...S,ramos:[{id:'r'}]})`,ctx)===false);
