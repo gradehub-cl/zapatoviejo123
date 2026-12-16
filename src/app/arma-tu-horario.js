@@ -68,7 +68,7 @@ function pintarArmaHorario(){
     const c=proximoComboDeGuardado(g),orden=g.ramos.map(r=>r.sigla),inscritos=new Set(Array.isArray(g.inscritos)?g.inscritos:[]);
     const listos=g.ramos.filter(r=>inscritos.has(r.sigla)).length;
     cuerpo=`<h2 class="ah-titulo">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h2>
-      <div class="ah-grilla">${proximoGrillaHTML(c)}</div>
+      <div class="ah-grilla">${proximoGrillaHTML(c,{grande:true,orden})}</div>
       <button type="button" class="ah-principal" data-ah-cambiar>Cambiar ramos o secciones</button>
       <h3 class="ah-sub">Inscripción</h3>
       <p class="ah-progreso px-num" role="status">${listos?(listos===g.ramos.length?`Listo: ${listos} de ${g.ramos.length} inscritos`:`${listos} de ${g.ramos.length} inscritos`):'Copia cada NRC y marca el ramo cuando quede inscrito.'}</p>
