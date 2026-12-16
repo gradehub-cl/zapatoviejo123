@@ -26,7 +26,9 @@ const TOPES={
   // (horario-clases.js); la hoja se abre desde la ficha y la Agenda.
   // +1 KB (16-12-2026): el armador de tres columnas dentro de la pestaña
   // «Arma tu horario» en computador, con su nombre e ícono (Lucas).
-  'app.js':464*KB,
+  // +2 KB (16-12-2026): ajustes del horario en el armador (día libre, jornada,
+  // llegada, salida, campus y modalidad), pedidos por Lucas.
+  'app.js':466*KB,
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
   // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
@@ -45,7 +47,8 @@ const TOPES={
   // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.
   // +1 KB (16-12-2026): estilos de «Ramos y profes».
   // +1 KB (16-12-2026): estilos de «Arma tu horario».
-  'styles.css':166*KB,
+  // +1 KB (16-12-2026): estilos de los ajustes del horario en el armador.
+  'styles.css':167*KB,
 };
 // +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
 // archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
@@ -66,7 +69,8 @@ const TOPES={
 // chips con lo que más se repite en las opiniones de «Ramos y profes».
 // +2 KB (16-12-2026): bloques horarios de cada U (data.js, app.js y styles.css).
 // +2 KB (16-12-2026): «Arma tu horario» como la maqueta y el armador incrustado (app.js y styles.css).
-const TOPE_TOTAL=1189*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +2 KB (16-12-2026): ajustes del horario en el armador (app.js y styles.css).
+const TOPE_TOTAL=1191*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
