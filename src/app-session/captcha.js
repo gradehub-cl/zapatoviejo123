@@ -1,20 +1,7 @@
-// CAPTCHA invisible (Cloudflare Turnstile) para crear cuenta, entrar con correo
-// y recuperar la clave. LISTO PERO APAGADO (Lucas, 2026-12-15): mientras
-// GH_TURNSTILE_SITEKEY esté vacía no se carga nada y todo funciona igual que
-// antes.
-//
-// Va en un iframe a https://gradehub.cl/captcha.html y no directo en la
-// página: la app iOS corre desde capacitor://localhost y Turnstile solo acepta
-// dominios reales. Así la web, Android e iOS usan el mismo camino.
-//
-// PARA ACTIVARLO, en este orden (detalle en el PR):
-//  1. Crear el widget en Cloudflare › Turnstile (modo «Invisible» o
-//     «Managed», dominio gradehub.cl) y pegar acá la site key.
-//  2. Publicar web + un build de iOS con la key, y esperar que casi todos
-//     actualicen: la app 1.0.x no manda token.
-//  3. Recién ahí: Supabase › Authentication › Attack Protection › Captcha,
-//     proveedor Turnstile, con la secret key.
-// Con el CAPTCHA activo en Supabase y la key vacía acá, NADIE entra con correo.
+// CAPTCHA Turnstile, listo pero APAGADO (Lucas, 2026-12-15): con la key vacía
+// no se carga nada. Va en un iframe a gradehub.cl/captcha.html porque
+// Turnstile no acepta capacitor://localhost. Pasos para activarlo: PR #1869.
+// No activar en Supabase antes de publicar web + build iOS con la key.
 const GH_TURNSTILE_SITEKEY='';
 const GH_CAPTCHA_ORIGEN='https://gradehub.cl';
 
@@ -24,8 +11,6 @@ function captchaActivo(){
   return /^[0-9A-Za-z_-]{10,64}$/.test(GH_TURNSTILE_SITEKEY);
 }
 
-// Se llama al mostrar la pantalla de acceso: el token se va resolviendo
-// mientras la persona escribe, y al tocar el botón ya está.
 function prepararCaptcha(){
   if(!captchaActivo()||captchaMarco)return;
   const boton=document.getElementById('auth-btn');
@@ -43,7 +28,6 @@ function recibirMensajeCaptcha(e){
   if(!captchaMarco||e.origin!==GH_CAPTCHA_ORIGEN||e.source!==captchaMarco.contentWindow)return;
   const d=e.data||{};
   if(d.gh!=='captcha')return;
-  // Turnstile pide tocar algo solo cuando duda: ahí el marco se muestra.
   if(d.tipo==='interactivo'){captchaMarco.hidden=false;return;}
   if(d.tipo==='token'&&typeof d.token==='string'){
     captchaMarco.hidden=true;
@@ -62,7 +46,6 @@ function tomarTokenCaptcha(){
   return token;
 }
 
-// undefined si el CAPTCHA está apagado o no llegó a tiempo: Supabase decide.
 async function obtenerCaptcha(){
   if(!captchaActivo())return undefined;
   prepararCaptcha();
@@ -74,7 +57,6 @@ async function obtenerCaptcha(){
   return token||undefined;
 }
 
-// Suma captchaToken a las opciones de Supabase solo si hay uno.
 async function opcionesConCaptcha(opciones){
   const token=await obtenerCaptcha();
   return token?{...(opciones||{}),captchaToken:token}:(opciones||{});

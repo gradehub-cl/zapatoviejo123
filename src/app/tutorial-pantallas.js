@@ -36,8 +36,8 @@ const TUTORIAL_PASOS={
     {el:'#agenda-export-btn',titulo:'A tu calendario',texto:'Suma tus evaluaciones al calendario de tu teléfono.'},
   ],
   stats:[
-    {el:'#stats-body .stats-prioridades',titulo:'Tus prioridades',texto:'Los ramos que más te exigen, con la nota que necesitas para aprobar.'},
-    {el:'#stats-editar',titulo:'Ordena y esconde',texto:'Con Editar cambias el orden de las tarjetas o escondes las que no miras.'},
+    {el:'#rp-buscar',titulo:'Ramos y profes',texto:'Busca un ramo o un profe y mira cómo les fue a quienes lo tomaron.'},
+    {el:'#stats-body .rp-tarjeta .rp-score',titulo:'GradeHub Score',texto:'Una nota de 1 a 10 con la facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan.'},
   ],
 };
 let _tutorial=null,_tutorialEspera=null;

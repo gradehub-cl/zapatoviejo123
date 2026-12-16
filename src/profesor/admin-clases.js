@@ -194,30 +194,77 @@ async function enlazarEdicionAdmin(raiz,profesores,volver){
     });
   }catch(e){}
 }
-function filaAdminAnuncio(a,ahora=Date.now()){
+// El centro de control de un anuncio (Lucas, 2026-12-15): se abre igual desde
+// cualquier parte del admin. Arriba qué pasa y qué se puede hacer; después
+// cifras simples; lo detallado, el cobro a mano y el descuento, a un toque.
+// Conserva los data-admin-* de siempre: los oyentes de pintarPanelAdmin.
+function vigenciaTextoAdmin(a,vig,ahora){
+  if(!a.publicado_at)return '';
+  const f=t=>new Date(t).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'America/Santiago'});
+  const rango=`${f(a.publicado_at)} → ${a.vence_at?f(a.vence_at):'sin fin'}`;
+  if(vig==='publicado'||vig==='agotado'){const d=diasRestantesAnuncio(a,ahora);return d==null?rango:`${rango} · ${d===0?'termina hoy':d===1?'queda 1 día':`quedan ${d} días`}`;}
+  if(vig==='programado')return `Parte el ${f(a.publicado_at)} · ${rango}`;
+  if(vig==='expirado'){const fin=Math.min(Date.parse(a.vence_at||'')||ahora,ahora),d=Math.floor((ahora-fin)/864e5);return `${rango} · ${d<=0?'terminó hoy':d===1?'terminó ayer':`terminó hace ${d} días`}`;}
+  return rango;
+}
+function cifrasSimplesAdminHTML(a,conAlcance=false){
+  const c=a.campana;
+  if(!c)return '';
+  const n=k=>Number.isSafeInteger(c[k])?c[k]:null;
+  const v=n('vistas'),ab=n('aperturas'),co=n('contactos'),dias=n('dias_cobrados');
+  const pct=(x,base)=>x!=null&&base?`${Math.round(100*x/base)}% de quienes lo vieron`:'';
+  const tile=(t,val,pie,extra='')=>`<div class="cc-cifra"${extra}><span>${t}</span><b>${val==null?'—':numeroPrivado(val)}</b><small>${esc(pie)}</small></div>`;
+  return `<section class="cc-cifras" aria-label="Resumen de la campaña">
+    ${tile('Lo vieron',v,'personas distintas')}${tile('Lo abrieron',ab,pct(ab,v)||'personas')}${tile('Contactaron',co,pct(co,v)||'personas')}${tile('Días publicada',dias,'días cobrados')}
+    ${conAlcance?`<div class="cc-cifra cc-alcance" data-cc-alcance="${esc(a.id)}">${alcanceCentroAdminHTML(null,false)}</div>`:''}
+  </section>`;
+}
+function alcanceCentroAdminHTML(p,listo=true){
+  const n=p&&p.activos_ramo;
+  if(!p||n<MINIMO_ALCANCE_ADMIN)return `<span>Alcance del ramo</span><b>—</b><small>${p?'Muy pocas personas con el ramo':listo?'Sin datos por ahora':'Calculando…'}</small>`;
+  const parte=Math.min(1,p.vieron/n);
+  return `<span>Alcance del ramo</span><b class="${parte<ALCANCE_BAJO_ADMIN?'est-baja':''}">${Math.round(parte*100)}%</b><small>de ${numeroPrivado(n)} con el ramo</small>`;
+}
+function filaAdminAnuncio(a,ahora=Date.now(),{inicios=null}={}){
   const costo=costoCampanaClase(a.campana),[estado,clase]=estadoAdminAnuncio(a,costo,ahora);
   const vig=vigenciaAnuncio(a,ahora),publicado=!!a.publicado_at;
   const cobro=a.cobro&&a.cobro.estado||'pendiente',monto=a.cobro?a.cobro.monto_clp:(costo?costo.total:0);
-  const fecha=t=>t?new Date(t).toLocaleDateString('es-CL',{day:'numeric',month:'short'}):'';
   const anteriores=(a.cobros||[]).filter(c=>c.publicado_at!==a.publicado_at);
-  return `<article class="admin-anuncio" data-admin-anuncio="${esc(a.id)}">
+  const k=typeof cuentaCampanaAdmin==='function'?cuentaCampanaAdmin(a,ahora,inicios):null;
+  const avance=publicado&&['publicado','agotado','programado'].includes(vig)?avanceCampanaAnuncio(a,ahora):null;
+  const activo=vig==='publicado'||vig==='programado';
+  // Una sola acción principal: la que cierra lo pendiente.
+  const terminar=vig==='pausado'&&publicado
+    ?`<button type="button" class="accion-principal" data-admin-terminar="${esc(a.id)}" data-publicado-at="${esc(a.publicado_at)}">Terminar campaña</button>`
+    :activo&&publicado?`<button type="button" class="clase-accion" data-admin-terminar-activo="${esc(a.id)}" data-publicado-at="${esc(a.publicado_at)}">Terminar campaña</button>`:'';
+  const pagar=k&&k.saldo>0&&!k.enCurso;
+  const acciones=[
+    pagar?`<button type="button" class="${terminar.includes('accion-principal')?'clase-accion':'accion-principal'}" data-cc-pagar="${esc(a.id)}" aria-expanded="false" aria-controls="cc-hoja-${esc(a.id)}">Marcar pagado</button>`:'',
+    activo?`<button type="button" class="clase-accion" data-admin-pausar="${esc(a.id)}">Pausar aviso</button>`:'',
+    terminar,
+    ['borrador','en_revision','publicado','pausado'].includes(a.estado)?`<span data-admin-edicion="${esc(a.id)}"></span>`:''].filter(Boolean).join('');
+  return `<article class="admin-anuncio cc-anuncio" data-admin-anuncio="${esc(a.id)}">
     <div class="admin-anuncio-top"><strong>${esc(a.titulo||'Sin título')}</strong><span class="clase-estado clase-estado-${esc(clase)}">${esc(estado)}</span></div>
-    <p class="clase-card-meta">${esc((a.ramos_siglas||[]).join(' · '))} · ${esc(precioClase(a))}${publicado?` · ${fecha(a.publicado_at)} → ${fecha(a.vence_at)}`:''}</p>
-    ${costo?`<p class="admin-anuncio-costo"><b>${pesosClase(costo.total)}</b>${costo.sinCosto?' · publicación sin costo':costo.tope!==null?` de ${pesosClase(costo.tope)}`:' · sin tope'}</p>
-      <p class="clase-sin-datos">${esc(lineaCostoCampanaClase(costo))}</p>`:''}
-    ${vig==='expirado'&&!costo?.sinCosto?'<p class="admin-lista-cobro">Campaña terminada · lista para revisar y registrar el cobro.</p>':''}
-    ${vig==='eliminado'&&publicado?'<p class="admin-lista-cobro">Anuncio borrado de la revisión. Esta publicación anterior se conserva para el cobro.</p>':''}
+    <p class="cc-vigencia"><span class="clase-estado clase-estado-${esc(clase)}">${esc(estado)}</span><span>${esc([(a.ramos_siglas||[]).join(' · '),precioClase(a)].filter(Boolean).join(' · '))}</span></p>
+    ${publicado?`<p class="cc-fechas">${esc(vigenciaTextoAdmin(a,vig,ahora))}</p>`:''}
+    ${avance!=null?`<span class="cc-riel" aria-hidden="true"><i style="transform:scaleX(${avance.toFixed(3)})"></i></span>`:''}
+    ${acciones?`<div class="admin-anuncio-acciones cc-acciones">${acciones}</div>`:''}
+    ${pagar?`<div class="pc-hoja cc-hoja-pago" id="cc-hoja-${esc(a.id)}" data-cc-hoja="${esc(a.id)}" hidden></div>`:''}
     ${a.edicion_pendiente?`<section class="admin-revision" aria-label="Cambios enviados por el profesor">${edicionPendienteAdminHTML(a.id,a.edicion_pendiente.cambios,a.edicion_pendiente.enviada_at)}</section>`:''}
-    <div class="admin-anuncio-acciones">
-      ${['borrador','en_revision','publicado','pausado'].includes(a.estado)?`<span data-admin-edicion="${esc(a.id)}"></span>`:''}
-      <button type="button" class="clase-accion" data-admin-estadisticas="${esc(a.id)}" aria-controls="admin-estadisticas-${esc(a.id)}" aria-expanded="false">Ver estadísticas</button>
-      ${publicado&&!costo?.sinCosto?editorCobroAdmin(a.id,a.publicado_at,cobro,monto):''}
-      ${vig==='publicado'||vig==='programado'?`<button type="button" class="clase-accion" data-admin-pausar="${esc(a.id)}">Pausar aviso</button>`:''}
-      ${vig==='pausado'&&publicado?`<button type="button" class="clase-accion" data-admin-terminar="${esc(a.id)}" data-publicado-at="${esc(a.publicado_at)}">${costo?.sinCosto?'Terminar campaña':'Terminar campaña y dejar lista para cobro'}</button>`:''}
-    </div>
-    <section class="admin-descuento" data-admin-descuento="${esc(a.id)}">${editorDescuentoAdminHTML(a)}</section>
+    ${cifrasSimplesAdminHTML(a,vig==='publicado')}
+    ${costo?`<section class="cc-plata" aria-label="Costo y cobro">
+      <div class="cc-plata-fila"><span>${costo.sinCosto?'Publicación sin costo':k&&k.enCurso?'Va costando':'Costó'}</span><b class="admin-anuncio-costo">${costo.sinCosto?'$0':`${pesosClase(costo.total)}${costo.tope!==null?` <small>de ${pesosClase(costo.tope)}</small>`:''}`}</b></div>
+      ${!costo.sinCosto&&costo.tope?barraCobroAdminHTML([[k&&k.enCurso?'curso':k&&k.saldo?'debe':'pagado',costo.total],['resto',Math.max(0,costo.tope-costo.total)]],'pc-barra-fina'):''}
+      <p class="clase-sin-datos">${esc(lineaCostoCampanaClase(costo))}</p>
+      ${k?`<div class="cc-plata-par"><span><small>Pagado</small><b class="${k.pagado?'pc-ok':''}">${esc(pesosClase(k.pagado))}</b></span><span><small>${k.enCurso?'Va en':'Debe'}</small><b class="${k.atrasado?'pc-atraso':k.saldo&&!k.enCurso?'':'pc-tenue'}">${esc(pesosClase(k.saldo))}</b>${k.atrasado?'<small class="pc-atraso">Atrasada</small>':''}</span></div>`:''}
+    </section>`:''}
+    ${vig==='expirado'&&costo&&!costo.sinCosto&&!k?'<p class="admin-lista-cobro">Campaña terminada · lista para revisar y registrar el cobro.</p>':''}
+    ${vig==='eliminado'&&publicado?'<p class="admin-lista-cobro">Anuncio borrado de la revisión. Esta publicación anterior se conserva para el cobro.</p>':''}
+    <button type="button" class="clase-accion cc-detalle-boton" data-admin-estadisticas="${esc(a.id)}" aria-controls="admin-estadisticas-${esc(a.id)}" aria-expanded="false">Ver estadísticas detalladas</button>
     <div class="admin-anuncio-estadisticas" id="admin-estadisticas-${esc(a.id)}" data-admin-estadisticas-panel="${esc(a.id)}" hidden></div>
-    ${anteriores.length?`<details><summary>Cobros anteriores (${anteriores.length})</summary>${anteriores.map(c=>
+    ${publicado&&!costo?.sinCosto?`<details class="cc-sec"><summary>Cobro a mano</summary>${editorCobroAdmin(a.id,a.publicado_at,cobro,monto)}</details>`:''}
+    <details class="cc-sec"><summary>Descuento GradeHub${descuentoAdminPct(a)===null?'':` <span class="admin-descuento-etiqueta">−${descuentoAdminPct(a)}%</span>`}</summary><section class="admin-descuento" data-admin-descuento="${esc(a.id)}">${editorDescuentoAdminHTML(a)}</section></details>
+    ${anteriores.length?`<details class="cc-sec"><summary>Cobros anteriores (${anteriores.length})</summary>${anteriores.map(c=>
       `<div><p class="clase-card-meta">Publicación del ${esc(new Date(c.publicado_at).toLocaleString('es-CL'))} · ${c.estado==='deuda'?'En deuda':'Cobrado'} · ${pesosClase(c.monto_clp)}</p>${editorCobroAdmin(a.id,c.publicado_at,c.estado,c.monto_clp)}</div>`).join('')}</details>`:''}
   </article>`;
 }
@@ -296,7 +343,11 @@ function alcanceFilaAdminHTML(p){
 async function pintarAlcanceFilasAdmin(raiz,profesores,ahora,vigente){
   const clave=a=>`${a.id}|${a.publicado_at}`;
   const pendientes=filasAdminHig(profesores,ahora).filter(f=>f.estado[1]==='publicado').map(f=>f.a);
-  const pintar=(a,p)=>{const caja=raiz.querySelector(`[data-adm-alcance-fila="${a.id}"]`);if(caja&&vigente())caja.innerHTML=alcanceFilaAdminHTML(p);};
+  const pintar=(a,p)=>{
+    if(!vigente())return;
+    const caja=raiz.querySelector(`[data-adm-alcance-fila="${a.id}"]`);if(caja)caja.innerHTML=alcanceFilaAdminHTML(p);
+    const centro=raiz.querySelector(`[data-cc-alcance="${a.id}"]`);if(centro)centro.innerHTML=alcanceCentroAdminHTML(p);
+  };
   const siguiente=async()=>{
     for(let a=pendientes.shift();a&&vigente();a=pendientes.shift()){
       const guardado=alcanceFilasAdmin.get(clave(a));
@@ -308,16 +359,86 @@ async function pintarAlcanceFilasAdmin(raiz,profesores,ahora,vigente){
   };
   await Promise.all([siguiente(),siguiente(),siguiente()]);
 }
-function filaAdminHigHTML({p,a,costo,estado},ahora){
+function filaAdminHigHTML({p,a,costo,estado},ahora,inicios=null){
   const inicial=Array.from(String(p.nombre||'P'))[0],campana=a.campana;
   const valor=k=>campana&&Number.isSafeInteger(campana[k])?numeroPrivado(campana[k]):'—';
   // El mismo conteo confirmado que el detalle: incluye el día iniciado y
   // respeta pausas y suspensiones. No se reconstruye desde el reloj local.
   const dias=campana&&Number.isSafeInteger(campana.dias_cobrados)?campana.dias_cobrados:null;
-  return `<details class="admin-hig-fila pe-admin-fila" data-admin-fila="${esc(a.id)}"><summary>
+  return `<details class="admin-hig-fila pe-admin-fila" data-admin-fila="${esc(a.id)}"><summary data-cc-abrir="${esc(a.id)}" aria-haspopup="dialog">
     <span class="pe-identidad"><span class="pe-avatar" aria-hidden="true">${esc(inicial)}</span><span class="admin-hig-identidad"><b>${esc(a.titulo||'Sin título')}</b><small>${esc(p.nombre||'Sin nombre')} <span class="clase-estado clase-estado-${esc(estado[1])}">${esc(estado[0])}</span>${a.edicion_pendiente?' <span class="clase-estado clase-estado-en_revision">Cambios por revisar</span>':''}</small>${descuentoAdminPct(a)===null?'':`<span class="admin-descuento-etiqueta">−${descuentoAdminPct(a)}% GradeHub</span>`}</span></span>
-    <span class="pe-fila-metricas" data-pe-anuncio-metricas="${esc(a.id)}">${[['vistas','Vistas'],['aperturas','Aperturas'],['contactos','Contactos']].map(([k,t])=>`<span><b data-pe-conteo="${k}">${valor(k)}</b><small>${t}</small></span>`).join('')}<span><b>${numeroPrivado(dias)}</b><small>Días publicada</small></span><span class="adm-alcance" data-adm-alcance-fila="${esc(a.id)}">${alcanceFilaAdminHTML(null)}</span></span><span class="pe-ver"><i aria-hidden="true">⌄</i><span class="adm-oculto">Ver</span></span>
-    </summary><div class="admin-hig-detalle">${a.estado==='en_revision'?revisionAdminAnuncioHTML(a,p):''}${filaAdminAnuncio(a,ahora)}</div></details>`;
+    <span class="pe-fila-metricas" data-pe-anuncio-metricas="${esc(a.id)}">${[['vistas','Vistas'],['aperturas','Aperturas'],['contactos','Contactos']].map(([k,t])=>`<span><b data-pe-conteo="${k}">${valor(k)}</b><small>${t}</small></span>`).join('')}<span><b>${numeroPrivado(dias)}</b><small>Días publicada</small></span><span class="adm-alcance" data-adm-alcance-fila="${esc(a.id)}">${alcanceFilaAdminHTML(null)}</span></span><span class="pe-ver"><i aria-hidden="true">›</i><span class="adm-oculto">Abrir</span></span>
+    </summary></details>${centroAnuncioAdminHTML({p,a,estado},ahora,inicios)}`;
+}
+// La hoja del centro de control. Vive fuera de las pestañas (pintarPanelAdmin
+// la lleva a la raíz) para abrirse desde Hoy, Personas o Por cobrar.
+function centroAnuncioAdminHTML({p,a,estado},ahora,inicios=null){
+  const id=esc(a.id);
+  return `<div class="cc" role="dialog" aria-modal="true" aria-labelledby="cc-titulo-${id}" data-cc="${id}" hidden>
+    <div class="cc-hoja-centro">
+      <header class="cc-barra"><div class="cc-barra-texto"><small>${esc(p.nombre||'Sin nombre')}</small><h2 id="cc-titulo-${id}" tabindex="-1">${esc(a.titulo||'Sin título')}</h2></div>
+        <button type="button" class="cc-cerrar" data-cc-cerrar aria-label="Cerrar">✕</button></header>
+      <div class="cc-cuerpo">${a.estado==='en_revision'?revisionAdminAnuncioHTML(a,p):''}${filaAdminAnuncio(a,ahora,{inicios})}</div>
+    </div>
+  </div>`;
+}
+// Abre y cierra el centro de control. Una hoja a la vez; se recuerda cuál
+// estaba abierta para que una acción que repinta el panel la deje igual.
+function enlazarCentroAnuncioAdmin(raiz,profesores,ahora,inicios,repintar){
+  const sin={abrir:()=>false};
+  if(!raiz||typeof raiz.querySelectorAll!=='function'||typeof document==='undefined')return sin;
+  const hojas=[...raiz.querySelectorAll('.cc[data-cc]')];
+  if(!hojas.length)return sin;
+  const capa=document.createElement('div');capa.className='cc-capa pc';
+  capa.innerHTML='<div class="cc-fondo" data-cc-fondo hidden></div>';
+  hojas.forEach(h=>capa.appendChild(h));
+  (raiz.querySelector('.admin-hig')||raiz).appendChild(capa);
+  const fondo=capa.querySelector('[data-cc-fondo]');
+  const anuncios=new Map(profesores.flatMap(p=>p.anuncios||[]).map(a=>[a.id,a]));
+  let abierta=null,origen=null;
+  const enfocables=h=>[...h.querySelectorAll('button,summary,input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.getClientRects().length);
+  const cerrar=({devolverFoco=true}={})=>{
+    if(!abierta)return;
+    abierta.hidden=true;fondo.hidden=true;abierta=null;vistaAdmin.centro=null;
+    document.documentElement.classList.remove('cc-abierto');
+    if(devolverFoco&&origen&&origen.isConnected)origen.focus?.();
+    origen=null;
+  };
+  const abrir=(id,{desde=null}={})=>{
+    const h=hojas.find(x=>x.dataset.cc===id);
+    if(!h)return false;
+    if(abierta&&abierta!==h)cerrar({devolverFoco:false});
+    origen=desde||(document.activeElement!==document.body?document.activeElement:null);
+    abierta=h;vistaAdmin.centro=id;h.hidden=false;fondo.hidden=false;
+    document.documentElement.classList.add('cc-abierto');
+    h.querySelector('.cc-cuerpo')?.scrollTo?.(0,0);
+    h.querySelector('h2')?.focus?.({preventScroll:true});
+    return true;
+  };
+  // Un solo oyente para todo lo que abre una campaña: filas, Por cobrar,
+  // Hoy y la ficha de cada profe.
+  raiz.addEventListener('click',e=>{
+    const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+    const abre=t.closest('[data-cc-abrir]');
+    if(abre&&raiz.contains(abre)){e.preventDefault();abrir(abre.dataset.ccAbrir,{desde:abre});return;}
+    if(t.closest('[data-cc-cerrar]')||t.closest('[data-cc-fondo]'))cerrar();
+  });
+  capa.addEventListener('keydown',e=>{
+    if(!abierta)return;
+    const confirmando=document.getElementById('confirm-overlay')?.classList.contains('open');
+    if(e.key==='Escape'&&!confirmando){e.preventDefault();cerrar();return;}
+    if(e.key!=='Tab')return;
+    const lista=enfocables(abierta);if(!lista.length)return;
+    const primero=lista[0],ultimo=lista[lista.length-1];
+    if(e.shiftKey&&document.activeElement===primero){e.preventDefault();ultimo.focus();}
+    else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primero.focus();}
+  });
+  capa.querySelectorAll('[data-cc-pagar]').forEach(b=>b.addEventListener('click',()=>{
+    const a=anuncios.get(b.dataset.ccPagar);
+    abrirPagoCampanaAdmin(b,capa.querySelector(`#cc-hoja-${b.dataset.ccPagar}`),a&&cuentaCampanaAdmin(a,ahora,inicios),repintar,'cc');
+  }));
+  if(vistaAdmin.centro&&!abrir(vistaAdmin.centro))vistaAdmin.centro=null;
+  return {abrir,cerrar};
 }
 // Aceptar, rechazar y eliminar (Lucas, 2026-10-23). Eliminar solo aparece
 // si no hay historial que perder; si lo hay, se explica por qué y se pausa.
@@ -384,6 +505,8 @@ function fichaAdminProfesorHTML(p){
     <div data-admin-directorio="${id}"></div>
     ${ramosUniversidadPerfilHTML(p)}
     ${borradores?`<p>Borradores · ${borradores}</p>`:''}
+    ${(p.anuncios||[]).filter(a=>a.estado!=='eliminado').length?`<h4>Anuncios</h4><ul class="cc-lista">${(p.anuncios||[]).filter(a=>a.estado!=='eliminado').map(a=>{const [t,c]=estadoAdminAnuncio(a,costoCampanaClase(a.campana));
+      return `<li><button type="button" class="cc-lista-boton" data-cc-abrir="${esc(a.id)}" aria-haspopup="dialog"><span><b>${esc(a.titulo||'Sin título')}</b><small>${esc((a.ramos_siglas||[]).join(' · '))}</small></span><span class="clase-estado clase-estado-${esc(c)}">${esc(t)}</span><i aria-hidden="true">›</i></button></li>`;}).join('')}</ul>`:''}
     ${d30?barrasDetalleClaseHTML({titulo:'Alcance · últimos 30 días',filas:[{nombre:'Lo vieron',valor:d30.vieron},{nombre:'Lo abrieron',valor:d30.abrieron},{nombre:'Lo contactaron',valor:d30.contactaron}]}):''}
     ${p.panel_alumnos!=null&&p.estado==='aprobado'?`<div class="admin-hig-ficha-fila"><span><b>Panel de alumnos</b><small>${visible?'Lo ve en su menú.':'Oculto: no ve a sus alumnos ni se conecta nadie nuevo.'}</small></span>
       <button type="button" class="clase-accion" role="switch" aria-checked="${visible}" data-admin-panel-alumnos="${id}" data-activo="${!visible}" data-alumnos="${alumnos}">${visible?'Ocultar':'Mostrar'}</button></div>`:''}

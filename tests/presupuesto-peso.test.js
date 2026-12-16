@@ -18,15 +18,64 @@ const KB=1000;
 const TOPES={
   'data.js':120*KB,
   'engine.js':38*KB,
-  'app.js':458*KB,
+  // +2 KB (16-12-2026): Inicio entre semestres (src/app/entre-semestres.js),
+  // lo primero que ve el estudiante al archivar; ver el total más abajo.
+  // +2 KB (16-12-2026): «Arma tu horario» en la pestaña Agenda entre semestres
+  // (arma-tu-horario.js). Usa el armador, que ya vive en app.js.
+  // +1 KB (16-12-2026): elegir el módulo de tu U en el editor del horario
+  // (horario-clases.js); la hoja se abre desde la ficha y la Agenda.
+  // +1 KB (16-12-2026): el armador de tres columnas dentro de la pestaña
+  // «Arma tu horario» en computador, con su nombre e ícono (Lucas).
+  // +2 KB (16-12-2026): ajustes del horario en el armador (día libre, jornada,
+  // llegada, salida, campus y modalidad), pedidos por Lucas.
+  // +1 KB (16-12-2026): elegir entre qué evaluaciones se reparte el examen al
+  // eximirse (editor-pauta.js). Es el editor de evaluaciones del estudiante.
+  'app.js':467*KB,
   'app-session.js':51*KB,
   'marketplace.js':108*KB,
-  'profesor.js':123*KB,
-  'render-main.js':109*KB,
+  // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
+  // acciones, cifras y detalle). Solo admin: profesor.js se baja al abrirlo.
+  'profesor.js':125*KB,
+  // +2 KB (15-12-2026, #1882): «Cómo les fue», notas finales reales en la
+  // hoja «Cómo es este ramo». Lo usan los estudiantes al elegir ramos, así que
+  // no puede ir en profesor.js; la hoja vive en render-main.js.
+  // +4 KB (16-12-2026): «Ramos y profes» (ramos-profes.js), la pestaña que
+  // reemplaza a Estadísticas en la app. Es de estudiantes y vive junto a la
+  // hoja «Cómo es este ramo», que ya está en render-main.js.
+  // +1 KB (16-12-2026): correcciones de Ramos y profes (ficha compacta).
+  'render-main.js':117*KB,
   'render-agenda.js':25*KB,
-  'styles.css':163*KB,
+  // +1 KB (15-12-2026): rediseño de la hoja «Archivar» (resumen con promedio,
+  // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.
+  // +1 KB (16-12-2026): estilos de «Ramos y profes».
+  // +1 KB (16-12-2026): estilos de «Arma tu horario».
+  // +1 KB (16-12-2026): estilos de los ajustes del horario en el armador.
+  'styles.css':167*KB,
 };
-const TOPE_TOTAL=1165*KB;  // + 4% sobre 1.100 KB y la holgura de data.js
+// +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
+// archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
+// de semestre, que ya vive en app.js; no hay pestaña ni rol al que diferirlo.
+// +3 KB (15-12-2026): la hoja de Inicio que se arruga y cae al basurero al
+// cerrar el semestre (Lucas). Pasa una vez por semestre, pero diferirla exigía
+// un archivo nuevo en deploy.yml, el service worker y el build de iOS para ~2 KB.
+// +1 KB (15-12-2026): el rediseño de la hoja «Archivar» (estilos de arriba).
+// +3 KB (15-12-2026): «Traer desde Mi UC» y «Traer todo» (portal-uc.js). Es el primer paso de
+// la carga de ramos y semestres en la app UC (onboarding incluido); solo se
+// activa si el binario trae el plugin, pero tiene que estar al abrir.
+// +3 KB (16-12-2026): Inicio entre semestres (pasos hacia el semestre nuevo y
+// el gráfico de promedio por semestre al final de Inicio, Lucas). Es la pantalla que ve todo
+// estudiante al archivar; no hay pestaña ni rol al que diferirla.
+// +5 KB (16-12-2026): «Ramos y profes» (render-main.js y styles.css, arriba).
+// +2 KB (16-12-2026): «Arma tu horario» (app.js y styles.css, arriba).
+// +2 KB (16-12-2026): correcciones de entre semestres (revisión de Lucas) y
+// chips con lo que más se repite en las opiniones de «Ramos y profes».
+// +2 KB (16-12-2026): bloques horarios de cada U (data.js, app.js y styles.css).
+// +2 KB (16-12-2026): «Arma tu horario» como la maqueta y el armador incrustado (app.js y styles.css).
+// +2 KB (16-12-2026): ajustes del horario en el armador (app.js y styles.css).
+// +1 KB (16-12-2026): reparto del examen eximido (app.js, arriba).
+// +1 KB (16-12-2026): reparto predeterminado por el programa y editable
+// (motor, editor de evaluaciones y regla visible; todo de estudiantes).
+const TOPE_TOTAL=1193*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';

@@ -66,10 +66,10 @@ const codigos=t=>run(`extraerCodigosHorarioBuscacursos(normalizarTextoOcrHorario
   run("S.tenant='uc';S.carrera='ING-PC';S.ramos=[];globalThis.__g=0;save=()=>{__g++};renderHome=()=>{};openModal=()=>{};closeModal=()=>{};showToast=()=>{};track=()=>{};");
   run("var CURSOS_UC_FULL=[['MAT1620','Cálculo II',10],['IIC2233','Programación Avanzada',10],['FIS1514','Dinámica',10]];cargarCursosUC=async()=>true;");
   run('openAddRamoModal()');
-  chk('Agregar ramo ofrece subir la foto',/Subir foto de tu horario/.test(get('modal-content').innerHTML)&&!/Pegar horario de BuscaCursos/.test(get('modal-content').innerHTML));
+  chk('Agregar ramo ofrece subir la foto (o PDF o calendario)',/Subir tu horario \(foto, PDF o calendario\)/.test(get('modal-content').innerHTML)&&!/Pegar horario de BuscaCursos/.test(get('modal-content').innerHTML));
   run('abrirImportarHorarioBuscacursos()');
   const modal=get('modal-content').innerHTML;
-  chk('el modal pide una imagen y dice que no sale del teléfono',/type="file"[^>]*accept="image\/\*"/.test(modal)&&/no sale de tu dispositivo/.test(modal));
+  chk('el modal pide una imagen (o PDF o .ics) y dice que no sale del teléfono',/type="file"[^>]*accept="[^"]*image\/\*[^"]*"/.test(modal)&&/(no|nada) sale de tu dispositivo/.test(modal));
   chk('pegar texto queda como alternativa',/<details[^>]*horario-texto-alt/.test(modal)&&/m-horario-texto/.test(modal));
   run("leerFotoOcr=async(f,p)=>{p&&p(0.5);return [{texto:'Horario 2026-2\\nMAT1620-3 MAT1620-3\\n1IC2233-2 | FIS1514-\\nCAT',palabras:[]}];}");
   const input={files:[{type:'image/png',size:200000}],value:'x',disabled:false};

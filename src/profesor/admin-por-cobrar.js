@@ -97,7 +97,7 @@ function campanaCobroAdminHTML(k,ahora){
   const boton=k.saldo>0?`<button type="button" class="${k.enCurso?'clase-accion':'accion-principal'}" data-pc-pagar="${esc(a.id)}" aria-expanded="false" aria-controls="pc-hoja-${esc(a.id)}">${k.enCurso?'Cobrar ahora':'Marcar pagado'}</button>`
     :k.pagadoPublicacion>0?`<button type="button" class="clase-accion" data-pc-deshacer="${esc(a.id)}">Deshacer</button>`:'';
   return `<li class="pc-campana" data-pc-campana="${esc(a.id)}">
-    <div class="pc-c-id"><b>${esc(a.titulo||'Sin título')}</b>${chipCampanaAdmin(k,ahora)}<small>${esc(meta)}</small></div>
+    <div class="pc-c-id"><button type="button" class="pc-c-ver" data-cc-abrir="${esc(a.id)}" aria-haspopup="dialog"><b>${esc(a.titulo||'Sin título')}</b><span class="pc-c-ver-pista">Abrir campaña <i aria-hidden="true">›</i></span></button>${chipCampanaAdmin(k,ahora)}<small>${esc(meta)}</small></div>
     <div class="pc-c-consumo">${barraCobroAdminHTML([[k.enCurso?'curso':k.saldo?'debe':'pagado',k.consumido],['resto',Math.max(0,(tope||k.consumido)-k.consumido)]],'pc-barra-fina')}
       <small><span>${esc(pesosClase(k.consumido))}${tope?` de ${esc(pesosClase(tope))}`:''}</span>${pct!=null?`<span>${pct}%</span>`:''}</small></div>
     <span class="pc-num pc-c-pagado"><small>Pagado</small><b class="${k.pagado?'pc-ok':''}">${esc(pesosClase(k.pagado))}</b></span>
@@ -106,14 +106,14 @@ function campanaCobroAdminHTML(k,ahora){
     <div class="pc-hoja" id="pc-hoja-${esc(a.id)}" data-pc-hoja="${esc(a.id)}" hidden></div>
   </li>`;
 }
-function hojaPagoAdminHTML(k){
-  const id=esc(k.a.id);
+function hojaPagoAdminHTML(k,prefijo='pc'){
+  const id=esc(prefijo+'-'+k.a.id);
   return `<fieldset class="pc-pago"><legend>Marcar pagado</legend>
     <div class="pc-opciones" role="radiogroup" aria-label="Monto">
       <button type="button" role="radio" aria-checked="true" data-pc-opcion="todo">Todo · ${esc(pesosClase(k.saldo))}</button>
       <button type="button" role="radio" aria-checked="false" data-pc-opcion="otro">Otro monto</button></div>
-    <label class="adm-oculto" for="pc-monto-${id}">Monto pagado</label>
-    <input id="pc-monto-${id}" class="pc-monto" type="text" inputmode="numeric" autocomplete="off" data-pc-monto value="${esc(textoPesosEscrito(k.saldo))}" readonly>
+    <label class="adm-oculto" for="monto-${id}">Monto pagado</label>
+    <input id="monto-${id}" class="pc-monto" type="text" inputmode="numeric" autocomplete="off" data-pc-monto value="${esc(textoPesosEscrito(k.saldo))}" readonly>
     <p class="pc-queda" data-pc-queda>Queda <b>$0</b></p>
     <p class="profesor-info" role="alert" data-pc-error></p>
     <div class="pc-pago-acciones"><button type="button" class="clase-accion" data-pc-cancelar>Cancelar</button><button type="button" class="accion-principal" data-pc-confirmar>Marcar pagado</button></div>
@@ -125,7 +125,7 @@ function porCobrarAdminHTML(profesores,ahora=Date.now(),inicios=null){
   const cifra=(clase,titulo,valor,pie)=>`<div class="pc-cifra"><span><i class="pc-punto pc-${clase}" aria-hidden="true"></i>${esc(titulo)}</span><strong>${esc(valor)}</strong><small>${esc(pie)}</small></div>`;
   const proximo=px?`<div class="pc-proximo"><span>Próximo cobro</span><strong>${esc(pesosClase(px.k.saldo))}</strong>
       <small><b>${esc(px.p.nombre||'Sin nombre')}</b> · ${esc(px.k.a.titulo||'Sin título')} · ${esc(cuandoTerminoAdmin(px.k,ahora))}</small>
-      <button type="button" class="accion-principal" data-pc-ir="${esc(px.k.a.id)}" data-pc-ir-prof="${esc(px.p.user_id)}">${px.k.enCurso?'Ver campaña':'Marcar pagado'}</button></div>`
+      ${px.k.enCurso?`<button type="button" class="accion-principal" data-cc-abrir="${esc(px.k.a.id)}" aria-haspopup="dialog">Ver campaña</button>`:`<button type="button" class="accion-principal" data-pc-ir="${esc(px.k.a.id)}" data-pc-ir-prof="${esc(px.p.user_id)}">Marcar pagado</button>`}</div>`
     :'<div class="pc-proximo pc-proximo-vacio"><span>Próximo cobro</span><strong>Al día</strong><small>Nadie debe nada.</small></div>';
   const fila=({p,campanas,debe,enCurso,pagado,atrasadas,sinCosto})=>{
     const n=campanas.length+sinCosto,sub=`${n} ${n===1?'campaña':'campañas'}${!campanas.length?' · sin costo':!debe&&!enCurso?' · al día':''}`;
@@ -150,6 +150,8 @@ function porCobrarAdminHTML(profesores,ahora=Date.now(),inicios=null){
   </section>`;
 }
 // Pagar suma al cobro de la publicación actual: lo de antes no se pisa.
+// Apretar una campaña abre su centro de control (data-cc-abrir, un solo
+// oyente en pintarPanelAdmin).
 function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar){
   const caja=raiz.querySelector('[data-admin-por-cobrar]');
   if(!caja||typeof caja.querySelectorAll!=='function')return;
@@ -166,40 +168,7 @@ function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar){
     const boton=abrirProfe(b.dataset.pcIrProf,b.dataset.pcIr);
     if(boton&&!cuentas.get(b.dataset.pcIr)?.enCurso)boton.click();
   }));
-  caja.querySelectorAll('[data-pc-pagar]').forEach(b=>b.addEventListener('click',()=>{
-    const k=cuentas.get(b.dataset.pcPagar),hoja=caja.querySelector(`#pc-hoja-${b.dataset.pcPagar}`);
-    if(!k||!hoja)return;
-    if(!hoja.hidden){hoja.hidden=true;b.setAttribute('aria-expanded','false');return;}
-    hoja.innerHTML=hojaPagoAdminHTML(k);hoja.hidden=false;b.setAttribute('aria-expanded','true');
-    const monto=hoja.querySelector('[data-pc-monto]'),queda=hoja.querySelector('[data-pc-queda]'),error=hoja.querySelector('[data-pc-error]');
-    const opciones=[...hoja.querySelectorAll('[data-pc-opcion]')],confirmar=hoja.querySelector('[data-pc-confirmar]');
-    campoPesos(monto);
-    const leer=()=>pesosDeTexto(monto.value);
-    const actualizar=()=>{const v=leer();queda.innerHTML=`Queda <b>${esc(pesosClase(Number.isSafeInteger(v)?Math.max(0,k.saldo-v):k.saldo))}</b>`;error.textContent='';monto.removeAttribute('aria-invalid');};
-    opciones.forEach(o=>o.addEventListener('click',()=>{
-      const todo=o.dataset.pcOpcion==='todo';
-      opciones.forEach(x=>x.setAttribute('aria-checked',String(x===o)));
-      if(todo){monto.value=textoPesosEscrito(k.saldo);monto.readOnly=true;monto.setAttribute('readonly','');}
-      else{monto.readOnly=false;monto.removeAttribute('readonly');monto.value='';monto.focus();}
-      actualizar();
-    }));
-    monto.addEventListener('input',actualizar);
-    hoja.querySelector('[data-pc-cancelar]').addEventListener('click',()=>{hoja.hidden=true;b.setAttribute('aria-expanded','false');b.focus();});
-    confirmar.addEventListener('click',async()=>{
-      const v=leer();
-      if(!Number.isSafeInteger(v)||v<1||v>k.saldo){error.textContent=`Escribe un monto entre $1 y ${pesosClase(k.saldo)}.`;monto.setAttribute('aria-invalid','true');monto.focus();return;}
-      const total=k.pagadoPublicacion+v;
-      if(confirmar.disabled||total>5000000)return;
-      confirmar.disabled=true;
-      try{
-        const r=await marcarCobroAdmin({p_anuncio_id:k.a.id,p_publicado_at:k.a.publicado_at,p_estado:'cobrado',p_monto_clp:total});
-        if(r.error||r.data!==true){error.textContent=r.error?.message||'No se guardó el pago. Actualiza e intenta de nuevo.';return;}
-        showToast(`Pago de ${pesosClase(v)} registrado`);await repintar();
-      }catch(e){error.textContent='No pudimos guardar el pago. Revisa tu conexión.';}
-      finally{if(confirmar.isConnected)confirmar.disabled=false;}
-    });
-    (opciones[0]||monto).focus();
-  }));
+  caja.querySelectorAll('[data-pc-pagar]').forEach(b=>b.addEventListener('click',()=>abrirPagoCampanaAdmin(b,caja.querySelector(`#pc-hoja-${b.dataset.pcPagar}`),cuentas.get(b.dataset.pcPagar),repintar)));
   caja.querySelectorAll('[data-pc-deshacer]').forEach(b=>b.addEventListener('click',()=>{
     const k=cuentas.get(b.dataset.pcDeshacer);if(!k)return;
     showConfirm('¿Deshacer el pago?',`Se quita el pago de ${pesosClase(k.pagadoPublicacion)} de esta publicación y vuelve a quedar por cobrar.`,async()=>{
@@ -211,4 +180,38 @@ function enlazarPorCobrarAdmin(raiz,profesores,ahora,inicios,repintar){
     },{label:'Deshacer',danger:false,focusCancel:true});
   }));
   return {abrirProfe};
+}
+// La hoja de «Marcar pagado»: la usan Por cobrar y el centro de control.
+function abrirPagoCampanaAdmin(b,hoja,k,repintar,prefijo='pc'){
+  if(!k||!hoja)return;
+  if(!hoja.hidden){hoja.hidden=true;b.setAttribute('aria-expanded','false');return;}
+  hoja.innerHTML=hojaPagoAdminHTML(k,prefijo);hoja.hidden=false;b.setAttribute('aria-expanded','true');
+  const monto=hoja.querySelector('[data-pc-monto]'),queda=hoja.querySelector('[data-pc-queda]'),error=hoja.querySelector('[data-pc-error]');
+  const opciones=[...hoja.querySelectorAll('[data-pc-opcion]')],confirmar=hoja.querySelector('[data-pc-confirmar]');
+  campoPesos(monto);
+  const leer=()=>pesosDeTexto(monto.value);
+  const actualizar=()=>{const v=leer();queda.innerHTML=`Queda <b>${esc(pesosClase(Number.isSafeInteger(v)?Math.max(0,k.saldo-v):k.saldo))}</b>`;error.textContent='';monto.removeAttribute('aria-invalid');};
+  opciones.forEach(o=>o.addEventListener('click',()=>{
+    const todo=o.dataset.pcOpcion==='todo';
+    opciones.forEach(x=>x.setAttribute('aria-checked',String(x===o)));
+    if(todo){monto.value=textoPesosEscrito(k.saldo);monto.readOnly=true;monto.setAttribute('readonly','');}
+    else{monto.readOnly=false;monto.removeAttribute('readonly');monto.value='';monto.focus();}
+    actualizar();
+  }));
+  monto.addEventListener('input',actualizar);
+  hoja.querySelector('[data-pc-cancelar]').addEventListener('click',()=>{hoja.hidden=true;b.setAttribute('aria-expanded','false');b.focus();});
+  confirmar.addEventListener('click',async()=>{
+    const v=leer();
+    if(!Number.isSafeInteger(v)||v<1||v>k.saldo){error.textContent=`Escribe un monto entre $1 y ${pesosClase(k.saldo)}.`;monto.setAttribute('aria-invalid','true');monto.focus();return;}
+    const total=k.pagadoPublicacion+v;
+    if(confirmar.disabled||total>5000000)return;
+    confirmar.disabled=true;
+    try{
+      const r=await marcarCobroAdmin({p_anuncio_id:k.a.id,p_publicado_at:k.a.publicado_at,p_estado:'cobrado',p_monto_clp:total});
+      if(r.error||r.data!==true){error.textContent=r.error?.message||'No se guardó el pago. Actualiza e intenta de nuevo.';return;}
+      showToast(`Pago de ${pesosClase(v)} registrado`);await repintar();
+    }catch(e){error.textContent='No pudimos guardar el pago. Revisa tu conexión.';}
+    finally{if(confirmar.isConnected)confirmar.disabled=false;}
+  });
+  (opciones[0]||monto).focus();
 }

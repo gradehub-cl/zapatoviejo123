@@ -6,7 +6,7 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  create table user_ramos(user_id uuid primary key references auth.users(id),data jsonb);
  create table catalogo_uc(sigla text primary key,nombre text,creditos int,busqueda text);
  create table catalog_reports(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),tenant text,carrera text,ramo text,ramo_norm text,estructura jsonb,huella text,nota text,created_at timestamptz default now());`);
- for(const f of ['clases_particulares','admin_clases','administradores','catalog_consensus','consenso_periodo','pautas_banco','discrepancias_nota'])await db.exec(read('supabase/'+f+'.sql'));
+ for(const f of ['clases_particulares','admin_clases','administradores','catalog_consensus','programas_proteccion','consenso_periodo','pautas_banco','discrepancias_nota'])await db.exec(read('supabase/'+f+'.sql'));
  for(let i=1;i<=4;i++)await db.query('insert into auth.users(id) values($1)',[id(i)]);
  await db.query('insert into admin.administradores(user_id) values($1)',[id(1)]);
  for(const i of [2,3])await db.query(`insert into user_ramos values($1,'{"tenant":"uc","onboardingDone":true}')`,[id(i)]);

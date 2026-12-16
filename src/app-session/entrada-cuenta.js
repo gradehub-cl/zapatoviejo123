@@ -243,7 +243,9 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
 // Lo que trabaja sobre S: va con el estado ya reconciliado con la nube.
 function tareasConEstadoAlEntrar(){
   // Con la nube ya conciliada: si esta cuenta vio la invitación a la app en
-  // otro dispositivo, no vuelve a salir.
+  // otro dispositivo hace menos de un mes, o ya usa la app, no sale. En la app
+  // nativa se anota que esta cuenta la usa.
+  if(typeof marcarAppNativaUsada==='function')marcarAppNativaUsada();
   if(typeof mostrarInvitacionAppWeb==='function')mostrarInvitacionAppWeb();
   // No bloquea la entrada: es una lectura de red y la app ya está en pantalla.
   // Si llega con algo, repinta y lo dice — una pauta no aparece en silencio.

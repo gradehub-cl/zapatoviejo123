@@ -38,6 +38,18 @@ try{
  const duplicadoSeccion=await archivo(2,23);
  assert.deepEqual(await enviar(duplicadoSeccion,'d'.repeat(64),'udd','SYN200',1),{duplicado:true});
  await q("delete from storage.objects where name=$1",[duplicadoSeccion]);
+ // Subió sin permiso para Anthropic y vuelve a subir el mismo PDF con permiso:
+ // se suma el permiso a su envío pendiente (sin sigla, como UNAB); nunca al de otra persona.
+ const conPermiso=(ruta,sha)=>q("select enviar_programa('udd',null,null,'Curso sin sigla','2026-2','ramo-sin-sigla',$1,512,$2,2,true,null,true) r",[ruta,sha]).then(x=>x[0].r);
+ const sinPermiso=await archivo(2,24);
+ assert.equal((await enviar(sinPermiso,'7'.repeat(64),'udd',null)).id,id(24));
+ await db.exec('reset role');await q("update programas_enviados set ramo='Curso sin sigla' where id=$1",[id(24)]);await sesion(2);
+ assert.equal((await q('select autoriza_ia from programas_enviados where id=$1',[id(24)]))[0].autoriza_ia,false);
+ const reenvio=await archivo(2,25);
+ assert.deepEqual(await conPermiso(reenvio,'7'.repeat(64)),{id:id(24),reusado:true},'el mismo PDF con permiso reusa su envío');
+ assert.equal((await q('select autoriza_ia from programas_enviados where id=$1',[id(24)]))[0].autoriza_ia,true);
+ assert.deepEqual(await conPermiso(reenvio,'7'.repeat(64)),{duplicado:true},'ya con permiso vuelve a ser duplicado');
+ await db.exec('reset role');await q("delete from storage.objects where name=any($1)",[[reenvio,sinPermiso]]);await q('delete from programas_enviados where id=$1',[id(24)]);await sesion(2);
  await sesion(3);assert.equal((await q("select * from storage.objects where bucket_id='programas'")).length,0,'admin sin MFA no ve archivos');await assert.rejects(q('select admin_programas_enviados(null)'),/Sin acceso/);
  await sesion(3,'aal2');assert.equal((await q("select * from storage.objects where bucket_id='programas'")).length,3);assert.equal((await q('select admin_programas_enviados(null) r'))[0].r.length,3);
  await q("select admin_revisar_programa($1,'descartado','Falta el período del programa')",[id(10)]);

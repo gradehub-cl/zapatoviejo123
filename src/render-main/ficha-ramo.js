@@ -676,6 +676,21 @@ function renderRamo(){
       ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:''}
     </div>`;
     cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
+    // Con Canvas conectado y el PDF del programa a la vista, traerlo pasa a
+    // ser la acción principal: el formulario lo adjunta solo y la persona
+    // solo da el permiso para leerlo (Lucas 15-12).
+    if(ofrecePdf&&typeof programaCanvasDelRamo==='function')programaCanvasDelRamo(r).then(encontrado=>{
+      const boton=cl.querySelector('[data-ficha-subir-pdf]'),armar=boton?.previousElementSibling;
+      if(!encontrado||!boton?.isConnected||currentRamoId!==r.id||!armar)return;
+      boton.textContent='Traer programa de Canvas';
+      boton.className='btn-primary empty-accion';
+      armar.className='empty-accion empty-accion-pdf';
+      armar.before(boton);
+      if(!avisoSeccion){
+        const texto=boton.parentElement.querySelector('.empty-sub');
+        if(texto)texto.textContent='Encontramos «'+encontrado.nombre+'» en tu Canvas. Lo leemos y te proponemos las ponderaciones para que las revises.';
+      }
+    });
   }
   const series=seriesNumeradasFicha(r.categorias.filter(c=>!(categoriaEximida(r,c)&&eximicion&&eximicion.regla.ocultaEvaluacion===true)));
   const listasSeries=new Map();

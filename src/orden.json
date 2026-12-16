@@ -8,6 +8,8 @@
     "src/app/armador-horario.js",
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
+    "src/app/arma-tu-horario.js",
+    "src/app/entre-semestres.js",
     "src/app/persistencia-y-normalizacion.js",
     "src/app/identidad.js",
     "src/app/catalogo-carga.js",
@@ -68,9 +70,11 @@
     "src/app/historial-periodos.js",
     "src/app/historial-renombrar.js",
     "src/app/cierre-semestre.js",
+    "src/app/cierre-carpeta.js",
     "src/app/historial-agregar.js",
     "src/app/avance-curricular.js",
     "src/app/ficha-academica.js",
+    "src/app/portal-uc.js",
     "src/app/programas-pdf.js",
     "src/app/datos-importar-exportar.js",
     "src/app/cuenta-borrado.js",
@@ -194,6 +198,7 @@
     "src/render-main/profesor-calificar.js",
     "src/render-main/ramo-calificar.js",
     "src/render-main/ramo-resumen.js",
+    "src/render-main/ramos-profes.js",
     "src/render-main/fin-de-archivo.js"
   ],
   "render-agenda.js": [

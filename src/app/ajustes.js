@@ -45,7 +45,8 @@ function openSettings(){
     canvas:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONO_CANVAS+'</svg>',
     webcursos:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+PERFIL_ICONOS.ficha+'</svg>',
     apariencia:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-    agentes:enAppNativa()?MARCAS_AGENTES.claude:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h.01M8 13h.01M11 9h5M11 13h5M8 17h8"/></svg>',
+    // El logo de Claude también en la web (Lucas, 2026-12-15): antes solo en la app.
+    agentes:MARCAS_AGENTES.claude,
     sugerencias:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/></svg>',
     avisos:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
     datos:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v7c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12v7c0 1.7 3.1 3 7 3s7-1.3 7-3v-7"/></svg>',
@@ -199,51 +200,8 @@ function openSettings(){
       <div class="accent-grid" id="s-acento-grid" role="radiogroup" aria-label="Color de acento"></div>
       <label class="modal-label accent-picker-label">Fondo</label>
       <div class="fondo-grid" id="s-fondo-grid" role="radiogroup" aria-label="Fondo de la app"></div>`;
-    // Una sola forma de conectar: crear la URL y pegarla en el agente.
-    if(section==='agentes')return currentUser?`
-      <div class="agent-explainer">
-        <b>Qué puede hacer</b>
-        ${enAppNativa()
-          ?'<span>Puede leer tus ramos, notas y fechas, simular escenarios y preparar propuestas de ramos, ponderaciones, notas y fechas.</span><span class="agent-explainer-no">Tú revisas y eliges qué propuestas aplicar en GradeHub.</span>'
-          :'<span>Ver tus ramos, notas y fechas, simular escenarios, agregar un ramo y proponerte ponderaciones que tú confirmas.</span><span class="agent-explainer-no">No puede escribir tus notas ni borrar nada.</span>'}
-      </div>
-
-      <label class="modal-label">1. Pregúntale a tu agente dónde conectarlo</label>
-      <p class="settings-help" style="margin-top:0;">Pégalo en el chat y te dirá dónde agregar el conector.</p>
-      <div class="agent-prompt-box">
-        <p id="s-agent-prompt-text" class="agent-prompt-text">Quiero conectar GradeHub a este agente mediante una URL MCP. Explícame paso a paso dónde debo agregar un conector o servidor MCP en esta aplicación. No me pidas que envíe la URL por el chat: debo pegarla directamente en la configuración del conector.</p>
-        <button type="button" class="agent-refresh" data-accion="copiarPromptConectorAgente">Copiar mensaje para mi agente</button>
-      </div>
-
-      <label class="modal-label">2. Ponle un nombre a la conexión</label>
-      <p class="settings-help" style="margin-top:0;">Para reconocerlo en la lista.</p>
-      <div class="modal-input" style="margin-bottom:12px;"><input type="text" id="s-agent-url-nombre" placeholder="Ej: Mi agente" maxlength="60" autocomplete="off"/></div>
-
-      <label class="modal-label">3. Crea la URL y agrégala al conector</label>
-      <p class="settings-help" style="margin-top:0;">Pégala donde te indicó tu agente. Dura 90 días y se muestra una vez.</p>
-      <button type="button" class="settings-reset-btn agent-url-create" id="s-agent-url-create" data-accion="crearUrlAgente">Crear URL de conexión</button>
-      <div id="s-agent-url" class="agent-url-wrap" aria-live="polite"></div>
-
-      <div id="s-agent-canvas" class="agent-canvas" hidden></div>
-
-      <div class="agent-list-heading"><label class="modal-label">Agentes conectados</label><span>Los puedes desconectar cuando quieras.</span></div>
-      <button type="button" class="agent-refresh" data-accion="cargarAgentesConectados">Actualizar lista</button>
-      <div id="s-agent-list" class="agent-list" aria-live="polite"></div>
-
-      <div class="agent-proposal-entry agent-prompt-picker"><div>
-        <b>Ideas para pedirle</b>
-        <span>Elige un mensaje y pégalo en el chat.</span>
-        <select class="feedback-select" id="s-agent-prompt-pick" data-al-cambiar="pintarPromptAgente" aria-label="Qué pedirle a tu agente">
-          ${Object.entries(PROMPTS_AGENTE).filter(([,p])=>!p.soloApp||enAppNativa()).map(([clave,p])=>`<option value="${esc(clave)}">${esc(p.titulo)}</option>`).join('')}
-        </select>
-        <span id="s-agent-prompt-bajada">${esc(PROMPTS_AGENTE.repaso.bajada)}</span>
-        <details class="agent-prompt-ver"><summary>Ver el mensaje</summary><span id="s-agent-prompt-texto">${esc(PROMPTS_AGENTE.repaso.texto)}</span></details>
-      </div><button type="button" class="agent-refresh" data-accion="copiarPromptAgente">Copiar</button></div>
-
-      <div class="agent-proposal-entry"><div><b>Ponderaciones por revisar</b><span>Nada cambia hasta que la confirmes.</span></div><button type="button" class="agent-refresh" data-accion="cargarPropuestasPautaAgente" data-args="[{&quot;mostrar&quot;:true,&quot;avisar&quot;:true}]">Ver propuestas</button></div>
-
-      ${enAppNativa()?`<ul class="agent-brand-footer" aria-label="Ejemplos de agentes compatibles"><li>${MARCAS_AGENTES.claude}Claude</li><li>${MARCAS_AGENTES.chatgpt}ChatGPT</li></ul>`:''}`
-      :`<div class="feedback-empty"><b>Necesitas iniciar sesión</b><p>Así puedes ver y desconectar tus agentes.</p></div>`;
+    // Elegir el agente, crear el enlace y pegarlo: agentes-conexion.js.
+    if(section==='agentes')return htmlSeccionAgentes();
     if(section==='sugerencias'){
       const contacto=`<p class="feedback-contact">¿Prefieres escribirnos por correo? <a id="feedback-contact" href="${esc(correoSugerenciaHref())}" data-accion="actualizarCorreoSugerencia">gradehub.app@gmail.com</a></p>`;
       return currentUser?`
@@ -316,7 +274,7 @@ function openSettings(){
     // Cada grupo va en su propia caja: en la app es la tarjeta agrupada de iOS;
     // en la web la caja no se ve (display:contents).
     const grupos=[];results.forEach(x=>{const g=grupos[grupos.length-1];if(g&&g[0]===x[0])g[1].push(x);else grupos.push([x[0],[x]]);});
-    nav.innerHTML=grupos.map(([group,filas])=>`<div class="settings-nav-group">${group}</div><div class="settings-nav-card">${filas.map(([,id,title,detail])=>`<button type="button" class="settings-nav-item${id===activeSection?' active':''}" data-settings-section="${id}"${id===activeSection?' aria-current="page"':''}><span class="settings-nav-icon" aria-hidden="true">${icons[id]}</span><span><b>${title}</b><small>${detail}</small></span>${id==='agentes'&&enAppNativa()?`<span class="agent-brand-peek" aria-hidden="true">${MARCAS_AGENTES.chatgpt}</span>`:''}<span class="settings-nav-chevron" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')||`<p class="settings-search-empty">No encontramos esa opción. Prueba con ${soloProfesor?'«correo», «fondo» o «cuenta»':'«carrera», «correo» o «fondo»'}.</p>`;
+    nav.innerHTML=grupos.map(([group,filas])=>`<div class="settings-nav-group">${group}</div><div class="settings-nav-card">${filas.map(([,id,title,detail])=>`<button type="button" class="settings-nav-item${id===activeSection?' active':''}" data-settings-section="${id}"${id===activeSection?' aria-current="page"':''}><span class="settings-nav-icon" aria-hidden="true">${icons[id]}</span><span><b>${title}</b><small>${detail}</small></span>${id==='agentes'?`<span class="agent-brand-peek" aria-hidden="true">${MARCAS_AGENTES.chatgpt}</span>`:''}<span class="settings-nav-chevron" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')||`<p class="settings-search-empty">No encontramos esa opción. Prueba con ${soloProfesor?'«correo», «fondo» o «cuenta»':'«carrera», «correo» o «fondo»'}.</p>`;
     document.getElementById('settings-search-status').textContent=settingsSearch.trim()?`${results.length} ${results.length===1?'sección encontrada':'secciones encontradas'}`:'';
     document.querySelectorAll('[data-settings-section]').forEach(b=>b.onclick=()=>{
       if(b.dataset.settingsSection==='clave'){abrirCambioClaveCuenta();return;}
@@ -328,12 +286,18 @@ function openSettings(){
   }
   function renderSettings(){
     const current=sections.find(x=>x[1]===activeSection);
+    // Entrando desde Perfil (o Inicio) a una sola sección, en computador se ve
+    // como una página entera de esa pestaña: sin el índice de Ajustes al lado y
+    // con «‹ Perfil» a la vista. Antes abría una ventana angosta con todo
+    // Ajustes adentro y, al moverse por el índice, volver dejaba a la persona
+    // dentro de Ajustes en vez de en Perfil (Lucas, 2026-12-16).
+    const directo=!!(volverA&&activeSection&&activeSection===directSection);
     document.getElementById('modal-content').innerHTML=`
-      <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}">
+      <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}${directo?' settings-directo':''}">
         <div id="modal-titulo" class="modal-title settings-modal-title">Ajustes</div>
         <button type="button" class="settings-cerrar" data-accion="closeModal">Cerrar</button>
       </div>
-      <div class="settings-shell${activeSection?' settings-detail-open':''}">
+      <div class="settings-shell${activeSection?' settings-detail-open':''}${directo?' settings-directo':''}">
         <nav class="settings-nav" aria-label="Secciones de Ajustes">
           <label class="settings-search-label" for="settings-search">Buscar en Ajustes</label>
           <input type="search" class="settings-search" id="settings-search" value="${esc(settingsSearch)}" placeholder="Buscar en Ajustes" autocomplete="off" aria-controls="settings-nav-list"/>
@@ -386,7 +350,7 @@ function openSettings(){
     // Al SALIR de la pantalla la URL se olvida: es una llave y no tiene por qué
     // seguir viva en memoria mientras alguien anda en Apariencia.
     if(activeSection!=='agentes')olvidarUrlAgente();
-    if(activeSection==='agentes'&&currentUser){pintarUrlAgente();cargarAgentesConectados();cargarCanvasAgente();}
+    if(activeSection==='agentes'&&currentUser)abrirSeccionAgentes();
     if(activeSection==='perfil'){
       const inp=document.getElementById('s-name');
       if(inp){

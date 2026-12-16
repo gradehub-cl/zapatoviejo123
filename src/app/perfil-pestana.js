@@ -30,11 +30,14 @@ const PERFIL_ICONOS={
   canvas:ICONO_CANVAS,
   archivar:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/>',
   calculadora:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 8h10M8 13h2m4 0h2m-8 4h2m4 0h2"/>',
+  miuc:'<path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   ficha:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m-3 3 3 3 3-3"/>',
   webcursos:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m-3 3 3 3 3-3"/>',
   horario:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="4"/>',
   apariencia:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   avisos:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  // Un brillo: lo que la gente reconoce como «IA», sin la marca de nadie.
+  conectarAgente:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 15.5c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z"/>',
   agentes:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h.01M8 13h.01M11 9h5M11 13h5M8 17h8"/>',
   sugerencias:'<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/>',
   clave:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
@@ -50,9 +53,12 @@ const PERFIL_ACCIONES={
   calendario:()=>openSettings('calendario',{volverA:'Perfil'}),
   canvas:()=>openSettings('canvas',{volverA:'Perfil'}),
   webcursos:()=>openSettings('webcursos',{volverA:'Perfil'}),
+  // Visto el Wrapped, se vuelve a ver desde acá (Lucas, 2026-12-15).
+  wrapped:()=>{if(typeof abrirWrapped==='function')abrirWrapped();},
   apariencia:()=>openSettings('apariencia',{volverA:'Perfil'}),
   avisos:()=>openSettings('avisos',{volverA:'Perfil'}),
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),
+  conectarAgente:()=>openSettings('agentes',{volverA:'Perfil'}),
   sugerencias:()=>openSettings('sugerencias',{volverA:'Perfil'}),
   tutorial:()=>repetirTutorial(),
   datos:()=>openSettings('datos',{volverA:'Perfil'}),
@@ -67,6 +73,7 @@ const PERFIL_ACCIONES={
   archivar:()=>confirmArchiveSemester(),
   calculadora:()=>openCalculadoraApp(),
   ficha:()=>openAvanceCurricular(),
+  miuc:()=>traerTodoDePortalUC(),
   horario:()=>abrirImportarHorarioBuscacursos(),
   // Como en Ajustes de iOS: cerrar sesión se confirma, porque un toque por
   // error te saca de la app. Las notas quedan en la cuenta.
@@ -83,10 +90,12 @@ const PERFIL_PALABRAS={
   archivar:'cerrar terminar semestre nuevo archivar',
   calculadora:'calculadora nota puntaje escala exigencia',
   ficha:'avance curricular semestres pasados historial ramos aprobados',
+  miuc:'mi uc portal uc importar traer todo ramos horario semestres pasados notas ficha carga academica',
   horario:'foto horario buscacursos clases salas',
   apariencia:'tema claro oscuro modo color acento fondo',
   avisos:'notificaciones avisos push alertas amigos grupos salas evaluaciones pruebas recordatorio',
   agentes:'chatgpt claude gemini inteligencia artificial agente conectar url',
+  conectarAgente:'chatgpt claude gemini inteligencia artificial ia agente conectar',
   clave:'contraseña clave password seguridad',
   sugerencias:'ayuda problema reportar falla comentario contactar soporte',
   tutorial:'tutorial ayuda como funciona guia recorrido aprender empezar',
@@ -123,18 +132,22 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conHorario=false,conSesion,conClave=false,conCanvas=false,conPortalNotas='',conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conPortalNotas='',conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
   ];
   const semestre=[['academico','Universidad y carrera'],['calendario','Calendario']];
+  // Mi UC primero: con un login trae el semestre y los semestres pasados (portal-uc.js).
+  if(conMiUC)semestre.unshift(['miuc','Traer todo desde Mi UC']);
   if(conCanvas)semestre.push(['canvas','Canvas']);
   if(conPortalNotas)semestre.push(['webcursos',conPortalNotas]);
   if(hayRamos)semestre.push(['archivar','Archivar semestre']);
   const herramientas=[['calculadora','Calculadora de nota']];
   if(conFicha)herramientas.push(['ficha','Cargar semestres pasados']);
   if(conHorario)herramientas.push(['horario','Subir foto de tu horario']);
+  // Conectar tu IA, hasta que un agente lo use una vez (Lucas, 2026-12-15).
+  if(conAgente)herramientas.push(['conectarAgente','Conectar tu IA']);
   // Con username, compartir el perfil va al lado, como en Instagram.
   const cuenta=conAmigos?[['username','Username'],...(conUsername?[['compartir','Compartir perfil']]:[]),['datos','Datos y cuenta']]:[['datos','Datos y cuenta']];
   if(conClave)cuenta.splice(cuenta.length-1,0,['clave','Cambiar contraseña']);
@@ -166,12 +179,14 @@ function renderPerfil(){
     // Donde sabemos leer la foto (UC y FEN), igual que Agregar ramo y el menú.
     conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
+    conMiUC:typeof portalUCDisponible==='function'&&portalUCDisponible(),
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
     conPortalNotas:typeof moodleNotasDisponible==='function'&&moodleNotasDisponible()?portalNotasTenant().nombre:'',
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),
     conUsername:!!(typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username),
     conAvisos:typeof avisosSeccionDisponible==='function'&&avisosSeccionDisponible(),
-    conTutorial:typeof tutorialDisponible==='function'&&tutorialDisponible()
+    conTutorial:typeof tutorialDisponible==='function'&&tutorialDisponible(),
+    conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas()
   });
   const username=typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username;
   // Bajo el @: cuántos amigos y grupos, si la lista ya llegó (nunca un «0» inventado).
@@ -181,7 +196,8 @@ function renderPerfil(){
   const flecha='<svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const conBuscador=typeof enAppNativa==='function'&&enAppNativa();
   const fila=([clave,titulo])=>{
-    const conMarcas=clave==='agentes'&&conBuscador;
+    // El logo de Claude en la app y en la web (Lucas, 2026-12-15).
+    const conMarcas=clave==='agentes';
     const icono=clave==='calendario'?iconoGoogleCalendar():`<svg class="ic" viewBox="0 0 24 24">${PERFIL_ICONOS[clave]||''}</svg>`;
     return `<li data-buscar data-clave="${esc(clave)}" data-titulo="${esc(titulo)}"><button type="button" class="perfil-fila" data-perfil="${clave}">
       <span class="perfil-icono" aria-hidden="true">${conMarcas?MARCAS_AGENTES.claude:icono}</span>
@@ -210,6 +226,7 @@ function renderPerfil(){
     <span class="settings-search-status" id="perfil-buscar-estado" role="status"></span>
     <p class="perfil-buscar-vacio settings-search-empty" hidden>No encontramos esa opción. Prueba con «carrera», «avisos» o «fondo».</p>`:''}
     ${typeof htmlCentrosEnPerfil==='function'?htmlCentrosEnPerfil():''}
+    ${typeof htmlWrappedPerfil==='function'?htmlWrappedPerfil():''}
     <div class="perfil-grupos">
       ${grupos.map(([nombre,filas])=>`<section class="perfil-grupo"><h2>${esc(nombre)}</h2><ul>${filas.map(fila).join('')}</ul></section>`).join('')}
     </div>
