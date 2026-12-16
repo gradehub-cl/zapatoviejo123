@@ -78,7 +78,12 @@ function gh_crearCalculoRamo(deps){
     const usados=[examen,...segun,...minimos.map(m=>m.evaluacion)];
     if(usados.some(n=>cats.filter(c=>normName(c.nombre)===normName(n)).length!==1))return null;
     const asistencia=Number.isFinite(p.asistencia)&&p.asistencia>0&&p.asistencia<=100?p.asistencia:null;
+    // Entre qué evaluaciones se reparte el peso del examen (QIM100E: solo la
+    // parte teórica). Sin el campo, o si alguna ya no existe, entre todas.
+    const repartir=Array.isArray(p.repartirEn)?p.repartirEn.map(nombre):null;
+    const repartirEn=repartir&&repartir.length&&repartir.every(n=>n&&n!==examen)?repartir:null;
     return {origen:'editor',evaluacion:examen,segun,min:p.min,minimos,ignoraDescartes:false,comparaNotaOficial:true,requiereConfirmacion:true,
+      ...(repartirEn?{repartirEn}:{}),
       ...(asistencia?{confirmar:`cumples con ${String(asistencia).replace('.',',')} % de asistencia`,asistencia}:{})};
   }
   function reglaDeEximicion(r){
@@ -128,6 +133,7 @@ function gh_crearCalculoRamo(deps){
     // redondeo a dos decimales, salvo la nota final». Cada evaluación y la
     // nota de presentación se redondean ahí; la final sigue a la décima.
     const parcial=redondeoParcial(r);
+    const repartido=pesosConEximicion(r);
     const ex=reglaDeEximicion(r);
     const idDe=n=>(r.categorias||[]).find(c=>normName(c.nombre)===normName(n))?.id;
     const eximicion=ex?.notaExamen==='maxima'&&ex.segun?.every(n=>idDe(n))&&idDe(ex.evaluacion)
@@ -137,7 +143,7 @@ function gh_crearCalculoRamo(deps){
       ...(redondearGrupoDecimales!==undefined?{redondearGrupoDecimales}:{}),...(parcial?{redondear:parcial}:{}),
       id:'final',name:r.nombre||'Ramo',type:'group',aggregation_rule:'weighted_average',
       formulas_condicionales:reglasCalculoVigentes(r).filter(g=>g.type==='conditional_weights'),
-      children:categoriasVigentes(r).filter(c=>c.peso>0||(c.optativa===true&&(c.notas||[]).some(n=>Number.isFinite(n.valor)))).map(c=>conBonus({id:c.id,name:c.nombre,weight:c.peso,type:'group',aggregation_rule:'weighted_average',
+      children:categoriasVigentes(r).filter(c=>c.peso>0||(c.optativa===true&&(c.notas||[]).some(n=>Number.isFinite(n.valor)))).map(c=>conBonus({id:c.id,name:c.nombre,weight:repartido?.get(c.id)??c.peso,type:'group',aggregation_rule:'weighted_average',
         drop_lowest:gh_descarteManual(r,tenantDeRamo(r))?null:c.dropLowest||null,
         partial_weight:Number.isInteger(c.slots)&&c.slots>1,children:hojasCategoria(c),
         ...(parcial?{redondear:parcial}:{}),...(escalaPuntos(c)?{escalaPuntos:escalaPuntos(c)}:{})},bonus.porCategoria[c.id]))},bonus.final);
@@ -229,6 +235,25 @@ function gh_crearCalculoRamo(deps){
     return {...base,activa,elegible,promedio,
       puedeConfirmar:elegible&&requiereConfirmacion&&!confirmada,
       razon:!elegible?'promedio':activa?'cumple':'falta_confirmacion'};
+  }
+  // Peso de cada evaluación cuando el examen ya no cuenta. Por defecto el
+  // promedio ponderado reparte el peso del examen en proporción entre todas
+  // las demás. Con `repartirEn` (nombres) se reparte solo entre esas, en
+  // proporción a su peso, y las otras conservan el suyo: en QIM100E el 21 %
+  // del examen va a interrogaciones y talleres (70 % teórico) y el
+  // laboratorio sigue en 30 %. Si las elegidas no suman peso, como antes.
+  function pesosConEximicion(ramo){
+    const regla=reglaDeEximicion(ramo);
+    if(!regla||regla.notaExamen==='maxima'||!Array.isArray(regla.repartirEn)||!regla.repartirEn.length)return null;
+    const estado=estadoEximicion(ramo);
+    if(!estado||!estado.activa)return null;
+    const cats=(ramo.categorias||[]).filter(c=>!c.fueraDePauta);
+    const examen=cats.filter(c=>estado.examenIds.includes(c.id)).reduce((s,c)=>s+(Number(c.peso)||0),0);
+    const nombres=new Set(regla.repartirEn.map(normName));
+    const destino=cats.filter(c=>!estado.examenIds.includes(c.id)&&nombres.has(normName(c.nombre))&&(Number(c.peso)||0)>0);
+    const base=destino.reduce((s,c)=>s+(Number(c.peso)||0),0);
+    if(!(examen>0)||!(base>0))return null;
+    return new Map(destino.map(c=>[c.id,(Number(c.peso)||0)*(1+examen/base)]));
   }
   function categoriaEximida(ramo,cat){const estado=estadoEximicion(ramo);return !!(estado&&estado.activa&&estado.examenIds.includes(cat.id));}
   function categoriasVigentes(ramo){
