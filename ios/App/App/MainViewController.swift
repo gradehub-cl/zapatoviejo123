@@ -10,5 +10,6 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(GradeHubCanvasPlugin())
         bridge?.registerPluginInstance(GradeHubAvisosPlugin())
         bridge?.registerPluginInstance(GradeHubCompartirPlugin())
+        bridge?.registerPluginInstance(GradeHubPortalUCPlugin())
     }
 }

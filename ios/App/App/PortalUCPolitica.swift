@@ -1,0 +1,150 @@
+import Foundation
+
+// Mi UC dentro de la app (15-12-2026). La persona inicia sesión en la página
+// oficial de la UC (sso.uc.cl) en un navegador aparte y la app lee, en el
+// teléfono, el texto de la página que ella eligió o el PDF que descargó. La
+// clave la recibe solo la UC: GradeHub no lee la página de login, no guarda
+// cookies y no manda nada a un servidor.
+//
+// Todo lo que decide qué se abre y qué se lee vive acá, sin UIKit, para poder
+// probarlo con swiftc en el Mac (tests/portal-uc-nativo.test.js).
+enum PortalUCPolitica {
+    // La web solo elige un destino de esta lista; nunca manda una URL.
+    static let destinos: [String: String] = [
+        // Mi UC (Ellucian) solo tiene tarjetas con enlaces; la Carga Académica
+        // real está en el portal (visto con sesión real, 15-12-2026).
+        "miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
+        "avance": "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml",
+        // «Traer todo»: parte en la Carga Académica y sigue sola al Avance
+        // Curricular con la misma sesión (un solo inicio de sesión).
+        "todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
+    ]
+    static let avanceURL = URL(string: "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml")!
+    // Cuántas veces se relee la Carga Académica (cada 1,5 s) antes de seguir
+    // sin ella: fuera de semestre puede venir sin ramos.
+    static let intentosCarga = 4
+    static func destino(_ clave: String) -> URL? {
+        destinos[clave].flatMap { URL(string: $0) }
+    }
+
+    // Dónde puede navegar el marco principal. Mi UC es Ellucian Experience:
+    // después del login la UC devuelve a su nube (elluciancloud.com).
+    static let dominiosNavegacion = ["uc.cl", "elluciancloud.com"]
+    // Páginas que nunca se leen: el login y las de clave o cuenta.
+    static let hostsSinLectura: Set<String> = ["sso.uc.cl", "cambiaclave.uc.cl", "micuenta.uc.cl"]
+
+    static let textoMax = 200_000
+    static let tituloMax = 200
+    static let pdfBytesMax = 5 * 1024 * 1024
+
+    private static func enDominio(_ host: String, _ dominio: String) -> Bool {
+        host == dominio || host.hasSuffix("." + dominio)
+    }
+
+    static func navegacionPermitida(_ url: URL?) -> Bool {
+        guard let url = url, url.scheme?.lowercased() == "https",
+              url.user == nil, url.password == nil,
+              let host = url.host?.lowercased(), !host.isEmpty else { return false }
+        return dominiosNavegacion.contains { enDominio(host, $0) }
+    }
+
+    // Los marcos internos (las tarjetas de Mi UC vienen de S3 de Ellucian)
+    // se dejan cargar por https: nunca se leen ni pueden mover la página
+    // principal fuera de la UC, que sigue la regla de arriba.
+    static func subMarcoPermitido(_ url: URL?) -> Bool {
+        guard let url = url, let esquema = url.scheme?.lowercased() else { return false }
+        return esquema == "about" || (esquema == "https" && url.user == nil && url.password == nil)
+    }
+
+    // La Carga Académica se trae sola apenas carga, si trae siglas con
+    // sección (MAT1620-2): la persona ya pidió traerla al tocar el botón.
+    static func esCargaAcademica(_ url: URL?) -> Bool {
+        url?.host?.lowercased() == "portal.uc.cl" && url?.path.lowercased() == "/web/comunidad-uc/carga-academica"
+    }
+    // Avance Curricular llega vacío: hay que tocar «Consultar» y abrir la
+    // pestaña «Ficha Académica Acumulada» (visto con sesión real, 15-12-2026).
+    // Con un solo programa, la app da esos dos pasos y lee la ficha; con varios
+    // programas espera a que la persona elija.
+    static func esAvance(_ url: URL?) -> Bool {
+        url?.host?.lowercased() == "seguimientocurricular.uc.cl" && url?.path.lowercased() == "/avance/avancecurricular.xhtml"
+    }
+    static let consultasMax = 2
+    // Cuerpo para callAsyncJavaScript: puede usar await. Devuelve
+    // {estado:'ficha', texto} cuando la ficha está a la vista, o un estado.
+    static let scriptAvance = """
+    if (document.querySelector('input[type=password]')) return {estado: 'login'};
+    const dormir = ms => new Promise(r => setTimeout(r, ms));
+    const encabezado = /sigla\\s+secci[oó]n\\s+cr\\.\\s+nombre\\s+curso\\s+calif/i;
+    // Las pestañas existen ocultas antes de «Consultar»: solo cuentan las visibles.
+    const pestanas = () => [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null);
+    if (!pestanas().some(a => /Ficha Acad/i.test(a.innerText))) {
+      if (!consultar) return {estado: 'sin-pestanas'};
+      const sel = document.querySelector('select');
+      const opciones = sel ? [...sel.options].filter(o => o.value) : [];
+      if (opciones.length !== 1) return {estado: 'elegir-programa'};
+      const boton = [...document.querySelectorAll('button, input[type=submit], a')].find(b => /^\\s*Consultar\\s*$/i.test(b.innerText || b.value || ''));
+      if (!boton) return {estado: 'sin-consultar'};
+      boton.click();
+      for (let i = 0; i < 40 && !pestanas().some(a => /Ficha Acad/i.test(a.innerText)); i++) await dormir(250);
+    }
+    const ficha = pestanas().find(a => /Ficha Acad/i.test(a.innerText));
+    if (!ficha) return {estado: 'consultando'};
+    ficha.click();
+    for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);
+    const texto = String(document.body.innerText || '');
+    if (!encabezado.test(texto.replace(/[ \\t]+/g, ' '))) return {estado: 'sin-ficha'};
+    return {estado: 'ficha', texto: texto.slice(0, \(textoMax))};
+    """
+
+    // Después de la ficha, la pestaña «Seguimiento Curricular» (avance por la
+    // malla). Opcional: si no aparece, se sigue sin ella.
+    static let scriptSeguimiento = """
+    const dormir = ms => new Promise(r => setTimeout(r, ms));
+    const encabezado = /sigla\\s+curso\\s+realizado/i;
+    const pestana = [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null).find(a => /Seguimiento Curricular/i.test(a.innerText));
+    if (!pestana) return null;
+    pestana.click();
+    for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);
+    const texto = String(document.body.innerText || '');
+    return encabezado.test(texto.replace(/[ \\t]+/g, ' ')) ? texto.slice(0, \(textoMax)) : null;
+    """
+
+    static func pareceCargaAcademica(_ texto: String) -> Bool {
+        texto.range(of: "\\b[A-Z]{3}[0-9]{4}[A-Z]?-[0-9]{1,2}\\b", options: .regularExpression) != nil
+    }
+
+    static func lecturaPermitida(_ url: URL?) -> Bool {
+        guard navegacionPermitida(url), let host = url?.host?.lowercased() else { return false }
+        return !hostsSinLectura.contains(host)
+    }
+
+    // A la web va el host y la ruta, sin consulta ni fragmento: ahí pueden
+    // viajar tickets de sesión.
+    static func rutaVisible(_ url: URL?) -> String {
+        guard let url = url, let host = url.host?.lowercased() else { return "" }
+        return host + (url.path.isEmpty ? "/" : url.path)
+    }
+
+    static func recortarTexto(_ texto: String) -> (String, Bool) {
+        texto.count > textoMax ? (String(texto.prefix(textoMax)), true) : (texto, false)
+    }
+
+    static func tituloValido(_ titulo: String) -> String {
+        String(titulo.replacingOccurrences(of: "\n", with: " ").prefix(tituloMax))
+    }
+
+    static func esPdf(_ datos: Data) -> Bool {
+        datos.count > 5 && datos.count <= pdfBytesMax && datos.prefix(5) == Data("%PDF-".utf8)
+    }
+
+    // El script que corre en la página, en un mundo de JavaScript aparte
+    // (WKContentWorld.defaultClient): la página no lo ve ni lo puede cambiar.
+    // Si la página tiene un campo de clave, no devuelve nada.
+    static let scriptLectura = """
+    (function(){
+      if (document.querySelector('input[type=password]')) return null;
+      var b = document.body;
+      return {texto: b ? String(b.innerText || '').slice(0, \(textoMax)) : '', titulo: String(document.title || '')};
+    })()
+    """
+}
