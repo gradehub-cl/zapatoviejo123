@@ -17,8 +17,10 @@
 // dos pasos: ramos a la izquierda, grilla al centro y detalle con los
 // horarios guardados a la derecha. En el celular siguen los dos pasos.
 //
-// Solo UC porque la oferta y los requisitos salen de BuscaCursos y del
-// catálogo UC; no hay fuente equivalente para otras universidades.
+// Horarios propuestos solo en la UC, porque la oferta y los requisitos salen
+// de BuscaCursos y del catálogo UC. En las demás universidades el armador es a
+// mano: se eligen ramos del catálogo y se ubican en la grilla con los bloques
+// de la U (armador-manual.js, Lucas 2026-12-16).
 const PROXIMO_UNIVERSIDADES=new Set(['uc']);
 // Argumentos para un onclick en línea (esta rama no tiene acciones.js): JSON
 // escapado para ir entre comillas dobles. '$this', '$valor' y '$evento' se
@@ -39,8 +41,9 @@ function proximoEstadoInicial(dueno=null){
     vista:'ramos',desde:null,hasta:null,campus:new Set(),formato:new Set()};
 }
 function proximoSemestreDisponible(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&PROXIMO_UNIVERSIDADES.has(S.tenant);
+  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()&&(PROXIMO_UNIVERSIDADES.has(S.tenant)||(typeof armadorManualDisponible==='function'&&armadorManualDisponible()));
 }
+function proximoEsManual(){return typeof armadorManualDisponible==='function'&&armadorManualDisponible();}
 // '2026-2' → '2027-1'; '2027-1' → '2027-2'. Fuera de forma, null.
 function periodoSiguiente(periodo){
   const m=/^(\d{4})-([12])$/.exec(String(periodo||''));
@@ -168,6 +171,7 @@ function proximoResultados(q,estado,elegidas=[]){
 function proximoDueno(){return (typeof currentUser!=='undefined'&&currentUser?.id)||'local';}
 function abrirProximoSemestre(volviendo=false){
   if(!proximoSemestreDisponible())return;
+  if(proximoEsManual()){armadorManualAbrir(volviendo);return;}
   const dueno=proximoDueno();
   if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
   if(!volviendo&&typeof track==='function')track('proximo_semestre_abierto',{ancho:proximoEsAncho()});
@@ -230,7 +234,7 @@ function proximoVigilarAncho(){
   const alCambiar=()=>{
     if(typeof document==='undefined')return;
     if(typeof pintarArmaHorario==='function'&&document.getElementById('screen-agenda')?.classList?.contains('arma-horario')){
-      if(document.querySelector('#modal.open #px-buscar,#modal.open #px-horarios')&&typeof closeModal==='function')closeModal();
+      if(document.querySelector('#modal.open #px-buscar,#modal.open #px-horarios,#modal.open #am-buscar')&&typeof closeModal==='function')closeModal();
       pintarArmaHorario();return;
     }
     if(!document.querySelector('#modal.open #px-buscar,#modal.open #px-horarios'))return;
@@ -282,6 +286,7 @@ function proximoAbrirEscritorio(){
 // El mismo armador dentro de la pestaña. Si ya está pintado no se rehace: se
 // perdería lo que la persona tiene escrito en el buscador.
 function proximoIncrustar(caja){
+  if(proximoEsManual()){armadorManualIncrustar(caja);return;}
   const dueno=proximoDueno();
   if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
   proximoVigilarAncho();
@@ -324,6 +329,7 @@ function proximoBuscar(q){
 }
 function cargarSemestresDesdeProximo(){closeModal();openAvanceCurricular();}
 function proximoAgregar(sigla,nombre){
+  if(proximoEsManual()){armadorManualAgregar(sigla,nombre);return;}
   sigla=String(sigla||'').toUpperCase();
   if(!PROXIMO_SIGLA_RE.test(sigla)||_proximo.ramos.some(r=>r.sigla===sigla))return;
   if(_proximo.ramos.length>=PROXIMO_MAX_RAMOS){showToast(`Hasta ${PROXIMO_MAX_RAMOS} ramos por semestre`);return;}
@@ -539,7 +545,9 @@ const PROXIMO_TIPOS={CLAS:'Cátedra',AYU:'Ayudantía',AYUD:'Ayudantía',LAB:'Lab
 // Muestra L a V siempre y sábado solo si hay clases ese día. `grande` es la
 // de computador: hora de inicio y término, el tipo de clase, un color por
 // ramo y la pausa de almuerzo donde la U la tiene (en la UC, entre el 4 y el 5).
-function proximoGrillaHTML(combinacion,{grande=false,orden=null}={}){
+// `etiqueta`: qué escribir en cada bloque (un plan a mano usa el nombre corto).
+function proximoGrillaHTML(combinacion,{grande=false,orden=null,etiqueta=null}={}){
+  const rotulo=b=>etiqueta?etiqueta(b):b.sigla;
   const modulos=armadorModulosValidos(),trasAlmuerzo=armadorModuloTrasAlmuerzo();
   const bloques=combinacion.bloques||[];
   if(!bloques.length)return '';
@@ -556,8 +564,8 @@ function proximoGrillaHTML(combinacion,{grande=false,orden=null}={}){
       const aca=bloques.filter(b=>b.dia===d&&b.modulo===m);
       if(!aca.length){filas+='<td></td>';continue;}
       const clase=`${aca.some(b=>b.fijo)?'px-fija':'px-ayu'}${aca.length>1?' px-tope':''}`;
-      if(!grande){filas+=`<td class="${clase}">${aca.map(b=>esc(b.sigla)).join('<br>')}</td>`;continue;}
-      filas+=`<td class="${clase}">${aca.map(b=>`<span class="px-bloque ${proximoClaseColor(b.sigla,orden)}"><span class="px-b-sigla">${esc(b.sigla)}</span><span class="px-b-tipo">${esc(PROXIMO_TIPOS[String(b.tipo||'').toUpperCase()]||(b.fijo?'Clase':'Ayudantía'))}</span></span>`).join('')}${aca.length>1?'<span class="px-b-tope">Tope</span>':''}</td>`;
+      if(!grande){filas+=`<td class="${clase}">${aca.map(b=>esc(rotulo(b))).join('<br>')}</td>`;continue;}
+      filas+=`<td class="${clase}">${aca.map(b=>`<span class="px-bloque ${proximoClaseColor(b.sigla,orden)}"><span class="px-b-sigla">${esc(rotulo(b))}</span><span class="px-b-tipo">${esc(PROXIMO_TIPOS[String(b.tipo||'').toUpperCase()]||(b.fijo?'Clase':'Ayudantía'))}</span></span>`).join('')}${aca.length>1?'<span class="px-b-tope">Tope</span>':''}</td>`;
     }
     filas+='</tr>';
   }
@@ -852,6 +860,7 @@ function proximoGuardarHorario(i){
 }
 // Abrir uno trae de vuelta sus ramos y su día libre, para seguir moviéndolo.
 function proximoAbrirGuardado(id){
+  if(proximoEsManual()){armadorManualAbrirGuardado(id);return;}
   const g=proximoGuardados().find(x=>x.id===id);
   if(!g)return;
   _proximo.guardado=g.id;
@@ -1030,7 +1039,7 @@ function horarioGuardadoParaCargar(){
   if(!g)return null;
   const inscritos=new Set(g.inscritos||[]);
   const ramos=inscritos.size?g.ramos.filter(r=>inscritos.has(r.sigla)):g.ramos;
-  return ramos.length?{id:g.id,nombre:g.nombre,periodo,ramos,bloques:g.bloques||[]}:null;
+  return ramos.length?{id:g.id,nombre:g.nombre,periodo,ramos,bloques:g.bloques||[],manual:!!g.manual}:null;
 }
 // Los ramos entran por el camino del catálogo (agregarRamosPropuestos): programa,
 // créditos y sección. El horario, con salas desde BuscaCursos; sin red, con los
@@ -1044,11 +1053,16 @@ async function cargarHorarioGuardado(){
   const estado=S,cuenta=proximoDueno(),firma=JSON.stringify(plan);
   try{
     showToast('Cargando tu horario…');
-    const deCatalogo=await Promise.all(plan.ramos.map(r=>
+    // Un plan hecho a mano no tiene sección: sus bloques son el horario.
+    const deCatalogo=plan.manual?plan.ramos.map(()=>null):await Promise.all(plan.ramos.map(r=>
       proponerHorarioDesdeCatalogo({tenant:S.tenant,sigla:r.sigla,seccion:r.seccion,periodo:plan.periodo}).catch(()=>null)));
     const ahora=horarioGuardadoParaCargar();
     if(S!==estado||proximoDueno()!==cuenta||!ahora||JSON.stringify(ahora)!==firma)return false;
     const lista=plan.ramos.map((r,i)=>{
+      if(plan.manual){
+        const sigla=r.sigla!==armadorManualClave('',r.nombre)?r.sigla:'';
+        return {nombre:r.nombre||r.sigla,sigla,seccion:null,horario:armadorManualHorarioRamo(plan.bloques.filter(b=>b.sigla===r.sigla))};
+      }
       const celdas=deCatalogo[i]&&deCatalogo[i].celdas.length?deCatalogo[i].celdas
         :plan.bloques.filter(b=>b.sigla===r.sigla).map(b=>({dia:b.dia,mod:b.modulo,tipo:TIPOS_BUSCACURSOS[b.tipo]||'',sala:''}));
       return {nombre:r.nombre||r.sigla,sigla:r.sigla,seccion:r.seccion,horario:bloquesDeCeldasHorario(S.tenant,celdas)};
