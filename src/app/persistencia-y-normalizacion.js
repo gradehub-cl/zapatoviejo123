@@ -775,6 +775,9 @@ function copiarHorariosGuardados(v){
     const clave=x=>manual?(texto(x,60)||null):sigla(x);
     const ramos=(Array.isArray(g.ramos)?g.ramos:[]).slice(0,8).map(r=>r&&typeof r==='object'?{
       sigla:clave(r.sigla),nombre:texto(r.nombre,80),seccion:entero(r.seccion,0,999),
+      // Bloques tomados de lo que pusieron otros y sin cambiar (armador a
+      // mano): no cuentan como aporte al consenso (horario_consenso.sql).
+      ...(manual&&r.sugerido===true?{sugerido:true}:{}),
       nrc:nrcValido(r.nrc),
       profesores:(Array.isArray(r.profesores)?r.profesores:[]).map(p=>texto(p,80)).filter(Boolean).slice(0,3),
       // Otras secciones con el mismo horario: el plan B si esa se llena.
@@ -790,6 +793,9 @@ function copiarHorariosGuardados(v){
     out.push({
       id:g.id,nombre:texto(g.nombre,60)||'Horario',periodo,
       ...(manual?{manual:true}:{}),
+      // Tabla de bloques con que se armó (BLOQUES_HORARIO): el módulo 3 de
+      // una facultad no es el de otra, así que el consenso la usa de llave.
+      ...(manual&&texto(g.tabla,40)?{tabla:texto(g.tabla,40)}:{}),
       creado:typeof g.creado==='string'&&!Number.isNaN(Date.parse(g.creado))?g.creado.slice(0,30):null,
       diasLibres:[...new Set((Array.isArray(g.diasLibres)?g.diasLibres:[]).filter(d=>dias.has(d)))],
       ramos,bloques,
