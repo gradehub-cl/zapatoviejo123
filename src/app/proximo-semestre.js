@@ -430,7 +430,7 @@ const PROXIMO_TIPOS={CLAS:'Cátedra',AYU:'Ayudantía',AYUD:'Ayudantía',LAB:'Lab
 // de computador: hora de inicio y término, el tipo de clase, un color por
 // ramo y la pausa de almuerzo entre el módulo 4 y el 5.
 function proximoGrillaHTML(combinacion,{grande=false,orden=null}={}){
-  const modulos=MODULOS_HORARIO_POR_TENANT.uc;
+  const modulos=armadorModulosValidos();
   const bloques=combinacion.bloques||[];
   if(!bloques.length)return '';
   const dias=PROXIMO_DIAS_SEMANA.concat(bloques.some(b=>b.dia==='S')?['S']:[]);
@@ -456,7 +456,7 @@ function proximoGrillaHTML(combinacion,{grande=false,orden=null}={}){
 }
 function proximoAvisoHorario(a){
   const nombreDia=Object.fromEntries(DIAS_HORARIO);
-  const cuando=a.dia?` (${nombreDia[a.dia]||a.dia}, ${(MODULOS_HORARIO_POR_TENANT.uc[a.modulo]||[])[0]||''})`:'';
+  const cuando=a.dia?` (${nombreDia[a.dia]||a.dia}, ${(armadorModulosValidos()[a.modulo]||[])[0]||''})`:'';
   if(a.tipo==='tope')return `Topa la ayudantía de ${proximoLista(a.siglas)}${cuando}`;
   if(a.tipo==='dia_libre')return `La ayudantía de ${a.siglas[0]} cae en tu día libre${cuando}`;
   if(a.tipo==='hora')return `La ayudantía de ${a.siglas[0]} cae fuera del horario que pediste${cuando}`;
@@ -807,7 +807,7 @@ async function proximoCopiarNRC(i){
 // Texto con los ramos por día y los NRC, y una imagen de la grilla si el
 // teléfono acepta archivos. Sin hoja de compartir, se copia el texto.
 function proximoTextoHorario(c,periodo){
-  const nombreDia=Object.fromEntries(DIAS_HORARIO),modulos=MODULOS_HORARIO_POR_TENANT.uc;
+  const nombreDia=Object.fromEntries(DIAS_HORARIO),modulos=armadorModulosValidos();
   const dias=[...new Set((c.bloques||[]).map(b=>b.dia))].sort((a,b)=>armadorOrdenDia(a)-armadorOrdenDia(b));
   const lineasDia=dias.map(d=>{
     const del=(c.bloques||[]).filter(b=>b.dia===d).sort((a,b)=>a.modulo-b.modulo);
@@ -822,7 +822,7 @@ async function proximoImagenHorario(c,periodo){
   const cv=document.createElement('canvas');
   const g=cv&&typeof cv.getContext==='function'&&cv.getContext('2d');
   if(!g||typeof cv.toBlob!=='function')return null;
-  const modulos=MODULOS_HORARIO_POR_TENANT.uc,bloques=c.bloques||[];
+  const modulos=armadorModulosValidos(),bloques=c.bloques||[];
   if(!bloques.length)return null;
   const dias=PROXIMO_DIAS_SEMANA.concat(bloques.some(b=>b.dia==='S')?['S']:[]);
   const mods=bloques.map(b=>b.modulo),desde=Math.min(...mods),hasta=Math.max(...mods);
