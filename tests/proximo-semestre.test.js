@@ -132,6 +132,31 @@ console.log('\nPantalla con Supabase de mentira');
   chk('con martes libre, TST2001 va lunes y miércoles',conLibre.combinaciones.every(c=>c.ramos.find(r=>r.sigla==='TST2001').secciones[0].seccion===1));
   run("proximoAlternarDia('M',null)");
 
+  // Ajustes del horario (Lucas 16-12): llegada, salida, campus y modalidad.
+  {
+    const filas=plano(run('proximoResultadoActual().filas'));
+    const total=res.combinaciones.length;
+    const panel=()=>elementos['px-ajustes'].innerHTML;
+    chk('el tablero ofrece día libre, llegada y salida',/Día libre/.test(panel())&&/Llegar desde/.test(panel())&&/Irme hasta/.test(panel()));
+    chk('con un solo campus y modalidad no ofrece elegirlos',!/Campus|Modalidad/.test(panel()));
+    run("proximoCambiarAjuste('desde','99')");
+    const tarde=plano(run('proximoResultadoActual().resultado'));
+    chk('llegar más tarde que toda la oferta deja ramos sin opciones',tarde.sinOpciones.length>0&&!tarde.combinaciones.length);
+    chk('y lo dice como ajuste, no como día libre',/Con esos ajustes/.test(elementos['px-horarios'].innerHTML));
+    run("proximoCambiarAjuste('desde','')");
+    chk('«Da igual» devuelve las mismas opciones',run('proximoResultadoActual().resultado.combinaciones.length')===total);
+    run("proximoCambiarAjuste('campus','Campus Inventado')");
+    const otro=plano(run('proximoResultadoActual().resultado'));
+    chk('un campus sin secciones cuenta como ajuste, no como ramo sin oferta',otro.sinSecciones.length===0&&otro.sinOpciones.every(x=>x.motivo==='filtro')&&otro.sinOpciones.length===2);
+    chk('la oferta cargada no se toca',run('proximoResultadoActual().filas.length')===filas.length);
+    chk('aparece «Quitar ajustes»',/Quitar ajustes/.test(panel()));
+    run("proximoCambiarAjuste('limpiar')");
+    chk('quitar ajustes deja todo como antes',run('proximoResultadoActual().resultado.combinaciones.length')===total&&!run('proximoHayAjustes()'));
+    run("proximoCambiarAjuste('hasta','3');proximoCambiarAjuste('desde','5')");
+    chk('llegar después de la salida elegida suelta la salida',run('_proximo.desde')===5&&run('_proximo.hasta')===null);
+    run("proximoCambiarAjuste('limpiar')");
+  }
+
   ctx.navigator.clipboard={writeText:async t=>{ctx.__copiado=t;}};
   await run('proximoCopiarNRC(0)');
   chk('copia un NRC por ramo',/^TST2001 NRC \d+\nTST2002 NRC \d+$/.test(ctx.__copiado)&&toasts.includes('NRC copiados'));
