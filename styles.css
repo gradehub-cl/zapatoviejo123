@@ -4887,6 +4887,9 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .alumnos-editorial .ah-alumno-resumen{font-size:1.0625rem;line-height:1.5;}
 .alumnos-editorial .ah-alumno-lados{font-size:.9375rem;gap:8px 24px;margin:12px 0;}
 .alumnos-editorial :is(.clase-privacidad,.profesor-hig-vacio){font-size:.875rem;line-height:1.55;color:var(--fg2);}
+/* La nota de cómo se calculan las comparaciones es un pie: aire arriba,
+   letra de nota y ancho de lectura (#1971). */
+.alumnos-editorial #alumnos-privacidad{max-width:68ch;margin:16px 4px 0;font-size:.8125rem;line-height:1.5;color:var(--fg3);}
 .alumnos-editorial .profesor-hig-vacio{padding:20px 0;border:0;border-top:1px solid var(--border);border-radius:0;}
 .alumnos-editorial .panel-alumnos-ejemplo{font-size:.875rem;line-height:1.5;border-style:solid;border-radius:6px;padding:12px 16px;}
 .alumnos-editorial .panel-alumnos-ejemplo b{font-size:.75rem;}
@@ -6793,6 +6796,9 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .est .al-acciones input.est-buscar{margin:0;}
 @media(min-width:1101px){.est .al-acciones input.est-buscar{font-size:14px;}}
 .est .al-invitar{min-height:44px;padding:0 16px;border-radius:12px;background:var(--primary);color:var(--primary-fg);font-size:14px;font-weight:550;}
+/* Con el aviso de ejemplo arriba, «Invitar a tu primer alumno» ya es la acción
+   principal: esta queda como las demás de la barra (HIG Buttons, #1971). */
+.est .al-invitar.al-invitar-secundario{background:var(--est-tile);color:var(--fg);font-weight:400;}
 .al-tarjeta.est-tarjeta-grande{padding:6px 0 6px;}
 .al-columnas,.est .al-fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 96px minmax(0,1.1fr) 112px 16px;gap:16px;align-items:center;}
 .al-columnas{padding:10px 24px;font-size:12.5px;color:var(--fg3);font-variant-numeric:tabular-nums;}
