@@ -73,7 +73,9 @@ const TOPES={
 // +2 KB (16-12-2026): «Arma tu horario» como la maqueta y el armador incrustado (app.js y styles.css).
 // +2 KB (16-12-2026): ajustes del horario en el armador (app.js y styles.css).
 // +1 KB (16-12-2026): reparto del examen eximido (app.js, arriba).
-const TOPE_TOTAL=1192*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +1 KB (16-12-2026): reparto predeterminado por el programa y editable
+// (motor, editor de evaluaciones y regla visible; todo de estudiantes).
+const TOPE_TOTAL=1193*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
