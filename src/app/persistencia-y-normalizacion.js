@@ -769,22 +769,27 @@ function copiarHorariosGuardados(v){
     if(!g||typeof g!=='object'||Array.isArray(g)||out.length>=12)continue;
     if(typeof g.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(g.id)||vistos.has(g.id))continue;
     const periodo=typeof g.periodo==='string'&&/^\d{4}-[12v]$/.test(g.periodo)?g.periodo:null;
+    // Armado a mano en una U sin oferta pública (armador-manual.js): la clave
+    // del ramo es su sigla o su nombre, y no hay sección ni NRC.
+    const manual=g.manual===true;
+    const clave=x=>manual?(texto(x,60)||null):sigla(x);
     const ramos=(Array.isArray(g.ramos)?g.ramos:[]).slice(0,8).map(r=>r&&typeof r==='object'?{
-      sigla:sigla(r.sigla),nombre:texto(r.nombre,80),seccion:entero(r.seccion,0,999),
+      sigla:clave(r.sigla),nombre:texto(r.nombre,80),seccion:entero(r.seccion,0,999),
       nrc:nrcValido(r.nrc),
       profesores:(Array.isArray(r.profesores)?r.profesores:[]).map(p=>texto(p,80)).filter(Boolean).slice(0,3),
       // Otras secciones con el mismo horario: el plan B si esa se llena.
       otras:(Array.isArray(r.otras)?r.otras:[]).slice(0,5).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc)}:null)
         .filter(o=>o&&o.seccion!==null&&o.nrc!==null),
-    }:null).filter(r=>r&&r.sigla&&r.seccion!==null&&r.nrc!==null);
+    }:null).filter(r=>r&&r.sigla&&(manual||(r.seccion!==null&&r.nrc!==null)));
     const siglas=new Set(ramos.map(r=>r.sigla));
     const bloques=(Array.isArray(g.bloques)?g.bloques:[]).slice(0,120).map(b=>b&&typeof b==='object'?{
-      sigla:sigla(b.sigla),dia:dias.has(b.dia)?b.dia:null,modulo:entero(b.modulo,1,12),tipo:texto(b.tipo,8),fijo:b.fijo!==false,
+      sigla:clave(b.sigla),dia:dias.has(b.dia)?b.dia:null,modulo:entero(b.modulo,1,16),tipo:texto(b.tipo,8),fijo:b.fijo!==false,
     }:null).filter(b=>b&&b.sigla&&siglas.has(b.sigla)&&b.dia&&b.modulo!==null);
     if(!periodo||!ramos.length||!bloques.length)continue;
     vistos.add(g.id);
     out.push({
       id:g.id,nombre:texto(g.nombre,60)||'Horario',periodo,
+      ...(manual?{manual:true}:{}),
       creado:typeof g.creado==='string'&&!Number.isNaN(Date.parse(g.creado))?g.creado.slice(0,30):null,
       diasLibres:[...new Set((Array.isArray(g.diasLibres)?g.diasLibres:[]).filter(d=>dias.has(d)))],
       ramos,bloques,
