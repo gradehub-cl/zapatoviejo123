@@ -25,11 +25,11 @@ assert.equal(run('avisoCalificarRamoVisto({...__ctx,p_periodo:"2027-1"})'),false
 assert.equal(run('elegibleAvisoCalificarRamo(r,__ctx,{puede_calificar:true,mia:{carga:1}})'),false);
 run("S.tipoCuenta='profesor'");assert.equal(run('contextoCalificarRamo(r)'),null);run("S.tipoCuenta='estudiante'");
 assert.equal(run('contextoCalificarRamo({...r,seccion:null})'),null);
-assert.equal(run('contenidoResumenRamoHTML({disponible:true,total:4,facilidad:4.9,docentes:[{nombre:"No debe aparecer"}]})').includes('No debe aparecer'),false);
+assert.equal(run('contenidoResumenRamoHTML({disponible:true,total:1,facilidad:4.9,docentes:[{nombre:"No debe aparecer"}]})').includes('No debe aparecer'),false);
 // Ramo sintético con dos profesores que evalúan distinto (como Fariña y Carmona).
 const bloque=(facilidad,si,no,rec,horas)=>({total:10,carga:[1,2,3,4].map(opcion=>({opcion,n:opcion===horas?7:opcion===horas%4+1?3:0})),facilidad,asistencia:{si,no},recomiendan_de_10:rec,etiquetas:[]});
-ctx.__d={disponible:true,...bloque(3.4,6,14,6,2),total:20,carga:[{opcion:1,n:4},{opcion:2,n:12},{opcion:3,n:4},{opcion:4,n:0}],etiquetas:[{id:'mucha_lectura',n:3},{id:'interesante',n:2},{id:'texto_inventado',n:9}],
- docentes:[{nombre:'Profesora Exigente',estrellas:{total:3,promedio:4.3},opiniones:bloque(2.1,0,10,4,3)},{nombre:'Profesor Accesible',estrellas:null,opiniones:bloque(4.7,6,4,8,1)},{nombre:'Profesor Nuevo',estrellas:null,opiniones:{total:4,facilidad:1.2}}]};
+ctx.__d={disponible:true,...bloque(3.4,6,14,6,2),total:20,carga:[{opcion:1,n:4},{opcion:2,n:12},{opcion:3,n:4},{opcion:4,n:0}],etiquetas:[{id:'mucha_lectura',n:3},{id:'interesante',n:1},{id:'texto_inventado',n:9}],
+ docentes:[{nombre:'Profesora Exigente',estrellas:{total:3,promedio:4.3},opiniones:bloque(2.1,0,10,4,3)},{nombre:'Profesor Accesible',estrellas:null,opiniones:bloque(4.7,6,4,8,1)},{nombre:'Profesor Nuevo',estrellas:null,opiniones:{total:1,facilidad:1.2}}]};
 const coord=run('contenidoResumenRamoHTML(__d,{coordinado:true})'),noCoord=run('contenidoResumenRamoHTML(__d,{coordinado:false})'),sinDato=run('contenidoResumenRamoHTML(__d)');
 assert(coord.includes('3,4')&&coord.includes('Mucha lectura')&&!coord.includes('2,1')&&!coord.includes('4,7'),'coordinado: el ramo entero, sin desglose de facilidad por profesor');
 assert(coord.includes('class="anillo'),'coordinado: facilidad, recomendación y asistencia en anillos');
@@ -40,7 +40,7 @@ assert(!noCoord.includes('3,4'),'no coordinado: nunca el promedio que mezcla pro
 assert(noCoord.includes('2,1')&&noCoord.includes('4,7')&&noCoord.includes('Profesora Exigente')&&noCoord.includes('Profesor Accesible'));
 assert(noCoord.includes('class="rr-riel"')&&!noCoord.includes('class="anillo'),'no coordinado: barras paralelas, no anillos');
 assert(noCoord.includes('Dicen que se toma asistencia')&&noCoord.includes('0 <small>de 10</small>')&&noCoord.includes('6 <small>de 10</small>'),'la asistencia se muestra como hecho');
-assert(noCoord.includes('Con pocas opiniones todavía: Profesor Nuevo')&&!noCoord.includes('1,2'),'bajo cinco con un profesor no hay números');
+assert(noCoord.includes('Con pocas opiniones todavía: Profesor Nuevo')&&!noCoord.includes('1,2'),'bajo el piso (2) con un profesor no hay números');
 assert.equal(sinDato,noCoord,'sin dato de coordinación se muestra por profesor');
 ctx.__solo={...ctx.__d,docentes:[{nombre:'Profesor Nuevo',opiniones:null}]};
 const sinSeparar=run('contenidoResumenRamoHTML(__solo,{coordinado:false})');assert(sinSeparar.includes('Todavía no alcanzan para separarlas por profesor')&&!sinSeparar.includes('3,4'));

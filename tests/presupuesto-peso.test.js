@@ -41,7 +41,7 @@ const TOPES={
   // reemplaza a Estadísticas en la app. Es de estudiantes y vive junto a la
   // hoja «Cómo es este ramo», que ya está en render-main.js.
   // +1 KB (16-12-2026): correcciones de Ramos y profes (ficha compacta).
-  'render-main.js':116*KB,
+  'render-main.js':117*KB,
   'render-agenda.js':25*KB,
   // +1 KB (15-12-2026): rediseño de la hoja «Archivar» (resumen con promedio,
   // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.

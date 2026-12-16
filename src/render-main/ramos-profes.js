@@ -5,11 +5,9 @@
 // por semestre, ya está al final de Inicio; el historial (editar finales,
 // agregar semestres anteriores) se abre en la hoja «Tus semestres».
 //
-// Cada ramo lleva un GradeHub Score de 1 a 10 con el color del semáforo
-// (decisión de Lucas, 2026-12-15, aunque el semáforo del repo es aprobado / al
-// borde / reprobado: queda documentado en la PR). Sale de lo que ya publican
-// ramo_resumen_publico (opiniones, piso 5) y ramos_dificultad_breve (finales,
-// piso 10): nada nuevo se pide ni se guarda. Sin datos suficientes, no hay
+// GradeHub Score de 1 a 10 con color de semáforo (Lucas 15-12; ver PR). Sale
+// de ramo_resumen_publico (opiniones, piso 2, promedios ponderados por fuente y
+// antigüedad) y ramos_dificultad_breve (finales, piso 10). Sin datos, no hay
 // score; nunca se inventa.
 // Sin listeners en el HTML (data-accion en main, onclick en ios): todo se
 // conecta acá con addEventListener, igual en las dos ramas.
@@ -76,7 +74,7 @@ function rpDatos(r,tenant=S.tenant){
   const notasOk=notas&&grupoNotasValido(notas)?notas:null;
   const cargando=op==='pidiendo'||(typeof dificultadBreve!=='undefined'&&dificultadBreve.get(k)==='pidiendo');
   return {clave,cargando,notas:notasOk,opiniones,coordinado:rpCoordinado.has(k)?rpCoordinado.get(k):undefined,
-    score:gradehubScore({facilidad:opiniones?.facilidad,recomiendan:opiniones?recomiendanRamo(opiniones):null,
+    score:gradehubScore({facilidad:opiniones?.facilidad,recomiendan:recomiendanRamoONull(opiniones),
       aprueban:notasOk?.aprueban,diferencia:notasOk?.diferencia,promedio:notasOk?.promedio})};
 }
 // Solo cuando se sabe (Lucas 16-12): la malla es suposición.
@@ -103,7 +101,7 @@ function tarjetaRamoProfesHTML(r,i){
   const sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',r.propio&&r.semestre?`${r.semestre}.° semestre de tu malla`:''].filter(Boolean).join(' · ');
   // Una línea: cifra arriba y etiqueta corta abajo (Lucas: menos peso).
   const cifras=[n?rpCifra(decimalRamo(n.promedio),'Final'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
-    o?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',o?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('');
+    facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('');
   const coord=d.coordinado===true?'<span class="rp-etiqueta">Coordinado</span>'
     :d.coordinado===false?'<span class="rp-etiqueta rp-no-coord">No coordinado</span>':'';
   return `<button type="button" class="rp-tarjeta" data-rp-ramo="${i}" style="--rp-color:${COLORES_RP[i%COLORES_RP.length]}">
@@ -126,7 +124,7 @@ function renderRamosProfes(){
       <input type="search" id="rp-buscar" class="px-buscar rp-buscar" maxlength="60" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Ej.: Cálculo II o un apellido"/>
       <div id="rp-lista" class="rp-lista"></div>
       <p id="rp-estado" class="rp-sr" role="status" aria-live="polite"></p>
-      <p class="rp-nota">GradeHub Score de 1 a 10: facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan respecto de su promedio. Las opiniones aparecen desde 5 personas y las notas desde 10. Nadie ve respuestas ni notas individuales.</p>
+      <p class="rp-nota">GradeHub Score de 1 a 10: facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan respecto de su promedio. Las opiniones aparecen desde 2 personas y las notas desde 10. Nadie ve respuestas ni notas individuales.</p>
     </div>`;
     const entrada=body.querySelector('#rp-buscar');if(entrada){entrada.value=rpConsulta;
     entrada.addEventListener('input',()=>{rpConsulta=entrada.value;pintarListaRamosProfes();});}
@@ -179,7 +177,7 @@ function rpProfesHTML(notas,opiniones){
     .forEach(g=>porNombre.set(llave(g.nombre),{nombre:g.nombre,notas:g}));
   (Array.isArray(opiniones?.docentes)?opiniones.docentes:[]).filter(p=>typeof p?.nombre==='string'&&bloqueRamoValido(p.opiniones))
     .forEach(p=>{const k=llave(p.nombre),x=porNombre.get(k)||{nombre:p.nombre};x.op=p.opiniones;porNombre.set(k,x);});
-  const filas=[...porNombre.values()].map(x=>({...x,score:gradehubScore({facilidad:x.op?.facilidad,recomiendan:x.op?recomiendanRamo(x.op):null,
+  const filas=[...porNombre.values()].map(x=>({...x,score:gradehubScore({facilidad:x.op?.facilidad,recomiendan:recomiendanRamoONull(x.op),
     aprueban:x.notas?.aprueban,diferencia:x.notas?.diferencia,promedio:x.notas?.promedio})})).filter(x=>x.score)
     .sort((a,b)=>b.score.valor-a.score.valor);
   if(!filas.length)return '';
@@ -189,7 +187,7 @@ function rpProfesHTML(notas,opiniones){
 }
 // Lo que más se repite en las opiniones (Lucas 16-12): las etiquetas que marca
 // la gente y las escritas que repiten tres cuentas o más (el corte ya viene del
-// servidor, sobre el piso de 5 opiniones). Tres a la vista y un chip «+N más»
+// servidor, sobre el piso de 2 opiniones). Tres a la vista y un chip «+N más»
 // que muestra el resto; en la tarjeta de la lista, solo las dos primeras.
 function comentariosRepetidosHTML(o,{max=3,conMas=true}={}){
   const todas=typeof etiquetasRamoLista==='function'&&o?etiquetasRamoLista(o):[];
@@ -209,7 +207,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
   const n=typeof dificultadDisponible==='function'&&dificultadDisponible(notas)?notas:null;
   const o=resumenRamoDisponible(opiniones)?opiniones:null;
-  const s=gradehubScore({facilidad:o?.facilidad,recomiendan:o?recomiendanRamo(o):null,aprueban:n?.aprueban,diferencia:n?.diferencia,promedio:n?.promedio});
+  const s=gradehubScore({facilidad:o?.facilidad,recomiendan:recomiendanRamoONull(o),aprueban:n?.aprueban,diferencia:n?.diferencia,promedio:n?.promedio});
   const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} opiniones`:''].filter(Boolean).join(' y ');
   return `<section class="rp-hero">${scoreRamoHTML(s,{grande:true})}<div><h3>GradeHub Score</h3>
     <p>${s?`${palabraScore(s.valor)}. Con ${esc(fuentes)}.`:'Todavía no hay suficientes datos para darle nota a este ramo.'}</p>
