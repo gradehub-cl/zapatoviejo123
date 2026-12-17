@@ -299,7 +299,7 @@ function montarWrapped(slides,estado){
       <div class="wrapped-barras${slides.length>12?' muchas':''}" role="img"></div>
       <button class="wrapped-ctrl wrapped-indice-btn" type="button" aria-label="Ver todas las historias" aria-expanded="false">${ICONO_INDICE}</button>
       ${botonSonidoWrapped()}
-      <button class="wrapped-ctrl wrapped-pausa" type="button" aria-label="Pausar" aria-pressed="false">${ICONO_PAUSA}</button>
+      <button class="wrapped-ctrl wrapped-pausa" type="button" aria-label="Pausar">${ICONO_PAUSA}</button>
       <button class="wrapped-ctrl wrapped-cerrar" type="button" aria-label="Cerrar">${ICONO_CERRAR}</button></div>
     <div class="wrapped-indice" hidden></div>
     <div class="wrapped-slide" role="group" aria-live="polite" aria-atomic="true"></div>
@@ -704,7 +704,7 @@ function pausarWrapped(pausa){
   if(!_wrapped)return;
   _wrapped.pausa=pausa;
   const b=_wrapped.ov.querySelector('.wrapped-pausa');
-  b.setAttribute('aria-pressed',String(pausa));b.setAttribute('aria-label',pausa?'Seguir':'Pausar');
+  b.setAttribute('aria-label',pausa?'Seguir':'Pausar');
   b.innerHTML=pausa?ICONO_SEGUIR:ICONO_PAUSA;
   programarWrapped();
 }
