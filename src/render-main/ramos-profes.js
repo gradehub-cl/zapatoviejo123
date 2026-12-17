@@ -218,7 +218,11 @@ function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
 }
 function abrirRamoProfes(r,{alVolver=null}={}){
   if(typeof track==='function')track('ramos_profes_ramo',{});
-  const armador=typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()&&r.sigla;
+  // Un ramo que ya tomaste (este semestre o en tu historial) muestra «Dar mi
+  // opinión» y no «Agregar al horario»: la ficha tiene una sola acción
+  // principal y antes la del armador tapaba la de opinar (feedback 16-12).
+  const tomado=typeof encontrarRamoParaCalificar==='function'&&typeof currentUser!=='undefined'&&currentUser&&encontrarRamoParaCalificar(S.tenant,claveCalificarRamo(r));
+  const armador=!tomado&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()&&r.sigla;
   const k=S.tenant+'|'+claveCalificarRamo(r),coord=rpCoordinado.get(k);
   abrirResumenRamo(r,{tenant:S.tenant,alVolver,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:null,
     alAgregar:armador?()=>{closeModal();abrirProximoSemestre();if(typeof proximoAgregar==='function')proximoAgregar(r.sigla,r.nombre);}:null});
