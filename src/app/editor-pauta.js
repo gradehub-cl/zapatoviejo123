@@ -148,7 +148,7 @@ function reglasEditorVigentes(gates,vigentes){
 function evalsRequisitoHTML(i){
   const q=pautaRequisitosDraft[i],filas=pautaDraft.filter(f=>f.nombre.trim());
   if(!filas.length)return '<small>Primero escribe las evaluaciones.</small>';
-  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} data-al-cambiar="marcarEvalRequisito" data-args="${argsAccion(i,String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join('');
+  return filas.map(f=>{const k=claveFilaPauta(f);return `<label class="pauta-requisito-eval"><input type="checkbox"${q.claves.includes(k)?' checked':''} data-al-cambiar="marcarEvalRequisito" data-args="${argsAccion(i,String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join('');
 }
 function requisitosGrupoHTML(ios=false,abrir=false){
   if(pautaRequisitosDraft===null)return '';
@@ -304,7 +304,7 @@ function detalleEximicionHTML(){
   return `<label class="pauta-requisito-efecto"><span>Examen</span><select id="m-exi-examen" data-al-cambiar="elegirExamenEximicion" data-args="[&quot;$valor&quot;]"${invalido('examen')}>${opcionesEvalsHTML(d.examen,null)}</select></label>
     <p>Tu nota de presentación es el promedio ponderado de:</p>
     <div class="pauta-requisito-evals" id="m-exi-segun" role="group" aria-label="Evaluaciones de la nota de presentación"${invalido('segun')}>${otras.length?otras.map(f=>{const k=claveFilaPauta(f);
-      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} data-al-cambiar="marcarSegunEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${d.segun.includes(k)?' checked':''} data-al-cambiar="marcarSegunEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join(''):'<small>Primero escribe las evaluaciones.</small>'}</div>
     ${nota('min','Presentación mínima para eximirte',d.min)}
     ${d.minimos.map((m,i)=>`<div class="pauta-exi-minimo"><label class="pauta-requisito-efecto"><span>Mínimo en</span><select id="m-exi-minimo-eval-${i}" data-al-cambiar="actualizarMinimoEximicion" data-args="${argsAccion(i,'clave','$valor')}"${invalido('minimo-eval-'+i)}>${opcionesEvalsHTML(m.clave,d.examen)}</select></label>
       <label class="pauta-requisito-nota"><span>Nota mínima</span><input type="text" inputmode="decimal" maxlength="5" id="m-exi-minimo-${i}" value="${esc(m.min)}" data-al-escribir="actualizarMinimoEximicion" data-args="${argsAccion(i,'min','$valor')}"${invalido('minimo-'+i)}></label>
@@ -327,7 +327,7 @@ function repartoEximicionHTML(d,otras,invalido){
       ${delPrograma?radio('programa',`Como dice el programa: ${esc(delPrograma.map(nombreDe).filter(Boolean).join(', '))}`):''}${radio('todas','Todas las demás'+(Array.isArray(d.defecto)&&!delPrograma?' (programa)':''))}${partes.map(g=>radio('parte-'+g.i,`Solo «${esc(g.nombre)}»`)).join('')}${radio('elegir','Las que elija')}
     </div>
     ${modo==='elegir'?`<div class="pauta-requisito-evals" role="group" aria-label="Evaluaciones que reciben el peso del examen">${otras.map(f=>{const k=claveFilaPauta(f);
-      return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} data-al-cambiar="marcarRepartoEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${r2(f.peso)} %`:''}</span></label>`;}).join('')}</div>`:''}`;
+      return `<label class="pauta-requisito-eval"><input type="checkbox"${(d.repartirEn||[]).includes(k)?' checked':''} data-al-cambiar="marcarRepartoEximicion" data-args="${argsAccion(String(k),'$marcado')}"><span>${esc(f.nombre.trim())}${f.peso?` · ${pesoTexto(f.peso)} %`:''}</span></label>`;}).join('')}</div>`:''}`;
 }
 function elegirRepartoEximicion(valor){
   const d=pautaEximicionDraft;if(!d)return;limpiarErrorPauta();
@@ -418,8 +418,8 @@ function cancelarPautaManual(){
 }
 function pautaResumen(){
   const e=estadoPauta(pautaDraft);
-  if(e.lista)return`✓ ${r2(e.total)} / 100% · ponderaciones listas`;
-  return e.diferencia>0?`${r2(e.total)} / 100% · faltan ${r2(e.diferencia)}%`:`${r2(e.total)} / 100% · te pasas por ${r2(Math.abs(e.diferencia))}%`;
+  if(e.lista)return`✓ ${pesoTexto(e.total)} / 100% · ponderaciones listas`;
+  return e.diferencia>0?`${pesoTexto(e.total)} / 100% · faltan ${pesoTexto(e.diferencia)}%`:`${pesoTexto(e.total)} / 100% · te pasas por ${pesoTexto(Math.abs(e.diferencia))}%`;
 }
 // Las plantillas solo ahorran escribir nombres. Jamás sugieren pesos: cada
 // estudiante debe confirmarlos contra el programa de su propio curso.
@@ -583,7 +583,7 @@ function renderPautaManualModal(alAbrir=false){
     const resto=restoParaPautaFila(i);
     const invalido=t=>pautaDraftErrorIndex===i&&pautaDraftErrorTarget===t?' aria-invalid="true" aria-describedby="m-pauta-error"':'';
     const nombre=esc(fila.nombre||'evaluación');
-    const usarResto=!fila.peso&&resto>0?`<button type="button" class="pauta-resto" data-accion="usarRestoPauta" data-args="${argsAccion(i)}">Usar ${r2(resto)}%</button>`:'';
+    const usarResto=!fila.peso&&resto>0?`<button type="button" class="pauta-resto" data-accion="usarRestoPauta" data-args="${argsAccion(i)}">Usar ${pesoTexto(resto)}%</button>`:'';
     const cantidad=fila.varias?`<label class="pauta-cantidad">Varias notas · esperas <input type="text" inputmode="numeric" id="m-pauta-cantidad-${i}" value="${fila.cantidad||''}" placeholder="Ej: 4" maxlength="3"${invalido('cantidad')} data-al-escribir="actualizarPautaCantidad" data-args="${argsAccion(i,'$valor')}" aria-label="Cantidad esperada de notas para ${nombre}"/></label>`:'';
     const mas=unaVacia?'':`<button type="button" class="pauta-mas" id="m-pauta-quitar-${i}" data-accion="abrirMenuPautaFila" data-args="${argsAccion('$this',i)}" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones de ${nombre}"${invalido('quitar')}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>`;
     return `
@@ -851,9 +851,9 @@ function guardarPautaManual(sobreCienConfirmado){
   const notasPerdidas=quitadasIOS.reduce((n,q)=>n+q.notas,0);
   if(sobreCienConfirmado!==true&&(excede||notasPerdidas)){
     const aviso='Revisa que ninguna esté de más o con un porcentaje mal escrito.';
-    const avisoExceso=`Te pasas por ${r2(Math.abs(suma.diferencia))}%. ${aviso}`;
+    const avisoExceso=`Te pasas por ${pesoTexto(Math.abs(suma.diferencia))}%. ${aviso}`;
     const avisoNotas=notasPerdidas===1?'Se borrará 1 nota.':`Se borrarán ${notasPerdidas} notas.`;
-    showConfirm(notasPerdidas?'¿Guardar y borrar las notas?':`Tus ponderaciones suman ${r2(suma.total)}%`,
+    showConfirm(notasPerdidas?'¿Guardar y borrar las notas?':`Tus ponderaciones suman ${pesoTexto(suma.total)}%`,
       [notasPerdidas?avisoNotas:'',excede?avisoExceso:''].filter(Boolean).join(' '),
       ()=>guardarPautaManual(true),{label:notasPerdidas?'Guardar y borrar':'Guardar igual',danger:!!notasPerdidas,focusCancel:true});
     return;
@@ -917,7 +917,7 @@ function guardarPautaManual(sobreCienConfirmado){
   }
   const estado=estadoPauta(r.categorias);save();track('configurar_pauta',{evaluaciones:filas.length,total:estado.total});
   registrarGuardadoProgramaPdf(r);closeModal();renderRamo();
-  showToast(estado.lista?'✓ Listo, ya suma 100%':estado.diferencia>0?'Guardado · puedes completar el resto después':`Guardado · tus ponderaciones suman ${r2(estado.total)}%`);
+  showToast(estado.lista?'✓ Listo, ya suma 100%':estado.diferencia>0?'Guardado · puedes completar el resto después':`Guardado · tus ponderaciones suman ${pesoTexto(estado.total)}%`);
   // Aviso informativo de una sola vez por cuenta, sin pedir una decisión ni
   // interrumpir cada edición. También informa si todavía faltan porcentajes:
   // el aporte esperará a que la pauta cumpla sus filtros de siempre.
