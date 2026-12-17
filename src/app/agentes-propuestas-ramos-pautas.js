@@ -126,7 +126,7 @@ async function cargarPropuestasPautaAgente(opts){
   }finally{propuestasPautaCargando=false;}
 }
 function filasPropuestaPauta(propuesta){
-  return propuesta.evaluaciones.map(e=>`<li><b>${esc(e.nombre)}</b><span>${r2(e.peso)}%${e.casillas?` · ${e.casillas} nota${e.casillas!==1?'s':''}`:''}</span></li>`).join('');
+  return propuesta.evaluaciones.map(e=>`<li><b>${esc(e.nombre)}</b><span>${pesoTexto(e.peso)}%${e.casillas?` · ${e.casillas} nota${e.casillas!==1?'s':''}`:''}</span></li>`).join('');
 }
 // Las reglas de un programa, dichas en palabras, debajo de los pesos. Las que
 // el motor no calcula se muestran aparte para que no se lean como calculadas.
