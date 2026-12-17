@@ -24,7 +24,9 @@ chk('la diferencia se topa (+3 cuenta como +0,5)',sc({facilidad:3,recomiendan:5,
 chk('sin diferencia usa el promedio final',sc({aprueban:100,promedio:7}).valor===10&&sc({aprueban:0,promedio:4}).valor===1);
 chk('solo opiniones alcanza',sc({facilidad:5,recomiendan:10}).valor===10&&sc({facilidad:5,recomiendan:10}).completo===false);
 chk('solo notas alcanza',!!sc({aprueban:80,diferencia:0}));
-chk('una cifra suelta no alcanza',sc({facilidad:4})===null&&sc({recomiendan:9})===null&&sc({promedio:6})===null);
+// Desde 17-12 (Lucas): con opiniones basta facilidad o recomiendan; una nota suelta no.
+chk('una opinión con una sola cifra alcanza',sc({facilidad:4})?.completo===false&&sc({recomiendan:9})?.completo===false);
+chk('una nota suelta no alcanza',sc({promedio:6})===null&&sc({aprueban:80})===null);
 chk('sin datos no hay score',sc({})===null);
 chk('valores fuera de rango se ignoran',sc({facilidad:9,recomiendan:-1})===null&&sc({aprueban:120,diferencia:0})===null);
 chk('null no cuenta como 0',sc({facilidad:null,recomiendan:null,aprueban:80,promedio:5.5})?.completo===false);
@@ -57,12 +59,12 @@ vm.runInContext('S.ramos=_r;',ctx);
 chk('renderStats no salta a Ramos y profes con ramos',/ramosProfesActivo\(\)\)\{refrescarHistorialHoja\(\);renderRamosProfes\(\);return;\}/.test(require('fs').readFileSync(__dirname+'/../src/render-main/estadisticas.js','utf8')));
 
 // Tabla de profes: junta notas y opiniones por nombre y ordena por score.
-const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:4,promedio:6,aprueban:100}]};
+const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:2,promedio:6,aprueban:100}]};
 const opin={docentes:[{nombre:'Profe A',opiniones:{total:6,facilidad:4.1,recomiendan_de_10:8}},{nombre:'Profe B',opiniones:{total:5,facilidad:2,recomiendan_de_10:4}}]};
 ctx.__n=notas;ctx.__o=opin;
 const tabla=vm.runInContext('rpProfesHTML(__n,__o)',ctx);
 chk('la tabla muestra a los profes con datos',/Profe A/.test(tabla)&&/Profe B/.test(tabla));
-chk('un grupo bajo el piso de 10 no aparece',!/Profe C/.test(tabla));
+chk('un grupo bajo el piso de 3 no aparece',!/Profe C/.test(tabla));
 chk('el de mejor score va primero',tabla.indexOf('Profe A')<tabla.indexOf('Profe B'));
 
 // Historial: la hoja usa el mismo HTML de Estadísticas, sin el gráfico (ya está en Inicio).

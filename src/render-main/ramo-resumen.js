@@ -106,7 +106,7 @@ function comparacionRamoHTML(docentes){
 // del profesor muestra solo cómo enseña. false o null (sin dato) compara a los
 // profesores lado a lado y nunca muestra un promedio que los mezcle.
 function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
- if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3><p>El resumen aparece desde la primera opinión. Nadie ve respuestas individuales.</p></div>';
+ if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3></div>';
  const docentes=Array.isArray(d.docentes)?d.docentes.filter(p=>p&&typeof p.nombre==='string'):[];
  const pie=`<p class="rr-participantes">${d.total} estudiantes respondieron <span>Una respuesta por persona · semestre más reciente</span></p>`;
  if(coordinado===true){
@@ -126,11 +126,11 @@ function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
 // aprueban, cuánto sacan respecto de su propio promedio, por profe, semestre
 // y sección, y «gente como tú» (quienes llegaron con un promedio parecido).
 // Sale de ramo_dificultad (supabase/ramo_dificultad.sql), que lee las finales
-// ya archivadas y publica solo grupos de 10 cuentas o más, con cifras gruesas.
+// ya archivadas y publica solo grupos sobre el piso (3 cuentas), con cifras gruesas.
 // Nunca baja una nota ajena: la app no manda nada y solo pinta agregados.
 const dificultadesRamo=new Map(),dificultadBreve=new Map();
-// Piso 5 (Lucas 16-12, antes 10); manda ramo_finales_piso.
-const PISO_NOTAS_RAMO=5;
+// Piso 3 (Lucas 17-12; 5 el 16-12, antes 10); manda ramo_finales_piso.
+const PISO_NOTAS_RAMO=3;
 async function cargarDificultadRamo(tenant,clave){
  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return null;
  const cuenta=currentUser.id,cliente=supabaseClient,k=cuenta+'|'+tenant+'|'+clave,cache=dificultadesRamo.get(k);
@@ -170,7 +170,7 @@ function filasNotasRamoHTML(titulo,grupos,quien,{profe=false}={}){
 }
 function periodoRamoTexto(p){const m=/^(\d{4})-([12v])$/.exec(String(p||''));return !m?'':m[2]==='v'?`${nombreVerano()} ${m[1]}`:`${m[1]}-${m[2]}`;}
 function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
- if(!dificultadDisponible(d))return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Las notas finales aparecen cuando al menos ${PISO_NOTAS_RAMO} personas cerraron el ramo en GradeHub. Nadie ve notas individuales.</p></section>`;
+ if(!dificultadDisponible(d))return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Aún no hay suficientes notas finales.</p></section>`;
  const periodos=(Array.isArray(d.periodos)?d.periodos:[]).filter(g=>grupoNotasValido(g)&&periodoRamoTexto(g.periodo));
  const tramos=[1,2,3,4].map(i=>{const t=(Array.isArray(d.tramos)?d.tramos:[]).find(x=>x?.tramo===i);return {i,pct:pctRamoValido(t?.pct)?t.pct:0};});
  const etiquetasTramo=['bajo 4,0','4,0 a 4,9','5,0 a 5,9','6,0 a 7,0'],moda=tramos.reduce((m,x)=>x.pct>m.pct?x:m,{pct:0});

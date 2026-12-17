@@ -29,7 +29,9 @@ function gradehubScore({facilidad=null,recomiendan=null,aprueban=null,diferencia
     if(Number.isFinite(d)&&Math.abs(d)<=6)partes.push(['diferencia',Math.max(0,Math.min(1,(d+1.5)/2))]);
     else if(p>=1&&p<=7)partes.push(['diferencia',Math.max(0,Math.min(1,(p-4)/3))]);
   }
-  const opiniones=partes.some(x=>x[0]==='facilidad')&&partes.some(x=>x[0]==='recomiendan');
+  // Con opiniones basta facilidad o recomiendan (Lucas 17-12: «desde una reseña
+  // ya se muestre todo»; muchas de Facebook traen solo una de las dos).
+  const opiniones=partes.some(x=>x[0]==='facilidad'||x[0]==='recomiendan');
   const notas=partes.some(x=>x[0]==='aprueban')&&partes.some(x=>x[0]==='diferencia');
   if(!opiniones&&!notas)return null;
   const peso=partes.reduce((s,[k])=>s+SCORE_PESOS[k],0);
@@ -103,7 +105,9 @@ function tarjetaRamoProfesHTML(r,i){
   const sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',r.propio&&r.semestre?`${r.semestre}.° semestre de tu malla`:''].filter(Boolean).join(' · ');
   // Una línea: cifra arriba y etiqueta corta abajo (Lucas: menos peso).
   const cifras=[n?rpCifra(decimalRamo(n.promedio),'Final'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
-    facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('');
+    facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('')
+    // Opiniones sin facilidad ni recomendación (solo etiquetas o asistencia): se cuentan igual.
+    ||(o?rpCifra(String(o.total),o.total===1?'Opinión':'Opiniones'):'');
   const coord=d.coordinado===true?'<span class="rp-etiqueta">Coordinado</span>'
     :d.coordinado===false?'<span class="rp-etiqueta rp-no-coord">No coordinado</span>':'';
   return `<button type="button" class="rp-tarjeta" data-rp-ramo="${i}" style="--rp-color:${COLORES_RP[i%COLORES_RP.length]}">
