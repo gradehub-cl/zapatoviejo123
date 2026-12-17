@@ -342,6 +342,18 @@ console.log('\nSolo escribe sus horarios guardados');
   chk('no inserta ni actualiza en Supabase',!/\.from\([^)]*\)[\s\S]{0,40}\.(insert|update|upsert|delete)\(/.test(fuente)&&(fuente.match(/\.from\(/g)||[]).length===1);
 }
 
+console.log('\nHora de los cupos (Lucas, 2026-12-17)');
+{
+  const ahora=Date.parse('2027-01-04T12:20:00Z'),f=v=>run(`proximoCuposFrescura(${JSON.stringify(v)},${ahora})`);
+  chk('usa la lectura más nueva',f([{vista_por_ultima_vez:'2027-01-04T10:31:00Z'},{vista_por_ultima_vez:'2027-01-04T12:08:00Z'}])==='Cupos de BuscaCursos actualizados hace 12 min.');
+  chk('recién',f([{vista_por_ultima_vez:'2027-01-04T12:19:40Z'}])==='Cupos de BuscaCursos actualizados recién.');
+  chk('horas',f([{vista_por_ultima_vez:'2027-01-04T09:00:00Z'}])==='Cupos de BuscaCursos actualizados hace 3 h.');
+  chk('más de un día avisa que pueden haber cambiado',f([{vista_por_ultima_vez:'2026-12-13T09:34:00Z'}])==='Cupos de BuscaCursos del 13 de diciembre: pueden haber cambiado.');
+  chk('sin fecha no dice nada',f([{nrc:1},{vista_por_ultima_vez:'no'}])===''&&f([])==='');
+  const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
+  chk('se muestra en celular y computador, no en un horario guardado',(fuente.match(/proximoCuposHTML\(datos\.filas\)/g)||[]).length===2&&fuente.includes("${g?'':proximoCuposHTML(datos.filas)}"));
+}
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if(fail)process.exit(1);
 })();
