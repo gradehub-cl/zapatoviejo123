@@ -141,12 +141,15 @@ function showAuthScreen(){
   document.getElementById('screen-auth').classList.add('active');
   marcarUltimoLogin();
   ponerModoAuth(modoAuthInicial());
+  if(typeof prepararCaptcha==='function')prepararCaptcha();
   if(typeof mostrarContextoInvitacionProfesor==='function')mostrarContextoInvitacionProfesor();
   // El esqueleto se pinta YA, con el alto definitivo: la RPC tarda cerca de un
   // segundo en producción y, sin esto, los números entraban empujando el botón
   // de Google hacia abajo justo cuando alguien iba a tocarlo.
   pintarEsqueletoEstadisticas();
   cargarEstadisticasPublicas();
+  // Solo la primera vez en la app nativa (ver bienvenida.js).
+  if(typeof mostrarBienvenida==='function')mostrarBienvenida();
 }
 // "1.240 estudiantes ya llevan sus notas acá". Sale de una RPC pública que
 // devuelve solo agregados (supabase/estadisticas_publicas.sql). Con pocas

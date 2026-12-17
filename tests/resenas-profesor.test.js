@@ -1,0 +1,37 @@
+// Reseñas verificadas de profes (Lucas, 2026-12-14): solo quien contactó al
+// profe desde GradeHub o pidió su código; opción anónima. Datos sintéticos.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const raiz=path.join(__dirname,'..');
+const sql=fs.readFileSync(path.join(raiz,'supabase/resenas_profesor.sql'),'utf8');
+assert.match(sql,/tutor_id\s+uuid not null references auth\.users\(id\) on delete cascade/);
+assert.match(sql,/autor_id\s+uuid not null references auth\.users\(id\) on delete cascade/);
+assert.match(sql,/alter table public\.tutor_resenas enable row level security/);
+assert.match(sql,/revoke all on public\.tutor_resenas from public, anon, authenticated/);
+assert.match(sql,/unique \(tutor_id, autor_id\)/,'una reseña por persona y profe');
+assert.match(sql,/i\.tipo = 'contacto'/,'reseña quien contactó desde GradeHub');
+assert.match(sql,/anuncio_codigos_pedidos c/,'o quien pidió un código');
+assert.match(sql,/if not admin\.puede_resenar\(tutor, auth\.uid\(\)\) then/);
+assert.doesNotMatch(sql.match(/function public\.resenas_de_anuncio[\s\S]*?\$\$;/)[0],/'autor_id'|'email'/,'nunca se entrega quién la escribió');
+assert.doesNotMatch(sql,/dejar_resena_profesor\([^)]*\) to anon/);
+// Cliente.
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const ctx={console,esc,URL,Intl,Date};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(raiz,'marketplace.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+ctx.__d={cantidad:4,promedio:4.8,puedo:true,mia:null,ultimas:[
+  {estrellas:5,texto:'<b>bien</b>',firma:'Sofía R.',universidad:'uc',fecha:'2026-12-02T12:00:00Z'},
+  {estrellas:4,texto:null,firma:null,universidad:'uandes',fecha:'2026-11-20T12:00:00Z'},
+  {estrellas:5,texto:'Ok',firma:null,universidad:null,fecha:'2026-11-10T12:00:00Z'},
+  {estrellas:3,texto:'Regular',firma:'Tomás V.',universidad:'uc',fecha:'2026-11-01T12:00:00Z'}]};
+const html=run('resenasClaseHTML(__d)');
+assert.match(html,/4,8/);assert.match(html,/4 reseñas/);
+assert.match(html,/&lt;b&gt;bien/,'el texto se escapa');assert.doesNotMatch(html,/<b>bien/);
+assert.match(html,/Estudiante de la UAndes/,'anónima: su universidad');
+assert.match(html,/Estudiante de GradeHub/,'anónima sin universidad');
+assert.match(html,/Ver todas \(4\)/);assert.doesNotMatch(html,/Regular/,'solo las 3 primeras al principio');
+assert.match(html,/data-resena-abrir>Dejar una reseña/);
+ctx.__d.puedo=false;assert.doesNotMatch(run('resenasClaseHTML(__d)'),/data-resena-abrir/,'sin contacto ni código no se reseña');
+assert.match(run('resenasClaseHTML({cantidad:0,ultimas:[],puedo:false})'),/Aún sin reseñas/);
+assert.match(run('estrellasResenaHTML(4)'),/aria-label="4 de 5 estrellas"/);
+assert.match(run(`formularioResenaHTML({estrellas:3,texto:'x',anonima:true})`),/value="3" checked/);
+console.log('OK reseñas: SQL verificado con RLS y cascada; tarjeta escapa, firma anónima, solo verificados');

@@ -55,6 +55,22 @@ ctx.save=()=>guardados++;ctx.closeModal=()=>{};ctx.openModal=()=>{};ctx.renderHo
  {const ev=JSON.parse(JSON.stringify(run('revisionCierreSemestre({actual:true,ramos:S.ramos}).pendientes[0].evaluaciones')));
   assert.deepEqual(ev,['Control 2','Control 3'],'casillas vacías con su etiqueta: '+ev.join());
   run('confirmArchiveSemester()');assert(ids['modal-content'].innerHTML.includes('Falta: Control 2 · Control 3'));assert(!ids['modal-content'].innerHTML.includes('pendiente'));}
+ // La nota final sale rellenada (sin «Calculada»); si no se toca, no se guarda como oficial.
+ estado([completo]);run('confirmArchiveSemester()');{const sug=run('notaFinalSugeridaCierre(S.ramos[0],S.ramos)'),html=ids['modal-content'].innerHTML;
+  assert.ok(sug,'hay nota sugerida');assert(html.includes('value="'+sug+'"'),'el campo viene rellenado');assert(!/Calculad/.test(html),'sin «Calculada»');
+  ids['cierre-oficial-0']=Object.assign(el(),{value:sug,dataset:{sugerida:sug}});run('guardarArchivoRevisado()');
+  assert.equal(run('S.historial[0].ramos[0].notaOficial'),undefined,'la rellenada no pasa a oficial');assert.equal(run('gpaHistorial(S.historial[0])'),5);}
+ estado([completo]);run('confirmArchiveSemester()');{const sug=run('notaFinalSugeridaCierre(S.ramos[0],S.ramos)');
+  ids['cierre-oficial-0']=Object.assign(el(),{value:'5,6',dataset:{sugerida:sug}});run('guardarArchivoRevisado()');
+  assert.equal(run('S.historial[0].ramos[0].notaOficial'),5.6,'si la cambia, cuenta como la del portal');}
+ // El promedio en vivo de la hoja es el mismo que queda archivado (rediseño 2026-12-15).
+ estado([completo,parcial]);run('confirmArchiveSemester()');
+ ids['cierre-oficial-0']=Object.assign(el(),{value:'5,0',dataset:{sugerida:'5,0'}});ids['cierre-oficial-1']=Object.assign(el(),{value:'',dataset:{sugerida:''}});run('actualizarResumenCierre()');
+ assert.equal(ids['cierre-promedio'].textContent,'5,0','pendiente fuera del promedio de la hoja');assert.equal(ids['cierre-resumen-detalle'].textContent,'1 ramo · 1 por completar');
+ ids['cierre-oficial-0']=Object.assign(el(),{value:'4,5',dataset:{sugerida:'5,0'}});ids['cierre-oficial-1']=Object.assign(el(),{value:'6',dataset:{sugerida:''}});
+ run('actualizarResumenCierre()');const vista=ids['cierre-promedio'].textContent;assert.equal(ids['cierre-resumen-detalle'].textContent,'2 ramos');
+ run('guardarArchivoRevisado()');assert.equal(vista,run('fmtPromedioGeneral(gpaHistorial(S.historial[0]))'),'la hoja muestra lo que se archiva');
+ assert.equal(JSON.stringify(run('estadoFilaCierre({},3.4,"")')).includes('Reprobado'),true);assert.equal(run('estadoFilaCierre({},"","").nivel'),'neutral');
  const fuente=fs.readFileSync('src/render-main/wrapped-datos.js','utf8');assert(fuente.includes("WRAPPED_DESDE='2026-12-10'"));
  console.log('PASS cierre: pendientes, portal, acumulado, Wrapped, legado, validación y sync real');
 })().catch(e=>{console.error(e);process.exit(1)});

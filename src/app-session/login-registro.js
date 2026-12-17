@@ -17,6 +17,9 @@ async function submitAuth(){
     const policyError=passwordPolicyError(p);
     if(policyError){authError(policyError);return;}
     if(p!==p2){authError('Las contraseñas no coinciden.');return;}
+    // Correos temporales y alias de reenvío no crean cuentas (Lucas,
+    // 2026-12-15). El servidor también lo frena; acá se avisa antes.
+    if(esCorreoBloqueado(email)){authError(mensajeCorreoBloqueado(email));return;}
     // Sin casilla (decisión de Lucas, 2026-11-03): el texto «Al continuar
     // aceptas…» está a la vista sobre este botón, y tocarlo es aceptar. La
     // constancia con fecha y versión se guarda igual, abajo, al crear la cuenta.
@@ -27,7 +30,7 @@ async function submitAuth(){
   btn.disabled=true;btn.textContent='Cargando...';
   try{
     if(authMode==='signup'){
-      const registro=await supabaseClient.auth.signUp({email,password:p});
+      const registro=await supabaseClient.auth.signUp({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
       // Con la confirmación por correo apagada, un correo que ya tiene cuenta
       // no vuelve «sin sesión»: Supabase responde 422 «User already
       // registered» (comprobado en producción, 2026-11-23). Lanzarlo dejaba a
@@ -41,7 +44,7 @@ async function submitAuth(){
         // cuenta y puso su contraseña queda adentro, que es lo que esperaba al
         // registrarse. Si no calza, pasa a Iniciar sesión con el aviso de
         // siempre, que no dice si el correo existe.
-        const {data:entrada,error:errorEntrada}=await supabaseClient.auth.signInWithPassword({email,password:p});
+        const {data:entrada,error:errorEntrada}=await supabaseClient.auth.signInWithPassword({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
         if(errorEntrada||!entrada||!entrada.session){ponerModoAuth('login');authError(MSG_VERIFICA,'info');orig=btn.textContent;return;}
         recordarMetodoLogin('correo');
         currentUser=entrada.user;
@@ -58,13 +61,13 @@ async function submitAuth(){
       await registrarAceptacionLegal();
       await afterSignup();
     }else{
-      let {data,error}=await supabaseClient.auth.signInWithPassword({email,password:p});
+      let {data,error}=await supabaseClient.auth.signInWithPassword({email,password:p,options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined});
       // Hasta el 2026-11-23 este campo cortaba en 60 caracteres sin avisar, así
       // que quien se registró escribiendo más quedó con los primeros 60 como
       // contraseña. Ahora el campo deja 72 (lo mismo que Ajustes): se prueba
       // también ese corte para no dejar fuera a esas cuentas.
       if(error&&p.length>60&&/invalid login|credentials/i.test(String(error.message||''))){
-        ({data,error}=await supabaseClient.auth.signInWithPassword({email,password:p.slice(0,60)}));
+        ({data,error}=await supabaseClient.auth.signInWithPassword({email,password:p.slice(0,60),options:typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha():undefined}));
       }
       if(error)throw error;
       recordarMetodoLogin('correo');
@@ -75,6 +78,25 @@ async function submitAuth(){
   }finally{
     btn.disabled=false;btn.textContent=orig;
   }
+}
+
+// true si el correo (o un subdominio suyo) está en src/data/correos-bloqueados.js.
+// Sin la lista cargada no bloquea: el servidor igual lo frena.
+function esCorreoBloqueado(correo){
+  const texto=String(correo||'').trim().toLowerCase();
+  if(!texto.includes('@')||typeof GH_CORREOS_TEMPORALES==='undefined')return false;
+  const dominio=texto.split('@').pop();
+  const lista=GH_CORREOS_TEMPORALES.concat(typeof GH_CORREOS_ALIAS_BLOQUEADOS==='undefined'?[]:GH_CORREOS_ALIAS_BLOQUEADOS);
+  return lista.some(d=>dominio===d||dominio.endsWith('.'+d));
+}
+
+// Por qué no se acepta: un temporal se borra solo; un alias se presta para
+// cuentas falsas. Cada uno con su explicación y qué hacer.
+function mensajeCorreoBloqueado(correo){
+  const dominio=String(correo||'').trim().toLowerCase().split('@').pop();
+  const esAlias=typeof GH_CORREOS_ALIAS_BLOQUEADOS!=='undefined'
+    &&GH_CORREOS_ALIAS_BLOQUEADOS.some(d=>dominio===d||dominio.endsWith('.'+d));
+  return esAlias?MSG_CORREO_ALIAS:MSG_CORREO_TEMPORAL;
 }
 
 function correoYaRegistrado(error){

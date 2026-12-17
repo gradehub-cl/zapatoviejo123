@@ -35,6 +35,28 @@ function serieEvolucionSemestres(validos,promedio,periodo){
   return periodo==='anterior'?completa.slice(-2):periodo==='5'?completa.slice(-5):completa;
 }
 
+// Promedios de semestres a la centésima: a la décima dos semestres distintos
+// (5,43 y 5,47) se veían iguales en el gráfico. La línea punteada es la media
+// de los semestres que se ven, no el 4,0 (Lucas, 15-12-2026); el 4,0 sigue
+// destacado en el eje.
+function fmtPromedioSemestreGrafico(valor){return fmtDiferenciaPromedio(valor);}
+function mediaSerieGrafico(valores){
+  const v=valores.filter(Number.isFinite);
+  return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+}
+function etiquetaSemestreGrafico(x){return x.actual?`Actual · ${x.label}`:x.label||'Semestre anterior';}
+function graficoHistorialSemestresHTML(serie){
+  const media=mediaSerieGrafico(serie.map(x=>x.v)),e=escalaNotas();
+  return htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiquetaSemestreGrafico(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioSemestreGrafico(x.v),lectura:`${etiquetaSemestreGrafico(x)}, promedio ${fmtPromedioSemestreGrafico(x.v)}`})),'historial','Promedio por semestre',{
+    referencia:media??e.aprueba,destacada:e.aprueba,rotulo:n=>notaDeEscala(n),
+    resumen:`Gráfico de línea, escala de ${notaDeEscala(e.min)} a ${notaDeEscala(e.max)}. Línea punteada: tu media de estos semestres, ${fmtPromedioSemestreGrafico(media)}.`
+  });
+}
+function claveMediaHistorialHTML(serie){
+  const media=mediaSerieGrafico(serie.map(x=>x.v));
+  return media===null?'':`<i aria-hidden="true"></i>Media ${fmtPromedioSemestreGrafico(media)}`;
+}
+
 function cambiarPeriodoHistorial(periodo){
   if(!['anterior','5','todo'].includes(periodo))return;
   const body=document.getElementById('stats-body');
@@ -46,10 +68,12 @@ function cambiarPeriodoHistorial(periodo){
   const serie=serieEvolucionSemestres(validos,gpa(S.ramos),periodo);
   if(serie.length<2)return;
   const plantilla=document.createElement('template');
-  plantilla.innerHTML=htmlGraficoEvolucion(serie.map(x=>({etiqueta:x.actual?`Actual · ${x.label}`:x.label||'Semestre anterior',valor:x.v,actual:x.actual,valorTexto:fmtPromedioGeneral(x.v),lectura:`${x.label||'Semestre anterior'}, promedio ${fmtPromedioGeneral(x.v)}`})),'historial');
+  plantilla.innerHTML=graficoHistorialSemestresHTML(serie);
   // Conserva los botones, su foco y el resto de Estadísticas. Rehacer stats-body
   // alteraba el ancla de scroll y volvía a pedir la comparación con el curso.
   marco.replaceWith(plantilla.content.firstElementChild);
+  const clave=panel.querySelector('.stats-hist-media');
+  if(clave)clave.innerHTML=claveMediaHistorialHTML(serie);
   body.dataset.histPeriodo=periodo;
   panel.querySelectorAll('[data-hist-periodo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.histPeriodo===periodo)));
   enlazarGraficosEvolucion(panel);
@@ -75,12 +99,13 @@ function htmlGraficoEvolucion(serie,id,descripcion='Promedio por semestre',opcio
   const curva=opciones.recto?'M'+puntos.map(p=>p.x+','+p.y).join(' L'):trazoEvolucionNotas(puntos),ultimo=serie[serie.length-1];
   const minimo=Math.floor(Math.min(...serie.map(p=>p.valor))),maximo=Math.ceil(Math.max(...serie.map(p=>p.valor)));
   const marcas=opciones.marcas||(e.max>10?[e.max,e.aprueba,e.min]:[7,6,5,4,3,2,1]).filter(n=>n===e.aprueba||(n>=minimo&&n<=maximo));
+  const destacada=opciones.destacada??referencia;
   const rotulo=opciones.rotulo||((n)=>n===e.aprueba?notaDeAprobar():n);
   const lectura=p=>p.lectura||`${p.etiqueta}, promedio ${nf(p.valor,2)}`;
   const marca=opciones.marca;
   const gradiente='evolucion-'+String(id).replace(/[^a-z0-9_-]/gi,'');
   return `<div class="evolucion-marco">
-    <div class="evolucion-eje" aria-hidden="true">${marcas.map(n=>`<span class="${n===referencia?'es-centro':''}" style="top:${(techo-n)/(techo-piso)*100}%">${esc(rotulo(n))}</span>`).join('')}</div>
+    <div class="evolucion-eje" aria-hidden="true">${marcas.map(n=>`<span class="${n===destacada?'es-centro':''}" style="top:${(techo-n)/(techo-piso)*100}%">${esc(rotulo(n))}</span>`).join('')}</div>
     <div class="evolucion-trazado" role="slider" tabindex="0" aria-label="Explorar ${esc(descripcion.toLowerCase())}" aria-description="${esc(opciones.resumen||`Gráfico de línea, escala de ${e.min} a ${e.max}. El ${notaDeAprobar()} queda al centro.`)} Usa las flechas para recorrer los valores; Inicio y Fin van a los extremos. Escape cierra el detalle." aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="${serie.length-1}" aria-valuenow="${serie.length-1}" aria-valuetext="${esc(lectura(ultimo))}">
       <div class="evolucion-referencia" style="top:${(techo-referencia)/(techo-piso)*100}%" aria-hidden="true"></div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

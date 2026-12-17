@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verificación de seguridad · GradeHub</title>
+<!--
+  CAPTCHA de GradeHub (Cloudflare Turnstile). Lo abre src/app-session/captcha.js
+  en un iframe desde la web y desde la app iOS (capacitor://localhost), porque
+  Turnstile solo funciona en un dominio real. Manda el token a la página que lo
+  contiene con postMessage. _headers solo deja que lo contengan gradehub.cl y
+  la app (frame-ancestors).
+-->
+<style>
+  html,body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  #widget{display:flex;justify-content:center;}
+</style>
+</head>
+<body>
+<div id="widget"></div>
+<script>
+(function(){
+  var clave=new URLSearchParams(location.search).get('k')||'';
+  var padre=window.parent;
+  if(padre===window||!/^[0-9A-Za-z_-]{10,64}$/.test(clave))return;
+  // Solo se responde a las páginas de GradeHub.
+  var origenes=['https://gradehub.cl','capacitor://localhost','https://localhost'];
+  // Firefox no tiene ancestorOrigins: ahí se usa el origen del referer.
+  var origenPadre=(location.ancestorOrigins&&location.ancestorOrigins[0])||'';
+  if(!origenPadre&&document.referrer){try{origenPadre=new URL(document.referrer).origin;}catch(e){}}
+  if(origenes.indexOf(origenPadre)<0)return;
+  function avisar(m){m.gh='captcha';padre.postMessage(m,origenPadre);}
+  var id=null;
+  window.alListoTurnstile=function(){
+    id=turnstile.render('#widget',{
+      sitekey:clave,
+      appearance:'interaction-only',
+      callback:function(token){avisar({tipo:'token',token:token});},
+      'before-interactive-callback':function(){avisar({tipo:'interactivo'});},
+      'expired-callback':function(){avisar({tipo:'vencido'});turnstile.reset(id);},
+      'error-callback':function(){avisar({tipo:'error'});return true;}
+    });
+  };
+  window.addEventListener('message',function(e){
+    if(e.source!==padre||e.origin!==origenPadre)return;
+    if(e.data&&e.data.gh==='captcha'&&e.data.tipo==='otro'&&id!==null)turnstile.reset(id);
+  });
+  var s=document.createElement('script');
+  s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=alListoTurnstile';
+  s.async=true;
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

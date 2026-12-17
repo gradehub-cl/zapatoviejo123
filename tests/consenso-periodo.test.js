@@ -5,7 +5,7 @@ const assert=require('assert/strict'),fs=require('fs'),{PGlite}=require('@electr
  create table user_ramos(user_id uuid primary key references auth.users(id),data jsonb);
  create table catalog_reports(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),tenant text,carrera text,ramo text,ramo_norm text,estructura jsonb,huella text,nota text,created_at timestamptz default now());`);
  await db.exec(fs.readFileSync('supabase/catalog_consensus.sql','utf8'));
- const sql=fs.readFileSync('supabase/consenso_periodo.sql','utf8');await db.exec(sql);await db.exec(sql);
+ await db.exec(fs.readFileSync('supabase/programas_proteccion.sql','utf8'));const sql=fs.readFileSync('supabase/consenso_periodo.sql','utf8');await db.exec(sql);await db.exec(sql);
  const esperadas=require('../bin/actualizar-registro-pautas').pautasCatalogo();
  const registradas=(await db.query('select tenant,clave,nombre,nombre_norm,periodo,definicion from pautas_catalogo_registro')).rows;
  const ordenar=filas=>filas.sort((a,b)=>JSON.stringify([a.tenant,a.clave,a.periodo]).localeCompare(JSON.stringify([b.tenant,b.clave,b.periodo])));

@@ -44,6 +44,8 @@ async function pintarDenunciasUsuariosAdmin(raiz){
   caja.innerHTML=titulo+(grupos.length
     ?`<p class="admin-hig-nota">${grupos.length} ${grupos.length===1?'cuenta denunciada':'cuentas denunciadas'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${grupos.map(denunciaUsuarioHTML).join('')}</div>`
     :'<p class="admin-hig-vacio">No hay denuncias de usuarios pendientes.</p>');
+  // En «Hoy» una caja sin denuncias se esconde y el número de la pestaña se ajusta.
+  if(typeof ordenarDenunciasHoyAdmin==='function')ordenarDenunciasHoyAdmin(raiz);
   caja.querySelectorAll('[data-denuncia-usuario]').forEach(b=>b.addEventListener('click',()=>{
     const quitar=b.dataset.estado==='resuelta',u=b.dataset.user;
     showConfirm(quitar?`¿Quitar el username @${u}?`:`¿Descartar las denuncias a @${u}?`,

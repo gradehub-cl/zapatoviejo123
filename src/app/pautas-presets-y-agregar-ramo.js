@@ -188,7 +188,7 @@ function openAddRamoModal(despuesDeAgregar,despuesDeCancelar){
     <div class="modal-input"><input type="text" id="m-ramo-search" placeholder="${ejemploRamo}" maxlength="${NOMBRE_MAX}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="m-ramo-error"/></div>
     <p id="m-ramo-error" role="alert" hidden style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);"></p>
     ${hayCatalogo?'<div id="m-ramo-results" class="cat-results"></div>':''}
-    ${fuenteHorarioFoto()?'<button type="button" class="horario-importar-link" data-accion="abrirImportarHorarioBuscacursos">Subir foto de tu horario</button>':''}
+    ${fuenteHorarioFoto()?'<button type="button" class="horario-importar-link" data-accion="abrirImportarHorarioBuscacursos">Subir tu horario (foto, PDF o calendario)</button>':''}
     <div class="modal-btns">
       <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button class="btn-confirm" id="m-add-ramo-btn" data-accion="confirmarAgregarRamoConSeccion">Agregar ramo</button>

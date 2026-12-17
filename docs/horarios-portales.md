@@ -35,6 +35,24 @@ comprobado con un pantallazo del portal y hay que confirmarlo.
   de la UC o la FEN sin siglas que el lector propio reconozca también pasa por
   el genérico antes de rendirse.
 
+## PDF y calendario (solo app)
+
+El mismo botón («Elegir foto, PDF o calendario») recibe también:
+
+- **PDF del portal**: si trae texto, `lecturasDePdfHorario` lo lee con pdf.js
+  (`/pdf/`) y `palabrasDePaginasPdf` lo pasa a palabras con caja, como las del
+  OCR, así que la grilla y la lista se leen igual y sin errores de letras.
+  Hasta 4 páginas, una debajo de otra. Si es un escaneo (casi sin texto), la
+  primera página pasa por el mismo OCR de las fotos.
+- **Calendario .ics** (Google Calendar, Outlook o el que exporte el portal):
+  `ramosDeCalendarioIcs` toma los eventos que se repiten cada semana (RRULE
+  semanal o la misma hora en dos semanas o más), con la hora en Chile. Una
+  prueba (una sola vez), lo de todo el día, lo cancelado y lo de hace meses no
+  entra. Lo que no está en el catálogo ni trae tipo, código o sala (el
+  gimnasio) se propone sin marcar.
+
+Nada sale del teléfono. Pruebas: `tests/horario-archivos.test.js`.
+
 ## Pruebas
 
 `tests/horarios-sinteticos/pantallas.js` arma una pantalla inventada por

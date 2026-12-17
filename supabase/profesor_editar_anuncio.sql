@@ -12,10 +12,10 @@
 --    se cambian acá: definen a quién se le muestra y lo que se cobra.
 --    Ni proponer ni aprobar tocan estado, publicado_at, campaña, medición ni
 --    cobro: no cuenta como publicación nueva ni reinicia métricas.
--- 2. El descuento y el código los pone el profesor solo si su perfil tiene
---    descuento_propio = true. Parte apagado para todos; se habilita por
---    profesor con admin.descuento_propio_profesor (abajo). Para abrirlo a
---    todos los profesores, ver el final del archivo.
+-- 2. El descuento y el código los pone cualquier profesor aprobado (abierto a
+--    todos el 2026-12-14 por Lucas). Antes se habilitaba uno a uno con
+--    descuento_propio; esa columna y admin.descuento_propio_profesor quedan
+--    pero puedo_poner_descuento() ya no las mira.
 --
 -- Cada paso queda en admin.acciones ('enviar_edicion_anuncio',
 -- 'aprobar_edicion_anuncio', 'rechazar_edicion_anuncio'); ninguno dispara el
@@ -44,8 +44,10 @@ revoke all on function admin.descuento_propio_profesor(uuid, boolean) from publi
 
 create or replace function public.puedo_poner_descuento()
 returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce((select p.descuento_propio from public.tutor_perfiles p
-    where p.user_id = auth.uid() and p.estado = 'aprobado'), false);
+  -- Desde el 2026-12-14 (Lucas) todo profesor aprobado puede poner sus
+  -- descuentos; descuento_propio queda como dato histórico y ya no se mira.
+  select exists (select 1 from public.tutor_perfiles p
+    where p.user_id = auth.uid() and p.estado = 'aprobado');
 $$;
 revoke all on function public.puedo_poner_descuento() from public, anon;
 grant execute on function public.puedo_poner_descuento() to authenticated;
@@ -227,6 +229,5 @@ grant execute on function public.admin_resolver_edicion_anuncio(uuid, boolean, t
 
 commit;
 
--- ABRIRLO A TODOS LOS PROFESORES (solo si Lucas lo decide; una vez):
---   alter table public.tutor_perfiles alter column descuento_propio set default true;
---   update public.tutor_perfiles set descuento_propio = true;
+-- Abierto a todos los profesores aprobados desde el 2026-12-14 (ver
+-- puedo_poner_descuento arriba).

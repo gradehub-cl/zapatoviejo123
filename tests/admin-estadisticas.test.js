@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const ctx={console,Intl,esc:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),
   document:{addEventListener(){},getElementById(){return null;}}};
-vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8'),ctx);
+vm.createContext(ctx);vm.runInContext((fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../profesor.js'),'utf8')),ctx);
 const run=c=>vm.runInContext(c,ctx);
 
 // El eje: tope redondo, con mitad también redonda, y cero sin datos.
@@ -68,7 +68,8 @@ ctx.__pendientes=[...ctx.__profesores,{user_id:'p2',nombre:'Postulante',estado:'
 const atencion=run('atencionAdminHTML(__pendientes,__ahora)');
 assert.match(atencion,/data-admin-ir="profesores:pendiente"[^>]*>.*1 postulación/);
 assert.match(atencion,/data-admin-ir="anuncios:revision"[^>]*>.*2 anuncios por revisar/);
-assert.match(atencion,/adm-pendiente-deuda" data-admin-ir="anuncios:cobros"[^>]*>.*\$3\.000 en deuda/);
+// Desde «Por cobrar» (14-12-2026): lo que se debe se calcula; lo anotado «En deuda» de anuncios sin campaña sigue contando.
+assert.match(atencion,/adm-pendiente-deuda" data-admin-ir="anuncios:cobros"[^>]*>.*\$3\.000 por cobrar/);
 assert.equal(run('atencionAdminHTML([],__ahora)'),'','sin pendientes no aparece');
 // Tocar una cifra cambia la vista de su tarjeta, y solo la de su tarjeta.
 const boton=m=>({dataset:{admMetrica:m},attrs:{},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this.click=fn;}});

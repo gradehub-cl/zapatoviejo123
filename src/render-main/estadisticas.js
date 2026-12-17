@@ -1,5 +1,7 @@
 
 function renderStats(){
+  // En la app esta pestaña es «Ramos y profes» (ramos-profes.js).
+  if(typeof ramosProfesActivo==='function'&&ramosProfesActivo()){refrescarHistorialHoja();renderRamosProfes();return;}
   const body=document.getElementById('stats-body');const g=gpa(S.ramos);
   const periodo=body.dataset.histPeriodo||'anterior';
   const heroTitle=document.getElementById('stats-hero-title');
@@ -131,11 +133,49 @@ function renderStats(){
     }
   }
 
-  // Historial de semestres. El encabezado y el botón para cargar uno anterior van
-  // aunque el historial esté vacío: quien llega en cuarto semestre necesita
-  // justamente eso, y si solo apareciera con historial ya existente no lo vería
-  // nunca.
-  {
+  piezas.historial=historialStatsHTML(g,periodo);
+
+  // Tu olfato: cuánto te sacas de verdad cuando dices que te fue bien o mal.
+  if(typeof resumenOlfato==='function'&&avisosPruebasDisponibles()&&enAppIOS()){
+    const o=resumenOlfato();
+    if(o.pares){
+      const titular=o.veredicto==='pesimista'?`Eres pesimista: te va ${simConComa(Math.abs(o.diferencia).toFixed(1))} mejor de lo que crees`
+        :o.veredicto==='optimista'?`Eres optimista: te va ${simConComa(Math.abs(o.diferencia).toFixed(1))} peor de lo que crees`
+        :o.veredicto==='acierto'?'Tienes buen olfato: lo que sientes es lo que te sacas'
+        :`Faltan ${3-o.pares} prueba${3-o.pares===1?'':'s'} para tu veredicto`;
+      piezas.olfato=`
+        <div class="section-hd" style="padding:20px 20px 8px;">
+          <span class="section-hd-title">Tu olfato</span>
+        </div>
+        <div class="stat-card stats-olfato-card" style="margin:0 20px 16px;">
+          <div class="stats-olfato-titular">${esc(titular)}</div>
+          ${o.filas.map(f=>`<div class="stats-olfato-fila"><span>Cuando dices <b>${esc(f.s.texto)}</b></span><span class="stats-olfato-nota">${esc(f.h.texto)}<small>${f.h.veces===1?'1 vez':f.h.veces+' veces'}</small></span></div>`).join('')}
+          <p class="stats-olfato-nota-pie">Se arma con lo que respondes en la pantalla de bloqueo al terminar cada prueba. Solo en este iPhone.</p>
+        </div>`;
+    }
+  }
+
+  // Las secciones se emiten en el orden que dejó el estudiante y sin las que
+  // escondió. Una sección que no existe en este semestre —no hay proyección, no
+  // hay nada urgente— simplemente no está en `piezas` y se salta sola.
+  ordenSecciones().forEach(id=>{
+    if(seccionOculta(id))return;
+    if(piezas[id])html+=piezas[id];
+  });
+
+  body.innerHTML=html;
+  enlazarGraficosEvolucion(body);
+  // El HTML ya está en pantalla; la comparación se rellena cuando el servidor
+  // conteste. Sin await: Estadísticas no espera por una sección secundaria.
+  if(!seccionOculta('curso'))pintarPosicionesCurso();
+}
+
+// Historial de semestres. El encabezado y el botón para cargar uno anterior van
+// aunque el historial esté vacío: quien llega en cuarto semestre necesita
+// justamente eso, y si solo apareciera con historial ya existente no lo vería
+// nunca.
+// También lo usa la hoja «Tus semestres» de la app (ramos-profes.js).
+function historialStatsHTML(g,periodo,{grafico=true}={}){
     const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
     let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <span class="section-hd-title">Historial</span>
@@ -150,14 +190,14 @@ function renderStats(){
     // Un punto por semestre, sin interpolar notas ni cambiar la escala 1–7.
     {
       const serie=serieEvolucionSemestres(validos,g,periodo);
-      if(serie.length>=2){
+      if(grafico&&serie.length>=2){
         const ultimo=serie[serie.length-1];
-        const etiqueta=x=>x.actual?`Actual · ${x.label}`:x.label||'Semestre anterior';
         hist+=`<figure class="stats-hist-comparacion">
-          <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioGeneral(ultimo.v)}</strong>
+          <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong>
 
-          </div><span class="stats-hist-periodo-actual">${esc(etiqueta(ultimo))}</span></figcaption>
-          ${htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiqueta(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioGeneral(x.v),lectura:`${etiqueta(x)}, promedio ${fmtPromedioGeneral(x.v)}`})),'historial')}
+          </div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
+          ${graficoHistorialSemestresHTML(serie)}
+          <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
           <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" data-accion="cambiarPeriodoHistorial" data-args="${argsAccion(String(id))}">${texto}</button>`).join('')}</div>
         </figure>`;
       }
@@ -196,40 +236,5 @@ function renderStats(){
           </div>`;
       });
     }
-    piezas.historial=hist+'</div>';
-  }
-
-  // Tu olfato: cuánto te sacas de verdad cuando dices que te fue bien o mal.
-  if(typeof resumenOlfato==='function'&&avisosPruebasDisponibles()&&enAppIOS()){
-    const o=resumenOlfato();
-    if(o.pares){
-      const titular=o.veredicto==='pesimista'?`Eres pesimista: te va ${simConComa(Math.abs(o.diferencia).toFixed(1))} mejor de lo que crees`
-        :o.veredicto==='optimista'?`Eres optimista: te va ${simConComa(Math.abs(o.diferencia).toFixed(1))} peor de lo que crees`
-        :o.veredicto==='acierto'?'Tienes buen olfato: lo que sientes es lo que te sacas'
-        :`Faltan ${3-o.pares} prueba${3-o.pares===1?'':'s'} para tu veredicto`;
-      piezas.olfato=`
-        <div class="section-hd" style="padding:20px 20px 8px;">
-          <span class="section-hd-title">Tu olfato</span>
-        </div>
-        <div class="stat-card stats-olfato-card" style="margin:0 20px 16px;">
-          <div class="stats-olfato-titular">${esc(titular)}</div>
-          ${o.filas.map(f=>`<div class="stats-olfato-fila"><span>Cuando dices <b>${esc(f.s.texto)}</b></span><span class="stats-olfato-nota">${esc(f.h.texto)}<small>${f.h.veces===1?'1 vez':f.h.veces+' veces'}</small></span></div>`).join('')}
-          <p class="stats-olfato-nota-pie">Se arma con lo que respondes en la pantalla de bloqueo al terminar cada prueba. Solo en este iPhone.</p>
-        </div>`;
-    }
-  }
-
-  // Las secciones se emiten en el orden que dejó el estudiante y sin las que
-  // escondió. Una sección que no existe en este semestre —no hay proyección, no
-  // hay nada urgente— simplemente no está en `piezas` y se salta sola.
-  ordenSecciones().forEach(id=>{
-    if(seccionOculta(id))return;
-    if(piezas[id])html+=piezas[id];
-  });
-
-  body.innerHTML=html;
-  enlazarGraficosEvolucion(body);
-  // El HTML ya está en pantalla; la comparación se rellena cuando el servidor
-  // conteste. Sin await: Estadísticas no espera por una sección secundaria.
-  if(!seccionOculta('curso'))pintarPosicionesCurso();
+    return hist+'</div>';
 }

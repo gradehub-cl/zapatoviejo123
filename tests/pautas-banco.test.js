@@ -7,7 +7,7 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  create table user_ramos(user_id uuid primary key references auth.users(id),data jsonb);
  create table catalogo_uc(sigla text primary key,nombre text,creditos int,busqueda text);
  create table catalog_reports(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),tenant text,carrera text,ramo text,ramo_norm text,estructura jsonb,huella text,nota text,created_at timestamptz default now());`);
- for(const f of ['clases_particulares','admin_clases','administradores','catalog_consensus','consenso_periodo','pautas_banco'])await db.exec(read('supabase/'+f+'.sql'));
+ for(const f of ['clases_particulares','admin_clases','administradores','catalog_consensus','programas_proteccion','consenso_periodo','pautas_banco'])await db.exec(read('supabase/'+f+'.sql'));
  await db.exec(read('supabase/pautas_banco.sql'));
  for(let i=1;i<=3;i++)await db.query('insert into auth.users(id) values($1)',[id(i)]);
  await db.query('insert into admin.administradores(user_id) values($1)',[id(1)]);
@@ -43,7 +43,7 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  await db.exec('reset role');assert.equal((await db.query("select public from storage.buckets where id='pautas-programas'")).rows[0].public,false);
  await db.query('delete from auth.users where id=$1',[id(1)]);assert.equal((await db.query('select revisado_por from pautas_banco')).rows[0].revisado_por,null,'borrar revisor no borra programa');
  // El HTML escapa comentarios y no presenta una pauta sin documento como verificada.
- const ctx={esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;')};vm.createContext(ctx);vm.runInContext(read('src/marketplace/admin-pautas.js'),ctx);
+ const ctx={esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;')};vm.createContext(ctx);vm.runInContext(read('src/profesor/admin-pautas.js'),ctx);
  const html=ctx.filaPautaBancoHTML({...filas[0],nombre:'<script>',variantes:[{personas:1,origen:'explicito',seccion:2,estructura:[],comentarios:['<img onerror=x>']}]},0);
  assert(!html.includes('<script>'));assert(html.includes('&lt;img'));assert(html.includes('Fuente documental no registrada'));
  const origenes=ctx.filaPautaBancoHTML({...filas[0],variantes:['correccion','confirmacion','automatico'].map(origen=>({personas:3,origen,seccion:null,estructura:[],comentarios:[]}))},0);
@@ -55,12 +55,30 @@ const read=f=>fs.readFileSync(f,'utf8'),id=n=>'00000000-0000-0000-0000-'+String(
  const solo=ctx.filaPautaBancoHTML({...base,variantes:[{personas:7,origen:'confirmacion',seccion:null,estructura:igual,comentarios:[]},{personas:1,origen:'automatico',seccion:null,estructura:otra,comentarios:[]}]},0);
  assert(solo.includes('7 lo mantuvieron hasta el 75% evaluado'),'las confirmaciones iguales se cuentan como validación');
  assert(solo.includes('Distintas al programa')&&(solo.match(/<article>/g)||[]).length===1,'solo lo distinto queda como reporte');
- assert(/<summary>.*Confirmada<\/span><\/summary>/.test(solo),'una sola persona con otra versión no pone el programa en disputa');
+ assert(/<summary>.*Validado<\/span><\/summary>/.test(solo),'una sola persona con otra versión no pone el programa en disputa');
  const disputa=ctx.filaPautaBancoHTML({...base,variantes:[{personas:1,origen:'correccion',seccion:null,estructura:otra,comentarios:[]}]},0);
  assert(/<summary>.*En disputa<\/span><\/summary>/.test(disputa),'una corrección distinta sí lo pone en disputa');
  const revisada=ctx.filaPautaBancoHTML({...base,revisado_at:'2026-12-01',estado:'sin_pauta',variantes:[]},0);
- assert(/<summary>.*Sin pauta<\/span><\/summary>/.test(revisada),'la revisión del equipo manda');
+ assert(/<summary>.*Sin programa<\/span><\/summary>/.test(revisada),'la revisión del equipo manda');
  const usan=ctx.filaPautaBancoHTML({...base,sinCambios:{personas:40,ramos:41},variantes:[]},0);
  assert(usan.includes('40 personas lo usan sin cambios'),'quien usa el programa tal cual también se ve');
+ // Un solo grupo con ponderaciones, separado por origen (Lucas, 14-12-2026).
+ const grupo=ctx.grupoProgramaAdmin,v=(huella,personas,origen='automatico')=>({huella,personas,origen,seccion:null,estructura:otra,comentarios:[]});
+ assert.equal(grupo(base),'oficial');
+ assert.equal(grupo({...base,pauta:null,variantes:[]},[{lectura:{estado:'listo'}}]),'pdf','leído del PDF de un estudiante');
+ assert.equal(grupo({...base,pauta:null,variantes:[v('a',2),v('a',1,'explicito')]}),'consenso','tres personas con lo mismo');
+ assert.equal(grupo({...base,pauta:null,variantes:[v('a',2),v('a',2,'confirmacion')]}),'sueltos','la confirmación no cuenta dos veces a la misma persona');
+ assert.equal(grupo({...base,pauta:null,variantes:[]}),'sin');
+ assert.equal(grupo({...base,pauta:{coordinado:false},variantes:[]},[]),'sin','un no coordinado sin ponderaciones propias no es oficial');
+ assert.match(ctx.filaPautaBancoHTML({...base,variantes:[]},0),/Nadie lo ha usado ni reportado/);
+ assert.match(ctx.filaPautaBancoHTML({...base,sinCambios:{personas:5},variantes:[]},0),/Validado para 2026-2: 5 personas lo usan sin cambios y nadie reportó algo distinto/);
+ const noCoord=ctx.filaPautaBancoHTML({...base,pauta:{coordinado:false},variantes:[v('a',1)]},0);
+ assert(noCoord.includes('No es coordinado')&&noCoord.includes('data-programa-profes'),'no coordinado pide el detalle por profe');
+ const profes=ctx.profesProgramaAdminHTML([{huella:'a',respaldos:3,seccion:1,profe:'p1',profesor:'Profe Sintético'},{huella:'b',respaldos:1,seccion:2,profe:'p2',profesor:null},{huella:'c',respaldos:1,seccion:2,profe:'p2',profesor:null}]);
+ assert(profes.includes('1 de 2 profes con ponderaciones validadas'));assert(profes.includes('Validado: 3 personas'));assert(profes.includes('Profe de la sección 2')&&profes.includes('2 versiones distintas'));
+ assert.equal(ctx.estadoLecturaAdminTexto({autoriza_ia:false},{}),'Subido sin permiso de lectura. La persona arma las ponderaciones a mano.');
+ assert.match(ctx.estadoLecturaAdminTexto({autoriza_ia:true},{estado:'revision'}),/arma las ponderaciones a mano/,'nadie del equipo revisa PDFs');
+ const pdfHTML=ctx.filaPautaBancoHTML({...base,variantes:[]},0,[{id:'e1',seccion:2,paginas:3,created_at:'2026-12-01',autoriza_ia:true,lectura:{estado:'listo',propuesta:{}}}]);
+ assert(pdfHTML.includes('PDFs de estudiantes')&&pdfHTML.includes('data-programa-descargar="e1"')&&!/Confirmar|Publicado<|No sirvió/.test(pdfHTML),'el PDF vive en su ramo, sin acciones de revisión');
  await db.close();console.log('PASS banco: reaplicación, admin+MFA, RLS, Storage privado, hash, FK y HTML');
 })().catch(e=>{console.error(e);process.exit(1)});

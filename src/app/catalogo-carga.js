@@ -68,6 +68,7 @@ function mallasExtraDe(tenant){
   if(tenant==='usach'&&typeof MALLAS_USACH_EXTRA!=='undefined')return MALLAS_USACH_EXTRA;
   if(tenant==='usm'&&typeof MALLAS_USM_EXTRA!=='undefined')return MALLAS_USM_EXTRA;
   if(tenant==='duoc'&&typeof MALLAS_DUOC_EXTRA!=='undefined')return MALLAS_DUOC_EXTRA;
+  if(tenant==='uss'&&typeof MALLAS_USS_EXTRA!=='undefined')return MALLAS_USS_EXTRA;
   return null;
 }
 // Siglas por malla, para universidades cuyos planes comparten nombres con
@@ -81,7 +82,7 @@ function siglasExtraDe(tenant){
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
 // el tenant funciona igual: sin sugerencia automática y agregando ramos a mano.
-const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js'};
+const ARCHIVO_MALLAS={uc:'mallas-uc.js',fen:'mallas-uchile.js',uai:'mallas-uai.js',uandes:'mallas-uandes.js',udd:'mallas-udd.js',ucn:'mallas-ucn.js',pucv:'mallas-pucv.js',uach:'mallas-uach.js',udp:'mallas-udp.js',unab:'mallas-unab.js',usach:'mallas-usach.js',usm:'mallas-usm.js',duoc:'mallas-duoc.js',uss:'mallas-uss.js'};
 
 // Los planes UCH- tienen su propia identidad aunque compartan tenant con FEN.
 function usaMallaUchile(tenant,carrera){
@@ -131,6 +132,38 @@ function cargarMallasUC(tenant){
     document.head.appendChild(s);
   });
   return _mallasPendientes[tenant];
+}
+
+// El panel de profes (profesor.js: alumnos, anuncios, gráficos) no le sirve a
+// quien solo anota notas: se baja recién cuando alguien abre Profesor, Alumnos
+// o Admin. Con la versión del commit, igual que las mallas. Si no llega, el que
+// llama muestra un aviso y deja reintentar; nada del resto de la app depende de él.
+let _panelProfesorPendiente=null;
+function panelProfesorCargado(){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO['profesor.js']);}
+function cargarPanelProfesor(){
+  if(panelProfesorCargado())return Promise.resolve(true);
+  if(_panelProfesorPendiente)return _panelProfesorPendiente;
+  _panelProfesorPendiente=new Promise(resolve=>{
+    const s=document.createElement('script');
+    s.src='profesor.js'+versionCargaDiferida();
+    s.onload=()=>{const ok=panelProfesorCargado();if(!ok)_panelProfesorPendiente=null;resolve(ok);};
+    s.onerror=()=>{_panelProfesorPendiente=null;s.remove();resolve(false);};
+    document.head.appendChild(s);
+  });
+  return _panelProfesorPendiente;
+}
+// Si no llegó: lo dice donde iba el panel y deja reintentar la misma pestaña.
+function pintarPanelProfesorFallido(raiz,tab){
+  if(!raiz)return;
+  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.</p>
+    <button type="button" class="btn-secondary" data-accion="showTab" data-args="${argsAccion(tab)}">Reintentar</button>`;
+}
+// Para un clic o una vista que necesita el panel: lo carga y después corre.
+function conPanelProfesor(fn){
+  return cargarPanelProfesor().then(ok=>{
+    if(ok)return fn();
+    try{showToast('No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+  });
 }
 
 // El catálogo completo de la UC pesa mucho más que el arranque de la app y no

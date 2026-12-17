@@ -9,7 +9,7 @@ const ctx={console,setTimeout,clearTimeout,Intl,URL,window:{addEventListener(){}
  document:{getElementById:nodo,createElement:nodo,addEventListener(){},documentElement:nodo(),body:nodo(),querySelector:()=>null,querySelectorAll:()=>[]},
  navigator:{},location:{origin:'',pathname:'/',search:'',hash:''},localStorage:{getItem:()=>null,setItem(){},removeItem(){}},history:{replaceState(){}}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+for(const f of ['data.js','engine.js','app.js','marketplace.js','profesor.js','render-main.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 ctx.__ahora=new Date(2026,10,5,12);
 const cat=(id,peso,valor,fecha)=>({id,nombre:id,peso,directNota:true,fecha,notas:valor==null?[]:[{id:'n-'+id,nombre:id,valor,peso:1}]});

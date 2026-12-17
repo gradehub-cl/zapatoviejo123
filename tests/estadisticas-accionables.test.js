@@ -53,7 +53,7 @@ console.log('\n=== Evolución del promedio por semestre ===');
   const vm=require('vm');
   const bloque=render.slice(render.indexOf('    // Un punto por semestre'),render.indexOf('    if(validos.length>0)',render.indexOf('    // Un punto por semestre')));
   const app=fs.readFileSync(path.join(raiz,'app.js'),'utf8');
-  const contexto={g:5.5,periodo:'anterior',hist:'',validos:[],S:{tenant:'uc'},
+  const contexto={g:5.5,periodo:'anterior',hist:'',validos:[],grafico:true,S:{tenant:'uc'},
     gpaHistorial:h=>h.gpa??null,semester:()=> '2026-2',
     fmtPromedio:n=>n.toFixed(1),nf:(n,d)=>n.toFixed(d),
     escalaNotas:()=>({min:1,max:7,aprueba:4,paso:0.1}),notaDeAprobar:()=>'4,0',
@@ -63,7 +63,11 @@ console.log('\n=== Evolución del promedio por semestre ===');
   vm.runInContext(app.match(/function notaFinalOficial\(.*\n/)[0],contexto);
   vm.runInContext(app.match(/function fmtPromedioGeneral\([\s\S]*?\n\}/)[0],contexto);
   vm.runInContext(app.match(/function parseEtiquetaSemestre\([\s\S]*?\n\}/)[0],contexto);
-  ['serieEvolucionSemestres','trazoEvolucionNotas','htmlGraficoEvolucion'].forEach(n=>vm.runInContext(render.match(new RegExp('function '+n+'\\([\\s\\S]*?\\n\\}'))[0],contexto));
+  vm.runInContext(app.match(/function fmtDiferenciaPromedio\([\s\S]*?\n\}/)[0],contexto);
+  contexto.notaDeEscala=n=>n.toFixed(1).replace('.',',');
+  vm.runInContext(render.match(/function fmtPromedioSemestreGrafico\(.*\n/)[0],contexto);
+  vm.runInContext(render.match(/function etiquetaSemestreGrafico\(.*\n/)[0],contexto);
+  ['serieEvolucionSemestres','trazoEvolucionNotas','htmlGraficoEvolucion','mediaSerieGrafico','graficoHistorialSemestresHTML','claveMediaHistorialHTML'].forEach(n=>vm.runInContext(render.match(new RegExp('function '+n+'\\([\\s\\S]*?\\n\\}'))[0],contexto));
   const dibujar=periodo=>{contexto.periodo=periodo;contexto.hist='';vm.runInContext(bloque,contexto);return contexto.hist;};
   const puntos=html=>[...html.matchAll(/evolucion-punto[^"<>]*" style="left:([\d.]+)%;top:([\d.]+)%/g)].map(m=>({x:Number(m[1]),y:Number(m[2])}));
   // Desorden deliberado: el ingreso manual no tiene por qué seguir el calendario.
@@ -74,6 +78,9 @@ console.log('\n=== Evolución del promedio por semestre ===');
   chk('6,0 queda a un sexto desde arriba y 5,5 a un cuarto, en la escala 1–7',Math.abs(p[0].y-100/6)<.001&&p[1].y===25);
   chk('los extremos horizontales son el semestre más antiguo y el más reciente',p[0].x===0&&p[1].x===100);
   chk('solo el eje izquierdo muestra las marcas cercanas y el 4,0 central',(h.match(/>4.0<\/span>/g)||[]).length===1&&!h.includes('>3</span>')&&!h.includes('>7</span>'));
+  chk('los promedios del gráfico van a la centésima (5,50 y 6,00), no a la décima',h.includes('data-nota="6,00"')&&h.includes('data-nota="5,50"')&&h.includes('<strong>5,50</strong>'));
+  chk('la línea punteada es la media de los semestres que se ven, no el 4,0',/evolucion-referencia" style="top:20\.8333/.test(h)&&h.includes('Media 5,75'));
+  chk('el 4,0 sigue destacado en el eje aunque la línea sea la media',/class="es-centro"[^>]*>4,0</.test(h));
   h=dibujar('5');
   chk('Últimos 5 incluye cinco semestres en total, con el actual al final',puntos(h).length===5&&h.includes('data-etiqueta="2024-2"')&&!h.includes('data-etiqueta="2024-1"'));
   h=dibujar('todo');

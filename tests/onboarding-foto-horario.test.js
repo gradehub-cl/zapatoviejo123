@@ -24,14 +24,18 @@ run(`var _abiertos=[],_resumen=null,_eventos=[];
   abrirImportarHorarioBuscacursos=()=>_abiertos.push(S.tenant);
   mostrarRamosCargados=(n,o)=>{_resumen=[n,o];};`);
 const sinFoto=run('Object.keys(TENANTS).find(t=>!HORARIO_FOTO_POR_TENANT[t])');
+const DIRECTORIO_HORARIO=['uach','duoc','inacap','usach'];
 
 console.log('\n=== Solo en la app y donde sabemos leer el horario ===');
 run('obTipo="estudiante";selectedTenant="uc";');
 chk('en la web no aparece',run('obFotoHorarioHTML()')==='');
 ctx.window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'};
-chk('en la app aparece primero, con su texto',/Sube una foto de tu horario/.test(run('obFotoHorarioHTML()')));
+chk('en la app aparece primero, con su texto',/Sube tu horario/.test(run('obFotoHorarioHTML()')));
 chk('FEN también la tiene',run('selectedTenant="fen";obOfreceFotoHorario()')===true);
-chk(`sin lector para ${sinFoto} no se ofrece`,!sinFoto||run(`selectedTenant=${JSON.stringify(sinFoto)};obFotoHorarioHTML()`)==='');
+// Desde el 2026-12-15 toda universidad tiene foto: sin lector propio, el de cualquier horario.
+chk(`${sinFoto} (sin lector propio) usa el de cualquier horario`,!!sinFoto&&run(`selectedTenant=${JSON.stringify(sinFoto)};obOfreceFotoHorario()`)===true&&run(`fuenteHorarioFoto(${JSON.stringify(sinFoto)}).generico`)===true);
+chk('directorio, Duoc e INACAP también',DIRECTORIO_HORARIO.every(t=>run(`fuenteHorarioFoto(${JSON.stringify(t)})`)?.donde==='tu portal de alumnos'));
+chk('una universidad que no existe no',run("fuenteHorarioFoto('no-existe')")===null);
 chk('el profesor no la ve',run('selectedTenant="uc";obTipo="profesor";obOfreceFotoHorario()')===false);
 chk('sin universidad elegida no se ofrece',run('obTipo="estudiante";selectedTenant=null;obOfreceFotoHorario()')===false);
 

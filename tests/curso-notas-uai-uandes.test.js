@@ -11,7 +11,7 @@ const almacen=new Map(),ctx={console,setTimeout,clearTimeout,URL,URLSearchParams
   localStorage:{getItem:k=>almacen.get(k)||null,setItem:(k,v)=>almacen.set(k,String(v)),removeItem:k=>almacen.delete(k)},
   navigator:{},location:{origin:'https://gradehub.cl',pathname:'/',hash:'',search:''},history:{replaceState(){}}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])
+for(const f of ['data.js','engine.js','app.js','marketplace.js','profesor.js','render-main.js','render-agenda.js'])
   vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 const curso=(tenant,nombre,id)=>({id,nombre,origen:{tenant,ramoKey:nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')},
