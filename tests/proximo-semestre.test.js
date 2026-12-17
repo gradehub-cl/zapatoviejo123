@@ -246,9 +246,15 @@ console.log('\nPantalla con Supabase de mentira');
   run('abrirProximoSemestre()');
   // Regla cambiada (Lucas 16-12): fuera de la UC se arma a mano (armador-manual.js).
   chk('otra universidad: abre el armador a mano, sin BuscaCursos',/am-hoja/.test(elementos['modal-content'].innerHTML)&&!/BuscaCursos/.test(elementos['modal-content'].innerHTML));
+  // Regla cambiada (Lucas 17-12): la toma de ramos solo para quien terminó el
+  // semestre (sin ramos en curso).
+  run("var _ramosPrueba=S.ramos;S={...S,ramos:[]}");
   chk('y aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
   run("S={...S,tenant:'uc'}");
   chk('en la UC aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
+  run("S={...S,ramos:[{id:'r-en-curso',nombre:'Ramo en curso',categorias:[]}]}");
+  chk('con ramos en curso no aparece en las herramientas',!plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'||c==='opiniones'));
+  run("S={...S,ramos:_ramosPrueba}");
   delete ctx.window.Capacitor;
 }
 

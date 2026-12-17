@@ -47,9 +47,11 @@ function scoreRamoHTML(s,{grande=false}={}){
     centro:`<span class="anillo-valor">${t}</span>${grande?'<span class="rr-anillo-de">de 10</span>':''}`});
 }
 
-function ramosProfesActivo(){
-  // App y web (Lucas 16-12: «prende todo»).
-  return !esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro());
+function ramosProfesActivo(estado=S){
+  // App y web (Lucas 16-12: «prende todo»). Solo entre semestres, sin ramos
+  // en curso (Lucas 17-12): quien sigue en semestre ve Estadísticas completa,
+  // como la Agenda, y busca ramos y profes desde la llave de Inicio.
+  return !esCuentaProfesor()&&!(typeof modoCentro==='function'&&modoCentro())&&!(estado.ramos||[]).length;
 }
 // La pestaña cambia de nombre e ícono (HIG: Tab bars, una
 // pestaña = una sección; Lucas decidió que esta sección pase a ser otra).

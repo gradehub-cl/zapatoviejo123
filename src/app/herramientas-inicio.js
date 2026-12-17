@@ -34,13 +34,17 @@ const ACCIONES_HERRAMIENTAS={
   opiniones:()=>abrirBuscarOpiniones({desde:'inicio'}),
   agente:()=>openSettings('agentes',{volverA:'Inicio'}),
 };
+// Lo de la toma de ramos (armador y buscar ramos y profes) solo para quien
+// terminó el semestre, o sea sin ramos en curso (Lucas, 2026-12-17).
+function terminoSemestre(estado=S){return !(estado.ramos||[]).length;}
 function herramientasInicioDisponibles(){
   if(esCuentaProfesor())return [];
+  const termino=terminoSemestre();
   return herramientasInicio({conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
-    conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
+    conProximo:termino&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
     conCanvasFechas:typeof canvasIcsDisponible==='function'&&typeof currentUser!=='undefined'&&canvasIcsDisponible(),
-    conOpiniones:typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
+    conOpiniones:termino&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
     conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas()});
 }
 // La llama renderHome: el botón se ve solo si hay herramientas para esta cuenta.
