@@ -25,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ejecutar: ${{ steps.horario.outputs.ejecutar }}
+      periodo: ${{ steps.horario.outputs.periodo }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -71,7 +72,8 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       - name: Leer Buscacursos sin sesión
         env:
-          PERIODO: ${{ inputs.periodo }}
+          # Manual: el elegido. En toma: solo el período que se toma.
+          PERIODO: ${{ inputs.periodo || needs.horario.outputs.periodo }}
         run: |
           args=(--anterior .cache/buscacursos-anterior.json)
           if [[ -n "$PERIODO" ]]; then args+=(--periodo "$PERIODO"); fi

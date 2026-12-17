@@ -123,7 +123,8 @@ Cuándo leer está en `bin/buscacursos-uc-config.js`, en horas de Chile:
   oportunidades al día; solo la primera tras las 03:17 consulta a la UC.
 - **Toma de ramos:** lista de bloques oficiales (los «banners») por período,
   con su fuente. Se lee 30 minutos antes del primer bloque de cada día y 2
-  minutos después de cerrar cada bloque. 2027-1 sale de la tabla «Grupos y
+  minutos después de cerrar cada bloque, solo del período que se toma (unos
+  7 min por lectura en vez de 14). 2027-1 sale de la tabla «Grupos y
   fechas de inscripción» de Registros Académicos (revisada 2026-12-17): días de
   pregrado 4, 5, 6, 7, 12, 13, 15 y 18 de enero, ocho bloques de 08:00 a 18:00;
   son 72 lecturas. El cron `*/10 10-21 4-18 1 *` las cubre y el test exige un
@@ -138,9 +139,9 @@ Cuándo leer está en `bin/buscacursos-uc-config.js`, en horas de Chile:
 
 El repo es público: Actions no cobra minutos. Como referencia, una lectura
 medida el 2026-12-13 hizo 202 consultas a la UC, duró 6,5 min leyendo y 7 min
-en total (un período). En enero se leen dos períodos (2026-2 y 2027-1), unos
-14 min y ~400 consultas por lectura. Al año: 365 diarias + 72 de toma 2027-1
-(~29 mil consultas a la UC esa toma). Los arranques que solo deciden duran
+en total (un período). La diaria lee dos períodos en enero (2026-2 y 2027-1), unos 14 min y
+~400 consultas. Las de toma leen solo 2027-1: 72 lecturas de ~200 consultas
+(~14 mil consultas a la UC en toda la toma). Los arranques que solo deciden duran
 unos 10 s: 4 al día más ~1.100 en la quincena de toma.
 
 El job que sube usa el environment `supabase`, que debe seguir restringido a

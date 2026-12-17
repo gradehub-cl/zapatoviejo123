@@ -1,7 +1,7 @@
 // HTML público mínimo y cuentas SQL sintéticas. Nunca red en npm test.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
-const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda}=require('../bin/buscacursos-uc');
+const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda}=require('../bin/buscacursos-uc');
 const {prepararLotes,subir,conteos}=require('../bin/buscacursos-uc-subir');
 const {busquedaDe}=require('../bin/catalogo-uc-csv');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -44,6 +44,9 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
   assert.equal(correspondeProgramado(D('2027-01-04T12:10Z'),D('2027-01-04T10:31Z'),cfg),true,'después del bloque 1');
   assert.equal(correspondeProgramado(D('2027-01-04T12:10Z'),D('2027-01-04T12:03Z'),cfg),false,'ya leído tras el bloque 1');
   assert.equal(correspondeProgramado(D('2027-01-04T12:10Z'),D('2027-01-04T12:01Z'),cfg),true,'un intento previo al cierre no cuenta');
+  assert.equal(lecturaPendiente(D('2027-01-04T12:10Z'),D('2027-01-04T10:31Z'),cfg).periodo,'2027-1','en toma solo se lee el período que se toma');
+  assert.equal(lecturaPendiente(D('2026-12-17T09:17Z'),null,cfg).periodo,null,'la diaria lee actual y siguiente');
+  assert.equal(lecturaPendiente(D('2026-12-17T12:17Z'),D('2026-12-17T09:18Z'),cfg),null);
   assert.throws(()=>instanteChile('2026-09-06','00:30'),/no existe/,'hora saltada por el cambio de horario');
   // Historial de GitHub: intentos fallidos cuentan; corridas cortas y canceladas no.
   const corridas=[{id:9,status:'in_progress',run_started_at:'2027-01-04T12:30:00Z'},{id:8,status:'completed',conclusion:'success',run_started_at:'2027-01-04T12:20:00Z',updated_at:'2027-01-04T12:20:20Z'},{id:7,status:'completed',conclusion:'cancelled',run_started_at:'2027-01-04T12:15:00Z',updated_at:'2027-01-04T12:15:05Z'},{id:6,status:'completed',conclusion:'failure',run_started_at:'2027-01-04T12:02:00Z',updated_at:'2027-01-04T12:05:00Z'},{id:5,status:'completed',conclusion:'success',run_started_at:'2027-01-04T11:00:00Z',updated_at:'2027-01-04T11:09:00Z'}];
@@ -118,6 +121,7 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
  }finally{await db.close();}
  const wf=read('.github/workflows/buscacursos-uc.yml');assert(/environment: supabase/.test(wf)&&/contents: read/.test(wf)&&/cancel-in-progress: false/.test(wf));assert(wf.includes("github.ref == 'refs/heads/main'"));
  const config=require('../bin/buscacursos-uc-config'),crons=[...wf.matchAll(/cron: '([^']+)'/g)].map(m=>m[1].split(' '));
+ assert(wf.includes('periodo: ${{ steps.horario.outputs.periodo }}')&&wf.includes('PERIODO: ${{ inputs.periodo || needs.horario.outputs.periodo }}'),'la toma pasa su período al lector');
  assert(/actions: read/.test(wf)&&/GITHUB_TOKEN: \$\{\{ github\.token \}\}/.test(wf),'el horario lee el historial con permiso de solo lectura');
  assert.equal(config.diaria,'03:17');
  for(const t of config.tomas){assert(/^20\d\d-[12]$/.test(t.periodo)&&/^https:\/\/registrosacademicos\.uc\.cl\//.test(t.fuente),'cada toma cita su fuente oficial');for(const d of t.dias)assert(/^\d{4}-\d{2}-\d{2}$/.test(d));for(const [a,b] of t.bloques)assert(/^\d\d:\d\d$/.test(a)&&/^\d\d:\d\d$/.test(b)&&a<b);}
