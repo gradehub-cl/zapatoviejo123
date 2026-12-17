@@ -49,9 +49,9 @@ chk('gente como tú: su tramo', /promedio entre 5,0 y 5,4, como tú, terminaron 
 chk('gente como tú: nunca otro tramo', !/5,7/.test(h.split('Gente como tú')[1].split('</div>')[0]));
 chk('sin su tramo publicado lo dice, sin cifras ajenas', /Todavía no hay suficientes personas con un promedio entre 5,5 y 5,9/.test(html(datos, historial([5.6, 5.7, 5.8]))));
 chk('con menos de tres finales propias no hay «gente como tú»', !/Gente como tú/.test(html(datos, historial([5.1, 5.2]))));
-chk('bajo el piso no pinta cifras', !/\d,\d/.test(html({ disponible: false })) && /al menos 5 personas/.test(html({ disponible: false })));
-chk('un grupo bajo 5 (piso bajado el 16-12) que llegue igual se descarta', !/Beto Soto/.test(html({ ...datos, docentes: [datos.docentes[0], { ...datos.docentes[1], total: 4 }] })));
-chk('un total bajo 5 no se muestra como disponible', /al menos 5 personas/.test(html({ ...datos, total: 4 })));
+chk('bajo el piso no pinta cifras', !/\d,\d/.test(html({ disponible: false })) && /Aún no hay suficientes notas finales/.test(html({ disponible: false })));
+chk('un grupo bajo 3 (piso bajado el 17-12) que llegue igual se descarta', !/Beto Soto/.test(html({ ...datos, docentes: [datos.docentes[0], { ...datos.docentes[1], total: 2 }] })));
+chk('un total bajo 3 no se muestra como disponible', /Aún no hay suficientes notas finales/.test(html({ ...datos, total: 2 })));
 chk('el verano se llama como en la U', /TAV 2026/.test(html({ ...datos, periodos: [{ periodo: '2026-v', ...grupo() }, ...datos.periodos] })));
 chk('escapa nombres de profe', !/<script>/.test(html({ ...datos, docentes: [{ nombre: '<script>x', ...grupo() }] })));
 chk('sin «pauta» a la vista', !/pauta/i.test(h));
@@ -66,7 +66,7 @@ chk('tramos iguales al SQL', [4.9, 5.0, 5.49, 5.5, 5.99, 6.0, 7].map(tramo).join
 const dif = vm.runInContext('diferenciaRamoTexto', ctx);
 chk('diferencia: más, menos y lo mismo', /0,3 más/.test(dif(0.3)) && /lo mismo/.test(dif(0)) && dif(null) === '');
 const breve = vm.runInContext('dificultadBreveTexto', ctx);
-chk('línea del armador', breve(grupo()) === 'Promedio final 4,9 · 90% aprueba' && breve(grupo({ total: 4 })) === '');
+chk('línea del armador', breve(grupo()) === 'Promedio final 4,9 · 90% aprueba' && breve(grupo({ total: 2 })) === '');
 
 console.log('\n=== Dónde se ve ===');
 const proximo = leer('src/app/proximo-semestre.js');
