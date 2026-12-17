@@ -124,7 +124,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
             <input type="search" class="est-buscar" id="alumnos-buscar" placeholder="Buscar alumno o ramo"
               aria-label="Buscar alumnos por nombre, ramo o sigla" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">`:''}
             <button type="button" class="est-control" id="alumnos-exportar">Exportar a Excel</button>
-            <button type="button" class="al-invitar" id="alumnos-ir-invitar">Invitar alumno</button>
+            <button type="button" class="al-invitar${ejemplo&&sinAlumnosReales?' al-invitar-secundario':''}" id="alumnos-ir-invitar">Invitar alumno</button>
           </div>
         </div>
         <div class="est-tarjeta-grande al-tarjeta">
