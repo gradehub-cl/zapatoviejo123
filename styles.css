@@ -9558,7 +9558,6 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .fp-cabeza .modal-title.fp-nombre{margin:0;}
 :root .fp-sub{margin:2px 0 0;font-size:.875rem;color:var(--fg2);}
 :root .fp-hero{margin:0 0 12px;padding:16px;border-radius:16px;background:var(--muted);}
-:root .fp-hero-titulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 :root .fp-hero-fila{display:flex;align-items:center;gap:14px;}
 :root .fp-hero-cifra{font-size:2.75rem;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);}
 :root .fp-hero-de{display:flex;flex-direction:column;gap:4px;}
@@ -9594,6 +9593,28 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-tabla-profe{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-weight:600;text-align:left;cursor:pointer;}
 @media(max-width:350px){:root .rr-filas.rr-con-profe{grid-template-columns:minmax(0,6rem) minmax(2.5rem,1fr) 4.5rem 16px;}}
 @media(prefers-reduced-motion:reduce){:root .fp-ramo:active{background:none;}}
+:root .rp-estrella{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .rp-estrella>span{color:var(--estrella);}
+:root .fp-ramo-score .rp-estrella{font-size:.9375rem;}
+
+/* ─── Hojas de ramo y de profe en computador (Lucas, 2026-12-17) ───
+   El diálogo de 540px quedaba en un tercio de la pantalla y todo apretado.
+   Estas dos hojas son de lectura (cifras, tablas, listas), no formularios:
+   se ensanchan y reparten en dos columnas. HIG (Layout): aprovechar el ancho
+   en pantallas grandes con columnas legibles, sin líneas de lado a lado. */
+@media(min-width:1024px){
+  :root #modal .modal-sheet:has(.rr-contenido,.fp-contenido){max-width:min(1000px,100%);max-height:88vh;padding:28px 36px 20px;}
+  :root .rr-columnas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start;}
+  :root .rr-columnas>.rr-col>:first-child{margin-top:0;}
+  :root .fp-arriba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:0 0 8px;}
+  :root .fp-arriba>.fp-hero{margin:0;display:flex;flex-direction:column;justify-content:center;}
+  :root .fp-arriba>.fp-datos{margin:0;}
+  :root .fp-arriba .fp-hero-cifra{font-size:3.5rem;}
+  :root .fp-arriba .fp-estrellas svg{width:26px;height:26px;}
+  /* Con la columna más ancha, el nombre del profe ya no se corta. */
+  :root #modal-content .rr-filas{grid-template-columns:minmax(0,1fr) 3.5rem auto;}
+  :root #modal-content .rr-filas.rr-con-profe{grid-template-columns:minmax(0,1fr) 3.5rem auto 16px;}
+}
 
 
 /* ─── Arma tu horario en la pestaña Agenda (solo app, src/app/arma-tu-horario.js) ───

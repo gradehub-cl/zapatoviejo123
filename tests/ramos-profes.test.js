@@ -49,14 +49,19 @@ chk('la pestaña cambia de nombre accesible',el('nav-stats').getAttribute('aria-
 vm.runInContext('esCuentaProfesor=()=>true;ajustarPestanaRamosProfes();esCuentaProfesor=()=>false;',ctx);
 chk('y vuelve a Estadísticas para un profesor',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
 
-// Tabla de profes: junta notas y opiniones por nombre y ordena por score.
+// Tabla de profes: junta notas y opiniones por nombre; sin score de profe (Lucas 17-12),
+// ordena por estrellas y luego por promedio final.
 const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:4,promedio:6,aprueban:100}]};
 const opin={docentes:[{nombre:'Profe A',opiniones:{total:6,facilidad:4.1,recomiendan_de_10:8}},{nombre:'Profe B',opiniones:{total:5,facilidad:2,recomiendan_de_10:4}}]};
 ctx.__n=notas;ctx.__o=opin;
 const tabla=vm.runInContext('rpProfesHTML(__n,__o)',ctx);
 chk('la tabla muestra a los profes con datos',/Profe A/.test(tabla)&&/Profe B/.test(tabla));
 chk('un grupo bajo el piso de 10 no aparece',!/Profe C/.test(tabla));
-chk('el de mejor score va primero',tabla.indexOf('Profe A')<tabla.indexOf('Profe B'));
+chk('sin estrellas, el de mejor promedio final va primero',tabla.indexOf('Profe A')<tabla.indexOf('Profe B'));
+chk('la tabla no tiene score de profe',!/Score/.test(tabla)&&/Estrellas/.test(tabla));
+ctx.__o2={docentes:[...opin.docentes.map(p=>p.nombre==='Profe B'?{...p,estrellas:{total:4,promedio:4.8}}:p)]};
+const tabla2=vm.runInContext('rpProfesHTML(__n,__o2)',ctx);
+chk('el de más estrellas va primero',tabla2.indexOf('Profe B')<tabla2.indexOf('Profe A')&&/4,8/.test(tabla2));
 
 // Historial: la hoja usa el mismo HTML de Estadísticas, sin el gráfico (ya está en Inicio).
 vm.runInContext(`S.historial=[{id:'h1',label:'2026-1',archivedAt:1,ramos:[{id:'r',nombre:'Ramo Sintético',creditos:10,categorias:[{id:'c',nombre:'Examen',peso:100,directNota:true,notas:[{id:'n',nombre:'Examen',valor:5.5,peso:1}]}]}]},
@@ -101,9 +106,13 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
   chk('estrellas ponderadas por estudiantes',Math.abs(t.estrellas.v-4)<1e-9&&t.estrellas.n===9);
   chk('facilidad ponderada por opiniones',t.facilidad.v===3.5&&t.opiniones===8);
   chk('las notas salen solo de donde hay',t.aprueban.v===90&&t.notas===30);
-  chk('con datos hay score del profe',!!t.score);
+  chk('la ficha del profe no calcula score',!('score' in t));
+  ctx.__l=[{r:{nombre:'Ramo Sintético'},...ctx.__r[0]}];
+  const html=vm.runInContext("contenidoFichaProfeHTML('Profe A',__l)",ctx);
+  chk('la ficha no dice «Cómo enseña» ni muestra score',!/Cómo enseña|GradeHub Score/.test(html)&&/fp-hero-cifra/.test(html));
+  chk('la ficha no explica pisos',!/desde 1 persona|Nadie ve/.test(html));
   const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
-  chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.score===null&&vacio.etiquetas.length===0);
+  chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.etiquetas.length===0);
   chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');
   console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
 })();

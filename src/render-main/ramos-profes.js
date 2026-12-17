@@ -6,8 +6,8 @@
 // agregar semestres anteriores) se abre en la hoja «Tus semestres».
 //
 // GradeHub Score de 1 a 10 con color de semáforo (Lucas 15-12; ver PR). Sale
-// de ramo_resumen_publico (opiniones, piso 2, promedios ponderados por fuente y
-// antigüedad) y ramos_dificultad_breve (finales, piso 5). Sin datos, no hay
+// de ramo_resumen_publico (opiniones, piso 1, promedios ponderados por fuente y
+// antigüedad) y ramos_dificultad_breve (finales, piso 3). Sin datos, no hay
 // score; nunca se inventa.
 // Sin listeners en el HTML (data-accion en main, onclick en ios): todo se
 // conecta acá con addEventListener, igual en las dos ramas.
@@ -124,7 +124,7 @@ function renderRamosProfes(){
       <input type="search" id="rp-buscar" class="px-buscar rp-buscar" maxlength="60" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Ej.: Cálculo II o un apellido"/>
       <div id="rp-lista" class="rp-lista"></div>
       <p id="rp-estado" class="rp-sr" role="status" aria-live="polite"></p>
-      <p class="rp-nota">GradeHub Score de 1 a 10: facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan respecto de su promedio. Las opiniones aparecen desde 1 persona y las notas desde 5. Nadie ve respuestas ni notas individuales.</p>
+      <p class="rp-nota">GradeHub Score de 1 a 10: facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan respecto de su promedio.</p>
     </div>`;
     const entrada=body.querySelector('#rp-buscar');if(entrada){entrada.value=rpConsulta;
     entrada.addEventListener('input',()=>{rpConsulta=entrada.value;pintarListaRamosProfes();});}
@@ -170,7 +170,8 @@ function rpBuscarProfes(texto,version){
 }
 
 // La ficha: «Cómo es este ramo» con el score arriba y, si no es coordinado,
-// la tabla de profes. «Agregar al horario» abre el armador con el ramo puesto.
+// la tabla de profes. El GradeHub Score es del ramo: los profes se comparan
+// por sus estrellas y sus cifras, sin score propio (Lucas, 17-12). «Agregar al horario» abre el armador con el ramo puesto.
 function rpProfesHTML(notas,opiniones){
   const porNombre=new Map();
   const llave=n=>typeof nombreProfesorNormal==='function'?nombreProfesorNormal(n):normName(n);
@@ -178,18 +179,25 @@ function rpProfesHTML(notas,opiniones){
     .forEach(g=>porNombre.set(llave(g.nombre),{nombre:g.nombre,notas:g}));
   (Array.isArray(opiniones?.docentes)?opiniones.docentes:[]).filter(p=>typeof p?.nombre==='string'&&bloqueRamoValido(p.opiniones))
     .forEach(p=>{const k=llave(p.nombre),x=porNombre.get(k)||{nombre:p.nombre};x.op=p.opiniones;porNombre.set(k,x);});
-  const filas=[...porNombre.values()].map(x=>({...x,score:gradehubScore({facilidad:x.op?.facilidad,recomiendan:recomiendanRamoONull(x.op),
-    aprueban:x.notas?.aprueban,diferencia:x.notas?.diferencia,promedio:x.notas?.promedio})})).filter(x=>x.score)
-    .sort((a,b)=>b.score.valor-a.score.valor);
+  (Array.isArray(opiniones?.docentes)?opiniones.docentes:[]).filter(p=>typeof p?.nombre==='string'&&estrellasProfeValidas(p.estrellas))
+    .forEach(p=>{const k=llave(p.nombre),x=porNombre.get(k)||{nombre:p.nombre};x.estrellas=p.estrellas;porNombre.set(k,x);});
+  const filas=[...porNombre.values()].sort(ordenProfesRamo);
   if(!filas.length)return '';
   return `<section class="rr-bloque rp-profes"><h3>Con cada profe</h3>
-    <table class="rp-tabla"><thead><tr><th scope="col">Profe</th><th scope="col">Score</th><th scope="col">Final</th><th scope="col">Aprueban</th><th scope="col">Facilidad</th></tr></thead>
-    <tbody>${filas.map(x=>`<tr><th scope="row">${fichaProfeDisponible()?`<button type="button" class="rp-tabla-profe" data-rr-profe="${esc(x.nombre)}">${esc(x.nombre)}${CHEVRON_FICHA_PROFE}</button>`:esc(x.nombre)}</th><td><span class="rp-punto" style="--rp-score:${colorScore(x.score.valor)}">${decimalRamo(x.score.valor)}</span></td><td>${x.notas?decimalRamo(x.notas.promedio):'—'}</td><td>${x.notas?x.notas.aprueban+'%':'—'}</td><td>${x.op?decimalRamo(x.op.facilidad):'—'}</td></tr>`).join('')}</tbody></table></section>`;
+    <table class="rp-tabla"><thead><tr><th scope="col">Profe</th><th scope="col">Estrellas</th><th scope="col">Final</th><th scope="col">Aprueban</th><th scope="col">Facilidad</th></tr></thead>
+    <tbody>${filas.map(x=>`<tr><th scope="row">${fichaProfeDisponible()?`<button type="button" class="rp-tabla-profe" data-rr-profe="${esc(x.nombre)}">${esc(x.nombre)}${CHEVRON_FICHA_PROFE}</button>`:esc(x.nombre)}</th><td>${x.estrellas?estrellaCifraHTML(x.estrellas.promedio):'—'}</td><td>${x.notas?decimalRamo(x.notas.promedio):'—'}</td><td>${x.notas?x.notas.aprueban+'%':'—'}</td><td>${x.op?decimalRamo(x.op.facilidad):'—'}</td></tr>`).join('')}</tbody></table></section>`;
 }
 // Lo que más se repite en las opiniones (Lucas 16-12): las etiquetas que marca
 // la gente y las escritas que repiten tres cuentas o más (el corte ya viene del
-// servidor, sobre el piso de 2 opiniones). Tres a la vista y un chip «+N más»
+// servidor, sobre el piso de opiniones). Tres a la vista y un chip «+N más»
 // que muestra el resto; en la tarjeta de la lista, solo las dos primeras.
+function estrellasProfeValidas(e){const v=Number(e?.promedio);return Number(e?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5;}
+function estrellaCifraHTML(v){return `<span class="rp-estrella" aria-label="${decimalRamo(v)} de 5 estrellas"><span aria-hidden="true">★</span> ${decimalRamo(v)}</span>`;}
+// Más estrellas primero; a igual (o sin) estrellas, mejor promedio final.
+function ordenProfesRamo(a,b){
+  const e=x=>x.estrellas?Number(x.estrellas.promedio):-1,n=x=>x.notas?Number(x.notas.promedio):-1;
+  return e(b)-e(a)||n(b)-n(a);
+}
 function comentariosRepetidosHTML(o,{max=3,conMas=true}={}){
   const todas=typeof etiquetasRamoLista==='function'&&o?etiquetasRamoLista(o):[];
   if(!todas.length)return '';
@@ -230,11 +238,11 @@ function abrirRamoProfes(r,{alVolver=null}={}){
 
 // ─── FICHA DE PROFESOR (Lucas, 2026-12-16) ──────────────────────────────────
 // Al tocar un profe (en la búsqueda o en la lista de profes de un ramo) se abre
-// su ficha, distinta de la del ramo: quién es (iniciales y sus ramos), cómo
-// enseña en estrellas, lo que más dicen de sus clases y la lista de sus ramos,
+// su ficha, distinta de la del ramo: quién es (iniciales y sus ramos), su
+// calificación en estrellas, lo que más dicen de sus clases y la lista de sus ramos,
 // cada uno tocable. No hay RPC nueva: profesor_buscar_ramos da sus ramos y, de
 // cada ramo, ramo_resumen_publico y ramo_dificultad dan su bloque (mismos pisos:
-// 1 opinión o estrella, 5 notas). Nunca se mezcla con otro profe.
+// 1 opinión o estrella, 3 notas). Nunca se mezcla con otro profe.
 function nombreProfeNormal(n){return typeof nombreProfesorNormal==='function'?nombreProfesorNormal(n):normName(n);}
 // «Francisco Barrios» y «Francisco Barrios Soto» son el mismo; «Barrios» solo, no.
 function mismoProfe(a,b){
@@ -271,8 +279,7 @@ function resumenFichaProfe(ramos){
     const k=normName(e.texto),y=etiquetas.get(k);etiquetas.set(k,{texto:y?.texto||e.texto,n:(y?.n||0)+e.n});}));
   return {estrellas,facilidad,recomiendan,aprueban,promedio,
     opiniones:con.reduce((s,x)=>s+(Number(x.op?.total)||0),0),notas:con.reduce((s,x)=>s+(Number(x.notas?.total)||0),0),
-    etiquetas:[...etiquetas.values()].sort((a,b)=>b.n-a.n),
-    score:gradehubScore({facilidad:facilidad?.v,recomiendan:recomiendan?Math.round(recomiendan.v):null,aprueban:aprueban?Math.round(aprueban.v):null,diferencia:diferencia?.v,promedio:promedio?.v})};
+    etiquetas:[...etiquetas.values()].sort((a,b)=>b.n-a.n)};
 }
 function inicialesProfe(n){
   const p=String(n||'').trim().split(/\s+/).filter(t=>!/^(de|del|la|las|los|y|san|von|van)$/i.test(t));
@@ -291,31 +298,32 @@ function datoFichaProfe(valor,texto,{color=null,de=''}={}){
 function filaRamoFichaProfeHTML(x,i){
   const r=x.r,sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',x.periodo?periodoRamoTexto(x.periodo):''].filter(Boolean).join(' · ');
   const linea=[x.notas?`Final ${decimalRamo(x.notas.promedio)}`:'',x.notas?`${x.notas.aprueban}% aprueba`:'',
-    facilidadRamo(x.op)!==null?`Facilidad ${decimalRamo(x.op.facilidad)}/5`:'',
-    x.estrellas?`★ ${decimalRamo(x.estrellas.promedio)}`:''].filter(Boolean);
+    facilidadRamo(x.op)!==null?`Facilidad ${decimalRamo(x.op.facilidad)}/5`:''].filter(Boolean);
   return `<button type="button" class="fp-ramo" data-fp-ramo="${i}">
     <span class="fp-ramo-textos"><span class="fp-ramo-nombre">${esc(r.nombre)}</span>${sub?`<span class="fp-ramo-sub">${esc(sub)}</span>`:''}
     <span class="fp-ramo-linea">${linea.length?esc(linea.join(' · ')):x.cargando?'Cargando…':'Todavía con pocas opiniones'}</span></span>
-    ${x.score?`<span class="rp-punto fp-ramo-score" style="--rp-score:${colorScore(x.score.valor)}" aria-label="GradeHub Score ${decimalRamo(x.score.valor)} de 10">${decimalRamo(x.score.valor)}</span>`:''}
+    ${x.estrellas?`<span class="fp-ramo-score">${estrellaCifraHTML(x.estrellas.promedio)}</span>`:''}
     ${CHEVRON_FICHA_PROFE}</button>`;
 }
 function contenidoFichaProfeHTML(nombre,ramos){
   const t=resumenFichaProfe(ramos),e=t.estrellas;
-  const hero=e&&e.v>=1&&e.v<=5?`<section class="fp-hero" aria-label="Cómo enseña">
-      <p class="fp-hero-titulo">Cómo enseña</p>
-      <div class="fp-hero-fila"><span class="fp-hero-cifra">${decimalRamo(e.v)}</span><span class="fp-hero-de">${estrellasProfeHTML(e.v)}<small>de 5 · ${e.n} ${e.n===1?'estudiante':'estudiantes'}</small></span></div>
+  // Las estrellas son la calificación general del profe («¿Cómo era como
+  // profe?» en Calificar profesor), no «cómo enseña»: sin rótulo, solo el
+  // número con las estrellas (Lucas, 17-12).
+  const hero=e&&e.v>=1&&e.v<=5?`<section class="fp-hero" aria-label="Calificación del profe: ${decimalRamo(e.v)} de 5">
+      <div class="fp-hero-fila"><span class="fp-hero-cifra" aria-hidden="true">${decimalRamo(e.v)}</span><span class="fp-hero-de">${estrellasProfeHTML(e.v)}<small>de 5 · ${e.n} ${e.n===1?'estudiante':'estudiantes'}</small></span></div>
     </section>`
-    :`<section class="fp-hero fp-hero-vacio"><p class="fp-hero-titulo">Cómo enseña</p><p>Aparece cuando alguien lo califique.</p></section>`;
-  const datos=[t.score?datoFichaProfe(decimalRamo(t.score.valor),'GradeHub Score',{color:colorScore(t.score.valor)}):'',
-    t.promedio?datoFichaProfe(decimalRamo(t.promedio.v),'Promedio final'):'',
-    t.aprueban?datoFichaProfe(Math.round(t.aprueban.v)+'%','Aprueban'):'',
-    t.recomiendan?datoFichaProfe(String(Math.round(t.recomiendan.v)),'Lo recomiendan',{de:'/10'}):''].filter(Boolean);
+    :`<section class="fp-hero fp-hero-vacio"><p>Sin estrellas todavía. Aparecen cuando alguien lo califique.</p></section>`;
   const fuentes=[t.opiniones?`${t.opiniones} ${t.opiniones===1?'opinión':'opiniones'}`:'',t.notas?`${t.notas} notas finales`:''].filter(Boolean).join(' y ');
-  return `${hero}
-    ${datos.length?`<div class="fp-datos">${datos.join('')}</div>`:''}
+  // Sin GradeHub Score: es del ramo, no del profe (Lucas, 17-12).
+  const datos=[t.promedio?datoFichaProfe(decimalRamo(t.promedio.v),'Promedio final'):'',
+    t.aprueban?datoFichaProfe(Math.round(t.aprueban.v)+'%','Aprueban'):'',
+    t.recomiendan?datoFichaProfe(String(Math.round(t.recomiendan.v)),'Lo recomiendan',{de:'/10'}):'',
+    t.facilidad?datoFichaProfe(decimalRamo(t.facilidad.v),'Facilidad',{de:'/5'}):''].filter(Boolean);
+  return `<div class="fp-arriba">${hero}${datos.length?`<div class="fp-datos">${datos.join('')}</div>`:''}</div>
     ${t.etiquetas.length?`<section class="fp-bloque"><h3>Lo que más dicen de sus clases</h3>${comentariosProfeHTML(t.etiquetas)}</section>`:''}
     <section class="fp-bloque"><h3>${ramos.length===1?'Su ramo':'Sus ramos'}</h3><div class="fp-ramos">${ramos.map(filaRamoFichaProfeHTML).join('')}</div></section>
-    <p class="rp-nota">${fuentes?`Con ${esc(fuentes)} de sus ramos. `:''}Las opiniones y estrellas aparecen desde 1 persona y las notas desde 5. Nadie ve respuestas ni notas individuales.</p>`;
+    ${fuentes?`<p class="rp-nota">Con ${esc(fuentes)} de sus ramos.</p>`:''}`;
 }
 function comentariosProfeHTML(lista){
   const max=4,resto=lista.length-max;
@@ -366,11 +374,10 @@ async function abrirFichaProfesor(nombre,{filas=null,r=null,alVolver=null}={}){
     x.op=p&&bloqueRamoValido(p.opiniones)?p.opiniones:null;
     x.estrellas=p&&Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&Number(p.estrellas?.promedio)>=1&&Number(p.estrellas?.promedio)<=5?p.estrellas:null;
     x.notas=dificultadDisponible(notas)?suyo(notas.docentes,grupoNotasValido):null;
-    x.score=gradehubScore({facilidad:x.op?.facilidad,recomiendan:recomiendanRamoONull(x.op),aprueban:x.notas?.aprueban,diferencia:x.notas?.diferencia,promedio:x.notas?.promedio});
     x.cargando=false;
   }));
-  // Los ramos con mejor score primero; los sin datos, al final.
-  lista.sort((a,b)=>(b.score?.valor??-1)-(a.score?.valor??-1));
+  // Los ramos con más estrellas primero; los sin datos, al final.
+  lista.sort(ordenProfesRamo);
   pintar();
 }
 // Las filas de profes de la hoja de un ramo (lista o tabla) abren su ficha.
