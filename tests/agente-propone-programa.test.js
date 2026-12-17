@@ -64,6 +64,14 @@ chk('una propuesta con una regla que no calza no se ofrece',run(`propuestaProgra
 const textos=run(`textosReglasPrograma(P)`);
 chk('cada regla calculada tiene su frase',textos.calculadas.length>=7&&textos.calculadas.some(t=>/Examen: mínimo 3,5/.test(t))&&textos.calculadas.some(t=>/Te eximes de Examen/.test(t)));
 chk('lo que el motor no calcula se muestra aparte',textos.noCalculadas.length===1);
+ctx.FILA_UNO={...ctx.FILA,evaluaciones:{evaluaciones:[{nombre:'Taller',peso:50,casillas:3,puntosPorCasilla:{maximo:6,descontar:1}},{nombre:'Prueba',peso:50}],
+  reglas:{redondeoParcial:1,decimas:[{pregunta:'Asistencia casi completa',tipo:'faltas',destino:'nota final',hastaFaltas:1,suma:0.2},
+    {pregunta:'Asistencia completa',tipo:'faltas',destino:'nota final',hastaFaltas:0,suma:0.3}]}}};
+const unoP=run(`(()=>{const p=propuestaProgramaLimpia(FILA_UNO);return p?textosReglasPrograma(p).calculadas.join('\\n'):''})()`);
+chk('con 1 o 0 las reglas van en singular o «sin faltas»',/con 1 decimal\./.test(unoP)&&/hasta 1 falta sumas/.test(unoP)&&/sin faltas sumas/.test(unoP)&&/se descuenta 1 del total/.test(unoP));
+chk('y no quedan «1 decimales», «1 faltas», «0 faltas» ni «descuentan 1»',!!unoP&&!/1 decimales|1 faltas|0 faltas|descuentan 1/.test(unoP));
+const dosP=run(`textosReglasPrograma({evaluaciones:[{nombre:'Taller',puntosPorCasilla:{maximo:6,descontar:2}}],reglas:{redondeoParcial:2,decimas:[{pregunta:'Asistencia',tipo:'faltas',destino:'nota final',hastaFaltas:3,suma:0.2}]}}).calculadas.join('\\n')`);
+chk('con 2 o más siguen en plural',/con 2 decimales\./.test(dosP)&&/hasta 3 faltas sumas/.test(dosP)&&/se descuentan 2 del total/.test(dosP));
 
 console.log('\n=== Aplicarla escribe las reglas como el editor y el motor las calcula ===');
 run(`globalThis.R={id:'r1',nombre:'Ramo sintético',color:'#2563eb',categorias:[
