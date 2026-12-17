@@ -98,7 +98,9 @@ const TOPES={
 // +5 KB (16-12-2026): la bienvenida de la app (JS y estilos de arriba).
 // +3 KB (16-12-2026): horarios por consenso en el armador a mano (app.js y styles.css).
 // +3 KB (17-12-2026): tomas de ramos en Inicio (app.js y styles.css).
-const TOPE_TOTAL=1217*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
+// +1 KB (17-12-2026): 36 arreglos chicos de la noche (singulares, coma decimal,
+// rótulos), mergeados juntos; cada uno pasaba solo.
+const TOPE_TOTAL=1218*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
 let ok=0,fail=0,total=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
