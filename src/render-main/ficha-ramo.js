@@ -56,7 +56,7 @@ function barraCategoriaFichaHTML(r,cat,calculo,serie=[cat]){
   const pesoConocido=conocidas.reduce((n,c)=>n+c.peso,0);
   const valor=serie.length===1&&cat.directNota&&cat.slots>1&&!cat.dropLowest?avgPond(cat.notas||[]):pesoConocido?conocidas.reduce((n,c)=>n+c.valor*c.peso,0)/pesoConocido:null;
   const color=valor==null?'var(--fg2)':getColor(valor);
-  return `<div class="ficha-peso" role="img" aria-label="${esc(cat.nombre)}: ${r2(peso)}% del ramo, ${Math.round(evaluado*100)}% de su peso evaluado" style="--ficha-peso:${Math.max(0,Math.min(100,peso))}%;--ficha-evaluado:${evaluado*100}%;--ficha-color:${esc(color)}"><span class="ficha-peso-grupo"><i></i></span></div>`;
+  return `<div class="ficha-peso" role="img" aria-label="${esc(cat.nombre)}: ${pesoTexto(peso)}% del ramo, ${Math.round(evaluado*100)}% de su peso evaluado" style="--ficha-peso:${Math.max(0,Math.min(100,peso))}%;--ficha-evaluado:${evaluado*100}%;--ficha-color:${esc(color)}"><span class="ficha-peso-grupo"><i></i></span></div>`;
 }
 // Un índice de presentación: nunca mezcla categorías ni modifica la pauta.
 function pluralSerieFicha(base){
@@ -201,7 +201,7 @@ function renderRamo(){
   const categoriasVisibles=r.categorias.filter(c=>!(eximicion&&eximicion.activa&&eximicion.regla.ocultaEvaluacion===true&&eximicion.examenIds.includes(c.id)));
   document.getElementById('ramo-seccion').textContent=r.seccion?`Sección ${r.seccion}`:'';
   document.getElementById('ramo-peso-contexto').textContent=categoriasVisibles.length===0
-    ?'Agrega evaluaciones para comenzar':Math.abs(tp-100)>0.001?`${r2(tp)}% ponderado`:'';
+    ?'Agrega evaluaciones para comenzar':Math.abs(tp-100)>0.001?`${pesoTexto(tp)}% ponderado`:'';
   const opinionRamo=consultarCalificacionRamoFicha(r);
   renderDocenteRamo(r,opinionRamo);
   if(enAppNativa()&&typeof pintarDocenciaCanvasRamo==='function')pintarDocenciaCanvasRamo(r);
@@ -362,7 +362,7 @@ function renderRamo(){
   // Advertencia de ponderación
   const pw=document.getElementById('peso-warning');
   if(r.categorias.length>0 && Math.abs(tp-100)>0.05){
-    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${r2(tp)}%</b> — ajústalas para que sumen 100%</div>`;
+    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${pesoTexto(tp)}%</b> — ajústalas para que sumen 100%</div>`;
   } else {pw.style.display='none';}
 
   // El origen de la pauta se dice en un solo lugar: la etiqueta del período.
@@ -701,7 +701,7 @@ function renderRamo(){
     if(!listasSeries.has(serie)){
       const tarjeta=document.createElement('section');tarjeta.className='eval-group ficha-serie';
       const peso=resumenCategoriasCalculadas(r,calculo).filter(c=>serie.categorias.some(x=>x.id===c.id)).reduce((n,c)=>n+c.peso,0);
-      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)}</h2><span>${r2(peso)}% del ramo</span></header>${barraCategoriaFichaHTML(r,{nombre:serie.nombre},calculo,serie.categorias)}`;
+      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)}</h2><span>${pesoTexto(peso)}% del ramo</span></header>${barraCategoriaFichaHTML(r,{nombre:serie.nombre},calculo,serie.categorias)}`;
       const lista=document.createElement('div');lista.className='ficha-serie-lista';tarjeta.appendChild(lista);
       listasSeries.set(serie,lista);cl.appendChild(tarjeta);
     }
@@ -808,7 +808,7 @@ function renderRamo(){
             <div style="flex:1;min-width:0;">
               <div class="eval-row-name">${esc(cat.nombre)}</div>
               ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
-              <div class="eval-row-weight">${r2(cat.peso)}% · promedio de ${cat.slots}${notasCount?` · ${notasCount}/${cat.slots} ingresadas`:''}${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}</div>
+              <div class="eval-row-weight">${pesoTexto(cat.peso)}% · promedio de ${cat.slots}${notasCount?` · ${notasCount}/${cat.slots} ingresadas`:''}${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}</div>
               ${avisoBonus}
             </div>
             <div class="ramo-nota ${justificada?'':colorClass(av)}" style="--grade-color:${getColor(av)};min-width:auto;font-size:${justificada?'.8125':'1.1875'}rem;">${justificada?'Justificada':fmtPromedio(av)}</div>
@@ -829,7 +829,7 @@ function renderRamo(){
       row.innerHTML=`
         <div class="eval-row-info" role="button" tabindex="0" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}" style="cursor:pointer;">
           <div class="eval-row-name">${esc(cat.nombre)}</div>${derivada}
-          <div class="eval-row-weight">${g==null&&!justificada&&!exenta?'Pendiente · ':''}${r2(cat.peso)}% de la nota final${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>
+          <div class="eval-row-weight">${g==null&&!justificada&&!exenta?'Pendiente · ':''}${pesoTexto(cat.peso)}% de la nota final${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>
         </div>
         ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" data-al-cambiar="setDirectNota" data-args="${argsAccion(String(cat.id),'$valor')}" data-detener aria-label="Nota de ${esc(cat.nombre)}"/>`}
         ${detalleAusencia}
@@ -891,7 +891,7 @@ function renderRamo(){
         <div style="flex:1;min-width:0;">
           <div class="eval-row-name">${esc(cat.nombre)}</div>
           ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
-          <div class="eval-row-weight">${r2(cat.peso)}% · ${notas.length} nota${notas.length!==1?'s':''}${conNota&&conNota<notas.length?` · ${conNota}/${notas.length} ingresadas`:''}${fechaChip?' '+fechaChip:''}</div>
+          <div class="eval-row-weight">${pesoTexto(cat.peso)}% · ${notas.length} nota${notas.length!==1?'s':''}${conNota&&conNota<notas.length?` · ${conNota}/${notas.length} ingresadas`:''}${fechaChip?' '+fechaChip:''}</div>
         </div>
         <div class="ramo-nota ${justificada?'':colorClass(catAvg)}" style="--grade-color:${getColor(catAvg)};min-width:auto;font-size:${justificada?'.8125':'1.1875'}rem;">${justificada?'Justificada':fmtPromedio(catAvg)}</div>
         ${iconoDespliegue(isOpen)}
