@@ -84,7 +84,7 @@ const METRICAS_RAMO=[
  {titulo:'Lo recomiendan',dato:p=>{const v=recomiendanRamoONull(p.opiniones);return v===null?null:{f:v/10,texto:String(v),de:'de 10'};}},
  {titulo:'Dicen que se toma asistencia',dato:p=>{const a=asistenciaRamo(p.opiniones);return a?{f:a.si/a.n,texto:String(a.si),de:`de ${a.n}`}:null;}},
  {titulo:'Horas a la semana, lo más común',dato:p=>{const i=RAMO_CARGAS.indexOf(horasRamoTexto(p.opiniones));return i>=0?{f:(i+1)/4,texto:['< 3','3 a 6','6 a 10','> 10'][i],de:'h'}:null;}},
- {titulo:'Cómo enseña',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
+ {titulo:'Calificación del profe',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
 ];
 const ENSENA_RAMO=METRICAS_RAMO[METRICAS_RAMO.length-1];
 // Con profe: la fila entera es un botón que abre su ficha (Lucas, 16-12:
@@ -103,17 +103,18 @@ function comparacionRamoHTML(docentes){
  }).join('');
 }
 // coordinado: true suma todo al ramo (mismas pruebas en todas las secciones) y
-// del profesor muestra solo cómo enseña. false o null (sin dato) compara a los
+// del profesor muestra solo su calificación (las estrellas de «¿Cómo era como
+// profe?», una nota general, no «cómo enseña»: Lucas 17-12). false o null (sin dato) compara a los
 // profesores lado a lado y nunca muestra un promedio que los mezcle.
 function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
- if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3><p>El resumen aparece desde la primera opinión. Nadie ve respuestas individuales.</p></div>';
+ if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3></div>';
  const docentes=Array.isArray(d.docentes)?d.docentes.filter(p=>p&&typeof p.nombre==='string'):[];
- const pie=`<p class="rr-participantes">${d.total} estudiantes respondieron <span>Una respuesta por persona · semestre más reciente</span></p>`;
+ const pie=`<p class="rr-participantes">${d.total===1?'1 estudiante respondió':d.total+' estudiantes respondieron'} <span>Una respuesta por persona · semestre más reciente</span></p>`;
  if(coordinado===true){
   const conEstrellas=docentes.filter(p=>ENSENA_RAMO.dato(p));
   return `${pie}
  <section class="rr-bloque"><h3>Cómo es el ramo</h3>${compacto?'':'<p>Coordinado: las mismas pruebas en todas las secciones.</p>'}${anillosRamoHTML(d)}${horasRamoHTML(d)}${compacto?'':etiquetasRamoHTML(d)}</section>
- ${conEstrellas.length?`<section class="rr-bloque"><h3>Cómo enseña cada profesor</h3><ul class="rr-filas${typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?' rr-con-profe':''}">${conEstrellas.map(p=>filaRamoHTML(p.nombre,ENSENA_RAMO.dato(p),{profe:true})).join('')}</ul></section>`:''}`;
+ ${conEstrellas.length?`<section class="rr-bloque"><h3>Calificación de cada profe</h3><ul class="rr-filas${typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?' rr-con-profe':''}">${conEstrellas.map(p=>filaRamoHTML(p.nombre,ENSENA_RAMO.dato(p),{profe:true})).join('')}</ul></section>`:''}`;
  }
  const conDatos=docentes.filter(p=>bloqueRamoValido(p.opiniones)),pocos=docentes.filter(p=>!bloqueRamoValido(p.opiniones));
  return `${pie}
@@ -126,11 +127,11 @@ function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
 // aprueban, cuánto sacan respecto de su propio promedio, por profe, semestre
 // y sección, y «gente como tú» (quienes llegaron con un promedio parecido).
 // Sale de ramo_dificultad (supabase/ramo_dificultad.sql), que lee las finales
-// ya archivadas y publica solo grupos de 10 cuentas o más, con cifras gruesas.
+// ya archivadas y publica solo grupos sobre el piso (3 cuentas), con cifras gruesas.
 // Nunca baja una nota ajena: la app no manda nada y solo pinta agregados.
 const dificultadesRamo=new Map(),dificultadBreve=new Map();
-// Piso 5 (Lucas 16-12, antes 10); manda ramo_finales_piso.
-const PISO_NOTAS_RAMO=5;
+// Piso 3 (Lucas 17-12; 5 el 16-12, antes 10); manda ramo_finales_piso.
+const PISO_NOTAS_RAMO=3;
 async function cargarDificultadRamo(tenant,clave){
  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return null;
  const cuenta=currentUser.id,cliente=supabaseClient,k=cuenta+'|'+tenant+'|'+clave,cache=dificultadesRamo.get(k);
@@ -170,7 +171,7 @@ function filasNotasRamoHTML(titulo,grupos,quien,{profe=false}={}){
 }
 function periodoRamoTexto(p){const m=/^(\d{4})-([12v])$/.exec(String(p||''));return !m?'':m[2]==='v'?`${nombreVerano()} ${m[1]}`:`${m[1]}-${m[2]}`;}
 function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
- if(!dificultadDisponible(d))return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Las notas finales aparecen cuando al menos ${PISO_NOTAS_RAMO} personas cerraron el ramo en GradeHub. Nadie ve notas individuales.</p></section>`;
+ if(!dificultadDisponible(d))return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Aún no hay suficientes notas finales.</p></section>`;
  const periodos=(Array.isArray(d.periodos)?d.periodos:[]).filter(g=>grupoNotasValido(g)&&periodoRamoTexto(g.periodo));
  const tramos=[1,2,3,4].map(i=>{const t=(Array.isArray(d.tramos)?d.tramos:[]).find(x=>x?.tramo===i);return {i,pct:pctRamoValido(t?.pct)?t.pct:0};});
  const etiquetasTramo=['bajo 4,0','4,0 a 4,9','5,0 a 5,9','6,0 a 7,0'],moda=tramos.reduce((m,x)=>x.pct>m.pct?x:m,{pct:0});
@@ -233,6 +234,13 @@ function encontrarRamoParaCalificar(tenant,clave){
 }
 // La última hoja de ramo abierta: la ficha de un profe vuelve a ella.
 let hojaResumenRamoActual=null;
+// En computador la hoja es ancha (styles.css, ≥1024): notas y opiniones van en
+// dos columnas para que no quede todo apretado en un tercio de la pantalla
+// (Lucas, 17-12). En el teléfono las columnas se apilan igual que antes.
+function columnasResumenRamoHTML(...partes){
+ const llenas=partes.filter(Boolean);
+ return llenas.length>1?`<div class="rr-columnas">${llenas.map(x=>`<div class="rr-col">${x}</div>`).join('')}</div>`:llenas.join('');
+}
 async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,encabezado=null,textoAgregar='Agregar ramo',coordinado:coordinadoDado}={}){
  hojaResumenRamoActual={r,reabrir:()=>abrirResumenRamo(r,{tenant,alVolver,alAgregar,encabezado,textoAgregar,coordinado:coordinadoDado})};
  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id,cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
@@ -254,8 +262,8 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,
  if(!vigente())return;
  // Ramos y profes antepone el GradeHub Score y la tabla de profes.
  caja.querySelector('[data-rr-body]').innerHTML=(typeof encabezado==='function'?encabezado(notas?.d,opiniones?.d,coordinado):'')
-  +(notas?notasRamoHTML(notas.d,{tenant,compacto:!!encabezado}):'')
-  +(opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
+  +columnasResumenRamoHTML(notas?notasRamoHTML(notas.d,{tenant,compacto:!!encabezado}):'',
+   opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
 }
 // «Cómo es este ramo» no se muestra en la ficha ni al agregar un ramo: cuando
 // el estudiante ya eligió el ramo, no tiene nada que hacer con esa información

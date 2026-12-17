@@ -246,9 +246,15 @@ console.log('\nPantalla con Supabase de mentira');
   run('abrirProximoSemestre()');
   // Regla cambiada (Lucas 16-12): fuera de la UC se arma a mano (armador-manual.js).
   chk('otra universidad: abre el armador a mano, sin BuscaCursos',/am-hoja/.test(elementos['modal-content'].innerHTML)&&!/BuscaCursos/.test(elementos['modal-content'].innerHTML));
+  // Regla cambiada (Lucas 17-12): la toma de ramos solo para quien terminó el
+  // semestre (sin ramos en curso).
+  run("var _ramosPrueba=S.ramos;S={...S,ramos:[]}");
   chk('y aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
   run("S={...S,tenant:'uc'}");
   chk('en la UC aparece en las herramientas',plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'));
+  run("S={...S,ramos:[{id:'r-en-curso',nombre:'Ramo en curso',categorias:[]}]}");
+  chk('con ramos en curso no aparece en las herramientas',!plano(run('herramientasInicioDisponibles()')).some(([c])=>c==='proximo'||c==='opiniones'));
+  run("S={...S,ramos:_ramosPrueba}");
   delete ctx.window.Capacitor;
 }
 
@@ -334,12 +340,37 @@ console.log('\nSaneo de horarios guardados');
   chk('borrado en otro dispositivo: se va también acá',vm.runInContext("fusionarSync(...__a).horariosGuardados.length",sync)===0);
 }
 
+console.log('\nMensajes de horarios: singular y plural');
+{
+  run("_proximo.desde=null;_proximo.hasta=null;_proximo.campus=new Set();_proximo.formato=new Set()");
+  ctx.__m=(sinSecciones,sinOpciones)=>({periodo:'2027-1',siglas:['TST7001','TST7002'],filas:[{}],resultado:{sinSecciones,sinOpciones:sinOpciones.map(sigla=>({sigla})),combinaciones:[]}});
+  const msg=(a,b)=>run(`proximoMensajeHorarios(__m(${JSON.stringify(a)},${JSON.stringify(b)}))`);
+  const uno=msg(['TST7001'],['TST7002']);
+  chk('un ramo sin secciones: «Quítalo»',/TST7001 no tiene secciones en 2027-1\. Quítalo para/.test(uno));
+  chk('un ramo sin opciones: «se queda»',/TST7002 se queda sin secciones/.test(uno));
+  const dos=msg(['TST7001','TST7002'],['TST7003','TST7004']);
+  chk('dos ramos sin secciones: «Quítalos»',/TST7001 y TST7002 no tienen secciones en 2027-1\. Quítalos para/.test(dos));
+  chk('dos ramos sin opciones: «se quedan»',/TST7003 y TST7004 se quedan sin secciones/.test(dos));
+}
+
 console.log('\nSolo escribe sus horarios guardados');
 {
   const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
   chk('no escribe en localStorage ni sincroniza por su cuenta',!/localStorage|syncToCloud|saveState|persist\(/.test(fuente));
   chk('en S solo escribe horariosGuardados',!/\bS\.(?!horariosGuardados\b)[A-Za-z_]+\s*=(?!=)/.test(fuente));
   chk('no inserta ni actualiza en Supabase',!/\.from\([^)]*\)[\s\S]{0,40}\.(insert|update|upsert|delete)\(/.test(fuente)&&(fuente.match(/\.from\(/g)||[]).length===1);
+}
+
+console.log('\nHora de los cupos (Lucas, 2026-12-17)');
+{
+  const ahora=Date.parse('2027-01-04T12:20:00Z'),f=v=>run(`proximoCuposFrescura(${JSON.stringify(v)},${ahora})`);
+  chk('usa la lectura más nueva',f([{vista_por_ultima_vez:'2027-01-04T10:31:00Z'},{vista_por_ultima_vez:'2027-01-04T12:08:00Z'}])==='Cupos de BuscaCursos actualizados hace 12 min.');
+  chk('recién',f([{vista_por_ultima_vez:'2027-01-04T12:19:40Z'}])==='Cupos de BuscaCursos actualizados recién.');
+  chk('horas',f([{vista_por_ultima_vez:'2027-01-04T09:00:00Z'}])==='Cupos de BuscaCursos actualizados hace 3 h.');
+  chk('más de un día avisa que pueden haber cambiado',f([{vista_por_ultima_vez:'2026-12-13T09:34:00Z'}])==='Cupos de BuscaCursos del 13 de diciembre: pueden haber cambiado.');
+  chk('sin fecha no dice nada',f([{nrc:1},{vista_por_ultima_vez:'no'}])===''&&f([])==='');
+  const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
+  chk('se muestra en celular y computador, no en un horario guardado',(fuente.match(/proximoCuposHTML\(datos\.filas\)/g)||[]).length===2&&fuente.includes("${g?'':proximoCuposHTML(datos.filas)}"));
 }
 
 console.log(`\n${ok} OK, ${fail} FAIL`);

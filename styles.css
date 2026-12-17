@@ -4258,6 +4258,14 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 /* Cada anuncio es una tarjeta, con el mismo borde, radio y fondo que la de
    "Enseña a tu manera" (.profesor-hig-intro). */
 .profesor-hig .clase-lista{display:grid;gap:12px;}
+/* Clases › Anuncios (#1971): la vista previa y la fila de su campaña son el
+   mismo anuncio, así que van en una sola tarjeta; la lista ya no va dentro de
+   otra tarjeta (`.profesor-hig .profesor-anuncios`, más abajo). Solo en el panel
+   del profesor: Admin conserva su `.adm-lista`. */
+.profesor-anuncios [data-profesor-fila]:has(>.clase-apoyo:not([hidden])){border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card);}
+.profesor-anuncios [data-profesor-fila]>.clase-apoyo{flex-wrap:wrap;margin:0;border-radius:0;border-top:0;border-bottom:1px solid var(--border);animation:none;}
+.profesor-anuncios [data-profesor-fila]:has(>.clase-apoyo:not([hidden]))>.profesor-hig-fila{border:0;border-radius:0;}
+.profesor-anuncio-previa{flex:1 0 100%;margin:0;padding:10px 14px 0;font-size:.75rem;color:var(--fg2);}
 .profesor-hig-fila{border:1px solid var(--border);border-radius:16px;background:transparent;overflow:hidden;transition:background-color var(--motion-fast);}
 /* Del fondo de la página hasta que el cursor pasa por encima; abierta queda gris
    para que su detalle se lea como un bloque. En táctil no hay hover. */
@@ -4887,9 +4895,14 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .alumnos-editorial .ah-alumno-resumen{font-size:1.0625rem;line-height:1.5;}
 .alumnos-editorial .ah-alumno-lados{font-size:.9375rem;gap:8px 24px;margin:12px 0;}
 .alumnos-editorial :is(.clase-privacidad,.profesor-hig-vacio){font-size:.875rem;line-height:1.55;color:var(--fg2);}
+/* La nota de cómo se calculan las comparaciones es un pie: aire arriba,
+   letra de nota y ancho de lectura (#1971). */
+.alumnos-editorial #alumnos-privacidad{max-width:68ch;margin:16px 4px 0;font-size:.8125rem;line-height:1.5;color:var(--fg3);}
 .alumnos-editorial .profesor-hig-vacio{padding:20px 0;border:0;border-top:1px solid var(--border);border-radius:0;}
-.alumnos-editorial .panel-alumnos-ejemplo{font-size:.875rem;line-height:1.5;border-style:solid;border-radius:6px;padding:12px 16px;}
-.alumnos-editorial .panel-alumnos-ejemplo b{font-size:.75rem;}
+/* Aviso de ejemplo (#1971): superficie rellena sin borde y el rótulo como
+   chip en el acento, como las cifras de la landing. Sigue arriba y sin cerrar. */
+.alumnos-editorial .panel-alumnos-ejemplo{font-size:.875rem;line-height:1.5;border:0;border-radius:8px;padding:14px 16px;background:var(--muted);}
+.alumnos-editorial .panel-alumnos-ejemplo b{display:inline-block;margin:0 8px 0 0;padding:2px 8px;border-radius:99px;background:var(--primary-light);color:var(--primary);font-size:.6875rem;line-height:1.45;vertical-align:.08em;}
 /* Carga: la forma del Resumen con las piezas `.esq` de Amigos. */
 .panel-alumnos-carga{display:grid;gap:1rem;padding-top:20px;}
 .panel-alumnos-carga .pac-titulo{width:9rem;height:2rem;}
@@ -6033,7 +6046,7 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .rr-como-tu{margin:20px 0 0;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--fg),transparent 95%);}
 .rr-como-tu h4{margin:0 0 4px;font-size:.8125rem;font-weight:600;color:var(--fg);line-height:1.4;}
 .rr-bloque .rr-como-tu p{margin:0;}
-.rr-como-tu b,.px-notas{font-variant-numeric:tabular-nums;}
+.rr-como-tu b,.px-notas,.px-cupos-hora{font-variant-numeric:tabular-nums;}
 .rr-filas{list-style:none;display:grid;grid-template-columns:minmax(0,9rem) minmax(3rem,1fr) 4.75rem;align-items:center;gap:12px;margin:0;padding:0;font-size:.875rem;line-height:1.3;}
 /* Las filas comparten columnas (subgrid): barras y cifras quedan alineadas
    sin perder la semántica de lista que display:contents le quita a VoiceOver. */
@@ -6793,6 +6806,9 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .est .al-acciones input.est-buscar{margin:0;}
 @media(min-width:1101px){.est .al-acciones input.est-buscar{font-size:14px;}}
 .est .al-invitar{min-height:44px;padding:0 16px;border-radius:12px;background:var(--primary);color:var(--primary-fg);font-size:14px;font-weight:550;}
+/* Con el aviso de ejemplo arriba, «Invitar a tu primer alumno» ya es la acción
+   principal: esta queda como las demás de la barra (HIG Buttons, #1971). */
+.est .al-invitar.al-invitar-secundario{background:var(--est-tile);color:var(--fg);font-weight:400;}
 .al-tarjeta.est-tarjeta-grande{padding:6px 0 6px;}
 .al-columnas,.est .al-fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 96px minmax(0,1.1fr) 112px 16px;gap:16px;align-items:center;}
 .al-columnas{padding:10px 24px;font-size:12.5px;color:var(--fg3);font-variant-numeric:tabular-nums;}
@@ -6984,12 +7000,20 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 /* Clases › Resumen. El alcance usa los controles y columnas de Admin. */
 .cr-panel{container-type:inline-size;font-family:var(--font-ui);font-variant-numeric:tabular-nums;}
 .cr-panel :is(h2,p,ul){margin:0;}
-.cr-panel h2{font-size:1.125rem;line-height:1.25;}
+.cr-panel h2{font-size:1.125rem;line-height:1.25;font-weight:700;letter-spacing:-.015em;}
 .cr-panel .cr-pendientes{margin-bottom:1rem;}
 .cr-pendientes>h2{margin-bottom:.45rem;}
+/* Pendientes es una tarjeta como Alcance y Por anuncio (#1971). */
+.cr-panel .cr-pendientes{padding:1rem;border:1px solid var(--border);border-radius:20px;background:var(--card);}
+.cr-panel .cr-pendientes .clases-pendientes{margin:0;}
+.cr-panel .cr-pendientes .clases-pendiente-vacio{margin:0;}
 .cr-panel .clases-pendientes li{min-width:0;overflow-wrap:anywhere;}
 .cr-panel .clases-pendientes small{white-space:normal;}
-.cr-panel .clases-pendientes .agent-refresh{color:var(--fg);text-decoration:underline;text-underline-offset:3px;}
+/* Botones de fila compactos (regla del 2026-11-20, como `.amigo-solicitud
+   .amigo-boton`): 32 pt a la vista, 44 de área con el ::after. */
+.profesor-hig .cr-panel :is(.clases-pendientes .agent-refresh,.cr-ver){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;min-width:0;margin:0;padding:0 14px;border:0;border-radius:8px;background:var(--muted);color:var(--fg);font-size:.875rem;font-weight:600;text-decoration:none;}
+.profesor-hig .cr-panel :is(.clases-pendientes .agent-refresh,.cr-ver)::after{content:'';position:absolute;inset:-6px -2px;}
+.cr-panel .cr-sin-cifras{color:var(--fg2);font-size:.875rem;}
 .cr-panel .cr-resumen{display:grid;gap:1rem;}
 .cr-panel .cr-grilla{display:grid;grid-template-columns:minmax(0,2fr) minmax(12rem,1fr);gap:1rem;align-items:start;}
 /* En la app no hay tarjeta de costo (App Review 3.1.1): el alcance ocupa el ancho. */
@@ -6998,7 +7022,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .cr-panel .cr-costo{display:grid;grid-column:2;grid-row:1;gap:.65rem;}
 .cr-panel .cr-costo .adm-metrica{display:grid;grid-column:auto;gap:.2rem;}
 .cr-panel .cr-costo .adm-metrica>span{font-size:.875rem;color:var(--fg2);}
-.cr-panel .cr-costo .adm-metrica strong{font-size:1.65rem;}
+.cr-panel .cr-costo .adm-metrica strong{font-size:1.65rem;font-weight:800;letter-spacing:-.03em;}
 .cr-panel .cr-costo .adm-metrica small:empty{display:none;}
 .cr-panel .cr-alcance{min-width:0;grid-column:1;grid-row:1;}
 .cr-panel .cr-alcance .admin-grafico-area{height:8rem;}
@@ -7010,7 +7034,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .cr-panel .cr-alcance .adm-metrica .est-sube{color:color-mix(in srgb,var(--est-sube) 85%,var(--fg));}
 .cr-panel .cr-alcance .adm-metrica .est-baja{color:color-mix(in srgb,var(--est-baja) 85%,var(--fg));}
 .cr-panel .cr-alcance .adm-metrica>span,.cr-panel .cr-alcance .adm-metrica>small{font-size:.75rem;overflow-wrap:anywhere;}
-.cr-panel .cr-alcance .adm-metrica>strong{font-size:1.55rem;}
+.cr-panel .cr-alcance .adm-metrica>strong{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;}
 .cr-panel .cr-alcance .admin-grafico-columnas [data-tenue] i{background:none;border-color:var(--fg2);}
 .cr-panel .cr-metodo{font-size:.8125rem;color:var(--fg2);}
 .cr-panel .cr-metodo summary{min-height:44px;width:fit-content;align-content:center;cursor:pointer;}
@@ -7019,13 +7043,13 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .cr-panel .cr-numeros{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem .65rem;min-width:0;}
 .cr-panel :is(.cr-identidad,.cr-cifra){display:grid;gap:.15rem;overflow-wrap:anywhere;}
 .cr-panel :is(.cr-identidad,.cr-cifra) small{color:var(--fg2);font-size:.75rem;}
-.profesor-hig .cr-panel .cr-ver{margin:0;min-height:44px;min-width:44px;color:var(--fg);font-size:.8125rem;}
 @container(max-width:49rem){
   .cr-panel .cr-grilla{grid-template-columns:minmax(0,1fr);}
   .cr-panel :is(.cr-costo,.cr-alcance){grid-column:auto;grid-row:auto;}
   .cr-panel .cr-fila{grid-template-columns:minmax(0,1fr) auto;}
   .cr-panel .cr-numeros{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr));}
-  .cr-panel .cr-ver{grid-column:2;grid-row:1;}
+  .cr-panel .cr-ver{grid-column:2;grid-row:1;align-self:start;}
+  .cr-panel .cr-sin-cifras{grid-column:1/-1;grid-row:2;}
 }
 @container(max-width:20rem){
   .cr-panel .cr-alcance .adm-metricas{grid-template-columns:minmax(0,1fr);}
@@ -7049,12 +7073,12 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .ras .ras-cifras .adm-metrica{display:grid;grid-column:auto;gap:.2rem;padding:.75rem 1rem;min-width:0;}
 .ras .ras-cifras .adm-metrica+.adm-metrica{border-left:1px solid var(--est-linea);}
 .ras-cifras span{color:var(--fg2);font-size:.8125rem;}
-.ras-cifras strong{font-size:2rem;font-weight:650;line-height:1.15;}
+.ras-cifras strong{font-size:2rem;font-weight:800;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
 .ras-cifras small:empty{display:none;}
 .ras-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:1rem;}
 .ras-tarjeta{min-width:0;padding:clamp(.75rem,1.5vw,1.25rem);border:1px solid var(--est-linea);border-radius:22px;background:var(--card);}
 .ras-cabeza{margin-bottom:.55rem;}
-.ras-cabeza h2{font-size:1.125rem;line-height:1.25;}
+.ras-cabeza h2{font-size:1.125rem;line-height:1.25;font-weight:700;letter-spacing:-.015em;}
 .ras-cabeza h3{font-size:.9375rem;}
 .ras-dia{padding-top:.75rem;border-top:1px solid var(--est-linea);}
 .ras-lista{list-style:none;padding:0;margin:0;}
@@ -7086,7 +7110,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .ras-como{display:grid;gap:.7rem;align-content:start;}
 .ras-como .ras-cabeza{margin:0;}
 .ras-titular{color:var(--fg2);font-size:.9375rem;}
-.ras-titular strong{margin-right:.2rem;color:var(--fg);font-size:2.5rem;font-weight:650;line-height:1;letter-spacing:-.035em;}
+.ras-titular strong{margin-right:.2rem;color:var(--fg);font-size:3rem;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
 .ras [data-nivel=bad]{--ras-nivel:var(--red);}
 .ras [data-nivel=warn]{--ras-nivel:var(--yellow);}
 .ras [data-nivel=good]{--ras-nivel:var(--green);}
@@ -7094,7 +7118,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .ras-semaforo{display:flex;gap:3px;height:.75rem;}
 .ras-semaforo i{flex:1 1 0;min-width:.75rem;border-radius:99px;background:var(--ras-nivel);}
 .ras-leyenda{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;list-style:none;padding:0;margin:0;color:var(--fg2);font-size:.8125rem;}
-.ras-leyenda b{color:var(--fg);font-weight:650;}
+.ras-leyenda b{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums;}
 .ras-leyenda .ras-cero,.ras-leyenda .ras-cero b{color:var(--fg3);font-weight:400;}
 :is(.ras-leyenda li,.ras-estado)::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.4rem;border-radius:50%;background:var(--ras-nivel);vertical-align:.05em;}
 .ras-leyenda .ras-cero::before{background:none;box-shadow:inset 0 0 0 1.5px var(--est-linea2);}
@@ -7108,7 +7132,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 .ras-esfuerzo-barra>i{display:block;height:100%;border-radius:99px;background:var(--est-linea);}
 .ras-esfuerzo-barra>i>i{display:block;height:100%;border-radius:99px;background:var(--est-sel);}
 .ras-esfuerzo-n{text-align:right;font-variant-numeric:tabular-nums;}
-.ras-esfuerzo-n b{font-size:1.0625rem;}
+.ras-esfuerzo-n b{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;}
 .ras-alerta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--est-linea);border-radius:16px;background:var(--est-sel-suave);color:var(--fg);font-size:.9375rem;}
 .ras-alerta p{margin:0;max-width:60ch;}
 .profesor-hig .ras-alerta .agent-refresh{min-height:44px;margin:0;}
@@ -7117,7 +7141,7 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
   .ras .ras-cifras .adm-metrica{padding:.65rem .7rem;align-content:start;}
   .ras-cifras span{font-size:.75rem;line-height:1.3;}
   .ras-cifras strong{font-size:1.5rem;}
-  .ras-titular strong{font-size:2.25rem;}
+  .ras-titular strong{font-size:2.5rem;}
 }
 @container(max-width:16rem){
   .profesor-hig .ras .ras-lista .ras-fila{grid-template-columns:minmax(0,1fr) auto;}
@@ -8272,7 +8296,7 @@ button.amigos-cifra:active{opacity:.55;}
 .nav-insignia{position:absolute;top:-4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--red);color:#fff;font:700 .6875rem/17px var(--font-ui);text-align:center;font-variant-numeric:tabular-nums;}
 
 /* Clases · anuncios del profesor. Comparte la barra y filtros de Admin. */
-.profesor-hig .profesor-anuncios{--est-tile:color-mix(in srgb,var(--fg) 5%,var(--card));--est-linea:var(--border);margin-top:0;border-radius:8px;padding:12px}
+.profesor-hig .profesor-anuncios{--est-tile:color-mix(in srgb,var(--fg) 5%,var(--card));--est-linea:var(--border);margin-top:0;padding:0;border:0;border-radius:0;background:none}
 .profesor-anuncios .adm-seg{border-radius:8px}
 .profesor-anuncios .adm-seg button{min-width:44px;min-height:44px;border-radius:8px}
 .profesor-anuncios .admin-hig-herramientas :is(input,select){border-radius:8px;color:var(--fg)}
@@ -9558,7 +9582,6 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .fp-cabeza .modal-title.fp-nombre{margin:0;}
 :root .fp-sub{margin:2px 0 0;font-size:.875rem;color:var(--fg2);}
 :root .fp-hero{margin:0 0 12px;padding:16px;border-radius:16px;background:var(--muted);}
-:root .fp-hero-titulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 :root .fp-hero-fila{display:flex;align-items:center;gap:14px;}
 :root .fp-hero-cifra{font-size:2.75rem;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg);}
 :root .fp-hero-de{display:flex;flex-direction:column;gap:4px;}
@@ -9594,6 +9617,28 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-tabla-profe{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-weight:600;text-align:left;cursor:pointer;}
 @media(max-width:350px){:root .rr-filas.rr-con-profe{grid-template-columns:minmax(0,6rem) minmax(2.5rem,1fr) 4.5rem 16px;}}
 @media(prefers-reduced-motion:reduce){:root .fp-ramo:active{background:none;}}
+:root .rp-estrella{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .rp-estrella>span{color:var(--estrella);}
+:root .fp-ramo-score .rp-estrella{font-size:.9375rem;}
+
+/* ─── Hojas de ramo y de profe en computador (Lucas, 2026-12-17) ───
+   El diálogo de 540px quedaba en un tercio de la pantalla y todo apretado.
+   Estas dos hojas son de lectura (cifras, tablas, listas), no formularios:
+   se ensanchan y reparten en dos columnas. HIG (Layout): aprovechar el ancho
+   en pantallas grandes con columnas legibles, sin líneas de lado a lado. */
+@media(min-width:1024px){
+  :root #modal .modal-sheet:has(.rr-contenido,.fp-contenido){max-width:min(1000px,100%);max-height:88vh;padding:28px 36px 20px;}
+  :root .rr-columnas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start;}
+  :root .rr-columnas>.rr-col>:first-child{margin-top:0;}
+  :root .fp-arriba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:0 0 8px;}
+  :root .fp-arriba>.fp-hero{margin:0;display:flex;flex-direction:column;justify-content:center;}
+  :root .fp-arriba>.fp-datos{margin:0;}
+  :root .fp-arriba .fp-hero-cifra{font-size:3.5rem;}
+  :root .fp-arriba .fp-estrellas svg{width:26px;height:26px;}
+  /* Con la columna más ancha, el nombre del profe ya no se corta. */
+  :root #modal-content .rr-filas{grid-template-columns:minmax(0,1fr) 3.5rem auto;}
+  :root #modal-content .rr-filas.rr-con-profe{grid-template-columns:minmax(0,1fr) 3.5rem auto 16px;}
+}
 
 
 /* ─── Arma tu horario en la pestaña Agenda (solo app, src/app/arma-tu-horario.js) ───
@@ -9665,6 +9710,53 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 
 /* En computador, lo de entre semestres no se estira a todo el ancho. */
 @media(min-width:1024px){:root .home-pasos,:root .home-semestres,:root .rp,:root .arma-horario-cuerpo{max-width:760px;}}
+
+/* ─── Tu próximo semestre: tomas de ramos y mini Plan A (src/app/tomas-ramos.js) ───
+   Solo entre semestres (sin ramos en curso). Una tarjeta con la próxima toma
+   arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
+   En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
+   ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
+:root .home-tomas{margin:0 20px 28px;}
+:root .home-tomas .tomas-titulo{margin:0 0 12px;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
+:root .tomas-tarjeta{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--card);}
+:root .tomas-eyebrow{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);}
+:root .tomas-fecha{margin:4px 0 0;font-size:1.25rem;font-weight:800;letter-spacing:-.01em;color:var(--fg);font-variant-numeric:tabular-nums;}
+:root .tomas-fecha:first-letter{text-transform:uppercase;}
+:root .tomas-fecha.tomas-fecha-vacia{font-size:1.0625rem;}
+:root .tomas-falta{margin:2px 0 0;font-size:.875rem;color:var(--fg2);}
+:root .tomas-lista{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--border);}
+:root .tomas-item{border-bottom:1px solid var(--border);}
+:root .tomas-fila{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0;background:none;border:0;font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
+:root .tomas-nombre{flex:1;font-size:.9375rem;font-weight:600;}
+:root .tomas-cuando{font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .tomas-fila .chevron-r{color:var(--fg3);}
+:root .tomas-agregar{display:flex;align-items:center;min-height:44px;margin-top:4px;padding:0;background:none;border:0;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+:root .tomas-agregar.principal{justify-content:center;width:100%;margin-top:14px;border:1.5px solid var(--primary);border-radius:11px;font-weight:700;}
+:root .tomas-form{padding:12px 0;}
+:root .tomas-form-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:10px;}
+:root .tomas-form label{min-width:0;display:grid;gap:4px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+:root .tomas-form input[type=date],:root .tomas-form input[type=time]{min-height:44px;width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
+:root .tomas-form-botones{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;}
+:root .tomas-form-botones button{min-height:44px;padding:0 16px;border-radius:11px;font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+:root .tomas-quitar{background:none;border:0;color:var(--fg2);margin-right:auto;}
+:root .tomas-form-botones [data-tomas-quitar]{color:var(--red);}
+:root .tomas-guardar{background:var(--primary);color:var(--primary-fg);border:0;}
+:root .tomas-nota{margin:8px 0 0;font-size:.8125rem;color:var(--fg3);}
+:root .tomas-plan{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;margin-top:16px;padding:14px 0 0;background:none;border:0;border-top:1px solid var(--border);font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
+:root .tomas-plan-texto{flex:1;display:grid;gap:2px;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .tomas-plan-texto strong{font-size:.9375rem;color:var(--fg);}
+:root .tomas-plan-ver{color:var(--primary);font-weight:600;}
+:root .tomas-plan .chevron-r{color:var(--fg3);}
+:root .tomas-mini{flex:none;display:grid;grid-template-columns:repeat(var(--tomas-cols),10px);grid-auto-rows:7px;gap:2px;padding:6px;border-radius:8px;background:var(--muted);}
+:root .tomas-mini-b{border-radius:2px;background:var(--px-barra,var(--px-c));}
+:root .tomas-mini-b.ayu{opacity:.45;}
+:root .tomas-fila:focus-visible,:root .tomas-plan:focus-visible,:root .tomas-agregar:focus-visible,:root .tomas-form button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+/* Computador: la tarjeta a la derecha de los pasos, donde sobraba espacio. */
+@media(min-width:1200px){
+  :root #screen-home.con-tomas>.scroll{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,360px);column-gap:32px;align-content:start;}
+  :root #screen-home.con-tomas>.scroll>*{grid-column:1;}
+  :root #screen-home.con-tomas>.scroll>.home-tomas{grid-column:2;grid-row:2;align-self:start;margin:0 20px 28px 0;position:sticky;top:16px;}
+}
 
 /* ─── Arma tu horario a mano (U sin oferta pública, src/app/armador-manual.js) ───
    Ramos del catálogo y una grilla con los bloques de la U: tocar un bloque pone

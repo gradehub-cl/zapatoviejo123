@@ -45,6 +45,7 @@ for(const [bundle,fuentes] of Object.entries(orden)){
 }
 chk('fuera del panel solo se nombran funciones del panel después de cargarlo'+(fuera.length?': '+fuera.join(', '):''),!fuera.length);
 chk('el panel de admin también vive en profesor.js',['admin-clases','admin-estadisticas','admin-hoy','admin-pautas','admin-por-cobrar'].every(n=>orden['profesor.js'].includes('src/profesor/'+n+'.js')));
+chk('admin-pautas no muestra «pauta» en las diferencias (#1070)',!/· Pauta |revisar la pauta/.test(leer('src/profesor/admin-pautas.js')));
 chk('cerrar sesión no toca el estado del admin si nunca se abrió',/typeof olvidarPanelAdmin==='function'\)olvidarPanelAdmin\(\)/.test(leer('src/marketplace/admin-entrada.js'))&&!/alcanceFilasAdmin|vistaAdmin/.test(leer('src/marketplace/admin-entrada.js')));
 chk('verPreparacionCompartida pasa por conPanelProfesor',/conPanelProfesor\(\(\)=>verPreparacionCompartida/.test(leer('src/marketplace/alumnos-compartir.js')));
 chk('renderProfesor y renderAdmin esperan la carga antes de pintar',

@@ -36,3 +36,16 @@ test('la ficha parte con la nota privada',()=>{
   const src=fs.readFileSync(__dirname+'/../src/profesor/alumno-editorial.js','utf8');
   assert.match(src,/<div class="est fap"><div data-nota-privada><\/div><div class="fap-herramientas">/);
 });
+test('ficha del alumno: cada número de evaluaciones comparables dice a qué lado va, en singular si es 1',()=>{
+  const ficha=metodo=>run(`comparacionFichaAlumnoHTML({metodo:'${metodo}',antes:{diferencia:null,nComparadas:3},ahora:{diferencia:null,nComparadas:1},cambio:null,sinFecha:1},false)`);
+  const fecha=ficha('fecha');
+  assert.doesNotMatch(fecha,/\d+ \/ \d+ evaluaciones/);
+  assert.match(fecha,/Antes del inicio: 3 comparables · Desde el inicio: 1 comparable</);
+  assert.match(fecha,/1 nota sin fecha queda fuera/);
+  const manual=ficha('manual');
+  assert.doesNotMatch(manual,/\d+ \/ \d+ evaluaciones/);
+  assert.match(manual,/Sin clases: 3 comparables · Con clases: 1 comparable</);
+  const varias=run(`comparacionFichaAlumnoHTML({metodo:'fecha',antes:{diferencia:null,nComparadas:1},ahora:{diferencia:null,nComparadas:0},cambio:null,sinFecha:2},false)`);
+  assert.match(varias,/Antes del inicio: 1 comparable · Desde el inicio: 0 comparables</);
+  assert.match(varias,/2 notas sin fecha quedan fuera/);
+});
