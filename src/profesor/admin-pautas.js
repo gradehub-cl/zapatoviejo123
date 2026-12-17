@@ -265,7 +265,7 @@ async function renderAdminPautas(caja){
         try{
           const {data,error}=await supabaseClient.rpc('admin_discrepancias_pauta',{p_tenant:tenant,p_sigla:f.sigla,p_periodo:periodo});
           if(error)throw error;
-          destino.innerHTML=(data||[]).length?(data||[]).map(d=>`<p><strong>${d.personas} ${d.personas===1?'persona':'personas'}</strong> · GradeHub ${esc(d.calculada)} / portal ${esc(d.oficial)} · Pauta ${d.pauta_origen==='oficial'?'oficial':'editada'}<br><small>Huella: ${esc(d.huella)}</small></p>`).join('')+'<p>Una diferencia requiere revisar la pauta y si se ingresaron todas las notas; por sí sola no demuestra un error del motor.</p>':'Sin diferencias registradas.';
+          destino.innerHTML=(data||[]).length?(data||[]).map(d=>`<p><strong>${d.personas} ${d.personas===1?'persona':'personas'}</strong> · GradeHub ${esc(d.calculada)} / portal ${esc(d.oficial)} · ${d.pauta_origen==='oficial'?'Programa oficial':'Ponderaciones editadas'}<br><small>Huella: ${esc(d.huella)}</small></p>`).join('')+'<p>Una diferencia requiere revisar las ponderaciones y si se ingresaron todas las notas; por sí sola no demuestra un error del motor.</p>':'Sin diferencias registradas.';
         }catch(error){destino.textContent='No pudimos consultar. Revisa que discrepancias_nota.sql esté aplicado e intenta de nuevo.';delete detalle.dataset.discrepanciasCargadas;}
       };
       filasDOM.forEach(detalle=>{detalle.addEventListener('toggle',()=>cargarDetalle(detalle));if(detalle.open)void cargarDetalle(detalle);});
