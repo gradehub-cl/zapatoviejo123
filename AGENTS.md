@@ -88,6 +88,13 @@ Backend Supabase; hosting Cloudflare Pages. Fuentes/herramientas no se despliega
   `html.app-nativa`. En la web solo entran arreglos, seguridad, pautas y datos,
   y el panel de profesores. Motor, sync y cálculo siguen siendo uno: nunca una
   versión para la app y otra para la web.
+- **main ↔ ios no comparten historia.** Un arreglo de motor, sync, datos o
+  pantallas compartidas va a las dos ramas; la PR gemela nombra la original
+  («(de #1774)»). En un checkout de `main`, `bash bin/estado.sh` muestra lo
+  pendiente y `node bin/divergencia.js` lo detalla; lo que no va se anota en
+  `docs/divergencia-ignorar.txt` de `main`. El SQL se aplica siempre desde `main`.
+- Capturas de diseño o QA: a la rama `evidencias`, nunca a `main` ni `ios`;
+  en la PR, enlázalas fijadas al commit.
 - Un PR, una cosa; refactor separado de feature. Más de ~3 archivos o archivos
   nuevos se acuerdan antes. Rebasea sobre `origin/main` antes de abrir **salvo**
   que `git log --oneline --merges origin/main..HEAD` devuelva merges: esa rama
@@ -108,6 +115,9 @@ node -e 'const vm=require("vm"),fs=require("fs");["data.js","app.js"].forEach(f=
 node -e 'const c=require("fs").readFileSync("styles.css","utf8");const o=(c.match(/\{/g)||[]).length,x=(c.match(/\}/g)||[]).length;console.log("CSS "+o+"/"+x+(o===x?" OK":" MISMATCH"))'
 npm test -- --resumen
 ```
+
+Corren en paralelo (~2 min). Para re-correr solo lo que falló:
+`npm test -- nombre-del-archivo` (acepta varias palabras).
 
 Todos los `tests/*.test.js` se descubren solos. Pruebas del motor con pauta
 propia, no `presetRamo()`, y búsquedas por nombre, no índice. Si tocaste auth,
