@@ -109,7 +109,7 @@ function comparacionRamoHTML(docentes){
 function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
  if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3></div>';
  const docentes=Array.isArray(d.docentes)?d.docentes.filter(p=>p&&typeof p.nombre==='string'):[];
- const pie=`<p class="rr-participantes">${d.total} estudiantes respondieron <span>Una respuesta por persona · semestre más reciente</span></p>`;
+ const pie=`<p class="rr-participantes">${d.total===1?'1 estudiante respondió':d.total+' estudiantes respondieron'} <span>Una respuesta por persona · semestre más reciente</span></p>`;
  if(coordinado===true){
   const conEstrellas=docentes.filter(p=>ENSENA_RAMO.dato(p));
   return `${pie}

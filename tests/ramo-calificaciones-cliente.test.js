@@ -26,6 +26,9 @@ assert.equal(run('elegibleAvisoCalificarRamo(r,__ctx,{puede_calificar:true,mia:{
 run("S.tipoCuenta='profesor'");assert.equal(run('contextoCalificarRamo(r)'),null);run("S.tipoCuenta='estudiante'");
 assert.equal(run('contextoCalificarRamo({...r,seccion:null})'),null);
 assert.equal(run('contenidoResumenRamoHTML({disponible:true,total:1,facilidad:4.9,docentes:[{nombre:"No debe aparecer"}]})').includes('No debe aparecer'),false);
+{const uno=run('contenidoResumenRamoHTML({disponible:true,total:1,docentes:[]})'),dos=run('contenidoResumenRamoHTML({disponible:true,total:2,docentes:[]})');
+assert(uno.includes('1 estudiante respondió')&&!uno.includes('1 estudiantes'),'con una opinión, en singular');
+assert(dos.includes('2 estudiantes respondieron'),'con dos o más, en plural');}
 // Ramo sintético con dos profesores que evalúan distinto (como Fariña y Carmona).
 const bloque=(facilidad,si,no,rec,horas)=>({total:10,carga:[1,2,3,4].map(opcion=>({opcion,n:opcion===horas?7:opcion===horas%4+1?3:0})),facilidad,asistencia:{si,no},recomiendan_de_10:rec,etiquetas:[]});
 ctx.__d={disponible:true,...bloque(3.4,6,14,6,2),total:20,carga:[{opcion:1,n:4},{opcion:2,n:12},{opcion:3,n:4},{opcion:4,n:0}],etiquetas:[{id:'mucha_lectura',n:3},{id:'interesante',n:0},{id:'texto_inventado',n:9}],
