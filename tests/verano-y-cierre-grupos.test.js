@@ -117,6 +117,8 @@ chk('con tres: notas anotadas, promedio del grupo y ramos en común',listo.inclu
 chk('sin semáforo ni nota necesaria',!/\b(good|warn|bad)\b/.test(listo)&&!/necesit/i.test(listo));
 const parcial=d({comparto:true,miembros:4,minimo:3,comparten:4,promedio:6,ramos:8,notas:40,notas_personas:3,en_comun:[]});
 chk('si el conteo no es de todos, lo dice',parcial.includes('entre 3 personas'));
+const uno=d({comparto:true,miembros:4,minimo:3,comparten:3,promedio:6,ramos:1,notas:1,notas_personas:1,en_comun:[]});
+chk('con una persona, una nota y un ramo: en singular',uno.includes('entre 1 persona')&&!uno.includes('1 personas')&&uno.includes('Nota anotada')&&uno.includes('Ramo con nota'));
 const sinConteo=d({comparto:true,miembros:4,minimo:3,comparten:3,promedio:6,ramos:8,notas:null,notas_personas:2,en_comun:[]});
 chk('sin conteo suficiente no inventa notas anotadas',!sinConteo.includes('Notas anotadas'));
 

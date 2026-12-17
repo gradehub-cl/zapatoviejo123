@@ -1211,9 +1211,9 @@ function cierreGrupoHTML(d){
   }else{
     frase='Así les fue este semestre';
     const cifras=[];
-    if(Number.isFinite(n.notas)&&n.notas>0)cifras.push(cifraGrupo(numeroGrupo(n.notas),'Notas anotadas',n.notas_personas<n.comparten?`entre ${n.notas_personas} personas`:'entre todos'));
+    if(Number.isFinite(n.notas)&&n.notas>0)cifras.push(cifraGrupo(numeroGrupo(n.notas),n.notas===1?'Nota anotada':'Notas anotadas',n.notas_personas<n.comparten?`entre ${n.notas_personas} ${n.notas_personas===1?'persona':'personas'}`:'entre todos'));
     if(Number.isFinite(n.promedio))cifras.push(cifraGrupo(notaConComa(Number(n.promedio).toFixed(1)),'Promedio del grupo','promediando a cada uno'));
-    if(Number.isFinite(n.ramos)&&n.ramos>0)cifras.push(cifraGrupo(numeroGrupo(n.ramos),'Ramos con nota'));
+    if(Number.isFinite(n.ramos)&&n.ramos>0)cifras.push(cifraGrupo(numeroGrupo(n.ramos),n.ramos===1?'Ramo con nota':'Ramos con nota'));
     cifras.push(cifraGrupo(`${n.comparten} de ${n.miembros||quienes}`,'Comparten notas'));
     const comun=Array.isArray(n.en_comun)?n.en_comun.filter(r=>r&&Number.isFinite(r.promedio)):[];
     cuerpo=`<dl class="grupo-cifras">${cifras.join('')}</dl>
