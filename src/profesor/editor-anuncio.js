@@ -1,3 +1,15 @@
+// El resumen de la campaña en el editor de anuncio: d días (entero ≥ 1) y el
+// tope en pesos. Cada número lleva su singular («1 día», «1 contacto»).
+function textoResumenCampana(d,tope){
+  const porDias=d*TARIFA_CAMPANA.dia,queda=tope-porDias;
+  if(queda<=0){
+    const alcanza=Math.floor(tope/TARIFA_CAMPANA.dia);
+    return `Tu tope alcanza para ${alcanza} ${alcanza===1?'día':'días'}: la clase dejará de mostrarse antes de terminar.`;
+  }
+  const contactos=Math.floor(queda/TARIFA_CAMPANA.contacto),vistas=Math.floor(queda/TARIFA_CAMPANA.vista);
+  return `${d} ${d===1?'día':'días'} suman ${pesosClase(porDias)}. Te quedan ${pesosClase(queda)} para personas: por ejemplo ${contactos} ${contactos===1?'contacto':'contactos'}, o ${new Intl.NumberFormat('es-CL').format(vistas)} ${vistas===1?'persona que la ve':'personas que la ven'}.`;
+}
+
 
 function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profesor=null,volverAdmin=null,propio=false}={}){
   // propio: el profesor corrige su anuncio publicado o pausado (Lucas,
@@ -230,10 +242,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
     if(pesosDeTexto(valorCampo('precio'))===0){resumenC.textContent='';return;}
     const d=Number(valorCampo('dias')),tope=pesosDeTexto(valorCampo('tope'));
     if(!Number.isSafeInteger(d)||d<1||!Number.isSafeInteger(tope)){resumenC.textContent='';return;}
-    const porDias=d*TARIFA_CAMPANA.dia,queda=tope-porDias;
-    resumenC.textContent=queda<=0
-      ?`Tu tope alcanza para ${Math.floor(tope/TARIFA_CAMPANA.dia)} días: la clase dejará de mostrarse antes de terminar.`
-      :`${d} ${d===1?'día':'días'} suman ${pesosClase(porDias)}. Te quedan ${pesosClase(queda)} para personas: por ejemplo ${Math.floor(queda/TARIFA_CAMPANA.contacto)} contactos, o ${new Intl.NumberFormat('es-CL').format(Math.floor(queda/TARIFA_CAMPANA.vista))} personas que la ven.`;
+    resumenC.textContent=textoResumenCampana(d,tope);
   };
   if(inicioC)inicioC.addEventListener('input',()=>{ajustarFin();resumirCampana();});
   if(diasC)diasC.addEventListener('input',()=>{ajustarFin();resumirCampana();});
