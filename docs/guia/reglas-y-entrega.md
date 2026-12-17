@@ -180,6 +180,11 @@ editado. Antes de concluir que un cambio "no funciona", comprueba que la página
 tiene el código nuevo (por ejemplo, que exista la función que agregaste) y, si
 no, borra el registro del service worker y sus cachés y recarga.
 
+**Las capturas no van a `main` ni a `ios`.** Súbelas a la rama `evidencias`
+(`docs/diseno/<tema>-<fecha>/`, datos sintéticos: el repo es público) y enlázalas
+en la PR con la URL fijada al commit. Así clonar el repo no baja cientos de PNG
+que nadie lee. `tests/sin-capturas-en-docs.test.js` frena imágenes nuevas en `docs/`.
+
 **La accesibilidad también se prueba sola.** `tests/accesibilidad-axe.test.js`
 abre la app en un Chrome real (390 px, claro y oscuro, datos sintéticos) y corre
 axe-core en acceso, onboarding, Inicio, ficha, Agenda, Estadísticas, Perfil y
