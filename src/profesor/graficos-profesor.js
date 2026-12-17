@@ -52,7 +52,7 @@ function anilloCampanaClase(a,ahora){
   const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
   return `<figure class="viz campana-tiempo"><figcaption>Plazo de campaña</figcaption>
     <p><b>${dias}</b><span>${dias===1?'día restante':'días restantes'}</span></p>
-    <div class="campana-tiempo-riel" role="img" aria-label="${esc(pctViz(avance,1)+' del plazo transcurrido; quedan '+dias+' días')}"><i style="transform:scaleX(${avance.toFixed(4)})"></i></div>
+    <div class="campana-tiempo-riel" role="img" aria-label="${esc(pctViz(avance,1)+' del plazo transcurrido; '+(dias===1?'queda 1 día':'quedan '+dias+' días'))}"><i style="transform:scaleX(${avance.toFixed(4)})"></i></div>
     <div class="campana-tiempo-fechas"><span>Inicio · ${esc(fecha(a.publicado_at))}</span><span>Fin · ${esc(fecha(a.vence_at))}</span></div>
   </figure>`;
 }
