@@ -340,6 +340,19 @@ console.log('\nSaneo de horarios guardados');
   chk('borrado en otro dispositivo: se va también acá',vm.runInContext("fusionarSync(...__a).horariosGuardados.length",sync)===0);
 }
 
+console.log('\nMensajes de horarios: singular y plural');
+{
+  run("_proximo.desde=null;_proximo.hasta=null;_proximo.campus=new Set();_proximo.formato=new Set()");
+  ctx.__m=(sinSecciones,sinOpciones)=>({periodo:'2027-1',siglas:['TST7001','TST7002'],filas:[{}],resultado:{sinSecciones,sinOpciones:sinOpciones.map(sigla=>({sigla})),combinaciones:[]}});
+  const msg=(a,b)=>run(`proximoMensajeHorarios(__m(${JSON.stringify(a)},${JSON.stringify(b)}))`);
+  const uno=msg(['TST7001'],['TST7002']);
+  chk('un ramo sin secciones: «Quítalo»',/TST7001 no tiene secciones en 2027-1\. Quítalo para/.test(uno));
+  chk('un ramo sin opciones: «se queda»',/TST7002 se queda sin secciones/.test(uno));
+  const dos=msg(['TST7001','TST7002'],['TST7003','TST7004']);
+  chk('dos ramos sin secciones: «Quítalos»',/TST7001 y TST7002 no tienen secciones en 2027-1\. Quítalos para/.test(dos));
+  chk('dos ramos sin opciones: «se quedan»',/TST7003 y TST7004 se quedan sin secciones/.test(dos));
+}
+
 console.log('\nSolo escribe sus horarios guardados');
 {
   const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
