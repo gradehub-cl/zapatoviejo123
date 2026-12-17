@@ -268,6 +268,22 @@ reloj queda fijo en el viernes 4-dic-2026, 11:20), `video.html` es el montaje
 para revisar. Antes de entregar una versión nueva, mirar cuadros cada 0,25 s
 del MP4 final: una transición que parte antes de tiempo deja un destello blanco.
 
+**Versión animada (v2)**, en `marca/app-preview/v2/`, mismo formato y guion,
+con la pantalla que se acerca a la nota, la parte clave que se despega y
+textos palabra a palabra:
+
+- `gradehub-tienda.mp4` (22 s): **la que va a App Store Connect.** Solo
+  grabación de la app; el movimiento es de cámara y no agrega nada que la app
+  no muestre.
+- `gradehub-promo.mp4` (24 s): para redes y la web, **no para la tienda.**
+  Agrega un teléfono en 3D y una intro y un cierre con las capas del ícono
+  animadas en Higgsfield (`v2/capas.mp4`, un clip de 5 s, 5 créditos). Apple
+  pide que el App Preview use solo grabación de la app (guía 2.3.4), y esto no
+  lo es.
+
+Se arma con `video2.html` y `node renderizar.mjs --v2 tienda` (o `promo`),
+sobre las mismas tomas de `capturar.mjs`.
+
 ## Pendiente de revisar
 
 - [ ] Que cada función nombrada siga visible en la versión iOS 1.0 (widgets,

@@ -138,10 +138,12 @@ El 11 no se envía.
 - [ ] **[Lucas]** Subir las 5 capturas de 6,9" (1320×2868, datos sintéticos).
       Están en los archivos del proyecto de Claude, `app-store/capturas-6.9/`.
 - [ ] **[Martín]** Revisar el video de presentación (#1970) y, si quiere música,
-      ponerla sobre `marca/app-preview/gradehub-app-preview.mp4` (hoy la pista
-      va en silencio). Decidir si queda el aviso «Requiere crear una cuenta.» del cierre.
+      ponerla sobre `marca/app-preview/v2/gradehub-tienda.mp4` (hoy la pista va
+      en silencio; la v1 sencilla sigue en `gradehub-app-preview.mp4`). Decidir si
+      queda el aviso «Requiere crear una cuenta.» del cierre. `v2/gradehub-promo.mp4`
+      es para redes: no subirlo a la tienda.
 - [ ] **[Lucas]** Subir el video en App Previews de iPhone 6,9" (886×1920,
-      26 s, H.264, 30 fps; detalle y cómo regenerarlo en `ficha.md`, «Video de
+      22 s, H.264, 30 fps; el elegido por Martín; detalle y cómo regenerarlo en `ficha.md`, «Video de
       presentación»). Elegir la portada: por defecto Apple usa el cuadro de los 5 s
       (`portada.jpg`). Es opcional: la versión se puede enviar sin video.
 - [ ] **[Lucas/Martín]** Probar el build 14 en un iPhone con TestFlight antes
