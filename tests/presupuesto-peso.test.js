@@ -66,7 +66,9 @@ const TOPES={
   // +1 KB (16-12-2026): estilos de los ajustes del horario en el armador.
   // +1 KB (16-12-2026): estilos del armador a mano (grilla para tocar).
   // +2 KB (16-12-2026): estilos de la bienvenida de la app.
-  'styles.css':170*KB,
+  // +1 KB (17-12-2026): tomas de ramos en Inicio (#2023) junto a las hojas
+  // más anchas de Ramos y profes (#2016), mergeadas a la vez.
+  'styles.css':171*KB,
 };
 // +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
 // archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
