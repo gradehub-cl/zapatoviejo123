@@ -24,7 +24,7 @@ function razonDestacadaAgenda(e,conAlerta=false){
     if(e.dias===1)return 'Es mañana: es lo que más te conviene atender ahora.';
     if(e.dias===2)return 'Faltan 2 días: es lo que más te conviene atender ahora.';
     const pesoAlerta=pesoEventoAgenda(e);
-    return pesoAlerta!==null&&pesoAlerta>=30?`Define ${r2(pesoAlerta)}% del ramo.`:'Por cercanía, peso y cómo vas.';
+    return pesoAlerta!==null&&pesoAlerta>=30?`Define ${pesoTexto(pesoAlerta)}% del ramo.`:'Por cercanía, peso y cómo vas.';
   }
   if(e.necesita!==null&&e.necesita>escalaNotas().max)return 'Con lo pendiente ya no alcanza para aprobar el ramo.';
   if(e.necesita!==null&&notaEnEscalaComun(e.necesita)>5.0)return `Necesitas ${nfNecesaria(e.necesita)} en lo pendiente para aprobar.`;
@@ -33,13 +33,13 @@ function razonDestacadaAgenda(e,conAlerta=false){
     ?`Vas ${fmtNotaRamo(e.ramo,e.avg)} en el ramo y es ${e.dias===0?'hoy':'mañana'}: repasa lo esencial.`
     :`Vas ${fmtNotaRamo(e.ramo,e.avg)} en el ramo: conviene prepararla con tiempo.`;
   const peso=pesoEventoAgenda(e);
-  if(peso!==null&&peso>=30)return `Define ${r2(peso)}% del ramo.`;
+  if(peso!==null&&peso>=30)return `Define ${pesoTexto(peso)}% del ramo.`;
   return focoAgendaCopy(e);
 }
 
 function pesoEventoAgendaTexto(e){
   const peso=pesoEventoAgenda(e);
-  return peso===null?`Parte del ${r2(Number(e.cat.peso)||0)}% de ${esc(e.cat.nombre)}`:`${r2(peso)}% del ramo`;
+  return peso===null?`Parte del ${pesoTexto(Number(e.cat.peso)||0)}% de ${esc(e.cat.nombre)}`:`${pesoTexto(peso)}% del ramo`;
 }
 
 // La cifra es el promedio de TODO lo pendiente, no una meta de esta prueba.
