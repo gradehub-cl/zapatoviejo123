@@ -181,7 +181,7 @@ function graficoAntesAhoraSVG(m,{seccion=false,inicios=null,ficha=false}={}){
     const x=f=>t1>t0?(t(f)-t0)/(t1-t0)*100:50;
     const titulo=lista[0].ramo,compartio=inicios?.get(clave)?.fuente==='compartio';
     const verbo=compartio?'Compartió notas':'Empezó contigo';
-    const resumen=`Diferencia con ${referencia} en ${lista.length} evaluaciones de ${titulo}${fechaInicio?`; ${compartio?'compartió notas':'empezó'} el ${fechaCorta(fechaInicio)}`:''}. Línea central: 0, el promedio ${seccion?'de su sección':'del ramo'}.`;
+    const resumen=`Diferencia con ${referencia} en ${lista.length} ${lista.length===1?'evaluación':'evaluaciones'} de ${titulo}${fechaInicio?`; ${compartio?'compartió notas':'empezó'} el ${fechaCorta(fechaInicio)}`:''}. Línea central: 0, el promedio ${seccion?'de su sección':'del ramo'}.`;
     const serie=lista.map(e=>({valor:e.nota-e.curso,x:x(e.fecha),antes:e.lado==='antes',
       etiqueta:`${e.evaluacion} · ${fechaCorta(e.fecha)}`,
       valorTexto:(e.nota>e.curso?'+':'')+nf(e.nota-e.curso,2)+' puntos',

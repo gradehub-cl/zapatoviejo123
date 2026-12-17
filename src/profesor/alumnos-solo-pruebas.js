@@ -27,4 +27,3 @@ function comparacionPruebasPanel(al,r,comp){
  // No inventar n para una media de grupos posiblemente distintos.
  return {...comp,ramo:null,referenciaPruebas:ramo?.promedio??null,categorias,evaluaciones,soloPruebas:true};
 }
-function avisoPruebasPanel(r){const x=promedioPruebasPanel(r);return `Promedio de referencia: pruebas, exámenes y controles con tipo declarado. Sin compuertas, bonus, vínculos ni descartes. ${x.sinClasificar} categorías sin clasificar quedan fuera. No cambia la nota oficial.`;}

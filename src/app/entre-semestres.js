@@ -43,6 +43,8 @@ function pintarEntreSemestres(){
   const ver=entreSemestresDisponible();
   const marcar=n=>{if(n&&n.classList&&typeof n.classList.toggle==='function')n.classList.toggle('entre-semestres',ver);};
   marcar(hint);marcar(typeof hint?.closest==='function'?hint.closest('.gpa-card'):null);marcar(document.getElementById('screen-home'));
+  // La próxima toma y el Plan A, a la derecha en computador (tomas-ramos.js).
+  if(typeof pintarTomasInicio==='function')pintarTomasInicio(ver);
   if(!ver){const a=typeof hint?.querySelector==='function'?hint.querySelector('.gpa-start-fila>.gpa-start-btn:first-child'):null;if(a&&a.style)a.style.display='';caja.hidden=true;caja.innerHTML='';return false;}
   // «Agregar ramo», subir foto y cargar plan los reemplaza la acción del paso.
   // Llevan display en línea (los pinta inicio.js): se esconden igual acá.
@@ -83,7 +85,8 @@ function escalaSemestresInicio(valores,e=escalaNotas()){
 }
 function pintarSemestresInicio(){
   const caja=document.getElementById('home-semestres');if(!caja)return;
-  const app=!esCuentaProfesor();
+  // Solo entre semestres, sin ramos en curso (Lucas, 2026-12-17).
+  const app=!esCuentaProfesor()&&!(S.ramos||[]).length;
   const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
   const serie=app&&typeof serieEvolucionSemestres==='function'?serieEvolucionSemestres(validos,gpa(S.ramos),'5'):[];
   if(serie.length<=1){caja.hidden=true;caja.innerHTML='';return;}

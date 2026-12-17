@@ -40,8 +40,8 @@ function textoEstadoReporte(estado){
   if(estado.sinNombre)return'Ponle nombre a cada evaluación que tenga porcentaje.';
   if(estado.lista)return'Lista para enviar.';
   return estado.diferencia>0
-    ?`Falta ${r2(estado.diferencia)}% para llegar a 100.`
-    :`Te pasas por ${r2(Math.abs(estado.diferencia))}%.`;
+    ?`Falta ${pesoTexto(estado.diferencia)}% para llegar a 100.`
+    :`Te pasas por ${pesoTexto(Math.abs(estado.diferencia))}%.`;
 }
 function pintarEstadoReporte(){
   const estado=estadoReporte(reporteDraft);

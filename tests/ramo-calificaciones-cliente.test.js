@@ -26,6 +26,9 @@ assert.equal(run('elegibleAvisoCalificarRamo(r,__ctx,{puede_calificar:true,mia:{
 run("S.tipoCuenta='profesor'");assert.equal(run('contextoCalificarRamo(r)'),null);run("S.tipoCuenta='estudiante'");
 assert.equal(run('contextoCalificarRamo({...r,seccion:null})'),null);
 assert.equal(run('contenidoResumenRamoHTML({disponible:true,total:1,facilidad:4.9,docentes:[{nombre:"No debe aparecer"}]})').includes('No debe aparecer'),false);
+{const uno=run('contenidoResumenRamoHTML({disponible:true,total:1,docentes:[]})'),dos=run('contenidoResumenRamoHTML({disponible:true,total:2,docentes:[]})');
+assert(uno.includes('1 estudiante respondió')&&!uno.includes('1 estudiantes'),'con una opinión, en singular');
+assert(dos.includes('2 estudiantes respondieron'),'con dos o más, en plural');}
 // Ramo sintético con dos profesores que evalúan distinto (como Fariña y Carmona).
 const bloque=(facilidad,si,no,rec,horas)=>({total:10,carga:[1,2,3,4].map(opcion=>({opcion,n:opcion===horas?7:opcion===horas%4+1?3:0})),facilidad,asistencia:{si,no},recomiendan_de_10:rec,etiquetas:[]});
 ctx.__d={disponible:true,...bloque(3.4,6,14,6,2),total:20,carga:[{opcion:1,n:4},{opcion:2,n:12},{opcion:3,n:4},{opcion:4,n:0}],etiquetas:[{id:'mucha_lectura',n:3},{id:'interesante',n:0},{id:'texto_inventado',n:9}],
@@ -34,7 +37,7 @@ const coord=run('contenidoResumenRamoHTML(__d,{coordinado:true})'),noCoord=run('
 assert(coord.includes('3,4')&&coord.includes('Mucha lectura')&&!coord.includes('2,1')&&!coord.includes('4,7'),'coordinado: el ramo entero, sin desglose de facilidad por profesor');
 assert(coord.includes('class="anillo'),'coordinado: facilidad, recomendación y asistencia en anillos');
 assert(coord.includes('3 a 6 h <small>12 de 20</small>'),'coordinado: el tramo de horas más común con su peso');
-assert(coord.includes('Cómo enseña cada profesor')&&coord.includes('4,3')&&!coord.includes('Profesor Accesible'),'coordinado: del profesor solo cómo enseña, y solo con base');
+assert(coord.includes('Calificación de cada profe')&&coord.includes('4,3')&&!coord.includes('Profesor Accesible'),'coordinado: del profesor solo su calificación, y solo con base');
 assert(!coord.includes('Muy interesante')&&!coord.includes('texto_inventado'));
 assert(!noCoord.includes('3,4'),'no coordinado: nunca el promedio que mezcla profesores');
 assert(noCoord.includes('2,1')&&noCoord.includes('4,7')&&noCoord.includes('Profesora Exigente')&&noCoord.includes('Profesor Accesible'));

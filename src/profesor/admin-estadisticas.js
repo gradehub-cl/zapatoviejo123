@@ -249,6 +249,8 @@ function panelProfesoresAdminHTML(profesores,ahora){
       <p id="admin-profesores-vacio" role="status" hidden></p>
     </div>`;
 }
+// Contador de la lista (role="status", lo lee VoiceOver): «1 anuncio», «2 anuncios».
+const cantidadAnunciosAdmin=n=>`${n} ${n===1?'anuncio':'anuncios'}`;
 function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=null,historial=null,inicios=null){
   const filas=filasAdminHig(profesores,ahora);
   const tab=(nombre,texto)=>`<button type="button" role="tab" id="admin-tab-${nombre}" data-admin-area="${nombre}" aria-controls="admin-area-${nombre}" aria-selected="${nombre===area}" tabindex="${nombre===area?'0':'-1'}">${texto}</button>`;
@@ -268,7 +270,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
         <div class="admin-hig-herramientas" data-admin-solo-campanas><label class="admin-hig-busqueda" for="admin-hig-buscar"><span class="adm-oculto">Buscar</span><input id="admin-hig-buscar" type="search" placeholder="Profesor, anuncio o ramo" autocomplete="off"></label><label for="admin-hig-estado"><span class="adm-oculto">Estado</span><select id="admin-hig-estado">${[['','Todos'],['publicado','Publicadas'],['programado','Programadas'],['en_revision','En revisión'],['pausado','Pausadas'],['expirado','Terminadas'],['borrador','Borradores'],['agotado','Tope alcanzado'],['suspendido','Profesor no habilitado'],['eliminado','Borrados con cobros anteriores']].map(([v,t])=>`<option value="${v}"${v===vistaAdmin.estado?' selected':''}>${t}</option>`).join('')}</select></label></div>
       </div>
       <div data-admin-por-cobrar hidden>${porCobrarAdminHTML(profesores,ahora,inicios)}</div>
-      <div data-admin-solo-campanas><div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${filas.length} anuncios</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
+      <div data-admin-solo-campanas><div class="adm-lista-cabeza"><span id="admin-hig-cantidad" role="status" aria-live="polite">${cantidadAnunciosAdmin(filas.length)}</span><span aria-hidden="true" title="Campaña actual, acumulado">Vistas</span><span aria-hidden="true">Aperturas</span><span aria-hidden="true">Contactos</span><span aria-hidden="true">Días</span><span aria-hidden="true" title="Vieron el anuncio, de las personas activas que tienen el ramo">Alcance del ramo</span></div>
       <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora,inicios)).join('')}</div>
       <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p></div>
     </div>
@@ -481,7 +483,7 @@ async function pintarPanelAdmin(raiz){
     soloCampanas.forEach(el=>{el.hidden=seccion==='cobros';});
     const filas=filtrarAdminHig(filasAdminHig(profesores,ahora),vistaAdmin),ids=new Set(filas.map(f=>f.a.id));
     raiz.querySelectorAll('[data-admin-fila]').forEach(f=>{f.hidden=!ids.has(f.dataset.adminFila);});
-    raiz.querySelector('#admin-hig-cantidad').textContent=`${filas.length} ${filas.length===1?'anuncio':'anuncios'}`;
+    raiz.querySelector('#admin-hig-cantidad').textContent=cantidadAnunciosAdmin(filas.length);
     raiz.querySelector('#admin-hig-vacio').hidden=filas.length>0;
   };
   buscar.addEventListener('input',filtrar);filtro.addEventListener('change',filtrar);

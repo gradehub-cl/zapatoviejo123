@@ -145,7 +145,12 @@ assert.equal(JSON.stringify(ctx.__costo),costoAntes,'el desglose no cambia el co
 ctx.__anuncio={publicado_at:'2026-10-01T12:00:00Z',vence_at:'2026-10-05T12:00:00Z',ramos_siglas:['MAT1620','MAT1610']};
 const tiempo=run("anilloCampanaClase(__anuncio,Date.parse('2026-10-02T12:00:00Z'))");
 assert.match(tiempo,/>3<\/b><span>días restantes/);assert.match(tiempo,/scaleX\(0.2500\)/);
-assert.match(tiempo,/del plazo transcurrido/);assert.match(tiempo,/Inicio ·/);assert.match(tiempo,/Fin ·/);
+assert.match(tiempo,/del plazo transcurrido/);
+const unDia=run("anilloCampanaClase(__anuncio,Date.parse('2026-10-04T12:00:00Z'))");
+assert.match(unDia,/>1<\/b><span>día restante/);
+assert.match(unDia,/aria-label="[^"]*; queda 1 día"/,'VoiceOver lee «queda 1 día»');
+assert.doesNotMatch(unDia,/1 días/);
+assert.match(tiempo,/aria-label="[^"]*; quedan 3 días"/);assert.match(tiempo,/Inicio ·/);assert.match(tiempo,/Fin ·/);
 assert.equal(run('anilloCampanaClase({},__ahora)'),'');
 ctx.__agregados={dias:{'2026-10-01':{impresion:20},'2026-10-03':{impresion:40,contacto:15}},ramos:{MAT1620:{impresion:60}}};
 const agregadosAntes=JSON.stringify(ctx.__agregados);

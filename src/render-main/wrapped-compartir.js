@@ -117,11 +117,16 @@ async function imagenWrapped(s,conPromedio=false){
   linea(X,1512,D,1512,3);
   // Pie: el promedio solo si la persona lo eligió, y las notas anotadas.
   const promedio=s.tipo==='final'&&conPromedio&&s.big,notas=h&&h.notas;
-  const pie=promedio&&notas?`Promedio ${s.big} · ${notas} notas`:promedio?`Promedio del semestre ${s.big}`:notas?`${notas} notas anotadas`:'';
+  const pie=promedio&&notas?`Promedio ${s.big} · ${textoNotasWrapped(notas,true)}`:promedio?`Promedio del semestre ${s.big}`:notas?textoNotasWrapped(notas):'';
   if(pie)texto(pie,X,1574,700,36);
   texto('gradehub.cl',D,1574,700,40,GRAFITO,'right');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   return blob?new File([blob],'mi-semestre-gradehub.png',{type:'image/png'}):null;
+}
+// «1 nota anotada» / «12 notas anotadas»; corto, para el pie con promedio:
+// «1 nota» / «12 notas». Igual que la lámina (wrapped-datos.js).
+function textoNotasWrapped(n,corto){
+  return n+(n===1?' nota':' notas')+(corto?'':n===1?' anotada':' anotadas');
 }
 function ofrecerHistoriaWrapped(s,caja){
   if(!s.compartible)return;
@@ -176,7 +181,7 @@ function actualizarCompartirWrapped(){
   const vista=caja.querySelector('.wrapped-tarjeta');
   if(vista&&listo&&s?.compartible&&_wrapped.vista){
     const h=s.hoja,partes=h?[h.personalidad&&'¿Qué tipo de estudiante fuiste? '+h.personalidad.nombre,h.estrella&&'Ramo estrella: '+h.estrella,
-      h.mejor&&'Mejor nota: '+h.mejor,h.notas&&h.notas+' notas anotadas'].filter(Boolean):s.compartible;
+      h.mejor&&'Mejor nota: '+h.mejor,h.notas&&textoNotasWrapped(h.notas)].filter(Boolean):s.compartible;
     vista.innerHTML=`<img src="${_wrapped.vista}" alt="Tu hoja del semestre: ${esc(textoPlano(partes.join('. '))+(_wrapped.conPromedio&&s.big?'. Promedio '+s.big:''))}" width="1080" height="1920">`;
   }
 }

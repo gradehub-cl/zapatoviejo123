@@ -332,7 +332,7 @@ const CARRERAS_DECLARABLES={
     {n:'Tecnología en Construcciones'},
     {n:'Tecnología en Mantenimiento Industrial'},
     {n:'Tecnología en Telecomunicaciones'},
-    {n:'Terapia Ocupacional'},
+    {n:'Terapia Ocupacional',malla:'USACH-TERAPIA-OCUPACIONAL',semestres:10},
   ],
   // USM: la oferta de pregrado diurna y vespertina que lista
   // usm.cl/admision/carreras (y /carreras-vespertinas), revisada el 2026-12-14,

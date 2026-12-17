@@ -85,8 +85,11 @@ function resumenProfesorEditorialHTML(medidas,periodo,ahora,{anuncios=medidas.ma
     const cifra=(titulo,valor)=>`<span class="cr-cifra"><small>${titulo}</small><b>${esc(valor)}</b></span>`;
     return `<li class="cr-fila">
       <div class="cr-identidad"><b>${esc(a.titulo||'Sin título')}</b><small>${esc((ESTADOS_ANUNCIO[vig]||[vig])[0])}</small></div>
-      <div class="cr-numeros">${cifra('Vistas',numeroPrivado(alcance?.vistas))}${cifra('Aperturas',numeroPrivado(alcance?.aperturas))}${cifra('Contactos',numeroPrivado(alcance?.contactos))}
-        ${compras?cifra('Costo de campaña',d?.costo?.sinCosto?'Sin costo':clp(d?.costo?.total))+cifra('Tope',clp(d?.costo?.tope)):''}</div>
+      ${!d&&['borrador','en_revision','programado'].includes(vig)
+        // Nunca se mostró: en vez de cinco guiones, lo que le pasa (#1971).
+        ?`<p class="cr-sin-cifras">${esc(ESTADOS_ANUNCIO[vig][1])}</p>`
+        :`<div class="cr-numeros">${cifra('Vistas',numeroPrivado(alcance?.vistas))}${cifra('Aperturas',numeroPrivado(alcance?.aperturas))}${cifra('Contactos',numeroPrivado(alcance?.contactos))}
+        ${compras?cifra('Costo de campaña',d?.costo?.sinCosto?'Sin costo':clp(d?.costo?.total))+cifra('Tope',clp(d?.costo?.tope)):''}</div>`}
       <button type="button" class="agent-refresh cr-ver" data-cr-ver="${esc(a.id)}" aria-label="Ver anuncio ${esc(a.titulo||'Sin título')}">Ver anuncio</button></li>`;
   };
   const alcance=filas?alcanceAdminHTML(filas,periodo,metrica,ahora,{comparar,enCurso:true}):

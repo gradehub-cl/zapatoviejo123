@@ -17,7 +17,7 @@ function valoracionDirectorioHTML(estado){
   const total=Math.max(0,Number(estado&&estado.total)||0),promedio=estado&&estado.promedio!=null?Number(estado.promedio):NaN;
   if(total<3||!Number.isFinite(promedio)||promedio<1||promedio>5)
     return '<span class="directorio-valoracion directorio-sin-valoraciones">Sin valoraciones</span>';
-  const nota=promedio.toFixed(1);
+  const nota=promedioResenaTexto(promedio);
   return `<span class="directorio-valoracion" aria-label="${nota} de 5 estrellas"><span aria-hidden="true">★</span> <strong aria-hidden="true">${nota}</strong></span>`;
 }
 function tarjetaDirectorioHTML(p,{previa=false,logoURL=''}={}){

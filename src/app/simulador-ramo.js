@@ -311,17 +311,17 @@ function renderSimulador(){
     return `
       <div class="sim-cat">
         <div class="sim-cat-head">
-          <div><div class="sim-cat-name">${esc(c.nombre)}</div><div class="sim-cat-meta">${r2(c.peso)}% del ramo</div></div>
+          <div><div class="sim-cat-name">${esc(c.nombre)}</div><div class="sim-cat-meta">${pesoTexto(c.peso)}% del ramo</div></div>
           <div class="sim-cat-avg" id="sim-cat-avg-${esc(c.id)}" style="color:${getColor(catAvg)}">${fmtPromedio(catAvg)}</div>
         </div>
         ${realChips?`<div class="sim-chips">${realChips}</div>`:''}
         ${falta?`<div class="sim-falta activa">
           <div class="sim-falta-hd"><b>Ausencia simulada</b><button type="button" class="sim-falta-x" data-accion="simToggleFalta" data-args="${argsAccion(String(c.id))}" aria-label="Ya no faltar a ${esc(c.nombre)}">✕</button></div>
-          <label class="sim-falta-label" for="sim-falta-${c.id}">¿Qué pasa con su ${r2(c.peso)}%?</label>
+          <label class="sim-falta-label" for="sim-falta-${c.id}">¿Qué pasa con su ${pesoTexto(c.peso)}%?</label>
           <select id="sim-falta-${c.id}" data-al-cambiar="simSetFalta" data-args="${argsAccion(String(c.id),'$valor')}">${
             otras.map(o=>{
               const t=esc(o.nombre);
-              return `<option value="traspaso|${esc(o.id)}"${falta.tipo==='traspaso'&&falta.hacia===o.id?' selected':''}>El ${r2(c.peso)}% se suma a ${t}</option>`+
+              return `<option value="traspaso|${esc(o.id)}"${falta.tipo==='traspaso'&&falta.hacia===o.id?' selected':''}>El ${pesoTexto(c.peso)}% se suma a ${t}</option>`+
                      `<option value="reemplazo|${esc(o.id)}"${falta.tipo==='reemplazo'&&falta.hacia===o.id?' selected':''}>Me ponen la nota de ${t}</option>`;
             }).join('')}${enAppNativa()&&otras.length>=2?`<option value="promedio"${falta.tipo==='promedio'?' selected':''}>Promedio simple de dos evaluaciones</option>`:''}</select>
           ${falta.tipo==='traspaso'?'<small class="sim-falta-hint">La acumulación tiene un máximo de 75%. El excedente cuenta con nota 1,0.</small>':''}

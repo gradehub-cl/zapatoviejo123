@@ -25,7 +25,7 @@ function listaAnunciosProfesorHTML(filas,pesos,ahora,filtro,compras){
   const segmentos=VISTAS_ANUNCIOS_PROFESOR.map(([vista,titulo])=>`<button type="button" data-profesor-seccion="${vista}" aria-pressed="${vista===filtro.vista}">${titulo}</button>`).join('');
   const estados=ESTADOS_FILTRO_PROFESOR.map(([valor,titulo])=>`<option value="${valor}"${valor===filtro.estado?' selected':''}>${titulo}</option>`).join('');
   const lista=filas.map(({a,vista,cambios})=>`<article data-profesor-fila="${esc(a.id)}"${anuncioProfesorEnVista({vista,cambios},filtro.vista)?'':' hidden'}>
-    ${vista==='activas'?`<aside class="clase-apoyo" data-profesor-banner="${esc(a.id)}"${filtro.vista==='activas'?'':' hidden'}>${contenidoRecomendacionClase(a,{vistaPrevia:true,enPanelProfesor:true})}</aside>`:''}
+    ${vista==='activas'?`<aside class="clase-apoyo" data-profesor-banner="${esc(a.id)}" aria-label="Vista previa del anuncio"${filtro.vista==='activas'?'':' hidden'}><p class="profesor-anuncio-previa">Así lo ven los estudiantes</p>${contenidoRecomendacionClase(a,{vistaPrevia:true,enPanelProfesor:true})}</aside>`:''}
     ${filaProfesorClaseHTML(a,pesos,ahora)}
   </article>`).join('');
   return `<div class="adm-lista profesor-anuncios">

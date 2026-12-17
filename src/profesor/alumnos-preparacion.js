@@ -10,16 +10,6 @@ async function cargarPreparacionPanel(al,rpc){
  }catch(e){if(clave!==clavePreparacionPanel(al))return;al.preparacion=anterior?{...anterior,errorCarga:true}:['PGRST202','42883'].includes(e?.code)?null:{ramos:[],errorCarga:true};}
 }
 function coincideMarcaPreparada(m,e){return !m.huerfana&&m.nota_id&&m.nota_id===e.id;}
-function preparacionRamoHTML(al,r){
- const pre=preparacionRamoPanel(al,r);
- if(al.preparacion?.errorCarga)return '<p class="pe-sub" role="status">No pudimos actualizar las marcas de preparación. Reabre Alumnos para reintentar; no cambiamos el método guardado.</p>';
- if(!pre)return '';
- const marcada=e=>(pre.marcas||[]).some(m=>!m.huerfana&&(e.nota_id?m.nota_id===e.nota_id:!m.nota_id&&m.cat_id===e.cat_id&&m.numero===e.numero));
- return `<section class="preparacion-panel" data-preparacion-ramo="${esc(r.id)}"><h3>Preparación de evaluaciones</h3><p>${pre.manual?'Preparadas / No preparadas según tus marcas.':'Por ahora se usa la fecha de inicio. La primera marca activa tu selección manual.'}</p>
- <div class="preparacion-lista">${(pre.evaluaciones||[]).map((e,i)=>`<label><input type="checkbox" data-preparacion-eval="${i}"${marcada(e)?' checked':''}${e.ambigua?' disabled':''}><span><b>${esc(e.nombre||e.categoria)}</b><small>${esc(e.categoria||'')}${e.nota_id?'':' · Futura, sin nota guardada'}${e.ambigua?' · No se puede identificar':''}</small></span></label>`).join('')}</div>
- ${(pre.marcas||[]).filter(m=>m.huerfana).map((m,i)=>`<p class="preparacion-huerfana">Marca sin evaluación: ${esc(m.nombre)} de ${esc(m.categoria)} <button type="button" data-preparacion-huerfana="${i}">Borrar marca</button></p>`).join('')}
- <button type="button" data-preparacion-guardar>Guardar selección</button>${pre.manual?'<button type="button" data-preparacion-auto>Volver a usar la fecha de inicio</button>':''}<p role="status" data-preparacion-estado></p></section>`;
-}
 // Una sola escritura para ambas presentaciones. La respuesta vigente manda;
 // un error o una navegación no cambia las marcas ni los cálculos guardados.
 async function guardarPreparacionPanel(al,r,marcas,rpc,vigente){
@@ -65,9 +55,9 @@ function enlazarPreparacionPanel(caja,al,r,rpc,alGuardar,vigente,{alEditar=()=>{
 }
 function comparacionPreparadasHTML(m){
  const dato=x=>x.diferencia===null?'No disponible':conSignoPanel(x.diferencia)+' puntos frente a GradeHub';
- return `<section class="preparacion-comparacion"><h3>Preparadas / No preparadas</h3><div><p>No preparadas <b>${esc(dato(m.antes))}</b><small>${m.antes.nComparadas} comparables</small></p><p>Preparadas <b>${esc(dato(m.ahora))}</b><small>${m.ahora.nComparadas} comparables</small></p></div><p>${m.cambio===null?`Se necesitan ${MIN_EVALS_COMPARACION} evaluaciones comparables en cada grupo.`:`Cambio entre grupos: ${esc(conSignoPanel(m.cambio))} puntos.`} No demuestra el efecto de las clases.</p>${percentilesPanelHTML(resumenPercentilesPanel(m),{manual:true})}</section>`;
+ return `<section class="preparacion-comparacion"><h3>Preparadas / No preparadas</h3><div><p>No preparadas <b>${esc(dato(m.antes))}</b><small>${m.antes.nComparadas} ${m.antes.nComparadas===1?'comparable':'comparables'}</small></p><p>Preparadas <b>${esc(dato(m.ahora))}</b><small>${m.ahora.nComparadas} ${m.ahora.nComparadas===1?'comparable':'comparables'}</small></p></div><p>${m.cambio===null?`Se necesitan ${MIN_EVALS_COMPARACION} evaluaciones comparables en cada grupo.`:`Cambio entre grupos: ${esc(conSignoPanel(m.cambio))} puntos.`} No demuestra el efecto de las clases.</p>${percentilesPanelHTML(resumenPercentilesPanel(m),{manual:true})}</section>`;
 }
-function grupoPreparadasHTML(g){return `<section class="preparacion-panel"><h2>Por evaluaciones marcadas</h2><p>${g.totalAlumnos} alumnos en ${g.totalRamos} ramos. Cambio mediano: ${g.cambioMediana===null?'No disponible':esc(conSignoPanel(g.cambioMediana))+' puntos'}. No es una comparación por fecha.</p>${percentilesPanelHTML(g.percentiles,{grupo:true,manual:true})}${g.alumnos.map(m=>`<div><button type="button" data-ver-alumno="${esc(m.id)}" data-alumno-ramo="${esc(m.ramoId)}"><b>${esc(m.nombre)} · ${esc(m.ramo)}</b>${m.sigla?` <small class="ah-fila-sigla">${esc(m.sigla)}</small>`:''}</button>${comparacionPreparadasHTML(m)}</div>`).join('')}</section>`;}
+function grupoPreparadasHTML(g){return `<section class="preparacion-panel"><h2>Por evaluaciones marcadas</h2><p>${g.totalAlumnos} ${g.totalAlumnos===1?'alumno':'alumnos'} en ${g.totalRamos} ${g.totalRamos===1?'ramo':'ramos'}. Cambio mediano: ${g.cambioMediana===null?'No disponible':esc(conSignoPanel(g.cambioMediana))+' puntos'}. No es una comparación por fecha.</p>${percentilesPanelHTML(g.percentiles,{grupo:true,manual:true})}${g.alumnos.map(m=>`<div><button type="button" data-ver-alumno="${esc(m.id)}" data-alumno-ramo="${esc(m.ramoId)}"><b>${esc(m.nombre)} · ${esc(m.ramo)}</b>${m.sigla?` <small class="ah-fila-sigla">${esc(m.sigla)}</small>`:''}</button>${comparacionPreparadasHTML(m)}</div>`).join('')}</section>`;}
 async function verPreparacionCompartida(id){
  const cuenta=currentUser?.id,caja=document.getElementById('modal-content');if(!cuenta||!caja)return;
  caja.innerHTML='<div class="modal-title">Evaluaciones preparadas</div><p role="status">Consultando…</p><button type="button" class="btn-cancel" data-preparacion-volver>Volver</button>';caja.querySelector('button').onclick=closeModal;openModal();

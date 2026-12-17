@@ -24,7 +24,9 @@ chk('la diferencia se topa (+3 cuenta como +0,5)',sc({facilidad:3,recomiendan:5,
 chk('sin diferencia usa el promedio final',sc({aprueban:100,promedio:7}).valor===10&&sc({aprueban:0,promedio:4}).valor===1);
 chk('solo opiniones alcanza',sc({facilidad:5,recomiendan:10}).valor===10&&sc({facilidad:5,recomiendan:10}).completo===false);
 chk('solo notas alcanza',!!sc({aprueban:80,diferencia:0}));
-chk('una cifra suelta no alcanza',sc({facilidad:4})===null&&sc({recomiendan:9})===null&&sc({promedio:6})===null);
+// Desde 17-12 (Lucas): con opiniones basta facilidad o recomiendan; una nota suelta no.
+chk('una opinión con una sola cifra alcanza',sc({facilidad:4})?.completo===false&&sc({recomiendan:9})?.completo===false);
+chk('una nota suelta no alcanza',sc({promedio:6})===null&&sc({aprueban:80})===null);
 chk('sin datos no hay score',sc({})===null);
 chk('valores fuera de rango se ignoran',sc({facilidad:9,recomiendan:-1})===null&&sc({aprueban:120,diferencia:0})===null);
 chk('null no cuenta como 0',sc({facilidad:null,recomiendan:null,aprueban:80,promedio:5.5})?.completo===false);
@@ -48,15 +50,27 @@ vm.runInContext('esCuentaProfesor=()=>false;ajustarPestanaRamosProfes();',ctx);
 chk('la pestaña cambia de nombre accesible',el('nav-stats').getAttribute('aria-label')==='Ramos y profes');
 vm.runInContext('esCuentaProfesor=()=>true;ajustarPestanaRamosProfes();esCuentaProfesor=()=>false;',ctx);
 chk('y vuelve a Estadísticas para un profesor',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
+// Regla de Lucas (17-12): quien sigue en semestre (con ramos) ve Estadísticas.
+chk('con ramos en curso NO es Ramos y profes',vm.runInContext('ramosProfesActivo({ramos:[{id:"r1"}]})',ctx)===false);
+chk('sin ramos (entre semestres) sí',vm.runInContext('ramosProfesActivo({ramos:[]})',ctx)===true);
+vm.runInContext('ajustarPestanaRamosProfes();var _r=S.ramos;S.ramos=[{id:"r1"}];ajustarPestanaRamosProfes();',ctx);
+chk('al tener ramos la pestaña vuelve a Estadísticas',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
+vm.runInContext('S.ramos=_r;',ctx);
+chk('renderStats no salta a Ramos y profes con ramos',/ramosProfesActivo\(\)\)\{refrescarHistorialHoja\(\);renderRamosProfes\(\);return;\}/.test(require('fs').readFileSync(__dirname+'/../src/render-main/estadisticas.js','utf8')));
 
-// Tabla de profes: junta notas y opiniones por nombre y ordena por score.
-const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:4,promedio:6,aprueban:100}]};
+// Tabla de profes: junta notas y opiniones por nombre; sin score de profe (Lucas 17-12),
+// ordena por estrellas y luego por promedio final.
+const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:2,promedio:6,aprueban:100}]};
 const opin={docentes:[{nombre:'Profe A',opiniones:{total:6,facilidad:4.1,recomiendan_de_10:8}},{nombre:'Profe B',opiniones:{total:5,facilidad:2,recomiendan_de_10:4}}]};
 ctx.__n=notas;ctx.__o=opin;
 const tabla=vm.runInContext('rpProfesHTML(__n,__o)',ctx);
 chk('la tabla muestra a los profes con datos',/Profe A/.test(tabla)&&/Profe B/.test(tabla));
-chk('un grupo bajo el piso de 10 no aparece',!/Profe C/.test(tabla));
-chk('el de mejor score va primero',tabla.indexOf('Profe A')<tabla.indexOf('Profe B'));
+chk('un grupo bajo el piso de 3 no aparece',!/Profe C/.test(tabla));
+chk('sin estrellas, el de mejor promedio final va primero',tabla.indexOf('Profe A')<tabla.indexOf('Profe B'));
+chk('la tabla no tiene score de profe',!/Score/.test(tabla)&&/Estrellas/.test(tabla));
+ctx.__o2={docentes:[...opin.docentes.map(p=>p.nombre==='Profe B'?{...p,estrellas:{total:4,promedio:4.8}}:p)]};
+const tabla2=vm.runInContext('rpProfesHTML(__n,__o2)',ctx);
+chk('el de más estrellas va primero',tabla2.indexOf('Profe B')<tabla2.indexOf('Profe A')&&/4,8/.test(tabla2));
 
 // Historial: la hoja usa el mismo HTML de Estadísticas, sin el gráfico (ya está en Inicio).
 vm.runInContext(`S.historial=[{id:'h1',label:'2026-1',archivedAt:1,ramos:[{id:'r',nombre:'Ramo Sintético',creditos:10,categorias:[{id:'c',nombre:'Examen',peso:100,directNota:true,notas:[{id:'n',nombre:'Examen',valor:5.5,peso:1}]}]}]},
@@ -75,6 +89,15 @@ chk('las escritas se escapan',/&lt;b&gt;/.test(chips)&&!/<b>x/.test(chips));
 const tarjeta=vm.runInContext('comentariosRepetidosHTML(__op,{max:2,conMas:false})',ctx);
 chk('la tarjeta muestra dos, sin lista ni botón',(tarjeta.match(/<span>/g)||[]).length===2&&!/<li|<button/.test(tarjeta));
 chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)',ctx)==='');
+
+// Singular (16-12): con el piso en 1, «1 opinión» y no «1 opiniones»; #rp-estado lo lee VoiceOver.
+const enc=total=>vm.runInContext(`encabezadoRamoProfesHTML(null,${JSON.stringify({disponible:true,total,facilidad:4,recomiendan_de_10:8})},null)`,ctx);
+chk('una opinión va en singular',/Con 1 opinión\./.test(enc(1))&&!/1 opiniones/.test(enc(1)));
+chk('dos opiniones siguen en plural',/Con 2 opiniones\./.test(enc(2)));
+const estadoRp=n=>{vm.runInContext(`currentUser={id:'x'};rpConsulta='calculo';rpAsegurar=()=>{};rpBuscarProfes=()=>{};tarjetaRamoProfesHTML=()=>'';
+  opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));pintarListaRamosProfes();currentUser=null;rpConsulta='';`,ctx);return el('rp-estado').textContent;};
+chk('un resultado se lee «1 ramo»',estadoRp(1)==='1 ramo');
+chk('varios siguen en plural',estadoRp(3)==='3 ramos');
 
 // Coordinado solo cuando se sabe (Lucas 16-12): por malla o fuera de malla no sale nada.
 (async()=>{
@@ -101,9 +124,13 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
   chk('estrellas ponderadas por estudiantes',Math.abs(t.estrellas.v-4)<1e-9&&t.estrellas.n===9);
   chk('facilidad ponderada por opiniones',t.facilidad.v===3.5&&t.opiniones===8);
   chk('las notas salen solo de donde hay',t.aprueban.v===90&&t.notas===30);
-  chk('con datos hay score del profe',!!t.score);
+  chk('la ficha del profe no calcula score',!('score' in t));
+  ctx.__l=[{r:{nombre:'Ramo Sintético'},...ctx.__r[0]}];
+  const html=vm.runInContext("contenidoFichaProfeHTML('Profe A',__l)",ctx);
+  chk('la ficha no dice «Cómo enseña» ni muestra score',!/Cómo enseña|GradeHub Score/.test(html)&&/fp-hero-cifra/.test(html));
+  chk('la ficha no explica pisos',!/desde 1 persona|Nadie ve/.test(html));
   const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
-  chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.score===null&&vacio.etiquetas.length===0);
+  chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.etiquetas.length===0);
   chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');
   console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
 })();
