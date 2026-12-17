@@ -1,5 +1,5 @@
 // Ramos y profes en todas las universidades (Lucas, 16-12), con pisos de 1
-// opinión y 5 notas finales: el delta cambia la
+// opinión (también etiquetas, 17-12) y 3 notas finales (17-12): el delta cambia la
 // lista de siete universidades por opiniones_tenant_valido en checks y
 // funciones, sin perder lo de antes. PostgreSQL real en memoria, datos sintéticos.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{PGlite}=require('@electric-sql/pglite');
@@ -41,5 +41,13 @@ const externa=(tenant,docente)=>q(`insert into ramo_calificaciones_externas(fuen
  const b=await q("select * from profesor_buscar_ramos('usach','ana ejemplo')");
  assert.equal(b.length,1);assert.equal(b[0].docente,'Ana Ejemplo');
  assert.equal((await q("select * from profesor_buscar_ramos('usach','beto')")).length,0,'no cruza universidades');
+ // Con una sola opinión ya salen sus etiquetas (Lucas 17-12).
+ await db.exec('reset role');
+ await q(`insert into ramo_calificaciones_externas(fuente,lote,tenant,ramo_clave,docente,periodo,facilidad,recomienda_nivel,etiquetas)
+  values('facebook','prueba','uc','ics101','Carla Ejemplo',profesor_periodo_actual(),4,3,'{interesante}')`);
+ assert.equal((await q("select prosrc from pg_proc where proname='ramo_finales_piso'"))[0].prosrc.trim(),'select 3;','notas finales desde 3');
+ await soy(1);
+ const una=(await q("select ramo_resumen_publico('uc','ics101') j"))[0].j;
+ assert.equal(una.total,1);assert.deepEqual(una.etiquetas,[{id:'interesante',n:1}],'etiquetas desde una opinión');
  console.log('opiniones-todas-universidades-sql: OK');
 }catch(e){console.error(e);process.exit(1);}})();
