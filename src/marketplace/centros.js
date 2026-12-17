@@ -646,7 +646,7 @@ async function cargarEncuestasCentro(id){
 }
 function htmlResultadosEncuesta(opciones,votos,total){
   if(!Array.isArray(votos))return `<span class="num">${total} ${total===1?'voto':'votos'} · ${total<10?'los resultados se ven desde 10':'los resultados se ven al cerrar'}</span>`;
-  return `<span class="num">${total} votos</span>`+opciones.map((o,i)=>{
+  return `<span class="num">${total} ${total===1?'voto':'votos'}</span>`+opciones.map((o,i)=>{
     const pct=total?Math.round(100*(votos[i]||0)/total):0;
     return `<span class="encuesta-res"><span class="encuesta-res-t"><span>${esc(o)}</span><span class="num">${pct}%</span></span><span class="encuesta-res-barra" aria-hidden="true"><span style="width:${pct}%"></span></span></span>`;
   }).join('');

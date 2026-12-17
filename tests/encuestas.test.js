@@ -46,6 +46,10 @@ function contexto(){
   const csvTextos=a.ctx.csvResultadosEncuesta(e,{total:textos.length,textos:textos.map(texto=>({texto,total:1}))});
   for(const texto of textos)assert.ok(csvTextos.includes(`,"'${texto}","1"`));
   assert.doesNotMatch(csv,/user_id|correo|promedio|No enviar|Nombre privado/);
+  const unVoto=a.ctx.htmlResultadosEncuesta(['Sí','No'],[1,0],1),tresVotos=a.ctx.htmlResultadosEncuesta(['Sí','No'],[2,1],3);
+  assert.match(unVoto,/>1 voto</);assert.doesNotMatch(unVoto,/1 votos/);assert.match(unVoto,/100%/);
+  assert.match(tresVotos,/>3 votos</);assert.match(tresVotos,/67%/);assert.match(tresVotos,/33%/);
+  assert.match(a.ctx.htmlResultadosEncuesta(['Sí','No'],[0,0],0),/>0 votos</);
   assert.match(privacidad,/Respuestas a encuestas opcionales/);
   assert.match(privacidad,/No cruzamos las respuestas con tus notas, ramos ni promedio/);
   console.log('OK: onboarding/primera sesión, una vez por visita, offline/SQL opcional, cambio de cuenta, privacidad y CSV');
