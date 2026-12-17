@@ -90,9 +90,9 @@ Backend Supabase; hosting Cloudflare Pages. Fuentes/herramientas no se despliega
   versión para la app y otra para la web.
 - **main ↔ ios no comparten historia.** Un arreglo de motor, sync, datos o
   pantallas compartidas va a las dos ramas; la PR gemela nombra la original
-  («(de #1774)»). `bash bin/estado.sh` muestra lo pendiente y
-  `node bin/divergencia.js` lo detalla; lo que no va se anota en
-  `docs/divergencia-ignorar.txt`. El SQL se aplica siempre desde `main`.
+  («(de #1774)»). En un checkout de `main`, `bash bin/estado.sh` muestra lo
+  pendiente y `node bin/divergencia.js` lo detalla; lo que no va se anota en
+  `docs/divergencia-ignorar.txt` de `main`. El SQL se aplica siempre desde `main`.
 - Capturas de diseño o QA: a la rama `evidencias`, nunca a `main` ni `ios`;
   en la PR, enlázalas fijadas al commit.
 - Un PR, una cosa; refactor separado de feature. Más de ~3 archivos o archivos

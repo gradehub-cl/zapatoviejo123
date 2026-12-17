@@ -17,7 +17,7 @@ lo trae). Una tarea de la app sale de `ios` (rama `ms/…` o `li/…`) y vuelve 
 versión de prueba en https://ios.gradehub.pages.dev; la PR en borrador `ios` →
 `main` muestra lo que todavía no llega a gradehub.cl. Lo que entra a `main` y
 la app necesita se lleva con una PR gemela a `ios` que nombra la original
-(«(de #N)»); `node bin/divergencia.js` dice qué falta (ver «main ↔ ios» en
+(«(de #N)»); `node bin/divergencia.js` (en `main`) dice qué falta (ver «main ↔ ios» en
 [colaboracion.md](colaboracion.md)).
 
 **Qué tiene que hacer la persona según lo que toques**, y dilo en la PR:
