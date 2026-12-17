@@ -153,7 +153,9 @@ function obCatalogMeta(r){
   const detalles=[r.sigla?esc(r.sigla):'',lugar];
   if(typeof r.creditos==='number')detalles.push(`${r.creditos} créditos`);
   if(r.escuela)detalles.push(esc(r.escuela));
-  if(r.tienePreset)detalles.push(r.consenso?`ponderaciones según ${r.consenso} estudiantes`:'con programa');
+  // Sin «con programa» ni «ponderaciones según N estudiantes»: marcar solo a
+  // algunos hacía ver peor a los que no lo tienen y desmotivaba a elegirlos
+  // (Lucas, 2026-12-16). La ficha igual dice de dónde vienen al agregarlo.
   return detalles.filter(Boolean).join(' · ');
 }
 // Foto del horario como primera opción para cargar ramos (#1054). Solo en la
@@ -164,18 +166,28 @@ function obCatalogMeta(r){
 function obOfreceFotoHorario(){
   return obTipo!=='profesor'&&!!selectedTenant&&enAppNativa()&&!!fuenteHorarioFoto(selectedTenant,selectedCarrera);
 }
+// En la UC, con la app que trae Mi UC, la primera opción es entrar a la UC y
+// traer la carga académica (portal-uc.js): sin pantallazos ni clave en GradeHub.
+function obOfreceMiUC(){
+  return obOfreceFotoHorario()&&selectedTenant==='uc'&&typeof pluginPortalUC==='function'&&!!pluginPortalUC();
+}
 function obFotoHorarioHTML(){
   if(!obOfreceFotoHorario())return '';
   const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
-  return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" onclick="obSubirFotoHorario()">
-      <strong>Sube una foto de tu horario</strong>
-      <span>Un pantallazo de ${esc(fuente.donde)} basta: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. La imagen no sale de tu teléfono.</span>
+  if(obOfreceMiUC())return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario" data-args="[true]">
+      <strong>Trae tus ramos desde Mi UC</strong>
+      <span>Entras tú, en la página de la UC, y traemos tus ramos con su sección y horario. Los revisas antes de agregarlos. Tu clave la recibe la UC: GradeHub no la ve ni la guarda.</span>
+    </button>
+    <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
+  return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario">
+      <strong>Sube tu horario</strong>
+      <span>Un pantallazo de ${esc(fuente.donde)}, su PDF o tu calendario: leemos tus ramos y ${fuente.generico?'sus horarios':'su sección'}, y los revisas antes de agregarlos. Nada sale de tu teléfono.</span>
     </button>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
 }
-function obSubirFotoHorario(){
+function obSubirFotoHorario(miUC=false){
   if(!obOfreceFotoHorario())return;
-  completeOnboarding({conFoto:true});
+  completeOnboarding({conFoto:true,miUC:miUC&&obOfreceMiUC()});
 }
 function renderObCoursePicker(){
   const box=document.getElementById('ob-course-picker');if(!box)return;
@@ -190,7 +202,7 @@ function renderObCoursePicker(){
     const elegido=variantes.length?obVarianteDe(nombre,variantes):nombre;
     const sig=variantes.length
       ? `<span class="course-picker-variantes" role="group" aria-label="Código de ${esc(nombre)}">${variantes.map(v=>`
-          <button type="button" class="course-picker-sigla${v.nombre===elegido?' sel':''}" aria-pressed="${v.nombre===elegido?'true':'false'}" onclick="obElegirVariante('${obCodificarNombre(nombre)}','${obCodificarNombre(v.nombre)}')">${esc(v.sigla||v.nombre)}</button>`).join('')}</span>`
+          <button type="button" class="course-picker-sigla${v.nombre===elegido?' sel':''}" aria-pressed="${v.nombre===elegido?'true':'false'}" data-accion="obElegirVariante" data-args="${argsAccion(obCodificarNombre(nombre),obCodificarNombre(v.nombre))}">${esc(v.sigla||v.nombre)}</button>`).join('')}</span>`
       : (siglaDeRamo({nombre},selectedTenant)?`<span class="course-picker-sigla-fija">${esc(siglaDeRamo({nombre},selectedTenant))}</span>`:'');
     // Los dos códigos no traen lo mismo. De FIS1514 tenemos la pauta oficial y
     // la regla que junta su nota con la del laboratorio; de ICE1514 no tenemos
@@ -208,7 +220,7 @@ function renderObCoursePicker(){
     const seccion=selectorSeccionRamoHTML(elegido,selectedTenant,selectedCarrera,obSiglaElegida(elegido),'ob-seccion-'+i);
     return `
     <label style="display:flex;align-items:center;gap:11px;min-height:44px;padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
-      <input type="checkbox" ${obTieneRamo(elegido)?'checked':''} onchange="obToggleRamoCodificado('${obCodificarNombre(elegido)}',this.checked)" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
+      <input type="checkbox" ${obTieneRamo(elegido)?'checked':''} data-al-cambiar="obToggleRamoCodificado" data-args="${argsAccion(obCodificarNombre(elegido),'$marcado')}" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
       <span class="course-picker-selected-name">${esc(nombre)}</span>
       ${sig}
     </label>${aviso}${seccion}`;}).join(''):
@@ -227,8 +239,8 @@ function renderObCoursePicker(){
         <div class="course-picker-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="ob-course-search" type="text" placeholder="${obCourseSearchPlaceholder()}" maxlength="${NOMBRE_MAX}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/></div>
         <div id="ob-course-results"></div>
       </div>`}
-      <button class="course-picker-manual" type="button" onclick="obToggleManual()">${sinCatalogoVerificado?'Agregar un ramo de mi horario':'¿No aparece? Agregar un ramo a mano'}</button>
-      ${obManualOpen?`<div class="course-picker-search" style="margin-top:8px;"><input id="ob-manual-name" type="text" placeholder="Ej.: Electivo de cine" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="ob-manual-error"/><button type="button" onclick="obAgregarManual()" style="border:0;background:none;color:var(--primary);font:inherit;font-weight:700;">Agregar</button></div><p id="ob-manual-error" role="alert"${obManualError?'':' hidden'} style="margin:6px 0 0;font-size:0.8125rem;color:var(--red);">${esc(obManualError)}</p>`:''}
+      <button class="course-picker-manual" type="button" data-accion="obToggleManual">${sinCatalogoVerificado?'Agregar un ramo de mi horario':'¿No aparece? Agregar un ramo a mano'}</button>
+      ${obManualOpen?`<div class="course-picker-search" style="margin-top:8px;"><input id="ob-manual-name" type="text" placeholder="Ej.: Electivo de cine" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="ob-manual-error"/><button type="button" data-accion="obAgregarManual" style="border:0;background:none;color:var(--primary);font:inherit;font-weight:700;">Agregar</button></div><p id="ob-manual-error" role="alert"${obManualError?'':' hidden'} style="margin:6px 0 0;font-size:0.8125rem;color:var(--red);">${esc(obManualError)}</p>`:''}
     </div>`;
   const search=document.getElementById('ob-course-search');
   if(search){const pintar=()=>renderObCourseResults(search.value);search.addEventListener('input',pintar);pintar();}
@@ -320,10 +332,10 @@ function selectorSeccionRamoHTML(nombre,tenant,carrera,sigla,id){
   const numeros=Object.keys(docentes).map(Number).filter(n=>seccionValida(n)!=null);
   if(seleccion!=null&&!numeros.includes(seleccion))numeros.push(seleccion);
   numeros.sort((a,b)=>a-b);
-  const args=[nombre,tenant,carrera||'',sigla||''].map(v=>`'${obCodificarNombre(v)}'`).join(',');
+  const args=[nombre,tenant,carrera||'',sigla||''].map(obCodificarNombre);
   const opciones=numeros.map(n=>`<option value="${n}"${n===seleccion?' selected':''}>${n}${docentes[n]?' · '+esc(docentes[n]):''}</option>`).join('');
   const aviso=avisoSinPautaSeccion(nombre,tenant,carrera,seleccion,sigla);
-  return `<div class="ramo-seccion-selector"><label for="${id}">Sección</label><select id="${id}" aria-describedby="${id}-aviso" onchange="elegirSeccionRamo(${args},this)">${opciones}<option value=""${seleccion==null?' selected':''}>Otra / no sé</option></select><p id="${id}-aviso"${aviso?'':' hidden'}>${esc(aviso)}</p></div>`;
+  return `<div class="ramo-seccion-selector"><label for="${id}">Sección</label><select id="${id}" aria-describedby="${id}-aviso" data-al-cambiar="elegirSeccionRamo" data-args="${argsAccion(...args,'$this')}">${opciones}<option value=""${seleccion==null?' selected':''}>Otra / no sé</option></select><p id="${id}-aviso"${aviso?'':' hidden'}>${esc(aviso)}</p></div>`;
 }
 function elegirSeccionRamo(nombre,tenant,carrera,sigla,campo){
   [nombre,tenant,carrera,sigla]=[nombre,tenant,carrera,sigla].map(decodeURIComponent);

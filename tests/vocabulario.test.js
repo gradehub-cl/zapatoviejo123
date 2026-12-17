@@ -182,7 +182,7 @@ console.log('\n=== «Pauta» no vuelve al texto que ve el estudiante (issue #107
 // eximición. Sus textos están copiados en supabase/consenso_periodo.sql: al
 // cambiarlos, `node bin/actualizar-registro-pautas.js` y aplicar ese SQL.
 // Fuera de alcance por ahora: el panel de admin y los documentos legales.
-const FUERA = /^src\/marketplace\/(admin-|metricas-anuncios)/;
+const FUERA = /^src\/(?:marketplace\/(admin-|metricas-anuncios)|profesor\/admin-)/;
 const listar = d => fs.readdirSync(raiz + d, { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? listar(d + '/' + e.name) : /\.js$/.test(e.name) ? [d + '/' + e.name] : []);
 const archivosVisibles = [...listar('src'), 'index.html', 'preguntas.html', 'functions/mcp/herramientas.js', 'functions/mcp/[[ruta]].js']

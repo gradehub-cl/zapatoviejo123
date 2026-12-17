@@ -7,7 +7,7 @@ let modalExigencia=null;
 function exigenciaRamoEditorHTML(){
   if(!(typeof enAppNativa==='function'&&enAppNativa())||typeof exigenciaOpcionesHTML!=='function')return '';
   return `<span class="modal-label" id="m-ramo-exig-t">Exigencia de las pruebas</span>
-    <div id="m-ramo-exigencia">${exigenciaOpcionesHTML(modalExigencia,{id:'m-ramo-exig-otra',elegir:'elegirExigenciaRamo(',etiqueta:'Exigencia de las pruebas',titulo:false})}</div>
+    <div id="m-ramo-exigencia">${exigenciaOpcionesHTML(modalExigencia,{id:'m-ramo-exig-otra',elegir:['elegirExigenciaRamo'],etiqueta:'Exigencia de las pruebas',titulo:false})}</div>
     <p class="exigencia-ayuda" id="m-ramo-exig-ayuda">Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50 %.</p>`;
 }
 function elegirExigenciaRamo(valor){
@@ -15,7 +15,7 @@ function elegirExigenciaRamo(valor){
   if(e===null){if(ayuda){ayuda.textContent='La exigencia es un porcentaje entre 1 y 99, como 55.';ayuda.classList.add('error');}return;}
   modalExigencia=e;
   const caja=document.getElementById('m-ramo-exigencia');
-  if(caja)caja.innerHTML=exigenciaOpcionesHTML(e,{id:'m-ramo-exig-otra',elegir:'elegirExigenciaRamo(',etiqueta:'Exigencia de las pruebas',titulo:false});
+  if(caja)caja.innerHTML=exigenciaOpcionesHTML(e,{id:'m-ramo-exig-otra',elegir:['elegirExigenciaRamo'],etiqueta:'Exigencia de las pruebas',titulo:false});
   if(ayuda){ayuda.textContent='Con ella pasamos a nota los puntajes de Canvas. Si no la sabes, deja 50 %.';ayuda.classList.remove('error');}
 }
 function camposNotaFinalRamo(r){
@@ -27,7 +27,7 @@ function camposNotaFinalRamo(r){
     <p class="exigencia-ayuda" id="m-ramo-redondeo-ayuda">Se aplica a la décima de la nota final del ramo.</p>
     <label class="modal-label" for="m-ramo-nota-oficial">Nota final oficial (opcional)</label>
     <div class="modal-input"><input type="text" id="m-ramo-nota-oficial" inputmode="decimal" maxlength="6" value="${oficial===null?'':fmtNotaRamo(r,oficial)}" placeholder="${esc(ejemploNotaEntrada(S.tenant))}" autocomplete="off" aria-describedby="m-ramo-nota-oficial-ayuda m-ramo-nota-oficial-error"/></div>
-    <p class="exigencia-ayuda" id="m-ramo-nota-oficial-ayuda">Anota la nota publicada. Deja el campo vacío para usar la calculada.</p>
+    <p class="exigencia-ayuda" id="m-ramo-nota-oficial-ayuda">Anota la nota que publicó tu universidad.</p>
     <p class="exigencia-ayuda error" id="m-ramo-nota-oficial-error" role="alert" hidden></p>`;
 }
 function openEditRamoModal(){
@@ -51,7 +51,7 @@ function openEditRamoModal(){
     <span class="modal-label">Profesor</span>
     <button type="button" class="editar-profe" id="editar-profe"><span>Sin profesor<small>Sin calificar</small></span></button>
     <label class="modal-label" style="display:flex;min-height:44px;align-items:center;gap:10px;text-transform:none;font-weight:500;letter-spacing:0;cursor:pointer;margin:2px 0 12px;line-height:1.35;">
-      <input type="checkbox" id="m-ramo-faltas" ${faltasActivas(r)?'checked':''} onchange="document.getElementById('m-ramo-faltas-limite-box').hidden=!this.checked" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
+      <input type="checkbox" id="m-ramo-faltas" ${faltasActivas(r)?'checked':''} data-al-cambiar="mostrarSiMarcado" data-args="[&quot;m-ramo-faltas-limite-box&quot;,&quot;$this&quot;]" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
       <span>Llevar la cuenta de mis faltas <span style="color:var(--fg3);">(aparece en la ficha del ramo)</span></span>
     </label>
     <div id="m-ramo-faltas-limite-box" ${faltasActivas(r)?'':'hidden'}>
@@ -62,8 +62,8 @@ function openEditRamoModal(){
     <label class="modal-label">Color</label>
     <div class="color-row" id="m-colors"></div>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" onclick="confirmEditRamo()">Guardar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" data-accion="confirmEditRamo">Guardar</button>
     </div>`;
   renderModalColors();openModal();
   if(typeof pintarProfesorEditarRamo==='function')pintarProfesorEditarRamo(r);

@@ -1,4 +1,5 @@
--- Aplicar manualmente después de profesor_alumnos.sql. Aditivo y reaplicable.
+-- Aplicar manualmente después de profesor_alumnos.sql y panel_escala_notas.sql.
+-- Aditivo y reaplicable.
 -- No escribe notas ni cambia los promedios de comparación existentes.
 begin;
 -- Dataset privado, con el mismo corte de la comparación de evaluaciones:
@@ -14,7 +15,7 @@ language sql stable set search_path='' as $$
  cross join lateral jsonb_array_elements(case when jsonb_typeof(c->'notas')='array' then c->'notas' else '[]'::jsonb end) n
  where u.data->>'tenant'=p_tenant and u.data->>'tipoCuenta' is distinct from 'profesor'
  and public.clave_curso_comparacion(p_tenant,r)=p_sigla and public.seccion_calza(r,p_seccion)
- and case when jsonb_typeof(n->'valor')='number' then (n->>'valor')::numeric between 1 and 7 else false end
+ and case when jsonb_typeof(n->'valor')='number' then public.nota_en_escala(p_tenant,(n->>'valor')::numeric) else false end
  and public.clave_evaluacion(coalesce(nullif(btrim(n->>'nombre'),''),c->>'nombre')) is not null
  group by 1,2;
 $$;
@@ -35,7 +36,7 @@ begin
   for c in select value from jsonb_array_elements(case when jsonb_typeof(r->'categorias')='array' then r->'categorias' else '[]'::jsonb end) loop
    for n in select value from jsonb_array_elements(case when jsonb_typeof(c->'notas')='array' then c->'notas' else '[]'::jsonb end) loop
     if jsonb_typeof(n->'valor') is distinct from 'number' or jsonb_typeof(n->'id') is distinct from 'string' then continue;end if;
-    v=(n->>'valor')::numeric;if v<1 or v>7 then continue;end if;
+    v=(n->>'valor')::numeric;if not public.nota_en_escala(t,v) then continue;end if;
     k=public.clave_evaluacion(coalesce(nullif(btrim(n->>'nombre'),''),c->>'nombre'));
     select case when count(*)>=5 then jsonb_build_object('personas',count(*),'percentil',round(100.0*(count(*) filter(where valor<v)+0.5*count(*) filter(where valor=v))/count(*))) end into ref from jsonb_to_recordset(todas) x(clave text,valor numeric) where clave=k;
     ref_sec=null;

@@ -264,6 +264,8 @@ async function pintarDenunciasAdmin(raiz){
   caja.innerHTML=titulo+(filas.length
     ?`<p class="admin-hig-nota">${filas.length} ${filas.length===1?'contenido denunciado':'contenidos denunciados'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${filas.map(denunciaAdminHTML).join('')}</div>`
     :'<p class="admin-hig-vacio">No hay denuncias pendientes.</p>');
+  // En «Hoy» una caja sin denuncias se esconde y el número de la pestaña se ajusta.
+  if(typeof ordenarDenunciasHoyAdmin==='function')ordenarDenunciasHoyAdmin(raiz);
   const llamar=async(boton,rpc,args,ok)=>{
     if(boton.disabled)return false;boton.disabled=true;
     try{

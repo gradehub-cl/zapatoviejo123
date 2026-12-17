@@ -42,7 +42,7 @@ val(`_visitasInstalar.clear();contarVisita(new Date(2026,10,10,23,55))`);pintar(
 chk('volver el mismo día no alcanza aunque haya dos visitas',aviso.hidden===true);
 val(`_visitasInstalar.clear();contarVisita(new Date(2026,10,11,9))`);pintar();
 chk('volver otro día con notas sí lo ofrece',aviso.hidden===false&&/Ten GradeHub como app/.test(aviso.innerHTML));
-chk('con prompt del navegador ofrece instalar de verdad',/onclick="instalarApp\(\)"/.test(aviso.innerHTML));
+chk('con prompt del navegador ofrece instalar de verdad',/data-accion="instalarApp"/.test(aviso.innerHTML));
 chk('registrar visitas no cambia ningún dato de la cuenta',val('JSON.stringify(S)')===estadoAntes);
 val('S.ramos[0].categorias[0].notas=[{valor:null}]');pintar();
 chk('otro día pero con solo casillas pendientes no se ofrece',aviso.hidden===true);

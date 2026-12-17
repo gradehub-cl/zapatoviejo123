@@ -544,7 +544,7 @@ function abrirCambiarUsername(){
       <p class="amigos-vacio-texto">${prox?`Lo cambiaste hace poco. Podrás volver a cambiarlo el ${esc(fecha)}.`
         :`Tus amigos te seguirán viendo; tu link anterior deja de funcionar. Después podrás cambiarlo de nuevo en ${DIAS_CAMBIO_USERNAME} días.`}</p>
     </form>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button type="submit" form="amigos-username-cambiar" class="btn-confirm" id="amigos-username-ok" disabled>Guardar</button></div>`;
   openModal();
   if(prox)return;
@@ -596,7 +596,7 @@ function abrirAgregarAmigo(prefill){
     <p class="sr-only amigos-buscar-estado" id="amigos-buscar-estado" role="status"></p>
     <div id="amigos-resultado" class="amigos-resultados"><p class="amigos-vacio-texto">${TEXTO_AYUDA_BUSCAR}</p></div>
     <button type="button" class="amigos-link amigos-link-centro" data-amigos="invitar">O mándales tu link</button>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
   openModal();
   const input=document.getElementById('amigos-buscar');
   input.addEventListener('input',()=>{
@@ -820,7 +820,7 @@ function pintarFichaPersona(a,ramos,{amigo,grupo=null,amistad=null}){
     ${amigo&&ramos&&ramos.some(r=>copiarHorario(r.horario).length)?`<button type="button" class="perfil-fila amigo-ver-semana" data-amigos="semana" data-id="${esc(a.id)}"><span class="perfil-fila-titulo">Ver su semana</span><svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`:''}
     ${cuerpo}
     ${grupo&&amigosGrupoDetalle?.id===grupo&&amigosGrupoDetalle.filas.find(f=>f.yo)?.creador?`<button type="button" class="grupo-salir" data-amigos="grupo-quitar" data-id="${esc(grupo)}" data-user="${esc(a.username)}">Sacar del grupo</button>`:''}
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
   openModal();
 }
 // Su semana en la grilla de la Agenda (como la cuadrícula de un perfil de
@@ -865,7 +865,7 @@ function abrirDenunciarAmigo(username){
       <textarea id="amigos-denuncia-detalle" maxlength="500" rows="3"></textarea>
       <p class="amigos-vacio-texto">El equipo lo revisa. @${esc(username)} no sabrá quién lo denunció.</p>
     </form>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button type="submit" form="amigos-denuncia" class="btn-confirm">Enviar denuncia</button></div>`;
   openModal();
   document.getElementById('amigos-denuncia').addEventListener('submit',async ev=>{
@@ -879,7 +879,7 @@ function abrirDenunciarAmigo(username){
 }
 async function abrirBloqueados(){
   document.getElementById('modal-content').innerHTML=`<div class="modal-title">Bloqueados</div><div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
   openModal();
   try{
     const l=(await rpcAmigos('mis_bloqueados'))||[],caja=document.getElementById('amigos-bloqueados');if(!caja)return;
@@ -1386,7 +1386,7 @@ function abrirPonerFecha(id,eventoId){
       <label class="modal-label" for="grupo-fecha-hora">Hora <small>(opcional)</small></label>
       <input id="grupo-fecha-hora" class="amigos-grupo-nombre" type="time" value="${esc(hora)}">
     </form>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button type="submit" form="grupo-fecha-form" class="btn-confirm">Guardar</button></div>`;
   openModal();
   document.getElementById('grupo-fecha-form').addEventListener('submit',ev=>{
@@ -1426,7 +1426,7 @@ function abrirPruebaGrupo(id,clave){
     <h2 class="modal-title">${esc(prueba.titulo)}</h2><p class="grupo-cuando">${esc([etiquetaDiaCalendario(prueba.fecha),prueba.inicio||'Sin hora indicada'].join(' · '))}</p>
     ${prueba.personas.length>=2&&prueba.personas.some(p=>p.yo)?`<button type="button" class="btn-primary grupo-estudiar-principal" data-amigos="grupo-estudiar" data-id="${esc(id)}" data-prueba="${esc(clave)}">Estudiar juntos</button>`:''}
     <h3 class="grupo-etiqueta">La tienen en su calendario</h3><ul class="grupo-celdas">${prueba.personas.map(p=>`<li class="amigo-fila"><span class="amigo-avatar" aria-hidden="true">${inicialAmigo(p)}</span><span>${esc(p.yo?'Tú':nombreAmigo(p))}</span></li>`).join('')}</ul>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Volver al grupo</button></div></section>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Volver al grupo</button></div></section>`;
   openModal();
 }
 // Una prueba que tienen varios del grupo: anotar sala en la mejor ventana libre
@@ -1455,7 +1455,7 @@ function abrirReservaGrupo(id,reserva){
     ${it.detalle?`<p class="cal-codigo grupo-codigo">Código de la sala <b>${esc(it.detalle)}</b></p>`:''}
     <p>Anotada por ${esc(it.yo?'ti':nombreAmigo(it))}.</p>
     ${it.yo?`<button type="button" class="grupo-salir" data-amigos="reserva-borrar" data-id="${esc(it.id)}" data-grupo="${esc(id)}">Borrar reserva</button>`:''}
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Volver al grupo</button></div></section>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Volver al grupo</button></div></section>`;
   openModal();
 }
 // `pre`: {fecha,inicio,fin,para} desde «Libres juntos» o «Estudiar juntos».
@@ -1481,7 +1481,7 @@ function abrirReservaNueva(id,pre={}){
       <input id="amigos-reserva-codigo" class="amigos-grupo-nombre" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="El que te llegó por mail">
       <p class="amigos-vacio-texto">La ve solo este grupo, con el código si lo anotas: así entra cualquiera aunque tú no llegues. La reserva en sí la haces en el sistema de tu universidad.</p>
     </form>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button type="submit" form="amigos-reserva-form" class="btn-confirm">Anotar sala</button></div>`;
   openModal();
   document.getElementById('amigos-reserva-form').addEventListener('submit',async ev=>{
@@ -1656,7 +1656,7 @@ function abrirGrupoNuevo(preUser){
       <fieldset><legend class="grupo-etiqueta">Amigos</legend>${hayAmigos?elegirAmigosHTML([]):'<p class="amigos-vacio-texto">Después de crear el grupo puedes invitar con un enlace.</p>'}</fieldset>
       <p class="grupo-privacidad">Al entrar al grupo, cada persona comparte su horario si lo tiene activado en Amigos. Las notas quedan privadas.</p>
     </form>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
       <button type="submit" form="amigos-grupo-form" class="btn-confirm" id="amigos-grupo-crear" disabled>Crear</button></div>`;
   openModal();
   const form=document.getElementById('amigos-grupo-form'),nombre=document.getElementById('amigos-grupo-nombre'),crear=document.getElementById('amigos-grupo-crear');
@@ -1845,7 +1845,7 @@ function pintarGrupo(id,filas,seccion){
     <button type="button" class="grupo-salir" data-amigos="grupo-salir" data-id="${esc(id)}">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>Salir del grupo</button>
     </div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
   openModal();
   if(seccion==='pendientes')document.getElementById('grupo-invitaciones')?.focus();
 }
@@ -1872,7 +1872,7 @@ function abrirMiembroGrupo(id,username){
     <div class="amigo-cabecera"><span class="amigo-avatar grande" aria-hidden="true">${inicialAmigo(f)}</span>
       <div><h2 class="modal-title grupo-titulo">${esc(nombreAmigo(f))}</h2>${f.nombre?`<p class="amigo-sub">@${esc(f.username)}</p>`:''}</div></div>
     <div class="grupo-opciones">${opciones.join('')}</div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Volver</button></div>`;
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Volver</button></div>`;
   openModal();
 }
 async function volverAInfoTrasEdicion(id,form){

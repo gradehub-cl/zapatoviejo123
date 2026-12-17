@@ -112,9 +112,15 @@ function iniciarLecturaAvance(campoVigente){
 function openAvanceCurricular(){
   if(!avanceCurricularDisponible())return;
   const fuente=AVANCE_CURRICULAR[S.tenant];
+  // En la app UC, lo primero es entrar a Mi UC sin bajar nada (portal-uc.js).
+  const miUC=typeof portalUCDisponible==='function'&&portalUCDisponible();
   // El PDF va primero. La misma ficha y el seguimiento se pueden pegar como texto.
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Cargar tus semestres anteriores</div>
+    ${miUC?`<p class="modal-desc">Entra a ${esc(fuente.sistema)} con tu cuenta UC y trae tu ${esc(fuente.ficha)}. La leemos en tu teléfono y antes de agregar nada vas a poder revisarlo.</p>
+    ${botonPortalUC('traerAvanceDePortalUC','Traer desde Mi UC')}
+    <details class="horario-texto-alt">
+      <summary>Prefiero subir el PDF</summary>`:''}
     <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. La leemos en tu teléfono: <b>el archivo no sale de tu dispositivo</b>, y antes de agregar nada vas a poder revisarlo.</p>
     <ol class="avance-pasos">
       <li>Abre <a href="${esc(fuente.url)}" target="_blank" rel="noopener">${esc(fuente.sistema)}</a> con tu cuenta UC. Elige tu programa y toca «Consultar».</li>
@@ -122,18 +128,19 @@ function openAvanceCurricular(){
       <li>Descarga el PDF y vuelve a GradeHub.</li>
     </ol>
     <p class="settings-help">Si el enlace falla, entra desde ${esc(fuente.alternativa)}.</p>
-    <label class="btn-confirm horario-foto-btn" for="m-avance-ficha">Subir ficha en PDF</label>
-    <input type="file" id="m-avance-ficha" class="horario-foto-input" accept="application/pdf,.pdf" onchange="subirFichaAcademica(this)" aria-describedby="m-avance-aviso"/>
+    <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-avance-ficha">Subir ficha en PDF</label>
+    <input type="file" id="m-avance-ficha" class="horario-foto-input" accept="application/pdf,.pdf" data-al-cambiar="subirFichaAcademica" data-args="[&quot;$this&quot;]" aria-describedby="m-avance-aviso"/>
+    ${miUC?'</details>':''}
     <p class="settings-help" id="m-avance-aviso" role="status" aria-live="polite">Solo leemos siglas, créditos, notas y semestres.</p>
     <details class="horario-texto-alt">
       <summary>Pegar texto de ${esc(fuente.portal)}</summary>
       <p class="settings-help" id="m-avance-texto-ayuda">Copia la tabla de ramos con sus encabezados desde «${esc(fuente.pestanaFicha)}». También puedes copiar la página de «${esc(fuente.pestanaAvance)}» con los ramos que ya cursaste.</p>
-      <textarea id="m-avance-texto" class="horario-importar-texto" rows="5" maxlength="200000" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Texto de ${esc(fuente.portal)}" aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso" oninput="document.getElementById('m-avance-leer').disabled=!this.value.trim()"></textarea>
-      <button type="button" class="btn-cancel" id="m-avance-leer" disabled onclick="leerAvancePegado()">Revisar texto</button>
+      <textarea id="m-avance-texto" class="horario-importar-texto" rows="5" maxlength="200000" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Texto de ${esc(fuente.portal)}" aria-describedby="m-avance-texto-ayuda m-avance-texto-aviso" data-al-escribir="habilitarSiHayTexto" data-args="[&quot;m-avance-leer&quot;,&quot;$this&quot;]"></textarea>
+      <button type="button" class="btn-cancel" id="m-avance-leer" disabled data-accion="leerAvancePegado">Revisar texto</button>
       <p class="settings-help" id="m-avance-texto-aviso" role="status" aria-live="polite"></p>
     </details>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="openSemestreAnteriorModal()">Atrás</button>
+      <button type="button" class="btn-cancel" data-accion="openSemestreAnteriorModal">Atrás</button>
     </div>`;
   openModal();
 }
@@ -202,7 +209,7 @@ function renderRevisionAvance(){
     semestre=r.periodo;
     return `${titulo}
     <label style="display:flex;align-items:center;gap:11px;min-height:44px;padding:6px 2px;border-bottom:1px solid var(--border);cursor:pointer;">
-      <input type="checkbox" ${r.marcada?'checked':''} onchange="marcarAvance(${i},this.checked)" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
+      <input type="checkbox" ${r.marcada?'checked':''} data-al-cambiar="marcarAvance" data-args="${argsAccion(i,'$marcado')}" style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
       <span style="flex:1;min-width:0;font-size:0.875rem;color:var(--fg);">${esc(r.nombre)} <span class="rep-tag">${esc(r.sigla)}</span></span>
       <span style="font-size:0.875rem;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;">${nf(r.nota,1)}</span>
     </label>`;
@@ -220,8 +227,8 @@ function renderRevisionAvance(){
     ${filas?`<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">${filas}</div>`:''}
     ${fuera?`<p class="settings-help">${esc(fuera)}</p>`:''}
     <div class="modal-btns">
-      ${propuesta?`<button class="btn-cancel" onclick="descartarPropuestaSemestres('${esc(propuesta.id)}')">Descartar</button>`:'<button class="btn-cancel" onclick="openAvanceCurricular()">Atrás</button>'}
-      <button class="btn-confirm" id="m-avance-guardar" onclick="guardarAvanceCurricular()"></button>
+      ${propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>'}
+      <button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>
     </div>`;
   actualizarBotonAvance();
   openModal();

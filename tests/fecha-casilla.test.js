@@ -58,7 +58,7 @@ const iso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}
   chk('una fecha ya escrita no se toca', campo.value === '2026-03-09');
 }
 chk('se siembra al enfocar, no al abrir el modal',
-  /onfocus="sembrarFechaHoy\('\$\{idBase\}'\)"/.test(leer('app.js')));
+  /data-al-enfocar="sembrarFechaHoy" data-args-al-enfocar="\$\{argsAccion\(String\(idBase\)\)\}"/.test(leer('app.js')));
 // Quien abre el campo sin querer tiene cómo dejarlo vacío otra vez.
 chk('Quitar sigue existiendo para borrarla', /function limpiarFechaHora\(/.test(leer('app.js')));
 

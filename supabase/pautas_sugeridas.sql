@@ -1,5 +1,5 @@
 -- Pautas sugeridas con sección y profesor (2026-11-09, pedido de Lucas).
--- Aplicar manualmente después de consenso_periodo.sql, pauta_sugerida.sql y
+-- Aplicar manualmente después de programas_proteccion.sql, consenso_periodo.sql, pauta_sugerida.sql y
 -- profesores.sql. Reaplicable. No toca tablas ni datos: solo crea una función.
 --
 -- En un ramo no coordinado cada profesor arma su pauta. Para sugerir la que
@@ -27,7 +27,7 @@
 -- las apps que no mandan p_periodo_mio usan el valor por defecto.
 begin;
 drop function if exists public.pautas_sugeridas(text,text,text,integer);
-create or replace function public.pautas_sugeridas(
+create or replace function public.pautas_sugeridas_datos(
   p_tenant text, p_periodo text, p_ramo_key text, p_seccion integer default null,
   p_periodo_mio text default null
 )
@@ -137,6 +137,21 @@ language sql stable security definer set search_path = '' as $$
   group by m.limpia,m.seccion_final,m.profe,m.profesor,m.mio
   order by count(*) desc,public.huella_catalogo(m.limpia) collate "C",m.seccion_final nulls last
   limit 80;
+$$;
+-- Compuerta (programas_proteccion.sql, 15-12-2026): la consulta de arriba
+-- queda interna; la pública cuenta la entrega y aplica los topes por cuenta.
+revoke all on function public.pautas_sugeridas_datos(text,text,text,integer,text) from public,anon,authenticated;
+create or replace function public.pautas_sugeridas(
+  p_tenant text, p_periodo text, p_ramo_key text, p_seccion integer default null,
+  p_periodo_mio text default null
+)
+returns table(estructura jsonb, huella text, respaldos integer, seccion integer,
+  profe text, profesor text, mio boolean)
+language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if not public.programas_permitir(p_tenant,p_ramo_key) then return; end if;
+  return query select * from public.pautas_sugeridas_datos(p_tenant,p_periodo,p_ramo_key,p_seccion,p_periodo_mio);
+end;
 $$;
 revoke all on function public.pautas_sugeridas(text,text,text,integer,text) from public,anon;
 grant execute on function public.pautas_sugeridas(text,text,text,integer,text) to authenticated;

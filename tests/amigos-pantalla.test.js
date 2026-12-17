@@ -2,7 +2,7 @@
 // que se olvide al cerrar sesión. Sin red: el cliente de Supabase es simulado.
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const raiz=__dirname+'/../';
-const src=['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','app-session.js','marketplace.js','profesor.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 const html=fs.readFileSync(raiz+'index.html','utf8'),css=fs.readFileSync(raiz+'styles.css','utf8');
 const nuevo=()=>({style:{setProperty(){},removeProperty(){}},hidden:false,dataset:{},checked:false,addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null;},
   classList:{add(){},remove(){},toggle(){},contains(){return false;}},querySelector(){return null;},querySelectorAll(){return [];},insertAdjacentHTML(){}});
@@ -139,7 +139,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   run("openModal=()=>{};amigosListaCache=[{estado:'enviada',username:'dani'}];abrirMiembroGrupo('g1','dani');openModal=abrirModalOriginal;");
   chk('una amistad solicitada no se puede solicitar por segunda vez',el('modal-content').innerHTML.includes('Solicitud de amistad enviada')&&!el('modal-content').innerHTML.includes('grupo-agregar-amigo'));
   // Lucas, 2026-11-22: volver desde una persona deja donde estabas, no en la información del grupo.
-  chk('volver desde un integrante cierra y deja donde estabas',!el('modal-content').innerHTML.includes('data-amigos="grupo-info"')&&el('modal-content').innerHTML.includes('onclick="closeModal()"'));
+  chk('volver desde un integrante cierra y deja donde estabas',!el('modal-content').innerHTML.includes('data-amigos="grupo-info"')&&el('modal-content').innerHTML.includes('data-accion="closeModal"'));
   {const f=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8');
    chk('tocar a un integrante abre su ficha de una, con Sacar del grupo al final',/if\(f\.estado==='miembro'\)\{/.test(f)&&/\$\{cuerpo\}\s*\$\{grupo&&[^\n]*Sacar del grupo/.test(f));}
   filas[2].estado='miembro';await run('cargarActividadGrupo(amigosGrupoDetalle)');

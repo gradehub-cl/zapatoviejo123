@@ -73,7 +73,7 @@ function agregarPonderacionesIOS(varias){
 }
 function usarAtajoPonderacionesIOS(event,tipo){
   event.preventDefault();
-  const form=event.currentTarget;
+  const form=event.target.closest?event.target.closest('form'):event.currentTarget;
   const datos=new FormData(form);
   const crudo=String(datos.get('peso')||'').trim();
   const peso=/^\d{1,3}(?:[.,]\d{1,2})?$/.test(crudo)?Number(crudo.replace(',','.')):NaN;
@@ -242,6 +242,10 @@ function casillasPonderacionesIOS(cantidad){
   return Array.from({length:visibles},(_,i)=>'<span>'+(i+1)+'</span>').join('')
     +(cantidad>visibles?'<span>+'+(cantidad-visibles)+'</span>':'');
 }
+function cantidadPonderacionesIOS(i,valor){
+  actualizarPautaCantidad(i,valor);
+  pintarCasillasPonderacionesIOS(i);
+}
 function pintarCasillasPonderacionesIOS(i){
   const fila=pautaDraft[i];
   const vista=document.getElementById('pond-casillas-'+i);
@@ -251,7 +255,7 @@ function filaPonderacionesIOSHTML(fila,i,ejemplo,manual){
   const invalido=t=>pautaDraftErrorIndex===i&&pautaDraftErrorTarget===t?' aria-invalid="true" aria-describedby="m-pauta-error"':'';
   const nombre=esc(fila.nombre||'la evaluación');
   const grupo=fila.varias?'<div class="pond-grupo"><label class="pond-cantidad"><span>Casillas</span>'
-    +`<input type="text" inputmode="numeric" id="m-pauta-cantidad-${i}" value="${fila.cantidad||''}" placeholder="Ej. 4" maxlength="3" aria-label="Casillas de ${nombre}"${invalido('cantidad')} oninput="actualizarPautaCantidad(${i},this.value);pintarCasillasPonderacionesIOS(${i})"></label>`
+    +`<input type="text" inputmode="numeric" id="m-pauta-cantidad-${i}" value="${fila.cantidad||''}" placeholder="Ej. 4" maxlength="3" aria-label="Casillas de ${nombre}"${invalido('cantidad')} data-al-escribir="cantidadPonderacionesIOS" data-args="${argsAccion(i,'$valor')}"></label>`
     +`<div class="pond-casillas" id="pond-casillas-${i}" aria-hidden="true">${casillasPonderacionesIOS(fila.cantidad)}</div>`
     +(fila.reglas?.descarte&&Number(fila.reglas.descarte)>0
       ?'<p>'+textoDescartePonderacionesIOS(Number(fila.reglas.descarte),manual)+'</p>':'')+'</div>':'';
@@ -259,9 +263,9 @@ function filaPonderacionesIOSHTML(fila,i,ejemplo,manual){
     <div class="pond-quitar-fondo" aria-hidden="true">Quitar</div>
     <div class="pond-fila-contenido">
       <div class="pond-fila-cabeza">
-        <input type="text" class="pauta-nombre" id="m-pauta-nombre-${i}" value="${esc(fila.nombre)}" placeholder="${fila.varias?'Ej. Controles':'Ej. '+ejemplo}" maxlength="${NOMBRE_MAX}" list="m-pauta-sugerencias" autocomplete="off" aria-label="${fila.varias?'Nombre del grupo':'Nombre de la evaluación'}"${invalido('nombre')} oninput="actualizarPautaNombre(${i},this.value)" onkeydown="pautaTecla(event,${i},'nombre')">
-        <label class="pond-peso"><input type="text" inputmode="decimal" id="m-pauta-peso-${i}" value="${fila.peso?String(r2(fila.peso)).replace('.',','):''}" placeholder="0" maxlength="6" aria-label="${fila.varias?'Peso del grupo':'Peso'} de ${nombre} en porcentaje"${invalido('peso')} oninput="actualizarPautaPeso(${i},this.value)" onkeydown="pautaTecla(event,${i},'peso')"><span aria-hidden="true">%</span></label>
-        <button type="button" class="pauta-mas" id="m-pauta-quitar-${i}" aria-label="Mover u otras opciones de ${nombre}" aria-haspopup="menu" aria-expanded="false" onclick="abrirOpcionesPonderacionesIOS(this,${i})"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h10" stroke-linecap="round"/></svg></button>
+        <input type="text" class="pauta-nombre" id="m-pauta-nombre-${i}" value="${esc(fila.nombre)}" placeholder="${fila.varias?'Ej. Controles':'Ej. '+ejemplo}" maxlength="${NOMBRE_MAX}" list="m-pauta-sugerencias" autocomplete="off" aria-label="${fila.varias?'Nombre del grupo':'Nombre de la evaluación'}"${invalido('nombre')} data-al-escribir="actualizarPautaNombre" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'nombre')}">
+        <label class="pond-peso"><input type="text" inputmode="decimal" id="m-pauta-peso-${i}" value="${fila.peso?String(r2(fila.peso)).replace('.',','):''}" placeholder="0" maxlength="6" aria-label="${fila.varias?'Peso del grupo':'Peso'} de ${nombre} en porcentaje"${invalido('peso')} data-al-escribir="actualizarPautaPeso" data-args-al-escribir="${argsAccion(i,'$valor')}" data-al-enter="pautaTecla" data-args-al-enter="${argsAccion('$evento',i,'peso')}"><span aria-hidden="true">%</span></label>
+        <button type="button" class="pauta-mas" id="m-pauta-quitar-${i}" aria-label="Mover u otras opciones de ${nombre}" aria-haspopup="menu" aria-expanded="false" data-accion="abrirOpcionesPonderacionesIOS" data-args="${argsAccion('$this',i)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h10" stroke-linecap="round"/></svg></button>
       </div>${grupo}
     </div>
   </li>`;
@@ -273,7 +277,7 @@ function textoDescartePonderacionesIOS(n,manual){
 function atajosPonderacionesIOSHTML(manual){
   return Object.entries(TIPOS_ATAJOS_PONDERACIONES).map(([tipo,a])=>`<details class="pond-atajo" name="pond-atajo" data-panel="atajo-${tipo}">
     <summary><span><strong>${a.titulo}</strong><small>${tipo==='controles'&&manual?'6 controles, eliges cuál borrar':a.ejemplo}</small></span></summary>
-    <form onsubmit="usarAtajoPonderacionesIOS(event,'${tipo}')">
+    <form data-al-enviar="usarAtajoPonderacionesIOS" data-args="${argsAccion('$evento',String(tipo))}">
       <div class="pond-atajo-campos">
         ${a.cantidad?`<label>Cantidad<input name="cantidad" type="text" inputmode="numeric" maxlength="3" value="${a.cantidad}"></label>`:''}
         ${a.peso?`<label>${tipo==='examen'?'Peso del examen':'Peso del grupo'} (%)<input name="peso" type="text" inputmode="decimal" maxlength="6" value="${a.peso}"></label>`:''}
@@ -296,7 +300,7 @@ function reglasPonderacionesIOSHTML(r,manual){
     titulo:esc(fila.nombre.trim()||'Evaluación '+(i+1)),panel:'regla-'+claveFilaPauta(fila),
     abierto:abrirRegla&&pautaDraftErrorIndex===i,
     id:k=>'m-pauta-'+k+'-'+i,
-    oninput:k=>`actualizarReglaPauta(${i},'${k}',this.value)`,
+    alEscribir:k=>['actualizarReglaPauta',i,k],
     invalido:k=>pautaDraftErrorIndex===i&&pautaDraftErrorTarget===k?' aria-invalid="true" aria-describedby="m-pauta-error"':''
   })).join('');
   const abierto=abrirRegla||abrirEximicion||abrirRequisitos;
@@ -319,7 +323,7 @@ function renderPonderacionesIOS(alAbrir){
   const carrera=S.carrera||S.carreraNombre;
   const fuentes=puedeUsarPlantillaPauta()?ramosParaDuplicarPauta(S.ramos,currentRamoId):[];
   const duplicar=fuentes.length?`<label class="pauta-copiar"><span>Copiar de otro ramo</span>
-    <select id="m-pauta-origen" onchange="duplicarPautaDesdeRamo()"><option value="">Elegir</option>${fuentes.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join('')}</select></label>`:'';
+    <select id="m-pauta-origen" data-al-cambiar="duplicarPautaDesdeRamo"><option value="">Elegir</option>${fuentes.map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)}</option>`).join('')}</select></label>`:'';
   const fuentesHTML=canvasProgramaEditorHTML()+canvasPesosEditorHTML()+duplicar;
   const quitadas=ponderacionesIOS.quitadas;
   const ultima=quitadas[quitadas.length-1]?.fila;
@@ -333,8 +337,8 @@ function renderPonderacionesIOS(alAbrir){
     <h3 id="pond-evaluaciones">Evaluaciones</h3>
     <ol class="pond-lista" role="list" aria-label="Orden de las evaluaciones">${pautaDraft.map((f,i)=>filaPonderacionesIOSHTML(f,i,ejemploEvaluacion(S.tenant,carrera),manual)).join('')}</ol>
     <div class="pond-agregar">
-      <button type="button" aria-label="Agregar evaluación" onclick="agregarPonderacionesIOS(false)"><span aria-hidden="true">+</span> Evaluación</button>
-      <button type="button" aria-label="Agregar grupo" onclick="agregarPonderacionesIOS(true)"><span aria-hidden="true">+</span> Grupo</button>
+      <button type="button" aria-label="Agregar evaluación" data-accion="agregarPonderacionesIOS" data-args="[false]"><span aria-hidden="true">+</span> Evaluación</button>
+      <button type="button" aria-label="Agregar grupo" data-accion="agregarPonderacionesIOS" data-args="[true]"><span aria-hidden="true">+</span> Grupo</button>
     </div>
   </section>`;
   cont.innerHTML=`<div class="ponderaciones-ios">
@@ -343,16 +347,16 @@ function renderPonderacionesIOS(alAbrir){
       <div class="pond-total-linea"><div class="pond-total-numeros"><strong data-pond-total></strong><span>de 100%</span></div>
         <p data-pond-faltante aria-live="polite" aria-atomic="true"></p></div>
       <div class="pond-medidor" role="progressbar" aria-label="Peso asignado" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-      <button type="button" onclick="repartirPonderacionesIOS()" hidden>Repartir lo que falta</button>
+      <button type="button" data-accion="repartirPonderacionesIOS" hidden>Repartir lo que falta</button>
     </section>
     <p class="pond-estado" id="pond-estado" role="status" aria-atomic="true"></p>
     ${error}
-    ${ultima?`<div class="pond-deshacer"><span>${esc(ultima.nombre.trim()||'Evaluación')} · Quitada${notasPorBorrar?`<small>${notasPorBorrar===1?'Se borrará una nota':'Se borrarán '+notasPorBorrar+' notas'} al guardar</small>`:''}</span><button type="button" id="pond-deshacer" aria-label="Deshacer retiro de ${esc(ultima.nombre.trim()||'la evaluación')}" onclick="deshacerPonderacionIOS()">Deshacer</button></div>`:''}
+    ${ultima?`<div class="pond-deshacer"><span>${esc(ultima.nombre.trim()||'Evaluación')} · Quitada${notasPorBorrar?`<small>${notasPorBorrar===1?'Se borrará una nota':'Se borrarán '+notasPorBorrar+' notas'} al guardar</small>`:''}</span><button type="button" id="pond-deshacer" aria-label="Deshacer retiro de ${esc(ultima.nombre.trim()||'la evaluación')}" data-accion="deshacerPonderacionIOS">Deshacer</button></div>`:''}
     <datalist id="m-pauta-sugerencias">${opcionesSugerenciasEvaluacion(S.tenant,carrera)}</datalist>
     ${pautaDraft.length?evaluaciones+atajos:atajos+evaluaciones}
     ${reglasPonderacionesIOSHTML(ramo,manual)}
     ${fuentesHTML?`<details class="pond-panel" data-panel="fuentes"><summary><strong>Importar o copiar</strong></summary><div class="pond-reglas-cuerpo">${fuentesHTML}</div></details>`:''}
-    <div class="modal-btns"><button type="button" class="btn-cancel" onclick="cancelarPautaManual()">Cancelar</button><button type="button" class="btn-confirm" onclick="guardarPautaManual()">Guardar</button></div>
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="cancelarPautaManual">Cancelar</button><button type="button" class="btn-confirm" data-accion="guardarPautaManual">Guardar</button></div>
   </div>`;
   cont.querySelectorAll('details[data-panel]').forEach(el=>{
     if(!el.hasAttribute('data-abrir')&&paneles.has(el.dataset.panel))el.open=paneles.get(el.dataset.panel);

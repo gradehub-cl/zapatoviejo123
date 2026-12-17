@@ -79,8 +79,23 @@ console.log('\n=== Onboarding del centro ===');
 chk('al volver a la app se avisa que aprobaron el centro', /centrosCargando=null;\s*revisarAprobacionCentro\(\);/.test(src) && /vistos\[c\.id\]==='pendiente'/.test(src));
 chk('el estado visto vive en su propia clave, no en gradehub_v1', /CLAVE_CENTROS_VISTOS='gradehub_centros_vistos'/.test(src));
 chk('en revisión, rechazado y suspendido tienen salida a la cuenta propia', (src.match(/\$\{volver\}/g)||[]).length>=3);
-chk('un centro rechazado puede postular de nuevo', /c\.estado==='rechazado'[\s\S]{0,800}data-accion="abrirPostulacionCentro"/.test(src) && /propios\.some\(c=>c\.estado!=='rechazado'\)/.test(src));
+chk('un centro rechazado puede postular de nuevo', /c\.estado==='rechazado'[\s\S]{0,800}data-accion="abrirPostulacionCentro"/.test(src));
+// Lucas 2026-12-15: postular no va en Perfil; se entra por /centros (?centro) o el login.
+const perfilCentros=(src.match(/function htmlCentrosEnPerfil\(\)\{[\s\S]*?\n\}/)||[''])[0];
+chk('Perfil no ofrece postular a centro de alumnos', perfilCentros&&!/abrirPostulacionCentro|Soy de un centro/.test(perfilCentros) && /if\(!propios\.length\)return htmlTraspasoPendiente\(\)/.test(perfilCentros));
+chk('sigue habiendo por dónde postular: ?centro y el login', /p\.has\('centro'\)/.test(src) && /id="auth-centro"/.test(leer('index.html')));
 chk('el link de la página no abre una segunda postulación', /centrosPropios\(\)\.find\(c=>c\.estado!=='rechazado'\)/.test(src));
+
+console.log('\n=== Administración ve todo lo del centro (15-12) ===');
+const sqlAdmin=leer('supabase/centros_admin.sql');
+chk('cada función del panel exige admin con segundo factor', ['admin_centros_resumen','admin_centro_detalle','admin_retirar_ayudantia_centro','admin_retirar_encuesta_centro'].every(f=>new RegExp(`function public\\.${f}\\([\\s\\S]{0,300}perform admin\\.exigir_administrador\\(\\)`).test(sqlAdmin)&&new RegExp(`revoke all on function public\\.${f}\\([^)]*\\) from public, anon;`).test(sqlAdmin)));
+chk('las encuestas muestran resultados solo cerradas y desde 10 votos', /case when e\.total >= 10 and \(e\.retirado_at is not null or e\.hasta <= now\(\)\) then to_jsonb\(e\.votos\) end/.test(sqlAdmin));
+chk('nunca quién votó ni quién se apuntó', !/centro_encuesta_votos/.test(sqlAdmin.replace(/^--.*$/gm,'')));
+chk('retirar desde el panel queda anotado', (sqlAdmin.match(/insert into admin\.acciones/g)||[]).length===2);
+chk('el SQL es reaplicable y va en una transacción', /^begin;/m.test(sqlAdmin)&&/^commit;/m.test(sqlAdmin)&&!/create table|drop /i.test(sqlAdmin.replace(/^--.*$/gm,'')));
+chk('el panel pide el detalle y deja retirar avisos, ayudantías y encuestas', /rpc\('admin_centro_detalle'/.test(src)&&['admin_retirar_aviso_centro','admin_retirar_ayudantia_centro','admin_retirar_encuesta_centro'].every(f=>src.includes(`'${f}'`)));
+chk('sin el SQL nuevo, la lista se ve como antes (sin «Ver todo»)', /\$\{resumen\?`<button type="button" class="clase-accion" data-admin-centro-ver/.test(src));
+chk('«Ver todo» se anuncia abierto o cerrado', /data-admin-centro-ver aria-expanded="false" aria-controls=/.test(src)&&/setAttribute\('aria-expanded',String\(abrir\)\)/.test(src));
 
 console.log('\n=== Revisión de bugs 14-12 ===');
 const salida=leer('src/app-session/salida-cuenta.js');

@@ -20,6 +20,24 @@ Dos personas y varios agentes sobre cuatro archivos. Para no chocar:
   y sácalo antes del commit, porque un enlace no lo ignora `node_modules/`.
 - **Lo que es para la app iOS va a la rama `ios`, no a `main`.** Ver [ios.md](ios.md).
 
+### main ↔ ios: que no se pierdan arreglos
+
+`main` (web y Android, que carga gradehub.cl) e `ios` tienen historias
+distintas, y los cambios se llevan con PRs gemelas. Así se perdieron arreglos
+(el 14-12-2026 ios no tenía seis). Reglas:
+
+- Un arreglo de motor, sync, datos, SQL o pantallas compartidas va a las dos
+  ramas. La PR gemela **nombra la original** en el título: «(de #1774)».
+- `node bin/divergencia.js` lista lo de los últimos 21 días que una rama tiene
+  y la otra no (`bash bin/estado.sh` muestra el total). Necesita historia
+  completa: en un clon superficial, `git fetch --unshallow origin` primero.
+- Lo que se decide no llevar (landing, deploy, functions/, algo solo de la app)
+  se anota en `docs/divergencia-ignorar.txt` con su motivo.
+- `supabase/` es igual en las dos: producción corre el de `main`. Aplicar SQL
+  siempre desde `main`.
+- Un workflow semanal (`divergencia.yml`) falla si queda algo sin llevar ni
+  anotar.
+
 ### Todo es de todos
 
 No hay carriles ni áreas reservadas: cualquier persona o agente puede tocar

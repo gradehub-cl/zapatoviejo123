@@ -63,7 +63,7 @@ const ofrece = async () => { const h = await val('consensoParaRamo')(val('S.ramo
   chk('un ramo sin el campo se comporta como antes', await ofrece() === 5);
 
   console.log('\n=== El botón ===');
-  chk('Dejar la mía llama a dejarLaMia', /onclick="dejarLaMia\([^"]*\)">Dejar la mía/.test(fs.readFileSync(raiz + 'app.js', 'utf8')));
+  chk('Dejar la mía llama a dejarLaMia', /data-accion="dejarLaMia" data-args="[^"]*">Dejar la mía/.test(fs.readFileSync(raiz + 'app.js', 'utf8')));
 
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   if (fail) process.exit(1);

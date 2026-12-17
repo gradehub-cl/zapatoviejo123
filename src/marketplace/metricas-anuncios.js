@@ -55,6 +55,7 @@ async function alcanceAnuncio(anuncioId){
 async function renderProfesor(){
   const raiz=document.getElementById('profesor-body');
   if(!raiz)return;
+  if(typeof cargarPanelProfesor==='function'&&!await cargarPanelProfesor())return pintarPanelProfesorFallido(raiz,'profesor');
   // Ir a Alumnos y volver no borra un anuncio a medias: si se pidió una vista,
   // el formulario pregunta antes de cerrarse; si no, sigue donde quedó.
   if(raiz.querySelector('#profesor-borrador')){
@@ -76,7 +77,7 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
   // no se cierra ni arrastrándolo ni tocando fuera, una ventana sin botón deja a
   // la persona encerrada — y estas son de una sola línea, sin formulario ni
   // botones propios. En la pestaña no va: ahí no hay nada que cerrar.
-  const salida=()=>titulo?'<div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>':'';
+  const salida=()=>titulo?'<div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>':'';
   raiz.innerHTML=cabecera('Espacio de profesor')+'<p class="profesor-info" role="status">Revisando tu acceso…</p>';
   const ficha=await perfilProfesorActual();
   if(!ficha.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
@@ -132,7 +133,7 @@ function renderPostulacionProfesor(raiz){
       <label class="modal-label" for="profesor-nombre">Nombre público</label><input id="profesor-nombre" type="text" maxlength="100" minlength="2" required autocomplete="name">
       <label class="modal-label" for="profesor-presentacion">Qué ramos enseñas y qué experiencia tienes</label><textarea id="profesor-presentacion" minlength="20" maxlength="1500" required></textarea>
       <p class="profesor-info">Nadie verá tus notas. Cada anuncio que prepares necesitará otra aprobación.</p>
-      <div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button><button class="btn-confirm" type="submit">Enviar postulación</button></div>
+      <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button class="btn-confirm" type="submit">Enviar postulación</button></div>
       <p class="profesor-estado" role="status" aria-live="polite"></p>
     </form>`;
   const form=raiz.querySelector('#profesor-postular'),estado=form.querySelector('.profesor-estado');
@@ -151,7 +152,7 @@ function renderPostulacionProfesor(raiz){
       if(typeof cargarPerfilProfesor==='function')cargarPerfilProfesor().then(()=>{
         if(typeof renderSettingsSiAbierto==='function')renderSettingsSiAbierto();
       }).catch(()=>{});
-      raiz.innerHTML='<div class="modal-title" id="modal-titulo">Postulación enviada</div><p class="profesor-info" role="status">Quedó pendiente de revisión. Aún no puedes publicar clases. En Ajustes · Apoyo puedes ver en qué va.</p><div class="modal-btns"><button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button></div>';
+      raiz.innerHTML='<div class="modal-title" id="modal-titulo">Postulación enviada</div><p class="profesor-info" role="status">Quedó pendiente de revisión. Aún no puedes publicar clases. En Ajustes · Apoyo puedes ver en qué va.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>';
       return;
     }
     estado.textContent=resultado.error;boton.disabled=false;enviando=false;
@@ -219,7 +220,7 @@ const ANUNCIO_YA_SE_MOSTRO=new Set(['publicado','pausado','expirado']);
 // aplicar): ahí se usa el total de siempre y todo se cobra como segmentado,
 // que es como se cotizaba antes. Nunca se inventa un reparto.
 async function metricasDeAnuncio(anuncio){
-  const salida={alcance:null,porCanal:null,cortes:[],agregados:null,historial:null,eventos:null,campana:anuncio&&anuncio.campana||null,error:false};
+  const salida={alcance:null,porCanal:null,cortes:[],agregados:null,historial:null,eventos:null,codigos:null,campana:anuncio&&anuncio.campana||null,error:false};
   if(!anuncio||!ANUNCIO_YA_SE_MOSTRO.has(anuncio.estado))return salida;
   // La campaña: personas que vieron, abrieron y contactaron, y días cobrados.
   // Sin el SQL de campañas no hay costo que mostrar, y no se inventa.
@@ -271,6 +272,12 @@ async function metricasDeAnuncio(anuncio){
     const medido=cifras&&!data.anterior&&Number.isFinite(Date.parse(data.desde));
     if(!error&&(anterior||medido))salida.eventos=data;
   }catch(e){} // Nunca usa el agregado heredado como si midiera repeticiones.
+  // Cuántas personas pidieron cada código (anuncio_codigos_tipo.sql). Sin el
+  // SQL o sin descuentos, el embudo termina en los contactos.
+  if(anuncio.descuento_gradehub_pct!=null||anuncio.descuento_vuelve_pct!=null)try{
+    const {data,error}=await supabaseClient.rpc('codigos_pedidos_anuncio',{p_anuncio_id:anuncio.id});
+    if(!error&&Array.isArray(data)){salida.codigos={};data.forEach(f=>{if(Number.isInteger(f.cuentas))salida.codigos[f.tipo]=f.cuentas;});}
+  }catch(e){}
   return salida;
 }
 
@@ -369,7 +376,7 @@ function avanceCampanaAnuncio(a,ahora=Date.now()){
 // Las personas siguen siendo de la campaña. Las veces en total vienen SOLO de
 // resumen_eventos_anuncio: lo medido más una vez por cada persona de antes de
 // la medición. El agregado heredado nunca se usa como sustituto.
-function cifrasClase({alcance,campana,costo,eventos=null},pesos,etiquetaPersonas='personas distintas',conPresupuesto=false){
+function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pesos,etiquetaPersonas='personas distintas',conPresupuesto=false){
   const miles=n=>new Intl.NumberFormat('es-CL').format(n);
   const medido=!!eventos;
   const veces=k=>eventos&&Number.isSafeInteger(eventos[k])&&eventos[k]>=0?eventos[k]:null;
@@ -379,13 +386,16 @@ function cifrasClase({alcance,campana,costo,eventos=null},pesos,etiquetaPersonas
   const etapas=[
     ['Se mostró',campana?campana.vistas:alcance,veces('impresion'),true],
     ['La abrieron',campana?campana.aperturas:null,veces('clic'),false],
-    ['Te contactaron',campana?campana.contactos:null,veces('contacto'),false]];
+    ['Te contactaron',campana?campana.contactos:null,veces('contacto'),false],
+    // El último paso del embudo: quienes pidieron un código en GradeHub.
+    ...(codigos?[['Pidieron el código de primera clase',codigos.primera,null,false,true],['Pidieron el código de alumno que vuelve',codigos.vuelve,null,false,true]]
+      .filter(([t,n])=>Number.isInteger(n)&&(!a||(t.includes('primera')?a.descuento_gradehub_pct:a.descuento_vuelve_pct)!=null)):[])];
   const maxPersonas=Math.max(1,...etapas.map(([,p])=>Number(p)||0));
   const mitad=(v,d)=>`<div><b>${v}</b><small>${d}</small></div>`;
-  const html=etapas.filter(([,p,v,siempre])=>siempre||p!==null&&p!==undefined||v!==null).map(([t,p,v])=>
+  const html=etapas.filter(([,p,v,siempre])=>siempre||p!==null&&p!==undefined||v!==null).map(([t,p,v,,sinVeces])=>
     `<div class="clase-etapa${t==='Te contactaron'?' clase-etapa-contactos':''}"><span>${t}</span><div class="clase-par">${
       [p!==null&&p!==undefined?mitad(miles(p),etiquetaPersonas):campana||!v?mitad('—',etiquetaPersonas):'',
-       medido?mitad(v===null?'—':miles(v),'en total'):''].filter(Boolean).join('<i class="clase-par-sep" aria-hidden="true">/</i>')}</div>${p!==null&&p!==undefined?`<div class="clase-etapa-riel" aria-hidden="true"><i style="transform:scaleX(${(p/maxPersonas).toFixed(4)})"></i></div>`:''}</div>`).join('');
+       medido&&!sinVeces?mitad(v===null?'—':miles(v),'en total'):''].filter(Boolean).join('<i class="clase-par-sep" aria-hidden="true">/</i>')}</div>${p!==null&&p!==undefined?`<div class="clase-etapa-riel" aria-hidden="true"><i style="transform:scaleX(${(p/maxPersonas).toFixed(4)})"></i></div>`:''}</div>`).join('');
   const f=[];
   if(costo&&!costo.sinCosto&&!conPresupuesto)f.push(['Va costando',pesos(costo.total),costo.tope!==null?`de tu tope de ${pesos(costo.tope)}`:'hasta ahora']);
   if(costo&&!costo.sinCosto&&campana&&campana.contactos)f.push(['Por contacto',pesos(Math.round(costo.total/campana.contactos)),'lo que costó cada uno']);

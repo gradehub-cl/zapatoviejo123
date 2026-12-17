@@ -20,18 +20,101 @@ function fechaAgente(valor,vacio){
   return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(fecha);
 }
 const MCP_URL_BASE='https://gradehub.cl/mcp/';
+// ─── CONECTAR, EN TRES PASOS (Lucas, 2026-12-15) ────────────────────────────
+// Antes la pantalla pedía copiar un mensaje para que el agente explicara dónde
+// pegar el enlace, inventar un nombre y recién ahí crear la URL: tres decisiones
+// antes de saber si valía la pena. Ahora la persona elige su agente, crea el
+// enlace con un toque y lee los pasos exactos de ESE agente (HIG: una acción
+// principal por pantalla; divulgación progresiva). Los pasos salen de la ayuda
+// oficial de cada uno (dic-2026): support.claude.com/en/articles/11175166,
+// developers.openai.com/api/docs/guides/developer-mode y
+// support.google.com/gemini/answer/17209137. Si un menú cambia de nombre, se
+// corrige acá; «Otro» queda con el mensaje que le pregunta al propio agente.
+const AGENTES_GUIA={
+  claude:{nombre:'Claude',url:'https://claude.ai/customize/connectors',
+    pasos:['Abre Conectores en Claude, en el navegador o en la app del computador.',
+      'Toca «Agregar» y elige «Agregar conector personalizado».',
+      'Pega el enlace, ponle «GradeHub» y toca «Agregar». Si te pregunta cómo iniciar sesión, elige «Sin inicio de sesión».'],
+    nota:'El plan gratis permite un conector propio. Una vez agregado, también funciona en la app de Claude del celular.'},
+  chatgpt:{nombre:'ChatGPT',url:'https://chatgpt.com/plugins',
+    pasos:['Abre ChatGPT en el navegador del computador, en Plugins.',
+      'Toca «+» y elige agregar un servidor MCP personalizado. Si no aparece, activa el modo de desarrollador en sus ajustes, en Seguridad.',
+      'Pega el enlace como URL del servidor, elige «Sin autenticación» y créalo. En el chat, escribe @GradeHub para usarlo.'],
+    nota:'Se agrega desde la web de ChatGPT, no desde la app del celular.'},
+  gemini:{nombre:'Gemini',url:'https://gemini.google.com/',
+    pasos:['Abre Gemini en el navegador del computador, con tu cuenta personal de Google.',
+      'Entra a sus ajustes, en Apps conectadas, y toca «Agregar una app personalizada».',
+      'Pega el enlace y sigue los pasos. Después aparece también en la app del celular.'],
+    nota:'Con la cuenta de la U no funciona: Google lo permite solo en cuentas personales.'},
+  otro:{nombre:'tu agente',url:'',pasos:null,nota:''}
+};
+// Un brillo de cuatro puntas, monocromo como los demás íconos: no es el logo de
+// Gemini (sus guías de marca no dejan recrearlo) y sirve para «Otro».
+const ICONO_AGENTE_BRILLO='<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 15.5c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z"/>';
+function iconoAgente(clave){
+  if(clave==='claude'||clave==='chatgpt')return MARCAS_AGENTES[clave];
+  return `<svg class="agent-brand-icon agent-brand-generico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${clave==='gemini'?ICONO_AGENTE_BRILLO:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'}</svg>`;
+}
+// El nombre guardado es el del agente elegido: así la lista lo reconoce y
+// muestra su logo, sin pedirle a nadie que invente un nombre.
+function claveDeAgente(nombre){
+  const n=String(nombre||'').toLowerCase();
+  return /claude/.test(n)?'claude':/chatgpt|openai|gpt/.test(n)?'chatgpt':/gemini/.test(n)?'gemini':'otro';
+}
+let agenteElegido='';
+// Para quién es la lista que hay en memoria: Herramientas la necesita sin abrir
+// Ajustes, y una lista de otra cuenta no puede decidir nada.
+let agentesListaDe=null,agentesRevisadosDe=null;
+function agenteYaSeUso(){return agentesConectados.some(a=>a.last_used_at);}
+// «Conectar tu IA» vive en Herramientas hasta que un agente se conecta de
+// verdad (Lucas, 2026-12-15). Crear el enlace no basta: cuenta cuando el agente
+// lo usó al menos una vez. Mientras no sabemos, no se muestra: aparecer y
+// desaparecer en un menú abierto es peor que llegar un segundo tarde.
+function agenteEnHerramientas(){
+  if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor())return false;
+  if(typeof supabaseClient==='undefined'||!supabaseClient)return false;
+  if(agentesListaDe!==currentUser.id){revisarAgentesEnFondo();return false;}
+  return !agenteYaSeUso();
+}
+function revisarAgentesEnFondo(){
+  if(!currentUser||agentesRevisadosDe===currentUser.id||agentesCargando)return;
+  agentesRevisadosDe=currentUser.id;
+  // Después de pintar Inicio: no compite con lo que la persona vino a ver.
+  setTimeout(()=>{if(currentUser&&agentesListaDe!==currentUser.id)cargarAgentesConectados();},1200);
+}
+function alCambiarAgentes(){
+  if(typeof pintarHerramientasInicio==='function')pintarHerramientasInicio();
+  if(typeof renderPerfil==='function'&&document.getElementById('perfil-body'))renderPerfil();
+}
 function pintarAgentesConectados(){
+  pintarEstadoAgentes();
   const raiz=document.getElementById('s-agent-list');if(!raiz)return;
-  if(agentesCargando){raiz.innerHTML='<div class="agent-list-empty" aria-live="polite">Buscando tus agentes conectados…</div>';return;}
-  if(agentesError){raiz.innerHTML=`<div class="agent-list-empty" role="alert">${esc(agentesError)} <button type="button" class="agent-retry" onclick="cargarAgentesConectados()">Reintentar</button></div>`;return;}
-  if(!agentesConectados.length){raiz.innerHTML='<div class="agent-list-empty">Todavía no tienes agentes conectados.</div>';return;}
+  if(agentesCargando&&!agentesConectados.length){raiz.innerHTML='<div class="agent-list-empty" aria-live="polite">Buscando tus agentes conectados…</div>';return;}
+  if(agentesError){raiz.innerHTML=`<div class="agent-list-empty" role="alert">${esc(agentesError)} <button type="button" class="agent-retry" data-ag="recargar">Reintentar</button></div>`;return;}
+  if(!agentesConectados.length){raiz.innerHTML='';return;}
   raiz.innerHTML=agentesConectados.map(a=>{
     const nombre=a.agente||'Agente';
+    const usado=!!a.last_used_at;
     return `<article class="agent-link-card">
-      <div class="agent-link-heading"><div><b>${esc(nombre)}</b><span>Conectado desde ${esc(fechaAgente(a.created_at,'fecha no disponible'))}</span></div><button type="button" class="agent-revoke" onclick="confirmarRevocarAgente('${esc(a.id)}')">Desconectar</button></div>
-      <dl class="agent-link-meta"><div><dt>Último uso</dt><dd>${esc(fechaAgente(a.last_used_at,'Aún no se ha usado'))}</dd></div><div><dt>Vence</dt><dd>${esc(fechaAgente(a.expires_at,'fecha no disponible'))}</dd></div></dl>
+      <div class="agent-link-heading"><span class="agent-link-logo" aria-hidden="true">${iconoAgente(claveDeAgente(nombre))}</span><div><b>${esc(nombre)}</b><span class="agent-link-estado${usado?' agent-link-ok':''}">${usado?'Conectado. Último uso: '+esc(fechaAgente(a.last_used_at,'')):'Esperando: pega el enlace en tu agente'}</span></div><button type="button" class="agent-revoke" data-ag="revocar" data-ag-id="${esc(String(a.id))}">Desconectar</button></div>
+      <dl class="agent-link-meta"><div><dt>Conectado desde</dt><dd>${esc(fechaAgente(a.created_at,'fecha no disponible'))}</dd></div><div><dt>Vence</dt><dd>${esc(fechaAgente(a.expires_at,'fecha no disponible'))}</dd></div></dl>
     </article>`;
   }).join('');
+}
+// La pantalla tiene dos caras. Sin agentes: solo los tres pasos. Con agentes:
+// primero la lista, y conectar otro queda plegado debajo.
+function pintarEstadoAgentes(){
+  const raiz=document.getElementById('s-agentes');if(!raiz)return;
+  const estado=agentesConectados.length?'con':(agentesCargando||agentesListaDe!==(currentUser&&currentUser.id))&&!agentesError?'cargando':'sin';
+  const antes=raiz.dataset.estado;
+  raiz.dataset.estado=estado;
+  const otro=document.getElementById('s-agentes-otro');
+  // Se pliega solo al llegar a «con», y nunca con un enlace recién creado en
+  // pantalla: crearlo agrega una fila, y esconderle el enlace sería absurdo.
+  if(otro&&estado!==antes){
+    if(estado==='con')otro.open=!!agenteUrlActual;
+    else otro.open=true;
+  }
 }
 async function cargarAgentesConectados(){
   if(!currentUser||!supabaseClient)return;
@@ -47,10 +130,19 @@ async function cargarAgentesConectados(){
       const id=String(a.id||'');
       return {id:/^[A-Za-z0-9_-]{1,64}$/.test(id)?id:'',agente:typeof a.agente==='string'?a.agente:'Agente',created_at:a.created_at||null,last_used_at:a.last_used_at||null,expires_at:a.expires_at||null};
     }).filter(a=>a.id);
+    agentesListaDe=usuario.id;
   }catch(e){
     if(currentUser!==usuario)return;
     agentesError='No pudimos cargar tus agentes conectados. Intenta de nuevo en un momento.';
-  }finally{if(currentUser===usuario){agentesCargando=false;pintarAgentesConectados();}}
+  }finally{if(currentUser===usuario){agentesCargando=false;pintarAgentesConectados();alCambiarAgentes();}}
+}
+// «Ya lo pegué»: el agente usa el enlace en cuanto alguien le escribe, así que
+// basta con mirar si ya tiene un último uso.
+async function comprobarAgente(){
+  await cargarAgentesConectados();
+  if(agentesError)return;
+  if(agenteYaSeUso()){showToast('¡Listo! Tu agente ya está conectado.');return;}
+  showToast(agentesConectados.length?'Todavía no llega. Pega el enlace en tu agente y escríbele algo, como «¿cómo voy en mis ramos?».':'Primero crea tu enlace.',!agentesConectados.length);
 }
 // Las RPC del agente exigen sesión: resuelven todo con auth.uid(). Una app que
 // queda abierta días llega con el JWT vencido, y entonces la base contesta "sin
@@ -82,7 +174,8 @@ async function crearUrlAgente(){
   const btn=document.getElementById('s-agent-url-create');
   if(btn){btn.disabled=true;btn.textContent='Creando…';}
   try{
-    const nombre=(document.getElementById('s-agent-url-nombre')||{}).value||'';
+    const guia=AGENTES_GUIA[agenteElegido];
+    const nombre=guia&&agenteElegido!=='otro'?guia.nombre:'Mi agente';
     const {data,error}=await rpcAgente('crear_vinculo_agente',{p_agente:nombre});
     if(currentUser!==usuario)return;
     if(error)throw error;
@@ -92,15 +185,16 @@ async function crearUrlAgente(){
     agenteUrlActual=MCP_URL_BASE+token;
     pintarUrlAgente();
     cargarAgentesConectados();
+    if(typeof track==='function')track('agente_enlace_creado',{agente:agenteElegido||'otro'});
   }catch(e){
     if(currentUser!==usuario)return;
     const motivo=(e&&(e.message||e.msg))||'';
     showToast(sesionCaducada(e)
-      ? 'Tu sesión expiró. Vuelve a entrar y créala otra vez.'
-      : ('No pudimos crear la URL'+(motivo?': '+motivo:'. Intenta de nuevo.')),true);
+      ? 'Tu sesión expiró. Vuelve a entrar y créalo otra vez.'
+      : ('No pudimos crear el enlace'+(motivo?': '+motivo:'. Intenta de nuevo.')),true);
     console.warn('crear_vinculo_agente falló:',e);
   }finally{
-    if(btn&&currentUser===usuario){btn.disabled=false;btn.textContent=agenteUrlActual?'Crear otra URL':'Crear URL de conexión';}
+    if(btn&&currentUser===usuario){btn.disabled=false;pintarFlujoAgente();}
   }
 }
 async function copiarPromptConectorAgente(){
@@ -112,12 +206,158 @@ async function copiarPromptConectorAgente(){
 function pintarUrlAgente(){
   const raiz=document.getElementById('s-agent-url');
   if(!raiz)return;
-  if(!agenteUrlActual){raiz.innerHTML='';return;}
+  if(!agenteUrlActual){raiz.innerHTML='';pintarFlujoAgente();return;}
   raiz.innerHTML=`<div class="agent-url-box">
-    <div class="agent-url-warn">Es como una contraseña: quien la tenga ve tus ramos y notas. Pégala solo en el conector; no la envíes por el chat. No se vuelve a mostrar.</div>
+    <div class="agent-url-warn"><b>Es como una contraseña.</b> Quien la tenga ve tus ramos y notas: pégala solo en el conector, nunca en el chat. No se vuelve a mostrar.</div>
     <code class="agent-url-value">${esc(agenteUrlActual)}</code>
-    <button type="button" class="agent-refresh" onclick="copiarUrlAgente()">Copiar URL del conector</button>
+    <button type="button" class="btn-primary agent-url-copiar" data-ag="copiarUrl">Copiar enlace</button>
   </div>`;
+  pintarFlujoAgente();
+}
+// El paso 1 elige; los pasos 2 y 3 aparecen recién ahí, con lo de ese agente.
+function pintarFlujoAgente(){
+  document.querySelectorAll('#s-agentes [data-ag-elegir]').forEach(b=>{
+    const si=b.dataset.agElegir===agenteElegido;
+    b.setAttribute('aria-checked',si?'true':'false');
+    // Grupo de radio: una sola parada de tabulación (la elegida, o la primera).
+    b.tabIndex=si||(!agenteElegido&&b.dataset.agElegir==='claude')?0:-1;
+  });
+  const flujo=document.querySelectorAll('#s-agentes .agentes-flujo');
+  if(!flujo.length)return;
+  flujo.forEach(li=>{li.hidden=!agenteElegido;});
+  const guia=AGENTES_GUIA[agenteElegido]||AGENTES_GUIA.otro;
+  const crear=document.getElementById('s-agent-url-create');
+  if(crear&&!crear.disabled){
+    crear.textContent=agenteUrlActual?'Crear otro enlace':'Crear mi enlace';
+    crear.className=agenteUrlActual?'agent-refresh agent-url-otro':'btn-primary agent-url-create';
+  }
+  const titulo=document.getElementById('s-agent-paso3');
+  if(titulo)titulo.textContent='Pégalo en '+guia.nombre;
+  const pasos=document.getElementById('s-agent-guia');
+  if(!pasos)return;
+  if(!guia.pasos){
+    pasos.innerHTML=`<p class="settings-help agent-guia-ayuda">Copia este mensaje en el chat de tu agente y te dirá dónde agregar un conector MCP.</p>
+      <div class="agent-prompt-box">
+        <p id="s-agent-prompt-text" class="agent-prompt-text">Quiero conectar GradeHub a este agente mediante una URL MCP. Explícame paso a paso dónde debo agregar un conector o servidor MCP en esta aplicación. No me pidas que envíe la URL por el chat: debo pegarla directamente en la configuración del conector.</p>
+        <button type="button" class="agent-refresh" data-ag="copiarPrompt">Copiar mensaje para mi agente</button>
+      </div>`;
+    return;
+  }
+  pasos.innerHTML=`<ol class="agent-guia">${guia.pasos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+    ${guia.nota?`<p class="settings-help agent-guia-ayuda">${esc(guia.nota)}</p>`:''}
+    <a class="agent-abrir" href="${esc(guia.url)}" target="_blank" rel="noopener">${iconoAgente(agenteElegido)}<span>Abrir ${esc(guia.nombre)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`;
+}
+function elegirAgente(clave){
+  if(!Object.hasOwn(AGENTES_GUIA,clave))return;
+  agenteElegido=clave;pintarFlujoAgente();
+}
+function confirmarRevocarAgenteDesdeBoton(b){confirmarRevocarAgente(b.dataset.agId||'');}
+const ACCIONES_AGENTE={
+  crear:()=>crearUrlAgente(),
+  copiarUrl:()=>copiarUrlAgente(),
+  copiarPrompt:()=>copiarPromptConectorAgente(),
+  copiarIdea:()=>copiarPromptAgente(),
+  comprobar:()=>comprobarAgente(),
+  recargar:()=>cargarAgentesConectados(),
+  revocar:b=>confirmarRevocarAgenteDesdeBoton(b),
+  propuestas:()=>cargarPropuestasPautaAgente({mostrar:true,avisar:true}),
+};
+// Un solo oyente para toda la sección: se repinta seguido y así no hay que
+// volver a engancharla (y no depende de onclick, que la CSP de la web no deja).
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+  document.addEventListener('click',e=>{
+    const b=e.target&&e.target.closest&&e.target.closest('#s-agentes [data-ag],#s-agentes [data-ag-elegir]');
+    if(!b)return;
+    if(b.dataset.agElegir){elegirAgente(b.dataset.agElegir);return;}
+    const accion=ACCIONES_AGENTE[b.dataset.ag];
+    if(typeof accion==='function')accion(b);
+  });
+  // Las flechas recorren el grupo de agentes, como un control segmentado.
+  document.addEventListener('keydown',e=>{
+    const b=e.target&&e.target.closest&&e.target.closest('#s-agentes [data-ag-elegir]');
+    if(!b||!/^Arrow(Left|Right|Up|Down)$/.test(e.key))return;
+    const todos=[...document.querySelectorAll('#s-agentes [data-ag-elegir]')];
+    const i=todos.indexOf(b),paso=/Right|Down/.test(e.key)?1:-1;
+    const sig=todos[(i+paso+todos.length)%todos.length];
+    e.preventDefault();sig.focus();elegirAgente(sig.dataset.agElegir);
+  });
+  document.addEventListener('change',e=>{
+    if(e.target&&e.target.id==='s-agent-prompt-pick')pintarPromptAgente();
+  });
+}
+// La sección completa. Lo que cambia (lista, enlace, pasos) se pinta después.
+function htmlSeccionAgentes(){
+  if(!currentUser)return `<div class="feedback-empty"><b>Necesitas iniciar sesión</b><p>Así puedes conectar tu agente y desconectarlo cuando quieras.</p></div>`;
+  const app=enAppNativa();
+  const opcion=(clave,nombre)=>`<button type="button" class="agent-opcion" role="radio" aria-checked="false" data-ag-elegir="${clave}">${iconoAgente(clave)}<span>${nombre}</span></button>`;
+  return `<div class="agentes" id="s-agentes" data-estado="cargando">
+    <section class="agentes-tuyos" aria-labelledby="s-agentes-tuyos-t">
+      <div class="agent-list-heading"><h3 class="agentes-h" id="s-agentes-tuyos-t">Tus agentes</h3><span>Los puedes desconectar cuando quieras.</span></div>
+      <div id="s-agent-list" class="agent-list" aria-live="polite"></div>
+      <button type="button" class="agent-refresh agent-comprobar-lista" data-ag="comprobar">Actualizar</button>
+    </section>
+
+    <details class="agentes-otro" id="s-agentes-otro" open>
+      <summary class="agentes-otro-sum">Conectar otro agente</summary>
+      <div class="agentes-hero">
+        <div class="agentes-hero-marcas" aria-hidden="true">${MARCAS_AGENTES.claude}${MARCAS_AGENTES.chatgpt}${iconoAgente('gemini')}</div>
+        <h3 class="agentes-hero-t">Conecta tu IA a tus notas</h3>
+        <p class="agentes-hero-p">Pregúntale «¿qué necesito en el examen?» y te contesta con tus notas reales.</p>
+        <ul class="agent-explainer" aria-label="Qué puede hacer">
+          ${app
+            ?'<li><span>Puede leer tus ramos, notas y fechas, simular escenarios y preparar propuestas de ramos, ponderaciones, notas y fechas.</span></li><li class="agent-explainer-no"><span>Tú revisas y eliges qué propuestas aplicar en GradeHub.</span></li>'
+            :'<li><span>Ve tus ramos, notas y fechas, simula escenarios, puede agregar un ramo y proponerte ponderaciones que tú confirmas.</span></li><li class="agent-explainer-no"><span>No puede escribir tus notas ni borrar nada.</span></li>'}
+        </ul>
+      </div>
+      <ol class="agentes-pasos">
+        <li class="agentes-paso">
+          <span class="agentes-num" aria-hidden="true">1</span>
+          <div class="agentes-paso-cuerpo">
+            <h4 class="agentes-paso-t" id="s-agent-paso1">¿Cuál usas?</h4>
+            <div class="agent-opciones" role="radiogroup" aria-labelledby="s-agent-paso1">
+              ${opcion('claude','Claude')}${opcion('chatgpt','ChatGPT')}${opcion('gemini','Gemini')}${opcion('otro','Otro')}
+            </div>
+          </div>
+        </li>
+        <li class="agentes-paso agentes-flujo" hidden>
+          <span class="agentes-num" aria-hidden="true">2</span>
+          <div class="agentes-paso-cuerpo">
+            <h4 class="agentes-paso-t">Crea tu enlace</h4>
+            <p class="settings-help agent-guia-ayuda">Es personal, dura 90 días y lo puedes desconectar cuando quieras.</p>
+            <div id="s-agent-url" class="agent-url-wrap" aria-live="polite"></div>
+            <button type="button" class="btn-primary agent-url-create" id="s-agent-url-create" data-ag="crear">Crear mi enlace</button>
+          </div>
+        </li>
+        <li class="agentes-paso agentes-flujo" hidden>
+          <span class="agentes-num" aria-hidden="true">3</span>
+          <div class="agentes-paso-cuerpo">
+            <h4 class="agentes-paso-t" id="s-agent-paso3">Pégalo en tu agente</h4>
+            <div id="s-agent-guia"></div>
+            <p class="agent-listo">¿Ya lo pegaste? <button type="button" class="agent-refresh" data-ag="comprobar">Comprobar conexión</button></p>
+          </div>
+        </li>
+      </ol>
+    </details>
+
+    <div class="agentes-despues">
+      <div id="s-agent-canvas" class="agent-canvas" hidden></div>
+      <div class="agent-proposal-entry agent-prompt-picker"><div>
+        <b>Ideas para pedirle</b>
+        <span>Elige un mensaje y pégalo en el chat.</span>
+        <select class="feedback-select" id="s-agent-prompt-pick" aria-label="Qué pedirle a tu agente">
+          ${Object.entries(PROMPTS_AGENTE).filter(([,p])=>!p.soloApp||app).map(([clave,p])=>`<option value="${esc(clave)}">${esc(p.titulo)}</option>`).join('')}
+        </select>
+        <span id="s-agent-prompt-bajada">${esc(PROMPTS_AGENTE.repaso.bajada)}</span>
+        <details class="agent-prompt-ver"><summary>Ver el mensaje</summary><span id="s-agent-prompt-texto">${esc(PROMPTS_AGENTE.repaso.texto)}</span></details>
+      </div><button type="button" class="agent-refresh" data-ag="copiarIdea">Copiar</button></div>
+      <div class="agent-proposal-entry"><div><b>Ponderaciones por revisar</b><span>Nada cambia hasta que la confirmes.</span></div><button type="button" class="agent-refresh" data-ag="propuestas">Ver propuestas</button></div>
+    </div>
+  </div>`;
+}
+// Al abrir la sección: se pinta lo que ya se sabe y se pide la lista al día.
+function abrirSeccionAgentes(){
+  if(!currentUser)return;
+  pintarAgentesConectados();pintarUrlAgente();cargarAgentesConectados();cargarCanvasAgente();
 }
 // Lo que un agente hace con GradeHub no es una función de la app: es lo que el
 // estudiante le pide. Estos dos mensajes se copian listos porque escribir uno
@@ -206,6 +446,7 @@ async function copiarUrlAgente(){
 function olvidarUrlAgente(){agenteUrlActual='';}
 function olvidarSesionAgentes(){
   olvidarUrlAgente();agentesConectados=[];agentesCargando=false;agentesError='';
+  agentesListaDe=null;agentesRevisadosDe=null;agenteElegido='';
 }
 function confirmarRevocarAgente(id){
   const agente=agentesConectados.find(a=>a.id===id);
@@ -220,7 +461,7 @@ async function revocarAgente(id){
     if(currentUser!==usuario)return;
     if(error)throw error;
     agentesConectados=agentesConectados.filter(a=>a.id!==id);
-    pintarAgentesConectados();showToast('Agente desconectado');
+    pintarAgentesConectados();alCambiarAgentes();showToast('Agente desconectado');
   }catch(e){if(currentUser===usuario)showToast('No pudimos desconectar ese agente. Intenta de nuevo.',true);}
 }
 
@@ -298,7 +539,7 @@ function pintarCanvasAgente(){
   if(canvasAgente.estado==='conectado'){
     raiz.innerHTML='<div class="agent-canvas-card">'+titulo
       +'<span>Conectado hasta el '+esc(fechaCanvasAgente(canvasAgente.vence))+'. Tu agente lee tus cursos, notas publicadas, avisos y el programa; no entrega tareas ni escribe mensajes.</span>'
-      +error+'<button type="button" class="agent-canvas-quitar" onclick="quitarCanvasAgente()"'+(canvasAgente.ocupado?' disabled':'')+'>Quitar acceso</button></div>';
+      +error+'<button type="button" class="agent-canvas-quitar" data-accion="quitarCanvasAgente"'+(canvasAgente.ocupado?' disabled':'')+'>Quitar acceso</button></div>';
     return;
   }
   if(canvasAgente.desdeApp){
@@ -306,7 +547,7 @@ function pintarCanvasAgente(){
     raiz.innerHTML='<div class="agent-canvas-card">'+titulo
       +'<span>Así puede ver tus cursos, notas publicadas, avisos y el programa, y proponerte cambios que tú revisas. Solo lee: no entrega tareas ni escribe mensajes.</span>'
       +error
-      +'<button type="button" class="settings-reset-btn agent-url-create" onclick="conectarCanvasAgenteDesdeApp()"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Dejar que mi agente lea Canvas')+'</button>'
+      +'<button type="button" class="settings-reset-btn agent-url-create" data-accion="conectarCanvasAgenteDesdeApp"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Dejar que mi agente lea Canvas')+'</button>'
       +'<span class="agent-explainer-no">Usa la conexión de Canvas que ya tienes en esta app. Queda cifrada en GradeHub por 90 días y la puedes quitar acá cuando quieras.</span></div>';
     return;
   }
@@ -316,7 +557,7 @@ function pintarCanvasAgente(){
     +'<p class="settings-help" style="margin-top:0;">En Canvas, entra a tu cuenta, abre su configuración y toca «Nuevo token de acceso». Cópialo y pégalo acá.</p>'
     +'<div class="modal-input"><input type="password" id="s-agent-canvas-token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1234~…" maxlength="120"/></div>'
     +error
-    +'<button type="button" class="settings-reset-btn agent-url-create" onclick="conectarCanvasAgente()"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Conectar Canvas a mi agente')+'</button>'
+    +'<button type="button" class="settings-reset-btn agent-url-create" data-accion="conectarCanvasAgente"'+(canvasAgente.ocupado?' disabled':'')+'>'+(canvasAgente.ocupado?'Conectando…':'Conectar Canvas a mi agente')+'</button>'
     +'<span class="agent-explainer-no">Queda cifrado en GradeHub por 90 días. Lo puedes quitar acá o borrar el token en Canvas cuando quieras.</span></div>';
 }
 async function cargarCanvasAgente(){

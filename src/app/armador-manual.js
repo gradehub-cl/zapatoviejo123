@@ -1,0 +1,585 @@
+// ─── ARMA TU HORARIO A MANO (U sin oferta pública; Lucas, 2026-12-16) ──────
+// En la UC el armador propone horarios con la oferta de BuscaCursos. El resto
+// de las universidades no publica algo así que podamos leer, así que ahí el
+// estudiante elige sus ramos del catálogo y los ubica él mismo en la grilla,
+// tocando los bloques de su U (BLOQUES_HORARIO en src/data/horarios.js; la U o
+// carrera sin tabla usa bloques de una hora, armadorBloquesGenericos).
+//
+// Lo que se guarda es el mismo `horariosGuardados` del armador UC, con
+// `manual: true`: los ramos llevan su sigla si el catálogo la tiene (si no, el
+// nombre hace de clave) y no tienen sección ni NRC. Mientras se arma vive en
+// memoria y se olvida al cambiar de cuenta. Plan A a D, igual que en la UC.
+//
+// Horarios por consenso (Lucas 16-12): cada ramo puede llevar su sección, y
+// lo que otros de la misma U pusieron para ese ramo y sección se sugiere
+// (horario_consenso.sql): desde 1 persona se muestra, con 3 iguales queda
+// confirmado. Lo que se toma de una sugerencia se guarda con `sugerido: true`
+// hasta que la persona lo cambie, para que no cuente como aporte propio.
+//
+// Web, Android e iOS (Lucas 16-12: «casi todo va a los 3 canales»). Sin
+// listeners en el HTML: todo se conecta acá con un solo listener por caja,
+// así este archivo es idéntico en main e ios.
+const ARMADOR_MANUAL_TIPOS=[['CLAS','Clase'],['AYU','Ayudantía']];
+const ARMADOR_MANUAL_DIAS=['L','M','W','J','V','S'];
+let _manual=armadorManualEstado();
+
+function armadorManualEstado(dueno=null){
+  return {dueno,ramos:[],bloques:[],activo:null,tipo:'CLAS',guardado:null,firma:'',verSabado:false};
+}
+// Toda U con cuenta de estudiante que no sea la UC (ahí manda BuscaCursos).
+function armadorManualDisponible(estado=typeof S!=='undefined'?S:null){
+  return !!(estado&&estado.tenant)&&!PROXIMO_UNIVERSIDADES.has(estado.tenant);
+}
+function armadorManualTabla(estado=S){
+  return bloquesHorarioDe(estado.tenant,estado.carrera)||armadorBloquesGenericos();
+}
+// La clave de un ramo: su sigla si la tiene; si no, su nombre. Con la misma
+// limpieza que copiarHorariosGuardados, para que lo guardado calce.
+function armadorManualClave(sigla,nombre){
+  const limpio=x=>String(x||'').replace(/\s+/g,' ').trim();
+  return (limpio(sigla).toUpperCase()||limpio(nombre)).slice(0,60);
+}
+// Lo que cabe en una celda del celular: la sigla, o el nombre acortado.
+function armadorManualCorto(r){
+  if(r.siglaReal)return r.siglaReal;
+  const fuera=new Set(['de','del','la','las','el','los','y','e','en','a','al','para','con','por']);
+  const palabras=String(r.nombre||r.sigla||'').split(/\s+/).filter(Boolean);
+  const ultima=palabras.length>1?palabras[palabras.length-1]:'';
+  const numero=/^([IVX]{1,4}|\d{1,2})$/.test(ultima)?' '+ultima:'';
+  const base=palabras.filter(p=>!fuera.has(p.toLowerCase()));
+  const primera=(base[0]||palabras[0]||'').slice(0,7);
+  return primera+numero;
+}
+// Para la grilla de un plan guardado: sigla, o nombre corto.
+function armadorManualEtiquetas(g){
+  const porClave=new Map((g.ramos||[]).map(r=>[r.sigla,{sigla:r.sigla,nombre:r.nombre,siglaReal:r.sigla!==armadorManualClave('',r.nombre)?r.sigla:''}]));
+  return b=>armadorManualCorto(porClave.get(b.sigla)||{sigla:b.sigla,nombre:b.sigla});
+}
+function armadorManualOrden(){return _manual.ramos.map(r=>r.sigla);}
+function armadorManualFirma(p=_manual){
+  return JSON.stringify([p.ramos.map(r=>[r.sigla,r.seccion??null,!!r.sugerido]),p.bloques.map(b=>[b.sigla,b.dia,b.modulo,b.tipo]).sort()]);
+}
+// Días con clase, ventanas (módulos libres entre dos clases del mismo día) y topes.
+function armadorManualResumen(bloques){
+  const porDia=new Map(),fijos=new Set(),celdas=new Map();
+  for(const b of bloques){
+    if(b.fijo)fijos.add(b.dia);
+    if(!porDia.has(b.dia))porDia.set(b.dia,new Set());
+    porDia.get(b.dia).add(b.modulo);
+    const k=b.dia+'|'+b.modulo;
+    if(!celdas.has(k))celdas.set(k,new Set());
+    celdas.get(k).add(b.sigla);
+  }
+  let ventanas=0;
+  for(const mods of porDia.values()){const l=[...mods].sort((a,b)=>a-b);ventanas+=l[l.length-1]-l[0]+1-l.length;}
+  const topes=[...celdas.entries()].filter(([,s])=>s.size>1).map(([k,s])=>{const [dia,modulo]=k.split('|');return {dia,modulo:Number(modulo),siglas:[...s]};});
+  return {diasFijos:fijos.size,diasTotales:porDia.size,ventanas,topes};
+}
+
+// ── Abrir ───────────────────────────────────────────────────────────────────
+function armadorManualPreparar(){
+  const dueno=proximoDueno();
+  if(_manual.dueno!==dueno)_manual=armadorManualEstado(dueno);
+  armadorManualCargarConsenso();
+  // Las mallas de casi todas las U viven en un archivo aparte: al llegar, el
+  // buscador y las sugerencias de la malla se completan solos.
+  if(typeof cargarMallasUC==='function'&&!(typeof mallasExtraDe==='function'&&mallasExtraDe(S.tenant))){
+    let carga;
+    try{carga=cargarMallasUC(S.tenant);}catch(e){return;}
+    Promise.resolve(carga).then(ok=>{
+      if(!ok||!document.getElementById('am-ramos'))return;
+      armadorManualPintarRamos();
+      const q=document.getElementById('am-buscar');if(q&&q.value)armadorManualBuscar(q.value);
+    }).catch(()=>{});
+  }
+}
+function armadorManualCabeceraTexto(){
+  const t=armadorManualTabla();
+  return t.generica
+    ?'Elige tus ramos del catálogo y toca la grilla para ubicar sus clases. Todavía no tenemos los bloques de tu universidad, así que la grilla va por horas.'
+    :`Elige tus ramos del catálogo y toca la grilla para ubicar sus clases. La grilla usa los bloques de tu universidad (${t.nombre}).`;
+}
+// Teléfono o computador, siempre en una sola hoja: ramos arriba (o a la
+// izquierda en pantalla ancha) y la grilla para tocar.
+function armadorManualAbrir(volviendo=false){
+  armadorManualPreparar();
+  if(!volviendo&&typeof track==='function')track('armador_manual_abierto',{ancho:proximoEsAncho(),tenant:S.tenant});
+  // En computador, entre semestres, el armador vive en la pestaña.
+  if(proximoEsAncho()&&typeof armaHorarioActivo==='function'&&armaHorarioActivo()&&typeof showTab==='function'){
+    if(typeof closeModal==='function')closeModal();showTab('agenda');return;
+  }
+  if(!_manual.ramos.length&&!_manual.guardado){const l=proximoGuardados();if(l.length)armadorManualCargar(l[l.length-1]);}
+  const caja=document.getElementById('modal-content');
+  caja.innerHTML=`<div class="am-hoja">
+    <div class="am-cab">
+      <div class="am-cab-texto"><div class="modal-title">Arma tu horario ${esc(proximoPeriodo()||'')}</div>
+      <p class="modal-desc">${esc(armadorManualCabeceraTexto())}</p></div>
+      <button type="button" class="px-cerrar" data-am="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    ${armadorManualCuerpoHTML()}
+  </div>`;
+  openModal();
+  armadorManualConectar(caja.querySelector('.am-hoja'));
+  armadorManualPintar();
+}
+// Dentro de la pestaña «Arma tu horario» en computador. Si ya está, no se
+// rehace: se perdería lo escrito en el buscador.
+function armadorManualIncrustar(caja){
+  armadorManualPreparar();
+  if(caja.querySelector('.am-incrustado')){armadorManualPintar();return;}
+  if(!_manual.ramos.length&&!_manual.guardado){const l=proximoGuardados();if(l.length)armadorManualCargar(l[l.length-1]);}
+  caja.innerHTML=`<div class="am-hoja am-incrustado">
+    <p class="am-cab-desc">${esc(armadorManualCabeceraTexto())}</p>
+    ${armadorManualCuerpoHTML()}
+  </div>`;
+  armadorManualConectar(caja.querySelector('.am-hoja'));
+  armadorManualPintar();
+}
+function armadorManualCuerpoHTML(){
+  return `<div class="am-planes-zona" id="am-planes"></div>
+    <div class="am-cuerpo">
+      <section class="am-col am-col-ramos" aria-labelledby="am-ramos-titulo">
+        <h3 class="px-col-titulo" id="am-ramos-titulo">Tus ramos</h3>
+        <label class="px-label" for="am-buscar">Agregar ramo</label>
+        <input type="search" id="am-buscar" class="px-buscar" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Nombre o sigla del ramo"/>
+        <div id="am-resultados" class="px-resultados"></div>
+        <div id="am-sugeridos"></div>
+        <ul id="am-ramos" class="am-ramos" aria-live="polite"></ul>
+      </section>
+      <section class="am-col am-col-grilla" aria-label="Tu semana">
+        <div id="am-grilla-zona"></div>
+      </section>
+    </div>`;
+}
+// Un listener por hoja: clics de [data-am] y lo que se escribe en el buscador.
+function armadorManualConectar(hoja){
+  if(!hoja||hoja.dataset.amConectada)return;
+  hoja.dataset.amConectada='1';
+  hoja.addEventListener('click',e=>{
+    const b=e.target&&typeof e.target.closest==='function'?e.target.closest('[data-am]'):null;
+    if(!b||!hoja.contains(b))return;
+    const d=b.dataset;
+    switch(d.am){
+      case 'cerrar':closeModal();break;
+      case 'agregar':armadorManualAgregar(d.sigla||'',d.nombre||'');break;
+      case 'activo':armadorManualElegir(d.clave);break;
+      case 'quitar':armadorManualQuitar(d.clave);break;
+      case 'sabado':_manual.verSabado=!_manual.verSabado;armadorManualPintarGrilla();break;
+      case 'tipo':_manual.tipo=d.tipo==='AYU'?'AYU':'CLAS';armadorManualPintarGrilla();break;
+      case 'celda':armadorManualTocar(d.dia,Number(d.modulo));break;
+      case 'guardar':armadorManualGuardar();break;
+      case 'compartir':armadorManualCompartir();break;
+      case 'plan':armadorManualAbrirGuardado(d.id);break;
+      case 'nuevo':armadorManualNuevo();break;
+      case 'renombrar':armadorManualRenombrar(d.id);break;
+      case 'borrar':armadorManualBorrar(d.id);break;
+      case 'sugerencia':armadorManualAdoptar(Number(d.i));break;
+    }
+  });
+  hoja.addEventListener('input',e=>{
+    if(!e.target)return;
+    if(e.target.id==='am-buscar')armadorManualBuscar(e.target.value);
+    else if(e.target.id==='am-seccion')armadorManualSeccion(e.target.value);
+  });
+}
+
+// ── Elegir ramos ────────────────────────────────────────────────────────────
+// Los ramos del semestre que viene en su malla, que no aprobó ni está cursando.
+function armadorManualSugeridos(estado=S){
+  const objetivo=proximoSemestreObjetivo(estado);
+  if(!estado.carrera||!objetivo)return [];
+  const nombres=((typeof mallaDeCarrera==='function'?mallaDeCarrera(estado.tenant,estado.carrera):null)||{})[objetivo]||[];
+  const hechos=new Set([...(estado.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>normName(r.nombre))),...(estado.ramos||[]).map(r=>normName(r.nombre))]);
+  const ya=new Set(_manual.ramos.map(r=>normName(r.nombre)));
+  const out=[];
+  for(const n of nombres){
+    const nombre=proximoNombreLimpio(n);
+    if(!nombre||hechos.has(normName(nombre))||ya.has(normName(nombre))||out.some(x=>x.nombre===nombre))continue;
+    let sigla='';
+    try{sigla=siglaDeRamo({nombre,origen:{tenant:estado.tenant,carrera:estado.carrera}},estado.tenant)||'';}catch(e){sigla='';}
+    out.push({sigla,nombre});
+  }
+  return out;
+}
+function armadorManualResultados(q,estado=S){
+  const texto=String(q||'').trim();
+  if(!texto)return [];
+  const ya=new Set(_manual.ramos.map(r=>r.sigla)),out=[];
+  for(const r of searchCatalog(texto,estado.tenant,estado.carrera,estado.careerSemestre)){
+    const nombre=proximoNombreLimpio(r.nombre),clave=armadorManualClave(r.sigla,nombre);
+    if(!nombre||ya.has(clave)||out.some(x=>armadorManualClave(x.sigla,x.nombre)===clave))continue;
+    out.push({sigla:String(r.sigla||''),nombre});
+    if(out.length>=6)break;
+  }
+  // Un electivo que el catálogo no tiene: se agrega con lo que escribió.
+  const propio=texto.replace(/\s+/g,' ').slice(0,60);
+  if(texto.length>=3&&!out.some(x=>normName(x.nombre)===normName(propio))&&!ya.has(armadorManualClave('',propio)))out.push({sigla:'',nombre:propio,propio:true});
+  return out;
+}
+function armadorManualBuscar(q){
+  const caja=document.getElementById('am-resultados');
+  if(!caja)return;
+  caja.innerHTML=armadorManualResultados(q).map(r=>`<button type="button" class="px-resultado" data-am="agregar" data-sigla="${esc(r.sigla)}" data-nombre="${esc(r.nombre)}">
+    ${r.sigla?`<span class="px-sigla">${esc(r.sigla)}</span>`:''}<span class="px-nombre">${r.propio?`Agregar «${esc(r.nombre)}»`:esc(r.nombre)}</span></button>`).join('');
+}
+function armadorManualAgregar(sigla,nombre){
+  armadorManualPreparar();
+  nombre=String(nombre||'').replace(/\s+/g,' ').trim().slice(0,80);
+  const clave=armadorManualClave(sigla,nombre);
+  if(!clave)return;
+  if(_manual.ramos.some(r=>r.sigla===clave)){armadorManualElegir(clave);return;}
+  if(_manual.ramos.length>=PROXIMO_MAX_RAMOS){showToast(`Hasta ${PROXIMO_MAX_RAMOS} ramos por semestre`);return;}
+  const siglaReal=String(sigla||'').trim().toUpperCase().slice(0,12);
+  _manual.ramos.push({sigla:clave,nombre:nombre||clave,siglaReal:siglaReal||'',seccion:null,sugerido:false});
+  _manual.activo=clave;
+  if(typeof track==='function')track('armador_manual_ramo',{ramos:_manual.ramos.length});
+  const entrada=document.getElementById('am-buscar');
+  if(entrada){entrada.value='';}
+  armadorManualBuscar('');
+  armadorManualPintar();
+}
+function armadorManualElegir(clave){
+  if(!_manual.ramos.some(r=>r.sigla===clave))return;
+  _manual.activo=clave;
+  armadorManualPintar();
+  document.querySelector(`#am-ramos [data-am="activo"][data-clave="${typeof CSS!=='undefined'&&CSS.escape?CSS.escape(clave):clave}"]`)?.focus();
+}
+function armadorManualQuitar(clave){
+  _manual.ramos=_manual.ramos.filter(r=>r.sigla!==clave);
+  _manual.bloques=_manual.bloques.filter(b=>b.sigla!==clave);
+  if(_manual.activo===clave)_manual.activo=_manual.ramos[0]?.sigla||null;
+  armadorManualPintar();
+  document.getElementById('am-buscar')?.focus();
+}
+// Tocar un bloque pone ahí el ramo elegido; tocarlo otra vez lo saca.
+function armadorManualTocar(dia,modulo){
+  const activo=_manual.activo;
+  if(!activo||!_manual.ramos.some(r=>r.sigla===activo)){showToast('Primero elige o agrega un ramo');document.getElementById('am-buscar')?.focus();return;}
+  const i=_manual.bloques.findIndex(b=>b.sigla===activo&&b.dia===dia&&b.modulo===modulo);
+  const ramo=_manual.ramos.find(r=>r.sigla===activo);
+  if(ramo)ramo.sugerido=false;
+  if(i>=0)_manual.bloques.splice(i,1);
+  else{
+    if(_manual.bloques.length>=120){showToast('Llegaste al máximo de bloques');return;}
+    _manual.bloques.push({sigla:activo,dia,modulo,tipo:_manual.tipo,fijo:_manual.tipo!=='AYU'});
+  }
+  if(typeof vibrar==='function')vibrar('suave');
+  armadorManualPintar();
+  document.querySelector(`#am-grilla-zona [data-am="celda"][data-dia="${dia}"][data-modulo="${modulo}"]`)?.focus();
+}
+
+// ── Pintar ──────────────────────────────────────────────────────────────────
+function armadorManualPintar(){
+  armadorManualPintarPlanes();
+  armadorManualPintarRamos();
+  armadorManualPintarGrilla();
+}
+function armadorManualPintarPlanes(){
+  const zona=document.getElementById('am-planes');
+  if(!zona)return;
+  const lista=proximoGuardados(),g=armadorManualGuardadoVisto();
+  zona.innerHTML=lista.length?`<div class="ah-planes" role="group" aria-label="Planes guardados">${lista.map(x=>`<button type="button" class="ah-plan" data-am="plan" data-id="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.nombre)}</button>`).join('')}
+    ${lista.length<PROXIMO_MAX_GUARDADOS?`<button type="button" class="ah-plan ah-nuevo" data-am="nuevo" aria-pressed="${!g}">+ Nuevo</button>`:''}</div>`:'';
+}
+function armadorManualPintarRamos(){
+  const lista=document.getElementById('am-ramos');
+  if(!lista)return;
+  const orden=armadorManualOrden();
+  lista.innerHTML=_manual.ramos.map(r=>{
+    const n=_manual.bloques.filter(b=>b.sigla===r.sigla).length,activo=r.sigla===_manual.activo;
+    return `<li class="am-ramo${activo?' am-activo':''}">
+      <button type="button" class="am-ramo-elegir" data-am="activo" data-clave="${esc(r.sigla)}" aria-pressed="${activo}">
+        <span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>
+        <span class="am-ramo-texto"><span class="am-ramo-nombre">${esc(r.nombre)}</span>
+        <span class="am-ramo-meta px-num">${r.siglaReal?esc(r.siglaReal)+' · ':''}${Number.isInteger(r.seccion)?`Sección ${r.seccion} · `:''}${n?`${n} bloque${n!==1?'s':''}`:'Sin ubicar'}</span></span>
+      </button>
+      <button type="button" class="px-quitar" data-am="quitar" data-clave="${esc(r.sigla)}" aria-label="Quitar ${esc(r.nombre)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </li>`;
+  }).join('');
+  const sug=document.getElementById('am-sugeridos');
+  if(sug){
+    const s=armadorManualSugeridos().slice(0,8);
+    sug.innerHTML=s.length?`<p class="px-label">De tu malla (${proximoSemestreObjetivo(S)}° semestre)</p><div class="px-chips">${s.map(r=>
+      `<button type="button" class="px-chip am-chip" data-am="agregar" data-sigla="${esc(r.sigla)}" data-nombre="${esc(r.nombre)}" aria-label="Agregar ${esc(r.nombre)}">+ ${esc(r.nombre)}</button>`).join('')}</div>`:'';
+  }
+}
+function armadorManualGrillaHTML(){
+  const t=armadorManualTabla(),orden=armadorManualOrden(),porClave=new Map(_manual.ramos.map(r=>[r.sigla,r]));
+  const nombreDia=Object.fromEntries(DIAS_HORARIO);
+  const dias=ARMADOR_MANUAL_DIAS.filter(d=>d!=='S'||_manual.bloques.some(b=>b.dia==='S')||_manual.verSabado);
+  const tras=t.almuerzo?t.bloques.find(b=>b.inicio===t.almuerzo[1]):null;
+  let filas='';
+  t.bloques.forEach((m,i)=>{
+    const modulo=Number(m.etiqueta);
+    if(tras&&m===tras&&i>0)filas+=`<tr class="px-almuerzo"><th scope="row"><span class="px-oculto">Almuerzo</span></th><td colspan="${dias.length}"><span>Almuerzo</span></td></tr>`;
+    filas+=`<tr><th scope="row"><span class="px-num px-h-ini">${esc(m.inicio)}</span><span class="px-num px-h-fin">${esc(m.fin)}</span></th>`;
+    for(const d of dias){
+      const aca=_manual.bloques.filter(b=>b.dia===d&&b.modulo===modulo);
+      const nombres=aca.map(b=>(porClave.get(b.sigla)||{}).nombre||b.sigla);
+      const estado=aca.length?nombres.join(' y ')+(aca.length>1?', tope':''):'libre';
+      filas+=`<td class="${aca.length>1?'px-tope':''}"><button type="button" class="am-celda${aca.some(b=>b.sigla===_manual.activo)?' am-celda-activa':''}" data-am="celda" data-dia="${d}" data-modulo="${modulo}" aria-label="${esc(`${nombreDia[d]} ${m.inicio} a ${m.fin}: ${estado}`)}">${aca.map(b=>{
+        const r=porClave.get(b.sigla)||{sigla:b.sigla,nombre:b.sigla};
+        return `<span class="am-b ${proximoClaseColor(b.sigla,orden)}${b.fijo?'':' am-b-ayu'}"><span class="am-b-sigla">${esc(armadorManualCorto(r))}</span>${b.fijo?'':'<span class="am-b-tipo">Ayud.</span>'}</span>`;
+      }).join('')}</button></td>`;
+    }
+    filas+='</tr>';
+  });
+  return `<table class="px-grilla px-grilla-grande am-grilla"><thead><tr><th scope="col"><span class="px-oculto">Hora</span></th>${dias.map(d=>`<th scope="col" abbr="${nombreDia[d]}">${nombreDia[d]}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`;
+}
+function armadorManualPintarGrilla(){
+  const zona=document.getElementById('am-grilla-zona');
+  if(!zona)return;
+  const t=armadorManualTabla(),activo=_manual.ramos.find(r=>r.sigla===_manual.activo);
+  const res=armadorManualResumen(_manual.bloques),nombreDia=Object.fromEntries(DIAS_HORARIO);
+  const porClave=new Map(_manual.ramos.map(r=>[r.sigla,r.nombre]));
+  const instruccion=!_manual.ramos.length
+    ?'Agrega un ramo y después toca los bloques donde tiene clases.'
+    :activo?`Toca los bloques donde tienes ${_manual.tipo==='AYU'?'ayudantía':'clases'} de ${activo.nombre}. Tócalo otra vez para sacarlo.`:'Elige un ramo de tu lista para ubicarlo.';
+  const tipos=`<div class="am-tipos" role="group" aria-label="Qué estás ubicando">${ARMADOR_MANUAL_TIPOS.map(([k,txt])=>`<button type="button" class="px-dia am-tipo" data-am="tipo" data-tipo="${k}" aria-pressed="${_manual.tipo===k}">${txt}</button>`).join('')}</div>`;
+  const topes=res.topes.map(x=>`Topan ${proximoLista(x.siglas.map(s=>porClave.get(s)||s))} el ${(nombreDia[x.dia]||x.dia).toLowerCase()} a las ${(armadorModulosValidos()[x.modulo]||[])[0]||''}`);
+  const g=armadorManualGuardadoVisto(),cambios=g&&_manual.firma!==armadorManualFirma();
+  const guardar=!_manual.bloques.length?''
+    :g&&!cambios?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(g.nombre)}»</p>`
+    :`<button type="button" class="ah-principal am-guardar" data-am="guardar">${g?'Guardar cambios':'Guardar horario'}</button>`;
+  const fuente=t.generica?'':`<p class="px-nota am-fuente">Bloques de ${esc(t.nombre)}${t.porConfirmar?', por confirmar con la universidad':''}.${t.fuente?` <a href="${esc(t.fuente)}" target="_blank" rel="noopener">Fuente</a>`:''}</p>`;
+  zona.innerHTML=`<p class="am-instruccion" role="status">${esc(instruccion)}</p>
+    ${activo?armadorManualSeccionHTML(activo):''}
+    ${_manual.ramos.length?tipos:''}
+    <div class="am-grilla-caja">${armadorManualGrillaHTML()}</div>
+    ${_manual.ramos.length&&!_manual.bloques.some(b=>b.dia==='S')?`<button type="button" class="px-enlace am-sabado" data-am="sabado">${_manual.verSabado?'Quitar el sábado':'Agregar el sábado'}</button>`:''}
+    ${_manual.bloques.length?`<p class="px-resumen px-num am-resumen">${res.diasTotales} día${res.diasTotales!==1?'s':''} con clases · ${res.ventanas} ventana${res.ventanas!==1?'s':''}</p>`:''}
+    ${topes.length?`<ul class="px-avisos">${topes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    <div class="am-acciones">${guardar}${_manual.bloques.length?'<button type="button" class="btn-cancel am-compartir" data-am="compartir">Compartir</button>':''}</div>
+    ${g?`<div class="am-plan-acciones"><button type="button" class="px-enlace" data-am="renombrar" data-id="${esc(g.id)}">Renombrar</button><button type="button" class="px-enlace am-borrar" data-am="borrar" data-id="${esc(g.id)}">Borrar plan</button></div>`:''}
+    ${fuente}`;
+}
+
+// ── Guardar ─────────────────────────────────────────────────────────────────
+function armadorManualGuardadoVisto(){
+  return _manual.guardado?proximoGuardados().find(g=>g.id===_manual.guardado)||null:null;
+}
+function armadorManualPlan(base){
+  const res=armadorManualResumen(_manual.bloques);
+  const conBloques=new Set(_manual.bloques.map(b=>b.sigla));
+  return {
+    id:base?base.id:uid(),nombre:base?base.nombre:proximoNombreLibre(),periodo:base?base.periodo:proximoPeriodo(),
+    creado:base?.creado||new Date().toISOString(),manual:true,diasLibres:[],tabla:armadorManualTabla().clave,
+    ramos:_manual.ramos.filter(r=>conBloques.has(r.sigla)).map(r=>({sigla:r.sigla,nombre:String(r.nombre||'').slice(0,80),seccion:Number.isInteger(r.seccion)?r.seccion:null,nrc:null,profesores:[],otras:[],...(r.sugerido?{sugerido:true}:{})})),
+    bloques:_manual.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.tipo,fijo:!!b.fijo})),
+    inscritos:base&&Array.isArray(base.inscritos)?base.inscritos.filter(s=>conBloques.has(s)):[],
+    diasFijos:res.diasFijos,ventanas:res.ventanas,
+  };
+}
+function armadorManualGuardar(){
+  if(!_manual.bloques.length){showToast('Ubica al menos un ramo en la grilla');return;}
+  const base=armadorManualGuardadoVisto();
+  if(!base&&proximoGuardados().length>=PROXIMO_MAX_GUARDADOS){showToast(`Puedes guardar hasta ${PROXIMO_MAX_GUARDADOS} planes, del A al D. Borra uno para guardar otro.`);return;}
+  const limpio=copiarHorariosGuardados([armadorManualPlan(base)])[0];
+  if(!limpio){showToast('No se pudo guardar este horario',true);return;}
+  S.horariosGuardados=base?proximoGuardados().map(x=>x.id===base.id?limpio:x):[...proximoGuardados(),limpio];
+  save();
+  _manual.guardado=limpio.id;_manual.firma=armadorManualFirma();
+  if(typeof track==='function')track('proximo_horario_guardado',{ramos:limpio.ramos.length,total:S.horariosGuardados.length,manual:true,cambio:!!base});
+  showToast(base?`«${limpio.nombre}» quedó al día`:`Guardado como «${limpio.nombre}»`);
+  armadorManualPintar();
+  armadorManualRefrescarPestana();
+}
+// La pestaña «Arma tu horario» del teléfono muestra los mismos planes.
+function armadorManualRefrescarPestana(){
+  if(typeof pintarArmaHorario==='function'&&document.getElementById('screen-agenda')?.classList?.contains('arma-horario')&&!document.querySelector('#arma-horario .am-incrustado'))pintarArmaHorario();
+}
+function armadorManualCargar(g){
+  const tabla=armadorManualTabla(),validos=new Set(tabla.bloques.map(b=>Number(b.etiqueta)));
+  _manual.guardado=g.id;
+  _manual.ramos=g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||r.sigla,siglaReal:r.sigla!==armadorManualClave('',r.nombre)?r.sigla:'',seccion:Number.isInteger(r.seccion)&&r.seccion>0?r.seccion:null,sugerido:r.sugerido===true}));
+  _manual.bloques=(g.bloques||[]).filter(b=>validos.has(b.modulo)).map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.fijo===false?'AYU':'CLAS',fijo:b.fijo!==false}));
+  _manual.activo=_manual.ramos[0]?.sigla||null;
+  _manual.firma=armadorManualFirma();
+}
+function armadorManualAbrirGuardado(id){
+  armadorManualPreparar();
+  const g=proximoGuardados().find(x=>x.id===id);
+  if(!g)return;
+  armadorManualCargar(g);
+  if(typeof track==='function')track('proximo_horario_abierto',{manual:true});
+  if(document.getElementById('am-grilla-zona'))armadorManualPintar();else armadorManualAbrir(true);
+}
+function armadorManualNuevo(){
+  _manual=armadorManualEstado(proximoDueno());
+  armadorManualPintar();
+  document.getElementById('am-buscar')?.focus();
+}
+function armadorManualRenombrar(id){
+  const g=proximoGuardados().find(x=>x.id===id),zona=document.querySelector('#am-grilla-zona .am-plan-acciones');
+  if(!g||!zona)return;
+  zona.innerHTML=`<label class="px-label" for="am-renombrar">Nombre del plan</label><input type="text" id="am-renombrar" class="px-buscar" maxlength="60" value="${esc(g.nombre)}" autocomplete="off"/>`;
+  const campo=document.getElementById('am-renombrar');
+  const listo=()=>{
+    if(!campo.isConnected)return;
+    const nombre=String(campo.value||'').replace(/\s+/g,' ').trim().slice(0,60);
+    if(nombre&&nombre!==g.nombre){S.horariosGuardados=proximoGuardados().map(x=>x.id===id?{...x,nombre}:x);save();}
+    armadorManualPintar();armadorManualRefrescarPestana();
+  };
+  campo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();listo();}});
+  campo.addEventListener('blur',listo);
+  campo.focus();campo.select?.();
+}
+function armadorManualBorrar(id){
+  const g=proximoGuardados().find(x=>x.id===id);
+  if(!g)return;
+  showConfirm(`¿Borrar «${g.nombre}»?`,'Se borra de todos tus dispositivos. Tus ramos y notas no cambian.',()=>{
+    S.horariosGuardados=proximoGuardados().filter(x=>x.id!==id);
+    save();
+    _manual=armadorManualEstado(proximoDueno());
+    showToast('Horario borrado');
+    armadorManualPintar();armadorManualRefrescarPestana();
+  },{label:'Borrar',focusCancel:true});
+}
+
+// ── Sección y horarios de otros ─────────────────────────────────────────────
+// La RPC horario_consenso trae, para la U, la tabla de bloques y el período
+// que se está armando, los bloques que otros pusieron por ramo y sección. Se
+// pide al abrir y cada 15 minutos (lo que tarda el servidor en refrescar);
+// sin sesión no hay nada que pedir. No se guarda en la cuenta: envejece.
+let _manualConsenso={clave:'',mapa:new Map(),hasta:0,pidiendo:false};
+const ARMADOR_MANUAL_CONSENSO_MS=15*60*1000,ARMADOR_MANUAL_CONFIRMADO=3;
+const armadorManualNormClave=s=>String(s||'').trim().toLowerCase()
+  .replace(/[áéíóúüñ]/g,c=>({á:'a',é:'e',í:'i',ó:'o',ú:'u',ü:'u',ñ:'n'})[c]).replace(/\s+/g,' ');
+// «L1,W1,V3a» → bloques. Lo que no calza se descarta.
+function armadorManualBloquesDeTexto(texto){
+  const out=[];
+  for(const p of String(texto||'').split(',')){
+    const m=/^([LMWJVS])(\d{1,2})(a?)$/.exec(p);
+    if(m)out.push({dia:m[1],modulo:Number(m[2]),fijo:!m[3]});
+  }
+  return out;
+}
+function armadorManualConsensoDeFilas(filas){
+  const mapa=new Map();
+  for(const f of Array.isArray(filas)?filas:[]){
+    if(!f||typeof f.ramo_key!=='string'||!Number.isSafeInteger(f.respaldos)||f.respaldos<1)continue;
+    const bloques=armadorManualBloquesDeTexto(f.bloques);
+    if(!bloques.length)continue;
+    const k=armadorManualNormClave(f.ramo_key);
+    if(!mapa.has(k))mapa.set(k,[]);
+    mapa.get(k).push({seccion:Number.isInteger(f.seccion)&&f.seccion>0?f.seccion:null,bloques,respaldos:f.respaldos});
+  }
+  return mapa;
+}
+function armadorManualCargarConsenso(){
+  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient||!S.tenant)return;
+  const tabla=armadorManualTabla().clave,periodo=proximoPeriodo();
+  if(!tabla||!periodo)return;
+  const clave=[currentUser.id,S.tenant,tabla,periodo].join('|');
+  if(_manualConsenso.pidiendo||(_manualConsenso.clave===clave&&Date.now()<_manualConsenso.hasta))return;
+  if(_manualConsenso.clave!==clave)_manualConsenso={clave,mapa:new Map(),hasta:0,pidiendo:false};
+  _manualConsenso.pidiendo=true;
+  Promise.resolve(supabaseClient.rpc('horario_consenso',{p_tenant:S.tenant,p_tabla:tabla,p_periodo:periodo})).then(r=>{
+    if(_manualConsenso.clave!==clave)return;
+    _manualConsenso.pidiendo=false;
+    // Sin la función (SQL sin aplicar) o sin red: se reintenta al minuto.
+    if(!r||r.error||!Array.isArray(r.data)){_manualConsenso.hasta=Date.now()+60*1000;return;}
+    _manualConsenso.mapa=armadorManualConsensoDeFilas(r.data);
+    _manualConsenso.hasta=Date.now()+ARMADOR_MANUAL_CONSENSO_MS;
+    if(_manualConsenso.mapa.size&&document.getElementById('am-grilla-zona'))armadorManualPintarGrilla();
+  },()=>{if(_manualConsenso.clave===clave){_manualConsenso.pidiendo=false;_manualConsenso.hasta=Date.now()+60*1000;}});
+}
+// Sugerencias para un ramo: primero las de su sección (si la puso), después
+// el resto, la más respaldada antes. Solo bloques que existen en su tabla.
+function armadorManualSugerencias(r,mapa=_manualConsenso.mapa){
+  const lista=(mapa&&mapa.get(armadorManualNormClave(r.sigla)))||[];
+  const validos=new Set(armadorManualTabla().bloques.map(b=>Number(b.etiqueta)));
+  const propia=Number.isInteger(r.seccion)?r.seccion:null;
+  return lista.filter(x=>x.bloques.every(b=>validos.has(b.modulo)))
+    .map(x=>({...x,suya:propia!==null&&x.seccion===propia}))
+    .sort((a,b)=>(b.suya-a.suya)||(b.respaldos-a.respaldos)||((a.seccion??999)-(b.seccion??999)))
+    .slice(0,6);
+}
+// «Lu y Mi 08:30 · Vi 10:15 ayud.»
+function armadorManualDescribir(bloques){
+  const modulos=armadorModulosValidos(),corto={L:'Lu',M:'Ma',W:'Mi',J:'Ju',V:'Vi',S:'Sá'},grupos=new Map();
+  for(const b of [...bloques].sort((a,b)=>a.modulo-b.modulo||ARMADOR_MANUAL_DIAS.indexOf(a.dia)-ARMADOR_MANUAL_DIAS.indexOf(b.dia))){
+    const k=b.modulo+(b.fijo?'':'a');
+    if(!grupos.has(k))grupos.set(k,{modulo:b.modulo,fijo:b.fijo,dias:[]});
+    if(!grupos.get(k).dias.includes(b.dia))grupos.get(k).dias.push(b.dia);
+  }
+  return [...grupos.values()].map(g=>`${proximoLista(g.dias.map(d=>corto[d]||d))} ${(modulos[g.modulo]||[])[0]||g.modulo}${g.fijo?'':' ayud.'}`).join(' · ');
+}
+function armadorManualRespaldoTexto(n){
+  return n>=ARMADOR_MANUAL_CONFIRMADO?`Confirmado por ${n} estudiantes`:n===1?'Lo puso 1 estudiante':`Lo pusieron ${n} estudiantes`;
+}
+function armadorManualSeccionHTML(r){
+  const sug=armadorManualSugerencias(r);
+  _manual.sugerencias=sug;
+  const actual=new Set(_manual.bloques.filter(b=>b.sigla===r.sigla).map(b=>b.dia+b.modulo+(b.fijo?'':'a')));
+  const igual=x=>x.bloques.length===actual.size&&x.bloques.every(b=>actual.has(b.dia+b.modulo+(b.fijo?'':'a')));
+  return `<div class="am-seccion-zona">
+    <label class="px-label am-seccion-label" for="am-seccion">Sección de ${esc(r.nombre)} <span class="am-opcional">(opcional)</span></label>
+    <input type="text" id="am-seccion" class="am-seccion px-num" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${Number.isInteger(r.seccion)?r.seccion:''}"/>
+    ${sug.length?`<p class="px-label am-sug-titulo">Lo que pusieron otros de tu U</p>
+    <div class="am-sugerencias">${sug.map((x,i)=>{const puesto=igual(x);return `<button type="button" class="am-sugerencia" data-am="sugerencia" data-i="${i}" aria-pressed="${puesto}">
+      <span class="am-sug-cab">${x.seccion?`Sección ${x.seccion}`:'Sin sección'}${puesto?' · puesto':''}</span>
+      <span class="am-sug-horas px-num">${esc(armadorManualDescribir(x.bloques))}</span>
+      <span class="am-sug-resp">${esc(armadorManualRespaldoTexto(x.respaldos))}</span></button>`;}).join('')}</div>`:''}
+  </div>`;
+}
+function armadorManualSeccion(valor){
+  const r=_manual.ramos.find(x=>x.sigla===_manual.activo);
+  if(!r)return;
+  const n=Number(String(valor||'').replace(/\D/g,'').slice(0,3));
+  r.seccion=Number.isInteger(n)&&n>0?n:null;
+  // Repintar solo las sugerencias y el botón de guardar, sin perder el foco.
+  const zona=document.getElementById('am-grilla-zona');
+  if(!zona)return;
+  const campo=document.getElementById('am-seccion'),pos=campo?campo.selectionStart:null;
+  armadorManualPintarGrilla();
+  const nuevo=document.getElementById('am-seccion');
+  if(nuevo){nuevo.focus();if(pos!==null&&nuevo.setSelectionRange)nuevo.setSelectionRange(pos,pos);}
+  armadorManualPintarRamos();
+}
+// Tomar una sugerencia reemplaza los bloques de ese ramo.
+function armadorManualAdoptar(i){
+  const x=(_manual.sugerencias||[])[i],r=_manual.ramos.find(y=>y.sigla===_manual.activo);
+  if(!x||!r)return;
+  const otros=_manual.bloques.filter(b=>b.sigla!==r.sigla);
+  _manual.bloques=[...otros,...x.bloques.map(b=>({sigla:r.sigla,dia:b.dia,modulo:b.modulo,tipo:b.fijo?'CLAS':'AYU',fijo:b.fijo}))].slice(0,120);
+  if(x.seccion)r.seccion=x.seccion;
+  r.sugerido=true;
+  if(typeof track==='function')track('armador_manual_sugerencia',{respaldos:x.respaldos,seccion:!!x.seccion});
+  if(typeof vibrar==='function')vibrar('suave');
+  showToast(x.seccion?`Pusimos el horario de la sección ${x.seccion}`:'Pusimos ese horario');
+  armadorManualPintar();
+}
+
+// ── Compartir ───────────────────────────────────────────────────────────────
+// Texto por día, con el nombre de cada ramo. Sin hoja de compartir, se copia.
+function armadorManualTexto(plan=_manual,periodo=proximoPeriodo()){
+  const nombreDia=Object.fromEntries(DIAS_HORARIO),modulos=armadorModulosValidos();
+  const nombre=new Map(plan.ramos.map(r=>[r.sigla,r.nombre||r.sigla]));
+  const dias=ARMADOR_MANUAL_DIAS.filter(d=>plan.bloques.some(b=>b.dia===d));
+  const lineas=dias.map(d=>`${nombreDia[d]}: ${plan.bloques.filter(b=>b.dia===d).sort((a,b)=>a.modulo-b.modulo)
+    .map(b=>`${nombre.get(b.sigla)||b.sigla} ${(modulos[b.modulo]||[])[0]||b.modulo}${b.fijo?'':' (ayud.)'}`).join(', ')}`);
+  return [`Mi horario ${periodo}`,'',...lineas,'','Armado con GradeHub · gradehub.cl'].join('\n');
+}
+async function armadorManualCompartir(){
+  const texto=armadorManualTexto();
+  if(typeof track==='function')track('proximo_horario_compartido',{ramos:_manual.ramos.length,manual:true});
+  const nav=typeof navigator!=='undefined'?navigator:{};
+  try{if(typeof nav.share==='function'){await nav.share({text:texto});return;}}
+  catch(e){if(e&&e.name==='AbortError')return;}
+  try{await nav.clipboard.writeText(texto);showToast('Horario copiado');}
+  catch(e){showToast('No se pudo compartir');}
+}
+// Al empezar el semestre, los bloques de un plan hecho a mano pasan a ser el
+// horario del ramo, con las horas de la tabla de la U.
+function armadorManualHorarioRamo(bloques,tenant=S.tenant){
+  const modulos=armadorModulosValidos(tenant),grupos=new Map();
+  for(const b of bloques||[]){
+    const h=modulos[b.modulo];
+    if(!h)continue;
+    const tipo=b.fijo===false?'Ayudantía':'Cátedra',k=h[0]+'|'+h[1]+'|'+tipo;
+    if(!grupos.has(k))grupos.set(k,{dias:[],inicio:h[0],fin:h[1],sala:'',tipo});
+    if(!grupos.get(k).dias.includes(b.dia))grupos.get(k).dias.push(b.dia);
+  }
+  return copiarHorario([...grupos.values()]);
+}

@@ -88,7 +88,7 @@ const TOKEN = 'c'.repeat(64);
     supabaseClient={rpc:async(n,a)=>{rpcs.push({n,a});return n==='listar_propuestas_pauta_agente'?{data:filas,error:null}:{data:[],error:null}}};`);
   await run('cargarPropuestasPautaAgente()');
   chk('carga la propuesta de horario', run('propuestasHorarioVigentes().length') === 1);
-  chk('sale en «De tu agente» con su destino', /Horario de clases/.test(get('home-agente').innerHTML) && new RegExp(`abrirPropuestaHorario\\('${ID}'\\)`).test(get('home-agente').innerHTML));
+  chk('sale en «De tu agente» con su destino', /Horario de clases/.test(get('home-agente').innerHTML) && new RegExp(`data-accion="abrirPropuestaHorario" data-args="\\[&quot;${ID}&quot;\\]"`).test(get('home-agente').innerHTML));
   chk('nada se guardó al cargar', run('S.ramos[0].horario.length') === 2 && run('typeof guardados') === 'undefined');
   run(`abrirPropuestaHorario('${ID}')`);
   const hoja = get('modal-content').innerHTML;

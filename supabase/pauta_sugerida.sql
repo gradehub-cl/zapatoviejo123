@@ -1,6 +1,6 @@
--- Aplicar manualmente después de consenso_periodo.sql. Reaplicable.
+-- Aplicar manualmente después de programas_proteccion.sql y consenso_periodo.sql. Reaplicable.
 begin;
-create or replace function public.pauta_sugerida(
+create or replace function public.pauta_sugerida_datos(
   p_tenant text, p_periodo text, p_ramo_key text, p_seccion integer default null
 )
 returns table(estructura jsonb, huella text, respaldos integer)
@@ -103,6 +103,19 @@ language sql stable security definer set search_path = '' as $$
   where g.n=(select max(n) from grupos)
   order by g.huella collate "C"
   limit 2;
+$$;
+-- Compuerta (programas_proteccion.sql, 15-12-2026): la consulta de arriba
+-- queda interna; la pública cuenta la entrega y aplica los topes por cuenta.
+revoke all on function public.pauta_sugerida_datos(text,text,text,integer) from public,anon,authenticated;
+create or replace function public.pauta_sugerida(
+  p_tenant text, p_periodo text, p_ramo_key text, p_seccion integer default null
+)
+returns table(estructura jsonb, huella text, respaldos integer)
+language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if not public.programas_permitir(p_tenant,p_ramo_key) then return; end if;
+  return query select * from public.pauta_sugerida_datos(p_tenant,p_periodo,p_ramo_key,p_seccion);
+end;
 $$;
 revoke all on function public.pauta_sugerida(text,text,text,integer) from public,anon;
 grant execute on function public.pauta_sugerida(text,text,text,integer) to authenticated;

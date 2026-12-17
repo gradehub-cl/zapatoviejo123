@@ -190,7 +190,7 @@ let excelTextoPegado='';
 
 function excelOfertaOnboardingHTML(){
   if(!enAppNativa()||!(S.ramos||[]).some(r=>(r.categorias||[]).length))return '';
-  return `<button type="button" class="ob-excel-enlace" onclick="abrirNotasDesdeExcel()">¿Llevabas tus notas en Excel? Pégalas acá</button>`;
+  return `<button type="button" class="ob-excel-enlace" data-accion="abrirNotasDesdeExcel">¿Llevabas tus notas en Excel? Pégalas acá</button>`;
 }
 
 function abrirNotasDesdeExcel(conservarTexto){
@@ -201,11 +201,11 @@ function abrirNotasDesdeExcel(conservarTexto){
     <p class="modal-desc">En Excel, Numbers o Google Sheets, selecciona las celdas con tus ramos, evaluaciones y notas, cópialas y pégalas acá. Antes de guardar vas a ver dónde queda cada una.</p>
     <textarea id="m-excel-texto" class="horario-importar-texto" rows="6" maxlength="${EXCEL_MAX_TEXTO}" autocomplete="off" autocapitalize="none" spellcheck="false"
       aria-label="Celdas copiadas de tu planilla" aria-describedby="m-excel-aviso" placeholder="Cálculo II&#9;I1&#9;5,4"
-      oninput="document.getElementById('m-excel-leer').disabled=!this.value.trim()">${esc(excelTextoPegado)}</textarea>
+      data-al-escribir="habilitarSiHayTexto" data-args="[&quot;m-excel-leer&quot;,&quot;$this&quot;]">${esc(excelTextoPegado)}</textarea>
     <p class="settings-help" id="m-excel-aviso" role="status" aria-live="polite">El texto no sale de tu teléfono.</p>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Ahora no</button>
-      <button type="button" class="btn-confirm" id="m-excel-leer" ${excelTextoPegado.trim()?'':'disabled'} onclick="revisarNotasDesdeExcel()">Revisar</button>
+      <button type="button" class="btn-cancel" data-accion="closeModal">Ahora no</button>
+      <button type="button" class="btn-confirm" id="m-excel-leer" ${excelTextoPegado.trim()?'':'disabled'} data-accion="revisarNotasDesdeExcel">Revisar</button>
     </div>`;
   openModal();
 }
@@ -243,7 +243,7 @@ function renderRevisionExcel(){
   const filasSinEval=sinEval.map(n=>{
     const ramo=S.ramos.find(r=>r.id===n.ramoId);
     return `<li><label for="m-excel-cat-${n.i}">${esc(ramo.nombre)} · ${esc(n.evaluacion)} <b>${fmtNota(n.valor)}</b></label>
-      <select id="m-excel-cat-${n.i}" onchange="asignarNotaExcel(${n.i},this.value)">
+      <select id="m-excel-cat-${n.i}" data-al-cambiar="asignarNotaExcel" data-args="${argsAccion(n.i,'$valor')}">
         <option value="">No agregar</option>${(ramo.categorias||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}
       </select></li>`;
   }).join('');
@@ -257,8 +257,8 @@ function renderRevisionExcel(){
     ${ramosSinCalce.length?`<p class="settings-help">No encontramos ${ramosSinCalce.length===1?'este ramo':'estos ramos'} en tu semestre, así que no se agrega${sinRamo.length===1?'':'n'} ${sinRamo.length===1?'su nota':`sus ${sinRamo.length} notas`}: ${ramosSinCalce.map(esc).join(', ')}.</p>`:''}
     <p class="settings-help">Si una evaluación ya tiene nota, se queda como está.</p>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="abrirNotasDesdeExcel(true)">Atrás</button>
-      <button type="button" class="btn-confirm" ${total?'':'disabled'} onclick="guardarNotasDesdeExcel()">${total?`Guardar ${total} nota${total!==1?'s':''}`:'Guardar'}</button>
+      <button type="button" class="btn-cancel" data-accion="abrirNotasDesdeExcel" data-args="[true]">Atrás</button>
+      <button type="button" class="btn-confirm" ${total?'':'disabled'} data-accion="guardarNotasDesdeExcel">${total?`Guardar ${total} nota${total!==1?'s':''}`:'Guardar'}</button>
     </div>`;
 }
 

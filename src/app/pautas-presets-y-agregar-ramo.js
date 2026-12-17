@@ -188,10 +188,10 @@ function openAddRamoModal(despuesDeAgregar,despuesDeCancelar){
     <div class="modal-input"><input type="text" id="m-ramo-search" placeholder="${ejemploRamo}" maxlength="${NOMBRE_MAX}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="m-ramo-error"/></div>
     <p id="m-ramo-error" role="alert" hidden style="margin:7px 0 0;font-size:0.75rem;line-height:1.4;color:var(--red);"></p>
     ${hayCatalogo?'<div id="m-ramo-results" class="cat-results"></div>':''}
-    ${fuenteHorarioFoto()?'<button type="button" class="horario-importar-link" onclick="abrirImportarHorarioBuscacursos()">Subir foto de tu horario</button>':''}
+    ${fuenteHorarioFoto()?'<button type="button" class="horario-importar-link" data-accion="abrirImportarHorarioBuscacursos">Subir tu horario (foto, PDF o calendario)</button>':''}
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" id="m-add-ramo-btn" onclick="confirmarAgregarRamoConSeccion()">Agregar ramo</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" id="m-add-ramo-btn" data-accion="confirmarAgregarRamoConSeccion">Agregar ramo</button>
     </div>`;
   openModal();
 
@@ -254,15 +254,15 @@ function renderCatalogResults(q){
   box.innerHTML=res.map((r,i)=>{
     const tengo=yaTengo.has(normName(r.nombre));
     const seccion=tengo?'':selectorSeccionRamoHTML(r.nombre,S.tenant,S.carrera,r.sigla,'agregar-seccion-'+i);
-    const agregar=`addFromCatalogCodificado('${obCodificarNombre(r.nombre)}','${obCodificarNombre(r.sigla||'')}')`;
-    const accion=tengo?'disabled':seccion?`aria-expanded="false" aria-controls="agregar-desplegable-${i}" onclick="desplegarSeccionCatalogo(this)"`:`onclick="${agregar}"`;
+    const agregar=`data-accion="addFromCatalogCodificado" data-args="${argsAccion(obCodificarNombre(r.nombre),obCodificarNombre(r.sigla||''))}"`;
+    const accion=tengo?'disabled':seccion?`aria-expanded="false" aria-controls="agregar-desplegable-${i}" data-accion="desplegarSeccionCatalogo" data-args="[&quot;$this&quot;]"`:agregar;
     return `<div class="cat-hit-fila"><button class="cat-hit${tengo?' ya':''}" ${accion}>
       <span class="cat-hit-info">
         <span class="cat-hit-name">${esc(r.nombre)}</span>
         <span class="cat-hit-meta">${obCatalogMeta(r)}</span>
       </span>
       ${tengo?'<span class="cat-hit-tag">ya lo tienes</span>':'<span class="chevron-r">+</span>'}
-    </button>${seccion?`<div class="cat-hit-desplegable" id="agregar-desplegable-${i}" hidden>${seccion}<button type="button" class="btn-primary cat-hit-agregar" onclick="${agregar}">Agregar ${esc(r.nombre)}</button></div>`:''}</div>`;
+    </button>${seccion?`<div class="cat-hit-desplegable" id="agregar-desplegable-${i}" hidden>${seccion}<button type="button" class="btn-primary cat-hit-agregar" ${agregar}>Agregar ${esc(r.nombre)}</button></div>`:''}</div>`;
   }).join('');
 }
 

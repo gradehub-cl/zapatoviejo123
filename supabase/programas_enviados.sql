@@ -185,6 +185,20 @@ begin
  select * into p from public.programas_enviados where user_id=uid and ruta=p_ruta;
  if found then return jsonb_build_object('id',p.id); end if;
  codigo:=upper(nullif(btrim(p_sigla),''));
+ -- Quien subió su PDF sin permitir la lectura y vuelve a subir el MISMO archivo
+ -- con permiso: se actualiza su envío pendiente en vez de tomarlo como
+ -- duplicado, para que la lectura pueda partir (16-12-2026). Solo su propia
+ -- fila; el permiso nunca se da por otra persona. La app borra la copia nueva.
+ if coalesce(p_autoriza_ia,false) then
+  select * into p from public.programas_enviados e where e.user_id=uid and e.tenant=p_tenant
+   and e.sigla is not distinct from codigo and e.periodo=btrim(p_periodo) and lower(e.ramo)=lower(btrim(p_ramo))
+   and e.sha256=p_sha256 and e.seccion is not distinct from p_seccion and e.estado='pendiente' and not e.autoriza_ia
+   order by e.created_at desc limit 1;
+  if found then
+   update public.programas_enviados set autoriza_ia=true where id=p.id;
+   return jsonb_build_object('id',p.id,'reusado',true);
+  end if;
+ end if;
  -- El mismo lock serializa confirmaciones y la verificación de coordinación.
  perform pg_advisory_xact_lock(hashtextextended('programa-curso:'||p_tenant||':'||coalesce(codigo,'')||':'||btrim(p_periodo),0));
  estado_curso:=public.estado_programa_curso(p_tenant,codigo,btrim(p_periodo),p_seccion);

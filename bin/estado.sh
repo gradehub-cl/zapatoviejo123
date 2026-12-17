@@ -42,6 +42,16 @@ if git rev-parse --verify -q origin/main >/dev/null; then
   if "$completo"; then git diff --stat origin/main...HEAD || true
   else git diff --stat --stat-count=6 origin/main...HEAD || true; fi
 fi
+# main e ios tienen historias distintas: lo que se arregla en una se lleva a
+# la otra a mano (ver docs/guia/colaboracion.md). Esto avisa lo pendiente.
+if [ -f bin/divergencia.js ] && git rev-parse --verify -q origin/ios >/dev/null; then
+  echo '=== MAIN ↔ IOS ==='
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    echo '(clon superficial: git fetch --unshallow origin y luego node bin/divergencia.js)'
+  else
+    node bin/divergencia.js --resumen || true
+  fi
+fi
 if "$completo"; then
   echo '=== RAMAS REMOTAS RECIENTES ==='
   git for-each-ref --sort=-committerdate --count=8 refs/remotes/origin \
@@ -70,7 +80,7 @@ fi
 node bin/compilar-js.js || exit 1
 if "$completo"; then
   echo '=== TAMAÑOS GENERADOS (editar src/) ==='
-  wc -c index.html data.js engine.js app.js app-session.js marketplace.js render-main.js render-agenda.js styles.css sw.js | sed '$d'
+  wc -c index.html data.js engine.js app.js app-session.js marketplace.js profesor.js render-main.js render-agenda.js styles.css sw.js | sed '$d'
 fi
 
 echo '=== TESTS ==='

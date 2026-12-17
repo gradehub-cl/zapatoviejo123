@@ -6,7 +6,7 @@ const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appe
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:{classList:{contains(){return false}},style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null}},querySelector:()=>stub,querySelectorAll:()=>[],body:stub},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console};
 ctx.URL=URL;
 vm.createContext(ctx);
-['data.js','engine.js','app.js','marketplace.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
+['data.js','engine.js','app.js','marketplace.js','profesor.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
 const run=s=>vm.runInContext(s,ctx);
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
@@ -23,7 +23,7 @@ chk('en la app no aparece Editar (el editor es de la web)',!/data-editar-publica
 delete ctx.enAppNativa;
 
 console.log('\n=== Editor ===');
-const mk=fs.readFileSync(raiz+'marketplace.js','utf8');
+const mk=(fs.readFileSync(raiz+'marketplace.js','utf8')+'\n'+fs.readFileSync(raiz+'profesor.js','utf8'));
 chk('el editor envía con profesor_editar_anuncio',/rpc\(propio\?'profesor_editar_anuncio':'admin_editar_anuncio'/.test(mk));
 chk('el botón dice que va a revisión',/propio\?'Enviar cambios a revisión'/.test(mk));
 chk('el descuento solo aparece si puedo_poner_descuento dice que sí',/rpc\('puedo_poner_descuento'\)/.test(mk)&&/data!==true/.test(mk));
@@ -58,7 +58,9 @@ chk('público, ramos, universidad y tipo no se proponen',!/'(criterios|ramos_sig
 chk('aprobar exige administrador',/admin\.exigir_administrador\(\)/.test(resolver));
 chk('aprobar no toca estado, publicación ni medición',!/estado\s*=\s*'|publicado_at\s*=|medicion_desde\s*=/.test(resolver.slice(resolver.indexOf('update public.tutor_anuncios'),resolver.indexOf('where id = p_anuncio_id;'))));
 chk('el descuento exige el permiso del perfil',/not public\.puedo_poner_descuento\(\)/.test(enviar));
-chk('el permiso parte apagado y el cliente no lo escribe',/descuento_propio boolean not null default false/.test(sql)&&!/grant update \(descuento_propio\)/.test(sql));
+// Regla cambiada el 2026-12-14 (Lucas): todo profesor aprobado pone descuentos.
+chk('puede poner descuento todo profesor aprobado, y solo aprobado',(()=>{const f=tramo('function public.puedo_poner_descuento','$$;');return /p\.user_id = auth\.uid\(\) and p\.estado = 'aprobado'/.test(f)&&!/descuento_propio/.test(f.replace(/--.*$/gm,''));})());
+chk('el cliente no escribe descuento_propio',!/grant update \(descuento_propio\)/.test(sql));
 chk('la tabla de ediciones tiene RLS y FK a auth.users con cascade',/alter table public\.tutor_anuncio_ediciones enable row level security/.test(sql)&&/autor_id\s+uuid not null references auth\.users\(id\) on delete cascade/.test(sql));
 chk('el cliente solo lee sus ediciones',/grant select on public\.tutor_anuncio_ediciones to authenticated/.test(sql)&&!/grant (insert|update|delete)[^;]*tutor_anuncio_ediciones/.test(sql));
 

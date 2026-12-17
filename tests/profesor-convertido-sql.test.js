@@ -8,7 +8,7 @@ const soy=n=>q("select set_config('request.jwt.claim.sub',$1,false)",[id(n)]);
 await db.exec(leer('bin/supabase-stubs.sql'));
 await db.exec(`create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
 create table user_ramos(user_id uuid primary key references auth.users(id),data jsonb not null);`);
-for(const f of ['clases_particulares','curso_posicion','profesor_alumnos'])await db.exec(leer('supabase/'+f+'.sql'));
+for(const f of ['clases_particulares','curso_posicion','profesor_alumnos','panel_escala_notas'])await db.exec(leer('supabase/'+f+'.sql'));
 for(let i=1;i<=7;i++)await q('insert into auth.users(id) values($1)',[id(i)]);
 await q("insert into tutor_perfiles(user_id,nombre_publico,presentacion,estado,revisado_at) values($1,'Profesor sintético','Presentación de prueba suficiente','aprobado',now())",[id(1)]);
 await soy(1);const codigo=(await q('select codigo_alumnos_profesor() c'))[0].c;

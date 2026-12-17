@@ -156,11 +156,11 @@ function pintarAvisoInstalar(){
   const icono='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
   const cuerpo=puede
     ? `<div class="instalar-texto">Ábrela desde tu pantalla de inicio, a pantalla completa y sin la barra del navegador.</div>
-       <div class="instalar-acciones"><button type="button" class="instalar-si" onclick="instalarApp()">Instalar</button><button type="button" onclick="descartarAvisoInstalar()">Ahora no</button></div>`
+       <div class="instalar-acciones"><button type="button" class="instalar-si" data-accion="instalarApp">Instalar</button><button type="button" data-accion="descartarAvisoInstalar">Ahora no</button></div>`
     : `<div class="instalar-texto">Toca <b>Compartir</b> abajo y elige <b>Agregar a pantalla de inicio</b>. Se abre a pantalla completa, sin la barra de Safari.</div>
-       <div class="instalar-acciones"><button type="button" onclick="descartarAvisoInstalar()">Entendido</button></div>`;
+       <div class="instalar-acciones"><button type="button" data-accion="descartarAvisoInstalar">Entendido</button></div>`;
   el.innerHTML=`${icono}<div class="instalar-cuerpo"><div class="instalar-titulo">Ten GradeHub como app</div>${cuerpo}</div>
-    <button type="button" class="instalar-cerrar" onclick="descartarAvisoInstalar()" aria-label="No mostrar este aviso">×</button>`;
+    <button type="button" class="instalar-cerrar" data-accion="descartarAvisoInstalar" aria-label="No mostrar este aviso">×</button>`;
   el.hidden=false;
   track('instalar_ofrecido',{via:puede?'prompt':'ios'});
 }
@@ -174,6 +174,20 @@ window.addEventListener('beforeinstallprompt',e=>{
 });
 window.addEventListener('appinstalled',()=>{_promptInstalar=null;descartarAvisoInstalar();track('instalar_completado');});
 
+// Que el navegador no borre las notas guardadas en este dispositivo para hacer
+// espacio (mejora del informe web). Safari borra lo de un sitio que no se abre
+// en 7 días si no está instalado; Chrome, cuando falta disco. Con persist() lo
+// deja de considerar «sobrante». Chrome y Safari deciden solos, sin preguntar;
+// Firefox sí muestra un permiso, y un permiso al abrir la app no se pide: ahí
+// no se llama. Una vez por dispositivo: si ya está concedido, no hace nada.
+function pedirAlmacenamientoPersistente(){
+  try{
+    const st=typeof navigator!=='undefined'&&navigator.storage;
+    if(!st||typeof st.persist!=='function'||typeof st.persisted!=='function')return Promise.resolve(false);
+    if(/Firefox\//.test(navigator.userAgent||''))return Promise.resolve(false);
+    return st.persisted().then(ya=>ya||st.persist()).then(Boolean,()=>false);
+  }catch(e){return Promise.resolve(false);}
+}
 function showMainApp(){
   applyTheme();
   publicarResumenWidgets();
@@ -188,6 +202,7 @@ function showMainApp(){
   showTab(pestanaInicial());
   contarVisita();
   pintarAvisoInstalar();
+  pedirAlmacenamientoPersistente();
   // Si llegó con el link de un profesor, ahora que hay sesión se le ofrece compartir.
   const enlaceUniversal=typeof activarEnlacesUniversales==='function'&&activarEnlacesUniversales();
   if(enlaceUniversal!=='profe'&&typeof revisarInvitacionProfesor==='function')setTimeout(revisarInvitacionProfesor,600);

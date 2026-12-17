@@ -23,8 +23,8 @@ function openRenombrarHistModal(histId){
     <div class="rep-row" id="m-hist-ren-fila-${esc(r.id)}" data-quitar="false">
       <div class="rep-name"><span class="hist-ren-nombre">${esc(r.nombre)}</span>${r.creditos?` <span class="rep-tag">${r.creditos} cr</span>`:''}
         <small class="hist-ren-estado" id="m-hist-ren-estado-${esc(r.id)}" role="status" hidden>Se quitará al guardar</small></div>
-      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nota-${i}" value="${esc(notas[i].txt)}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" oninput="limpiarErrorHistRename()"/></span>
-      <button type="button" class="rep-link" id="m-hist-ren-quitar-${esc(r.id)}" data-ramo="${esc(r.id)}" onclick="quitarRamoHistRename(this.dataset.ramo)" aria-label="Quitar ${esc(r.nombre)}">Quitar</button>
+      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nota-${i}" value="${esc(notas[i].txt)}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" data-al-escribir="limpiarErrorHistRename"/></span>
+      <button type="button" class="rep-link" id="m-hist-ren-quitar-${esc(r.id)}" data-ramo="${esc(r.id)}" data-accion="quitarRamoHistRename" data-args="${argsAccion(String(r.id))}" aria-label="Quitar ${esc(r.nombre)}">Quitar</button>
     </div>`).join('');
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Editar ${esc(h.label)}</div>
@@ -32,16 +32,16 @@ function openRenombrarHistModal(histId){
     <div class="sem-picker" id="m-hist-sem-ren">${selectorSemestreHTML(histRename.anio,histRename.periodo,'setAnioHistRename','setPeriodoHistRename')}</div>
     <p class="sem-picker-preview" id="m-hist-preview">Quedará como <b>${esc(etiquetaSemestre(histRename.anio,histRename.periodo))}</b></p>
     <label class="modal-label" style="margin-top:14px;">Notas finales</label><div class="rep-box" id="m-hist-ren-ramos">${filas}</div>
-    <button type="button" class="course-picker-manual" id="m-hist-ren-agregar" style="min-height:44px;" aria-expanded="false" aria-controls="m-hist-ren-buscador" onclick="alternarBuscadorHistRename()">Agregar ramo</button>
+    <button type="button" class="course-picker-manual" id="m-hist-ren-agregar" style="min-height:44px;" aria-expanded="false" aria-controls="m-hist-ren-buscador" data-accion="alternarBuscadorHistRename">Agregar ramo</button>
     <div id="m-hist-ren-buscador" hidden>
       <label class="modal-label" for="m-hist-ren-buscar">Busca el ramo</label>
-      <div class="course-picker-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="m-hist-ren-buscar" type="text" placeholder="Nombre o sigla" maxlength="${NOMBRE_MAX}" autocomplete="off" spellcheck="false" oninput="renderBusquedaSemestreAnterior(this.value,{editar:true})"/></div>
+      <div class="course-picker-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><input id="m-hist-ren-buscar" type="text" placeholder="Nombre o sigla" maxlength="${NOMBRE_MAX}" autocomplete="off" spellcheck="false" data-al-escribir="renderBusquedaSemestreAnterior" data-args="[&quot;$valor&quot;,{&quot;editar&quot;:true}]"/></div>
       <div id="m-hist-ren-resultados"></div>
     </div>
     <div id="m-hist-ren-err" role="alert" style="display:none;font-size:0.75rem;color:var(--red);margin:8px 0 0;"></div>
     <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-confirm" onclick="confirmRenombrarHist('${esc(histId)}')">Guardar</button>
+      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-confirm" data-accion="confirmRenombrarHist" data-args="${argsAccion(String(histId))}">Guardar</button>
     </div>`;
   openModal();
 }
@@ -76,8 +76,8 @@ function agregarRamoHistRename(cod,siglaCod){
   document.getElementById('m-hist-ren-ramos').insertAdjacentHTML('beforeend',`
     <div class="rep-row" id="m-hist-ren-fila-${r.id}">
       <div class="rep-name"><span class="hist-ren-nombre">${esc(r.nombre)}</span>${r.creditos?` <span class="rep-tag">${r.creditos} cr</span>`:''}</div>
-      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nueva-${r.id}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" oninput="limpiarErrorHistRename()"/></span>
-      <button type="button" class="rep-link" onclick="quitarRamoHistRename('${r.id}')" aria-label="Quitar ${esc(r.nombre)}">Quitar</button>
+      <span class="rep-peso-field" style="width:5rem;"><input class="rep-peso-input" style="padding-right:9px;" type="text" inputmode="decimal" id="m-hist-ren-nueva-${r.id}" maxlength="4" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}" data-al-escribir="limpiarErrorHistRename"/></span>
+      <button type="button" class="rep-link" data-accion="quitarRamoHistRename" data-args="${argsAccion(String(r.id))}" aria-label="Quitar ${esc(r.nombre)}">Quitar</button>
     </div>`);
   const buscar=document.getElementById('m-hist-ren-buscar');
   if(buscar)buscar.value='';

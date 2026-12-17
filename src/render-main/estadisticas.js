@@ -1,5 +1,7 @@
 
 function renderStats(){
+  // En la app esta pestaña es «Ramos y profes» (ramos-profes.js).
+  if(typeof ramosProfesActivo==='function'&&ramosProfesActivo()){refrescarHistorialHoja();renderRamosProfes();return;}
   const body=document.getElementById('stats-body');const g=gpa(S.ramos);
   const periodo=body.dataset.histPeriodo||'anterior';
   const heroTitle=document.getElementById('stats-hero-title');
@@ -52,7 +54,7 @@ function renderStats(){
         : x.abierto
           ? `Vas ${fmtPromedio(x.avg)} · puede bajar según cuántas notas te tomen`
           : `Vas ${fmtPromedio(x.avg)}`;
-      return `<button class="ag-row stats-priority-row" onclick="openRamo('${esc(x.ramo.id)}')">
+      return `<button class="ag-row stats-priority-row" data-accion="openRamo" data-args="${argsAccion(String(x.ramo.id))}">
         <span class="ag-row-bar" style="background:${esc(x.ramo.color)}"></span>
         <div class="ag-row-main stats-priority-texto">
           <div class="ag-row-name">${esc(x.ramo.nombre)}</div>
@@ -79,7 +81,7 @@ function renderStats(){
           const igual=Math.abs(a.aporte)<0.005;
           const texto=igual?'0,00':(a.aporte>0?'+':'−')+fmtDiferenciaPromedio(Math.abs(a.aporte));
           const color=igual?'var(--fg3)':a.aporte>0?'var(--green)':'var(--red)';
-          return `<button type="button" class="stats-mueven-fila" onclick="openRamo('${esc(a.ramo.id)}')">
+          return `<button type="button" class="stats-mueven-fila" data-accion="openRamo" data-args="${argsAccion(String(a.ramo.id))}">
             <span class="stats-mueven-cabeza"><span class="stats-mueven-nombre">${esc(a.ramo.nombre)}</span><b class="stats-mueven-delta" style="color:${color}">${texto}</b></span>
             ${htmlBarraCentrada(a.aporte,max,color)}
             <span class="sr-solo">${igual?'No mueve tu promedio':`${a.aporte>0?'Sube':'Baja'} tu promedio en ${fmtDiferenciaPromedio(Math.abs(a.aporte))}`}</span>
@@ -131,73 +133,7 @@ function renderStats(){
     }
   }
 
-  // Historial de semestres. El encabezado y el botón para cargar uno anterior van
-  // aunque el historial esté vacío: quien llega en cuarto semestre necesita
-  // justamente eso, y si solo apareciera con historial ya existente no lo vería
-  // nunca.
-  {
-    const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
-    let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-      <span class="section-hd-title">Historial</span>
-      <button type="button" class="stats-hist-add" onclick="openSemestreAnteriorModal()">+ Semestre anterior</button>
-    </div><div class="stat-card stats-section-card stats-history-module">`;
-    const acumulado=promedioAcumuladoCierre(validos);
-    const politicaPromedio=gh_reglasNota(S.tenant).promedioAcademico;
-    if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Revisa las exclusiones en Editar ramo: los ramos sin marcar se incluyen. Se requieren créditos conocidos.':''}</p>`;
-    if(!validos.length){
-      hist+=`<p class="stats-hist-vacio">Agrega tus semestres anteriores para que cuenten en tu promedio de carrera.</p>`;
-    }
-    // Un punto por semestre, sin interpolar notas ni cambiar la escala 1–7.
-    {
-      const serie=serieEvolucionSemestres(validos,g,periodo);
-      if(serie.length>=2){
-        const ultimo=serie[serie.length-1];
-        const etiqueta=x=>x.actual?`Actual · ${x.label}`:x.label||'Semestre anterior';
-        hist+=`<figure class="stats-hist-comparacion">
-          <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioGeneral(ultimo.v)}</strong>
-
-          </div><span class="stats-hist-periodo-actual">${esc(etiqueta(ultimo))}</span></figcaption>
-          ${htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiqueta(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioGeneral(x.v),lectura:`${etiqueta(x)}, promedio ${fmtPromedioGeneral(x.v)}`})),'historial')}
-          <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" onclick="cambiarPeriodoHistorial('${id}')">${texto}</button>`).join('')}</div>
-        </figure>`;
-      }
-    }
-    if(validos.length>0){
-      validos.forEach(h=>{
-        const isOpen=openHist[h.id];
-        const historialGpa=gpaHistorial(h);
-        const gpaColor=historialGpa!==null?getColor(historialGpa):'var(--fg3)';
-        const ramosHistorial=h.ramos.filter(r=>r&&typeof r==='object');
-        const ramosRows=ramosHistorial.map(r=>{
-          const avg=histRamoAvg(r,h.ramos);
-          return `<button class="hist-ramo-row" onclick="openEditHistRamoModal('${esc(h.id)}','${esc(r.id)}')" aria-label="Editar promedio de ${esc(r.nombre)}">
-            <span class="hist-ramo-name">${esc(r.nombre)}${cierreRamoIncompleto(r,h.ramos)?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
-            <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
-            <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-          </button>`;
-        }).join('');
-        hist+=`
-          <div class="hist-card">
-            <div class="hist-header" role="button" tabindex="0" onclick="toggleHist('${h.id}')">
-              <div style="flex:1;">
-                <div style="font-size:0.96875rem;font-weight:700;color:var(--fg);letter-spacing:-.01em;">${esc(h.label)}</div>
-                <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
-              </div>
-              <span class="hist-gpa" style="color:${gpaColor}">${historialGpa!==null?fmtPromedioGeneral(historialGpa):'—'}</span>
-              ${iconoDespliegue(isOpen)}
-            </div>
-            <div class="hist-body${isOpen?' open':''}">
-              ${ramosRows||'<p style="font-size:0.8125rem;color:var(--fg3);">Sin ramos</p>'}
-              <div class="hist-acciones">
-                <button type="button" class="hist-accion" onclick="openRenombrarHistModal('${esc(h.id)}')">Editar</button>
-                <button type="button" class="hist-accion hist-accion-del" onclick="pedirBorrarHistorial('${esc(h.id)}')">Eliminar semestre</button>
-              </div>
-            </div>
-          </div>`;
-      });
-    }
-    piezas.historial=hist+'</div>';
-  }
+  piezas.historial=historialStatsHTML(g,periodo);
 
   // Tu olfato: cuánto te sacas de verdad cuando dices que te fue bien o mal.
   if(typeof resumenOlfato==='function'&&avisosPruebasDisponibles()&&enAppIOS()){
@@ -232,4 +168,73 @@ function renderStats(){
   // El HTML ya está en pantalla; la comparación se rellena cuando el servidor
   // conteste. Sin await: Estadísticas no espera por una sección secundaria.
   if(!seccionOculta('curso'))pintarPosicionesCurso();
+}
+
+// Historial de semestres. El encabezado y el botón para cargar uno anterior van
+// aunque el historial esté vacío: quien llega en cuarto semestre necesita
+// justamente eso, y si solo apareciera con historial ya existente no lo vería
+// nunca.
+// También lo usa la hoja «Tus semestres» de la app (ramos-profes.js).
+function historialStatsHTML(g,periodo,{grafico=true}={}){
+    const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
+    let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <span class="section-hd-title">Historial</span>
+      <button type="button" class="stats-hist-add" data-accion="openSemestreAnteriorModal">+ Semestre anterior</button>
+    </div><div class="stat-card stats-section-card stats-history-module">`;
+    const acumulado=promedioAcumuladoCierre(validos);
+    const politicaPromedio=gh_reglasNota(S.tenant).promedioAcademico;
+    if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Revisa las exclusiones en Editar ramo: los ramos sin marcar se incluyen. Se requieren créditos conocidos.':''}</p>`;
+    if(!validos.length){
+      hist+=`<p class="stats-hist-vacio">Agrega tus semestres anteriores para que cuenten en tu promedio de carrera.</p>`;
+    }
+    // Un punto por semestre, sin interpolar notas ni cambiar la escala 1–7.
+    {
+      const serie=serieEvolucionSemestres(validos,g,periodo);
+      if(grafico&&serie.length>=2){
+        const ultimo=serie[serie.length-1];
+        hist+=`<figure class="stats-hist-comparacion">
+          <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong>
+
+          </div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
+          ${graficoHistorialSemestresHTML(serie)}
+          <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
+          <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" data-accion="cambiarPeriodoHistorial" data-args="${argsAccion(String(id))}">${texto}</button>`).join('')}</div>
+        </figure>`;
+      }
+    }
+    if(validos.length>0){
+      validos.forEach(h=>{
+        const isOpen=openHist[h.id];
+        const historialGpa=gpaHistorial(h);
+        const gpaColor=historialGpa!==null?getColor(historialGpa):'var(--fg3)';
+        const ramosHistorial=h.ramos.filter(r=>r&&typeof r==='object');
+        const ramosRows=ramosHistorial.map(r=>{
+          const avg=histRamoAvg(r,h.ramos);
+          return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="Editar promedio de ${esc(r.nombre)}">
+            <span class="hist-ramo-name">${esc(r.nombre)}${cierreRamoIncompleto(r,h.ramos)?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
+            <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
+            <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </button>`;
+        }).join('');
+        hist+=`
+          <div class="hist-card">
+            <div class="hist-header" role="button" tabindex="0" data-accion="toggleHist" data-args="${argsAccion(String(h.id))}">
+              <div style="flex:1;">
+                <div style="font-size:0.96875rem;font-weight:700;color:var(--fg);letter-spacing:-.01em;">${esc(h.label)}</div>
+                <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
+              </div>
+              <span class="hist-gpa" style="color:${gpaColor}">${historialGpa!==null?fmtPromedioGeneral(historialGpa):'—'}</span>
+              ${iconoDespliegue(isOpen)}
+            </div>
+            <div class="hist-body${isOpen?' open':''}">
+              ${ramosRows||'<p style="font-size:0.8125rem;color:var(--fg3);">Sin ramos</p>'}
+              <div class="hist-acciones">
+                <button type="button" class="hist-accion" data-accion="openRenombrarHistModal" data-args="${argsAccion(String(h.id))}">Editar</button>
+                <button type="button" class="hist-accion hist-accion-del" data-accion="pedirBorrarHistorial" data-args="${argsAccion(String(h.id))}">Eliminar semestre</button>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+    return hist+'</div>';
 }

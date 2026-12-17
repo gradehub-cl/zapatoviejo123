@@ -1,10 +1,12 @@
 # Fuentes JavaScript por tema
 
-Los siete scripts grandes de raíz son **generados**, ignorados por git y por
+Los ocho scripts grandes de raíz son **generados**, ignorados por git y por
 `rg`. Se editan sus piezas en `src/`. `src/orden.json` declara el orden exacto;
 el ensamblado concatena bytes sin minificar, añadir wrappers, cambiar nombres ni
-introducir imports. El navegador conserva sus siete scripts clásicos, con las
-mismas URL, ámbito global, hoisting, orden y precache. No hay dependencias nuevas
+introducir imports. El navegador carga siete scripts clásicos desde el HTML, con
+las mismas URL, ámbito global, hoisting, orden y precache. El octavo,
+`profesor.js`, se pide desde `cargarPanelProfesor()` (`src/app/catalogo-carga.js`)
+solo al abrir Clases, Alumnos o Admin, con la versión del commit como las mallas. No hay dependencias nuevas
 en el navegador. Acorn es solo de desarrollo, para encontrar símbolos con AST.
 
 ## Ir directo al código
@@ -74,7 +76,8 @@ No necesitas leer el índice ni mantener una lista de funciones a mano.
 | `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador |
 | `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, OCR, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS |
 | `src/app-session/` | cliente, acceso, errores, correo/clave, OAuth, aislamiento de caché, entrada/salida, sync, legal, MFA |
-| `src/marketplace/` | perfil/logo, catálogo, campañas/métricas, editor, recomendación, admin, alumnos, encuestas |
+| `src/marketplace/` | perfil/logo, catálogo, campañas/métricas, recomendación, entrada al admin (`admin-entrada.js`), compartir con profes, encuestas |
+| `src/profesor/` | paneles de profes y admin, carga diferida: alumnos, editor de anuncios, gráficos, resumen, admin |
 | `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor |
 | `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla |
 

@@ -1,7 +1,7 @@
 // Un profesor aprobado puede guardar y enviar; si el guardado falla, el aviso
 // nunca debe llegar a revisión aunque haya apretado ese botón.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(process.env.GRADEHUB_MARKETPLACE||path.join(__dirname,'..','marketplace.js'),'utf8');
+const src=(fs.readFileSync(process.env.GRADEHUB_MARKETPLACE||path.join(__dirname,'..','marketplace.js'),'utf8')+'\n'+fs.readFileSync(process.env.GRADEHUB_PROFESOR||path.join(__dirname,'..','profesor.js'),'utf8'));
 const ctx={console,S:{tenant:'uc'},currentUser:{id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'},
   supabaseClient:{},document:{getElementById(){return null;}},esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}};
 vm.createContext(ctx);vm.runInContext(src,ctx);

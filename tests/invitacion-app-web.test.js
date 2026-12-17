@@ -1,4 +1,4 @@
-// Invitación a la app desde la web (Lucas, 9-dic-2026): la primera vez que una
+// Invitación a la app desde la web (Lucas, 9-dic-2026; cada mes desde 15-dic): la primera vez que una
 // cuenta abre gradehub.cl en un teléfono o tablet aparece la pestaña Amigos con
 // el enlace directo a su tienda; al salir, la pestaña se va. Nunca en la app
 // nativa ni en computador, y se recuerda por cuenta (viaja con la sync).
@@ -48,7 +48,7 @@ for(const ua of ['iphone','ipad','android','tablet']){
   c.showTab('agenda');
   chk(`${ua}: al salir de Amigos la pestaña desaparece`,!c.NAV_TABS.includes('amigos')&&c.currentTab==='agenda');
   c.currentTab='home';
-  chk(`${ua}: no vuelve a salir`,c.mostrarInvitacionAppWeb()===false);
+  chk(`${ua}: no vuelve a salir el mismo mes`,c.mostrarInvitacionAppWeb()===false);
 }
 for(const ua of ['mac','windows']){
   const c=contexto({ua});
@@ -56,7 +56,20 @@ for(const ua of ['mac','windows']){
 }
 chk('app nativa (Android carga gradehub.cl): nunca',contexto({ua:'android',nativa:true}).mostrarInvitacionAppWeb()===false);
 chk('app nativa iOS: nunca',contexto({nativa:true}).mostrarInvitacionAppWeb()===false);
-chk('vista en otro dispositivo (llegó con la sync): no sale',contexto({S:{invitacionAppWeb:'2026-12-10'}}).mostrarInvitacionAppWeb()===false);
+const haceDias=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+chk('vista hace poco en otro dispositivo (llegó con la sync): no sale',contexto({S:{invitacionAppWeb:haceDias(5)}}).mostrarInvitacionAppWeb()===false);
+chk('vista hace 29 días: todavía no vuelve',contexto({S:{invitacionAppWeb:haceDias(29)}}).mostrarInvitacionAppWeb()===false);
+{const c=contexto({S:{invitacionAppWeb:haceDias(31)}});
+ chk('vista hace más de un mes y sin la app: vuelve a salir',c.mostrarInvitacionAppWeb()===true&&c.S.invitacionAppWeb===haceDias(0));}
+chk('la cuenta usó la app este mes: no sale',contexto({S:{appNativaUsada:haceDias(3)}}).mostrarInvitacionAppWeb()===false);
+chk('usó la app este mes y la vio hace meses: no sale',contexto({S:{appNativaUsada:haceDias(10),invitacionAppWeb:haceDias(90)}}).mostrarInvitacionAppWeb()===false);
+chk('no abre la app hace más de un mes: vuelve a ofrecerla',contexto({S:{appNativaUsada:haceDias(45)}}).mostrarInvitacionAppWeb()===true);
+{const c=contexto({nativa:true});
+ chk('en la app nativa se anota que la cuenta la usa',c.marcarAppNativaUsada()===true&&c.S.appNativaUsada===haceDias(0)&&c.guardados===1);
+ chk('y no vuelve a guardar el mismo día',c.marcarAppNativaUsada()===false&&c.guardados===1);}
+{const c=contexto({nativa:true,S:{appNativaUsada:haceDias(8)}});chk('la app reanota la fecha pasada una semana',c.marcarAppNativaUsada()===true&&c.S.appNativaUsada===haceDias(0));}
+{const c=contexto();chk('en la web no se anota uso de la app',c.marcarAppNativaUsada()===false&&!c.S.appNativaUsada&&c.guardados===0);}
+{const c=contexto({nativa:true,sinSesion:true});chk('sin sesión no se anota uso de la app',c.marcarAppNativaUsada()===false&&!c.S.appNativaUsada);}
 chk('sin sesión: no sale',contexto({sinSesion:true}).mostrarInvitacionAppWeb()===false);
 chk('cuenta de profesor: no sale',contexto({profesor:true}).mostrarInvitacionAppWeb()===false);
 chk('sin onboarding: no sale',contexto({S:{onboardingDone:false}}).mostrarInvitacionAppWeb()===false);
@@ -66,6 +79,7 @@ chk('sin onboarding: no sale',contexto({S:{onboardingDone:false}}).mostrarInvita
 const app=fs.readFileSync(path.join(__dirname,'../app-session.js'),'utf8');
 const nav=fs.readFileSync(path.join(__dirname,'../src/app/navegacion.js'),'utf8');
 chk('Amigos aparece en la barra con la invitación',/invitacionAppWebVisible\(\)/.test(nav)&&/cerrarInvitacionAppWeb\(\)/.test(nav));
-chk('se ofrece con la nube ya conciliada (tareasConEstadoAlEntrar)',/function tareasConEstadoAlEntrar\(\)\{[\s\S]{0,300}mostrarInvitacionAppWeb\(\)/.test(app));
+chk('se ofrece con la nube ya conciliada (tareasConEstadoAlEntrar)',/function tareasConEstadoAlEntrar\(\)\{[\s\S]{0,500}mostrarInvitacionAppWeb\(\)/.test(app));
+chk('la app anota su uso al entrar, antes de ofrecer la invitación',/function tareasConEstadoAlEntrar\(\)\{[\s\S]{0,500}marcarAppNativaUsada\(\)[\s\S]{0,120}mostrarInvitacionAppWeb\(\)/.test(app));
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if(fail)process.exit(1);

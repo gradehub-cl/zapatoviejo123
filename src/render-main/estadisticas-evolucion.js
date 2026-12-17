@@ -60,7 +60,7 @@ function hitosEvolucionHTML(puntos,limite){
     return `<li><div class="stats-hito-evaluacion"><strong>${esc(p.nombre)}</strong><span>${esc(p.ramo)}</span><span>${p.fecha?`<time datetime="${esc(p.fecha)}">${esc(textoFechaEvolucion(p))}</time>`:'Sin fecha'}</span></div>
       <div class="stats-hito-nota"><span>Nota</span><strong class="${colorClass(p.nota)}" style="color:${getColor(p.nota)}">${nf(p.nota,2)}</strong></div>
       <p class="stats-hito-promedio">Promedio ${p.valor===null?'—':fmtPromedioGeneral(p.valor)} <span class="${sube?'es-sube':baja?'es-baja':'es-igual'}">${sube?'↑ ':baja?'↓ ':''}${esc(textoDeltaEvolucion(p.delta))}${p.delta===null||Math.abs(p.delta)<0.005?'':' puntos'}</span></p></li>`;
-  }).join('')}</ol>${recientes.length>limite?`<button type="button" class="stats-linea-mas" onclick="verMasLineaTiempoStats()">Ver más</button>`:''}`;
+  }).join('')}</ol>${recientes.length>limite?`<button type="button" class="stats-linea-mas" data-accion="verMasLineaTiempoStats">Ver más</button>`:''}`;
 }
 function lineaTiempoEvolucionHTML(puntos){
   return `<details class="stats-evolucion-linea"><summary>Ver línea de tiempo</summary><div id="stats-evolucion-hitos">${hitosEvolucionHTML(puntos,limiteLineaTiempoStats)}</div></details>`;
@@ -98,15 +98,18 @@ function contenidoEvolucionStatsHTML(){
   const e=escalaNotas(),u=e.max>10?10:1;
   const piso=Math.min(Math.floor(e.aprueba/u)*u,Math.floor(Math.min(...validos.map(p=>p.valor))/u)*u);
   const techo=Math.max(e.aprueba+(e.max-e.aprueba)/3,Math.ceil(Math.max(...validos.map(p=>p.valor))/u)*u);
+  // La línea punteada es la media del promedio en el rango elegido, no el 4,0
+  // (Lucas, 15-12-2026). El 4,0 sigue en el eje, destacado.
+  const media=mediaSerieGrafico(validos.map(p=>p.valor));
   const grafico=validos.length?htmlGraficoEvolucion(serie,'notas-estudiante','tu promedio en el tiempo',{
-    recto:true,unPunto:true,piso,techo,referencia:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>notaDeEscala(n),
-    resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio en orden guardado.'+' Segmentos rectos; línea discontinua en '+notaDeAprobar()+'.'
+    recto:true,unPunto:true,piso,techo,referencia:media,destacada:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>notaDeEscala(n),
+    resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio en orden guardado.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
   }):`<p class="stats-evolucion-vacio">${puntos.length?'Aún no hay un promedio calculable para estas notas.':rangoEvolucionStats==='mes'?'No hay notas con fecha de este mes.':rangoEvolucionStats==='semana'?'No hay notas con fecha de esta semana.':'Todavía no hay notas para este rango.'}</p>`;
   const opciones=[['semana','Semana'],['mes','Mes'],['semestre','Semestre']];
   const fecha=p=>textoFechaEvolucion(p);
   return `<div class="stats-evolucion-grafico">${grafico}</div>
-    ${validos.length?`<div class="stats-evolucion-fechas" aria-hidden="true"><span>${esc(fecha(validos[0]))}</span><span>${validos.length>1?esc(fecha(validos[validos.length-1])):''}</span></div><div class="stats-evolucion-clave"><i aria-hidden="true"></i>${notaDeAprobar()} · referencia</div>`:''}
-    <div class="stats-evolucion-rangos" role="group" aria-label="Rango del gráfico">${opciones.map(([id,texto])=>`<button type="button" aria-pressed="${rangoEvolucionStats===id}" data-evolucion-rango="${id}" onclick="cambiarRangoEvolucionStats('${id}')">${texto}</button>`).join('')}</div>
+    ${validos.length?`<div class="stats-evolucion-fechas" aria-hidden="true"><span>${esc(fecha(validos[0]))}</span><span>${validos.length>1?esc(fecha(validos[validos.length-1])):''}</span></div><div class="stats-evolucion-clave"><i aria-hidden="true"></i>Media ${fmtPromedioSemestreGrafico(media)}</div>`:''}
+    <div class="stats-evolucion-rangos" role="group" aria-label="Rango del gráfico">${opciones.map(([id,texto])=>`<button type="button" aria-pressed="${rangoEvolucionStats===id}" data-evolucion-rango="${id}" data-accion="cambiarRangoEvolucionStats" data-args="${argsAccion(String(id))}">${texto}</button>`).join('')}</div>
     ${puntos.length?lineaTiempoEvolucionHTML(puntos):''}`;
 }
 function tarjetaEvolucionStatsHTML(g,avance=null,lectura=''){

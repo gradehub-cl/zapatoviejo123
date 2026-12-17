@@ -193,12 +193,15 @@ function canvasProgramaEditorHTML(){
   const d=canvasProgramaRamo.get(r.id);
   const usado=pautaProgramaCanvasDraft?.ramoId===r.id&&pautaProgramaCanvasDraft.lectura===d&&!!d;
   let cuerpo;
-  if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="leerProgramaCanvas()">Leer el programa de Canvas</button></div>';
+  if(!d)cuerpo='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" data-accion="leerProgramaCanvas">Leer el programa de Canvas</button></div>';
   else if(d.cargando)cuerpo='<div class="pauta-plantillas-nota" role="status">Leyendo el programa…</div>';
   else if(d.error)cuerpo='<div class="pauta-plantillas-nota" role="status">'+esc(d.error)+'</div>';
   else if(usado)cuerpo=revisionReglasProgramaHTML(r,d.resultado);
   else if(d.resultado.estado!=='propuesta'){
     cuerpo='<p role="status">'+esc(mensajeProgramaCanvas(d.resultado))+'</p>'+citasPendientesCanvasHTML(d.resultado);
+    if(ofreceLectorDesdeEditorCanvas(r,d.resultado))
+      cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="abrirProgramaPdfEditorCanvas">Leer el PDF por mí</button></div>'
+        +'<div class="pauta-plantillas-nota">Buscamos el PDF del programa en tu Canvas y, con tu permiso, lo leemos para proponerte las ponderaciones.</div>';
   }
   else{
     const res=d.resultado;
@@ -206,10 +209,10 @@ function canvasProgramaEditorHTML(){
     const avisos=(res.revisar||[]).map(p=>'<li><q>'+esc(p.cita)+'</q> '+esc(p.motivo)+'</li>').join('');
     cuerpo='<ul style="list-style:none;margin:0 0 6px;padding:0;font-size:0.8125rem;line-height:1.6;">'+filas+'</ul>'
       +(avisos?'<details><summary style="min-height:44px">Condiciones para revisar · '+esc((res.senales||[]).join(' · '))+'</summary><ul>'+avisos+'</ul></details>':'')
-      +'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="usarProgramaCanvas()">Usar estas evaluaciones</button></div>'
+      +'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" data-accion="usarProgramaCanvas">Usar estas evaluaciones</button></div>'
       +'<div class="pauta-plantillas-nota">'+(d.archivo?'Sale de «'+esc(d.archivo)+'». ':'')+'Quedan en el editor para revisarlas. Nada cambia hasta que toques Guardar.</div>';
   }
-  if(d?.resultado?.texto)cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" onclick="verProgramaCanvas()">Ver programa</button></div>';
+  if(d?.resultado?.texto)cuerpo+='<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="verProgramaCanvas">Ver programa</button></div>';
   return '<div class="pauta-plantillas" id="m-pauta-programa"><div class="pauta-plantillas-titulo">Programa en Canvas</div>'+cuerpo+'</div>';
 }
 function repintarProgramaCanvas(){
@@ -315,7 +318,7 @@ function verProgramaCanvas(){
   const res=canvasProgramaRamo.get(currentRamoId)?.resultado;
   if(!res?.texto)return;
   const contenido=document.getElementById('modal-content');
-  contenido.innerHTML='<button type="button" class="settings-back" onclick="renderPautaManualModal();openModal()">Volver</button><h2 class="modal-title">Programa en Canvas</h2>'
+  contenido.innerHTML='<button type="button" class="settings-back" data-accion="volverAPautaManual">Volver</button><h2 class="modal-title">Programa en Canvas</h2>'
     +(res.recortado?'<p>Canvas entregó solo una parte del programa.</p>':'')
     +'<div style="overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55">'+res.texto.split('\n').map(l=>
       CANVAS_PROGRAMA_ENCABEZADO.test(l)?'<strong>'+esc(l.replace(CANVAS_PROGRAMA_ENCABEZADO,''))+'</strong>':esc(l)).join('\n')+'</div>';
@@ -400,7 +403,7 @@ function revisionReglasProgramaHTML(r,res){
   return '<p>Evaluaciones en el editor.</p>'+(filas?'<h3>Reglas del programa</h3><ul style="list-style:none;padding:0">'+filas+'</ul>':'')
     +citasPendientesCanvasHTML(res)
     +(adoptadas.length?'<p role="status">Reglas en el editor. Revisa los cambios y toca Guardar.</p>':
-      propuestas.some(p=>!diferenciaReglaCanvas(p,r))?'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" onclick="usarReglasProgramaCanvas()">Usar también estas reglas</button></div>':'');
+      propuestas.some(p=>!diferenciaReglaCanvas(p,r))?'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px" data-accion="usarReglasProgramaCanvas">Usar también estas reglas</button></div>':'');
 }
 function usarReglasProgramaCanvas(){
   const r=S.ramos.find(x=>x.id===currentRamoId),d=pautaProgramaCanvasDraft;
@@ -457,3 +460,47 @@ function guardarReglasProgramaCanvas(r,aceptadas){
     if(p.tipo==='reemplazo')r.reemplazosOptativos=[reemplazoDesdeLineaCanvas(p,r.categorias)];
   }
 }
+
+// ─── Ofrecer el programa de Canvas antes de abrir el formulario ───────────
+// Lucas 15-12: a quien ya conectó Canvas, la app le lee el programa del ramo.
+// El formulario de subida ya trae el PDF solo; esto revisa ANTES, sin
+// descargar nada, si ese PDF existe, para que la ficha (y el aviso de Inicio)
+// digan «Traer programa de Canvas» en vez de pedirle un archivo. Usa la misma
+// búsqueda que el formulario: curso del período y sección, PDF cuyo nombre o
+// módulo dice «programa». Una respuesta por cuenta y ramo cada 10 minutos.
+const programaCanvasFicha=new Map();
+const PROGRAMA_CANVAS_FICHA_MS=10*60*1000;
+function programaCanvasDelRamo(r){
+  if(!r||typeof canvasDisponible!=='function'||!canvasDisponible())return Promise.resolve(null);
+  const tenant=r.origen?.tenant||S.tenant,sigla=siglaDeRamo(r,tenant)||'';
+  if(tenant!=='uc'||!sigla)return Promise.resolve(null);
+  const datos={sigla,periodo:periodoReporte(r),seccion:seccionReporte(r)??null};
+  if(!/^\d{4}-[12]$/.test(datos.periodo))return Promise.resolve(null);
+  const plug=pluginCanvas();if(!plug)return Promise.resolve(null);
+  const clave=[currentUser.id,r.id,datos.sigla,datos.periodo,datos.seccion??''].join(':');
+  const previo=programaCanvasFicha.get(clave);
+  if(previo&&Date.now()-previo.fecha<PROGRAMA_CANVAS_FICHA_MS)return previo.promesa;
+  const promesa=(async()=>{
+    const conexion=await plug.estado();
+    if(!conexion?.conectado||conexion.pdfOriginal!==true)return null;
+    const lista=await plug.get({path:'courses',params:{enrollment_state:'active','include[]':['term'],per_page:50}});
+    const curso=cursoParaPdfProgramaCanvas(lista?.data,datos);
+    if(!curso)return null;
+    const archivos=await plug.archivosCurso({curso:curso.id});
+    const candidatos=pdfsProgramaCanvas(archivos?.data,PROGRAMA_PDF_MAX);
+    return candidatos.length?{nombre:String(candidatos[0].nombre||'Programa del curso').slice(0,120),cantidad:candidatos.length}:null;
+  })().catch(()=>null);
+  programaCanvasFicha.set(clave,{fecha:Date.now(),promesa});
+  // Un error o «no está» se vuelve a preguntar antes: puede que recién lo suban.
+  promesa.then(v=>{if(!v&&programaCanvasFicha.get(clave)?.promesa===promesa)programaCanvasFicha.set(clave,{fecha:Date.now()-PROGRAMA_CANVAS_FICHA_MS+60000,promesa});});
+  return promesa;
+}
+// Si el texto del programa no se pudo leer acá (escaneado, sin porcentajes,
+// alternativas), el lector de programas puede leer el PDF con su permiso.
+function ofreceLectorDesdeEditorCanvas(r,res){
+  return !!(r&&res&&res.estado!=='propuesta'&&res.estado!=='otro_ramo'&&res.estado!=='sin_acceso'&&
+    typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&
+    !(typeof ramoTieneProgramaCargado==='function'&&ramoTieneProgramaCargado(r))&&
+    !(pautaDraft||[]).some(f=>String(f.nombre||'').trim()));
+}
+function abrirProgramaPdfEditorCanvas(){if(typeof abrirProgramaPdf==='function'&&currentRamoId)abrirProgramaPdf(currentRamoId);}

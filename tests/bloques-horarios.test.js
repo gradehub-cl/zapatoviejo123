@@ -1,0 +1,97 @@
+// Bloques horarios de cada universidad (Lucas, 2026-12-16): la tabla única de
+// src/data/horarios.js y lo que el editor del horario ofrece a partir de ella.
+// Carreras y U reales; ningún dato de personas.
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const raiz=__dirname+'/../';
+const src=['data.js','engine.js','app.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
+const nuevo=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false;}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},querySelector(){return null;},querySelectorAll(){return [];},focus(){},dataset:{}});
+const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
+  document:{getElementById:()=>nuevo(),createElement:nuevo,addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],documentElement:nuevo(),body:nuevo()},
+  localStorage:{getItem(){return null;},setItem(){},removeItem(){}},sessionStorage:{getItem(){return null;},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',search:'',hash:''},
+  history:{replaceState(){}},setTimeout,clearTimeout,console,gtag(){},requestAnimationFrame(){return 0;},cancelAnimationFrame(){},URL,
+  matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})};
+vm.createContext(ctx);vm.runInContext(src,ctx);
+const run=c=>{const v=vm.runInContext(c,ctx);return v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v;};
+let ok=0;const chk=(n,f)=>{f();ok++;console.log('  OK   '+n);};
+const min=h=>{const [a,b]=h.split(':').map(Number);return a*60+b;};
+
+console.log('\n=== Tabla de bloques ===');
+chk('cada tabla tiene fuente, horas válidas, en orden y sin cruces',()=>{
+  const tablas=run('BLOQUES_HORARIO');
+  for(const [clave,t] of Object.entries(tablas)){
+    assert.match(t.fuente,/^https:\/\//,clave+' sin fuente');
+    t.bloques.forEach((b,i)=>{
+      assert.match(b.inicio,/^\d\d:\d\d$/);assert.match(b.fin,/^\d\d:\d\d$/);
+      assert.ok(min(b.fin)>min(b.inicio),clave+' bloque '+b.etiqueta+' termina antes de empezar');
+      if(i)assert.ok(min(b.inicio)>=min(t.bloques[i-1].fin),clave+' bloque '+b.etiqueta+' se cruza con el anterior');
+    });
+    if(t.almuerzo)assert.ok(t.bloques.some(b=>b.fin===t.almuerzo[0])&&t.bloques.some(b=>b.inicio===t.almuerzo[1]),clave+': el almuerzo va entre dos bloques');
+  }
+});
+chk('la UC sale de la tabla de módulos que ya existía (no se duplican horas)',()=>{
+  const uc=run('bloquesHorarioDe("uc")'),mods=run('MODULOS_HORARIO_POR_TENANT.uc');
+  assert.equal(uc.bloques.length,9);
+  uc.bloques.forEach(b=>assert.deepEqual([b.inicio,b.fin],mods[b.etiqueta]));
+  assert.deepEqual(uc.almuerzo,['13:30','14:50']);
+});
+chk('MODULOS_HORARIO_POR_TENANT sigue solo con la UC (prende el lector de fotos UC)',()=>{
+  assert.deepEqual(run('Object.keys(MODULOS_HORARIO_POR_TENANT)'),['uc']);
+});
+chk('U. de Chile: la tabla depende de la carrera',()=>{
+  assert.equal(run('bloquesHorarioDe("fen","Ingeniería Comercial").clave'),'uchile-fen');
+  assert.equal(run('bloquesHorarioDe("fen","Contador Auditor (plan 2026)").clave'),'uchile-fen');
+  assert.equal(run('bloquesHorarioDe("fen","Plan Común de Ingeniería y Ciencias (FCFM)").clave'),'uchile');
+  assert.equal(run('bloquesHorarioDe("fen","Psicología").clave'),'uchile');
+  assert.equal(run('bloquesHorarioDe("fen","Arquitectura").clave'),'uchile');
+  assert.equal(run('bloquesHorarioDe("fen","Derecho")'),null,'Derecho tiene bloques propios sin confirmar');
+  assert.equal(run('bloquesHorarioDe("fen","Medicina")'),null);
+  assert.equal(run('bloquesHorarioDe("fen","")'),null);
+});
+chk('FEN: 8 bloques de 80 minutos desde las 08:00',()=>{
+  const t=run('bloquesHorarioDe("fen","Ingeniería Comercial")');
+  assert.equal(t.bloques.length,8);assert.equal(t.bloques[0].inicio,'08:00');
+  t.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),80));
+});
+chk('UDD 70 minutos; UAndes 50 minutos y marcada por confirmar; UAI sin tabla',()=>{
+  run('bloquesHorarioDe("udd")').bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),70));
+  const ua=run('bloquesHorarioDe("uandes")');
+  assert.equal(ua.porConfirmar,true);ua.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),50));
+  assert.equal(run('bloquesHorarioDe("uai")'),null);
+  assert.equal(run('bloquesHorarioDe("udp")'),null);
+});
+chk('devuelve copias: cambiar el resultado no cambia la tabla',()=>{
+  run('(()=>{const t=bloquesHorarioDe("udd");t.bloques[0].inicio="00:00";return 1;})()');
+  assert.equal(run('bloquesHorarioDe("udd").bloques[0].inicio'),'08:30');
+});
+
+console.log('\n=== Editor del horario ===');
+chk('ofrece cada módulo y los pares seguidos, sin cruzar el almuerzo',()=>{
+  const uc=run('opcionesBloquesEditor("uc")');
+  assert.equal(uc.solos.length,9);
+  assert.ok(uc.solos.some(o=>o.valor==='08:20|09:30'&&o.texto==='1 · 08:20–09:30'));
+  assert.ok(uc.pares.some(o=>o.valor==='08:20|10:50'),'1 y 2');
+  assert.ok(!uc.pares.some(o=>o.valor==='12:20|16:00'),'4 y 5 cruzan el almuerzo');
+  const ua=run('opcionesBloquesEditor("uandes")');
+  assert.ok(ua.pares.some(o=>o.valor==='08:30|10:20'),'la clase típica de la UAndes');
+});
+chk('sin tabla no hay selector',()=>{
+  assert.equal(run('opcionesBloquesEditor("uai")'),null);
+  assert.equal(run('selectBloquesEditor(null,{inicio:"",fin:""},0)'),'');
+});
+chk('el selector marca el módulo que calza con la hora guardada',()=>{
+  const html=run('selectBloquesEditor(opcionesBloquesEditor("udd"),{inicio:"09:50",fin:"11:00"},0)');
+  assert.match(html,/<option value="09:50\|11:00" selected>2 · 09:50–11:00<\/option>/);
+  const otra=run('selectBloquesEditor(opcionesBloquesEditor("udd"),{inicio:"09:00",fin:"10:00"},0)');
+  assert.match(otra,/<option value="" selected>Otra hora<\/option>/);
+});
+console.log('\n=== Armador ===');
+chk('lee la misma tabla: en la UC, idéntico a los módulos de siempre y almuerzo antes del 5',()=>{
+  assert.deepEqual(run('armadorModulosValidos("uc")'),run('MODULOS_HORARIO_POR_TENANT.uc'));
+  assert.equal(run('armadorModuloTrasAlmuerzo("uc")'),5);
+  assert.equal(run('armadorModuloTrasAlmuerzo("udd")'),null,'la UDD no tiene almuerzo fijo');
+  // Regla cambiada (Lucas 16-12, armador a mano): una U sin tabla ya no toma
+  // los módulos de la UC; arma por horas (armadorBloquesGenericos).
+  assert.equal(run('Object.keys(armadorModulosValidos("uai")).length'),14,'sin tabla, va por horas');
+  assert.deepEqual(run('armadorModulosValidos("uai")[1]'),['08:00','09:00']);
+});
+console.log(`\n${ok} OK`);

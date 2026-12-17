@@ -32,7 +32,8 @@ const textos=Object.values(ctx.TUTORIAL_PASOS).flat();
 chk('pocos pasos por pantalla (máximo 4)',Object.values(ctx.TUTORIAL_PASOS).every(p=>p.length>=1&&p.length<=4));
 chk('nunca dice «pauta» (se dice programa o ponderaciones)',textos.every(p=>!/pauta/i.test(p.titulo+p.texto)));
 chk('enseña a conectar un agente',textos.some(p=>/agente/i.test(p.titulo)&&p.accion));
-chk('enseña a ordenar y esconder Estadísticas',textos.some(p=>p.el==='#stats-editar'&&/orden/i.test(p.texto)&&/escond/i.test(p.texto)));
+// En la app la tercera pestaña pasó a ser «Ramos y profes» (Lucas, 2026-12-15).
+chk('enseña Ramos y profes y el GradeHub Score',textos.some(p=>p.el==='#rp-buscar'&&/ramo/i.test(p.texto))&&textos.some(p=>/GradeHub Score/.test(p.titulo)));
 
 console.log('\n=== HIG ===');
 chk('botones de 44 pt',/\.app-nativa \.tuto-botones button\{[^}]*min-height:44px;min-width:44px/.test(css));

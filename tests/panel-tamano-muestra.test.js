@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const nodo=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return []},focus(){},value:'',innerHTML:'',textContent:'',dataset:{}});
 const c={console,Intl,URL,setTimeout,clearTimeout,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},document:{getElementById:nodo,createElement:nodo,addEventListener(){},documentElement:nodo(),body:nodo(),querySelector:()=>null,querySelectorAll:()=>[]},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://example.invalid',pathname:'/',hash:''}};
-vm.createContext(c);for(const f of ['data.js','engine.js','app.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),c);
+vm.createContext(c);for(const f of ['data.js','engine.js','app.js','marketplace.js','profesor.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),c);
 const run=s=>vm.runInContext(s,c);
 run(`var currentUser=null,supabaseClient=null;S.tenant='uc';S.ramos=[];
  globalThis.r={id:'ramo-ejemplo',nombre:'Ramo sintético',sigla:'TST100',seccion:2,gates:[],categorias:[{id:'cat',nombre:'Pruebas',peso:100,slots:2,directNota:true,notas:[{id:'nota-a',nombre:'Prueba 1',slot:0,valor:5,fecha:'2026-09-01',peso:1},{id:'nota-b',nombre:'Prueba 2',slot:1,valor:6,fecha:'2026-10-01',peso:1}]}]};

@@ -213,7 +213,7 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
   const f=formatEventDate(e.fecha);
   const peso=pesoEventoAgenda(e);
   const alerta=e.mostrarAlerta?avisoHTML(e):'';
-  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}" onclick="openRamo('${esc(e.ramo.id)}')">
+  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}" data-accion="openRamo" data-args="${argsAccion(String(e.ramo.id))}">
     <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
     <div class="ag-row-main">
       <div class="ag-row-top">

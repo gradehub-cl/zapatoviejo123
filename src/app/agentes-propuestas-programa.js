@@ -142,7 +142,9 @@ function reglasProgramaParaRamo(propuesta,categorias){
         return {catId,min:m.minimo};
       });
       if(x.asistencia!=null&&!(typeof x.asistencia==='number'&&x.asistencia>0&&x.asistencia<=100))throw new Error('asistencia inválida');
-      eximicionPropia={examenId,segun,min:x.minimo,minimos,...(x.asistencia!=null?{asistencia:x.asistencia}:{})};
+      const repartirEn=x.repartirEn!=null?ids(x.repartirEn,'reparto del examen'):null;
+      if(repartirEn&&(!repartirEn.length||repartirEn.includes(examenId)))throw new Error('reparto del examen inválido');
+      eximicionPropia={examenId,segun,min:x.minimo,minimos,...(x.asistencia!=null?{asistencia:x.asistencia}:{}),...(repartirEn?{repartirEn}:{})};
     }
     const vistos=new Set();
     const bonusPropio=(Array.isArray(r.decimas)?r.decimas:[]).map(d=>{
@@ -265,8 +267,8 @@ function htmlPropuestaAjustes(r){
     <div class="prop-notas-lista">${lista}</div>
     <div class="prop-notas-fuente">Según el agente: ${esc(p.fuente)}</div>
     <div class="prop-notas-btns">
-      ${filas.length?`<button type="button" class="ramo-action primary" onclick="aceptarPropuestaAjustes('${esc(p.id)}')">Aceptar</button>`:''}
-      <button type="button" class="ramo-action" onclick="rechazarPropuestaAjustes('${esc(p.id)}')">Rechazar</button>
+      ${filas.length?`<button type="button" class="ramo-action primary" data-accion="aceptarPropuestaAjustes" data-args="${argsAccion(String(p.id))}">Aceptar</button>`:''}
+      <button type="button" class="ramo-action" data-accion="rechazarPropuestaAjustes" data-args="${argsAccion(String(p.id))}">Rechazar</button>
     </div>
   </div>`;
 }

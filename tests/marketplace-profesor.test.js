@@ -2,7 +2,7 @@
 // de la tabla con una cuenta sin postulación.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const raiz=path.join(__dirname,'..');
-const src=fs.readFileSync(process.env.GRADEHUB_MARKETPLACE||path.join(raiz,'marketplace.js'),'utf8');
+const src=(fs.readFileSync(process.env.GRADEHUB_MARKETPLACE||path.join(raiz,'marketplace.js'),'utf8')+'\n'+fs.readFileSync(process.env.GRADEHUB_PROFESOR||path.join(raiz,'profesor.js'),'utf8'));
 const html=fs.readFileSync(path.join(raiz,'index.html'),'utf8');
 const uid='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa';
 const menu={click:null,addEventListener(tipo,fn){if(tipo==='click')this.click=fn;}};

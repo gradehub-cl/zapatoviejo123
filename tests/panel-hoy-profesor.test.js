@@ -1,0 +1,38 @@
+// «Hoy» del profe (Lucas, 2026-12-14): lo que viene en dos semanas, dicho en
+// una línea, y dónde poner el esfuerzo por ramo. Alumnos sintéticos.
+const test=require('node:test');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const nodo=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return []},focus(){},remove(){},value:'',innerHTML:'',textContent:'',dataset:{}});
+const ctx={console,setTimeout,clearTimeout,Intl,URL,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},document:{getElementById:nodo,createElement:nodo,addEventListener(){},documentElement:nodo(),body:nodo(),querySelector:()=>null,querySelectorAll:()=>[]},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://example.invalid',pathname:'/',hash:''}};
+vm.createContext(ctx);
+for(const f of ['data.js','engine.js','app.js','marketplace.js','profesor.js','render-main.js','render-agenda.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+run(`var supabaseClient=null,currentUser=null;
+  S=normalize({tenant:'uc',tipoCuenta:'profesor',ramos:[],historial:[]});
+  globalThis.__ev=(id,nombre,fecha,valor)=>({id:'c'+id,nombre,peso:50,fecha,notas:valor==null?[]:[{id:'n'+id,nombre,valor}]});
+  // Mismo ramo (misma sigla) para tres alumnos, con su Control 2 el 30-10; otro ramo aparte.
+  globalThis.__ramo=(id,sigla,previa,fecha)=>({id:'r'+id,nombre:'Ramo '+sigla,sigla,gates:[],categorias:[__ev(id+'1','Control 1','2026-10-01',previa),__ev(id+'2','Control 2',fecha,null)]});
+  globalThis.__al=(id,ramos)=>({id,nombre_visible:'Sintético '+id,tenant:'uc',ramos});
+  globalThis.__grupo=[__al('a',[__ramo('a','TST1',2.0,'2026-10-30')]),__al('b',[__ramo('b','TST1',2.5,'2026-10-30')]),__al('c',[__ramo('c','TST1',6.8,'2026-10-30')]),
+    __al('d',[__ramo('d','TST2',3.0,'2026-11-20')])];
+  globalThis.__hoy=new Date(2026,9,22,10);
+  globalThis.__datos=datosResumenAlumnosPanel(__grupo,filasListaPanel(__grupo,__hoy),__hoy);`);
+test('lo que viene: la evaluación con más alumnos en dos semanas, y cuántos necesitan apoyo',()=>{
+  const r=run('alcanceResumenAlumnosPanel(__datos)');
+  assert.equal(r.viene.length,1,'lo que pasa del 4-11 no entra');
+  assert.equal(r.viene[0].personas,3);assert.equal(r.viene[0].apoyo,2);
+  const html=run('alertaVieneResumenHTML(alcanceResumenAlumnosPanel(__datos),__hoy)');
+  assert.match(html,/En una semana<\/b>, 3 de tus alumnos tienen Control 2 de Ramo TST1 · 2 necesitan apoyo/);
+  assert.match(html,/data-ras-viene="0"/);
+});
+test('dónde poner el esfuerzo: por ramo, de más a menos alumnos que necesitan apoyo',()=>{
+  const r=run('alcanceResumenAlumnosPanel(__datos)');
+  assert.equal(JSON.stringify(r.porRamo.map(f=>[f.nombre,f.apoyo,f.alumnos])),JSON.stringify([['Ramo TST1',2,3],['Ramo TST2',1,1]]));
+  const html=run('resumenInicioAlumnosHTML(alcanceResumenAlumnosPanel(__datos),{ahora:__hoy})');
+  assert.match(html,/Dónde poner tu esfuerzo/);assert.match(html,/2 de 3 alumnos/);
+  assert.doesNotMatch(html,/Necesitan atención|Por apoyar|Reforzar/,'un solo nombre: Necesitan apoyo');
+});
+test('la ficha parte con la nota privada',()=>{
+  const src=fs.readFileSync(__dirname+'/../src/profesor/alumno-editorial.js','utf8');
+  assert.match(src,/<div class="est fap"><div data-nota-privada><\/div><div class="fap-herramientas">/);
+});

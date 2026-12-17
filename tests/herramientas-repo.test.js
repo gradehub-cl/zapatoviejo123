@@ -58,7 +58,7 @@ try{
   assert.equal(cli(['--archivo','styles.css','--desde','99999']).status,1);
   const mapa=cli(['--mapa']);
   assert.equal(mapa.status,0,mapa.stderr);
-  assert.ok(mapa.stdout.trim().split('\n').length<=8);
+  assert.ok(mapa.stdout.trim().split('\n').length<=9);
   const filtrado=cli(['--mapa','--archivo','render-agenda','--json']);
   assert.deepEqual(Object.keys(JSON.parse(filtrado.stdout)),['render-agenda.js']);
   const ambiguo=cli(['--archivo','src/app/','--limite','2']);
@@ -93,7 +93,7 @@ try{
   assert.equal(e.status,1,'una suite fallida hace fallar estado.sh');
   assert.match(e.stdout,/FAIL/);assert.match(e.stdout,/Detalle sintético/);
   // El modo detallado necesita los generados que wc mide, todos ficticios.
-  for(const f of ['data.js','engine.js','app-session.js','marketplace.js','render-main.js','render-agenda.js','sw.js']) escribir(f,'// fixture');
+  for(const f of ['data.js','engine.js','app-session.js','marketplace.js','profesor.js','render-main.js','render-agenda.js','sw.js']) escribir(f,'// fixture');
   e=estado(['--sin-red','--rapido','--completo']);
   assert.equal(e.status,0,e.stderr);
   assert.match(e.stdout,/TAMAÑOS GENERADOS/);

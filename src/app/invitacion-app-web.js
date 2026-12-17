@@ -1,21 +1,44 @@
 // ─── INVITACIÓN A LA APP DESDE LA WEB (Lucas, 9-dic-2026) ────────────────────
 // Desde el lanzamiento de la app, Amigos, el Wrapped y lo nuevo están solo en
-// la app. La primera vez que una cuenta abre gradehub.cl en un teléfono o una
-// tablet desde que salió esto, aparece la pestaña Amigos con una invitación a
-// bajar la app y el enlace directo a su tienda (App Store en iPhone y iPad,
-// Google Play en Android). Al salir de esa pestaña desaparece.
+// la app. Cuando una cuenta abre gradehub.cl en un teléfono o una tablet,
+// aparece la pestaña Amigos con una invitación a bajar la app y el enlace
+// directo a su tienda (App Store en iPhone y iPad, Google Play en Android). Al
+// salir de esa pestaña desaparece.
 //
 // Se recuerda por cuenta en S.invitacionAppWeb (la fecha en que se vio), que
-// viaja con la sincronización: no vuelve a salir en otro navegador. Es un campo
-// nuevo; no cambia ninguno de los que ya existen.
+// viaja con la sincronización: no vuelve a salir en otro navegador. Vuelve a
+// salir al mes si la cuenta sigue sin usar la app (Lucas, 15-dic-2026). Para
+// saberlo, la app nativa anota en S.appNativaUsada la fecha en que se abrió
+// (también viaja con la sync). Son campos nuevos; no cambian ninguno de los que
+// ya existen.
 // En computador no sale (ahí no se puede bajar) ni se marca como vista, para
 // que la vea cuando entre desde el teléfono. Dentro de la app nativa, nunca:
 // la app de Android carga gradehub.cl.
+const INVITACION_APP_CADA_DIAS=30;   // se repite al mes de la última vez
+const APP_NATIVA_RECIENTE_DIAS=30;   // usó la app en el último mes: ya la tiene
+const APP_NATIVA_REFRESCO_DIAS=7;    // la app reanota la fecha a lo más una vez por semana
+function fechaHoyInvitacion(){return new Date().toISOString().slice(0,10);}
+function diasDesdeInvitacion(fecha){
+  const t=Date.parse(String(fecha||'').slice(0,10)+'T00:00:00Z');
+  return Number.isFinite(t)?(Date.parse(fechaHoyInvitacion()+'T00:00:00Z')-t)/86400000:Infinity;
+}
+// En la app nativa: deja anotado que esta cuenta usa la app. Se llama al entrar,
+// con la nube ya conciliada. No guarda todos los días para no subir por nada.
+function marcarAppNativaUsada(){
+  if(typeof enAppNativa!=='function'||!enAppNativa())return false;
+  if(typeof currentUser==='undefined'||!currentUser||!S||!S.onboardingDone)return false;
+  if(diasDesdeInvitacion(S.appNativaUsada)<APP_NATIVA_REFRESCO_DIAS)return false;
+  S.appNativaUsada=fechaHoyInvitacion();
+  save();
+  return true;
+}
 let invitacionAppWebActiva=false;
 function invitacionAppWebVisible(){return invitacionAppWebActiva;}
 function invitacionAppWebCorresponde(){
   if(typeof enAppNativa==='function'&&enAppNativa())return false;
-  if(typeof currentUser==='undefined'||!currentUser||!S||!S.onboardingDone||S.invitacionAppWeb)return false;
+  if(typeof currentUser==='undefined'||!currentUser||!S||!S.onboardingDone)return false;
+  if(diasDesdeInvitacion(S.invitacionAppWeb)<INVITACION_APP_CADA_DIAS)return false;
+  if(diasDesdeInvitacion(S.appNativaUsada)<APP_NATIVA_RECIENTE_DIAS)return false;
   if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;
   return typeof plataformaTiendaWrapped==='function'&&!!plataformaTiendaWrapped();
 }
@@ -27,7 +50,7 @@ function mostrarInvitacionAppWeb(){
   if(typeof currentTab==='undefined'||currentTab!=='home'||typeof document==='undefined')return false;
   if(['ramo','auth','onboard','reset'].some(p=>document.getElementById('screen-'+p)?.classList.contains('active')))return false;
   if(document.querySelector('.modal-overlay.open,.confirm-overlay.open,#menu-flotante'))return false;
-  S.invitacionAppWeb=new Date().toISOString().slice(0,10);
+  S.invitacionAppWeb=fechaHoyInvitacion();
   save();
   invitacionAppWebActiva=true;
   recalcularNavTabs();
@@ -74,7 +97,7 @@ function pintarInvitacionAppWeb(caja){
     <p class="inv-app-texto">Lo nuevo de GradeHub está en la app. Descárgala y entra con tu misma cuenta: tus ramos y notas ya están ahí.</p>
     <a class="inv-app-badge" data-tienda="${tienda.id}" href="${esc(tienda.url)}" target="_blank" rel="noopener"><img src="${tienda.img}" alt="${esc(tienda.alt)}" width="${tienda.ancho}" height="48"></a>
     <ul class="inv-app-lista">${funciones.map(([ic,t,d])=>`<li><span class="inv-app-ic">${ICONOS_INVITACION_APP[ic]}</span><span><strong>${t}</strong><small>${d}</small></span></li>`).join('')}</ul>
-    <button type="button" class="inv-app-seguir" onclick="seguirEnWebInvitacion()">Seguir en la web</button>
+    <button type="button" class="inv-app-seguir" data-accion="seguirEnWebInvitacion">Seguir en la web</button>
   </section>`;
   const a=caja.querySelector('.inv-app-badge');
   if(a)a.addEventListener('click',()=>track('invitacion_app_web',{accion:'tienda',tienda:a.dataset.tienda}));
