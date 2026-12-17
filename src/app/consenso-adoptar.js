@@ -111,7 +111,7 @@ async function verConsensoDisponible(ramoId){
   const r=(S.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
   const hit=await consensoParaRamo(r);if(!hit)return;
   const pauta=pautaDeConsenso(hit.estructura);
-  const fila=c=>`<li><b>${esc(c.nombre)}</b>: ${r2(c.peso)}%</li>`;
+  const fila=c=>`<li><b>${esc(c.nombre)}</b>: ${pesoTexto(c.peso)}%</li>`;
   const mias=new Set(catsDePauta(r.categorias).map(c=>normName(c.nombre)));
   const sePierden=catsDePauta(r.categorias)
     .filter(c=>!pauta.categorias.some(n=>normName(n.nombre)===normName(c.nombre)))
