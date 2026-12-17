@@ -76,7 +76,7 @@ try{
   check('por plataforma: 1 en iOS y 1 en Android',r.ios.personas===1&&r.android.personas===1);
 
   console.log('\n=== La app lo llama ===');
-  const pres=leer('src/render-main/wrapped-presentacion.js'),comp=leer('src/render-main/wrapped-compartir.js');
+  const pres=leer('src/wrapped/presentacion.js'),comp=leer('src/wrapped/compartir.js');
   check('al abrir, al llegar a la última, al cerrar y al compartir',/registrarWrapped\('abrir'/.test(pres)&&/avanceWrapped\(_wrapped\);/.test(pres)&&/registrarWrapped\('compartir'/.test(comp));
   const ini=pres.indexOf('function registrarWrapped'),fin=pres.indexOf('function montarWrapped');
   const llamadas=[];const guardado={};

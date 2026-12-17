@@ -176,7 +176,6 @@ function wrappedDeApp(){return enAppNativa();}
 // La preparación ocupa el primer tramo de la barra de su historia.
 const WRAPPED_TRAMO_PREP=.3;
 
-let _wrapped=null,_wrappedAbriendo=false,_wrappedVentanaTimer=null;
 function contextoWrappedVigente(estado){
   const base=ramosWrapped();
   return wrappedDisponible()&&(currentUser&&currentUser.id)===estado.cuenta&&S.tenant===estado.tenant&&base&&base.ramos===estado.ramos&&JSON.stringify(base.ramos)===estado.version;
@@ -185,7 +184,7 @@ function contextoWrappedVigente(estado){
 // noche ni un teléfono que despierta mantienen la sorpresa fuera de fecha.
 // Oculta, la historia no avanza sola.
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){renderWrappedHome();programarWrapped();suspenderMusicaWrapped(false);}
+  if(document.visibilityState==='visible'){programarWrapped();suspenderMusicaWrapped(false);}
   else{programarWrapped();suspenderMusicaWrapped(true);}
 });
 function oscuroWrapped(){

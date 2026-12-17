@@ -3,7 +3,7 @@
    (wrapped-vidrio). Lucas la guardó para el Wrapped 2027-1 (2026-11-02).
    Para reactivarla: pegar este bloque en styles.css en lugar del de «la hoja de
    respuestas» y recuperar el marcado de render-main de faad5cf..b5853d3
-   (git show b5853d3:src/render-main/wrapped-presentacion.js). */
+   (git show b5853d3:src/wrapped/presentacion.js). */
 
 /* ─── Wrapped: el semestre en historias (render-main.js) ───
    Oscuro tipo OLED, teñido con el color del tema, igual en claro y en oscuro.

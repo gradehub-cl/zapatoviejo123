@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm');
 process.env.TZ='America/Santiago';
 const raiz=__dirname+'/../';
-const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js']
+const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js']
   .map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 function el(){let html='';const n={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false;}},children:[],dataset:{},
   addEventListener(){},appendChild(h){return h;},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelector(){return el();},querySelectorAll(){return [];},focus(){},remove(){}};
@@ -78,7 +78,7 @@ chk('la casilla no usa colores del semáforo y sin timbre no celebra',!/var\(--(
 
 // HIG, Accessibility: un gesto necesita una alternativa, y el texto tiene que
 // poder agrandarse al 200% sin que nada se salga de la pantalla.
-const render=fs.readFileSync(raiz+'render-main.js','utf8'),css=fs.readFileSync(raiz+'styles.css','utf8');
+const render=['render-main.js','wrapped.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n'),css=fs.readFileSync(raiz+'styles.css','utf8');
 chk('VoiceOver y teclado tienen Anterior y Siguiente',/data-paso="-1"[^>]*>Anterior</.test(render)&&/data-paso="1"[^>]*>Siguiente</.test(render));
 chk('los números gigantes no crecen con el texto del sistema',/\.wrapped-big\{font-size:clamp\(\d+px,[^;]*\d+px\)/.test(css));
 chk('la pantalla se desplaza si el texto grande no cabe',/\.wrapped-slide\{[^}]*overflow-y:auto/.test(css));

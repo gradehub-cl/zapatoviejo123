@@ -31,11 +31,15 @@ const TOPES={
   'marketplace.js':88*KB,
   // Diferido: se baja al abrir Clases, Alumnos o Admin (cargarPanelProfesor).
   'profesor.js':112*KB,
-  'render-main.js':95*KB,
+  // Diferido: se baja al ver la tarjeta del Wrapped en Inicio (wrapped-inicio.js).
+  'wrapped.js':26*KB,
+  // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
+  'render-main.js':70*KB,
   'render-agenda.js':19*KB,
   'styles.css':132*KB,
 };
-const TOPE_AL_ABRIR=778*KB;
+// −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
+const TOPE_AL_ABRIR=754*KB;
 let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
