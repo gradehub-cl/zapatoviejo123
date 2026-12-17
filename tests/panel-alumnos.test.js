@@ -451,6 +451,12 @@ function contexto({search='',sesion=false}={}){
     &&(grafDos.match(/evolucion-punto es-antes/g)||[]).length===3&&/Antes · 2 evaluaciones/.test(grafDos));
   chk('la descripción accesible conserva el inicio propio de cada ramo',
     /aria-label="Diferencia con el ramo en 4 evaluaciones de Cálculo II; empezó el 15 sep/.test(grafDos)&&/aria-label="Diferencia con el ramo en 2 evaluaciones de Física; empezó el 5 oct/.test(grafDos));
+  // Un ramo con una sola evaluación comparable no dice «1 evaluaciones» (#1971).
+  const grafUna=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel({...__dos,ramos:[__dos.ramos[0],{...__dos.ramos[1],
+    categorias:[__dos.ramos[1].categorias[0]]}]},${curso2}))`);
+  chk('un ramo con una sola evaluación la nombra en singular',
+    /aria-label="Diferencia con el ramo en 1 evaluación de Física; empezó el 5 oct/.test(grafUna)
+    &&/aria-label="Diferencia con el ramo en 4 evaluaciones de Cálculo II/.test(grafUna)&&!/1 evaluaciones/.test(grafUna));
   const mismoInicio=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel({...__dos,inicio_ramos:{rf:'2026-09-15'}},${curso2}))`);
   chk('con la misma fecha se mantiene una marca en cada gráfico, sin juntar los ramos',
     (mismoInicio.match(/class="evolucion-inicio"/g)||[]).length===2&&(mismoInicio.match(/Empezó contigo el 15 sep/g)||[]).length===2);
