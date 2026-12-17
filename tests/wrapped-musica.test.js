@@ -20,7 +20,7 @@ const ctx={Date:Reloj,console,window:{addEventListener(){},matchMedia:()=>({matc
  localStorage:{getItem:k=>guardado[k]??null,setItem:(k,v)=>{guardado[k]=v;},removeItem(){}},navigator:{audioSession:{type:'auto'}},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},
  fetch:(url,op)=>{fetches.push(url);rangos.push(op&&op.headers&&op.headers.Range);const m=Object.entries({apertura:'apertura',revelaciones:'revela',cierre:'cierre','semestre-dificil':'dificil'}).find(([k])=>url.endsWith('/'+k+'.m4a'))[1];return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve({m,byteLength:1})});},
  setTimeout(fn){return 1;},clearTimeout(){},requestAnimationFrame(){},getComputedStyle:()=>({getPropertyValue:()=>''})};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(read(f),ctx,{filename:f});
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'])vm.runInContext(read(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 const cat=(id,valor)=>({id,nombre:id,peso:100,directNota:true,notas:[{id:'n-'+id,nombre:'Evaluación '+id,valor,peso:1}]});
 const ramo=(id,notas,seccion)=>({id,nombre:'Ramo '+id,color:'#456789',seccion,categorias:[{id:id+'c',nombre:'Evaluaciones',peso:100,notas:notas.map((v,i)=>({id:id+i,nombre:'Prueba '+(i+1),valor:v,peso:1}))}],gates:[]});
@@ -64,7 +64,7 @@ const check=async(n,fn)=>{await fn();console.log('  OK   '+n);};
   assert.ok(!apagado.includes('aria-pressed'),apagado);
   assert.match(apagado,/aria-label="Activar música"/);
   run('alternarSonidoWrapped(b)');assert.equal(attrs['aria-label'],'Silenciar música');
-  assert.ok(!/class="wrapped-ctrl wrapped-pausa"[^>]*aria-pressed/.test(read('src/render-main/wrapped-presentacion.js')),'el botón de pausa tampoco lleva aria-pressed');
+  assert.ok(!/class="wrapped-ctrl wrapped-pausa"[^>]*aria-pressed/.test(read('src/wrapped/presentacion.js')),'el botón de pausa tampoco lleva aria-pressed');
   const pausar=run('pausarWrapped.toString()');
   assert.ok(!pausar.includes('aria-pressed')&&pausar.includes("pausa?'Seguir':'Pausar'"),'pausar cambia el rótulo, no aria-pressed');
  });

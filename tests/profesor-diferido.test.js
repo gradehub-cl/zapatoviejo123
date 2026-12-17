@@ -55,7 +55,7 @@ chk('renderProfesor y renderAdmin esperan la carga antes de pintar',
 // El cargador: una sola petición, con la versión del commit, y un fallo deja reintentar.
 const fuente=leer('src/app/catalogo-carga.js');
 const ini=fuente.indexOf('function versionCargaDiferida'),fin=fuente.indexOf('function cargarMallasUC');
-const ini2=fuente.indexOf('let _panelProfesorPendiente'),fin2=fuente.indexOf('// El catálogo completo de la UC');
+const ini2=fuente.indexOf('const _diferidosPendientes'),fin2=fuente.indexOf('// El catálogo completo de la UC');
 async function probar(){
   const pedidos=[];let responder='ok';
   const ctx={globalThis:null,toasts:[],

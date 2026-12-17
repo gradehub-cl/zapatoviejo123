@@ -134,24 +134,37 @@ function cargarMallasUC(tenant){
   return _mallasPendientes[tenant];
 }
 
-// El panel de profes (profesor.js: alumnos, anuncios, gráficos) no le sirve a
-// quien solo anota notas: se baja recién cuando alguien abre Profesor, Alumnos
-// o Admin. Con la versión del commit, igual que las mallas. Si no llega, el que
-// llama muestra un aviso y deja reintentar; nada del resto de la app depende de él.
-let _panelProfesorPendiente=null;
-function panelProfesorCargado(){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO['profesor.js']);}
-function cargarPanelProfesor(){
-  if(panelProfesorCargado())return Promise.resolve(true);
-  if(_panelProfesorPendiente)return _panelProfesorPendiente;
-  _panelProfesorPendiente=new Promise(resolve=>{
+// Bundles que no van en index.html: se bajan recién al usarlos, con la versión
+// del commit, igual que las mallas. Uno cortado (sin su marca final) no cuenta
+// como cargado, y si no llega se puede reintentar.
+// - profesor.js (alumnos, anuncios, gráficos): no le sirve a quien solo anota
+//   notas; se baja al abrir Profesor, Alumnos o Admin.
+// - wrapped.js (la presentación del cierre): se baja al ver su tarjeta en Inicio.
+const _diferidosPendientes={};
+function bundleDiferidoCargado(archivo){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO[archivo]);}
+function cargarBundleDiferido(archivo){
+  if(bundleDiferidoCargado(archivo))return Promise.resolve(true);
+  if(_diferidosPendientes[archivo])return _diferidosPendientes[archivo];
+  return _diferidosPendientes[archivo]=new Promise(resolve=>{
     const s=document.createElement('script');
-    s.src='profesor.js'+versionCargaDiferida();
-    s.onload=()=>{const ok=panelProfesorCargado();if(!ok)_panelProfesorPendiente=null;resolve(ok);};
-    s.onerror=()=>{_panelProfesorPendiente=null;s.remove();resolve(false);};
+    s.src=archivo+versionCargaDiferida();
+    s.onload=()=>{const ok=bundleDiferidoCargado(archivo);if(!ok)_diferidosPendientes[archivo]=null;resolve(ok);};
+    s.onerror=()=>{_diferidosPendientes[archivo]=null;s.remove();resolve(false);};
     document.head.appendChild(s);
   });
-  return _panelProfesorPendiente;
 }
+// Una entrada a un bundle diferido es una función con el mismo nombre que la
+// de verdad: la baja, y al llegar la de verdad ya la reemplazó en el ámbito
+// global, así que se la llama con los mismos argumentos.
+function llamarDiferido(archivo,entrada,args){
+  return cargarBundleDiferido(archivo).then(ok=>{
+    const real=ok&&globalThis[entrada.name];
+    if(typeof real==='function'&&real!==entrada)return real(...args);
+    try{showToast('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+  });
+}
+function panelProfesorCargado(){return bundleDiferidoCargado('profesor.js');}
+function cargarPanelProfesor(){return cargarBundleDiferido('profesor.js');}
 // Si no llegó: lo dice donde iba el panel y deja reintentar la misma pestaña.
 function pintarPanelProfesorFallido(raiz,tab){
   if(!raiz)return;

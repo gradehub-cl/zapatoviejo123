@@ -159,6 +159,13 @@
     "src/profesor/admin-hoy.js",
     "src/profesor/fin-de-archivo.js"
   ],
+  "wrapped.js": [
+    "src/wrapped/hoja.js",
+    "src/wrapped/musica.js",
+    "src/wrapped/presentacion.js",
+    "src/wrapped/compartir.js",
+    "src/wrapped/fin-de-archivo.js"
+  ],
   "app-session.js": [
     "src/app-session/cliente-y-politicas.js",
     "src/app-session/pantalla-acceso.js",
@@ -193,10 +200,7 @@
     "src/render-main/estadisticas-evolucion.js",
     "src/render-main/estadisticas.js",
     "src/render-main/wrapped-datos.js",
-    "src/render-main/wrapped-hoja.js",
-    "src/render-main/wrapped-musica.js",
-    "src/render-main/wrapped-presentacion.js",
-    "src/render-main/wrapped-compartir.js",
+    "src/render-main/wrapped-inicio.js",
     "src/render-main/profesor-ficha.js",
     "src/render-main/profesor-calificar.js",
     "src/render-main/ramo-calificar.js",

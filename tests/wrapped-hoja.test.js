@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 process.env.TZ='America/Santiago';
 const raiz=__dirname+'/../';
-const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 function el(){const n={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false;}},dataset:{},innerHTML:'',
   addEventListener(){},appendChild(h){return h;},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelector(){return el();},querySelectorAll(){return [];},focus(){},remove(){}};return n;}
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
