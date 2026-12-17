@@ -1,7 +1,7 @@
 // HTML público mínimo y cuentas SQL sintéticas. Nunca red en npm test.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
-const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,UA,urlBusqueda}=require('../bin/buscacursos-uc');
+const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda}=require('../bin/buscacursos-uc');
 const {prepararLotes,subir,conteos}=require('../bin/buscacursos-uc-subir');
 const {busquedaDe}=require('../bin/catalogo-uc-csv');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -30,13 +30,30 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
  try{const salida=path.join(temporal,'anterior.json'),stub=path.join(temporal,'red.cjs'),anterior=JSON.stringify(conDatos());fs.writeFileSync(salida,anterior);fs.writeFileSync(stub,"global.fetch=async()=>({ok:true,status:200,text:async()=>'<html>irreconocible</html>'});");const r=require('node:child_process').spawnSync(process.execPath,['--require',stub,path.join(__dirname,'../bin/buscacursos-uc.js'),'--periodo','2026-2','--salida',salida],{encoding:'utf8'});assert.equal(r.status,1);assert.match(r.stderr,/no reconocidos/);assert.equal(fs.readFileSync(salida,'utf8'),anterior,'un HTML nuevo no pisa la corrida anterior');}finally{fs.rmSync(temporal,{recursive:true,force:true});}
  assert.equal(periodoActual(new Date('2027-01-15T12:00Z')),'2026-2');assert.equal(periodoActual(new Date('2027-03-01T12:00Z')),'2027-1');assert.equal(siguientePeriodo('2026-2'),'2027-1');
  assert.equal(new URL(urlBusqueda('2026-2','20','E_')).searchParams.get('cxml_sigla'),'E'+String.fromCharCode(92)+'_','guion bajo literal, no comodín SQL');
- assert.equal(correspondeProgramado(new Date('2026-11-03T06:17Z')) ,true);assert.equal(correspondeProgramado(new Date('2026-11-03T08:17Z')),false);
- assert.equal(correspondeProgramado(new Date('2027-06-03T06:17Z')),true,'el diario también corre en invierno (02:17 Chile)');
- assert.equal(correspondeProgramado(new Date('2027-06-03T07:17Z')),false,'no suma otro diario a las 03:17 de invierno');
- const ventana={horaDiariaUTC:6,mesesTomaUTC:[1],ventanasToma:[{desde:'2027-01-05',hasta:'2027-01-06'}]};
- for(const fecha of ['2027-01-05T03:17Z','2027-01-05T14:17Z','2027-01-07T02:17Z'])assert.equal(correspondeProgramado(new Date(fecha),ventana),true,'ventanas inclusivas en Chile');
- for(const fecha of ['2027-01-05T02:17Z','2027-01-07T03:17Z'])assert.equal(correspondeProgramado(new Date(fecha),ventana),false,'mes habilitado no basta sin ventana');
- assert.equal(correspondeProgramado(new Date('2027-02-05T14:17Z'),{...ventana,ventanasToma:[{desde:'2027-02-05',hasta:'2027-02-06'}]}),false,'fuera de los meses UTC no corre el horario');
+ {
+  const D=x=>new Date(x),cfg={diaria:'03:17',antesMin:30,despuesMin:2,tomas:[{periodo:'2027-1',dias:['2027-01-04'],bloques:[['08:00','09:00'],['09:10','10:10']]}]};
+  // Diaria: el primer arranque tras las 03:17 Chile, aunque GitHub lo atrase horas.
+  assert.equal(correspondeProgramado(D('2026-12-17T09:17Z'),D('2026-12-16T08:42Z'),cfg),true,'cron atrasado igual lee el día');
+  assert.equal(correspondeProgramado(D('2026-12-17T12:17Z'),D('2026-12-17T09:18Z'),cfg),false,'una sola lectura diaria');
+  assert.equal(correspondeProgramado(D('2026-12-17T06:10Z'),D('2026-12-16T09:18Z'),cfg),false,'antes de las 03:17 no hay nada pendiente');
+  assert.equal(correspondeProgramado(D('2027-06-03T07:20Z'),D('2027-06-02T07:30Z'),cfg),true,'invierno: 03:17 Chile son 07:17 UTC');
+  assert.equal(correspondeProgramado(D('2027-06-03T06:20Z'),D('2027-06-02T07:30Z'),cfg),false);
+  assert.equal(correspondeProgramado(D('2026-12-17T15:17Z'),null,cfg),true,'sin intentos recientes lee');
+  // Toma: 30 min antes del primer bloque y 2 min después de cada cierre.
+  assert.deepEqual(lecturasToma(cfg).map(d=>d.toISOString()),['2027-01-04T10:30:00.000Z','2027-01-04T12:02:00.000Z','2027-01-04T13:12:00.000Z']);
+  assert.equal(correspondeProgramado(D('2027-01-04T12:10Z'),D('2027-01-04T10:31Z'),cfg),true,'después del bloque 1');
+  assert.equal(correspondeProgramado(D('2027-01-04T12:10Z'),D('2027-01-04T12:03Z'),cfg),false,'ya leído tras el bloque 1');
+  assert.equal(correspondeProgramado(D('2027-01-04T12:10Z'),D('2027-01-04T12:01Z'),cfg),true,'un intento previo al cierre no cuenta');
+  assert.throws(()=>instanteChile('2026-09-06','00:30'),/no existe/,'hora saltada por el cambio de horario');
+  // Historial de GitHub: intentos fallidos cuentan; corridas cortas y canceladas no.
+  const corridas=[{id:9,status:'in_progress',run_started_at:'2027-01-04T12:30:00Z'},{id:8,status:'completed',conclusion:'success',run_started_at:'2027-01-04T12:20:00Z',updated_at:'2027-01-04T12:20:20Z'},{id:7,status:'completed',conclusion:'cancelled',run_started_at:'2027-01-04T12:15:00Z',updated_at:'2027-01-04T12:15:05Z'},{id:6,status:'completed',conclusion:'failure',run_started_at:'2027-01-04T12:02:00Z',updated_at:'2027-01-04T12:05:00Z'},{id:5,status:'completed',conclusion:'success',run_started_at:'2027-01-04T11:00:00Z',updated_at:'2027-01-04T11:09:00Z'}];
+  const trabajos={6:[{name:'horario',started_at:'2027-01-04T12:02:05Z',conclusion:'success'},{name:'actualizar',started_at:'2027-01-04T12:02:30Z',conclusion:'failure'}],5:[{name:'actualizar',started_at:null,conclusion:'skipped'}]};
+  const pedidas=[],gh=async url=>{pedidas.push(url);const m=url.match(/runs\/(\d+)\/jobs/);return {ok:true,json:async()=>m?{jobs:trabajos[m[1]]}:{workflow_runs:corridas}};};
+  assert.equal((await ultimoIntentoLectura({fetch:gh,repo:'o/r',token:'t',runId:9})).toISOString(),'2027-01-04T12:02:30.000Z','la corrida actual no cuenta; la fallida sí');
+  assert(pedidas[0].includes('branch=main'));assert(!pedidas.some(u=>u.includes('/8/')),'una corrida de segundos no se revisa');
+  assert.equal((await ultimoIntentoLectura({fetch:gh,repo:'o/r',token:'t',runId:1})).toISOString(),'2027-01-04T12:30:00.000Z','una corrida en curso cuenta');
+  await assert.rejects(ultimoIntentoLectura({fetch:async()=>({ok:false,status:403}),repo:'o/r',token:'t'}),/403/);
+ }
  let reloj=0,veces=0;const instantes=[],esperas=[];
  const lector=crearLector({reloj:()=>reloj,esperar:async ms=>{reloj+=ms;esperas.push(ms)},fetch:async(url,op)=>{assert.equal(op.headers['User-Agent'],UA);instantes.push(reloj);veces++;return {ok:veces!==1,status:veces===1?503:200,text:async()=>dinamica}}});
  await lector.pedir('https://buscacursos.uc.cl/');await lector.pedir('https://buscacursos.uc.cl/');assert.equal(lector.consultas,3);assert(instantes.slice(1).every((n,i)=>n-instantes[i]>=1000));assert(esperas.includes(1000));
@@ -101,7 +118,15 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
  }finally{await db.close();}
  const wf=read('.github/workflows/buscacursos-uc.yml');assert(/environment: supabase/.test(wf)&&/contents: read/.test(wf)&&/cancel-in-progress: false/.test(wf));assert(wf.includes("github.ref == 'refs/heads/main'"));
  const config=require('../bin/buscacursos-uc-config'),crons=[...wf.matchAll(/cron: '([^']+)'/g)].map(m=>m[1].split(' '));
- assert.equal(crons.length,2);assert.deepEqual(crons[0],['17',String(config.horaDiariaUTC),'*','*','*']);
- assert.deepEqual(crons[1],['17','0-5,7-23','*',config.mesesTomaUTC.join(','),'*'],'meses del workflow y config sincronizados, sin duplicar la hora diaria');
+ assert(/actions: read/.test(wf)&&/GITHUB_TOKEN: \$\{\{ github\.token \}\}/.test(wf),'el horario lee el historial con permiso de solo lectura');
+ assert.equal(config.diaria,'03:17');
+ for(const t of config.tomas){assert(/^20\d\d-[12]$/.test(t.periodo)&&/^https:\/\/registrosacademicos\.uc\.cl\//.test(t.fuente),'cada toma cita su fuente oficial');for(const d of t.dias)assert(/^\d{4}-\d{2}-\d{2}$/.test(d));for(const [a,b] of t.bloques)assert(/^\d\d:\d\d$/.test(a)&&/^\d\d:\d\d$/.test(b)&&a<b);}
+ // Cada lectura de toma necesita un arranque del cron en los 10 minutos siguientes.
+ const campo=(v,n)=>v.split(',').some(p=>{if(p==='*')return true;const [r,paso]=p.split('/'),[a,b]=r==='*'?[0,99]:r.split('-').map(Number);return n>=a&&n<=(b??(paso?99:a))&&(n-a)%(Number(paso)||1)===0;});
+ const arranca=d=>crons.some(([mi,h,dm,me,ds])=>campo(mi,d.getUTCMinutes())&&campo(h,d.getUTCHours())&&campo(dm,d.getUTCDate())&&campo(me,d.getUTCMonth()+1)&&campo(ds,d.getUTCDay()));
+ const toma=lecturasToma(config);assert.equal(toma.length,72,'8 días de pregrado x (1 antes + 8 bloques)');
+ for(const l of toma)assert(Array.from({length:11},(_,i)=>new Date(l.getTime()+i*60000)).some(arranca),`sin arranque del cron tras la lectura de ${l.toISOString()}`);
+ // La diaria (03:17 Chile) tiene arranques después en verano y en invierno.
+ for(const d of ['2026-12-17','2027-06-17']){const t=instanteChile(d,config.diaria);assert(Array.from({length:6*60},(_,i)=>new Date(t.getTime()+i*60000)).some(arranca),`la diaria del ${d} no tiene arranque`);}
  console.log('OK: parser real, horarios, vacantes, cero resultados, particiones, ritmo/bloqueos, guarda 70%, búsqueda compartida, lotes atómicos, RLS y docentes ocultos');
 })().catch(e=>{console.error(e);process.exitCode=1});
