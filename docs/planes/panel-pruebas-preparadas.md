@@ -77,7 +77,7 @@ separados, CSV y compatibilidad sin SQL/error temporal.
 Chrome sin red, datos sintéticos: selección futura, guardar y volver al
 automático; filas/acciones ≥44 pt, sin desbordes ni errores a 375/1280 px,
 claro/oscuro y texto al 200%. Capturas en
-[`docs/diseno/preparacion-2026-11-04`](../diseno/preparacion-2026-11-04).
+[`docs/diseno/preparacion-2026-11-04`](https://github.com/gradehub-cl/zapatoviejo123/tree/99a2d8d93c447e4aed6f5e0f3055fb4706e49bf2/docs/diseno/preparacion-2026-11-04) (rama `evidencias`).
 No se hizo una sesión real de VoiceOver; controles nativos con etiquetas
 asociadas implícitamente y estado marcado accesible.
 
