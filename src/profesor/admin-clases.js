@@ -43,7 +43,7 @@ function revisionAdminAnuncioHTML(a,profesor){
       ${dato('Ramos',(a.ramos_siglas||[]).join(' · '))}${dato('Precio',precioClase(a))}
       ${dato('Formato',formatoClase(a))}${dato('Contacto',contacto)}
       ${dato('Público',criterios.promedioMenorA!=null&&criterios.avanceMinimo!=null?`Promedio menor a ${Number(criterios.promedioMenorA).toLocaleString('es-CL')} · desde ${criterios.avanceMinimo}% evaluado`:'General')}
-      ${dato('Campaña',listaCampana?`${c.dias} días · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
+      ${dato('Campaña',listaCampana?`${c.dias} ${c.dias===1?'día':'días'} · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
       ${detalles.map(d=>dato(d.etiqueta,d.valor)).join('')}
     </dl>
     ${a.flyer_path?`<div class="admin-revision-flyer" data-admin-flyer="${esc(a.flyer_path)}" role="status">Cargando flyer…</div>`:''}
@@ -215,7 +215,7 @@ function cifrasSimplesAdminHTML(a,conAlcance=false){
   const pct=(x,base)=>x!=null&&base?`${Math.round(100*x/base)}% de quienes lo vieron`:'';
   const tile=(t,val,pie,extra='')=>`<div class="cc-cifra"${extra}><span>${t}</span><b>${val==null?'—':numeroPrivado(val)}</b><small>${esc(pie)}</small></div>`;
   return `<section class="cc-cifras" aria-label="Resumen de la campaña">
-    ${tile('Lo vieron',v,'personas distintas')}${tile('Lo abrieron',ab,pct(ab,v)||'personas')}${tile('Contactaron',co,pct(co,v)||'personas')}${tile('Días publicada',dias,'días cobrados')}
+    ${tile('Lo vieron',v,v===1?'persona distinta':'personas distintas')}${tile('Lo abrieron',ab,pct(ab,v)||(ab===1?'persona':'personas'))}${tile('Contactaron',co,pct(co,v)||(co===1?'persona':'personas'))}${tile('Días publicada',dias,dias===1?'día cobrado':'días cobrados')}
     ${conAlcance?`<div class="cc-cifra cc-alcance" data-cc-alcance="${esc(a.id)}">${alcanceCentroAdminHTML(null,false)}</div>`:''}
   </section>`;
 }
