@@ -751,7 +751,23 @@ function normalize(data) {
   // sanea si la cuenta ya tiene la lista: las que nunca guardaron uno quedan
   // igual que antes, sin un campo nuevo que subir.
   if(data.horariosGuardados!==undefined)data.horariosGuardados=copiarHorariosGuardados(data.horariosGuardados);
+  // Fechas de toma de ramos (tomas-ramos.js, 2026-12-17). Igual: solo si existe.
+  if(data.tomasRamos!==undefined)data.tomasRamos=copiarTomasRamos(data.tomasRamos);
   return data;
+}
+// Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.
+function copiarTomasRamos(v){
+  if(!Array.isArray(v))return [];
+  const vistos=new Set(),out=[];
+  for(const t of v){
+    if(!t||typeof t!=='object'||Array.isArray(t)||out.length>=6)continue;
+    if(typeof t.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(t.id)||vistos.has(t.id))continue;
+    const f=typeof t.fecha==='string'&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(t.fecha),h=typeof t.hora==='string'&&/^(\d{2}):(\d{2})$/.exec(t.hora);
+    if(!f||!h||+f[2]<1||+f[2]>12||+f[3]<1||+f[3]>31||+h[1]>23||+h[2]>59)continue;
+    vistos.add(t.id);
+    out.push({id:t.id,fecha:t.fecha,hora:t.hora});
+  }
+  return out;
 }
 // Saneo de S.horariosGuardados. Cada horario es una foto: ramos con sección y
 // NRC, bloques de la grilla y el día libre. Va con id para que la fusión del

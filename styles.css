@@ -9687,6 +9687,53 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 /* En computador, lo de entre semestres no se estira a todo el ancho. */
 @media(min-width:1024px){:root .home-pasos,:root .home-semestres,:root .rp,:root .arma-horario-cuerpo{max-width:760px;}}
 
+/* ─── Tu próximo semestre: tomas de ramos y mini Plan A (src/app/tomas-ramos.js) ───
+   Solo entre semestres (sin ramos en curso). Una tarjeta con la próxima toma
+   arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
+   En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
+   ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
+:root .home-tomas{margin:0 20px 28px;}
+:root .home-tomas .tomas-titulo{margin:0 0 12px;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
+:root .tomas-tarjeta{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--card);}
+:root .tomas-eyebrow{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);}
+:root .tomas-fecha{margin:4px 0 0;font-size:1.25rem;font-weight:800;letter-spacing:-.01em;color:var(--fg);font-variant-numeric:tabular-nums;}
+:root .tomas-fecha:first-letter{text-transform:uppercase;}
+:root .tomas-fecha.tomas-fecha-vacia{font-size:1.0625rem;}
+:root .tomas-falta{margin:2px 0 0;font-size:.875rem;color:var(--fg2);}
+:root .tomas-lista{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--border);}
+:root .tomas-item{border-bottom:1px solid var(--border);}
+:root .tomas-fila{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0;background:none;border:0;font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
+:root .tomas-nombre{flex:1;font-size:.9375rem;font-weight:600;}
+:root .tomas-cuando{font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .tomas-fila .chevron-r{color:var(--fg3);}
+:root .tomas-agregar{display:flex;align-items:center;min-height:44px;margin-top:4px;padding:0;background:none;border:0;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+:root .tomas-agregar.principal{justify-content:center;width:100%;margin-top:14px;border:1.5px solid var(--primary);border-radius:11px;font-weight:700;}
+:root .tomas-form{padding:12px 0;}
+:root .tomas-form-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:10px;}
+:root .tomas-form label{min-width:0;display:grid;gap:4px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+:root .tomas-form input[type=date],:root .tomas-form input[type=time]{min-height:44px;width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
+:root .tomas-form-botones{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;}
+:root .tomas-form-botones button{min-height:44px;padding:0 16px;border-radius:11px;font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+:root .tomas-quitar{background:none;border:0;color:var(--fg2);margin-right:auto;}
+:root .tomas-form-botones [data-tomas-quitar]{color:var(--red);}
+:root .tomas-guardar{background:var(--primary);color:var(--primary-fg);border:0;}
+:root .tomas-nota{margin:8px 0 0;font-size:.8125rem;color:var(--fg3);}
+:root .tomas-plan{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;margin-top:16px;padding:14px 0 0;background:none;border:0;border-top:1px solid var(--border);font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
+:root .tomas-plan-texto{flex:1;display:grid;gap:2px;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .tomas-plan-texto strong{font-size:.9375rem;color:var(--fg);}
+:root .tomas-plan-ver{color:var(--primary);font-weight:600;}
+:root .tomas-plan .chevron-r{color:var(--fg3);}
+:root .tomas-mini{flex:none;display:grid;grid-template-columns:repeat(var(--tomas-cols),10px);grid-auto-rows:7px;gap:2px;padding:6px;border-radius:8px;background:var(--muted);}
+:root .tomas-mini-b{border-radius:2px;background:var(--px-barra,var(--px-c));}
+:root .tomas-mini-b.ayu{opacity:.45;}
+:root .tomas-fila:focus-visible,:root .tomas-plan:focus-visible,:root .tomas-agregar:focus-visible,:root .tomas-form button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+/* Computador: la tarjeta a la derecha de los pasos, donde sobraba espacio. */
+@media(min-width:1200px){
+  :root #screen-home.con-tomas>.scroll{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,360px);column-gap:32px;align-content:start;}
+  :root #screen-home.con-tomas>.scroll>*{grid-column:1;}
+  :root #screen-home.con-tomas>.scroll>.home-tomas{grid-column:2;grid-row:2;align-self:start;margin:0 20px 28px 0;position:sticky;top:16px;}
+}
+
 /* ─── Arma tu horario a mano (U sin oferta pública, src/app/armador-manual.js) ───
    Ramos del catálogo y una grilla con los bloques de la U: tocar un bloque pone
    ahí el ramo elegido. Celdas de 44 pt mínimo (HIG: Layout, hit targets), el
