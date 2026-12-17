@@ -106,5 +106,36 @@ chk('descarta un plazo sin marca', cats[1].notas[0].recorreccionHasta === undefi
 chk('descarta una fecha con forma inválida', cats[2].notas[0].recorreccionHasta === undefined);
 chk('pero conserva la marca, que sí es válida', cats[2].notas[0].recorreccionPendiente === true);
 
+console.log('\n=== El rótulo del plazo sigue a la fecha de la evaluación ===');
+// Nota sintética UC, marcada y sin fecha: se escribe la fecha en el editor y
+// el rótulo del campo tiene que cambiar junto con el aviso, no quedarse atrás.
+S.tenant = 'uc';
+const controlHTML = g("controlRecorreccionHTML({valor:4.2,recorreccionPendiente:true},'')");
+const rotuloInicial = (controlHTML.match(/<span id="m-recorreccion-hasta-rotulo">([^<]*)<\/span>/) || [])[1];
+chk('sin fecha el rótulo arranca en «Hasta cuándo puedes pedirla»', rotuloInicial === 'Hasta cuándo puedes pedirla');
+chk('el «— opcional» sigue fuera del rótulo', /<\/span> <span[^>]*>— opcional<\/span><\/label>/.test(controlHTML));
+const els = {
+  'm-recorreccion-info': { replaceWith() {} },
+  'm-recorreccion-hasta-rotulo': { textContent: rotuloInicial },
+  'm-recorreccion-plazo': { dataset: { fechaRespaldo: '' } },
+  'm-test-fecha': { value: '' },
+};
+const getOriginal = ctx.document.getElementById, createOriginal = ctx.document.createElement;
+ctx.document.getElementById = id => els[id] || null;
+ctx.document.createElement = () => ({ innerHTML: '', querySelector: () => ({}) });
+const actualizar = g('actualizarAvisoPlazoRecorreccion');
+els['m-test-fecha'].value = '2026-09-14';
+actualizar('m-test');
+chk('al poner la fecha dice «Si tu Facultad fijó una fecha anterior»', els['m-recorreccion-hasta-rotulo'].textContent === 'Si tu Facultad fijó una fecha anterior');
+els['m-test-fecha'].value = '';
+actualizar('m-test');
+chk('al borrarla vuelve a «Hasta cuándo puedes pedirla»', els['m-recorreccion-hasta-rotulo'].textContent === 'Hasta cuándo puedes pedirla');
+S.tenant = 'fen';
+els['m-test-fecha'].value = '2026-09-14';
+actualizar('m-test');
+chk('fuera de la UC no toca el rótulo', els['m-recorreccion-hasta-rotulo'].textContent === 'Hasta cuándo puedes pedirla');
+S.tenant = 'uc';
+ctx.document.getElementById = getOriginal; ctx.document.createElement = createOriginal;
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
