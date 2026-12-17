@@ -48,6 +48,13 @@ vm.runInContext('esCuentaProfesor=()=>false;ajustarPestanaRamosProfes();',ctx);
 chk('la pestaña cambia de nombre accesible',el('nav-stats').getAttribute('aria-label')==='Ramos y profes');
 vm.runInContext('esCuentaProfesor=()=>true;ajustarPestanaRamosProfes();esCuentaProfesor=()=>false;',ctx);
 chk('y vuelve a Estadísticas para un profesor',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
+// Regla de Lucas (17-12): quien sigue en semestre (con ramos) ve Estadísticas.
+chk('con ramos en curso NO es Ramos y profes',vm.runInContext('ramosProfesActivo({ramos:[{id:"r1"}]})',ctx)===false);
+chk('sin ramos (entre semestres) sí',vm.runInContext('ramosProfesActivo({ramos:[]})',ctx)===true);
+vm.runInContext('ajustarPestanaRamosProfes();var _r=S.ramos;S.ramos=[{id:"r1"}];ajustarPestanaRamosProfes();',ctx);
+chk('al tener ramos la pestaña vuelve a Estadísticas',el('nav-stats').getAttribute('aria-label')==='Estadísticas');
+vm.runInContext('S.ramos=_r;',ctx);
+chk('renderStats no salta a Ramos y profes con ramos',/ramosProfesActivo\(\)\)\{refrescarHistorialHoja\(\);renderRamosProfes\(\);return;\}/.test(require('fs').readFileSync(__dirname+'/../src/render-main/estadisticas.js','utf8')));
 
 // Tabla de profes: junta notas y opiniones por nombre y ordena por score.
 const notas={docentes:[{nombre:'Profe A',total:12,promedio:5.8,aprueban:90,diferencia:0.2},{nombre:'Profe B',total:11,promedio:4.3,aprueban:55,diferencia:-0.9},{nombre:'Profe C',total:4,promedio:6,aprueban:100}]};

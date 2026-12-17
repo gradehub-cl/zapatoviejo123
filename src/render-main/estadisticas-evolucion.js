@@ -142,9 +142,11 @@ function cambiarRangoEvolucionStats(rango){
 // Desde que la pestaña Estadísticas pasó a ser «Ramos y profes», esta línea no
 // se veía en ningún lado y la pidieron de vuelta (feedback 29283603). Va al
 // final de Inicio mientras hay notas en el semestre, antes del gráfico por
-// semestre. Es la misma tarjeta de Estadísticas: no cambia el cálculo.
+// semestre. Es la misma tarjeta de Estadísticas: no cambia el cálculo. Desde
+// el 17-12 Estadísticas vuelve en semestre y la tarjeta queda en las dos (a la
+// persona se le avisó que está en Inicio).
 function evolucionInicioDisponible(estado=S){
-  if(!(typeof ramosProfesActivo==='function'&&ramosProfesActivo()))return false;
+  if(esCuentaProfesor()||(typeof modoCentro==='function'&&modoCentro()))return false;
   return (estado.ramos||[]).some(r=>(r.categorias||[]).some(c=>(c.notas||[]).some(n=>n&&n.valor!==null&&n.valor!==undefined)));
 }
 function pintarEvolucionInicio(){
