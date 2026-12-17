@@ -103,18 +103,23 @@ function avisoPlazoRecorreccionHTML(fechaEvaluacion){
   if(!maximo)return '<p id="m-recorreccion-info" style="font-size:0.8125rem;line-height:1.45;color:var(--fg2);margin:0 0 12px;">Agrega la fecha de la evaluación para calcular el máximo reglamentario. Sin esa fecha no inventaremos un plazo.</p>';
   return `<p id="m-recorreccion-info" style="font-size:0.8125rem;line-height:1.45;color:var(--fg2);margin:0 0 12px;">Por reglamento UC puedes pedirla <b>hasta ${esc(fechaCorta(maximo))} como máximo</b> (15 días hábiles; cuentan los sábados, no los domingos ni feriados nacionales). Tu Facultad puede fijar menos.</p>`;
 }
+// Con máximo UC calculado, el campo es para un plazo más corto de la Facultad;
+// sin él, es el único plazo. El editor y el aviso en vivo usan esta misma regla.
+function rotuloPlazoRecorreccion(fechaEvaluacion){
+  const maximo=S.tenant==='uc'?sumarDiasHabilesRecorreccionUC(fechaEvaluacion,15):null;
+  return maximo?'Si tu Facultad fijó una fecha anterior':'Hasta cuándo puedes pedirla';
+}
 function controlRecorreccionHTML(n,fechaEvaluacion,fechaRespaldo){
   if(!n||!Number.isFinite(n.valor))return '';
   const marcada=n.recorreccionPendiente===true;
   const hasta=marcada&&FECHA_RE.test(n.recorreccionHasta||'')?n.recorreccionHasta:'';
-  const maximo=S.tenant==='uc'?sumarDiasHabilesRecorreccionUC(fechaEvaluacion,15):null;
   return `<label class="recorreccion-toggle">
     <input type="checkbox" id="m-recorreccion" ${marcada?'checked':''} data-al-cambiar="togglePlazoRecorreccion"/>
     <span><b>Pendiente de mandar a recorregir</b><small>Desmárcalo apenas la mandes.</small></span>
   </label>
   <div class="recorreccion-plazo" id="m-recorreccion-plazo" data-fecha-respaldo="${esc(fechaRespaldo||'')}" style="display:${marcada?'block':'none'};">
     ${avisoPlazoRecorreccionHTML(fechaEvaluacion)}
-    <label class="modal-label" for="m-recorreccion-hasta">${maximo?'Si tu Facultad fijó una fecha anterior':'Hasta cuándo puedes pedirla'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— opcional</span></label>
+    <label class="modal-label" for="m-recorreccion-hasta"><span id="m-recorreccion-hasta-rotulo">${rotuloPlazoRecorreccion(fechaEvaluacion)}</span> <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— opcional</span></label>
     <div class="modal-input"><input type="date" id="m-recorreccion-hasta" value="${esc(hasta)}"/></div>
   </div>`;
 }
@@ -132,6 +137,8 @@ function actualizarAvisoPlazoRecorreccion(idBase){
   const fecha=document.getElementById(idBase+'-fecha');
   if(!actual||!fecha)return;
   const respaldo=(document.getElementById('m-recorreccion-plazo')||{}).dataset?.fechaRespaldo||'';
+  const rotulo=document.getElementById('m-recorreccion-hasta-rotulo');
+  if(rotulo)rotulo.textContent=rotuloPlazoRecorreccion(fecha.value||respaldo);
   const contenedor=document.createElement('div');
   contenedor.innerHTML=avisoPlazoRecorreccionHTML(fecha.value||respaldo);
   const siguiente=contenedor.querySelector('#m-recorreccion-info');
