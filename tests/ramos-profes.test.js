@@ -76,6 +76,15 @@ const tarjeta=vm.runInContext('comentariosRepetidosHTML(__op,{max:2,conMas:false
 chk('la tarjeta muestra dos, sin lista ni botón',(tarjeta.match(/<span>/g)||[]).length===2&&!/<li|<button/.test(tarjeta));
 chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)',ctx)==='');
 
+// Singular (16-12): con el piso en 1, «1 opinión» y no «1 opiniones»; #rp-estado lo lee VoiceOver.
+const enc=total=>vm.runInContext(`encabezadoRamoProfesHTML(null,${JSON.stringify({disponible:true,total,facilidad:4,recomiendan_de_10:8})},null)`,ctx);
+chk('una opinión va en singular',/Con 1 opinión\./.test(enc(1))&&!/1 opiniones/.test(enc(1)));
+chk('dos opiniones siguen en plural',/Con 2 opiniones\./.test(enc(2)));
+const estadoRp=n=>{vm.runInContext(`currentUser={id:'x'};rpConsulta='calculo';rpAsegurar=()=>{};rpBuscarProfes=()=>{};tarjetaRamoProfesHTML=()=>'';
+  opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));pintarListaRamosProfes();currentUser=null;rpConsulta='';`,ctx);return el('rp-estado').textContent;};
+chk('un resultado se lee «1 ramo»',estadoRp(1)==='1 ramo');
+chk('varios siguen en plural',estadoRp(3)==='3 ramos');
+
 // Coordinado solo cuando se sabe (Lucas 16-12): por malla o fuera de malla no sale nada.
 (async()=>{
   const cs=f=>vm.runInContext(`coordinacionRamo=()=>(${JSON.stringify(f)});asegurarMallasCoordinacion=async()=>{};rpCoordinacionSabida({nombre:'Ramo Sintético'},'uc')`,ctx);

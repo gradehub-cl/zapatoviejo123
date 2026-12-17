@@ -146,7 +146,7 @@ function pintarListaRamosProfes(){
     :rpVacio(texto?(normName(texto).length>=3?'':'Sigue escribiendo para buscar.'):'Busca un ramo para ver cómo les fue a otros.'))
     +(texto&&normName(texto).length>=3?(profes||'<div data-rp-profes></div>'):'');
   caja.querySelectorAll('[data-rp-ramo]').forEach(b=>b.addEventListener('click',()=>{const r=ramos[Number(b.dataset.rpRamo)];if(r)abrirRamoProfes(r);}));
-  const estado=document.getElementById('rp-estado');if(estado)estado.textContent=texto?`${ramos.length} ramos`:'';
+  const estado=document.getElementById('rp-estado');if(estado)estado.textContent=texto?`${ramos.length} ${ramos.length===1?'ramo':'ramos'}`:'';
   if(texto&&normName(texto).length>=3)rpBuscarProfes(texto,version);
 }
 // Profes: profesor_buscar_ramos (solo docentes con consenso público).
@@ -209,7 +209,7 @@ function encabezadoRamoProfesHTML(notas,opiniones,coordinado){
   const n=typeof dificultadDisponible==='function'&&dificultadDisponible(notas)?notas:null;
   const o=resumenRamoDisponible(opiniones)?opiniones:null;
   const s=gradehubScore({facilidad:o?.facilidad,recomiendan:recomiendanRamoONull(o),aprueban:n?.aprueban,diferencia:n?.diferencia,promedio:n?.promedio});
-  const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} opiniones`:''].filter(Boolean).join(' y ');
+  const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} ${o.total===1?'opinión':'opiniones'}`:''].filter(Boolean).join(' y ');
   return `<section class="rp-hero">${scoreRamoHTML(s,{grande:true})}<div><h3>GradeHub Score</h3>
     <p>${s?`${palabraScore(s.valor)}. Con ${esc(fuentes)}.`:'Todavía no hay suficientes datos para darle nota a este ramo.'}</p>
     ${coordinado===true?'<p><span class="rp-etiqueta">Coordinado</span></p>':coordinado===false?'<p><span class="rp-etiqueta rp-no-coord">No coordinado</span></p>':''}</div></section>
