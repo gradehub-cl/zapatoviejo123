@@ -34,7 +34,7 @@ const coord=run('contenidoResumenRamoHTML(__d,{coordinado:true})'),noCoord=run('
 assert(coord.includes('3,4')&&coord.includes('Mucha lectura')&&!coord.includes('2,1')&&!coord.includes('4,7'),'coordinado: el ramo entero, sin desglose de facilidad por profesor');
 assert(coord.includes('class="anillo'),'coordinado: facilidad, recomendación y asistencia en anillos');
 assert(coord.includes('3 a 6 h <small>12 de 20</small>'),'coordinado: el tramo de horas más común con su peso');
-assert(coord.includes('Cómo enseña cada profesor')&&coord.includes('4,3')&&!coord.includes('Profesor Accesible'),'coordinado: del profesor solo cómo enseña, y solo con base');
+assert(coord.includes('Calificación de cada profe')&&coord.includes('4,3')&&!coord.includes('Profesor Accesible'),'coordinado: del profesor solo su calificación, y solo con base');
 assert(!coord.includes('Muy interesante')&&!coord.includes('texto_inventado'));
 assert(!noCoord.includes('3,4'),'no coordinado: nunca el promedio que mezcla profesores');
 assert(noCoord.includes('2,1')&&noCoord.includes('4,7')&&noCoord.includes('Profesora Exigente')&&noCoord.includes('Profesor Accesible'));
