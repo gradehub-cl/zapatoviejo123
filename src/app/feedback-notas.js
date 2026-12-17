@@ -112,9 +112,15 @@ function conceptosNota(tenant){
   const tenantActual=typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null);
   return Object.keys(CALIFICACIONES_CONCEPTUALES_POR_TENANT[tenantActual]||{});
 }
+// «1,0 – 7,0» o «0 – 100»: la escala de la universidad para rotular un campo.
+// Sale de GH_REGLAS_NOTA_POR_TENANT, igual que `rangoNotasTexto()` en el error.
+function rangoNotasEtiqueta(tenant){
+  const e=gh_reglasNota(typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null)).grade_scale,d=e.max>10?0:1;
+  return nf(e.min,d)+' – '+nf(e.max,d);
+}
 function etiquetaNotaEntrada(tenant){
   const conceptos=conceptosNota(tenant);
-  return `Nota (1,0 – 7,0${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
+  return `Nota (${rangoNotasEtiqueta(tenant)}${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
 }
 function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decimal';}
 // Editar en la fila una nota numérica pide el teclado decimal, igual que «+ Nota».
