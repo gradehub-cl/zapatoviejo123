@@ -456,3 +456,10 @@ check('con empate arriba la hoja compartible no corona un ramo estrella',()=>{
   run('S=__antes');
   assert.ok(!hoja||!hoja.estrella);
 });
+
+check('la imagen compartible dice «1 nota anotada» en singular (#1429)',()=>{
+  assert.equal(run('textoNotasWrapped(1)'),'1 nota anotada');
+  assert.equal(run('textoNotasWrapped(1,true)'),'1 nota');
+  assert.equal(run('textoNotasWrapped(12)'),'12 notas anotadas');
+  assert.equal(run('textoNotasWrapped(12,true)'),'12 notas');
+});
