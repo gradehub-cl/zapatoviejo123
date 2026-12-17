@@ -74,12 +74,6 @@ function reglaWrapped(p){
 function casillaWrapped(cifra,periodo,timbre){
   return `<div class="hoja-casilla${timbre?' con-sello':''}"><span class="etq" aria-hidden="true">Nota</span><p class="wrapped-big">${cifra}</p>${timbre?hojaTimbre('★','★ PROMEDIO ★ '+periodo+' ★ '):''}</div>`;
 }
-// La pregunta de alternativas de la personalidad, con la elegida a lápiz.
-function opcionesWrapped(p){
-  return `<ol class="hoja-opciones">${p.opciones.map((o,i)=>{
-    const elegida=o.id===p.id,fila=`${hojaBurbuja('ABCDE'[i],elegida)}<span>${elegida?hojaMarca(esc(o.nombre),1):esc(o.nombre)}</span>`;
-    return `<li class="${elegida?'elegida':''}">${elegida?hojaLapiz(fila):fila}</li>`;}).join('')}</ol>`;
-}
 // Cinco filas de alternativas que se rellenan solas: la portada del umbral.
 function filasUmbralWrapped(){
   return `<div class="hoja-filas" aria-hidden="true">${[1,3,0,2,4].map((elegida,f)=>`<div><span class="num">${f+1}.</span>${'ABCDE'.split('').map((l,i)=>
@@ -269,26 +263,9 @@ function pruebaWrapped(nota,evaluacion,ramo){
   return `<div class="hoja-prueba"><div class="enc"><b>${evaluacion}</b><span>${ramo}</span></div>
     <div class="nota">${hojaLapiz(`<span class="wrapped-big">${nota}</span>`)}</div><i class="renglon"></i><i class="renglon"></i><i class="renglon corto"></i></div>`;
 }
-// El ramo que más costó como una lista corregida de arriba abajo: cada
-// evaluación en su renglón, con puntos hasta la nota, y al pie el promedio
-// encerrado a lápiz. Hasta seis renglones; el resto se nombra.
-function listaWrapped(filas,promedio){
-  const ver=filas.slice(0,6),resto=filas.length-ver.length;
-  return `<div class="hoja-lista">${ver.map((f,i)=>`<div class="fila" style="--i:${i}"><span>${f.nombre}</span><i></i><b>${f.nota}</b></div>`).join('')}`
-    +`${resto>0?`<div class="fila mas" style="--i:${ver.length}"><span>y ${resto} más</span></div>`:''}`
-    +`<div class="total" style="--i:${ver.length+1}"><span>Promedio</span>${hojaLapiz(`<b>${promedio}</b>`)}</div></div>`;
-}
 // Los tres hitos de la escala de la cuenta bajo las barras: 1,0 · 4,0 · 7,0, o
 // 0 · 55 · 100 en la USM. Las barras se dibujan en la escala común.
 function escalaHojaWrapped(){const e=escalaNotas();return `<span>${notaDeEscala(e.min)}</span><span>${notaDeAprobar()}</span><span>${notaDeEscala(e.max)}</span>`;}
-// Antes y ahora en barras paralelas sobre la escala de la cuenta. La de ahora
-// va en el color de la historia; la de antes, solo el contorno.
-function barrasWrapped(filas){
-  const ancho=v=>(Math.min(Math.max((comunWrapped(v)-1)/6,0),1)*100).toFixed(1);
-  return `<div class="hoja-barras" aria-hidden="true">${filas.map((f,i)=>`<div class="fila${f.ahora?' ahora':''}" style="--r:${i*.15}"><span class="etq">${f.label}</span>
-    <span class="pista"><i style="--v:${ancho(f.valor)}%"></i></span><b>${fmtPromedio(f.valor)}</b></div>`).join('')}
-    <div class="escala">${escalaHojaWrapped()}</div></div>`;
-}
 // La nota que pesó más que las otras: cae como un post-it y empuja tu promedio
 // sobre una regla, de antes a después. La franja recorrida queda en el color
 // de la historia. La regla se acerca al tramo que importa (medio punto a cada
