@@ -23,8 +23,8 @@ function openEditHistRamoModal(histId,ramoId){
     <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin-bottom:16px;">
       Corrige el promedio final de este ramo en <b>${esc(h.label)}</b>. No se tocan sus evaluaciones.
     </p>
-    <label class="modal-label">Promedio final (1,0 – 7,0)</label>
-    <div class="modal-input"><input type="text" inputmode="decimal" id="m-hist-avg" value="${actual!==null?nf(actual):''}" placeholder="Ej: 5,4" maxlength="4"/></div>
+    <label class="modal-label" for="m-hist-avg">Promedio final (${rangoNotasEtiqueta()})</label>
+    <div class="modal-input"><input type="text" inputmode="decimal" id="m-hist-avg" value="${actual!==null?nf(actual):''}" placeholder="${ejemploNotaEntrada()}" maxlength="4"/></div>
     ${selectorExclusionPromedio(r,'m-hist-promedio')}
     <button type="button" class="btn-cancel" data-accion="abrirNotaOficialHistorial" data-args="${argsAccion(String(histId),String(ramoId))}">Usar nota del portal</button>
     <div id="m-hist-err" style="display:none;font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></div>
