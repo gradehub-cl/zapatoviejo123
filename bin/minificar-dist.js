@@ -42,9 +42,15 @@ function nombresDeNivelSuperior(codigo) {
   return nombres.sort();
 }
 
+// minifyIdentifiers acorta los nombres LOCALES (variables, parámetros y
+// funciones internas: `ramo` → `n`), respetando el ámbito. Los de nivel
+// superior no los toca: son globales que usan otros bundles, el HTML y
+// data-accion, y aquí se comprueba que sigan iguales. Efecto: en el stack de
+// un error de producción (pilaDelError) las funciones internas salen con su
+// nombre corto; las de nivel superior, con el de siempre.
 function minificarJs(codigo, nombre) {
   const salida = esbuild.transformSync(codigo, {
-    loader: 'js', minifyWhitespace: true, minifySyntax: false, minifyIdentifiers: false,
+    loader: 'js', minifyWhitespace: true, minifySyntax: false, minifyIdentifiers: true,
     legalComments: 'none', target: 'esnext', charset: 'utf8',
   }).code;
   new vm.Script(salida, { filename: nombre }); // que compile
