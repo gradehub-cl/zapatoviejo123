@@ -212,26 +212,6 @@ async function urlFlyerClase(path){
   return String(data&&data.signedUrl||'');
 }
 
-async function quitarFlyerClase(anuncioId){
-  const uid=sesionProfesorClase();
-  if(!uid)return {ok:false,error:'Inicia sesión para editar el flyer.'};
-  const abierto=await abrirBorradorClase(anuncioId);
-  if(!abierto.ok)return abierto;
-  if(!abierto.anuncio)return {ok:false,error:'Vuelve el anuncio a borrador antes de quitar el flyer.'};
-  const anterior=abierto.anuncio.flyer_path;
-  if(!anterior)return {ok:true};
-  try{
-    const {data,error}=await supabaseClient.from('tutor_anuncios').update({flyer_path:null})
-      .eq('id',anuncioId).eq('estado','borrador').select('id,flyer_path').single();
-    if(error||!data||data.flyer_path!==null)return {ok:false,error:'No pudimos quitar el flyer. Intenta de nuevo.'};
-    // El anuncio ya no lo muestra aunque falle la limpieza de Storage.
-    try{
-      const {error:borradoError}=await supabaseClient.storage.from('tutor-flyers').remove([anterior]);
-      return borradoError?{ok:true,aviso:'Flyer quitado del anuncio; quedó una copia privada por limpiar.'}:{ok:true};
-    }catch(e){return {ok:true,aviso:'Flyer quitado del anuncio; quedó una copia privada por limpiar.'};}
-  }catch(e){return {ok:false,error:'No pudimos quitar el flyer. Intenta de nuevo.'};}
-}
-
 function telefonoPerfilEscrito(valor){
   return /^\s*\+?[\d\s().-]*$/.test(valor);
 }
