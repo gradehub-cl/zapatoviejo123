@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const leer=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const fuente=leer('src/marketplace/denuncias.js');
+// Los paneles del admin viven en profesor.js (admin-hoy.js), que se baja al abrir Admin.
+const fuenteAdmin=leer('src/profesor/admin-hoy.js');
 const funcion=(archivo,nombre)=>{const s=leer(archivo),i=s.indexOf(`async function ${nombre}(`);assert(i>=0,nombre);let n=0,j=s.indexOf('){',i)+1;for(;j<s.length;j++){if(s[j]==='{')n++;else if(s[j]==='}'&&!--n)break;}return s.slice(i,j+1);};
 
 function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
@@ -10,7 +12,7 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     esc:s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),
     sqlClasesDesactualizado:e=>!!e&&['42883','PGRST202','42P01'].includes(e.code),
     supabaseClient:{rpc:async(nombre,args)=>{llamadas.push([nombre,args]);const r=respuestas.shift();if(r instanceof Error)throw r;return r||{data:[],error:null};}}};
-  vm.createContext(ctx);vm.runInContext(fuente,ctx);
+  vm.createContext(ctx);vm.runInContext(fuente+'\n'+fuenteAdmin,ctx);
   return {ctx,llamadas};
 }
 
@@ -101,6 +103,14 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     assert.match(leer('src/profesor/admin-estadisticas.js'),/pintarDenunciasAdmin\(raiz\)/);
     const orden=JSON.parse(leer('src/orden.json'))['marketplace.js'];
     assert(orden.includes('src/marketplace/denuncias.js'));
+    // Los paneles del admin no se bajan al abrir: viven en profesor.js, no en marketplace.js.
+    const nombres=['pintarDenunciasAdmin','pintarDenunciasUsuariosAdmin'];
+    const bundles=JSON.parse(leer('src/orden.json'));
+    const tiene=(bundle,n)=>bundles[bundle].some(f=>new RegExp(`function ${n}\\(`).test(leer(f)));
+    for(const n of nombres){
+      assert(!tiene('marketplace.js',n),n+' no va en marketplace.js');
+      assert(tiene('profesor.js',n),n+' va en profesor.js');
+    }
   }
   console.log('denuncias-bloqueos OK');
 })().catch(e=>{console.error(e);process.exitCode=1;});
