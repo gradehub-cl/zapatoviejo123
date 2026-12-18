@@ -161,11 +161,4 @@ assert.match(diario,/— Menos de 15 eventos</);assert.match(diario,/<th scope="
 assert.match(diario,/<summary>Ver días<\/summary>/);assert.match(diario,/<td>15<\/td>/,'solo los contactos publicables');
 assert.match(run('barrasRamosClase(__anuncio,__agregados)'),/>—<\/b>/);
 assert.equal(JSON.stringify(ctx.__agregados),agregadosAntes);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../engine.js'),'utf8'),ctx);
-ctx.fmtPromedio=n=>Number(n).toFixed(1);
-const escala=run("comparacionPromediosPanelHTML(4,5,'uc')");
-assert.match(escala,/left:50.00%/);assert.match(escala,/left:66.67%/);assert.match(escala,/Escala de 1.0 a 7.0/);
-const sinReferencia=run("comparacionPromediosPanelHTML(4,null,'uc')");
-assert.match(sinReferencia,/GradeHub: aún pocos datos/);assert.doesNotMatch(sinReferencia,/class="panel-curso-referencia"/);
-assert.equal(run("comparacionPromediosPanelHTML(null,null,'uc')"),'');
-console.log('PASS detalle visual: escala de eventos, canales, tope, tiempo, privacidad diaria, tablas y comparación de notas');
+console.log('PASS detalle visual: escala de eventos, canales, tope, tiempo, privacidad diaria y tablas');

@@ -139,39 +139,6 @@ function alumnosDiaResumenHTML(grupo){
     <ul class="ras-lista">${grupo.map(e=>`<li><button type="button" class="ras-fila" data-ver-alumno="${esc(e.al.id)}" data-alumno-ramo="${esc(e.ramo.id)}"><b>${esc(e.al.nombre_visible)}</b><span>${esc(e.hora||'—')}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
 }
-function contenidoAlumnoPanelHTML(al,compDe,ahora){
-  return `${(al.ramos||[]).map(r=>{const comp=compDe(al,r)||{};return antesAhoraAlumnoHTML(metricasAlumnoRamoPanel(al,r,compDe),{inicios:new Map([[r.id,inicioRamoPanel(al,r)]]),seccion:comp.sinSeccion||Number.isInteger(comp.seccion),sinSeccion:!!comp.sinSeccion});}).join('')}
-    ${(al.ramos||[]).length?(ctx=>(al.ramos||[]).map(r=>ramoPanelHTML(r,compDe(al,r),ahora,ctx,lineaInicioRamoHTML(al,r),(al.ramos||[]).length===1)).join(''))(ramosDelAlumnoPanel(al)):'<p class="clase-sin-datos">Ya no tiene los ramos que te compartió.</p>'}
-    <button type="button" class="settings-danger-btn" data-quitar-alumno="${esc(al.id)}" data-nombre="${esc(al.nombre_visible)}">Quitar de mi lista</button>`;
-}
-function alumnosOrdenadosPanel(lista,ahora=new Date()){
-  return lista.map(al=>datosFilaAlumnoPanel(al,ahora))
-    .sort((a,b)=>b.prioridad-a.prioridad||b.exigencia-a.exigencia||
-      (a.proxima?.fecha||'9999').localeCompare(b.proxima?.fecha||'9999')||
-      String(a.al.nombre_visible||'').localeCompare(String(b.al.nombre_visible||''),'es'));
-}
-// En la pantalla principal solo se generan filas compactas. La ficha completa
-// se construye para un alumno cuando el profesor la abre.
-function alumnosPanelHTML(lista,compDe,ahora=new Date(),{soloFilas=false,limite=Infinity}={}){
-  const abierto=lista.length===1?' open':'';
-  const ordenados=alumnosOrdenadosPanel(lista,ahora);
-  // Con varios ramos, el estado de cada uno: el peor solo escondía que en el
-  // otro va bien (o al revés).
-  const texto=n=>n==='bad'?'Reprobando':n==='warn'?'Al borde':n==='good'?'Aprobando':'Sin notas';
-  const chip=(n,contenido,aria)=>`<span class="panel-alumnos-fila-estado panel-resumen-sem ${n==='neutral'?'':`panel-resumen-${n}`}" aria-label="${aria}">${contenido}</span>`;
-  const estadoHTML=(nivel,porRamo)=>porRamo.length
-    ?`<span class="panel-alumnos-fila-estados">${porRamo.map(d=>chip(d.nivel,`${esc(d.nombre)} · ${texto(d.nivel)}`,`${esc(d.nombre)}: ${texto(d.nivel).toLowerCase()}`)).join('')}</span>`
-    :chip(nivel,texto(nivel),`Estado: ${texto(nivel).toLowerCase()}`);
-  return ordenados.slice(0,limite).map(({al,nivel,proxima,exigente,porRamo})=>conUniversidadPanel(al.tenant,()=>{
-    const fila=`<span class="panel-alumnos-fila"><span class="panel-alumnos-fila-cabeza"><b>${esc(al.nombre_visible)}</b><small>${(al.ramos||[]).length} ${(al.ramos||[]).length===1?'ramo':'ramos'}</small></span>
-        ${estadoHTML(nivel,porRamo)}
-        ${porRamo.filter(d=>d.motivo).map(d=>`<span class="panel-alumnos-fila-meta">${porRamo.length>1?esc(d.nombre)+': ':''}${esc(d.motivo)}</span>`).join('')}
-        ${proximaFilaAlumnoHTML(proxima,exigente)}</span>`;
-    return soloFilas?`<button type="button" data-ver-alumno="${esc(al.id)}" class="panel-alumnos-alumno panel-alumnos-fila-boton">${fila}<span class="panel-alumnos-abrir" aria-hidden="true">›</span></button>`
-      :`<details data-alumno="${esc(al.id)}" class="panel-alumnos-alumno"${abierto}>
-      <summary>${fila}</summary>${contenidoAlumnoPanelHTML(al,compDe,ahora)}</details>`;
-  })).join('');
-}
 
 // Exportar: una fila por alumno, ramo y evaluación, armada en el navegador con
 // lo que el panel ya tiene; no pasa por ningún servidor. Punto y coma y coma

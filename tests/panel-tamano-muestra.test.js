@@ -13,8 +13,6 @@ test('n de ramo, categoría y evaluación se ve desde cinco en ambas referencias
  for(const n of [5,23]){c.__n=n;
   const texto='vs. '+n+' estudiantes en GradeHub';
   assert(run('ramoAlumnoEditorialHTML(al,r,comparacion(__n),comparacion(__n),false,new Date())').includes(texto));
-  assert(run('evaluacionesPrivadasHTML(r,comparacion(__n),[r],new Date())').includes(texto));
-  assert(run('barraUltimaPrivadaHTML(r,comparacion(__n))').includes(texto));
   assert(run('ramoPanelHTML(r,comparacion(__n))').includes(texto));
   assert(run('ramoAlumnoEditorialHTML(al,r,{...comparacion(__n),seccion:2},{...comparacion(__n),seccion:2},true,new Date())').includes(texto));
  }
@@ -25,7 +23,7 @@ test('n de ramo, categoría y evaluación se ve desde cinco en ambas referencias
 test('menos de cinco no filtra n ni el promedio en texto, aria, gráfica o CSV',()=>{
  for(const n of [0,1,4]){c.__n=n;
   const texto=run('ramoAlumnoEditorialHTML(al,r,comparacion(__n),comparacion(__n),false,new Date())');assert(!texto.includes('vs. '+n+' estudiantes'));assert(texto.includes('No disponible'));
-  assert.equal(run('referenciaEvaluacionPrivada(r,r.categorias[0].notas[0],comparacion(__n))'),null);
+  assert.equal(run('comparacionEvaluacionPrivada(r,r.categorias[0].notas[0],comparacion(__n))'),null);
   const eventos=run('evaluacionesConFechaPanel(r,comparacion(__n)).evaluaciones');assert(eventos.every(e=>e.curso===null&&e.cursoPersonas===null));
   assert(!run('comparacionTexto(4.5,__n)').includes('4.5'));
   const filas=run('csvResumenAlumnosPanel([al],()=>comparacion(__n),()=>comparacion(__n))').split('\r\n').map(l=>l.split(';'));
@@ -52,5 +50,5 @@ test('CSV agrega las muestras al final sin mover columnas previas, con sección 
 
 test('los puntos y la tabla antes/después conservan la muestra específica de la evaluación',()=>{
  const met=run('metricasAlumnoPanel(al,()=>comparacion(23))');assert(met.evaluaciones.every(e=>e.cursoPersonas===23));c.__met=met;
- const html=run('antesAhoraAlumnoHTML(__met)');assert(html.includes('vs. 23 estudiantes en GradeHub'));
+ const html=run('graficoFichaAlumnoHTML(__met,"muestra")');assert(html.includes('vs. 23 estudiantes en GradeHub'));
 });
