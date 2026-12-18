@@ -42,9 +42,30 @@ chk('la landing parte oculta y solo html.landing la muestra', /#landing\{display
 chk('trae botones «Entrar» que llevan al login', (html.match(/data-lp-entrar/g) || []).length >= 3 && /raiz\.classList\.remove\('landing'\)/.test(html));
 chk('con sesión, el arranque la quita igual', /currentUser=session\.user;[\s\S]{0,300}quitarLanding\(\)/.test(arranque));
 chk('la recuperación de clave también la quita', /PASSWORD_RECOVERY'\)\{\n\s*quitarLanding\(\)/.test(arranque) && /function quitarLanding\(\)\{try\{document\.documentElement\.classList\.remove\('landing'\)/.test(arranque));
-const js = html.slice(html.indexOf('<script>\n// La landing vive'), html.indexOf('</script>', html.indexOf('<script>\n// La landing vive')));
-let compila = true; try { new vm.Script(js.replace('<script>', '')); } catch (e) { compila = false; }
+// El script de la landing vive en landing.js: index.html se baja en cada
+// apertura y solo quien ve la landing lo necesita.
+const js = leer('landing.js');
+let compila = true; try { new vm.Script(js); } catch (e) { compila = false; }
 chk('el script de la landing compila', js.length > 1000 && compila);
+chk('index.html ya no trae el script de la landing en línea', !html.includes('lp.querySelectorAll(\'[data-lp-entrar]\')') && !/rpc\('estadisticas_publicas'\)/.test(html));
+chk('sigue envuelto en una función (ningún nombre al ámbito global)', /^\(function\(\)\{$/m.test(js) && /\n\}\)\(\);\s*$/.test(js));
+const cargador = (html.match(/<script>\n\/\/ La landing vive en landing\.js[\s\S]*?<\/script>/) || [''])[0];
+function cargar(clases, falla) {
+  const pedidos = [], quitadas = [];
+  const raiz = { classList: { contains: c => clases.includes(c), remove: c => quitadas.push(c) } };
+  const ctx = {
+    document: { documentElement: raiz, createElement: () => ({}), body: { appendChild: s => pedidos.push(s) }, addEventListener() {}, querySelectorAll: () => [] },
+    setTimeout() {},
+  };
+  vm.runInNewContext(cargador.replace(/^<script>|<\/script>$/g, ''), ctx);
+  if (falla && pedidos[0]) pedidos[0].onerror();
+  return { pedidos: pedidos.map(s => s.src), quitadas };
+}
+chk('el cargador pide landing.js solo con html.landing', !!cargador && cargar(['landing']).pedidos.join() === 'landing.js?v=__ASSET_VERSION__' && cargar([]).pedidos.length === 0 && cargar(['app-nativa']).pedidos.length === 0);
+chk('si landing.js no llega, se cae al login', cargar(['landing'], true).quitadas.includes('landing'));
+chk('<head> lo pide antes solo cuando decide mostrar la landing', /d\.classList\.add\('landing'\);try\{[^}]*rel='preload'[^}]*as='script'[^}]*'landing\.js\?v=__ASSET_VERSION__'/.test(decide[1]));
+chk('el service worker guarda la copia versionada', /RECURSOS_ADICIONALES = [^\n]*landing\\\.js/.test(leer('sw.js')));
+chk('el deploy publica landing.js', /^\s*landing-3d\.js landing\.js$/m.test(leer('.github/workflows/deploy.yml')));
 chk('las cifras salen de la misma RPC pública y con el mínimo de cuentas', /rpc\('estadisticas_publicas'\)/.test(js) && /Number\(d\.cuentas\)>=100/.test(js));
 chk('las cifras parten ocultas (si la RPC falla no queda una banda vacía)', /id="lp-vivo" hidden/.test(html) && /#landing \.lp-vivo\[hidden\]\{display:none\}/.test(css));
 chk('respeta reducir movimiento', /#landing[^{]*prefers-reduced-motion|prefers-reduced-motion:reduce\)\{#landing/.test(css) && /prefers-reduced-motion: reduce/.test(js));
