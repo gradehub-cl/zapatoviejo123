@@ -122,13 +122,30 @@ chk('varios siguen en plural',estadoRp(3)==='3 ramos');
   const t=vm.runInContext('resumenFichaProfe(__r)',ctx);
   // (4,5·6 + 3·3) / 9 = 4,0; facilidad (4·6 + 2·2) / 8 = 3,5.
   chk('estrellas ponderadas por estudiantes',Math.abs(t.estrellas.v-4)<1e-9&&t.estrellas.n===9);
-  chk('facilidad ponderada por opiniones',t.facilidad.v===3.5&&t.opiniones===8);
+  // Regla cambiada (Lucas 18-12): facilidad y «lo recomiendan» son de la encuesta del ramo, no describen al profe.
+  chk('la ficha del profe no usa facilidad ni recomiendan',!('facilidad' in t)&&!('recomiendan' in t)&&t.opiniones===8);
   chk('las notas salen solo de donde hay',t.aprueban.v===90&&t.notas===30);
   chk('la ficha del profe no calcula score',!('score' in t));
   ctx.__l=[{r:{nombre:'Ramo Sintético'},...ctx.__r[0]}];
   const html=vm.runInContext("contenidoFichaProfeHTML('Profe A',__l)",ctx);
   chk('la ficha no dice «Cómo enseña» ni muestra score',!/Cómo enseña|GradeHub Score/.test(html)&&/fp-hero-cifra/.test(html));
   chk('la ficha no explica pisos',!/desde 1 persona|Nadie ve/.test(html));
+  chk('la ficha no muestra Facilidad ni Lo recomiendan',!/Facilidad|Lo recomiendan/.test(html));
+  // Lo que dicen del profe sale de SU encuesta (Lucas 18-12), no de las etiquetas del ramo.
+  ctx.__e=[{r:{nombre:'Ramo Uno'},op:{total:3,etiquetas:[{id:'mucha_lectura',n:3}]},estrellas:{total:3,promedio:4.3,etiquetas:[{id:'motiva',n:3},{id:'exigente',n:1}],escritas:[{texto:'Buenas clases',n:3},{texto:'Suelta',n:2}]},notas:null},
+    {r:{nombre:'Ramo Dos'},op:null,estrellas:{total:2,promedio:4,etiquetas:[{id:'exigente',n:2},{id:'inventada',n:5}]},notas:null}];
+  const te=vm.runInContext('resumenFichaProfe(__e)',ctx);
+  chk('suma las etiquetas del profe de todos sus ramos',te.etiquetas.map(e=>e.texto+':'+e.n).sort().join()==='Buenas clases:3,Exigente:3,Motiva:3');
+  chk('no mezcla las etiquetas del ramo',!te.etiquetas.some(e=>/lectura/i.test(e.texto)));
+  chk('escritas solo con tres que coinciden',!te.etiquetas.some(e=>e.texto==='Suelta'));
+  const he=vm.runInContext("contenidoFichaProfeHTML('Profe B',__e)",ctx);
+  chk('lo que más dicen va donde estaba facilidad',/fp-dato fp-dato-ancho"><b>Motiva<\/b><span>Lo que más dicen · 3 personas/.test(he));
+  chk('el resto va en chips',/Más de lo que dicen de sus clases/.test(he)&&/Exigente <small>3/.test(he)&&!/Mucha lectura/.test(he));
+  // En la hoja del ramo, las estrellas del profe se ven como estrellas (Lucas 18-12).
+  const fila=vm.runInContext("filaRamoHTML('Profe C',ENSENA_RAMO.dato({estrellas:{total:2,promedio:4.2}}))",ctx);
+  chk('la fila del profe muestra estrellas y no «de 5»',/fp-estrellas/.test(fila)&&/4,2 de 5 estrellas/.test(fila)&&!/rr-riel/.test(fila)&&!/<small>de 5/.test(fila));
+  const otra=vm.runInContext("filaRamoHTML('Profe C',METRICAS_RAMO[0].dato({opiniones:{total:2,facilidad:4}}))",ctx);
+  chk('las demás cifras siguen con su barra',/rr-riel/.test(otra)&&/<small>de 5/.test(otra));
   const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
   chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.etiquetas.length===0);
   chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');

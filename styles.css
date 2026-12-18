@@ -9620,6 +9620,14 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-estrella{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
 :root .rp-estrella>span{color:var(--estrella);}
 :root .fp-ramo-score .rp-estrella{font-size:.9375rem;}
+/* Estrellas del profe en las filas y la tabla de un ramo (Lucas, 18-12): se
+   achican con la columna para no desbordar en pantallas angostas. */
+:root .rr-estrellas{grid-column:2 / span 2;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;}
+:root .rr-estrellas .fp-estrellas{flex:0 1 auto;display:flex;min-width:0;gap:2px;}
+:root .rr-estrellas .fp-estrellas svg{flex:0 1 18px;min-width:0;width:18px;height:auto;aspect-ratio:1;}
+:root .rr-estrellas .rr-valor{flex:none;min-width:2em;}
+:root .fp-dato-ancho{grid-column:1/-1;}
+:root .fp-dato-ancho b{font-variant-numeric:normal;}
 
 /* ─── Hojas de ramo y de profe en computador (Lucas, 2026-12-17) ───
    El diálogo de 540px quedaba en un tercio de la pantalla y todo apretado.
