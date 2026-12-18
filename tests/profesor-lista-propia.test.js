@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const src=fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../profesor.js'),'utf8');
 const consultas=[];
 const propios=Array.from({length:61},(_,i)=>({id:`propio-${i}`,estado:i%2?'publicado':'borrador'}));
 const ctx={console,currentUser:{id:'profesor-sintetico'},supabaseClient:{

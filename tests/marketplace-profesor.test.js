@@ -9,7 +9,7 @@ const menu={click:null,addEventListener(tipo,fn){if(tipo==='click')this.click=fn
 const modal={innerHTML:'',querySelector(){return null;}};
 const ctx={currentUser:{id:uid},supabaseClient:null,console,
   document:{getElementById(id){return id==='um-profesor'?menu:id==='modal-content'?modal:null;}},
-  openModal(){ctx.modalAbierto=true;},umGo(fn){return fn();},esc(s){return String(s).replace(/</g,'&lt;');}};
+  openModal(){ctx.modalAbierto=true;},cargarPanelProfesor:async()=>true,umGo(fn){return fn();},esc(s){return String(s).replace(/</g,'&lt;');}};
 vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=s=>vm.runInContext(s,ctx);
 let n=0,consultas=0,inserciones=0,perfil=null,fallar=false;
