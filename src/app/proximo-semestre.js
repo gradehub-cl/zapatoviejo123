@@ -239,13 +239,6 @@ function proximoBuscadorHTML(){
     <div id="px-resultados" class="px-resultados"></div>
     <div id="px-sugeridos"></div>`;
 }
-function proximoDiasHTML(){
-  const nombreDia=Object.fromEntries(DIAS_HORARIO);
-  return `<div class="px-dias" role="group" aria-labelledby="px-dias-titulo">
-      <span id="px-dias-titulo" class="px-label">Día libre</span>
-      ${PROXIMO_DIAS_SEMANA.map(d=>`<button type="button" class="px-dia" aria-pressed="${_proximo.diasLibres.has(d)}" aria-label="${nombreDia[d]} libre" data-dia="${d}" data-accion="proximoAlternarDia" data-args="${argsAccion(String(d),'$this')}">${d==='W'?'Mi':nombreDia[d].slice(0,2)}</button>`).join('')}
-    </div>`;
-}
 
 // ── Pantalla completa en computador ─────────────────────────────────────────
 // Desde 1200 px de ancho (un notebook) hay espacio para todo a la vez: elegir ramos y ver
