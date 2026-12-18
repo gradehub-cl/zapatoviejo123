@@ -84,13 +84,18 @@ const METRICAS_RAMO=[
  {titulo:'Lo recomiendan',dato:p=>{const v=recomiendanRamoONull(p.opiniones);return v===null?null:{f:v/10,texto:String(v),de:'de 10'};}},
  {titulo:'Dicen que se toma asistencia',dato:p=>{const a=asistenciaRamo(p.opiniones);return a?{f:a.si/a.n,texto:String(a.si),de:`de ${a.n}`}:null;}},
  {titulo:'Horas a la semana, lo más común',dato:p=>{const i=RAMO_CARGAS.indexOf(horasRamoTexto(p.opiniones));return i>=0?{f:(i+1)/4,texto:['< 3','3 a 6','6 a 10','> 10'][i],de:'h'}:null;}},
- {titulo:'Calificación del profe',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
+ {titulo:'Calificación del profe',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'',estrellas:v}:null;}},
 ];
 const ENSENA_RAMO=METRICAS_RAMO[METRICAS_RAMO.length-1];
 // Con profe: la fila entera es un botón que abre su ficha (Lucas, 16-12:
 // «cada uno debe ser cliqueable»), con chevron como una lista de iOS.
+// Las estrellas del profe se ven como estrellas, no como «4,2 de 5» en una
+// barra (Lucas, 18-12): la cifra queda al lado para leerla exacta.
 function filaRamoHTML(quien,d,{profe=false}={}){
- const partes=`<span class="rr-quien">${esc(quien)}</span><span class="rr-riel" aria-hidden="true"><i style="width:${(Math.max(0.03,d.f)*100).toFixed(1)}%"></i></span><span class="rr-valor">${esc(d.texto)} <small>${esc(d.de)}</small></span>`;
+ const cifra=d.estrellas&&typeof estrellasProfeHTML==='function'
+  ?`<span class="rr-estrellas">${estrellasProfeHTML(d.estrellas)}<span class="rr-valor" aria-hidden="true">${esc(d.texto)}</span></span>`
+  :`<span class="rr-riel" aria-hidden="true"><i style="width:${(Math.max(0.03,d.f)*100).toFixed(1)}%"></i></span><span class="rr-valor">${esc(d.texto)}${d.de?` <small>${esc(d.de)}</small>`:''}</span>`;
+ const partes=`<span class="rr-quien">${esc(quien)}</span>${cifra}`;
  return profe&&typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?`<li><button type="button" class="rr-fila-profe" data-rr-profe="${esc(quien)}">${partes}${CHEVRON_FICHA_PROFE}</button></li>`:`<li>${partes}</li>`;
 }
 const CHEVRON_FICHA_PROFE='<svg class="ic rr-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';

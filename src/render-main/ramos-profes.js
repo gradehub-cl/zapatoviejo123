@@ -198,6 +198,17 @@ function rpProfesHTML(notas,opiniones){
 // servidor, sobre el piso de opiniones). Tres a la vista y un chip «+N más»
 // que muestra el resto; en la tarjeta de la lista, solo las dos primeras.
 function estrellasProfeValidas(e){const v=Number(e?.promedio);return Number(e?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5;}
+// Lo que dicen del profe en SU encuesta («Calificar profesor»), no la del ramo
+// (Lucas, 18-12): etiquetas de la lista y escritas que repiten tres cuentas.
+// Llegan junto a sus estrellas (supabase/profesor_etiquetas_publicas.sql).
+function etiquetasProfeLista(e){
+  const catalogo=typeof PROFESOR_ETIQUETAS!=='undefined'&&Array.isArray(PROFESOR_ETIQUETAS)?PROFESOR_ETIQUETAS:[];
+  const lista=(Array.isArray(e?.etiquetas)?e.etiquetas:[]).filter(x=>Number.isSafeInteger(x?.n)&&x.n>=PISO_OPINIONES_RAMO&&catalogo.some(y=>y.id===x.id))
+    .map(x=>({texto:catalogo.find(y=>y.id===x.id).texto,n:x.n}));
+  const escritas=(Array.isArray(e?.escritas)?e.escritas:[]).filter(x=>typeof x?.texto==='string'&&x.texto.trim()&&Number.isSafeInteger(x.n)&&x.n>=3)
+    .map(x=>({texto:x.texto.trim(),n:x.n}));
+  return [...lista,...escritas].sort((a,b)=>b.n-a.n);
+}
 function estrellaCifraHTML(v){return `<span class="rp-estrella" aria-label="${decimalRamo(v)} de 5 estrellas"><span aria-hidden="true">★</span> ${decimalRamo(v)}</span>`;}
 // Más estrellas primero; a igual (o sin) estrellas, mejor promedio final.
 function ordenProfesRamo(a,b){
@@ -274,16 +285,15 @@ function promedioPonderadoProfe(lista){
 function resumenFichaProfe(ramos){
   const con=ramos.filter(x=>x.op||x.notas||x.estrellas);
   const estrellas=promedioPonderadoProfe(con.filter(x=>x.estrellas).map(x=>({v:Number(x.estrellas.promedio),n:Number(x.estrellas.total)})));
-  const facilidad=promedioPonderadoProfe(con.map(x=>({v:facilidadRamo(x.op)??NaN,n:Number(x.op?.total)||0})));
-  const recomiendan=promedioPonderadoProfe(con.map(x=>({v:recomiendanRamoONull(x.op)??NaN,n:Number(x.op?.total)||0})));
   const aprueban=promedioPonderadoProfe(con.map(x=>({v:x.notas?Number(x.notas.aprueban):NaN,n:Number(x.notas?.total)||0})));
   const promedio=promedioPonderadoProfe(con.map(x=>({v:x.notas?Number(x.notas.promedio):NaN,n:Number(x.notas?.total)||0})));
   const diferencia=promedioPonderadoProfe(con.map(x=>({v:x.notas&&Number.isFinite(Number(x.notas.diferencia))&&x.notas.diferencia!==null?Number(x.notas.diferencia):NaN,n:Number(x.notas?.total)||0})));
-  // Lo que más se repite: se suman las etiquetas iguales de todos sus ramos.
+  // Lo que más dicen de él en la encuesta del profe (no la del ramo): se suman
+  // las etiquetas iguales de todos sus ramos.
   const etiquetas=new Map();
-  con.forEach(x=>(x.op&&typeof etiquetasRamoLista==='function'?etiquetasRamoLista(x.op):[]).forEach(e=>{
+  con.forEach(x=>etiquetasProfeLista(x.estrellas).forEach(e=>{
     const k=normName(e.texto),y=etiquetas.get(k);etiquetas.set(k,{texto:y?.texto||e.texto,n:(y?.n||0)+e.n});}));
-  return {estrellas,facilidad,recomiendan,aprueban,promedio,
+  return {estrellas,aprueban,promedio,
     opiniones:con.reduce((s,x)=>s+(Number(x.op?.total)||0),0),notas:con.reduce((s,x)=>s+(Number(x.notas?.total)||0),0),
     etiquetas:[...etiquetas.values()].sort((a,b)=>b.n-a.n)};
 }
@@ -298,13 +308,13 @@ function estrellasProfeHTML(v){
     const f=Math.max(0,Math.min(1,v-i));
     return `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fp-estrella-fondo" d="${ruta}"/>${f>0?`<path class="fp-estrella-llena" d="${ruta}" style="clip-path:inset(0 ${((1-f)*100).toFixed(0)}% 0 0)"/>`:''}</svg>`;}).join('')}</span>`;
 }
-function datoFichaProfe(valor,texto,{color=null,de=''}={}){
-  return `<div class="fp-dato"><b${color?` class="fp-con-punto" style="--rp-score:${color}"`:''}>${esc(valor)}${de?`<small>${esc(de)}</small>`:''}</b><span>${esc(texto)}</span></div>`;
+function datoFichaProfe(valor,texto,{color=null,de='',ancho=false}={}){
+  return `<div class="fp-dato${ancho?' fp-dato-ancho':''}"><b${color?` class="fp-con-punto" style="--rp-score:${color}"`:''}>${esc(valor)}${de?`<small>${esc(de)}</small>`:''}</b><span>${esc(texto)}</span></div>`;
 }
 function filaRamoFichaProfeHTML(x,i){
   const r=x.r,sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',x.periodo?periodoRamoTexto(x.periodo):''].filter(Boolean).join(' · ');
-  const linea=[x.notas?`Final ${decimalRamo(x.notas.promedio)}`:'',x.notas?`${x.notas.aprueban}% aprueba`:'',
-    facilidadRamo(x.op)!==null?`Facilidad ${decimalRamo(x.op.facilidad)}/5`:''].filter(Boolean);
+  // Sin facilidad: en la ficha del profe todo habla del profe (Lucas, 18-12).
+  const linea=[x.notas?`Final ${decimalRamo(x.notas.promedio)}`:'',x.notas?`${x.notas.aprueban}% aprueba`:''].filter(Boolean);
   return `<button type="button" class="fp-ramo" data-fp-ramo="${i}">
     <span class="fp-ramo-textos"><span class="fp-ramo-nombre">${esc(r.nombre)}</span>${sub?`<span class="fp-ramo-sub">${esc(sub)}</span>`:''}
     <span class="fp-ramo-linea">${linea.length?esc(linea.join(' · ')):x.cargando?'Cargando…':'Todavía con pocas opiniones'}</span></span>
@@ -321,13 +331,16 @@ function contenidoFichaProfeHTML(nombre,ramos){
     </section>`
     :`<section class="fp-hero fp-hero-vacio"><p>Sin estrellas todavía. Aparecen cuando alguien lo califique.</p></section>`;
   const fuentes=[t.opiniones?`${t.opiniones} ${t.opiniones===1?'opinión':'opiniones'}`:'',t.notas?`${t.notas} notas finales`:''].filter(Boolean).join(' y ');
-  // Sin GradeHub Score: es del ramo, no del profe (Lucas, 17-12).
+  // Sin GradeHub Score: es del ramo, no del profe (Lucas, 17-12). Tampoco
+  // facilidad ni «lo recomiendan»: salen de la encuesta del ramo y no
+  // describen al profe (Lucas, 18-12). En su lugar, lo que más dicen de él en
+  // su propia encuesta; el resto de lo que dicen va en chips abajo.
+  const top=t.etiquetas[0],resto=t.etiquetas.slice(1);
   const datos=[t.promedio?datoFichaProfe(decimalRamo(t.promedio.v),'Promedio final'):'',
     t.aprueban?datoFichaProfe(Math.round(t.aprueban.v)+'%','Aprueban'):'',
-    t.recomiendan?datoFichaProfe(String(Math.round(t.recomiendan.v)),'Lo recomiendan',{de:'/10'}):'',
-    t.facilidad?datoFichaProfe(decimalRamo(t.facilidad.v),'Facilidad',{de:'/5'}):''].filter(Boolean);
+    top?datoFichaProfe(top.texto,`Lo que más dicen · ${top.n} ${top.n===1?'persona':'personas'}`,{ancho:true}):''].filter(Boolean);
   return `<div class="fp-arriba">${hero}${datos.length?`<div class="fp-datos">${datos.join('')}</div>`:''}</div>
-    ${t.etiquetas.length?`<section class="fp-bloque"><h3>Lo que más dicen de sus clases</h3>${comentariosProfeHTML(t.etiquetas)}</section>`:''}
+    ${resto.length?`<section class="fp-bloque"><h3>Más de lo que dicen de sus clases</h3>${comentariosProfeHTML(resto)}</section>`:''}
     <section class="fp-bloque"><h3>${ramos.length===1?'Su ramo':'Sus ramos'}</h3><div class="fp-ramos">${ramos.map(filaRamoFichaProfeHTML).join('')}</div></section>
     ${fuentes?`<p class="rp-nota">Con ${esc(fuentes)} de sus ramos.</p>`:''}`;
 }
