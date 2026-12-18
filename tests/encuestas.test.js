@@ -13,6 +13,12 @@ function contexto(){
   vm.createContext(ctx);vm.runInContext(source,ctx);ctx.abrirHojaEncuesta=x=>vistas.push(x);
   return {ctx,llamadas,vistas,almacen,run:s=>vm.runInContext(s,ctx)};
 }
+// El panel de encuestas y comunicados del admin vive en profesor.js (diferido);
+// lo que ve el estudiante sigue en marketplace.js, que se baja al abrir.
+const profesor=fs.readFileSync(__dirname+'/../profesor.js','utf8'),define=(s,n)=>new RegExp(`function ${n}\\(`).test(s);
+for(const n of ['renderAdminEncuestas','renderAdminComunicado','resultadosEncuestaAdminHTML','descargarResultadosEncuesta'])
+  assert.ok(!define(source,n)&&define(profesor,n),n+' va en profesor.js y no en marketplace.js');
+for(const n of ['consultarEncuestaAlEntrar','abrirHojaEncuesta'])assert.ok(define(source,n)&&!define(profesor,n),n+' sigue en marketplace.js');
 (async()=>{
   const a=contexto(),snapshot=JSON.stringify(a.ctx.S),cache=a.almacen.get('gradehub_v1');
   a.ctx.S.onboardingDone=false;await a.ctx.consultarEncuestaAlEntrar();assert.equal(a.llamadas.length,0);
