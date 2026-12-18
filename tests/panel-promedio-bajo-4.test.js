@@ -25,7 +25,7 @@ function comparar(r,{tenant='uc',profesor='uc',otros=[],ramosProfesor=[]}={}){
   assert.equal(resumen.promedio,alumno.raw,'el resumen usa el mismo motor');
   const ficha=run('ramoAlumnoEditorialHTML(al,al.ramos[0],null,null,false,new Date(2026,10,3))');
   assert(ficha.includes('Promedio actual</span><strong>'+alumno.texto.replace('.',',')),'cifra de la ficha del profesor');
-  const legado=run('alumnosPanelHTML([al],()=>null)');assert(legado.includes(alumno.texto+'<small>promedio</small>'),'cifra de categorías del profesor');
+  const legado=run("conRamosAlumnoPanel(al,()=>ramoPanelHTML(al.ramos[0],null,new Date(),ramosDelAlumnoPanel(al),'',true))");assert(legado.includes(alumno.texto+'<small>promedio</small>'),'cifra de categorías del profesor («Ver regla» de la ficha)');
   assert.equal(run('JSON.stringify(S)'),guardado,'no cambia el tenant ni los ramos del profesor');assert.equal(run('JSON.stringify(al)'),compartido,'no cambia los datos compartidos');
   return {alumno,motivo,ficha,legado};
 }
@@ -41,7 +41,7 @@ for(const r of [examen,grupo]){
   ctx.__motivo=run('conRamosAlumnoPanel(al,c=>motivoPromedioAlumnoPanel(ramoParaPanel(al.ramos[0]),c))');
   assert.match(ctx.__motivo,/\(mín\. 5,0\): la nota final (no pasa de|queda en) 3,9$/);assert.doesNotMatch(ctx.__motivo,/repruebas|\btu\b|\d\.\d/);
   const escapado=run('esc(__motivo)');assert(x.ficha.includes(escapado),'la ficha del profesor explica el tope');assert(x.legado.includes(escapado),'el detalle de categorías también explica');
-  assert(run('alumnosPanelHTML([al],()=>null,new Date(),{soloFilas:true})').includes(escapado),'el motivo está en la fila compacta');
+  assert(run('filasListaHTML(filasListaPanel([al]))').includes(escapado),'el motivo está en la fila de la Lista');
   assert(run('resumenInicioAlumnosHTML(alcanceResumenAlumnosPanel(datosResumenAlumnosPanel([al],filasListaPanel([al]))))').includes(escapado),'el motivo está en Necesitan atención');
 }
 

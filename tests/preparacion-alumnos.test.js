@@ -7,7 +7,7 @@ run(`var currentUser={id:'profe-sintetico'};var al={id:'conexion',nombre_visible
 const antes=run('JSON.stringify(al.ramos)'),normal=run('metricasAlumnoRamoPanel(al,al.ramos[0],comp)');assert.equal(normal.cambio,2);
 run(`al.preparacion={ramos:[{ramo_id:'r',manual:true,marcas:[{nota_id:'n1'},{nota_id:'n3'}],evaluaciones:[]}]}`);
 let m=run('metricasAlumnoRamoPanel(al,al.ramos[0],comp)');assert.equal(m.metodo,'manual');assert.equal(m.antes.n,2);assert.equal(m.ahora.n,2);assert.equal(m.cambio,0,'preparadas/no preparadas no se infieren de la fecha');
-assert(run('antesAhoraAlumnoHTML(metricasAlumnoRamoPanel(al,al.ramos[0],comp))').includes('Preparadas / No preparadas'));
+assert(run("contenidoAlumnoEditorialHTML(al,comp,'r',new Date('2026-10-20T12:00:00'))").includes('Por evaluaciones marcadas'),'la ficha dice que compara por marcas');
 const csv=run('csvResumenAlumnosPanel([al],comp)').split('\r\n').map(x=>x.split(';'));assert.equal(csv[1][8],'');assert.equal(csv[1][9],'');assert.equal(csv[1][10],'');assert.equal(csv[1][16],'manual');
 run('al.preparacion.ramos[0].marcas=[]');m=run('metricasAlumnoRamoPanel(al,al.ramos[0],comp)');assert.equal(m.metodo,'manual');assert.equal(m.ahora.n,0);assert.equal(m.cambio,null);
 run('al.preparacion=null');assert.equal(run('metricasAlumnoRamoPanel(al,al.ramos[0],comp).cambio'),normal.cambio);
