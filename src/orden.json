@@ -134,6 +134,7 @@
     "src/marketplace/fin-de-archivo.js"
   ],
   "profesor.js": [
+    "src/profesor/anuncios-metricas.js",
     "src/profesor/paneles-editorial.js",
     "src/profesor/paneles-campanas-editorial.js",
     "src/profesor/alumno-editorial.js",

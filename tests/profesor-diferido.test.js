@@ -19,9 +19,9 @@ chk('el deploy lo publica y lo declara',/ marketplace\.js profesor\.js /.test(le
 const nombres=new Set();
 for(const f of orden['profesor.js'])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 const PERMITIDOS={
-  // Ya pasaron por cargarPanelProfesor(): renderProfesor y renderAdmin lo
-  // esperan antes de pintar; Alumnos se pinta después de la carga.
-  'src/marketplace/metricas-anuncios.js':['renderPanelProfesor','renderBorradorProfesor','presupuestoProfesorHTML','barrasDetalleClaseHTML','campanasSeCompranAqui'],
+  // Ya pasaron por cargarPanelProfesor(): renderProfesor, openEspacioProfesor y
+  // renderAdmin lo esperan antes de pintar; Alumnos se pinta después de la carga.
+  'src/marketplace/metricas-anuncios.js':['renderEspacioProfesor'],
   // renderAdmin espera la carga; olvidarPanelAdmin va con typeof.
   'src/marketplace/admin-entrada.js':['pintarPanelAdmin','olvidarPanelAdmin'],
   // Solo los pinta el panel de admin (admin-estadisticas.js), ya cargado.

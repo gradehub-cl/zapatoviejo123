@@ -296,10 +296,10 @@ vm.runInContext(`
     /p_dias < 30[\s\S]*?raise exception/.test(sql));
   chk('el cliente manda solo el aviso y el camino: la cuenta la pone el servidor',
     /rpc\('registrar_alcance_anuncio',\{p_anuncio_id:anuncioId,p_canal:canal\}\)/.test(src)&&
-    /rpc\('alcance_anuncio',\{p_anuncio_id:anuncioId\}\)/.test(src));
+    /rpc\('alcance_anuncio',\{p_anuncio_id:anuncioId\}\)/.test(fs.readFileSync(path.join(raiz,'profesor.js'),'utf8')));
   chk('si la llamada falla se puede reintentar, y un alcance desconocido no es cero',
     /catch\(error\)\{[\s\S]*?return null;[\s\S]*?ALCANCE_EN_CURSO\.delete\(clave\)/.test(src)&&
-    /async function alcanceAnuncio\([\s\S]*?return null;[\s\S]*?Number\.isInteger\(data\)\?data:null/.test(src));
+    /async function alcanceAnuncio\([\s\S]*?return null;[\s\S]*?Number\.isInteger\(data\)\?data:null/.test(fs.readFileSync(path.join(raiz,'profesor.js'),'utf8')));
 
   ctx.mediciones=[];
   val(`supabaseClient={rpc:async(nombre,datos)=>{mediciones.push({nombre,datos});return {data:true,error:null};}};
