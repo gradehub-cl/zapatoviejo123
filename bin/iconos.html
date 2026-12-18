@@ -21,6 +21,11 @@ El maskable (Android/TWA) sale del SVG que deja preparar-icono.cjs en bin/:
   "file://$PWD/bin/icon-maskable.svg" en vez de esta página, y luego
   sips -z 512 512 "$ICON_TMP/maskable-2x.png" --out icon-maskable-512.png
 
+Al final, optimiza los tres PNG sin pérdida (sips los deja ~50 % más pesados
+y sw.js precarga icon-192/512 en la primera visita):
+  oxipng -o max --strip safe icon-192.png icon-512.png icon-maskable-512.png
+Mismos píxeles, medidas y RGB 8 bits; solo cambia la compresión.
+
 Para la tarjeta social, ver bin/og-editorial.html.
 -->
 <html lang="es">
