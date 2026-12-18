@@ -1,9 +1,13 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../marketplace.js'),'utf8');
+// El buscador de ramos y las ayudantes del editor de anuncios viven en profesor.js.
+const profesor=fs.readFileSync(path.join(__dirname,'../profesor.js'),'utf8');
+for(const n of ['activarBuscadorRamosClase','filaRamoVistaPrevia','quitarFlyerClase'])
+  assert(!src.includes('function '+n+'('),n+' no viaja en marketplace.js');
 const ctx={console,Intl,S:{tenant:'uc'},Event:class{constructor(type){this.type=type;}},
   esc:s=>String(s),setTimeout(){},showToast(){}};
-vm.createContext(ctx);vm.runInContext(src,ctx);
+vm.createContext(ctx);vm.runInContext(src,ctx);vm.runInContext(profesor,ctx);
 vm.runInContext('nombresRamosParaClases=()=>({MAT1620:"Cálculo II",EAE110A:"Introducción a la Economía"})',ctx);
 const campo=(value='')=>({value,hidden:true,innerHTML:'',disabled:false,placeholder:'',handlers:{},
   addEventListener(tipo,fn){this.handlers[tipo]=fn;},setAttribute(){},dispatchEvent(){},

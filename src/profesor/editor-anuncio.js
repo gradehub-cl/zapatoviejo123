@@ -531,3 +531,92 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
   const enviarBoton=form.querySelector('#pr-enviar');
   if(enviarBoton)enviarBoton.addEventListener('click',()=>procesar(true));
 }
+
+// La tarjeta de ramo de la vista previa es la misma de Inicio (mismas clases,
+// mismo tamaño), con una raya en vez de nota: la nota es de cada estudiante.
+function filaRamoVistaPrevia(extra){
+  return `<div class="ramo-row has-progress tiene-clase-apoyo${extra}" style="--ramo-tint:var(--fg3);--ramo-progress-scale:.3" aria-hidden="true">
+      <div class="ramo-band"></div>
+      <div class="ramo-info"><span class="ramo-name">Tu ramo</span><div class="ramo-meta"><span class="ramo-sigla">Sigla</span><span class="ramo-meta-text">30% evaluado</span></div></div>
+      <div class="ramo-grade-action"><div class="ramo-nota vista-sin-nota">—</div><span class="chevron-r">›</span></div>
+      <span class="ramo-progress-track"><span class="ramo-progress-fill"></span></span></div>`;
+}
+
+function activarBuscadorRamosClase(form,campo){
+  const buscar=campo('siglas-buscar'),oculto=campo('siglas'),lista=campo('ramos-resultados'),elegidasCaja=campo('ramos-elegidos'),tenantSel=campo('tenant');
+  if(!buscar||!oculto||!lista||!elegidasCaja||typeof buscar.addEventListener!=='function')return;
+  let indice={};
+  const leer=()=>String(oculto.value||'').split(',').map(x=>siglaAnuncio(x)).filter(Boolean);
+  const escribir=siglas=>{
+    oculto.value=siglas.join(', ');pintarElegidas();
+    // El campo oculto no dispara eventos solo: se avisa para que la vista
+    // previa muestre el ramo elegido.
+    try{if(typeof Event==='function'&&oculto.dispatchEvent)oculto.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+  };
+  const nombreDe=sg=>indice[sg]||'';
+  const pintarElegidas=()=>{
+    const siglas=leer();
+    elegidasCaja.innerHTML=siglas.map(sg=>`<span class="profesor-ramo-chip"><b>${esc(sg)}</b>${nombreDe(sg)?`<span>${esc(nombreDe(sg))}</span>`:''}<button type="button" data-quitar-sigla="${esc(sg)}" aria-label="Quitar ${esc(sg)}">×</button></span>`).join('');
+    elegidasCaja.querySelectorAll('[data-quitar-sigla]').forEach(b=>b.addEventListener('click',()=>escribir(leer().filter(x=>x!==b.dataset.quitarSigla))));
+    // Con el máximo elegido no se reemplaza ninguno a escondidas: hay que
+    // quitar uno para poner otro.
+    const lleno=siglas.length>=MAX_RAMOS_POR_ANUNCIO;
+    buscar.disabled=lleno;
+    buscar.placeholder=lleno?'Ya elegiste dos siglas. Quita una para cambiarla.':siglas.length?'Otra sigla del mismo ramo (opcional)':'Busca por nombre o sigla, ej. Cálculo II';
+  };
+  const cerrar=()=>{lista.hidden=true;lista.innerHTML='';buscar.setAttribute('aria-expanded','false');};
+  const mostrar=()=>{
+    const res=buscarRamosParaClase(indice,buscar.value,leer());
+    if(!res.length){cerrar();return;}
+    lista.innerHTML=res.map((x,i)=>`<li role="option" id="pr-ramo-op-${i}" data-sigla="${esc(x.sigla)}"><b>${esc(x.sigla)}</b><span>${esc(x.nombre)}</span></li>`).join('');
+    lista.hidden=false;buscar.setAttribute('aria-expanded','true');
+    lista.querySelectorAll('[data-sigla]').forEach(li=>li.addEventListener('mousedown',e=>{e.preventDefault();elegir(li.dataset.sigla);}));
+  };
+  const elegir=sg=>{
+    const actuales=leer();
+    if(sg&&actuales.length===1&&actuales[0]!==sg&&!mismoRamoClase(nombreDe(actuales[0]),nombreDe(sg))){
+      if(typeof showToast==='function')showToast(ERROR_DOS_RAMOS_CLASE,true);
+      buscar.value='';cerrar();buscar.focus();return;
+    }
+    if(sg&&!actuales.includes(sg)&&actuales.length<MAX_RAMOS_POR_ANUNCIO)escribir([...actuales,sg]);
+    buscar.value='';cerrar();buscar.focus();
+  };
+  const reindexar=()=>{indice=nombresRamosParaClases(tenantSel?tenantSel.value:S.tenant);pintarElegidas();if(buscar.value)mostrar();};
+  buscar.addEventListener('input',mostrar);
+  buscar.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();const primera=lista.querySelector('[data-sigla]');if(primera)elegir(primera.dataset.sigla);}
+    else if(e.key==='Escape')cerrar();
+  });
+  buscar.addEventListener('blur',()=>setTimeout(cerrar,120));
+  if(tenantSel)tenantSel.addEventListener('change',()=>{
+    // Una sigla elegida para otra universidad nunca viaja a este anuncio.
+    buscar.value='';cerrar();escribir([]);
+    reindexar();
+    if(tenantSel.value==='uc'&&typeof cargarCursosUC==='function')cargarCursosUC().then(ok=>{if(ok&&form.isConnected)reindexar();}).catch(()=>{});
+  });
+  reindexar();
+  // El catálogo UC completo llega diferido: se busca con lo que hay y se
+  // enriquece cuando termina de bajar.
+  if((tenantSel?tenantSel.value:S.tenant)==='uc'&&typeof cargarCursosUC==='function')
+    cargarCursosUC().then(ok=>{if(ok&&form.isConnected)reindexar();}).catch(()=>{});
+}
+
+async function quitarFlyerClase(anuncioId){
+  const uid=sesionProfesorClase();
+  if(!uid)return {ok:false,error:'Inicia sesión para editar el flyer.'};
+  const abierto=await abrirBorradorClase(anuncioId);
+  if(!abierto.ok)return abierto;
+  if(!abierto.anuncio)return {ok:false,error:'Vuelve el anuncio a borrador antes de quitar el flyer.'};
+  const anterior=abierto.anuncio.flyer_path;
+  if(!anterior)return {ok:true};
+  try{
+    const {data,error}=await supabaseClient.from('tutor_anuncios').update({flyer_path:null})
+      .eq('id',anuncioId).eq('estado','borrador').select('id,flyer_path').single();
+    if(error||!data||data.flyer_path!==null)return {ok:false,error:'No pudimos quitar el flyer. Intenta de nuevo.'};
+    // El anuncio ya no lo muestra aunque falle la limpieza de Storage.
+    try{
+      const {error:borradoError}=await supabaseClient.storage.from('tutor-flyers').remove([anterior]);
+      return borradoError?{ok:true,aviso:'Flyer quitado del anuncio; quedó una copia privada por limpiar.'}:{ok:true};
+    }catch(e){return {ok:true,aviso:'Flyer quitado del anuncio; quedó una copia privada por limpiar.'};}
+  }catch(e){return {ok:false,error:'No pudimos quitar el flyer. Intenta de nuevo.'};}
+}

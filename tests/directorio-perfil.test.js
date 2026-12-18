@@ -2,7 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=f=>fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8');
 const ctx={console,URL,esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),currentUser:{id:'p'},supabaseClient:null};
-vm.createContext(ctx);vm.runInContext(read('marketplace.js'),ctx);const run=s=>vm.runInContext(s,ctx);
+vm.createContext(ctx);vm.runInContext(read('marketplace.js'),ctx);
+// Clases › Perfil solo lo abre el profesor: vive en profesor.js, que baja con cargarPanelProfesor().
+assert(!/function renderPerfilProfesor\(|function pintarMisResenasProfesor\(/.test(read('marketplace.js')),'el perfil del profesor no viaja en marketplace.js');
+vm.runInContext(read('profesor.js'),ctx);const run=s=>vm.runInContext(s,ctx);
 const base={nombre_publico:'Profe sintética',presentacion:'Descripción de una cuenta existente ficticia.',tipo_perfil:'profesor',universidades:['uc'],perfil_publico:true,ramos:'SYN101'};
 const val=e=>run(`validarPerfilProfesor(${JSON.stringify(e)})`);
 assert(val(base).ok);assert(!('en_directorio' in val(base).datos));
