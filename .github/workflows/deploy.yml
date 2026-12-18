@@ -118,7 +118,7 @@ jobs:
           correo/gh-correo-hero.jpg correo/gh-correo-f1.jpg correo/gh-correo-f2.jpg correo/gh-correo-f3.jpg correo/gh-correo-f4.jpg correo/gh-correo-cta.jpg correo/gh-correo-ios.jpg correo/gh-correo-and.jpg correo/gh-correo-fondo.png
           pdf/pdf.min.mjs pdf/pdf.worker.min.mjs pdf/LICENSE.txt
           festivos.js festivos.css
-          landing-3d.js
+          landing-3d.js landing.js
           qr/qrcode.js qr/LICENSE.txt'
           for f in $archivos_app; do
             [ -e "dist/$f" ] || { echo "FALTA en dist: $f — no se publica nada"; exit 1; }
