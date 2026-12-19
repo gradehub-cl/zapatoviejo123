@@ -231,7 +231,7 @@ console.log('\n=== Todos pueden decir qué estudian ===');
 const DECL = run('CARRERAS_DECLARABLES');
 const declarables = run('carrerasDeclarables');
 chk('la oferta de pregrado completa de la UC y de la U. de Chile',
-  DECL.uc.length > 40 && DECL.fen.length === 86); // 81 + 5 menciones de Tecnología Médica
+  DECL.uc.length > 40 && DECL.fen.length === 96); // 81 + 5 menciones de Tecnología Médica + 8 especialidades de Interpretación Musical + 2 menciones de Bachillerato
 // La U. de Chile completa entra sin tocar a la FEN: las tres carreras que ya
 // eligieron cientos de cuentas conservan su nombre exacto y su malla.
 chk('las tres de la FEN siguen iguales',
@@ -251,8 +251,8 @@ chk('buscar «kine» en la Chile encuentra Kinesiología',
 chk('las que tienen malla siguen apuntando a su código',
   DECL.uc.find(c => c.n === 'Ingeniería Civil').malla === 'ING-PC' &&
   DECL.fen.find(c => c.n === 'Ingeniería Comercial').malla === 'IC');
-chk('Contador Auditor mantiene la declaración libre para ingresos anteriores al plan nuevo',
-  declarables('fen',2025).some(c=>c.n==='Contador Auditor'&&!c.malla)&&
+chk('Contador Auditor sigue con su nombre para ingresos anteriores al plan nuevo, ahora con la malla 2020',
+  declarables('fen',2025).some(c=>c.n==='Contador Auditor'&&c.malla==='UCH-CA-2020')&&
   declarables('fen',2026).some(c=>c.malla==='UCH-CA-2026'));
 // Toda carrera que diga tener malla tiene que tenerla de verdad, o el
 // estudiante la elige esperando que se cargue sola y no pasa nada.
