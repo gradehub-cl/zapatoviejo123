@@ -247,12 +247,12 @@ function openSettings(){
       ${currentUser&&!soloProfesor?`<div class="settings-compartidos">
         <label class="modal-label">Compartido con profesores</label>
         <p class="settings-help" style="margin-top:0;">Los profesores a los que les aceptaste el link ven tus notas de los ramos que elegiste.</p>
-        <div id="s-compartidos" aria-live="polite"><p class="settings-help">Cargando…</p></div>
+        <div id="s-compartidos" aria-live="polite">${typeof enAppNativa==='function'&&enAppNativa()?esqueletoHTML('Cargando con quién compartes','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
       </div>
       <div class="settings-compartidos settings-bloqueos">
         <div class="modal-label" role="heading" aria-level="3">Profesores bloqueados</div>
         <p class="settings-help" style="margin-top:0;">No ves sus clases, perfiles ni anuncios. Para denunciar algo, toca «Denunciar o bloquear» en el anuncio o el perfil, o escríbenos a gradehub.app@gmail.com.</p>
-        <div id="s-bloqueos" aria-live="polite"><p class="settings-help">Cargando…</p></div>
+        <div id="s-bloqueos" aria-live="polite">${typeof enAppNativa==='function'&&enAppNativa()?esqueletoHTML('Cargando profesores bloqueados','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
       </div>`:''}
       <div class="settings-danger-zone">
         <div class="settings-danger-label">Zona sensible</div>
@@ -283,12 +283,18 @@ function openSettings(){
   }
   function renderSettings(){
     const current=sections.find(x=>x[1]===activeSection);
+    // Entrando desde Perfil (o Inicio) a una sola sección, en computador se ve
+    // como una página entera de esa pestaña: sin el índice de Ajustes al lado y
+    // con «‹ Perfil» a la vista. Antes abría una ventana angosta con todo
+    // Ajustes adentro y, al moverse por el índice, volver dejaba a la persona
+    // dentro de Ajustes en vez de en Perfil (Lucas, 2026-12-16).
+    const directo=!!(volverA&&activeSection&&activeSection===directSection);
     document.getElementById('modal-content').innerHTML=`
-      <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}">
+      <div class="settings-modal-head${activeSection?' settings-mobile-hidden':''}${directo?' settings-directo':''}">
         <div id="modal-titulo" class="modal-title settings-modal-title">Ajustes</div>
         <button type="button" class="settings-cerrar" data-accion="closeModal">Cerrar</button>
       </div>
-      <div class="settings-shell${activeSection?' settings-detail-open':''}">
+      <div class="settings-shell${activeSection?' settings-detail-open':''}${directo?' settings-directo':''}">
         <nav class="settings-nav" aria-label="Secciones de Ajustes">
           <label class="settings-search-label" for="settings-search">Buscar en Ajustes</label>
           <input type="search" class="settings-search" id="settings-search" value="${esc(settingsSearch)}" placeholder="Buscar en Ajustes" autocomplete="off" aria-controls="settings-nav-list"/>
@@ -470,7 +476,7 @@ function openSettings(){
     // empujaban el resto de Ajustes fuera de la pantalla para cambiar un dato que
     // casi nadie toca dos veces. La lista completa aparece al escribir, igual que
     // el buscador de ramos, y el campo de arriba dice qué hacer para verla.
-    const elegidaDe=c=>c.malla?c.malla===settingsCarrera:(!settingsCarrera&&c.n===settingsCarreraNombre);
+    const elegidaDe=c=>(!!c.malla&&c.malla===settingsCarrera)||(!settingsCarrera&&c.n===settingsCarreraNombre);
     const vistas=q?todas.filter(c=>coincideBusquedaCarrera(c,q)):todas.filter(elegidaDe);
     if(!q&&!vistas.length&&settingsCarreraNombre){
       // Declaró algo que no está en la lista oficial: igual tiene que verlo.
@@ -480,7 +486,7 @@ function openSettings(){
       g.appendChild(b);
     }
     vistas.forEach(c=>{
-      const elegida=c.malla?c.malla===settingsCarrera:(!settingsCarrera&&c.n===settingsCarreraNombre);
+      const elegida=(!!c.malla&&c.malla===settingsCarrera)||(!settingsCarrera&&c.n===settingsCarreraNombre);
       const b=document.createElement('button');
       b.className='carrera-opt'+(elegida?' sel':'');
       b.textContent=c.n;

@@ -25,7 +25,7 @@ function listaAnunciosProfesorHTML(filas,pesos,ahora,filtro,compras){
   const segmentos=VISTAS_ANUNCIOS_PROFESOR.map(([vista,titulo])=>`<button type="button" data-profesor-seccion="${vista}" aria-pressed="${vista===filtro.vista}">${titulo}</button>`).join('');
   const estados=ESTADOS_FILTRO_PROFESOR.map(([valor,titulo])=>`<option value="${valor}"${valor===filtro.estado?' selected':''}>${titulo}</option>`).join('');
   const lista=filas.map(({a,vista,cambios})=>`<article data-profesor-fila="${esc(a.id)}"${anuncioProfesorEnVista({vista,cambios},filtro.vista)?'':' hidden'}>
-    ${vista==='activas'?`<aside class="clase-apoyo" data-profesor-banner="${esc(a.id)}"${filtro.vista==='activas'?'':' hidden'}>${contenidoRecomendacionClase(a,{vistaPrevia:true,enPanelProfesor:true})}</aside>`:''}
+    ${vista==='activas'?`<aside class="clase-apoyo" data-profesor-banner="${esc(a.id)}" aria-label="Vista previa del anuncio"${filtro.vista==='activas'?'':' hidden'}><p class="profesor-anuncio-previa">Así lo ven los estudiantes</p>${contenidoRecomendacionClase(a,{vistaPrevia:true,enPanelProfesor:true})}</aside>`:''}
     ${filaProfesorClaseHTML(a,pesos,ahora)}
   </article>`).join('');
   return `<div class="adm-lista profesor-anuncios">
@@ -321,4 +321,96 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
   const kpis=raiz.querySelector('#clases-kpis');
   if(kpis&&kpis.isConnected&&typeof kpis.querySelectorAll==='function')
     enlazarResumenProfesorEditorial(kpis,medidas,ahora,{anuncios,ver:verAnuncio});
+}
+
+// Clases › Perfil. Lo mismo que ve el estudiante al tocar «Ver perfil» en un
+// anuncio, pero solo si el profesor lo activó: parte apagado.
+async function renderPerfilProfesor(caja){
+  if(!caja)return;
+  const cuenta=sesionProfesorClase();
+  const ficha=await perfilProfesorActual();
+  if(cuenta!==sesionProfesorClase())return;
+  if(!caja.isConnected)return;
+  const p=ficha.ok?await perfilConDirectorio(ficha.perfil):null;
+  if(!caja.isConnected||cuenta!==sesionProfesorClase())return;
+  if(!p){caja.innerHTML='';return;}
+  if(!tienePerfilCompleto(p)){caja.innerHTML='<p class="profesor-info">Muy pronto vas a poder armar tu perfil público acá.</p>';return;}
+  const v=c=>esc(p[c]==null?'':p[c]);
+  const tipo=p.tipo_perfil||'profesor',unis=p.universidades||[],directorio=!!p.directorioDisponible;
+  const opcion=(tipoInput,nombre,valor,texto,marcada)=>`<label class="profesor-linea-opcion"><input type="${tipoInput}" name="${nombre}" value="${valor}"${marcada?' checked':''}><span>${texto}</span></label>`;
+  caja.innerHTML=`<div data-directorio-metricas-propias></div><h3 class="perfil-editar-titulo">Editar perfil</h3>
+    <div class="pfe"><form class="profesor-form profesor-perfil pfe-form" novalidate>
+      <section class="pfe-seccion"><h4>Quién eres</h4>
+        <fieldset class="profesor-linea"><legend class="modal-label">Eres</legend><div class="profesor-linea-opciones">
+          ${TIPOS_PERFIL.map(([val,txt])=>opcion('radio','pf-tipo',val,txt,tipo===val)).join('')}
+        </div></fieldset>
+        <label class="modal-label" for="pf-nombre">Nombre público</label><input id="pf-nombre" type="text" maxlength="100" autocomplete="organization" value="${v('nombre_publico')}">
+        <div data-perfil-logo></div>
+        <label class="modal-label" for="pf-descripcion">Descripción</label><textarea id="pf-descripcion" maxlength="1500" placeholder="Quién eres, cómo haces tus clases y qué experiencia tienes.">${v('presentacion')}</textarea>
+      </section>
+      <section class="pfe-seccion"><h4>Cómo te contactan</h4>
+        ${directorio?contactoPerfilHTML(p):''}
+        <div data-pf-instagram><label class="modal-label" for="pf-instagram">Instagram · opcional</label><div class="pfe-campo">${iconoCanalPerfil('instagram')}<input id="pf-instagram" type="text" maxlength="31" autocomplete="off" autocapitalize="none" placeholder="@tu_usuario" value="${p.instagram?'@'+v('instagram'):''}"></div></div>
+        <label class="modal-label" for="pf-web">Sitio web · opcional</label><div class="pfe-campo">${iconoCanalPerfil('web')}<input id="pf-web" type="url" maxlength="160" autocomplete="url" autocapitalize="none" placeholder="https://" value="${v('sitio_web')}"></div>
+      </section>
+      <section class="pfe-seccion"><h4>Qué enseñas</h4>
+        <fieldset class="profesor-linea"><legend class="modal-label">Universidades</legend><div class="profesor-linea-opciones">
+          ${UNIVERSIDADES_PERFIL.map(([val,txt])=>opcion('checkbox','pf-uni',val,txt,unis.includes(val))).join('')}
+        </div><p class="directorio-error" data-error-directorio="universidades" role="alert"></p></fieldset>
+        ${camposRamosUniversidadHTML(p)}
+        ${directorio?`<fieldset class="profesor-linea"><legend class="modal-label">Qué ofreces</legend><div class="profesor-linea-opciones">
+          ${CATEGORIAS_DIRECTORIO.map(([val,txt])=>opcion('checkbox','pf-categoria',val,txt,(p.categorias||[]).includes(val))).join('')}</div><p class="directorio-error" data-error-directorio="categorias" role="alert"></p></fieldset>`:''}
+      </section>
+      ${directorio?`<section class="pfe-seccion"><h4>Tu tarjeta</h4>${tarjetaPerfilCamposHTML(p)}</section>`:''}
+      <section class="pfe-seccion"><h4>Dónde apareces</h4>
+        <label class="pfe-interruptor"><span><b>En mis anuncios</b><small>Los estudiantes verán «Ver perfil» en cada anuncio publicado. Tu correo de cuenta nunca se comparte.</small></span><input id="pf-publico" type="checkbox" role="switch"${p.perfil_publico?' checked':''}></label>
+        ${directorio?`<label class="pfe-interruptor"><span><b>En Apoyo</b><small>Te encuentran por tu tarjeta. Es independiente de tus anuncios.</small></span><input id="pf-directorio" type="checkbox" role="switch"${p.en_directorio?' checked':''}></label>`:'<p class="profesor-info">La lista de Apoyo todavía no está disponible. Puedes guardar tu perfil y tus anuncios como siempre.</p>'}
+      </section>
+      <div class="pfe-guardar"><p class="profesor-estado" role="status" aria-live="polite"></p><button class="accion-principal" type="submit">Guardar perfil</button></div>
+    </form>
+    <aside class="pfe-previa" aria-label="Vista previa de tu perfil"></aside></div>`;
+  renderLogoProfesor(caja.querySelector('[data-perfil-logo]'));
+  const form=caja.querySelector('form'),estado=form.querySelector('.profesor-estado'),campo=id=>form.querySelector('#pf-'+id);
+  campo('instagram').addEventListener('input',e=>{e.target.value=textoInstagramEscrito(e.target.value);});
+  if(directorio){enlazarContactoPerfil(form,p);enlazarColorPerfil(form);mostrarMetricasDirectorio(caja.querySelector('[data-directorio-metricas-propias]'));}
+  const nombresRamos=enlazarRamosUniversidadPerfil(form,p);
+  enlazarPreviaPerfil(form,p,caja.querySelector('.pfe-previa'),nombresRamos);
+  let guardando=false;
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(guardando)return;
+    const entrada={tipo_perfil:(form.querySelector('input[name=pf-tipo]:checked')||{}).value,nombre_publico:campo('nombre').value,
+      presentacion:campo('descripcion').value,instagram:campo('instagram').value,sitio_web:campo('web').value,
+      universidades:[...form.querySelectorAll('input[name=pf-uni]:checked')].map(x=>x.value),ramos:campo('ramos').value,perfil_publico:campo('publico').checked};
+    Object.assign(entrada,entradaRamosUniversidadFormulario(form));
+    if(p.directorioDisponible)Object.assign(entrada,entradaDirectorioFormulario(form));
+    const valido=validarPerfilProfesor(entrada);
+    if(!valido.ok){
+      estado.textContent=valido.campo==='contacto'?'':valido.error;
+      mostrarErrorPerfilDirectorio(form,valido);
+      const c=campo({nombre:'nombre',presentacion:'descripcion',instagram:'instagram',web:'web',ramos:'ramos-buscar'}[valido.campo]);
+      if(c)c.focus();
+      return;
+    }
+    mostrarErrorPerfilDirectorio(form,null);
+    guardando=true;const boton=botonEnvioDe(form);boton.disabled=true;estado.textContent='Guardando…';
+    const r=await guardarPerfilProfesor(entrada);
+    guardando=false;boton.disabled=false;
+    if(!caja.isConnected)return;
+    estado.textContent=r.ok?(entrada.en_directorio?'Perfil guardado. Aparecerás en Apoyo mientras tu perfil esté aprobado.':r.perfil.perfil_publico?'Perfil guardado. Ya se ve en tus anuncios publicados.':'Perfil guardado. Por ahora no se muestra en tus anuncios.'):r.error;
+  });
+}
+
+// Clases › Perfil: lo que dicen de ti. Lo mismo que ve el estudiante, sin
+// quién lo escribió, y cómo juntar más.
+async function pintarMisResenasProfesor(caja){
+  if(!caja||typeof supabaseClient==='undefined'||!supabaseClient)return;
+  let datos=null;
+  try{const {data,error}=await supabaseClient.rpc('mis_resenas_profesor');if(!error)datos=data;}catch(e){}
+  if(!caja.isConnected)return;
+  if(!datos){caja.hidden=true;return;}
+  caja.hidden=false;
+  caja.innerHTML=`<h3>Tus reseñas</h3>${cabeceraResenasHTML(datos)}${Number(datos.cantidad)?listaResenasHTML(datos):''}
+    <p class="resenas-nota">Solo te pueden reseñar quienes te escriben o piden tu código desde GradeHub. Pídele a tus alumnos que te contacten desde tu anuncio: es la forma de juntar reseñas en tu perfil.</p>`;
+  caja.querySelector('[data-resenas-todas]')?.addEventListener('click',e=>{const l=caja.querySelector('.resenas-lista');if(l)l.outerHTML=listaResenasHTML(datos,{todas:true});e.currentTarget.remove();});
 }

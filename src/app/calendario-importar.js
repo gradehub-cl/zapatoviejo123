@@ -98,9 +98,6 @@ function destinosIcs({incluirOcupados=false}={}){
   }));
   return out;
 }
-function etiquetaDestinoIcs(target){
-  return target.ramo.nombre+' · '+(target.nota?nombreNotaCasilla(target.ramo,target.cat,target.nota):target.cat.nombre);
-}
 function prefijosEvaluacionIcs(nombre){
   const normal=normName(nombre).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   if(!normal)return [];
@@ -366,6 +363,7 @@ function confirmarImportarCalendario(){
   closeModal();
   track('import_ics',{eventos:aplicadas,revisados:revisadas});
   showToast(aplicadas+' fecha'+(aplicadas===1?' agregada':'s agregadas'));
+  if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }
 
 // Canvas UC en iOS (#648): el token cruza el puente nativo una vez y queda en

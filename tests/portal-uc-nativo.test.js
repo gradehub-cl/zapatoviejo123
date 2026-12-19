@@ -130,6 +130,16 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   assert.equal(run(c,'__rev'),null,'los pasados esperan a que se guarde u omita el semestre');
   run(c,'seguirTrasHorarioMiUC()');
   assert.deepEqual(JSON.parse(run(c,'JSON.stringify(__rev.map(f=>f.sigla))')),['TST1001','TST1002']);
+  // Sin ficha: dice qué paso falló y deja el detalle (sin datos de la persona) a la vista.
+  const eventos=[];
+  const sinFicha=contexto({plugin:{abrir:async()=>({tipo:'todo',carga,lugar:'x',pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'})}});
+  run(sinFicha,'openModal=()=>{}');sinFicha.__eventos=eventos;run(sinFicha,'track=(n,p)=>{__eventos.push([n,p])}');
+  await run(sinFicha,'traerTodoDePortalUC()');
+  const parcial=sinFicha.__nodos['modal-content'].innerHTML;
+  assert.match(parcial,/Semestres pasados:<\/b> no los trajimos\. La página de Avance Curricular de la UC respondió con un error/);
+  assert.match(parcial,/Detalle para soporte: login:enviado &gt; carga:ok &gt; avance:sin-programas/);
+  assert.match(parcial,/Ahora revisas este semestre/);
+  assert.deepEqual(JSON.parse(JSON.stringify(eventos.find(e=>e[0]==='portal_uc_traido')[1])),{destino:'todo',actuales:2,pasados:0,ficha:false,seguimiento:false,pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'});
   const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});run(vacio,'openModal=()=>{}');
   await run(vacio,'traerTodoDePortalUC()');
   // En el HTML de la hoja, no en la fila de botones: la app la quita al subir «Cerrar» a la barra.

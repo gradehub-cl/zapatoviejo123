@@ -62,11 +62,10 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
 (async()=>{
  await run('renderAdmin()');assert.equal(calls.length,0,'Sin MFA no pide el panel');assert.equal(root.querySelectorAll('[data-admin-area]').length,0);
  pasar=true;await run('renderAdmin()');assert.match(root.innerHTML,/admin-hig-fila/);assert.match(root.innerHTML,/Clase &lt;sintética&gt;/);
- assert(calls.some(c=>c.n==='admin_reportes_programa'),'la bandeja se consulta después de MFA');
- const bandeja=root.querySelector('#admin-reportes-programa');
- assert.match(bandeja.innerHTML,/El programa dice &lt;40 %&gt;/);
- assert.match(bandeja.innerHTML,/2 reportes del formulario anterior en esta lista/);
- assert.equal(bandeja.querySelectorAll('article').length,2,'dos mensajes sobre el mismo ramo son dos reportes');
+ // Lucas, 19-12-2026: Programas ya no muestra «Reportes del formulario anterior»; los datos quedan en la base.
+ assert(!calls.some(c=>c.n==='admin_reportes_programa'),'el panel ya no pide los reportes del formulario anterior');
+ assert.equal(root.querySelectorAll('#admin-reportes-programa').length,0);
+ assert.doesNotMatch(root.innerHTML,/formulario anterior/i);
  assert.doesNotMatch(root.innerHTML,/Programas reportados/i);
  assert.doesNotMatch(root.innerHTML,/piloto|lo que costaría|data-aprobar|bin\//);
  const areas=root.querySelectorAll('[data-admin-area]');
@@ -84,7 +83,6 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
  const filasHoy=hoy.querySelectorAll('[data-hoy-ir]').map(b=>b.dataset.hoyIr);
  assert.deepEqual(filasHoy,['crecimiento','personas:pendiente','anuncios:revision','anuncios:cobros'],'pulso, postulación, anuncio por revisar y cobro');
  assert.match(root.innerHTML,/<b>Academia Pendiente<\/b><small>Postula a profesor/);assert.match(root.innerHTML,/<b>\$[0-9.]+ por cobrar<\/b>/);
- assert.equal(hoy.querySelectorAll('#admin-reportes-programa').length,0,'los reportes no van en Hoy');
  const rpcsAntesDeNavegar=calls.length;
  tabArea('personas').listeners.click();
  assert.equal(area('personas').hidden,false);
@@ -143,7 +141,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
  const rpcsComunicar=calls.length;
  tabArea('comunicar').listeners.click();
  assert.equal(area('comunicar').hidden,false);
- assert(area('pautas').querySelector('#admin-reportes-programa'),'los PDFs y reportes viven en Programas (Lucas, 14-12-2026)');assert(!area('comunicar').querySelector('#admin-reportes-programa'),'ni en Comunicar');
+ assert(area('pautas').querySelector('#admin-pautas-contenido'),'Programas conserva su contenido');
  await new Promise(setImmediate);
  assert(area('comunicar').querySelector('.encuesta-crear'),'Comunicar permite crear encuestas');
  const encuestas=area('comunicar').querySelectorAll('[data-encuesta-admin]');
@@ -228,7 +226,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
  panelActual=[{...profesores[0],anuncios:[{...anuncio,estado:'pausado',publicado_at:'2026-09-30T00:00:00Z'},...profesores[0].anuncios.slice(1)]}];
  const previas=calls.length;
  await root.querySelectorAll('[data-admin-estadisticas]').find(b=>b.dataset.adminEstadisticas==='a1').listeners.click();
- assert.deepEqual(calls.slice(previas).map(c=>c.n).filter(n=>n!=='admin_comentarios'&&n!=='admin_anuncio_publico'&&n!=='crecimiento_semanal_admin'&&n!=='admin_alcance_diario'&&n!=='admin_historial_anuncios'&&n!=='admin_alumnos_ejemplo'&&n!=='admin_descuento_anuncio'&&n!=='admin_descuento_codigo_anuncio'&&n!=='admin_editar_anuncio'&&n!=='admin_directorio_perfiles'&&n!=='admin_ediciones_anuncio_pendientes'),['admin_panel_clases','admin_panel_clases','admin_inicio_campanas','admin_reportes_programa','admin_denuncias','admin_denuncias_usuarios','admin_centros','admin_programas_con_error','admin_centros_resumen'],'si el aviso cambió se repinta sin mezclar gráficos de publicaciones');
+ assert.deepEqual(calls.slice(previas).map(c=>c.n).filter(n=>n!=='admin_comentarios'&&n!=='admin_anuncio_publico'&&n!=='crecimiento_semanal_admin'&&n!=='admin_alcance_diario'&&n!=='admin_historial_anuncios'&&n!=='admin_alumnos_ejemplo'&&n!=='admin_descuento_anuncio'&&n!=='admin_descuento_codigo_anuncio'&&n!=='admin_editar_anuncio'&&n!=='admin_directorio_perfiles'&&n!=='admin_ediciones_anuncio_pendientes'),['admin_panel_clases','admin_panel_clases','admin_inicio_campanas','admin_denuncias','admin_denuncias_usuarios','admin_centros','admin_programas_con_error','admin_centros_resumen'],'si el aviso cambió se repinta sin mezclar gráficos de publicaciones');
  assert(calls.slice(previas).filter(c=>c.n==='admin_descuento_anuncio').every(c=>c.p.p_anuncio_id===null&&c.p.p_pct===null),'la comprobación de descuento no edita anuncios');
  assert(calls.slice(previas).filter(c=>c.n==='admin_editar_anuncio').every(c=>c.p.p_anuncio_id===null&&JSON.stringify(c.p.p_datos)==='{}'),'la comprobación de edición no escribe anuncios');
  assert.match(toasts.at(-1).text,/Actualicé el panel/);
@@ -240,7 +238,18 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
 
  modo='missing-report';await run('pintarPanelAdmin(root)');await new Promise(setImmediate);
  assert.match(root.innerHTML,/admin-hig-fila/,'sin el SQL nuevo sigue disponible el panel de clases');
- assert.match(root.querySelector('#admin-reportes-programa').innerHTML,/disponible cuando se aplique su SQL/);
  modo='denegado';await run('pintarPanelAdmin(root)');assert.match(root.innerHTML,/no tiene acceso/);assert.doesNotMatch(root.innerHTML,/admin-hig-fila/);
  console.log('OK admin HIG: MFA, acceso denegado, filtros, cobro por fecha histórica, RPC reales y errores sin falso éxito');
+ // El contador de la lista concuerda en número desde el primer render, no solo al filtrar.
+ ctx.uno=[{user_id:'p-uno',nombre:'Docente sintético',estado:'aprobado',anuncios:[{...anuncio,id:'solo'}]}];
+ ctx.dos=[{user_id:'p-dos',nombre:'Docente sintético',estado:'aprobado',anuncios:[{...anuncio,id:'d1'},{...anuncio,id:'d2'}]}];
+ assert.match(run('panelAdminHigHTML(uno,new Date("2026-09-02T00:00:00Z"),[],"anuncios")'),/id="admin-hig-cantidad"[^>]*>1 anuncio</);
+ assert.match(run('panelAdminHigHTML(dos,new Date("2026-09-02T00:00:00Z"),[],"anuncios")'),/id="admin-hig-cantidad"[^>]*>2 anuncios</);
+ // Segmentados de Admin a 44 pt de alto (HIG Buttons y Accessibility): ninguna regla los deja más bajos.
+ const css=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ for(const sel of ['.adm .pe-periodos button','.adm-lista .adm-seg button']){
+  const altos=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m=>m[1].split(',').some(s=>s.trim()===sel)).flatMap(m=>[...m[2].matchAll(/(?:^|;)\s*(?:min-)?height:\s*([^;]+)/g)].map(a=>a[1].trim()));
+  assert.ok(altos.length,`${sel} declara su alto mínimo`);
+  for(const alto of altos){const px=/^(\d+(?:\.\d+)?)px$/.exec(alto);assert.ok(px&&Number(px[1])>=44,`${sel} no baja de 44px (dice ${alto})`);}
+ }
 })().catch(e=>{console.error(e);process.exitCode=1;});

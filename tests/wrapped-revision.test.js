@@ -11,11 +11,11 @@ function el(){const subs=new Map(),attrs={},listeners={};return {style:{setPrope
   appendChild(child){this.children.push(child);return child;},remove(){this.isConnected=false;},focus(){ctx.document.activeElement=this;},
   closest(){return null;},click(){downloads.push(this.download);}};}
 const ctx={Date:Reloj,console,window:{addEventListener(){},matchMedia:q=>({matches:q.includes('reduced-motion')&&reducido,addEventListener(){},addListener(){}})},
- document:{getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(k,fn){eventos[k]=fn;},removeEventListener(k){delete eventos[k];},documentElement:el(),querySelector:()=>el(),querySelectorAll:()=>[],body:el(),activeElement:null},
+ document:{getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(k,fn){const antes=eventos[k];eventos[k]=antes?e=>{antes(e);fn(e);}:fn;},removeEventListener(k){delete eventos[k];},documentElement:el(),querySelector:()=>el(),querySelectorAll:()=>[],body:el(),activeElement:null},
  localStorage:{getItem:()=>null,setItem:(...x)=>writes.push(x),removeItem:(...x)=>writes.push(x)},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},
  setTimeout(fn,ms){timers.push({fn,ms});return timers.length;},clearTimeout(){},requestAnimationFrame(){throw Error('no debe animar con Reducir movimiento');},
  URL:{createObjectURL:()=> 'blob:sintetico',revokeObjectURL(){}},getComputedStyle:()=>({getPropertyValue:()=>''})};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(read(f),ctx,{filename:f});
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'])vm.runInContext(read(f),ctx,{filename:f});
 writes.length=0; // Ignorar la comprobación inicial de disponibilidad de localStorage.
 const run=s=>vm.runInContext(s,ctx),set=(k,v)=>{ctx.fixture=v;run(`${k}=fixture`);};
 run('WRAPPED_ABIERTO=false');assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
@@ -267,7 +267,7 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  ctx.DOMParser=class{parseFromString(html){return{body:{textContent:html.replace(/<[^>]*>/g,'')}};}};
  ctx.File=File;ctx.Blob=Blob;ctx.getComputedStyle=()=>({backgroundColor:'#0a1a1c',color:'#ffffff'});
  // Recuperar la función real, sustituida arriba solo para simular preparación lenta.
- const renderer=read('render-main.js');vm.runInContext(renderer.slice(renderer.indexOf('async function imagenWrapped('),renderer.indexOf('// Preparar fuera del gesto')),ctx);
+ const renderer=read('wrapped.js');vm.runInContext(renderer.slice(renderer.indexOf('async function imagenWrapped('),renderer.indexOf('// Preparar fuera del gesto')),ctx);
  const image=await ctx.imagenWrapped(final);assert.equal(image.name,'mi-semestre-gradehub.png');assert.equal(canvas.width,1080);assert.equal(canvas.height,1920);
  assert.ok(curvas.length>=2,"el resaltador se dibuja como trazo, sin roundRect");assert.doesNotMatch(dibujado.join(' '),/Nombre Privado|Privado|privado-sintetico@example\.invalid|correo|email/);assert.ok(!dibujado.some(t=>t.includes('Promedio')),'el promedio no sale si la persona no lo pide');
  dibujado.length=0;await ctx.imagenWrapped(final,true);assert.ok(dibujado.some(t=>t.includes('Promedio')&&t.includes(final.big)),'y sale cuando lo pide');
@@ -297,7 +297,7 @@ assert.ok(writes.every(w=>!/\d,\d|valor|nota/i.test(String(w[1]||''))),'y esa cl
  check('la vista previa de la hoja usa un esquema que la CSP de producción permite',()=>{
   const imgSrc=read('_headers').match(/img-src ([^;]*)/)[1];
   assert.match(imgSrc,/\bdata:/);assert.doesNotMatch(imgSrc,/\bblob:/);
-  const fuente=read('src/render-main/wrapped-compartir.js');
+  const fuente=read('src/wrapped/compartir.js');
   assert.match(fuente,/readAsDataURL/);
   assert.doesNotMatch(fuente.slice(fuente.indexOf('function actualizarCompartirWrapped'),fuente.indexOf('function descargarWrapped')),/createObjectURL/);
  });
@@ -337,7 +337,7 @@ assert.ok(writes.every(w=>!/\d,\d|valor|nota/i.test(String(w[1]||''))),'y esa cl
  check('en pantalla ancha la hoja es una columna centrada',()=>{
   const ancho=read('styles.css').match(/@media \(min-width:768px\)\{\s*\.wrapped-arriba[^}]*\}/);
   assert.ok(ancho);assert.match(ancho[0],/max-width:430px/);assert.match(ancho[0],/margin-inline:auto/);
-  assert.match(read('src/render-main/wrapped-presentacion.js'),/hoja\.left\+hoja\.width\/3/);
+  assert.match(read('src/wrapped/presentacion.js'),/hoja\.left\+hoja\.width\/3/);
  });
  await (async()=>{
   // Lucas, 9-dic-2026: en la web el Wrapped no se abre; Inicio invita a la app.

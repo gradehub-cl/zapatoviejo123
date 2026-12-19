@@ -8,7 +8,7 @@ export async function borrarCuentaConProgramas(request,pedir=fetch){
  if(!token)return respuesta(401,'Inicia sesión para borrar tu cuenta');
  const headers={apikey:PUBLICA,Authorization:'Bearer '+token[1],'Content-Type':'application/json'};
  const corte=new AbortController(),timer=setTimeout(()=>corte.abort(),25000);
- const llamar=(ruta,method='POST',body)=>pedir(BASE+ruta,{method,headers,redirect:'error',signal:corte.signal,...(body!==undefined?{body:JSON.stringify(body)}:{})});
+ const llamar=(ruta,method='POST',body)=>pedir(BASE+ruta,{method,headers,redirect:'manual',signal:corte.signal,...(body!==undefined?{body:JSON.stringify(body)}:{})});
  try{
   const sesion=await llamar('/auth/v1/user','GET');if(!sesion.ok)return respuesta(401,'Inicia sesión para borrar tu cuenta');
   const usuario=await sesion.json();if(!/^[0-9a-f-]{36}$/.test(usuario.id||''))return respuesta(401,'Sesión inválida');

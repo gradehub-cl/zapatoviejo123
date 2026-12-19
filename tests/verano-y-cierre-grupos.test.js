@@ -58,8 +58,17 @@ console.log('Inicio vacío');
 estado({ramos:[],historial:[{id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,12),ramos:[]}]});
 run('enVerano=()=>false');
 chk('ofrece el verano en la app a quien ya archivó',run('veranoInicioDisponible()')===true);
-run('enAppNativa=()=>false');chk('en la web no (lo nuevo va a la app)',run('veranoInicioDisponible()')===false);run('enAppNativa=()=>true');
+run('enAppNativa=()=>false');chk('en la web también (Lucas 16-12, «prende todo»)',run('veranoInicioDisponible()')===true);run('enAppNativa=()=>true');
 chk('ni a una cuenta sin semestres archivados',(set('S.historial',[]),run('veranoInicioDisponible()'))===false);
+// Lucas 16-12: tocó «Tomo ramos en TAV» sin querer y no veía cómo salir.
+run('enVerano=function(){return !!(S.verano&&S.verano.hasta)}');
+estado({ramos:[],verano:{hasta:'2027-03-01'},historial:[{id:'h',label:'2026-2',archivedAt:1,ramos:[]}]});
+chk('en TAV sin ramos, el botón ofrece salir',run('salirVeranoInicioDisponible()')===true);
+abiertos.length=0;run('empezarVerano()');
+chk('tocarlo sale de la TAV sin abrir el buscador',run('S.verano')===null&&!abiertos.length);
+chk('y el botón ya no ofrece salir',run('salirVeranoInicioDisponible()')===false);
+estado({ramos:[ramo('a','AAA100',[5,5,5])],verano:{hasta:'2027-03-01'},historial:[]});
+chk('con un ramo en TAV no aparece (se sale en Ajustes)',run('salirVeranoInicioDisponible()')===false);
 
 console.log('Fin de clases en grupos');
 run('enVerano=function(){return !!(S.verano&&S.verano.hasta)}');
@@ -108,6 +117,8 @@ chk('con tres: notas anotadas, promedio del grupo y ramos en común',listo.inclu
 chk('sin semáforo ni nota necesaria',!/\b(good|warn|bad)\b/.test(listo)&&!/necesit/i.test(listo));
 const parcial=d({comparto:true,miembros:4,minimo:3,comparten:4,promedio:6,ramos:8,notas:40,notas_personas:3,en_comun:[]});
 chk('si el conteo no es de todos, lo dice',parcial.includes('entre 3 personas'));
+const uno=d({comparto:true,miembros:4,minimo:3,comparten:3,promedio:6,ramos:1,notas:1,notas_personas:1,en_comun:[]});
+chk('con una persona, una nota y un ramo: en singular',uno.includes('entre 1 persona')&&!uno.includes('1 personas')&&uno.includes('Nota anotada')&&uno.includes('Ramo con nota'));
 const sinConteo=d({comparto:true,miembros:4,minimo:3,comparten:3,promedio:6,ramos:8,notas:null,notas_personas:2,en_comun:[]});
 chk('sin conteo suficiente no inventa notas anotadas',!sinConteo.includes('Notas anotadas'));
 

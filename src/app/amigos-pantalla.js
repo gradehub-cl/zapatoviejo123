@@ -300,9 +300,9 @@ function pintarAmigos(){
   if(amigosGrupoDetalle){pintarActividadGrupo(amigosGrupoDetalle);return;}
   if(amigosVistaSolicitudes&&amigosListaCache){pintarSolicitudes(caja);return;}
   // Mientras llega la lista, su forma (como Instagram), no un «Cargando…».
-  if(!amigosListaCache){caja.innerHTML=`<div class="amigos-esqueleto" role="status" aria-label="Cargando amigos">
-    <div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>
-    ${[1,2,3].map(()=>'<div class="esq-fila"><span class="esq esq-circulo"></span><span class="esq esq-texto"></span></div>').join('')}</div>`;return;}
+  if(!amigosListaCache){caja.innerHTML=esqueletoHTML('Cargando amigos',
+    '<div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>'+
+    [1,2,3].map(()=>'<div class="esq-fila"><span class="esq esq-circulo"></span><span class="esq esq-texto"></span></div>').join(''),'amigos-esqueleto');return;}
   const ahora=new Date(),lista=amigosListaCache;
   const amigos=lista.filter(a=>a.estado==='amigos').map(a=>({a,e:amigosHorariosCache.get(a.id)?estadoAhoraAmigo(amigosHorariosCache.get(a.id),ahora):null}))
     .sort((x,y)=>(ORDEN_ESTADO_AMIGO[x.e?.estado]??5)-(ORDEN_ESTADO_AMIGO[y.e?.estado]??5)||nombreAmigo(x.a).localeCompare(nombreAmigo(y.a),'es')).map(x=>x.a);
@@ -878,7 +878,11 @@ function abrirDenunciarAmigo(username){
   });
 }
 async function abrirBloqueados(){
-  document.getElementById('modal-content').innerHTML=`<div class="modal-title">Bloqueados</div><div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>
+  // En la app, mientras llega la lista se ve su forma: dos filas de @usuario + «Desbloquear».
+  const espera=typeof enAppNativa==='function'&&enAppNativa()
+    ?esqueletoHTML('Cargando bloqueados',[1,2].map(()=>'<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-boton"></span></div>').join(''),'bloqueados-esqueleto')
+    :'<p class="amigos-vacio-texto">Cargando…</p>';
+  document.getElementById('modal-content').innerHTML=`<div class="modal-title">Bloqueados</div><div id="amigos-bloqueados">${espera}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
   openModal();
   try{
@@ -1160,9 +1164,9 @@ function cierreGrupoHTML(d){
   }else{
     frase='Así les fue este semestre';
     const cifras=[];
-    if(Number.isFinite(n.notas)&&n.notas>0)cifras.push(cifraGrupo(numeroGrupo(n.notas),'Notas anotadas',n.notas_personas<n.comparten?`entre ${n.notas_personas} personas`:'entre todos'));
+    if(Number.isFinite(n.notas)&&n.notas>0)cifras.push(cifraGrupo(numeroGrupo(n.notas),n.notas===1?'Nota anotada':'Notas anotadas',n.notas_personas<n.comparten?`entre ${n.notas_personas} ${n.notas_personas===1?'persona':'personas'}`:'entre todos'));
     if(Number.isFinite(n.promedio))cifras.push(cifraGrupo(notaConComa(Number(n.promedio).toFixed(1)),'Promedio del grupo','promediando a cada uno'));
-    if(Number.isFinite(n.ramos)&&n.ramos>0)cifras.push(cifraGrupo(numeroGrupo(n.ramos),'Ramos con nota'));
+    if(Number.isFinite(n.ramos)&&n.ramos>0)cifras.push(cifraGrupo(numeroGrupo(n.ramos),n.ramos===1?'Ramo con nota':'Ramos con nota'));
     cifras.push(cifraGrupo(`${n.comparten} de ${n.miembros||quienes}`,'Comparten notas'));
     const comun=Array.isArray(n.en_comun)?n.en_comun.filter(r=>r&&Number.isFinite(r.promedio)):[];
     cuerpo=`<dl class="grupo-cifras">${cifras.join('')}</dl>
@@ -1762,6 +1766,12 @@ function pintarActividadGrupo(d){
   // Maqueta #1428: título grande y, a la derecha, un botón que dice «Ajustes»
   // (con las caras del grupo) para que se entienda que ahí están los
   // integrantes y las invitaciones. HIG: Navigation bars, botón con texto.
+  // En la app, mientras llega el grupo se ve su forma: la tarjeta de ahora (o
+  // del cierre), el destacado y tres filas de actividad. HIG: Loading.
+  const espera=!d.cargando?'':typeof enAppNativa==='function'&&enAppNativa()
+    ?esqueletoHTML('Cargando grupo','<span class="esq esq-bloque grupo-esq-ahora"></span><span class="esq esq-bloque grupo-esq-destacado"></span>'+
+      [1,2,3].map(()=>'<div class="esq-fila"><span class="esq esq-circulo"></span><span class="esq esq-barra"></span></div>').join(''),'grupo-esqueleto')
+    :'<p role="status">Cargando grupo…</p>';
   const contenido=`<section class="grupo-actividad"><header class="grupo-barra">
     <button type="button" class="amigos-volver grupo-atras" data-amigos="grupo-volver" aria-label="Volver a Amigos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>Amigos</button></header>
     <div class="grupo-encabezado">
@@ -1770,7 +1780,7 @@ function pintarActividadGrupo(d){
       <button type="button" class="grupo-ajustes" data-amigos="grupo-info" data-id="${id}" ${d.cargando||d.error?'disabled':''} aria-label="Ajustes de ${nombre}: integrantes e invitaciones">
         ${avatarGrupoHTML(cabecera?.nombres)}<span>Ajustes</span></button>
     </div>
-    ${d.cargando?'<p role="status">Cargando grupo…</p>':d.error?`<p role="status">No se pudo cargar el grupo.</p>${acceso('grupo','Reintentar')}`:`
+    ${d.cargando?espera:d.error?`<p role="status">No se pudo cargar el grupo.</p>${acceso('grupo','Reintentar')}`:`
     ${cabecera?.miembros===1&&!pendientes?acceso('grupo-enlace','Invitar con enlace'):''}
     ${clasesTerminadas()?cierreGrupoHTML(d):ahoraGrupoHTML(d)}
     ${proximoDestacadoHTML(d)}

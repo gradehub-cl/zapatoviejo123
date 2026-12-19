@@ -244,7 +244,7 @@ function opcionesSiguientePaso({conProximo,conMalla,verano=null,conOpiniones=fal
 }
 function mallaTieneSemestre(estado,sem){
   const e=estado||S;
-  return !!(e.carrera&&sem&&(((mallaFor(e.tenant,e.carrera)||{})[e.carrera]||{})[sem]||[]).length);
+  return !!(e.carrera&&sem&&((mallaDeCarrera(e.tenant,e.carrera)||{})[sem]||[]).length);
 }
 // «siguiente» es el semestre al que ya se subió al archivar (null si no subió).
 function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false,siguiente=null}={}){
@@ -299,6 +299,14 @@ function elegirSiguientePaso(clave,{siguiente,subir,copias,label}){
 // Marca el verano (hasta el 1 de marzo, como en el onboarding) y abre el
 // buscador de ramos. Se puede deshacer en Ajustes → Académico.
 function empezarVerano(){
+  // El botón de Inicio pasa a «Salir de TAV» mientras no haya ramos: vuelve
+  // al estado entre semestres sin pasar por Ajustes.
+  if(typeof salirVeranoInicioDisponible==='function'&&salirVeranoInicioDisponible()){
+    S.verano=null;save();if(typeof track==='function')track('verano_salir',{});
+    renderHome();if(typeof renderStats==='function')renderStats();
+    if(typeof showToast==='function')showToast('Listo, saliste de '+nombreVerano()+'.');
+    return;
+  }
   if(!(typeof enVerano==='function'&&enVerano())){S.verano={hasta:finDeVerano()};save();}
   if(typeof track==='function')track('verano_empezar',{});
   renderHome();if(typeof renderStats==='function')renderStats();

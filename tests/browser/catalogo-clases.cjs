@@ -4,14 +4,24 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const repo=path.resolve(__dirname,'../..');
 const salida=process.env.CATALOGO_CAPTURAS||'/tmp/catalogo-capturas';
+// Controles visibles bajo 44×44. Los del detalle plegado (p. ej. «Denunciar o bloquear»)
+// miden 0×0 mientras están ocultos: se miden de nuevo con el detalle abierto.
+const controlesChicos=()=>[...document.querySelectorAll('.catalogo-redisenado button,.catalogo-redisenado select,.catalogo-redisenado input:not([type=checkbox]),.catalogo-gratis')].filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44?null:`${el.id||el.className} ${Math.round(r.width)}×${Math.round(r.height)}`;}).filter(Boolean);
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{}),headless:true});
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname!=='catalogo.test')return route.abort();const p=path.join(repo,u.pathname==='/'?'index.html':u.pathname);if(!fs.existsSync(p))return route.fulfill({status:404,body:''});return route.fulfill({body:fs.readFileSync(p),contentType:p.endsWith('.js')?'text/javascript':p.endsWith('.css')?'text/css':p.endsWith('.html')?'text/html':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.png')?'image/png':'application/octet-stream'});});
  await page.goto('http://catalogo.test/');
  await page.evaluate(async()=>{
+  // Con sesión la app quita la landing (html.landing, z-index 2000); si no, tapa el modal.
+  quitarLanding();
   S.tenant='uc';S.modo='claro';S.fondo='neutro';applyTheme();
-  window.calls=[];currentUser={id:'cuenta-sintetica'};supabaseClient={rpc:async(n,p)=>{calls.push({n,p});return {data:true,error:null};}};
+  window.calls=[];currentUser={id:'cuenta-sintetica'};supabaseClient={rpc:async(n,p)=>{calls.push({n,p});
+   // Con sesión, openCatalogoClases abre primero el directorio de perfiles; el catálogo
+   // es su respaldo cuando esa RPC no existe (sqlClasesDesactualizado). Se simula ese camino.
+   if(n==='directorio_perfiles')return {data:null,error:{code:'PGRST202',message:'sin directorio (fixture)'}};
+   if(n==='perfil_apoyo_de_anuncio')return {data:[{id:'perfil-sintetico',nombre_publico:'Profe Sintético',tipo_perfil:'profesor',presentacion:'Perfil de prueba.',ramos_siglas:['MAT1620'],universidades:['uc'],anuncios:[p.p_anuncio_id]}],error:null};
+   return {data:true,error:null};}};
   const base={estado:'publicado',ramos_siglas:['MAT1620'],precio_clp:15000,ubicacion:'online',modalidad:'individual',contacto_tipo:'email',contacto_valor:'prueba@example.com',publicado_at:'2026-09-01T00:00:00Z',vence_at:'2099-01-01T00:00:00Z',detalles:[{etiqueta:'Duración',valor:'60 minutos'},{etiqueta:'Incluye',valor:'Guía de ejercicios'}]};
   window.fixtures=[{...base,id:'pagado',titulo:'Cálculo II, paso a paso',descripcion:'Revisamos los conceptos y resolvemos ejercicios con calma. Trae tus dudas y prepara tu próxima interrogación.'},{...base,id:'gratis',precio_clp:0,modalidad:'grupal',titulo:'Repaso abierto de integrales',descripcion:'Un encuentro gratuito para repasar conceptos y resolver dudas comunes. No necesitas preparación previa.'},{...base,id:'presencial',ubicacion:'presencial',precio_clp:20000,titulo:'Cálculo con ejercicios',descripcion:'Matrices, espacios vectoriales y transformaciones.'},{...base,id:'pausado',estado:'pausado',titulo:'No debe aparecer'}];
   cargarAnunciosClases=async()=>fixtures;logosDeAnuncios=async()=>new Map();await openCatalogoClases();
@@ -24,11 +34,14 @@ const salida=process.env.CATALOGO_CAPTURAS||'/tmp/catalogo-capturas';
   await page.waitForTimeout(350);
   await page.screenshot({path:`${salida}/catalogo-${width}-${mode}.png`});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  assert(await page.evaluate(()=>[...document.querySelectorAll('.catalogo-redisenado button,.catalogo-redisenado select,.catalogo-redisenado input:not([type=checkbox]),.catalogo-gratis')].every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44;})));
+  assert.deepEqual(await page.evaluate(controlesChicos),[]);
   await page.locator('#catalogo-clases-buscar').focus();
   assert(await page.locator('.catalogo-clases-busqueda').evaluate(el=>getComputedStyle(el).boxShadow!=='none'));
   assert(await page.locator('.catalogo-clases-busqueda').evaluate(el=>getComputedStyle(el).transitionDuration==='0s'));
   await page.locator('[data-abrir="pagado"]').click();
+  assert.deepEqual(await page.evaluate(controlesChicos),[]);
+  await page.locator('.perfil-publico-abrir').first().waitFor();
+  assert.doesNotMatch(await page.locator('#modal-content').innerText(),/undefined|null/);
   await page.screenshot({path:`${salida}/detalle-${width}-${mode}.png`});
   await page.evaluate(()=>openCatalogoClases());
   assert(await page.evaluate(()=>{const e=document.querySelector('.modal-sheet');return e.scrollWidth<=e.clientWidth;}));

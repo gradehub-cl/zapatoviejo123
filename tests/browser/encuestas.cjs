@@ -15,7 +15,8 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ENCUESTAS_CAPTURAS
  });
  await page.goto('https://encuestas.test/');await page.waitForFunction(()=>typeof consultarEncuestaAlEntrar==='function');
  await page.evaluate(async()=>{
-  S.tenant='uc';S.onboardingDone=true;S.modo='claro';S.fondo='neutro';S.ramos=[];currentUser={id:'cuenta-sintetica'};
+  // Con sesión la app quita la landing (boot → quitarLanding); aquí la sesión es sintética.
+  quitarLanding();S.tenant='uc';S.onboardingDone=true;S.modo='claro';S.fondo='neutro';S.ramos=[];currentUser={id:'cuenta-sintetica'};
   window.comunicadoQA=null;window.calls=[];window.nivel='aal2';window.fallo=null;
   window.encuestaQA={id:'00000000-0000-4000-8000-000000000011',pregunta:'¿Qué te ayudaría a organizar el semestre?',tipo:'una',opciones:['Recordatorios','Vista del semestre'],publico:'uc',inicio:diaChileEncuesta(),termino:diaChileEncuesta(),estado:'activa',respuesta:null};
   window.listaQA=[encuestaQA];window.totalQA={total:2,opciones:[{opcion:'Recordatorios',total:1},{opcion:'Vista del semestre',total:1}],textos:[{texto:'<img src=x onerror=alert(1)>',total:1},{texto:'=SUM(1,2)',total:1}]};
@@ -106,8 +107,8 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ENCUESTAS_CAPTURAS
  await page.setViewportSize({width:375,height:900});
  // Entrada existente a admin y segundo factor antes de abrir encuestas.
  await page.evaluate(async()=>{nivel='aal1';await cargarSoyAdministrador();recalcularNavTabs();showTab('admin',true);await renderAdmin();});
- assert.equal(await page.locator('[data-admin-area="usuarios"]').count(),0);
- await page.evaluate(async()=>{nivel='aal2';await renderAdmin();document.querySelectorAll('.screen').forEach(s=>{s.hidden=s.id!=='screen-admin';s.classList.toggle('active',s.id==='screen-admin');});});await page.locator('[data-admin-area="usuarios"]').click();await page.waitForSelector('.encuestas-admin');
+ assert.equal(await page.locator('[data-admin-area="comunicar"]').count(),0);
+ await page.evaluate(async()=>{nivel='aal2';await renderAdmin();document.querySelectorAll('.screen').forEach(s=>{s.hidden=s.id!=='screen-admin';s.classList.toggle('active',s.id==='screen-admin');});});await page.locator('[data-admin-area="comunicar"]').click();await page.waitForSelector('.encuestas-admin');
  await page.getByText('Crear encuesta',{exact:true}).first().click();
  // Vista previa: usa el borrador y la hoja real; jamás crea ni responde por RPC.
  const preview=page.locator('[data-encuesta-preview]');
@@ -206,7 +207,7 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ENCUESTAS_CAPTURAS
  await aviso.waitFor();await qa('#inicio-comunicado');await aviso.screenshot({path:salida+'/comunicado-inicio.png'});
  await aviso.getByRole('button',{name:'Cerrar anuncio'}).click();
  await page.evaluate(()=>{showTab('admin',true);});
- await page.locator('[data-admin-area="usuarios"]').first().evaluate(b=>b.click());
+ await page.locator('[data-admin-area="comunicar"]').first().evaluate(b=>b.click());
  await page.evaluate(()=>consultarComunicadoInicio());assert.equal(await aviso.count(),0);
  await panel.getByRole('button',{name:'Retirar anuncio'}).click();await page.locator('#confirm-action').click();
  await panel.getByText('Crear anuncio',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>comunicadoQA),null);

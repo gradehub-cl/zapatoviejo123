@@ -56,6 +56,18 @@ function limpiarLote(texto){
   return lineas.join('');
 }
 
+async function etagDe(cuerpo){
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',cuerpo));
+  return '"'+[...hash.slice(0,16)].map(b=>b.toString(16).padStart(2,'0')).join('')+'"';
+}
+
+// If-None-Match puede traer una lista, ETag débiles (W/, Cloudflare debilita
+// al comprimir) o *. La comparación débil basta para un GET (RFC 9110 13.1.2).
+function coincideEtag(cabecera,etag){
+  if(!cabecera)return false;
+  return cabecera.split(',').some(v=>{v=v.trim();return v==='*'||v.replace(/^W\//,'')===etag;});
+}
+
 export async function reenviarGA(request,ruta,pedir=fetch){
   const metodo=request.method;
   const signal=AbortSignal.timeout(PLAZO_MS);
@@ -63,11 +75,14 @@ export async function reenviarGA(request,ruta,pedir=fetch){
     if(metodo!=='GET')return vacia(405);
     const r=await pedir(GTAG,{redirect:'manual',signal,cf:{cacheTtl:3600,cacheEverything:true}});
     if(!r.ok)return vacia(502);
-    return new Response(r.body,{status:200,headers:{
-      'Content-Type':'application/javascript; charset=utf-8',
-      'Cache-Control':'public, max-age=3600',
-      'X-Content-Type-Options':'nosniff',
-    }});
+    // ETag por contenido: el borde renueva su copia cada hora y con ella el
+    // Last-Modified, así que sin esto cada revalidación bajaba ~190 KB aunque
+    // Google no hubiera cambiado nada. Con el ETag es un 304 sin cuerpo.
+    const cuerpo=await r.arrayBuffer();
+    const etag=await etagDe(cuerpo);
+    const comunes={'ETag':etag,'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'};
+    if(coincideEtag(request.headers.get('If-None-Match'),etag))return new Response(null,{status:304,headers:comunes});
+    return new Response(cuerpo,{status:200,headers:{'Content-Type':'application/javascript; charset=utf-8',...comunes}});
   }
   if(ruta!=='g/collect')return vacia(404);
   if(metodo!=='GET'&&metodo!=='POST')return vacia(405);

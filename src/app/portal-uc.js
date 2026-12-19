@@ -27,7 +27,7 @@ async function traerDePortalUC(destino){
     if(r.tipo==='pdf'&&typeof r.base64==='string'&&r.base64)return {tipo:'pdf',archivo:blobDeBase64Pdf(r.base64)};
     if(r.tipo==='todo'){
       const txt=v=>typeof v==='string'&&v.trim()?v:'';
-      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento)};
+      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),pasos:typeof r.pasos==='string'?r.pasos.replace(/[^\w:>./ -]/g,'').slice(0,600):''};
       return todo.carga||todo.ficha||todo.seguimiento?todo:null;
     }
     return null;
@@ -130,16 +130,25 @@ async function traerTodoDePortalUC(){
   const filas=lectura.filas||[],omitidos=lectura.omitidos||0;
   const actuales=r.carga?new Set(extraerCodigosHorarioBuscacursos(r.carga.replace(/\//g,'-')).filter(c=>c.seccion!=null).map(c=>c.sigla)).size:0;
   const semestres=new Set(filas.map(f=>f.periodo)).size;
-  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length});
+  // `pasos` no trae datos de la persona: solo por qué estados pasó la app.
+  const pasos=typeof r.pasos==='string'?r.pasos.slice(0,600):'';
+  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,pasos});
+  const porque=filas.length?'':(r.ficha||r.seguimiento)?'La UC mostró tu ficha, pero no pudimos leer ramos con nota en ella.'
+    :/sin-programas/.test(pasos)?'La página de Avance Curricular de la UC respondió con un error y no cargó tus programas.'
+    :/elegir-programa/.test(pasos)?'Tienes más de un programa en la UC: hay que elegirlo en la página.'
+    :/login:(form|sin-form|sin-usuario|error)/.test(pasos)&&!actuales?'No pudimos entrar con ese usuario y clave.'
+    :'No alcanzamos a llegar a tu Ficha Académica.';
   _miucTodo={carga:actuales?r.carga:'',filas,omitidos};
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
-    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:'<li><b>Semestres pasados:</b> no encontramos ramos con nota</li>'
+    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> no los trajimos. ${esc(porque)}</li>`
   ];
+  const detalle=!filas.length&&pasos?`<p class="settings-help miuc-detalle">Detalle para soporte: ${esc(pasos)}</p>`:'';
   const hay=actuales||filas.length;
   modal.innerHTML=`<div class="modal-title">${hay?'Esto encontramos en Mi UC':'No encontramos ramos'}</div>
     <ul class="miuc-resumen">${lineas.join('')}</ul>
-    <p class="modal-desc">${hay?'Ahora los revisas: primero este semestre y después tus semestres pasados. <b>Todavía no guardamos nada.</b>':'Puede que tu Carga Académica esté vacía o que la UC no haya cargado la ficha. Puedes intentarlo de nuevo.'}</p>
+    <p class="modal-desc">${hay?(filas.length?'Ahora los revisas: primero este semestre y después tus semestres pasados.':'Ahora revisas este semestre. Los semestres pasados los puedes traer después desde «Semestres anteriores».')+' <b>Todavía no guardamos nada.</b>':'Puede que tu Carga Académica esté vacía o que la UC no haya cargado la ficha. Puedes intentarlo de nuevo.'}</p>
+    ${detalle}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
       ${hay?'<button type="button" class="btn-confirm" data-accion="revisarTodoMiUC">Revisar y guardar</button>':'<button type="button" class="btn-confirm" data-accion="traerTodoDePortalUC">Intentar de nuevo</button>'}

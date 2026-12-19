@@ -73,6 +73,8 @@
   Cache-Control: no-cache
 /profesor.js
   Cache-Control: no-cache
+/wrapped.js
+  Cache-Control: no-cache
 /render-main.js
   Cache-Control: no-cache
 /render-agenda.js

@@ -10,7 +10,8 @@
 
 const ENTRE_SEMESTRES_DIAS=150;
 function entreSemestresDisponible(estado=S,ahora=Date.now()){
-  if(!(typeof enAppNativa==='function'&&enAppNativa())||esCuentaProfesor())return false;
+  // App y web (Lucas 16-12: «prende todo»).
+  if(esCuentaProfesor())return false;
   if((estado.ramos||[]).length||(typeof enVerano==='function'&&enVerano()))return false;
   const h=(estado.historial||[])[0],t=Number(h&&h.archivedAt);
   return !!(h&&Array.isArray(h.ramos)&&Number.isFinite(t)&&ahora-t<=ENTRE_SEMESTRES_DIAS*864e5);
@@ -42,6 +43,8 @@ function pintarEntreSemestres(){
   const ver=entreSemestresDisponible();
   const marcar=n=>{if(n&&n.classList&&typeof n.classList.toggle==='function')n.classList.toggle('entre-semestres',ver);};
   marcar(hint);marcar(typeof hint?.closest==='function'?hint.closest('.gpa-card'):null);marcar(document.getElementById('screen-home'));
+  // La próxima toma y el Plan A, a la derecha en computador (tomas-ramos.js).
+  if(typeof pintarTomasInicio==='function')pintarTomasInicio(ver);
   if(!ver){const a=typeof hint?.querySelector==='function'?hint.querySelector('.gpa-start-fila>.gpa-start-btn:first-child'):null;if(a&&a.style)a.style.display='';caja.hidden=true;caja.innerHTML='';return false;}
   // «Agregar ramo», subir foto y cargar plan los reemplaza la acción del paso.
   // Llevan display en línea (los pinta inicio.js): se esconden igual acá.
@@ -56,9 +59,8 @@ function pintarEntreSemestres(){
   const saludo=document.getElementById('home-greeting'),nombre=(S.userName||'').split(' ')[0]||'';
   if(saludo)saludo.innerHTML=`Entre semestres${nombre?', <span class="greet-name">'+esc(nombre)+'</span>':''}`;
   const h=S.historial[0],accion=accionEntreSemestres(),pasos=pasosEntreSemestres();
-  const sem=Number(S.careerSemestre),hacia=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(S):'';
+  const hacia=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(S):'';
   caja.innerHTML=`<h2 class="pasos-titulo">Cerraste ${esc(h.label||'tu semestre')}</h2>
-    ${Number.isInteger(sem)&&sem>0?`<p class="pasos-sub">Ahora vas en ${sem}.° semestre.</p>`:''}
     <div class="pasos-tarjeta">${hacia?`<p class="pasos-eyebrow">Hacia ${esc(hacia)}</p>`:''}
     <ol class="pasos-lista">${pasos.map((p,i)=>`<li class="pasos-item${p.hecho?' hecho':''}${p.clave===accion.paso?' actual':''}">
       <span class="pasos-punto" aria-hidden="true">${p.hecho?'✓':i+1}</span>
@@ -83,7 +85,8 @@ function escalaSemestresInicio(valores,e=escalaNotas()){
 }
 function pintarSemestresInicio(){
   const caja=document.getElementById('home-semestres');if(!caja)return;
-  const app=typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor();
+  // Solo entre semestres, sin ramos en curso (Lucas, 2026-12-17).
+  const app=!esCuentaProfesor()&&!(S.ramos||[]).length;
   const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
   const serie=app&&typeof serieEvolucionSemestres==='function'?serieEvolucionSemestres(validos,gpa(S.ramos),'5'):[];
   if(serie.length<=1){caja.hidden=true;caja.innerHTML='';return;}

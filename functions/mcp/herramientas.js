@@ -345,6 +345,7 @@ export const HERRAMIENTAS = [
               minimo: { type: 'number', minimum: 0, maximum: 100 },
               minimos: { type: 'array', maxItems: 30, items: { type: 'object', additionalProperties: false, required: ['evaluacion', 'minimo'], properties: { evaluacion: { type: 'string' }, minimo: { type: 'number', minimum: 0, maximum: 100 } } }, description: 'Mínimos por evaluación para poder eximirse' },
               asistencia: { type: 'number', exclusiveMinimum: 0, maximum: 100, description: 'Asistencia mínima en %' },
+              repartirEn: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'string' }, description: 'Solo si el programa lo dice: evaluaciones entre las que se reparte el peso del examen al eximirse (por ejemplo, solo la parte teórica). Sin este campo se reparte en proporción entre todas. La persona lo puede cambiar en la app.' },
             },
           },
           decimas: {
@@ -953,6 +954,10 @@ export function validarReglasPrograma(reglas, evaluaciones, escala = ESCALA_COMU
       if (!m || !existe(m.evaluacion) || normalizarNombre(m.evaluacion) === normalizarNombre(x.examen) || !esNota(m.minimo, escala)) return `Propuesta inválida: cada mínimo de la eximición nombra una evaluación (que no sea el examen) y una nota ${entre(escala)}.`;
     }
     if (x.asistencia != null && !(typeof x.asistencia === 'number' && x.asistencia > 0 && x.asistencia <= 100)) return 'Propuesta inválida: la asistencia de la eximición es un porcentaje entre 1 y 100.';
+    if (x.repartirEn != null) {
+      const r = lista(x.repartirEn, '«repartirEn» de la eximición'); if (r) return r;
+      if (x.repartirEn.some(n => normalizarNombre(n) === normalizarNombre(x.examen))) return 'Propuesta inválida: el peso del examen no se puede repartir en el mismo examen.';
+    }
   }
 
   const decimas = reglas.decimas == null ? [] : reglas.decimas;

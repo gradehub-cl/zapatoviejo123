@@ -746,12 +746,28 @@ function normalize(data) {
   // Semestre de los ramos actuales (historial-periodos.js). Las cuentas
   // anteriores no lo tienen y se deduce; uno con otra forma se descarta.
   data.periodoRamos = typeof data.periodoRamos==='string'&&/^\d{4}-[12v]$/.test(data.periodoRamos)?data.periodoRamos:null;
-  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()?data.generacion:null;
+  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()+1?data.generacion:null;
   // Horarios guardados del armador (proximo-semestre.js, 2026-12-15). Solo se
   // sanea si la cuenta ya tiene la lista: las que nunca guardaron uno quedan
   // igual que antes, sin un campo nuevo que subir.
   if(data.horariosGuardados!==undefined)data.horariosGuardados=copiarHorariosGuardados(data.horariosGuardados);
+  // Fechas de toma de ramos (tomas-ramos.js, 2026-12-17). Igual: solo si existe.
+  if(data.tomasRamos!==undefined)data.tomasRamos=copiarTomasRamos(data.tomasRamos);
   return data;
+}
+// Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.
+function copiarTomasRamos(v){
+  if(!Array.isArray(v))return [];
+  const vistos=new Set(),out=[];
+  for(const t of v){
+    if(!t||typeof t!=='object'||Array.isArray(t)||out.length>=6)continue;
+    if(typeof t.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(t.id)||vistos.has(t.id))continue;
+    const f=typeof t.fecha==='string'&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(t.fecha),h=typeof t.hora==='string'&&/^(\d{2}):(\d{2})$/.exec(t.hora);
+    if(!f||!h||+f[2]<1||+f[2]>12||+f[3]<1||+f[3]>31||+h[1]>23||+h[2]>59)continue;
+    vistos.add(t.id);
+    out.push({id:t.id,fecha:t.fecha,hora:t.hora});
+  }
+  return out;
 }
 // Saneo de S.horariosGuardados. Cada horario es una foto: ramos con sección y
 // NRC, bloques de la grilla y el día libre. Va con id para que la fusión del
@@ -769,22 +785,33 @@ function copiarHorariosGuardados(v){
     if(!g||typeof g!=='object'||Array.isArray(g)||out.length>=12)continue;
     if(typeof g.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(g.id)||vistos.has(g.id))continue;
     const periodo=typeof g.periodo==='string'&&/^\d{4}-[12v]$/.test(g.periodo)?g.periodo:null;
+    // Armado a mano en una U sin oferta pública (armador-manual.js): la clave
+    // del ramo es su sigla o su nombre, y no hay sección ni NRC.
+    const manual=g.manual===true;
+    const clave=x=>manual?(texto(x,60)||null):sigla(x);
     const ramos=(Array.isArray(g.ramos)?g.ramos:[]).slice(0,8).map(r=>r&&typeof r==='object'?{
-      sigla:sigla(r.sigla),nombre:texto(r.nombre,80),seccion:entero(r.seccion,0,999),
+      sigla:clave(r.sigla),nombre:texto(r.nombre,80),seccion:entero(r.seccion,0,999),
+      // Bloques tomados de lo que pusieron otros y sin cambiar (armador a
+      // mano): no cuentan como aporte al consenso (horario_consenso.sql).
+      ...(manual&&r.sugerido===true?{sugerido:true}:{}),
       nrc:nrcValido(r.nrc),
       profesores:(Array.isArray(r.profesores)?r.profesores:[]).map(p=>texto(p,80)).filter(Boolean).slice(0,3),
       // Otras secciones con el mismo horario: el plan B si esa se llena.
       otras:(Array.isArray(r.otras)?r.otras:[]).slice(0,5).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc)}:null)
         .filter(o=>o&&o.seccion!==null&&o.nrc!==null),
-    }:null).filter(r=>r&&r.sigla&&r.seccion!==null&&r.nrc!==null);
+    }:null).filter(r=>r&&r.sigla&&(manual||(r.seccion!==null&&r.nrc!==null)));
     const siglas=new Set(ramos.map(r=>r.sigla));
     const bloques=(Array.isArray(g.bloques)?g.bloques:[]).slice(0,120).map(b=>b&&typeof b==='object'?{
-      sigla:sigla(b.sigla),dia:dias.has(b.dia)?b.dia:null,modulo:entero(b.modulo,1,12),tipo:texto(b.tipo,8),fijo:b.fijo!==false,
+      sigla:clave(b.sigla),dia:dias.has(b.dia)?b.dia:null,modulo:entero(b.modulo,1,16),tipo:texto(b.tipo,8),fijo:b.fijo!==false,
     }:null).filter(b=>b&&b.sigla&&siglas.has(b.sigla)&&b.dia&&b.modulo!==null);
     if(!periodo||!ramos.length||!bloques.length)continue;
     vistos.add(g.id);
     out.push({
       id:g.id,nombre:texto(g.nombre,60)||'Horario',periodo,
+      ...(manual?{manual:true}:{}),
+      // Tabla de bloques con que se armó (BLOQUES_HORARIO): el módulo 3 de
+      // una facultad no es el de otra, así que el consenso la usa de llave.
+      ...(manual&&texto(g.tabla,40)?{tabla:texto(g.tabla,40)}:{}),
       creado:typeof g.creado==='string'&&!Number.isNaN(Date.parse(g.creado))?g.creado.slice(0,30):null,
       diasLibres:[...new Set((Array.isArray(g.diasLibres)?g.diasLibres:[]).filter(d=>dias.has(d)))],
       ramos,bloques,

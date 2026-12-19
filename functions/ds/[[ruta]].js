@@ -70,11 +70,13 @@ export async function reenviarAnalitica(request,ruta,pedir=fetch){
   // lib.js sigue disponible para las versiones de la app publicadas antes de SRI.
   if(ruta===`lib-${VERSION_LIB}.js`||ruta==='lib.js'){
     if(metodo!=='GET')return vacia(405);
+    // Con la versión en el nombre el contenido no cambia nunca (SRI en el
+    // cliente): el teléfono la guarda un año. lib.js sí cambia al subir versión.
     const r=await pedir(LIB,{redirect:'manual',signal,cf:{cacheTtl:86400,cacheEverything:true}});
     if(!r.ok)return vacia(502);
     return new Response(r.body,{status:200,headers:{
       'Content-Type':'application/javascript; charset=utf-8',
-      'Cache-Control':'public, max-age=86400',
+      'Cache-Control':ruta==='lib.js'?'public, max-age=86400':'public, max-age=31536000, immutable',
       'X-Content-Type-Options':'nosniff',
       'Access-Control-Allow-Origin':'*',
     }});

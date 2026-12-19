@@ -42,7 +42,7 @@ function anunciosAdminEditorialHTML(profesores,ahora,historial=null,alcance=null
   const filas=datosAdminEditorial(historial,alcance),r=resumenAdminClases(profesores,ahora);
   const costos=filasAdminHig(profesores,ahora).filter(f=>f.estado[1]==='publicado').map(f=>f.costo);
   return `<div class="est adm" data-pe-admin>
-    ${atencionAdminHTML(profesores,ahora,true,inicios)}
+    ${atencionAdminHTML(profesores,ahora,inicios)}
     ${historial===null?'<p class="est-aviso" role="status">Historial completo y métricas por anuncio: aplica paneles_historial.sql. El rango usa los días disponibles.</p>':''}
     <div class="adm-dos">
       <section class="adm-tarjeta" aria-label="Alcance de los anuncios">
@@ -85,8 +85,11 @@ function resumenProfesorEditorialHTML(medidas,periodo,ahora,{anuncios=medidas.ma
     const cifra=(titulo,valor)=>`<span class="cr-cifra"><small>${titulo}</small><b>${esc(valor)}</b></span>`;
     return `<li class="cr-fila">
       <div class="cr-identidad"><b>${esc(a.titulo||'Sin título')}</b><small>${esc((ESTADOS_ANUNCIO[vig]||[vig])[0])}</small></div>
-      <div class="cr-numeros">${cifra('Vistas',numeroPrivado(alcance?.vistas))}${cifra('Aperturas',numeroPrivado(alcance?.aperturas))}${cifra('Contactos',numeroPrivado(alcance?.contactos))}
-        ${compras?cifra('Costo de campaña',d?.costo?.sinCosto?'Sin costo':clp(d?.costo?.total))+cifra('Tope',clp(d?.costo?.tope)):''}</div>
+      ${!d&&['borrador','en_revision','programado'].includes(vig)
+        // Nunca se mostró: en vez de cinco guiones, lo que le pasa (#1971).
+        ?`<p class="cr-sin-cifras">${esc(ESTADOS_ANUNCIO[vig][1])}</p>`
+        :`<div class="cr-numeros">${cifra('Vistas',numeroPrivado(alcance?.vistas))}${cifra('Aperturas',numeroPrivado(alcance?.aperturas))}${cifra('Contactos',numeroPrivado(alcance?.contactos))}
+        ${compras?cifra('Costo de campaña',d?.costo?.sinCosto?'Sin costo':clp(d?.costo?.total))+cifra('Tope',clp(d?.costo?.tope)):''}</div>`}
       <button type="button" class="agent-refresh cr-ver" data-cr-ver="${esc(a.id)}" aria-label="Ver anuncio ${esc(a.titulo||'Sin título')}">Ver anuncio</button></li>`;
   };
   const alcance=filas?alcanceAdminHTML(filas,periodo,metrica,ahora,{comparar,enCurso:true}):

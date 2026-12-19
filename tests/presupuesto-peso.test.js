@@ -1,82 +1,64 @@
 // Presupuesto de peso (informe «app web imparable»): lo que baja el teléfono
-// al abrir GradeHub no puede crecer sin que alguien lo decida. Mide brotli de
-// los siete bundles y styles.css tal como salen de `npm run build` (sin
-// minificar: el deploy les saca ~30% más, así que esto es el peor caso).
+// al abrir GradeHub no puede crecer sin que alguien lo decida.
+//
+// Mide lo que se publica de verdad: cada bundle y styles.css pasados por el
+// mismo minificador del deploy (bin/minificar-dist.js, sin comentarios ni
+// espacios) y comprimidos con brotli. Hasta el 17-12-2026 medía los archivos
+// del repo tal cual, con comentarios: documentar el código gastaba
+// presupuesto sin costarle nada al teléfono, y el total contaba profesor.js,
+// que un estudiante nunca baja. El historial de subidas en esa medida está en
+// git (tests/presupuesto-peso.test.js antes de esa fecha).
 //
 // Si una PR pasa un tope: primero mira si se puede cargar después (solo para
-// un rol o una pestaña) o reutilizar algo que ya existe. Si de verdad hace
-// falta, sube el número acá y explica en la PR por qué.
-// Línea base 14-12-2026 (main 79b7f84, brotli 9): 1.100 KB en total.
+// un rol o una pestaña, como profesor.js) o reutilizar algo que ya existe. Si
+// de verdad hace falta, sube el número acá con una línea que diga por qué.
+//
+// Línea base 17-12-2026 (main, brotli 9, minificado): 747 KB al abrir y
+// 105 KB de profesor.js. Tope por archivo ≈ línea base + 6 %; el total al
+// abrir, + 4 %: varios archivos pueden crecer un poco, pero no todos a la vez.
+// data.js tiene más holgura (+18 %): crece con cada universidad nueva hasta
+// que se parta por universidad (mejora 23).
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
+const {minificarJs,minificarCss}=require('../bin/minificar-dist.js');
 const raiz=path.join(__dirname,'..');
 const KB=1000;
-// Tope por archivo ≈ línea base + 6%; el total, + 4%: varios archivos pueden
-// crecer un poco, pero no todos a la vez.
-// data.js es la excepción: crece con cada universidad nueva (carreras,
-// créditos, reglas) y en un día subió 6%. Tiene más holgura hasta que se
-// parta por universidad (mejora 23); ahí su tope vuelve a ser estrecho.
 const TOPES={
-  'data.js':120*KB,
-  'engine.js':38*KB,
-  // +2 KB (16-12-2026): Inicio entre semestres (src/app/entre-semestres.js),
-  // lo primero que ve el estudiante al archivar; ver el total más abajo.
-  // +2 KB (16-12-2026): «Arma tu horario» en la pestaña Agenda entre semestres
-  // (arma-tu-horario.js). Usa el armador, que ya vive en app.js.
-  // +1 KB (16-12-2026): elegir el módulo de tu U en el editor del horario
-  // (horario-clases.js); la hoja se abre desde la ficha y la Agenda.
-  'app.js':463*KB,
-  'app-session.js':51*KB,
-  'marketplace.js':108*KB,
-  // +2 KB (15-12-2026): centro de control de un anuncio en el admin (hoja con
-  // acciones, cifras y detalle). Solo admin: profesor.js se baja al abrirlo.
-  'profesor.js':125*KB,
-  // +2 KB (15-12-2026, #1882): «Cómo les fue», notas finales reales en la
-  // hoja «Cómo es este ramo». Lo usan los estudiantes al elegir ramos, así que
-  // no puede ir en profesor.js; la hoja vive en render-main.js.
-  // +4 KB (16-12-2026): «Ramos y profes» (ramos-profes.js), la pestaña que
-  // reemplaza a Estadísticas en la app. Es de estudiantes y vive junto a la
-  // hoja «Cómo es este ramo», que ya está en render-main.js.
-  // +1 KB (16-12-2026): correcciones de Ramos y profes (ficha compacta).
-  'render-main.js':116*KB,
-  'render-agenda.js':25*KB,
-  // +1 KB (15-12-2026): rediseño de la hoja «Archivar» (resumen con promedio,
-  // lista agrupada y pie fijo). Pasa una vez por semestre y es de estudiantes.
-  // +1 KB (16-12-2026): estilos de «Ramos y profes».
-  // +1 KB (16-12-2026): estilos de «Arma tu horario».
-  'styles.css':166*KB,
+  'data.js':65*KB,
+  'engine.js':26*KB,
+  'app.js':346*KB,
+  // Va antes del login (bienvenida, acceso): no se puede diferir.
+  'app-session.js':33*KB,
+  'marketplace.js':88*KB,
+  // Diferido: se baja al abrir Clases, Alumnos o Admin (cargarPanelProfesor).
+  'profesor.js':112*KB,
+  // Diferido: se baja al ver la tarjeta del Wrapped en Inicio (wrapped-inicio.js).
+  'wrapped.js':26*KB,
+  // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
+  'render-main.js':70*KB,
+  'render-agenda.js':19*KB,
+  'styles.css':132*KB,
 };
-// +1 KB (15-12-2026): cargar el horario guardado del armador como ramos al
-// archivar el semestre (hoja «¿Qué sigue?» e Inicio vacío). Es parte del cierre
-// de semestre, que ya vive en app.js; no hay pestaña ni rol al que diferirlo.
-// +3 KB (15-12-2026): la hoja de Inicio que se arruga y cae al basurero al
-// cerrar el semestre (Lucas). Pasa una vez por semestre, pero diferirla exigía
-// un archivo nuevo en deploy.yml, el service worker y el build de iOS para ~2 KB.
-// +1 KB (15-12-2026): el rediseño de la hoja «Archivar» (estilos de arriba).
-// +3 KB (15-12-2026): «Traer desde Mi UC» y «Traer todo» (portal-uc.js). Es el primer paso de
-// la carga de ramos y semestres en la app UC (onboarding incluido); solo se
-// activa si el binario trae el plugin, pero tiene que estar al abrir.
-// +3 KB (16-12-2026): Inicio entre semestres (pasos hacia el semestre nuevo y
-// el gráfico de promedio por semestre al final de Inicio, Lucas). Es la pantalla que ve todo
-// estudiante al archivar; no hay pestaña ni rol al que diferirla.
-// +5 KB (16-12-2026): «Ramos y profes» (render-main.js y styles.css, arriba).
-// +2 KB (16-12-2026): «Arma tu horario» (app.js y styles.css, arriba).
-// +2 KB (16-12-2026): correcciones de entre semestres (revisión de Lucas) y
-// chips con lo que más se repite en las opiniones de «Ramos y profes».
-// +2 KB (16-12-2026): bloques horarios de cada U (data.js, app.js y styles.css).
-const TOPE_TOTAL=1187*KB;  // + 4% sobre 1.100 KB, la holgura de data.js y lo de arriba
-let ok=0,fail=0,total=0;
+// −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
+const TOPE_AL_ABRIR=754*KB;
+let ok=0,fail=0,alAbrir=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK  ',n);}else{fail++;console.log('  FAIL',n);}};
 const kb=n=>(n/KB).toFixed(1).replace('.',',')+' KB';
+// Lo que index.html pide al cargar; el resto de los bundles llega después.
+const html=fs.readFileSync(path.join(raiz,'index.html'),'utf8');
+const enHtml=new Set([...html.matchAll(/<(?:script[^>]*\bsrc|link[^>]*\bhref)="([\w.-]+\.(?:js|css))\?/g)].map(m=>m[1]));
 for(const [archivo,tope] of Object.entries(TOPES)){
-  const bytes=fs.readFileSync(path.join(raiz,archivo));
+  const codigo=fs.readFileSync(path.join(raiz,archivo),'utf8');
+  const bytes=Buffer.from(archivo.endsWith('.css')?minificarCss(codigo,archivo):minificarJs(codigo,archivo));
   const br=zlib.brotliCompressSync(bytes,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9,[zlib.constants.BROTLI_PARAM_SIZE_HINT]:bytes.length}}).length;
-  total+=br;
-  chk(`${archivo}: ${kb(br)} de ${kb(tope)}`,br<=tope);
+  if(enHtml.has(archivo))alAbrir+=br;
+  chk(`${archivo}${enHtml.has(archivo)?'':' (diferido)'}: ${kb(br)} de ${kb(tope)}`,br<=tope);
 }
-chk(`total: ${kb(total)} de ${kb(TOPE_TOTAL)}`,total<=TOPE_TOTAL);
+chk(`total al abrir: ${kb(alAbrir)} de ${kb(TOPE_AL_ABRIR)}`,alAbrir<=TOPE_AL_ABRIR);
 // Los bundles que existen tienen que estar todos medidos.
 const orden=JSON.parse(fs.readFileSync(path.join(raiz,'src/orden.json'),'utf8'));
 const sinTope=Object.keys(orden).filter(f=>!(f in TOPES));
 chk('cada bundle de src/orden.json tiene tope'+(sinTope.length?' — faltan: '+sinTope.join(', '):''),sinTope.length===0);
+// Un bundle diferido no puede colarse en el HTML sin que el total lo cuente.
+chk('profesor.js sigue diferido',!enHtml.has('profesor.js'));
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

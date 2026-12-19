@@ -22,8 +22,9 @@ function toggleReglasRamo(id){
   renderRamo();
 }
 // Lucas, 2026-11-03: la ficha vuelve al mensaje; el medidor queda en Estadísticas.
+// Rediseño 2026-12 (Lucas): una sola línea, «en lo que falta», sin medidor.
 // `donde` cambia solo el lugar: con notas sombra fijadas es «en las otras pendientes».
-function medidorFichaHTML(needed,cual='',condicional=false,donde='en lo pendiente'){
+function medidorFichaHTML(needed,cual='',condicional=false,donde='en lo que falta'){
   const cifra=needed>escalaNotas().max?'':nfNecesaria(needed);
   const lectura=needed>escalaNotas().max?`Ya no es posible aprobar${cual}`:condicional?`Con ${cifra} en cada evaluación pendiente llegas al ${notaDeAprobar()}`:`Necesitas ${cifra} ${donde} para aprobar${cual}`;
   const numero=needed>escalaNotas().max?'':`<strong style="color:${esc(exigenciaNotaNecesaria(needed).color)}">${esc(cifra)}</strong>`;
@@ -56,14 +57,17 @@ function barraCategoriaFichaHTML(r,cat,calculo,serie=[cat]){
   const pesoConocido=conocidas.reduce((n,c)=>n+c.peso,0);
   const valor=serie.length===1&&cat.directNota&&cat.slots>1&&!cat.dropLowest?avgPond(cat.notas||[]):pesoConocido?conocidas.reduce((n,c)=>n+c.valor*c.peso,0)/pesoConocido:null;
   const color=valor==null?'var(--fg2)':getColor(valor);
-  return `<div class="ficha-peso" role="img" aria-label="${esc(cat.nombre)}: ${r2(peso)}% del ramo, ${Math.round(evaluado*100)}% de su peso evaluado" style="--ficha-peso:${Math.max(0,Math.min(100,peso))}%;--ficha-evaluado:${evaluado*100}%;--ficha-color:${esc(color)}"><span class="ficha-peso-grupo"><i></i></span></div>`;
+  return `<div class="ficha-peso" role="img" aria-label="${esc(cat.nombre)}: ${pesoTexto(peso)}% del ramo, ${Math.round(evaluado*100)}% de su peso evaluado" style="--ficha-peso:${Math.max(0,Math.min(100,peso))}%;--ficha-evaluado:${evaluado*100}%;--ficha-color:${esc(color)}"><span class="ficha-peso-grupo"><i></i></span></div>`;
 }
 // Un índice de presentación: nunca mezcla categorías ni modifica la pauta.
 function pluralSerieFicha(base){
   const enlace=base.match(/^(.*?) (de|del|para|con) (.+)$/i);
   if(enlace)return pluralSerieFicha(enlace[1])+' '+enlace[2]+' '+enlace[3];
-  const especiales={examen:'Exámenes',certamen:'Certámenes',test:'Tests'};
-  return base.split(/\s+/).map(p=>especiales[p.toLowerCase()]||(/^[A-ZÁÉÍÓÚ]{1,}$/.test(p)?p:/ión$/i.test(p)?p.slice(0,-3)+'iones':/z$/i.test(p)?p.slice(0,-1)+'ces':/[aeiouáéíóú]$/i.test(p)?p+'s':p+'es')).join(' ');
+  const especiales={examen:'Exámenes',certamen:'Certámenes',test:'Tests',quiz:'Quizzes'};
+  // «Análisis», «Tesis», «Crisis» no cambian (antes salía «Análisises de
+  // textos» en Escritura Argumentativa UAI). «Lab», «Paper» o «Ticket» son
+  // préstamos: llevan s, no es. El es queda para l, r, n, d, j e y.
+  return base.split(/\s+/).map(p=>especiales[p.toLowerCase()]||(/^[A-ZÁÉÍÓÚ]{1,}$/.test(p)?p:/[sx]$/i.test(p)?p:/ión$/i.test(p)?p.slice(0,-3)+'iones':/z$/i.test(p)?p.slice(0,-1)+'ces':/[aeiouáéíóú]$/i.test(p)?p+'s':/[lrndjy]$/i.test(p)?p+'es':p+'s')).join(' ');
 }
 // El examen va al final de la ficha aunque la pauta lo tenga antes (Lucas,
 // 2026-11-03). Solo cambia el orden en pantalla; r.categorias queda igual.
@@ -107,7 +111,7 @@ function botonNotaEnFilaHTML(catId,slot,nombre,sombras=null){
   // Con puntaje total se anotan puntos: el botón lo dice.
   const ramo=S.ramos.find(x=>x.id===currentRamoId),cat=ramo&&(ramo.categorias||[]).find(c=>c.id===catId);
   const enPuntos=!!(cat&&puntajeDeCategoria(ramo,cat));
-  return `<button type="button" class="nota-en-fila" data-cat-id="${esc(catId)}"${slot===null?'':` data-slot="${slot}"`} aria-label="Anotar ${enPuntos?'puntos':'nota'} de ${esc(nombre)}" data-accion="abrirNotaEnFila" data-args="[&quot;$this&quot;]" data-detener>${enPuntos?'+ Puntos':'+ Nota'}</button>`;
+  return `<button type="button" class="nota-en-fila" data-cat-id="${esc(catId)}"${slot===null?'':` data-slot="${slot}"`} aria-label="Anotar ${enPuntos?'puntos':'nota'} de ${esc(nombre)}" data-accion="abrirNotaEnFila" data-args="[&quot;$this&quot;]" data-detener>${ICONO_MAS_FICHA}</button>`;
 }
 function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   if(!boton||!boton.isConnected)return;
@@ -155,6 +159,86 @@ function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   return input;
 }
 
+// ─── RESUMEN Y LISTAS DE LA FICHA (rediseño 2026-12, Lucas) ─────────────────
+// Junto al promedio va una etiqueta con el mismo semáforo de la nota
+// (nivelRamo, con la escala de cada universidad): en curso Aprobando / Al borde
+// / En riesgo; cerrado o con nota oficial, Aprobado / Reprobado. El avance es
+// neutro: dice cuánto del ramo ya tiene nota, no si va bien, así que no se
+// tiñe. Todo sale del motor; acá solo se pinta.
+function etiquetaEstadoFicha(r,avg,cerrado){
+  if(avg===null)return '';
+  if(cerrado)return notaAprobadaRamo(r,avg)?'Aprobado':'Reprobado';
+  const nivel=nivelRamo(r,avg);
+  return nivel==='good'?'Aprobando':nivel==='warn'?'Al borde':nivel==='bad'?'En riesgo':'';
+}
+function pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra}){
+  const cerrado=tieneOficial||(r.categorias.length>0&&ramoCompletamenteEvaluado(r));
+  const lbl=document.getElementById('ramo-hero-lbl');
+  if(lbl)lbl.textContent=tieneOficial?'Nota final oficial':cerrado?'Nota final':'Promedio hasta ahora';
+  const est=document.getElementById('ramo-estado');
+  if(est){
+    const texto=etiquetaEstadoFicha(r,avg,cerrado);
+    est.textContent=texto&&cerrado&&soloCatedra?texto+' · solo cátedra':texto;est.hidden=!texto;
+    if(texto)est.style.setProperty('--grade-color',getColorRamo(r,avg));
+  }
+  const av=document.getElementById('ramo-avance');
+  if(av){
+    const {peso,n}=cerrado?{peso:0,n:0}:pendienteFicha(calculo);
+    if(!n||!r.categorias.length){av.hidden=true;av.innerHTML='';}
+    else{
+      // Se trunca: un 99,6 % evaluado no puede decir 100 % con algo pendiente.
+      const evaluado=Math.max(0,Math.min(99,Math.floor((1-peso)*100+1e-9)));
+      const texto=`${evaluado} % del ramo evaluado · ${n===1?'falta 1 evaluación':`faltan ${n} evaluaciones`}`;
+      av.hidden=false;
+      av.innerHTML=`<div class="ficha-avance-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${evaluado}" aria-label="${esc(texto)}"><i style="width:${evaluado}%"></i></div><span aria-hidden="true">${esc(texto)}</span>`;
+    }
+  }
+}
+// Lo que falta: las casillas sin nota (emptyLeaves, con su peso efectivo) más
+// las evaluaciones que todavía no tienen ni una casilla (un examen sin nota no
+// tiene hojas y emptyLeaves no lo ve). Mismo reparto que gh_effWeights.
+function pendienteFicha(calculo){
+  const vacias=(calculo.res&&calculo.res.emptyLeaves)||[];
+  let peso=vacias.reduce((s,l)=>s+(Number(l.effectiveWeight)||0),0),n=vacias.length;
+  const over=calculo.res?.weightOverrides||{};
+  const walk=(nodo,pw)=>{
+    if(!nodo||nodo.type==='leaf')return;
+    const hijos=nodo.children||[];
+    if(!hijos.length){if(pw>0){peso+=pw;n++;}return;}
+    const total=hijos.reduce((s,c)=>s+(typeof gh_weightOf==='function'?gh_weightOf(c,over):Number(c.weight)||0),0);
+    for(const c of hijos)walk(c,total>0?pw*(typeof gh_weightOf==='function'?gh_weightOf(c,over):Number(c.weight)||0)/total:0);
+  };
+  if(calculo.estructura)(calculo.estructura.children||[]).length?walk(calculo.estructura,1):null;
+  return {peso:Math.min(1,peso),n};
+}
+// Cuánto vale cada casilla en el ramo entero, con las reglas vigentes (pesos
+// efectivos del motor). Solo se muestra: no cambia ningún cálculo.
+function pesosCasillasFicha(calculo){
+  const m=new Map();
+  if(!calculo?.estructura||typeof gh_effWeights!=='function')return m;
+  let eff;try{eff=gh_effWeights(calculo.estructura,calculo.res?.weightOverrides||{});}catch{return m;}
+  const walk=(n,padre)=>{
+    if(n.type==='leaf'){if(padre&&Number.isFinite(eff[n.id]))m.set(padre+'|'+(Number.isInteger(n.slot)?'s'+n.slot:'n'+n.id),eff[n.id]);return;}
+    (n.children||[]).forEach(c=>walk(c,n.id));
+  };
+  walk(calculo.estructura,null);
+  return m;
+}
+function pctFichaHTML(w){
+  if(!Number.isFinite(w)||w<=0)return '';
+  const t=pesoTexto(w*100);
+  return `<span class="ficha-pct" aria-label="vale ${esc(t)} % del ramo">${esc(t)} %</span>`;
+}
+// «Cómo les fue a otros» en «Sobre el ramo» (maqueta aprobada 2026-12): abre la
+// misma hoja de notas finales y opiniones de Buscar ramos y profes. Solo con
+// sesión y en universidades con opiniones (opinionesRamosDisponibles).
+function pintarComoLesFueFicha(r){
+  const fila=document.getElementById('ramo-como-les-fue');if(!fila)return;
+  const ok=typeof abrirResumenRamo==='function'&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();
+  fila.hidden=!ok;fila.onclick=ok?()=>{if(currentRamoId===r.id)abrirResumenRamo(r);}:null;
+}
+const ICONO_MAS_FICHA='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
 function renderRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r){goHome();return;}
   document.getElementById('grade-gpa-echo')?.remove();
@@ -185,7 +269,9 @@ function renderRamo(){
   } else {
     avgEl.textContent='Sin notas';avgEl.className='ramo-num empty';avgEl.onclick=null;
   }
+  pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra:!!contextoVinculo?.soloCatedra});
   pintarHorarioRamo(r);
+  pintarComoLesFueFicha(r);
   pintarPromedioExacto('ramo-hero-exacto',exacto);
   // La cátedra sola, al lado de la nota final. Se toca igual que el número
   // grande: los dos muestran o esconden su promedio exacto a la vez.
@@ -201,7 +287,7 @@ function renderRamo(){
   const categoriasVisibles=r.categorias.filter(c=>!(eximicion&&eximicion.activa&&eximicion.regla.ocultaEvaluacion===true&&eximicion.examenIds.includes(c.id)));
   document.getElementById('ramo-seccion').textContent=r.seccion?`Sección ${r.seccion}`:'';
   document.getElementById('ramo-peso-contexto').textContent=categoriasVisibles.length===0
-    ?'Agrega evaluaciones para comenzar':Math.abs(tp-100)>0.001?`${r2(tp)}% ponderado`:'';
+    ?'':Math.abs(tp-100)>0.001?`${pesoTexto(tp)} % ponderado`:'';
   const opinionRamo=consultarCalificacionRamoFicha(r);
   renderDocenteRamo(r,opinionRamo);
   if(enAppNativa()&&typeof pintarDocenciaCanvasRamo==='function')pintarDocenciaCanvasRamo(r);
@@ -276,28 +362,16 @@ function renderRamo(){
   const chipEl=document.getElementById('ramo-min-chip');
   chipEl.textContent='';
   chipEl.removeAttribute('aria-label');
+  // Nota oficial, Aprobado y Reprobado los dice la etiqueta junto al número.
   if(tieneOficial){
-    chipEl.style.display='inline-flex';
-    chipEl.className='ramo-chip';
-    chipEl.textContent='Nota final oficial';
+    chipEl.style.display='none';
   } else if(r.categorias.length>0){
     const categoriasActivas=resumenCategoriasCalculadas(r,calculo);
     const totalPeso=categoriasActivas.reduce((a,c)=>a+c.peso,0);
     // ¿Hay un piso de nota activo? (sección calificada bajo su mínimo → topa la final)
     const gateHit=gatesActivas(r)[0]||null;
-    // Cuánto falta por rendir, contando CASILLAS y no categorías.
-    //
-    // Antes salía de `pesoSinNotas`, que da una categoría por cerrada apenas
-    // tiene una nota. En Laboratorio de Dinámica —Controles 10% en 5 casillas,
-    // Informes 70% en 6, Evaluación de pares 20% en 6— con UN control y UN
-    // informe puestos contaba el 80% como rendido y anunciaba "falta 20%",
-    // cuando iban 2 de 17 evaluaciones.
-    //
-    // `emptyLeaves` son las hojas sin nota, con su peso efectivo ya repartido
-    // entre las casillas de su categoría, y suman 1 sobre el ramo entero.
-    const pendientes=(calculo.res&&calculo.res.emptyLeaves)||[];
-    const pesoPendiente=pendientes.reduce((s,l)=>s+(Number(l.effectiveWeight)||0),0);
-    const pctPendiente=Math.round(pesoPendiente*100);
+    // Cuánto falta por rendir lo dice el avance del resumen (pintarResumenFicha),
+    // que cuenta casillas con su peso efectivo y no categorías.
     if(eximicion&&eximicion.activa&&(eximicion.regla.notaExamen!=='maxima'||!gateHit)){
       chipEl.style.display='inline-flex';
       chipEl.className='ramo-chip';
@@ -311,12 +385,8 @@ function renderRamo(){
     } else if(recuperativo&&recuperativo.motivo==='pendiente'){
       chipEl.style.display='inline-flex';
       chipEl.className='ramo-chip warn';chipEl.textContent='Puedes rendir examen recuperativo';
-    } else if(ramoCompletamenteEvaluado(r) && notaAprobadaRamo(r,avg)){
-      chipEl.style.display='inline-flex';
-      chipEl.className='ramo-chip good';chipEl.textContent='✓ Aprobado';
     } else if(ramoCompletamenteEvaluado(r)){
-      chipEl.style.display='inline-flex';
-      chipEl.className='ramo-chip bad';chipEl.textContent='✕ Reprobado';
+      chipEl.style.display='none';
     } else if(totalPeso>0){
       // La cuenta sale de `notaNecesaria`, no de una fórmula escrita acá.
       //
@@ -339,7 +409,7 @@ function renderRamo(){
       } else if(avg!==null && needed<=escalaNotas().min&&!notaNecesariaCondicional(r)){
         // Ya no puede reprobar con lo pendiente → aprobación asegurada
         chipEl.style.display='inline-flex';
-        chipEl.className='ramo-chip good';chipEl.textContent=`Va aprobando${cual} · falta ${pctPendiente}%`;
+        chipEl.className='ramo-chip ramo-meta';chipEl.innerHTML=`<span class="ficha-mensaje">Apruebas${esc(cual)} aunque saques ${esc(nfNecesaria(escalaNotas().min))} en lo que falta</span>`;
       } else if(needed>escalaNotas().max){
         chipEl.style.display='inline-flex';
         chipEl.className='ramo-chip ramo-meta';chipEl.innerHTML=medidorFichaHTML(needed,cual);
@@ -353,7 +423,6 @@ function renderRamo(){
   const paraEximir=tieneOficial?null:notaNecesariaEximicion(r);
   if(paraEximir!==null&&paraEximir<=7)chipEl.innerHTML+=`<span class="ficha-mensaje">Podrías eximirte con ${esc(nfNecesaria(paraEximir))} en las evaluaciones previas pendientes, si cumples la asistencia.</span>`;
 
-  if(contextoVinculo?.soloCatedra&&/^.[ ](?:Aprobado|Reprobado)$/.test(chipEl.textContent))chipEl.textContent+=' · solo cátedra';
 
   // El simulador, con la meta adentro («Nota mínima» se juntó con él, 2026-10-23)
   const hayCats=r.categorias.length>0;
@@ -362,12 +431,12 @@ function renderRamo(){
   // Advertencia de ponderación
   const pw=document.getElementById('peso-warning');
   if(r.categorias.length>0 && Math.abs(tp-100)>0.05){
-    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${r2(tp)}%</b> — ajústalas para que sumen 100%</div>`;
+    pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${pesoTexto(tp)}%</b> — ajústalas para que sumen 100%</div>`;
   } else {pw.style.display='none';}
 
-  // El origen de la pauta se dice en un solo lugar: la etiqueta del período.
-  // Si viene de estudiantes se dice eso; si no, solo «Pauta del 2026-2», sin
-  // rotular «oficial» (Lucas, 2026-11-10).
+  // El origen de las ponderaciones se dice en un solo lugar: chico, bajo el
+  // título «Evaluaciones» (rediseño 2026-12, Lucas: «✓ Programa oficial
+  // 2026-2» / «Ponderaciones de N estudiantes» / «Tus ponderaciones»).
   const periodoEl=document.getElementById('pauta-periodo');
   if(periodoEl){
     const sugerida=r.pautaSugerida?.aceptada;
@@ -378,10 +447,12 @@ function renderRamo(){
     const def=!sugerida&&!consenso&&r.origen?.tenant?pautaOficialDelRamo(r.nombre,r.origen.tenant):null;
     const publicado=def&&!pautaEditada(r)&&programaQueCalza(r,def);
     // `consenso` es sí o no; el número vive en el ramo (se leía «según true estudiantes»).
-    const texto=consenso?`Ponderaciones según ${Number(r.consensoRespaldos)} estudiantes`
-      :sugerida&&intacta?esc(textoProcedenciaSugerida(sugerida).replace('Programa oficial','Programa'))
-      :publicado?esc(textoReferenciaSugerida(publicado).replace('Programa oficial','Programa'))
-      :info&&info.periodo?`Programa ${esc(info.periodo)}`:'';
+    const programa=t=>/^Programa oficial/.test(t)?'✓ '+esc(t):esc(t);
+    const texto=consenso?`Ponderaciones de ${Number(r.consensoRespaldos)} estudiantes`
+      :sugerida&&intacta?programa(textoProcedenciaSugerida(sugerida))
+      :publicado?programa(textoReferenciaSugerida(publicado))
+      :info&&info.periodo&&intacta?`✓ Programa oficial ${esc(info.periodo)}`
+      :r.categorias.length?'Tus ponderaciones':'';
     if(!texto){periodoEl.style.display='none';periodoEl.innerHTML='';}
     else{
       periodoEl.className='pauta-periodo';
@@ -587,7 +658,7 @@ function renderRamo(){
 
   const rw=document.getElementById('recuperativo-warning');
   if(rw&&recuperativo){
-    rw.style.display='flex';rw.className='weight-setup-nudge';rw.style.width='auto';rw.style.margin='12px 20px';
+    rw.style.display='flex';rw.className='weight-setup-nudge';
     let texto='',acciones='';
     if(recuperativo.motivo==='pendiente'){
       texto=`<b>¿Rendiste el examen recuperativo?</b><br>Tu promedio final es ${nf(recuperativo.final)}. Elige solo si lo aprobaste o no.`;
@@ -639,7 +710,7 @@ function renderRamo(){
   const addCatBtn=document.querySelector('.add-cat-btn');
   if(addCatBtn){
     const armar=r.categorias.length===0&&delCatalogo;
-    addCatBtn.textContent=armar?'Armar mis ponderaciones':'Editar evaluaciones';
+    addCatBtn.textContent=armar?'Armar mis ponderaciones':'Editar';
     addCatBtn.setAttribute('aria-label',armar?'Armar mis ponderaciones con nombres y porcentajes':'Editar evaluaciones');
     // Sin evaluaciones, la acción va dentro del aviso, a la vista: abajo quedaba
     // después del horario y había que bajar para encontrarla.
@@ -692,6 +763,9 @@ function renderRamo(){
       }
     });
   }
+  // Con ponderaciones que no suman 100 % el motor reparte en proporción y el
+  // «vale X %» no calzaría con el encabezado: ahí manda el aviso de arriba.
+  const pesosCasillas=Math.abs(tp-100)<=0.05?pesosCasillasFicha(calculo):new Map();
   const series=seriesNumeradasFicha(r.categorias.filter(c=>!(categoriaEximida(r,c)&&eximicion&&eximicion.regla.ocultaEvaluacion===true)));
   const listasSeries=new Map();
   const adjuntarCategoria=(nodo,cat)=>{
@@ -701,7 +775,8 @@ function renderRamo(){
     if(!listasSeries.has(serie)){
       const tarjeta=document.createElement('section');tarjeta.className='eval-group ficha-serie';
       const peso=resumenCategoriasCalculadas(r,calculo).filter(c=>serie.categorias.some(x=>x.id===c.id)).reduce((n,c)=>n+c.peso,0);
-      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)}</h2><span>${r2(peso)}% del ramo</span></header>${barraCategoriaFichaHTML(r,{nombre:serie.nombre},calculo,serie.categorias)}`;
+      // Sin barra: cuánto vale cada una ya va en su fila (rediseño 2026-12).
+      tarjeta.innerHTML=`<header class="ficha-serie-hd"><h2>${esc(serie.nombre)} · ${pesoTexto(peso)} %</h2></header>`;
       const lista=document.createElement('div');lista.className='ficha-serie-lista';tarjeta.appendChild(lista);
       listasSeries.set(serie,lista);cl.appendChild(tarjeta);
     }
@@ -721,7 +796,10 @@ function renderRamo(){
     const fechaChip=fechaVista?`<span class="cat-fecha-chip">${esc([fechaHoraCorta(fechaVista.fecha,fechaVista.hora),salaVisible(fechaVista)].filter(Boolean).join(' · '))}</span>`:'';
     const exenta=categoriaEximida(r,cat);
     const borrables=textoNotasBorrables(r,cat);
-    const barraPeso=barraCategoriaFichaHTML(r,cat,calculo);
+    // Sin barra por evaluación (rediseño 2026-12): medía cantidad pero se teñía
+    // con el semáforo. Cuánto vale cada casilla va en su fila.
+    const barraPeso='';
+    const pesoFijo=!cat.dropLowest&&!descartes.some(d=>d.nodeId===cat.id);
     // La categoría sigue guardada intacta. Solo se oculta mientras la
     // confirmación esté activa, para que corregirla la haga reaparecer.
     if(exenta&&eximicion&&eximicion.regla.ocultaEvaluacion===true)return;
@@ -779,9 +857,10 @@ function renderRamo(){
           rows+=`<div class="eval-sub${sobra?' eval-sub-sobra':''}">
             <button type="button" class="eval-sub-open" data-accion="abrirCasilla" data-args="${argsAccion(String(cat.id),i)}" data-detener title="Fecha y detalle de ${esc(etiqueta)}">
               <span class="eval-sub-name">${esc(etiqueta)}</span>
-              ${notasDescartadas.has(nota?.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':sobra?'<span class="eval-sub-aviso">sobra en tus ponderaciones · sigue contando</span>':`<span class="eval-sub-fecha">${v==null?'Pendiente':''}${v==null&&fSub?' · ':''}${esc(fSub)}</span>`}
+              ${notasDescartadas.has(nota?.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':sobra?'<span class="eval-sub-aviso">sobra en tus ponderaciones · sigue contando</span>':fSub?`<span class="eval-sub-fecha">${esc(fSub)}</span>`:''}
               ${recorreccion?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
             </button>
+            ${pesoFijo&&!sobra?pctFichaHTML(pesosCasillas.get(cat.id+'|s'+i)):''}
             ${v==null?botonNotaEnFilaHTML(cat.id,i,etiqueta,sombras):cat.puntosCasilla?htmlCasillaPuntos(cat,i,nota,etiqueta):`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(nota)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(nota))}" style="color:${getColor(v)}" data-al-cambiar="setSlotNota" data-args="${argsAccion(String(cat.id),i,'$valor')}" data-detener aria-label="${esc(etiqueta)}"/>`}
           </div>`;
         }
@@ -798,17 +877,18 @@ function renderRamo(){
         // ya se lee arriba ("promedio de 3"). Quitar solo aparece si la última
         // casilla está vacía, así que nunca se lleva una nota.
         const fijas=Array.isArray(cat.nombresCasillas)||Array.isArray(cat.pesosCasillas);
-        const cantidad=`<div class="casillas-pie">
-            ${!fijas&&cat.slots<100?`<button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" data-accion="agregarCasilla" data-args="${argsAccion(String(cat.id))}">+ Agregar nota</button>`:''}
-            <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}">Editar</button>
-            ${!fijas&&cat.slots>minimoCasillas(cat)?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" data-accion="cambiarCasillas" data-args="${argsAccion(String(cat.id),-1)}">Quitar la última</button>`:''}
-          </div>`;
+        // Rediseño 2026-12: un solo Editar, arriba de las evaluaciones. «Quitar
+        // la última» borraba fuera de modo edición; quitar casillas y editar la
+        // evaluación quedan en ese editor.
+        const cantidad=!fijas&&cat.slots<100?`<div class="casillas-pie">
+            <button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" data-accion="agregarCasilla" data-args="${argsAccion(String(cat.id))}">${ICONO_MAS_FICHA}Agregar nota</button>
+          </div>`:'';
         wrap.innerHTML=`
           <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" data-accion="toggleCat" data-args="${argsAccion(String(cat.id))}">
             <div style="flex:1;min-width:0;">
-              <div class="eval-row-name">${esc(cat.nombre)}</div>
+              <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)} %</div>
               ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
-              <div class="eval-row-weight">${r2(cat.peso)}% · promedio de ${cat.slots}${notasCount?` · ${notasCount}/${cat.slots} ingresadas`:''}${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}</div>
+              <div class="eval-row-weight">${notasCount} de ${cat.slots} con nota${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}</div>
               ${avisoBonus}
             </div>
             <div class="ramo-nota ${justificada?'':colorClass(av)}" style="--grade-color:${getColor(av)};min-width:auto;font-size:${justificada?'.8125':'1.1875'}rem;">${justificada?'Justificada':fmtPromedio(av)}</div>
@@ -824,13 +904,15 @@ function renderRamo(){
         ?`<div class="eval-row-weight">Cuenta como ${nf(calculoCategoria.value)}${exenta?' por eximición':' con los beneficios'}</div>`:'';
       const recorreccion=notas[0]&&notas[0].recorreccionPendiente===true;
       const textoRecorreccion=recorreccion?textoPlazoRecorreccion(plazoRecorreccion(notas[0],cat,S.tenant)):'';
+      const enSerie=series.has(cat.id);
       const row=document.createElement('div');row.className='eval-row';
       if(g!=null)row.style.borderLeftColor=getColor(g);
       row.innerHTML=`
         <div class="eval-row-info" role="button" tabindex="0" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}" style="cursor:pointer;">
-          <div class="eval-row-name">${esc(cat.nombre)}</div>${derivada}
-          <div class="eval-row-weight">${g==null&&!justificada&&!exenta?'Pendiente · ':''}${r2(cat.peso)}% de la nota final${fechaChip?' '+fechaChip:''}${exenta?' · exento/a':''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>
+          <div class="eval-row-name">${esc(cat.nombre)}${enSerie?'':` · ${pesoTexto(cat.peso)} %`}</div>${derivada}
+          ${fechaChip||exenta||recorreccion?`<div class="eval-row-weight">${fechaChip}${exenta?`${fechaChip?' · ':''}exento/a`:''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>`:''}
         </div>
+        ${enSerie?pctFichaHTML((Number(cat.peso)||0)/100):''}
         ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" data-al-cambiar="setDirectNota" data-args="${argsAccion(String(cat.id),'$valor')}" data-detener aria-label="Nota de ${esc(cat.nombre)}"/>`}
         ${detalleAusencia}
         ${barraPeso}`;
@@ -868,30 +950,29 @@ function renderRamo(){
     if(catAvg!=null&&!justificada)wrap.style.borderLeftColor=getColor(catAvg);
     const rows=notas.map(n=>{
       const v=n.valor!=null?n.valor:null;
-      const detalle=[n.peso!==1?`${pesoTexto(n.peso)}%`:'',v==null?'Pendiente':'',n.fecha?fechaHoraCorta(n.fecha,n.hora):'',salaVisible(n)].filter(Boolean).join(' · ');
+      const detalle=[n.fecha?fechaHoraCorta(n.fecha,n.hora):'',salaVisible(n)].filter(Boolean).join(' · ');
       const textoRecorreccion=n.recorreccionPendiente===true?textoPlazoRecorreccion(plazoRecorreccion(n,cat,S.tenant)):'';
       return `<div class="eval-sub">
         <button type="button" class="eval-sub-open" data-accion="openEditNotaModal" data-args="${argsAccion(String(cat.id),String(n.id))}" data-detener title="Fecha y detalle de ${esc(n.nombre)}">
           <span class="eval-sub-name">${esc(n.nombre)}</span>
-          ${notasDescartadas.has(n.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':`<span class="eval-sub-fecha">${esc(detalle)}</span>`}
+          ${notasDescartadas.has(n.id)?'<span class="eval-sub-aviso">No cuenta en el promedio</span>':detalle?`<span class="eval-sub-fecha">${esc(detalle)}</span>`:''}
           ${n.recorreccionPendiente===true?`<span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}
         </button>
-        ${v==null?`<button type="button" class="nota-en-fila" data-cat-id="${esc(cat.id)}" data-nota-id="${esc(n.id)}" aria-label="Anotar nota de ${esc(n.nombre)}" data-accion="abrirNotaEnFila" data-args="[&quot;$this&quot;]" data-detener>+ Nota</button>`:`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(n)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(n))}" style="color:${getColor(v)}" data-al-cambiar="setSlotNota" data-args="${argsAccion(String(cat.id),String(n.id),'$valor')}" data-detener aria-label="${esc(n.nombre)}"/>`}
+        ${pesoFijo?pctFichaHTML(pesosCasillas.get(cat.id+'|n'+n.id)):''}
+        ${v==null?`<button type="button" class="nota-en-fila" data-cat-id="${esc(cat.id)}" data-nota-id="${esc(n.id)}" aria-label="Anotar nota de ${esc(n.nombre)}" data-accion="abrirNotaEnFila" data-args="[&quot;$this&quot;]" data-detener>${ICONO_MAS_FICHA}</button>`:`<input class="eval-row-input sm" inputmode="${inputModeNotaGuardada(n)}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(n))}" style="color:${getColor(v)}" data-al-cambiar="setSlotNota" data-args="${argsAccion(String(cat.id),String(n.id),'$valor')}" data-detener aria-label="${esc(n.nombre)}"/>`}
       </div>`;
     }).join('');
     const conNota=notas.filter(n=>n&&n.valor!=null).length;
-    const ultima=notas[notas.length-1];
+    // Un solo Editar, arriba (rediseño 2026-12). Borrar una nota vive en su hoja.
     const pie=`<div class="casillas-pie">
-        <button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" data-accion="agregarNotaLista" data-args="${argsAccion(String(cat.id))}">+ Agregar nota</button>
-        <button type="button" class="casillas-btn" aria-label="Editar evaluación ${esc(cat.nombre)}" data-accion="openEditCatModal" data-args="${argsAccion(String(cat.id))}">Editar</button>
-        ${ultima&&ultima.valor==null&&!ultima.fecha?`<button type="button" class="casillas-btn casillas-quitar" aria-label="Quitar la última nota de ${esc(cat.nombre)}, que está vacía" data-accion="deleteNota" data-args="${argsAccion(String(cat.id),String(ultima.id))}">Quitar la última</button>`:''}
+        <button type="button" class="casillas-btn" aria-label="Agregar nota en ${esc(cat.nombre)}" data-accion="agregarNotaLista" data-args="${argsAccion(String(cat.id))}">${ICONO_MAS_FICHA}Agregar nota</button>
       </div>`;
     wrap.innerHTML=`
       <div class="eval-group-hd" role="button" tabindex="0" aria-expanded="${isOpen?'true':'false'}" data-accion="toggleCat" data-args="${argsAccion(String(cat.id))}">
         <div style="flex:1;min-width:0;">
-          <div class="eval-row-name">${esc(cat.nombre)}</div>
+          <div class="eval-row-name">${esc(cat.nombre)} · ${pesoTexto(cat.peso)} %</div>
           ${borrables?`<div class="eval-row-weight">${esc(borrables)}</div>`:''}
-          <div class="eval-row-weight">${r2(cat.peso)}% · ${notas.length} nota${notas.length!==1?'s':''}${conNota&&conNota<notas.length?` · ${conNota}/${notas.length} ingresadas`:''}${fechaChip?' '+fechaChip:''}</div>
+          <div class="eval-row-weight">${notas.length?`${conNota} de ${notas.length} con nota`:'Sin notas todavía'}${fechaChip?' '+fechaChip:''}</div>
         </div>
         <div class="ramo-nota ${justificada?'':colorClass(catAvg)}" style="--grade-color:${getColor(catAvg)};min-width:auto;font-size:${justificada?'.8125':'1.1875'}rem;">${justificada?'Justificada':fmtPromedio(catAvg)}</div>
         ${iconoDespliegue(isOpen)}

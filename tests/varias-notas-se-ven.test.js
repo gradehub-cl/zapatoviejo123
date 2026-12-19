@@ -60,7 +60,7 @@ h=pintar([{id:'n1',nombre:'Control 1',valor:5.5,peso:1},{id:'n2',nombre:'Control
 chk('sigue desplegada', abierta(h));
 chk('se ve la primera nota', /5[.,]5/.test(h));
 chk('y la segunda', /4[.,]0/.test(h));
-chk('el contador dice 2 notas', /2 notas/.test(h));
+chk('el contador dice 2 notas', /2 de 2 con nota/.test(h));
 
 console.log('\n=== Sin slots, que es a propósito ===');
 // "Sin `slots`, no se inventa cuántas evaluaciones faltan" (AGENTS.md). El

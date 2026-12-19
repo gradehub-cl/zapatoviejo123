@@ -264,7 +264,7 @@ function confirmDeleteCat(catId){
   const desc=[
     gemela?`Hay otra evaluación llamada "${cat.nombre}": sus notas quedan en esa y no se pierde ninguna.`
       :n?`Se ${n===1?'borra su nota':`borran sus ${n} notas`}.`:'',
-    reparte?`Su ${r2(cat.peso)}% se reparte entre las demás.`:'',
+    reparte?`Su ${pesoTexto(cat.peso)}% se reparte entre las demás.`:'',
     'No se puede deshacer.',
   ].filter(Boolean).join(' ');
   showConfirm(`¿Eliminar «${cat.nombre}»?`,desc,()=>{

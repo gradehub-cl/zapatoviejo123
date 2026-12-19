@@ -6,7 +6,7 @@
 const fs = require('fs'), vm = require('vm');
 const raiz = __dirname + '/../';
 const leer = f => fs.readFileSync(raiz + f, 'utf8');
-let ok = 0, fail = 0;
+let ok = 0, fail = 0, resumen0;
 const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail++; console.log('  FAIL ' + n); } };
 
 const ctx = { document: { addEventListener() {}, getElementById: () => null } };
@@ -26,13 +26,19 @@ chk('al archivar se ofrece, sin ser la acción principal', claves({ conProximo: 
 chk('al archivar sin opiniones, igual que antes', claves({ conProximo: false, conMalla: true }).join() === 'malla,agregar');
 chk('el cierre abre el buscador', /opiniones:\(\)=>abrirBuscarOpiniones\(/.test(cierre));
 const proximo = leer('src/app/proximo-semestre.js');
-chk('el armador busca opiniones y vuelve al armador', /abrirBuscarOpiniones\(\{desde:'armador',alVolver:\(\)=>abrirProximoSemestre\(true\)\}\)/.test(proximo) && /data-accion="proximoBuscarOpiniones"/.test(proximo));
+chk('el armador abre las opiniones de cada ramo elegido y vuelve al armador', /data-accion="proximoVerOpiniones"/.test(proximo) && /alVolver:\(\)=>abrirProximoSemestre\(true\)/.test(proximo) && !/proximoBuscarOpiniones/.test(proximo));
 chk('cada ramo del armador abre sus opiniones', /data-accion="proximoVerOpiniones" data-args="\$\{argsAccion\(String\(r\.sigla\)\)\}"/.test(proximo) && /abrirResumenRamo\(/.test(proximo));
+
+const rp = leer('src/render-main/ramos-profes.js');
+const abrirRP = rp.match(/function abrirRamoProfes\([\s\S]*?\n\}/)[0];
+chk('un ramo ya tomado ofrece opinar y no agregar al horario (feedback 16-12)', /const tomado=[^;]*encontrarRamoParaCalificar\(S\.tenant,claveCalificarRamo\(r\)\)/.test(abrirRP) && /const armador=!tomado&&/.test(abrirRP));
+chk('la ficha muestra «Dar mi opinión» cuando no hay acción de agregar', /alAgregar\?[^:]*:propio\?'<button[^']*data-rr-calificar>Dar mi opinión/.test(resumen0 = leer('src/render-main/ramo-resumen.js')));
 
 console.log('\n=== Quién lo ve ===');
 const resumen = leer('src/render-main/ramo-resumen.js');
 const disponible = resumen.match(/function opinionesRamosDisponibles\(\)\{[\s\S]*?\n\}/)[0];
-chk('solo en la app', /enAppNativa\(\)/.test(disponible));
+// Regla cambiada (Lucas 16-12, «prende todo»): app y web.
+chk('en app y web', !/enAppNativa\(\)/.test(disponible));
 chk('solo con sesión y sin cuenta de profesor', /currentUser/.test(disponible) && /!esCuentaProfesor\(\)/.test(disponible));
 chk('no depende de tener ramos este semestre', !/S\.ramos/.test(disponible));
 chk('la clave del ramo sale igual que al agregarlo', /ramoKey\(nombre,tenant,carrera,sigla\|\|undefined\)/.test(resumen) && /siglaParaCrearRamo\(/.test(resumen));

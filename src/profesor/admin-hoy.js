@@ -241,3 +241,143 @@ function comunicarAdminHTML(ahora){
     ${wrappedAdminHTML(ahora)}
   </div>`;
 }
+
+// ─── Administración (lista + segundo factor) ────────────────────────────────
+const TIPOS_DENUNCIA_ADMIN={anuncio:'Anuncio',perfil:'Perfil',opinion:'Calificación de docente'};
+function gruposDenunciasAdmin(filas){
+  const grupos=new Map();
+  for(const f of Array.isArray(filas)?filas:[]){
+    const clave=[f.tipo,f.autor_id||'',f.anuncio_id||'',f.opinion?JSON.stringify(f.opinion):''].join('|');
+    if(!grupos.has(clave))grupos.set(clave,{...f,motivos:[],detalles:[],total:0});
+    const g=grupos.get(clave);
+    g.total++;if(!g.motivos.includes(f.motivo))g.motivos.push(f.motivo);if(f.detalle)g.detalles.push(f.detalle);
+  }
+  return [...grupos.values()];
+}
+function denunciaAdminHTML(g){
+  const o=g.opinion||{};
+  const titulo=g.tipo==='anuncio'?(g.anuncio_titulo||'Anuncio sin título'):g.tipo==='perfil'?(g.autor_nombre||'Perfil'):(o.docente||'Docente');
+  const contenido=g.tipo==='anuncio'?g.anuncio_descripcion:g.tipo==='perfil'?g.perfil_presentacion
+    :`${String(o.tenant||'').toUpperCase()} · ${o.ramo_clave||''} · sección ${o.seccion||'?'} · ${o.periodo||''}`;
+  const pausado=g.autor_estado==='suspendido';
+  const acciones=[
+    g.tipo!=='opinion'&&g.autor_id&&g.autor_estado==='aprobado'?`<button type="button" class="clase-accion" data-denuncia-pausar="${esc(g.id)}" data-autor="${esc(g.autor_id)}">Pausar profesor</button>`:'',
+    g.tipo==='opinion'&&!g.docente_oculto?`<button type="button" class="clase-accion" data-denuncia-ocultar="${esc(g.id)}">Ocultar docente</button>`:'',
+    `<button type="button" class="btn-confirm" data-denuncia-resolver="${esc(g.id)}" data-estado="resuelta">Marcar resuelta</button>`,
+    `<button type="button" class="clase-accion" data-denuncia-resolver="${esc(g.id)}" data-estado="descartada">Descartar</button>`
+  ].join('');
+  return `<article class="admin-revision denuncia-admin" aria-label="${esc(TIPOS_DENUNCIA_ADMIN[g.tipo]+': '+titulo)}">
+    <h4>${esc(TIPOS_DENUNCIA_ADMIN[g.tipo])} · ${esc(titulo)}</h4>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA[m]||m).join(' · '))} · ${esc(new Date(g.creada).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    ${contenido?`<p class="admin-revision-descripcion">${esc(contenido)}</p>`:''}
+    ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
+    ${pausado?'<p class="profesor-info">Profesor pausado: sus anuncios ya no se muestran.</p>':''}
+    ${g.tipo==='opinion'&&g.docente_oculto?'<p class="profesor-info">Docente oculto en esta universidad.</p>':''}
+    ${g.tipo==='opinion'?'<p class="admin-hig-nota">Para excluir los aportes de una cuenta, sigue «Suprimir» en supabase/profesores.sql.</p>':''}
+    <div class="admin-revision-acciones">${acciones}</div>
+  </article>`;
+}
+async function pintarDenunciasAdmin(raiz){
+  const caja=raiz&&raiz.querySelector('#admin-denuncias');
+  if(!caja)return;
+  const titulo='<h3>Denuncias</h3>';
+  let filas;
+  try{
+    const {data,error}=await supabaseClient.rpc('admin_denuncias');
+    if(!caja.isConnected)return;
+    if(error){caja.innerHTML=titulo+`<p class="profesor-info" role="alert">${sqlClasesDesactualizado(error)?'La bandeja estará disponible cuando se aplique supabase/denuncias_bloqueos.sql.':'No pudimos cargar las denuncias. Actualiza para intentar de nuevo.'}</p>`;return;}
+    filas=gruposDenunciasAdmin(data);
+  }catch(e){if(caja.isConnected)caja.innerHTML=titulo+'<p class="profesor-info" role="alert">No pudimos cargar las denuncias. Actualiza para intentar de nuevo.</p>';return;}
+  caja.innerHTML=titulo+(filas.length
+    ?`<p class="admin-hig-nota">${filas.length} ${filas.length===1?'contenido denunciado':'contenidos denunciados'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${filas.map(denunciaAdminHTML).join('')}</div>`
+    :'<p class="admin-hig-vacio">No hay denuncias pendientes.</p>');
+  // En «Hoy» una caja sin denuncias se esconde y el número de la pestaña se ajusta.
+  if(typeof ordenarDenunciasHoyAdmin==='function')ordenarDenunciasHoyAdmin(raiz);
+  const llamar=async(boton,rpc,args,ok)=>{
+    if(boton.disabled)return false;boton.disabled=true;
+    try{
+      const {data,error}=await supabaseClient.rpc(rpc,args);
+      if(error||data===false||data===0)throw error||Error('sin cambios');
+      showToast(ok);return true;
+    }catch(e){showToast(e&&e.message&&e.message!=='sin cambios'?e.message:'No se guardó. Actualiza e intenta de nuevo.',true);if(boton.isConnected)boton.disabled=false;return false;}
+  };
+  // La acción ya se hizo: si cerrar la denuncia falla, queda en la lista y se cierra a mano.
+  const resolverSinAviso=async id=>{try{await supabaseClient.rpc('admin_resolver_denuncia',{p_id:Number(id),p_estado:'resuelta'});}catch(e){}};
+  caja.querySelectorAll('[data-denuncia-resolver]').forEach(b=>b.addEventListener('click',async()=>{
+    if(await llamar(b,'admin_resolver_denuncia',{p_id:Number(b.dataset.denunciaResolver),p_estado:b.dataset.estado},b.dataset.estado==='resuelta'?'Denuncia resuelta':'Denuncia descartada'))pintarDenunciasAdmin(raiz);
+  }));
+  caja.querySelectorAll('[data-denuncia-pausar]').forEach(b=>b.addEventListener('click',()=>showConfirm('¿Pausar a este profesor?',
+    'Todos sus avisos dejan de mostrarse al tiro y la denuncia queda resuelta. No se borra nada y se puede revertir desde Profesores.',
+    async()=>{if(await llamar(b,'admin_estado_profesor',{p_user_id:b.dataset.autor,p_estado:'suspendido'},'Profesor pausado')){
+      await resolverSinAviso(b.dataset.denunciaPausar);
+      pintarDenunciasAdmin(raiz);}},{label:'Pausar',danger:false})));
+  caja.querySelectorAll('[data-denuncia-ocultar]').forEach(b=>b.addEventListener('click',()=>showConfirm('¿Ocultar a este docente?',
+    'Deja de publicarse su nombre y su calificación en esta universidad y la denuncia queda resuelta. Se revierte desde el SQL Editor.',
+    async()=>{if(await llamar(b,'admin_ocultar_docente_denunciado',{p_id:Number(b.dataset.denunciaOcultar)},'Docente oculto')){
+      await resolverSinAviso(b.dataset.denunciaOcultar);
+      pintarDenunciasAdmin(raiz);}},{label:'Ocultar',danger:true})));
+}
+
+// ─── ADMIN: DENUNCIAS DE USUARIOS (Amigos) ──────────────────────────────────
+// Las de supabase/amigos.sql: username ofensivo, acoso, suplantación o spam.
+// El admin ve el username denunciado (el de ese momento y el actual), el motivo,
+// el detalle y cuántas pendientes tiene esa cuenta; nunca quién denunció.
+// «Quitar username» la obliga a elegir otro y cierra todas sus pendientes;
+// «Descartar» también las cierra todas. App Review 1.2: responder en 24 horas.
+const MOTIVOS_DENUNCIA_USUARIO={username_ofensivo:'Username ofensivo',acoso:'Acoso',suplantacion:'Suplantación',spam:'Spam',otro:'Otro'};
+// Una tarjeta por cuenta denunciada, con todas sus denuncias juntas.
+function gruposDenunciasUsuarios(filas){
+  const grupos=new Map();
+  for(const f of Array.isArray(filas)?filas:[]){
+    const clave=f.username_actual||'sin:'+f.username;
+    if(!grupos.has(clave))grupos.set(clave,{id:f.id,username:f.username,actual:f.username_actual,motivos:[],detalles:[],total:0,desde:f.created_at});
+    const g=grupos.get(clave);
+    g.total++;if(!g.motivos.includes(f.motivo))g.motivos.push(f.motivo);if(f.detalle)g.detalles.push(f.detalle);
+    if(f.created_at<g.desde)g.desde=f.created_at;
+  }
+  return [...grupos.values()].sort((a,b)=>b.total-a.total||String(a.desde).localeCompare(String(b.desde)));
+}
+function denunciaUsuarioHTML(g){
+  const cambio=g.actual&&g.actual!==g.username;
+  return `<article class="admin-revision denuncia-admin" aria-label="Usuario @${esc(g.actual||g.username)}">
+    <h4>@${esc(g.actual||g.username)}${cambio?` <small>(denunciado como @${esc(g.username)})</small>`:''}${!g.actual?' <small>(ya sin username)</small>':''}</h4>
+    <p class="clase-card-meta">${g.total} ${g.total===1?'denuncia':'denuncias'} · ${esc(g.motivos.map(m=>MOTIVOS_DENUNCIA_USUARIO[m]||m).join(' · '))} · desde ${esc(new Date(g.desde).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+    ${g.detalles.length?`<ul class="denuncia-admin-detalles">${g.detalles.map(d=>`<li>«${esc(d)}»</li>`).join('')}</ul>`:''}
+    <div class="admin-revision-acciones">
+      ${g.actual?`<button type="button" class="btn-confirm" data-denuncia-usuario="${esc(g.id)}" data-estado="resuelta" data-user="${esc(g.actual)}">Quitar username</button>`:''}
+      <button type="button" class="clase-accion" data-denuncia-usuario="${esc(g.id)}" data-estado="descartada" data-user="${esc(g.actual||g.username)}">Descartar</button>
+    </div>
+  </article>`;
+}
+async function pintarDenunciasUsuariosAdmin(raiz){
+  const caja=raiz&&raiz.querySelector('#admin-denuncias-usuarios');
+  if(!caja)return;
+  const titulo='<h3>Denuncias de usuarios</h3>';
+  let grupos;
+  try{
+    const {data,error}=await supabaseClient.rpc('admin_denuncias_usuarios');
+    if(!caja.isConnected)return;
+    if(error){caja.innerHTML=titulo+`<p class="profesor-info" role="alert">${sqlClasesDesactualizado(error)?'Estará disponible cuando se aplique supabase/amigos.sql.':'No pudimos cargar las denuncias. Actualiza para intentar de nuevo.'}</p>`;return;}
+    grupos=gruposDenunciasUsuarios(data);
+  }catch(e){if(caja.isConnected)caja.innerHTML=titulo+'<p class="profesor-info" role="alert">No pudimos cargar las denuncias. Actualiza para intentar de nuevo.</p>';return;}
+  caja.innerHTML=titulo+(grupos.length
+    ?`<p class="admin-hig-nota">${grupos.length} ${grupos.length===1?'cuenta denunciada':'cuentas denunciadas'} · respóndelas dentro de 24 horas</p><div class="admin-hig-lista">${grupos.map(denunciaUsuarioHTML).join('')}</div>`
+    :'<p class="admin-hig-vacio">No hay denuncias de usuarios pendientes.</p>');
+  // En «Hoy» una caja sin denuncias se esconde y el número de la pestaña se ajusta.
+  if(typeof ordenarDenunciasHoyAdmin==='function')ordenarDenunciasHoyAdmin(raiz);
+  caja.querySelectorAll('[data-denuncia-usuario]').forEach(b=>b.addEventListener('click',()=>{
+    const quitar=b.dataset.estado==='resuelta',u=b.dataset.user;
+    showConfirm(quitar?`¿Quitar el username @${u}?`:`¿Descartar las denuncias a @${u}?`,
+      quitar?'Tendrá que elegir otro para volver a Amigos. Sus amistades y grupos se mantienen. Se cierran todas sus denuncias pendientes.'
+        :'Se cierran todas sus denuncias pendientes sin cambiar nada en su cuenta.',
+      async()=>{
+        if(b.disabled)return;b.disabled=true;
+        try{
+          const {data,error}=await supabaseClient.rpc('admin_resolver_denuncia_usuario',{p_id:Number(b.dataset.denunciaUsuario),p_estado:b.dataset.estado});
+          if(error||!data)throw error||Error('sin cambios');
+          showToast(quitar?`Quitaste @${u}`:'Denuncias descartadas');
+          pintarDenunciasUsuariosAdmin(raiz);
+        }catch(e){showToast('No se guardó. Actualiza e intenta de nuevo.',true);if(b.isConnected)b.disabled=false;}
+      },{label:quitar?'Quitar username':'Descartar',danger:quitar});
+  }));
+}

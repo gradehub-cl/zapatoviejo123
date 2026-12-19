@@ -89,11 +89,9 @@ assert.match(html,/Promedio actual<\/span><strong>5,2/,'promedio del motor al fr
 assert.match(html,/Necesita 2,7 en cada evaluación pendiente para aprobar/);assert.doesNotMatch(html,/class="medidor-nota"/,'Lucas: ficha aprobada #1021 usa un mensaje, no medidor');
 assert(html.indexOf('Próximas evaluaciones')<html.indexOf('Evaluaciones pasadas'));
 assert.match(html,/Prueba 2/);assert.match(html,/Prueba 1/);
-assert.match(run('barraUltimaPrivadaHTML(__al.ramos[0],__comp)'),/Ramo · última evaluación: 4,6/,'última prueba, no promedio global del ramo');
-assert.match(run('barraUltimaPrivadaHTML(__al.ramos[0],SIN_SECCION_PANEL,true)'),/Sección no disponible/);
-assert.equal(run('referenciaEvaluacionPrivada(__al.ramos[0],{id:"n1",nombre:"Prueba 1"},{...__comp,evaluaciones:[{clave:"prueba 1",personas:4,promedio:6.9}]})'),null,'no revela muestras pequeñas');
-assert.equal(run('colorDiferenciaPrivada(0)'),'var(--fg2)');assert.match(run('colorDiferenciaPrivada(-.1)'),/var\(--yellow\).*90%.*var\(--red\).*10%/);
-assert.match(run('colorDiferenciaPrivada(.1)'),/var\(--pe-verde-suave\).*90%.*var\(--green\).*10%/);
+assert.equal(run('comparacionEvaluacionPrivada(__al.ramos[0],{id:"n1",nombre:"Prueba 1"},__comp).promedio'),4.6,'la evaluación se compara con su propio promedio, no con el global del ramo');
+assert.match(run('ramoAlumnoEditorialHTML(__al,__al.ramos[0],SIN_SECCION_PANEL,__comp,true,__ahora)'),/Sección no disponible/);
+assert.equal(run('comparacionEvaluacionPrivada(__al.ramos[0],{id:"n1",nombre:"Prueba 1"},{...__comp,evaluaciones:[{clave:"prueba 1",personas:4,promedio:6.9}]})'),null,'no revela muestras pequeñas');
 // La ficha conserva el cálculo y sus supuestos: no imita el 4 hipotético de la maqueta.
 assert.match(html,/Necesita 2,7 en cada evaluación pendiente/);
 assert.match(html,/Por fecha de inicio/);
@@ -109,14 +107,9 @@ assert.match(sinNotas,/Todavía no tiene notas/);
 run(`globalThis.__evol={id:'sintetico',evaluaciones:[
  {ramoId:'r',ramo:'Sintético',fecha:'2026-08-01',inicio:'2026-09-01',nota:3,curso:4,lado:'antes',evaluacion:'Primera'},
  {ramoId:'r',ramo:'Sintético',fecha:'2026-10-01',inicio:'2026-09-01',nota:5,curso:4,lado:'ahora',evaluacion:'Última'}]};`);
-const graf=run('graficoAntesAhoraSVG(__evol,{ficha:true})');
+const graf=run('graficoFichaAlumnoHTML(__evol,"sintetico")');
 assert.match(graf,/1 ago<\/span><span>1 oct/,'extremos temporales reales');
-assert.match(graf,/0 = promedio del grupo/);
-assert.match(graf,/evolucion-inicio/,'inicio real, distinto del promedio horizontal');
 assert.doesNotMatch(graf,/ah-evolucion-periodos|Antes · \d/);
-const fuera=run(`graficoAntesAhoraSVG({...__evol,evaluaciones:__evol.evaluaciones.map(e=>({...e,inicio:'2026-07-01'}))},{ficha:true})`);
-assert.doesNotMatch(fuera,/class="evolucion-inicio"/,'no inventa una posición para un inicio fuera del rango');
-assert.match(fuera,/Inicio de clases · 1 jul/,'la fecha fuera del rango sigue disponible');
 assert.equal(run('pesoEvaluacionPrivada({cat:{peso:20,slots:2,notas:[]}})'), '20% del ramo');
 assert.equal(run('pesoEvaluacionPrivada({nota:{id:"a"},cat:{peso:20,slots:2,notas:[{id:"a",valor:4,slot:0,fecha:"2026-08-01"}]}})'), '10% del ramo');
 assert.equal(run('pesoEvaluacionPrivada({nota:{id:"a"},cat:{peso:20,slots:2,dropLowest:{count:1},notas:[]}})'), 'Peso variable');

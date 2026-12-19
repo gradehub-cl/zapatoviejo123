@@ -1,4 +1,4 @@
-// La USACH entra con las mallas de las 48 carreras cuyo PDF oficial se pudo
+// La USACH entra con las mallas de las 50 carreras cuyo PDF oficial se pudo
 // leer completo (mallas-usach.js). Lo que no puede pasar: que una carrera
 // prometa una malla que no está, que la malla traiga casilleros que no son
 // ramos o un ramo repetido, que el archivo no se pida al elegirla, que la
@@ -26,7 +26,7 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-usach.js','utf8'),ctx);
 const MU=run('MALLAS_USACH_EXTRA'),usach=run('CARRERAS_DECLARABLES.usach');
 
 const conMalla=usach.filter(c=>c.malla);
-assert.equal(conMalla.length,48,'48 carreras con malla');
+assert.equal(conMalla.length,50,'50 carreras con malla');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usach.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usach.map(c=>c.n)).size,usach.length,'sin carreras repetidas');
@@ -55,10 +55,15 @@ assert.ok(run("mallaDeCarrera('usach','USACH-PEDAGOGIA-EN-INGLES')[4].includes('
 assert.equal(run("semestresDeCarrera('usach','USACH-INGENIERIA-DE-EJECUCION-EN-MINAS')"),8,'una ejecución dura 8');
 assert.equal(run("semestresDeCarrera('usach','USACH-TECNICO-UNIVERSITARIO-EN-ANALISIS-QUIMICO-Y-FISICO')"),6,'el técnico dura 6');
 assert.equal(run("semestresDeCarrera('usach','USACH-INGENIERIA-FISICA')"),12,'Ingeniería Física dura 12');
+assert.ok(usach.some(c=>c.n==='Terapia Ocupacional'&&c.malla==='USACH-TERAPIA-OCUPACIONAL'),'Terapia Ocupacional declara su malla sin cambiar de nombre');
+assert.ok(run("mallaDeCarrera('usach','USACH-TERAPIA-OCUPACIONAL')[1].includes('Concepto Histórico de las Terapias Ocupacionales')"),'Terapia Ocupacional trae su 1° del PDF');
+assert.equal(run("semestresDeCarrera('usach','USACH-TERAPIA-OCUPACIONAL')"),10,'Terapia Ocupacional dura 10: las Prácticas Profesionales siguen en 10°');
+assert.ok(usach.some(c=>c.n==='Ingeniería Estadística'&&c.malla==='USACH-INGENIERIA-ESTADISTICA'),'Ingeniería Estadística declara su malla sin cambiar de nombre');
+assert.ok(run("mallaDeCarrera('usach','USACH-INGENIERIA-ESTADISTICA')[1].includes('Introducción a la Probabilidad y Estadística')"),'Ingeniería Estadística trae su 1° del PDF');
 assert.equal(run("mallaDeCarrera('unab','USACH-DERECHO')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('usach').some(c=>c.malla==='USACH-INGENIERIA-CIVIL-EN-MINAS'&&coincideBusquedaCarrera(c,'minas'))"));
 assert.ok(run("carrerasDeclarables('usach').filter(c=>coincideBusquedaCarrera(c,'informática')).length>=4"),'el Plan Común se encuentra buscando «informática»');
 
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usach\.js/,'deploy.yml publica mallas-usach.js');
-console.log('OK USACH: 48 mallas desde los PDF oficiales, 75 carreras declarables');
+console.log('OK USACH: 50 mallas desde los PDF oficiales, 75 carreras declarables');

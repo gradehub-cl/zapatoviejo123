@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Minifica, SOLO en lo que se publica (dist/), los siete bundles y styles.css.
+// Minifica, SOLO en lo que se publica (dist/), los siete bundles y styles.css,
+// y quita los comentarios HTML de index.html (quitarComentariosHtml).
 // El repo sigue con el código legible: esto corre en el deploy, después de
 // armar dist/ y antes de subirlo a Cloudflare Pages.
 //
@@ -41,9 +42,15 @@ function nombresDeNivelSuperior(codigo) {
   return nombres.sort();
 }
 
+// minifyIdentifiers acorta los nombres LOCALES (variables, parámetros y
+// funciones internas: `ramo` → `n`), respetando el ámbito. Los de nivel
+// superior no los toca: son globales que usan otros bundles, el HTML y
+// data-accion, y aquí se comprueba que sigan iguales. Efecto: en el stack de
+// un error de producción (pilaDelError) las funciones internas salen con su
+// nombre corto; las de nivel superior, con el de siempre.
 function minificarJs(codigo, nombre) {
   const salida = esbuild.transformSync(codigo, {
-    loader: 'js', minifyWhitespace: true, minifySyntax: false, minifyIdentifiers: false,
+    loader: 'js', minifyWhitespace: true, minifySyntax: false, minifyIdentifiers: true,
     legalComments: 'none', target: 'esnext', charset: 'utf8',
   }).code;
   new vm.Script(salida, { filename: nombre }); // que compile
@@ -68,6 +75,42 @@ function minificarCss(codigo, nombre) {
   return salida;
 }
 
+// Quita los comentarios HTML (notas para quien edita) de index.html publicado.
+// No entra en <script>, <style>, <pre> ni <textarea>, deja los condicionales
+// <!--[if …]> y no toca nada fuera de los comentarios: si un comentario
+// ocupa su línea entera, se va la línea; si no, solo el comentario. Si después
+// cambia la cuenta de <script, <link, <style, id=", __ASSET_VERSION__ o
+// gh-version, falla y el deploy no publica.
+const INTACTOS = ['<script', '<link', '<style', 'id="', '__ASSET_VERSION__', 'name="gh-version"', '</html>'];
+function quitarComentariosHtml(html) {
+  const cuenta = (t, s) => t.split(s).length - 1;
+  let salida = '', i = 0;
+  const etiqueta = /<!--|<(script|style|pre|textarea)\b/gi;
+  for (let m; (m = (etiqueta.lastIndex = i, etiqueta.exec(html)));) {
+    if (m[1]) { // un bloque que no se toca, hasta su cierre
+      const cierre = html.toLowerCase().indexOf('</' + m[1].toLowerCase(), m.index);
+      if (cierre < 0) throw new Error('index.html: <' + m[1] + '> sin cierre');
+      salida += html.slice(i, cierre); i = cierre;
+      continue;
+    }
+    const fin = html.indexOf('-->', m.index + 4);
+    if (fin < 0) throw new Error('index.html: comentario sin cierre');
+    if (/^<!--\[if\b/i.test(html.slice(m.index, m.index + 8))) {
+      salida += html.slice(i, fin + 3); i = fin + 3;
+      continue;
+    }
+    let desde = m.index, hasta = fin + 3;
+    const antes = html.slice(i, desde), linea = /\n[ \t]*$/.exec(antes), resto = /^[ \t]*(?=\n)/.exec(html.slice(hasta));
+    if (linea && resto) { desde -= linea[0].length; hasta += resto[0].length; }
+    salida += html.slice(i, desde); i = hasta;
+  }
+  salida += html.slice(i);
+  for (const s of INTACTOS)
+    if (cuenta(salida, s) !== cuenta(html, s))
+      throw new Error('index.html: cambió la cuenta de ' + s + ' al quitar comentarios');
+  return salida;
+}
+
 function archivosAMinificar(raiz = RAIZ) {
   const orden = JSON.parse(fs.readFileSync(path.join(raiz, 'src/orden.json'), 'utf8'));
   return [...Object.keys(orden), 'styles.css'];
@@ -85,6 +128,12 @@ function minificarDist(dist) {
     antesTotal += br(original); despuesTotal += br(salida);
     console.log(nombre.padEnd(18) + ' ' + Math.round(br(original) / 1024) + ' KB → ' + Math.round(br(salida) / 1024) + ' KB (brotli)');
   }
+  const rutaHtml = path.join(dist, 'index.html');
+  if (!fs.existsSync(rutaHtml)) throw new Error('Falta en ' + dist + ': index.html');
+  const html = fs.readFileSync(rutaHtml, 'utf8'), htmlSalida = quitarComentariosHtml(html);
+  fs.writeFileSync(rutaHtml, htmlSalida);
+  antesTotal += br(html); despuesTotal += br(htmlSalida);
+  console.log('index.html'.padEnd(18) + ' ' + Math.round(br(html) / 1024) + ' KB → ' + Math.round(br(htmlSalida) / 1024) + ' KB (brotli)');
   console.log('Total: ' + Math.round(antesTotal / 1024) + ' KB → ' + Math.round(despuesTotal / 1024) + ' KB (brotli)');
 }
 
@@ -95,4 +144,4 @@ if (require.main === module) {
   catch (e) { console.error('No se minificó: ' + e.message); process.exit(1); }
 }
 
-module.exports = { minificarJs, minificarCss, nombresDeNivelSuperior, archivosAMinificar };
+module.exports = { minificarJs, minificarCss, quitarComentariosHtml, nombresDeNivelSuperior, archivosAMinificar };

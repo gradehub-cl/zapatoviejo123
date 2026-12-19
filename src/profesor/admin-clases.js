@@ -43,7 +43,7 @@ function revisionAdminAnuncioHTML(a,profesor){
       ${dato('Ramos',(a.ramos_siglas||[]).join(' · '))}${dato('Precio',precioClase(a))}
       ${dato('Formato',formatoClase(a))}${dato('Contacto',contacto)}
       ${dato('Público',criterios.promedioMenorA!=null&&criterios.avanceMinimo!=null?`Promedio menor a ${Number(criterios.promedioMenorA).toLocaleString('es-CL')} · desde ${criterios.avanceMinimo}% evaluado`:'General')}
-      ${dato('Campaña',listaCampana?`${c.dias} días · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
+      ${dato('Campaña',listaCampana?`${c.dias} ${c.dias===1?'día':'días'} · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
       ${detalles.map(d=>dato(d.etiqueta,d.valor)).join('')}
     </dl>
     ${a.flyer_path?`<div class="admin-revision-flyer" data-admin-flyer="${esc(a.flyer_path)}" role="status">Cargando flyer…</div>`:''}
@@ -215,7 +215,7 @@ function cifrasSimplesAdminHTML(a,conAlcance=false){
   const pct=(x,base)=>x!=null&&base?`${Math.round(100*x/base)}% de quienes lo vieron`:'';
   const tile=(t,val,pie,extra='')=>`<div class="cc-cifra"${extra}><span>${t}</span><b>${val==null?'—':numeroPrivado(val)}</b><small>${esc(pie)}</small></div>`;
   return `<section class="cc-cifras" aria-label="Resumen de la campaña">
-    ${tile('Lo vieron',v,'personas distintas')}${tile('Lo abrieron',ab,pct(ab,v)||'personas')}${tile('Contactaron',co,pct(co,v)||'personas')}${tile('Días publicada',dias,'días cobrados')}
+    ${tile('Lo vieron',v,v===1?'persona distinta':'personas distintas')}${tile('Lo abrieron',ab,pct(ab,v)||(ab===1?'persona':'personas'))}${tile('Contactaron',co,pct(co,v)||(co===1?'persona':'personas'))}${tile('Días publicada',dias,dias===1?'día cobrado':'días cobrados')}
     ${conAlcance?`<div class="cc-cifra cc-alcance" data-cc-alcance="${esc(a.id)}">${alcanceCentroAdminHTML(null,false)}</div>`:''}
   </section>`;
 }
@@ -267,20 +267,6 @@ function filaAdminAnuncio(a,ahora=Date.now(),{inicios=null}={}){
     ${anteriores.length?`<details class="cc-sec"><summary>Cobros anteriores (${anteriores.length})</summary>${anteriores.map(c=>
       `<div><p class="clase-card-meta">Publicación del ${esc(new Date(c.publicado_at).toLocaleString('es-CL'))} · ${c.estado==='deuda'?'En deuda':'Cobrado'} · ${pesosClase(c.monto_clp)}</p>${editorCobroAdmin(a.id,c.publicado_at,c.estado,c.monto_clp)}</div>`).join('')}</details>`:''}
   </article>`;
-}
-function tarjetaAdminProfesor(p,ahora=Date.now()){
-  const estados={aprobado:'Aprobado',pendiente:'Esperando revisión',suspendido:'Pausado',rechazado:'Rechazado'};
-  const anuncios=p.anuncios||[];
-  const gastado=anuncios.reduce((n,a)=>{const c=costoCampanaClase(a.campana);return n+(c?c.total:0);},0);
-  const accion=p.estado==='aprobado'?`<button type="button" class="clase-accion" data-admin-profesor="${esc(p.user_id)}" data-estado="suspendido">Pausar profesor</button>`
-    :p.estado==='suspendido'?`<button type="button" class="clase-accion" data-admin-profesor="${esc(p.user_id)}" data-estado="aprobado">Reactivar</button>`:'';
-  return `<section class="admin-profesor">
-    <div class="admin-profesor-top"><div><h3>${esc(p.nombre||'Sin nombre')}</h3><p class="clase-card-meta">${esc(p.correo||'')}</p></div>
-      <span class="clase-estado clase-estado-${esc(p.estado)}">${esc(estados[p.estado]||p.estado)}</span></div>
-    <p class="clase-card-meta">${anuncios.length} ${anuncios.length===1?'anuncio':'anuncios'} · lleva ${pesosClase(gastado)}</p>
-    ${accion}${p.estado==='aprobado'?`<span data-admin-ejemplo="${esc(p.user_id)}"></span>`:''}
-    ${anuncios.length?`<div class="admin-anuncios">${anuncios.map(a=>filaAdminAnuncio(a,ahora)).join('')}</div>`:''}
-  </section>`;
 }
 async function marcarCobroAdmin(args){
   const actual=await supabaseClient.rpc('admin_marcar_cobro_publicacion',args);

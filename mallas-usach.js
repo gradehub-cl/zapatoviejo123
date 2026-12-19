@@ -2,11 +2,12 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad de Santiago de Chile.
 //
-// Trae las 48 carreras cuya malla oficial se pudo leer completa. Sale del PDF
+// Trae las 50 carreras cuya malla oficial se pudo leer completa. Sale del PDF
 // «Descargar Malla» de cada ficha de admisión
-// (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13), que viene sin
-// siglas ni créditos. El resto de la oferta se declara por su nombre y los
-// ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
+// (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13; Terapia
+// Ocupacional, el 2026-12-17; Ingeniería Estadística, el 2026-12-18), que
+// viene sin siglas ni créditos. El resto de la oferta se declara por su
+// nombre y los ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
 //
 // El semestre y el nombre son los del PDF. Solo SUGIEREN los ramos del
 // semestre: el estudiante confirma y edita.
@@ -655,4 +656,35 @@ MALLAS_USACH_EXTRA['USACH-TECNICO-UNIVERSITARIO-EN-ANALISIS-QUIMICO-Y-FISICO']={
   3:['Química Analítica','Laboratorio de Física','Bioquímica','Prevención de Riesgos','Estadística'],
   4:['Análisis Instrumental Electroquímico y Espectroscópico','Control de Calidad I','Microbiología','Análisis Físico','Informática Aplicada'],
   5:['Análisis Instrumental Cromatográfico','Control de Calidad II','Contaminación Ambiental','Habilidades Laborales'],
+};
+
+// Terapia Ocupacional · 16099_TERAPIA OCUPACIONAL_600.pdf (leído el 2026-12-17,
+// mirando las páginas: el PDF no trae texto). Las tres Prácticas Profesionales
+// ocupan los semestres 9 y 10 juntos: quedan en 9, donde empiezan.
+MALLAS_USACH_EXTRA['USACH-TERAPIA-OCUPACIONAL']={
+  1:['Concepto Histórico de las Terapias Ocupacionales','Pensamiento Crítico','Práctica I: Reflexividad y Creatividad','Vida Cotidiana y Subjetivación','Salud Colectiva','Teoría Social y Problemas Contemporáneos'],
+  2:['Reconocimiento y Diferencia','Pensamiento Crítico Sur','Perspectivas y Sistemas Teóricos en Terapia Ocupacional','Biología General','Anatomía General','Inglés I'],
+  3:['Terapias Ocupacionales Desde el Sur','Vida Cotidiana I','Movimiento y Corporalidades Humanas','Fisiología','Práctica II: Perspectivas Críticas en Campos del Hacer en Terapia Ocupacional','Inglés II'],
+  4:['Procesos de Salud Enfermedad en el Campo de la Salud Mental','Vida Cotidiana II','Procesos de Salud Enfermedad en el Campo de la Salud Física','Derechos Humanos y Ética del Buen Vivir','Políticas Públicas','Inglés III'],
+  5:['Fundamentos y Procesos de Investigación','Proceso de Evaluación en Niñeces','Procesos de Evaluación en Juventudes','Gestión Pública y Proyectos Sociales','Práctica III: Estrategias Transversales de Evaluación en Terapia Ocupacional','Inglés IV'],
+  6:['Investigación Participativa','Procesos de Evaluación en el Trabajo','Procesos de Evaluación en Adulteces','Procesos de Evaluación en Personas Mayores','Procesos de Evaluación en Comunidades y Territorios'],
+  7:['Proyecto Seminario de Grado','Práctica IV: Estrategias Transversales de Intervención en Terapia Ocupacional','Terapia Ocupacional en Salud Niñeces','Terapia Ocupacional en Salud Juventudes','Accesibilidad y Asistencias Tecnológicas','Terapia Ocupacional en Comunidades y Territorio','Terapia Ocupacional y Justicia'],
+  8:['Seminario de Grado','Terapia Ocupacional en Salud Adulteces','Terapia Ocupacional en Salud Personas Mayores','Asistencias Tecnológicas y Ortesis','Terapia Ocupacional y Trabajo','Terapia Ocupacional en Educación'],
+  9:['Práctica Profesional Salud','Práctica Profesional Educación/Trabajo','Práctica Profesional Comunidad y Territorio/Justicia'],
+};
+
+// Ingeniería Estadística · 2026-09/16048_INGENIERÍA ESTADISTICA_100.pdf
+// (Plan de estudios Resolución N° 4125 año 2025). Leído mirando la página.
+// Fuera: Electivo I–IV.
+MALLAS_USACH_EXTRA['USACH-INGENIERIA-ESTADISTICA']={
+  1:['Introducción a la Probabilidad y Estadística','Cálculo I','Álgebra I','Taller de Desarrollo de Habilidades'],
+  2:['Cálculo de Probabilidades','Cálculo II','Álgebra II','Computación I','Inglés I','Técnicas de la Expresión Oral y Escrita'],
+  3:['Teoría de Probabilidad','Cálculo III','Introducción a las Ciencias de la Ingeniería','Computación II','Inglés II'],
+  4:['Inferencia Estadística','Estadística Bayesiana','Métodos Numéricos','Computación III','Inglés III'],
+  5:['Muestreo','Modelos Lineales','Estadística No Paramétrica','Simulación Estadística','Inglés IV'],
+  6:['Procesos Estocásticos','Métodos Multivariantes','Ética Estadística','Modelos Lineales Generalizados','Métodos Computacionales Estadísticos'],
+  7:['Series de Tiempo','Psicometría','Aprendizaje Estadístico','Comunicación Integral y Liderazgo'],
+  8:['Taller I','Geoestadística','Inducción Laboral','Evaluación de Proyectos'],
+  9:['Taller II','Seminario de Tesis I'],
+  10:['Seminario de Tesis II'],
 };

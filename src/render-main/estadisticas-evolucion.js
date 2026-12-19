@@ -137,3 +137,23 @@ function cambiarRangoEvolucionStats(rango){
   zona.querySelector(`[data-evolucion-rango="${rango}"]`)?.focus({preventScroll:true});
   if(scroll&&Number.isFinite(posicion))scroll.scrollTop=posicion;
 }
+
+// ─── «Tu promedio en el tiempo» al final de Inicio (Lucas, 2026-12-17) ───
+// Desde que la pestaña Estadísticas pasó a ser «Ramos y profes», esta línea no
+// se veía en ningún lado y la pidieron de vuelta (feedback 29283603). Va al
+// final de Inicio mientras hay notas en el semestre, antes del gráfico por
+// semestre. Es la misma tarjeta de Estadísticas: no cambia el cálculo. Desde
+// el 17-12 Estadísticas vuelve en semestre y la tarjeta queda en las dos (a la
+// persona se le avisó que está en Inicio).
+function evolucionInicioDisponible(estado=S){
+  if(esCuentaProfesor()||(typeof modoCentro==='function'&&modoCentro()))return false;
+  return (estado.ramos||[]).some(r=>(r.categorias||[]).some(c=>(c.notas||[]).some(n=>n&&n.valor!==null&&n.valor!==undefined)));
+}
+function pintarEvolucionInicio(){
+  const caja=document.getElementById('home-evolucion');if(!caja)return;
+  if(!evolucionInicioDisponible()){caja.hidden=true;caja.innerHTML='';return;}
+  const avance=typeof avanceEvaluaciones==='function'?avanceEvaluaciones(S.ramos):null;
+  caja.innerHTML=tarjetaEvolucionStatsHTML(gpa(S.ramos),avance?avance.pct:null);
+  if(typeof enlazarGraficosEvolucion==='function')enlazarGraficosEvolucion(caja);
+  caja.hidden=false;
+}

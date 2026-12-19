@@ -255,6 +255,9 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={},informar=()=>
     return {duplicado:true};
   }
   if(!envio.data?.id)throw Error('No pudimos confirmar el envío. Vuelve a intentarlo.');
+  // Mismo PDF que ya habías mandado sin permiso: el servidor le sumó el permiso
+  // a ese envío y la copia recién subida sobra.
+  if(envio.data.reusado)await almacen.remove([estadoCarga.ruta]).catch(()=>{});
   return envio.data;
 }
 // Los hitos delimitan la animación. Los bytes y el tiempo restante son desconocidos.
@@ -293,7 +296,9 @@ function mostrarRecepcionProgramaPdf(duplicado,conIA=true){
   openModal();
   caja.querySelector('h2').focus({preventScroll:true});
 }
-function abrirProgramaPdf(ramoId){
+// `inicial` ({archivo}): un PDF que ya trajo la app (Docencia Web FEN,
+// fen-docencia.js). Se usa solo si el servidor dice que falta el programa.
+function abrirProgramaPdf(ramoId,inicial=null){
   const r=S.ramos.find(x=>x.id===ramoId);if(!r||!enAppNativa()||esCuentaProfesor())return;
   if(!supabaseClient||!currentUser){showToast('Inicia sesión para subir el programa.',true);return;}
   const usuario=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content');
@@ -430,6 +435,8 @@ function abrirProgramaPdf(ramoId){
       const previo=await consultarProgramaCurso(cliente,datos);
       if(!vigente()||version!==consulta)return;
       mostrarDisponibilidad(previo);
+      const traido=inicial&&inicial.archivo;inicial=null;
+      if(traido&&previo==='disponible'){void prepararArchivo(traido);return;}
       if(previo==='disponible'||previo==='falta_seccion')void buscarProgramaEnCanvas(datos,previo,version);
     }catch(e){
       if(!vigente()||version!==consulta)return;

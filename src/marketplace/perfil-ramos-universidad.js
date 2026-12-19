@@ -31,6 +31,11 @@ function camposRamosUniversidadHTML(p){
   return `<div data-pf-ramos-editor>${buscadorRamosPerfilHTML(p.ramos_siglas||[])}</div><p class="directorio-error" data-error-directorio="ramos" role="alert"></p>`;
 }
 function entradaRamosUniversidadFormulario(form){return form.ramosUniversidad?.entrada()||{};}
+// Aviso al desmarcar una universidad con ramos: singular con uno, plural con varios.
+function textoQuitarUniversidadPerfil(ramos){
+  if(ramos.length===1)return {mensaje:`Se quitará su ramo ${ramos[0]}. Cancela para conservarlo.`,boton:'Quitar universidad y ramo'};
+  return {mensaje:`Se quitarán sus ${ramos.length} ramos: ${ramos.join(', ')}. Cancela para conservarlos.`,boton:'Quitar universidad y ramos'};
+}
 function enlazarRamosUniversidadPerfil(form,p){
   if(!Object.prototype.hasOwnProperty.call(p,'ramos_por_universidad'))return activarBuscadorRamosPerfil(form);
   const caja=form.querySelector('[data-pf-ramos-editor]'),casillas=[...form.querySelectorAll('[name="pf-uni"]')];
@@ -83,7 +88,7 @@ function enlazarRamosUniversidadPerfil(form,p){
       unis=casillas.filter(n=>n.checked).map(n=>n.value);editado=true;pintar();actualizar();
     };
     if(quitar&&ramos.length){
-      c.checked=true;showConfirm('¿Quitar esta universidad?',`Se quitarán sus ${ramos.length} ramos: ${ramos.join(', ')}. Cancela para conservarlos.`,aplicar,{label:'Quitar universidad y ramos',focusCancel:true});
+      c.checked=true;const t=textoQuitarUniversidadPerfil(ramos);showConfirm('¿Quitar esta universidad?',t.mensaje,aplicar,{label:t.boton,focusCancel:true});
     }else aplicar();
   }));
   pintar();return ()=>Object.assign({},...lectores.map(f=>f()));
