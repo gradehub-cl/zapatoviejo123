@@ -804,5 +804,22 @@ if('IntersectionObserver' in window){
   }
 }else{lp.querySelectorAll('.lp-sube').forEach(s=>s.classList.add('lp-vis'));lp.querySelectorAll('.lp-scel,.lp-libro,.lp-barras,.lp-semana').forEach(p=>p.classList.add('lp-ve'));}
 try{if(typeof track==='function')track('landing_vista');else window.addEventListener('load',()=>{if(typeof track==='function')track('landing_vista');});}catch(e){}
+/* Prueba A/B «landing-titulo» (Lucas, 19-12-2026). Solo corre si el script de
+   <head> la encendió (pruebaTitulo) y puso html.lp-decidiendo: el título queda
+   oculto hasta que llega su variante, a lo más 1,2 s desde que se abrió la
+   página. Si no alcanza, queda el de siempre y esa visita no cuenta. */
+if(raiz.classList.contains('lp-decidiendo')){
+  const titulo=document.getElementById('lp-titulo');
+  const mostrar=()=>raiz.classList.remove('lp-decidiendo');
+  const decidir=()=>{
+    const queda=1150-((window.performance&&performance.now())||0);
+    if(queda<=0||typeof esperarVarianteExperimento!=='function'){mostrar();return;}
+    esperarVarianteExperimento('landing-titulo',queda).then(v=>{
+      if(v==='decima'&&titulo&&titulo.dataset.lpB&&raiz.classList.contains('lp-decidiendo'))titulo.textContent=titulo.dataset.lpB;
+      mostrar();
+    });
+  };
+  if(typeof esperarVarianteExperimento==='function')decidir();else window.addEventListener('DOMContentLoaded',decidir,{once:true});
+}
 }
 })();

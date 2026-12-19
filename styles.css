@@ -575,6 +575,8 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .ob-note{font-size:0.8125rem;color:var(--fg3);text-align:center;margin-top:12px;letter-spacing:-.005em;}
 /* ONBOARDING POR PASOS */
 .ob-wrap-steps{justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top,0px));}
+/* Prueba A/B del orden del onboarding: a lo más 1,2 s sin mostrar el paso, para no cambiarlo ante los ojos. */
+#screen-onboard.ob-decidiendo .ob-wrap{visibility:hidden;}
 .ob-wrap-steps>.ob-icon{width:48px;height:48px;flex-shrink:0;margin-bottom:0;}
 .ob-progress{flex-shrink:0;width:100%;max-width:640px;height:3px;background:var(--muted);border-radius:3px;overflow:hidden;margin:16px 0 26px;}
 /* Ancho completo y se encoge con scaleX: animar `width` recalcula el layout en
@@ -8231,6 +8233,12 @@ button.amigos-cifra:active{opacity:.55;}
 .inv-app-vista .amigo-avatar{width:44px;height:44px;font-size:1rem;}
 .inv-app-vista .historia-nombre{font-weight:600;color:var(--fg);}
 .inv-app-vista small{font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+/* Variante «avisos» de la prueba A/B: un aviso de muestra en vez de los amigos. */
+.inv-app-noti{display:flex;align-items:center;gap:12px;margin:0 12px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border);text-align:left;}
+.inv-app-noti-ic{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--primary);color:var(--primary-fg);}
+.inv-app-noti-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.inv-app-noti strong{display:block;font-size:.875rem;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums;}
+.inv-app-vista .inv-app-noti small{display:block;margin-top:1px;font-size:.8125rem;}
 .inv-app-k{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);}
 .inv-app h2{margin:6px 0 8px;font-size:1.625rem;line-height:1.15;font-weight:750;letter-spacing:-.02em;color:var(--fg);}
 .inv-app-texto{margin:0 0 18px;max-width:34ch;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
@@ -8340,6 +8348,8 @@ html.landing,html.landing body{overflow:hidden}
 #landing :focus-visible{outline:3px solid var(--lp-violet);outline-offset:3px}
 #landing .lp-hero{display:grid;gap:28px;padding:40px 0 16px;align-items:center}
 @media (min-width:900px){#landing .lp-hero{grid-template-columns:1fr 1.05fr;padding-top:64px}}
+/* Prueba A/B del título: oculto mientras llega su variante (a lo más 1,2 s; ver index.html y landing.js). */
+html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 #landing h1{font-size:clamp(38px,6.4vw,64px);line-height:1.02;letter-spacing:-.035em;margin:0 0 16px;text-wrap:balance;font-weight:850}
 #landing h2{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px;text-wrap:balance;font-weight:800}
 #landing h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em;line-height:1.25}
