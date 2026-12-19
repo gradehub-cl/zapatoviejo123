@@ -7591,6 +7591,14 @@ html.app-nativa .reglas-ramo footer{font-size:.8125rem;color:var(--fg2);line-hei
 .amigo-lista{list-style:none;margin:0 0 20px;padding:0;}
 .amigo-lista li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 0;font-size:.9375rem;}
 .amigo-lista li+li{border-top:1px solid var(--border);}
+/* Esqueleto de «Bloqueados» (solo app): dos filas con la forma de `.amigo-lista li`,
+   la barra del @usuario a la izquierda y la del botón «Desbloquear» (125×44) a la
+   derecha, para que la hoja no salte al llegar la lista. Base: `.esq` (más abajo). */
+.bloqueados-esqueleto{margin:0 0 20px;}
+.bloqueados-esqueleto .esq-fila{justify-content:space-between;gap:12px;min-height:44px;padding:6px 0;}
+.bloqueados-esqueleto .esq-fila+.esq-fila{border-top:1px solid var(--border);}
+.bloqueados-esqueleto .esq-barra{width:7em;font-size:.9375rem;}
+.bloqueados-esqueleto .esq-boton{flex-shrink:0;width:125px;height:44px;}
 .amigo-chip{flex-shrink:0;padding:2px 8px;border-radius:999px;background:var(--muted);font-size:.75rem;color:var(--fg2);}
 .amigo-horas{color:var(--fg2);font-variant-numeric:tabular-nums;text-align:right;}
 .amigo-peligro{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 4px;padding-top:12px;border-top:1px solid var(--border);}
@@ -7907,6 +7915,13 @@ html.app-nativa .grupo-ajustes:active{background:var(--primary-light);}
 html.app-nativa .grupo-ajustes:disabled{opacity:.5;cursor:default;}
 html.app-nativa .grupo-ajustes .amigo-avatar{width:34px;height:34px;font-size:.8125rem;}
 html.app-nativa .grupo-ajustes-rotulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+/* Esqueleto del grupo mientras llega su detalle: la tarjeta de ahora o del cierre
+   (126px con 3 integrantes), el destacado (168px, tras el hueco de «Lo próximo»)
+   y tres filas de actividad. Base: `.esq` y `.esq-fila` (más abajo). */
+html.app-nativa .grupo-esqueleto{margin:1rem 1rem 0;}
+html.app-nativa .grupo-esq-ahora{min-height:7.875rem;border-radius:18px;}
+html.app-nativa .grupo-esq-destacado{min-height:10.5rem;margin:3rem 0 1rem;border-radius:16px;}
+html.app-nativa .grupo-esqueleto .esq-barra{flex:1;}
 
 /* Ficha de una persona: el nombre arriba y, primero, si pueden hacer turno. */
 html.app-nativa .amigos-ficha-nombre{margin:0 0 12px;text-align:left;font-size:1.5rem;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;}
