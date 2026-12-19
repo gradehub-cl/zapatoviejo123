@@ -862,7 +862,14 @@ function proximoPlanNuevo(){
 // solo no puede guardar otro hasta borrar.
 const PROXIMO_MAX_GUARDADOS=4;
 const PROXIMO_LETRAS_PLAN=['A','B','C','D'];
-function proximoGuardados(){return Array.isArray(S.horariosGuardados)?S.horariosGuardados:[];}
+function proximoGuardados(){
+  if(!Array.isArray(S.horariosGuardados))return [];
+  // Planes a mano armados con otra tabla de bloques: al día con la de ahora
+  // (armadorManualPlanAlDia). Se guarda con el próximo save().
+  if(typeof armadorManualPlanAlDia==='function'&&S.horariosGuardados.some(g=>armadorManualPlanAlDia(g)!==g))
+    S.horariosGuardados=S.horariosGuardados.map(g=>armadorManualPlanAlDia(g));
+  return S.horariosGuardados;
+}
 function proximoFirma(c){return (c.ramos||[]).map(r=>r.sigla+':'+(r.secciones?.[0]?.nrc??r.nrc)).sort().join('|');}
 function proximoGuardadoDe(c,periodo){
   if(!c)return null;

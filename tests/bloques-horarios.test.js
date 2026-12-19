@@ -107,6 +107,28 @@ chk('el selector marca el módulo que calza con la hora guardada',()=>{
   const otra=run('selectBloquesEditor(opcionesBloquesEditor("udd"),{inicio:"09:00",fin:"10:00"},0)');
   assert.match(otra,/<option value="" selected>Otra hora<\/option>/);
 });
+console.log('\n=== Planes guardados con otra tabla ===');
+chk('un plan USACH armado con horas sigue a la misma hora con la tabla nueva',()=>{
+  const g=run(`armadorManualPlanAlDia({id:'p1',manual:true,tabla:'horas',ramos:[{sigla:'Cálculo I'}],
+    bloques:[{sigla:'Cálculo I',dia:'L',modulo:1,fijo:true},{sigla:'Cálculo I',dia:'L',modulo:2,fijo:true},{sigla:'Cálculo I',dia:'W',modulo:6,fijo:false}]},
+    {tenant:'usach',carrera:'Ingeniería Civil Informática'})`);
+  assert.equal(g.tabla,'usach');
+  // 08–09 y 09–10 caen en el 1 (08:15–09:35): queda uno solo. 13–14 cae en el 4 (13:45).
+  assert.deepEqual(g.bloques.map(b=>[b.dia,b.modulo,b.fijo]),[['L',1,true],['W',4,false]]);
+});
+chk('un plan sin tabla de estas U se lee como de horas; el de la UDD no se toca',()=>{
+  assert.equal(run(`armadorManualPlanAlDia({manual:true,bloques:[{sigla:'X',dia:'M',modulo:3}]},{tenant:'udp'})`).bloques[0].modulo,2,'10–11 cae en el 2 de la UDP (10:00–11:20)');
+  assert.equal(run(`(()=>{const g={manual:true,bloques:[{sigla:'X',dia:'M',modulo:3}]};return armadorManualPlanAlDia(g,{tenant:'udd'})===g;})()`),true);
+  assert.equal(run(`(()=>{const g={manual:true,tabla:'usm',bloques:[{sigla:'X',dia:'M',modulo:3}]};return armadorManualPlanAlDia(g,{tenant:'usm'})===g;})()`),true);
+  assert.equal(run(`(()=>{const g={manual:false,tabla:'horas',bloques:[{sigla:'X',dia:'M',modulo:3}]};return armadorManualPlanAlDia(g,{tenant:'usm'})===g;})()`),true,'los planes UC no se tocan');
+});
+chk('proximoGuardados deja los planes al día',()=>{
+  run(`S.tenant='usm';S.carrera='';S.horariosGuardados=[{id:'a',manual:true,tabla:'horas',ramos:[],bloques:[{sigla:'X',dia:'J',modulo:7}]}];1`);
+  const l=run('proximoGuardados()');
+  assert.equal(l[0].tabla,'usm');assert.equal(l[0].bloques[0].modulo,5,'14–15 cae en el 9-10 (14:40)');
+  run(`S.horariosGuardados=undefined;S.tenant='uc';1`);
+});
+
 console.log('\n=== Armador ===');
 chk('lee la misma tabla: en la UC, idéntico a los módulos de siempre y almuerzo antes del 5',()=>{
   assert.deepEqual(run('armadorModulosValidos("uc")'),run('MODULOS_HORARIO_POR_TENANT.uc'));

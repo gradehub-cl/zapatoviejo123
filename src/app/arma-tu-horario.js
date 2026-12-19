@@ -19,7 +19,7 @@ function armaHorarioActivo(estado=S){
 }
 // El plan que se muestra: el elegido, o el último guardado.
 function armaHorarioPlan(estado=S){
-  const lista=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
+  const lista=estado===S&&typeof proximoGuardados==='function'?proximoGuardados():Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
   return lista.find(g=>g.id===armaHorarioSel)||lista[lista.length-1]||null;
 }
 function ajustarPestanaArmaHorario(activo=armaHorarioActivo()){
