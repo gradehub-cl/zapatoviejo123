@@ -5728,6 +5728,29 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .rc-escala{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}
 .rc-asistencia{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));}
 .rc-ayuda{margin:-12px 0 20px;color:var(--fg2);font-size:.8125rem;line-height:1.5;}
+/* Carga de «Calificar ramo» en la app: la forma del formulario de hoy con las
+   piezas `.esq`. Las grillas son las del formulario (.rc-escala y compañía);
+   acá van solo los altos. Cada barra ocupa su línea de texto (1em + .25em por
+   lado = interlineado 1.5), cada opción los 44px del control real y los chips
+   miden parecido a las etiquetas de la lista, para que den las mismas filas. */
+.rc-esqueleto .rc-ayuda,.rc-esqueleto .rc-esq-leyenda{display:grid;}
+.rc-esqueleto .esq-barra{margin:.25em 0;}
+.rc-esqueleto .rc-ayuda .esq-barra:last-child{width:60%;}
+.rc-esqueleto .rc-esq-grupo{margin:0 0 24px;}
+.rc-esqueleto .rc-esq-leyenda{margin:0 0 12px;font-size:.9375rem;}
+.rc-esqueleto .rc-esq-leyenda .esq-barra{width:70%;}
+.rc-esqueleto .rc-esq-leyenda .rc-esq-nota{width:7rem;font-size:.75rem;}
+.rc-esqueleto .rc-extremos .esq-barra{width:4.5rem;margin:.125em 0;}
+.rc-esqueleto .rc-esq-opcion{height:44px;}
+.rc-esqueleto .rc-esq-chip{width:7rem;max-width:100%;border-radius:22px;}
+.rc-esqueleto .rc-esq-chip:is(:nth-child(2),:nth-child(6)){width:9.5rem;}
+.rc-esqueleto .rc-esq-chip:nth-child(3){width:8rem;}
+.rc-esqueleto .rc-esq-chip:nth-child(7){width:12rem;}
+.rc-esqueleto .rc-esq-chip:nth-child(8){width:9.8rem;}
+.rc-esqueleto .rc-esq-chip:nth-child(9){width:3.3rem;}
+/* En iPad la ayuda cabe en una línea. */
+@media(min-width:768px){.rc-esqueleto .rc-ayuda .esq-barra:last-child{display:none;}}
+.rc-aviso-carga{margin:0 0 16px;line-height:1.5;}
 .rc-opcion,.rc-etiqueta{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;cursor:pointer;}
 .rc-opcion input,.rc-etiqueta input{position:absolute;width:1px;height:1px;opacity:0;}
 .rc-opcion span,.rc-etiqueta span{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px 8px;border:1px solid var(--border2);border-radius:8px;color:var(--fg2);font-size:.875rem;line-height:1.4;text-align:center;font-variant-numeric:tabular-nums;}
