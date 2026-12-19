@@ -126,12 +126,17 @@ async function traerTodoDePortalUC(){
     modal.innerHTML=htmlTraerTodoMiUC('No trajimos nada. Puedes volver a intentarlo.',true);
     return;
   }
-  const lectura=(r.ficha&&leerFichaPegada(r.ficha))||(r.seguimiento&&leerAvanceCurricular(r.seguimiento))||(r.ficha&&leerAvanceCurricular(r.ficha))||{filas:[],omitidos:0};
+  // La primera lectura que traiga ramos: una ficha reconocida pero sin filas
+  // no tapa a las otras (build 27: «ficha:si > seguimiento:si» y cero ramos).
+  const lecturas=[r.ficha&&leerFichaPegada(r.ficha),r.seguimiento&&leerAvanceCurricular(r.seguimiento),r.ficha&&leerAvanceCurricular(r.ficha)].filter(Boolean);
+  const lectura=lecturas.find(l=>l.filas&&l.filas.length)||lecturas[0]||{filas:[],omitidos:0};
   const filas=lectura.filas||[],omitidos=lectura.omitidos||0;
   const actuales=r.carga?new Set(extraerCodigosHorarioBuscacursos(r.carga.replace(/\//g,'-')).filter(c=>c.seccion!=null).map(c=>c.sigla)).size:0;
   const semestres=new Set(filas.map(f=>f.periodo)).size;
   // `pasos` no trae datos de la persona: solo por qué estados pasó la app.
-  const pasos=typeof r.pasos==='string'?r.pasos.slice(0,600):'';
+  // Y la forma del texto (cuántas siglas y columnas), nunca su contenido.
+  const forma=t=>t?`${(t.match(/^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}\b/gm)||[]).length}s/${(t.match(/\t/g)||[]).length}t/${t.length}c`:'-';
+  const pasos=((typeof r.pasos==='string'?r.pasos.slice(0,600):'')+((r.ficha||r.seguimiento)&&!filas.length?` | ficha ${forma(r.ficha)} seg ${forma(r.seguimiento)}`:'')).trim();
   track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,pasos});
   const porque=filas.length?'':(r.ficha||r.seguimiento)?'La UC mostró tu ficha, pero no pudimos leer ramos con nota en ella.'
     :/sin-programas/.test(pasos)?'La página de Avance Curricular de la UC respondió con un error y no cargó tus programas.'

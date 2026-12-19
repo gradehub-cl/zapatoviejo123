@@ -47,11 +47,14 @@ const FILA_FICHA_RE=/^([A-Z]{2,5}\d{2,4}[A-Z]{0,2})\t(?:(\d{0,3})\t)?(\d{1,3})\t
 const TABLA_FICHA_RE=/\bsigla\s+secci[oó]n\s+cr\.\s+nombre\s+curso\s+calif(?:\(\*\))?\s+sem\.\s+año\b/i;
 const INICIO_FILA_FICHA_RE=/(?=^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}(?=[\t\n]|$))/m;
 function leerFichaAcademica(lineas){
-  const filas=[],vistos=new Set();
+  const filas=[],vistos=new Set(),lineasVistas=new Set();
   let omitidos=0;
   for(const linea of lineas||[]){
     const m=FILA_FICHA_RE.exec(String(linea||'').trim());
     if(!m)continue;
+    // La misma fila puede venir dos veces (tabla y texto de la página).
+    if(lineasVistas.has(m[0]))continue;
+    lineasVistas.add(m[0]);
     const [,sigla,,creditosTxt,nombre,notaTxt,semTxt,anio,convalidacion]=m;
     // Sin nota: el ramo se está cursando. No es historial.
     if(!notaTxt)continue;
