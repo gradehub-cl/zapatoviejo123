@@ -147,7 +147,10 @@ function proximoSemestreObjetivo(estado){
   const e=estado||S,sem=Number(e.careerSemestre);
   if(!sem)return null;
   const ultimo=(e.historial||[])[0];
-  return !(e.ramos||[]).length&&ultimo&&Number(ultimo.careerSemestre)===sem-1?sem:sem+1;
+  // Sin ramos, el semestre guardado ya es el que viene si recién archivó el
+  // anterior, o si es novato: 1.° sin historial no tiene un semestre cursado
+  // del cual avanzar (antes al novato se le armaba 2.°).
+  return !(e.ramos||[]).length&&(ultimo?Number(ultimo.careerSemestre)===sem-1:sem===1)?sem:sem+1;
 }
 function proximoSugeridos(estado,elegidas=[]){
   const e=estado||S;

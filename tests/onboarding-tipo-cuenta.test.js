@@ -85,7 +85,11 @@ const PRESENTACION = 'Hago clases de Cálculo I y II hace tres años.';
   el('ob-name').value='Ana';run('checkOb();obNext()');
   chk('sin elegir año no avanza aunque tenga nombre y semestre técnico',run('obGeneracion')===null&&run('obStep')===1&&el('ob-next').disabled===true);
   chk('el semestre espera la elección del año',/Elige tu año de ingreso/.test(el('ob-sem-calculado').textContent));
-  chk('un año futuro o ausente no responde el paso',run(`obStepValid(1,{tipo:'estudiante',nombre:'Ana',semestre:2,generacion:new Date().getFullYear()+1})`)===false);
+  chk('un año futuro o ausente no responde el paso',run(`obStepValid(1,{tipo:'estudiante',nombre:'Ana',semestre:2,generacion:anioIngresoMaximo()+1})`)===false);
+  // Desde noviembre el novato del año siguiente ya puede declararse (admisión
+  // especial, PAES y matrícula); antes en diciembre quedaba en 2.° semestre.
+  chk('desde noviembre se ofrece el año siguiente',run('anioIngresoMaximo(new Date(2026,11,19))')===2027&&run('anioIngresoMaximo(new Date(2026,9,31))')===2026&&run('anioIngresoMaximo(new Date(2027,0,20))')===2027);
+  chk('el novato del año siguiente empieza en 1.°',run('semestreSegunGeneracion(2027,new Date(2026,11,19))')===1);
   el('ob-name').value = 'Ana'; run('obGeneracion=2025;actualizarSemestreCalculado();obNext()');
   chk('del 1 a la universidad, como siempre', run('obStep') === 2);
   chk('desde ahí vuelve a decir Atrás', el('ob-back').textContent === 'Atrás');

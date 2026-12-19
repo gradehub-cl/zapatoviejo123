@@ -107,7 +107,7 @@ async function registrarDeclaracionEdad({generacion=null}={}){
   // se pregunta ni se sube (2026-11-03); la que guardaron cuentas anteriores
   // queda como está y se borra con la cuenta.
   try{
-    if(Number.isInteger(generacion)&&generacion>=2000&&generacion<=new Date().getFullYear())
+    if(Number.isInteger(generacion)&&generacion>=2000&&generacion<=new Date().getFullYear()+1)
       await supabaseClient.from('profiles').upsert({id:currentUser.id,generacion});
   }catch(e){}
 }

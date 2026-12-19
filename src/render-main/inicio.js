@@ -387,7 +387,9 @@ function textoSemestreNuevo(estado=S,fecha=new Date()){
 }
 function renderSemestreNuevoInicio(){
   const caja=document.getElementById('home-semestre-nuevo');if(!caja)return;
-  const texto=enAppNativa()&&!esCuentaProfesor()&&!semestreNuevoDescartado()?textoSemestreNuevo():null;
+  // En la web también (2026-12-19): ahí quedaban ramos de 2026-2 mezclados con
+  // los de 2027-1 y el promedio del semestre nuevo partía con notas viejas.
+  const texto=!esCuentaProfesor()&&!semestreNuevoDescartado()?textoSemestreNuevo():null;
   if(!texto){caja.hidden=true;caja.innerHTML='';return;}
   caja.hidden=false;
   caja.innerHTML=`<h2 id="semestre-nuevo-titulo">${esc(texto.titulo)}</h2><p>${esc(texto.detalle)}</p>
