@@ -181,12 +181,16 @@ const datos = respuesta => JSON.parse(respuesta.result.content[0].text);
   });
   chk('GET normal sigue sirviendo para diagnóstico', diag.status === 200);
 
-  console.log('\n=== Sin token no se admite ni que el servicio exista ===');
+  // Desde OAuth (tests/oauth-agentes.test.js), /mcp sin llave contesta 401 con
+  // WWW-Authenticate en vez de 404: es como el agente sabe dónde pedir
+  // «Permitir». Lo que no cambia es que sin llave no pasa nada.
+  console.log('\n=== Sin token no pasa: 401 que apunta a OAuth ===');
   const sinToken = await mcp.onRequestPost({
     params: { ruta: [] },
     request: { json: async () => ({ jsonrpc: '2.0', method: 'notifications/initialized' }) },
   });
-  chk('una notificación sin token tampoco pasa', sinToken.status === 404);
+  chk('una notificación sin token tampoco pasa', sinToken.status === 401
+    && /resource_metadata=/.test(sinToken.headers.get('www-authenticate') || ''));
 
 
   console.log('\nPASS: ' + ok + '   FAIL: ' + fail);

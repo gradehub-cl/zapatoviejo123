@@ -1,0 +1,15 @@
+{
+  "issuer": "https://gradehub.cl",
+  "authorization_endpoint": "https://gradehub.cl/oauth/autorizar",
+  "token_endpoint": "https://gradehub.cl/oauth/token",
+  "registration_endpoint": "https://gradehub.cl/oauth/registro",
+  "response_types_supported": ["code"],
+  "grant_types_supported": ["authorization_code", "refresh_token"],
+  "code_challenge_methods_supported": ["S256"],
+  "token_endpoint_auth_methods_supported": ["none"],
+  "scopes_supported": ["gradehub"],
+  "authorization_response_iss_parameter_supported": true,
+  "service_documentation": "https://gradehub.cl/preguntas.html",
+  "op_policy_uri": "https://gradehub.cl/privacidad.html",
+  "op_tos_uri": "https://gradehub.cl/terminos.html"
+}

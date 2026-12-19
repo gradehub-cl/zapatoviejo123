@@ -92,6 +92,19 @@
 /.well-known/apple-app-site-association
   Content-Type: application/json
 
+# Descubrimiento OAuth del conector MCP (functions/oauth/[[ruta]].js). Gemini,
+# Claude y ChatGPT los leen desde sus servidores o desde un navegador: JSON,
+# 200, sin redirección y legibles desde cualquier origen (no llevan secretos).
+/.well-known/oauth-authorization-server
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/.well-known/oauth-protected-resource
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
 # CAPTCHA (Cloudflare Turnstile, src/app-session/captcha.js). Esta página SÍ se
 # deja contener, pero solo por gradehub.cl y por la app iOS
 # (capacitor://localhost), y carga el script de Turnstile. Se quita la CSP

@@ -70,6 +70,27 @@ const json = (obj, status = 200) =>
 const respuesta = (id, result) => json({ jsonrpc: '2.0', id, result });
 const error = (id, code, message, status = 200) => json({ jsonrpc: '2.0', id, error: { code, message } }, status);
 
+// Dos formas de llegar con la llave: dentro de la URL (/mcp/<token>, la que
+// se pega a mano) o como Bearer en /mcp, la que entrega OAuth
+// (functions/oauth/[[ruta]].js). Sin ninguna, /mcp contesta 401 con la
+// dirección del descubrimiento: así Gemini, Claude y ChatGPT saben que tienen
+// que pedir «Permitir» en gradehub.cl.
+const METADATOS_RECURSO = 'https://gradehub.cl/.well-known/oauth-protected-resource';
+function llaveDelPedido(request, params) {
+  const enRuta = String((params && params.ruta && params.ruta[0]) || '');
+  if (enRuta) return { token: enRuta, bearer: false };
+  const auth = String((request && request.headers && request.headers.get('authorization')) || '');
+  const m = /^Bearer\s+(\S+)$/i.exec(auth.trim());
+  return { token: m ? m[1] : '', bearer: true };
+}
+function sinAutorizacion(motivo) {
+  const desafio = `Bearer resource_metadata="${METADATOS_RECURSO}"` + (motivo ? `, error="invalid_token", error_description="${motivo}"` : '');
+  return new Response(JSON.stringify({ error: motivo ? 'invalid_token' : 'unauthorized' }), {
+    status: 401,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'WWW-Authenticate': desafio },
+  });
+}
+
 function origenMcpPermitido(request) {
   const origen = request?.headers?.get('Origin');
   return origen == null || origen === new URL(request.url).origin;
@@ -1750,7 +1771,9 @@ function despachar(nombre, estado, args) {
 
 export async function onRequestPost({ request, params, env = {} }) {
   if (!origenMcpPermitido(request)) return error(null, -32600, 'Origen no permitido.', 403);
-  const token = String((params.ruta && params.ruta[0]) || '');
+  const { token, bearer } = llaveDelPedido(request, params);
+  if (bearer && !token) return sinAutorizacion();
+  if (bearer && !tokenValido(token)) return sinAutorizacion('Llave inválida');
   if (!tokenValido(token)) return json({ error: 'Not found' }, 404);
 
   const signal = AbortSignal.timeout(PLAZO_PEDIDO_MCP);
@@ -1833,6 +1856,8 @@ export async function onRequestPost({ request, params, env = {} }) {
       return error(id, -32000, 'GradeHub no está disponible');
     }
     // Token vencido o revocado: la RPC devuelve null y acá se corta.
+    // Con OAuth se dice en HTTP: el agente refresca o vuelve a pedir «Permitir».
+    if (!estado && bearer) return sinAutorizacion('Conexion vencida o desconectada');
     if (!estado) return error(id, -32001, 'Esta conexión ya no es válida. Vuelve a vincular desde Ajustes.');
 
     if (nombre === 'listar_propuestas' || nombre === 'retirar_propuesta') {
@@ -1923,7 +1948,8 @@ export async function onRequestPost({ request, params, env = {} }) {
 // Un GET sirve para comprobar que la vinculación quedó viva sin ejecutar nada.
 export async function onRequestGet({ params, request }) {
   if (!origenMcpPermitido(request)) return error(null, -32600, 'Origen no permitido.', 403);
-  const token = String((params.ruta && params.ruta[0]) || '');
+  const { token, bearer } = llaveDelPedido(request, params);
+  if (bearer && !tokenValido(token)) return sinAutorizacion(token ? 'Llave inválida' : '');
   if (!tokenValido(token)) return json({ error: 'Not found' }, 404);
   // Un cliente que abre el canal de eventos pide text/event-stream. No lo
   // servimos —acá todo va en la respuesta del POST— y decirlo con un 405 es
