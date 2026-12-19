@@ -45,7 +45,8 @@ chk('rango dentro del mes',run(`rangoCalAcademico({desde:'2027-05-17',hasta:'202
 run(`S.tenant='udd'`);
 chk('UDD dice la sede',/Calendario UDD Santiago 2027/.test(run(`calendarioAcademicoHTML(${fecha('2027-02-20T10:00:00-03:00')})`)),true);
 run(`enAppNativa=()=>false`);
-chk('en la web no sale',run(`calendarioAcademicoHTML(${fecha('2027-03-02T10:00:00-03:00')})`),'');
+// Regla cambiada el 2026-12-19: por defecto todo va también a la web (Lucas, 16-12).
+chk('en la web también sale',/Calendario UDD Santiago 2027/.test(run(`calendarioAcademicoHTML(${fecha('2027-02-20T10:00:00-03:00')})`)),true);
 run(`enAppNativa=()=>true;esCuentaProfesor=()=>true`);
 chk('una cuenta de profe no lo ve',run(`calendarioAcademicoHTML(${fecha('2027-03-02T10:00:00-03:00')})`),'');
 console.log(`\n${ok} OK`);
