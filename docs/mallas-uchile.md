@@ -32,9 +32,10 @@ docentes ni de alumnos.
 ## Pendiente, en orden
 
 1. **Reglas propias de la FEN por facultad.** `GH_REGLAS_NOTA_POR_TENANT.fen` (descarte manual) hoy aplica a toda la Chile.
-2. ~~Mallas de las otras facultades~~ (59, 2026-12-08; Ingeniería en Sonido, 2026-12-11). Falta Interpretación Musical.
+2. ~~Mallas de las otras facultades~~ (59, 2026-12-08; Ingeniería en Sonido, 2026-12-11; Interpretación Musical, 2026-12-19).
 3. **Siglas de las demás facultades.** Revisar si cada facultad publica un catálogo abierto con códigos.
-4. Al final: Medicina Veterinaria (currículo por unidades) y Bachillerato (casi todo electivo).
+4. ~~Medicina Veterinaria y Bachillerato~~ (2026-12-19).
+5. **Contador Auditor, ingresos hasta 2019:** la FEN lista un plan anterior («ND 2013»). Hoy esas cohortes reciben la malla 2020; confirmar si vale la pena cargar la de 2013.
 
 ## Mallas incorporadas en diciembre de 2026
 
@@ -146,3 +147,17 @@ no aparece como carrera en admisión y se suma aparte.
 | Medicina | Terapia Ocupacional | `terapia-ocupacional` | `medicina/terapia_ocupacional_uchile.pdf` |
 | Odontología | Odontología | `odontologia` | `odontologia/odontologia_uchile.pdf` |
 | Programa Académico de Bachillerato | Programa Académico de Bachillerato | `bachillerato` | `programa_academico_de_bachillerato/bachillerato_uchile.pdf` |
+
+## Las cinco que faltaban (2026-12-19)
+
+Leídas desde el Mac con PDFKit (posición de cada palabra), sin abrir Ucampus ni U-Cursos. Las cinco opciones conservan su nombre para que quien ya las declaró las siga encontrando; ahora traen malla.
+
+| Opción | Fuente | Notas |
+|---|---|---|
+| Medicina Veterinaria | `ciencias_veterinarias/veterinaria_uchile.pdf` (admisión, `MV202512`; SHA-256 del texto 02f74298…) | Plan por unidades (U1-U43): se guarda el nombre sin el número. Las anuales (U4, U5, U18-19, U38) van en su primer semestre. Fuera electivos y la práctica profesional sin nombre; quedan prácticas básicas, pre-profesional e internados. Se omitió una casilla ilegible de 2° («Seminario espacio A…»). |
+| Programa Académico de Bachillerato | `programa_academico_de_bachillerato/bachillerato_uchile.pdf` (b9939d1f…) | El ingreso es común y el PDF dice que las menciones son ilustrativas. La opción general trae lo que comparten (1° y Economía/Filosofía de 2°); «· Ciencias Naturales y Exactas» y «· Humanidades y Ciencias Sociales» traen su plan. Electivos fuera. |
+| Interpretación Musical | `artes/interpretacion_musical_uchile.pdf` (8 páginas, dd1c4423…) | Etapa básica de dos años con cursos anuales (semestres 1 y 3) y etapa superior I-X (semestres 5-14); `semestres:14`. La general trae lo común; una opción por especialidad (Guitarra, Piano, Canto, Vientos, Cuerdas Frotadas, Arpa, Percusión, Órgano). Fuera CFBT, CFG, taller transversal, electivos, práctica profesional y las rutas a títulos especializados (Piano, Dirección de coro). Los anuales de la etapa superior van en su primer semestre. |
+| Contador Auditor (ingresos hasta 2025) | [malla_ca2020.pdf](https://pregrado.fen.uchile.cl/wp-content/uploads/2020/09/malla_ca2020.pdf) (a88126d9…) | Plan «ND MOD 1B 2020» según Secretaría de Estudios FEN. Sin créditos. Fuera Libre I-III y Electivos I-III. Las cohortes 2019 y anteriores tenían el plan 2013 y hoy reciben esta misma malla como sugerencia. |
+| Derecho (ingresos hasta 2021) | [D.U. 2093 de 2002, v. 21-11-2018](https://derecho.uchile.cl/pregrado/normativa-universitaria.html) (80dcc69b…) | El art. 72 del D.U. 35735 lo deja vigente para cohortes hasta 2021. El decreto da el semestre **desde el cual** se puede cursar cada asignatura: cada obligatoria va en ese primer semestre posible. Las 38 obligatorias suman los 220 créditos del art. 56; se suman Clínicas Jurídicas I y el seminario de memoria. Créditos del decreto no son SCT: quedan `null`. Fuera optativas, electivas, cursos libres y la segunda clínica. |
+
+Los PDF se movieron a la Papelera del Mac.

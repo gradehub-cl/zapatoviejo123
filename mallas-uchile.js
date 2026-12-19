@@ -1,6 +1,8 @@
 // U. de Chile, cursos por semestre. FCFM: plan de formación implementado en 2019.
 // https://ingenieria.uchile.cl/carreras/que-se-estudia-en-la-fcfm
-// Derecho: plan del D.U. 0035735 publicado por la Facultad.
+// Derecho: plan del D.U. 0035735 publicado por la Facultad; cohortes hasta 2021,
+// D.U. 2093 de 2002 (derecho.uchile.cl, normativa universitaria).
+// Contador Auditor hasta 2025: malla_ca2020.pdf de pregrado.fen.uchile.cl.
 // https://derecho.uchile.cl/pregrado/derecho
 // Resto de las facultades: PDF de malla de admisión 2026, sin siglas.
 // Cada fila contiene nombre, código oficial si está publicado y SCT.
@@ -1514,6 +1516,173 @@ const CURSOS_MALLA_UCHILE={
     9:[["Clínica odontológica del niño y adolescente IV",null,null],["Clínica odontológica del adulto IV",null,null],["Clínica odontológica del adulto mayor IV",null,null],["Proyecto de investigación III",null,4],["Clínica integral del paciente con necesidades especiales I",null,3],["Mantención del estado de salud III",null,3]],
     10:[["Ejecución de proyecto de investigación",null,4],["Clínica integral del paciente con necesidades especiales II",null,3],["Mantención del estado de salud IV",null,3]],
     11:[["Internado docente asistencial",null,null],["Tesis de grado",null,null]],
+  },
+  // Contador Auditor, plan 2020 (Secretaría de Estudios FEN: «ND MOD 1B 2020»),
+  // para ingresos hasta 2025. PDF malla_ca2020.pdf de pregrado.fen.uchile.cl,
+  // sin créditos por ramo. Fuera: Libre I-III, Electivos I-III.
+  'UCH-CA-2020':{
+    1:[["Tecnologías y sistemas de información",null,null],["Métodos matemáticos I",null,null],["Introducción a la economía",null,null],["Gestión y empresas",null,null],["Inglés I",null,null]],
+    2:[["Aplicaciones de manejo de datos",null,null],["Métodos matemáticos II",null,null],["Introducción a la microeconomía",null,null],["Contabilidad I",null,null],["Entorno social y profesional",null,null]],
+    3:[["Estadística I",null,null],["Métodos matemáticos III",null,null],["Introducción a la macroeconomía",null,null],["Contabilidad II",null,null],["Inglés II",null,null]],
+    4:[["Estadística II",null,null],["Introducción a las finanzas",null,null],["Auditoría I: gestión de riesgos",null,null],["Fundamentos de costos",null,null],["Inglés III",null,null],["Taller de integración profesional",null,null]],
+    5:[["Métodos cuantitativos",null,null],["Tributación I: economía de los impuestos",null,null],["Análisis contable",null,null],["Costos y presupuestos",null,null],["Inglés IV",null,null],["Entorno legal",null,null]],
+    6:[["Análisis y planificación financiera",null,null],["Tributación II: derecho tributario",null,null],["Auditoría II: fundamento de auditoría",null,null],["Control de gestión",null,null]],
+    7:[["Gestión financiera corporativa",null,null],["Tributación III: renta empresarial",null,null],["Auditoría III: ejecución de proyectos de auditoría",null,null],["Costos avanzados",null,null],["Contabilidad avanzada",null,null]],
+    8:[["Tecnología y base de datos para auditoría",null,null],["Gestión de procesos de negocios",null,null],["Tributación IV: renta personal",null,null],["Tributación V: impuesto tipo consumo",null,null],["Taller de contabilidad y auditoría",null,null]],
+    9:[["Tributación VI: tributación contemporánea",null,null],["Auditoría IV: auditoría TIC",null,null],["Contabilidad para las decisiones",null,null],["Práctica profesional I",null,null]],
+    10:[["Práctica profesional II",null,null]],
+  },
+  // Derecho, plan del D.U. 2093 de 2002 (versión 21-11-2018), vigente para
+  // las cohortes 2021 y anteriores (art. 72 del D.U. 35735). El decreto da
+  // el semestre «a partir del cual» se puede cursar cada asignatura, no una
+  // ubicación fija: cada obligatoria va en ese primer semestre posible. Los
+  // créditos del decreto no son SCT, así que quedan sin dato. Fuera: optativas,
+  // electivas, cursos libres y la segunda clínica (se eligen).
+  'UCH-DERECHO-2002':{
+    1:[["Introducción al Derecho I",null,null],["Historia del Derecho I",null,null],["Filosofía Moral",null,null],["Microeconomía",null,null]],
+    2:[["Introducción al Derecho II",null,null],["Historia del Derecho II",null,null],["Derecho Civil I",null,null],["Derecho Constitucional I",null,null],["Macroeconomía",null,null]],
+    3:[["Derecho Civil II",null,null],["Derecho Constitucional II",null,null],["Derecho Procesal I",null,null],["Derecho Internacional Público",null,null]],
+    4:[["Derecho Civil III",null,null],["Derecho Civil IV",null,null],["Derecho Penal, Parte General I",null,null],["Derecho Constitucional III",null,null],["Derecho Procesal II",null,null]],
+    5:[["Derecho Civil V",null,null],["Derecho Civil VI",null,null],["Derecho Comercial I",null,null],["Derecho Penal, Parte General II",null,null],["Derecho Administrativo",null,null],["Derecho Procesal III",null,null],["Derecho del Trabajo I",null,null]],
+    6:[["Derecho Civil VII",null,null],["Derecho Comercial II",null,null],["Derecho Penal III, Parte Especial",null,null],["Derecho Procesal IV",null,null],["Derecho del Trabajo II",null,null],["Derecho Económico",null,null],["Derecho Internacional Privado",null,null],["Responsabilidad del Estado",null,null],["Clínicas Jurídicas I",null,null]],
+    7:[["Derecho Comercial III",null,null],["Derecho Procesal V",null,null],["Derecho de la Seguridad Social",null,null],["Derecho Tributario",null,null],["Seminario o taller de memoria",null,null]],
+    8:[["Profesión Jurídica",null,null]],
+  },
+  // Medicina Veterinaria: el plan va por unidades (U1…U43); se guarda el nombre
+  // de cada unidad sin su número. Las anuales van en su primer semestre.
+  'UCH-VETERINARIA':{
+    1:[["Bases moleculares",null,null],["Diversidad animal",null,null],["Métodos de cuantificación",null,null],["Orientación a la medicina veterinaria",null,null],["Introducción al manejo de la información",null,null],["Inglés beginner",null,null]],
+    2:[["Bases celulares",null,null],["Bases moleculares y celulares",null,null],["Desarrollo y estructura microscópica del organismo animal",null,null],["Estructura macroscópica del organismo animal",null,null],["Ecología",null,null],["Bioestadística",null,null],["Inglés preintermedio",null,null],["Práctica general básica",null,null]],
+    3:[["Fisiología I",null,null],["Conducta animal",null,null],["Epidemiología general",null,null],["Bases económicas y administrativas",null,null],["Práctica clínica básica",null,null],["Práctica de campo básica",null,null]],
+    4:[["Ecología de poblaciones",null,null],["Bases inmunológicas",null,null],["Fisiología II",null,null],["Farmacología general",null,null],["Agentes biológicos patógenos",null,null],["Introducción a la producción animal",null,null],["Módulo integrador de ciclo básico",null,null]],
+    5:[["Manipulación de información genética",null,null],["Enfermedades infecciosas y parasitarias",null,null],["Patología I",null,null],["Nutrición",null,null],["Bases de tecnologías diagnósticas",null,null]],
+    6:[["Anatomía topográfica",null,null],["Patología II",null,null],["Genética básica",null,null],["Alimentación",null,null],["Métodos de exploración clínica",null,null]],
+    7:[["Conducta aplicada",null,null],["Patología III",null,null],["Patología diagnóstica",null,null],["Reproducción",null,null],["Biotecnología reproductiva",null,null],["Medicina interna nivel I",null,null],["Salud pública veterinaria",null,null]],
+    8:[["Planificación",null,null],["Gestión ambiental",null,null],["Inocuidad de alimentos",null,null],["Manejo productivo I",null,null],["Obstetricia, ginecología y manejo reproductivo",null,null],["Módulo integrador de ciclo pre-profesional",null,null],["Práctica pre-profesional",null,null]],
+    9:[["Control y aseguramiento de la calidad de los alimentos",null,null],["Manejo productivo II",null,null],["Impacto ambiental",null,null],["Medicina interna nivel II",null,null],["Anestesiología y cirugía nivel I",null,null],["Anestesiología y cirugía nivel II",null,null],["Patología en explotaciones masivas",null,null],["Bases legislativas",null,null],["Taller de actividades de titulación",null,null]],
+    10:[["Internado de medicina veterinaria",null,null],["Internado de medicina preventiva",null,null],["Internado de producción animal",null,null]],
+  },
+  // Programa Académico de Bachillerato: el ingreso es común y las dos menciones
+  // del PDF son ilustrativas. La opción general trae lo que comparten las dos
+  // (1° y parte del 2°); cada mención va aparte. Electivos fuera.
+  'UCH-BACHILLERATO':{
+    1:[["Biología",null,null],["Química",null,null],["Matemática",null,null],["Psicología",null,null],["Sociología",null,null]],
+    2:[["Economía",null,null],["Filosofía",null,null]],
+  },
+  'UCH-BACHILLERATO-CIENCIAS':{
+    1:[["Biología",null,null],["Química 1",null,null],["Matemáticas 1",null,null],["Psicología",null,null],["Sociología",null,null]],
+    2:[["Física 1",null,null],["Química 2",null,null],["Economía",null,null],["Filosofía",null,null],["Matemática 2",null,null]],
+    3:[["Arte",null,null],["Física 2",null,null]],
+    4:[["Historia",null,null]],
+  },
+  'UCH-BACHILLERATO-HUMANIDADES':{
+    1:[["Psicología",null,null],["Sociología",null,null],["Matemática",null,null],["Biología",null,null],["Química",null,null]],
+    2:[["Economía",null,null],["Filosofía",null,null],["Historia",null,null],["Arte",null,null]],
+    3:[["Física",null,null]],
+  },
+  // Interpretación Musical: etapa básica de dos años con cursos anuales (van en
+  // los semestres 1 y 3) y etapa superior de diez semestres (5 a 14). Una
+  // opción por especialidad; la general trae lo común. Fuera: CFBT, CFG, taller
+  // transversal, electivos, práctica profesional y las rutas a títulos
+  // especializados (Piano, Coro).
+  // Los anuales de la etapa superior van en su primer semestre.
+  'UCH-INTERPRETACION-MUSICAL':{
+    1:[["Solfeo y práctica auditiva básica I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null]],
+  },
+  'UCH-IM-GUITARRA':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Guitarra básico I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Guitarra básico II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Instrumentos antiguos",null,null],["Instrumento principal I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Instrumento principal II",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Contrapunto",null,null],["Instrumento principal III",null,null],["Música de cámara I",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Instrumento principal IV",null,null],["Música de cámara II",null,null]],
+    13:[["Instrumento principal V",null,null],["Música de cámara III",null,null]],
+  },
+  'UCH-IM-PIANO':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Piano básico I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Piano básico II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Instrumento principal I",null,null],["Música de cámara I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Instrumento principal II",null,null],["Música de cámara II",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Instrumento principal III",null,null],["Música de cámara III",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Instrumento principal IV",null,null],["Música de cámara IV",null,null]],
+    13:[["Instrumento principal V",null,null],["Música de cámara V",null,null]],
+  },
+  'UCH-IM-CANTO':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Canto básico I",null,null],["Fonética básica I",null,null],["Rítmica básica I",null,null],["Piano complementario básico I",null,null],["Literatura musical básica I",null,null],["Actuación básica I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Canto básico II",null,null],["Fonética básica II",null,null],["Piano complementario básico II",null,null],["Actuación básica II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Canto I",null,null],["Ópera I",null,null],["Solfeo superior",null,null],["Música de cámara vocal",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Canto II",null,null],["Ópera II",null,null],["Música de cámara I",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Canto III",null,null],["Ópera III",null,null],["Música de cámara II",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Canto IV",null,null],["Ópera IV",null,null],["Música de cámara III",null,null]],
+    13:[["Instrumento principal V",null,null],["Música de cámara IV",null,null]],
+  },
+  'UCH-IM-VIENTOS':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Instrumento básico I",null,null],["Piano complementario básico I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Instrumento básico II",null,null],["Piano complementario básico II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Instrumento principal I",null,null],["Práctica en conjunto I",null,null],["Música de cámara I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Instrumento principal II",null,null],["Práctica en conjunto II",null,null],["Música de cámara II",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Instrumento principal III",null,null],["Práctica en conjunto III",null,null],["Música de cámara III",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Instrumento principal IV",null,null],["Práctica en conjunto IV",null,null],["Música de cámara IV",null,null]],
+    13:[["Instrumento principal V",null,null],["Música de cámara V",null,null]],
+  },
+  'UCH-IM-CUERDAS':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Instrumento básico I",null,null],["Piano complementario básico I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Instrumento básico II",null,null],["Piano complementario básico II",null,null],["Práctica en conjunto básica",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Instrumento principal I",null,null],["Práctica en conjunto I",null,null],["Música de cámara I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Instrumento principal II",null,null],["Práctica en conjunto II",null,null],["Música de cámara II",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Repertorio orquestal I",null,null],["Instrumento principal III",null,null],["Práctica en conjunto III",null,null],["Música de cámara III",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Repertorio orquestal II",null,null],["Instrumento principal IV",null,null],["Práctica en conjunto IV",null,null],["Música de cámara IV",null,null]],
+    13:[["Instrumento principal V",null,null],["Música de cámara V",null,null]],
+  },
+  'UCH-IM-ARPA':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Arpa básica I",null,null],["Piano complementario básico I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Arpa básica II",null,null],["Piano complementario básico II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Instrumento principal I",null,null],["Práctica en conjunto I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Instrumento principal II",null,null],["Práctica en conjunto II",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Instrumento principal III",null,null],["Práctica en conjunto III",null,null],["Música de cámara I",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Instrumento principal IV",null,null],["Práctica en conjunto IV",null,null],["Música de cámara II",null,null]],
+    13:[["Instrumento principal V",null,null],["Música de cámara III",null,null]],
+  },
+  'UCH-IM-PERCUSION':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Percusión básica I",null,null],["Piano complementario básico I",null,null],["Práctica en conjunto básica I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Percusión básica II",null,null],["Piano complementario básico II",null,null],["Práctica en conjunto básica II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Instrumento principal I",null,null],["Práctica en conjunto I",null,null],["Música de cámara I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Instrumento principal II",null,null],["Práctica en conjunto II",null,null],["Música de cámara II",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Instrumento principal III",null,null],["Práctica en conjunto III",null,null],["Música de cámara III",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Instrumento principal IV",null,null],["Práctica en conjunto IV",null,null],["Música de cámara IV",null,null]],
+    13:[["Instrumento principal V",null,null],["Música de cámara V",null,null]],
+  },
+  'UCH-IM-ORGANO':{
+    1:[["Solfeo y práctica auditiva básica I",null,null],["Órgano básico I",null,null],["Literatura musical básica I",null,null]],
+    3:[["Solfeo y práctica auditiva básica II",null,null],["Órgano básico II",null,null],["Literatura musical básica II",null,null]],
+    5:[["Historia de la música",null,null],["Armonía I",null,null],["Inglés I",null,null],["Contrapunto I",null,null],["Evolución histórica del órgano",null,null],["Instrumento principal I",null,null]],
+    6:[["Inglés II",null,null]],
+    7:[["Seminario historia",null,null],["Taller análisis",null,null],["Armonía II",null,null],["Inglés III",null,null],["Contrapunto II",null,null],["Bajo cifrado",null,null],["Instrumento principal II",null,null]],
+    8:[["Inglés IV",null,null]],
+    9:[["Seminario análisis",null,null],["Formación de músicos I",null,null],["Taller adaptaciones musicales",null,null],["Música de cámara I (barroca)",null,null],["Instrumento principal III",null,null]],
+    11:[["Formación de músicos II",null,null],["Proyecto música y gestión",null,null],["Guía de conjuntos",null,null],["Música de cámara II",null,null],["Improvisación",null,null],["Instrumento principal IV",null,null]],
+    13:[["Música de cámara V",null,null],["Instrumento principal V",null,null]],
   },
 };
 
