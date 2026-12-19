@@ -4492,6 +4492,11 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 .compartir-ramo small{font-size:0.75rem;color:var(--fg3);}
 .compartir-error{margin:0;font-size:0.8125rem;color:var(--red);}
 .settings-compartidos{margin:22px 0 6px;padding-top:16px;border-top:1px solid var(--border);}
+/* Carga de «Compartido con profesores» y «Profesores bloqueados» en la app: una
+   barra que ocupa justo lo que un `.settings-help` de una línea (misma letra y
+   márgenes; 0,2em + 1em de `.esq-barra` + 0,2em = su interlineado de 1,4), así
+   la respuesta vacía, que es la más común, llega sin mover nada. */
+.settings-esqueleto{margin:8px 0 16px;padding:.2em 0;font-size:0.71875rem;}
 .compartido-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border);flex-wrap:wrap;}
 .compartido-fila:first-child{border-top:0;}
 .compartido-fila div{display:flex;flex-direction:column;min-width:0;flex:1 1 12rem;}
