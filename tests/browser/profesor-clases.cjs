@@ -10,18 +10,25 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.PROFESOR_CAPTURAS|
  await page.goto('http://profesor.test/');
  await page.waitForTimeout(800);
  await page.evaluate(async()=>{
+  // Con sesión la app quita la landing (html.landing); si no, tapa el panel entero.
+  quitarLanding();
   S.tenant='uc';S.onboardingDone=true;S.modo='claro';S.fondo='neutro';applyTheme();
   window.calls=[];window.writes=[];window.failWrite=false;window.failReadCampaign=false;
   currentUser={id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'};
   const base={tenant:'uc',estado:'publicado',ramos_siglas:['MAT1620'],precio_clp:15000,ubicacion:'online',modalidad:'individual',contacto_tipo:'whatsapp',contacto_valor:'+56 9 1234 5678',criterios:{promedioMenorA:5,avanceMinimo:20},publicado_at:new Date(Date.now()-4*864e5).toISOString(),vence_at:new Date(Date.now()+10*864e5).toISOString(),descripcion:'Repasamos integrales y series a tu ritmo, con una guía para seguir practicando después.',detalles:[]};
   window.fixtures=[{...base,id:'11111111-1111-4111-8111-111111111111',titulo:'Cálculo II, paso a paso'},{...base,id:'22222222-2222-4222-8222-222222222222',estado:'pausado',titulo:'Repaso de integrales'},{...base,id:'33333333-3333-4333-8333-333333333333',estado:'borrador',titulo:'Prepara tu próxima interrogación'}];
   window.campaigns=Object.fromEntries(fixtures.map(a=>[a.id,{dias:21,inicio:null,tope_clp:23000}]));
-  supabaseClient={rpc:async(n,p)=>{calls.push({n,p});return {data:n==='mis_anuncios_profesor'?(p.p_desde?[]:fixtures.map(a=>({...a}))):n==='anuncio_propio'?true:n==='campana_anuncio'?[{dias:14,tope_clp:15000,dias_cobrados:4,vistas:186,aperturas:24,contactos:3}]:n==='alcance_anuncio'?186:[],error:null};},from(table){let payload=null,filters={},mode='read';const q={select(){return q;},order(){return q;},eq(k,v){filters[k]=v;return q;},update(d){payload=d;mode='update';return q;},insert(d){payload=d;mode='insert';return q;},upsert(d){payload=d;mode='upsert';return q;},async execute(single){
+  supabaseClient={rpc:async(n,p)=>{calls.push({n,p});return {data:n==='mis_anuncios_profesor'?(p.p_desde?[]:fixtures.map(a=>({...a}))):n==='anuncio_propio'?true:n==='campana_anuncio_con_tarifa'?[{dias:14,tope_clp:15000,dias_cobrados:4,vistas:186,aperturas:24,contactos:3}]:n==='alcance_anuncio_por_canal'?[{canal:'recomendacion',cuentas:120},{canal:'busqueda',cuentas:46},{canal:'lista',cuentas:20}]:[],error:null};},from(table){let payload=null,filters={},mode='read';const q={select(){return q;},order(){return q;},eq(k,v){filters[k]=v;return q;},update(d){payload=d;mode='update';return q;},insert(d){payload=d;mode='insert';return q;},upsert(d){payload=d;mode='upsert';return q;},async execute(single){
    if(table==='tutor_perfiles')return {data:{estado:'aprobado',nombre_publico:'Profesora sintética',presentacion:'Apoyo académico'},error:null};
    if(table==='anuncio_campanas'){
     if(mode==='read'){if(failReadCampaign)throw Error('sin red');return {data:campaigns[filters.anuncio_id]||null,error:null};}
-    if(failWrite)throw Error('sin red');writes.push({table,mode,payload});campaigns[payload.anuncio_id]=payload;return {data:payload,error:null};
+    if(failWrite)throw Error('sin red');writes.push({table,mode,payload});
+    // guardarCampanaClase actualiza por anuncio_id y, si no había fila, inserta.
+    if(mode==='update'){const fila=campaigns[filters.anuncio_id];if(fila)Object.assign(fila,payload);return {data:fila?[{anuncio_id:filters.anuncio_id}]:[],error:null};}
+    campaigns[payload.anuncio_id]=payload;return {data:payload,error:null};
    }
+   // Cambios enviados a revisión sobre anuncios publicados: ninguno en estos fixtures.
+   if(table==='tutor_anuncio_ediciones')return {data:[],error:null};
    if(table!=='tutor_anuncios')throw Error('Consulta no esperada: '+table);
    if(mode!=='read'){
     if(failWrite)throw Error('sin red');writes.push({table,mode,payload});
@@ -31,15 +38,26 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.PROFESOR_CAPTURAS|
    const rows=fixtures.filter(a=>Object.entries(filters).every(([k,v])=>a[k]===v));return {data:single?rows[0]||null:rows,error:null};
   },single(){return q.execute(true);},maybeSingle(){return q.execute(true);},then(resolve,reject){return q.execute(false).then(resolve,reject);}};return q;}};
   perfilProfesorCache={estado:'aprobado'};perfilProfesorPedido=true;perfilProfesorResuelto=true;
-  document.querySelector('.app').classList.add('tab-mode');recalcularNavTabs();showTab('profesor',true);
+  // showMainApp deja la barra de pestañas a la vista, como al entrar con sesión.
+  showMainApp();recalcularNavTabs();showTab('profesor',true);
+  // El panel (renderEspacioProfesor, renderBorradorProfesor…) vive en el diferido profesor.js.
+  if(!await cargarPanelProfesor())throw Error('No bajó profesor.js');
   await renderProfesor();
  });
  fs.mkdirSync(salida,{recursive:true});
+ // Clases abre en Resumen; los anuncios están en su vista: en el celular se llega por el
+ // control de la pantalla y en pantalla ancha por la barra lateral.
+ async function irAVista(vista){
+  const control=page.locator(`[data-clases-vista="${vista}"]`);
+  await (await control.isVisible()?control:page.locator(`[data-nav-vista="profesor:${vista}"]`)).click();
+  await page.locator(`[data-clases-panel="${vista}"]`).waitFor();
+ }
  async function noOverflow(){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await page.locator('#profesor-body').evaluate(el=>el.scrollWidth<=el.clientWidth));}
  for(const width of [390,1280])for(const modo of ['claro','oscuro']){
   await page.setViewportSize({width,height:width===390?844:960});
   await page.evaluate(async modo=>{S.modo=modo;applyTheme();await renderProfesor();document.querySelector('#screen-profesor .scroll').scrollTop=0;},modo);
-  await page.waitForTimeout(800);await noOverflow();await page.screenshot({path:`${salida}/panel-${width}-${modo}.png`});
+  await irAVista('resumen');await page.waitForTimeout(800);await noOverflow();await page.screenshot({path:`${salida}/resumen-${width}-${modo}.png`});
+  await irAVista('anuncios');await noOverflow();await page.screenshot({path:`${salida}/panel-${width}-${modo}.png`});
   await page.locator('.profesor-hig-fila').first().locator('summary').first().click();
   await page.locator('.profesor-hig-presupuesto').first().scrollIntoViewIfNeeded();await noOverflow();await page.screenshot({path:`${salida}/detalle-${width}-${modo}.png`});
   await page.locator('#clase-nueva').click();await page.locator('#pr-titulo').scrollIntoViewIfNeeded();await noOverflow();
@@ -48,18 +66,29 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.PROFESOR_CAPTURAS|
   assert(await page.locator('.profesor-seccion summary').first().evaluate(el=>getComputedStyle(el).transitionDuration==='0s'));
   await page.locator('#pr-titulo').blur();await page.screenshot({path:`${salida}/formulario-${width}-${modo}.png`});
   await page.locator('#pr-tope').scrollIntoViewIfNeeded();await noOverflow();await page.screenshot({path:`${salida}/campana-${width}-${modo}.png`});
+  // Un formulario abierto ya no se repinta solo: se sale por «Tus anuncios». Sin nada escrito, no pregunta.
+  await page.locator('#pr-volver').click();await page.locator('[data-clases-panel="anuncios"]').waitFor();
  }
  // Retomar borrador recupera datos reales a través del transporte simulado.
+ // Los borradores están en «En revisión», no en «Activas».
+ async function abrirBorrador(){
+  await irAVista('anuncios');await page.locator('[data-profesor-seccion="revision"]').click();
+  await page.locator('.profesor-hig-fila').filter({has:page.locator('[data-editar]')}).locator('summary').first().click();
+  await page.locator('[data-editar]').click();await page.waitForFunction(()=>document.querySelector('#pr-guardar')?.disabled===false);
+ }
  await page.evaluate(()=>renderProfesor());
- await page.locator('.profesor-hig-fila').filter({has:page.locator('[data-editar]')}).locator('summary').first().click();
- await page.locator('[data-editar]').click();await page.waitForFunction(()=>!document.querySelector('#pr-guardar').disabled);
+ await abrirBorrador();
  assert.equal(await page.locator('#pr-tope').inputValue(),'$23.000');assert.equal(await page.locator('#pr-dias').inputValue(),'21');
  await page.evaluate(()=>{failWrite=true;});await page.locator('#pr-enviar').click();
  await page.waitForFunction(()=>document.querySelector('.profesor-estado').textContent.includes('No se guardó'));
  assert.equal(await page.evaluate(()=>fixtures[2].estado),'borrador');
  await page.evaluate(()=>{failWrite=false;});await page.locator('#pr-guardar').click();
- await page.waitForFunction(()=>document.querySelector('.profesor-estado').textContent.includes('Borrador guardado'));
+ // Guardado entero: el formulario se cierra, avisa con el toast y el borrador sigue en la lista.
+ await page.waitForFunction(()=>!document.querySelector('#profesor-borrador')&&document.getElementById('toast').textContent.includes('Borrador guardado'));
  assert.equal(await page.evaluate(()=>campaigns[fixtures[2].id].tope_clp),23000);
+ assert.deepEqual(await page.evaluate(()=>writes.map(w=>w.table+':'+w.mode)),['tutor_anuncios:update','anuncio_campanas:update']);
+ await abrirBorrador();
+ assert.equal(await page.locator('#pr-tope').inputValue(),'$23.000');assert.equal(await page.locator('#pr-dias').inputValue(),'21');
  await page.locator('#pr-enviar').click();await page.waitForFunction(()=>document.querySelector('#profesor-body').textContent.includes('Recibimos tu anuncio'));
  assert.equal(await page.evaluate(()=>fixtures[2].estado),'en_revision');
  // Una lectura fallida nunca habilita sobrescribir el presupuesto.
@@ -70,6 +99,6 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.PROFESOR_CAPTURAS|
  await page.waitForFunction(()=>!document.querySelector('#pr-guardar').disabled);
  assert.equal(await page.locator('#pr-tope').inputValue(),'$23.000');
  assert.equal(await page.evaluate(()=>calls.filter(c=>/^registrar_/.test(c.n)).length),0);
- console.log('Chrome OK: panel/detalle/formulario/campaña 390/1280 claro/oscuro, sin desborde; guardado/envío real con transporte sintético, fallas y recuperación de presupuesto; cero eventos facturables.');
+ console.log('Chrome OK: resumen/panel/detalle/formulario/campaña 390/1280 claro/oscuro, sin desborde; guardado/envío real con transporte sintético, fallas y recuperación de presupuesto; cero eventos facturables.');
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});
