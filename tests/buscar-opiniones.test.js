@@ -26,7 +26,7 @@ chk('al archivar se ofrece, sin ser la acción principal', claves({ conProximo: 
 chk('al archivar sin opiniones, igual que antes', claves({ conProximo: false, conMalla: true }).join() === 'malla,agregar');
 chk('el cierre abre el buscador', /opiniones:\(\)=>abrirBuscarOpiniones\(/.test(cierre));
 const proximo = leer('src/app/proximo-semestre.js');
-chk('el armador busca opiniones y vuelve al armador', /abrirBuscarOpiniones\(\{desde:'armador',alVolver:\(\)=>abrirProximoSemestre\(true\)\}\)/.test(proximo) && /data-accion="proximoBuscarOpiniones"/.test(proximo));
+chk('el armador abre las opiniones de cada ramo elegido y vuelve al armador', /data-accion="proximoVerOpiniones"/.test(proximo) && /alVolver:\(\)=>abrirProximoSemestre\(true\)/.test(proximo) && !/proximoBuscarOpiniones/.test(proximo));
 chk('cada ramo del armador abre sus opiniones', /data-accion="proximoVerOpiniones" data-args="\$\{argsAccion\(String\(r\.sigla\)\)\}"/.test(proximo) && /abrirResumenRamo\(/.test(proximo));
 
 const rp = leer('src/render-main/ramos-profes.js');
