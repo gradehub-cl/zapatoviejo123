@@ -37,34 +37,53 @@ const repo=path.resolve(__dirname,'../..'),salida=process.env.ADMIN_CAPTURAS||'/
  await page.evaluate(async()=>{nivel='aal2';await renderAdmin();});await page.waitForSelector('.admin-hig');
  fs.mkdirSync(salida,{recursive:true});
  async function qa(){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert(await page.locator('#admin-body').evaluate(el=>el.scrollWidth<=el.clientWidth));}
+ // Desde #1903 cada fila abre el centro de control (hoja modal .cc[data-cc]) en
+ // vez de desplegarse, y «Por cobrar» lista campañas por profe (#data-pc-prof).
+ const bajo44=new Set();
+ // El select de estado se reemplaza por un menú propio (enlazarSelectoresPrivados).
+ const elegirEstado=async v=>{await page.locator('[aria-controls="admin-hig-estado-pe-menu"]').click();await page.locator(`#admin-hig-estado-pe-menu [data-pe-opcion="${v}"]`).click();};
+ const hoja=id=>page.locator(`.cc[data-cc="${id}"]`);
+ const cerrarHoja=async id=>{await hoja(id).locator('[data-cc-cerrar]').click();assert(await hoja(id).isHidden());};
+ const anteriores=()=>hoja('a1').locator('details.cc-sec').filter({has:page.locator('summary',{hasText:'Cobros anteriores'})});
  for(const width of [390,1280])for(const modo of ['claro','oscuro']){
   await page.setViewportSize({width,height:width===390?844:960});
-  await page.evaluate(async modo=>{S.modo=modo;applyTheme();vistaAdmin.area='anuncios';await pintarPanelAdmin(document.getElementById('admin-body'));document.querySelector('#screen-admin .scroll').scrollTop=0;},modo);
+  await page.evaluate(async modo=>{S.modo=modo;applyTheme();vistaAdmin.area='anuncios';vistaAdmin.seccion='campanas';vistaAdmin.centro=null;await pintarPanelAdmin(document.getElementById('admin-body'));document.querySelector('#screen-admin .scroll').scrollTop=0;},modo);
   await page.waitForTimeout(800);await qa();await page.screenshot({path:`${salida}/panel-${width}-${modo}.png`});
   await page.locator('[data-admin-seccion="revision"]').click();assert.equal(await page.locator('[data-admin-fila]:visible').count(),1);
-  await page.locator('[data-admin-fila="a3"]>summary').click();await page.locator('[data-admin-fila="a3"]').scrollIntoViewIfNeeded();await qa();await page.screenshot({path:`${salida}/revision-${width}-${modo}.png`});
-  await page.locator('[data-admin-seccion="cobros"]').click();assert.equal(await page.locator('[data-admin-fila]:visible').count(),2);
-  await page.locator('[data-admin-fila="a1"]>summary').click();await page.locator('[data-admin-fila="a1"] .admin-anuncio details>summary').click();
-  await page.locator('[data-admin-fila="a1"] .admin-anuncio details').scrollIntoViewIfNeeded();await qa();await page.screenshot({path:`${salida}/cobros-${width}-${modo}.png`});
-  assert(await page.locator('.admin-hig').evaluate(root=>[...root.querySelectorAll('button,summary,input,select')].filter(el=>el.getClientRects().length).every(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44;})));
+  await page.locator('[data-admin-fila="a3"]>summary').click();assert(await hoja('a3').isVisible());await qa();await page.screenshot({path:`${salida}/revision-${width}-${modo}.png`});
+  await cerrarHoja('a3');
+  await page.locator('[data-admin-seccion="cobros"]').click();assert(await page.locator('[data-admin-por-cobrar]').isVisible());
+  await page.locator('[data-pc-prof="profe-1"]>summary').click();assert.equal(await page.locator('[data-pc-campana]:visible').count(),2);
+  await page.locator('[data-pc-campana="a1"] [data-cc-abrir]').click();assert(await hoja('a1').isVisible());
+  await anteriores().locator('summary').click();
+  await anteriores().scrollIntoViewIfNeeded();await qa();await page.screenshot({path:`${salida}/cobros-${width}-${modo}.png`});
+  // 44×44 pt (CLAUDE.md, HIG). Marcada, no quitada: hoy los segmentados del
+  // admin miden 38 px (styles.css, .adm-lista .adm-seg button). Se juntan y el
+  // script falla al final para que el resto de las comprobaciones igual corra.
+  for(const el of await page.locator('.admin-hig').evaluate(root=>[...root.querySelectorAll('button,summary,input,select')].filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {el:`${el.tagName.toLowerCase()} «${(el.textContent||el.getAttribute('aria-label')||'').trim().slice(0,30)}»`,w:Math.round(r.width),h:Math.round(r.height)};}).filter(x=>x.w<44||x.h<44)))
+   bajo44.add(`${width}px ${modo}: ${el.el} ${el.w}×${el.h}`);
  }
- const historico=page.locator('[data-admin-fila="a1"] .admin-anuncio details [data-admin-cobro]');
+ const historico=anteriores().locator('[data-admin-cobro]');
  const fecha=await historico.getAttribute('data-publicado-at');
  await historico.locator('[data-cobro-estado]').selectOption('cobrado');await historico.locator('[data-cobro-monto]').fill('6000');
  await historico.locator('[data-cobro-guardar]').click();await page.waitForFunction(()=>calls.some(c=>c.n==='admin_marcar_cobro_publicacion'));
  assert.equal(await page.evaluate(()=>calls.find(c=>c.n==='admin_marcar_cobro_publicacion').p.p_publicado_at),fecha);
  assert.equal(await page.evaluate(()=>calls.find(c=>c.n==='admin_marcar_cobro_publicacion').p.p_monto_clp),6000);
+ // El guardado repinta y reabre la misma hoja; se cierra para usar la lista.
+ await cerrarHoja('a1');await page.locator('[data-admin-seccion="campanas"]').click();await elegirEstado('');
  await page.locator('#admin-hig-buscar').fill('integrales');assert.equal(await page.locator('[data-admin-fila]:visible').count(),1);
- await page.locator('#admin-hig-buscar').fill('');await page.locator('#admin-hig-estado').selectOption('pausado');assert.equal(await page.locator('[data-admin-fila]:visible').count(),1);
- await page.locator('#admin-hig-estado').selectOption('');await page.locator('[data-admin-fila="a1"]>summary').click();
+ await page.locator('#admin-hig-buscar').fill('');await elegirEstado('pausado');assert.equal(await page.locator('[data-admin-fila]:visible').count(),1);
+ await elegirEstado('');await page.locator('[data-admin-fila="a1"]>summary').click();
+ await hoja('a1').locator('details.cc-sec>summary',{hasText:'Cobro a mano'}).click();
  // Capturar avisos sin cambiar acciones ni RPC de producción.
  await page.evaluate(()=>{window.avisosQA=[];const original=showToast;showToast=(t,e)=>{avisosQA.push({t,e});original(t,e);};fallo='red';});
- await page.locator('[data-admin-fila="a1"] [data-cobro-guardar]').first().click();await page.waitForFunction(()=>avisosQA.length>0);assert(await page.evaluate(()=>avisosQA.at(-1).e));
- await page.locator('[data-admin-pausar]').click();await page.getByRole('button',{name:'Pausar',exact:true}).click();await page.waitForFunction(()=>avisosQA.length>1);assert(await page.evaluate(()=>avisosQA.at(-1).e));
+ await hoja('a1').locator('[data-cobro-guardar]').first().click();await page.waitForFunction(()=>avisosQA.length>0);assert(await page.evaluate(()=>avisosQA.at(-1).e));
+ await hoja('a1').locator('[data-admin-pausar]').click();await page.getByRole('button',{name:'Pausar',exact:true}).click();await page.waitForFunction(()=>avisosQA.length>1);assert(await page.evaluate(()=>avisosQA.at(-1).e));
  await page.evaluate(async()=>{autorizado=false;await cargarSoyAdministrador();await renderAdmin();});
  await page.waitForFunction(()=>document.getElementById('admin-body').textContent.includes('no tiene acceso'));
  assert.equal(await page.locator('.admin-hig').count(),0);assert.equal(await page.evaluate(()=>esAdministrador()),false);
  assert.equal(await page.evaluate(()=>calls.filter(c=>/^registrar_/.test(c.n)).length),0);
- console.log('Chrome OK: MFA real, acceso denegado, filtros, cobro histórico por fecha, errores de red, cero medición y 12 capturas sin desborde.');
  await browser.close();
+ assert.equal(bajo44.size,0,`Controles bajo 44×44 pt (todo lo demás pasó):\n${[...bajo44].join('\n')}`);
+ console.log('Chrome OK: MFA real, acceso denegado, filtros, cobro histórico por fecha, errores de red, cero medición, 44×44 pt y 12 capturas sin desborde.');
 })().catch(e=>{console.error(e);process.exit(1);});
