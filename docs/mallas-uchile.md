@@ -35,7 +35,7 @@ docentes ni de alumnos.
 2. ~~Mallas de las otras facultades~~ (59, 2026-12-08; Ingeniería en Sonido, 2026-12-11; Interpretación Musical, 2026-12-19).
 3. **Siglas de las demás facultades.** Revisar si cada facultad publica un catálogo abierto con códigos.
 4. ~~Medicina Veterinaria y Bachillerato~~ (2026-12-19).
-5. **Contador Auditor, ingresos hasta 2019:** la FEN lista un plan anterior («ND 2013»). Hoy esas cohortes reciben la malla 2020; confirmar si vale la pena cargar la de 2013.
+5. ~~Contador Auditor plan 2013~~ (2026-12-19). Falta, si alguien lo pide, el plan del D.U. 9538 de 2003 (ingresos antes de 2013).
 
 ## Mallas incorporadas en diciembre de 2026
 
@@ -161,3 +161,9 @@ Leídas desde el Mac con PDFKit (posición de cada palabra), sin abrir Ucampus n
 | Derecho (ingresos hasta 2021) | [D.U. 2093 de 2002, v. 21-11-2018](https://derecho.uchile.cl/pregrado/normativa-universitaria.html) (80dcc69b…) | El art. 72 del D.U. 35735 lo deja vigente para cohortes hasta 2021. El decreto da el semestre **desde el cual** se puede cursar cada asignatura: cada obligatoria va en ese primer semestre posible. Las 38 obligatorias suman los 220 créditos del art. 56; se suman Clínicas Jurídicas I y el seminario de memoria. Créditos del decreto no son SCT: quedan `null`. Fuera optativas, electivas, cursos libres y la segunda clínica. |
 
 Los PDF se movieron a la Papelera del Mac.
+
+### Contador Auditor, plan 2013 (2026-12-19, tarde)
+
+- **Cortes:** D.U. 18083 de 2013 (art. 16) rige desde la cohorte 2013; D.U. 14009 de 2020 (art. 3 transitorio) desde el ingreso 2020, y quien entró antes pudo pedir el cambio. Por eso «Contador Auditor» (plan 2020) sigue disponible para ingresos hasta 2025 y «Contador Auditor (plan 2013)» se suma para ingresos hasta 2019.
+- **Fuente:** «06. Malla_CA.pdf» enlazada por Secretaría de Estudios FEN («Decretos ND 2013»), leída en el visor público de Google Drive (su robots.txt no permite la descarga directa). Suma 300 créditos; 9° y 10° contrastados con la tabla del decreto. SHA-256 de la transcripción `5fc5bd05…`.
+- **Créditos del plan 2020:** de la tabla del D.U. 14009 (300 en total). Con eso se corrigió el inglés: «Inglés» en 1° e «Inglés I» en 2° (la malla gráfica rotula los dos «Inglés I»), y «Métodos cuantitativos I».
