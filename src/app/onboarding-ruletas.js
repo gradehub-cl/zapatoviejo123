@@ -86,6 +86,11 @@ function montarRuleta(contenedor,{valores,etiqueta,inicial=null,vacio=null,texto
   return {valor:()=>opciones[idx],elegir,sincronizar};
 }
 const rangoAnios=(desde,hasta)=>Array.from({length:hasta-desde+1},(_,i)=>desde+i);
+// Desde noviembre ya hay novatos del año siguiente: admisión especial en
+// noviembre, resultados de la PAES y matrícula en enero. Antes el año más
+// alto era el actual y en diciembre un novato de 2027 tenía que elegir 2026:
+// quedaba en 2.° semestre, con los ramos de 2.° y el período 2026-2.
+function anioIngresoMaximo(fecha=new Date()){return fecha.getFullYear()+(fecha.getMonth()>=10?1:0);}
 // La generación se elige explícitamente; una ruleta nueva no declara un año. La edad ya no
 // se pregunta (Lucas, 2026-11-03): los 14 años se declaran al aceptar en la
 // entrada, y quien da clases confirma sus 18 en su paso.
@@ -115,7 +120,8 @@ function actualizarSemestreCalculado(){
   if(!caja)return;
   const editar=document.getElementById('ob-sem-editar');
   if(!Number.isInteger(obGeneracion)){caja.textContent='Elige tu año de ingreso para calcular el semestre.';return;}
-  const pasaMarzo=!obSemManual&&new Date().getMonth()<2;
+  // Enero y febrero, o un novato que entra el año siguiente: lo suyo empieza en marzo.
+  const pasaMarzo=!obSemManual&&(new Date().getMonth()<2||obGeneracion>new Date().getFullYear());
   const frase=obVerano?`Estás en <b>${esc(nombreVeranoOnboarding())}</b>.`
     :`${pasaMarzo?'En marzo empiezas':'Vas en'} tu <b>${selectedSem}° semestre</b>.`;
   caja.innerHTML=`<span>${frase}</span>`+
@@ -184,7 +190,7 @@ function montarSelectorAnio(contenedor,{valores,etiqueta,inicial=null,vacio=null
   return {valor,elegir,sincronizar:()=>{}};
 }
 function montarRuletasOnboarding(){
-  ruletaGeneracion=(enAppNativa()?montarSelectorAnio:montarRuleta)(document.getElementById('ob-generacion-ruleta'),{valores:rangoAnios(2000,new Date().getFullYear()).reverse(),vacio:'Elegir año',
+  ruletaGeneracion=(enAppNativa()?montarSelectorAnio:montarRuleta)(document.getElementById('ob-generacion-ruleta'),{valores:rangoAnios(2000,anioIngresoMaximo()).reverse(),vacio:'Elegir año',
     etiqueta:'ob-generacion-titulo',inicial:obGeneracion,alCambiar:v=>{obGeneracion=v;actualizarSemestreCalculado();if(document.getElementById('sem-grid')&&!document.getElementById('sem-grid').hidden)initSemGrid();checkOb();}});
 }
 
@@ -206,7 +212,7 @@ function obStepValid(step,datos){
     ...datosProfesorOnboarding()
   };
   // El paso 1 pide el nombre y, a quien estudia, un semestre válido (o verano).
-  if(step===1)return !!String(d.nombre||'').trim()&&(!d.apellidoObligatorio||!!String(d.apellido||'').trim())&&(d.tipo==='profesor'||(Number.isInteger(d.generacion)&&d.generacion>=2000&&d.generacion<=new Date().getFullYear()&&!d.semInvalido&&(!!d.semestre||!!d.verano)));
+  if(step===1)return !!String(d.nombre||'').trim()&&(!d.apellidoObligatorio||!!String(d.apellido||'').trim())&&(d.tipo==='profesor'||(Number.isInteger(d.generacion)&&d.generacion>=2000&&d.generacion<=anioIngresoMaximo()&&!d.semInvalido&&(!!d.semestre||!!d.verano)));
   if(step===2)return !!d.tenant;
   if(step===3)return !!(d.carrera||String(d.carreraNombre||'').trim());
   if(step===5)return true;

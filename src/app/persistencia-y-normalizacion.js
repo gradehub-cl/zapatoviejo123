@@ -746,7 +746,7 @@ function normalize(data) {
   // Semestre de los ramos actuales (historial-periodos.js). Las cuentas
   // anteriores no lo tienen y se deduce; uno con otra forma se descarta.
   data.periodoRamos = typeof data.periodoRamos==='string'&&/^\d{4}-[12v]$/.test(data.periodoRamos)?data.periodoRamos:null;
-  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()?data.generacion:null;
+  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()+1?data.generacion:null;
   // Horarios guardados del armador (proximo-semestre.js, 2026-12-15). Solo se
   // sanea si la cuenta ya tiene la lista: las que nunca guardaron uno quedan
   // igual que antes, sin un campo nuevo que subir.
