@@ -9635,7 +9635,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-variante-estrellas{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
 :root .rp-variante-estrellas b{font-size:1.125rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
 :root .rp-variante-estrellas small{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
-:root .rr-notas .fp-datos{margin:0 0 12px;}
+:root .rv-notas{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 20px;}
+:root .rv-notas:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));}
+:root .rv-sin-notas{margin:0 0 20px;color:var(--fg2);font-size:.875rem;}
 :root .fp-dato-ancho{grid-column:1/-1;}
 :root .fp-dato-ancho b{font-variant-numeric:normal;}
 
