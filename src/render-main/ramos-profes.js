@@ -271,10 +271,9 @@ function abrirVarianteRamo(v,{r=rpContextoRamo?.r,alVolver=null,alAgregar=rpCont
   hojaResumenRamoActual={r,reabrir:()=>abrirVarianteRamo(v,{r,alVolver,alAgregar,textoAgregar})};
   const n=v.notas,o=v.op,e=v.estrellas,s=v.score;
   const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} ${o.total===1?'opinión':'opiniones'}`:''].filter(Boolean).join(' y ');
-  // Sin tarjeta alrededor: los rectángulos bastan (Lucas, 19-12). La diferencia
-  // con el promedio de antes va como un tercer rectángulo.
-  const dif=Number(n?.diferencia),conDif=n&&n.diferencia!==null&&n.diferencia!==undefined&&Number.isFinite(dif)&&Math.abs(dif)<=6;
-  const notasHTML=n?`<div class="fp-datos rv-notas">${datoFichaProfe(decimalRamo(n.promedio),'Promedio final')}${datoFichaProfe(n.aprueban+'%','Aprueban')}${conDif?datoFichaProfe(Math.abs(dif)<0.05?'Igual':(dif<0?'−':'+')+decimalRamo(Math.abs(dif)),'Frente a su promedio'):''}</div>`
+  // Sin tarjeta alrededor: los rectángulos bastan (Lucas, 19-12). Sin la
+  // diferencia con el promedio de antes: confundía (Lucas, 19-12); el score la sigue usando.
+  const notasHTML=n?`<div class="fp-datos rv-notas">${datoFichaProfe(decimalRamo(n.promedio),'Promedio final')}${datoFichaProfe(n.aprueban+'%','Aprueban')}</div>`
     :'<p class="rv-sin-notas" role="status">Aún no hay suficientes notas finales.</p>';
   const opHTML=`<section class="rr-bloque"><h3>Cómo es el ramo con este profe</h3>${o?anillosRamoHTML(o)+horasRamoHTML(o):'<p role="status">Aún no hay suficientes opiniones.</p>'}</section>`;
   const dicen=e?etiquetasProfeLista(e):[];
