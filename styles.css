@@ -6031,7 +6031,6 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .rr-metrica h4{margin:0 0 10px;font-size:.8125rem;font-weight:500;color:var(--fg2);line-height:1.4;}
 .rr-notas .rr-metrica{margin-top:20px;}
 .rr-bloque .rr-leyenda{margin:24px 0 0;font-size:.75rem;}
-.rr-notas .rr-diferencia{margin:-8px 0 16px;color:var(--fg);font-size:.875rem;}
 .rr-como-tu{margin:20px 0 0;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--fg),transparent 95%);}
 .rr-como-tu h4{margin:0 0 4px;font-size:.8125rem;font-weight:600;color:var(--fg);line-height:1.4;}
 .rr-bloque .rr-como-tu p{margin:0;}
@@ -8449,6 +8448,25 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rp-estrella{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
 :root .rp-estrella>span{color:var(--estrella);}
 :root .fp-ramo-score .rp-estrella{font-size:.9375rem;}
+/* Estrellas del profe en las filas y la tabla de un ramo (Lucas, 18-12): se
+   achican con la columna para no desbordar en pantallas angostas. */
+:root .rr-estrellas{grid-column:2 / span 2;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;}
+:root .rr-estrellas .fp-estrellas{flex:0 1 auto;display:flex;min-width:0;gap:2px;}
+:root .rr-estrellas .fp-estrellas svg{flex:0 1 18px;min-width:0;width:18px;height:auto;aspect-ratio:1;}
+:root .rr-estrellas .rr-valor{flex:none;min-width:2em;}
+:root .rp-variantes-lista{display:flex;flex-direction:column;gap:10px;}
+:root .rp-variantes-lista .rp-tarjeta{margin:0;}
+:root .rr-contenido>p:has(>.rp-etiqueta){margin:0 0 12px;}
+@media(min-width:1024px){:root .rp-variantes-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}
+:root .rp-variante-profe{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-weight:600;cursor:pointer;}
+:root .rp-variante-profe:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
+:root .rp-variante-estrellas{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+:root .rp-variante-estrellas b{font-size:1.125rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .rp-variante-estrellas small{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .rv-notas{margin:0 0 20px;}
+:root .rv-sin-notas{margin:0 0 20px;color:var(--fg2);font-size:.875rem;}
+:root .fp-dato-ancho{grid-column:1/-1;}
+:root .fp-dato-ancho b{font-variant-numeric:normal;}
 
 /* ─── Hojas de ramo y de profe en computador (Lucas, 2026-12-17) ───
    El diálogo de 540px quedaba en un tercio de la pantalla y todo apretado.
