@@ -42,7 +42,7 @@ function anunciosAdminEditorialHTML(profesores,ahora,historial=null,alcance=null
   const filas=datosAdminEditorial(historial,alcance),r=resumenAdminClases(profesores,ahora);
   const costos=filasAdminHig(profesores,ahora).filter(f=>f.estado[1]==='publicado').map(f=>f.costo);
   return `<div class="est adm" data-pe-admin>
-    ${atencionAdminHTML(profesores,ahora,true)}
+    ${atencionAdminHTML(profesores,ahora)}
     ${historial===null?'<p class="est-aviso" role="status">Historial completo y métricas por anuncio: aplica paneles_historial.sql. El rango usa los días disponibles.</p>':''}
     <div class="adm-dos">
       <section class="adm-tarjeta" aria-label="Alcance de los anuncios">
