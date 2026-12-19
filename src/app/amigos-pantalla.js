@@ -300,9 +300,9 @@ function pintarAmigos(){
   if(amigosGrupoDetalle){pintarActividadGrupo(amigosGrupoDetalle);return;}
   if(amigosVistaSolicitudes&&amigosListaCache){pintarSolicitudes(caja);return;}
   // Mientras llega la lista, su forma (como Instagram), no un «Cargando…».
-  if(!amigosListaCache){caja.innerHTML=`<div class="amigos-esqueleto" role="status" aria-label="Cargando amigos">
-    <div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>
-    ${[1,2,3].map(()=>'<div class="esq-fila"><span class="esq esq-circulo"></span><span class="esq esq-texto"></span></div>').join('')}</div>`;return;}
+  if(!amigosListaCache){caja.innerHTML=esqueletoHTML('Cargando amigos',
+    '<div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>'+
+    [1,2,3].map(()=>'<div class="esq-fila"><span class="esq esq-circulo"></span><span class="esq esq-texto"></span></div>').join(''),'amigos-esqueleto');return;}
   const ahora=new Date(),lista=amigosListaCache;
   const amigos=lista.filter(a=>a.estado==='amigos').map(a=>({a,e:amigosHorariosCache.get(a.id)?estadoAhoraAmigo(amigosHorariosCache.get(a.id),ahora):null}))
     .sort((x,y)=>(ORDEN_ESTADO_AMIGO[x.e?.estado]??5)-(ORDEN_ESTADO_AMIGO[y.e?.estado]??5)||nombreAmigo(x.a).localeCompare(nombreAmigo(y.a),'es')).map(x=>x.a);

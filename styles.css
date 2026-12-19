@@ -7995,16 +7995,31 @@ button.amigos-cifra:active{opacity:.55;}
 .amigos-beneficios b{font-size:.9375rem;font-weight:600;}
 .amigos-beneficios small{font-size:.875rem;color:var(--fg2);line-height:1.4;}
 .amigos-letra-chica{font-size:.8125rem;color:var(--fg3);text-align:center;}
-/* Esqueleto de carga: la forma de la pantalla, con un brillo suave. */
-.amigos-esqueleto{padding:16px 0;}
-.esq{display:block;border-radius:8px;background:var(--muted);}
-.esq-avatar{width:80px;height:80px;border-radius:50%;flex-shrink:0;}
-.esq-linea{flex:1;height:44px;}
-.esq-fila{display:flex;align-items:center;gap:14px;padding:12px 0;}
+/* Esqueletos de carga: base compartida. Mientras llega el contenido se muestra
+   su forma (HIG: Loading, «show something as soon as possible»), no un
+   «Cargando…». El HTML lo arma `esqueletoHTML(etiqueta,formas,clase)` en
+   src/app/estado-y-notas.js; cada pantalla pone sus medidas con su clase.
+   El gris sale de --fg al 10 %, igual de visible sobre --card, --bg o el fondo
+   agrupado, en claro y en oscuro (con --muted quedaba casi blanco sobre blanco).
+   - .esq: pieza base (gris, radio 8px). Va en todas las formas.
+   - .esq-barra: una línea de texto del cuerpo; .esq-barra.corta, al 60 %.
+   - .esq-circulo: avatar o ícono de 40px.
+   - .esq-bloque: una tarjeta; el alto lo pone la pantalla.
+   - .esq-fila: fila de lista (círculo + barras), 14px entre piezas.
+   El brillo solo corre si la persona no pidió reducir el movimiento. */
+.esq{display:block;border-radius:8px;background:color-mix(in srgb,var(--fg),transparent 90%);}
+.esq-barra{height:1em;}
+.esq-barra.corta{width:60%;}
 .esq-circulo{width:40px;height:40px;border-radius:50%;flex-shrink:0;}
-.esq-texto{flex:1;height:32px;}
+.esq-bloque{min-height:4rem;border-radius:14px;}
+.esq-fila{display:flex;align-items:center;gap:14px;padding:12px 0;}
 @media (prefers-reduced-motion:no-preference){.esq{animation:esq-brillo 1.4s ease-in-out infinite;}}
 @keyframes esq-brillo{0%,100%{opacity:1}50%{opacity:.55}}
+/* Esqueleto de Amigos: la forma de la pantalla sobre la base de arriba. */
+.amigos-esqueleto{padding:16px 0;}
+.esq-avatar{width:80px;height:80px;border-radius:50%;flex-shrink:0;}
+.esq-linea{flex:1;height:44px;}
+.esq-texto{flex:1;height:32px;}
 .amigo-ver-semana{margin:0 0 4px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
 .amigo-semana .horario-semana-cabecera{background:var(--bg2);}
 .amigo-semana-leyenda{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}

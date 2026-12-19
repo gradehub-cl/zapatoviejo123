@@ -85,6 +85,13 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 // externo estaría en zona muerta temporal. Reventaría el arranque de la app.
 function idSeguro(v){return (typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))?v:uid();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// Esqueleto de carga de cualquier pantalla: la forma de lo que viene (HIG:
+// Loading). Lectores de pantalla oyen solo `etiqueta` («Cargando amigos»); las
+// `formas` (spans `.esq` de styles.css, HTML de confianza armado por quien
+// llama) quedan ocultas para ellos. `clase` pone las medidas de la pantalla.
+function esqueletoHTML(etiqueta,formas,clase=''){
+  return `<div class="esqueleto${clase?' '+esc(clase):''}" role="status" aria-label="${esc(etiqueta)}"><div aria-hidden="true">${formas}</div></div>`;
+}
 // data-args="${argsAccion(a,b)}": JSON escapado para ir dentro de un atributo entre comillas dobles.
 function argsAccion(...valores){
   return JSON.stringify(valores).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
