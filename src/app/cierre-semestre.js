@@ -244,7 +244,7 @@ function opcionesSiguientePaso({conProximo,conMalla,verano=null,conOpiniones=fal
 }
 function mallaTieneSemestre(estado,sem){
   const e=estado||S;
-  return !!(e.carrera&&sem&&(((mallaFor(e.tenant,e.carrera)||{})[e.carrera]||{})[sem]||[]).length);
+  return !!(e.carrera&&sem&&((mallaDeCarrera(e.tenant,e.carrera)||{})[sem]||[]).length);
 }
 // «siguiente» es el semestre al que ya se subió al archivar (null si no subió).
 function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false,siguiente=null}={}){

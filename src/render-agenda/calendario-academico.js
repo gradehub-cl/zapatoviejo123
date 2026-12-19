@@ -1,5 +1,5 @@
 // Calendario académico de la universidad de la cuenta, al pie de la Agenda.
-// Solo en la app y solo con calendario oficial cargado (src/data/calendarios-academicos.js).
+// En la app y la web (desde 2026-12-19), solo con calendario oficial cargado (src/data/calendarios-academicos.js).
 // Muestra lo que está pasando ahora y lo que viene, sin tocar las fechas propias.
 const MESES_CAL_ACADEMICO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function fechaCalAcademico(iso){
@@ -28,7 +28,6 @@ function hitosCalendarioAcademico(tenant,ahora=new Date(),max=4){
   return hitos.length?{cal,hitos}:null;
 }
 function calendarioAcademicoHTML(ahora=new Date()){
-  if(typeof enAppNativa==='function'&&!enAppNativa())return '';
   if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return '';
   const datos=hitosCalendarioAcademico(S.tenant,ahora);
   if(!datos)return '';
