@@ -3,19 +3,32 @@
 function mallaFaltantes(){
   if(!S.carrera) return [];
   // En TAV no hay ramos de malla que sugerir.
-  const ramos=enVerano()?[]:((mallaFor(S.tenant,S.carrera)[S.carrera]||{})[S.careerSemestre]||[]);
+  const ramos=enVerano()?[]:((mallaPropiaCargando()||{})[S.careerSemestre]||[]);
   return ramos.filter(nombre=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(nombre)))return false;
     // Un curso ya inscrito puede tener un nombre anterior al de la malla.
     return S.tenant!=='uc'||!ramoConSigla(siglaCatalogoUC(nombre));
   });
 }
+// La malla de la carrera, también la que vive en su archivo diferido (UAI,
+// UAndes, UDD y la mayoría de las carreras UC y UChile). Antes se miraba solo
+// la malla base: a esas carreras Inicio no les ofrecía «Ver ramos de mi malla»
+// y el botón decía que no había malla. Si el archivo no ha llegado, se pide y
+// se repinta Inicio al llegar.
+function mallaPropiaCargando(){
+  const malla=mallaDeCarrera(S.tenant,S.carrera);
+  if(!malla&&typeof ARCHIVO_MALLAS!=='undefined'&&ARCHIVO_MALLAS[S.tenant]&&!mallasExtraDe(S.tenant))
+    cargarMallasUC(S.tenant).then(ok=>{if(ok&&mallaDeCarrera(S.tenant,S.carrera)&&typeof renderHome==='function')renderHome();}).catch(()=>{});
+  return malla;
+}
 let _mallaSel={}, _mallaList=[];
-function openMallaModal(){
+async function openMallaModal(){
   if(!S.carrera){showToast('Primero elige tu carrera en Ajustes');return;}
+  if(!mallaDeCarrera(S.tenant,S.carrera)&&typeof ARCHIVO_MALLAS!=='undefined'&&ARCHIVO_MALLAS[S.tenant])
+    await cargarMallasUC(S.tenant).catch(()=>false);
   _mallaList=mallaFaltantes();
   if(!_mallaList.length){
-    const hayMalla=Object.keys((mallaFor(S.tenant,S.carrera)[S.carrera]||{})).length>0;
+    const hayMalla=Object.keys(mallaDeCarrera(S.tenant,S.carrera)||{}).length>0;
     showToast(hayMalla?'Ya tienes los ramos obligatorios de tu semestre':'Aún no tenemos la malla de tu carrera — agrega tus ramos con el botón +');
     return;
   }
