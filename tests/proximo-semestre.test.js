@@ -224,6 +224,15 @@ console.log('\nPantalla con Supabase de mentira');
   run('proximoVerHorarios()');
   run("proximoAlternarDia('L',null)");
   chk('sigue mostrando carga al marcar día libre',/Buscando secciones/.test(elementos['px-horarios'].innerHTML));
+  // En la app, mientras tanto va el esqueleto de la semana y no el párrafo.
+  const enAppAntes=run('enAppNativa');
+  run('enAppNativa=()=>true');
+  run('proximoPintarHorarios()');
+  chk('en la app: esqueleto con role="status" y etiqueta, sin el párrafo',/class="esqueleto px-esqueleto" role="status" aria-label="Buscando secciones en /.test(elementos['px-horarios'].innerHTML)&&!/px-nota/.test(elementos['px-horarios'].innerHTML));
+  chk('en la app, vista ancha: la variante de la grilla grande',/class="esqueleto px-esqueleto px-esqueleto-grande" role="status" aria-label="Buscando secciones en /.test(run('proximoBuscandoHTML(true)')));
+  ctx.__enAppAntes=enAppAntes;run('enAppNativa=__enAppAntes');
+  run('proximoPintarHorarios()');
+  chk('en la web: el texto de siempre, byte a byte',elementos['px-horarios'].innerHTML==='<p class="px-nota">Buscando secciones en BuscaCursos…</p>');
   resolverOferta({data:[],error:null});
   await pausa();
   chk('el mensaje de oferta vacía aparece solo después de la respuesta',/todavía no publica/.test(elementos['px-horarios'].innerHTML));
