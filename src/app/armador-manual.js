@@ -341,7 +341,7 @@ function armadorManualPintarGrilla(){
   const guardar=!_manual.bloques.length?''
     :g&&!cambios?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(g.nombre)}»</p>`
     :`<button type="button" class="ah-principal am-guardar" data-am="guardar">${g?'Guardar cambios':'Guardar horario'}</button>`;
-  const fuente=t.generica?'':`<p class="px-nota am-fuente">Bloques de ${esc(t.nombre)}${t.porConfirmar?', por confirmar con la universidad':''}.${t.fuente?` <a href="${esc(t.fuente)}" target="_blank" rel="noopener">Fuente</a>`:''}</p>`;
+  const fuente=t.generica?'':`<p class="px-nota am-fuente">${t.porConfirmar?'Horas de cada':'Horas oficiales de cada'} ${esc(t.nombre.charAt(0).toLowerCase()+t.nombre.slice(1))}${t.porConfirmar?', por confirmar con la universidad':''}.${t.fuente?` <a href="${esc(t.fuente)}" target="_blank" rel="noopener">Fuente</a>`:''}</p>`;
   zona.innerHTML=`<p class="am-instruccion" role="status">${esc(instruccion)}</p>
     ${activo?armadorManualSeccionHTML(activo):''}
     ${_manual.ramos.length?tipos:''}

@@ -184,13 +184,13 @@ function opcionesBloquesEditor(tenant,carrera){
   const t=typeof bloquesHorarioDe==='function'?bloquesHorarioDe(tenant,carrera):null;
   if(!t||!t.bloques.length)return null;
   const min=h=>{const [a,b]=String(h).split(':').map(Number);return a*60+b;};
-  const solos=t.bloques.map(b=>({valor:b.inicio+'|'+b.fin,texto:`${b.etiqueta} · ${b.inicio}–${b.fin}`}));
+  const solos=t.bloques.map(b=>({valor:b.inicio+'|'+b.fin,texto:`${b.rotulo||b.etiqueta} · ${b.inicio}–${b.fin}`}));
   const pares=[];
   for(let i=0;i+1<t.bloques.length;i++){
     const a=t.bloques[i],b=t.bloques[i+1];
     if(t.almuerzo&&a.fin===t.almuerzo[0])continue;
     if(min(b.inicio)-min(a.fin)>20)continue;
-    pares.push({valor:a.inicio+'|'+b.fin,texto:`${a.etiqueta} y ${b.etiqueta} · ${a.inicio}–${b.fin}`});
+    pares.push({valor:a.inicio+'|'+b.fin,texto:`${a.rotulo||a.etiqueta} y ${b.rotulo||b.etiqueta} · ${a.inicio}–${b.fin}`});
   }
   return {nombre:t.nombre,solos,pares};
 }
