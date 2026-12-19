@@ -104,13 +104,14 @@ const estadoRp=n=>{vm.runInContext(`currentUser={id:'x'};rpConsulta='calculo';rp
 chk('un resultado se lee «1 ramo»',estadoRp(1)==='1 ramo');
 chk('varios siguen en plural',estadoRp(3)==='3 ramos');
 
-// Coordinado solo cuando se sabe (Lucas 16-12): por malla o fuera de malla no sale nada.
+// Coordinado con la regla de toda la app (Lucas 19-12, cambia la del 16-12):
+// después del programa y los reportes, la malla como criterio adicional.
 (async()=>{
   const cs=f=>vm.runInContext(`coordinacionRamo=()=>(${JSON.stringify(f)});asegurarMallasCoordinacion=async()=>{};rpCoordinacionSabida({nombre:'Ramo Sintético'},'uc')`,ctx);
   chk('el programa dice coordinado',await cs({coordinado:true,fuente:'programa'})===true);
   chk('los reportes dicen que cambia por profe',await cs({coordinado:false,fuente:'reportes'})===false);
-  chk('solo por estar en la malla no se afirma',await cs({coordinado:true,fuente:'malla'})===null);
-  chk('ni por estar fuera de la malla',await cs({coordinado:false,fuente:'fuera-de-malla'})===null);
+  chk('un ramo de malla es coordinado',await cs({coordinado:true,fuente:'malla'})===true);
+  chk('un electivo u OFG fuera de la malla no lo es',await cs({coordinado:false,fuente:'fuera-de-malla'})===false);
   chk('sin dato, nada',await cs(null)===null);
   // Ficha de profesor (Lucas 16-12): mismo profe por nombre, una fila por
   // profe en la búsqueda y cifras ponderadas por cuántas personas hay detrás.
