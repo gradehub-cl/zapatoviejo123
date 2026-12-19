@@ -72,9 +72,17 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
     docenteFichaActual=d;
     const {nombre,mio,calif,contexto}=d,quien=nombre||mio,mia=Number(calif.mi_estrellas)||0;
     const nota=quien?htmlResumenCalificacion(calif):'',promedioAccesible=nota?`. Promedio ${promedioCalificacionTexto(calif.promedio)} de 5`:'';
-    raiz.innerHTML=quien?`${calif.puede_calificar===true&&(abierta||mia)?`<button type="button" aria-label="${esc(`Profesor ${quien}${promedioAccesible}. ${mia?'Editar tu calificación':'Calificar profesor'}`)}"><span>${esc(nombreCorto(quien))}${nota}</span></button>`:`<span>${esc(nombreCorto(quien))}${nota}</span>`}`:'';
+    // Rediseño 2026-12 (Lucas): la línea bajo el título abre la ficha del profe
+    // (sus ramos y opiniones). Calificarlo sigue en el botón «Calificar».
+    const ficha=quien&&typeof fichaProfeDisponible==='function'&&fichaProfeDisponible();
+    const calificable=calif.puede_calificar===true&&(abierta||mia);
+    raiz.innerHTML=quien?`${ficha||calificable?`<button type="button" aria-label="${esc(`Profesor ${quien}${promedioAccesible}. ${ficha?'Ver su ficha':mia?'Editar tu calificación':'Calificar profesor'}`)}"><span>${esc(nombreCorto(quien))}${nota}</span>${ficha?'<svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>':''}</button>`:`<span>${esc(nombreCorto(quien))}${nota}</span>`}`:'';
     const tocar=raiz.querySelector('button');
-    if(tocar)tocar.onclick=()=>{if(docenteFichaDeRamo(r)===d)abrirCalificarProfesor(r,contexto,d);};
+    if(tocar)tocar.onclick=()=>{
+      if(docenteFichaDeRamo(r)!==d)return;
+      if(ficha){if(typeof hojaResumenRamoActual!=='undefined')hojaResumenRamoActual=null;abrirFichaProfesor(quien,{r});}
+      else abrirCalificarProfesor(r,contexto,d);
+    };
     const faltaProfesor=abierta&&calif.puede_calificar===true&&!mia,faltaRamo=abierta&&ramo?.puede_calificar===true&&!ramo.mia;
     const texto=faltaProfesor&&faltaRamo?'Calificar':faltaRamo?'Calificar ramo':'Calificar profesor';
     boton.innerHTML=`<span aria-hidden="true">★</span><span>${texto}</span>`;

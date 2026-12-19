@@ -35,10 +35,12 @@ assert.doesNotMatch(barra,/33\.33%/);
 run('renderRamo()');
 const juntar=n=>(n.innerHTML||'')+(n.children||[]).map(juntar).join('');
 const html=Object.values(ids).map(juntar).join('\n')+Object.values(ids).map(n=>n.textContent||'').join('\n');
-assert.match(html,/33,33% · promedio de 2/,'fila de controles con coma');
-assert.match(html,/12,5% de la nota final/,'fila de nota directa con coma');
-assert.match(html,/20% · 2 notas/,'un entero sigue sin decimales');
-assert.match(html,/65,83% ponderado/,'contexto bajo el título con coma');
+// Rediseño 2026-12: «Controles · 33,33 %» en el encabezado y cuánto vale cada casilla en su fila.
+assert.match(html,/Controles · 33,33 %/,'fila de controles con coma');
+assert.match(html,/Prueba · 12,5 %/,'fila de nota directa con coma');
+assert.match(html,/Talleres · 20 %/,'un entero sigue sin decimales');
+assert.doesNotMatch(html,/vale \d/,'si no suman 100 % no se dice cuánto vale cada casilla: manda el aviso');
+assert.match(html,/65,83 % ponderado/,'contexto bajo el título con coma');
 assert.match(html,/suman <b>65,83%<\/b>/,'aviso de ponderación con coma');
 for(const malo of ['33.33%','12.5%','65.83%'])assert(!html.includes(malo),'sin '+malo+' con punto');
 assert.equal(run('JSON.stringify(S)'),antes,'pintar la ficha no cambia la pauta ni las notas');

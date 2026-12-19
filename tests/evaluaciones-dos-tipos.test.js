@@ -35,7 +35,7 @@ ctx.__antes=JSON.stringify(guardado);
 const html=cargar(guardado);
 const avg=run('ramoAvg(S.ramos[0])');
 chk('Solemne 1 (lista de una nota) es una fila con su nota',/"setDirectNota" data-args="\[&quot;s1&quot;/.test(html)&&!/"agregarNotaLista" data-args="\[&quot;s1&quot;\]"/.test(html));
-chk('Solemne 2 (lista vacía) es una fila con "+ Nota"',/data-cat-id="s2"[^>]*>\+ Nota</.test(html)&&!/agregarNotaLista\('s2'\)/.test(html));
+chk('Solemne 2 (lista vacía) es una fila con "+ Nota"',/data-cat-id="s2"[^>]*><svg[^>]*><path d="M12 5v14M5 12h14"/.test(html)&&!/agregarNotaLista\('s2'\)/.test(html));
 chk('la lista con dos notas sigue como grupo',/"agregarNotaLista" data-args="\[&quot;ct&quot;\]"/.test(html));
 chk('el dato guardado no cambia',run(`S.ramos[0].categorias.filter(c=>c.directNota===false).map(c=>c.id).join()`)==='s1,s2,ct');
 run(`setDirectNota('s1','6,0')`);

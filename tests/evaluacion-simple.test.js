@@ -63,7 +63,7 @@ chk('respeta un directNota:false existente',
 
 console.log('\n=== "Configurar pauta" era jerga ===');
 chk('el botón de la ficha dice Editar evaluaciones',
-  /Editar evaluaciones<\/button>/.test(fs.readFileSync(raiz + 'index.html', 'utf8')));
+  /aria-label=\"Editar evaluaciones\">Editar<\/button>/.test(fs.readFileSync(raiz + 'index.html', 'utf8')));
 chk('el modal ya no se llama Configurar pauta', !/Configurar pauta/.test(src));
 
 console.log('\n=== Un ramo del catálogo sin pauta tiene un camino claro ===');
