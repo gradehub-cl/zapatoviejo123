@@ -57,7 +57,30 @@ chk('UDD 70 minutos; UAndes 50 minutos y marcada por confirmar; UAI sin tabla',(
   const ua=run('bloquesHorarioDe("uandes")');
   assert.equal(ua.porConfirmar,true);ua.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),50));
   assert.equal(run('bloquesHorarioDe("uai")'),null);
-  assert.equal(run('bloquesHorarioDe("udp")'),null);
+  assert.equal(run('bloquesHorarioDe("unab")'),null);
+});
+chk('UDP, USACH, USM, UCSC y PUCV con sus tablas (2026-12-19)',()=>{
+  const udp=run('bloquesHorarioDe("udp")');
+  assert.equal(udp.bloques.length,10);assert.equal(udp.porConfirmar,false);
+  udp.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),80));
+  assert.equal(udp.bloques[9].fin,'23:00');
+  const usach=run('bloquesHorarioDe("usach")');
+  assert.equal(usach.bloques.length,9);usach.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),80));
+  assert.deepEqual(usach.almuerzo,['12:45','13:45']);
+  const usm=run('bloquesHorarioDe("usm")');
+  assert.equal(usm.porConfirmar,true);usm.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),70));
+  assert.equal(usm.bloques[0].rotulo,'1-2');assert.equal(usm.bloques[4].inicio,'14:40');
+  const ucsc=run('bloquesHorarioDe("ucsc")');
+  assert.equal(ucsc.bloques.length,15);assert.equal(ucsc.bloques[0].inicio,'08:10');assert.equal(ucsc.bloques[14].fin,'23:00');
+  const pucv=run('bloquesHorarioDe("pucv")');
+  assert.equal(pucv.porConfirmar,true);assert.equal(pucv.bloques[0].inicio,'08:50');assert.equal(pucv.bloques.at(-1).fin,'22:50');
+  pucv.bloques.forEach(b=>assert.equal(min(b.fin)-min(b.inicio),70));
+});
+chk('el editor nombra los bloques USM como los conocen («1-2»)',()=>{
+  const usm=run('opcionesBloquesEditor("usm")');
+  assert.ok(usm.solos.some(o=>o.valor==='08:15|09:25'&&o.texto==='1-2 · 08:15–09:25'));
+  assert.ok(usm.pares.some(o=>o.texto==='1-2 y 3-4 · 08:15–10:50'));
+  assert.ok(!usm.pares.some(o=>o.valor==='12:30|15:50'),'7-8 y 9-10 cruzan el almuerzo');
 });
 chk('devuelve copias: cambiar el resultado no cambia la tabla',()=>{
   run('(()=>{const t=bloquesHorarioDe("udd");t.bloques[0].inicio="00:00";return 1;})()');
