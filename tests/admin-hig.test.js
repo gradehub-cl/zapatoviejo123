@@ -248,4 +248,11 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../sr
  ctx.dos=[{user_id:'p-dos',nombre:'Docente sintético',estado:'aprobado',anuncios:[{...anuncio,id:'d1'},{...anuncio,id:'d2'}]}];
  assert.match(run('panelAdminHigHTML(uno,new Date("2026-09-02T00:00:00Z"),[],"anuncios")'),/id="admin-hig-cantidad"[^>]*>1 anuncio</);
  assert.match(run('panelAdminHigHTML(dos,new Date("2026-09-02T00:00:00Z"),[],"anuncios")'),/id="admin-hig-cantidad"[^>]*>2 anuncios</);
+ // Segmentados de Admin a 44 pt de alto (HIG Buttons y Accessibility): ninguna regla los deja más bajos.
+ const css=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ for(const sel of ['.adm .pe-periodos button','.adm-lista .adm-seg button']){
+  const altos=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m=>m[1].split(',').some(s=>s.trim()===sel)).flatMap(m=>[...m[2].matchAll(/(?:^|;)\s*(?:min-)?height:\s*([^;]+)/g)].map(a=>a[1].trim()));
+  assert.ok(altos.length,`${sel} declara su alto mínimo`);
+  for(const alto of altos){const px=/^(\d+(?:\.\d+)?)px$/.exec(alto);assert.ok(px&&Number(px[1])>=44,`${sel} no baja de 44px (dice ${alto})`);}
+ }
 })().catch(e=>{console.error(e);process.exitCode=1;});
