@@ -171,7 +171,7 @@ function filasNotasRamoHTML(titulo,grupos,quien,{profe=false}={}){
 }
 function periodoRamoTexto(p){const m=/^(\d{4})-([12v])$/.exec(String(p||''));return !m?'':m[2]==='v'?`${nombreVerano()} ${m[1]}`:`${m[1]}-${m[2]}`;}
 function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
- if(!dificultadDisponible(d))return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Aún no hay suficientes notas finales.</p></section>`;
+ if(!dificultadDisponible(d))return compacto&&typeof datoFichaProfe==='function'?'<p class="rv-sin-notas" role="status">Aún no hay suficientes notas finales.</p>':`<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Aún no hay suficientes notas finales.</p></section>`;
  const periodos=(Array.isArray(d.periodos)?d.periodos:[]).filter(g=>grupoNotasValido(g)&&periodoRamoTexto(g.periodo));
  const tramos=[1,2,3,4].map(i=>{const t=(Array.isArray(d.tramos)?d.tramos:[]).find(x=>x?.tramo===i);return {i,pct:pctRamoValido(t?.pct)?t.pct:0};});
  const etiquetasTramo=['bajo 4,0','4,0 a 4,9','5,0 a 5,9','6,0 a 7,0'],moda=tramos.reduce((m,x)=>x.pct>m.pct?x:m,{pct:0});
@@ -190,7 +190,12 @@ function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
  const rango=periodos.length>1?` entre ${periodoRamoTexto(periodos[periodos.length-1].periodo)} y ${periodoRamoTexto(periodos[0].periodo)}`:periodos.length?` en ${periodoRamoTexto(periodos[0].periodo)}`:'';
  // Compacto (Ramos y profes): el score ya resume; primero el reparto de notas
  // finales y las cifras en una línea, sin anillos que repitan el score.
- const cifras=`<p class="rr-cifras-linea"><span>Promedio final <b>${decimalRamo(d.promedio)}</b></span><span>Aprueba <b>${d.aprueban}%</b></span></p>`;
+ // En rectángulos, como en las variantes por profe (Lucas, 19-12).
+ const cifras=typeof datoFichaProfe==='function'?`<div class="fp-datos rv-notas">${datoFichaProfe(decimalRamo(d.promedio),'Promedio final')}${datoFichaProfe(d.aprueban+'%','Aprueban')}</div>`
+  :`<p class="rr-cifras-linea"><span>Promedio final <b>${decimalRamo(d.promedio)}</b></span><span>Aprueba <b>${d.aprueban}%</b></span></p>`;
+ // Compacto (Ramos y profes, Lucas 19-12): solo los rectángulos, sin tarjeta,
+ // sin texto ni notas por profe (en un coordinado, de los profes solo van sus estrellas).
+ if(compacto&&typeof datoFichaProfe==='function')return cifras;
  return `<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p>Notas finales de ${d.total} cursadas${esc(rango)}, de quienes cerraron el ramo en GradeHub.</p>
  ${compacto?reparto+cifras:''}${compacto?'':`<div class="stats-anillos-fila rr-anillos">
   ${anilloRamoHTML({fraccion:escala7Ramo(d.promedio),valor:decimalRamo(d.promedio),de:'de 7',pie:'Promedio final',etiqueta:`Promedio final ${decimalRamo(d.promedio)} de 7`})}
