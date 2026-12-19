@@ -124,11 +124,8 @@ function siguienteEvaluacionAgenda(actual,pendientes){
   // Las rendidas no pertenecen a la lista de pendientes, pero desde su detalle
   // todavía conviene saber cuál es la próxima cosa que sí queda por preparar.
   if(!actual.fecha)return cronologia[0]||null;
-  return cronologia.find(e=>{
-    const fechaActual=`${actual.fecha}T${actual.hora||'00:00'}`;
-    const fechaCandidata=`${e.fecha}T${e.hora||'00:00'}`;
-    return fechaCandidata>fechaActual;
-  })||null;
+  // Mismo criterio que la lista: sin hora queda al final de su día.
+  return cronologia.find(e=>compararFechaAgenda(e,actual)>0)||null;
 }
 
 function detalleEvaluacionAgendaHTML(e,pendientes){
