@@ -9089,6 +9089,12 @@ html.landing,html.landing body{overflow:hidden}
 .centro-miembro-t{flex:1;min-width:0;display:flex;flex-direction:column;}
 .centro-miembro-t b{font-weight:600;}
 .centro-miembro-t span{color:var(--fg2);font-size:.8125rem;}
+/* Carga de las listas del centro (app): dos filas con el alto de un ítem real,
+   título y meta, con las piezas `.esq` de la base. */
+.centro-esqueleto .centro-miembro-t{gap:10px;padding:3px 0;}
+.centro-esqueleto .centro-miembro-t .esq-barra:first-child{width:85%;}
+.centro-esqueleto .esq-barra.centro-stat-fecha{flex:0 0 56px;margin:3px 20px 0 0;padding:0;}
+.centro-esqueleto-stats+.centro-nota{margin-top:10px;}
 .centro-quitar,.centro-accion,.centro-link{min-height:44px;border:0;background:none;font:inherit;cursor:pointer;color:var(--primary);font-weight:600;}
 .centro-quitar{padding:0 4px;color:var(--fg2);}
 .centro-accion{width:100%;text-align:left;padding:0;}
