@@ -13,6 +13,7 @@
 		C0A100000000000000000002 /* CompartirPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A100000000000000000001 /* CompartirPlugin.swift */; };
 		C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A200000000000000000001 /* PortalUCPlugin.swift */; };
 		C0A200000000000000000004 /* PortalUCPolitica.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A200000000000000000003 /* PortalUCPolitica.swift */; };
+		C0A300000000000000000002 /* FENPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A300000000000000000001 /* FENPlugin.swift */; };
 		A6E300000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		A6E300000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6E300000000000000000003 /* PrivacyInfo.xcprivacy */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -69,6 +70,7 @@
 		C0A100000000000000000001 /* CompartirPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompartirPlugin.swift; sourceTree = "<group>"; };
 		C0A200000000000000000001 /* PortalUCPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalUCPlugin.swift; sourceTree = "<group>"; };
 		C0A200000000000000000003 /* PortalUCPolitica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalUCPolitica.swift; sourceTree = "<group>"; };
+		C0A300000000000000000001 /* FENPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FENPlugin.swift; sourceTree = "<group>"; };
 		A6E300000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A6E300000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				C0A100000000000000000001 /* CompartirPlugin.swift */,
 				C0A200000000000000000001 /* PortalUCPlugin.swift */,
 				C0A200000000000000000003 /* PortalUCPolitica.swift */,
+				C0A300000000000000000001 /* FENPlugin.swift */,
 				A6E000000000000000000003 /* App.entitlements */,
 				A6E300000000000000000001 /* PrivacyInfo.xcprivacy */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -328,6 +331,7 @@
 				C0A100000000000000000002 /* CompartirPlugin.swift in Sources */,
 				C0A200000000000000000002 /* PortalUCPlugin.swift in Sources */,
 				C0A200000000000000000004 /* PortalUCPolitica.swift in Sources */,
+				C0A300000000000000000002 /* FENPlugin.swift in Sources */,
 				A6E100000000000000000002 /* ActividadPrueba.swift in Sources */,
 				A6E800000000000000000002 /* Resumen.swift in Sources */,
 				A6E800000000000000000005 /* Atajos.swift in Sources */,

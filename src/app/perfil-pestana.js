@@ -72,6 +72,7 @@ const PERFIL_ACCIONES={
   calculadora:()=>openCalculadoraApp(),
   ficha:()=>openAvanceCurricular(),
   miuc:()=>traerTodoDePortalUC(),
+  fen:()=>traerTodoDeFEN(),
   horario:()=>abrirImportarHorarioBuscacursos(),
   // Como en Ajustes de iOS: cerrar sesión se confirma, porque un toque por
   // error te saca de la app. Las notas quedan en la cuenta.
@@ -129,7 +130,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -137,6 +138,8 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conHorario=f
   const semestre=[['academico','Universidad y carrera'],['calendario','Calendario']];
   // Mi UC primero: con un login trae el semestre y los semestres pasados (portal-uc.js).
   if(conMiUC)semestre.unshift(['miuc','Traer todo desde Mi UC']);
+  // Lo mismo en la FEN, desde Docencia Web (fen-docencia.js).
+  if(conFEN)semestre.unshift(['fen','Traer todo desde la FEN']);
   if(conCanvas)semestre.push(['canvas','Canvas']);
   if(hayRamos)semestre.push(['archivar','Archivar semestre']);
   const herramientas=[['calculadora','Calculadora de nota']];
@@ -176,6 +179,7 @@ function renderPerfil(){
     conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
     conMiUC:typeof portalUCDisponible==='function'&&portalUCDisponible(),
+    conFEN:typeof fenDocenciaDisponible==='function'&&fenDocenciaDisponible(),
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),
     conUsername:!!(typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username),
