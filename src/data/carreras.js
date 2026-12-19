@@ -750,6 +750,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería en Información y Control de Gestión',malla:'IICG',alias:['IICG','Control de Gestión']},
     {n:'Contador Auditor (plan 2026)',malla:'UCH-CA-2026',desdeIngreso:2026,alias:['Auditoría','Mod 1D']},
     {n:'Contador Auditor',malla:'UCH-CA-2020',hastaIngreso:2025,semestres:10,alias:['Auditoría']},
+    {n:'Contador Auditor (plan 2013)',malla:'UCH-CA-2013',hastaIngreso:2019,semestres:10,alias:['Contador Auditor','Auditoría']},
     // Ciencias Físicas y Matemáticas. Se entra al Plan Común y la especialidad
     // se elige después: igual que los majors UC, las especialidades no salen
     // en el onboarding y se eligen desde Ajustes (Lucas, 2026-11-23).

@@ -231,7 +231,7 @@ console.log('\n=== Todos pueden decir qué estudian ===');
 const DECL = run('CARRERAS_DECLARABLES');
 const declarables = run('carrerasDeclarables');
 chk('la oferta de pregrado completa de la UC y de la U. de Chile',
-  DECL.uc.length > 40 && DECL.fen.length === 96); // 81 + 5 menciones de Tecnología Médica + 8 especialidades de Interpretación Musical + 2 menciones de Bachillerato
+  DECL.uc.length > 40 && DECL.fen.length === 97); // 81 + 5 menciones de Tecnología Médica + 8 especialidades de Interpretación Musical + 2 menciones de Bachillerato + Contador Auditor plan 2013
 // La U. de Chile completa entra sin tocar a la FEN: las tres carreras que ya
 // eligieron cientos de cuentas conservan su nombre exacto y su malla.
 chk('las tres de la FEN siguen iguales',
