@@ -6534,7 +6534,6 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .adm .adm-conversion .clase-embudo-fila:last-child .clase-barra i{background:var(--est-sel);}
 .adm .adm-tasa{margin-top:auto;padding-top:20px;display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--fg2);}
 .adm-tasa strong{font-size:40px;line-height:1;font-weight:600;letter-spacing:-.035em;color:var(--fg);font-variant-numeric:tabular-nums;}
-.adm-pendiente-quieto{color:var(--fg2);}
 .adm-tarjeta-cabeza{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 10px;}
 .adm .adm-tarjeta-cabeza .pe-sub{font-size:12.5px;color:var(--fg3);padding-right:12px;}
 .adm .pe-periodos{display:inline-flex;gap:0;background:var(--est-tile);border-radius:12px;padding:3px;}
@@ -7104,10 +7103,6 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .adu .adu-tema-actual{min-height:18px;padding:0 4px;font-size:.75rem;color:var(--fg3);}
 .adu .adu-tema:focus-visible,.adu .adu-festivos>summary:focus-visible{outline:2px solid var(--est-sel);outline-offset:3px;}
 .adu [data-tema-festivo-estado]:empty{display:none;}
-.adu #admin-reportes-programa{margin:16px 0 0;padding:clamp(16px,2vw,24px);border:1px solid var(--est-linea);border-radius:24px;background:var(--card);}
-.adu #admin-reportes-programa .admin-hig-lista{margin-top:12px;}
-.adu #admin-reportes-programa .admin-revision{padding:12px 0;}
-.adu #admin-reportes-programa .admin-revision:last-child{padding-bottom:0;border-bottom:0;}
 @media(max-width:830px){.adu-columnas{grid-template-columns:minmax(0,1fr);}}
 
 /* Beneficios del programa: controles en filas, sin alterar las notas ingresadas. */
