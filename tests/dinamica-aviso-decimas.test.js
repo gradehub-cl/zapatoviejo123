@@ -28,7 +28,7 @@ const pintar=(controles,faltas)=>{ctx.__c=controles;ctx.__f=faltas;
     S.ramos.push({id:'r1',nombre:'Dinámica',color:'#6d5dd3',creditos:10,origen:null,gates:p.gates||[],aporta:p.aporta,categorias:cats,bonus:p.bonus,bonusIngresado:__f==null?null:{talleres:__f}});
     currentRamoId='r1';renderRamo();`,ctx);
   return juntar(byId('cat-list'));};
-const fila=html=>{const i=html.indexOf('>Controles<');return html.slice(i,i+900);};
+const fila=html=>{const i=html.indexOf('>Controles ·');return html.slice(i,i+900);};
 
 console.log('\n=== Controles con las décimas ===');
 let h=fila(pintar([4,4,4],2));

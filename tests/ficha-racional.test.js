@@ -18,8 +18,8 @@ assert.equal(run('JSON.stringify(S)'),antes,'dibujar la barra no cambia la cuent
 // Lucas, 2026-11-03: la ficha vuelve al mensaje; el medidor queda en Estadísticas.
 const texto=html=>html.replace(/<[^>]*>/g,'');
 const mensaje=run('medidorFichaHTML(notaNecesariaParaAprobar(S.ramos[0]).valor)');
-assert.equal(texto(mensaje),'Necesitas 4,1 en lo pendiente para aprobar','misma meta del motor, con coma decimal');
-assert.match(mensaje,/aria-label="Necesitas 4,1 en lo pendiente para aprobar"/);
+assert.equal(texto(mensaje),'Necesitas 4,1 en lo que falta para aprobar','misma meta del motor, con coma decimal');
+assert.match(mensaje,/aria-label="Necesitas 4,1 en lo que falta para aprobar"/);
 assert.match(mensaje,/<strong style="color:var\(--yellow\)">4,1<\/strong>/,'semáforo de exigencia del motor');
 assert.doesNotMatch(mensaje,/<svg|role="img"|ficha-medidor/);
 const imposible=run("medidorFichaHTML(8,' cátedra')");
@@ -28,7 +28,7 @@ assert.match(imposible,/aria-label="Ya no es posible aprobar cátedra"/);
 assert.doesNotMatch(imposible,/<strong|8|—|<svg/,'sin cifra imposible ni medidor');
 assert.equal(texto(run('medidorFichaHTML(Infinity)')),'Ya no es posible aprobar');
 assert.equal(texto(run("medidorFichaHTML(4.1,'',true)")),'Con 4,1 en cada evaluación pendiente llegas al 4,0','conserva la condición de las compuertas');
-assert.equal(texto(run("medidorFichaHTML(4.1,' cátedra')")),'Necesitas 4,1 en lo pendiente para aprobar cátedra');
+assert.equal(texto(run("medidorFichaHTML(4.1,' cátedra')")),'Necesitas 4,1 en lo que falta para aprobar cátedra');
 for(const [n,color] of [[3,'green'],[4.1,'yellow'],[6,'red']]){
  assert(run('medidorFichaHTML('+n+')').includes('color:var(--'+color+')'),'misma exigencia en los tres niveles');
 }
