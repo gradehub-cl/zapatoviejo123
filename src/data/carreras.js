@@ -301,7 +301,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería de Ejecución en Minas',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-MINAS',semestres:8},
     {n:'Ingeniería de Ejecución en Química',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-QUIMICA',semestres:8},
     {n:'Ingeniería en Agronegocios'},
-    {n:'Ingeniería Estadística'},
+    {n:'Ingeniería Estadística',malla:'USACH-INGENIERIA-ESTADISTICA'},
     {n:'Ingeniería Física',malla:'USACH-INGENIERIA-FISICA',semestres:12},
     {n:'Ingeniería Matemática',malla:'USACH-INGENIERIA-MATEMATICA'},
     {n:'Kinesiología',malla:'USACH-KINESIOLOGIA'},
