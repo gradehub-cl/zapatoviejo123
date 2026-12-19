@@ -47,7 +47,7 @@ chk('mantiene visibles las dos categorías aunque vengan reordenadas',filas.leng
 chk('conserva la categoría válida que venía antes',filas[0]?.innerHTML.includes('segunda evaluación'));
 chk('dibuja la categoría sin notas como una fila vacía',filas[1]?.innerHTML.includes('primera evaluación')&&/class="nota-en-fila"/.test(filas[1]?.innerHTML||''));
 chk('acepta nombre en minúscula, peso como texto, ramo sin gates e id ausente',
-  !error&&filas[0]?.innerHTML.includes('40%')&&filas[1]?.innerHTML.includes('60%'));
+  !error&&filas[0]?.innerHTML.includes('40 %')&&filas[1]?.innerHTML.includes('60 %'));
 
 console.log('\n=== Una categoría abierta no deja la ficha en blanco ===');
 vm.runInContext(`
@@ -155,7 +155,8 @@ vm.runInContext(`
   currentRamoId='ramo-consenso';
 `,ctx);
 error=null;try{val('renderRamo')();}catch(e){error=e;}
-chk('«Ponderaciones según 3 estudiantes», no «según true»',
-  error===null&&byId('pauta-periodo').innerHTML==='<span>Ponderaciones según 3 estudiantes</span>');
+// Rediseño 2026-12: «Ponderaciones de N estudiantes», chico bajo «Evaluaciones».
+chk('«Ponderaciones de 3 estudiantes», no «de true»',
+  error===null&&byId('pauta-periodo').innerHTML==='<span>Ponderaciones de 3 estudiantes</span>');
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);

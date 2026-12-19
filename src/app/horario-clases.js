@@ -151,13 +151,16 @@ function resumenHorarioClases(ramos,ahora=new Date()){
   return {zonaHoraria:ZONA_HORARIO,fechaHoy,clasesHoy,proximaClase:enCurso||clasesProximas[0]||null,clasesProximas};
 }
 const diasBloqueHorario=b=>DIAS_HORARIO.filter(([k])=>b.dias.includes(k)).map(([,nombre])=>nombre.slice(0,3).toLowerCase()).join(', ');
+// Rediseño 2026-12: el horario es una fila de «Sobre el ramo». La sección ya
+// viene en el HTML; si falta (otra pantalla vieja), se crea tras las evaluaciones.
 function pintarHorarioRamo(r){
   const lista=document.getElementById('cat-list');if(!lista||typeof lista.insertAdjacentElement!=='function')return;
   let caja=document.getElementById('ramo-horario');
   if(!caja){caja=document.createElement('section');caja.id='ramo-horario';caja.className='horario-ficha';lista.insertAdjacentElement('afterend',caja);}
   const bloques=copiarHorario(r.horario);
-  caja.innerHTML=`<header><h2>Horario</h2><button type="button" class="horario-accion" data-editar-horario>${bloques.length?'Editar':'Agregar bloque'}</button></header>
-    ${bloques.length?`<ul>${bloques.map(b=>`<li${b.noVoy?' class="no-voy"':''}><span>${esc(diasBloqueHorario(b))}</span><b>${esc(b.inicio)}–${esc(b.fin)}</b><span>${esc([b.tipo,b.sala].filter(Boolean).join(' · ')||'Sin sala')}${b.noVoy?' · No vas':''}</span></li>`).join('')}</ul>`:'<p>Agrega los días y las horas de tus clases.</p>'}`;
+  const linea=b=>`${diasBloqueHorario(b)} ${b.inicio}–${b.fin}${b.noVoy?' (no vas)':''}`;
+  const resumen=!bloques.length?'Agrega tus clases':linea(bloques[0])+(bloques.length>1?` y ${bloques.length-1} más`:'');
+  caja.innerHTML=`<button type="button" class="ficha-fila" data-editar-horario aria-label="${esc(`Horario: ${resumen}. ${bloques.length?'Editar':'Agregar bloque'}`)}"><span class="ficha-fila-ico" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="ficha-fila-txt">Horario<small>${esc(resumen)}</small></span><svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
   caja.querySelector('[data-editar-horario]').addEventListener('click',()=>abrirHorarioRamo(r.id));
 }
 // La hoja de edición sirve para un ramo guardado y para la revisión de la foto

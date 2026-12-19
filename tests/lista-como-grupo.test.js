@@ -35,9 +35,10 @@ const antes=cargar('fen',lista(guardada));
 const pesado=(6*1+4*60)/61;
 chk('el promedio ponderado no cambia',cerca(antes.avg,pesado));
 chk('cada nota sale en su fila con su nombre',(antes.html.match(/<div class="eval-sub/g)||[]).length===3&&/Guía de límites/.test(antes.html)&&/Tarea 2/.test(antes.html));
-chk('la ponderación propia se sigue viendo',/60%/.test(antes.html));
-chk('la pendiente ofrece anotar la nota en la fila',/data-nota-id="c"[^>]*>\+ Nota</.test(antes.html));
-chk('ya no es la tarjeta antigua',!/cat-card|nota-row|add-nota-btn/.test(antes.html)&&/\+ Agregar nota</.test(antes.html));
+// Rediseño 2026-12: cada fila dice cuánto vale del ramo (60 de 62 = 96,77 %).
+chk('la ponderación propia se sigue viendo',/vale 96,77 % del ramo/.test(antes.html));
+chk('la pendiente ofrece anotar la nota en la fila',/data-nota-id="c"[^>]*aria-label="Anotar nota de Tarea 3"[^>]*><svg/.test(antes.html));
+chk('ya no es la tarjeta antigua',!/cat-card|nota-row|add-nota-btn/.test(antes.html)&&/Agregar nota<\/button>/.test(antes.html));
 chk('la última tiene fecha: no se ofrece quitarla',!/Quitar la última/.test(antes.html));
 chk('las notas guardadas siguen sin casilla',run('S.ramos[0].categorias[0].notas.every(n=>!Number.isInteger(n.slot))'));
 
@@ -57,7 +58,7 @@ run(`agregarNotaLista('c1')`);
 const nueva=()=>JSON.parse(run('JSON.stringify(S.ramos[0].categorias[0].notas[3])'));
 chk('se llama como la evaluación en singular, con el número que sigue',nueva().nombre==='Tarea 4'&&nueva().valor===null&&nueva().peso===1);
 chk('no mueve el promedio',cerca(run('ramoAvg(S.ramos[0])'),pesado));
-chk('vacía y sin fecha, se puede quitar',/Quitar la última/.test(juntar(byId('cat-list'))));
+chk('sin botón suelto para quitarla: se borra desde su hoja',!/Quitar la última/.test(juntar(byId('cat-list'))));
 run(`deleteNota('c1',S.ramos[0].categorias[0].notas[3].id);deleteNota('c1','a');agregarNotaLista('c1');`);
 chk('no repite un nombre que ya existe',run(`S.ramos[0].categorias[0].notas.map(n=>n.nombre).join('|')`)==='Tarea 2|Tarea 3|Tarea 4');
 
