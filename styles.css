@@ -5994,8 +5994,6 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .rc-cerrados button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 0;border:0;border-bottom:1px solid var(--border);background:none;color:var(--fg);font:inherit;text-align:left;}
 /* El título recibe foco de lectura, no es un control interactivo. */
 .rr-titulo:focus{outline:none;}
-.rr-participantes{color:var(--fg);font-size:.9375rem;font-variant-numeric:tabular-nums;line-height:1.5;margin:0 0 24px;}
-.rr-participantes span{display:block;font-size:.75rem;color:var(--fg2);}
 .rr-bloque{margin:0 0 24px;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;}
 .rr-bloque h3,.rr-vacio h3{font-size:1rem;font-weight:650;line-height:1.5;margin:0 0 8px;}
 .rr-bloque p,.rr-vacio p{color:var(--fg2);font-size:.8125rem;line-height:1.5;margin:0 0 12px;}
@@ -8472,6 +8470,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
   :root #modal .modal-sheet:has(.rr-contenido,.fp-contenido){max-width:min(1000px,100%);max-height:88vh;padding:28px 36px 20px;}
   :root .rr-columnas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start;}
   :root .rr-columnas>.rr-col>:first-child{margin-top:0;}
+  :root .rr-columnas-auto>*{min-width:0;margin-top:0;}
+  :root .rr-columnas-auto>:only-child{grid-column:1/-1;}
   :root .fp-arriba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:0 0 8px;}
   :root .fp-arriba>.fp-hero{margin:0;display:flex;flex-direction:column;justify-content:center;}
   :root .fp-arriba>.fp-datos{margin:0;}
