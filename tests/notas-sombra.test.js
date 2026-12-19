@@ -48,7 +48,7 @@ const copia=run('JSON.stringify(S)');run('notasSombraDelRamo(r)');assert.equal(r
 // La cifra de cada libre y la que alimenta el medidor son literalmente la misma.
 ctx.__m=m;for(const p of m.libres){ctx.__p=p;assert.equal(run('valorNotaSombra(__m,__p)'),m.necesaria);}
 assert.match(run('medidorFichaHTML(__m.necesaria)'),new RegExp('<strong[^>]*>'+m.necesaria.toFixed(1).replace('.',',')+'</strong>'),'la sombra y el mensaje de la ficha dicen la misma cifra');
-// Sin respuesta exacta se vuelve a + Nota y al comportamiento anterior.
+// Sin respuesta exacta se vuelve al cuadrado con + y al comportamiento anterior.
 assert.equal(cargar(curso([cat('Sin cantidad',100,null,{directNota:false})])),null);
 assert.equal(cargar(curso([cat('Con descarte',100,null,{slots:3,dropLowest:{count:1}})])),null);
 assert.equal(cargar(curso([cat('Parcial',40)])),null);
@@ -101,7 +101,7 @@ const storagePrevio=ctx.localStorage;const escriturasSwitch=[];
 ctx.localStorage={...storagePrevio,setItem:(k,v)=>escriturasSwitch.push([k,v])};
 run('var __renderSwitch=renderRamo;var __vecesSwitch=0;renderRamo=()=>__vecesSwitch++;cambiarSombras(false);');
 assert.equal(run('sombrasActivadas()'),false);
-assert.match(run("botonNotaEnFilaHTML('Examen',null,'Examen',__conFijas)"),/>\+ Nota<\/button>/);
+assert.match(run("botonNotaEnFilaHTML('Examen',null,'Examen',__conFijas)"),/aria-label="Anotar nota de Examen"[^>]*><svg[^>]*><path d="M12 5v14M5 12h14"\/><\/svg><\/button>/);
 assert.doesNotMatch(run("botonNotaEnFilaHTML('Examen',null,'Examen',__conFijas)"),/nota-sombra|data-sombra/);
 assert.doesNotMatch(run('interruptorSombrasHTML(notasSombraDelRamo(r))'),/ checked/,'se puede volver a encender desde el mismo lugar');
 ctx.__clApagada={querySelectorAll(){throw Error('No montar panel ni pie apagados')},appendChild(){throw Error('No agregar pie apagado')}};

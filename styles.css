@@ -8694,6 +8694,126 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 @keyframes bv-llega{from{opacity:0;transform:translateY(10px);}}
 @keyframes bv-cursor{50%{opacity:0;}}
 @keyframes bv-prende{to{background:var(--green-bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--green-border);}}
+/* ─── Ficha de ramo, rediseño 2026-12 (Lucas) ──────────────────────────────
+   Listas agrupadas al estilo de iOS (HIG «Lists and tables»: grupos con
+   encabezado y filas de al menos 44 pt): sección y profe bajo el título, el
+   resumen en una tarjeta, «Para revisar», evaluaciones con cuánto vale cada
+   casilla del ramo y la nota en un cuadrado de 44 pt (vacío: el mismo cuadrado
+   con un +), y «Sobre el ramo». El semáforo tiñe solo notas y la etiqueta de
+   estado; el avance es neutro. */
+#screen-ramo.ficha-v2{--ficha-fondo:color-mix(in srgb,var(--fg) 5%,var(--bg));--ficha-casilla:color-mix(in srgb,var(--fg) 5%,var(--card));--ficha-radio:14px;background:var(--ficha-fondo);}
+#screen-ramo.ficha-v2>.topbar{background:var(--ficha-fondo);}
+#screen-ramo.ficha-v2>.scroll>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
+#screen-ramo.ficha-v2 .ficha-sec-titulo{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
+/* Sección · profe ★ 4,6: una fila tocable que abre la ficha del profe. */
+#screen-ramo.ficha-v2 .ficha-docente{position:relative;display:flex;align-items:center;gap:0;min-height:44px;margin:12px 16px 0;padding:0 16px;border-radius:var(--ficha-radio);background:var(--card);color:var(--fg);font-size:.9375rem;letter-spacing:0;}
+#screen-ramo.ficha-v2 .ficha-docente:not(:has(>span:not(:empty))){display:none;}
+#screen-ramo.ficha-v2 .ficha-docente>span:not(:empty)~span:not(:empty)::before{content:'·';margin:0 6px;color:var(--fg3);}
+#screen-ramo.ficha-v2 .ficha-docente .ramo-profe{display:flex;flex:1;min-width:0;}
+#screen-ramo.ficha-v2 .ficha-docente .ramo-profe button{display:flex;flex:1;align-items:center;gap:6px;min-width:0;cursor:pointer;position:static;}
+#screen-ramo.ficha-v2 .ficha-docente .ramo-profe button::after{content:'';position:absolute;inset:0;min-width:0;height:auto;transform:none;border-radius:var(--ficha-radio);}
+#screen-ramo.ficha-v2 .ficha-docente .ramo-profe button:focus-visible{outline:none;}
+#screen-ramo.ficha-v2 .ficha-docente .ramo-profe button:focus-visible::after{outline:2px solid var(--primary);outline-offset:2px;}
+#screen-ramo.ficha-v2 .ficha-docente .ramo-profe button>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#screen-ramo.ficha-v2 .ficha-docente .calif-linea{margin-left:4px;color:var(--fg);font-weight:600;}
+#screen-ramo.ficha-v2 .ficha-docente .calif-estrella-ficha{color:var(--estrella);}
+#screen-ramo.ficha-v2 .ficha-docente .calif-linea strong{color:inherit;font-weight:600;}
+#screen-ramo.ficha-v2 .ficha-chev{flex:none;width:18px;height:18px;margin-left:auto;color:var(--fg3);}
+/* Resumen. */
+#screen-ramo.ficha-v2 .ramo-hero{margin-top:8px;margin-bottom:0;margin-inline:16px;padding:16px 18px 4px;border-radius:18px;background:var(--card);}
+#screen-ramo.ficha-v2>.scroll>:is(.ramo-hero,.ficha-docente){box-sizing:border-box;width:calc(100% - 32px);max-width:calc(44rem - 32px);margin-inline:auto;}
+#screen-ramo.ficha-v2 .ficha-lbl{font-size:.8125rem;font-weight:500;color:var(--fg3);}
+#screen-ramo.ficha-v2 .ramo-hero-num-row{align-items:flex-end;gap:6px 14px;margin:2px 0 0;}
+#screen-ramo.ficha-v2 .ramo-num{font-size:4rem;line-height:1;}
+#screen-ramo.ficha-v2 .ficha-estado{padding-bottom:8px;color:var(--grade-color,var(--fg2));font-size:.9375rem;font-weight:650;}
+#screen-ramo.ficha-v2 .ficha-avance{margin-top:12px;}
+#screen-ramo.ficha-v2 .ficha-avance-barra{height:6px;overflow:hidden;border-radius:3px;background:var(--border);}
+#screen-ramo.ficha-v2 .ficha-avance-barra>i{display:block;height:100%;border-radius:3px;background:var(--fg3);}
+#screen-ramo.ficha-v2 .ficha-avance>span{display:block;margin-top:6px;color:var(--fg2);font-size:.8125rem;font-variant-numeric:tabular-nums;}
+#screen-ramo.ficha-v2 .ramo-chip{margin:14px 0 0;}
+#screen-ramo.ficha-v2 .ramo-chip.ramo-meta,#screen-ramo.ficha-v2 .ramo-chip:not(.good):not(.warn):not(.bad){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:none;width:100%;padding:14px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:.9375rem;font-weight:400;line-height:1.4;}
+#screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje{flex:1 1 14rem;min-width:0;}
+#screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje strong{font-size:1.0625rem;font-weight:700;}
+#screen-ramo.ficha-v2 .ramo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px;}
+#screen-ramo.ficha-v2 .ramo-actions>.ramo-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
+#screen-ramo.ficha-v2 .ramo-actions>.ramo-action[hidden]{display:none;}
+#screen-ramo.ficha-v2 .ramo-actions>.ramo-action .ic{width:16px;height:16px;}
+#screen-ramo.ficha-v2 .ramo-actions>.ramo-action:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
+#screen-ramo.ficha-v2 .ramo-actions:not(:has(>.ramo-action:not([hidden]):not([style*="none"]))){display:none;}
+#screen-ramo.ficha-v2 .ramo-hero:not(:has(.ramo-actions>.ramo-action:not([hidden]):not([style*="none"]))){padding-bottom:16px;}
+#screen-ramo.ficha-v2 .ramo-opinion{margin:0 -18px;padding:0 18px;border-top:1px solid var(--border);}
+/* Para revisar: lo que pide una decisión, en tarjetas iguales; sin nada, no existe. */
+#screen-ramo.ficha-v2 .ficha-revisar{margin-top:24px;padding:0 16px;}
+#screen-ramo.ficha-v2 .ficha-revisar>.ficha-sec-titulo{margin:0 4px 8px;}
+#screen-ramo.ficha-v2 .ficha-revisar:not(:has(>div:not([hidden]):not([style*="display: none"]):not([style*="display:none"]))){display:none;}
+#screen-ramo.ficha-v2 .ficha-revisar>div:not(.prop-wrap){width:auto;margin:0 0 8px;padding:12px 14px;border:0;border-radius:var(--ficha-radio);background:var(--card);box-shadow:none;}
+#screen-ramo.ficha-v2 .ficha-revisar>#notas-propuestas{padding:0;background:none;}
+#screen-ramo.ficha-v2 .ficha-revisar .prop-notas-card{margin:0 0 8px;border:0;border-radius:var(--ficha-radio);background:var(--card);box-shadow:none;}
+/* Evaluaciones. */
+#screen-ramo.ficha-v2 .ficha-sec-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:0 20px;}
+#screen-ramo.ficha-v2 .ficha-sec-hd .add-cat-btn.ficha-editar{display:inline-flex;width:auto;min-width:44px;min-height:44px;margin:0;padding:0 2px;border:0;border-radius:6px;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;justify-content:flex-end;}
+#screen-ramo.ficha-v2 .ficha-sec-hd .add-cat-btn.ficha-editar[hidden]{display:none;}
+#screen-ramo.ficha-v2 .ficha-sec-hd .add-cat-btn.ficha-editar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+#screen-ramo.ficha-v2 .ficha-origen{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:-4px;margin-bottom:8px;padding:0 20px;color:var(--fg3);font-size:.75rem;}
+#screen-ramo.ficha-v2 .ficha-origen:not(:has(>span:not(:empty))){display:none;}
+#screen-ramo.ficha-v2 .ficha-origen .pauta-periodo{margin:0;color:inherit;font-size:inherit;font-weight:500;}
+#screen-ramo.ficha-v2 .ficha-origen>span:not(:empty)~span:not(:empty)::before{content:'· ';}
+#screen-ramo.ficha-v2 #cat-list{margin:0 auto;padding:0 16px;}
+#screen-ramo.ficha-v2 :is(#faltas-contador,#bonus-ramo) .faltas-card,#screen-ramo.ficha-v2 #faltas-contador.faltas-card{width:calc(100% - 32px);max-width:calc(44rem - 32px);margin:12px auto 0;}
+#screen-ramo.ficha-v2 #cat-list>.eval-group,#screen-ramo.ficha-v2 #cat-list>.eval-row{margin:0 0 12px;padding:0;border:0;border-radius:var(--ficha-radio);background:var(--card);box-shadow:none;overflow:hidden;}
+#screen-ramo.ficha-v2 .eval-group-hd{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px 10px 16px;}
+#screen-ramo.ficha-v2 .eval-row-name{font-size:1rem;font-weight:600;color:var(--fg);}
+#screen-ramo.ficha-v2 .eval-row-weight{margin-top:1px;color:var(--fg3);font-size:.8125rem;}
+#screen-ramo.ficha-v2 .eval-group-hd .ramo-nota{font-weight:650;font-variant-numeric:tabular-nums;}
+#screen-ramo.ficha-v2 .eval-group-hd>.ic,#screen-ramo.ficha-v2 .eval-group-hd>svg{width:18px;height:18px;color:var(--fg3);}
+#screen-ramo.ficha-v2 .eval-group-body{margin:0;padding:0;}
+#screen-ramo.ficha-v2 .eval-group-body>.eval-sub,#screen-ramo.ficha-v2 .ficha-serie-lista>.eval-row{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;min-height:60px;margin:0;padding:8px 16px;border:0;border-top:1px solid var(--border);border-radius:0;background:none;box-shadow:none;}
+#screen-ramo.ficha-v2 .eval-sub-open{flex:1;align-items:flex-start;}
+#screen-ramo.ficha-v2 .eval-sub-name{font-size:1rem;font-weight:400;}
+#screen-ramo.ficha-v2 .eval-sub-fecha{color:var(--fg3);font-size:.8125rem;}
+#screen-ramo.ficha-v2 #cat-list>.eval-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:60px;padding:8px 12px 8px 16px;}
+#screen-ramo.ficha-v2 .ficha-serie-hd{display:block;padding:14px 16px 10px;}
+#screen-ramo.ficha-v2 .ficha-serie-hd h2{font-size:1rem;font-weight:600;}
+#screen-ramo.ficha-v2 .ficha-serie-lista{margin:0;}
+#screen-ramo.ficha-v2 .ficha-serie-lista>.eval-row .eval-row-name{font-weight:400;}
+#screen-ramo.ficha-v2 .ficha-pct{flex:none;min-width:3.25rem;color:var(--fg3);font-size:.8125rem;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+/* La nota en un cuadrado de 44 pt; sin nota, el mismo cuadrado con un + turquesa. */
+#screen-ramo.ficha-v2 input.eval-row-input,#screen-ramo.ficha-v2 button.nota-en-fila{box-sizing:border-box;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--border);border-radius:10px;background:var(--ficha-casilla);font-size:1.0625rem;font-weight:650;text-align:center;font-variant-numeric:tabular-nums;}
+#screen-ramo.ficha-v2 button.nota-en-fila{display:inline-grid;place-items:center;color:var(--primary);}
+#screen-ramo.ficha-v2 button.nota-en-fila>.ic{width:22px;height:22px;stroke-width:2.2;}
+#screen-ramo.ficha-v2 button.nota-en-fila.nota-sombra{width:auto;min-width:44px;padding:0 6px;border:1.5px dashed var(--fg3);background:none;color:var(--fg3);font-size:.9375rem;font-weight:550;}
+#screen-ramo.ficha-v2 button.nota-en-fila.nota-sombra.sombra-fija{border-style:solid;}
+#screen-ramo.ficha-v2 input.eval-row-input.nota-campo{width:56px;border-color:var(--primary);background:var(--card);}
+#screen-ramo.ficha-v2 .eval-puntos input.eval-row-input{width:52px;}
+#screen-ramo.ficha-v2 .casillas-pie{display:flex;gap:0;padding:0 16px;border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 .casillas-btn{display:inline-flex;align-items:center;gap:6px;min-height:48px;font-size:.9375rem;}
+#screen-ramo.ficha-v2 .casillas-btn>.ic{width:18px;height:18px;}
+#screen-ramo.ficha-v2 .drop-rule-note,#screen-ramo.ficha-v2 .eval-group-body>.ausencia-estado{margin:0;padding:10px 16px;border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 #cat-list>.empty{margin:0;border-radius:var(--ficha-radio);background:var(--card);}
+/* Contadores, con el mismo lenguaje de tarjeta. */
+#screen-ramo.ficha-v2 :is(#faltas-contador,#bonus-ramo) .faltas-card,#screen-ramo.ficha-v2 #faltas-contador.faltas-card{border:0;border-radius:var(--ficha-radio);background:var(--card);}
+#screen-ramo.ficha-v2 .programa-pdf-ficha{margin:0 16px 12px;}
+/* Sobre el ramo. */
+#screen-ramo.ficha-v2 .ficha-sobre{margin-top:24px;}
+#screen-ramo.ficha-v2 .ficha-sobre>.ficha-sec-titulo{margin:0 20px 8px;}
+#screen-ramo.ficha-v2 .ficha-sobre-lista{margin:0 16px;overflow:hidden;border-radius:var(--ficha-radio);background:var(--card);}
+#screen-ramo.ficha-v2 .ficha-sobre-lista>.horario-ficha{margin:0;padding:0;border:0;background:none;}
+#screen-ramo.ficha-v2 .ficha-fila{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:60px;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;color:var(--fg);font:inherit;font-size:1rem;text-align:left;cursor:pointer;}
+#screen-ramo.ficha-v2 .ficha-fila[hidden]{display:none;}
+#screen-ramo.ficha-v2 .ficha-fila:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--ficha-radio);}
+#screen-ramo.ficha-v2 #ramo-como-les-fue:not([hidden])+.horario-ficha .ficha-fila{border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 .ficha-fila-ico{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:var(--primary-light);color:var(--primary);}
+#screen-ramo.ficha-v2 .ficha-fila-ico .ic{width:18px;height:18px;}
+#screen-ramo.ficha-v2 .ficha-fila-txt{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;}
+#screen-ramo.ficha-v2 .ficha-fila-txt small{color:var(--fg3);font-size:.8125rem;}
+#screen-ramo.ficha-v2 .ficha-sobre>.rep-link{width:calc(100% - 32px);margin:12px 16px 0;}
+#screen-ramo.ficha-v2 #ramo-docencia-canvas{margin:12px 16px 0;font-size:.875rem;}
+#screen-ramo.ficha-v2 .avisos-canvas{margin:16px 16px 0;}
+@media(hover:hover) and (pointer:fine){#screen-ramo.ficha-v2 .ficha-fila:hover,#screen-ramo.ficha-v2 .ficha-docente:has(button):hover{background:color-mix(in srgb,var(--fg) 4%,var(--card));}}
+@media(prefers-reduced-motion:no-preference){#screen-ramo.ficha-v2 .ficha-fila:active,#screen-ramo.ficha-v2 button.nota-en-fila:active{opacity:.7;}}
+#screen-ramo.ficha-v2>.scroll{background:var(--ficha-fondo);}
+#screen-ramo.ficha-v2 .eval-row-weight .cat-fecha-chip{display:inline;margin:0;padding:0;border-radius:0;background:none;color:inherit;font-size:inherit;font-weight:400;}
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
@@ -9417,3 +9537,4 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    .app-nativa #bienvenida .bv-semaforo .bv-ok{background:var(--green-bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--green-border);}
 }
 @media(max-height:700px){.app-nativa #bienvenida .bv-logo{display:none;} .app-nativa #bienvenida .bv-textos{min-height:0;} .app-nativa #bienvenida .bv-fila{min-height:36px;}.app-nativa #bienvenida .bv-busca{height:40px;}.app-nativa #bienvenida .bv-col{gap:8px;} .app-nativa #bienvenida .bv-anillo,.app-nativa #bienvenida .bv-anillo svg{width:160px;height:160px;}}
+
