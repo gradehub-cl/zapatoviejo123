@@ -111,6 +111,27 @@ function coordinacionRamo(r){
   if(tenant!=='fen'&&ARCHIVO_MALLAS[tenant]&&!mallasExtraDe(tenant))return null;
   return {coordinado:false,fuente:'fuera-de-malla'};
 }
+// Solo para mostrar (Ramos y profes y la hoja del ramo), nunca para el
+// consenso: los planes UCH- de la U. de Chile no pasan por coordinacionRamo
+// (tienen su propia identidad y no reciben consenso automático), así que ahí
+// se usa la malla como criterio adicional: un ramo de alguna malla UCH- suele
+// ser coordinado y uno que no está en ninguna (electivos, libres), no (Lucas,
+// 19-12). Sin el archivo de mallas todavía, null.
+function coordinacionParaMostrar(r){
+  const c=coordinacionRamo(r);if(c)return c;
+  const tenant=r?.origen?.tenant||S.tenant,carrera=r?.origen?r.origen.carrera:S.carrera;
+  if(!r?.nombre||!usaMallaUchile(tenant,carrera)||typeof CURSOS_MALLA_UCHILE==='undefined')return null;
+  const nombre=normName(r.nombre);
+  for(const plan in CURSOS_MALLA_UCHILE)if(plan.startsWith('UCH-'))
+    for(const s in CURSOS_MALLA_UCHILE[plan])if((CURSOS_MALLA_UCHILE[plan][s]||[]).some(([n])=>normName(n)===nombre))
+      return {coordinado:true,fuente:'malla'};
+  return {coordinado:false,fuente:'fuera-de-malla'};
+}
+async function asegurarCoordinacionParaMostrar(r,tenant){
+  await asegurarMallasCoordinacion(tenant);
+  const carrera=r?.origen?r.origen.carrera:S.carrera;
+  if(usaMallaUchile(tenant,carrera)&&typeof CURSOS_MALLA_UCHILE==='undefined'){try{await cargarMallasUC('fen');}catch(e){}}
+}
 function ramoNoCoordinado(r){return coordinacionRamo(r)?.coordinado===false;}
 function ramoCoordinado(r){return coordinacionRamo(r)?.coordinado===true;}
 

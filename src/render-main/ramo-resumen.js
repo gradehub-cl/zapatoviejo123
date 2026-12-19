@@ -226,8 +226,8 @@ async function asegurarDificultadBreve(tenant,claves,alLlegar){
 function dificultadBreveTexto(x){return grupoNotasValido(x)?`Promedio final ${decimalRamo(x.promedio)} · ${x.aprueban}% aprueba`:'';}
 // Espera las mallas diferidas para saber si el ramo es coordinado. Sin dato, null.
 async function coordinacionResumenRamo(r,tenant){
- try{if(typeof asegurarMallasCoordinacion==='function')await asegurarMallasCoordinacion(tenant);}catch(e){}
- try{const c=coordinacionRamo({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
+ try{if(typeof asegurarCoordinacionParaMostrar==='function')await asegurarCoordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}},tenant);}catch(e){}
+ try{const c=coordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
 }
 function encontrarRamoParaCalificar(tenant,clave){
  const candidatos=S.ramos.map(r=>({r,periodo:semester()})).concat((S.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>({r,periodo:h.label}))));
