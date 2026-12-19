@@ -363,6 +363,7 @@ function confirmarImportarCalendario(){
   closeModal();
   track('import_ics',{eventos:aplicadas,revisados:revisadas});
   showToast(aplicadas+' fecha'+(aplicadas===1?' agregada':'s agregadas'));
+  if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }
 
 // Canvas UC en iOS (#648): el token cruza el puente nativo una vez y queda en
