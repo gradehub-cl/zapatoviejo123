@@ -14,6 +14,8 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventL
   requestAnimationFrame(){return 0;},cancelAnimationFrame(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})};
 vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=c=>vm.runInContext(c,ctx);
+// Más abajo se reemplaza pintarAmigos para contar repintados; el esqueleto se prueba con la real.
+const pintarAmigosReal=run('pintarAmigos');
 // Lo nuevo va solo a la app hasta el lanzamiento: el harness hace de app nativa.
 run(`window.Capacitor={isNativePlatform:()=>true};`);
 run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{};renderAmigos=()=>{};esAdministrador=()=>false;track=()=>{};`);
@@ -359,6 +361,17 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('los del SQL se muestran con mayúscula',run(`mensajeErrorAmigos({message:'ese username ya está ocupado'})`)==='Ese username ya está ocupado');
   chk('los técnicos no llegan a la persona',run(`mensajeErrorAmigos({message:'relation "public.usernames" does not exist'})`)==='No se pudo conectar. Intenta de nuevo.');
   chk('el link de invitación lleva el username',run(`linkAmigo('ana.s')`)==='https://gradehub.cl/?amigo=ana.s');
+
+  console.log('\n=== Esqueleto de carga ===');
+  {const h=run(`esqueletoHTML('Cargando <tus> "amigos"','<span class="esq esq-barra"></span>','mi-pantalla')`);
+   chk('esqueletoHTML anuncia la carga con role="status" y la etiqueta escapada',/^<div class="esqueleto mi-pantalla" role="status" aria-label="Cargando &lt;tus&gt; &quot;amigos&quot;">/.test(h));
+   chk('las formas van dentro, ocultas a los lectores de pantalla',h.endsWith('<div aria-hidden="true"><span class="esq esq-barra"></span></div></div>'));
+   chk('sin clase no queda un espacio colgando',/^<div class="esqueleto" role/.test(run(`esqueletoHTML('Cargando','')`)));
+   run(`amigosEstadoCache={username:'ana_s'};amigosListaCache=null;amigosGrupoDetalle=null;amigosVistaSolicitudes=false;amigosDisponibleCache=true;`);pintarAmigosReal();
+   const a=el('amigos-body').innerHTML;
+   chk('Amigos usa el ayudante con su forma de siempre',a.startsWith('<div class="esqueleto amigos-esqueleto" role="status" aria-label="Cargando amigos"><div aria-hidden="true"><div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>')&&(a.match(/class="esq-fila"/g)||[]).length===3);
+   chk('el brillo solo corre sin movimiento reducido',/@media \(prefers-reduced-motion:no-preference\)\{\.esq\{animation:esq-brillo/.test(css)&&!/\n\.esq\{[^}]*animation/.test(css));
+   chk('el gris del esqueleto sale del tema, sin grises fijos',/\n\.esq\{[^}]*background:color-mix\(in srgb,var\(--fg\),transparent 90%\)/.test(css));}
 
   console.log('\n=== Pantalla ===');
   const barra=html.slice(html.indexOf('<nav class="bottom-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="bottom-nav"')));
