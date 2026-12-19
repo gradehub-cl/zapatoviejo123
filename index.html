@@ -905,46 +905,67 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
 </div>
 
 <!-- RAMO DETAIL -->
-<div role="main" id="screen-ramo" class="screen">
+<div role="main" id="screen-ramo" class="screen ficha-v2">
   <div class="topbar">
     <button class="icon-btn ghost" data-accion="goHome" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="ramo-titulo-bloque"><span class="topbar-title" id="ramo-title"></span><span class="ramo-subtitulo" id="ramo-subtitulo"></span></div>
     <button class="icon-btn" id="ramo-mas" data-accion="abrirMenuRamo" data-args='["$this"]' aria-haspopup="menu" aria-expanded="false" aria-label="Opciones del ramo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>
   </div>
   <div class="scroll">
+    <!-- Ficha de ramo (rediseño 2026-12): sección y profe bajo el título, el
+         resumen en una tarjeta, lo que pide atención en «Para revisar», las
+         evaluaciones como listas agrupadas y «Sobre el ramo» al final. -->
+    <div class="ramo-hero-label ficha-docente" id="ramo-hero-sub"><span id="ramo-seccion"></span><span id="ramo-profe" class="ramo-profe"></span></div>
     <div class="ramo-hero">
-      <div class="ramo-hero-label" id="ramo-hero-sub"><span id="ramo-seccion"></span><span id="ramo-profe" class="ramo-profe"></span><span id="ramo-peso-contexto"></span></div>
-      <div class="pauta-periodo" id="pauta-periodo" style="display:none;"></div>
+      <div class="ficha-lbl" id="ramo-hero-lbl">Promedio hasta ahora</div>
       <div class="ramo-hero-num-row">
         <span class="ramo-num" id="ramo-hero-avg">—</span>
+        <span class="ficha-estado" id="ramo-estado" hidden></span>
         <span class="promedio-exacto" id="ramo-hero-exacto" hidden></span>
         <button type="button" class="solo-parte" id="ramo-solo-parte" hidden></button>
-        <div id="ramo-min-chip" class="ramo-chip" style="display:none;"></div>
       </div>
+      <div class="ficha-avance" id="ramo-avance" hidden></div>
+      <div id="ramo-min-chip" class="ramo-chip" style="display:none;"></div>
       <div class="ramo-actions">
-        <button id="sim-btn" data-accion="openSimuladorModal" class="ramo-action" style="display:none;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg> Simular</button>
+        <button id="sim-btn" data-accion="openSimuladorModal" class="ramo-action" style="display:none;">Simular mis notas<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="ramo-action calif-accion" id="calif-accion" hidden><span aria-hidden="true">★</span><span>Calificar profesor</span></button>
       </div>
     </div>
-    <section id="ramo-docencia-canvas" hidden style="margin:0 20px 20px;font-size:.875rem;"></section>
-    <div id="ramo-vinculo-contexto" class="ramo-vinculo-contexto" hidden></div>
-    <div id="peso-warning" class="ramo-warning" style="display:none;"></div>
-    <div id="pauta-cambio" style="display:none;"></div>
-    <div id="consenso-disponible" style="display:none;"></div>
-    <div id="notas-propuestas" style="display:none;"></div>
-    <div id="no-calcula-warning" style="display:none;"></div>
-    <div id="eximicion-warning" style="display:none;"></div>
-    <div id="recuperativo-warning" style="display:none;"></div>
+    <!-- Lo que pide una decisión va primero: propuestas de un agente,
+         eximición y recuperativo, cambios de programa; después los avisos. -->
+    <section class="ficha-revisar" id="ficha-revisar" aria-labelledby="ficha-revisar-titulo">
+      <h2 class="ficha-sec-titulo" id="ficha-revisar-titulo">Para revisar</h2>
+      <div id="notas-propuestas" style="display:none;"></div>
+      <div id="eximicion-warning" style="display:none;"></div>
+      <div id="recuperativo-warning" style="display:none;"></div>
+      <div id="pauta-cambio" style="display:none;"></div>
+      <div id="consenso-disponible" style="display:none;"></div>
+      <div id="peso-warning" class="ramo-warning" style="display:none;"></div>
+      <div id="ramo-vinculo-contexto" class="ramo-vinculo-contexto" hidden></div>
+      <div id="no-calcula-warning" style="display:none;"></div>
+    </section>
     <!-- Los contadores van antes de las evaluaciones: se tocan seguido y al
          final de la lista no se veían (Lucas, 2026-11-03). -->
     <div id="faltas-contador" style="display:none;"></div>
     <div id="bonus-ramo" style="display:none;"></div>
+    <div class="ficha-sec-hd">
+      <h2 class="ficha-sec-titulo">Evaluaciones</h2>
+      <button type="button" class="add-cat-btn ficha-editar" data-accion="openPautaManualModal" aria-label="Editar evaluaciones">Editar</button>
+    </div>
+    <div class="ficha-origen"><span class="pauta-periodo" id="pauta-periodo" style="display:none;"></span><span id="ramo-peso-contexto"></span></div>
     <div id="cat-list"></div>
-    <button class="add-cat-btn" data-accion="openPautaManualModal">Editar evaluaciones</button>
-    <button class="rep-link" id="ramo-report" style="display:none;">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15V4h16l-3 4 3 4H4"/><path d="M4 21v-6"/></svg>
-      <span id="ramo-report-text">¿El programa cargado no calza con tu curso? Repórtalo</span>
-    </button>
+    <section class="ficha-sobre" aria-labelledby="ficha-sobre-titulo">
+      <h2 class="ficha-sec-titulo" id="ficha-sobre-titulo">Sobre el ramo</h2>
+      <div class="ficha-sobre-lista">
+        <button type="button" class="ficha-fila" id="ramo-como-les-fue" hidden><span class="ficha-fila-ico" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M6 20v-8M12 20V5M18 20v-11"/></svg></span><span class="ficha-fila-txt">Cómo les fue a otros<small>Notas finales y opiniones</small></span><svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <section id="ramo-horario" class="horario-ficha"></section>
+      </div>
+      <button class="rep-link" id="ramo-report" style="display:none;">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15V4h16l-3 4 3 4H4"/><path d="M4 21v-6"/></svg>
+        <span id="ramo-report-text">¿El programa cargado no calza con tu curso? Repórtalo</span>
+      </button>
+      <section id="ramo-docencia-canvas" hidden></section>
+    </section>
     <section id="avisos-canvas-ficha" class="avisos-canvas" hidden></section>
   </div>
 </div>
