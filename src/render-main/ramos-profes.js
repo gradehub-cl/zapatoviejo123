@@ -81,10 +81,19 @@ function rpDatos(r,tenant=S.tenant){
     score:gradehubScore({facilidad:opiniones?.facilidad,recomiendan:recomiendanRamoONull(opiniones),
       aprueban:notasOk?.aprueban,diferencia:notasOk?.diferencia,promedio:notasOk?.promedio})};
 }
-// Solo cuando se sabe (Lucas 16-12): la malla es suposición.
+// Coordinado o no, con la misma regla de toda la app (coordinacionRamo): el
+// programa, la pauta oficial, los reportes y, solo si nada de eso dice algo, la
+// malla como criterio adicional: un ramo de malla suele ser coordinado y un
+// electivo u OFG, no (Lucas, 19-12). Antes la malla no contaba y casi todos los
+// ramos de malla salían por profe; Cálculo I, además, si se abría antes de que
+// llegaran las mallas o desde la ficha de un profe.
+function rpCoordinacionAhora(r,tenant=S.tenant){
+  try{const c=coordinacionRamo({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
+}
 async function rpCoordinacionSabida(r,tenant=S.tenant){
-  try{await asegurarMallasCoordinacion(tenant);const c=coordinacionRamo({...r,origen:{...r.origen,tenant}});
-    return /^(programa|pauta-oficial|reportes)$/.test(c.fuente)?c.coordinado:null;}catch(e){return null;}
+  const ya=rpCoordinacionAhora(r,tenant);if(ya!==null)return ya;
+  try{await asegurarMallasCoordinacion(tenant);}catch(e){}
+  return rpCoordinacionAhora(r,tenant);
 }
 function rpAsegurar(ramos,tenant=S.tenant){
   const claves=ramos.map(r=>claveCalificarRamo(r)).filter(Boolean);
@@ -94,8 +103,8 @@ function rpAsegurar(ramos,tenant=S.tenant){
     if(!rpOpiniones.has(k)){rpOpiniones.set(k,'pidiendo');
       Promise.resolve(typeof cargarResumenRamo==='function'?cargarResumenRamo(tenant,clave):null)
         .then(d=>{rpOpiniones.set(k,d||null);rpPedirRepintar();},()=>rpOpiniones.delete(k));}
-    if(!rpCoordinado.has(k)){rpCoordinado.set(k,null);
-      rpCoordinacionSabida(r,tenant).then(c=>{rpCoordinado.set(k,c);if(c!==null)rpPedirRepintar();},()=>{});}
+    if(!rpCoordinado.has(k)){const ya=rpCoordinacionAhora(r,tenant);rpCoordinado.set(k,ya);
+      if(ya===null)rpCoordinacionSabida(r,tenant).then(c=>{rpCoordinado.set(k,c);if(c!==null)rpPedirRepintar();},()=>{});}
   });
 }
 const COLORES_RP=['#2563eb','#db2777','#16a34a','#9333ea','#ea580c','#0891b2','#ca8a04','#4f46e5'];
@@ -303,10 +312,12 @@ function abrirRamoProfes(r,{alVolver=null}={}){
   // principal y antes la del armador tapaba la de opinar (feedback 16-12).
   const tomado=typeof encontrarRamoParaCalificar==='function'&&typeof currentUser!=='undefined'&&currentUser&&encontrarRamoParaCalificar(S.tenant,claveCalificarRamo(r));
   const armador=!tomado&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()&&r.sigla;
-  const k=S.tenant+'|'+claveCalificarRamo(r),coord=rpCoordinado.get(k);
+  // Si todavía no se sabe (las mallas no llegan o se abrió desde la ficha de un
+  // profe), la hoja lo averigua antes de pintar: nunca se asume «por profe».
+  const k=S.tenant+'|'+claveCalificarRamo(r),coord=typeof rpCoordinado.get(k)==='boolean'?rpCoordinado.get(k):rpCoordinacionAhora(r);
   const alAgregar=armador?()=>{closeModal();abrirProximoSemestre();if(typeof proximoAgregar==='function')proximoAgregar(r.sigla,r.nombre);}:null;
   rpContextoRamo={r,alAgregar};
-  abrirResumenRamo(r,{tenant:S.tenant,alVolver,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:null,
+  abrirResumenRamo(r,{tenant:S.tenant,alVolver,encabezado:encabezadoRamoProfesHTML,textoAgregar:'Agregar al horario',coordinado:typeof coord==='boolean'?coord:undefined,
     alAgregar});
 }
 
