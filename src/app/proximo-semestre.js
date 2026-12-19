@@ -35,11 +35,13 @@ function pxArgs(...v){
 // horarios igual que en la UC, sin requisitos del catálogo.
 function proximoOferta(){return typeof ofertaSeccionesDe==='function'?ofertaSeccionesDe(S):null;}
 function proximoFuente(){const o=proximoOferta();return o?o.fuente:'BuscaCursos';}
-function proximoLimiteTexto(){
+// En computador (`corto`) no va la explicación larga (Lucas 19-12): en la UC
+// nada; donde hay oferta de una facultad, solo la fuente citada.
+function proximoLimiteTexto(corto=false){
   const o=proximoOferta();
-  if(!o)return 'Es una guía con los datos del catálogo UC: la UC decide al inscribir y puede haber convalidaciones que no vemos.';
+  if(!o)return corto?'':'Es una guía con los datos del catálogo UC: la UC decide al inscribir y puede haber convalidaciones que no vemos.';
   const d=o.datos();
-  return `Secciones de ${o.fuente}${d&&d.actualizada?` al ${d.actualizada.split('-').reverse().slice(0,2).join('-')}`:''}. La facultad puede cambiarlas: revisa en Banner al inscribir.${d&&/^https:\/\//.test(d.fuente)?` <a class="px-enlace" href="${esc(d.fuente)}" target="_blank" rel="noopener">Ver la página original</a>`:''}`;
+  return `Secciones de ${o.fuente}${d&&d.actualizada?` al ${d.actualizada.split('-').reverse().slice(0,2).join('-')}`:''}.${corto?'':' La facultad puede cambiarlas: revisa en Banner al inscribir.'}${d&&/^https:\/\//.test(d.fuente)?` <a class="px-enlace" href="${esc(d.fuente)}" target="_blank" rel="noopener">Ver la página original</a>`:''}`;
 }
 const PROXIMO_ESPERA_MS=8000;
 const PROXIMO_MAX_RAMOS=8;
@@ -212,7 +214,6 @@ function abrirProximoSemestre(volviendo=false){
     <div class="modal-title">Arma tu próximo semestre</div>
     <p class="modal-desc">${proximoOferta()?`Elige los ramos que quieres tomar en ${esc(periodo)} y te armamos horarios sin topes con ${esc(proximoFuente())}.`:`Elige los ramos que quieres tomar en ${esc(periodo)}. Te decimos si cumples los prerrequisitos y, cuando BuscaCursos publique la oferta, te armamos horarios sin topes.`}</p>
     <div id="px-guardados-zona"></div>
-    ${proximoOpinionesBotonHTML()}
     ${proximoBuscadorHTML()}
     <ul id="px-ramos" class="px-ramos" aria-live="polite"></ul>
     <p id="px-limite" class="px-nota">${proximoLimiteTexto()}</p>
@@ -235,16 +236,13 @@ function proximoTraerOferta(){
     if(!d||proximoOferta()?.tenant!==o.tenant)return;
     proximoPintarRamos();
     const q=document.getElementById('px-buscar');if(q&&q.value)proximoBuscar(q.value);
-    const nota=document.getElementById('px-limite');if(nota)nota.innerHTML=proximoLimiteTexto();
+    const nota=document.getElementById('px-limite');if(nota)nota.innerHTML=proximoLimiteTexto(_proximo.paso==='todo');
   });
-}
-function proximoOpinionesBotonHTML(){
-  return typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()?'<button type="button" class="px-enlace px-opiniones" onclick="proximoBuscarOpiniones()">¿Cómo son los ramos y profes? Busca opiniones</button>':'';
 }
 function proximoBuscadorHTML(){
   return `<label class="px-label" for="px-buscar">Agregar ramo</label>
     <input type="search" id="px-buscar" class="px-buscar" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"
-      placeholder="Sigla o nombre, ej.: ${proximoOferta()?'Macroeconomía':'MAT1620'}" oninput="proximoBuscar(this.value)" aria-describedby="px-limite"/>
+      placeholder="${proximoOferta()?'Ej.: Macroeconomía':'MAT1620 o Cálculo'}" oninput="proximoBuscar(this.value)"/>
     <div id="px-resultados" class="px-resultados"></div>
     <div id="px-sugeridos"></div>`;
 }
@@ -300,9 +298,8 @@ function proximoEscritorioHTML(incrustado=false){
           <h3 class="px-col-titulo" id="px-ramos-titulo">Tus ramos</h3>
           ${proximoBuscadorHTML()}
           <ul id="px-ramos" class="px-ramos" aria-live="polite"></ul>
-          <button type="button" class="ah-principal" id="px-ir-ajustes" hidden>Listo, ajustar mi horario</button>
-          ${proximoOpinionesBotonHTML()}
-          <p id="px-limite" class="px-nota">${proximoLimiteTexto()}</p>
+          <button type="button" class="ah-principal px-ir-ajustes" id="px-ir-ajustes" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustar horario</span><svg class="ic px-ir-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          ${proximoOferta()?`<p id="px-limite" class="px-nota">${proximoLimiteTexto(true)}</p>`:'<p id="px-limite" class="px-nota" hidden></p>'}
           </div>
           <div class="px-v-ajustes" id="px-ajustes"></div>
         </section>
@@ -413,15 +410,16 @@ function proximoRamoHTML(r){
   // y cómo les fue de verdad: promedio final y cuántos aprueban (2026-12-15).
   const conOpiniones=typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();
   const breve=conOpiniones&&typeof dificultadBreveDe==='function'?dificultadBreveTexto(dificultadBreveDe(S.tenant,claveCalificarRamo({sigla:r.sigla}))):'';
-  const opiniones=conOpiniones
-    ?(breve?`<p class="px-req-detalle px-notas">${esc(breve)}</p>`:'')
-      +`<button type="button" class="px-enlace px-opiniones" onclick="proximoVerOpiniones('${r.sigla}')">Ver notas y opiniones</button>`:'';
+  // Tocar el ramo elegido abre sus notas y opiniones (Lucas 19-12): todo el título es el botón.
+  const opiniones=conOpiniones&&breve?`<p class="px-req-detalle px-notas">${esc(breve)}</p>`:'';
+  const titulo=`<span class="px-sigla">${esc(r.sigla)}</span><span class="px-nombre">${esc(r.nombre)}</span>`;
   return `<li class="px-ramo">
-    <div class="px-ramo-cab">${_proximo.paso==='todo'?`<span class="px-color ${proximoClaseColor(r.sigla)}" aria-hidden="true"></span>`:''}<span class="px-sigla">${esc(r.sigla)}</span><span class="px-nombre">${esc(r.nombre)}</span>
+    <div class="px-ramo-cab">${_proximo.paso==='todo'?`<span class="px-color ${proximoClaseColor(r.sigla)}" aria-hidden="true"></span>`:''}${conOpiniones
+      ?`<button type="button" class="px-ramo-abrir" onclick="proximoVerOpiniones(${pxArgs(String(r.sigla))})" aria-label="${esc(r.sigla)} ${esc(r.nombre)}: ver notas y opiniones">${titulo}<span class="px-ramo-ver">Ver notas y opiniones<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`
+      :titulo}
       <button type="button" class="px-quitar" onclick="proximoQuitar(${pxArgs(String(r.sigla))})" aria-label="Quitar ${esc(r.sigla)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     ${req}${opiniones}</li>`;
 }
-function proximoBuscarOpiniones(){abrirBuscarOpiniones({desde:'armador',alVolver:()=>abrirProximoSemestre(true)});}
 function proximoVerOpiniones(sigla){
   const r=_proximo.ramos.find(x=>x.sigla===sigla);
   if(!r||typeof abrirResumenRamo!=='function')return;
@@ -567,7 +565,12 @@ function proximoPintarAjustes(){
   const elegir=(tipo,titulo,actual,i)=>`<label class="px-aj-hora"><span class="px-label">${titulo}</span><select class="px-aj-sel px-num" data-aj="${tipo}"><option value="">Da igual</option>${mods.map(([m,h])=>`<option value="${m}"${m===actual?' selected':''}>${esc(h[i])}</option>`).join('')}</select></label>`;
   const varios=(tipo,titulo,set)=>{const v=distintos(tipo);return v.length>1?grupo(titulo,v.map(x=>op(tipo,x,x,set.has(x))).join('')):'';};
   const html=(ancho?`<h3 class="px-col-titulo">Tus ramos</h3>
-      <div class="px-aj-ramos">${p.ramos.map(r=>`<span class="px-aj-ramo px-num"><span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>${esc(r.sigla)}</span>`).join('')}
+      <div class="px-aj-ramos">${p.ramos.map(r=>{
+        const color=`<span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span>${esc(r.sigla)}`;
+        return typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles()
+          ?`<button type="button" class="px-aj-ramo px-num" onclick="proximoVerOpiniones(${pxArgs(String(r.sigla))})" aria-label="${esc(r.sigla)}: ver notas y opiniones">${color}</button>`
+          :`<span class="px-aj-ramo px-num">${color}</span>`;
+      }).join('')}
       <button type="button" class="px-enlace" data-aj="ramos">Cambiar ramos</button></div>
       <h3 class="px-col-titulo px-aj-titulo">Ajusta tu horario</h3>`:'')
     +grupo('Día libre',PROXIMO_DIAS_SEMANA.map(d=>op('dia',d,d==='W'?'Mi':nombreDia[d].slice(0,2),p.diasLibres.has(d),nombreDia[d]+' libre')).join(''),' px-aj-dias')
