@@ -59,6 +59,7 @@ ctx.__nombres=[directa('a','Prueba 1',50,null),directa('b','Prueba 1',50,null)];
 ctx.__nombres=[directa('a','C1',50,null),directa('b','C2',50,null)];assert.equal(run('seriesNumeradasFicha(__nombres).get("a").nombre'),'C','no inventa Control cuando C también podría ser Certamen');
 ctx.__nombres=[directa('a','Certamen 1',50,null),directa('b','C2',50,null)];assert.equal(run('seriesNumeradasFicha(__nombres).get("a").nombre'),'Certámenes');
 assert.equal(run('pluralSerieFicha("Control de lectura")'),'Controles de lectura');assert.equal(run('pluralSerieFicha("Trabajo práctico")'),'Trabajos prácticos');
+assert.equal(run('pluralSerieFicha("Análisis de textos")'),'Análisis de textos','análisis no cambia en plural');assert.equal(run('pluralSerieFicha("Lab")'),'Labs');assert.equal(run('pluralSerieFicha("Taller")'),'Talleres');assert.equal(run('pluralSerieFicha("Quiz")'),'Quizzes');
 function abrir(slot){const boton=nodo();boton.dataset={catId:slot===null?'ex':'p',...(slot===null?{}:{slot:String(slot)})};ctx.__boton=boton;run('abrirNotaEnFila(__boton)');return {boton,input:boton.reemplazo};}
 let {boton,input}=abrir(1);
 assert(input.enfocado);assert.equal(input.inputMode,'decimal','la casilla abre el teclado numérico');assert.equal(run('JSON.stringify(S)'),antes);assert.equal(run('__guardados'),0);
