@@ -41,14 +41,6 @@ assert.match(htmlDe('usm',resumen),/data-nivel="bad">Reprobando<\/b><small>[^<]*
 assert.match(htmlDe('usm-fuera',resumen),/data-nivel="bad">No alcanza/);
 assert.match(htmlDe('uc',resumen),/Reprobando<\/b><small>[^<]*· 4,9 para aprobar/);
 
-// Evolución: filas por alumno, con su próxima evaluación.
-const filas=run('alumnosPanelHTML(__alumnos,()=>null,__ahora,{soloFilas:true})');
-const porAlumno=id=>filas.split(/(?=<button type="button" data-ver-alumno=)/).find(x=>x.includes(`data-ver-alumno="${id}"`));
-assert.match(porAlumno('usm'),/Para aprobar: 60 en lo pendiente · 60 en esta para ir con 55/);
-assert.match(porAlumno('usm-fuera'),/Con lo pendiente no alcanza para aprobar/);
-assert.match(porAlumno('uc'),/Para aprobar: 4,9 en lo pendiente · 4,9 en esta para ir con 4</);
-assert.equal(run('alumnosOrdenadosPanel(__alumnos,__ahora).map(x=>x.al.id).join()'),'usm-fuera,uc,usm');
-
 // Ficha del alumno.
 const ficha=id=>run(`(al=>ramoAlumnoEditorialHTML(al,al.ramos[0],null,null,false,__ahora))(__alumnos.find(a=>a.id==='${id}'))`);
 const usm=ficha('usm'),uc=ficha('uc');
@@ -59,10 +51,5 @@ assert.match(ficha('usm-fuera'),/Con lo pendiente ya no alcanza para aprobar/);
 assert.match(uc,/Necesita 4,9 en cada evaluación pendiente para aprobar/);
 assert.match(uc,/Notas de 1 a 7\./);
 assert.match(uc,/necesita <b>4,9<\/b> para ir con 4</);
-const barra=(t,id)=>run(`conUniversidadPanel('${t}',()=>barraUltimaPrivadaHTML(__alumnos.find(a=>a.id==='${id}').ramos[0],null))`);
-assert.match(barra('usm','usm'),/<span>0<\/span><span>55<\/span><span>100<\/span>/);
-assert.match(barra('usm','usm'),/width:45\.45%/,'50 de 100 queda justo bajo la marca del 55, al medio');
-assert.match(barra('uc','uc'),/<span>1<\/span><span>4<\/span><span>7<\/span>/);
-assert.match(barra('uc','uc'),/width:33\.33%/,'un 3 de 7 en el mismo lugar de siempre');
 assert.equal(run('S.tenant'),'uc','la universidad del profesor vuelve después de cada alumno');
-console.log('PASS panel con la escala de cada universidad: lista, resumen, evolución y ficha (USM 0 a 100, UC 1 a 7)');
+console.log('PASS panel con la escala de cada universidad: lista, resumen y ficha (USM 0 a 100, UC 1 a 7)');

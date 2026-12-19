@@ -346,19 +346,19 @@ function contexto({search='',sesion=false}={}){
   const conElDelProfe=a.run(`ramoAvg(ramoParaPanel(__din))`);
   chk('el caso existe: con el laboratorio del profesor el promedio cambia',Math.abs(propio-conElDelProfe)>0.5);
   chk('la ficha del alumno usa su propio laboratorio',
-    a.run(`alumnosPanelHTML([__alDin],()=>null)`).includes(`${a.run(`fmtPromedio(${propio})`)}<small>promedio`));
+    a.run(`contenidoAlumnoEditorialHTML(__alDin,()=>null)`).includes(`${a.run(`fmtPromedio(${propio})`)}<small>promedio`));
   chk('el resumen también',Math.abs(a.run(`resumenAlumnosPanel([__alDin],()=>null).find(g=>g.sigla==='FIS1514').promedio`)-propio)<1e-9);
   chk('y el archivo para Excel',a.run(`csvAlumnosPanel([__alDin],()=>null)`).split('\r\n')[1].split(';')[6]===a.run(`fmtPromedio(${propio})`).replace('.',','));
   chk('buscar "dinámica" no cambia su promedio aunque esconda el laboratorio',
-    a.run(`alumnosPanelHTML(filtrarAlumnosPanel([__alDin],'dinámica'),()=>null)`).includes(`${a.run(`fmtPromedio(${propio})`)}<small>promedio`));
+    a.run(`contenidoAlumnoEditorialHTML(filtrarAlumnosPanel([__alDin],'dinámica')[0],()=>null)`).includes(`${a.run(`fmtPromedio(${propio})`)}<small>promedio`));
   chk('sin laboratorio compartido, no toma el del profesor',
     Math.abs(a.run(`resumenAlumnosPanel([{...__alDin,ramos:[__din]}],()=>null)[0].promedio`)-a.run(`ramoAvg(ramoParaPanel(__din),undefined,[ramoParaPanel(__din)])`))<1e-9);
-  const dinamicaPendiente=a.run(`datosFilaAlumnoPanel({...__alDin,ramos:[{
+  const dinamicaPendiente=a.run(`filasListaPanel([{...__alDin,ramos:[{
     ...__din,categorias:[
       {id:'d1',nombre:'Prueba 1',peso:50,notas:[{id:'dn1',nombre:'Prueba 1',valor:5.0}]},
-      {id:'d2',nombre:'Prueba 2',peso:50,fecha:'2026-10-15',notas:[]}]},__lab(6.0)]},new Date(2026,9,12))`);
+      {id:'d2',nombre:'Prueba 2',peso:50,fecha:'2026-10-15',notas:[]}]},__lab(6.0)]}],new Date(2026,9,12)).find(f=>f.r.id==='d')`);
   chk('la exigencia de Dinámica usa el laboratorio del alumno, no el del profesor',
-    dinamicaPendiente.proxima&&dinamicaPendiente.proxima.necesita<7.05&&
+    dinamicaPendiente.proxima&&dinamicaPendiente.necesita!==null&&dinamicaPendiente.necesita<7.05&&
     a.run("S.ramos[0].id==='l1'"));
   a.run('S.ramos=[]');
 
@@ -369,11 +369,11 @@ function contexto({search='',sesion=false}={}){
     {id:'a',nombre:'Prueba 1',peso:50,notas:[{id:'x',nombre:'Prueba 1',valor:3.892}]},
     {id:'b',nombre:'Prueba 2',peso:50,notas:[{id:'y',nombre:'Prueba 2',valor:4.0}]}]});
     globalThis.__al=(tenant)=>({id:'al-'+tenant,nombre_visible:'Alumno '+tenant,tenant,ramos:[__borde('r-'+tenant)]})`);
-  const ve=(profe,alumno)=>a.run(`(S.tenant=${JSON.stringify(profe)},alumnosPanelHTML([__al(${JSON.stringify(alumno)})],()=>null))`);
+  const ve=(profe,alumno)=>a.run(`(S.tenant=${JSON.stringify(profe)},contenidoAlumnoEditorialHTML(__al(${JSON.stringify(alumno)}),()=>null))`);
   chk('profesor UC, alumno UAndes: ve 4,0, como el alumno en su app',/4,0<small>promedio/.test(ve('uc','uandes')));
   chk('profesor UAndes, alumno UC: ve 3,9, no un aprobado que no es',/3,9<small>promedio/.test(ve('uandes','uc')));
   chk('misma universidad: igual que antes',/3,9<small>promedio/.test(ve('uc','uc'))&&/4,0<small>promedio/.test(ve('uandes','uandes')));
-  chk('la universidad del profesor queda como estaba',a.run(`(S.tenant='uc',alumnosPanelHTML([__al('uandes')],()=>null),S.tenant)`)==='uc');
+  chk('la universidad del profesor queda como estaba',a.run(`(S.tenant='uc',contenidoAlumnoEditorialHTML(__al('uandes'),()=>null),S.tenant)`)==='uc');
   chk('y también si algo falla adentro',a.run(`(()=>{S.tenant='uc';try{conUniversidadPanel('uandes',()=>{throw new Error('x')});}catch(e){}return S.tenant;})()`)==='uc');
   const resCruce=a.run(`(S.tenant='uc',resumenAlumnosPanel([__al('uandes'),__al('uc')],()=>null))`);
   chk('el resumen no mezcla universidades en un mismo grupo',resCruce.length===2&&resCruce.every(g=>g.alumnos===1));
@@ -418,13 +418,11 @@ function contexto({search='',sesion=false}={}){
   chk('la fecha que corrigió el profesor manda sobre cuándo compartió',
     a.run(`metricasAlumnoPanel({...__antesAhora,inicio:'2026-09-05'},__cursoAA).antes.n`)===1);
   chk('una fecha sin hora es ese mismo día, no el anterior',a.run(`diaLocalPanel('2026-09-01')`)==='2026-09-01'
-    &&/Empezó contigo el <b>1 sep<\/b>/.test(a.run(`alumnosPanelHTML([{...__antesAhora,inicio:'2026-09-01'}],()=>null)`))
+    &&/Editar inicio · 1 sep/.test(a.run(`contenidoAlumnoEditorialHTML({...__antesAhora,inicio:'2026-09-01'},()=>null)`))
     &&a.run(`metricasAlumnoPanel({...__antesAhora,inicio:'2026-09-08'},__cursoAA).antes.n`)===1);
-  const linea=a.run(`alumnosPanelHTML([{...__antesAhora,inicio:null}],()=>null)`);
-  chk('cada ramo dice desde cuándo, y se puede cambiar',/Empezó contigo el <b>15 sep<\/b> · el día que compartió/.test(linea)&&/data-inicio-alumno="aa" data-inicio-ramo="ra"/.test(linea));
-  chk('si el profesor la corrigió, no dice "el día que compartió"',!/el día que compartió/.test(a.run(`alumnosPanelHTML([{...__antesAhora,inicio:'2026-09-05'}],()=>null)`)));
+  const linea=a.run(`contenidoAlumnoEditorialHTML({...__antesAhora,inicio:null},()=>null)`);
+  chk('cada ramo dice desde cuándo, y se puede cambiar',/Editar inicio · 15 sep/.test(linea)&&/data-inicio-alumno="aa" data-inicio-ramo="ra"/.test(linea));
 
-  const ah0=()=>a.run('antesAhoraAlumnoHTML(metricasAlumnoPanel(__antesAhora,__cursoAA))');
   console.log('\n=== Cuándo empezó, ramo por ramo (Salva Ramos, 2026-10-20) ===');
   // Ana empezó Cálculo II el 15 de septiembre (el día que compartió) y Física
   // recién el 5 de octubre. Física: control 1 el 1 de octubre, control 2 el 10.
@@ -439,44 +437,15 @@ function contexto({search='',sesion=false}={}){
     a.run(`metricasAlumnoPanel({...__dos,inicio:'2026-09-05'},()=>null).evaluaciones.filter(e=>e.ramo==='Cálculo II'&&e.lado==='antes').length`)===1
     &&a.run(`metricasAlumnoPanel({...__dos,inicio:'2026-09-05'},()=>null).evaluaciones.find(e=>e.evaluacion==='Control 1'&&e.ramo==='Física').lado`)==='antes');
   chk('una fecha guardada de un ramo que no está no rompe nada',a.run(`metricasAlumnoPanel({...__antesAhora,inicio_ramos:{otro:'2026-01-01'}},__cursoAA).antes.n`)===2);
-  const fichaDos=a.run('alumnosPanelHTML([__dos],()=>null)');
-  chk('la ficha muestra la fecha de cada ramo con su botón',/data-inicio-ramo="ra"/.test(fichaDos)&&/data-inicio-ramo="rf"/.test(fichaDos)
-    &&/Empezó contigo el <b>5 oct<\/b><\/span>/.test(fichaDos)&&/aria-label="Cambiar cuándo empezó en Física"/.test(fichaDos));
+  const fichaDos=a.run(`contenidoAlumnoEditorialHTML(__dos,()=>null,'rf')`),fichaDosCalculo=a.run(`contenidoAlumnoEditorialHTML(__dos,()=>null,'ra')`);
+  chk('la ficha muestra la fecha de cada ramo con su botón',/data-inicio-ramo="ra"/.test(fichaDosCalculo)&&/Editar inicio · 15 sep/.test(fichaDosCalculo)
+    &&/data-inicio-ramo="rf"/.test(fichaDos)&&/Editar inicio · 5 oct/.test(fichaDos));
   // Cada ramo conserva su fecha: una sola marca de "empezó" mentiría.
   const curso2=`()=>({evaluaciones:[{clave:'interrogacion 1',promedio:4.0,personas:9},{clave:'control 1',promedio:4.5,personas:9},
     {clave:'interrogacion 2',promedio:4.6,personas:9},{clave:'control 2',promedio:4.5,personas:9}],categorias:[]})`;
-  const grafDos=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel(__dos,${curso2}))`);
-  chk('cada ramo tiene su gráfico y marca de inicio, con su fecha exacta',
-    (grafDos.match(/class="evolucion-inicio"/g)||[]).length===2&&/Empezó contigo el 15 sep/.test(grafDos)&&/Empezó contigo el 5 oct/.test(grafDos)
-    &&(grafDos.match(/evolucion-punto es-antes/g)||[]).length===3&&/Antes · 2 evaluaciones/.test(grafDos));
-  chk('la descripción accesible conserva el inicio propio de cada ramo',
-    /aria-label="Diferencia con el ramo en 4 evaluaciones de Cálculo II; empezó el 15 sep/.test(grafDos)&&/aria-label="Diferencia con el ramo en 2 evaluaciones de Física; empezó el 5 oct/.test(grafDos));
-  const mismoInicio=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel({...__dos,inicio_ramos:{rf:'2026-09-15'}},${curso2}))`);
-  chk('con la misma fecha se mantiene una marca en cada gráfico, sin juntar los ramos',
-    (mismoInicio.match(/class="evolucion-inicio"/g)||[]).length===2&&(mismoInicio.match(/Empezó contigo el 15 sep/g)||[]).length===2);
-  const grafTres=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel({...__dos,ramos:[...__dos.ramos,
-    {id:'rt',nombre:'Taller',gates:[],categorias:[__ev(7,'Interrogación 1','2026-09-03',3),__ev(8,'Interrogación 2','2026-09-17',5)]}],
-    inicio_ramos:{rf:'2026-10-05',rt:'2026-09-15'}},${curso2}))`);
-  chk('tres ramos conservan tres marcas independientes y sus nombres',
-    (grafTres.match(/class="evolucion-inicio"/g)||[]).length===3&&/<h3>Cálculo II<\/h3>/.test(grafTres)&&/<h3>Taller<\/h3>/.test(grafTres));
-  chk('con un ramo, la descripción accesible usa la fecha corregida de ese ramo',
-    /aria-label="[^"]*empezó el 5 sep/.test(a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel({...__antesAhora,inicio_ramos:{ra:'2026-09-05'}},__cursoAA))`)));
-  chk('la marca cae en la fecha real, no a mitad entre dos evaluaciones',a.run(`(()=>{
-    const h=graficoAntesAhoraSVG(metricasAlumnoPanel(__antesAhora,__cursoAA));
-    const x=Number(h.match(/--inicio-x:([\\d.]+)%/)[1]);
-    return Math.abs(x-14/37*100)<1e-7;
-  })()`));
-  chk('la fecha de compartir se rotula como tal, sin afirmar que fue su primera clase',a.run(`(()=>{
-    const h=contenidoAlumnoPanelHTML(__antesAhora,__cursoAA,new Date('2026-10-29T12:00:00'));
-    return /Compartió notas el 15 sep/.test(h)&&/Compartió · 15 sep/.test(h);
-  })()`));
-  chk('la fecha corregida sí aparece como inicio de las clases',a.run(`(()=>{
-    const h=contenidoAlumnoPanelHTML({...__antesAhora,inicio_ramos:{ra:'2026-09-05'}},__cursoAA,new Date('2026-10-29T12:00:00'));
-    return /Empezó contigo el 5 sep/.test(h)&&/Empezó · 5 sep/.test(h)&&!/Compartió notas/.test(h);
-  })()`));
   chk('evaluaciones del mismo día se conservan sin coordenadas inválidas',a.run(`(()=>{
     const m=metricasAlumnoPanel(__antesAhora,__cursoAA);m.evaluaciones.forEach(e=>e.fecha='2026-09-15');
-    const h=graficoAntesAhoraSVG(m);return !/NaN|Infinity/.test(h)&&(h.match(/class="evolucion-punto/g)||[]).length===4;
+    const h=graficoFichaAlumnoHTML(m,'mismo-dia');return !/NaN|Infinity/.test(h)&&(h.match(/class="evolucion-punto/g)||[]).length===m.evaluaciones.length;
   })()`));
   const csvDos=a.run('csvAlumnosPanel([__dos],()=>null)').split('\r\n').map(l=>l.split(';'));
   chk('el Excel dice cuándo empezó en cada ramo, en una columna al final',csvDos[0][13]==='Empezó contigo en este ramo'
@@ -493,8 +462,8 @@ function contexto({search='',sesion=false}={}){
     /No disponible<small>sin sección<\/small>/.test(fichaSin)&&!/pocos datos|personas<\/small>/.test(fichaSin)&&/<th>Su sección<\/th>/.test(fichaSin));
   chk('la comparación con todo GradeHub queda como estaba',
     /4,5<small>vs. 30 estudiantes en GradeHub/.test(a.run(`ramoPanelHTML(__antesAhora.ramos[0],__cursoAA())`))&&/<th>GradeHub<\/th>/.test(a.run(`ramoPanelHTML(__antesAhora.ramos[0],__cursoAA())`)));
-  const fichaSinAl=a.run(`alumnosPanelHTML([__antesAhora],()=>SIN_SECCION_PANEL)`);
-  chk('un alumno sin sección en ningún ramo: el antes y ahora lo dice',/Por sección: no disponible, no declaró su sección/.test(fichaSinAl));
+  const fichaSinAl=a.run(`contenidoAlumnoEditorialHTML(__antesAhora,()=>SIN_SECCION_PANEL)`);
+  chk('un alumno sin sección en ningún ramo: la ficha lo dice',/Sección no disponible · no declarada/.test(fichaSinAl));
   chk('y sin sección no hay diferencia que inventar',a.run('metricasAlumnoPanel(__antesAhora,()=>SIN_SECCION_PANEL).ahora.nComparadas')===0);
   const grupoSec=a.run(`antesAhoraGrupoHTML(metricasGrupoPanel([__antesAhora,__poco],__cursoAA),{seccion:true,sinSeccion:1})`);
   chk('el grupo dice "Respecto de su sección" y cuántos no la declararon',
@@ -516,25 +485,19 @@ function contexto({search='',sesion=false}={}){
     &&/exportarAlumnosPanel\(paraExportar,compGeneral,compSeccion,formato,!!ejemplo\)/.test(mkSec));
 
   console.log('\n=== Un alumno con varios ramos (2026-10-21) ===');
-  const fichaVarios=a.run(`alumnosPanelHTML([__dos],()=>null)`);
-  chk('la fila muestra el estado de cada ramo, con su nombre',
-    /panel-alumnos-fila-estados/.test(fichaVarios)&&/aria-label="Cálculo II: [a-z ]+">Cálculo II · /.test(fichaVarios)&&/aria-label="Física: [a-z ]+">Física · /.test(fichaVarios));
+  const filasVarios=a.run(`filasListaHTML(filasListaPanel([__dos]))`);
+  chk('la Lista muestra el estado de cada ramo, con su nombre',
+    (filasVarios.match(/class="al-fila"/g)||[]).length===2&&/<b>Cálculo II<\/b>/.test(filasVarios)&&/<b>Física<\/b>/.test(filasVarios)
+    &&(filasVarios.match(/<small>(Aprobando|Al borde|Reprobando|Sin notas)<\/small>/g)||[]).length===2);
   chk('con un ramo, la fila dice ramo y estado con el mismo semáforo',
-    /panel-alumnos-fila-estados/.test(a.run(`alumnosPanelHTML([__antesAhora],()=>null)`))
-    &&/aria-label="Cálculo II: [a-z ]+">Cálculo II · (Aprobando|Al borde|Reprobando|Sin notas)</.test(a.run(`alumnosPanelHTML([__antesAhora],()=>null)`)));
-  chk('con varios ramos, cada uno parte plegado y se abre con su flecha',
-    (fichaVarios.match(/<details class="panel-alumnos-ramo" data-ramo="r[af]">/g)||[]).length===2&&/<summary class="panel-alumnos-ramo-cabeza">/.test(fichaVarios));
-  chk('con un solo ramo, parte abierto',/<details class="panel-alumnos-ramo" data-ramo="ra" open>/.test(a.run(`alumnosPanelHTML([__antesAhora],()=>null)`)));
-  const graf2=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel(__dos,${curso2}))`);
-  chk('cada ramo usa el mismo gráfico interactivo del historial, con relleno y escala propia',
-    (graf2.match(/class="evolucion-linea"/g)||[]).length===2&&(graf2.match(/role="slider"/g)||[]).length===2&&/evolucion-area/.test(graf2));
-  chk('nombre, referencia y fecha se entienden sin depender de colores',
-    /<h3>Cálculo II<\/h3>/.test(graf2)&&/<h3>Física<\/h3>/.test(graf2)&&/Puntos frente al ramo · 0 = su promedio/.test(graf2));
+    /<b>Cálculo II<\/b>[\s\S]*<small>(Aprobando|Al borde|Reprobando|Sin notas)<\/small>/.test(a.run(`filasListaHTML(filasListaPanel([__antesAhora]))`)));
+  const fichaVarios=a.run(`contenidoAlumnoEditorialHTML(__dos,()=>null)`);
+  chk('con varios ramos, la ficha deja elegir el ramo y parte en el primero',
+    /data-pe-ramo="ra" aria-pressed="true"/.test(fichaVarios)&&/data-pe-ramo="rf" aria-pressed="false"/.test(fichaVarios));
   const nombreLargo=a.run(`ramoPanelHTML({...__antesAhora.ramos[0],nombre:'Introducción a la Programación'},__cursoAA())`);
   chk('el ramo largo no se trunca y sus cifras quedan antes de la flecha',
     /panel-alumnos-ramo-resumen/.test(nombreLargo)&&/Introducción a la Programación/.test(nombreLargo)
     &&nombreLargo.indexOf('Introducción a la Programación')<nombreLargo.indexOf('panel-alumnos-ramo-cifras'));
-  chk('con un ramo no hay leyenda de series, pero sí de períodos',!/class="ah-leyenda"/.test(ah0())&&/class="ah-evolucion-periodos"/.test(ah0()));
   const css=leer('styles.css');
   chk('las series no usan los colores del semáforo',!/\.ah-serie-\d\{--serie:var\(--(green|yellow|red|primary)/.test(css));
   chk('solo gira la flecha de lo abierto, no la de todo lo que hay adentro',
@@ -571,13 +534,12 @@ function contexto({search='',sesion=false}={}){
   })()`));
 
   chk('y advierte que no prueba que sea por las clases',/No prueba que la mejora sea por tus clases/.test(gh));
-  const ah=ah0();
+  const ah=a.run('comparacionFichaAlumnoHTML(metricasAlumnoPanel(__antesAhora,__cursoAA))');
   chk('cada alumno: subió 1,7, antes 1,0 bajo y ahora 0,7 sobre el ramo',
-    /Subió 1,7 puntos respecto del ramo/.test(ah)&&/Antes: 1,0 bajo el ramo/.test(ah)&&/Ahora: 0,7 sobre el ramo/.test(ah));
-  chk('el gráfico es interactivo y conserva el resumen y cada evaluación comparable',
-    /aria-label="Diferencia con el ramo en 4 evaluaciones/.test(ah)&&(ah.match(/class="evolucion-punto(?: es-antes)?"/g)||[]).length===4&&/role="slider"/.test(ah)&&/Empezó/.test(ah));
-  chk('y la lista con las mismas cifras, para quien no ve el gráfico',/Ver sus evaluaciones/.test(ah)&&(ah.match(/<tr><td>/g)||[]).length===4);
-  chk('con pocos datos lo dice, sin inventar un cambio',/Falta 1 evaluación comparable desde que empezó/.test(a.run('antesAhoraAlumnoHTML(metricasAlumnoPanel(__poco,__cursoAA))')));
+    /<strong>\+1,7<\/strong><span>entre grupos/.test(ah)&&/Antes del inicio<\/span><strong>−1,0/.test(ah)&&/Desde el inicio<\/span><strong>\+0,7/.test(ah));
+  chk('el gráfico de la ficha conserva cada evaluación con fecha',
+    (a.run("graficoFichaAlumnoHTML(metricasAlumnoPanel(__antesAhora,__cursoAA),'aa')").match(/class="evolucion-punto(?: es-antes)?"/g)||[]).length===a.run('metricasAlumnoPanel(__antesAhora,__cursoAA)').evaluaciones.filter(e=>e.fecha).length);
+  chk('con pocos datos lo dice, sin inventar un cambio',/Faltan evaluaciones comparables/.test(a.run('comparacionFichaAlumnoHTML(metricasAlumnoPanel(__poco,__cursoAA))')));
   chk('nada de esto usa los colores del semáforo',!/panel-resumen-(good|warn|bad)|--green|--red|--yellow/.test(gh+ah));
 
   console.log('\n=== Matías: tres evaluaciones antes y una ahora (2026-10-29) ===');
@@ -586,16 +548,15 @@ function contexto({search='',sesion=false}={}){
     ...__antesAhora.ramos[0],categorias:[__ev(21,'Interrogación 1','2026-09-01',3.0),
     __ev(22,'Control 1','2026-09-08',3.2),__ev(23,'Interrogación 2','2026-09-12',3.6),
     __ev(24,'Control 2','2026-10-08',4.4)]}]}`);
-  const matias=a.run('metricasAlumnoPanel(__matias,__cursoAA)'),fichaMatias=a.run('antesAhoraAlumnoHTML(metricasAlumnoPanel(__matias,__cursoAA))');
+  const matias=a.run('metricasAlumnoPanel(__matias,__cursoAA)'),fichaMatias=a.run("graficoFichaAlumnoHTML(metricasAlumnoPanel(__matias,__cursoAA),'matias')"),compMatias=a.run('comparacionFichaAlumnoHTML(metricasAlumnoPanel(__matias,__cursoAA))');
   chk('tiene referencias del ramo a ambos lados pero le falta una evaluación para calcular cambio',
     matias.antes.nComparadas===3&&matias.ahora.nComparadas===1&&matias.cambio===null);
-  chk('tres puntos huecos antes y uno lleno ahora, incluso con una marca de inicio única',
-    /class="evolucion-inicio"/.test(fichaMatias)&&(fichaMatias.match(/evolucion-punto es-antes/g)||[]).length===3
-    &&(fichaMatias.match(/class="evolucion-punto"/g)||[]).length===1);
-  chk('la ficha y la leyenda muestran el dato que falta',/Falta 1 evaluación comparable desde que empezó/.test(fichaMatias)
-    &&/Antes · 3 evaluaciones/.test(fichaMatias)&&/Ahora · 1 evaluación/.test(fichaMatias));
-  chk('los detalles de cada punto dicen antes o ahora aunque el inicio sea único',
-    (fichaMatias.match(/data-detalle="[^"]* · Antes[^"]*"/g)||[]).length===3&&(fichaMatias.match(/data-detalle="[^"]* · Ahora[^"]*"/g)||[]).length===1);
+  chk('tres puntos huecos antes y uno lleno ahora',
+    (fichaMatias.match(/evolucion-punto es-antes/g)||[]).length===3&&(fichaMatias.match(/class="evolucion-punto"/g)||[]).length===1);
+  chk('la ficha muestra el dato que falta',/Faltan evaluaciones comparables/.test(compMatias)
+    &&/Antes del inicio: 3 comparables/.test(compMatias)&&/Desde el inicio: 1 comparable</.test(compMatias));
+  chk('los detalles de cada punto dicen antes o desde el inicio',
+    (fichaMatias.match(/data-detalle="[^"]* · Antes del inicio[^"]*"/g)||[]).length===3&&(fichaMatias.match(/data-detalle="[^"]* · Desde el inicio[^"]*"/g)||[]).length===1);
   const filaMatias=a.run('graficoAlumnosAntesAhoraHTML(metricasGrupoPanel([__matias],__cursoAA))');
   chk('la fila no confunde falta de muestra con falta de comparación',/Falta 1 evaluación ahora/.test(filaMatias)
     &&/Falta 1 evaluación comparable desde que empezó/.test(filaMatias)&&!/Sin comparación/.test(filaMatias));
@@ -605,15 +566,15 @@ function contexto({search='',sesion=false}={}){
     a.run('motivoSinCambioPanel({antes:{nComparadas:0},ahora:{nComparadas:0}})')==='Faltan evaluaciones comparables antes y ahora (2 por período)');
   chk('solo evaluaciones comparables entran en la leyenda y la muestra mínima',a.run(`(()=>{
     const m=metricasAlumnoPanel(__matias,()=>({evaluaciones:__cursoAA().evaluaciones.filter(e=>e.clave!=='control 1')}));
-    const html=antesAhoraAlumnoHTML(m);return m.antes.n===3&&m.antes.nComparadas===2&&/Antes · 2 evaluaciones/.test(html);
+    const html=comparacionFichaAlumnoHTML(m);return m.antes.n===3&&m.antes.nComparadas===2&&/Antes del inicio: 2 comparables/.test(html);
   })()`));
   chk('la presentación no altera notas ni el cambio al renderizar',a.run(`(()=>{
     const m=metricasAlumnoPanel(__matias,__cursoAA),antes=JSON.stringify(m);
-    antesAhoraAlumnoHTML(m);graficoAlumnosAntesAhoraHTML({alumnos:[m]});return JSON.stringify(m)===antes&&m.cambio===null;
+    comparacionFichaAlumnoHTML(m);graficoFichaAlumnoHTML(m,'matias');graficoAlumnosAntesAhoraHTML({alumnos:[m]});return JSON.stringify(m)===antes&&m.cambio===null;
   })()`));
   chk('si todas son anteriores se dibujan huecas, y si todas son posteriores se dibujan llenas',a.run(`(()=>{
-    const antes=graficoAntesAhoraSVG(metricasAlumnoPanel(__matias,__cursoAA,{inicio:'2026-11-01'}));
-    const ahora=graficoAntesAhoraSVG(metricasAlumnoPanel(__matias,__cursoAA,{inicio:'2026-08-01'}));
+    const antes=graficoFichaAlumnoHTML(metricasAlumnoPanel(__matias,__cursoAA,{inicio:'2026-11-01'}),'antes');
+    const ahora=graficoFichaAlumnoHTML(metricasAlumnoPanel(__matias,__cursoAA,{inicio:'2026-08-01'}),'ahora');
     return (antes.match(/evolucion-punto es-antes/g)||[]).length===4&&!/class="evolucion-punto"/.test(antes)
       &&(ahora.match(/class="evolucion-punto"/g)||[]).length===4&&!/evolucion-punto es-antes/.test(ahora);
   })()`));
@@ -702,11 +663,8 @@ function contexto({search='',sesion=false}={}){
   chk('por sigla, también un trozo',ids('mat1')==='a1:r1 a2:r3'&&ids('fis1514')==='a1:r2');
   chk('si nadie calza, la lista queda vacía',ids('química')==='');
   chk('no cambia la lista original',a.run('__al[0].ramos.length')===2);
-  const lista=a.run(`alumnosPanelHTML([{id:'x"1',nombre_visible:'<img src=x>',ramos:[]}],()=>null)`);
+  const lista=a.run(`filasListaHTML(filasListaPanel([{id:'x"1',nombre_visible:'<img src=x>',ramos:[]}]))`);
   chk('el nombre que eligió el alumno va escapado',/&lt;img src=x&gt;/.test(lista)&&!/<img/.test(lista));
-  chk('un alumno abre su detalle; con varios, la lista parte compacta',
-    /class="panel-alumnos-alumno" open/.test(lista)&&
-    !/class="panel-alumnos-alumno" open/.test(a.run(`alumnosPanelHTML(__al,()=>null)`)));
   chk('la lista compacta indica visualmente qué fila se despliega',
     /\.panel-alumnos-alumno summary::after\{content:'›'/.test(leer('styles.css')));
   console.log('\n=== Estado y prioridad visibles sin abrir al alumno ===');
@@ -721,43 +679,36 @@ function contexto({search='',sesion=false}={}){
       {id:'ab',nombre_visible:'Al borde',tenant:'uc',ramos:[__ramoRiesgo('ab',4.5)]},
       {id:'rp',nombre_visible:'Reprobando',tenant:'uc',ramos:[__ramoRiesgo('rp',2.0)]}];
     S.tenant='uc';S.ramos=[__ramoRiesgo('profesor',7.0)];globalThis.__ramosProfesor=S.ramos;`);
-  const filasRiesgo=riesgo.run('alumnosPanelHTML(__grupoRiesgo,()=>null,__hoyRiesgo)');
+  const filasRiesgo=riesgo.run('filasListaHTML(filasListaPanel(__grupoRiesgo,__hoyRiesgo))');
+  const filaRiesgo=id=>filasRiesgo.split(/(?=<button type="button" class="al-fila")/).find(x=>x.includes(`data-ver-alumno="${id}"`));
   chk('ordena por necesidad real: reprobando, al borde, aprobando, sin notas',
     ['Reprobando','Al borde','Aprobado','Sin notas'].map(n=>filasRiesgo.indexOf(`<b>${n}</b>`))
       .every((p,i,ps)=>p>=0&&(i===0||ps[i-1]<p)));
   chk('cada fila trae estado semántico, próxima prueba y cuánto necesita',
-    /panel-resumen-bad[^>]*>Cálculo sintético · Reprobando/.test(filasRiesgo)&&
-    /panel-resumen-warn[^>]*>Cálculo sintético · Al borde/.test(filasRiesgo)&&
-    /panel-resumen-good[^>]*>Cálculo sintético · Aprobando/.test(filasRiesgo)&&
-    (filasRiesgo.match(/class="panel-alumnos-fila-proxima">Próxima: <b>Prueba 2<\/b>/g)||[]).length===4&&
-    /Para aprobar: 5,9 en lo pendiente/.test(filasRiesgo));
+    /class="est-baja">[^<]*<\/b><small>Reprobando/.test(filaRiesgo('rp'))&&/<small>Al borde</.test(filaRiesgo('ab'))&&/<small>Aprobando</.test(filaRiesgo('ap'))&&
+    (filasRiesgo.match(/class="al-proxima"><b>Prueba 2<\/b>/g)||[]).length===4&&
+    /al-necesita"><b>5,9<\/b><small>en lo pendiente/.test(filaRiesgo('rp')));
   chk('sin notas no se inventa una exigencia personal',
-    /Aún sin notas para calcular cuánto necesita/.test(filasRiesgo));
-  const sinFecha=riesgo.run(`alumnosPanelHTML([{id:'sf',nombre_visible:'Sin fecha',tenant:'uc',ramos:[
+    /al-necesita"><b class="est-gris">—<\/b>/.test(filaRiesgo('sn')));
+  const sinFecha=riesgo.run(`filasListaHTML(filasListaPanel([{id:'sf',nombre_visible:'Sin fecha',tenant:'uc',ramos:[
     {id:'sf-r',nombre:'Ramo sin fecha',gates:[],categorias:[
       {id:'sf-i1',nombre:'Prueba 1',peso:50,notas:[{id:'sf-n1',nombre:'Prueba 1',valor:3.0}]},
-      {id:'sf-i2',nombre:'Talleres',peso:50,slots:2,notas:[]}]}]}],()=>null,__hoyRiesgo)`);
+      {id:'sf-i2',nombre:'Talleres',peso:50,slots:2,notas:[]}]}]}],__hoyRiesgo))`);
   chk('sin fecha futura, la fila conserva cuánto necesita en lo pendiente',
-    /Sin próxima evaluación con fecha/.test(sinFecha)&&/Para aprobar Ramo sin fecha: [\d,]+ en lo pendiente/.test(sinFecha));
+    /al-proxima"><b class="est-gris">—<\/b>/.test(sinFecha)&&/al-necesita"><b>[\d,]+<\/b><small>en lo pendiente/.test(sinFecha));
   chk('el cálculo no deja los ramos del alumno en la cuenta del profesor',
     riesgo.run('S.ramos===__ramosProfesor&&S.tenant===\'uc\''));
-  const quizLiviano=riesgo.run(`(globalThis.__quizAlumno={id:'quiz',nombre_visible:'Quiz liviano',tenant:'uc',ramos:[
+  riesgo.run(`globalThis.__quizAlumno={id:'quiz',nombre_visible:'Quiz liviano',tenant:'uc',ramos:[
     {id:'q',nombre:'Ramo sintético',gates:[],categorias:[
       {id:'conocido',nombre:'Prueba 1',peso:75,notas:[{id:'c',nombre:'Prueba 1',valor:3.8}]},
       {id:'quiz',nombre:'Quiz',peso:5,fecha:'2026-10-15',notas:[]},
-      {id:'final',nombre:'Examen',peso:20,slots:2,notas:[]}]}]},datosFilaAlumnoPanel(__quizAlumno,__hoyRiesgo))`);
-  const urgente=riesgo.run('datosFilaAlumnoPanel(__grupoRiesgo[3],__hoyRiesgo)');
-  chk('un quiz liviano no parece más grave por pedir mucho en esa sola nota',
-    quizLiviano.proxima.pesaPoco&&Number(quizLiviano.proxima.cuatro.nota)>6&&
-    quizLiviano.proxima.necesita<5&&quizLiviano.prioridad<urgente.prioridad);
-  // Como en la Agenda (Lucas, 2026-10-22): si esta sola lo deja en 4,0, la fila
-  // dice la nota aunque pese 5%; «pesa poco» queda para cuando no alcanza.
-  const metaQuiz=riesgo.run(`proximaFilaAlumnoHTML(datosFilaAlumnoPanel(__quizAlumno,__hoyRiesgo).proxima,null)`);
-  chk('si esta sola lo deja en 4,0, la fila dice la nota aunque pese poco',/\d,\d en esta para ir con 4/.test(metaQuiz)&&!/pesa poco/.test(metaQuiz));
-  const uniRiesgo=riesgo.run(`(S.tenant='uc',datosFilaAlumnoPanel({id:'ua',nombre_visible:'UAndes',tenant:'uandes',ramos:[
+      {id:'final',nombre:'Examen',peso:20,slots:2,notas:[]}]}]}`);
+  const quizLiviano=riesgo.run('filasListaPanel([__quizAlumno],__hoyRiesgo)[0]'),urgente=riesgo.run('filasListaPanel([__grupoRiesgo[3]],__hoyRiesgo)[0]');
+  chk('un quiz liviano no parece más grave por pedir mucho en esa sola nota',quizLiviano.prioridad<urgente.prioridad);
+  const uniRiesgo=riesgo.run(`(S.tenant='uc',filasListaPanel([{id:'ua',nombre_visible:'UAndes',tenant:'uandes',ramos:[
     {id:'ua1',nombre:'Ramo sintético',gates:[],categorias:[
       {id:'u1',nombre:'Prueba 1',peso:50,notas:[{id:'un1',nombre:'Prueba 1',valor:3.892}]},
-      {id:'u2',nombre:'Prueba 2',peso:50,notas:[{id:'un2',nombre:'Prueba 2',valor:4.0}]}]}]},__hoyRiesgo))`);
+      {id:'u2',nombre:'Prueba 2',peso:50,notas:[{id:'un2',nombre:'Prueba 2',valor:4.0}]}]}]}],__hoyRiesgo)[0])`);
   chk('el semáforo aplica el redondeo del alumno UAndes',uniRiesgo.nivel==='warn'&&riesgo.run('S.tenant')==='uc');
   console.log('\n=== Jerarquía del panel a 1, 4 y 6 alumnos ===');
   const pantallaAlumnos=leer('index.html').split('id="screen-alumnos"')[1].split('id="screen-admin"')[0];
@@ -785,10 +736,10 @@ function contexto({search='',sesion=false}={}){
     chk(`${n} alumnos: sin título grande ni ceja dentro del panel`,
       !/<h1|TU ESPACIO DE PROFESOR|profesor-hig-cabecera/.test(vista));
   }
-  const compacta=a.run(`alumnosPanelHTML([__antesAhora],__cursoAA,new Date(),{soloFilas:true})`);
+  const compacta=a.run(`filasListaHTML(filasListaPanel([__antesAhora]))`);
   chk('la fila compacta conserva estado y próxima evaluación sin construir tablas ni gráfico',
-    /data-ver-alumno="aa"/.test(compacta)&&/Cálculo II · /.test(compacta)
-    &&!/panel-alumnos-notas|ah-grafico|data-quitar-alumno|<details/.test(compacta));
+    /data-ver-alumno="aa"/.test(compacta)&&/<b>Cálculo II<\/b>/.test(compacta)&&/class="al-proxima"/.test(compacta)
+    &&!/panel-alumnos-notas|ah-grafico|data-quitar-alumno|<details|<svg/.test(compacta));
   a.run(`globalThis.__panelNodos={};
     globalThis.__nodoPanel=()=>({hidden:false,innerHTML:'',textContent:'',value:'',dataset:{},handlers:{},
       addEventListener(tipo,fn){this.handlers[tipo]=fn},querySelector(){return null},querySelectorAll(){return []},
@@ -887,7 +838,7 @@ function contexto({search='',sesion=false}={}){
   chk('con una búsqueda escrita, el resumen solo trae los que calzan',a.run('__exportados.join(",")')==='p50'&&/1 alumno/.test(a.run('__mensajeExportar'))&&a.run('__formatoExportado')==='resumen');
   a.run(`elegirArchivoAlumnosPanel=__elegirArchivoReal`);
   a.run(`__panelNodos['#alumnos-buscar'].value='';__panelNodos['#alumnos-buscar'].handlers.input()`);
-  const pagina300=a.run(`alumnosPanelHTML(Array.from({length:300},(_,i)=>({id:'m'+i,nombre_visible:'Alumno '+i,tenant:'uc',ramos:[]})),()=>null,new Date(),{soloFilas:true,limite:50})`);
+  const pagina300=a.run(`filasListaHTML(filasListaPanel(Array.from({length:300},(_,i)=>({id:'m'+i,nombre_visible:'Alumno '+i,tenant:'uc',ramos:[]}))),50)`);
   chk('con 300 alumnos el HTML inicial sigue limitado a 50 filas sin fichas completas',
     (pagina300.match(/data-ver-alumno=/g)||[]).length===50&&!/<details|data-quitar-alumno/.test(pagina300));
 
@@ -1012,7 +963,7 @@ function contexto({search='',sesion=false}={}){
   chk('sin el SQL aplicado, el panel sigue siendo el real',!/panel-alumnos-ejemplo/.test(ej.run('__raizEj.innerHTML')));
   const mkEj=(leer('marketplace.js')+'\n'+leer('profesor.js'));
   chk('el administrador lo activa por profesor aprobado, desde su ficha',
-    /data-admin-ejemplo="\$\{esc\(p\.user_id\)\}"/.test(mkEj)&&/llamar\('admin_fijar_alumnos_ejemplo',\{p_user_id:id,p_activo:!activo\}/.test(mkEj));
+    /data-admin-ejemplo="\$\{id\}"/.test(mkEj)&&/llamar\('admin_fijar_alumnos_ejemplo',\{p_user_id:id,p_activo:!activo\}/.test(mkEj));
 
   console.log('\n=== Resumen de Alumnos y barra lateral (2026-10-22) ===');
   // A va con 7 y rinde mañana; B va reprobando y rinde en 5 días; C rinde en 9.
@@ -1069,17 +1020,15 @@ function contexto({search='',sesion=false}={}){
   chk('cada ramo separa la diferencia y conserva el enlace filtrado',
     /Diferencia<\/span><strong>[+−]?\d+,\d<\/strong>/.test(ramosG)&&/data-ver-ramo="MAT1620" aria-label="Ver alumnos/.test(ramosG));
   chk('la ficha no se estira en el computador y su gráfico trae escala',
-    /\.ah-evolucion\{[^}]*max-width:760px/.test(leer('styles.css'))&&/Puntos frente al ramo · 0 = su promedio/.test(a.run('antesAhoraAlumnoHTML(metricasAlumnoPanel(__antesAhora,__cursoAA))')));
+    /\.ah-evolucion\{[^}]*max-width:760px/.test(leer('styles.css'))&&/Notas de 1 a 7\./.test(a.run("graficoFichaAlumnoHTML(metricasAlumnoPanel(__antesAhora,__cursoAA),'aa')")));
 
   console.log('\n=== Lectura Editorial de Alumnos ===');
-  const porSeccionTexto=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel(__antesAhora,__cursoAA),{seccion:true})`);
-  chk('la misma cifra se rotula por sección en el resumen, el gráfico y la tabla',
-    /Subió 1,7 puntos respecto de su sección/.test(porSeccionTexto)&&
-    /Diferencia con su sección en 4 evaluaciones/.test(porSeccionTexto)&&
-    /<th>Sección<\/th>/.test(porSeccionTexto)&&!/respecto del ramo|<th>Ramo<\/th>/.test(porSeccionTexto));
-  const sinSeccionTexto=a.run(`antesAhoraAlumnoHTML(metricasAlumnoPanel(__antesAhora,()=>SIN_SECCION_PANEL),{seccion:true,sinSeccion:true})`);
+  const porSeccionTexto=a.run(`ramoAlumnoEditorialHTML(__antesAhora,__antesAhora.ramos[0],{...__cursoAA(),seccion:3},null,false,new Date('2026-10-29T12:00:00'))`);
+  chk('la misma cifra se rotula por sección en la tabla de la ficha',
+    /aria-hidden="true"><span>Evaluación \/ fecha<\/span><span>Nota<\/span><span>Su sección<\/span>/.test(porSeccionTexto));
+  const sinSeccionTexto=a.run(`ramoAlumnoEditorialHTML(__antesAhora,__antesAhora.ramos[0],SIN_SECCION_PANEL,null,false,new Date('2026-10-29T12:00:00'))`);
   chk('sin sección sigue no disponible: no se muestra un antes y ahora de otro grupo',
-    /no disponible, no declaró su sección/.test(sinSeccionTexto)&&!/class="ah-alumno-lados"|<svg/.test(sinSeccionTexto));
+    /Sección no disponible · no declarada/.test(sinSeccionTexto)&&/Faltan evaluaciones comparables/.test(sinSeccionTexto));
   chk('en celular la alternativa textual conserva los dos valores y el cambio con unidad',
     /ah-fila-valores/.test(grafG)&&/Antes <b>−1,0/.test(grafG)&&
     /Ahora <b>\+0,7/.test(grafG)&&/<small>Cambio<\/small>\+1,7<small>puntos/.test(grafG));

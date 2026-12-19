@@ -142,7 +142,9 @@ function reglasProgramaParaRamo(propuesta,categorias){
         return {catId,min:m.minimo};
       });
       if(x.asistencia!=null&&!(typeof x.asistencia==='number'&&x.asistencia>0&&x.asistencia<=100))throw new Error('asistencia inválida');
-      eximicionPropia={examenId,segun,min:x.minimo,minimos,...(x.asistencia!=null?{asistencia:x.asistencia}:{})};
+      const repartirEn=x.repartirEn!=null?ids(x.repartirEn,'reparto del examen'):null;
+      if(repartirEn&&(!repartirEn.length||repartirEn.includes(examenId)))throw new Error('reparto del examen inválido');
+      eximicionPropia={examenId,segun,min:x.minimo,minimos,...(x.asistencia!=null?{asistencia:x.asistencia}:{}),...(repartirEn?{repartirEn}:{})};
     }
     const vistos=new Set();
     const bonusPropio=(Array.isArray(r.decimas)?r.decimas:[]).map(d=>{
@@ -207,17 +209,17 @@ function textosReglasPrograma(propuesta){
     if(e.minimo!=null)out.push(`${e.nombre}: mínimo ${nf(e.minimo)}${e.minimoExacto?' sin aproximar':''}; si no, la final queda en ${tope(e.topeSiNoCumple)}.`);
     if(e.descartaPeores)out.push(`${e.nombre}: no ${e.descartaPeores===1?'cuenta la nota más baja':`cuentan las ${e.descartaPeores} notas más bajas`}.`);
     if(e.puntajeTotal)out.push(`${e.nombre}: se anota en puntos sobre ${nf(e.puntajeTotal)}${e.exigencia?` con ${nf(e.exigencia)} % de exigencia`:''}.`);
-    if(e.puntosPorCasilla)out.push(`${e.nombre}: cada casilla vale hasta ${nf(e.puntosPorCasilla.maximo)} puntos${e.puntosPorCasilla.descontar?` y se descuentan ${e.puntosPorCasilla.descontar} del total`:''}.`);
+    if(e.puntosPorCasilla)out.push(`${e.nombre}: cada casilla vale hasta ${nf(e.puntosPorCasilla.maximo)} puntos${e.puntosPorCasilla.descontar?` y se ${e.puntosPorCasilla.descontar===1?'descuenta':'descuentan'} ${e.puntosPorCasilla.descontar} del total`:''}.`);
     if(e.pesosCasillas)out.push(`${e.nombre}: sus casillas pesan ${e.pesosCasillas.map(nf).join(', ')}.`);
   });
   (r.grupos||[]).forEach(g=>out.push(`${g.nombre?g.nombre+' ('+y(g.evaluaciones)+')':y(g.evaluaciones)}: promedio mínimo ${nf(g.minimo)}${g.exacto?' sin aproximar':''}; si no, ${g.siNoCumple==='promedio_del_grupo'?'la final es ese promedio':'la final queda en '+tope(g.tope)}.`));
   (r.reprobarPorCantidad||[]).forEach(q=>out.push(`${q.cantidad} o más de ${y(q.evaluaciones)} bajo ${nf(q.minimo)} reprueban (la final queda en ${tope(q.tope)}).`));
-  if(r.redondeoParcial)out.push(`Las notas parciales se calculan con ${r.redondeoParcial} decimales.`);
+  if(r.redondeoParcial)out.push(`Las notas parciales se calculan con ${r.redondeoParcial} ${r.redondeoParcial===1?'decimal':'decimales'}.`);
   (r.formulasCondicionales||[]).forEach(f=>out.push(`${f.nombre}: los pesos cambian a ${f.pesos.map(p=>`${p.evaluacion} ${nf(p.peso)} %`).join(', ')}.`));
   if(r.eximicion){const x=r.eximicion;out.push(`Te eximes de ${x.examen} con ${y(x.presentacion)} desde ${nf(x.minimo)}${(x.minimos||[]).length?`, ${x.minimos.map(m=>`${m.evaluacion} desde ${nf(m.minimo)}`).join(', ')}`:''}${x.asistencia?` y ${nf(x.asistencia)} % de asistencia`:''}.`);}
   (r.decimas||[]).forEach(d=>{
     const destino=programaEsFinal(d.destino)?'tu nota final':d.destino;
-    out.push(d.tipo==='faltas'?`${d.pregunta}: con hasta ${d.hastaFaltas} faltas sumas ${nf(d.suma)} a ${destino}.`
+    out.push(d.tipo==='faltas'?`${d.pregunta}: ${d.hastaFaltas===0?'sin faltas':`con hasta ${d.hastaFaltas} ${d.hastaFaltas===1?'falta':'faltas'}`} sumas ${nf(d.suma)} a ${destino}.`
       :`${d.pregunta}: las décimas que anotes se suman a ${destino}${d.maximo?` (máximo ${d.maximo})`:''}${d.siPromedioMayorQue?`, si ${y(d.siPromedioMayorQue.evaluaciones)} supera ${nf(d.siPromedioMayorQue.nota)}`:''}.`);
   });
   if(r.faltas)out.push(`Contador de faltas${r.faltas.limite?`: máximo ${r.faltas.limite}`:''}.`);

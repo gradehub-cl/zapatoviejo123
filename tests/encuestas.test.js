@@ -13,6 +13,12 @@ function contexto(){
   vm.createContext(ctx);vm.runInContext(source,ctx);ctx.abrirHojaEncuesta=x=>vistas.push(x);
   return {ctx,llamadas,vistas,almacen,run:s=>vm.runInContext(s,ctx)};
 }
+// El panel de encuestas y comunicados del admin vive en profesor.js (diferido);
+// lo que ve el estudiante sigue en marketplace.js, que se baja al abrir.
+const profesor=fs.readFileSync(__dirname+'/../profesor.js','utf8'),define=(s,n)=>new RegExp(`function ${n}\\(`).test(s);
+for(const n of ['renderAdminEncuestas','renderAdminComunicado','resultadosEncuestaAdminHTML','descargarResultadosEncuesta'])
+  assert.ok(!define(source,n)&&define(profesor,n),n+' va en profesor.js y no en marketplace.js');
+for(const n of ['consultarEncuestaAlEntrar','abrirHojaEncuesta'])assert.ok(define(source,n)&&!define(profesor,n),n+' sigue en marketplace.js');
 (async()=>{
   const a=contexto(),snapshot=JSON.stringify(a.ctx.S),cache=a.almacen.get('gradehub_v1');
   a.ctx.S.onboardingDone=false;await a.ctx.consultarEncuestaAlEntrar();assert.equal(a.llamadas.length,0);
@@ -46,6 +52,10 @@ function contexto(){
   const csvTextos=a.ctx.csvResultadosEncuesta(e,{total:textos.length,textos:textos.map(texto=>({texto,total:1}))});
   for(const texto of textos)assert.ok(csvTextos.includes(`,"'${texto}","1"`));
   assert.doesNotMatch(csv,/user_id|correo|promedio|No enviar|Nombre privado/);
+  const unVoto=a.ctx.htmlResultadosEncuesta(['Sí','No'],[1,0],1),tresVotos=a.ctx.htmlResultadosEncuesta(['Sí','No'],[2,1],3);
+  assert.match(unVoto,/>1 voto</);assert.doesNotMatch(unVoto,/1 votos/);assert.match(unVoto,/100%/);
+  assert.match(tresVotos,/>3 votos</);assert.match(tresVotos,/67%/);assert.match(tresVotos,/33%/);
+  assert.match(a.ctx.htmlResultadosEncuesta(['Sí','No'],[0,0],0),/>0 votos</);
   assert.match(privacidad,/Respuestas a encuestas opcionales/);
   assert.match(privacidad,/No cruzamos las respuestas con tus notas, ramos ni promedio/);
   console.log('OK: onboarding/primera sesión, una vez por visita, offline/SQL opcional, cambio de cuenta, privacidad y CSV');

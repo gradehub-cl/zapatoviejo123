@@ -15,7 +15,7 @@ dice quién lo dictó. Son cuatro preguntas, más etiquetas opcionales:
 - si se tomaba asistencia (sí, no o no sé: es un hecho, no una estrella);
 - si lo recomendaría.
 
-«Cómo enseña» el profesor sigue en `profesor_calificaciones`. No se pregunta
+La calificación del profe (estrellas de «¿Cómo era como profe?», general, no «cómo enseña») sigue en `profesor_calificaciones`. No se pregunta
 aparte la exigencia de las pruebas: casi repite la facilidad y alarga el
 formulario.
 
@@ -25,7 +25,7 @@ Todo se guarda igual. **La regla se aplica al mostrar**, según
 - **Coordinado** (Cálculo I): las pruebas son las mismas en todas las
   secciones, así que el ramo entero va en anillos (facilidad con su palabra,
   recomendación y asistencia), las horas en una barra repartida con el tramo
-  más común destacado, y del profesor solo «cómo enseña», en barras paralelas.
+  más común destacado, y del profesor solo su calificación en estrellas, en barras paralelas.
 - **No coordinado o sin dato** (Principios Ecológicos): «Depende de con quién
   lo tomes». Cada dato compara a los profesores en barras paralelas sobre la
   misma escala. **Nunca un promedio que mezcle profesores.**

@@ -17,7 +17,7 @@ function fuenteReglasRamo(r,def){
 function textoEximicionRegla(e){
   const regla=e.regla,examen=regla.etiqueta||regla.evaluacion||(regla.evaluaciones||[]).join(' y ');
   let condicion=`Te eximes de ${examen} con ${numeroRegla(regla.min)} de presentación`;
-  if(Number.isInteger(regla.maxInasistencias))condicion+=` y hasta ${regla.maxInasistencias} faltas`;
+  if(Number.isInteger(regla.maxInasistencias))condicion+=regla.maxInasistencias===0?' y sin faltas':` y hasta ${regla.maxInasistencias} falta${regla.maxInasistencias===1?'':'s'}`;
   if(Number.isFinite(regla.asistencia))condicion+=` y ${numeroRegla(regla.asistencia)} % de asistencia`;
   if(regla.minimos?.length)condicion+=' y cumpliendo los mínimos de cada grupo';
   let estado=e.activa?'estás eximido':e.puedeConfirmar?'puedes confirmar la eximición en la ficha'
@@ -25,7 +25,9 @@ function textoEximicionRegla(e){
     :e.razon==='asistencia'?'falta cumplir o registrar la asistencia'
     :e.pendiente?'faltan notas para comprobarlo':'todavía no cumples todas las condiciones';
   const hoy=Number.isFinite(e.promedio)?`Hoy tienes ${notaEstadoRegla(e.promedio)}: `:'Hoy ';
-  return `${condicion}. ${hoy}${estado}.`;
+  const reparto=Array.isArray(e.reparto)&&e.reparto.length
+    ?` Si te eximes, su peso se reparte solo entre ${e.reparto.join(', ')}; lo demás conserva su peso.`:'';
+  return `${condicion}. ${hoy}${estado}.${reparto}`;
 }
 function textoBonusRegla(b,r){
   const nombres=ids=>(ids||[]).map(id=>r.categorias.find(c=>c.id===id)?.nombre).filter(Boolean).join(', ');
@@ -36,8 +38,8 @@ function textoBonusRegla(b,r){
   }
   const destino=b.destino==='final'?'tu nota final':r.categorias.find(c=>c.id===b.destino)?.nombre||'la evaluación';
   const condicion=b.si?` si el promedio de ${nombres(b.si.catIds)} supera ${numeroRegla(b.si.mayorQue)}`:'';
-  return b.entrada==='faltas'?`Con hasta ${b.hasta} faltas, sumas ${nf(b.suma)} a ${destino}${condicion}.`
-    :`Las décimas que anotes se suman a ${destino}${condicion}${Number.isFinite(b.max)?`, hasta ${b.max} décimas`:''}.`;
+  return b.entrada==='faltas'?`${b.hasta===0?'Sin faltas':`Con hasta ${b.hasta} falta${b.hasta===1?'':'s'}`}, sumas ${nf(b.suma)} a ${destino}${condicion}.`
+    :`Las décimas que anotes se suman a ${destino}${condicion}${Number.isFinite(b.max)?`, hasta ${b.max} décima${b.max===1?'':'s'}`:''}.`;
 }
 function modeloReglasRamo(r){
   const def=definicionPresetDelRamo(r),fuente=fuenteReglasRamo(r,def),reglas=[];
@@ -65,7 +67,7 @@ function modeloReglasRamo(r){
       typeof g.ayuda==='string'?[g.ayuda]:[],fuente);
   });
   const parcial=(r.gates||[]).find(g=>g.type==='redondeo_parcial');
-  if(parcial)agregar('Redondeo',`Cada nota parcial y la nota de presentación se calculan con ${parcial.decimales===2?'dos':parcial.decimales} decimales; la nota final, con uno.`,[],fuente);
+  if(parcial)agregar('Redondeo',`Cada nota parcial y la nota de presentación se calculan con ${parcial.decimales===1?'un decimal':parcial.decimales===2?'dos decimales':`${parcial.decimales} decimales`}; la nota final, con uno.`,[],fuente);
   (r.categorias||[]).filter(c=>c.puntosCasilla&&Number.isInteger(c.slots)&&c.slots>c.puntosCasilla.descontar).forEach(c=>{
     const p=c.puntosCasilla,div=c.slots-p.descontar;
     agregar(c.nombre,`Anotas los puntos de cada sesión, de 0 a ${numeroRegla(p.max)}. La nota es 1 + puntos ÷ ${div} (las ${c.slots} sesiones menos ${p.descontar}), con tope ${numeroRegla(escalaNotas().max)}. Si el curso hace otra cantidad de sesiones, cambia las casillas y el divisor se ajusta solo.`,[],fuente);

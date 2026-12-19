@@ -683,13 +683,3 @@ async function registrarInteraccionMedida(anuncioId,tipo,sigla,{reintentos=2,eve
   },5000);
   return cargo;
 }
-
-// La RPC aplica el mínimo de quince EVENTOS en el servidor. Esta función no
-// replica ni relaja el umbral: si no hay filas, simplemente no hay un corte
-// seguro para mostrar todavía.
-async function resumenMetricasAnuncio(anuncioId){
-  if(!supabaseClient||!currentUser||!anuncioId)return [];
-  const {data,error}=await supabaseClient.rpc('resumen_metricas_anuncio',{p_anuncio_id:anuncioId});
-  if(error){console.warn('No se pudieron cargar las métricas del anuncio:',error.message||error);return [];}
-  return Array.isArray(data)?data:[];
-}

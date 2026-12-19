@@ -114,47 +114,38 @@ rol de escritura, ocultación y reaplicación.
 
 ## Automatización y prueba de Actions
 
-Dos crons UTC: **`17 6 * * *`** a diario y
-**`17 0-5,7-23 * 1,3,7,8,12 *`** para las demás horas de los meses de toma.
-La hora 6 se excluye del segundo para no duplicar el diario. Las 06:17 UTC son
-03:17 en verano y 02:17 en invierno en Santiago; el filtro diario usa UTC para
-que el cambio de hora no omita la actualización.
+Cuándo leer está en `bin/buscacursos-uc-config.js`, en horas de Chile:
 
-`bin/buscacursos-uc-config.js` deja **enero, marzo, julio, agosto y diciembre
-como meses provisionales que Lucas debe confirmar**; no son fechas oficiales.
-GitHub no permite leer el JS desde `schedule`: al cambiarlos hay que actualizar
-el campo mes del segundo cron; el test comprueba que coincidan. Los meses son
-UTC, por lo que deben cubrir también el borde UTC si una ventana local termina
-el último día del mes. Dentro de ellos sigue el filtro fino de ventanas de
-fechas inclusivas en `America/Santiago`. Esa lista está vacía: Lucas debe poner
-las fechas reales; no se inventó ninguna toma 2027-1. Fuera de las ventanas,
-los arranques horarios solo comprueban el filtro, sin consultar a la UC.
+- **Diaria:** a las 03:17. GitHub atrasa crons por horas o se los salta, así
+  que el job `horario` no mira la hora: pregunta a la API de GitHub (permiso
+  `actions: read`) cuándo fue el último intento de lectura en main y lee si
+  desde entonces venció una lectura. El cron `17 6,9,12,15 * * *` da cuatro
+  oportunidades al día; solo la primera tras las 03:17 consulta a la UC.
+- **Toma de ramos:** lista de bloques oficiales (los «banners») por período,
+  con su fuente. Se lee 30 minutos antes del primer bloque de cada día y 2
+  minutos después de cerrar cada bloque, solo del período que se toma (unos
+  7 min por lectura en vez de 14). 2027-1 sale de la tabla «Grupos y
+  fechas de inscripción» de Registros Académicos (revisada 2026-12-17): días de
+  pregrado 4, 5, 6, 7, 12, 13, 15 y 18 de enero, ocho bloques de 08:00 a 18:00;
+  son 72 lecturas. El cron `*/10 10-21 4-18 1 *` las cubre y el test exige un
+  arranque en los 10 minutos siguientes a cada una.
+- Un intento fallido cuenta como intento: si la UC bloquea, no se reintenta
+  hasta la siguiente lectura programada. Sin acceso a la API de GitHub solo se
+  lee si una lectura venció hace menos de 10 minutos.
+- Toma 2027-2 (21 al 31 de julio): la UC publica los bloques cerca del 17 de
+  junio. Hay que agregarlos al config y al cron; el test avisa si faltan arranques.
 
 ### Presupuesto de minutos de Actions
 
-Estimación para el job `horario`, **suponiendo 1 minuto por arranque**; no es
-una medición de facturación. Antes eran 24 diarios durante todo el año.
-
-| Mes de 30 días | Antes | Ahora | Ahorro |
-|---|---:|---:|---:|
-| Fuera de los meses propuestos | 720 min | 30 min | 690 min (96%) |
-| Dentro de los meses propuestos | 720 min | 720 min | 0 min |
-
-Con los cinco meses propuestos (155 días en un año de 365), los arranques pasan
-de 8.760 a 3.930 por año: **730 → 327,5 min/mes en promedio**, 55% menos para
-decidir si ejecutar. Confirmar los meses puede reducir o aumentar ese ahorro.
-Hay que sumar las corridas reales, cuyo número no cambia: como presupuesto,
-10 min por actualización × 30 diarias = 300 min más al mes. Así, fuera de toma,
-el total orientativo sería **1.020 → 330 min/mes**; en meses habilitados, 1.020
-en ambos. Cada hora adicional dentro de una ventana añade otros ~10 min; un
-segundo período, reintentos o más unidades pueden aumentar ese coste. La
-lectura local medida de un período duró 7 min 2 s; los 10 min incluyen una
-reserva para preparación/subida y no son una duración de Actions medida.
-Dispatch, pruebas y otros workflows no están incluidos. Referencia:
-[facturación de GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+El repo es público: Actions no cobra minutos. Como referencia, una lectura
+medida el 2026-12-13 hizo 202 consultas a la UC, duró 6,5 min leyendo y 7 min
+en total (un período). La diaria lee dos períodos en enero (2026-2 y 2027-1), unos 14 min y
+~400 consultas. Las de toma leen solo 2027-1: 72 lecturas de ~200 consultas
+(~14 mil consultas a la UC en toda la toma). Los arranques que solo deciden duran
+unos 10 s: 4 al día más ~1.100 en la quincena de toma.
 
 El job que sube usa el environment `supabase`, que debe seguir restringido a
-`main`. Los permisos son `contents: read` y la concurrencia no cancela corridas.
+`main`. Los permisos son `contents: read` y `actions: read` (para ver el historial), y la concurrencia no cancela corridas en curso.
 Un dispatch en `main` actualiza el período elegido. Un dispatch en otra rama
 solo prueba acceso HTTP desde Actions: no recibe secretos y no escribe SQL.
 

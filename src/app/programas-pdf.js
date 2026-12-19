@@ -255,6 +255,9 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={},informar=()=>
     return {duplicado:true};
   }
   if(!envio.data?.id)throw Error('No pudimos confirmar el envío. Vuelve a intentarlo.');
+  // Mismo PDF que ya habías mandado sin permiso: el servidor le sumó el permiso
+  // a ese envío y la copia recién subida sobra.
+  if(envio.data.reusado)await almacen.remove([estadoCarga.ruta]).catch(()=>{});
   return envio.data;
 }
 // Los hitos delimitan la animación. Los bytes y el tiempo restante son desconocidos.

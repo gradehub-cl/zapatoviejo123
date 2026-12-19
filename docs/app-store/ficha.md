@@ -220,6 +220,70 @@ Antes de cargarla, verificar en el build que se envía: que estén #1161
 (sin compras en la app) y #1163 (interruptor de anuncios por notas), y que
 cada ruta nombrada exista con ese texto en la app.
 
+## Video de presentación (App Preview)
+
+Listo para revisión (#1970), **sin subir**: lo sube una persona en App Store
+Connect, en la versión, junto a las capturas de 6,9".
+
+- Archivo: `marca/app-preview/gradehub-app-preview.mp4` en el Mac de Martín
+  (`marca/` no va a git). Al lado, `gradehub-app-preview-sin-audio.mp4` (sin
+  pista de audio), `portada.jpg` (cuadro de los 5 s, el que Apple usa por
+  defecto como portada) y `hoja.jpg` (un cuadro cada 2,6 s).
+- Formato, según la [especificación de Apple](https://developer.apple.com/help/app-store-connect/reference/app-preview-specifications)
+  (revisada el 16-dic-2026): 886×1920 vertical (iPhone con Dynamic Island,
+  grande y mediana), 26 s (piden de 15 a 30), 30 fps, H.264 High 4.0 a
+  ~11 Mb/s (piden 10–12), `.mp4` de 36 MB (máximo 500 MB). El audio es una
+  pista estéreo AAC de 48 kHz **en silencio**: Apple reproduce el video sin
+  sonido y la música la elige Martín. Si App Store Connect rechaza la pista,
+  usar la versión sin audio.
+- Guion, el mismo orden de la bienvenida (#1969), con la app real de
+  `origin/main` y un semestre inventado (UC, Ingeniería Comercial, «Vale»):
+  1. «Sabe qué nota necesitas.» Del Inicio a Cálculo II: 3,7 y «Necesitas 4,2».
+  2. «Tus ramos ya traen su programa.» Agregar ramo, buscar «Probabilidad» y
+     abrir la ficha con las ponderaciones del programa.
+  3. «Anota una nota y mira cuánto te falta.» Un 5,8 en la Interrogación 3:
+     el ramo pasa a 4,3 y lo necesario baja a 3,2.
+  4. «Todo tu semestre en un solo lugar.» Notas desde Canvas, Agenda, Amigos
+     y Horario. La Malla no tiene una pantalla propia en la app (avance
+     curricular solo importa), por eso va el Horario.
+  5. Cierre: ícono, «GradeHub», «Tu semestre, más claro.» y «Requiere crear
+     una cuenta.» (Apple pide avisar en el video si la app exige iniciar sesión).
+- Sin marco de teléfono ni dedos (Apple: solo lo que está dentro de la app); el
+  punto que marca cada toque está permitido. No hay precios ni fechas de temporada.
+- Datos 100 % sintéticos y en modo local: Supabase y Analytics bloqueados,
+  sin cuentas. Canvas y Amigos responden con datos inventados, como en las
+  capturas de Amigos.
+
+**Cómo regenerarlo** (Node 22+, Chrome y ffmpeg en `~/.local/bin`), en `marca/app-preview/`:
+
+```bash
+mkdir -p /tmp/gh-main && git archive origin/main | tar -x -C /tmp/gh-main && node /tmp/gh-main/bin/compilar-js.js
+GH_RAIZ=/tmp/gh-main node capturar.mjs   # graba las 7 tomas cuadro a cuadro (~1 min)
+node renderizar.mjs                      # arma y codifica los dos .mp4 (~1 min)
+```
+
+`base.mjs` hace el onboarding y siembra las notas, `capturar.mjs` graba (el
+reloj queda fijo en el viernes 4-dic-2026, 11:20), `video.html` es el montaje
+(textos en `GUION`) y `node renderizar.mjs --cuadro N` saca un cuadro suelto
+para revisar. Antes de entregar una versión nueva, mirar cuadros cada 0,25 s
+del MP4 final: una transición que parte antes de tiempo deja un destello blanco.
+
+**Versión animada (v2)**, en `marca/app-preview/v2/`, mismo formato y guion,
+con la pantalla que se acerca a la nota, la parte clave que se despega y
+textos palabra a palabra:
+
+- `gradehub-tienda.mp4` (22 s): **la que va a App Store Connect.** Solo
+  grabación de la app; el movimiento es de cámara y no agrega nada que la app
+  no muestre.
+- `gradehub-promo.mp4` (24 s): para redes y la web, **no para la tienda.**
+  Agrega un teléfono en 3D y una intro y un cierre con las capas del ícono
+  animadas en Higgsfield (`v2/capas.mp4`, un clip de 5 s, 5 créditos). Apple
+  pide que el App Preview use solo grabación de la app (guía 2.3.4), y esto no
+  lo es.
+
+Se arma con `video2.html` y `node renderizar.mjs --v2 tienda` (o `promo`),
+sobre las mismas tomas de `capturar.mjs`.
+
 ## Pendiente de revisar
 
 - [ ] Que cada función nombrada siga visible en la versión iOS 1.0 (widgets,

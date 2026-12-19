@@ -125,7 +125,7 @@ function googleCalUrl(ramo,cat,nota=null){
     dates:`${icsDate(fecha)}/${icsDatePlus1(fecha)}`,
     // Mismo criterio que el .ics: si el peso de un control no se puede saber,
     // no se le pone el del grupo entero.
-    details:(peso==null?`Parte de «${cat.nombre}», que vale ${r2(cat.peso||0)}% de ${ramo.nombre}.`:`Vale ${r2(peso)}% de ${ramo.nombre}.`)+' Agendado desde GradeHub.',
+    details:(peso==null?`Parte de «${cat.nombre}», que vale ${pesoTexto(cat.peso||0)}% de ${ramo.nombre}.`:`Vale ${pesoTexto(peso)}% de ${ramo.nombre}.`)+' Agendado desde GradeHub.',
   });
   return 'https://calendar.google.com/calendar/render?'+p.toString();
 }

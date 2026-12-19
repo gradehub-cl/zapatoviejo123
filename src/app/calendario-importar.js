@@ -98,9 +98,6 @@ function destinosIcs({incluirOcupados=false}={}){
   }));
   return out;
 }
-function etiquetaDestinoIcs(target){
-  return target.ramo.nombre+' · '+(target.nota?nombreNotaCasilla(target.ramo,target.cat,target.nota):target.cat.nombre);
-}
 function prefijosEvaluacionIcs(nombre){
   const normal=normName(nombre).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
   if(!normal)return [];

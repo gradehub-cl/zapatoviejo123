@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const {buildSync}=require('esbuild');
 const raiz=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
-const fn={URL,URLSearchParams,Headers,Request,Response,AbortSignal,TextDecoder,TextEncoder,fetch:()=>{throw new Error('sin red');}};
+const fn={URL,URLSearchParams,Headers,Request,Response,AbortSignal,TextDecoder,TextEncoder,crypto,fetch:()=>{throw new Error('sin red');}};
 const codigo=buildSync({entryPoints:[path.join(raiz,'functions/ga/[[ruta]].js')],bundle:true,write:false,
   format:'iife',globalName:'analitica',logLevel:'silent'}).outputFiles[0].text;
 vm.createContext(fn);vm.runInContext(codigo,fn);
@@ -75,6 +75,23 @@ chk('en la app nativa usa la dirección completa',/baseGA = \(window\.Capacitor[
   const flujo=new ReadableStream({pull(c){c.enqueue(new Uint8Array(40*1024));},cancel(){cancelado=true;}});
   r=await reenviar(new Request(urlGA,{method:'POST',body:flujo,duplex:'half'}),'g/collect',pedir);
   chk('aplica el límite mientras lee y no contacta a GA',r.status===413&&cancelado&&pedido===null);
+  console.log('=== gtag.js con ETag ===');
+  const gtag=(cuerpo,inm)=>reenviar(new Request('https://gradehub.cl/ga/gtag.js',inm?{headers:{'If-None-Match':inm}}:{}),'gtag.js',
+    async()=>new Response(cuerpo,{status:200}));
+  const r1=await gtag('/* gtag sintético A */'),r2=await gtag('/* gtag sintético A */'),r3=await gtag('/* gtag sintético B */');
+  const etag=r1.headers.get('etag');
+  chk('ETag fuerte entre comillas',/^"[0-9a-f]{32}"$/.test(etag||''));
+  chk('mismo cuerpo, mismo ETag',etag===r2.headers.get('etag'));
+  chk('cuerpo distinto, ETag distinto',etag!==r3.headers.get('etag'));
+  for(const [n,inm] of [['exacto',etag],['débil (W/)','W/'+etag],['dentro de una lista','"otro", W/'+etag+' ,"mas"'],['*','*']]){
+    const r=await gtag('/* gtag sintético A */',inm);
+    chk('If-None-Match '+n+' da 304 sin cuerpo',r.status===304&&(await r.text())===''&&r.headers.get('etag')===etag);
+  }
+  const r304=await gtag('/* gtag sintético A */',etag);
+  chk('el 304 conserva Cache-Control y no lleva Content-Type',r304.headers.get('cache-control')==='public, max-age=3600'&&!r304.headers.get('content-type'));
+  const rOtro=await gtag('/* gtag sintético A */','"'+'0'.repeat(32)+'"');
+  chk('ETag distinto da 200 con el cuerpo completo',rOtro.status===200&&(await rOtro.text())==='/* gtag sintético A */'&&
+    rOtro.headers.get('cache-control')==='public, max-age=3600'&&/javascript/.test(rOtro.headers.get('content-type')));
   r=await reenviar(new Request('https://gradehub.cl/ga/gtag.js',{method:'POST',body:'x'}),'gtag.js',pedir);
   chk('gtag.js solo GET',r.status===405);
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);if(fail)process.exit(1);

@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 process.env.TZ='America/Santiago';
 const raiz=__dirname+'/../';
-const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 function el(){const n={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false;}},dataset:{},innerHTML:'',
   addEventListener(){},appendChild(h){return h;},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelector(){return el();},querySelectorAll(){return [];},focus(){},remove(){}};return n;}
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
@@ -455,4 +455,11 @@ check('con empate arriba la hoja compartible no corona un ramo estrella',()=>{
   const hoja=run('slidesWrapped(__d,null,"2026-2").at(-1).hoja');
   run('S=__antes');
   assert.ok(!hoja||!hoja.estrella);
+});
+
+check('la imagen compartible dice «1 nota anotada» en singular (#1429)',()=>{
+  assert.equal(run('textoNotasWrapped(1)'),'1 nota anotada');
+  assert.equal(run('textoNotasWrapped(1,true)'),'1 nota');
+  assert.equal(run('textoNotasWrapped(12)'),'12 notas anotadas');
+  assert.equal(run('textoNotasWrapped(12,true)'),'12 notas');
 });

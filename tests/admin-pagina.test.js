@@ -52,15 +52,15 @@ ctx.__historicos=[{...profesores[0],anuncios:[{...profesores[0].anuncios[0],
     {publicado_at:iso(-5),estado:'cobrado',monto_clp:2000}]}]}];
 const historial=run('resumenAdminClases(__historicos,__ahora)');
 chk('la deuda anterior sigue en el resumen sin duplicar el cobro actual',historial.deuda===7000&&historial.cobrado===2000);
-const ficha=run('tarjetaAdminProfesor(__historicos[0],__ahora)');
+const ficha=run('__historicos[0].anuncios.map(a=>filaAdminAnuncio(a,__ahora)).join("")');
 chk('la deuda anterior se puede gestionar por su fecha',/Cobros anteriores/.test(ficha)&&ficha.includes('data-publicado-at="'+iso(-40)+'"'));
-const html=run('tarjetaAdminProfesor(__p[0],__ahora)');
+const html=run('__p[0].anuncios.map(a=>filaAdminAnuncio(a,__ahora)).join("")');
 chk('un anuncio sobre su tope dice que llegó',/Tope alcanzado/.test(html));
 chk('uno programado se ve como programado y se puede pausar',/Programado/.test(html)&&/data-admin-pausar="a2"/.test(html));
 chk('uno en revisión no ofrece cobro ni pausa',!/data-admin-anuncio="a3"[\s\S]*?data-cobro-estado[\s\S]*?data-admin-anuncio/.test(html)&&!/data-admin-pausar="a3"/.test(html));
 chk('el cobro guardado aparece elegido',/<option value="deuda" selected>En deuda/.test(html));
-chk('un profesor aprobado se puede pausar',/data-admin-profesor="p1" data-estado="suspendido"/.test(html));
-chk('uno pausado se puede reactivar',/data-admin-profesor="p2" data-estado="aprobado"/.test(run('tarjetaAdminProfesor(__p[1],__ahora)')));
+chk('un profesor aprobado se puede pausar',/data-admin-profesor="p1" data-estado="suspendido"/.test(run('accionesProfesorAdminHTML(__p[0])')));
+chk('uno pausado se puede reactivar',/data-admin-profesor="p2" data-estado="aprobado"/.test(run('accionesProfesorAdminHTML(__p[1])')));
 
 (async()=>{
   const raiz=nodo();ctx.__raiz=raiz;

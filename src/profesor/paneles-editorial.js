@@ -58,8 +58,3 @@ function enlazarSelectoresPrivados(raiz){
     select.addEventListener('change',actualizar);actualizar();
   });
 }
-function colorDiferenciaPrivada(delta){
-  if(!Number.isFinite(delta)||Math.abs(delta)<.05)return 'var(--fg2)';
-  const t=Math.min(1,Math.abs(delta))*100;
-  return `color-mix(in srgb, ${delta>0?'var(--pe-verde-suave)':'var(--yellow)'} ${100-t}%, ${delta>0?'var(--green)':'var(--red)'} ${t}%)`;
-}

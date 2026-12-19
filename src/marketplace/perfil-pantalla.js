@@ -1,82 +1,4 @@
 
-// Clases › Perfil. Lo mismo que ve el estudiante al tocar «Ver perfil» en un
-// anuncio, pero solo si el profesor lo activó: parte apagado.
-async function renderPerfilProfesor(caja){
-  if(!caja)return;
-  const cuenta=sesionProfesorClase();
-  const ficha=await perfilProfesorActual();
-  if(cuenta!==sesionProfesorClase())return;
-  if(!caja.isConnected)return;
-  const p=ficha.ok?await perfilConDirectorio(ficha.perfil):null;
-  if(!caja.isConnected||cuenta!==sesionProfesorClase())return;
-  if(!p){caja.innerHTML='';return;}
-  if(!tienePerfilCompleto(p)){caja.innerHTML='<p class="profesor-info">Muy pronto vas a poder armar tu perfil público acá.</p>';return;}
-  const v=c=>esc(p[c]==null?'':p[c]);
-  const tipo=p.tipo_perfil||'profesor',unis=p.universidades||[],directorio=!!p.directorioDisponible;
-  const opcion=(tipoInput,nombre,valor,texto,marcada)=>`<label class="profesor-linea-opcion"><input type="${tipoInput}" name="${nombre}" value="${valor}"${marcada?' checked':''}><span>${texto}</span></label>`;
-  caja.innerHTML=`<div data-directorio-metricas-propias></div><h3 class="perfil-editar-titulo">Editar perfil</h3>
-    <div class="pfe"><form class="profesor-form profesor-perfil pfe-form" novalidate>
-      <section class="pfe-seccion"><h4>Quién eres</h4>
-        <fieldset class="profesor-linea"><legend class="modal-label">Eres</legend><div class="profesor-linea-opciones">
-          ${TIPOS_PERFIL.map(([val,txt])=>opcion('radio','pf-tipo',val,txt,tipo===val)).join('')}
-        </div></fieldset>
-        <label class="modal-label" for="pf-nombre">Nombre público</label><input id="pf-nombre" type="text" maxlength="100" autocomplete="organization" value="${v('nombre_publico')}">
-        <div data-perfil-logo></div>
-        <label class="modal-label" for="pf-descripcion">Descripción</label><textarea id="pf-descripcion" maxlength="1500" placeholder="Quién eres, cómo haces tus clases y qué experiencia tienes.">${v('presentacion')}</textarea>
-      </section>
-      <section class="pfe-seccion"><h4>Cómo te contactan</h4>
-        ${directorio?contactoPerfilHTML(p):''}
-        <div data-pf-instagram><label class="modal-label" for="pf-instagram">Instagram · opcional</label><div class="pfe-campo">${iconoCanalPerfil('instagram')}<input id="pf-instagram" type="text" maxlength="31" autocomplete="off" autocapitalize="none" placeholder="@tu_usuario" value="${p.instagram?'@'+v('instagram'):''}"></div></div>
-        <label class="modal-label" for="pf-web">Sitio web · opcional</label><div class="pfe-campo">${iconoCanalPerfil('web')}<input id="pf-web" type="url" maxlength="160" autocomplete="url" autocapitalize="none" placeholder="https://" value="${v('sitio_web')}"></div>
-      </section>
-      <section class="pfe-seccion"><h4>Qué enseñas</h4>
-        <fieldset class="profesor-linea"><legend class="modal-label">Universidades</legend><div class="profesor-linea-opciones">
-          ${UNIVERSIDADES_PERFIL.map(([val,txt])=>opcion('checkbox','pf-uni',val,txt,unis.includes(val))).join('')}
-        </div><p class="directorio-error" data-error-directorio="universidades" role="alert"></p></fieldset>
-        ${camposRamosUniversidadHTML(p)}
-        ${directorio?`<fieldset class="profesor-linea"><legend class="modal-label">Qué ofreces</legend><div class="profesor-linea-opciones">
-          ${CATEGORIAS_DIRECTORIO.map(([val,txt])=>opcion('checkbox','pf-categoria',val,txt,(p.categorias||[]).includes(val))).join('')}</div><p class="directorio-error" data-error-directorio="categorias" role="alert"></p></fieldset>`:''}
-      </section>
-      ${directorio?`<section class="pfe-seccion"><h4>Tu tarjeta</h4>${tarjetaPerfilCamposHTML(p)}</section>`:''}
-      <section class="pfe-seccion"><h4>Dónde apareces</h4>
-        <label class="pfe-interruptor"><span><b>En mis anuncios</b><small>Los estudiantes verán «Ver perfil» en cada anuncio publicado. Tu correo de cuenta nunca se comparte.</small></span><input id="pf-publico" type="checkbox" role="switch"${p.perfil_publico?' checked':''}></label>
-        ${directorio?`<label class="pfe-interruptor"><span><b>En Apoyo</b><small>Te encuentran por tu tarjeta. Es independiente de tus anuncios.</small></span><input id="pf-directorio" type="checkbox" role="switch"${p.en_directorio?' checked':''}></label>`:'<p class="profesor-info">La lista de Apoyo todavía no está disponible. Puedes guardar tu perfil y tus anuncios como siempre.</p>'}
-      </section>
-      <div class="pfe-guardar"><p class="profesor-estado" role="status" aria-live="polite"></p><button class="accion-principal" type="submit">Guardar perfil</button></div>
-    </form>
-    <aside class="pfe-previa" aria-label="Vista previa de tu perfil"></aside></div>`;
-  renderLogoProfesor(caja.querySelector('[data-perfil-logo]'));
-  const form=caja.querySelector('form'),estado=form.querySelector('.profesor-estado'),campo=id=>form.querySelector('#pf-'+id);
-  campo('instagram').addEventListener('input',e=>{e.target.value=textoInstagramEscrito(e.target.value);});
-  if(directorio){enlazarContactoPerfil(form,p);enlazarColorPerfil(form);mostrarMetricasDirectorio(caja.querySelector('[data-directorio-metricas-propias]'));}
-  const nombresRamos=enlazarRamosUniversidadPerfil(form,p);
-  enlazarPreviaPerfil(form,p,caja.querySelector('.pfe-previa'),nombresRamos);
-  let guardando=false;
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();
-    if(guardando)return;
-    const entrada={tipo_perfil:(form.querySelector('input[name=pf-tipo]:checked')||{}).value,nombre_publico:campo('nombre').value,
-      presentacion:campo('descripcion').value,instagram:campo('instagram').value,sitio_web:campo('web').value,
-      universidades:[...form.querySelectorAll('input[name=pf-uni]:checked')].map(x=>x.value),ramos:campo('ramos').value,perfil_publico:campo('publico').checked};
-    Object.assign(entrada,entradaRamosUniversidadFormulario(form));
-    if(p.directorioDisponible)Object.assign(entrada,entradaDirectorioFormulario(form));
-    const valido=validarPerfilProfesor(entrada);
-    if(!valido.ok){
-      estado.textContent=valido.campo==='contacto'?'':valido.error;
-      mostrarErrorPerfilDirectorio(form,valido);
-      const c=campo({nombre:'nombre',presentacion:'descripcion',instagram:'instagram',web:'web',ramos:'ramos-buscar'}[valido.campo]);
-      if(c)c.focus();
-      return;
-    }
-    mostrarErrorPerfilDirectorio(form,null);
-    guardando=true;const boton=botonEnvioDe(form);boton.disabled=true;estado.textContent='Guardando…';
-    const r=await guardarPerfilProfesor(entrada);
-    guardando=false;boton.disabled=false;
-    if(!caja.isConnected)return;
-    estado.textContent=r.ok?(entrada.en_directorio?'Perfil guardado. Aparecerás en Apoyo mientras tu perfil esté aprobado.':r.perfil.perfil_publico?'Perfil guardado. Ya se ve en tus anuncios publicados.':'Perfil guardado. Por ahora no se muestra en tus anuncios.'):r.error;
-  });
-}
-
 // El logo es de la ficha, no del anuncio: el mismo bloque aparece en el
 // formulario y en la página de Clases, y cambiarlo en uno cambia el otro.
 async function renderLogoProfesor(caja){
@@ -122,15 +44,6 @@ async function renderLogoProfesor(caja){
   });
 }
 
-// La tarjeta de ramo de la vista previa es la misma de Inicio (mismas clases,
-// mismo tamaño), con una raya en vez de nota: la nota es de cada estudiante.
-function filaRamoVistaPrevia(extra){
-  return `<div class="ramo-row has-progress tiene-clase-apoyo${extra}" style="--ramo-tint:var(--fg3);--ramo-progress-scale:.3" aria-hidden="true">
-      <div class="ramo-band"></div>
-      <div class="ramo-info"><span class="ramo-name">Tu ramo</span><div class="ramo-meta"><span class="ramo-sigla">Sigla</span><span class="ramo-meta-text">30% evaluado</span></div></div>
-      <div class="ramo-grade-action"><div class="ramo-nota vista-sin-nota">—</div><span class="chevron-r">›</span></div>
-      <span class="ramo-progress-track"><span class="ramo-progress-fill"></span></span></div>`;
-}
 // La campaña vive aparte del anuncio (anuncio_campanas): el tope es del
 // profesor y el anuncio lo lee cualquiera. Sin el SQL de campañas, `falta`
 // avisa que no se pudo guardar sin tratarlo como un error de la persona.

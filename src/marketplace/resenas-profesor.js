@@ -90,16 +90,3 @@ async function pintarResenasClase(caja){
   };
   pintar();
 }
-// Clases › Perfil: lo que dicen de ti. Lo mismo que ve el estudiante, sin
-// quién lo escribió, y cómo juntar más.
-async function pintarMisResenasProfesor(caja){
-  if(!caja||typeof supabaseClient==='undefined'||!supabaseClient)return;
-  let datos=null;
-  try{const {data,error}=await supabaseClient.rpc('mis_resenas_profesor');if(!error)datos=data;}catch(e){}
-  if(!caja.isConnected)return;
-  if(!datos){caja.hidden=true;return;}
-  caja.hidden=false;
-  caja.innerHTML=`<h3>Tus reseñas</h3>${cabeceraResenasHTML(datos)}${Number(datos.cantidad)?listaResenasHTML(datos):''}
-    <p class="resenas-nota">Solo te pueden reseñar quienes te escriben o piden tu código desde GradeHub. Pídele a tus alumnos que te contacten desde tu anuncio: es la forma de juntar reseñas en tu perfil.</p>`;
-  caja.querySelector('[data-resenas-todas]')?.addEventListener('click',e=>{const l=caja.querySelector('.resenas-lista');if(l)l.outerHTML=listaResenasHTML(datos,{todas:true});e.currentTarget.remove();});
-}
