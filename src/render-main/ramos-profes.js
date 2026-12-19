@@ -88,11 +88,11 @@ function rpDatos(r,tenant=S.tenant){
 // ramos de malla salían por profe; Cálculo I, además, si se abría antes de que
 // llegaran las mallas o desde la ficha de un profe.
 function rpCoordinacionAhora(r,tenant=S.tenant){
-  try{const c=coordinacionRamo({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
+  try{const c=coordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
 }
 async function rpCoordinacionSabida(r,tenant=S.tenant){
   const ya=rpCoordinacionAhora(r,tenant);if(ya!==null)return ya;
-  try{await asegurarMallasCoordinacion(tenant);}catch(e){}
+  try{await asegurarCoordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}},tenant);}catch(e){}
   return rpCoordinacionAhora(r,tenant);
 }
 function rpAsegurar(ramos,tenant=S.tenant){
