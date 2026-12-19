@@ -29,10 +29,12 @@ console.log('\n=== Cantidad de notas de un grupo ===');
 const grupo=notas=>({id:'r1',nombre:'R',color:'#6d5dd3',creditos:6,origen:null,gates:[],categorias:[
   {id:'c1',nombre:'Controles',peso:100,slots:2,directNota:true,notas}]});
 const dos=cargar('fen',grupo([nota('a',6,{slot:0}),nota('b',4,{slot:1})]));
-chk('el grupo ofrece agregar una nota, sin contador',/agregarCasilla\('c1'\)[^<]*>\+ Agregar nota</.test(dos.html)&&!/Cantidad de notas|sim-meta/.test(dos.html));
+chk('el grupo ofrece agregar una nota, sin contador',/agregarCasilla\('c1'\)[^>]*>(?:<svg[\s\S]*?<\/svg>)?Agregar nota</.test(dos.html)&&!/Cantidad de notas|sim-meta/.test(dos.html));
 chk('con todas las casillas ocupadas no ofrece quitar',!/Quitar la última/.test(dos.html));
 run(`agregarCasilla('c1');agregarCasilla('c1');`);
-chk('con la última vacía ofrece quitarla',/Quitar la última/.test(juntar(byId('cat-list'))));
+// Rediseño 2026-12 (Lucas): un solo Editar arriba; quitar casillas vive en ese
+// editor (cantidad), no en un botón suelto de la ficha.
+chk('con la última vacía tampoco hay botón suelto para quitarla',!/Quitar la última/.test(juntar(byId('cat-list'))));
 chk('sube de 2 a 4',run('S.ramos[0].categorias[0].slots')===4);
 chk('las notas y el promedio siguen iguales',cerca(run('ramoAvg(S.ramos[0])'),5));
 chk('se dibujan las cuatro',(juntar(byId('cat-list')).match(/<div class="eval-sub/g)||[]).length===4);
@@ -49,9 +51,9 @@ run(`openEditNotaModal('c1','${idTercera}')`);
 chk('la hoja de una casilla ofrece eliminar la nota',/confirmarEliminarNota\('c1'/.test(byId('modal-content').innerHTML));
 run(`deleteNota('c1','${idTercera}')`);
 chk('la nota se va y el promedio vuelve a 5',run(`S.ramos[0].categorias[0].notas.length`)===2&&cerca(run('ramoAvg(S.ramos[0])'),5));
-chk('la casilla vacía se puede quitar',/Quitar la última/.test(juntar(byId('cat-list'))));
+chk('la casilla vacía queda; se quita desde Editar',!/Quitar la última/.test(juntar(byId('cat-list')))&&run(`S.ramos[0].categorias[0].slots`)>=3);
 run(`abrirCasilla('c1',2);closeModal();renderRamo();`);
-chk('mirar la casilla y cancelar no esconde "Quitar la última"',/Quitar la última/.test(juntar(byId('cat-list'))));
+chk('mirar la casilla y cancelar no cambia la ficha',/agregarCasilla/.test(juntar(byId('cat-list'))));
 run(`cambiarCasillas('c1',-1)`);
 chk('al quitarla no queda una nota vacía sobrando',run('S.ramos[0].categorias[0].slots')===2&&run(`S.ramos[0].categorias[0].notas.every(n=>n.slot<2)`));
 
