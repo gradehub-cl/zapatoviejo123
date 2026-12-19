@@ -789,6 +789,16 @@ function proximoToqueFin(e){
   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
   proximoElegirOpcion(_proximo.opcion+(dx<0?1:-1));
 }
+// Mientras se buscan las secciones. En la app, la forma de lo que viene: una
+// barra donde va el título de la opción (en computador, la fila de opciones)
+// y un bloque del alto de la grilla semanal, para que nada salte al llegar.
+// Las medidas están en styles.css (.px-esqueleto). En la web, el texto de siempre.
+function proximoEsqueletoHorarios(grande=false){
+  return esqueletoHTML('Buscando secciones en '+proximoFuente(),'<span class="esq esq-barra"></span><span class="esq esq-bloque"></span>','px-esqueleto'+(grande?' px-esqueleto-grande':''));
+}
+function proximoBuscandoHTML(grande=false){
+  return typeof enAppNativa==='function'&&enAppNativa()?proximoEsqueletoHorarios(grande):`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`;
+}
 function proximoPintarHorarios(){
   const caja=document.getElementById('px-horarios');
   if(!caja)return;
@@ -796,7 +806,7 @@ function proximoPintarHorarios(){
   if(_proximo.paso==='todo'){proximoPintarEscritorio(caja);return;}
   const estado=_proximo.estadoHorarios;
   caja.innerHTML=estado==='cargando'&&!_proximo.guardado
-    ?`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`
+    ?proximoBuscandoHTML()
     :proximoHorariosHTML(proximoResultadoActual(),estado,_proximo.opcion);
 }
 // Computador: opciones arriba de la grilla grande; secciones, NRC, avisos y
@@ -820,7 +830,7 @@ function proximoPintarEscritorio(caja){
   }else if(!p.ramos.length){
     centro=`<div class="px-centro-vacio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONO_PROXIMO}</svg><p class="px-vacio-titulo">Tu semana aparece acá</p><p class="px-vacio">Agrega los ramos que quieres tomar y te mostramos hasta 5 horarios sin topes, de menos a más días con clases.</p></div>`;
   }else if(p.estadoHorarios==='cargando'){
-    centro=`<p class="px-nota">Buscando secciones en ${esc(proximoFuente())}…</p>`;
+    centro=proximoBuscandoHTML(true);
   }else{
     const datos=proximoResultadoActual();
     const msg=proximoMensajeHorarios(datos,p.estadoHorarios);
