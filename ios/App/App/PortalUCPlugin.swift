@@ -8,6 +8,11 @@ import WebKit
 // guardan en disco: al cerrar, la sesión UC desaparece. No hay canal de la
 // página hacia la app (ningún message handler): la app solo lee cuando la
 // persona toca «Traer a GradeHub», o recibe el PDF que ella misma descarga.
+//
+// «Traer todo» (16-12-2026, decisión de Lucas): la persona puede escribir su
+// usuario y clave UC en la app. La clave vive solo en memoria mientras dura
+// la hoja, se escribe únicamente en el formulario de https://sso.uc.cl y se
+// borra al cerrar. Nunca sale del teléfono hacia GradeHub ni queda guardada.
 @objc(GradeHubPortalUCPlugin)
 public class GradeHubPortalUCPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GradeHubPortalUCPlugin"
@@ -40,7 +45,7 @@ public class GradeHubPortalUCPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDownloadDelegate {
+final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDownloadDelegate, UITextFieldDelegate {
     private let destino: URL
     private var alTerminar: (([String: Any]) -> Void)?
     private let almacen = WKWebsiteDataStore.nonPersistent()
@@ -57,6 +62,18 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private var intentosCarga = 0
     private var vueltasCarga = 0
     private var vueltasAvance = 0
+    private var reiniciosAvance = 0
+    // Con usuario y clave: solo en memoria, y se borran en `terminar`.
+    private var usuario: String?
+    private var clave: String?
+    private var intentosLogin = 0
+    private let formulario = UIScrollView()
+    private let campoUsuario = UITextField()
+    private let campoClave = UITextField()
+    private let errorLogin = UILabel()
+    private let velo = UIView()
+    private let veloTexto = UILabel()
+    private var vigia = 0
 
     init(destino: URL, todo: Bool = false, alTerminar: @escaping ([String: Any]) -> Void) {
         self.destino = destino
@@ -91,7 +108,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         aviso.textColor = .secondaryLabel
         aviso.numberOfLines = 0
         aviso.textAlignment = .center
-        aviso.text = "Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión."
+        aviso.text = todo ? "Tu clave va de tu teléfono a la UC. GradeHub no la guarda."
+                          : "Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión."
 
         var estilo = UIButton.Configuration.filled()
         estilo.title = todo ? "Traer lo que encontramos" : "Traer esta página a GradeHub"
@@ -130,7 +148,199 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             cargando.centerYAnchor.constraint(equalTo: webView.centerYAnchor),
         ])
         actualizarLugar()
+        if todo { armarFormulario() } else { webView.load(URLRequest(url: destino)) }
+    }
+
+    // ─── Con usuario y clave UC ─────────────────────────────────────────────
+    private func texto(_ t: String, _ estilo: UIFont.TextStyle, negrita: Bool = false) -> UILabel {
+        let l = UILabel()
+        l.text = t
+        let base = UIFont.preferredFont(forTextStyle: estilo)
+        l.font = negrita ? UIFontMetrics(forTextStyle: estilo).scaledFont(for: .systemFont(ofSize: base.pointSize, weight: .bold)) : base
+        l.adjustsFontForContentSizeCategory = true
+        l.numberOfLines = 0
+        return l
+    }
+    private func campo(_ c: UITextField, _ nombre: String) {
+        c.placeholder = nombre
+        c.accessibilityLabel = nombre
+        c.borderStyle = .roundedRect
+        c.font = UIFont.preferredFont(forTextStyle: .body)
+        c.adjustsFontForContentSizeCategory = true
+        c.autocapitalizationType = .none
+        c.autocorrectionType = .no
+        c.spellCheckingType = .no
+        c.delegate = self
+        c.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+    }
+    private func armarFormulario() {
+        formulario.backgroundColor = .systemBackground
+        formulario.keyboardDismissMode = .interactive
+        formulario.translatesAutoresizingMaskIntoConstraints = false
+
+        let titulo = texto("Entra con tu cuenta UC", .title2, negrita: true)
+        titulo.accessibilityTraits = .header
+        let explica = texto("Traemos tus ramos, tu horario y tus semestres pasados, sin que hagas nada más.", .body)
+        let promesa = texto("Tu clave va directo de tu teléfono a la UC (sso.uc.cl). No pasa por GradeHub y no se guarda: se borra al terminar.", .footnote)
+        promesa.textColor = .secondaryLabel
+        campo(campoUsuario, "Usuario UC (sin @uc.cl)")
+        campoUsuario.textContentType = .username
+        campoUsuario.keyboardType = .emailAddress
+        campoUsuario.returnKeyType = .next
+        campo(campoClave, "Clave UC")
+        campoClave.textContentType = .password
+        campoClave.isSecureTextEntry = true
+        campoClave.returnKeyType = .go
+        errorLogin.font = UIFont.preferredFont(forTextStyle: .footnote)
+        errorLogin.adjustsFontForContentSizeCategory = true
+        errorLogin.numberOfLines = 0
+        errorLogin.isHidden = true
+
+        var principal = UIButton.Configuration.filled()
+        principal.title = "Traer todo"
+        principal.cornerStyle = .large
+        principal.buttonSize = .large
+        let entrar = UIButton(configuration: principal)
+        entrar.addTarget(self, action: #selector(entrarConClave), for: .touchUpInside)
+        var secundario = UIButton.Configuration.plain()
+        secundario.title = "Prefiero entrar en la página de la UC"
+        let otra = UIButton(configuration: secundario)
+        otra.addTarget(self, action: #selector(entrarEnLaPagina), for: .touchUpInside)
+        entrar.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        otra.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+
+        let pila = UIStackView(arrangedSubviews: [titulo, explica, campoUsuario, campoClave, errorLogin, entrar, otra, promesa])
+        pila.axis = .vertical
+        pila.spacing = 12
+        pila.setCustomSpacing(20, after: explica)
+        pila.isLayoutMarginsRelativeArrangement = true
+        pila.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 24, leading: 20, bottom: 24, trailing: 20)
+        pila.translatesAutoresizingMaskIntoConstraints = false
+        formulario.addSubview(pila)
+
+        // Mientras la app recorre las páginas sola, la página queda tapada.
+        velo.backgroundColor = .systemBackground
+        velo.isHidden = true
+        velo.translatesAutoresizingMaskIntoConstraints = false
+        let rueda = UIActivityIndicatorView(style: .large)
+        rueda.startAnimating()
+        veloTexto.font = UIFont.preferredFont(forTextStyle: .body)
+        veloTexto.adjustsFontForContentSizeCategory = true
+        veloTexto.textColor = .secondaryLabel
+        veloTexto.numberOfLines = 0
+        veloTexto.textAlignment = .center
+        let centro = UIStackView(arrangedSubviews: [rueda, veloTexto])
+        centro.axis = .vertical
+        centro.spacing = 16
+        centro.translatesAutoresizingMaskIntoConstraints = false
+        velo.addSubview(centro)
+
+        view.addSubview(velo)
+        view.addSubview(formulario)
+        NSLayoutConstraint.activate([
+            velo.topAnchor.constraint(equalTo: webView.topAnchor),
+            velo.bottomAnchor.constraint(equalTo: webView.bottomAnchor),
+            velo.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            velo.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            centro.centerYAnchor.constraint(equalTo: velo.centerYAnchor),
+            centro.leadingAnchor.constraint(equalTo: velo.leadingAnchor, constant: 32),
+            centro.trailingAnchor.constraint(equalTo: velo.trailingAnchor, constant: -32),
+            formulario.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            formulario.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            formulario.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            formulario.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            pila.topAnchor.constraint(equalTo: formulario.contentLayoutGuide.topAnchor),
+            pila.bottomAnchor.constraint(equalTo: formulario.contentLayoutGuide.bottomAnchor),
+            pila.leadingAnchor.constraint(equalTo: formulario.contentLayoutGuide.leadingAnchor),
+            pila.trailingAnchor.constraint(equalTo: formulario.contentLayoutGuide.trailingAnchor),
+            pila.widthAnchor.constraint(equalTo: formulario.frameLayoutGuide.widthAnchor),
+        ])
+        lugar.text = "Mi UC"
+        lugar.sizeToFit()
+    }
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        if textField === campoUsuario { campoClave.becomeFirstResponder() } else { entrarConClave() }
+        return true
+    }
+    private func errorEnFormulario(_ t: String) {
+        errorLogin.text = "⚠︎ " + t
+        errorLogin.isHidden = false
+        formulario.isHidden = false
+        velo.isHidden = true
+        UIAccessibility.post(notification: .announcement, argument: t)
+    }
+    @objc private func entrarConClave() {
+        let u = PortalUCPolitica.usuarioUC(campoUsuario.text ?? "")
+        let c = campoClave.text ?? ""
+        guard !u.isEmpty, !c.isEmpty else { errorEnFormulario("Escribe tu usuario UC y tu clave."); return }
+        usuario = u
+        clave = c
+        intentosLogin = 0
+        // La clave no queda escrita en la pantalla.
+        campoClave.text = nil
+        errorLogin.isHidden = true
+        view.endEditing(true)
+        formulario.isHidden = true
+        velo.isHidden = false
+        progreso("Entrando a la UC…")
         webView.load(URLRequest(url: destino))
+    }
+    @objc private func entrarEnLaPagina() {
+        borrarCredenciales()
+        view.endEditing(true)
+        formulario.isHidden = true
+        velo.isHidden = true
+        actualizarLugar()
+        webView.load(URLRequest(url: destino))
+    }
+    private func borrarCredenciales() {
+        usuario = nil
+        clave = nil
+        campoClave.text = nil
+    }
+    // Lo que la app va haciendo sola. Si pasa un minuto sin avanzar, se
+    // muestra la página para que la persona siga a mano.
+    private func progreso(_ t: String) {
+        aviso.text = t
+        veloTexto.text = t
+        vigia += 1
+        let esta = vigia
+        guard !velo.isHidden else { return }
+        UIAccessibility.post(notification: .announcement, argument: t)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
+            guard let self = self, self.alTerminar != nil, esta == self.vigia, !self.velo.isHidden else { return }
+            self.revelar("Está tardando más de lo normal. Puedes seguir acá, en la página de la UC.")
+        }
+    }
+    // Hace falta la persona: se destapa la página de la UC.
+    private func revelar(_ t: String) {
+        aviso.text = t
+        velo.isHidden = true
+        if usuario != nil { UIAccessibility.post(notification: .announcement, argument: t) }
+    }
+    // Solo en https://sso.uc.cl. La primera vez escribe usuario y clave en el
+    // formulario de la UC y lo envía; si el formulario vuelve a aparecer, la UC
+    // los rechazó: no se reintenta (varios intentos fallidos bloquean la cuenta).
+    private func entrarEnElLogin() {
+        guard PortalUCPolitica.esLoginUC(webView.url), let u = usuario, let c = clave else { return }
+        let enviar = intentosLogin == 0
+        intentosLogin += 1
+        webView.callAsyncJavaScript(PortalUCPolitica.scriptLogin, arguments: ["usuario": u, "clave": c, "enviar": enviar],
+                                    in: nil, in: .defaultClient) { [weak self] resultado in
+            guard let self = self, self.alTerminar != nil, self.usuario != nil else { return }
+            var estado = ""
+            if case .success(let valor) = resultado, let e = valor as? String { estado = e }
+            switch estado {
+            case "enviado":
+                break
+            case "form" where !enviar:
+                self.borrarCredenciales()
+                self.errorEnFormulario("La UC no aceptó ese usuario o clave. Revísalos e inténtalo de nuevo.")
+            default:
+                // Otro paso de la UC (un código, un aviso): lo hace la persona.
+                self.revelar("La UC te pide un paso más. Complétalo acá y seguimos solos.")
+            }
+        }
     }
 
     private func actualizarLugar() {
@@ -177,11 +387,27 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { actualizarLugar() }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         actualizarLugar()
-        // Seguimiento Curricular puede abrir en otra página (su inicio): se va
-        // directo al Avance, donde está la ficha (a lo más dos veces).
-        if webView.url?.host?.lowercased() == "seguimientocurricular.uc.cl", !PortalUCPolitica.esAvance(webView.url), vueltasAvance < 2 {
+        if PortalUCPolitica.esLoginUC(webView.url) {
+            if usuario != nil { entrarEnElLogin() }
+            return
+        }
+        // Ya pasó el login: si la UC lo vuelve a pedir más adelante, se repite.
+        intentosLogin = 0
+        // Seguimiento Curricular abre en su inicio, que arma la sesión: desde
+        // ahí se sigue el enlace al Avance (o, si no hay, se va a la página).
+        if webView.url?.host?.lowercased() == "seguimientocurricular.uc.cl", !PortalUCPolitica.esAvance(webView.url) {
+            guard vueltasAvance < 2 else {
+                if todo && cargaLista { terminarTodo(ficha: nil, url: webView.url) }
+                else { revelar("Abre «Avance Curricular» y después «Ficha Académica Acumulada».") }
+                return
+            }
             vueltasAvance += 1
-            webView.load(URLRequest(url: PortalUCPolitica.avanceURL))
+            let url = webView.url
+            webView.evaluateJavaScript(PortalUCPolitica.scriptIrAlAvance, in: nil, in: .defaultClient) { [weak self] resultado in
+                guard let self = self, self.alTerminar != nil, self.webView.url == url else { return }
+                if case .success(let valor) = resultado, valor as? Bool == true { return }
+                self.webView.load(URLRequest(url: PortalUCPolitica.avancePagina))
+            }
             return
         }
         if todo {
@@ -204,7 +430,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private func leerCargaTodo() {
         let url = webView.url
         guard PortalUCPolitica.esCargaAcademica(url), !cargaLista else { return }
-        aviso.text = "Leyendo tus ramos de este semestre…"
+        progreso("Leyendo tus ramos de este semestre…")
         webView.evaluateJavaScript(PortalUCPolitica.scriptLectura, in: nil, in: .defaultClient) { [weak self] resultado in
             guard let self = self, self.alTerminar != nil, !self.cargaLista, self.webView.url == url else { return }
             var texto: String?
@@ -223,7 +449,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     }
     private func irAlAvance() {
         cargaLista = true
-        aviso.text = "Ahora tus semestres pasados…"
+        progreso("Ahora tus semestres pasados…")
         webView.load(URLRequest(url: PortalUCPolitica.avanceURL))
     }
     // Junta lo traído: la ficha (y el seguimiento, si está) más la carga.
@@ -235,14 +461,14 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             if let f = ficha { r["ficha"] = PortalUCPolitica.recortarTexto(f).0 }
             if let s = seguimiento { r["seguimiento"] = PortalUCPolitica.recortarTexto(s).0 }
             if r["carga"] == nil && r["ficha"] == nil && r["seguimiento"] == nil {
-                self.aviso.text = "Todavía no encontramos tus ramos. Entra con tu cuenta UC y espera un momento."
+                self.revelar("Todavía no encontramos tus ramos. Entra con tu cuenta UC y espera un momento.")
                 self.traer.isEnabled = PortalUCPolitica.lecturaPermitida(self.webView.url)
                 return
             }
             self.terminar(r)
         }
         guard ficha != nil, PortalUCPolitica.esAvance(webView.url) else { fin(nil); return }
-        aviso.text = "Leyendo tu avance curricular…"
+        progreso("Leyendo tu avance curricular…")
         webView.callAsyncJavaScript(PortalUCPolitica.scriptSeguimiento, arguments: [:], in: nil, in: .defaultClient) { resultado in
             if case .success(let valor) = resultado, let t = valor as? String { fin(t) } else { fin(nil) }
         }
@@ -260,7 +486,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         let esta = lecturaFicha
         let consultar = consultas < PortalUCPolitica.consultasMax
         if consultar { consultas += 1 }
-        aviso.text = "Buscando tu Ficha Académica…"
+        progreso("Buscando tu Ficha Académica…")
         webView.callAsyncJavaScript(PortalUCPolitica.scriptAvance, arguments: ["consultar": consultar],
                                     in: nil, in: .defaultClient) { [weak self] resultado in
             guard let self = self, esta == self.lecturaFicha, self.alTerminar != nil else { return }
@@ -274,20 +500,32 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
                 let (recortado, cortado) = PortalUCPolitica.recortarTexto(texto)
                 self.terminar(["tipo": "texto", "texto": recortado, "recortado": cortado,
                                "titulo": "Ficha Académica Acumulada", "lugar": PortalUCPolitica.rutaVisible(url)])
+            case "sin-programas":
+                // La UC abrió el Avance sin tus programas (o con su error
+                // NullPointerException): se parte de nuevo desde el inicio.
+                if self.reiniciosAvance < PortalUCPolitica.reiniciosAvance {
+                    self.reiniciosAvance += 1
+                    self.consultas = 0
+                    self.webView.load(URLRequest(url: PortalUCPolitica.avanceURL))
+                } else if self.todo && self.cargaLista {
+                    self.terminarTodo(ficha: nil, url: url)
+                } else {
+                    self.revelar("La página de la UC no cargó tus programas. Inténtalo de nuevo en un rato.")
+                }
             case "elegir-programa":
-                self.aviso.text = "Elige tu programa, toca «Consultar» y abre «Ficha Académica Acumulada»."
+                self.revelar("Elige tu programa, toca «Consultar» y abre «Ficha Académica Acumulada».")
             case "consultando":
                 // «Consultar» recargó la página: didFinish vuelve a llamar.
                 break
             default:
-                self.aviso.text = "Abre «Ficha Académica Acumulada» y toca «Traer esta página», o descarga el PDF."
+                self.revelar("Abre «Ficha Académica Acumulada» y toca «Traer esta página», o descarga el PDF.")
             }
         }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { actualizarLugar() }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         actualizarLugar()
-        if (error as NSError).code != NSURLErrorCancelled { aviso.text = "No pudimos abrir la página de la UC. Revisa tu conexión." }
+        if (error as NSError).code != NSURLErrorCancelled { revelar("No pudimos abrir la página de la UC. Revisa tu conexión.") }
     }
 
     // ─── PDF descargado ─────────────────────────────────────────────────────
@@ -376,6 +614,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private func terminar(_ resultado: [String: Any]) {
         guard let fin = alTerminar else { return }
         alTerminar = nil
+        borrarCredenciales()
+        campoUsuario.text = nil
         webView.stopLoading()
         webView.navigationDelegate = nil
         // La sesión UC no sobrevive: se borra todo lo que guardó la página.

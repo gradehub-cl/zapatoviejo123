@@ -19,7 +19,7 @@ final class PortalUCPolitica {
     // La web solo elige un destino de esta lista; nunca manda una URL.
     static final Map<String, String> DESTINOS = Map.of(
         "miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica",
-        "avance", "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml",
+        "avance", "https://seguimientocurricular.uc.cl/",
         // «Traer todo»: Carga Académica y después Avance, con un solo login.
         "todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"
     );
@@ -29,6 +29,13 @@ final class PortalUCPolitica {
     static final Set<String> HOSTS_SIN_LECTURA = Set.of("sso.uc.cl", "cambiaclave.uc.cl", "micuenta.uc.cl");
     static final int TEXTO_MAX = 200_000;
     static final int CONSULTAS_MAX = 2;
+    // Solo si el inicio no lleva solo al Avance ni tiene un enlace a él.
+    static final String AVANCE_PAGINA = "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml";
+    static final int REINICIOS_AVANCE = 2;
+    static final String SCRIPT_IR_AL_AVANCE = "(function(){"
+        + "var a=Array.prototype.slice.call(document.querySelectorAll('a[href]')).filter(function(a){"
+        + "return /avancecurricular/i.test(a.getAttribute('href')||'')||/Avance Curricular/i.test(a.innerText||'');})[0];"
+        + "if(!a)return false;a.click();return true;})()";
     private static final Pattern CARGA = Pattern.compile("\\b[A-Z]{3}[0-9]{4}[A-Z]?-[0-9]{1,2}\\b");
 
     static String destino(String clave) { return clave == null ? null : DESTINOS.get(clave); }
@@ -109,8 +116,9 @@ final class PortalUCPolitica {
         + "const encabezado = /sigla\\s+secci[oó]n\\s+cr\\.\\s+nombre\\s+curso\\s+calif/i;\n"
         + "const pestanas = () => [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null);\n"
         + "if (!pestanas().some(a => /Ficha Acad/i.test(a.innerText))) {\n"
-        + "  if (!consultar) return {estado: 'sin-pestanas'};\n"
         + "  const sel = document.querySelector('select');\n"
+        + "  if (/NullPointerException/.test(document.body.innerText) || (sel && ![...sel.options].some(o => o.value))) return {estado: 'sin-programas'};\n"
+        + "  if (!consultar) return {estado: 'sin-pestanas'};\n"
         + "  const opciones = sel ? [...sel.options].filter(o => o.value) : [];\n"
         + "  if (opciones.length !== 1) return {estado: 'elegir-programa'};\n"
         + "  const boton = [...document.querySelectorAll('button, input[type=submit], a')].find(b => /^\\s*Consultar\\s*$/i.test(b.innerText || b.value || ''));\n"
