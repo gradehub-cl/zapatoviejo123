@@ -15,9 +15,10 @@ cambia también la app.
 lo trae). Una tarea de la app sale de `ios` (rama `ms/…` o `li/…`) y vuelve a
 `ios` por PR, nunca a `main`. Cada push a `ios` corre los tests y publica la
 versión de prueba en https://ios.gradehub.pages.dev; la PR en borrador `ios` →
-`main` muestra lo que todavía no llega a gradehub.cl. Si entró algo a `main`,
-se trae con `git merge origin/main` estando en `ios` (sin rebase: ver «Una rama
-con trabajo de otros adentro ya no se rebasea» en [colaboracion.md](colaboracion.md)).
+`main` muestra lo que todavía no llega a gradehub.cl. Lo que entra a `main` y
+la app necesita se lleva con una PR gemela a `ios` que nombra la original
+(«(de #N)»); `node bin/divergencia.js` (en `main`) dice qué falta (ver «main ↔ ios» en
+[colaboracion.md](colaboracion.md)).
 
 **Qué tiene que hacer la persona según lo que toques**, y dilo en la PR:
 

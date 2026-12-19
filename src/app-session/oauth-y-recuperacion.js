@@ -72,11 +72,12 @@ if(typeof APP_NATIVA!=='undefined'&&APP_NATIVA&&window.Capacitor.Plugins){
   const {App,Browser}=window.Capacitor.Plugins;
   // La vuelta del login con Google y los enlaces de los widgets llegan por el
   // mismo esquema propio; cada uno reconoce solo lo suyo.
-  // Tocar un aviso de evaluación abre el ramo o su simulador.
+  // Tocar un aviso de evaluación abre el ramo o su simulador; el de una toma
+  // de ramos, «Arma tu horario» (tomas-ramos.js).
   const notificaciones=window.Capacitor.Plugins.LocalNotifications;
   if(notificaciones&&typeof notificaciones.addListener==='function')notificaciones.addListener('localNotificationActionPerformed',ev=>{
     const extra=ev&&ev.notification&&ev.notification.extra;
-    if(extra&&extra.gradehub==='prueba'&&typeof abrirEnlaceWidget==='function')abrirEnlaceWidget(extra.url);
+    if(extra&&(extra.gradehub==='prueba'||extra.gradehub==='toma')&&typeof abrirEnlaceWidget==='function')abrirEnlaceWidget(extra.url);
   });
   // Android tiene botón atrás; el iPhone, el gesto desde el borde.
   if(App&&!APP_IOS&&typeof atrasAndroid==='function')App.addListener('backButton',ev=>atrasAndroid(!!(ev&&ev.canGoBack)));

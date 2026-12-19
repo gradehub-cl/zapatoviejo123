@@ -142,7 +142,9 @@ function reglasProgramaParaRamo(propuesta,categorias){
         return {catId,min:m.minimo};
       });
       if(x.asistencia!=null&&!(typeof x.asistencia==='number'&&x.asistencia>0&&x.asistencia<=100))throw new Error('asistencia inválida');
-      eximicionPropia={examenId,segun,min:x.minimo,minimos,...(x.asistencia!=null?{asistencia:x.asistencia}:{})};
+      const repartirEn=x.repartirEn!=null?ids(x.repartirEn,'reparto del examen'):null;
+      if(repartirEn&&(!repartirEn.length||repartirEn.includes(examenId)))throw new Error('reparto del examen inválido');
+      eximicionPropia={examenId,segun,min:x.minimo,minimos,...(x.asistencia!=null?{asistencia:x.asistencia}:{}),...(repartirEn?{repartirEn}:{})};
     }
     const vistos=new Set();
     const bonusPropio=(Array.isArray(r.decimas)?r.decimas:[]).map(d=>{

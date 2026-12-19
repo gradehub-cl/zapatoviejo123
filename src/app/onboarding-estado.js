@@ -25,7 +25,6 @@ let obEnviandoProfesor=false;
 // que pasó al 1), pero sus números no se reusan.
 const OB_PASO_PROFESOR=6;
 function obPasos(tipo){return (tipo||obTipo)==='profesor'?[1,OB_PASO_PROFESOR]:[1,2,3,5];}
-function obUltimoPaso(){const p=obPasos();return p[p.length-1];}
 // Cuántos semestres se ofrecen como mínimo. Una carrera cuya malla llega
 // más lejos ofrece los suyos (`semestresDeCarrera`): Medicina UAndes y UC y
 // Derecho y Filosofía tienen 12, los dobles títulos UAI 13. Antes era un 11

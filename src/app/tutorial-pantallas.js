@@ -15,6 +15,8 @@
 // o la pantalla de carga encima, ni mientras el onboarding siga abierto. Si
 // algo tapa el primer paso, espera y vuelve a intentar mientras se siga en la
 // misma pantalla.
+// Desde 2026-12-16: «Saltar» lo apaga entero, una pantalla por apertura y solo
+// con la persona quieta.
 const TUTORIAL_KEY='gradehub_tutorial_visto';
 const TUTORIAL_PASOS={
   home:[
@@ -40,7 +42,9 @@ const TUTORIAL_PASOS={
     {el:'#stats-body .rp-tarjeta .rp-score',titulo:'GradeHub Score',texto:'Una nota de 1 a 10 con la facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan.'},
   ],
 };
-let _tutorial=null,_tutorialEspera=null;
+let _tutorial=null,_tutorialEspera=null,_tutorialSesion=false,_tutorialUltimoToque=0;
+const TUTORIAL_QUIETO_MS=2500;
+try{['pointerdown','scroll','keydown'].forEach(t=>document.addEventListener(t,()=>{_tutorialUltimoToque=Date.now();},{capture:true,passive:true}));}catch(e){}
 
 function tutorialVistos(){
   try{const v=JSON.parse(localStorage.getItem(TUTORIAL_KEY)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}
@@ -52,6 +56,7 @@ function marcarTutorialVisto(pantalla){
 // «Ver el tutorial de nuevo» en Perfil: borra lo visto y lo muestra en Inicio.
 function repetirTutorial(){
   try{localStorage.removeItem(TUTORIAL_KEY);}catch(e){}
+  _tutorialSesion=false;
   showTab('home');
 }
 function tutorialDisponible(){
@@ -85,11 +90,11 @@ function pantallaVisible(pantalla){
 // La llaman showTab y openRamo. Espera a que la pantalla termine de llegar.
 function tutorialPantalla(pantalla){
   clearTimeout(_tutorialEspera);
-  if(!TUTORIAL_PASOS[pantalla]||!tutorialDisponible()||tutorialVistos()[pantalla])return;
+  if(_tutorialSesion||!TUTORIAL_PASOS[pantalla]||!tutorialDisponible()||tutorialVistos()[pantalla])return;
   let intentos=0;
   const probar=()=>{
     if(!pantallaVisible(pantalla))return;
-    if(tutorialTapado()){if(++intentos<40)_tutorialEspera=setTimeout(probar,1500);return;}
+    if(tutorialTapado()||Date.now()-_tutorialUltimoToque<TUTORIAL_QUIETO_MS){if(++intentos<40)_tutorialEspera=setTimeout(probar,1500);return;}
     const pasos=TUTORIAL_PASOS[pantalla].filter(p=>tutorialBlanco(p.el));
     if(!pasos.length)return;
     // Lo primero que se encierra tiene que estar a la vista y sin nada encima.
@@ -100,11 +105,12 @@ function tutorialPantalla(pantalla){
     if(arriba&&!primero.contains(arriba)&&!arriba.contains(primero)){if(++intentos<40)_tutorialEspera=setTimeout(probar,1500);return;}
     abrirTutorial(pantalla,pasos);
   };
-  _tutorialEspera=setTimeout(probar,700);
+  _tutorialEspera=setTimeout(probar,1500);
 }
 
 function abrirTutorial(pantalla,pasos){
   marcarTutorialVisto(pantalla);
+  _tutorialSesion=true;
   const capa=document.createElement('div');
   capa.className='tuto';
   capa.innerHTML=`<div class="tuto-foco" aria-hidden="true"></div>
@@ -130,7 +136,7 @@ function abrirTutorial(pantalla,pasos){
   capa.addEventListener('click',e=>{
     const b=e.target.closest('[data-tuto]');
     if(!b){if(!e.target.closest('.tuto-burbuja'))pasoTutorial(1);return;}
-    if(b.dataset.tuto==='saltar')cerrarTutorial();
+    if(b.dataset.tuto==='saltar')saltarTutorial();
     else if(b.dataset.tuto==='siguiente')pasoTutorial(1);
     else if(b.dataset.tuto==='extra'){const p=_tutorial.pasos[_tutorial.i];cerrarTutorial();if(p.accion)p.accion.fn();}
   });
@@ -141,7 +147,7 @@ function abrirTutorial(pantalla,pasos){
 }
 function teclaTutorial(e){
   if(!_tutorial)return;
-  if(e.key==='Escape'){e.preventDefault();cerrarTutorial();}
+  if(e.key==='Escape'){e.preventDefault();saltarTutorial();}
   else if(e.key==='Tab'){
     // El foco no sale de la burbuja (es un diálogo modal).
     const bs=[..._tutorial.capa.querySelectorAll('button:not([hidden])')];
@@ -198,6 +204,13 @@ function ubicarTutorial(){
   burbuja.style.top=(abajo?y+h+14:Math.max(12,y-14-bh))+'px';
   burbuja.dataset.lado=abajo?'abajo':'arriba';
   flecha.style.left=Math.min(Math.max(18,x+w/2-izq),ancho-18)+'px';
+}
+// Saltar = todas vistas; se repite desde Perfil.
+function saltarTutorial(){
+  if(!_tutorial)return;
+  if(typeof track==='function')track('tutorial_saltar',{pantalla:_tutorial.pantalla,paso:_tutorial.i+1});
+  Object.keys(TUTORIAL_PASOS).forEach(marcarTutorialVisto);
+  cerrarTutorial();
 }
 function cerrarTutorial(){
   const t=_tutorial;if(!t)return;

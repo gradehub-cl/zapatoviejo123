@@ -27,6 +27,18 @@ ctx.esCuentaProfesor=()=>true;chk('una cuenta de profesor no lo ve',!ctx.tutoria
 ctx.marcarTutorialVisto('home');
 chk('lo visto se guarda en su propia clave, nunca en gradehub_v1',Object.keys(almacen).join()==='gradehub_tutorial_visto'&&!!ctx.tutorialVistos().home);
 
+console.log('\n=== Que no estorbe (2026-12-16) ===');
+// Saltar apaga todas las pantallas, no solo la actual.
+const ctx2={S:{onboardingDone:true},localStorage:ctx.localStorage,document:{querySelector:()=>null},window:{removeEventListener(){}},setTimeout:()=>0,clearTimeout(){},enAppNativa:()=>true,esCuentaProfesor:()=>false};
+delete almacen.gradehub_tutorial_visto;
+vm.createContext(ctx2);vm.runInContext(fuente+';this.saltar=()=>{_tutorial={pantalla:"home",i:0,capa:{remove(){}},anterior:null};saltarTutorial();};this.vistos=tutorialVistos;this.pasos=TUTORIAL_PASOS;',ctx2);
+ctx2.document.removeEventListener=()=>{};ctx2.removeEventListener=()=>{};
+ctx2.saltar();
+chk('«Saltar» deja vistas todas las pantallas',Object.keys(ctx2.pasos).every(k=>!!ctx2.vistos()[k]));
+chk('una pantalla por vez que se abre la app',/if\(_tutorialSesion\|\|/.test(fuente)&&/_tutorialSesion=true/.test(fuente));
+chk('repetir desde Perfil vuelve a permitirlo en la misma sesión',/function repetirTutorial\(\)\{[\s\S]{0,120}_tutorialSesion=false/.test(fuente));
+chk('espera a que la persona esté quieta',/Date\.now\(\)-_tutorialUltimoToque<TUTORIAL_QUIETO_MS/.test(fuente));
+
 console.log('\n=== Lo que dice ===');
 const textos=Object.values(ctx.TUTORIAL_PASOS).flat();
 chk('pocos pasos por pantalla (máximo 4)',Object.values(ctx.TUTORIAL_PASOS).every(p=>p.length>=1&&p.length<=4));

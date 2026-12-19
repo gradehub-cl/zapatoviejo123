@@ -148,6 +148,8 @@ function showAuthScreen(){
   // de Google hacia abajo justo cuando alguien iba a tocarlo.
   pintarEsqueletoEstadisticas();
   cargarEstadisticasPublicas();
+  // Solo la primera vez en la app nativa (ver bienvenida.js).
+  if(typeof mostrarBienvenida==='function')mostrarBienvenida();
 }
 // "1.240 estudiantes ya llevan sus notas acá". Sale de una RPC pública que
 // devuelve solo agregados (supabase/estadisticas_publicas.sql). Con pocas
