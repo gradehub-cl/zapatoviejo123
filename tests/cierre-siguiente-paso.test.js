@@ -78,6 +78,10 @@ run('S.careerSemestre=3');
 chk('archivó sin subir: el que viene es el 4°',run('proximoSemestreObjetivo(S)')===4);
 estado({});
 chk('con ramos en curso: el siguiente',run('proximoSemestreObjetivo(S)')===4);
+estado({ramos:[]});set('S.historial',[]);run('S.careerSemestre=1');
+chk('novato sin ramos ni historial: arma su 1.°, no el 2.°',run('proximoSemestreObjetivo(S)')===1);
+run('S.careerSemestre=3');
+chk('sin historial en 3.°: el siguiente, como siempre',run('proximoSemestreObjetivo(S)')===4);
 
 let terminado=false;
 process.on('exit',c=>{if(!terminado&&!c){console.error('FAIL: el test no llegó al final');process.exitCode=1;}});
