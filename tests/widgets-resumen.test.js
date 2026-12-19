@@ -227,6 +227,17 @@ console.log('\n=== Examen con pendientes anteriores o sin fecha (IIC1103, 2026-1
   chk('lo pendiente posterior al examen sigue sin suponerse',!!res.m2.margen);
 }
 
+console.log('\n=== El nombre de la evaluación es el de la Agenda ===');
+{
+  // Casilla de una categoría con varias: la Agenda dice «Control 2», no el
+  // nombre guardado de la casilla («Controles 2»).
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'ctl',nombre:'Controles',peso:100,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-20'}]}]}]}).ramos;`);
+  const ev=c.run('resumenParaWidgets(new Date(2026,9,6,12))').agenda.find(e=>e.ramoId==='k');
+  chk('el widget dice «Control 2» como la Agenda',!!ev&&ev.evaluacion==='Control 2'&&ev.evaluacion===c.run('nombreEventoAgenda(agendaEvents().find(e=>e.ramo.id==="k"&&e.nota))'));
+}
+
 console.log('\n=== Qué widgets hay ===');
 {
   const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');
