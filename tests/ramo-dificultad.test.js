@@ -25,7 +25,7 @@ vm.runInContext([
   fuente.match(/function anilloRamoHTML[\s\S]*?\n\}\n/)[0],
   fuente.match(/function filaRamoHTML[\s\S]*?\n\}\n/)[0],
   trozo('// ─── CÓMO LES FUE', '// Espera las mallas diferidas'),
-].join('\n') + '\n;this.notasRamoHTML=notasRamoHTML;this.promedioPrevioPropio=promedioPrevioPropio;this.tramoPrevioRamo=tramoPrevioRamo;this.diferenciaRamoTexto=diferenciaRamoTexto;this.dificultadBreveTexto=dificultadBreveTexto;', ctx);
+].join('\n') + '\n;this.notasRamoHTML=notasRamoHTML;this.promedioPrevioPropio=promedioPrevioPropio;this.tramoPrevioRamo=tramoPrevioRamo;this.dificultadBreveTexto=dificultadBreveTexto;', ctx);
 
 const grupo = (o = {}) => ({ total: 40, promedio: 4.9, aprueban: 90, diferencia: -0.6, ...o });
 const datos = {
@@ -41,7 +41,8 @@ const html = (d, estado = historial([5.1, 5.2, 5.3])) => vm.runInContext('notasR
 console.log('\n=== Qué se pinta ===');
 const h = html(datos);
 chk('promedio final y cuántos aprueban', /4,9/.test(h) && /90%/.test(h) && /Aprueban/.test(h));
-chk('la dificultad frente a su propio promedio', /Sacan 0,6 menos que su promedio de antes\./.test(h));
+// Regla cambiada (Lucas 19-12): «Sacan X más/menos que su promedio de antes» confundía; no se muestra.
+chk('no muestra la diferencia con el promedio de antes', !/promedio de antes/.test(h));
 chk('compara profes con notas reales', /Con cada profe/.test(h) && /Ana Rojas/.test(h) && /5,3/.test(h) && /Beto Soto/.test(h));
 chk('por semestre, con nombre legible', /Por semestre/.test(h) && /2025-2/.test(h));
 chk('por sección del último semestre', /Por sección, 2026-1/.test(h) && /Sección 2</.test(h) && /Sección 1 · Ana Rojas/.test(h));
@@ -63,8 +64,6 @@ chk('ignora finales de otra U', previo('uc', { tenant: 'uc', ramos: [], historia
 chk('suma notas oficiales del semestre en curso', Math.abs(previo('uc', { tenant: 'uc', historial: [{ ramos: [{ nota: 5 }, { nota: 6 }] }], ramos: [{ notaOficial: 7 }] }) - 6) < 1e-9);
 const tramo = vm.runInContext('tramoPrevioRamo', ctx);
 chk('tramos iguales al SQL', [4.9, 5.0, 5.49, 5.5, 5.99, 6.0, 7].map(tramo).join() === '1,2,2,3,3,4,4' && tramo(null) === null);
-const dif = vm.runInContext('diferenciaRamoTexto', ctx);
-chk('diferencia: más, menos y lo mismo', /0,3 más/.test(dif(0.3)) && /lo mismo/.test(dif(0)) && dif(null) === '');
 const breve = vm.runInContext('dificultadBreveTexto', ctx);
 chk('línea del armador', breve(grupo()) === 'Promedio final 4,9 · 90% aprueba' && breve(grupo({ total: 2 })) === '');
 

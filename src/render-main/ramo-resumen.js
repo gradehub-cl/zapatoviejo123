@@ -149,11 +149,6 @@ const pctRamoValido=v=>Number.isInteger(v)&&v>=0&&v<=100;
 function grupoNotasValido(b){return !!b&&Number.isSafeInteger(b.total)&&b.total>=PISO_NOTAS_RAMO&&notaRamoValida(b.promedio)&&pctRamoValido(b.aprueban);}
 function dificultadDisponible(d){return d?.disponible===true&&grupoNotasValido(d);}
 // «0,6 menos que en sus otros ramos». Bajo una décima se dice «lo mismo».
-function diferenciaRamoTexto(v){
- const n=Number(v);if(v===null||v===undefined||!Number.isFinite(n)||Math.abs(n)>6)return '';
- if(Math.abs(n)<0.05)return 'Sacan lo mismo que su promedio de antes.';
- return `Sacan ${decimalRamo(Math.abs(n))} ${n<0?'menos':'más'} que su promedio de antes.`;
-}
 // Tramos fijos de promedio previo, los mismos del SQL.
 const TRAMOS_PREVIO_RAMO=['bajo 5,0','entre 5,0 y 5,4','entre 5,5 y 5,9','de 6,0 o más'];
 function tramoPrevioRamo(v){return !notaRamoValida(v)?null:v<5?1:v<5.5?2:v<6?3:4;}
@@ -187,7 +182,7 @@ function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
  const previo=promedioPrevioPropio(tenant,estado),tramo=tramoPrevioRamo(previo);
  const suyo=tramo&&(Array.isArray(d.como_tu)?d.como_tu:[]).find(x=>x?.tramo===tramo&&grupoNotasValido(x));
  const comoTu=!tramo?'':suyo
-  ?`<div class="rr-como-tu"><h4>Gente como tú</h4><p>Quienes llegaron con un promedio ${esc(TRAMOS_PREVIO_RAMO[tramo-1])}, como tú, terminaron con <b>${decimalRamo(suyo.promedio)}</b> y el ${suyo.aprueban}% aprobó.${diferenciaRamoTexto(suyo.diferencia)?' '+esc(diferenciaRamoTexto(suyo.diferencia)):''}</p></div>`
+  ?`<div class="rr-como-tu"><h4>Gente como tú</h4><p>Quienes llegaron con un promedio ${esc(TRAMOS_PREVIO_RAMO[tramo-1])}, como tú, terminaron con <b>${decimalRamo(suyo.promedio)}</b> y el ${suyo.aprueban}% aprobó.</p></div>`
   :`<div class="rr-como-tu"><h4>Gente como tú</h4><p>Todavía no hay suficientes personas con un promedio ${esc(TRAMOS_PREVIO_RAMO[tramo-1])} que lo hayan cerrado.</p></div>`;
  const docentes=(Array.isArray(d.docentes)?d.docentes:[]).filter(g=>typeof g?.nombre==='string');
  const secciones=(Array.isArray(d.secciones)?d.secciones:[]).filter(g=>Number.isInteger(g?.seccion)&&periodoRamoTexto(g.periodo));
@@ -201,7 +196,6 @@ function notasRamoHTML(d,{tenant=S.tenant,estado=S,compacto=false}={}){
   ${anilloRamoHTML({fraccion:escala7Ramo(d.promedio),valor:decimalRamo(d.promedio),de:'de 7',pie:'Promedio final',etiqueta:`Promedio final ${decimalRamo(d.promedio)} de 7`})}
   ${anilloRamoHTML({fraccion:d.aprueban/100,valor:d.aprueban+'%',de:'',pie:'Aprueban',etiqueta:`Aprueba el ${d.aprueban}%`})}
  </div>`}
- ${diferenciaRamoTexto(d.diferencia)?`<p class="rr-diferencia">${esc(diferenciaRamoTexto(d.diferencia))}</p>`:''}
  ${compacto?'':reparto}${comoTu}
  ${docentes.length||periodos.length>1||deUltimo.length>1?'<p class="rr-leyenda">Promedio final y % que aprueba</p>':''}
  ${filasNotasRamoHTML('Con cada profe',docentes,g=>g.nombre,{profe:true})}
