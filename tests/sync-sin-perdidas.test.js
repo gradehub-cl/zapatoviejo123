@@ -34,6 +34,7 @@ function crearNube(){
           if(!filas.has(uid))return {data:null,error:null};
           // `rev:data->>_rev` (revisarNubeALaVista) trae solo la versión, como texto.
           if(/_rev/.test(cols||''))return {data:{rev:leerRev(filas.get(uid))},error:null};
+          nube.completas=(nube.completas||0)+1;
           return {data:{data:JSON.parse(JSON.stringify(filas.get(uid)))},error:null};}})}),
         upsert:async fila=>{sinRed();nube.escrituras++;filas.set(fila.user_id,JSON.parse(JSON.stringify(fila.data)));return {error:null};},
         insert:async fila=>{sinRed();if(filas.has(fila.user_id))return {error:{code:"23505"}};nube.escrituras++;filas.set(fila.user_id,JSON.parse(JSON.stringify(fila.data)));return {error:null};},
@@ -314,6 +315,40 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     pc.run('document.activeElement=null');
     nube.red=false;
     chk('sin red no pasa nada',(await pc.run('revisarNubeALaVista()'))===false);
+    nube.red=true;
+  }
+  {
+    // Mejora 25 (peak de marzo): abrir la app sin cambios en la nube no baja la
+    // fila entera; basta la versión. Con cambios, la baja y los suma.
+    const nube=createNubeYa();
+    const cel=await preparar(nube);
+    // Ya respaldada con este código: la nube y la base tienen versión.
+    cel.anotar(0,5,'primera');await cel.subir();
+    const almacen=cel.almacen;
+    nube.completas=0;
+    const otraVez=dispositivo(nube,almacen);await otraVez.entrar('u1');await esperar(30);
+    chk('reabrir sin cambios en la nube no baja la fila entera',nube.completas===0);
+    chk('y entra con lo de siempre',JSON.stringify(otraVez.notas())===JSON.stringify([[[5],[]]]));
+    otraVez.run('_ultimaLecturaNube=0');
+    chk('volver a la app sin cambios tampoco la baja',otraVez.run('traerNubeAlVolver()')===true&&(await esperar(30),nube.completas===0));
+    const pc=dispositivo(nube);await pc.entrar('u1');pc.anotar(0,6.4,'del-pc');await pc.subir();
+    nube.completas=0;
+    const tercera=dispositivo(nube,almacen);await tercera.entrar('u1');await esperar(30);
+    chk('con otra versión en la nube, la baja entera',nube.completas===1);
+    chk('y suma la nota del otro dispositivo',JSON.stringify(tercera.notas())===JSON.stringify([[[5,6.4],[]]]));
+    // Una nota anotada sin red en este dispositivo igual sube, sin bajar la nube.
+    tercera.anotar(1,5.5,'sin-red');
+    nube.completas=0;
+    const cuarta=dispositivo(nube,almacen);await cuarta.entrar('u1');await esperar(60);
+    chk('lo anotado acá sin subir se respalda aunque la nube no cambió',JSON.stringify(notasEnNube(nube))===JSON.stringify([[[5,6.4],[5.5]]])&&nube.completas===0);
+    // Una base sin versión (copia de antes de `_rev`) no se puede comparar: se baja entera.
+    const b=JSON.parse(almacen.get(cuarta.run('SYNC_BASE_KEY')));delete b.data._rev;almacen.set(cuarta.run('SYNC_BASE_KEY'),JSON.stringify(b));
+    nube.completas=0;
+    const quinta=dispositivo(nube,almacen);await quinta.entrar('u1');await esperar(30);
+    chk('sin versión en la base, la baja entera',nube.completas===1);
+    nube.red=false;
+    const sexta=dispositivo(nube,almacen);await sexta.entrar('u1');await esperar(30);
+    chk('sin red entra con la copia local',JSON.stringify(sexta.notas())===JSON.stringify([[[5,6.4],[5.5]]]));
     nube.red=true;
   }
   chk('la revisión corre cada minuto, solo con la pantalla a la vista',
