@@ -104,7 +104,7 @@ function tarjetaRamoProfesHTML(r,i){
   const d=rpDatos(r),n=d.notas,o=d.opiniones;
   const sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',r.propio&&r.semestre?`${r.semestre}.° semestre de tu malla`:''].filter(Boolean).join(' · ');
   // Una línea: cifra arriba y etiqueta corta abajo (Lucas: menos peso).
-  const cifras=[n?rpCifra(decimalRamo(n.promedio),'Final'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
+  const cifras=[n?rpCifra(decimalRamo(n.promedio),'Promedio'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
     facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('')
     // Opiniones sin facilidad ni recomendación (solo etiquetas o asistencia): se cuentan igual.
     ||(o?rpCifra(String(o.total),o.total===1?'Opinión':'Opiniones'):'');
@@ -200,7 +200,7 @@ function variantesRamoProfes(notas,opiniones){
 }
 function tarjetaVarianteHTML(v,i){
   const n=v.notas,o=v.op;
-  const cifras=[n?rpCifra(decimalRamo(n.promedio),'Final'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
+  const cifras=[n?rpCifra(decimalRamo(n.promedio),'Promedio'):'',n?rpCifra(n.aprueban+'%','Aprueban'):'',
     facilidadRamo(o)!==null?rpCifra(decimalRamo(o.facilidad),'Facilidad','/5'):'',recomiendanRamoONull(o)!==null?rpCifra(String(recomiendanRamo(o)),'Recomiendan','/10'):''].filter(Boolean).join('')
     ||(o?rpCifra(String(o.total),o.total===1?'Opinión':'Opiniones'):'');
   return `<button type="button" class="rp-tarjeta rp-variante" data-rp-variante="${i}" style="--rp-color:${COLORES_RP[i%COLORES_RP.length]}">
@@ -370,7 +370,7 @@ function datoFichaProfe(valor,texto,{color=null,de='',ancho=false}={}){
 function filaRamoFichaProfeHTML(x,i){
   const r=x.r,sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',x.periodo?periodoRamoTexto(x.periodo):''].filter(Boolean).join(' · ');
   // Sin facilidad: en la ficha del profe todo habla del profe (Lucas, 18-12).
-  const linea=[x.notas?`Final ${decimalRamo(x.notas.promedio)}`:'',x.notas?`${x.notas.aprueban}% aprueba`:''].filter(Boolean);
+  const linea=[x.notas?`Promedio ${decimalRamo(x.notas.promedio)}`:'',x.notas?`${x.notas.aprueban}% aprueba`:''].filter(Boolean);
   return `<button type="button" class="fp-ramo" data-fp-ramo="${i}">
     <span class="fp-ramo-textos"><span class="fp-ramo-nombre">${esc(r.nombre)}</span>${sub?`<span class="fp-ramo-sub">${esc(sub)}</span>`:''}
     <span class="fp-ramo-linea">${linea.length?esc(linea.join(' · ')):x.cargando?'Cargando…':'Todavía con pocas opiniones'}</span></span>

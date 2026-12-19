@@ -128,7 +128,7 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
   chk('la ficha no explica pisos',!/desde 1 persona|Nadie ve/.test(html));
   chk('la ficha no muestra Facilidad ni Lo recomiendan',!/Facilidad|Lo recomiendan/.test(html));
   // Regla de Lucas 19-12: promedio final y % que aprueba son del ramo; en la ficha van solo por ramo.
-  chk('arriba no junta promedio final ni aprueban',!/Promedio final|>Aprueban</.test(html)&&/Final 5,5 · 90% aprueba/.test(html));
+  chk('arriba no junta promedio final ni aprueban',!/Promedio final|>Aprueban</.test(html)&&/Promedio 5,5 · 90% aprueba/.test(html));
   // Lo que dicen del profe sale de SU encuesta (Lucas 18-12), no de las etiquetas del ramo.
   ctx.__e=[{r:{nombre:'Ramo Uno'},op:{total:3,etiquetas:[{id:'mucha_lectura',n:3}]},estrellas:{total:3,promedio:4.3,etiquetas:[{id:'motiva',n:3},{id:'exigente',n:1}],escritas:[{texto:'Buenas clases',n:3},{texto:'Suelta',n:2}]},notas:null},
     {r:{nombre:'Ramo Dos'},op:null,estrellas:{total:2,promedio:4,etiquetas:[{id:'exigente',n:2},{id:'inventada',n:5}]},notas:null}];
