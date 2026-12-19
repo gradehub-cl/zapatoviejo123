@@ -50,6 +50,18 @@ chk('solo las pendientes con hora, desde ahora y dentro de 14 días',lista.join(
 chk('sin hora no hay aviso',!lista.some(x=>/Tarea sin hora/.test(x)));
 chk('lo que ya pasó o ya tiene nota no cuenta',!lista.some(x=>/Control/.test(x)));
 
+console.log('\n=== El nombre de la evaluación es el de la Agenda ===');
+{
+  const c=contexto(true);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'ctl',nombre:'Controles',peso:100,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-09',hora:'10:00'}]}]}]}).ramos;`);
+  const p=c.run(`pruebasConHora(${AHORA},14).find(p=>p.ramoId==='k')`);
+  chk('la evaluación se llama «Control 2», como en la Agenda',!!p&&p.evaluacion==='Control 2');
+  const t=p?c.run(`avisosDePrueba(pruebasConHora(${AHORA},14).find(p=>p.ramoId==='k'),${AHORA}).map(x=>x.titulo)`):[];
+  chk('el aviso de la víspera dice «Mañana: Control 2 de …»',t[0]==='Mañana: Control 2 de Química Sintética');
+  chk('la clave del aviso no cambia (sigue con los ids)',!!p&&p.clave==='k|ctl|n2|2026-10-09');
+}
+
 console.log('\n=== Los avisos de cada fase ===');
 // Lucas, 15-11: menos y más útiles. La noche anterior (hora, sala y lo que
 // necesitas), 15 minutos antes (caminar a la sala) y al terminar (cómo te fue).
