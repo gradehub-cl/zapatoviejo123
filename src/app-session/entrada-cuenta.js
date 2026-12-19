@@ -210,8 +210,11 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
   if(!vigente())return;
   let resultado=null,pedida=false;
   _subida=(async()=>{
-    let cloud;
-    try{cloud=await loadFromCloud();}
+    // Si la nube sigue en la versión de la base, no se baja entera
+    // (nubeSinCambios): se reconcilia contra la base, que es la misma fila.
+    let cloud=await nubeSinCambios(uid,leerBaseSync(uid));
+    if(!vigente())return false;
+    if(!cloud)try{cloud=await loadFromCloud();}
     catch(e){if(vigente()&&!alVolver)showToast('Sin conexión · usando tu copia local');return false;}
     if(!vigente())return false;
     // Con un modal abierto no se reemplaza S (ver fusionarConNube).
