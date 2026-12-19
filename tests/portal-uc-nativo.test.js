@@ -130,6 +130,16 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   assert.equal(run(c,'__rev'),null,'los pasados esperan a que se guarde u omita el semestre');
   run(c,'seguirTrasHorarioMiUC()');
   assert.deepEqual(JSON.parse(run(c,'JSON.stringify(__rev.map(f=>f.sigla))')),['TST1001','TST1002']);
+  // Sin ficha: dice qué paso falló y deja el detalle (sin datos de la persona) a la vista.
+  const eventos=[];
+  const sinFicha=contexto({plugin:{abrir:async()=>({tipo:'todo',carga,lugar:'x',pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'})}});
+  run(sinFicha,'openModal=()=>{}');sinFicha.__eventos=eventos;run(sinFicha,'track=(n,p)=>{__eventos.push([n,p])}');
+  await run(sinFicha,'traerTodoDePortalUC()');
+  const parcial=sinFicha.__nodos['modal-content'].innerHTML;
+  assert.match(parcial,/Semestres pasados:<\/b> no los trajimos\. La página de Avance Curricular de la UC respondió con un error/);
+  assert.match(parcial,/Detalle para soporte: login:enviado &gt; carga:ok &gt; avance:sin-programas/);
+  assert.match(parcial,/Ahora revisas este semestre/);
+  assert.deepEqual(JSON.parse(JSON.stringify(eventos.find(e=>e[0]==='portal_uc_traido')[1])),{destino:'todo',actuales:2,pasados:0,ficha:false,seguimiento:false,pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'});
   const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});run(vacio,'openModal=()=>{}');
   await run(vacio,'traerTodoDePortalUC()');
   // En el HTML de la hoja, no en la fila de botones: la app la quita al subir «Cerrar» a la barra.
@@ -159,6 +169,10 @@ if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check
   assert(pol.includes('"todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('todo: clave == "todo"')&&plugin.includes('irAlAvance()')&&plugin.includes('"tipo": "todo"'),'Traer todo: carga y después avance con la misma sesión');
   assert(plugin.includes('vueltasAvance < 2')&&plugin.includes('PortalUCPolitica.scriptIrAlAvance'),'desde el inicio de Seguimiento sigue el enlace al Avance');
   assert(pol.includes("return {estado: 'sin-programas'}")&&plugin.includes('case "sin-programas":')&&plugin.includes('reiniciosAvance < PortalUCPolitica.reiniciosAvance'),'Avance sin programas (NullPointerException): parte de nuevo, con tope');
+  // Lucas, 19-12-2026: se ve cada paso, «Traer» no se ofrece antes de terminar y vuelve por dónde pasó.
+  assert(plugin.includes('["Entrar a la UC", "Tus ramos de este semestre", "Tus semestres pasados"]')&&plugin.includes('paso: 0')&&plugin.includes('paso: 1')&&plugin.includes('paso: 2'),'los tres pasos a la vista');
+  assert(plugin.includes('velo.bottomAnchor.constraint(equalTo: view.bottomAnchor)'),'el botón de traer queda tapado mientras la app trabaja sola');
+  assert(plugin.includes('"pasos": self.pasos.joined(separator: " > ")')&&!/anotar\([^)]*(usuario|clave|texto|\bu\b|\bc\b)[^)]*\)/.test(plugin),'el rastro no lleva usuario, clave ni contenido de la página');
   // Usuario y clave (16-12-2026): solo en el login de la UC, como argumento, sin guardarse.
   assert(/static func esLoginUC[\s\S]{0,160}"https"[\s\S]{0,80}"sso\.uc\.cl"/.test(pol),'el login es solo https://sso.uc.cl');
   assert(plugin.includes('guard PortalUCPolitica.esLoginUC(webView.url), let u = usuario, let c = clave else { return }'),'la clave solo se escribe en el login de la UC');

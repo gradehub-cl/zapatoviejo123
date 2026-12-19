@@ -74,6 +74,25 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private let velo = UIView()
     private let veloTexto = UILabel()
     private var vigia = 0
+    // Los tres pasos a la vista mientras la app trabaja sola (Lucas, 19-12-2026:
+    // «siguió pensando sin avisarme qué estaba pasando»).
+    private static let nombresPasos = ["Entrar a la UC", "Tus ramos de este semestre", "Tus semestres pasados"]
+    private var filasPasos: [(UIImageView, UIActivityIndicatorView, UILabel)] = []
+    // Por dónde pasó, sin datos de la persona: nombres de estado y rutas de la
+    // UC. Vuelve con el resultado para poder decir qué paso falló.
+    private var pasos: [String] = []
+    private func anotar(_ paso: String) { if pasos.count < 40 { pasos.append(paso) } }
+    private func pintarPasos(_ actual: Int) {
+        for (i, fila) in filasPasos.enumerated() {
+            let (icono, rueda, nombre) = fila
+            let hecho = i < actual, ahora = i == actual
+            icono.image = UIImage(systemName: hecho ? "checkmark.circle.fill" : "circle")
+            icono.isHidden = ahora
+            if ahora { rueda.startAnimating() } else { rueda.stopAnimating() }
+            nombre.textColor = hecho || ahora ? .label : .secondaryLabel
+            nombre.accessibilityValue = hecho ? "listo" : (ahora ? "en curso" : "pendiente")
+        }
+    }
 
     init(destino: URL, todo: Bool = false, alTerminar: @escaping ([String: Any]) -> Void) {
         self.destino = destino
@@ -222,16 +241,49 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         velo.backgroundColor = .systemBackground
         velo.isHidden = true
         velo.translatesAutoresizingMaskIntoConstraints = false
-        let rueda = UIActivityIndicatorView(style: .large)
-        rueda.startAnimating()
-        veloTexto.font = UIFont.preferredFont(forTextStyle: .body)
+        let encabezado = texto("Trayendo tus datos desde la UC", .title3, negrita: true)
+        encabezado.accessibilityTraits = .header
+        let centro = UIStackView(arrangedSubviews: [encabezado])
+        centro.axis = .vertical
+        centro.spacing = 14
+        centro.setCustomSpacing(20, after: encabezado)
+        for nombre in PortalUCViewController.nombresPasos {
+            let icono = UIImageView()
+            icono.tintColor = .label
+            icono.contentMode = .scaleAspectFit
+            let rueda = UIActivityIndicatorView(style: .medium)
+            rueda.hidesWhenStopped = true
+            let marca = UIView()
+            marca.translatesAutoresizingMaskIntoConstraints = false
+            for v in [icono, rueda] as [UIView] {
+                v.translatesAutoresizingMaskIntoConstraints = false
+                marca.addSubview(v)
+                v.centerXAnchor.constraint(equalTo: marca.centerXAnchor).isActive = true
+                v.centerYAnchor.constraint(equalTo: marca.centerYAnchor).isActive = true
+            }
+            NSLayoutConstraint.activate([
+                marca.widthAnchor.constraint(equalToConstant: 28), marca.heightAnchor.constraint(greaterThanOrEqualToConstant: 28),
+                icono.widthAnchor.constraint(equalToConstant: 24), icono.heightAnchor.constraint(equalToConstant: 24),
+            ])
+            let etiqueta = texto(nombre, .body)
+            let fila = UIStackView(arrangedSubviews: [marca, etiqueta])
+            fila.spacing = 12
+            fila.alignment = .center
+            fila.isAccessibilityElement = true
+            fila.accessibilityLabel = nombre
+            centro.addArrangedSubview(fila)
+            filasPasos.append((icono, rueda, etiqueta))
+        }
+        veloTexto.font = UIFont.preferredFont(forTextStyle: .footnote)
         veloTexto.adjustsFontForContentSizeCategory = true
         veloTexto.textColor = .secondaryLabel
         veloTexto.numberOfLines = 0
-        veloTexto.textAlignment = .center
-        let centro = UIStackView(arrangedSubviews: [rueda, veloTexto])
-        centro.axis = .vertical
-        centro.spacing = 16
+        let calma = texto("Puede tardar cerca de un minuto. No cierres esta ventana: al terminar te mostramos lo que encontramos.", .footnote)
+        calma.textColor = .secondaryLabel
+        centro.setCustomSpacing(20, after: centro.arrangedSubviews.last!)
+        centro.addArrangedSubview(veloTexto)
+        centro.addArrangedSubview(calma)
+        pintarPasos(0)
         centro.translatesAutoresizingMaskIntoConstraints = false
         velo.addSubview(centro)
 
@@ -239,7 +291,9 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         view.addSubview(formulario)
         NSLayoutConstraint.activate([
             velo.topAnchor.constraint(equalTo: webView.topAnchor),
-            velo.bottomAnchor.constraint(equalTo: webView.bottomAnchor),
+            // Tapa también el pie: «Traer lo que encontramos» no se ofrece
+            // mientras la app sigue trabajando sola.
+            velo.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             velo.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             velo.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             centro.centerYAnchor.constraint(equalTo: velo.centerYAnchor),
@@ -282,7 +336,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         view.endEditing(true)
         formulario.isHidden = true
         velo.isHidden = false
-        progreso("Entrando a la UC…")
+        pasos = []
+        progreso("Entrando a la UC…", paso: 0)
         webView.load(URLRequest(url: destino))
     }
     @objc private func entrarEnLaPagina() {
@@ -300,7 +355,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     }
     // Lo que la app va haciendo sola. Si pasa un minuto sin avanzar, se
     // muestra la página para que la persona siga a mano.
-    private func progreso(_ t: String) {
+    private func progreso(_ t: String, paso: Int? = nil) {
+        if let p = paso { pintarPasos(p) }
         aviso.text = t
         veloTexto.text = t
         vigia += 1
@@ -309,7 +365,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         UIAccessibility.post(notification: .announcement, argument: t)
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
             guard let self = self, self.alTerminar != nil, esta == self.vigia, !self.velo.isHidden else { return }
-            self.revelar("Está tardando más de lo normal. Puedes seguir acá, en la página de la UC.")
+            self.anotar("vigia")
+            self.revelar("Está tardando más de lo normal. Puedes seguir acá, en la página de la UC, o tocar «Traer lo que encontramos».")
         }
     }
     // Hace falta la persona: se destapa la página de la UC.
@@ -330,6 +387,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             guard let self = self, self.alTerminar != nil, self.usuario != nil else { return }
             var estado = ""
             if case .success(let valor) = resultado, let e = valor as? String { estado = e }
+            self.anotar("login:" + (estado.isEmpty ? "error" : estado))
             switch estado {
             case "enviado":
                 break
@@ -396,7 +454,9 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         // Seguimiento Curricular abre en su inicio, que arma la sesión: desde
         // ahí se sigue el enlace al Avance (o, si no hay, se va a la página).
         if webView.url?.host?.lowercased() == "seguimientocurricular.uc.cl", !PortalUCPolitica.esAvance(webView.url) {
+            anotar("seg:" + PortalUCPolitica.rutaVisible(webView.url))
             guard vueltasAvance < 2 else {
+                anotar("seg:agotado")
                 if todo && cargaLista { terminarTodo(ficha: nil, url: webView.url) }
                 else { revelar("Abre «Avance Curricular» y después «Ficha Académica Acumulada».") }
                 return
@@ -405,7 +465,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             let url = webView.url
             webView.evaluateJavaScript(PortalUCPolitica.scriptIrAlAvance, in: nil, in: .defaultClient) { [weak self] resultado in
                 guard let self = self, self.alTerminar != nil, self.webView.url == url else { return }
-                if case .success(let valor) = resultado, valor as? Bool == true { return }
+                if case .success(let valor) = resultado, valor as? Bool == true { self.anotar("enlace:si"); return }
+                self.anotar("enlace:no")
                 self.webView.load(URLRequest(url: PortalUCPolitica.avancePagina))
             }
             return
@@ -430,33 +491,37 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private func leerCargaTodo() {
         let url = webView.url
         guard PortalUCPolitica.esCargaAcademica(url), !cargaLista else { return }
-        progreso("Leyendo tus ramos de este semestre…")
+        progreso("Leyendo tus ramos de este semestre…", paso: 1)
         webView.evaluateJavaScript(PortalUCPolitica.scriptLectura, in: nil, in: .defaultClient) { [weak self] resultado in
             guard let self = self, self.alTerminar != nil, !self.cargaLista, self.webView.url == url else { return }
             var texto: String?
             if case .success(let valor) = resultado, let dic = valor as? [String: Any] { texto = dic["texto"] as? String }
             if let t = texto, PortalUCPolitica.pareceCargaAcademica(t) {
                 self.cargaTodo = PortalUCPolitica.recortarTexto(t).0
+                self.anotar("carga:ok")
                 self.irAlAvance()
             } else if self.intentosCarga < PortalUCPolitica.intentosCarga {
                 // Liferay puede pintar la tabla un poco después.
                 self.intentosCarga += 1
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.leerCargaTodo() }
             } else {
+                self.anotar("carga:vacia")
                 self.irAlAvance()
             }
         }
     }
     private func irAlAvance() {
         cargaLista = true
-        progreso("Ahora tus semestres pasados…")
+        progreso("Ahora tus semestres pasados…", paso: 2)
         webView.load(URLRequest(url: PortalUCPolitica.avanceURL))
     }
     // Junta lo traído: la ficha (y el seguimiento, si está) más la carga.
     private func terminarTodo(ficha: String?, url: URL?) {
         let fin: (String?) -> Void = { [weak self] seguimiento in
             guard let self = self else { return }
-            var r: [String: Any] = ["tipo": "todo", "lugar": PortalUCPolitica.rutaVisible(url)]
+            self.anotar(ficha == nil ? "ficha:no" : "ficha:si")
+            self.anotar(seguimiento == nil ? "seguimiento:no" : "seguimiento:si")
+            var r: [String: Any] = ["tipo": "todo", "lugar": PortalUCPolitica.rutaVisible(url), "pasos": self.pasos.joined(separator: " > ")]
             if let c = self.cargaTodo { r["carga"] = c }
             if let f = ficha { r["ficha"] = PortalUCPolitica.recortarTexto(f).0 }
             if let s = seguimiento { r["seguimiento"] = PortalUCPolitica.recortarTexto(s).0 }
@@ -491,8 +556,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
                                     in: nil, in: .defaultClient) { [weak self] resultado in
             guard let self = self, esta == self.lecturaFicha, self.alTerminar != nil else { return }
             guard case .success(let valor) = resultado, let dic = valor as? [String: Any] else {
+                self.anotar("avance:error")
                 self.actualizarLugar(); return
             }
+            self.anotar("avance:" + (dic["estado"] as? String ?? "?"))
             switch dic["estado"] as? String {
             case "ficha":
                 guard self.webView.url == url, let texto = dic["texto"] as? String else { return }
@@ -559,6 +626,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     // ─── Leer la página que la persona tiene abierta ────────────────────────
     @objc private func tocarTraer() {
         guard todo else { traerPagina(automatico: false); return }
+        anotar("manual")
         // Traer todo: en el Avance se intenta la ficha; si no sale, se trae lo
         // que ya se leyó (la carga), o la página abierta como ficha pegada.
         if PortalUCPolitica.esAvance(webView.url) {
