@@ -153,7 +153,21 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
   &&JSON.stringify(contextoCalificarRamo(r,periodo))===JSON.stringify(c);
  const cerrar=()=>alVolver?alVolver():closeModal();
- caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>`;
+ // En la app, mientras llega la opinión se pinta la forma del formulario de
+ // hoy (ayuda, escala, asistencia, recomendar, etiquetas y botones) para que
+ // la hoja no salte al cargar. Semestre y sección ya se saben; el profesor
+ // llega después. En la web queda el texto de siempre.
+ const esqueleto=typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function';
+ const piezas=(n,clase)=>`<span class="esq ${clase}"></span>`.repeat(n);
+ const grupoEsq=(control,nota='')=>`<div class="rc-esq-grupo"><div class="rc-esq-leyenda"><span class="esq esq-barra"></span>${nota}</div>${control}</div>`;
+ caja.innerHTML=esqueleto
+  ?`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)} <small>${esc(`${c.p_periodo} · Sección ${c.p_seccion}`)}</small></p>${esqueletoHTML('Cargando tu opinión',
+    `<div class="rc-ayuda">${piezas(2,'esq-barra')}</div>`
+    +grupoEsq(`<div class="rc-escala">${piezas(5,'rc-esq-opcion')}</div><div class="rc-extremos">${piezas(2,'esq-barra')}</div>`)
+    +grupoEsq(`<div class="rc-asistencia">${piezas(3,'rc-esq-opcion')}</div>`)
+    +grupoEsq(`<div class="rc-recomienda rc-recomienda-3">${piezas(3,'rc-esq-opcion')}</div>`)
+    +grupoEsq(`<div class="rc-etiquetas">${piezas(9,'rc-esq-opcion rc-esq-chip')}</div>`,'<span class="esq esq-barra rc-esq-nota"></span>'),'rc-esqueleto')}<div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button></div>`
+  :`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>`;
  caja.querySelector('[data-rc-cerrar]').onclick=cerrar;openModal();
  try{
   const [{data:estado,error},subtitulo,recomendar]=await Promise.all([cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c)),subtituloCalificarRamo(r,c),preguntaRecomendarRamo(r,c.tenant)]);if(error)throw error;if(!vigente()||!caja.querySelector('[data-rc-cerrar]'))return false;
@@ -247,7 +261,11 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
   };
   const borrar=form.querySelector('[data-rc-borrar]');if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu opinión del ramo?','Se quitarán tus respuestas y etiquetas.',()=>guardar('ramo_calificacion_borrar',argumentosCalificarRamo(c)),{label:'Borrar',danger:true,focusCancel:true});
   enfocarEnHoja(form.querySelector('input'));return true;
- }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){caja.querySelector('[role=status]').textContent=errorCalificarRamo(e,'cargar');}return false;}
+ }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){
+  // El aviso reemplaza al esqueleto: sin su etiqueta ni sus medidas, para que
+  // el lector de pantalla lea el mensaje y no «Cargando tu opinión».
+  const aviso=caja.querySelector('[role=status]');if(esqueleto){aviso.removeAttribute('aria-label');aviso.className='rc-aviso-carga';}
+  aviso.textContent=errorCalificarRamo(e,'cargar');}return false;}
 }
 async function ofrecerCalificarRamoTrasProfesor(r){
  const c=contextoCalificarRamo(r);if(!c)return;
