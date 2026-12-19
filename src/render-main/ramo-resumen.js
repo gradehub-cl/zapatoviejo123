@@ -114,16 +114,13 @@ function comparacionRamoHTML(docentes){
 function contenidoResumenRamoHTML(d,{coordinado=null,compacto=false}={}){
  if(!resumenRamoDisponible(d))return '<div class="rr-vacio" role="status"><h3>Aún no hay suficientes opiniones</h3></div>';
  const docentes=Array.isArray(d.docentes)?d.docentes.filter(p=>p&&typeof p.nombre==='string'):[];
- const pie=`<p class="rr-participantes">${d.total} estudiantes respondieron <span>Una respuesta por persona · semestre más reciente</span></p>`;
  if(coordinado===true){
   const conEstrellas=docentes.filter(p=>ENSENA_RAMO.dato(p));
-  return `${pie}
- <section class="rr-bloque"><h3>Cómo es el ramo</h3>${compacto?'':'<p>Coordinado: las mismas pruebas en todas las secciones.</p>'}${anillosRamoHTML(d)}${horasRamoHTML(d)}${compacto?'':etiquetasRamoHTML(d)}</section>
+  return `<section class="rr-bloque"><h3>Cómo es el ramo</h3>${compacto?'':'<p>Coordinado: las mismas pruebas en todas las secciones.</p>'}${anillosRamoHTML(d)}${horasRamoHTML(d)}${compacto?'':etiquetasRamoHTML(d)}</section>
  ${conEstrellas.length?`<section class="rr-bloque"><h3>Calificación de cada profe</h3><ul class="rr-filas${typeof fichaProfeDisponible==='function'&&fichaProfeDisponible()?' rr-con-profe':''}">${conEstrellas.map(p=>filaRamoHTML(p.nombre,ENSENA_RAMO.dato(p),{profe:true})).join('')}</ul></section>`:''}`;
  }
  const conDatos=docentes.filter(p=>bloqueRamoValido(p.opiniones)),pocos=docentes.filter(p=>!bloqueRamoValido(p.opiniones));
- return `${pie}
- <section class="rr-bloque rr-por-profesor"><h3>${compacto&&coordinado!==false?'Por profesor':'Depende de con quién lo tomes'}</h3>${compacto?'':'<p>Cada profesor arma sus pruebas, así que los comparamos lado a lado.</p>'}
+ return `<section class="rr-bloque rr-por-profesor"><h3>${compacto&&coordinado!==false?'Por profesor':'Depende de con quién lo tomes'}</h3>${compacto?'':'<p>Cada profesor arma sus pruebas, así que los comparamos lado a lado.</p>'}
  ${conDatos.length?comparacionRamoHTML(conDatos):'<p class="rr-pocos">Todavía no alcanzan para separarlas por profesor.</p>'}
  ${conDatos.length&&pocos.length?`<p class="rr-pocos">Con pocas opiniones todavía: ${pocos.map(p=>esc(p.nombre)).join(', ')}.</p>`:''}</section>`;
 }
@@ -245,6 +242,14 @@ function columnasResumenRamoHTML(...partes){
  const llenas=partes.filter(Boolean);
  return llenas.length>1?`<div class="rr-columnas">${llenas.map(x=>`<div class="rr-col">${x}</div>`).join('')}</div>`:llenas.join('');
 }
+// Cuando las notas son poco (los dos rectángulos de Ramos y profes o «Aún no
+// hay suficientes notas finales»), su columna quedaba casi vacía al lado de
+// todas las opiniones (Lucas, 19-12). Las notas van arriba a lo ancho y las
+// tarjetas de opiniones se reparten solas en dos columnas (una sola tarjeta
+// usa todo el ancho). En el teléfono el orden es el mismo de siempre.
+function notasArribaHTML(notas,opiniones){
+ return `${notas||''}${opiniones?`<div class="rr-columnas rr-columnas-auto">${opiniones}</div>`:''}`;
+}
 async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,encabezado=null,textoAgregar='Agregar ramo',coordinado:coordinadoDado}={}){
  hojaResumenRamoActual={r,reabrir:()=>abrirResumenRamo(r,{tenant,alVolver,alAgregar,encabezado,textoAgregar,coordinado:coordinadoDado})};
  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id,cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
@@ -270,7 +275,7 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,
  const cab=typeof encabezado==='function'?encabezado(notas?.d,opiniones?.d,coordinado):'';
  if(cab&&typeof cab==='object'&&cab.solo){caja.querySelector('[data-rr-body]').innerHTML=cab.html;return;}
  caja.querySelector('[data-rr-body]').innerHTML=(typeof cab==='string'?cab:'')
-  +columnasResumenRamoHTML(notas?notasRamoHTML(notas.d,{tenant,compacto:!!encabezado}):'',
+  +(encabezado||!dificultadDisponible(notas?.d)?notasArribaHTML:columnasResumenRamoHTML)(notas?notasRamoHTML(notas.d,{tenant,compacto:!!encabezado}):'',
    opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
 }
 // «Cómo es este ramo» no se muestra en la ficha ni al agregar un ramo: cuando
