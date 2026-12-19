@@ -285,7 +285,7 @@ function abrirVarianteRamo(v,{r=rpContextoRamo?.r,alVolver=null,alAgregar=rpCont
     <section class="rp-hero">${scoreRamoHTML(s,{grande:true})}<div><h3>GradeHub Score</h3>
       <p>${s?`${palabraScore(s.valor)}. Con ${esc(fuentes)}.`:'Aún no hay suficientes datos para darle nota con este profe.'}</p></div></section>
     ${comentariosRepetidosHTML(o)}
-    ${columnasResumenRamoHTML(notasHTML,opHTML+profeHTML)}</div>
+    ${notasArribaHTML(notasHTML,opHTML+profeHTML)}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-rv-volver>${alVolver?'Volver':'Cerrar'}</button>${alAgregar?`<button type="button" class="btn-confirm" data-rv-agregar>${esc(textoAgregar)}</button>`:''}</div>`;
   caja.querySelector('[data-rv-volver]').onclick=()=>alVolver?alVolver():closeModal();
   const agregar=caja.querySelector('[data-rv-agregar]');if(agregar)agregar.onclick=alAgregar;
