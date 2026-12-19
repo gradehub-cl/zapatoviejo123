@@ -266,7 +266,11 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,
   cargarResumenRamo(tenant,clave).then(d=>({d}),()=>null),coordinadoDado!==undefined?coordinadoDado:coordinacionResumenRamo(r,tenant)]);
  if(!vigente())return;
  // Ramos y profes antepone el GradeHub Score y la tabla de profes.
- caja.querySelector('[data-rr-body]').innerHTML=(typeof encabezado==='function'?encabezado(notas?.d,opiniones?.d,coordinado):'')
+ // Un encabezado con {solo:true} reemplaza el resto (ramos no coordinados con
+ // variantes por profe, Lucas 19-12).
+ const cab=typeof encabezado==='function'?encabezado(notas?.d,opiniones?.d,coordinado):'';
+ if(cab&&typeof cab==='object'&&cab.solo){caja.querySelector('[data-rr-body]').innerHTML=cab.html;return;}
+ caja.querySelector('[data-rr-body]').innerHTML=(typeof cab==='string'?cab:'')
   +columnasResumenRamoHTML(notas?notasRamoHTML(notas.d,{tenant,compacto:!!encabezado}):'',
    opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
 }

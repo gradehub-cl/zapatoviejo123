@@ -9626,6 +9626,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rr-estrellas .fp-estrellas{flex:0 1 auto;display:flex;min-width:0;gap:2px;}
 :root .rr-estrellas .fp-estrellas svg{flex:0 1 18px;min-width:0;width:18px;height:auto;aspect-ratio:1;}
 :root .rr-estrellas .rr-valor{flex:none;min-width:2em;}
+:root .rp-variantes-lista{display:flex;flex-direction:column;gap:10px;}
+:root .rp-variantes-lista .rp-tarjeta{margin:0;}
+:root .rr-contenido>p:has(>.rp-etiqueta){margin:0 0 12px;}
+@media(min-width:1024px){:root .rp-variantes-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}
+:root .rp-variante-profe{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-weight:600;cursor:pointer;}
+:root .rp-variante-profe:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
+:root .rp-variante-estrellas{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+:root .rp-variante-estrellas b{font-size:1.125rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);}
+:root .rp-variante-estrellas small{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
 :root .fp-dato-ancho{grid-column:1/-1;}
 :root .fp-dato-ancho b{font-variant-numeric:normal;}
 
