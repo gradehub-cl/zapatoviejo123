@@ -33,6 +33,43 @@ function armadorManualDisponible(estado=typeof S!=='undefined'?S:null){
 function armadorManualTabla(estado=S){
   return bloquesHorarioDe(estado.tenant,estado.carrera)||armadorBloquesGenericos();
 }
+// Un plan guardado recuerda con qué tabla se armó (`tabla`). Si la U estrena
+// tabla (UDP, USACH, USM, UCSC y PUCV el 2026-12-19; antes usaban bloques de
+// una hora) o la persona cambia de carrera, el módulo 3 ya no es la misma
+// hora: cada bloque pasa al de la tabla nueva que más se le cruza, para que la
+// clase siga a la misma hora. Los planes sin `tabla` son anteriores al
+// 2026-12-16 y se armaron con la tabla de ese día. Función pura: devuelve el
+// mismo plan si no hay nada que mover.
+const ARMADOR_TABLAS_NUEVAS_19_12=new Set(['udp','usach','usm','ucsc','pucv']);
+function armadorManualTablaPorClave(clave){
+  if(clave==='horas')return armadorBloquesGenericos();
+  const t=typeof BLOQUES_HORARIO!=='undefined'&&Object.prototype.hasOwnProperty.call(BLOQUES_HORARIO,clave)?BLOQUES_HORARIO[clave]:null;
+  return t?{clave,bloques:t.bloques}:null;
+}
+function armadorManualPlanAlDia(g,estado=S){
+  if(!g||!g.manual||!Array.isArray(g.bloques)||!estado||!estado.tenant)return g;
+  const nueva=armadorManualTabla(estado);
+  const vieja=g.tabla||(ARMADOR_TABLAS_NUEVAS_19_12.has(nueva.clave)?'horas':nueva.clave);
+  if(vieja===nueva.clave)return g;
+  const antes=armadorManualTablaPorClave(vieja);
+  if(!antes)return g;
+  const min=h=>{const [a,b]=String(h).split(':').map(Number);return a*60+b;};
+  const horas=new Map(antes.bloques.map(b=>[Number(b.etiqueta),[min(b.inicio),min(b.fin)]]));
+  const vistos=new Set(),bloques=[];
+  for(const b of g.bloques){
+    const h=horas.get(b.modulo);
+    if(!h)continue;
+    let mejor=null,cruce=0;
+    for(const n of nueva.bloques){
+      const c=Math.min(h[1],min(n.fin))-Math.max(h[0],min(n.inicio));
+      if(c>cruce){cruce=c;mejor=Number(n.etiqueta);}
+    }
+    const k=b.sigla+'|'+b.dia+'|'+mejor;
+    if(mejor===null||vistos.has(k))continue;
+    vistos.add(k);bloques.push({...b,modulo:mejor});
+  }
+  return {...g,tabla:nueva.clave,bloques};
+}
 // La clave de un ramo: su sigla si la tiene; si no, su nombre. Con la misma
 // limpieza que copiarHorariosGuardados, para que lo guardado calce.
 function armadorManualClave(sigla,nombre){
@@ -341,7 +378,7 @@ function armadorManualPintarGrilla(){
   const guardar=!_manual.bloques.length?''
     :g&&!cambios?`<p class="px-guardado-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guardado como «${esc(g.nombre)}»</p>`
     :`<button type="button" class="ah-principal am-guardar" data-am="guardar">${g?'Guardar cambios':'Guardar horario'}</button>`;
-  const fuente=t.generica?'':`<p class="px-nota am-fuente">Bloques de ${esc(t.nombre)}${t.porConfirmar?', por confirmar con la universidad':''}.${t.fuente?` <a href="${esc(t.fuente)}" target="_blank" rel="noopener">Fuente</a>`:''}</p>`;
+  const fuente=t.generica?'':`<p class="px-nota am-fuente">${t.porConfirmar?'Horas de cada':'Horas oficiales de cada'} ${esc(t.nombre.charAt(0).toLowerCase()+t.nombre.slice(1))}${t.porConfirmar?', por confirmar con la universidad':''}.${t.fuente?` <a href="${esc(t.fuente)}" target="_blank" rel="noopener">Fuente</a>`:''}</p>`;
   zona.innerHTML=`<p class="am-instruccion" role="status">${esc(instruccion)}</p>
     ${activo?armadorManualSeccionHTML(activo):''}
     ${_manual.ramos.length?tipos:''}
