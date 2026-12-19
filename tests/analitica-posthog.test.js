@@ -52,7 +52,8 @@ console.log('\n=== login y signup: primero identify, después el evento ===');
     capture:(ev,p)=>llamadas.push(['capture',ev,p])};
   // PostHog todavía no carga: todo queda en la cola.
   vm.runInContext(`registrarEntradaAnalitica('login',{origen:'calculadora'})`,c5);
-  chk('sin PostHog cargado, nada se pierde: queda en la cola',llamadas.length===0&&vm.runInContext('_analiticaPropiaCola.length',c5)===2);
+  // identify, el evento y el pedido de flags de las pruebas A/B (desde 19-12-2026).
+  chk('sin PostHog cargado, nada se pierde: queda en la cola',llamadas.length===0&&vm.runInContext('_analiticaPropiaCola.length',c5)===3);
   c5.__ph=ph;vm.runInContext('_analiticaPropia=__ph;_analiticaPropiaEstado="lista";_analiticaPropiaCola.splice(0).forEach(f=>f(__ph));',c5);
   const orden=llamadas.map(l=>l[0]==='capture'?l[1]:l[0]).join(',');
   chk('la cola respeta el orden identify → register → login',orden==='identify,register,login');
