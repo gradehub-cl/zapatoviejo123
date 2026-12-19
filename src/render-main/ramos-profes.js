@@ -271,7 +271,7 @@ function abrirVarianteRamo(v,{r=rpContextoRamo?.r,alVolver=null,alAgregar=rpCont
   hojaResumenRamoActual={r,reabrir:()=>abrirVarianteRamo(v,{r,alVolver,alAgregar,textoAgregar})};
   const n=v.notas,o=v.op,e=v.estrellas,s=v.score;
   const fuentes=[n?`${n.total} notas finales`:'',o?`${o.total} ${o.total===1?'opinión':'opiniones'}`:''].filter(Boolean).join(' y ');
-  const notasHTML=n?`<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p class="rr-cifras-linea"><span>Promedio final <b>${decimalRamo(n.promedio)}</b></span><span>Aprueba <b>${n.aprueban}%</b></span></p>
+  const notasHTML=n?`<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><div class="fp-datos">${datoFichaProfe(decimalRamo(n.promedio),'Promedio final')}${datoFichaProfe(n.aprueban+'%','Aprueban')}</div>
     ${diferenciaRamoTexto(n.diferencia)?`<p class="rr-diferencia">${esc(diferenciaRamoTexto(n.diferencia))}</p>`:''}</section>`
     :'<section class="rr-bloque rr-notas"><h3>Cómo les fue</h3><p role="status">Aún no hay suficientes notas finales.</p></section>';
   const opHTML=`<section class="rr-bloque"><h3>Cómo es el ramo con este profe</h3>${o?anillosRamoHTML(o)+horasRamoHTML(o):'<p role="status">Aún no hay suficientes opiniones.</p>'}</section>`;
