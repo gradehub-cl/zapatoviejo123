@@ -2589,6 +2589,25 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-catalogo summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--fg2);}
 .px-catalogo p{margin:0 0 6px;line-height:1.5;overflow-wrap:anywhere;}
 .px-nota{margin:12px 0;font-size:0.75rem;line-height:1.45;color:var(--fg3);}
+/* Esqueleto de los horarios (solo app; base `.esq` más abajo). Ocupa lo que
+   ocupa la opción real: el margen y el relleno de `.px-opcion`, una barra del
+   alto de `.px-opcion-titulo` (18px) y un bloque del alto de la grilla.
+   Medido con 5 ramos sintéticos entre el módulo 1 y el 7 de la UC (8:20 a
+   18:40), el caso típico: 245px en el teléfono y 301px desde 700px (celdas
+   de 38px). Con menos módulos la grilla real queda más baja. */
+.px-esqueleto{margin:14px 0;padding:13px 11px;}
+.px-esqueleto .esq-barra{width:40%;height:18px;margin-bottom:10px;}
+.px-esqueleto .esq-bloque{height:245px;}
+@media(min-width:700px){.px-esqueleto .esq-bloque{height:301px;}}
+/* Computador: arriba va la fila de opciones (60px) y la grilla grande mide
+   491px (580px desde 1440px, donde cada módulo sube de 58 a 64px). */
+.px-esqueleto.px-esqueleto-grande{margin:0;padding:0;}
+.px-esqueleto-grande .esq-barra{height:60px;margin-bottom:25px;}
+.px-esqueleto-grande .esq-bloque{height:491px;}
+@media(min-width:1440px){
+  .px-esqueleto-grande .esq-barra{height:63px;}
+  .px-esqueleto-grande .esq-bloque{height:580px;}
+}
 .px-vacio{margin:16px 0;font-size:0.875rem;line-height:1.5;color:var(--fg2);}
 .px-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 .px-num{font-variant-numeric:tabular-nums;}
