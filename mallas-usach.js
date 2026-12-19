@@ -2,12 +2,12 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad de Santiago de Chile.
 //
-// Trae las 49 carreras cuya malla oficial se pudo leer completa. Sale del PDF
+// Trae las 50 carreras cuya malla oficial se pudo leer completa. Sale del PDF
 // «Descargar Malla» de cada ficha de admisión
 // (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13; Terapia
-// Ocupacional, el 2026-12-17), que viene sin
-// siglas ni créditos. El resto de la oferta se declara por su nombre y los
-// ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
+// Ocupacional, el 2026-12-17; Ingeniería Estadística, el 2026-12-18), que
+// viene sin siglas ni créditos. El resto de la oferta se declara por su
+// nombre y los ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
 //
 // El semestre y el nombre son los del PDF. Solo SUGIEREN los ramos del
 // semestre: el estudiante confirma y edita.
@@ -671,4 +671,20 @@ MALLAS_USACH_EXTRA['USACH-TERAPIA-OCUPACIONAL']={
   7:['Proyecto Seminario de Grado','Práctica IV: Estrategias Transversales de Intervención en Terapia Ocupacional','Terapia Ocupacional en Salud Niñeces','Terapia Ocupacional en Salud Juventudes','Accesibilidad y Asistencias Tecnológicas','Terapia Ocupacional en Comunidades y Territorio','Terapia Ocupacional y Justicia'],
   8:['Seminario de Grado','Terapia Ocupacional en Salud Adulteces','Terapia Ocupacional en Salud Personas Mayores','Asistencias Tecnológicas y Ortesis','Terapia Ocupacional y Trabajo','Terapia Ocupacional en Educación'],
   9:['Práctica Profesional Salud','Práctica Profesional Educación/Trabajo','Práctica Profesional Comunidad y Territorio/Justicia'],
+};
+
+// Ingeniería Estadística · 2026-09/16048_INGENIERÍA ESTADISTICA_100.pdf
+// (Plan de estudios Resolución N° 4125 año 2025). Leído mirando la página.
+// Fuera: Electivo I–IV.
+MALLAS_USACH_EXTRA['USACH-INGENIERIA-ESTADISTICA']={
+  1:['Introducción a la Probabilidad y Estadística','Cálculo I','Álgebra I','Taller de Desarrollo de Habilidades'],
+  2:['Cálculo de Probabilidades','Cálculo II','Álgebra II','Computación I','Inglés I','Técnicas de la Expresión Oral y Escrita'],
+  3:['Teoría de Probabilidad','Cálculo III','Introducción a las Ciencias de la Ingeniería','Computación II','Inglés II'],
+  4:['Inferencia Estadística','Estadística Bayesiana','Métodos Numéricos','Computación III','Inglés III'],
+  5:['Muestreo','Modelos Lineales','Estadística No Paramétrica','Simulación Estadística','Inglés IV'],
+  6:['Procesos Estocásticos','Métodos Multivariantes','Ética Estadística','Modelos Lineales Generalizados','Métodos Computacionales Estadísticos'],
+  7:['Series de Tiempo','Psicometría','Aprendizaje Estadístico','Comunicación Integral y Liderazgo'],
+  8:['Taller I','Geoestadística','Inducción Laboral','Evaluación de Proyectos'],
+  9:['Taller II','Seminario de Tesis I'],
+  10:['Seminario de Tesis II'],
 };
