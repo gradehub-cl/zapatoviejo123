@@ -173,6 +173,8 @@ if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check
   assert(plugin.includes('["Entrar a la UC", "Tus ramos de este semestre", "Tus semestres pasados"]')&&plugin.includes('paso: 0')&&plugin.includes('paso: 1')&&plugin.includes('paso: 2'),'los tres pasos a la vista');
   assert(plugin.includes('velo.bottomAnchor.constraint(equalTo: view.bottomAnchor)'),'el botón de traer queda tapado mientras la app trabaja sola');
   assert(plugin.includes('"pasos": self.pasos.joined(separator: " > ")')&&!/anotar\([^)]*(usuario|clave|texto|\bu\b|\bc\b)[^)]*\)/.test(plugin),'el rastro no lleva usuario, clave ni contenido de la página');
+  assert(pol.includes("k.querySelectorAll('.ui-column-title').forEach(x => x.remove())")&&pol.includes("texto: todo.slice(0, "),'la ficha se lee celda por celda: en el teléfono el texto visible pierde las columnas');
+  assert(leer('src/app/portal-uc.js').includes('lecturas.find(l=>l.filas&&l.filas.length)'),'una ficha reconocida pero sin filas no tapa al seguimiento');
   // Usuario y clave (16-12-2026): solo en el login de la UC, como argumento, sin guardarse.
   assert(/static func esLoginUC[\s\S]{0,160}"https"[\s\S]{0,80}"sso\.uc\.cl"/.test(pol),'el login es solo https://sso.uc.cl');
   assert(plugin.includes('guard PortalUCPolitica.esLoginUC(webView.url), let u = usuario, let c = clave else { return }'),'la clave solo se escribe en el login de la UC');

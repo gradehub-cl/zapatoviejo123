@@ -132,7 +132,10 @@ final class PortalUCPolitica {
         + "for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);\n"
         + "const texto = String(document.body.innerText || '');\n"
         + "if (!encabezado.test(texto.replace(/[ \\t]+/g, ' '))) return {estado: 'sin-ficha'};\n"
-        + "return {estado: 'ficha', texto: texto.slice(0, " + TEXTO_MAX + ")};\n";
+        + "const celda = c => { const k = c.cloneNode(true); k.querySelectorAll('.ui-column-title').forEach(x => x.remove()); return k.textContent.replace(/\\s+/g, ' ').trim(); };\n"
+        + "const tabla = [...document.querySelectorAll('table')].filter(t => t.offsetParent !== null && !t.querySelector('table')).map(t => [...t.rows].map(r => [...r.cells].map(celda).join('\\t')).join('\\n')).filter(x => /^[A-Z]{2,5}\\d{2,4}[A-Z]{0,2}\\t/m.test(x)).join('\\n');\n"
+        + "const todo = (tabla ? 'Sigla Sección Cr. Nombre Curso Calif Sem. Año\\n' + tabla + '\\n\\n' : '') + texto;\n"
+        + "return {estado: 'ficha', texto: todo.slice(0, " + TEXTO_MAX + ")};\n";
 
     // Mismo texto que scriptSeguimiento en iOS: la pestaña del avance por malla.
     static final String SCRIPT_SEGUIMIENTO = ""
