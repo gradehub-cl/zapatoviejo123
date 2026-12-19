@@ -476,7 +476,7 @@ function openSettings(){
     // empujaban el resto de Ajustes fuera de la pantalla para cambiar un dato que
     // casi nadie toca dos veces. La lista completa aparece al escribir, igual que
     // el buscador de ramos, y el campo de arriba dice qué hacer para verla.
-    const elegidaDe=c=>c.malla?c.malla===settingsCarrera:(!settingsCarrera&&c.n===settingsCarreraNombre);
+    const elegidaDe=c=>(!!c.malla&&c.malla===settingsCarrera)||(!settingsCarrera&&c.n===settingsCarreraNombre);
     const vistas=q?todas.filter(c=>coincideBusquedaCarrera(c,q)):todas.filter(elegidaDe);
     if(!q&&!vistas.length&&settingsCarreraNombre){
       // Declaró algo que no está en la lista oficial: igual tiene que verlo.
@@ -486,7 +486,7 @@ function openSettings(){
       g.appendChild(b);
     }
     vistas.forEach(c=>{
-      const elegida=c.malla?c.malla===settingsCarrera:(!settingsCarrera&&c.n===settingsCarreraNombre);
+      const elegida=(!!c.malla&&c.malla===settingsCarrera)||(!settingsCarrera&&c.n===settingsCarreraNombre);
       const b=document.createElement('button');
       b.className='carrera-opt'+(elegida?' sel':'');
       b.textContent=c.n;
