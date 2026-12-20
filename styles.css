@@ -1458,6 +1458,17 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .catalogo-clases-resultados{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
 .catalogo-clase-card{display:flex;min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--card);}
 .catalogo-clase-bloque{display:grid;gap:8px;align-content:start;min-width:0;}
+/* Carga (solo app): tres tarjetas plegadas con las piezas `.esq`. Ocupa la
+   grilla entera y repite sus columnas y su separación; el alto es el de una
+   tarjeta plegada real. */
+.catalogo-esqueleto{grid-column:1/-1;grid-template-columns:inherit;gap:inherit;}
+.catalogo-esqueleto>div{display:grid;grid-template-columns:inherit;gap:inherit;}
+.catalogo-esqueleto .catalogo-clase-card{min-height:332px;}
+.catalogo-esqueleto .catalogo-clase-cabeza>div:first-child{flex:1;}
+.catalogo-esqueleto .catalogo-clase-card .catalogo-clase-datos{justify-content:flex-end;margin-top:auto;margin-bottom:64px;}
+.catalogo-esq-titulo{width:80%;height:1.3125rem;margin-top:27px;}
+.catalogo-esq-ramo{height:.75rem;margin-top:12px;}
+.catalogo-esq-precio{width:30%;height:.875rem;}
 /* El flyer, entero y en su propia tarjeta bajo el anuncio. */
 .catalogo-clase-flyer{margin:0;min-height:80px;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--muted);color:var(--fg3);font-size:.6875rem;display:flex;align-items:center;justify-content:center;}
 .catalogo-clase-flyer[hidden]{display:none;}
