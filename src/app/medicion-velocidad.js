@@ -1,0 +1,79 @@
+// ─── VELOCIDAD REAL (Web Vitals propios) ─────────────────────────────────────
+// CrUX (los datos públicos de Chrome) no ve iPhones ni la app, que son la
+// mayoría de quienes usan GradeHub. Esto mide en el teléfono de cada persona
+// cuánto tarda en aparecer lo principal (LCP), cuánto tarda la app en responder
+// a un toque (INP, la peor interacción de la visita) y cuánto salta la página
+// (CLS, solo Chrome/Android). Safari mide LCP e INP desde la 26.2.
+//
+// Se manda UN evento por visita, al esconderse la página, por el mismo camino
+// y con el mismo permiso que el resto de la analítica (track/PostHog). Solo
+// números y la plataforma: nada del usuario. Sin librería externa.
+// Metas: LCP ≤ 2500 ms, INP ≤ 200 ms, CLS ≤ 0,1 (web.dev).
+const _velocidad={lcp:null,inp:0,interacciones:0,cls:0,enviado:false};
+function plataformaVelocidad(){
+  try{
+    if(typeof enAppNativa==='function'&&enAppNativa())
+      return window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android'?'app-android':'app-ios';
+    const tactil=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;
+    return tactil?'web-movil':'web-escritorio';
+  }catch(e){return 'desconocida';}
+}
+function observarVelocidad(tipo,f,extra){
+  try{
+    if(typeof PerformanceObserver==='undefined')return false;
+    const tipos=PerformanceObserver.supportedEntryTypes||[];
+    if(!tipos.includes(tipo))return false;
+    new PerformanceObserver(lista=>{try{lista.getEntries().forEach(f);}catch(e){}})
+      .observe(Object.assign({type:tipo,buffered:true},extra||{}));
+    return true;
+  }catch(e){return false;}
+}
+function resumenVelocidad(){
+  const r={plataforma:plataformaVelocidad()};
+  if(_velocidad.lcp!=null)r.lcp_ms=Math.round(_velocidad.lcp);
+  if(_velocidad.interacciones)r.inp_ms=Math.round(_velocidad.inp);
+  if(_velocidad.soportaCls)r.cls=Math.round(_velocidad.cls*1000)/1000;
+  r.interacciones=_velocidad.interacciones;
+  try{r.memoria_gb=navigator.deviceMemory||null;}catch(e){}
+  return r;
+}
+function enviarVelocidad(){
+  if(_velocidad.enviado)return;
+  const r=resumenVelocidad();
+  if(r.lcp_ms==null&&r.inp_ms==null)return;
+  _velocidad.enviado=true;
+  try{
+    if(typeof analiticaPermitida==='function'&&!analiticaPermitida())return;
+    // sendBeacon: la página se está escondiendo y un fetch normal se corta.
+    if(typeof conAnaliticaPropia==='function')
+      conAnaliticaPropia(ph=>ph.capture('web_vitals',r,{transport:'sendBeacon'}));
+  }catch(e){}
+}
+(function iniciarMedicionVelocidad(){
+  if(typeof window==='undefined'||typeof document==='undefined'||typeof document.addEventListener!=='function')return;
+  // LCP: el último candidato antes del primer toque.
+  observarVelocidad('largest-contentful-paint',e=>{_velocidad.lcp=e.renderTime||e.startTime;});
+  // INP aproximado: la interacción más lenta (duración del evento con
+  // interactionId, que agrupa tap = pointerdown+pointerup+click).
+  const porInteraccion=new Map();
+  observarVelocidad('event',e=>{
+    if(!e.interactionId)return;
+    const antes=porInteraccion.get(e.interactionId)||0;
+    if(e.duration>antes){
+      if(!antes)_velocidad.interacciones++;
+      porInteraccion.set(e.interactionId,e.duration);
+      if(e.duration>_velocidad.inp)_velocidad.inp=e.duration;
+    }
+  },{durationThreshold:16});
+  // CLS con ventanas de sesión (máx. 5 s, cortes de 1 s), como web.dev.
+  let ventana=0,primero=0,ultimo=0;
+  _velocidad.soportaCls=observarVelocidad('layout-shift',e=>{
+    if(e.hadRecentInput)return;
+    if(ventana&&e.startTime-ultimo<1000&&e.startTime-primero<5000)ventana+=e.value;
+    else{ventana=e.value;primero=e.startTime;}
+    ultimo=e.startTime;
+    if(ventana>_velocidad.cls)_velocidad.cls=ventana;
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')enviarVelocidad();});
+  window.addEventListener('pagehide',enviarVelocidad);
+})();
