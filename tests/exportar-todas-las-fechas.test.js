@@ -40,7 +40,9 @@ assert(eventos.some(e=>/DTSTART:20261124T100000/.test(e)),'la hora del control l
 const url=s=>new URL(s);
 const g3=url(run("googleCalUrl(S.ramos[0],S.ramos[0].categorias[0],S.ramos[0].categorias[0].notas[1])"));
 assert.equal(g3.searchParams.get('text'),'Control 3 — Ramo Sintético');
-assert.equal(g3.searchParams.get('dates'),'20261124/20261125');
+// Con hora, el enlace la lleva igual que el .ics: hora local flotante y una
+// hora de duración por convención. (Antes esta línea esperaba día completo.)
+assert.equal(g3.searchParams.get('dates'),'20261124T100000/20261124T110000','la hora del control llega a Google Calendar');
 assert.match(g3.searchParams.get('details'),/Vale 7[,.]5% de Ramo Sintético/,'30% en 4 casillas');
 const gt=url(run("googleCalUrl(S.ramos[0],S.ramos[0].categorias[1],S.ramos[0].categorias[1].notas[1])"));
 assert.equal(gt.searchParams.get('text'),'Tarea 2 — Ramo Sintético');
@@ -48,4 +50,16 @@ assert.match(gt.searchParams.get('details'),/Parte de «Tareas», que vale 20%/,
 const ge=url(run("googleCalUrl(S.ramos[0],S.ramos[0].categorias[2])"));
 assert.equal(ge.searchParams.get('text'),'Examen — Ramo Sintético');assert.match(ge.searchParams.get('details'),/Vale 50%/);
 assert.equal(run("googleCalUrl(S.ramos[0],S.ramos[0].categorias[0],{id:'x',slot:1})"),'','un control sin fecha no tiene botón');
+// Sin hora siguen de día completo.
+assert.equal(gt.searchParams.get('dates'),'20261010/20261011','una tarea sin hora es de día completo');
+assert.equal(ge.searchParams.get('dates'),'20261210/20261211','un examen sin hora es de día completo');
+// A las 23:xx la hora convencional termina al día siguiente, como en el .ics.
+const fechasG=s=>url(run(s)).searchParams.get('dates');
+assert.equal(fechasG("googleCalUrl(S.ramos[0],S.ramos[0].categorias[0],{id:'y',nombre:'Control 2',slot:1,peso:1,valor:null,fecha:'2026-12-31',hora:'23:30'})"),'20261231T233000/20270101T003000','23:30 termina a las 00:30 del día siguiente');
+// La fecha del grupo usa la hora del grupo; la de la nota no hereda la del grupo.
+assert.equal(fechasG("googleCalUrl(S.ramos[0],{...S.ramos[0].categorias[2],hora:'08:30'})"),'20261210T083000/20261210T093000','la hora del grupo llega a Google Calendar');
+assert.equal(fechasG("googleCalUrl(S.ramos[0],{...S.ramos[0].categorias[0],hora:'08:30'},S.ramos[0].categorias[0].notas[2])"),'20261201/20261202','un control sin hora no toma la del grupo');
+// Una hora rara cae al día completo, nunca a una URL rota.
+for(const rara of ["'25:00'","'10:5'","'10:00:00'","'mañana'","1000","''"])
+  assert.equal(fechasG(`googleCalUrl(S.ramos[0],{...S.ramos[0].categorias[2],hora:${rara}})`),'20261210/20261211','hora rara '+rara+' → día completo');
 console.log('OK exportar todas las fechas: Agenda, .ics con UID propio y Google Calendar por control');

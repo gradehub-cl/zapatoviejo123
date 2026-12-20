@@ -119,10 +119,21 @@ function googleCalUrl(ramo,cat,nota=null){
   const fecha=nota?nota.fecha:cat&&cat.fecha;
   if(!cat||!fecha)return '';
   const peso=nota?pesoEventoAgenda({ramo,cat,nota,fecha}):Number(cat.peso)||0;
+  // Con hora, el evento va a esa hora y no de día completo, igual que en el
+  // .ics (buildICS): hora local flotante, sin Z —Google la toma en la zona del
+  // calendario de la persona—, una hora de duración por convención y cruce de
+  // día si parte a las 23:xx. La hora es la del mismo evento: de la nota si la
+  // fecha es de la nota, del grupo si es del grupo. Una hora que no sea HH:MM
+  // cae al día completo, nunca a una URL rota.
+  const hora=nota?nota.hora:cat.hora;
+  const conHora=typeof hora==='string'&&HORA_RE.test(hora);
+  const dates=conHora
+    ?`${icsDateTime(fecha,hora)}/${icsDateTime(hora.startsWith('23')?icsDatePlus1(fecha):fecha,sumaUnaHora(hora))}`
+    :`${icsDate(fecha)}/${icsDatePlus1(fecha)}`;
   const p=new URLSearchParams({
     action:'TEMPLATE',
     text:`${nota?nombreNotaCasilla(ramo,cat,nota):cat.nombre} — ${ramo.nombre}`,
-    dates:`${icsDate(fecha)}/${icsDatePlus1(fecha)}`,
+    dates,
     // Mismo criterio que el .ics: si el peso de un control no se puede saber,
     // no se le pone el del grupo entero.
     details:(peso==null?`Parte de «${cat.nombre}», que vale ${pesoTexto(cat.peso||0)}% de ${ramo.nombre}.`:`Vale ${pesoTexto(peso)}% de ${ramo.nombre}.`)+' Agendado desde GradeHub.',
