@@ -10,7 +10,8 @@
 //      o lo confirma Lucas; tener varios profesores no basta (Derecho UC).
 //   2. Tener pauta oficial para todo el ramo: alguien la transcribió como una.
 //   3. Los reportes: dos pautas bien respaldadas de profesores o secciones
-//      distintas (distribuciones-pauta.js) dicen que no es coordinado.
+//      distintas dicen que no es coordinado; casi todos iguales desde varias
+//      secciones o profes, que sí lo es (distribuciones-pauta.js).
 //   4. La malla: un ramo que aparece en alguna malla de la universidad se toma
 //      como coordinado; uno que no aparece en ninguna (electivos, teológicos,
 //      formación general), como no coordinado.
@@ -102,8 +103,11 @@ function coordinacionRamo(r){
     return {coordinado:def.coordinado,fuente:'programa'};
   if(def&&pautaPresetSuficiente(evalsDePreset(def)))return {coordinado:true,fuente:'pauta-oficial'};
   // Los reportes pueden mostrar que el ramo cambia según profesor o sección
-  // aunque esté en la malla (distribuciones-pauta.js).
-  if(evidenciaCoordinacionDe(r)===true)return {coordinado:false,fuente:'reportes'};
+  // aunque esté en la malla, o que es igual para todos aunque no esté en
+  // ninguna (distribuciones-pauta.js). Mandan sobre la malla.
+  const evidencia=evidenciaCoordinacionDe(r);
+  if(evidencia==='no-coordinado')return {coordinado:false,fuente:'reportes'};
+  if(evidencia==='coordinado')return {coordinado:true,fuente:'reportes'};
   const nombre=normName(r.nombre),sinonimo=sinonimoDe(r.nombre,tenant);
   const nombres=nombresMallasCoordinacion(tenant);
   if(nombres.has(nombre)||(sinonimo&&nombres.has(normName(sinonimo))))return {coordinado:true,fuente:'malla'};
