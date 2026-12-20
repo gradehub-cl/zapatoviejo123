@@ -799,6 +799,10 @@ function copiarHorariosGuardados(v){
       // Otras secciones con el mismo horario: el plan B si esa se llena.
       otras:(Array.isArray(r.otras)?r.otras:[]).slice(0,5).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc)}:null)
         .filter(o=>o&&o.seccion!==null&&o.nrc!==null),
+      // Plan B (2026-12-20): otra sección con horario distinto que no topa
+      // con el resto. Campo opcional: solo se escribe si viene.
+      ...(Array.isArray(r.planB)&&r.planB.length?{planB:r.planB.slice(0,2).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc),cuando:texto(o.cuando,60)}:null)
+        .filter(o=>o&&o.seccion!==null&&o.nrc!==null)}:{}),
     }:null).filter(r=>r&&r.sigla&&(manual||(r.seccion!==null&&r.nrc!==null)));
     const siglas=new Set(ramos.map(r=>r.sigla));
     const bloques=(Array.isArray(g.bloques)?g.bloques:[]).slice(0,120).map(b=>b&&typeof b==='object'?{
