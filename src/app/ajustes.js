@@ -164,7 +164,7 @@ function openSettings(){
       <div id="s-canvas"><p class="settings-help">Revisando…</p></div>`
       :canvasIcsDisponible()?'<div id="s-canvas-ics"></div>':'<p class="settings-help settings-help-top">Canvas está disponible para '+new Intl.ListFormat('es',{type:'conjunction'}).format(Object.values(CANVAS_ICS_POR_TENANT).map(c=>c.universidad))+'.</p>';
     if(section==='calendario')return `
-      <p class="settings-help settings-help-top">Tus evaluaciones en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada algunas horas.</p>
+      <p class="settings-help settings-help-top">Tus evaluaciones y tus tomas de ramos en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada algunas horas, también de un semestre a otro: no hay que volver a vincularlo.</p>
       ${currentUser?`
       <label class="modal-label">Tu URL de suscripción</label>
       <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" onclick="this.select()"/></div>

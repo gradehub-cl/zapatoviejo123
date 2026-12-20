@@ -77,7 +77,11 @@ function buildICS(filas) {
   const repetidos = new Map();
   filas.forEach(f => {
     if (!soloFecha(f.fecha)) return;
-    const titulo = `${f.evaluacion} — ${f.ramo}`;
+    // La toma de ramos (Lucas, 2026-12-20: «que la toma de ramos se meta sola
+    // al Calendar si ya está vinculado») no es de un ramo: va sola, sin peso.
+    // Sin `tipo` (SQL de antes) todo es evaluación, como siempre.
+    const esToma = f.tipo === 'toma';
+    const titulo = esToma ? String(f.evaluacion || 'Toma de ramos') : `${f.evaluacion} — ${f.ramo}`;
     // El UID tiene que ser estable entre consultas: si cambia, Google borra el
     // evento viejo y crea uno nuevo, y el estudiante pierde lo que le haya
     // agregado encima. Sale del contenido, no de un azar ni de la posición:
@@ -111,7 +115,9 @@ function buildICS(filas) {
     // su grupo descarta la más baja o no declara cuántas son. Se dice así en vez
     // de repetir el del grupo, que afirmaría que una entrega vale lo que valen
     // todas juntas.
-    const cuanto = f.peso === null || f.peso === undefined
+    const cuanto = esToma
+      ? 'Tu toma de ramos, anotada en GradeHub. Ten a mano tu Plan A con los NRC.'
+      : f.peso === null || f.peso === undefined
       ? `Parte de un grupo de evaluaciones de ${f.ramo}.`
       : `Vale ${f.peso}% de ${f.ramo}.`;
     lines.push(icsFold(`DESCRIPTION:${icsEscape(cuanto)}`));
@@ -123,6 +129,14 @@ function buildICS(filas) {
     lines.push('ACTION:DISPLAY');
     lines.push(icsFold(`DESCRIPTION:${icsEscape('Mañana: ' + titulo)}`));
     lines.push('END:VALARM');
+    // En la toma importan los minutos: el mismo aviso que da la app, 15 antes.
+    if (esToma && hora) {
+      lines.push('BEGIN:VALARM');
+      lines.push('TRIGGER:-PT15M');
+      lines.push('ACTION:DISPLAY');
+      lines.push(icsFold(`DESCRIPTION:${icsEscape('En 15 minutos: ' + titulo)}`));
+      lines.push('END:VALARM');
+    }
     lines.push('END:VEVENT');
   });
   lines.push('END:VCALENDAR');
