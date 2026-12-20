@@ -97,18 +97,67 @@ $$;
 -- Devuelve SOLO evaluaciones con fecha, y de cada una solo lo que un evento de
 -- calendario necesita. El blob de `user_ramos` trae las notas adentro: se
 -- quedan acá y no cruzan nunca la frontera.
--- OJO al reaplicar: agregar `hora` cambia el tipo de retorno, y Postgres no
--- deja hacerlo con `create or replace`. Hay que soltarla primero. Los permisos
--- de más abajo se vuelven a otorgar en el mismo archivo, así que basta con
--- correrlo entero.
+-- OJO al reaplicar: cambiar las columnas (`hora`, después `tipo`) cambia el
+-- tipo de retorno, y Postgres no deja hacerlo con `create or replace`. Hay que
+-- soltarla primero. Los permisos de más abajo se vuelven a otorgar en el mismo
+-- archivo, así que basta con correrlo entero.
+--
+-- REAPLICAR el 2026-12-20 (o después): el semestre que termina ya no se borra
+-- del calendario, y la toma de ramos entra sola (Lucas, 2026-12-20: «no quiero
+-- que tengamos que vincularlo de nuevo»). La suscripción nunca se cortaba: el
+-- token es de la cuenta, no del semestre. Lo que pasaba era otra cosa:
+--   1. Al archivar, `ramos` queda vacío y el feed devolvía cero eventos, así
+--      que Google BORRABA del calendario todas las pruebas del semestre recién
+--      terminado. Ahora los ramos archivados del último año siguen saliendo,
+--      con el mismo título y fecha que tenían, así que su UID es el mismo y
+--      Google los deja donde estaban (no los borra y vuelve a crear).
+--   2. Entre semestres no había nada que mostrar. Las tomas que la persona
+--      anota en Inicio (S.tomasRamos, tomas-ramos.js) salen como eventos con
+--      hora: «Primera toma de ramos», «Segunda toma de ramos»… por orden de
+--      fecha, igual que en la app.
+-- `tipo` dice qué es cada fila: 'evaluacion' o 'toma'. La función de Pages
+-- vieja no lo lee y la nueva sin esta columna trata todo como evaluación, así
+-- que el orden en que se publiquen el SQL y el deploy no rompe nada.
 drop function if exists public.calendar_feed_data(text);
 
 create function public.calendar_feed_data(p_token text)
-returns table (ramo text, evaluacion text, peso numeric, fecha text, hora text)
+returns table (ramo text, evaluacion text, peso numeric, fecha text, hora text, tipo text)
 language sql
 security definer
 set search_path = public
 as $$
+  with dueno as (
+    select u.data
+    from public.calendar_feeds f
+    join public.user_ramos u on u.user_id = f.user_id
+    where f.token = p_token
+  ),
+  -- Los ramos en curso y los archivados del último año. `jsonb_array_elements`
+  -- revienta con algo que no sea un arreglo, y un error acá deja el feed
+  -- respondiendo 503 para siempre: cada nivel se revisa antes de abrirlo.
+  ramos as (
+    select r, false as archivado
+    from dueno
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(dueno.data->'ramos') = 'array' then dueno.data->'ramos' else '[]'::jsonb end) r
+    union all
+    select r, true as archivado
+    from dueno
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(dueno.data->'historial') = 'array' then dueno.data->'historial' else '[]'::jsonb end) h
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(h->'ramos') = 'array' then h->'ramos' else '[]'::jsonb end) r
+  ),
+  cats as (
+    select r, archivado, c
+    from ramos
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(r->'categorias') = 'array' then r->'categorias' else '[]'::jsonb end) c
+    where jsonb_typeof(c) = 'object'
+  ),
+  -- Hasta dónde se mira atrás en lo archivado: un año alcanza para encontrar
+  -- «cuándo fue el examen de Cálculo» y no arrastra la carrera entera.
+  desde as (select to_char(current_date - 366, 'YYYY-MM-DD') as dia)
   select
     r->>'nombre'                       as ramo,
     c->>'nombre'                       as evaluacion,
@@ -117,13 +166,11 @@ as $$
     -- La hora es opcional y vive aparte de la fecha. El feed la valida acá
     -- también: el blob lo escribe el navegador del estudiante, así que llega
     -- como venga y no como uno espera.
-    nullif(c->>'hora', '')             as hora
-  from public.calendar_feeds f
-  join public.user_ramos u on u.user_id = f.user_id
-  cross join lateral jsonb_array_elements(coalesce(u.data->'ramos', '[]'::jsonb)) r
-  cross join lateral jsonb_array_elements(coalesce(r->'categorias', '[]'::jsonb)) c
-  where f.token = p_token
-    and nullif(c->>'fecha', '') is not null
+    nullif(c->>'hora', '')             as hora,
+    'evaluacion'                       as tipo
+  from cats, desde
+  where nullif(c->>'fecha', '') is not null
+    and (not archivado or c->>'fecha' >= desde.dia)
     -- Si TODAS las casillas del grupo ya tienen fecha propia, la del grupo no
     -- aporta: mostraría lo mismo en otro día. `agendaEvents` en app.js corta por
     -- lo mismo, así que el .ics que se descarga ya lo hacía y el feed no: el
@@ -161,14 +208,37 @@ as $$
       else null
     end                                as peso,
     n->>'fecha'                        as fecha,
-    nullif(n->>'hora', '')             as hora
-  from public.calendar_feeds f
-  join public.user_ramos u on u.user_id = f.user_id
-  cross join lateral jsonb_array_elements(coalesce(u.data->'ramos', '[]'::jsonb)) r
-  cross join lateral jsonb_array_elements(coalesce(r->'categorias', '[]'::jsonb)) c
-  cross join lateral jsonb_array_elements(coalesce(c->'notas', '[]'::jsonb)) n
-  where f.token = p_token
+    nullif(n->>'hora', '')             as hora,
+    'evaluacion'                       as tipo
+  from cats, desde
+  cross join lateral jsonb_array_elements(
+    case when jsonb_typeof(c->'notas') = 'array' then c->'notas' else '[]'::jsonb end) n
+  where jsonb_typeof(n) = 'object'
     and nullif(n->>'fecha', '') is not null
+    and (not archivado or n->>'fecha' >= desde.dia)
+  union all
+  -- Las tomas de ramos que la persona anotó en Inicio. Solo día y hora: el
+  -- nombre sale del orden, como en `tomasOrdenadas` (tomas-ramos.js). Una toma
+  -- sin hora válida la app no la muestra, así que el feed tampoco.
+  select
+    null                               as ramo,
+    coalesce((array['Primera','Segunda','Tercera','Cuarta','Quinta','Sexta'])[t.n], t.n || '.ª')
+      || ' toma de ramos'              as evaluacion,
+    null                               as peso,
+    t.fecha,
+    t.hora,
+    'toma'                             as tipo
+  from (
+    select x->>'fecha' as fecha, x->>'hora' as hora,
+           row_number() over (order by x->>'fecha', x->>'hora')::int as n
+    from dueno
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(dueno.data->'tomasRamos') = 'array' then dueno.data->'tomasRamos' else '[]'::jsonb end) x
+    where jsonb_typeof(x) = 'object'
+      and (x->>'fecha') ~ '^\d{4}-\d{2}-\d{2}$'
+      and (x->>'hora') ~ '^([01]\d|2[0-3]):[0-5]\d$'
+  ) t
+  where t.n <= 6
   -- Por posición: tras un UNION, ORDER BY solo acepta columnas de salida.
   order by 4, 5 nulls first;
 $$;
