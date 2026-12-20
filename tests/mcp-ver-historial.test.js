@@ -29,7 +29,7 @@ const historial = [
   { id: 'h0', label: '2025-2', ramos: [{ id: 'e', nombre: 'Antiguo sintético', categorias: [{ id: 'c', nombre: 'Prueba', peso: 100, notas: [{ id: 'n', valor: 4.0 }] }] }] },
 ];
 let r = despachar('ver_historial', { ramos: [], historial, tenant: null }, {});
-chk('del más nuevo al más antiguo', r.semestres.length === 2 && r.semestres[0].semestre === '2026-1');
+chk('del más nuevo al más antiguo', r.semestres.length === 2 && r.semestres[0].semestre === '2026-1' && r.semestres[1].semestre === '2025-2');
 const [s1] = r.semestres;
 chk('nota calculada con redondeo oficial', s1.ramos[0].notaFinal === 5.5 && s1.ramos[0].aprobado === true && s1.ramos[0].sigla === 'SYN100' && s1.ramos[0].creditos === 10);
 chk('reprobado bajo el mínimo', s1.ramos[1].aprobado === false);
@@ -43,6 +43,23 @@ chk('semestre inexistente: error con la lista', !!r.error && r.semestres.include
 r = despachar('ver_historial', { ramos: [] }, {});
 chk('sin historial no se cae', r.semestres.length === 0 && /Todavía no hay/.test(r.nota));
 chk('no devuelve notas parciales', !/"valor"|"categorias"/.test(JSON.stringify(despachar('ver_historial', { ramos: [], historial }, {}))));
+
+// Orden con veranos (TAV / Verano) y etiquetas sin año, guardados revueltos.
+const ramoSint = n => [{ id: 'r' + n, nombre: 'Ramo sintético ' + n, categorias: [{ id: 'c', nombre: 'Prueba', peso: 100, notas: [{ id: 'n', valor: 5.0 }] }] }];
+const largo = 'Semestre sintético con una etiqueta muy larga que pasa los cuarenta ';
+const revuelto = ['Verano 2025', '2026-1', 'Intercambio', 'TAV 2026', '2025-2', '2026-2'].map((label, i) => ({ id: 'x' + i, label, ramos: ramoSint(i) }));
+const antes = JSON.stringify(revuelto);
+r = despachar('ver_historial', { ramos: [], historial: revuelto, tenant: null }, {});
+chk('veranos donde corresponde y la etiqueta sin año al final',
+  r.semestres.map(s => s.semestre).join(' | ') === '2026-2 | 2026-1 | TAV 2026 | 2025-2 | Verano 2025 | Intercambio');
+chk('cada semestre conserva sus ramos al reordenar', r.semestres[2].ramos[0].nombre === 'Ramo sintético 3' && r.semestres[5].ramos[0].nombre === 'Ramo sintético 2' && r.semestres[0].ramos[0].notaFinal === 5);
+chk('ordenar no toca el historial guardado', JSON.stringify(revuelto) === antes);
+r = despachar('ver_historial', { ramos: [], historial: [...revuelto, { id: 'y', label: 'Convalidados', ramos: ramoSint(9) }], tenant: null }, {});
+chk('las etiquetas sin año quedan entre ellas por texto, como antes', r.semestres.slice(-2).map(s => s.semestre).join(' | ') === 'Intercambio | Convalidados');
+r = despachar('ver_historial', { ramos: [], historial: [{ id: 'l1', label: largo + '2024', ramos: ramoSint(1) }, { id: 'l2', label: largo + '2026', ramos: ramoSint(2) }, { id: 'l3', label: '2025-1', ramos: ramoSint(3) }], tenant: null }, {});
+chk('el orden usa la etiqueta completa, no la cortada a 40', r.semestres.map(s => s.ramos[0].nombre).join(' | ') === 'Ramo sintético 2 | Ramo sintético 3 | Ramo sintético 1' && r.semestres[0].semestre.length === 40);
+r = despachar('ver_historial', { ramos: [], historial: revuelto, tenant: null }, { semestre: 'TAV 2026' });
+chk('pedir «TAV 2026» devuelve solo ese', r.semestres.length === 1 && r.semestres[0].semestre === 'TAV 2026' && r.semestres[0].ramos[0].nombre === 'Ramo sintético 3');
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);

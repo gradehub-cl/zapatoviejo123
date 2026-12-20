@@ -1494,6 +1494,13 @@ function verHistorial(estado, args, tenant) {
   const minimo = (typeof motorCompartido.gh_reglasNota === 'function' && motorCompartido.gh_reglasNota(tenant)?.passing_grade) || 4;
   const semestres = historial
     .filter(h => h && Array.isArray(h.ramos) && (!pedido || norm(h.label) === pedido))
+    // Del más nuevo al más antiguo como ordena la app («2026-1» > «TAV 2026» >
+    // «2025-2»), con la etiqueta completa. Lo que no trae año va al final, por texto.
+    .sort((a, b) => {
+      const oa = ordenEtiqueta(a.label), ob = ordenEtiqueta(b.label);
+      if (oa !== ob) return oa === null ? 1 : ob === null ? -1 : ob - oa;
+      return String(b.label || '').slice(0, 40).localeCompare(String(a.label || '').slice(0, 40));
+    })
     .map(h => {
       const calculo = calculoPara(h.ramos, tenant);
       return {
@@ -1509,8 +1516,7 @@ function verHistorial(estado, args, tenant) {
           };
         }),
       };
-    })
-    .sort((a, b) => b.semestre.localeCompare(a.semestre));
+    });
   if (pedido && !semestres.length) {
     return { error: 'No encontré ese semestre en el historial.', semestres: historial.map(h => h && h.label).filter(Boolean) };
   }
