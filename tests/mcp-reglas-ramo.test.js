@@ -156,6 +156,21 @@ const tool = async (name, args) => JSON.parse((await crudo(name, args)).content[
   const p5 = await crudo('puntaje_a_nota', { puntaje: 1, total: 3, exigencia: 0.6 });
   chk('una exigencia escrita como fracción se rechaza', p5.isError === true && /porcentaje/.test(p5.content[0].text));
 
+  // La declaración es lo que el cliente (Claude, ChatGPT, Gemini) ve antes de
+  // llamar: sin título muestra el nombre técnico, y sin obligatorios el agente
+  // se entera del error recién al llamar (#1444).
+  console.log('=== Cada herramienta se declara completa ===');
+  const H = { console };
+  vm.createContext(H);
+  vm.runInContext(leer('functions/mcp/herramientas.js').replace(/^export (const|function)/gm, '$1') + '\n;globalThis.__H={HERRAMIENTAS};', H);
+  const declaradas = H.__H.HERRAMIENTAS;
+  const sinTitulo = declaradas.filter(h => typeof h.titulo !== 'string' || !h.titulo.trim()).map(h => h.nombre);
+  chk('todas las herramientas tienen título' + (sinTitulo.length ? ' (faltan: ' + sinTitulo.join(', ') + ')' : ''), declaradas.length > 0 && sinTitulo.length === 0);
+  const pn = declaradas.find(h => h.nombre === 'puntaje_a_nota');
+  chk('puntaje_a_nota declara obligatorios puntaje y total', !!pn && Array.isArray(pn.requeridos) && pn.requeridos.length === 2 && pn.requeridos.includes('puntaje') && pn.requeridos.includes('total'));
+  chk('y sus obligatorios existen como argumentos', !!pn && (pn.requeridos || []).every(k => k in pn.args));
+  chk('la exigencia declara el rango 1 a 99 que el manejador exige', !!pn && pn.args.exigencia.type === 'number' && pn.args.exigencia.minimum === 1 && pn.args.exigencia.maximum === 99);
+
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

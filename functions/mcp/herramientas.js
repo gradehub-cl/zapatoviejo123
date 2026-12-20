@@ -174,12 +174,14 @@ export const HERRAMIENTAS = [
     // talleres. La fórmula es la de la calculadora pública (gh_notaDesdePuntaje);
     // va aparte porque ninguna otra herramienta pide puntos (#735).
     nombre: 'puntaje_a_nota',
+    titulo: 'Convertir puntaje a nota',
     tipo: 'lectura',
     resumen: 'Pasa un puntaje a nota con la escala chilena y una exigencia (por ejemplo, 2 de 3 puntos con 60 %). Sin exigencia usa la guardada en el ramo, y si no hay, 50 %, y lo dice. No guarda nada: para cargar la nota usa proponer_notas.',
+    requeridos: ['puntaje', 'total'],
     args: {
       puntaje: { type: 'number', description: 'Puntaje obtenido' },
       total: { type: 'number', description: 'Puntaje máximo de la evaluación' },
-      exigencia: { type: 'number', description: 'Exigencia en porcentaje, entre 1 y 99 (por ejemplo 60)' },
+      exigencia: { type: 'number', minimum: 1, maximum: 99, description: 'Exigencia en porcentaje, entre 1 y 99 (por ejemplo 60)' },
       ramo: 'opcional: nombre o sigla, para usar la exigencia guardada en ese ramo',
     },
   },
