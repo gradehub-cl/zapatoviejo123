@@ -207,6 +207,17 @@ function selectBloquesEditor(opciones,b,i){
     <optgroup label="Un módulo">${opciones.solos.map(op).join('')}</optgroup>
     ${opciones.pares.length?`<optgroup label="Dos seguidos">${opciones.pares.map(op).join('')}</optgroup>`:''}</select></label>`;
 }
+// Cancelar, Escape y el atrás de la app cerraban el editor y botaban los
+// bloques escritos sin preguntar (#1376), igual que pasaba en ponderaciones.
+// Si el formulario cambió desde que se abrió, se pregunta antes de descartarlo;
+// recién ahí corre el `alCancelar` de quien abrió el editor.
+let _cancelarEditorHorario=null;
+function editorHorarioAbierto(){
+  return !!_cancelarEditorHorario&&document.getElementById('modal').classList.contains('open')&&!!document.querySelector('#modal-content .horario-editor');
+}
+function cancelarEditorHorario(){
+  if(editorHorarioAbierto())_cancelarEditorHorario();else closeModal();
+}
 function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,alCancelar=closeModal,textoGuardar='Guardar horario'}){
   let bloques=copiarHorario(iniciales);
   // Solo en la app por ahora (lo nuevo va a la app hasta el lanzamiento).
@@ -238,7 +249,7 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
       <datalist id="horario-tipos">${['Cátedra','Ayudantía','Laboratorio','Taller'].map(t=>`<option value="${t}">`).join('')}</datalist>
       <button type="button" class="horario-accion" data-agregar-bloque>+ Agregar bloque</button>
       <p class="horario-error" role="alert" tabindex="-1"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar-horario>Cancelar</button><button type="submit" class="btn-confirm">${esc(textoGuardar)}</button></div></form>`;
-    caja.querySelector('[data-cancelar-horario]').addEventListener('click',()=>alCancelar());
+    caja.querySelector('[data-cancelar-horario]').addEventListener('click',cancelar);
     // Elegir un módulo llena inicio y fin; escribir la hora a mano deja el
     // selector en «Otra hora» si ya no calza con ningún módulo.
     caja.querySelectorAll('[data-horario-bloque]').forEach(row=>{
@@ -260,7 +271,17 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
       if(problema){error.textContent=problema;error.focus();}
     });
   };
+  const firma=()=>{leer();return JSON.stringify(bloques);};
+  const salir=()=>{if(_cancelarEditorHorario===cancelar)_cancelarEditorHorario=null;alCancelar();};
+  const cancelar=()=>{
+    if(firma()===firmaInicial){salir();return;}
+    showConfirm('¿Descartar los cambios?','Lo que cambiaste en este horario no se ha guardado.',salir,{label:'Descartar',focusCancel:true});
+  };
   pintar();openModal();
+  // La firma se toma del formulario ya pintado, con el bloque vacío de
+  // `agregar` incluido: abrir y cerrar sin tocar nada no pregunta.
+  const firmaInicial=firma();
+  _cancelarEditorHorario=cancelar;
 }
 // `agregar` abre con un bloque nuevo al final (Agregar clase, en la Agenda).
 // `alGuardado` reemplaza el repintado de la ficha: desde la Agenda no hay ramo
