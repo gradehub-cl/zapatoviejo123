@@ -31,7 +31,8 @@ chk('no pasa del último semestre de la carrera',run('semestreSiguienteCierre({.
 console.log('Archivar en la web también sube de semestre');
 run('enAppNativa=()=>false');estado({});run('prepararArchivoSemestre()');ids['cierre-oficial-0']=Object.assign(el(),{value:''});ids['cierre-oficial-1']=Object.assign(el(),{value:''});
 abiertos.length=0;run('guardarArchivoRevisado()');
-chk('web: sigue ofreciendo calificar, sin hoja nueva',abiertos.join()==='calificar'&&!ids['modal-content'].innerHTML.includes('Archivaste'));
+// Regla cambiada (Lucas 16-12: todo a los 3 canales): la hoja «¿Qué sigue?» también sale en la web.
+chk('web: muestra la hoja «¿Qué sigue?» (3 canales, Lucas 16-12)',ids['modal-content'].innerHTML.includes('Archivaste')&&ids['modal-content'].innerHTML.includes('¿Qué sigue?'));
 chk('web: el semestre de carrera sube al archivar (Lucas, 2026-12-15)',run('S.careerSemestre')===4&&run('S.historial[0].careerSemestre')===3);
 chk('web: «Ver ramos de mi malla» mira el semestre nuevo',run('mallaFaltantes.toString()').includes('S.careerSemestre'));
 
@@ -120,7 +121,7 @@ chk('en verano no se ofrece: esos ramos serían de la TAV',run('horarioGuardadoP
 conGuardados([guardado('a',['TST2001'],{periodo:'2026-2'})]);
 chk('un horario de otro período no se ofrece',run('horarioGuardadoParaCargar()')===null);
 run('enAppNativa=()=>false');conGuardados([guardado('a',['TST2001'])]);
-chk('en la web no se ofrece',run('horarioGuardadoParaCargar()')===null);
+chk('en la web también se ofrece (3 canales, Lucas 16-12)',!!run('horarioGuardadoParaCargar()'));
 run('enAppNativa=()=>true');
 
 conGuardados([guardado('a',['TST2001','TST2002'])]);

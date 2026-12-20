@@ -31,6 +31,21 @@ chk('2026-2 → 2027-1',run("periodoSiguiente('2026-2')")==='2027-1');
 chk('2027-1 → 2027-2',run("periodoSiguiente('2027-1')")==='2027-2');
 chk('fuera de forma: null',run("periodoSiguiente('2027-3')")===null&&run('periodoSiguiente(null)')===null);
 
+console.log('\nQué semestre arma según la fecha (bug de marzo, 20-12)');
+{
+  // Reloj falso dentro del contexto: semester() y periodoActual() leen new Date().
+  run('var __DateReal=Date;');
+  const conFecha=(iso,ramos)=>run(`Date=class extends __DateReal{constructor(...a){a.length?super(...a):super(${JSON.stringify(iso)});}static now(){return new __DateReal(${JSON.stringify(iso)}).getTime();}};S.ramos=${JSON.stringify(ramos)};proximoPeriodo();`);
+  chk('diciembre, novato sin ramos: 2027-1',conFecha('2026-12-20T12:00:00',[])==='2027-1');
+  chk('2 de marzo, novato sin ramos: el semestre que empieza (2027-1), no 2027-2',conFecha('2027-03-02T12:00:00',[])==='2027-1');
+  chk('abril sin ramos (archivó o recién llega): 2027-1',conFecha('2027-04-10T12:00:00',[])==='2027-1');
+  chk('marzo con ramos cursando: el siguiente (2027-2)',conFecha('2027-03-15T12:00:00',[{id:'x'}])==='2027-2');
+  chk('junio sin ramos: 2027-2 (ya se piensa en el segundo)',conFecha('2027-06-15T12:00:00',[])==='2027-2');
+  chk('agosto sin ramos: el 2.° que empieza (2027-2)',conFecha('2027-08-05T12:00:00',[])==='2027-2');
+  chk('agosto con ramos: 2028-1',conFecha('2027-08-20T12:00:00',[{id:'x'}])==='2028-1');
+  run('Date=__DateReal;S.ramos=[];');
+}
+
 console.log('\nQué se le dice por cada estado');
 {
   const aviso=ev=>plano(ctx.proximoAvisoRequisito(ev));
