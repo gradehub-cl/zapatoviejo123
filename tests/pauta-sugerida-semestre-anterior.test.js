@@ -17,6 +17,9 @@ run("coordinacionRamo=()=>({coordinado:true,fuente:'malla'})");
 assert.deepEqual([...run("periodosAnterioresSugerencia('2027-1')")],['2026-2','2026-1','2025-2','2025-1']);
 assert.deepEqual([...run("periodosAnterioresSugerencia('2026-2')")],['2026-1','2025-2','2025-1','2024-2']);
 assert.deepEqual([...run("periodosAnterioresSugerencia('malo')")],[]);
+// TAV/verano (Lucas, 2026-12-20): primero veranos anteriores, después semestres; un semestre nunca mira un verano.
+assert.deepEqual([...run("periodosAnterioresSugerencia('2027-v')")],['2026-v','2025-v','2026-2','2026-1','2025-2','2025-1']);
+assert(![...run("periodosAnterioresSugerencia('2027-1')")].some(p=>p.endsWith('-v')),'el 1er semestre no hereda lo del TAV');
 
 const est=[{nombre:'Solemne',peso:60,slots:2},{nombre:'Controles',peso:40}];
 const huella=run('huellaEstructura')(est);
