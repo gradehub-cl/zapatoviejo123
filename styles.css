@@ -9392,6 +9392,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .fp-dato>span{display:block;margin-top:2px;font-size:.75rem;color:var(--fg2);}
 :root .fp-bloque h3{margin:22px 0 10px;font-size:1rem;font-weight:700;}
 :root .fp-bloque .rp-comentarios{margin-bottom:0;}
+/* Lo que más dicen del profe: la más repetida va primero y con borde, sin
+   color de semáforo (una etiqueta no es aprobado/reprobado). */
+:root .fp-dicen .rp-comentarios li.fp-top{font-weight:600;box-shadow:inset 0 0 0 1.5px var(--fg2);}
+:root .fp-arriba>.fp-dicen h3{margin-top:4px;}
 :root .fp-ramos{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card);}
 :root .fp-ramo{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 12px 12px 16px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
 :root .fp-ramo+.fp-ramo{border-top:1px solid var(--border);}
@@ -9419,6 +9423,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rr-estrellas .fp-estrellas{flex:0 1 auto;display:flex;min-width:0;gap:2px;}
 :root .rr-estrellas .fp-estrellas svg{flex:0 1 18px;min-width:0;width:18px;height:auto;aspect-ratio:1;}
 :root .rr-estrellas .rr-valor{flex:none;min-width:2em;}
+/* «Con cada profe» sin tarjeta alrededor: cada variante ya es una tarjeta, y
+   una dentro de otra quitaba ancho (las cifras se cortaban: «Recomien…»).
+   HIG (Layout): agrupar sin anidar contenedores. */
+:root .rr-bloque.rp-variantes{padding:0;background:none;border:0;border-radius:0;}
 :root .rp-variantes-lista{display:flex;flex-direction:column;gap:10px;}
 :root .rp-variantes-lista .rp-tarjeta{margin:0;}
 :root .rr-contenido>p:has(>.rp-etiqueta){margin:0 0 12px;}
@@ -9447,6 +9455,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
   :root .fp-arriba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:0 0 8px;}
   :root .fp-arriba>.fp-hero{margin:0;display:flex;flex-direction:column;justify-content:center;}
   :root .fp-arriba>.fp-datos{margin:0;}
+  :root .fp-arriba>.fp-dicen{margin:0;align-self:center;}
+  :root .fp-arriba>.fp-dicen h3{margin:0 0 10px;}
   :root .fp-arriba .fp-hero-cifra{font-size:3.5rem;}
   :root .fp-arriba .fp-estrellas svg{width:26px;height:26px;}
   /* Con la columna más ancha, el nombre del profe ya no se corta. */
