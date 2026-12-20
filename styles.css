@@ -5985,6 +5985,12 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 /* Dos por fila en el computador: con tres, el logo le dejaba al nombre menos
    de 100 px y se cortaba a mitad de palabra («Ment / orIA», 2026-11-16). */
 .directorio-grilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+/* Esqueleto del directorio (solo app; base `.esq` más abajo): la sección
+   «Todos» mientras llegan los perfiles. Mismos márgenes que .directorio-seccion
+   y su h2 (21px: 1.1rem a interlineado normal), y bloques con el alto mínimo de .directorio-tarjeta en la grilla. */
+.directorio-esqueleto{margin:24px 0}
+.directorio-esqueleto .esq-barra{width:4em;height:1.2em;margin:20px 0 12px;font-size:1.1rem}
+.directorio-esqueleto .esq-bloque{min-height:208px}
 .directorio-vacio{border:1px solid var(--border);border-radius:8px;padding:20px;background:var(--card);color:var(--fg2)}
 .directorio-vacio button{white-space:normal;text-align:left}
 .directorio-publicidad{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--card)}
