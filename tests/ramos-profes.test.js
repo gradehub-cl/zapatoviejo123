@@ -138,8 +138,14 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
   chk('no mezcla las etiquetas del ramo',!te.etiquetas.some(e=>/lectura/i.test(e.texto)));
   chk('escritas solo con tres que coinciden',!te.etiquetas.some(e=>e.texto==='Suelta'));
   const he=vm.runInContext("contenidoFichaProfeHTML('Profe B',__e)",ctx);
-  chk('lo que más dicen va donde estaba facilidad',/fp-dato fp-dato-ancho"><b>Motiva<\/b><span>Lo que más dicen · 3 personas/.test(he));
-  chk('el resto va en chips',/Más de lo que dicen de sus clases/.test(he)&&/Exigente <small>3/.test(he)&&!/Mucha lectura/.test(he));
+  // Pulido 20-12: lo que dicen va en una sola fila de chips, la más repetida primero y destacada.
+  chk('lo que más dicen va primero y destacado',/<h3>Lo que más dicen de sus clases<\/h3><ul class="rp-comentarios"[^>]*><li class="fp-top">(Buenas clases|Exigente|Motiva) <small>3/.test(he)&&!/fp-dato/.test(he));
+  chk('todo en chips, sin las del ramo',/Exigente <small>3/.test(he)&&/Motiva <small>3/.test(he)&&!/Mucha lectura/.test(he)&&!/Más de lo que dicen/.test(he));
+  chk('sin la nota de opiniones del ramo',!/de sus ramos\./.test(he));
+  ctx.__p=[{r:{nombre:'Ramo Uno',sigla:'SIN1001'},periodo:'2026-2',op:null,estrellas:null,notas:null,cargando:false}];
+  const hp=vm.runInContext("contenidoFichaProfeHTML('Profe C',__p)",ctx);
+  chk('el período dice que es el último',/SIN1001 · Último: 2026-2/.test(hp));
+  chk('sin datos no explica pisos',/Aún no hay suficientes datos/.test(hp)&&/Aún no hay suficientes calificaciones/.test(hp)&&!/pocas opiniones|Aparecen cuando/.test(hp));
   // En la hoja del ramo, las estrellas del profe se ven como estrellas (Lucas 18-12).
   const fila=vm.runInContext("filaRamoHTML('Profe C',ENSENA_RAMO.dato({estrellas:{total:2,promedio:4.2}}))",ctx);
   chk('la fila del profe muestra estrellas y no «de 5»',/fp-estrellas/.test(fila)&&/4,2 de 5 estrellas/.test(fila)&&!/rr-riel/.test(fila)&&!/<small>de 5/.test(fila));
