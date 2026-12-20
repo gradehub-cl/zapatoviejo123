@@ -698,9 +698,12 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 .instalar-texto{margin-top:3px;font-size:0.75rem;line-height:1.5;color:var(--fg3);}
 .instalar-texto b{color:var(--fg2);font-weight:600;}
 .instalar-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;}
-.instalar-acciones button{min-height:36px;padding:7px 13px;border-radius:9px;border:1px solid var(--border2);background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:0.8125rem;font-weight:600;cursor:pointer;}
+.instalar-acciones button{min-height:44px;padding:7px 13px;border-radius:9px;border:1px solid var(--border2);background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:0.8125rem;font-weight:600;cursor:pointer;}
 .instalar-acciones .instalar-si{border-color:var(--primary);background:var(--primary);color:var(--primary-fg);}
-.instalar-cerrar{flex:0 0 auto;min-height:32px;padding:4px 8px;border:0;background:none;color:var(--fg3);font-family:var(--font-ui);font-size:1.125rem;line-height:1;cursor:pointer;}
+.instalar-cerrar{position:relative;flex:0 0 auto;min-height:32px;padding:4px 8px;border:0;background:none;color:var(--fg3);font-family:var(--font-ui);font-size:1.125rem;line-height:1;cursor:pointer;}
+/* La × se dibuja chica (27×32) para no pesar más que el título; el área de
+   toque llega a 44×44 pt con un ::after invisible (HIG Buttons). */
+.instalar-cerrar::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);}
 @media(hover:hover) and (pointer:fine){.instalar-cerrar:hover{color:var(--fg);}}
 .auth-stat-cargando{color:var(--fg3);opacity:.55;animation:statsCargando 1.4s ease-in-out infinite;}
 @keyframes statsCargando{0%,100%{opacity:.3;}50%{opacity:.7;}}
@@ -1285,7 +1288,7 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .pauta-plantillas{margin:0 0 12px;padding:12px;border-radius:8px;background:var(--muted);}
 .pauta-plantillas-titulo{margin-bottom:8px;font-size:.8125rem;font-weight:700;color:var(--fg);}
 .pauta-plantillas-opciones{display:flex;flex-wrap:wrap;gap:7px;}
-.pauta-plantillas-opciones button{min-height:36px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;}
+.pauta-plantillas-opciones button{min-height:44px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;}
 .pauta-plantillas-nota{margin-top:8px;font-size:.75rem;line-height:1.4;color:var(--fg2);}
 .pauta-total{position:sticky;top:0;z-index:2;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--muted);}
 .pauta-total-texto{font-size:.8125rem;font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums;}
@@ -7134,7 +7137,7 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .pfe-previa-cabeza{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .pfe-previa-cabeza h4{margin:0;font-size:1rem;font-weight:600;color:var(--fg);}
 .pfe-seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--pfe-tile);}
-.pfe .pfe-seg button{min-height:38px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--fg2);font:inherit;font-size:.8125rem;cursor:pointer;}
+.pfe .pfe-seg button{min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--fg2);font:inherit;font-size:.8125rem;cursor:pointer;}
 .pfe .pfe-seg button[aria-pressed="true"]{background:var(--card);color:var(--fg);font-weight:550;box-shadow:0 1px 2px rgb(0 0 0/.12);}
 .pfe .pfe-previa-tarjeta{display:block;width:100%;padding:0;border:0;border-radius:18px;background:none;font:inherit;text-align:left;cursor:pointer;}
 .pfe .pfe-previa-tarjeta:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
