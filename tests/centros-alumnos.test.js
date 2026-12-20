@@ -2,6 +2,8 @@
 // centro; cada miembro entra con la suya y se cambia desde Perfil, como en
 // Instagram. Estas pruebas cuidan lo que no se negocia: nada en gradehub_v1,
 // RLS y FK con cascada en toda tabla, y que el navegador no escriba estado.
+// Zona fija antes de crear ninguna fecha: las ayudantías se muestran en hora de Chile.
+process.env.TZ='America/Santiago';
 const fs=require('fs'),vm=require('vm');
 const raiz=__dirname+'/../';
 const leer=f=>fs.readFileSync(raiz+f,'utf8');
@@ -117,7 +119,7 @@ console.log('\n=== Esqueleto de carga de las listas (solo app) ===');
   const fuente=leer('src/marketplace/centros.js'),base=leer('src/app/estado-y-notas.js'),css=leer('styles.css');
   const fn=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const cuerpo=['esc','esqueletoHTML'].map(n=>fn(base,n)).join('\n')
-    +['filasEsqueletoCentro','esqueletoCentroEnApp','claveEstadisticasCentro','fechaCortaCentro','decimalCentro','htmlEstadisticasCentro','cuandoAyudantia','htmlAyudantiasCentro','htmlResultadosEncuesta','htmlEncuestasCentro','avisosSemanaCentro','nombreCarreraCentro','htmlAvisosCentro'].map(n=>fn(fuente,n)).join('\n')
+    +['filasEsqueletoCentro','esqueletoCentroEnApp','claveEstadisticasCentro','diaLocalCentro','fechaCortaCentro','decimalCentro','htmlEstadisticasCentro','cuandoAyudantia','htmlAyudantiasCentro','htmlResultadosEncuesta','htmlEncuestasCentro','avisosSemanaCentro','nombreCarreraCentro','htmlAvisosCentro'].map(n=>fn(fuente,n)).join('\n')
     +'\nconst TOPE_AVISOS_CENTRO=2;let centroAyudantias={},centroEncuestas={},centroAvisos={},centroEstadisticas={},centroCarreraVista={};'
     +'\nthis.pintar=(nativa,cargado)=>{enApp=nativa;const l=cargado?[]:undefined;centroAyudantias={c1:l};centroEncuestas={c1:l};centroAvisos={c1:l};const c={id:"c1",carreras:["ing"]};return {ayu:htmlAyudantiasCentro(c),enc:htmlEncuestasCentro(c),avi:htmlAvisosCentro(c),est:htmlEstadisticasCentro(c)};};';
   const ctx={enApp:false};ctx.enAppNativa=()=>ctx.enApp;
@@ -134,6 +136,23 @@ console.log('\n=== Esqueleto de carga de las listas (solo app) ===');
   chk('web: las cifras siguen con «Calculando…»', (web.est.match(/<p class="centro-ayuda">Calculando…<\/p>/g)||[]).length===2 && !/esq|role="status"/.test(web.est));
   chk('el esqueleto no se pinta sin preguntar por la app', /function esqueletoCentroEnApp\(\)\{return typeof enAppNativa==='function'&&enAppNativa\(\);\}/.test(fuente));
   chk('el CSS va junto a .centro-lista, sin !important ni grises fijos', /\.centro-miembro-t span\{[^}]*\}\n\/\*[^*]*\*\/\n\.centro-esqueleto \.centro-miembro-t\{/.test(css) && !css.split('\n').filter(l=>l.startsWith('.centro-esqueleto')).some(l=>/!important|#[0-9a-f]{3,6}|rgb/i.test(l)));
+}
+
+console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
+{
+  const fuente=leer('src/marketplace/centros.js');
+  const fn=n=>(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))||[''])[0];
+  const ctx={};
+  vm.runInNewContext(['diaLocalCentro','fechaCortaCentro','cuandoAyudantia'].map(fn).join('\n')+'\nthis.corta=fechaCortaCentro;this.cuando=cuandoAyudantia;this.diaLocal=typeof diaLocalCentro==="function"?diaLocalCentro:null;',ctx);
+  // Ayudantía inventada: martes 22-12-2026 a las 21:30 de Chile, guardada en UTC.
+  const noche=ctx.cuando('2026-12-23T00:30:00+00:00');
+  chk('de noche en verano: martes 22, no miércoles 23', noche.startsWith('mar 22 dic') && noche.includes('21:30'));
+  chk('de día no cambia', ctx.cuando('2026-12-22T15:00:00+00:00')==='mar 22 dic, 12:00');
+  chk('de noche en invierno: martes 7 de julio a las 20:30', ctx.cuando('2026-07-08T00:30:00+00:00')==='mar 7 jul, 20:30');
+  chk('una fecha civil pura queda igual', ctx.corta('2026-12-22')==='mar 22 dic' && ctx.corta('2026-12-22','sin-dia')==='22 dic');
+  chk('lo que no es fecha no pinta nada', ctx.cuando('no-es-fecha')==='' && ctx.corta('no-es-fecha')==='');
+  chk('«hasta» (timestamptz) también usa el día local', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-23T02:59:00+00:00'))==='mar 22 dic' && ctx.diaLocal('no-es-fecha')==='' && ctx.corta(ctx.diaLocal(null))==='');
+  chk('las tres líneas de «hasta» pasan por el día local', (fuente.match(/fechaCortaCentro\(diaLocalCentro\([ae]\.hasta\)\)/g)||[]).length===3 && !/fechaCortaCentro\([ae]\.hasta\)/.test(fuente));
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
