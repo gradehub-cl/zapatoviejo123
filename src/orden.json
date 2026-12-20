@@ -18,6 +18,7 @@
     "src/app/hoy-inicio.js",
     "src/app/opinar-cierre.js",
     "src/app/tomas-ramos.js",
+    "src/app/boleta-stand.js",
     "src/app/persistencia-y-normalizacion.js",
     "src/app/identidad.js",
     "src/app/catalogo-carga.js",
