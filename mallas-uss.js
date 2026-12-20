@@ -322,6 +322,25 @@ MALLAS_USS_EXTRA['USS-OBSTETRICIA']={
   10:['Internado Intrahospitalario'],
 };
 
+// Odontología · https://cdn.uss.cl/mallas/malla-odontologia-uss.pdf
+// Leída a mano el 2026-12-20, columna por columna: la maqueta va por años y
+// ciclos y el lector automático no la calzó. Fuera los Electivos (Formación
+// Integral y Formación Continua) y los dos «Hito evaluativo integrativo».
+MALLAS_USS_EXTRA['USS-ODONTOLOGIA']={
+  1:['Biología Celular','Química General y Orgánica','Morfología Básica','Matemática Básica','Introducción a la Odontología','Antropología'],
+  2:['Biología Molecular y Genética','Bioquímica General','Histoembriología','Morfología Aplicada a la Odontología','Promoción y Prevención en Salud','Ética'],
+  3:['Microbiología General','Fisiología Humana','Salud Digital','Preclínico y Materiales Dentales I','Histología Oral','Gestión Personal y Habilidades para la Vida'],
+  4:['Patología General','Preclínico y Materiales Dentales II','Simulación Clínica Integral I','Cariología y Microbiología Oral','Fisiología Oral'],
+  5:['Salud Poblacional','Preclínico y Rehabilitación Oral I','Simulación Clínica Integral II','Inicio a la Clínica Integral I','Patología Oral e Imagenología I','Persona y Sociedad'],
+  6:['Farmacología General','Preclínico y Rehabilitación Oral II','Simulación Clínica Integral III','Inicio a la Clínica Integral II','Patología Oral e Imagenología II','Introducción a la Clínica'],
+  7:['Bioestadística y Salud','Operatoria y Rehabilitación Oral I','Estomatología I','Clínica Integrada del Adulto I','Clínica Integrada del Niño y Adolescente I'],
+  8:['Epidemiología','Operatoria y Rehabilitación Oral II','Estomatología II','Clínica Integrada del Adulto II','Clínica Integrada del Niño y Adolescente II','Gestión en Equipos para el Alto Desempeño'],
+  9:['Bioética','Integración Clínica Odontológica I','Clínica Integrada del Adulto y Gerodontología I','Clínica Integrada del Niño y Adolescente III'],
+  10:['Metodología de la Investigación','Integración Clínica Odontológica II','Clínica Integrada del Adulto y Gerodontología II','Clínica Integrada del Niño y Adolescente IV'],
+  11:['Proyecto de Investigación Aplicada','Proyecto de Salud Comunitaria','Gestión de Carrera y Desarrollo Profesional'],
+  12:['Internado Clínico Asistencial'],
+};
+
 // Pedagogía en Educación Básica · https://cdn.uss.cl/mallas/malla-educacion-basica-uss.pdf
 MALLAS_USS_EXTRA['USS-PEDAGOGIA-EN-EDUCACION-BASICA']={
   1:['Bases para la Enseñanza de la Historia, Geografía y Ciencias Sociales','Bases para la Enseñanza de las Ciencias Naturales','Bases para la Enseñanza de la Matemática','Bases para la Enseñanza del Lenguaje','Autoconocimiento para liderar procesos educativos','Ciencia del aprendizaje'],

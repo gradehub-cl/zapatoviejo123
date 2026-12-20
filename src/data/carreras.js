@@ -522,7 +522,7 @@ const CARRERAS_DECLARABLES={
   ],
   // Universidad San Sebastián: las 33 carreras de admisión 2027
   // (admision.uss.cl/carreras, 14-12-2026); Tecnología Médica va por mención.
-  // Malla de los PDF oficiales de cada carrera; Medicina, Odontología,
+  // Malla de los PDF oficiales de cada carrera; Medicina,
   // Bachillerato y Literatura sin malla legible. Fuentes: docs/mallas-uss.md.
   uss:[
     {n:'Administración en Ecoturismo',malla:'USS-ADMINISTRACION-EN-ECOTURISMO',semestres:8},
@@ -550,7 +550,7 @@ const CARRERAS_DECLARABLES={
     {n:'Medicina Veterinaria',malla:'USS-MEDICINA-VETERINARIA',semestres:10},
     {n:'Nutrición y Dietética',malla:'USS-NUTRICION-Y-DIETETICA',semestres:10},
     {n:'Obstetricia',malla:'USS-OBSTETRICIA',semestres:10},
-    {n:'Odontología'},
+    {n:'Odontología',malla:'USS-ODONTOLOGIA',semestres:12,alias:['Dental']},
     {n:'Pedagogía en Educación Básica',malla:'USS-PEDAGOGIA-EN-EDUCACION-BASICA',semestres:10,alias:['Pedagogía Básica']},
     {n:'Pedagogía en Educación Diferencial',malla:'USS-PEDAGOGIA-EN-EDUCACION-DIFERENCIAL',semestres:10,alias:['Pedagogía Diferencial']},
     {n:'Pedagogía en Inglés',malla:'USS-PEDAGOGIA-EN-INGLES',semestres:10},
