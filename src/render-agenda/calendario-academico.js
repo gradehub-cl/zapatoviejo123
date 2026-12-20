@@ -11,15 +11,12 @@ function rangoCalAcademico(h){
   const [,m1,d1]=h.desde.split('-').map(Number),[,m2,d2]=h.hasta.split('-').map(Number);
   return m1===m2?`${d1}–${d2} ${MESES_CAL_ACADEMICO[m1-1]}`:`${fechaCalAcademico(h.desde)} – ${fechaCalAcademico(h.hasta)}`;
 }
-function isoLocalCalAcademico(fecha){
-  const f=fecha instanceof Date?fecha:new Date(fecha);
-  return `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`;
-}
 // Próximos hitos: los que siguen en curso (hasta >= hoy) y los que vienen.
+// «Hoy» es la fecha civil de Chile, como en el resto de la Agenda, no la del dispositivo.
 function hitosCalendarioAcademico(tenant,ahora=new Date(),max=4){
   const cal=typeof CALENDARIOS_ACADEMICOS!=='undefined'&&tenant?CALENDARIOS_ACADEMICOS[tenant]:null;
   if(!cal||!Array.isArray(cal.hitos))return null;
-  const hoy=isoLocalCalAcademico(ahora);
+  const hoy=fechaHorarioChile(ahora);
   const hitos=cal.hitos
     .filter(h=>(h.hasta||h.desde)>=hoy)
     .sort((a,b)=>a.desde.localeCompare(b.desde))
