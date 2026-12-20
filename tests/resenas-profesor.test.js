@@ -34,4 +34,11 @@ ctx.__d.puedo=false;assert.doesNotMatch(run('resenasClaseHTML(__d)'),/data-resen
 assert.match(run('resenasClaseHTML({cantidad:0,ultimas:[],puedo:false})'),/Aún sin reseñas/);
 assert.match(run('estrellasResenaHTML(4)'),/aria-label="4 de 5 estrellas"/);
 assert.match(run(`formularioResenaHTML({estrellas:3,texto:'x',anonima:true})`),/value="3" checked/);
+// La vista previa de la firma lee S.userName (datos sintéticos).
+const vistaPrevia=nombre=>{ctx.S=nombre===undefined?{}:{userName:nombre};return run('formularioResenaHTML(null)').match(/Con tu nombre se ve «([^»]*)»/)[1];};
+assert.equal(vistaPrevia('Sofía Rojas Pérez'),'Sofía…','primer nombre, no «Tu nombre»');
+assert.equal(vistaPrevia('  Tomás\tVega '),'Tomás…','recortado');
+for(const vacio of ['','   ',undefined,null,42])assert.equal(vistaPrevia(vacio),'Tu nombre…','sin nombre: «Tu nombre»');
+assert.equal(vistaPrevia('<img"x\'> Rojas'),'&lt;img&quot;x&#39;&gt;…','el nombre sale escapado');
+delete ctx.S;assert.match(run('formularioResenaHTML(null)'),/«Tu nombre…»/,'sin estado no se cae');
 console.log('OK reseñas: SQL verificado con RLS y cascada; tarjeta escapa, firma anónima, solo verificados');

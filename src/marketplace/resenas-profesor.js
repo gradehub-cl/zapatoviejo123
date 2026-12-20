@@ -39,6 +39,13 @@ function resenasClaseHTML(datos){
     <p class="resenas-nota">Solo reseñan quienes le escribieron o pidieron su código desde GradeHub.</p>
     ${datos.puedo?`<button type="button" class="catalogo-codigo-ver" data-resena-abrir>${mia?'Editar tu reseña':'Dejar una reseña'}</button>`:''}`;
 }
+// La firma real la pone el servidor (admin.firma_resena: nombre e inicial del
+// apellido del perfil). Acá solo consta el nombre de este dispositivo, así que
+// la vista previa muestra el primer nombre y deja el resto en puntos.
+function nombreVistaPreviaResena(){
+  const nombre=typeof S!=='undefined'&&S&&typeof S.userName==='string'?S.userName.trim().split(/\s+/)[0]:'';
+  return nombre||'Tu nombre';
+}
 function formularioResenaHTML(mia){
   const e=mia?.estrellas||0;
   return `<form class="resena-form" novalidate><fieldset><legend>¿Cómo te fue?</legend><div class="resena-elegir">${[1,2,3,4,5].map(n=>
@@ -46,7 +53,7 @@ function formularioResenaHTML(mia){
     <label class="modal-label" for="resena-texto">Tu reseña · opcional</label>
     <textarea id="resena-texto" maxlength="${MAX_TEXTO_RESENA}" placeholder="Qué te sirvió, cómo explica, si lo recomiendas.">${esc(mia?.texto||'')}</textarea>
     <label class="resena-anonima"><input type="checkbox" name="resena-anonima"${mia?.anonima?' checked':''}><span>Publicarla anónima</span></label>
-    <p class="profesor-info">Con tu nombre se ve «${esc(typeof S!=='undefined'&&S.nombre?String(S.nombre).trim().split(/\s+/)[0]:'Tu nombre')}…»; anónima, «Estudiante de tu universidad».</p>
+    <p class="profesor-info">Con tu nombre se ve «${esc(nombreVistaPreviaResena())}…»; anónima, «Estudiante de tu universidad».</p>
     <div class="resena-acciones"><button type="submit" class="catalogo-clase-contacto">Publicar</button>${mia?'<button type="button" class="resenas-mas" data-resena-borrar>Borrar mi reseña</button>':''}</div>
     <p class="profesor-estado" role="status" aria-live="polite"></p></form>`;
 }
