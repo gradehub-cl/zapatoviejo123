@@ -9357,6 +9357,17 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .fp-hero-de{display:flex;flex-direction:column;gap:4px;}
 :root .fp-hero-de small{font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
 :root .fp-hero-vacio p:last-child{margin:0;font-size:.875rem;color:var(--fg2);}
+/* Esqueleto de la ficha (solo app) mientras llegan sus ramos: el alto de
+   `.fp-hero` con estrellas (16 + la cifra de 2,75rem + 16), el título «Sus
+   ramos» y dos filas `.fp-ramo` (nombre, sigla y línea: 78px a 390px de
+   ancho). Base: `.esq` (más arriba). */
+:root .fp-esqueleto .esq-bloque{height:calc(2.75rem + 32px);min-height:0;margin:0 0 12px;border-radius:16px;}
+:root .fp-esqueleto .fp-esq-titulo{width:5.5em;margin:calc(22px + .0625em) 0 calc(10px + .0625em);font-size:1rem;}
+:root .fp-esqueleto .esq-fila{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:12px 16px;}
+:root .fp-esqueleto .esq-fila+.esq-fila{border-top:1px solid var(--border);}
+:root .fp-esqueleto .esq-fila .esq-barra{width:45%;margin:.12em 0;font-size:.8125rem;}
+:root .fp-esqueleto .esq-fila .esq-barra:first-child{width:55%;margin:.1em 0;font-size:.9375rem;}
+:root .fp-esqueleto .esq-fila .esq-barra:nth-child(2){width:30%;}
 :root .fp-estrellas{display:inline-flex;gap:2px;}
 :root .fp-estrellas svg{width:22px;height:22px;}
 :root .fp-estrella-fondo{fill:color-mix(in srgb,var(--fg) 16%,transparent);}
@@ -9423,6 +9434,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
   :root .rr-columnas-auto>:only-child{grid-column:1/-1;}
   :root .fp-arriba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:0 0 8px;}
   :root .fp-arriba>.fp-hero{margin:0;display:flex;flex-direction:column;justify-content:center;}
+  :root .fp-esqueleto .fp-arriba>.esq-bloque{height:calc(3.5rem + 32px);margin:0;}
   :root .fp-arriba>.fp-datos{margin:0;}
   :root .fp-arriba .fp-hero-cifra{font-size:3.5rem;}
   :root .fp-arriba .fp-estrellas svg{width:26px;height:26px;}

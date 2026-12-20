@@ -157,5 +157,38 @@ chk('varios siguen en plural',estadoRp(3)==='3 ramos');
   const vacio=vm.runInContext('resumenFichaProfe([{op:null,notas:null,estrellas:null}])',ctx);
   chk('sin datos no se inventa nada',vacio.estrellas===null&&vacio.etiquetas.length===0);
   chk('iniciales sin partículas',vm.runInContext("inicialesProfe('María de la Fuente')",ctx)==='MF'&&vm.runInContext("inicialesProfe('Ana Rojas Soto')",ctx)==='AR');
+  // Ficha del profe mientras llegan sus ramos: en la app, el esqueleto con la
+  // forma de lo que viene (HIG: Loading); en la web, el texto de siempre.
+  {
+    const caja={_h:'',cuerpo:null,sub:{textContent:''},volver:{},titulo:nuevoStub(),
+      set innerHTML(v){this._h=v;const m=v.match(/data-fp-body>([\s\S]*)<\/div>\s*<div class="modal-btns">/);this.cuerpo={innerHTML:m?m[1]:null,querySelectorAll:()=>[]};},
+      get innerHTML(){return this._h;},
+      querySelector(q){return q==='[data-fp-body]'?this.cuerpo:q==='[data-fp-sub]'?this.sub:q==='[data-fp-volver]'?this.volver:q==='.modal-title'?this.titulo:null;}};
+    ids['modal-content']=caja;el('modal').classList.contains=()=>true;
+    vm.runInContext(`openModal=()=>{};enfocarEnHoja=()=>{};track=()=>{};hojaResumenRamoActual=null;currentUser={id:'x'};
+      cargarResumenRamo=async()=>null;cargarDificultadRamo=async()=>null;var __llamadas=[];
+      supabaseClient={rpc:(n,a)=>{__llamadas.push([n,a]);return new Promise(r=>{__resolver=d=>r({data:d,error:null});});}};var __resolver=null;`,ctx);
+    const abrir=app=>{vm.runInContext(`enAppNativa=()=>${app};var __p=abrirFichaProfesor('Ana Rojas');`,ctx);return caja.cuerpo.innerHTML;};
+    const llegar=async filas=>{ctx.__filas=filas;vm.runInContext('__resolver(__filas)',ctx);await vm.runInContext('__p',ctx);return caja.cuerpo.innerHTML;};
+    const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
+    const cargandoApp=abrir(true);
+    chk('app: la ficha espera con el esqueleto, etiqueta para el lector y formas ocultas',cargandoApp===`<div class="esqueleto fp-esqueleto" role="status" aria-label="Cargando sus ramos"><div aria-hidden="true"><div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div></div></div>`);
+    chk('app: un solo role="status" y sin el texto de la web',caja.innerHTML.split('role="status"').length===2&&!caja.innerHTML.includes('Cargando sus ramos…'));
+    chk('app: la cabecera y el botón no cambian',/<div class="modal-title fp-nombre">Ana Rojas<\/div><p class="fp-sub" data-fp-sub>Profe<\/p>/.test(caja.innerHTML)&&/data-fp-volver>Cerrar<\/button>/.test(caja.innerHTML));
+    const listoApp=await llegar([{ramo_clave:'sin1001',docente:'Ana Rojas',periodo:'2026-2'},{ramo_clave:'sin1002',docente:'Ana Rojas',periodo:'2026-2'}]);
+    chk('app: al llegar, sus ramos reemplazan al esqueleto',/<h3>Sus ramos<\/h3>/.test(listoApp)&&(listoApp.match(/class="fp-ramo"/g)||[]).length===2&&!/esqueleto|class="esq /.test(listoApp)&&caja.sub.textContent==='Profe de 2 ramos');
+    abrir(true);
+    const vacioApp=await llegar([]);
+    chk('app: sin ramos sale el vacío de siempre',vacioApp==='<div class="rr-vacio" role="status"><h3>Todavía no hay datos de este profe</h3><p>Aparecen cuando sus estudiantes lo nombran en GradeHub.</p></div>');
+    chk('web: el texto de hoy, byte a byte',abrir(false)==='<p role="status">Cargando sus ramos…</p>');
+    const vacioWeb=await llegar([]);
+    chk('web: mismo vacío',vacioWeb===vacioApp);
+    chk('misma consulta, una por apertura',vm.runInContext('__llamadas.length===3&&__llamadas.every(l=>l[0]==="profesor_buscar_ramos"&&l[1].p_q==="Ana Rojas")',ctx));
+    const fuente=fs.readFileSync(path.join(raiz,'src/render-main/ramos-profes.js'),'utf8'),css=fs.readFileSync(path.join(raiz,'styles.css'),'utf8');
+    chk('el esqueleto no se pinta sin preguntar por la app',fuente.includes(`if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'))return '<p role="status">Cargando sus ramos…</p>';`));
+    const reglas=css.split('\n').filter(l=>l.includes('.fp-esqueleto '));
+    chk('el CSS va junto a .fp-hero, sin !important ni grises fijos',reglas.length>0&&css.indexOf('.fp-esqueleto ')>css.indexOf(':root .fp-hero-vacio p:last-child{')&&css.indexOf('.fp-esqueleto ')<css.indexOf(':root .fp-estrellas{')&&!reglas.some(l=>/!important|#[0-9a-f]{3,6}|rgb/i.test(l)));
+    vm.runInContext('currentUser=null;supabaseClient=null;',ctx);
+  }
   console.log(`\n${ok} ok, ${fail} fail`);if(fail)process.exit(1);
 })();

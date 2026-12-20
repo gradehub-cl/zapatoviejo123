@@ -416,6 +416,15 @@ function comentariosProfeHTML(lista){
   const max=4,resto=lista.length-max;
   return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
 }
+// Mientras llegan sus ramos (solo app): la forma de lo que pinta
+// `contenidoFichaProfeHTML` (el bloque de estrellas, el título «Sus ramos» y
+// dos filas con nombre, sigla y línea), para que la hoja no salte (HIG:
+// Loading). En la web sigue el texto de siempre.
+function cargandoFichaProfeHTML(){
+  if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'))return '<p role="status">Cargando sus ramos…</p>';
+  const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
+  return esqueletoHTML('Cargando sus ramos',`<div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div>`,'fp-esqueleto');
+}
 let versionFichaProfe=0;
 // filas: lo que ya devolvió profesor_buscar_ramos (desde la búsqueda); r: el
 // ramo desde donde se abrió (desde la hoja del ramo), que siempre aparece.
@@ -430,7 +439,7 @@ async function abrirFichaProfesor(nombre,{filas=null,r=null,alVolver=null}={}){
   const reabrir=()=>abrirFichaProfesor(nombre,{filas:lista.map(x=>({ramo_clave:x.clave,periodo:x.periodo,docente:nombre})),alVolver});
   caja.innerHTML=`<div class="fp-cabeza"><span class="fp-avatar" aria-hidden="true">${esc(inicialesProfe(nombre))}</span>
     <div class="fp-cabeza-textos"><div class="modal-title fp-nombre">${esc(nombre)}</div><p class="fp-sub" data-fp-sub>Profe</p></div></div>
-    <div class="fp-contenido" data-fp-body><p role="status">Cargando sus ramos…</p></div>
+    <div class="fp-contenido" data-fp-body>${cargandoFichaProfeHTML()}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-fp-volver>${alVolver?'Volver':'Cerrar'}</button></div>`;
   caja.querySelector('[data-fp-volver]').onclick=()=>alVolver?alVolver():closeModal();
   openModal();const titulo=caja.querySelector('.modal-title');titulo.setAttribute('tabindex','-1');if(typeof enfocarEnHoja==='function')enfocarEnHoja(titulo);
