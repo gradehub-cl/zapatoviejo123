@@ -259,7 +259,15 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  mostrar([ramo('a',6),ramo('b'),ramo('c'),ramo('d')]);const final=run('slidesWrapped(datosWrapped(S.ramos),null,semester()).at(-1)');assert.doesNotMatch(JSON.stringify(final),/Nombre Privado|privado-sintetico@example\.invalid|correo|email/);
  // Exportación sin Canvas.roundRect (Safari antiguo); nunca dibuja la identidad.
  const dibujado=[],curvas=[];
- const canvasCtx={fillRect(){},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(...x){curvas.push(x);},closePath(){},fill(){},stroke(){},clip(){},save(){},restore(){},drawImage(){},arc(){},translate(){},rotate(){},
+ // El lienzo falso lleva la cuenta de traslados y escala para saber dónde cae
+ // cada trazado relleno (el logo); el giro del timbre no hace falta seguirlo.
+ const capasLogo=[],recortes=[],pila=[];let m={e:1,x:0,y:0};
+ ctx.Path2D=class{constructor(d){this.d=d;}};
+ const canvasCtx={fillRect(){},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(...x){curvas.push(x);},closePath(){},stroke(){},drawImage(){},arc(){},rotate(){},
+  fill(trazado,regla){if(trazado instanceof ctx.Path2D)capasLogo.push({color:this.fillStyle,d:trazado.d,regla,recortes:recortes.length,...m});},
+  clip(trazado){if(trazado instanceof ctx.Path2D)recortes.push({d:trazado.d,y:m.y});},
+  save(){pila.push([{...m},recortes.length]);},restore(){const [antes,n]=pila.pop();m=antes;recortes.length=n;},
+  translate(x,y){m.x+=x*m.e;m.y+=y*m.e;},scale(e){m.e*=e;},
   fillText(texto){dibujado.push(texto);},measureText:texto=>({width:texto.length*20}),createRadialGradient:()=>({addColorStop(){}})};
  const crear=ctx.document.createElement;let canvas;
  ctx.document.createElement=tipo=>tipo==='canvas'?(canvas={getContext:()=>canvasCtx,toBlob:fn=>fn(new Blob(['imagen-sintetica'],{type:'image/png'}))}):crear(tipo);
@@ -270,7 +278,31 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  const renderer=read('wrapped.js');vm.runInContext(renderer.slice(renderer.indexOf('async function imagenWrapped('),renderer.indexOf('// Preparar fuera del gesto')),ctx);
  const image=await ctx.imagenWrapped(final);assert.equal(image.name,'mi-semestre-gradehub.png');assert.equal(canvas.width,1080);assert.equal(canvas.height,1920);
  assert.ok(curvas.length>=2,"el resaltador se dibuja como trazo, sin roundRect");assert.doesNotMatch(dibujado.join(' '),/Nombre Privado|Privado|privado-sintetico@example\.invalid|correo|email/);assert.ok(!dibujado.some(t=>t.includes('Promedio')),'el promedio no sale si la persona no lo pide');
- dibujado.length=0;await ctx.imagenWrapped(final,true);assert.ok(dibujado.some(t=>t.includes('Promedio')&&t.includes(final.big)),'y sale cuando lo pide');
+ // El logo oficial va en el encabezado, con y sin promedio (#1429): las tres
+ // capas de `logo.svg`, con sus colores y su geometría leídos del archivo.
+ const svgLogo=read('logo.svg'),dLogo=id=>svgLogo.match(new RegExp('id="'+id+'"[^>]*\\sd="([^"]+)"'))[1];
+ const coloresLogo=[...svgLogo.matchAll(/<use href="#plano" fill="(#[0-9A-Fa-f]{6})"/g)].map(x=>x[1]);
+ assert.equal(coloresLogo.length,3);
+ const logoEnEncabezado=caso=>{
+   assert.deepEqual(capasLogo.map(c=>c.color),coloresLogo,caso+': tres capas, de abajo hacia arriba, con los colores del logo');
+   const ys=[...dLogo('exterior').matchAll(/[\d.]+ ([\d.]+)/g)].map(x=>+x[1]),xs=[...dLogo('exterior').matchAll(/([\d.]+) [\d.]+/g)].map(x=>+x[1]);
+   capasLogo.forEach((c,i)=>{
+     assert.equal(c.d,dLogo('plano'),caso+': la geometría es la del SVG');assert.equal(c.regla,'evenodd');
+     assert.equal(c.recortes,2-i,caso+': cada capa se recorta contra las que tiene encima');
+     const arriba=c.y+Math.min(...ys)*c.e,abajo=c.y+Math.max(...ys)*c.e,izq=c.x+Math.min(...xs)*c.e,der=c.x+Math.max(...xs)*c.e;
+     // La caja sale de los puntos de control, que sobran menos de 1 px por lado.
+     assert.ok(arriba>=249&&abajo<330,caso+': dentro del encabezado, bajo la zona segura y sobre la doble raya ('+arriba+'–'+abajo+')');
+     // En el lienzo falso cada letra mide 20 px.
+     assert.ok(izq>96+'HOJA DE RESPUESTAS'.length*20&&der<=1080-96-'GradeHub'.length*20,caso+': entre «HOJA DE RESPUESTAS» y «GradeHub», sin pisarlos');
+   });
+   const alto=capasLogo[0].y+Math.max(...ys)*capasLogo[0].e-(capasLogo[2].y+Math.min(...ys)*capasLogo[2].e);
+   assert.ok(alto>=44&&alto<=52,caso+': entre 44 y 52 px de alto ('+alto+')');
+   assert.ok(recortes.length===0&&pila.length===0,caso+': el recorte del logo no queda puesto para el resto de la hoja');
+ };
+ logoEnEncabezado('sin promedio');
+ dibujado.length=0;capasLogo.length=0;await ctx.imagenWrapped(final,true);assert.ok(dibujado.some(t=>t.includes('Promedio')&&t.includes(final.big)),'y sale cuando lo pide');
+ logoEnEncabezado('con promedio');
+ console.log('  OK   el logo de tres capas va en el encabezado de la imagen, con y sin promedio');
  console.log('  OK   imagen 1080×1920: solo el primer nombre, sin apellido ni correo, y el promedio solo si se pide');
  // El canvas recibe un DTO de textos permitidos, incluso si un nombre de cuenta
  // o ramo contiene un correo. Capturar fillText comprueba la imagen real.
