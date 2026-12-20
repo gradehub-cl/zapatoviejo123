@@ -2,7 +2,8 @@
 
 Revisión del 2026-12-14. Antes la USS se podía elegir como institución pero no
 traía carreras: se escribía el nombre y los ramos a mano. Ahora trae **36
-opciones declarables, 29 con malla** (1299 ramos).
+opciones declarables, 30 con malla** (1357 ramos). Odontología se sumó el
+2026-12-20, leída a mano.
 
 ## De dónde sale
 
@@ -36,11 +37,21 @@ juntan en casilleros por cercanía vertical.
   Construcción, Gestión de Talento Humano, Transformación Digital y Gobierno
   TI, Gestión de Proyectos y Contratos en Minería, Geología Andina y
   Geopatrimonio).
+- Odontología se leyó a mano el 2026-12-20, columna por columna mirando la
+  página 2 del PDF: sí trae «SEMESTRE 1» a «SEMESTRE 12» (agrupados en años
+  01–06 y tres ciclos), pero con otra maqueta, y el lector automático no la
+  calzó; el texto extraído sale por filas y mezcla columnas. Fuera «Electivo
+  I/II/III: Formación Integral», «Electivo de Formación Continua I/II» y los
+  dos «Hito evaluativo integrativo» (la franja vertical entre ciclos, no son
+  ramos). Quedan el Internado Clínico Asistencial, Proyecto de Investigación
+  Aplicada y Proyecto de Salud Comunitaria. Los tres ramos de gestión van con
+  las mayúsculas de la mayoría de las mallas USS (el PDF trae dos en
+  minúscula). El 12.° trae un solo ramo: es lo que dice el PDF.
 
 ## Sin malla
 
-- Medicina y Odontología: el PDF no trae encabezados de semestre (va por
-  años/ciclos con otra maqueta). Pendiente leerlos a mano.
+- Medicina: el PDF no calza con el lector automático (va por años/ciclos con
+  otra maqueta). Pendiente leerlo a mano, como se hizo con Odontología.
 - Bachillerato en Ciencias de la Salud: el PDF es una lámina con las carreras
   de destino; dura 2 semestres y sus ramos quedan mezclados con el texto.
 - Licenciatura en Literatura: la ficha no enlaza malla.
@@ -75,6 +86,7 @@ juntan en casilleros por cercanía vertical.
 | [Medicina Veterinaria](https://cdn.uss.cl/mallas/malla-medicina-veterinaria-uss.pdf) | `USS-MEDICINA-VETERINARIA` | 49 | 10 | `ec741e2e5e29c10b…` |
 | [Nutrición y Dietética](https://cdn.uss.cl/mallas/malla-nutricion-dietetica-uss.pdf) | `USS-NUTRICION-Y-DIETETICA` | 47 | 10 | `0eb8348ef2412b86…` |
 | [Obstetricia](https://cdn.uss.cl/mallas/malla-obstetricia-uss.pdf) | `USS-OBSTETRICIA` | 45 | 10 | `1155421e2d41e850…` |
+| [Odontología](https://cdn.uss.cl/mallas/malla-odontologia-uss.pdf) | `USS-ODONTOLOGIA` | 58 | 12 | `c218e1a907104702…` |
 | [Pedagogía en Educación Básica](https://cdn.uss.cl/mallas/malla-educacion-basica-uss.pdf) | `USS-PEDAGOGIA-EN-EDUCACION-BASICA` | 48 | 10 | `60bd95497dc1e47b…` |
 | [Pedagogía en Educación Diferencial](https://cdn.uss.cl/mallas/malla-educacion-diferencial-uss.pdf) | `USS-PEDAGOGIA-EN-EDUCACION-DIFERENCIAL` | 49 | 10 | `3abdd8d3fd323321…` |
 | [Pedagogía en Inglés](https://cdn.uss.cl/mallas/malla-educacion-ingles-uss.pdf) | `USS-PEDAGOGIA-EN-INGLES` | 48 | 10 | `253b4f83477c856d…` |
