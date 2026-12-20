@@ -212,7 +212,9 @@ function renderSimuladorResumen(r){
   const gateHit=(r.gates||[]).find(g=>{if(g.type!=='min_grade_required')return false;const c=r.categorias.find(x=>x.id===g.catId);if(!c)return false;const a=avgPond(simCombinadas(c));return a!==null&&!gh_cumpleCompuerta(a,g);});
   if(gateHit&&proj!==null){
     deltaEl.className='sim-delta down';
-    deltaEl.textContent=`${gateHit.nombre} bajo ${simConComa(gateHit.min.toFixed(1))}: la nota queda topada en ${simConComa(gateHit.cap.toFixed(1))}`;
+    // Las compuertas del editor y las de Canvas no traen nombre: se muestra el de su evaluación.
+    const nombreTope=gateHit.nombre||r.categorias.find(x=>x.id===gateHit.catId).nombre;
+    deltaEl.textContent=`${nombreTope} bajo ${simConComa(gateHit.min.toFixed(1))}: la nota queda topada en ${simConComa(gateHit.cap.toFixed(1))}`;
     deltaEl.style.display='inline-block';
   } else if(proj!==null&&real!==null&&hasSim){
     const d=r2(notaFinalOficial(proj,proyectado)-notaFinalOficial(real,proyectado));
@@ -467,7 +469,7 @@ function simCommit(){
   const simuladas=simState;
   const total=Object.values(simuladas).reduce((a,arr)=>a+(arr?arr.length:0),0);
   if(total===0)return;
-  showConfirm('Guardar como notas reales',`Se agregarán ${total} nota${total!==1?'s':''} hipotética${total!==1?'s':''} como notas reales en este ramo.`,()=>{
+  showConfirm('Guardar como notas reales',total===1?'Se agregará 1 nota hipotética como nota real en este ramo.':`Se agregarán ${total} notas hipotéticas como notas reales en este ramo.`,()=>{
     if(simState!==simuladas||currentRamoId!==r.id)return;
     const vigente=S.ramos.find(x=>x.id===r.id);
     let guardadas=0;
