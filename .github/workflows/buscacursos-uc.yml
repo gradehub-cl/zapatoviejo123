@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       periodo:
-        description: 'YYYY-1 o YYYY-2; vacío = actual y siguiente si está publicado'
+        description: 'YYYY-1, YYYY-2 o YYYY-3 (TAV); vacío = actual, siguiente y TAV si están publicados'
         required: false
         type: string
 permissions:

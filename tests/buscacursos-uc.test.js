@@ -1,7 +1,7 @@
 // HTML público mínimo y cuentas SQL sintéticas. Nunca red en npm test.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
-const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda}=require('../bin/buscacursos-uc');
+const {parsearBuscacursos:parsear,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,periodoTav,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda}=require('../bin/buscacursos-uc');
 const {prepararLotes,subir,conteos}=require('../bin/buscacursos-uc-subir');
 const {busquedaDe}=require('../bin/catalogo-uc-csv');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -70,6 +70,13 @@ const conDatos=(secciones=[f])=>({version:1,periodos:[{periodo:'2026-2',seccione
  const interior=await recolectar({periodo:'2026-2',log:()=>{},lector:{consultas:40,pedir:async u=>{const pref=new URL(u).searchParams.get('cxml_sigla');return unaUnidad(pref==='ZZZZZZ999'?vacio:!pref?dinamica+'Sólo se muestran los primeros 500 resultados.':['F','I','S'].includes(pref)?dinamica:vacio)}}});assert.equal(interior.periodos[0].secciones.length,1);
  const publicada=(h,p)=>unaUnidad(h).replace('<option value="2026-2"  selected="selected">','<option value="2027-1" '+(p==='2027-1'?'selected="selected"':'')+'>2027 Primer Semestre</option><option value="2026-2" '+(p==='2026-2'?'selected="selected"':'')+'>');
  const ambos=await recolectar({ahora:new Date('2026-11-03T12:00Z'),log:()=>{},lector:{consultas:4,pedir:async u=>{const parametros=new URL(u).searchParams;return publicada(parametros.get('cxml_sigla')?vacio:dinamica,parametros.get('cxml_semestre'));}}});assert.deepEqual(ambos.periodos.map(p=>p.periodo),['2026-2','2027-1']);
+ // TAV: la UC lo publica como «2026-3» (enero 2027) junto al segundo semestre; la diaria lo lee aparte.
+ assert.equal(periodoTav('2026-2'),'2026-3');assert.equal(periodoTav('2027-1'),null);
+ const conTav=(h,p)=>publicada(h,p).replace('<option value="2027-1" ','<option value="2026-3" '+(p==='2026-3'?'selected="selected"':'')+'>2026 TAV</option><option value="2027-1" ');
+ const tres=await recolectar({ahora:new Date('2026-12-20T12:00Z'),log:()=>{},lector:{consultas:4,pedir:async u=>{const parametros=new URL(u).searchParams;return conTav(parametros.get('cxml_sigla')?vacio:dinamica,parametros.get('cxml_semestre'));}}});
+ assert.deepEqual(tres.periodos.map(p=>p.periodo),['2026-2','2027-1','2026-3']);assert(tres.periodos[2].secciones.every(s=>s.periodo==='2026-3'),'las secciones del TAV quedan con su período, aparte del semestre');
+ const soloTav=await recolectar({periodo:'2026-3',log:()=>{},lector:{consultas:4,pedir:async u=>{const parametros=new URL(u).searchParams;return conTav(parametros.get('cxml_sigla')?vacio:dinamica,parametros.get('cxml_semestre'));}}});
+ assert.deepEqual(soloTav.periodos.map(p=>p.periodo),['2026-3'],'el TAV se puede leer a mano con --periodo 2026-3');
  await assert.rejects(recolectar({periodo:'2026-2',anteriores:{'2026-2':100},log:()=>{},lector:{consultas:2,pedir:async u=>unaUnidad(new URL(u).searchParams.get('cxml_sigla')?vacio:dinamica)}}),/70%/);
  let aviso='';const preparados=prepararLotes(conDatos(),{catalogo:[{sigla:'TST100',creditos:8}],log:s=>aviso=s});assert.equal(preparados[0].secciones[0].busqueda,busquedaDe(f.nombre));assert.equal(preparados[0].secciones[0].creditos_catalogo,8);assert(/Créditos distintos/.test(aviso));
  const pedidos=[];const falso=async(url,op)=>{pedidos.push({url,op});return {ok:true,status:200,headers:new Headers({'content-range':'*/0'}),json:async()=>op.method==='GET'?[]:{leidas:1001}}};

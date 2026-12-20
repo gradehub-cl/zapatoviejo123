@@ -86,7 +86,11 @@ function periodoActual(ahora=new Date()){
  const y=Number(p.year),m=Number(p.month);return m<=2?`${y-1}-2`:m<=7?`${y}-1`:`${y}-2`;
 }
 function siguientePeriodo(p){return p.endsWith('-1')?p.slice(0,4)+'-2':String(Number(p.slice(0,4))+1)+'-1';}
-function validarPeriodo(p){if(!/^20\d{2}-[12]$/.test(p))throw Error('Período inválido: usa YYYY-1 o YYYY-2.');return p;}
+// La UC llama «YYYY-3» al TAV (Temporada Académica de Verano) que se dicta en
+// enero de YYYY+1: «2026-3» es el TAV de enero 2027. En la app ese verano se
+// archiva como «2027-v». Se publica junto al segundo semestre y se lee aparte.
+function periodoTav(p){return /^20\d{2}-2$/.test(p||'')?p.slice(0,4)+'-3':null;}
+function validarPeriodo(p){if(!/^20\d{2}-[123]$/.test(p))throw Error('Período inválido: usa YYYY-1, YYYY-2 o YYYY-3 (TAV).');return p;}
 function validarCobertura(secciones,anterior=0){
  if(!secciones.length||!Number.isSafeInteger(anterior)||anterior<0)throw Error('Corrida vacía o referencia inválida. No se escribe nada.');
  if(secciones.length<anterior*.7)throw Error(`Guarda del 70%: llegaron ${secciones.length} de ${anterior} secciones anteriores. No se escribe nada.`);
@@ -114,6 +118,8 @@ async function recolectar({lector=crearLector(),periodo=null,anteriores={},ahora
  const inicio=Date.now(),actual=periodo?validarPeriodo(periodo):periodoActual(ahora),semilla=parsearBuscacursos(await lector.pedir(urlBusqueda(actual,undefined,'ZZZZZZ999')));
  if(!semilla.periodos.includes(actual)||semilla.periodoSeleccionado!==actual)throw Error(`El período ${actual} todavía no está publicado o la UC devolvió otro. No se escribe nada.`);
  const periodos=[actual];if(!periodo&&semilla.periodos.includes(siguientePeriodo(actual)))periodos.push(siguientePeriodo(actual));
+ // El TAV (YYYY-3) se lee en la diaria mientras la UC lo publique (dic a feb).
+ if(!periodo&&semilla.periodos.includes(periodoTav(actual)))periodos.push(periodoTav(actual));
  const resultado={version:1,fuente:ORIGEN,fecha:ahora.toISOString(),consultas:0,duracion_segundos:0,periodos:[]};
  for(const p of periodos){
   const secciones=new Map(),unidades=p===actual?semilla.unidades:parsearBuscacursos(await lector.pedir(urlBusqueda(p,undefined,'ZZZZZZ999'))).unidades;
@@ -209,4 +215,4 @@ async function main(args=process.argv.slice(2)){
  console.log(JSON.stringify({periodos:datos.periodos.map(p=>({periodo:p.periodo,leidas:p.secciones.length})),consultas:datos.consultas,duracion_segundos:datos.duracion_segundos,archivo:destino}));
 }
 if(require.main===module)main().catch(e=>{console.error(`::error::${e.message}`);process.exitCode=1;});
-module.exports={parsearBuscacursos,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda,main};
+module.exports={parsearBuscacursos,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,periodoTav,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda,main};
