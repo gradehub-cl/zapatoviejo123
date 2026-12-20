@@ -25,9 +25,10 @@ SQL ni actualiza datos de producción. No cambia el cliente ni `gradehub_v1`.
 ```sh
 npm run build
 node bin/buscacursos-uc.js --periodo 2026-2
-# Sin --periodo: semestre actual y el siguiente SOLO si el selector lo publica,
-# más el TAV (YYYY-3, p. ej. 2026-3 = verano de enero 2027) mientras esté publicado.
-# El TAV se guarda como período propio: no se mezcla con el 1er semestre.
+# Sin --periodo: semestre actual y el siguiente SOLO si el selector lo publica.
+# TAV (YYYY-3, p. ej. 2026-3 = verano de enero 2027): solo a mano, con
+# --periodo 2026-3; la diaria no lo lee. Queda como período propio, sin
+# mezclarse con el 1er semestre.
 node bin/buscacursos-uc-subir.js
 ```
 

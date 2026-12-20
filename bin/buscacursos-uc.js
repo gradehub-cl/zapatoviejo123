@@ -88,7 +88,9 @@ function periodoActual(ahora=new Date()){
 function siguientePeriodo(p){return p.endsWith('-1')?p.slice(0,4)+'-2':String(Number(p.slice(0,4))+1)+'-1';}
 // La UC llama «YYYY-3» al TAV (Temporada Académica de Verano) que se dicta en
 // enero de YYYY+1: «2026-3» es el TAV de enero 2027. En la app ese verano se
-// archiva como «2027-v». Se publica junto al segundo semestre y se lee aparte.
+// archiva como «2027-v». NO va en la diaria (Lucas, 2026-12-20): la toma del
+// TAV es una sola y de a lo más un ramo, así que al armador le da lo mismo. Se
+// lee a mano (workflow_dispatch con periodo YYYY-3) para tener secciones y profes.
 function periodoTav(p){return /^20\d{2}-2$/.test(p||'')?p.slice(0,4)+'-3':null;}
 function validarPeriodo(p){if(!/^20\d{2}-[123]$/.test(p))throw Error('Período inválido: usa YYYY-1, YYYY-2 o YYYY-3 (TAV).');return p;}
 function validarCobertura(secciones,anterior=0){
@@ -118,8 +120,6 @@ async function recolectar({lector=crearLector(),periodo=null,anteriores={},ahora
  const inicio=Date.now(),actual=periodo?validarPeriodo(periodo):periodoActual(ahora),semilla=parsearBuscacursos(await lector.pedir(urlBusqueda(actual,undefined,'ZZZZZZ999')));
  if(!semilla.periodos.includes(actual)||semilla.periodoSeleccionado!==actual)throw Error(`El período ${actual} todavía no está publicado o la UC devolvió otro. No se escribe nada.`);
  const periodos=[actual];if(!periodo&&semilla.periodos.includes(siguientePeriodo(actual)))periodos.push(siguientePeriodo(actual));
- // El TAV (YYYY-3) se lee en la diaria mientras la UC lo publique (dic a feb).
- if(!periodo&&semilla.periodos.includes(periodoTav(actual)))periodos.push(periodoTav(actual));
  const resultado={version:1,fuente:ORIGEN,fecha:ahora.toISOString(),consultas:0,duracion_segundos:0,periodos:[]};
  for(const p of periodos){
   const secciones=new Map(),unidades=p===actual?semilla.unidades:parsearBuscacursos(await lector.pedir(urlBusqueda(p,undefined,'ZZZZZZ999'))).unidades;
