@@ -121,7 +121,9 @@ function pintarTomasInicio(ver=tomasDisponible()){
         <span class="tomas-nombre">${esc(t.nombre)}</span><span class="tomas-cuando px-num">${esc(textoFechaTomaCorta(t))}</span><span class="chevron-r" aria-hidden="true">›</span></button></li>`).join('');
   const agregar=tomasEditando==='nueva'?`<div class="tomas-item editando">${tomasFormHTML(null)}</div>`
     :(tomas.length<TOMAS_MAX?`<button type="button" class="tomas-agregar${prox?'':' principal'}" data-tomas-agregar>${prox?'+ Agregar otra toma':'Agregar mi toma'}</button>`:'');
-  const nota=futuras.length?`<p class="tomas-nota">${app?'Te avisamos la noche anterior y 15 minutos antes.':'Te avisamos en el celular si tienes la app GradeHub.'}</p>`:'';
+  // El calendario suscrito (Ajustes › Calendario) trae las tomas solo: el feed
+  // las lee de S.tomasRamos (calendar_feed.sql, 2026-12-20).
+  const nota=futuras.length?`<p class="tomas-nota">${app?'Te avisamos la noche anterior y 15 minutos antes.':'Te avisamos en el celular si tienes la app GradeHub.'} Si suscribiste tu calendario, también sale ahí.</p>`:'';
   const g=planParaTomas();
   let plan='';
   if(g){
