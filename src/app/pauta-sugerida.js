@@ -189,17 +189,29 @@ function leerFilasSemestreAnterior(ctx){
   }
   return _semestresAnteriores.get(clave).then(x=>x||null);
 }
+// Lo más nuevo manda, salvo que sea una sola persona contra lo que tres o más
+// reportaron igual en un semestre anterior (2026-12-20): un reporte suelto
+// puede ser un error, y lo que muchos confirmaron rara vez cambia de un año a
+// otro. Si el semestre reciente ya tiene dos que coinciden, gana él: puede
+// que el programa haya cambiado. Ya se leen los cuatro semestres buscando a tu
+// profe, así que esto no hace consultas de más.
+function respaldoMayorFilas(filas){return agruparDistribuciones(filas,null)[0]?.respaldos||0;}
+function semestreAnteriorPreferido(encontrados){
+  const [reciente]=encontrados;
+  if(!reciente||respaldoMayorFilas(reciente.filas)>1)return reciente||null;
+  return encontrados.find(e=>respaldoMayorFilas(e.filas)>=CONSENSO_AUTO)||reciente;
+}
 async function buscarSemestreAnterior(ctx){
-  let primera=null,fallo=false;
+  const encontrados=[];let fallo=false;
   for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
     const leidas=await leerFilasDistribucion({...ctx,periodo,periodoMio:ctx.periodo});
     if(!leidas){fallo=true;continue;}
     if(!leidas.filas.length)continue;
     const conPeriodo={...leidas,periodo};
     if(leidas.filas.some(f=>f?.mio===true))return conPeriodo;
-    primera=primera||conPeriodo;
+    encontrados.push(conPeriodo);
   }
-  return primera||(fallo?undefined:null);
+  return semestreAnteriorPreferido(encontrados)||(fallo?undefined:null);
 }
 async function leerPautaSugerida(ctx,r,cons,salida){
   try{
@@ -222,7 +234,17 @@ async function leerPautaSugerida(ctx,r,cons,salida){
       if(anterior?.filas.some(f=>f?.mio===true))deTuProfeAntes=opcionesSemestreAnterior(anterior,ctx,r);
     }
     const dists=agruparDistribuciones([...leidas.filas,...extras],ctx.seccion);
-    if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists);
+    if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists,leidas.filas);
+    // Ramo coordinado con una sola persona este semestre: si en un semestre
+    // anterior tres o más reportaron otra cosa, se muestran las dos. Lo de
+    // antes nunca entra solo y dice de qué semestre es.
+    let respaldadaAntes=[];
+    if(!ramoNoCoordinado(r)&&leidas.completas&&(dists[0]?.respaldos||0)<=1){
+      const anterior=await leerFilasSemestreAnterior(ctx);
+      if(anterior&&respaldoMayorFilas(anterior.filas)>=CONSENSO_AUTO)
+        respaldadaAntes=opcionesSemestreAnterior(anterior,ctx,r)
+          .filter(o=>!dists.some(d=>mismaDistribucion(d.estructura,o.estructura))).slice(0,1);
+    }
     // Solo con las filas completas se sabe cuántas personas reportaron.
     if(salida)salida.automatica=!leidas.completas?null:
       distribucionAutomatica(dists,personasQueReportaron(leidas.filas),r)||distribucionDeMiCurso(leidas.filas,ctx.seccion,r);
@@ -236,7 +258,9 @@ async function leerPautaSugerida(ctx,r,cons,salida){
     const descartada=r.pautaSugerida?.descartada||0;
     if(!ramoNoCoordinado(r)){
       const max=Math.max(0,...opciones.map(f=>f.respaldos));
-      return opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
+      const actuales=opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
+      // Lo que confirmaron varios antes va primero; la de este semestre, al lado.
+      return respaldadaAntes.length?[...respaldadaAntes,...actuales].slice(0,2):actuales;
     }
     // La de tu profe o tu sección sigue apareciendo aunque hayas dicho «Ahora
     // no» a otras: es justo la que calza con tu curso. El programa oficial de
