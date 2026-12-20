@@ -167,6 +167,13 @@ const MAX_OPCIONES_NO_COORDINADO=3;
 // En un ramo no coordinado se busca aunque este semestre ya haya reportes, si
 // ninguno es de tu profe ni de tu sección. Dos años hacia atrás.
 const SEMESTRES_ATRAS_SUGERENCIA=4;
+// El TAV/verano suele evaluarse distinto (Lucas, 2026-12-20: Cálculo en TAV
+// va sin examen ni laboratorio). Un ramo de verano mira primero los veranos
+// anteriores y recién después los semestres, que dicen de qué semestre son y
+// nunca se cargan solos. Al revés, un semestre NUNCA mira un verano: lo que
+// cambie en el TAV no dice nada del primer semestre, que normalmente mantiene
+// lo del segundo semestre anterior.
+const VERANOS_ATRAS_SUGERENCIA=2;
 function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   const m=/^(\d{4})-([12v])$/.exec(periodo||'');if(!m)return [];
   let y=Number(m[1]),k=m[2]==='v'?1:Number(m[2]);
@@ -174,6 +181,8 @@ function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   if(m[2]!=='v'){if(k===2)k=1;else{k=2;y--;}}
   else{k=2;y--;}
   const out=[];
+  if(m[2]==='v')for(let i=1;i<=VERANOS_ATRAS_SUGERENCIA;i++)out.push(`${Number(m[1])-i}-v`);
+  n+=out.length;
   while(out.length<n){out.push(`${y}-${k}`);if(k===2)k=1;else{k=2;y--;}}
   return out;
 }
