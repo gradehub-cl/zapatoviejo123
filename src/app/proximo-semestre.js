@@ -64,7 +64,18 @@ function periodoSiguiente(periodo){
   if(!m)return null;
   return m[2]==='2'?`${Number(m[1])+1}-1`:`${m[1]}-2`;
 }
-function proximoPeriodo(){return periodoSiguiente(semester());}
+// El período que se arma. Normalmente el siguiente; pero al empezar un
+// semestre (marzo-abril, agosto-septiembre) quien todavía no tiene ramos
+// arma el que empieza: un novato que llega el 2 de marzo, o quien archivó
+// 2026-2 y aún no carga 2027-1, armaba 2027-2 (revisión 20-12).
+function proximoPeriodo(fecha=new Date()){
+  const m=fecha.getMonth();
+  if([2,3,7,8].includes(m)&&!((typeof S!=='undefined'&&S&&S.ramos)||[]).length&&typeof periodoActual==='function'){
+    const actual=periodoActual(fecha);
+    if(/^\d{4}-[12]$/.test(actual||''))return actual;
+  }
+  return periodoSiguiente(semester());
+}
 function proximoLista(xs){
   const l=[...xs];
   return l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:(l[0]||'');
