@@ -209,13 +209,16 @@ function guardarArchivoRevisado(){
 }
 function ofrecerCalificarTrasCierre(copias,label){if(typeof ofrecerCalificarRamosCerrados==='function')ofrecerCalificarRamosCerrados(copias,label);}
 
-// ─── SIGUIENTE PASO AL ARCHIVAR (solo app; Lucas, 2026-11-23) ───────────────
+// ─── SIGUIENTE PASO AL ARCHIVAR (Lucas, 2026-11-23; web desde 2026-12-20) ───
 // Una hoja muestra el semestre nuevo (ya subido al archivar, con una casilla
 // para deshacerlo) y lleva a la toma de ramos: armar el próximo semestre (UC)
 // o agregar los ramos de la malla. Solo app: hasta el lanzamiento, lo nuevo va
 // a la app; en la web basta un aviso.
+// En los tres canales desde el 2026-12-20 (regla de Lucas del 16-12: todo a
+// web, Android e iOS): en la web, archivar dejaba solo un aviso y no ofrecía
+// cargar el plan guardado en el armador.
 function siguientePasoCierreDisponible(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor();
+  return !esCuentaProfesor();
 }
 // N+1 si cabe en la carrera. En temporada de verano no se sube de semestre.
 function semestreSiguienteCierre(estado,enTav){
