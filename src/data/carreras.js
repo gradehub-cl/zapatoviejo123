@@ -291,7 +291,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Mecatrónica',malla:'USACH-INGENIERIA-CIVIL-MECATRONICA'},
     {n:'Ingeniería Comercial en Administración de Empresas',alias:['Comercial']},
     {n:'Ingeniería Comercial en Economía',alias:['Comercial']},
-    {n:'Ingeniería de Alimentos'},
+    {n:'Ingeniería de Alimentos',malla:'USACH-INGENIERIA-DE-ALIMENTOS'},
     {n:'Ingeniería de Ejecución en Climatización',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-CLIMATIZACION',semestres:8},
     {n:'Ingeniería de Ejecución en Computación e Informática',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-COMPUTACION-E-INFORMATICA',semestres:8},
     {n:'Ingeniería de Ejecución en Electricidad',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-ELECTRICIDAD',semestres:8},
