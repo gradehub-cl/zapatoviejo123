@@ -116,7 +116,11 @@ const VIDA=reduce?260:720;
 let W=0,H=0,DPR=1,rastro=[],dentro=null,girando=false,visto=false;
 function dibujar(){
   if(!ctx||!bctx)return;
-  const r=esc.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
+  const r=esc.getBoundingClientRect();
+  /* Portada oculta (ya entró): la escena mide 0×0 y un lienzo de tamaño cero
+     hace lanzar a drawImage. No se toca nada; se redibuja cuando vuelva a medir. */
+  if(!r.width||!r.height)return;
+  DPR=Math.min(2,window.devicePixelRatio||1);
   W=r.width;H=r.height;cv.width=buf.width=Math.round(W*DPR);cv.height=buf.height=Math.round(H*DPR);
   const c=bctx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,H);
   const fh=28,c0=30,cw=(W-c0)/5;c.textBaseline='middle';
@@ -164,7 +168,7 @@ if(ctx&&bctx&&esc){
   pista.querySelector('span').textContent=tactil?'Mantén el dedo y arrástralo':'Pasa el cursor por tu Excel';
   dibujar();
   let ancho=W;
-  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
+  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(!r.width||!r.height)return;if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   const radio=e=>e.pointerType==='mouse'?58:52;
   const soltar=()=>{dentro=null;aro.style.opacity=0;if(!girando){girando=true;requestAnimationFrame(girar);}};
