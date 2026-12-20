@@ -280,6 +280,22 @@ console.log('\nHorarios guardados (Lucas, 2026-12-15)');
   run('proximoGuardarHorario(0)');
   chk('no se guarda dos veces la misma opción',run('S.horariosGuardados.length')===1&&toasts.includes('Ya está guardado como «Plan A»'));
   chk('lo que se guarda pasa el saneo tal cual',JSON.stringify(plano(run('copiarHorariosGuardados(S.horariosGuardados)')))===JSON.stringify(g));
+  // Plan B, fijar y horas bloqueadas (Lucas, 2026-12-20).
+  chk('guarda el plan B: la otra sección de TST5001 no topa con TST5002',(g[0].ramos[0].planB||[]).length===1&&g[0].ramos[0].planB[0].nrc===7002&&/\d\d:\d\d/.test(g[0].ramos[0].planB[0].cuando)&&!g[0].ramos[1].planB);
+  chk('un horario viejo sin plan B se sanea igual (campo opcional)',!('planB' in plano(run("copiarHorariosGuardados([{...S.horariosGuardados[0],ramos:S.horariosGuardados[0].ramos.map(({planB,...r})=>r)}])"))[0].ramos[0]));
+  chk('la opción muestra el plan B',/Plan B, otro horario que no topa/.test(elementos['px-horarios'].innerHTML));
+  const nrcDe=sigla=>run(`proximoResultadoActual().resultado.combinaciones.map(c=>c.ramos.find(r=>r.sigla==='${sigla}').secciones[0].nrc).join()`);
+  run("proximoCambiarAjuste('fija','TST5001|nrc:7002')");
+  chk('fijar sección: todas las opciones la usan',nrcDe('TST5001')==='7002');
+  run("proximoPintarAjustes()");
+  chk('el ajuste muestra el selector con la sección fijada',/Fijar profe o sección/.test(elementos['px-ajustes'].innerHTML)&&/value="TST5001\|nrc:7002" selected/.test(elementos['px-ajustes'].innerHTML));
+  run("proximoFijarSeccion('TST5001',7002)");
+  chk('el botón de la sección fijada la suelta',run('Object.keys(_proximo.fijas).length')===0&&nrcDe('TST5001')==='7001,7002');
+  run("_proximo.bloqueos=new Set(['L2']);proximoPintarAjustes()");
+  chk('hora bloqueada: saca la sección con cátedra ahí',nrcDe('TST5001')==='7002');
+  chk('la grilla de bloquear horas se pinta con lo bloqueado',/Bloquear horas/.test(elementos['px-ajustes'].innerHTML)&&/data-bq="L2" aria-pressed="true"/.test(elementos['px-ajustes'].innerHTML)&&/Quitar las 1/.test(elementos['px-ajustes'].innerHTML));
+  run("proximoCambiarAjuste('sinbloqueos')");
+  chk('quitar las horas bloqueadas',run('_proximo.bloqueos.size')===0);
   // Abrirlo trae de vuelta sus ramos y su día libre.
   run("proximoQuitar('TST5002');_proximo.diasLibres=new Set(['V'])");
   run(`proximoAbrirGuardado('${g[0].id}')`);
@@ -296,7 +312,9 @@ console.log('\nHorarios guardados (Lucas, 2026-12-15)');
   // Día de la toma: un NRC a la vez y marcar lo inscrito.
   await run("proximoCopiarUno('7003','TST5002',null)");
   chk('copia un solo NRC, sin texto extra',ctx.__copiado==='7003'&&toasts.includes('NRC 7003 copiado (TST5002)'));
-  chk('cada NRC tiene su botón para copiar',(elementos['px-horarios'].innerHTML.match(/onclick="proximoCopiarUno\(/g)||[]).length===2);
+  // Uno por ramo más uno por cada sección del plan B guardado (20-12).
+  const planB=run('S.horariosGuardados[0].ramos.reduce((n,r)=>n+(r.planB||[]).length+(r.otras||[]).length,0)');
+  chk('cada NRC tiene su botón para copiar',(elementos['px-horarios'].innerHTML.match(/onclick="proximoCopiarUno\(/g)||[]).length===2+planB);
   run(`proximoMarcarInscrito('${g[0].id}','TST5001',true)`);
   chk('marcar inscrito queda en el guardado y se respalda',JSON.stringify(plano(run('S.horariosGuardados[0].inscritos')))==='["TST5001"]'&&guardados>=2);
   run(`proximoMarcarInscrito('${g[0].id}','TST5001',false)`);
@@ -360,6 +378,30 @@ console.log('\nHora de los cupos (Lucas, 2026-12-17)');
   chk('sin fecha no dice nada',f([{nrc:1},{vista_por_ultima_vez:'no'}])===''&&f([])==='');
   const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
   chk('se muestra en celular y computador, no en un horario guardado',(fuente.match(/proximoCuposHTML\(datos\.filas\)/g)||[]).length===2&&fuente.includes("${g?'':proximoCuposHTML(datos.filas)}"));
+}
+
+console.log('\nAmigos en el mismo ramo (Lucas, 2026-12-20)');
+{
+  ctx.currentUser={id:'cuenta-amigos'};
+  const pedidos=[];
+  ctx.supabaseClient={rpc:(fn,a)=>{pedidos.push(fn+':'+a.p_periodo);return Promise.resolve(fn==='amigos_proximo'?{data:[
+    {username:'cata.c',nombre:'Cata Sintética',ramos:[{sigla:'TST5001',seccion:2},{sigla:'TST5001',seccion:3}]},
+    {username:'nico.n',nombre:'',ramos:[{sigla:'tst5001',seccion:1}]},
+    {username:'lola.l',nombre:'Lola',ramos:[{sigla:'TST5009',seccion:null}]}],error:null}:{data:null,error:{code:'x'}});}};
+  run("_proximoAmigos={clave:null,estado:'nada',porSigla:new Map()};proximoAmigosCargar();proximoAmigosCargar()");
+  await pausa();await pausa();
+  chk('pide una sola vez por cuenta y período',pedidos.length===1&&pedidos[0]==='amigos_proximo:'+run('proximoPeriodo()'));
+  chk('bajo el ramo: quiénes lo tienen en su plan (nombre de pila o @username)',/Cata y @nico\.n lo tienen en su plan/.test(run("proximoAmigosHTML('TST5001')")));
+  chk('uno solo: «lo tiene»',/Lola lo tiene en su plan/.test(run("proximoAmigosHTML('TST5009')")));
+  chk('en la sección: quién va en esa',run("proximoAmigosSeccionTexto('TST5001',2)")==='Cata va en esta sección'&&run("proximoAmigosSeccionTexto('TST5001',4)")==='');
+  chk('sin amigos en el ramo no dice nada',run("proximoAmigosHTML('TST0000')")==='');
+  run("_proximoAmigos={clave:null,estado:'nada',porSigla:new Map()}");
+  ctx.supabaseClient={rpc:()=>Promise.resolve({data:null,error:{code:'PGRST202'}})};
+  run('proximoAmigosCargar()');await pausa();
+  chk('sin la función en el servidor: no muestra nada ni falla',run("_proximoAmigos.estado")==='error'&&run("proximoAmigosHTML('TST5001')")==='');
+  run("_proximoAmigos={clave:null,estado:'nada',porSigla:new Map()}");
+  ctx.currentUser=null;run('proximoAmigosCargar()');
+  chk('sin sesión no pregunta',run("_proximoAmigos.estado")==='nada');
 }
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
