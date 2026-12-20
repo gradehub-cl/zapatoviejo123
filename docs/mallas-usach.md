@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 50 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 51 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -43,8 +43,8 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
 ## Sin malla (se declaran y los ramos se agregan a mano)
 
 - PDF que no se pudo leer como texto o con columnas que se cruzan:
-  Análisis y Gestión de Procesos Productivos, Diseño Industrial, Ingeniería de
-  Alimentos, Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
+  Análisis y Gestión de Procesos Productivos, Diseño Industrial,
+  Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
   Física y Matemática (1.er semestre mezclado), Contador Vespertino, Gestión de
   Personas, Ingeniería de Ejecución en Metalurgia, Licenciatura en Historia,
   Licenciatura en Lingüística Aplicada a la Traducción, Medicina, Pedagogía en Educación Física, Pedagogía en Educación
@@ -58,7 +58,7 @@ El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
 Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 `DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
-Pendiente: las 25 sin malla, probablemente con OCR o leyendo la malla de cada
+Pendiente: las 24 sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
 
 ## Mallas agregadas después
@@ -69,6 +69,7 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
 |---|---|---|---|---|
 | Terapia Ocupacional | `2026-09/16099_TERAPIA OCUPACIONAL_600.pdf` (Resolución N° 6496 año 2023) | 2026-12-17 | `ee547aba27818af2` | 10 |
 | Ingeniería Estadística | `2026-09/16048_INGENIERÍA ESTADISTICA_100.pdf` (Resolución N° 4125 año 2025) | 2026-12-18 | `413b2dfcdd43bde3` | 10 |
+| Ingeniería de Alimentos | `2025-11/16067_INGENIERIA DE ALIMENTOS_0.pdf` (Resolución N° 9388 año 2016) | 2026-12-19 | `0aa6ea56b140daea` | 10 |
 
 - Terapia Ocupacional: fuera «Electivo de Formación Integral I/II» y
   «Electivo I/II». Quedan las Prácticas I–IV (tienen nombre) y las tres
@@ -82,6 +83,13 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
   Inducción Laboral y Seminario de Tesis I y II. El PDF dice 10 semestres y
   la malla llega al 10: no declara `semestres` (regla de 10–11 de arriba).
   Errata corregida: «Ingles II» → «Inglés II» (los otros tres Inglés llevan tilde).
+- Ingeniería de Alimentos: fuera «Electivo de Especialización I/II» y
+  «Práctica Profesional» (10.°, sin nombre). Quedan «Inducción Laboral
+  (Práctica Inicial)» y Trabajo de Titulación I y II. El PDF dice 10
+  semestres y la malla llega al 10: no declara `semestres`. Sin erratas que
+  corregir. Este PDF sí trae capa de texto (se bajó directo, sin pasar por el
+  navegador): la lectura de la página se cotejó con ella, casillero por
+  casillero.
 
 ## Notas de la revisión
 

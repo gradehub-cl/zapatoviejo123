@@ -688,3 +688,20 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-ESTADISTICA']={
   9:['Taller II','Seminario de Tesis I'],
   10:['Seminario de Tesis II'],
 };
+
+// Ingeniería de Alimentos · 2025-11/16067_INGENIERIA DE ALIMENTOS_0.pdf
+// (Plan de estudios Resolución N° 9388 año 2016). Leído mirando la página y
+// cotejado con la capa de texto del PDF.
+// Fuera: Electivo de Especialización I–II y Práctica Profesional.
+MALLAS_USACH_EXTRA['USACH-INGENIERIA-DE-ALIMENTOS']={
+  1:['Introducción a la Ingeniería de Alimentos','Fundamentos de Matemáticas','Estadística Descriptiva y Probabilidades','Química General','Desarrollo de Habilidades para Ingenieros','Inglés I'],
+  2:['Tópicos en Ingeniería de Alimentos','Cálculo','Álgebra Lineal','Física I','Biología','Inglés II'],
+  3:['Propiedades Físicas de los Alimentos','Cálculo Avanzado','Física II','Análisis Químico e Instrumental','Química Orgánica','Inglés III'],
+  4:['Termodinámica','Bioquímica de Alimentos I','Ecuaciones Diferenciales','Computación Aplicada para Ingeniería','Introducción a la Economía','Inglés IV'],
+  5:['Ingeniería de Alimentos I','Bioquímica de Alimentos II','Microbiología de Alimentos I','Química y Análisis de Alimentos','Investigación de Operaciones','Control de Calidad'],
+  6:['Ingeniería de Alimentos II','Análisis Sensorial de Alimentos','Microbiología de Alimentos II','Liderazgo y Capital Humano','Logística de Procesos y Productos','Inducción Laboral (Práctica Inicial)'],
+  7:['Fundamentos de Procesamiento de Alimentos I','Procesamiento de Productos Hortofrutícolas','Procesamiento de Productos Pecuarios','Envases de Alimentos','Contabilidad y Costos','Toxicología Alimentaria'],
+  8:['Fundamentos de Procesamiento de Alimentos II','Ingeniería Bioprocesos','Desarrollo de Productos Alimentarios','Gestión de Retail Alimentario','Gestión de la Producción y la Organización','Sistemas de Gestión de Calidad e Inocuidad Alimentaria'],
+  9:['Evaluación y Formulación de Proyectos','Trabajo de Titulación I','Innovación y Emprendimiento','Aseguramiento de la Calidad Alimentaria','Nutrición'],
+  10:['Trabajo de Titulación II'],
+};
