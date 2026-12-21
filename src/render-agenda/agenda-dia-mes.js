@@ -99,6 +99,8 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
   const clases=bloquesSemanaHorario(S.ramos||[],lunesAgenda(fecha)).get(claveDiaAgenda(fecha))||[];
   const p=partesHorarioChile(ahora),minutoAhora=Number(p.hour)*60+Number(p.minute);
   let html='';
+  const feriado=typeof feriadoHorario==='function'?feriadoHorario(fecha):null;
+  if(feriado)html+=`<p class="agenda-dia-feriado">Feriado · ${esc(feriado)}. No hay clases.</p>`;
   if(porRendir.length){
     html+=`<h2 class="section-hd-title agenda-dia-seccion">${esHoy?'Se rinde hoy':'Se rinde ese día'}</h2><div class="agenda-dia-pruebas">${porRendir.map(e=>`<button type="button" class="agenda-dia-prueba" data-agenda-action="ver-ramo" data-ramo-id="${esc(e.ramo.id)}" style="--ramo:${esc(e.ramo.color||'var(--fg3)')}" aria-label="${esc(etiquetaEventoAgenda(e))}">
       <i aria-hidden="true"></i>
@@ -122,7 +124,7 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
     html+=`<h2 class="section-hd-title agenda-dia-seccion">Tu día</h2><div class="agenda-dia-linea">${partes.join('')}${sinHora.map(e=>filaEvaluacionDiaHTML(e,'Sin hora')).join('')}</div>`;
   }else{
     const proxima=todos.find(e=>e.fecha>fecha&&estadoEventoAgenda(e,undefined,ahora)==='por_venir');
-    html+=`<div class="agenda-dia-vacio"><p>Nada agendado ${esHoy?'para hoy':'este día'}.</p>${proxima?`<button type="button" class="agenda-dia-proxima" data-agenda-ir-dia="${esc(proxima.fecha)}">Lo próximo: ${esc(nombreEventoAgenda(proxima))} · ${esc(proxima.ramo.nombre)}, ${esc(nombreFechaAgenda(proxima.fecha).toLowerCase())}${horaValidaAgenda(proxima.hora)?' a las '+esc(proxima.hora):''}</button>`:''}</div>`;
+    html+=`<div class="agenda-dia-vacio">${feriado?'':`<p>Nada agendado ${esHoy?'para hoy':'este día'}.</p>`}${proxima?`<button type="button" class="agenda-dia-proxima" data-agenda-ir-dia="${esc(proxima.fecha)}">Lo próximo: ${esc(nombreEventoAgenda(proxima))} · ${esc(proxima.ramo.nombre)}, ${esc(nombreFechaAgenda(proxima.fecha).toLowerCase())}${horaValidaAgenda(proxima.hora)?' a las '+esc(proxima.hora):''}</button>`:''}</div>`;
   }
   // Lo pendiente (notas por poner, fechas por revisar) solo en hoy: es lo que
   // hay que resolver ahora, no algo de un día cualquiera.
