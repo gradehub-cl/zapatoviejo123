@@ -176,7 +176,7 @@ export const HERRAMIENTAS = [
     nombre: 'puntaje_a_nota',
     titulo: 'Convertir puntaje a nota',
     tipo: 'lectura',
-    resumen: 'Pasa un puntaje a nota con la escala chilena y una exigencia (por ejemplo, 2 de 3 puntos con 60 %). Sin exigencia usa la guardada en el ramo, y si no hay, 50 %, y lo dice. No guarda nada: para cargar la nota usa proponer_notas.',
+    resumen: 'Pasa un puntaje a nota con la escala de la universidad (1,0 a 7,0; en la USM, 0 a 100) y una exigencia (por ejemplo, 2 de 3 puntos con 60 %). Sin exigencia usa la guardada en el ramo, y si no hay, 50 %, y lo dice. No guarda nada: para cargar la nota usa proponer_notas.',
     requeridos: ['puntaje', 'total'],
     args: {
       puntaje: { type: 'number', description: 'Puntaje obtenido' },
