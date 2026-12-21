@@ -134,7 +134,7 @@ function initCarreraGrid(){
   const sub=document.getElementById('ob-carrera-sub');
   if(sub)sub.textContent=sola?'Escribe el nombre de tu carrera.':'Busca tu carrera. Si no aparece, puedes escribirla.';
   const q=normName(carreraFiltro||'');
-  const vistas=q?todas.filter(c=>coincideBusquedaCarrera(c,q)):todas;
+  const vistas=q?ordenarBusquedaCarreras(todas.filter(c=>coincideBusquedaCarrera(c,q)),q):todas;
   // Una carrera declarable no puede quedar escondida en un paso obligatorio.
   // 71 opciones son largas, pero el buscador sigue arriba y cada una tiene que
   // existir también para quien recorre la lista con el dedo.
