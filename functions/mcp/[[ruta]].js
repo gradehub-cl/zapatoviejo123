@@ -158,13 +158,14 @@ function reglasDelRamo(r, calculo) {
   if (calculadas.length) out.formulas = calculadas;
   const ex = calculo.estadoEximicion?.(r), regla = ex?.regla || r.eximicion;
   if (regla && (!Array.isArray(regla.secciones) || regla.secciones.includes(r.seccion))) {
+    const nombres = Array.isArray(regla.evaluaciones) ? regla.evaluaciones : [regla.evaluacion].filter(Boolean);
     out.eximicion = {
-      evaluacion: regla.evaluacion, segun: regla.segun, minimo: regla.min, promedio: regla.promedio || null,
+      evaluacion: regla.evaluacion, ...(nombres.length > 1 ? { evaluaciones: nombres } : {}), segun: regla.segun, minimo: regla.min, promedio: regla.promedio || null,
       ...(Number.isInteger(regla.maxInasistencias) ? { maxInasistencias: regla.maxInasistencias, faltasRegistradas: r.faltas?.activo ? r.faltas.cantidad ?? 0 : null } : {}),
       ...(regla.notaExamen ? { notaExamen: regla.notaExamen } : {}),
       ...(ex?.reparto ? { pesoExamenSeReparteEn: ex.reparto } : {}),
       ...(ex ? { cumple: !!ex.elegible, activa: !!ex.activa, promedioActual: ex.promedio ?? null, notaExamenCalculada: ex.notaExamen ?? null } : {}),
-      texto: `Se exime de ${regla.evaluacion} con promedio${regla.promedio === 'simple' ? ' simple' : ''} de ${(regla.segun || []).join(', ')} desde ${coma(regla.min)}`
+      texto: `Se exime de ${regla.etiqueta || nombres.join(' y ')} con promedio${regla.promedio === 'simple' ? ' simple' : ''} de ${(regla.segun || []).join(', ')} desde ${coma(regla.min)}`
         + (Number.isInteger(regla.maxInasistencias) ? ` y con ${regla.maxInasistencias} faltas como máximo` : '') + '.',
     };
   }
