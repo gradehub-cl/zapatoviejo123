@@ -23,7 +23,7 @@ Revisión del 2026-12-14. Fuentes:
   civiles todavía muestra el plan antiguo de 11–12 semestres; el PDF 2026 trae
   el nuevo de 10. Ing. Civil en Biotecnología no está en la lista de cambio de
   plan y va con una sola opción, del PDF.
-- `mallas-usm.js`: 67 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usm.js`: 68 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` donde la duración es menor a 10: técnicos 4, ejecuciones
   vespertinas 6, ingenierías y licenciaturas de 8, Químico y Lic. en Ciencias 9,
   Plan Común 4.
@@ -59,7 +59,6 @@ Revisión del 2026-12-14. Fuentes:
 | Arquitectura | hasta 2025 |
 | Ingeniería Civil | hasta 2025 |
 | Ingeniería Civil de Minas (plan 2025) | desde 2025 |
-| Ingeniería Civil Física (plan 2025) | desde 2025 |
 | Ingeniería Civil Industrial Vespertina (ICIPEV) | todos |
 | Ingeniería Civil Mecánica | hasta 2025 |
 | Ingeniería Civil Plan Común | hasta 2024 |
@@ -67,11 +66,10 @@ Revisión del 2026-12-14. Fuentes:
 | Ingeniería Comercial Vespertina (ICV) | todos |
 | Ingeniería en Diseño de Productos | hasta 2025 |
 
-Por qué: Minas (plan 2025) tiene el enlace al PDF roto; el PDF de Física (plan
-2025) trae los ramos como imagen; Arquitectura, Civil, Mecánica, Diseño de
-Productos, Plan Común y Comercial no publican su plan antiguo; las dos
-vespertinas por trimestres (ICIPEV 11, ICV 9) se dejan sin malla en vez de
-forzar trimestres a semestres.
+Por qué: Minas (plan 2025) tiene el enlace al PDF roto; Arquitectura, Civil,
+Mecánica, Diseño de Productos, Plan Común y Comercial no publican su plan
+antiguo; las dos vespertinas por trimestres (ICIPEV 11, ICV 9) se dejan sin
+malla en vez de forzar trimestres a semestres.
 
 ## Mallas
 
@@ -92,6 +90,7 @@ como JSON ordenado, para saber si la fuente cambió en una próxima revisión.
 | Ingeniería Civil Electrónica (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-ELECTRONICA-2025` | PDF 2026 | 10 | 51 | `32094594a8b8add8` |
 | Ingeniería Civil en Biotecnología | todos | `USM-INGENIERIA-CIVIL-EN-BIOTECNOLOGIA` | PDF 2026 | 10 | 49 | `913e42ad1375b5c6` |
 | Ingeniería Civil Física | hasta 2024 | `USM-INGENIERIA-CIVIL-FISICA` | tabla web | 11 | 47 | `078ee64d623abed7` |
+| Ingeniería Civil Física (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-FISICA-2025` | PDF 2026 | 10 | 49 | `d76e55e110b3d71a` |
 | Ingeniería Civil Industrial | hasta 2024 | `USM-INGENIERIA-CIVIL-INDUSTRIAL` | tabla web | 11 | 50 | `9ead81bad6a62012` |
 | Ingeniería Civil Industrial (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-INDUSTRIAL-2025` | PDF 2026 | 10 | 56 | `952840a7190bec26` |
 | Ingeniería Civil Informática | hasta 2024 | `USM-INGENIERIA-CIVIL-INFORMATICA` | tabla web | 11 | 42 | `ff6308ac2cb2f577` |
@@ -155,4 +154,6 @@ PDF (el enlace de SharePoint da una cookie de invitado, con la que
 `_layouts/15/download.aspx` entrega el archivo) a `~/Downloads/gh-mallas/usm/`,
 empaquetado y pasado al contenedor. Las fichas se leyeron con BeautifulSoup y
 los PDF con `pdftotext -bbox-layout`, asignando cada bloque a la columna «N
-SEMESTRE» más cercana.
+SEMESTRE» más cercana. El PDF de Física (plan 2025) trae los ramos como imagen
+y `pdftotext` no los saca: se leyó a la vista, casillero por casillero
+(páginas 2 y 3), el 2026-12-20.

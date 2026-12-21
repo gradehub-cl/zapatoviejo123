@@ -97,6 +97,41 @@ chk('«Muy mal» la deja en 2,0',a.run(`(()=>{const r=S.ramos[0],m=notasSombraDe
 chk('la sensación no entra a S',!JSON.stringify(a.run('S')).includes('sensacion'));
 a.almacen.delete('gradehub_sensaciones');a.run(`sesionNotasSombra={estado:null,ramos:new Map()};`);
 
+console.log('\n=== Entregas, madrugada y vísperas juntas ===');
+{
+  const c=contexto(true);
+  c.run(`S.ramos=normalize({ramos:[
+    {id:'e',nombre:'Economía Sintética',color:'#000',gates:[],categorias:[
+      {id:'t1',nombre:'Tarea 1',peso:20,fecha:'2026-10-09',hora:'23:59',notas:[]},
+      {id:'inf',nombre:'Informe final',peso:30,fecha:'2026-10-12',hora:'08:00',notas:[]},
+      {id:'med',nombre:'Control nocturno',peso:10,fecha:'2026-10-14',hora:'00:00',notas:[]},
+      {id:'tarde',nombre:'Interrogación 1',peso:40,fecha:'2026-10-15',hora:'20:00',notas:[]}]},
+    {id:'f',nombre:'Física Sintética',color:'#111',gates:[],categorias:[
+      {id:'c1',nombre:'Control 1',peso:50,fecha:'2026-10-09',hora:'10:00',notas:[]},
+      {id:'c2',nombre:'Control 2',peso:50,fecha:'2026-10-09',hora:'15:30',notas:[]}]}]}).ramos;`);
+  const ver=(id)=>c.run(`(p=>avisosDePrueba(p,${AHORA}).map(x=>x.at.getDate()+' '+horaDe(x.at)+' '+x.titulo+' | '+x.cuerpo))(pruebasConHora(${AHORA},14).find(p=>p.clave.split('|')[1]==='${id}'))`);
+  const t1=ver('t1');
+  chk('una tarea a las 23:59 es una entrega: sin «Camina a tu sala» ni «¿Cómo te fue?»',t1.length===2&&!t1.some(x=>/Camina|Cómo te fue/.test(x)));
+  chk('la víspera dice «Mañana vence» y el mismo día avisa 3 horas antes',/^8 20:00 Mañana vence: Tarea 1 de Economía Sintética \| A las 23:59/.test(t1[0])&&t1[1]==='9 20:59 Hoy vence Tarea 1 | Economía Sintética, a las 23:59.');
+  const inf=ver('inf');
+  chk('un informe a las 8:00 es entrega por el nombre y no suena a las 5 de la mañana',inf.length===1&&/^11 20:00 Mañana vence: Informe final/.test(inf[0]));
+  const med=ver('med');
+  chk('una entrega a medianoche es del día anterior: la víspera es dos noches antes y dice «A medianoche»',/^12 20:00 Mañana vence: Control nocturno de Economía Sintética \| A medianoche/.test(med[0])&&/^13 21:00 Hoy vence/.test(med[1]));
+  const tarde=ver('tarde');
+  chk('una prueba que termina a las 22:00 todavía pregunta «¿Cómo te fue?»',tarde.some(x=>/Cómo te fue/.test(x)));
+  c.run(`S.ramos[0].categorias[3].hora='21:30';`);
+  chk('a las 21:30 se trata como entrega: nada de caminar a la sala a esa hora',!ver('tarde').some(x=>/Camina/.test(x)));
+  const juntas=c.run(`juntarVisperas(pruebasConHora(${AHORA},14).flatMap(p=>avisosDePrueba(p,${AHORA}))).filter(x=>x.at.getDate()===8&&x.at.getHours()===20)`);
+  chk('tres evaluaciones el mismo día: un solo aviso la víspera',juntas.length===1&&juntas[0].titulo==='Mañana tienes 3 evaluaciones');
+  chk('las nombra en orden de hora y abre la Agenda',juntas[0].cuerpo==='10:00 Control 1 de Física Sintética · 15:30 Control 2 de Física Sintética · 23:59 Tarea 1 de Economía Sintética'&&juntas[0].url==='cl.gradehub.app://agenda');
+  const unaSola=c.run(`juntarVisperas(pruebasConHora(${AHORA},14).flatMap(p=>avisosDePrueba(p,${AHORA}))).filter(x=>x.fase===0&&x.at.getDate()===11)`);
+  chk('un día con una sola evaluación conserva su aviso de siempre',unaSola.length===1&&/^Mañana vence: Informe final/.test(unaSola[0].titulo));
+  c.run(`S.ramos[0].categorias[3].hora='20:00';localStorage.setItem('gradehub_avisos_pruebas','1');`);
+  c.run(`sincronizarActividadesPrueba(${AHORA})`);
+  chk('una entrega no abre una Actividad en Vivo',c.reg.actividades.pop().map(x=>x.evaluacion).join()==='Control 1,Control 2');
+  chk('deja espacio para los avisos de las tomas de ramos (64 en iOS)',c.run('AVISOS_PRUEBA_MAX')+12<=64);
+}
+
 console.log('\n=== Opt-in: sin activar no se programa nada ===');
 (async()=>{
   await a.run(`programarAvisosPruebas(${AHORA})`);

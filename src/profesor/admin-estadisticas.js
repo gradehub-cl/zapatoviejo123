@@ -117,7 +117,7 @@ function graficosCrecimientoAdminHTML(semanas,ahora){
 // Lo de clases particulares: alcance de los anuncios (admin_estadisticas.sql),
 // cobros por mes y anuncios por estado. Sale de lo que el panel ya cargó,
 // salvo el alcance diario; sin ese SQL, se explica qué falta y lo demás sigue.
-function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now()){
+function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now(),inicios=null){
   const pesos=pesosClase;
   let alcanceHTML='';
   if(Array.isArray(alcance)&&alcance.length){
@@ -146,22 +146,25 @@ function clasesEstadisticasAdminHTML(profesores,alcance,ahora=Date.now()){
       <p class="adm-tasa"><strong>${esc(pctViz(contactaron,abrieron))}</strong><span>de abrir a contactar</span></p>
     </section></div>`;
   }
-  // Cobros por el mes en que se publicó la campaña, los últimos seis.
+  // Cobros por el mes en que se publicó la campaña, los últimos seis. Lo que
+  // falta cobrar es la cuenta de «Por cobrar» (consumido menos pagado), no
+  // solo lo marcado «En deuda» a mano, para que las dos cifras cuadren.
   const hoy=new Date(ahora),meses=[];
   for(let k=5;k>=0;k--){const m=new Date(hoy.getFullYear(),hoy.getMonth()-k,1);meses.push({anio:m.getFullYear(),mes:m.getMonth(),fecha:m,cobrado:0,deuda:0});}
+  const delMes=t=>{const f=new Date(t);return meses.find(x=>x.anio===f.getFullYear()&&x.mes===f.getMonth());};
   for(const p of profesores||[])for(const a of p.anuncios||[])
     for(const c of Array.isArray(a.cobros)?a.cobros:(a.cobro?[{...a.cobro,publicado_at:a.publicado_at}]:[])){
-      const f=new Date(c.publicado_at),m=meses.find(x=>x.anio===f.getFullYear()&&x.mes===f.getMonth());
-      if(m&&(c.estado==='cobrado'||c.estado==='deuda'))m[c.estado]+=Number(c.monto_clp)||0;
+      const m=c.estado==='cobrado'&&delMes(c.publicado_at);if(m)m.cobrado+=Number(c.monto_clp)||0;
     }
+  for(const d of porCobrarAdmin(profesores,ahora,inicios).deudas){const m=delMes(d.t);if(m)m.deuda+=d.monto;}
   const nombreMes=(m,o)=>{const t=m.fecha.toLocaleDateString('es-CL',o);return t.charAt(0).toUpperCase()+t.slice(1);};
   const cobrado=meses.reduce((t,m)=>t+m.cobrado,0),deuda=meses.reduce((t,m)=>t+m.deuda,0);
   const cobros=`<section class="adm-tarjeta" aria-label="Cobrado por mes">
-    <div class="adm-metricas adm-metricas-una">${metricaAdminHTML({titulo:'Cobrado en seis meses',valor:pesos(cobrado),variacion:deuda?{texto:`${pesos(deuda)} en deuda`,clase:'est-baja'}:null})}</div>
+    <div class="adm-metricas adm-metricas-una">${metricaAdminHTML({titulo:'Cobrado en seis meses',valor:pesos(cobrado),variacion:deuda?{texto:`${pesos(deuda)} por cobrar`,clase:'est-baja'}:null})}</div>
     ${columnasAdminHTML({titulo:'Cobrado por mes',formato:pesos,vacio:'Todavía no hay cobros registrados en los últimos seis meses.',sinCabeza:true,
-    resumen:`${pesos(cobrado)} cobrados en seis meses${deuda?` · ${pesos(deuda)} en deuda`:''}. Cuenta el mes en que se publicó cada campaña.`,
-    puntos:meses.map(m=>({eje:nombreMes(m,{month:'short'}),valor:m.cobrado,lectura:`${nombreMes(m,{month:'long',year:'numeric'})} · ${pesos(m.cobrado)} cobrado${m.deuda?` · ${pesos(m.deuda)} en deuda`:''}`})),
-    tabla:{columnas:['Mes','Cobrado','En deuda'],filas:meses.slice().reverse().map(m=>[nombreMes(m,{month:'long',year:'numeric'}),pesos(m.cobrado),pesos(m.deuda)])}})}
+    resumen:`${pesos(cobrado)} cobrados en seis meses${deuda?` · ${pesos(deuda)} por cobrar`:''}. Cuenta el mes en que se publicó cada campaña.`,
+    puntos:meses.map(m=>({eje:nombreMes(m,{month:'short'}),valor:m.cobrado,lectura:`${nombreMes(m,{month:'long',year:'numeric'})} · ${pesos(m.cobrado)} cobrado${m.deuda?` · ${pesos(m.deuda)} por cobrar`:''}`})),
+    tabla:{columnas:['Mes','Cobrado','Por cobrar'],filas:meses.slice().reverse().map(m=>[nombreMes(m,{month:'long',year:'numeric'}),pesos(m.cobrado),pesos(m.deuda)])}})}
   </section>`;
   const porEstado=new Map();
   filasAdminHig(profesores,ahora).filter(f=>f.a.estado!=='eliminado').forEach(f=>porEstado.set(f.estado[0],(porEstado.get(f.estado[0])||0)+1));
@@ -225,15 +228,16 @@ function crecimientoAdminHTML(semanas,ahora=Date.now()){
   return `<section class="adm-tarjeta admin-crecimiento" data-adm-grupo aria-labelledby="admin-crecimiento-titulo"><h3 id="admin-crecimiento-titulo" class="adm-oculto">Crecimiento semanal</h3>${graficosCrecimientoAdminHTML(semanas,ahora)}${tabla}</section>`;
 }
 const AREAS_ADMIN=['hoy','personas','anuncios','pautas','crecimiento','comunicar'];
-function panelProfesoresAdminHTML(profesores,ahora){
+function panelProfesoresAdminHTML(profesores,ahora,inicios=null){
+  const debePorProfe=new Map(porCobrarAdmin(profesores,ahora,inicios).profes.map(x=>[x.p.user_id,x.debe]));
   const conteos=Object.fromEntries(FILTROS_PROFESORES_ADMIN.map(([estado])=>[estado,profesores.filter(p=>p.estado===estado).length]));
   const filtro=vistaAdmin.profesores||(conteos.pendiente?'pendiente':'aprobado');
   const solicitudes=[],filas=[],gestion=[];
   for(const p of profesores){
-    const cifras=cifrasProfesorAdmin(p,ahora),persona=personaAdminHigHTML(p,cifras);
+    const cifras=cifrasProfesorAdmin(p,ahora,debePorProfe.get(p.user_id)||0),persona=personaAdminHigHTML(p,cifras);
     if(p.estado==='pendiente')solicitudes.push(persona);else filas.push(persona);
-    const enlaces=[[cifras.deudas,'cobros','cobro en deuda','cobros en deuda'],[cifras.revision,'revision','anuncio en revisión','anuncios en revisión']]
-      .filter(([n])=>n>0).map(([n,seccion,uno,varios])=>`<button type="button" data-admin-ir="anuncios:${seccion}" data-admin-gestion-prof="${esc(p.user_id)}" aria-label="${esc(p.nombre)} · ${n} ${n===1?uno:varios}">${n} ${n===1?uno:varios} ›</button>`);
+    const enlaces=[[cifras.deudas,'cobros',`Debe ${pesosClase(cifras.deudas)}`],[cifras.revision,'revision',`${cifras.revision} ${cifras.revision===1?'anuncio en revisión':'anuncios en revisión'}`]]
+      .filter(([n])=>n>0).map(([,seccion,texto])=>`<button type="button" data-admin-ir="anuncios:${seccion}" data-admin-gestion-prof="${esc(p.user_id)}" aria-label="${esc(p.nombre)} · ${esc(texto)}">${esc(texto)} ›</button>`);
     if(enlaces.length)gestion.push(`<li data-admin-atencion-prof="${esc(p.user_id)}"><b>${esc(p.nombre||'Sin nombre')}</b><span>${enlaces.join('')}</span></li>`);
   }
   const tabs=FILTROS_PROFESORES_ADMIN.map(([v,t])=>`<button type="button" role="tab" id="adm-prof-tab-${v}" aria-controls="admin-lista-profesores" aria-selected="${v===filtro}" tabindex="${v===filtro?0:-1}" data-admin-filtro-prof="${v}">${t} <span>${conteos[v]}</span></button>`).join('');
@@ -261,7 +265,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
       ${tab('hoy','Hoy')}${tab('personas','Personas')}${tab('anuncios','Anuncios')}${tab('pautas','Programas')}${tab('crecimiento','Crecimiento')}${tab('comunicar','Comunicar')}
     </div>
     ${panel('hoy',hoyAdminHTML(profesores,ahora,crecimiento,inicios))}
-    ${panel('personas',personasAdminHTML(profesores,ahora,vistaAdmin.personas))}
+    ${panel('personas',personasAdminHTML(profesores,ahora,vistaAdmin.personas,inicios))}
     ${panel('anuncios',`${anunciosAdminEditorialHTML(profesores,ahora,historial,alcance,inicios)}
     <div class="adm-lista">
       <div class="adm-lista-barra">
@@ -273,7 +277,7 @@ function panelAdminHigHTML(profesores,ahora,crecimiento=[],area='hoy',alcance=nu
       <div class="admin-hig-lista">${filas.slice().sort(ordenFilasAdmin).map(f=>filaAdminHigHTML(f,ahora,inicios)).join('')}</div>
       <p class="admin-hig-vacio" id="admin-hig-vacio" hidden>No encontramos anuncios. Prueba otro nombre o amplía los filtros.</p></div>
     </div>
-    <div class="est adm adm-anuncios-graficos">${clasesEstadisticasAdminHTML(profesores,alcance,ahora)}</div>`)}
+    <div class="est adm adm-anuncios-graficos">${clasesEstadisticasAdminHTML(profesores,alcance,ahora,inicios)}</div>`)}
     ${panel('crecimiento',`<div class="est adm"><h2 class="adm-oculto">Crecimiento</h2>
       ${crecimientoAdminHTML(crecimiento,ahora)||'<p class="est-aviso" role="status">No pudimos cargar las cifras de la página por ahora.</p>'}
       <div class="adm-dos" id="admin-crecimiento-extra"></div></div>`)}
@@ -342,6 +346,9 @@ async function pintarPanelAdmin(raiz){
   const vigente=()=>currentUser===usuario&&supabaseClient===cliente&&version===versionPanelAdminEditorial&&raiz.isConnected!==false;
   raiz.innerHTML='<p class="profesor-info" role="status">Cargando…</p>';
   let profesores;
+  // Las cifras de al lado no dependen de la lista de profes: se piden al mismo
+  // tiempo en vez de esperar a que llegue (el panel abría con dos idas y vueltas).
+  const extras=Promise.allSettled([supabaseClient.rpc('crecimiento_semanal_admin'),supabaseClient.rpc('admin_alcance_diario',{p_dias:30}),supabaseClient.rpc('admin_historial_anuncios',{p_dias:null}),supabaseClient.rpc('admin_ediciones_anuncio_pendientes'),supabaseClient.rpc('admin_inicio_campanas')]);
   try{
     const {data,error}=await supabaseClient.rpc('admin_panel_clases');
     if(!vigente())return;
@@ -353,7 +360,7 @@ async function pintarPanelAdmin(raiz){
   // Si el SQL agregado aún no se aplicó, las campañas siguen disponibles.
   // Lo mismo con el alcance diario (admin_estadisticas.sql): null = sin SQL.
   let crecimiento=[],alcance=null,historial=null,inicios=null;
-  const [rc,ra,rh,re,ri]=await Promise.allSettled([supabaseClient.rpc('crecimiento_semanal_admin'),supabaseClient.rpc('admin_alcance_diario',{p_dias:30}),supabaseClient.rpc('admin_historial_anuncios',{p_dias:null}),supabaseClient.rpc('admin_ediciones_anuncio_pendientes'),supabaseClient.rpc('admin_inicio_campanas')]);
+  const [rc,ra,rh,re,ri]=await extras;
   // Desde cuándo cuenta cada campaña (anuncios_por_cobrar.sql). Sin el SQL, null.
   if(ri.status==='fulfilled'&&ri.value&&!ri.value.error&&Array.isArray(ri.value.data))inicios=iniciosCampanaAdmin(ri.value.data);
   // Cambios que los profesores enviaron sobre anuncios publicados. Sin el SQL, ninguno.
