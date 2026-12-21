@@ -7,7 +7,9 @@
 // Sin hora no hay a partir de cuándo contar, así que no se avisa nada.
 const CLAVE_AVISOS_PRUEBAS='gradehub_avisos_pruebas';
 const DURACION_PRUEBA_MIN=120;
-const AVISOS_PRUEBA_MAX=60; // iOS guarda hasta 64 notificaciones pendientes por app
+// iOS guarda hasta 64 notificaciones pendientes por app, y las tomas de ramos
+// (tomas-ramos.js) usan hasta 12: con 60 acá, una toma podía quedar sin aviso.
+const AVISOS_PRUEBA_MAX=50;
 function pluginNotificaciones(){
   // Los avisos son notificaciones locales: no dependen de los widgets, así
   // que también corren en Android.
@@ -47,9 +49,24 @@ function pruebasConHora(ahora,dias){
     return {clave:[e.ramo.id,e.cat.id,e.nota?e.nota.id:'',e.fecha].join('|'),ramoId:e.ramo.id,ramo:e.ramo.nombre,necesitas:textoNecesitasPrueba(e.ramo),
       sigla:(typeof siglaDeRamo==='function'?siglaDeRamo(e.ramo):null)||null,color:e.ramo.color||null,
       evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,sala:e.sala||clase&&clase.sala||null,
+      entrega:esEntregaConHora(e,inicio),
       inicio,fin:finClase&&finClase>inicio?finClase:new Date(inicio.getTime()+DURACION_PRUEBA_MIN*6e4)};
   }).filter(p=>p&&p.fin.getTime()>ahora.getTime()&&p.inicio.getTime()<=limite);
 }
+// Una tarea o un informe con hora (casi siempre las 23:59 que trae Canvas) no
+// se rinde en una sala: es una entrega. Antes recibía «Camina a tu sala» a las
+// 23:44 y «¿Cómo te fue?» a las 2 de la mañana. Se reconoce por el nombre o por
+// la hora: nadie rinde una prueba presencial antes de las 7 ni después de las 21.
+const RE_ENTREGA_AVISO=/^(tareas?|entregas?|informes?|proyectos?|ensayos?|reportes?|t\s*\d)\b/;
+function esEntregaConHora(e,inicio){
+  const nombres=[e.nota&&e.nota.nombre,e.cat&&e.cat.nombre].filter(Boolean)
+    .map(n=>(typeof normName==='function'?normName(n):String(n).toLowerCase()).replace(/[^a-z0-9 ]/g,' ').trim());
+  const h=inicio.getHours();
+  return nombres.some(n=>RE_ENTREGA_AVISO.test(n))||h>=21||h<7;
+}
+// Nada de avisos de madrugada: de 23:00 a 7:00 no suena ninguno que no sea el
+// de partir a la prueba misma.
+function horaTranquila(d){const h=d.getHours();return h>=7&&h<23;}
 function idAvisoPrueba(clave,fase){
   let h=5381;for(const c of clave)h=((h*33)^c.charCodeAt(0))>>>0;
   return (h%200000000)*4+fase+1;
@@ -63,14 +80,42 @@ function textoNecesitasPrueba(r){
 }
 // Los textos. Tono de compañero (AGENTS.md); los decide Lucas.
 function avisosDePrueba(p,ahora){
-  const sala=textoSalaEvaluacion(p.sala),lugar=!sala?'tu sala':/^Sala /.test(sala)?'la sala '+sala.slice(5):sala,hora=horaDe(p.inicio);
-  const nocheAntes=new Date(p.inicio);nocheAntes.setDate(nocheAntes.getDate()-1);nocheAntes.setHours(20,0,0,0);
-  return [
-    [0,nocheAntes,`Mañana: ${p.evaluacion} de ${p.ramo}`,[hora,sala||null,p.necesitas].filter(Boolean).join(' · '),'ramo'],
-    [1,new Date(p.inicio.getTime()-15*6e4),`Camina a ${lugar}`,`${p.evaluacion} de ${p.ramo} a las ${hora}.`,'ramo'],
-    [3,p.fin,`¿Cómo te fue en ${p.evaluacion}?`,'Toca para contarlo y ver cómo quedas.','simular'],
-  ].map(([fase,at,titulo,cuerpo,destino])=>({id:idAvisoPrueba(p.clave,fase),at,titulo,cuerpo,url:`cl.gradehub.app://${destino}/${p.ramoId}`}))
-   .filter(a=>a.at.getTime()>(ahora||new Date()).getTime());
+  const hora=horaDe(p.inicio),limite=(ahora||new Date()).getTime();
+  // El día al que «pertenece»: una entrega a las 0:00 del jueves es del miércoles.
+  const dia=new Date(p.entrega&&p.inicio.getHours()<7?p.inicio.getTime()-7*36e5:p.inicio.getTime());
+  const nocheAntes=new Date(dia);nocheAntes.setDate(nocheAntes.getDate()-1);nocheAntes.setHours(20,0,0,0);
+  const url=destino=>`cl.gradehub.app://${destino}/${p.ramoId}`;
+  let fases;
+  if(p.entrega){
+    const aLas=hora==='0:00'?'A medianoche':'A las '+hora,tresAntes=new Date(p.inicio.getTime()-3*36e5);
+    fases=[
+      [0,nocheAntes,`Mañana vence: ${p.evaluacion} de ${p.ramo}`,[aLas,p.necesitas].filter(Boolean).join(' · ')],
+      horaTranquila(tresAntes)&&tresAntes.toDateString()===dia.toDateString()
+        ?[1,tresAntes,`Hoy vence ${p.evaluacion}`,`${p.ramo}, ${aLas.toLowerCase()}.`]:null,
+    ];
+  }else{
+    const sala=textoSalaEvaluacion(p.sala),lugar=!sala?'tu sala':/^Sala /.test(sala)?'la sala '+sala.slice(5):sala;
+    fases=[
+      [0,nocheAntes,`Mañana: ${p.evaluacion} de ${p.ramo}`,[hora,sala||null,p.necesitas].filter(Boolean).join(' · ')],
+      [1,new Date(p.inicio.getTime()-15*6e4),`Camina a ${lugar}`,`${p.evaluacion} de ${p.ramo} a las ${hora}.`],
+      horaTranquila(p.fin)?[3,p.fin,`¿Cómo te fue en ${p.evaluacion}?`,'Toca para contarlo y ver cómo quedas.','simular']:null,
+    ];
+  }
+  return fases.filter(Boolean).map(([fase,at,titulo,cuerpo,destino])=>({id:idAvisoPrueba(p.clave,fase),fase,at,titulo,cuerpo,url:url(destino||'ramo'),
+    ramo:p.ramo,evaluacion:p.evaluacion,hora})).filter(a=>a.at.getTime()>limite);
+}
+// Tres evaluaciones el mismo día eran tres avisos juntos a las 20:00. Se
+// juntan en uno que las nombra en orden y abre la Agenda.
+function juntarVisperas(lista){
+  const grupos=new Map();
+  lista.forEach(a=>{if(a.fase!==0)return;const k=a.at.getTime();if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(a);});
+  const fuera=new Set();
+  const juntas=[...grupos.values()].filter(g=>g.length>1).map(g=>{
+    g.forEach(a=>fuera.add(a));
+    return {id:g[0].id,fase:0,at:g[0].at,titulo:`Mañana tienes ${g.length} evaluaciones`,
+      cuerpo:g.map(a=>`${a.hora} ${a.evaluacion} de ${a.ramo}`).join(' · '),url:'cl.gradehub.app://agenda'};
+  });
+  return lista.filter(a=>!fuera.has(a)).concat(juntas).sort((a,b)=>a.at-b.at);
 }
 // Android 12+ pide permiso aparte para alarmas a la hora exacta («Alarmas y
 // recordatorios»). Sin él, Android puede atrasar un aviso hasta una hora, y el
@@ -91,8 +136,10 @@ async function programarAvisosPruebas(ahora){
     if(!avisosPruebasActivos()||!S.onboardingDone)return 0;
     const permiso=await ln.checkPermissions();
     if(!permiso||permiso.display!=='granted')return 0;
-    const lista=pruebasConHora(ahora,14).flatMap(p=>avisosDePrueba(p,ahora))
-      .sort((a,b)=>a.at-b.at).slice(0,AVISOS_PRUEBA_MAX);
+    // pruebasConHora viene en orden de fecha y hora, así que la víspera junta
+    // las evaluaciones en el orden del día.
+    const lista=juntarVisperas(pruebasConHora(ahora,14).flatMap(p=>avisosDePrueba(p,ahora)))
+      .slice(0,AVISOS_PRUEBA_MAX);
     // isExactNotification y allowWhileIdle son de Android (iOS no los lee):
     // allowWhileIdle despierta al teléfono aunque esté en reposo.
     const exacta=lista.length?await alarmaExactaPermitida(ln):true;
@@ -102,14 +149,14 @@ async function programarAvisosPruebas(ahora){
   }catch(e){return 0;}
 }
 // iOS mantiene viva una Actividad hasta 8 horas: 6 antes de la prueba y las 2
-// que dura. Las próximas se mandan con su hora de partida (`desde`); desde
+// que dura. Una entrega no tiene sala, ni «Suerte» ni «¿cómo te fue?»: no va. Las próximas se mandan con su hora de partida (`desde`); desde
 // iOS 26 el teléfono las deja programadas y aparecen solas, con la app cerrada.
 const HORAS_ACTIVIDAD_ANTES=6,ACTIVIDADES_MAX=3;
 function sincronizarActividadesPrueba(ahora){
   if(esCuentaProfesor())return;
   const p=pluginWidgets();if(!p||typeof p.sincronizarActividades!=='function')return;
   ahora=ahora||new Date();
-  const vigentes=avisosPruebasActivos()&&S.onboardingDone?pruebasConHora(ahora,3).slice(0,ACTIVIDADES_MAX):[];
+  const vigentes=avisosPruebasActivos()&&S.onboardingDone?pruebasConHora(ahora,3).filter(x=>!x.entrega).slice(0,ACTIVIDADES_MAX):[];
   try{
     const r=p.sincronizarActividades({actividades:vigentes.map(x=>({clave:x.clave,ramoId:x.ramoId,ramo:x.ramo,sigla:x.sigla,
       color:x.color,evaluacion:x.evaluacion,sala:x.sala,inicio:x.inicio.getTime(),fin:x.fin.getTime(),
