@@ -60,5 +60,23 @@ chk('al quitarla no queda una nota vacía sobrando',run('S.ramos[0].categorias[0
 chk('una casilla con nombre propio del programa no se cambia',!/Agregar nota|Quitar la última/.test(cargar('fen',{...grupo([]),categorias:[
   {id:'c1',nombre:'Trabajos',peso:100,slots:2,directNota:true,notas:[],nombresCasillas:['Cápsulas','Talleres']}]}).html));
 
+console.log('\n=== Vaciar una nota se puede deshacer ===');
+run(`__avisos=[];showToast=(m,e,a)=>__avisos.push({m,a});`);
+cargar('fen',grupo([nota('a',6,{slot:0,nombre:'C1',fecha:'2026-10-18'}),nota('b',4,{slot:1})]));
+const antesDeVaciar=JSON.stringify(run('S.ramos[0].categorias[0].notas'));
+run(`setSlotNota('c1',0,'')`);
+const aviso=run('__avisos.at(-1)');
+chk('vaciar la casilla avisa qué nota se borró y ofrece deshacer',aviso.m==='Borraste la nota de C1'&&aviso.a&&aviso.a.etiqueta==='Deshacer');
+chk('la nota se borró de verdad',run(`S.ramos[0].categorias[0].notas.find(n=>n.slot===0)?.valor`)==null&&cerca(run('ramoAvg(S.ramos[0])'),4));
+run('__avisos.at(-1).a.alTocar()');
+chk('deshacer devuelve la nota con su nombre y fecha',JSON.stringify(run('S.ramos[0].categorias[0].notas'))===antesDeVaciar&&cerca(run('ramoAvg(S.ramos[0])'),5));
+run('__avisos=[]');run(`setSlotNota('c1',2,'')`);
+chk('vaciar una casilla que ya estaba vacía no ofrece deshacer',!run('__avisos.some(x=>x.a)'));
+cargar('fen',{...grupo([]),categorias:[{id:'c1',nombre:'Examen',peso:100,notas:[nota('e',5.5,{nombre:'Examen'})]}]});
+run(`__avisos=[];setDirectNota('c1','')`);
+chk('una nota directa vaciada también se puede deshacer',run('S.ramos[0].categorias[0].notas.length')===0&&run('__avisos.at(-1)?.a?.etiqueta')==='Deshacer');
+run('__avisos.at(-1).a.alTocar()');
+chk('y vuelve igual',run('S.ramos[0].categorias[0].notas[0]?.valor')===5.5);
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
