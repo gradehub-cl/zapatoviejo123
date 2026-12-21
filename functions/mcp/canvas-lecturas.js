@@ -142,7 +142,7 @@ export async function consultarCanvas(nombre, args, tokenMcp, request, env, sigl
     };
     const vinculo = { p_token: tokenMcp };
     const estado = await rpc('agente_datos', vinculo);
-    if (!estado) return { error: 'Esta conexión ya no es válida. Vuelve a vincular desde Ajustes.' };
+    if (!estado) return { error: 'Esta conexión ya no es válida: la persona la desconectó o la reemplazó por otra. Para volver a usarla, crea un enlace nuevo en GradeHub, en Perfil › Agentes conectados, y conéctalo de nuevo.' };
     const fila = await leerConexionServidor(env,rpc,'canvas_conexion_agente',vinculo);
     if (!fila) return { error: desconectado };
     const sigla = typeof args.sigla === 'string' && args.sigla.trim().toUpperCase();

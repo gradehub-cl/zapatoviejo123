@@ -108,15 +108,39 @@ function copiarRecuperativo(regla) {
   return { min: regla.min, max: regla.max, nota: regla.nota };
 }
 
-function buscarRamo(ramos, consulta) {
-  const q = norm(consulta);
-  if (!q) return null;
+// Para buscar, «Cálculo II», «calculo 2» y «Cálculo-II» son lo mismo: la gente
+// y los agentes escriben el número como les sale, y el nombre del ramo lo trae
+// en romano. Solo compara; el nombre que se muestra no cambia.
+const ROMANOS = { i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10' };
+const normBusqueda = s => norm(s).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(w => ROMANOS[w] || w).join(' ');
+
+function coincidenciasRamo(ramos, consulta) {
+  const q = norm(consulta), qb = normBusqueda(consulta);
+  if (!q) return [];
   // Las herramientas prometen «nombre o sigla»: «TTF012» también encuentra
   // Revelación y Fe, aunque la sigla no esté en el nombre.
-  return ramos.find(r => norm(r.nombre) === q)
+  const exacto = ramos.find(r => norm(r.nombre) === q)
     || ramos.find(r => norm(siglaDeRamo(r)) === q)
     || ramos.find(r => norm(r.origen && r.origen.ramoKey) === q)
-    || ramos.find(r => norm(r.nombre).includes(q));
+    || (qb && ramos.find(r => normBusqueda(r.nombre) === qb));
+  if (exacto) return [exacto];
+  // Una parte del nombre vale solo si calza con UN ramo. Con «Cálculo» y dos
+  // Cálculos en el semestre, antes se elegía el primero en silencio y la
+  // simulación (o la propuesta) caía en el ramo equivocado.
+  return qb ? ramos.filter(r => normBusqueda(r.nombre).includes(qb)) : [];
+}
+
+function buscarRamo(ramos, consulta) {
+  const encontrados = coincidenciasRamo(ramos, consulta);
+  return encontrados.length === 1 ? encontrados[0] : null;
+}
+
+// El error cuando no hay un único ramo: si el nombre calza con varios, se
+// nombran para que el agente pregunte cuál en vez de elegir uno.
+function mensajeRamoNoEncontrado(ramos, consulta, base = 'No encontré ese ramo') {
+  const varios = Array.isArray(ramos) ? coincidenciasRamo(ramos, consulta) : [];
+  if (varios.length < 2) return base;
+  return `«${String(consulta).trim()}» calza con más de un ramo: ${varios.map(r => r.nombre).join(', ')}. Pregunta cuál es y usa su nombre completo o su sigla.`;
 }
 
 // Las reglas que el ramo trae guardadas, para que el agente las vea y las
@@ -251,7 +275,11 @@ function examenDelRamo(r, calculo) {
 // evaluación, y sin ella la app usa 50 %. El puntaje máximo de cada evaluación
 // no se guarda en ninguna parte: eso va en `sinDato`.
 function exigenciaDelRamo(r) {
-  const valida = v => Number.isFinite(Number(v)) && Number(v) >= 1 && Number(v) <= 99 ? Number(v) : null;
+  // Como exigenciaValida en la app: «60 %» o «62,5» escritos a mano también valen.
+  const valida = v => {
+    const e = Number(typeof v === 'string' ? v.replace('%', '').replace(',', '.').trim() : v);
+    return v !== null && v !== '' && Number.isFinite(e) && e >= 1 && e <= 99 ? Math.round(e * 10) / 10 : null;
+  };
   if (valida(r.exigencia) !== null) return { porcentaje: valida(r.exigencia), origen: 'ramo' };
   if (valida(r.exigenciaPuntaje) !== null) return { porcentaje: valida(r.exigenciaPuntaje), origen: 'calculadora' };
   return { porcentaje: null, origen: null, texto: 'La persona no guardó exigencia para este ramo; la app usa 50 % por defecto. Pregúntala o léela del programa antes de convertir puntos.' };
@@ -450,7 +478,7 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
 
 function queNecesitoParaAprobar(ramos, args, tenant) {
   const ramo = buscarRamo(ramos, args.ramo);
-  if (!ramo) return { error: 'No encontré ese ramo', ramos: ramos.map(r => r.nombre) };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(ramos, args.ramo), ramos: ramos.map(r => r.nombre) };
   const escala = escalaDe(tenant);
   const meta = args.meta == null ? escala.aprueba : Number(args.meta);
   if (!enEscala(meta, escala)) return { error: `La meta debe ser una nota entre ${rangoEscala(escala).replace(' a ', ' y ')}.` };
@@ -547,7 +575,7 @@ const RAMO_NO_ENCONTRADO = 'No encontré ese ramo en el semestre. Revisa listar_
 
 async function guardarPropuestaFechas(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   const invalida = validarPropuestaFechas(args) || validarEvaluacionesDePropuesta(ramo, args.fechas);
   if (invalida) return { error: invalida };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
@@ -572,7 +600,7 @@ async function guardarPropuestaFechas(token, estado, args) {
 
 async function guardarPropuestaNotas(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   const invalida = validarPropuestaNotas(args, escalaDe(estado.tenant)) || validarEvaluacionesDePropuesta(ramo, args.notas);
   if (invalida) return { error: invalida };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
@@ -597,7 +625,7 @@ async function guardarPropuestaNotas(token, estado, args) {
 
 async function guardarPropuestaPauta(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   const evaluaciones = args.evaluaciones;
   const invalida = validarPropuestaPauta(args, escalaDe(estado.tenant));
   if (invalida) return { error: invalida };
@@ -637,7 +665,7 @@ async function guardarPropuestaPauta(token, estado, args) {
 // regla, para que la app no tenga que adivinar a cuál se refería el agente.
 async function guardarPropuestaAjustes(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   const invalida = validarPropuestaAjustes(args);
   if (invalida) return { error: invalida };
   const reglas = (Array.isArray(ramo.bonus) ? ramo.bonus : []).filter(b => b && typeof b.id === 'string');
@@ -769,7 +797,7 @@ async function retirarPropuesta(token, args) {
 // Horario de un ramo (#1444). Queda pendiente; la app lo revisa y lo guarda.
 async function guardarPropuestaHorario(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   const v = validarPropuestaHorario(args);
   if (v.error) return { error: v.error };
   const clave = String((ramo.origen && ramo.origen.ramoKey) || norm(ramo.nombre));
@@ -795,7 +823,7 @@ async function guardarPropuestaHorario(token, estado, args) {
 // propuesto para que el agente no proponga lo que ya está.
 async function guardarPropuestaDatosRamo(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   const invalida = validarPropuestaDatosRamo(args, escalaDe(estado.tenant));
   if (invalida) return { error: invalida };
   const actual = { seccion: ramo.seccion ?? null, creditos: ramo.creditos ?? null, notaFinal: ramo.notaOficial ?? null };
@@ -826,7 +854,7 @@ async function guardarPropuestaDatosRamo(token, estado, args) {
 // que el programa permite lo decide la app con sus reglas al revisarla.
 async function guardarPropuestaMarca(token, estado, args, tipo) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el dato.' };
   if (!textoCorto(args.evaluacion, 120)) return { error: 'Propuesta inválida: indica la evaluación como sale en ver_ramo.' };
   if (args.casilla != null && !(Number.isInteger(args.casilla) && args.casilla >= 1 && args.casilla <= 100)) return { error: 'Propuesta inválida: la casilla es un entero desde 1.' };
@@ -862,7 +890,7 @@ async function guardarPropuestaMarca(token, estado, args, tipo) {
 // ramo para no proponer algo que la app no podría aplicar.
 async function guardarPropuestaCambioClase(token, estado, args) {
   const ramo = ramoParaPropuesta(estado, args.ramo);
-  if (!ramo) return { error: RAMO_NO_ENCONTRADO };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO) };
   const v = validarCambioClase(args);
   if (v.error) return { error: v.error };
   const { fecha, inicio } = v.marca;
@@ -959,7 +987,7 @@ async function dejarAviso(token, estado, args) {
   let ramo = null;
   if (args.ramo != null) {
     ramo = ramoParaPropuesta(estado, args.ramo);
-    if (!ramo) return { error: RAMO_NO_ENCONTRADO.replace('Si falta, usa proponer_ramos con la fuente y espera a que la persona lo acepte.', 'O deja el aviso sin ramo.') };
+    if (!ramo) return { error: mensajeRamoNoEncontrado(estado.ramos, args.ramo, RAMO_NO_ENCONTRADO.replace('Si falta, usa proponer_ramos con la fuente y espera a que la persona lo acepte.', 'O deja el aviso sin ramo.')) };
   }
   try {
     const r = await rpc('dejar_aviso_agente', {
@@ -1295,13 +1323,18 @@ function impactoPendientes(ramos, ramo, meta, tenant) {
     .filter(x => x.casillas.length);
   const relleno = valorPorCategoria => pendientes.flatMap(({ cat, casillas }) =>
     casillas.map(casilla => ({ evaluacion: cat.nombre, valor: valorPorCategoria(cat), casilla })));
-  const finalCon = valorPorCategoria => {
+  // «Decide aprobar» se mide como la app: con la final oficial (3,95 es 4,0 en
+  // la UC) y las compuertas, no con el promedio crudo contra la meta.
+  const escenario = valorPorCategoria => {
     const clon = ramoSimulado(ramo, relleno(valorPorCategoria));
-    return calculoPara(ramos.map(x => (x === ramo ? clon : x)), tenant).ramoAvg(clon);
+    const calculo = calculoPara(ramos.map(x => (x === ramo ? clon : x)), tenant);
+    const valor = calculo.ramoAvg(clon);
+    return { valor, alcanza: valor !== null && alcanzaMetaOficial(calculo, clon, valor, meta, escala.aprueba) };
   };
   return pendientes.map(({ cat, casillas }) => {
-    const mejor = finalCon(c => (c === cat ? escala.max : basePendiente));
-    const peor = finalCon(c => (c === cat ? escala.min : basePendiente));
+    const conMejor = escenario(c => (c === cat ? escala.max : basePendiente));
+    const conPeor = escenario(c => (c === cat ? escala.min : basePendiente));
+    const mejor = conMejor.valor, peor = conPeor.valor;
     if (mejor === null || peor === null) return null;
     return {
       evaluacion: cat.nombre,
@@ -1315,7 +1348,7 @@ function impactoPendientes(ramos, ramo, meta, tenant) {
       // Cuánto se mueve la nota final entre el mejor y el peor caso: es el
       // orden en que conviene repartir las horas.
       mueveLaFinal: Math.round((mejor - peor) * 100) / 100,
-      decideAprobar: peor < meta && mejor >= meta,
+      decideAprobar: !conPeor.alcanza && conMejor.alcanza,
     };
   }).filter(Boolean).sort((a, b) => b.mueveLaFinal - a.mueveLaFinal);
 }
@@ -1345,7 +1378,7 @@ function porRegistrar(ramos, hoy, diasAtras = 45) {
 
 function simular(ramos, args, tenant) {
   const ramo = buscarRamo(ramos, args.ramo);
-  if (!ramo) return { error: 'No encontré ese ramo', ramos: ramos.map(r => r.nombre) };
+  if (!ramo) return { error: mensajeRamoNoEncontrado(ramos, args.ramo), ramos: ramos.map(r => r.nombre) };
   const escala = escalaDe(tenant);
   const meta = args.meta == null ? escala.aprueba : Number(args.meta);
   if (!enEscala(meta, escala)) return { error: `La meta debe ser una nota entre ${rangoEscala(escala).replace(' a ', ' y ')}.` };
@@ -1403,7 +1436,7 @@ function simular(ramos, args, tenant) {
 // ya vive en el motor. Es una herramienta aparte a propósito: ninguna otra pide
 // puntos, cada evaluación pide su nota (#735). Sin exigencia dicha se usa la
 // del ramo; sin ramo ni exigencia, 50 %, y la respuesta lo dice.
-function puntajeANota(ramos, args) {
+function puntajeANota(ramos, args, tenant) {
   const puntaje = Number(args.puntaje), total = Number(args.total);
   if (!Number.isFinite(puntaje) || !Number.isFinite(total) || total <= 0 || puntaje < 0 || puntaje > total) {
     return { error: 'El puntaje tiene que ser un número entre 0 y el total, y el total mayor que 0.' };
@@ -1415,17 +1448,21 @@ function puntajeANota(ramos, args) {
     origen = 'pedida';
   } else if (args.ramo != null) {
     const r = buscarRamo(ramos, args.ramo);
-    if (!r) return { error: 'No encontré ese ramo', ramos: ramos.map(x => x.nombre) };
+    if (!r) return { error: mensajeRamoNoEncontrado(ramos, args.ramo), ramos: ramos.map(x => x.nombre) };
     const guardada = exigenciaDelRamo(r);
     if (guardada.porcentaje !== null) { exigencia = guardada.porcentaje; origen = guardada.origen; }
   }
   if (exigencia === null) { exigencia = 50; origen = 'por_defecto'; }
   const convertir = motorCompartido && motorCompartido.gh_notaDesdePuntaje;
-  const r = typeof convertir === 'function' ? convertir(puntaje, total, { exigencia: exigencia / 100 }) : null;
+  // En la escala de la cuenta, como canvas-notas.js en la app: en la USM, 100
+  // de 100 es 100 y no 7.
+  const escala = escalaDe(tenant);
+  const r = typeof convertir === 'function' ? convertir(puntaje, total, { exigencia: exigencia / 100, nmin: escala.min, naprob: escala.aprueba, nmax: escala.max }) : null;
   if (!r) return { error: 'No se pudo convertir ese puntaje.' };
   return {
     puntaje, total, exigencia, origenExigencia: origen,
-    nota: r.nota, notaSinRedondear: Math.round(r.cruda * 1000) / 1000, puntajeAprobacion: Math.round(r.puntajeAprobacion * 100) / 100,
+    nota: Math.min(escala.max, Math.max(escala.min, r.nota)),
+    ...(escalaComun(escala) ? {} : { escala: { min: escala.min, max: escala.max, aprueba: escala.aprueba } }), notaSinRedondear: Math.round(r.cruda * 1000) / 1000, puntajeAprobacion: Math.round(r.puntajeAprobacion * 100) / 100,
     ...(origen === 'por_defecto' ? { supuesto: 'No hay exigencia del ramo guardada: se usó 50 %. Si el programa dice otra, vuelve a pedirla con «exigencia».' } : {}),
   };
 }
@@ -1616,7 +1653,7 @@ function despachar(nombre, estado, args) {
 
   if (nombre === 'ver_ramo') {
     const r = buscar(args.ramo);
-    if (!r) return { error: 'No encontré ese ramo', ramos: ramos.map(x => x.nombre) };
+    if (!r) return { error: mensajeRamoNoEncontrado(ramos, args.ramo), ramos: ramos.map(x => x.nombre) };
     const calculo = calculoPara(ramos, tenant);
     const reglas = reglasDelRamo(r, calculo);
     // La casilla se cuenta desde 1, como la dice la persona y como la piden
@@ -1744,7 +1781,7 @@ function despachar(nombre, estado, args) {
   }
 
   if (nombre === 'puntaje_a_nota') {
-    return puntajeANota(ramos, args);
+    return puntajeANota(ramos, args, tenant);
   }
 
   if (nombre === 'que_necesito_para_aprobar') {
@@ -1839,7 +1876,7 @@ export async function onRequestPost({ request, params, env = {} }) {
       return error(id, -32000, 'GradeHub no está disponible');
     }
     // Token vencido o revocado: la RPC devuelve null y acá se corta.
-    if (!estado) return error(id, -32001, 'Esta conexión ya no es válida. Vuelve a vincular desde Ajustes.');
+    if (!estado) return error(id, -32001, 'Esta conexión ya no es válida: la persona la desconectó o la reemplazó por otra. Para volver a usarla, crea un enlace nuevo en GradeHub, en Perfil › Agentes conectados, y conéctalo de nuevo.');
 
     if (nombre === 'listar_propuestas' || nombre === 'retirar_propuesta') {
       const resultado = nombre === 'listar_propuestas' ? await listarPropuestas(token) : await retirarPropuesta(token, argumentos);
