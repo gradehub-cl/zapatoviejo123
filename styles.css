@@ -8615,7 +8615,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 @media(min-width:1024px){:root .home-pasos,:root .home-semestres,:root .rp,:root .arma-horario-cuerpo{max-width:760px;}}
 
 /* ─── Tu próximo semestre: tomas de ramos y mini Plan A (src/app/tomas-ramos.js) ───
-   Solo entre semestres (sin ramos en curso). Una tarjeta con la próxima toma
+   Entre semestres y, con ramos en curso o en TAV, en temporada de toma. Una tarjeta con la próxima toma
    arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
    En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
    ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
@@ -8654,7 +8654,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .tomas-mini-b{border-radius:2px;background:var(--px-barra,var(--px-c));}
 :root .tomas-mini-b.ayu{opacity:.45;}
 :root .tomas-fila:focus-visible,:root .tomas-plan:focus-visible,:root .tomas-agregar:focus-visible,:root .tomas-form button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
-/* Computador: la tarjeta a la derecha de los pasos, donde sobraba espacio. */
+/* Computador: la tarjeta a la derecha de los pasos, donde sobraba espacio.
+   Solo entre semestres; con ramos en curso va en el flujo, bajo el promedio. */
 @media(min-width:1200px){
   :root #screen-home.con-tomas>.scroll{display:grid;grid-template-columns:minmax(0,760px) minmax(300px,360px);column-gap:32px;align-content:start;}
   :root #screen-home.con-tomas>.scroll>*{grid-column:1;}
