@@ -29,7 +29,10 @@ assert.equal(antes,run(`JSON.stringify(prepararCatalogoClases([${JSON.stringify(
 const valoracion=run('valoracionDirectorioHTML({total:3,promedio:4.7})');
 assert(valoracion.includes('4,7 de 5 estrellas'),'coma decimal, como el bloque de reseñas del perfil');
 assert(!/\d\.\d/.test(valoracion),'la tarjeta no muestra «4.7» con punto');
-for(const estado of [null,{total:0,promedio:null},{total:2,promedio:5},{total:3,promedio:0},{total:3,promedio:8}])
+// Con 1 o 2 reseñas se dice cuántas, sin promedio: «Sin valoraciones» sería falso.
+assert(run('valoracionDirectorioHTML({total:2,promedio:5})').includes('2 valoraciones'));
+assert(!run('valoracionDirectorioHTML({total:1,promedio:5})').includes('★'),'con una reseña no hay estrellas');
+for(const estado of [null,{total:0,promedio:null},{total:3,promedio:0},{total:3,promedio:8}])
   assert(run(`valoracionDirectorioHTML(${JSON.stringify(estado)})`).includes('Sin valoraciones'));
 assert(!run("tarjetaDirectorioHTML({destacado:true},{previa:true})").includes('>Destacado<'),'el espacio superior se reserva para la valoración');
 const tarjeta=run("tarjetaDirectorioHTML({nombre_publico:'Academia de ejemplo',etiqueta:'Clases STEM'},{previa:true})");

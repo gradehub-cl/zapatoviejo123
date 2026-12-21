@@ -1520,17 +1520,33 @@ const CURSOS_MALLA_UCHILE={
   // Contador Auditor, plan 2020 (Secretaría de Estudios FEN: «ND MOD 1B 2020»),
   // para ingresos hasta 2025. PDF malla_ca2020.pdf de pregrado.fen.uchile.cl,
   // sin créditos por ramo. Fuera: Libre I-III, Electivos I-III.
+  // Contador Auditor, plan 2013 (D.U. 18083 de 2013): ingresos 2013 a 2019.
+  // «06. Malla_CA.pdf» de Secretaría de Estudios FEN (Decretos ND 2013), leída
+  // en el visor público de Drive; suma 300 créditos. Fuera: Libre I-IV,
+  // Electivos I-VI.
+  'UCH-CA-2013':{
+    1:[["Gestión y empresa",null,6],["Introducción a la economía",null,6],["Matemáticas I",null,6],["Tecnologías y sistemas de información",null,4],["Entorno social",null,4],["Taller de contextualización",null,2],["Inglés I",null,2]],
+    2:[["Introducción a recursos humanos",null,4],["Contabilidad I",null,6],["Introducción a la microeconomía",null,6],["Matemáticas II",null,6],["Entorno legal",null,4],["Taller de habilidades",null,2],["Inglés II",null,2]],
+    3:[["Introducción a finanzas",null,4],["Contabilidad II",null,6],["Introducción a la macroeconomía",null,6],["Matemáticas III",null,6],["Introducción a la estadística",null,6],["Inglés III",null,2]],
+    4:[["Auditoría y riesgo empresarial",null,6],["Fundamentos de costos",null,6],["Matemáticas IV",null,6],["Análisis de datos",null,6],["Taller de integración profesional",null,2],["Inglés IV",null,2]],
+    5:[["Costos y presupuestos",null,6],["Juegos y estrategia",null,6],["Análisis contable",null,6],["Econometría aplicada",null,6],["Sistemas de administración de base de datos",null,6],["Inglés V",null,2]],
+    6:[["Análisis y planificación financiera",null,6],["Control de gestión",null,6],["Ejecución de proyectos de auditoría",null,6],["Derecho tributario",null,6],["Inglés VI",null,2]],
+    7:[["Finanzas",null,6],["Gestión de procesos de negocios",null,6],["Contabilidad avanzada",null,6],["Infraestructura de tecnología informática",null,4],["Impuesto tipo consumo",null,6]],
+    8:[["Taller de contabilidad y auditoría",null,6],["Contabilidad para las decisiones",null,6],["Auditoría TIC",null,4],["Renta personal",null,6],["Renta empresarial",null,6]],
+    9:[["Práctica profesional I",null,12]],
+    10:[["Práctica profesional II",null,12]],
+  },
   'UCH-CA-2020':{
-    1:[["Tecnologías y sistemas de información",null,null],["Métodos matemáticos I",null,null],["Introducción a la economía",null,null],["Gestión y empresas",null,null],["Inglés I",null,null]],
-    2:[["Aplicaciones de manejo de datos",null,null],["Métodos matemáticos II",null,null],["Introducción a la microeconomía",null,null],["Contabilidad I",null,null],["Entorno social y profesional",null,null]],
-    3:[["Estadística I",null,null],["Métodos matemáticos III",null,null],["Introducción a la macroeconomía",null,null],["Contabilidad II",null,null],["Inglés II",null,null]],
-    4:[["Estadística II",null,null],["Introducción a las finanzas",null,null],["Auditoría I: gestión de riesgos",null,null],["Fundamentos de costos",null,null],["Inglés III",null,null],["Taller de integración profesional",null,null]],
-    5:[["Métodos cuantitativos",null,null],["Tributación I: economía de los impuestos",null,null],["Análisis contable",null,null],["Costos y presupuestos",null,null],["Inglés IV",null,null],["Entorno legal",null,null]],
-    6:[["Análisis y planificación financiera",null,null],["Tributación II: derecho tributario",null,null],["Auditoría II: fundamento de auditoría",null,null],["Control de gestión",null,null]],
-    7:[["Gestión financiera corporativa",null,null],["Tributación III: renta empresarial",null,null],["Auditoría III: ejecución de proyectos de auditoría",null,null],["Costos avanzados",null,null],["Contabilidad avanzada",null,null]],
-    8:[["Tecnología y base de datos para auditoría",null,null],["Gestión de procesos de negocios",null,null],["Tributación IV: renta personal",null,null],["Tributación V: impuesto tipo consumo",null,null],["Taller de contabilidad y auditoría",null,null]],
-    9:[["Tributación VI: tributación contemporánea",null,null],["Auditoría IV: auditoría TIC",null,null],["Contabilidad para las decisiones",null,null],["Práctica profesional I",null,null]],
-    10:[["Práctica profesional II",null,null]],
+    1:[["Tecnologías y sistemas de información",null,6],["Métodos matemáticos I",null,6],["Introducción a la economía",null,6],["Gestión y empresas",null,6],["Inglés",null,4]],
+    2:[["Aplicaciones de manejo de datos",null,6],["Métodos matemáticos II",null,6],["Introducción a la microeconomía",null,6],["Contabilidad I",null,6],["Entorno social y profesional",null,4],["Inglés I",null,4]],
+    3:[["Estadística I",null,6],["Métodos matemáticos III",null,6],["Introducción a la macroeconomía",null,6],["Contabilidad II",null,6],["Inglés II",null,4]],
+    4:[["Estadística II",null,6],["Introducción a las finanzas",null,6],["Auditoría I: gestión de riesgos",null,6],["Fundamentos de costos",null,6],["Inglés III",null,4],["Taller de integración profesional",null,2]],
+    5:[["Métodos cuantitativos I",null,6],["Tributación I: economía de los impuestos",null,6],["Análisis contable",null,6],["Costos y presupuestos",null,6],["Inglés IV",null,4],["Entorno legal",null,4]],
+    6:[["Análisis y planificación financiera",null,6],["Tributación II: derecho tributario",null,6],["Auditoría II: fundamento de auditoría",null,6],["Control de gestión",null,6]],
+    7:[["Gestión financiera corporativa",null,6],["Tributación III: renta empresarial",null,6],["Auditoría III: ejecución de proyectos de auditoría",null,6],["Costos avanzados",null,6],["Contabilidad avanzada",null,6]],
+    8:[["Tecnología y base de datos para auditoría",null,6],["Gestión de procesos de negocios",null,6],["Tributación IV: renta personal",null,6],["Tributación V: impuesto tipo consumo",null,6],["Taller de contabilidad y auditoría",null,6]],
+    9:[["Tributación VI: tributación contemporánea",null,6],["Auditoría IV: auditoría TIC",null,6],["Contabilidad para las decisiones",null,6],["Práctica profesional I",null,12]],
+    10:[["Práctica profesional II",null,12]],
   },
   // Derecho, plan del D.U. 2093 de 2002 (versión 21-11-2018), vigente para
   // las cohortes 2021 y anteriores (art. 72 del D.U. 35735). El decreto da

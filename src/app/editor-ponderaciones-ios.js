@@ -48,7 +48,7 @@ function atajoPonderaciones(filas,tipo,cantidad,peso){
   const automaticas=todas.filter(f=>f.autoPeso);
   const centesimas=10000-centesimasPonderaciones(todas.filter(f=>!f.autoPeso));
   if(centesimas<automaticas.length)
-    return {error:'No alcanza el porcentaje disponible. Baja un peso y vuelve a intentar.',campo:esPruebas?'cantidad':'peso'};
+    return {error:'No alcanza el porcentaje disponible. Baja un peso e intenta de nuevo.',campo:esPruebas?'cantidad':'peso'};
   const partes=dividirCentesimasPonderaciones(centesimas,automaticas.length);
   return {nuevas,pesos:automaticas.map((fila,i)=>[fila,partes[i]/100])};
 }

@@ -271,7 +271,7 @@ const CARRERAS_DECLARABLES={
     {n:'Diseño en Comunicación Visual',malla:'USACH-DISENO-EN-COMUNICACION-VISUAL',semestres:9},
     {n:'Diseño Industrial'},
     {n:'Enfermería',malla:'USACH-ENFERMERIA'},
-    {n:'Gestión de Personas'},
+    {n:'Gestión de Personas',malla:'USACH-GESTION-DE-PERSONAS',semestres:9},
     {n:'Ingeniería Civil Biomédica',malla:'USACH-INGENIERIA-CIVIL-BIOMEDICA'},
     {n:'Ingeniería Civil en Ambiente',malla:'USACH-INGENIERIA-CIVIL-EN-AMBIENTE'},
     {n:'Ingeniería Civil en Biotecnología',malla:'USACH-INGENIERIA-CIVIL-EN-BIOTECNOLOGIA'},
@@ -291,7 +291,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Mecatrónica',malla:'USACH-INGENIERIA-CIVIL-MECATRONICA'},
     {n:'Ingeniería Comercial en Administración de Empresas',alias:['Comercial']},
     {n:'Ingeniería Comercial en Economía',alias:['Comercial']},
-    {n:'Ingeniería de Alimentos'},
+    {n:'Ingeniería de Alimentos',malla:'USACH-INGENIERIA-DE-ALIMENTOS'},
     {n:'Ingeniería de Ejecución en Climatización',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-CLIMATIZACION',semestres:8},
     {n:'Ingeniería de Ejecución en Computación e Informática',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-COMPUTACION-E-INFORMATICA',semestres:8},
     {n:'Ingeniería de Ejecución en Electricidad',malla:'USACH-INGENIERIA-DE-EJECUCION-EN-ELECTRICIDAD',semestres:8},
@@ -340,8 +340,8 @@ const CARRERAS_DECLARABLES={
   // de Productos se rediseñaron (planes 2025 y 2026, según la Dirección de
   // Estudios): el plan nuevo sale del PDF 2026 de la ficha y el antiguo de su
   // tabla «Plan de Estudios», separados por año de ingreso como Contador
-  // Auditor en la FEN. Sin malla: el plan nuevo de Minas y de Física (PDF sin
-  // texto), los planes antiguos sin tabla y las dos vespertinas por
+  // Auditor en la FEN. Sin malla: el plan nuevo de Minas (enlace al PDF
+  // roto), los planes antiguos sin tabla y las dos vespertinas por
   // trimestres. Detalle en docs/mallas-usm.md. `semestres` es la duración
   // cuando es menor a 10 (técnicos, ejecuciones, ingenierías de 8).
   usm:[
@@ -360,7 +360,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Electrónica (plan 2025)',malla:'USM-INGENIERIA-CIVIL-ELECTRONICA-2025',desdeIngreso:2025,alias:['Electrónica']},
     {n:'Ingeniería Civil en Biotecnología',malla:'USM-INGENIERIA-CIVIL-EN-BIOTECNOLOGIA'},
     {n:'Ingeniería Civil Física',malla:'USM-INGENIERIA-CIVIL-FISICA',hastaIngreso:2024},
-    {n:'Ingeniería Civil Física (plan 2025)',desdeIngreso:2025},
+    {n:'Ingeniería Civil Física (plan 2025)',malla:'USM-INGENIERIA-CIVIL-FISICA-2025',desdeIngreso:2025},
     {n:'Ingeniería Civil Industrial',malla:'USM-INGENIERIA-CIVIL-INDUSTRIAL',hastaIngreso:2024,alias:['Industrial']},
     {n:'Ingeniería Civil Industrial (plan 2025)',malla:'USM-INGENIERIA-CIVIL-INDUSTRIAL-2025',desdeIngreso:2025,alias:['Industrial']},
     {n:'Ingeniería Civil Industrial Vespertina (ICIPEV)',alias:['Vespertino']},
@@ -522,7 +522,7 @@ const CARRERAS_DECLARABLES={
   ],
   // Universidad San Sebastián: las 33 carreras de admisión 2027
   // (admision.uss.cl/carreras, 14-12-2026); Tecnología Médica va por mención.
-  // Malla de los PDF oficiales de cada carrera; Medicina, Odontología,
+  // Malla de los PDF oficiales de cada carrera; Medicina,
   // Bachillerato y Literatura sin malla legible. Fuentes: docs/mallas-uss.md.
   uss:[
     {n:'Administración en Ecoturismo',malla:'USS-ADMINISTRACION-EN-ECOTURISMO',semestres:8},
@@ -550,7 +550,7 @@ const CARRERAS_DECLARABLES={
     {n:'Medicina Veterinaria',malla:'USS-MEDICINA-VETERINARIA',semestres:10},
     {n:'Nutrición y Dietética',malla:'USS-NUTRICION-Y-DIETETICA',semestres:10},
     {n:'Obstetricia',malla:'USS-OBSTETRICIA',semestres:10},
-    {n:'Odontología'},
+    {n:'Odontología',malla:'USS-ODONTOLOGIA',semestres:12,alias:['Dental']},
     {n:'Pedagogía en Educación Básica',malla:'USS-PEDAGOGIA-EN-EDUCACION-BASICA',semestres:10,alias:['Pedagogía Básica']},
     {n:'Pedagogía en Educación Diferencial',malla:'USS-PEDAGOGIA-EN-EDUCACION-DIFERENCIAL',semestres:10,alias:['Pedagogía Diferencial']},
     {n:'Pedagogía en Inglés',malla:'USS-PEDAGOGIA-EN-INGLES',semestres:10},
@@ -750,6 +750,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería en Información y Control de Gestión',malla:'IICG',alias:['IICG','Control de Gestión']},
     {n:'Contador Auditor (plan 2026)',malla:'UCH-CA-2026',desdeIngreso:2026,alias:['Auditoría','Mod 1D']},
     {n:'Contador Auditor',malla:'UCH-CA-2020',hastaIngreso:2025,semestres:10,alias:['Auditoría']},
+    {n:'Contador Auditor (plan 2013)',malla:'UCH-CA-2013',hastaIngreso:2019,semestres:10,alias:['Contador Auditor','Auditoría']},
     // Ciencias Físicas y Matemáticas. Se entra al Plan Común y la especialidad
     // se elige después: igual que los majors UC, las especialidades no salen
     // en el onboarding y se eligen desde Ajustes (Lucas, 2026-11-23).

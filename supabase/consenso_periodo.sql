@@ -543,7 +543,11 @@ create or replace function public.catalog_consensus_periodo(p_tenant text,p_peri
 returns table(ramo text,ramo_key text,estructura jsonb,huella text,respaldos integer,periodo text,seccion integer)
 language plpgsql volatile security definer set search_path='' as $$
 begin
- if not public.programas_permitir_consenso(p_tenant,p_periodo,p_seccion) then return; end if;
+ -- Sin programas_proteccion.sql aplicado (to_regprocedure nulo) entrega como antes,
+  -- en vez de fallar para todos. IF anidado: SQL no asegura el orden de un AND.
+  if to_regprocedure('public.programas_permitir_consenso(text,text,integer)') is not null then
+    if not public.programas_permitir_consenso(p_tenant,p_periodo,p_seccion) then return; end if;
+  end if;
  return query select * from public.catalog_consensus_periodo_datos(p_tenant,p_periodo,p_seccion);
 end;
 $$;

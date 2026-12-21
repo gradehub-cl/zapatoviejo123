@@ -170,7 +170,7 @@ async function cambiarClaveCuenta(form){
     }else if(e instanceof TypeError||e?.name==='AuthRetryableFetchError'||e?.status===0){
       el('estado').textContent='No pudimos confirmar el cambio. Revisa tu conexión a internet.';
     }else{
-      el('estado').textContent='No pudimos cambiar la contraseña. Inténtalo de nuevo.';
+      el('estado').textContent='No pudimos cambiar la contraseña. Intenta de nuevo.';
     }
     return false;
   }finally{

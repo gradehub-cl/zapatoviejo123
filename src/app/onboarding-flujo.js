@@ -13,6 +13,7 @@ function obTrackPaso(){
 // la malla de otra universidad. `obStepValid(2)` ya exige un tenant; lo que faltaba
 // era no dárselo puesto.
 function obIniciar(){
+  obOrdenUniversidadPrimero=false;
   obStep=1;obPasosVistos.clear();selectedTenant=null;obEnviandoProfesor=false;
   // Solo el borrador del onboarding: no modifica el semestre de S.
   obGeneracion=null;selectedSem=1;obSemManual=false;obVerano=false;obSemInvalido=false;
@@ -33,6 +34,25 @@ function obIniciar(){
   montarRuletasOnboarding();renderTenantPick();obRender();checkOb();
   // QR de bienvenida de un centro: deja la universidad elegida si nadie eligió.
   if(typeof aplicarBienvenidaCentro==='function')aplicarBienvenidaCentro().catch(()=>{});
+  decidirOrdenOnboarding();
+}
+// La prueba A/B se decide antes de que se vea el primer paso: la pantalla
+// espera a lo más OB_ESPERA_PRUEBA_MS sin mostrarse (los flags se piden al
+// entrar con la cuenta, así que casi siempre ya están). Si no llegan, va el
+// orden de siempre y esa persona no cuenta en la prueba.
+const OB_ESPERA_PRUEBA_MS=1200;
+let obPruebaGeneracion=0;
+function decidirOrdenOnboarding(){
+  const screen=typeof document!=='undefined'&&document.getElementById('screen-onboard');
+  const gen=++obPruebaGeneracion;
+  if(obTipo==='profesor'||typeof esperarVarianteExperimento!=='function'){if(screen)screen.classList.remove('ob-decidiendo');return;}
+  if(screen)screen.classList.add('ob-decidiendo');
+  esperarVarianteExperimento('onboarding-universidad-primero',OB_ESPERA_PRUEBA_MS).then(v=>{
+    if(gen!==obPruebaGeneracion)return;
+    if(screen)screen.classList.remove('ob-decidiendo');
+    if(v!=='universidad-primero'||obTipo==='profesor'||obStep!==1)return;
+    obOrdenUniversidadPrimero=true;obStep=obPasos()[0];obRender();
+  });
 }
 
 function obRender(){
@@ -281,7 +301,7 @@ function mostrarRamosCargados(cantidad,oficiales){
       </div>
       ${ofertaFichaOnboardingHTML()}
       <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ir a Inicio</button></div>`;
-    openModal();return;
+    openModal();abrirLinkAmigoAlCerrar();return;
   }
 
   const ramosTxt=`${cantidad} ramo${cantidad!==1?'s':''} agregado${cantidad!==1?'s':''}`;
@@ -313,5 +333,12 @@ function mostrarRamosCargados(cantidad,oficiales){
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}
     <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ver mis ramos</button></div>`;
-  openModal();
+  openModal();abrirLinkAmigoAlCerrar();
+}
+// Llegó por el link de un amigo o de un grupo: durante el onboarding el link
+// espera (abrirAmigoPendiente no saca a nadie de ahí) y se abre al cerrar esta
+// hoja. closeModal llama alCancelarAgregarRamo al cerrar, sea como sea.
+function abrirLinkAmigoAlCerrar(){
+  if(typeof hayLinkAmigoPendiente!=='function'||!hayLinkAmigoPendiente())return;
+  alCancelarAgregarRamo=()=>{if(typeof abrirAmigoPendiente==='function')abrirAmigoPendiente();};
 }

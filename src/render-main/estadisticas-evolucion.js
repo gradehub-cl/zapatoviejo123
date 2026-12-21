@@ -28,10 +28,19 @@ function seriePromedioNotas(ramos){
     eventos.push({...fechaNotaEvolucion(n,c),ri,ci,ni,nombre:nombreNotaCasilla(r,c,n),ramo:r.nombre,nota:n.valor,orden:eventos.length});
   })));
   eventos.sort((a,b)=>a.tiempo===null&&b.tiempo===null?a.orden-b.orden:a.tiempo===null?-1:b.tiempo===null?1:a.tiempo-b.tiempo||a.orden-b.orden);
+  // Cada nota nueva cambia un solo ramo. Si ningún ramo depende de otro (sin
+  // vínculo teoría/lab ni cierre incompleto, que mira el semestre entero), la
+  // nota de los demás no cambia y se recuerda: con 7 ramos y 70 notas eran 490
+  // cálculos de ramo por curva, y ahora 70. Con dependencias se calcula todo,
+  // como siempre.
+  const independientes=copia.every(r=>!r.cierreIncompleto&&!ramoVinculado(r,copia));
+  const memo=new Map();
+  const notaDe=independientes?r=>{if(!memo.has(r))memo.set(r,notaRamoParaResumen(r,copia));return memo.get(r);}:undefined;
   let previo=null;
   return eventos.map(e=>{
     copia[e.ri].categorias[e.ci].notas[e.ni].valor=e.nota;
-    const valor=gpa(copia);
+    memo.delete(copia[e.ri]);
+    const valor=gpa(copia,notaDe);
     const punto={...e,valor,delta:valor!==null&&previo!==null?valor-previo:null};
     if(valor!==null)previo=valor;
     return punto;
@@ -53,13 +62,17 @@ function textoDeltaEvolucion(delta){
   if(Math.abs(delta)<0.005)return 'Sin cambio';
   return (delta>0?'+':'−')+fmtDiferenciaPromedio(Math.abs(delta));
 }
+// «puntos» solo acompaña a una cifra: ni «Primer promedio» ni «Sin cambio» la llevan.
+function sufijoPuntosEvolucion(delta){
+  return delta===null||Math.abs(delta)<0.005?'':' puntos';
+}
 function hitosEvolucionHTML(puntos,limite){
   const recientes=[...puntos].reverse();
   return `<ol class="stats-evolucion-hitos" role="list" aria-label="Notas de más reciente a más antigua">${recientes.slice(0,limite).map(p=>{
     const sube=p.delta!==null&&p.delta>=0.005,baja=p.delta!==null&&p.delta<=-0.005;
     return `<li><div class="stats-hito-evaluacion"><strong>${esc(p.nombre)}</strong><span>${esc(p.ramo)}</span><span>${p.fecha?`<time datetime="${esc(p.fecha)}">${esc(textoFechaEvolucion(p))}</time>`:'Sin fecha'}</span></div>
       <div class="stats-hito-nota"><span>Nota</span><strong class="${colorClass(p.nota)}" style="color:${getColor(p.nota)}">${nf(p.nota,2)}</strong></div>
-      <p class="stats-hito-promedio">Promedio ${p.valor===null?'—':fmtPromedioGeneral(p.valor)} <span class="${sube?'es-sube':baja?'es-baja':'es-igual'}">${sube?'↑ ':baja?'↓ ':''}${esc(textoDeltaEvolucion(p.delta))}${p.delta===null||Math.abs(p.delta)<0.005?'':' puntos'}</span></p></li>`;
+      <p class="stats-hito-promedio">Promedio ${p.valor===null?'—':fmtPromedioGeneral(p.valor)} <span class="${sube?'es-sube':baja?'es-baja':'es-igual'}">${sube?'↑ ':baja?'↓ ':''}${esc(textoDeltaEvolucion(p.delta))}${sufijoPuntosEvolucion(p.delta)}</span></p></li>`;
   }).join('')}</ol>${recientes.length>limite?`<button type="button" class="stats-linea-mas" data-accion="verMasLineaTiempoStats">Ver más</button>`:''}`;
 }
 function lineaTiempoEvolucionHTML(puntos){
@@ -90,7 +103,7 @@ function contenidoEvolucionStatsHTML(){
   const serie=validos.map(p=>({valor:p.valor,actual:p===validos[validos.length-1],x:validos.length===1?50:undefined,
     etiqueta:p.nombre+' · '+p.ramo,
     valorTexto:'Promedio '+fmtPromedioGeneral(p.valor),
-    detalle:textoFechaEvolucion(p)+' · Nota '+nf(p.nota,2)+' · '+textoDeltaEvolucion(p.delta)+(p.delta===null?'':' puntos'),
+    detalle:textoFechaEvolucion(p)+' · Nota '+nf(p.nota,2)+' · '+textoDeltaEvolucion(p.delta)+sufijoPuntosEvolucion(p.delta),
     lectura:`${p.nombre} de ${p.ramo}, ${textoFechaEvolucion(p)}, nota ${nf(p.nota,2)}. Promedio ${fmtPromedioGeneral(p.valor)}. ${textoDeltaEvolucion(p.delta)}.`}));
   // Una marca por punto de nota en la escala 1 a 7 y cada 10 en la de 0 a 100.
   // Todas con el formato de la escala («6,0», «5,0», «4,0»): antes solo la de
@@ -103,7 +116,7 @@ function contenidoEvolucionStatsHTML(){
   const media=mediaSerieGrafico(validos.map(p=>p.valor));
   const grafico=validos.length?htmlGraficoEvolucion(serie,'notas-estudiante','tu promedio en el tiempo',{
     recto:true,unPunto:true,piso,techo,referencia:media,destacada:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>notaDeEscala(n),
-    resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio en orden guardado.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
+    resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio, en el orden en que las guardaste.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
   }):`<p class="stats-evolucion-vacio">${puntos.length?'Aún no hay un promedio calculable para estas notas.':rangoEvolucionStats==='mes'?'No hay notas con fecha de este mes.':rangoEvolucionStats==='semana'?'No hay notas con fecha de esta semana.':'Todavía no hay notas para este rango.'}</p>`;
   const opciones=[['semana','Semana'],['mes','Mes'],['semestre','Semestre']];
   const fecha=p=>textoFechaEvolucion(p);

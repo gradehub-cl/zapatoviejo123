@@ -175,6 +175,26 @@ function renderStats(){
 // justamente eso, y si solo apareciera con historial ya existente no lo vería
 // nunca.
 // También lo usa la hoja «Tus semestres» de la app (ramos-profes.js).
+// El nivel que pinta getColorRamo, en vez del color: la fila del historial lo
+// dice en palabras para VoiceOver. Sigue sus mismos pasos y funciones, sin
+// umbrales propios; si getColorRamo cambia, esto cambia con él.
+function nivelColorRamo(r,n){
+  const oficial=notaRegistradaRamo(r);
+  if(oficial!==null)return nivelNota(oficial,true);
+  if(gatesActivas(r).length)return 'bad';
+  if(ramoCerradoAprobado(r,n))return 'good';
+  const nivel=nivelNota(notaFinalOficial(n,r),true);
+  return nivelRamo(r,n)==='warn'&&nivel==='good'?'warn':nivel;
+}
+// Nombre accesible de un ramo archivado: lo que se ve en la fila y, al final, la acción.
+function nombreVozHistRamo(r,avg,incompleto){
+  const nota=fmtNotaRamo(r,avg),estado={good:'aprobado',warn:'al borde',bad:'reprobado'}[nivelColorRamo(r,avg)];
+  const partes=[r.nombre,nota==='—'?'sin nota':nota];
+  if(estado)partes.push(estado);
+  if(incompleto)partes.push('Cierre incompleto');
+  if(r.creditos)partes.push(`${r.creditos} ${Number(r.creditos)===1?'crédito':'créditos'}`);
+  return partes.join(', ')+'. Editar promedio';
+}
 function historialStatsHTML(g,periodo,{grafico=true}={}){
     const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
     let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -183,7 +203,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
     </div><div class="stat-card stats-section-card stats-history-module">`;
     const acumulado=promedioAcumuladoCierre(validos);
     const politicaPromedio=gh_reglasNota(S.tenant).promedioAcademico;
-    if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Revisa las exclusiones en Editar ramo: los ramos sin marcar se incluyen. Se requieren créditos conocidos.':''}</p>`;
+    if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Cuentan todos los ramos con créditos, salvo los que excluyas en Editar ramo.':''}</p>`;
     if(!validos.length){
       hist+=`<p class="stats-hist-vacio">Agrega tus semestres anteriores para que cuenten en tu promedio de carrera.</p>`;
     }
@@ -209,16 +229,16 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
         const gpaColor=historialGpa!==null?getColor(historialGpa):'var(--fg3)';
         const ramosHistorial=h.ramos.filter(r=>r&&typeof r==='object');
         const ramosRows=ramosHistorial.map(r=>{
-          const avg=histRamoAvg(r,h.ramos);
-          return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="Editar promedio de ${esc(r.nombre)}">
-            <span class="hist-ramo-name">${esc(r.nombre)}${cierreRamoIncompleto(r,h.ramos)?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
+          const avg=histRamoAvg(r,h.ramos),incompleto=cierreRamoIncompleto(r,h.ramos);
+          return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="${esc(nombreVozHistRamo(r,avg,incompleto))}">
+            <span class="hist-ramo-name">${esc(r.nombre)}${incompleto?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
             <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
             <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
           </button>`;
         }).join('');
         hist+=`
           <div class="hist-card">
-            <div class="hist-header" role="button" tabindex="0" data-accion="toggleHist" data-args="${argsAccion(String(h.id))}">
+            <div class="hist-header" role="button" tabindex="0" data-accion="toggleHist" data-args="${argsAccion(String(h.id))}" aria-expanded="${isOpen?'true':'false'}" aria-controls="hist-body-${esc(String(h.id))}">
               <div style="flex:1;">
                 <div style="font-size:0.96875rem;font-weight:700;color:var(--fg);letter-spacing:-.01em;">${esc(h.label)}</div>
                 <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
@@ -226,7 +246,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
               <span class="hist-gpa" style="color:${gpaColor}">${historialGpa!==null?fmtPromedioGeneral(historialGpa):'—'}</span>
               ${iconoDespliegue(isOpen)}
             </div>
-            <div class="hist-body${isOpen?' open':''}">
+            <div class="hist-body${isOpen?' open':''}" id="hist-body-${esc(String(h.id))}">
               ${ramosRows||'<p style="font-size:0.8125rem;color:var(--fg3);">Sin ramos</p>'}
               <div class="hist-acciones">
                 <button type="button" class="hist-accion" data-accion="openRenombrarHistModal" data-args="${argsAccion(String(h.id))}">Editar</button>

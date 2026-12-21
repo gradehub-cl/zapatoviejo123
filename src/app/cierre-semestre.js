@@ -184,7 +184,7 @@ function guardarArchivoRevisado(){
   // de 2026-2 los guardaba como «2027-1».
   const label=etiquetaPeriodoRamos(),eraVerano=/-v$/.test(periodoDeRamosActuales()||'')||enVerano();
   const copias=copiasCierreSemestre(S.ramos,oficiales,label);
-  S.historial.unshift({id:uid(),label,archivedAt:Date.now(),careerSemestre:S.careerSemestre,gpa:gpa(copias),ramos:copias});
+  const fusionado=archivarEnHistorial(S.historial,{id:uid(),label,archivedAt:Date.now(),careerSemestre:S.careerSemestre,gpa:gpa(copias),ramos:copias});
   // Archivado el verano, lo que se agregue después ya es del semestre que viene.
   if(eraVerano)S.verano=null;
   // El semestre de carrera avanza al archivar, en la app y en la web (Lucas,
@@ -193,7 +193,9 @@ function guardarArchivoRevisado(){
   // archivar en la web lo dejaba igual. No sube al archivar el verano, en
   // temporada de TAV, en el último semestre ni en cuentas de profesor. Se
   // corrige desmarcando la casilla de la hoja o en Ajustes.
-  const siguiente=eraVerano||(typeof esCuentaProfesor==='function'&&esCuentaProfesor())?null:semestreSiguienteCierre(S,typeof enVerano==='function'&&enVerano());
+  // Si ese período ya estaba archivado (se le olvidó un ramo y lo archiva
+  // después), ya subió la primera vez: no vuelve a subir.
+  const siguiente=eraVerano||fusionado||(typeof esCuentaProfesor==='function'&&esCuentaProfesor())?null:semestreSiguienteCierre(S,typeof enVerano==='function'&&enVerano());
   if(siguiente)S.careerSemestre=siguiente;
   // La foto de Inicio se toma antes de vaciarlo: es la hoja que se guarda en la carpeta.
   const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre(label):null;
@@ -207,15 +209,31 @@ function guardarArchivoRevisado(){
   };
   if(foto)animarCierrePagina(foto).then(seguir,seguir);else seguir();
 }
+// Guarda el semestre archivado. Si ya hay una carpeta con ese período (archivó
+// 2026-2 y después agregó un ramo que se le había olvidado), los ramos van a
+// ESA carpeta y su promedio se recalcula: antes quedaban dos «2026-2», la
+// nueva con un solo ramo pasaba a ser «tu semestre anterior» en Inicio y
+// Estadísticas, y el semestre de carrera subía otra vez (21-12-2026).
+// Devuelve true si se juntó con una carpeta existente.
+function archivarEnHistorial(historial,entrada){
+  const previa=(historial||[]).find(h=>h&&h.label===entrada.label&&Array.isArray(h.ramos));
+  if(!previa){historial.unshift(entrada);return false;}
+  previa.ramos=previa.ramos.concat(entrada.ramos);
+  previa.gpa=gpa(previa.ramos);
+  return true;
+}
 function ofrecerCalificarTrasCierre(copias,label){if(typeof ofrecerCalificarRamosCerrados==='function')ofrecerCalificarRamosCerrados(copias,label);}
 
-// ─── SIGUIENTE PASO AL ARCHIVAR (solo app; Lucas, 2026-11-23) ───────────────
+// ─── SIGUIENTE PASO AL ARCHIVAR (Lucas, 2026-11-23; web desde 2026-12-20) ───
 // Una hoja muestra el semestre nuevo (ya subido al archivar, con una casilla
 // para deshacerlo) y lleva a la toma de ramos: armar el próximo semestre (UC)
 // o agregar los ramos de la malla. Solo app: hasta el lanzamiento, lo nuevo va
 // a la app; en la web basta un aviso.
+// En los tres canales desde el 2026-12-20 (regla de Lucas del 16-12: todo a
+// web, Android e iOS): en la web, archivar dejaba solo un aviso y no ofrecía
+// cargar el plan guardado en el armador.
 function siguientePasoCierreDisponible(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor();
+  return !esCuentaProfesor();
 }
 // N+1 si cabe en la carrera. En temporada de verano no se sube de semestre.
 function semestreSiguienteCierre(estado,enTav){

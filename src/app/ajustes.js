@@ -98,7 +98,7 @@ function openSettings(){
       <p class="settings-help">Revisamos cada postulación antes de que puedas publicar.</p>`;
     const estados={
       pendiente:['Tu postulación está en revisión.','Te avisamos cuando la revisemos.'],
-      aprobado:['Estás aprobado como profesor particular.','Preparas tus anuncios en la pestaña <b>Clases</b>.'],
+      aprobado:['Estás aprobado como profesor particular.','Prepara tus anuncios en la pestaña <b>Clases</b>.'],
       rechazado:['Tu postulación no fue aprobada.','Puedes escribirnos desde Sugerencias y comentarios para revisar el motivo.'],
       suspendido:['Tu acceso de profesor está suspendido.','Tus notas y tu semestre siguen igual. Escríbenos si crees que es un error.'],
     };
@@ -164,7 +164,7 @@ function openSettings(){
       <div id="s-canvas"><p class="settings-help">Revisando…</p></div>`
       :canvasIcsDisponible()?'<div id="s-canvas-ics"></div>':'<p class="settings-help settings-help-top">Canvas está disponible para '+new Intl.ListFormat('es',{type:'conjunction'}).format(Object.values(CANVAS_ICS_POR_TENANT).map(c=>c.universidad))+'.</p>';
     if(section==='calendario')return `
-      <p class="settings-help settings-help-top">Tus evaluaciones en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada algunas horas.</p>
+      <p class="settings-help settings-help-top">Tus evaluaciones y tus tomas de ramos en Google Calendar, Apple Calendar u Outlook. Se agrega una vez y se actualiza sola cada pocas horas, también de un semestre a otro: no hay que volver a vincularlo.</p>
       ${currentUser?`
       <label class="modal-label">Tu URL de suscripción</label>
       <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" data-accion="seleccionarTexto" data-args="[&quot;$this&quot;]"/></div>
@@ -186,8 +186,8 @@ function openSettings(){
         <input id="amigos-avisos" type="checkbox" role="switch"${avisosAmigosActivos()?' checked':''}></label>`:''}
       ${avisosPruebasDisponibles()?`${avisosAmigosEnAjustes()?'<div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>':''}
       <label class="modal-label">Avisos antes de tus evaluaciones</label>
-      <p class="settings-help" style="margin-top:0;">${enAppIOS()?'Para las evaluaciones con hora: último repaso, baño y agua, y el camino a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Solo en este iPhone.'
-        :'Para las evaluaciones con hora: la noche anterior y 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Solo en este teléfono.'}</p>
+      <p class="settings-help" style="margin-top:0;">${enAppIOS()?'Para las evaluaciones con hora: la noche anterior y 15 minutos antes, para caminar a la sala, con una cuenta regresiva en la pantalla de bloqueo. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este iPhone.'
+        :'Para las evaluaciones con hora: la noche anterior y 15 minutos antes, para caminar a la sala. Al terminar, te preguntamos cómo te fue. Las tareas y entregas, la noche anterior y 3 horas antes. Solo en este teléfono.'}</p>
       <div class="settings-data-actions" style="margin-bottom:0;"><button type="button" id="s-avisos-pruebas" data-accion="alternarAvisosPruebas">${avisosPruebasActivos()?'Desactivar avisos':'Activar avisos'}</button></div>
       <p class="settings-help" id="s-avisos-estado" role="status" aria-live="polite"></p>`:''}`;
     if(section==='apariencia')return `

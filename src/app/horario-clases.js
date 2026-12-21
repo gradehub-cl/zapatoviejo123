@@ -68,12 +68,20 @@ const TIPOS_BUSCACURSOS={CLAS:'Cátedra',AYU:'Ayudantía',AYUD:'Ayudantía',LAB:
   PRA:'Práctica',TES:'Tesis',TER:'Terreno'};
 const BUSCACURSOS_ESPERA_MS=6000;
 let _buscacursosNoDisponible=false;
+// BuscaCursos llama «YYYY-3» al TAV que se dicta en enero de YYYY+1 (2026-3 =
+// TAV de enero 2027), y la app lo guarda como «2027-v» (año de enero). Los
+// semestres son iguales en los dos. Otro código: null.
+function periodoBuscacursosUc(codigo){
+  const m=/^(\d{4})-([123v])$/.exec(String(codigo||''));
+  if(!m)return null;
+  return m[2]==='v'?`${Number(m[1])-1}-3`:codigo;
+}
 async function proponerHorarioDesdeCatalogo({tenant,sigla,seccion,periodo}={}){
   if(tenant!=='uc'||!sigla||seccion==null||_buscacursosNoDisponible)return null;
   const cliente=typeof supabaseClient!=='undefined'?supabaseClient:null;
   if(!cliente||typeof cliente.rpc!=='function')return null;
   try{
-    const consulta=Promise.resolve(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo||semester(),p_sigla:String(sigla).toUpperCase()}));
+    const consulta=Promise.resolve(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodoBuscacursosUc(periodo)||semester(),p_sigla:String(sigla).toUpperCase()}));
     const {data,error}=await Promise.race([consulta,new Promise(r=>setTimeout(()=>r({error:{code:'espera'}}),BUSCACURSOS_ESPERA_MS))]);
     if(error){
       // Función inexistente: no se vuelve a preguntar en esta visita.
@@ -116,13 +124,19 @@ function instanteHorarioChile(fecha,hora){
 // Las clases de UNA fecha: lo de todas las semanas con los cambios de ese día
 // aplicados. Una clase movida a otra fecha sale en la nueva y no en la suya.
 // `original` es la fecha en que tocaba (la llave del cambio). Sin S ni red.
+// Nombre del feriado nacional de esa fecha, o null (FERIADOS_CHILE en data).
+function feriadoHorario(fecha){
+  return typeof FERIADOS_CHILE!=='undefined'&&Object.prototype.hasOwnProperty.call(FERIADOS_CHILE,fecha)?FERIADOS_CHILE[fecha]:null;
+}
 function clasesDeFechaHorario(ramos,fecha){
-  const dia=diaDeFechaHorario(fecha),out=[];
+  const dia=diaDeFechaHorario(fecha),out=[],feriado=!!feriadoHorario(fecha);
   for(const r of ramos||[])for(const b of copiarHorario(r.horario)){
     const cambios=b.cambios||{};
     const poner=(original,c)=>out.push({ramo:r,bloque:b,fecha,original,inicio:c&&c.inicio||b.inicio,fin:c&&c.fin||b.fin,
       sala:c&&c.sala!==undefined?c.sala:b.sala,noVoy:!!(b.noVoy||c&&c.noVoy),cambio:c||null});
-    if(b.dias.includes(dia)){const c=cambios[fecha];if(!c||!c.fecha)poner(fecha,c);}
+    // Un feriado no tiene la clase de siempre. Si la persona la cambió solo ese
+    // día (otra hora o sala, sin moverla), es que igual la tiene: esa sí sale.
+    if(b.dias.includes(dia)){const c=cambios[fecha];if((!c||!c.fecha)&&(!feriado||c&&!c.noVoy))poner(fecha,c);}
     for(const original of Object.keys(cambios))if(cambios[original].fecha===fecha)poner(original,cambios[original]);
   }
   return out;
@@ -207,6 +221,17 @@ function selectBloquesEditor(opciones,b,i){
     <optgroup label="Un módulo">${opciones.solos.map(op).join('')}</optgroup>
     ${opciones.pares.length?`<optgroup label="Dos seguidos">${opciones.pares.map(op).join('')}</optgroup>`:''}</select></label>`;
 }
+// Cancelar, Escape y el atrás de la app cerraban el editor y botaban los
+// bloques escritos sin preguntar (#1376), igual que pasaba en ponderaciones.
+// Si el formulario cambió desde que se abrió, se pregunta antes de descartarlo;
+// recién ahí corre el `alCancelar` de quien abrió el editor.
+let _cancelarEditorHorario=null;
+function editorHorarioAbierto(){
+  return !!_cancelarEditorHorario&&document.getElementById('modal').classList.contains('open')&&!!document.querySelector('#modal-content .horario-editor');
+}
+function cancelarEditorHorario(){
+  if(editorHorarioAbierto())_cancelarEditorHorario();else closeModal();
+}
 function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,alCancelar=closeModal,textoGuardar='Guardar horario'}){
   let bloques=copiarHorario(iniciales);
   // Solo en la app por ahora (lo nuevo va a la app hasta el lanzamiento).
@@ -238,7 +263,7 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
       <datalist id="horario-tipos">${['Cátedra','Ayudantía','Laboratorio','Taller'].map(t=>`<option value="${t}">`).join('')}</datalist>
       <button type="button" class="horario-accion" data-agregar-bloque>+ Agregar bloque</button>
       <p class="horario-error" role="alert" tabindex="-1"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-cancelar-horario>Cancelar</button><button type="submit" class="btn-confirm">${esc(textoGuardar)}</button></div></form>`;
-    caja.querySelector('[data-cancelar-horario]').addEventListener('click',()=>alCancelar());
+    caja.querySelector('[data-cancelar-horario]').addEventListener('click',cancelar);
     // Elegir un módulo llena inicio y fin; escribir la hora a mano deja el
     // selector en «Otra hora» si ya no calza con ningún módulo.
     caja.querySelectorAll('[data-horario-bloque]').forEach(row=>{
@@ -260,7 +285,17 @@ function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,al
       if(problema){error.textContent=problema;error.focus();}
     });
   };
+  const firma=()=>{leer();return JSON.stringify(bloques);};
+  const salir=()=>{if(_cancelarEditorHorario===cancelar)_cancelarEditorHorario=null;alCancelar();};
+  const cancelar=()=>{
+    if(firma()===firmaInicial){salir();return;}
+    showConfirm('¿Descartar los cambios?','Lo que cambiaste en este horario no se ha guardado.',salir,{label:'Descartar',focusCancel:true});
+  };
   pintar();openModal();
+  // La firma se toma del formulario ya pintado, con el bloque vacío de
+  // `agregar` incluido: abrir y cerrar sin tocar nada no pregunta.
+  const firmaInicial=firma();
+  _cancelarEditorHorario=cancelar;
 }
 // `agregar` abre con un bloque nuevo al final (Agregar clase, en la Agenda).
 // `alGuardado` reemplaza el repintado de la ficha: desde la Agenda no hay ramo

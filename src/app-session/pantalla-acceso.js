@@ -212,7 +212,7 @@ function showAppErrorScreen(fase){
   const desc=document.getElementById('app-error-desc');
   if(title)title.textContent=sinNube?'Sin conexión':comprobando?'No pudimos comprobar tu sesión':'No pudimos abrir GradeHub';
   if(desc)desc.textContent=sinNube
-    ?'Necesitamos internet para traer tus ramos a este dispositivo. No se borró nada: conéctate y vuelve a intentarlo.'
+    ?'Necesitamos internet para traer tus ramos a este dispositivo. No se borró nada: conéctate e intenta de nuevo.'
     :comprobando
     ?'Parece un problema de conexión. Tus datos no se borraron; recarga para intentarlo de nuevo.'
     :'Tu sesión sigue activa y tus datos no se borraron. Recarga para intentarlo de nuevo.';

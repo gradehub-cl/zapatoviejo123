@@ -77,7 +77,11 @@ if(typeof APP_NATIVA!=='undefined'&&APP_NATIVA&&window.Capacitor.Plugins){
   const notificaciones=window.Capacitor.Plugins.LocalNotifications;
   if(notificaciones&&typeof notificaciones.addListener==='function')notificaciones.addListener('localNotificationActionPerformed',ev=>{
     const extra=ev&&ev.notification&&ev.notification.extra;
-    if(extra&&(extra.gradehub==='prueba'||extra.gradehub==='toma')&&typeof abrirEnlaceWidget==='function')abrirEnlaceWidget(extra.url);
+    if(extra&&(extra.gradehub==='prueba'||extra.gradehub==='toma')){
+      // La toma abre el plan aunque haya ramos sin archivar (ahí la pestaña es la Agenda).
+      if(extra.gradehub==='toma'&&typeof abrirPlanDeToma==='function'){abrirPlanDeToma();return;}
+      if(typeof abrirEnlaceWidget==='function')abrirEnlaceWidget(extra.url);
+    }
   });
   // Android tiene botón atrás; el iPhone, el gesto desde el borde.
   if(App&&!APP_IOS&&typeof atrasAndroid==='function')App.addListener('backButton',ev=>atrasAndroid(!!(ev&&ev.canGoBack)));

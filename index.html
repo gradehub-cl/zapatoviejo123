@@ -135,7 +135,7 @@
      vez acá (gradehub_ultimo_login), y nunca con un link especial: cualquier
      parámetro que no sea de campaña (?amigo=, invitaciones, ?code= de OAuth) o
      un #fragmento (recuperación de clave) va directo a lo de siempre. -->
-<script>try{(function(d){if(d.classList.contains('app-nativa'))return;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;var p=location.pathname;if(p!=='/'&&p!=='/index.html')return;if(location.hash)return;var ok=true;new URLSearchParams(location.search).forEach(function(v,k){if(!/^(utm_[a-z_]+|fbclid|gclid|igshid|ref)$/.test(k))ok=false;});if(!ok)return;var ls=window.localStorage;for(var i=0;i<ls.length;i++){var k=ls.key(i);if(/^sb-.+-auth-token$/.test(k)||k==='gradehub_ultimo_login')return;}d.classList.add('landing');try{var l=document.createElement('link');l.rel='preload';l.as='script';l.href='landing.js?v=__ASSET_VERSION__';document.head.appendChild(l);}catch(e){}})(document.documentElement);}catch(e){}</script>
+<script>try{(function(d){if(d.classList.contains('app-nativa'))return;/* Prueba A/B «landing-titulo»: en true, el título espera a lo más 1,2 s su variante (ver landing.js). */var pruebaTitulo=false;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;var p=location.pathname;if(p!=='/'&&p!=='/index.html')return;if(location.hash)return;var ok=true;new URLSearchParams(location.search).forEach(function(v,k){if(!/^(utm_[a-z_]+|fbclid|gclid|igshid|ref)$/.test(k))ok=false;});if(!ok)return;var ls=window.localStorage;for(var i=0;i<ls.length;i++){var k=ls.key(i);if(/^sb-.+-auth-token$/.test(k)||k==='gradehub_ultimo_login')return;}d.classList.add('landing');try{var l=document.createElement('link');l.rel='preload';l.as='script';l.href='landing.js?v=__ASSET_VERSION__';document.head.appendChild(l);}catch(e){}if(pruebaTitulo){d.classList.add('lp-decidiendo');setTimeout(function(){d.classList.remove('lp-decidiendo');},1200);}})(document.documentElement);}catch(e){}</script>
 <link rel="stylesheet" href="styles.css?v=__ASSET_VERSION__"/>
 <link rel="stylesheet" href="festivos.css?v=__ASSET_VERSION__"/>
 </head>
@@ -177,7 +177,7 @@
  <main class="lp-wrap">
   <section class="lp-hero" id="lp-s-excel">
    <div>
-    <h1>Sabe qué nota necesitas. Antes de la prueba.</h1>
+    <h1 id="lp-titulo" data-lp-b="Que no te eches un ramo por una décima.">Sabe qué nota necesitas. Antes de la prueba.</h1>
     <p class="lp-lead">Tus ramos ya traen su programa. Anota y sabe cuánto te falta.</p>
     <div class="lp-vivo" id="lp-vivo" hidden>
      <div class="lp-stat lp-glass"><b data-lp-cifra="cuentas" aria-label="—">—</b><span>estudiantes</span></div>

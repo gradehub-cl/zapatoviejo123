@@ -93,7 +93,7 @@ function privacidad(k){
   salir.entregar();await cierre;const antes=k.capturas.length;
   respuesta.entregar({ok:true});assert.equal(await cambio,false);assert.equal(k.capturas.length,antes);privacidad(k);
 
-  for(const [e,mensaje] of [[{status:429},/Espera/],[new TypeError(actual+nueva),/internet/],[{code:'desconocido',message:actual+nueva},/Inténtalo/]]){
+  for(const [e,mensaje] of [[{status:429},/Espera/],[new TypeError(actual+nueva),/internet/],[{code:'desconocido',message:actual+nueva},/Intenta de nuevo/]]){
     k=arnes();k.sim.responder=async()=>{throw e;};
     assert.equal(await k.enviar(),false);assert.match(k.campo('estado').textContent,mensaje);assert.equal(k.campo('guardar').disabled,false);
     privacidad(k);

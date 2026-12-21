@@ -48,3 +48,58 @@
 #1791 ya-esta main lo tiene como #1792 (tutorial)
 #1701 ya-esta main lo tiene como #1730; #1806 lo reemplazó después
 #1784 no-aplica lo que falta en main es el puente data-accion solo de ios (centros.js)
+
+# Revisión 20-12 (hilo «Dejar la app lista para marzo»): lo demás de main ya está en ios
+#1706 solo-main tema de la landing
+#2102 solo-main prueba A/B de la landing
+#1742 solo-main CSP sin onclick en la web (ios usa onclick a propósito)
+#1743 solo-main CSP sin onclick en la web
+#1818 solo-main CSP sin onclick en la web
+#1852 solo-main profesor.js en carga diferida (panel de profes/admin, web)
+#1853 solo-main profesor.js en carga diferida
+#1848 solo-main admin «Por cobrar» (panel admin, web)
+#1851 solo-main panel admin
+#1903 solo-main panel admin
+#2190 solo-main panel admin (deuda que cuadra, carga en paralelo)
+#2191 solo-main panel admin (Programas, búsqueda en paralelo)
+#1712 solo-main panel de profes
+#1715 solo-main panel de profes
+#1717 solo-main panel de profes
+#1719 solo-main panel de profes
+#1790 solo-main panel de profes
+#1864 solo-main descuentos de profes (panel, web)
+#2076 solo-main functions/ (se publica solo desde main)
+#1963 solo-main solo SQL (se aplica desde main)
+#2077 solo-main solo SQL (se aplica desde main)
+#1918 solo-main Wrapped en la web (ios tiene el suyo)
+#1872 solo-main comentario del captcha web
+#1733 solo-main pestañas de la web
+#1843 solo-main web
+#1830 solo-main herramienta bin/
+#1841 solo-main herramienta bin/
+#1887 solo-main landing
+#1890 solo-main landing
+#1899 solo-main landing
+#1900 solo-main landing
+#2001 solo-main cron de Buscacursos (bin/ y workflow)
+#1850 ya-esta ios lo tiene como #1849 (buscar opiniones)
+#1924 ya-esta ios lo tiene como #1926 (archivar sube de semestre)
+#1965 ya-esta ios lo tiene como #1966 (armador a mano)
+#1967 ya-esta ios lo tiene como #1968 (armador UAndes)
+#1897 ya-esta ios lo tiene como #1898 (agentes conectados)
+#1898 ya-esta main lo tiene como #1897 (agentes conectados)
+#1926 ya-esta main lo tiene como #1924
+#1966 ya-esta main lo tiene como #1965
+#1968 ya-esta main lo tiene como #1967
+#1662 ya-esta main lo tiene como #1663 (Canvas de a una)
+#1779 ya-esta main lo tiene como #1777 (centros fase 2)
+#1846 ya-esta main lo tiene como #1845 (PDFs de programa)
+#1910 ya-esta main lo tiene como #1908 (horarios guardados)
+#1912 ya-esta main lo tiene como #1911 (NRC e inscritos)
+#1914 ya-esta main lo tiene como #1909 (cerrar el semestre aparte)
+#1814 ya-esta port a ios de arreglos de main
+#1831 ya-esta port a ios de accesibilidad de main
+#1862 solo-ios hoja nativa de compartir de iOS
+#1773 ya-esta main lo tiene como #1770 (Navidad)
+#1822 ya-esta port a ios de arreglos de main
+#1952 ya-esta main lo tiene como #1951 (ajustes del horario)

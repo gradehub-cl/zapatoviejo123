@@ -12,7 +12,7 @@ async function respaldoAlDia(){
 async function signOut(){
   if(!(await respaldoAlDia())){
     showConfirm('Tienes cambios sin respaldar',
-      'Lo último que anotaste no alcanzó a guardarse en la nube. Si cierras sesión ahora, se borra de este dispositivo. Conéctate a internet y vuelve a intentarlo.',
+      'Lo último que anotaste no alcanzó a guardarse en la nube. Si cierras sesión ahora, se borra de este dispositivo. Conéctate a internet e intenta de nuevo.',
       cerrarSesion,{label:'Cerrar sesión igual',focusCancel:true});
     return;
   }

@@ -116,7 +116,11 @@ const VIDA=reduce?260:720;
 let W=0,H=0,DPR=1,rastro=[],dentro=null,girando=false,visto=false;
 function dibujar(){
   if(!ctx||!bctx)return;
-  const r=esc.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
+  const r=esc.getBoundingClientRect();
+  /* Portada oculta (ya entró): la escena mide 0×0 y un lienzo de tamaño cero
+     hace lanzar a drawImage. No se toca nada; se redibuja cuando vuelva a medir. */
+  if(!r.width||!r.height)return;
+  DPR=Math.min(2,window.devicePixelRatio||1);
   W=r.width;H=r.height;cv.width=buf.width=Math.round(W*DPR);cv.height=buf.height=Math.round(H*DPR);
   const c=bctx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#fff';c.fillRect(0,0,W,H);
   const fh=28,c0=30,cw=(W-c0)/5;c.textBaseline='middle';
@@ -137,6 +141,9 @@ function dibujar(){
   pintar();
 }
 function pintar(){
+  /* Un lienzo de 0 px (escena de menos de medio píxel al girar o esconder la
+     portada) hace lanzar a drawImage «The object is in an invalid state». */
+  if(!ctx||!buf.width||!buf.height||!cv.width||!cv.height)return;
   const ahora=performance.now();
   rastro=rastro.filter(p=>ahora-p.t<VIDA);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
@@ -164,7 +171,7 @@ if(ctx&&bctx&&esc){
   pista.querySelector('span').textContent=tactil?'Mantén el dedo y arrástralo':'Pasa el cursor por tu Excel';
   dibujar();
   let ancho=W;
-  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
+  window.addEventListener('resize',()=>{const r=esc.getBoundingClientRect();if(!r.width||!r.height)return;if(Math.abs(r.width-ancho)>2||Math.abs(r.height-H)>2){ancho=r.width;dibujar();}});
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   const radio=e=>e.pointerType==='mouse'?58:52;
   const soltar=()=>{dentro=null;aro.style.opacity=0;if(!girando){girando=true;requestAnimationFrame(girar);}};
@@ -265,8 +272,8 @@ if(q){
 const R={"nota": 5.0, "n": 11, "lista": [{"r": 5, "t": "Comentario", "b": "Muy buena aplicación! Me encantó me ayudó mucho este semestre", "n": "j_ortizw", "f": "2026-12-11T09:35:57-08:00"}, {"r": 5, "t": "Gran aplicación", "b": "Funciona muy bien para ver notas, profesores y estadísticas.", "n": "cvender", "f": "2026-12-09T15:20:55-08:00"}, {"r": 5, "t": "👍", "b": "Buena aplicación, mejoren la uai", "n": "Dj_Ruiz", "f": "2026-12-09T17:34:52-08:00"}]};
 const ESTR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const est=n=>'<span class="lp-estrellas" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
-document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerHTML=ESTR.repeat(+e.dataset.n);e.setAttribute('aria-label',e.dataset.n+' de 5 estrellas');});
+const est=n=>'<span class="lp-estrellas" role="img" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
+document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerHTML=ESTR.repeat(+e.dataset.n);e.setAttribute('role','img');e.setAttribute('aria-label',e.dataset.n+' de 5 estrellas');});
 const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
 const tarjeta=(r,cls)=>'<article class="lp-res '+(cls||'')+'">'+est(r.r)+'<b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p><small>'+esc(r.n)+' · '+fecha(r.f)+'</small></article>';
 const coma=x=>x.toFixed(1).replace('.',',');
@@ -804,5 +811,22 @@ if('IntersectionObserver' in window){
   }
 }else{lp.querySelectorAll('.lp-sube').forEach(s=>s.classList.add('lp-vis'));lp.querySelectorAll('.lp-scel,.lp-libro,.lp-barras,.lp-semana').forEach(p=>p.classList.add('lp-ve'));}
 try{if(typeof track==='function')track('landing_vista');else window.addEventListener('load',()=>{if(typeof track==='function')track('landing_vista');});}catch(e){}
+/* Prueba A/B «landing-titulo» (Lucas, 19-12-2026). Solo corre si el script de
+   <head> la encendió (pruebaTitulo) y puso html.lp-decidiendo: el título queda
+   oculto hasta que llega su variante, a lo más 1,2 s desde que se abrió la
+   página. Si no alcanza, queda el de siempre y esa visita no cuenta. */
+if(raiz.classList.contains('lp-decidiendo')){
+  const titulo=document.getElementById('lp-titulo');
+  const mostrar=()=>raiz.classList.remove('lp-decidiendo');
+  const decidir=()=>{
+    const queda=1150-((window.performance&&performance.now())||0);
+    if(queda<=0||typeof esperarVarianteExperimento!=='function'){mostrar();return;}
+    esperarVarianteExperimento('landing-titulo',queda).then(v=>{
+      if(v==='decima'&&titulo&&titulo.dataset.lpB&&raiz.classList.contains('lp-decidiendo'))titulo.textContent=titulo.dataset.lpB;
+      mostrar();
+    });
+  };
+  if(typeof esperarVarianteExperimento==='function')decidir();else window.addEventListener('DOMContentLoaded',decidir,{once:true});
+}
 }
 })();

@@ -160,7 +160,7 @@ function llamarDiferido(archivo,entrada,args){
   return cargarBundleDiferido(archivo).then(ok=>{
     const real=ok&&globalThis[entrada.name];
     if(typeof real==='function'&&real!==entrada)return real(...args);
-    try{showToast('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+    try{showToast('No se pudo abrir. Revisa tu conexión e intenta de nuevo.');}catch(e){}
   });
 }
 function panelProfesorCargado(){return bundleDiferidoCargado('profesor.js');}
@@ -168,14 +168,14 @@ function cargarPanelProfesor(){return cargarBundleDiferido('profesor.js');}
 // Si no llegó: lo dice donde iba el panel y deja reintentar la misma pestaña.
 function pintarPanelProfesorFallido(raiz,tab){
   if(!raiz)return;
-  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.</p>
+  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e intenta de nuevo.</p>
     <button type="button" class="btn-secondary" data-accion="showTab" data-args="${argsAccion(tab)}">Reintentar</button>`;
 }
 // Para un clic o una vista que necesita el panel: lo carga y después corre.
 function conPanelProfesor(fn){
   return cargarPanelProfesor().then(ok=>{
     if(ok)return fn();
-    try{showToast('No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+    try{showToast('No se pudo abrir el panel. Revisa tu conexión e intenta de nuevo.');}catch(e){}
   });
 }
 
@@ -225,10 +225,33 @@ function cursoUcCompleto(nombre,sigla){
   const extra=cursosUcExtra()||_cursosUcRemotos;
   if(!extra.length)return null;
   const ns=normName(sigla||''),nn=normName(nombre||'');
-  return extra.find(f=>{
+  const fila=extra.find(f=>{
     if(!Array.isArray(f))return false;
     return (ns&&normName(f[0]||'')===ns)||(!ns&&nn&&normName(f[1]||'')===nn);
-  })||null;
+  });
+  if(fila||ns||!nn)return fila||null;
+  // Sin calce exacto, el mismo nombre sin puntuación («Geomorfología I
+  // Tectonismo…» de la malla es «Geomorfología I: Tectonismo…» del catálogo).
+  // Solo si es uno: un nombre que calza con dos siglas queda sin dato.
+  return indiceUcSinPuntuacion(extra).get(sinPuntuacion(nombre))||null;
+}
+// Índice por nombre sin puntuación, armado una vez por lista: recorrer 13.000
+// filas con una expresión regular en cada consulta sí se notaría en Inicio.
+// Un nombre repetido con siglas distintas queda en null (ambiguo).
+let _indiceUcSinPunt={lista:null,largo:0,mapa:new Map()};
+function indiceUcSinPuntuacion(lista){
+  if(_indiceUcSinPunt.lista===lista&&_indiceUcSinPunt.largo===lista.length)return _indiceUcSinPunt.mapa;
+  const mapa=new Map();
+  for(const f of lista){
+    if(!Array.isArray(f)||!f[1])continue;
+    const k=sinPuntuacion(f[1]);
+    if(!k)continue;
+    const previa=mapa.get(k);
+    if(previa===undefined)mapa.set(k,f);
+    else if(previa&&previa[0]!==f[0])mapa.set(k,null);
+  }
+  _indiceUcSinPunt={lista,largo:lista.length,mapa};
+  return mapa;
 }
 // Los créditos de un ramo escrito a mano que resulta ser uno del catálogo.
 //

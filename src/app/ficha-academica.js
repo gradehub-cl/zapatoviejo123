@@ -130,7 +130,7 @@ async function subirFichaAcademica(input){
   decir('Leyendo tu ficha…');
   const pdfjs=await cargarPdfJs();
   if(!vigente())return;
-  if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e inténtalo de nuevo.');return;}
+  if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e intenta de nuevo.');return;}
   let lineas;
   try{lineas=await lineasDePdf(archivo,pdfjs);}
   catch(e){decir('No pudimos abrir ese PDF. Descarga la ficha de nuevo o pega la tabla de la ficha más abajo.');return;}

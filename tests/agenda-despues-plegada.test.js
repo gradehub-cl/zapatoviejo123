@@ -46,11 +46,18 @@ chk('las prioridades siguen siendo 2',
 chk('en Después se dibujan 4 filas: 3 enteras y la que asoma', filas(h)===4);
 chk('la cuarta va marcada como fantasma', /ag-event-fantasma/.test(h));
 chk('y hay un botón que dice cuántas faltan', /Ver 4 más/.test(h));
+// La asomada está tapada a la vista: tampoco recibe foco ni la lee VoiceOver.
+const inertes=h=>(h.match(/<[^>]*\sinert\s[^>]*>/g)||[]);
+chk('hay exactamente una fila fantasma', (h.match(/ag-event-fantasma/g)||[]).length===1);
+chk('y trae inert y aria-hidden en el mismo elemento que la clase',
+  inertes(h).length===1 && /^<div\b/.test(inertes(h)[0]) && /\saria-hidden="true"/.test(inertes(h)[0])
+  && /class="ag-event ag-event-fantasma /.test(inertes(h)[0]) && /data-agenda-key="/.test(inertes(h)[0]));
 
 console.log('\n=== Al desplegar se muestran todas ===');
 vm.runInContext('toggleRestantesAgenda();',ctx);
 h=byId('agenda-body').innerHTML;
 chk('ya no hay fantasma', !/ag-event-fantasma/.test(h));
+chk('ni ninguna fila inerte', inertes(h).length===0);
 chk('se dibujan las 7 restantes', filas(h)===7);
 chk('y aparece "Ver menos"', /Ver menos/.test(h));
 vm.runInContext('toggleRestantesAgenda();',ctx);
@@ -59,6 +66,7 @@ console.log('\n=== Con pocas no se pliega nada ===');
 // 2 prioridades + 3 restantes: no sobra ninguna, así que no hay fantasma.
 h=pintar(5);
 chk('no aparece el fantasma', !/ag-event-fantasma/.test(h));
+chk('ni ninguna fila inerte', inertes(h).length===0);
 chk('ni el botón de ver más', !/ag-rest-ver/.test(h));
 chk('y se dibujan las 3 restantes', filas(h)===3);
 

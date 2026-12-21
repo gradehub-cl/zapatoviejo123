@@ -28,6 +28,9 @@ async function imagenWrapped(s,conPromedio=false){
   // Encabezado: «HOJA DE RESPUESTAS» y la marca, con doble raya debajo.
   texto('HOJA DE RESPUESTAS',X,298,800,40);
   texto('GradeHub',D,298,700,36,GRAFITO,'right');
+  // El logo va pegado a la izquierda del nombre, sobre su línea de base y
+  // justo bajo la zona segura (250 px): el texto ya está medido con su fuente.
+  logoWrapped(ctx,D-ctx.measureText('GradeHub').width-14,298,48);
   linea(X,330,D,330,2);linea(X,338,D,338,2);
   const etiqueta=(t,y,color=GRIS)=>texto(t,X,y,600,34,color);
   const h=s.hoja;
@@ -122,6 +125,32 @@ async function imagenWrapped(s,conPromedio=false){
   texto('gradehub.cl',D,1574,700,40,GRAFITO,'right');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   return blob?new File([blob],'mi-semestre-gradehub.png',{type:'image/png'}):null;
+}
+// El logo de tres capas, con la geometría y los colores planos de `logo.svg`.
+// Se dibuja con trazados y no con `drawImage`: no hay recurso que esperar y el
+// lienzo se puede exportar siempre. Va de abajo hacia arriba y cada capa se
+// recorta contra el contorno de las que tiene encima, que es lo que hacen las
+// máscaras del SVG (por el hueco de una capa no se asoma la de abajo).
+// `xDer` es el borde derecho del logo e `yBase` su borde inferior, en el lienzo.
+function logoWrapped(ctx,xDer,yBase,alto){
+  if(typeof Path2D==='undefined')return;
+  const L={
+    exterior:'M57 12.20862Q64 8.27112 71 12.20862L111.62912 35.0625Q118.62912 39 111.62912 42.9375L71 65.79138Q64 69.72888 57 65.79138L16.37088 42.9375Q9.37088 39 16.37088 35.0625Z',
+    plano:'M57 12.20862Q64 8.27112 71 12.20862L111.62912 35.0625Q118.62912 39 111.62912 42.9375L71 65.79138Q64 69.72888 57 65.79138L16.37088 42.9375Q9.37088 39 16.37088 35.0625Z M62 16.85388Q64 15.72888 66 16.85388L103.37088 37.875Q105.37088 39 103.37088 40.125L66 61.14612Q64 62.27112 62 61.14612L24.62912 40.125Q22.62912 39 24.62912 37.875Z',
+    capas:['#A6A8B1','#2DD4BF','#A78BFA'],paso:25,
+    // Caja del dibujo en unidades del SVG, sin el desplazamiento del grupo.
+    derecha:115.12912,arriba:10.23987,abajo:117.76013
+  };
+  const e=alto/(L.abajo-L.arriba);
+  const plano=new Path2D(L.plano),fuera=new Path2D('M-128 -128H256V256H-128Z'+L.exterior);
+  ctx.save();ctx.translate(xDer-L.derecha*e,yBase-L.abajo*e);ctx.scale(e,e);
+  for(let i=L.capas.length-1;i>=0;i--){
+    ctx.save();
+    for(let j=0;j<i;j++){ctx.translate(0,L.paso*j);ctx.clip(fuera,'evenodd');ctx.translate(0,-L.paso*j);}
+    ctx.translate(0,L.paso*i);ctx.fillStyle=L.capas[i];ctx.fill(plano,'evenodd');
+    ctx.restore();
+  }
+  ctx.restore();
 }
 // «1 nota anotada» / «12 notas anotadas»; corto, para el pie con promedio:
 // «1 nota» / «12 notas». Igual que la lámina (wrapped-datos.js).

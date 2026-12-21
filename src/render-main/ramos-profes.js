@@ -88,11 +88,11 @@ function rpDatos(r,tenant=S.tenant){
 // ramos de malla salían por profe; Cálculo I, además, si se abría antes de que
 // llegaran las mallas o desde la ficha de un profe.
 function rpCoordinacionAhora(r,tenant=S.tenant){
-  try{const c=coordinacionRamo({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
+  try{const c=coordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
 }
 async function rpCoordinacionSabida(r,tenant=S.tenant){
   const ya=rpCoordinacionAhora(r,tenant);if(ya!==null)return ya;
-  try{await asegurarMallasCoordinacion(tenant);}catch(e){}
+  try{await asegurarCoordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}},tenant);}catch(e){}
   return rpCoordinacionAhora(r,tenant);
 }
 function rpAsegurar(ramos,tenant=S.tenant){
@@ -380,12 +380,14 @@ function datoFichaProfe(valor,texto,{color=null,de='',ancho=false}={}){
   return `<div class="fp-dato${ancho?' fp-dato-ancho':''}"><b${color?` class="fp-con-punto" style="--rp-score:${color}"`:''}>${esc(valor)}${de?`<small>${esc(de)}</small>`:''}</b><span>${esc(texto)}</span></div>`;
 }
 function filaRamoFichaProfeHTML(x,i){
-  const r=x.r,sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',x.periodo?periodoRamoTexto(x.periodo):''].filter(Boolean).join(' · ');
+  // El período es el último en que lo dio (profesor_buscar_ramos): se dice
+  // así para que «2026-2» no parezca el único semestre.
+  const r=x.r,periodo=x.periodo?periodoRamoTexto(x.periodo):'',sub=[r.sigla&&normName(r.sigla)!==normName(r.nombre)?r.sigla:'',periodo?`Último: ${periodo}`:''].filter(Boolean).join(' · ');
   // Sin facilidad: en la ficha del profe todo habla del profe (Lucas, 18-12).
   const linea=[x.notas?`Promedio ${decimalRamo(x.notas.promedio)}`:'',x.notas?`${x.notas.aprueban}% aprueba`:''].filter(Boolean);
   return `<button type="button" class="fp-ramo" data-fp-ramo="${i}">
     <span class="fp-ramo-textos"><span class="fp-ramo-nombre">${esc(r.nombre)}</span>${sub?`<span class="fp-ramo-sub">${esc(sub)}</span>`:''}
-    <span class="fp-ramo-linea">${linea.length?esc(linea.join(' · ')):x.cargando?'Cargando…':'Todavía con pocas opiniones'}</span></span>
+    <span class="fp-ramo-linea">${linea.length?esc(linea.join(' · ')):x.cargando?'Cargando…':'Aún no hay suficientes datos'}</span></span>
     ${x.estrellas?`<span class="fp-ramo-score">${estrellaCifraHTML(x.estrellas.promedio)}</span>`:''}
     ${CHEVRON_FICHA_PROFE}</button>`;
 }
@@ -397,24 +399,33 @@ function contenidoFichaProfeHTML(nombre,ramos){
   const hero=e&&e.v>=1&&e.v<=5?`<section class="fp-hero" aria-label="Calificación del profe: ${decimalRamo(e.v)} de 5">
       <div class="fp-hero-fila"><span class="fp-hero-cifra" aria-hidden="true">${decimalRamo(e.v)}</span><span class="fp-hero-de">${estrellasProfeHTML(e.v)}<small>de 5 · ${e.n} ${e.n===1?'estudiante':'estudiantes'}</small></span></div>
     </section>`
-    :`<section class="fp-hero fp-hero-vacio"><p>Sin estrellas todavía. Aparecen cuando alguien lo califique.</p></section>`;
-  const fuentes=[t.opiniones?`${t.opiniones} ${t.opiniones===1?'opinión':'opiniones'}`:'',t.notas?`${t.notas} notas finales`:''].filter(Boolean).join(' y ');
+    :`<section class="fp-hero fp-hero-vacio"><p>Aún no hay suficientes calificaciones.</p></section>`;
   // Sin GradeHub Score: es del ramo, no del profe (Lucas, 17-12). Tampoco
   // facilidad ni «lo recomiendan»: salen de la encuesta del ramo y no
-  // describen al profe (Lucas, 18-12). En su lugar, lo que más dicen de él en
-  // su propia encuesta; el resto de lo que dicen va en chips abajo.
+  // describen al profe (Lucas, 18-12). En su lugar, lo que dicen de él en su
+  // propia encuesta, en una sola fila de chips con la más repetida primero y
+  // destacada (antes iba sola en una tarjeta y el resto en otro bloque: dos
+  // cosas para leer lo mismo; pulido 20-12).
   // Tampoco promedio final ni % que aprueba juntando sus ramos: un profe puede
   // dar ramos muy distintos (Lucas, 19-12). Esas cifras van por ramo, en «Sus ramos».
-  const top=t.etiquetas[0],resto=t.etiquetas.slice(1);
-  const datos=[top?datoFichaProfe(top.texto,`Lo que más dicen · ${top.n} ${top.n===1?'persona':'personas'}`,{ancho:true}):''].filter(Boolean);
-  return `<div class="fp-arriba">${hero}${datos.length?`<div class="fp-datos">${datos.join('')}</div>`:''}</div>
-    ${resto.length?`<section class="fp-bloque"><h3>Más de lo que dicen de sus clases</h3>${comentariosProfeHTML(resto)}</section>`:''}
-    <section class="fp-bloque"><h3>${ramos.length===1?'Su ramo':'Sus ramos'}</h3><div class="fp-ramos">${ramos.map(filaRamoFichaProfeHTML).join('')}</div></section>
-    ${fuentes?`<p class="rp-nota">Con ${esc(fuentes)} de sus ramos.</p>`:''}`;
+  // Sin la nota «Con N opiniones y M notas finales»: contaba opiniones del
+  // ramo, que la ficha no muestra, y no calzaba con los estudiantes de arriba.
+  const dicen=t.etiquetas.length?`<section class="fp-bloque fp-dicen"><h3>Lo que más dicen de sus clases</h3>${comentariosProfeHTML(t.etiquetas,{destacar:true})}</section>`:'';
+  return `<div class="fp-arriba">${hero}${dicen}</div>
+    <section class="fp-bloque"><h3>${ramos.length===1?'Su ramo':'Sus ramos'}</h3><div class="fp-ramos">${ramos.map(filaRamoFichaProfeHTML).join('')}</div></section>`;
 }
-function comentariosProfeHTML(lista){
-  const max=4,resto=lista.length-max;
-  return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
+function comentariosProfeHTML(lista,{destacar=false}={}){
+  const max=destacar?5:4,resto=lista.length-max;
+  return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}${destacar&&i===0?' class="fp-top"':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
+}
+// Mientras llegan sus ramos (solo app): la forma de lo que pinta
+// `contenidoFichaProfeHTML` (el bloque de estrellas, el título «Sus ramos» y
+// dos filas con nombre, sigla y línea), para que la hoja no salte (HIG:
+// Loading). En la web sigue el texto de siempre.
+function cargandoFichaProfeHTML(){
+  if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'))return '<p role="status">Cargando sus ramos…</p>';
+  const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
+  return esqueletoHTML('Cargando sus ramos',`<div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div>`,'fp-esqueleto');
 }
 let versionFichaProfe=0;
 // filas: lo que ya devolvió profesor_buscar_ramos (desde la búsqueda); r: el
@@ -430,7 +441,7 @@ async function abrirFichaProfesor(nombre,{filas=null,r=null,alVolver=null}={}){
   const reabrir=()=>abrirFichaProfesor(nombre,{filas:lista.map(x=>({ramo_clave:x.clave,periodo:x.periodo,docente:nombre})),alVolver});
   caja.innerHTML=`<div class="fp-cabeza"><span class="fp-avatar" aria-hidden="true">${esc(inicialesProfe(nombre))}</span>
     <div class="fp-cabeza-textos"><div class="modal-title fp-nombre">${esc(nombre)}</div><p class="fp-sub" data-fp-sub>Profe</p></div></div>
-    <div class="fp-contenido" data-fp-body><p role="status">Cargando sus ramos…</p></div>
+    <div class="fp-contenido" data-fp-body>${cargandoFichaProfeHTML()}</div>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-fp-volver>${alVolver?'Volver':'Cerrar'}</button></div>`;
   caja.querySelector('[data-fp-volver]').onclick=()=>alVolver?alVolver():closeModal();
   openModal();const titulo=caja.querySelector('.modal-title');titulo.setAttribute('tabindex','-1');if(typeof enfocarEnHoja==='function')enfocarEnHoja(titulo);

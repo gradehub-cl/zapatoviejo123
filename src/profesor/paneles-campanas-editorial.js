@@ -16,7 +16,7 @@ function alcanceAdminHTML(filas,periodo,metrica,ahora,{comparar=true,enCurso=fal
   const rango=intervaloPrivado(filas,periodo,ahora),total=sumarHistorialPrivado(rango.filas),antes=comparar?comparacionAlcanceAdmin(filas,periodo,ahora):null;
   const nombres={vistas:'Vistas',aperturas:'Aperturas',contactos:'Contactos'},unidad=nombres[metrica].toLowerCase();
   const cifra=k=>metricaAdminHTML({id:k,titulo:nombres[k],valor:numeroPrivado(total[k]),elegida:k===metrica,
-    variacion:antes&&variacionAdmin(total[k],antes[k]),pie:antes?'vs. período anterior':filas.some(d=>Object.hasOwn(d,'vistas_total'))?'en total':k==='vistas'?'personas por campaña':`${pctViz(total[k],total.vistas)} de las vistas`});
+    variacion:antes&&variacionAdmin(total[k],antes[k]),pie:antes?'vs. período anterior':filas.some(d=>Object.hasOwn(d,'vistas_total'))?'en total':k==='vistas'?'personas distintas':`${pctViz(total[k],total.vistas)} de las vistas`});
   const s=serieHistorialPrivado(filas,periodo,metrica,ahora),nombrePaso=s.semanal?'semana':'día';
   const puntos=s.puntos.map((p,i)=>({eje:p.etiqueta,valor:p.valor,tenue:enCurso&&i===s.puntos.length-1,lectura:`${p.etiqueta} · ${numeroPrivado(p.valor)} ${unidad}`}));
   return `<div class="adm-metricas adm-metricas-tres" role="group" aria-label="Elegir qué muestra el gráfico">${['vistas','aperturas','contactos'].map(cifra).join('')}</div>
@@ -89,7 +89,7 @@ function resumenProfesorEditorialHTML(medidas,periodo,ahora,{anuncios=medidas.ma
         // Nunca se mostró: en vez de cinco guiones, lo que le pasa (#1971).
         ?`<p class="cr-sin-cifras">${esc(ESTADOS_ANUNCIO[vig][1])}</p>`
         :`<div class="cr-numeros">${cifra('Vistas',numeroPrivado(alcance?.vistas))}${cifra('Aperturas',numeroPrivado(alcance?.aperturas))}${cifra('Contactos',numeroPrivado(alcance?.contactos))}
-        ${compras?cifra('Costo de campaña',d?.costo?.sinCosto?'Sin costo':clp(d?.costo?.total))+cifra('Tope',clp(d?.costo?.tope)):''}</div>`}
+        ${compras?cifra('Costo de campaña',d?.costo?.sinCosto?'Sin costo':clp(d?.costo?.total))+(d?.costo?.tope>0?cifra('Tope',clp(d.costo.tope)):''):''}</div>`}
       <button type="button" class="agent-refresh cr-ver" data-cr-ver="${esc(a.id)}" aria-label="Ver anuncio ${esc(a.titulo||'Sin título')}">Ver anuncio</button></li>`;
   };
   const alcance=filas?alcanceAdminHTML(filas,periodo,metrica,ahora,{comparar,enCurso:true}):
@@ -99,8 +99,7 @@ function resumenProfesorEditorialHTML(medidas,periodo,ahora,{anuncios=medidas.ma
     <div class="cr-grilla${compras?'':' cr-grilla-sola'}">
       ${compras?`<section class="adm-tarjeta cr-costo" aria-label="Costo y tope de campañas activas">
         <h2>Campañas activas</h2>
-        ${metricaAdminHTML({titulo:'Costo acumulado',valor:costo?.sinCosto?'Sin costo':clp(costo?.total)})}
-        ${metricaAdminHTML({titulo:'Tope',valor:clp(costo?.tope)})}
+        ${metricaAdminHTML({titulo:'Costo acumulado',valor:costo?.sinCosto?'Sin costo':clp(costo?.total),pie:costo?.tope>0?`de ${pesosClase(costo.tope)} de tope`:''})}
         ${costo?.tope>0?`<div class="adm-riel" aria-hidden="true"><i style="transform:scaleX(${Math.min(1,costo.total/costo.tope).toFixed(3)})"></i></div>`:''}
       </section>`:''}
       <section class="est adm adm-tarjeta cr-alcance" aria-label="Alcance de tus anuncios">

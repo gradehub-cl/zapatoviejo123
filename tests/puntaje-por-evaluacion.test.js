@@ -45,6 +45,17 @@ chk('más puntos que el total no vale',JSON.parse(leer('61','p1')).valor===null)
 chk('el total exacto es 7,0',JSON.parse(leer('60','p1')).valor===7);
 chk('texto que no es número no vale',JSON.parse(leer('4/5','p1')).valor===null);
 
+console.log('\n=== El aviso dice el puntaje como se escribió ===');
+const aviso=p=>val(`textoPuntosNota(${JSON.stringify(p)})`);
+const leido=JSON.parse(leer('38,25','p1'));
+chk('38,25 se guarda con sus dos decimales',leido.puntos.obtenido===38.25);
+chk('el aviso de lo recién leído dice 38,25 y no 38,3',aviso(leido.puntos)==='38,25 de 60 pts con 60 %');
+chk('12,05 no pasa a 12,1',aviso({obtenido:12.05,total:60,exigencia:60})==='12,05 de 60 pts con 60 %');
+chk('un decimal sigue con uno (7,5)',aviso({obtenido:7.5,total:60,exigencia:60})==='7,5 de 60 pts con 60 %');
+chk('un entero sigue sin decimales (38)',aviso({obtenido:38,total:60,exigencia:60})==='38 de 60 pts con 60 %');
+chk('total y exigencia con decimales (30 de 62,25 con 57,5 %)',aviso({obtenido:30,total:62.25,exigencia:57.5})==='30 de 62,25 pts con 57,5 %');
+chk('en puntos lineales también (4,25 de 6)',aviso({lineal:true,obtenido:4.25,total:6})==='4,25 de 6 puntos');
+
 console.log('\n=== Guardar la nota convertida ===');
 run(`setDirectNota('p1','4.3',{obtenido:38,total:60,exigencia:60});`);
 chk('la nota del motor es la convertida',val("S.ramos[0].categorias[0].notas[0].valor")===4.3);

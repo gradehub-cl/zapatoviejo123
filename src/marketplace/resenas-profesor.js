@@ -3,9 +3,11 @@
 // (resenas_profesor.sql). Puede publicarla con su nombre o anónima. Así el
 // profe tiene un motivo para que sus alumnos le escriban por GradeHub.
 const MAX_TEXTO_RESENA=600,RESENAS_VISIBLES=3;
-function estrellasResenaHTML(n){
+// `etiqueta`: texto ya formateado (nunca del usuario) para que VoiceOver lea el
+// mismo promedio que se ve al lado, no el entero al que se redondea el dibujo.
+function estrellasResenaHTML(n,etiqueta){
   const e=Math.max(0,Math.min(5,Math.round(Number(n)||0)));
-  return `<span class="resena-estrellas" role="img" aria-label="${e} de 5 estrellas">${'★'.repeat(e)}<i aria-hidden="true">${'★'.repeat(5-e)}</i></span>`;
+  return `<span class="resena-estrellas" role="img" aria-label="${etiqueta||e} de 5 estrellas">${'★'.repeat(e)}<i aria-hidden="true">${'★'.repeat(5-e)}</i></span>`;
 }
 function firmaResenaTexto(r){
   if(r&&typeof r.firma==='string'&&r.firma.trim())return r.firma.trim();
@@ -28,7 +30,7 @@ function listaResenasHTML(datos,{todas=false}={}){
 }
 function cabeceraResenasHTML(datos){
   const n=Number(datos?.cantidad)||0;
-  return n?`<p class="resenas-resumen"><b>${promedioResenaTexto(datos.promedio)}</b>${estrellasResenaHTML(datos.promedio)}<span>${n===1?'1 reseña':`${n} reseñas`}</span></p>`
+  return n?`<p class="resenas-resumen"><b>${promedioResenaTexto(datos.promedio)}</b>${estrellasResenaHTML(datos.promedio,promedioResenaTexto(datos.promedio))}<span>${n===1?'1 reseña':`${n} reseñas`}</span></p>`
     :'<p class="resenas-resumen resenas-vacio">Aún sin reseñas.</p>';
 }
 // El bloque de la tarjeta del estudiante. Pura salvo el estado que recibe.
@@ -39,6 +41,13 @@ function resenasClaseHTML(datos){
     <p class="resenas-nota">Solo reseñan quienes le escribieron o pidieron su código desde GradeHub.</p>
     ${datos.puedo?`<button type="button" class="catalogo-codigo-ver" data-resena-abrir>${mia?'Editar tu reseña':'Dejar una reseña'}</button>`:''}`;
 }
+// La firma real la pone el servidor (admin.firma_resena: nombre e inicial del
+// apellido del perfil). Acá solo consta el nombre de este dispositivo, así que
+// la vista previa muestra el primer nombre y deja el resto en puntos.
+function nombreVistaPreviaResena(){
+  const nombre=typeof S!=='undefined'&&S&&typeof S.userName==='string'?S.userName.trim().split(/\s+/)[0]:'';
+  return nombre||'Tu nombre';
+}
 function formularioResenaHTML(mia){
   const e=mia?.estrellas||0;
   return `<form class="resena-form" novalidate><fieldset><legend>¿Cómo te fue?</legend><div class="resena-elegir">${[1,2,3,4,5].map(n=>
@@ -46,7 +55,7 @@ function formularioResenaHTML(mia){
     <label class="modal-label" for="resena-texto">Tu reseña · opcional</label>
     <textarea id="resena-texto" maxlength="${MAX_TEXTO_RESENA}" placeholder="Qué te sirvió, cómo explica, si lo recomiendas.">${esc(mia?.texto||'')}</textarea>
     <label class="resena-anonima"><input type="checkbox" name="resena-anonima"${mia?.anonima?' checked':''}><span>Publicarla anónima</span></label>
-    <p class="profesor-info">Con tu nombre se ve «${esc(typeof S!=='undefined'&&S.nombre?String(S.nombre).trim().split(/\s+/)[0]:'Tu nombre')}…»; anónima, «Estudiante de tu universidad».</p>
+    <p class="profesor-info">Con tu nombre se ve «${esc(nombreVistaPreviaResena())}…»; anónima, «Estudiante de tu universidad».</p>
     <div class="resena-acciones"><button type="submit" class="catalogo-clase-contacto">Publicar</button>${mia?'<button type="button" class="resenas-mas" data-resena-borrar>Borrar mi reseña</button>':''}</div>
     <p class="profesor-estado" role="status" aria-live="polite"></p></form>`;
 }

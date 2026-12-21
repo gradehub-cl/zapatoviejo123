@@ -62,7 +62,7 @@ async function openEspacioProfesor(){
   openModal();
   // renderEspacioProfesor llega con profesor.js (diferido). Si no baja, no se
   // deja la ventana abierta sin salida: se cierra y se avisa.
-  if(!await cargarPanelProfesor()){closeModal();showToast('No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.');return;}
+  if(!await cargarPanelProfesor()){closeModal();showToast('No se pudo abrir el panel. Revisa tu conexión e intenta de nuevo.');return;}
   await renderEspacioProfesor(raiz,{titulo:true});
 }
 

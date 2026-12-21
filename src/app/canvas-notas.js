@@ -373,7 +373,7 @@ async function traerNotasCanvas(vistaVigente=()=>true){
       propuestas=propuestas.concat(res.propuestas);
       for(const k of Object.keys(conteos))conteos[k]+=res.conteos[k]||0;
     }
-  }catch(e){if(vistaVigente())await avisarErrorLecturaCanvas(e,'No pudimos leer tus notas. Revisa la conexión e inténtalo de nuevo.');return;}
+  }catch(e){if(vistaVigente())await avisarErrorLecturaCanvas(e,'No pudimos leer tus notas. Revisa la conexión e intenta de nuevo.');return;}
   if(!vistaVigente())return;
   track('canvas_notas',{propuestas:propuestas.length,ya_tienes:conteos.yaTienes,sin_destino:conteos.sinDestino});
   const anteriores=canvasNotasDraft;canvasNotasDraft=propuestas;

@@ -71,5 +71,33 @@ chk('las cifras parten ocultas (si la RPC falla no queda una banda vacía)', /id
 chk('respeta reducir movimiento', /#landing[^{]*prefers-reduced-motion|prefers-reduced-motion:reduce\)\{#landing/.test(css) && /prefers-reduced-motion: reduce/.test(js));
 chk('tiendas con sus enlaces oficiales', /apps\.apple\.com\/cl\/app\/id6834207639/.test(html) && /id=cl\.gradehub\.app/.test(html));
 
+// Después de entrar, #lp-escena queda oculta (0×0) pero el `resize` sigue
+// escuchando: un lienzo de tamaño cero hace lanzar a drawImage. Se corre el
+// bloque del lienzo de landing.js con un DOM falso que lanza igual que Chrome.
+const lienzo = (js.match(/\nconst esc=document\.getElementById\('lp-escena'\)[\s\S]*?window\.addEventListener\('resize',[^\n]*\n/) || [''])[0];
+function escena() {
+  const medida = { width: 375, height: 420 }, oyentes = [], dibujos = [];
+  const lienzoFalso = nombre => {
+    const cv = { width: 0, height: 0 }, nada = () => {};
+    const c = new Proxy({ drawImage(o) { if (!o.width || !o.height) throw new Error('InvalidStateError: lienzo de tamaño cero'); dibujos.push(nombre + ' ' + o.width + 'x' + o.height); } }, { get: (t, k) => k in t ? t[k] : nada, set: () => true });
+    cv.getContext = () => c;
+    return cv;
+  };
+  const ids = { 'lp-escena': { getBoundingClientRect: () => ({ ...medida }) }, 'lp-lienzo': lienzoFalso('cv'), 'lp-aro': { style: {} }, 'lp-pista': { style: {}, querySelector: () => ({}) } };
+  const ctx = { document: { getElementById: id => ids[id], createElement: () => lienzoFalso('buf') }, performance: { now: () => 0 }, matchMedia: () => ({ matches: false }), devicePixelRatio: 1, reduce: false, addEventListener: (t, f) => { if (t === 'resize') oyentes.push(f); } };
+  ctx.window = ctx;
+  vm.runInNewContext(lienzo + '}', ctx);
+  return { medida, dibujos, cv: ids['lp-lienzo'], resize() { try { oyentes.forEach(f => f()); return true; } catch (e) { return false; } } };
+}
+chk('el bloque del lienzo se deja correr aparte', !!lienzo);
+if (lienzo) {
+  const e = escena();
+  chk('con la portada a la vista dibuja el Excel a su ancho', e.cv.width === 375 && e.dibujos.length === 1);
+  e.medida.width = 0; e.medida.height = 0;
+  chk('portada oculta (0×0): el resize no lanza ni deja el lienzo en cero', e.resize() === true && e.cv.width === 375 && e.dibujos.length === 1);
+  e.medida.width = 1280; e.medida.height = 420;
+  chk('si la portada vuelve, el siguiente resize redibuja al ancho nuevo', e.resize() === true && e.cv.width === 1280 && e.dibujos.length === 2);
+}
+
 console.log(`\n${ok} ok, ${fail} fail`);
 if (fail) process.exit(1);

@@ -219,7 +219,18 @@ function clicEnElFondo(e){
   return !!(ov&&ov.classList&&ov.classList.contains('open'));
 }
 document.addEventListener('mousedown',e=>{_clicEmpezoEnElFondo=esElFondoDelModal(e&&e.target);});
-document.addEventListener('click',e=>{if(clicEnElFondo(e))closeModal();});
+// Escape, el atrás de la app (que manda un Escape) y el clic con mouse en el
+// fondo piden cerrar por acá. Los editores que pueden tener cambios sin guardar
+// (ponderaciones, horario) preguntan antes de descartarlos (#1376); el resto
+// cierra directo, como siempre.
+// `pautaDraftInicial` solo existe desde que se abrió un editor de ponderaciones:
+// sin él no hay borrador contra el cual comparar, así que no se pregunta.
+function pedirCerrarModal(){
+  if(typeof pautaManualAbierta==='function'&&pautaDraftInicial&&pautaManualAbierta())cancelarPautaManual();
+  else if(typeof editorHorarioAbierto==='function'&&editorHorarioAbierto())cancelarEditorHorario();
+  else closeModal();
+}
+document.addEventListener('click',e=>{if(clicEnElFondo(e))pedirCerrarModal();});
 
 // Cerrar con tecla Escape (confirmación tiene prioridad sobre el modal)
 // Un <div role="button"> no responde al teclado por su cuenta: el navegador solo
@@ -293,8 +304,8 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(conf.classList.contains('open'))closeConfirm();
   else if(document.getElementById('modal').classList.contains('open')){
-    // En el editor de ponderaciones Escape es Cancelar: pregunta si hay cambios.
-    if(typeof pautaManualAbierta==='function'&&pautaManualAbierta())cancelarPautaManual();
-    else closeModal();
+    // En los editores de ponderaciones y de horario Escape es Cancelar:
+    // pregunta si hay cambios.
+    pedirCerrarModal();
   }
 });

@@ -21,8 +21,8 @@ assert.equal(json("payloadOpinarRamo(__c,{...__b,recomienda:2})").p_recomienda_n
 for(const cambio of ['{facilidad:6}','{facilidad:undefined}','{asistencia:undefined}','{recomienda:null}','{recomienda:true}','{recomienda:0}','{recomienda:4}'])
  assert.throws(()=>run(`payloadOpinarRamo(__c,{...__b,...${cambio}})`),/preguntas/);
 assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,etiquetas:['mucha_lectura','interesante'],otros:['Muy practico','Mucha tarea']})"),/hasta 3/);
-assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['ab']})"),/entre 3 y 40/);
-assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['x'.repeat(41)]})"),/entre 3 y 40/);
+assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['ab']})"),/de 3 a 40/);
+assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,otros:['x'.repeat(41)]})"),/de 3 a 40/);
 assert.equal(run("payloadOpinarRamo(__c,{...__b,otros:['x'.repeat(40)]})").p_otros[0].length,40,'40 caracteres se aceptan');
 assert.throws(()=>run("payloadOpinarRamo(__c,{...__b,etiquetas:['inventada']})"),/lista/);
 
