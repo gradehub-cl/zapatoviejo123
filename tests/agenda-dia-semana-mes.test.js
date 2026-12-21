@@ -233,5 +233,22 @@ run('S.ramos[0].faltas.cantidad=7');
 chk('si la eximición deja de aplicar el examen reaparece con su horario',run(
   "agendaEvents().some(e=>e.cat.id==='fe3'&&e.hora==='16:30')"));
 
+console.log('\n=== Clases terminadas: sin clases por delante, ni en la semana ni en el widget ===');
+// Señal de cierre: el Wrapped del semestre visto en este teléfono (amigos-pantalla).
+run(`S=normalize(${JSON.stringify({tenant:'uc',ramos:[{id:'t1',nombre:'Ramo sintético',color:'#3b82f6',gates:[],
+  horario:[{id:'tb',dias:['L','W','V'],inicio:'08:20',fin:'09:30',tipo:'Cátedra',sala:'B12'}],
+  categorias:[{id:'tc',nombre:'Control 4',peso:100,directNota:true,fecha:'2026-11-18',hora:'10:00',notas:[]}]}]})})`);
+run("clasesTerminadas=()=>true");
+const diaTerminado=run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false})`);
+chk('hoy ya no pinta la clase de siempre',!/Cátedra · 08:20/.test(diaTerminado));
+chk('la evaluación de hoy sigue',/Control 4/.test(diaTerminado));
+chk('una semana pasada se ve como fue',run(`bloquesSemanaHorario(S.ramos,'2026-11-09',${AHORA})`).get('L')?.length===1);
+const resumenW=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
+chk('el widget no trae próxima clase',resumenW.proximaClase===null&&resumenW.clasesProximas.length===0);
+chk('y sabe por qué está vacío',resumenW.clasesTerminadas===true);
+run("clasesTerminadas=()=>false");
+const resumenN=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
+chk('sin cierre, todo como antes',resumenN.clasesProximas.length>0&&!('clasesTerminadas' in resumenN)&&/Cátedra/.test(run(`diaAgendaHTML('2026-11-20',${AHORA},{conPendientes:false})`)));
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

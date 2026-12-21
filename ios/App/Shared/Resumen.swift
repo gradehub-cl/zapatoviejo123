@@ -99,6 +99,9 @@ struct Resumen: Decodable {
     }
     let fechaHoy: String?
     let clasesProximas: ListaClases?
+    // true cuando la persona ya cerró el semestre (vio su Wrapped o archivó al
+    // cierre): la lista viene vacía a propósito. Opcional: un resumen de antes no lo trae.
+    let clasesTerminadas: Bool?
 }
 
 enum Almacen {

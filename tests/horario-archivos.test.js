@@ -92,6 +92,20 @@ chk('la línea plegada se junta',!!buscar(r,'Historia Inventada del Arte'));
 ctx.__ics2=['BEGIN:VEVENT','SUMMARY:Ramo Zona','DTSTART;TZID=America/New_York:20270308T083000','DTEND;TZID=America/New_York:20270308T093000','RRULE:FREQ=WEEKLY','END:VEVENT'].join('\n');
 chk('hora de otra zona (Nueva York, UTC-5 antes del 14-mar) pasa a Chile (UTC-3): 10:30',JSON.stringify(bloques(JSON.parse(run(`JSON.stringify(ramosDeCalendarioIcs(__ics2,${HOY}))`))[0]))===JSON.stringify(['L 10:30-11:30']));
 
+// Outlook: zona con nombre de Windows, DURATION en vez de DTEND y una alarma
+// con su propio SUMMARY dentro del evento. Antes no salía ninguna clase.
+ctx.__ics4=['\uFEFFBEGIN:VCALENDAR','PRODID:-//Microsoft Corporation//Outlook 16.0 MIMEDIR//EN',
+  'BEGIN:VEVENT','SUMMARY:Microeconomía Sintética','DTSTART;TZID=Pacific SA Standard Time:20270308T083000','DTEND;TZID=Pacific SA Standard Time:20270308T095000','RRULE:FREQ=WEEKLY;BYDAY=MO','BEGIN:VALARM','ACTION:DISPLAY','SUMMARY:Recordatorio','TRIGGER:-PT15M','END:VALARM','END:VEVENT',
+  'BEGIN:VEVENT','SUMMARY:Estadística Inventada','DTSTART;TZID="America/Santiago":20270310T143000','DURATION:PT1H20M','RRULE:FREQ=WEEKLY','END:VEVENT',
+  'BEGIN:VEVENT','SUMMARY:Ramo Zona Rara','DTSTART;TZID=Zona Inventada:20270311T100000','DTEND;TZID=Zona Inventada:20270311T112000','RRULE:FREQ=WEEKLY','END:VEVENT',
+  'END:VCALENDAR'].join('\r\n');
+r=JSON.parse(run(`JSON.stringify(ramosDeCalendarioIcs(__ics4,${HOY}))`));
+chk('Outlook: «Pacific SA Standard Time» es Chile, 08:30-09:50',JSON.stringify(bloques(buscar(r,'Microeconomía Sintética')))===JSON.stringify(['L 08:30-09:50']));
+chk('la alarma no le cambia el nombre a la clase',!r.some(x=>/recordatorio/i.test(x.nombre)));
+chk('DURATION: 14:30 + 1 h 20 min termina 15:50',JSON.stringify(bloques(buscar(r,'Estadística Inventada')))===JSON.stringify(['W 14:30-15:50']));
+chk('una zona que no se reconoce se lee como hora escrita',JSON.stringify(bloques(buscar(r,'Ramo Zona Rara')))===JSON.stringify(['J 10:00-11:20']));
+chk('una duración que cruza la medianoche no es clase',run(`finIcs({DURATION:{valor:'PT2H'}},fechaIcs('20270308T230000',''))`)===null);
+
 console.log('\n=== Revisión del calendario: solo se marcan los que parecen ramos ===');
 run(`S.tenant='udd';S.carrera=null;S.ramos=[];enAppNativa=()=>true;abrirImportarHorarioBuscacursos();`);
 ctx.__ics3=['BEGIN:VEVENT','SUMMARY:Gimnasio','DTSTART;TZID=America/Santiago:20270308T070000','DTEND;TZID=America/Santiago:20270308T080000','RRULE:FREQ=WEEKLY','END:VEVENT',
