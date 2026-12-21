@@ -15,9 +15,33 @@ function carrerasDeclarables(t,generacion){
 }
 // Los sinónimos solo amplían la búsqueda: elegir una opción conserva su nombre
 // y código canónicos. No crea otra carrera ni reinterpreta una cuenta existente.
+// Primero el texto tal cual; si no, palabra por palabra, como el buscador de
+// universidades: «ingeniería civil informática» tiene que encontrar «Ingeniería
+// Civil en Informática y Computación», e «ing. comercial», «Ingeniería
+// Comercial». Las palabras van todas en el MISMO nombre o alias, y los
+// conectores (de, en, y…) no cuentan, porque nadie los escribe igual.
+const CONECTORES_CARRERA=new Set(['a','al','con','de','del','e','el','en','la','las','los','para','y']);
+function palabrasBusquedaCarrera(texto){return normName(texto||'').replace(/[^a-z0-9]+/g,' ').split(' ').filter(p=>p&&!CONECTORES_CARRERA.has(p));}
 function coincideBusquedaCarrera(carrera,consulta){
   const q=normName(consulta||'');
-  return [carrera.n,...(carrera.alias||[])].some(n=>normName(n).includes(q));
+  const nombres=[carrera.n,...(carrera.alias||[])];
+  if(nombres.some(n=>normName(n).includes(q)))return true;
+  const palabras=palabrasBusquedaCarrera(q);
+  if(!palabras.length)return false;
+  return nombres.some(n=>{const texto=' '+palabrasBusquedaCarrera(n).join(' ');return palabras.every(p=>texto.includes(' '+p));});
+}
+// Con búsqueda, primero la carrera que se llama así, después las que empiezan
+// con lo escrito y al final el resto, cada grupo en su orden de siempre. En la
+// UDD «Derecho» mostraba primero «Bachillerato en Derecho, …»: el novato
+// tocaba la primera y el paso avanza solo, con otra malla.
+function ordenarBusquedaCarreras(lista,consulta){
+  const q=normName(consulta||'');if(!q)return lista;
+  const orden=c=>{
+    const nombres=[c.n,...(c.alias||[])].map(normName);
+    if(nombres.includes(q))return 0;
+    return nombres.some(n=>n.startsWith(q))?1:2;
+  };
+  return lista.map((c,i)=>({c,i,o:orden(c)})).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.c);
 }
 function carrerasFor(t){
   if(t==='uc')return CARRERAS_UC;

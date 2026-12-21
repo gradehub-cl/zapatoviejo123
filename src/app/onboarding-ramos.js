@@ -90,9 +90,6 @@ function obAgregarCatalogo(nombre,sigla){
     creditos:fila&&typeof fila[2]==='number'?fila[2]:null});
   renderObCoursePicker();obRender();
 }
-function obAgregarCatalogoCodificado(nombre,sigla){
-  obAgregarCatalogo(decodeURIComponent(nombre),sigla?decodeURIComponent(sigla):null);
-}
 function obToggleManual(){obManualOpen=!obManualOpen;obManualError='';renderObCoursePicker();}
 function obAgregarManual(){
   const input=document.getElementById('ob-manual-name');
@@ -273,7 +270,7 @@ function renderObCourseResults(q){
   }
   box.innerHTML=res.map(r=>{
     const tengo=obTieneRamo(r.nombre,r.sigla),otro=r.semestre>0&&r.semestre!==selectedSem;
-    return `<button class="course-picker-result" type="button" ${tengo?'disabled':`onclick="obAgregarCatalogoCodificado('${obCodificarNombre(r.nombre)}','${obCodificarNombre(r.sigla||'')}')"`}>
+    return `<button class="course-picker-result" type="button" ${tengo?'disabled':`data-accion="obAgregarCatalogo" data-args="${argsAccion(r.nombre,r.sigla||null)}"`}>
       <span class="course-picker-result-info"><span class="course-picker-result-name">${esc(r.nombre)}</span><span class="course-picker-result-meta">${obCatalogMeta(r)}</span></span>
       <span class="chevron-r">${tengo?'✓':'+'}</span>
     </button>${otro?'<p class="course-picker-reassurance">Que sea de otro semestre está bien.</p>':''}`;
