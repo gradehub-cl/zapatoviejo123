@@ -701,6 +701,87 @@ function gh_crearCalculoRamo(deps){
     let bajo=escala.min,alto=escala.max;for(let i=0;i<48;i++){const medio=(bajo+alto)/2;if(alcanza(medio))alto=medio;else bajo=medio;}
     return alto;
   }
+  // Lo que falta por rendir en un ramo, casilla por casilla.
+  //
+  // Una ausencia justificada que ya tiene su peso o su nota en otra
+  // evaluación no se rinde: proyectarle una nota la desactivaría
+  // («tiene_nota») y la nota necesaria ignoraría la justificación. Un rezago
+  // sí se rinde después, así que sigue pendiente.
+  function hojasPendientes(ramo,base=calculoRamoConCompuertas(ramo)){
+    const ausencias=base.ausencias;
+    const justificadas=new Set([...(ausencias?.activas||[]),...(ausencias?.pendientes||[]).filter(a=>a.tipo!=='rezago')].map(a=>a.desdeId));
+    const pendientes=[];
+    categoriasVigentes(ramo).filter(c=>c.peso>0&&!justificadas.has(c.id)).forEach(c=>{
+      const hojas=hojasCategoria(c);
+      // Una lista todavía sin notas («Trabajos», sin cantidad) también está
+      // pendiente: el solver de estructura la cuenta así. Ignorarla acá
+      // repartía su peso entre lo demás: en la UDD pedía 1,0 cuando con eso
+      // la final quedaba en 3,6, o decía «sin salida» cuando un 7,0 aprobaba.
+      if(!hojas.length)
+        hojas.push({id:`__gh_pendiente_direct__${c.id}`,name:c.nombre,weight:1,type:'leaf'});
+      hojas.forEach(h=>{
+        if(Number.isInteger(h.slot)&&justificadas.has(gh_claveAusenciaCasilla(c.id,h.slot)))return;
+        if(!Number.isFinite(base.notas[h.id]))pendientes.push({catId:c.id,hoja:h});
+      });
+    });
+    return pendientes;
+  }
+  // Una copia del ramo con `nota` en cada pendiente. Nunca toca el original.
+  function conPendientes(ramo,pendientes,nota){
+    const copia={...ramo,categorias:ramo.categorias.map(c=>({...c,notas:(c.notas||[]).slice()}))};
+    pendientes.forEach(({catId,hoja})=>{
+      const c=copia.categorias.find(x=>x.id===catId);
+      if(!c)return;
+      const i=c.notas.findIndex(n=>n.id===hoja.id);
+      if(i>=0)c.notas[i]={...c.notas[i],valor:nota};
+      else c.notas.push({id:hoja.id,nombre:hoja.name,valor:nota,peso:1,slot:hoja.slot});
+    });
+    return copia;
+  }
+  // Con un ramo vinculado, la estructura que resuelve el solver no ve todo lo
+  // que decide la final: las compuertas del laboratorio (en la UAndes y la UDD
+  // el examen con mínimo vale también ahí), y las décimas, reemplazos y
+  // eximiciones de la cátedra, que con vínculo no pasan por la proyección de
+  // arriba. La revisión con pautas al azar del 21-12-2026 encontró ~0,6 % de
+  // casos que pedían de menos (4,3 cuando el examen del laboratorio ya había
+  // dejado la final en 2,6; 1,0 cuando con décimas y 1,0 quedaba en 3,2) y
+  // otros que decían «sin salida» cuando un 7,0 aprobaba.
+  //
+  // Así que la cifra del solver se comprueba como la comprobaría la persona:
+  // la misma nota en todo lo pendiente de los dos ramos, y la nota final que
+  // muestra la ficha. Si la décima que se mostraría no alcanza, se sube hasta
+  // una que sí. Si alcanza, se baja mientras la de abajo también alcance: toda
+  // cifra devuelta así está comprobada, nunca es menor a la real.
+  function comprobarConVinculado(ramo,otro,estimada,objetivo){
+    const escala=reglasNota(ramo).grade_scale,paso=escala.max>10?1:0.1;
+    const enPaso=x=>Math.round(Math.round(x/paso)*paso*10)/10;
+    const propias=hojasPendientes(ramo);
+    const ajenas=notaRegistradaRamo(otro)===null?hojasPendientes(otro):[];
+    if(!propias.length&&!ajenas.length)return estimada;
+    const resto=(S.ramos||[]).filter(x=>x!==ramo&&x!==otro);
+    const alcanza=x=>{
+      const copia=conPendientes(ramo,propias,x),suya=ajenas.length?conPendientes(otro,ajenas,x):otro;
+      const v=ramoAvg(copia,undefined,[copia,suya,...resto]);
+      if(v===null)return false;
+      const oficial=gh_notaOficial(v,reglasNota(ramo));
+      return oficial!==null&&oficial>=objetivo;
+    };
+    let v;
+    if(typeof estimada==='number'&&Number.isFinite(estimada)&&estimada<=escala.max){
+      v=Math.max(escala.min,enPaso(Math.ceil((Math.round(estimada*1e9)/1e9-1e-9)/paso)*paso));
+      if(!alcanza(v)){
+        while(v<=escala.max&&!alcanza(v))v=enPaso(v+paso);
+        return v<=escala.max?v:escala.max+1;
+      }
+    }else{
+      if(!alcanza(escala.max))return estimada;
+      v=escala.max;
+    }
+    while(v>escala.min&&alcanza(enPaso(v-paso)))v=enPaso(v-paso);
+    // Si el solver ya daba una cifra menor dentro de esa décima, se conserva:
+    // la pantalla la sube a la misma décima comprobada.
+    return typeof estimada==='number'&&estimada<=v&&estimada>enPaso(v-paso)?estimada:v;
+  }
   // `soloPropio` pregunta por la parte propia sin el ramo que le aporta: cuánto
   // necesita la cátedra para llegar sola a la meta.
   //
@@ -708,7 +789,9 @@ function gh_crearCalculoRamo(deps){
   // 7,000000000000002 y la ficha lo leía como «ya no alcanza» (> 7) aunque un
   // 7,0 en todo lo pendiente aprobaba.
   function notaNecesaria(ramo,meta,opciones){
-    const v=notaNecesariaSinLimpiar(ramo,meta,opciones);
+    let v=notaNecesariaSinLimpiar(ramo,meta,opciones);
+    const otro=!(opciones&&opciones.soloPropio)&&ramo?.aporta?.peso?ramoVinculado(ramo):null;
+    if(otro&&v!==null&&notaRegistradaRamo(ramo)===null)v=comprobarConVinculado(ramo,otro,v,Number.isFinite(meta)?meta:reglasNota(ramo).passing_grade);
     return typeof v==='number'&&Number.isFinite(v)?Math.round(v*1e9)/1e9:v;
   }
   function notaNecesariaSinLimpiar(ramo,meta,opciones){
@@ -726,32 +809,10 @@ function gh_crearCalculoRamo(deps){
       // evaluación no se rinde: proyectarle una nota la desactivaría
       // («tiene_nota») y la nota necesaria ignoraría la justificación. Un
       // rezago sí se rinde después, así que sigue pendiente.
-      const ausencias=baseInicial.ausencias;
-      const justificadas=new Set([...(ausencias?.activas||[]),...(ausencias?.pendientes||[]).filter(a=>a.tipo!=='rezago')].map(a=>a.desdeId));
-      const pendientes=[];
-      categoriasVigentes(ramo).filter(c=>c.peso>0&&!justificadas.has(c.id)).forEach(c=>{
-        const hojas=hojasCategoria(c);
-        // Una lista todavía sin notas («Trabajos», sin cantidad) también está
-        // pendiente: el solver de estructura la cuenta así. Ignorarla acá
-        // repartía su peso entre lo demás: en la UDD pedía 1,0 cuando con eso
-        // la final quedaba en 3,6, o decía «sin salida» cuando un 7,0 aprobaba.
-        if(!hojas.length)
-          hojas.push({id:`__gh_pendiente_direct__${c.id}`,name:c.nombre,weight:1,type:'leaf'});
-        hojas.forEach(h=>{
-          if(Number.isInteger(h.slot)&&justificadas.has(gh_claveAusenciaCasilla(c.id,h.slot)))return;
-          if(!Number.isFinite(baseInicial.notas[h.id]))pendientes.push({catId:c.id,hoja:h});
-        });
-      });
+      const pendientes=hojasPendientes(ramo,baseInicial);
       if(!pendientes.length)return null;
       const proyectar=nota=>{
-        const copia={...ramo,categorias:ramo.categorias.map(c=>({...c,notas:(c.notas||[]).slice()}))};
-        pendientes.forEach(({catId,hoja})=>{
-          const c=copia.categorias.find(x=>x.id===catId);
-          if(!c)return;
-          const i=c.notas.findIndex(n=>n.id===hoja.id);
-          if(i>=0)c.notas[i]={...c.notas[i],valor:nota};
-          else c.notas.push({id:hoja.id,nombre:hoja.name,valor:nota,peso:1,slot:hoja.slot});
-        });
+        const copia=conPendientes(ramo,pendientes,nota);
         const final=c=>{
           const {valor,tope}=calculoRamoConCompuertas(c);
           return redondearPromedioCalculado(valor,reglasFinal,tope);
