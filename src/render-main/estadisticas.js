@@ -204,6 +204,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
     const acumulado=promedioAcumuladoCierre(validos);
     const politicaPromedio=gh_reglasNota(S.tenant).promedioAcademico;
     if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Cuentan todos los ramos con créditos, salvo los que excluyas en Editar ramo.':''}</p>`;
+    if(typeof comparacionPPAUC==='function')hist+=comparacionPPAUC(acumulado);
     if(!validos.length){
       hist+=`<p class="stats-hist-vacio">Agrega tus semestres anteriores para que cuenten en tu promedio de carrera.</p>`;
     }

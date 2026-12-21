@@ -27,7 +27,7 @@ async function traerDePortalUC(destino){
     if(r.tipo==='pdf'&&typeof r.base64==='string'&&r.base64)return {tipo:'pdf',archivo:blobDeBase64Pdf(r.base64)};
     if(r.tipo==='todo'){
       const txt=v=>typeof v==='string'&&v.trim()?v:'';
-      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),pasos:typeof r.pasos==='string'?r.pasos.replace(/[^\w:>./ -]/g,'').slice(0,600):''};
+      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),pasos:typeof r.pasos==='string'?r.pasos.replace(/[^\w:>./ -]/g,'').slice(0,600):''};
       return todo.carga||todo.ficha||todo.seguimiento?todo:null;
     }
     return null;
@@ -50,23 +50,23 @@ async function traerAvanceDePortalUC(){
   if(!vigente())return;
   if(!r){decir('No trajimos nada. Puedes volver a entrar o subir la ficha en PDF.');return;}
   track('portal_uc_traido',{destino:'avance',tipo:r.tipo});
-  let filas=[],omitidos=0;
+  let filas=[],omitidos=0,registro=null;
   if(r.tipo==='pdf'){
     decir('Leyendo tu ficha…');
     const pdfjs=await cargarPdfJs();
     if(!vigente())return;
     if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e intenta de nuevo.');return;}
-    try{({filas,omitidos}=leerFichaAcademica(await lineasDePdf(r.archivo,pdfjs)));}
+    try{({filas,omitidos,registro}=leerFichaAcademica(await lineasDePdf(r.archivo,pdfjs)));}
     catch(e){decir('No pudimos abrir ese PDF. Intenta de nuevo o súbelo desde Archivos.');return;}
   }else{
-    ({filas,omitidos}=leerFichaPegada(r.texto)||leerAvanceCurricular(r.texto));
+    ({filas,omitidos,registro}=leerFichaPegada(r.texto)||leerAvanceCurricular(r.texto));
   }
   if(!vigente())return;
   if(!filas.length){
     decir('En esa página no encontramos ramos con nota. Abre «Ficha Académica Acumulada» o «Seguimiento Curricular» y toca «Traer esta página».');
     return;
   }
-  await revisarFilasAvance(filas,omitidos,vigente);
+  await revisarFilasAvance(filas,omitidos,vigente,registro);
 }
 
 // Horario del semestre: la Carga Académica de Mi UC trae siglas con sección
@@ -102,7 +102,48 @@ function botonPortalUC(accion,texto){
 // recorre la Carga Académica y el Avance Curricular. Primero dice qué
 // encontró; después se revisa el semestre (ramos, secciones, horario) y
 // enseguida los semestres pasados. Nada se guarda sin confirmar.
-let _miucTodo=null,_despuesHorarioMiUC=null;
+let _miucTodo=null,_despuesHorarioMiUC=null,_canvasMiUC=null;
+// ─── CADA RAMO CON SU CANVAS ────────────────────────────────────────────────
+// La Carga Académica enlaza cada curso con su Canvas. La app lee «SIGLA curso»
+// por línea; acá se sanea y, al guardar el semestre, queda en
+// S.canvasCursosUC = {periodo, cursos:{SIGLA:curso}}. Es solo el enlace para
+// abrir el curso: no toca notas, ni el token de Canvas, ni la importación.
+const CURSO_CANVAS_UC_RE=/^(?:sis_course_id:)?[\w.~%-]{1,80}$/;
+function cursosCanvasDeCarga(texto){
+  const cursos={};
+  if(typeof texto!=='string')return null;
+  texto.split('\n').slice(0,40).forEach(l=>{
+    const m=/^([A-Z]{3,4}\d{3,4}[A-Z]?) (\S+)$/.exec(l.trim());
+    if(m&&CURSO_CANVAS_UC_RE.test(m[2])&&!cursos[m[1]])cursos[m[1]]=m[2];
+  });
+  return Object.keys(cursos).length?cursos:null;
+}
+function copiarCanvasCursosUC(v){
+  if(!v||typeof v!=='object'||typeof v.periodo!=='string'||!/^\d{4}-[12v]$/.test(v.periodo)||!v.cursos||typeof v.cursos!=='object')return null;
+  const cursos={};
+  Object.keys(v.cursos).slice(0,40).forEach(k=>{
+    if(/^[A-Z]{3,4}\d{3,4}[A-Z]?$/.test(k)&&typeof v.cursos[k]==='string'&&CURSO_CANVAS_UC_RE.test(v.cursos[k]))cursos[k]=v.cursos[k];
+  });
+  return Object.keys(cursos).length?{periodo:v.periodo,cursos}:null;
+}
+// Se llama al guardar el semestre traído de Mi UC, antes de save().
+function guardarCanvasDeMiUC(){
+  const cursos=_canvasMiUC;_canvasMiUC=null;
+  const periodo=typeof periodoDeRamosActuales==='function'?periodoDeRamosActuales():null;
+  if(!cursos||!periodo||S.tenant!=='uc')return 0;
+  const propios={};
+  (S.ramos||[]).forEach(r=>{const s=siglaRamoCanvas(r);if(s&&cursos[s])propios[s]=cursos[s];});
+  const limpio=copiarCanvasCursosUC({periodo,cursos:propios});
+  if(limpio)S.canvasCursosUC=limpio;
+  return limpio?Object.keys(limpio.cursos).length:0;
+}
+// El enlace al curso de Canvas de un ramo del semestre, o ''.
+function urlCanvasDeRamo(r){
+  const c=S.tenant==='uc'?S.canvasCursosUC:null;
+  if(!c||!r||!(S.ramos||[]).includes(r)||typeof periodoDeRamosActuales!=='function'||c.periodo!==periodoDeRamosActuales())return '';
+  const curso=c.cursos[siglaRamoCanvas(r)||''];
+  return curso&&CURSO_CANVAS_UC_RE.test(curso)?'https://cursos.canvas.uc.cl/courses/'+curso:'';
+}
 function htmlTraerTodoMiUC(estadoTexto,reintentar=false){
   return `<div class="modal-title">Traer todo desde Mi UC</div>
     <p class="modal-desc">Entras con tu cuenta UC una sola vez. Traemos tus ramos de este semestre con su sección y horario, y tus semestres pasados con sus notas. Revisas todo antes de guardar.</p>
@@ -143,7 +184,9 @@ async function traerTodoDePortalUC(){
     :/elegir-programa/.test(pasos)?'Tienes más de un programa en la UC: hay que elegirlo en la página.'
     :/login:(form|sin-form|sin-usuario|error)/.test(pasos)&&!actuales?'No pudimos entrar con ese usuario y clave.'
     :'No alcanzamos a llegar a tu Ficha Académica.';
-  _miucTodo={carga:actuales?r.carga:'',filas,omitidos};
+  // El registro de la UC (aprobados y PPA oficial) sale siempre de la ficha.
+  const registro=(lecturas.find(l=>l.registro)||{}).registro||null;
+  _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null};
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
     filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> no los trajimos. ${esc(porque)}</li>`
@@ -163,10 +206,11 @@ function revisarTodoMiUC(){
   const t=_miucTodo;if(!t)return;
   const pasados=()=>{
     _despuesHorarioMiUC=null;_miucTodo=null;
-    if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'));
+    if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'),t.registro);
   };
   if(!t.carga){pasados();return;}
   _despuesHorarioMiUC=t.filas.length?pasados:null;
+  _canvasMiUC=t.canvas||null;
   abrirImportarHorarioBuscacursos();
   const entrada=document.getElementById('m-horario-texto');
   if(!entrada){pasados();return;}

@@ -520,6 +520,9 @@ function aplicarHorarioBuscacursos(){
     ramo.horario=bloques;horarios++;
   });
   if(!puestos&&!actualizados&&!horarios){showToast('Ya tienes esos ramos en tu semestre',true);return false;}
+  // Desde Mi UC: el enlace de cada ramo a su Canvas (portal-uc.js).
+  const conCanvas=typeof guardarCanvasDeMiUC==='function'?guardarCanvasDeMiUC():0;
+  if(conCanvas)track('canvas_enlaces_miuc',{cantidad:conCanvas});
   save();
   if(puestos)track('ramos_horario_agregados',{cantidad:puestos});
   if(actualizados)track('secciones_horario_puestas',{cantidad:actualizados});
