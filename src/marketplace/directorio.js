@@ -15,6 +15,10 @@ function textoTarjetaDirectorio(color){
 // Los perfiles del directorio aún no tienen esa fuente: nunca se cruza por nombre.
 function valoracionDirectorioHTML(estado){
   const total=Math.max(0,Number(estado&&estado.total)||0),promedio=estado&&estado.promedio!=null?Number(estado.promedio):NaN;
+  // Con una o dos reseñas el promedio todavía no se muestra (mismo mínimo de
+  // 3), pero tampoco se dice «Sin valoraciones»: al abrir el perfil se ven.
+  if(total>0&&total<3)
+    return `<span class="directorio-valoracion directorio-sin-valoraciones">${total===1?'1 valoración':'2 valoraciones'}</span>`;
   if(total<3||!Number.isFinite(promedio)||promedio<1||promedio>5)
     return '<span class="directorio-valoracion directorio-sin-valoraciones">Sin valoraciones</span>';
   const nota=promedio.toFixed(1);
