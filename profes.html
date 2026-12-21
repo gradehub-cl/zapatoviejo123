@@ -110,6 +110,8 @@
   .aviso b{display:block; font-size:15px; margin:2px 0;}
   .aviso small{color:var(--fg2); font-size:13px;}
   .aviso .ver{display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:var(--primary);}
+  /* Sobre el fondo teñido del aviso, el turquesa claro queda en 4,3:1; un tono más oscuro pasa 4,5:1. */
+  @media (prefers-color-scheme: light){ .aviso .ver{color:color-mix(in srgb, var(--primary) 80%, #000);} }
   .pie-tel{font-size:12px; color:var(--fg3); text-align:center; margin:10px 0 0;}
 
   /* Cifras */

@@ -196,10 +196,17 @@ function showMainApp(){
   document.querySelector('.app').classList.add('tab-mode');
   // Al abrir, iOS tarda en dar el alto final y el rol de admin llega después.
   [800,2500,6000].forEach(ms=>setTimeout(compensarAltoPwa,ms));
-  renderHome();renderStats();renderAgenda(); // los 3 siempre montados
   // Una cuenta de profesor abre en Clases (#697): sus pestañas se arman antes.
   recalcularNavTabs();
-  showTab(pestanaInicial());
+  const inicial=pestanaInicial();
+  // Inicio, Estadísticas y Agenda siempre montadas. La pestaña con que se abre
+  // la pinta showTab: pintarla también acá hacía Inicio dos veces al abrir, y
+  // era lo más lento del arranque.
+  const laPintaShowTab=t=>t===inicial&&NAV_TABS.includes(t);
+  if(!laPintaShowTab('home'))renderHome();
+  if(!laPintaShowTab('stats'))renderStats();
+  if(!laPintaShowTab('agenda'))renderAgenda();
+  showTab(inicial);
   contarVisita();
   pintarAvisoInstalar();
   pedirAlmacenamientoPersistente();
