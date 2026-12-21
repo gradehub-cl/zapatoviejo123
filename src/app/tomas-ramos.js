@@ -1,6 +1,6 @@
 // ─── TU PRÓXIMO SEMESTRE: TOMAS DE RAMOS Y MINI PLAN A (Lucas, 2026-12-17) ──
-// Entre semestres (sin ramos en curso, entreSemestresDisponible), Inicio
-// muestra la fecha de la próxima toma («Tu toma: lunes 4 de enero, 10:00») y
+// Entre semestres (sin ramos en curso, entreSemestresDisponible) y en
+// temporada de toma (tomasDisponible), Inicio muestra la fecha de la próxima toma («Tu toma: lunes 4 de enero, 10:00») y
 // una miniatura del Plan A del armador. La persona anota sus tomas (primera,
 // segunda… y agrega o quita las que quiera) y la app del celular avisa la
 // noche anterior y 15 minutos antes, con notificaciones locales (como los
@@ -19,9 +19,24 @@ const TOMAS_MESES=['enero','febrero','marzo','abril','mayo','junio','julio','ago
 let tomasEditando=null; // id de la toma abierta, 'nueva' o null
 let _tomasFirmaAvisos=null;
 
-function tomasDisponible(estado=S){
-  return typeof entreSemestresDisponible==='function'&&entreSemestresDisponible(estado)
-    &&!(typeof modoCentro==='function'&&modoCentro());
+// Entre semestres siempre. Con ramos en curso (quien no ha archivado 2026-2
+// cuando parte la toma del 4 de enero) o en TAV, la tarjeta también sale en
+// temporada de toma: del 15 de diciembre a enero y en julio, o si hay una toma
+// anotada en los próximos 45 días. Antes se escondía justo esos días (revisión
+// de la toma 2027-1, 21-12): en TAV hasta el 1 de marzo.
+const TOMAS_ANTICIPO_DIAS=45;
+function tomasTemporada(fecha=new Date()){
+  const m=fecha.getMonth();
+  return (m===11&&fecha.getDate()>=15)||m===0||m===6;
+}
+function tomasDisponible(estado=S,ahora=Date.now()){
+  if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;
+  if(typeof modoCentro==='function'&&modoCentro())return false;
+  if(typeof entreSemestresDisponible==='function'&&entreSemestresDisponible(estado,ahora))return true;
+  const prox=proximaToma(estado,ahora);
+  if(prox&&prox.inicio.getTime()-ahora<=TOMAS_ANTICIPO_DIAS*864e5)return true;
+  const enCurso=(estado.ramos||[]).length>0||(typeof enVerano==='function'&&enVerano(new Date(ahora)));
+  return enCurso&&tomasTemporada(new Date(ahora));
 }
 function tomaInicio(t){
   const f=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t&&t.fecha||''),h=/^(\d{2}):(\d{2})$/.exec(t&&t.hora||'');
@@ -57,10 +72,14 @@ function textoFaltaToma(t,ahora=Date.now()){
   return `En ${dias} días`;
 }
 // El Plan A, o el primero guardado del próximo semestre.
+// El período es el que arma el armador (proximoPeriodo: en enero, 2027-1),
+// también con 2026-2 sin archivar o en TAV, donde periodoParaRamosNuevos daba
+// 2026-2 o 2027-v y salía el Plan A de una toma anterior. Un plan de otro
+// período no se muestra; uno sin período (antiguo) sí.
 function planParaTomas(estado=S){
   const lista=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
-  const periodo=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(estado):null;
-  const del=periodo&&lista.some(g=>g.periodo===periodo)?lista.filter(g=>g.periodo===periodo):lista;
+  const periodo=typeof proximoPeriodo==='function'?proximoPeriodo():typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(estado):null;
+  const del=periodo?lista.filter(g=>g&&(g.periodo===periodo||!g.periodo)):lista;
   return del.find(g=>g.nombre==='Plan A')||del[0]||null;
 }
 // Miniatura de la grilla: un cuadrito de color por bloque, sin texto.
@@ -103,7 +122,11 @@ function tomasCaja(){
 }
 function pintarTomasInicio(ver=tomasDisponible()){
   const pantalla=document.getElementById('screen-home');
-  if(pantalla&&pantalla.classList&&typeof pantalla.classList.toggle==='function')pantalla.classList.toggle('con-tomas',!!ver);
+  // La columna derecha en computador es solo entre semestres (al lado de los
+  // pasos). Con ramos en curso o en TAV, la grilla encogía y montaba las
+  // tarjetas de abajo: ahí la tarjeta va en el flujo, bajo el promedio.
+  const entre=!!ver&&typeof entreSemestresDisponible==='function'&&entreSemestresDisponible();
+  if(pantalla&&pantalla.classList&&typeof pantalla.classList.toggle==='function')pantalla.classList.toggle('con-tomas',entre);
   if(typeof programarAvisosTomas==='function')programarAvisosTomas();
   const caja=ver?tomasCaja():document.getElementById('home-tomas');
   if(!caja)return false;
@@ -145,9 +168,22 @@ function pintarTomasInicio(ver=tomasDisponible()){
   caja.querySelector('[data-tomas-cancelar]')?.addEventListener('click',()=>{tomasEditando=null;pintarTomasInicio();});
   caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>quitarToma(tomasEditando));
   caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();guardarToma(ev.target);});
-  caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});showTab('agenda');});
+  caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});abrirPlanDeToma();});
   caja.hidden=false;
   return true;
+}
+// «Ver horario y NRC» y el aviso del celular. Entre semestres la pestaña
+// Agenda es «Arma tu horario» y muestra el plan; con ramos sin archivar o en
+// TAV es la Agenda de siempre, así que se abre el armador en ese plan.
+function abrirPlanDeToma(){
+  const g=planParaTomas();
+  if(typeof armaHorarioActivo==='function'&&armaHorarioActivo()){
+    if(g&&typeof armaHorarioSel!=='undefined')armaHorarioSel=g.id;
+    showTab('agenda');return;
+  }
+  if(g&&typeof armaHorarioCambiar==='function'){armaHorarioCambiar(g.id);return;}
+  if(typeof abrirProximoSemestre==='function'&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()){abrirProximoSemestre();return;}
+  showTab('agenda');
 }
 function enfocarFormTomas(){
   const f=document.querySelector('#home-tomas [data-tomas-form] input[name=fecha]');
