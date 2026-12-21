@@ -1058,8 +1058,8 @@ function aQuienCentroAdmin(x){return [x.carrera||'Todas sus carreras',x.anio?`${
 function itemsCentroAdmin(lista,vacio,fila){return Array.isArray(lista)&&lista.length?`<ul class="centro-lista">${lista.map(fila).join('')}</ul>`:`<p class="admin-hig-nota">${vacio}</p>`;}
 function detalleCentroAdminHTML(d){
   const c=d.centro||{},ahora=Date.now();
-  const directiva=itemsCentroAdmin(d.directiva,'Nadie en la directiva.',m=>`<li class="centro-item"><span class="centro-miembro-t"><b>${m.username?'@'+esc(m.username):'Sin nombre de usuario'}</b><span>${esc(ROL_CENTRO_ADMIN[m.rol]||m.rol)}${m.correo?' · '+esc(m.correo):''} · desde ${esc(fechaCortaCentro(m.desde,'sin-dia'))}</span></span></li>`);
-  const traspaso=d.traspaso?`<p class="admin-centro-meta">Traspaso pendiente: ${d.traspaso.de?'@'+esc(d.traspaso.de):'—'} le ofreció la presidencia a ${d.traspaso.a?'@'+esc(d.traspaso.a):'—'} el ${esc(fechaCortaCentro(d.traspaso.created_at))}.</p>`:'';
+  const directiva=itemsCentroAdmin(d.directiva,'Nadie en la directiva.',m=>`<li class="centro-item"><span class="centro-miembro-t"><b>${m.username?'@'+esc(m.username):'Sin nombre de usuario'}</b><span>${esc(ROL_CENTRO_ADMIN[m.rol]||m.rol)}${m.correo?' · '+esc(m.correo):''} · desde ${esc(fechaCortaCentro(diaLocalCentro(m.desde),'sin-dia'))}</span></span></li>`);
+  const traspaso=d.traspaso?`<p class="admin-centro-meta">Traspaso pendiente: ${d.traspaso.de?'@'+esc(d.traspaso.de):'—'} le ofreció la presidencia a ${d.traspaso.a?'@'+esc(d.traspaso.a):'—'} el ${esc(fechaCortaCentro(diaLocalCentro(d.traspaso.created_at)))}.</p>`:'';
   const avisos=itemsCentroAdmin(d.avisos,'Todavía no publica avisos.',a=>{
     const vigente=!a.retirado&&new Date(a.hasta).getTime()>ahora;
     const estado=a.retirado?(a.retirado_por_admin?'Retirado por el equipo':'Retirado'):vigente?'Vigente hasta el '+fechaCortaCentro(diaLocalCentro(a.hasta)):'Terminó';
@@ -1075,10 +1075,10 @@ function detalleCentroAdminHTML(d){
   });
   const ver=Array.isArray(d.verificaciones)?d.verificaciones:[];
   const difieren=ver.filter(v=>v.estado==='difiere'),coinciden=ver.length-difieren.length;
-  const sellos=ver.length?`<p class="admin-centro-meta num">${cifraCentroAdmin(coinciden)} ${coinciden===1?'programa revisado coincide':'programas revisados coinciden'} · ${cifraCentroAdmin(difieren.length)} con error</p>${itemsCentroAdmin(difieren,'',v=>`<li class="centro-item admin-centro-item"><span class="centro-miembro-t"><b>${esc(v.ramo)}${v.sigla?' · '+esc(v.sigla):''}</b><span class="admin-centro-cuerpo">${esc(v.nota||'Sin detalle')}</span><span>${esc(fechaCortaCentro(v.revisado_at))}</span></span></li>`).replace('<p class="admin-hig-nota"></p>','')}`:'<p class="admin-hig-nota">Todavía no revisa programas.</p>';
+  const sellos=ver.length?`<p class="admin-centro-meta num">${cifraCentroAdmin(coinciden)} ${coinciden===1?'programa revisado coincide':'programas revisados coinciden'} · ${cifraCentroAdmin(difieren.length)} con error</p>${itemsCentroAdmin(difieren,'',v=>`<li class="centro-item admin-centro-item"><span class="centro-miembro-t"><b>${esc(v.ramo)}${v.sigla?' · '+esc(v.sigla):''}</b><span class="admin-centro-cuerpo">${esc(v.nota||'Sin detalle')}</span><span>${esc(fechaCortaCentro(diaLocalCentro(v.revisado_at)))}</span></span></li>`).replace('<p class="admin-hig-nota"></p>','')}`:'<p class="admin-hig-nota">Todavía no revisa programas.</p>';
   const qr=c.codigo_bienvenida?`${cifraCentroAdmin(c.bienvenidas)} ${c.bienvenidas===1?'cuenta nueva llegó':'cuentas nuevas llegaron'} con su QR (código ${esc(c.codigo_bienvenida)}).`:'Todavía no genera su QR de bienvenida.';
   return `<h4 class="admin-centro-sub">Directiva</h4>${directiva}${traspaso}
-    <p class="admin-centro-meta num">${cifraCentroAdmin(d.invitaciones_activas)} ${d.invitaciones_activas===1?'invitación sin usar':'invitaciones sin usar'} · revisado ${c.revisado_at?esc(fechaCortaCentro(c.revisado_at)):'—'} · postuló el ${esc(fechaCortaCentro(c.solicitado_at))}</p>
+    <p class="admin-centro-meta num">${cifraCentroAdmin(d.invitaciones_activas)} ${d.invitaciones_activas===1?'invitación sin usar':'invitaciones sin usar'} · revisado ${c.revisado_at?esc(fechaCortaCentro(diaLocalCentro(c.revisado_at))):'—'} · postuló el ${esc(fechaCortaCentro(diaLocalCentro(c.solicitado_at)))}</p>
     <h4 class="admin-centro-sub">Avisos a la carrera</h4>${avisos}
     <h4 class="admin-centro-sub">Ayudantías</h4>${ayudantias}
     <h4 class="admin-centro-sub">Encuestas</h4>${encuestas}

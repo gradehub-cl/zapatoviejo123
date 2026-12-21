@@ -30,16 +30,20 @@ function pulsoAdminHTML(semanas,ahora){
 function hoyAdminHTML(profesores,ahora,semanas,inicios=null){
   const pendientes=profesores.filter(p=>p.estado==='pendiente');
   const r=resumenAdminClases(profesores,ahora);
-  const porCobrar=filasAdminHig(profesores,ahora).filter(cobroPendienteAdmin);
+  // El monto, las campañas y los nombres salen de la misma cuenta que «Por
+  // cobrar»: antes contaba campañas sin fila de cobro y decía «1 campaña por
+  // cobrar» aunque Por cobrar dijera «Al día» (campaña sin consumo o republicada).
   const cobro=typeof porCobrarAdmin==='function'?porCobrarAdmin(profesores,ahora,inicios):null;
   const deuda=cobro&&Number.isFinite(Number(cobro.debe))?Number(cobro.debe):r.deuda;
-  const nombres=lista=>[...new Set(lista.map(x=>x||'Sin nombre'))].slice(0,2).join(', ')+(new Set(lista).size>2?'…':'');
+  const deben=cobro?cobro.profes.filter(x=>x.debe>0):[],terminadas=cobro?cobro.terminadasDebe:0;
+  const nombres=lista=>{const u=[...new Set(lista.map(x=>x||'Sin nombre'))];return u.slice(0,2).join(', ')+(u.length>2?` y ${u.length-2} más`:'');};
   const decide=pendientes.map(p=>filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.profe,titulo:p.nombre||'Sin nombre',meta:'Postula a profesor',ir:'personas:pendiente'}));
   const revisar=filasAdminHig(profesores,ahora).filter(f=>f.a.estado==='en_revision'||f.a.edicion_pendiente);
   const cobra=[
     revisar.length?filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.anuncio,titulo:plAdmin(revisar.length,'anuncio por revisar','anuncios por revisar'),meta:nombres(revisar.map(f=>f.p.nombre)),ir:'anuncios:revision',n:revisar.length}):'',
-    deuda>0||porCobrar.length?filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.plata,titulo:deuda>0?`${pesosClase(deuda)} por cobrar`:plAdmin(porCobrar.length,'campaña por cobrar','campañas por cobrar'),
-      meta:[porCobrar.length?plAdmin(porCobrar.length,'campaña','campañas'):'',nombres(porCobrar.map(f=>f.p.nombre))].filter(Boolean).join(' · '),ir:'anuncios:cobros',clase:'adm-hoy-deuda',accion:'Cobrar',n:Math.max(porCobrar.length,1)}):''
+    deuda>0?filaHoyAdminHTML({icono:ICONOS_HOY_ADMIN.plata,titulo:`${pesosClase(deuda)} por cobrar`,
+      meta:[terminadas?plAdmin(terminadas,'campaña terminada','campañas terminadas'):'',deben.length?nombres(deben.map(x=>x.p.nombre)):''].filter(Boolean).join(' · '),
+      ir:'anuncios:cobros',clase:'adm-hoy-deuda',accion:'Cobrar',n:Math.max(terminadas,1),profesor:deben.length===1?deben[0].p.user_id:''}):''
   ].join('');
   return `<div class="adm adm-hoy">
     <h2 class="adm-oculto">Hoy</h2>
@@ -180,11 +184,11 @@ async function pintarComentariosAdmin(raiz,{todos=false}={}){
 }
 
 // ── Personas: Profesores | Centros ──
-function personasAdminHTML(profesores,ahora,vista='profesores'){
+function personasAdminHTML(profesores,ahora,vista='profesores',inicios=null){
   const seg=(v,t)=>`<button type="button" data-personas-ver="${v}" aria-pressed="${v===vista}">${t}</button>`;
   return `<div class="adm adm-personas"><h2 class="adm-oculto">Personas</h2>
     <nav class="adm-seg adm-personas-seg" aria-label="Personas">${seg('profesores','Profesores')}${seg('centros','Centros de alumnos')}</nav>
-    <div data-personas-vista="profesores"${vista==='profesores'?'':' hidden'}>${panelProfesoresAdminHTML(profesores,ahora)}</div>
+    <div data-personas-vista="profesores"${vista==='profesores'?'':' hidden'}>${panelProfesoresAdminHTML(profesores,ahora,inicios)}</div>
     <div data-personas-vista="centros"${vista==='centros'?'':' hidden'}><section class="adm-tarjeta admin-centros" id="admin-centros" aria-label="Centros de alumnos"><p class="admin-hig-nota" role="status">Cargando centros…</p></section></div>
   </div>`;
 }

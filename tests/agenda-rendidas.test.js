@@ -40,4 +40,28 @@ console.log('\n=== Funciona aunque ninguna rendida tenga fecha ===');
 run("delete S.ramos[0].categorias[0].fecha;agendaRendidasAbiertas=false;(agendaVista='evaluaciones',renderAgenda())");
 chk('no cae en la pantalla vacía',/Ya rendidas/.test(stub.innerHTML)&&/Control 2/.test(stub.innerHTML));
 
+console.log('\n=== El detalle muestra la nota como se escribió, igual que la fila ===');
+const estadoNotas={ramos:[{id:'r2',nombre:'Física',color:'#654321',gates:[],categorias:[
+  {id:'d1',nombre:'Prueba 1',peso:30,directNota:true,notas:[{id:'m1',nombre:'Prueba 1',valor:3.95,peso:1}]},
+  {id:'d2',nombre:'Prueba 2',peso:30,directNota:true,notas:[{id:'m2',nombre:'Prueba 2',valor:5.14,peso:1}]},
+  {id:'d3',nombre:'Prueba 3',peso:40,directNota:true,notas:[{id:'m3',nombre:'Prueba 3',valor:5.4,peso:1}]},
+]}]};
+run(`S=normalize(${JSON.stringify(estadoNotas)})`);
+const tituloDe=id=>run(`referenciaEvaluacionAgenda(agendaRendidas().find(e=>e.nota.id==='${id}')).titulo`);
+chk('3,95 no se redondea a 4,0',tituloDe('m1')==='Nota registrada: 3,95'&&!/4,0/.test(tituloDe('m1')));
+chk('5,14 conserva sus dos decimales',tituloDe('m2')==='Nota registrada: 5,14');
+chk('5,4 sigue igual',tituloDe('m3')==='Nota registrada: 5,4');
+chk('la fila y el detalle dicen la misma nota',
+  />3,95</.test(run("agendaRendidaHTML(agendaRendidas().find(e=>e.nota.id==='m1'))"))
+  &&/Nota registrada: 3,95/.test(run("detalleEvaluacionAgendaHTML(agendaRendidas().find(e=>e.nota.id==='m1'),[])")));
+chk('con dos notas sigue el promedio a un decimal',
+  run("referenciaEvaluacionAgenda({...agendaRendidas().find(e=>e.nota.id==='m1'),notas:[{id:'x1',valor:3.95,peso:1},{id:'x2',valor:5.14,peso:1}]}).titulo")==='Nota registrada: '+run('fmt(avgPond([{valor:3.95,peso:1},{valor:5.14,peso:1}]))'));
+chk('sin notas no cambia el texto',
+  run("referenciaEvaluacionAgenda({...agendaRendidas().find(e=>e.nota.id==='m1'),notas:[]}).titulo")==='Evaluación registrada');
+
+console.log('\n=== En la escala de 0 a 100 un entero va sin decimal ===');
+run("S.tenant='usm';S.ramos[0].categorias[0].notas[0].valor=62");
+chk('la escala de prueba llega a 100',run('escalaNotas().max')===100);
+chk('62 no pasa a 62,0',tituloDe('m1')==='Nota registrada: 62');
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
