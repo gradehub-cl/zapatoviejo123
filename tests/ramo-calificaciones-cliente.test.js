@@ -28,6 +28,8 @@ assert.equal(run('contextoCalificarRamo({...r,seccion:null})'),null);
 assert.equal(run('contenidoResumenRamoHTML({disponible:true,total:1,facilidad:4.9,docentes:[{nombre:"No debe aparecer"}]})').includes('No debe aparecer'),false);
 // Sin la línea «N estudiantes respondieron» (Lucas, 19-12: «eso sácalo»).
 assert(!run('contenidoResumenRamoHTML({disponible:true,total:2,docentes:[]})').includes('respondi'),'no muestra cuántos respondieron');
+// Con una sola opinión (piso 1) VoiceOver lee «1 de 1 dice», no «dicen»: manda el número que encabeza la frase.
+for(const [b,frase] of [[{total:1,asistencia:{si:1,no:0}},'1 de 1 dice que se toma asistencia'],[{total:1,asistencia:{si:0,no:1}},'1 de 1 dice que no se toma asistencia'],[{total:2,asistencia:{si:1,no:1}},'1 de 2 dice que se toma asistencia'],[{total:9,asistencia:{si:2,no:7}},'7 de 9 dicen que no se toma asistencia']]){ctx.__a=b;assert.equal(run('asistenciaRamoTexto(__a)'),frase);}
 // Ramo sintético con dos profesores que evalúan distinto (como Fariña y Carmona).
 const bloque=(facilidad,si,no,rec,horas)=>({total:10,carga:[1,2,3,4].map(opcion=>({opcion,n:opcion===horas?7:opcion===horas%4+1?3:0})),facilidad,asistencia:{si,no},recomiendan_de_10:rec,etiquetas:[]});
 ctx.__d={disponible:true,...bloque(3.4,6,14,6,2),total:20,carga:[{opcion:1,n:4},{opcion:2,n:12},{opcion:3,n:4},{opcion:4,n:0}],etiquetas:[{id:'mucha_lectura',n:3},{id:'interesante',n:0},{id:'texto_inventado',n:9}],
