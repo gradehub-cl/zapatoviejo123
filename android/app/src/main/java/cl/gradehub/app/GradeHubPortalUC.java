@@ -96,6 +96,7 @@ public final class GradeHubPortalUC extends Plugin {
         final int[] reiniciosAvance = {0};
         // «Traer todo»: la carga leída (o null) y si ya se pasó al Avance.
         final String[] cargaTodo = {null};
+        final String[] canvasTodo = {null};
         final boolean[] cargaLista = {false};
         final int[] intentosCarga = {0};
         final int[] vueltasCarga = {0};
@@ -241,6 +242,7 @@ public final class GradeHubPortalUC extends Plugin {
                 }
                 JSObject r = new JSObject().put("tipo", "todo").put("lugar", PortalUCPolitica.rutaVisible(web.getUrl()));
                 if (cargaTodo[0] != null) r.put("carga", cargaTodo[0]);
+                if (canvasTodo[0] != null) r.put("canvas", canvasTodo[0]);
                 if (ficha != null) r.put("ficha", PortalUCPolitica.recortar(ficha));
                 if (seguimiento != null) r.put("seguimiento", PortalUCPolitica.recortar(seguimiento));
                 terminar.accept(r);
@@ -267,7 +269,18 @@ public final class GradeHubPortalUC extends Plugin {
                 leyendo[0] = false;
                 if (cargaLista[0]) return;
                 String texto = r == null ? "" : r.optString("texto", "");
-                if (PortalUCPolitica.pareceCargaAcademica(texto)) { cargaTodo[0] = PortalUCPolitica.recortar(texto); irAlAvance.run(); }
+                if (PortalUCPolitica.pareceCargaAcademica(texto)) {
+                    cargaTodo[0] = PortalUCPolitica.recortar(texto);
+                    // Los enlaces a Canvas de esa misma tabla; si no salen, se sigue igual.
+                    leyendo[0] = true;
+                    correr.accept(PortalUCPolitica.envolver("__VAR__", PortalUCPolitica.SCRIPT_CANVAS_CARGA, false), c -> {
+                        leyendo[0] = false;
+                        if (cargaLista[0]) return;
+                        String enlaces = c == null ? "" : c.optString("texto", "");
+                        if (!enlaces.isEmpty()) canvasTodo[0] = enlaces.length() > 4000 ? enlaces.substring(0, 4000) : enlaces;
+                        irAlAvance.run();
+                    });
+                }
                 else if (intentosCarga[0] < PortalUCPolitica.INTENTOS_CARGA) { intentosCarga[0]++; reloj.postDelayed(leerCargaTodo[0], 1500); }
                 else irAlAvance.run();
             });

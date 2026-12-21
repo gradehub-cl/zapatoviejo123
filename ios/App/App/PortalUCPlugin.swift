@@ -58,6 +58,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     // «Traer todo»: Carga Académica y después Avance Curricular, con un login.
     private let todo: Bool
     private var cargaTodo: String?
+    private var canvasTodo: String?
     private var cargaLista = false
     private var intentosCarga = 0
     private var vueltasCarga = 0
@@ -499,7 +500,18 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             if let t = texto, PortalUCPolitica.pareceCargaAcademica(t) {
                 self.cargaTodo = PortalUCPolitica.recortarTexto(t).0
                 self.anotar("carga:ok")
-                self.irAlAvance()
+                // Los enlaces a Canvas de esa misma tabla; si no salen, se sigue igual.
+                self.webView.callAsyncJavaScript(PortalUCPolitica.scriptCanvasCarga, arguments: [:], in: nil, in: .defaultClient) { [weak self] enlaces in
+                    guard let self = self, self.alTerminar != nil, !self.cargaLista else { return }
+                    if case .success(let valor) = enlaces, let dic = valor as? [String: Any], let lista = dic["texto"] as? String, !lista.isEmpty {
+                        self.canvasTodo = String(lista.prefix(4000))
+                        let cuantos = lista.split(separator: "\n").count
+                        self.anotar("canvas:" + String(cuantos))
+                    } else {
+                        self.anotar("canvas:0")
+                    }
+                    self.irAlAvance()
+                }
             } else if self.intentosCarga < PortalUCPolitica.intentosCarga {
                 // Liferay puede pintar la tabla un poco después.
                 self.intentosCarga += 1
@@ -523,6 +535,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             self.anotar(seguimiento == nil ? "seguimiento:no" : "seguimiento:si")
             var r: [String: Any] = ["tipo": "todo", "lugar": PortalUCPolitica.rutaVisible(url), "pasos": self.pasos.joined(separator: " > ")]
             if let c = self.cargaTodo { r["carga"] = c }
+            if let c = self.canvasTodo { r["canvas"] = c }
             if let f = ficha { r["ficha"] = PortalUCPolitica.recortarTexto(f).0 }
             if let s = seguimiento { r["seguimiento"] = PortalUCPolitica.recortarTexto(s).0 }
             if r["carga"] == nil && r["ficha"] == nil && r["seguimiento"] == nil {

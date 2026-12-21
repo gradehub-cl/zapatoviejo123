@@ -138,6 +138,16 @@ final class PortalUCPolitica {
         + "return {estado: 'ficha', texto: todo.slice(0, " + TEXTO_MAX + ")};\n";
 
     // Mismo texto que scriptSeguimiento en iOS: la pestaña del avance por malla.
+    static final String SCRIPT_CANVAS_CARGA = ""
+        + "const filas = [];\n"
+        + "for (const a of document.querySelectorAll('a[href]')) {\n"
+        + "  const m = /^https:\\/\\/cursos\\.canvas\\.uc\\.cl\\/courses\\/((?:sis_course_id:)?[\\w.~%-]{1,80})/.exec(a.href || '');\n"
+        + "  if (!m) continue;\n"
+        + "  const fila = a.closest('tr') || a.parentElement;\n"
+        + "  const sigla = fila && /\\b[A-Z]{3,4}\\d{3,4}[A-Z]?\\b/.exec(fila.textContent || '');\n"
+        + "  if (sigla) filas.push(sigla[0] + ' ' + m[1]);\n"
+        + "}\n"
+        + "return {texto: [...new Set(filas)].slice(0, 40).join('\\n')};\n";
     static final String SCRIPT_SEGUIMIENTO = ""
         + "const dormir = ms => new Promise(r => setTimeout(r, ms));\n"
         + "const encabezado = /sigla\\s+curso\\s+realizado/i;\n"

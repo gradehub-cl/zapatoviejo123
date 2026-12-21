@@ -121,6 +121,20 @@ enum PortalUCPolitica {
     return encabezado.test(texto.replace(/[ \\t]+/g, ' ')) ? texto.slice(0, \(textoMax)) : null;
     """
 
+    // En la Carga Académica: el enlace a Canvas de cada curso, junto a su sigla
+    // (Lucas, 21-12-2026). Solo enlaces a cursos de cursos.canvas.uc.cl.
+    static let scriptCanvasCarga = """
+    const filas = [];
+    for (const a of document.querySelectorAll('a[href]')) {
+      const m = /^https:\\/\\/cursos\\.canvas\\.uc\\.cl\\/courses\\/((?:sis_course_id:)?[\\w.~%-]{1,80})/.exec(a.href || '');
+      if (!m) continue;
+      const fila = a.closest('tr') || a.parentElement;
+      const sigla = fila && /\\b[A-Z]{3,4}\\d{3,4}[A-Z]?\\b/.exec(fila.textContent || '');
+      if (sigla) filas.push(sigla[0] + ' ' + m[1]);
+    }
+    return {texto: [...new Set(filas)].slice(0, 40).join('\\n')};
+    """
+
     // En el inicio de Seguimiento Curricular: el enlace al Avance, si está.
     static let scriptIrAlAvance = """
     (function(){
