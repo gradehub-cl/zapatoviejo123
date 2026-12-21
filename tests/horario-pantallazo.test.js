@@ -146,6 +146,8 @@ const otros={cat:[230,170,60],ayu:[120,190,110],lab:[150,190,240]};
 chk('si la foto trae su leyenda, mandan sus colores',texto(leerGrilla([fotoReal({colores:otros})]).FIS1514)==='M 09:40-10:50 Cátedra -');
 chk('sin leyenda y con un color que no calza, el bloque va sin tipo',texto(leerGrilla([fotoReal({colores:otros,conLeyenda:false})]).FIS1514)==='M 09:40-10:50 - -');
 chk('el sábado cortado («Sábad») igual cuenta',texto(leerGrilla([fotoReal({sabado:true})]).IIC2233)==='S 11:00-12:10 Cátedra -');
+chk('una foto del TAV queda como el verano de ahora (año de enero)',run(`periodoDeFotoHorario(${json([{texto:'Mi horario 2026 TAV'}])},new Date(2026,11,20))`)==='2027-v'&&run(`periodoDeFotoHorario(${json([{texto:'TAV'}])},new Date(2027,0,10))`)==='2027-v');
+chk('el período de la app se traduce al de BuscaCursos (TAV 2027 = 2026-3)',run("periodoBuscacursosUc('2027-v')")==='2026-3'&&run("periodoBuscacursosUc('2026-2')")==='2026-2'&&run("periodoBuscacursosUc('malo')")===null);
 chk('el semestre de la foto se lee',run(`periodoDeFotoHorario(${json([{texto:'2026 Primer Semestre'}])})`)==='2026-1'&&run('periodoDeFotoHorario([{texto:"sin fecha"}])')===null);
 const conUnos=fotoReal();conUnos.palabras=conUnos.palabras.map(p=>p.texto==='FIS1514-'?{...p,texto:'F1S1514-'}:p);
 chk('«F1S1514-» se lee como FIS1514 solo porque existe en el catálogo',texto(leerGrilla([conUnos]).FIS1514)==='M 09:40-10:50 Cátedra -');
@@ -186,6 +188,9 @@ chk('aunque un cuadrito de la leyenda salga desteñido (30 %, como en el caso re
   run('ramoConSigla=__rcs');
 
   run(`_buscacursosNoDisponible=false;supabaseClient={rpc:async()=>({data:[{sigla:'MAT1640',seccion:1,profesores:[],horario:[{dias:['J'],modulo:6,tipo:'LAB',sala:'SIN SALA'}]}],error:null})}`);
+  run(`globalThis.__rpcTav=[];const __orig=supabaseClient.rpc;supabaseClient.rpc=async(fn,a)=>{__rpcTav.push(a.p_periodo);return __orig(fn,a);}`);
+  await run(`proponerHorarioDesdeCatalogo({tenant:'uc',sigla:'MAT1640',seccion:1,periodo:'2027-v'})`);
+  chk('un ramo del TAV 2027 busca sus secciones en BuscaCursos 2026-3',run('__rpcTav[0]')==='2026-3');
   const sinSala=await run(`proponerHorarioDesdeCatalogo({tenant:'uc',sigla:'MAT1640',seccion:1,periodo:'2026-2'})`);
   chk('«SIN SALA» de BuscaCursos no se guarda como sala',!!sinSala&&sinSala.celdas.length===1&&sinSala.celdas[0].sala===''&&sinSala.celdas[0].tipo==='Laboratorio');
 
