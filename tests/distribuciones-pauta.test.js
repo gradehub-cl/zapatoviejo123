@@ -87,6 +87,12 @@ assert.equal(evidencia([fila(A, 4)]), false);
 assert.equal(evidencia([fila(A, 5, { seccion: 1 }), fila(A, 4, { seccion: 2 }), fila(A, 4, { seccion: 3 }), fila(B, 2, { seccion: 7 })]), false, '13 contra 2 de otra sección');
 assert.equal(evidencia([fila(A, 12, { profe: 'p-a' }), fila(B, 2, { profe: 'p-x' })]), false, '12 contra 2 de otro profe');
 assert.equal(evidencia([fila(A, 8, { profe: 'p-a' }), fila(B, 2, { profe: 'p-x' })]), true, 'un cuarto o más sí cuenta');
+// Profes con profes y secciones con secciones (2026-12-21): el profe lo
+// escribe cada estudiante, así que «sección 1» contra «un profe sin sección»
+// no muestra cursos distintos.
+assert.equal(evidencia([fila(A, 8, { seccion: 1 }), fila(B, 2, { profe: 'p-x' })]), false, 'secciones contra un profe sin sección');
+assert.equal(evidencia([fila(A, 8, { seccion: 1, profe: 'p-a' }), fila(B, 2, { profe: 'p-x' })]), true, 'profes distintos, aunque uno no diga sección');
+assert.equal(evidencia([fila(A, 8, { seccion: 1, profe: 'p-a' }), fila(B, 2, { seccion: 1 })]), false, 'misma sección');
 // ─── Evidencia de que sí es coordinado (electivo fuera de toda malla) ───
 const siCoord = (filas, total) => run('evidenciaCoordinado')(run('agruparDistribuciones')(filas), total ?? filas.reduce((n, f) => n + f.respaldos, 0));
 assert.equal(siCoord([fila(A, 2, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fila(A, 2, { seccion: 3 })]), true, 'seis iguales en tres secciones');
