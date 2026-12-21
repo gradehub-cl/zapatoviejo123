@@ -168,6 +168,26 @@ const abortos = (async () => {
   chk('y la marca de navegación se limpia igual', a.nav === undefined);
   const b = await correr(new TypeError('falla de verdad'));
   chk('un error de verdad al cambiar de pantalla sigue saliendo', b.sinAtrapar.length === 1 && b.sinAtrapar[0].name === 'TypeError');
+  // errores_app 11 a 18-dic: con `finished` ya atrapado seguían llegando
+  // «Transition was aborted…» y «Skipping view transition…»: venían de `ready`.
+  const saltada = (rechazo, opciones = {}) => new Promise(res => {
+    const raiz = { dataset: {}, classList: { contains: c => c === 'app-nativa' } };
+    const sinAtrapar = [], hechos = [];
+    const ctx = { document: { documentElement: raiz, visibilityState: opciones.oculta ? 'hidden' : 'visible',
+      startViewTransition: cb => { hechos.push('vt'); cb(); return { ready: Promise.reject(rechazo), updateCallbackDone: opciones.fallaCambio ? Promise.reject(rechazo) : Promise.resolve(), finished: opciones.fallaCambio ? Promise.reject(rechazo) : Promise.resolve() }; } },
+      matchMedia: () => ({ matches: false }), __h: hechos };
+    const oir = e => sinAtrapar.push(e);
+    process.on('unhandledRejection', oir);
+    vm.createContext(ctx); vm.runInContext(funcion + ';transicionNativa("push",()=>__h.push("cambio"))', ctx);
+    setTimeout(() => { process.off('unhandledRejection', oir); res({ sinAtrapar, hechos: hechos.join(','), nav: raiz.dataset.nav }); }, 20);
+  });
+  const viewport = Object.assign(new Error('Skipping view transition because viewport size changed.'), { name: 'InvalidStateError' });
+  const c = await saltada(viewport);
+  chk('una transición saltada (ready rechazado) no llega a errores_app', c.sinAtrapar.length === 0 && c.hechos === 'vt,cambio' && c.nav === undefined);
+  const d = await saltada(new TypeError('falla de verdad'), { fallaCambio: true });
+  chk('un error de verdad sale una sola vez, no tres', d.sinAtrapar.length === 1 && d.sinAtrapar[0].name === 'TypeError');
+  const e = await saltada(viewport, { oculta: true });
+  chk('con la app en segundo plano cambia de golpe, sin transición', e.hechos === 'cambio' && e.sinAtrapar.length === 0);
 })();
 
 console.log('\n=== El botón de envío movido a la barra sigue a mano ===');

@@ -51,7 +51,7 @@ function payloadOpinarRamo(c,{facilidad,asistencia,recomienda,etiquetas=[],otros
  const escritas=[];
  for(const t of Array.isArray(otros)?otros:[]){
   const limpio=String(t||'').replace(/\s+/g,' ').trim();
-  if([...limpio].length<3||[...limpio].length>40)throw Error('Cada etiqueta escrita tiene entre 3 y 40 letras.');
+  if([...limpio].length<3||[...limpio].length>40)throw Error('Escribe etiquetas de 3 a 40 caracteres.');
   if(!escritas.some(x=>normalEtiquetaEscrita(x)===normalEtiquetaEscrita(limpio)))escritas.push(limpio);
  }
  if(lista.length+escritas.length>3)throw Error('Elige hasta 3 etiquetas.');
@@ -124,10 +124,10 @@ function elegibleAvisoCalificarRamo(r,c,estado){
 function errorCalificarRamo(e,accion='guardar'){
  if(/PGRST202|42883/.test(String(e?.code)))return 'Las calificaciones de ramos aún no están disponibles.';
  if(/profesor no califica/.test(String(e?.message)))return 'Las cuentas de profesor no califican ramos.';
- if(/no sincronizados/.test(String(e?.message)))return 'Este ramo o sección aún no está sincronizado. Vuelve a intentarlo en un momento.';
+ if(/no sincronizados/.test(String(e?.message)))return 'Este ramo o sección aún no está sincronizado. Intenta de nuevo en un momento.';
  if(/texto no permitido/.test(String(e?.message)))return 'Esa etiqueta no se puede usar.';
  if(/etiquetas/.test(String(e?.message)))return 'Elige hasta 3 etiquetas.';
- return `No pudimos ${accion} tu opinión. Revisa tu conexión e inténtalo de nuevo.`;
+ return `No pudimos ${accion} tu opinión. Revisa tu conexión e intenta de nuevo.`;
 }
 // «2026-2 · Sección 1» y, si el ramo no es coordinado, «· con <profesor>»:
 // cada profesor arma sus pruebas, así que la opinión es de esa sección con ese

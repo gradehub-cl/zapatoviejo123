@@ -31,7 +31,7 @@ function lecturaDespuesDeNota(ramo){
   if(descarteAbierto)return `Vas ${fmtNotaRamo(ramo,avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
   const necesita=notaNecesaria(ramo);
   if(necesita===null)return `Vas ${fmtNotaRamo(ramo,avg)} · ramo completamente evaluado`;
-  if(necesita>escalaNotas().max)return `Vas ${fmtNotaRamo(ramo,avg)} · ya no alcanza sólo con lo pendiente`;
+  if(necesita>escalaNotas().max)return `Vas ${fmtNotaRamo(ramo,avg)} · ya no alcanza solo con lo pendiente`;
   if(notaNecesariaCondicional(ramo))return `Vas ${fmtNotaRamo(ramo,avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
   if(necesita<=escalaNotas().min)return `Vas ${fmtNotaRamo(ramo,avg)} · tienes margen para aprobar`;
   if(desdeInicio)return `Ahora necesitas ${nfNecesaria(necesita)} en lo que queda para aprobar`;

@@ -55,9 +55,9 @@ async function traerAvanceDePortalUC(){
     decir('Leyendo tu ficha…');
     const pdfjs=await cargarPdfJs();
     if(!vigente())return;
-    if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e inténtalo de nuevo.');return;}
+    if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e intenta de nuevo.');return;}
     try{({filas,omitidos,registro}=leerFichaAcademica(await lineasDePdf(r.archivo,pdfjs)));}
-    catch(e){decir('No pudimos abrir ese PDF. Inténtalo de nuevo o súbelo desde Archivos.');return;}
+    catch(e){decir('No pudimos abrir ese PDF. Intenta de nuevo o súbelo desde Archivos.');return;}
   }else{
     ({filas,omitidos,registro}=leerFichaPegada(r.texto)||leerAvanceCurricular(r.texto));
   }

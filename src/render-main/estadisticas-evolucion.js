@@ -112,7 +112,7 @@ function contenidoEvolucionStatsHTML(){
   const media=mediaSerieGrafico(validos.map(p=>p.valor));
   const grafico=validos.length?htmlGraficoEvolucion(serie,'notas-estudiante','tu promedio en el tiempo',{
     recto:true,unPunto:true,piso,techo,referencia:media,destacada:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>notaDeEscala(n),
-    resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio en orden guardado.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
+    resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio, en el orden en que las guardaste.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
   }):`<p class="stats-evolucion-vacio">${puntos.length?'Aún no hay un promedio calculable para estas notas.':rangoEvolucionStats==='mes'?'No hay notas con fecha de este mes.':rangoEvolucionStats==='semana'?'No hay notas con fecha de esta semana.':'Todavía no hay notas para este rango.'}</p>`;
   const opciones=[['semana','Semana'],['mes','Mes'],['semestre','Semestre']];
   const fecha=p=>textoFechaEvolucion(p);

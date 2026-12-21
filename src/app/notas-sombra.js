@@ -163,7 +163,7 @@ function textoEstadoSombra(m,p){
   return `${m.fijas.size?'Con las notas que fijaste, necesitas':'Necesitas'} ${textoNotaSombra(m.necesaria)} en ${m.auto.size||m.fijas.size?'las otras evaluaciones pendientes':'cada evaluación pendiente'}.`;
 }
 function panelNotaSombraHTML(m,p){
-  const id='sombra-rango',valor=valorNotaSombra(m,p)??m.maximo,pregunta='¿Cuánto quieres necesitar en el examen?';
+  const id='sombra-rango',valor=valorNotaSombra(m,p)??m.maximo,pregunta='¿Cuánto quieres tener que sacar en el examen?';
   const corte=(p.minimo-m.minimo)/(m.maximo-m.minimo)*100;
   return `<div class="sombra-panel" data-sombra-panel="${esc(p.clave)}">
     <div class="sombra-pregunta"><label for="${id}">${esc(pregunta)}</label><output class="sombra-valor" for="${id}">${textoNotaSombra(valor)}</output></div>

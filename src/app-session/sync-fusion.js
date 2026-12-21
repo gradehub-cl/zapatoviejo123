@@ -306,6 +306,7 @@ function fusionarObjetoSync(b,l,n,gana){
 // evaluaciones independientes: unirlas daría dos pautas que suman 200%.
 function conciliarPautaSugeridaSync(b,l,n,out,gana){
   const desc=Math.max(b.pautaSugerida?.descartada||0,l.pautaSugerida?.descartada||0,n.pautaSugerida?.descartada||0);
+  const descAnterior=Math.max(b.pautaSugerida?.descartadaAnterior||0,l.pautaSugerida?.descartadaAnterior||0,n.pautaSugerida?.descartadaAnterior||0);
   const firma=r=>JSON.stringify([firmaPautaSugerida(r),catsDePauta(r.categorias).map(c=>c.id)]);
   const local=firma(l),nube=firma(n),base=firma(b);
   const contextoCambiado=r=>{
@@ -345,6 +346,7 @@ function conciliarPautaSugeridaSync(b,l,n,out,gana){
     }
   }
   if(desc)out.pautaSugerida={...out.pautaSugerida,descartada:desc};
+  if(descAnterior)out.pautaSugerida={...out.pautaSugerida,descartadaAnterior:descAnterior};
 }
 // Ramos, categorías, notas y semestres archivados se emparejan por id. El
 // orden es el de este dispositivo; lo que llegó de otro va al final.
