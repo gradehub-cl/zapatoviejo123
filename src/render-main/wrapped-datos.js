@@ -347,8 +347,12 @@ function numerosWrapped(d,ramos,fechadas){
   return out.length>=4?out.slice(0,6):null;
 }
 function extrasWrapped(d,ramos){
-  const fechadas=notasFechadasWrapped(ramos);
-  d.valores=ramos.flatMap(r=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>n.valor)));
+  // Solo los ramos del resumen: uno fuera del promedio (excluido, o aporte de
+  // otro) no pone sietes, primera nota ni apodo en una hoja donde no figura.
+  // `ramos` sigue entero más abajo: las `ruta` son índices sobre ese arreglo.
+  const propios=new Set((d.ranking||[]).map(x=>x.r));
+  const fechadas=notasFechadasWrapped(ramos).filter(x=>propios.has(x.r));
+  d.valores=ramos.filter(r=>propios.has(r)).flatMap(r=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>n.valor)));
   d.semana=semanaPesadaWrapped(fechadas);
   d.primera=fechadas[0]?{valor:fechadas[0].n.valor,nombre:fechadas[0].nombre,ramo:fechadas[0].r.nombre,fecha:fechaCortaWrapped(fechadas[0].fecha)}:null;
   d.remontada=remontadaWrapped(ramos,evolucionWrapped(ramos,fechadas));
