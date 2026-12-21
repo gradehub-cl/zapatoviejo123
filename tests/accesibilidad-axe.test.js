@@ -28,6 +28,9 @@ const PANTALLAS={
  // Las hojas más usadas: anotar y editar una nota.
  'agregar nota':"showTab('home');openRamo('r1');openAddNotaModal('c1')",
  'editar nota':"showTab('home');openRamo('r1');openEditNotaModal('c1','n1')",
+ // Catálogo para agregar ramos, Ajustes, importar respaldo y buscador de amigos.
+ 'agregar ramo':"showTab('home');openAddRamoModal()",ajustes:"showTab('home');openSettings()",
+ 'importar datos':"showTab('home');abrirImportar()",'agregar amigo':"showTab('amigos');abrirAgregarAmigo()",
 };
 const perfil=fs.mkdtempSync(path.join(os.tmpdir(),'gh-axe-'));
 const chrome=spawn(ejecutable,['--headless','--no-sandbox','--no-proxy-server','--remote-debugging-pipe','--no-first-run','--no-default-browser-check','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+perfil,'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});
@@ -42,7 +45,7 @@ const esperar=async e=>{for(let i=0;i<100;i++){try{if(await evaluar(e))return;}c
 const NAVEGANDO=/navigated or closed|Cannot find context|Execution context was destroyed/;
 // Contraste propio: axe deja como «incompleto» el texto sobre fondos semitransparentes.
 // Los controles deshabilitados quedan fuera, como dice WCAG 1.4.3.
-const CONTRASTE=`(()=>{const parse=c=>{const m=c.match(/rgba?\\(([^)]+)\\)/);if(!m)return null;const a=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return [a[0],a[1],a[2],a[3]==null?1:a[3]]};
+const CONTRASTE=`(()=>{const parse=c=>{let m=c.match(/color\\(srgb ([^)]+)\\)/);if(m){const a=m[1].split(/[ /]+/).filter(Boolean).map(Number);return [a[0]*255,a[1]*255,a[2]*255,a[3]==null?1:a[3]]}m=c.match(/rgba?\\(([^)]+)\\)/);if(!m)return null;const a=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return [a[0],a[1],a[2],a[3]==null?1:a[3]]};
 const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 const mezcla=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3])).concat(1);
 const fondo=n=>{const capas=[];for(let x=n;x&&x.nodeType===1;x=x.parentElement){const cs=getComputedStyle(x);if(cs.backgroundImage!=='none')return null;const c=parse(cs.backgroundColor);if(c&&c[3]>0){capas.push(c);if(c[3]>=1)break;}}
@@ -53,6 +56,12 @@ while(t=w.nextNode()){if(!t.textContent.trim())continue;const n=t.parentElement;
  const cs=getComputedStyle(n);if(cs.visibility==='hidden')continue;let op=1;for(let x=n;x;x=x.parentElement)op*=+getComputedStyle(x).opacity;if(op<0.05)continue;
  const bg=fondo(n);const c=parse(cs.color);if(!bg||!c)continue;const fg=mezcla([c[0],c[1],c[2],c[3]*op],bg);const L1=lum(fg),L2=lum(bg),r=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
  const px=parseFloat(cs.fontSize),grande=px>=24||(px>=18.66&&+cs.fontWeight>=700);if(r<(grande?3:4.5))malos.push(r.toFixed(2)+':1 «'+n.textContent.trim().slice(0,40)+'»');}
+// Placeholders: también son texto (WCAG 1.4.3) y el gris por defecto cambia según el motor.
+for(const n of document.querySelectorAll('input[placeholder],textarea[placeholder]')){const b=n.getBoundingClientRect();if(n.value||!b.width||b.bottom<=0||b.top>=innerHeight||n.closest('[hidden],[aria-hidden=true],[inert]')||n.disabled)continue;
+ const ps=getComputedStyle(n,'::placeholder'),c=parse(ps.color),bg=fondo(n);if(!c||!bg)continue;const fg=mezcla([c[0],c[1],c[2],c[3]*(+ps.opacity||0)],bg);const L1=lum(fg),L2=lum(bg),r=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
+ if(r<4.5)malos.push(r.toFixed(2)+':1 placeholder «'+n.placeholder.slice(0,40)+'»');}
+// Lo que es solo para lectores de pantalla no puede verse.
+for(const n of document.querySelectorAll('.sr-only')){const b=n.getBoundingClientRect();if(b.width>1||b.height>1)malos.push('.sr-only visible «'+n.textContent.trim().slice(0,40)+'»');}
 return malos})()`;
 const FUERA=`[...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(n=>{if(n.disabled||n.closest('[inert],[hidden]'))return false;const cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')return false;const b=n.getBoundingClientRect();return b.width>0&&(b.right<=0||b.left>=innerWidth)}).map(n=>n.id||n.className||n.tagName).slice(0,5)`;
 (async()=>{const fallas=[];let saltado=false;try{
