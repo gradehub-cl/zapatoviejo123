@@ -50,23 +50,23 @@ async function traerAvanceDePortalUC(){
   if(!vigente())return;
   if(!r){decir('No trajimos nada. Puedes volver a entrar o subir la ficha en PDF.');return;}
   track('portal_uc_traido',{destino:'avance',tipo:r.tipo});
-  let filas=[],omitidos=0;
+  let filas=[],omitidos=0,registro=null;
   if(r.tipo==='pdf'){
     decir('Leyendo tu ficha…');
     const pdfjs=await cargarPdfJs();
     if(!vigente())return;
     if(!pdfjs){decir('No pudimos abrir el lector de PDF. Revisa tu conexión e inténtalo de nuevo.');return;}
-    try{({filas,omitidos}=leerFichaAcademica(await lineasDePdf(r.archivo,pdfjs)));}
+    try{({filas,omitidos,registro}=leerFichaAcademica(await lineasDePdf(r.archivo,pdfjs)));}
     catch(e){decir('No pudimos abrir ese PDF. Inténtalo de nuevo o súbelo desde Archivos.');return;}
   }else{
-    ({filas,omitidos}=leerFichaPegada(r.texto)||leerAvanceCurricular(r.texto));
+    ({filas,omitidos,registro}=leerFichaPegada(r.texto)||leerAvanceCurricular(r.texto));
   }
   if(!vigente())return;
   if(!filas.length){
     decir('En esa página no encontramos ramos con nota. Abre «Ficha Académica Acumulada» o «Seguimiento Curricular» y toca «Traer esta página».');
     return;
   }
-  await revisarFilasAvance(filas,omitidos,vigente);
+  await revisarFilasAvance(filas,omitidos,vigente,registro);
 }
 
 // Horario del semestre: la Carga Académica de Mi UC trae siglas con sección
@@ -143,7 +143,9 @@ async function traerTodoDePortalUC(){
     :/elegir-programa/.test(pasos)?'Tienes más de un programa en la UC: hay que elegirlo en la página.'
     :/login:(form|sin-form|sin-usuario|error)/.test(pasos)&&!actuales?'No pudimos entrar con ese usuario y clave.'
     :'No alcanzamos a llegar a tu Ficha Académica.';
-  _miucTodo={carga:actuales?r.carga:'',filas,omitidos};
+  // El registro de la UC (aprobados y PPA oficial) sale siempre de la ficha.
+  const registro=(lecturas.find(l=>l.registro)||{}).registro||null;
+  _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro};
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
     filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> no los trajimos. ${esc(porque)}</li>`
@@ -163,7 +165,7 @@ function revisarTodoMiUC(){
   const t=_miucTodo;if(!t)return;
   const pasados=()=>{
     _despuesHorarioMiUC=null;_miucTodo=null;
-    if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'));
+    if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'),t.registro);
   };
   if(!t.carga){pasados();return;}
   _despuesHorarioMiUC=t.filas.length?pasados:null;

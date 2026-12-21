@@ -753,6 +753,8 @@ function normalize(data) {
   if(data.horariosGuardados!==undefined)data.horariosGuardados=copiarHorariosGuardados(data.horariosGuardados);
   // Fechas de toma de ramos (tomas-ramos.js, 2026-12-17). Igual: solo si existe.
   if(data.tomasRamos!==undefined)data.tomasRamos=copiarTomasRamos(data.tomasRamos);
+  // Lo que dice la UC en la ficha (avance-curricular.js, 2026-12-21). Igual.
+  if(data.registroUC!==undefined)data.registroUC=typeof copiarRegistroUC==='function'?copiarRegistroUC(data.registroUC):null;
   return data;
 }
 // Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.
