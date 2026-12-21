@@ -55,7 +55,7 @@ function modeloReglasRamo(r){
     const clave=x=>x.nombre||(x.type==='group_min'?'Requisito':r.categorias.find(c=>c.id===x.catId)?.nombre);
     const unica=(r.gates||[]).filter(x=>clave(x)===clave(g)&&x.min===g.min).length===1;
     const activa=unica&&activas.find(a=>a.nombre===clave(g)&&a.min===g.min);
-    const efecto=activa?` Hoy el motor aplica este requisito: tope ${notaEstadoRegla(activa.cap)}.`:'';
+    const efecto=activa?` Hoy se aplica este requisito: tope ${notaEstadoRegla(activa.cap)}.`:'';
     agregar(nombre,`Si ${g.type==='group_min'?'el promedio de ':''}${nombre} queda bajo ${numeroRegla(g.min)}${g.exacto?' sin aproximar':''}, la final queda topada en ${tope}.${efecto}`,
       typeof g.ayuda==='string'?[g.ayuda]:[],g.origen==='editor'?'De tus ponderaciones':fuente);
   });
@@ -117,15 +117,15 @@ function repartoReglasHTML(r,ex){
     const n=Number.isInteger(c.slots)&&c.slots>1?c.slots:0;
     const pesos=n?Array.from({length:n},(_,i)=>Array.isArray(c.pesosCasillas)&&Number(c.pesosCasillas[i])>0?Number(c.pesosCasillas[i]):1):[];
     const suma=pesos.reduce((a,b)=>a+b,0);
-    const detalle=n?`<details class="reglas-subpesos"><summary>${n} evaluaciones en ${esc(c.nombre)}${iconoDespliegue(false)}</summary><p>Porcentaje del ramo · reparto de las ponderaciones</p>${pesos.map((p,i)=>barra(etiquetaCasilla(r,c,i),c.peso*p/suma)).join('')}</details>`
-      :c.directNota===false?'<small>Cantidad de notas sin declarar: no se inventan subpesos.</small>':'';
+    const detalle=n?`<details class="reglas-subpesos"><summary>${n} evaluaciones en ${esc(c.nombre)}${iconoDespliegue(false)}</summary><p>Porcentaje del ramo que vale cada una</p>${pesos.map((p,i)=>barra(etiquetaCasilla(r,c,i),c.peso*p/suma)).join('')}</details>`
+      :c.directNota===false?'<small>El programa no dice cuántas notas son, así que no repartimos este porcentaje entre ellas.</small>':'';
     return `<div class="reglas-peso">${barra(c.nombre,c.peso)}${detalle}</div>`;
   };
   const ids=new Set(ex?.regla.segun||[]),presentacion=categorias.filter(c=>ids.has(c.nombre));
   const resto=categorias.filter(c=>!ids.has(c.nombre));
   const grupo=presentacion.length>1?`<div class="reglas-grupo">${barra('Presentación',presentacion.reduce((s,c)=>s+c.peso,0))}<div class="reglas-grupo-hijos">${presentacion.map(fila).join('')}</div></div>`:'';
   const total=categorias.reduce((s,c)=>s+c.peso,0);
-  return `<div class="reglas-reparto"><h3>Cómo se reparte <span>${numeroRegla(r2(total))} %</span></h3><p>Peso en la final · escala de 0 a 100 % del ramo.</p>${grupo?grupo+resto.map(fila).join(''):categorias.map(fila).join('')}${ex?.activa?'<p>La eximición se aplica al calcular; aquí se conserva el reparto declarado.</p>':''}</div>`;
+  return `<div class="reglas-reparto"><h3>Cómo se reparte <span>${numeroRegla(r2(total))} %</span></h3><p>Cuánto pesa cada evaluación en la nota final, sobre el 100 % del ramo.</p>${grupo?grupo+resto.map(fila).join(''):categorias.map(fila).join('')}${ex?.activa?'<p>La eximición se aplica al calcular; aquí se conserva el reparto declarado.</p>':''}</div>`;
 }
 function reglasRamoHTML(r){
   if(!enAppNativa())return '';

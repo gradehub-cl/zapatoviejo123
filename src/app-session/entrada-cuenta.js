@@ -193,7 +193,7 @@ async function respaldarCopiaSinFila(){
   const respaldado=await syncNow();
   showToast(respaldado
     ? 'Recuperamos tu copia local y la respaldamos en la nube'
-    : 'Tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión e inténtalo de nuevo con internet.',!respaldado);
+    : 'Tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión e intenta de nuevo con internet.',!respaldado);
 }
 // La lectura de la nube cuando Inicio ya está en pantalla con la copia local.
 // Toma el candado de las subidas (_subida) mientras lee y reconcilia: una

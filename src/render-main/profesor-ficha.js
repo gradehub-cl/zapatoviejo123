@@ -14,9 +14,9 @@ function contextoDocente(r){
 }
 function errorDocente(error){
   const mensaje=String(error&&error.message||'');
-  if(/no sincronizados/.test(mensaje))return 'Este ramo o sección aún no está sincronizado. Espera un momento y reintenta.';
+  if(/no sincronizados/.test(mensaje))return 'Este ramo o sección aún no está sincronizado. Espera un momento e intenta de nuevo.';
   if(/período no vigente/.test(mensaje))return 'Cambió el semestre. Vuelve a abrir la ficha para informar al profesor.';
-  return 'No pudimos conectar con el registro. Revisa tu conexión y reintenta.';
+  return 'No pudimos conectar con el registro. Revisa tu conexión e intenta de nuevo.';
 }
 const SEGUNDOS_NOMBRES=new Set('jose josé maria maría ignacio antonio andres andrés luis paz jesus jesús francisca javiera fernanda alejandra andrea cecilia ignacia isabel ines inés pablo tomas tomás agustin agustín ester esther del'.split(' '));
 function nombreCorto(n){
@@ -165,7 +165,7 @@ function abrirSeccionParaCalificar(r){
       // El registro de profesores valida la sección contra user_ramos: no
       // consultarlo hasta que este cambio esté respaldado en la cuenta.
       const guardada=await respaldoAlDia();if(!vigente()||r.seccion!==seccion)return;
-      if(!guardada){mensaje.textContent='No pudimos guardar tu sección. Inténtalo de nuevo.';return;}
+      if(!guardada){mensaje.textContent='No pudimos guardar tu sección. Intenta de nuevo.';return;}
       const d=await consultarDocenteRamo(r);if(!vigente()||r.seccion!==seccion)return;
       if(!d||d.calif.puede_calificar!==true){mensaje.textContent='Por ahora no puedes calificar al profesor de esta sección.';return;}
       renderRamo();
