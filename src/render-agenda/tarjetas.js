@@ -86,11 +86,14 @@ function agendaEventoKey(e){
 function referenciaEvaluacionAgenda(e){
   if(e.estadoAgenda==='con_nota'||e.pending===false){
     const nota=avgPond(e.notas);
+    // Con una sola nota, el detalle dice lo mismo que la fila: la nota como se
+    // escribió (3,95 no pasa a 4,0) o su concepto. El promedio queda con fmt.
+    const notaUnica=e.notas.length===1?e.notas[0]:null;
     return nota===null?{
       titulo:'Evaluación registrada',
       texto:'Abre el ramo para revisar cómo quedó anotada.',
     }:{
-      titulo:`Nota registrada: ${fmt(nota)}`,
+      titulo:`Nota registrada: ${notaUnica?textoCalificacionNota(notaUnica):fmt(nota)}`,
       texto:'Ya cuenta en el promedio actual del ramo.',
     };
   }

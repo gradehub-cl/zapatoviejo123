@@ -65,8 +65,9 @@ function barrasDiasClase(a,agregados,ahora,desdePrimerEvento=false){
   if(!Number.isFinite(comienzo))return '';
   const desde=Date.parse(diaMetricasChile(comienzo)+'T12:00:00Z');
   const hasta=Date.parse(diaMetricasChile(Math.min(ahora,Date.parse(a.vence_at||'')||ahora))+'T12:00:00Z');
+  // Tope de 31 columnas: en una campaña más larga se ven los últimos 31 días.
   const dias=[];
-  for(let t=desde;t<=hasta&&dias.length<31;t+=864e5)dias.push(new Date(t).toISOString().slice(0,10));
+  for(let t=Math.max(desde,hasta-30*864e5);t<=hasta&&dias.length<31;t+=864e5)dias.push(new Date(t).toISOString().slice(0,10));
   if(!dias.length)return '';
   const serie=dias.map(d=>({d,n:(agregados.dias[d]||{}).impresion||0,c:(agregados.dias[d]||{}).contacto||0}));
   const conDatos=serie.filter(x=>x.n),max=topeEjeAdmin(Math.max(0,...serie.map(x=>x.n)));

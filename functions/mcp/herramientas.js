@@ -176,7 +176,7 @@ export const HERRAMIENTAS = [
     nombre: 'puntaje_a_nota',
     titulo: 'Convertir puntaje a nota',
     tipo: 'lectura',
-    resumen: 'Pasa un puntaje a nota con la escala chilena y una exigencia (por ejemplo, 2 de 3 puntos con 60 %). Sin exigencia usa la guardada en el ramo, y si no hay, 50 %, y lo dice. No guarda nada: para cargar la nota usa proponer_notas.',
+    resumen: 'Pasa un puntaje a nota con la escala de la universidad (1,0 a 7,0; en la USM, 0 a 100) y una exigencia (por ejemplo, 2 de 3 puntos con 60 %). Sin exigencia usa la guardada en el ramo, y si no hay, 50 %, y lo dice. No guarda nada: para cargar la nota usa proponer_notas.',
     requeridos: ['puntaje', 'total'],
     args: {
       puntaje: { type: 'number', description: 'Puntaje obtenido' },
@@ -738,7 +738,7 @@ export function validarAviso(args, hoy) {
   if (args.ramo != null && !textoCorto(args.ramo, 160)) return 'Aviso inválido: el ramo no es válido.';
   if (args.fuente != null && (typeof args.fuente !== 'string' || args.fuente.trim().length > 200)) return 'Aviso inválido: la fuente es demasiado larga.';
   if (args.vence != null) {
-    if (typeof args.vence !== 'string' || !FECHA_RE.test(args.vence) || Number.isNaN(Date.parse(args.vence + 'T12:00:00Z'))) return 'Aviso inválido: vence va como AAAA-MM-DD.';
+    if (typeof args.vence !== 'string' || !fechaExiste(args.vence)) return 'Aviso inválido: vence va como AAAA-MM-DD.';
     if (hoy) {
       const tope = new Date(hoy + 'T12:00:00Z'); tope.setUTCDate(tope.getUTCDate() + 14);
       if (args.vence < hoy || args.vence > tope.toISOString().slice(0, 10)) return 'Aviso inválido: vence tiene que ser entre hoy y 14 días más.';
@@ -783,6 +783,14 @@ export function validarPropuestaNotas(args, escala = ESCALA_COMUN) {
 // 2031 en el calendario de un semestre es un dato mal leído, y una fecha mal
 // puesta manda una evaluación al fondo de la Agenda o la saca de la vista.
 const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
+// AAAA-MM-DD de un día que existe. Date.parse no sirve para esto: en V8 el 30
+// de febrero no da NaN, se corre al 2 de marzo. Se arma la fecha y se compara
+// de vuelta.
+function fechaExiste(fecha) {
+  if (typeof fecha !== 'string' || !FECHA_RE.test(fecha)) return false;
+  const d = new Date(fecha + 'T00:00:00Z');
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === fecha;
+}
 const HORA_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function validarPropuestaFechas(args) {
   const fuente = String(args && args.fuente || '').trim();
@@ -798,8 +806,7 @@ export function validarPropuestaFechas(args) {
     const casilla = f && f.casilla;
     if (!evaluacion) return 'Propuesta inválida: cada fecha necesita el nombre de su evaluación.';
     if (!FECHA_RE.test(fecha)) return `Propuesta inválida: "${evaluacion}" tiene una fecha que no es AAAA-MM-DD.`;
-    const d = new Date(fecha + 'T00:00:00Z');
-    if (isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== fecha) return `Propuesta inválida: "${evaluacion}" tiene una fecha que no existe.`;
+    if (!fechaExiste(fecha)) return `Propuesta inválida: "${evaluacion}" tiene una fecha que no existe.`;
     const anio = Number(fecha.slice(0, 4));
     if (anio < anioAhora - 1 || anio > anioAhora + 1) return `Propuesta inválida: "${evaluacion}" cae en ${anio}, fuera del año académico en curso.`;
     if (hora !== null && hora !== '' && !HORA_RE.test(hora)) return `Propuesta inválida: "${evaluacion}" tiene una hora que no es HH:MM.`;
@@ -1056,7 +1063,7 @@ export function validarPropuestaRamos(args) {
 // lo busca el conector contra el horario del ramo.
 export function validarCambioClase(args) {
   if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el cambio.' };
-  if (typeof args.fecha !== 'string' || !FECHA_RE.test(args.fecha) || Number.isNaN(Date.parse(args.fecha + 'T12:00:00Z'))) return { error: 'Propuesta inválida: la fecha va como AAAA-MM-DD.' };
+  if (typeof args.fecha !== 'string' || !fechaExiste(args.fecha)) return { error: 'Propuesta inválida: la fecha va como AAAA-MM-DD.' };
   if (args.inicio != null && (typeof args.inicio !== 'string' || !HORA_RE.test(args.inicio))) return { error: 'Propuesta inválida: «inicio» va como HH:MM.' };
   const suspendida = args.suspendida === true;
   const sala = typeof args.sala === 'string' ? args.sala.replace(/\s+/g, ' ').trim().slice(0, 100) : null;

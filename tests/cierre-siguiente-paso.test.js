@@ -68,6 +68,18 @@ estado({verano:{hasta:'2099-03-01'}});run('prepararArchivoSemestre()');run('guar
 chk('archivar el verano no sube',run('S.careerSemestre')===3);
 estado({careerSemestre:null});run('S.careerSemestre=semestresDeCarrera(S.tenant,S.carrera)');const ult=run('S.careerSemestre');run('prepararArchivoSemestre()');run('guardarArchivoRevisado()');
 chk('en el último semestre de la carrera no sube',run('S.careerSemestre')===ult);
+// Archivó 2026-2 en 3.° (subió a 4.°), se acordó de un ramo y lo archiva
+// después: va a la MISMA carpeta y no sube otra vez (21-12-2026).
+estado({careerSemestre:4,ramos:[JSON.parse(JSON.stringify({...ramo,id:'c',nombre:'Ramo sintético olvidado'}))]});
+set('S.historial',[{id:'h26',label:run('etiquetaPeriodoRamos()'),careerSemestre:3,archivedAt:1,gpa:5,ramos:[JSON.parse(JSON.stringify(ramo))]}]);
+run('prepararArchivoSemestre()');ids['cierre-oficial-0'].value='';run('guardarArchivoRevisado()');
+chk('el mismo período no crea una segunda carpeta',run('S.historial.length')===1&&run('S.historial[0].id')==='h26');
+chk('el ramo olvidado queda en esa carpeta, con su promedio recalculado',run('S.historial[0].ramos.map(r=>r.nombre).join()')==='Ramo sintético A,Ramo sintético olvidado'&&run('S.historial[0].gpa')===run('gpa(S.historial[0].ramos)'));
+chk('archivar otra vez el mismo período no sube de semestre',run('S.careerSemestre')===4);
+chk('la carpeta conserva el semestre de carrera de la primera vez',run('S.historial[0].careerSemestre')===3);
+estado({careerSemestre:4});set('S.historial',[{id:'h25',label:'2025-2',careerSemestre:3,ramos:[]}]);
+run('prepararArchivoSemestre()');ids['cierre-oficial-0'].value='';ids['cierre-oficial-1'].value='';run('guardarArchivoRevisado()');
+chk('un período nuevo sigue creando su carpeta y subiendo',run('S.historial.length')===2&&run('S.careerSemestre')===5);
 run('enAppNativa=()=>true');
 
 console.log('Próximo semestre después de subir');

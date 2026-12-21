@@ -153,6 +153,10 @@ console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
   chk('lo que no es fecha no pinta nada', ctx.cuando('no-es-fecha')==='' && ctx.corta('no-es-fecha')==='');
   chk('«hasta» (timestamptz) también usa el día local', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-23T02:59:00+00:00'))==='mar 22 dic' && ctx.diaLocal('no-es-fecha')==='' && ctx.corta(ctx.diaLocal(null))==='');
   chk('las tres líneas de «hasta» pasan por el día local', (fuente.match(/fechaCortaCentro\(diaLocalCentro\([ae]\.hasta\)\)/g)||[]).length===3 && !/fechaCortaCentro\([ae]\.hasta\)/.test(fuente));
+  // Admin › Centros: postulación inventada el domingo 20-12-2026 a las 22:30 de Chile.
+  chk('admin: un instante de noche se lee con el día de Chile', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'))==='dom 20 dic' && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'),'sin-dia')==='20 dic');
+  const admin5=['m.desde','d.traspaso.created_at','v.revisado_at','c.revisado_at','c.solicitado_at'];
+  chk('admin: «desde», traspaso, «revisado» y «postuló» pasan por el día local', admin5.every(c=>fuente.includes('fechaCortaCentro(diaLocalCentro('+c+')') && !fuente.includes('fechaCortaCentro('+c)));
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

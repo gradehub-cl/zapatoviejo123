@@ -51,7 +51,7 @@ assert.match(clases,new RegExp(`<span>Vieron un anuncio</span><strong>${run(`mil
 assert.match(clases,/<span>Contactaron<\/span><strong>4<\/strong><small>1 ?% de las que lo vieron<\/small>/);
 assert.match(clases,/el día con más fue el \d+ de \w+, con 80\./,'el resumen dice el mejor día con su número');
 assert.equal((clases.match(/<tr><th scope="row">/g)||[]).length,30+6,'una fila por día y por mes en las tablas');
-assert.match(clases,/\$5\.000 cobrados en seis meses · \$3\.000 en deuda/,'lo de hace ocho meses no entra');
+assert.match(clases,/\$5\.000 cobrados en seis meses · \$3\.000 por cobrar/,'lo de hace ocho meses no entra');
 assert.match(clases,/<span>Revisión pendiente<\/span>|<span>En revisión<\/span>/,'cuenta los anuncios por su estado');
 assert.match(clases,/3 anuncios en total/,'sin los borrados');
 assert.doesNotMatch(uso+clases,/--(green|yellow|red)|semaforo|sem-/,'nada usa el semáforo');
@@ -159,6 +159,14 @@ assert.match(diario,/Escala de 0 a 40/);assert.match(diario,/scaleY\(0.5000\)/);
 assert.equal((diario.match(/class="clase-dia-sin"/g)||[]).length,1,'día oculto sin columna de cero');
 assert.match(diario,/— Menos de 15 eventos</);assert.match(diario,/<th scope="row">2 oct<\/th><td>Menos de 15 eventos<\/td>/);
 assert.match(diario,/<summary>Ver días<\/summary>/);assert.match(diario,/<td>15<\/td>/,'solo los contactos publicables');
+// Campaña de 60 días mirada el día 51: las 31 columnas son las últimas, no las primeras.
+const diarioLargo=run("barrasDiasClase({publicado_at:'2026-10-01T12:00:00Z',vence_at:'2026-11-30T12:00:00Z'},{dias:{'2026-11-15':{impresion:200},'2026-10-05':{impresion:50}},total:{},ramos:{}},Date.parse('2026-11-20T12:00:00Z'))");
+assert.match(diarioLargo,/<th scope="row">15 nov<\/th><td>200<\/td>/,'el día reciente con datos sale en Ver días');
+assert.match(diarioLargo,/<th scope="row">20 nov<\/th>/,'la serie llega hasta hoy');
+assert.match(diarioLargo,/máximo diario · 15 nov/,'el máximo diario mira los días recientes');
+assert.match(diarioLargo,/<span>21 oct<\/span><span>20 nov<\/span>/,'el eje va del día 31 hacia atrás hasta hoy');
+assert.doesNotMatch(diarioLargo,/>5 oct</,'los primeros días de la campaña quedan fuera del tope');
+assert.equal((diarioLargo.match(/<th scope="row">/g)||[]).length,31,'31 filas en Ver días');
 assert.match(run('barrasRamosClase(__anuncio,__agregados)'),/>—<\/b>/);
 assert.equal(JSON.stringify(ctx.__agregados),agregadosAntes);
 console.log('PASS detalle visual: escala de eventos, canales, tope, tiempo, privacidad diaria y tablas');

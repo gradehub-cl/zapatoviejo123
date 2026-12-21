@@ -213,7 +213,9 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
   const f=formatEventDate(e.fecha);
   const peso=pesoEventoAgenda(e);
   const alerta=e.mostrarAlerta?avisoHTML(e):'';
-  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}" data-accion="openRamo" data-args="${argsAccion(String(e.ramo.id))}">
+  // Sin data-accion: tocar la fila solo despliega su detalle (activarDetallesAgenda),
+  // igual que «Tus prioridades» y «Ya rendidas». Al ramo se va con «Ver ramo».
+  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}">
     <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
     <div class="ag-row-main">
       <div class="ag-row-top">
