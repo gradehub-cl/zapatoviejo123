@@ -61,6 +61,7 @@
 #1851 solo-main panel admin
 #1903 solo-main panel admin
 #2190 solo-main panel admin (deuda que cuadra, carga en paralelo)
+#2191 solo-main panel admin (Programas, búsqueda en paralelo)
 #1712 solo-main panel de profes
 #1715 solo-main panel de profes
 #1717 solo-main panel de profes
