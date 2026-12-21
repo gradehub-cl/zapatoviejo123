@@ -6184,6 +6184,14 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .directorio-filtros button{min-height:44px;padding:8px 16px;border:1px solid var(--border);border-radius:999px;color:var(--fg);background:var(--card);font:inherit;cursor:pointer}
 .directorio-filtros button[aria-pressed=true]{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
 .directorio-filtros button:active{opacity:.8}
+/* En el celular, los seis filtros van en una fila que se desliza (HIG: Scroll
+   views) en vez de ocupar tres filas antes del primer resultado. El margen
+   negativo deja que la fila llegue al borde de la hoja y se note que sigue. */
+@media(max-width:600px){
+  .directorio-filtros{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+  .directorio-filtros::-webkit-scrollbar{display:none}
+  .directorio-filtros button{flex:none;white-space:nowrap}
+}
 .directorio-seccion{margin:24px 0}
 .directorio-seccion h2,.directorio-perfil-abierto h3{font-size:1.1rem;margin:20px 0 12px}
 /* Dos por fila en el computador: con tres, el logo le dejaba al nombre menos
@@ -6192,7 +6200,6 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .directorio-vacio{border:1px solid var(--border);border-radius:8px;padding:20px;background:var(--card);color:var(--fg2)}
 .directorio-vacio button{white-space:normal;text-align:left}
 .directorio-publicidad{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--card)}
-.directorio-anuncio-marca{display:block;padding:12px 16px 0;color:var(--fg2);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .directorio-publicidad .catalogo-clase-card{border:0}
 /* Abierta con flyer, la publicidad toma la fila entera de la grilla, como en
    el catálogo: si no, texto y flyer se apretaban en media fila (2026-11-25). */
@@ -6604,6 +6611,8 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .adm-lista .admin-hig-herramientas label{min-width:0;}
 .adm-lista .admin-hig-busqueda{flex:1;max-width:22rem;}
 .adm-lista .admin-hig-herramientas :is(input,select){height:44px;width:100%;margin:0;border:0;border-radius:12px;background:var(--est-tile);font-size:14px;}
+/* El selector de estado tenía el texto pegado al borde; el buscador ya trae su relleno. */
+.adm-lista .admin-hig-herramientas select{padding:0 12px;}
 .adm-lista-cabeza{display:grid;grid-template-columns:var(--adm-cols);gap:12px;padding:8px 0;border-top:1px solid var(--est-linea);font-size:12.5px;color:var(--fg3);}
 .adm-lista-cabeza>span:not(:first-child){text-align:right;}
 .adm-lista-cabeza>span:last-child{grid-column:6/8;text-align:left;}
