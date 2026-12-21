@@ -2,11 +2,11 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad de Santiago de Chile.
 //
-// Trae las 50 carreras cuya malla oficial se pudo leer completa. Sale del PDF
+// Trae las 52 carreras cuya malla oficial se pudo leer completa. Sale del PDF
 // «Descargar Malla» de cada ficha de admisión
 // (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13; Terapia
-// Ocupacional, el 2026-12-17; Ingeniería Estadística, el 2026-12-18), que
-// viene sin siglas ni créditos. El resto de la oferta se declara por su
+// Ocupacional, el 2026-12-17; Ingeniería Estadística, el 2026-12-18; Gestión
+// de Personas, el 2026-12-21), que viene sin siglas ni créditos. El resto de la oferta se declara por su
 // nombre y los ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
 //
 // El semestre y el nombre son los del PDF. Solo SUGIEREN los ramos del
@@ -704,4 +704,19 @@ MALLAS_USACH_EXTRA['USACH-INGENIERIA-DE-ALIMENTOS']={
   8:['Fundamentos de Procesamiento de Alimentos II','Ingeniería Bioprocesos','Desarrollo de Productos Alimentarios','Gestión de Retail Alimentario','Gestión de la Producción y la Organización','Sistemas de Gestión de Calidad e Inocuidad Alimentaria'],
   9:['Evaluación y Formulación de Proyectos','Trabajo de Titulación I','Innovación y Emprendimiento','Aseguramiento de la Calidad Alimentaria','Nutrición'],
   10:['Trabajo de Titulación II'],
+};
+
+// Gestión de Personas · 2026-06/GESTION-DE-PERSONAS_MALLA-CURRICULAR.pdf
+// (Plan de estudios 7186 año 2024). Leído mirando la página.
+// Fuera: Práctica Profesional y Electivo (9.°).
+MALLAS_USACH_EXTRA['USACH-GESTION-DE-PERSONAS']={
+  1:['Introducción a la Gestión de Personas','Administración','Psicología General','Matemáticas I','Uso de Recursos de Información','Inglés I'],
+  2:['Formación Ciudadana','Economía de Negocios','Procesos Cognitivos y Afectivos','Matemáticas II','Ofimática Aplicada a la Gestión de Personas','Inglés II'],
+  3:['Gestión I: Bienestar Organizacional y Calidad de Vida','Estrategia Organizacional','Neurociencia','Métodos Cuantitativos I','Introducción a la Programación Aplicada','Inglés III'],
+  4:['Gestión II Capacitación','Responsabilidad Social y Sustentabilidad','Taller de Integración Gestión de Personas','Métodos Cuantitativos II','Procesamiento y Bases de Datos','Inglés IV'],
+  5:['Gestión III Reclutamiento y Selección','Contabilidad','Antropología del Trabajo','Metodología de Investigación Cuantitativa','Visualización y Minería de Datos','Legislación Laboral I'],
+  6:['Gestión IV Compensaciones y Desempeño','Finanzas y Presupuestos','Psicología Laboral','Metodología de Investigación Cualitativa','Machine Learning','Legislación Laboral II'],
+  7:['Remuneraciones','Formulación y Evaluación de Proyectos','Sociología del Trabajo','Cambio Organizacional','Machine Learning Avanzado','Relaciones Laborales'],
+  8:['Proyecto de Titulación','Control de Gestión','Comunicación y Negociación','Transformación Digital','Proyecto de Analítica de Personas','Gestión de la Innovación'],
+  9:['Seminario de Titulación'],
 };

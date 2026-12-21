@@ -271,7 +271,7 @@ const CARRERAS_DECLARABLES={
     {n:'Diseño en Comunicación Visual',malla:'USACH-DISENO-EN-COMUNICACION-VISUAL',semestres:9},
     {n:'Diseño Industrial'},
     {n:'Enfermería',malla:'USACH-ENFERMERIA'},
-    {n:'Gestión de Personas'},
+    {n:'Gestión de Personas',malla:'USACH-GESTION-DE-PERSONAS',semestres:9},
     {n:'Ingeniería Civil Biomédica',malla:'USACH-INGENIERIA-CIVIL-BIOMEDICA'},
     {n:'Ingeniería Civil en Ambiente',malla:'USACH-INGENIERIA-CIVIL-EN-AMBIENTE'},
     {n:'Ingeniería Civil en Biotecnología',malla:'USACH-INGENIERIA-CIVIL-EN-BIOTECNOLOGIA'},
