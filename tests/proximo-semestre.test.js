@@ -392,7 +392,48 @@ console.log('\nHora de los cupos (Lucas, 2026-12-17)');
   chk('más de un día avisa que pueden haber cambiado',f([{vista_por_ultima_vez:'2026-12-13T09:34:00Z'}])==='Cupos de BuscaCursos del 13 de diciembre: pueden haber cambiado.');
   chk('sin fecha no dice nada',f([{nrc:1},{vista_por_ultima_vez:'no'}])===''&&f([])==='');
   const fuente=fs.readFileSync(path.join(raiz,'src/app/proximo-semestre.js'),'utf8');
-  chk('se muestra en celular y computador, no en un horario guardado',(fuente.match(/proximoCuposHTML\(datos\.filas\)/g)||[]).length===2&&fuente.includes("${g?'':proximoCuposHTML(datos.filas)}"));
+  // Regla cambiada el 21-12: el plan guardado también dice hace cuánto se leyeron sus cupos.
+  chk('se muestra en celular, computador y en el horario guardado',fuente.includes('proximoCuposHTML(g?proximoFilasDeGuardado(g):datos.filas)')&&fuente.includes('proximoCuposHTML(proximoFilasDeGuardado(g))'));
+}
+
+console.log('\nPlan guardado el día de la toma (revisión 21-12)');
+{
+  const periodo=run('proximoPeriodo()');
+  ctx.__periodo=periodo;
+  run(`_proximo=proximoEstadoInicial(proximoDueno());
+    globalThis.__plan={id:'pt',nombre:'Plan A',periodo:__periodo,ramos:[
+      {sigla:'TST6001',nombre:'Ramo',seccion:1,nrc:8001,otras:[{seccion:3,nrc:8003}],planB:[{seccion:2,nrc:8002,cuando:'Ma 08:20'}]},
+      {sigla:'TST6002',nombre:'Ramo',seccion:1,nrc:8101,otras:[],planB:[]},
+      {sigla:'TST6003',nombre:'Ramo',seccion:4,nrc:8204,otras:[],planB:[]}],bloques:[],diasFijos:1,ventanas:0}`);
+  const sinOferta=plano(run('proximoComboDeGuardado(__plan)'));
+  chk('sin oferta traída: como antes, sin cupos ni avisos',sinOferta.ramos.every(r=>r.secciones[0].cupos===null&&!r.secciones[0].noEsta)&&!sinOferta.avisos.length);
+  const f=(sigla,nrc,cupos)=>({sigla,nrc,seccion:nrc%100,vacantes_disponibles:cupos,vista_por_ultima_vez:'2027-01-04T12:02:00Z'});
+  run(`_proximo.secciones.set(__periodo+'|TST6001',${JSON.stringify([f('TST6001',8001,0),f('TST6001',8003,0),f('TST6001',8002,7)])});
+    _proximo.secciones.set(__periodo+'|TST6002',${JSON.stringify([f('TST6002',8101,12)])});
+    _proximo.secciones.set(__periodo+'|TST6003',${JSON.stringify([f('TST6003',8299,3)])})`);
+  const c=plano(run('proximoComboDeGuardado(__plan)'));
+  chk('cupos de ahora en la sección, en «si se llena» y en el plan B',c.ramos[0].secciones[0].cupos===0&&c.ramos[0].secciones[1].cupos===0&&c.ramos[0].planB[0].cupos===7&&c.ramos[1].secciones[0].cupos===12);
+  chk('sin cupos en ese horario: avisa y manda al plan B',c.avisos.some(a=>a.tipo==='sin_cupos'&&a.siglas[0]==='TST6001'&&a.planB)
+    &&/TST6001 no tiene cupos libres en este horario según BuscaCursos: prueba con su plan B/.test(run(`proximoAvisoHorario(${JSON.stringify(c.avisos.find(a=>a.tipo==='sin_cupos'))})`)));
+  chk('sección que BuscaCursos ya no tiene: lo dice',c.ramos[2].secciones[0].noEsta&&/Secc\. 4 · ya no está en BuscaCursos/.test(run(`proximoSeccionTexto(${JSON.stringify(c.ramos[2].secciones[0])})`))
+    &&c.avisos.some(a=>a.tipo==='no_esta'&&a.siglas[0]==='TST6003'));
+  chk('con cupos no hay aviso',!c.avisos.some(a=>a.siglas[0]==='TST6002'));
+  chk('hace cuánto se leyeron: solo las secciones del plan',plano(run('proximoFilasDeGuardado(__plan)')).map(x=>x.nrc).sort().join()==='8001,8002,8003,8101');
+  chk('un plan de otro período no se cruza con la oferta',plano(run(`proximoComboDeGuardado({...__plan,periodo:'2020-1'})`)).avisos.length===0);
+
+  // Secciones viejas: se vuelven a pedir pasados 5 minutos, sin esqueleto.
+  let pedidos=0;
+  ctx.supabaseClient={from:()=>null,rpc:(fn,a)=>{pedidos++;return Promise.resolve({data:[f(a.p_sigla,9001,4)],error:null});}};
+  run(`_proximo.seccionesHora.set(__periodo+'|TST6002',Date.now())`);
+  chk('recién traídas están frescas',run(`proximoSeccionesFrescas(_proximo,__periodo,'TST6002')`)===true);
+  await run(`proximoCargarSecciones(_proximo,__periodo,['TST6002'])`);
+  chk('frescas: no se vuelven a pedir',pedidos===0);
+  run(`_proximo.seccionesHora.set(__periodo+'|TST6002',Date.now()-6*60e3)`);
+  await run(`proximoCargarSecciones(_proximo,__periodo,['TST6002'])`);
+  chk('con más de 5 minutos: se vuelven a pedir',pedidos===1&&run(`_proximo.secciones.get(__periodo+'|TST6002')[0].nrc`)===9001);
+  ctx.supabaseClient={from:()=>null,rpc:()=>Promise.resolve({data:null,error:{code:'sin-red'}})};
+  run(`_proximo.seccionesHora.set(__periodo+'|TST6002',Date.now()-6*60e3)`);
+  chk('si falla al refrescar, queda lo que había y no es error',await run(`proximoCargarSecciones(_proximo,__periodo,['TST6002'])`)===true&&run(`_proximo.secciones.get(__periodo+'|TST6002').length`)===1);
 }
 
 console.log('\nAmigos en el mismo ramo (Lucas, 2026-12-20)');
