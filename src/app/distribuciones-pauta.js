@@ -147,8 +147,12 @@ function evidenciaNoCoordinado(dists){
   for(let i=0;i<fuertes.length;i++)for(let j=i+1;j<fuertes.length;j++){
     const [mayor,menor]=fuertes[i].respaldos>=fuertes[j].respaldos?[fuertes[i],fuertes[j]]:[fuertes[j],fuertes[i]];
     if(menor.respaldos<mayor.respaldos*PROPORCION_SEGUNDA_POR_PROFE)continue;
-    const a=marcas(mayor),b=marcas(menor);
-    if(a.size&&b.size&&![...a].some(x=>b.has(x)))return true;
+    // Se comparan profes con profes y secciones con secciones: el profe lo
+    // escribe cada estudiante y no sale de la sección, así que «secciones 1 y
+    // 2» contra «un profe, sin sección» no dice que sean cursos distintos.
+    const a=marcas(mayor),b=marcas(menor),hay=(m,t)=>[...m].some(x=>x.startsWith(t));
+    const comparables=(hay(a,'p:')&&hay(b,'p:'))||(hay(a,'s:')&&hay(b,'s:'));
+    if(comparables&&![...a].some(x=>b.has(x)))return true;
   }
   const [primera,segunda]=fuertes;
   return segunda.respaldos>=3&&segunda.respaldos>=primera.respaldos*0.3;
