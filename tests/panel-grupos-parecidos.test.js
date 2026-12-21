@@ -77,7 +77,7 @@ const enviar=()=>listeners.submit({preventDefault(){}});
   pendiente=enviar();
   responder({error:{code:'500'}});
   await pendiente;
-  assert.match(salida.textContent,/Vuelve a intentarlo/);
+  assert.match(salida.textContent,/Intenta de nuevo/);
   pendiente=enviar();
   conectada=false;
   responder({data:datos});

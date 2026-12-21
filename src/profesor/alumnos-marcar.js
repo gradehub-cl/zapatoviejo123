@@ -116,7 +116,7 @@ function enlazarMarcarPanel(caja,modelo,{rpc,vigente,alVolver,alGuardar}){
     if(!vigente())return;
     refrescar();
     if(r.guardadas===r.total){showToast(`Guardamos las marcas de ${r.guardadas} ${r.guardadas===1?'alumno':'alumnos'}.`);alGuardar();}
-    else estado.textContent=`Guardamos ${r.guardadas} de ${r.total}. Los demás siguen sin guardar: reintenta.`;
+    else estado.textContent=`Guardamos ${r.guardadas} de ${r.total}. Los demás siguen sin guardar: intenta de nuevo.`;
   });
   refrescar();
 }

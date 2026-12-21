@@ -223,7 +223,7 @@ function abrirPerfilApoyo(p,{raiz,tenant,anuncioId=null,volver}){
       if(!enlace)throw Error('sin contacto');
       registrarEventoDirectorio(p.id,'contacto',tenant,{canal,anuncioId});
       if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof abrirFuera==='function'&&abrirFuera(enlace)))window.location.assign(enlace);
-    }catch(e){if(vigente())aviso.textContent='No pudimos abrir el contacto. Vuelve a intentarlo.';}
+    }catch(e){if(vigente())aviso.textContent='No pudimos abrir el contacto. Intenta de nuevo.';}
     finally{if(vigente())b.disabled=false;}
   }));
   perfil.querySelectorAll('[data-ir-anuncio]').forEach(b=>b.addEventListener('click',()=>{

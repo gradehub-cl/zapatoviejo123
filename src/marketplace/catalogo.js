@@ -431,7 +431,7 @@ function renderCatalogoClases(busqueda=''){
   const estado=document.getElementById('catalogo-clases-estado');
   if(estadoCargaCatalogo!=='listo'){
     const carga=cargaCatalogoClases();
-    estado.textContent=estadoCargaCatalogo==='cargando'?carga.estado:'No pudimos cargar las clases. Revisa tu conexión e inténtalo de nuevo.';
+    estado.textContent=estadoCargaCatalogo==='cargando'?carga.estado:'No pudimos cargar las clases. Revisa tu conexión e intenta de nuevo.';
     raiz.innerHTML=estadoCargaCatalogo==='error'?'<button type="button" class="catalogo-reintentar">Reintentar</button>':carga.resultados;
     const reintentar=raiz.querySelector('.catalogo-reintentar');if(reintentar)reintentar.addEventListener('click',openCatalogoClases);
     return;
@@ -439,7 +439,7 @@ function renderCatalogoClases(busqueda=''){
   if(estado)estado.textContent=anuncios.length
     ?`${anuncios.length} ${(filtros.tipo==='material'?['material encontrado','materiales encontrados']
       :anuncios.some(esMaterialClase)?['resultado','resultados']:['clase encontrada','clases encontradas'])[anuncios.length===1?0:1]}`
-    :(busqueda||filtros.desde||filtros.hasta||filtros.gratis||filtros.ubicacion||filtros.tipo?'No encontramos nada con esos filtros. Prueba ampliarlos.':'Todavía no hay clases publicadas en tu universidad.');
+    :(busqueda||filtros.desde||filtros.hasta||filtros.gratis||filtros.ubicacion||filtros.tipo?'No encontramos nada con esos filtros. Prueba con menos filtros.':'Todavía no hay clases publicadas en tu universidad.');
   raiz.innerHTML=anuncios.map(a=>tarjetaCatalogoClase(a)).join('');
   activarTarjetasClases(raiz);
   observarImpresionesClases(raiz,anuncios,busqueda);
