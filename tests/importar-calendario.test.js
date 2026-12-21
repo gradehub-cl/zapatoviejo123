@@ -134,5 +134,16 @@ chk('la UAI ve cómo exportar desde Webcursos', /webc\.uai\.cl\/calendar\/export
 chk('la USM ve cómo exportar desde Aula USM', /aula\.usm\.cl\/calendar\/export\.php" target="_blank" rel="noopener"/.test(modal('usm'))&&/Exportar calendario en Aula USM/.test(modal('usm')));
 chk('las demás no', ['uc','fen','uandes','udd'].every(t=>!/Webcursos|Aula USM|avance-pasos/.test(modal(t))));
 
+// Archivos reales traen BOM, marcas en minúscula o con espacios, alarmas
+// dentro del evento y clases canceladas. Datos sintéticos.
+const cal=(...l)=>['BEGIN:VCALENDAR'].concat(l,['END:VCALENDAR']).join('\r\n');
+chk('acepta el BOM de Outlook',parsear('\uFEFF'+cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART;VALUE=DATE:20270410','END:VEVENT')).length===1);
+chk('marcas con espacio al final y en minúscula',parsear(cal('begin:vevent ','SUMMARY:I1 Ramo','DTSTART:20270410','end:vevent').replace('BEGIN:VCALENDAR','BEGIN:VCALENDAR ')).length===1);
+const conAlarma=parsear(cal('BEGIN:VEVENT','DTSTART:20270410','BEGIN:VALARM','ACTION:EMAIL','SUMMARY:Recordatorio','END:VALARM','SUMMARY:I2 Ramo','END:VEVENT'));
+chk('el SUMMARY de una alarma no tapa el título',conAlarma.length===1&&conAlarma[0].titulo==='I2 Ramo');
+const cancel=parsear(cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART:20270410','STATUS:CANCELLED','END:VEVENT','BEGIN:VEVENT','SUMMARY:I3 Ramo','DTSTART:20270412','END:VEVENT'));
+chk('una evaluación cancelada no se propone',cancel.length===1&&cancel[0].titulo==='I3 Ramo');
+chk('solo canceladas: avisa que no hay eventos',falla(()=>parsear(cal('BEGIN:VEVENT','SUMMARY:I1 Ramo','DTSTART:20270410','STATUS:CANCELLED','END:VEVENT'))));
+chk('«\\\\n» es una barra y una n, no un salto',parsear(cal('BEGIN:VEVENT','SUMMARY:a\\\\nb\\, c','DTSTART:20270410','END:VEVENT'))[0].titulo==='a\\nb, c');
 console.log('\nPASS: '+ok+'   FAIL: '+fail);
 process.exit(fail?1:0);

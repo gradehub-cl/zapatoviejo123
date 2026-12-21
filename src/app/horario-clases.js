@@ -124,13 +124,19 @@ function instanteHorarioChile(fecha,hora){
 // Las clases de UNA fecha: lo de todas las semanas con los cambios de ese día
 // aplicados. Una clase movida a otra fecha sale en la nueva y no en la suya.
 // `original` es la fecha en que tocaba (la llave del cambio). Sin S ni red.
+// Nombre del feriado nacional de esa fecha, o null (FERIADOS_CHILE en data).
+function feriadoHorario(fecha){
+  return typeof FERIADOS_CHILE!=='undefined'&&Object.prototype.hasOwnProperty.call(FERIADOS_CHILE,fecha)?FERIADOS_CHILE[fecha]:null;
+}
 function clasesDeFechaHorario(ramos,fecha){
-  const dia=diaDeFechaHorario(fecha),out=[];
+  const dia=diaDeFechaHorario(fecha),out=[],feriado=!!feriadoHorario(fecha);
   for(const r of ramos||[])for(const b of copiarHorario(r.horario)){
     const cambios=b.cambios||{};
     const poner=(original,c)=>out.push({ramo:r,bloque:b,fecha,original,inicio:c&&c.inicio||b.inicio,fin:c&&c.fin||b.fin,
       sala:c&&c.sala!==undefined?c.sala:b.sala,noVoy:!!(b.noVoy||c&&c.noVoy),cambio:c||null});
-    if(b.dias.includes(dia)){const c=cambios[fecha];if(!c||!c.fecha)poner(fecha,c);}
+    // Un feriado no tiene la clase de siempre. Si la persona la cambió solo ese
+    // día (otra hora o sala, sin moverla), es que igual la tiene: esa sí sale.
+    if(b.dias.includes(dia)){const c=cambios[fecha];if((!c||!c.fecha)&&(!feriado||c&&!c.noVoy))poner(fecha,c);}
     for(const original of Object.keys(cambios))if(cambios[original].fecha===fecha)poner(original,cambios[original]);
   }
   return out;
