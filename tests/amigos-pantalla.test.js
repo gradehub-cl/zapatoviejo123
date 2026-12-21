@@ -357,6 +357,25 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('la app lo atiende antes que los widgets y después del login con Apple/Google',/startsWith\(VUELTA_NATIVA\)\)volverDeOAuthNativo\(url\);\n\s*else if\(typeof recibirLinkAmigo==='function'&&recibirLinkAmigo\(url\)\)return;/.test(fs.readFileSync(raiz+'src/app-session/oauth-y-recuperacion.js','utf8')));
   chk('la app declara el dominio asociado',/<string>applinks:gradehub\.cl<\/string>/.test(fs.readFileSync(raiz+'ios/App/App/App.entitlements','utf8')));
 
+  console.log('\n=== Un link no saca a nadie del onboarding ===');
+  {const guardado={},ssOriginal=ctx.sessionStorage,showTabOriginal=run('showTab'),cerrar=run('alCancelarAgregarRamo');
+   ctx.sessionStorage={getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v);},removeItem:k=>{delete guardado[k];}};
+   ctx.__tabs=[];run(`showTab=t=>{globalThis.__tabs.push(t);};amigosDisponibleCache=true;amigosEstadoCache={username:null};enlaceGrupoPendiente=null;currentUser={id:'00000000-0000-4000-8000-000000000001'};`);
+   guardado.gradehub_enlace_grupo=tokenEnlace;
+   run('S.onboardingDone=false;abrirAmigoPendiente()');
+   chk('cuenta nueva desde el link de un grupo: sigue en el onboarding y el link espera',ctx.__tabs.length===0&&guardado.gradehub_enlace_grupo===tokenEnlace);
+   chk('se sabe que hay un link esperando',run('hayLinkAmigoPendiente()')===true);
+   run("document.getElementById('modal-content').innerHTML='';openModal=()=>{};alCancelarAgregarRamo=null;mostrarRamosCargados(2,1)");
+   chk('la hoja con que termina el onboarding lo abre al cerrarse',typeof run('alCancelarAgregarRamo')==='function');
+   run('S.onboardingDone=true;alCancelarAgregarRamo()');
+   chk('terminado el onboarding y sin username, va a Amigos a elegirlo',ctx.__tabs.join()==='amigos');
+   run('enlaceGrupoPendiente=null');delete guardado.gradehub_enlace_grupo;guardado.gradehub_amigo_pendiente='beto_ej';ctx.__tabs=[];
+   run('abrirAmigoPendiente()');
+   chk('el link de un amigo sin username también lleva a elegirlo, y no se pierde',ctx.__tabs.join()==='amigos'&&guardado.gradehub_amigo_pendiente==='beto_ej');
+   delete guardado.gradehub_amigo_pendiente;run('alCancelarAgregarRamo=null;mostrarRamosCargados(2,1)');
+   chk('sin link esperando, la hoja del onboarding se cierra como siempre',run('alCancelarAgregarRamo')===null);
+   ctx.sessionStorage=ssOriginal;ctx.showTab=showTabOriginal;ctx.alCancelarAgregarRamo=cerrar;run('amigosEstadoCache=null;amigosDisponibleCache=false;enlaceGrupoPendiente=null');}
+
   console.log('\n=== Mensajes ===');
   chk('los del SQL se muestran con mayúscula',run(`mensajeErrorAmigos({message:'ese username ya está ocupado'})`)==='Ese username ya está ocupado');
   chk('los técnicos no llegan a la persona',run(`mensajeErrorAmigos({message:'relation "public.usernames" does not exist'})`)==='No se pudo conectar. Intenta de nuevo.');

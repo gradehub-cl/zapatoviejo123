@@ -11,7 +11,12 @@ function copiarPautaSugerida(d){
     ?{huella:a.huella,respaldos:a.respaldos,firma:a.firma,voto:a.voto,
       tenant:a.tenant,periodo:a.periodo,clave:a.clave,seccion:a.seccion,...copiarFuenteSugerida(a)}:null;
   const descartada=respaldos(d?.descartada)?d.descartada:0;
-  return aceptada||descartada?{...(aceptada?{aceptada}:{}),...(descartada?{descartada}:{})}:null;
+  // «Ahora no» a lo de un semestre anterior se guarda aparte: contado como
+  // `descartada`, diez reportes de 2026-1 escondían lo de este semestre hasta
+  // que once lo reportaran, y el ramo no recibía ni el consenso de su curso.
+  const descartadaAnterior=respaldos(d?.descartadaAnterior)?d.descartadaAnterior:0;
+  return aceptada||descartada||descartadaAnterior?{...(aceptada?{aceptada}:{}),...(descartada?{descartada}:{}),
+    ...(descartadaAnterior?{descartadaAnterior}:{})}:null;
 }
 
 // De dónde salió una sugerencia que no es un reporte cualquiera: el programa
@@ -55,9 +60,16 @@ function pautaSugeridaIntacta(r){
   return !!a&&a.firma===firmaPautaSugerida(r);
 }
 function quitarProcedenciaSugerida(r){
-  const descartada=r.pautaSugerida?.descartada;
-  if(descartada)r.pautaSugerida={descartada};
+  const {descartada,descartadaAnterior}=r.pautaSugerida||{};
+  if(descartada||descartadaAnterior)r.pautaSugerida={...(descartada?{descartada}:{}),...(descartadaAnterior?{descartadaAnterior}:{})};
   else delete r.pautaSugerida;
+}
+// Hasta cuántos respaldos se dijo «Ahora no». Lo de otro semestre mira las dos
+// marcas (las anteriores a 2026-12-21 se guardaban todas en `descartada`); lo
+// de este semestre, solo la suya.
+function descarteSugerida(r,anterior){
+  const d=r?.pautaSugerida||{};
+  return anterior?Math.max(d.descartada||0,d.descartadaAnterior||0):d.descartada||0;
 }
 function repiteVotoSugerido(r,est){
   const a=r?.pautaSugerida?.aceptada;
@@ -205,22 +217,30 @@ function leerFilasSemestreAnterior(ctx){
 // que el programa haya cambiado. Ya se leen los cuatro semestres buscando a tu
 // profe, así que esto no hace consultas de más.
 function respaldoMayorFilas(filas){return agruparDistribuciones(filas,null)[0]?.respaldos||0;}
-function semestreAnteriorPreferido(encontrados){
+// Un ramo de verano se queda con los veranos si alguno tiene reportes: un
+// solo reporte del TAV pasado describe mejor el TAV que tres del semestre,
+// que se evalúa distinto (Lucas, 2026-12-20). Recién sin veranos mira semestres.
+const esVeranoSugerencia=p=>/^\d{4}-v$/.test(p||'');
+function semestreAnteriorPreferido(encontrados,verano=false){
+  if(verano&&encontrados.some(e=>esVeranoSugerencia(e.periodo)))encontrados=encontrados.filter(e=>esVeranoSugerencia(e.periodo));
   const [reciente]=encontrados;
   if(!reciente||respaldoMayorFilas(reciente.filas)>1)return reciente||null;
   return encontrados.find(e=>respaldoMayorFilas(e.filas)>=CONSENSO_AUTO)||reciente;
 }
 async function buscarSemestreAnterior(ctx){
-  const encontrados=[];let fallo=false;
+  const encontrados=[],verano=esVeranoSugerencia(ctx.periodo);let fallo=false;
   for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
     const leidas=await leerFilasDistribucion({...ctx,periodo,periodoMio:ctx.periodo});
     if(!leidas){fallo=true;continue;}
     if(!leidas.filas.length)continue;
     const conPeriodo={...leidas,periodo};
-    if(leidas.filas.some(f=>f?.mio===true))return conPeriodo;
+    // Tu profe en un semestre no le gana a un TAV pasado con reportes: en el
+    // TAV el mismo profe suele evaluar distinto.
+    const veranoAntes=verano&&!esVeranoSugerencia(periodo)&&encontrados.some(e=>esVeranoSugerencia(e.periodo));
+    if(leidas.filas.some(f=>f?.mio===true)&&!veranoAntes)return conPeriodo;
     encontrados.push(conPeriodo);
   }
-  return semestreAnteriorPreferido(encontrados)||(fallo?undefined:null);
+  return semestreAnteriorPreferido(encontrados,verano)||(fallo?undefined:null);
 }
 async function leerPautaSugerida(ctx,r,cons,salida){
   try{
@@ -250,7 +270,9 @@ async function leerPautaSugerida(ctx,r,cons,salida){
     let respaldadaAntes=[];
     if(!ramoNoCoordinado(r)&&leidas.completas&&(dists[0]?.respaldos||0)<=1){
       const anterior=await leerFilasSemestreAnterior(ctx);
-      if(anterior&&respaldoMayorFilas(anterior.filas)>=CONSENSO_AUTO)
+      // En un ramo de verano, lo de un semestre no se pone delante del TAV.
+      if(anterior&&respaldoMayorFilas(anterior.filas)>=CONSENSO_AUTO&&
+        (!esVeranoSugerencia(ctx.periodo)||esVeranoSugerencia(anterior.periodo)))
         respaldadaAntes=opcionesSemestreAnterior(anterior,ctx,r)
           .filter(o=>!dists.some(d=>mismaDistribucion(d.estructura,o.estructura))).slice(0,1);
     }
@@ -297,14 +319,14 @@ function opcionesSemestreAnterior(leidas,ctx,r){
     return o&&{...o,fuente:'anterior',periodoReportado:leidas.periodo,
       ...(deTuProfe?{deTuProfe:true,tuya:'profe'}:{})};
   }).filter(Boolean);
-  const descartada=deTuProfe?0:r.pautaSugerida?.descartada||0;
+  const descartada=deTuProfe?0:descarteSugerida(r,true);
   const max=Math.max(0,...opciones.map(f=>f.respaldos));
   return opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
 }
 function aceptarPautaSugeridaEnRamo(r,opcion,ctx){
   if(!elegiblePautaSugerida(r)||JSON.stringify(contextoPautaSugerida(r))!==JSON.stringify(ctx))return false;
   const valida=opcionPautaSugerida(opcion,r);
-  if(!valida||(!opcion.tuya&&valida.respaldos<=(r.pautaSugerida?.descartada||0)))return false;
+  if(!valida||(!opcion.tuya&&valida.respaldos<=descarteSugerida(r,opcion.fuente==='anterior')))return false;
   const pauta=pautaDeConsenso(valida.estructura);
   const ids=fusionarPauta(r,pauta.categorias);
   r.gates=traducirIdsCategoria(pauta.gates,ids);
@@ -529,7 +551,10 @@ async function pintarPautaSugerida(r,el){
   };
   descartar.addEventListener('click',()=>{
     if(!vigente())return;
-    r.pautaSugerida={...r.pautaSugerida,descartada:Math.max(r.pautaSugerida?.descartada||0,...opciones.map(f=>f.respaldos))};
+    const deAntes=opciones.filter(f=>f.fuente==='anterior'),deAhora=opciones.filter(f=>f.fuente!=='anterior');
+    r.pautaSugerida={...r.pautaSugerida,
+      ...(deAhora.length?{descartada:Math.max(r.pautaSugerida?.descartada||0,...deAhora.map(f=>f.respaldos))}:{}),
+      ...(deAntes.length?{descartadaAnterior:Math.max(r.pautaSugerida?.descartadaAnterior||0,...deAntes.map(f=>f.respaldos))}:{})};
     terminar('pauta_sugerida_descartada');
   });
   aceptar.addEventListener('click',async()=>{

@@ -180,4 +180,80 @@ const c=run('contextoPautaSugerida')(ramo);
   assert.deepEqual(pedidas,['2027-1']);
   console.log('OK: un reporte suelto no tapa lo que varios confirmaron antes');
 
+  // ─── «Ahora no» a lo de otro semestre (2026-12-21) ───
+  // Diez reportaron en 2026-2; la persona dice «Ahora no». Cuando cuatro de
+  // este semestre reportan otra cosa, eso le llega (y entra solo): antes el
+  // descarte de lo antiguo lo tapaba hasta que once lo reportaran.
+  ctx.porPeriodo={'2026-2':fila(10)};
+  run('_semestresAnteriores.clear()');
+  r1=nuevoRamo('d1');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1[0].fuente,'anterior');
+  r1.pautaSugerida={descartadaAnterior:10};
+  assert.deepEqual(JSON.parse(JSON.stringify(run('copiarPautaSugerida')(r1.pautaSugerida))),{descartadaAnterior:10},'se guarda');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1.length,0,'lo de 2026-2 ya descartado no vuelve');
+  ctx.porPeriodo['2027-1']=sinProfe(4);
+  run('_semestresAnteriores.clear()');
+  const sd={};
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],sd);
+  assert.equal(o1.length,1);
+  assert.equal(o1[0].respaldos,4);
+  assert.ok(sd.automatica,'cuatro de cuatro este semestre entran solos');
+  assert.equal(run('aceptarPautaSugeridaEnRamo')(r1,sd.automatica,run('contextoPautaSugerida')(r1)),true);
+  // Un descarte antiguo (todo en `descartada`) sigue escondiendo lo de antes.
+  ctx.porPeriodo={'2026-2':fila(3)};
+  run('_semestresAnteriores.clear()');
+  r1=nuevoRamo('d2');r1.pautaSugerida={descartada:3};
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1.length,0);
+  // Entre dispositivos se guarda la marca más alta de cada una.
+  const vacio=x=>({id:'s',nombre:'Ramo sintético UDD',categorias:[],gates:[],...x});
+  const fusion={categorias:[]};
+  run('conciliarPautaSugeridaSync')(vacio({}),vacio({pautaSugerida:{descartadaAnterior:4}}),vacio({pautaSugerida:{descartada:2,descartadaAnterior:7}}),fusion,'local');
+  assert.deepEqual(JSON.parse(JSON.stringify(fusion.pautaSugerida)),{descartada:2,descartadaAnterior:7});
+  console.log('OK: decir «Ahora no» a lo de otro semestre no tapa lo de este');
+
+  // ─── TAV: los veranos van antes que cualquier semestre (2026-12-21) ───
+  const tav=id=>{const r={id,nombre:'Ramo sintético UDD',periodo:'2027-v',categorias:[],gates:[]};run('S').ramos=[r];return r;};
+  // Uno solo en el TAV pasado (sin examen) y tres en 2026-2: manda el TAV.
+  ctx.porPeriodo={'2026-v':sinProfe(1),'2026-2':fila(3)};
+  run('_semestresAnteriores.clear()');
+  r1=tav('v1');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1.length,1);
+  assert.equal(o1[0].periodoReportado,'2026-v','un reporte del TAV describe mejor el TAV que tres del semestre');
+  // Tu profe en 2026-2 tampoco le gana a un TAV pasado con reportes.
+  ctx.porPeriodo={'2026-v':sinProfe(2),'2026-2':fila2(2,true)};
+  run('_semestresAnteriores.clear()');
+  r1=tav('v2');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1[0].periodoReportado,'2026-v');
+  // Entre veranos sigue la regla de siempre: tres en 2025-v ganan a uno en 2026-v.
+  ctx.porPeriodo={'2026-v':sinProfe(1),'2025-v':fila(3),'2026-2':fila(6)};
+  run('_semestresAnteriores.clear()');
+  r1=tav('v3');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1[0].periodoReportado,'2025-v');
+  // Sin veranos, lo del semestre se ofrece diciendo de cuál es.
+  ctx.porPeriodo={'2026-2':fila(3)};
+  run('_semestresAnteriores.clear()');
+  r1=tav('v4');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1[0].periodoReportado,'2026-2');
+  // Uno este verano y cinco en 2026-2 con otra pauta: el semestre no se pone delante.
+  ctx.porPeriodo={'2027-v':sinProfe(1),'2026-2':fila(5)};
+  run('_semestresAnteriores.clear()');
+  r1=tav('v5');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1.length,1);
+  assert.equal(o1[0].fuente,undefined,'queda solo la del TAV de este verano');
+  // En un semestre, tres de antes con otra pauta sí van al lado (como siempre).
+  ctx.porPeriodo={'2027-1':sinProfe(1),'2026-2':fila(5)};
+  run('_semestresAnteriores.clear()');
+  r1=nuevoRamo('v6');
+  o1=await run('leerPautaSugerida')(run('contextoPautaSugerida')(r1),r1,[],{});
+  assert.equal(o1.length,2);
+  console.log('OK: un ramo de TAV se queda con lo de los TAV anteriores');
+
 })().catch(e=>{console.error(e);process.exit(1);});

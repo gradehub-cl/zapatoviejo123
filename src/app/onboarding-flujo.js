@@ -301,7 +301,7 @@ function mostrarRamosCargados(cantidad,oficiales){
       </div>
       ${ofertaFichaOnboardingHTML()}
       <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ir a Inicio</button></div>`;
-    openModal();return;
+    openModal();abrirLinkAmigoAlCerrar();return;
   }
 
   const ramosTxt=`${cantidad} ramo${cantidad!==1?'s':''} agregado${cantidad!==1?'s':''}`;
@@ -333,5 +333,12 @@ function mostrarRamosCargados(cantidad,oficiales){
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}
     <div class="modal-btns"><button class="btn-confirm" data-accion="closeModal">Ver mis ramos</button></div>`;
-  openModal();
+  openModal();abrirLinkAmigoAlCerrar();
+}
+// Llegó por el link de un amigo o de un grupo: durante el onboarding el link
+// espera (abrirAmigoPendiente no saca a nadie de ahí) y se abre al cerrar esta
+// hoja. closeModal llama alCancelarAgregarRamo al cerrar, sea como sea.
+function abrirLinkAmigoAlCerrar(){
+  if(typeof hayLinkAmigoPendiente!=='function'||!hayLinkAmigoPendiente())return;
+  alCancelarAgregarRamo=()=>{if(typeof abrirAmigoPendiente==='function')abrirAmigoPendiente();};
 }
