@@ -14,6 +14,7 @@ enum Atajos {
         guard let r else { return "Abre la app para ver tus clases." }
         if Clases.vencido(r, ahora) { return "Tu horario lleva más de una semana sin actualizarse. Abre la app." }
         guard let o = Clases.vigentes(r, desde: ahora).first else {
+            if r.clasesTerminadas == true { return "Se terminaron las clases del semestre." }
             return (r.clasesProximas?.lista ?? []).isEmpty ? "Todavía no tienes horario. Agrégalo en la ficha de cada ramo." : "No tienes clases por venir."
         }
         let c = o.clase
