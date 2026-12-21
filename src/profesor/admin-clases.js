@@ -429,17 +429,20 @@ function enlazarCentroAnuncioAdmin(raiz,profesores,ahora,inicios,repintar){
 // Aceptar, rechazar y eliminar (Lucas, 2026-10-23). Eliminar solo aparece
 // si no hay historial que perder; si lo hay, se explica por qué y se pausa.
 const FILTROS_PROFESORES_ADMIN=[['pendiente','Por revisar'],['aprobado','Activos'],['suspendido','Pausados'],['rechazado','Rechazados']];
-const COLUMNAS_PROFESOR_ADMIN=['Publicados','En revisión','Cobros en deuda','Alumnos conectados','Alcance 30 días'];
+// «Te debe» es la misma cuenta de «Por cobrar» (consumido menos pagado), no
+// cuántos cobros se marcaron «En deuda» a mano: eso dejó de usarse el 14-12.
+const COLUMNAS_PROFESOR_ADMIN=['Publicados','En revisión','Te debe','Alumnos conectados','Alcance 30 días'];
 function cobrosEnDeudaAdmin(a){
   const cobros=Array.isArray(a.cobros)?a.cobros:a.cobro?[a.cobro]:[];
   return cobros.filter(c=>c.estado==='deuda').length;
 }
-function cifrasProfesorAdmin(p,ahora){
-  const anuncios=p.anuncios||[],deudas=anuncios.reduce((total,a)=>total+cobrosEnDeudaAdmin(a),0);
+function cifrasProfesorAdmin(p,ahora=Date.now(),debe){
+  const anuncios=p.anuncios||[],deudas=Number.isFinite(debe)?debe:porCobrarAdmin([p],ahora).debe;
   return {publicados:anuncios.filter(a=>p.estado==='aprobado'&&vigenciaAnuncio(a,ahora)==='publicado').length,
     revision:anuncios.filter(a=>a.estado==='en_revision').length,deudas,alumnos:p.alumnos_conectados,alcance:p.ultimos_30_dias?.vieron};
 }
 function personaAdminHigHTML(p,cifras=cifrasProfesorAdmin(p)){
+  const textoCifra=(v,i)=>v==null?'—':i===2?pesosClase(Number(v)||0):Number(v).toLocaleString('es-CL');
   const id=esc(p.user_id),nombre=esc(p.nombre||'Sin nombre'),estado=p.estado;
   if(estado==='pendiente'){
     const fecha=p.solicitado_at&&Number.isFinite(Date.parse(p.solicitado_at))
@@ -458,7 +461,7 @@ function personaAdminHigHTML(p,cifras=cifrasProfesorAdmin(p)){
   }
   const etiqueta={aprobado:'Activo',suspendido:'Pausado',rechazado:'Rechazado'}[estado]||estado;
   const valores=[cifras.publicados,cifras.revision,cifras.deudas,cifras.alumnos,cifras.alcance];
-  const celdas=valores.map((v,i)=>`<span class="adm-prof-cifra"><small>${COLUMNAS_PROFESOR_ADMIN[i]}</small><b>${v==null?'—':Number(v).toLocaleString('es-CL')}</b></span>`).join('');
+  const celdas=valores.map((v,i)=>`<span class="adm-prof-cifra"><small>${COLUMNAS_PROFESOR_ADMIN[i]}</small><b>${esc(textoCifra(v,i))}</b></span>`).join('');
   return `<details class="adm-prof-fila" data-admin-persona="${id}"><summary>
     <span class="adm-prof-nombre">${nombre}</span><span class="adm-prof-estado">${esc(etiqueta)}</span>${celdas}<span class="adm-prof-flecha" aria-hidden="true">›</span></summary>
     ${fichaAdminProfesorHTML(p)}</details>`;
