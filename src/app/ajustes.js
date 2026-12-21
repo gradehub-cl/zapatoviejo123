@@ -169,10 +169,12 @@ function openSettings(){
       <label class="modal-label">Tu URL de suscripción</label>
       <div class="modal-input"><input type="text" id="s-cal-url" readonly value="Generando…" data-accion="seleccionarTexto" data-args="[&quot;$this&quot;]"/></div>
       <div class="settings-data-actions">
+        <button type="button" data-accion="abrirFeedEnGoogle">Agregar a Google Calendar</button>
+        ${feedAppleDisponible()?'<button type="button" data-accion="abrirFeedEnApple">Agregar a Calendario de Apple</button>':''}
         <button type="button" data-accion="copiarFeedCalendario">Copiar URL</button>
         <button type="button" data-accion="revocarFeedCalendario">Generar una nueva</button>
       </div>
-      <p class="settings-help">En Google Calendar: <b>Otros calendarios · + · Desde URL</b>.</p>
+      <p class="settings-help">Para Outlook u otro calendario, copia la URL y agrégala como calendario <b>desde URL</b> (en Google, desde el computador: <b>Otros calendarios · + · Desde URL</b>).</p>
       <p class="settings-help">Quien tenga esta URL ve tus evaluaciones y fechas. <b>Tus notas no salen nunca.</b> Si se filtra, genera una nueva.</p>`
       :`<p class="settings-help">Inicia sesión para suscribirte.</p>`}
       <div style="height:1px;background:var(--border);margin:22px 0 16px;"></div>
