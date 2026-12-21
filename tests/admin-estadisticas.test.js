@@ -51,7 +51,7 @@ assert.match(clases,new RegExp(`<span>Vieron un anuncio</span><strong>${run(`mil
 assert.match(clases,/<span>Contactaron<\/span><strong>4<\/strong><small>1 ?% de las que lo vieron<\/small>/);
 assert.match(clases,/el día con más fue el \d+ de \w+, con 80\./,'el resumen dice el mejor día con su número');
 assert.equal((clases.match(/<tr><th scope="row">/g)||[]).length,30+6,'una fila por día y por mes en las tablas');
-assert.match(clases,/\$5\.000 cobrados en seis meses · \$3\.000 en deuda/,'lo de hace ocho meses no entra');
+assert.match(clases,/\$5\.000 cobrados en seis meses · \$3\.000 por cobrar/,'lo de hace ocho meses no entra');
 assert.match(clases,/<span>Revisión pendiente<\/span>|<span>En revisión<\/span>/,'cuenta los anuncios por su estado');
 assert.match(clases,/3 anuncios en total/,'sin los borrados');
 assert.doesNotMatch(uso+clases,/--(green|yellow|red)|semaforo|sem-/,'nada usa el semáforo');
