@@ -271,17 +271,26 @@ function gpaMode(ramos){
   if(conNota.length===0)return 'empty';
   return conNota.every(tieneCreditos)?'creditos':'simple';
 }
-function gpa(ramos){
-  const conNota=ramosDelPromedio(ramos).filter(r=>notaRamoParaResumen(r,ramos)!==null);
+// `notaDe` es opcional: quien llama muchas veces seguidas con casi los mismos
+// ramos (la curva de Evolución) pasa su propia memoria por ramo. Sin ella, cada
+// ramo se calcula una sola vez por llamada: antes eran tres (el filtro, gpaMode
+// y la suma), y en Inicio eso era lo que más demoraba el primer pintado.
+function gpa(ramos,notaDe){
+  if(typeof notaDe!=='function'){
+    const memo=new Map();
+    notaDe=r=>{if(!memo.has(r))memo.set(r,notaRamoParaResumen(r,ramos));return memo.get(r);};
+  }
+  const conNota=ramosDelPromedio(ramos).filter(r=>notaDe(r)!==null);
   if(conNota.length===0)return null;
   // `map` pasa (elemento, índice, array), así que `conNota.map(ramoAvg)` metía
   // el índice en el segundo parámetro de `ramoAvg(r,visitados)`. Del segundo
   // ramo en adelante `visitados` valía un número y `vistos.has(...)` reventaba,
   // tumbando el render entero. La lambda pasa un solo argumento a propósito.
-  const simple=()=>{const a=conNota.map(r=>notaRamoParaResumen(r,ramos));return a.reduce((x,y)=>x+y,0)/a.length;};
-  if(gpaMode(ramos)==='creditos'){
+  const simple=()=>{const a=conNota.map(r=>notaDe(r));return a.reduce((x,y)=>x+y,0)/a.length;};
+  // Lo mismo que gpaMode(ramos)==='creditos', con las notas ya calculadas.
+  if(conNota.every(tieneCreditos)){
     let num=0,den=0;
-    conNota.forEach(r=>{const a=notaRamoParaResumen(r,ramos);num+=a*r.creditos;den+=r.creditos;});
+    conNota.forEach(r=>{const a=notaDe(r);num+=a*r.creditos;den+=r.creditos;});
     // Todo lo rendido vale 0 SCT (un semestre de puros laboratorios): no hay con
     // qué ponderar, pero el estudiante igual tiene notas y merece ver su
     // promedio. Antes devolvía null y la pantalla quedaba sin número.
@@ -300,13 +309,19 @@ function gpa(ramos){
 // redondeo propio, en la UAndes (previo a la centésima) un 3,946 se leía «3,9»
 // pintado de aprobado, y al ingresar una nota la animación lo dejaba en «4,0»
 // hasta el siguiente repintado. Con la regla común da lo mismo que antes.
+// Un formateador guardado en cada función: toLocaleString con opciones arma uno
+// nuevo en cada llamada, e Inicio y Estadísticas formatean cientos de cifras por
+// pintado. Da el mismo texto (Number#toLocaleString usa Intl.NumberFormat).
+// Cada función se basta sola: hay tests que la copian aparte.
 function fmtPromedioGeneral(valor){
   if(!Number.isFinite(valor))return '—';
-  return notaFinalOficial(valor).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false});
+  const f=fmtPromedioGeneral.formato||(fmtPromedioGeneral.formato=new Intl.NumberFormat('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false}));
+  return f.format(notaFinalOficial(valor));
 }
 function fmtDiferenciaPromedio(valor){
   if(!Number.isFinite(valor))return '—';
-  return gh_excelRound(valor+1e-9,2).toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
+  const f=fmtDiferenciaPromedio.formato||(fmtDiferenciaPromedio.formato=new Intl.NumberFormat('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false}));
+  return f.format(gh_excelRound(valor+1e-9,2));
 }
 // Total de créditos inscritos (solo cuenta los que tienen el dato)
 function totalCreditos(ramos){
