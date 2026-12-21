@@ -358,8 +358,12 @@ const DIA_CORTO_HORARIO={L:'lun',M:'mar',W:'mié',J:'jue',V:'vie',S:'sáb',D:'do
 const textoCeldaHorario=c=>`${DIA_CORTO_HORARIO[c.dia]} mód. ${c.mod}${c.tipo?' '+c.tipo.toLowerCase():''}`;
 async function clasesParaRevisionHorario(lecturas,existe,codigos,estado){
   const celdasFoto=celdasDeFotoHorario(lecturas,existe,'uc');
-  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||semester(),avisos=[];
-  if(periodoFoto&&periodoFoto!==semester())avisos.push(`Esta foto es del período ${esc(periodoFoto)}: revisa que sea tu horario de ahora.`);
+  // En TAV los ramos son de «2027-v»: sin período en la foto, se buscan en el
+  // TAV de BuscaCursos y no en el semestre que ya cerró.
+  const deRamos=typeof periodoDeRamosActuales==='function'?periodoDeRamosActuales():null;
+  const ahora=/-v$/.test(deRamos||'')?deRamos:semester();
+  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||ahora,avisos=[];
+  if(periodoFoto&&periodoFoto!==ahora)avisos.push(`Esta foto es del período ${esc(etiquetaDeCodigo(periodoFoto,'uc')||periodoFoto)}: revisa que sea tu horario de ahora.`);
   const secciones=new Map((codigos||[]).filter(c=>c.seccion!=null).map(c=>[c.sigla,c.seccion]));
   const siglas=[...new Set([...celdasFoto.keys(),...secciones.keys()])].filter(s=>existe(s));
   const conSeccion=siglas.filter(s=>secciones.has(s));

@@ -68,12 +68,20 @@ const TIPOS_BUSCACURSOS={CLAS:'Cátedra',AYU:'Ayudantía',AYUD:'Ayudantía',LAB:
   PRA:'Práctica',TES:'Tesis',TER:'Terreno'};
 const BUSCACURSOS_ESPERA_MS=6000;
 let _buscacursosNoDisponible=false;
+// BuscaCursos llama «YYYY-3» al TAV que se dicta en enero de YYYY+1 (2026-3 =
+// TAV de enero 2027), y la app lo guarda como «2027-v» (año de enero). Los
+// semestres son iguales en los dos. Otro código: null.
+function periodoBuscacursosUc(codigo){
+  const m=/^(\d{4})-([123v])$/.exec(String(codigo||''));
+  if(!m)return null;
+  return m[2]==='v'?`${Number(m[1])-1}-3`:codigo;
+}
 async function proponerHorarioDesdeCatalogo({tenant,sigla,seccion,periodo}={}){
   if(tenant!=='uc'||!sigla||seccion==null||_buscacursosNoDisponible)return null;
   const cliente=typeof supabaseClient!=='undefined'?supabaseClient:null;
   if(!cliente||typeof cliente.rpc!=='function')return null;
   try{
-    const consulta=Promise.resolve(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodo||semester(),p_sigla:String(sigla).toUpperCase()}));
+    const consulta=Promise.resolve(cliente.rpc('catalogo_uc_secciones_publicas',{p_periodo:periodoBuscacursosUc(periodo)||semester(),p_sigla:String(sigla).toUpperCase()}));
     const {data,error}=await Promise.race([consulta,new Promise(r=>setTimeout(()=>r({error:{code:'espera'}}),BUSCACURSOS_ESPERA_MS))]);
     if(error){
       // Función inexistente: no se vuelve a preguntar en esta visita.
@@ -116,13 +124,19 @@ function instanteHorarioChile(fecha,hora){
 // Las clases de UNA fecha: lo de todas las semanas con los cambios de ese día
 // aplicados. Una clase movida a otra fecha sale en la nueva y no en la suya.
 // `original` es la fecha en que tocaba (la llave del cambio). Sin S ni red.
+// Nombre del feriado nacional de esa fecha, o null (FERIADOS_CHILE en data).
+function feriadoHorario(fecha){
+  return typeof FERIADOS_CHILE!=='undefined'&&Object.prototype.hasOwnProperty.call(FERIADOS_CHILE,fecha)?FERIADOS_CHILE[fecha]:null;
+}
 function clasesDeFechaHorario(ramos,fecha){
-  const dia=diaDeFechaHorario(fecha),out=[];
+  const dia=diaDeFechaHorario(fecha),out=[],feriado=!!feriadoHorario(fecha);
   for(const r of ramos||[])for(const b of copiarHorario(r.horario)){
     const cambios=b.cambios||{};
     const poner=(original,c)=>out.push({ramo:r,bloque:b,fecha,original,inicio:c&&c.inicio||b.inicio,fin:c&&c.fin||b.fin,
       sala:c&&c.sala!==undefined?c.sala:b.sala,noVoy:!!(b.noVoy||c&&c.noVoy),cambio:c||null});
-    if(b.dias.includes(dia)){const c=cambios[fecha];if(!c||!c.fecha)poner(fecha,c);}
+    // Un feriado no tiene la clase de siempre. Si la persona la cambió solo ese
+    // día (otra hora o sala, sin moverla), es que igual la tiene: esa sí sale.
+    if(b.dias.includes(dia)){const c=cambios[fecha];if((!c||!c.fecha)&&(!feriado||c&&!c.noVoy))poner(fecha,c);}
     for(const original of Object.keys(cambios))if(cambios[original].fecha===fecha)poner(original,cambios[original]);
   }
   return out;
