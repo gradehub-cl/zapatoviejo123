@@ -5533,6 +5533,8 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
    Solo su resumen y bloques bajo el listado; las filas de ramos no cambian. */
 #screen-home .gpa-card{container:home-promedio / inline-size;min-width:0;}
 #home-insights{container:home-resumen / inline-size;display:grid;gap:12px;margin:24px 20px 0;}
+/* «Tu promedio en el tiempo» respira igual que las secciones de arriba. */
+#home-evolucion{margin-top:24px;}
 #home-insights .home-academic-row{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;align-items:center;gap:12px;width:100%;min-height:88px;padding:22px;border:1px solid var(--border);border-radius:8px;margin:0;background:var(--card);color:var(--fg);font-family:var(--font-ui);text-align:left;box-shadow:none;}
 #home-insights .insight-body{display:block;}
 #home-insights .insight-label{display:block;color:var(--fg2);font-size:.6875rem;font-weight:600;line-height:1.5;letter-spacing:.08em;margin-bottom:9px;}
@@ -8811,6 +8813,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-lbl{font-size:.8125rem;font-weight:500;color:var(--fg3);}
 #screen-ramo.ficha-v2 .ramo-hero-num-row{align-items:flex-end;gap:6px 14px;margin:2px 0 0;}
 #screen-ramo.ficha-v2 .ramo-num{font-size:4rem;line-height:1;}
+/* Ramo sin notas: «Sin notas» es texto, no una cifra; no hereda los 4rem del número. */
+#screen-ramo.ficha-v2 .ramo-num.empty{font-size:2rem;line-height:1.2;}
 #screen-ramo.ficha-v2 .ficha-estado{padding-bottom:8px;color:var(--grade-color,var(--fg2));font-size:.9375rem;font-weight:650;}
 #screen-ramo.ficha-v2 .ficha-avance{margin-top:12px;}
 #screen-ramo.ficha-v2 .ficha-avance-barra{height:6px;overflow:hidden;border-radius:3px;background:var(--border);}
