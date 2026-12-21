@@ -8,6 +8,14 @@ button{font-family:inherit;transition:transform var(--motion-press) var(--ease-s
 button:active{transform:scale(.97);}
 .ramo-row:active{transform:none;}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+/* Texto solo para lectores de pantalla. Antes cada pantalla traía su copia y
+   donde faltaba (buscador de Agregar amigo en la web, «pasa a» de las
+   propuestas del agente) la etiqueta se veía repetida junto al campo. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+/* El gris por defecto del placeholder cambia según el motor (en WebKit es
+   darkGray, ~2,3:1 sobre blanco). --fg3 da ≥ 4,5:1 en claro y oscuro; las
+   reglas propias de cada campo siguen mandando porque son más específicas. */
+::placeholder{color:var(--fg3);opacity:1;}
 /* El movimiento reducido se atiende entero al final del archivo, junto al
    bloque de ritmo. Acá había un `*{...:.01ms!important}` que apagaba todo. */
 :root{
@@ -494,6 +502,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 @media(hover:hover) and (pointer:fine){.cat-hit:hover{border-color:color-mix(in srgb,var(--primary),transparent 55%);background:var(--primary-light);}}
 .cat-hit:active{transform:scale(.99);}
 .cat-hit.ya{opacity:.45;cursor:default;}
+/* El «+» de cada ramo del catálogo dice qué hace la fila: sin la opacidad .5 de
+   .chevron-r queda sobre 3:1 (WCAG 1.4.11) en claro y oscuro. */
+.cat-hit .chevron-r{opacity:1;}
 .cat-hit[aria-expanded="true"]{border-color:var(--primary);}
 .cat-hit[aria-expanded="true"] .chevron-r{transform:rotate(45deg);}
 .cat-hit-desplegable[hidden]{display:none;}
