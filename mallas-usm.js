@@ -2,7 +2,7 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad Técnica Federico Santa María.
 //
-// Trae 67 mallas de las fichas de admisión (usm.cl/admision/carreras y
+// Trae 68 mallas de las fichas de admisión (usm.cl/admision/carreras y
 // /carreras-vespertinas, leídas el 2026-12-14): la tabla «Plan de Estudios» de
 // la ficha y, para los planes rediseñados de 2025 y 2026 (código terminado en
 // -2025 o -2026), el PDF «Descarga la malla académica». Sin siglas ni créditos.
@@ -193,6 +193,21 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-FISICA']={
   9:['Introducción a la Materia Condensada','Fundamentos de Energías Renovables','Gestión de la Innovación Tecnológica','Fundamentos de Tecnologías Cuánticas','Optimización'],
   10:['Seminario de Título','Emprendimiento'],
   11:['Memoria de Título'],
+};
+
+// Ingeniería Civil Física (plan 2025) · PDF «Descarga la malla académica» 2026 de usm.cl/admision/carreras/ingenieria-civil-fisica/
+// (los ramos vienen como imagen: leídos a la vista, casillero por casillero, el 2026-12-20)
+MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-FISICA-2025']={
+  1:['Comunicación Efectiva en Español / Inglés I','Educación Física I','Introducción a la Programación','Introducción a la Física','Introducción al Cálculo','Álgebra y Geometría'],
+  2:['Comunicación Efectiva en Español / Inglés II','Educación Física II','Proyecto Inicial','Física General Mecánica','Cálculo en una Variable','Álgebra Lineal'],
+  3:['Análisis Crítico de Texto','Física Experimental para Ingeniería','Calor y Ondas','Cálculo en Varias Variables','Química para Ingeniería'],
+  4:['Comunicación Efectiva en Español / Inglés III','Programación Avanzada para Ciencias','Mecánica Intermedia I','Laboratorio de Mecánica','Electricidad y Magnetismo','Ecuaciones Diferenciales'],
+  5:['Práctica en Acción Comunitaria','Administración y Sostenibilidad Empresarial','Física Moderna','Métodos de la Física Matemática','Termodinámica'],
+  6:['Comunicación Efectiva en Español / Inglés IV','Ingeniería Económica','Campos Electromagnéticos I','Física Cuántica I','Fundamentos de Electrónica'],
+  7:['Inglés Disciplinar','Física Computacional','Física Estadística','Fundamentos de Energías Renovables','Mecánica de Fluidos'],
+  8:['Gestión de Proyectos','Taller de Modelamiento y Simulación de Sistemas Complejos','Introducción a la Ciencia de Materiales','Espectroscopia Moderna y Óptica','Fundamentos de Tecnologías Cuánticas'],
+  9:['Gestión de la Innovación Tecnológica','Instrumentación en Astroingeniería','Seminario de Título'],
+  10:['Gestión del Emprendimiento','Optimización','Memoria de Título'],
 };
 
 // Ingeniería Civil Industrial · tabla «Plan de Estudios» de usm.cl/admision/carreras/ingenieria-civil-industrial/
