@@ -168,6 +168,21 @@ function setSlotPuntos(catId,slot,raw){
   }
   setSlotNota(catId,slot,String(leida.valor),leida.puntos);
 }
+// Copia de las notas de una evaluación antes de vaciar una, para «Deshacer».
+// Se guarda la lista entera tal como estaba (nombre, fecha, recorrección…),
+// así que deshacer la deja idéntica; no cambia ningún campo guardado.
+function copiaParaDeshacerNotas(r,cat,nombre){
+  return {ramoId:r.id,catId:cat.id,nombre,notas:JSON.parse(JSON.stringify(cat.notas||[]))};
+}
+function ofrecerDeshacerNotas(copia){
+  showToast(`Borraste la nota de ${copia.nombre}`,false,{etiqueta:'Deshacer',alTocar:()=>{
+    const r=S.ramos.find(x=>x.id===copia.ramoId);const cat=r&&r.categorias.find(c=>c.id===copia.catId);
+    if(!cat){showToast('Ese ramo ya no está',true);return;}
+    cat.notas=copia.notas;save();track('deshacer_nota');
+    if(currentRamoId===r.id)renderRamo();
+    showToast(`Volvió la nota de ${copia.nombre}`);
+  }});
+}
 function setSlotNota(catId,slot,raw,puntos){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const cat=r.categorias.find(c=>c.id===catId);if(!cat)return;
@@ -186,6 +201,8 @@ function setSlotNota(catId,slot,raw,puntos){
   const porId=typeof slot==='string';
   const existente=cat.notas.find(n=>porId?n.id===slot:n.slot===slot);
   const val=txt===''?NaN:parseNota(txt),leida={valor:val,puntos:isNaN(val)?null:puntos};
+  // Vaciar el campo borra la nota sin preguntar: se ofrece deshacerlo.
+  const deshacer=txt===''&&existente&&existente.valor!=null?copiaParaDeshacerNotas(r,cat,existente.nombre||etiquetaCasilla(r,cat,slot)):null;
   if(txt!==''&&!isNaN(val)){
     if(existente)asignarPuntosNota(asignarCalificacionNota(existente,txt,val),leida.puntos);
     else if(!porId)cat.notas.push(asignarPuntosNota(asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,slot),peso:1,slot},txt,val),leida.puntos));
@@ -196,6 +213,7 @@ function setSlotNota(catId,slot,raw,puntos){
     else cat.notas=cat.notas.filter(n=>n.slot!==slot);
   }
   save();track('set_nota_slot',leida.puntos?{puntaje:true}:undefined);renderRamo();
+  if(deshacer)ofrecerDeshacerNotas(deshacer);
   const notaValida=txt!==''&&!isNaN(val);
   if(notaValida){
     vibrar('nota');
@@ -220,6 +238,7 @@ function setDirectNota(catId,raw,puntos){
   // Antes el texto inválido ya no borraba nada, pero se repintaba sin decir
   // por qué la nota volvía a la anterior.
   if(txt!==''&&isNaN(parseNota(txt))){rechazarNotaInvalida();return;}
+  const deshacer=txt===''&&(cat.notas||[]).some(n=>n&&n.valor!=null)?copiaParaDeshacerNotas(r,cat,cat.nombre):null;
   if(txt===''){cat.notas=[];}
   else{
     var val=parseNota(txt),leida={valor:val,puntos:isNaN(val)?null:puntos};
@@ -232,6 +251,7 @@ function setDirectNota(catId,raw,puntos){
     }
   }
   save();track('set_nota_directa',leida?.puntos?{puntaje:true}:undefined);renderRamo();
+  if(deshacer)ofrecerDeshacerNotas(deshacer);
   const notaValida=txt!==''&&!isNaN(leida?.valor);
   if(notaValida){
     vibrar('nota');

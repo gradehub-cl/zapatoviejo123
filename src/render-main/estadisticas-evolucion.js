@@ -28,10 +28,19 @@ function seriePromedioNotas(ramos){
     eventos.push({...fechaNotaEvolucion(n,c),ri,ci,ni,nombre:nombreNotaCasilla(r,c,n),ramo:r.nombre,nota:n.valor,orden:eventos.length});
   })));
   eventos.sort((a,b)=>a.tiempo===null&&b.tiempo===null?a.orden-b.orden:a.tiempo===null?-1:b.tiempo===null?1:a.tiempo-b.tiempo||a.orden-b.orden);
+  // Cada nota nueva cambia un solo ramo. Si ningún ramo depende de otro (sin
+  // vínculo teoría/lab ni cierre incompleto, que mira el semestre entero), la
+  // nota de los demás no cambia y se recuerda: con 7 ramos y 70 notas eran 490
+  // cálculos de ramo por curva, y ahora 70. Con dependencias se calcula todo,
+  // como siempre.
+  const independientes=copia.every(r=>!r.cierreIncompleto&&!ramoVinculado(r,copia));
+  const memo=new Map();
+  const notaDe=independientes?r=>{if(!memo.has(r))memo.set(r,notaRamoParaResumen(r,copia));return memo.get(r);}:undefined;
   let previo=null;
   return eventos.map(e=>{
     copia[e.ri].categorias[e.ci].notas[e.ni].valor=e.nota;
-    const valor=gpa(copia);
+    memo.delete(copia[e.ri]);
+    const valor=gpa(copia,notaDe);
     const punto={...e,valor,delta:valor!==null&&previo!==null?valor-previo:null};
     if(valor!==null)previo=valor;
     return punto;
