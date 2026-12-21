@@ -46,7 +46,7 @@ function enlazarPreparacionPanel(caja,al,r,rpc,alGuardar,vigente,{alEditar=()=>{
   const botones=[...caja.querySelectorAll('button,input')],deshabilitados=botones.map(b=>b.disabled);botones.forEach(b=>b.disabled=true);
   try{if(await guardarPreparacionPanel(al,r,marcas,rpc,vigente)){alCancelar();alGuardar();}}
   catch(e){if(vigente()){
-   const estado=panel.querySelector('[data-preparacion-estado]');if(estado)estado.textContent='No pudimos guardar. Las marcas anteriores siguen vigentes. Reintenta o cancela.';
+   const estado=panel.querySelector('[data-preparacion-estado]');if(estado)estado.textContent='No pudimos guardar. Las marcas anteriores siguen vigentes. Intenta de nuevo o cancela.';
    botones.forEach((b,i)=>b.disabled=deshabilitados[i]);
   }}finally{guardando=false;}
  };
@@ -63,7 +63,7 @@ async function verPreparacionCompartida(id){
  caja.innerHTML='<div class="modal-title">Evaluaciones preparadas</div><p role="status">Consultando…</p><button type="button" class="btn-cancel" data-preparacion-volver>Volver</button>';caja.querySelector('button').onclick=closeModal;openModal();
  try{const {data,error}=await supabaseClient.rpc('preparacion_alumno',{p_id:id});if(error)throw error;if(currentUser?.id!==cuenta||!caja.querySelector('[data-preparacion-volver]'))return;
   caja.querySelector('[role=status]').innerHTML=(data.ramos||[]).map(r=>`<section><h3>${esc(S.ramos.find(x=>x.id===r.ramo_id)?.nombre||'Ramo compartido')}</h3><p>${r.manual?'Selección declarada por el profesor':'Se usa la fecha de inicio'}</p><ul>${(r.marcas||[]).map(m=>`<li>${m.huerfana?'Marca sin evaluación: ':''}${esc(m.nombre)} · ${esc(m.categoria)}</li>`).join('')}</ul></section>`).join('');
- }catch(e){if(currentUser?.id===cuenta&&caja.querySelector('[role=status]'))caja.querySelector('[role=status]').textContent='No pudimos cargar las marcas. Vuelve a intentarlo; puedes dejar de compartir desde Ajustes.';}
+ }catch(e){if(currentUser?.id===cuenta&&caja.querySelector('[role=status]'))caja.querySelector('[role=status]').textContent='No pudimos cargar las marcas. Intenta de nuevo; puedes dejar de compartir desde Ajustes.';}
 }
 
 function gruposParecidosFormularioHTML(al,r){
@@ -109,7 +109,7 @@ function enlazarGruposParecidos(caja,al,r,rpc,vigente,puedeSalirFicha){
    salida.innerHTML=gruposParecidosResultadoHTML(data);
   }catch(e){
    if(sigue())salida.textContent=['PGRST202','42883'].includes(e?.code)
-     ?'Esta comparación no está disponible por ahora.':'No pudimos comparar el grupo. Vuelve a intentarlo.';
+     ?'Esta comparación no está disponible por ahora.':'No pudimos comparar el grupo. Intenta de nuevo.';
   }finally{
    consultando=false;
    if(sigue())controles.forEach(b=>b.disabled=false);

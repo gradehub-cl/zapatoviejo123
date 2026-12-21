@@ -156,7 +156,7 @@ async function estadoConexionCanvas(){
 }
 async function avisarErrorLecturaCanvas(error,mensaje){
   const codigo=Number(error?.code);
-  if(codigo===429){avisoCanvas('Canvas recibió muchas consultas. Espera un momento y vuelve a intentar.',true);return;}
+  if(codigo===429){avisoCanvas('Canvas recibió muchas consultas. Espera un momento e intenta de nuevo.',true);return;}
   if(codigo!==401){avisoCanvas(mensaje,true);return;}
   const caja=document.querySelector('#modal.open #s-canvas');
   const cuenta=currentUser?.id,estado=S;
@@ -204,8 +204,8 @@ async function conectarCanvas(){
     const codigo=String(e?.code);
     if(codigo==='401'){campo.value='';campo.setAttribute('aria-invalid','true');campo.focus();}
     const mensajes={'401':'Canvas rechazó el token. Pega uno vigente para continuar.','403':'Canvas no autorizó el acceso con esta cuenta.',
-      '429':'Canvas recibió muchas consultas. Espera un momento y vuelve a intentar.','0':'No pudimos llegar a Canvas. Revisa tu conexión y vuelve a intentar.'};
-    avisoCanvas(mensajes[codigo]||'No pudimos conectar Canvas. Inténtalo de nuevo.',true);
+      '429':'Canvas recibió muchas consultas. Espera un momento e intenta de nuevo.','0':'No pudimos llegar a Canvas. Revisa tu conexión e intenta de nuevo.'};
+    avisoCanvas(mensajes[codigo]||'No pudimos conectar Canvas. Intenta de nuevo.',true);
     return;
   }
   await pintarCanvasAjustes({enfocar:true,accion});
@@ -226,7 +226,7 @@ function desconectarCanvas(){
       canvasPesosRamo.clear();canvasProgramaRamo.clear();
       track('canvas_desconectado');
       await pintarCanvasAjustes({enfocar:true});
-    }catch(e){if(vigente())avisoCanvas('No pudimos desconectar Canvas. Inténtalo de nuevo.',true);}
+    }catch(e){if(vigente())avisoCanvas('No pudimos desconectar Canvas. Intenta de nuevo.',true);}
   },{label:'Desconectar',focusCancel:true});
 }
 async function canvasGet(path,params){
@@ -243,7 +243,7 @@ async function traerRamosCanvas(vistaVigente=()=>true){
   const ctx={estado:S,cuenta:currentUser?.id,periodo:semester(),tenant:S.tenant};
   let cursos;
   try{cursos=await cursosCanvas();}
-  catch(e){if(vistaVigente())await avisarErrorLecturaCanvas(e,'No pudimos leer tus ramos. Revisa la conexión e inténtalo de nuevo.');return;}
+  catch(e){if(vistaVigente())await avisarErrorLecturaCanvas(e,'No pudimos leer tus ramos. Revisa la conexión e intenta de nuevo.');return;}
   if(!vistaVigente())return;
   if(!await leerDocenciaCanvas(cursos,ctx)||!vistaVigente())return;
   const tienes=new Set((S.ramos||[]).map(siglaRamoCanvas).filter(Boolean));
@@ -314,7 +314,7 @@ async function traerFechasCanvas(vistaVigente=()=>true){
       lecturas.push({curso:c,ramo,tareas,eventos,anuncios});
       for(const k of Object.keys(conteos))conteos[k]+=r.conteos[k]||0;
     }
-  }catch(e){if(vigente())await avisarErrorLecturaCanvas(e,'No pudimos leer las fechas. Revisa la conexión e inténtalo de nuevo.');return;}
+  }catch(e){if(vigente())await avisarErrorLecturaCanvas(e,'No pudimos leer las fechas. Revisa la conexión e intenta de nuevo.');return;}
   if(!vigente())return;
   // Guardar la sección puede completar fechas oficiales; las propuestas se
   // vuelven a calcular antes de abrir la revisión, sin reutilizar un destino ya fechado.

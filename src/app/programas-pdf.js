@@ -241,20 +241,20 @@ async function mandarProgramaPdf(archivo,datos,meta,estadoCarga={},informar=()=>
     informar('subiendo');
     const sube=await almacen.upload(estadoCarga.ruta,archivo,{contentType:'application/pdf',upsert:false});
     // Si la respuesta se perdió, un reintento puede encontrar su mismo objeto.
-    if(sube.error&&!['409','Duplicate','23505'].includes(String(sube.error.statusCode||sube.error.code)))throw Error('No pudimos subir el PDF. Revisa tu conexión y vuelve a intentar.');
+    if(sube.error&&!['409','Duplicate','23505'].includes(String(sube.error.statusCode||sube.error.code)))throw Error('No pudimos subir el PDF. Revisa tu conexión e intenta de nuevo.');
     estadoCarga.subido=true;
   }
   if(currentUser?.id!==usuario)throw Error('La sesión cambió. Vuelve a abrir el envío.');
   informar('confirmando');
   const envio=await cliente.rpc('enviar_programa',{...args,p_ruta:estadoCarga.ruta});
-  if(envio.error)throw Error(envio.error.code==='P0001'?'Puedes mandar hasta 5 programas al mes.':'No pudimos confirmar el envío. Vuelve a intentarlo.');
+  if(envio.error)throw Error(envio.error.code==='P0001'?'Puedes mandar hasta 5 programas al mes.':'No pudimos confirmar el envío. Intenta de nuevo.');
   if(envio.data?.duplicado){
     // Otra persona lo envió en paralelo: no deja una segunda copia privada.
     const borrado=await almacen.remove([estadoCarga.ruta]);
-    if(borrado.error)throw Error('No pudimos terminar el envío. Vuelve a intentar para completarlo.');
+    if(borrado.error)throw Error('No pudimos terminar el envío. Intenta de nuevo para completarlo.');
     return {duplicado:true};
   }
-  if(!envio.data?.id)throw Error('No pudimos confirmar el envío. Vuelve a intentarlo.');
+  if(!envio.data?.id)throw Error('No pudimos confirmar el envío. Intenta de nuevo.');
   // Mismo PDF que ya habías mandado sin permiso: el servidor le sumó el permiso
   // a ese envío y la copia recién subida sobra.
   if(envio.data.reusado)await almacen.remove([estadoCarga.ruta]).catch(()=>{});
