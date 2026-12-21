@@ -473,11 +473,19 @@ function clasesDeFotoHorario(lecturas,existe,tenant){
 }
 // "2026 Primer Semestre" → "2026-1". Sirve para pedir a BuscaCursos el período
 // de la foto y avisar si el pantallazo es de otro semestre.
-function periodoDeFotoHorario(lecturas){
+// Una foto del TAV queda como el verano de ahora («2027-v» entre diciembre y
+// febrero). No se lee el año escrito junto a «TAV»: BuscaCursos dice «2026 TAV»
+// para el de enero 2027 y el portal UC usa el año de enero, así que el número
+// solo no dice cuál es.
+function periodoDeFotoHorario(lecturas,fecha=new Date()){
   for(const l of [].concat(lecturas||[])){
     const t=typeof l==='string'?l:(l&&l.texto)||'';
     const m=/(20\d\d)\s+(Primer|Segundo)\s+Semestre/i.exec(t);
     if(m)return m[1]+'-'+(/^p/i.test(m[2])?'1':'2');
+    if(/\bTAV\b|Temporada\s+Acad[eé]mica\s+de\s+Verano/i.test(t)){
+      const y=fecha.getFullYear(),mes=fecha.getMonth();
+      return `${mes>=10?y+1:y}-v`;
+    }
   }
   return null;
 }
