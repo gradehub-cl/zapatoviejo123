@@ -804,11 +804,13 @@ struct ProximaClaseVista: View {
     var motivo: (titulo: String, detalle: String?) {
         guard let r = entrada.resumen else { return ("Abre GradeHub para ver tus clases", nil) }
         if Clases.vencido(r, entrada.date) { return ("Abre GradeHub", "Tu horario lleva más de una semana sin actualizarse.") }
+        if r.clasesTerminadas == true { return ("Se terminaron las clases", "Tu horario vuelve con el próximo semestre.") }
         if (r.clasesProximas?.lista ?? []).isEmpty { return ("Sin horario todavía", "Agrégalo en la ficha de cada ramo.") }
         return ("Sin clases por venir", nil)
     }
     var corto: String {
         guard let r = entrada.resumen, !Clases.vencido(r, entrada.date) else { return "Abre GradeHub" }
+        if r.clasesTerminadas == true { return "Se terminaron las clases" }
         return (r.clasesProximas?.lista ?? []).isEmpty ? "Sin horario todavía" : "Sin clases por venir"
     }
 
