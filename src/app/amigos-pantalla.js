@@ -703,8 +703,21 @@ function recibirLinkAmigo(url){
   return true;
 }
 let enlaceGrupoPendiente=null, visitaEnlaceGrupo=0;
+// Una cuenta recién creada desde un link todavía está en el onboarding cuando
+// cargarAmigos termina: showTab('amigos') la sacaba de ahí a media pregunta,
+// con S.onboardingDone=false. El link espera y se abre al cerrar la hoja con
+// que termina el onboarding (mostrarRamosCargados).
+function enOnboardingAmigos(){
+  if(typeof S!=='undefined'&&S&&!S.onboardingDone)return true;
+  const ob=typeof document!=='undefined'&&document.getElementById?.('screen-onboard');
+  return !!(ob&&ob.classList&&ob.classList.contains('active'));
+}
+function hayLinkAmigoPendiente(){
+  try{return !!(enlaceGrupoPendiente||sessionStorage.getItem('gradehub_enlace_grupo')||sessionStorage.getItem(CLAVE_AMIGO_PENDIENTE));}catch(e){return !!enlaceGrupoPendiente;}
+}
 function abrirAmigoPendiente(){
   if(!enlaceGrupoPendiente)try{enlaceGrupoPendiente=sessionStorage.getItem('gradehub_enlace_grupo');}catch(e){}
+  if(enOnboardingAmigos())return;
   if(enlaceGrupoPendiente&&amigosVisible()&&currentUser){
     if(!amigosEstadoCache?.username){showTab('amigos');return;}
     const token=enlaceGrupoPendiente;enlaceGrupoPendiente=null;
@@ -712,7 +725,11 @@ function abrirAmigoPendiente(){
     verInvitacionPorEnlace(token);return;
   }
   let u=null;try{u=sessionStorage.getItem(CLAVE_AMIGO_PENDIENTE);}catch(e){}
-  if(!u||!amigosVisible()||!(amigosEstadoCache&&amigosEstadoCache.username))return;
+  if(!u||!amigosVisible()||!currentUser)return;
+  // Sin username, igual que el link de un grupo: a Amigos a elegirlo, y al
+  // guardarlo (guardarUsername) se abre «Agregar» con su nombre. Antes el link
+  // quedaba esperando sin que nada lo dijera.
+  if(!(amigosEstadoCache&&amigosEstadoCache.username)){showTab('amigos');return;}
   try{sessionStorage.removeItem(CLAVE_AMIGO_PENDIENTE);}catch(e){}
   if(u===amigosEstadoCache.username)return;
   showTab('amigos');abrirAgregarAmigo(u);
