@@ -272,8 +272,8 @@ if(q){
 const R={"nota": 5.0, "n": 11, "lista": [{"r": 5, "t": "Comentario", "b": "Muy buena aplicación! Me encantó me ayudó mucho este semestre", "n": "j_ortizw", "f": "2026-12-11T09:35:57-08:00"}, {"r": 5, "t": "Gran aplicación", "b": "Funciona muy bien para ver notas, profesores y estadísticas.", "n": "cvender", "f": "2026-12-09T15:20:55-08:00"}, {"r": 5, "t": "👍", "b": "Buena aplicación, mejoren la uai", "n": "Dj_Ruiz", "f": "2026-12-09T17:34:52-08:00"}]};
 const ESTR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const est=n=>'<span class="lp-estrellas" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
-document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerHTML=ESTR.repeat(+e.dataset.n);e.setAttribute('aria-label',e.dataset.n+' de 5 estrellas');});
+const est=n=>'<span class="lp-estrellas" role="img" aria-label="'+n+' de 5 estrellas">'+ESTR.repeat(n)+'</span>';
+document.querySelectorAll('#landing .lp-estrellas[data-n]').forEach(e=>{e.innerHTML=ESTR.repeat(+e.dataset.n);e.setAttribute('role','img');e.setAttribute('aria-label',e.dataset.n+' de 5 estrellas');});
 const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
 const tarjeta=(r,cls)=>'<article class="lp-res '+(cls||'')+'">'+est(r.r)+'<b>'+esc(r.t)+'</b><p>'+esc(r.b)+'</p><small>'+esc(r.n)+' · '+fecha(r.f)+'</small></article>';
 const coma=x=>x.toFixed(1).replace('.',',');

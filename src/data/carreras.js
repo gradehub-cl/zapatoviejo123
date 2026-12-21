@@ -271,7 +271,7 @@ const CARRERAS_DECLARABLES={
     {n:'Diseño en Comunicación Visual',malla:'USACH-DISENO-EN-COMUNICACION-VISUAL',semestres:9},
     {n:'Diseño Industrial'},
     {n:'Enfermería',malla:'USACH-ENFERMERIA'},
-    {n:'Gestión de Personas'},
+    {n:'Gestión de Personas',malla:'USACH-GESTION-DE-PERSONAS',semestres:9},
     {n:'Ingeniería Civil Biomédica',malla:'USACH-INGENIERIA-CIVIL-BIOMEDICA'},
     {n:'Ingeniería Civil en Ambiente',malla:'USACH-INGENIERIA-CIVIL-EN-AMBIENTE'},
     {n:'Ingeniería Civil en Biotecnología',malla:'USACH-INGENIERIA-CIVIL-EN-BIOTECNOLOGIA'},
@@ -340,8 +340,8 @@ const CARRERAS_DECLARABLES={
   // de Productos se rediseñaron (planes 2025 y 2026, según la Dirección de
   // Estudios): el plan nuevo sale del PDF 2026 de la ficha y el antiguo de su
   // tabla «Plan de Estudios», separados por año de ingreso como Contador
-  // Auditor en la FEN. Sin malla: el plan nuevo de Minas y de Física (PDF sin
-  // texto), los planes antiguos sin tabla y las dos vespertinas por
+  // Auditor en la FEN. Sin malla: el plan nuevo de Minas (enlace al PDF
+  // roto), los planes antiguos sin tabla y las dos vespertinas por
   // trimestres. Detalle en docs/mallas-usm.md. `semestres` es la duración
   // cuando es menor a 10 (técnicos, ejecuciones, ingenierías de 8).
   usm:[
@@ -360,7 +360,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Electrónica (plan 2025)',malla:'USM-INGENIERIA-CIVIL-ELECTRONICA-2025',desdeIngreso:2025,alias:['Electrónica']},
     {n:'Ingeniería Civil en Biotecnología',malla:'USM-INGENIERIA-CIVIL-EN-BIOTECNOLOGIA'},
     {n:'Ingeniería Civil Física',malla:'USM-INGENIERIA-CIVIL-FISICA',hastaIngreso:2024},
-    {n:'Ingeniería Civil Física (plan 2025)',desdeIngreso:2025},
+    {n:'Ingeniería Civil Física (plan 2025)',malla:'USM-INGENIERIA-CIVIL-FISICA-2025',desdeIngreso:2025},
     {n:'Ingeniería Civil Industrial',malla:'USM-INGENIERIA-CIVIL-INDUSTRIAL',hastaIngreso:2024,alias:['Industrial']},
     {n:'Ingeniería Civil Industrial (plan 2025)',malla:'USM-INGENIERIA-CIVIL-INDUSTRIAL-2025',desdeIngreso:2025,alias:['Industrial']},
     {n:'Ingeniería Civil Industrial Vespertina (ICIPEV)',alias:['Vespertino']},

@@ -30,6 +30,19 @@ const conCompuerta = { ...ramo, id: 'rc', nombre: 'Curso Sintético con Mínimo'
   categorias: [{ id: 'q', nombre: 'Controles', peso: 40, slots: 3, dropLowest: { count: 1 }, notas: [] }, { id: 'x', nombre: 'Examen', peso: 60, notas: [] }],
   gates: [{ type: 'min_grade_required', catId: 'x', min: 3.5, cap: 3.9, nombre: 'Examen' }] };
 
+// Eximición que cubre más de un examen (`evaluaciones` + `etiqueta`), con pauta propia.
+const dosExamenes = { id: 'r2', nombre: 'Curso Sintético de Dos Exámenes', sigla: 'SIN789', creditos: 6, gates: [],
+  origen: { tenant: 'uai', carrera: null, ramoKey: 'curso sintetico de dos examenes' },
+  categorias: [
+    { id: 'd0', nombre: 'Pruebas teóricas', peso: 40, notas: [{ id: 'm1', nombre: 'Prueba teórica 1', valor: 6, peso: 1 }] },
+    { id: 'd1', nombre: 'Controles', peso: 20, notas: [{ id: 'm2', nombre: 'Control 1', valor: 6, peso: 1 }] },
+    { id: 'd2', nombre: 'Examen teórico', peso: 20, notas: [] },
+    { id: 'd3', nombre: 'Examen práctico', peso: 20, notas: [] },
+  ],
+  eximicion: { evaluaciones: ['Examen teórico', 'Examen práctico'], etiqueta: 'los exámenes teórico y práctico', segun: ['Pruebas teóricas', 'Controles'], min: 5, ignoraDescartes: true } };
+const dosExamenesSinEtiqueta = { ...structuredClone(dosExamenes), id: 'r3', nombre: 'Curso Sintético de Dos Exámenes sin Etiqueta', sigla: 'SIN790' };
+delete dosExamenesSinEtiqueta.eximicion.etiqueta;
+
 // La app guarda en el ramo una copia de solo texto de las reglas del curso y
 // de las que el motor no calcula, porque el servidor no tiene el catálogo.
 function el() { return { style: { setProperty() {} }, classList: { add() {}, remove() {}, contains() { return false; }, toggle() {} }, dataset: {}, value: '', innerHTML: '', textContent: '',
@@ -74,7 +87,7 @@ chk('y editada la que cambió de pesos', vm.runInContext(`pautaEditada(${JSON.st
 
 const mcp = { console, Response, structuredClone, Intl, HERRAMIENTAS: [], NOMBRES: ['ver_ramo', 'que_necesito_para_aprobar', 'puntaje_a_nota', 'evaluaciones_proximas'],
   AbortSignal, leerJson: peticion => peticion.json(),
-  fetch: async () => ({ ok: true, json: async () => ({ tenant: 'uc', ramos: [ramo, conCompuerta, conTexto, sinMinimoOficial, sinMinimoEditada, reglamento, sinExamen].map(x => structuredClone(x)) }) }), module: { exports: {} }, exports: {} };
+  fetch: async () => ({ ok: true, json: async () => ({ tenant: 'uc', ramos: [ramo, conCompuerta, dosExamenes, dosExamenesSinEtiqueta, conTexto, sinMinimoOficial, sinMinimoEditada, reglamento, sinExamen].map(x => structuredClone(x)) }) }), module: { exports: {} }, exports: {} };
 vm.createContext(mcp);
 vm.runInContext(leer('engine.js'), mcp);
 mcp.motorCompartido = { gh_crearCalculoRamo: mcp.module.exports.gh_crearCalculoRamo, gh_notaDesdePuntaje: mcp.module.exports.gh_notaDesdePuntaje };
@@ -100,6 +113,14 @@ const tool = async (name, args) => JSON.parse((await crudo(name, args)).content[
   chk('muestra el descarte de la nota más baja', c.reglas?.descartes?.[0]?.evaluacion === 'Controles' && c.reglas.descartes[0].seDescartan === 1);
   chk('muestra la compuerta con su mínimo y tope', c.reglas?.compuertas?.[0]?.minimo === 3.5 && /mínimo 3,5; si no, la final queda en 3,9/.test(c.reglas.compuertas[0].texto));
   chk('un ramo sin eximición no inventa una', !('eximicion' in c.reglas));
+  const d = (await tool('ver_ramo', { ramo: 'SIN789' })).reglas?.eximicion;
+  chk('una eximición de dos exámenes los nombra con su etiqueta', !!d && d.texto === 'Se exime de los exámenes teórico y práctico con promedio de Pruebas teóricas, Controles desde 5.');
+  chk('y nunca dice «undefined»', !!d && !/undefined/.test(JSON.stringify(d)));
+  chk('trae los dos nombres en `evaluaciones`', !!d && Array.isArray(d.evaluaciones) && d.evaluaciones.join('|') === 'Examen teórico|Examen práctico');
+  chk('el estado sigue saliendo del motor', !!d && d.cumple === true && d.promedioActual === 6);
+  const ds = (await tool('ver_ramo', { ramo: 'SIN790' })).reglas?.eximicion;
+  chk('sin etiqueta, junta los nombres con «y»', !!ds && /^Se exime de Examen teórico y Examen práctico con promedio de /.test(ds.texto));
+  chk('con una sola evaluación no aparece `evaluaciones`', ex && !('evaluaciones' in ex) && /^Se exime de Examen final con promedio simple de /.test(ex.texto));
   const t = await tool('ver_ramo', { ramo: 'Curso Sintético con Texto' });
   chk('el agente ve la copia que guardó la app', t.reglas?.reglasDelCurso?.[0]?.includes('1,0') && t.reglas?.reglasNoCalculadas?.length === 1);
   const n = await tool('que_necesito_para_aprobar', { ramo: 'sin123' });

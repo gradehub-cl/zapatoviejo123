@@ -146,11 +146,15 @@ function resumenParaWidgets(ahora){
       // una nota, no se sabe cuántas habrá), no va: no se inventa un porcentaje.
       parte:(p=>typeof p==='number'&&Number.isFinite(p)&&p>0?Math.round(p*10)/10:null)(pesoEventoAgenda(e))};
   });
-  const clases=resumenHorarioClases(esCuentaProfesor()?[]:S.ramos,ahora);
+  // Quien ya cerró el semestre no tiene próxima clase, aunque no haya archivado
+  // (agenda-semana: clasesTerminadasHorario). `clasesTerminadas` le dice al
+  // widget por qué está vacío, para no decir «Sin horario todavía».
+  const terminadas=typeof clasesTerminadasHorario==='function'&&clasesTerminadasHorario(ahora);
+  const clases=resumenHorarioClases(esCuentaProfesor()||terminadas?[]:S.ramos,ahora);
   // La escala va aparte para que los widgets dibujen barras y decimales como la
   // app (0 a 100 sin decimales en la USM). Aditivo: la versión sigue en 1.
   const esc=escalaNotas();
-  return {...clases,version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
+  return {...clases,...(terminadas?{clasesTerminadas:true}:{}),version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
     escala:{min:esc.min,max:esc.max,aprueba:esc.aprueba,paso:esc.paso},
     promedio:g===null?null:{oficial:notaFinalOficial(g),nivel:nivelNota(g)},ramos,agenda,pendientes:tareas,estadisticas};
 }

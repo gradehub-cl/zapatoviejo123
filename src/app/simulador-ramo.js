@@ -351,7 +351,8 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
   const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot)
     :simNotaSola(r,c)?'Nota hipotética':`Nota ${indice+1}`;
   const s=escalaNotas(),rango=`${notaDeEscala(s.min)}–${notaDeEscala(s.max)}`;
-  const sugerencia=conceptosNota().length?rango+' o D/A/R':rango;
+  // Las letras de la universidad (UC D/A/R, UDP AD/AP/RP), no unas fijas.
+  const conceptos=conceptosNota(),sugerencia=conceptos.length?rango+' o '+conceptos.join('/'):rango;
   return `<div class="sim-field-row">
     <label for="${esc(id)}">${esc(etiqueta)}</label>
     <div class="sim-field-control">
