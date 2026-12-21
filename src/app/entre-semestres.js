@@ -44,7 +44,8 @@ function pintarEntreSemestres(){
   const marcar=n=>{if(n&&n.classList&&typeof n.classList.toggle==='function')n.classList.toggle('entre-semestres',ver);};
   marcar(hint);marcar(typeof hint?.closest==='function'?hint.closest('.gpa-card'):null);marcar(document.getElementById('screen-home'));
   // La próxima toma y el Plan A, a la derecha en computador (tomas-ramos.js).
-  if(typeof pintarTomasInicio==='function')pintarTomasInicio(ver);
+  // También con ramos en curso o en TAV durante la toma: tomasDisponible decide.
+  if(typeof pintarTomasInicio==='function')pintarTomasInicio();
   if(!ver){const a=typeof hint?.querySelector==='function'?hint.querySelector('.gpa-start-fila>.gpa-start-btn:first-child'):null;if(a&&a.style)a.style.display='';caja.hidden=true;caja.innerHTML='';return false;}
   // «Agregar ramo», subir foto y cargar plan los reemplaza la acción del paso.
   // Llevan display en línea (los pinta inicio.js): se esconden igual acá.
