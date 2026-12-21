@@ -53,7 +53,7 @@ function leerNotasFen(filas){
     const id=siglaFen(celdas[0]);
     if(!id||celdas.length<=4)continue;
     const nota=celdas[3],situacion=celdas[2]||'',categoria=celdas[5]||'';
-    if(!NOTA_FEN_RE.test(nota)||/reconoc|convalid|homolog|retir|anulad|pendiente|inscrit/i.test(situacion+' '+categoria)){omitidos++;continue;}
+    if(!NOTA_FEN_RE.test(nota)||Number(nota.replace(',','.'))>7||/reconoc|convalid|homolog|retir|anulad|pendiente|inscrit/i.test(situacion+' '+categoria)){omitidos++;continue;}
     const clave=id.sigla+'|'+periodo;
     if(vistos.has(clave))continue;
     vistos.add(clave);
@@ -117,7 +117,9 @@ function leerSolemnesFen(tablas){
       const id=siglaFen(celdas[2]);
       if(!fecha||!id)continue;
       const mes=MES_FEN[fecha[2].toLowerCase()];
-      if(!mes)continue;
+      // «31 SEP» no existe: aplicar rechazaría todas las fechas por esa.
+      const dia=Number(fecha[1]),anio=Number(fecha[3]);
+      if(!mes||new Date(Date.UTC(anio,mes-1,dia)).getUTCDate()!==dia)continue;
       const hora=/\b(\d{1,2}:\d{2})/.exec(celdas[1]||'');
       const sala=celdas[5]&&!/inform|pendiente|coordinaci/i.test(celdas[5])?celdas[5].slice(0,40):'';
       leidas.push({tipo,sigla:id.sigla,seccion:id.seccion,fecha:`${fecha[3]}-${String(mes).padStart(2,'0')}-${String(fecha[1]).padStart(2,'0')}`,
@@ -125,8 +127,12 @@ function leerSolemnesFen(tablas){
     }
   }
   leidas.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
+  // La misma evaluación repetida (otra fila de la tabla, o en las dos tablas)
+  // no corre la numeración: la Solemne 2 seguiría llamándose Solemne 3.
+  const vistas=new Set();
+  const unicas=leidas.filter(e=>{const k=e.tipo+'|'+e.sigla+'|'+e.fecha;if(vistas.has(k))return false;vistas.add(k);return true;});
   const cuenta=new Map();
-  return leidas.map(e=>{
+  return unicas.map(e=>{
     if(e.tipo!=='Solemne')return {...e,nombre:'Examen'};
     const n=(cuenta.get(e.sigla)||0)+1;cuenta.set(e.sigla,n);
     return {...e,nombre:'Solemne '+n};

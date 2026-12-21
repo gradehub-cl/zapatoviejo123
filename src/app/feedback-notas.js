@@ -192,6 +192,8 @@ function asignarPuntosNota(n,puntos){
   if(puntos)n.puntos={...puntos};else delete n.puntos;
   return n;
 }
-function textoPuntosNota(p){if(p.lineal)return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} puntos`;return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} pts con ${nf(p.exigencia,Number.isInteger(p.exigencia)?0:1)} %`;}
+// Los puntos se anotan con hasta dos decimales: el aviso los dice como se
+// escribieron (38,25 no pasa a 38,3). Math.round por el punto flotante.
+function textoPuntosNota(p){const t=x=>nf(x,Number.isInteger(x)?0:Math.round(x*100)%10?2:1);if(p.lineal)return `${t(p.obtenido)} de ${t(p.total)} puntos`;return `${t(p.obtenido)} de ${t(p.total)} pts con ${t(p.exigencia)} %`;}
 // initials recibe texto plano; esc() se aplica después sobre el resultado
 function initials(s){return s.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}

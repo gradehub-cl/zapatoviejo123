@@ -29,7 +29,7 @@ console.log('OK admin profesores: aceptar, rechazar, pausar y eliminar solo cuan
 
 // Ficha del profesor (PR siguiente): datos, panel de alumnos, nota e historial.
 const ficha=fila({estado:'aprobado',panel_alumnos:true,alumnos_conectados:3,nota:'<i>15%</i> comisión',
-  ultimos_30_dias:{vieron:120,abrieron:30,contactaron:7},anuncios:[{estado:'publicado'},{estado:'borrador',cobros:[{estado:'deuda'}]},{estado:'eliminado'}],
+  ultimos_30_dias:{vieron:120,abrieron:30,contactaron:7},anuncios:[{estado:'publicado'},{estado:'borrador',cobros:[{estado:'deuda',monto_clp:3000}]},{estado:'eliminado'}],
   historial:[{accion:'panel_alumnos',detalle:{activo:false},fecha:'2026-10-22T15:00:00Z',admin:'admin@ejemplo.cl'},{accion:'algo_nuevo',fecha:'2026-10-21T15:00:00Z'}]});
 const resumen=ficha.split('</summary>')[0];
 assert.match(resumen,/Profe sintético/);
@@ -37,7 +37,7 @@ assert.doesNotMatch(resumen,/ejemplo.cl|data-admin-profesor|data-admin-eliminar/
 assert.match(ficha.split('</summary>')[1],/profe@ejemplo.cl/);
 assert.match(ficha,/Alcance · últimos 30 días[\s\S]*Lo contactaron<\/span><b>7<\/b>/,'cruza contactos con lo que reporta');
 assert.match(ficha,/Publicados<\/small><b>1<\/b>[\s\S]*Borradores · 1/,'un eliminado no se cuenta');
-assert.match(ficha,/Cobros en deuda<\/small><b>1/);
+assert.match(ficha,/Te debe<\/small><b>\$3\.000/,'lo que debe en plata, igual que Por cobrar');
 assert.match(ficha,/role="switch" aria-checked="true" data-admin-panel-alumnos="u1" data-activo="false" data-alumnos="3">Ocultar/);
 assert.match(ficha,/&lt;i&gt;15%&lt;\/i&gt; comisión<\/textarea>/,'la nota no entra como HTML');
 assert.match(ficha,/Ocultó el panel de alumnos<\/span><small>[^<]*admin@ejemplo\.cl/);
@@ -54,8 +54,8 @@ console.log('OK ficha del profesor: datos, panel de alumnos, nota, historial y f
 
 const heredado=fila({estado:'aprobado',alumnos_conectados:undefined,ultimos_30_dias:null});
 assert.match(heredado,/Alumnos conectados<\/small><b>—/);
-const deudaAnterior=fila({estado:'suspendido',anuncios:[{estado:'eliminado',cobros:[{estado:'deuda'}]}]});
-assert.match(deudaAnterior,/Cobros en deuda<\/small><b>1/,'el cobro histórico sigue siendo una tarea');
+const deudaAnterior=fila({estado:'suspendido',anuncios:[{estado:'eliminado',cobros:[{estado:'deuda',monto_clp:2500}]}]});
+assert.match(deudaAnterior,/Te debe<\/small><b>\$2\.500/,'el cobro histórico sigue siendo una tarea');
 assert.ok(limpio.indexOf('data-admin-eliminar')>limpio.indexOf('data-admin-profesor'));
 
 // Tamaños distintos detectan conteos cruzados y permiten cotejar el riel.
