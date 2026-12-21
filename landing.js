@@ -141,6 +141,9 @@ function dibujar(){
   pintar();
 }
 function pintar(){
+  /* Un lienzo de 0 px (escena de menos de medio píxel al girar o esconder la
+     portada) hace lanzar a drawImage «The object is in an invalid state». */
+  if(!ctx||!buf.width||!buf.height||!cv.width||!cv.height)return;
   const ahora=performance.now();
   rastro=rastro.filter(p=>ahora-p.t<VIDA);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
