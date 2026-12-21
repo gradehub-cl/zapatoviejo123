@@ -37,7 +37,13 @@ function indiceBusquedaCatalogo(tenant,carrera){
     mallas:fuentes.mallas,cursos:fuentes.cursos,remotos:fuentes.remotos,consenso:fuentes.consenso,todos,
     filas:todos.map(r=>{
       const nombre=normName(r.nombre);
-      return {ramo:r,nombre,sigla:normName(r.sigla||''),busqueda:normBusqueda(nombre)};
+      // "Actuación II: La Escena Realista" deja el romano como "ii:" y así
+      // `normBusqueda` no lo reconoce: "actuacion 2" no lo encontraba. La
+      // puntuación se despega solo acá, en lo que se compara al escribir;
+      // `nombre` y `normBusqueda` quedan igual (la columna del servidor se
+      // genera con esa misma función).
+      const sinPuntuacion=nombre.replace(/[:,;.()]+/g,' ').replace(/\s+/g,' ').trim();
+      return {ramo:r,nombre,sigla:normName(r.sigla||''),busqueda:normBusqueda(sinPuntuacion)};
     }),
     ordenes:new Map(),
   };
