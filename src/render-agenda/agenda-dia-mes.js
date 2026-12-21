@@ -96,7 +96,7 @@ function diaAgendaHTML(fecha,ahora=new Date(),{conPendientes=true}={}){
   const todos=agendaEvents();
   const evs=todos.filter(e=>e.fecha===fecha).map(withPriority);
   const porRendir=esHoy?evs.filter(e=>estadoEventoAgenda(e,0,ahora)==='por_venir'):evs;
-  const clases=bloquesSemanaHorario(S.ramos||[],lunesAgenda(fecha)).get(claveDiaAgenda(fecha))||[];
+  const clases=bloquesSemanaHorario(S.ramos||[],lunesAgenda(fecha),ahora).get(claveDiaAgenda(fecha))||[];
   const p=partesHorarioChile(ahora),minutoAhora=Number(p.hour)*60+Number(p.minute);
   let html='';
   if(porRendir.length){
