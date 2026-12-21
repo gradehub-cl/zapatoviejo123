@@ -107,9 +107,9 @@ function reglasNoCalculadas(ramo){
   const formula=!Array.isArray(def)&&def&&(def.formulasCondicionales||[]).length;
   const limite=!Array.isArray(def)&&def&&def.limiteAusencias;
   const optativos=!Array.isArray(def)&&def&&(def.reemplazosOptativos||[]).length;
-  if(formula&&!calculadas.some(g=>g.type==='conditional_weights'))pendientes.push('La exclusión condicional del programa requiere actualizar a sus ponderaciones. Si personalizaste las evaluaciones, tu versión se conserva y esta regla no se aplica');
-  if(limite&&!calculadas.some(g=>g.type==='absence_limit'))pendientes.push('El traspaso por pruebas justificadas y su máximo requieren actualizar a las ponderaciones del programa');
-  if(optativos&&!(ramo.reemplazosOptativos||[]).length)pendientes.push('El reemplazo optativo del programa requiere actualizar a sus ponderaciones. Si las personalizaste, tu versión se conserva');
+  if(formula&&!calculadas.some(g=>g.type==='conditional_weights'))pendientes.push('La exclusión condicional del programa se aplica solo con sus ponderaciones. Si personalizaste las evaluaciones, se conserva tu versión y esta regla no se aplica');
+  if(limite&&!calculadas.some(g=>g.type==='absence_limit'))pendientes.push('El traspaso por pruebas justificadas y su máximo se aplican solo con las ponderaciones del programa');
+  if(optativos&&!(ramo.reemplazosOptativos||[]).length)pendientes.push('El reemplazo optativo del programa se aplica solo con sus ponderaciones. Si las personalizaste, se conserva tu versión');
   const bloqueadas=estadoAusenciasJustificadas(ramo)?.bloqueadas||[];
   const sobreTope=bloqueadas.find(a=>a.motivo==='supera_tope');
   if(sobreTope)pendientes.push(`Las pruebas justificadas superan el máximo de ${sobreTope.topePesoDestino}% del examen. El promedio y la nota necesaria quedan pendientes de resolver el derecho a examen o la recuperativa con el curso`);

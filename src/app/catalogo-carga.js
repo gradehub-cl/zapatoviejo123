@@ -160,7 +160,7 @@ function llamarDiferido(archivo,entrada,args){
   return cargarBundleDiferido(archivo).then(ok=>{
     const real=ok&&globalThis[entrada.name];
     if(typeof real==='function'&&real!==entrada)return real(...args);
-    try{showToast('No se pudo abrir. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+    try{showToast('No se pudo abrir. Revisa tu conexión e intenta de nuevo.');}catch(e){}
   });
 }
 function panelProfesorCargado(){return bundleDiferidoCargado('profesor.js');}
@@ -168,14 +168,14 @@ function cargarPanelProfesor(){return cargarBundleDiferido('profesor.js');}
 // Si no llegó: lo dice donde iba el panel y deja reintentar la misma pestaña.
 function pintarPanelProfesorFallido(raiz,tab){
   if(!raiz)return;
-  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.</p>
+  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e intenta de nuevo.</p>
     <button type="button" class="btn-secondary" data-accion="showTab" data-args="${argsAccion(tab)}">Reintentar</button>`;
 }
 // Para un clic o una vista que necesita el panel: lo carga y después corre.
 function conPanelProfesor(fn){
   return cargarPanelProfesor().then(ok=>{
     if(ok)return fn();
-    try{showToast('No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+    try{showToast('No se pudo abrir el panel. Revisa tu conexión e intenta de nuevo.');}catch(e){}
   });
 }
 

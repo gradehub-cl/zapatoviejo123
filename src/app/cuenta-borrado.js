@@ -118,7 +118,7 @@ function confirmResetApp(){
     // Lo que no alcanzó a subir no «vuelve al iniciar sesión»: se perdería.
     if(conCuenta&&!(await respaldoAlDia())){
       showConfirm('Tienes cambios sin respaldar',
-        'Lo último que anotaste no alcanzó a guardarse en la nube. Si borras los datos ahora, se pierde. Conéctate a internet y vuelve a intentarlo.',
+        'Lo último que anotaste no alcanzó a guardarse en la nube. Si borras los datos ahora, se pierde. Conéctate a internet e intenta de nuevo.',
         borrar,{label:'Borrar igual',focusCancel:true});
       return;
     }

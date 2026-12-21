@@ -378,7 +378,7 @@ function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver
    placeholder="Ej.: Cálculo II o un apellido" aria-describedby="bo-nota"/>
   <div id="bo-resultados" class="bo-resultados"></div>
   <p id="bo-estado" class="sr-only" role="status" aria-live="polite"></p>
-  <p id="bo-nota" class="px-nota">Las opiniones aparecen desde la primera persona que opina del ramo.</p>
+  <p id="bo-nota" class="px-nota">Las opiniones aparecen apenas alguien opina del ramo.</p>
   <div class="modal-btns"><button type="button" class="btn-cancel" data-bo-cerrar>${alVolver?'Volver':'Cerrar'}</button></div>`;
  const entrada=caja.querySelector('#bo-buscar');
  entrada.value=consultaBuscarOpiniones;

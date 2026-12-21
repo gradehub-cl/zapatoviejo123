@@ -1118,7 +1118,7 @@ function ahoraGrupoHTML(d,ahora=new Date()){
     }else{
       etiqueta='Esta semana';
       frase='No coinciden libres en la u';
-      if(!conmigo)detalle='Agrega tu horario para ver cuándo te juntas tú.';
+      if(!conmigo)detalle='Agrega tu horario para ver cuándo coincides con ellos.';
     }
   }
   const sigue=juntos||etiqueta==='Ahora'?despues:proximas.find(v=>v!==despues);

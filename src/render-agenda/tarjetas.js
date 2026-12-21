@@ -7,7 +7,7 @@ function agendaOrdenHTML(activo=agendaOrdenActual){
 
 function focoAgendaCopy(e){
   if(e.estadoAgenda==='esperando_nota'||e.estadoAgenda==='requiere_revision')return 'Fecha pasada: agrega la nota o corrige la fecha.';
-  if(e.dias===0)return 'Es hoy. Revisa lo esencial y llega con lo importante resuelto.';
+  if(e.dias===0)return 'Es hoy. Repasa lo esencial y llega con tiempo.';
   if(e.dias===1)return 'Es mañana: es lo que más te conviene atender ahora.';
   if(e.dias<=2)return `Faltan ${e.dias} días: es lo que más te conviene atender ahora.`;
   if(e.necesita!==null&&notaEnEscalaComun(e.necesita)>5.0)return `Te exige ${nfNecesaria(e.necesita)} en lo pendiente para aprobar: adelántate.`;
@@ -20,7 +20,7 @@ function focoAgendaCopy(e){
 function razonDestacadaAgenda(e,conAlerta=false){
   if(e.estadoAgenda==='esperando_nota'||e.estadoAgenda==='requiere_revision')return focoAgendaCopy(e);
   if(conAlerta){
-    if(e.dias===0)return 'Es hoy. Revisa lo esencial y llega con lo importante resuelto.';
+    if(e.dias===0)return 'Es hoy. Repasa lo esencial y llega con tiempo.';
     if(e.dias===1)return 'Es mañana: es lo que más te conviene atender ahora.';
     if(e.dias===2)return 'Faltan 2 días: es lo que más te conviene atender ahora.';
     const pesoAlerta=pesoEventoAgenda(e);

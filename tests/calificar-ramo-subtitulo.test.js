@@ -57,7 +57,7 @@ ctx.supabaseClient={rpc:async(n)=>{if(n==='profesor_docente_estado'){llamadas++;
   const quitados=[];estadoHoja.removeAttribute=a=>quitados.push(a);estadoHoja.className='esqueleto rc-esqueleto';
   soltar[1]({error:{message:'sin red'}});assert.equal(await app,false);
   assert.deepEqual(quitados,['aria-label']);assert.equal(estadoHoja.className,'rc-aviso-carga');
-  assert.equal(estadoHoja.textContent,'No pudimos cargar tu opinión. Revisa tu conexión e inténtalo de nuevo.');
+  assert.equal(estadoHoja.textContent,'No pudimos cargar tu opinión. Revisa tu conexión e intenta de nuevo.');
   soltar[0]({data:{puede_calificar:true,version:2}});assert.equal(await web,false,'la apertura anterior ya no está vigente');
   const css=fs.readFileSync(__dirname+'/../styles.css','utf8');
   assert.ok(css.indexOf('.rc-esqueleto ')>css.indexOf('.rc-nombre{')&&css.indexOf('.rc-esqueleto ')<css.indexOf('.rc-cerrados{'),'el CSS del esqueleto va junto al del formulario');
