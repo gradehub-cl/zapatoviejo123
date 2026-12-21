@@ -24,7 +24,14 @@ let obEnviandoProfesor=false;
 // Desde 2026-11-03 no existen el paso 0 (tipo de cuenta) ni el 4 (generación,
 // que pasó al 1), pero sus números no se reusan.
 const OB_PASO_PROFESOR=6;
-function obPasos(tipo){return (tipo||obTipo)==='profesor'?[1,OB_PASO_PROFESOR]:[1,2,3,5];}
+// Prueba A/B «onboarding-universidad-primero» (Lucas, 19-12-2026): la
+// variante pregunta universidad y carrera antes que nombre y año de ingreso.
+// Los pasos conservan su número, así el embudo por etapa se sigue leyendo igual.
+let obOrdenUniversidadPrimero=false;
+function obPasos(tipo){
+  if((tipo||obTipo)==='profesor')return [1,OB_PASO_PROFESOR];
+  return obOrdenUniversidadPrimero?[2,3,1,5]:[1,2,3,5];
+}
 // Cuántos semestres se ofrecen como mínimo. Una carrera cuya malla llega
 // más lejos ofrece los suyos (`semestresDeCarrera`): Medicina UAndes y UC y
 // Derecho y Filosofía tienen 12, los dobles títulos UAI 13. Antes era un 11

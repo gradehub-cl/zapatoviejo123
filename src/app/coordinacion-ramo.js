@@ -10,7 +10,8 @@
 //      o lo confirma Lucas; tener varios profesores no basta (Derecho UC).
 //   2. Tener pauta oficial para todo el ramo: alguien la transcribió como una.
 //   3. Los reportes: dos pautas bien respaldadas de profesores o secciones
-//      distintas (distribuciones-pauta.js) dicen que no es coordinado.
+//      distintas dicen que no es coordinado; casi todos iguales desde varias
+//      secciones o profes, que sí lo es (distribuciones-pauta.js).
 //   4. La malla: un ramo que aparece en alguna malla de la universidad se toma
 //      como coordinado; uno que no aparece en ninguna (electivos, teológicos,
 //      formación general), como no coordinado.
@@ -102,14 +103,38 @@ function coordinacionRamo(r){
     return {coordinado:def.coordinado,fuente:'programa'};
   if(def&&pautaPresetSuficiente(evalsDePreset(def)))return {coordinado:true,fuente:'pauta-oficial'};
   // Los reportes pueden mostrar que el ramo cambia según profesor o sección
-  // aunque esté en la malla (distribuciones-pauta.js).
-  if(evidenciaCoordinacionDe(r)===true)return {coordinado:false,fuente:'reportes'};
+  // aunque esté en la malla, o que es igual para todos aunque no esté en
+  // ninguna (distribuciones-pauta.js). Mandan sobre la malla.
+  const evidencia=evidenciaCoordinacionDe(r);
+  if(evidencia==='no-coordinado')return {coordinado:false,fuente:'reportes'};
+  if(evidencia==='coordinado')return {coordinado:true,fuente:'reportes'};
   const nombre=normName(r.nombre),sinonimo=sinonimoDe(r.nombre,tenant);
   const nombres=nombresMallasCoordinacion(tenant);
   if(nombres.has(nombre)||(sinonimo&&nombres.has(normName(sinonimo))))return {coordinado:true,fuente:'malla'};
   // Sin las mallas diferidas no se puede afirmar que el ramo está fuera.
   if(tenant!=='fen'&&ARCHIVO_MALLAS[tenant]&&!mallasExtraDe(tenant))return null;
   return {coordinado:false,fuente:'fuera-de-malla'};
+}
+// Solo para mostrar (Ramos y profes y la hoja del ramo), nunca para el
+// consenso: los planes UCH- de la U. de Chile no pasan por coordinacionRamo
+// (tienen su propia identidad y no reciben consenso automático), así que ahí
+// se usa la malla como criterio adicional: un ramo de alguna malla UCH- suele
+// ser coordinado y uno que no está en ninguna (electivos, libres), no (Lucas,
+// 19-12). Sin el archivo de mallas todavía, null.
+function coordinacionParaMostrar(r){
+  const c=coordinacionRamo(r);if(c)return c;
+  const tenant=r?.origen?.tenant||S.tenant,carrera=r?.origen?r.origen.carrera:S.carrera;
+  if(!r?.nombre||!usaMallaUchile(tenant,carrera)||typeof CURSOS_MALLA_UCHILE==='undefined')return null;
+  const nombre=normName(r.nombre);
+  for(const plan in CURSOS_MALLA_UCHILE)if(plan.startsWith('UCH-'))
+    for(const s in CURSOS_MALLA_UCHILE[plan])if((CURSOS_MALLA_UCHILE[plan][s]||[]).some(([n])=>normName(n)===nombre))
+      return {coordinado:true,fuente:'malla'};
+  return {coordinado:false,fuente:'fuera-de-malla'};
+}
+async function asegurarCoordinacionParaMostrar(r,tenant){
+  await asegurarMallasCoordinacion(tenant);
+  const carrera=r?.origen?r.origen.carrera:S.carrera;
+  if(usaMallaUchile(tenant,carrera)&&typeof CURSOS_MALLA_UCHILE==='undefined'){try{await cargarMallasUC('fen');}catch(e){}}
 }
 function ramoNoCoordinado(r){return coordinacionRamo(r)?.coordinado===false;}
 function ramoCoordinado(r){return coordinacionRamo(r)?.coordinado===true;}

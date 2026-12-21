@@ -21,11 +21,9 @@ function fechaDesdeIcs(value){
   if(d.getUTCFullYear()!==y||d.getUTCMonth()!==mes-1||d.getUTCDate()!==dia)return null;
   return m[1]+'-'+m[2]+'-'+m[3];
 }
+// De una pasada: «\\n» es una barra y una n, no un salto de línea.
 function desescaparIcs(value){
-  return String(value||'')
-    .replace(/\\n/gi,' ')
-    .replace(/\\([\\;,])/g,'$1')
-    .replace(/\\\\/g,'\\');
+  return String(value||'').replace(/\\([\\;,nN])/g,(_,c)=>c==='n'||c==='N'?' ':c);
 }
 // tolerante: solo para el feed de Canvas, que trae todos los cursos y lo ya
 // pasado. Un evento malo se salta en vez de botar el archivo, y el tope de
@@ -34,6 +32,8 @@ function desescaparIcs(value){
 function parseIcsCalendario(text,{inicioCrudo=false,tolerante=false}={}){
   if(typeof text!=='string'||!text.trim())throw new Error('El archivo está vacío');
   if(bytesIcs(text)>ICS_IMPORT_MAX_BYTES)throw new Error('El archivo supera el límite de 500 KB');
+  // Outlook y algunos portales guardan el archivo con BOM al inicio.
+  text=text.replace(/^\uFEFF/,'');
   if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(text))throw new Error('El archivo contiene caracteres no válidos');
 
   const raw=text.replace(/\r\n?/g,'\n').split('\n');
@@ -43,19 +43,27 @@ function parseIcsCalendario(text,{inicioCrudo=false,tolerante=false}={}){
     if(/^[ \t]/.test(line)&&lines.length)lines[lines.length-1]+=line.slice(1);
     else lines.push(line);
   });
-  if(!lines.includes('BEGIN:VCALENDAR')||!lines.includes('END:VCALENDAR'))throw new Error('No parece ser un calendario .ics');
+  if(!lines.some(l=>l.trim().toUpperCase()==='BEGIN:VCALENDAR')||!lines.some(l=>l.trim().toUpperCase()==='END:VCALENDAR'))throw new Error('No parece ser un calendario .ics');
 
-  const blocks=[];let event=null;
+  // Las marcas BEGIN/END no distinguen mayúsculas y pueden traer espacios al
+  // final. Lo que va dentro de un evento (una alarma VALARM) no es del evento:
+  // su SUMMARY no puede tapar el título.
+  const marca=line=>line.trim().toUpperCase();
+  const blocks=[];let event=null,dentro=0;
   lines.forEach(line=>{
-    if(line==='BEGIN:VEVENT'){
+    const m=marca(line);
+    if(m==='BEGIN:VEVENT'){
       if(event)throw new Error('El archivo tiene eventos mal cerrados');
-      event=[];return;
+      event=[];dentro=0;return;
     }
-    if(line==='END:VEVENT'){
+    if(m==='END:VEVENT'){
       if(!event)throw new Error('El archivo tiene eventos mal cerrados');
       blocks.push(event);event=null;return;
     }
-    if(event)event.push(line);
+    if(!event)return;
+    if(m.startsWith('BEGIN:')){dentro++;return;}
+    if(m.startsWith('END:')){dentro=Math.max(0,dentro-1);return;}
+    if(!dentro)event.push(line);
   });
   if(event)throw new Error('El archivo tiene eventos sin cerrar');
   if(!blocks.length)throw new Error('No encontramos eventos en este calendario');
@@ -64,16 +72,19 @@ function parseIcsCalendario(text,{inicioCrudo=false,tolerante=false}={}){
   // Moodle (Webcursos UAI, Aula USM) pone el curso en CATEGORIES y no en el título. En otros
   // calendarios esa línea es una etiqueta personal y no dice de qué ramo es.
   const esMoodle=lines.some(line=>/^PRODID:.*Moodle/i.test(line));
-  return blocks.map((block,index)=>{
-    let summary='',start='',curso='';
+  const eventos=blocks.map((block,index)=>{
+    let summary='',start='',curso='',cancelado=false;
     block.forEach(line=>{
       const cut=line.indexOf(':');if(cut<1)return;
       const key=line.slice(0,cut).split(';')[0].toUpperCase();
       const value=line.slice(cut+1);
       if(key==='SUMMARY'&&!summary)summary=desescaparIcs(value);
       if(key==='DTSTART'&&!start)start=value;
+      if(key==='STATUS'&&/^CANCELLED$/i.test(value.trim()))cancelado=true;
       if(esMoodle&&key==='CATEGORIES'&&!curso)curso=desescaparIcs(value).trim().replace(/\s+/g,' ').slice(0,ICS_IMPORT_TITLE_MAX);
     });
+    // Una clase o prueba cancelada (Google la exporta así) no es una fecha.
+    if(cancelado)return null;
     summary=summary.trim().replace(/\s+/g,' ');
     // Una hora en UTC es de otro día cerca de la medianoche: las 23:59 de Chile
     // llegan como las 02:59Z del día siguiente.
@@ -82,6 +93,8 @@ function parseIcsCalendario(text,{inicioCrudo=false,tolerante=false}={}){
     if(falta){if(tolerante)return null;throw new Error('El evento '+(index+1)+' no trae '+falta);}
     return {titulo:summary,fecha,...(curso?{curso}:{}),...(inicioCrudo?{inicio:start}:{})};
   }).filter(Boolean);
+  if(!eventos.length&&!tolerante)throw new Error('No encontramos eventos en este calendario');
+  return eventos;
 }
 
 function claveDestinoIcs(target){
@@ -366,6 +379,7 @@ function confirmarImportarCalendario(){
   closeModal();
   track('import_ics',{eventos:aplicadas,revisados:revisadas});
   showToast(aplicadas+' fecha'+(aplicadas===1?' agregada':'s agregadas'));
+  if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }
 
 // Canvas UC en iOS (#648): el token cruza el puente nativo una vez y queda en

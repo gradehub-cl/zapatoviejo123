@@ -11,7 +11,7 @@ const persist = leer('src/app/persistencia-y-normalizacion.js');
 const copiar = persist.match(/function copiarTomasRamos[\s\S]*?\n\}/)[0];
 const ctx = { entre: true };
 vm.createContext(ctx);
-vm.runInContext(`var S={ramos:[]};function esCuentaProfesor(){return false;}
+vm.runInContext(`var S={ramos:[]};var enVerano=()=>false,proximoPeriodo;function esCuentaProfesor(){return false;}
   function entreSemestresDisponible(e){return entre&&!(e.ramos||[]).length;}
   function periodoParaRamosNuevos(){return '2027-1';}
   ${copiar}\n${fuente}`, ctx);
@@ -58,10 +58,21 @@ ctx.tarde = new Date(2027, 0, 4, 9, 50).getTime();
 chk('no programa avisos que ya pasaron', run('avisosDeTomas(estado,tarde).length') === 2);
 chk('menciona el Plan A si hay uno con NRC', run(`avisosDeTomas({...estado,horariosGuardados:[{id:'p',nombre:'Plan A',periodo:'2027-1',ramos:[],bloques:[]}]},antes)[0].cuerpo`).includes('NRC de tu Plan A'));
 
-// Solo entre semestres
-chk('con ramos en curso no se muestra', run(`tomasDisponible({ramos:[{id:'r'}]})`) === false);
+// Cuándo se muestra (regla cambiada el 21-12: con ramos sin archivar o en
+// TAV también, en temporada de toma; antes se escondía justo el 4 de enero).
+ctx.octubre = new Date(2026, 9, 10, 12, 0).getTime();
+ctx.enero = new Date(2027, 0, 4, 8, 0).getTime();
+ctx.julio = new Date(2027, 6, 20, 8, 0).getTime();
+chk('con ramos en curso en octubre no se muestra', run(`tomasDisponible({ramos:[{id:'r'}]},octubre)`) === false);
+chk('con 2026-2 sin archivar el 4 de enero sí', run(`tomasDisponible({ramos:[{id:'r'}]},enero)`) === true);
+chk('con ramos en curso en julio (toma del 2.° semestre) sí', run(`tomasDisponible({ramos:[{id:'r'}]},julio)`) === true);
+chk('con una toma anotada en 45 días sí, aunque sea otro mes', run(`tomasDisponible({ramos:[{id:'r'}],tomasRamos:[{id:'t',fecha:'2026-11-20',hora:'09:00'}]},octubre)`) === true);
+chk('sin ramos ni historial (cuenta nueva) en enero no', run(`(()=>{entre=false;const r=tomasDisponible({ramos:[]},enero);entre=true;return r})()`) === false);
+chk('en TAV en enero sí', run(`(()=>{S.verano={hasta:'2027-03-01'};enVerano=()=>true;entre=false;const r=tomasDisponible({ramos:[]},enero);entre=true;enVerano=()=>false;return r})()`) === true);
 chk('entre semestres sí', run(`tomasDisponible({ramos:[]})`) === true);
-chk('se pinta desde los pasos de entre semestres', /pintarTomasInicio\(ver\)/.test(leer('src/app/entre-semestres.js')));
+chk('se pinta desde Inicio y decide tomasDisponible', /pintarTomasInicio\(\)/.test(leer('src/app/entre-semestres.js')));
+chk('el plan es el del período que arma el armador, no uno viejo', run(`(()=>{proximoPeriodo=()=>'2027-1';const p=planParaTomas({horariosGuardados:[{id:'v',nombre:'Plan A',periodo:'2026-2',ramos:[],bloques:[]},{id:'n',nombre:'Plan B',periodo:'2027-1',ramos:[],bloques:[]}]});delete globalThis.proximoPeriodo;return p.id})()`) === 'n');
+chk('sin planes del período no muestra uno viejo', run(`(()=>{proximoPeriodo=()=>'2027-1';const p=planParaTomas({horariosGuardados:[{id:'v',nombre:'Plan A',periodo:'2026-2',ramos:[],bloques:[]}]});return p})()`) === null);
 chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
 chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
 

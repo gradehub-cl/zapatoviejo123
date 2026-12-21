@@ -61,7 +61,8 @@ ctx.__resProfesor=[
 const resumenProfesor=run("resumenProfesorEditorialHTML(__resProfesor,'7',__noche,{metrica:'contactos'})");
 assert.match(resumenProfesor,/data-adm-metrica="contactos" aria-pressed="true"><span>Contactos<\/span><strong>11<\/strong>/);
 assert.match(resumenProfesor,/vs. período anterior/);
-assert.match(resumenProfesor,/<span>Tope<\/span><strong>\$3\.000<\/strong>/,'una campaña gratis no oculta el tope de la pagada');
+assert.match(resumenProfesor,/<small>de \$3\.000 de tope<\/small>/,'una campaña gratis no oculta el tope de la pagada');
+assert.doesNotMatch(run("resumenProfesorEditorialHTML(__resProfesor.slice(1),'7',__noche)"),/<span>Tope<\/span>|de tope/,'sin tope no se muestra «Tope —»');
 assert.match(resumenProfesor,/data-cr-ver="pagada"/);
 assert.doesNotMatch(resumenProfesor,/99[.,]?999[.,]?999|En deuda|Cobrado/);
 const desconocido=run("resumenProfesorEditorialHTML(__resProfesor.map((d,i)=>i?{...d,historial:null}:d),'7',__noche)");

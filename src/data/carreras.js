@@ -749,7 +749,8 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Comercial',malla:'IC'},
     {n:'Ingeniería en Información y Control de Gestión',malla:'IICG',alias:['IICG','Control de Gestión']},
     {n:'Contador Auditor (plan 2026)',malla:'UCH-CA-2026',desdeIngreso:2026,alias:['Auditoría','Mod 1D']},
-    {n:'Contador Auditor',hastaIngreso:2025,alias:['Auditoría']},
+    {n:'Contador Auditor',malla:'UCH-CA-2020',hastaIngreso:2025,semestres:10,alias:['Auditoría']},
+    {n:'Contador Auditor (plan 2013)',malla:'UCH-CA-2013',hastaIngreso:2019,semestres:10,alias:['Contador Auditor','Auditoría']},
     // Ciencias Físicas y Matemáticas. Se entra al Plan Común y la especialidad
     // se elige después: igual que los majors UC, las especialidades no salen
     // en el onboarding y se eligen desde Ajustes (Lucas, 2026-11-23).
@@ -786,7 +787,7 @@ const CARRERAS_DECLARABLES={
     {n:'Terapia Ocupacional',malla:'UCH-TERAPIA-OCUPACIONAL',semestres:10},
     // Derecho
     {n:'Derecho (ingreso desde 2022)',malla:'UCH-DERECHO',desdeIngreso:2022,alias:['Derecho','Ciencias Jurídicas y Sociales']},
-    {n:'Derecho',hastaIngreso:2021,alias:['Ciencias Jurídicas y Sociales']},
+    {n:'Derecho',malla:'UCH-DERECHO-2002',hastaIngreso:2021,semestres:10,alias:['Ciencias Jurídicas y Sociales']},
     // Ciencias Sociales
     {n:'Antropología - Arqueología',malla:'UCH-ANTROPOLOGIA',semestres:10,alias:['Antropología','Arqueología','Antropología Social','Antropología Física']},
     {n:'Psicología',malla:'UCH-PSICOLOGIA',semestres:10},
@@ -833,7 +834,15 @@ const CARRERAS_DECLARABLES={
     {n:'Danza',malla:'UCH-DANZA',semestres:10},
     {n:'Diseño Teatral',malla:'UCH-DISENO-TEATRAL',semestres:10},
     {n:'Ingeniería en Sonido',malla:'UCH-SONIDO',semestres:10,alias:['Sonido']},
-    {n:'Interpretación Musical',alias:['Música']},
+    {n:'Interpretación Musical',malla:'UCH-INTERPRETACION-MUSICAL',semestres:14,alias:['Música']},
+    {n:'Interpretación Musical · Guitarra',malla:'UCH-IM-GUITARRA',semestres:14,alias:['Interpretación Musical','Música']},
+    {n:'Interpretación Musical · Piano',malla:'UCH-IM-PIANO',semestres:14,alias:['Interpretación Musical','Música']},
+    {n:'Interpretación Musical · Canto',malla:'UCH-IM-CANTO',semestres:14,alias:['Interpretación Musical','Música']},
+    {n:'Interpretación Musical · Vientos',malla:'UCH-IM-VIENTOS',semestres:14,alias:['Interpretación Musical','Música']},
+    {n:'Interpretación Musical · Cuerdas Frotadas',malla:'UCH-IM-CUERDAS',semestres:14,alias:['Interpretación Musical','Música']},
+    {n:'Interpretación Musical · Arpa',malla:'UCH-IM-ARPA',semestres:14,alias:['Interpretación Musical','Música']},
+    {n:'Interpretación Musical · Percusión',malla:'UCH-IM-PERCUSION',semestres:14,alias:['Interpretación Musical','Música']},
+    {n:'Interpretación Musical · Órgano',malla:'UCH-IM-ORGANO',semestres:14,alias:['Interpretación Musical','Música']},
     {n:'Teoría de la Música',malla:'UCH-TEORIA-MUSICA',semestres:12,alias:['Música']},
     {n:'Licenciatura en Artes con mención en Artes Visuales',malla:'UCH-ARTES-VISUALES',semestres:8,alias:['Artes Visuales','Arte']},
     {n:'Licenciatura en Artes con mención en Composición Musical',malla:'UCH-COMPOSICION',semestres:12,alias:['Composición','Música']},
@@ -845,11 +854,13 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Forestal',malla:'UCH-FORESTAL',semestres:10,alias:['Forestal']},
     {n:'Ingeniería en Recursos Hídricos',malla:'UCH-RECURSOS-HIDRICOS',semestres:10},
     // Ciencias Veterinarias y Pecuarias
-    {n:'Medicina Veterinaria',alias:['Veterinaria']},
+    {n:'Medicina Veterinaria',malla:'UCH-VETERINARIA',semestres:10,alias:['Veterinaria']},
     // Odontología
     {n:'Odontología',malla:'UCH-ODONTOLOGIA',semestres:12,alias:['Dental']},
     // Programa Académico de Bachillerato
-    {n:'Programa Académico de Bachillerato',alias:['Bachillerato']},
+    {n:'Programa Académico de Bachillerato',malla:'UCH-BACHILLERATO',semestres:4,alias:['Bachillerato']},
+    {n:'Programa Académico de Bachillerato · Ciencias Naturales y Exactas',malla:'UCH-BACHILLERATO-CIENCIAS',semestres:4,alias:['Bachillerato']},
+    {n:'Programa Académico de Bachillerato · Humanidades y Ciencias Sociales',malla:'UCH-BACHILLERATO-HUMANIDADES',semestres:4,alias:['Bachillerato']},
   ],
   uc:[
     // Sinónimos de búsqueda: admision.uc.cl/carreras/ingenieria/ y /actuacion/.

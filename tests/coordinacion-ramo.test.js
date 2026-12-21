@@ -81,5 +81,14 @@ assert.equal(rMalla.consensoRespaldos, 3);
   assert.ok(enBuscador, 'el ramo sigue apareciendo');
   assert.equal(enBuscador.tienePreset, false);
   assert.equal(enBuscador.consenso, undefined);
+  // U. de Chile (planes UCH-), solo para mostrar: la malla como criterio
+  // adicional; el consenso sigue sin pasar por ahí (coordinacionRamo = null).
+  const uch = (nombre) => run(`coordinacionParaMostrar(${J({ nombre, origen: { tenant: 'fen', carrera: 'UCH-COMPUTACION' } })})`);
+  assert.equal(run(`coordinacionRamo(${J({ nombre: 'Introducción al cálculo', origen: { tenant: 'fen', carrera: 'UCH-COMPUTACION' } })})`), null);
+  assert.equal(uch('Introducción al cálculo'), null, 'sin el archivo de mallas no se afirma nada');
+  vm.runInContext(fs.readFileSync(raiz + 'mallas-uchile.js', 'utf8'), ctx);
+  assert.deepEqual(uch('Introducción al cálculo'), { coordinado: true, fuente: 'malla' });
+  assert.deepEqual(uch('Electivo Sintético Libre'), { coordinado: false, fuente: 'fuera-de-malla' });
+  assert.deepEqual(run(`coordinacionParaMostrar(${J({ nombre: 'Cálculo I', origen: { tenant: 'uc' } })})`), { coordinado: true, fuente: 'pauta-oficial' }, 'fuera de UChile manda coordinacionRamo');
   console.log('coordinacion-ramo: OK');
 })().catch(e => { console.error(e); process.exit(1); });

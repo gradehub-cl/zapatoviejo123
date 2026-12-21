@@ -746,7 +746,7 @@ function normalize(data) {
   // Semestre de los ramos actuales (historial-periodos.js). Las cuentas
   // anteriores no lo tienen y se deduce; uno con otra forma se descarta.
   data.periodoRamos = typeof data.periodoRamos==='string'&&/^\d{4}-[12v]$/.test(data.periodoRamos)?data.periodoRamos:null;
-  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()?data.generacion:null;
+  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()+1?data.generacion:null;
   // Horarios guardados del armador (proximo-semestre.js, 2026-12-15). Solo se
   // sanea si la cuenta ya tiene la lista: las que nunca guardaron uno quedan
   // igual que antes, sin un campo nuevo que subir.
@@ -799,6 +799,10 @@ function copiarHorariosGuardados(v){
       // Otras secciones con el mismo horario: el plan B si esa se llena.
       otras:(Array.isArray(r.otras)?r.otras:[]).slice(0,5).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc)}:null)
         .filter(o=>o&&o.seccion!==null&&o.nrc!==null),
+      // Plan B (2026-12-20): otra sección con horario distinto que no topa
+      // con el resto. Campo opcional: solo se escribe si viene.
+      ...(Array.isArray(r.planB)&&r.planB.length?{planB:r.planB.slice(0,2).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc),cuando:texto(o.cuando,60)}:null)
+        .filter(o=>o&&o.seccion!==null&&o.nrc!==null)}:{}),
     }:null).filter(r=>r&&r.sigla&&(manual||(r.seccion!==null&&r.nrc!==null)));
     const siglas=new Set(ramos.map(r=>r.sigla));
     const bloques=(Array.isArray(g.bloques)?g.bloques:[]).slice(0,120).map(b=>b&&typeof b==='object'?{

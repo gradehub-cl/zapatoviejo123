@@ -82,6 +82,20 @@ assert.equal(evidencia([fila(A, 3, { profe: 'p-a' }), fila(B, 2, { profe: 'p-a' 
 assert.equal(evidencia([fila(A, 13), fila(B, 2)]), false, 'un error suelto no basta');
 assert.equal(evidencia([fila(A, 6), fila(B, 3)]), true, 'sin profe: dos pautas bien respaldadas');
 assert.equal(evidencia([fila(A, 4)]), false);
+// Dos amigos de otra sección con el mismo error no dan vuelta un ramo de la
+// malla que trece reportan igual (2026-12-20); cinco contra dos, sí.
+assert.equal(evidencia([fila(A, 5, { seccion: 1 }), fila(A, 4, { seccion: 2 }), fila(A, 4, { seccion: 3 }), fila(B, 2, { seccion: 7 })]), false, '13 contra 2 de otra sección');
+assert.equal(evidencia([fila(A, 12, { profe: 'p-a' }), fila(B, 2, { profe: 'p-x' })]), false, '12 contra 2 de otro profe');
+assert.equal(evidencia([fila(A, 8, { profe: 'p-a' }), fila(B, 2, { profe: 'p-x' })]), true, 'un cuarto o más sí cuenta');
+// ─── Evidencia de que sí es coordinado (electivo fuera de toda malla) ───
+const siCoord = (filas, total) => run('evidenciaCoordinado')(run('agruparDistribuciones')(filas), total ?? filas.reduce((n, f) => n + f.respaldos, 0));
+assert.equal(siCoord([fila(A, 2, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fila(A, 2, { seccion: 3 })]), true, 'seis iguales en tres secciones');
+assert.equal(siCoord([fila(A, 3, { profesor: 'Ana Pérez' }), fila(A, 3, { profesor: 'Luis Soto' })]), true, 'dos profes con nombre público');
+assert.equal(siCoord([fila(A, 3, { profe: 'p-a' }), fila(A, 3, { profe: 'p-b' })]), false, 'el profe opaco no basta: puede ser el mismo escrito distinto');
+assert.equal(siCoord([fila(A, 6)]), false, 'sin secciones ni profes no se sabe');
+assert.equal(siCoord([fila(A, 2, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fila(A, 1, { seccion: 3 }), fila(B, 2, { seccion: 4 })]), false, 'otra pauta con dos personas');
+assert.equal(siCoord([fila(A, 2, { seccion: 1 }), fila(A, 1, { seccion: 2 }), fila(A, 1, { seccion: 3 })]), false, 'menos de cinco');
+assert.equal(siCoord([fila(A, 2, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fila(A, 1, { seccion: 3 })], 8), false, 'menos del 80% de quienes reportaron');
 
 (async () => {
   // ─── La de tu profe primero, destacada y elegida ───
@@ -155,6 +169,27 @@ assert.equal(evidencia([fila(A, 4)]), false);
   const coordinado = await run('leerPautaSugerida')(run('contextoPautaSugerida')(rM), rM, []);
   assert.equal(coordinado.length, 1);
   assert.equal(coordinado[0].respaldos, 13);
+  // ─── Fuera de toda malla, pero igual para todos: coordinado por los reportes ───
+  run('_evidenciaCoordinacion.clear()');
+  const electivo = { id: 'e', nombre: 'Taller Sintético Electivo', origen: { tenant: 'fen', carrera: 'IC' }, periodo: '2026-2', categorias: [], gates: [] };
+  run(`S.ramos.push(${JSON.stringify(electivo)})`);
+  const rE = run('S.ramos[S.ramos.length-1]');
+  assert.equal(run('coordinacionRamo')(rE).fuente, 'fuera-de-malla');
+  ctx.filasPrueba = [fila(A, 3, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fila(A, 2, { seccion: 3 })];
+  const salidaE = {};
+  await run('leerPautaSugerida')(run('contextoPautaSugerida')(rE), rE, [], salidaE);
+  assert.deepEqual(J(run('coordinacionRamo')(rE)), { coordinado: true, fuente: 'reportes' });
+  assert.equal(salidaE.automatica?.respaldos, 7, 'la distribución entra sola, como en un ramo coordinado');
+  const consE = [{ ramo: rE.nombre, ramo_key: run('claveReporte')(rE), estructura: A, huella: 'x', respaldos: 7, periodo: run('semester()'), seccion: null }];
+  assert.equal(run('ponerConsensoEnRamo')(rE, consE), true, 'y el consenso se aplica');
+  // Una segunda pauta con dos personas: vuelve a ser no coordinado.
+  run('_evidenciaCoordinacion.clear()');
+  rE.categorias = []; rE.gates = []; delete rE.consensoRespaldos; delete rE.consensoAportado; delete rE.pautaHuella;
+  ctx.filasPrueba = [fila(A, 3, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fila(A, 2, { seccion: 3 }), fila(B, 2, { seccion: 4 })];
+  await run('leerPautaSugerida')(run('contextoPautaSugerida')(rE), rE, [], {});
+  assert.equal(run('coordinacionRamo')(rE).coordinado, false);
+  run('_evidenciaCoordinacion.clear()');
+
   // ─── El programa de una sección, como opción con su origen ───
   // Derecho de Sociedades (DER009C): no coordinado, programa solo de la sección 1.
   run("S.tenant='uc';S.carrera='ING-PC'");

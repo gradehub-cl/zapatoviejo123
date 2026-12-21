@@ -1,6 +1,7 @@
 {
   "app.js": [
     "src/app/analitica.js",
+    "src/app/medicion-velocidad.js",
     "src/app/horario-clases.js",
     "src/app/amigos-horario.js",
     "src/app/armador-horario.js",
@@ -75,6 +76,7 @@
     "src/app/avance-curricular.js",
     "src/app/ficha-academica.js",
     "src/app/portal-uc.js",
+    "src/app/fen-docencia.js",
     "src/app/programas-pdf.js",
     "src/app/datos-importar-exportar.js",
     "src/app/cuenta-borrado.js",
