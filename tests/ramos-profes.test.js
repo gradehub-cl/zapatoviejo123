@@ -103,6 +103,12 @@ const estadoRp=n=>{vm.runInContext(`currentUser={id:'x'};rpConsulta='calculo';rp
   opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));pintarListaRamosProfes();currentUser=null;rpConsulta='';`,ctx);return el('rp-estado').textContent;};
 chk('un resultado se lee «1 ramo»',estadoRp(1)==='1 ramo');
 chk('varios siguen en plural',estadoRp(3)==='3 ramos');
+// Gemela en Buscar opiniones: #bo-estado también lo lee VoiceOver.
+const estadoBo=n=>{const antes=vm.runInContext('typeof opinionesRamosDeBusqueda==="function"?opinionesRamosDeBusqueda:null',ctx);
+  vm.runInContext(`currentUser={id:'x'};opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));buscarOpiniones('ab');currentUser=null;`,ctx);
+  ctx.__antes=antes;vm.runInContext('if(__antes)opinionesRamosDeBusqueda=__antes',ctx);return el('bo-estado').textContent;};
+chk('buscar opiniones: un resultado va en singular',estadoBo(1)==='1 resultado');
+chk('buscar opiniones: varios siguen en plural',estadoBo(3)==='3 resultados');
 
 // Coordinado con la regla de toda la app (Lucas 19-12, cambia la del 16-12):
 // después del programa y los reportes, la malla como criterio adicional.

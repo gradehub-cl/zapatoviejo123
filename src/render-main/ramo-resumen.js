@@ -419,7 +419,8 @@ function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
   const buscando=vacioProfes==='Buscando profes…';
   if(!ramos.length&&!profes.length&&!buscando)caja.innerHTML=`<p class="bo-vacio">${esc(conProfes?(vacioProfes||'No encontramos ramos ni profes con ese nombre.'):'Sigue escribiendo para buscar.')}</p>`;
   else pintarOpiniones(caja,[{titulo:'Ramos',filas:ramos},...(conProfes?[{titulo:'Profes',filas:profes,vacio:profes.length?'':vacioProfes}]:[])].filter(g=>g.filas.length||g.vacio),alVolver);
-  if(estado)estado.textContent=`${ramos.length+profes.length} resultados`;
+  const total=ramos.length+profes.length;
+  if(estado)estado.textContent=`${total} ${total===1?'resultado':'resultados'}`;
  };
  pintar([],conProfes?'Buscando profes…':'');
  if(!conProfes)return;
