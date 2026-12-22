@@ -8,6 +8,15 @@
 -- No ejecutar contra producción como parte de esta PR.
 begin;
 
+-- Freno: con opiniones_todas_universidades.sql ya aplicado, este archivo
+-- devolvería funciones viejas sin avisar (pisos, universidades, opiniones
+-- externas). Un cambio nuevo va en un archivo nuevo, no reaplicando este.
+do $$ begin
+ if to_regprocedure('public.opiniones_tenant_valido(text)') is not null then
+  raise exception '%.sql: la base ya tiene una versión posterior; no se cambió nada', 'ramo_calificaciones';
+ end if;
+end $$;
+
 -- Constante de privacidad: cinco CUENTAS distintas, no cinco semestres de una
 -- persona. Es mayor que el piso de estrellas por el cruce ramo/docente/período.
 create or replace function public.ramo_piso_publicacion()
