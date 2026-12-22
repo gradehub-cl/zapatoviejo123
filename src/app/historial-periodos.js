@@ -194,6 +194,19 @@ function periodoParaRamosNuevos(estado=S,fecha=new Date()){
   const guardado=estado&&!(estado.ramos||[]).length?estado.periodoRamos:null;
   return codigoVeranoActual(estado,fecha)||semestreTrasVerano(mayorPeriodo(mayorPeriodo(periodoDeFecha(fecha),periodoTrasArchivo(estado)),guardado),estado,null)||periodoActual(fecha);
 }
+// Sin ramos y con el semestre ya empezado: desde el 1 de marzo (o de agosto)
+// los ramos que se agreguen son de este semestre, no del que viene. Ahí ya no
+// toca «Arma tu próximo semestre» ni preguntar por la toma, sino cargar los
+// ramos (ensayo de marzo, 22-12-2026). Con una toma anotada por delante sigue
+// siendo tiempo de toma: algunas universidades la hacen en marzo.
+function semestreEmpezadoSinRamos(estado=S,fecha=new Date()){
+  if(!estado||(estado.ramos||[]).length)return false;
+  const actual=periodoActual(fecha);
+  // Solo en los primeros dos meses, como el armador (proximoPeriodo): en
+  // diciembre, a quien no tiene ramos no se le dice que «empezó 2026-2».
+  if(!/-[12]$/.test(actual)||proximoPeriodo(fecha)!==actual||periodoParaRamosNuevos(estado,fecha)!==actual)return false;
+  return !(typeof proximaToma==='function'&&proximaToma(estado,fecha.getTime()));
+}
 // Se guarda al primer save con ramos y se suelta al quedar vacío (archivar).
 // Sin ramos solo se conserva un semestre que aún no empieza: quien se registra
 // en enero («En marzo empiezas…») y agrega sus ramos después los tenía como

@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // «Solo este día» (Martín, 2026-12-03): no ir a una clase o cambiarle el día,
 // la hora o la sala UNA fecha, sin tocar las demás semanas. Datos sintéticos.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');

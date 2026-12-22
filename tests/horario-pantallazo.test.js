@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // El horario completo desde el pantallazo: días, módulos, tipo y sala.
 // Acá no corre el lector real: se le pasan las cajas de palabras que entrega
 // Tesseract con `blocks:true`, armadas a mano con la forma de la grilla de

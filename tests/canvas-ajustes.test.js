@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // #648/#673 · El puente solo aparece en iOS UC; datos y token son sintéticos.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const leer=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
