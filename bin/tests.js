@@ -12,19 +12,34 @@
 // en otro orden. --serie corre de a uno, para buscar un test que dependa de
 // otro. Un test nuevo que escriba archivos debe usar su propia carpeta
 // temporal (fs.mkdtempSync), nunca una ruta fija del repo.
+//
+// Un archivo que no termina en --limite=<segundos> (300 por defecto) se corta
+// y sale en la lista de los que fallaron con «se pasó de N s», en vez de dejar
+// la suite pegada. Con --resumen, si pasa un minuto sin que termine ninguno,
+// se imprime cuáles siguen corriendo.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const args=process.argv.slice(2);
 if(args.includes('--help')){
-  console.log('Uso: npm test [-- --resumen] [-- --serie] [-- palabra ...]. Sin palabras corre todos los tests; --resumen guarda el detalle en .cache/tests.log; --serie corre de a uno.');
+  console.log('Uso: npm test [-- --resumen] [-- --serie] [-- --limite=<segundos>] [-- palabra ...]. Sin palabras corre todos los tests; --resumen guarda el detalle en .cache/tests.log; --serie corre de a uno; --limite corta el archivo que tarde más que eso (300 s por defecto).');
   process.exit(0);
 }
 const opciones=args.filter(a=>a.startsWith('--'));
-if(opciones.some(a=>a!=='--resumen'&&a!=='--serie')){
+if(opciones.some(a=>a!=='--resumen'&&a!=='--serie'&&!a.startsWith('--limite='))){
   console.error('Opción desconocida. Usa npm test -- --help.');
   process.exit(1);
+}
+let limite=300;
+const opcionLimite=opciones.filter(a=>a.startsWith('--limite=')).pop();
+if(opcionLimite){
+  const valor=opcionLimite.slice('--limite='.length);
+  limite=Number(valor);
+  if(!/^\d+(\.\d+)?$/.test(valor)||!(limite>0)){
+    console.error('--limite pide un número de segundos mayor que 0 (por ejemplo --limite=300); vino «'+valor+'».');
+    process.exit(1);
+  }
 }
 const resumen=args.includes('--resumen');
 const filtros=args.filter(a=>!a.startsWith('--'));
@@ -49,14 +64,23 @@ const paralelo=args.includes('--serie')?1:Math.max(1,(os.availableParallelism?os
 // código 1 después de imprimir sus FAIL, o puede reventar antes de imprimir
 // nada. La segunda no deja ninguna línea que buscar en la salida, así que se
 // reporta aparte — es exactamente el caso que hace inútil grepear por "FAIL".
+// Un tercero: no terminar nunca. Pasado el límite se mata y se marca.
+const corriendo=new Set();
 function correr(f){
   return new Promise(resolve=>{
     const partes=[];
+    let pasado=false;
     const hijo=spawn(process.execPath,[path.join(dir,f)],{stdio:['ignore','pipe','pipe']});
+    corriendo.add(f);
+    const reloj=setTimeout(()=>{pasado=true;hijo.kill('SIGKILL');},limite*1000);
     hijo.stdout.on('data',d=>partes.push(d));
     hijo.stderr.on('data',d=>partes.push(d));
     hijo.on('error',e=>{partes.push(Buffer.from(String(e&&e.stack||e)+'\n'));});
-    hijo.on('close',(status,signal)=>resolve({f,salida:Buffer.concat(partes),status,signal}));
+    hijo.on('close',(status,signal)=>{
+      clearTimeout(reloj);
+      corriendo.delete(f);
+      resolve({f,salida:Buffer.concat(partes),status,signal,limite:pasado});
+    });
   });
 }
 
@@ -77,17 +101,27 @@ function correr(f){
       const r=resultados[siguienteImprimir];
       escribir('\n──────── '+r.f+'\n');
       escribir(r.salida);
-      if (r.signal) fallaron.push(r.f + ' (murió con ' + r.signal + ')');
+      if (r.limite) fallaron.push(r.f + ' (se pasó de ' + limite + ' s)');
+      else if (r.signal) fallaron.push(r.f + ' (murió con ' + r.signal + ')');
       else if (r.status !== 0) fallaron.push(r.f + ' (salió ' + r.status + ')');
       siguienteImprimir++;
     }
   };
   let proximo=0;
+  // Con --resumen, un minuto sin que termine nadie muestra quiénes siguen.
+  let ultimoTermino=Date.now(),ultimoAviso=0;
+  const vigia=resumen?setInterval(()=>{
+    const ahora=Date.now();
+    if(!corriendo.size||ahora-ultimoTermino<60000||ahora-ultimoAviso<60000)return;
+    ultimoAviso=ahora;
+    console.log('Siguen: '+[...corriendo].sort().join(', '));
+  },5000):null;
   const trabajador=async()=>{
     while(proximo<archivos.length){
       const i=proximo++;
       resultados[i]=await correr(archivos[i]);
       terminados++;
+      ultimoTermino=Date.now();
       if(resumen&&terminados%50===0)console.log('Tests: '+terminados+'/'+archivos.length);
       vaciar();
     }
@@ -96,9 +130,11 @@ function correr(f){
   if(archivos[0]==='sintaxis.test.js'){
     resultados[0]=await correr(archivos[0]);
     terminados=proximo=1;
+    ultimoTermino=Date.now();
     vaciar();
   }
   await Promise.all(Array.from({length:Math.min(paralelo,archivos.length)},trabajador));
+  if(vigia)clearInterval(vigia);
   vaciar();
 
   if(resumen){
