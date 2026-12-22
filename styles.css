@@ -8879,6 +8879,16 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ramo-chip.ramo-meta,#screen-ramo.ficha-v2 .ramo-chip:not(.good):not(.warn):not(.bad){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:none;width:100%;padding:14px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:.9375rem;font-weight:400;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje{flex:1 1 14rem;min-width:0;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje strong{font-size:1.0625rem;font-weight:700;}
+#screen-ramo.ficha-v2 .ficha-pronostico{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 .ficha-pronostico[hidden]{display:none;}
+#screen-ramo.ficha-v2 .ficha-pronostico .ficha-lbl{margin:0;color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico p{margin:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-notas{height:46px;margin-top:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico :is(.escala-cuatro,.escala-ext){color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-cuatro::before{top:-18px;width:2px;height:15px;margin-left:-1px;background:var(--fg);}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-rango{margin-top:2px;font-size:1.375rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-frase{margin-top:8px;font-size:.9375rem;line-height:1.4;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-pie{margin-top:6px;color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action[hidden]{display:none;}
