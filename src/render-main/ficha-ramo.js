@@ -272,6 +272,7 @@ function renderRamo(){
   pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra:!!contextoVinculo?.soloCatedra});
   pintarHorarioRamo(r);
   pintarComoLesFueFicha(r);
+  if(typeof pintarPronosticoRamo==='function')pintarPronosticoRamo(r);
   pintarPromedioExacto('ramo-hero-exacto',exacto);
   // La cátedra sola, al lado de la nota final. Se toca igual que el número
   // grande: los dos muestran o esconden su promedio exacto a la vez.
