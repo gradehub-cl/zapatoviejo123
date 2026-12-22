@@ -308,6 +308,21 @@ function resolverReemplazosOptativos(def,categorias){
     destinosIds:(r.destinos||[]).map(idDe),rendidasIds:(r.rendidas||[]).map(idDe),
     minFuente:r.minFuente,fraccion:r.fraccion,cantidad:r.cantidad})).filter(r=>r.fuenteId&&r.destinosIds.every(Boolean)&&r.rendidasIds.every(Boolean)));
 }
+// El examen que reemplaza una nota, escrito a mano en el editor. Se guarda con
+// ids; una evaluación que ya no está sale de la regla, y sin examen o sin nada
+// que reemplazar no hay regla. null si no hay ninguna.
+function reemplazoPropioDelRamo(r){
+  const p=r&&r.reemplazoPropio;
+  if(!p||!Array.isArray(p.destinosIds))return null;
+  const vivas=new Set((r.categorias||[]).filter(c=>c&&!c.fueraDePauta).map(c=>c.id));
+  const destinosIds=[...new Set(p.destinosIds)].filter(id=>vivas.has(id)&&id!==p.examenId);
+  if(!vivas.has(p.examenId)||!destinosIds.length)return null;
+  return copiarReemplazosOptativos([{tipo:'reemplazo',fuenteId:p.examenId,destinosIds,rendidasIds:[],cantidad:p.cantidad,minFuente:p.min}]);
+}
+function propiaRigeReemplazo(r){
+  const propia=reemplazoPropioDelRamo(r);
+  return !!propia&&JSON.stringify(copiarReemplazosOptativos(r.reemplazosOptativos))===JSON.stringify(propia);
+}
 function copiarReglasAusenciaIds(regla){
   if(!regla)return null;
   const copiar=lista=>(Array.isArray(lista)?lista:[]).filter(x=>x&&typeof x.desdeId==='string'&&typeof x.haciaId==='string').map(x=>({desdeId:x.desdeId,haciaId:x.haciaId}));
@@ -687,7 +702,11 @@ function normalize(data) {
         if(c&&c.peso===0)c.optativa=true;
       });
     }
-    else if(!citaReemplazoCanvas(r))delete r.reemplazosOptativos;
+    // Sin regla oficial ni del programa de Canvas, rige la que escribió la persona.
+    else if(!citaReemplazoCanvas(r)){
+      const propio=reemplazoPropioDelRamo(r);
+      if(propio)r.reemplazosOptativos=propio;else delete r.reemplazosOptativos;
+    }
     // Igual que el recuperativo, la regla llega a los ramos oficiales creados
     // antes de publicarla, sin activar nada por sí sola.
     if(!r.reglasAusenciaJustificada){
