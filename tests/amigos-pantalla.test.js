@@ -18,6 +18,8 @@ const run=c=>vm.runInContext(c,ctx);
 // Lo nuevo va solo a la app hasta el lanzamiento: el harness hace de app nativa.
 run(`window.Capacitor={isNativePlatform:()=>true};`);
 run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{};renderAmigos=()=>{};esAdministrador=()=>false;track=()=>{};`);
+// La mayoría prueba un día con clases: que no dependa de la fecha en que corre.
+run('sinClasesAmigos=f=>clasesTerminadas(f)');
 let ok=0;const chk=(n,c)=>{assert.ok(c,n);ok++;console.log('  OK   '+n);};
 const cuenta=tipo=>{run(`S=normalize(Object.assign(freshState(),{onboardingDone:true${tipo?`,tipoCuenta:'${tipo}'`:''}}));perfilProfesorCache=null;`);};
 const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n)=>(${resp})(n)};`);
@@ -292,7 +294,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
 
   console.log('\n=== Avisos push ===');
   const salida=fs.readFileSync(raiz+'src/app-session/salida-cuenta.js','utf8');
-  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut()'));
+  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut('));
   run(`amigosAvisosDisponible=true;`);
   chk('la tarjeta «¿Te avisamos?» sale solo si hay con quién y no se respondió',/Te avisamos/.test(run('preguntarAvisosHTML(true)'))&&run('preguntarAvisosHTML(false)')===''&&(()=>{run(`amigosAvisosDisponible=false;`);return run('preguntarAvisosHTML(true)')==='';})());
   run(`window.Capacitor=undefined;_pluginWidgets=undefined;`);

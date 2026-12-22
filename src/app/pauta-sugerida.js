@@ -409,7 +409,7 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
     const filas=opcion.estructura.map(e=>`<span class="pauta-sugerida-fila">
       <span><span>${esc(e.nombre)}</span>${e.slots>1?`<small>${e.slots} notas</small>`:''}
       ${e.min!==undefined?`<small>Mínimo ${esc(String(e.min).replace('.',','))} · tope ${esc(String(e.cap??SIM_MIN).replace('.',','))}</small>`:''}</span>
-      <strong>${r2(e.peso)}%</strong></span>`).join('');
+      <strong>${pesoTexto(e.peso)}%</strong></span>`).join('');
     const tuya=TUYA_PAUTA_SUGERIDA[opcion.tuya]||'';
     const origen=textoReferenciaSugerida(opcion)||textoPautaSugerida(opcion.respaldos);
     const quien=opcion.fuente?'':quienPautaSugerida(opcion);

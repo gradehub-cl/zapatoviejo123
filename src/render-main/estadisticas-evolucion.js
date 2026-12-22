@@ -69,20 +69,36 @@ function hitosEvolucionHTML(puntos,limite){
     return `<li><div class="stats-hito-evaluacion"><strong>${esc(p.nombre)}</strong><span>${esc(p.ramo)}</span><span>${p.fecha?`<time datetime="${esc(p.fecha)}">${esc(textoFechaEvolucion(p))}</time>`:'Sin fecha'}</span></div>
       <div class="stats-hito-nota"><span>Nota</span><strong class="${colorClass(p.nota)}" style="color:${getColor(p.nota)}">${nf(p.nota,2)}</strong></div>
       <p class="stats-hito-promedio">Promedio ${p.valor===null?'—':fmtPromedioGeneral(p.valor)} <span class="${sube?'es-sube':baja?'es-baja':'es-igual'}">${sube?'↑ ':baja?'↓ ':''}${esc(textoDeltaEvolucion(p.delta))}${p.delta===null||Math.abs(p.delta)<0.005?'':' puntos'}</span></p></li>`;
-  }).join('')}</ol>${recientes.length>limite?`<button type="button" class="stats-linea-mas" onclick="verMasLineaTiempoStats()">Ver más</button>`:''}`;
+  }).join('')}</ol>${recientes.length>limite?`<button type="button" class="stats-linea-mas" onclick="verMasLineaTiempoStats(this)">Ver más</button>`:''}`;
 }
 function lineaTiempoEvolucionHTML(puntos){
-  return `<details class="stats-evolucion-linea"><summary>Ver línea de tiempo</summary><div id="stats-evolucion-hitos">${hitosEvolucionHTML(puntos,limiteLineaTiempoStats)}</div></details>`;
+  return `<details class="stats-evolucion-linea"><summary>Ver línea de tiempo</summary><div class="stats-evolucion-hitos-zona" data-evolucion-hitos>${hitosEvolucionHTML(puntos,limiteLineaTiempoStats)}</div></details>`;
 }
-function verMasLineaTiempoStats(){
-  const zona=document.getElementById('stats-evolucion-hitos');if(!zona)return;
+// La tarjeta sale dos veces, en Inicio y en Estadísticas (desde el 17-12), y
+// sus zonas iban con id: getElementById devolvía siempre la de Inicio, que va
+// primero en el documento, así que tocar Semana o Mes en Estadísticas cambiaba
+// la tarjeta de Inicio y la que se estaba mirando no se movía. Ahora se
+// repintan todas (el rango es uno solo) y el foco vuelve a la que se tocó.
+function zonasEvolucion(atributo,boton){
+  const zonas=[...document.querySelectorAll(`[${atributo}]`)];
+  const origen=boton&&typeof boton.closest==='function'?boton.closest(`[${atributo}]`):null;
+  return {zonas,origen:origen||zonas[0]||null};
+}
+function repintarZonaEvolucion(zona,html,alPintar){
   const scroll=zona.closest?.('.scroll'),posicion=scroll?.scrollTop;
-  limiteLineaTiempoStats+=5;
-  const puntos=puntosRangoEvolucion(rangoEvolucionStats,modeloEvolucionStats());
-  zona.innerHTML=hitosEvolucionHTML(puntos,limiteLineaTiempoStats);
-  const foco=zona.querySelector('.stats-linea-mas')||zona.querySelector('li:last-child');
-  if(foco){if(foco.tagName==='LI')foco.tabIndex=-1;foco.focus({preventScroll:true});}
+  zona.innerHTML=html;
+  if(alPintar)alPintar(zona);
   if(scroll&&Number.isFinite(posicion))scroll.scrollTop=posicion;
+}
+function verMasLineaTiempoStats(boton){
+  const {zonas,origen}=zonasEvolucion('data-evolucion-hitos',boton);if(!zonas.length)return;
+  limiteLineaTiempoStats+=5;
+  const html=hitosEvolucionHTML(puntosRangoEvolucion(rangoEvolucionStats,modeloEvolucionStats()),limiteLineaTiempoStats);
+  zonas.forEach(zona=>repintarZonaEvolucion(zona,html,z=>{
+    if(z!==origen)return;
+    const foco=z.querySelector('.stats-linea-mas')||z.querySelector('li:last-child');
+    if(foco){if(foco.tagName==='LI')foco.tabIndex=-1;foco.focus({preventScroll:true});}
+  }));
 }
 // La punta marca hasta dónde va el contorno: sin ella no se leía que la
 // tarjeta se llena (Lucas, 2026-11-03). Un trazo de largo 0 con borde redondo
@@ -103,7 +119,8 @@ function contenidoEvolucionStatsHTML(){
     lectura:`${p.nombre} de ${p.ramo}, ${textoFechaEvolucion(p)}, nota ${nf(p.nota,2)}. Promedio ${fmtPromedioGeneral(p.valor)}. ${textoDeltaEvolucion(p.delta)}.`}));
   // Una marca por punto de nota en la escala 1 a 7 y cada 10 en la de 0 a 100.
   // Todas con el formato de la escala («6,0», «5,0», «4,0»): antes solo la de
-  // aprobación llevaba decimal y el eje mezclaba «6», «5» y «4,0».
+  // aprobación llevaba decimal y el eje mezclaba «6», «5» y «4,0». La nota de
+  // aprobación va siempre: en la USM el 55 no es múltiplo de 10 y no salía.
   const e=escalaNotas(),u=e.max>10?10:1;
   const piso=Math.min(Math.floor(e.aprueba/u)*u,Math.floor(Math.min(...validos.map(p=>p.valor))/u)*u);
   const techo=Math.max(e.aprueba+(e.max-e.aprueba)/3,Math.ceil(Math.max(...validos.map(p=>p.valor))/u)*u);
@@ -111,40 +128,43 @@ function contenidoEvolucionStatsHTML(){
   // (Lucas, 15-12-2026). El 4,0 sigue en el eje, destacado.
   const media=mediaSerieGrafico(validos.map(p=>p.valor));
   const grafico=validos.length?htmlGraficoEvolucion(serie,'notas-estudiante','tu promedio en el tiempo',{
-    recto:true,unPunto:true,piso,techo,referencia:media,destacada:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>notaDeEscala(n),
+    recto:true,unPunto:true,piso,techo,referencia:media,destacada:e.aprueba,marcas:marcasGraficoNotas(piso,techo,e),rotulo:n=>notaDeEscala(n),
     resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio, en el orden en que las guardaste.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
   }):`<p class="stats-evolucion-vacio">${puntos.length?'Aún no hay un promedio calculable para estas notas.':rangoEvolucionStats==='mes'?'No hay notas con fecha de este mes.':rangoEvolucionStats==='semana'?'No hay notas con fecha de esta semana.':'Todavía no hay notas para este rango.'}</p>`;
   const opciones=[['semana','Semana'],['mes','Mes'],['semestre','Semestre']];
   const fecha=p=>textoFechaEvolucion(p);
   return `<div class="stats-evolucion-grafico">${grafico}</div>
     ${validos.length?`<div class="stats-evolucion-fechas" aria-hidden="true"><span>${esc(fecha(validos[0]))}</span><span>${validos.length>1?esc(fecha(validos[validos.length-1])):''}</span></div><div class="stats-evolucion-clave"><i aria-hidden="true"></i>Media ${fmtPromedioSemestreGrafico(media)}</div>`:''}
-    <div class="stats-evolucion-rangos" role="group" aria-label="Rango del gráfico">${opciones.map(([id,texto])=>`<button type="button" aria-pressed="${rangoEvolucionStats===id}" data-evolucion-rango="${id}" onclick="cambiarRangoEvolucionStats('${id}')">${texto}</button>`).join('')}</div>
+    <div class="stats-evolucion-rangos" role="group" aria-label="Rango del gráfico">${opciones.map(([id,texto])=>`<button type="button" aria-pressed="${rangoEvolucionStats===id}" data-evolucion-rango="${id}" onclick="cambiarRangoEvolucionStats('${id}',this)">${texto}</button>`).join('')}</div>
     ${puntos.length?lineaTiempoEvolucionHTML(puntos):''}`;
 }
-function tarjetaEvolucionStatsHTML(g,avance=null,lectura=''){
+// `lugar` separa los id de la copia de Inicio: con el mismo id, el título de
+// Estadísticas nombraba a la tarjeta de Inicio para el lector de pantalla.
+function tarjetaEvolucionStatsHTML(g,avance=null,lectura='',lugar='stats'){
+  const pre=lugar==='home'?'home':'stats';
   if(!['semana','mes','semestre'].includes(rangoEvolucionStats))rangoEvolucionStats='semestre';
   const notas=modeloEvolucionStats(),ultima=notas.filter(p=>p.valor!==null).at(-1);
   const delta=ultima?.delta??null;
   const color=delta===null||Math.abs(delta)<0.005?'var(--fg2)':delta>0?'var(--green)':'var(--red)';
-  return `<div class="section-hd" style="padding:0 20px 8px;"><h2 id="stats-evolucion-titulo" class="section-hd-title">Tu promedio en el tiempo</h2></div>
-    <section class="stats-evolucion stat-card" id="stats-evolucion" aria-labelledby="stats-evolucion-titulo">
+  return `<div class="section-hd" style="padding:0 20px 8px;"><h2 id="${pre}-evolucion-titulo" class="section-hd-title">Tu promedio en el tiempo</h2></div>
+    <section class="stats-evolucion stat-card" id="${pre}-evolucion" aria-labelledby="${pre}-evolucion-titulo">
     <span class="stats-evolucion-etiqueta">Semestre actual · ${esc((typeof etiquetaPeriodoRamos==='function'?etiquetaPeriodoRamos():semester()))}</span>
     <div class="stats-evolucion-valor">${g===null?'—':fmtPromedioGeneral(g)}</div>
     ${ultima?`<p class="stats-evolucion-ultimo"><strong style="color:${color}">${esc(textoDeltaEvolucion(delta))}</strong>${delta===null?'':` <span>con ${esc(ultima.nombre)} de ${esc(ultima.ramo)}</span>`}</p>`:''}
-    <div id="stats-evolucion-contenido">${contenidoEvolucionStatsHTML()}</div>
+    <div class="stats-evolucion-contenido" data-evolucion-contenido>${contenidoEvolucionStatsHTML()}</div>
     ${avance!==null?contornoAvanceStatsHTML(avance):''}
     ${lectura?`<p class="stats-situation-reading">${lectura}</p>`:''}
   </section>`;
 }
-function cambiarRangoEvolucionStats(rango){
+function cambiarRangoEvolucionStats(rango,boton){
   if(!['semana','mes','semestre'].includes(rango))return;
-  const zona=document.getElementById('stats-evolucion-contenido');if(!zona)return;
-  const scroll=zona.closest?.('.scroll'),posicion=scroll?.scrollTop;
+  const {zonas,origen}=zonasEvolucion('data-evolucion-contenido',boton);if(!zonas.length)return;
   rangoEvolucionStats=rango;limiteLineaTiempoStats=5;
-  zona.innerHTML=contenidoEvolucionStatsHTML();
-  enlazarGraficosEvolucion(zona);
-  zona.querySelector(`[data-evolucion-rango="${rango}"]`)?.focus({preventScroll:true});
-  if(scroll&&Number.isFinite(posicion))scroll.scrollTop=posicion;
+  const html=contenidoEvolucionStatsHTML();
+  zonas.forEach(zona=>repintarZonaEvolucion(zona,html,z=>{
+    enlazarGraficosEvolucion(z);
+    if(z===origen)z.querySelector(`[data-evolucion-rango="${rango}"]`)?.focus({preventScroll:true});
+  }));
 }
 
 // ─── «Tu promedio en el tiempo» al final de Inicio (Lucas, 2026-12-17) ───
@@ -162,7 +182,7 @@ function pintarEvolucionInicio(){
   const caja=document.getElementById('home-evolucion');if(!caja)return;
   if(!evolucionInicioDisponible()){caja.hidden=true;caja.innerHTML='';return;}
   const avance=typeof avanceEvaluaciones==='function'?avanceEvaluaciones(S.ramos):null;
-  caja.innerHTML=tarjetaEvolucionStatsHTML(gpa(S.ramos),avance?avance.pct:null);
+  caja.innerHTML=tarjetaEvolucionStatsHTML(gpa(S.ramos),avance?avance.pct:null,'','home');
   if(typeof enlazarGraficosEvolucion==='function')enlazarGraficosEvolucion(caja);
   caja.hidden=false;
 }

@@ -212,11 +212,11 @@ if (!/id="auth-pass-confirm-wrap"/.test(html) || !/id="auth-pass2"/.test(html)) 
   console.error('falta el campo para repetir la contraseña en el registro');
   process.exit(1);
 }
-if ((html.match(/class="password-toggle"/g) || []).length !== 2 ||
+if ((html.match(/class="password-toggle"/g) || []).length !== 4 ||
     !/function togglePasswordVisibility\(inputId,button\)/.test(app) ||
     !/aria-label="Mostrar contraseña"/.test(html) ||
     !/button\.setAttribute\('aria-label',mostrar\?'Ocultar contraseña':'Mostrar contraseña'\)/.test(app)) {
-  console.error('los dos campos del registro necesitan un ojo accesible para mostrar y ocultar');
+  console.error('los campos del registro y de la contraseña nueva necesitan un ojo accesible para mostrar y ocultar');
   process.exit(1);
 }
 // El campo mide 44 pt y el ojo también: arriba en 0, completo dentro del campo.

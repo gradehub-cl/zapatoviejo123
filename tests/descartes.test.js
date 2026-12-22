@@ -127,6 +127,15 @@ const resumenDescarte=vm.runInContext('textoDescarte', ctx);
 const resumenSeis=resumenDescarte({dropLowest:{fraction:.25}},{rendidas:6,dropped:[{id:'a',name:'Control 1',value:2}]});
 chk('la explicación del descarte muestra la nota y el redondeo conservador',
   /Control 1 \(2,0\)/.test(resumenSeis) && /25%/.test(resumenSeis) && /6 evaluaciones rendidas/.test(resumenSeis) && /equivale a 1 nota/.test(resumenSeis) && /redondea hacia abajo/.test(resumenSeis));
+const textoNotaDescartada=(valor,tenant)=>{
+  const antes=vm.runInContext('S.tenant',ctx);
+  vm.runInContext('S.tenant='+JSON.stringify(tenant),ctx);
+  try{return resumenDescarte({dropLowest:{count:1}},{rendidas:4,dropped:[{id:'a',name:'Control 1',value:valor}]});}
+  finally{vm.runInContext('S.tenant='+JSON.stringify(antes),ctx);}
+};
+chk('el descarte muestra la nota como se escribió: 6,75 y no 6,8',/Control 1 \(6,75\)/.test(textoNotaDescartada(6.75,'uc')));
+chk('en escala 1–7 un 5 sigue como «5,0»',/Control 1 \(5,0\)/.test(textoNotaDescartada(5,'uc')));
+chk('en la USM un 62 va sin decimal: «62», no «62,0»',/Control 1 \(62\)/.test(textoNotaDescartada(62,'usm')));
 
 console.log('\n=== Los ramos que no declaran la regla calculan igual que antes ===');
 const micro = vm.runInContext('presetRamo', ctx)('Introducción a la Microeconomía', 'fen', null);

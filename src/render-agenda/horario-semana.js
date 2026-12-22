@@ -85,7 +85,7 @@ function bloquesSemanaHorario(ramos,lunes,ahora=new Date()){
   return porDia;
 }
 function etiquetaClaseSemana(x,nombreDia){
-  return [x.ramo.nombre,`${nombreDia} de ${x.clase.inicio} a ${x.clase.fin}`,x.bloque.tipo,x.clase.sala?'sala '+x.clase.sala:'',x.clase.noVoy?'no vas':'',x.clase.cambio&&!x.clase.cambio.noVoy?'cambiada solo este día':''].filter(Boolean).join(', ');
+  return [x.ramo.nombre,`${nombreDia} de ${x.clase.inicio} a ${x.clase.fin}`,x.bloque.tipo,textoSalaEvaluacion(x.clase.sala),x.clase.noVoy?'no vas':'',x.clase.cambio&&!x.clase.cambio.noVoy?'cambiada solo este día':''].filter(Boolean).join(', ');
 }
 // Tocar una clase abre su hoja, como un evento de Calendario: arriba lo que
 // vale solo para ese día y abajo lo de todas las semanas. Los interruptores se

@@ -279,7 +279,7 @@ chk('aunque un cuadrito de la leyenda salga desteñido (30 %, como en el caso re
   chk('lunes a viernes; sin sábado si no hay clases el sábado',/>Lun</.test(semana)&&/>Vie</.test(semana)&&!/>Sáb</.test(semana));
   run(`ramoConSigla('IIC1103').horario.push(...horarioDesdeModulos('uc',['S'],[2],{}))`);
   chk('el sábado aparece cuando hay clases',/>Sáb</.test(run(`horarioSemanaHTML(S.ramos,new Date('2026-11-17T13:00:00Z'))`)));
-  chk('cada clase es un botón con todo dicho para VoiceOver',/<button type="button" class="horario-semana-clase"[^>]*aria-label="Dinámica, Martes de 09:40 a 10:50, Cátedra, sala BC27"/.test(semana));
+  chk('cada clase es un botón con todo dicho para VoiceOver',/<button type="button" class="horario-semana-clase"[^>]*aria-label="Dinámica, Martes de 09:40 a 10:50, Cátedra, Sala BC27"/.test(semana));
   chk('la sigla se parte entre letras y números, nunca a la mitad',/<b><span>FIS<\/span><span>1514<\/span><\/b>/.test(semana));
   chk('el día de hoy va marcado, con su fecha',/<span class="hoy">Mar<b>17<\/b><\/span>/.test(semana));
   chk('la clase mide al menos 44 pt de alto',[...semana.matchAll(/height:(\d+)px/g)].every(m=>+m[1]>=44));

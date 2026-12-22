@@ -17,7 +17,13 @@ function openRenombrarHistModal(histId){
   const ramos=(h.ramos||[]).filter(r=>r&&typeof r==='object');
   // Se guarda lo que se mostró: un ramo archivado que nadie toca sigue
   // calculándose desde sus evaluaciones en vez de quedar fijo a mano.
-  const notas=ramos.map(r=>{const v=histRamoAvg(r,h.ramos);return{id:r.id,txt:v!==null?nf(v):''};});
+  // Una nota escrita a mano (del portal o corregida) se muestra como se
+  // escribió, 5,14 o 62, no redondeada a «5,1» o «62,0» (como #2218).
+  const notas=ramos.map(r=>{
+    const v=histRamoAvg(r,h.ramos);
+    const escrita=notaPortalValida(r.notaOficial)?r.notaOficial:typeof r.avgOverride==='number'?r.avgOverride:null;
+    return{id:r.id,txt:v===null?'':escrita!==null?fmtNota(escrita):nf(v)};
+  });
   histRename={id:histId,anio:p.anio,periodo:p.periodo,notas,nuevos:[],quitados:[],label:h.label};
   const filas=ramos.map((r,i)=>`
     <div class="rep-row" id="m-hist-ren-fila-${esc(r.id)}" data-quitar="false">

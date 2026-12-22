@@ -109,6 +109,13 @@ const TOKEN = 'c'.repeat(64), ID = '11111111-2222-4333-8444-555555555555', ID2 =
   chk('y la marca aplicada', app.rpcs.some(x => x.n === 'resolver_propuesta_pauta_agente' && x.a.p_id === ID && x.a.p_accion === 'aplicada'));
   run(`abrirPropuestaMarca('${ID2}')`);
   chk('la recorrección muestra nota y plazo', /5,1/.test(get('modal-content').innerHTML) && /Marcar pendiente/.test(get('modal-content').innerHTML) && /La nota no cambia/.test(get('modal-content').innerHTML));
+  run(`S.ramos[0].categorias[1].notas[0].valor=6.75`);
+  run(`abrirPropuestaMarca('${ID2}')`);
+  chk('la recorrección muestra la nota como se escribió (6,75, no 6,8)', /<b>6,75<\/b>/.test(get('modal-content').innerHTML) && !/6,8/.test(get('modal-content').innerHTML));
+  run(`S.tenant='usm';S.ramos[0].categorias[1].notas[0].valor=88`);
+  run(`abrirPropuestaMarca('${ID2}')`);
+  chk('en la USM un 88 sale «88», no «88,0»', /<b>88<\/b>/.test(get('modal-content').innerHTML));
+  run(`S.tenant=null;S.ramos[0].categorias[1].notas[0].valor=5.1`);
   run(`aplicarPropuestaMarca('${ID2}')`);
   chk('marca la nota sin cambiarla', run('S.ramos[0].categorias[1].notas[0].recorreccionPendiente') === true && run('S.ramos[0].categorias[1].notas[0].recorreccionHasta') === '2026-12-20' && run('S.ramos[0].categorias[1].notas[0].valor') === 5.1);
   app.rpcs.length = 0;

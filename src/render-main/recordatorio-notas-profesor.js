@@ -12,12 +12,12 @@ function descartesRecordatorioProfesor(){
 }
 function pendientesRecordatorioProfesor(ahora=new Date()){
  if(esCuentaProfesor())return [];
- const ramos=ramosRecordatorioProfesor(),hoy=Date.UTC(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+ const ramos=ramosRecordatorioProfesor(),hoyIso=fechaHorarioChile(ahora);
  return agendaEvents().filter(e=>{
   if(!ramos.has(e.ramo.id)||!e.pending||!/^\d{4}-\d{2}-\d{2}$/.test(e.fecha||''))return false;
   const [a,m,d]=e.fecha.split('-').map(Number),f=new Date(Date.UTC(a,m-1,d));
   const r=e.ramo;
-  return f.getUTCFullYear()===a&&f.getUTCMonth()===m-1&&f.getUTCDate()===d&&f.getTime()<hoy&&!r.cierre&&!notaPortalValida(r.notaOficial)&&!Number.isFinite(r.avgOverride)&&!ramoCompletamenteEvaluado(r,calculoRamoConCompuertas(r));
+  return f.getUTCFullYear()===a&&f.getUTCMonth()===m-1&&f.getUTCDate()===d&&e.fecha<hoyIso&&!r.cierre&&!notaPortalValida(r.notaOficial)&&!Number.isFinite(r.avgOverride)&&!ramoCompletamenteEvaluado(r,calculoRamoConCompuertas(r));
  });
 }
 function recordatoriosNotasProfesor(ahora=new Date()){

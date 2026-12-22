@@ -27,9 +27,21 @@ const informe=orden[1],before=JSON.stringify(c.r);
 assert.ok(Math.abs(c.pesoEventoAgenda(informe)-70/6)<1e-9);
 assert.equal(c.resumenSemanaAgenda(ev).peso,41.67);
 for(const html of [c.agendaDestacadaHTML(informe,0),c.agendaItemHTML(informe),c.agendaRendidaHTML({...informe,notas:[note('Informe 0',4,0)]})]){
-  assert.match(html,/11\.67%/);
+  assert.match(html,/11,67%/);
   assert.match(html,/Informe 0/);
   assert.doesNotMatch(html,/>70%/);
+}
+// La fila de «Después» solo despliega su detalle: si llevara data-accion, el
+// escucha general abriría el ramo encima y el detalle no se alcanzaría a ver.
+{
+  const fila=c.agendaItemHTML(informe);
+  const boton=fila.match(/<button[^>]*>/)[0];
+  assert.doesNotMatch(boton,/data-accion|data-args|onclick/,'la fila de «Después» no salta al ramo');
+  assert.match(boton,/class="ag-row baja"/);
+  assert.match(fila,/class="ag-row-name">Informe 0</,'sigue el nombre');
+  const f=c.formatEventDate(informe.fecha);
+  assert.ok(fila.includes(`<span class="ag-row-date">${f.day} ${f.mon}`),'sigue la fecha');
+  assert.match(fila,/class="ag-row-peso[^"]*">11,67% del ramo</,'sigue el peso');
 }
 assert.ok(c.withPriority(ev[1]).score>c.withPriority(ev[0]).score,'Recomendado también usa el peso individual');
 assert.equal(JSON.stringify(c.r),before,'mostrar la fracción no cambia pesos guardados');
@@ -44,4 +56,13 @@ assert.match(c.agendaDestacadaHTML(informe,0),/Parte del 70% de Informes/);
 assert.equal(c.resumenSemanaAgenda(ev).peso,null);
 c.r.categorias[0].slots=6;c.r.categorias[0].dropLowest={count:1};
 assert.equal(c.pesoEventoAgenda(informe),null);
+// Los pesos se escriben con coma decimal, como en el resto de la app.
+{
+  const d=sandbox();
+  d.r=course('Coma',[cat('Controles',20,[{...note('Control 1',null,0),fecha:fechaPrueba}],{slots:3}),cat('Tareas',12.5,[{...note('Tarea 1',null,0),fecha:fechaPrueba}])]);d.run('S.ramos=[r]');
+  const evs=d.agendaEvents();
+  const control=evs.find(e=>e.cat.nombre==='Controles'),tarea=evs.find(e=>e.cat.nombre==='Tareas');
+  assert.equal(d.pesoEventoAgendaTexto(control),'6,67% del ramo');
+  assert.equal(d.pesoEventoAgendaTexto(tarea),'Parte del 12,5% de Tareas');
+}
 console.log('OK: Examen 30% precede al informe de 11,67%');

@@ -48,7 +48,7 @@ function pruebasConHora(ahora,dias){
     const clase=claseDeLaPrueba(e.ramo,inicio),finClase=clase?fechaHoraLocal(e.fecha,clase.fin):null;
     return {clave:[e.ramo.id,e.cat.id,e.nota?e.nota.id:'',e.fecha].join('|'),ramoId:e.ramo.id,ramo:e.ramo.nombre,necesitas:textoNecesitasPrueba(e.ramo),
       sigla:(typeof siglaDeRamo==='function'?siglaDeRamo(e.ramo):null)||null,color:e.ramo.color||null,
-      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,sala:e.sala||clase&&clase.sala||null,
+      evaluacion:nombreEventoAgenda(e)||e.cat.nombre,sala:e.sala||clase&&clase.sala||null,
       entrega:esEntregaConHora(e,inicio),
       inicio,fin:finClase&&finClase>inicio?finClase:new Date(inicio.getTime()+DURACION_PRUEBA_MIN*6e4)};
   }).filter(p=>p&&p.fin.getTime()>ahora.getTime()&&p.inicio.getTime()<=limite);
@@ -173,6 +173,15 @@ const CLAVE_SENSACIONES='gradehub_sensaciones';
 const SENSACIONES=[
   {valor:1,texto:'Muy mal',nota:'2,0'},{valor:2,texto:'Mal',nota:'3,0'},{valor:3,texto:'Normal',nota:'4,0'},
   {valor:4,texto:'Bien',nota:'5,0'},{valor:5,texto:'Muy bien',nota:'6,0'}];
+// La nota de partida de una sensación en la escala de la cuenta, con la misma
+// regla que la sombra: «Bien» es un 5,0 de 1 a 7 y un 67 de 0 a 100. En la
+// escala común devuelve la nota fija tal cual.
+function notaDeSensacion(s){
+  const e=escalaNotas(),v=parseNota(s.nota);
+  if(e.min===1&&e.max===7)return v;
+  const f=1/e.paso;
+  return Math.round((e.min+(v-1)*(e.max-e.min)/6)*f)/f;
+}
 function sensacionesGuardadas(){
   try{const o=JSON.parse(localStorage.getItem(CLAVE_SENSACIONES)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}
   catch(e){return {};}
@@ -210,11 +219,12 @@ function precargarSensacion(r){
   const x=sensacionPendiente(r);if(!x)return null;
   const inp=document.getElementById('sim-in-'+x.cat.id);if(!inp)return null;
   const propia=notaHabitual(x.s.valor);
-  inp.value=propia?propia.texto:x.s.nota;simAddNota(x.cat.id);
+  const partida=fmtNota(notaDeSensacion(x.s));
+  inp.value=propia?propia.texto:partida;simAddNota(x.cat.id);
   const intro=document.querySelector('.sim-intro');
   if(intro)intro.textContent=propia
     ?`Dijiste que ${x.cat.nombre} te fue ${x.s.texto.toLowerCase()}: partimos con un ${propia.texto}, lo que sueles sacarte cuando dices eso. Cámbialo si quieres.`
-    :`Dijiste que ${x.cat.nombre} te fue ${x.s.texto.toLowerCase()}: partimos con un ${x.s.nota}. Cámbialo si quieres.`;
+    :`Dijiste que ${x.cat.nombre} te fue ${x.s.texto.toLowerCase()}: partimos con un ${partida}. Cámbialo si quieres.`;
   track('simulador_precargado',{propia:!!propia});
   return x;
 }

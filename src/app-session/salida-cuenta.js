@@ -18,17 +18,31 @@ async function signOut(){
   }
   await cerrarSesion();
 }
+// Sin red y con el token vencido, signOut() falla antes de borrar la sesión
+// guardada: la pantalla decía que saliste y al recargar volvías a estar adentro.
+// En un computador compartido, la siguiente persona entraba a tu cuenta.
+function olvidarLlaveSesion(){
+  try{
+    const llave=supabaseClient.auth.storageKey;
+    if(llave)[llave,llave+'-user'].forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+}
+// Solo este dispositivo: sin `scope`, Supabase cierra TODAS las sesiones de la
+// cuenta, y salir en un computador prestado sacaba también del celular. Para
+// eso está «Cerrar sesión en otros dispositivos» (cerrarOtrasSesiones).
 async function cerrarSesion(){
   if(typeof olvidarAvisosFeedback==='function')olvidarAvisosFeedback();
   if(typeof olvidarCanvasCuenta==='function')await olvidarCanvasCuenta();
   // Avisos de Amigos: con la sesión viva.
   if(typeof olvidarAvisosAmigos==='function')try{await olvidarAvisosAmigos();}catch(e){}
   _visitaSesion++;
-  try{_cerrandoSesion=true;await supabaseClient.auth.signOut();}catch(e){}
+  avisarSalida();
+  try{_cerrandoSesion=true;await supabaseClient.auth.signOut({scope:'local'});}catch(e){}
   finally{_cerrandoSesion=false;}
+  olvidarLlaveSesion();
   currentUser=null;closeModal();
-  if(typeof olvidarAnalitica==='function')olvidarAnalitica();
   if(typeof borrarResumenWidgets==='function')borrarResumenWidgets();
+  if(typeof olvidarAnalitica==='function')olvidarAnalitica();
   if(typeof olvidarSesionAgentes==='function')olvidarSesionAgentes();
   // Las propuestas pertenecen a la cuenta que salió, no al navegador.
   if(typeof propuestasPautaAgente!=='undefined')propuestasPautaAgente=[];
@@ -58,6 +72,26 @@ async function cerrarSesion(){
   document.getElementById('auth-user').value='';
   document.getElementById('auth-pass').value='';
   showAuthScreen();
+}
+// Sin red, signOut() pasa ~25 s intentando renovar el token antes de rendirse:
+// se borra la llave primero y sale al tiro.
+function avisarSalida(){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)olvidarLlaveSesion();
+  else if(typeof showToast==='function')showToast('Cerrando sesión…');
+}
+function confirmarCerrarOtrasSesiones(){
+  showConfirm('¿Cerrar sesión en otros dispositivos?',
+    'Sigues conectado en este. En los demás hay que volver a entrar; puede tardar hasta una hora en hacer efecto.',
+    cerrarOtrasSesiones,{label:'Cerrar las otras',focusCancel:true});
+}
+async function cerrarOtrasSesiones(){
+  if(!supabaseClient||!currentUser)return false;
+  const usuario=currentUser;
+  let error=null;
+  try{({error}=await supabaseClient.auth.signOut({scope:'others'}));}catch(e){error=e;}
+  if(currentUser!==usuario)return false;
+  showToast(error?'No pudimos cerrar las otras sesiones. Revisa tu conexión e intenta de nuevo.':'Listo: cerramos tus otras sesiones',!!error);
+  return !error;
 }
 
 // La pantalla de carga de la app (#arranque en index.html) se va recién acá,
