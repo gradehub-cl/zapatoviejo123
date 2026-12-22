@@ -72,3 +72,58 @@ MALLAS_UANDES_EXTRA['UA-ARQUITECTURA-URBANO']=mencionArquitecturaUandes({
   9:['Formulación de IPT','Gestión Normativa'],
   10:['SbN Design Lab'],
 });
+
+// Revisión del 2026-12-22. Obstetricia y Puericultura (PDF con texto) faltaba:
+// estaba solo su bachillerato. Los internados abarcan 9° y 10°, y van en ambos.
+MALLAS_UANDES_EXTRA['UA-OBSTETRICIA-Y-PUERICULTURA']={
+  1:['Anatomía e Histología','Ciencias Básicas para la Salud','Primeros Auxilios','Fundamentos de Matronería','Antropología I','Teología I'],
+  2:['Embriología y Desarrollo','Fisiología','Microbiología y Parasitología','Proceso de Atención en el Ciclo Vital','Antropología II'],
+  3:['Psicología Evolutiva','Fisiopatología','Farmacología','Cuidados de Matronería I','Sociología','Bioestadística'],
+  4:['Salud Sexual y Reproductiva','Bases de los Cuidados Perinatales','Cuidados de Matronería II','Educación para la Salud','Epidemiología y Salud Pública','Inglés Técnico para la Salud','Teología II'],
+  5:['Ginecología','Obstetricia','Neonatología','Práctica Basada en la Evidencia','Ética General'],
+  6:['Clínica de Atención Primaria de Salud I','Clínica Obstétrica I','Clínica Neonatal I','Relación de Ayuda','Metodología de la Investigación','Teología III'],
+  7:['Clínica Obstétrica II','Clínica Gineco Obstétrica','Ética Profesional y Aspectos Legales de la Profesión','Administración, Gestión y Liderazgo en Salud I','Proyecto de Grado I'],
+  8:['Clínica de Atención Primaria de Salud II','Clínica Neonatal II','Administración, Gestión y Liderazgo en Salud II','Proyecto de Grado II'],
+  9:['Internado Intrahospitalario Gineco Obstétrico','Internado Intrahospitalario Neonatología','Internado Comunitario'],
+  10:['Internado Intrahospitalario Gineco Obstétrico','Internado Intrahospitalario Neonatología','Internado Comunitario'],
+};
+// Admisión 2027: la UAndes republicó estas tres el 2026-10-05 con cambios desde
+// 3° o 4°. Van aparte; la malla anterior queda para quienes entraron antes.
+MALLAS_UANDES_EXTRA['UA-INGENIERIA-CIVIL-INDUSTRIAL-2027']={
+  1:['Introducción al Cálculo','Introducción al Álgebra y Geometría','Fundamentos de Química','Programación','Bases para el Estudio de Ingeniería','Taller de Proyectos de Ingeniería','Teología I','Antropología Filosófica'],
+  2:['Álgebra Lineal','Cálculo I','Introducción a la Mecánica','Fundamentos de Economía','Teología II','Inglés ALTE 3'],
+  3:['Ecuaciones Diferenciales','Cálculo II','Mecánica y Ondas','Teoría de Probabilidades'],
+  4:['Estadística Aplicada','Electricidad y Magnetismo','Termodinámica','Estática','Ética'],
+  5:['Optimización','Microeconomía','Contabilidad y Estados Financieros','HI: Pensamiento Algorítmico Aplicado','Filosofía de las Ciencias'],
+  6:['Modelos Estocásticos','Programación Matemática','Macroeconomía','Métodos Estadísticos','HI: Métodos Numéricos','Pre-Professional Practice'],
+  7:['Simulación','Econometría','Finanzas I','HI: Taller de Inteligencia Artificial','Pensamiento de Diseño Aplicado a Ingeniería'],
+  8:['Diseño y Evaluación de Proyectos Industriales','Gestión de Operaciones','Finanzas II','Series de Tiempo'],
+  9:['Organización Industrial','Marketing','Logistics'],
+  10:['Gestión Estratégica','Gestión de Personas y Desarrollo Organizacional','Proyecto de Título I','Seminario Ética Profesional','Professional Practice'],
+  11:['Proyecto de Título II'],
+};
+MALLAS_UANDES_EXTRA['UA-INGENIERIA-CIVIL-EN-OBRAS-CIVILES-2027']={
+  1:['Introducción al Cálculo','Introducción al Álgebra y Geometría','Fundamentos de Química','Programación','Bases para el Estudio de Ingeniería','Taller de Proyectos de Ingeniería','Teología I','Antropología Filosófica'],
+  2:['Álgebra Lineal','Cálculo I','Introducción a la Mecánica','Fundamentos de Economía','Teología II','Inglés ALTE 3'],
+  3:['Ecuaciones Diferenciales','Cálculo II','Mecánica y Ondas','Teoría de Probabilidades'],
+  4:['Estadística Aplicada','Electricidad y Magnetismo','Termodinámica','Estática','Ética'],
+  5:['Mecánica de Materiales','Topografía Aplicada','Métodos Numéricos','HI: Taller de Diseño Digital y Fabricación 3D','Filosofía de las Ciencias'],
+  6:['Análisis Estructural','Sistemas de Transporte','Fluid Mechanics','Materiales de Construcción','HI: Taller de Inteligencia Artificial','Pre-Professional Practice'],
+  7:['Hormigón Armado','Dynamics of Structures','Hidráulica','HI: Pensamiento Algorítmico Aplicado','Pensamiento de Diseño Aplicado a Ingeniería'],
+  8:['Diseño por Simulación de Obras Civiles','Métodos y Técnicas de Construcción','Hidrología','Introducción a la Geomecánica'],
+  9:['Diseño en Acero','Evaluación de Proyectos de Ingeniería'],
+  10:['Tecnología del Hormigón','Proyecto de Título I','Seminario Ética Profesional','Professional Practice'],
+  11:['Proyecto Civil','Proyecto de Título II'],
+};
+MALLAS_UANDES_EXTRA['UA-KINESIOLOGIA-2027']={
+  1:['Anatomía General y de Sistemas I','Bioquímica Celular','Física General','Fundamentos de la Kinesiología I','Inglés','Antropología'],
+  2:['Anatomía General y de Sistemas II','Fisiología de Sistemas','Biofísica','Fundamentos de la Kinesiología II','Psicología del Desarrollo','Teología I'],
+  3:['Epidemiología y Salud Pública','Fisiopatología','Anatomía Funcional y Biomecánica','Habilidades Comunicacionales','Introducción a la Actividad Física','Teología II'],
+  4:['Administración y Gestión en Salud','Fisiología del Ejercicio','Farmacología Aplicada a la Kinesiología','Neuromecánica del Movimiento Humano I','Investigación en Kinesiología I','Teoría del Entrenamiento'],
+  5:['Semiología y Patología Neurológica','Semiología y Patología Cardiorrespiratoria y Médico Quirúrgica','Semiología y Patología Músculo Esquelética','Neuromecánica del Movimiento Humano II','Investigación en Kinesiología II','Evaluación y Prescripción de Ejercicio Terapéutico','Teología III'],
+  6:['Neurokinesiología I','Kinesiología Cardiorrespiratoria I','Kinesiología Músculo Esquelética I','Ergonomía y Salud Ocupacional','Agentes Físicos en Kinesiología','Proyecto de Investigación I'],
+  7:['Neurokinesiología II','Kinesiología Cardiorrespiratoria II','Kinesiología Músculo Esquelética II','Especialidades en Kinesiología','Proyecto de Investigación II','Kinesiología Deportiva I','Ética'],
+  8:['Neurokinesiología III','Kinesiología Cardiorrespiratoria III','Kinesiología Músculo Esquelética III','Kinesiología Gerontológica','Cuidados Paliativos','Kinesiología Deportiva II'],
+  9:['Internado I','Internado III'],
+  10:['Internado II','Internado Electivo'],
+};
