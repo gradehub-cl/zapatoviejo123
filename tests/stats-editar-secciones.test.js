@@ -96,9 +96,9 @@ chk('tocar fuera del sheet tampoco cierra',
 const plantillas=[...app_.matchAll(/getElementById\(.modal-content.\)\.innerHTML\s*=\s*`([\s\S]*?)`;/g)];
 // Vale un closeModal() directo (o data-accion="closeModal") o un botón de cancelar que termine cerrando:
 // "Ramos por agregar" sale por Descartar, que confirma y cierra.
-const sinSalida=plantillas.filter(m=>!/closeModal\(\)|data-accion=\"closeModal\"/.test(m[1])&&!/class="btn-cancel"/.test(m[1])).length;
+const sinSalida=plantillas.filter(m=>!/closeModal\(\)|data-accion=\"(?:closeModal|pedirCerrarModal)\"/.test(m[1])&&!/class="btn-cancel"/.test(m[1])).length;
 chk(`las ${plantillas.length} ventanas ofrecen cómo cerrarse`,plantillas.length>0&&sinSalida===0);
-chk('Ajustes tiene su botón Cerrar',/class="settings-cerrar"[^>]*data-accion="closeModal"/.test(app_));
+chk('Ajustes tiene su botón Cerrar',/class="settings-cerrar"[^>]*data-accion="pedirCerrarModal"/.test(app_));
 chk('y Escape sigue cerrando, que es lo que espera quien usa teclado',
   /e\.key!=='Escape'/.test(app_));
 

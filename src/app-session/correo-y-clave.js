@@ -68,6 +68,19 @@ async function cambiarCorreoCuenta(){
   }
 }
 
+// El cambio pedido sigue esperando que abran el enlace: al volver a Ajustes no
+// se veía y parecía que no había pasado nada.
+function textoCorreoPendiente(usuario){
+  const nuevo=String(usuario&&usuario.new_email||'').trim();
+  return nuevo?'Falta confirmar '+nuevo+': abre el enlace que mandamos a esa dirección. Mientras tanto, sigues con tu correo actual.':'';
+}
+function ayudaCorreoCuenta(usuario){
+  const proveedor={google:'Google',apple:'Apple'}[usuario?.app_metadata?.provider];
+  return proveedor
+    ?`Entras con ${proveedor}, y eso no cambia. Si cambias este correo, te mandaremos un enlace a la dirección nueva para confirmarla.`
+    :'Te mandaremos un enlace a la dirección nueva para confirmarla. Revisa que esté bien escrita: con ella entras y recuperas tu cuenta.';
+}
+
 // El proveedor original manda también cuando hay una identidad vinculada.
 function cuentaConClave(usuario){
   return !!usuario?.email&&usuario.app_metadata?.provider==='email';
