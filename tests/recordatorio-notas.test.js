@@ -37,5 +37,9 @@ run('recordatoriosNotasSesion.clear()');assert.equal(listado().length,0,'se cons
 run("S.ramos[0].categorias[0].notas[0].fecha='2026-10-25'");assert.equal(listado().length,0,'el descarte pertenece a la evaluación, no a su fecha');
 run("currentUser={id:'otra-cuenta-sintetica'}");assert.equal(listado().length,1,'otra cuenta del dispositivo no hereda el descarte');
 run("var html=recordatorioNotaHTML(recordatoriosNotasFaltantes(hoy)[0])");assert.match(run('html'),/Anotar/);assert.doesNotMatch(run('html'),/class="[^"]*(?:good|warn|bad)|--(?:red|green|yellow)/,'no usa semáforo');
+// 22:30 del 3 de nov en Chile (ya 4 de nov en UTC): los días se cuentan en Chile.
+ctx.nocheChile=new Date('2026-11-04T01:30:00Z');const enChile=()=>JSON.parse(run('JSON.stringify(recordatoriosNotasFaltantes(nocheChile).map(e=>e.nota.id))'));
+preparar([ramo('chile',[nota('siete-chile','2026-10-27')])]);assert.deepEqual(enChile(),[],'7 días en Chile: todavía no');
+preparar([ramo('chile',[nota('ocho-chile','2026-10-26')])]);assert.deepEqual(enChile(),['ocho-chile'],'8 días en Chile: aparece');
 const css=fs.readFileSync(__dirname+'/../styles.css','utf8');assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{#home-ramos \.home-nota-faltante/);
 console.log('PASS: 6/7/8 días, fecha explícita, con nota, descartes locales por cuenta/evaluación, más antigua, máximo tres y profesor/cerrado');
