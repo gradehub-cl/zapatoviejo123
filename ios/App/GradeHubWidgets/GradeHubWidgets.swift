@@ -673,8 +673,9 @@ struct PromedioVista: View {
 
     var conteo: String {
         let ramos = ramosConNota
-        // Con todo rendido ya no hay nada en riesgo.
-        if entrada.resumen?.estadisticas?.avance == 100 { return ramos.count == 1 ? "1 ramo con todo rendido" : "\(ramos.count) ramos con todo rendido" }
+        // Con todo rendido ya no hay nada en riesgo (el avance viene redondeado:
+        // sin rango es que de verdad no queda nada).
+        if entrada.resumen?.estadisticas?.avance == 100, rango == nil { return ramos.count == 1 ? "1 ramo con todo rendido" : "\(ramos.count) ramos con todo rendido" }
         // Como en Inicio: verde va aprobando; ámbar y rojo, en riesgo.
         let aprobados = ramos.filter { $0.nivel == "good" }.count
         let riesgo = ramos.filter { $0.nivel == "warn" || $0.nivel == "bad" }.count
