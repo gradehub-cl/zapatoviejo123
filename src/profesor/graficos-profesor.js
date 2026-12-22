@@ -49,7 +49,7 @@ function costoApiladoClase(costo,pesos){
 function anilloCampanaClase(a,ahora){
   const avance=avanceCampanaAnuncio(a,ahora),dias=diasRestantesAnuncio(a,ahora);
   if(avance===null||dias===null)return '';
-  const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+  const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'America/Santiago'});
   return `<figure class="viz campana-tiempo"><figcaption>Plazo de campaña</figcaption>
     <p><b>${dias}</b><span>${dias===1?'día restante':'días restantes'}</span></p>
     <div class="campana-tiempo-riel" role="img" aria-label="${esc(pctViz(avance,1)+' del plazo transcurrido; '+(dias===1?'queda 1 día':'quedan '+dias+' días'))}"><i style="transform:scaleX(${avance.toFixed(4)})"></i></div>
@@ -131,7 +131,7 @@ function tarjetaPanelClase(a,pesos,ahora){
   const vig=vigenciaAnuncio(a,ahora);
   const [etiqueta,detalle]=ESTADOS_ANUNCIO[vig]||[vig,''];
   const dias=vig==='publicado'?diasRestantesAnuncio(a,ahora):null,avance=vig==='publicado'?avanceCampanaAnuncio(a,ahora):null;
-  const empieza=vig==='programado'?new Date(a.publicado_at).toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}):'';
+  const empieza=vig==='programado'?new Date(a.publicado_at).toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Santiago'}):'';
   // Editar y volver a publicar llevan a configurar la campaña: en la app solo
   // queda pausar (3.1.1, ver campanasSeCompranAqui).
   const compras=campanasSeCompranAqui();
