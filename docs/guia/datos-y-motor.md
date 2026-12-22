@@ -283,3 +283,11 @@ sus ramos trae créditos (solo los que salen de un programa ya transcrito) y el
 consenso de reportes los agrupa por
 nombre. Sus programas viven en Webcursos, detrás de sesión: la única vía a
 escala es que cada estudiante se los pase a su agente.
+
+## Plan de la carrera (`S.planCarrera`)
+
+Campo opcional con los ajustes de «Planifica tu carrera»: `{carrera, modo, carga,
+porCreditos, electivos, estados, desde, dicta, pausas}`. Lo sanea
+`copiarPlanCarrera`. El plan no se guarda, se calcula cada vez con la malla, el
+historial y estos ajustes, y nunca cambia ramos, notas ni historial. Si la
+persona cambia de carrera, los ajustes de la anterior no se usan.

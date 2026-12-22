@@ -155,6 +155,8 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
     // El orden va en la misma línea del título, como pestañas de texto
     // (Lucas, 2026-11-03: la cápsula grande no calzaba con el resto).
     html+=`<div class="ag-list-hd ag-priority-heading"><span class="section-hd-title">Tus prioridades</span>${agendaOrdenHTML(agendaOrdenActual)}</div><div class="seccion-lista ag-priority-stack">${destacadas.map((e,i)=>agendaEventoHTML(e,agendaDestacadaHTML(e,i),porVenir,i===0?'priority':'priority-sec')).join('')}</div>`;
+    if(typeof ofertaAvisosHTML==='function')html+=ofertaAvisosHTML();
+    if(conMes&&typeof tarjetaPlanEstudio==='function')html+=tarjetaPlanEstudio(ahora,events);
     // La alerta de "necesitas X para aprobar" es del ramo, no de la evaluación:
     // se muestra solo en la más prioritaria de cada ramo para no repetirla.
     const ramosVistos=new Set(destacadas.map(e=>e.ramo.id));
