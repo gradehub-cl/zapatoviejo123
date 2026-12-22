@@ -122,30 +122,60 @@ function prepararArchivoSemestre(){
   const caja=document.getElementById('modal-content');if(!caja||!S.ramos.length)return;
   if(!archivoSemestreNotas||archivoSemestreNotas.cuenta!==(currentUser&&currentUser.id)||archivoSemestreNotas.estado!==S)archivoSemestreNotas={cuenta:currentUser&&currentUser.id,estado:S,valores:new Map()};
   archivoSemestreDraft={cuenta:currentUser&&currentUser.id,estado:S,version:JSON.stringify(S.ramos)};
-  const cierre=revisionCierreSemestre({ramos:S.ramos,actual:true});
+  const cierre=revisionCierreSemestre({ramos:S.ramos,actual:true}),label=etiquetaCierreRamos(),dudosos=ramosDudososCierre();
   const filas=S.ramos.map((r,i)=>{
+    const dudoso=dudosos.has(r.id),recordado=archivoSemestreNotas.incluir&&archivoSemestreNotas.incluir.get(r.id);
     const pendiente=cierre.pendientes.find(x=>x.id===r.id),sugerida=pendiente?'':notaFinalSugeridaCierre(r,S.ramos);
-    const valor=archivoSemestreNotas.valores.has(r.id)?archivoSemestreNotas.valores.get(r.id):notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):sugerida;
+    const valor=archivoSemestreNotas.valores.has(r.id)?archivoSemestreNotas.valores.get(r.id):notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):notaManualCierre(r,label)||sugerida;
     const html=`<li class="cierre-fila" data-cierre-fila="${i}"><div class="cierre-fila-linea">
       <div class="cierre-fila-texto"><label class="cierre-fila-nombre" for="cierre-oficial-${i}">${esc(r.nombre)}</label>
       ${pendiente?`<p class="cierre-fila-falta">Falta: ${pendiente.evaluaciones.map(esc).join(' · ')}</p>`:`<p class="cierre-fila-estado" id="cierre-estado-${i}" aria-live="polite"><i aria-hidden="true"></i><span></span></p>`}</div>
       <input id="cierre-oficial-${i}" class="cierre-fila-nota" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="—" aria-label="Nota final de ${esc(r.nombre)}"${pendiente?'':` aria-describedby="cierre-estado-${i}"`} data-sugerida="${esc(sugerida)}" value="${esc(valor)}"></div>
-      ${pendiente?`<button type="button" class="cierre-fila-completar" data-cierre-revisar="${i}">Completar evaluaciones<span aria-hidden="true">›</span></button>`:''}</li>`;
-    return {pendiente,html};
+      ${pendiente?`<button type="button" class="cierre-fila-completar" data-cierre-revisar="${i}">Completar evaluaciones<span aria-hidden="true">›</span></button>`:''}
+      ${dudoso?`<label class="sp-semestre"><input type="checkbox" id="cierre-incluir-${i}"${(recordado===undefined?dudosos.get(r.id):recordado)?' checked':''}><span>Es de ${esc(label)}</span></label>`:''}</li>`;
+    return {pendiente,dudoso,html};
   });
-  const pendientes=filas.filter(f=>f.pendiente),listos=filas.filter(f=>!f.pendiente);
-  caja.innerHTML=`<div class="modal-title">Archivar ${esc(etiquetaPeriodoRamos())}</div>
+  const pendientes=filas.filter(f=>f.pendiente&&!f.dudoso),listos=filas.filter(f=>!f.pendiente&&!f.dudoso),aparte=filas.filter(f=>f.dudoso);
+  caja.innerHTML=`<div class="modal-title">Archivar ${esc(label)}</div>
+    ${label===etiquetaPeriodoRamos()?'':`<p class="cierre-intro">${esc(etiquetaPeriodoRamos())} todavía no empieza: ${S.ramos.length===1?'este ramo se suma':'estos ramos se suman'} a tu ${esc(label)} ya archivado.</p>`}
     <p class="cierre-intro">Revisa tus notas finales. Si tu portal dice otra, tócala y cámbiala.</p>
     <form id="form-cierre-semestre" class="cierre-form" novalidate>
     <div class="cierre-resumen"><div><span class="cierre-resumen-label">Promedio del semestre</span><span class="cierre-resumen-detalle" id="cierre-resumen-detalle"></span></div><output class="cierre-resumen-nota" id="cierre-promedio" for="${S.ramos.map((r,i)=>'cierre-oficial-'+i).join(' ')}">—</output></div>
     ${pendientes.length?`<h3 class="cierre-grupo-titulo">Por completar</h3><ul class="cierre-lista cierre-grupo" role="list">${pendientes.map(f=>f.html).join('')}</ul>
     <p class="cierre-grupo-nota">Puedes archivar igual: ${pendientes.length===1?'este ramo queda':'estos ramos quedan'} fuera del promedio acumulado hasta completar${pendientes.length===1?'lo':'los'}.</p>`:''}
     ${listos.length?`<h3 class="cierre-grupo-titulo">Notas finales</h3><ul class="cierre-lista cierre-grupo" role="list">${listos.map(f=>f.html).join('')}</ul>`:''}
+    ${aparte.length?`<h3 class="cierre-grupo-titulo">Agregados al final</h3><ul class="cierre-lista cierre-grupo" role="list">${aparte.map(f=>f.html).join('')}</ul>
+    <p class="cierre-grupo-nota">Los que no marques se quedan en Inicio, para tu próximo semestre.</p>`:''}
     <p id="cierre-error" role="alert"></p><div class="modal-btns cierre-pie"><button type="button" class="btn-cancel" onclick="cancelarArchivoSemestre()">Cancelar</button><button type="submit" class="btn-confirm accion-principal">Archivar semestre</button></div></form>`;
-  caja.querySelectorAll('[data-cierre-revisar]').forEach(b=>b.addEventListener('click',()=>{const r=S.ramos[Number(b.dataset.cierreRevisar)];S.ramos.forEach((ramo,i)=>archivoSemestreNotas.valores.set(ramo.id,document.getElementById('cierre-oficial-'+i).value));closeModal();if(r)openRamo(r.id);}));
+  caja.querySelectorAll('[data-cierre-revisar]').forEach(b=>b.addEventListener('click',()=>{const r=S.ramos[Number(b.dataset.cierreRevisar)];archivoSemestreNotas.incluir=new Map();S.ramos.forEach((ramo,i)=>{archivoSemestreNotas.valores.set(ramo.id,document.getElementById('cierre-oficial-'+i).value);archivoSemestreNotas.incluir.set(ramo.id,vaEnCierre(i));});closeModal();if(r)openRamo(r.id);}));
   caja.querySelectorAll('.cierre-fila-nota').forEach(c=>c.addEventListener('input',()=>{c.removeAttribute('aria-invalid');actualizarResumenCierre();}));
+  caja.querySelectorAll('.cierre-fila .sp-semestre input').forEach(c=>c.addEventListener('change',actualizarResumenCierre));
   caja.querySelector('form').addEventListener('submit',e=>{e.preventDefault();guardarArchivoRevisado();});
   actualizarResumenCierre();openModal();
+}
+// Ramos que quizás no son del semestre que se cierra, con su respuesta de
+// partida (id → se archiva). En marzo se agregan los de 2027-1 encima de los de
+// 2026-2 y se archivaban todos juntos, sin vuelta atrás. También se pregunta
+// por lo agregado desde diciembre o julio a una lista que ya existía.
+function ramosDudososCierre(){
+  const base=periodoDeRamosActuales(),m=FORMA_PERIODO.exec(base||''),salida=new Map();
+  if(!m||etiquetaCierreRamos()!==etiquetaPeriodoRamos())return salida;
+  const corte=m[2]==='1'?Date.UTC(Number(m[1]),6,1,4):m[2]==='2'?Date.UTC(Number(m[1]),11,1,3):Infinity;
+  const mezcla=S.ramos.some(r=>{const t=fechaCreacionRamo(r);return t!==null&&t<corte;});
+  for(const r of S.ramos){
+    const suyo=periodoDeRamo(r)===base,t=fechaCreacionRamo(r);
+    if(!suyo||(mezcla&&t!==null&&t>=corte))salida.set(r.id,suyo);
+  }
+  return salida;
+}
+function vaEnCierre(i){const c=document.getElementById('cierre-incluir-'+i);return !c||c.checked!==false;}
+// La nota final que escribió al cargar ese semestre a mano, para no perderla
+// al archivar encima el mismo ramo con sus evaluaciones.
+function esMismoRamoCierre(a,b){return !!(a&&b)&&((a.sigla&&b.sigla)?a.sigla===b.sigla:normName(a.nombre)===normName(b.nombre));}
+function esRamoManualHistorial(r){return !!(r&&r.origen&&r.origen.manual&&typeof r.avgOverride==='number'&&!(r.categorias||[]).length);}
+function notaManualCierre(r,label){
+  const h=(S.historial||[]).find(h=>h&&h.label===label&&h.manual),m=h&&(h.ramos||[]).find(x=>esRamoManualHistorial(x)&&esMismoRamoCierre(x,r));
+  return m?fmtNotaRamo(r,m.avgOverride):'';
 }
 // Promedio y estado de cada fila mientras se escribe. Nunca guarda nada.
 function actualizarResumenCierre(){
@@ -158,7 +188,9 @@ function actualizarResumenCierre(){
         estado.dataset.nivel=e.nivel;if(punto&&punto.style)punto.style.setProperty('--cierre-punto',e.color||'var(--fg3)');if(texto)texto.textContent=e.texto;}
       return valor===''?null:valor;
     });
-    const copias=copiasCierreSemestre(S.ramos,oficiales,etiquetaPeriodoRamos());
+    const van=S.ramos.map((r,i)=>vaEnCierre(i));
+    S.ramos.forEach((r,i)=>{const campo=document.getElementById('cierre-oficial-'+i);if(campo)campo.disabled=!van[i];});
+    const copias=copiasCierreSemestre(S.ramos.filter((r,i)=>van[i]),oficiales.filter((v,i)=>van[i]),etiquetaCierreRamos());
     const v=gpa(copias),fuera=copias.filter(r=>r.cierreIncompleto).length,dentro=ramosDelPromedio(copias).filter(r=>!r.cierreIncompleto&&notaRamoParaResumen(r,copias)!==null).length;
     salida.textContent=fmtPromedioGeneral(v);
     salida.style&&salida.style.setProperty('--cierre-promedio',Number.isFinite(v)?getColor(notaFinalOficial(v),true):'var(--fg3)');
@@ -172,8 +204,10 @@ function guardarArchivoRevisado(){
   if(!draft||draft.estado!==S||draft.cuenta!==(currentUser&&currentUser.id)||draft.version!==JSON.stringify(S.ramos)){
     showToast('Tus ramos cambiaron. Revisa el cierre de nuevo.');return;
   }
-  const oficiales=[];
+  const oficiales=[],cierran=S.ramos.filter((r,i)=>vaEnCierre(i)),quedan=S.ramos.filter(r=>!cierran.includes(r));
+  if(!cierran.length){document.getElementById('cierre-error').textContent='Marca al menos un ramo para archivar.';return;}
   for(let i=0;i<S.ramos.length;i++){
+    if(quedan.includes(S.ramos[i]))continue;
     // La nota que trae el campo rellenado no se guarda como oficial: sigue
     // siendo la del cálculo. Solo lo que la persona cambie cuenta como oficial.
     const campo=document.getElementById('cierre-oficial-'+i),valor=notaEscritaCierre(S.ramos[i],campo);
@@ -182,8 +216,10 @@ function guardarArchivoRevisado(){
   }
   // La etiqueta es la de los ramos, no la de hoy: archivar en marzo los ramos
   // de 2026-2 los guardaba como «2027-1».
-  const label=etiquetaPeriodoRamos(),eraVerano=/-v$/.test(periodoDeRamosActuales()||'')||enVerano();
-  const copias=copiasCierreSemestre(S.ramos,oficiales,label);
+  // Es verano por los ramos, no por la casilla: quien marca TAV sin haber
+  // archivado 2026-2 cierra 2026-2, sube de semestre y sigue en TAV.
+  const label=etiquetaCierreRamos(),olvidado=label!==etiquetaPeriodoRamos(),eraVerano=/-v$/.test(codigoPeriodo(label)||'');
+  const copias=copiasCierreSemestre(cierran,oficiales,label);
   const fusionado=archivarEnHistorial(S.historial,{id:uid(),label,archivedAt:Date.now(),careerSemestre:S.careerSemestre,gpa:gpa(copias),ramos:copias});
   // Archivado el verano, lo que se agregue después ya es del semestre que viene.
   if(eraVerano)S.verano=null;
@@ -195,13 +231,14 @@ function guardarArchivoRevisado(){
   // corrige desmarcando la casilla de la hoja o en Ajustes.
   // Si ese período ya estaba archivado (se le olvidó un ramo y lo archiva
   // después), ya subió la primera vez: no vuelve a subir.
-  const siguiente=eraVerano||fusionado||(typeof esCuentaProfesor==='function'&&esCuentaProfesor())?null:semestreSiguienteCierre(S,typeof enVerano==='function'&&enVerano());
+  const siguiente=eraVerano||fusionado||olvidado||(typeof esCuentaProfesor==='function'&&esCuentaProfesor())?null:semestreSiguienteCierre(S,false);
   if(siguiente)S.careerSemestre=siguiente;
   // La foto de Inicio se toma antes de vaciarlo: es la hoja que se guarda en la carpeta.
   const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre(label):null;
-  S.ramos=[];archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
+  // Los que se quedan son de otro semestre: el sello se deduce de nuevo.
+  S.ramos=quedan;if(quedan.length)S.periodoRamos=null;archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
   const seguir=()=>{
-    if(siguientePasoCierreDisponible())ofrecerSiguientePasoCierre(copias,label,{eraVerano,siguiente});
+    if(siguientePasoCierreDisponible()&&!quedan.length)ofrecerSiguientePasoCierre(copias,label,{eraVerano,siguiente});
     else{
       if(siguiente)showToast(`Pasaste a ${siguiente}° semestre. Puedes cambiarlo en Ajustes.`);
       ofrecerCalificarTrasCierre(copias,label);
@@ -214,13 +251,18 @@ function guardarArchivoRevisado(){
 // ESA carpeta y su promedio se recalcula: antes quedaban dos «2026-2», la
 // nueva con un solo ramo pasaba a ser «tu semestre anterior» en Inicio y
 // Estadísticas, y el semestre de carrera subía otra vez (21-12-2026).
-// Devuelve true si se juntó con una carpeta existente.
+// Si la carpeta se había cargado a mano, este es su primer cierre: el ramo con
+// evaluaciones reemplaza a su copia a mano (contaba dos veces en el promedio) y
+// la carpeta pasa a ser un archivo. La hoja ya mostró la nota escrita a mano.
+// Devuelve true si se juntó con una carpeta ya cerrada.
 function archivarEnHistorial(historial,entrada){
   const previa=(historial||[]).find(h=>h&&h.label===entrada.label&&Array.isArray(h.ramos));
   if(!previa){historial.unshift(entrada);return false;}
-  previa.ramos=previa.ramos.concat(entrada.ramos);
+  const eraManual=!!previa.manual;
+  previa.ramos=previa.ramos.filter(x=>!(esRamoManualHistorial(x)&&entrada.ramos.some(r=>esMismoRamoCierre(x,r)))).concat(entrada.ramos);
   previa.gpa=gpa(previa.ramos);
-  return true;
+  if(eraManual){delete previa.manual;previa.archivedAt=entrada.archivedAt;previa.careerSemestre=entrada.careerSemestre;}
+  return !eraManual;
 }
 function ofrecerCalificarTrasCierre(copias,label){if(typeof ofrecerCalificarRamosCerrados==='function')ofrecerCalificarRamosCerrados(copias,label);}
 

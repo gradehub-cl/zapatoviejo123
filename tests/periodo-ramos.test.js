@@ -74,6 +74,68 @@ hoy('2027-03-03T10:00:00-03:00');
 chk('pasado el verano se avisa para archivarlos',run('semestreDeRamosTerminado()'),true);
 chk('con su nombre',run('textoSemestreNuevo().boton'),'Archivar TAV 2027');
 
+console.log('\n=== Ensayo de marzo (22-12-2026) ===');
+const dia=iso=>idDe(iso+'T12:00:00-03:00');
+const cuenta=(extra)=>run(`S=normalize({...freshState(),tenant:'uc',onboardingDone:true,careerSemestre:2,...(${extra})});`);
+const R=(iso,n='x',mas='')=>`{id:'${dia(iso).slice(0,12)}${n}',nombre:'Ramo sintético ${n}',creditos:10,categorias:[]${mas}}`;
+const cerrar=(valores,incluir={})=>{run('prepararArchivoSemestre()');valores.forEach((v,i)=>ids.set('cierre-oficial-'+i,Object.assign(el(),{value:v})));
+  valores.forEach((v,i)=>{const c=el();if(i in incluir)c.checked=incluir[i];ids.set('cierre-incluir-'+i,c);});run('guardarArchivoRevisado()');};
+const carpetas=()=>JSON.parse(run('JSON.stringify(S.historial.map(h=>[h.label,h.ramos.map(r=>r.nombre.slice(-1)).join("")]))'));
+run('save=()=>sellarPeriodoRamos(S);renderHome=renderStats=closeModal=openModal=showToast=track=()=>{};ofrecerCalificarTrasCierre=()=>{};fotoPaginaCierre=undefined;');
+
+hoy('2026-12-22T12:00:00-03:00');
+cuenta(`{periodoRamos:'2026-2',ramos:[${R('2026-08-05','a')}],historial:[{id:'m',label:'2026-2',manual:true,archivedAt:Date.now()-6e4,gpa:5,ramos:[{id:'m1',nombre:'Ramo sintético a',creditos:10,avgOverride:5,categorias:[],origen:{manual:true}},{id:'m2',nombre:'Ramo sintético z',creditos:10,avgOverride:6,categorias:[],origen:{manual:true}}]}]}`);
+chk('cargar 2026-2 a mano no convierte los ramos actuales en 2027-1',run('periodoDeRamosActuales()'),'2026-2');
+run('prepararArchivoSemestre()');
+chk('la hoja trae la nota que ya había escrito a mano',/value="5,0"/.test(porId('modal-content').innerHTML),true);
+cerrar(['5']);
+chk('al archivar, el ramo no queda dos veces',carpetas(),[['2026-2','za']]);
+chk('con el promedio de los dos, y sube de semestre una vez',[run('S.historial[0].gpa'),run('S.careerSemestre'),run('S.historial[0].manual')],[5.5,3,undefined]);
+cuenta(`{ramos:[],historial:[{id:'m',label:'2026-2',manual:true,archivedAt:Date.now()-6e4,ramos:[]}]}`);
+chk('sin ramos, lo que se agregue después de cargar 2026-2 sí es de 2027-1',run('periodoParaRamosNuevos()'),'2027-1');
+
+hoy('2027-04-15T12:00:00-03:00');
+cuenta(`{periodoRamos:'2026-2',ramos:[${R('2026-08-05','a')},${R('2027-03-08','n')}],historial:[]}`);
+chk('la lista mezclada sigue siendo de 2026-2',run('periodoDeRamosActuales()'),'2026-2');
+chk('pero el ramo agregado en marzo reporta en 2027-1',[run('periodoReporte(S.ramos[0])'),run('periodoReporte(S.ramos[1])')],['2026-2','2027-1']);
+chk('el cierre lo deja fuera de partida',run('JSON.stringify([...ramosDudososCierre().values()])'),'[false]');
+cerrar(['5',''],{1:false});
+chk('se archiva solo el viejo y el nuevo se queda',[carpetas(),run('S.ramos.length'),run('S.periodoRamos')],[[['2026-2','a']],1,'2027-1']);
+cuenta(`{periodoRamos:'2026-2',ramos:[${R('2026-08-05','a')},${R('2027-03-08','n')}],historial:[]}`);
+cerrar(['5','6'],{1:true});
+chk('marcarlo lo archiva también',[carpetas(),run('S.ramos.length')],[[['2026-2','an']],0]);
+cuenta(`{periodoRamos:'2026-2',ramos:[${R('2027-03-08','n')}],historial:[]}`);
+chk('si borró los viejos, los que quedan son de 2027-1',run('periodoDeRamosActuales()'),'2027-1');
+
+hoy('2027-01-05T12:00:00-03:00');
+const CIERRE=`{id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,22),careerSemestre:1,ramos:[${R('2026-08-05','a')}]}`;
+cuenta(`{ramos:[${R('2027-01-05','o')}],historial:[${CIERRE}]}`);
+chk('un ramo olvidado se archiva en 2026-2, que ya está cerrado',run('etiquetaCierreRamos()'),'2026-2');
+cerrar(['4']);
+chk('en la misma carpeta y sin subir otro semestre',[carpetas(),run('S.careerSemestre')],[[['2026-2','ao']],2]);
+
+hoy('2027-01-15T12:00:00-03:00');
+cuenta(`{periodoRamos:'2027-1',ramos:[],historial:[]}`);run('save()');
+chk('quien se registra en enero y agrega sus ramos después los tiene en 2027-1',[run('S.periodoRamos'),run('periodoParaRamosNuevos()')],['2027-1','2027-1']);
+
+console.log('\n=== TAV ===');
+const TAV=`{id:'t',label:'TAV 2027',archivedAt:Date.UTC(2027,0,28),ramos:[]}`;
+hoy('2027-01-29T12:00:00-03:00');
+cuenta(`{ramos:[],historial:[${TAV},${CIERRE}]}`);
+chk('archivada en enero, lo que sigue es 2027-1',run('periodoParaRamosNuevos()'),'2027-1');
+hoy('2027-02-03T12:00:00-03:00');
+cuenta(`{periodoRamos:'2027-v',verano:{hasta:'2027-03-01'},ramos:[${R('2027-02-03','v')}],historial:[${TAV},${CIERRE}]}`);
+chk('un ramo de TAV olvidado sigue siendo de TAV',run('etiquetaPeriodoRamos()'),'TAV 2027');
+hoy('2027-01-06T12:00:00-03:00');
+cuenta(`{periodoRamos:'2027-1',ramos:[${R('2027-01-04','v')}],historial:[${CIERRE}]}`);
+run('cambiarVerano(true);save()');chk('marcar TAV en Ajustes cambia los ramos agregados después del cierre',run('S.periodoRamos'),'2027-v');
+run('cambiarVerano(false);save()');chk('y desmarcarla los devuelve',run('S.periodoRamos'),'2027-1');
+cuenta(`{ramos:[${R('2026-08-05','a')},${R('2027-01-04','v')}],historial:[]}`);
+run('cambiarVerano(true);save()');
+chk('con 2026-2 sin archivar, esos ramos siguen en 2026-2 y Ajustes lo dice',[run('S.periodoRamos'),run("textoVeranoAjustes('TAV 2027')")],['2026-2','Tus ramos de ahora son de 2026-2: archívalos y agrega los de TAV 2027.']);
+cerrar(['5',''],{1:false});
+chk('archivar 2026-2 sube de semestre y deja la TAV andando',[carpetas(),run('S.careerSemestre'),run('S.periodoRamos'),run('!!S.verano')],[[['2026-2','a']],3,'2027-v',true]);
+
 console.log('\n=== Normalización ===');
 chk('una forma inválida se descarta',run(`normalize({...freshState(),periodoRamos:'2027-3'}).periodoRamos`),null);
 chk('una válida se conserva',run(`normalize({...freshState(),periodoRamos:'2027-v'}).periodoRamos`),'2027-v');
