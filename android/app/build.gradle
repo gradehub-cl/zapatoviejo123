@@ -7,8 +7,8 @@ android {
         applicationId "cl.gradehub.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // Play rechaza un versionCode que ya usó. El TWA subió el 1; el .aab del 24-nov era el 2.
-        versionCode 3
+        // Play rechaza un versionCode que ya usó. El TWA subió el 1; el 3 se publicó el 22-dic.
+        versionCode 4
         versionName "2.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -21,10 +21,13 @@ android {
         srcDir '../../tests/fixtures'
         include 'canvas-politica-casos.json'
     }
+    // Tablas de cifrado poscuántico que arrastra pdfbox: pesan megas y leer un PDF no las usa.
+    packaging.resources.excludes += 'org/bouncycastle/pqc/**'
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Google Play mide esto desde feb-2027 y puede bajar la visibilidad de la app.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
