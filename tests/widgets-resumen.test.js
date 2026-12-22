@@ -271,6 +271,9 @@ console.log('\n=== Nada desactualizado: lo de hoy que ya empezó, recesos y volv
       try{return resumenParaWidgets(new Date('2026-10-06T12:00:00-03:00'));}finally{ramosConClasesEn=o;}})()`);
     return x.conHorario===true&&x.clasesProximas.length===0;})());
 
+  chk('un ramo cerrado con 4,3 va como aprobado, igual que en Inicio',c.run(`(()=>{S.ramos=normalize({ramos:[{id:'z',nombre:'Cerrado',color:'#000',gates:[],categorias:[{id:'u',nombre:'Prueba',peso:100,notas:[{id:'n',valor:4.3}]}]}]}).ramos;
+    return resumenParaWidgets(new Date(2026,9,6,12)).ramos[0].nivel;})()`)==='good');
+
   const v=contexto(true);
   v.run('publicarResumenWidgets()');v.correrTimers();
   v.run('refrescarWidgetsAlVolver()');v.correrTimers();

@@ -133,7 +133,8 @@ function resumenParaWidgets(ahora){
   const g=gpa(S.ramos);
   const ramos=S.ramos.map(r=>{
     const v=ramoAvg(r);
-    return {id:r.id,nombre:r.nombre,color:r.color||null,promedio:calculoRamo.notaFinalOficial(v,r),nivel:v===null?null:nivelRamo(r,v)};
+    return {id:r.id,nombre:r.nombre,color:r.color||null,promedio:calculoRamo.notaFinalOficial(v,r),// El color con que se ve en Inicio: cerrado con 4,3 ya aprobó, no va «al borde».
+      nivel:v===null?null:colorClassRamo(r,v)};
   });
   // Lo de hoy o mañana no va: el widget lo saca de la agenda, que sabe la hora.
   const tareas=pendientes(ahora).filter(p=>p.tipo!=='hoy').slice(0,12).map(p=>({tipo:p.tipo,ramoId:p.ramo.id,ramo:p.ramo.nombre,
