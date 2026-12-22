@@ -50,9 +50,9 @@ Antes de copiar, `npm ci` y `npm test` ensamblan los scripts desde
 `src/orden.json`. Los nombres, el orden, el sellado y el precache se conservan.
 La preparación de iOS lo hace incluso si se llama directamente al shell. Ver [fuentes-js.md](fuentes-js.md).
 
-**No uses `npm run deploy` tal como está**, ni con el CI caído: publica `.`, el
-repo completo, y se salta los tests, el sellado y el armado de `dist/`. Es justo
-lo que se corrigió arriba. Para volver a una versión sana usa el panel de
+**No publiques a mano con `wrangler pages deploy .`**, ni con el CI caído: sube el
+repo completo y se salta los tests, el sellado y el armado de `dist/`. Por eso ya
+no existe `npm run deploy`. Para volver a una versión sana usa el panel de
 Cloudflare Pages; Lucas y Martín son administradores de la cuenta.
 
 ## El SQL de Supabase
