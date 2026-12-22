@@ -144,6 +144,23 @@ struct LasQueQuepan<Contenido: View>: View {
     }
 }
 
+// Con la letra del iPhone más grande, el chico y el mediano no crecen: antes que
+// cortar la nota o la fecha, la letra sube un paso y, si no cabe, queda normal.
+// En el grande no hay tope: ahí se muestran menos filas (LasQueQuepan).
+extension View {
+    @ViewBuilder
+    func letraQueQuepa(_ familia: WidgetFamily) -> some View {
+        switch familia {
+        case .systemSmall, .systemMedium, .accessoryRectangular:
+            ViewThatFits(in: .vertical) {
+                dynamicTypeSize(...DynamicTypeSize.xLarge)
+                dynamicTypeSize(...DynamicTypeSize.large)
+            }
+        default: self
+        }
+    }
+}
+
 // El nombre de una evaluación en una tarjeta: «Interrogación 2» se achica antes
 // que dejar el «2» solo abajo; un nombre largo de verdad usa dos líneas.
 struct TituloEvaluacion: View {
@@ -229,6 +246,7 @@ struct ProximaVista: View {
                 if let e { tarjeta(e) } else { vacio }
             }
         }
+        .letraQueQuepa(familia)
         .widgetURL(e.map { enlaceRamo($0.ramoId) } ?? URL(string: "cl.gradehub.app://agenda"))
     }
 
@@ -476,6 +494,7 @@ struct PromedioVista: View {
                 general
             }
         }
+        .letraQueQuepa(familia)
         .widgetURL(URL(string: "cl.gradehub.app://inicio"))
     }
 
@@ -814,6 +833,7 @@ struct PendientesVista: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .letraQueQuepa(familia)
         .widgetURL(lista.first.map { enlaceRamo($0.ramoId) } ?? URL(string: "cl.gradehub.app://agenda"))
     }
 }
@@ -922,6 +942,7 @@ struct ProximaClaseVista: View {
                 if let o = vigentes.first { tarjeta(o) } else { vacio }
             }
         }
+        .letraQueQuepa(familia)
         .widgetURL(vigentes.first.map { Clases.enlace($0.clase) } ?? URL(string: "cl.gradehub.app://inicio"))
     }
 
@@ -1396,6 +1417,7 @@ struct HoyEnLaUVista: View {
                 if personas.isEmpty { VacioVista(etiqueta: "HOY EN LA U", titulo: titular, detalle: bajada) } else { resumen }
             }
         }
+        .letraQueQuepa(familia)
         .widgetURL(URL(string: "cl.gradehub.app://amigos"))
     }
 
