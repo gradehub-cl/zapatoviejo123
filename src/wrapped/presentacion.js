@@ -47,7 +47,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
     k:`En ${esc(d.remontada.mes)}, ${esc(d.remontada.r.nombre)} iba en ${fmtPromedio(d.remontada.minimo,d.remontada.r)}.`,antes:true,
     heroe:curvaWrapped(d.remontada.serie.slice(1),d.remontada.iMinimo-1,d.remontada.final,d.remontada.r),
     titulo:`Lo cerraste con ${hojaMarca(fmtPromedio(d.remontada.final,d.remontada.r))}.`,musica:'revela',
-    compartible:['La vuelta del semestre','Remontada','Un ramo que iba bajo el 4 terminó aprobado.']});
+    curva:d.remontada.serie.slice(1).map(comunWrapped),compartible:['La vuelta del semestre','Remontada',`Un ramo que iba bajo el ${notaDeAprobar()} terminó aprobado.`]});
   if(muestra&&d.mejor&&comunWrapped(d.mejor.valor)>=4)s.push({tipo:'goma',prep:{texto:'Hay una nota bajo el grafito.',sub:'Pasa la goma para verla.',obj:'goma'},
     titulo:`Tu ${hojaMarca('mejor nota')}`,musica:'revela',cifra:fmtNota(d.mejor.valor),nota:`<b>${esc(d.mejor.ramo)}</b><br>${esc(d.mejor.evaluacion)}`,
     compartible:['Mi mejor nota',fmtNota(d.mejor.valor),'del semestre']});
@@ -111,10 +111,14 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // Con empate arriba no hay un ramo estrella: la hoja no corona a uno al azar.
   const empateArriba=d.ranking.length>1&&puntaTablaWrapped(d.ranking).length>1;
   const estrella=d.ranking.length>1&&!empateArriba&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
-  const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra}:null,
+  const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra,frase:esc(d.personalidad.frase)}:null,
     estrella:muestra&&estrella&&!estrella.includes('@')?esc(estrella):null,
     mejor:muestra&&d.mejor&&comunWrapped(d.mejor.valor)>=4?fmtNota(d.mejor.valor):null,notas:muestra?d.nNotas:null};
   s.push({tipo:'final',musica:'cierre',k:periodo,titulo:'Hoja entregada.',sub:cierre,big:muestra&&notaPortalValida(d.gpa)?fmtPromedio(d.gpa):null,
+    // Una burbuja por nota en el color de su ramo; con pocas notas, una por ramo.
+    // Dicen cuánto hubo, nunca cuánto se sacó.
+    puntos:(muestra?d.notasColores:d.ranking.map(r=>r.color)).map(colorLaminaWrapped),
+    conteo:muestra?`${textoNotasWrapped(d.nNotas,true)} en ${d.nRamos} ramos`:d.nRamos===1?'1 ramo':`${d.nRamos} ramos`,
     marcas:muestra?d.nNotas:null,compartible:['Mi semestre','Entregué mi hoja.',CIERRE_NEUTRO_WRAPPED],
     hoja:hoja.personalidad||hoja.estrella||hoja.mejor?hoja:null});
   // El semestre difícil tiene su propia pista de principio a fin, sin el
@@ -192,7 +196,9 @@ function oscuroWrapped(){
   const m=document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.modo;
   return m==='oscuro'||(m!=='claro'&&!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));
 }
-async function abrirWrapped(){
+// Con `alFinal` parte en la hoja lista para compartir (Perfil, después de verlo).
+async function abrirWrapped(alFinal){
+  alFinal=alFinal===true;
   if(!wrappedEnEsteDispositivo())return;
   const base=wrappedDisponible()&&ramosWrapped();if(!base||_wrapped||_wrappedAbriendo)return;
   const cierre=cierreWrapped(base);if(!cierre.listo){revisarCierreWrapped(base,cierre);return;}
@@ -215,13 +221,13 @@ async function abrirWrapped(){
   const datos=datosWrapped(base.ramos);if(!datos)return cerrarMusicaWrapped();
   extrasWrapped(datos,base.ramos);
   const slides=slidesWrapped(datos,comp,base.label,recado);
-  track('wrapped_open',{pantallas:slides.length});
+  track('wrapped_open',{pantallas:slides.length,desde:alFinal?'hoja':'inicio'});
   registrarWrapped('abrir',1,slides.length);
   // Ver el Wrapped cierra las clases del semestre: los grupos dejan de decir
   // quién está libre (Lucas, 2026-12-13). Clave propia, fuera de gradehub_v1:
   // el Wrapped no escribe notas ni el estado.
   marcarCierreVisto(WRAPPED_PERIODO);
-  montarWrapped(slides,{foco,cuenta,tenant,ramos:base.ramos,version});
+  montarWrapped(slides,{foco,cuenta,tenant,ramos:base.ramos,version,alFinal});
 }
 // Quién vio el Wrapped (Lucas, 2026-12-10; supabase/wrapped_vistas.sql): GA sin
 // cookies cuenta aperturas, no personas. Una fila por cuenta y semestre con
@@ -360,7 +366,9 @@ function montarWrapped(slides,estado){
   document.body.appendChild(ov);
   const fondo=[...document.body.children].filter(el=>el!==ov).map(el=>({el,inert:el.inert}));
   fondo.forEach(({el})=>{el.inert=true;});
-  _wrapped={...estado,ov,slides,i:0,fondo,imagen:null,archivo:null,imagenTerminada:false,
+  const i=estado.alFinal?slides.length-1:0;
+  // Saltar a la hoja no cuenta como haber terminado las historias.
+  _wrapped={...estado,ov,slides,i,llego:i,llegoEnviado:estado.alFinal?slides.length:0,fondo,imagen:null,archivo:null,imagenTerminada:false,
     pausa:false,timer:null,conPromedio:false};
   pintarWrapped();
   ov.querySelector('.wrapped-cerrar').focus();
@@ -871,6 +879,9 @@ function cerrarWrapped(yaSalio){
   if(!_wrapped||_wrapped.saliendo)return;
   _wrapped.saliendo=true;clearTimeout(_wrapped.timer);
   avanceWrapped(_wrapped);
+  // En qué historia se fue, para saber cuál cansa. Solo el tipo, nada de adentro.
+  if(!_wrapped.vistaPrevia&&!_wrapped.alFinal&&_wrapped.version)track('wrapped_cierre',{llego:(_wrapped.llego||0)+1,pantallas:_wrapped.slides.length,
+    historia:_wrapped.slides[_wrapped.i]?.tipo||'dato',compartio:!!_wrapped.compartio});
   document.removeEventListener('keydown',teclaWrapped);
   cerrarMusicaWrapped();
   if(_wrapped.alCerrar)_wrapped.alCerrar();

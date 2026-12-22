@@ -234,6 +234,17 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  ov.listeners.touchstart({touches:[{clientY:0}],timeStamp:0});ov.listeners.touchmove({touches:[{clientY:160}],timeStamp:100});
  assert.equal(ov.style.transform,undefined);ov.listeners.touchend();assert.equal(run('_wrapped'),null);assert.equal(fondo.inert,false);assert.equal(yaInert.inert,true);assert.equal(ctx.document.activeElement,foco);
  await run('abrirWrapped()');assert.ok(run('_wrapped'),'se puede volver a ver voluntariamente');
+ // Desde Perfil se llega directo a la hoja, sin contarlo como historias terminadas.
+ run('cerrarWrapped(true)');const medidos=[],medir=ctx.track,registrar=ctx.registrarWrapped,registros=[];
+ ctx.track=(e,p)=>medidos.push([e,p]);ctx.registrarWrapped=(...x)=>registros.push(x[0]);
+ await run('abrirWrapped(true)');assert.equal(run('_wrapped.i'),run('_wrapped.slides.length-1'));run('cerrarWrapped(true)');
+ assert.deepEqual(medidos.map(x=>x[0]),['wrapped_open']);assert.equal(medidos[0][1].desde,'hoja');assert.deepEqual(registros,['abrir']);
+ // Un evento del botón no es «al final»; al cerrar se mide dónde quedó, sin notas ni ramos.
+ medidos.length=0;await run('abrirWrapped({type:"click"})');assert.equal(run('_wrapped.i'),0);run('cerrarWrapped(true)');
+ const cierre=medidos.find(x=>x[0]==='wrapped_cierre')[1];
+ assert.deepEqual(Object.keys(cierre),['llego','pantallas','historia','compartio']);assert.equal(cierre.llego,1);assert.equal(cierre.historia,'umbral');assert.equal(cierre.compartio,false);
+ ctx.track=medir;ctx.registrarWrapped=registrar;await run('abrirWrapped()');
+ console.log('  OK   Perfil abre la hoja para compartir y el cierre mide solo hasta dónde llegó');
  set('currentUser',{id:'otra-cuenta'});run('renderWrappedHome()');assert.equal(run('_wrapped'),null);
  set('currentUser',null);await run('abrirWrapped()');assert.ok(run('_wrapped'));
  ahora=new Date('2027-02-01T03:00:00Z').getTime();ctx.document.visibilityState='visible';eventos.visibilitychange();
