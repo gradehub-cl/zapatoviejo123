@@ -1,14 +1,15 @@
 # Fuentes JavaScript por tema
 
-Los nueve scripts grandes de raíz son **generados**, ignorados por git y por
+Los diez scripts grandes de raíz son **generados**, ignorados por git y por
 `rg`. Se editan sus piezas en `src/`. `src/orden.json` declara el orden exacto;
 el ensamblado concatena bytes sin minificar (eso lo hace el deploy, solo en
 `dist/`, con `bin/minificar-dist.js`), añadir wrappers, cambiar nombres ni
 introducir imports. El navegador carga siete scripts clásicos desde el HTML, con
-las mismas URL, ámbito global, hoisting, orden y precache. Los otros dos se
+las mismas URL, ámbito global, hoisting, orden y precache. Los otros tres se
 piden con `cargarBundleDiferido()` (`src/app/catalogo-carga.js`), con la versión
-del commit como las mallas: `profesor.js` solo al abrir Clases, Alumnos o Admin, y
-`wrapped.js` al ver la tarjeta del Wrapped. Una función de un bundle diferido que
+del commit como las mallas: `profesor.js` solo al abrir Clases, Alumnos o Admin,
+`wrapped.js` al ver la tarjeta del Wrapped y `plan-carrera.js` al abrir «Planifica
+tu carrera». Una función de un bundle diferido que
 se llame desde afuera tiene una entrada con su mismo nombre en el arranque
 (`function abrirWrapped(...a){return llamarDiferido('wrapped.js',abrirWrapped,a);}`):
 al llegar el archivo, la de verdad la reemplaza. No hay dependencias nuevas
