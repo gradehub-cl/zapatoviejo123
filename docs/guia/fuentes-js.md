@@ -109,7 +109,7 @@ node tests/mi-test.test.js    # después de build, si quieres correr solo uno
 Los tests corren en paralelo, así que uno que escriba archivos usa su propia
 carpeta (`fs.mkdtempSync`), nunca una ruta fija del repo.
 
-También `npm ci`, `npm run deploy` y `bash bin/preparar-ios.sh` ensamblan. Las
+También `npm ci` y `bash bin/preparar-ios.sh` ensamblan. Las
 fuentes no se publican ni se empaquetan en iOS. `index.html` y `sw.js` conservan
 los assets y el sellado existentes. Para servir localmente: después de `npm ci`,
 `python3 -m http.server 8080`; usa watch mientras editas. Comprueba la versión
