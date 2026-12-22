@@ -18,6 +18,8 @@ function openEditHistRamoModal(histId,ramoId){
   if(r.cierre||notaPortalValida(r.notaOficial)){abrirNotaOficialHistorial(histId,ramoId);return;}
   const actual=histRamoAvg(r,h.ramos);
   const esOverride=typeof r.avgOverride==='number';
+  // Un ramo cargado a mano solo tiene esa nota: «Restaurar» se la borraba.
+  const restaurable=esOverride&&(r.categorias||[]).length>0;
   // La corrección guardada se muestra tal cual (5,14), no redondeada a la nota
   // oficial: guardar sin tocar el campo no debe cambiarla.
   const enCampo=esOverride?r.avgOverride:actual;
@@ -32,7 +34,7 @@ function openEditHistRamoModal(histId,ramoId){
     <button type="button" class="btn-cancel" onclick="abrirNotaOficialHistorial('${esc(histId)}','${esc(ramoId)}')">Usar nota del portal</button>
     <div id="m-hist-err" style="display:none;font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></div>
     <div class="modal-btns">
-      ${esOverride?`<button class="btn-cancel" onclick="resetHistRamoAvg('${esc(histId)}','${esc(ramoId)}')">Restaurar</button>`:`<button class="btn-cancel" onclick="closeModal()">Cancelar</button>`}
+      ${restaurable?`<button class="btn-cancel" onclick="resetHistRamoAvg('${esc(histId)}','${esc(ramoId)}')">Restaurar</button>`:`<button class="btn-cancel" onclick="closeModal()">Cancelar</button>`}
       <button class="btn-confirm" onclick="confirmEditHistRamo('${esc(histId)}','${esc(ramoId)}')">Guardar</button>
     </div>`;
   openModal();
@@ -64,6 +66,7 @@ function confirmEditHistRamo(histId,ramoId){
 function resetHistRamoAvg(histId,ramoId){
   const h=S.historial.find(x=>x.id===histId);if(!h)return;
   const r=(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
+  if(!(r.categorias||[]).length)return;
   delete r.avgOverride;
   recomputeHistGpa(h);
   save();closeModal();renderStats();

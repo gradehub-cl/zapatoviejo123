@@ -63,6 +63,18 @@ abrir(r);campos['m-hist-avg'].value='5,5';guardar();
 chk('«5,5» crea el override',r.avgOverride===5.5);
 delete promedios.x;
 
+console.log('\n=== «Restaurar» solo si hay algo que restaurar ===');
+r={id:'x',nombre:'Cargado a mano',avgOverride:5.5,categorias:[],origen:{manual:true}};
+abrir(r);
+chk('un ramo sin evaluaciones ofrece Cancelar',!/resetHistRamoAvg/.test(html)&&/closeModal/.test(html));
+vm.runInContext(saca('resetHistRamoAvg')+";resetHistRamoAvg('h','x')",ctx);
+chk('y restaurar no le borra su única nota',r.avgOverride===5.5);
+r={id:'x',nombre:'Con evaluaciones',avgOverride:5.5,categorias:[{id:'c'}]};
+abrir(r);
+chk('con evaluaciones se puede restaurar',/resetHistRamoAvg/.test(html));
+vm.runInContext("resetHistRamoAvg('h','x')",ctx);
+chk('y vuelve al promedio calculado',!('avgOverride' in r));
+
 console.log('\n=== Escala de 0 a 100 (USM) ===');
 escala={min:0,max:100};ctx.S.tenant='usm';
 r={id:'x',nombre:'Mecánica',avgOverride:62};
