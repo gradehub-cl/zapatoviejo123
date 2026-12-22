@@ -9,7 +9,7 @@ leyeron por posición, una columna por encabezado "Semestre N", y cada malla se
 comparó contra la imagen del PDF. Son los planes publicados al consultar
 ("UDD Futuro"), sin atribuirles una cohorte que el documento no declara.
 
-En GradeHub: 47 opciones declarables, 46 con malla, 1.203 ramos únicos (contado
+En GradeHub: 63 opciones declarables, 62 con malla, 1.400 ramos únicos (contado
 el 2026-12-22).
 
 | Opción en GradeHub | Código | PDF |
