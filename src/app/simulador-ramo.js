@@ -214,7 +214,7 @@ function renderSimuladorResumen(r){
     deltaEl.className='sim-delta down';
     // Las compuertas del editor y las de Canvas no traen nombre: se muestra el de su evaluación.
     const nombreTope=gateHit.nombre||r.categorias.find(x=>x.id===gateHit.catId).nombre;
-    deltaEl.textContent=`${nombreTope} bajo ${simConComa(gateHit.min.toFixed(1))}: la nota queda topada en ${simConComa(gateHit.cap.toFixed(1))}`;
+    deltaEl.textContent=`${nombreTope} bajo ${notaDeEscala(gateHit.min)}: la nota queda topada en ${notaDeEscala(gateHit.cap)}`;
     deltaEl.style.display='inline-block';
   } else if(proj!==null&&real!==null&&hasSim){
     const d=r2(notaFinalOficial(proj,proyectado)-notaFinalOficial(real,proyectado));

@@ -331,6 +331,14 @@ pintar(conTope({...minimoExamen,nombre:'Examen final escrito'}),{notas:{examen:3
 assert.equal(byId('sim-delta').textContent,'Examen final escrito bajo 4,0: la nota queda topada en 3,9','una compuerta con nombre lo sigue mostrando');
 pintar(conTope({...minimoExamen,origen:'editor'}),{notas:{examen:5}});
 assert.doesNotMatch(byId('sim-delta').textContent,/topada|undefined/,'sobre el mínimo no hay aviso de tope');
+// USM (0 a 100): las cifras del aviso van sin «,0».
+const tenantAntesTope=S.tenant;
+S.tenant='usm';
+const topeUsm=ramo([c('cert','Certamen',50,[n('c1',50)]),c('examen','Examen',50)],{origen:{tenant:'usm'}});
+topeUsm.gates=[{type:'min_grade_required',catId:topeUsm.categorias.find(x=>x.nombre==='Examen').id,min:55,cap:54}];
+pintar(topeUsm,{notas:{examen:40}});
+assert.equal(byId('sim-delta').textContent,'Examen bajo 55: la nota queda topada en 54','en la USM el aviso de tope no lleva decimales');
+S.tenant=tenantAntesTope;
 
 console.log('=== Guardar una sola nota hipotética se dice en singular ===');
 run('showConfirm=(titulo,mensaje)=>{__confirmacion=mensaje}');
