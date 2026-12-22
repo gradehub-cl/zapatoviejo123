@@ -64,7 +64,7 @@ function clasesTerminadasHorario(ahora=new Date()){
 }
 function bloquesSemanaHorario(ramos,lunes,ahora=new Date()){
   const porDia=new Map(),desde=clasesTerminadasHorario(ahora)?isoHoyAgenda(ahora):null;
-  DIAS_HORARIO.forEach(([d],i)=>(desde&&sumarDiasAgenda(lunes,i)>=desde?[]:!fechaEnPeriodoClases(sumarDiasAgenda(lunes,i),S.periodoRamos)?[]:clasesDeFechaHorario(ramos,sumarDiasAgenda(lunes,i))).forEach(c=>{
+  DIAS_HORARIO.forEach(([d],i)=>(desde&&sumarDiasAgenda(lunes,i)>=desde?[]:clasesDeFechaHorario(ramosConClasesEn(ramos,sumarDiasAgenda(lunes,i),r=>periodoDeRamo(r)),sumarDiasAgenda(lunes,i))).forEach(c=>{
     if(!porDia.has(d))porDia.set(d,[]);
     porDia.get(d).push({ramo:c.ramo,bloque:c.bloque,clase:c,ini:minutosHorario(c.inicio),fin:minutosHorario(c.fin)});
   }));

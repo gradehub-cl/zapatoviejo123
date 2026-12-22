@@ -153,13 +153,17 @@ function fechaEnPeriodoClases(fecha,periodo){
   return fecha>=`${m[1]}-${desde}`&&fecha<=`${m[1]}-${hasta}`;
 }
 // Función única para Inicio y el payload nativo. Sin S, notas, red ni guardados.
+// `periodo` puede ser uno para todos o una función por ramo: en enero conviven
+// los de 2026-2 sin archivar y el de TAV, y las clases del TAV no salían.
+function ramosConClasesEn(ramos,fecha,periodo){
+  return (ramos||[]).filter(r=>fechaEnPeriodoClases(fecha,typeof periodo==='function'?periodo(r):periodo));
+}
 function resumenHorarioClases(ramos,ahora=new Date(),periodo=null){
   const ms=new Date(ahora).getTime(),fechaHoy=fechaHorarioChile(ms),clases=[];
   const [a,m,d]=fechaHoy.split('-').map(Number);
   for(let offset=0;offset<=7;offset++){
     const civil=new Date(Date.UTC(a,m-1,d+offset,12)),fecha=civil.toISOString().slice(0,10);
-    if(!fechaEnPeriodoClases(fecha,periodo))continue;
-    for(const c of clasesDeFechaHorario(ramos,fecha)){
+    for(const c of clasesDeFechaHorario(ramosConClasesEn(ramos,fecha,periodo),fecha)){
       // Una clase a la que no va (siempre o ese día) no sale en el widget ni en los avisos.
       if(c.noVoy)continue;
       const r=c.ramo,inicioAt=instanteHorarioChile(fecha,c.inicio),finAt=instanteHorarioChile(fecha,c.fin);

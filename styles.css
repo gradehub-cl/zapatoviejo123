@@ -512,6 +512,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cat-hit-meta{font-size:0.75rem;color:var(--fg3);letter-spacing:-.005em;}
 .cat-hit-tag{font-size:0.6875rem;font-weight:700;color:var(--fg3);flex-shrink:0;}
+.cat-hit-repetir{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:8px 12px 6px;font-size:0.8125rem;line-height:1.4;color:var(--fg2);}
+.cat-hit-repetir p{margin:0;}
+.cat-hit-repetir button{min-height:44px;}
 .cat-hit-star{width:13px;height:13px;color:var(--yellow);flex-shrink:0;}
 .cat-empty{padding:14px 13px;border:1px dashed var(--border);border-radius:12px;
   font-size:0.8125rem;color:var(--fg3);text-align:center;letter-spacing:-.005em;}
