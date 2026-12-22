@@ -34,7 +34,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
     <p class="modal-desc">Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos acá mismo: <b>nada sale de tu dispositivo</b>, y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
     ${miUC?botonPortalUC('traerHorarioDePortalUC','Traer mi carga académica desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">Elegir foto, PDF o calendario</label>
-    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${ACEPTA_ARCHIVO_HORARIO}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
+    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${aceptaIcs(ACEPTA_ARCHIVO_HORARIO)}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
       :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>
