@@ -250,5 +250,14 @@ run("clasesTerminadas=()=>false");
 const resumenN=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
 chk('sin cierre, todo como antes',resumenN.clasesProximas.length>0&&!('clasesTerminadas' in resumenN)&&/Cátedra/.test(run(`diaAgendaHTML('2026-11-20',${AHORA},{conPendientes:false})`)));
 
+console.log('\n=== Dos evaluaciones a la misma hora ===');
+{
+  const ev=(id,hora)=>`{fecha:'2026-11-18',hora:'${hora}',ramo:S.ramos[0],cat:{id:'${id}',nombre:'${id}',peso:10,notas:[]},pending:true,notas:[]}`;
+  const estilos=evs=>[...run(`horarioSemanaHTML(S.ramos,${AHORA},{eventos:[${evs}]})`).matchAll(/class="horario-semana-eval"[^>]*style="([^"]*)"/g)].map(m=>m[1]);
+  const juntas=estilos([ev('uno','08:20'),ev('dos','08:20')].join());
+  chk('van lado a lado, sin taparse',juntas.length===2&&/left:calc\(0\*100%\/2\)/.test(juntas[0])&&/left:calc\(1\*100%\/2\)/.test(juntas[1])&&juntas.every(x=>/width:calc\(100%\/2\)/.test(x)));
+  chk('si no se topan, cada una usa todo el ancho',estilos([ev('uno','08:20'),ev('dos','15:00')].join()).every(x=>!/width/.test(x)));
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
