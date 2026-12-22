@@ -83,7 +83,7 @@ function porCobrarAdmin(profesores,ahora=Date.now(),inicios=null){
 const fechaCobroAdmin=t=>new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',timeZone:'America/Santiago'}).format(new Date(t));
 function cuandoTerminoAdmin(k,ahora){
   if(k.enCurso)return Number.isFinite(k.fin)?`termina ${fechaCobroAdmin(k.fin)}`:'activa';
-  const dias=Math.floor((ahora-k.fin)/864e5);
+  const dias=diasEntreFechasClase(diaMetricasChile(k.fin),diaMetricasChile(ahora));
   return dias<=0?'terminó hoy':dias===1?'terminó ayer':`terminó hace ${dias} días`;
 }
 // Barra apilada: pagado | debe | en curso. Partes en proporción del total.
