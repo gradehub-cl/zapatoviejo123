@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // La malla es una sugerencia, no una restricción. Un estudiante puede estar
 // cursando un ramo que solo figura en la malla de otra carrera —o de una que
 // ya no ofrecemos— y tiene que poder encontrarlo.

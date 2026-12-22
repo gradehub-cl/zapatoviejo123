@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Siguiente paso al archivar (solo app; Lucas, 2026-11-23): la hoja propone
 // subir de semestre y lleva a la toma de ramos. Datos sintéticos.
 const assert=require('assert/strict'),fs=require('fs'),vm=require('vm');

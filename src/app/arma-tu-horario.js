@@ -83,8 +83,10 @@ function pintarArmaHorario(){
   let cuerpo;
   const manual=typeof armadorManualDisponible==='function'&&armadorManualDisponible();
   if(!g){
-    cuerpo=`<div class="ah-vacio"><h2>Arma tu próximo semestre</h2><p>${manual?`Elige tus ramos de ${esc(periodo)} del catálogo y ubícalos en la grilla con los bloques de tu universidad.`:`Elige tus ramos de ${esc(periodo)}: te decimos si cumples los requisitos y armamos horarios sin topes.`} Guarda hasta cuatro planes, del A al D.</p>
-      <button type="button" class="ah-principal" data-ah-nuevo>Arma tu próximo semestre</button></div>`;
+    // Empezado el semestre, lo que se arma ya no es «el próximo».
+    const titulo=periodo===periodoActual()?`Arma tu horario de ${esc(periodo)}`:'Arma tu próximo semestre';
+    cuerpo=`<div class="ah-vacio"><h2>${titulo}</h2><p>${manual?`Elige tus ramos de ${esc(periodo)} del catálogo y ubícalos en la grilla con los bloques de tu universidad.`:`Elige tus ramos de ${esc(periodo)}: te decimos si cumples los requisitos y armamos horarios sin topes.`} Guarda hasta cuatro planes, del A al D.</p>
+      <button type="button" class="ah-principal" data-ah-nuevo>${titulo}</button></div>`;
   }else{
     const c=proximoComboDeGuardado(g),orden=g.ramos.map(r=>r.sigla),inscritos=new Set(Array.isArray(g.inscritos)?g.inscritos:[]);
     const listos=g.ramos.filter(r=>inscritos.has(r.sigla)).length;
