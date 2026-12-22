@@ -447,7 +447,7 @@ input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,v
    ya marca el foco (:focus-within), el halo va en la caja; si el campo también
    lo dibujaba, quedaba un rectángulo turquesa adentro. Y los campos de texto
    marcan el foco con borde + halo, sin sumar además un outline encima. */
-:is(.lp-buscador,.peso-field,.pauta-peso,.pond-peso,.amigos-campo,.catalogo-clases-busqueda,.course-picker-search) :is(input,textarea):is(:focus,:focus-visible){box-shadow:none;outline:none;}
+:is(.lp-buscador,.peso-field,.pond-peso,.amigos-campo,.catalogo-clases-busqueda,.course-picker-search) :is(input,textarea):is(:focus,:focus-visible){box-shadow:none;outline:none;}
 /* Neutraliza el amarillo del autofill de Chrome/iOS para que respete el tema */
 input:-webkit-autofill,input:-webkit-autofill:focus,input:-webkit-autofill:active{
   -webkit-text-fill-color:var(--fg)!important;
@@ -1273,12 +1273,6 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .peso-marks span{position:absolute;top:0;left:calc(var(--peso-thumb) / 2 + (100% - var(--peso-thumb)) * var(--p) / 100);transform:translateX(-50%);}
 .slider-desc{font-size:0.75rem;color:var(--fg3);margin-top:4px;}
 .modal-btns{display:flex;gap:10px;margin-top:6px;}
-/* Editor de pauta (renderPautaManualModal en app.js): las evaluaciones en una
-   sola lista, nombre a la izquierda y porcentaje a la derecha; marcar "varias
-   notas" y quitar van en el "⋯" de cada fila. El total queda a la vista
-   mientras se escribe. Los campos se escriben con .contenedor input: la regla
-   base input[type=text] le gana a una clase sola. */
-.pauta-intro{margin:-4px 0 14px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .pauta-copiar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:0 0 12px;padding:2px 6px 2px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:.9375rem;color:var(--fg);}
 .pauta-copiar span{flex:none;white-space:nowrap;}
 .pauta-copiar select{min-width:0;width:auto;max-width:45%;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:right;text-overflow:ellipsis;}
@@ -1287,11 +1281,6 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .pauta-plantillas-opciones{display:flex;flex-wrap:wrap;gap:7px;}
 .pauta-plantillas-opciones button{min-height:36px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;}
 .pauta-plantillas-nota{margin-top:8px;font-size:.75rem;line-height:1.4;color:var(--fg2);}
-.pauta-total{position:sticky;top:0;z-index:2;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--muted);}
-.pauta-total-texto{font-size:.8125rem;font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums;}
-.pauta-total-texto.lista{color:var(--fg);}
-.pauta-total-barra{height:4px;margin-top:8px;border-radius:2px;background:color-mix(in srgb,var(--fg),transparent 88%);overflow:hidden;}
-.pauta-total-barra i{display:block;height:100%;background:var(--primary);transform-origin:left;transition:transform var(--motion-base) var(--ease-standard);}
 /* Pauta sugerida en la ficha de un ramo vacío. */
 #screen-ramo .pauta-sugerida{
   margin:0 20px 1rem;padding:1rem;border:1px solid var(--border);border-radius:12px;
@@ -1350,23 +1339,156 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 }
 
 #m-pauta-error{margin:-3px 0 10px;font-size:.8125rem;color:var(--red);}
-.pauta-lista{border:1px solid var(--border);border-radius:8px;background:var(--card);overflow:hidden;}
-.pauta-fila{padding:4px 6px 4px 14px;}
-.pauta-fila+.pauta-fila{border-top:1px solid var(--border);}
-.pauta-fila-main{display:flex;align-items:center;gap:8px;}
-.pauta-fila input.pauta-nombre{flex:1;min-width:0;min-height:44px;padding:10px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--fg);font:inherit;font-size:1rem;}
-.pauta-peso{display:flex;align-items:center;flex:none;gap:3px;min-height:36px;padding:0 10px;border-radius:8px;background:var(--muted);cursor:text;}
-.pauta-peso input[type=text]{width:2.8em;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;text-align:right;}
-.pauta-peso span{font-size:.875rem;color:var(--fg3);}
-.pauta-peso:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary),transparent 60%);}
 .pauta-mas{display:flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--fg3);cursor:pointer;}
 .pauta-mas .ic{width:20px;height:20px;}
-.pauta-fila-extra{display:flex;align-items:center;gap:10px;min-height:32px;margin:-4px 46px 4px 0;font-size:.75rem;color:var(--fg2);}
-.pauta-cantidad{display:flex;align-items:center;gap:5px;}
-.pauta-cantidad input[type=text]{width:2.6em;padding:4px 2px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font:inherit;text-align:center;}
-.pauta-resto{min-height:32px;margin-left:auto;padding:0;border:0;background:none;color:var(--primary);font:600 .75rem var(--font-ui);cursor:pointer;}
 .pauta-agregar{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;border:0;border-top:1px solid var(--border);background:none;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:left;cursor:pointer;}
 .pauta-agregar span{font-size:1.25rem;font-weight:500;line-height:1;}
+/* Editor de ponderaciones: el mismo en la web, Android y iPhone. */
+#modal .modal-sheet:has(.ponderaciones-editor){
+  --fondo-hoja:var(--fondo-agrupado);background:var(--fondo-agrupado);
+  scroll-padding:150px 0 90px;
+}
+.app-nativa #modal .modal-sheet:has(.ponderaciones-editor){scroll-padding:190px 0 24px;}
+.pond-titulo .modal-title:focus{outline:none;}
+/* Sin la barra de la app, Guardar queda a mano aunque la lista sea larga. */
+html:not(.app-nativa) .ponderaciones-editor>.modal-btns{
+  position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);z-index:3;margin:0 -20px calc(-14px - env(safe-area-inset-bottom,0px) * .5);
+  padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px) * .5);border-top:1px solid var(--border);background:var(--fondo-agrupado);
+}
+.ponderaciones-editor{display:grid;gap:12px;min-width:0;color:var(--fg);}
+.pond-titulo{padding:0 2px 3px;}
+.pond-titulo .modal-title{margin:0;font-size:1.6875rem;line-height:1.12;font-weight:700;letter-spacing:-.035em;}
+.pond-titulo p{margin:4px 0 0;color:var(--fg2);font-size:.875rem;overflow-wrap:anywhere;}
+.pond-total{
+  position:sticky;top:-6px;z-index:3;display:grid;gap:8px;padding:12px 14px;
+  border:1px solid var(--border);border-radius:14px;background:var(--celda-agrupada);
+  --pond-avance:var(--primary);font-variant-numeric:tabular-nums;
+}
+/* Tapa la franja que queda sobre el total al desplazarse. */
+html:not(.app-nativa) .pond-total{box-shadow:0 -14px 0 3px var(--fondo-agrupado);}
+.app-nativa .pond-total{top:52px;}
+.pond-total[data-estado="falta"]{--pond-avance:var(--fg3);}
+.pond-total[data-estado="exceso"]{--pond-avance:var(--red);}
+.pond-total-linea{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;}
+.pond-total-numeros{display:flex;align-items:baseline;gap:6px;}
+.pond-total-numeros strong{font-size:1.625rem;line-height:1;font-weight:700;letter-spacing:-.035em;}
+.pond-total-numeros span{font-size:.8125rem;color:var(--fg2);}
+.pond-total-linea p{font-size:.8125rem;font-weight:650;color:var(--pond-avance);}
+.pond-medidor{height:6px;border-radius:6px;background:var(--border);overflow:hidden;}
+.pond-medidor i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--pond-avance);transform-origin:left center;}
+.pond-total button,.pond-deshacer button,.pond-agregar button{
+  min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:10px;
+  background:var(--primary-light);color:var(--primary);font-size:.875rem;font-weight:650;
+  line-height:1.25;cursor:pointer;
+}
+.pond-total button[hidden],.pond-grupo p[hidden]{display:none;}
+.pond-total button{margin-top:2px;}
+.pond-estado{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);}
+.ponderaciones-editor #m-pauta-error{margin:0 2px;font-size:.875rem;}
+.pond-deshacer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 12px;
+  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);font-size:.875rem;
+}
+.pond-deshacer span{min-width:0;overflow-wrap:anywhere;}
+.pond-deshacer small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;}
+.ponderaciones-editor h3{margin:0 2px 8px;font-size:1rem;font-weight:700;line-height:1.25;}
+.pond-lista{display:grid;gap:6px;list-style:none;}
+.pond-lista:empty{display:none;}
+.pond-fila{
+  position:relative;min-width:0;border-radius:12px;touch-action:pan-y;
+  scroll-margin-top:40px;
+}
+.pond-fila[data-gesto="mover"]{opacity:.68;}
+.pond-fila[data-destino]{outline:2px solid var(--primary);outline-offset:1px;}
+.pond-fila[data-gesto="quitar"]{background:var(--red-bg);}
+.pond-quitar-fondo{
+  position:absolute;inset:0 10px 0 auto;display:none;align-items:center;color:var(--red);
+  font-size:.875rem;font-weight:650;pointer-events:none;
+}
+.pond-fila[data-gesto="quitar"] .pond-quitar-fondo{display:flex;}
+.pond-fila-contenido{
+  position:relative;padding:4px 6px 4px 11px;border:1px solid var(--border);border-radius:inherit;
+  background:var(--celda-agrupada);transform:translateX(var(--pond-desliza,0px));
+}
+.pond-fila-grupo .pond-fila-contenido{padding-bottom:10px;}
+.pond-fila-cabeza{display:grid;grid-template-columns:minmax(0,1fr) 5rem 44px;gap:4px;align-items:center;}
+@media (max-width:359px){
+  .pond-fila-cabeza{grid-template-columns:minmax(0,1fr) 4.375rem 44px;gap:1px;}
+  .pond-fila-cabeza .pond-peso{padding:0 5px;}
+}
+#modal-content .ponderaciones-editor input[type="text"],#modal-content .ponderaciones-editor select{
+  min-width:0;min-height:44px;font-size:1rem;
+}
+.pond-fila-cabeza input.pauta-nombre{
+  width:100%;padding:7px 0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:1rem;
+}
+.pond-fila-grupo .pauta-nombre{font-weight:650;}
+.pond-peso{display:flex;align-items:center;gap:2px;padding:0 7px;background:var(--muted);border-radius:9px;color:var(--fg2);}
+.pond-peso input[type="text"]{
+  width:100%;padding:0;border:0;background:transparent;color:var(--fg);
+  font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;
+}
+.pond-peso span{font-size:.8125rem;}
+.pond-peso:focus-within{outline:2px solid var(--primary);outline-offset:1px;}
+.pond-fila-cabeza .pauta-mas{touch-action:none;cursor:grab;color:var(--fg2);}
+.pond-fila-cabeza .pauta-mas:active{cursor:grabbing;}
+.pond-menu .user-menu-item{min-height:44px;}
+.pond-grupo{
+  display:grid;gap:6px;margin:3px 3px 0 0;padding:6px 8px 8px;border-radius:9px;background:var(--muted);
+}
+.pond-resumen{margin:-3px 0 6px;color:var(--fg2);font-size:.8125rem;line-height:1.3;font-variant-numeric:tabular-nums;}
+.pond-resumen:empty{display:none;}
+.pond-cantidad{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--fg2);font-size:.875rem;}
+.pond-cantidad input[type="text"],.pond-atajo input[type="text"]{
+  max-width:100%;flex:none;width:3.125rem;padding:0 4px;border:1px solid var(--border2);border-radius:8px;
+  background:var(--celda-agrupada);color:var(--fg);font:inherit;font-variant-numeric:tabular-nums;text-align:center;
+}
+.pond-grupo p{color:var(--fg2);font-size:.8125rem;line-height:1.3;}
+.pond-agregar{display:grid;grid-template-columns:4fr 5fr;gap:6px;}
+.pond-lista:not(:empty)+.pond-agregar{margin-top:8px;}
+.pond-agregar span{margin-right:3px;font-size:1.15em;}
+.pond-panel{
+  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);
+}
+.pond-panel>summary,.pond-atajo>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;overflow-wrap:anywhere;
+}
+.pond-panel>summary::-webkit-details-marker,.pond-atajo>summary::-webkit-details-marker{display:none;}
+.pond-panel>summary::after,.pond-atajo>summary::after{
+  content:"";width:8px;height:8px;margin-right:3px;flex:none;
+  border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(-45deg);
+}
+.pond-panel[open]>summary::after,.pond-atajo[open]>summary::after{transform:translateY(-2px) rotate(45deg);}
+.pond-panel strong,.pond-atajo strong{font-size:.9375rem;font-weight:650;}
+.pond-panel summary small,.pond-atajo summary small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;line-height:1.3;}
+.pond-atajos-cuerpo{padding:0 10px 3px;}
+.pond-atajo{border-top:1px solid var(--border);}
+.pond-atajo>summary{padding:8px 2px;min-height:54px;}
+.pond-atajo form{
+  display:grid;gap:8px;margin:0 0 8px;padding:8px;border-radius:9px;background:var(--muted);
+}
+.pond-atajo-campos{display:flex;align-items:end;flex-wrap:wrap;gap:6px 15px;}
+.pond-atajo-campos label.pond-atajo-nombre{flex:1 1 100%;}
+.pond-atajo-campos label.pond-atajo-nombre input[type="text"]{width:100%;text-align:left;padding:0 10px;}
+.pond-atajo-campos label{display:grid;gap:4px;color:var(--fg2);font-size:.8125rem;}
+.pond-atajo [role="alert"]{color:var(--red);font-size:.875rem;}
+.pond-atajo [role="alert"]:empty{display:none;}
+.pond-atajo .btn-primary{min-height:44px;margin:0;padding:0 12px;border-radius:9px;}
+.pond-reglas-cuerpo{padding:0 10px 6px;}
+.pond-reglas-cuerpo h3{margin:9px 0 2px;font-size:.875rem;}
+#modal-content .ponderaciones-editor .pond-reglas-cuerpo .editor-reglas{
+  margin:0;border-top:1px solid var(--border);font-size:.875rem;overflow-wrap:anywhere;
+}
+#modal-content .ponderaciones-editor .editor-reglas>summary{padding:0 4px;color:var(--fg);}
+#modal-content .ponderaciones-editor .editor-reglas-campos{padding:8px;min-width:0;}
+#modal-content .ponderaciones-editor .pauta-requisito{padding:7px;}
+#modal-content .ponderaciones-editor .pauta-requisito-eval{padding:5px 10px;}
+#modal-content .ponderaciones-editor .pauta-requisito-eval span{overflow-wrap:anywhere;}
+#modal-content .ponderaciones-editor :is(input[type=checkbox],input[type=radio]){accent-color:var(--primary);}
+#modal-content .ponderaciones-editor .pauta-requisito-efecto select{padding:4px;}
+#modal-content .ponderaciones-editor .pauta-plantillas button{min-height:44px;}
+#modal-content .ponderaciones-editor .pauta-copiar select{width:50%;}
 .profesor-info{font-size:.8125rem;line-height:1.5;color:var(--fg2);margin:0 0 16px;}
 .profesor-form{display:grid;gap:8px;min-width:0;}
 .profesor-form-cuerpo,.profesor-form-campos,.profesor-form-vista,.profesor-form-acciones{display:grid;gap:8px;min-width:0;}
@@ -2408,6 +2530,13 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .modal-sheet:has(.sim-cats) .modal-btns{flex:none;margin-top:0;}
 .modal-sheet:has(.sim-cats) .modal-btns button{min-height:48px;}
 .modal-sheet:has(.sim-cats) #sim-commit-btn:not(:disabled){background:var(--primary);color:var(--primary-fg);}
+/* Con el teclado abierto en un teléfono bajo, el resumen fijo no dejaba alto
+   para la lista y se escribía sin ver el campo: se desplaza la hoja entera. */
+@media(max-width:767px) and (max-height:520px){
+  .modal-sheet:has(.sim-cats){overflow-y:auto;}
+  .modal-sheet:has(.sim-cats) #modal-content{flex:none;}
+  .sim-cats{flex:none;overflow:visible;}
+}
 .sim-falta-btn:focus-visible,.sim-falta-x:focus-visible,.sim-falta select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 @media(min-width:768px){
   .modal-overlay:has(.sim-cats){align-items:center;}
@@ -3264,7 +3393,9 @@ body{background-image:none;-webkit-font-smoothing:antialiased;}
    topeada en 680px; al soltar ese tope, el dato sigue la línea hasta el borde. */
 #home-gpa-sub{grid-column:2;grid-row:2;align-self:center;justify-self:end;flex-direction:column;gap:3px;margin:0;text-align:right;color:var(--fg3);font-variant-numeric:tabular-nums;}
 #home-gpa-sub strong{color:var(--fg);font-size:1.25rem;font-weight:500;letter-spacing:-.035em;}
-#home-gpa-sub span{white-space:nowrap;}
+/* Android agranda la letra sin avisarle al CSS: si no cabe, baja de línea en vez
+   de quedar debajo del promedio. */
+#home-gpa-sub span{white-space:normal;}
 #home-gpa-method{margin-top:12px;}
 .gpa-tags{gap:12px;margin-top:12px;}
 .gpa-tag{padding:0;background:none;font-size:.6875rem;font-weight:400;}
@@ -7053,8 +7184,8 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 #modal-content .pauta-requisito-efecto select{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font:inherit;font-size:.9375rem;}
 #modal-content .pauta-requisito-nota[hidden]{display:none;}
 #modal-content .pauta-requisito-quitar{justify-self:start;min-height:44px;padding:0 4px;background:none;border:0;color:var(--fg2);text-decoration:underline;cursor:pointer;}
-#modal-content #m-exi-detalle{display:grid;gap:8px;}
-#modal-content #m-exi-detalle[hidden]{display:none;}
+#modal-content #m-exi-detalle,#modal-content #m-ree-detalle{display:grid;gap:8px;}
+#modal-content #m-exi-detalle[hidden],#modal-content #m-ree-detalle[hidden]{display:none;}
 #modal-content .pauta-exi-minimo{display:grid;gap:8px;padding:8px 0;border-top:1px solid var(--border);}
 
 /* Marcar evaluaciones por ramo: alumnos en filas, evaluaciones en columnas. */
@@ -8170,6 +8301,11 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-form:has([data-paso="abriendo"],[data-paso="descargando"],[data-paso="leyendo"],[data-paso="comprobando"]) .programa-pdf-elegir,
 .programa-pdf-form:has([data-paso="subiendo"],[data-paso="confirmando"]) button[type=submit]{display:none;}
 .programa-pdf-elegir:has(input:disabled){cursor:default;}
+.programa-pdf-camara{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 8px;cursor:pointer;}
+.programa-pdf-camara[hidden],.programa-pdf-form[data-enviando] .programa-pdf-camara,
+.programa-pdf-form:has([data-paso="fotos"],[data-paso="abriendo"],[data-paso="descargando"],[data-paso="leyendo"],[data-paso="comprobando"]) .programa-pdf-camara{display:none;}
+.programa-pdf-camara input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.programa-pdf-camara:focus-within{outline:2px solid var(--primary);outline-offset:2px;}
 .programa-pdf-form .modal-btns{justify-content:flex-end;}
 .programa-pdf-form .btn-cancel{flex:0 0 auto;min-width:44px;background:transparent;color:var(--fg2);}
 .programa-pdf-archivo,.programa-pdf-privacidad,.programa-pdf-error{margin:8px 0;font-size:.875rem;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere;}
@@ -8505,6 +8641,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rc-nombre.rr-sigla{margin:-10px 0 14px;font-size:.9375rem;font-weight:500;color:var(--fg2);font-variant-numeric:tabular-nums;}
 :root .rr-cifras-linea{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 8px;line-height:1.4;font-size:.875rem;color:var(--fg2);}
 :root .rr-cifras-linea b{color:var(--fg);font-variant-numeric:tabular-nums;}
+:root .rp-fuentes{font-size:.75rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .rp-mas-ramos{display:block;min-height:44px;margin:0 auto;}
+:root .rp-lista .rp-opinar{margin-top:16px;}
+:root .rp-opinar .bo-nombre{white-space:normal;}
 :root .rp-pocos,:root .rp-vacio{margin:0;font-size:.8125rem;color:var(--fg2);}
 :root .rp-vacio{margin:16px 0;}
 :root .rp-coord{display:block;padding-top:10px;border-top:1px solid var(--border);font-size:.8125rem;color:var(--fg2);}
@@ -8902,6 +9042,16 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ramo-chip.ramo-meta,#screen-ramo.ficha-v2 .ramo-chip:not(.good):not(.warn):not(.bad){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:none;width:100%;padding:14px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:.9375rem;font-weight:400;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje{flex:1 1 14rem;min-width:0;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje strong{font-size:1.0625rem;font-weight:700;}
+#screen-ramo.ficha-v2 .ficha-pronostico{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 .ficha-pronostico[hidden]{display:none;}
+#screen-ramo.ficha-v2 .ficha-pronostico .ficha-lbl{margin:0;color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico p{margin:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-notas{height:46px;margin-top:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico :is(.escala-cuatro,.escala-ext){color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-cuatro::before{top:-18px;width:2px;height:15px;margin-left:-1px;background:var(--fg);}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-rango{margin-top:2px;font-size:1.375rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-frase{margin-top:8px;font-size:.9375rem;line-height:1.4;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-pie{margin-top:6px;color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action[hidden]{display:none;}
@@ -9108,7 +9258,6 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 }
 
 /* El total del editor de pauta se pega justo bajo la barra de la hoja. */
-.app-nativa .pauta-total{top:44px;}
 
 /* Interacción nativa: raíz inmóvil; el contenido, los campos y los textos
    copiables conservan su comportamiento. HIG Layout, Haptics y Motion. */
@@ -9125,8 +9274,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    a la vista, que antes se salía. Con el teclado abierto rige el mínimo. */
 /* El WebView de Android (Chrome) dibuja una flecha ▼ en los campos con
    sugerencias (datalist) al enfocarlos; iOS no. Se esconde para que se vean
-   iguales: las sugerencias siguen apareciendo al escribir. */
-.app-nativa input[list]::-webkit-calendar-picker-indicator{display:none;}
+   iguales: las sugerencias siguen apareciendo al escribir. `display:none` no
+   sirve: Chrome la muestra igual. */
+.app-nativa input[list]::-webkit-calendar-picker-indicator{width:0;margin:0;padding:0;opacity:0;}
 .app-nativa #tenant-grid,.app-nativa #carrera-grid{max-height:clamp(168px,calc(100dvh - 454px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),560px);}
 .app-nativa body:has(#modal.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa body:has(.confirm-overlay.open) .app .screen>.scroll{overflow-y:hidden;}
@@ -9354,140 +9504,6 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
   .app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{background:var(--muted);border-color:var(--fg3);}
   .app-nativa .hoja-barra{background:var(--fondo-hoja);}
 }
-
-/* Editor de ponderaciones para iPhone. */
-.app-nativa #modal .modal-sheet:has(.ponderaciones-ios){
-  --fondo-hoja:var(--fondo-agrupado);
-  scroll-padding-top:190px;
-}
-.app-nativa .ponderaciones-ios{display:grid;gap:12px;min-width:0;color:var(--fg);}
-.app-nativa .pond-titulo{padding:0 2px 3px;}
-.app-nativa .pond-titulo .modal-title{margin:0;font-size:1.6875rem;line-height:1.12;font-weight:700;letter-spacing:-.035em;}
-.app-nativa .pond-titulo p{margin:4px 0 0;color:var(--fg2);font-size:.875rem;overflow-wrap:anywhere;}
-.app-nativa .pond-total{
-  position:sticky;top:52px;z-index:3;display:grid;gap:8px;padding:12px 14px;
-  border:1px solid var(--border);border-radius:14px;background:var(--celda-agrupada);
-  --pond-avance:var(--primary);font-variant-numeric:tabular-nums;
-}
-.app-nativa .pond-total[data-estado="falta"]{--pond-avance:var(--fg3);}
-.app-nativa .pond-total[data-estado="exceso"]{--pond-avance:var(--red);}
-.app-nativa .pond-total-linea{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;}
-.app-nativa .pond-total-numeros{display:flex;align-items:baseline;gap:6px;}
-.app-nativa .pond-total-numeros strong{font-size:1.625rem;line-height:1;font-weight:700;letter-spacing:-.035em;}
-.app-nativa .pond-total-numeros span{font-size:.8125rem;color:var(--fg2);}
-.app-nativa .pond-total-linea p{font-size:.8125rem;font-weight:650;color:var(--pond-avance);}
-.app-nativa .pond-medidor{height:6px;border-radius:6px;background:var(--muted);overflow:hidden;}
-.app-nativa .pond-medidor i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--pond-avance);transform-origin:left center;}
-.app-nativa .pond-total button,.app-nativa .pond-deshacer button,.app-nativa .pond-agregar button{
-  min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:10px;
-  background:var(--primary-light);color:var(--primary);font-size:.875rem;font-weight:650;
-  line-height:1.25;cursor:pointer;
-}
-.app-nativa .pond-total button[hidden],.app-nativa .pond-grupo p[hidden]{display:none;}
-.app-nativa .pond-total button{margin-top:2px;}
-.app-nativa .pond-estado{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);}
-.app-nativa .ponderaciones-ios #m-pauta-error{margin:0 2px;font-size:.875rem;}
-.app-nativa .pond-deshacer{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 12px;
-  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);font-size:.875rem;
-}
-.app-nativa .pond-deshacer span{min-width:0;overflow-wrap:anywhere;}
-.app-nativa .pond-deshacer small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;}
-.app-nativa .ponderaciones-ios h3{margin:0 2px 8px;font-size:1rem;font-weight:700;line-height:1.25;}
-.app-nativa .pond-lista{display:grid;gap:6px;list-style:none;}
-.app-nativa .pond-lista:empty{display:none;}
-.app-nativa .pond-fila{
-  position:relative;min-width:0;border-radius:12px;touch-action:pan-y;
-  scroll-margin-top:40px;
-}
-.app-nativa .pond-fila[data-gesto="mover"]{opacity:.68;}
-.app-nativa .pond-fila[data-destino]{outline:2px solid var(--primary);outline-offset:1px;}
-.app-nativa .pond-fila[data-gesto="quitar"]{background:var(--red-bg);}
-.app-nativa .pond-quitar-fondo{
-  position:absolute;inset:0 10px 0 auto;display:none;align-items:center;color:var(--red);
-  font-size:.875rem;font-weight:650;pointer-events:none;
-}
-.app-nativa .pond-fila[data-gesto="quitar"] .pond-quitar-fondo{display:flex;}
-.app-nativa .pond-fila-contenido{
-  position:relative;padding:4px 6px 4px 11px;border:1px solid var(--border);border-radius:inherit;
-  background:var(--celda-agrupada);transform:translateX(var(--pond-desliza,0px));
-}
-.app-nativa .pond-fila-grupo .pond-fila-contenido{padding-bottom:10px;}
-.app-nativa .pond-fila-cabeza{display:grid;grid-template-columns:minmax(0,1fr) 80px 44px;gap:4px;align-items:center;}
-.app-nativa #modal-content .ponderaciones-ios input[type="text"],.app-nativa #modal-content .ponderaciones-ios select{
-  min-width:0;min-height:44px;font-size:1rem;
-}
-.app-nativa .pond-fila-cabeza input.pauta-nombre{
-  width:100%;padding:7px 0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:1rem;
-}
-.app-nativa .pond-fila-grupo .pauta-nombre{font-weight:650;}
-.app-nativa .pond-peso{display:flex;align-items:center;gap:2px;padding:0 7px;background:var(--muted);border-radius:9px;color:var(--fg2);}
-.app-nativa .pond-peso input[type="text"]{
-  width:100%;padding:0;border:0;background:transparent;color:var(--fg);
-  font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;
-}
-.app-nativa .pond-peso span{font-size:.8125rem;}
-.app-nativa .pond-peso:focus-within{outline:2px solid var(--primary);outline-offset:1px;}
-.app-nativa .pond-fila-cabeza .pauta-mas{touch-action:none;cursor:grab;color:var(--fg2);}
-.app-nativa .pond-fila-cabeza .pauta-mas:active{cursor:grabbing;}
-.app-nativa .pond-menu .user-menu-item{min-height:44px;}
-.app-nativa .pond-grupo{
-  display:grid;gap:6px;margin:3px 3px 0 0;padding:6px 8px 8px;border-radius:9px;background:var(--muted);
-}
-.app-nativa .pond-cantidad{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--fg2);font-size:.875rem;}
-.app-nativa .pond-cantidad input[type="text"],.app-nativa .pond-atajo input[type="text"]{
-  max-width:100%;width:3.125rem;padding:0 4px;border:1px solid var(--border2);border-radius:8px;
-  background:var(--celda-agrupada);color:var(--fg);font:inherit;font-variant-numeric:tabular-nums;text-align:center;
-}
-.app-nativa .pond-casillas{display:grid;grid-template-columns:repeat(auto-fill,minmax(27px,1fr));gap:5px;}
-.app-nativa .pond-casillas:empty{display:none;}
-.app-nativa .pond-casillas span{
-  display:grid;place-items:center;min-height:25px;border:1px solid var(--border2);border-radius:6px;
-  background:var(--celda-agrupada);color:var(--fg2);font-size:.75rem;font-variant-numeric:tabular-nums;
-}
-.app-nativa .pond-grupo p{color:var(--fg2);font-size:.8125rem;line-height:1.3;}
-.app-nativa .pond-agregar{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-.app-nativa .pond-lista:not(:empty)+.pond-agregar{margin-top:8px;}
-.app-nativa .pond-agregar span{margin-right:3px;font-size:1.15em;}
-.app-nativa .pond-panel{
-  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);
-}
-.app-nativa .pond-panel>summary,.app-nativa .pond-atajo>summary{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;overflow-wrap:anywhere;
-}
-.app-nativa .pond-panel>summary::-webkit-details-marker,.app-nativa .pond-atajo>summary::-webkit-details-marker{display:none;}
-.app-nativa .pond-panel>summary::after,.app-nativa .pond-atajo>summary::after{
-  content:"";width:8px;height:8px;margin-right:3px;flex:none;
-  border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(-45deg);
-}
-.app-nativa .pond-panel[open]>summary::after,.app-nativa .pond-atajo[open]>summary::after{transform:translateY(-2px) rotate(45deg);}
-.app-nativa .pond-panel strong,.app-nativa .pond-atajo strong{font-size:.9375rem;font-weight:650;}
-.app-nativa .pond-panel summary small,.app-nativa .pond-atajo summary small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;line-height:1.3;}
-.app-nativa .pond-atajos-cuerpo{padding:0 10px 3px;}
-.app-nativa .pond-atajo{border-top:1px solid var(--border);}
-.app-nativa .pond-atajo>summary{padding:8px 2px;min-height:54px;}
-.app-nativa .pond-atajo form{
-  display:grid;gap:8px;margin:0 0 8px;padding:8px;border-radius:9px;background:var(--muted);
-}
-.app-nativa .pond-atajo-campos{display:flex;align-items:end;flex-wrap:wrap;gap:6px 15px;}
-.app-nativa .pond-atajo-campos label{display:grid;gap:4px;color:var(--fg2);font-size:.8125rem;}
-.app-nativa .pond-atajo [role="alert"]{color:var(--red);font-size:.875rem;}
-.app-nativa .pond-atajo [role="alert"]:empty{display:none;}
-.app-nativa .pond-atajo .btn-primary{min-height:44px;margin:0;padding:0 12px;border-radius:9px;}
-.app-nativa .pond-reglas-cuerpo{padding:0 10px 6px;}
-.app-nativa .pond-reglas-cuerpo h3{margin:9px 0 2px;font-size:.875rem;}
-.app-nativa #modal-content .ponderaciones-ios .pond-reglas-cuerpo .editor-reglas{
-  margin:0;border-top:1px solid var(--border);font-size:.875rem;overflow-wrap:anywhere;
-}
-.app-nativa #modal-content .ponderaciones-ios .editor-reglas>summary{padding:0 4px;color:var(--fg);}
-.app-nativa #modal-content .ponderaciones-ios .editor-reglas-campos{padding:8px;min-width:0;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito{padding:7px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-eval{padding:5px 10px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-eval span{overflow-wrap:anywhere;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-efecto select{padding:4px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-plantillas button{min-height:44px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-copiar select{width:50%;}
 
 /* ═══ iPAD EN LA APP ═════════════════════════════════════════════════════
    La app nació de teléfono y en iPad heredaba la web: el riel lateral de la

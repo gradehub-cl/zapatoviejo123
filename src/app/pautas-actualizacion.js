@@ -369,7 +369,7 @@ function repararEvaluacionesRepetidas(r){
   r.categorias=r.categorias.filter(c=>!fuera.has(c&&c.id));
   Object.keys(mapa).forEach(desde=>{r.gates=unificarCategoriaEnReglas(r.gates,desde,mapa[desde]);});
   if(Array.isArray(r.ausenciasJustificadas))r.ausenciasJustificadas=[...new Set(traducirIdsCategoria(r.ausenciasJustificadas,mapa))];
-  ['reglasAusenciaJustificada','reglasAusenciaJustificadaUsuario','bonus','reemplazosOptativos'].forEach(k=>{if(r[k])r[k]=traducirIdsCategoria(r[k],mapa);});
+  ['reglasAusenciaJustificada','reglasAusenciaJustificadaUsuario','bonus','bonusPropio','reemplazosOptativos','reemplazoPropio'].forEach(k=>{if(r[k])r[k]=traducirIdsCategoria(r[k],mapa);});
   return true;
 }
 // Una evaluación absorbe a otra: sus reglas apuntan a la que queda y las que

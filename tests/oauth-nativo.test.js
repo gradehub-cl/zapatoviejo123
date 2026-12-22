@@ -59,7 +59,7 @@ const espera = () => new Promise(r => setTimeout(r, 0));
   a.oyentes.appUrlOpen({ url: 'https://gradehub.cl/otra' }); await espera();
   chk('otro enlace se ignora', a.llamadas.canje.length === 1);
   a.oyentes.appUrlOpen({ url: 'cl.gradehub.app://login-callback?error=access_denied&error_description=cancelado' }); await espera(); await espera();
-  chk('sin código no canjea ni entra, y lo dice', a.llamadas.canje.length === 1 && a.run('__entradas') === 1 && /No pudimos iniciar sesión con Google/.test(a.ids['auth-error'].textContent));
+  chk('sin código no canjea ni entra, y lo dice', a.llamadas.canje.length === 1 && a.run('__entradas') === 1 && /No terminaste de entrar/.test(a.ids['auth-error'].textContent));
 
   console.log('\n=== La web queda igual ===');
   const w = app(false);
