@@ -23,6 +23,7 @@ function pintarSubtituloAuth(){
   const centro=typeof textoAuthCentro==='function'?textoAuthCentro():'';
   if(sub)sub.textContent=centro&&!profesor?centro:profesor?'Entra para publicar tus clases particulares.'
     :authMode==='login'?'Tus notas, tu promedio y cuánto te falta para aprobar.':'Guarda tus notas y revísalas desde cualquier dispositivo.';
+  if(typeof pintarInvitacionAcceso==='function')pintarInvitacionAcceso(!profesor&&!centro);
   if(boton)boton.textContent=profesor?'Soy estudiante':'Soy profesor particular';
   const botonCentro=document.getElementById('auth-centro');
   if(botonCentro)botonCentro.textContent=typeof entradaCentro==='function'&&entradaCentro()?'Soy estudiante':'Soy centro de alumnos';

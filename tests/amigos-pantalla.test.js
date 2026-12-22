@@ -341,7 +341,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('al cerrar sesión se deja de revisar',run('_amigosTimer')===null&&run('_amigosFirma')===null);
 
   console.log('\n=== El link de invitación abre la app ===');
-  ctx.URL=URL;const guardados=[];const setOriginal=ctx.sessionStorage.setItem;ctx.sessionStorage.setItem=(k,v)=>guardados.push([k,v]);
+  ctx.URL=URL;const guardados=[];const setOriginal=ctx.localStorage.setItem;ctx.localStorage.setItem=(k,v)=>guardados.push([k,v]);
   chk('gradehub.cl/?amigo= se recibe y se guarda para «Agregar»',run(`recibirLinkAmigo('https://gradehub.cl/?amigo=Beto_Ej')`)===true&&guardados.at(-1)[1]==='beto_ej');
   const tokenEnlace='10000000-0000-4000-8000-000000000001';
   for(const prefijo of ['https://gradehub.cl/unirse#','cl.gradehub.app://grupo#']){
@@ -351,13 +351,13 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   run('enlaceGrupoPendiente=null');
   chk('con @ también',run(`recibirLinkAmigo('https://gradehub.cl/?amigo=%40ana.s')`)===true&&guardados.at(-1)[1]==='ana.s');
   chk('otro dominio, otra ruta o un username raro no',[`'https://otro.cl/?amigo=beto'`,`'https://gradehub.cl/x?amigo=beto'`,`'https://gradehub.cl/?amigo=a'`,`'https://gradehub.cl/?amigo=<b>'`,`'https://gradehub.cl/'`,`'cl.gradehub.app://amigos'`,`null`].every(x=>run(`recibirLinkAmigo(${x})`)===false));
-  ctx.sessionStorage.setItem=setOriginal;
+  ctx.localStorage.setItem=setOriginal;
   chk('la app lo atiende antes que los widgets y después del login con Apple/Google',/startsWith\(VUELTA_NATIVA\)\)volverDeOAuthNativo\(url\);\n\s*else if\(typeof recibirLinkAmigo==='function'&&recibirLinkAmigo\(url\)\)return;/.test(fs.readFileSync(raiz+'src/app-session/oauth-y-recuperacion.js','utf8')));
   chk('la app declara el dominio asociado',/<string>applinks:gradehub\.cl<\/string>/.test(fs.readFileSync(raiz+'ios/App/App/App.entitlements','utf8')));
 
   console.log('\n=== Un link no saca a nadie del onboarding ===');
-  {const guardado={},ssOriginal=ctx.sessionStorage,showTabOriginal=run('showTab'),cerrar=run('alCancelarAgregarRamo');
-   ctx.sessionStorage={getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v);},removeItem:k=>{delete guardado[k];}};
+  {const guardado={},ssOriginal=ctx.localStorage,showTabOriginal=run('showTab'),cerrar=run('alCancelarAgregarRamo');
+   ctx.localStorage={getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v);},removeItem:k=>{delete guardado[k];}};
    ctx.__tabs=[];run(`showTab=t=>{globalThis.__tabs.push(t);};amigosDisponibleCache=true;amigosEstadoCache={username:null};enlaceGrupoPendiente=null;currentUser={id:'00000000-0000-4000-8000-000000000001'};`);
    guardado.gradehub_enlace_grupo=tokenEnlace;
    run('S.onboardingDone=false;abrirAmigoPendiente()');
@@ -372,7 +372,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    chk('el link de un amigo sin username también lleva a elegirlo, y no se pierde',ctx.__tabs.join()==='amigos'&&guardado.gradehub_amigo_pendiente==='beto_ej');
    delete guardado.gradehub_amigo_pendiente;run('alCancelarAgregarRamo=null;mostrarRamosCargados(2,1)');
    chk('sin link esperando, la hoja del onboarding se cierra como siempre',run('alCancelarAgregarRamo')===null);
-   ctx.sessionStorage=ssOriginal;ctx.showTab=showTabOriginal;ctx.alCancelarAgregarRamo=cerrar;run('amigosEstadoCache=null;amigosDisponibleCache=false;enlaceGrupoPendiente=null');}
+   ctx.localStorage=ssOriginal;ctx.showTab=showTabOriginal;ctx.alCancelarAgregarRamo=cerrar;run('amigosEstadoCache=null;amigosDisponibleCache=false;enlaceGrupoPendiente=null');}
 
   console.log('\n=== Mensajes ===');
   chk('los del SQL se muestran con mayúscula',run(`mensajeErrorAmigos({message:'ese username ya está ocupado'})`)==='Ese username ya está ocupado');
