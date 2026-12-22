@@ -76,9 +76,10 @@ Reglas para quien escribe SQL:
 - **Lo de una sola vez** (respaldos, limpiezas, la prueba de aislamiento) lleva
   `-- sql-produccion: manual` en la primera línea.
 
-Se descartó aplicarlo desde GitHub Actions con aprobación: con el repo privado en
-el plan gratis de la organización, GitHub no ofrece *Required reviewers* y la
-contraseña de la base quedaría al alcance de cualquier rama.
+No se aplica desde GitHub Actions. Se descartó cuando el repo era privado, porque
+el plan gratis no ofrecía *Required reviewers* y la contraseña de la base quedaba
+al alcance de cualquier rama. El repo es público desde el 2026-11-11, así que esa
+razón hay que revisarla antes de volver a proponerlo.
 
 ### Orden del SQL de Clases y sus métricas
 

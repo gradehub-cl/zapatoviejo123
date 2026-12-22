@@ -129,8 +129,8 @@ Luego quita el bundle del índice con `git rm --cached <archivo.js>`, reconstruy
 con `npm run build -- --recrear` y corre la suite. Verifica que todo el cambio de
 tu PR esté en las fuentes; los generados nunca son la fuente de verdad.
 
-Los carriles por persona se conservan sobre `src/<nombre-del-script>/`; el
-contenido de `src/data/` sigue repartido por universidad. Esta reorganización no
+No hay carriles por persona: cualquiera puede tocar cualquier carpeta de `src/`.
+El contenido de `src/data/` se reparte por universidad. La separación en fuentes no
 cambia el modelo, almacenamiento, permisos, SQL, métricas ni cálculos. Cuentas
 existentes y nuevas reciben el mismo código de la app.
 
