@@ -118,6 +118,8 @@ atras(`__abierto=null`);
 chk('un QR abierto se cierra solo él',atras(`var __todos=document.querySelectorAll,__cerrado=0;document.querySelectorAll=s=>s==='dialog[open]'?[{close(){__cerrado++}}]:[];atrasAndroid(true)`)==='dialogo'&&atras('__cerrado')===1);
 atras(`document.querySelectorAll=s=>s.startsWith('#modal.open')?[{textContent:'Volver a comprobar',matches:()=>false,getClientRects:()=>[1],click(){__pasos.push('mal')}},{textContent:'← Volver',matches:()=>false,getClientRects:()=>[1],click(){__pasos.push('volver')}}]:[]`);
 chk('una hoja con pasos vuelve al anterior en vez de cerrarse',atras(`atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='volver');
+atras(`document.querySelectorAll=s=>s.startsWith('#modal.open')?[{textContent:'Cancelar',matches:s=>s.includes('[data-rc-cancelar]'),getClientRects:()=>[1],click(){__pasos.push('lista')}}]:[]`);
+chk('al opinar de un ramo hace lo mismo que Cancelar, que vuelve a la lista',atras(`atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='lista');
 atras(`document.querySelectorAll=__todos;__pantalla='';__id=document.getElementById;document.getElementById=id=>id===__pantalla?{classList:{contains:()=>true}}:null;obBack=()=>__pasos.push('obBack');obPasos=()=>[1,2,3]`);
 chk('el onboarding vuelve un paso',atras(`__pantalla='screen-onboard';obStep=2;atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='obBack');
 chk('y en el primero no cierra la sesión: la app se va al fondo',atras(`obStep=1;atrasAndroid(false)`)==='fondo'&&atras('__pasos.pop()')==='fondo');
