@@ -361,9 +361,19 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
     }
     showTab(NAV_TABS[next]);
   }
+  // El sistema se quedó con el gesto: en Android, volver deslizando desde
+  // cualquier borde. Antes contaba como soltar y también cambiaba de pestaña.
+  function onCancel(){
+    escucharMovimiento(false);
+    tracking=false;
+    document.querySelector('.app').classList.remove('dragging');
+    if(!dragging)return;
+    dragging=false;
+    setTabTransforms(currentTabIdx,0);
+  }
   document.addEventListener('touchstart',onStart,{passive:true});
   document.addEventListener('touchend',onEnd,{passive:true});
-  document.addEventListener('touchcancel',onEnd,{passive:true});
+  document.addEventListener('touchcancel',onCancel,{passive:true});
 })();
 
 // Deslizar desde el borde izquierdo para salir de un ramo (solo en la app),
