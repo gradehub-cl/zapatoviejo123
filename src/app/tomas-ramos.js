@@ -239,7 +239,7 @@ function idAvisoToma(id,fase){
 // La noche anterior a las 20:00 y 15 minutos antes. Función pura.
 function avisosDeTomas(estado=S,ahora=Date.now()){
   const plan=planParaTomas(estado),nrc=plan&&!plan.manual?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
-  return tomasOrdenadas(estado,ahora).flatMap(t=>{
+  return tomasOrdenadas(estado).flatMap(t=>{
     const noche=new Date(t.inicio);noche.setDate(noche.getDate()-1);noche.setHours(20,0,0,0);
     const nombre=t.nombre.toLowerCase();
     return [
