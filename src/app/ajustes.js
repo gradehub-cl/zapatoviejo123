@@ -143,7 +143,7 @@ function openSettings(){
       <div id="s-carrera-grid" class="settings-carrera-grid"></div>
       <label class="modal-label">Semestre de carrera</label>
       <div class="sem-grid" id="s-sem-grid"></div>
-      ${!soloProfesor&&(settingsVerano||temporadaVerano())?`<label class="sp-semestre ajustes-verano"><input type="checkbox" id="s-verano"${settingsVerano?' checked':''} data-al-cambiar="marcarVeranoAjustes" data-args="[&quot;$marcado&quot;]"><span>Estoy ${esc(enPeriodoVerano(nombreVerano(settingsTenant)))}<small>Tus ramos de ahora se archivan como ${esc(nombreVerano(settingsTenant)+' '+(anioVeranoActual()||finDeVerano().slice(0,4)))}. El 1 de marzo vuelves solo al semestre.</small></span></label>`:''}
+      ${!soloProfesor&&(settingsVerano||temporadaVerano())?`<label class="sp-semestre ajustes-verano"><input type="checkbox" id="s-verano"${settingsVerano?' checked':''} data-al-cambiar="marcarVeranoAjustes" data-args="[&quot;$marcado&quot;]"><span>Estoy ${esc(enPeriodoVerano(nombreVerano(settingsTenant)))}<small>${esc(textoVeranoAjustes(nombreVerano(settingsTenant)+' '+(anioVeranoActual()||finDeVerano().slice(0,4))))} El 1 de marzo vuelves solo al semestre.</small></span></label>`:''}
       ${guardarBtn()}
       <!-- Aparte y al final: no se guarda con el botón de arriba, abre otra hoja.
            Entre Carrera y Semestre partía en dos lo que ese botón guarda, y el
@@ -520,7 +520,7 @@ function openSettings(){
     const cambioUni=settingsTenant!==S.tenant;
     S.userName=name;S.userApellido=apellido;S.careerSemestre=settingsSem;S.carrera=settingsCarrera;S.carreraNombre=settingsCarreraNombre;S.tenant=settingsTenant;
     // Solo cambia si se tocó: así no se alarga ni se acorta un verano vigente.
-    if(!soloProfesor&&settingsVerano!==enVerano())S.verano=settingsVerano?{hasta:finDeVerano()}:null;
+    if(!soloProfesor&&settingsVerano!==enVerano())cambiarVerano(settingsVerano);
     selectedTenant=settingsTenant;
     applyTheme();
     save();syncProfile();track('settings_saved',{cambio_universidad:cambioUni});

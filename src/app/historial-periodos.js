@@ -117,18 +117,30 @@ function fechaCreacionRamo(r){
   return Number.isFinite(t)&&t>=Date.UTC(2024,0,1)&&t<=Date.now()+864e5?t:null;
 }
 // Después de archivar P, lo que se agrega ya es de un semestre posterior.
-// Solo cuenta un archivo hecho al cierre (desde junio, noviembre o febrero):
-// uno de septiembre con la etiqueta 2026-2 fue un error a mitad de semestre y
-// los ramos de ahora siguen siendo de 2026-2.
-function periodoTrasArchivo(estado){
-  const h=(estado&&estado.historial||[])[0];
-  const p=h&&parseEtiquetaSemestre(h.label);
-  if(!p)return null;
-  const desde=p.periodo==='1'?Date.UTC(p.anio,5,1,4):p.periodo==='2'?Date.UTC(p.anio,10,1,3):Date.UTC(p.anio,1,1,3);
-  if(!(Number(h.archivedAt)>=desde))return null;
-  if(p.periodo==='v')return `${p.anio}-1`;
-  return p.periodo==='2'?`${p.anio+1}-v`:`${p.anio}-2`;
+// Solo cuenta un archivo hecho al cierre (desde junio, noviembre o mediados de
+// enero): uno de septiembre con la etiqueta 2026-2 fue un error a mitad de
+// semestre y los ramos de ahora siguen siendo de 2026-2. Una TAV se archiva a
+// fines de enero, no recién en febrero.
+// Un semestre cargado a mano (o desde la ficha académica) no es un cierre:
+// con los ramos de 2026-2 todavía en Inicio los convertía en 2027-1. Cuenta
+// solo para los ramos que se agregaron después de cargarlo.
+// Mira todo el historial y no el primero: tras sincronizar puede venir en otro
+// orden. Devuelve la carpeta y el período que le sigue.
+function ultimoCierre(estado){
+  let mejor=null;
+  const ramos=estado&&estado.ramos||[];
+  for(const h of estado&&estado.historial||[]){
+    const p=h&&parseEtiquetaSemestre(h.label);
+    if(!p)continue;
+    const desde=p.periodo==='1'?Date.UTC(p.anio,5,1,4):p.periodo==='2'?Date.UTC(p.anio,10,1,3):Date.UTC(p.anio,0,15,3);
+    if(!(Number(h.archivedAt)>=desde))continue;
+    if(h.manual&&!ramos.every(r=>fechaCreacionRamo(r)>Number(h.archivedAt)))continue;
+    const sigue=p.periodo==='v'?`${p.anio}-1`:p.periodo==='2'?`${p.anio+1}-v`:`${p.anio}-2`;
+    if(!mejor||ordenPeriodo(sigue)>ordenPeriodo(mejor.sigue))mejor={h,sigue};
+  }
+  return mejor;
 }
+function periodoTrasArchivo(estado){const u=ultimoCierre(estado);return u&&u.sigue;}
 // Tras 2026-2 lo siguiente puede ser el verano 2027 o 2027-1. Es verano solo
 // si así quedó guardado o si la cuenta lo tiene marcado.
 function semestreTrasVerano(p,estado,guardado){
@@ -148,26 +160,76 @@ function periodoDeRamosActuales(estado=S,fecha=new Date()){
   if(!estado||!(estado.ramos||[]).length)return null;
   const tras=periodoTrasArchivo(estado);
   const guardado=FORMA_PERIODO.test(estado.periodoRamos||'')?estado.periodoRamos:null;
-  if(guardado)return semestreTrasVerano(mayorPeriodo(guardado,tras),estado,guardado);
   const verano=codigoVeranoActual(estado,fecha);
+  // Un ramo de TAV olvidado, después de archivar la TAV: sigue siendo de TAV.
+  if(guardado&&guardado===verano)return guardado;
+  if(guardado){
+    const base=semestreTrasVerano(mayorPeriodo(guardado,tras),estado,guardado);
+    // Borró los ramos viejos y dejó solo los nuevos: el sello ya no es de ellos.
+    const propios=estado.ramos.map(r=>periodoPorCreacion(r,base,estado,fecha));
+    return propios.includes(base)?base:propios.reduce((a,b)=>ordenPeriodo(b)<ordenPeriodo(a)?b:a);
+  }
   if(verano)return verano;
   const fechas=estado.ramos.map(fechaCreacionRamo).filter(t=>t!==null);
   const deducido=fechas.length?periodoDeFecha(Math.min(...fechas)):null;
   return semestreTrasVerano(mayorPeriodo(deducido,tras),estado,null)||periodoActual(fecha);
 }
+// El de un ramo suelto. En marzo se agregan los de 2027-1 encima de los de
+// 2026-2 que nadie archivó: la lista sigue siendo de 2026-2, pero los nuevos
+// no, ni para sus reportes ni para el cierre. Sin fecha de creación creíble es
+// del período de la lista. A una TAV solo la sigue lo agregado desde marzo.
+function periodoPorCreacion(r,base,estado=S,fecha=new Date()){
+  const t=fechaCreacionRamo(r),m=FORMA_PERIODO.exec(base||'');
+  if(t===null||!m)return base;
+  if(m[2]==='v')return t>=Date.UTC(Number(m[1]),2,1,3)?mayorPeriodo(base,periodoDeFecha(t)):base;
+  const verano=codigoVeranoActual(estado,fecha);
+  if(verano&&t>=Date.UTC(Number(verano.slice(0,4)),0,1,3))return mayorPeriodo(base,verano);
+  return mayorPeriodo(base,periodoDeFecha(t));
+}
+function periodoDeRamo(r,estado=S,fecha=new Date()){return periodoPorCreacion(r,periodoDeRamosActuales(estado,fecha),estado,fecha);}
 // El que tendrán ramos agregados hoy a una lista vacía.
 function periodoParaRamosNuevos(estado=S,fecha=new Date()){
-  return codigoVeranoActual(estado,fecha)||semestreTrasVerano(mayorPeriodo(periodoDeFecha(fecha),periodoTrasArchivo(estado)),estado,null)||periodoActual(fecha);
+  const guardado=estado&&!(estado.ramos||[]).length?estado.periodoRamos:null;
+  return codigoVeranoActual(estado,fecha)||semestreTrasVerano(mayorPeriodo(mayorPeriodo(periodoDeFecha(fecha),periodoTrasArchivo(estado)),guardado),estado,null)||periodoActual(fecha);
 }
 // Se guarda al primer save con ramos y se suelta al quedar vacío (archivar).
+// Sin ramos solo se conserva un semestre que aún no empieza: quien se registra
+// en enero («En marzo empiezas…») y agrega sus ramos después los tenía como
+// 2026-2, y en marzo la app le pedía archivarlos.
 function sellarPeriodoRamos(estado=S){
   if(!estado)return;
-  if(!(estado.ramos||[]).length){estado.periodoRamos=null;return;}
+  if(!(estado.ramos||[]).length){
+    const p=estado.periodoRamos;
+    if(!(/-[12]$/.test(p||'')&&ordenPeriodo(p)>ordenPeriodo(periodoDeFecha(new Date()))&&!codigoVeranoActual(estado)))estado.periodoRamos=null;
+    return;
+  }
   const p=periodoDeRamosActuales(estado);
   if(p&&estado.periodoRamos!==p)estado.periodoRamos=p;
 }
 function etiquetaPeriodoRamos(estado=S){
   return etiquetaDeCodigo(periodoDeRamosActuales(estado),estado&&estado.tenant)||etiquetaPeriodoActual();
+}
+// Con qué etiqueta se archivan. Nadie cierra un semestre que no ha empezado:
+// si ya archivó 2026-2 y en enero archiva «2027-1», es un ramo que se le había
+// olvidado, y va a la carpeta de 2026-2 (o de la TAV) sin subir de semestre.
+function etiquetaCierreRamos(estado=S,fecha=new Date()){
+  const p=periodoDeRamosActuales(estado,fecha),u=ultimoCierre(estado);
+  const olvidado=u&&/-[12]$/.test(p||'')&&ordenPeriodo(p)>ordenPeriodo(periodoActual(fecha));
+  return olvidado?u.h.label:etiquetaPeriodoRamos(estado);
+}
+// Marcar o desmarcar el verano en Ajustes. Lo de 2026-2 sin archivar sigue
+// siendo de 2026-2; solo cambia lo que se agregó después del cierre.
+function cambiarVerano(activar,estado=S){
+  sellarPeriodoRamos(estado);
+  estado.verano=activar?{hasta:finDeVerano()}:null;
+  const p=estado.periodoRamos||'';
+  if(activar&&p===estado.verano.hasta.slice(0,4)+'-1')estado.periodoRamos=p.slice(0,4)+'-v';
+  if(!activar&&/-v$/.test(p))estado.periodoRamos=null; // se deduce de nuevo al guardar
+}
+// Lo que dice la casilla de Ajustes según de qué semestre son los ramos.
+function textoVeranoAjustes(verano){
+  const p=periodoDeRamosActuales()||'';
+  return /-2$/.test(p)?`Tus ramos de ahora son de ${p}: archívalos y agrega los de ${verano}.`:`Tus ramos de ahora se archivan como ${verano}.`;
 }
 // Ya empezó un semestre posterior al de los ramos (desde el 1 de marzo o de
 // agosto). En verano no: ahí se archiva aparte y lo ofrece el cierre.

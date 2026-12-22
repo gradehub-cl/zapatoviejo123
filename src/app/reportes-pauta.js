@@ -96,7 +96,7 @@ function periodoReporte(r){
   if(r&&/^\d{4}-[12v]$/.test(r.periodo||''))return r.periodo;
   // Un ramo de 2026-2 que se completa en marzo sigue votando en 2026-2: no
   // puede sumarse al consenso del semestre nuevo (historial-periodos.js).
-  return (!r||(S.ramos||[]).includes(r))&&periodoDeRamosActuales()||periodoActual();
+  return (r?(S.ramos||[]).includes(r)&&periodoDeRamo(r):periodoDeRamosActuales())||periodoActual();
 }
 async function rpcReporteCatalogo(r,args,{origen='explicito'}={}){
   const seccion=seccionReporte(r);
