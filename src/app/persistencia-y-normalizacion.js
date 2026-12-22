@@ -42,11 +42,16 @@ function presetDelPeriodo(def,ahora){
   if(!def||Array.isArray(def)||!def.siguiente||typeof def.siguiente!=='object')return def;
   return estadoPeriodoPauta(def.periodo,ahora)==='vencido'?def.siguiente:def;
 }
+// Una pauta con `carreras` es solo de esas (UDD: el reglamento de Derecho no rige
+// para un ramo del mismo nombre en otra carrera). Sin `carreras`, es de todas.
+function clavesPresetDeCarrera(presets,carrera){
+  return Object.keys(presets).filter(k=>!presets[k].carreras||presets[k].carreras.includes(carrera));
+}
 function definicionPreset(nombre,tenant,carrera,sigla){
   if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant];if(!presets)return null;
-    const clave=claveCatalogo(nombre,Object.keys(presets),tenant);
+    const clave=claveCatalogo(nombre,clavesPresetDeCarrera(presets,carrera),tenant);
     return clave?presetDelPeriodo(presets[clave]):null;
   }
   if(tenant!=='uc'||!presetUcDisponible(nombre,carrera,sigla))return null;
