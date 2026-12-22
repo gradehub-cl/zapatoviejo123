@@ -50,6 +50,7 @@ function renderHome(){
   void renderProgramaInicio();
   renderWrappedHome();
   renderSemestreNuevoInicio();
+  if(typeof renderBoletaStandInicio==='function')void renderBoletaStandInicio();
   if(typeof pintarEvolucionInicio==='function')pintarEvolucionInicio();
   if(typeof pintarSemestresInicio==='function')pintarSemestresInicio();
   if(typeof ajustarPestanaRamosProfes==='function')ajustarPestanaRamosProfes();
