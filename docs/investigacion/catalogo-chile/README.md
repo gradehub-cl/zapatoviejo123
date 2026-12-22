@@ -1,6 +1,6 @@
 # Catálogo de universidades de Chile
 
-Material para continuar el [PR borrador #1367](https://github.com/gradehub-cl/zapatoviejo123/pull/1367). La aplicación usa códigos propios de universidad. El paquete relaciona esos códigos con el directorio de Mineduc y la oferta SIES 2026.
+Material que se reunió para la [PR #1367](https://github.com/gradehub-cl/zapatoviejo123/pull/1367), mergeada el 2026-11-27: las universidades ya se eligen en el onboarding (`src/data/universidades.js`) y la base las acepta con `supabase/universidades_chile.sql`. Los pasos de «Continuación» son de antes de esa PR; las mallas que han entrado están en `docs/mallas-*.md`. La aplicación usa códigos propios de universidad. El paquete relaciona esos códigos con el directorio de Mineduc y la oferta SIES 2026.
 
 ## Archivos
 

@@ -1,7 +1,13 @@
-# Ficha de la App Store — BORRADOR
+# Ficha de la App Store
 
-> **BORRADOR para revisión (Claude / Lucas).** Nada de esto está cargado en App
-> Store Connect. Textos en español de Chile, basados solo en lo que la app hace
+> **La app está publicada** (1.0 el 9-dic-2026; 1.0.3 el 18-dic). Lo que manda es
+> lo cargado en App Store Connect, y no calza del todo con este archivo: al
+> 22-dic la descripción pública dice «PAUTA» donde aquí dice «PROGRAMA» y trae una
+> sección de Amigos que aquí falta. Antes de pegar algo de aquí, compáralo con la
+> ficha pública. La **nota para el revisor** vigente es la de esta rama
+> (#1611); la de `main` es más antigua.
+>
+> Textos en español de Chile, basados solo en lo que la app hace
 > hoy según el código (`src/`, `ios/`) y el `README.md`. Los límites de
 > caracteres se contaron con espacios.
 
@@ -87,10 +93,8 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 
 ## URLs
 
-- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes; el
-  correo de contacto `gradehub.app@gmail.com` está en `privacidad.html` y
-  `terminos.html`). Si Apple pide una página con contacto visible arriba, usar
-  `https://gradehub.cl/terminos.html` o agregar el correo a `preguntas.html`.
+- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes, con el
+  correo de contacto `gradehub.app@gmail.com`, #1651).
 - Marketing: `https://gradehub.cl`
 - Política de privacidad: `https://gradehub.cl/privacidad.html` (ver `privacidad.md`).
 
@@ -99,6 +103,10 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 `2026 GradeHub SpA`
 
 ## Notas para el revisor (App Review Information → Notes)
+
+> **Corregir antes de pegar:** el punto 4 (Subir programa) ya no calza. Hoy sin el
+> permiso para Anthropic no se sube el PDF, y el equipo no lo revisa
+> (`src/app/programas-pdf.js`).
 
 Copia el bloque en inglés cuando esté listo el build final. Carga el usuario y
 la contraseña de la cuenta principal en **Sign-In Information**. Agrega al
@@ -122,6 +130,8 @@ Suggested review path
 ```
 
 ### Build 1.0 (17): lleva la versión B, Amigos y dos funciones nuevas
+
+> Escrito para la 1.0, ya publicada. La versión B sigue vigente en la app.
 
 El build de lanzamiento (el 17, que reemplaza al 14 del 5-dic) incluye la versión B (#1166, por decisión de
 Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor

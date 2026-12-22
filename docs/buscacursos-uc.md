@@ -1,26 +1,27 @@
 # Base UC desde Buscacursos
 
-## Puesta en marcha, en este orden
+## Estado
 
-1. Lucas pega **`supabase/catalogo_uc_secciones.sql`**, después de sus requisitos
-   `catalogo_uc.sql` y `profesores.sql`. Es reaplicable; no se aplicó aquí.
-2. Merge de esta PR. Así el cron nunca llega a main antes de la tabla.
-3. Ejecutar `gh workflow run buscacursos-uc.yml --ref codex/buscacursos-uc`.
-   Prueba el acceso público desde Actions **sin secretos ni escrituras**.
-   Si hay 403/429/desafío, detenerse y revisar con Lucas.
-4. Solo con esa prueba aprobada, dispatch en main:
-   `gh workflow run buscacursos-uc.yml --ref main`.
+En marcha desde #986 (mergeada el 2026-11-15): el workflow
+`buscacursos-uc.yml` lee la UC desde `main` y sube a Supabase. La app usa esos
+datos en el armador y en la foto del horario.
 
-El workflow debe existir en main para aceptar el dispatch de prueba de la rama.
-El merge habilita también el cron; la prueba manual no es un bloqueo automático
-de las ejecuciones programadas. Mantener `SUPABASE_SECRET_KEY` en el environment
-`supabase`, restringido a main. No ejecutar el paso 4 antes de verificar el 3.
+Si las lecturas funcionan hoy se mira con
+`gh run list --workflow buscacursos-uc.yml`; cuando fallan, secciones y cupos
+quedan en la fecha de la última buena. El 21 y el 22 de diciembre de 2026 la UC
+respondió **403** y el lector se detuvo sin reintentar. Ante un bloqueo no se evade nada:
+Lucas decide si pide permiso a la UC o corre el lector desde otro lugar.
 
 ## Aplicar y ejecutar
 
-Lucas aplica **`supabase/catalogo_uc_secciones.sql`**, después de
-`catalogo_uc.sql` y `profesores.sql`. Se puede volver a ejecutar. La PR no aplica
-SQL ni actualiza datos de producción. No cambia el cliente ni `gradehub_v1`.
+El SQL es **`supabase/catalogo_uc_secciones.sql`**, después de `catalogo_uc.sql`
+y `profesores.sql`. Es reaplicable y no se despliega solo. No cambia el cliente
+ni `gradehub_v1`. `SUPABASE_SECRET_KEY` vive en el environment `supabase`,
+restringido a `main`.
+
+Lectura a mano desde Actions: `gh workflow run buscacursos-uc.yml --ref main`,
+con `-f periodo=2027-1` para un solo período. Desde otra rama, el mismo comando
+solo prueba el acceso: no recibe secretos ni escribe.
 
 ```sh
 npm run build
@@ -158,13 +159,6 @@ El job que sube usa el environment `supabase`, que debe seguir restringido a
 Un dispatch en `main` actualiza el período elegido. Un dispatch en otra rama
 solo prueba acceso HTTP desde Actions: no recibe secretos y no escribe SQL.
 
-GitHub exige que el workflow nuevo exista en la rama predeterminada para
-admitir `workflow_dispatch`. Por eso, mientras esta PR siga sin mergear, la
-prueba de acceso desde Actions puede quedar pendiente; no se toca `main` para
-forzarla. Cuando exista allí, ejecutar en una rama la opción manual y revisar
-si da acceso o 403/429/desafío. Si se bloquea, se detiene: Lucas decide si pide
-permiso a la UC o corre el lector desde otro lugar.
-
 ## Pruebas y referencias
 
 Corrida completa local del script, 2026-11-03, `--periodo 2026-2`:
@@ -176,16 +170,8 @@ Corrida completa local del script, 2026-11-03, `--periodo 2026-2`:
 
 Son **4.519 siglas distintas** y **7 min 2 s**: una consulta de descubrimiento,
 53 de unidades y 148 para dividir cuatro consultas recortadas. No hubo
-reintentos en esa corrida. 2027-1 todavía no figuraba en el selector público.
-No hubo diferencias de créditos respecto de las siglas presentes en el respaldo.
-Las nuevas/cambiadas/bajas contra producción no se midieron: no se aplicó el
-SQL ni se subió esta corrida. El JSON completo queda local e ignorado por git.
-
-Se intentó `gh workflow run buscacursos-uc.yml --ref codex/buscacursos-uc
--f periodo=2026-2`: GitHub devolvió **HTTP 404, workflow not found on the
-default branch**. Esto no es un bloqueo de Cloudflare. La prueba de IP de
-Actions sigue pendiente hasta que Lucas integre el workflow; no se eludió ese
-requisito ni se tocó `main` para probar.
+reintentos en esa corrida. No hubo diferencias de créditos respecto de las siglas
+presentes en el respaldo. El JSON completo queda local e ignorado por git.
 
 `node tests/buscacursos-uc.test.js` no usa red: fixtures de tres búsquedas reales
 recortadas al mínimo, variantes sintéticas y PGlite. Cubre horarios múltiples,
@@ -202,10 +188,10 @@ comportamiento documentado. Releases de 2023 no se usan como fuente actual.
 BuscaRamos-v2 (AGPL) y BC_API (GPL) se revisaron como descripción de producto;
 no se copió su código ni sus estructuras. Tampoco se reutilizó un repo sin licencia.
 
-No se implementan requisitos, armador de horarios, vacantes del cliente ni
-sugerencias nuevas de profesor. Leer requisitos de catalogo.uc.cl requiere otra
-petición por sigla; se propone evaluar una tabla por sigla en una siguiente PR,
-con aprobación de Lucas y una medición separada de costo/cobertura. Los tres
+Lo que se construyó encima vive aparte: los requisitos se leen de catalogo.uc.cl
+con `bin/catalogo-uc-requisitos.js` (a mano, una petición por sigla) hacia
+`catalogo_uc_requisitos` y los interpreta `src/app/requisitos-uc.js`; el armador
+está en `src/app/armador-horario.js` y `src/app/proximo-semestre.js`. Los tres
 respaldos existentes se mantienen intactos.
 
 ### Aviso MIT de las referencias

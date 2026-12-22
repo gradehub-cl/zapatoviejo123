@@ -1,5 +1,10 @@
 # Parser UC — Fase 3
 
+> Registro de la fase 3. Después vinieron el inventario
+> ([fase 4](catalogo-uc-inventory.md)), la validación ([fase 5](catalogo-uc-fase5.md))
+> y las pautas del catálogo que sí entraron, revisadas una a una, en
+> `src/data/uc-catalogo-pautas.js` (#1667).
+
 ## Resumen
 
 El parser `uc-catalogo-3` corrige los tres patrones medidos en Fase 2 sin ampliar el dataset ni interpretar reglas complejas como reglas calculables. Sobre los mismos 30 programas alcanza **30/30 clasificaciones**, **30/30 extracciones de pesos** y **15/15 señales complejas**, manteniendo **0 falsos `auto_importable`**.

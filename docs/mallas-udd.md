@@ -9,7 +9,8 @@ leyeron por posición, una columna por encabezado "Semestre N", y cada malla se
 comparó contra la imagen del PDF. Son los planes publicados al consultar
 ("UDD Futuro"), sin atribuirles una cohorte que el documento no declara.
 
-En GradeHub: 46 opciones declarables, 42 con malla, 1.175 ramos únicos.
+En GradeHub: 47 opciones declarables, 46 con malla, 1.203 ramos únicos (contado
+el 2026-12-22).
 
 | Opción en GradeHub | Código | PDF |
 |---|---|---|
@@ -61,6 +62,11 @@ Sumadas el 2026-12-08, cuando la UDD ya publicaba su PDF:
 | Bachillerato en Medicina | `UDD-BACHILLERATO-EN-MEDICINA` | `bachillerato_medicina.pdf` | 2 semestres |
 | Ingeniería Civil Plan Común | `UDD-INGENIERIA-CIVIL-PLAN-COMUN` | `ingenieriacivilplancomun.pdf` | 4 semestres; solo lo que comparten Industrial y Obras Civiles |
 | Doble Título Ingeniería Comercial + Diseño | `UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-DISENO` | `Dobletitulo_IngComercial+Diseno.pdf` | 12 semestres; fuera Semana i, Práctica Operativa, prácticas profesionales y electivos |
+
+También está el doble título **Publicidad y Marketing + Ingeniería Comercial
+(Santiago)**, `UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL`, de
+`publicidadingenieriacomercial.pdf` (#1499): 12 semestres, para ingresos desde
+2026 y solo elegible en Ajustes (`soloAjustes`).
 
 ## Decisiones de transcripción
 
@@ -344,7 +350,8 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
   09:50–11:00, 3: 11:10–12:20, 4: 12:30–13:40, 5: 13:50–15:00, 6: 15:10–16:20,
   7: 16:30–17:40, 8: 17:50–19:00, 9: "19:00 a 20:20"). No va a
   `MODULOS_HORARIO_POR_TENANT`: es una facultad, el módulo 9 se topa con el 8
-  y esa tabla activa el lector de grillas de la UC.
+  y esa tabla activa el lector de grillas de la UC. Desde el 2026-12-16 los
+  módulos UDD están en `BLOQUES_HORARIO` ([bloques-horarios](bloques-horarios.md)).
 - **Canvas.** La UDD usa Canvas en `udd.instructure.com` (entrada por
   `auth2.udd.cl`; `canvas.udd.cl` redirige a la ayuda, `auladigital.udd.cl`).
   No se agregó a `CANVAS_ICS_POR_TENANT`: el calendario empareja por la sigla
@@ -366,8 +373,9 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
 
 - **Reglas de nota.** El art. 35 del Reglamento Académico del Alumno Regular de
   Pregrado (vigente desde julio de 2023) fija escala 1,0–7,0, nota final con un
-  decimal y aprobación con 4,0: es la regla común y la UDD no necesita entrada
-  en `GH_REGLAS_NOTA_POR_TENANT`. La aproximación la remite a un instructivo de
+  decimal y aprobación con 4,0: es la regla común. La entrada `udd` de
+  `GH_REGLAS_NOTA_POR_TENANT` declara solo el examen mínimo de 3,0, como respaldo
+  para pautas armadas a mano ([udd-examen-manual](udd-examen-manual.md)). La aproximación la remite a un instructivo de
   la Vicerrectoría de Pregrado que no está publicado; si aparece y dice algo
   distinto de redondear a la décima, se declara con su artículo.
 - **Examen que reemplaza la final.** Resuelto: la compuerta declara
@@ -384,8 +392,7 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
   publicar porcentajes, o un programa de 2023–2024 que se vuelva a subir, se
   carga igual que estos.
 - **Dobles titulaciones** de Periodismo (+ Comunicación Audiovisual, + FPE, +
-  Publicidad y Marketing), de Publicidad (+ Ingeniería Comercial, + Comunicación
-  Audiovisual) y de Industrial (con Informática y el Programa Ingeniería con la
+  Publicidad y Marketing), de Publicidad (+ Comunicación Audiovisual) y de Industrial (con Informática y el Programa Ingeniería con la
   Empresa) tienen PDF propio y no se transcribieron.
 - **Correo institucional.** No se encontró publicado un dominio solo de
   estudiantes UDD; sin eso no va en `DOMINIOS_CORREO_POR_TENANT`.

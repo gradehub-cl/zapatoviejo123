@@ -3,6 +3,9 @@
 > Extraído de `docs/contexto.md` sin cambiar el contenido. Sus fechas, cifras y
 > estados describen el momento en que se anotaron: verifica el código y git
 > antes de tratarlos como actuales. [Índice](../contexto.md).
+>
+> Nada de acá asigna trabajo: los «carriles» y repartos que aparecen ya no
+> existen. Las reglas de hoy están en [AGENTS.md](../../AGENTS.md).
 
 ### Con qué parte cada uno
 
@@ -122,6 +125,7 @@ vez de rehacerse, y vaciar la nota la deja pendiente si tiene fecha.
 Ojo con el contador del grupo: cuenta casillas CON NOTA, no casillas
 registradas. Una casilla creada solo para fecharla no puede sumar al "2/3
 ingresadas".
+
 **Tres cosas pedidas por Lucas el 2026-09-12 para la pantalla de Ajustes y la
 conexión de agentes.** Las tres están implementadas.
 
@@ -132,7 +136,8 @@ La lista y la desconexión conservan todos los agentes existentes, aunque se hay
 vinculado por código. No se revoca ni migra ningún acceso.
 
 `crear_codigo_agente` y `canjear_codigo_agente` siguen en Supabase y no las llama
-la interfaz: retirarlas requiere otra migración explícita. Este cambio no toca
+la interfaz: retirarlas requiere otra migración explícita (esa migración es
+`supabase/agente_codigo_retirado.sql`, del 2026-12-07, que quita el canje). Este cambio no toca
 SQL ni el servidor MCP. Los tests conservan el handshake, la URL y la revocación;
 las garantías de errores y sesión vencida ahora se prueban sobre la URL.
 

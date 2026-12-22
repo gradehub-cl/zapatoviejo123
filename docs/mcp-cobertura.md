@@ -8,6 +8,10 @@ personalizadas. Lo destructivo no existe por MCP (ver `PROHIBIDO`).
 
 Estados: ✅ cubierto · 🟡 parcial · ⏳ falta (se puede hacer) · 🚫 no va por MCP, con el motivo.
 
+Dónde se revisa: ramos, ponderaciones, notas, fechas y ajustes, en la web y en la
+app. Horario, datos del ramo, ausencias, recorrección, cambios de clase, semestres
+anteriores y los avisos del agente, solo en la app (`src/app/agentes-inicio.js`).
+
 Actualiza esta tabla cuando agregues o quites una herramienta.
 
 ## Semestre, ramos y notas

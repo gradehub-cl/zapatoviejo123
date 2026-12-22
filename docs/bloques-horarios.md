@@ -1,8 +1,8 @@
 # Bloques horarios de cada universidad
 
 Tabla única en `src/data/horarios.js` (`BLOQUES_HORARIO`,
-`BLOQUES_HORARIO_POR_TENANT`, `bloquesHorarioDe(tenant, carrera)`). Revisada el
-2026-12-16. Solo entra lo que tiene fuente; lo dudoso lleva `porConfirmar`.
+`BLOQUES_HORARIO_POR_TENANT`); se lee con `bloquesHorarioDe(tenant, carrera)`, de
+`src/app/horario-clases.js`. Revisada el 2026-12-16. Solo entra lo que tiene fuente; lo dudoso lleva `porConfirmar`.
 `MODULOS_HORARIO_POR_TENANT` sigue solo con la UC: prende el lector de fotos UC.
 
 | Tabla | Bloques | Almuerzo | Fuente | Estado |
