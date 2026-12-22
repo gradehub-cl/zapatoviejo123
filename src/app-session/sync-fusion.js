@@ -248,7 +248,7 @@ function fusionarSync(base,local,nube){
   // El tipo de cuenta lo puede corregir el servidor. Una copia vieja del
   // teléfono no debe devolver a estudiante una cuenta ya convertida.
   if(objetoSync(fusion)&&objetoSync(nube)&&nube.tipoCuenta==='profesor')fusion.tipoCuenta='profesor';
-  return llevarRamosArchivadosSync(fusion,base);
+  return ordenarHistorialSync(llevarRamosArchivadosSync(fusion,base),base,local,nube);
 }
 // Archivar copia los ramos al historial con el mismo id y vacía `ramos`. Si en
 // otro dispositivo, que aún no veía el archivo, se anotó una nota en uno de esos
@@ -273,7 +273,9 @@ function llevarRamosArchivadosSync(fusion,base){
     // Lo que trae el archivo (nota oficial, cierre) gana si los dos lados
     // cambiaron el mismo campo; las notas nuevas de cualquiera se suman.
     const junto=fusionarValorSync(b,archivado,activo,'local');
-    lugar.h.ramos[lugar.i]=conciliarEdicionesNotasSync(junto,b,archivado,activo);
+    const queda=lugar.h.ramos[lugar.i]=conciliarEdicionesNotasSync(junto,b,archivado,activo);
+    // Una pauta publicada después se completó en cada copia con ids distintos.
+    if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(queda);
     tocados.add(lugar.h);
     return false;
   });
@@ -282,6 +284,49 @@ function llevarRamosArchivadosSync(fusion,base){
     else if(typeof gpa==='function')h.gpa=gpa(h.ramos);
   }
   return fusion;
+}
+// Lo que la fusión por id deja a medias en el historial (ensayo de marzo,
+// 22-12-2026):
+//   · El mismo semestre archivado en dos dispositivos eran dos carpetas, cada
+//     una con su id, y contaba dos veces en el promedio. Se juntan si comparten
+//     ramos (son copias del mismo) o si las dos son nuevas, con la misma
+//     etiqueta. Queda la de id menor para que todos lleguen a lo mismo.
+//   · Lo que llega de otro dispositivo quedaba al final, y el primero del
+//     historial es «tu semestre anterior» para Inicio, el armador y el Wrapped.
+//   · El promedio guardado de una carpeta corregida en los dos lados.
+function ordenarHistorialSync(fusion,base,local,nube){
+  if(!objetoSync(fusion)||!Array.isArray(fusion.historial))return fusion;
+  const lista=(d,k)=>objetoSync(d)&&Array.isArray(d[k])?d[k].filter(x=>objetoSync(x)&&typeof x.id==='string'):[];
+  const porId=a=>new Map(a.map(x=>[x.id,x]));
+  const enBase=porId(lista(base,'historial')),activosBase=porId(lista(base,'ramos'));
+  const ramosDe=h=>porId(lista(h,'ramos')),recalcular=new Set();
+  const carpetas=[];
+  for(const h of fusion.historial){
+    const gemela=objetoSync(h)&&typeof h.id==='string'&&!h.manual&&carpetas.findIndex(c=>objetoSync(c)&&typeof c.id==='string'&&!c.manual&&c.label===h.label&&
+      (lista(h,'ramos').some(r=>ramosDe(c).has(r.id))||(base&&!enBase.has(c.id)&&!enBase.has(h.id))));
+    if(typeof gemela!=='number'||gemela<0){carpetas.push(h);continue;}
+    const c=carpetas[gemela],otros=ramosDe(h),propios=ramosDe(c);
+    const junta={...h,...c,id:c.id<h.id?c.id:h.id,
+      ramos:(c.ramos||[]).map(r=>objetoSync(r)&&otros.has(r.id)?juntarArchivadosSync(activosBase.get(r.id),r,otros.get(r.id)):r)
+        .concat((h.ramos||[]).filter(r=>!objetoSync(r)||!propios.has(r.id)))};
+    carpetas[gemela]=junta;recalcular.add(junta);
+  }
+  const deLocal=porId(lista(local,'historial')),deNube=porId(lista(nube,'historial'));
+  for(const h of carpetas)if(objetoSync(h)&&deLocal.has(h.id)&&deNube.has(h.id)&&!igualSync(h,deLocal.get(h.id))&&!igualSync(h,deNube.get(h.id)))recalcular.add(h);
+  if(typeof recomputeHistGpa==='function')recalcular.forEach(h=>{if((h.ramos||[]).length)recomputeHistGpa(h);});
+  if(typeof ordenSemestre==='function'){
+    // Un nombre escrito a mano no tiene período: se queda en su lugar.
+    const orden=h=>{const o=objetoSync(h)?ordenSemestre(h.label):null;return Number.isFinite(o)?o:null;};
+    const conPeriodo=carpetas.filter(h=>orden(h)!==null).sort((a,b)=>orden(b)-orden(a));
+    fusion.historial=carpetas.map(h=>orden(h)===null?h:conPeriodo.shift());
+  }else fusion.historial=carpetas;
+  if(typeof sellarPeriodoRamos==='function'&&!(fusion.ramos||[]).length)sellarPeriodoRamos(fusion);
+  return fusion;
+}
+function juntarArchivadosSync(b,x,y){
+  const r=conciliarEdicionesNotasSync(fusionarValorSync(b,x,y,'local'),b,x,y);
+  if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(r);
+  return r;
 }
 function fusionarValorSync(b,l,n,gana){
   if(igualSync(l,n))return l;

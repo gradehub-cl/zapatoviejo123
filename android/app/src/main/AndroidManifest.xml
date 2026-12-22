@@ -34,6 +34,19 @@
                 <data android:scheme="@string/custom_url_scheme" />
             </intent-filter>
 
+            <!-- Invitación a un grupo: gradehub.cl/unirse#token abre la app.
+                 Solo esa ruta. La raíz también recibe la vuelta del login web y
+                 de la recuperación de contraseña, y Android (antes del 15) no
+                 sabe excluirlas por parámetro: abrirlas acá las rompería. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="gradehub.cl" />
+                <data android:path="/unirse" />
+            </intent-filter>
+
         </activity>
 
         <provider

@@ -123,9 +123,8 @@ Fuente del criterio: research de marketing del 13-12-2026
 ## Notas para el revisor (App Review Information → Notes)
 
 > **No pegar tal cual.** Es el borrador de noviembre, con el párrafo «Ads» y las
-> fechas vencidas. Partir de la versión de `ios` (ver arriba) y corregirle el punto
-> del programa en PDF: hoy sin el permiso para Anthropic no se sube, y el equipo no
-> revisa los PDF (`src/app/programas-pdf.js`).
+> fechas vencidas. Partir de la versión de `ios` (ver arriba), que ya trae
+> corregido el punto del programa en PDF (22-dic-2026).
 
 Acordado con Lucas el 2026-11-17: **no se esconde nada al revisor**. Las
 campañas de los profesores se compran solo en la web; en la app no hay compras
@@ -190,8 +189,8 @@ Sin relación con ninguna universidad.
 
 ### Build 1.0 (17): lleva la versión B, Amigos y dos funciones nuevas
 
-> Escrito para la 1.0, ya publicada. La versión B sigue vigente en la app; el
-> párrafo «Syllabus upload» ya no describe lo que hace.
+> Escrito para la 1.0, ya publicada. La versión B sigue vigente en la app. El
+> párrafo «Syllabus upload» se corrigió el 22-dic-2026.
 
 El build de lanzamiento (el 17, que reemplaza al 14 del 5-dic) incluye la versión B (#1166, por decisión de
 Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor
@@ -205,7 +204,7 @@ Reemplazo del párrafo «Ads» y dos párrafos que se agregan después de «Sign
 ```
 Ads: the app shows ads for private tutoring classes, always labeled "Publicidad · Clase particular" (Spanish for "Ad · Private class"). In this version they appear only in the "Apoyo" tab, a catalog the student opens and searches; it is the same for every student of that university. Grades are not used to choose ads and no classes are recommended on the Home screen. Ads are managed by GradeHub directly with the tutors; the app has no purchases and no payment links. Contacting a tutor opens outside the app (WhatsApp, Instagram or a web link), and the class price shown is what the tutor charges the student for an in-person or one-to-one class.
 
-Syllabus upload: on a course screen, "Subir programa (PDF)" lets a signed-in student send the official course syllabus as a PDF so our team can check the grading scheme. The file is stored privately, reviewed by our team and never shown to other users. It does not contain the student's grades.
+Syllabus upload: on a course screen, "Subir programa (PDF)" lets a signed-in student send the official course syllabus as a PDF. Before uploading, a switch, "Permitir que Anthropic lea este PDF", is off by default; the file can only be uploaded if the student turns it on, and otherwise the grading weights are entered manually. The file is stored privately and sent to Anthropic (Claude) to extract the grading weights, which the student reviews before using. Our team does not review the file; besides the student, only administrators with two-factor authentication can open it. GradeHub does not append account details or grades.
 
 Control Center (iOS 18 or later): the "Calculadora de notas" control opens the grade calculator inside the app.
 
@@ -217,7 +216,7 @@ En español, de referencia:
 ```
 Anuncios: la app muestra anuncios de clases particulares, siempre marcados «Publicidad · Clase particular». En esta versión aparecen solo en la pestaña «Apoyo», un catálogo que la persona abre y busca; es el mismo para todos los estudiantes de esa universidad. Las notas no se usan para elegir anuncios y no se recomiendan clases en Inicio. Los anuncios los gestiona GradeHub directamente con los profesores; la app no tiene compras ni enlaces de pago. El contacto con el profesor se abre fuera de la app (WhatsApp, Instagram o un enlace web), y el precio que se ve es lo que el profesor le cobra al estudiante por una clase presencial o individual.
 
-Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF para que el equipo revise sus ponderaciones. El archivo queda guardado en privado, lo revisa el equipo y no se muestra a otras personas. No contiene las notas del estudiante.
+Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF. Antes de subirlo hay un interruptor, «Permitir que Anthropic lea este PDF», que parte apagado: sin prenderlo no se sube y las ponderaciones se escriben a mano. El archivo queda guardado en privado y se envía a Anthropic (Claude) para extraer las ponderaciones, que el estudiante revisa antes de usarlas. El equipo no revisa el archivo; además del estudiante, solo pueden abrirlo administradores con segundo factor. GradeHub no adjunta datos de la cuenta ni notas.
 
 Centro de control (iOS 18 o posterior): el control «Calculadora de notas» abre la calculadora dentro de la app.
 

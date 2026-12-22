@@ -18,6 +18,15 @@
 --    a ese profe; profesor_buscar_ramos también las encuentra.
 begin;
 
+-- Freno: con opiniones_todas_universidades.sql ya aplicado, este archivo
+-- devolvería funciones viejas sin avisar (pisos, universidades, opiniones
+-- externas). Un cambio nuevo va en un archivo nuevo, no reaplicando este.
+do $$ begin
+ if to_regprocedure('public.opiniones_tenant_valido(text)') is not null then
+  raise exception '%.sql: la base ya tiene una versión posterior; no se cambió nada', 'ramo_calificaciones_externas';
+ end if;
+end $$;
+
 create table if not exists public.ramo_calificaciones_externas (
  id bigint generated always as identity primary key,
  fuente text not null check (fuente in ('facebook')),

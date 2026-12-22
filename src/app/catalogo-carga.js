@@ -102,6 +102,8 @@ function mallasExtraDe(tenant){
 function siglasExtraDe(tenant){
   if(tenant==='udp'&&typeof SIGLAS_UDP_EXTRA!=='undefined')return SIGLAS_UDP_EXTRA;
   if(tenant==='udd'&&typeof SIGLAS_UDD_EXTRA!=='undefined')return SIGLAS_UDD_EXTRA;
+  if(tenant==='usm'&&typeof SIGLAS_USM_EXTRA!=='undefined')return SIGLAS_USM_EXTRA;
+  if(tenant==='pucv'&&typeof SIGLAS_PUCV_EXTRA!=='undefined')return SIGLAS_PUCV_EXTRA;
   return null;
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
@@ -247,13 +249,20 @@ function cursoUcCompleto(nombre,sigla){
   // Sin el archivo completo, un curso que llegó del servidor igual aporta su
   // sigla y sus créditos al agregarlo.
   const extra=cursosUcExtra()||_cursosUcRemotos;
-  if(!extra.length)return null;
   const ns=normName(sigla||''),nn=normName(nombre||'');
   const fila=extra.find(f=>{
     if(!Array.isArray(f))return false;
     return (ns&&normName(f[0]||'')===ns)||(!ns&&nn&&normName(f[1]||'')===nn);
   });
-  if(fila||ns||!nn)return fila||null;
+  if(fila||!nn)return fila||null;
+  // Los que la malla abrevia están en una tabla propia: sirven aunque el
+  // catálogo completo no haya llegado, y solo si la sigla no dice otra cosa.
+  const clave=Object.keys(NOMBRES_MALLA_UC).find(k=>normName(k)===nn);
+  if(clave){
+    const [creditos,propia]=NOMBRES_MALLA_UC[clave];
+    if(!ns||ns===normName(propia))return [propia,clave,creditos];
+  }
+  if(ns)return null;
   // Sin calce exacto, el mismo nombre sin puntuación («Geomorfología I
   // Tectonismo…» de la malla es «Geomorfología I: Tectonismo…» del catálogo).
   // Solo si es uno: un nombre que calza con dos siglas queda sin dato.

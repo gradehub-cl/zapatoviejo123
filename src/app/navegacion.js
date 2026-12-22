@@ -39,6 +39,7 @@ function recalcularNavTabs(){
   });
   if(nuevas.join()===NAV_TABS.join())return false;
   NAV_TABS=nuevas;
+  rotularAtajosNav();
   // Si a alguien le quitan el acceso estando en su pestaña, no se le deja la
   // pantalla en blanco: vuelve a su pestaña de entrada.
   if(!NAV_TABS.includes(currentTab))showTab(pestanaInicial());
@@ -186,8 +187,104 @@ function showTab(tab,skipAnim){
 function goHome(){
   const ramo=document.getElementById('screen-ramo');
   const destino=NAV_TABS.includes(currentTab)?currentTab:'home';
-  if(ramo&&ramo.classList.contains('active'))transicionNativa('pop',()=>showTab(destino));
+  if(ramo&&ramo.classList.contains('active')){transicionNativa('pop',()=>showTab(destino));devolverFocoAlRamo(destino);}
   else showTab(pestanaInicial());
+}
+
+// ─── TECLADO Y MOUSE EN COMPUTADOR (2026-12-22) ──────────────────────────────
+// La app se desplaza en el `.scroll` de cada pantalla, no en la página. Sin
+// haber hecho clic adentro, el navegador no sabe cuál es: Av Pág, Espacio y las
+// flechas no hacían nada al entrar, ni la rueda sobre los márgenes.
+function enComputadorWeb(){
+  return typeof document!=='undefined'&&typeof matchMedia==='function'&&!enAppNativa()&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+}
+// Dentro de la app: ni landing, ni acceso, ni onboarding.
+function appAbiertaEnPantalla(){
+  const app=document.querySelector('.app');
+  if(!app||document.documentElement.classList.contains('landing'))return false;
+  if(['auth','onboard','reset','loading','app-error'].some(p=>document.getElementById('screen-'+p)?.classList.contains('active')))return false;
+  return app.classList.contains('tab-mode')||!!document.getElementById('screen-ramo')?.classList.contains('active');
+}
+// Lo que va encima de la pantalla y se queda con sus propias teclas.
+function capaEncima(){
+  if(['modal','confirm-overlay','user-menu'].some(id=>document.getElementById(id)?.classList.contains('open')))return true;
+  if(document.getElementById('menu-flotante'))return true;
+  const herr=document.getElementById('herramientas-menu');if(herr&&!herr.hidden)return true;
+  return [...document.querySelectorAll('[aria-modal="true"],.tutorial-capa')].some(n=>!n.closest('#modal,#confirm-overlay')&&n.getClientRects().length>0);
+}
+function zonaConScroll(){
+  if(document.getElementById('confirm-overlay')?.classList.contains('open'))return null;
+  if(document.getElementById('modal')?.classList.contains('open'))return document.querySelector('#modal .modal-sheet');
+  if(capaEncima()||!appAbiertaEnPantalla())return null;
+  const ramo=document.getElementById('screen-ramo');
+  const pantalla=ramo?.classList.contains('active')?ramo:document.getElementById('screen-'+currentTab);
+  return pantalla?.querySelector(':scope > .scroll')||null;
+}
+const esCampoDeTexto=el=>!!(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
+function desplazarConTeclado(e){
+  const el=document.activeElement,suelto=!el||el===document.body||el===document.documentElement;
+  // Con el foco en un control de la pantalla, el navegador ya sabe qué mover.
+  if(!suelto&&!(el.closest('#bottom-nav')&&e.key!==' '))return false;
+  const zona=zonaConScroll();if(!zona)return false;
+  const pagina=zona.clientHeight*.88;
+  const salto={ArrowDown:56,ArrowUp:-56,PageDown:pagina,PageUp:-pagina,' ':e.shiftKey?-pagina:pagina,Home:-zona.scrollHeight,End:zona.scrollHeight}[e.key];
+  if(!salto)return false;
+  const quieto=e.repeat||e.key.startsWith('Arrow')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  zona.scrollBy({top:salto,behavior:quieto?'auto':'smooth'});
+  return true;
+}
+// Alt (Opción en Mac) y un número abre esa pestaña. Con una tecla modificadora a
+// propósito: WCAG 2.1.4 pide no usar letras sueltas, que chocan con quien dicta.
+function rotularAtajosNav(){
+  if(typeof document==='undefined'||typeof matchMedia!=='function'||!enComputadorWeb())return;
+  const mac=/Mac/.test(navigator.platform||'');
+  NAV_TABS.forEach((t,i)=>{
+    const b=document.getElementById('nav-'+t);if(!b||typeof b.setAttribute!=='function')return;
+    b.setAttribute('aria-keyshortcuts','Alt+'+(i+1));
+    b.title=`${b.getAttribute('aria-label')} (${mac?'⌥':'Alt + '}${i+1})`;
+  });
+}
+// Volver con el teclado deja el foco en el ramo que se abrió, no al principio.
+let _ramoAbiertoConTeclado=null;
+function recordarFocoDelRamo(id){
+  let teclado=false;
+  try{teclado=!!document.activeElement?.closest?.('.screen')&&document.activeElement.matches(':focus-visible');}catch(e){}
+  _ramoAbiertoConTeclado=teclado?String(id):null;
+}
+function devolverFocoAlRamo(tab){
+  const id=_ramoAbiertoConTeclado;_ramoAbiertoConTeclado=null;
+  if(!id||typeof document.querySelectorAll!=='function')return;
+  const pantalla=document.getElementById('screen-'+tab);if(!pantalla)return;
+  const fila=[...pantalla.querySelectorAll('.ramo-row[data-ramo-id]')].find(f=>f.dataset.ramoId===id);
+  const boton=fila?.querySelector('.ramo-name')||[...pantalla.querySelectorAll('[data-accion="openRamo"]')].find(b=>{
+    try{return b.tabIndex>=0&&String(JSON.parse(b.dataset.args||'[]')[0])===id;}catch(e){return false;}
+  });
+  if(boton)boton.focus();
+}
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typeof document!=='undefined'){
+  // Se anota ANTES de que otro oyente cierre su capa: el Escape que cierra una
+  // hoja no puede, además, sacar de la ficha.
+  let habiaCapa=false;
+  window.addEventListener('keydown',()=>{habiaCapa=enComputadorWeb()&&capaEncima();},true);
+  window.addEventListener('keydown',e=>{
+    if(e.defaultPrevented||e.isComposing||!enComputadorWeb()||esCampoDeTexto(e.target))return;
+    if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&/^Digit[1-9]$/.test(e.code||'')){
+      const tab=NAV_TABS[Number(e.code.slice(5))-1];
+      if(!tab||habiaCapa||!appAbiertaEnPantalla())return;
+      e.preventDefault();showTab(tab);document.getElementById('nav-'+tab)?.focus({preventScroll:true});return;
+    }
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='Escape'){
+      if(habiaCapa||!appAbiertaEnPantalla()||!document.getElementById('screen-ramo')?.classList.contains('active'))return;
+      e.preventDefault();goHome();return;
+    }
+    if(desplazarConTeclado(e))e.preventDefault();
+  });
+  window.addEventListener('wheel',e=>{
+    if(e.ctrlKey||(e.target!==document.body&&e.target!==document.documentElement)||!enComputadorWeb())return;
+    const zona=zonaConScroll();if(zona)zona.scrollTop+=e.deltaY*(e.deltaMode===1?16:1);
+  },{passive:true});
+  document.addEventListener?.('DOMContentLoaded',rotularAtajosNav);
 }
 
 // Drag continuo entre tabs — tipo historia de Instagram.

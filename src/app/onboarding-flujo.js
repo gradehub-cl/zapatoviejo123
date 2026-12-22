@@ -191,10 +191,10 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
     :presetRamo(item.nombre,selectedTenant,selectedCarrera,undefined,siglaDe(item));
   ramosOb.forEach(item=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(item.nombre)))return;
-    const seccion=seccionDe(item),preset=presetDe(item,seccion);
+    const seccion=seccionDe(item),programa=presetDe(item,seccion),preset=programaAlAgregar(programa);
     const mallaUchile=usaMallaUchile(selectedTenant,selectedCarrera);
     const creditos=typeof item.creditos==='number'?item.creditos:mallaUchile&&item.manual?null
-      :creditosDe(item.nombre,selectedTenant,preset,item.sigla,selectedCarrera);
+      :creditosDe(item.nombre,selectedTenant,programa,item.sigla,selectedCarrera);
     const sigla=mallaUchile&&!item.manual?siglaDe(item):null;
     S.ramos.push({id:uid(),nombre:item.nombre,color:nextRamoColor(item.nombre),origen:item.manual?null:origenActual(item.nombre,item.sigla),creditos,...(sigla?{sigla}:{}),...(seccion!=null?{seccion}:{}),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
@@ -214,7 +214,7 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto,...(miUC?{mi_uc:true}:{})});
   enterApp();
   if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
-  const oficiales=ramosOb.filter(item=>!!presetDe(item,seccionDe(item))).length;
+  const oficiales=ramosOb.filter(item=>!!programaAlAgregar(presetDe(item,seccionDe(item)))).length;
   mostrarRamosCargados(ramosOb.length,oficiales);
 }
 // La cuenta de profesor queda creada solo si la postulación llegó: sin su
@@ -267,7 +267,7 @@ function abrirFotoHorarioOnboarding(miUC=false){
   abrirImportarHorarioBuscacursos();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
-    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))).length);
+    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))&&!programaSemestreParaVerano(r)).length);
   };
   alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0);
 }

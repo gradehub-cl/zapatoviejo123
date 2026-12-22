@@ -512,6 +512,9 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cat-hit-meta{font-size:0.75rem;color:var(--fg3);letter-spacing:-.005em;}
 .cat-hit-tag{font-size:0.6875rem;font-weight:700;color:var(--fg3);flex-shrink:0;}
+.cat-hit-repetir{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:8px 12px 6px;font-size:0.8125rem;line-height:1.4;color:var(--fg2);}
+.cat-hit-repetir p{margin:0;}
+.cat-hit-repetir button{min-height:44px;}
 .cat-hit-star{width:13px;height:13px;color:var(--yellow);flex-shrink:0;}
 .cat-empty{padding:14px 13px;border:1px dashed var(--border);border-radius:12px;
   font-size:0.8125rem;color:var(--fg3);text-align:center;letter-spacing:-.005em;}
@@ -868,6 +871,8 @@ input.rep-peso-input{width:100%;min-height:44px;box-sizing:border-box;padding:9p
 #gpa-empty-hint .gpa-plan-btn{order:-1;margin-left:0;background:var(--primary);color:var(--primary-fg);}
 #gpa-empty-hint.con-plan .gpa-start-btn:not(.gpa-plan-btn){background:var(--muted);color:var(--fg);}
 .gpa-start-btn+.gpa-start-btn{margin-left:8px;background:var(--muted);color:var(--fg);}
+/* La fila ya separa con gap: el margen propio corría 8 px el botón que baja de línea. */
+.gpa-start-fila>.gpa-start-btn{margin:0;}
 /* Chip micro-estadísticas debajo del promedio (aprobados / riesgo / pendientes) */
 .gpa-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
 .gpa-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;font-size:0.75rem;font-weight:600;color:var(--fg2);background:var(--muted);letter-spacing:-.01em;}
@@ -3101,7 +3106,7 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
 .ramo-num.grade-threshold-crossed,.gpa-num.grade-threshold-crossed{animation:grade-threshold var(--motion-base) var(--ease-out);}
 @keyframes grade-arrival{0%{opacity:.45;transform:translateY(5px) scale(.96);}100%{opacity:1;transform:translateY(0) scale(1);}}
 @keyframes grade-threshold{0%{transform:scale(1);}45%{transform:scale(1.045);}100%{transform:scale(1);}}
-.grade-gpa-echo{align-self:center;max-width:170px;padding:5px 9px;border:1px solid var(--border);
+.grade-gpa-echo{align-self:center;width:max-content;max-width:100%;padding:5px 9px;border:1px solid var(--border);
   border-radius:999px;background:var(--muted);color:var(--fg2);font-size:0.71875rem;font-weight:700;
   letter-spacing:-.01em;line-height:1.2;animation:grade-echo-in var(--motion-fast) var(--ease-out);}
 @keyframes grade-echo-in{from{opacity:0;transform:translateX(-5px);}to{opacity:1;transform:translateX(0);}}
@@ -3816,7 +3821,13 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .hoja-ramos{margin:0;padding:0;list-style:none;text-align:left;}
 .hoja-ramos li{padding:.55em 0;border-bottom:1px solid currentColor;}
 .wrapped-acciones{display:grid;gap:10px;}
-.wrapped-tarjeta{align-self:center;width:min(62%,280px);aspect-ratio:9/16;border-radius:10px;overflow:hidden;transform:rotate(-1.5deg);background:#F3EFE4;box-shadow:0 22px 40px -18px rgba(29,29,31,.5),0 0 0 1px rgba(29,29,31,.12);display:grid;place-items:center;}
+.wrapped-tarjeta{align-self:center;flex:none;width:min(66%,300px,27vh);aspect-ratio:9/16;border-radius:14px;overflow:hidden;transform:rotate(-1.5deg);background:#F3EFE4;box-shadow:0 22px 40px -18px rgba(29,29,31,.5),0 0 0 1px rgba(29,29,31,.12);display:grid;place-items:center;}
+/* En un teléfono bajo la hoja entra entera y las dos acciones comparten fila. */
+@media(max-height:700px){
+  .wrapped-slide[data-tipo="final"] .wrapped-tarjeta{width:min(66%,23vh);}
+  .wrapped-slide[data-tipo="final"] .wrapped-acciones{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);}
+  .wrapped-slide[data-tipo="final"] .wrapped-acciones button{font-size:15px;padding-inline:8px;}
+}
 .wrapped-tarjeta img{width:100%;height:100%;display:block;}
 .wrapped-tarjeta .wrapped-pie{color:#4A4740;font-size:15px;}
 .wrapped-promedio{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:17px;cursor:pointer;}
@@ -3905,6 +3916,7 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .home-wrapped.perfil-wrapped{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin:20px 0 0;padding:16px 18px;min-height:44px;border:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--motion-press) var(--ease-out);}
 .home-wrapped.perfil-wrapped:active{transform:scale(.98);}
 .home-wrapped.perfil-wrapped:focus-visible{outline:3px solid #2F45C4;outline-offset:3px;}
+.perfil-wrapped-hoja{display:block;width:100%;min-height:44px;margin:6px 0 0;border:0;background:none;color:var(--primary);font:inherit;font-size:16px;font-weight:600;cursor:pointer;}
 .perfil-wrapped-texto{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .perfil-wrapped strong{font-size:19px;font-variant-numeric:tabular-nums;}
 @media(prefers-reduced-motion:reduce){.home-cierre.semestre-nuevo:not([hidden]),.hce-nuevo span,.hce-caja i,.perfil-wrapped .home-wrapped-pila i:nth-child(n){animation:none;}.perfil-wrapped .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}.perfil-wrapped .home-wrapped-pila i:nth-child(3){background:#F2F23A;}}
@@ -4222,7 +4234,7 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 /* La tabla del semestre: barras en el color de cada ramo sobre 1,0–7,0. */
 .hoja-tabla{display:grid;gap:10px;margin:16px 0 4px;padding:0;list-style:none;max-width:400px;font-variant-numeric:tabular-nums;}
 .hoja-tabla li{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;align-items:center;column-gap:10px;row-gap:4px;animation:wrappedAparece var(--motion-base) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 90ms + 200ms);}
-.hoja-tabla .nombre{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hoja-tabla .nombre{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;}
 .hoja-tabla .pos{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--tinta);border-radius:50%;font-size:12px;font-weight:800;}
 .hoja-tabla li.punta .pos{background:var(--acento);border-color:#1D1D1F;color:#1D1D1F;}
 .hoja-tabla .pista{position:relative;height:18px;box-sizing:border-box;border:1.5px solid var(--tinta);border-radius:5px;overflow:hidden;}
@@ -7447,6 +7459,8 @@ html.app-nativa #nota-inicio-error{margin:8px 0 0;font-size:.8125rem;color:var(-
    ícono del programa de la ficha. Una acción principal y una X para «Ahora no». */
 html.app-nativa .programa-inicio{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;margin:8px 20px 14px;padding:14px 44px 14px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
 html.app-nativa .programa-inicio[hidden]{display:none;}
+/* La misma tarjeta en la Agenda ofrece los avisos: va dentro del margen de la lista. */
+html.app-nativa .programa-inicio.avisos-oferta{margin:16px 0 24px;}
 html.app-nativa .programa-inicio-texto{min-width:0;}
 html.app-nativa .programa-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
 html.app-nativa .programa-inicio p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
@@ -7839,6 +7853,9 @@ html.app-nativa .amigos-barra-titulo{margin:0;padding:8px 0 10px;font-size:1rem;
 html.app-nativa .amigos-solicitudes-boton{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:2px;padding:0 4px;border:0;background:none;color:var(--fg2);font:600 .9375rem var(--font-ui);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 html.app-nativa .amigos-solicitudes-boton .ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 html.app-nativa .amigos-solicitudes-boton:active{opacity:.6;}
+/* En pantallas angostas «Solicitudes» se montaba sobre «Tus amigos»: queda el
+   ícono con su número (el botón ya se llama «Solicitudes» para VoiceOver). */
+@media(max-width:374px){html.app-nativa .amigos-solicitudes-boton>span:not(.amigos-cuenta){display:none;}html.app-nativa .amigos-solicitudes-boton{justify-content:center;min-width:44px;}}
 html.app-nativa .amigos-cuenta{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;}
 html.app-nativa .amigos-panel{padding-top:16px;}
 html.app-nativa :is(.amigos-panel,.amigos-solicitudes) ul.grupo-celdas{list-style:none;}
@@ -7873,6 +7890,7 @@ html.app-nativa .amigos-solicitud-fila{flex-wrap:wrap;row-gap:8px;}
 html.app-nativa .amigos-solicitud-fila .amigo-texto{flex:1 1 calc(100% - 56px);}
 html.app-nativa .amigos-solicitud-fila .amigo-acciones{flex:1 1 100%;justify-content:flex-end;}
 html.app-nativa .amigos-solicitud-fila .amigo-boton{min-height:44px;padding:0 16px;}
+html.app-nativa .amigos-solicitud-fila .amigo-boton.amigo-rechazar{width:44px;padding:0;}
 
 /* Grupo: título grande y un botón «Ajustes» con las caras del grupo. */
 html.app-nativa .grupo-barra .grupo-atras{width:auto;}
@@ -8135,6 +8153,15 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-form input[type=text],.programa-pdf-form input[type=number],.programa-pdf-form select,.programa-pdf-revision input[type=text],[data-programas-tenant]{width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font:inherit;}
 .programa-pdf-revision select{min-height:44px;}
 .programa-pdf-revision{padding:16px 0;border-bottom:1px solid var(--border);}.programa-pdf-revision p{font-size:.875rem;line-height:1.5;color:var(--fg2);}.programa-pdf-revision label{margin:12px 0;}.programa-pdf-acciones{display:flex;flex-wrap:wrap;gap:8px;}
+
+/* Llegar por el link de un amigo o de un grupo (src/app/amigos-invitacion.js). */
+.invitacion-amigo-quien{color:var(--primary);overflow-wrap:anywhere;}
+.invitacion-amigo-app{display:flex;flex-direction:column;align-items:center;max-width:320px;margin:-20px 0 20px;font-size:.8125rem;line-height:1.4;text-align:center;color:var(--fg2);}
+.invitacion-amigo-app[hidden]{display:none;}
+.invitacion-amigo-app a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:.9375rem;font-weight:600;color:var(--primary);text-decoration:none;}
+.invitacion-lista p{margin:0 0 18px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.invitacion-lista .modal-title:focus{outline:none;}
+.invitacion-tiendas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;}
 
 /* ─── Invitación a la app desde la web (invitacion-app-web.js) ─────────────
    Una sola vez por cuenta, en un teléfono o una tablet. Una acción principal:
@@ -9034,9 +9061,15 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 .centro-link-gris{color:var(--fg2);}
 .centro-campo{display:block;margin-bottom:4px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 .centro-campo input.modal-input{display:block;width:100%;margin-top:6px;}
-.centro-carreras{margin:0 0 14px;padding:0;border:0;max-height:180px;overflow:auto;}
+.centro-carreras{min-width:0;margin:0 0 14px;padding:0;border:0;}
 .centro-carreras legend{margin-bottom:6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 .centro-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.9375rem;color:var(--fg);}
+.centro-check[hidden]{display:none;}
+.centro-carreras-buscar.modal-input{display:block;width:100%;margin:0 0 6px;}
+.centro-carreras-lista{max-height:220px;overflow:auto;}
+#screen-ramo #ramo-centro.ramo-centro{margin:16px 16px 0;}
+.inv-qr .centro-link{margin-top:0;}
+.inv-qr .centro-link+.centro-link{margin-top:-10px;}
 .centro-check input{width:20px;height:20px;accent-color:var(--primary);}
 .centro-error{min-height:1em;margin:0 0 8px;color:var(--red);font-size:.8125rem;}
 .centro-link-invitacion{margin:0 0 14px;padding:12px;border-radius:10px;background:var(--muted);font-size:.8125rem;word-break:break-all;font-variant-numeric:tabular-nums;}
@@ -9064,6 +9097,7 @@ a.centro-link-a{display:flex;align-items:center;justify-content:center;text-deco
 .centro-sigla{margin-left:4px;color:var(--fg2);font-size:.8125rem;font-weight:500;font-variant-numeric:tabular-nums;}
 .centro-accion.centro-accion-borde{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--border2);border-radius:12px;}
 .centro-fila-campos .centro-campo-ancho{grid-column:span 2;}
+.centro-fila-campos .centro-campo-todo{grid-column:1/-1;}
 .centro-fila-campos.centro-fila-dos{grid-template-columns:repeat(2,minmax(0,1fr));}
 .home-centro-acciones button.home-centro-voy{color:var(--primary);}
 .home-centro-acciones button.home-centro-voy[aria-pressed="true"]{color:var(--fg);}
@@ -9088,7 +9122,7 @@ a.centro-link-a{display:flex;align-items:center;justify-content:center;text-deco
 .centro-barra-bajo{background:var(--red);}
 .centro-barra-borde{background:var(--yellow);}
 textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min-height:96px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);resize:vertical;font:inherit;font-size:1rem;}
-.centro-campo select.modal-input{display:block;width:100%;margin-top:6px;min-height:44px;}
+.centro-campo select.modal-input{display:block;width:100%;margin-top:6px;min-height:44px;padding:0 10px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-weight:500;}
 .centro-fila-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .home-centro{display:flex;flex-direction:column;gap:10px;margin:12px 20px 0;}
 .home-centro[hidden]{display:none;}
@@ -9431,7 +9465,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
    En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
    ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
-:root .home-tomas{margin:0 20px 28px;}
+:root .home-tomas{margin:20px 20px 28px;}
 :root .home-tomas .tomas-titulo{margin:0 0 12px;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
 :root .tomas-tarjeta{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--card);}
 :root .tomas-eyebrow{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);}
@@ -9592,7 +9626,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    estado; el avance es neutro. */
 #screen-ramo.ficha-v2{--ficha-fondo:color-mix(in srgb,var(--fg) 5%,var(--bg));--ficha-casilla:color-mix(in srgb,var(--fg) 5%,var(--card));--ficha-radio:14px;background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2>.topbar{background:var(--ficha-fondo);}
-#screen-ramo.ficha-v2>.scroll>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
+#screen-ramo.ficha-v2>.scroll>*>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
 #screen-ramo.ficha-v2 .ficha-sec-titulo{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
 /* Sección · profe ★ 4,6: una fila tocable que abre la ficha del profe. */
 #screen-ramo.ficha-v2 .ficha-docente{position:relative;display:flex;align-items:center;gap:0;min-height:44px;margin:12px 16px 0;padding:0 16px;border-radius:var(--ficha-radio);background:var(--card);color:var(--fg);font-size:.9375rem;letter-spacing:0;}
@@ -9610,7 +9644,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-chev{flex:none;width:18px;height:18px;margin-left:auto;color:var(--fg3);}
 /* Resumen. */
 #screen-ramo.ficha-v2 .ramo-hero{margin-top:8px;margin-bottom:0;margin-inline:16px;padding:16px 18px 4px;border-radius:18px;background:var(--card);}
-#screen-ramo.ficha-v2>.scroll>:is(.ramo-hero,.ficha-docente){box-sizing:border-box;width:calc(100% - 32px);max-width:calc(44rem - 32px);margin-inline:auto;}
+#screen-ramo.ficha-v2>.scroll>.ficha-lado>:is(.ramo-hero,.ficha-docente){box-sizing:border-box;width:calc(100% - 32px);max-width:calc(44rem - 32px);margin-inline:auto;}
 #screen-ramo.ficha-v2 .ficha-lbl{font-size:.8125rem;font-weight:500;color:var(--fg3);}
 #screen-ramo.ficha-v2 .ramo-hero-num-row{align-items:flex-end;gap:6px 14px;margin:2px 0 0;}
 #screen-ramo.ficha-v2 .ramo-num{font-size:4rem;line-height:1;}
@@ -9625,6 +9659,16 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ramo-chip.ramo-meta,#screen-ramo.ficha-v2 .ramo-chip:not(.good):not(.warn):not(.bad){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:none;width:100%;padding:14px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:.9375rem;font-weight:400;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje{flex:1 1 14rem;min-width:0;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje strong{font-size:1.0625rem;font-weight:700;}
+#screen-ramo.ficha-v2 .ficha-pronostico{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 .ficha-pronostico[hidden]{display:none;}
+#screen-ramo.ficha-v2 .ficha-pronostico .ficha-lbl{margin:0;color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico p{margin:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-notas{height:46px;margin-top:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico :is(.escala-cuatro,.escala-ext){color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-cuatro::before{top:-18px;width:2px;height:15px;margin-left:-1px;background:var(--fg);}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-rango{margin-top:2px;font-size:1.375rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-frase{margin-top:8px;font-size:.9375rem;line-height:1.4;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-pie{margin-top:6px;color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action[hidden]{display:none;}
@@ -9704,6 +9748,104 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 @media(prefers-reduced-motion:no-preference){#screen-ramo.ficha-v2 .ficha-fila:active,#screen-ramo.ficha-v2 button.nota-en-fila:active{opacity:.7;}}
 #screen-ramo.ficha-v2>.scroll{background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2 .eval-row-weight .cat-fecha-chip{display:inline;margin:0;padding:0;border-radius:0;background:none;color:inherit;font-size:inherit;font-weight:400;}
+
+/* ═══ COMPUTADOR: COLUMNAS EN VEZ DE RENGLONES ESTIRADOS ═════════════════════
+   Desde 1200 px, con el riel al lado, queda espacio para dos columnas. Antes la
+   ficha del ramo era la del celular centrada entre dos franjas vacías, y
+   Agenda, Estadísticas e Inicio estiraban cada fila de lado a lado (hasta
+   1.600 px): el ojo cruzaba la pantalla para unir un ramo con su nota.
+   HIG · Layout: el contenido se reordena para aprovechar el ancho, sin agrandar
+   los controles. Solo en la web: el iPad de la app tiene sus propias reglas. */
+.ficha-lado,.ficha-cuerpo,.ag-col-principal,.ag-col-lado,.stats-bloque{display:contents;}
+#screen-stats .section-hd.stats-hd-aire{padding:20px 20px 8px;}
+@media(min-width:768px){
+  /* La ficha tiene fondo gris y la app deja un respiro a los lados: sin esto
+     quedaba una franja blanca entre el riel y la ficha. */
+  html:not(.app-nativa) body:has(#screen-ramo.active){background:color-mix(in srgb,var(--fg) 5%,var(--bg));}
+}
+@media(min-width:1200px){
+  /* Ficha: el promedio y «Simular» siguen a la vista mientras se anotan notas. */
+  html:not(.app-nativa) #screen-ramo.ficha-v2{--ficha-ancho:1180px;--ficha-borde:max(20px,calc((100% - var(--ficha-ancho)) / 2));}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.topbar{padding-inline:var(--ficha-borde);}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);grid-template-rows:auto;align-content:start;column-gap:24px;padding-inline:var(--ficha-borde);}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-lado{display:block;position:sticky;top:0;align-self:start;min-width:0;max-height:calc(100dvh - 74px);padding:8px 0 24px;overflow-y:auto;scrollbar-width:thin;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-cuerpo{display:block;min-width:0;padding-top:8px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>*>*{max-width:none;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>.ficha-lado>:is(.ramo-hero,.ficha-docente){width:auto;max-width:none;margin-inline:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>.ficha-lado>.ramo-hero{margin-top:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 #ramo-centro.ramo-centro{margin-inline:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>.ficha-lado>.ficha-docente{margin:0 0 12px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-revisar{padding-inline:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 :is(#faltas-contador,#bonus-ramo) .faltas-card,html:not(.app-nativa) #screen-ramo.ficha-v2 #faltas-contador.faltas-card{width:auto;max-width:none;margin:12px 0 0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-cuerpo>.ficha-sec-hd{margin-top:0;padding-inline:4px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-origen{padding-inline:4px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 #cat-list{padding-inline:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-sobre>.ficha-sec-titulo{margin-inline:4px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-sobre-lista{margin-inline:0;}
+
+  /* Agenda: qué viene a la izquierda; mes, pendientes y rendidas a la derecha. */
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-principal):has(>.ag-col-lado){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:32px;align-items:start;}
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-lado)>.ag-col-principal{display:block;grid-column:1;grid-row:1 / span 2;min-width:0;}
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-principal)>.agenda-mes{grid-column:2;grid-row:1;min-width:0;margin-bottom:24px;}
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-principal)>.ag-col-lado{display:block;grid-column:2;grid-row:2;min-width:0;}
+  html:not(.app-nativa) #agenda-body>:is(.ag-col-principal,.ag-col-lado)>:first-child{margin-top:0;}
+
+  /* Estadísticas: de a dos, en el orden que dejó la persona. La que queda sola
+     ocupa la fila; la evolución y el historial van siempre a lo ancho. */
+  /* Horario: la semana al centro y el día elegido al lado, no uno sobre otro. */
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana){display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);grid-template-rows:auto auto auto 1fr;column-gap:32px;align-items:start;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>*{grid-column:1 / -1;min-width:0;}
+  html:not(.app-nativa) #agenda-body>.horario-semana{grid-column:1;grid-row:3 / span 2;margin-top:0;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-tira{grid-column:2;grid-row:3;margin-top:0;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-semana-detalle{grid-column:2;grid-row:4;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.agenda-dia-seccion{display:none;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-semana-faltan-aviso{grid-row:5;}
+  html:not(.app-nativa) #stats-body:has(>.stats-bloque){display:flex;flex-wrap:wrap;}
+  html:not(.app-nativa) #stats-body>:not(.stats-bloque){flex:1 0 calc(100% - 40px);min-width:0;box-sizing:border-box;}
+  html:not(.app-nativa) #stats-body>.stats-bloque{display:flex;flex-direction:column;flex:1 1 50%;min-width:0;box-sizing:border-box;margin-bottom:12px;}
+  html:not(.app-nativa) #stats-body>.stats-bloque:is([data-seccion=ritmo],[data-seccion=historial]){flex-basis:100%;}
+  html:not(.app-nativa) #stats-body>.stats-bloque>.stat-card{flex:1;}
+  html:not(.app-nativa) #screen-stats .stats-bloque>.section-hd.stats-hd-aire{padding-top:0;}
+
+  /* El promedio en el tiempo: la cifra a un lado y el gráfico al otro. */
+  html:not(.app-nativa) .stats-evolucion.stat-card{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:32px;}
+  html:not(.app-nativa) .stats-evolucion>*{grid-column:1;}
+  html:not(.app-nativa) .stats-evolucion>#stats-evolucion-contenido{grid-column:2;grid-row:1 / -1;}
+  html:not(.app-nativa) .stats-evolucion>.stats-evolucion-avance{align-self:end;}
+
+  /* Inicio con ramos en curso: tarjetas cortas de a dos, y así «Mis ramos»
+     se ve sin bajar. */
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll>*{grid-column:1 / -1;min-width:0;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-wrapped:not([style*="none"]))>#home-tomas:not([hidden]){grid-column:1;margin-right:12px;margin-bottom:4px;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-tomas:not([hidden]))>#home-wrapped{grid-column:2;align-self:stretch;margin:20px 20px 4px 12px;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-insights:not([style*="none"]))>#home-clases:not([hidden]){grid-column:1;align-self:end;margin:16px 12px 4px 20px;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-clases:not([hidden]))>#home-insights{grid-column:2;align-self:end;margin:16px 20px 4px 12px;}
+}
+
+/* ═══ VENTANAS EN COMPUTADOR Y TABLET (2026-12-22) ═══════════════════════════ */
+/* El párrafo que explica una hoja no tenía estilo propio: salía más grande que
+   el resto y pegado al control de abajo. */
+#modal-content>p.modal-desc{margin:0 0 14px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
+#modal-content input[type=file]:not(.horario-foto-input)::file-selector-button{min-height:36px;margin-right:12px;padding:0 14px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:600 .8125rem var(--font-ui);cursor:pointer;}
+@media(min-width:768px){
+  /* En tablet las hojas salían pegadas abajo como en el celular, salvo el
+     simulador; ahora todas son ventanas centradas (HIG · Sheets, form sheet). */
+  :where(html:not(.app-nativa)) .modal-overlay{align-items:center;padding:24px;}
+  :where(html:not(.app-nativa)) .modal-sheet{border-bottom:1px solid var(--border);border-radius:14px;}
+  /* Con la ventana topada al 82 % del alto, Guardar quedaba bajo el borde y no
+     se veía que hubiera más: la fila de acciones se queda abajo.
+     HIG · Sheets: la acción principal siempre a la vista. */
+  html:not(.app-nativa) #modal-content>.modal-btns:last-child{position:sticky;bottom:-14px;z-index:3;margin-bottom:-14px;padding:10px 0 14px;background:var(--bg2);box-shadow:0 -10px 10px -2px var(--bg2);}
+}
+.catalogo-redisenado .catalogo-clases-busqueda input{padding-block:9.5px;}
+@media(min-width:1024px){
+  /* Una sección abierta desde Perfil tapaba la pantalla entera, barra incluida,
+     con el contenido flotando al medio. En computador es una ventana sobre
+     Perfil; «‹ Perfil», Escape y el clic afuera la cierran. */
+  html:not(.app-nativa) #modal:has(.settings-directo){align-items:center;padding:24px;}
+  html:not(.app-nativa) #modal .modal-sheet:has(.settings-directo){max-width:680px;height:auto;max-height:min(86dvh,860px);padding:22px 28px 28px;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);}
+}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
@@ -10409,4 +10551,3 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    .app-nativa #bienvenida .bv-semaforo .bv-ok{background:var(--green-bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--green-border);}
 }
 @media(max-height:700px){.app-nativa #bienvenida .bv-logo{display:none;} .app-nativa #bienvenida .bv-textos{min-height:0;} .app-nativa #bienvenida .bv-fila{min-height:36px;}.app-nativa #bienvenida .bv-busca{height:40px;}.app-nativa #bienvenida .bv-col{gap:8px;} .app-nativa #bienvenida .bv-anillo,.app-nativa #bienvenida .bv-anillo svg{width:160px;height:160px;}}
-

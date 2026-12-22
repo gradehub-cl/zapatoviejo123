@@ -141,13 +141,29 @@ function clasesDeFechaHorario(ramos,fecha){
   }
   return out;
 }
+// Los ramos de 2026-2 sin archivar volvían a mostrar sus clases en marzo, y los
+// de 2027-1 cargados en enero las mostraban en pleno verano. Una clase existe
+// solo dentro de su semestre: marzo a julio, agosto a diciembre, o el verano.
+// Son bordes anchos para todas las universidades, no el calendario de cada una.
+// Sin período conocido, como siempre.
+function fechaEnPeriodoClases(fecha,periodo){
+  const m=/^(\d{4})-([12v])$/.exec(periodo||'');
+  if(!m)return true;
+  const [desde,hasta]=m[2]==='1'?['02-22','07-31']:m[2]==='2'?['07-20','12-31']:['01-01','02-28'];
+  return fecha>=`${m[1]}-${desde}`&&fecha<=`${m[1]}-${hasta}`;
+}
 // Función única para Inicio y el payload nativo. Sin S, notas, red ni guardados.
-function resumenHorarioClases(ramos,ahora=new Date()){
+// `periodo` puede ser uno para todos o una función por ramo: en enero conviven
+// los de 2026-2 sin archivar y el de TAV, y las clases del TAV no salían.
+function ramosConClasesEn(ramos,fecha,periodo){
+  return (ramos||[]).filter(r=>fechaEnPeriodoClases(fecha,typeof periodo==='function'?periodo(r):periodo));
+}
+function resumenHorarioClases(ramos,ahora=new Date(),periodo=null){
   const ms=new Date(ahora).getTime(),fechaHoy=fechaHorarioChile(ms),clases=[];
   const [a,m,d]=fechaHoy.split('-').map(Number);
   for(let offset=0;offset<=7;offset++){
     const civil=new Date(Date.UTC(a,m-1,d+offset,12)),fecha=civil.toISOString().slice(0,10);
-    for(const c of clasesDeFechaHorario(ramos,fecha)){
+    for(const c of clasesDeFechaHorario(ramosConClasesEn(ramos,fecha,periodo),fecha)){
       // Una clase a la que no va (siempre o ese día) no sale en el widget ni en los avisos.
       if(c.noVoy)continue;
       const r=c.ramo,inicioAt=instanteHorarioChile(fecha,c.inicio),finAt=instanteHorarioChile(fecha,c.fin);

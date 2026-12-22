@@ -25,6 +25,15 @@ function estadoPeriodoPauta(periodo,ahora){
   const fin=semestre===1?`${anio}-08-01`:`${anio+1}-01-01`;
   return hoy<fin?'vigente':'vencido';
 }
+// En diciembre el programa 2026-2 sigue vigente, pero quien ya archivó y carga
+// sus ramos de 2027-1 recibía las pruebas de agosto a diciembre de 2026: la
+// fecha sirve solo si el ramo es del mismo semestre que el programa.
+function programaDeSemestreAnterior(periodo,periodoRamo){
+  const a=ordenPeriodo(periodo),b=ordenPeriodo(periodoRamo);
+  // En verano no sirve la fecha de ningún semestre, tampoco la del que viene.
+  if(a!==null&&/-v$/.test(periodoRamo||''))return a!==b;
+  return a!==null&&b!==null&&a<b;
+}
 // Un programa que ya publicó su versión del semestre siguiente la trae en
 // `siguiente` ({periodo, evals, …}). Pasa a mandar cuando vence la del período
 // actual (1-ene o 1-ago, hora de Chile): antes, quien está cerrando el semestre
@@ -88,7 +97,13 @@ function evalsDePreset(def){return Array.isArray(def)?def:(def&&def.evals||[]);}
 function periodoDePreset(def){return !Array.isArray(def)&&def&&typeof def.periodo==='string'?def.periodo:null;}
 function infoPeriodoPauta(r){
   if(!r||!r.origen||!r.origen.tenant)return null;
-  const def=definicionPresetDeSeccion(r.nombre,r.origen.tenant,r.origen.carrera,siglaParaPrograma(r),r.seccion);
+  let def=definicionPresetDeSeccion(r.nombre,r.origen.tenant,r.origen.carrera,siglaParaPrograma(r),r.seccion);
+  // Con el programa nuevo ya vigente, un ramo que sigue con las ponderaciones
+  // del anterior dice de cuál son: decía «Programa oficial 2027-1» sobre las
+  // de 2026-2.
+  const propio=definicionPresetDelRamo(r),tiene=huellaPauta(catsDePauta(r.categorias));
+  const esLaSuya=d=>huellaPauta(evalsDePreset(d).map(([nombre,peso])=>({nombre,peso})))===tiene;
+  if(def&&propio&&propio.siguiente===def&&!esLaSuya(def)&&esLaSuya(propio))def=propio;
   const evals=Array.isArray(def)?def:(def&&def.evals||[]);
   if(!evals.length||!pautaPresetSuficiente(evals))return null;
   const periodo=periodoDePreset(def);
@@ -131,6 +146,8 @@ function completarFechasOficiales(r,contexto){
   if(!origen)return;
   const def=definicionPresetDeSeccion(r.nombre,origen.tenant,origen.carrera,siglaParaPrograma(r),r.seccion);
   if(!def||estadoPeriodoPauta(periodoDePreset(def))!=='vigente')return;
+  // Al normalizar, S todavía no es el estado que se está cargando.
+  if(programaDeSemestreAnterior(periodoDePreset(def),contexto&&'periodo' in contexto?contexto.periodo:periodoDeRamosActuales()))return;
   const evals=Array.isArray(def)?def:(def.evals||[]);
   const porNombre=new Map();
   evals.forEach(([nom,,extra])=>{if(extra&&extra.fecha)porNombre.set(normName(nom),extra.fecha);});
@@ -585,6 +602,8 @@ function normalize(data) {
   // Introducción a la Programación desde antes se quedaba en "Sin evaluaciones"
   // para siempre, aunque su pauta ya estuviera publicada. No falla nada: el
   // ramo simplemente nunca se entera. Por eso se rellena al cargar.
+  const cuentaPeriodo={ramos:data.ramos,historial:Array.isArray(data.historial)?data.historial:[],periodoRamos:data.periodoRamos,verano:data.verano};
+  const periodoRamos=periodoDeRamosActuales(cuentaPeriodo);
   data.ramos.forEach(r => {
     const sugerida=copiarPautaSugerida(r.pautaSugerida);
     if(sugerida)r.pautaSugerida=sugerida;
@@ -597,7 +616,7 @@ function normalize(data) {
       return;
     }
     repararEvaluacionesRepetidas(r);
-    const p = pautaPendiente(r);
+    const p = pautaPendiente(r,periodoPorCreacion(r,periodoRamos,cuentaPeriodo));
     if (p) { r.categorias = p.categorias; r.gates = p.gates; r.aporta = p.aporta || null; r.promedioParcial = p.promedioParcial || null; r.recuperativo = p.recuperativo || null; r.reemplazosOptativos=p.reemplazosOptativos||null; r.reglasAusenciaJustificada=p.reglasAusenciaJustificada||null; r.bonus=p.bonus||null; r.pautaHuella = huellaPauta(p.categorias); }
     // Un cambio de pauta se ofrece y la persona decide. `corrigePautas` es la
     // excepción para una pauta que NOSOTROS publicamos mal: esperar el botón
@@ -691,7 +710,7 @@ function normalize(data) {
     // Solo se rellena si está vacío y si el ramo vino del catálogo: un crédito
     // escrito a mano por el estudiante manda sobre la tabla.
     sellarDatosCatalogo(r, r.origen && r.origen.tenant);
-    completarFechasOficiales(r,{tenant:data.tenant,carrera:data.carrera,soloFechas:true});
+    completarFechasOficiales(r,{tenant:data.tenant,carrera:data.carrera,soloFechas:true,periodo:periodoPorCreacion(r,periodoRamos,cuentaPeriodo)});
   });
   data.onboardingDone = Boolean(data.onboardingDone);
   data.careerSemestre = Number(data.careerSemestre) || 1;

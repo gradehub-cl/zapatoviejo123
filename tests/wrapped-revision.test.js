@@ -83,6 +83,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   const viejo={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,12),ramos:[ramo('archivado',5.5)]};
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[viejo]});
   assert.equal(run('ramosWrapped().actual'),false);assert.equal(run('ramosWrapped().ramos[0].id'),'archivado');
+  set('S',{...run('freshState()'),tenant:'uc',ramos:[],historial:[{id:'t',label:'TAV 2027',archivedAt:Date.UTC(2027,0,28),ramos:[ramo('tav',4)]},viejo]});
+  assert.equal(run('ramosWrapped()&&ramosWrapped().ramos[0].id'),'archivado','una TAV archivada en enero no lo esconde');
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,archivedAt:Date.UTC(2026,8,15)}]});
   assert.equal(run('ramosWrapped().actual'),true,'un archivo de septiembre no reemplaza el semestre en curso');
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,label:'2026-1'}]});
@@ -168,6 +170,10 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  ctx.openModal=()=>modales++;ctx.closeModal=()=>{};ctx.openRamo=id=>ramoAbierto=id;ctx.comparacionWrapped=async()=>{llamadas++;return null;};
  await run('abrirWrapped()');assert.equal(modales,1);assert.equal(llamadas,0);assert.equal(run('_wrapped'),null);
  ids['modal-content'].querySelector('.btn-confirm').listeners.click();assert.equal(ramoAbierto,'parcial');
+ // Quien solo sabe la nota final del ramo llega a la hoja de archivar, sin archivar nada.
+ const archivar=ctx.prepararArchivoSemestre;let hojas=0;ctx.prepararArchivoSemestre=()=>hojas++;
+ await run('abrirWrapped()');ids['modal-content'].querySelector('[data-solo-finales]').listeners.click();
+ assert.equal(hojas,1);assert.equal(run('S.ramos.length'),1);assert.equal(run('S.historial.length'),0);ctx.prepararArchivoSemestre=archivar;
  ctx.openModal=abrirModal;ctx.openRamo=abrirRamo;ctx.closeModal=cerrarModal;ctx.comparacionWrapped=comparar;
  console.log('  OK   parcial bloqueada antes de RPC; Revisar notas abre su ramo');
  check('fuera de ventana ni hash ni apertura directa revelan Wrapped',()=>{
@@ -228,6 +234,17 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  ov.listeners.touchstart({touches:[{clientY:0}],timeStamp:0});ov.listeners.touchmove({touches:[{clientY:160}],timeStamp:100});
  assert.equal(ov.style.transform,undefined);ov.listeners.touchend();assert.equal(run('_wrapped'),null);assert.equal(fondo.inert,false);assert.equal(yaInert.inert,true);assert.equal(ctx.document.activeElement,foco);
  await run('abrirWrapped()');assert.ok(run('_wrapped'),'se puede volver a ver voluntariamente');
+ // Desde Perfil se llega directo a la hoja, sin contarlo como historias terminadas.
+ run('cerrarWrapped(true)');const medidos=[],medir=ctx.track,registrar=ctx.registrarWrapped,registros=[];
+ ctx.track=(e,p)=>medidos.push([e,p]);ctx.registrarWrapped=(...x)=>registros.push(x[0]);
+ await run('abrirWrapped(true)');assert.equal(run('_wrapped.i'),run('_wrapped.slides.length-1'));run('cerrarWrapped(true)');
+ assert.deepEqual(medidos.map(x=>x[0]),['wrapped_open']);assert.equal(medidos[0][1].desde,'hoja');assert.deepEqual(registros,['abrir']);
+ // Un evento del botón no es «al final»; al cerrar se mide dónde quedó, sin notas ni ramos.
+ medidos.length=0;await run('abrirWrapped({type:"click"})');assert.equal(run('_wrapped.i'),0);run('cerrarWrapped(true)');
+ const cierre=medidos.find(x=>x[0]==='wrapped_cierre')[1];
+ assert.deepEqual(Object.keys(cierre),['llego','pantallas','historia','compartio']);assert.equal(cierre.llego,1);assert.equal(cierre.historia,'umbral');assert.equal(cierre.compartio,false);
+ ctx.track=medir;ctx.registrarWrapped=registrar;await run('abrirWrapped()');
+ console.log('  OK   Perfil abre la hoja para compartir y el cierre mide solo hasta dónde llegó');
  set('currentUser',{id:'otra-cuenta'});run('renderWrappedHome()');assert.equal(run('_wrapped'),null);
  set('currentUser',null);await run('abrirWrapped()');assert.ok(run('_wrapped'));
  ahora=new Date('2027-02-01T03:00:00Z').getTime();ctx.document.visibilityState='visible';eventos.visibilitychange();

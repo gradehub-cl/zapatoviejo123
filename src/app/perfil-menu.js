@@ -350,7 +350,7 @@ function openCalculadoraApp(){
     </div>
     <details id="calc-app-tabla-det" class="calc-tabla" open><summary>Tabla de puntaje a nota</summary>${tabla}</details>
     ${destino}
-    <div class="modal-btns" style="position:sticky;bottom:0;background:var(--bg2);padding:8px 0;z-index:1;"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
+    <div class="modal-btns" style="position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);background:var(--bg2);margin-bottom:-14px;padding:10px 0 14px;z-index:1;"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
       ${guardar}</div>`;
   openModal();calcularNotaApp();
   if(nativa)document.getElementById('calc-app-cerrar').focus({preventScroll:true});
@@ -377,6 +377,13 @@ function guardarNotaCalculadoraApp(){
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.getElementById('user-menu').classList.contains('open'))closeUserMenu();
   if(e.key==='Escape'&&document.getElementById('menu-flotante'))cerrarMenu();
+  const menu=document.getElementById('menu-flotante');if(!menu)return;
+  if(e.key==='Tab'){e.preventDefault();cerrarMenu();return;}
+  // Las flechas recorren las opciones, como en un menú del sistema.
+  const items=[...menu.querySelectorAll('button')],i=items.indexOf(document.activeElement);
+  const j={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:items.length-1}[e.key];
+  if(j===undefined||!items.length)return;
+  e.preventDefault();items[(j+items.length)%items.length].focus();
 });
 
 // ─── Menús desplegables ─────────────────────────────────────────────────────

@@ -2,11 +2,14 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad Técnica Federico Santa María.
 //
-// Trae 69 mallas de las fichas de admisión (usm.cl/admision/carreras y
-// /carreras-vespertinas, leídas el 2026-12-14): la tabla «Plan de Estudios» de
+// Trae 71 mallas: 69 de las fichas de admisión (usm.cl/admision/carreras y
+// /carreras-vespertinas, leídas el 2026-12-14 y vueltas a comparar el
+// 2026-12-22) y los planes antiguos de Arquitectura y Civil, que publica su
+// departamento. De la ficha: la tabla «Plan de Estudios» de
 // la ficha y, para los planes rediseñados de 2025 y 2026 (código terminado en
 // -2025 o -2026), el PDF «Descarga la malla académica» (Minas plan 2025: la
-// imagen de la malla, porque su PDF no abre). Sin siglas ni créditos.
+// imagen de la malla, porque su PDF no abre). Sin créditos; las siglas
+// que hay van en SIGLAS_USM_EXTRA, al final.
 // El resto de la oferta se declara por su nombre y los ramos se agregan a
 // mano; cuáles y por qué: docs/mallas-usm.md.
 //
@@ -19,6 +22,20 @@
 // talleres, seminarios y trabajos de título con nombre sí quedan. Un ramo
 // repetido queda solo la primera vez. Erratas corregidas: docs/mallas-usm.md.
 var MALLAS_USM_EXTRA={};
+
+// Arquitectura, ingreso hasta 2025 (plan 1311) · arquitectura.usm.cl/admision-pregrado/plan-de-estudios-1311/
+MALLAS_USM_EXTRA['USM-ARQUITECTURA']={
+  1:['Taller de Introducción a la Arquitectura','Matemáticas I','Introducción a la Física','Educación Física I'],
+  2:['Matemáticas II','Física Básica para Arquitectos','Educación Física II'],
+  3:['Taller Espacio Urbano','Teoría e Historia de la Ciudad','Matemáticas III','Conceptos de Estructuras','Geometría Arquitectónica'],
+  4:['Taller Espacio Intermedio y Clima','Teoría e Historia de la Arquitectura Vernácula','Cultura Urbana Contemporánea','Métodos Computacionales en Arquitectura','Análisis Aproximado','Tecnologías Sustentables'],
+  5:['Taller Modelación del Espacio','Teoría e Historia de la Representación en Arquitectura','Estrategias de Intervención Territorial','Taller de Métodos Computacionales en Arquitectura','Suelo y Fundaciones','Sistemas Constructivos Básicos'],
+  6:['Taller Espacio y Tectónica','Teoría e Historia de la Construcción','Economía IA','Estructuras Sismorresistentes','Pre-Práctica, Administración y Programación de Obra'],
+  7:['Taller Avanzado I','Marketing e Investigación de Mercados','Instalaciones Sanitarias, Eléctricas y de Clima'],
+  8:['Taller Avanzado II','Evaluación de Proyectos Inmobiliarios','Hormigón Armado'],
+  9:['Taller Avanzado III','Gestión Territorial','Estructuras de Acero','Sistemas Constructivos Complejos'],
+  10:['Proyecto de Titulación'],
+};
 
 // Arquitectura (plan 2026) · PDF «Descarga la malla académica» 2026 de usm.cl/admision/carreras/arquitectura/
 MALLAS_USM_EXTRA['USM-ARQUITECTURA-2026']={
@@ -48,6 +65,22 @@ MALLAS_USM_EXTRA['USM-CONSTRUCCION-CIVIL']={
   10:['Administración de Obras','Legislación de la Construcción','Construcción y Medio Ambiente','Proyectos Inmobiliarios','Gestión Financiera de Obras','Seminario de Tasaciones'],
 };
 
+// Ingeniería Civil, ingreso hasta 2025 · imagen de la malla en obrasciviles.usm.cl
+MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL']={
+  1:['Introducción a la Ingeniería','Introducción a la Física','Matemática I','Programación','Educación Física I'],
+  2:['Física General I','Matemática II','Química y Sociedad','Educación Física II'],
+  3:['Estática de Estructuras','Física General II','Matemática III','Dibujo en Ingeniería Civil'],
+  4:['Mecánica de Materiales','Física General III','Matemática IV','Topografía'],
+  5:['Mecánica Racional','Geología','Análisis Numérico','Tecnología de Materiales'],
+  6:['Fundamentos de Análisis Estructural','Probabilidad y Estadística para Ingeniería Civil','Mecánica de Fluidos','Fundamentos de Ingeniería de Construcción'],
+  7:['Análisis Estructural','Fundamentos de Investigación de Operaciones','Hidráulica Teórica','Economía I-A'],
+  8:['Dinámica de Estructuras','Ingeniería de Transportes','Mecánica de Suelos I','Hidrología','Planificación y Control de Proyectos'],
+  9:['Hormigón Armado','Diseño Geométrico y Capacidad Vial','Mecánica de Suelos II','Hidráulica Aplicada','Gestión de la Calidad Total'],
+  10:['Diseño en Acero','Diseño Estructural de Pavimentos','Ingeniería Sanitaria','Máquinas y Sistemas Hidráulicos'],
+  11:['Ingeniería Sísmica','Ingeniería del Medio Ambiente','Taller de Titulación I','Evaluación de Proyectos'],
+  12:['Taller de Titulación II','Proyecto de Ingeniería Civil'],
+};
+
 // Ingeniería Civil (plan 2026) · PDF «Descarga la malla académica» 2026 de usm.cl/admision/carreras/ingenieria-civil/
 MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-2026']={
   1:['Comunicación Efectiva en Español / Inglés I','Introducción a la Física','Introducción al Cálculo','Álgebra y Geometría','Educación Física I','Introducción a la Programación'],
@@ -64,10 +97,10 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-2026']={
 
 // Ingeniería Civil Ambiental · tabla «Plan de Estudios» de usm.cl/admision/carreras/ingenieria-civil-ambiental/
 MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-AMBIENTAL']={
-  1:['Matemática I','Introducción a la Física','Química y Sociedad','Introducción a la Ingeniería Ambiental','Educación Física I'],
-  2:['Matemática II','Física General I','Programación','Educación Física II','Inglés I'],
-  3:['Matemática III','Física General II','Ecosistemas y Biodiversidad','Química Básica','Taller de Ingeniería Ambiental I','Inglés II'],
-  4:['Física General III','Balance de Materia','Química Orgánica Ingeniería Ambiental','Inglés III'],
+  1:['Matemática I','Introducción a la Física','Química y Sociedad','Introducción a la Ingeniería Ambiental','Educación Física I'],
+  2:['Matemática II','Física General I','Programación','Educación Física II','Inglés I'],
+  3:['Matemática III','Física General II','Ecosistemas y Biodiversidad','Química Básica','Taller de Ingeniería Ambiental I','Inglés II'],
+  4:['Física General III','Balance de Materia','Química Orgánica Ingeniería Ambiental','Inglés III'],
   5:['Mecánica de Sistemas de Fluidos','Microbiología Ambiental','Termodinámica de Procesos','Dibujo de Ingeniería de Procesos','Inglés IV'],
   6:['Transferencia de Calor','Análisis y Diseño de Experimentos Industriales','Termodinámica para la Ingeniería Ambiental','Legislación Ambiental','Taller de Ingeniería Ambiental II','Inglés V'],
   7:['Transferencia de Materia','Fenómenos de Transportes','Maquinaria Industrial Auxiliar','Gestión Ambiental','Inglés Ambiental'],
@@ -95,15 +128,15 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-AMBIENTAL-2025']={
 // Ingeniería Civil de Minas · tabla «Plan de Estudios» de usm.cl/admision/carreras/ingenieria-civil-de-minas/
 MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-DE-MINAS']={
   1:['Introducción a la Ingeniería de Minas','Química y Sociedad','Introducción a la Física','Educación Física I','Matemática I'],
-  2:['Física General I','Trabajo en Equipo','Matemática II','Educación Física II','Programación'],
-  3:['Física General III','Industria Minera','Matemática III','Química Básica','Ciencia Ambiental'],
-  4:['Física General II','Materiales para la Industria Minera','Matemática IV','Gráfica en Ingeniería','Geología'],
-  5:['Física General IV','Geología Estructural y Geotecnia','Geomática','Inglés para la Ingeniería I','Procesamiento de Minerales I','Resistencia de Materiales'],
-  6:['Geoestadística y Análisis Espacial','Procesamientos de Minerales II','Perforación y Tronadura','Fluidodinámica en Minería','Mecánica de Rocas','Inglés para la Ingeniería II'],
-  7:['Ingeniería de Rocas','Economía 1-A','Minería de Superficie','Ingeniería de Medios Granulares','Procesamiento de Minerales III'],
-  8:['Administración General','Minería Subterránea','Geología Económica','Procesamientos de Minerales IV'],
+  2:['Física General I','Trabajo en Equipo','Matemática II','Educación Física II','Programación'],
+  3:['Física General III','Industria Minera','Matemática III','Química Básica','Ciencia Ambiental'],
+  4:['Física General II','Materiales para la Industria Minera','Matemática IV','Gráfica en Ingeniería','Geología'],
+  5:['Física General IV','Geología Estructural y Geotecnia','Geomática','Inglés para la Ingeniería I','Procesamiento de Minerales I','Resistencia de Materiales'],
+  6:['Geoestadística y Análisis Espacial','Procesamientos de Minerales II','Perforación y Tronadura','Fluidodinámica en Minería','Mecánica de Rocas','Inglés para la Ingeniería II'],
+  7:['Ingeniería de Rocas','Economía 1-A','Minería de Superficie','Ingeniería de Medios Granulares','Procesamiento de Minerales III'],
+  8:['Administración General','Minería Subterránea','Geología Económica','Procesamientos de Minerales IV'],
   9:['Información y Control Financiero','Automatización y Robótica','Simulación y Modelación','Evaluación de Yacimientos y Planificación Minera'],
-  10:['Legislación Minera y Laboral','Negocio Minero Sustentable','Taller de Gestión de Proyectos','Trabajo de Titulación I','Seguridad Industrial & Ventilación'],
+  10:['Legislación Minera y Laboral','Negocio Minero Sustentable','Taller de Gestión de Proyectos','Trabajo de Titulación I','Seguridad Industrial & Ventilación'],
   11:['Trabajo de Titulación II'],
 };
 
@@ -257,13 +290,13 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-INDUSTRIAL-2025']={
 // Ingeniería Civil Informática · tabla «Plan de Estudios» de usm.cl/admision/carreras/ingenieria-civil-informatica/
 MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-INFORMATICA']={
   1:['Programación','Matemática I','Introducción a la Física','Educación Física I'],
-  2:['Introducción a la Ingeniería','Matemática II','Física General I','Química y Sociedad','Educación Física II'],
+  2:['Introducción a la Ingeniería','Matemática II','Física General I','Química y Sociedad','Educación Física II'],
   3:['Estructuras de Datos','Matemática III','Física General III','Estructuras Discretas','Teoría de Sistemas'],
   4:['Lenguajes de Programación','Matemática IV','Física General II','Informática Teórica','Economía I-A'],
   5:['Bases de Datos','Estadística Computacional','Arquitectura y Organización de Computadores','Física General IV','Organizaciones y Sistemas de Información'],
   6:['Análisis y Diseño de Software','Optimización','Sistemas Operativos','Algoritmos y Complejidad','Ingeniería, Informática y Sociedad'],
   7:['Ingeniería de Software','Investigación de Operaciones','Redes de Computadores','Computación Científica','Información y Matemática Financiera'],
-  8:['Diseño de Interfaces Usuarias','Inteligencia Artificial','Sistemas Distribuidos','Sistemas de Gestión'],
+  8:['Diseño de Interfaces Usuarias','Inteligencia Artificial','Sistemas Distribuidos','Sistemas de Gestión'],
   9:['Gestión de Proyectos de Informática (1)'],
   10:['Taller Desarrollo de Proyecto de Informática (1)','Trabajo de Título I'],
   11:['Trabajo de Título II'],
@@ -292,8 +325,8 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-MATEMATICA']={
   5:['Física General IV','Estructuras Algebraicas','Análisis I','Inglés IV','Análisis Numérico I'],
   6:['Análisis II','Fundamentos de Investigación de Operaciones','Ecuaciones Diferenciales Ordinarias','Laboratorio de Modelación I','Variable Compleja'],
   7:['Análisis Numérico II','Teoría de Probabilidades y Procesos Estocásticos','Análisis III'],
-  8:['Aplicaciones de la Matemática en Ingeniería','Ecuaciones Diferenciales Parciales','Inferencia Estadística','Optimización No Lineal'],
-  9:['Matemática Discreta','Optimización y Control','Análisis Numérico de Ecuaciones Diferenciales Parciales'],
+  8:['Aplicaciones de la Matemática en Ingeniería','Ecuaciones Diferenciales Parciales','Inferencia Estadística','Optimización No Lineal'],
+  9:['Matemática Discreta','Optimización y Control','Análisis Numérico de Ecuaciones Diferenciales Parciales'],
   11:['Laboratorio Modelación II','Proyecto de Memoria de Título'],
   12:['Memoria de Título'],
 };
@@ -366,18 +399,18 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-PLAN-COMUN-2025']={
 
 // Ingeniería Civil Química · tabla «Plan de Estudios» de usm.cl/admision/carreras/ingenieria-civil-quimica/
 MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-QUIMICA']={
-  1:['Introducción a la Ingeniería de Procesos','Matemática I','Introducción a la Física','Química y Sociedad','Educación Física I'],
-  2:['Matemática II','Física General I','Programación','Humanístico I','Educación Física II'],
-  3:['Matemática III','Física General II','Química Básica','Humanístico II','Taller de Ingeniería Química I','Inglés I'],
-  4:['Matemática IV','Economía I-A','Química Inorgánica','Balance de Materia','Inglés II'],
-  5:['Ingeniería Ambiental','Mecánica de Sistemas Fluidos','Química Orgánica','Termodinámica de Procesos','Taller de Ingeniería Química II','Inglés III'],
-  6:['Fenómenos de Transporte','Transferencia de Calor','Dibujo de Ingeniería de Procesos','Termodinámica para Ingeniería Química','Inglés IV'],
-  7:['Información y Control Financiero','Transferencia de Materia','Análisis y Diseño de Experimentos Industriales','Metalurgia y Materiales','Taller de Ingeniería Química III','Maquinaria Industrial Auxiliar'],
-  8:['Física General IV','Ingeniería de Reactores','Fundamentos de Control Industrial','Taller de Ingeniería Química IV','Elementos del Diseño Mecánico'],
-  9:['Análisis de Procesos Químicos','Laboratorio de Procesos','Taller de Ingeniería Química V'],
-  10:['Diseño de Procesos','Proyectos','Administración de la Producción y de la Calidad'],
-  11:['Titulación I','Proyectos Específicos','Personas y Organización en la Industria de Procesos','Humanístico III'],
-  12:['Titulación II'],
+  1:['Introducción a la Ingeniería de Procesos','Matemática I','Introducción a la Física','Química y Sociedad','Educación Física I'],
+  2:['Matemática II','Física General I','Programación','Educación Física II'],
+  3:['Matemática III','Física General II','Química Básica','Taller de Ingeniería Química I','Inglés I'],
+  4:['Matemática IV','Economía I-A','Química Inorgánica','Balance de Materia','Inglés II'],
+  5:['Ingeniería Ambiental','Mecánica de Sistemas Fluidos','Química Orgánica','Termodinámica de Procesos','Taller de Ingeniería Química II','Inglés III'],
+  6:['Fenómenos de Transporte','Transferencia de Calor','Dibujo de Ingeniería de Procesos','Termodinámica para Ingeniería Química','Inglés IV'],
+  7:['Información y Control Financiero','Transferencia de Materia','Análisis y Diseño de Experimentos Industriales','Metalurgia y Materiales','Taller de Ingeniería Química III','Maquinaria Industrial Auxiliar'],
+  8:['Física General IV','Ingeniería de Reactores','Fundamentos de Control Industrial','Taller de Ingeniería Química IV','Elementos del Diseño Mecánico'],
+  9:['Análisis de Procesos Químicos','Laboratorio de Procesos','Taller de Ingeniería Química V'],
+  10:['Diseño de Procesos','Proyectos','Administración de la Producción y de la Calidad'],
+  11:['Titulación I','Proyectos Específicos','Personas y Organización en la Industria de Procesos'],
+  12:['Titulación II'],
 };
 
 // Ingeniería Civil Química (plan 2025) · PDF «Descarga la malla académica» 2026 de usm.cl/admision/carreras/ingenieria-civil-quimica/
@@ -398,15 +431,15 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-QUIMICA-2025']={
 MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-TELEMATICA']={
   1:['Introducción al Cálculo','Álgebra y Geometría','Introducción a la Física','Iniciación a la Programación','Introducción a la Ingeniería','Educación Física I'],
   2:['Álgebra Lineal','Cálculo en una variable','Física General I','Seminario de Programación','Educación Física II','Expresión Oral y Escrita'],
-  3:['Matemática III','Física General II','Estructura de Datos y Algoritmos','Redes de Computadores','Inglés Nivel I'],
-  4:['Probabilidades y Procesos Aleatorios','Electrónica Digital','Laboratorio de Electrónica Digital','Bases de Datos','Química y Sociedad','Inglés Nivel II'],
-  5:['Física General III','Fundamentos de Transmisión de Señales','Diseño y Programación Orientada a Objetos','Análisis y Diseño de Software','Laboratorio de Redes de Computadores','Inglés Nivel III'],
-  6:['Matemática IV','Sistemas de Telecomunicaciones','Laboratorio de Comunicaciones','Ingeniería de Software','Teoría de Sistemas Operativos','Inglés Nivel IV'],
-  7:['Análisis Numérico','Sistemas Digitales','Laboratorio de Sistemas Digitales','Pensamiento de Diseño en Ingeniería','Disponibilidad y Rendimiento de Sistemas TIC','Inglés Nivel V'],
-  8:['Física General IV','Teoría de Comunicaciones Digitales','Criptografía y Seguridad de la Información','Administración de Servicios y Redes de Computadores','Diseño de Aplicaciones Web y Móviles','Inglés Nivel VI'],
-  9:['Redes de Acceso y Comunicaciones Ópticas','Minería de Datos','Gestión de Investigación de Operaciones','Simulación de Redes','Seguridad en Redes de Computadores','Redes Inalámbricas'],
-  10:['Redes de Sensores','Planificación y Dimensionamiento de Redes de Computadores','Procesamiento Digital de Imágenes','Redes Ópticas WDM','Economía I-A'],
-  11:['Memoria Multidisciplinaria: Transversal I','Memoria Multidisciplinaria: Innovación','Proyecto de Titulación'],
+  3:['Matemática III','Física General II','Estructura de Datos y Algoritmos','Redes de Computadores','Inglés Nivel I'],
+  4:['Probabilidades y Procesos Aleatorios','Electrónica Digital','Laboratorio de Electrónica Digital','Bases de Datos','Química y Sociedad','Inglés Nivel II'],
+  5:['Física General III','Fundamentos de Transmisión de Señales','Diseño y Programación Orientada a Objetos','Análisis y Diseño de Software','Laboratorio de Redes de Computadores','Inglés Nivel III'],
+  6:['Matemática IV','Sistemas de Telecomunicaciones','Laboratorio de Comunicaciones','Ingeniería de Software','Teoría de Sistemas Operativos','Inglés Nivel IV'],
+  7:['Análisis Numérico','Sistemas Digitales','Laboratorio de Sistemas Digitales','Pensamiento de Diseño en Ingeniería','Disponibilidad y Rendimiento de Sistemas TIC','Inglés Nivel V'],
+  8:['Física General IV','Teoría de Comunicaciones Digitales','Criptografía y Seguridad de la Información','Administración de Servicios y Redes de Computadores','Diseño de Aplicaciones Web y Móviles','Inglés Nivel VI'],
+  9:['Redes de Acceso y Comunicaciones Ópticas','Minería de Datos','Gestión de Investigación de Operaciones','Simulación de Redes','Seguridad en Redes de Computadores','Redes Inalámbricas'],
+  10:['Redes de Sensores','Planificación y Dimensionamiento de Redes de Computadores','Procesamiento Digital de Imágenes','Redes Ópticas WDM','Economía I-A'],
+  11:['Memoria Multidisciplinaria: Transversal I','Memoria Multidisciplinaria: Innovación','Proyecto de Titulación'],
   12:['Memoria Multidisciplinaria: Transversal II','Legislación Empresarial','Memoria Multidisciplinaria: Emprendimiento','Memoria de Titulación'],
 };
 
@@ -579,8 +612,8 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-EN-MANTENIMIENTO-INDUSTRIAL-CON-LICENCIATURA-EN
   2:['Estadística','Termodinámica y Transferencia de calor','Introducción a Finanzas','Gestión de la Innovación'],
   3:['Mecánica de Materiales','Mecánica de Fluidos','Responsabilidad Social Empresarial y Ética Laboral','Gestión de la Cadena de Suministros'],
   4:['Gestión de Activos','Elementos de Máquina'],
-  5:['Ingeniería de Confiabilidad I','Ingeniería de Mantenimiento','Mantenimiento a Equipos Estáticos'],
-  6:['Ingeniería de Confiabilidad II','Gestión de Operaciones','Gestión del Emprendimiento','Proyecto de Título'],
+  5:['Ingeniería de Confiabilidad I','Ingeniería de Mantenimiento','Mantenimiento a Equipos Estáticos'],
+  6:['Ingeniería de Confiabilidad II','Gestión de Operaciones','Gestión del Emprendimiento','Proyecto de Título'],
 };
 
 // Ingeniería en Prevención de Riesgos Laborales y Ambientales · tabla «Plan de Estudios» de usm.cl/admision/carreras/ingenieria-en-prevencion-de-riesgos-laborales-y-ambientales/
@@ -729,9 +762,9 @@ MALLAS_USM_EXTRA['USM-TECNICO-UNIVERSITARIO-EN-ELECTRONICA']={
 
 // Técnico Universitario en Energías Renovables · tabla «Plan de Estudios» de usm.cl/admision/carreras/tecnico-universitario-en-energias-renovables/
 MALLAS_USM_EXTRA['USM-TECNICO-UNIVERSITARIO-EN-ENERGIAS-RENOVABLES']={
-  1:['Elementos de la Matemática','Inglés I','Riesgos Eléctricos y Mecánicos','Dibujo Técnico para Energías Renovables','Fundamentos de Electricidad','Fundamentos de Energías Renovables'],
+  1:['Elementos de la Matemática','Inglés I','Riesgos Eléctricos y Mecánicos','Dibujo Técnico para Energías Renovables','Fundamentos de Electricidad','Fundamentos de Energías Renovables'],
   2:['Matemática Aplicada','Introducción a la Física','Educación Física','Automatización en Energías Renovables','Electricidad Aplicada I','Instalación de Equipos y Sistemas de Energía Solar Fotovoltaica'],
-  3:['Mecánica Técnica','Fundamentos de la Mecánica de Fluidos y Termodinámica','Preparación de Proyectos de Especialidad','Alternativas Energéticas','Electricidad Aplicada II','Instalación de Equipos y Sistemas de Energía Solar Térmica'],
+  3:['Mecánica Técnica','Fundamentos de la Mecánica de Fluidos y Termodinámica','Preparación de Proyectos de Especialidad','Alternativas Energéticas','Electricidad Aplicada II','Instalación de Equipos y Sistemas de Energía Solar Térmica'],
   4:['Introducción a los Sistemas de Gestión','Administración y Control de Plantas de Energías Renovables','Proyectos Energéticos','Instalación de Equipos y Sistemas de Energía Eólica','Eficiencia Energética','Mantención de Equipos y Sistemas de Energía Renovables'],
 };
 
@@ -821,4 +854,96 @@ MALLAS_USM_EXTRA['USM-TECNICO-UNIVERSITARIO-EN-TELECOMUNICACIONES-Y-REDES']={
   2:['Matemática Aplicada','Laboratorio de Sistemas Operativos','Redes Computacionales II','Introducción a la Física','Electrónica General','Programación'],
   3:['Inglés I','Sistemas de Telecomunicaciones','Redes Computacionales III','Sistemas Embebidos','Sistemas de Telefonía','Educación Física'],
   4:['Preparación de Proyectos','Redes Inalámbricas','Redes Computacionales IV','Administración de Redes','Ciberseguridad','Administración de Sistemas'],
+};
+
+// Siglas por malla: el mismo ramo tiene otra sigla en otro plan. Solo las mallas
+// cuyo departamento publica un plan con código (docs/mallas-usm.md, «Siglas»).
+// Solo siglas: los créditos cambiarían el promedio general y van aparte.
+var SIGLAS_USM_EXTRA={};
+SIGLAS_USM_EXTRA['USM-ARQUITECTURA']={
+  'Taller de Introducción a la Arquitectura':'ARQ101', 'Matemáticas I':'MAT050', 'Introducción a la Física':'FIS100',
+  'Educación Física I':'EFI100', 'Matemáticas II':'MAT051', 'Física Básica para Arquitectos':'FIS103',
+  'Educación Física II':'EFI101', 'Taller Espacio Urbano':'ARQ251', 'Teoría e Historia de la Ciudad':'ARQ211',
+  'Matemáticas III':'MAT052', 'Conceptos de Estructuras':'IAO261', 'Geometría Arquitectónica':'ARQ241',
+  'Taller Espacio Intermedio y Clima':'ARQ252', 'Teoría e Historia de la Arquitectura Vernácula':'ARQ212', 'Cultura Urbana Contemporánea':'ARQ222',
+  'Métodos Computacionales en Arquitectura':'ARQ232', 'Análisis Aproximado':'IAO262', 'Tecnologías Sustentables':'ARQ242',
+  'Taller Modelación del Espacio':'ARQ351', 'Teoría e Historia de la Representación en Arquitectura':'ARQ311', 'Estrategias de Intervención Territorial':'ARQ321',
+  'Taller de Métodos Computacionales en Arquitectura':'ARQ331', 'Suelo y Fundaciones':'IAO361', 'Sistemas Constructivos Básicos':'ARQ341',
+  'Taller Espacio y Tectónica':'ARQ352', 'Teoría e Historia de la Construcción':'ARQ312', 'Economía IA':'ICS733',
+  'Estructuras Sismorresistentes':'IAO362', 'Pre-Práctica, Administración y Programación de Obra':'ARQ342', 'Taller Avanzado I':'ARQ451',
+  'Marketing e Investigación de Mercados':'ILN321', 'Instalaciones Sanitarias, Eléctricas y de Clima':'ARQ441', 'Taller Avanzado II':'ARQ452',
+  'Evaluación de Proyectos Inmobiliarios':'ILN272', 'Hormigón Armado':'IAO462', 'Taller Avanzado III':'ARQ551',
+  'Gestión Territorial':'ARQ521', 'Estructuras de Acero':'IAO561', 'Sistemas Constructivos Complejos':'ARQ541',
+  'Proyecto de Titulación':'ARQ650',
+};
+SIGLAS_USM_EXTRA['USM-ARQUITECTURA-2026']={
+  'Fundamentos de Proyecto':'ARQ10225', 'Conceptos y Análisis de Arquitectura y Ciudad':'ARQ10125', 'Geometría y Pensamiento Espacial':'MAT73425',
+  'Fundamentos de la Física':'FIS72525', 'Introducción al Cálculo para Arquitectura':'MAT73525', 'Educación Física I':'EFI200',
+  'Contexto e Ideación de Proyecto':'ARQ1032', 'Introducción a la T&H de la Arquitectura':'ARQ10625', 'Geometría Descriptiva':'ARQ10525',
+  'Física del Entorno':'FIS72625', 'Aplicaciones de Cálculo para Arquitectura':'MAT73825', 'Educación Física II':'EFI201',
+  'Métodos de Proyecto':'ARQ2102', 'Teoría del Habitar':'ARQ21125', 'Lenguajes de Representación':'ARQ20925',
+  'Fundamentos de las Estructuras':'ARQ20825', 'Computación Arquitectónica':'ARQ20725', 'Expresión Oral y Escrita':'HXW144',
+  'Tectónica del Proyecto':'ARQ21625', 'Programa, Tipología y Organización':'ARQ21325', 'Expresión Gráfica':'ARQ21225',
+  'Sistemas Estructurales':'ARQ21525', 'Prototipado y Fabricación Digital':'ARQ21425', 'Comunicación Efectiva en Español / Inglés I':'HXW006',
+  'Proyecto y Tecnología Arquitectónica':'ARQ32025', 'Paradigmas Urbano-Territoriales':'ARQ31925', 'Lógicas Constructivas Básicas':'ARQ31825',
+  'Diseño Pasivo y Confort Ambiental':'ARQ31725', 'Comunicación Efectiva en Español / Inglés II':'HXW007', 'Proyecto Urbano':'ARQ32225',
+  'Intervenciones Urbano-Territoriales':'ARQ32125', 'Sistemas Sismorresistentes':'ARQ32325', 'Sostenibilidad y Certificación de Edificaciones':'ARQ32425',
+  'Comunicación Efectiva en Español / Inglés III':'HMN70725', 'Proyecto Sostenible':'ARQ42725', 'Sistemas Constructivos Aplicados':'ARQ42825',
+  'Eficiencia Energética en Instalaciones y Tecnologías':'ARQ42525', 'Introducción a la Investigación':'ARQ42625', 'Desarrollo Territorial':'ARQ42925',
+  'Estructuras y Materiales':'ARQ43025', 'Investigación Básica y Aplicada':'ARQ43125', 'Anteproyecto de Titulación':'ARQ53225',
+  'Introducción a la Metodología BIM':'ARQ53325', 'Proyecto de Investigación':'ARQ53425', 'Actividad de Titulación':'ARQ53525',
+  'Gestión Profesional':'ARQ53625',
+};
+SIGLAS_USM_EXTRA['USM-INGENIERIA-CIVIL']={
+  'Introducción a la Ingeniería':'IWG101', 'Introducción a la Física':'FIS100', 'Matemática I':'MAT021',
+  'Programación':'IWI131', 'Educación Física I':'DEW100', 'Física General I':'FIS110',
+  'Matemática II':'MAT022', 'Química y Sociedad':'QUI010', 'Educación Física II':'DEW101',
+  'Estática de Estructuras':'CIV131', 'Física General II':'FIS120', 'Matemática III':'MAT023',
+  'Dibujo en Ingeniería Civil':'CIV103', 'Mecánica de Materiales':'CIV133', 'Física General III':'FIS130',
+  'Matemática IV':'MAT024', 'Topografía':'CIV206', 'Mecánica Racional':'CIV202',
+  'Geología':'CIV205', 'Análisis Numérico':'MAT270', 'Tecnología de Materiales':'CIV251',
+  'Fundamentos de Análisis Estructural':'CIV233', 'Probabilidad y Estadística para Ingeniería Civil':'MAT044', 'Mecánica de Fluidos':'CIV244',
+  'Fundamentos de Ingeniería de Construcción':'CIV222', 'Análisis Estructural':'CIV234', 'Fundamentos de Investigación de Operaciones':'ILI281',
+  'Hidráulica Teórica':'CIV242', 'Economía I-A':'ICS733', 'Dinámica de Estructuras':'CIV235',
+  'Ingeniería de Transportes':'CIV386', 'Mecánica de Suelos I':'CIV261', 'Hidrología':'CIV243',
+  'Planificación y Control de Proyectos':'CIV380', 'Hormigón Armado':'CIV331', 'Diseño Geométrico y Capacidad Vial':'CIV370',
+  'Mecánica de Suelos II':'CIV366', 'Hidráulica Aplicada':'CIV346', 'Gestión de la Calidad Total':'CIV381',
+  'Diseño en Acero':'CIV336', 'Diseño Estructural de Pavimentos':'CIV371', 'Ingeniería Sanitaria':'CIV377',
+  'Máquinas y Sistemas Hidráulicos':'CIV347', 'Ingeniería Sísmica':'CIV338', 'Ingeniería del Medio Ambiente':'CIV378',
+  'Taller de Titulación I':'CIV397', 'Evaluación de Proyectos':'CIV390', 'Taller de Titulación II':'CIV398',
+};
+SIGLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-INFORMATICA']={
+  'Programación':'IWI131', 'Matemática I':'MAT021', 'Introducción a la Física':'FIS100',
+  'Educación Física I':'DEW100', 'Introducción a la Ingeniería':'IWG101', 'Matemática II':'MAT022',
+  'Física General I':'FIS110', 'Química y Sociedad':'QUI010', 'Educación Física II':'DEW101',
+  'Estructuras de Datos':'INF134', 'Matemática III':'MAT023', 'Física General III':'FIS130',
+  'Estructuras Discretas':'INF152', 'Teoría de Sistemas':'INF260', 'Lenguajes de Programación':'INF253',
+  'Matemática IV':'MAT024', 'Física General II':'FIS120', 'Informática Teórica':'INF155',
+  'Economía I-A':'IWN170', 'Bases de Datos':'INF239', 'Estadística Computacional':'INF280',
+  'Arquitectura y Organización de Computadores':'INF245', 'Física General IV':'FIS140', 'Organizaciones y Sistemas de Información':'INF270',
+  'Análisis y Diseño de Software':'INF236', 'Optimización':'INF292', 'Sistemas Operativos':'INF246',
+  'Algoritmos y Complejidad':'INF221', 'Ingeniería, Informática y Sociedad':'INF276', 'Ingeniería de Software':'INF225',
+  'Investigación de Operaciones':'INF293', 'Redes de Computadores':'INF256', 'Computación Científica':'INF285',
+  'Información y Matemática Financiera':'ICN270', 'Diseño de Interfaces Usuarias':'INF322', 'Inteligencia Artificial':'INF295',
+  'Sistemas Distribuidos':'INF343', 'Sistemas de Gestión':'INF266', 'Gestión de Proyectos de Informática (1)':'INF360',
+  'Taller Desarrollo de Proyecto de Informática (1)':'INF228', 'Trabajo de Título I':'INF309', 'Trabajo de Título II':'INF310',
+};
+SIGLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-TELEMATICA']={
+  'Introducción a la Física':'FIS100', 'Iniciación a la Programación':'TEL101', 'Introducción a la Ingeniería':'IWG101',
+  'Educación Física I':'DEW100', 'Física General I':'FIS110', 'Seminario de Programación':'TEL102',
+  'Educación Física II':'DEW101', 'Expresión Oral y Escrita':'HFW144', 'Matemática III':'MAT023',
+  'Física General II':'FIS120', 'Estructura de Datos y Algoritmos':'ELO320', 'Redes de Computadores':'ELO322',
+  'Probabilidades y Procesos Aleatorios':'ELO204', 'Electrónica Digital':'TEL131', 'Laboratorio de Electrónica Digital':'TEL132',
+  'Bases de Datos':'INF239', 'Química y Sociedad':'QUI010', 'Física General III':'FIS130',
+  'Fundamentos de Transmisión de Señales':'TEL222', 'Diseño y Programación Orientada a Objetos':'ELO329', 'Análisis y Diseño de Software':'INF236',
+  'Laboratorio de Redes de Computadores':'TEL241', 'Matemática IV':'MAT024', 'Sistemas de Telecomunicaciones':'TEL231',
+  'Laboratorio de Comunicaciones':'ELO241', 'Ingeniería de Software':'INF225', 'Teoría de Sistemas Operativos':'ELO321',
+  'Análisis Numérico':'MAT270', 'Sistemas Digitales':'ELO211', 'Laboratorio de Sistemas Digitales':'ELO212',
+  'Pensamiento de Diseño en Ingeniería':'TEL360', 'Disponibilidad y Rendimiento de Sistemas TIC':'TEL211', 'Física General IV':'FIS140',
+  'Teoría de Comunicaciones Digitales':'ELO341', 'Criptografía y Seguridad de la Información':'TEL252', 'Diseño de Aplicaciones Web y Móviles':'TEL335',
+  'Redes de Acceso y Comunicaciones Ópticas':'TEL236', 'Minería de Datos':'TEL354', 'Gestión de Investigación de Operaciones':'ILN250',
+  'Simulación de Redes':'TEL341', 'Seguridad en Redes de Computadores':'TEL312', 'Redes Inalámbricas':'TEL315',
+  'Redes de Sensores':'TEL329', 'Planificación y Dimensionamiento de Redes de Computadores':'TEL343', 'Procesamiento Digital de Imágenes':'ELO328',
+  'Redes Ópticas WDM':'TEL317', 'Economía I-A':'ICS733', 'Memoria Multidisciplinaria: Transversal I':'IWG396',
+  'Memoria Multidisciplinaria: Innovación':'IWG397', 'Memoria Multidisciplinaria: Transversal II':'IWG398', 'Memoria Multidisciplinaria: Emprendimiento':'IWG399',
 };

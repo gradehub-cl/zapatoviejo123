@@ -172,7 +172,7 @@ function repartirPesoRestante(categorias,totalAntes){
 // app sí sabe qué curso es, pero todavía no tiene su programa transcrito. Esta
 // distinción decide qué ayuda ofrecer sin inventar ponderaciones.
 function pautaCatalogoSinOficial(r){
-  return !!(r&&r.origen&&r.origen.tenant&&!presetRamo(r.nombre,r.origen.tenant,r.origen.carrera,undefined,siglaParaPrograma(r)));
+  return !!(r&&r.origen&&r.origen.tenant&&(!presetRamo(r.nombre,r.origen.tenant,r.origen.carrera,undefined,siglaParaPrograma(r))||programaSemestreParaVerano(r)));
 }
 // Un ramo que el reglamento aprueba sin nota (Deporte UAI, por asistencia). La
 // ficha y el Inicio no le piden ponderaciones que no existen.

@@ -272,6 +272,7 @@ function renderRamo(){
   pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra:!!contextoVinculo?.soloCatedra});
   pintarHorarioRamo(r);
   pintarComoLesFueFicha(r);
+  if(typeof pintarPronosticoRamo==='function')pintarPronosticoRamo(r);
   pintarPromedioExacto('ramo-hero-exacto',exacto);
   // La cátedra sola, al lado de la nota final. Se toca igual que el número
   // grande: los dos muestran o esconden su promedio exacto a la vez.
@@ -451,6 +452,7 @@ function renderRamo(){
     const texto=consenso?`Ponderaciones de ${Number(r.consensoRespaldos)} estudiantes`
       :sugerida&&intacta?programa(textoProcedenciaSugerida(sugerida))
       :publicado?programa(textoReferenciaSugerida(publicado))
+      :veranoConProgramaDelSemestre(r)?`Del semestre${info&&info.periodo?' '+esc(info.periodo):''}: ${esc(enPeriodoVerano())} puede cambiar`
       :info&&info.periodo&&intacta?`✓ Programa oficial ${esc(info.periodo)}`
       :r.categorias.length?'Tus ponderaciones':'';
     if(!texto){periodoEl.style.display='none';periodoEl.innerHTML='';}
@@ -463,6 +465,7 @@ function renderRamo(){
     }
   }
 
+  if(typeof pintarAyudantiasRamo==='function')pintarAyudantiasRamo(r);
   pintarProgramaPdfRamo(r);
 
   // La pauta oficial cambió y este ramo sigue con la vieja. No se toca nada sin
@@ -470,8 +473,10 @@ function renderRamo(){
   const pcw=document.getElementById('pauta-cambio');
   if(pcw){
     const oferta=ofertaPautaSeccion(r);
-    const cambio=cambioDePauta(r);
-    if(oferta){
+    const cambio=cambioDePauta(r),delSemestre=ofertaProgramaSemestreHTML(r);
+    if(delSemestre){
+      pcw.style.display='flex';pcw.className='pauta-seccion-oferta';pcw.innerHTML=delSemestre;
+    }else if(oferta){
       pcw.style.display='flex';pcw.className='pauta-seccion-oferta';
       pcw.innerHTML=`<p>Hay programa de la sección ${esc(r.seccion)}.</p><div><button type="button" class="btn-cancel" data-accion="confirmarPautaSeccion" data-args="${argsAccion(String(r.id))}">Cargarlo</button><button type="button" class="btn-cancel" data-accion="descartarPautaSeccion" data-args="${argsAccion(String(r.id))}">Ahora no</button></div>`;
     }else if(cambio){
@@ -730,7 +735,7 @@ function renderRamo(){
     // estudiante creó a mano. En el primero la app le prometió el ramo y le
     // quedó debiendo las evaluaciones, y decírselo es más honesto que un
     // "Sin evaluaciones" que parece que él no hizo algo.
-    const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo':'Sin evaluaciones';
+    const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo'+(esVeranoSugerencia(periodoReporte(r))?' '+esc(enPeriodoVerano()):''):'Sin evaluaciones';
     // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
     // tarjeta de arriba dependía de una respuesta del servidor y podía no
     // salir. El formulario revisa si ya tenemos ese programa antes de subir.

@@ -57,7 +57,7 @@ porId('import-text').value=exportado;run('S=normalize({...freshState(),ramos:[]}
 assert.deepEqual(js(run('loadData()').data.ramos[0].horario),js(nuevo.ramos[0].horario),'recarga desde almacenamiento');
 run('currentUser=null;prepararArchivoSemestre()');porId('cierre-oficial-0').value='';porId('cierre-oficial-1').value='';porId('cierre-oficial-2').value='';run('guardarArchivoRevisado()');
 assert.equal(run('S.ramos.length'),0);assert.deepEqual(js(run('S.historial[0].ramos[0].horario')),js(nuevo.ramos[0].horario),'cierre archiva horario sin perderlo');
-ctx.__estado=nuevo;run('S=__estado');const widgets=js(run('resumenParaWidgets(new Date("2026-11-09T11:30:00Z"))'));
+ctx.__estado=nuevo;run("S=__estado;S.periodoRamos='2026-2'");const widgets=js(run('resumenParaWidgets(new Date("2026-11-09T11:30:00Z"))'));
 assert.equal(widgets.version,1,'Swift actual exige versión 1 e ignora claves nuevas');assert.deepEqual(widgets.clasesHoy,r.clasesHoy);assert.deepEqual(widgets.proximaClase,r.proximaClase);assert.ok(widgets.clasesProximas.some(c=>c.fecha>'2026-11-09'));
 assert.equal(widgets.clasesHoy.some(c=>'valor'in c||'userName'in c),false);
 // «No voy» (Lucas, 2026-11-17): por ejemplo, la ayudantía. Dato opcional del bloque.
@@ -89,4 +89,10 @@ assert.equal(r.clasesProximas.some(c=>c.inicio==='10:00'),false,'ni en las próx
 const bMarca=js(conAyu),lMarca=js(conAyu),nOtra=js(conAyu);lMarca.ramos[0].horario[1].noVoy=true;nOtra.ramos[0].horario[0].sala='Sala nueva';
 fusion=run('fusionarSync')(bMarca,lMarca,nOtra);
 assert.equal(fusion.ramos[0].horario[1].noVoy,true,'la marca sobrevive a la fusión');assert.equal(fusion.ramos[0].horario[0].sala,'Sala nueva');
+// Cada clase existe solo en su semestre (ensayo de marzo, 22-12-2026).
+const lunes=estado([ramo('m',[bloque(['L'])])]);ctx.__lunes=lunes;
+const conPeriodo=(periodo,iso)=>js(run(`S=__lunes;S.periodoRamos=${JSON.stringify(periodo)};resumenParaWidgets(new Date('${iso}'))`));
+assert.equal(conPeriodo('2027-1','2027-01-25T11:00:00Z').clasesHoy.length,0,'2027-1 cargado en enero todavía no tiene clases');
+assert.equal(conPeriodo('2026-2','2027-03-08T11:00:00Z').clasesHoy.length,0,'2026-2 sin archivar no las tiene en marzo');
+assert.equal(js(run("resumenHorarioClases(S.ramos,new Date('2027-02-26T11:00:00Z'),'2027-1')")).proximaClase.fecha,'2027-03-01','a fines de febrero el widget ya trae la primera de marzo');
 console.log('PASS clases: actual/próxima, Chile/DST, semana, módulos oficiales, antiguo, normalización, fusión, notas, guardado/recarga, export/import, cierre/historial y widgets');
