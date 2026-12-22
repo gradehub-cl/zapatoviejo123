@@ -41,6 +41,11 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
 
 - No toques `CACHE_NAME` a mano (lo sella el deploy). El SW solo recarga cuando
   es seguro (sin campo con foco ni cambios pendientes): conserva esa regla.
+- La app (`/`) abre con la copia guardada y baja la versión nueva por detrás:
+  después de un deploy, la primera apertura todavía muestra la anterior. Una
+  copia de más de 3 días, un enlace con parámetros o recargar a propósito van a
+  la red, con 4 s de plazo. Un cambio de SQL tiene que servirle también a la
+  versión anterior de la web.
 - Todo lo que la app necesita para abrir sin red debe estar en el precache.
 - Los `archivo?v=__ASSET_VERSION__` los sella el deploy con un resumen del
   contenido de cada archivo (`bin/sellar-assets.js`): un deploy solo hace bajar

@@ -83,7 +83,7 @@ function fusionDiscoPestana(){
   if(disco===_basePestana)return {estado:S,padre:huellaPestana(disco),ajeno:false};
   const base=leerJsonPestana(_basePestana),ajeno=leerJsonPestana(disco);
   if(!ajeno||!idsOkPestana(disco)||!idsOkPestana(_basePestana))return {estado:S,padre:null,ajeno:false};
-  const fusion=completoPestana(fusionarSync(base?completoPestana(base):null,S,completoPestana(ajeno)));
+  const fusion=completoPestana(fusionarSync(base?completoPestana(base):null,completoPestana(S),completoPestana(ajeno)));
   return {estado:fusion,padre:huellaPestana(disco),ajeno:true};
 }
 // Toda escritura de S de la misma cuenta pasa por acá. Devuelve el texto escrito.

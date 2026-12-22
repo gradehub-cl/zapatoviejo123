@@ -228,6 +228,8 @@ document.addEventListener('mousedown',e=>{_clicEmpezoEnElFondo=esElFondoDelModal
 function pedirCerrarModal(){
   if(typeof pautaManualAbierta==='function'&&pautaDraftInicial&&pautaManualAbierta())cancelarPautaManual();
   else if(typeof editorHorarioAbierto==='function'&&editorHorarioAbierto())cancelarEditorHorario();
+  else if(typeof ajustesSinGuardar==='function'&&ajustesSinGuardar())
+    showConfirm('¿Salir sin guardar?','Cambiaste datos en Ajustes y todavía no los guardas.',closeModal,{label:'Salir sin guardar',focusCancel:true});
   else closeModal();
 }
 document.addEventListener('click',e=>{if(clicEnElFondo(e))pedirCerrarModal();});

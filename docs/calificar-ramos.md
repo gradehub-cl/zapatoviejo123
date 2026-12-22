@@ -36,8 +36,10 @@ Todo se guarda igual. **La regla se aplica al mostrar**, según
   misma escala. **Nunca un promedio que mezcle profesores.**
 
 Cada cifra en su escala, según [reglas-y-entrega](guia/reglas-y-entrega.md):
-anillo para una escala o una parte de un total, barras para comparar. La ficha
-del ramo solo dice «N de cada 10 lo recomiendan» si es coordinado.
+anillo para una escala o una parte de un total, barras para comparar. La
+recomendación va en porcentaje («60%») y no «6 de 10», que con una sola opinión
+se leía como diez personas; cada tarjeta dice de cuántas notas finales y
+opiniones salen sus cifras.
 
 ## SQL manual
 

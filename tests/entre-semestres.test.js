@@ -79,7 +79,9 @@ chk('plan sin inscritos: la acción es ver el plan',paso()==='inscribir'&&vm.run
 vm.runInContext('pintarEntreSemestres()',ctx);
 chk('cargar los ramos queda como enlace en su paso',/pasos-cargar">Cargar mis ramos de 2027-1/.test(el('home-pasos').innerHTML));
 chk('con la toma por venir sigue igual',paso(`S.tomasRamos=[{id:'t',fecha:'2099-01-04',hora:'10:00'}]`)==='inscribir');
-chk('pasadas las tomas anotadas, toca cargar',paso(`S.tomasRamos=[{id:'t',fecha:'2020-01-04',hora:'10:00'}]`)==='cargar');
+chk('pasadas las tomas anotadas, toca cargar',vm.runInContext(`S.tomasRamos=[{id:'t',fecha:'2027-01-04',hora:'10:00'}];planPorInscribir(S,new Date(2027,0,20).getTime())`,ctx)===null);
+chk('las tomas de un semestre anterior no cuentan como pasadas',paso(`S.tomasRamos=[{id:'t',fecha:'2020-01-04',hora:'10:00'}]`)==='inscribir');
+chk('un plan de un semestre anterior no marca armar ni inscribir',!vm.runInContext(`pasosEntreSemestres({...S,horariosGuardados:[__plan({periodo:'2026-2',inscritos:['TST1']})]})`,ctx).some(x=>x.clave!=='archivado'&&x.hecho));
 chk('con ramos inscritos, toca cargar',paso(`S.tomasRamos=[];S.horariosGuardados=[__plan({inscritos:['TST1']})]`)==='cargar');
 chk('ya empezado ese semestre, toca cargar',paso(`S.horariosGuardados=[__plan()];semester=()=>'2027-1'`)==='cargar');
 vm.runInContext(`semester=()=>'2026-2';S.horariosGuardados=[]`,ctx);

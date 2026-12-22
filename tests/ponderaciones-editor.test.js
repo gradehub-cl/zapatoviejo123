@@ -5,13 +5,13 @@ const contexto=vm.createContext({
   normName:nombre=>nombre.trim().toLowerCase(),
   r2:n=>Math.round(n*100)/100
 });
-vm.runInContext(fs.readFileSync(new URL('../src/app/editor-ponderaciones-ios.js',`file://${__filename}`),'utf8'),contexto);
+vm.runInContext(fs.readFileSync(new URL('../src/app/editor-ponderaciones.js',`file://${__filename}`),'utf8'),contexto);
 const {atajoPonderaciones,repartoPonderaciones,centesimasPonderaciones}=contexto;
 const normalizar=valor=>JSON.parse(JSON.stringify(valor));
 const fila=(nombre,peso,extra={})=>({nombre,peso,...extra});
 
-function aplicar(filas,tipo,cantidad,peso){
-  const resultado=atajoPonderaciones(filas,tipo,cantidad,peso);
+function aplicar(filas,tipo,cantidad,peso,nombre,descarte){
+  const resultado=atajoPonderaciones(filas,tipo,cantidad,peso,nombre,descarte);
   assert.equal(resultado.error,undefined);
   resultado.pesos.forEach(([f,p])=>{f.peso=p;});
   return [...filas,...resultado.nuevas];
@@ -21,7 +21,7 @@ let plan=aplicar([],'pruebas',3);
 assert.deepEqual(plan.map(f=>f.peso),[33.34,33.33,33.33]);
 assert.equal(centesimasPonderaciones(plan),10000);
 plan=aplicar(plan,'examen',null,30);
-plan=aplicar(plan,'controles',6,30);
+plan=aplicar(plan,'controles',6,30,'Controles',1);
 assert.deepEqual(plan.map(f=>f.peso),[13.34,13.33,13.33,30,30]);
 assert.deepEqual(normalizar(plan.at(-1)),fila('Controles',30,{varias:true,cantidad:6,reglas:{descarte:'1'}}));
 assert.equal(centesimasPonderaciones(plan),10000);
@@ -54,4 +54,10 @@ assert.deepEqual(repartir([fila('A',73),fila('B',11)]),[['A',81],['B',19]]);
 assert.deepEqual(repartir([fila('A',100/3),fila('B',100/3),fila('C',100/3)]),[]);
 assert.deepEqual(repartir([fila('A',93.5),fila('B',10)]),[]);
 assert.deepEqual(repartir([fila('',20)]),[]);
+assert.deepEqual(aplicar([],'pruebas',2,null,'Solemne').map(f=>f.nombre),['Solemne 1','Solemne 2']);
+assert.deepEqual(normalizar(aplicar([],'controles',3,15,'Laboratorio',0)[0]),fila('Laboratorio',15,{varias:true,cantidad:3,reglas:{descarte:''}}));
+assert.equal(atajoPonderaciones([],'controles',3,15,'Tareas',3).campo,'descarte');
+assert.equal(aplicar([],'examen',null,0)[0].peso,0,'sin peso no se inventa uno');
+assert.deepEqual(aplicar([],'pruebas',3,20).map(f=>[f.peso,f.autoPeso]),[[20,undefined],[20,undefined],[20,undefined]],'peso de cada una');
+assert.equal(atajoPonderaciones([],'pruebas',3,40).campo,'peso');
 console.log('✓ Atajos, descarte, centésimas exactas y reparto de porcentajes');

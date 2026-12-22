@@ -1,11 +1,10 @@
 // ─── LLEGAR POR UNA INVITACIÓN (link de amigo o de grupo) ───────────────────
 // Quien toca gradehub.cl/?amigo=usuario o gradehub.cl/unirse#token sin la app
 // caía en un acceso que no nombraba la invitación y, ya con cuenta, no pasaba
-// nada: Amigos vive en la app. Medido el 22-12-2026: de las 111 amistades,
+// nada: Amigos vivía solo en la app. Medido el 22-12-2026: de las 111 amistades,
 // solo 2 se pidieron el primer día de una cuenta. Acá la invitación se ve en el
 // acceso y se responde en la web con las mismas funciones del servidor que usa
-// la app, sin abrir la pestaña Amigos. Al entrar a la app con esa cuenta, la
-// solicitud o el grupo ya están ahí.
+// la app, y al terminar se abre Amigos o el grupo ahí mismo.
 // HIG: Onboarding (llegar rápido a lo que la persona vino a hacer) y Sheets.
 
 const TITULO_ACCESO='Mejor que tu <span class="ob-title-accent">Excel.</span>';
@@ -78,7 +77,7 @@ function pintarInvitacionWeb(){
   const inv=_invitacionWeb,grupo=inv.tipo==='grupo',sinUsername=!amigosEstadoCache?.username;
   document.getElementById('modal-content').innerHTML=`<form id="invitacion-web" class="amigos-username amigos-username-hoja" novalidate>
     <h2 class="modal-title">${grupo?'Te invitaron a un grupo':`Agrega a @${esc(inv.valor)}`}</h2>
-    <p>${grupo?'Quienes estén en el grupo podrán ver tu horario, nunca tus notas. Lo puedes ocultar en Amigos, en la app.'
+    <p>${grupo?'Quienes estén en el grupo podrán ver tu horario, nunca tus notas. Lo puedes ocultar en Amigos.'
       :'Cuando acepte, verán el horario del otro y sus ventanas libres a la vez. Nunca tus notas.'}</p>
     ${sinUsername?`<label class="modal-label" for="amigos-username">Elige tu username</label>
     <label class="amigos-campo" for="amigos-username"><span aria-hidden="true">@</span>
@@ -112,14 +111,14 @@ async function responderInvitacionWeb(inv,username){
       const r=await rpcAmigos('solicitar_amistad',{p_username:inv.valor});
       track('invitacion_amigos',{accion:'conectada',tipo:'amigo'});
       if(invitacionWebVigente(inv))pintarInvitacionLista(inv,r==='amigos'?`Tú y @${inv.valor} ya son amigos`:'Solicitud enviada',
-        r==='amigos'?'Mira cuándo está libre en la app, con esta misma cuenta.':`Cuando @${inv.valor} acepte, verás cuándo está libre en la app, con esta misma cuenta.`);
+        r==='amigos'?'Ya puedes ver su horario y cuándo coinciden.':`Cuando @${inv.valor} acepte, verás su horario y cuándo coinciden.`);
       return;
     }
     const unirse=!!inv.nombre;
     const info=await rpcAmigos('abrir_enlace_grupo',{p_enlace:inv.valor,p_unirse:unirse});
     if(unirse)track('invitacion_amigos',{accion:'conectada',tipo:'grupo'});
     if(!invitacionWebVigente(inv))return;
-    if(unirse||info.id){pintarInvitacionLista(inv,`Ya estás en ${info.nombre}`,'El grupo y los horarios de todos están en la app, con esta misma cuenta.');return;}
+    if(unirse||info.id){inv.grupo=info.id;pintarInvitacionLista(inv,`Ya estás en ${info.nombre}`,'Mira cuándo están todos libres y anoten salas para estudiar.');return;}
     // Antes de entrar, el nombre del grupo: un segundo toque confirma.
     inv.nombre=String(info.nombre||'el grupo');
     pintarInvitacionWeb();
@@ -136,16 +135,27 @@ async function responderInvitacionWeb(inv,username){
     }
   }
 }
+// Amigos o el grupo recién abierto, con la lista al día.
+async function irAmigosDesdeInvitacion(inv){
+  closeModal();
+  if(typeof recalcularNavTabs==='function')recalcularNavTabs();
+  showTab('amigos');
+  if(!inv.grupo){cambiarPestanaAmigos('amigos');return;}
+  await refrescarAmigos();
+  if(inv.version===amigosVersion&&currentUser?.id===inv.uid&&currentTab==='amigos')abrirGrupo(inv.grupo);
+}
 function pintarInvitacionLista(inv,titulo,detalle){
   const plataforma=plataformaTiendaWrapped();
   const tiendas=[['ios',WRAPPED_TIENDA_IOS,'marcas/app-store-es.svg','Descargar en el App Store',144],
-    ['android',WRAPPED_TIENDA_ANDROID,'marcas/google-play-es.png','Disponible en Google Play',161]].filter(t=>!plataforma||t[0]===plataforma);
+    ['android',WRAPPED_TIENDA_ANDROID,'marcas/google-play-es.png','Disponible en Google Play',161]].filter(t=>t[0]===plataforma);
   const caja=document.getElementById('modal-content');
   caja.innerHTML=`<div id="invitacion-web" class="invitacion-lista">
     <h2 class="modal-title" tabindex="-1">${esc(titulo)}</h2>
     <p role="status">${esc(detalle)}</p>
-    <div class="invitacion-tiendas">${tiendas.map(([id,url,img,alt,ancho])=>`<a class="inv-app-badge" data-tienda="${id}" href="${esc(url)}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(alt)}" width="${ancho}" height="48"></a>`).join('')}</div>
-    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Seguir en la web</button></div></div>`;
+    ${tiendas.length?`<p class="invitacion-app-texto">También lo tienes en la app, con esta misma cuenta.</p><div class="invitacion-tiendas">${tiendas.map(([id,url,img,alt,ancho])=>`<a class="inv-app-badge" data-tienda="${id}" href="${esc(url)}" target="_blank" rel="noopener"><img src="${img}" alt="${esc(alt)}" width="${ancho}" height="48"></a>`).join('')}</div>`:''}
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
+      <button type="button" class="btn-confirm" id="invitacion-ir">${inv.tipo==='grupo'?'Ver el grupo':'Ir a Amigos'}</button></div></div>`;
+  document.getElementById('invitacion-ir')?.addEventListener('click',()=>irAmigosDesdeInvitacion(inv));
   caja.querySelectorAll('[data-tienda]').forEach(a=>a.addEventListener('click',()=>track('invitacion_amigos',{accion:'tienda',tipo:inv.tipo,donde:'lista',tienda:a.dataset.tienda})));
   caja.querySelector('.modal-title')?.focus?.({preventScroll:true});
 }

@@ -1,6 +1,6 @@
 // GradeHub Service Worker
-// Estrategia: network-first para HTML (usuario siempre ve la versión más nueva),
-// cache-first para assets estáticos (íconos, fuentes).
+// Estrategia: la app (/) abre con la copia guardada y se actualiza por detrás;
+// las demás páginas van primero a la red. Cache-first para assets estáticos.
 // Los datos del usuario viven en localStorage + Supabase — el SW solo maneja la app shell.
 
 // Lo sella el deploy con el SHA del commit (.github/workflows/deploy.yml).
@@ -26,6 +26,9 @@ const SHELL = [
   '/render-main.js?v=__ASSET_VERSION__',
   '/render-agenda.js?v=__ASSET_VERSION__',
   '/styles.css?v=__ASSET_VERSION__',
+  // Detienen el primer cuadro y el arranque aunque no haya tema festivo puesto.
+  '/festivos.css?v=__ASSET_VERSION__',
+  '/festivos.js?v=__ASSET_VERSION__',
   '/manifest.json',
   '/icon.svg',
   '/icon.svg?v=__ASSET_VERSION__',
@@ -74,6 +77,36 @@ function guardable(url, respuesta) {
   // valen solo para este deploy, como antes. En local no hay nada sellado.
   return Promise.resolve(VERSION_SW === 'dev' || v === VERSION_SW);
 }
+// ── La copia de la app ───────────────────────────────────────────────────────
+// Hasta el 2026-12-22 abrir la app esperaba siempre el HTML de la red. Con
+// 10-30 deploys al día, ese HTML casi siempre pedía un app.js y un styles.css
+// nuevos: había que bajar cientos de KB antes de ver las notas, y con una red
+// que no responde no abría nunca. Ahora abre con el conjunto completo que ya
+// está en el teléfono; el SW nuevo baja lo suyo por detrás y la próxima vez
+// que se abre (o al salir de la app) ya es la versión nueva.
+//
+// Una copia de más de 3 días no se usa de entrada: quien vuelve después de un
+// tiempo espera la red, y la copia queda para cuando no hay.
+const COPIA_VIGENTE_MS = 3 * 24 * 60 * 60 * 1000;
+const ESPERA_RED_MS = 4000;
+function copiaVigente(copia) {
+  const fecha = Date.parse(copia.headers.get('Date') || '');
+  return fecha > 0 && Date.now() - fecha < COPIA_VIGENTE_MS;
+}
+// El HTML de la app dice de qué commit es. Guardar el de otro deploy junto a
+// los assets de este dejaría un conjunto a medias.
+function esDeEstaVersion(respuesta) {
+  if (VERSION_SW === 'dev') return Promise.resolve(true);
+  return respuesta.clone().text().then(html => html.includes('name="gh-version" content="' + VERSION_SW + '"'));
+}
+// Una copia redirigida no sirve para navegar: se rearma sin la marca. Pages
+// responde /index.html con un 308 a /, y Chrome mostraba el dinosaurio.
+function copiaDePagina(pagina) {
+  const solo = {cacheName: CACHE_NAME};
+  return caches.match(pagina, solo).then(r => r || caches.match('/', solo))
+    .then(r => r && r.redirected ? new Response(r.body, r) : r);
+}
+
 function precachear(cache, ruta) {
   const url = new URL(ruta, location.origin);
   const sellado = RESUMEN.test(url.searchParams.get('v') || '');
@@ -82,7 +115,10 @@ function precachear(cache, ruta) {
   return previo.then(copia => {
     if (copia && puedeGuardar(copia)) return cache.put(ruta, copia);
     return fetch(ruta, {cache: 'no-cache', credentials: 'omit'}).then(respuesta =>
-      (sellado ? guardable(url, respuesta) : Promise.resolve(respuesta.ok && puedeGuardar(respuesta))).then(ok => {
+      (sellado ? guardable(url, respuesta)
+        : !respuesta.ok || !puedeGuardar(respuesta) ? Promise.resolve(false)
+        : ruta === '/' || ruta === '/index.html' ? esDeEstaVersion(respuesta)
+        : Promise.resolve(true)).then(ok => {
         if (ok) return cache.put(ruta, respuesta);
         // Llegó un archivo de otro deploy (uno nuevo salió mientras se
         // instalaba). Mejor no instalar que instalar a medias: el SW anterior
@@ -130,31 +166,36 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Navegación: network-first → usuario siempre ve versión nueva online,
-  // y la cacheada offline.
+  // Navegación. La app sin parámetros abre con la copia guardada (ver arriba).
+  // Recargar a propósito, un enlace con parámetros (invitación, vuelta de
+  // Google) y las demás páginas van a la red, y si no responde en 4 s se
+  // muestra la copia: la app misma es la página offline (lee localStorage).
   if (request.mode === 'navigate') {
     const pagina = PAGINAS.has(url.pathname) ? url.pathname : url.pathname + '.html';
     if (!PAGINAS.has(pagina)) return;
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          // Los enlaces llevan parámetros de sesión o invitación. La copia
-          // offline se guarda y se sirve siempre desde la ruta pública.
-          if (!url.search && response.ok && puedeGuardar(response)) {
-            const clone = response.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, clone)).catch(() => {}));
-          }
-          return response;
-        })
-        // Sin red: la app misma es la página offline (lee localStorage).
-        // Pages responde /index.html con un 308 a /, así que esa entrada del
-        // precache es una redirección, y Chrome no acepta una redirección como
-        // respuesta a una navegación: salía el dinosaurio. Se sirve la página
-        // pedida o '/', y si la copia vino redirigida se rearma sin la marca.
-        .catch(() => caches.match(pagina)
-          .then(r => r || caches.match('/'))
-          .then(r => r && r.redirected ? new Response(r.body, r) : r))
-    );
+    const esApp = pagina === '/' || pagina === '/index.html';
+    const recarga = request.cache === 'reload' || request.cache === 'no-cache';
+    const copia = copiaDePagina(pagina).catch(() => undefined);
+    const desdeRed = () => {
+      const red = fetch(request).then(response => {
+        // Los enlaces llevan parámetros de sesión o invitación. La copia
+        // offline se guarda y se sirve siempre desde la ruta pública.
+        if (!url.search && response.ok && puedeGuardar(response)) {
+          const clone = response.clone();
+          event.waitUntil((esApp ? esDeEstaVersion(clone) : Promise.resolve(true))
+            .then(ok => ok && caches.open(CACHE_NAME).then(cache => cache.put(request, clone)))
+            .catch(() => {}));
+        }
+        return response;
+      });
+      let reloj;
+      const plazo = new Promise(resolve => { reloj = setTimeout(resolve, ESPERA_RED_MS); });
+      return Promise.race([red, plazo])
+        .then(r => r || copia.then(c => c || red), () => copia)
+        .finally(() => clearTimeout(reloj));
+    };
+    event.respondWith(copia.then(c =>
+      c && esApp && !url.search && !recarga && copiaVigente(c) ? c : desdeRed()));
     return;
   }
 
