@@ -383,7 +383,7 @@ function abrirNotaOficialHistorial(histId,ramoId){
       if(r.cierre)r.cierreIncompleto=revisionCierreSemestre({actual:false,ramos:h.ramos}).pendientes.some(p=>p.id===r.id);
     }else r.notaOficial=valor;
     if(!r.cierre)r.cierre=datosCierreRamo(r,h.ramos,h.label);
-    recomputeHistGpa(h);save();closeModal();renderStats();showToast('Nota oficial actualizada');
+    recomputeHistGpa(h);save();closeModal();renderHome();renderStats();showToast('Nota oficial actualizada');
   });openModal();
 }
 let _discrepanciasCierreEnCurso=false;
