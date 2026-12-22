@@ -105,10 +105,10 @@ jobs:
           # Lista cerrada: comprueba a la vez que la app esté completa y que
           # ningún artefacto interno termine publicado por una exclusión
           # olvidada. Agregar un archivo de la app exige declararlo acá.
-          archivos_app='index.html pie.css unirse.html unirse.js 404.html preguntas.html privacidad.html terminos.html calculadora.html profes.html centros.html convenios.html captcha.html
+          archivos_app='index.html pie.css unirse.html unirse.js 404.html preguntas.html privacidad.html terminos.html calculadora.html nota-examen.html promedio.html notas-uc.html notas-uchile.html notas-uai.html notas-uandes.html notas-udd.html notas-udp.html calculadoras.css calculadoras.js profes.html centros.html convenios.html captcha.html
           data.js mallas-uc.js mallas-uai.js cursos-uc.js engine.js app.js app-session.js marketplace.js profesor.js wrapped.js render-main.js render-agenda.js styles.css sw.js mallas-uandes.js mallas-udd.js mallas-ucn.js mallas-pucv.js mallas-uach.js mallas-udp.js mallas-uchile.js mallas-unab.js mallas-usach.js mallas-usm.js mallas-duoc.js mallas-uss.js oferta-uandes.js
           manifest.json _headers robots.txt sitemap.xml llms.txt
-          logo.svg icon.svg icon-192.png icon-512.png og-v4.png og-calculadora.png og-amigos.png og-profes.png og-centros.png og-convenios.png icon-maskable-512.png
+          logo.svg icon.svg icon-192.png icon-512.png og-v4.png og-calculadora.png og-nota-examen.png og-promedio.png og-notas-uc.png og-notas-uchile.png og-notas-uai.png og-notas-uandes.png og-notas-udd.png og-notas-udp.png og-amigos.png og-profes.png og-centros.png og-convenios.png icon-maskable-512.png
           marcas/google-calendar.svg marcas/app-store-es.svg marcas/google-play-es.png
           musica/wrapped/apertura.m4a musica/wrapped/revelaciones.m4a musica/wrapped/cierre.m4a musica/wrapped/semestre-dificil.m4a
           .well-known/assetlinks.json .well-known/apple-app-site-association
@@ -155,6 +155,11 @@ jobs:
       # cambia o un bundle no compila, se detiene sin publicar. El repo queda legible.
       - name: Minificar lo publicado
         run: node bin/minificar-dist.js dist
+
+      # La librería de Supabase sale de gradehub.cl y no de jsDelivr: así la app
+      # abre con lo guardado en el teléfono, sin depender de otro dominio.
+      - name: supabase-js en el dominio propio
+        run: node bin/supabase-propio.js dist
 
       # Después de minificar: el resumen es de los bytes que baja el teléfono.
       # El script falla si queda un marcador, si falta un archivo o si el HTML

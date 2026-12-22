@@ -149,7 +149,7 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   resto de Clases y de Alumnos y las hojas de Ajustes con el mismo ojo. En
   Alumnos › Ramos, «Marcar» y «Ver alumnos» ya lo cumplen (`.ramos-ver`).
 - **La barra es Inicio · Agenda · Estadísticas · Perfil** (2026-11-15), con
-  Clases, Alumnos y Admin antes de Perfil para quien las tiene. En la app, Amigos
+  Clases, Alumnos y Admin antes de Perfil para quien las tiene. Con sesión, Amigos
   va entre Agenda y Estadísticas. Sin ramos en curso, Estadísticas pasa a ser
   «Ramos y profes» (`ramosProfesActivo`). Una cuenta de profesor no tiene Inicio,
   Agenda ni Estadísticas, y en modo centro de alumnos quedan solo Centro y Perfil

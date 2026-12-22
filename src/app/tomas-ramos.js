@@ -166,7 +166,7 @@ function pintarTomasInicio(ver=tomasDisponible()){
     const ins=new Set(Array.isArray(g.inscritos)?g.inscritos:[]),listos=g.ramos.filter(r=>ins.has(r.sigla)).length;
     plan=`<button type="button" class="tomas-plan" data-tomas-plan>
       ${miniPlanHTML(g)}
-      <span class="tomas-plan-texto"><strong>${esc(g.nombre)}</strong><span class="px-num">${g.ramos.length} ramo${g.ramos.length===1?'':'s'}${listos?` · ${listos} de ${g.ramos.length} inscritos`:''}</span><span class="tomas-plan-ver">Ver horario y NRC</span></span>
+      <span class="tomas-plan-texto"><strong>${esc(g.nombre)}</strong><span class="px-num">${g.ramos.length} ramo${g.ramos.length===1?'':'s'}${listos?` · ${listos} de ${g.ramos.length} inscritos`:''}</span><span class="tomas-plan-ver">${g.ramos.some(r=>r.nrc)?'Ver horario y NRC':'Ver horario'}</span></span>
       <span class="chevron-r" aria-hidden="true">›</span></button>`;
   }
   caja.innerHTML=`<h2 class="tomas-titulo" id="tomas-titulo">Tu próximo semestre</h2>
@@ -239,7 +239,7 @@ function idAvisoToma(id,fase){
 }
 // La noche anterior a las 20:00 y 15 minutos antes. Función pura.
 function avisosDeTomas(estado=S,ahora=Date.now()){
-  const plan=planParaTomas(estado),nrc=plan&&!plan.manual?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
+  const plan=planParaTomas(estado),nrc=plan&&(!plan.manual||plan.ramos.some(r=>r.nrc))?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
   return tomasOrdenadas(estado).flatMap(t=>{
     const noche=new Date(t.inicio);noche.setDate(noche.getDate()-1);noche.setHours(20,0,0,0);
     const nombre=t.nombre.toLowerCase();

@@ -53,12 +53,16 @@ const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',ANDROID='M
   chk('se consume y sale de la dirección',!('gradehub_amigo_pendiente' in n.guardado)&&n.reemplazos.at(-1)==='/');
   n.el('amigos-username').value='ana.s';await n.enviar();
   chk('fija el username y manda la solicitud',n.rpc().some(r=>r[0]==='fijar_username'&&r[1].p_username==='ana.s')&&n.rpc().some(r=>r[0]==='solicitar_amistad'&&r[1].p_username==='cata')&&/Solicitud enviada/.test(n.hoja()));
-  chk('y recién ahí ofrece la app',/app-store-es/.test(n.hoja())&&/google-play-es/.test(n.hoja()));
+  chk('en computador no ofrece tiendas y lleva a Amigos',!/app-store-es|google-play-es/.test(n.hoja())&&/Ir a Amigos/.test(n.hoja()));
+  n.ids['invitacion-ir']._o.click();await pausa();
+  chk('«Ir a Amigos» cierra la hoja y abre la pestaña en Tus amigos',!n.abierta()&&n.run('__tabs.at(-1)')==='amigos'&&n.run('pestanaAmigosActual()')==='amigos');
   chk('ningún evento lleva el username',n.eventos.some(e=>e[0]==='invitacion_amigos'&&e[1].accion==='conectada')&&!/cata|ana\.s/.test(JSON.stringify(n.eventos)));
 
   n=navegador({search:'?amigo=cata'});n.entrar('ana.s',"{solicitar_amistad:{data:null,error:{code:'P0001',message:'no encontramos a esa persona'}}}");
   n.run('abrirAmigoPendiente()');await n.enviar();
   chk('de otra U: lo explica y no dice que se envió',/misma U/.test(n.ids['amigos-username-estado'].textContent)&&!/Solicitud enviada/.test(n.hoja()));
+  n=navegador({search:'?amigo=cata',ua:IPHONE});n.entrar('ana.s',"{solicitar_amistad:'enviada'}");n.run('abrirAmigoPendiente()');await n.enviar();
+  chk('en el iPhone ofrece también el App Store, y solo ese',/app-store-es/.test(n.hoja())&&!/google-play-es/.test(n.hoja())&&/Ir a Amigos/.test(n.hoja()));
   n=navegador({search:'?amigo=ana.s'});n.entrar('ana.s');n.run('abrirAmigoPendiente()');chk('mi propio link no abre nada',!n.abierta());
   n=navegador({search:'?amigo=cata'});n.entrar('ana.s');n.run("document.getElementById('modal').classList.add('open');abrirAmigoPendiente()");
   chk('no reemplaza una hoja abierta: espera',n.hoja()===''&&n.guardado.gradehub_amigo_pendiente==='cata');
@@ -69,6 +73,9 @@ const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)',ANDROID='M
   n.entrar('ana.s',"{abrir_enlace_grupo:a=>({nombre:'Estudio <b>',id:a.p_unirse?'g1':null})}");n.run('abrirAmigoPendiente()');
   await n.enviar();chk('primero mira el grupo, sin unirse',n.rpc().length===1&&n.rpc()[0][1].p_unirse===false);
   await n.enviar();chk('el segundo toque confirma y une',n.rpc()[1][1].p_unirse===true&&/Ya estás en Estudio &lt;b&gt;/.test(n.hoja()));
+  n.run("currentTab='amigos';pintarAmigos=()=>{};globalThis.__grupo=null;abrirGrupo=id=>{__grupo=id;}");
+  n.ids['invitacion-ir']._o.click();for(let i=0;i<12;i++)await pausa();
+  chk('«Ver el grupo» abre ese grupo en la web',!n.abierta()&&n.run('__tabs.at(-1)')==='amigos'&&n.run('__grupo')==='g1');
   const pagina=leer('unirse.js'),html=leer('unirse.html');
   chk('la página del grupo deja el token con las claves que lee la app',pagina.includes("'gradehub_enlace_grupo'")&&pagina.includes("'gradehub_invitacion_fecha'")&&/href="\/\?grupo=1"/.test(html));
   chk('y lleva a las mismas tiendas',html.includes(n.run('WRAPPED_TIENDA_IOS'))&&html.includes(n.run('WRAPPED_TIENDA_ANDROID')));

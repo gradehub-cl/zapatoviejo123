@@ -207,7 +207,7 @@ console.log('\nPantalla con Supabase de mentira');
   run("_proximo.secciones.clear();_proximo.ramos=[{sigla:'TST2001',nombre:''}]");
   run('proximoVerHorarios()');
   await pausa();await pausa();await pausa();
-  chk('sin oferta: lo dice, no inventa horarios',/todavía no publica la oferta/.test(elementos['px-horarios'].innerHTML)&&!/Opción/.test(elementos['px-horarios'].innerHTML));
+  chk('sin oferta: lo dice, no inventa horarios',/Todavía no tenemos la oferta/.test(elementos['px-horarios'].innerHTML)&&!/Opción/.test(elementos['px-horarios'].innerHTML));
 
   // Falla de red.
   ctx.supabaseClient.rpc=()=>Promise.resolve({data:null,error:{code:'500'}});
@@ -251,7 +251,7 @@ console.log('\nPantalla con Supabase de mentira');
   chk('en la web: el texto de siempre, byte a byte',elementos['px-horarios'].innerHTML==='<p class="px-nota">Buscando secciones en BuscaCursos…</p>');
   resolverOferta({data:[],error:null});
   await pausa();
-  chk('el mensaje de oferta vacía aparece solo después de la respuesta',/todavía no publica/.test(elementos['px-horarios'].innerHTML));
+  chk('el mensaje de oferta vacía aparece solo después de la respuesta',/Todavía no tenemos la oferta/.test(elementos['px-horarios'].innerHTML));
 
   await pausa();
   let resolverRequisitos;
@@ -417,6 +417,52 @@ console.log('\nHora de los cupos (Lucas, 2026-12-17)');
   chk('se muestra en celular, computador y en el horario guardado',fuente.includes('proximoCuposHTML(g?proximoFilasDeGuardado(g):datos.filas)')&&fuente.includes('proximoCuposHTML(proximoFilasDeGuardado(g))'));
 }
 
+console.log('\nCupos de una lectura vieja (22-12: BuscaCursos bloqueó la lectura)');
+{
+  const viejos=(t,ahora)=>run(`proximoCuposViejos(Date.parse('${t}'),Date.parse('${ahora}'))`);
+  chk('más de un día: viejos, en cualquier mes',viejos('2026-12-20T12:29:00Z','2026-12-22T18:00:00Z'));
+  chk('diciembre, 5 horas: al día',!viejos('2026-12-20T12:00:00Z','2026-12-20T17:00:00Z'));
+  chk('toma, 4 horas a mediodía: viejos',viejos('2027-01-04T12:00:00Z','2027-01-04T16:00:00Z'));
+  chk('toma, 2 horas: al día',!viejos('2027-01-04T14:00:00Z','2027-01-04T16:00:00Z'));
+  chk('toma, de noche: la lectura del último bloque sigue sirviendo',!viejos('2027-01-04T21:02:00Z','2027-01-05T10:00:00Z'));
+  chk('sin hora no se dice que es vieja',!run('proximoCuposViejos(0)'));
+  chk('con varios ramos manda el leído hace más tiempo',run(`proximoCuposHora([{sigla:'TSTA001',vista_por_ultima_vez:'2026-12-20T12:00:00Z'},{sigla:'TSTB001',vista_por_ultima_vez:'2027-01-04T12:00:00Z'}])`)===Date.parse('2026-12-20T12:00:00Z'));
+  run(`globalThis.__tenantAntes=S.tenant;S.tenant='uc';_proximo=proximoEstadoInicial(proximoDueno());
+    globalThis.__fila=(sigla,h)=>({sigla,nrc:1,seccion:1,vacantes_disponibles:3,vista_por_ultima_vez:new Date(Date.now()-h*3600e3).toISOString()});
+    _proximo.secciones.set(proximoPeriodo()+'|TST7001',[__fila('TST7001',72)]);_proximo.secciones.set(proximoPeriodo()+'|TST7002',[__fila('TST7002',0)])`);
+  chk('cupos viejos en pasado, los de hoy en presente',/· tenía 3 cupos$/.test(run(`proximoSeccionTexto({seccion:1,profesores:[],cupos:3},'TST7001')`))&&/· 3 cupos$/.test(run(`proximoSeccionTexto({seccion:1,profesores:[],cupos:3},'TST7002')`)));
+  chk('sin cupos en una lectura vieja: no lo afirma de hoy',run(`proximoEstadoCorto({cupos:0},'TST7001')`)===' · estaba sin cupos'&&/no tenía cupos libres en este horario el \d+ de/.test(run(`proximoAvisoHorario({tipo:'sin_cupos',siglas:['TST7001']})`)));
+  const aviso=run(`proximoCuposHTML([__fila('TST7001',72)])`);
+  chk('el aviso dice de cuándo son y enlaza al ramo en BuscaCursos',/Cupos del \d+ de/.test(aviso)&&aviso.includes('https://buscacursos.uc.cl/?cxml_semestre=')&&aviso.includes('cxml_sigla=TST7001'));
+  chk('al día: la línea corta de siempre',/actualizados recién/.test(run(`proximoCuposHTML([__fila('TST7002',0)])`)));
+  const sin=h=>run(`_proximoLectura={hora:${h===null?0:`Date.now()-${h}*3600e3`},hasta:Date.now()+1e6};proximoSinOfertaHTML('2027-1',['TST7001'])`);
+  chk('sin oferta y lectura vieja: no culpa a la UC, dice cuándo leímos',/La última vez que pudimos leer BuscaCursos fue el \d+ de/.test(sin(72))&&!/todavía no publica/.test(sin(72)));
+  chk('sin oferta y lectura al día: BuscaCursos no la publicaba',/BuscaCursos todavía no publicaba/.test(sin(1)));
+  chk('siempre se puede armar a mano',[null,1,72].every(h=>sin(h).includes('proximoArmarAMano')));
+  chk('fuera de la UC no hay enlace a BuscaCursos',run(`S.tenant='udp';proximoBuscaCursosURL('MAT1620','2027-1')`)==='');
+  run('S.tenant=__tenantAntes;_proximoLectura={hora:0,hasta:0}');
+}
+
+console.log('\nPlan a mano en la UC (22-12)');
+{
+  run(`globalThis.__antes=[S.tenant,S.horariosGuardados];S.tenant='uc';S.horariosGuardados=[];
+    _proximo=proximoEstadoInicial(proximoDueno());_proximo.ramos=[{sigla:'MAT1620',nombre:'Cálculo II'},{sigla:'FIS1514',nombre:'Dinámica'}];proximoArmarAMano()`);
+  chk('pasa con los ramos ya elegidos',run('proximoEsManual()')===true&&run('_manual.ramos.map(r=>r.sigla).join()')==='MAT1620,FIS1514');
+  run(`armadorManualSeccion('2');armadorManualNRC('11002');armadorManualTocar('L',1);armadorManualGuardar()`);
+  const g=plano(run('S.horariosGuardados'));
+  chk('guarda sección y NRC, y pasa el saneo',g.length===1&&g[0].manual===true&&g[0].ramos.length===1&&g[0].ramos[0].seccion===2&&g[0].ramos[0].nrc===11002
+    &&JSON.stringify(plano(run('copiarHorariosGuardados(S.horariosGuardados)')))===JSON.stringify(g));
+  run(`_manual=armadorManualEstado(proximoDueno());armadorManualCargar(S.horariosGuardados[0])`);
+  chk('al reabrirlo el NRC sigue ahí',run('_manual.ramos[0].nrc')===11002);
+  run('proximoVolverAOferta()');
+  chk('volver no pierde los ramos',run('proximoEsManual()')===false&&run('_proximo.ramos.length')===2);
+  run('proximoAbrirGuardado(S.horariosGuardados[0].id)');
+  chk('un plan a mano se abre en su armador',run('proximoEsManual()')===true);
+  run(`S.horariosGuardados=[...S.horariosGuardados,{id:'bc1',nombre:'Plan B',periodo:proximoPeriodo(),ramos:[{sigla:'MAT1620',nombre:'C',seccion:1,nrc:1,otras:[]}],bloques:[{sigla:'MAT1620',dia:'L',modulo:1,tipo:'CLAS',fijo:true}],diasLibres:[],diasFijos:1,ventanas:0}];armadorManualAbrirGuardado('bc1')`);
+  chk('y uno de BuscaCursos vuelve al armador con oferta',run('proximoEsManual()')===false&&run('_proximo.guardado')==='bc1');
+  run('[S.tenant,S.horariosGuardados]=__antes;_proximo=proximoEstadoInicial(proximoDueno());_manual=armadorManualEstado()');
+}
+
 console.log('\nPlan guardado el día de la toma (revisión 21-12)');
 {
   const periodo=run('proximoPeriodo()');
@@ -428,7 +474,7 @@ console.log('\nPlan guardado el día de la toma (revisión 21-12)');
       {sigla:'TST6003',nombre:'Ramo',seccion:4,nrc:8204,otras:[],planB:[]}],bloques:[],diasFijos:1,ventanas:0}`);
   const sinOferta=plano(run('proximoComboDeGuardado(__plan)'));
   chk('sin oferta traída: como antes, sin cupos ni avisos',sinOferta.ramos.every(r=>r.secciones[0].cupos===null&&!r.secciones[0].noEsta)&&!sinOferta.avisos.length);
-  const f=(sigla,nrc,cupos)=>({sigla,nrc,seccion:nrc%100,vacantes_disponibles:cupos,vista_por_ultima_vez:'2027-01-04T12:02:00Z'});
+  const f=(sigla,nrc,cupos)=>({sigla,nrc,seccion:nrc%100,vacantes_disponibles:cupos,vista_por_ultima_vez:new Date().toISOString()});
   run(`_proximo.secciones.set(__periodo+'|TST6001',${JSON.stringify([f('TST6001',8001,0),f('TST6001',8003,0),f('TST6001',8002,7)])});
     _proximo.secciones.set(__periodo+'|TST6002',${JSON.stringify([f('TST6002',8101,12)])});
     _proximo.secciones.set(__periodo+'|TST6003',${JSON.stringify([f('TST6003',8299,3)])})`);

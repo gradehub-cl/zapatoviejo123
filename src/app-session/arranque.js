@@ -170,7 +170,7 @@ async function boot(){
       showAppErrorScreen('obtener_sesion');
       return;
     }
-    if(!session){showAuthScreen();return;}
+    if(!session){showAuthScreen();avisoVueltaAuth(false);return;}
 
     const entradaApple=consumirEntradaApple();
     if(esEntradaApple(session.user,entradaApple)){
@@ -222,6 +222,7 @@ async function boot(){
     if(detalle)detalle.textContent='Preparando tu semestre…';
     try{
       await afterLogin();
+      avisoVueltaAuth(true);
       if(esEntradaApple(session.user,entradaApple))mostrarAvisoCuentaApple(session.user,entradaApple);
     }catch(e){
       // Un nombre que falta al abrir suele ser un script de otro deploy

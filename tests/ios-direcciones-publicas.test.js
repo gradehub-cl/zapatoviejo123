@@ -17,12 +17,15 @@ function arnes({nativa,origin,pathname}){
   const ctx={window,document:{getElementById:el,createElement:el,addEventListener(){},documentElement:el(),body:el(),querySelector:()=>null,querySelectorAll:()=>[]},
     localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin,pathname,hash:'',search:''},
     setTimeout:()=>0,clearTimeout(){},console:{...console,warn(){}},URL,URLSearchParams};
-  vm.createContext(ctx);vm.runInContext(fuente,ctx);
-  ctx.__cliente={rpc:async()=>({data:'token-sintetico',error:null}),
+  vm.createContext(ctx);
+  const cliente={rpc:async()=>({data:'token-sintetico',error:null}),
     auth:{resetPasswordForEmail:async(correo,opciones)=>{destinos.push(opciones.redirectTo);return {error:null};}}};
+  // El pedido desde la app va por un cliente aparte, con el flujo de la web.
+  const creados=[];window.supabase={createClient:(u,k,o)=>{creados.push(o);return cliente;}};
+  vm.runInContext(fuente,ctx);ctx.__cliente=cliente;
   vm.runInContext(`supabaseClient=__cliente;showToast=()=>{};authError=()=>{};track=()=>{};
     currentUser={id:'u-sintetico',email:'sintetico@ejemplo.test',app_metadata:{provider:'email',providers:['email']}};`,ctx);
-  return {run:c=>vm.runInContext(c,ctx),destinos};
+  return {run:c=>vm.runInContext(c,ctx),destinos,creados};
 }
 
 (async()=>{
@@ -30,6 +33,9 @@ function arnes({nativa,origin,pathname}){
   assert.equal(await app.run('pedirFeedCalendario(false)'),'https://gradehub.cl/cal/token-sintetico','en la app, el calendario se suscribe a la web');
   await app.run('forgotPassword()');
   assert.deepEqual(app.destinos,['https://gradehub.cl/'],'en la app, el correo de recuperación vuelve a la web');
+  const pedido=app.creados.at(-1).auth;
+  assert.equal(pedido.flowType,'implicit','el enlace se abre en la web: con PKCE llegaba un código que allá no sirve');
+  assert.equal(pedido.persistSession,false,'y ese cliente no toca la sesión guardada');
   assert.ok(!JSON.stringify(app.destinos).includes('capacitor'),'nada sale con la dirección interna');
 
   // La web y la versión de prueba conservan su propio origen y su ruta.
