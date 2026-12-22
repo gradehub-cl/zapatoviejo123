@@ -397,13 +397,14 @@ function armadorManualGuardadoVisto(){
 }
 function armadorManualPlan(base){
   const res=armadorManualResumen(_manual.bloques);
-  const conBloques=new Set(_manual.bloques.map(b=>b.sigla));
+  const claves=new Set(_manual.ramos.map(r=>r.sigla));
   return {
     id:base?base.id:uid(),nombre:base?base.nombre:proximoNombreLibre(),periodo:base?base.periodo:proximoPeriodo(),
     creado:base?.creado||new Date().toISOString(),manual:true,diasLibres:[],tabla:armadorManualTabla().clave,
-    ramos:_manual.ramos.filter(r=>conBloques.has(r.sigla)).map(r=>({sigla:r.sigla,nombre:String(r.nombre||'').slice(0,80),seccion:Number.isInteger(r.seccion)?r.seccion:null,nrc:null,profesores:[],otras:[],...(r.sugerido?{sugerido:true}:{})})),
+    // También los que siguen «Sin ubicar»: antes se perdían al reabrir el plan.
+    ramos:_manual.ramos.map(r=>({sigla:r.sigla,nombre:String(r.nombre||'').slice(0,80),seccion:Number.isInteger(r.seccion)?r.seccion:null,nrc:null,profesores:[],otras:[],...(r.sugerido?{sugerido:true}:{})})),
     bloques:_manual.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.tipo,fijo:!!b.fijo})),
-    inscritos:base&&Array.isArray(base.inscritos)?base.inscritos.filter(s=>conBloques.has(s)):[],
+    inscritos:base&&Array.isArray(base.inscritos)?base.inscritos.filter(s=>claves.has(s)):[],
     diasFijos:res.diasFijos,ventanas:res.ventanas,
   };
 }
