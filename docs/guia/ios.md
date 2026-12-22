@@ -102,6 +102,7 @@ Inventario revisado contra `main` e `ios` el 2026-12-22:
 | `https://gradehub.cl/?dar-clases` | `src/app-session/pantalla-acceso.js` | Entrada de profesor del acceso/onboarding. Con una cuenta existente pide Clases mediante la navegación y sus permisos actuales; nunca convierte una cuenta por URL. |
 | `https://gradehub.cl/?desde=calculadora` | CTA de `calculadora.html` | Pantalla inicial; conserva solo la atribución de entrada existente. |
 | `https://gradehub.cl/?amigo=usuario` | `linkAmigo`, `src/app/amigos-pantalla.js` | Amigos → Agregar, con ese username. Lo atiende `recibirLinkAmigo`, no el router; espera a la sesión y al onboarding. |
+| `https://gradehub.cl/?centro`, `?centro=CODIGO`, `?bienvenida=CODIGO` | `src/marketplace/centros.js` | Postular un centro de alumnos, unirse a su directiva y QR de bienvenida. Las apps publicadas hasta la 1.0.4 los perdían, así que por ahora el AASA los deja en Safari; al publicar la versión que los atiende, quitar esas tres exclusiones. |
 | `https://gradehub.cl/unirse#<token>` | `src/app/amigos-pantalla.js`; en la web, `unirse.html` | Invitación a un grupo; pide confirmar antes de entrar. También la atiende `recibirLinkAmigo`. |
 | `https://gradehub.cl/?centro`, `?centro=CODIGO` y `?bienvenida=CODIGO` | `src/marketplace/centros.js` | **Sin destino propio en la app:** el código se lee de `location.search`, así que en la web funciona, pero en la app el router los trata como Inicio y el código se pierde. |
 
