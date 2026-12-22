@@ -23,6 +23,7 @@ Guías de un tema puntual, fuera de `contexto/`:
 | Mallas, carreras o pautas de una universidad | `docs/mallas-<universidad>.md` y [fuentes públicas](fuentes-publicas.md) |
 | Examen que reemplaza la nota (UDD) o PPA (UAI) | [Sustitución](examen-sustitucion-udd.md), [examen manual](udd-examen-manual.md), [exclusiones del PPA](uai-ppa-exclusiones.md) |
 | Calificación de ramos | [Calificar ramos](calificar-ramos.md) |
+| Estimar el cierre de un ramo | [Pronóstico de ramo](pronostico-ramo.md) |
 | Programas PDF que envían estudiantes | [Programas enviados](seguridad/programas-enviados.md) |
 | Diseño editorial | [Diseño editorial](diseno-editorial.md) |
 | Publicar en App Store | [Checklist](app-store/checklist.md) |

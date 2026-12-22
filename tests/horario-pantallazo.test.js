@@ -230,6 +230,16 @@ chk('aunque un cuadrito de la leyenda salga desteñido (30 %, como en el caso re
   chk('los ramos sin horario van marcados',run(`_horarioClasesUC.filter(x=>x.sigla!=='MAT1620').every(x=>x.marcado)`));
   chk('todavía no cambia nada',run('__g===0&&S.ramos.length===2')&&run('S.ramos[0].horario[0].sala')==='Z1');
 
+  // Una foto cuyas siglas no están en el catálogo se lee con el lector de
+  // cualquier horario. En la web se caía y quedaba en «Cargando el catálogo UC».
+  {
+    const guardado=run('JSON.stringify([_horarioUCReconocido,_horarioSeccionesUC,_horarioClasesUC,_horarioAvisosUC])');ctx.__guardado=guardado;
+    run('globalThis.__generico=null;globalThis.__rg=reconocerHorarioGenerico;reconocerHorarioGenerico=async l=>{__generico=l;return true;}');
+    ctx.__lectRara=[{texto:'ZZZ9876-1',palabras:[]}];
+    chk('siglas fuera del catálogo: sigue con el lector de cualquier horario',await run('reconocerHorarioBuscacursos(__lectRara)').catch(()=>false)===true&&run('__generico===__lectRara'));
+    run('reconocerHorarioGenerico=__rg;[_horarioUCReconocido,_horarioSeccionesUC,_horarioClasesUC,_horarioAvisosUC]=JSON.parse(__guardado)');
+  }
+
   console.log('\n=== Corregir vuelve a la revisión sin guardar ===');
   // La hoja de edición real necesita un DOM: acá se prueba su contrato
   // reemplazando abrirEditorHorario por uno que devuelve lo corregido.

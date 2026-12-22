@@ -45,11 +45,28 @@ function mediaSerieGrafico(valores){
   return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
 }
 function etiquetaSemestreGrafico(x){return x.actual?`Actual · ${x.label}`:x.label||'Semestre anterior';}
+// Marcas del eje, de arriba a abajo: una por punto de nota, o cada 10 en la
+// escala de 0 a 100. La nota de aprobación va siempre que quepa en el rango,
+// aunque no sea múltiplo (55); la que le quede encima se salta.
+function marcasGraficoNotas(piso,techo,e=escalaNotas()){
+  const u=e.max>10?10:1,holgura=(techo-piso)*0.08,marcas=[];
+  for(let n=Math.ceil(piso/u)*u;n<=techo;n+=u)if(Math.abs(n-e.aprueba)>=holgura)marcas.push(n);
+  if(e.aprueba>=piso&&e.aprueba<=techo)marcas.push(e.aprueba);
+  return marcas.sort((a,b)=>b-a);
+}
+// El semestre de cada punto, bajo el gráfico. Con cinco se rozan: va uno por
+// medio. Con más, solo los extremos; el resto se lee al tocar.
+function ejeSemestresHTML(serie){
+  const fin=serie.length-1;
+  return `<div class="semestres-eje-x" aria-hidden="true">${serie.map((x,i)=>(fin===4?i%2:fin>4&&i&&i<fin)?'':`<span style="left:${(i/fin*100).toFixed(2)}%">${esc(x.label||'Semestre anterior')}</span>`).join('')}</div>`;
+}
+// La escala se ajusta a los promedios, como en Inicio, pero siempre alcanza la
+// nota de aprobación: con el eje de 1 a 7 completo, media tarjeta quedaba vacía.
 function graficoHistorialSemestresHTML(serie){
-  const media=mediaSerieGrafico(serie.map(x=>x.v)),e=escalaNotas();
+  const media=mediaSerieGrafico(serie.map(x=>x.v)),e=escalaNotas(),{piso,techo,marcas}=escalaSemestresInicio([...serie.map(x=>x.v),e.aprueba],e);
   return htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiquetaSemestreGrafico(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioSemestreGrafico(x.v),lectura:`${etiquetaSemestreGrafico(x)}, promedio ${fmtPromedioSemestreGrafico(x.v)}`})),'historial','Promedio por semestre',{
-    referencia:media??e.aprueba,destacada:e.aprueba,rotulo:n=>notaDeEscala(n),
-    resumen:`Gráfico de línea, escala de ${notaDeEscala(e.min)} a ${notaDeEscala(e.max)}. Línea punteada: tu media de estos semestres, ${fmtPromedioSemestreGrafico(media)}.`
+    piso,techo,marcas,referencia:media??e.aprueba,destacada:e.aprueba,rotulo:n=>notaDeEscala(n),
+    resumen:`Gráfico de línea, escala de ${notaDeEscala(piso)} a ${notaDeEscala(techo)}. Línea punteada: tu media de estos semestres, ${fmtPromedioSemestreGrafico(media)}.`
   });
 }
 function claveMediaHistorialHTML(serie){
@@ -72,6 +89,8 @@ function cambiarPeriodoHistorial(periodo){
   // Conserva los botones, su foco y el resto de Estadísticas. Rehacer stats-body
   // alteraba el ancla de scroll y volvía a pedir la comparación con el curso.
   marco.replaceWith(plantilla.content.firstElementChild);
+  const eje=panel.querySelector('.semestres-eje-x');
+  if(eje){plantilla.innerHTML=ejeSemestresHTML(serie);eje.replaceWith(plantilla.content.firstElementChild);}
   const clave=panel.querySelector('.stats-hist-media');
   if(clave)clave.innerHTML=claveMediaHistorialHTML(serie);
   body.dataset.histPeriodo=periodo;

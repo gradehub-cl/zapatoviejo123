@@ -43,16 +43,25 @@ function tomaInicio(t){
   const f=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t&&t.fecha||''),h=/^(\d{2}):(\d{2})$/.exec(t&&t.hora||'');
   return f&&h?new Date(+f[1],+f[2]-1,+f[3],+h[1],+h[2]):null;
 }
-// Ordenadas por fecha, con su nombre por orden. Función pura.
-function tomasOrdenadas(estado=S){
+// A qué semestre apunta una toma: de octubre a mayo al primero, de junio a
+// septiembre al segundo. Número que crece con el tiempo.
+function temporadaDeToma(fecha){
+  const m=fecha.getMonth(),y=fecha.getFullYear();
+  return m>=9?(y+1)*2:m>=5?y*2+1:y*2;
+}
+// Ordenadas por fecha, con su nombre por orden. Las de semestres anteriores no
+// cuentan: en julio la primera salía como «Tercera toma», y con seis viejas
+// (que no se ven ni se pueden borrar) ya no dejaba anotar otra. Función pura.
+function tomasOrdenadas(estado=S,ahora=Date.now()){
+  const desde=temporadaDeToma(new Date(ahora));
   return (Array.isArray(estado.tomasRamos)?estado.tomasRamos:[])
-    .map(t=>({...t,inicio:tomaInicio(t)})).filter(t=>t.inicio)
+    .map(t=>({...t,inicio:tomaInicio(t)})).filter(t=>t.inicio&&temporadaDeToma(t.inicio)>=desde)
     .sort((a,b)=>a.inicio-b.inicio)
     .map((t,i)=>({...t,nombre:`${TOMAS_ORDINALES[i]||(i+1)+'.ª'} toma`}));
 }
 // La próxima que no ha pasado (sigue «en curso» una hora después de partir).
 function proximaToma(estado=S,ahora=Date.now()){
-  return tomasOrdenadas(estado).find(t=>t.inicio.getTime()+36e5>ahora)||null;
+  return tomasOrdenadas(estado,ahora).find(t=>t.inicio.getTime()+36e5>ahora)||null;
 }
 function textoFechaToma(t){
   const d=t.inicio;
@@ -77,10 +86,13 @@ function textoFaltaToma(t,ahora=Date.now()){
 // también con 2026-2 sin archivar o en TAV, donde periodoParaRamosNuevos daba
 // 2026-2 o 2027-v y salía el Plan A de una toma anterior. Un plan de otro
 // período no se muestra; uno sin período (antiguo) sí.
-function planParaTomas(estado=S){
-  const lista=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
+function planesProximoSemestre(estado=S){
+  const lista=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados.filter(Boolean):[];
   const periodo=typeof proximoPeriodo==='function'?proximoPeriodo():typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(estado):null;
-  const del=periodo?lista.filter(g=>g&&(g.periodo===periodo||!g.periodo)):lista;
+  return periodo?lista.filter(g=>g.periodo===periodo||!g.periodo):lista;
+}
+function planParaTomas(estado=S){
+  const del=planesProximoSemestre(estado);
   return del.find(g=>g.nombre==='Plan A')||del[0]||null;
 }
 // Miniatura de la grilla: un cuadrito de color por bloque, sin texto.
@@ -199,8 +211,11 @@ function guardarToma(form){
   if(!tomaInicio(t)){showToast('Elige el día y la hora');return;}
   const id=form.dataset.tomasForm,lista=Array.isArray(S.tomasRamos)?S.tomasRamos:[];
   if(id==='nueva'){
-    if(lista.length>=TOMAS_MAX)return;
-    S.tomasRamos=[...lista,{id:nuevoIdToma(),...t}];
+    // Al anotar una nueva se sueltan las de semestres anteriores: el calendario
+    // suscrito y el tope de seis cuentan la lista guardada.
+    const vigentes=new Set(tomasOrdenadas().map(x=>x.id)),quedan=lista.filter(x=>vigentes.has(x.id));
+    if(quedan.length>=TOMAS_MAX)return;
+    S.tomasRamos=[...quedan,{id:nuevoIdToma(),...t}];
   }else S.tomasRamos=lista.map(x=>x.id===id?{...x,...t}:x);
   tomasEditando=null;
   save();
