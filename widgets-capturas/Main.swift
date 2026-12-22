@@ -10,11 +10,11 @@ let tams = [Tam(f: .systemSmall, w: 158, h: 158, grupo: "chicos"), Tam(f: .syste
 
 struct Quien { let id: String; let amigos: Bool; let no: Set<WidgetFamily>; let vista: (WidgetFamily, Caso) -> AnyView }
 @MainActor let widgets: [Quien] = [
-    Quien(id: "proxima-evaluacion", amigos: false, no: []) { AnyView(ProximaVista(familia: $0, entrada: Entrada(date: ahoraFija, resumen: $1.resumen))) },
-    Quien(id: "promedio-general", amigos: false, no: []) { AnyView(PromedioVista(familia: $0, entrada: Entrada(date: ahoraFija, resumen: $1.resumen))) },
-    Quien(id: "pendientes", amigos: false, no: [.systemLarge, .accessoryCircular]) { AnyView(PendientesVista(familia: $0, entrada: Entrada(date: ahoraFija, resumen: $1.resumen))) },
-    Quien(id: "proxima-clase", amigos: false, no: []) { AnyView(ProximaClaseVista(familia: $0, entrada: Entrada(date: ahoraFija, resumen: $1.resumen))) },
-    Quien(id: "hoy-en-la-u", amigos: true, no: []) { AnyView(HoyEnLaUVista(familia: $0, entrada: EntradaAmigos(date: ahoraFija, datos: $1.amigos))) },
+    Quien(id: "proxima-evaluacion", amigos: false, no: []) { AnyView(ProximaVista(familia: $0, entrada: Entrada(date: $1.ahora, resumen: $1.resumen))) },
+    Quien(id: "promedio-general", amigos: false, no: []) { AnyView(PromedioVista(familia: $0, entrada: Entrada(date: $1.ahora, resumen: $1.resumen))) },
+    Quien(id: "pendientes", amigos: false, no: [.systemLarge, .accessoryCircular]) { AnyView(PendientesVista(familia: $0, entrada: Entrada(date: $1.ahora, resumen: $1.resumen))) },
+    Quien(id: "proxima-clase", amigos: false, no: []) { AnyView(ProximaClaseVista(familia: $0, entrada: Entrada(date: $1.ahora, resumen: $1.resumen))) },
+    Quien(id: "hoy-en-la-u", amigos: true, no: []) { AnyView(HoyEnLaUVista(familia: $0, entrada: EntradaAmigos(date: $1.ahora, datos: $1.amigos))) },
 ]
 
 @MainActor func captura(_ v: AnyView, _ t: Tam, _ esquema: ColorScheme) -> (UIImage, CGSize) {
@@ -31,6 +31,11 @@ struct Quien { let id: String; let amigos: Bool; let no: Set<WidgetFamily>; let 
 }
 
 @MainActor func todo() {
+    // ¿LasQueQuepan baja de filas cuando no cabe? Filas de 30 pt: esperado 5, 3, 1.
+    for alto in [160.0, 100, 40] {
+        let v = LasQueQuepan(maximo: 5) { n in VStack(spacing: 0) { ForEach(0..<n, id: \.self) { _ in Color.red.frame(height: 30) } } }
+        print("PRUEBA|alto \(Int(alto))|filas \(Int(UIHostingController(rootView: v).sizeThatFits(in: CGSize(width: 100, height: alto)).height / 30))")
+    }
     let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     for q in widgets { for (esquema, modo) in [(ColorScheme.light, "claro"), (.dark, "oscuro")] {
         var celdas: [Int: [(Tam, UIImage, CGSize)]] = [:]
@@ -41,7 +46,7 @@ struct Quien { let id: String; let amigos: Bool; let no: Set<WidgetFamily>; let 
                 return (t, img, d)
             }
         }
-        for grupo in ["", "chicos", "grandes"] {
+        for grupo in ["chicos", "grandes"] {
             let ts = celdas[1]!.map(\.0).filter { grupo.isEmpty || $0.grupo == grupo }
             // Las grandes van en tres casos por fila para que la hoja no sea una tira.
             let porFila = grupo == "grandes" ? 2 : 1, g: CGFloat = 18

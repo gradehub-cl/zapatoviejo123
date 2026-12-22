@@ -1,7 +1,7 @@
 import Foundation
 
 // Datos inventados. Mismo formato que demoWidgets() en App/WidgetsPlugin.swift.
-struct Caso { let n: Int; let titulo: String; let tituloAmigos: String; let resumen: Resumen?; let amigos: AmigosHoy? }
+struct Caso { let n: Int; let titulo: String; let tituloAmigos: String; let resumen: Resumen?; let amigos: AmigosHoy?; var ahora = ahoraFija }
 
 private let chile = TimeZone(identifier: "America/Santiago")!
 private func fmt(_ p: String) -> DateFormatter {
@@ -32,9 +32,9 @@ private func ramo(_ id: String, _ n: String, _ c: String, _ p: Double?, _ niv: S
 private func pend(_ t: String, _ id: String, _ r: String, _ s: String?, _ c: String, _ ev: String, _ f: String? = nil) -> O {
     ["tipo": t, "ramoId": id, "ramo": r, "sigla": s ?? nada, "color": c, "evaluacion": ev, "fecha": f ?? nada]
 }
-private func resumen(prom: (Double, String)?, ramos: [O], agenda: [O], pendientes: [O], clases: [O], stats: O?, escala: O = ["min": 1, "max": 7, "aprueba": 4, "paso": 0.1], terminadas: Bool = false, _ b: Date = ahoraFija) -> Resumen {
+private func resumen(prom: (Double, String)?, ramos: [O], agenda: [O], pendientes: [O], clases: [O], stats: O?, escala: O = ["min": 1, "max": 7, "aprueba": 4, "paso": 0.1], terminadas: Bool = false, conHorario: Bool = true, _ b: Date = ahoraFija) -> Resumen {
     var o: O = ["version": 1, "actualizado": "2026-11-11T13:30:00Z", "fechaHoy": dia.string(from: b), "ramos": ramos, "agenda": agenda,
-                "pendientes": pendientes, "clasesProximas": clases, "escala": escala, "promedio": prom.map { ["oficial": $0.0, "nivel": $0.1] as O } ?? nada]
+                "pendientes": pendientes, "conHorario": conHorario, "clasesProximas": clases, "escala": escala, "promedio": prom.map { ["oficial": $0.0, "nivel": $0.1] as O } ?? nada]
     if let stats { o["estadisticas"] = stats }
     if terminadas { o["clasesTerminadas"] = true }
     return try! JSONDecoder().decode(Resumen.self, from: JSONSerialization.data(withJSONObject: o))
@@ -63,8 +63,9 @@ private func amigo(_ n: String, _ bl: [(Double, Double)], sala: String? = "B12",
         return ["fecha": dia.string(from: i), "inicioAt": Clases.instante.string(from: i), "finAt": Clases.instante.string(from: f), "sala": sala ?? nada]
     }]
 }
-private func amigos(_ l: [O], _ b: Date = ahoraFija) -> AmigosHoy {
-    let o: O = ["version": 1, "actualizado": "", "fechaHoy": dia.string(from: b), "total": l.count, "amigos": l]
+private func amigos(_ l: [O], _ b: Date = ahoraFija, total: Int? = nil, terminadas: Bool = false) -> AmigosHoy {
+    var o: O = ["version": 1, "actualizado": "", "fechaHoy": dia.string(from: b), "total": total ?? l.count, "amigos": l]
+    if terminadas { o["clasesTerminadas"] = true }
     return try! JSONDecoder().decode(AmigosHoy.self, from: JSONSerialization.data(withJSONObject: o))
 }
 private let libre: [(Double, Double)] = [(-120, -50), (60, 130)], enClase: [(Double, Double)] = [(-30, 40)], llega: [(Double, Double)] = [(180, 250)]
@@ -81,9 +82,9 @@ let casos: [Caso] = [
     Caso(n: 1, titulo: "Normal: 6 ramos, 5 evaluaciones", tituloAmigos: "Normal: 5 amigos", resumen: normal(ahoraFija), amigos: amigosNormal(ahoraFija)),
     Caso(n: 2, titulo: "Sin sesión (resumen nil)", tituloAmigos: "Sin datos (nil)", resumen: nil, amigos: nil),
     Caso(n: 3, titulo: "Sin ramos", tituloAmigos: "Sin amigos agregados",
-         resumen: resumen(prom: nil, ramos: [], agenda: [], pendientes: [], clases: [], stats: nil), amigos: amigos([])),
+         resumen: resumen(prom: nil, ramos: [], agenda: [], pendientes: [], clases: [], stats: nil, conHorario: false), amigos: amigos([])),
     Caso(n: 4, titulo: "Entre semestres", tituloAmigos: "Amigos sin clases hoy",
-         resumen: resumen(prom: nil, ramos: [], agenda: [], pendientes: [], clases: [], stats: nil, terminadas: true), amigos: amigos([amigo("Sofía", []), amigo("Tomás", [])])),
+         resumen: resumen(prom: nil, ramos: [], agenda: [], pendientes: [], clases: [], stats: nil, terminadas: true, conHorario: false), amigos: amigos([amigo("Sofía", []), amigo("Tomás", [])])),
     Caso(n: 5, titulo: "Todo cerrado", tituloAmigos: "Todos llegan más tarde",
          resumen: resumen(prom: (5.0, "good"), ramos: ramos6, agenda: [], pendientes: [], clases: [],
                           stats: ["avance": 100, "rango": rango("5.0", "5.0", "good", "good"), "exigente": nada], terminadas: true),
@@ -113,4 +114,13 @@ let casos: [Caso] = [
                           escala: ["min": 0, "max": 100, "aprueba": 55, "paso": 1]),
          amigos: amigos([amigo("Tomás", enClase), amigo("Beto", [(-60, 90)], sala: "Lab 3"), amigo("Dani", enClase, sala: nil)])),
     Caso(n: 9, titulo: "Resumen de hace 10 días", tituloAmigos: "Datos de hace 10 días", resumen: normal(vieja), amigos: amigosNormal(vieja)),
+    Caso(n: 10, titulo: "Receso: con horario, sin clases; prueba de las 08:30 ya pasó", tituloAmigos: "Semestre cerrado, 5 amigos",
+         resumen: resumen(prom: (5.3, "good"), ramos: ramos6, agenda: [
+             eval("b", "Física", "FIS1514", "#1D9E75", "Control 4", 0, "5.2", 10, hora: "08:30", sala: "Lab 3"),
+             eval("a", "Cálculo II", "MAT1620", "#7F77DD", "Interrogación 2", 0, "3.7", 30, hora: "17:30", sala: "B12"),
+             eval("d", "Economía", "EAE1110", "#378ADD", "Prueba 2", 8, "4.4", 35)], pendientes: [], clases: [],
+             stats: ["avance": 62, "rango": rango("4.1", "6.2", "warn", "good"), "exigente": ["ramoId": "b", "ramo": "Física", "color": "#1D9E75", "necesitas": "5.2"] as O]),
+         amigos: amigos([], total: 5, terminadas: true)),
+    // Muestra se arma con la hora real, así que este caso se mira con la hora real.
+    Caso(n: 11, titulo: "Galería (Muestra.ejemplo)", tituloAmigos: "Galería (ProveedorAmigos.muestra)", resumen: Muestra.ejemplo, amigos: ProveedorAmigos.muestra, ahora: Date()),
 ]

@@ -4,7 +4,7 @@
 # Usa un simulador propio («GH widgets capturas»); no firma ni toca el proyecto.
 set -euo pipefail
 aqui="$(cd "$(dirname "$0")" && pwd)"; ios="$aqui/../ios/App"
-salida="${1:-$aqui/antes}"; b="$aqui/.build"; app="$b/Capturas.app"; id=cl.gradehub.capturas; sim="GH widgets capturas"
+salida="${1:-$aqui/antes}"; b="${TMPDIR:-/tmp}/gh-widgets-capturas"; app="$b/Capturas.app"; id=cl.gradehub.capturas; sim="GH widgets capturas"
 rm -rf "$b"; mkdir -p "$app" "$salida"
 sed -e 's/@Environment(\\\.widgetFamily) var familia/var familia: WidgetFamily = .systemSmall/' -e 's/^@main$//' \
   "$ios/GradeHubWidgets/GradeHubWidgets.swift" > "$b/Widgets.swift"
@@ -20,7 +20,7 @@ udid=$(xcrun simctl list devices available | sed -n "s/^ *$sim (\([0-9A-F-]*\)).
 [ -n "$udid" ] || udid=$(xcrun simctl create "$sim" "$(xcrun simctl list devicetypes | sed -n 's/^iPhone.*(\(com.apple[^)]*iPhone-1[67]\))$/\1/p' | tail -1)")
 xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl install "$udid" "$app"
-SIMCTL_CHILD_TZ=America/Santiago xcrun simctl launch --console-pty --terminate-running-process "$udid" $id | tr -d '\r' | tee "$b/log.txt" | grep -E 'DESBORDE|LISTO|rror' || true
+SIMCTL_CHILD_TZ=America/Santiago xcrun simctl launch --console-pty --terminate-running-process "$udid" $id | tr -d '\r' | tee "$b/log.txt" | grep -E 'PRUEBA|DESBORDE|LISTO|rror' || true
 grep -q LISTO "$b/log.txt" || { tail -20 "$b/log.txt"; exit 1; }
 cp "$(xcrun simctl get_app_container "$udid" $id data)"/Documents/*.png "$salida/"
 grep DESBORDE "$b/log.txt" > "$salida/desbordes.txt" || true
