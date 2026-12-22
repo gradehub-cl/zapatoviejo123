@@ -227,7 +227,8 @@ la instalación ni ejecutaron SQL en producción.
 finales desde 3, en `supabase/opiniones_todas_universidades.sql` (en `main`), que además abre
 las opiniones a todas las universidades. Lucas lo eligió sabiendo que con 1 se ve
 la respuesta de una persona. `ramo_calificaciones.sql` todavía trae el piso de 5 y
-la lista de siete universidades: si lo reaplicas, reaplica después ese archivo.
+la lista de siete universidades, pero se detiene sin cambiar nada si ese archivo
+ya está aplicado.
 
 - Tabla privada con RLS y sin permisos directos para `PUBLIC`, `anon` o
   `authenticated`. Solo cuatro RPC públicas, con sesión, `search_path=''` y
