@@ -173,14 +173,16 @@ async function renderPanelProfesor(raiz,anuncios,{cabecera,salida}){
   // la barra lateral y el control de abajo se oculta. El Resumen dice primero
   // lo que pide algo del profesor.
   const enHoja=raiz.id==='modal-content';
-  const enDias=a=>diasRestantesAnuncio(a,ahora);
+  // Días del calendario de Chile, no bloques de 24 h: una campaña que vence
+  // hoy a las 15:00 dice «hasta hoy», no «hasta mañana».
+  const enDias=a=>{const v=Date.parse(a&&a.vence_at||'');return Number.isFinite(v)?diasEntreFechasClase(diaMetricasChile(ahora),diaMetricasChile(v)):null;};
   const porVencer=g.activos.filter(a=>{const d=enDias(a);return d!==null&&d>=0&&d<=3;});
   const devueltos=g.borradores.filter(a=>a.comentario_revision);
   const agotados=g.cerrados.filter(a=>vigenciaAnuncio(a,ahora)==='agotado');
   const pendientesHTML=[
     ...devueltos.map(a=>`<li><span><b>${esc(a.titulo||'Sin título')}</b><small>Devuelto · ${esc(a.comentario_revision)}</small></span>${compras?`<button type="button" class="agent-refresh" data-editar="${esc(a.id)}">Revisar</button>`:''}</li>`),
     ...anuncios.filter(a=>a.edicion_propia&&a.edicion_propia.estado==='rechazada').map(a=>`<li><span><b>${esc(a.titulo||'Sin título')}</b><small>Cambios no aprobados · ${esc(a.edicion_propia.comentario||'')}</small></span>${compras?`<button type="button" class="agent-refresh" data-editar-publicado="${esc(a.id)}">Revisar</button>`:''}</li>`),
-    ...porVencer.map(a=>{const d=enDias(a);return `<li><span><b>${esc(a.titulo||'Sin título')}</b><small>${d<=1?'Campaña por vencer · hasta mañana':`Campaña por vencer · ${d} días`}</small></span><button type="button" class="agent-refresh" data-cr-ver="${esc(a.id)}">Ver campaña</button></li>`;}),
+    ...porVencer.map(a=>{const d=enDias(a);return `<li><span><b>${esc(a.titulo||'Sin título')}</b><small>${d<=0?'Campaña por vencer · hasta hoy':d===1?'Campaña por vencer · hasta mañana':`Campaña por vencer · ${d} días`}</small></span><button type="button" class="agent-refresh" data-cr-ver="${esc(a.id)}">Ver campaña</button></li>`;}),
     ...agotados.map(a=>`<li><span><b>${esc(a.titulo||'Sin título')}</b><small>Tope alcanzado</small></span><button type="button" class="agent-refresh" data-cr-ver="${esc(a.id)}">Ver campaña</button></li>`),
     ...ediciones.map(e=>{const a=anuncios.find(a=>a.id===e.anuncio_id);const fecha=new Date(e.editado_at).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Santiago'});return `<li data-aviso-edicion="${esc(a.id)}"><span><b>${esc(a.titulo||'Sin título')}</b><small>GradeHub editó tu anuncio · ${esc(fecha)}</small></span><button type="button" class="agent-refresh" data-ver-edicion="${esc(a.id)}">Ver anuncio</button></li>`;}),
   ].join('');
