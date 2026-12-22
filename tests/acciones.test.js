@@ -130,11 +130,12 @@ chk('cada acción de index.html es una función global declarada en src/ ('+usad
 
 console.log('\n=== Todo src/ sin manejadores en línea ===');
 // Ningún archivo de src/ puede volver a tener onclick="…" y compañía: la CSP
-// sin 'unsafe-inline' los bloquearía. Sus data-args van con &quot; porque viven
+// sin 'unsafe-inline' los bloquearía. También pegado a una comilla o a un
+// backtick (`${x?'disabled':`onclick="…"`}`), que el espacio no alcanzaba. Sus data-args van con &quot; porque viven
 // dentro de strings de JS, o con ${argsAccion(…)} cuando llevan valores.
 const ATRIBUTOS='accion|al-escribir|al-cambiar|al-enter|al-enfocar|al-salir|al-enviar|al-abrir|al-tocar|al-soltar';
 const fuentes=[...new Set(Object.values(orden).flat())].filter(f=>f!=='src/app/acciones.js');
-const conManejador=fuentes.filter(f=>/\son[a-z]+=["'\\]/.test(fs.readFileSync(path.join(raiz,f),'utf8')));
+const conManejador=fuentes.filter(f=>/(?:^|[\s`'"])on[a-z]+=["'\\]/m.test(fs.readFileSync(path.join(raiz,f),'utf8')));
 chk('ningún archivo de src/ tiene onclick/oninput/onchange/onblur/… en línea'+(conManejador.length?' — '+conManejador.join(', '):''),conManejador.length===0);
 const nombres=[],argsMalos=[];
 for(const f of fuentes){

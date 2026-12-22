@@ -36,7 +36,7 @@ let selectedTenant='fen';
 // Universidades que se ofrecen al elegir. Una oculta sigue apareciendo si el
 // estudiante ya la tiene seleccionada, para no dejarlo sin su opción actual.
 function tenantsVisibles(actual,consulta=''){
-  const palabras=normalizarBusquedaUniversidad(consulta).split(' ').filter(Boolean);
+  const q=normalizarBusquedaUniversidad(consulta),palabras=q.split(' ').filter(Boolean);
   // «Otra institución» (alFinal) siempre al final y siempre a la vista, también
   // cuando la búsqueda no encuentra nada: es la salida de quien no está.
   return Object.entries(TENANTS).filter(([code,cfg])=>{
@@ -44,7 +44,19 @@ function tenantsVisibles(actual,consulta=''){
     if(!palabras.length||cfg.alFinal)return true;
     const nombres=normalizarBusquedaUniversidad([code,cfg.short,cfg.name,cfg.nombreCompleto,...(cfg.alias||[])].join(' '));
     return palabras.every(p=>nombres.includes(p));
-  }).sort((a,b)=>(a[1].alFinal?1:0)-(b[1].alFinal?1:0));
+  }).map(([code,cfg],i)=>({code,cfg,i,orden:cfg.alFinal?3:ordenBusquedaUniversidad(code,cfg,q,palabras)}))
+    .sort((a,b)=>a.orden-b.orden||a.i-b.i).map(x=>[x.code,x.cfg]);
+}
+// Con búsqueda, primero la que se llama así: «UC» ponía arriba la U. de Chile
+// (su alias «UChile» contiene «uc») y el novato UC tocaba la primera. Después
+// las que tienen palabras que EMPIEZAN con lo escrito, y al final las que solo
+// lo contienen. Sin búsqueda, el orden de siempre.
+function ordenBusquedaUniversidad(code,cfg,q,palabras){
+  if(!palabras.length)return 0;
+  const exactos=[code,cfg.short,cfg.name,cfg.nombreCompleto,...(cfg.alias||[])].map(normalizarBusquedaUniversidad);
+  if(exactos.includes(q))return 0;
+  const texto=' '+exactos.join(' ');
+  return palabras.every(p=>texto.includes(' '+p))?1:2;
 }
 function normalizarBusquedaUniversidad(texto){
   return normName(texto).replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
