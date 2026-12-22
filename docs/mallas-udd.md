@@ -460,6 +460,27 @@ cfe1ef64695c9ef1eee403a4f22c696d6f04c7a2bbc4e3792a776daf721039e3  tecmedica_imag
 e545ba5953009f04b9dfcd9332eeaf905ec1a897d60704119662cf84e311fda4  terapiaocupacional.pdf
 ```
 
+## Revisión del 2026-12-22: ponderaciones que siguen faltando
+
+- **Medición** (producción, agregados): 226 de 293 ramos activos sin
+  ponderaciones (77%; el 2026-11-25 eran 85% en cuentas de 0 a 45 días). Los que más
+  faltan: Pensamiento Crítico (24 de 25 cuentas), Lectura Crítica (23 de 24) y
+  Business Tech (13 de 14).
+- **Reportes sin examen.** 20 de los 34 ramos reportados suman 100% sin
+  examen, aunque el reglamento (arts. 35 y 36, edición 2026) exige una
+  evaluación final «normalmente» de 30% a 50%, salvo excepción autorizada.
+  Parecen pesos de la presentación. `examenQueFalta` evita que entren solos, lo
+  dice en la sugerencia y la ficha ofrece agregar el examen.
+- **Destrezas de Comunicación y Pensamiento** (Comunicación Oral y Escrita,
+  Lectura y Pensamiento Crítico, 1° de todas las carreras). La guía de la
+  Dirección de Formación Extradisciplinar
+  (`dfed.udd.cl/files/2026/01/guia-exigencia-academica-dcp.pdf`) propone 2 o 3
+  talleres y 1 certamen, sin porcentajes. Tampoco los traen los programas de
+  Derecho (DDCP13), Periodismo (PEDCP13) ni Comercial (EDCP12B). No se cargan.
+- **Derecho, plan anual** (DR 9/24, art. 7): fija pesos, pero para el régimen
+  anual, que no es la malla de GradeHub. El del plan semestral
+  (`derecho.udd.cl/files/2025/03/`) es un escaneo sin texto.
+
 ## Pendientes que requieren otra fuente o decisión
 
 - **Reglas de nota.** El art. 35 del Reglamento Académico del Alumno Regular de

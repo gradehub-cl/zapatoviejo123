@@ -407,9 +407,15 @@ function renderSemestreNuevoInicio(){
 // Antes de pedirlo se pregunta al servidor si ya hay programa, una lectura en
 // curso o ponderaciones de otros estudiantes (estado_programa_curso): solo con
 // 'disponible' sale el aviso. Sin respuesta clara, no se pide nada.
+//
+// Antes de pedir nada se mira si otro estudiante ya reportó ese ramo
+// (2026-12-22): la sugerencia solo se veía al abrir la ficha, y en la UDD
+// Lectura Crítica y Pensamiento Crítico tenían ponderaciones reportadas y casi
+// todos seguían con el ramo vacío. Eso sale en la web y en la app; subir el PDF
+// sigue siendo de la app.
 const CLAVE_PROGRAMA_INICIO_NO='gh_programa_inicio_no';
 const PROGRAMA_INICIO_VIGENCIA=10*60*1000,PROGRAMA_INICIO_CONSULTAS=4;
-const estadosProgramaInicio=new Map(),programaInicioVisto=new Set();
+const estadosProgramaInicio=new Map(),sugerenciasInicio=new Map(),programaInicioVisto=new Set();
 let versionProgramaInicio=0;
 function claveProgramaInicio(r){return (currentUser?.id||'local')+'|'+r.id+'|'+periodoReporte(r);}
 function programaInicioDescartados(){
@@ -424,7 +430,7 @@ function descartarProgramaInicio(r){
 // no se aprueban sin nota y sin programa ni sugerencia a la vista. Primero los
 // que tienen sigla: su programa les sirve a todos los que toman ese curso.
 function candidatosProgramaInicio(estado=S){
-  if(!enAppNativa()||esCuentaProfesor()||typeof abrirProgramaPdf!=='function')return [];
+  if(esCuentaProfesor())return [];
   const no=new Set(programaInicioDescartados());
   return (estado.ramos||[]).filter(r=>Array.isArray(r.categorias)&&r.categorias.length===0&&
     pautaCatalogoSinOficial(r)&&!ramoSinNota(r)&&!ramoTieneProgramaCargado(r)&&!no.has(claveProgramaInicio(r)))
@@ -444,6 +450,24 @@ async function estadoProgramaInicio(r){
   estadosProgramaInicio.set(clave,{estado,fecha:Date.now()});
   return estado;
 }
+// La misma lectura que hace la ficha, guardada unos minutos. Se guarda la
+// promesa: dos pintadas seguidas de Inicio hacen una sola consulta.
+function sugerenciaInicio(r){
+  const ctx=elegiblePautaSugerida(r)?contextoPautaSugerida(r):null;
+  if(!ctx)return Promise.resolve(null);
+  const clave=claveProgramaInicio(r)+'|'+JSON.stringify(ctx),guardada=sugerenciasInicio.get(clave);
+  if(guardada&&Date.now()-guardada.fecha<PROGRAMA_INICIO_VIGENCIA)return guardada.lectura;
+  const lectura=(async()=>{
+    try{
+      const cons=await cargarConsenso(ctx.tenant,ctx.periodo,ctx.seccion);
+      if(coordinacionRamo(r)===null)await asegurarMallasCoordinacion(ctx.tenant);
+      const opciones=await leerPautaSugerida(ctx,r,cons);
+      return opciones?.[0]||null;
+    }catch(e){return null;}
+  })();
+  sugerenciasInicio.set(clave,{lectura,fecha:Date.now()});
+  return lectura;
+}
 function ocultarProgramaInicio(caja){caja.hidden=true;caja.innerHTML='';delete caja.dataset.clave;}
 async function renderProgramaInicio(){
   const caja=document.getElementById('home-programa');if(!caja)return;
@@ -453,12 +477,41 @@ async function renderProgramaInicio(){
   if(notaVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
   const usuario=currentUser.id,estado=S;
   const vigente=()=>version===versionProgramaInicio&&currentUser?.id===usuario&&S===estado;
+  const pidePdf=enAppNativa()&&typeof abrirProgramaPdf==='function';
   for(const r of candidatosProgramaInicio().slice(0,PROGRAMA_INICIO_CONSULTAS)){
+    const sugerida=await sugerenciaInicio(r);
+    if(!vigente())return;
+    if(sugerida){pintarSugerenciaInicio(caja,r,sugerida);return;}
+    if(!pidePdf)continue;
     const curso=await estadoProgramaInicio(r);
     if(!vigente())return;
     if(curso==='disponible'){pintarProgramaInicio(caja,r);return;}
   }
   ocultarProgramaInicio(caja);
+}
+function textoSugerenciaInicio(o){
+  if(o.fuente&&o.fuente!=='anterior')return 'Salen de un programa publicado de este ramo. Revisa que calcen con tu curso y úsalas con un toque.';
+  const n=o.respaldos,cuando=o.fuente==='anterior'?' en '+o.periodoReportado:'';
+  return `${n===1?'Las reportó 1 estudiante':`Las reportaron ${n} estudiantes`}${cuando}. Compáralas con tu programa y úsalas con un toque.`;
+}
+function pintarSugerenciaInicio(caja,r,opcion){
+  const clave=claveProgramaInicio(r)+'|sugerencia';
+  if(caja.dataset.clave===clave&&!caja.hidden)return;
+  caja.dataset.clave=clave;
+  const nombre=esc(r.nombre);
+  caja.innerHTML=`<span class="programa-pdf-icono" aria-hidden="true">${ICONO_PROGRAMA_PDF}</span>
+    <div class="programa-inicio-texto">
+      <h2 id="programa-inicio-titulo">Hay ponderaciones para ${nombre}</h2>
+      <p>${esc(textoSugerenciaInicio(opcion))}</p>
+      <button type="button" class="programa-inicio-subir" data-sugerencia-inicio-ver>Ver ponderaciones</button>
+    </div>
+    <button type="button" class="programa-inicio-cerrar" data-programa-inicio-no aria-label="Ahora no: ponderaciones de ${nombre}"></button>`;
+  caja.hidden=false;
+  if(!programaInicioVisto.has(clave)){programaInicioVisto.add(clave);track('sugerencia_inicio',{accion:'ver'});}
+  caja.querySelector('[data-sugerencia-inicio-ver]').addEventListener('click',()=>{track('sugerencia_inicio',{accion:'abrir'});openRamo(r.id);});
+  caja.querySelector('[data-programa-inicio-no]').addEventListener('click',()=>{
+    track('sugerencia_inicio',{accion:'ahora_no'});descartarProgramaInicio(r);delete caja.dataset.clave;void renderProgramaInicio();
+  });
 }
 function pintarProgramaInicio(caja,r){
   const clave=claveProgramaInicio(r);

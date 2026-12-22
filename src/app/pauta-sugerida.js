@@ -109,6 +109,22 @@ function opcionPautaSugerida(fila,r){
   if(norma&&norma.sobre!=='presentacion'&&estructura.some(e=>e.min!==undefined)&&estructura.filter(e=>norma.nombres.includes(normName(e.nombre))).length===1)return null;
   return {huella:fila.huella,respaldos:fila.respaldos,estructura:ordenarEstructuraConsenso(estructura)};
 }
+// ¿A estas ponderaciones les falta el examen que el reglamento exige?
+//
+// Medido el 2026-12-22 en la UDD: 20 de 34 ramos reportados suman 100% sin
+// examen, y ahí todo ramo tiene uno que vale normalmente entre 30% y 50%. Son
+// los pesos de la presentación escritos como si fueran los de la nota final:
+// Contabilidad I llegaba con certámenes 30/30 y controles 40. Con eso la nota
+// necesaria sale más baja que la real, justo lo que no puede pasar.
+// Devuelve el rango habitual del examen, o null si no falta o no hay regla.
+// Basta que un nombre hable de examen o de algo final: ante la duda, no avisa.
+function examenQueFalta(est,tenant){
+  const rango=gh_reglasNota(tenant).examenFinal?.pesoHabitual;
+  if(!rango)return null;
+  const filas=(est||[]).filter(e=>Number(e?.peso)>0);
+  if(!filas[1]||filas.some(e=>/\b(examen|examenes|exam|final)\b/.test(normName(e.nombre))))return null;
+  return rango;
+}
 // En un ramo no coordinado el consenso no se aplica solo (coordinacion-ramo.js)
 // y la RPC no lo devuelve como sugerencia: se ofrece desde acá, con el mismo
 // texto que cualquier otra, porque describe la pauta de algún profesor.
@@ -160,6 +176,8 @@ function distribucionRespaldada(dists,total,r){
   if(!d||!Number.isSafeInteger(total)||d.respaldos<CONSENSO_AUTO||d.respaldos*5<total*3)return null;
   if(otra&&otra.respaldos===d.respaldos)return null;
   if(d.respaldos<=(r.pautaSugerida?.descartada||0))return null;
+  // Sin el examen obligatorio no entra sola: se ofrece, diciendo lo que falta.
+  if(examenQueFalta(d.estructura,r.origen?.tenant||S.tenant))return null;
   return opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
 }
 // Coordinado: la distribución más respaldada (o dos si empatan), como siempre.
@@ -402,6 +420,10 @@ function quienPautaSugerida(o){
   if(o.secciones?.length)return (o.secciones.length>1?'Secciones ':'Sección ')+listaY(o.secciones.slice(0,4).map(String))+(o.secciones.length>4?' y otras':'');
   return '';
 }
+function textoExamenQueFalta(opcion){
+  const rango=examenQueFalta(opcion.estructura,S.tenant);
+  return rango?`<span class="pauta-sugerida-sin-examen"><b>No trae el examen.</b> En ${esc(TENANTS[S.tenant]?.conArticulo||'tu universidad')} casi siempre hay uno, entre ${rango[0]}% y ${rango[1]}%. Si tu ramo lo tiene, te ayudamos a agregarlo después.</span>`:'';
+}
 const TUYA_PAUTA_SUGERIDA={programa:'Tu sección',profe:'Tu profe',seccion:'Tu sección'};
 function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
   const varias=opciones.length>1;
@@ -414,7 +436,7 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
     const origen=textoReferenciaSugerida(opcion)||textoPautaSugerida(opcion.respaldos);
     const quien=opcion.fuente?'':quienPautaSugerida(opcion);
     const contenido=`${varias?`<strong>Opción ${i+1}</strong>`:''}${tuya?`<span class="pauta-sugerida-tuya">${tuya}</span>`:''}
-      <span class="pauta-sugerida-respaldo">${esc(origen)}${quien?` · ${esc(quien)}`:''}</span>${filas}`;
+      <span class="pauta-sugerida-respaldo">${esc(origen)}${quien?` · ${esc(quien)}`:''}</span>${filas}${textoExamenQueFalta(opcion)}`;
     const clase='pauta-sugerida-opcion'+(tuya?' pauta-sugerida-opcion-tuya':'');
     const etiqueta=[`Opción ${i+1}`,tuya,origen,quien].filter(Boolean).join(', ');
     // La de tu profe o tu sección va primero y ya elegida: es la que calza.

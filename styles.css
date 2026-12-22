@@ -1306,6 +1306,18 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
   margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--border);font-size:.875rem;
 }
 .pauta-sugerida .pauta-sugerida-fila strong{font-variant-numeric:tabular-nums;}
+.pauta-sugerida .pauta-sugerida-sin-examen{display:block;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);color:var(--fg2);font-size:.8125rem;line-height:1.45;}
+.pauta-sugerida .pauta-sugerida-sin-examen b{color:var(--fg);}
+/* La ficha pregunta cuánto vale el examen que falta (reglas-ramo.js). */
+#peso-warning.examen-falta h3{margin:0;font-size:1rem;font-weight:650;line-height:1.35;color:var(--fg);}
+#peso-warning.examen-falta p{margin:4px 0 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
+#peso-warning.examen-falta button{min-width:44px;min-height:44px;font:inherit;cursor:pointer;border:0;border-radius:10px;}
+#peso-warning.examen-falta .examen-falta-opciones{display:flex;gap:8px;margin-top:12px;}
+#peso-warning.examen-falta .examen-falta-opciones button{flex:1;background:var(--primary-light);color:var(--primary);font-weight:650;font-variant-numeric:tabular-nums;}
+#peso-warning.examen-falta .examen-falta-otras{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:4px 0 -6px;}
+#peso-warning.examen-falta .examen-falta-otras button{padding:0 4px;background:none;color:var(--fg2);font-size:.875rem;}
+#peso-warning.examen-falta button:active{opacity:.7;}
+#peso-warning.examen-falta button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .pauta-sugerida .pauta-sugerida-opcion.pauta-sugerida-opcion-tuya{border:2px solid var(--primary);background:var(--primary-light);}
 .pauta-sugerida .pauta-sugerida-tuya{
   display:inline-block;margin:.25rem 0 .15rem;padding:.1rem .5rem;border-radius:999px;
@@ -7452,21 +7464,21 @@ html.app-nativa #nota-inicio-error{margin:8px 0 0;font-size:.8125rem;color:var(-
 
 /* Pedir el programa en Inicio: misma tarjeta que la nota pendiente, con el
    ícono del programa de la ficha. Una acción principal y una X para «Ahora no». */
-html.app-nativa .programa-inicio{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;margin:8px 20px 14px;padding:14px 44px 14px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
-html.app-nativa .programa-inicio[hidden]{display:none;}
+html .programa-inicio{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;margin:8px 20px 14px;padding:14px 44px 14px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
+html .programa-inicio[hidden]{display:none;}
 /* La misma tarjeta en la Agenda ofrece los avisos: va dentro del margen de la lista. */
-html.app-nativa .programa-inicio.avisos-oferta{margin:16px 0 24px;}
-html.app-nativa .programa-inicio-texto{min-width:0;}
-html.app-nativa .programa-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
-html.app-nativa .programa-inicio p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
-html.app-nativa .programa-inicio button.programa-inicio-subir{min-width:44px;min-height:44px;margin-top:12px;padding:10px 14px;border:1px solid var(--primary);border-radius:10px;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;touch-action:manipulation;}
-html.app-nativa .programa-inicio button.programa-inicio-subir:active{opacity:.75;}
-html.app-nativa .programa-inicio button.programa-inicio-subir:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar::before{content:"";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--fg) 10%,transparent);}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar::after{content:"";position:absolute;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar:active::before{background:color-mix(in srgb,var(--fg) 18%,transparent);}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:-4px;}
+html .programa-inicio.avisos-oferta{margin:16px 0 24px;}
+html .programa-inicio-texto{min-width:0;}
+html .programa-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
+html .programa-inicio p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
+html .programa-inicio button.programa-inicio-subir{min-width:44px;min-height:44px;margin-top:12px;padding:10px 14px;border:1px solid var(--primary);border-radius:10px;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;touch-action:manipulation;}
+html .programa-inicio button.programa-inicio-subir:active{opacity:.75;}
+html .programa-inicio button.programa-inicio-subir:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
+html .programa-inicio button.programa-inicio-cerrar{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html .programa-inicio button.programa-inicio-cerrar::before{content:"";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--fg) 10%,transparent);}
+html .programa-inicio button.programa-inicio-cerrar::after{content:"";position:absolute;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
+html .programa-inicio button.programa-inicio-cerrar:active::before{background:color-mix(in srgb,var(--fg) 18%,transparent);}
+html .programa-inicio button.programa-inicio-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:-4px;}
 
 /* ─── Reglas del ramo: lectura por capas, solo app ─────────────────────── */
 html.app-nativa .reglas-ramo{--est-linea:var(--border);--est-gris:var(--fg3);margin:20px 0 24px;padding:0 20px;color:var(--fg);font-family:var(--font-ui);}
