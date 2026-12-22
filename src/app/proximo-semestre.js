@@ -103,7 +103,7 @@ function proximoAvisoRequisito(ev){
       // Con relación «o», la restricción reemplaza a los prerrequisitos: puede
       // que la cumpla y no lo sabemos. No se marca en rojo.
       return {tono:r&&r.relacion==='o'?'borde':'falta',titulo:`Te falta ${proximoLista(faltan)}`,
-        detalle:ev.otrasOpciones?'Hay otras combinaciones que también sirven: mira el texto del catálogo.':'',restriccion};
+        detalle:ev.otrasOpciones?'Hay otras combinaciones que también sirven: mira el texto de la UC.':'',restriccion};
     }
     case 'sin_requisitos':return {tono:'neutro',titulo:'Sin prerrequisitos',restriccion};
     case 'sin_historial':return {tono:'neutro',titulo:'Para revisar si cumples, carga tus semestres pasados',accion:'ficha',restriccion};
@@ -114,7 +114,7 @@ function proximoAvisoRequisito(ev){
 function proximoContexto(estado,siglasPlan,filas){
   const base=requisitosDesdeEstado(estado);
   return {aprobadas:base.aprobadas,cursando:base.cursando,enPlan:new Set(siglasPlan),
-    equivalencias:requisitosEquivalencias(filas),conHistorial:base.conHistorial};
+    equivalencias:requisitosEquivalencias([...filas,...UC_EQUIVALENCIAS_2027]),conHistorial:base.conHistorial};
 }
 function proximoEvaluar(sigla){
   const filas=[..._proximo.requisitos.values()].filter(Boolean);
@@ -136,7 +136,7 @@ function proximoCliente(){
 async function proximoCargarRequisitos(plan,siglas){
   const cliente=proximoCliente();
   if(!cliente)return false;
-  const requisitos=new Map(plan.requisitos);
+  const requisitos=new Map(plan.requisitos),periodo=proximoPeriodo();
   const pedir=async lista=>{
     const faltan=[...new Set(lista)].filter(s=>PROXIMO_SIGLA_RE.test(s)&&!requisitos.has(s)).slice(0,200);
     if(!faltan.length)return true;
@@ -144,7 +144,7 @@ async function proximoCargarRequisitos(plan,siglas){
       .select('sigla,prerrequisitos,relacion,restricciones,equivalencias').in('sigla',faltan));
     if(error)return false;
     const porSigla=new Map((Array.isArray(data)?data:[]).map(f=>[f.sigla,f]));
-    faltan.forEach(s=>requisitos.set(s,porSigla.get(s)||null));
+    faltan.forEach(s=>requisitos.set(s,requisitosVigentesUC(porSigla.get(s),s,periodo)));
     return true;
   };
   try{
@@ -189,10 +189,10 @@ function proximoSugeridos(estado,elegidas=[]){
   const nombres=((mallaFor(e.tenant)||{})[e.carrera]||{})[objetivo]||[];
   const {aprobadas,cursando}=requisitosDesdeEstado(e);
   const fuera=new Set([...aprobadas,...cursando,...elegidas]);
-  const out=[];
+  const out=[],periodo=proximoPeriodo();
   for(const nombre of nombres){
     const sigla=siglaCatalogoUC(nombre);
-    if(sigla&&!fuera.has(sigla)&&!out.some(x=>x.sigla===sigla))out.push({sigla,nombre:proximoNombreLimpio(nombre)});
+    if(sigla&&ramoSeDictaUC(sigla,periodo)&&!fuera.has(sigla)&&!out.some(x=>x.sigla===sigla))out.push({sigla,nombre:proximoNombreLimpio(nombre)});
   }
   return out;
 }
@@ -429,11 +429,11 @@ function proximoRamoHTML(r){
     req='<p class="px-req px-neutro">No pudimos revisar los prerrequisitos. <button type="button" class="px-enlace" onclick="proximoActualizarRequisitos()">Reintentar</button></p>';
   else{
     const ev=proximoEvaluar(r.sigla),a=proximoAvisoRequisito(ev);
-    req=`<p class="px-req px-${a.tono}"><span class="px-punto" aria-hidden="true"></span>${esc(a.titulo)}</p>`
+    req=proximoAnunciosUC(r.sigla)+`<p class="px-req px-${a.tono}"><span class="px-punto" aria-hidden="true"></span>${esc(a.titulo)}</p>`
       +(a.detalle?`<p class="px-req-detalle">${esc(a.detalle)}</p>`:'')
       +(a.restriccion?`<p class="px-req-detalle">${esc(a.restriccion)}</p>`:'')
       +(a.accion==='ficha'&&typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible()?'<button type="button" class="px-enlace" onclick="cargarSemestresDesdeProximo()">Cargar semestres pasados</button>':'')
-      +(ev.texto&&ev.estado!=='sin_requisitos'?`<details class="px-catalogo"><summary>Texto del catálogo</summary><p>${esc(ev.texto)}</p></details>`:'');
+      +(ev.texto&&ev.estado!=='sin_requisitos'?`<details class="px-catalogo"><summary>Texto de la UC</summary><p>${esc(ev.texto)}</p></details>`:'');
   }
   // Qué opinan del ramo y de cada profe, sin salir del armador (Lucas, 2026-12-14),
   // y cómo les fue de verdad: promedio final y cuántos aprueban (2026-12-15).
@@ -448,6 +448,22 @@ function proximoRamoHTML(r){
       :titulo}
       <button type="button" class="px-quitar" onclick="proximoQuitar(${pxArgs(String(r.sigla))})" aria-label="Quitar ${esc(r.sigla)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     ${req}${opiniones}${proximoAmigosHTML(r.sigla)}</li>`;
+}
+// Lo que la UC anunció para el período: si no se dicta ese semestre y si no se
+// puede retirar. Con secciones publicadas manda la oferta, no el anuncio.
+function proximoAnunciosUC(sigla){
+  const periodo=proximoPeriodo(),no=proximoTieneSecciones(_proximo,periodo,sigla)?'':avisoDictacionUC(sigla,periodo);
+  return (no?`<p class="px-req px-borde"><span class="px-punto" aria-hidden="true"></span>${esc(no)}</p>`:'')
+    +(UC_NO_RETIRABLES.has(sigla)?'<p class="px-req-detalle">No se puede retirar después de inscribirlo.</p>':'');
+}
+// En Ingeniería UC dos ramos sin tope de clases pueden tener pruebas el mismo
+// día (DiPre, desde 2025-2). No tenemos esas fechas: solo se recuerda mirarlas.
+const PROXIMO_INGENIERIA_UC_RE=/^(I(BM|CC|CE|CH|CM|CS|CT|DI|EE|IC|IQ|MM|MT|RB)|ING)\d/;
+function proximoAvisosHorario(c){
+  const avisos=(c.avisos||[]).map(proximoAvisoHorario).filter(Boolean);
+  if(!proximoOferta()&&(c.ramos||[]).filter(r=>PROXIMO_INGENIERIA_UC_RE.test(r.sigla)).length>1)
+    avisos.push('En Ingeniería, ramos sin tope de clases pueden tener pruebas el mismo día. Revisa las fechas antes de inscribir.');
+  return avisos;
 }
 // ── Amigos en el mismo ramo (Lucas, 2026-12-20) ────────────────────────────
 // Qué amigos tienen el ramo en un plan guardado del mismo período, y en qué
@@ -1107,7 +1123,7 @@ function proximoHorariosHTML(datos,estadoRed,opcion=0){
   const combinaciones=g?[]:resultado.combinaciones;
   const total=combinaciones.length;
   const i=g?-1:Math.min(Math.max(0,Number(opcion)||0),total-1),c=g?proximoComboDeGuardado(g):combinaciones[i];
-  const avisos=(c.avisos||[]).map(proximoAvisoHorario).filter(Boolean);
+  const avisos=proximoAvisosHorario(c);
   const nav=total>1?`<div class="px-nav">
       <button type="button" class="px-flecha" onclick="proximoElegirOpcion(${pxArgs(i-1)})" ${i===0?'disabled':''} aria-label="Opción anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <span class="px-nav-texto px-num">Opción ${i+1} de ${total}</span>
@@ -1167,7 +1183,7 @@ function proximoPintarEscritorio(caja){
   const p=_proximo,g=proximoGuardadoVisto();
   let centro='',detalle='';
   const pie=(c,periodo,i,orden,datos=null)=>{
-    const avisos=(c.avisos||[]).map(proximoAvisoHorario).filter(Boolean);
+    const avisos=proximoAvisosHorario(c);
     return proximoSeccionesHTML(c,orden,i==='guardado'?proximoGuardadoVisto():null,i==='guardado'?null:proximoPlanBDe(c,datos))
       +(avisos.length?`<ul class="px-avisos">${avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'')
       +proximoAccionesHTML(c,i,periodo);
