@@ -73,6 +73,17 @@ chk('entre semestres sí', run(`tomasDisponible({ramos:[]})`) === true);
 chk('se pinta desde Inicio y decide tomasDisponible', /pintarTomasInicio\(\)/.test(leer('src/app/entre-semestres.js')));
 chk('el plan es el del período que arma el armador, no uno viejo', run(`(()=>{proximoPeriodo=()=>'2027-1';const p=planParaTomas({horariosGuardados:[{id:'v',nombre:'Plan A',periodo:'2026-2',ramos:[],bloques:[]},{id:'n',nombre:'Plan B',periodo:'2027-1',ramos:[],bloques:[]}]});delete globalThis.proximoPeriodo;return p.id})()`) === 'n');
 chk('sin planes del período no muestra uno viejo', run(`(()=>{proximoPeriodo=()=>'2027-1';const p=planParaTomas({horariosGuardados:[{id:'v',nombre:'Plan A',periodo:'2026-2',ramos:[],bloques:[]}]});return p})()`) === null);
+// Semestre siguiente: las tomas de enero no cuentan en julio.
+ctx.julio = new Date(2027, 6, 20, 12).getTime();
+ctx.viejas = { ramos: [], tomasRamos: Array.from({ length: 6 }, (_, i) => ({ id: 'v' + i, fecha: '2027-01-0' + (i + 4), hora: '10:00' })) };
+chk('en julio la primera es «Primera toma»', run(`proximaToma({tomasRamos:[...viejas.tomasRamos,{id:'n',fecha:'2027-07-26',hora:'10:00'}]},julio).nombre`) === 'Primera toma');
+chk('las de enero siguen contando en marzo', run(`tomasOrdenadas(viejas,new Date(2027,2,5).getTime()).length`) === 6);
+const hoy = new Date(), pad = n => String(n).padStart(2, '0');
+ctx.manana = (d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1));
+chk('con seis de un semestre anterior se puede anotar otra, y las viejas se sueltan', run(`(()=>{save=()=>{};showToast=()=>{};pintarTomasInicio=()=>{};pedirPermisoAvisosTomas=()=>{};
+  S.tomasRamos=viejas.tomasRamos.map(t=>({...t,fecha:t.fecha.replace('2027','2020')}));
+  guardarToma({dataset:{tomasForm:'nueva'},fecha:{value:manana},hora:{value:'09:00'}});
+  return S.tomasRamos.length===1&&S.tomasRamos[0].fecha===manana})()`) === true);
 chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
 chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
 

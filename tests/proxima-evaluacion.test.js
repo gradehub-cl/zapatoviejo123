@@ -47,6 +47,22 @@ const proxima=()=>run('nextExam()');
 const primeraDeAgenda=()=>run(`(agendaEvents().find(e=>estadoEventoAgenda(e)==='por_venir')||null)`);
 const tarjeta=()=>{run('renderHome()');return byId('home-insights').innerHTML;};
 
+console.log('\n=== Última nota: la más reciente por fecha, no la del último ramo ===');
+{
+  const nota=(id,valor,fecha,extra={})=>({id,nombre:'Prueba',valor,peso:1,...(fecha?{fecha}:{}),...extra});
+  const ramo=(id,nombre,notas)=>({id,nombre,color:'#6d5dd3',creditos:null,origen:null,gates:[],categorias:[{id:id+'c',nombre:'Pruebas',peso:100,slots:2,notas}]});
+  const poner=ramos=>{ctx.__ramos=JSON.stringify(ramos);run(`S.tenant='fen';S.onboardingDone=true;S.historial=[];S.ramos=JSON.parse(__ramos);`);};
+  poner([ramo('a','Primero',[nota('a1',3.9,'2026-11-17',{slot:0})]),ramo('b','Segundo',[nota('b1',6.7,'2026-10-28',{slot:0})])]);
+  chk('elige la del 17 de noviembre aunque su ramo vaya primero',run('latestGrade().nota.id')==='a1');
+  const t=tarjeta();
+  chk('la tarjeta dice esa nota y su fecha',t.includes('Última nota')&&/>3,9<\/strong><small>17 [^<]*nov/.test(t));
+  chk('coincide con la última de «Tu promedio en el tiempo»',run('modeloEvolucionStats().at(-1).ramo')==='Primero');
+  poner([ramo('a','Primero',[nota('a1',5,null,{slot:0,editadaEn:'2026-11-18T12:00:00.000Z'})]),ramo('b','Segundo',[nota('b1',6,'2026-10-28',{slot:0}),nota('b2',4,null,{slot:1})])]);
+  chk('sin fecha de evaluación cuenta cuándo se escribió, y una sin ninguna no gana',run('latestGrade().nota.id')==='a1');
+  poner([ramo('a','Primero',[nota('a1',5,null,{slot:0})]),ramo('b','Segundo',[nota('b1',6,null,{slot:0})])]);
+  chk('sin ninguna fecha sigue el orden guardado y la tarjeta dice «Nota»',run('latestGrade().nota.id')==='b1'&&tarjeta().includes('<small>Nota</small>'));
+}
+
 console.log('\n=== El caso del barrido ===');
 cargar([casilla(0,2),casilla(1,9),casilla(2,16)]);
 let ne=proxima(),ag=primeraDeAgenda();

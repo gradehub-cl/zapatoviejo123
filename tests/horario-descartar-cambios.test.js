@@ -159,7 +159,7 @@ accion.onclick();
 chk('y «Descartar» vuelve a la revisión una sola vez, sin tocar lo leído', c('revision') === 2 && c('cierres') === 0 && run('_horarioClasesUC[0].bloques[0].fin') === '09:30');
 
 console.log('\n=== Las otras hojas siguen igual ===');
-reiniciar(); caja.innerHTML = '<div class="pauta-lista"></div>'; modal.abierto = true;
+reiniciar(); caja.innerHTML = '<div class="ponderaciones-editor"></div>'; modal.abierto = true;
 run('pautaDraftInicial=firmaPautaDraft()'); escape();
 chk('ponderaciones sin cambios: Escape cierra', !modal.abierto && !confirmacion.abierto);
 modal.abierto = true; run(`pautaDraft.push({id:null,nombre:'Prueba sintética',peso:30,tieneNotas:false,varias:false,cantidad:null})`); escape();

@@ -21,6 +21,20 @@ function fechaDesdeIcs(value){
   if(d.getUTCFullYear()!==y||d.getUTCMonth()!==mes-1||d.getUTCDate()!==dia)return null;
   return m[1]+'-'+m[2]+'-'+m[3];
 }
+// La hora de Chile de un DTSTART, o null si es de día completo o no se sabe de
+// qué huso es. Sin huso o con el de Santiago vale la escrita; en UTC se
+// convierte. Las 00:00 son como varios portales escriben «todo el día».
+function horaDesdeIcs(value,parametros=''){
+  const m=String(value||'').match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);
+  if(!m)return null;
+  let hora=m[4]+':'+m[5];
+  if(m[7])hora=horaChileCanvas(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]||'00'}Z`);
+  else{
+    const huso=(/(?:^|;)TZID="?([^";]+)/i.exec(parametros)||[])[1];
+    if(huso&&!/Santiago|Pacific SA/i.test(huso))return null;
+  }
+  return hora&&HORA_RE.test(hora)&&hora!=='00:00'?hora:null;
+}
 // De una pasada: «\\n» es una barra y una n, no un salto de línea.
 function desescaparIcs(value){
   return String(value||'').replace(/\\([\\;,nN])/g,(_,c)=>c==='n'||c==='N'?' ':c);
@@ -73,13 +87,13 @@ function parseIcsCalendario(text,{inicioCrudo=false,tolerante=false}={}){
   // calendarios esa línea es una etiqueta personal y no dice de qué ramo es.
   const esMoodle=lines.some(line=>/^PRODID:.*Moodle/i.test(line));
   const eventos=blocks.map((block,index)=>{
-    let summary='',start='',curso='',cancelado=false;
+    let summary='',start='',husoInicio='',curso='',cancelado=false;
     block.forEach(line=>{
       const cut=line.indexOf(':');if(cut<1)return;
       const key=line.slice(0,cut).split(';')[0].toUpperCase();
       const value=line.slice(cut+1);
       if(key==='SUMMARY'&&!summary)summary=desescaparIcs(value);
-      if(key==='DTSTART'&&!start)start=value;
+      if(key==='DTSTART'&&!start){start=value;husoInicio=line.slice(0,cut);}
       if(key==='STATUS'&&/^CANCELLED$/i.test(value.trim()))cancelado=true;
       if(esMoodle&&key==='CATEGORIES'&&!curso)curso=desescaparIcs(value).trim().replace(/\s+/g,' ').slice(0,ICS_IMPORT_TITLE_MAX);
     });
@@ -91,7 +105,8 @@ function parseIcsCalendario(text,{inicioCrudo=false,tolerante=false}={}){
     const escrita=fechaDesdeIcs(start),fecha=escrita&&(fechaChileIcs(start)||escrita);
     const falta=!summary||summary.length>ICS_IMPORT_TITLE_MAX||/[\u0000-\u001F\u007F]/.test(summary)?'un título válido':!fecha?'una fecha válida':'';
     if(falta){if(tolerante)return null;throw new Error('El evento '+(index+1)+' no trae '+falta);}
-    return {titulo:summary,fecha,...(curso?{curso}:{}),...(inicioCrudo?{inicio:start}:{})};
+    const hora=horaDesdeIcs(start.trim(),husoInicio);
+    return {titulo:summary,fecha,...(hora?{hora}:{}),...(curso?{curso}:{}),...(inicioCrudo?{inicio:start}:{})};
   }).filter(Boolean);
   if(!eventos.length&&!tolerante)throw new Error('No encontramos eventos en este calendario');
   return eventos;
@@ -281,7 +296,7 @@ function abrirImportarCalendario(){
       +'<li>Vuelve y elige acá el archivo descargado.</li></ol>':'',
     '<label class="modal-label" for="ics-file">Archivo de calendario</label>',
     '<div class="modal-input"><input type="file" id="ics-file" accept=".ics,text/calendar" aria-describedby="ics-file-help"/></div>',
-    '<p id="ics-file-help" class="settings-help">Máximo 500 KB y 250 eventos. Solo leemos títulos'+(portal?', cursos':'')+' y fechas; tus notas no se tocan.</p>',
+    '<p id="ics-file-help" class="settings-help">Máximo 500 KB y 250 eventos. Solo leemos títulos'+(portal?', cursos':'')+', fechas y horas; tus notas no se tocan.</p>',
     '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button></div>'
   ].join('');
   openModal();

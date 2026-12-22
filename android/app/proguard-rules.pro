@@ -1,21 +1,14 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 achica y ofusca la versión de Play. pdfbox y okhttp traen sus reglas.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Capacitor lee sus anotaciones en ejecución y sus reglas no alcanzan: sin esto
+# LocalNotifications.checkPermissions() responde vacío y no hay recordatorios.
+-keep class com.getcapacitor.** { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Deja las líneas en los errores; Play recupera los nombres con el mapa que va
+# dentro del .aab.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# pdfbox decodifica JPEG 2000 solo si está esta librería, que nunca trajimos.
+# Leemos el texto de los programas, no sus imágenes.
+-dontwarn com.gemalto.jp2.**

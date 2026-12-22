@@ -207,7 +207,7 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   // "IC2233" junto a IIC2233 es la misma sigla leída cortada, no un ramo que
   // falte: avisarla solo haría dudar de un resultado que está bien.
   const conocidas=[...secciones.keys()].filter(sigla=>porSigla.has(sigla));
-  if(!conocidas.length&&deFoto&&app)return reconocerHorarioGenerico(lecturasFoto);
+  if(!conocidas.length&&deFoto)return reconocerHorarioGenerico(lecturasFoto);
   const desconocidas=[...secciones.keys()].filter(sigla=>!porSigla.has(sigla)&&!conocidas.some(k=>k!==sigla&&k.endsWith(sigla)));
   // El catálogo combinado decide qué nombre corresponde al preset cuando la
   // malla y el archivo completo llaman distinto al mismo ramo.

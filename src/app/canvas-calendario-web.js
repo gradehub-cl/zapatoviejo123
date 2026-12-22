@@ -62,8 +62,8 @@ function propuestasCanvasIcs(eventos,ahora){
     if(ramo){
       if(!porRamo.has(ramo.id))porRamo.set(ramo.id,{ramo,tareas:[]});
       // Mediodía UTC queda dentro del mismo día de Chile en ambos horarios.
-      porRamo.get(ramo.id).tareas.push({name:nombre||ev.titulo,due_at:fecha+'T12:00:00Z'});
-    }else sueltos.push({titulo:ev.titulo,fecha});
+      porRamo.get(ramo.id).tareas.push({name:nombre||ev.titulo,due_at:fecha+'T12:00:00Z',hora:ev.hora||null});
+    }else sueltos.push({titulo:ev.titulo,fecha,...(ev.hora?{hora:ev.hora}:{})});
   });
   let out=[];
   // El feed no trae grupos de tareas. Resolver cada nombre explícito primero

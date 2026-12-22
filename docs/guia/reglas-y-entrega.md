@@ -96,7 +96,7 @@ guardado; no se inventa un día. Semana y Mes muestran la semana y el mes
 calendario actuales. La
 línea usa segmentos rectos y parte del primer promedio real, con marcas a la
 izquierda, el 4,0 destacado en el eje y una línea discontinua en la media del
-rango elegido. Dedo, mouse y teclado consultan
+rango elegido. En escalas de 0 a 100 la nota de aprobación también va en el eje. Dedo, mouse y teclado consultan
 los valores exactos; «Ver línea de tiempo» ofrece los mismos datos sin depender
 del gesto.
 La reconstrucción usa las calificaciones guardadas hoy: no es una bitácora de
@@ -149,7 +149,7 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   resto de Clases y de Alumnos y las hojas de Ajustes con el mismo ojo. En
   Alumnos › Ramos, «Marcar» y «Ver alumnos» ya lo cumplen (`.ramos-ver`).
 - **La barra es Inicio · Agenda · Estadísticas · Perfil** (2026-11-15), con
-  Clases, Alumnos y Admin antes de Perfil para quien las tiene. En la app, Amigos
+  Clases, Alumnos y Admin antes de Perfil para quien las tiene. Con sesión, Amigos
   va entre Agenda y Estadísticas. Sin ramos en curso, Estadísticas pasa a ser
   «Ramos y profes» (`ramosProfesActivo`). Una cuenta de profesor no tiene Inicio,
   Agenda ni Estadísticas, y en modo centro de alumnos quedan solo Centro y Perfil
