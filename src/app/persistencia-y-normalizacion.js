@@ -310,6 +310,21 @@ function resolverReemplazosOptativos(def,categorias){
     destinosIds:(r.destinos||[]).map(idDe),rendidasIds:(r.rendidas||[]).map(idDe),
     minFuente:r.minFuente,fraccion:r.fraccion,cantidad:r.cantidad})).filter(r=>r.fuenteId&&r.destinosIds.every(Boolean)&&r.rendidasIds.every(Boolean)));
 }
+// El examen que reemplaza una nota, escrito a mano en el editor. Se guarda con
+// ids; una evaluación que ya no está sale de la regla, y sin examen o sin nada
+// que reemplazar no hay regla. null si no hay ninguna.
+function reemplazoPropioDelRamo(r){
+  const p=r&&r.reemplazoPropio;
+  if(!p||!Array.isArray(p.destinosIds))return null;
+  const vivas=new Set((r.categorias||[]).filter(c=>c&&!c.fueraDePauta).map(c=>c.id));
+  const destinosIds=[...new Set(p.destinosIds)].filter(id=>vivas.has(id)&&id!==p.examenId);
+  if(!vivas.has(p.examenId)||!destinosIds.length)return null;
+  return copiarReemplazosOptativos([{tipo:'reemplazo',fuenteId:p.examenId,destinosIds,rendidasIds:[],cantidad:p.cantidad,minFuente:p.min}]);
+}
+function propiaRigeReemplazo(r){
+  const propia=reemplazoPropioDelRamo(r);
+  return !!propia&&JSON.stringify(copiarReemplazosOptativos(r.reemplazosOptativos))===JSON.stringify(propia);
+}
 function copiarReglasAusenciaIds(regla){
   if(!regla)return null;
   const copiar=lista=>(Array.isArray(lista)?lista:[]).filter(x=>x&&typeof x.desdeId==='string'&&typeof x.haciaId==='string').map(x=>({desdeId:x.desdeId,haciaId:x.haciaId}));
@@ -448,6 +463,17 @@ function ausenciasDeclaradas(raw){return [...new Set((Array.isArray(raw)?raw:[])
 // fuera de alcance. Lo que no es lista se trata como vacío.
 function comoLista(x){return Array.isArray(x)?x:[];}
 
+// Una nota y una clase del horario se arman campo por campo. Lo que una versión
+// más nueva haya agregado se perdía apenas esta la cargaba, y al subir también
+// se perdía en la nube: así la app 1.0.1 borra `canvasId`. Lo que no se conoce
+// se deja pasar tal cual; lo conocido lo sigue validando cada quien.
+const CAMPOS_NOTA=new Set(['id','nombre','hora','valor','editadaEn','peso','calificacionConceptual','recorreccionPendiente','recorreccionHasta','slot','canvasId','puntos','fecha','fechaOrigen','horaOrigen','sala','fechaQuitada','horaQuitada']);
+const CAMPOS_BLOQUE_HORARIO=new Set(['id','dias','inicio','fin','sala','tipo','noVoy','cambios']);
+function camposNuevos(x,conocidos){
+  if(!x||typeof x!=='object'||Array.isArray(x))return {};
+  return Object.fromEntries(Object.entries(x).filter(([k])=>!conocidos.has(k)&&/^[A-Za-z]\w{0,39}$/.test(k)));
+}
+
 function normalize(data) {
   // Rellena campos que podrían faltar (ediciones parciales, imports, etc.)
   data.ramos = comoLista(data.ramos).map(r => ({
@@ -519,6 +545,7 @@ function normalize(data) {
       // fechas de compañeros (#1438). Ausente en todas las cuentas previas.
       sala: salaEvaluacion(c),
       notas: comoLista(c.notas).map(n => ({
+        ...camposNuevos(n,CAMPOS_NOTA),
         id: idSeguro(n.id),
         nombre: n.nombre || 'Nota',
         hora: (n.fecha && HORA_RE.test(n.hora || '')) ? n.hora : null,
@@ -690,7 +717,11 @@ function normalize(data) {
         if(c&&c.peso===0)c.optativa=true;
       });
     }
-    else if(!citaReemplazoCanvas(r))delete r.reemplazosOptativos;
+    // Sin regla oficial ni del programa de Canvas, rige la que escribió la persona.
+    else if(!citaReemplazoCanvas(r)){
+      const propio=reemplazoPropioDelRamo(r);
+      if(propio)r.reemplazosOptativos=propio;else delete r.reemplazosOptativos;
+    }
     // Igual que el recuperativo, la regla llega a los ramos oficiales creados
     // antes de publicarla, sin activar nada por sí sola.
     if(!r.reglasAusenciaJustificada){

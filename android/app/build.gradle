@@ -21,10 +21,13 @@ android {
         srcDir '../../tests/fixtures'
         include 'canvas-politica-casos.json'
     }
+    // Tablas de cifrado poscuántico que arrastra pdfbox: pesan megas y leer un PDF no las usa.
+    packaging.resources.excludes += 'org/bouncycastle/pqc/**'
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Google Play mide esto desde feb-2027 y puede bajar la visibilidad de la app.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

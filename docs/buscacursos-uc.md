@@ -191,6 +191,10 @@ semestre del año se dicta un ramo, la función `ramos_uc_periodos`
 (`supabase/ramos_uc_periodos.sql`), que solo cuenta los períodos ya leídos. Los tres
 respaldos existentes se mantienen intactos.
 
+Los cambios que Ingeniería anuncia en su Informativo Curricular semestral van en
+`src/data/uc-informativo-2027.js`, encima de esa tabla y solo desde el período en
+que rigen. Al releer el catálogo con los requisitos nuevos, esas filas sobran.
+
 ### Aviso MIT de las referencias
 
 ```text

@@ -442,7 +442,7 @@ input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,v
    ya marca el foco (:focus-within), el halo va en la caja; si el campo también
    lo dibujaba, quedaba un rectángulo turquesa adentro. Y los campos de texto
    marcan el foco con borde + halo, sin sumar además un outline encima. */
-:is(.lp-buscador,.peso-field,.pauta-peso,.pond-peso,.amigos-campo,.catalogo-clases-busqueda,.course-picker-search) :is(input,textarea):is(:focus,:focus-visible){box-shadow:none;outline:none;}
+:is(.lp-buscador,.peso-field,.pond-peso,.amigos-campo,.catalogo-clases-busqueda,.course-picker-search) :is(input,textarea):is(:focus,:focus-visible){box-shadow:none;outline:none;}
 /* Neutraliza el amarillo del autofill de Chrome/iOS para que respete el tema */
 input:-webkit-autofill,input:-webkit-autofill:focus,input:-webkit-autofill:active{
   -webkit-text-fill-color:var(--fg)!important;
@@ -1262,12 +1262,6 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .peso-marks span{position:absolute;top:0;left:calc(var(--peso-thumb) / 2 + (100% - var(--peso-thumb)) * var(--p) / 100);transform:translateX(-50%);}
 .slider-desc{font-size:0.75rem;color:var(--fg3);margin-top:4px;}
 .modal-btns{display:flex;gap:10px;margin-top:6px;}
-/* Editor de pauta (renderPautaManualModal en app.js): las evaluaciones en una
-   sola lista, nombre a la izquierda y porcentaje a la derecha; marcar "varias
-   notas" y quitar van en el "⋯" de cada fila. El total queda a la vista
-   mientras se escribe. Los campos se escriben con .contenedor input: la regla
-   base input[type=text] le gana a una clase sola. */
-.pauta-intro{margin:-4px 0 14px;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
 .pauta-copiar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:0 0 12px;padding:2px 6px 2px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:.9375rem;color:var(--fg);}
 .pauta-copiar span{flex:none;white-space:nowrap;}
 .pauta-copiar select{min-width:0;width:auto;max-width:45%;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:right;text-overflow:ellipsis;}
@@ -1276,11 +1270,6 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 .pauta-plantillas-opciones{display:flex;flex-wrap:wrap;gap:7px;}
 .pauta-plantillas-opciones button{min-height:44px;padding:7px 11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;}
 .pauta-plantillas-nota{margin-top:8px;font-size:.75rem;line-height:1.4;color:var(--fg2);}
-.pauta-total{position:sticky;top:0;z-index:2;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--muted);}
-.pauta-total-texto{font-size:.8125rem;font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums;}
-.pauta-total-texto.lista{color:var(--fg);}
-.pauta-total-barra{height:4px;margin-top:8px;border-radius:2px;background:color-mix(in srgb,var(--fg),transparent 88%);overflow:hidden;}
-.pauta-total-barra i{display:block;height:100%;background:var(--primary);transform-origin:left;transition:transform var(--motion-base) var(--ease-standard);}
 /* Pauta sugerida en la ficha de un ramo vacío. */
 #screen-ramo .pauta-sugerida{
   margin:0 20px 1rem;padding:1rem;border:1px solid var(--border);border-radius:12px;
@@ -1339,23 +1328,156 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
 }
 
 #m-pauta-error{margin:-3px 0 10px;font-size:.8125rem;color:var(--red);}
-.pauta-lista{border:1px solid var(--border);border-radius:8px;background:var(--card);overflow:hidden;}
-.pauta-fila{padding:4px 6px 4px 14px;}
-.pauta-fila+.pauta-fila{border-top:1px solid var(--border);}
-.pauta-fila-main{display:flex;align-items:center;gap:8px;}
-.pauta-fila input.pauta-nombre{flex:1;min-width:0;min-height:44px;padding:10px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--fg);font:inherit;font-size:1rem;}
-.pauta-peso{display:flex;align-items:center;flex:none;gap:3px;min-height:36px;padding:0 10px;border-radius:8px;background:var(--muted);cursor:text;}
-.pauta-peso input[type=text]{width:2.8em;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;text-align:right;}
-.pauta-peso span{font-size:.875rem;color:var(--fg3);}
-.pauta-peso:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary),transparent 60%);}
 .pauta-mas{display:flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--fg3);cursor:pointer;}
 .pauta-mas .ic{width:20px;height:20px;}
-.pauta-fila-extra{display:flex;align-items:center;gap:10px;min-height:32px;margin:-4px 46px 4px 0;font-size:.75rem;color:var(--fg2);}
-.pauta-cantidad{display:flex;align-items:center;gap:5px;}
-.pauta-cantidad input[type=text]{width:2.6em;padding:4px 2px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--fg);font:inherit;text-align:center;}
-.pauta-resto{min-height:32px;margin-left:auto;padding:0;border:0;background:none;color:var(--primary);font:600 .75rem var(--font-ui);cursor:pointer;}
 .pauta-agregar{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 14px;border:0;border-top:1px solid var(--border);background:none;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:left;cursor:pointer;}
 .pauta-agregar span{font-size:1.25rem;font-weight:500;line-height:1;}
+/* Editor de ponderaciones: el mismo en la web, Android y iPhone. */
+#modal .modal-sheet:has(.ponderaciones-editor){
+  --fondo-hoja:var(--fondo-agrupado);background:var(--fondo-agrupado);
+  scroll-padding:150px 0 90px;
+}
+.app-nativa #modal .modal-sheet:has(.ponderaciones-editor){scroll-padding:190px 0 24px;}
+.pond-titulo .modal-title:focus{outline:none;}
+/* Sin la barra de la app, Guardar queda a mano aunque la lista sea larga. */
+html:not(.app-nativa) .ponderaciones-editor>.modal-btns{
+  position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px) * .5);z-index:3;margin:0 -20px calc(-14px - env(safe-area-inset-bottom,0px) * .5);
+  padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px) * .5);border-top:1px solid var(--border);background:var(--fondo-agrupado);
+}
+.ponderaciones-editor{display:grid;gap:12px;min-width:0;color:var(--fg);}
+.pond-titulo{padding:0 2px 3px;}
+.pond-titulo .modal-title{margin:0;font-size:1.6875rem;line-height:1.12;font-weight:700;letter-spacing:-.035em;}
+.pond-titulo p{margin:4px 0 0;color:var(--fg2);font-size:.875rem;overflow-wrap:anywhere;}
+.pond-total{
+  position:sticky;top:-6px;z-index:3;display:grid;gap:8px;padding:12px 14px;
+  border:1px solid var(--border);border-radius:14px;background:var(--celda-agrupada);
+  --pond-avance:var(--primary);font-variant-numeric:tabular-nums;
+}
+/* Tapa la franja que queda sobre el total al desplazarse. */
+html:not(.app-nativa) .pond-total{box-shadow:0 -14px 0 3px var(--fondo-agrupado);}
+.app-nativa .pond-total{top:52px;}
+.pond-total[data-estado="falta"]{--pond-avance:var(--fg3);}
+.pond-total[data-estado="exceso"]{--pond-avance:var(--red);}
+.pond-total-linea{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;}
+.pond-total-numeros{display:flex;align-items:baseline;gap:6px;}
+.pond-total-numeros strong{font-size:1.625rem;line-height:1;font-weight:700;letter-spacing:-.035em;}
+.pond-total-numeros span{font-size:.8125rem;color:var(--fg2);}
+.pond-total-linea p{font-size:.8125rem;font-weight:650;color:var(--pond-avance);}
+.pond-medidor{height:6px;border-radius:6px;background:var(--border);overflow:hidden;}
+.pond-medidor i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--pond-avance);transform-origin:left center;}
+.pond-total button,.pond-deshacer button,.pond-agregar button{
+  min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:10px;
+  background:var(--primary-light);color:var(--primary);font-size:.875rem;font-weight:650;
+  line-height:1.25;cursor:pointer;
+}
+.pond-total button[hidden],.pond-grupo p[hidden]{display:none;}
+.pond-total button{margin-top:2px;}
+.pond-estado{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);}
+.ponderaciones-editor #m-pauta-error{margin:0 2px;font-size:.875rem;}
+.pond-deshacer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 12px;
+  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);font-size:.875rem;
+}
+.pond-deshacer span{min-width:0;overflow-wrap:anywhere;}
+.pond-deshacer small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;}
+.ponderaciones-editor h3{margin:0 2px 8px;font-size:1rem;font-weight:700;line-height:1.25;}
+.pond-lista{display:grid;gap:6px;list-style:none;}
+.pond-lista:empty{display:none;}
+.pond-fila{
+  position:relative;min-width:0;border-radius:12px;touch-action:pan-y;
+  scroll-margin-top:40px;
+}
+.pond-fila[data-gesto="mover"]{opacity:.68;}
+.pond-fila[data-destino]{outline:2px solid var(--primary);outline-offset:1px;}
+.pond-fila[data-gesto="quitar"]{background:var(--red-bg);}
+.pond-quitar-fondo{
+  position:absolute;inset:0 10px 0 auto;display:none;align-items:center;color:var(--red);
+  font-size:.875rem;font-weight:650;pointer-events:none;
+}
+.pond-fila[data-gesto="quitar"] .pond-quitar-fondo{display:flex;}
+.pond-fila-contenido{
+  position:relative;padding:4px 6px 4px 11px;border:1px solid var(--border);border-radius:inherit;
+  background:var(--celda-agrupada);transform:translateX(var(--pond-desliza,0px));
+}
+.pond-fila-grupo .pond-fila-contenido{padding-bottom:10px;}
+.pond-fila-cabeza{display:grid;grid-template-columns:minmax(0,1fr) 5rem 44px;gap:4px;align-items:center;}
+@media (max-width:359px){
+  .pond-fila-cabeza{grid-template-columns:minmax(0,1fr) 4.375rem 44px;gap:1px;}
+  .pond-fila-cabeza .pond-peso{padding:0 5px;}
+}
+#modal-content .ponderaciones-editor input[type="text"],#modal-content .ponderaciones-editor select{
+  min-width:0;min-height:44px;font-size:1rem;
+}
+.pond-fila-cabeza input.pauta-nombre{
+  width:100%;padding:7px 0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:1rem;
+}
+.pond-fila-grupo .pauta-nombre{font-weight:650;}
+.pond-peso{display:flex;align-items:center;gap:2px;padding:0 7px;background:var(--muted);border-radius:9px;color:var(--fg2);}
+.pond-peso input[type="text"]{
+  width:100%;padding:0;border:0;background:transparent;color:var(--fg);
+  font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;
+}
+.pond-peso span{font-size:.8125rem;}
+.pond-peso:focus-within{outline:2px solid var(--primary);outline-offset:1px;}
+.pond-fila-cabeza .pauta-mas{touch-action:none;cursor:grab;color:var(--fg2);}
+.pond-fila-cabeza .pauta-mas:active{cursor:grabbing;}
+.pond-menu .user-menu-item{min-height:44px;}
+.pond-grupo{
+  display:grid;gap:6px;margin:3px 3px 0 0;padding:6px 8px 8px;border-radius:9px;background:var(--muted);
+}
+.pond-resumen{margin:-3px 0 6px;color:var(--fg2);font-size:.8125rem;line-height:1.3;font-variant-numeric:tabular-nums;}
+.pond-resumen:empty{display:none;}
+.pond-cantidad{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--fg2);font-size:.875rem;}
+.pond-cantidad input[type="text"],.pond-atajo input[type="text"]{
+  max-width:100%;flex:none;width:3.125rem;padding:0 4px;border:1px solid var(--border2);border-radius:8px;
+  background:var(--celda-agrupada);color:var(--fg);font:inherit;font-variant-numeric:tabular-nums;text-align:center;
+}
+.pond-grupo p{color:var(--fg2);font-size:.8125rem;line-height:1.3;}
+.pond-agregar{display:grid;grid-template-columns:4fr 5fr;gap:6px;}
+.pond-lista:not(:empty)+.pond-agregar{margin-top:8px;}
+.pond-agregar span{margin-right:3px;font-size:1.15em;}
+.pond-panel{
+  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);
+}
+.pond-panel>summary,.pond-atajo>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;overflow-wrap:anywhere;
+}
+.pond-panel>summary::-webkit-details-marker,.pond-atajo>summary::-webkit-details-marker{display:none;}
+.pond-panel>summary::after,.pond-atajo>summary::after{
+  content:"";width:8px;height:8px;margin-right:3px;flex:none;
+  border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(-45deg);
+}
+.pond-panel[open]>summary::after,.pond-atajo[open]>summary::after{transform:translateY(-2px) rotate(45deg);}
+.pond-panel strong,.pond-atajo strong{font-size:.9375rem;font-weight:650;}
+.pond-panel summary small,.pond-atajo summary small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;line-height:1.3;}
+.pond-atajos-cuerpo{padding:0 10px 3px;}
+.pond-atajo{border-top:1px solid var(--border);}
+.pond-atajo>summary{padding:8px 2px;min-height:54px;}
+.pond-atajo form{
+  display:grid;gap:8px;margin:0 0 8px;padding:8px;border-radius:9px;background:var(--muted);
+}
+.pond-atajo-campos{display:flex;align-items:end;flex-wrap:wrap;gap:6px 15px;}
+.pond-atajo-campos label.pond-atajo-nombre{flex:1 1 100%;}
+.pond-atajo-campos label.pond-atajo-nombre input[type="text"]{width:100%;text-align:left;padding:0 10px;}
+.pond-atajo-campos label{display:grid;gap:4px;color:var(--fg2);font-size:.8125rem;}
+.pond-atajo [role="alert"]{color:var(--red);font-size:.875rem;}
+.pond-atajo [role="alert"]:empty{display:none;}
+.pond-atajo .btn-primary{min-height:44px;margin:0;padding:0 12px;border-radius:9px;}
+.pond-reglas-cuerpo{padding:0 10px 6px;}
+.pond-reglas-cuerpo h3{margin:9px 0 2px;font-size:.875rem;}
+#modal-content .ponderaciones-editor .pond-reglas-cuerpo .editor-reglas{
+  margin:0;border-top:1px solid var(--border);font-size:.875rem;overflow-wrap:anywhere;
+}
+#modal-content .ponderaciones-editor .editor-reglas>summary{padding:0 4px;color:var(--fg);}
+#modal-content .ponderaciones-editor .editor-reglas-campos{padding:8px;min-width:0;}
+#modal-content .ponderaciones-editor .pauta-requisito{padding:7px;}
+#modal-content .ponderaciones-editor .pauta-requisito-eval{padding:5px 10px;}
+#modal-content .ponderaciones-editor .pauta-requisito-eval span{overflow-wrap:anywhere;}
+#modal-content .ponderaciones-editor :is(input[type=checkbox],input[type=radio]){accent-color:var(--primary);}
+#modal-content .ponderaciones-editor .pauta-requisito-efecto select{padding:4px;}
+#modal-content .ponderaciones-editor .pauta-plantillas button{min-height:44px;}
+#modal-content .ponderaciones-editor .pauta-copiar select{width:50%;}
 .profesor-info{font-size:.8125rem;line-height:1.5;color:var(--fg2);margin:0 0 16px;}
 .profesor-form{display:grid;gap:8px;min-width:0;}
 .profesor-form-cuerpo,.profesor-form-campos,.profesor-form-vista,.profesor-form-acciones{display:grid;gap:8px;min-width:0;}
@@ -1741,10 +1863,14 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .medidor-raya{stroke:var(--fg);stroke-width:2;stroke-linecap:butt;}
 .stats-priority-medidor{display:flex;flex-direction:column;align-items:center;flex:none;min-width:84px;}
 .stats-priority-num{margin-top:-20px;font-size:1.25rem;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
-/* Nombre a todo el ancho; abajo, «Vas X» a la izquierda y la frase pegada al medidor. */
-.stats-priority-texto{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:end;}
-.stats-priority-texto .ag-row-name{grid-column:1/-1;}
-.stats-priority-lectura{grid-column:2;grid-row:2;text-align:right;font-size:.75rem;line-height:1.35;color:var(--fg2);white-space:nowrap;}
+/* Nombre a todo el ancho; abajo, «Vas X» a la izquierda y la frase pegada al medidor.
+   Si no caben juntos (iPhone chico o letra grande), la frase baja: en grilla,
+   «Vas 2,3» se quedaba sin ancho y salía de a una letra por línea. */
+.stats-priority-texto{display:flex;flex-wrap:wrap;column-gap:10px;align-items:flex-end;}
+.stats-priority-texto .ag-row-name{flex:0 0 100%;}
+.stats-priority-texto .ag-row-sub{flex:1 1 3.4rem;min-width:0;}
+.stats-priority-texto .ag-row-sub.es-larga{flex-basis:11rem;}
+.stats-priority-lectura{margin-left:auto;text-align:right;font-size:.75rem;line-height:1.35;color:var(--fg2);white-space:nowrap;}
 .stats-priority-medidor small{margin-top:4px;font-size:.625rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
 /* Escala de 1 a 7 con la banda posible, el 4,0 y dónde vas. */
 .escala-notas{position:relative;height:50px;margin-top:14px;}
@@ -1810,7 +1936,7 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .evolucion-notita span{font-size:.75rem;line-height:1.35;color:var(--fg2);}
 .evolucion-notita b{font-size:1.25rem;line-height:1.15;font-weight:650;}
 @container (max-width:30rem){.stats-hist-titular{margin-bottom:32px;}.stats-hist-titular strong{font-size:2.25rem;}.stats-hist-periodo{gap:2px;margin-top:22px;}.stats-hist-periodo button{flex:1;font-size:.75rem;padding:7px 6px;}.evolucion-trazado{height:14rem;}.evolucion-marco{gap:6px;}}
-@container (max-width:18rem){.stats-hist-periodo{flex-direction:column;}.stats-hist-periodo button{border-radius:6px;}}
+@container (max-width:18rem){.stats-hist-periodo button{white-space:normal;border-radius:6px;}}
 @media (prefers-reduced-motion:reduce){.anillo-arco{animation:none;}.anillo-arco,.escala-banda,.barra-centrada i,.stats-curso-pista i,.evolucion-linea{filter:none;box-shadow:none;}}
 .stats-situation-reading{margin-top:17px;font-size:.9375rem;font-weight:650;line-height:1.35;color:var(--fg);letter-spacing:-.015em;}
 .stats-priority-row{margin-bottom:8px;min-height:72px;}
@@ -2188,7 +2314,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .btn-cancel-sm{flex:1;padding:11px;background:var(--muted);color:var(--fg2);border:none;border-radius:10px;font-size:0.875rem;font-weight:600;cursor:pointer;}
 .btn-danger{flex:1;padding:11px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:0.875rem;font-weight:700;cursor:pointer;}
 /* FOOTER */
-.app-footer{text-align:center;padding:16px;font-size:0.6875rem;color:var(--fg3);border-top:1px solid var(--border);}
+.app-footer{text-align:center;margin-top:20px;padding:16px;font-size:0.6875rem;color:var(--fg3);border-top:1px solid var(--border);}
 /* En la app el pie de página web sobra: Perfil ya cierra con la misma frase
    y una app de iOS no termina Inicio con un copyright. */
 .app-nativa .app-footer{display:none;}
@@ -2666,6 +2792,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-otras{font-size:0.75rem;color:var(--fg3);}
 .px-avisos{margin:8px 0 0;padding-left:18px;font-size:0.75rem;line-height:1.45;color:var(--fg2);}
 .px-acciones{display:flex;gap:8px;margin-top:12px;}
+/* Cupos de una lectura vieja de BuscaCursos: aviso neutro, sin color de semáforo. */
+.px-viejos{margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--muted);font-size:0.8125rem;line-height:1.45;color:var(--fg);}
+.px-viejos p{margin:0;}
+.px-viejos .px-viejos-titulo{margin-bottom:2px;font-weight:700;}
+.px-bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0;font-size:0.8125rem;color:var(--fg2);}
+.px-bc .px-enlace{display:inline-flex;align-items:center;margin:0;}
+.px-bc>span{flex-basis:100%;}
+.px-a-mano{margin:16px 0;font-size:0.875rem;line-height:1.5;color:var(--fg2);}
+.px-a-mano p{margin:0 0 10px;}
+.px-a-mano button{min-height:44px;margin:0;padding:0 18px;}
 .px-acciones>button{min-height:44px;margin:0;}
 /* Armador: una opción a la vez. Celular: flechas «Opción N de M» y deslizar.
    Pantalla ancha (teléfono horizontal, tablet): lista de opciones al lado. */
@@ -6891,8 +7027,8 @@ html.cc-abierto,html.cc-abierto body,html.cc-abierto #screen-admin .scroll{overf
 #modal-content .pauta-requisito-efecto select{min-height:44px;width:100%;padding:0 10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--fg);font:inherit;font-size:.9375rem;}
 #modal-content .pauta-requisito-nota[hidden]{display:none;}
 #modal-content .pauta-requisito-quitar{justify-self:start;min-height:44px;padding:0 4px;background:none;border:0;color:var(--fg2);text-decoration:underline;cursor:pointer;}
-#modal-content #m-exi-detalle{display:grid;gap:8px;}
-#modal-content #m-exi-detalle[hidden]{display:none;}
+#modal-content #m-exi-detalle,#modal-content #m-ree-detalle{display:grid;gap:8px;}
+#modal-content #m-exi-detalle[hidden],#modal-content #m-ree-detalle[hidden]{display:none;}
 #modal-content .pauta-exi-minimo{display:grid;gap:8px;padding:8px 0;border-top:1px solid var(--border);}
 
 /* Marcar evaluaciones por ramo: alumnos en filas, evaluaciones en columnas. */
@@ -7450,6 +7586,8 @@ html.app-nativa #nota-inicio-error{margin:8px 0 0;font-size:.8125rem;color:var(-
    ícono del programa de la ficha. Una acción principal y una X para «Ahora no». */
 html.app-nativa .programa-inicio{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;margin:8px 20px 14px;padding:14px 44px 14px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
 html.app-nativa .programa-inicio[hidden]{display:none;}
+/* La misma tarjeta en la Agenda ofrece los avisos: va dentro del margen de la lista. */
+html.app-nativa .programa-inicio.avisos-oferta{margin:16px 0 24px;}
 html.app-nativa .programa-inicio-texto{min-width:0;}
 html.app-nativa .programa-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
 html.app-nativa .programa-inicio p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
@@ -7638,285 +7776,292 @@ html.app-nativa .reglas-ramo footer{font-size:.8125rem;color:var(--fg2);line-hei
 .amigos-elegir{display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer;}
 .amigos-elegir input[type=checkbox]{flex-shrink:0;width:22px;height:22px;margin:0;accent-color:var(--primary);}
 
+/* `html:root` pesa lo mismo que `html.app-nativa`: hasta el 22-12-2026 esto era
+   solo de la app. Se cambió el prefijo y no el orden ni el peso de las reglas. */
 /* Conversación del grupo y detalle de las pruebas. */
-html.app-nativa #screen-amigos:has(.grupo-actividad)>.topbar{display:none;}
-html.app-nativa #screen-amigos:has(.grupo-actividad)>.scroll{background:var(--bg);}
-html.app-nativa #amigos-body:has(.grupo-actividad){max-width:680px;margin-inline:auto;padding:0 0 2rem;}
-html.app-nativa .grupo-actividad{color:var(--fg);}
-html.app-nativa .grupo-barra{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:3px;padding:.45rem .75rem .45rem .25rem;background:var(--bg2);border-bottom:1px solid var(--border);}
-html.app-nativa .grupo-barra h1{min-width:0;flex:1;margin:0;font-size:1.1rem;}
-html.app-nativa .grupo-atras,html.app-nativa .grupo-identidad{min-height:44px;border:0;background:transparent;color:var(--fg);cursor:pointer;}
-html.app-nativa .grupo-atras{display:grid;place-items:center;width:44px;color:var(--primary);}
-html.app-nativa .grupo-atras svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
-html.app-nativa .grupo-rotulo{min-width:0;flex:1;}
-html.app-nativa .grupo-rotulo strong,html.app-nativa .grupo-rotulo small{display:block;overflow-wrap:anywhere;line-height:1.25;}
-html.app-nativa .grupo-rotulo small,html.app-nativa .grupo-cantidad{font-weight:500;font-size:.8125rem;color:var(--fg2);}
-html.app-nativa .grupo-actividad-titulo{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:1rem 1rem 0;}
-html.app-nativa .grupo-actividad-titulo h2{margin:0;font-size:1rem;}
-html.app-nativa .grupo-actividad>p{margin:1rem;line-height:1.45;color:var(--fg2);}
-html.app-nativa .grupo-hilo,html.app-nativa .grupo-hilo ul{list-style:none;padding:0;margin:0;}
-html.app-nativa .grupo-hilo{padding:0 1rem;}
+html:root #screen-amigos:has(.grupo-actividad)>.topbar{display:none;}
+html:root #screen-amigos:has(.grupo-actividad)>.scroll{background:var(--bg);}
+html:root #amigos-body:has(.grupo-actividad){max-width:680px;margin-inline:0;padding:0 0 2rem;}
+html:root .grupo-actividad{color:var(--fg);}
+html:root .grupo-barra{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:3px;padding:.45rem .75rem .45rem .25rem;background:var(--bg2);border-bottom:1px solid var(--border);}
+html:root .grupo-barra h1{min-width:0;flex:1;margin:0;font-size:1.1rem;}
+html:root .grupo-atras,html:root .grupo-identidad{min-height:44px;border:0;background:transparent;color:var(--fg);cursor:pointer;}
+html:root .grupo-atras{display:grid;place-items:center;width:44px;color:var(--primary);}
+html:root .grupo-atras svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+html:root .grupo-rotulo{min-width:0;flex:1;}
+html:root .grupo-rotulo strong,html:root .grupo-rotulo small{display:block;overflow-wrap:anywhere;line-height:1.25;}
+html:root .grupo-rotulo small,html:root .grupo-cantidad{font-weight:500;font-size:.8125rem;color:var(--fg2);}
+html:root .grupo-actividad-titulo{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:1rem 1rem 0;}
+html:root .grupo-actividad-titulo h2{margin:0;font-size:1rem;}
+html:root .grupo-actividad>p{margin:1rem;line-height:1.45;color:var(--fg2);}
+html:root .grupo-hilo,html:root .grupo-hilo ul{list-style:none;padding:0;margin:0;}
+html:root .grupo-hilo{padding:0 1rem;}
 /* Novedades como mensajes (Lucas, 2026-11-22): lo tuyo a la derecha. */
-html.app-nativa .grupo-hilo h3{width:fit-content;margin:1rem auto .8rem;padding:.3rem .7rem;border-radius:1rem;font-size:.8125rem;font-weight:600;color:var(--fg2);background:var(--muted);}
-html.app-nativa .grupo-hilo li li{margin:.45rem 0;}
-html.app-nativa .grupo-hilo li li:has(.grupo-mensaje-mio){display:flex;flex-direction:column;align-items:flex-end;}
-html.app-nativa .grupo-mensaje{display:flex;align-items:flex-start;gap:.65rem;width:fit-content;max-width:100%;border:1px solid var(--border);border-radius:16px 16px 16px 4px;background:var(--bg2);color:var(--fg);padding:.75rem .9rem;text-align:left;font:inherit;overflow-wrap:anywhere;}
-html.app-nativa .grupo-mensaje.grupo-mensaje-mio{border-radius:16px 16px 4px 16px;background:var(--primary-light);}
+html:root .grupo-hilo h3{width:fit-content;margin:1rem auto .8rem;padding:.3rem .7rem;border-radius:1rem;font-size:.8125rem;font-weight:600;color:var(--fg2);background:var(--muted);}
+html:root .grupo-hilo li li{margin:.45rem 0;}
+html:root .grupo-hilo li li:has(.grupo-mensaje-mio){display:flex;flex-direction:column;align-items:flex-end;}
+html:root .grupo-mensaje{display:flex;align-items:flex-start;gap:.65rem;width:fit-content;max-width:100%;border:1px solid var(--border);border-radius:16px 16px 16px 4px;background:var(--bg2);color:var(--fg);padding:.75rem .9rem;text-align:left;font:inherit;overflow-wrap:anywhere;}
+html:root .grupo-mensaje.grupo-mensaje-mio{border-radius:16px 16px 4px 16px;background:var(--primary-light);}
 
-html.app-nativa .grupo-mensaje .cal-icono{flex:none;}
-html.app-nativa .grupo-mensaje b,html.app-nativa .grupo-mensaje small,html.app-nativa .grupo-mensaje>span>span,html.app-nativa .grupo-mensaje>div>span{display:block;}
-html.app-nativa .grupo-mensaje b{margin:.15rem 0;font-size:1rem;}
-html.app-nativa .grupo-mensaje small,html.app-nativa .grupo-mensaje>span>span,html.app-nativa .grupo-mensaje>div>span{color:var(--fg2);font-size:.875rem;}
-html.app-nativa .grupo-prueba,html.app-nativa .grupo-reserva{cursor:pointer;min-height:44px;}
-html.app-nativa .grupo-mensaje>svg{align-self:center;flex:none;}
+html:root .grupo-mensaje .cal-icono{flex:none;}
+html:root .grupo-mensaje b,html:root .grupo-mensaje small,html:root .grupo-mensaje>span>span,html:root .grupo-mensaje>div>span{display:block;}
+html:root .grupo-mensaje b{margin:.15rem 0;font-size:1rem;}
+html:root .grupo-mensaje small,html:root .grupo-mensaje>span>span,html:root .grupo-mensaje>div>span{color:var(--fg2);font-size:.875rem;}
+html:root .grupo-prueba,html:root .grupo-reserva{cursor:pointer;min-height:44px;}
+html:root .grupo-mensaje>svg{align-self:center;flex:none;}
 /* El código de la sala va en la misma línea que su etiqueta, no como otro título. */
-html.app-nativa .grupo-mensaje .cal-codigo b{display:inline;margin:0;font-size:inherit;}
-html.app-nativa .grupo-codigo{font-size:1rem;}
+html:root .grupo-mensaje .cal-codigo b{display:inline;margin:0;font-size:inherit;}
+html:root .grupo-codigo{font-size:1rem;}
 
-html.app-nativa .grupo-actividad button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+html:root .grupo-actividad button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 /* Grupo (Lucas, 2026-11-22): arriba lo que sirve para juntarse. */
-html.app-nativa .grupo-seccion-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin:1.25rem 1rem .5rem;}
-html.app-nativa .grupo-seccion-titulo h2{margin:0;font-size:1.0625rem;font-weight:650;letter-spacing:-.01em;color:var(--fg);}
-html.app-nativa .grupo-seccion-titulo>span{font-size:.8125rem;color:var(--fg2);text-align:right;}
+html:root .grupo-seccion-titulo{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin:1.25rem 1rem .5rem;}
+html:root .grupo-seccion-titulo h2{margin:0;font-size:1.0625rem;font-weight:650;letter-spacing:-.01em;color:var(--fg);}
+html:root .grupo-seccion-titulo>span{font-size:.8125rem;color:var(--fg2);text-align:right;}
 /* Grupo por dentro (2026-11-30, A + franja): una frase que responde «¿con quién me junto y hasta cuándo?». */
-html.app-nativa .grupo-ahora{margin:1rem 1rem 0;}
-html.app-nativa .grupo-ahora-tarjeta{border:1px solid var(--border);border-radius:18px;background:var(--celda-agrupada);padding:1rem 1rem .9rem;}
-html.app-nativa .grupo-ahora-tarjeta.juntos{border-color:transparent;background:var(--primary-light);}
-html.app-nativa .grupo-ahora-etiqueta{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);}
-html.app-nativa .grupo-ahora-frase{margin:.25rem 0 0;font-size:1.375rem;font-weight:750;line-height:1.2;letter-spacing:-.015em;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-html.app-nativa .grupo-ahora-detalle{margin:.3rem 0 0;font-size:.9375rem;line-height:1.4;color:var(--fg2);}
-html.app-nativa .grupo-chips{display:flex;flex-wrap:wrap;gap:8px 6px;list-style:none;margin:.85rem 0 0;padding:0;}
+html:root .grupo-ahora{margin:1rem 1rem 0;}
+html:root .grupo-ahora-tarjeta{border:1px solid var(--border);border-radius:18px;background:var(--celda-agrupada);padding:1rem 1rem .9rem;}
+html:root .grupo-ahora-tarjeta.juntos{border-color:transparent;background:var(--primary-light);}
+html:root .grupo-ahora-etiqueta{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);}
+html:root .grupo-ahora-frase{margin:.25rem 0 0;font-size:1.375rem;font-weight:750;line-height:1.2;letter-spacing:-.015em;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+html:root .grupo-ahora-detalle{margin:.3rem 0 0;font-size:.9375rem;line-height:1.4;color:var(--fg2);}
+html:root .grupo-chips{display:flex;flex-wrap:wrap;gap:8px 6px;list-style:none;margin:.85rem 0 0;padding:0;}
 /* 34 pt a la vista y 44 pt para el dedo (HIG). */
-html.app-nativa .grupo-chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px 0 4px;border:1px solid var(--border);border-radius:17px;background:var(--bg2);color:var(--fg2);font:inherit;font-size:.8125rem;font-variant-numeric:tabular-nums;cursor:pointer;}
-html.app-nativa .grupo-chip::after{content:'';position:absolute;inset:-5px -3px;}
-html.app-nativa .grupo-chip b{color:var(--fg);font-weight:600;}
-html.app-nativa .grupo-chip.libre{border-color:color-mix(in srgb,var(--primary) 45%,transparent);color:var(--primary);}
-html.app-nativa .grupo-chip .amigo-avatar{width:26px;height:26px;font-size:.75rem;}
-html.app-nativa .grupo-ahora-despues{display:flex;align-items:center;gap:.45rem;margin:.9rem -1rem 0;padding:.75rem 1rem 0;border-top:1px solid var(--border);font-size:.875rem;line-height:1.35;color:var(--fg2);}
-html.app-nativa .grupo-ahora-tarjeta.juntos .grupo-ahora-despues{border-top-color:color-mix(in srgb,var(--primary) 25%,transparent);}
-html.app-nativa .grupo-ahora-despues b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-ahora-despues .ic{flex:none;width:18px;height:18px;}
+html:root .grupo-chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px 0 4px;border:1px solid var(--border);border-radius:17px;background:var(--bg2);color:var(--fg2);font:inherit;font-size:.8125rem;font-variant-numeric:tabular-nums;cursor:pointer;}
+html:root .grupo-chip::after{content:'';position:absolute;inset:-5px -3px;}
+html:root .grupo-chip b{color:var(--fg);font-weight:600;}
+html:root .grupo-chip.libre{border-color:color-mix(in srgb,var(--primary) 45%,transparent);color:var(--primary);}
+html:root .grupo-chip .amigo-avatar{width:26px;height:26px;font-size:.75rem;}
+html:root .grupo-ahora-despues{display:flex;align-items:center;gap:.45rem;margin:.9rem -1rem 0;padding:.75rem 1rem 0;border-top:1px solid var(--border);font-size:.875rem;line-height:1.35;color:var(--fg2);}
+html:root .grupo-ahora-tarjeta.juntos .grupo-ahora-despues{border-top-color:color-mix(in srgb,var(--primary) 25%,transparent);}
+html:root .grupo-ahora-despues b{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums;}
+html:root .grupo-ahora-despues .ic{flex:none;width:18px;height:18px;}
 /* Cierre del semestre en el grupo (2026-12-13): cifras de todos, sin semáforo
    (un promedio de grupo no aprueba ni reprueba a nadie). */
-html.app-nativa .grupo-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.9rem 0 0;}
-html.app-nativa .grupo-cifra{margin:0;padding:.7rem .75rem;border-radius:12px;background:var(--fondo-agrupado);min-width:0;}
-html.app-nativa .grupo-cifra dt{font-size:.8125rem;line-height:1.25;color:var(--fg2);}
-html.app-nativa .grupo-cifra dd{margin:.15rem 0 0;font-size:1.5rem;font-weight:750;line-height:1.15;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
-html.app-nativa .grupo-cifra small{display:block;margin-top:.1rem;font-size:.75rem;font-weight:400;letter-spacing:0;color:var(--fg2);}
-html.app-nativa .grupo-cierre-sub{margin:1rem 0 .25rem;font-size:.8125rem;font-weight:600;color:var(--fg2);}
-html.app-nativa .grupo-cierre-ramos{list-style:none;margin:0;padding:0;}
-html.app-nativa .grupo-cierre-ramos li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:44px;padding:.45rem 0;border-top:1px solid var(--border);}
-html.app-nativa .grupo-cierre-ramos li:first-child{border-top:none;}
-html.app-nativa .grupo-cierre-ramos span{min-width:0;display:flex;flex-direction:column;}
-html.app-nativa .grupo-cierre-ramos b{font-weight:600;color:var(--fg);overflow-wrap:anywhere;}
-html.app-nativa .grupo-cierre-ramos small{font-size:.8125rem;color:var(--fg2);}
-html.app-nativa .grupo-cierre-nota{flex:none;font-size:1.125rem;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-cierre-accion{margin-top:.9rem;min-height:44px;width:100%;padding:.7rem 1rem;border:none;border-radius:12px;background:var(--primary);color:var(--primary-fg);font:inherit;font-weight:700;cursor:pointer;}
-html.app-nativa .grupo-cierre-accion:disabled{opacity:.6;cursor:default;}
-html.app-nativa .grupo-cierre-accion:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+html:root .grupo-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.9rem 0 0;}
+html:root .grupo-cifra{margin:0;padding:.7rem .75rem;border-radius:12px;background:var(--fondo-agrupado);min-width:0;}
+html:root .grupo-cifra dt{font-size:.8125rem;line-height:1.25;color:var(--fg2);}
+html:root .grupo-cifra dd{margin:.15rem 0 0;font-size:1.5rem;font-weight:750;line-height:1.15;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+html:root .grupo-cifra small{display:block;margin-top:.1rem;font-size:.75rem;font-weight:400;letter-spacing:0;color:var(--fg2);}
+html:root .grupo-cierre-sub{margin:1rem 0 .25rem;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+html:root .grupo-cierre-ramos{list-style:none;margin:0;padding:0;}
+html:root .grupo-cierre-ramos li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:44px;padding:.45rem 0;border-top:1px solid var(--border);}
+html:root .grupo-cierre-ramos li:first-child{border-top:none;}
+html:root .grupo-cierre-ramos span{min-width:0;display:flex;flex-direction:column;}
+html:root .grupo-cierre-ramos b{font-weight:600;color:var(--fg);overflow-wrap:anywhere;}
+html:root .grupo-cierre-ramos small{font-size:.8125rem;color:var(--fg2);}
+html:root .grupo-cierre-nota{flex:none;font-size:1.125rem;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums;}
+html:root .grupo-cierre-accion{margin-top:.9rem;min-height:44px;width:100%;padding:.7rem 1rem;border:none;border-radius:12px;background:var(--primary);color:var(--primary-fg);font:inherit;font-weight:700;cursor:pointer;}
+html:root .grupo-cierre-accion:disabled{opacity:.6;cursor:default;}
+html:root .grupo-cierre-accion:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 /* La franja del día: se lee, no se toca (Lucas, 2026-11-22). */
-html.app-nativa .grupo-franja{margin:0 1rem;border:1px solid var(--border);border-radius:18px;background:var(--celda-agrupada);padding:.75rem .9rem .7rem;}
-html.app-nativa .grupo-franja-dias{display:flex;gap:6px;margin:0 -.9rem .7rem;padding:.3rem .9rem;overflow-x:auto;scrollbar-width:none;}
-html.app-nativa .grupo-franja-dias::-webkit-scrollbar{display:none;}
-html.app-nativa .grupo-franja-dia{position:relative;flex:none;min-height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--muted);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
-html.app-nativa .grupo-franja-dia::after{content:'';position:absolute;inset:-5px -3px;}
-html.app-nativa .grupo-franja-dia[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg);}
-html.app-nativa .grupo-franja-tabla{--franja-nombre:3.6rem;position:relative;}
-html.app-nativa .grupo-franja-capa{position:absolute;z-index:0;top:0;bottom:1.25rem;left:var(--franja-nombre);right:0;pointer-events:none;}
-html.app-nativa .grupo-franja-juntos{position:absolute;top:0;bottom:0;border-radius:6px;background:color-mix(in srgb,var(--primary) 24%,transparent);}
-html.app-nativa .grupo-franja-ahora{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--red);}
-html.app-nativa .grupo-franja-fila{display:flex;align-items:center;height:30px;}
-html.app-nativa .grupo-franja-fila b{flex:none;width:var(--franja-nombre);padding-right:.4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem;font-weight:600;color:var(--fg);}
-html.app-nativa .grupo-franja-barra{position:relative;z-index:1;flex:1;height:12px;border-radius:6px;background:color-mix(in srgb,var(--fg3) 14%,transparent);}
-html.app-nativa .grupo-franja-clase{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--fg3);}
-html.app-nativa .grupo-franja-barra small{position:absolute;top:50%;left:8px;transform:translateY(-50%);font-size:.6875rem;line-height:1;color:var(--fg2);}
-html.app-nativa .grupo-franja-horas{position:relative;height:1.25rem;margin-left:var(--franja-nombre);font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-franja-horas span{position:absolute;top:.35rem;transform:translateX(-50%);}
-html.app-nativa .grupo-franja-leyenda{display:flex;align-items:center;gap:.35rem;margin:.45rem 0 0;font-size:.75rem;color:var(--fg2);}
-html.app-nativa .grupo-franja-muestra{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--fg3);}
-html.app-nativa .grupo-franja-muestra.juntos{margin-left:.7rem;background:color-mix(in srgb,var(--primary) 40%,transparent);}
-html.app-nativa .grupo-anteriores{display:block;min-height:44px;margin:.35rem auto 0;padding:0 1rem;border:0;background:transparent;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
+html:root .grupo-franja{margin:0 1rem;border:1px solid var(--border);border-radius:18px;background:var(--celda-agrupada);padding:.75rem .9rem .7rem;}
+html:root .grupo-franja-dias{display:flex;gap:6px;margin:0 -.9rem .7rem;padding:.3rem .9rem;overflow-x:auto;scrollbar-width:none;}
+html:root .grupo-franja-dias::-webkit-scrollbar{display:none;}
+html:root .grupo-franja-dia{position:relative;flex:none;min-height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--muted);color:var(--fg);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
+html:root .grupo-franja-dia::after{content:'';position:absolute;inset:-5px -3px;}
+html:root .grupo-franja-dia[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg);}
+html:root .grupo-franja-tabla{--franja-nombre:3.6rem;position:relative;}
+html:root .grupo-franja-capa{position:absolute;z-index:0;top:0;bottom:1.25rem;left:var(--franja-nombre);right:0;pointer-events:none;}
+html:root .grupo-franja-juntos{position:absolute;top:0;bottom:0;border-radius:6px;background:color-mix(in srgb,var(--primary) 24%,transparent);}
+html:root .grupo-franja-ahora{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--red);}
+html:root .grupo-franja-fila{display:flex;align-items:center;height:30px;}
+html:root .grupo-franja-fila b{flex:none;width:var(--franja-nombre);padding-right:.4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem;font-weight:600;color:var(--fg);}
+html:root .grupo-franja-barra{position:relative;z-index:1;flex:1;height:12px;border-radius:6px;background:color-mix(in srgb,var(--fg3) 14%,transparent);}
+html:root .grupo-franja-clase{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--fg3);}
+html:root .grupo-franja-barra small{position:absolute;top:50%;left:8px;transform:translateY(-50%);font-size:.6875rem;line-height:1;color:var(--fg2);}
+html:root .grupo-franja-horas{position:relative;height:1.25rem;margin-left:var(--franja-nombre);font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+html:root .grupo-franja-horas span{position:absolute;top:.35rem;transform:translateX(-50%);}
+html:root .grupo-franja-leyenda{display:flex;align-items:center;gap:.35rem;margin:.45rem 0 0;font-size:.75rem;color:var(--fg2);}
+html:root .grupo-franja-muestra{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--fg3);}
+html:root .grupo-franja-muestra.juntos{margin-left:.7rem;background:color-mix(in srgb,var(--primary) 40%,transparent);}
+html:root .grupo-anteriores{display:block;min-height:44px;margin:.35rem auto 0;padding:0 1rem;border:0;background:transparent;color:var(--primary);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;}
 /* Lista: lo nuevo de cada grupo, en la fila (como Mensajes). */
-html.app-nativa .grupo-insignia{flex:none;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;line-height:22px;text-align:center;font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-fila.con-nuevas .amigo-texto>b{font-weight:700;}
+html:root .grupo-insignia{flex:none;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;line-height:22px;text-align:center;font-variant-numeric:tabular-nums;}
+html:root .grupo-fila.con-nuevas .amigo-texto>b{font-weight:700;}
 /* «Voy» en la sala: dos botones de 44 pt; el elegido, lleno (2026-11-30). */
-html.app-nativa .grupo-voy-fila{display:flex;gap:8px;margin:0 1rem;}
-html.app-nativa .grupo-voy{flex:1;min-height:44px;border:1px solid var(--border);border-radius:22px;background:var(--bg2);color:var(--fg);font:inherit;font-size:.9375rem;font-weight:650;cursor:pointer;}
-html.app-nativa .grupo-voy[aria-pressed="true"]{border-color:transparent;background:var(--fg);color:var(--bg2);}
-html.app-nativa .grupo-voy.si[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg);}
-html.app-nativa .grupo-voy-quienes{margin:.5rem 1rem .9rem;font-size:.8125rem;color:var(--fg2);}
+html:root .grupo-voy-fila{display:flex;gap:8px;margin:0 1rem;}
+html:root .grupo-voy{flex:1;min-height:44px;border:1px solid var(--border);border-radius:22px;background:var(--bg2);color:var(--fg);font:inherit;font-size:.9375rem;font-weight:650;cursor:pointer;}
+html:root .grupo-voy[aria-pressed="true"]{border-color:transparent;background:var(--fg);color:var(--bg2);}
+html:root .grupo-voy.si[aria-pressed="true"]{background:var(--primary);color:var(--primary-fg);}
+html:root .grupo-voy-quienes{margin:.5rem 1rem .9rem;font-size:.8125rem;color:var(--fg2);}
 /* Invitación a un grupo: el nombre completo y los botones debajo (2026-11-30). */
-html.app-nativa .grupo-invitaciones .amigo-solicitud{flex-wrap:wrap;}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto{flex:1 1 calc(100% - 64px);}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto b,html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-texto small{white-space:normal;overflow-wrap:anywhere;}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-acciones{flex:1 1 100%;justify-content:flex-start;padding-left:52px;}
-html.app-nativa .grupo-invitaciones .amigo-solicitud .amigo-boton{min-height:36px;flex:1;}
-html.app-nativa .grupo-novedad{color:var(--fg);}
+html:root .grupo-invitaciones .amigo-solicitud{flex-wrap:wrap;}
+html:root .grupo-invitaciones .amigo-solicitud .amigo-texto{flex:1 1 calc(100% - 64px);}
+html:root .grupo-invitaciones .amigo-solicitud .amigo-texto b,html:root .grupo-invitaciones .amigo-solicitud .amigo-texto small{white-space:normal;overflow-wrap:anywhere;}
+html:root .grupo-invitaciones .amigo-solicitud .amigo-acciones{flex:1 1 100%;justify-content:flex-start;padding-left:52px;}
+html:root .grupo-invitaciones .amigo-solicitud .amigo-boton{min-height:36px;flex:1;}
+html:root .grupo-novedad{color:var(--fg);}
 @media (prefers-reduced-motion:no-preference){
-  html.app-nativa .grupo-franja-juntos{animation:grupo-franja-entra .35s ease-out both;}
+  html:root .grupo-franja-juntos{animation:grupo-franja-entra .35s ease-out both;}
 }
 @keyframes grupo-franja-entra{from{opacity:0;}to{opacity:1;}}
-html.app-nativa .grupo-nota{margin:0 1rem;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
-html.app-nativa .grupo-estudiar{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0 0 .9rem;padding:0 .2rem;border:0;background:none;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
-html.app-nativa .grupo-estudiar-principal{width:100%;margin:0 0 1.25rem;}
-html.app-nativa .grupo-para{margin:-.25rem 0 1rem;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
-html.app-nativa .grupo-proximo{color:var(--primary);}
-html.app-nativa .grupo-ya{display:block;margin:.35rem 0 0 .9rem;font-size:.8125rem;color:var(--fg2);}
+html:root .grupo-nota{margin:0 1rem;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+html:root .grupo-estudiar{display:inline-flex;align-items:center;min-height:44px;margin:.1rem 0 0 .9rem;padding:0 .2rem;border:0;background:none;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
+html:root .grupo-estudiar-principal{width:100%;margin:0 0 1.25rem;}
+html:root .grupo-para{margin:-.25rem 0 1rem;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+html:root .grupo-proximo{color:var(--primary);}
+html:root .grupo-ya{display:block;margin:.35rem 0 0 .9rem;font-size:.8125rem;color:var(--fg2);}
 /* Grupo: «Lo próximo», lo primero al entrar (2026-11-27) */
-html.app-nativa .grupo-destacado{margin:0 1rem;border:1px solid var(--border);border-radius:16px;background:var(--celda-agrupada);overflow:hidden;}
-html.app-nativa .grupo-destacado-boton{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.3rem .75rem;width:100%;min-height:44px;padding:1rem 1rem 1rem 1.1rem;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
-html.app-nativa .grupo-destacado-boton>span{grid-column:1;}
-html.app-nativa .grupo-destacado-boton>svg{grid-column:2;grid-row:1/span 4;}
-html.app-nativa .grupo-destacado-cuando{font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-destacado-cuando b{color:var(--primary);font-weight:700;}
-html.app-nativa .grupo-destacado-titulo{display:flex;align-items:center;gap:.45rem;font-size:1.3125rem;font-weight:700;letter-spacing:-.015em;line-height:1.2;}
-html.app-nativa .grupo-destacado-titulo .ic{flex:none;width:20px;height:20px;color:var(--fg2);}
-html.app-nativa .grupo-destacado-codigo{margin:.1rem 0;font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text;}
-html.app-nativa .grupo-destacado-codigo b{color:var(--fg);font-size:1rem;font-weight:700;letter-spacing:.06em;}
-html.app-nativa .grupo-destacado-quien{font-size:.875rem;color:var(--fg2);}
-html.app-nativa .grupo-destacado-accion{width:auto;margin:0 1rem 1rem;min-height:44px;padding:.7rem 1rem;}
-html.app-nativa .grupo-destacado-despues{margin:0;padding:.7rem 1.1rem;border-top:1px solid var(--border);font-size:.875rem;color:var(--fg2);}
-html.app-nativa .grupo-nuevas{display:inline-block;margin-left:.35rem;padding:.1rem .5rem;border-radius:1rem;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;vertical-align:.15em;font-variant-numeric:tabular-nums;}
-html.app-nativa .grupo-hilo li.grupo-nuevo-raya{display:flex;align-items:center;gap:.6rem;margin:.9rem 0 .5rem;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--primary);}
-html.app-nativa .grupo-hilo li.grupo-nuevo-raya::before,html.app-nativa .grupo-hilo li.grupo-nuevo-raya::after{content:'';flex:1;height:1px;background:currentColor;opacity:.5;}
-html.app-nativa .grupo-hilo div.grupo-mensaje{cursor:default;}
+html:root .grupo-destacado{margin:0 1rem;border:1px solid var(--border);border-radius:16px;background:var(--celda-agrupada);overflow:hidden;}
+html:root .grupo-destacado-boton{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.3rem .75rem;width:100%;min-height:44px;padding:1rem 1rem 1rem 1.1rem;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+html:root .grupo-destacado-boton>span{grid-column:1;}
+html:root .grupo-destacado-boton>svg{grid-column:2;grid-row:1/span 4;}
+html:root .grupo-destacado-cuando{font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+html:root .grupo-destacado-cuando b{color:var(--primary);font-weight:700;}
+html:root .grupo-destacado-titulo{display:flex;align-items:center;gap:.45rem;font-size:1.3125rem;font-weight:700;letter-spacing:-.015em;line-height:1.2;}
+html:root .grupo-destacado-titulo .ic{flex:none;width:20px;height:20px;color:var(--fg2);}
+html:root .grupo-destacado-codigo{margin:.1rem 0;font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text;}
+html:root .grupo-destacado-codigo b{color:var(--fg);font-size:1rem;font-weight:700;letter-spacing:.06em;}
+html:root .grupo-destacado-quien{font-size:.875rem;color:var(--fg2);}
+html:root .grupo-destacado-accion{width:auto;margin:0 1rem 1rem;min-height:44px;padding:.7rem 1rem;}
+html:root .grupo-destacado-despues{margin:0;padding:.7rem 1.1rem;border-top:1px solid var(--border);font-size:.875rem;color:var(--fg2);}
+html:root .grupo-nuevas{display:inline-block;margin-left:.35rem;padding:.1rem .5rem;border-radius:1rem;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;vertical-align:.15em;font-variant-numeric:tabular-nums;}
+html:root .grupo-hilo li.grupo-nuevo-raya{display:flex;align-items:center;gap:.6rem;margin:.9rem 0 .5rem;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--primary);}
+html:root .grupo-hilo li.grupo-nuevo-raya::before,html:root .grupo-hilo li.grupo-nuevo-raya::after{content:'';flex:1;height:1px;background:currentColor;opacity:.5;}
+html:root .grupo-hilo div.grupo-mensaje{cursor:default;}
 
 
-html.app-nativa [data-detalle-prueba] .grupo-cuando{margin:.5rem 0 1.4rem;color:var(--fg2);}
-html.app-nativa [data-detalle-prueba] .grupo-celdas{list-style:none;padding:0;}
-html.app-nativa [data-detalle-prueba] .grupo-celdas .amigo-fila{border-inline:0;border-radius:0;}
+html:root [data-detalle-prueba] .grupo-cuando{margin:.5rem 0 1.4rem;color:var(--fg2);}
+html:root [data-detalle-prueba] .grupo-celdas{list-style:none;padding:0;}
+html:root [data-detalle-prueba] .grupo-celdas .amigo-fila{border-inline:0;border-radius:0;}
 
 /* Grupos nativos: la misma jerarquía de listas que Perfil y Ajustes. */
-html.app-nativa .amigos-grupos>h2{
+html:root .amigos-grupos>h2{
   margin-bottom:10px;color:var(--fg);font-size:1.1875rem;font-weight:650;letter-spacing:-.015em;text-transform:none;
 }
-html.app-nativa .grupo-celdas{
+html:root .grupo-celdas{
   margin:0;padding:0;border:1px solid var(--border);border-radius:8px;background:var(--celda-agrupada);
 }
-html.app-nativa .grupo-celdas>li+li{border-top:1px solid var(--border);}
-html.app-nativa .grupo-celdas .amigo-fila,
-html.app-nativa .grupo-celdas .amigo-solicitud,
-html.app-nativa .grupo-celdas .amigos-elegir{padding:10px 12px;}
-html.app-nativa .grupo-celdas .amigo-texto small,
-html.app-nativa .grupo-celdas .amigo-chip{color:var(--fg2);}
-html.app-nativa .grupo-celdas .amigo-texto small{overflow-wrap:anywhere;}
-html.app-nativa .grupo-celdas .amigo-avatar{background:var(--bg2);}
-html.app-nativa .grupo-celdas .amigo-avatar.pila{background:transparent;}
-html.app-nativa .grupo-celdas .amigo-avatar.pila>span:last-child{box-shadow:0 0 0 2px var(--celda-agrupada);}
-html.app-nativa .grupo-celdas .amigos-fila-mas .amigo-avatar{background:var(--primary-light);color:var(--fg);}
-html.app-nativa .grupo-celdas .amigos-fila-mas b{color:var(--fg);}
-html.app-nativa .grupo-celdas :is(.amigo-fila,.amigos-elegir):is(:active,:focus-within){background:var(--primary-light);}
-html.app-nativa .grupo-invitaciones{margin-bottom:12px;}
-html.app-nativa .grupo-invitaciones .amigo-solicitud{row-gap:8px;}
-html.app-nativa .grupo-invitaciones .amigo-acciones{flex-wrap:wrap;padding-left:0;}
-html.app-nativa .grupo-invitaciones .amigo-boton{min-width:min(7rem,100%);padding:8px 12px;overflow-wrap:anywhere;}
+html:root .grupo-celdas>li+li{border-top:1px solid var(--border);}
+html:root .grupo-celdas .amigo-fila,
+html:root .grupo-celdas .amigo-solicitud,
+html:root .grupo-celdas .amigos-elegir{padding:10px 12px;}
+html:root .grupo-celdas .amigo-texto small,
+html:root .grupo-celdas .amigo-chip{color:var(--fg2);}
+html:root .grupo-celdas .amigo-texto small{overflow-wrap:anywhere;}
+html:root .grupo-celdas .amigo-avatar{background:var(--bg2);}
+html:root .grupo-celdas .amigo-avatar.pila{background:transparent;}
+html:root .grupo-celdas .amigo-avatar.pila>span:last-child{box-shadow:0 0 0 2px var(--celda-agrupada);}
+html:root .grupo-celdas .amigos-fila-mas .amigo-avatar{background:var(--primary-light);color:var(--fg);}
+html:root .grupo-celdas .amigos-fila-mas b{color:var(--fg);}
+html:root .grupo-celdas :is(.amigo-fila,.amigos-elegir):is(:active,:focus-within){background:var(--primary-light);}
+html:root .grupo-invitaciones{margin-bottom:12px;}
+html:root .grupo-invitaciones .amigo-solicitud{row-gap:8px;}
+html:root .grupo-invitaciones .amigo-acciones{flex-wrap:wrap;padding-left:0;}
+html:root .grupo-invitaciones .amigo-boton{min-width:min(7rem,100%);padding:8px 12px;overflow-wrap:anywhere;}
 
-html.app-nativa .grupo-titulo{color:var(--fg);overflow-wrap:anywhere;}
-html.app-nativa .grupo-etiqueta{display:block;margin:0 0 8px;color:var(--fg);font-size:1rem;font-weight:650;}
-html.app-nativa .grupo-etiqueta small{color:var(--fg2);font-size:.875rem;font-weight:400;}
-html.app-nativa .grupo-cabecera{gap:4px;margin-bottom:22px;padding-top:4px;}
-html.app-nativa .grupo-cabecera .grupo-titulo{margin:6px 0 0;font-size:1.5rem;}
-html.app-nativa .grupo-cabecera>.amigo-avatar.grande{width:68px;height:68px;}
-html.app-nativa .grupo-nombre{font:600 .875rem/1.4 var(--font-ui);letter-spacing:0;border-radius:8px;}
-html.app-nativa .grupo-nombre .ic{width:1.1em;height:1.1em;stroke:currentColor;}
-html.app-nativa .grupo-seccion{margin:0 0 20px;}
-html.app-nativa .grupo-horarios li{flex-wrap:wrap;min-height:52px;padding:10px 12px;row-gap:4px;overflow-wrap:anywhere;}
-html.app-nativa .grupo-horarios b{font-size:.9375rem;font-weight:600;}
-html.app-nativa .grupo-horarios small{display:block;color:var(--fg2);font-size:.8125rem;}
-html.app-nativa .grupo-horarios .amigo-horas{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;margin-left:auto;}
-html.app-nativa .grupo-horarios .amigo-horas>span{white-space:nowrap;}
-html.app-nativa .grupo-celdas.amigo-lista-personas>li:has(.amigo-fila){padding:0;}
-html.app-nativa .grupo-ficha .grupo-salir{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--celda-agrupada);text-align:left;}
-html.app-nativa .grupo-ficha .grupo-salir .ic{flex:none;}
+html:root .grupo-titulo{color:var(--fg);overflow-wrap:anywhere;}
+html:root .grupo-etiqueta{display:block;margin:0 0 8px;color:var(--fg);font-size:1rem;font-weight:650;}
+html:root .grupo-etiqueta small{color:var(--fg2);font-size:.875rem;font-weight:400;}
+html:root .grupo-cabecera{gap:4px;margin-bottom:22px;padding-top:4px;}
+html:root .grupo-cabecera .grupo-titulo{margin:6px 0 0;font-size:1.5rem;}
+html:root .grupo-cabecera>.amigo-avatar.grande{width:68px;height:68px;}
+html:root .grupo-nombre{font:600 .875rem/1.4 var(--font-ui);letter-spacing:0;border-radius:8px;}
+html:root .grupo-nombre .ic{width:1.1em;height:1.1em;stroke:currentColor;}
+html:root .grupo-seccion{margin:0 0 20px;}
+html:root .grupo-horarios li{flex-wrap:wrap;min-height:52px;padding:10px 12px;row-gap:4px;overflow-wrap:anywhere;}
+html:root .grupo-horarios b{font-size:.9375rem;font-weight:600;}
+html:root .grupo-horarios small{display:block;color:var(--fg2);font-size:.8125rem;}
+html:root .grupo-horarios .amigo-horas{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;margin-left:auto;}
+html:root .grupo-horarios .amigo-horas>span{white-space:nowrap;}
+html:root .grupo-celdas.amigo-lista-personas>li:has(.amigo-fila){padding:0;}
+html:root .grupo-ficha .grupo-salir{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--celda-agrupada);text-align:left;}
+html:root .grupo-ficha .grupo-salir .ic{flex:none;}
 
 /* Amigos según la maqueta #1428: Grupos y Tus amigos como control segmentado
    (HIG: Segmented controls), Solicitudes con su número (HIG: Badges) y un
    buscador junto a la acción de crear (HIG: Search fields). */
-html.app-nativa .amigos-barra{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px;border-bottom:1px solid var(--border);}
-html.app-nativa .amigos-pestanas{display:flex;gap:20px;min-width:0;}
-html.app-nativa .amigos-pestana{position:relative;min-height:44px;padding:8px 2px 10px;border:0;background:none;color:var(--fg2);font:600 1rem var(--font-ui);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-html.app-nativa .amigos-pestana[aria-selected="true"]{color:var(--fg);font-weight:700;}
-html.app-nativa .amigos-pestana[aria-selected="true"]::after{content:'';position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
-html.app-nativa .amigos-pestana:focus-visible,html.app-nativa .amigos-solicitudes-boton:focus-visible,html.app-nativa .amigos-crear:focus-visible,html.app-nativa .amigos-volver:focus-visible,html.app-nativa .grupo-ajustes:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
-html.app-nativa .amigos-barra-titulo{margin:0;padding:8px 0 10px;font-size:1rem;font-weight:700;color:var(--fg);}
-html.app-nativa .amigos-solicitudes-boton{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:2px;padding:0 4px;border:0;background:none;color:var(--fg2);font:600 .9375rem var(--font-ui);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-html.app-nativa .amigos-solicitudes-boton .ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-html.app-nativa .amigos-solicitudes-boton:active{opacity:.6;}
-html.app-nativa .amigos-cuenta{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;}
-html.app-nativa .amigos-panel{padding-top:16px;}
-html.app-nativa :is(.amigos-panel,.amigos-solicitudes) ul.grupo-celdas{list-style:none;}
-html.app-nativa .amigos-barra:first-child{margin-top:0;}
-html.app-nativa .amigos-herramientas{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
-html.app-nativa .amigos-filtro{flex:1;min-width:0;gap:8px;color:var(--fg2);}
-html.app-nativa .amigos-filtro .ic{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}
-html.app-nativa .amigos-filtro input[type=search]::placeholder{color:var(--fg2);opacity:1;}
-html.app-nativa .amigos-filtro .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-html.app-nativa .amigos-crear{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:48px;min-width:44px;padding:0 14px;border:1px solid var(--primary);border-radius:8px;background:var(--card);color:var(--primary);font:650 .9375rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
-html.app-nativa .amigos-crear .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
-html.app-nativa .amigos-crear:active{background:var(--primary-light);}
-html.app-nativa .amigos-panel .amigos-historias{margin-top:0;margin-bottom:14px;}
-html.app-nativa .amigos-panel .amigos-aviso{margin:0 0 14px;}
-html.app-nativa .amigos-panel .amigos-vacio{margin-top:8px;}
-html.app-nativa .amigos-sin-resultados{text-align:center;padding:12px 0;}
-html.app-nativa .amigos-lista-amigos .amigo-fila{min-height:64px;}
-html.app-nativa .amigo-texto small.amigo-turno-linea,html.app-nativa .grupo-celdas .amigo-texto small.amigo-turno-linea{color:var(--primary);font-weight:600;}
-html.app-nativa .grupo-celdas .amigo-chip.perfecto{color:var(--primary);}
+html:root .amigos-barra{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px;border-bottom:1px solid var(--border);}
+html:root .amigos-pestanas{display:flex;gap:20px;min-width:0;}
+html:root .amigos-pestana{position:relative;min-height:44px;padding:8px 2px 10px;border:0;background:none;color:var(--fg2);font:600 1rem var(--font-ui);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html:root .amigos-pestana[aria-selected="true"]{color:var(--fg);font-weight:700;}
+html:root .amigos-pestana[aria-selected="true"]::after{content:'';position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--primary);}
+html:root .amigos-pestana:focus-visible,html:root .amigos-solicitudes-boton:focus-visible,html:root .amigos-crear:focus-visible,html:root .amigos-volver:focus-visible,html:root .grupo-ajustes:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+html:root .amigos-barra-titulo{margin:0;padding:8px 0 10px;font-size:1rem;font-weight:700;color:var(--fg);}
+html:root .amigos-solicitudes-boton{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:2px;padding:0 4px;border:0;background:none;color:var(--fg2);font:600 .9375rem var(--font-ui);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html:root .amigos-solicitudes-boton .ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+html:root .amigos-solicitudes-boton:active{opacity:.6;}
+/* En pantallas angostas «Solicitudes» se montaba sobre «Tus amigos»: queda el
+   ícono con su número (el botón ya se llama «Solicitudes» para VoiceOver). */
+@media(max-width:374px){html:root .amigos-solicitudes-boton>span:not(.amigos-cuenta){display:none;}html:root .amigos-solicitudes-boton{justify-content:center;min-width:44px;}}
+html:root .amigos-cuenta{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;}
+html:root .amigos-panel{padding-top:16px;}
+html:root :is(.amigos-panel,.amigos-solicitudes) ul.grupo-celdas{list-style:none;}
+html:root .amigos-barra:first-child{margin-top:0;}
+html:root .amigos-herramientas{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+html:root .amigos-filtro{flex:1;min-width:0;gap:8px;color:var(--fg2);}
+html:root .amigos-filtro .ic{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}
+html:root .amigos-filtro input[type=search]::placeholder{color:var(--fg2);opacity:1;}
+html:root .amigos-filtro .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+html:root .amigos-crear{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:48px;min-width:44px;padding:0 14px;border:1px solid var(--primary);border-radius:8px;background:var(--card);color:var(--primary);font:650 .9375rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html:root .amigos-crear .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+html:root .amigos-crear:active{background:var(--primary-light);}
+html:root .amigos-panel .amigos-historias{margin-top:0;margin-bottom:14px;}
+@media(min-width:721px){html:root .amigos-panel .amigos-historias{margin-inline:0;}html:root .amigos-panel .amigos-historias ul{padding-inline:4px;}}
+html:root .amigos-panel .amigos-aviso{margin:0 0 14px;}
+html:root .amigos-panel .amigos-vacio{margin-top:8px;}
+html:root .amigos-sin-resultados{text-align:center;padding:12px 0;}
+html:root .amigos-lista-amigos .amigo-fila{min-height:64px;}
+html:root .amigo-texto small.amigo-turno-linea,html:root .grupo-celdas .amigo-texto small.amigo-turno-linea{color:var(--primary);font-weight:600;}
+html:root .grupo-celdas .amigo-chip.perfecto{color:var(--primary);}
 
 /* Solicitudes a pantalla completa (HIG: Navigation bars, título grande). */
-html.app-nativa #screen-amigos:has(.amigos-solicitudes)>.topbar{display:none;}
-html.app-nativa .amigos-vista-barra{display:flex;align-items:center;min-height:44px;margin:4px 0 0 -10px;}
-html.app-nativa .amigos-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;border:0;background:none;color:var(--primary);font:600 1rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
-html.app-nativa .amigos-volver .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
-html.app-nativa .amigos-volver:active{opacity:.6;}
-html.app-nativa .amigos-vista-titulo{margin:4px 0 16px;font-size:2rem;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:var(--fg);}
-html.app-nativa .amigos-vista-titulo:focus{outline:none;}
-html.app-nativa .amigos-solicitudes-seccion{margin-bottom:22px;}
-html.app-nativa .amigos-solicitudes-seccion h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:1.0625rem;font-weight:700;color:var(--fg);}
-html.app-nativa .amigos-solicitud-fila{flex-wrap:wrap;row-gap:8px;}
-html.app-nativa .amigos-solicitud-fila .amigo-texto{flex:1 1 calc(100% - 56px);}
-html.app-nativa .amigos-solicitud-fila .amigo-acciones{flex:1 1 100%;justify-content:flex-end;}
-html.app-nativa .amigos-solicitud-fila .amigo-boton{min-height:44px;padding:0 16px;}
+html:root #screen-amigos:has(.amigos-solicitudes)>.topbar{display:none;}
+html:root .amigos-vista-barra{display:flex;align-items:center;min-height:44px;margin:4px 0 0 -10px;}
+html:root .amigos-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;border:0;background:none;color:var(--primary);font:600 1rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html:root .amigos-volver .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+html:root .amigos-volver:active{opacity:.6;}
+html:root .amigos-vista-titulo{margin:4px 0 16px;font-size:2rem;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:var(--fg);}
+html:root .amigos-vista-titulo:focus{outline:none;}
+html:root .amigos-solicitudes-seccion{margin-bottom:22px;}
+html:root .amigos-solicitudes-seccion h2{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:1.0625rem;font-weight:700;color:var(--fg);}
+html:root .amigos-solicitud-fila{flex-wrap:wrap;row-gap:8px;}
+html:root .amigos-solicitud-fila .amigo-texto{flex:1 1 calc(100% - 56px);}
+html:root .amigos-solicitud-fila .amigo-acciones{flex:1 1 100%;justify-content:flex-end;}
+html:root .amigos-solicitud-fila .amigo-boton{min-height:44px;padding:0 16px;}
+html:root .amigos-solicitud-fila .amigo-boton.amigo-rechazar{width:44px;padding:0;}
 
 /* Grupo: título grande y un botón «Ajustes» con las caras del grupo. */
-html.app-nativa .grupo-barra .grupo-atras{width:auto;}
-html.app-nativa .grupo-encabezado{display:flex;align-items:flex-start;gap:12px;padding:6px 1rem 4px;}
-html.app-nativa .grupo-encabezado .grupo-rotulo{flex:1;min-width:0;}
-html.app-nativa .grupo-encabezado h1{margin:0;font-size:1.875rem;font-weight:750;letter-spacing:-.03em;line-height:1.12;color:var(--fg);overflow-wrap:anywhere;}
-html.app-nativa .grupo-encabezado h1:focus{outline:none;}
-html.app-nativa .grupo-encabezado p{margin:4px 0 0;font-size:.875rem;line-height:1.35;color:var(--fg2);}
-html.app-nativa .grupo-ajustes{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:64px;padding:6px 8px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
-html.app-nativa .grupo-ajustes:active{background:var(--primary-light);}
-html.app-nativa .grupo-ajustes:disabled{opacity:.5;cursor:default;}
-html.app-nativa .grupo-ajustes .amigo-avatar{width:34px;height:34px;font-size:.8125rem;}
-html.app-nativa .grupo-ajustes-rotulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
+html:root .grupo-barra .grupo-atras{width:auto;}
+html:root .grupo-encabezado{display:flex;align-items:flex-start;gap:12px;padding:6px 1rem 4px;}
+html:root .grupo-encabezado .grupo-rotulo{flex:1;min-width:0;}
+html:root .grupo-encabezado h1{margin:0;font-size:1.875rem;font-weight:750;letter-spacing:-.03em;line-height:1.12;color:var(--fg);overflow-wrap:anywhere;}
+html:root .grupo-encabezado h1:focus{outline:none;}
+html:root .grupo-encabezado p{margin:4px 0 0;font-size:.875rem;line-height:1.35;color:var(--fg2);}
+html:root .grupo-ajustes{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:64px;padding:6px 8px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:600 .75rem var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+html:root .grupo-ajustes:active{background:var(--primary-light);}
+html:root .grupo-ajustes:disabled{opacity:.5;cursor:default;}
+html:root .grupo-ajustes .amigo-avatar{width:34px;height:34px;font-size:.8125rem;}
+html:root .grupo-ajustes-rotulo{margin:0 0 6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 /* Esqueleto del grupo mientras llega su detalle: la tarjeta de ahora o del cierre
    (126px con 3 integrantes), el destacado (168px, tras el hueco de «Lo próximo»)
    y tres filas de actividad. Base: `.esq` y `.esq-fila` (más abajo). */
-html.app-nativa .grupo-esqueleto{margin:1rem 1rem 0;}
-html.app-nativa .grupo-esq-ahora{min-height:7.875rem;border-radius:18px;}
-html.app-nativa .grupo-esq-destacado{min-height:10.5rem;margin:3rem 0 1rem;border-radius:16px;}
-html.app-nativa .grupo-esqueleto .esq-barra{flex:1;}
+html:root .grupo-esqueleto{margin:1rem 1rem 0;}
+html:root .grupo-esq-ahora{min-height:7.875rem;border-radius:18px;}
+html:root .grupo-esq-destacado{min-height:10.5rem;margin:3rem 0 1rem;border-radius:16px;}
+html:root .grupo-esqueleto .esq-barra{flex:1;}
 
 /* Ficha de una persona: el nombre arriba y, primero, si pueden hacer turno. */
-html.app-nativa .amigos-ficha-nombre{margin:0 0 12px;text-align:left;font-size:1.5rem;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;}
-html.app-nativa .amigo-turno-bloque{margin:4px 0 12px;}
+html:root .amigos-ficha-nombre{margin:0 0 12px;text-align:left;font-size:1.5rem;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;}
+html:root .amigo-turno-bloque{margin:4px 0 12px;}
 
-html.app-nativa .amigos-grupo-form fieldset{min-width:0;}
-html.app-nativa .amigos-grupo-form .amigos-elegir-lista{max-height:none;overflow:visible;}
-html.app-nativa .grupo-celdas .amigos-elegir{min-height:56px;}
-html.app-nativa .grupo-celdas .amigos-elegir input[type=checkbox]{margin-left:auto;}
+html:root .amigos-grupo-form fieldset{min-width:0;}
+html:root .amigos-grupo-form .amigos-elegir-lista{max-height:none;overflow:visible;}
+html:root .grupo-celdas .amigos-elegir{min-height:56px;}
+html:root .grupo-celdas .amigos-elegir input[type=checkbox]{margin-left:auto;}
 /* En la app, elegir amigos usa el círculo con ✓ de iOS (como Mail o Fotos), no el checkbox cuadrado de la web. */
-html.app-nativa .amigos-elegir input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;border:1.5px solid var(--border2);border-radius:50%;background:transparent;cursor:pointer;}
+html:root .amigos-elegir input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;border:1.5px solid var(--border2);border-radius:50%;background:transparent;cursor:pointer;}
 /* La ✓ es un hueco en el círculo: deja ver el fondo de la fila, con contraste en claro y oscuro. */
-html.app-nativa .amigos-elegir input[type=checkbox]:checked{border:0;background:var(--primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;}
-html.app-nativa .grupo-seleccion-estado{margin:0 0 8px;color:var(--fg2);font-size:.875rem;line-height:1.4;}
-html.app-nativa .amigos-elegidos:not(:empty){margin-bottom:10px;}
-html.app-nativa .amigos-elegido{
+html:root .amigos-elegir input[type=checkbox]:checked{border:0;background:var(--primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Ccircle cx='12' cy='12' r='12' fill='white'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' mask='url(%23m)'/%3E%3C/svg%3E") center/100% no-repeat;}
+html:root .grupo-seleccion-estado{margin:0 0 8px;color:var(--fg2);font-size:.875rem;line-height:1.4;}
+html:root .amigos-elegidos:not(:empty){margin-bottom:10px;}
+html:root .amigos-elegido{
   min-height:44px;min-width:44px;max-width:100%;padding:6px 10px;border-radius:8px;text-align:left;
 }
-html.app-nativa .amigos-elegido span:first-child{display:block;width:auto;height:auto;color:var(--fg);font:inherit;overflow-wrap:anywhere;}
-html.app-nativa .amigos-elegido span:last-child{flex:none;}
-html.app-nativa .grupo-privacidad{margin:12px 0 4px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
+html:root .amigos-elegido span:first-child{display:block;width:auto;height:auto;color:var(--fg);font:inherit;overflow-wrap:anywhere;}
+html:root .amigos-elegido span:last-child{flex:none;}
+html:root .grupo-privacidad{margin:12px 0 4px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
 /* Cabecera como un perfil de Instagram: avatar, tres cifras, nombre y dos
    botones del mismo peso. Sin gradiente: el anillo usa el acento de la app. */
 .amigos-perfil{display:flex;flex-direction:column;gap:2px;padding:16px 0 4px;}
@@ -8014,6 +8159,8 @@ button.amigos-cifra:active{opacity:.55;}
 /* Insignia de solicitudes sobre el ícono, como en iOS. */
 .nav-item .nav-icon{position:relative;}
 .nav-insignia{position:absolute;top:-4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--red);color:#fff;font:700 .6875rem/17px var(--font-ui);text-align:center;font-variant-numeric:tabular-nums;}
+/* Con barra lateral el nombre va al lado del ícono: el número no lo tapa. */
+@media(min-width:1024px){html:not(.app-nativa) .nav-insignia{top:-7px;left:calc(50% - 1px);}}
 
 /* Clases · anuncios del profesor. Comparte la barra y filtros de Admin. */
 .profesor-hig .profesor-anuncios{--est-tile:color-mix(in srgb,var(--fg) 5%,var(--card));--est-linea:var(--border);margin-top:0;padding:0;border:0;border-radius:0;background:none}
@@ -9195,8 +9342,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .home-semestres .semestres-inicio{margin-bottom:6px;}
 :root .semestres-inicio .stats-hist-titular{margin-bottom:22px;}
 :root .semestres-inicio .evolucion-trazado{height:9rem;}
-:root .semestres-inicio .evolucion-punto{opacity:1;width:7px;height:7px;}
-:root .semestres-inicio .evolucion-punto.es-actual{width:10px;height:10px;border-width:2px;}
+:root .stats-hist-comparacion .evolucion-punto{opacity:1;width:7px;height:7px;}
+:root .stats-hist-comparacion .evolucion-punto:is(.es-actual,.es-elegido){width:10px;height:10px;border-width:2px;}
 :root .semestres-eje-x{position:relative;height:1.1rem;margin:2px 0 10px calc(1.5rem + 8px);font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
 :root .semestres-eje-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}
 :root .semestres-eje-x span:first-child{transform:none;}
@@ -9511,8 +9658,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    Texto y borde, sin colores de semáforo: «confirmado» no es aprobado. */
 .am-seccion-zona{margin:0 0 12px;}
 .am-seccion-label{display:block;}
+.am-bc{display:inline-flex;align-items:center;}
+.am-volver{margin-left:0;}
 .am-opcional{font-weight:400;color:var(--fg3);}
 .am-seccion-zona input[type=text].am-seccion{width:88px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
+.am-seccion-zona input[type=text].am-nrc{width:120px;}
+.am-campos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 16px;}
+.am-campos .am-bc{margin-left:0;}
+/* La sigla entera («MAT1620») cabe en la celda del teléfono. */
+@media(max-width:480px){.am-celda{padding:1px;}.am-b{padding:2px 0;}.am-b-sigla{font-size:.625rem;letter-spacing:-.02em;}}
 .am-seccion-zona input[type=text].am-seccion:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .am-sug-titulo{margin-top:12px;}
 .am-sugerencias{display:flex;flex-wrap:wrap;gap:8px;}
@@ -9639,6 +9793,16 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ramo-chip.ramo-meta,#screen-ramo.ficha-v2 .ramo-chip:not(.good):not(.warn):not(.bad){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:none;width:100%;padding:14px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:.9375rem;font-weight:400;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje{flex:1 1 14rem;min-width:0;}
 #screen-ramo.ficha-v2 .ramo-chip .ficha-mensaje strong{font-size:1.0625rem;font-weight:700;}
+#screen-ramo.ficha-v2 .ficha-pronostico{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 .ficha-pronostico[hidden]{display:none;}
+#screen-ramo.ficha-v2 .ficha-pronostico .ficha-lbl{margin:0;color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico p{margin:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-notas{height:46px;margin-top:0;}
+#screen-ramo.ficha-v2 .ficha-pronostico :is(.escala-cuatro,.escala-ext){color:var(--fg2);}
+#screen-ramo.ficha-v2 .ficha-pronostico .escala-cuatro::before{top:-18px;width:2px;height:15px;margin-left:-1px;background:var(--fg);}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-rango{margin-top:2px;font-size:1.375rem;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-frase{margin-top:8px;font-size:.9375rem;line-height:1.4;}
+#screen-ramo.ficha-v2 .ficha-pronostico .pron-pie{margin-top:6px;color:var(--fg2);font-size:.8125rem;line-height:1.4;}
 #screen-ramo.ficha-v2 .ramo-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-top:4px;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:2px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
 #screen-ramo.ficha-v2 .ramo-actions>.ramo-action[hidden]{display:none;}
@@ -9999,7 +10163,6 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 }
 
 /* El total del editor de pauta se pega justo bajo la barra de la hoja. */
-.app-nativa .pauta-total{top:44px;}
 
 /* Interacción nativa: raíz inmóvil; el contenido, los campos y los textos
    copiables conservan su comportamiento. HIG Layout, Haptics y Motion. */
@@ -10245,140 +10408,6 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
   .app-nativa .topbar .icon-btn,.app-nativa .topbar .topbar-link,.app-nativa .topbar .topbar-icono{background:var(--muted);border-color:var(--fg3);}
   .app-nativa .hoja-barra{background:var(--fondo-hoja);}
 }
-
-/* Editor de ponderaciones para iPhone. */
-.app-nativa #modal .modal-sheet:has(.ponderaciones-ios){
-  --fondo-hoja:var(--fondo-agrupado);
-  scroll-padding-top:190px;
-}
-.app-nativa .ponderaciones-ios{display:grid;gap:12px;min-width:0;color:var(--fg);}
-.app-nativa .pond-titulo{padding:0 2px 3px;}
-.app-nativa .pond-titulo .modal-title{margin:0;font-size:1.6875rem;line-height:1.12;font-weight:700;letter-spacing:-.035em;}
-.app-nativa .pond-titulo p{margin:4px 0 0;color:var(--fg2);font-size:.875rem;overflow-wrap:anywhere;}
-.app-nativa .pond-total{
-  position:sticky;top:52px;z-index:3;display:grid;gap:8px;padding:12px 14px;
-  border:1px solid var(--border);border-radius:14px;background:var(--celda-agrupada);
-  --pond-avance:var(--primary);font-variant-numeric:tabular-nums;
-}
-.app-nativa .pond-total[data-estado="falta"]{--pond-avance:var(--fg3);}
-.app-nativa .pond-total[data-estado="exceso"]{--pond-avance:var(--red);}
-.app-nativa .pond-total-linea{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;}
-.app-nativa .pond-total-numeros{display:flex;align-items:baseline;gap:6px;}
-.app-nativa .pond-total-numeros strong{font-size:1.625rem;line-height:1;font-weight:700;letter-spacing:-.035em;}
-.app-nativa .pond-total-numeros span{font-size:.8125rem;color:var(--fg2);}
-.app-nativa .pond-total-linea p{font-size:.8125rem;font-weight:650;color:var(--pond-avance);}
-.app-nativa .pond-medidor{height:6px;border-radius:6px;background:var(--muted);overflow:hidden;}
-.app-nativa .pond-medidor i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--pond-avance);transform-origin:left center;}
-.app-nativa .pond-total button,.app-nativa .pond-deshacer button,.app-nativa .pond-agregar button{
-  min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:10px;
-  background:var(--primary-light);color:var(--primary);font-size:.875rem;font-weight:650;
-  line-height:1.25;cursor:pointer;
-}
-.app-nativa .pond-total button[hidden],.app-nativa .pond-grupo p[hidden]{display:none;}
-.app-nativa .pond-total button{margin-top:2px;}
-.app-nativa .pond-estado{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);}
-.app-nativa .ponderaciones-ios #m-pauta-error{margin:0 2px;font-size:.875rem;}
-.app-nativa .pond-deshacer{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 12px;
-  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);font-size:.875rem;
-}
-.app-nativa .pond-deshacer span{min-width:0;overflow-wrap:anywhere;}
-.app-nativa .pond-deshacer small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;}
-.app-nativa .ponderaciones-ios h3{margin:0 2px 8px;font-size:1rem;font-weight:700;line-height:1.25;}
-.app-nativa .pond-lista{display:grid;gap:6px;list-style:none;}
-.app-nativa .pond-lista:empty{display:none;}
-.app-nativa .pond-fila{
-  position:relative;min-width:0;border-radius:12px;touch-action:pan-y;
-  scroll-margin-top:40px;
-}
-.app-nativa .pond-fila[data-gesto="mover"]{opacity:.68;}
-.app-nativa .pond-fila[data-destino]{outline:2px solid var(--primary);outline-offset:1px;}
-.app-nativa .pond-fila[data-gesto="quitar"]{background:var(--red-bg);}
-.app-nativa .pond-quitar-fondo{
-  position:absolute;inset:0 10px 0 auto;display:none;align-items:center;color:var(--red);
-  font-size:.875rem;font-weight:650;pointer-events:none;
-}
-.app-nativa .pond-fila[data-gesto="quitar"] .pond-quitar-fondo{display:flex;}
-.app-nativa .pond-fila-contenido{
-  position:relative;padding:4px 6px 4px 11px;border:1px solid var(--border);border-radius:inherit;
-  background:var(--celda-agrupada);transform:translateX(var(--pond-desliza,0px));
-}
-.app-nativa .pond-fila-grupo .pond-fila-contenido{padding-bottom:10px;}
-.app-nativa .pond-fila-cabeza{display:grid;grid-template-columns:minmax(0,1fr) 80px 44px;gap:4px;align-items:center;}
-.app-nativa #modal-content .ponderaciones-ios input[type="text"],.app-nativa #modal-content .ponderaciones-ios select{
-  min-width:0;min-height:44px;font-size:1rem;
-}
-.app-nativa .pond-fila-cabeza input.pauta-nombre{
-  width:100%;padding:7px 0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:1rem;
-}
-.app-nativa .pond-fila-grupo .pauta-nombre{font-weight:650;}
-.app-nativa .pond-peso{display:flex;align-items:center;gap:2px;padding:0 7px;background:var(--muted);border-radius:9px;color:var(--fg2);}
-.app-nativa .pond-peso input[type="text"]{
-  width:100%;padding:0;border:0;background:transparent;color:var(--fg);
-  font:inherit;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;
-}
-.app-nativa .pond-peso span{font-size:.8125rem;}
-.app-nativa .pond-peso:focus-within{outline:2px solid var(--primary);outline-offset:1px;}
-.app-nativa .pond-fila-cabeza .pauta-mas{touch-action:none;cursor:grab;color:var(--fg2);}
-.app-nativa .pond-fila-cabeza .pauta-mas:active{cursor:grabbing;}
-.app-nativa .pond-menu .user-menu-item{min-height:44px;}
-.app-nativa .pond-grupo{
-  display:grid;gap:6px;margin:3px 3px 0 0;padding:6px 8px 8px;border-radius:9px;background:var(--muted);
-}
-.app-nativa .pond-cantidad{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--fg2);font-size:.875rem;}
-.app-nativa .pond-cantidad input[type="text"],.app-nativa .pond-atajo input[type="text"]{
-  max-width:100%;width:3.125rem;padding:0 4px;border:1px solid var(--border2);border-radius:8px;
-  background:var(--celda-agrupada);color:var(--fg);font:inherit;font-variant-numeric:tabular-nums;text-align:center;
-}
-.app-nativa .pond-casillas{display:grid;grid-template-columns:repeat(auto-fill,minmax(27px,1fr));gap:5px;}
-.app-nativa .pond-casillas:empty{display:none;}
-.app-nativa .pond-casillas span{
-  display:grid;place-items:center;min-height:25px;border:1px solid var(--border2);border-radius:6px;
-  background:var(--celda-agrupada);color:var(--fg2);font-size:.75rem;font-variant-numeric:tabular-nums;
-}
-.app-nativa .pond-grupo p{color:var(--fg2);font-size:.8125rem;line-height:1.3;}
-.app-nativa .pond-agregar{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-.app-nativa .pond-lista:not(:empty)+.pond-agregar{margin-top:8px;}
-.app-nativa .pond-agregar span{margin-right:3px;font-size:1.15em;}
-.app-nativa .pond-panel{
-  border:1px solid var(--border);border-radius:12px;background:var(--celda-agrupada);
-}
-.app-nativa .pond-panel>summary,.app-nativa .pond-atajo>summary{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;overflow-wrap:anywhere;
-}
-.app-nativa .pond-panel>summary::-webkit-details-marker,.app-nativa .pond-atajo>summary::-webkit-details-marker{display:none;}
-.app-nativa .pond-panel>summary::after,.app-nativa .pond-atajo>summary::after{
-  content:"";width:8px;height:8px;margin-right:3px;flex:none;
-  border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(-45deg);
-}
-.app-nativa .pond-panel[open]>summary::after,.app-nativa .pond-atajo[open]>summary::after{transform:translateY(-2px) rotate(45deg);}
-.app-nativa .pond-panel strong,.app-nativa .pond-atajo strong{font-size:.9375rem;font-weight:650;}
-.app-nativa .pond-panel summary small,.app-nativa .pond-atajo summary small{display:block;margin-top:2px;color:var(--fg2);font-size:.8125rem;line-height:1.3;}
-.app-nativa .pond-atajos-cuerpo{padding:0 10px 3px;}
-.app-nativa .pond-atajo{border-top:1px solid var(--border);}
-.app-nativa .pond-atajo>summary{padding:8px 2px;min-height:54px;}
-.app-nativa .pond-atajo form{
-  display:grid;gap:8px;margin:0 0 8px;padding:8px;border-radius:9px;background:var(--muted);
-}
-.app-nativa .pond-atajo-campos{display:flex;align-items:end;flex-wrap:wrap;gap:6px 15px;}
-.app-nativa .pond-atajo-campos label{display:grid;gap:4px;color:var(--fg2);font-size:.8125rem;}
-.app-nativa .pond-atajo [role="alert"]{color:var(--red);font-size:.875rem;}
-.app-nativa .pond-atajo [role="alert"]:empty{display:none;}
-.app-nativa .pond-atajo .btn-primary{min-height:44px;margin:0;padding:0 12px;border-radius:9px;}
-.app-nativa .pond-reglas-cuerpo{padding:0 10px 6px;}
-.app-nativa .pond-reglas-cuerpo h3{margin:9px 0 2px;font-size:.875rem;}
-.app-nativa #modal-content .ponderaciones-ios .pond-reglas-cuerpo .editor-reglas{
-  margin:0;border-top:1px solid var(--border);font-size:.875rem;overflow-wrap:anywhere;
-}
-.app-nativa #modal-content .ponderaciones-ios .editor-reglas>summary{padding:0 4px;color:var(--fg);}
-.app-nativa #modal-content .ponderaciones-ios .editor-reglas-campos{padding:8px;min-width:0;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito{padding:7px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-eval{padding:5px 10px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-eval span{overflow-wrap:anywhere;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-requisito-efecto select{padding:4px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-plantillas button{min-height:44px;}
-.app-nativa #modal-content .ponderaciones-ios .pauta-copiar select{width:50%;}
 
 /* ═══ iPAD EN LA APP ═════════════════════════════════════════════════════
    La app nació de teléfono y en iPad heredaba la web: el riel lateral de la
