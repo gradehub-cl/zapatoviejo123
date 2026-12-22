@@ -37,6 +37,7 @@ function entrarDesde(el,sentido){
   if(el&&raiz&&raiz.classList&&raiz.classList.contains('app-nativa'))el.classList.add('nav-'+sentido);
 }
 function openRamo(id){
+  if(typeof recordarFocoDelRamo==='function')recordarFocoDelRamo(id);
   currentRamoId=id;
   const r=S.ramos.find(x=>x.id===id);
   track('view_ramo',{del_catalogo:!!(r&&r.origen)});

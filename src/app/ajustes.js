@@ -242,7 +242,7 @@ function openSettings(){
           <span class="toggle-label">Estadísticas de uso</span>
           <span class="toggle"><input id="s-analitica" type="checkbox" role="switch" ${analiticaApagadaEnEsteTelefono()?'':'checked'} data-al-cambiar="cambiarAnaliticaApp" data-args="[&quot;$marcado&quot;]" aria-describedby="s-analitica-ayuda"/><span class="toggle-slider"></span></span>
         </label>
-        <p class="settings-help" id="s-analitica-ayuda">Nos dicen qué partes de la app se usan, nunca tus notas, ramos ni tu nombre. Si las apagas, este teléfono deja de enviarlas.</p>
+        <p class="settings-help" id="s-analitica-ayuda">Nos dicen qué partes de la app se usan, nunca tus notas, ramos ni tu nombre. Si las apagas, este dispositivo deja de enviarlas.</p>
       </div>`:''}
       ${currentUser&&!soloProfesor?`<div class="settings-compartidos">
         <label class="modal-label">Compartido con profesores</label>
