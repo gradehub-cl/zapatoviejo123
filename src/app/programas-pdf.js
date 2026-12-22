@@ -708,7 +708,7 @@ async function borrarProgramasAntesDeCuenta(){
   const previo=await supabaseClient.rpc('programas_cuenta_tiene_archivos');
   if(previo.error){
     if(['42883','PGRST202'].includes(previo.error.code))return false;
-    throw Error('No pudimos revisar tus programas');
+    throw Object.assign(Error('No pudimos revisar tus programas'),{cause:previo.error});
   }
   if(previo.data!==true)return false;
   const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;

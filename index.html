@@ -216,7 +216,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <div class="oauth-divider"><span>o con tu correo</span></div>
     <div class="ob-card">
       <label class="field-label" id="auth-user-label" for="auth-user">Correo electrónico</label>
-      <input type="email" id="auth-user" placeholder="tu@correo.com" maxlength="60" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" onkeydown="if(event.key==='Enter')document.getElementById('auth-pass').focus()"/>
+      <input type="email" id="auth-user" placeholder="tu@correo.com" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" onkeydown="if(event.key==='Enter')document.getElementById('auth-pass').focus()"/>
       <label class="field-label" for="auth-pass" style="margin-top:14px;">Contraseña</label>
       <div class="password-input-wrap">
         <input type="password" id="auth-pass" placeholder="Tu contraseña" maxlength="72" autocomplete="current-password" onkeydown="if(event.key==='Enter'){if(document.getElementById('auth-pass-confirm-wrap').style.display!=='none')document.getElementById('auth-pass2').focus();else submitAuth()}"/>
@@ -338,11 +338,23 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <h1 class="ob-title">Nueva contraseña</h1>
     <div class="ob-sub">Escribe una nueva contraseña para tu cuenta.</div>
     <div class="ob-card">
-      <label class="field-label">Nueva contraseña</label>
-      <input type="password" id="reset-pass" placeholder="Mínimo 8 caracteres" maxlength="72" autocomplete="new-password"/>
-      <label class="field-label" style="margin-top:14px;">Confirmar contraseña</label>
-      <input type="password" id="reset-pass2" placeholder="Repite la contraseña" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitNewPassword()"/>
-      <div id="reset-error" style="display:none;font-size:12px;color:var(--red);margin-top:10px;line-height:1.4;"></div>
+      <label class="field-label" for="reset-pass">Nueva contraseña</label>
+      <div class="password-input-wrap">
+        <input type="password" id="reset-pass" placeholder="8+ caracteres, letras y números" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')document.getElementById('reset-pass2').focus()"/>
+        <button class="password-toggle" type="button" data-password-for="reset-pass" aria-label="Mostrar contraseña" aria-pressed="false" onclick="togglePasswordVisibility('reset-pass',this)">
+          <svg class="ic eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <svg class="ic eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.1A10.5 10.5 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.7M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+      <label class="field-label" for="reset-pass2" style="margin-top:14px;">Repetir contraseña</label>
+      <div class="password-input-wrap">
+        <input type="password" id="reset-pass2" placeholder="Repite la contraseña" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitNewPassword()"/>
+        <button class="password-toggle" type="button" data-password-for="reset-pass2" aria-label="Mostrar contraseña" aria-pressed="false" onclick="togglePasswordVisibility('reset-pass2',this)">
+          <svg class="ic eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <svg class="ic eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.1A10.5 10.5 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.7M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+      <div id="reset-error" role="alert" style="display:none;font-size:12px;color:var(--red);margin-top:10px;line-height:1.4;"></div>
     </div>
     <button class="btn-primary" id="reset-btn" onclick="submitNewPassword()">Guardar y entrar</button>
   </div>
