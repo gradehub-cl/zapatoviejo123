@@ -11,7 +11,7 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
   if(!evals.length||!pautaPresetSuficiente(evals))return null;
   const periodo=periodoDePreset(def);
   const estadoPeriodo=estadoPeriodoPauta(periodo,ahora);
-  const incluirFechas=estadoPeriodo==='vigente';
+  const incluirFechas=estadoPeriodo==='vigente'&&!programaDeSemestreAnterior(periodo,(S.ramos||[]).length?periodoDeRamosActuales(S,ahora):periodoParaRamosNuevos(S,ahora));
   const categorias=[],gates=[];
   const porNombre={};
   evals.forEach(([nom,peso,extra])=>{
