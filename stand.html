@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Stand — GradeHub</title>
+<meta name="robots" content="noindex,nofollow"/>
+<link rel="icon" href="/icon.svg?v=capas-1" type="image/svg+xml"/>
+<meta name="color-scheme" content="light dark"/>
+<style>
+:root{--font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;--bg:#fff;--bg2:#f4f4f5;--fg:#111;--fg2:#4a4a4f;--borde:#d4d4d8;--error:#b42318;}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0c;--bg2:#1a1a1d;--fg:#f4f4f5;--fg2:#b4b4bb;--borde:#3a3a40;--error:#ff8a80;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));}
+main{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.panel{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:1.75rem;line-height:1.2}
+p{margin:0;line-height:1.45}
+.sub{color:var(--fg2)}
+#stand-estado{font-weight:600;min-height:1.45em}
+#stand-estado[data-error="1"]{color:var(--error)}
+form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:6px;font-size:.875rem;color:var(--fg2);flex:1 1 180px}
+input[type=text]{font:inherit;font-size:2.25rem;font-weight:700;letter-spacing:.2em;font-variant-numeric:tabular-nums;min-height:64px;padding:6px 14px;border:2px solid var(--borde);border-radius:12px;background:var(--bg);color:var(--fg);width:100%}
+input[type=text].chico{font-size:1.125rem;letter-spacing:.04em;min-height:48px}
+button{font:inherit;font-weight:600;min-height:48px;min-width:44px;padding:0 18px;border-radius:12px;border:1px solid var(--borde);background:var(--bg2);color:var(--fg);cursor:pointer}
+button.principal{background:var(--fg);color:var(--bg);border-color:var(--fg);font-size:1.125rem;min-height:56px}
+button:disabled{opacity:.45;cursor:default}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.caja{border:1px solid var(--borde);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg2)}
+form.caja{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+form.caja button{align-self:flex-start}
+form.caja label{flex:0 0 auto}
+.cifras{font-variant-numeric:tabular-nums;color:var(--fg2);font-size:.9375rem}
+#stand-vista{flex:0 1 330px;min-width:0;display:flex;justify-content:center}
+#stand-vista canvas{width:100%;max-width:330px;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18);image-rendering:pixelated}
+#stand-print{display:none}
+@media print{
+  @page{size:80mm auto;margin:0}
+  body{padding:0;background:#fff}
+  main{display:none}
+  #stand-print{display:block}
+  #stand-print img{width:72mm;display:block;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<main id="stand">
+  <section class="panel" aria-labelledby="stand-titulo">
+    <div>
+      <h1 id="stand-titulo">Stand GradeHub</h1>
+      <p class="sub">Escribe el número que la persona ve en Inicio y sale su boleta.</p>
+    </div>
+    <p id="stand-estado" role="status" aria-live="polite">Revisando tu sesión…</p>
+    <div id="stand-trabajo" hidden>
+      <div class="panel">
+        <form id="stand-buscar">
+          <label for="stand-codigo">Número de 4 cifras
+            <input type="text" id="stand-codigo" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" spellcheck="false"/>
+          </label>
+          <button type="submit">Buscar</button>
+        </form>
+        <div class="fila">
+          <button type="button" class="principal" id="stand-imprimir" disabled>Imprimir boleta</button>
+          <button type="button" id="stand-navegador">Imprimir con el navegador</button>
+        </div>
+        <div class="caja">
+          <p id="stand-impresora">Sin impresora conectada</p>
+          <div class="fila"><button type="button" id="stand-conectar" hidden>Conectar impresora USB</button></div>
+          <p class="cifras" id="stand-cifras"></p>
+        </div>
+        <form id="stand-premio-form" class="caja">
+          <label for="stand-premio">Entregar premio: código de validación de la boleta
+            <input type="text" class="chico" id="stand-premio" autocomplete="off" spellcheck="false" placeholder="P-250-7Q"/>
+          </label>
+          <button type="submit">Revisar y entregar</button>
+          <p id="stand-premio-estado" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+  <div id="stand-vista" aria-live="polite"></div>
+</main>
+<div id="stand-print"><img id="stand-print-img" alt=""/></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js"
+        integrity="sha384-B2duOBIryCXbX4eDE4BdJwtNkQMRQde3o6IsjfPW28E6aH1CYE96hHeZRG3zY56O"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="/qr/qrcode.js"></script>
+<script src="/stand.js"></script>
+</body>
+</html>

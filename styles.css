@@ -3882,6 +3882,13 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .home-cierre.semestre-nuevo p{margin:4px 0 14px;font-size:.875rem;line-height:1.4;color:var(--fg2);}
 .home-cierre.semestre-nuevo:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;animation:homeWrappedEntra var(--motion-screen) var(--ease-out) backwards;}
 .home-cierre.semestre-nuevo .accion-principal{margin:0;}
+/* Boleta del stand (ferias novatas 2027): el número que se dice en el mesón. */
+.boleta-stand:not([hidden]){display:block;margin:8px 20px 14px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);text-align:center;}
+.boleta-stand h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;}
+.boleta-stand p{margin:6px 0 0;font-size:.875rem;line-height:1.4;color:var(--fg2);}
+.boleta-stand .boleta-stand-numero{margin:8px 0 2px;font-size:3rem;line-height:1;font-weight:800;letter-spacing:.12em;color:var(--fg);font-variant-numeric:tabular-nums;}
+.boleta-stand .boleta-stand-cargando{margin:12px 0 4px;color:var(--fg2);}
+.boleta-stand .boleta-stand-lista{margin-top:12px;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--fg);font:inherit;font-size:.875rem;}
 .home-cierre-espacio{display:flex;flex-direction:column;align-items:center;gap:10px;width:72px;}
 .hce-nuevo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:56px;border:2px dashed var(--fg3);border-radius:12px;box-sizing:border-box;color:var(--fg);}
 .hce-nuevo span{font-size:22px;line-height:1;font-weight:700;animation:hceLatido 2.8s var(--ease-standard) infinite;}
