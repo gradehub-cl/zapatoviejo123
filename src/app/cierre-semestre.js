@@ -285,15 +285,18 @@ function semestreSiguienteCierre(estado,enTav){
   return n+1<=total?n+1:null;
 }
 // Qué ofrece la hoja, en orden: una sola acción principal. Función pura.
-function opcionesSiguientePaso({conProximo,conMalla,verano=null,conOpiniones=false,horario=null,conFoto=false}){
+function opcionesSiguientePaso({conProximo,conMalla,verano=null,conOpiniones=false,horario=null,conFoto=false,empezado=null}){
   const lista=[];
   // El horario que guardó (y marcó como inscrito) en el armador va primero: ya lo decidió.
   if(horario)lista.push(['horario',`Cargar tus ramos de ${horario.periodo}`,`${horario.ramos.length===1?'1 ramo':horario.ramos.length+' ramos'} de «${horario.nombre}», con programa y horario`]);
-  if(conProximo)lista.push(['proximo','Arma tu próximo semestre','Revisa requisitos y horarios sin topes']);
+  // `empezado` («2027-1»): quien archiva en marzo ya tiene sus ramos inscritos.
+  // Primero cargarlos; armar un horario queda al final.
+  if(conProximo&&!empezado)lista.push(['proximo','Arma tu próximo semestre','Revisa requisitos y horarios sin topes']);
   // Cualquier universidad: los ramos con sus clases desde el horario del portal.
   if(conFoto)lista.push(['foto','Subir tu horario','Foto, PDF o calendario: tus ramos con sus clases']);
   if(conMalla)lista.push(['malla','Agregar ramos de tu malla','Los obligatorios de tu semestre']);
-  if(!conProximo)lista.push(['agregar','Agregar ramos','Busca cualquier ramo de tu universidad']);
+  if(!conProximo||empezado)lista.push(['agregar','Agregar ramos','Busca cualquier ramo de tu universidad']);
+  if(conProximo&&empezado)lista.push(['proximo',`Arma tu horario de ${empezado}`,'Si todavía estás ajustando tus ramos']);
   // Antes de elegir, qué opinan de los ramos y profes (Lucas, 2026-12-14).
   if(conOpiniones)lista.push(['opiniones','Buscar ramos y profes','Mira qué opinan quienes ya los tomaron']);
   // Entre diciembre y febrero, lo que viene puede ser la TAV o el verano:
@@ -316,7 +319,8 @@ function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false,siguiente=null
   const conOpiniones=typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles();
   const horario=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
   const conFoto=typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto();
-  const opciones=opcionesSiguientePaso({conProximo,conMalla,verano,conOpiniones,horario,conFoto});
+  const empezado=semestreEmpezadoSinRamos()?periodoActual():null;
+  const opciones=opcionesSiguientePaso({conProximo,conMalla,verano,conOpiniones,horario,conFoto,empezado});
   const pendientes=copias.filter(r=>r.cierreIncompleto).length;
   caja.innerHTML=`<div class="modal-title">Archivaste ${esc(label)}</div>
     ${pendientes?`<p>${pendientes===1?'Un ramo quedó':`${pendientes} ramos quedaron`} sin nota final. Cuando la tengas, agrégala en tus semestres pasados.</p>`:''}
@@ -329,6 +333,19 @@ function ofrecerSiguientePasoCierre(copias,label,{eraVerano=false,siguiente=null
     elegirSiguientePaso(b.dataset.sp,{siguiente,subir:!!(subir&&subir.checked),copias,label});
   }));
   openModal();
+  // La malla de muchas carreras vive en su propio archivo. Si no ha llegado, la
+  // hoja salía sin «Agregar ramos de tu malla»: se vuelve a pintar al llegar,
+  // si sigue abierta y conservando la casilla.
+  if(!conMalla&&!tav&&S.carrera&&!mallaDeCarrera(S.tenant,S.carrera)&&typeof ARCHIVO_MALLAS!=='undefined'&&ARCHIVO_MALLAS[S.tenant]&&!mallasExtraDe(S.tenant)){
+    const estado=S;
+    Promise.resolve(cargarMallasUC(S.tenant)).then(ok=>{
+      const subir=document.getElementById('sp-subir'),modal=document.getElementById('modal');
+      if(!ok||S!==estado||!modal||!modal.classList.contains('open')||!caja.querySelector('[data-sp]')||!mallaTieneSemestre(S,Number(S.careerSemestre)))return;
+      const marcada=!subir||subir.checked;
+      ofrecerSiguientePasoCierre(copias,label,{eraVerano,siguiente});
+      const nueva=document.getElementById('sp-subir');if(nueva)nueva.checked=marcada;
+    }).catch(()=>{});
+  }
 }
 // Ya subió al archivar: desmarcar la casilla lo devuelve. Solo se toca si el
 // semestre sigue siendo uno de esos dos: si otra pantalla lo cambió, no se pisa.
