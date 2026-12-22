@@ -923,7 +923,8 @@ function proximoSeccionesHTML(c,orden,g=null,planB=null){
         ${g?'':`<button type="button" class="px-enlace px-fijar" onclick="proximoFijarSeccion(${pxArgs(String(r.sigla),Number(s.nrc))})" aria-pressed="${fijada}">${esc(textoFija)}</button>`}
       </div></li>`;
   }).join('');
-  const progreso=g?`<p class="px-progreso px-num" id="px-progreso">${inscritos.size?`${[...inscritos].filter(x=>c.ramos.some(r=>r.sigla===x)).length} de ${c.ramos.length} inscritos`:'Marca cada ramo a medida que lo inscribes'}</p>`:'';
+  const nInscritos=c.ramos.filter(r=>inscritos.has(r.sigla)).length;
+  const progreso=g?`<p class="px-progreso px-num" id="px-progreso">${nInscritos?(nInscritos===c.ramos.length?'Listo: ':'')+nInscritos+' de '+c.ramos.length+' inscritos':'Marca cada ramo a medida que lo inscribes'}</p>`:'';
   return `${progreso}<ul class="px-secciones">${filas}</ul>`;
 }
 // Fija (o suelta) la sección que se está mirando: las demás opciones se

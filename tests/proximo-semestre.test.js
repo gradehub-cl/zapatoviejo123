@@ -421,6 +421,16 @@ console.log('\nPlan guardado el día de la toma (revisión 21-12)');
   chk('hace cuánto se leyeron: solo las secciones del plan',plano(run('proximoFilasDeGuardado(__plan)')).map(x=>x.nrc).sort().join()==='8001,8002,8003,8101');
   chk('un plan de otro período no se cruza con la oferta',plano(run(`proximoComboDeGuardado({...__plan,periodo:'2020-1'})`)).avisos.length===0);
 
+  // Progreso al abrir el plan: mismo texto que al marcar una casilla.
+  {
+    const g2=i=>({id:'pp',nombre:'P',periodo:'2020-1',manual:true,ramos:[{sigla:'MAT1610',nombre:'C',seccion:1,nrc:1,otras:[],planB:[]},{sigla:'IIC1103',nombre:'I',seccion:1,nrc:2,otras:[],planB:[]}],bloques:[],diasFijos:1,ventanas:0,inscritos:i});
+    const html=i=>{ctx.__g=g2(i);return run('proximoSeccionesHTML(proximoComboDeGuardado(__g),null,__g)');};
+    chk('plan con todo inscrito dice «Listo: 2 de 2 inscritos» al abrirlo',html(['MAT1610','IIC1103']).includes('Listo: 2 de 2 inscritos'));
+    const uno=html(['MAT1610']);
+    chk('con uno inscrito dice «1 de 2 inscritos» sin «Listo»',uno.includes('1 de 2 inscritos')&&!uno.includes('Listo'));
+    chk('inscritos que ya no están en el plan: invita a marcar',html(['XXX0000']).includes('Marca cada ramo a medida que lo inscribes'));
+  }
+
   // Secciones viejas: se vuelven a pedir pasados 5 minutos, sin esqueleto.
   let pedidos=0;
   ctx.supabaseClient={from:()=>null,rpc:(fn,a)=>{pedidos++;return Promise.resolve({data:[f(a.p_sigla,9001,4)],error:null});}};
