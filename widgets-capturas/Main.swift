@@ -17,7 +17,8 @@ struct Quien { let id: String; let amigos: Bool; let no: Set<WidgetFamily>; let 
     Quien(id: "hoy-en-la-u", amigos: true, no: []) { AnyView(HoyEnLaUVista(familia: $0, entrada: EntradaAmigos(date: $1.ahora, datos: $1.amigos))) },
 ]
 
-@MainActor func captura(_ v: AnyView, _ t: Tam, _ esquema: ColorScheme) -> (UIImage, CGSize) {
+@MainActor func captura(_ v: AnyView, _ t: Tam, _ esquema: ColorScheme, _ letra: DynamicTypeSize) -> (UIImage, CGSize) {
+    let v = AnyView(v.environment(\.dynamicTypeSize, letra))
     let m: CGFloat = t.acc ? 0 : 16
     let caja = CGSize(width: t.w - 2 * m, height: t.h - 2 * m)
     // Lo que la vista pide de verdad cuando se le ofrece la caja: si es más, desborda.
@@ -37,11 +38,17 @@ struct Quien { let id: String; let amigos: Bool; let no: Set<WidgetFamily>; let 
         print("PRUEBA|alto \(Int(alto))|filas \(Int(UIHostingController(rootView: v).sizeThatFits(in: CGSize(width: 100, height: alto)).height / 30))")
     }
     let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    for q in widgets { for (esquema, modo) in [(ColorScheme.light, "claro"), (.dark, "oscuro")] {
+    let grande = dir.appendingPathComponent("letra-grande")
+    try! FileManager.default.createDirectory(at: grande, withIntermediateDirectories: true)
+    // Letra grande: solo claro y casos 1 y 7 (el bloqueo, oscuro como siempre).
+    let pasadas: [(ColorScheme, String, DynamicTypeSize)] = [(.light, "claro", .large), (.dark, "oscuro", .large), (.light, "claro-xxLarge", .xxLarge), (.light, "claro-accessibility1", .accessibility1)]
+    let todos = casos
+    for q in widgets { for (esquema, modo, letra) in pasadas {
+        let esGrande = letra != .large, casos = esGrande ? todos.filter { $0.n == 1 || $0.n == 7 } : todos
         var celdas: [Int: [(Tam, UIImage, CGSize)]] = [:]
         for c in casos {
-            celdas[c.n] = tams.filter { !($0.acc && (esquema == .light || q.no.contains($0.f))) }.map { t in
-                let (img, d) = captura(q.vista(t.f, c), t, esquema)
+            celdas[c.n] = tams.filter { !($0.acc && ((esquema == .light && !esGrande) || q.no.contains($0.f))) }.map { t in
+                let (img, d) = captura(q.vista(t.f, c), t, t.acc ? .dark : esquema, letra)
                 if d.width > 0.6 || d.height > 0.6 { print("DESBORDE|\(q.id)|\(modo)|caso \(c.n)|\(Int(t.w))x\(Int(t.h))|+\(d.width.rounded())w +\(d.height.rounded())h") }
                 return (t, img, d)
             }
@@ -74,7 +81,7 @@ struct Quien { let id: String; let amigos: Bool; let no: Set<WidgetFamily>; let 
                     }
                 }
             }
-            try! hoja.pngData()!.write(to: dir.appendingPathComponent("\(q.id)-\(modo)\(grupo.isEmpty ? "" : "-" + grupo).png"))
+            try! hoja.pngData()!.write(to: (esGrande ? grande : dir).appendingPathComponent("\(q.id)-\(modo)\(grupo.isEmpty ? "" : "-" + grupo).png"))
         }
     } }
     print("LISTO \(dir.path)")

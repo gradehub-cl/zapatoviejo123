@@ -19,10 +19,14 @@ codesign -s - --force "$app" 2>/dev/null
 udid=$(xcrun simctl list devices available | sed -n "s/^ *$sim (\([0-9A-F-]*\)).*/\1/p" | head -1)
 [ -n "$udid" ] || udid=$(xcrun simctl create "$sim" "$(xcrun simctl list devicetypes | sed -n 's/^iPhone.*(\(com.apple[^)]*iPhone-1[67]\))$/\1/p' | tail -1)")
 xcrun simctl bootstatus "$udid" -b >/dev/null
+xcrun simctl uninstall "$udid" $id 2>/dev/null || true   # sin hojas de corridas anteriores
 xcrun simctl install "$udid" "$app"
 SIMCTL_CHILD_TZ=America/Santiago xcrun simctl launch --console-pty --terminate-running-process "$udid" $id | tr -d '\r' | tee "$b/log.txt" | grep -E 'PRUEBA|DESBORDE|LISTO|rror' || true
 grep -q LISTO "$b/log.txt" || { tail -20 "$b/log.txt"; exit 1; }
-cp "$(xcrun simctl get_app_container "$udid" $id data)"/Documents/*.png "$salida/"
-grep DESBORDE "$b/log.txt" > "$salida/desbordes.txt" || true
+docs="$(xcrun simctl get_app_container "$udid" $id data)/Documents"; cp "$docs"/*.png "$salida/"
+mkdir -p "$salida/../letra-grande"; cp "$docs"/letra-grande/*.png "$salida/../letra-grande/"
+g="xxLarge|accessibility1"
+grep DESBORDE "$b/log.txt" | grep -vE "$g" > "$salida/desbordes.txt" || true
+grep DESBORDE "$b/log.txt" | grep -E "$g" > "$salida/../letra-grande/desbordes.txt" || true
 xcrun simctl shutdown "$udid"
 ls "$salida"

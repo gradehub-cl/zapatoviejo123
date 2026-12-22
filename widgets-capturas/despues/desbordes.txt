@@ -1,1 +1,1 @@
-Sin desbordes (ios bbcd0a2c, 11 casos, claro y oscuro).
+Sin desbordes (3c32aa96, 11 casos, claro y oscuro, letra normal).
