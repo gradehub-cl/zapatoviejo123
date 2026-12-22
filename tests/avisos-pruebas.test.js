@@ -171,6 +171,26 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('"Tu olfato" está en Estadísticas solo en la app',a.run('ordenSecciones().includes("olfato")')===true&&/piezas\.olfato=/.test(leer('render-main.js')));
   chk('se mide lo que engancha: responder, precargar, revelar y apagar',['sensacion_respondida','simulador_precargado','olfato_revelado','avisos_pruebas_desactivados'].every(e=>leer('app.js').includes(`track('${e}'`)));
 
+  console.log('\n=== Tu olfato en otra escala ===');
+  const u=contexto(true);
+  const sens=v=>u.run(`localStorage.setItem('gradehub_sensaciones',JSON.stringify({'a|i2||2026-10-07':{valor:${v},fecha:Date.now(),previas:[]}}));localStorage.removeItem('gradehub_olfato')`);
+  const revelar=n=>{u.run(`S.ramos[0].categorias[0].notas=[{id:'g1',nombre:'Interrogación 2',valor:${n}}]`);return u.run('revisarOlfato().map(x=>x.resultado+"|"+textoRevelacion(x))')[0];};
+  sens(4);
+  chk('en la UC la nota se dice como se escribió: 6,75, no 6,8',revelar(6.75)==='pesimista|Dijiste que Interrogación 2 te fue bien y te sacaste un 6,75: fuiste pesimista.');
+  u.run(`S.tenant='usm'`);
+  sens(4);u.run(`S.ramos[0].categorias[0].notas=[]`);
+  u.run(`precargarSensacion(S.ramos[0])`);
+  chk('en la USM el simulador parte con un 67, no con un 5,0',u.porId('sim-in-i2').value==='67');
+  sens(4);
+  chk('en la USM «Bien» y un 68 es acierto, dicho como se escribió',revelar(68)==='acierto|Dijiste que Interrogación 2 te fue bien y te sacaste un 68: le achuntaste.');
+  sens(4);
+  chk('en la USM «Bien» y un 95 es ser pesimista',/^pesimista\|.*te sacaste un 95: fuiste pesimista\.$/.test(revelar(95)));
+  sens(3);
+  chk('en la USM «Normal» (50) y un 30 es ser optimista',/^optimista\|/.test(revelar(30)));
+  u.run(`localStorage.setItem('gradehub_olfato',JSON.stringify([{valor:4,nota:68,fecha:1},{valor:4,nota:73,fecha:2},{valor:2,nota:30,fecha:3}]))`);
+  const ou=u.run('resumenOlfato()');
+  chk('en la USM lo habitual va en puntos enteros y el veredicto en esa escala',u.run('notaHabitual(4).texto')==='71'&&ou.filas.find(f=>f.s.valor===2).h.texto==='30'&&ou.veredicto==='acierto');
+
   chk('al volver a la app se recoge',/addListener\('resume',\(\)=>recogerSensaciones\(\)\)/.test(leer('app-session.js')));
 
   console.log('\n=== Desactivar y cerrar sesión ===');
