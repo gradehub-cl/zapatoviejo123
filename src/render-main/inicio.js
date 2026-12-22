@@ -238,10 +238,10 @@ function renderHome(){
           <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Última nota</h2><button type="button" class="insight-card home-academic-row" onclick="openRamo('${esc(lg.ramo.id)}')">
             <span class="insight-body">
 
-              <span class="insight-title">${esc(lg.cat.nombre)}</span>
+              <span class="insight-title">${esc(nombreNotaCasilla(lg.ramo,lg.cat,lg.nota))}</span>
               <span class="insight-meta">${esc(lg.ramo.nombre)}</span>
             </span>
-            <span class="home-insight-value"><strong style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong><small>Nota</small></span>
+            <span class="home-insight-value"><strong style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong><small>${lg.cuando.fecha?esc(textoFechaEvolucion(lg.cuando)):'Nota'}</small></span>
             <span class="chevron-r" aria-hidden="true">›</span>
           </button></section>`);
       }
