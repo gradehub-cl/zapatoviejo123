@@ -353,7 +353,7 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Ambiental',malla:'USM-INGENIERIA-CIVIL-AMBIENTAL',hastaIngreso:2024},
     {n:'Ingeniería Civil Ambiental (plan 2025)',malla:'USM-INGENIERIA-CIVIL-AMBIENTAL-2025',desdeIngreso:2025},
     {n:'Ingeniería Civil de Minas',malla:'USM-INGENIERIA-CIVIL-DE-MINAS',hastaIngreso:2024},
-    {n:'Ingeniería Civil de Minas (plan 2025)',desdeIngreso:2025},
+    {n:'Ingeniería Civil de Minas (plan 2025)',malla:'USM-INGENIERIA-CIVIL-DE-MINAS-2025',desdeIngreso:2025},
     {n:'Ingeniería Civil Eléctrica',malla:'USM-INGENIERIA-CIVIL-ELECTRICA',hastaIngreso:2024,alias:['Eléctrica']},
     {n:'Ingeniería Civil Eléctrica (plan 2025)',malla:'USM-INGENIERIA-CIVIL-ELECTRICA-2025',desdeIngreso:2025,alias:['Eléctrica']},
     {n:'Ingeniería Civil Electrónica',malla:'USM-INGENIERIA-CIVIL-ELECTRONICA',hastaIngreso:2024,alias:['Electrónica']},
