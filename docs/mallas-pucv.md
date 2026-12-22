@@ -2,7 +2,7 @@
 
 Revisión del 2026-12-14. Entra toda la oferta de pregrado de
 [pucv.cl/pucv/pregrado](https://www.pucv.cl/pucv/pregrado): 89 opciones
-declarables, 81 con malla (3798 ramos en total). Las menciones y
+declarables, 82 con malla (3845 ramos en total). Las menciones y
 especializaciones con plan propio (Agronomía, Educación Básica, Educación
 Especial, Física, Artes Musicales, Tecnología Médica) son opciones aparte, con
 alias al nombre de la carrera para que el buscador las junte.
@@ -63,6 +63,7 @@ PYMES) y números romanos en mayúscula. «ESTADIS- TICA» (corte de línea) se 
 | Química y Farmacia | `PUCV-QUIMICA-Y-FARMACIA` | [`quimica_y_farmacia_act.pdf`](https://www.pucv.cl/pucv/site/docs/20250819/20250819211350/quimica_y_farmacia_act.pdf) | — | 48 | 11 | `83c7482afee42e26e13f05d29f4c578bc69848916199696d84a5cdaeb482cef4` |
 | Tecnología Médica mención Bioanálisis Clínico | `PUCV-TECNOLOGIA-MEDICA-MENCION-BIOANALISIS-CLINICO` | [`malla_bioanalisis_2025__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_bioanalisis_2025__1_.pdf) | — | 46 | 10 | `17a45bec4e65c0583060c6d11ba4cfdd5fc94e07172cdbccd32eb49bf1eaeb98` |
 | Tecnología Médica mención Imagenología | `PUCV-TECNOLOGIA-MEDICA-MENCION-IMAGENOLOGIA` | [`malla_imagenologia_2025__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_imagenologia_2025__1_.pdf) | — | 47 | 10 | `0433bdb9325d995633346eafbf40ee1b59f5fc1a5e91017d5023fec42b0fecf1` |
+| Tecnología Médica mención Oftalmología | `PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA` | [`malla_oftalmologia_2025__2_.pdf`](https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_oftalmologia_2025__2_.pdf) | — | 47 | 10 | `98c618e9afbabc59b9e7efff7be3dfbbab412b7ba9f21959c9c19780d93f1b89` |
 | Kinesiología | `PUCV-KINESIOLOGIA` | [`kinesiologia_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150608/20150608171004/kinesiologia_act.pdf) | DRA 42/2016 mod. por DRA 7/2022 | 44 | 10 | `684e27ae4863628a30cb012b9552c75bdbbb4620b063ce000907aa5a978b73f5` |
 | Agronomía especialización Fruticultura | `PUCV-AGRONOMIA-ESPECIALIZACION-FRUTICULTURA` | [`agronomia___especializacion_fruticultura_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150529/20150529162022/agronomia___especializacion_fruticultura_act.pdf) | DRA 2/2013 mod. por DRA 5/2014, DRA 63/2014, DRA 65/2015, DRA 27/2018 y DRA 24/2023 | 56 | 10 | `1a62662225e7caba3ca10d2f9c1ecf8056fb1545f2aa7fad7873b7ef55e26bf0` |
 | Agronomía especialización Gestión Ambiental | `PUCV-AGRONOMIA-ESPECIALIZACION-GESTION-AMBIENTAL` | [`agronomia___especializacion_gestion_ambiental_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150529/20150529162022/agronomia___especializacion_gestion_ambiental_act.pdf) | DRA 2/2013 mod. por DRA 5/2014, DRA 63/2014, DRA 65/2015, DRA 27/2018 y DRA 24/2023 | 56 | 10 | `5bcff6c1038aad6610bc80c4e85a24b21cf852a582729e593404b3f59d639031` |
@@ -173,13 +174,15 @@ como nota al pie de la malla, no como ramo.
 - **Regla de nota.** No se leyó el reglamento de la PUCV: rige la regla común.
   Varios programas usan `NF = 0,67 NP + 0,33 NE` con eximición, que es compuerta
   de cada pauta, no regla del tenant.
-- **Sin malla (8 opciones):** Diseño (el PDF mezcla el taller por mención con
-  textos de ciclo y los casilleros no se separan bien), Tecnología Médica mención
-  Oftalmología (el PDF intercala los requisitos con los ramos y se pierden
-  ramos), Ingeniería Civil Metalúrgica, Ingeniería Civil en Transporte,
+- **Sin malla (7 opciones):** Diseño (el PDF mezcla el taller por mención con
+  textos de ciclo y los casilleros no se separan bien), Ingeniería Civil Metalúrgica, Ingeniería Civil en Transporte,
   Ingeniería Civil Mecánica Vespertina, Licenciatura en Filosofía, Licenciatura
   en Lingüística y Literatura y Licenciatura en Estudios Teológicos (sus fichas
   no enlazan plan). Se declaran igual y los ramos se agregan a mano.
+- **Tecnología Médica mención Oftalmología:** en la capa de texto del PDF los
+  requisitos se intercalan con los ramos, así que la grilla se leyó como imagen
+  (casillero por casillero). Trabajo de Título cruza 9.º y 10.º y va en 9.º,
+  como en Bioanálisis.
 - **Arquitectura:** el PDF comprime las columnas de los semestres 8 a 11; los
   ramos de esos semestres pueden estar un semestre corridos.
 - **Desarrollo de Videojuegos acceso directo** usa el mismo PDF que la carrera

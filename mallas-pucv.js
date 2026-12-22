@@ -244,6 +244,19 @@ MALLAS_PUCV_EXTRA['PUCV-TECNOLOGIA-MEDICA-MENCION-IMAGENOLOGIA']={
   9:['Trabajo de Título'],
 };
 
+// Tecnología Médica mención Oftalmología · https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_oftalmologia_2025__2_.pdf
+MALLAS_PUCV_EXTRA['PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA']={
+  1:['Anatomía Humana','Biología Celular y Molecular','Bioseguridad','Fundamentos de Matemática','Introducción a la Tecnología Médica','Antropología Cristiana'],
+  2:['Fisiología Humana','Fundamentos de Histología, Embriología y Genética','Química General y Orgánica','Física 1','Humanización de la Salud','Ciencia de Datos e Inteligencia Artificial en Salud','Ética Cristiana'],
+  3:['Fisiopatología','Fundamentos de Microbiología, Parasitología e Inmunología','Bioquímica','Física 2','Habilidades Clínicas'],
+  4:['Morfofisiología y Métodos de Exploración Ocular','Farmacología','Óptica Clínica','Iniciación Científica y Medicina Basada en Evidencia','Inglés 1'],
+  5:['Semiología Ocular','Glaucoma','Optometría 1','Estrabismo 1','Bioestadística y Estadística en Salud','Inglés 2'],
+  6:['Neuroftalmología y Técnicas Campimétricas','Exámenes Refractivos y Procedimientos de Apoyo 1','Optometría 2','Estrabismo 2','Salud Pública y Epidemiología','Inglés 3'],
+  7:['Imagenología Ocular','Clínica Oftalmológica 1','Exámenes Refractivos y Procedimientos de Apoyo 2','Gestión de Unidades Oftalmológicas','Metodología de la Investigación','Inglés 4'],
+  8:['Clínica Oftalmológica 2','Contactología','Rehabilitación Visual','Investigación en Salud y Bioética','Gestión y Aseguramiento de la Calidad en Salud'],
+  9:['Trabajo de Título'],
+};
+
 // Kinesiología · https://www.pucv.cl/pucv/site/docs/20150608/20150608171004/kinesiologia_act.pdf
 MALLAS_PUCV_EXTRA['PUCV-KINESIOLOGIA']={
   1:['Biología General e Histología','Física','Anatomía Humana 1','Bioquímica','Introducción a la Kinesiología','Antropología Cristiana'],

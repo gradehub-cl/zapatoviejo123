@@ -28,15 +28,14 @@ const MP=run('MALLAS_PUCV_EXTRA'),pucv=run('CARRERAS_DECLARABLES.pucv');
 assert.ok(run("tenantsVisibles().some(([codigo])=>codigo==='pucv')"),'la PUCV se ofrece al elegir universidad');
 const conMalla=pucv.filter(c=>c.malla);
 assert.equal(pucv.length,89,'carreras, menciones y especializaciones de pucv.cl/pucv/pregrado');
-assert.equal(conMalla.length,81);
+assert.equal(conMalla.length,82);
 assert.equal(new Set(pucv.map(c=>c.n)).size,pucv.length,'sin nombres repetidos');
 assert.deepEqual([...Object.keys(MP)].sort(),[...conMalla.map(c=>c.malla)].sort(),'cada malla la declara una carrera y viceversa');
 for(const c of conMalla)assert.ok(c.malla.length<=80,'clave de malla corta: '+c.malla);
 
 const sinMalla=[...pucv.filter(c=>!c.malla).map(c=>c.n)].sort();
 assert.deepEqual(sinMalla,['Diseño','Ingeniería Civil Mecánica Vespertina','Ingeniería Civil Metalúrgica','Ingeniería Civil en Transporte',
-  'Licenciatura en Estudios Teológicos, Bíblicos y Diálogo Ecuménico','Licenciatura en Filosofía','Licenciatura en Lingüística y Literatura',
-  'Tecnología Médica mención Oftalmología'].sort());
+  'Licenciatura en Estudios Teológicos, Bíblicos y Diálogo Ecuménico','Licenciatura en Filosofía','Licenciatura en Lingüística y Literatura'].sort());
 
 for(const [codigo,m] of Object.entries(MP)){
   const todos=Object.values(m).flat(),sems=Object.keys(m).map(Number);
@@ -67,6 +66,15 @@ assert.ok(malla('Kinesiología')[1].includes('Introducción a la Kinesiología')
 assert.ok(!Object.values(malla('Kinesiología')).flat().some(r=>/^Práctica Profesional/.test(r)),'sin prácticas sueltas');
 assert.ok(malla('Pedagogía en Matemáticas')[4].includes('Práctica Docente Inicial'),'una práctica con nombre se queda');
 assert.equal(pucv.find(c=>c.n==='Bachillerato en Ciencias').semestres,4);
+
+// Oftalmología: la grilla del PDF leída como imagen; los requisitos («*») no son ramos.
+assert.equal(pucv.find(c=>c.n==='Tecnología Médica mención Oftalmología').malla,'PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA');
+const oft=malla('Tecnología Médica mención Oftalmología');
+assert.ok(oft[1].includes('Anatomía Humana'));
+assert.ok(oft[8].includes('Contactología'));
+assert.deepEqual([...oft[9]],['Trabajo de Título']);
+assert.ok(!Object.values(oft).flat().some(r=>/Formación Fundamental|Optativo|Práctica Profesional/.test(r)),'sin casilleros que no son ramo');
+assert.equal(run("semestresDeCarrera('pucv','PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA')"),10);
 
 // El cargador encuentra la malla y solo en la PUCV.
 assert.ok(run("mallaDeCarrera('pucv','PUCV-INGENIERIA-CIVIL')[1].includes('Desafíos en Ingeniería Civil')"));

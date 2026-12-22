@@ -657,7 +657,7 @@ const CARRERAS_DECLARABLES={
     {n:'Química y Farmacia',malla:'PUCV-QUIMICA-Y-FARMACIA',semestres:11},
     {n:'Tecnología Médica mención Bioanálisis Clínico',malla:'PUCV-TECNOLOGIA-MEDICA-MENCION-BIOANALISIS-CLINICO',semestres:10,alias:['Tecnología Médica']},
     {n:'Tecnología Médica mención Imagenología',malla:'PUCV-TECNOLOGIA-MEDICA-MENCION-IMAGENOLOGIA',semestres:10,alias:['Tecnología Médica']},
-    {n:'Tecnología Médica mención Oftalmología',alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención Oftalmología',malla:'PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA',semestres:10,alias:['Tecnología Médica']},
     {n:'Kinesiología',malla:'PUCV-KINESIOLOGIA',semestres:10},
     {n:'Agronomía especialización Fruticultura',malla:'PUCV-AGRONOMIA-ESPECIALIZACION-FRUTICULTURA',semestres:10,alias:['Agronomía']},
     {n:'Agronomía especialización Gestión Ambiental',malla:'PUCV-AGRONOMIA-ESPECIALIZACION-GESTION-AMBIENTAL',semestres:10,alias:['Agronomía']},
