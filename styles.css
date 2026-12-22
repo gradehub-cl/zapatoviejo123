@@ -8647,7 +8647,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
    En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
    ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
-:root .home-tomas{margin:0 20px 28px;}
+:root .home-tomas{margin:20px 20px 28px;}
+/* La bajada de una hoja: sin esto salía pegada al control que la sigue. */
+#modal-content>p.modal-desc{margin:0 0 14px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
 :root .home-tomas .tomas-titulo{margin:0 0 12px;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
 :root .tomas-tarjeta{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--card);}
 :root .tomas-eyebrow{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);}
