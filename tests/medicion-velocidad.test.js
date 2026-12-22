@@ -7,14 +7,14 @@ function montar({permitido=true,tipos=['largest-contentful-paint','event','layou
   function PerformanceObserver(cb){this.cb=cb;}
   PerformanceObserver.supportedEntryTypes=tipos;
   PerformanceObserver.prototype.observe=function(o){obs[o.type]=this.cb;};
-  const document={visibilityState:visible?'visible':'hidden',addEventListener:(t,f)=>{(oyentes[t]=oyentes[t]||[]).push(f);}};
+  const document={visibilityState:visible?'visible':'hidden',getElementById:()=>null,addEventListener:(t,f)=>{(oyentes[t]=oyentes[t]||[]).push(f);}};
   const window={addEventListener:(t,f)=>{(oyentes['w:'+t]=oyentes['w:'+t]||[]).push(f);},matchMedia:()=>({matches:true})};
-  const ctx={window,document,navigator:{deviceMemory:4},PerformanceObserver,Map,Math,performance:{getEntriesByType:()=>[{responseStart:3.4}]},
+  const ctx={window,document,navigator:{deviceMemory:4},PerformanceObserver,Map,Math,performance:{getEntriesByType:()=>[{responseStart:3.4}],now:()=>5000},currentTab:'home',
     enAppNativa:()=>false,analiticaPermitida:()=>permitido,
     conAnaliticaPropia:f=>f({capture:(ev,props,opts)=>enviados.push({ev,props,opts})})};
   vm.createContext(ctx);vm.runInContext(fuente,ctx);
   const entradas=(t,lista)=>obs[t]&&obs[t]({getEntries:()=>lista});
-  const esconder=()=>{document.visibilityState='hidden';(oyentes.visibilitychange||[]).forEach(f=>f({timeStamp:5000}));};
+  const esconder=()=>{document.visibilityState='hidden';(oyentes.visibilitychange||[]).forEach(f=>f());};
   return {entradas,esconder,enviados,oyentes};
 }
 
@@ -23,7 +23,7 @@ function montar({permitido=true,tipos=['largest-contentful-paint','event','layou
   m.entradas('largest-contentful-paint',[{startTime:900,renderTime:1200},{startTime:1500,renderTime:1700}]);
   m.entradas('event',[
     {interactionId:1,duration:40},{interactionId:1,duration:120}, // un toque, dos eventos
-    {interactionId:2,duration:310},{interactionId:0,duration:999}, // sin interactionId no cuenta
+    {interactionId:2,duration:310,target:{closest:()=>({getAttribute:()=>'openRamo',textContent:'Nombre de un ramo',id:'ramo-secreto'})}},{interactionId:0,duration:999}, // sin interactionId no cuenta
   ]);
   m.entradas('layout-shift',[{startTime:100,value:0.05,hadRecentInput:false},{startTime:400,value:0.03,hadRecentInput:false},{startTime:500,value:0.5,hadRecentInput:true}]);
   m.esconder();m.esconder();
@@ -35,10 +35,11 @@ function montar({permitido=true,tipos=['largest-contentful-paint','event','layou
   assert.equal(props.interacciones,2,'cuenta interacciones, no eventos');
   assert.equal(props.cls,0.08,'CLS suma la ventana e ignora lo provocado por un toque');
   assert.equal(props.plataforma,'web-movil');
+  assert.equal(props.inp_en,'home/openRamo','dónde fue el toque más lento: solo pestaña y función, nunca el texto ni el id');
   assert.equal(props.html_ms,3,'espera del HTML');
   assert.equal(opts.transport,'sendBeacon');
   const claves=Object.keys(props).sort().join(',');
-  assert.equal(claves,'cls,html_ms,inp_ms,interacciones,lcp_ms,memoria_gb,plataforma','solo números y la plataforma');
+  assert.equal(claves,'cls,html_ms,inp_en,inp_ms,interacciones,lcp_ms,memoria_gb,plataforma','números, la plataforma y el botón');
 }
 {
   const m=montar({permitido:false});
