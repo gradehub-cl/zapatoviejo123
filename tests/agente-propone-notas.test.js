@@ -28,6 +28,13 @@ chk('una nota bajo 1,0 tampoco', /fuera de la escala/.test(val({ fuente: 'correo
 chk('sin decir de dónde salió, no pasa', /de dónde salió/.test(val({ notas: [{ evaluacion: 'I1', valor: 5 }] }) || ''));
 chk('dos notas para la misma casilla, no pasan', /dos notas para/.test(val({ fuente: 'x', notas: [{ evaluacion: 'I1', valor: 5 }, { evaluacion: 'i1', valor: 6 }] }) || ''));
 chk('una nota válida sí pasa', val({ fuente: 'correo del profe', notas: [{ evaluacion: 'I1', valor: 5.5 }] }) === null);
+// El valor se valida crudo: Number() convertía basura en una nota (true → 1, "6.5" → 6,5, null → 0).
+const USM = { min: 0, max: 100, paso: 1 };
+const valEsc = (v, esc) => hctx.__v({ fuente: 'correo', notas: [{ evaluacion: 'I1', valor: v }] }, esc) || '';
+[true, '6.5', [6]].forEach(v => chk('escala común: ' + JSON.stringify(v) + ' no es una nota', /fuera de la escala/.test(valEsc(v))));
+[null, '', false].forEach(v => chk('escala USM: ' + JSON.stringify(v) + ' no es una nota', /fuera de la escala/.test(valEsc(v, USM))));
+chk('escala común: 5.5 sigue pasando', valEsc(5.5) === '');
+chk('escala USM: 85 sigue pasando', valEsc(85, USM) === '');
 // La escala chilena es 1,0-7,0. Un 0 no es "muy malo": es un dato mal leído.
 chk('proponer_notas es del tipo propuesta', (hctx.__H.find(h => h.nombre === 'proponer_notas') || {}).tipo === 'propuesta');
 

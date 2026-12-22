@@ -764,7 +764,7 @@ export function validarPropuestaNotas(args, escala = ESCALA_COMUN) {
   const vistas = new Set();
   for (const n of notas) {
     const evaluacion = String(n && n.evaluacion || '').trim();
-    const valor = Number(n && n.valor);
+    const valor = n && n.valor;
     const casilla = n && n.casilla;
     if (!evaluacion) return 'Propuesta inválida: cada nota necesita el nombre de su evaluación.';
     // En la escala chilena (1,0 a 7,0) un 0 o un 8 no es una nota baja o alta:
