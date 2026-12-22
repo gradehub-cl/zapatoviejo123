@@ -33,7 +33,7 @@ function planPorInscribir(estado=S,ahora=Date.now()){
   return tomasOrdenadas(estado,ahora).length&&!proximaToma(estado,ahora)?null:plan;
 }
 // Los cuatro pasos, como datos: la pantalla solo los dibuja. Función pura.
-function pasosEntreSemestres(estado=S){
+function pasosEntreSemestres(estado=S,empezado=semestreEmpezadoSinRamos(estado)?periodoActual():null){
   // Solo los planes del semestre que viene: los del anterior siguen guardados y
   // marcaban «Arma tu horario» e «Inscribe tus ramos» como hechos.
   const h=(estado.historial||[])[0]||{},guardados=typeof planesProximoSemestre==='function'?planesProximoSemestre(estado):[];
@@ -43,13 +43,19 @@ function pasosEntreSemestres(estado=S){
   // se nombra si algún plan lo trae.
   const manual=typeof armadorManualDisponible==='function'&&armadorManualDisponible(estado);
   const conNrc=guardados.length?guardados.some(g=>g&&(g.ramos||[]).some(r=>r&&r.nrc)):!manual;
-  return [
+  const cargar=typeof horarioGuardadoParaCargar==='function'&&estado===S?horarioGuardadoParaCargar():null;
+  const pasos=[
     {clave:'archivado',hecho:true,titulo:/^\d{4}-[12]$/.test(h.label||'')||!h.label?`Semestre ${h.label||'anterior'} archivado`:`${h.label} archivado`,
       detalle:[prom!==null&&prom!==undefined?`Promedio ${fmtPromedioGeneral(prom)}`:'',faltan&&faltan<n?`con ${n-faltan} de ${n} ramos`:`${n} ramo${n===1?'':'s'}`].filter(Boolean).join(faltan&&faltan<n?' ':' · ')},
     {clave:'armar',hecho:armado,titulo:'Arma tu horario',detalle:armado?`${guardados.length===1?'1 plan guardado':guardados.length+' planes guardados'}`:manual?'Elige tus ramos y ubícalos en los bloques de tu universidad.':'Ramos de tu malla, requisitos y secciones sin topes.'},
     {clave:'inscribir',hecho:inscrito,titulo:'Inscribe tus ramos',detalle:conNrc?'Copia los NRC y marca los que quedaron inscritos.':'Marca en tu plan los que quedaron inscritos.'},
     {clave:'cargar',hecho:false,titulo:'Carga tus ramos',detalle:'Con un toque, desde tu horario guardado.'},
   ];
+  // Empezadas las clases, armar e inscribir ya pasaron: queda cargar los ramos.
+  return empezado?[pasos[0],{clave:'cargar',hecho:false,titulo:`Carga tus ramos de ${empezado}`,
+    detalle:cargar?`${cargar.ramos.length===1?'1 ramo':cargar.ramos.length+' ramos'} de tu ${cargar.nombre}, con sus clases.`
+      :armado?'Marca en tu plan los que quedaron inscritos y cárgalos con sus clases.'
+      :typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto()?'Sube tu horario y quedan con sus clases, o elígelos de la lista.':'Elígelos de la lista de tu universidad.'}]:pasos;
 }
 // La acción principal del paso que toca. Una sola por pantalla (HIG).
 function accionEntreSemestres(estado=S){
@@ -57,6 +63,15 @@ function accionEntreSemestres(estado=S){
   const porInscribir=planPorInscribir(estado);
   if(porInscribir)return {paso:'inscribir',texto:`Ver mi ${porInscribir.nombre}`,cargar:plan?`Cargar mis ramos de ${plan.periodo}`:'',hacer:()=>abrirPlanDeToma()};
   if(plan)return {paso:'cargar',texto:`Cargar mis ramos de ${plan.periodo}`,hacer:()=>cargarHorarioGuardado()};
+  // Con el semestre ya empezado: sus planes, si guardó varios y no marcó
+  // ninguno; si no, el horario del portal o la lista de ramos.
+  if(semestreEmpezadoSinRamos(estado)){
+    const actual=periodoActual();
+    if((estado.horariosGuardados||[]).some(g=>g&&g.periodo===actual&&(g.ramos||[]).length)&&typeof armaHorarioActivo==='function'&&armaHorarioActivo(estado))
+      return {paso:'cargar',texto:'Ver mis planes',hacer:()=>showTab('agenda')};
+    if(typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto())return {paso:'cargar',texto:'Subir mi horario',hacer:()=>abrirImportarHorarioBuscacursos()};
+    return {paso:'cargar',texto:'Agregar mis ramos',hacer:()=>openAddRamoModal()};
+  }
   if(typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible())return {paso:'armar',texto:'Arma tu próximo semestre',hacer:()=>abrirProximoSemestre()};
   if(typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto())return {paso:'armar',texto:'Subir mi horario',hacer:()=>abrirImportarHorarioBuscacursos()};
   return {paso:'armar',texto:'Agregar mis ramos',hacer:()=>openAddRamoModal()};
@@ -87,6 +102,11 @@ function pintarEntreSemestres(){
   // «Agregar ramo», subir foto y cargar plan los reemplaza la acción del paso.
   // Llevan display en línea (los pinta inicio.js): se esconden igual acá.
   hint?.querySelectorAll?.('.gpa-start-fila>.gpa-start-btn:first-child,#gpa-plan-btn,#gpa-foto-btn')?.forEach(b=>{b.style.display='none';});
+  // Empezado el semestre, «Agregar ramo» vuelve junto a la malla: no todos
+  // tienen el horario a mano. Si la acción ya es agregar, no se repite.
+  const empezado=semestreEmpezadoSinRamos(),accion=accionEntreSemestres();
+  const agregar=empezado&&accion.texto!=='Agregar mis ramos'&&typeof hint?.querySelector==='function'?hint.querySelector('.gpa-start-fila>.gpa-start-btn:first-child'):null;
+  if(agregar&&agregar.style)agregar.style.display='';
   // Con el semestre ya archivado, la tarjeta «Cierre del semestre» repite lo
   // que dice el paso 1: se esconde y el Wrapped (si falta verlo) queda como
   // enlace en ese paso. «¿Buscas apoyo?» se esconde por CSS (sin ramos en curso).
@@ -95,12 +115,12 @@ function pintarEntreSemestres(){
   if(wrapped&&wrapped.style)wrapped.style.display='none';
   // El saludo «Así va tu semestre» no calza con el semestre cerrado.
   const saludo=document.getElementById('home-greeting'),nombre=(S.userName||'').split(' ')[0]||'';
-  if(saludo)saludo.innerHTML=`Entre semestres${nombre?', <span class="greet-name">'+esc(nombre)+'</span>':''}`;
-  const h=S.historial[0],accion=accionEntreSemestres(),pasos=pasosEntreSemestres(),faltan=ramosSinFinalEntreSemestres();
+  if(saludo&&!empezado)saludo.innerHTML=`Entre semestres${nombre?', <span class="greet-name">'+esc(nombre)+'</span>':''}`;
+  const h=S.historial[0],pasos=pasosEntreSemestres(),faltan=ramosSinFinalEntreSemestres();
   const textoFaltan=faltan.length===1?`Falta la nota final de ${esc(faltan[0].nombre)}`:`Faltan ${faltan.length} notas finales`;
   const hacia=typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(S):'';
-  caja.innerHTML=`<h2 class="pasos-titulo">Cerraste ${esc(h.label||'tu semestre')}</h2>
-    <div class="pasos-tarjeta">${hacia?`<p class="pasos-eyebrow">Hacia ${esc(hacia)}</p>`:''}
+  caja.innerHTML=`<h2 class="pasos-titulo">${empezado?`Empezó ${esc(hacia)}`:`Cerraste ${esc(h.label||'tu semestre')}`}</h2>
+    <div class="pasos-tarjeta">${hacia&&!empezado?`<p class="pasos-eyebrow">Hacia ${esc(hacia)}</p>`:''}
     <ol class="pasos-lista">${pasos.map((p,i)=>`<li class="pasos-item${p.hecho?' hecho':''}${p.clave===accion.paso?' actual':''}">
       <span class="pasos-punto" aria-hidden="true">${p.hecho?'✓':i+1}</span>
       <div><strong>${esc(p.titulo)}</strong><span class="pasos-detalle">${esc(p.detalle)}</span>${p.hecho?'<span class="pasos-sr">Hecho.</span>':''}${p.clave==='archivado'&&faltan.length?`<button type="button" class="pasos-wrapped pasos-finales">${textoFaltan} <span aria-hidden="true">›</span></button>`:''}${p.clave==='archivado'&&conWrapped?'<button type="button" class="pasos-wrapped pasos-ver-wrapped">Ver tu Wrapped <span aria-hidden="true">›</span></button>':''}

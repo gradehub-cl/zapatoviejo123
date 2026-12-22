@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Quitar la fecha de una evaluación tiene que quedarse quitada.
 //
 // `completarFechasOficiales` rellena en CADA carga las categorías sin fecha con
