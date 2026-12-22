@@ -295,11 +295,10 @@ personas ni promedios. `id` identifica una ocurrencia (ramo, bloque, fecha).
 
 No se sube `WIDGETS_VERSION`: el decodificador Swift existente exige `version==1`
 y sus `Decodable` ignoran las claves nuevas. Los cuatro widgets actuales siguen
-funcionando sin recompilar. El nuevo widget **todavía requiere trabajo Swift en
-la rama `ios`**, su decodificador de estos campos, familia/diseño y un timeline
-con entradas en los inicios, fines y cambios de fecha. Para avanzar sin abrir la
-app debe consumir `clasesProximas`, no quedarse mostrando `proximaClase` de la
-instantánea. Al agotar el horizonte, mostrar sin datos recientes y pedir una
+funcionando sin recompilar. El widget de clases vive en la rama `ios`
+(`ios/App/GradeHubWidgets/`). Su timeline lleva entradas en los inicios, fines y
+cambios de fecha. Para avanzar sin abrir la app debe consumir `clasesProximas`,
+no quedarse mostrando `proximaClase` de la instantánea. Al agotar el horizonte, mostrar sin datos recientes y pedir una
 recarga; no repetir una semana indefinidamente. Las horas no son eventos Canvas,
 no incorporan feriados, vacaciones ni suspensiones puntuales.
 
@@ -386,19 +385,10 @@ Sin contexto/fechas fiables no se muestra; un reloj local adelantado puede
 suprimirlo. Esta detección solo decide un aviso: **nunca** permisos ni mezcla de
 cuentas. Falta validarla con la respuesta real de Apple/Supabase en iPhone.
 
-**No está listo para App Store sin resolver el borrado Apple.** La guía de
-[eliminación de cuenta de Apple](https://developer.apple.com/support/offering-account-deletion-in-your-app/)
-exige revocar autorización al borrar. Borrar Auth o cerrar sesión no llama por sí
-solo a `https://appleid.apple.com/auth/revoke`. Ese endpoint requiere access o
-refresh token de **Apple** y un secreto del servidor; el JWT de Supabase y el
-identity token de Apple no sirven como sustitutos.
+El borrado de cuenta ya revoca la autorización de Apple desde la app: ver
+«Revocar Apple al borrar la cuenta» más arriba. El JWT de Supabase y el identity
+token de Apple no sirven para revocar.
 
-Recomendación para otra PR: intercambiar el authorization code en el servidor
-al autorizar, conservar cifrado el refresh token de Apple por dueño, revocarlo
-antes de borrar Auth y limpiar el registro/token con la cuenta. Necesita diseño
-de retención, SQL/RLS/FK, servidor y clave de cifrado: fuera de esta PR. Alternativa:
-pedir reautorización al borrar y canjear el código entonces, sin guardar refresh
-token a largo plazo; debe prever una autorización vencida o una cuenta solo web.
 También queda aparte «Vincular Apple» en Ajustes con `linkIdentity`, reautenticación
 y resolución explícita de dos cuentas con notas: nunca fusionarlas por correo.
 

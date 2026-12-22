@@ -24,35 +24,26 @@ empieza con un `drop function`. Verificado contra el feed real: la evaluación
 con hora sale `DTSTART:20260821T123000` —sin `Z` y sin `TZID`, o sea hora local
 flotante— y las que no tienen hora siguen siendo de día completo.
 
-**Lo que falta es todo manual, lo lleva Martín, y va PRIMERO.** Desde el
-2026-08-17 tiene administrador en Supabase y Cloudflare. Ningún deploy hace nada
-de esto: Cloudflare publica archivos estáticos y no ejecuta SQL ni toca la
-configuración de Auth.
+**La auditoría se cerró el 2026-10-16** ([#164](https://github.com/gradehub-cl/zapatoviejo123/issues/164)),
+así que ya no va antes que el resto de la cola. En el issue están los valores de
+Authentication que se dejaron (mínimo de contraseña 8, JWT de 3600 s, rotación de
+refresh tokens) y la prueba de aislamiento con dos cuentas, con sus controles.
+Para repetirla: `supabase/prueba_aislamiento.sql`. Una prueba anónima devuelve
+`[]` y no demuestra nada; vale solo si además cada cuenta **sí** ve lo suyo.
 
-Que vaya primero es una decisión de Lucas del 2026-08-18, y tiene una razón
-concreta: el repositorio es público, así que esta lista de pendientes también lo
-es. Cerrarlos es lo que la vuelve inofensiva. Cualquier otra tarea de la cola
-espera.
+**Recuperar contraseña en producción: sin registro de que se haya probado.** El
+issue se cerró sin anotar ese resultado. El correo propio ya está (#150) y los
+tests cubren la limpieza de la URL, pero falta dejar escrito que el correo llega,
+que el cambio funciona y que `location.hash` queda sin `access_token`,
+`refresh_token` ni `type=recovery`.
 
-1. En Supabase → Authentication, dejar y **anotar** los valores de Sessions,
-   Rate Limits y Password Security. El repo no puede demostrarlos. JWT ≤ 1 h,
-   rotación de refresh tokens, y el mínimo de contraseña en 8 para que calce
-   con `PASS_MIN` en `app.js`. No cambiar sesiones existentes a ciegas.
-2. Turnstile en registro y recuperar contraseña. **El orden importa:** activar
-   el CAPTCHA en Supabase antes de que el código mande el `captchaToken` deja
-   registro, recuperación y login caídos para todos, y falla del lado del
-   servidor, así que ningún test del repo lo atrapa. La CSP necesita
-   `https://challenges.cloudflare.com` en `script-src` **y** una directiva
-   `frame-src` nueva: hoy no existe, la cubre `default-src 'self'` y el iframe
-   del widget queda bloqueado. Turnstile no pide `'unsafe-inline'`.
-3. Prueba RLS autenticada con dos cuentas: A no puede leer, editar ni borrar
-   filas de B. La prueba anónima devuelve `[]` y no demuestra nada —
-   `auth.uid()` es NULL para anon, así que ninguna política calza. La prueba
-   vale solo si además se comprueba que B **sí** ve lo suyo con la misma
-   consulta; si no, un `[]` puede ser aislamiento o un UID mal escrito.
-4. Recovery completo en producción: que el correo llegue, que el cambio
-   funcione y que la URL quede sin `access_token`, `refresh_token` ni
-   `type=recovery` (van en el fragmento, así que hay que mirar `location.hash`).
+**Turnstile sigue sin hacerse**, en registro y recuperar contraseña. **El orden
+importa:** activar el CAPTCHA en Supabase antes de que el código mande el
+`captchaToken` deja registro, recuperación y login caídos para todos, y falla del
+lado del servidor, así que ningún test del repo lo atrapa. La CSP necesita
+`https://challenges.cloudflare.com` en `script-src` **y** una directiva
+`frame-src` nueva: hoy no existe, la cubre `default-src 'self'` y el iframe
+del widget queda bloqueado. Turnstile no pide `'unsafe-inline'`.
 
 **Deuda de hardening, no mezclar con features:** retirar gradualmente handlers
 `onclick` y `innerHTML` para poder sacar `'unsafe-inline'` de la CSP. Mientras

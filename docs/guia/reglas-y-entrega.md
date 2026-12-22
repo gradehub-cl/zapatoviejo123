@@ -19,6 +19,8 @@ generados. Comandos y mapa: [fuentes-js.md](fuentes-js.md).
 | `marketplace.js` | Avisos, segmentación local, cotización pura y espacio privado de profesor; publicidad y cobro aún sin activar |
 | `render-main.js` | `renderHome`, `renderRamo` y `renderStats` |
 | `render-agenda.js` | `renderAgenda`, separado de `app.js` por tamaño |
+| `profesor.js` | Paneles de profes y admin; se baja al abrir Clases, Alumnos o Admin |
+| `wrapped.js` | Presentación del Wrapped; se baja al ver su tarjeta en Inicio |
 | `styles.css` | Estilos y la base neutra compartida |
 
 El orden de carga en `index.html` es `data.js` → `engine.js` → `app.js` →
@@ -27,9 +29,9 @@ son `<script>` clásicos, así que sus `const` quedan en el ámbito léxico glob
 cada uno ve a los anteriores sin imports. Si inviertes el orden, aparece un
 `ReferenceError` en el primer render.
 
-**Contenido va en `data.js`, comportamiento en `app.js`.** Agregar una malla, una
-carrera o un preset no debería tocar `app.js`. Si tienes que escribir un `if` de
-tenant en `app.js` para que un dato nuevo funcione, el dato está mal modelado.
+**Contenido va en `src/data/`, comportamiento en `src/app/`.** Agregar una malla, una
+carrera o un preset no debería tocar `src/app/`. Si tienes que escribir un `if` de
+tenant ahí para que un dato nuevo funcione, el dato está mal modelado.
 
 Backend: **Supabase** (auth email + Google, RLS activo). Hosting: **Cloudflare Pages**.
 
@@ -70,7 +72,7 @@ conservan `tabular-nums`.
 **Estadísticas pone cada número en su escala** (Lucas, 2026-10-26, a partir de
 cómo lo hace Whoop): un anillo de 1 a 7 con el 4,0 marcado, un medidor para la
 nota necesaria, una escala con el rango posible, barras que salen del centro.
-Las piezas viven en `app.js` (`htmlAnillo`, `htmlMedidorNota`,
+Las piezas viven en `src/app/estadisticas-piezas.js` (`htmlAnillo`, `htmlMedidorNota`,
 `htmlEscalaNotas`, `htmlBarraCentrada`) y sirven para las Estadísticas del
 estudiante, del profesor y de administración. Llevan un brillo suave que se
 apaga con movimiento reducido. El color sigue diciendo algo: el semáforo solo
@@ -156,18 +158,11 @@ que es pública por diseño y está protegida por RLS.
 ## Antes de entregar cualquier cambio
 
 ```bash
-# 1. Ensamblado y sintaxis
 npm run build
-node -e 'const vm=require("vm"),fs=require("fs");["data.js","app.js"].forEach(f=>new vm.Script(fs.readFileSync(f,"utf8")));console.log("JS OK")'
-
-# 2. CSS balanceado
-node -e 'const c=require("fs").readFileSync("styles.css","utf8");const o=(c.match(/\{/g)||[]).length,x=(c.match(/\}/g)||[]).length;console.log("CSS "+o+"/"+x+(o===x?" OK":" MISMATCH"))'
-
-# 3. Tests de lógica (si tocaste el motor o los temas)
-npm test
+npm test -- --resumen           # toda la suite; incluye sintaxis de JS y CSS
 
 # Uno solo, mientras trabajas
-node tests/<archivo>.test.js
+npm test -- <nombre-del-archivo>
 ```
 
 Si tocas cálculo, escribe un test que compruebe casos concretos — incluyendo los

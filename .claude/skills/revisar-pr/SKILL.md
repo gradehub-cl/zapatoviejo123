@@ -29,7 +29,7 @@ Marca cada punto que la PR toque:
 - **Nota necesaria:** nunca puede mostrar menos de lo real (redondea hacia arriba).
 - **Programas:** ponderaciones sacadas del programa oficial; lo que falta se
   marca. El consenso estudiantil se nombra como tal.
-- **Fuentes:** edita `src/`, no los siete JS generados. Fuente nueva registrada
+- **Fuentes:** edita `src/`, no los nueve JS generados. Fuente nueva registrada
   en `src/orden.json`.
 - **Web vs app:** lo visible nuevo va detrás de `enAppNativa()` o
   `html.app-nativa`; en la web solo arreglos, seguridad, programas, datos y el
