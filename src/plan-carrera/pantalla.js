@@ -300,9 +300,18 @@ function planArmarHorario(){
   const plan=_planCarrera.plan,van=plan.tareas.filter((t,i)=>plan.pos[i]===0&&!t.electivo).slice(0,PROXIMO_MAX_RAMOS);
   if(typeof track==='function')track('plan_carrera_armar',{ramos:van.length});
   closeModal();abrirProximoSemestre();
-  const oferta=proximoOferta();
-  const lista=oferta?(oferta.datos()?ofertaSeccionesDeMalla(oferta.datos(),oferta,van.map(t=>t.nombre),[]):[])
-    :van.map(t=>({sigla:t.sigla||(proximoEsManual()?t.nombre:null),nombre:t.nombre}));
-  const estan=new Set(proximoEsManual()?[]:_proximo.ramos.map(r=>r.sigla));
-  lista.filter(r=>r.sigla&&!estan.has(r.sigla)).forEach(r=>proximoAgregar(r.sigla,r.nombre));
+  const oferta=proximoOferta(),dueno=proximoDueno();
+  const agregar=()=>{
+    const lista=oferta?(oferta.datos()?ofertaSeccionesDeMalla(oferta.datos(),oferta,van.map(t=>t.nombre),[]):[])
+      :van.map(t=>({sigla:t.sigla||(proximoEsManual()?t.nombre:null),nombre:t.nombre}));
+    const estan=new Set(proximoEsManual()?[]:_proximo.ramos.map(r=>r.sigla));
+    lista.filter(r=>r.sigla&&!estan.has(r.sigla)).forEach(r=>proximoAgregar(r.sigla,r.nombre));
+    // Lo que la facultad no dicta, o publica con otro nombre, no se pierde callado.
+    const sin=oferta&&oferta.datos()?van.length-lista.length:0;
+    if(sin>0)showToast(sin===1?'1 ramo de tu plan no aparece en la programación con ese nombre. Búscalo acá.':`${sin} ramos de tu plan no aparecen en la programación con ese nombre. Búscalos acá.`);
+  };
+  // La programación de una facultad se baja recién al abrir el armador: sin
+  // esperarla, los ramos del plan no llegaban la primera vez.
+  if(oferta&&!oferta.datos())ofertaSeccionesCargar(oferta).then(d=>{if(d&&proximoDueno()===dueno&&proximoOferta()?.tenant===oferta.tenant)agregar();});
+  else agregar();
 }
