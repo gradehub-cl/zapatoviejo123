@@ -553,9 +553,13 @@ function ramosDeCalendarioIcs(texto,hoy=Date.now()){
       const r={};rrule.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)r[k.toUpperCase()]=v||'';});
       if(r.FREQ!=='WEEKLY'||(r.INTERVAL&&r.INTERVAL!=='1'))continue;
       const hastaRegla=r.UNTIL?fechaIcs(r.UNTIL.replace(/Z$/,'').length>8?r.UNTIL:r.UNTIL+'T235959'):null;
-      if(ini.fecha>hasta||(hastaRegla&&hastaRegla.fecha<desde))continue;
-      const dias=(r.BYDAY?r.BYDAY.split(','):[]).map(x=>DIAS_ICS[x.replace(/^[+-]?\d+/,'').toUpperCase()]).filter(Boolean);
-      clases.push({...clase,dias:dias.length?[...new Set(dias)]:[ini.dia]});
+      const leidos=[...new Set((r.BYDAY?r.BYDAY.split(','):[]).map(x=>DIAS_ICS[x.replace(/^[+-]?\d+/,'').toUpperCase()]).filter(Boolean))];
+      const dias=leidos.length?leidos:[ini.dia];
+      // Sin UNTIL, el término puede venir como cantidad de clases (COUNT).
+      const semanas=Number(r.COUNT)>0?Math.ceil(Number(r.COUNT)/dias.length):null;
+      const ultima=hastaRegla?hastaRegla.fecha:semanas?ini.fecha+semanas*7*DIA:Infinity;
+      if(ini.fecha>hasta||ultima<desde)continue;
+      clases.push({...clase,dias,ultima});
       continue;
     }
     // Sin regla: cuenta si el mismo evento se repite en semanas distintas.
@@ -564,6 +568,11 @@ function ramosDeCalendarioIcs(texto,hoy=Date.now()){
     if(!sueltos.has(k))sueltos.set(k,{clase:{...clase,dias:[ini.dia]},fechas:new Set()});
     sueltos.get(k).fechas.add(ini.fecha);
   }
-  sueltos.forEach(s=>{if(s.fechas.size>=2)clases.push(s.clase);});
-  return juntarClasesGenerico(clases);
+  sueltos.forEach(s=>{if(s.fechas.size>=2)clases.push({...s.clase,ultima:Math.max(...s.fechas)});});
+  // En marzo el calendario todavía trae las clases del semestre anterior: si
+  // hay clases que siguen, las que ya terminaron no son de este semestre. Con
+  // todo terminado (cargar los ramos a fin de semestre) se proponen igual, y
+  // algo sin término (el gimnasio) no prueba que haya empezado otro semestre.
+  const siguen=clases.some(c=>c.ultima>=hoy&&c.ultima<Infinity);
+  return juntarClasesGenerico(siguen?clases.filter(c=>c.ultima>=hoy-14*DIA):clases);
 }

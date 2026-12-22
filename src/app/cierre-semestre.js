@@ -257,7 +257,13 @@ function guardarArchivoRevisado(){
 // Devuelve true si se juntó con una carpeta ya cerrada.
 function archivarEnHistorial(historial,entrada){
   const previa=(historial||[]).find(h=>h&&h.label===entrada.label&&Array.isArray(h.ramos));
-  if(!previa){historial.unshift(entrada);return false;}
+  if(!previa){
+    // Va primero, salvo que ya haya un semestre más nuevo (lo trajo del portal
+    // antes de archivar este): el primero de la lista es «tu semestre anterior».
+    const orden=ordenSemestre(entrada.label);let i=0;
+    historial.forEach((h,k)=>{const o=h&&ordenSemestre(h.label);if(typeof o==='number'&&typeof orden==='number'&&o>orden)i=k+1;});
+    historial.splice(i,0,entrada);return false;
+  }
   const eraManual=!!previa.manual;
   previa.ramos=previa.ramos.filter(x=>!(esRamoManualHistorial(x)&&entrada.ramos.some(r=>esMismoRamoCierre(x,r)))).concat(entrada.ramos);
   previa.gpa=gpa(previa.ramos);

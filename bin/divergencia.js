@@ -52,8 +52,11 @@ function faltantes(desde, hacia, { dias = 21, raiz = RAIZ } = {}) {
   const desdeFecha = `--since=${dias}.days`;
   // Todo número de PR que la otra rama menciona en sus mensajes recientes.
   const mencionados = new Set(numerosPR(git(['log', '--format=%B', `--since=${dias + 30}.days`, hacia], { raiz })));
-  const commits = git(['rev-list', '--first-parent', '--no-merges', '--reverse', desdeFecha, desde, '^' + hacia], { raiz })
-    .split('\n').filter(Boolean);
+  // Con --first-parent, una PR es un solo paso: su commit si entró con squash o
+  // su merge commit. Saltarse los merges escondió 52 arreglos (22-12-2026).
+  // Todo en una sola llamada a git: título, cuerpo y diff contra el primer padre.
+  const commits = git(['log', '--first-parent', '-m', '--reverse', '-p', '-U0', '--no-renames', '--format=%x00%H%x01%s%x01%b%x01', desdeFecha, desde, '^' + hacia, '--', ...COMPARTIDO], { raiz })
+    .split('\0').slice(1).map(t => { const [sha, asunto, cuerpo, diff] = t.split('\x01'); return { sha, asunto, cuerpo, diff: diff || '' }; });
   const cache = new Map();
   const lineasDe = (rama, archivo) => {
     const clave = rama + ':' + archivo;
@@ -64,16 +67,19 @@ function faltantes(desde, hacia, { dias = 21, raiz = RAIZ } = {}) {
     return cache.get(clave);
   };
   const salida = [];
-  for (const sha of commits) {
-    const titulo = git(['log', '-1', '--format=%s', sha], { raiz }).trim();
+  for (const { sha, asunto, cuerpo, diff: diffTotal } of commits) {
+    const deMerge = /^Merge pull request (#\d+)/.exec(asunto);
+    // El título de una PR mergeada va en el cuerpo del merge.
+    const titulo = deMerge ? `${cuerpo.trim().split('\n')[0] || asunto} (${deMerge[1]})` : asunto;
     const prs = numerosPR(titulo);
     const pr = prs[prs.length - 1] || null;
     const ignorado = ignorados.get(pr) || ignorados.get(sha.slice(0, 7)) || [...ignorados.keys()].filter(k => !k.startsWith('#') && sha.startsWith(k)).map(k => ignorados.get(k))[0];
     if (ignorado) continue;
     if (prs.some(n => mencionados.has(n))) continue;
     const archivos = [];
-    for (const archivo of git(['diff', '--name-only', sha + '^', sha, '--', ...COMPARTIDO], { raiz }).split('\n').filter(Boolean)) {
-      const diff = git(['diff', '-U0', sha + '^', sha, '--', archivo], { raiz });
+    for (const diff of diffTotal.split(/^(?=diff --git )/m).slice(1)) {
+      const archivo = (/^\+\+\+ "?b\/(.*?)"?$/m.exec(diff) || [])[1];
+      if (!archivo) continue; // borrado
       const presentes = lineasDe(hacia, archivo);
       // Solo cuenta lo que sigue vivo en `desde`: una línea que un commit
       // posterior ya cambió no es algo pendiente de llevar.
