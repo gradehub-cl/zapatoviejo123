@@ -253,6 +253,34 @@ console.log('\n=== La nota necesaria con casillas y horas propias ===');
   chk('las tres casillas originales quedan vacías',JSON.stringify(res.original)==='[null,null,null]');
 }
 
+console.log('\n=== Nada desactualizado: lo de hoy que ya empezó, recesos y volver a la app ===');
+{
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'p1',nombre:'Prueba 1',peso:50,fecha:'2026-10-06',hora:'08:30',notas:[]},{id:'p2',nombre:'Prueba 2',peso:30,fecha:'2026-10-06',hora:'18:30',notas:[]},
+    {id:'ctl',nombre:'Controles',peso:20,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-20'}]}]}]}).ramos;`);
+  const r=c.run(`resumenParaWidgets(new Date('2026-10-06T12:00:00-03:00'))`);
+  chk('la prueba de hoy que ya empezó sale de la agenda y queda una sola vez, como «Falta la nota»',
+    !r.agenda.some(e=>e.evaluacion==='Prueba 1')&&r.pendientes.filter(p=>p.evaluacion==='Prueba 1'&&p.tipo==='sin-nota').length===1);
+  chk('la de hoy más tarde sigue siendo la próxima',r.agenda[0].evaluacion==='Prueba 2');
+  chk('el nombre de una casilla es el de la Agenda («Control 2»)',r.agenda.some(e=>e.evaluacion==='Control 2'));
+  chk('sin horario en ningún ramo lo dice',r.conHorario===false);
+  // Clases solo hasta diciembre: en enero la lista va vacía, pero horario hay.
+  chk('con horario y sin clases esta semana no dice que falta el horario',(()=>{
+    const x=c.run(`(()=>{S.ramos[0].horario=[{id:'b',dias:['L'],inicio:'08:00',fin:'09:00'}];const o=ramosConClasesEn;ramosConClasesEn=()=>[];
+      try{return resumenParaWidgets(new Date('2026-10-06T12:00:00-03:00'));}finally{ramosConClasesEn=o;}})()`);
+    return x.conHorario===true&&x.clasesProximas.length===0;})());
+
+  const v=contexto(true);
+  v.run('publicarResumenWidgets()');v.correrTimers();
+  v.run('refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('volver a la app altiro no manda lo mismo otra vez',v.llamadas.guardar.length===1);
+  v.run('_widgetsPublicadoAt=0;refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('volver después de un rato pone al día los widgets',v.llamadas.guardar.length===2);
+  v.run('_widgetsPublicadoAt=0;S.onboardingDone=false;refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('sin sesión, volver a la app no toca los widgets',v.llamadas.guardar.length===2&&v.llamadas.borrar===0);
+}
+
 console.log('\n=== Qué widgets hay ===');
 {
   const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');

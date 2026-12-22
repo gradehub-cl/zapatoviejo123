@@ -22,7 +22,7 @@ struct Entrada: TimelineEntry {
 struct Proveedor: TimelineProvider {
     func placeholder(in context: Context) -> Entrada { Entrada(date: .now, resumen: nil) }
     func getSnapshot(in context: Context, completion: @escaping (Entrada) -> Void) {
-        completion(Entrada(date: .now, resumen: Almacen.leer()))
+        completion(Entrada(date: .now, resumen: Muestra.resumen(context)))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entrada>) -> Void) {
         let resumen = Almacen.leer()
@@ -30,9 +30,48 @@ struct Proveedor: TimelineProvider {
         let ahora = Date()
         // Una entrada más a medianoche: "mañana" pasa a "hoy" sin abrir la app.
         let manana = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: ahora) ?? ahora)
-        completion(Timeline(entries: [Entrada(date: ahora, resumen: resumen), Entrada(date: manana, resumen: resumen)],
+        // Y una cuando empieza cada evaluación de hoy: deja de ser la próxima.
+        let inicios = (resumen?.agenda ?? []).compactMap(Fechas.inicio).filter { $0 > ahora && $0 < manana }
+        completion(Timeline(entries: ([ahora] + Set(inicios).sorted() + [manana]).map { Entrada(date: $0, resumen: resumen) },
                             policy: .after(manana)))
     }
+}
+
+// Solo para la galería de widgets: un semestre inventado para quien todavía no
+// tiene ramos. En la pantalla de inicio siempre va lo de la persona.
+enum Muestra {
+    static func resumen(_ context: TimelineProviderContext) -> Resumen? {
+        let real = Almacen.leer()
+        return context.isPreview && (real?.ramos ?? []).isEmpty ? ejemplo : real
+    }
+    static let ejemplo: Resumen? = {
+        let ahora = Date()
+        let dia = { (n: Int) in Clases.dia.string(from: Clases.cal.date(byAdding: .day, value: n, to: ahora) ?? ahora) }
+        let clase = { (id: String, ramo: String, sala: String, n: Int, h: Int) -> String in
+            let base = Clases.cal.date(byAdding: .day, value: n, to: ahora) ?? ahora
+            let i = Clases.cal.date(bySettingHour: h, minute: 0, second: 0, of: base) ?? base
+            return """
+            {"id":"\(id)\(n)","ramoId":"\(id)","ramo":"\(ramo)","fecha":"\(dia(n))","inicio":"\(h):00","fin":"\(h + 1):10",\
+            "inicioAt":"\(Clases.instante.string(from: i))","finAt":"\(Clases.instante.string(from: i.addingTimeInterval(4200)))","sala":"\(sala)"}
+            """
+        }
+        let clases = [clase("a", "Cálculo II", "K201", 1, 10), clase("b", "Física", "B12", 1, 14),
+                      clase("c", "Programación", "A3", 2, 10), clase("a", "Cálculo II", "K201", 3, 10)].joined(separator: ",")
+        let json = """
+        {"version":1,"actualizado":"","promedio":{"oficial":5.3,"nivel":"good"},"fechaHoy":"\(dia(0))","conHorario":true,"clasesProximas":[\(clases)],
+        "ramos":[{"id":"a","nombre":"Cálculo II","color":"#7F77DD","promedio":4.6,"nivel":"good"},{"id":"b","nombre":"Física","color":"#1D9E75","promedio":4.2,"nivel":"warn"},
+        {"id":"c","nombre":"Programación","color":"#D85A30","promedio":5.9,"nivel":"good"},{"id":"d","nombre":"Economía","color":"#378ADD","promedio":5.4,"nivel":"good"},
+        {"id":"e","nombre":"Química","color":"#BA7517","promedio":6.1,"nivel":"good"}],
+        "agenda":[{"ramoId":"a","ramo":"Cálculo II","color":"#7F77DD","evaluacion":"Prueba 2","fecha":"\(dia(2))","necesitas":"3.7","parte":30},
+        {"ramoId":"b","ramo":"Física","color":"#1D9E75","evaluacion":"Control 4","fecha":"\(dia(3))","necesitas":"4.4","parte":10},
+        {"ramoId":"c","ramo":"Programación","color":"#D85A30","evaluacion":"Tarea 3","fecha":"\(dia(6))","necesitas":"2.1","parte":15}],
+        "pendientes":[{"tipo":"sin-nota","ramoId":"e","ramo":"Química","color":"#BA7517","evaluacion":"Laboratorio 5"},
+        {"tipo":"sin-fecha","ramoId":"d","ramo":"Economía","color":"#378ADD","evaluacion":"Ensayo final"}],
+        "estadisticas":{"avance":62,"rango":{"piso":"4.1","techo":"6.2","nivelPiso":"warn","nivelTecho":"good"},
+        "exigente":{"ramoId":"b","ramo":"Física","color":"#1D9E75","necesitas":"4.4"}}}
+        """
+        return json.data(using: .utf8).flatMap { try? JSONDecoder().decode(Resumen.self, from: $0) }
+    }()
 }
 
 // MARK: - Colores
@@ -174,9 +213,7 @@ struct ProximaVista: View {
 
     // Las que vienen después de la próxima, en orden.
     func despues(_ cuantas: Int) -> [Resumen.Evaluacion] {
-        Array((entrada.resumen?.agenda ?? [])
-            .filter { (Fechas.diasHasta($0.fecha, desde: entrada.date) ?? -1) >= 0 }
-            .dropFirst().prefix(cuantas))
+        Array(Fechas.porVenir(entrada.resumen, desde: entrada.date).dropFirst().prefix(cuantas))
     }
 
     // Cada una con lo que necesitas en ella, chico a la derecha: la misma cifra
@@ -350,7 +387,7 @@ struct PromedioVista: View {
             switch familia {
             case .accessoryInline:
                 if let p = entrada.resumen?.promedio { Text("Promedio \(nota(p.oficial))").privacySensitive() }
-                else { Text(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía") }
+                else { Text(sinPromedio) }
             case .accessoryCircular:
                 circular
             case .accessoryRectangular:
@@ -381,6 +418,11 @@ struct PromedioVista: View {
         .widgetURL(URL(string: "cl.gradehub.app://inicio"))
     }
 
+    // Por qué no hay promedio: entre semestres no hay ramos, y no es que falten notas.
+    var sinPromedio: String {
+        guard let r = entrada.resumen else { return "Abre GradeHub" }
+        return r.ramos.isEmpty ? "Sin ramos por ahora" : "Sin notas todavía"
+    }
     var ramosConNota: [Resumen.Ramo] { (entrada.resumen?.ramos ?? []).filter { $0.promedio != nil } }
 
     // Promedio del mediano: etiqueta y número, sin los puntos del chico (los
@@ -396,7 +438,7 @@ struct PromedioVista: View {
                 .padding(.top, -6)
                 .privacySensitive()
         } else {
-            Text(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía").font(.subheadline)
+            Text(sinPromedio).font(.subheadline)
         }
     }
 
@@ -441,7 +483,7 @@ struct PromedioVista: View {
                 Text(conteo).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
                     .padding(.top, 2)
             } else {
-                Text(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía").font(.subheadline)
+                Text(sinPromedio).font(.subheadline)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -476,7 +518,7 @@ struct PromedioVista: View {
             }
             if ramos.isEmpty {
                 Spacer(minLength: 0)
-                Text(entrada.resumen == nil ? "Abre GradeHub para ver tus ramos." : "Cuando pongas notas, tus ramos aparecen acá.")
+                Text(entrada.resumen?.ramos.isEmpty == false ? "Cuando pongas notas, tus ramos aparecen acá." : "Acá verás cómo va cada ramo.")
                     .font(.subheadline).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
             } else {
@@ -536,7 +578,7 @@ struct PromedioVista: View {
                 AccessoryWidgetBackground()
                 Image(systemName: "graduationcap").font(.title3)
             }
-            .accessibilityLabel(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía")
+            .accessibilityLabel(sinPromedio)
         }
     }
 
@@ -551,7 +593,7 @@ struct PromedioVista: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            Text(entrada.resumen == nil ? "Abre GradeHub" : "Sin notas todavía").font(.subheadline)
+            Text(sinPromedio).font(.subheadline)
         }
     }
 
@@ -600,19 +642,24 @@ struct PromedioGeneralWidget: Widget {
 enum Tareas {
     // Hoy y mañana salen de la agenda, mirada con la fecha de la entrada; el
     // resto (recorregir, sin nota, sin fecha) ya viene ordenado desde la app.
-    // ponytail: lo de ayer sin nota aparece recién cuando se abre la app.
+    // Lo que ya empezó pasa a «Falta la nota» sin abrir la app.
     static func lista(_ r: Resumen?, desde ahora: Date) -> [Resumen.Pendiente] {
         guard let r else { return [] }
-        let pronto = r.agenda.filter { (0...1).contains(Fechas.diasHasta($0.fecha, desde: ahora) ?? -1) }.map {
-            Resumen.Pendiente(tipo: "hoy", ramoId: $0.ramoId, ramo: $0.ramo, sigla: $0.sigla, color: $0.color,
-                              evaluacion: $0.evaluacion, fecha: $0.fecha, hora: $0.hora)
+        let item = { (tipo: String, e: Resumen.Evaluacion) in
+            Resumen.Pendiente(tipo: tipo, ramoId: e.ramoId, ramo: e.ramo, sigla: e.sigla, color: e.color,
+                              evaluacion: e.evaluacion, fecha: e.fecha, hora: e.hora)
         }
-        return pronto + (r.pendientes ?? [])
+        let pronto = Fechas.porVenir(r, desde: ahora).filter { (Fechas.diasHasta($0.fecha, desde: ahora) ?? 9) <= 1 }.map { item("hoy", $0) }
+        let pasadas = r.agenda.filter { Fechas.paso($0, ahora) }.map { item("sin-nota", $0) }
+        let resto = r.pendientes ?? []
+        return pronto + resto.filter { $0.tipo == "recorregir" } + pasadas + resto.filter { $0.tipo != "recorregir" }
     }
     static func texto(_ p: Resumen.Pendiente, desde ahora: Date) -> String {
         switch p.tipo {
         case "hoy": return Fechas.cuando(fecha: p.fecha ?? "", hora: p.hora, desde: ahora)
-        case "recorregir": return p.fecha.map { "Recorregir hasta el \(Fechas.corta($0))" } ?? "Mandar a recorregir"
+        case "recorregir":
+            guard let f = p.fecha else { return "Mandar a recorregir" }
+            return (Fechas.diasHasta(f, desde: ahora) ?? 0) < 0 ? "El plazo venció el \(Fechas.corta(f))" : "Recorregir hasta el \(Fechas.corta(f))"
         case "sin-nota": return "Falta la nota"
         default: return "Falta la fecha"
         }
@@ -723,7 +770,7 @@ extension Clases {
 struct ProveedorClases: TimelineProvider {
     func placeholder(in context: Context) -> Entrada { Entrada(date: .now, resumen: nil) }
     func getSnapshot(in context: Context, completion: @escaping (Entrada) -> Void) {
-        completion(Entrada(date: .now, resumen: Almacen.leer()))
+        completion(Entrada(date: .now, resumen: Muestra.resumen(context)))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entrada>) -> Void) {
         let resumen = Almacen.leer(), ahora = Date()
@@ -801,18 +848,18 @@ struct ProximaClaseVista: View {
     }
 
     // Por qué no hay clase que mostrar. Sin resumen, sin horario o sin datos recientes.
+    // Que falten datos de esta semana va al final: con el semestre cerrado, sin
+    // ramos o sin horario, abrir la app no cambia nada y pedirlo cansa.
     var motivo: (titulo: String, detalle: String?) {
-        guard let r = entrada.resumen else { return ("Abre GradeHub para ver tus clases", nil) }
-        if Clases.vencido(r, entrada.date) { return ("Abre GradeHub", "Tu horario lleva más de una semana sin actualizarse.") }
+        guard let r = entrada.resumen else { return ("Abre GradeHub", "Acá verás tus clases.") }
         if r.clasesTerminadas == true { return ("Se terminaron las clases", "Tu horario vuelve con el próximo semestre.") }
-        if (r.clasesProximas?.lista ?? []).isEmpty { return ("Sin horario todavía", "Agrégalo en la ficha de cada ramo.") }
+        if r.ramos.isEmpty { return ("Sin clases por ahora", "Vuelven cuando agregues tus ramos.") }
+        if r.conHorario == false { return ("Sin horario todavía", "Agrégalo en la ficha de cada ramo.") }
+        if Clases.vencido(r, entrada.date) { return ("Abre GradeHub", "Tu horario lleva más de una semana sin actualizarse.") }
+        if r.sinHorario { return ("Sin horario todavía", "Agrégalo en la ficha de cada ramo.") }
         return ("Sin clases por venir", nil)
     }
-    var corto: String {
-        guard let r = entrada.resumen, !Clases.vencido(r, entrada.date) else { return "Abre GradeHub" }
-        if r.clasesTerminadas == true { return "Se terminaron las clases" }
-        return (r.clasesProximas?.lista ?? []).isEmpty ? "Sin horario todavía" : "Sin clases por venir"
-    }
+    var corto: String { motivo.titulo }
 
     func tarjeta(_ o: Clases.Ocurrencia) -> some View {
         let ahora = entrada.date, c = o.clase
@@ -936,7 +983,7 @@ enum Hora {
 
 func lugarYHora(_ a: ActividadPruebaAtributos, _ e: ActividadPruebaAtributos.ContentState) -> String {
     let horas = "\(Hora.de(e.inicio))–\(Hora.de(e.fin))"
-    return a.sala.map { "Sala \($0) · \(horas)" } ?? horas
+    return Clases.textoSala(a.sala).map { "\($0) · \(horas)" } ?? horas
 }
 
 struct CuentaRegresiva: View {
@@ -1014,7 +1061,7 @@ struct PruebaBloqueoVista: View {
     var body: some View {
         let a = contexto.attributes, e = contexto.state
         let enCurso = contexto.isStale || Date() >= e.inicio
-        let lugar = [a.ramo, a.sala.map { "Sala \($0)" }].compactMap { $0 }.joined(separator: " · ")
+        let lugar = [a.ramo, Clases.textoSala(a.sala)].compactMap { $0 }.joined(separator: " · ")
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
                 // El color del ramo vive en su línea lateral, como en la app.
@@ -1215,15 +1262,21 @@ struct HoyEnLaUVista: View {
         if !libres.isEmpty { return libres.count == 1 ? "1 libre ahora" : "\(libres.count) libres ahora" }
         if !enClases.isEmpty { return enClases.count == 1 ? "1 en clases" : "\(enClases.count) en clases" }
         if let p = personas.first, case .llega(let d) = p.estado { return "Llegan desde las \(EnLaU.hora.string(from: d))" }
-        return "Nadie en la u"
+        return vacio.titulo
+    }
+    // Sin nadie que mostrar: no se afirma «Nadie en la u» si no hay datos de hoy.
+    var vacio: (titulo: String, detalle: String) {
+        guard let d = entrada.datos else { return ("Abre GradeHub", "Entra a Amigos para verlos acá") }
+        if d.clasesTerminadas == true { return ("Se terminaron las clases", "Vuelve con el próximo semestre") }
+        if d.total == 0 { return ("Agrega amigos", "Acá verás quién está en la u") }
+        if EnLaU.vencido(d, entrada.date) { return ("Abre GradeHub", "Para ver quién está hoy en la u") }
+        return ("Nadie en la u", "Ninguno tiene más clases hoy")
     }
     var bajada: String {
         if !libres.isEmpty { return EnLaU.nombres(libres) }
         if !enClases.isEmpty { return EnLaU.nombres(enClases) }
         if !personas.isEmpty { return EnLaU.nombres(personas) }
-        guard let d = entrada.datos else { return "Abre Amigos en GradeHub" }
-        if EnLaU.vencido(d, entrada.date) { return "Abre GradeHub para actualizar" }
-        return d.total == 0 ? "Agrega amigos en GradeHub" : "Ninguno tiene más clases hoy"
+        return vacio.detalle
     }
 
     var body: some View {
@@ -1234,9 +1287,13 @@ struct HoyEnLaUVista: View {
             case .accessoryCircular:
                 ZStack {
                     AccessoryWidgetBackground()
-                    VStack(spacing: 0) {
-                        Text("\(libres.count)").font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
-                        Text("libres").font(.system(size: 10, weight: .medium))
+                    if personas.isEmpty {
+                        Image(systemName: "person.2.fill").font(.title3)
+                    } else {
+                        VStack(spacing: 0) {
+                            Text("\(libres.count)").font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
+                            Text(libres.count == 1 ? "libre" : "libres").font(.system(size: 10, weight: .medium))
+                        }
                     }
                 }
                 .accessibilityElement(children: .ignore)
@@ -1247,12 +1304,13 @@ struct HoyEnLaUVista: View {
                     Text(bajada).font(.subheadline).lineLimit(2).privacySensitive()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            case .systemMedium:
+            // Sin nadie que listar, el mensaje ocupa todo el widget: la lista repetía lo mismo.
+            case .systemMedium where !personas.isEmpty:
                 HStack(alignment: .top, spacing: 14) {
                     resumen.frame(width: 118, alignment: .leading)
                     lista(Array(personas.prefix(3)))
                 }
-            case .systemLarge:
+            case .systemLarge where !personas.isEmpty:
                 // El resumen a su alto justo y la lista justo debajo: con pocos
                 // amigos el aire queda al final, no entre el titular y la lista.
                 VStack(alignment: .leading, spacing: 12) {
@@ -1288,12 +1346,6 @@ struct HoyEnLaUVista: View {
     // Cada fila abre la ficha de ese amigo.
     func lista(_ lista: [EnLaU.Persona]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if lista.isEmpty {
-                Spacer(minLength: 0)
-                Text(entrada.datos == nil ? "Abre la pestaña Amigos para verlos acá." : "Cuando tengan clases hoy, aparecen acá.")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-            }
             ForEach(lista) { p in
                 Link(destination: EnLaU.enlace(p)) {
                     // Filas de 32 pt: nombre y una sola línea de estado, como una lista de iOS compacta.
