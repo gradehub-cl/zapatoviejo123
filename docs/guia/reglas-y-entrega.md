@@ -21,6 +21,7 @@ generados. Comandos y mapa: [fuentes-js.md](fuentes-js.md).
 | `render-agenda.js` | `renderAgenda`, separado de `app.js` por tamaño |
 | `profesor.js` | Paneles de profes y admin; se baja al abrir Clases, Alumnos o Admin |
 | `wrapped.js` | Presentación del Wrapped; se baja al ver su tarjeta en Inicio |
+| `plan-carrera.js` | «Planifica tu carrera»; se baja al abrirla desde Herramientas |
 | `styles.css` | Estilos y la base neutra compartida |
 
 El orden de carga en `index.html` es `data.js` → `engine.js` → `app.js` →

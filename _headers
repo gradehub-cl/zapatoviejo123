@@ -75,6 +75,8 @@
   Cache-Control: no-cache
 /wrapped.js
   Cache-Control: no-cache
+/plan-carrera.js
+  Cache-Control: no-cache
 /render-main.js
   Cache-Control: no-cache
 /render-agenda.js

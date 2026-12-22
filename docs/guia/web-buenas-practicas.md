@@ -17,8 +17,8 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
   primera carga. Al 2026-12-22 los siete bundles y el CSS suman ~630 KB brotli
   ya minificados (`bin/minificar-dist.js` imprime el detalle): no subas eso.
 - Lo que no se usa al abrir se carga a demanda (ya se hace con mallas, cursos
-  UC, OCR, pdf.js, landing, `profesor.js` para profesores y admin, y
-  `wrapped.js`). Si agregas algo grande, cárgalo diferido con
+  UC, OCR, pdf.js, landing, `profesor.js` para profesores y admin,
+  `wrapped.js` y `plan-carrera.js`). Si agregas algo grande, cárgalo diferido con
   `cargarBundleDiferido()` ([fuentes-js](fuentes-js.md)).
 - Una interacción debe responder en menos de 100 ms (meta INP ≤ 200 ms). No
   hagas trabajo pesado dentro del handler: primero el feedback visual, después

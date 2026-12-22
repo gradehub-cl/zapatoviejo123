@@ -33,6 +33,8 @@ const TOPES={
   'profesor.js':112*KB,
   // Diferido: se baja al ver la tarjeta del Wrapped en Inicio (wrapped-inicio.js).
   'wrapped.js':26*KB,
+  // Diferido: se baja al abrir «Planifica tu carrera» (herramientas-inicio.js).
+  'plan-carrera.js':12*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
   'render-agenda.js':19*KB,

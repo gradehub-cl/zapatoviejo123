@@ -169,6 +169,12 @@
     "src/wrapped/compartir.js",
     "src/wrapped/fin-de-archivo.js"
   ],
+  "plan-carrera.js": [
+    "src/plan-carrera/motor.js",
+    "src/plan-carrera/datos.js",
+    "src/plan-carrera/pantalla.js",
+    "src/plan-carrera/fin-de-archivo.js"
+  ],
   "app-session.js": [
     "src/app-session/cliente-y-politicas.js",
     "src/app-session/pantalla-acceso.js",
