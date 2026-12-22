@@ -464,6 +464,7 @@ function renderRamo(){
     }
   }
 
+  if(typeof pintarAyudantiasRamo==='function')pintarAyudantiasRamo(r);
   pintarProgramaPdfRamo(r);
 
   // La pauta oficial cambió y este ramo sigue con la vieja. No se toca nada sin
