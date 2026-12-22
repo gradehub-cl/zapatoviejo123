@@ -87,6 +87,28 @@ chk('descarta lo que no calza',igual(limpio,{carrera:'X',estados:{a:'aprobado'},
 chk('una cuenta sin plan no recibe el campo',!('planCarrera' in run('normalize({ramos:[],historial:[]})')));
 chk('un plan corrupto se quita sin tocar lo demás',(n=>!('planCarrera' in n)&&n.userName==='Persona Sintética')(run("normalize({userName:'Persona Sintética',ramos:[],historial:[],planCarrera:'x'})")));
 
+// «Armar horario» con la programación de una facultad, que se baja recién al
+// abrir el armador: la primera vez los ramos no llegaban (revisión 22-12-2026).
+const armado=(async()=>{
+  const r=await run(`(async()=>{
+    const antes={proximoOferta,proximoDueno,proximoAgregar,abrirProximoSemestre,ofertaSeccionesCargar,ofertaSeccionesDeMalla,proximoEsManual,closeModal,showToast,_planCarrera};
+    let datos=null,dueno='yo',llegar;const oferta={tenant:'ficticia',datos:()=>datos},pasos=[];
+    proximoOferta=()=>oferta;proximoDueno=()=>dueno;proximoEsManual=()=>false;closeModal=()=>{};
+    abrirProximoSemestre=()=>pasos.push('abre');proximoAgregar=s=>pasos.push(s);showToast=t=>pasos.push(t);
+    ofertaSeccionesCargar=()=>new Promise(r=>{llegar=()=>{datos={};r(datos);};});
+    ofertaSeccionesDeMalla=(d,o,nombres)=>nombres.filter(n=>n!=='Omega').map(n=>({sigla:n==='Alfa'?'TST1':'TST2',nombre:n}));
+    _planCarrera={plan:{tareas:[{nombre:'Alfa'},{nombre:'Beta'},{nombre:'Omega'},{nombre:'Después'}],pos:[0,0,0,1]}};
+    const probar=async cambiar=>{pasos.length=0;datos=null;dueno='yo';planArmarHorario();const enSeguida=pasos.join();cambiar&&cambiar();llegar();await null;await null;return [enSeguida,pasos.slice(1)];};
+    const normal=await probar(),otra=await probar(()=>{dueno='otra persona';});
+    pasos.length=0;datos={};planArmarHorario();const lista=pasos.slice(1);
+    ({proximoOferta,proximoDueno,proximoAgregar,abrirProximoSemestre,ofertaSeccionesCargar,ofertaSeccionesDeMalla,proximoEsManual,closeModal,showToast,_planCarrera}=antes);
+    return {normal,otra,lista};})()`);
+  chk('«Armar horario» espera la programación y lleva los ramos',r.normal[0]==='abre'&&igual(r.normal[1].slice(0,2),['TST1','TST2']));
+  chk('avisa cuántos no aparecen con ese nombre',/^1 ramo de tu plan no aparece/.test(r.normal[1][2]));
+  chk('si cambió la cuenta mientras bajaba, no agrega nada',r.otra[1].length===0);
+  chk('con la programación ya bajada los lleva altiro',igual(r.lista.slice(0,2),['TST1','TST2']));
+})();
+
 // Todas las mallas que hay: ninguna deja ramos fuera ni rompe el orden. Sin
 // semestres únicos el plan dura lo que dice la malla. Con ellos puede durar más:
 // si la UC dicta un ramo solo en el segundo semestre y la malla lo pone en uno
@@ -104,4 +126,4 @@ const r=run(`(()=>{S.ramos=[];S.historial=[];delete S.planCarrera;proximoSemestr
     }
   }planSemestreAnunciado=anunciado;return {n,mal,lento};})()`);
 chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${r.lento} ms la más lenta)${r.mal.length?': '+r.mal.slice(0,8).join(', '):''}`,r.n>500&&!r.mal.length);
-console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
+armado.catch(e=>chk('armar horario: '+e.message,false)).then(()=>{console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);});
