@@ -102,6 +102,20 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 
 `2026 GradeHub SpA`
 
+## Novedades de la versión 1.0.4 (What's New, ≤4000)
+
+> Solo nombra lo que ya está en `ios`. Si entran más cambios antes de compilar,
+> se agregan aquí antes de pegarlo en App Store Connect.
+
+```
+• La ficha de cada ramo es más clara: tus notas primero, lo que falta por revisar y lo que dicen del ramo y sus profes.
+• Arma tu próximo semestre bloqueando horas, fijando un profe o una sección y guardando un plan B.
+• Si estudias en la FEN, trae tus ramos, tus fechas y tus semestres pasados desde Docencia Web.
+• Los ramos de la TAV llevan sus propias ponderaciones, aparte del semestre.
+• Más mallas y las de Admisión 2027 al día.
+• Inicio abre más rápido y archivar el semestre en dos dispositivos ya no lo duplica.
+```
+
 ## Notas para el revisor (App Review Information → Notes)
 
 > El punto 4 se corrigió el 22-dic-2026: sin el permiso para Anthropic no se sube
