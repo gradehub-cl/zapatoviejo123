@@ -475,6 +475,18 @@ persona permite «Alarmas y recordatorios». Se pide una vez, al activarlos: con
 alarmas exactas sin permiso, el plugin abriría esa pantalla con cada nota
 guardada.
 
+El WebView de Android no trae `navigator.share` ni guarda descargas. El plugin
+`GradeHubCompartir` abre la hoja de compartir del sistema y
+`experiencia-nativa.js` define `navigator.share` con él; un archivo armado en el
+teléfono se guarda con `guardarArchivo(blob, nombre)`, nunca con un `<a download>`
+suelto. Un binario sin el plugin (hasta el versionCode 2) avisa que hay que
+actualizar.
+
+`gradehub.cl/unirse` abre la app (App Links, `.well-known/assetlinks.json`). La
+raíz no: ahí vuelven el login web y la recuperación de contraseña, y Android
+antes del 15 no sabe excluirlos por parámetro. Sin red y sin nada en caché se ve
+`android/sin-conexion.html`.
+
 **Publicar en Play:** desde la rama `ios`, que tiene el código nativo al día
 (`main` se quedó en `versionCode` 2 y sin los plugins de Mi UC y FEN). Sube
 `versionCode` en `android/app/build.gradle` si ese número ya se usó en Play y corre

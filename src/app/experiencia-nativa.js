@@ -38,7 +38,7 @@ function actualizarConexionNativa(){
   const propia=typeof currentUser!=='undefined'&&currentUser&&getCacheOwner()===currentUser.id;
   const sinRed=navigator.onLine===false&&propia&&S.onboardingDone;
   if(!aviso&&!sinRed)return;
-  if(!aviso){aviso=document.createElement('p');aviso.id='nativa-sin-red';aviso.className='nativa-conexion';aviso.setAttribute('role','status');aviso.textContent='Sin conexión · tus cambios quedan en este iPhone.';}
+  if(!aviso){aviso=document.createElement('p');aviso.id='nativa-sin-red';aviso.className='nativa-conexion';aviso.setAttribute('role','status');aviso.textContent='Sin conexión · tus cambios quedan en este '+(enAppIOS()?'iPhone':'teléfono')+'.';}
   const pantalla=document.querySelector('#screen-ramo.active')||document.getElementById('screen-'+currentTab);
   const contenido=pantalla?.querySelector('.scroll');
   if(contenido&&aviso.parentElement!==contenido)contenido.prepend(aviso);
@@ -93,6 +93,46 @@ function actualizarConexionNativa(){
   });
   programar();
 })();
+
+// Android: su WebView no trae navigator.share ni guarda descargas, así que
+// «Compartir» del Wrapped y exportar el calendario no hacían nada, y los links
+// solo se copiaban. El plugin abre la hoja de compartir del sistema; con
+// navigator.share definido acá, cada pantalla lo usa como en el iPhone.
+// El iPhone tiene uno del mismo nombre con otros métodos (wrapped-compartir.js).
+function pluginCompartir(){
+  return enAppNativa()&&!enAppIOS()&&window.Capacitor.Plugins?.GradeHubCompartir||null;
+}
+async function compartirAndroid({title,text,url,files}={}){
+  const datos={titulo:title||'',texto:[text,url].filter(Boolean).join(' ')};
+  const archivo=files&&files[0];
+  if(archivo){
+    datos.nombre=archivo.name;datos.tipo=(archivo.type||'application/octet-stream').split(';')[0];
+    datos.base64=await new Promise((ok,mal)=>{
+      const r=new FileReader();
+      r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>mal(r.error);
+      r.readAsDataURL(archivo);
+    });
+  }
+  await pluginCompartir().compartir(datos);
+}
+if(typeof navigator!=='undefined'&&pluginCompartir()&&typeof navigator.share!=='function'){
+  navigator.canShare=d=>!d?.files||d.files.length===1;
+  navigator.share=compartirAndroid;
+}
+// Guarda un archivo armado en el teléfono. Devuelve false si no se pudo: las
+// versiones de Android sin el plugin no tienen cómo, y se dice.
+function guardarArchivo(blob,nombre){
+  if(enAppNativa()&&!enAppIOS()){
+    if(!pluginCompartir()){showToast('Tu versión de la app no puede guardar archivos. Se arregla con la próxima actualización de Google Play.',true);return false;}
+    compartirAndroid({files:[new File([blob],nombre,{type:blob.type})]}).catch(()=>showToast('No pudimos preparar el archivo',true));
+    return true;
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=nombre;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  return true;
+}
 
 // Android: el botón o gesto «atrás» del sistema. Sin escucharlo, Capacitor
 // cierra la app aunque haya una hoja abierta. Lo que está encima se cierra
