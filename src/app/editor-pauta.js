@@ -101,13 +101,18 @@ let pautaRequisitosDraft=null;
 let pautaClaveNueva=0;
 // Una evaluación nueva todavía no tiene id: el requisito la nombra por clave.
 function claveFilaPauta(fila){if(!fila.clave)fila.clave=fila.id||('nueva-'+(++pautaClaveNueva));return fila.clave;}
-function textoNotaEditor(n){return Number.isFinite(n)?(Number.isInteger(n)?n.toFixed(1):String(n)).replace('.',','):'';}
+// Un entero se lee como hito de la escala («4,0» o «55»); 4,25 queda 4,25.
+function textoNotaEditor(n){return Number.isFinite(n)?(Number.isInteger(n)?notaDeEscala(n):String(n).replace('.',',')):'';}
+// El tope que propone el editor: un paso bajo la aprobación («3,9» o «54»).
+function topeEditorPorDefecto(){const e=escalaNotas();return notaDeEscala(e.aprueba-e.paso);}
+// La eximición propia parte en «sin riesgo» (nivelNota): 5,0 de 7 y 70 de 100.
+function minEximicionPorDefecto(){const e=escalaNotas(),v=e.aprueba+(e.max-e.aprueba)/3;return notaDeEscala(Math.round(v/e.paso)*e.paso);}
 function requisitosGrupoEditor(r){
   return (r.gates||[]).filter(g=>g.type==='group_min'&&g.origen==='editor').map(g=>({
     nombre:g.nombre||'',claves:[...(g.catIds||[])],min:textoNotaEditor(g.min),
-    efecto:g.efecto==='reemplazar'&&g.cap==='self'?'reemplazar':'tope',tope:g.cap==='self'?'3,9':textoNotaEditor(g.cap)}));
+    efecto:g.efecto==='reemplazar'&&g.cap==='self'?'reemplazar':'tope',tope:g.cap==='self'?topeEditorPorDefecto():textoNotaEditor(g.cap)}));
 }
-function requisitoGrupoVacio(){return {nombre:'',claves:[],min:notaDeAprobar(),efecto:'tope',tope:notaDeEscala(escalaNotas().aprueba-escalaNotas().paso)};}
+function requisitoGrupoVacio(){return {nombre:'',claves:[],min:notaDeAprobar(),efecto:'tope',tope:topeEditorPorDefecto()};}
 // Valida sin tocar el ramo. Un requisito sin nombre ni evaluaciones se ignora.
 function validarRequisitosGrupo(draft,filas,escala){
   const requisitos=[];
@@ -215,7 +220,7 @@ function eximicionEditor(r){
     return {programa:true,examen:e.examenIds[0],reparto:actual.length?'elegir':'todas',repartirEn:actual,defecto:idsDe(e.regla.repartirEn)};
   }
   const p=r.eximicionPropia,ids=new Set((r.categorias||[]).map(c=>c.id));
-  if(!p||!ids.has(p.examenId))return {activa:false,examen:'',segun:[],min:'5,0',minimos:[],asistencia:'',reparto:'todas',repartirEn:[]};
+  if(!p||!ids.has(p.examenId))return {activa:false,examen:'',segun:[],min:minEximicionPorDefecto(),minimos:[],asistencia:'',reparto:'todas',repartirEn:[]};
   const repartirEn=(Array.isArray(p.repartirEn)?p.repartirEn:[]).filter(id=>ids.has(id)&&id!==p.examenId);
   return {activa:true,examen:p.examenId,segun:(p.segun||[]).filter(id=>ids.has(id)),min:textoNotaEditor(p.min),
     minimos:(p.minimos||[]).filter(m=>ids.has(m.catId)).map(m=>({clave:m.catId,min:textoNotaEditor(m.min)})),
