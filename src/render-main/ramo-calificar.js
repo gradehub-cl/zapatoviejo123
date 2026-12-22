@@ -152,9 +152,9 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
  const cuenta=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content'),version=++versionCalificarRamo;if(!caja)return false;
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
   &&JSON.stringify(contextoCalificarRamo(r,periodo))===JSON.stringify(c);
- const cerrar=()=>alVolver?alVolver():closeModal();
+ const cerrar=(guardado=false)=>alVolver?alVolver(guardado):closeModal();
  caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>`;
- caja.querySelector('[data-rc-cerrar]').onclick=cerrar;openModal();
+ caja.querySelector('[data-rc-cerrar]').onclick=()=>cerrar();openModal();
  try{
   const [{data:estado,error},subtitulo,recomendar]=await Promise.all([cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c)),subtituloCalificarRamo(r,c),preguntaRecomendarRamo(r,c.tenant)]);if(error)throw error;if(!vigente()||!caja.querySelector('[data-rc-cerrar]'))return false;
   if(!estado?.puede_calificar)throw Error('no disponible');
@@ -203,7 +203,7 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
    // Desmarcar una escrita propia la quita; una sugerida queda como opción.
    if(e.target.matches('[name=escrita]:not([data-rc-sugerida])')&&!e.target.checked)e.target.closest('label').remove();
    limitar();
-  });limitar();form.querySelector('[data-rc-cancelar]').onclick=cerrar;
+  });limitar();form.querySelector('[data-rc-cancelar]').onclick=()=>cerrar();
   const contarOtro=()=>{form.querySelector('.rc-otro-cuenta').textContent=[...textoOtro.value].length+'/40';};
   // Lo escrito pasa a ser una etiqueta marcada y «Otro» vuelve a quedar libre.
   const agregarEscrita=()=>{
@@ -227,12 +227,16 @@ async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
    if(enviando||!vigente()||!form.isConnected)return;enviando=true;const botones=[...form.querySelectorAll('button')];botones.forEach(b=>b.disabled=true);mensaje.textContent='';
    try{
     const {error}=await cliente.rpc(rpc,args);if(error)throw error;if(!vigente()||!form.isConnected)return;
-    marcarAvisoCalificarRamo(c);invalidarResumenRamo(c.tenant,c.clave);cerrar();showToast(rpc==='ramo_calificacion_borrar'?'Borramos tu opinión':'Tu opinión quedó guardada');
+    marcarAvisoCalificarRamo(c);invalidarResumenRamo(c.tenant,c.clave);const dicho=cerrar(true)===true;if(!dicho)showToast(rpc==='ramo_calificacion_borrar'?'Borramos tu opinión':'Tu opinión quedó guardada');
     if(S.ramos.includes(r)&&currentRamoId===r.id){const opinion=consultarCalificacionRamoFicha(r);renderDocenteRamo(r,opinion);pintarResumenRamoFicha(r,opinion);}
    }catch(e){if(vigente()&&form.isConnected){mensaje.textContent=errorCalificarRamo(e);botones.forEach(b=>b.disabled=false);enviando=false;}}
   };
   form.onsubmit=e=>{
-   e.preventDefault();try{
+   e.preventDefault();
+   // Dice cuál falta y lleva ahí: con cuatro preguntas, «Responde todas» obligaba a buscarla.
+   const falta=[...form.querySelectorAll('fieldset')].find(f=>f.querySelector('input[type=radio]')&&!f.querySelector('input[type=radio]:checked'));
+   if(falta){mensaje.textContent=`Falta responder: ${falta.querySelector('legend').textContent.trim()}`;enfocarEnHoja(falta.querySelector('input'));return;}
+   try{
     const valor=n=>form.querySelector(`[name=${n}]:checked`)?.value;
     const rec=valor('recomienda'),asis=valor('asistencia');
     const comunes={facilidad:Number(valor('facilidad')),
@@ -259,17 +263,30 @@ async function ofrecerCalificarRamoTrasProfesor(r){
   caja.querySelector('[data-rc-no]').onclick=closeModal;caja.querySelector('[data-rc-si]').onclick=()=>abrirCalificarRamo(r);marcarAvisoCalificarRamo(c);openModal();enfocarEnHoja(caja.querySelector('[data-rc-si]'));return true;
  }catch(e){return false;}
 }
-async function ofrecerCalificarRamosCerrados(ramos,periodo){
- if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor())return;
- let elegibles=ramos.filter(r=>!r.cierreIncompleto&&contextoCalificarRamo(r,periodo));if(!elegibles.length||typeof supabaseClient==='undefined'||!supabaseClient)return;
+// De esos ramos, los que se pueden calificar y todavía no tienen tu opinión.
+async function ramosPorOpinar(ramos,periodo){
+ if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||typeof supabaseClient==='undefined'||!supabaseClient)return [];
+ const elegibles=ramos.filter(r=>!r.cierreIncompleto&&contextoCalificarRamo(r,periodo));if(!elegibles.length)return [];
  const cuenta=currentUser.id,cliente=supabaseClient;
- try{
-  const estados=await Promise.all(elegibles.map(r=>cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(contextoCalificarRamo(r,periodo)))));
-  if(currentUser?.id!==cuenta||supabaseClient!==cliente||document.getElementById('modal').classList.contains('open'))return;
-  elegibles=elegibles.filter((r,i)=>!estados[i].error&&estados[i].data?.puede_calificar&&!estados[i].data.mia);
- }catch(e){return;}
- if(!elegibles.length)return;
+ const estados=await Promise.all(elegibles.map(r=>cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(contextoCalificarRamo(r,periodo)))));
+ if(currentUser?.id!==cuenta||supabaseClient!==cliente)return [];
+ return elegibles.filter((r,i)=>!estados[i].error&&estados[i].data?.puede_calificar&&!estados[i].data.mia);
+}
+async function ofrecerCalificarRamosCerrados(ramos,periodo){
+ let pendientes;
+ try{pendientes=await ramosPorOpinar(ramos,periodo);}catch(e){return;}
+ if(!pendientes.length||document.getElementById('modal').classList.contains('open'))return;
  const caja=document.getElementById('modal-content');if(!caja)return;
- caja.innerHTML=`<div class="modal-title">¿Cómo fueron tus ramos?</div><p>Si quieres, deja tu opinión de los que cerraste.</p><div class="rc-cerrados">${elegibles.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>Ahora no</button></div>`;
- caja.querySelector('[data-rc-no]').onclick=closeModal;caja.querySelectorAll('[data-rc-ramo]').forEach(b=>b.onclick=()=>abrirCalificarRamo(elegibles[Number(b.dataset.rcRamo)],{periodo,alVolver:()=>ofrecerCalificarRamosCerrados(ramos,periodo)}));openModal();
+ // Al volver del formulario la hoja sigue abierta: se pinta de nuevo la lista,
+ // sin el ramo recién opinado. Antes se consultaba todo otra vez y, como la
+ // hoja estaba abierta, no pasaba nada: «Cancelar» y «Guardar» quedaban pegados.
+ const pintar=(otro=false)=>{
+  if(!pendientes.length){closeModal();return;}
+  caja.innerHTML=`<div class="modal-title">${otro?'¿Y los otros?':'¿Cómo fueron tus ramos?'}</div><p>${otro?'Tu opinión ya está guardada.':'Son pocas preguntas por ramo. Tu nombre no aparece.'}</p><div class="rc-cerrados">${pendientes.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>${otro?'Listo':'Ahora no'}</button></div>`;
+  caja.querySelector('[data-rc-no]').onclick=closeModal;
+  caja.querySelectorAll('[data-rc-ramo]').forEach(b=>b.onclick=()=>{const r=pendientes[Number(b.dataset.rcRamo)];
+   abrirCalificarRamo(r,{periodo,alVolver:guardado=>{if(guardado)pendientes=pendientes.filter(x=>x!==r);return pintar(!!guardado);}});});
+  openModal();return otro; // true: la hoja ya dice que se guardó y el aviso taparía la lista
+ };
+ pintar();
 }

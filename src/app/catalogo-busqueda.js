@@ -64,7 +64,62 @@ function ordenBusquedaCatalogo(indice,semActual){
   indice.ordenes.set(sem,filas);
   return filas;
 }
+// La misma consulta escrita de otra forma, para cuando tal cual no hay nada:
+// «MAT 1620» o «mat-1620» son MAT1620, «calculo2» es «calculo 2» y «calculo
+// dos» también. Nunca cambia ni reordena una búsqueda que ya encontraba algo.
+const NUMEROS_BUSQUEDA={uno:'1',dos:'2',tres:'3',cuatro:'4',cinco:'5'};
+function unirSiglaBusqueda(t){return t.replace(/^([a-z]{2,4})[\s.\-]+(\d{2,4}[a-z]?)$/,'$1$2');}
+function consultasEquivalentes(q){
+  const n=normName(q).replace(/\s+/g,' '),out=[];
+  for(const v of [unirSiglaBusqueda(n),n.replace(/([a-z]{3,})(\d{1,2})(?![0-9a-z])/g,'$1 $2'),
+    n.split(' ').map((t,i)=>i&&NUMEROS_BUSQUEDA[t]||t).join(' ')])if(v&&v!==n&&!out.includes(v))out.push(v);
+  return out;
+}
 function searchCatalog(q,tenant,carrera,semActual){
+  let res=filasDeCatalogo(q,tenant,carrera,semActual);
+  if(!res.length&&normName(q))for(const v of consultasEquivalentes(q)){
+    res=filasDeCatalogo(v,tenant,carrera,semActual);if(res.length)break;
+  }
+  return res;
+}
+// Letras de diferencia entre dos palabras (cambiar, sobrar, faltar o dos dadas
+// vuelta), hasta `max`; más que eso devuelve max+1.
+function letrasDeDiferencia(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let ante=[],prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    const fila=[i];let menor=i;
+    for(let j=1;j<=b.length;j++){
+      let v=Math.min(prev[j]+1,fila[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,ante[j-2]+1);
+      fila[j]=v;if(v<menor)menor=v;
+    }
+    if(menor>max)return max+1;
+    ante=prev;prev=fila;
+  }
+  return prev[b.length];
+}
+// Ramos con un nombre parecido al que se escribió («algebra lienal»). Solo para
+// ofrecer algo cuando no hay resultados, y siempre dicho como duda: quien llama
+// no los presenta como si fueran lo que se buscó. Una letra de diferencia por
+// palabra, dos desde ocho letras; las cortas y los números, exactos.
+function ramosParecidos(q,tenant,carrera,semActual,max=4){
+  const tokens=normBusqueda(normName(q).replace(/[^a-z0-9ñ ]+/g,' ')).split(/\s+/).filter(t=>t&&!ENLACES_BUSQUEDA.has(t));
+  if(!tokens.some(t=>t.length>=4))return [];
+  const out=[];
+  for(const f of ordenBusquedaCatalogo(indiceBusquedaCatalogo(tenant,carrera),semActual)){
+    const palabras=f.busqueda.split(' ');let suma=0;
+    for(const t of tokens){
+      let d=9;
+      if(!(t.length>3)||/^\d/.test(t))d=palabras.includes(t)?0:9;
+      else{const tope=t.length>7?2:1;for(const p of palabras){const x=p.startsWith(t)?0:letrasDeDiferencia(t,p,tope);if(x<=tope&&x<d)d=x;if(!d)break;}}
+      suma+=d;if(suma>3)break;
+    }
+    if(suma<=3)out.push({fila:f.ramo,suma,sobran:palabras.length-tokens.length});
+  }
+  return out.sort((a,b)=>a.suma-b.suma||a.sobran-b.sobran).slice(0,max).map(x=>x.fila);
+}
+function filasDeCatalogo(q,tenant,carrera,semActual){
   const indice=indiceBusquedaCatalogo(tenant,carrera),todos=indice.todos;
   const nq=normName(q);
   // La consulta vacía se usa al abrir el selector. Aprovecha ese momento para

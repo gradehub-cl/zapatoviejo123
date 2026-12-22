@@ -8453,6 +8453,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .rc-nombre.rr-sigla{margin:-10px 0 14px;font-size:.9375rem;font-weight:500;color:var(--fg2);font-variant-numeric:tabular-nums;}
 :root .rr-cifras-linea{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 8px;line-height:1.4;font-size:.875rem;color:var(--fg2);}
 :root .rr-cifras-linea b{color:var(--fg);font-variant-numeric:tabular-nums;}
+:root .rp-fuentes{font-size:.75rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+:root .rp-mas-ramos{display:block;min-height:44px;margin:0 auto;}
+:root .rp-lista .rp-opinar{margin-top:16px;}
+:root .rp-opinar .bo-nombre{white-space:normal;}
 :root .rp-pocos,:root .rp-vacio{margin:0;font-size:.8125rem;color:var(--fg2);}
 :root .rp-vacio{margin:16px 0;}
 :root .rp-coord{display:block;padding-top:10px;border-top:1px solid var(--border);font-size:.8125rem;color:var(--fg2);}
