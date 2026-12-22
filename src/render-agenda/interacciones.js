@@ -73,6 +73,8 @@ function activarAccionesAgenda(body){
     else if(accion==='toggle-rendidas')toggleRendidasAgenda();
     else if(accion==='toggle-restantes')toggleRestantesAgenda();
     else if(accion==='toggle-pendientes')togglePendientesAgenda();
+    else if(accion==='activar-avisos')activarAvisosDesdeAgenda();
+    else if(accion==='descartar-avisos')descartarOfertaAvisos();
     else if(accion==='ver-plan')abrirPlanEstudio();
     else if(accion==='agregar-evaluacion'){
       openRamo(boton.dataset.ramoId);

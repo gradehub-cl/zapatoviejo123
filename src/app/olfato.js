@@ -92,7 +92,7 @@ async function alternarAvisosPruebas(){
     try{await ln.changeExactNotificationSetting();}catch(e){}
   }
   await programarAvisosPruebas();sincronizarActividadesPrueba();pintarAvisosPruebas();
-  if(estado)estado.textContent=await alarmaExactaPermitida(ln)?'Listo. Te avisaremos antes de cada evaluación que tenga hora.'
+  if(estado)estado.textContent=await alarmaExactaPermitida(ln)?'Listo. Te avisaremos la noche anterior y, si anotaste la hora, también ese día.'
     :'Listo. Sin «Alarmas y recordatorios», Android puede atrasar un poco los avisos.';
   track('avisos_pruebas_activados');
   return true;

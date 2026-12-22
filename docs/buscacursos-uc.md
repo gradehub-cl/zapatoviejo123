@@ -191,7 +191,10 @@ no se copió su código ni sus estructuras. Tampoco se reutilizó un repo sin li
 Lo que se construyó encima vive aparte: los requisitos se leen de catalogo.uc.cl
 con `bin/catalogo-uc-requisitos.js` (a mano, una petición por sigla) hacia
 `catalogo_uc_requisitos` y los interpreta `src/app/requisitos-uc.js`; el armador
-está en `src/app/armador-horario.js` y `src/app/proximo-semestre.js`. Los tres
+está en `src/app/armador-horario.js` y `src/app/proximo-semestre.js`. «Planifica tu
+carrera» (`src/plan-carrera/`) usa los mismos requisitos y, para saber en qué
+semestre del año se dicta un ramo, la función `ramos_uc_periodos`
+(`supabase/ramos_uc_periodos.sql`, en `main`), que solo cuenta los períodos ya leídos. Los tres
 respaldos existentes se mantienen intactos.
 
 ### Aviso MIT de las referencias
