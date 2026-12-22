@@ -226,9 +226,7 @@ function borrarResumenWidgets(){
     try{const r=p.sincronizarActividades({actividades:[]});if(r&&typeof r.catch==='function')r.catch(()=>{});}catch(e){}
   }
   // En Android no hay widgets, pero los avisos de la cuenta que salió igual se van.
-  const ln=pluginNotificaciones();
-  if(ln)Promise.resolve(ln.getPending()).then(r=>{const ids=((r&&r.notifications)||[]).filter(n=>n&&n.extra&&n.extra.gradehub==='prueba').map(n=>({id:n.id}));
-    return ids.length?ln.cancel({notifications:ids}):null;}).catch(()=>{});
+  cancelarAvisosCuenta();
 }
 // Tocar un widget abre la pantalla exacta: cl.gradehub.app://ramo/<id>,
 // ://agenda, ://estadisticas o ://inicio. Un ramo que ya no existe deja en Inicio.
