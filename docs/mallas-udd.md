@@ -9,7 +9,7 @@ leyeron por posición, una columna por encabezado "Semestre N", y cada malla se
 comparó contra la imagen del PDF. Son los planes publicados al consultar
 ("UDD Futuro"), sin atribuirles una cohorte que el documento no declara.
 
-En GradeHub: 47 opciones declarables, 46 con malla, 1.203 ramos únicos (contado
+En GradeHub: 63 opciones declarables, 62 con malla, 1.400 ramos únicos (contado
 el 2026-12-22).
 
 | Opción en GradeHub | Código | PDF |
@@ -369,6 +369,97 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
   (`curso_notas`, cada dispositivo retira su clave anterior) y la clave de las
   calificaciones de ramo y profe del semestre en curso.
 
+## Revisión del 2026-12-22: Admisión 2027
+
+Entre noviembre y el 14 de diciembre de 2026 la UDD reemplazó casi todos los PDF
+de `udd.cl/mallas/` en la misma URL, sin declarar cohorte. La carrera cuya malla
+cambió queda en dos opciones: la anterior con `hastaIngreso:2026` y la nueva
+«(plan 2027)» con `desdeIngreso:2027` y código `…-2027`. Quien ya la eligió
+conserva su código, su malla y sus siglas.
+
+| Carrera | Qué cambió |
+|---|---|
+| Derecho, Arquitectura, Cine, Kinesiología, Obstetricia, Química y Farmacia, Tecnología Médica (cuatro especialidades) | Malla rediseñada. Arquitectura pasa de 11 a 10 semestres |
+| Enfermería | Rediseñada, y ahora igual en Santiago y Concepción: una sola opción |
+| Bachillerato en Derecho, Bachillerato en Enfermería | Cambian varios ramos de los dos semestres |
+| Ingeniería Comercial, GBA, Negocios y Ciencia de Datos | «Emprendimiento I/II» («Entrepreneurship I/II» en GBA) y «Visualización de Datos» reemplazan nombres; Práctica Operativa en 4°. GBA ya no dibuja Capstone ni Inserción Laboral |
+
+Corregidas en su sitio, porque son opciones nuevas de 2027 o cambia un detalle:
+
+- Dobles de Comercial con Derecho y con Psicología («Nuevo 2027»). El de
+  Psicología ya no dibuja niveles de inglés por semestre.
+- «Chile y el Mundo, Raíces y Futuro» se suma a los bachilleratos en Diseño (2°),
+  Ingeniería Comercial (1°) y Psicología (1°).
+- Odontología: «Semana i» pasa de 4° a 3° en las dos sedes.
+
+Se compararon y siguen iguales: Ciencia Política, Diseño (cuatro menciones),
+Geología, las ingenierías y su Plan Común, Nutrición, Pedagogía Básica,
+Párvulos, Periodismo, Psicología, Publicidad, Publicidad + Comercial, Terapia
+Ocupacional, Bachillerato en Medicina y el doble Comercial + Diseño. Medicina
+sigue publicando anillos sin ramos por semestre.
+
+Transcripción de los planes nuevos: «Identidad Profesional y Competencias
+digitales» va con mayúscula, y los internados de Kinesiología, que el documento
+lista bajo un solo título, van con su nombre completo en 9°. Fuera: menciones de
+6° a 8° de Arquitectura; 9° de Derecho, que son electivos; 9° y 10° de Química y
+Farmacia, y 10° de Tecnología Médica (Práctica Electiva / Electivo Major e Hito
+Profesional). Los planes rediseñados no llevan siglas hasta que sus programas se
+publiquen; los tres de Economía y Negocios conservan las de los ramos que no
+cambiaron de nombre.
+
+SHA-256 de los PDF de esta revisión:
+
+```text
+be2e09c7d3bc76d5b38c1e28fb3911969f9704117694b834fbd973ea0e6afc3f  arquitectura.pdf
+dfc121f75901f4f0cbf26eaf53050b6f598dc84262afc513a026932446128479  bachillerato_cienciasjuridicas.pdf
+e3ca89478dab31edb8882d53ceb822d5e0461d6d991573c4d00c32e95c5a152e  bachillerato_diseno.pdf
+3f1d53c07a9591e5d6c99d9e866de30a9fd4d5cddb8dcd53a83db51b28c7b7b8  bachillerato_ingcomercial.pdf
+012e33d75a7c514a087b1e14e066c00bb98dc43357dd92d29fbf3383c3996599  bachillerato_medicina.pdf
+baf436cf122eb1b384a6f074fcb6278d06026a9a08d5dea05fcacd5857a5d67a  bachillerato_psicologia.pdf
+782784f0d06c05d74e61f60b71f0fa97648d3861634fa1ab083eabfbd7ace6a4  cienciapoliticaypoliticaspublicas.pdf
+3eab25a6650e2965079d555cefd726a8304b1b8c26b05a27e0eec6b0ae3fd90c  cine.pdf
+fe4307811cc834c6f2e89ed585a14c4609d2ce85647f7d4ecf302c42f2a65020  civil_en_mineria.pdf
+e6e19a162900de562402ec91dadc608c97b7e273d83da7b420a4ff952d1549a0  civil_industrial.pdf
+87d7c31b96e413c9a3778df7862906356e427314a2e1988ee527da74ab25482a  Civil_Informatica_e_Innovacion.pdf
+adde9988534673ba23167d12a154c4876e0a50547773baca1725f49d1e9fd2b9  derecho.pdf
+b6534a609ec24fe1662dfd48aa0b3d952cdb7be54f07c1bc10009c46346e2fe1  diseno.pdf
+806962ea5728196fe6fdec61ff118561cb364c353a252889d76f150acbaf836f  Doblegrado_IngComercial+Derecho.pdf
+70e315db68e25af2d031663ee941185e9a6df5c2cd0c46f8fdc3ef98a3d5acf2  Dobletitulo_IngComercial+Diseno.pdf
+cdcde497f40b4f3690dc1897e9659fcb91245de793f10e8f00f2f13522c0b5b0  Dobletitulo_IngComercial+Psicologia.pdf
+e55e0740e4b82bb40deacb54a53055a5d40a8584e6cecf207e5c23d5e32d75fb  enfermeria_ccp.pdf
+114de7a74a918a09530c3f21f5d812f5ac99d46555dc2e3283b3ead2244671cb  enfermeria_scl.pdf
+6c5c0e42f4159b10bfad4c137c5184044ee6470d5b6c5c5f91f92c47d2e717b3  gba.pdf
+4ed9dc85576fc4eeddacbf25e08a68eb39a4cf77021a5296f29cc4026da389e0  geologia.pdf
+6b0f19611b1987daf0577b258dda3d4f89fe0d1a86a3792c572d5e71ff63c8f0  ing_informatica_ia.pdf
+2747fbdbc1e0aa9413a01c08a5db8a3ece9e0c47aca138468f688f9dbd78ed6e  ingbiomedicina.pdf
+68959b5edad2f839671d94013852959a8148daa59cff25a3cd098df9fa3eb129  ingcomercial.pdf
+3faab368590d6ab08d2bd8c5f926f085ea782ee6b5925323a8be6e91502115bb  ingenieriacivilobrasciviles.pdf
+a7339530cab740938218a856d7876eb1c420a8d4bdbc2361324a07c331392a31  ingenieriacivilplancomun.pdf
+0890b47962a22372fb47074247645c0b0c4e42122ca5491ad42ce32cad2a1fcc  kinesiologia_ccp.pdf
+7739a8c1d43e64fd9c6317cb2aa162174df58ba21d6c7027c4083e4f428e1d36  kinesiologia_scl.pdf
+8ce7273852e19ff36db0171fdb3e00574e36f5598ea7aa0c71b46a00f82516f1  medicina.pdf
+c561f5eb95e1ae2d861b562ef107680a488738528c1410574dd1306f2f029b7f  ncd.pdf
+74b11f68789ab1b23acbd3b90d54f3e9abbf41bb0951fdd1cd327ac0f7ca10fc  nutricion_scl.pdf
+af3806063aa21e4456f14a9c46e1ea43494c20c0d815d34763f0d8410850bddf  obstetricia.pdf
+54678d658e28fd2ff3f3c8a6b5bf39967914776712444c4872564e68dd67f092  odontologia_ccp.pdf
+9278d780c162b492e5fba412e916f7dc42c55350f023ad7020775c856c5db514  odontologia_scl.pdf
+94b8c3864748ada37bd1bc8b395efa229cb17690be0aa85f5ccc7f5549fd6b69  parvulos.pdf
+4b92dce3983028535556ee6d9231c0cef2c9a2cecb75ab88bf010c69e6ea59d8  parvulos_M1.pdf
+98e6dfd6fcfe0d7b3b160552db68c742cd5a6bbc4acf21fe29aa17e3a95252b2  parvulos_M2.pdf
+77e242910985654ea6fee089e225232ac6f3035d8c9213be7dd0e6d1f7e620f9  parvulos_M3.pdf
+f36c60022cca01a9e73822efe484e94576733de49e951e38834aaeda2420e99f  Pedagogia_Basica.pdf
+b6d0b6396c30c5d0b3fffeec5fe05f03758117999d03d7c26effc6cb0018c8db  periodismo.pdf
+a0789959d342890f22e09fa6659280990434244eebc6ac8122731d0a10a9847b  psicologia.pdf
+738a4167d727d28bd7865663bc6a8d3375a683ddec7be23e3811d831e1fa8e06  publicidad.pdf
+b351dc91bdeb637ef5d4a650be51a4816550ecfbef8800759c7d7f12802991d3  publicidadingenieriacomercial.pdf
+654c22ae7c1e6e14d11e2c918c9c9b160d5faee5f90a3bdeec62500120505d49  quimicayfarmacia.pdf
+c44562ba1258396e96186c4139cea8972f4b0c58a7de56b0bd68a72d3eae1cb4  tecmedica_bioanalisis.pdf
+cfe1ef64695c9ef1eee403a4f22c696d6f04c7a2bbc4e3792a776daf721039e3  tecmedica_imagenologia.pdf
+4f1a4d782f8b8b36962e215bf77e170d2103c309faa9ad28e3589305b79724b9  tecmedica_morfofisiopatologia.pdf
+82bbaf3c9017a5b35b2e40317cf9a27d76e4e953c73182fdc4960a9ed7540851  tecmedica_oftalmologia.pdf
+e545ba5953009f04b9dfcd9332eeaf905ec1a897d60704119662cf84e311fda4  terapiaocupacional.pdf
+```
+
 ## Pendientes que requieren otra fuente o decisión
 
 - **Reglas de nota.** El art. 35 del Reglamento Académico del Alumno Regular de
@@ -399,7 +490,8 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
 
 ## Identificación de los PDF revisados
 
-SHA-256 del archivo descargado, para reconocer cambios posteriores en una URL
+Los de octubre de 2026 (los de Admisión 2027 están en la revisión del 22 de
+diciembre). SHA-256 del archivo descargado, para reconocer cambios posteriores en una URL
 que no declara versión:
 
 ```text
