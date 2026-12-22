@@ -1293,9 +1293,9 @@ function cierreGrupoHTML(d){
   }else{
     frase='Así les fue este semestre';
     const cifras=[];
-    if(Number.isFinite(n.notas)&&n.notas>0)cifras.push(cifraGrupo(numeroGrupo(n.notas),'Notas anotadas',n.notas_personas<n.comparten?`entre ${n.notas_personas} personas`:'entre todos'));
+    if(Number.isFinite(n.notas)&&n.notas>0)cifras.push(cifraGrupo(numeroGrupo(n.notas),n.notas===1?'Nota anotada':'Notas anotadas',n.notas_personas<n.comparten?`entre ${n.notas_personas} ${n.notas_personas===1?'persona':'personas'}`:'entre todos'));
     if(Number.isFinite(n.promedio))cifras.push(cifraGrupo(notaConComa(Number(n.promedio).toFixed(1)),'Promedio del grupo','promediando a cada uno'));
-    if(Number.isFinite(n.ramos)&&n.ramos>0)cifras.push(cifraGrupo(numeroGrupo(n.ramos),'Ramos con nota'));
+    if(Number.isFinite(n.ramos)&&n.ramos>0)cifras.push(cifraGrupo(numeroGrupo(n.ramos),n.ramos===1?'Ramo con nota':'Ramos con nota'));
     cifras.push(cifraGrupo(`${n.comparten} de ${n.miembros||quienes}`,'Comparten notas'));
     const comun=Array.isArray(n.en_comun)?n.en_comun.filter(r=>r&&Number.isFinite(r.promedio)):[];
     cuerpo=`<dl class="grupo-cifras">${cifras.join('')}</dl>
@@ -1407,7 +1407,7 @@ function asistenciaSalaHTML(d,ev){
   if(yo)van.unshift({yo:true});
   const no=resp.filter(a=>a.va===false&&!a.yo).length;
   const boton=(va,texto)=>`<button type="button" class="grupo-voy${va?' si':''}" data-amigos="reserva-voy" data-id="${esc(d.id)}" data-reserva="${esc(ev.id)}" data-va="${va}" aria-pressed="${yo===va}">${texto}</button>`;
-  const linea=[van.length?`${van.length===1&&van[0].yo?'Vas tú':'Van '+participantesGrupo(van).replace(/^Tú(?=[ ,])/,'tú')}`:'Nadie ha dicho que va',no?(no===1?'1 no puede':no+' no pueden'):''].filter(Boolean).join(' · ');
+  const linea=[van.length?`${van.length===1&&van[0].yo?'Vas tú':(van.length===1?'Va ':'Van ')+participantesGrupo(van).replace(/^Tú(?=[ ,])/,'tú')}`:'Nadie ha dicho que va',no?(no===1?'1 no puede':no+' no pueden'):''].filter(Boolean).join(' · ');
   return `<div class="grupo-voy-fila" role="group" aria-label="¿Vas a la sala?">${boton(true,'Voy')}${boton(false,'No puedo')}</div>
     <p class="grupo-voy-quienes" aria-live="polite">${esc(linea)}</p>`;
 }

@@ -136,8 +136,8 @@ function verCambioDePauta(ramoId){
   const cambio=cambioDePauta(r);if(!cambio)return;
   const fila=c=>{
     if(c.tipo==='regla')return `<li>${esc(c.nombre)}</li>`;
-    if(c.tipo==='peso')return `<li><b>${esc(c.nombre)}</b>: ${r2(c.antes)}% → <b>${r2(c.despues)}%</b></li>`;
-    if(c.tipo==='llega')return `<li><b>${esc(c.nombre)}</b>: nueva, ${r2(c.despues)}%</li>`;
+    if(c.tipo==='peso')return `<li><b>${esc(c.nombre)}</b>: ${pesoTexto(c.antes)}% → <b>${pesoTexto(c.despues)}%</b></li>`;
+    if(c.tipo==='llega')return `<li><b>${esc(c.nombre)}</b>: nueva, ${pesoTexto(c.despues)}%</li>`;
     return `<li><b>${esc(c.nombre)}</b>: ya no está en el catálogo</li>`;
   };
   const aviso=cambio.notasFueraDePauta

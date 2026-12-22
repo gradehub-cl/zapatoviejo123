@@ -230,7 +230,7 @@ function textoDescarte(cat,descarte){
   const notas=descarte.dropped||[];
   const cantidad=notas.length;
   const propia=cat.descarteOrigen==='editor';
-  const lista=notas.map(n=>`${n.name} (${fmt(n.value)})`).join(', ');
+  const lista=notas.map(n=>`${n.name} (${fmtNota(n.value)})`).join(', ');
   const regla=cat.dropLowest||{};
   let redondeo='';
   if(typeof regla.fraction==='number'){
@@ -382,7 +382,7 @@ function fraseInicio(fecha=new Date()){
 function contextoVinculoRamo(r){
   const link=referenciaRamoVinculado(r),partes=partesDelVinculo(r);
   if(!link?.sigla||!partes)return null;
-  if(!partes.externo.ramo)return {link,soloCatedra:true,falta:true,html:`Tu nota final incluye un ${r2(link.peso)}% del ${esc(link.ramo)}. Agrégalo para verla completa`};
+  if(!partes.externo.ramo)return {link,soloCatedra:true,falta:true,html:`Tu nota final incluye un ${pesoTexto(link.peso)}% del ${esc(link.ramo)}. Agrégalo para verla completa`};
   if(partes.externo.valor===null)return {link,soloCatedra:true,falta:false,html:`Agrega notas en ${esc(link.ramo)} para ver la nota combinada. Por ahora, solo cátedra`};
   const propia=partes.propio.valor,externa=partes.externo.valor;
   const estado=(v)=>v===null?'sin notas':notaFinalOficial(v,r)<partes.min?'bajo el mínimo':'cumple el mínimo';

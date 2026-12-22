@@ -93,7 +93,7 @@ function pesoEventoAgenda(e){
 function textoSalaEvaluacion(sala){
   const s=typeof sala==='string'?sala.trim():'';
   if(!s)return '';
-  return /^(sala|aula|auditorio|aud\.|lab|laboratorio|edificio|edif\.|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)\b/i.test(s)?s:'Sala '+s;
+  return /^(?:(?:sala|aula|auditorio|lab|laboratorio|edificio|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)\b|(?:aud|edif)\.)/i.test(s)?s:'Sala '+s;
 }
 function salaVisible(item){
   return item&&typeof salaEvaluacionDisponible==='function'&&salaEvaluacionDisponible()?textoSalaEvaluacion(salaEvaluacion(item)||item.sala):'';

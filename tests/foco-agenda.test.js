@@ -302,6 +302,17 @@ chk('una evaluación rendida explica la nota registrada, no una meta que ya no n
   /Nota registrada/.test(detalleRendido) && /5,4/.test(detalleRendido) && !/para aprobar/.test(detalleRendido));
 chk('una evaluación rendida mantiene la próxima evaluación a mano',
   /Después/.test(detalleRendido) && /siguiente/.test(detalleRendido));
+// "Después" desde una rendida usa la cronología de la Agenda: sin hora es fin del día.
+const conHora=(nombre,fecha,hora,pendiente=true)=>({...evento(nombre,30,10),fecha,hora,pending:pendiente});
+const rendidaManana={...conHora('rendida-10',iso(4),'10:00',false),notas:[{id:'n-r10',nombre:'I1',valor:5,peso:1}]};
+const tareaMismoDia=withPriority(conHora('Tarea mismo día',iso(4),null));
+const examenLuego=withPriority(conHora('Examen',iso(12),'09:00'));
+chk('desde una rendida con hora, la pendiente sin hora del mismo día viene después',
+  !!siguienteEvaluacionAgenda && siguienteEvaluacionAgenda(rendidaManana,[examenLuego,tareaMismoDia])?.cat.nombre==='Tarea mismo día');
+const rendidaSinHora={...conHora('rendida-sin-hora',iso(4),null,false),notas:[{id:'n-rsh',nombre:'I1',valor:5,peso:1}]};
+const controlMismoDia=withPriority(conHora('Control 15:00',iso(4),'15:00'));
+chk('desde una rendida sin hora, la del mismo día con hora ya no viene después',
+  !!siguienteEvaluacionAgenda && siguienteEvaluacionAgenda(rendidaSinHora,[controlMismoDia,examenLuego])?.cat.nombre==='Examen');
 const agendaRendidaHTML=funcionAgenda('agendaRendidaHTML');
 chk('la fila rendida sigue siendo un botón nativo para abrir y cerrar con teclado',
   !!agendaRendidaHTML && /<button type="button"/.test(agendaRendidaHTML(eventoRendido)));
