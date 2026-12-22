@@ -138,6 +138,10 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  ctx.openModal=()=>modales++;ctx.closeModal=()=>{};ctx.openRamo=id=>ramoAbierto=id;ctx.comparacionWrapped=async()=>{llamadas++;return null;};
  await run('abrirWrapped()');assert.equal(modales,1);assert.equal(llamadas,0);assert.equal(run('_wrapped'),null);
  ids['modal-content'].querySelector('.btn-confirm').listeners.click();assert.equal(ramoAbierto,'parcial');
+ // Quien solo sabe la nota final del ramo llega a la hoja de archivar, sin archivar nada.
+ const archivar=ctx.prepararArchivoSemestre;let hojas=0;ctx.prepararArchivoSemestre=()=>hojas++;
+ await run('abrirWrapped()');ids['modal-content'].querySelector('[data-solo-finales]').listeners.click();
+ assert.equal(hojas,1);assert.equal(run('S.ramos.length'),1);assert.equal(run('S.historial.length'),0);ctx.prepararArchivoSemestre=archivar;
  ctx.openModal=abrirModal;ctx.openRamo=abrirRamo;ctx.closeModal=cerrarModal;ctx.comparacionWrapped=comparar;
  console.log('  OK   parcial bloqueada antes de RPC; Revisar notas abre su ramo');
  check('fuera de ventana ni hash ni apertura directa revelan Wrapped',()=>{

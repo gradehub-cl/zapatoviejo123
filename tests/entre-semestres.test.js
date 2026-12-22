@@ -57,6 +57,35 @@ vm.runInContext('esCuentaProfesor=()=>true;pintarEntreSemestres()',ctx);
 chk('una cuenta de profesor no lo ve: se esconde y desmarca',el('home-pasos').hidden===true&&!el('gpa-empty-hint').classList.contains('entre-semestres'));
 vm.runInContext('esCuentaProfesor=()=>false',ctx);
 
+// Notas finales que faltan en lo archivado: Inicio lo dice y lleva a ponerlas.
+vm.runInContext(`globalThis.__buenos=S.historial[0].ramos;
+  const pend={...__ramo(8,5),nombre:'Ramo pendiente',cierreIncompleto:true};pend.categorias=[{id:'x',nombre:'Examen',peso:100,notas:[]}];
+  S.historial[0].ramos=[__ramo(1,5.5),pend];pintarEntreSemestres();`,ctx);
+chk('nombra el único ramo sin nota final',/Falta la nota final de Ramo pendiente/.test(el('home-pasos').innerHTML));
+chk('el promedio dice con cuántos ramos se sacó',/con 1 de 2 ramos/.test(vm.runInContext('pasosEntreSemestres()[0].detalle',ctx)));
+chk('sigue habiendo una sola acción principal',(el('home-pasos').innerHTML.match(/pasos-accion/g)||[]).length===1);
+vm.runInContext('S.historial[0].ramos[1].notaOficial=5.1',ctx);
+chk('con la nota final puesta deja de pedirla',vm.runInContext('ramosSinFinalEntreSemestres().length',ctx)===0);
+vm.runInContext('S.historial[0].ramos=__buenos;pintarEntreSemestres()',ctx);
+chk('con todas las finales no pide nada',!/pasos-finales/.test(el('home-pasos').innerHTML));
+
+// Con un plan guardado y sin inscritos toca la toma, no cargar los ramos:
+// cargarlos saca de «Entre semestres» y esconde «Arma tu horario».
+const paso=(antes='')=>vm.runInContext(antes+';accionEntreSemestres().paso',ctx);
+vm.runInContext(`semester=()=>'2026-2';proximoPeriodo=()=>'2027-1';periodoParaRamosNuevos=()=>'2027-1';
+  __plan=x=>({id:'a',nombre:'Plan A',periodo:'2027-1',ramos:[{sigla:'TST1',nombre:'Ramo',seccion:1,nrc:1}],bloques:[],inscritos:[],...x});
+  S.horariosGuardados=[__plan()];S.tomasRamos=[];`,ctx);
+chk('plan sin inscritos: la acción es ver el plan',paso()==='inscribir'&&vm.runInContext('accionEntreSemestres().texto',ctx)==='Ver mi Plan A');
+vm.runInContext('pintarEntreSemestres()',ctx);
+chk('cargar los ramos queda como enlace en su paso',/pasos-cargar">Cargar mis ramos de 2027-1/.test(el('home-pasos').innerHTML));
+chk('con la toma por venir sigue igual',paso(`S.tomasRamos=[{id:'t',fecha:'2099-01-04',hora:'10:00'}]`)==='inscribir');
+chk('pasadas las tomas anotadas, toca cargar',paso(`S.tomasRamos=[{id:'t',fecha:'2020-01-04',hora:'10:00'}]`)==='cargar');
+chk('con ramos inscritos, toca cargar',paso(`S.tomasRamos=[];S.horariosGuardados=[__plan({inscritos:['TST1']})]`)==='cargar');
+chk('ya empezado ese semestre, toca cargar',paso(`S.horariosGuardados=[__plan()];semester=()=>'2027-1'`)==='cargar');
+vm.runInContext(`semester=()=>'2026-2';S.horariosGuardados=[]`,ctx);
+chk('en la UC nombra requisitos y NRC',/requisitos/.test(vm.runInContext('pasosEntreSemestres()[1].detalle',ctx))&&/NRC/.test(vm.runInContext('pasosEntreSemestres()[2].detalle',ctx)));
+chk('en otra universidad no promete requisitos ni NRC',vm.runInContext(`pasosEntreSemestres({...S,tenant:'udd'}).every(p=>!/requisitos|NRC/.test(p.detalle))`,ctx));
+
 // Gráfico abajo de Inicio: solo app, con 2 semestres o más.
 app(true);vm.runInContext('pintarSemestresInicio()',ctx);
 chk('el gráfico aparece en la app con 2 semestres',el('home-semestres').hidden===false&&/Promedio por semestre/.test(el('home-semestres').innerHTML));
