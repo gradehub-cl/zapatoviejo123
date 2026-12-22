@@ -56,6 +56,23 @@ chk('ramos cargados tras archivar 2026-2 son de 2027-1',run('periodoDeRamosActua
 hoy('2027-03-02T10:00:00-03:00');
 chk('en marzo no piden archivarse',run('semestreDeRamosTerminado()'),false);
 
+console.log('\n=== Fechas del programa anterior (ensayo de marzo, 22-12-2026) ===');
+hoy('2026-12-22T12:00:00-03:00');
+const CERRADO=`[{id:'h9',label:'2026-2',archivedAt:Date.now()-6e4,ramos:[]}]`;
+const nuevaCuenta=h=>run(`S=normalize({...freshState(),tenant:'uc',carrera:'ING-PC',onboardingDone:true,ramos:[],historial:${h}});`);
+const fechas="presetRamo('Cálculo II','uc','ING-PC').categorias.filter(c=>c.fecha).length";
+nuevaCuenta('[]');chk('cursando 2026-2, el ramo entra con sus fechas',run(fechas)>0,true);
+nuevaCuenta(CERRADO);chk('ya archivó: el ramo de 2027-1 entra sin las de 2026',run(fechas),0);
+chk('pero con sus ponderaciones',run("presetRamo('Cálculo II','uc','ING-PC').categorias.reduce((s,c)=>s+c.peso,0)"),100);
+const recargado=h=>run(`(()=>{const p=presetRamo('Cálculo II','uc','ING-PC');const d=normalize({...freshState(),tenant:'uc',carrera:'ING-PC',ramos:[{id:uid(),nombre:'Cálculo II',origen:{tenant:'uc',carrera:'ING-PC'},categorias:p.categorias.map(({fecha,fechaOrigen,...c})=>c)}],historial:${h}});return d.ramos[0].categorias.filter(c=>c.fecha).length})()`);
+chk('al recargar tampoco se las pone',recargado(CERRADO),0);
+chk('y a quien cursa 2026-2 se las sigue completando',recargado('[]')>0,true);
+hoy('2027-01-05T12:00:00-03:00');
+const vicios="(e=>infoPeriodoPauta({id:'v',nombre:'Los Vicios Capitales',origen:{tenant:'uandes',carrera:null},categorias:e.map(([nombre,peso],i)=>({id:'c'+i,nombre,peso,notas:[]}))}).periodo)";
+const clave=run("Object.keys(PRESETS_POR_TENANT.uandes).find(n=>/Vicios Capitales/.test(n))");
+chk('con las ponderaciones de 2026-2 la ficha no dice 2027-1',run(vicios+`(PRESETS_POR_TENANT.uandes[${JSON.stringify(clave)}].evals)`),'2026-2');
+chk('con las de 2027-1, sí',run(vicios+`(PRESETS_POR_TENANT.uandes[${JSON.stringify(clave)}].siguiente.evals)`),'2027-1');
+
 console.log('\n=== Novato que se registra en febrero ===');
 hoy('2027-02-10T10:00:00-03:00');
 run(`S=normalize({...freshState(),tenant:'uandes',ramos:[],historial:[]});`);
