@@ -101,6 +101,31 @@ chk('«Alarmas y recordatorios» se pide solo al activar los avisos, no al repro
 chk('preparar no termina en error en Android (la última línea no es un && que falla)',!/\[ "\$PLATAFORMA" = ios \] &&/.test(leer('bin/preparar-ios.sh')));
 chk('solo Android escucha el botón atrás',/if\(App&&!APP_IOS&&typeof atrasAndroid==='function'\)App\.addListener\('backButton'/.test(leer('app-session.js')));
 
+console.log('\n=== Compartir y guardar archivos ===');
+{
+  const armar=(plataforma,conPlugin)=>{const r=contexto(plataforma);
+    r(`var __env=[],__toast=[],__clics=0;showToast=(m,e)=>__toast.push([m,!!e]);
+      File=class{constructor(p,n,o){this.name=n;this.type=o.type}};
+      FileReader=class{readAsDataURL(){this.result='data:x;base64,QUJD';this.onload()}};
+      URL.createObjectURL=()=>'blob:x';URL.revokeObjectURL=()=>{};
+      document.body.appendChild=a=>{a.click=()=>__clics++;a.remove=()=>{}};
+      ${conPlugin?'window.Capacitor.Plugins.GradeHubCompartir={compartir:async d=>{__env.push(d)}};':''}`);
+    return r;};
+  const nuevo=armar('android',true),anterior=armar('android',false),navegador=armar(null,false);
+  chk('Android guarda por la hoja del sistema, con el tipo sin charset',nuevo(`guardarArchivo({type:'text/calendar;charset=utf-8'},'a.ics')`)===true);
+  await new Promise(r=>setImmediate(r));
+  chk('y manda nombre, tipo y contenido al plugin',nuevo('JSON.stringify(__env[0])')==='{"titulo":"","texto":"","nombre":"a.ics","tipo":"text/calendar","base64":"QUJD"}'&&nuevo('__clics')===0);
+  await nuevo(`compartirAndroid({text:'Hola',url:'https://gradehub.cl/'})`);
+  chk('un link se comparte junto a su texto',nuevo('__env[1].texto')==='Hola https://gradehub.cl/');
+  chk('un binario sin el plugin avisa en vez de no hacer nada',anterior(`guardarArchivo({type:'image/png'},'a.png')`)===false&&anterior('__toast[0][1]')===true);
+  chk('la web sigue descargando',navegador(`guardarArchivo({type:'image/png'},'a.png')`)===true&&navegador('__clics')===1);
+  chk('MainActivity registra GradeHubCompartir',leer(puente+'MainActivity.java').includes('registerPlugin(GradeHubCompartir.class)'));
+}
+const manifiesto=leer('android/app/src/main/AndroidManifest.xml'),verificado=(manifiesto.match(/<intent-filter android:autoVerify="true">[\s\S]*?<\/intent-filter>/g)||[]);
+chk('gradehub.cl solo abre la app en /unirse: la raíz recibe el login y la recuperación web',verificado.length===1&&
+  (verificado[0].match(/android:path\w*="[^"]*"/g)||[]).join()==='android:path="/unirse"');
+chk('sin red hay una página propia, no el error de Chrome',/errorPath="sin-conexion\.html"/.test(leer('bin/preparar-ios.sh'))&&fs.existsSync(path.join(raiz,'android/sin-conexion.html')));
+
 console.log('\n=== El .aab de Play ===');
 const play=leer('bin/android-play.sh'),gradle=leer('android/app/build.gradle');
 chk('ninguna contraseña ni clave en el repo: jarsigner la pide',!/storepass|keypass|storePassword|keyPassword/.test(play+gradle)&&/jarsigner" -keystore "\$KEYSTORE"/.test(play));
