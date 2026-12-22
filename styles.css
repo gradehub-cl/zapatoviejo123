@@ -9733,6 +9733,14 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 
   /* Estadísticas: de a dos, en el orden que dejó la persona. La que queda sola
      ocupa la fila; la evolución y el historial van siempre a lo ancho. */
+  /* Horario: la semana al centro y el día elegido al lado, no uno sobre otro. */
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana){display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);grid-template-rows:auto auto auto 1fr;column-gap:32px;align-items:start;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>*{grid-column:1 / -1;min-width:0;}
+  html:not(.app-nativa) #agenda-body>.horario-semana{grid-column:1;grid-row:3 / span 2;margin-top:0;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-tira{grid-column:2;grid-row:3;margin-top:0;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-semana-detalle{grid-column:2;grid-row:4;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.agenda-dia-seccion{display:none;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-semana-faltan-aviso{grid-row:5;}
   html:not(.app-nativa) #stats-body:has(>.stats-bloque){display:flex;flex-wrap:wrap;}
   html:not(.app-nativa) #stats-body>:not(.stats-bloque){flex:1 0 calc(100% - 40px);min-width:0;box-sizing:border-box;}
   html:not(.app-nativa) #stats-body>.stats-bloque{display:flex;flex-direction:column;flex:1 1 50%;min-width:0;box-sizing:border-box;margin-bottom:12px;}
