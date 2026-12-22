@@ -4,20 +4,31 @@ const RAMO_CHIPS_MAX=8;
 const avisosRamoVistos=new Set();
 let versionCalificarRamo=0;
 function claveCalificarRamo(r){return nombreProfesorNormal(r?.sigla||r?.origen?.ramoKey||r?.nombre||'');}
-function contextoCalificarRamo(r,periodo=semester()){
+function periodoOpinionDe(r){return (typeof periodoOpinion==='function'&&periodoOpinion(r))||semester();}
+// «TAV 2027» en la hoja; al servidor va «2027-v».
+function periodoOpinionTexto(c){return (typeof etiquetaDeCodigo==='function'&&etiquetaDeCodigo(c.p_periodo,c.tenant))||c.p_periodo;}
+function contextoCalificarRamo(r,periodo=periodoOpinionDe(r)){
  if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||!r||!Number.isInteger(r.seccion)||r.seccion<1||r.seccion>999)return null;
  let tenant;
  // Un ramo de 2027-1 cargado en febrero, o uno de 2026-2 sin archivar en marzo,
  // no se califica como si fuera del semestre de hoy.
- if(periodo===semester()&&S.ramos.includes(r)&&ramoEsDeEsteSemestre(r))tenant=S.tenant;
+ if(S.ramos.includes(r)&&ramoEsDeEsteSemestre(r)&&periodo===periodoOpinionDe(r))tenant=S.tenant;
  else{
   const h=(S.historial||[]).find(h=>h.label===periodo&&(h.ramos||[]).includes(r));
-  if(!h||!/^20\d{2}-[12]$/.test(periodo)||periodo>semester())return null;
+  // Un semestre archivado llega con su etiqueta («TAV 2027»), no con el código.
+  periodo=/^20\d{2}-[12]$/.test(periodo)?periodo:typeof codigoPeriodo==='function'?codigoPeriodo(periodo):null;
+  if(!h||!periodo||(/-v$/.test(periodo)?!veranoEmpezado(periodo):periodo>semester()))return null;
   tenant=r.origen?.tenant||r.cierre?.tenant;
   if(r.origen?.tenant&&r.cierre?.tenant&&r.origen.tenant!==r.cierre.tenant)return null;
  }
  if(!TENANTS[tenant]||(r.origen?.tenant&&r.origen.tenant!==tenant))return null;
  return {p_ramo_id:r.id,p_seccion:r.seccion,p_periodo:periodo,tenant,clave:claveCalificarRamo(r)};
+}
+// El verano de un año ya pasó o es el que se está cursando (diciembre a febrero),
+// igual que opiniones_verano_actual() en SQL.
+function veranoEmpezado(codigo){
+ const hoy=new Date();
+ return Number(codigo.slice(0,4))<=hoy.getFullYear()+(hoy.getMonth()===11?1:0);
 }
 function argumentosCalificarRamo(c){return {p_ramo_id:c.p_ramo_id,p_seccion:c.p_seccion,p_periodo:c.p_periodo};}
 // Una promesa por dibujo de ficha, compartida por el botón y su resumen. La
@@ -136,10 +147,10 @@ function errorCalificarRamo(e,accion='guardar'){
 // profesor (Lucas, 2026-11-18). El nombre sale de la ficha ya abierta o del
 // registro de docentes del semestre vigente; si no se sabe, no se pone.
 async function subtituloCalificarRamo(r,c){
- const base=`${c.p_periodo} · Sección ${c.p_seccion}`;
+ const base=`${periodoOpinionTexto(c)} · Sección ${c.p_seccion}`;
  try{
   const coordinado=typeof coordinacionResumenRamo==='function'?await coordinacionResumenRamo(r,c.tenant):null;
-  if(coordinado===true||c.p_periodo!==semester())return base;
+  if(coordinado===true||c.p_periodo!==periodoOpinionDe(r))return base;
   let d=typeof docenteFichaDeRamo==='function'?docenteFichaDeRamo(r):null,nombre=d&&(d.nombre||d.mio);
   if(!nombre&&typeof contextoDocente==='function'&&contextoDocente(r)){
    const {data,error}=await supabaseClient.rpc('profesor_docente_estado',contextoDocente(r));
@@ -149,7 +160,7 @@ async function subtituloCalificarRamo(r,c){
   return nombre?`${base} · con ${nombreCorto(nombre)}`:base;
  }catch(e){return base;}
 }
-async function abrirCalificarRamo(r,{periodo=semester(),alVolver=null}={}){
+async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null}={}){
  const c=contextoCalificarRamo(r,periodo);if(!c||typeof supabaseClient==='undefined'||!supabaseClient)return false;
  const cuenta=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content'),version=++versionCalificarRamo;if(!caja)return false;
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
