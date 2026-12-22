@@ -17,7 +17,8 @@
 const INVITACION_APP_CADA_DIAS=30;   // se repite al mes de la última vez
 const APP_NATIVA_RECIENTE_DIAS=30;   // usó la app en el último mes: ya la tiene
 const APP_NATIVA_REFRESCO_DIAS=7;    // la app reanota la fecha a lo más una vez por semana
-function fechaHoyInvitacion(){return new Date().toISOString().slice(0,10);}
+// «Hoy» es el día de Chile (AAAA-MM-DD), no el de UTC: de noche en Chile UTC ya es mañana.
+function fechaHoyInvitacion(){return fechaHorarioChile(new Date());}
 function diasDesdeInvitacion(fecha){
   const t=Date.parse(String(fecha||'').slice(0,10)+'T00:00:00Z');
   return Number.isFinite(t)?(Date.parse(fechaHoyInvitacion()+'T00:00:00Z')-t)/86400000:Infinity;
