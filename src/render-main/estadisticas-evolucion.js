@@ -103,7 +103,8 @@ function contenidoEvolucionStatsHTML(){
     lectura:`${p.nombre} de ${p.ramo}, ${textoFechaEvolucion(p)}, nota ${nf(p.nota,2)}. Promedio ${fmtPromedioGeneral(p.valor)}. ${textoDeltaEvolucion(p.delta)}.`}));
   // Una marca por punto de nota en la escala 1 a 7 y cada 10 en la de 0 a 100.
   // Todas con el formato de la escala («6,0», «5,0», «4,0»): antes solo la de
-  // aprobación llevaba decimal y el eje mezclaba «6», «5» y «4,0».
+  // aprobación llevaba decimal y el eje mezclaba «6», «5» y «4,0». La nota de
+  // aprobación va siempre: en la USM el 55 no es múltiplo de 10 y no salía.
   const e=escalaNotas(),u=e.max>10?10:1;
   const piso=Math.min(Math.floor(e.aprueba/u)*u,Math.floor(Math.min(...validos.map(p=>p.valor))/u)*u);
   const techo=Math.max(e.aprueba+(e.max-e.aprueba)/3,Math.ceil(Math.max(...validos.map(p=>p.valor))/u)*u);
@@ -111,7 +112,7 @@ function contenidoEvolucionStatsHTML(){
   // (Lucas, 15-12-2026). El 4,0 sigue en el eje, destacado.
   const media=mediaSerieGrafico(validos.map(p=>p.valor));
   const grafico=validos.length?htmlGraficoEvolucion(serie,'notas-estudiante','tu promedio en el tiempo',{
-    recto:true,unPunto:true,piso,techo,referencia:media,destacada:e.aprueba,marcas:Array.from({length:Math.round((techo-piso)/u)+1},(_,i)=>techo-i*u),rotulo:n=>notaDeEscala(n),
+    recto:true,unPunto:true,piso,techo,referencia:media,destacada:e.aprueba,marcas:marcasGraficoNotas(piso,techo,e),rotulo:n=>notaDeEscala(n),
     resumen:'Un paso por nota, con las ponderaciones actuales. Las notas sin fecha van al principio, en el orden en que las guardaste.'+' Segmentos rectos; línea discontinua en tu media del rango, '+fmtPromedioSemestreGrafico(media)+'.'
   }):`<p class="stats-evolucion-vacio">${puntos.length?'Aún no hay un promedio calculable para estas notas.':rangoEvolucionStats==='mes'?'No hay notas con fecha de este mes.':rangoEvolucionStats==='semana'?'No hay notas con fecha de esta semana.':'Todavía no hay notas para este rango.'}</p>`;
   const opciones=[['semana','Semana'],['mes','Mes'],['semestre','Semestre']];
