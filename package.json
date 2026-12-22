@@ -7,7 +7,6 @@
   },
   "scripts": {
     "test": "node bin/tests.js",
-    "deploy": "npx --no-install wrangler pages deploy . --project-name gradehub --branch=main --commit-dirty=true",
     "sql": "node bin/sql.js",
     "ios:preparar": "bash bin/preparar-ios.sh",
     "ios:abrir": "npx --no-install cap open ios",
@@ -19,8 +18,7 @@
     "build": "node bin/compilar-js.js",
     "prepare": "npm run build",
     "js:watch": "node bin/compilar-js.js --watch",
-    "buscar": "node bin/buscar-js.js",
-    "predeploy": "npm run build"
+    "buscar": "node bin/buscar-js.js"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.2",
