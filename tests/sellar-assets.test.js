@@ -40,7 +40,7 @@ async function check(nombre, fn) {
   await check('sobre una copia real de dist: HTML, precache y calculadora quedan iguales', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-sello-'));
     try {
-      const archivos = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html', 'calculadoras.css', 'calculadoras.js', 'data.js', 'engine.js', 'app.js', 'app-session.js', 'marketplace.js', 'render-main.js', 'render-agenda.js', 'styles.css', 'festivos.css', 'pie.css', 'festivos.js', 'landing.js', 'icon.svg', 'icon-192.png', 'logo.svg'];
+      const archivos = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html', 'notas-uc.html', 'notas-uchile.html', 'notas-uai.html', 'notas-uandes.html', 'notas-udd.html', 'notas-udp.html', 'calculadoras.css', 'calculadoras.js', 'data.js', 'engine.js', 'app.js', 'app-session.js', 'marketplace.js', 'render-main.js', 'render-agenda.js', 'styles.css', 'festivos.css', 'pie.css', 'festivos.js', 'landing.js', 'icon.svg', 'icon-192.png', 'logo.svg'];
       for (const f of archivos) fs.copyFileSync(path.join(raiz, f), path.join(dir, f));
       // Lo que hace antes el paso «Sellar cache y versión con el commit».
       const conCommit = () => {

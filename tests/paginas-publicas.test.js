@@ -60,12 +60,24 @@ for(const f of ['nota-examen.html','promedio.html']){
   chk(f+': no guarda nada en el teléfono',!/localStorage|sessionStorage/.test(h+leer('calculadoras.js')));
   chk(f+': los eventos no llevan notas',[...h.matchAll(/gtag\('event'[^;]*/g)].length===0&&/medirSalida/.test(h));
   chk(f+': un solo h1',(h.match(/<h1/g)||[]).length===1);
-  chk(f+': cada fuente oficial abre por https',[...h.matchAll(/class="fuente"><a href="([^"]+)"/g)].every(m=>m[1].startsWith('https://')));
+  const fuentes=[...h.matchAll(/<p class="fuente">[\s\S]*?<\/p>/g)].map(m=>m[0]);
+  chk(f+': cada regla enlaza su fuente oficial por https',fuentes.length>=4&&fuentes.every(x=>/href="https:\/\//.test(x)&&!/href="http:/.test(x)));
   const og=fs.readFileSync(path.join(raiz,'og-'+f.replace('.html','.png')));
   chk(f+': su tarjeta mide 1200×630 y pesa menos de 200 KB',og.readUInt32BE(16)===1200&&og.readUInt32BE(20)===630&&og.length<200000);
 }
 for(const f of ['nota-examen.html','promedio.html','calculadora.html'])
   chk(f+': las tres calculadoras se enlazan entre sí',['/nota-examen','/promedio','/calculadora'].every(u=>new RegExp('<nav aria-label="Calculadoras">[^\\n]*href="'+u+'"').test(leer(f))));
+
+console.log('\n=== Páginas por universidad ===');
+const {paginas:porU,UNIVERSIDADES}=require('../bin/paginas-u.js');
+for(const [f,texto] of Object.entries(porU())){
+  chk(f+' está al día (si falla: node bin/paginas-u.js)',fs.existsSync(path.join(raiz,f))&&texto===leer(f));
+  chk(f+': la calculadora del examen la reconoce',leer('nota-examen.html').includes('<option value="'+f.slice(6,-5)+'">'));
+  const og=fs.readFileSync(path.join(raiz,'og-'+f.replace('.html','.png')));
+  chk(f+': su tarjeta mide 1200×630 y pesa menos de 200 KB',og.readUInt32BE(16)===1200&&og.readUInt32BE(20)===630&&og.length<200000);
+}
+chk('fuera de la UC, cada regla dice su artículo',Object.entries(UNIVERSIDADES).filter(([id])=>id!=='uc').every(([,u])=>[...u.reglas,...(u.novatos||[])].every(r=>/^arts?\. \d/.test(r[2]||''))));
+chk('no aparece la palabra «pauta»',!/pauta/i.test(Object.values(porU()).join('')));
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

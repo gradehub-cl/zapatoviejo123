@@ -18,7 +18,8 @@ const { createHash } = require('node:crypto');
 
 const MARCA = '__ASSET_VERSION__';
 // Las páginas que piden assets sellados. Si una deja de existir, falla.
-const PAGINAS = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html'];
+const PAGINAS = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html',
+  'notas-uc.html', 'notas-uchile.html', 'notas-uai.html', 'notas-uandes.html', 'notas-udd.html', 'notas-udp.html'];
 // 10 caracteres hex: nunca se confunde con un SHA de commit de 7.
 const LARGO = 10;
 
