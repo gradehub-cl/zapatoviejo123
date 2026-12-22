@@ -135,11 +135,7 @@ function exportarCalendario(){
   if(evs.length===0){showToast('Primero agrega fechas a tus evaluaciones',true);return;}
   try{
     const blob=new Blob([buildICS()],{type:'text/calendar;charset=utf-8'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;a.download='gradehub-evaluaciones.ics';
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if(!guardarArchivo(blob,'gradehub-evaluaciones.ics'))return;
     showToast(`${evs.length} ${evs.length===1?'evaluación exportada':'evaluaciones exportadas'}`);
     track('export_ics',{eventos:evs.length});
   }catch(err){
