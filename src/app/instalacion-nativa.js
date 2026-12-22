@@ -193,6 +193,31 @@ function pedirAlmacenamientoPersistente(){
     return st.persisted().then(ya=>ya||st.persist()).then(Boolean,()=>false);
   }catch(e){return Promise.resolve(false);}
 }
+// Estadísticas y Agenda siempre están montadas, pero al abrir nadie las ve:
+// armarlas antes de Inicio atrasaba lo primero que se mira. Se pintan apenas
+// Inicio ya está en pantalla, una por vez para no frenar un toque, o al tiro si
+// la persona llega antes (showTab, o deslizando).
+const _pestanasSinPintar=new Set();
+function pintarPestanaPendiente(tab){
+  if(!_pestanasSinPintar.delete(tab))return;
+  if(tab==='home')renderHome();else if(tab==='stats')renderStats();else if(tab==='agenda')renderAgenda();
+}
+function pintarPestanasPendientes(){[..._pestanasSinPintar].forEach(pintarPestanaPendiente);}
+function pintarDespuesDeInicio(tabs){
+  tabs.forEach(t=>_pestanasSinPintar.add(t));
+  if(typeof requestAnimationFrame!=='function'){pintarPestanasPendientes();return;}
+  let partio=false;
+  const seguir=()=>{
+    const t=[..._pestanasSinPintar][0];
+    if(!t)return;
+    try{pintarPestanaPendiente(t);}finally{if(_pestanasSinPintar.size)setTimeout(seguir,60);}
+  };
+  const partir=()=>{if(partio)return;partio=true;seguir();};
+  // Dos cuadros: el primero es el que pinta Inicio. Con la app en segundo plano
+  // no hay cuadros, y parte igual al segundo.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(partir,60)));
+  setTimeout(partir,1000);
+}
 function showMainApp(){
   applyTheme();
   publicarResumenWidgets();
@@ -208,10 +233,8 @@ function showMainApp(){
   // la pinta showTab: pintarla también acá hacía Inicio dos veces al abrir, y
   // era lo más lento del arranque.
   const laPintaShowTab=t=>t===inicial&&NAV_TABS.includes(t);
-  if(!laPintaShowTab('home'))renderHome();
-  if(!laPintaShowTab('stats'))renderStats();
-  if(!laPintaShowTab('agenda'))renderAgenda();
   showTab(inicial);
+  pintarDespuesDeInicio(['home','stats','agenda'].filter(t=>!laPintaShowTab(t)));
   contarVisita();
   pintarAvisoInstalar();
   pedirAlmacenamientoPersistente();

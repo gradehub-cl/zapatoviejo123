@@ -157,6 +157,7 @@ function showTab(tab,skipAnim){
       if(dueño){if(conRiel)dueño.setAttribute('aria-expanded',String(abierto));else dueño.removeAttribute('aria-expanded');}
     });
     // Refresca la tab visible (por si cambiaron datos)
+    if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
     if(tab==='home')renderHome();
     else if(tab==='stats')renderStats();
     else if(tab==='agenda')renderAgenda();
@@ -326,6 +327,8 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
       horizontal=Math.abs(dx)>Math.abs(dy);
       if(horizontal){
         dragging=true;
+        // La pestaña del lado se asoma con el dedo: tiene que estar armada.
+        if(typeof pintarPestanasPendientes==='function')pintarPestanasPendientes();
         document.querySelector('.app').classList.add('dragging');
       } else {
         tracking=false;
