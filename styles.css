@@ -1741,10 +1741,14 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .medidor-raya{stroke:var(--fg);stroke-width:2;stroke-linecap:butt;}
 .stats-priority-medidor{display:flex;flex-direction:column;align-items:center;flex:none;min-width:84px;}
 .stats-priority-num{margin-top:-20px;font-size:1.25rem;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
-/* Nombre a todo el ancho; abajo, «Vas X» a la izquierda y la frase pegada al medidor. */
-.stats-priority-texto{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:end;}
-.stats-priority-texto .ag-row-name{grid-column:1/-1;}
-.stats-priority-lectura{grid-column:2;grid-row:2;text-align:right;font-size:.75rem;line-height:1.35;color:var(--fg2);white-space:nowrap;}
+/* Nombre a todo el ancho; abajo, «Vas X» a la izquierda y la frase pegada al medidor.
+   Si no caben juntos (iPhone chico o letra grande), la frase baja: en grilla,
+   «Vas 2,3» se quedaba sin ancho y salía de a una letra por línea. */
+.stats-priority-texto{display:flex;flex-wrap:wrap;column-gap:10px;align-items:flex-end;}
+.stats-priority-texto .ag-row-name{flex:0 0 100%;}
+.stats-priority-texto .ag-row-sub{flex:1 1 3.4rem;min-width:0;}
+.stats-priority-texto .ag-row-sub.es-larga{flex-basis:11rem;}
+.stats-priority-lectura{margin-left:auto;text-align:right;font-size:.75rem;line-height:1.35;color:var(--fg2);white-space:nowrap;}
 .stats-priority-medidor small{margin-top:4px;font-size:.625rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
 /* Escala de 1 a 7 con la banda posible, el 4,0 y dónde vas. */
 .escala-notas{position:relative;height:50px;margin-top:14px;}
@@ -1810,7 +1814,7 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .evolucion-notita span{font-size:.75rem;line-height:1.35;color:var(--fg2);}
 .evolucion-notita b{font-size:1.25rem;line-height:1.15;font-weight:650;}
 @container (max-width:30rem){.stats-hist-titular{margin-bottom:32px;}.stats-hist-titular strong{font-size:2.25rem;}.stats-hist-periodo{gap:2px;margin-top:22px;}.stats-hist-periodo button{flex:1;font-size:.75rem;padding:7px 6px;}.evolucion-trazado{height:14rem;}.evolucion-marco{gap:6px;}}
-@container (max-width:18rem){.stats-hist-periodo{flex-direction:column;}.stats-hist-periodo button{border-radius:6px;}}
+@container (max-width:18rem){.stats-hist-periodo button{white-space:normal;border-radius:6px;}}
 @media (prefers-reduced-motion:reduce){.anillo-arco{animation:none;}.anillo-arco,.escala-banda,.barra-centrada i,.stats-curso-pista i,.evolucion-linea{filter:none;box-shadow:none;}}
 .stats-situation-reading{margin-top:17px;font-size:.9375rem;font-weight:650;line-height:1.35;color:var(--fg);letter-spacing:-.015em;}
 .stats-priority-row{margin-bottom:8px;min-height:72px;}
@@ -2188,7 +2192,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .btn-cancel-sm{flex:1;padding:11px;background:var(--muted);color:var(--fg2);border:none;border-radius:10px;font-size:0.875rem;font-weight:600;cursor:pointer;}
 .btn-danger{flex:1;padding:11px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:0.875rem;font-weight:700;cursor:pointer;}
 /* FOOTER */
-.app-footer{text-align:center;padding:16px;font-size:0.6875rem;color:var(--fg3);border-top:1px solid var(--border);}
+.app-footer{text-align:center;margin-top:20px;padding:16px;font-size:0.6875rem;color:var(--fg3);border-top:1px solid var(--border);}
 /* En la app el pie de página web sobra: Perfil ya cierra con la misma frase
    y una app de iOS no termina Inicio con un copyright. */
 .app-nativa .app-footer{display:none;}
@@ -9201,8 +9205,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .home-semestres .semestres-inicio{margin-bottom:6px;}
 :root .semestres-inicio .stats-hist-titular{margin-bottom:22px;}
 :root .semestres-inicio .evolucion-trazado{height:9rem;}
-:root .semestres-inicio .evolucion-punto{opacity:1;width:7px;height:7px;}
-:root .semestres-inicio .evolucion-punto.es-actual{width:10px;height:10px;border-width:2px;}
+:root .stats-hist-comparacion .evolucion-punto{opacity:1;width:7px;height:7px;}
+:root .stats-hist-comparacion .evolucion-punto:is(.es-actual,.es-elegido){width:10px;height:10px;border-width:2px;}
 :root .semestres-eje-x{position:relative;height:1.1rem;margin:2px 0 10px calc(1.5rem + 8px);font-size:.6875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
 :root .semestres-eje-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;}
 :root .semestres-eje-x span:first-child{transform:none;}

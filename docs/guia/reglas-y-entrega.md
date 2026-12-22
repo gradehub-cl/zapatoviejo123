@@ -96,7 +96,7 @@ guardado; no se inventa un día. Semana y Mes muestran la semana y el mes
 calendario actuales. La
 línea usa segmentos rectos y parte del primer promedio real, con marcas a la
 izquierda, el 4,0 destacado en el eje y una línea discontinua en la media del
-rango elegido. Dedo, mouse y teclado consultan
+rango elegido. En escalas de 0 a 100 la nota de aprobación también va en el eje. Dedo, mouse y teclado consultan
 los valores exactos; «Ver línea de tiempo» ofrece los mismos datos sin depender
 del gesto.
 La reconstrucción usa las calificaciones guardadas hoy: no es una bitácora de

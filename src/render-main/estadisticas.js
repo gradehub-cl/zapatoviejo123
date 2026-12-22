@@ -68,7 +68,7 @@ function renderStats(){
         <span class="ag-row-bar" style="background:${esc(x.ramo.color)}"></span>
         <div class="ag-row-main stats-priority-texto">
           <div class="ag-row-name">${esc(x.ramo.nombre)}</div>
-          <div class="ag-row-sub">${sub}</div>
+          <div class="ag-row-sub${x.abierto&&!imposible?' es-larga':''}">${sub}</div>
           ${lectura}
         </div>
         <div class="stats-priority-medidor">${htmlMedidorNota(imposible?escalaNotas().max:x.necesita)}<span class="stats-priority-num" style="color:${ex.color};">${valor}</span><small style="color:${ex.color}">${ex.palabra}</small></div>
@@ -218,7 +218,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
     if(!validos.length){
       hist+=`<p class="stats-hist-vacio">Agrega tus semestres anteriores para que cuenten en tu promedio de carrera.</p>`;
     }
-    // Un punto por semestre, sin interpolar notas ni cambiar la escala 1–7.
+    // Un punto por semestre, sin interpolar notas.
     {
       const serie=serieEvolucionSemestres(validos,g,periodo);
       if(grafico&&serie.length>=2){
@@ -227,7 +227,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
           <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong>
 
           </div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
-          ${graficoHistorialSemestresHTML(serie)}
+          ${graficoHistorialSemestresHTML(serie)}${ejeSemestresHTML(serie)}
           <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
           <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" data-accion="cambiarPeriodoHistorial" data-args="${argsAccion(String(id))}">${texto}</button>`).join('')}</div>
         </figure>`;
