@@ -108,12 +108,15 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 > se agregan aquí antes de pegarlo en App Store Connect.
 
 ```
+• Planifica tu carrera semestre a semestre hasta terminar la malla.
+• Tu plan de estudio: la Agenda reparte las horas de la semana entre tus evaluaciones.
 • La ficha de cada ramo es más clara: tus notas primero, lo que falta por revisar y lo que dicen del ramo y sus profes.
-• Arma tu próximo semestre bloqueando horas, fijando un profe o una sección y guardando un plan B.
+• Armar las ponderaciones toma menos pasos, y puedes anotar décimas o un examen que reemplaza una nota.
+• Arma tu próximo semestre bloqueando horas, fijando un profe o una sección, a mano si quieres, y guarda un plan B.
+• Avisos también para evaluaciones sin hora.
 • Si estudias en la FEN, trae tus ramos, tus fechas y tus semestres pasados desde Docencia Web.
-• Los ramos de la TAV llevan sus propias ponderaciones, aparte del semestre.
-• Más mallas y las de Admisión 2027 al día.
-• Inicio abre más rápido y archivar el semestre en dos dispositivos ya no lo duplica.
+• Más mallas, y las de Admisión 2027 al día.
+• Arreglamos casos en que se podían perder o duplicar notas al usar dos dispositivos, y la app abre más rápido.
 ```
 
 ## Notas para el revisor (App Review Information → Notes)
