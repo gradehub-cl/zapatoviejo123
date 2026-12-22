@@ -19,7 +19,7 @@ function openEditCatModal(catId){
     <div id="m-cat-fechas-casillas">${cat.slots>1?fechasCasillasHTML(r,cat,cat.slots):''}</div>
     ${cat.directNota===true&&!(Number.isInteger(cat.slots)&&cat.slots>1)?controlRecorreccionHTML((cat.notas||[])[0],cat.fecha):''}
     ${cat.fecha?enlaceGoogleCalHTML(r,cat):''}
-    ${reglasEvaluacionEditorHTML({reglas,varias:comoLista||cat.slots>1,manual:gh_descarteManual(r,S.tenant),id:idReglaModal,permiteCambiarVarias:!(cat.slots>1)})}
+    ${reglasEvaluacionEditorHTML({reglas,varias:comoLista||cat.slots>1,manual:gh_descarteManual(r,S.tenant),id:idReglaModal,exigencia:exigenciaRamo(r),permiteCambiarVarias:!(cat.slots>1)})}
     ${opcionAusenciaHojaHTML(r,cat)}
     <button type="button" class="btn-eliminar-nota" onclick="confirmDeleteCat('${catId}')">Eliminar evaluación</button>
     <div class="modal-btns" style="margin-top:14px;">
