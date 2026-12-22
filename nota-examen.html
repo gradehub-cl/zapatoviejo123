@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>¿Qué nota necesito en el examen? Calculadora 1 a 7 — GradeHub</title>
+<meta name="description" content="Pon tu nota de presentación y cuánto pesa el examen, y mira qué nota necesitas para pasar el ramo. Con las reglas de tu universidad. Gratis y sin crear cuenta."/>
+<meta name="robots" content="index,follow"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"¿Qué nota necesito en el examen?","url":"https://gradehub.cl/nota-examen","description":"Calcula la nota que necesitas en el examen para aprobar un ramo, en escala de 1,0 a 7,0.","applicationCategory":"EducationalApplication","operatingSystem":"Cualquiera","inLanguage":"es-CL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CLP"},"publisher":{"@type":"Organization","name":"GradeHub","url":"https://gradehub.cl/"}}
+</script>
+<link rel="canonical" href="https://gradehub.cl/nota-examen"/>
+<meta property="og:title" content="¿Qué nota necesito en el examen? — GradeHub"/>
+<meta property="og:description" content="Tu nota de presentación, cuánto pesa el examen y listo: qué nota necesitas para pasar el ramo. Gratis y sin crear cuenta."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="GradeHub"/>
+<meta property="og:locale" content="es_CL"/>
+<meta property="og:url" content="https://gradehub.cl/nota-examen"/>
+<meta property="og:image" content="https://gradehub.cl/og-nota-examen.png"/>
+<meta property="og:image:secure_url" content="https://gradehub.cl/og-nota-examen.png"/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="GradeHub: qué nota necesito en el examen."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://gradehub.cl/og-nota-examen.png"/>
+<meta name="theme-color" content="#080809" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
+<link rel="icon" href="/icon.svg?v=capas-1" type="image/svg+xml"/>
+<!-- Misma medición sin cookies que la calculadora de puntaje. Nunca se envían notas. -->
+<script async src="/ga/gtag.js"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  gtag('js', new Date());
+  gtag('config', 'G-TS791S6PDM', { server_container_url: location.origin + '/ga' });
+</script>
+<link rel="stylesheet" href="/calculadoras.css?v=__ASSET_VERSION__">
+<link rel="stylesheet" href="/pie.css?v=__ASSET_VERSION__">
+</head>
+<body>
+<div class="wrap">
+<header class="cab">
+  <a class="marca" href="/"><img src="/icon.svg?v=capas-1" alt="" width="32" height="32"/>GradeHub</a>
+  <nav aria-label="Calculadoras"><a href="/nota-examen" aria-current="page">Nota del examen</a><a href="/promedio">Promedio</a><a href="/calculadora">Puntaje a nota</a></nav>
+</header>
+
+<main>
+<h1>¿Qué nota necesito en el examen?</h1>
+<p class="bajada">Pon tu nota de presentación y cuánto pesa el examen. Gratis y sin crear cuenta.</p>
+
+<div class="calculo">
+<form class="calc" id="calc" novalidate>
+  <div class="bloque">
+    <label class="rotulo" for="presentacion">Tu nota de presentación</label>
+    <input class="protagonista" id="presentacion" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="Ej.: 3,8" aria-describedby="error"/>
+  </div>
+  <fieldset class="bloque">
+    <legend>Cuánto pesa el examen</legend>
+    <div class="opciones" id="pesos">
+      <button type="button" data-peso="30" aria-pressed="true">30%</button>
+      <button type="button" data-peso="40" aria-pressed="false">40%</button>
+      <button type="button" data-peso="50" aria-pressed="false">50%</button>
+      <span class="otra pct"><input id="peso" type="text" inputmode="decimal" autocomplete="off" placeholder="Otro" aria-label="Otro peso del examen, en porcentaje" aria-describedby="error"/></span>
+    </div>
+  </fieldset>
+  <div class="bloque">
+    <label class="rotulo" for="u">Tu universidad</label>
+    <select id="u" aria-describedby="regla-u">
+      <option value="">Otra, o prefiero no decir</option>
+      <option value="uc">Universidad Católica (UC)</option>
+      <option value="uchile">Universidad de Chile · Beauchef</option>
+      <option value="uai">Adolfo Ibáñez (UAI)</option>
+      <option value="uandes">Los Andes (UAndes)</option>
+      <option value="udd">Del Desarrollo (UDD)</option>
+      <option value="udp">Diego Portales (UDP)</option>
+    </select>
+    <p class="nota-campo" id="regla-u" aria-live="polite" hidden></p>
+  </div>
+  <p class="error" id="error" role="alert"></p>
+
+  <details id="det-presentacion">
+    <summary>No sé mi nota de presentación</summary>
+    <div>
+      <p>Anota lo que ya te evaluaron, con el porcentaje que dice el programa.</p>
+      <div class="filas-cab" aria-hidden="true"><span>Evaluación</span><span>Nota</span><span>Peso</span><span></span></div>
+      <ul class="filas" id="filas"></ul>
+      <button type="button" class="secundario" id="agregar">Agregar evaluación</button>
+      <p class="nota-campo" id="suma" aria-live="polite"></p>
+      <button type="button" class="secundario" id="usar-resto" hidden></button>
+    </div>
+  </details>
+  <details>
+    <summary>Otra meta o nota mínima</summary>
+    <div>
+      <div class="bloque">
+        <label class="rotulo" for="meta">Con qué nota quieres terminar el ramo</label>
+        <input id="meta" type="text" inputmode="decimal" autocomplete="off" value="4,0" aria-describedby="error"/>
+      </div>
+      <div class="bloque" id="bloque-minimo" style="margin-bottom:0">
+        <label class="rotulo" for="minimo">Nota mínima que piden en el examen</label>
+        <input id="minimo" type="text" inputmode="decimal" autocomplete="off" placeholder="No piden" aria-describedby="error ayuda-minimo"/>
+        <p class="nota-campo" id="ayuda-minimo">Si el programa la pide y no llegas, contamos el ramo como reprobado aunque el promedio alcance.</p>
+      </div>
+    </div>
+  </details>
+</form>
+
+<div class="pegado">
+<section class="res ejemplo" id="res" aria-label="Resultado">
+  <div aria-live="polite" aria-atomic="true">
+    <p class="etiqueta" id="etiqueta">Ejemplo: con 3,8 de presentación necesitas</p>
+    <p class="grande" id="grande">4,3</p>
+    <p class="detalle" id="detalle">en un examen de 30% para llegar al 4,0. Con 4,2 quedas en 3,9.</p>
+  </div>
+  <div class="prueba" id="prueba">
+    <div class="prueba-cab">
+      <label for="riel">Si en el examen te sacas <b id="v-examen">4,3</b></label>
+      <output for="riel" id="v-salida">tu nota final es <b class="borde" id="v-final">4,0</b></output>
+    </div>
+    <div class="riel"><i id="zonas"></i><input id="riel" type="range" min="1" max="7" step="0.1" value="4.3"/></div>
+    <div class="marcas" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+  </div>
+</section>
+</div>
+</div>
+
+<section class="parte">
+  <h2>La tabla para pasar con 4,0</h2>
+  <p class="leer">Busca tu nota de presentación a la izquierda y el peso del examen arriba. El cruce es lo mínimo que necesitas en el examen.</p>
+  <div class="tabla" tabindex="0" role="region" aria-label="Nota necesaria en el examen">
+<!-- tabla-examen:inicio (node bin/tablas-publicas.js) -->
+<table><thead><tr><th scope="col"><span class="oculto">Presentación</span></th><th scope="col">20%</th><th scope="col">25%</th><th scope="col">30%</th><th scope="col">40%</th><th scope="col">50%</th><th scope="col">60%</th></tr></thead><tbody>
+<tr><th scope="row">3,0</th><td class="no" data-p="3" data-w="20"><span aria-hidden="true">–</span><span class="oculto">no alcanza</span></td><td data-p="3" data-w="25">6,8</td><td data-p="3" data-w="30">6,2</td><td data-p="3" data-w="40">5,4</td><td data-p="3" data-w="50">4,9</td><td data-p="3" data-w="60">4,6</td></tr>
+<tr><th scope="row">3,2</th><td data-p="3.2" data-w="20">7,0</td><td data-p="3.2" data-w="25">6,2</td><td data-p="3.2" data-w="30">5,7</td><td data-p="3.2" data-w="40">5,1</td><td data-p="3.2" data-w="50">4,7</td><td data-p="3.2" data-w="60">4,5</td></tr>
+<tr><th scope="row">3,4</th><td data-p="3.4" data-w="20">6,2</td><td data-p="3.4" data-w="25">5,6</td><td data-p="3.4" data-w="30">5,3</td><td data-p="3.4" data-w="40">4,8</td><td data-p="3.4" data-w="50">4,5</td><td data-p="3.4" data-w="60">4,4</td></tr>
+<tr><th scope="row">3,6</th><td data-p="3.6" data-w="20">5,4</td><td data-p="3.6" data-w="25">5,0</td><td data-p="3.6" data-w="30">4,8</td><td data-p="3.6" data-w="40">4,5</td><td data-p="3.6" data-w="50">4,3</td><td data-p="3.6" data-w="60">4,2</td></tr>
+<tr><th scope="row">3,8</th><td data-p="3.8" data-w="20">4,6</td><td data-p="3.8" data-w="25">4,4</td><td data-p="3.8" data-w="30">4,3</td><td data-p="3.8" data-w="40">4,2</td><td data-p="3.8" data-w="50">4,1</td><td data-p="3.8" data-w="60">4,1</td></tr>
+<tr><th scope="row">4,0</th><td data-p="4" data-w="20">3,8</td><td data-p="4" data-w="25">3,8</td><td data-p="4" data-w="30">3,9</td><td data-p="4" data-w="40">3,9</td><td data-p="4" data-w="50">3,9</td><td data-p="4" data-w="60">4,0</td></tr>
+<tr><th scope="row">4,2</th><td data-p="4.2" data-w="20">3,0</td><td data-p="4.2" data-w="25">3,2</td><td data-p="4.2" data-w="30">3,4</td><td data-p="4.2" data-w="40">3,6</td><td data-p="4.2" data-w="50">3,7</td><td data-p="4.2" data-w="60">3,8</td></tr>
+<tr><th scope="row">4,4</th><td data-p="4.4" data-w="20">2,2</td><td data-p="4.4" data-w="25">2,6</td><td data-p="4.4" data-w="30">2,9</td><td data-p="4.4" data-w="40">3,3</td><td data-p="4.4" data-w="50">3,5</td><td data-p="4.4" data-w="60">3,7</td></tr>
+<tr><th scope="row">4,6</th><td data-p="4.6" data-w="20">1,4</td><td data-p="4.6" data-w="25">2,0</td><td data-p="4.6" data-w="30">2,5</td><td data-p="4.6" data-w="40">3,0</td><td data-p="4.6" data-w="50">3,3</td><td data-p="4.6" data-w="60">3,6</td></tr>
+<tr><th scope="row">4,8</th><td data-p="4.8" data-w="20">1,0</td><td data-p="4.8" data-w="25">1,4</td><td data-p="4.8" data-w="30">2,0</td><td data-p="4.8" data-w="40">2,7</td><td data-p="4.8" data-w="50">3,1</td><td data-p="4.8" data-w="60">3,4</td></tr>
+<tr><th scope="row">5,0</th><td data-p="5" data-w="20">1,0</td><td data-p="5" data-w="25">1,0</td><td data-p="5" data-w="30">1,5</td><td data-p="5" data-w="40">2,4</td><td data-p="5" data-w="50">2,9</td><td data-p="5" data-w="60">3,3</td></tr>
+<tr><th scope="row">5,2</th><td data-p="5.2" data-w="20">1,0</td><td data-p="5.2" data-w="25">1,0</td><td data-p="5.2" data-w="30">1,1</td><td data-p="5.2" data-w="40">2,1</td><td data-p="5.2" data-w="50">2,7</td><td data-p="5.2" data-w="60">3,2</td></tr>
+<tr><th scope="row">5,4</th><td data-p="5.4" data-w="20">1,0</td><td data-p="5.4" data-w="25">1,0</td><td data-p="5.4" data-w="30">1,0</td><td data-p="5.4" data-w="40">1,8</td><td data-p="5.4" data-w="50">2,5</td><td data-p="5.4" data-w="60">3,0</td></tr>
+</tbody></table>
+<!-- tabla-examen:fin -->
+  </div>
+  <p class="pie-tabla leer">La raya es que ni con un 7,0 alcanza. Está redondeada hacia arriba, y vale cuando no hay nota mínima en el examen.</p>
+</section>
+
+<section class="parte leer">
+  <h2>Cómo se calcula a mano</h2>
+  <p>Tu nota final es la presentación por su peso más el examen por el suyo. Si despejas el examen queda así:</p>
+  <p class="formula">Examen = (3,95 − presentación × peso de la presentación) ÷ peso del examen</p>
+  <p>Se usa 3,95 porque la nota final se aproxima a la décima, y desde ahí ya es un 4,0. Con 3,8 de presentación y un examen de 30%:</p>
+  <p class="formula">(3,95 − 3,8 × 0,7) ÷ 0,3 = 4,3</p>
+  <p>El resultado siempre se redondea hacia arriba. Si te da 4,23 necesitas un 4,3, porque con 4,2 quedas en 3,9.</p>
+</section>
+
+<section class="parte" id="reglas">
+  <h2>El examen en tu universidad</h2>
+  <p class="leer">Son las reglas generales de cada reglamento. Si el programa de tu ramo dice algo distinto, pregúntale al profe cuál corre.</p>
+  <div class="reglas">
+    <article class="regla" id="regla-uc">
+      <h3>Universidad Católica</h3>
+      <div>
+        <p><strong class="clave">La UC no fija una regla general de examen: manda el programa de tu curso.</strong> Ahí están el peso del examen, si hay nota mínima y si te puedes eximir. El ramo se aprueba con 4,0.</p>
+        <p class="fuente"><a href="/notas-uc">Todas las reglas de la UC</a><span aria-hidden="true"> · </span><a href="https://registrosacademicos.uc.cl/informacion-para-estudiantes/inscripcion-y-retiro-de-cursos/evaluacion-y-calificacion-de-un-curso/" target="_blank" rel="noopener">Registros Académicos UC</a></p>
+      </div>
+    </article>
+    <article class="regla" id="regla-uchile">
+      <h3>Universidad de Chile · Beauchef</h3>
+      <div>
+        <p><strong class="clave">Con tres o más controles el examen pesa 40%. Con dos o menos, 50%.</strong> Te eximes con 5,5 de promedio de controles si los rendiste todos; el profe puede bajarlo hasta 5,0. Es el esquema tradicional de Ingeniería y Ciencias: cada facultad tiene su reglamento.</p>
+        <p class="fuente"><a href="/notas-uchile">Todas las reglas de Beauchef</a><span aria-hidden="true"> · </span><a href="https://ingenieria.uchile.cl/escuela/pregrado/informacion-para-estudiantes/reglamento-de-estudios-plan-2019" target="_blank" rel="noopener">Reglamento FCFM, art. 42</a></p>
+      </div>
+    </article>
+    <article class="regla" id="regla-uai">
+      <h3>Universidad Adolfo Ibáñez</h3>
+      <div>
+        <p><strong class="clave">No te pueden exigir una nota mínima en la evaluación final para aprobar.</strong> Si justificas una inasistencia, el peso de esa evaluación pasa al examen, salvo que el syllabus diga otra cosa.</p>
+        <p class="fuente"><a href="/notas-uai">Todas las reglas de la UAI</a><span aria-hidden="true"> · </span><a href="https://uai.cdn7pm.net/documentos/reglamento-programas-de-pregrado-2026.pdf" target="_blank" rel="noopener">Reglamento de pregrado 2026, arts. 23 y 24</a></p>
+      </div>
+    </article>
+    <article class="regla" id="regla-uandes">
+      <h3>Universidad de los Andes</h3>
+      <div>
+        <p><strong class="clave">Para dar el examen necesitas 3,0 de presentación, sin aproximar.</strong> La nota final se aproxima dos veces, primero a la centésima y después a la décima: un 3,945 termina en 4,0.</p>
+        <p class="fuente"><a href="/notas-uandes">Todas las reglas de la UAndes</a><span aria-hidden="true"> · </span><a href="https://www.uandes.cl/wp-content/uploads/2026/03/reglamento_alumno_pregrado.pdf" target="_blank" rel="noopener">Reglamento del alumno, arts. 22 y 27</a></p>
+      </div>
+    </article>
+    <article class="regla" id="regla-udd">
+      <h3>Universidad del Desarrollo</h3>
+      <div>
+        <p><strong class="clave">Tienes que sacar al menos 3,0 en el examen.</strong> Si sacas menos, repruebas y tu nota final es la del examen. Normalmente pesa entre 30% y 50%, y no hay eximición salvo casos excepcionales. Algunas carreras piden más de 3,0.</p>
+        <p class="fuente"><a href="/notas-udd">Todas las reglas de la UDD</a><span aria-hidden="true"> · </span><a href="https://www.udd.cl/dircom/reglamentos/Reglamento-alumno-regular-de-pregrado.pdf" target="_blank" rel="noopener">Reglamento de pregrado, arts. 35 a 37</a></p>
+      </div>
+    </article>
+    <article class="regla" id="regla-udp">
+      <h3>Universidad Diego Portales</h3>
+      <div>
+        <p><strong class="clave">Para dar el examen necesitas 3,5 o 4,0 de presentación, según tu carrera.</strong> Bajo ese mínimo repruebas con tu nota de presentación. Si el examen es la evaluación que más pesa, no puede pasar de 40%.</p>
+        <p class="fuente"><a href="/notas-udp">Todas las reglas de la UDP</a><span aria-hidden="true"> · </span><a href="https://www.udp.cl/cms/wp-content/uploads/2026/07/REGLAMENTO-DEL-ESTUDIANTE-DE-PREGRADO-VF-2026-FINAL.pdf" target="_blank" rel="noopener">Reglamento 2026, art. 24</a></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="parte dudas">
+  <h2>Dudas típicas</h2>
+  <h3>¿Con 3,95 apruebo?</h3>
+  <p>Si tu universidad aproxima a la décima, sí: 3,95 es 4,0. Con 3,94 quedas en 3,9.</p>
+  <h3>¿Y si necesito más de un 7,0?</h3>
+  <p>El examen solo ya no alcanza. Mira si hay décimas, un examen recuperativo o una nota que puedas reemplazar: eso lo dice el programa.</p>
+  <h3>¿Qué es la nota de presentación?</h3>
+  <p>Es el promedio de todo lo que te evaluaron antes del examen, cada cosa con su peso. Si no la sabes, súmala arriba en <em>No sé mi nota de presentación</em>.</p>
+  <h3>¿Me conviene eximirme?</h3>
+  <p>Al eximirte te quedas con tu nota de presentación. Darlo solo sube tu final si te sacas más que esa nota, y en algunos ramos no te deja bajar: revísalo en el programa.</p>
+</section>
+
+<section class="invita">
+  <div><h2>Todos tus ramos, sin hacer esta cuenta</h2><p>GradeHub lleva tus notas con las ponderaciones de cada ramo y te dice qué necesitas en lo que te queda.</p></div>
+  <a class="cta" id="abrir-gradehub" href="/?desde=calculadora">Abrir GradeHub</a>
+</section>
+</main>
+</div>
+<footer class="gh-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas">Preguntas frecuentes</a><a href="/profes">Soy profesor particular</a><a href="/centros">Centros de alumnos</a><a href="/convenios">Convenios</a><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></nav><div class="lp-redes"><a href="mailto:gradehub.app@gmail.com" aria-label="Escríbenos a gradehub.app@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://www.instagram.com/gradehub.cl/" target="_blank" rel="noopener" aria-label="GradeHub en Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@gradehub.cl" target="_blank" rel="noopener" aria-label="GradeHub en TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></div><div>GradeHub SpA · Hecha en Chile por estudiantes</div></footer>
+<script src="/engine.js?v=__ASSET_VERSION__"></script>
+<script src="/calculadoras.js?v=__ASSET_VERSION__"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id),{coma,nota,numero,nivel}=GHCalc;
+  const EJEMPLO=3.8,pesos=[...document.querySelectorAll('[data-peso]')];
+  let peso=30,exacta=null,r=null;
+  const medir=GHCalc.medirUnaVez('nota_examen_calculo');
+
+  function leer(){
+    const malos=[],e={texto:''};
+    const falla=(id,texto)=>{malos.push(id);if(!e.texto)e.texto=texto;};
+    let p=EJEMPLO,ejemplo=true,meta=4,minimo=null;
+    if($('presentacion').value.trim()){
+      ejemplo=false;p=exacta??nota($('presentacion').value);
+      if(Number.isNaN(p))falla('presentacion','La nota de presentación va entre 1,0 y 7,0.');
+    }
+    if($('peso').value.trim()){
+      const w=numero($('peso').value);
+      if(w>=1&&w<=99)peso=w;else falla('peso','El peso del examen va entre 1% y 99%.');
+    }else if(!pesos.some(b=>+b.dataset.peso===peso))peso=30;
+    meta=nota($('meta').value);
+    if(Number.isNaN(meta))falla('meta','La nota con que quieres terminar va entre 1,0 y 7,0.');
+    if($('minimo').value.trim()&&!$('bloque-minimo').hidden){
+      minimo=nota($('minimo').value);
+      if(Number.isNaN(minimo))falla('minimo','La nota mínima del examen va entre 1,0 y 7,0.');
+    }
+    ['presentacion','peso','meta','minimo'].forEach(id=>malos.includes(id)?$(id).setAttribute('aria-invalid','true'):$(id).removeAttribute('aria-invalid'));
+    $('error').textContent=e.texto;
+    pesos.forEach(b=>b.setAttribute('aria-pressed',String(!$('peso').value.trim()&&+b.dataset.peso===peso)));
+    return malos.length?null:{presentacion:p,ejemplo,meta,minimo,peso,u:$('u').value};
+  }
+
+  function pintarPrueba(){
+    const e=+$('riel').value,f=r.final(e),n=nivel(f);
+    $('v-examen').textContent=coma(e,1);
+    $('v-final').textContent=coma(f,1);
+    $('v-final').className=n;
+    $('riel').setAttribute('aria-valuetext',coma(e,1)+' en el examen, nota final '+coma(f,1)+(f>=4?', apruebas':', repruebas'));
+  }
+  // El riel muestra dónde se reprueba, se aprueba y se queda holgado, con la
+  // misma nota final de abajo: si la U tiene un mínimo, el salto se ve.
+  function pintarZonas(){
+    const tramos=[];
+    for(let i=10;i<=70;i++){
+      const n=nivel(r.final(i/10)),ult=tramos[tramos.length-1];
+      if(!ult||ult.n!==n)tramos.push({n,i});
+    }
+    const color={mal:'var(--zona-rojo)',borde:'var(--zona-ambar)',bien:'var(--zona-verde)'};
+    const pct=i=>Math.max(0,(i-10.5)/60*100).toFixed(2)+'%';
+    $('zonas').style.background='linear-gradient(90deg,'+tramos.map((t,k)=>color[t.n]+' '+pct(t.i)+' '+(tramos[k+1]?pct(tramos[k+1].i):'100%')).join(',')+')';
+  }
+
+  function calcular(){
+    const d=leer();
+    $('res').classList.toggle('ejemplo',!d||d.ejemplo);
+    if(!d){
+      $('etiqueta').textContent='Falta un dato';$('grande').textContent='–';$('grande').className='grande';
+      $('detalle').textContent='Corrige lo marcado para ver tu resultado.';$('prueba').hidden=true;marcarTabla(null);return;
+    }
+    r=GHCalc.examen(d);
+    const pres=coma(d.presentacion,/\d[.,]\d\d/.test(coma(d.presentacion))?2:1),w=coma(d.peso)+'%',meta=coma(d.meta,1);
+    const texto=(a,b,c,esTexto)=>{$('etiqueta').textContent=a;$('grande').textContent=b;$('grande').className='grande'+(esTexto?' texto':'');$('detalle').textContent=c;};
+    $('prueba').hidden=r.sinDerecho;
+    if(r.sinDerecho)texto('Con '+pres+' de presentación','No das examen','En tu universidad se necesita un 3,0 de presentación, sin aproximar.',true);
+    else if(!r.alcanza)texto('Con '+pres+' de presentación','No alcanza','Ni con un 7,0 en un examen de '+w+' llegas al '+meta+': terminas con '+coma(r.final(7),1)+'.',true);
+    else if(r.necesaria<=1)texto('Con '+pres+' de presentación','Ya lo tienes','Aunque te saques un 1,0 en el examen terminas con '+coma(r.final(1),1)+'.',true);
+    else{
+      const menos=Math.round(r.necesaria*10-1)/10;
+      texto((d.ejemplo?'Ejemplo: con ':'Con ')+pres+' de presentación necesitas',coma(r.necesaria,1),
+        'en un examen de '+w+' para llegar al '+meta+'. Con '+coma(menos,1)+' quedas en '+coma(r.final(menos),1)+'.');
+    }
+    if(!r.sinDerecho){$('riel').value=r.alcanza?r.necesaria:7;pintarZonas();pintarPrueba();}
+    marcarTabla(d.ejemplo||d.meta!==4?null:d);
+    if(!d.ejemplo)medir();
+  }
+
+  function marcarTabla(d){
+    document.querySelectorAll('td.tuya').forEach(x=>x.classList.remove('tuya'));
+    if(!d||d.minimo||d.u==='udd'||d.u==='uandes')return;
+    const celda=document.querySelector('td[data-p="'+Math.round(d.presentacion*100)/100+'"][data-w="'+d.peso+'"]');
+    if(celda)celda.classList.add('tuya');
+  }
+
+  function universidad(){
+    const u=$('u').value,regla=u&&document.querySelector('#regla-'+u+' .clave');
+    $('regla-u').hidden=!regla;$('regla-u').textContent=regla?regla.textContent:'';
+    // La UAI no permite nota mínima en la evaluación final.
+    $('bloque-minimo').hidden=u==='uai';
+    calcular();
+  }
+
+  const lista=GHCalc.filas($('filas'),{peso:'Peso en porcentaje',
+    ejemplos:[['Solemne 1','4,2','25'],['Solemne 2','3,6','25'],['Controles','4,5','20']],
+    alCambiar(filas){
+      const listas=filas.filter(f=>!f.mala&&f.nota&&f.peso>0),suma=listas.reduce((s,f)=>s+f.peso,0);
+      const v=filas.some(f=>f.mala)||suma>100.001?null:GHCalc.promedio(listas);
+      $('usar-resto').hidden=true;
+      if(filas.some(f=>f.mala))$('suma').textContent='Revisa lo marcado: las notas van de 1,0 a 7,0.';
+      else if(suma>100.001)$('suma').textContent='Los pesos suman '+coma(suma)+'%. No pueden pasar de 100%.';
+      else if(v===null)$('suma').textContent='';
+      else{
+        const resto=Math.round((100-suma)*100)/100;
+        $('suma').textContent='Tu presentación es '+coma(v)+'.'+(resto>=1&&resto<=99?' Esto suma '+coma(suma)+'%.':'');
+        if(resto>=1&&resto<=99&&resto!==peso){$('usar-resto').hidden=false;$('usar-resto').textContent='El examen pesa el '+coma(resto)+'% que falta';$('usar-resto').dataset.resto=resto;}
+      }
+      // Se calcula con el promedio exacto; el campo lo muestra con dos decimales.
+      exacta=v;$('presentacion').value=v===null?'':coma(v);
+      calcular();
+    }});
+  for(let i=0;i<3;i++)lista.agregar();
+  $('agregar').addEventListener('click',()=>lista.agregar(true));
+  $('usar-resto').addEventListener('click',function(){
+    const w=+this.dataset.resto;this.hidden=true;
+    $('peso').value=pesos.some(b=>+b.dataset.peso===w)?'':coma(w);peso=w;calcular();
+  });
+  pesos.forEach(b=>b.addEventListener('click',()=>{peso=+b.dataset.peso;$('peso').value='';calcular();}));
+  $('presentacion').addEventListener('input',()=>{exacta=null;calcular();});
+  ['presentacion','meta','minimo'].forEach(id=>$(id).addEventListener('blur',function(){
+    const n=nota(this.value);if(/^\d\d?$/.test(this.value.trim())&&n)this.value=coma(n,1);
+  }));
+  ['peso','meta','minimo'].forEach(id=>$(id).addEventListener('input',calcular));
+  $('u').addEventListener('change',universidad);
+  $('riel').addEventListener('input',pintarPrueba);
+  $('calc').addEventListener('submit',e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur();});
+  GHCalc.medirSalida($('abrir-gradehub'),'nota_examen_abrir_gradehub');
+  // /nota-examen#udd llega desde la página de esa universidad con ella elegida.
+  const llegada=location.hash.slice(1);
+  if([...$('u').options].some(o=>o.value&&o.value===llegada))$('u').value=llegada;
+  universidad();
+})();
+</script>
+</body>
+</html>

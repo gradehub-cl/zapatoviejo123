@@ -56,8 +56,14 @@ async function revocarAppleAntesDeBorrar(){
   }catch(e){showToast('No pudimos desconectar tu Apple ID. Revisa tu conexión: tu cuenta no se borró.',true);return false;}
 }
 
+let _eliminandoCuenta=false;
 async function eliminarCuenta(){
   if(!supabaseClient||!currentUser){showToast('Primero inicia sesión',true);return;}
+  if(_eliminandoCuenta)return;
+  _eliminandoCuenta=true;
+  try{await eliminarCuentaAhora();}finally{_eliminandoCuenta=false;}
+}
+async function eliminarCuentaAhora(){
   if(cuentaConApple(currentUser)&&typeof enAppIOS==='function'&&enAppIOS()){
     if(!await revocarAppleAntesDeBorrar())return;
   }
@@ -79,11 +85,16 @@ async function eliminarCuenta(){
     if(typeof _syncTimer!=='undefined'){clearTimeout(_syncTimer);_syncTimer=null;}
     await cerrarSesion();
     if(typeof borrarCacheApartada==='function')borrarCacheApartada(uid);
+    // «Lo usaste la última vez» apuntaría a una cuenta que ya no existe.
+    try{localStorage.removeItem(CLAVE_ULTIMO_LOGIN);}catch(e){}
     showToast('Tu cuenta fue eliminada');
     setTimeout(()=>location.reload(),1400);
   }catch(e){
     console.warn('eliminarCuenta:',e);
-    showToast('No pudimos eliminar tu cuenta. Escríbenos a gradehub.app@gmail.com',true);
+    // Sin red no hay nada que escribirnos: basta reintentar.
+    const sinRed=(typeof navigator!=='undefined'&&navigator.onLine===false)||/failed to fetch|load failed|networkerror/i.test(String(e&&(e.cause||e).message||''));
+    showToast(sinRed?'No pudimos confirmar el borrado. Revisa tu conexión e intenta de nuevo.'
+      :'No pudimos eliminar tu cuenta. Escríbenos a gradehub.app@gmail.com',true);
   }
 }
 

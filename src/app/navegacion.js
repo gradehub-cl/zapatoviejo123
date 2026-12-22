@@ -157,6 +157,7 @@ function showTab(tab,skipAnim){
       if(dueño){if(conRiel)dueño.setAttribute('aria-expanded',String(abierto));else dueño.removeAttribute('aria-expanded');}
     });
     // Refresca la tab visible (por si cambiaron datos)
+    if(typeof _pestanasSinPintar!=='undefined')_pestanasSinPintar.delete(tab);
     if(tab==='home')renderHome();
     else if(tab==='stats')renderStats();
     else if(tab==='agenda')renderAgenda();
@@ -326,6 +327,8 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
       horizontal=Math.abs(dx)>Math.abs(dy);
       if(horizontal){
         dragging=true;
+        // La pestaña del lado se asoma con el dedo: tiene que estar armada.
+        if(typeof pintarPestanasPendientes==='function')pintarPestanasPendientes();
         document.querySelector('.app').classList.add('dragging');
       } else {
         tracking=false;
@@ -361,9 +364,19 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
     }
     showTab(NAV_TABS[next]);
   }
+  // El sistema se quedó con el gesto: en Android, volver deslizando desde
+  // cualquier borde. Antes contaba como soltar y también cambiaba de pestaña.
+  function onCancel(){
+    escucharMovimiento(false);
+    tracking=false;
+    document.querySelector('.app').classList.remove('dragging');
+    if(!dragging)return;
+    dragging=false;
+    setTabTransforms(currentTabIdx,0);
+  }
   document.addEventListener('touchstart',onStart,{passive:true});
   document.addEventListener('touchend',onEnd,{passive:true});
-  document.addEventListener('touchcancel',onEnd,{passive:true});
+  document.addEventListener('touchcancel',onCancel,{passive:true});
 })();
 
 // Deslizar desde el borde izquierdo para salir de un ramo (solo en la app),

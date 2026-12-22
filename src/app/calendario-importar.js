@@ -295,7 +295,7 @@ function abrirImportarCalendario(){
       +'<li>Elige todos los eventos y los próximos 60 días, y toca «Exportar».</li>'
       +'<li>Vuelve y elige acá el archivo descargado.</li></ol>':'',
     '<label class="modal-label" for="ics-file">Archivo de calendario</label>',
-    '<div class="modal-input"><input type="file" id="ics-file" accept=".ics,text/calendar" aria-describedby="ics-file-help"/></div>',
+    '<div class="modal-input"><input type="file" id="ics-file" accept="'+aceptaIcs('.ics,text/calendar')+'" aria-describedby="ics-file-help"/></div>',
     '<p id="ics-file-help" class="settings-help">Máximo 500 KB y 250 eventos. Solo leemos títulos'+(portal?', cursos':'')+', fechas y horas; tus notas no se tocan.</p>',
     '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button></div>'
   ].join('');
