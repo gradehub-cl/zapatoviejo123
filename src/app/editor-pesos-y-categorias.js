@@ -230,9 +230,7 @@ function asignarSalaEvaluacion(item,sala){
 function sembrarFechaHoy(idBase){
   const f=document.getElementById(idBase+'-fecha');
   if(!f||f.value)return;
-  const hoy=new Date();
-  const mm=String(hoy.getMonth()+1).padStart(2,'0'),dd=String(hoy.getDate()).padStart(2,'0');
-  f.value=`${hoy.getFullYear()}-${mm}-${dd}`;
+  f.value=fechaHorarioChile(Date.now());
   sincronizarHora(idBase);
 }
 // Quitar la fecha se lleva la hora: quedaría un dato que no se puede mostrar.
