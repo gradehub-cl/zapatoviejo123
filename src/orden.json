@@ -52,7 +52,8 @@
     "src/app/pautas-reglas.js",
     "src/app/editor-pesos-y-categorias.js",
     "src/app/editor-pauta.js",
-    "src/app/editor-ponderaciones-ios.js",
+    "src/app/editor-ponderaciones.js",
+    "src/app/editor-reglas-propias.js",
     "src/app/editor-agregar-nota.js",
     "src/app/perfil-menu.js",
     "src/app/perfil-pestana.js",
@@ -195,6 +196,7 @@
     "src/render-main/profesor-calificar.js",
     "src/render-main/ramo-calificar.js",
     "src/render-main/ramo-resumen.js",
+    "src/render-main/pronostico-ramo.js",
     "src/render-main/ramos-profes.js",
     "src/render-main/fin-de-archivo.js"
   ],

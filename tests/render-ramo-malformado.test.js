@@ -81,10 +81,10 @@ val('renderRamo')();
 const talleresCorregidos=byId('cat-list').children.find(f=>f.innerHTML.includes('Talleres'));
 // La lista se dibuja como el grupo de casillas (Martín, 2026-11-11) y ya no trae
 // el basurero en la cabecera: quitar una evaluación propia vive en "Editar
-// evaluaciones" (`quitarPautaFila`), que pregunta qué hacer con sus notas.
+// evaluaciones" (`quitarPonderacion`), que avisa cuántas notas se borran antes de guardar.
 chk('con la pauta corregida la ficha tampoco borra la evaluación de un toque',
   !/Eliminar evaluación/.test(talleresCorregidos?.innerHTML||'')&&/Agregar nota/.test(talleresCorregidos?.innerHTML||''));
-chk('quitar la evaluación sigue disponible en el editor de la pauta',val('typeof quitarPautaFila')==='function');
+chk('quitar la evaluación sigue disponible en el editor de la pauta',val('typeof quitarPonderacion')==='function');
 
 console.log('\n=== Una cantidad esperada dibuja todas sus casillas ===');
 const reparada=val('normalize')({ramos:[{
