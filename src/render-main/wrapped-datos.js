@@ -285,6 +285,8 @@ const PERSONALIDADES_WRAPPED=[
 ];
 // En otra escala el siete es la nota máxima: «Cien sin miedo» en la USM.
 function textoPersonalidadWrapped(p){
+  // En otra escala el margen del filo son puntos enteros, no décimas.
+  if(p.id==='filo'&&!escalaComunWrapped())return {...p,frase:'Hubo un ramo que cerraste por unos puntos.'};
   if(p.id!=='siete'||escalaComunWrapped())return p;
   const max=notaDeEscala(escalaNotas().max);
   return {...p,nombre:max==='100'?'Cien sin miedo':`${max} sin miedo`,frase:`Más de una vez llenaste la casilla con un ${max}.`};
