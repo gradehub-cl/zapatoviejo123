@@ -35,7 +35,9 @@ const TOPES={
   'wrapped.js':26*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
-  'render-agenda.js':19*KB,
+  // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el
+  // total al abrir no cambia de tope.
+  'render-agenda.js':23*KB,
   'styles.css':132*KB,
 };
 // −24 KB (17-12-2026): el Wrapped pasó a wrapped.js (747 → 724 KB al abrir).
