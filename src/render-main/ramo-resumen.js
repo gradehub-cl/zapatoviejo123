@@ -230,7 +230,7 @@ async function coordinacionResumenRamo(r,tenant){
  try{const c=coordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
 }
 function encontrarRamoParaCalificar(tenant,clave){
- const candidatos=S.ramos.map(r=>({r,periodo:semester()})).concat((S.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>({r,periodo:h.label}))));
+ const candidatos=S.ramos.map(r=>({r,periodo:periodoOpinionDe(r)})).concat((S.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>({r,periodo:h.label}))));
  return candidatos.find(x=>{const c=contextoCalificarRamo(x.r,x.periodo);return c&&c.tenant===tenant&&c.clave===clave;})||null;
 }
 // La última hoja de ramo abierta: la ficha de un profe vuelve a ella.
