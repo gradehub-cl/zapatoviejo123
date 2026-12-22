@@ -326,7 +326,9 @@ function renderHome(){
 // suben el semestre. Ya en verano, el texto dice para qué son los ramos.
 function veranoInicioDisponible(fecha=new Date()){
   return !esCuentaProfesor()&&temporadaVerano(fecha)
-    &&!enVerano(fecha)&&!!(S.historial||[]).length;
+    &&!enVerano(fecha)&&!!(S.historial||[]).length
+    // Ya archivó el de este año: no se le vuelve a ofrecer.
+    &&!S.historial.some(h=>h&&codigoPeriodo(h.label)===finDeVerano(fecha).slice(0,4)+'-v');
 }
 // Ya en verano y sin ningún ramo, el mismo botón deshace el toque (Lucas
 // 16-12: lo apretó sin querer y no veía cómo salir). Con ramos se sale en

@@ -242,7 +242,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
             <div class="hist-header" role="button" tabindex="0" data-accion="toggleHist" data-args="${argsAccion(String(h.id))}" aria-expanded="${isOpen?'true':'false'}" aria-controls="hist-body-${esc(String(h.id))}">
               <div style="flex:1;">
                 <div style="font-size:0.96875rem;font-weight:700;color:var(--fg);letter-spacing:-.01em;">${esc(h.label)}</div>
-                <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
+                <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)&&!/^(TAV|Verano)\b/i.test(h.label||'')?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
               </div>
               <span class="hist-gpa" style="color:${gpaColor}">${historialGpa!==null?fmtPromedioGeneral(historialGpa):'—'}</span>
               ${iconoDespliegue(isOpen)}

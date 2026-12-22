@@ -22,7 +22,7 @@ function pasosEntreSemestres(estado=S){
   const armado=guardados.length>0,inscrito=guardados.some(g=>Array.isArray(g.inscritos)&&g.inscritos.length);
   const prom=typeof gpaHistorial==='function'?gpaHistorial(h):null,n=(h.ramos||[]).length;
   return [
-    {clave:'archivado',hecho:true,titulo:`Semestre ${h.label||'anterior'} archivado`,
+    {clave:'archivado',hecho:true,titulo:/^\d{4}-[12]$/.test(h.label||'')||!h.label?`Semestre ${h.label||'anterior'} archivado`:`${h.label} archivado`,
       detalle:[prom!==null&&prom!==undefined?`Promedio ${fmtPromedioGeneral(prom)}`:'',`${n} ramo${n===1?'':'s'}`].filter(Boolean).join(' · ')},
     {clave:'armar',hecho:armado,titulo:'Arma tu horario',detalle:armado?`${guardados.length===1?'1 plan guardado':guardados.length+' planes guardados'}`:'Ramos de tu malla, requisitos y secciones sin topes.'},
     {clave:'inscribir',hecho:inscrito,titulo:'Inscribe tus ramos',detalle:'Copia los NRC y marca los que quedaron inscritos.'},

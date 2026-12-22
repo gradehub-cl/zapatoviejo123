@@ -99,8 +99,8 @@ let obGeneracion=null,ruletaGeneracion=null,obSemManual=false,obVerano=false,obS
 // siguiente: desde ahí vuelve a regir el semestre calculado. Mientras dura no
 // se sugieren ramos de la malla, porque en TAV se toman ramos sueltos.
 function finDeVerano(fecha=new Date()){const y=fecha.getMonth()>=2?fecha.getFullYear()+1:fecha.getFullYear();return y+'-03-01';}
-function enVerano(fecha=new Date()){
-  const v=S&&S.verano;if(!v||typeof v.hasta!=='string')return false;
+function enVerano(fecha=new Date(),estado=S){
+  const v=estado&&estado.verano;if(!v||typeof v.hasta!=='string')return false;
   const hoy=fecha.getFullYear()+'-'+String(fecha.getMonth()+1).padStart(2,'0')+'-'+String(fecha.getDate()).padStart(2,'0');
   return hoy<v.hasta;
 }

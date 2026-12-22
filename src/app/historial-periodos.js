@@ -61,7 +61,9 @@ function anioActualSemestre(){
 }
 
 function aniosSemestre(sel){
-  const hoy=anioActualSemestre();
+  // En enero y febrero `semester()` sigue en el año anterior, pero el verano que
+  // se está cerrando ya es del nuevo: sin esto no se podía cargar «TAV 2027».
+  const hoy=Math.max(anioActualSemestre(),new Date().getFullYear());
   const out=[];
   for(let a=hoy;a>=hoy-9;a--)out.push(a);
   if(sel&&out.indexOf(Number(sel))<0){out.push(Number(sel));out.sort((x,y)=>y-x);}
@@ -147,7 +149,7 @@ function semestreTrasVerano(p,estado,guardado){
   return /-v$/.test(p||'')&&p!==guardado&&!(estado&&estado.verano)?p.slice(0,4)+'-1':p;
 }
 function codigoVeranoActual(estado,fecha=new Date()){
-  if(estado!==S||!enVerano(fecha))return null;
+  if(!estado||!enVerano(fecha,estado))return null;
   const a=anioVeranoActual(estado);
   return a?`${a}-v`:null;
 }
