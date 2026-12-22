@@ -219,10 +219,7 @@ function archivoWrappedVigente(){
 }
 function descargarWrapped(){
   if(!archivoWrappedVigente())return;
-  const archivo=_wrapped.archivo,a=document.createElement('a'),url=URL.createObjectURL(archivo);
-  a.href=url;a.download=archivo.name;
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  guardarArchivo(_wrapped.archivo,_wrapped.archivo.name);
 }
 async function compartirWrapped(){
   if(!archivoWrappedVigente())return;
