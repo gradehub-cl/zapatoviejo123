@@ -82,6 +82,10 @@
 /render-agenda.js
   Cache-Control: no-cache
 
+# supabase-js, que el deploy trae del paquete npm (bin/supabase-propio.js).
+/supabase.js
+  Cache-Control: no-cache
+
 # El service worker aparte: si se cachea, el navegador ni se entera de que hay
 # una versión nueva, y el CACHE_NAME que subimos en cada deploy no sirve de nada
 # hasta que expire. Es el archivo que menos se puede cachear de todos.

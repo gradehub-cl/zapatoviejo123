@@ -470,8 +470,9 @@ con `sdk.dir`, que git ignora:
 cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug
 ```
 
-Lo propio de Android: el botón atrás (`atrasAndroid`: cierra lo de encima como
-Escape, sale del ramo, recorre el historial y al final manda la app al fondo) y
+Lo propio de Android: el botón atrás (`atrasAndroid`: vuelve un paso si la hoja,
+el onboarding o el grupo tiene su botón «Volver»; si no, cierra lo de encima como
+Escape, sale del ramo, vuelve a Inicio y recién ahí manda la app al fondo) y
 los avisos de evaluación, que en Android 12+ van a la hora exacta solo si la
 persona permite «Alarmas y recordatorios». Se pide una vez, al activarlos: con
 alarmas exactas sin permiso, el plugin abriría esa pantalla con cada nota

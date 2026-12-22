@@ -191,7 +191,12 @@ function llamarDiferido(archivo,entrada,args){
   });
 }
 function panelProfesorCargado(){return bundleDiferidoCargado('profesor.js');}
-function cargarPanelProfesor(){return cargarBundleDiferido('profesor.js');}
+function cargarPanelProfesor(){
+  // Con otra versión ya instalada, profesor.js llegaría de un deploy distinto
+  // al app.js que está corriendo: se pasa entero a la nueva.
+  if(!panelProfesorCargado()&&typeof aplicarActualizacion==='function'&&aplicarActualizacion('al_cargar_panel'))return new Promise(()=>{});
+  return cargarBundleDiferido('profesor.js');
+}
 // Si no llegó: lo dice donde iba el panel y deja reintentar la misma pestaña.
 function pintarPanelProfesorFallido(raiz,tab){
   if(!raiz)return;

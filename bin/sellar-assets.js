@@ -18,7 +18,8 @@ const { createHash } = require('node:crypto');
 
 const MARCA = '__ASSET_VERSION__';
 // Las páginas que piden assets sellados. Si una deja de existir, falla.
-const PAGINAS = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html'];
+const PAGINAS = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html',
+  'notas-uc.html', 'notas-uchile.html', 'notas-uai.html', 'notas-uandes.html', 'notas-udd.html', 'notas-udp.html'];
 // 10 caracteres hex: nunca se confunde con un SHA de commit de 7.
 const LARGO = 10;
 
@@ -48,7 +49,6 @@ function verificar({ index, sw, calculadora }) {
   const pedidos = [...index.matchAll(/(?:src|href)="\/?([\w./-]+)\?v=([a-f0-9]{10})"/g)];
   const shell = new Set([...sw.matchAll(/'(\/[\w./-]+\?v=[a-f0-9]{10})'/g)].map(m => m[1]));
   const faltan = pedidos
-    .filter(([, ruta]) => !/^festivos\./.test(ruta))
     .map(([, ruta, h]) => '/' + ruta + '?v=' + h)
     .filter(url => !shell.has(url));
   if (faltan.length) throw new Error('index.html pide assets que el precache no tiene: ' + faltan.join(', '));
