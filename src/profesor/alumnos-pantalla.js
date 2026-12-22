@@ -217,7 +217,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   const paginaResumen=()=>typeof matchMedia==='function'&&matchMedia('(max-width:600px)').matches?3:6;
   let datosResumen=null,alcanceResumen=null;
   const pintarResumen=(foco='',desplazar=false)=>{
-    const ahora=new Date(),hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+    const ahora=new Date(),hoy=isoHoyChilePanel(ahora);
     if(datosResumen?.dias[0].fecha!==hoy)
       datosResumen=datosResumenAlumnosPanel(alumnos,datosResumen?filasListaPanel(alumnos,ahora):filasIniciales,ahora);
     alcanceResumen=alcanceResumenAlumnosPanel(datosResumen,resumenEstado);
