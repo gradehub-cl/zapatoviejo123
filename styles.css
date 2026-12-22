@@ -8417,10 +8417,10 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    primer ramo». Una sola acción principal (HIG: Buttons). Malla y TAV en
    contorno turquesa, una línea cada uno; con texto grande se apilan. */
 :root .gpa-card.entre-semestres>.gpa-label,:root .gpa-card.entre-semestres>.gpa-reading,:root #gpa-empty-hint.entre-semestres>#gpa-empty-texto{display:none;}
-:root #gpa-empty-hint.entre-semestres .gpa-start-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));margin-top:12px;}
+:root #gpa-empty-hint.entre-semestres .gpa-start-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));margin-top:12px;}
 :root #screen-home.entre-semestres #home-clases{display:none;}
 :root .pasos-wrapped{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;margin-top:2px;background:none;border:0;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;}
-:root #gpa-empty-hint.entre-semestres .gpa-start-fila>.gpa-start-btn{margin:0;justify-content:center;white-space:nowrap;background:transparent;color:var(--primary);border:1.5px solid var(--primary);padding:10px 12px;}
+:root #gpa-empty-hint.entre-semestres .gpa-start-fila>.gpa-start-btn{margin:0;justify-content:center;white-space:nowrap;background:transparent;color:var(--primary);border:1.5px solid var(--primary);padding:10px 8px;}
 :root .home-pasos .pasos-titulo{margin:0;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
 :root .home-pasos .pasos-sub{margin:4px 0 0;font-size:.875rem;color:var(--fg2);}
 :root .pasos-tarjeta{margin-top:14px;}

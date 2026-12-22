@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Distribuciones sugeridas: pesos iguales con nombres distintos se juntan y
 // gana el nombre que predomina; la de tu profe o tu sección va primero; y los
 // reportes pueden mostrar que un ramo no es coordinado. Datos sintéticos.

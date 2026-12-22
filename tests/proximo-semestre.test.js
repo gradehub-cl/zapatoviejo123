@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // «Arma tu próximo semestre»: aviso de requisitos y horarios. Siglas INVENTADAS
 // (TST/QQQ), personas sintéticas y un Supabase de mentira: sin red ni datos
 // reales de la oferta.

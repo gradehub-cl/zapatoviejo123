@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Agenda Evaluaciones | Horario (antes Día | Semana | Mes): vistas, día en orden, evaluaciones
 // sobre el horario y grilla del mes. Solo datos sintéticos.
 const fs=require('fs'),vm=require('vm'),path=require('path');
