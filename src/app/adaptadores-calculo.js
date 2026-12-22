@@ -230,7 +230,7 @@ function textoDescarte(cat,descarte){
   const notas=descarte.dropped||[];
   const cantidad=notas.length;
   const propia=cat.descarteOrigen==='editor';
-  const lista=notas.map(n=>`${n.name} (${fmt(n.value)})`).join(', ');
+  const lista=notas.map(n=>`${n.name} (${fmtNota(n.value)})`).join(', ');
   const regla=cat.dropLowest||{};
   let redondeo='';
   if(typeof regla.fraction==='number'){
