@@ -15,7 +15,8 @@ documento no declara. Las sugerencias se confirman contra el horario personal.
 Los tres planes se mantienen separados de Comercial-Economía,
 Comercial + Sociología-Administración y Diseño vía Civil. Esas opciones
 anteriores conservan su ID y sus mallas; su etiqueta ahora identifica el plan.
-La lista pasa de 23 a 26 opciones con malla. No son tres carreras nuevas de
+La lista pasó de 23 a 26 opciones con malla; con Ingeniería Civil (Plan Común),
+que entró después, son 27. No son tres carreras nuevas de
 admisión: son tres vías o licenciaturas que faltaban.
 
 ### Decisiones de transcripción
@@ -60,10 +61,10 @@ admisión: son tres vías o licenciaturas que faltaban.
 - La página ofrece más dobles titulaciones de Diseño y articulaciones de
   Industrial con especialidades. No se mezclan en una malla general ni se
   anuncian como transcritas en esta ampliación.
-- El selector de semestre del onboarding ofrece primero a undécimo. El curso
-  de titulación de duodécimo de Sociología-Economía está en el catálogo y se
-  puede buscar y agregar, pero ampliar ese selector requiere otra revisión
-  de los límites del flujo; esta PR de contenido no los cambia.
+- Resuelto: el selector de semestre del onboarding ya no se corta en undécimo.
+  `semestresDeCarrera` (`src/app/onboarding-estado.js`) ofrece hasta el último
+  semestre de la malla, así que el duodécimo de Sociología-Economía se puede
+  elegir.
 - Estos PDF no publican SCT ni evaluaciones. Los programas que sí incluyen
   esos datos siguen siendo una fuente distinta y requieren verificar sección
   y período; las mallas nuevas no cambian los presets de la UAI.

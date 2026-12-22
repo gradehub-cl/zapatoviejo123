@@ -1,5 +1,9 @@
 # Universidad en perfiles y reportes
 
+> Registro de la PR que guardó la universidad por código (noviembre de 2026). El
+> «antes del merge» de abajo es de esa PR. Las universidades nuevas se suman con
+> `supabase/universidades_udp_unab.sql` y `supabase/universidades_chile.sql`.
+
 Aplicar `supabase/universidades_reportes.sql` antes del merge. Es transaccional,
 reaplicable y no contiene barras invertidas. No se aplicó desde esta PR.
 

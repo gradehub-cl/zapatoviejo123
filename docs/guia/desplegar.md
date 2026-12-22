@@ -8,6 +8,10 @@
 y solo despliega si pasan. No hay paso manual y no hace falta que nadie tenga
 Wrangler autenticado en su máquina.
 
+Un push a `ios` corre el mismo workflow, pero publica una vista previa en
+`ios.gradehub.pages.dev`, que es de donde carga la app de prueba. gradehub.cl solo
+cambia desde `main`.
+
 Para republicar sin un commit nuevo (reintentar un deploy caído): pestaña
 Actions → `deploy` → *Run workflow*.
 
@@ -32,24 +36,28 @@ guarda los dejó pasar a los tres porque comparaba contra la base del PR, no
 contra el `main` del momento del merge.
 
 **El deploy publica `dist/`, no el repo.** El workflow copia los archivos de la
-app a `dist/` y excluye `src/`, `tests/`, `supabase/`, `bin/`, los `.md` y los
-`package*.json`. Antes se le pasaba `.` a Wrangler y gradehub.cl servía el repo
+app a `dist/` y excluye `src/`, `tests/`, `supabase/`, `bin/`, `docs/`, `ios/`,
+`android/`, los `.md` y los `package*.json`, entre otros.
+Antes se le pasaba `.` a Wrangler y gradehub.cl servía el repo
 completo: `AGENTS.md` con la lista de lo que todavía no está asegurado, el
 esquema en `supabase/*.sql` y los tests, que describen los vectores conocidos
-con carga útil incluida. La lista es de exclusión y no de inclusión a propósito
-— si alguien agrega un archivo y olvida esta lista, se publica igual en vez de
-desaparecer del sitio sin que nadie lo note —, y hay una comprobación que
-revienta el deploy si falta cualquier archivo de la app.
+con carga útil incluida.
+
+**Si agregas un archivo que se publica, decláralo en `archivos_app`** de
+`.github/workflows/deploy.yml`: también imágenes, páginas y todo lo de
+`functions/`. Es una lista cerrada, y el deploy se detiene sin publicar tanto si
+falta un archivo como si aparece uno que no está en ella. Un JS generado nuevo
+necesita además su regla `no-cache` en `_headers`
+(`tests/bundles-no-cache.test.js`).
 
 Antes de copiar, `npm ci` y `npm test` ensamblan los scripts desde
 `src/orden.json`. Los nombres, el orden, el sellado y el precache se conservan.
-`npm run deploy` también ensambla antes de publicar; la preparación de iOS lo
-hace incluso si se llama directamente al shell. Ver [fuentes-js.md](fuentes-js.md).
+La preparación de iOS lo hace incluso si se llama directamente al shell. Ver [fuentes-js.md](fuentes-js.md).
 
-El deploy manual sigue existiendo por si el CI está caído (`npm run deploy`),
-pero necesita Wrangler autenticado en la máquina de quien lo corra. Lucas y
-Martín tienen acceso de administrador a la cuenta de Cloudflare; tener Wrangler
-autenticado localmente es otra cosa y se hace aparte.
+**No uses `npm run deploy` tal como está**, ni con el CI caído: publica `.`, el
+repo completo, y se salta los tests, el sellado y el armado de `dist/`. Es justo
+lo que se corrigió arriba. Para volver a una versión sana usa el panel de
+Cloudflare Pages; Lucas y Martín son administradores de la cuenta.
 
 ## El SQL de Supabase
 
@@ -66,6 +74,8 @@ node bin/sql-produccion.js consultar "select …"           # solo lectura
   tiene que apretar una persona; sin ese clic no se manda nada. Cada archivo corre
   entero o nada: sin `begin;` propio va en una transacción, y con `begin;`/`commit;`
   se respeta el suyo. Los marcados `-- sql-produccion: manual` no se aplican.
+- Para probar un archivo antes, en una base local en memoria:
+  `npm run sql -- supabase/<tema>.sql` (acepta varios, en orden).
 - **consultar** comprueba antes que la sesión sea de solo lectura y, si no, no
   corre. Sirve para revisar errores, comentarios o la salud de los datos sin pegar
   resultados a mano.

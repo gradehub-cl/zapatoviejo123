@@ -1,5 +1,9 @@
 # Reglas pendientes: prioridad y evidencia, 2026-11-02
 
+> Foto del 2026-11-02: los conteos y los «siguiente paso» son de ese día. #627 a
+> #633 siguen abiertos; el estado actual está en esos issues. Dinámica avanzó en
+> #952 y Gestión de Personas en #985.
+
 Seguimiento de #627–#633. No cambia cálculos ni marca como resuelta una regla sin programa. La consulta de `docs/consultas/reglas-627-alcance.sql` es agregada y de solo lectura: no devuelve notas, cuentas ni identidades. Cuenta personas con el ramo activo, no personas que incumplen la regla. Normaliza variantes de nombre; no suma los grupos de alias que pueden repetir a una misma cuenta.
 
 | Ramo | Cuentas | Regla pendiente / siguiente paso |

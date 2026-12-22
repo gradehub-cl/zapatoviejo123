@@ -1,5 +1,10 @@
 # Campañas seguras (#515)
 
+> Registro de #515, mergeada el 2026-09-29. «Pasos para Lucas» fue el
+> procedimiento de esa salida: no lo repitas como tarea. Se conserva porque
+> `clases_particulares.sql`, `admin_clases.sql` y `administradores.sql` remiten a
+> sus consultas y a la reversión.
+
 ## Cuentas existentes
 
 Antes de aplicar el SQL, el cliente nuevo reconoce únicamente los errores de

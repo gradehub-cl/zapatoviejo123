@@ -14,10 +14,12 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
 
 - Presupuesto de referencia: teléfono Android de gama media (Galaxy A24), 4G de
   9 Mbps y 100 ms de RTT. Techo razonable: ~0,6 MiB de JS comprimido para la
-  primera carga. Hoy mandamos ~1 MB brotli entre JS y CSS: no subas eso.
+  primera carga. Al 2026-12-22 los siete bundles y el CSS suman ~630 KB brotli
+  ya minificados (`bin/minificar-dist.js` imprime el detalle): no subas eso.
 - Lo que no se usa al abrir se carga a demanda (ya se hace con mallas, cursos
-  UC, OCR, pdf.js y landing 3D). Código de profesor, admin o landing no debería
-  viajar a todos; si agregas algo grande, cárgalo diferido.
+  UC, OCR, pdf.js, landing, `profesor.js` para profesores y admin, y
+  `wrapped.js`). Si agregas algo grande, cárgalo diferido con
+  `cargarBundleDiferido()` ([fuentes-js](fuentes-js.md)).
 - Una interacción debe responder en menos de 100 ms (meta INP ≤ 200 ms). No
   hagas trabajo pesado dentro del handler: primero el feedback visual, después
   el cálculo. Safari no tiene `scheduler.yield()`; usa `setTimeout(…, 0)` para
@@ -69,13 +71,14 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
 
 ## Seguridad
 
-- CSP: hoy necesita `'unsafe-inline'` por los `onclick=` y `style=`. **No
-  agregues handlers inline nuevos**: usa `addEventListener` o las acciones de
+- CSP: la que manda todavía permite `'unsafe-inline'`. El deploy publica además
+  una estricta en modo «solo informar» (`bin/csp-estricta.js`), con los avisos en
+  `/csp-reporte`. **No agregues handlers inline**: usa `addEventListener` o las acciones de
   `src/app/acciones.js` (`data-accion="fn" data-args='["x","$this"]'`,
   `data-al-escribir`, `data-al-cambiar`, `data-al-enter`, `data-solo-fondo`).
-  `index.html` ya no tiene ninguno (lo vigila `tests/acciones.test.js`); quedan
-  los de `src/`, que se migran por partes. Cada `onclick` nuevo aleja la CSP
-  estricta (con hash y `'strict-dynamic'`, la indicada para un sitio estático).
+  Ni `index.html` ni `src/` tienen ya ninguno, y `tests/acciones.test.js` falla
+  si vuelve uno: cada `onclick` nuevo aleja la CSP estricta (con hash y
+  `'strict-dynamic'`, la indicada para un sitio estático).
 - Todo texto que venga de usuarios, Supabase o archivos pasa por `esc()` antes
   de ir a `innerHTML`. Sin excepciones, también en atributos.
 - Un servicio externo nuevo se agrega a la CSP en `_headers` **y** en
@@ -92,13 +95,15 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
   manda). El foco nunca queda tapado por barras fijas ni el teclado.
 - No bloquees el zoom. El zoom automático de iOS en campos se evita con
   `font-size` ≥ 16 px en el input (con selector tan específico como
-  `input[type=text]`), no con `user-scalable=no`.
+  `input[type=text]`), no con `user-scalable=no`. La excepción es la app nativa,
+  donde `index.html` sí quita el zoom.
 - Modales: `role=dialog`, foco atrapado y devuelto, Escape, y el resto de la
   página `inert` mientras están abiertos.
 - El semáforo no depende solo del color: lleva texto o ícono.
 - `prefers-reduced-motion` en toda animación nueva. Un `<h1>` por pantalla.
-- Dynamic Type y tamaño de letra del sistema: pendiente, choca con
-  `--font-ui`; lo decide Lucas.
+- Dynamic Type: la app del iPhone sigue el tamaño de texto del sistema, hasta
+  1,35× (`src/app/tamano-texto.js`); mide en `rem` para que crezca. Pasar ese
+  tope, y la web y Android, siguen pendientes: lo decide Lucas.
 
 ## Sensación nativa
 

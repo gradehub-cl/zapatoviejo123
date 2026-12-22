@@ -1,8 +1,7 @@
 # Plantillas de correo de Supabase
 
 **PÉGALAS A MANO** en Supabase → Authentication → Emails → Templates. No se
-despliegan: viven en el panel, igual que los archivos `.sql` de esta carpeta se
-aplican a mano en el SQL Editor. Esta copia existe para que se puedan revisar en
+despliegan: viven en el panel. Esta copia existe para que se puedan revisar en
 un PR y para no reescribirlas desde cero cuando alguien las cambie sin avisar.
 
 Las que trae Supabase por defecto están **en inglés**. La app está entera en
@@ -14,8 +13,7 @@ le llegaba en otro idioma: "Reset your password. We received a request…".
 Nada de tablas, imágenes ni CSS de campaña. Tres razones, en orden de peso:
 
 1. **Entregabilidad.** Un correo liviano y con más texto que marcado pasa mejor
-   los filtros, y este dominio recién está construyendo reputación. Es el mismo
-   problema que motivó el issue #150.
+   los filtros. La entregabilidad es el problema que motivó el issue #150.
 2. Son correos de una sola acción. Un botón grande de marketing no ayuda a
    alguien que quiere entrar a ver sus notas.
 3. Lo que se ve en Gmail, en Outlook y en el correo del teléfono es lo mismo.
@@ -55,9 +53,10 @@ preguntando.
 ## 2. Confirmar el registro · `Confirm signup`
 
 **Todavía no se usa**, y activarla es una decisión aparte: hoy la confirmación
-está apagada y el aviso del registro en `app.js` dice "Ya puedes entrar con ese
-correo y tu contraseña" justamente porque no se manda nada. Si se activa esto,
-ese texto hay que reescribirlo el mismo día.
+está apagada y el aviso del registro (`MSG_VERIFICA` en
+`src/app-session/cliente-y-politicas.js`) no promete ningún correo justamente
+porque no se manda nada. Si se activa esto, ese texto hay que reescribirlo el
+mismo día.
 
 **Asunto:** `Confirma tu correo en GradeHub`
 
@@ -77,8 +76,9 @@ ese texto hay que reescribirlo el mismo día.
 
 ## 3. Cambiar el correo · `Change Email Address`
 
-**Todavía no se usa.** Está en la cola: hoy quien se equivocó al escribir su
-correo queda encerrado con sus notas adentro.
+**En uso.** Sale al cambiar el correo en Ajustes (`cambiarCorreoCuenta` en
+`src/app-session/correo-y-clave.js`): el correo nuevo queda pendiente hasta que se
+abre el enlace (comprobado en producción el 2026-11-23).
 
 **Asunto:** `Confirma tu correo nuevo en GradeHub`
 
@@ -98,6 +98,11 @@ correo queda encerrado con sus notas adentro.
 
 ## Las que no se usan
 
-`Magic Link`, `Invite user` y `Reauthentication` quedan como vienen. No hay
-ningún camino en la app que las dispare, y traducir algo que nadie recibe es
-mantener texto muerto.
+`Magic Link` e `Invite user` quedan como vienen. No hay ningún camino en la app
+que las dispare, y traducir algo que nadie recibe es mantener texto muerto.
+
+## Falta traducir
+
+`Reauthentication` sí se usa: al cambiar la contraseña, si Supabase pide verificar,
+la app manda un código por correo (`src/app-session/correo-y-clave.js`). Todavía no
+hay un texto en español acá. Usa `{{ .Token }}`, el código, en vez de un enlace.

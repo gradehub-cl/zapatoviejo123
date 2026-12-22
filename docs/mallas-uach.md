@@ -126,8 +126,9 @@ período anterior. Los programas cambian
 cada semestre: hay que volver a leerlos.
 
 **Servidor.** `supabase/consenso_periodo.sql` trae el registro de pautas
-oficiales regenerado con estas 23. **Hay que aplicarlo a mano en producción**;
-mientras no se aplique, el servidor no las reconoce como oficiales frente al
+oficiales regenerado con estas 23. El SQL no se despliega solo: se aplica con
+`node bin/sql-produccion.js aplicar supabase/consenso_periodo.sql`, y el repo no
+registra si ya se hizo. Mientras no se aplique, el servidor no las reconoce como oficiales frente al
 consenso de estudiantes.
 
 ## Pendiente
