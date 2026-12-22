@@ -73,6 +73,29 @@ function invitacionAlumnosHTML({link,codigo,alumnos,ahora=Date.now()}){
     </div>
   </div>`;
 }
+// Generador de QR (qrcode-generator, MIT, en /qr/): se baja solo al pedirlo y se
+// dibuja en el teléfono. El link no sale a ningún servicio de terceros.
+const QR_SCRIPT='/qr/qrcode.js';
+let _qrCargando=null;
+function cargarGeneradorQR(){
+  if(typeof window!=='undefined'&&typeof window.qrcode==='function')return Promise.resolve(true);
+  if(_qrCargando)return _qrCargando;
+  _qrCargando=new Promise(resolve=>{
+    const s=document.createElement('script');
+    s.src=QR_SCRIPT;
+    s.onload=()=>resolve(typeof window.qrcode==='function');
+    s.onerror=()=>{_qrCargando=null;resolve(false);};
+    document.head.appendChild(s);
+  });
+  return _qrCargando;
+}
+// Un trazo por módulo oscuro, con margen de 4 módulos (lo que pide la norma).
+function svgQR(texto,generador=typeof window!=='undefined'?window.qrcode:null){
+  const q=generador(0,'M');q.addData(texto);q.make();
+  const n=q.getModuleCount(),m=4,t=n+m*2;let d='';
+  for(let f=0;f<n;f++)for(let c=0;c<n;c++)if(q.isDark(f,c))d+=`M${c+m} ${f+m}h1v1h-1z`;
+  return `<svg class="inv-qr-img" viewBox="0 0 ${t} ${t}" role="img" aria-label="Código QR de tu link" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
 function medirInvitacionCompartida(resultado){
   if(resultado==='compartido')track('panel_alumnos_link_compartido');
   if(resultado==='copiado')track('panel_alumnos_link_copiado');
