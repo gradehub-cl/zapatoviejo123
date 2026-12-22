@@ -53,10 +53,13 @@ function animarPromedio(el,antes,despues,tipo,ramo){
 function mostrarEcoGpa(antes,despues){
   if(!cambioDePromedio(antes,despues))return;
   document.getElementById('grade-gpa-echo')?.remove();
+  // Mismo redondeo que Inicio: si las dos cifras se ven iguales, no hay aviso.
+  const a=fmtPromedio(antes),d=fmtPromedio(despues);
+  if(a===d)return;
   const fila=document.querySelector('.ramo-hero-num-row');if(!fila)return;
   const eco=document.createElement('span');
   eco.id='grade-gpa-echo';eco.className='grade-gpa-echo';eco.setAttribute('role','status');
-  eco.textContent=`Promedio general ${nf(antes)} → ${nf(despues)}`;
+  eco.textContent=`Promedio general ${a} → ${d}`;
   fila.appendChild(eco);
 }
 function calificacionConceptual(raw,tenant){
