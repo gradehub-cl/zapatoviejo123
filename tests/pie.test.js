@@ -10,7 +10,7 @@ const portada = (leer('index.html').match(/<footer class="lp-pie">([\s\S]*?)<\/f
 chk('la portada tiene su pie', portada.length > 0);
 chk('el pie enlaza Instagram, TikTok y el correo de contacto', /instagram\.com\/gradehub\.cl/.test(portada) && /tiktok\.com\/@gradehub\.cl/.test(portada) && /mailto:gradehub\.app@gmail\.com/.test(portada));
 chk('el pie usa URLs sin .html (Pages las redirige)', !/href="\/[a-z]+\.html"/.test(portada));
-for (const f of ['profes.html', 'calculadora.html', 'preguntas.html', 'privacidad.html', 'terminos.html', 'centros.html', 'convenios.html']) {
+for (const f of ['profes.html', 'calculadora.html', 'nota-examen.html', 'promedio.html', 'preguntas.html', 'privacidad.html', 'terminos.html', 'centros.html', 'convenios.html']) {
   const s = leer(f);
   const pies = s.match(/<footer[\s>][\s\S]*?<\/footer>/g) || [];
   chk(f + ': un solo pie', pies.length === 1);

@@ -77,12 +77,17 @@ document.addEventListener('change',e=>{
 // a otro sitio la dejaba congelada, como pasaba con Google. Ahí se abre en la
 // hoja de Safari; las páginas propias, desde gradehub.cl. Devuelve false si no
 // lo manejó (la web, o un mailto: que abre iOS).
+const CON_APP_ANDROID=/(^|\.)(wa\.me|whatsapp\.com|instagram\.com|play\.google\.com)$/;
 function abrirFuera(url){
   if(!enAppNativa())return false;
   let abs;
   try{abs=new URL(url,'https://gradehub.cl/').href;}catch(e){return false;}
   const Browser=window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
   if(!/^https?:/.test(abs)||!Browser)return false;
+  // En Android, la pestaña de Chrome no salta a la app instalada: WhatsApp
+  // quedaba en una página con otro botón. Navegar sí: Capacitor no carga el
+  // sitio, se lo entrega al sistema, que abre la app o el navegador.
+  if(!enAppIOS()&&CON_APP_ANDROID.test(new URL(abs).hostname)){location.assign(abs);return true;}
   Browser.open({url:abs,presentationStyle:'popover'}).catch(()=>{});
   return true;
 }

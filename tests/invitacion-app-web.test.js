@@ -1,6 +1,6 @@
 // Invitación a la app desde la web (Lucas, 9-dic-2026; cada mes desde 15-dic): la primera vez que una
-// cuenta abre gradehub.cl en un teléfono o tablet aparece la pestaña Amigos con
-// el enlace directo a su tienda; al salir, la pestaña se va. Nunca en la app
+// cuenta abre gradehub.cl en un teléfono o tablet sale una hoja con el enlace
+// directo a su tienda. Desde el 22-12 no ocupa la pestaña Amigos. Nunca en la app
 // nativa ni en computador, y se recuerda por cuenta (viaja con la sync).
 // Todo sintético.
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -33,29 +33,26 @@ function contexto(o={}){
     currentTab:o.tab||'home',NAV_TABS:['home','agenda','stats','perfil'],guardados:0,eventos:[],
     enAppNativa:()=>!!o.nativa,esCuentaProfesor:()=>!!o.profesor,wrappedDisponible:()=>false,
     esc:s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
-    document:{getElementById:id=>id==='amigos-body'?caja:{classList:{contains:()=>false}},querySelector:()=>null},
+    document:{getElementById:id=>id==='modal-content'?caja:{classList:{contains:()=>false}},querySelector:()=>null},
     caja};
   if(o.ahora)ctx.Date=relojFalso(o.ahora);
   ctx.save=()=>{ctx.guardados++;};
   ctx.track=(e,p)=>ctx.eventos.push([e,p]);
-  ctx.recalcularNavTabs=()=>{ctx.NAV_TABS=ctx.invitacionAppWebVisible()?['home','agenda','amigos','stats','perfil']:['home','agenda','stats','perfil'];if(!ctx.NAV_TABS.includes(ctx.currentTab))ctx.currentTab='home';};
-  ctx.showTab=t=>{ctx.currentTab=t;if(t!=='amigos'&&ctx.invitacionAppWebVisible())ctx.cerrarInvitacionAppWeb();};
-  vm.createContext(ctx);vm.runInContext(zona+'\n'+formato+'\n'+partes+'\n'+fechaChile+'\n'+tiendas+'\n'+plataforma+'\n'+src.replace(/^let invitacionAppWebActiva/m,'var invitacionAppWebActiva'),ctx);
+  ctx.abierta=false;ctx.openModal=()=>{ctx.abierta=true;};ctx.closeModal=()=>{ctx.abierta=false;};
+  vm.createContext(ctx);vm.runInContext(zona+'\n'+formato+'\n'+partes+'\n'+fechaChile+'\n'+tiendas+'\n'+plataforma+'\n'+src,ctx);
   return ctx;
 }
 for(const ua of ['iphone','ipad','android','tablet']){
   const c=contexto({ua});
-  chk(`${ua}: sale la primera vez`,c.mostrarInvitacionAppWeb()===true&&c.currentTab==='amigos'&&c.NAV_TABS.includes('amigos'));
+  chk(`${ua}: sale la primera vez`,c.mostrarInvitacionAppWeb()===true&&c.abierta&&c.currentTab==='home');
   chk(`${ua}: queda marcada en la cuenta y se guarda`,/^\d{4}-\d{2}-\d{2}$/.test(c.S.invitacionAppWeb)&&c.guardados===1);
-  c.pintarInvitacionAppWeb(c.caja);
   const html=c.caja.innerHTML,android=ua==='android'||ua==='tablet';
   chk(`${ua}: enlaza directo a ${android?'Google Play':'App Store'} y solo a esa tienda`,
     android?/play\.google\.com\/store\/apps\/details\?id=cl\.gradehub\.app/.test(html)&&!/apps\.apple\.com/.test(html)
            :/apps\.apple\.com\/cl\/app\/id6834207639/.test(html)&&!/play\.google\.com/.test(html));
   chk(`${ua}: badge oficial sin modificar`,/marcas\/(app-store-es\.svg|google-play-es\.png)/.test(html));
-  c.showTab('agenda');
-  chk(`${ua}: al salir de Amigos la pestaña desaparece`,!c.NAV_TABS.includes('amigos')&&c.currentTab==='agenda');
-  c.currentTab='home';
+  chk(`${ua}: no dice que Amigos sea solo de la app`,!/llegó a la app|Lo nuevo de GradeHub está en la app/.test(html));
+  c.closeModal();
   chk(`${ua}: no vuelve a salir el mismo mes`,c.mostrarInvitacionAppWeb()===false);
 }
 for(const ua of ['mac','windows']){
@@ -83,7 +80,7 @@ chk('sin sesión: no sale',contexto({sinSesion:true}).mostrarInvitacionAppWeb()=
 chk('cuenta de profesor: no sale',contexto({profesor:true}).mostrarInvitacionAppWeb()===false);
 chk('sin onboarding: no sale',contexto({S:{onboardingDone:false}}).mostrarInvitacionAppWeb()===false);
 {const c=contexto({tab:'agenda'});chk('fuera de Inicio no interrumpe ni se marca',c.mostrarInvitacionAppWeb()===false&&!c.S.invitacionAppWeb);}
-{const c=contexto();c.mostrarInvitacionAppWeb();c.seguirEnWebInvitacion();chk('«Seguir en la web» vuelve a Inicio y quita la pestaña',c.currentTab==='home'&&!c.NAV_TABS.includes('amigos'));}
+{const c=contexto();c.mostrarInvitacionAppWeb();c.seguirEnWebInvitacion();chk('«Seguir en la web» cierra la hoja y deja en Inicio',!c.abierta&&c.currentTab==='home');}
 // «Hoy» es el día de Chile: 22:30 del lunes 21-12 en Chile ya es martes en UTC.
 {const noche='2026-12-22T01:30:00Z';
  const c=contexto({ahora:noche,S:{invitacionAppWeb:'2026-11-22'}});
@@ -96,7 +93,7 @@ chk('sin onboarding: no sale',contexto({S:{onboardingDone:false}}).mostrarInvita
 // La marca es un campo nuevo de S: la fusión de la sync lo conserva.
 const app=fs.readFileSync(path.join(__dirname,'../app-session.js'),'utf8');
 const nav=fs.readFileSync(path.join(__dirname,'../src/app/navegacion.js'),'utf8');
-chk('Amigos aparece en la barra con la invitación',/invitacionAppWebVisible\(\)/.test(nav)&&/cerrarInvitacionAppWeb\(\)/.test(nav));
+chk('la invitación ya no toca la barra de pestañas',!/[iI]nvitacionAppWeb/.test(nav));
 chk('se ofrece con la nube ya conciliada (tareasConEstadoAlEntrar)',/function tareasConEstadoAlEntrar\(\)\{[\s\S]{0,500}mostrarInvitacionAppWeb\(\)/.test(app));
 chk('la app anota su uso al entrar, antes de ofrecer la invitación',/function tareasConEstadoAlEntrar\(\)\{[\s\S]{0,500}marcarAppNativaUsada\(\)[\s\S]{0,120}mostrarInvitacionAppWeb\(\)/.test(app));
 console.log(`\n${ok} OK, ${fail} FAIL`);

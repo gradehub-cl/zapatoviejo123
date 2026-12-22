@@ -24,9 +24,7 @@ function recalcularNavTabs(){
   const conAlumnos=conProfesor&&!(typeof panelAlumnosOculto==='function'&&panelAlumnosOculto());
   // Amigos (2026-11-19): solo estudiantes con sesión y con el SQL aplicado. Va
   // al medio, entre Agenda y Estadísticas: Inicio · Agenda · Amigos · Estadísticas · Perfil.
-  // En la web, la pestaña aparece una sola vez con la invitación a la app
-  // (invitacion-app-web.js).
-  const conAmigos=!soloProfesor&&((typeof amigosVisible==='function'&&amigosVisible())||(typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible()));
+  const conAmigos=!soloProfesor&&typeof amigosVisible==='function'&&amigosVisible();
   const base=conAmigos?['home','agenda','amigos','stats']:NAV_TABS_BASE;
   // Cambiado a la cuenta de un centro de alumnos (centros.js), como cambiar de
   // cuenta en Instagram: solo las pestañas del centro. Nada de la cuenta propia.
@@ -171,8 +169,6 @@ function showTab(tab,skipAnim){
     else if(tab==='centro'&&typeof renderCentro==='function')renderCentro();
     track('screen_view',{screen_name:tab});
     if(typeof tutorialPantalla==='function')tutorialPantalla(tab);
-    // La invitación a la app se ve una vez: al dejar Amigos, la pestaña se va.
-    if(tab!=='amigos'&&typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible())cerrarInvitacionAppWeb();
   } else {
     // Modo overlay (ramo, auth, etc.)
     ['ramo','auth','onboard','reset'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
@@ -365,9 +361,19 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
     }
     showTab(NAV_TABS[next]);
   }
+  // El sistema se quedó con el gesto: en Android, volver deslizando desde
+  // cualquier borde. Antes contaba como soltar y también cambiaba de pestaña.
+  function onCancel(){
+    escucharMovimiento(false);
+    tracking=false;
+    document.querySelector('.app').classList.remove('dragging');
+    if(!dragging)return;
+    dragging=false;
+    setTabTransforms(currentTabIdx,0);
+  }
   document.addEventListener('touchstart',onStart,{passive:true});
   document.addEventListener('touchend',onEnd,{passive:true});
-  document.addEventListener('touchcancel',onEnd,{passive:true});
+  document.addEventListener('touchcancel',onCancel,{passive:true});
 })();
 
 // Deslizar desde el borde izquierdo para salir de un ramo (solo en la app),

@@ -39,6 +39,58 @@ async function signInWithProvider(provider){
   }
 }
 
+// Volver con «Atrás» desde Google restaura la página tal como quedó, con el
+// botón apagado: había que recargar para intentarlo de nuevo.
+if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('pageshow',e=>{
+  if(e.persisted&&!currentUser)reactivarBotonesOAuth();
+});
+// Qué decir cuando Supabase devuelve a la persona con un error en la dirección.
+// Antes no se decía nada: el enlace vencido del correo abría el login pelado.
+function mensajeVueltaAuth({error,codigo,detalle}){
+  if(!error&&!codigo)return '';
+  if(codigo==='otp_expired')return 'Ese enlace venció o ya se usó. Para cambiar tu contraseña, escribe tu correo y toca «¿Olvidaste tu contraseña?».';
+  if(/correo_bloqueado|database error saving new user/i.test(detalle))return traduceAuthError({message:detalle});
+  if(error==='access_denied')return 'No terminaste de entrar. Intenta de nuevo o usa tu correo.';
+  return 'No pudimos completar la entrada. Intenta de nuevo.';
+}
+// Se llama una vez al arrancar, con la sesión ya resuelta. Con sesión va como
+// aviso breve; sin sesión, en el formulario, que es donde se puede seguir.
+function avisoVueltaAuth(conSesion){
+  const v=VUELTA_AUTH;
+  limpiarVueltaAuth();
+  if(conSesion){
+    if(v.codigo==='otp_expired')showToast('Ese enlace venció o ya se usó. Pide uno nuevo.',true);
+    else if(v.tipo==='email_change')showToast('Correo actualizado. Desde ahora entra con esa dirección.');
+    else if(/other email/i.test(v.mensaje))showToast('Falta un paso: abre también el enlace que mandamos a tu otro correo.');
+    return;
+  }
+  const error=mensajeVueltaAuth(v);
+  if(error){ponerModoAuth('login');authError(error);return;}
+  if(/other email/i.test(v.mensaje)){
+    ponerModoAuth('login');authError('Falta un paso: abre también el enlace que mandamos a tu otro correo.','info');return;
+  }
+  // Los correos pedidos desde la app traen un código que solo sirve en la app.
+  // Las versiones instaladas de antes siguen mandando así el de la contraseña.
+  if(v.code){
+    ponerModoAuth('login');
+    authError('Si querías cambiar tu contraseña, escribe tu correo y toca «¿Olvidaste tu contraseña?» acá mismo. Si estabas confirmando un correo nuevo, vuelve a la app.','info');return;
+  }
+  // Hay una copia con dueño y ninguna sesión: no salió, se le cerró sola.
+  // «Cerrar sesión» borra las dos cosas.
+  if(getCacheOwner()&&S.onboardingDone){
+    ponerModoAuth('login');
+    authError('Tu sesión se cerró. Vuelve a entrar: lo que anotaste sigue en este dispositivo.','info');
+  }
+}
+function limpiarVueltaAuth(){
+  try{
+    const url=new URL(location.href);
+    if(/(?:^|[&#])(error|error_code|message)=/.test(url.hash))url.hash='';
+    ['error','error_code','error_description','code'].forEach(k=>url.searchParams.delete(k));
+    if(url.href!==location.href)history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }catch(e){}
+}
+
 function reactivarBotonesOAuth(){
   ['google','apple'].forEach(p=>{const b=document.getElementById('btn-'+p);if(b){b.disabled=false;b.style.opacity='';}});
 }
@@ -47,10 +99,13 @@ function reactivarBotonesOAuth(){
 async function volverDeOAuthNativo(url){
   if(typeof url!=='string'||!url.startsWith(VUELTA_NATIVA))return false;
   try{await window.Capacitor.Plugins.Browser.close();}catch(e){}
-  let code=null;
-  try{code=new URL(url).searchParams.get('code');}catch(e){}
+  let code=null,vuelta=null;
+  try{
+    const p=new URL(url).searchParams;code=p.get('code');
+    vuelta={error:p.get('error')||'',codigo:p.get('error_code')||'',detalle:p.get('error_description')||''};
+  }catch(e){}
   if(!code){
-    authError('No pudimos iniciar sesión con Google. Intenta de nuevo.');
+    authError(vuelta&&mensajeVueltaAuth(vuelta)||'No pudimos iniciar sesión. Intenta de nuevo.');
     reactivarBotonesOAuth();
     return false;
   }
@@ -106,19 +161,36 @@ if(typeof APP_NATIVA!=='undefined'&&APP_NATIVA&&window.Capacitor.Plugins){
 }
 
 // Recuperar contraseña
+// El cliente de la app usa PKCE: el enlace del correo volvería a gradehub.cl con
+// un código que solo sirve en el teléfono que lo pidió, y la web mostraba el
+// login sin más: desde la app no se podía recuperar la clave. Este pedido va con
+// el flujo de la web, que es donde se abre el enlace, y no guarda nada.
+function clienteRecuperacion(){
+  if(!APP_NATIVA)return supabaseClient;
+  return window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{
+    flowType:'implicit',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'gradehub-recuperar'
+  }});
+}
 async function forgotPassword(){
   const email=(document.getElementById('auth-user').value||'').trim().toLowerCase();
   const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if(!emailRe.test(email)){authError('Escribe tu correo arriba y vuelve a tocar "¿Olvidaste tu contraseña?".');return;}
+  if(!emailRe.test(email)){
+    authError('Escribe tu correo arriba y vuelve a tocar «¿Olvidaste tu contraseña?».');
+    document.getElementById('auth-user').focus();
+    return;
+  }
   if(!supabaseClient){authError('Falta configurar Supabase.');return;}
   // Un segundo toque mientras va el primero gastaba el límite de correos.
   const boton=document.getElementById('auth-fp');
   if(boton&&boton.disabled)return;
   if(boton)boton.disabled=true;
   try{
-    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha({redirectTo:paginaPublica()}):{redirectTo:paginaPublica()});
+    const {error}=await clienteRecuperacion().auth.resetPasswordForEmail(email,typeof captchaActivo==='function'&&captchaActivo()?await opcionesConCaptcha({redirectTo:paginaPublica()}):{redirectTo:paginaPublica()});
     if(error)throw error;
-    authError('');showToast('Te enviamos un correo para recuperar tu contraseña');
+    // Queda escrito: un aviso que se va en segundos dejaba a la persona sin saber
+    // qué esperar. No dice si el correo tiene cuenta (ver MSG_VERIFICA).
+    authError('Si ese correo tiene cuenta, te llegará un enlace en unos minutos. Revisa también el spam. Si entras con Google o Apple, usa ese botón: no necesitas contraseña.'
+      +(APP_NATIVA?' El enlace se abre en el navegador; cuando guardes la contraseña nueva, vuelve a la app y entra con ella.':''),'info');
   }catch(e){authError(traduceAuthError(e));}
   finally{if(boton)boton.disabled=false;}
 }
