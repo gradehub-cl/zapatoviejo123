@@ -50,7 +50,8 @@ falta framework: Linear, Figma y Notion ganaron por eso, no por su stack.
 - Los `archivo?v=__ASSET_VERSION__` los sella el deploy con un resumen del
   contenido de cada archivo (`bin/sellar-assets.js`): un deploy solo hace bajar
   lo que cambió. Un asset nuevo en el HTML va con ese marcador y en el `SHELL`
-  de `sw.js`; uno que se pide desde JS usa `<meta name="gh-version">`.
+  de `sw.js`; uno que se pide desde JS va con `versionCargaDiferida(archivo)` y
+  debe calzar con `DIFERIDO` de ese script, o se baja de nuevo en cada deploy.
 - En iOS no hay Background Sync ni Periodic Sync: la sync es oportunista (al
   abrir, en `online`, en `visibilitychange`). No diseñes nada que dependa de
   sincronizar en segundo plano.

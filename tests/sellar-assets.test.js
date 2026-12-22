@@ -41,6 +41,7 @@ async function check(nombre, fn) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-sello-'));
     try {
       const archivos = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html', 'notas-uc.html', 'notas-uchile.html', 'notas-uai.html', 'notas-uandes.html', 'notas-udd.html', 'notas-udp.html', 'calculadoras.css', 'calculadoras.js', 'data.js', 'engine.js', 'app.js', 'app-session.js', 'marketplace.js', 'render-main.js', 'render-agenda.js', 'styles.css', 'festivos.css', 'pie.css', 'festivos.js', 'landing.js', 'icon.svg', 'icon-192.png', 'logo.svg'];
+      archivos.push('mallas-uc.js'); // un archivo diferido, de los que se anotan en gh-diferidos
       for (const f of archivos) fs.copyFileSync(path.join(raiz, f), path.join(dir, f));
       // Lo que hace antes el paso «Sellar cache y versión con el commit».
       const conCommit = () => {
@@ -83,7 +84,7 @@ async function check(nombre, fn) {
       arrayBuffer: async () => cuerpo.buffer.slice(cuerpo.byteOffset, cuerpo.byteOffset + cuerpo.length),
     };
   }
-  function montarSW({ version = 'abc1234', viejos = {}, red = {} } = {}) {
+  function montarSW({ version = 'abc1234', viejos = {}, red = {}, diferidos = '' } = {}) {
     const almacenes = { 'gradehub-viejo': new Map(Object.entries(viejos)) };
     const pedidos = [];
     const caches = {
@@ -95,7 +96,7 @@ async function check(nombre, fn) {
       keys: async () => Object.keys(almacenes),
       delete: async n => delete almacenes[n],
     };
-    const fuente = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8').replace("'gradehub-dev'", `'gradehub-${version}'`);
+    const fuente = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8').replace("'gradehub-dev'", `'gradehub-${version}'`).replace("const DIFERIDOS = '';", `const DIFERIDOS = '${diferidos}';`);
     const manejadores = {};
     vm.runInNewContext(fuente, {
       self: { addEventListener: (t, fn) => { manejadores[t] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
@@ -188,17 +189,44 @@ async function check(nombre, fn) {
     assert.deepEqual(claves.filter(k => k.includes('mallas')), ['https://gradehub.cl/mallas-uc.js?v=abc1234']);
   });
 
-  await check('mallas y catálogo UC piden la versión del commit, no el resumen de app.js', () => {
+  await check('mallas y catálogo UC piden su propio resumen; sin él, la versión del commit y nunca el resumen de app.js', () => {
     const fuente = fs.readFileSync(path.join(raiz, 'src/app/catalogo-carga.js'), 'utf8');
-    const ini = fuente.indexOf('function versionCargaDiferida(){');
+    const ini = fuente.indexOf('function versionCargaDiferida(archivo){');
     const fin = fuente.indexOf('\n}\n', ini) + 3;
-    const correr = (meta, appSrc) => vm.runInNewContext(fuente.slice(ini, fin) + ';versionCargaDiferida()', {
-      document: { querySelector: sel => sel.startsWith('meta') ? (meta === null ? null : { content: meta }) : { src: appSrc } },
+    const correr = (meta, appSrc, lista = '') => vm.runInNewContext(fuente.slice(ini, fin) + ';versionCargaDiferida("mallas-uc.js")', {
+      document: { querySelector: sel => sel === 'meta[name="gh-diferidos"]' ? { content: lista } : sel.startsWith('meta') ? (meta === null ? null : { content: meta }) : { src: appSrc } },
     });
     assert.equal(correr('abc1234', 'https://x/app.js?v=0123456789'), '?v=abc1234');
     assert.equal(correr(null, 'https://x/app.js?v=abc1234'), '?v=abc1234', 'HTML viejo: el query de app.js');
     assert.equal(correr('__ASSET_VERSION__', 'https://x/app.js?v=__ASSET_VERSION__'), '?v=__ASSET_VERSION__', 'en local queda el marcador');
-    assert.equal((fuente.match(/versionCargaDiferida\(\)/g) || []).length, 4, 'mallas, cursos-uc.js y profesor.js la usan');
+    const lista = 'cursos-uc.js:aaaaaaaaaa mallas-uc.js:0011223344';
+    assert.equal(correr('abc1234', 'https://x/app.js?v=0123456789', lista), '?v=0011223344', 'el resumen de su contenido');
+    assert.equal(correr('abc1234', 'https://x/app.js?v=0123456789', 'mallas-ucn.js:aaaaaaaaaa'), '?v=abc1234', 'fuera de la lista: el commit');
+    assert.equal((fuente.match(/\+versionCargaDiferida\((?:archivo|'cursos-uc\.js')\)/g) || []).length, 3, 'mallas, cursos-uc.js y profesor.js la usan con su nombre');
+  });
+
+  await check('todo archivo diferido del repo queda en la lista, y la misma va a la página y al SW', () => {
+    const { listaDiferidos, anotarDiferidos } = require('../bin/sellar-assets.js');
+    const lista = listaDiferidos(fs.readdirSync(raiz), f => fs.readFileSync(path.join(raiz, f)));
+    const nombres = lista.split(' ').map(x => x.split(':')[0]);
+    const app = fs.readFileSync(path.join(raiz, 'app.js'), 'utf8');
+    const pedidos = new Set([...app.matchAll(/'((?:mallas-|oferta-|cursos-|profesor|wrapped)[\w-]*\.js)'/g)].map(m => m[1]));
+    assert.ok(pedidos.size > 10);
+    for (const p of pedidos) assert.ok(nombres.includes(p), p + ' se bajaría de nuevo en cada deploy');
+    const r = anotarDiferidos({ index: fs.readFileSync(path.join(raiz, 'index.html'), 'utf8'), sw: fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8') }, lista);
+    assert.ok(r.index.includes('name="gh-diferidos" content="' + lista + '"') && r.sw.includes("const DIFERIDOS = '" + lista + "';"));
+    assert.throws(() => anotarDiferidos({ index: '', sw: '' }, lista), /gh-diferidos/);
+  });
+
+  await check('al activar conserva los diferidos ya bajados que no cambiaron y borra el resto', async () => {
+    const h = resumen(Buffer.from('m'));
+    const sw = montarSW({ version: 'abc1234', diferidos: 'cursos-uc.js:' + h + ' mallas-uc.js:' + h, viejos: {
+      ['/mallas-uc.js?v=' + h]: respuesta('m'), '/profesor.js?v=0000000000': respuesta('viejo'),
+    } });
+    let espera; sw.manejadores.activate({ waitUntil: p => { espera = p; } }); await espera;
+    assert.deepEqual(Object.keys(sw.almacenes), ['gradehub-abc1234']);
+    assert.deepEqual([...sw.cache().keys()], ['/mallas-uc.js?v=' + h], 'solo el que ya tenía; no baja los demás');
+    assert.deepEqual(sw.pedidos, []);
   });
 
   await check('si al instalar llega un archivo de otro deploy, la instalación falla y queda el SW anterior', async () => {

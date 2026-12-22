@@ -35,7 +35,7 @@ function ofertaSeccionesCargar(oferta){
   if(_ofertaPendiente[oferta.tenant])return _ofertaPendiente[oferta.tenant];
   _ofertaPendiente[oferta.tenant]=new Promise(resolve=>{
     const s=document.createElement('script');
-    s.src=oferta.archivo+(typeof versionCargaDiferida==='function'?versionCargaDiferida():'');
+    s.src=oferta.archivo+(typeof versionCargaDiferida==='function'?versionCargaDiferida(oferta.archivo):'');
     s.onload=()=>resolve(oferta.datos());
     // Sin red se puede reintentar: no se deja la promesa fallida guardada.
     s.onerror=()=>{delete _ofertaPendiente[oferta.tenant];s.remove();resolve(null);};

@@ -158,10 +158,11 @@ function confirmAddMalla(){
     // "Filosofía: ¿Para Qué?" y el preset "Filosofía: ¿para qué?". Buscando
     // exacto no calzaban, así que el ramo se agregaba sin pauta — con la
     // estrella de "pauta oficial" al lado, porque el selector SÍ normaliza.
-    const sigla=siglaParaCrearRamo(n,null,S.tenant,S.carrera);
+    const repetido=_mallaSiglas[n]||null;
+    const sigla=siglaParaCrearRamo(n,repetido,S.tenant,S.carrera);
     const presetName=findPresetName(n,S.tenant,S.carrera,sigla);
     const preset=programaAlAgregar(presetName?presetRamo(presetName,S.tenant,S.carrera,undefined,sigla):null);
-    S.ramos.push({id:uid(),nombre:n,color:nextRamoColor(n),origen:origenActual(n),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
+    S.ramos.push({id:uid(),nombre:n,...(repetido?{sigla:repetido}:{}),color:nextRamoColor(n),origen:origenActual(n),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
   });
   save();track('add_malla_ramos',{count:elegidos.length,carrera:S.carrera,sem:S.careerSemestre});
