@@ -264,7 +264,7 @@ struct ProximaVista: View {
     // Cada una con lo que necesitas en ella, chico a la derecha: la misma cifra
     // que calcula la app (redondeada hacia arriba), nunca una propia.
     func filaDespues(_ d: Resumen.Evaluacion, compacta: Bool = false) -> some View {
-        Fila(ramoId: d.ramoId, color: d.color, titulo: d.evaluacion, detalle: "\(d.sigla ?? d.ramo) · \(Fechas.cuando(d, desde: entrada.date))", compacta: compacta) {
+        Fila(ramoId: d.ramoId, color: d.color, titulo: d.evaluacion, detalle: "\(Fechas.cuando(d, desde: entrada.date)) · \(d.sigla ?? d.ramo)", compacta: compacta) {
             if let n = necesitas(d) {
                 Text(Nota.coma(n)).font((compacta ? Font.footnote : .subheadline).weight(.semibold)).monospacedDigit().privacySensitive()
                     .accessibilityLabel("Necesitas \(Nota.coma(n))")
@@ -408,7 +408,7 @@ struct ProximaVista: View {
     }
 
     var vacio: some View {
-        let detalle = entrada.resumen.map { $0.ramos.isEmpty ? "Vuelven cuando agregues tus ramos." : "No quedan evaluaciones con fecha." }
+        let detalle = entrada.resumen.map { $0.ramos.isEmpty ? "Vuelven cuando agregues tus ramos." : "Sin evaluaciones con fecha." }
         return VacioVista(etiqueta: "PRÓXIMA EVALUACIÓN", titulo: entrada.resumen == nil ? "Abre GradeHub" : "Nada por venir",
                           detalle: detalle ?? "Acá verás qué viene y qué nota necesitas.")
     }
@@ -1340,11 +1340,11 @@ struct HoyEnLaUVista: View {
     }
     // Sin nadie que mostrar: no se afirma «Nadie en la u» si no hay datos de hoy.
     var vacio: (titulo: String, detalle: String) {
-        guard let d = entrada.datos else { return ("Abre GradeHub", "Entra a Amigos para verlos acá") }
-        if d.clasesTerminadas == true { return ("Se terminaron las clases", "Vuelve con el próximo semestre") }
-        if d.total == 0 { return ("Agrega amigos", "Acá verás quién está en la u") }
-        if EnLaU.vencido(d, entrada.date) { return ("Abre GradeHub", "Para ver quién está hoy en la u") }
-        return ("Nadie en la u", "Ninguno tiene más clases hoy")
+        guard let d = entrada.datos else { return ("Abre GradeHub", "Entra a Amigos para verlos acá.") }
+        if d.clasesTerminadas == true { return ("Se terminaron las clases", "Vuelve con el próximo semestre.") }
+        if d.total == 0 { return ("Agrega amigos", "Acá verás quién está en la u.") }
+        if EnLaU.vencido(d, entrada.date) { return ("Abre GradeHub", "Para ver quién está hoy en la u.") }
+        return ("Nadie en la u", "Ninguno tiene más clases hoy.")
     }
     var bajada: String {
         if !libres.isEmpty { return EnLaU.nombres(libres) }
