@@ -8664,29 +8664,17 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 #landing .lp-sppa b{font-size:20px;color:var(--lp-ink)}
 #landing .lp-snota{margin:0}
 /* Cuentas claras */
-#landing .lp-libro{display:grid;gap:18px;padding:clamp(20px,4vw,36px)}
-@media (min-width:700px){#landing .lp-libro{grid-template-columns:1fr 1fr}}
-#landing .lp-libro{grid-template-columns:1fr}
+#landing .lp-libro{display:grid;gap:18px;max-width:640px;margin-inline:auto;padding:clamp(20px,4vw,36px)}
 #landing .lp-rcab{display:flex;flex-direction:column;gap:4px}
 #landing .lp-rcab small{font-size:14px;font-weight:700;color:var(--lp-ink2)}
 
-#landing .lp-rbal{font-size:clamp(44px,7vw,68px);line-height:1;font-weight:850;letter-spacing:-.04em;color:var(--lp-bad);font-variant-numeric:tabular-nums}
-#landing .lp-rsub{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
-#landing .lp-rgraf{color:var(--lp-bad);width:100%;height:auto;overflow:visible;touch-action:pan-y;cursor:crosshair}
-#landing .lp-rejes text{font-size:10px;fill:var(--lp-ink3);font-variant-numeric:tabular-nums}
-#landing .lp-rejes line{stroke:var(--lp-line);stroke-width:1}
-#landing .lp-rarea{fill:url(#lp-rg-r);color:var(--lp-bad)}
-#landing .lp-rlinea{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--lp-llena,0));transition:stroke-dashoffset 1400ms var(--ease-out) 300ms}
-#landing .lp-ve .lp-rlinea{--lp-llena:1}
-#landing .lp-rl-g{stroke:var(--lp-bad)}#landing .lp-rl-i{stroke:var(--lp-ok)}
-#landing .lp-rp-g{fill:var(--lp-bad);stroke:var(--lp-panel);stroke-width:2}#landing .lp-rp-i{fill:var(--lp-ok);stroke:var(--lp-panel);stroke-width:2}
-#landing .lp-rcursor{stroke:var(--lp-ink3);stroke-width:1;stroke-dasharray:3 3;opacity:0}
-#landing .lp-rgraf.lp-scrub .lp-rcursor{opacity:1}
-#landing .lp-gley{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--lp-ink3)}
-#landing .lp-gley span{display:flex;align-items:center;gap:6px}
-#landing .lp-gley i{display:block;width:14px;height:4px;border-radius:2px;background:var(--lp-bad)}
-#landing .lp-gley i.lp-wv{background:var(--lp-ok)}
-#landing .lp-rpista{margin-left:auto}
+#landing .lp-boleta{margin:0;font-size:17px;text-align:left}
+#landing .lp-boleta div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;padding:14px 0;border-bottom:1px dashed var(--lp-line)}
+#landing .lp-boleta dt{font-weight:650}
+#landing .lp-boleta dd{margin:0;color:var(--lp-ink2)}
+#landing .lp-boleta .lp-btotal{border-bottom:0;padding:20px 0 0}
+#landing .lp-btotal dt{font-size:20px;font-weight:750}
+#landing .lp-btotal dd{font-size:clamp(44px,7vw,68px);line-height:1;font-weight:850;letter-spacing:-.04em;color:var(--lp-ink);font-variant-numeric:tabular-nums}
 #landing .lp-libro p{grid-column:1/-1;margin:0;font-size:17px;font-weight:650}
 #landing .lp-cierre{text-align:center;padding:clamp(32px,6vw,64px) 20px;display:flex;flex-direction:column;align-items:center;gap:6px}
 #landing .lp-qr{display:none}
@@ -8715,7 +8703,7 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 #landing .lp-tarj:hover .lp-cons i:nth-child(2){transition-delay:150ms}
 #landing .lp-tarj:hover .lp-cons i:nth-child(3){transition-delay:300ms}
 }
-@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-capa,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-album .lp-sobre,#landing .lp-btn,#landing .lp-laser rect,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-listo .lp-sobre,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita,#landing .lp-rlinea{transition:none}html.landing #landing{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){#landing .lp-aurora i,#landing .lp-mono.lp-pop,#landing .lp-cubo,#landing .lp-logo3d,#landing .lp-capa,#landing .lp-giro,#landing .lp-punto::before,#landing .lp-pista i,#landing .lp-sublista,#landing .lp-menu{animation:none}#landing .lp-sube{opacity:1;transform:none;transition:none}#landing .lp-dig i{transition:none}#landing .lp-reval,#landing .lp-muro li,#landing .lp-album .lp-sobre,#landing .lp-btn,#landing .lp-laser rect,#landing .lp-holo,#landing .lp-legend .lp-cara::before,#landing .lp-album::before{animation:none}#landing .lp-cromo,#landing .lp-listo .lp-cromo,#landing .lp-listo .lp-sobre,#landing .lp-giro2,#landing .lp-sobre,#landing .lp-tira,#landing .lp-cuerpo,#landing .lp-slinea{transition:none}#landing .lp-barras i,#landing .lp-smed-aguja,#landing .lp-scomp i::after,#landing .lp-smv u,#landing .lp-shbar i{transition:none}#landing .lp-aurora,#landing .lp-forma,#landing .lp-orbita{transition:none}html.landing #landing{scroll-behavior:auto}}
 @media (max-width:899px){#landing .lp-cara{padding:8px}#landing .lp-cfila{font-size:8px;gap:4px}#landing .lp-rareza{padding:1px 5px}#landing .lp-cmarca span+span{display:none}#landing .lp-cetq{font-size:9px}}
 /* Volumen del sobre: abombado con las láminas dentro, arrugas del aluminio,
    el contorno de las láminas marcado y un reflejo que sigue al cursor. */
