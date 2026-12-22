@@ -185,14 +185,18 @@ function pintarInsigniaAmigos(){
 // acá no viaja ninguna nota, ramo ni sigla: solo nombre de pila, inicial y horas.
 function resumenAmigosParaWidget(ahora=new Date()){
   const amigos=(amigosListaCache||[]).filter(a=>a.estado==='amigos');
-  const conClases=amigos.map(a=>{
+  // El horario de un amigo no dice de qué semestre es. Si ya cerraste el tuyo,
+  // no se muestra quién está en clases (como en los grupos); si no, vale hasta
+  // que termina ese semestre. Sin esto salían «en clases» en pleno enero.
+  const terminadas=clasesTerminadas(ahora),periodo=enVerano(ahora)?null:periodoDeRamosActuales(S,ahora);
+  const conClases=terminadas?[]:amigos.map(a=>{
     const ramos=amigosHorariosCache.get(a.id);if(!ramos)return null;
-    const bloques=resumenHorarioClases(ramos,ahora).clasesProximas.slice(0,40).map(c=>({fecha:c.fecha,inicioAt:c.inicioAt,finAt:c.finAt,sala:c.sala||null}));
+    const bloques=resumenHorarioClases(ramos,ahora,periodo).clasesProximas.slice(0,40).map(c=>({fecha:c.fecha,inicioAt:c.inicioAt,finAt:c.finAt,sala:c.sala||null}));
     if(!bloques.length)return null;
     const nombre=String(a.nombre||a.username).trim().split(/\s+/)[0].slice(0,20);
     return {id:a.id,nombre,inicial:(nombre[0]||'?').toUpperCase(),bloques};
   }).filter(Boolean).slice(0,12);
-  return {version:1,actualizado:new Date(ahora).toISOString(),fechaHoy:fechaHorarioChile(new Date(ahora).getTime()),total:amigos.length,amigos:conClases};
+  return {version:1,actualizado:new Date(ahora).toISOString(),fechaHoy:fechaHorarioChile(new Date(ahora).getTime()),total:amigos.length,...(terminadas?{clasesTerminadas:true}:{}),amigos:conClases};
 }
 function publicarAmigosWidget(){
   const p=typeof pluginWidgets==='function'&&pluginWidgets();
