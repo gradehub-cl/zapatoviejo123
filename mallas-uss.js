@@ -280,6 +280,29 @@ MALLAS_USS_EXTRA['USS-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA']={
   8:['Seminario de Especialidad en Actividad Física y Salud','Actividad Física y Salud en Discapacidad','Evaluación Física y Readaptación Funcional en Salud'],
 };
 
+// Medicina · https://cdn.uss.cl/mallas/malla-medicina-uss.pdf
+// Leída a mano el 2026-12-21, columna por columna bajo «SEMESTRE n»: la maqueta
+// va por años y ciclos y el lector automático no la calzó. Fuera los cuatro
+// «Electivo de Formación Integral», las barras de grado y título, los rótulos
+// de ciclo y la nota del semestre alterno. «Internado Electivo I/II» quedan
+// (casilleros de internado; decisión abierta en docs/mallas-uss.md).
+MALLAS_USS_EXTRA['USS-MEDICINA']={
+  1:['Biología Celular','Química General y Orgánica','Bases Físico - Matemáticas de la Medicina','Bases y Fundamentos de la Medicina','Integración ABP I','Estrategias para el Aprendizaje'],
+  2:['Biología Molecular y Genética','Bioquímica General','Soporte Básico Vital, Primeros Auxilios y Principios de Enfermería','Historia de la Medicina Universal y Chilena','Morfología Integrada y Orientada a la Práctica Médica I','Integración ABP II','Antropología'],
+  3:['Bioestadística y Principios de Medicina Basada en la Evidencia','Microbiología Médica','Fisiología Médica','Psicología Aplicada a la Medicina General y al Médico','Morfología Integrada y Orientada a la Práctica Médica II','Ética'],
+  4:['Fisiopatología Médica','Salud Poblacional','Morfología Integrada y Orientada a la Práctica Médica III','Razonamiento Médico - Clínico I'],
+  5:['Semiología I','Patología Médica','Epidemiología','Bioética'],
+  6:['Semiología II','Farmacología General','Metodología de la Investigación','Salud Digital','Razonamiento Médico - Clínico II'],
+  7:['Medicina Interna I','Cirugía I','Psiquiatría I','Salud Pueblos Originarios y Migrantes'],
+  8:['Medicina Interna II','Cirugía II','Psiquiatría II','Medicina Legal, Responsabilidad Médica y Obligaciones Profesionales'],
+  9:['Pediatría I','Ginecología-Obstetricia I','Especialidades I','Medicina Familiar y Comunitaria','Cuidados Paliativos y del Fin de la Vida','Salud Poblacional Aplicada a la Medicina'],
+  10:['Pediatría II','Ginecología-Obstetricia II','Especialidades II','Medicina de Urgencia y Trauma','Razonamiento Médico - Clínico III'],
+  11:['Internado de Medicina Interna','Internado de Pediatría'],
+  12:['Internado de Salud Mental','Internado de Medicina Familiar','Internado Electivo I'],
+  13:['Internado de Especialidades de la Medicina Interna','Internado de Cirugía y Urología','Internado Electivo II'],
+  14:['Internado de Ginecología y Obstetricia','Internado de Medicina de Urgencia y Traumatología','Razonamiento Médico - Clínico IV'],
+};
+
 // Medicina Veterinaria · https://cdn.uss.cl/mallas/malla-medicina-veterinaria-uss.pdf
 MALLAS_USS_EXTRA['USS-MEDICINA-VETERINARIA']={
   1:['Biología Celular','Química General y Orgánica','Introducción a la Medicina Veterinaria','Conservación de la Vida Silvestre','Zoología Veterinaria','Antropología'],
