@@ -7927,6 +7927,9 @@ html.app-nativa .amigos-barra-titulo{margin:0;padding:8px 0 10px;font-size:1rem;
 html.app-nativa .amigos-solicitudes-boton{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:2px;padding:0 4px;border:0;background:none;color:var(--fg2);font:600 .9375rem var(--font-ui);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 html.app-nativa .amigos-solicitudes-boton .ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 html.app-nativa .amigos-solicitudes-boton:active{opacity:.6;}
+/* En pantallas angostas «Solicitudes» se montaba sobre «Tus amigos»: queda el
+   ícono con su número (el botón ya se llama «Solicitudes» para VoiceOver). */
+@media(max-width:374px){html.app-nativa .amigos-solicitudes-boton>span:not(.amigos-cuenta){display:none;}html.app-nativa .amigos-solicitudes-boton{justify-content:center;min-width:44px;}}
 html.app-nativa .amigos-cuenta{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--primary);color:var(--primary-fg);font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;}
 html.app-nativa .amigos-panel{padding-top:16px;}
 html.app-nativa :is(.amigos-panel,.amigos-solicitudes) ul.grupo-celdas{list-style:none;}
@@ -7961,6 +7964,7 @@ html.app-nativa .amigos-solicitud-fila{flex-wrap:wrap;row-gap:8px;}
 html.app-nativa .amigos-solicitud-fila .amigo-texto{flex:1 1 calc(100% - 56px);}
 html.app-nativa .amigos-solicitud-fila .amigo-acciones{flex:1 1 100%;justify-content:flex-end;}
 html.app-nativa .amigos-solicitud-fila .amigo-boton{min-height:44px;padding:0 16px;}
+html.app-nativa .amigos-solicitud-fila .amigo-boton.amigo-rechazar{width:44px;padding:0;}
 
 /* Grupo: título grande y un botón «Ajustes» con las caras del grupo. */
 html.app-nativa .grupo-barra .grupo-atras{width:auto;}
