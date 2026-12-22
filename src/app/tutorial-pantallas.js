@@ -35,7 +35,7 @@ const TUTORIAL_PASOS={
   agenda:[
     {el:'#agenda-vista .agenda-vista',titulo:'Evaluaciones u horario',texto:'Mira lo que se viene o tu semana de clases.'},
     {el:'.ag-order-options',titulo:'Qué estudiar primero',texto:'Ordena por fecha, por lo que más pesa o como te recomendamos.'},
-    {el:'#agenda-export-btn',titulo:'A tu calendario',texto:'Suma tus evaluaciones al calendario de tu teléfono.'},
+    {el:'#agenda-export-btn',titulo:'A tu calendario',texto:'Suma tus evaluaciones a tu calendario de siempre.'},
   ],
   stats:[
     {el:'#rp-buscar',titulo:'Ramos y profes',texto:'Busca un ramo o un profe y mira cómo les fue a quienes lo tomaron.'},

@@ -548,7 +548,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
         if(indice!=='')void adjuntar(candidatos[Number(indice)]);
       });
     }catch{
-      seguirManual('No pudimos consultar Canvas. Puedes elegir el PDF desde tu teléfono.');
+      seguirManual('No pudimos consultar Canvas. Puedes elegir el PDF desde tu dispositivo.');
     }
   };
   input.addEventListener('change',()=>{
