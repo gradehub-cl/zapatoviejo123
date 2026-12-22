@@ -205,7 +205,9 @@ chk('«Voy» en la sala: quiénes van, tu respuesta marcada y sin SQL no aparece
   const ev={tipo:'reserva',id:'r1',username:'beto',nombre:'Beto',yo:false};
   assert.equal(run(`asistenciaSalaHTML({id:'g1',asist:null},__d)`,ev),'','sin amigos_grupo_asistencia.sql no hay botones');
   const nadie=run(`asistenciaSalaHTML({id:'g1',asist:[]},__d)`,ev);
-  assert.match(nadie,/Van Beto</,'quien anotó la sala cuenta como que va');assert.equal((nadie.match(/aria-pressed="true"/g)||[]).length,0);
+  assert.match(nadie,/Va Beto</,'quien anotó la sala cuenta como que va, y una sola persona va en singular');assert.equal((nadie.match(/aria-pressed="true"/g)||[]).length,0);
+  const solo=run(`asistenciaSalaHTML({id:'g1',asist:[{reserva:'r1',username:'dani',nombre:'Dani',va:false}]},__d)`,ev);
+  assert.match(solo,/Va Beto · 1 no puede/);
   const h=run(`asistenciaSalaHTML({id:'g1',asist:[{reserva:'r1',yo:true,va:true},{reserva:'r1',username:'carla',nombre:'Carla',va:true},{reserva:'r1',username:'dani',nombre:'Dani',va:false},{reserva:'otra',username:'eli',nombre:'Eli',va:true}]},__d)`,ev);
   assert.match(h,/data-va="true" aria-pressed="true">Voy</);assert.match(h,/data-va="false" aria-pressed="false">No puedo</);
   assert.match(h,/Van tú, Beto y Carla · 1 no puede/);assert.ok(!/Eli/.test(h),'solo las respuestas de esta sala');
