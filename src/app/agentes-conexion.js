@@ -17,7 +17,7 @@ let propuestasAjustesAgente=[];
 function fechaAgente(valor,vacio){
   const fecha=valor?new Date(valor):null;
   if(!fecha||isNaN(fecha.getTime()))return vacio;
-  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(fecha);
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(fecha);
 }
 const MCP_URL_BASE='https://gradehub.cl/mcp/';
 // ─── CONECTAR, EN TRES PASOS (Lucas, 2026-12-15) ────────────────────────────
