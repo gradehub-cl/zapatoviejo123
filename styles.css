@@ -2704,6 +2704,16 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .px-otras{font-size:0.75rem;color:var(--fg3);}
 .px-avisos{margin:8px 0 0;padding-left:18px;font-size:0.75rem;line-height:1.45;color:var(--fg2);}
 .px-acciones{display:flex;gap:8px;margin-top:12px;}
+/* Cupos de una lectura vieja de BuscaCursos: aviso neutro, sin color de semáforo. */
+.px-viejos{margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--muted);font-size:0.8125rem;line-height:1.45;color:var(--fg);}
+.px-viejos p{margin:0;}
+.px-viejos .px-viejos-titulo{margin-bottom:2px;font-weight:700;}
+.px-bc{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0;font-size:0.8125rem;color:var(--fg2);}
+.px-bc .px-enlace{display:inline-flex;align-items:center;margin:0;}
+.px-bc>span{flex-basis:100%;}
+.px-a-mano{margin:16px 0;font-size:0.875rem;line-height:1.5;color:var(--fg2);}
+.px-a-mano p{margin:0 0 10px;}
+.px-a-mano button{min-height:44px;margin:0;padding:0 18px;}
 .px-acciones>button{min-height:44px;margin:0;}
 /* Armador: una opción a la vez. Celular: flechas «Opción N de M» y deslizar.
    Pantalla ancha (teléfono horizontal, tablet): lista de opciones al lado. */
@@ -8755,8 +8765,15 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    Texto y borde, sin colores de semáforo: «confirmado» no es aprobado. */
 .am-seccion-zona{margin:0 0 12px;}
 .am-seccion-label{display:block;}
+.am-bc{display:inline-flex;align-items:center;}
+.am-volver{margin-left:0;}
 .am-opcional{font-weight:400;color:var(--fg3);}
 .am-seccion-zona input[type=text].am-seccion{width:88px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;}
+.am-seccion-zona input[type=text].am-nrc{width:120px;}
+.am-campos{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 16px;}
+.am-campos .am-bc{margin-left:0;}
+/* La sigla entera («MAT1620») cabe en la celda del teléfono. */
+@media(max-width:480px){.am-celda{padding:1px;}.am-b{padding:2px 0;}.am-b-sigla{font-size:.625rem;letter-spacing:-.02em;}}
 .am-seccion-zona input[type=text].am-seccion:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 .am-sug-titulo{margin-top:12px;}
 .am-sugerencias{display:flex;flex-wrap:wrap;gap:8px;}
