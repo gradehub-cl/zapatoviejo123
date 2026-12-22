@@ -448,6 +448,17 @@ function ausenciasDeclaradas(raw){return [...new Set((Array.isArray(raw)?raw:[])
 // fuera de alcance. Lo que no es lista se trata como vacío.
 function comoLista(x){return Array.isArray(x)?x:[];}
 
+// Una nota y una clase del horario se arman campo por campo. Lo que una versión
+// más nueva haya agregado se perdía apenas esta la cargaba, y al subir también
+// se perdía en la nube: así la app 1.0.1 borra `canvasId`. Lo que no se conoce
+// se deja pasar tal cual; lo conocido lo sigue validando cada quien.
+const CAMPOS_NOTA=new Set(['id','nombre','hora','valor','editadaEn','peso','calificacionConceptual','recorreccionPendiente','recorreccionHasta','slot','canvasId','puntos','fecha','fechaOrigen','horaOrigen','sala','fechaQuitada','horaQuitada']);
+const CAMPOS_BLOQUE_HORARIO=new Set(['id','dias','inicio','fin','sala','tipo','noVoy','cambios']);
+function camposNuevos(x,conocidos){
+  if(!x||typeof x!=='object'||Array.isArray(x))return {};
+  return Object.fromEntries(Object.entries(x).filter(([k])=>!conocidos.has(k)&&/^[A-Za-z]\w{0,39}$/.test(k)));
+}
+
 function normalize(data) {
   // Rellena campos que podrían faltar (ediciones parciales, imports, etc.)
   data.ramos = comoLista(data.ramos).map(r => ({
@@ -519,6 +530,7 @@ function normalize(data) {
       // fechas de compañeros (#1438). Ausente en todas las cuentas previas.
       ...(salaEvaluacion({fecha:c.fecha,sala}) ? {sala:salaEvaluacion({fecha:c.fecha,sala})} : {}),
       notas: comoLista(c.notas).map(n => ({
+        ...camposNuevos(n,CAMPOS_NOTA),
         id: idSeguro(n.id),
         nombre: n.nombre || 'Nota',
         hora: (n.fecha && HORA_RE.test(n.hora || '')) ? n.hora : null,
