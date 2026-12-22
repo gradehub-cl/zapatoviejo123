@@ -45,9 +45,11 @@ El orden es: `profesores.sql`, `ramo_calificaciones.sql`,
 `calificaciones_etiquetas.sql`, `calificaciones_otro_40.sql`, `profesor_buscar.sql`,
 `ramo_calificaciones_externas.sql`, `universidades_chile.sql`,
 `opiniones_todas_universidades.sql` y `profesor_etiquetas_publicas.sql`, todos en
-`supabase/` de `main`, desde donde se aplican (a `ios` le faltan algunos). Los archivos se pueden volver a ejecutar, pero **reaplicar uno de los
-primeros deshace lo que cambian los últimos** (el piso, la lista de
-universidades, las etiquetas del profe): después hay que reaplicar los que siguen.
+`supabase/` de `main`, desde donde se aplican (a `ios` le faltan algunos). Con `opiniones_todas_universidades.sql` aplicado, `ramo_calificaciones.sql`,
+`calificaciones_etiquetas.sql` y `ramo_calificaciones_externas.sql` **se detienen
+sin cambiar nada**: devolverían los pisos y las funciones viejas. Un cambio nuevo
+va en un archivo nuevo. `profesores.sql` y `profesor_buscar.sql` no tienen ese
+freno: si los reaplicas, reaplica después los que siguen.
 Cómo se aplica: [desplegar](guia/desplegar.md#el-sql-de-supabase). Qué hay hoy en
 producción no se deduce de este documento.
 
