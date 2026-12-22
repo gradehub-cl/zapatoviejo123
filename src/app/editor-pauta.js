@@ -7,7 +7,7 @@ let pautaDraft=[];
 // Solo el borrador: aceptar una lectura Canvas no escribe el ramo hasta Guardar.
 let pautaProgramaCanvasDraft=null,reglasAlAbrirEditor=null;
 function firmaReglasAlEditar(r){
-  return JSON.stringify([r.categorias.map(c=>[c.id,c.dropLowest,c.descarteOrigen]),r.gates,r.eximicion,r.eximicionPropia,r.reemplazosOptativos]);
+  return JSON.stringify([r.categorias.map(c=>[c.id,c.dropLowest,c.descarteOrigen]),r.gates,r.eximicion,r.eximicionPropia,r.reemplazosOptativos,r.bonusPropio]);
 }
 let pautaDraftError='',pautaDraftErrorIndex=null,pautaDraftErrorTarget='';
 // Los requisitos del programa se conservan. El editor solo escribe los suyos.
@@ -178,6 +178,7 @@ function requisitosGrupoHTML(abrir=false){
   </details>`;
 }
 function refrescarEvalsRequisitos(){
+  refrescarReglasPropias();
   if(pautaEximicionDraft?.activa&&!document.activeElement?.closest?.('#m-exi-detalle'))pintarEximicion();
   (pautaRequisitosDraft||[]).forEach((_,i)=>{const caja=document.getElementById('m-req-evals-'+i);if(caja)caja.innerHTML=evalsRequisitoHTML(i);});
 }
@@ -393,6 +394,8 @@ function openPautaManualModal(){
   pautaDraftError='';pautaDraftErrorIndex=null;pautaDraftErrorTarget='';pautaProgramaCanvasDraft=null;
   pautaRequisitosDraft=requisitosGrupoEditor(r);
   pautaEximicionDraft=eximicionEditor(r);
+  pautaReemplazoDraft=reemplazoEditor(r);
+  pautaDecimasDraft=decimasEditor(r);
   // La lectura pertenece a esta apertura, nunca a otra cuenta o borrador.
   canvasProgramaRamo.delete(r.id);
   reiniciarPonderaciones();
@@ -404,7 +407,7 @@ function openPautaManualModal(){
 // (#1376): una pauta de seis evaluaciones se perdía por una tecla. Si el
 // borrador cambió desde que se abrió, se pregunta antes de descartarlo.
 let pautaDraftInicial='';
-function firmaPautaDraft(){return JSON.stringify([pautaDraft,pautaRequisitosDraft,pautaEximicionDraft,quitadasEditor.quitadas.map(q=>q.fila.id)]);}
+function firmaPautaDraft(){return JSON.stringify([pautaDraft,pautaRequisitosDraft,pautaEximicionDraft,pautaReemplazoDraft,pautaDecimasDraft,quitadasEditor.quitadas.map(q=>q.fila.id)]);}
 function pautaManualAbierta(){
   return document.getElementById('modal').classList.contains('open')&&!!document.querySelector('#modal-content .ponderaciones-editor');
 }
@@ -509,7 +512,7 @@ function limpiarErrorPauta(){
 function mostrarErrorPauta(i,mensaje,target){
   pautaDraftError=mensaje;pautaDraftErrorIndex=i;pautaDraftErrorTarget=target;
   renderPautaManualModal();
-  const id=i===null&&/^(req|exi)-/.test(target)?'m-'+target:`m-pauta-${target}-${i}`;
+  const id=i===null&&/^(req|exi|ree|dec)-/.test(target)?'m-'+target:`m-pauta-${target}-${i}`;
   setTimeout(()=>{const control=document.getElementById(id);if(control)control.focus();},0);
 }
 function actualizarReglaPauta(i,clave,valor){
@@ -642,6 +645,10 @@ function guardarPautaManual(sobreCienConfirmado){
     if(pautaEximicionDraft)pautaEximicionDraft.activa=true;
     return mostrarErrorPauta(null,eximicion.error,'exi-'+eximicion.campo);
   }
+  const reemplazo=validarReemplazoEditor(pautaReemplazoDraft,filas,escala);
+  if(reemplazo.error)return mostrarErrorPauta(null,reemplazo.error,'ree-'+reemplazo.campo);
+  const decimas=validarDecimasEditor(pautaDecimasDraft,filas);
+  if(decimas.error)return mostrarErrorPauta(null,decimas.error,'dec-'+decimas.campo);
   if(requisitos?.error){
     const id=requisitos.campo==='evals'?`m-req-nombre-${requisitos.i}`:null;
     mostrarErrorPauta(null,requisitos.error,`req-${requisitos.campo}-${requisitos.i}`);
@@ -712,7 +719,8 @@ function guardarPautaManual(sobreCienConfirmado){
   }
   if(requisitos)guardarRequisitosGrupo(r,requisitos.requisitos,f=>f.catIdGuardado);
   guardarEximicionEditor(r,eximicion,f=>f.catIdGuardado);
-  pautaRequisitosDraft=null;pautaEximicionDraft=null;
+  guardarReglasPropiasEditor(r,reemplazo,decimas,f=>f.catIdGuardado);
+  pautaRequisitosDraft=null;pautaEximicionDraft=null;pautaReemplazoDraft=null;pautaDecimasDraft=null;
   const vigentes=new Set(r.categorias.map(c=>c.id));
   if(Array.isArray(r.gates))r.gates=reglasEditorVigentes(r.gates,vigentes);
   if(enAppNativa()&&pautaProgramaCanvasDraft?.ramoId===r.id){

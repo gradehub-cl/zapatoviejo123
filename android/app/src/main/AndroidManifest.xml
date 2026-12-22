@@ -64,4 +64,12 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Sin esto, Android 11+ responde que no hay cámara y «Sacar foto» abre la
+         galería. No pide permiso: la foto la toma la app de cámara. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
 </manifest>

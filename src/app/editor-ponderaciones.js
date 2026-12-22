@@ -315,9 +315,13 @@ function reglasPonderacionesHTML(r,manual){
   const abrirRegla=pautaDraftErrorIndex!==null&&['min','tope','puntos','exigencia'].includes(pautaDraftErrorTarget);
   const abrirEximicion=pautaDraftErrorTarget.startsWith('exi-');
   const abrirRequisitos=pautaDraftErrorTarget.startsWith('req-');
+  const abrirReemplazo=pautaDraftErrorTarget.startsWith('ree-');
+  const abrirDecimas=pautaDraftErrorTarget.startsWith('dec-');
   const etiquetas=[];
   if(pautaEximicionDraft?.activa||pautaEximicionDraft?.programa)etiquetas.push('Eximición');
   if(pautaRequisitosDraft?.length||(r?.gates||[]).some(g=>g.type==='group_min'))etiquetas.push('Aprobar por partes');
+  if(pautaReemplazoDraft?.activa||pautaReemplazoDraft?.programa)etiquetas.push('Reemplazo');
+  if(pautaDecimasDraft?.items?.length||pautaDecimasDraft?.otras?.length||pautaDecimasDraft?.programa)etiquetas.push('Décimas');
   if(pautaDraft.some(f=>f.reglas?.min||f.reglas?.minimoPrograma))etiquetas.push('Mínimos');
   const filas=pautaDraft.map((fila,i)=>reglasEvaluacionEditorHTML({
     reglas:fila.reglas,varias:fila.varias,manual,conDescarte:false,exigencia:exigenciaRamo(r),
@@ -327,12 +331,14 @@ function reglasPonderacionesHTML(r,manual){
     alEscribir:k=>['actualizarReglaPauta',i,k],
     invalido:k=>pautaDraftErrorIndex===i&&pautaDraftErrorTarget===k?' aria-invalid="true" aria-describedby="m-pauta-error"':''
   })).join('');
-  const abierto=abrirRegla||abrirEximicion||abrirRequisitos;
+  const abierto=abrirRegla||abrirEximicion||abrirRequisitos||abrirReemplazo||abrirDecimas;
   return `<details class="pond-panel pond-reglas" data-panel="reglas"${abierto?' open data-abrir':''}>
-    <summary><span><strong>Más reglas</strong><small>${etiquetas.length?etiquetas.join(' · '):'Eximición, notas mínimas, puntajes y aprobar por partes'}</small></span></summary>
+    <summary><span><strong>Más reglas</strong><small>${etiquetas.length?etiquetas.join(' · '):'Eximición, reemplazos, décimas, mínimos y puntajes'}</small></span></summary>
     <div class="pond-reglas-cuerpo">
       ${eximicionEditorHTML(abrirEximicion)}
+      ${reemplazoEditorHTML(abrirReemplazo)}
       ${requisitosGrupoHTML(abrirRequisitos)}
+      ${decimasEditorHTML(abrirDecimas)}
       ${filas?`<h3>Nota mínima o puntaje de cada una</h3>${filas}`:''}
     </div>
   </details>`;
