@@ -16,7 +16,7 @@ vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=c=>vm.runInContext(c,ctx);
 // Más abajo se reemplaza pintarAmigos para contar repintados; el esqueleto se prueba con la real.
 const pintarAmigosReal=run('pintarAmigos');
-// Lo nuevo va solo a la app hasta el lanzamiento: el harness hace de app nativa.
+// El harness hace de app nativa; la web se prueba aparte donde cambia algo.
 run(`window.Capacitor={isNativePlatform:()=>true};`);
 run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{};renderAmigos=()=>{};esAdministrador=()=>false;track=()=>{};`);
 // La mayoría prueba un día con clases: que no dependa de la fecha en que corre.
@@ -37,7 +37,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('con el SQL, Amigos va al medio',run('NAV_TABS.join()')==='home,agenda,amigos,stats,perfil'&&el('nav-amigos').hidden===false&&el('screen-amigos').hidden===false);
   chk('son cinco pestañas, lo que recomienda la HIG',run('NAV_TABS.length')===5);
   run(`window.Capacitor=undefined;recalcularNavTabs()`);
-  chk('en la web no aparece: lo nuevo va solo a la app',!run('NAV_TABS').includes('amigos'));
+  chk('en la web también aparece (Lucas, 22-12-2026)',run('NAV_TABS.join()')==='home,agenda,amigos,stats,perfil'&&el('nav-amigos').hidden===false);
   run(`window.Capacitor={isNativePlatform:()=>true};recalcularNavTabs()`);
 
   console.log('\n=== Grupos y notas se sondean aparte ===');
@@ -414,8 +414,8 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    run(`pintarActividadGrupo({id:'g1',filas:[],cal:null,error:true});`);g=el('amigos-body').innerHTML;
    chk('el error no cambia: mensaje y Reintentar, sin esqueleto',g.includes('<p role="status">No se pudo cargar el grupo.</p><button type="button" class="amigos-link" data-amigos="grupo" data-id="g1">Reintentar</button>')&&!/esqueleto/.test(g));
    run(`window.Capacitor={isNativePlatform:()=>false};abrirBloqueados();pintarActividadGrupo({id:'g1',filas:[],cal:null,cargando:true});window.Capacitor={isNativePlatform:()=>true};`);
-   chk('fuera de la app queda el texto de siempre, byte a byte',hoja().includes('<div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>')&&el('amigos-body').innerHTML.includes('<p role="status">Cargando grupo…</p>')&&!/esqueleto/.test(hoja()+el('amigos-body').innerHTML));
-   chk('los estilos van junto a los suyos, con las medidas de lo real',/\n\.bloqueados-esqueleto \.esq-fila\{[^}]*min-height:44px/.test(css)&&css.indexOf('.bloqueados-esqueleto{')<css.indexOf('.amigo-lista-der{')&&/\nhtml\.app-nativa \.grupo-esq-ahora\{min-height:7\.875rem/.test(css)&&css.indexOf('.grupo-esqueleto{')<css.indexOf('Esqueletos de carga: base compartida'));
+   chk('en la web, Bloqueados queda con su texto y el grupo muestra la misma forma que en la app',hoja().includes('<div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>')&&/grupo-esqueleto/.test(el('amigos-body').innerHTML)&&!/esqueleto/.test(hoja()));
+   chk('los estilos van junto a los suyos, con las medidas de lo real',/\n\.bloqueados-esqueleto \.esq-fila\{[^}]*min-height:44px/.test(css)&&css.indexOf('.bloqueados-esqueleto{')<css.indexOf('.amigo-lista-der{')&&/\nhtml:root \.grupo-esq-ahora\{min-height:7\.875rem/.test(css)&&css.indexOf('.grupo-esqueleto{')<css.indexOf('Esqueletos de carga: base compartida'));
    run(`soltarBloqueados();openModal=abrirModalEsq;amigosGrupoDetalle=null;amigosGruposCache=null;`);}
 
   console.log('\n=== Pantalla ===');
@@ -428,7 +428,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   {const f=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8');
    chk('rechazar es una ✕ con nombre accesible, para que no se corte el nombre',(f.match(/class="amigo-boton amigo-rechazar"[^>]*aria-label="Rechazar[^"]*"><svg/g)||[]).length===2&&!/>Rechazar<\/button>/.test(f));
    chk('la ✕ mide 44 px con su área ampliada',/\.amigo-solicitud \.amigo-boton\.amigo-rechazar\{[^}]*width:32px/.test(css)&&/\.amigo-solicitud \.amigo-boton\.amigo-rechazar::after\{inset:-6px;\}/.test(css)&&/\.amigo-solicitud \.amigo-boton\{[^}]*min-height:32px/.test(css));}
-  chk('en la app, elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html\.app-nativa \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html\.app-nativa \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
+  chk('elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html:root \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html:root \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});
