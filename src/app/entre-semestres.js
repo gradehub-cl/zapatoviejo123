@@ -150,21 +150,27 @@ function pintarSemestresInicio(){
   const app=!esCuentaProfesor()&&!(S.ramos||[]).length;
   const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
   const serie=app&&typeof serieEvolucionSemestres==='function'?serieEvolucionSemestres(validos,gpa(S.ramos),'5'):[];
-  if(serie.length<=1){caja.hidden=true;caja.innerHTML='';return;}
+  const ver='<button type="button" class="semestres-inicio-ver">Ver y editar tus semestres <span aria-hidden="true">›</span></button>';
+  const pintar=html=>{
+    caja.innerHTML=html;caja.hidden=!html;
+    caja.querySelector('.semestres-inicio-ver')?.addEventListener('click',()=>abrirSemestresInicio());
+  };
+  // Con un solo semestre no hay gráfico, pero sí la entrada: sin ramos en curso
+  // Estadísticas pasa a ser «Ramos y profes», y sin este botón no se podía ver
+  // ni corregir lo recién archivado (22-12-2026).
+  if(serie.length<=1){pintar(app&&validos.length?ver:'');return;}
   const ultimo=serie[serie.length-1],e=escalaNotas(),media=mediaSerieGrafico(serie.map(x=>x.v));
   const {piso,techo,marcas}=escalaSemestresInicio(serie.map(x=>x.v),e);
   const grafico=htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiquetaSemestreGrafico(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioSemestreGrafico(x.v),lectura:`${etiquetaSemestreGrafico(x)}, promedio ${fmtPromedioSemestreGrafico(x.v)}`})),'inicio','Promedio por semestre',{
     piso,techo,marcas,referencia:media??e.aprueba,destacada:e.aprueba,rotulo:n=>notaDeEscala(n),
     resumen:`Gráfico de línea, escala de ${notaDeEscala(piso)} a ${notaDeEscala(techo)}. Línea punteada: tu media de estos semestres, ${fmtPromedioSemestreGrafico(media)}.`});
-  caja.innerHTML=`<figure class="stats-hist-comparacion semestres-inicio">
+  pintar(`<figure class="stats-hist-comparacion semestres-inicio">
     <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong></div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
     ${grafico}${ejeSemestresHTML(serie)}
     <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
   </figure>
-  <button type="button" class="semestres-inicio-ver">Ver y editar tus semestres <span aria-hidden="true">›</span></button>`;
-  caja.querySelector('.semestres-inicio-ver')?.addEventListener('click',()=>abrirSemestresInicio());
+  ${ver}`);
   if(typeof enlazarGraficosEvolucion==='function')enlazarGraficosEvolucion(caja);
-  caja.hidden=false;
 }
 // La hoja «Tus semestres» (ramos-profes.js); en la web, Estadísticas.
 function abrirSemestresInicio(){
