@@ -58,6 +58,20 @@ function verificar({ index, sw, calculadora }) {
   }
 }
 
+// Los que se piden desde JS (versionCargaDiferida en src/app/catalogo-carga.js):
+// la página y el service worker reciben la misma lista 'archivo:resumen'.
+const DIFERIDO = /^(?:mallas-[a-z]+|oferta-[a-z]+|cursos-uc|profesor|wrapped)\.js$/;
+function listaDiferidos(archivos, leer) {
+  return archivos.filter(f => DIFERIDO.test(f)).sort().map(f => f + ':' + resumen(leer(f))).join(' ');
+}
+function anotarDiferidos({ index, sw }, lista) {
+  const enHtml = '<meta name="gh-diferidos" content=""/>', enSw = "const DIFERIDOS = '';";
+  if (index.split(enHtml).length !== 2) throw new Error('index.html no tiene <meta name="gh-diferidos">');
+  if (sw.split(enSw).length !== 2) throw new Error('sw.js no tiene DIFERIDOS');
+  if (!lista) throw new Error('no hay archivos diferidos que sellar');
+  return { index: index.replace(enHtml, enHtml.replace('""', '"' + lista + '"')), sw: sw.replace(enSw, "const DIFERIDOS = '" + lista + "';") };
+}
+
 function sellarDist(dir) {
   const leer = ruta => {
     const archivo = path.join(dir, ruta);
@@ -70,6 +84,11 @@ function sellarDist(dir) {
     textos[p] = texto;
     console.log(p + ': ' + Object.entries(usados).map(([r, h]) => r + '=' + h).join(' '));
   }
+  const lista = listaDiferidos(fs.readdirSync(dir), leer);
+  const anotados = anotarDiferidos({ index: textos['index.html'], sw: textos['sw.js'] }, lista);
+  textos['index.html'] = anotados.index;
+  textos['sw.js'] = anotados.sw;
+  console.log('diferidos: ' + lista);
   verificar({ index: textos['index.html'], sw: textos['sw.js'], calculadora: textos['calculadora.html'] });
   for (const p of PAGINAS) fs.writeFileSync(path.join(dir, p), textos[p]);
 }
@@ -81,4 +100,4 @@ if (require.main === module) {
   catch (e) { console.error('No se publica nada: ' + e.message); process.exit(1); }
 }
 
-module.exports = { resumen, sellarTexto, verificar, sellarDist, LARGO };
+module.exports = { listaDiferidos, anotarDiferidos, resumen, sellarTexto, verificar, sellarDist, LARGO };

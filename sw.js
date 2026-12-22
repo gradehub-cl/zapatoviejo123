@@ -12,6 +12,11 @@
 // En local se queda en 'dev': no hay nada que invalidar sirviendo archivos.
 const CACHE_NAME = 'gradehub-dev';
 const VERSION_SW = CACHE_NAME.replace(/^gradehub-/, '');
+// Archivos que se piden desde JS (mallas, catálogos, profesor.js, wrapped.js) y
+// el resumen de cada uno: 'mallas-uc.js:0123456789 …'. Lo llena el deploy
+// (bin/sellar-assets.js). No se bajan al instalar: solo se conservan los que
+// este teléfono ya había usado y no cambiaron.
+const DIFERIDOS = '';
 const SHELL = [
   '/',
   '/index.html',
@@ -73,8 +78,8 @@ function guardable(url, respuesta) {
   const v = url.searchParams.get('v');
   if (!v) return Promise.resolve(true);
   if (RESUMEN.test(v)) return resumenDe(respuesta).then(h => h === v).catch(() => false);
-  // Archivos que se piden desde JS con la versión del commit (mallas-*.js):
-  // valen solo para este deploy, como antes. En local no hay nada sellado.
+  // Archivos que se piden desde JS con la versión del commit (una página de
+  // antes de DIFERIDOS): valen solo para este deploy. En local no hay nada sellado.
   return Promise.resolve(VERSION_SW === 'dev' || v === VERSION_SW);
 }
 // ── La copia de la app ───────────────────────────────────────────────────────
@@ -139,10 +144,19 @@ self.addEventListener('install', event => {
   );
 });
 
+// Lo que ya se bajó y sigue igual pasa al cache nuevo antes de borrar el viejo:
+// si no, cada deploy hacía bajar otra vez el catálogo UC (117 KB) y las mallas.
+function conservarDiferidos() {
+  const rutas = DIFERIDOS.split(' ').filter(Boolean).map(x => '/' + x.replace(':', '?v='));
+  return caches.open(CACHE_NAME).then(cache => Promise.all(rutas.map(ruta =>
+    caches.match(ruta).then(copia => copia && cache.put(ruta, copia)))))
+    .catch(() => {}); // sin espacio: se bajan de nuevo al usarlos
+}
+
 // ── ACTIVATE: limpiar caches viejos ──────────────────────────────────────────
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys()
+    conservarDiferidos().then(() => caches.keys())
       .then(keys => Promise.all(
         keys
           .filter(key => key !== CACHE_NAME)
