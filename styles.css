@@ -9417,7 +9417,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    arriba, la lista para agregar o quitar tomas y la miniatura del Plan A.
    En computador va a la derecha de los pasos (HIG: Layout, aprovechar el
    ancho sin estirar la lectura). Toques de 44 pt; cifras tabulares. */
-:root .home-tomas{margin:0 20px 28px;}
+:root .home-tomas{margin:20px 20px 28px;}
 :root .home-tomas .tomas-titulo{margin:0 0 12px;font-size:1.375rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);}
 :root .tomas-tarjeta{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--card);}
 :root .tomas-eyebrow{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3);}
@@ -9578,7 +9578,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    estado; el avance es neutro. */
 #screen-ramo.ficha-v2{--ficha-fondo:color-mix(in srgb,var(--fg) 5%,var(--bg));--ficha-casilla:color-mix(in srgb,var(--fg) 5%,var(--card));--ficha-radio:14px;background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2>.topbar{background:var(--ficha-fondo);}
-#screen-ramo.ficha-v2>.scroll>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
+#screen-ramo.ficha-v2>.scroll>*>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
 #screen-ramo.ficha-v2 .ficha-sec-titulo{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
 /* Sección · profe ★ 4,6: una fila tocable que abre la ficha del profe. */
 #screen-ramo.ficha-v2 .ficha-docente{position:relative;display:flex;align-items:center;gap:0;min-height:44px;margin:12px 16px 0;padding:0 16px;border-radius:var(--ficha-radio);background:var(--card);color:var(--fg);font-size:.9375rem;letter-spacing:0;}
@@ -9596,7 +9596,7 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-chev{flex:none;width:18px;height:18px;margin-left:auto;color:var(--fg3);}
 /* Resumen. */
 #screen-ramo.ficha-v2 .ramo-hero{margin-top:8px;margin-bottom:0;margin-inline:16px;padding:16px 18px 4px;border-radius:18px;background:var(--card);}
-#screen-ramo.ficha-v2>.scroll>:is(.ramo-hero,.ficha-docente){box-sizing:border-box;width:calc(100% - 32px);max-width:calc(44rem - 32px);margin-inline:auto;}
+#screen-ramo.ficha-v2>.scroll>.ficha-lado>:is(.ramo-hero,.ficha-docente){box-sizing:border-box;width:calc(100% - 32px);max-width:calc(44rem - 32px);margin-inline:auto;}
 #screen-ramo.ficha-v2 .ficha-lbl{font-size:.8125rem;font-weight:500;color:var(--fg3);}
 #screen-ramo.ficha-v2 .ramo-hero-num-row{align-items:flex-end;gap:6px 14px;margin:2px 0 0;}
 #screen-ramo.ficha-v2 .ramo-num{font-size:4rem;line-height:1;}
@@ -9690,6 +9690,103 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 @media(prefers-reduced-motion:no-preference){#screen-ramo.ficha-v2 .ficha-fila:active,#screen-ramo.ficha-v2 button.nota-en-fila:active{opacity:.7;}}
 #screen-ramo.ficha-v2>.scroll{background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2 .eval-row-weight .cat-fecha-chip{display:inline;margin:0;padding:0;border-radius:0;background:none;color:inherit;font-size:inherit;font-weight:400;}
+
+/* ═══ COMPUTADOR: COLUMNAS EN VEZ DE RENGLONES ESTIRADOS ═════════════════════
+   Desde 1200 px, con el riel al lado, queda espacio para dos columnas. Antes la
+   ficha del ramo era la del celular centrada entre dos franjas vacías, y
+   Agenda, Estadísticas e Inicio estiraban cada fila de lado a lado (hasta
+   1.600 px): el ojo cruzaba la pantalla para unir un ramo con su nota.
+   HIG · Layout: el contenido se reordena para aprovechar el ancho, sin agrandar
+   los controles. Solo en la web: el iPad de la app tiene sus propias reglas. */
+.ficha-lado,.ficha-cuerpo,.ag-col-principal,.ag-col-lado,.stats-bloque{display:contents;}
+#screen-stats .section-hd.stats-hd-aire{padding:20px 20px 8px;}
+@media(min-width:768px){
+  /* La ficha tiene fondo gris y la app deja un respiro a los lados: sin esto
+     quedaba una franja blanca entre el riel y la ficha. */
+  html:not(.app-nativa) body:has(#screen-ramo.active){background:color-mix(in srgb,var(--fg) 5%,var(--bg));}
+}
+@media(min-width:1200px){
+  /* Ficha: el promedio y «Simular» siguen a la vista mientras se anotan notas. */
+  html:not(.app-nativa) #screen-ramo.ficha-v2{--ficha-ancho:1180px;--ficha-borde:max(20px,calc((100% - var(--ficha-ancho)) / 2));}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.topbar{padding-inline:var(--ficha-borde);}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);grid-template-rows:auto;align-content:start;column-gap:24px;padding-inline:var(--ficha-borde);}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-lado{display:block;position:sticky;top:0;align-self:start;min-width:0;max-height:calc(100dvh - 74px);padding:8px 0 24px;overflow-y:auto;scrollbar-width:thin;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-cuerpo{display:block;min-width:0;padding-top:8px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>*>*{max-width:none;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>.ficha-lado>:is(.ramo-hero,.ficha-docente){width:auto;max-width:none;margin-inline:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>.ficha-lado>.ramo-hero{margin-top:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2>.scroll>.ficha-lado>.ficha-docente{margin:0 0 12px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-revisar{padding-inline:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 :is(#faltas-contador,#bonus-ramo) .faltas-card,html:not(.app-nativa) #screen-ramo.ficha-v2 #faltas-contador.faltas-card{width:auto;max-width:none;margin:12px 0 0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-cuerpo>.ficha-sec-hd{margin-top:0;padding-inline:4px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-origen{padding-inline:4px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 #cat-list{padding-inline:0;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-sobre>.ficha-sec-titulo{margin-inline:4px;}
+  html:not(.app-nativa) #screen-ramo.ficha-v2 .ficha-sobre-lista{margin-inline:0;}
+
+  /* Agenda: qué viene a la izquierda; mes, pendientes y rendidas a la derecha. */
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-principal):has(>.ag-col-lado){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:32px;align-items:start;}
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-lado)>.ag-col-principal{display:block;grid-column:1;grid-row:1 / span 2;min-width:0;}
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-principal)>.agenda-mes{grid-column:2;grid-row:1;min-width:0;margin-bottom:24px;}
+  html:not(.app-nativa) #agenda-body:has(>.ag-col-principal)>.ag-col-lado{display:block;grid-column:2;grid-row:2;min-width:0;}
+  html:not(.app-nativa) #agenda-body>:is(.ag-col-principal,.ag-col-lado)>:first-child{margin-top:0;}
+
+  /* Estadísticas: de a dos, en el orden que dejó la persona. La que queda sola
+     ocupa la fila; la evolución y el historial van siempre a lo ancho. */
+  /* Horario: la semana al centro y el día elegido al lado, no uno sobre otro. */
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana){display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);grid-template-rows:auto auto auto 1fr;column-gap:32px;align-items:start;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>*{grid-column:1 / -1;min-width:0;}
+  html:not(.app-nativa) #agenda-body>.horario-semana{grid-column:1;grid-row:3 / span 2;margin-top:0;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-tira{grid-column:2;grid-row:3;margin-top:0;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-semana-detalle{grid-column:2;grid-row:4;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.agenda-dia-seccion{display:none;}
+  html:not(.app-nativa) #agenda-body:has(>.horario-semana)>.horario-semana-faltan-aviso{grid-row:5;}
+  html:not(.app-nativa) #stats-body:has(>.stats-bloque){display:flex;flex-wrap:wrap;}
+  html:not(.app-nativa) #stats-body>:not(.stats-bloque){flex:1 0 calc(100% - 40px);min-width:0;box-sizing:border-box;}
+  html:not(.app-nativa) #stats-body>.stats-bloque{display:flex;flex-direction:column;flex:1 1 50%;min-width:0;box-sizing:border-box;margin-bottom:12px;}
+  html:not(.app-nativa) #stats-body>.stats-bloque:is([data-seccion=ritmo],[data-seccion=historial]){flex-basis:100%;}
+  html:not(.app-nativa) #stats-body>.stats-bloque>.stat-card{flex:1;}
+  html:not(.app-nativa) #screen-stats .stats-bloque>.section-hd.stats-hd-aire{padding-top:0;}
+
+  /* El promedio en el tiempo: la cifra a un lado y el gráfico al otro. */
+  html:not(.app-nativa) .stats-evolucion.stat-card{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:32px;}
+  html:not(.app-nativa) .stats-evolucion>*{grid-column:1;}
+  html:not(.app-nativa) .stats-evolucion>#stats-evolucion-contenido{grid-column:2;grid-row:1 / -1;}
+  html:not(.app-nativa) .stats-evolucion>.stats-evolucion-avance{align-self:end;}
+
+  /* Inicio con ramos en curso: tarjetas cortas de a dos, y así «Mis ramos»
+     se ve sin bajar. */
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll>*{grid-column:1 / -1;min-width:0;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-wrapped:not([style*="none"]))>#home-tomas:not([hidden]){grid-column:1;margin-right:12px;margin-bottom:4px;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-tomas:not([hidden]))>#home-wrapped{grid-column:2;align-self:stretch;margin:20px 20px 4px 12px;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-insights:not([style*="none"]))>#home-clases:not([hidden]){grid-column:1;align-self:end;margin:16px 12px 4px 20px;}
+  html:not(.app-nativa) #screen-home:not(.con-tomas)>.scroll:has(>#home-clases:not([hidden]))>#home-insights{grid-column:2;align-self:end;margin:16px 20px 4px 12px;}
+}
+
+/* ═══ VENTANAS EN COMPUTADOR Y TABLET (2026-12-22) ═══════════════════════════ */
+/* El párrafo que explica una hoja no tenía estilo propio: salía más grande que
+   el resto y pegado al control de abajo. */
+#modal-content>p.modal-desc{margin:0 0 14px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
+#modal-content input[type=file]:not(.horario-foto-input)::file-selector-button{min-height:36px;margin-right:12px;padding:0 14px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:600 .8125rem var(--font-ui);cursor:pointer;}
+@media(min-width:768px){
+  /* En tablet las hojas salían pegadas abajo como en el celular, salvo el
+     simulador; ahora todas son ventanas centradas (HIG · Sheets, form sheet). */
+  :where(html:not(.app-nativa)) .modal-overlay{align-items:center;padding:24px;}
+  :where(html:not(.app-nativa)) .modal-sheet{border-bottom:1px solid var(--border);border-radius:14px;}
+  /* Con la ventana topada al 82 % del alto, Guardar quedaba bajo el borde y no
+     se veía que hubiera más: la fila de acciones se queda abajo.
+     HIG · Sheets: la acción principal siempre a la vista. */
+  html:not(.app-nativa) #modal-content>.modal-btns:last-child{position:sticky;bottom:-14px;z-index:3;margin-bottom:-14px;padding:10px 0 14px;background:var(--bg2);box-shadow:0 -10px 10px -2px var(--bg2);}
+}
+.catalogo-redisenado .catalogo-clases-busqueda input{padding-block:9.5px;}
+@media(min-width:1024px){
+  /* Una sección abierta desde Perfil tapaba la pantalla entera, barra incluida,
+     con el contenido flotando al medio. En computador es una ventana sobre
+     Perfil; «‹ Perfil», Escape y el clic afuera la cierran. */
+  html:not(.app-nativa) #modal:has(.settings-directo){align-items:center;padding:24px;}
+  html:not(.app-nativa) #modal .modal-sheet:has(.settings-directo){max-width:680px;height:auto;max-height:min(86dvh,860px);padding:22px 28px 28px;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);}
+}
 
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
@@ -10394,4 +10491,3 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    .app-nativa #bienvenida .bv-semaforo .bv-ok{background:var(--green-bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--green-border);}
 }
 @media(max-height:700px){.app-nativa #bienvenida .bv-logo{display:none;} .app-nativa #bienvenida .bv-textos{min-height:0;} .app-nativa #bienvenida .bv-fila{min-height:36px;}.app-nativa #bienvenida .bv-busca{height:40px;}.app-nativa #bienvenida .bv-col{gap:8px;} .app-nativa #bienvenida .bv-anillo,.app-nativa #bienvenida .bv-anillo svg{width:160px;height:160px;}}
-

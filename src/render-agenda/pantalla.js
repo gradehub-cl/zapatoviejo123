@@ -77,7 +77,10 @@ function encabezadoAgenda(ahora=new Date(),eventos=agendaEvents()){
 }
 // El mes es opcional: abierto empujaba «Tus prioridades» fuera de la pantalla.
 const CLAVE_MES_AGENDA='gh_agenda_mes';
-let agendaMesVisible=(()=>{try{return localStorage.getItem(CLAVE_MES_AGENDA)==='1';}catch(e){return false;}})();
+// En computador hay una columna libre a la derecha: ahí parte a la vista, salvo
+// que la persona lo haya ocultado.
+let agendaMesVisible=(()=>{try{const v=localStorage.getItem(CLAVE_MES_AGENDA);if(v!==null)return v==='1';}catch(e){return false;}
+  return typeof matchMedia==='function'&&!enAppNativa()&&matchMedia('(min-width:1200px)').matches;})();
 function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvents()){
   // La grilla del mes va arriba de la lista, si se pidió; sin fechas no hay grilla.
   const mesPosible=conMes&&typeof mesAgendaHTML==='function'&&events.length>0;
@@ -88,7 +91,13 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
     renderAgenda();
     document.querySelector('#agenda-vista [data-agenda-mes-toggle]')?.focus();
   });
-  const pintar=html=>{body.innerHTML=mes+html+(typeof calendarioAcademicoHTML==='function'?calendarioAcademicoHTML(ahora):'');if(mes)enlazarMesAgenda(body);};
+  // Tres grupos para la pantalla ancha: prioridades a la izquierda; mes y lo
+  // demás a la derecha. En el celular no dibujan caja (display:contents).
+  const pintar=(principal,lado='')=>{
+    const cal=typeof calendarioAcademicoHTML==='function'?calendarioAcademicoHTML(ahora):'';
+    body.innerHTML=mes+(principal?`<div class="ag-col-principal">${principal}</div>`:'')+(lado||cal?`<div class="ag-col-lado">${lado}${cal}</div>`:'');
+    if(mes)enlazarMesAgenda(body);
+  };
   const sinFecha=agendaSinFecha();
   const rendidas=agendaRendidas();
   const listaPendientes=pendientesDeAgenda(ahora);
@@ -124,7 +133,7 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
   }
 
   if(events.length===0){
-    pintar(agendaPendientesHTML(listaPendientes,ahora)+agendaRendidasHTML(rendidas,[]));
+    pintar('',agendaPendientesHTML(listaPendientes,ahora)+agendaRendidasHTML(rendidas,[]));
     activarDetallesAgenda(body);
     return;
   }
@@ -193,9 +202,6 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
     </div>`;
   }
 
-  html+=agendaPendientesHTML(listaPendientes,ahora);
-  html+=agendaRendidasHTML(rendidas,porVenir);
-
-  pintar(html);
+  pintar(html,agendaPendientesHTML(listaPendientes,ahora)+agendaRendidasHTML(rendidas,porVenir));
   activarDetallesAgenda(body);
 }

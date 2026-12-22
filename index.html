@@ -904,6 +904,9 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <!-- Ficha de ramo (rediseño 2026-12): sección y profe bajo el título, el
          resumen en una tarjeta, lo que pide atención en «Para revisar», las
          evaluaciones como listas agrupadas y «Sobre el ramo» al final. -->
+    <!-- Dos grupos: en computador, el resumen queda a la izquierda y las
+         evaluaciones a la derecha; en el celular no dibujan caja (display:contents). -->
+    <div class="ficha-lado">
     <div class="ramo-hero-label ficha-docente" id="ramo-hero-sub"><span id="ramo-seccion"></span><span id="ramo-profe" class="ramo-profe"></span></div>
     <div class="ramo-hero">
       <div class="ficha-lbl" id="ramo-hero-lbl">Promedio hasta ahora</div>
@@ -937,6 +940,8 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
          final de la lista no se veían (Lucas, 2026-11-03). -->
     <div id="faltas-contador" style="display:none;"></div>
     <div id="bonus-ramo" style="display:none;"></div>
+    </div>
+    <div class="ficha-cuerpo">
     <div class="ficha-sec-hd">
       <h2 class="ficha-sec-titulo">Evaluaciones</h2>
       <button type="button" class="add-cat-btn ficha-editar" data-accion="openPautaManualModal" aria-label="Editar evaluaciones">Editar</button>
@@ -956,6 +961,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <section id="ramo-docencia-canvas" hidden></section>
     </section>
     <section id="avisos-canvas-ficha" class="avisos-canvas" hidden></section>
+    </div>
   </div>
 </div>
 

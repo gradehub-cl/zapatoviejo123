@@ -230,7 +230,7 @@ function abrirNotasDesdeExcel(conservarTexto){
     <textarea id="m-excel-texto" class="horario-importar-texto" rows="6" maxlength="${EXCEL_MAX_TEXTO}" autocomplete="off" autocapitalize="none" spellcheck="false"
       aria-label="Celdas copiadas de tu planilla" aria-describedby="m-excel-aviso" placeholder="Cálculo II&#9;I1&#9;5,4"
       data-al-escribir="habilitarSiHayTexto" data-args="[&quot;m-excel-leer&quot;,&quot;$this&quot;]">${esc(excelTextoPegado)}</textarea>
-    <p class="settings-help" id="m-excel-aviso" role="status" aria-live="polite">El texto no sale de tu teléfono.</p>
+    <p class="settings-help" id="m-excel-aviso" role="status" aria-live="polite">El texto no sale de tu dispositivo.</p>
     <div class="modal-btns">
       <button type="button" class="btn-cancel" data-accion="closeModal">Ahora no</button>
       <button type="button" class="btn-confirm" id="m-excel-leer" ${excelTextoPegado.trim()?'':'disabled'} data-accion="revisarNotasDesdeExcel">Revisar</button>

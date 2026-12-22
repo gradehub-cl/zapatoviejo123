@@ -110,13 +110,13 @@ function renderStats(){
       // que vuelva una comparación dejaría la pantalla en blanco por algo
       // secundario.
       piezas.curso=`
-        <div class="section-hd" id="stats-curso-titulo" style="padding:20px 20px 8px;">
+        <div class="section-hd stats-hd-aire" id="stats-curso-titulo">
           <span class="section-hd-title">Cómo vas respecto a los demás</span>
         </div>
         <div id="stats-curso" class="stat-card stats-section-card stats-curso"></div>`;
       if(proy){
         piezas.rango=`
-        <div class="section-hd" style="padding:20px 20px 8px;">
+        <div class="section-hd stats-hd-aire">
           <span class="section-hd-title">Rango del semestre</span>
         </div>
         <div class="stat-card stats-range-card" style="margin:0 20px 16px;">
@@ -144,7 +144,7 @@ function renderStats(){
         :o.veredicto==='acierto'?'Tienes buen olfato: lo que sientes es lo que te sacas'
         :`Faltan ${3-o.pares} prueba${3-o.pares===1?'':'s'} para tu veredicto`;
       piezas.olfato=`
-        <div class="section-hd" style="padding:20px 20px 8px;">
+        <div class="section-hd stats-hd-aire">
           <span class="section-hd-title">Tu olfato</span>
         </div>
         <div class="stat-card stats-olfato-card" style="margin:0 20px 16px;">
@@ -160,7 +160,8 @@ function renderStats(){
   // hay nada urgente— simplemente no está en `piezas` y se salta sola.
   ordenSecciones().forEach(id=>{
     if(seccionOculta(id))return;
-    if(piezas[id])html+=piezas[id];
+    // La caja solo existe en computador, donde van de a dos (display:contents en el celular).
+    if(piezas[id])html+=`<div class="stats-bloque" data-seccion="${id}">${piezas[id]}</div>`;
   });
 
   body.innerHTML=html;
