@@ -2,11 +2,11 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad de Santiago de Chile.
 //
-// Trae las 52 carreras cuya malla oficial se pudo leer completa. Sale del PDF
+// Trae las 53 carreras cuya malla oficial se pudo leer completa. Sale del PDF
 // «Descargar Malla» de cada ficha de admisión
 // (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13; Terapia
 // Ocupacional, el 2026-12-17; Ingeniería Estadística, el 2026-12-18; Gestión
-// de Personas, el 2026-12-21), que viene sin siglas ni créditos. El resto de la oferta se declara por su
+// de Personas, el 2026-12-21; Medicina, el 2026-12-21), que viene sin siglas ni créditos. El resto de la oferta se declara por su
 // nombre y los ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
 //
 // El semestre y el nombre son los del PDF. Solo SUGIEREN los ramos del
@@ -719,4 +719,26 @@ MALLAS_USACH_EXTRA['USACH-GESTION-DE-PERSONAS']={
   7:['Remuneraciones','Formulación y Evaluación de Proyectos','Sociología del Trabajo','Cambio Organizacional','Machine Learning Avanzado','Relaciones Laborales'],
   8:['Proyecto de Titulación','Control de Gestión','Comunicación y Negociación','Transformación Digital','Proyecto de Analítica de Personas','Gestión de la Innovación'],
   9:['Seminario de Titulación'],
+};
+
+// Medicina · 2026-09/16091_MEDICINA_.pdf («PROGRAMA DE ESTUDIOS Resolución en
+// tramitación. El plan de estudio sujeto a confirmación.»). Leído mirando la
+// página: el PDF no trae texto. «Clínica de Especialidades» ocupa los
+// semestres 9 y 10 juntos: queda en 9, donde empieza.
+// Fuera: Formación Integral I–III (electivos de formación integral).
+MALLAS_USACH_EXTRA['USACH-MEDICINA']={
+  1:['Ética y Filosofía de la Medicina','Historia de la Medicina y Salud Pública Chilena','Anatomía Humana I','Estructura y Procesos Celulares','Fundamentos Químicos para la Medicina','Matemática y Física','Inglés I'],
+  2:['Herramientas Digitales en Medicina','Bioestadística para Medicina','Anatomía Humana II','Histología General','Fundamentos Bioquímicos de la medicina','Inglés II'],
+  3:['Fisiología I','Histología de Sistemas','Medicina, Sociedad y Cultura','Técnicas de Enfermería','Metodología de la Investigación','Inglés III'],
+  4:['Fisiología II','Embriología','Comunicación Efectiva en Salud','Neurociencias','Inglés IV'],
+  5:['Semiología','Fundamentos Microbiológicos de las Enfermedades Infecciosas','Fisiopatología Clínica I','Semiología Neurológica','Farmacología Clínica I','Anatomía Patológica I'],
+  6:['Medicina Interna I','Bases Clínicas de las Enfermedades Infecciosas','Fisiopatología Clínica II','Imagenología','Farmacología Clínica II','Anatomía Patológica II','Semiología Quirúrgica'],
+  7:['Medicina Interna II','Salud Pública','Medicina Basada en Evidencia','Neurología','Fisiatría'],
+  8:['Cirugía','Geriatría','Ética de la Investigación','Epidemiología','Seminario de Integración Básico - Clínica','Nutrición y Estilo de Vida'],
+  9:['Ginecología y Obstetricia','Clínica de Especialidades','Medicina Legal','Psiquiatría Infanto-juvenil','Ética Clínica','Salud Comunitaria'],
+  10:['Pediatría','Medicina Familiar','Psiquiatría Adulto','Administración en Salud','Alivio del Dolor y Cuidados Paliativos','Medicina de Urgencias'],
+  11:['Internado de Medicina Interna'],
+  12:['Internado de Pediatría'],
+  13:['Internado Cirugía','Internado Salud Comunitaria'],
+  14:['Internado Ginecología y Obstetricia'],
 };

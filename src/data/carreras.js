@@ -310,7 +310,7 @@ const CARRERAS_DECLARABLES={
     {n:'Licenciatura en Estudios Internacionales',malla:'USACH-LICENCIATURA-EN-ESTUDIOS-INTERNACIONALES'},
     {n:'Licenciatura en Historia'},
     {n:'Licenciatura en Lingüística Aplicada a la Traducción Inglés-Japonés e Inglés-Portugués'},
-    {n:'Medicina'},
+    {n:'Medicina',malla:'USACH-MEDICINA',semestres:14},
     {n:'Obstetricia y Puericultura',malla:'USACH-OBSTETRICIA-Y-PUERICULTURA',alias:['Matronería']},
     {n:'Pedagogía en Castellano',malla:'USACH-PEDAGOGIA-EN-CASTELLANO'},
     {n:'Pedagogía en Educación Física'},
