@@ -113,7 +113,7 @@ function capaAbiertaNativa(){
 function botonVolverHoja(){
   if(document.querySelector('#menu-flotante,#user-menu.open,.confirm-overlay.open,.tuto'))return null;
   return [...document.querySelectorAll('#modal.open #modal-content button')].find(b=>!b.disabled&&b.getClientRects().length
-    &&(b.matches('.settings-back')||/^(←\s*)?(Volver|Atrás)$/.test(b.textContent.trim())))||null;
+    &&(b.matches('.settings-back,[data-rc-cancelar]')||/^(←\s*)?(Volver|Atrás)$/.test(b.textContent.trim())))||null;
 }
 function atrasAndroid(puedeVolver){
   const activa=id=>!!document.getElementById(id)?.classList.contains('active');
