@@ -12,10 +12,13 @@ let ok=0,fail=0;const chk=(n,c)=>{console.log(`  ${c?'OK  ':'FAIL'} ${n}`);if(c)
 
 console.log('\n=== El porcentaje restante se asigna solo cuando lo eliges ===');
 vm.runInContext("pautaDraft=[{id:null,nombre:'Tarea',peso:20,tieneNotas:false,varias:false},{id:null,nombre:'Examen',peso:0,tieneNotas:false,varias:false}];",ctx);
-let usarResto=null;try{usarResto=val('usarRestoPauta');}catch(_){}
-if(usarResto)usarResto(1);
-chk('asigna el resto a la fila explícita, no a una elegida por la app',
+val('repartirPonderaciones')();
+chk('«Repartir lo que falta» llena la que no tiene peso y no toca la otra',
   val('pautaDraft[0].peso')===20&&val('pautaDraft[1].peso')===80);
+vm.runInContext("pautaDraft=[{nombre:'I1',peso:50,autoPeso:true},{nombre:'I2',peso:50,autoPeso:true},{nombre:'Examen',peso:0}];actualizarPautaPeso(2,'30')",ctx);
+chk('las que se reparten el resto se ajustan al escribir el peso del examen',val("pautaDraft.map(f=>f.peso).join()")==='35,35,30');
+vm.runInContext("actualizarPautaPeso(0,'20')",ctx);
+chk('si la persona edita una de ellas, las otras no se mueven',val("pautaDraft.map(f=>f.peso).join()")==='20,35,30');
 
 console.log('\n=== Un grupo repetido puede declarar cuántas notas espera ===');
 vm.runInContext("S={ramos:[{id:'r',nombre:'Ramo sin preset',categorias:[],gates:[]}]};currentRamoId='r';pautaDraft=[{id:null,nombre:'Tareas',peso:40,tieneNotas:false,varias:true,cantidad:4},{id:null,nombre:'Examen',peso:60,tieneNotas:false,varias:false,cantidad:null}];showToast=function(){};closeModal=function(){};renderRamo=function(){};save=function(){};",ctx);
@@ -77,7 +80,7 @@ pregunta().fn();
 chk('al confirmar se cierra y el ramo queda como estaba',val('__cierres')===1&&pesos()==='Prueba 1:50|Examen:50');
 abrir();vm.runInContext("actualizarPautaPeso(1,'40')",ctx);val('cancelarPautaManual')();
 chk('un porcentaje cambiado también cuenta',val('__cierres')===0&&pregunta()!==null);
-abrir();vm.runInContext("agregarPautaFila()",ctx);val('cancelarPautaManual')();
+abrir();vm.runInContext("agregarPonderaciones(false)",ctx);val('cancelarPautaManual')();
 chk('y una evaluación agregada',val('__cierres')===0&&pregunta()!==null);
 chk('Escape pasa por el mismo camino que Cancelar',/pautaManualAbierta\(\)\)cancelarPautaManual\(\);/.test(src)&&/data-accion="cancelarPautaManual">Cancelar/.test(src));
 
