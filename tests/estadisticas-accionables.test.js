@@ -12,8 +12,9 @@ const fin=render.indexOf('\n// Historial de semestres',inicio);
 const stats=render.slice(inicio,fin);
 
 console.log('\n=== Estadísticas guía decisiones, no cuenta tarjetas ===');
-chk('el estado temprano reconoce el semestre sin notas y lo que ya está configurado',
-  stats.includes('Parte con tu primera nota')&&stats.includes('evaluaciones configuradas'));
+// Desde 2026-12-22 no cuenta lo configurado: dice qué falta y lleva ahí.
+chk('el estado temprano distingue si faltan las evaluaciones o la primera nota, y tiene qué tocar',
+  stats.includes('Parte con tu primera nota')&&stats.includes("'Agrega tus evaluaciones'")&&/class="ag-empty-cta"[\s\S]{0,60}openRamo/.test(stats));
 // El avance conserva su dato y lectura; el contorno reemplaza el círculo.
 chk('la situación conserva el peso evaluado y su lectura para VoiceOver',
   stats.includes('tarjetaEvolucionStatsHTML(g,avance.pct)')&&render.includes('Peso evaluado')&&render.includes('stats-avance-cifra'));
