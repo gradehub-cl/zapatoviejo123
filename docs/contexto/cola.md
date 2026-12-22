@@ -6,8 +6,9 @@
 
 ## En vuelo
 
-Lo que está tomado ahora mismo. Se borra cuando se mergea. Si tu tarea no está
-acá, pregunta antes de empezar — hay tres agentes sobre cuatro archivos.
+Registro de octubre, no una lista de permisos: que tu tarea no esté acá no te
+frena. Lo que está tomado hoy se ve en las PRs y ramas abiertas
+(`bash bin/estado.sh --rapido`).
 
 ### Lucas · tomado el 2026-10-12
 
@@ -72,9 +73,8 @@ Fuentes y decisiones en [`mallas-udd.md`](../mallas-udd.md). Estado:
 ### Pedidas por Lucas, sin dueño todavía
 
 Están acá para que no se pierdan, no porque alguien las esté haciendo. **Las
-puede tomar cualquiera de los dos lados** —Lucas o Martín, con sus agentes—; lo
-único que se respeta es el carril del archivo que toque. Avisa antes de partir
-para que no la tomen dos.
+puede tomar cualquiera de los dos lados** —Lucas o Martín, con sus agentes—.
+Revisa antes las PRs y ramas abiertas para que no la tomen dos.
 
 El contexto de cada una sale de mirar el código, no del pedido: sirve para
 dimensionar antes de empezar.
@@ -89,9 +89,7 @@ la licencia antes de agregarla; ningún agente debe decidirla por su cuenta.
 Ojo con una cosa al hacerlo: este mismo archivo es público en github.com, **con
 la lista de lo que todavía no está asegurado**. Lucas lo decidió el 2026-08-18:
 **el repo se queda público**, y la respuesta es cerrar los huecos, no taparlos.
-Por eso los cuatro puntos de la auditoría de seguridad pasan a ser lo PRIMERO
-que hace Martín, antes que cualquier cosa de esta cola. Mientras sigan abiertos,
-están descritos en un archivo que cualquiera puede leer.
+La auditoría de seguridad que iba primero se cerró el 2026-10-16 (#164).
 
 **Las pautas vencidas YA están resueltas. Lo que queda es declarar el período
 en las que faltan.** Al 2026-08-31: `periodo` existe en el preset,

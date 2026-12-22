@@ -6,15 +6,17 @@ reales desde el 17-08-2026. `CLAUDE.md` y `GEMINI.md` apuntan a este archivo.
 ## Arranca acá
 
 ```bash
-bash bin/estado.sh
+bash bin/estado.sh --rapido                   # rama, cambios, PRs y main ↔ ios
 npm run buscar -- renderAlumnosProfesor       # fuente y rango, sin bundles
 npm run buscar -- --ver htmlAnillo            # hasta 48 líneas de la función
 npm run buscar -- "admin_reportes" --tipo sql # también css, html o docs
 npm run buscar -- --archivo src/app/editor-ramo.js --desde 1 --lineas 30
 ```
 
-Antes de leer código, comprueba rama, cambios locales, PRs y tests. Busca con
-`rg` o el buscador; no leas bundles completos. `--tests` incluye pruebas;
+Antes de editar, mira con `estado.sh` la rama, los cambios locales y las PRs.
+`--rapido` omite la suite (~2 min), que igual corre antes de entregar; sin esa
+opción confirma que la base parte verde. Para responder una pregunta basta con
+buscar. Usa `rg` o el buscador; no leas bundles completos. `--tests` incluye pruebas;
 `--docs` busca documentación; `--mapa` resume carpetas y `--archivo` filtra.
 
 ## Reglas que no se rompen
@@ -111,12 +113,11 @@ Backend Supabase; hosting Cloudflare Pages. Fuentes/herramientas no se despliega
 
 ```bash
 npm run build
-node -e 'const vm=require("vm"),fs=require("fs");["data.js","app.js"].forEach(f=>new vm.Script(fs.readFileSync(f,"utf8")));console.log("JS OK")'
-node -e 'const c=require("fs").readFileSync("styles.css","utf8");const o=(c.match(/\{/g)||[]).length,x=(c.match(/\}/g)||[]).length;console.log("CSS "+o+"/"+x+(o===x?" OK":" MISMATCH"))'
 npm test -- --resumen
 ```
 
-Corren en paralelo (~2 min). Para re-correr solo lo que falló:
+La suite corre en paralelo (~2 min) e incluye la sintaxis de los JS y el balance
+de llaves del CSS (`tests/sintaxis.test.js`). Para re-correr solo lo que falló:
 `npm test -- nombre-del-archivo` (acepta varias palabras).
 
 Todos los `tests/*.test.js` se descubren solos. Pruebas del motor con pauta

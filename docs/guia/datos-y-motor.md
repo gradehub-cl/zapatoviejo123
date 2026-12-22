@@ -40,7 +40,7 @@ confirmación de la calificación. Solo al guardar esa calificación se informa
 por `profesor_docente_informar`, como antes. Los ayudantes no se proponen como
 profesores. Ningún nombre leído se convierte automáticamente en reporte o voto.
 
-### Citas del programa leído en Canvas (propuesta, pendiente de Lucas)
+### Citas del programa leído en Canvas
 
 `ramo.programaCanvas` es opcional y privado. Solo se añade en la app al **usar**
 una propuesta del programa y **guardar** el editor. Leer, cancelar o abrir otro
@@ -63,8 +63,7 @@ prueba de autenticidad: evita presentar juntas citas y nombre mezclados por la
 fusión genérica. Datos mal formados o con firma incoherente se omiten. Si cambia
 la pauta, la ficha identifica el programa como referencia de una pauta editada.
 
-El motor y la fusión de sync no cambian. Este campo requiere el OK de Lucas
-antes de mergear; sin él se puede entregar la presentación del catálogo sola.
+El motor y la fusión de sync no cambian con este campo.
 
 ### Fecha de edición de una nota
 
@@ -223,8 +222,8 @@ Lo que las separa no es el selector sino cuánto contenido tienen detrás:
 
 **Una pauta que deja la mitad o más del ramo en grupos sin cantidad** (por
 ejemplo "Evaluaciones sumativas 60%" sin decir cuántas) no se carga ni se
-anuncia desde el 2026-09-25 (`pautaPresetSuficiente` en app.js, decisión de
-Lucas a partir de Cálculo III). Al decidirlo eran 28 de la UC —Cálculo III, casi
+anuncia desde el 2026-09-25 (`pautaPresetSuficiente` en
+`src/app/persistencia-y-normalizacion.js`, decisión de Lucas a partir de Cálculo III). Al decidirlo eran 28 de la UC —Cálculo III, casi
 todo Comercial y doce teológicos— y ninguna de FEN ni la UAI. El dato sigue en
 `data.js`: si se transcribe cuántas evaluaciones lleva cada grupo, vuelve sola.
 En la interfaz ya no se dice "pauta oficial": se dice "con pauta".
