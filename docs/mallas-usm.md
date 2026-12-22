@@ -1,6 +1,6 @@
 # Mallas USM
 
-Revisión del 2026-12-14. Fuentes:
+Revisión del 2026-12-14; vuelta a comparar el 2026-12-22 (ver «Segunda revisión»). Fuentes:
 
 - La ficha de cada carrera en [usm.cl/admision/carreras](https://usm.cl/admision/carreras/)
   y [/carreras-vespertinas](https://usm.cl/admision/carreras-vespertinas/), con
@@ -26,7 +26,7 @@ Revisión del 2026-12-14. Fuentes:
   civiles todavía muestra el plan antiguo de 11–12 semestres; el PDF 2026 trae
   el nuevo de 10. Ing. Civil en Biotecnología no está en la lista de cambio de
   plan y va con una sola opción, del PDF.
-- `mallas-usm.js`: 69 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usm.js`: 71 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` donde la duración es menor a 10: técnicos 4, ejecuciones
   vespertinas 6, ingenierías y licenciaturas de 8, Químico y Lic. en Ciencias 9,
   Plan Común 4.
@@ -59,8 +59,6 @@ Revisión del 2026-12-14. Fuentes:
 
 | Opción | Ingreso |
 |---|---|
-| Arquitectura | hasta 2025 |
-| Ingeniería Civil | hasta 2025 |
 | Ingeniería Civil Industrial Vespertina (ICIPEV) | todos |
 | Ingeniería Civil Mecánica | hasta 2025 |
 | Ingeniería Civil Plan Común | hasta 2024 |
@@ -68,7 +66,7 @@ Revisión del 2026-12-14. Fuentes:
 | Ingeniería Comercial Vespertina (ICV) | todos |
 | Ingeniería en Diseño de Productos | hasta 2025 |
 
-Por qué: Arquitectura, Civil, Mecánica, Diseño de Productos, Plan Común y Comercial no publican su plan
+Por qué: Mecánica, Diseño de Productos, Plan Común y Comercial no publican su plan
 antiguo; las dos vespertinas por trimestres (ICIPEV 11, ICV 9) se dejan sin
 malla en vez de forzar trimestres a semestres.
 
@@ -79,6 +77,8 @@ tabla web leída como JSON ordenado, para saber si la fuente cambió en una pró
 
 | Opción | Ingreso | Código | Fuente | Semestres | Ramos | SHA-256 |
 |---|---|---|---|---|---|---|
+| Arquitectura | hasta 2025 | `USM-ARQUITECTURA` | [plan 1311](https://arquitectura.usm.cl/admision-pregrado/plan-de-estudios-1311/) | 11 | 40 | `78914cc4e0fb6ffb` |
+| Ingeniería Civil | hasta 2025 | `USM-INGENIERIA-CIVIL` | [imagen del departamento](https://obrasciviles.usm.cl/wp-content/uploads/sites/45/2025/11/malla-Ingenieria-civil.png) | 12 | 49 | `ed9cfa4b485c83b0` |
 | Arquitectura (plan 2026) | desde 2026 | `USM-ARQUITECTURA-2026` | PDF 2026 | 10 | 46 | `dc71e15e740100b3` |
 | Construcción Civil | todos | `USM-CONSTRUCCION-CIVIL` | tabla web | 10 | 53 | `1b0da279b7d94262` |
 | Ingeniería Civil (plan 2026) | desde 2026 | `USM-INGENIERIA-CIVIL-2026` | PDF 2026 | 10 | 53 | `116ac60e4426bd5e` |
@@ -103,7 +103,7 @@ tabla web leída como JSON ordenado, para saber si la fuente cambió en una pró
 | Ingeniería Civil Metalúrgica | hasta 2024 | `USM-INGENIERIA-CIVIL-METALURGICA` | tabla web | 12 | 57 | `6019467868216c21` |
 | Ingeniería Civil Metalúrgica (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-METALURGICA-2025` | PDF 2026 | 10 | 55 | `ee93c7e463cc29a1` |
 | Ingeniería Civil Plan Común (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-PLAN-COMUN-2025` | PDF 2026 | 4 | 15 | `6192213c400b314e` |
-| Ingeniería Civil Química | hasta 2024 | `USM-INGENIERIA-CIVIL-QUIMICA` | tabla web | 12 | 54 | `479ca375771acb89` |
+| Ingeniería Civil Química | hasta 2024 | `USM-INGENIERIA-CIVIL-QUIMICA` | tabla web | 12 | 51 | `479ca375771acb89` |
 | Ingeniería Civil Química (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-QUIMICA-2025` | PDF 2026 | 10 | 51 | `ca6322bdb12b88c7` |
 | Ingeniería Civil Telemática | hasta 2024 | `USM-INGENIERIA-CIVIL-TELEMATICA` | tabla web | 12 | 65 | `e48e19b4d1a1e1f3` |
 | Ingeniería Civil Telemática (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-TELEMATICA-2025` | PDF 2026 | 10 | 51 | `c54a64b7e4547529` |
@@ -148,6 +148,46 @@ tabla web leída como JSON ordenado, para saber si la fuente cambió en una pró
 | Técnico Universitario en Química, mención Química Industrial | todos | `USM-TECNICO-UNIVERSITARIO-EN-QUIMICA-MENCION-QUIMICA-INDUSTRIAL` | tabla web | 4 | 24 | `f0e9fac0656f47d9` |
 | Técnico Universitario en Robótica y Mecatrónica | todos | `USM-TECNICO-UNIVERSITARIO-EN-ROBOTICA-Y-MECATRONICA` | tabla web | 4 | 24 | `9e50d0b897c4b7bd` |
 | Técnico Universitario en Telecomunicaciones y Redes | todos | `USM-TECNICO-UNIVERSITARIO-EN-TELECOMUNICACIONES-Y-REDES` | tabla web | 4 | 24 | `939cfab46d2eca4b` |
+
+## Segunda revisión (2026-12-22)
+
+- Se volvieron a bajar las fichas y los PDF 2026: los ramos de las 69 mallas
+  cargadas siguen en su fuente. Civil (plan 2026) e Industrial (plan 2025)
+  coinciden además, semestre a semestre, con la imagen que publica su
+  departamento.
+- Entran los planes antiguos de Arquitectura (página del plan 1311) y de
+  Ingeniería Civil (imagen de Obras Civiles, que abrevia: «Dis. Geom. y Cap.
+  Vial» → «Diseño Geométrico y Capacidad Vial», «Diseño en Estructura de
+  Pavimentos» → «Diseño Estructural de Pavimentos»). «Taller de Introducción a
+  la Arquitectura» (anual) y «Proyecto de Titulación» (10.° y 11.°) van una vez.
+- Las tildes quedaron en un solo carácter (NFC): 145 venían combinadas. El
+  nombre se ve igual y los ramos ya guardados siguen calzando, porque la app
+  compara sin tildes. Una tilde combinada había escondido del test tres
+  casilleros «Humanístico I/II/III» en Civil Química antigua: quedan fuera, como
+  en las demás carreras.
+- Comercial antiguo sigue sin fuente: la imagen de comercial.usm.cl es la
+  misma malla del plan 2025.
+
+## Siglas
+
+En `SIGLAS_USM_EXTRA`, una tabla por malla, porque el mismo ramo cambia de sigla
+entre planes (Educación Física I es DEW100, EFI100 o EFI200). Solo donde el
+departamento publica el código:
+
+| Malla | Fuente | SHA-256 |
+|---|---|---|
+| `USM-ARQUITECTURA` | página del plan 1311 | `78914cc4e0fb6ffb` |
+| `USM-ARQUITECTURA-2026` | [plan 1325](https://arquitectura.usm.cl/wp-content/uploads/2026/12/1325-Plan-de-Estudios_2026.pdf) | `1e4ec452c33b6492` |
+| `USM-INGENIERIA-CIVIL` | imagen de Obras Civiles | `ed9cfa4b485c83b0` |
+| `USM-INGENIERIA-CIVIL-INFORMATICA` | PDF «Plan 73 13» del Departamento de Informática | `4d241c3be532c098` |
+| `USM-INGENIERIA-CIVIL-TELEMATICA` | PDF «Plan 3016» de Telemática | `b07e85b348ab2641` |
+
+El plan 3016 de Telemática es anterior a la tabla de la ficha: sin sigla los
+ramos que cambiaron de nombre (los de matemática de 1.° y 2.°, los de inglés y
+la titulación). «Proyecto de Ingeniería Civil» va sin sigla: la imagen trae
+CIVOP1, que es un casillero. **Créditos: no se cargan.** La USM publica dos
+sistemas (USM y SCT) solo para algunas carreras, y sumarlos cambiaría el
+promedio de cuentas existentes de simple a ponderado.
 
 ## Cómo se leyó
 
