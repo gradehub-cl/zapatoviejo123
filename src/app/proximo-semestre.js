@@ -61,12 +61,13 @@ function periodoSiguiente(periodo){
 // El período que se arma. Normalmente el siguiente; pero al empezar un
 // semestre (marzo-abril, agosto-septiembre) quien todavía no tiene ramos
 // arma el que empieza: un novato que llega el 2 de marzo, o quien archivó
-// 2026-2 y aún no carga 2027-1, armaba 2027-2 (revisión 20-12).
+// 2026-2 y aún no carga 2027-1, armaba 2027-2 (revisión 20-12). Lo mismo quien
+// llega a marzo con 2026-2 sin archivar: esos ramos no son los de ahora.
 function proximoPeriodo(fecha=new Date()){
   const m=fecha.getMonth();
-  if([2,3,7,8].includes(m)&&!((typeof S!=='undefined'&&S&&S.ramos)||[]).length&&typeof periodoActual==='function'){
+  if([2,3,7,8].includes(m)&&typeof S!=='undefined'&&S&&typeof periodoActual==='function'){
     const actual=periodoActual(fecha);
-    if(/^\d{4}-[12]$/.test(actual||''))return actual;
+    if(/^\d{4}-[12]$/.test(actual||'')&&(!(S.ramos||[]).length||semestreDeRamosTerminado(S,fecha)))return actual;
   }
   return periodoSiguiente(semester());
 }
@@ -153,11 +154,16 @@ async function proximoCargarRequisitos(plan,siglas){
 function proximoSemestreObjetivo(estado){
   const e=estado||S,sem=Number(e.careerSemestre);
   if(!sem)return null;
-  const ultimo=(e.historial||[])[0];
+  // La TAV o el verano no son un semestre de la carrera: ni sus ramos ni su
+  // carpeta cuentan para saber en cuál va.
+  const ramos=typeof periodoDeRamosActuales==='function'?periodoDeRamosActuales(e):null;
+  if((e.ramos||[]).length&&!/-v$/.test(ramos||''))
+    return ordenPeriodo(ramos)!==null&&ordenPeriodo(ramos)>=ordenPeriodo(proximoPeriodo())?sem:sem+1; // ya cargó los del que viene
+  const ultimo=(e.historial||[]).find(h=>h&&!/-v$/.test(codigoPeriodo(h.label)||''));
   // Sin ramos, el semestre guardado ya es el que viene si recién archivó el
   // anterior, o si es novato: 1.° sin historial no tiene un semestre cursado
   // del cual avanzar (antes al novato se le armaba 2.°).
-  return !(e.ramos||[]).length&&(ultimo?Number(ultimo.careerSemestre)===sem-1:sem===1)?sem:sem+1;
+  return (ultimo?Number(ultimo.careerSemestre)===sem-1:sem===1)?sem:sem+1;
 }
 function proximoSugeridos(estado,elegidas=[]){
   const e=estado||S;
