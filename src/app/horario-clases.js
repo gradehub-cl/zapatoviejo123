@@ -49,7 +49,7 @@ function copiarHorario(horario){
     // ejemplo a la ayudantía. Opcional: sin el campo, va. Solo se guarda cuando
     // es true y no entra al id, así marcarlo no cambia la identidad del bloque.
     const cambios=copiarCambiosHorario(b.cambios,dias);
-    usados.add(id);return {id,dias,inicio:b.inicio,fin:b.fin,sala,tipo,...(b.noVoy===true?{noVoy:true}:{}),...(cambios?{cambios}:{})};
+    usados.add(id);return {...camposNuevos(b,CAMPOS_BLOQUE_HORARIO),id,dias,inicio:b.inicio,fin:b.fin,sala,tipo,...(b.noVoy===true?{noVoy:true}:{}),...(cambios?{cambios}:{})};
   });
 }
 // Traduce SOLO los módulos con fuente. Cada módulo sigue siendo un bloque:
