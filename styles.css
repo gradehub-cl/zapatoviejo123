@@ -1295,6 +1295,18 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
   margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--border);font-size:.875rem;
 }
 .pauta-sugerida .pauta-sugerida-fila strong{font-variant-numeric:tabular-nums;}
+.pauta-sugerida .pauta-sugerida-sin-examen{display:block;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);color:var(--fg2);font-size:.8125rem;line-height:1.45;}
+.pauta-sugerida .pauta-sugerida-sin-examen b{color:var(--fg);}
+/* La ficha pregunta cuánto vale el examen que falta (reglas-ramo.js). */
+#peso-warning.examen-falta h3{margin:0;font-size:1rem;font-weight:650;line-height:1.35;color:var(--fg);}
+#peso-warning.examen-falta p{margin:4px 0 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
+#peso-warning.examen-falta button{min-width:44px;min-height:44px;font:inherit;cursor:pointer;border:0;border-radius:10px;}
+#peso-warning.examen-falta .examen-falta-opciones{display:flex;gap:8px;margin-top:12px;}
+#peso-warning.examen-falta .examen-falta-opciones button{flex:1;background:var(--primary-light);color:var(--primary);font-weight:650;font-variant-numeric:tabular-nums;}
+#peso-warning.examen-falta .examen-falta-otras{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:4px 0 -6px;}
+#peso-warning.examen-falta .examen-falta-otras button{padding:0 4px;background:none;color:var(--fg2);font-size:.875rem;}
+#peso-warning.examen-falta button:active{opacity:.7;}
+#peso-warning.examen-falta button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .pauta-sugerida .pauta-sugerida-opcion.pauta-sugerida-opcion-tuya{border:2px solid var(--primary);background:var(--primary-light);}
 .pauta-sugerida .pauta-sugerida-tuya{
   display:inline-block;margin:.25rem 0 .15rem;padding:.1rem .5rem;border-radius:999px;
@@ -5731,6 +5743,42 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 #screen-agenda .ag-pendientes-lista>.ag-recorreccion-row{margin:0;border:0;border-radius:0;background:none;}
 #screen-agenda .ag-pendientes-lista>*+*{border-top:1px solid var(--border);}
 
+/* Tu plan de estudio (Agenda): tarjeta y hoja. El color es el del ramo, nunca el semáforo. */
+#screen-agenda .plan-titulo{margin-top:20px;}
+#screen-agenda .plan-estudio{padding:18px 20px 6px;margin-bottom:24px;}
+.plan-estudio p,.plan-hoja .plan-dia p{margin:0;font-size:.875rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
+.plan-estudio .plan-total strong{font-size:1.5rem;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums;}
+.plan-estudio .plan-hoy strong{color:var(--fg);font-weight:650;}
+.plan-barra{display:flex;gap:2px;height:8px;margin:10px 0 4px;border-radius:4px;overflow:hidden;}
+.plan-barra i{flex:1 1 0;min-width:4px;}
+.plan-lista{list-style:none;margin:0;padding:0;}
+.plan-estudio .plan-lista{margin-bottom:10px;}
+.plan-lista li,.plan-lista .plan-marca{display:flex;align-items:flex-start;gap:10px;min-width:0;}
+.plan-lista li{padding:10px 0;}
+.plan-lista li+li{border-top:1px solid var(--border);}
+.plan-lista li:has(>.plan-marca){padding:0;}
+.plan-lista .plan-marca{flex:1;min-height:44px;padding:10px 0;cursor:pointer;}
+.plan-lista .plan-marca input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--primary);}
+.plan-lista .plan-marca:has(input:checked) b{color:var(--fg2);text-decoration:line-through;}
+.plan-lista .ag-ramo-dot{flex:none;margin-top:7px;}
+.plan-lista li span:not(.ag-ramo-dot){flex:1;min-width:0;}
+.plan-lista b,.plan-lista small{display:block;overflow-wrap:anywhere;}
+.plan-lista b{font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--fg);}
+.plan-lista small{margin-top:2px;font-size:.8125rem;line-height:1.45;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plan-lista li strong{flex:none;font-size:.9375rem;font-weight:650;line-height:1.4;color:var(--fg);font-variant-numeric:tabular-nums;}
+.plan-estudio button.plan-ver{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:left;cursor:pointer;}
+.plan-estudio button.plan-ver:focus-visible,.plan-paso button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
+.plan-hoja .modal-desc{margin:0 0 14px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
+.plan-ajuste{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;font-size:.9375rem;font-weight:600;}
+.plan-paso{display:flex;align-items:center;}
+.plan-paso output{min-width:3.5rem;text-align:center;font-variant-numeric:tabular-nums;}
+.plan-paso button{width:44px;height:44px;padding:0;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:500 1.25rem var(--font-ui);cursor:pointer;}
+.plan-paso button:disabled{opacity:.4;cursor:default;}
+.plan-hoja .plan-lbl{margin:0 0 8px;font-size:.9375rem;font-weight:600;color:var(--fg);}
+.plan-dia{margin:20px 0 0;}
+.plan-dia h3{margin:0 0 2px;font-size:1rem;font-weight:650;line-height:1.4;}
+.plan-hoja .plan-nota{margin:16px 0 0;font-size:.8125rem;line-height:1.5;color:var(--fg2);}
+
 /* Pendiente de nota en Inicio: una línea de contexto, sin semáforo ni alerta. */
 #home-ramos .ramo-row:has(>.home-nota-faltante){flex-wrap:wrap;row-gap:6px;}
 #home-ramos .home-nota-faltante{display:flex;align-items:center;flex:0 0 100%;gap:4px;min-width:0;color:var(--fg2);font-size:.8125rem;line-height:1.45;cursor:default;}
@@ -7593,21 +7641,21 @@ html.app-nativa #nota-inicio-error{margin:8px 0 0;font-size:.8125rem;color:var(-
 
 /* Pedir el programa en Inicio: misma tarjeta que la nota pendiente, con el
    ícono del programa de la ficha. Una acción principal y una X para «Ahora no». */
-html.app-nativa .programa-inicio{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;margin:8px 20px 14px;padding:14px 44px 14px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
-html.app-nativa .programa-inicio[hidden]{display:none;}
+html .programa-inicio{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;margin:8px 20px 14px;padding:14px 44px 14px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--fg);font-family:var(--font-ui);}
+html .programa-inicio[hidden]{display:none;}
 /* La misma tarjeta en la Agenda ofrece los avisos: va dentro del margen de la lista. */
-html.app-nativa .programa-inicio.avisos-oferta{margin:16px 0 24px;}
-html.app-nativa .programa-inicio-texto{min-width:0;}
-html.app-nativa .programa-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
-html.app-nativa .programa-inicio p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
-html.app-nativa .programa-inicio button.programa-inicio-subir{min-width:44px;min-height:44px;margin-top:12px;padding:10px 14px;border:1px solid var(--primary);border-radius:10px;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;touch-action:manipulation;}
-html.app-nativa .programa-inicio button.programa-inicio-subir:active{opacity:.75;}
-html.app-nativa .programa-inicio button.programa-inicio-subir:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar::before{content:"";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--fg) 10%,transparent);}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar::after{content:"";position:absolute;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar:active::before{background:color-mix(in srgb,var(--fg) 18%,transparent);}
-html.app-nativa .programa-inicio button.programa-inicio-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:-4px;}
+html .programa-inicio.avisos-oferta{margin:16px 0 24px;}
+html .programa-inicio-texto{min-width:0;}
+html .programa-inicio h2{margin:0;font-size:1rem;line-height:1.35;font-weight:650;overflow-wrap:anywhere;}
+html .programa-inicio p{margin:4px 0 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
+html .programa-inicio button.programa-inicio-subir{min-width:44px;min-height:44px;margin-top:12px;padding:10px 14px;border:1px solid var(--primary);border-radius:10px;background:transparent;color:var(--primary);font:600 .875rem var(--font-ui);cursor:pointer;touch-action:manipulation;}
+html .programa-inicio button.programa-inicio-subir:active{opacity:.75;}
+html .programa-inicio button.programa-inicio-subir:focus-visible{outline:2px solid var(--primary);outline-offset:3px;}
+html .programa-inicio button.programa-inicio-cerrar{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+html .programa-inicio button.programa-inicio-cerrar::before{content:"";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--fg) 10%,transparent);}
+html .programa-inicio button.programa-inicio-cerrar::after{content:"";position:absolute;width:10px;height:10px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5 5 19'/%3E%3C/svg%3E") center/contain no-repeat;}
+html .programa-inicio button.programa-inicio-cerrar:active::before{background:color-mix(in srgb,var(--fg) 18%,transparent);}
+html .programa-inicio button.programa-inicio-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:-4px;}
 
 /* ─── Reglas del ramo: lectura por capas, solo app ─────────────────────── */
 html.app-nativa .reglas-ramo{--est-linea:var(--border);--est-gris:var(--fg3);margin:20px 0 24px;padding:0 20px;color:var(--fg);font-family:var(--font-ui);}
