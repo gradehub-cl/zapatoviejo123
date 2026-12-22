@@ -1309,6 +1309,18 @@ input[type=range]{width:100%;accent-color:var(--primary);margin-top:8px;}
   margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--border);font-size:.875rem;
 }
 .pauta-sugerida .pauta-sugerida-fila strong{font-variant-numeric:tabular-nums;}
+.pauta-sugerida .pauta-sugerida-sin-examen{display:block;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);color:var(--fg2);font-size:.8125rem;line-height:1.45;}
+.pauta-sugerida .pauta-sugerida-sin-examen b{color:var(--fg);}
+/* La ficha pregunta cuánto vale el examen que falta (reglas-ramo.js). */
+#peso-warning.examen-falta h3{margin:0;font-size:1rem;font-weight:650;line-height:1.35;color:var(--fg);}
+#peso-warning.examen-falta p{margin:4px 0 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
+#peso-warning.examen-falta button{min-width:44px;min-height:44px;font:inherit;cursor:pointer;border:0;border-radius:10px;}
+#peso-warning.examen-falta .examen-falta-opciones{display:flex;gap:8px;margin-top:12px;}
+#peso-warning.examen-falta .examen-falta-opciones button{flex:1;background:var(--primary-light);color:var(--primary);font-weight:650;font-variant-numeric:tabular-nums;}
+#peso-warning.examen-falta .examen-falta-otras{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:4px 0 -6px;}
+#peso-warning.examen-falta .examen-falta-otras button{padding:0 4px;background:none;color:var(--fg2);font-size:.875rem;}
+#peso-warning.examen-falta button:active{opacity:.7;}
+#peso-warning.examen-falta button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .pauta-sugerida .pauta-sugerida-opcion.pauta-sugerida-opcion-tuya{border:2px solid var(--primary);background:var(--primary-light);}
 .pauta-sugerida .pauta-sugerida-tuya{
   display:inline-block;margin:.25rem 0 .15rem;padding:.1rem .5rem;border-radius:999px;
