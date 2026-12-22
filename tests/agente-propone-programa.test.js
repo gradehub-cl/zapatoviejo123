@@ -42,6 +42,19 @@ chk('descartar todas las notas de una evaluación se rechaza',/descartaPeores/.t
 chk('un mínimo fuera de la escala se rechaza',/mínimo/.test(H.validarPropuestaPauta({...propuesta,evaluaciones:evaluaciones.map(e=>e.nombre==='Examen'?{...e,minimo:8}:e)})||''));
 chk('una fórmula condicional cuyos pesos no suman 100 se rechaza',/suman/.test(H.validarPropuestaPauta({...propuesta,reglas:{formulasCondicionales:[{nombre:'Sin examen',cuando:[{evaluaciones:['Control'],nota:5}],pesos:evaluaciones.map(e=>({evaluacion:e.nombre,peso:10}))}]}})||''));
 chk('una regla desconocida se rechaza con la lista de las posibles',/no reconoce/.test(H.validarPropuestaPauta({...propuesta,reglas:{inventada:true}})||''));
+const conEv=(evs,fuente=propuesta.fuente)=>({fuente,evaluaciones:evs});
+const par=(a,b)=>[{nombre:'A',peso:a},{nombre:'B',peso:b}];
+const malo=x=>typeof H.validarPropuestaPauta(x)==='string';
+chk('pesos como texto se rechazan',malo(conEv(par('60','40'))));
+chk('pesos como arreglo se rechazan',malo(conEv(par([60],[40]))));
+chk('peso booleano se rechaza',malo(conEv(par(true,99))));
+chk('peso hexadecimal o con espacios se rechaza',malo(conEv(par('0x3c',' 40 '))));
+chk('nombre numérico se rechaza',malo(conEv([{nombre:42,peso:60},{nombre:'B',peso:40}])));
+chk('nombre objeto se rechaza',malo(conEv([{nombre:{a:1},peso:60},{nombre:'B',peso:40}])));
+chk('fuente objeto se rechaza',malo(conEv(par(60,40),{x:1})));
+chk('fuente de 100000 caracteres se rechaza',malo(conEv(par(60,40),'x'.repeat(100000))));
+chk('control: pesos 60 y 40 pasan',H.validarPropuestaPauta(conEv(par(60,40)))===null);
+chk('control: pesos 33,3 + 33,3 + 33,4 pasan',H.validarPropuestaPauta(conEv([{nombre:'A',peso:33.3},{nombre:'B',peso:33.3},{nombre:'C',peso:33.4}]))===null);
 chk('el id de unas décimas sale de su pregunta',H.idDecimas('Décimas de talleres')==='decimas-de-talleres');
 chk('ajustes: piden fuente y al menos décimas o faltas',/fuente|salió/.test(H.validarPropuestaAjustes({faltas:2})||'')&&/al menos/.test(H.validarPropuestaAjustes({fuente:'planilla'})||'')&&H.validarPropuestaAjustes({fuente:'planilla',faltas:2,decimas:[{regla:'decimas-de-talleres',cantidad:3}]})===null);
 
