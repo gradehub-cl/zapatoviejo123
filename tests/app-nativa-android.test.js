@@ -77,6 +77,27 @@ chk('guardar notas programa los avisos aunque no haya widgets',android('__progra
 android('borrarResumenWidgets()');await new Promise(r=>setImmediate(r));
 chk('cerrar sesión cancela los avisos de esa cuenta (y solo los nuestros)',JSON.stringify(android('window.__cancelados'))==='[7]');
 
+console.log('\n=== Barras, enlaces y archivos ===');
+{
+  const barras=(plataforma,conSistema)=>{const r=contexto(plataforma);
+    r(`var __b=[];window.Capacitor.Plugins.StatusBar={setStyle:async o=>{__b.push('estado:'+o.style)}};
+      ${conSistema?"window.Capacitor.Plugins.SystemBars={setStyle:async o=>{__b.push('todas:'+o.style)}};":''}
+      prefersDark=()=>true;_aparienciaNativa=null;sincronizarAparienciaNativa();`);return r('__b.join()');};
+  chk('Android pinta también los botones de abajo',barras('android',true)==='todas:DARK');
+  chk('un binario sin SystemBars sigue como antes',barras('android',false)==='estado:DARK');
+  chk('el iPhone no cambia',barras('ios',true)==='estado:DARK');
+  const enlace=(plataforma,url)=>{const r=contexto(plataforma);
+    r(`var __e=[];location.assign=u=>__e.push('sistema:'+u);window.Capacitor.Plugins.Browser={open:async o=>{__e.push('hoja:'+o.url)}}`);
+    r(`abrirFuera(${JSON.stringify(url)})`);return r('__e.join()');};
+  chk('WhatsApp e Instagram abren su app en Android',enlace('android','https://wa.me/56900000000')==='sistema:https://wa.me/56900000000'&&enlace('android','https://www.instagram.com/x/').startsWith('sistema:'));
+  chk('un sitio parecido o cualquier otro sigue en la hoja',enlace('android','https://nowa.me/x').startsWith('hoja:')&&enlace('android','/terminos.html')==='hoja:https://gradehub.cl/terminos.html');
+  chk('en el iPhone WhatsApp sigue en la hoja',enlace('ios','https://wa.me/56900000000').startsWith('hoja:'));
+  const acepta=ua=>{const r=contexto(null);r(`navigator.userAgent=${JSON.stringify(ua)}`);return r(`aceptaIcs('.ics')`);};
+  chk('Android deja elegir un .ics que llega sin tipo; el resto, igual',acepta('Linux; Android 14')==='.ics,application/octet-stream'&&acepta('iPhone')==='.ics');
+  chk('la cámara está declarada en el manifiesto y «Sacar foto» sale desde esa versión',/<queries>[\s\S]*IMAGE_CAPTURE/.test(leer('android/app/src/main/AndroidManifest.xml'))
+    &&android('camaraAndroid()')===false&&android('_compilacionAndroid=3;camaraAndroid()')===true);
+}
+
 console.log('\n=== Botón atrás de Android ===');
 const atras=contexto('android');
 atras(`var __pasos=[];KeyboardEvent=function(t,o){this.type=t;this.key=o.key};
@@ -84,12 +105,25 @@ atras(`var __pasos=[];KeyboardEvent=function(t,o){this.type=t;this.key=o.key};
   history={back(){__pasos.push('historial')}};showTab=t=>__pasos.push('tab:'+t);
   document.activeElement={dispatchEvent(e){__pasos.push(e.type+':'+e.key)}};
   var __abierto=null,__enRamo=false;
-  document.querySelector=s=>__abierto&&s.includes(__abierto)?{}:null;
+  document.querySelector=s=>__abierto&&s.includes(__abierto)?{contains:()=>true}:null;NAV_TABS=['home','agenda','stats','amigos'];
   document.getElementById=id=>id==='screen-ramo'?{classList:{contains:()=>__enRamo}}:null;`);
 chk('con una hoja abierta, atrás la cierra como Escape',atras(`__abierto='#modal.open';atrasAndroid(true)`)==='capa'&&atras('__pasos.pop()')==='keydown:Escape');
 chk('con una confirmación abierta, también',atras(`__abierto='.confirm-overlay.open';atrasAndroid(false)`)==='capa');
 chk('en un ramo, vuelve a la pestaña',atras(`__abierto=null;__enRamo=true;currentTab='agenda';atrasAndroid(true)`)==='ramo'&&atras('__pasos.pop()')==='tab:agenda');
-chk('sin nada encima, recorre el historial de vistas',atras(`__enRamo=false;atrasAndroid(true)`)==='historial');
+chk('en un panel con vistas, recorre su historial',atras(`__enRamo=false;currentTab='admin';history.state={nav:'admin',vista:'hoy'};atrasAndroid(true)`)==='historial');
+chk('desde otra pestaña vuelve a Inicio, no saca de la app',atras(`currentTab='stats';atrasAndroid(true)`)==='inicio'&&atras('__pasos.pop()')==='tab:home');
+atras(`currentTab='home'`);
+chk('con el tutorial encima, lo cierra',atras(`__abierto='.tuto';atrasAndroid(false)`)==='capa'&&atras('__pasos.pop()')==='keydown:Escape');
+atras(`__abierto=null`);
+chk('un QR abierto se cierra solo él',atras(`var __todos=document.querySelectorAll,__cerrado=0;document.querySelectorAll=s=>s==='dialog[open]'?[{close(){__cerrado++}}]:[];atrasAndroid(true)`)==='dialogo'&&atras('__cerrado')===1);
+atras(`document.querySelectorAll=s=>s.startsWith('#modal.open')?[{textContent:'Volver a comprobar',matches:()=>false,getClientRects:()=>[1],click(){__pasos.push('mal')}},{textContent:'← Volver',matches:()=>false,getClientRects:()=>[1],click(){__pasos.push('volver')}}]:[]`);
+chk('una hoja con pasos vuelve al anterior en vez de cerrarse',atras(`atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='volver');
+atras(`document.querySelectorAll=s=>s.startsWith('#modal.open')?[{textContent:'Cancelar',matches:s=>s.includes('[data-rc-cancelar]'),getClientRects:()=>[1],click(){__pasos.push('lista')}}]:[]`);
+chk('al opinar de un ramo hace lo mismo que Cancelar, que vuelve a la lista',atras(`atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='lista');
+atras(`document.querySelectorAll=__todos;__pantalla='';__id=document.getElementById;document.getElementById=id=>id===__pantalla?{classList:{contains:()=>true}}:null;obBack=()=>__pasos.push('obBack');obPasos=()=>[1,2,3]`);
+chk('el onboarding vuelve un paso',atras(`__pantalla='screen-onboard';obStep=2;atrasAndroid(false)`)==='paso'&&atras('__pasos.pop()')==='obBack');
+chk('y en el primero no cierra la sesión: la app se va al fondo',atras(`obStep=1;atrasAndroid(false)`)==='fondo'&&atras('__pasos.pop()')==='fondo');
+atras(`document.getElementById=__id`);
 chk('al final la app se va al fondo, no se cierra',atras(`atrasAndroid(false)`)==='fondo'&&atras('__pasos.pop()')==='fondo');
 const exacta=async(permiso,plataforma='android')=>{const r=contexto(plataforma);
   return r('alarmaExactaPermitida')({checkExactNotificationSetting:async()=>({exact_alarm:permiso})});};
