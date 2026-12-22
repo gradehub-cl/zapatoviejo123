@@ -156,6 +156,19 @@ console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
   // Admin › Centros: postulación inventada el domingo 20-12-2026 a las 22:30 de Chile.
   chk('admin: un instante de noche se lee con el día de Chile', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'))==='dom 20 dic' && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'),'sin-dia')==='20 dic');
   const admin5=['m.desde','d.traspaso.created_at','v.revisado_at','c.revisado_at','c.solicitado_at'];
+  // Admin › Centros: la hora va en 24 h y el plural concuerda.
+  {
+    const base=leer('src/app/estado-y-notas.js');
+    const fb=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+    const cuerpo=fb(base,'esc')+['cifraCentroAdmin','pluralCentroAdmin','fechaHoraCentroAdmin','aQuienCentroAdmin','itemsCentroAdmin','detalleCentroAdminHTML','htmlResultadosEncuesta','diaLocalCentro','fechaCortaCentro','decimalCentro'].map(n=>fn(n)||(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[^\\n]*\\}'))||[''])[0]).join('\n')
+      +'\nconst ROL_CENTRO_ADMIN={presidencia:"Presidencia",directiva:"Directiva"};this.hora=fechaHoraCentroAdmin;this.detalle=detalleCentroAdminHTML;';
+    const cx={};vm.runInNewContext(cuerpo,cx);
+    const h=cx.hora('2026-12-22T15:00:00+00:00');
+    chk('admin: la hora va en 24 h («22 dic 12:00», sin «m.»)', h==='22 dic 12:00' && !h.includes('m.'));
+    const av=(v,s)=>cx.detalle({centro:{},avisos:[{id:'a',titulo:'T',cuerpo:'C',desde:'2026-12-22T15:00:00+00:00',hasta:'2027-12-22T15:00:00+00:00',vistas:v,silencios:s}]});
+    chk('admin: «1 lo vio · 1 lo silenció»', av(1,1).includes('1 lo vio · 1 lo silenció'));
+    chk('admin: «2 lo vieron · 0 lo silenciaron»', av(2,0).includes('2 lo vieron · 0 lo silenciaron'));
+  }
   chk('admin: «desde», traspaso, «revisado» y «postuló» pasan por el día local', admin5.every(c=>fuente.includes('fechaCortaCentro(diaLocalCentro('+c+')') && !fuente.includes('fechaCortaCentro('+c)));
 }
 

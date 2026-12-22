@@ -1052,7 +1052,7 @@ function resumenCentrosAdminHTML(r){
 }
 function fechaHoraCentroAdmin(iso){
   const d=new Date(iso);if(isNaN(d))return '';
-  return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
 }
 function aQuienCentroAdmin(x){return [x.carrera||'Todas sus carreras',x.anio?`${x.anio}° año`:''].filter(Boolean).join(' · ');}
 function itemsCentroAdmin(lista,vacio,fila){return Array.isArray(lista)&&lista.length?`<ul class="centro-lista">${lista.map(fila).join('')}</ul>`:`<p class="admin-hig-nota">${vacio}</p>`;}
@@ -1063,7 +1063,7 @@ function detalleCentroAdminHTML(d){
   const avisos=itemsCentroAdmin(d.avisos,'Todavía no publica avisos.',a=>{
     const vigente=!a.retirado&&new Date(a.hasta).getTime()>ahora;
     const estado=a.retirado?(a.retirado_por_admin?'Retirado por el equipo':'Retirado'):vigente?'Vigente hasta el '+fechaCortaCentro(diaLocalCentro(a.hasta)):'Terminó';
-    return `<li class="centro-item admin-centro-item"><span class="centro-miembro-t"><b>${esc(a.titulo)}</b><span class="admin-centro-cuerpo">${esc(a.cuerpo)}</span>${a.link?`<span><a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.link)}</a></span>`:''}<span class="num">${esc(fechaHoraCentroAdmin(a.desde))} · ${esc(aQuienCentroAdmin(a))} · ${cifraCentroAdmin(a.vistas)} lo vieron · ${cifraCentroAdmin(a.silencios)} lo silenciaron · ${esc(estado)}</span></span>${vigente?`<button type="button" class="centro-quitar" data-admin-centro-retirar="aviso" data-id="${esc(a.id)}" aria-label="Retirar el aviso ${esc(a.titulo)}">Retirar</button>`:''}</li>`;
+    return `<li class="centro-item admin-centro-item"><span class="centro-miembro-t"><b>${esc(a.titulo)}</b><span class="admin-centro-cuerpo">${esc(a.cuerpo)}</span>${a.link?`<span><a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.link)}</a></span>`:''}<span class="num">${esc(fechaHoraCentroAdmin(a.desde))} · ${esc(aQuienCentroAdmin(a))} · ${pluralCentroAdmin(a.vistas,'lo vio','lo vieron')} · ${pluralCentroAdmin(a.silencios,'lo silenció','lo silenciaron')} · ${esc(estado)}</span></span>${vigente?`<button type="button" class="centro-quitar" data-admin-centro-retirar="aviso" data-id="${esc(a.id)}" aria-label="Retirar el aviso ${esc(a.titulo)}">Retirar</button>`:''}</li>`;
   });
   const ayudantias=itemsCentroAdmin(d.ayudantias,'Todavía no publica ayudantías.',a=>{
     const proxima=!a.retirado&&new Date(a.inicio).getTime()>ahora;
