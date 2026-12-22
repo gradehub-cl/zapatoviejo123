@@ -11,3 +11,19 @@
 .gh-pie .lp-redes svg{width:20px;height:20px}
 @media (hover:hover){.gh-pie a:hover{color:var(--fg,#19191c)}.gh-pie .lp-redes a:hover{background:var(--card,rgba(127,127,127,.12))}}
 @media (min-width:1680px){.gh-pie{max-width:1320px}}
+
+/* Cinta de logos detrás del cierre de /profes y /centros (Lucas 15-12): igual
+   a la cinta de reseñas de la portada, pero con logos de quienes ya trabajan
+   con GradeHub, en gris. Entran por un borde y salen por el otro, sin difuminar
+   (como la de la portada). Solo logos con permiso; si hay uno solo, se repite. */
+.cierre{position:relative;isolation:isolate}
+.gh-cinta{position:absolute;inset:0 auto;left:50%;width:100vw;margin-left:-50vw;z-index:-1;display:flex;flex-direction:column;justify-content:center;gap:40px;overflow:hidden;pointer-events:none}
+.gh-cinta-r{display:flex;align-items:center;gap:72px;width:max-content;animation:gh-cinta 48s linear infinite}
+.gh-cinta-r:nth-child(2){animation-duration:60s;animation-direction:reverse;margin-left:-180px}
+.gh-cinta i{flex:none;display:block;height:44px;aspect-ratio:var(--r);background:var(--fg3,#66666e);opacity:.22;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.gh-logo-tuapunte{--r:485/96;--logo:url(/marcas/tuapunte.png)}
+.gh-logo-cemuc{--r:289/120;--logo:url(/marcas/cemuc.png)}
+.gh-cinta .gh-logo-cemuc{height:58px}
+@keyframes gh-cinta{to{transform:translateX(-50%)}}
+@media (max-width:699px){.gh-cinta{gap:26px}.gh-cinta-r{gap:48px}.gh-cinta i{height:32px}.gh-cinta .gh-logo-cemuc{height:42px}}
+@media (prefers-reduced-motion:reduce){.gh-cinta-r{animation:none}}
