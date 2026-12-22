@@ -82,6 +82,16 @@ hoy('2027-01-20T10:00:00-03:00');
 run(`S=normalize({...freshState(),tenant:'uc',periodoRamos:'2027-1',ramos:[{id:uid(),nombre:'Ramo sintético E',categorias:[{id:'c1',nombre:'Prueba',peso:100,notas:[]}]}],historial:[]});`);
 chk('un novato con ramos de 2027-1 no entra al Wrapped 2026-2',run('ramosWrapped()'),null);
 
+console.log('\n=== Qué semestre arma el armador (ensayo de marzo, 22-12-2026) ===');
+const arma=(iso,extra)=>{hoy(iso+'T12:00:00-03:00');run(`S=normalize({...freshState(),tenant:'uc',onboardingDone:true,careerSemestre:3,...(${extra})});`);return [run('proximoPeriodo()'),run('proximoSemestreObjetivo(S)')];};
+const uno="[{id:uid(),nombre:'Ramo sintético',categorias:[]}]",H2="{id:'h2',label:'2026-2',archivedAt:1,careerSemestre:2,ramos:[]}",HV="{id:'hv',label:'TAV 2027',archivedAt:2,careerSemestre:3,ramos:[]}";
+chk('3-mar con 2026-2 sin archivar: 2027-1, el semestre que viene',arma('2027-03-03',`{periodoRamos:'2026-2',ramos:${uno}}`),['2027-1',4]);
+chk('10-feb con 2027-1 ya cargado: sigue en su semestre',arma('2027-02-10',`{periodoRamos:'2027-1',ramos:${uno},historial:[${H2}]}`),['2027-1',3]);
+chk('10-mar con 2027-1 en curso: 2027-2, uno más',arma('2027-03-10',`{periodoRamos:'2027-1',ramos:${uno},historial:[${H2}]}`),['2027-2',4]);
+chk('cursando la TAV no suma un semestre',arma('2027-01-15',`{periodoRamos:'2027-v',verano:{hasta:'2027-03-01'},ramos:${uno},historial:[${H2}]}`),['2027-1',3]);
+chk('ni después de archivarla',arma('2027-02-05',`{ramos:[],historial:[${HV},${H2}]}`),['2027-1',3]);
+chk('en diciembre con 2026-2 en curso, como siempre',arma('2026-12-10',`{periodoRamos:'2026-2',ramos:${uno}}`),['2027-1',4]);
+
 console.log('\n=== Verano ===');
 hoy('2027-01-12T10:00:00-03:00');
 run(`S=normalize({...freshState(),tenant:'uc',verano:{hasta:'2027-03-01'},ramos:[{id:uid(),nombre:'Ramo sintético F',categorias:[]}],historial:[{id:'h4',label:'2026-2',archivedAt:Date.now()-864e5,ramos:[]}]});sellarPeriodoRamos(S);`);
