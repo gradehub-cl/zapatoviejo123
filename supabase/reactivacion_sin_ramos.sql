@@ -58,7 +58,8 @@ revoke all on admin.correo_bajas from public, anon, authenticated;
 -- este semestre ni en semestres anteriores (historial), que no sea demo/
 -- excluida, administrador ni profesor (con o sin perfil), anónima, borrada ni
 -- bloqueada, que no pidió baja y a la que aún no le llegó esta campaña. Sin
--- relays de Apple: rebotan si el dominio no está registrado allá, y muchos
+-- correos mal formados ni de dominios de prueba (Resend rechaza la tanda
+-- completa), ni relays de Apple: rebotan si el dominio no está registrado allá, y muchos
 -- rebotes pueden suspender la cuenta de Resend (y con ella recuperar clave).
 -- Las más antiguas primero.
 create or replace function admin.reactivacion_destinatarios(p_campana text, p_limite int)
@@ -67,7 +68,12 @@ language sql stable set search_path = '' as $$
   select u.id, u.email::text
     from auth.users u
    where u.email is not null
+     and u.email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[a-z]{2,}$'
      and u.email not ilike '%@privaterelay.appleid.com'
+     -- Dominios de prueba: Resend rechaza la tanda ENTERA si trae uno (422,
+     -- pasó del 16 al 22-12 con cuentas @example.com y no salió ningún correo).
+     and split_part(lower(u.email), '@', 2) not in ('example.com', 'example.org', 'example.net')
+     and split_part(lower(u.email), '@', 2) !~ '(^|\.)(test|example|invalid|localhost|local)$'
      and u.created_at < now() - interval '2 days'
      and coalesce((to_jsonb(u)->>'is_anonymous')::boolean, false) = false
      and to_jsonb(u)->>'deleted_at' is null
