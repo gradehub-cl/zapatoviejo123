@@ -30,6 +30,8 @@ function estadoPeriodoPauta(periodo,ahora){
 // fecha sirve solo si el ramo es del mismo semestre que el programa.
 function programaDeSemestreAnterior(periodo,periodoRamo){
   const a=ordenPeriodo(periodo),b=ordenPeriodo(periodoRamo);
+  // En verano no sirve la fecha de ningún semestre, tampoco la del que viene.
+  if(a!==null&&/-v$/.test(periodoRamo||''))return a!==b;
   return a!==null&&b!==null&&a<b;
 }
 // Un programa que ya publicó su versión del semestre siguiente la trae en
@@ -600,7 +602,8 @@ function normalize(data) {
   // Introducción a la Programación desde antes se quedaba en "Sin evaluaciones"
   // para siempre, aunque su pauta ya estuviera publicada. No falla nada: el
   // ramo simplemente nunca se entera. Por eso se rellena al cargar.
-  const periodoRamos=periodoDeRamosActuales({ramos:data.ramos,historial:Array.isArray(data.historial)?data.historial:[],periodoRamos:data.periodoRamos});
+  const cuentaPeriodo={ramos:data.ramos,historial:Array.isArray(data.historial)?data.historial:[],periodoRamos:data.periodoRamos,verano:data.verano};
+  const periodoRamos=periodoDeRamosActuales(cuentaPeriodo);
   data.ramos.forEach(r => {
     const sugerida=copiarPautaSugerida(r.pautaSugerida);
     if(sugerida)r.pautaSugerida=sugerida;
@@ -613,7 +616,7 @@ function normalize(data) {
       return;
     }
     repararEvaluacionesRepetidas(r);
-    const p = pautaPendiente(r);
+    const p = pautaPendiente(r,periodoPorCreacion(r,periodoRamos,cuentaPeriodo));
     if (p) { r.categorias = p.categorias; r.gates = p.gates; r.aporta = p.aporta || null; r.promedioParcial = p.promedioParcial || null; r.recuperativo = p.recuperativo || null; r.reemplazosOptativos=p.reemplazosOptativos||null; r.reglasAusenciaJustificada=p.reglasAusenciaJustificada||null; r.bonus=p.bonus||null; r.pautaHuella = huellaPauta(p.categorias); }
     // Un cambio de pauta se ofrece y la persona decide. `corrigePautas` es la
     // excepción para una pauta que NOSOTROS publicamos mal: esperar el botón
@@ -707,7 +710,7 @@ function normalize(data) {
     // Solo se rellena si está vacío y si el ramo vino del catálogo: un crédito
     // escrito a mano por el estudiante manda sobre la tabla.
     sellarDatosCatalogo(r, r.origen && r.origen.tenant);
-    completarFechasOficiales(r,{tenant:data.tenant,carrera:data.carrera,soloFechas:true,periodo:periodoRamos});
+    completarFechasOficiales(r,{tenant:data.tenant,carrera:data.carrera,soloFechas:true,periodo:periodoPorCreacion(r,periodoRamos,cuentaPeriodo)});
   });
   data.onboardingDone = Boolean(data.onboardingDone);
   data.careerSemestre = Number(data.careerSemestre) || 1;

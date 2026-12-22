@@ -85,7 +85,7 @@ function elegiblePautaSugerida(r){
   // Un ramo no coordinado sin pauta para la sección de la persona no tiene
   // nada oficial que cargar: ahí entran las sugerencias.
   const def=definicionPreset(r.nombre,r.origen?.tenant||S.tenant,r.origen?.carrera||S.carrera);
-  const sinPautaPropia=!def||(!Array.isArray(def)&&def.coordinado===false&&!pautaPresetSuficiente(evalsDePreset(def)));
+  const sinPautaPropia=!def||!!programaSemestreParaVerano(r)||(!Array.isArray(def)&&def.coordinado===false&&!pautaPresetSuficiente(evalsDePreset(def)));
   return !!claveReporte(r)&&!pautaPendiente(r)&&sinPautaPropia;
 }
 function opcionPautaSugerida(fila,r){
@@ -221,6 +221,39 @@ function respaldoMayorFilas(filas){return agruparDistribuciones(filas,null)[0]?.
 // solo reporte del TAV pasado describe mejor el TAV que tres del semestre,
 // que se evalúa distinto (Lucas, 2026-12-20). Recién sin veranos mira semestres.
 const esVeranoSugerencia=p=>/^\d{4}-v$/.test(p||'');
+// El programa del semestre tampoco entra solo en un ramo de verano: Cálculo I
+// en TAV quedaba con un laboratorio y un examen que ahí no existen, y la nota
+// necesaria salía de esas ponderaciones. Se ofrece en la ficha, diciendo que es
+// del semestre. Uno publicado para ese mismo verano sí entra, como siempre.
+function esProgramaDeOtroPeriodo(p,periodoRamo){
+  return !!p&&esVeranoSugerencia(periodoRamo)&&p.periodo!==periodoRamo;
+}
+// El programa del semestre que se le puede ofrecer a un ramo de verano, o null.
+function programaSemestreParaVerano(r){
+  if(!r?.origen?.tenant||!esVeranoSugerencia(periodoReporte(r)))return null;
+  const p=programaDelRamo(r);
+  return esProgramaDeOtroPeriodo(p,periodoReporte(r))?p:null;
+}
+// ¿Las ponderaciones de este ramo de verano son las del semestre, tal cual?
+function veranoConProgramaDelSemestre(r){
+  return !!(r?.categorias?.length&&r.pautaHuella&&!r.consensoRespaldos&&!r.pautaSugerida?.aceptada&&
+    !pautaEditada(r)&&programaSemestreParaVerano(r));
+}
+function ofertaProgramaSemestreHTML(r){
+  const p=!(r.categorias||[]).length&&!(r.gates||[]).length?programaSemestreParaVerano(r):null;
+  if(!p)return '';
+  const filas=p.categorias.filter(c=>Number(c.peso)>0).map(c=>`${esc(c.nombre)} (${pesoTexto(c.peso)}%)`).join(', ');
+  return `<p><b>${enPeriodoVerano()==='en verano'?'En verano':'En '+esc(nombreVerano())} suele evaluarse distinto.</b> Estas son las ponderaciones del semestre${p.periodo?' '+esc(p.periodo):''}: ${filas}. Úsalas solo si calzan con el programa de tu curso.</p>
+    <div><button type="button" class="btn-cancel" onclick="usarProgramaSemestre('${esc(r.id)}')">Usar las del semestre</button></div>`;
+}
+function usarProgramaSemestre(ramoId){
+  const r=(S.ramos||[]).find(x=>x.id===ramoId);
+  if(!r||(r.categorias||[]).length||(r.gates||[]).length)return;
+  const p=programaSemestreParaVerano(r);if(!p)return;
+  ponerPautaDeSeccion(r,p);
+  save();track('verano_programa_semestre');renderRamo();
+  showToast('Ponderaciones del semestre cargadas');
+}
 function semestreAnteriorPreferido(encontrados,verano=false){
   if(verano&&encontrados.some(e=>esVeranoSugerencia(e.periodo)))encontrados=encontrados.filter(e=>esVeranoSugerencia(e.periodo));
   const [reciente]=encontrados;
@@ -250,6 +283,12 @@ async function leerPautaSugerida(ctx,r,cons,salida){
       .map(o=>({estructura:o.estructura,respaldos:o.respaldos,seccion:null,profe:null,profesor:null,mio:false}));
     if(!leidas.filas.length&&!extras.length){
       const anterior=await leerFilasSemestreAnterior(ctx);
+      // Con el programa del semestre ya ofrecido en la ficha, los reportes de un
+      // semestre dirían lo mismo otra vez: ahí solo aportan los de otro verano.
+      if(anterior&&!esVeranoSugerencia(anterior.periodo)&&programaSemestreParaVerano(r)){
+        if(salida)salida.automatica=null;
+        return [];
+      }
       if(anterior){
         if(salida)salida.automatica=null;
         return opcionesSemestreAnterior(anterior,ctx,r);
