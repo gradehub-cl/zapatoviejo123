@@ -19,8 +19,12 @@ function ramoConNotaHipotetica(r,e,x){
   }
   if(Number.isInteger(cat.slots)&&cat.slots>1){
     // Un evento de la categoría cubre sus casillas que no tienen fecha propia.
-    const ocupadas=new Set(cat.notas.filter(n=>Number.isInteger(n.slot)).map(n=>n.slot));
-    for(let i=0;i<cat.slots;i++)if(!ocupadas.has(i))cat.notas.push({id:'hipotetica'+i,nombre:cat.nombre,peso:1,valor:x,slot:i});
+    for(let i=0;i<cat.slots;i++){
+      const n=cat.notas.find(nota=>nota.slot===i);
+      if(n?.fecha||typeof n?.valor==='number')continue;
+      if(n)n.valor=x;
+      else cat.notas.push({id:'hipotetica'+i,nombre:cat.nombre,peso:1,valor:x,slot:i});
+    }
     return copia;
   }
   if(cat.notas.some(n=>typeof n.valor==='number'))return null;
@@ -34,26 +38,32 @@ function ramoConNotaHipotetica(r,e,x){
 // examen y la app 1,5 (Lucas, 2026-12-09). Nunca mostrar menos de lo que hace
 // falta. Devuelve null si no había nada así que llenar.
 function conPendientesNoPosteriores(r,e,x){
-  const limite=e.nota?.fecha||e.cat.fecha||null;
-  const antes=f=>!f||!limite||f<=limite;
+  const evento=e.nota?.fecha?e.nota:e.cat;
+  const antes=(cat,nota)=>{
+    const pendiente=nota?.fecha?nota:cat;
+    if(!pendiente.fecha||!evento.fecha)return true;
+    if(pendiente.fecha!==evento.fecha)return pendiente.fecha<evento.fecha;
+    // Sin una hora conocida no podemos afirmar que venga después.
+    return !pendiente.hora||!evento.hora||pendiente.hora<=evento.hora;
+  };
   let toco=false;
   (r.categorias||[]).forEach(c=>{
-    if(c.id===e.cat.id||categoriaEximida(r,c)||!(Number(c.peso)>0))return;
+    if(categoriaEximida(r,c)||!(Number(c.peso)>0))return;
     c.notas=Array.isArray(c.notas)?c.notas:[];
     if(Number.isInteger(c.slots)&&c.slots>1){
       for(let i=0;i<c.slots;i++){
         const n=c.notas.find(k=>k.slot===i);
         if(n&&typeof n.valor==='number')continue;
-        if(!antes(n?.fecha||c.fecha))continue;
+        if(!antes(c,n))continue;
         if(n)n.valor=x;else c.notas.push({id:'hipotetica-'+c.id+'-'+i,nombre:c.nombre,peso:1,valor:x,slot:i});
         toco=true;
       }
       return;
     }
     if(c.notas.some(n=>typeof n.valor==='number'))return;
-    const vacias=c.notas.filter(n=>antes(n.fecha||c.fecha));
+    const vacias=c.notas.filter(n=>antes(c,n));
     if(c.notas.length){vacias.forEach(n=>{n.valor=x;toco=true;});return;}
-    if(!antes(c.fecha))return;
+    if(!antes(c))return;
     c.notas.push({id:'hipotetica-'+c.id,nombre:c.nombre,peso:1,valor:x});toco=true;
   });
   return toco?r:null;
@@ -123,7 +133,8 @@ function resumenParaWidgets(ahora){
   const g=gpa(S.ramos);
   const ramos=S.ramos.map(r=>{
     const v=ramoAvg(r);
-    return {id:r.id,nombre:r.nombre,color:r.color||null,promedio:calculoRamo.notaFinalOficial(v,r),nivel:v===null?null:nivelRamo(r,v)};
+    return {id:r.id,nombre:r.nombre,color:r.color||null,promedio:calculoRamo.notaFinalOficial(v,r),// El color con que se ve en Inicio: cerrado con 4,3 ya aprobó, no va «al borde».
+      nivel:v===null?null:colorClassRamo(r,v)};
   });
   // Lo de hoy o mañana no va: el widget lo saca de la agenda, que sabe la hora.
   const tareas=pendientes(ahora).filter(p=>p.tipo!=='hoy').slice(0,12).map(p=>({tipo:p.tipo,ramoId:p.ramo.id,ramo:p.ramo.nombre,
@@ -136,7 +147,9 @@ function resumenParaWidgets(ahora){
     exigente:exige?{ramoId:exige.ramo.id,ramo:exige.ramo.nombre,color:exige.ramo.color||null,
       necesitas:necesitaEnEscala(exige.necesita)}:null};
   const notaMinima=nfNecesariaDato(escalaNotas().min);
-  const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy).slice(0,8).map(e=>{
+  // Lo de hoy que ya empezó va en `pendientes` («Falta la nota»): si también
+  // fuera acá, el widget Pendientes lo mostraba dos veces.
+  const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy&&estadoEventoAgenda(e,undefined,ahora)==='por_venir').slice(0,8).map(e=>{
     const meta=notaParaIrConCuatro(e)||{};
     return {ramoId:e.ramo.id,ramo:e.ramo.nombre,sigla:sigla(e.ramo),color:e.ramo.color||null,
       evaluacion:nombreEventoAgenda(e)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,sala:salaVisible(e)||null,
@@ -151,14 +164,16 @@ function resumenParaWidgets(ahora){
   // widget por qué está vacío, para no decir «Sin horario todavía».
   const terminadas=typeof clasesTerminadasHorario==='function'&&clasesTerminadasHorario(ahora);
   const clases=resumenHorarioClases(esCuentaProfesor()||terminadas?[]:S.ramos,ahora,r=>periodoDeRamo(r));
+  // La lista trae solo ocho días: vacía en un receso no significa «sin horario».
+  const conHorario=S.ramos.some(r=>copiarHorario(r.horario).length>0);
   // La escala va aparte para que los widgets dibujen barras y decimales como la
   // app (0 a 100 sin decimales en la USM). Aditivo: la versión sigue en 1.
   const esc=escalaNotas();
-  return {...clases,...(terminadas?{clasesTerminadas:true}:{}),version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
+  return {...clases,...(terminadas?{clasesTerminadas:true}:{}),conHorario,version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
     escala:{min:esc.min,max:esc.max,aprueba:esc.aprueba,paso:esc.paso},
     promedio:g===null?null:{oficial:notaFinalOficial(g),nivel:nivelNota(g)},ramos,agenda,pendientes:tareas,estadisticas};
 }
-let _pluginWidgets,_widgetsTimer=null;
+let _pluginWidgets,_widgetsTimer=null,_widgetsPublicadoAt=0;
 function pluginWidgets(){
   if(_pluginWidgets!==undefined)return _pluginWidgets;
   const cap=typeof window!=='undefined'?window.Capacitor:null;
@@ -179,6 +194,7 @@ function publicarResumenWidgets(){
   // Android no tiene widgets, pero sí avisos de evaluación.
   const p=pluginWidgets();if(!p&&!pluginNotificaciones())return;
   clearTimeout(_widgetsTimer);
+  _widgetsPublicadoAt=Date.now();
   _widgetsTimer=setTimeout(()=>{
     if(p)try{
       const pedido=S.onboardingDone?p.guardarResumen({json:JSON.stringify(resumenParaWidgets())}):p.borrarResumen();
@@ -191,6 +207,15 @@ function publicarResumenWidgets(){
     sincronizarActividadesPrueba();
   },400);
 }
+// La app queda días en segundo plano y volver a ella no guarda nada: el horario
+// del widget (ocho días) se vencía y «Abre GradeHub» no lo arreglaba aunque la
+// abrieras. Al volver se manda otra vez, con un mínimo de diez minutos.
+const WIDGETS_REFRESCO_MS=10*6e4;
+function refrescarWidgetsAlVolver(){
+  if(document.visibilityState==='hidden'||!S.onboardingDone||Date.now()-_widgetsPublicadoAt<WIDGETS_REFRESCO_MS)return;
+  publicarResumenWidgets();
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',refrescarWidgetsAlVolver);
 // Al cerrar sesión no pueden quedar notas de esa cuenta en la pantalla de inicio.
 function borrarResumenWidgets(){
   const p=pluginWidgets();
