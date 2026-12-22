@@ -7,11 +7,19 @@ function limpiarTextoProfesor(valor,maximo){
 
 
 let profesorSolicitud=0;
-function ramoEsDeEsteSemestre(r){return typeof periodoReporte!=='function'||periodoReporte(r)===semester();}
+// El período con que se opina de un ramo en curso y se informa a su profe: el
+// semestre de hoy o, si es de la TAV o el verano que se está cursando, «2027-v».
+// null si es de otro: un ramo de 2026-2 sin archivar no se opina en marzo.
+function periodoOpinion(r){
+  if(typeof periodoReporte!=='function')return semester();
+  const p=periodoReporte(r);
+  return p===semester()||(p&&p===codigoVeranoActual(S))?p:null;
+}
+function ramoEsDeEsteSemestre(r){return periodoOpinion(r)!==null;}
 function contextoDocente(r){
   const seccion=Number(r&&r.seccion);
   if(!currentUser||!r||!S.ramos.includes(r)||!ramoEsDeEsteSemestre(r)||!Number.isInteger(seccion)||seccion<1||seccion>999)return null;
-  return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:semester()};
+  return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:periodoOpinion(r)};
 }
 function errorDocente(error){
   const mensaje=String(error&&error.message||'');
