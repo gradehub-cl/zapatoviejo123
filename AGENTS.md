@@ -79,17 +79,19 @@ Backend Supabase; hosting Cloudflare Pages. Fuentes/herramientas no se despliega
 ## Cómo trabajamos
 
 - Repo `gradehub-cl/zapatoviejo123` (antes `gradehub-cl/GradeHub`, que redirige).
-  Nunca trabajes en `main`: rama `codex/`, `li/` o `ms/`, PR y merge. Usa
+  Nunca trabajes en `main`: rama `claude/`, `codex/`, `li/` o `ms/`, PR y merge. Usa
   worktree si otro checkout está ocupado; no pises trabajo ajeno. Enlaza su
   `node_modules` para probar y retira el enlace antes del commit.
 - No hay carriles: todo el código y los datos son de todos. Cualquiera, persona
   o agente, puede tocar cualquier carpeta; antes de empezar revisa PRs y ramas
   abiertas para no pisar trabajo ajeno.
-- **Hasta el lanzamiento de la app (iOS y Android), lo nuevo va solo a la app**
-  (desde el 2026-11-13). Lo visible queda detrás de `enAppNativa()` o
-  `html.app-nativa`. En la web solo entran arreglos, seguridad, pautas y datos,
-  y el panel de profesores. Motor, sync y cálculo siguen siendo uno: nunca una
-  versión para la app y otra para la web.
+- **Lo nuevo va a la web y a la app por igual.** La app ya está en la App Store y
+  en Google Play, así que terminó la regla de «solo a la app» (decisión de Martín,
+  2026-12-22). Detrás de `enAppNativa()` o `html.app-nativa` queda lo que depende
+  del teléfono: avisos, widgets, vibración. Varios comentarios de `src/` todavía
+  dicen «hasta el lanzamiento»: pasar esas funciones a la web es una PR aparte, no
+  un cambio de paso. Motor, sync y cálculo son uno: nunca una versión para la app
+  y otra para la web.
 - **main ↔ ios no comparten historia.** Un arreglo de motor, sync, datos o
   pantallas compartidas va a las dos ramas; la PR gemela nombra la original
   («(de #1774)»). En un checkout de `main`, `bash bin/estado.sh` muestra lo

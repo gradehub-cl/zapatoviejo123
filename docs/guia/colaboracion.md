@@ -7,8 +7,8 @@
 Dos personas y varios agentes sobre las mismas fuentes. Para no chocar:
 
 - **Nadie trabaja en `main`.** Rama por tarea, PR, merge.
-- **Ramas con prefijo**: `li/…` (Lucas), `ms/…` (Martín), `codex/…`. Así se ve de
-  quién es cada rama sin preguntar.
+- **Ramas con prefijo**: `li/…` (Lucas), `ms/…` (Martín), `codex/…` y `claude/…`
+  (agentes). Así se ve de quién es cada rama sin preguntar.
 - `bash bin/estado.sh --rapido` antes de editar (incluye el `git fetch`).
 - **El repo vive en `gradehub-cl/zapatoviejo123`** y es público. Los links a
   `gradehub-cl/GradeHub` y `lirarrazavalbm-jpg/GradeHub` redirigen; los PR e
@@ -19,6 +19,24 @@ Dos personas y varios agentes sobre las mismas fuentes. Para no chocar:
   `Cannot find module`. Enlázalo (`ln -s ../gradehub/node_modules node_modules`)
   y sácalo antes del commit, porque un enlace no lo ignora `node_modules/`.
 - **Lo que es para la app iOS va a la rama `ios`, no a `main`.** Ver [ios.md](ios.md).
+
+### main ↔ ios: que no se pierdan arreglos
+
+`main` (web y Android, que carga gradehub.cl) e `ios` tienen historias
+distintas, y los cambios se llevan con PRs gemelas. Así se perdieron arreglos
+(el 14-12-2026 ios no tenía seis). Reglas:
+
+- Un arreglo de motor, sync, datos, SQL o pantallas compartidas va a las dos
+  ramas. La PR gemela **nombra la original** en el título: «(de #1774)».
+- En un checkout de `main`, `node bin/divergencia.js` lista lo de los últimos 21 días que una rama tiene
+  y la otra no (`bash bin/estado.sh` muestra el total). Necesita historia
+  completa: en un clon superficial, `git fetch --unshallow origin` primero.
+- Lo que se decide no llevar (landing, deploy, functions/, algo solo de la app)
+  se anota en `docs/divergencia-ignorar.txt` (vive en `main`) con su motivo.
+- Producción corre el `supabase/` de `main`; al de `ios` le faltan archivos. Aplicar SQL
+  siempre desde `main`, nunca desde `ios`.
+- Un workflow semanal de `main` (`divergencia.yml`) falla si queda algo sin llevar ni
+  anotar.
 
 ### Todo es de todos
 
@@ -60,8 +78,8 @@ que alguien lo notó.
   no cambia nada más; se revisa comprobando que el diff sean puros movimientos.
   Uno que mezcla las dos cosas es irrevisable: no se puede distinguir un
   movimiento inocuo de un cambio de lógica.
-- Rebasea sobre `main` antes de abrir. Un PR contra el `main` de ayer es
-  conflicto garantizado.
+- Rebasea sobre `origin/main` antes de abrir, salvo que la rama sea compartida
+  (sección siguiente). Un PR contra el `main` de ayer es conflicto garantizado.
 
 ### Una rama con trabajo de otros adentro ya no se rebasea
 
@@ -133,8 +151,9 @@ en Inicio «Solucionamos tu problema» con una frase nuestra, hasta que la cierr
    está en gradehub.cl, por ejemplo buscando una línea nueva en el bundle
    publicado (`curl -s https://gradehub.cl/ | grep -o 'app.js?v=[a-z0-9]*'` y
    después `grep` en ese archivo).
-3. **Cierra el comentario.** Solo el dueño de la base puede hacerlo, desde el
-   SQL Editor o el MCP de escritura:
+3. **Cierra el comentario.** Lo normal es el panel de admin: Hoy → Comentarios →
+   «Avisar arreglo» (en gradehub.cl, pide MFA; el código está en `main`). «Archivar» lo saca de la
+   lista sin avisarle a nadie. Por SQL solo puede hacerlo el dueño de la base:
 
    ```sql
    select admin.resolver_feedback('<id>', '<qué se solucionó>');

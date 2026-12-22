@@ -1,6 +1,6 @@
 # GradeHub
 
-GradeHub es una aplicación web para que estudiantes universitarios organicen sus evaluaciones, entiendan cómo va su semestre y sepan qué nota necesitan antes de la próxima prueba.
+GradeHub es una aplicación web, con versión para iPhone y Android, para que estudiantes universitarios organicen sus evaluaciones, entiendan cómo va su semestre y sepan qué nota necesitan antes de la próxima prueba.
 
 [Abrir GradeHub](https://gradehub.cl)
 
@@ -14,14 +14,15 @@ GradeHub es una aplicación web para que estudiantes universitarios organicen su
 - Usar la app desde el navegador o instalarla como PWA.
 - Mantener los datos en el dispositivo y, con una cuenta, sincronizarlos entre sesiones.
 
-GradeHub está pensado para estudiantes en Chile. Actualmente ofrece catálogos y pautas para cursos de la Universidad de Chile (FEN) y la Pontificia Universidad Católica de Chile; también permite crear y configurar ramos manualmente.
+GradeHub está pensado para estudiantes en Chile. Se puede elegir cualquiera de las universidades e institutos de `TENANTS` (`src/data/`). Hay pautas sacadas de programas oficiales para la Universidad de Chile (FEN), la UC, la UAI, la UAndes, la UDD y la UACh, y mallas de varias más; todo ramo se puede crear y configurar a mano.
 
 > La fuente de verdad siempre es el programa oficial del curso. GradeHub calcula a partir de la pauta que tenga cargada cada estudiante.
 
 ## Ejecutar el proyecto localmente
 
 La aplicación usa HTML, CSS y JavaScript sin framework. Las fuentes por tema de
-`src/` se concatenan sin transformarlas para generar los siete scripts de raíz.
+`src/` se concatenan sin transformarlas para generar los siete scripts de raíz
+que carga `index.html`.
 Necesitas Node.js 22 o superior.
 
 ```bash
@@ -55,13 +56,15 @@ La interfaz básica puede probarse localmente sin configurar Supabase. No uses d
 | `engine.js` (generado desde `src/engine/`) | Cálculos académicos puros y reglas de aprobación. |
 | `app.js` (generado desde `src/app/`) | Estado, navegación, editor y adaptadores de cálculo. |
 | `app-session.js` (generado desde `src/app-session/`) | Autenticación, recuperación, persistencia local y sincronización con Supabase. |
-| `marketplace.js` (generado desde `src/marketplace/`) | Avisos, reglas locales de público y cotización; sin publicidad activada todavía. |
+| `marketplace.js` (generado desde `src/marketplace/`) | Catálogo de clases y anuncios, reglas locales de público, cotización y recomendación en Inicio. |
 | `render-main.js` (generado desde `src/render-main/`) | Render de Inicio, ficha del ramo y Estadísticas. |
 | `render-agenda.js` (generado desde `src/render-agenda/`) | Presentación y priorización de la Agenda. |
 | `styles.css` | Sistema visual y adaptación para móvil y escritorio. |
 | `sw.js` | Funcionamiento offline y estrategia de caché. |
 | `tests/` | Pruebas de cálculos, datos, seguridad e interfaz. |
 | `supabase/` | SQL versionado para funciones, políticas y servicios de datos. |
+| `functions/` | Funciones de Cloudflare Pages: MCP, calendarios, Canvas y proxies. |
+| `ios/`, `android/` | Apps nativas con Capacitor. |
 | `.github/workflows/` | Comprobaciones automáticas y publicación en Cloudflare Pages. |
 
 El orden de carga de los scripts clásicos importa: `data.js` → `engine.js` → `app.js` → `app-session.js` → `marketplace.js` → `render-main.js` → `render-agenda.js`.
@@ -84,7 +87,7 @@ Los cambios en cálculos, persistencia o estructura de datos existentes necesita
 
 ## Privacidad y seguridad
 
-No publiques credenciales, tokens, correos, notas ni exportaciones reales. Los reportes de vulnerabilidades no deben abrirse como issues públicos: usa el correo indicado en la [política de privacidad](https://gradehub.cl/privacidad.html).
+No publiques credenciales, tokens, correos, notas ni exportaciones reales. Los reportes de vulnerabilidades no deben abrirse como issues públicos: sigue [`SECURITY.md`](SECURITY.md).
 
 ## Licencia
 

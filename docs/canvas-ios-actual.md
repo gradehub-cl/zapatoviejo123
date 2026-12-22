@@ -1,5 +1,14 @@
 # Canvas iOS: reemplazo de #670
 
+> Registro de noviembre de 2026; sus «falta», cifras de tests y pasos de rama son
+> de esa fecha. Desde entonces el plugin está en `main` y en `ios` (#1145), también
+> en Android (`GradeHubCanvas.java`); lee además anuncios, docentes y archivos del
+> curso (PDF, Word o texto), así que un programa adjunto en PDF ya se puede leer; y
+> `ios` ya usa las fuentes de `src/`. Las rutas permitidas hoy son las de
+> `ios/App/App/CanvasPolitica.swift`. El token puede ir cifrado al servidor si la
+> persona lo conecta a su agente (`functions/canvas-conexion.js`,
+> [seguridad](contexto/seguridad.md)).
+
 Base `ios`, por decisión explícita de Lucas el 2026-11-02. La lógica compartida de #806 ya está en esta rama; falta el plugin. La foto del horario permite proponer ramos/secciones, pero no sustituye la conexión a Canvas ni sus fechas.
 
 El plugin se registra en Capacitor y usa el llavero por cuenta de GradeHub, con `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`. El token se valida contra Canvas antes de guardarse. Nunca se devuelve al JavaScript ni se guarda en S, localStorage, Supabase o registros. Una respuesta de otra cuenta, tras cambiar sesión, se descarta en el puente. Un 401 borra solo el token usado por esa consulta, sin borrar uno nuevo conectado mientras tanto.

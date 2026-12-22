@@ -2,18 +2,23 @@
 
 Esta función no guarda notas académicas ni altera el promedio, la pauta o
 `gradehub_v1`. Sus respuestas cerradas viven en una tabla separada de Supabase.
-Va en la web y en la app (Lucas, 2026-11-15: excepción a la regla de «lo nuevo
-solo en la app»).
+Va en la web y en la app (Lucas, 2026-11-15).
 
-## Qué se pregunta y qué se muestra (Lucas, 2026-11-15)
+## Qué se pregunta y qué se muestra (Lucas, 2026-11-15 y 2026-11-18)
 
 Una opinión es de lo que la persona cursó: ramo, sección y semestre. La sección
-dice quién lo dictó. Son cuatro preguntas, más etiquetas opcionales:
+dice quién lo dictó. Se califica con al menos la mitad del ramo evaluada, o
+al cerrarlo. Son
+tres preguntas, más etiquetas opcionales:
 
 - qué tan fácil es sacarse buena nota (1 a 5);
-- horas a la semana fuera de clases (cuatro tramos);
 - si se tomaba asistencia (sí, no o no sé: es un hecho, no una estrella);
-- si lo recomendaría.
+- si lo recomendaría (sí, más o menos o no). En un ramo coordinado de la propia
+  malla no se pregunta: hay que tomarlo igual.
+
+Las horas a la semana fuera de clases dejaron de preguntarse el 2026-11-18. Las
+ya guardadas (`carga`) se conservan y siguen en el resumen. Si el servidor no
+responde `version: 2`, el cliente usa el formulario anterior, que sí las pide.
 
 La calificación del profe (estrellas de «¿Cómo era como profe?», general, no «cómo enseña») sigue en `profesor_calificaciones`. No se pregunta
 aparte la exigencia de las pruebas: casi repite la facilidad y alarga el
@@ -24,7 +29,7 @@ Todo se guarda igual. **La regla se aplica al mostrar**, según
 
 - **Coordinado** (Cálculo I): las pruebas son las mismas en todas las
   secciones, así que el ramo entero va en anillos (facilidad con su palabra,
-  recomendación y asistencia), las horas en una barra repartida con el tramo
+  recomendación y asistencia), las horas que haya en una barra repartida con el tramo
   más común destacado, y del profesor solo su calificación en estrellas, en barras paralelas.
 - **No coordinado o sin dato** (Principios Ecológicos): «Depende de con quién
   lo tomes». Cada dato compara a los profesores en barras paralelas sobre la
@@ -36,16 +41,23 @@ del ramo solo dice «N de cada 10 lo recomiendan» si es coordinado.
 
 ## SQL manual
 
-Lucas debe revisar y aplicar `supabase/ramo_calificaciones.sql` **después de
-`supabase/profesores.sql` y antes de integrar el cliente**. El archivo se puede
-volver a ejecutar. No reemplaza funciones de profesores ni modifica sus tablas.
+El orden es: `profesores.sql`, `ramo_calificaciones.sql`,
+`calificaciones_etiquetas.sql`, `calificaciones_otro_40.sql`, `profesor_buscar.sql`,
+`ramo_calificaciones_externas.sql`, `universidades_chile.sql`,
+`opiniones_todas_universidades.sql` y `profesor_etiquetas_publicas.sql`, todos en
+`supabase/` de `main`, desde donde se aplican (a `ios` le faltan algunos). Los archivos se pueden volver a ejecutar, pero **reaplicar uno de los
+primeros deshace lo que cambian los últimos** (el piso, la lista de
+universidades, las etiquetas del profe): después hay que reaplicar los que siguen.
+Cómo se aplica: [desplegar](guia/desplegar.md#el-sql-de-supabase). Qué hay hoy en
+producción no se deduce de este documento.
 
 Sin ese SQL, o sin red, agregar ramos funciona igual; la hoja de opiniones
 indica que no pudo cargar. No se guardan respuestas provisionalmente en la
 cuenta ni se intenta migrar sus notas.
 
 La tabla tiene RLS y no permite acceso directo desde `anon` o `authenticated`.
-Las cuatro RPC autorizadas requieren sesión. Solo el autor accede a su propia
+Las RPC autorizadas requieren sesión (`ramo_opinar` guarda el formulario actual y
+`ramo_calificar`, el anterior). Solo el autor accede a su propia
 respuesta; el resto recibe agregados. Eliminar `auth.users` elimina sus
 opiniones por FK `ON DELETE CASCADE`.
 
@@ -67,12 +79,21 @@ opiniones por FK `ON DELETE CASCADE`.
 
 ## Qué se publica
 
-`ramo_piso_publicacion()` fija cinco cuentas distintas. Para no contar varias
+`ramo_piso_publicacion()` fija el piso: **una opinión** desde el 2026-12-16
+(antes 5 y luego 2; lo decidió Lucas sabiendo que con una se ve la respuesta de
+una persona). El cliente lo repite en `PISO_OPINIONES_RAMO`. Las notas finales de
+`ramo_dificultad` tienen su propio piso, `ramo_finales_piso()`: tres cuentas. Para no contar varias
 veces a quien repite el ramo, el resumen usa su respuesta del **semestre más
 reciente**, no la última edición de un semestre antiguo. Esta elección no
 borra sus otras respuestas privadas.
 
-Una etiqueta requiere tres cuentas. Las cifras van en el acento, sin semáforo:
+Cuentan también las opiniones externas de `ramo_calificaciones_externas` (grupo
+público de Facebook, sin nombres de quien opinó). En los promedios de facilidad y
+recomendación una externa pesa la mitad que una de la app, y las antiguas pesan
+menos; los conteos son reales.
+
+Una etiqueta de la lista sale desde el mismo piso; una escrita a mano requiere
+tres cuentas. Las cifras van en el acento, sin semáforo:
 son opiniones, no notas ni reglas del programa. La asistencia se muestra como
 lo que dicen los estudiantes, contando solo a quienes la recuerdan.
 
@@ -81,13 +102,13 @@ sección/período. Un aporte propio que contradice el consenso no se atribuye al
 docente ganador. Los nombres se presentan como docentes informados en distintos
 semestres, sin prometer que dictan el siguiente.
 
-Las estrellas conservan la consulta y el piso de tres de
-`profesor_calificacion_estado`. Su bloque propio (facilidad, horas,
-asistencia y recomendación) requiere cinco opiniones de ramo; bajo ese piso no se publica siquiera el tamaño del
+Las estrellas de cada profe en el resumen usan el mismo piso;
+`profesor_calificacion_estado` conserva el suyo de tres. El bloque de cada profe (facilidad, horas,
+asistencia y recomendación) requiere el piso de opiniones de ramo; debajo no se publica siquiera el tamaño del
 subgrupo. Si el ramo completo no alcanza su piso, no se muestra ningún desglose.
 
 Un nombre de `profesor_ocultos` nunca aparece. Sus opiniones solo contribuyen
-al total si hay cinco cuentas sin ese docente. Se comprueba también a los
+al total si el piso se cumple sin contar a ese docente. Se comprueba también a los
 autores sin aporte propio que puedan asociarse por el consenso de su sección.
 La receta de supresión al final del SQL debe ejecutarse **antes de borrar
 `profesor_aportes`**, y luego seguir la receta existente de `profesores.sql`.
@@ -98,9 +119,13 @@ Mucha lectura; Controles semanales; Trabajo en grupo; Buen material;
 Muy interesante; Exigente pero justo; Proyectos y presentaciones;
 Retroalimentación útil. La asistencia dejó de ser etiqueta.
 
-No existe «Otro», texto libre ni moderación en esta etapa. La segunda fase
-queda pendiente: filtros/orden por carga, facilidad y recomendación, y
-comentarios escritos con moderación.
+«Otro» permite escribir una propia, de 3 a 40 caracteres, hasta tres etiquetas en
+total. Pasa por el filtro `profesor_texto_permitido` y solo se publica desde tres
+cuentas; nadie la revisa a mano. Las que se ofrecen se ordenan por las más
+elegidas en ese ramo (`ramo_etiquetas_sugeridas`).
+
+Siguen pendientes: filtros y orden por facilidad y recomendación, y comentarios
+escritos con moderación.
 
 ## Validación
 
@@ -108,6 +133,9 @@ comentarios escritos con moderación.
 comprueba piso, permisos, propiedad, historial, docentes ocultos, edición,
 borrado y cascada. `tests/ramo-calificaciones-cliente.test.js` comprueba
 etiquetas, aviso local, contexto, estado académico intacto y catálogo sin RPC.
+`tests/calificaciones-etiquetas-sql.test.js` y
+`tests/ramo-calificaciones-externas-sql.test.js` (en `main`) cubren el formulario actual y las
+opiniones externas.
 
 Las capturas del rediseño (2026-11-15) están en la PR, con datos sintéticos.
 No se consultaron cuentas reales.
