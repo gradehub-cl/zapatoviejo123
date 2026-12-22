@@ -369,12 +369,14 @@ const CREDITOS_FEN={
   'Taller de Política Pública':[2,null],
   'Taller Práctico Profesional/Social I':[2,null],
   'Taller Práctico Profesional/Social II':[2,null],
+  // Volvió a la malla oficial de Control de Gestión y Contador Auditor (6º,
+  // malla_iicg2026C.pdf y malla_ca2026C.pdf). Los 2 son los del plan 2026 de CA.
+  'Inglés V':[2,null],
 
   // Quedan fuera a propósito, porque la regla no los alcanza:
   //   Práctica Profesional, Taller de Práctica Profesional, Taller de
   //   Integración Profesional y AFE (Trabajo de Cierre) son el ÚNICO ramo de
   //   su semestre, así que cargan el semestre entero y 2 sería absurdo.
-  //   Inglés V salió de la malla: la serie termina en el IV.
 };
 
 // Lo que el horario oficial le antepone a la sigla de la tabla de créditos,
