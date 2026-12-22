@@ -221,6 +221,7 @@
     "src/render-agenda/pantalla.js",
     "src/render-agenda/horario-semana.js",
     "src/render-agenda/agenda-dia-mes.js",
+    "src/render-agenda/plan-estudio.js",
     "src/render-agenda/fin-de-archivo.js"
   ],
   "engine.js": [
