@@ -120,8 +120,7 @@ function escalaSemestresInicio(valores,e=escalaNotas()){
   const paso=e.max>10?5:0.5,min=Math.min(...valores),max=Math.max(...valores);
   let piso=Math.max(e.min,Math.floor(min/paso)*paso-paso),techo=Math.min(e.max,Math.ceil(max/paso)*paso+paso);
   if(techo-piso<paso*4){const falta=(paso*4-(techo-piso))/2;piso=Math.max(e.min,piso-falta);techo=Math.min(e.max,techo+falta);}
-  const marcas=[];for(let n=Math.ceil(piso);n<=Math.floor(techo);n+=e.max>10?10:1)marcas.push(n);
-  return {piso,techo,marcas:marcas.reverse()};
+  return {piso,techo,marcas:marcasGraficoNotas(piso,techo,e)};
 }
 function pintarSemestresInicio(){
   const caja=document.getElementById('home-semestres');if(!caja)return;
@@ -135,10 +134,9 @@ function pintarSemestresInicio(){
   const grafico=htmlGraficoEvolucion(serie.map(x=>({etiqueta:etiquetaSemestreGrafico(x),valor:x.v,actual:x.actual,valorTexto:fmtPromedioSemestreGrafico(x.v),lectura:`${etiquetaSemestreGrafico(x)}, promedio ${fmtPromedioSemestreGrafico(x.v)}`})),'inicio','Promedio por semestre',{
     piso,techo,marcas,referencia:media??e.aprueba,destacada:e.aprueba,rotulo:n=>notaDeEscala(n),
     resumen:`Gráfico de línea, escala de ${notaDeEscala(piso)} a ${notaDeEscala(techo)}. Línea punteada: tu media de estos semestres, ${fmtPromedioSemestreGrafico(media)}.`});
-  const eje=`<div class="semestres-eje-x" aria-hidden="true">${serie.map((x,i)=>`<span style="left:${(i/(serie.length-1)*100).toFixed(2)}%">${esc(etiquetaSemestreGrafico(x))}</span>`).join('')}</div>`;
   caja.innerHTML=`<figure class="stats-hist-comparacion semestres-inicio">
     <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong></div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
-    ${grafico}${eje}
+    ${grafico}${ejeSemestresHTML(serie)}
     <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
   </figure>
   <button type="button" class="semestres-inicio-ver">Ver y editar tus semestres <span aria-hidden="true">›</span></button>`;
