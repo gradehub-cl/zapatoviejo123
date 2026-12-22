@@ -169,4 +169,10 @@ assert.doesNotMatch(diarioLargo,/>5 oct</,'los primeros días de la campaña que
 assert.equal((diarioLargo.match(/<th scope="row">/g)||[]).length,31,'31 filas en Ver días');
 assert.match(run('barrasRamosClase(__anuncio,__agregados)'),/>—<\/b>/);
 assert.equal(JSON.stringify(ctx.__agregados),agregadosAntes);
+// Comentarios de Hoy: «ayer» y la fecha corta cuentan días de Chile, no horas redondeadas.
+const hace=(c,v)=>run(`haceAdmin(${JSON.stringify(c)},Date.parse(${JSON.stringify(v)}))`);
+assert.equal(hace('2026-12-21T11:30:00Z','2026-12-21T12:00:00Z'),'hace 30 min','control: menos de una hora');
+assert.equal(hace('2026-12-20T01:00:00Z','2026-12-21T12:00:00Z'),'hace 2 días','sábado 22:00 visto el lunes 09:00 no es «ayer»');
+assert.equal(hace('2026-12-21T03:20:00Z','2026-12-22T02:50:00Z'),'hace 23 h','lunes 00:20 visto 23:50 del mismo día sigue siendo hoy');
+assert.equal(hace('2026-12-05T01:00:00Z','2026-12-21T12:00:00Z'),'4 dic','la fecha corta usa el día de Chile');
 console.log('PASS detalle visual: escala de eventos, canales, tope, tiempo, privacidad diaria y tablas');
