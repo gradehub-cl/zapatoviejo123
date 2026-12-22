@@ -55,9 +55,12 @@ chk('un plazo anotado nunca puede alargar el máximo UC', plazo(nota({ recorrecc
 chk('sin la marca tampoco cuenta', plazo(nota({ fecha: '2026-09-14' }), null, 'uc').fecha === null);
 
 console.log('\n=== Cuántos días faltan ===');
-chk('el máximo puede compararse con una fecha estable', dias(marcadaConFecha, null, 'uc', new Date(2026, 9, 2, 12)) === 1);
-chk('el día del máximo es 0', dias(marcadaConFecha, null, 'uc', new Date(2026, 9, 3, 12)) === 0);
-chk('después queda vencido', dias(marcadaConFecha, null, 'uc', new Date(2026, 9, 4, 12)) === -1);
+// Instantes fijos: el resultado no depende de la zona horaria del equipo.
+chk('el máximo puede compararse con una fecha estable', dias(marcadaConFecha, null, 'uc', new Date('2026-10-02T15:00:00Z')) === 1);
+chk('el día del máximo es 0', dias(marcadaConFecha, null, 'uc', new Date('2026-10-03T15:00:00Z')) === 0);
+chk('después queda vencido', dias(marcadaConFecha, null, 'uc', new Date('2026-10-04T15:00:00Z')) === -1);
+// 22:30 del 21-12 en Chile ya es 22-12 en UTC: sigue faltando un día.
+chk('cuenta con el día de Chile aunque el teléfono tenga otra zona', dias(nota({ recorreccionPendiente: true, recorreccionHasta: '2026-12-22' }), null, 'fen', new Date('2026-12-22T01:30:00Z')) === 1);
 
 console.log('\n=== Cuándo es urgente ===');
 chk('a 9 días no lo es', urgente(nota({ recorreccionPendiente: true, recorreccionHasta: iso(9) }), null, 'fen') === false);

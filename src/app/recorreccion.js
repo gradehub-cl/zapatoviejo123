@@ -165,10 +165,10 @@ function aplicarRecorreccion(n){
 // días hábiles; acá solo se expresa cuán cerca está en el calendario.
 function diasParaRecorreccion(n,cat,tenant=S.tenant,ahora=new Date()){
   const fecha=plazoRecorreccion(n,cat,tenant).fecha;
-  const limite=fechaLocalDesdeISO(fecha);
-  if(!limite)return null;
-  const hoy=new Date(ahora);hoy.setHours(12,0,0,0);
-  return Math.round((limite-hoy)/86400000);
+  if(!fechaLocalDesdeISO(fecha))return null;
+  // «Hoy» es el día de Chile, no el del teléfono: con otra zona horaria la
+  // tarjeta decía «vence hoy» cuando aún quedaba un día.
+  return Math.round((Date.parse(fecha+'T12:00:00Z')-Date.parse(fechaHorarioChile(ahora)+'T12:00:00Z'))/864e5);
 }
 function recorreccionUrgente(n,cat,tenant=S.tenant,ahora=new Date()){
   const dias=diasParaRecorreccion(n,cat,tenant,ahora);
