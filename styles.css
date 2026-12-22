@@ -8959,6 +8959,63 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2>.scroll{background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2 .eval-row-weight .cat-fecha-chip{display:inline;margin:0;padding:0;border-radius:0;background:none;color:inherit;font-size:inherit;font-weight:400;}
 
+/* Planifica tu carrera (src/plan-carrera/pantalla.js). La fecha manda; lo demás
+   son listas de iOS. El rojo solo marca el atraso real por reprobar. */
+.plc{color:var(--fg);}
+.plc .modal-title{margin-bottom:10px;}
+.plc-final{margin:0 0 14px;}
+.plc-final p{margin:0;}
+.plc-final-rotulo{font-size:.9375rem;line-height:1.4;color:var(--fg2);}
+.plc-final .plc-final-fecha{margin:2px 0 4px;font-size:2.5rem;line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.plc-final-detalle{font-size:.875rem;line-height:1.45;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plc-enlace{min-height:44px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;text-align:left;cursor:pointer;}
+.plc-enlace:focus-visible,.plc-fila:focus-visible,.plc-plegable>summary:focus-visible,.plc-paso-botones button:focus-visible,.plc-modos button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+.plc-bloque{margin:22px 0 0;}
+.plc-titulo{margin:0 0 4px;font-size:1.0625rem;font-weight:700;letter-spacing:-.01em;}
+.plc-lista{list-style:none;margin:0;padding:0;}
+.plc-fila{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:7px 0;border:0;border-bottom:1px solid var(--border);background:none;color:var(--fg);font:inherit;text-align:left;}
+button.plc-fila{cursor:pointer;}
+button.plc-fila[aria-pressed="true"]{font-weight:700;}
+.plc-fila-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.plc-nombre{font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere;}
+.plc-detalle{font-size:.8125rem;line-height:1.35;font-weight:400;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plc-electivo{color:var(--fg2);}
+.plc-ver{flex:none;width:18px;height:18px;color:var(--fg3);}
+.plc-atraso{flex:none;font-size:.875rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plc-atraso-si{font-weight:700;color:var(--fg);}
+.plc-semestre{margin-top:14px;}
+.plc-semestre-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.plc-semestre-cab h4{margin:0;font-size:.9375rem;font-weight:700;}
+.plc-periodo{font-variant-numeric:tabular-nums;}
+.plc-pausa{flex:none;font-weight:500;font-size:.8125rem;}
+.plc-plegable{margin-top:8px;border-bottom:1px solid var(--border);}
+.plc-plegable>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;list-style:none;font-size:.9375rem;font-weight:600;cursor:pointer;}
+.plc-plegable>summary::-webkit-details-marker{display:none;}
+.plc-plegable>summary::after{content:'';flex:none;width:8px;height:8px;margin:0 5px 3px;border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(45deg);}
+.plc-plegable[open]>summary::after{margin-bottom:-3px;transform:rotate(225deg);}
+.plc-plegable .plc-fila:last-child,.plc-plegable li:last-child .plc-fila{border-bottom:0;}
+.plc-modos{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:4px 0 8px;padding:2px;border-radius:10px;background:var(--muted);}
+.plc-modos button{min-height:44px;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--fg2);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;}
+.plc-modos button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px color-mix(in srgb,#000 14%,transparent);}
+.plc-paso{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;}
+.plc-paso-texto{display:flex;flex-direction:column;font-size:.9375rem;}
+.plc-paso-texto small{font-size:.8125rem;color:var(--fg2);}
+.plc-paso-botones{flex:none;display:flex;align-items:center;}
+.plc-paso-botones button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:var(--muted);color:var(--fg);cursor:pointer;}
+.plc-paso-botones button:disabled{color:var(--fg3);opacity:.5;cursor:default;}
+.plc-paso-botones .ic{width:18px;height:18px;}
+.plc-paso-botones output{min-width:44px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;}
+.plc-nota{margin:12px 0;font-size:.8125rem;line-height:1.45;color:var(--fg2);}
+.plc-ramo-cuando{margin:0 0 10px;font-size:.9375rem;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plc-ramo-cuando .plc-periodo{font-weight:700;color:var(--fg);}
+.plc-motivos{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:8px;font-size:.9375rem;line-height:1.45;overflow-wrap:anywhere;}
+.plc-campo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid var(--border);font-size:.9375rem;}
+.plc-campo select{min-height:44px;max-width:60%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;}
+.plc-marcas{display:flex;flex-wrap:wrap;gap:0 24px;border-top:1px solid var(--border);}
+.plc-esq,.plc-esq-bloque{border-radius:14px;background:var(--border);}
+.plc-esq{width:55%;height:40px;margin:6px 0 16px;}
+.plc-esq-bloque{height:260px;}
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
