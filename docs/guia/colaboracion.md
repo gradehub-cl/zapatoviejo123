@@ -4,15 +4,15 @@
 
 ## Cómo trabajamos en paralelo
 
-Dos personas y varios agentes sobre cuatro archivos. Para no chocar:
+Dos personas y varios agentes sobre las mismas fuentes. Para no chocar:
 
 - **Nadie trabaja en `main`.** Rama por tarea, PR, merge.
 - **Ramas con prefijo**: `li/…` (Lucas), `ms/…` (Martín), `codex/…`. Así se ve de
   quién es cada rama sin preguntar.
-- `bash bin/estado.sh` antes de empezar cualquier cosa (incluye el `git fetch`).
-- **El repo vive en `gradehub-cl/GradeHub`.** Los links viejos a
-  `lirarrazavalbm-jpg/GradeHub` redirigen, pero los PR e issues nuevos se
-  nombran con la organización.
+- `bash bin/estado.sh --rapido` antes de editar (incluye el `git fetch`).
+- **El repo vive en `gradehub-cl/zapatoviejo123`** y es público. Los links a
+  `gradehub-cl/GradeHub` y `lirarrazavalbm-jpg/GradeHub` redirigen; los PR e
+  issues nuevos se nombran con el nombre actual.
 - **Si `main` del checkout está ocupado, trabaja en un worktree**
   (`git worktree add ../gradehub-<tema> -b <rama> origin/main`). El worktree no
   trae `node_modules`: sin él, los tests de SQL con pglite fallan con
@@ -45,7 +45,7 @@ cualquier archivo, sea motor, datos de cualquier universidad, estilos,
 infraestructura o iOS. Para evitar conflictos, antes de empezar revisa las PRs y
 ramas abiertas que tocan lo mismo y coordina con quien las lleva.
 
-Los siete JS de raíz son ahora generados: cada uno sale de su carpeta
+Los nueve JS de raíz son generados: cada uno sale de su carpeta
 `src/<nombre>/`. No edites ni resuelvas conflictos en el generado; cambia la
 fuente y corre `npm run build`. Para adaptar ramas anteriores, ver
 [fuentes-js.md](fuentes-js.md#ramas-anteriores-a-la-separacion).
@@ -62,7 +62,7 @@ para él, y deja de creerle también al número.
 Esto vale para los nombres de evaluación en los presets, las plantillas del
 editor de pauta, las sugerencias al escribir y cualquier texto de la interfaz que
 dependa del tenant o la carrera. `sugerenciasEvaluacion` y `plantillasPauta` en
-`app.js` reciben ambos datos: si agregas uno nuevo, sepáralo ahí.
+`src/app/editor-pauta.js` reciben ambos datos: si agregas uno nuevo, sepáralo ahí.
 (La función de plantillas se llama `plantillasPauta`, en plural: en FEN y Derecho
 UC devuelve vacío a propósito, porque no hay una estructura común verificada.)
 
