@@ -89,14 +89,21 @@ chk('descarta lo que no calza',igual(limpio,{carrera:'X',estados:{a:'aprobado'},
 chk('una cuenta sin plan no recibe el campo',!('planCarrera' in run('normalize({ramos:[],historial:[]})')));
 chk('un plan corrupto se quita sin tocar lo demás',(n=>!('planCarrera' in n)&&n.userName==='Persona Sintética')(run("normalize({userName:'Persona Sintética',ramos:[],historial:[],planCarrera:'x'})")));
 
-// Todas las mallas que hay: ninguna deja ramos fuera ni rompe el orden.
+// Todas las mallas que hay: ninguna deja ramos fuera ni rompe el orden. Sin
+// semestres únicos el plan dura lo que dice la malla. Con ellos puede durar más:
+// si la UC dicta un ramo solo en el segundo semestre y la malla lo pone en uno
+// impar, el atraso es real y se muestra. Solo se acepta si hay un ramo así.
 const vmMallas=fs.readdirSync(raiz).filter(f=>/^mallas-[a-z]+\.js$/.test(f));
 for(const f of [...vmMallas,'cursos-uc.js'])run(fs.readFileSync(path.join(raiz,f),'utf8'));
-const r=run(`(()=>{S.ramos=[];S.historial=[];delete S.planCarrera;proximoSemestreObjetivo=()=>1;let n=0,mal=[],lento=0;
+const r=run(`(()=>{S.ramos=[];S.historial=[];delete S.planCarrera;proximoSemestreObjetivo=()=>1;let n=0,mal=[],lento=0;const anunciado=planSemestreAnunciado;
   for(const t of ['uc',...Object.keys(ARCHIVO_MALLAS)])for(const k of Object.keys(mallasExtraDe(t)||{})){
-    S.tenant=t;S.carrera=k;const ini=Date.now(),p=planArmar(S,{});lento=Math.max(lento,Date.now()-ini);n++;
-    const total=planRamosDeMalla(S).length;
-    if(!p.pos||p.tareas.length!==total||p.semestres!==p.finMalla||!planValido(p.tareas,p.opciones,p.pos))mal.push(t+':'+k+' '+p.semestres+'/'+p.finMalla);
-  }return {n,mal,lento};})()`);
+    S.tenant=t;S.carrera=k;n++;const total=planRamosDeMalla(S).length;
+    for(const conAnuncio of [false,true]){
+      planSemestreAnunciado=conAnuncio?anunciado:()=>null;
+      const ini=Date.now(),p=planArmar(S,{});lento=Math.max(lento,Date.now()-ini);
+      const dura=p.semestres===p.finMalla||(p.semestres>p.finMalla&&p.tareas.some(x=>x.dicta));
+      if(!p.pos||p.tareas.length!==total||!dura||!planValido(p.tareas,p.opciones,p.pos))mal.push(t+':'+k+' '+p.semestres+'/'+p.finMalla);
+    }
+  }planSemestreAnunciado=anunciado;return {n,mal,lento};})()`);
 chk(`las ${r.n} mallas dan un plan completo que termina cuando dice la malla (${r.lento} ms la más lenta)${r.mal.length?': '+r.mal.slice(0,8).join(', '):''}`,r.n>500&&!r.mal.length);
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
