@@ -26,6 +26,18 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- «qué nota necesito en el examen», «cuánto necesito para pasar el ramo». -->
+  <url>
+    <loc>https://gradehub.cl/nota-examen</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- «calcular promedio ponderado», «promedio por créditos», «calcular PPA». -->
+  <url>
+    <loc>https://gradehub.cl/promedio</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <!-- Para profesores particulares: lo que se busca como "publicidad para
        profesores particulares" y el link que se manda por DM. -->
   <url>
