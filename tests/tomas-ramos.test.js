@@ -1,6 +1,7 @@
 // Tomas de ramos en Inicio entre semestres (Lucas, 2026-12-17): la persona
 // anota sus tomas, ve la próxima y recibe avisos locales en la app. Solo sin
 // ramos en curso. Campo nuevo S.tomasRamos, saneado solo si existe.
+require('./fijar-fecha')('2026-12-22');
 const fs = require('fs'), vm = require('vm');
 const leer = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
 let ok = 0, fail = 0;
