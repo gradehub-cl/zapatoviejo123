@@ -3,15 +3,19 @@ const claveRamoResumenPanel=(al,r)=>JSON.stringify([al.tenant,claveRamoListaPane
 const personasResumenPanel=filas=>new Set(filas.map(f=>f.al.id)).size;
 const pluralResumenPanel=(n,uno,muchos)=>n+' '+(n===1?uno:muchos);
 const fechaLargaPanel=iso=>new Date(iso+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+// El día de Chile (como el resto de la app) más n días, ya normalizado: el
+// 22-12 + 13 es '2027-01-04', no '2026-12-35'.
+const mediodiaChilePanel=(ahora,n=0)=>{const [a,m,d]=fechaHorarioChile(ahora).split('-').map(Number);return new Date(Date.UTC(a,m-1,d+n,12));};
+const isoHoyChilePanel=(ahora,n=0)=>mediodiaChilePanel(ahora,n).toISOString().slice(0,10);
 function datosResumenAlumnosPanel(alumnos,filas,ahora=new Date()){
   const dias=Array.from({length:7},(_,i)=>{
-    const d=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+i);
-    return {fecha:isoOf(d.getFullYear(),d.getMonth(),d.getDate()),eje:d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric'}),evaluaciones:[]};
+    const d=mediodiaChilePanel(ahora,i);
+    return {fecha:d.toISOString().slice(0,10),eje:d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',timeZone:'UTC'}),evaluaciones:[]};
   });
   const porFecha=new Map(dias.map(d=>[d.fecha,d]));
   // Lo que viene en dos semanas, para avisar con tiempo (Lucas, 2026-12-14:
   // «en una semana 30 de tus alumnos tienen el Control 2 de Cálculo»).
-  const hasta=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+13),desde=dias[0].fecha;
+  const hasta=isoHoyChilePanel(ahora,13),desde=dias[0].fecha;
   const proximas=[];
   alumnos.forEach(al=>conRamosAlumnoPanel(al,()=>{
     agendaEvents((al.ramos||[]).map(ramoParaPanel)).forEach(e=>{
@@ -93,8 +97,7 @@ function esfuerzoResumenHTML(r,ramo){
 function alertaVieneResumenHTML(r,ahora=new Date()){
   const v=(r.viene||[])[0];
   if(!v||v.personas<2)return '';
-  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const dias=Math.round((new Date(v.fecha+'T12:00:00')-new Date(hoy+'T12:00:00'))/864e5);
+  const dias=Math.round((new Date(v.fecha+'T12:00:00Z')-mediodiaChilePanel(ahora))/864e5);
   const cuando=dias<=0?'Hoy':dias===1?'Mañana':dias<7?`En ${dias} días`:dias<14?'En '+(dias<=8?'una semana':`${dias} días`):'';
   const e=v.grupo[0];
   return `<aside class="ras-alerta" aria-label="Lo que viene"><p><b>${esc(cuando)}</b>, ${v.personas} de tus alumnos tienen ${esc(e.nombre)} de ${esc(e.ramo.nombre)}${v.apoyo?` · ${pluralResumenPanel(v.apoyo,'necesita','necesitan')} apoyo`:''}.</p>
