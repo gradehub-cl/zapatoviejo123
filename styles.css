@@ -6095,6 +6095,42 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 #screen-agenda .ag-pendientes-lista>.ag-recorreccion-row{margin:0;border:0;border-radius:0;background:none;}
 #screen-agenda .ag-pendientes-lista>*+*{border-top:1px solid var(--border);}
 
+/* Tu plan de estudio (Agenda): tarjeta y hoja. El color es el del ramo, nunca el semáforo. */
+#screen-agenda .plan-titulo{margin-top:20px;}
+#screen-agenda .plan-estudio{padding:18px 20px 6px;margin-bottom:24px;}
+.plan-estudio p,.plan-hoja .plan-dia p{margin:0;font-size:.875rem;line-height:1.45;color:var(--fg2);overflow-wrap:anywhere;}
+.plan-estudio .plan-total strong{font-size:1.5rem;font-weight:650;color:var(--fg);font-variant-numeric:tabular-nums;}
+.plan-estudio .plan-hoy strong{color:var(--fg);font-weight:650;}
+.plan-barra{display:flex;gap:2px;height:8px;margin:10px 0 4px;border-radius:4px;overflow:hidden;}
+.plan-barra i{flex:1 1 0;min-width:4px;}
+.plan-lista{list-style:none;margin:0;padding:0;}
+.plan-estudio .plan-lista{margin-bottom:10px;}
+.plan-lista li,.plan-lista .plan-marca{display:flex;align-items:flex-start;gap:10px;min-width:0;}
+.plan-lista li{padding:10px 0;}
+.plan-lista li+li{border-top:1px solid var(--border);}
+.plan-lista li:has(>.plan-marca){padding:0;}
+.plan-lista .plan-marca{flex:1;min-height:44px;padding:10px 0;cursor:pointer;}
+.plan-lista .plan-marca input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--primary);}
+.plan-lista .plan-marca:has(input:checked) b{color:var(--fg2);text-decoration:line-through;}
+.plan-lista .ag-ramo-dot{flex:none;margin-top:7px;}
+.plan-lista li span:not(.ag-ramo-dot){flex:1;min-width:0;}
+.plan-lista b,.plan-lista small{display:block;overflow-wrap:anywhere;}
+.plan-lista b{font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--fg);}
+.plan-lista small{margin-top:2px;font-size:.8125rem;line-height:1.45;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.plan-lista li strong{flex:none;font-size:.9375rem;font-weight:650;line-height:1.4;color:var(--fg);font-variant-numeric:tabular-nums;}
+.plan-estudio button.plan-ver{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--primary);font:600 .9375rem var(--font-ui);text-align:left;cursor:pointer;}
+.plan-estudio button.plan-ver:focus-visible,.plan-paso button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
+.plan-hoja .modal-desc{margin:0 0 14px;color:var(--fg2);font-size:.875rem;line-height:1.5;}
+.plan-ajuste{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;font-size:.9375rem;font-weight:600;}
+.plan-paso{display:flex;align-items:center;}
+.plan-paso output{min-width:3.5rem;text-align:center;font-variant-numeric:tabular-nums;}
+.plan-paso button{width:44px;height:44px;padding:0;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--fg);font:500 1.25rem var(--font-ui);cursor:pointer;}
+.plan-paso button:disabled{opacity:.4;cursor:default;}
+.plan-hoja .plan-lbl{margin:0 0 8px;font-size:.9375rem;font-weight:600;color:var(--fg);}
+.plan-dia{margin:20px 0 0;}
+.plan-dia h3{margin:0 0 2px;font-size:1rem;font-weight:650;line-height:1.4;}
+.plan-hoja .plan-nota{margin:16px 0 0;font-size:.8125rem;line-height:1.5;color:var(--fg2);}
+
 /* Pendiente de nota en Inicio: una línea de contexto, sin semáforo ni alerta. */
 #home-ramos .ramo-row:has(>.home-nota-faltante){flex-wrap:wrap;row-gap:6px;}
 #home-ramos .home-nota-faltante{display:flex;align-items:center;flex:0 0 100%;gap:4px;min-width:0;color:var(--fg2);font-size:.8125rem;line-height:1.45;cursor:default;}

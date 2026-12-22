@@ -24,7 +24,10 @@ const PANTALLAS={
  auth:"currentUser=null;showAuthScreen()",
  onboard:"S.onboardingDone=false;enterOnboarding()",
  home:"showTab('home')",ramo:"showTab('home');openRamo('r1')",
- agenda:"showTab('agenda')",stats:"showTab('stats')",perfil:"showTab('perfil')",
+ agenda:"showTab('agenda')",
+ // Con una fecha por delante la Agenda muestra el plan; la hoja se abre encima.
+ 'plan de estudio':"S.ramos[0].categorias[1].fecha=sumarDiasAgenda(isoHoyAgenda(),6);S.ramos[0].categorias[1].notas=[];showTab('agenda');abrirPlanEstudio()",
+ stats:"showTab('stats')",perfil:"showTab('perfil')",
  // Las hojas más usadas: anotar y editar una nota.
  'agregar nota':"showTab('home');openRamo('r1');openAddNotaModal('c1')",
  'editar nota':"showTab('home');openRamo('r1');openEditNotaModal('c1','n1')",
