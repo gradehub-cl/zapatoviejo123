@@ -160,7 +160,7 @@ function resumenParaWidgets(ahora){
   // (agenda-semana: clasesTerminadasHorario). `clasesTerminadas` le dice al
   // widget por qué está vacío, para no decir «Sin horario todavía».
   const terminadas=typeof clasesTerminadasHorario==='function'&&clasesTerminadasHorario(ahora);
-  const clases=resumenHorarioClases(esCuentaProfesor()||terminadas?[]:S.ramos,ahora);
+  const clases=resumenHorarioClases(esCuentaProfesor()||terminadas?[]:S.ramos,ahora,S.periodoRamos);
   // La escala va aparte para que los widgets dibujen barras y decimales como la
   // app (0 a 100 sin decimales en la USM). Aditivo: la versión sigue en 1.
   const esc=escalaNotas();

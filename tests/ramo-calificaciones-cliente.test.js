@@ -25,6 +25,9 @@ assert.equal(run('avisoCalificarRamoVisto({...__ctx,p_periodo:"2027-1"})'),false
 assert.equal(run('elegibleAvisoCalificarRamo(r,__ctx,{puede_calificar:true,mia:{carga:1}})'),false);
 run("S.tipoCuenta='profesor'");assert.equal(run('contextoCalificarRamo(r)'),null);run("S.tipoCuenta='estudiante'");
 assert.equal(run('contextoCalificarRamo({...r,seccion:null})'),null);
+// Un ramo de otro semestre (2027-1 cargado en febrero, 2026-2 sin archivar en
+// marzo) no se califica como del semestre de hoy.
+run("S.periodoRamos='2099-1'");assert.equal(run('contextoCalificarRamo(r)'),null);assert.equal(run('contextoDocente(r)'),null);run('S.periodoRamos=null');
 assert.equal(run('contenidoResumenRamoHTML({disponible:true,total:1,facilidad:4.9,docentes:[{nombre:"No debe aparecer"}]})').includes('No debe aparecer'),false);
 // Sin la línea «N estudiantes respondieron» (Lucas, 19-12: «eso sácalo»).
 assert(!run('contenidoResumenRamoHTML({disponible:true,total:2,docentes:[]})').includes('respondi'),'no muestra cuántos respondieron');

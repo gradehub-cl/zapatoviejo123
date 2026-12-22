@@ -7,7 +7,9 @@ function claveCalificarRamo(r){return nombreProfesorNormal(r?.sigla||r?.origen?.
 function contextoCalificarRamo(r,periodo=semester()){
  if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||!r||!Number.isInteger(r.seccion)||r.seccion<1||r.seccion>999)return null;
  let tenant;
- if(periodo===semester()&&S.ramos.includes(r))tenant=S.tenant;
+ // Un ramo de 2027-1 cargado en febrero, o uno de 2026-2 sin archivar en marzo,
+ // no se califica como si fuera del semestre de hoy.
+ if(periodo===semester()&&S.ramos.includes(r)&&ramoEsDeEsteSemestre(r))tenant=S.tenant;
  else{
   const h=(S.historial||[]).find(h=>h.label===periodo&&(h.ramos||[]).includes(r));
   if(!h||!/^20\d{2}-[12]$/.test(periodo)||periodo>semester())return null;
