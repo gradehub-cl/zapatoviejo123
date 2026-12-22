@@ -57,7 +57,7 @@ const olfato=r=>r(`SECCIONES_STATS.find(x=>x.id==='olfato').disponible()`);
 chk('«Tu olfato» (sale de la Actividad en Vivo) no aparece en Android',olfato(android)===false&&olfato(ios)===true);
 const ajustes=leer('app.js');
 chk('el texto de los avisos en Android no promete pantalla de bloqueo ni dice iPhone',
-  /:'Para las evaluaciones con hora: la noche anterior y 15 minutos antes, para caminar a la sala\. Al terminar, te preguntamos cómo te fue\. Las tareas y entregas, la noche anterior y 3 horas antes\. Solo en este teléfono\.'/.test(ajustes));
+  /:'La noche anterior y, si anotaste la hora, 15 minutos antes, para caminar a la sala\. Al terminar, te preguntamos cómo te fue\. Las tareas y entregas, la noche anterior y 3 horas antes\. Solo en este teléfono\.'/.test(ajustes));
 
 (async()=>{
 await androidCanvas('olvidarCanvasCuenta()');
