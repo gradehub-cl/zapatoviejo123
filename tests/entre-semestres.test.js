@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Entre semestres en Inicio (solo app): recién archivado, pasos hacia el
 // semestre siguiente en vez de «Agrega tu primer ramo», y el gráfico de
 // promedio por semestre abajo de Inicio. Datos sintéticos.

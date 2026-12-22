@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // El plan común de Ingeniería UC entra a la malla SIN pautas: son 18 ramos que
 // el estudiante carga solos y a los que después le pone sus evaluaciones.
 //

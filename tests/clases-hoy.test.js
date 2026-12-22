@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Horario recurrente, datos sintéticos y funciones de producción.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const raiz=path.join(__dirname,'..'),disco=new Map(),elementos=new Map(),timers=[];

@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // La pestaña Amigos (src/app/amigos-pantalla.js): cuándo aparece, dónde va y
 // que se olvide al cerrar sesión. Sin red: el cliente de Supabase es simulado.
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');

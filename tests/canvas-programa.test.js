@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Canvas UC · pauta desde el programa del curso. Programas y notas sintéticos.
 // El texto imita lo que entrega el plugin: texto plano, títulos con «# » y
 // celdas de tabla separadas por tabulación (lo prueba canvas-nativo.test.js).
