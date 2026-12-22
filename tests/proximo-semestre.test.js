@@ -429,7 +429,7 @@ console.log('\nPlan a mano en la UC (22-12)');
   chk('pasa con los ramos ya elegidos',run('proximoEsManual()')===true&&run('_manual.ramos.map(r=>r.sigla).join()')==='MAT1620,FIS1514');
   run(`armadorManualSeccion('2');armadorManualNRC('11002');armadorManualTocar('L',1);armadorManualGuardar()`);
   const g=plano(run('S.horariosGuardados'));
-  chk('guarda sección y NRC, y pasa el saneo',g.length===1&&g[0].manual===true&&g[0].ramos.length===1&&g[0].ramos[0].seccion===2&&g[0].ramos[0].nrc===11002
+  chk('guarda sección y NRC, también el ramo sin ubicar, y pasa el saneo',g.length===1&&g[0].manual===true&&g[0].ramos.map(r=>r.sigla).join()==='MAT1620,FIS1514'&&g[0].ramos[0].seccion===2&&g[0].ramos[0].nrc===11002
     &&JSON.stringify(plano(run('copiarHorariosGuardados(S.horariosGuardados)')))===JSON.stringify(g));
   run(`_manual=armadorManualEstado(proximoDueno());armadorManualCargar(S.horariosGuardados[0])`);
   chk('al reabrirlo el NRC sigue ahí',run('_manual.ramos[0].nrc')===11002);

@@ -106,6 +106,17 @@ chk('DURATION: 14:30 + 1 h 20 min termina 15:50',JSON.stringify(bloques(buscar(r
 chk('una zona que no se reconoce se lee como hora escrita',JSON.stringify(bloques(buscar(r,'Ramo Zona Rara')))===JSON.stringify(['J 10:00-11:20']));
 chk('una duración que cruza la medianoche no es clase',run(`finIcs({DURATION:{valor:'PT2H'}},fechaIcs('20270308T230000',''))`)===null);
 
+console.log('\n=== El semestre anterior no se mezcla con el actual ===');
+{
+  const ev=(nombre,desde,regla)=>['BEGIN:VEVENT',`SUMMARY:${nombre}`,`DTSTART;TZID=America/Santiago:${desde}T083000`,`DTEND;TZID=America/Santiago:${desde}T095000`,`RRULE:FREQ=WEEKLY${regla}`,'END:VEVENT'];
+  const viejas=[...ev('Ramo Pasado Uno','20260803',';UNTIL=20261204T235959Z'),...ev('Ramo Pasado Dos','20260804',';COUNT=18')];
+  const nombres=(lineas,hoy)=>{ctx.__sem=lineas.join('\n');return JSON.parse(run(`JSON.stringify(ramosDeCalendarioIcs(__sem,${hoy}))`)).map(x=>x.nombre).sort().join();};
+  const marzo=Date.UTC(2027,2,8,15),diciembre=Date.UTC(2026,11,10,15);
+  chk('en marzo solo salen los ramos de este semestre',nombres([...viejas,...ev('Ramo Nuevo','20270308',';UNTIL=20270702T235959Z')],marzo)==='Ramo Nuevo');
+  chk('a fin de semestre las clases recién terminadas salen igual, aunque haya algo sin término',nombres([...viejas,...ev('Gimnasio','20260301','')],diciembre)==='Gimnasio,Ramo Pasado Dos,Ramo Pasado Uno');
+  chk('una regla con cantidad de clases de hace un año no sale',nombres([...ev('Ramo Antiguo','20260310',';COUNT=16;BYDAY=TU,TH')],marzo)==='');
+}
+
 console.log('\n=== Revisión del calendario: solo se marcan los que parecen ramos ===');
 run(`S.tenant='udd';S.carrera=null;S.ramos=[];enAppNativa=()=>true;abrirImportarHorarioBuscacursos();`);
 ctx.__ics3=['BEGIN:VEVENT','SUMMARY:Gimnasio','DTSTART;TZID=America/Santiago:20270308T070000','DTEND;TZID=America/Santiago:20270308T080000','RRULE:FREQ=WEEKLY','END:VEVENT',
