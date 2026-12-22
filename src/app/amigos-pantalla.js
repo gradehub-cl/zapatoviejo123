@@ -1324,7 +1324,7 @@ function asistenciaSalaHTML(d,ev){
   if(yo)van.unshift({yo:true});
   const no=resp.filter(a=>a.va===false&&!a.yo).length;
   const boton=(va,texto)=>`<button type="button" class="grupo-voy${va?' si':''}" data-amigos="reserva-voy" data-id="${esc(d.id)}" data-reserva="${esc(ev.id)}" data-va="${va}" aria-pressed="${yo===va}">${texto}</button>`;
-  const linea=[van.length?`${van.length===1&&van[0].yo?'Vas tú':'Van '+participantesGrupo(van).replace(/^Tú(?=[ ,])/,'tú')}`:'Nadie ha dicho que va',no?(no===1?'1 no puede':no+' no pueden'):''].filter(Boolean).join(' · ');
+  const linea=[van.length?`${van.length===1&&van[0].yo?'Vas tú':(van.length===1?'Va ':'Van ')+participantesGrupo(van).replace(/^Tú(?=[ ,])/,'tú')}`:'Nadie ha dicho que va',no?(no===1?'1 no puede':no+' no pueden'):''].filter(Boolean).join(' · ');
   return `<div class="grupo-voy-fila" role="group" aria-label="¿Vas a la sala?">${boton(true,'Voy')}${boton(false,'No puedo')}</div>
     <p class="grupo-voy-quienes" aria-live="polite">${esc(linea)}</p>`;
 }
