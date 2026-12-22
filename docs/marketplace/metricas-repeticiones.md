@@ -4,7 +4,11 @@ Decisión de Lucas, 2026-11-01: medir personas y repeticiones por separado. El
 cobro sigue contando cada cuenta una sola vez por anuncio/publicación; las
 cuentas admin, el autor y cuentas sin ramos siguen excluidas.
 
-## Aplicación manual antes del merge
+> #927 se mergeó el 2026-11-02. Desde el 2026-11-12, `supabase/anuncio_totales.sql`
+> redefine el registro y el resumen: va después de `anuncio_eventos.sql` y
+> `metricas_dia_chile.sql`, y si reaplicas alguno de esos dos, vuelve a aplicarlo.
+
+## Aplicación manual
 
 Aplicar **`supabase/anuncio_eventos.sql`**, después de los SQL existentes de
 clases y administradores. No se aplica desde el deploy. Es aditivo y reaplicable:
@@ -20,8 +24,8 @@ No está disponible para clientes autenticados o anónimos.
 
 - `anuncio_alcance` / `anuncio_interacciones` y `costo_campana` siguen siendo
   la fuente de personas y cobro. No se modifican.
-- `registrar_evento_anuncio` registra una exposición, apertura o contacto después
-  de confirmar su registro único. Una clave UUID por evento impide duplicar
+- `registrar_evento_anuncio` registra una exposición, apertura o contacto. Desde
+  `anuncio_totales.sql` no depende de que se haya cobrado a esa persona. Una clave UUID por evento impide duplicar
   reintentos, incluso si el servidor guardó pero la respuesta se perdió.
 - Inicio conserva el umbral de 50% visible durante un segundo. Repintar dentro
   de una apertura conserva su clave; volver a abrir permite otra exposición.
@@ -29,15 +33,15 @@ No está disponible para clientes autenticados o anónimos.
   la deduplicación de la visita por canal. Cada nuevo clic puede contar otra vez.
 - La publicación enviada debe coincidir con la del anuncio. Internamente se
   separan por `medicion_desde`. No se mezclan campañas ni se aceptan eventos de
-  anuncios no disponibles, salvo completar la marca pendiente del primer evento
-  que alcanzó el tope, igual que en el mecanismo anterior.
+  borradores, anuncios vencidos o profesores suspendidos. Un anuncio pausado sí
+  registra, porque la tarjeta puede seguir abierta.
 - Son **veces medidas**, no una promesa de capturar todas las vistas físicas:
   una app antigua, desconexiones o una llamada que nunca llegó no se reconstruyen.
   El servidor no puede verificar que una vista ocurrió físicamente en pantalla.
   Estos eventos adicionales nunca aumentan la facturación.
-- Cupo diario por cuenta, anuncio, publicación y tipo: **4 impresiones,
-  2 aperturas y 1 contacto**, por día de Chile (`America/Santiago`), decisión
-  de Lucas del 2026-11-02. El evento que
+- Cupo diario por cuenta, anuncio y tipo: **30 impresiones, 15 aperturas y
+  10 contactos**, por día de Chile (`America/Santiago`), en
+  `anuncio_totales.sql`. Reemplaza el 4/2/1 del 2026-11-02. El evento que
   excede el cupo devuelve `false`, sin recibo ni agregado, y el cliente no lo
   reintenta. Se compara `creado_at` con las medianoches de Chile, incluso en
   días de 23/25 horas. El índice del cupo usa los recibos existentes; no hay otra tabla
@@ -66,7 +70,7 @@ publicación, tipo y fecha, para idempotencia. Tiene RLS, sin permisos directos 
 cliente, FK a `auth.users ON DELETE CASCADE` y borrado a los 90 días del fin de
 la publicación. No recibe notas, nombre, carrera, criterio, búsqueda ni ID de
 dispositivo. `anuncio_eventos_diarios` conserva únicamente agregados anónimos
-por anuncio/publicación/día UTC/tipo. Borrar el anuncio elimina ambas tablas por
+por anuncio/publicación/día de Chile/tipo. Borrar el anuncio elimina ambas tablas por
 FK; borrar la cuenta elimina sus recibos y conserva el agregado sin identidad.
 
 `resumen_eventos_anuncio` solo devuelve lo del autor o de un admin con MFA. El

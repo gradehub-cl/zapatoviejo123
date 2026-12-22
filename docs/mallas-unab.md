@@ -1,7 +1,8 @@
 # UNAB: carreras, reglamento y fuentes
 
 Revisión del 2026-11-26. Tenant `unab`, visible desde que entra (Lucas,
-2026-11-26). Requiere aplicar antes `supabase/universidades_udp_unab.sql`.
+2026-11-26). El SQL que la habilita es `supabase/universidades_udp_unab.sql`, que
+iba antes de mostrarla.
 
 ## Fuentes
 

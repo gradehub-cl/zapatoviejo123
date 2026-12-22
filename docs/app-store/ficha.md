@@ -1,7 +1,13 @@
-# Ficha de la App Store — BORRADOR
+# Ficha de la App Store
 
-> **BORRADOR para revisión (Claude / Lucas).** Nada de esto está cargado en App
-> Store Connect. Textos en español de Chile, basados solo en lo que la app hace
+> **La app está publicada** (1.0 el 9-dic-2026; 1.0.3 el 18-dic). Lo que manda es
+> lo cargado en App Store Connect, y no calza del todo con este archivo: al
+> 22-dic la descripción pública dice «PAUTA» donde aquí dice «PROGRAMA» y trae una
+> sección de Amigos que aquí falta. Antes de pegar algo de aquí, compáralo con la
+> ficha pública. La **nota para el revisor** más nueva está en la rama `ios`
+> (`git show origin/ios:docs/app-store/ficha.md`, #1611).
+>
+> Textos en español de Chile, basados solo en lo que la app hace
 > hoy según el código (`src/`, `ios/`) y el `README.md`. Los límites de
 > caracteres se contaron con espacios.
 
@@ -105,10 +111,8 @@ Fuente del criterio: research de marketing del 13-12-2026
 
 ## URLs
 
-- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes; el
-  correo de contacto `gradehub.app@gmail.com` está en `privacidad.html` y
-  `terminos.html`). Si Apple pide una página con contacto visible arriba, usar
-  `https://gradehub.cl/terminos.html` o agregar el correo a `preguntas.html`.
+- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes, con el
+  correo de contacto `gradehub.app@gmail.com`, #1651).
 - Marketing: `https://gradehub.cl`
 - Política de privacidad: `https://gradehub.cl/privacidad.html` (ver `privacidad.md`).
 
@@ -116,7 +120,12 @@ Fuente del criterio: research de marketing del 13-12-2026
 
 `2026 GradeHub SpA`
 
-## Notas para el revisor (App Review Information → Notes) — borrador
+## Notas para el revisor (App Review Information → Notes)
+
+> **No pegar tal cual.** Es el borrador de noviembre, con el párrafo «Ads» y las
+> fechas vencidas. Partir de la versión de `ios` (ver arriba) y corregirle el punto
+> del programa en PDF: hoy sin el permiso para Anthropic no se sube, y el equipo no
+> revisa los PDF (`src/app/programas-pdf.js`).
 
 Acordado con Lucas el 2026-11-17: **no se esconde nada al revisor**. Las
 campañas de los profesores se compran solo en la web; en la app no hay compras
@@ -181,6 +190,9 @@ Sin relación con ninguna universidad.
 
 ### Build 1.0 (17): lleva la versión B, Amigos y dos funciones nuevas
 
+> Escrito para la 1.0, ya publicada. La versión B sigue vigente en la app; el
+> párrafo «Syllabus upload» ya no describe lo que hace.
+
 El build de lanzamiento (el 17, que reemplaza al 14 del 5-dic) incluye la versión B (#1166, por decisión de
 Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor
 «Usar mis notas para elegir anuncios» no aparece**. La frase «Ads» de arriba
@@ -222,8 +234,9 @@ cada ruta nombrada exista con ese texto en la app.
 
 ## Video de presentación (App Preview)
 
-Listo para revisión (#1970), **sin subir**: lo sube una persona en App Store
-Connect, en la versión, junto a las capturas de 6,9".
+Preparado en #1970. Lo sube una persona en App Store Connect, en la versión, junto
+a las capturas de 6,9". El issue sigue abierto y el repo no dice si ya se subió:
+míralo en App Store Connect antes de volver a cargarlo.
 
 - Archivo: `marca/app-preview/gradehub-app-preview.mp4` en el Mac de Martín
   (`marca/` no va a git). Al lado, `gradehub-app-preview-sin-audio.mp4` (sin
@@ -292,4 +305,5 @@ sobre las mismas tomas de `capturar.mjs`.
       (1320×2868) y `app-store/capturas-6.3/` (1206×2622). Al 7-dic App Store
       Connect pide como mínimo la de iPhone con Dynamic Island mediana
       (1206×2622 o 1179×2556); se suben las dos.
-- [ ] Si #1112 (Entrar con Apple) entra antes, mencionarlo en "Tus datos".
+- [ ] Entrar con Apple (#1112) ya está en la app y la descripción no lo menciona:
+      decidir si se agrega en "Tus datos".

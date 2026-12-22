@@ -31,11 +31,12 @@ comprobado con un pantallazo del portal y hay que confirmarlo.
   solo si se leyó igual en dos celdas.
 - A un ramo que ya tienes solo se le completa la sección y el horario si
   estaba vacío.
-- Solo en la app (`soloApp` en `HORARIO_FOTO_POR_TENANT`). En la app, una foto
-  de la UC o la FEN sin siglas que el lector propio reconozca también pasa por
-  el genérico antes de rendirse.
+- En la app y, desde el 2026-12-14, también en la web (#1809). Cada universidad
+  se declara en `HORARIO_FOTO_POR_TENANT` (`src/data/creditos.js`); la que no
+  está ahí usa este lector. Una foto de la UC o la FEN sin siglas que el lector
+  propio reconozca también pasa por el genérico antes de rendirse.
 
-## PDF y calendario (solo app)
+## PDF y calendario (app y web, #1892)
 
 El mismo botón («Elegir foto, PDF o calendario») recibe también:
 

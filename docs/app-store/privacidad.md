@@ -1,43 +1,38 @@
-# Privacidad para la App Store — BORRADOR
+# Privacidad para la App Store
 
-> **BORRADOR para revisión.** Propuesta de respuestas para App Store Connect →
-> App Privacy, contrastada con el código y el SQL de `origin/ios` (`2b702118`) al
-> 18-nov-2026 y con `origin/main` (`55791f86`). Nada está
-> cargado. Donde dice *verificar*, el repo no alcanza para estar seguro.
+> Respuestas para App Store Connect → App Privacy. **Ya están cargadas** (Lucas,
+> 23-nov, según el [checklist](checklist.md)) y publicadas con la app. Se
+> contrastaron con el código al 18-nov-2026 y se corrigieron el 22-dic-2026 en
+> Canvas, programas con IA, anuncios y denuncias; los números de línea citados
+> son del 18-nov y pueden haberse corrido. Donde dice *verificar*, el repo no
+> alcanza para estar seguro. Si un cambio agrega un dato o un destino, se
+> actualizan juntos este archivo, `PrivacyInfo.xcprivacy`, `privacidad.html` y App
+> Store Connect.
 
 ## 1. Política pública y diferencia entre web e iPhone
 
-La URL sigue siendo `https://gradehub.cl/privacidad.html`. Esta revisión no
-consulta producción ni confirma que el texto nuevo esté desplegado. La política
-pública se corrige en una PR separada contra `main`, [PR #1191](https://github.com/gradehub-cl/zapatoviejo123/pull/1191); **hay que
-mergearla y comprobar su publicación antes del envío a Apple**.
-
-Al traer #1191 desde main a ios, hay dos conflictos de texto previsibles en
-`privacidad.html`: fecha (12 frente a 18-nov) y la sección Apple que ios agregó
-en #1112. Conservar la fecha 18-nov y la sección ampliada de #1191, que explica
-relay, confirmación al borrar y límites de revocación web. No son conflictos
-del código de auth. No basta mergear esta auditoría para publicar la política.
+La URL sigue siendo `https://gradehub.cl/privacidad.html`. La política pública
+sale de `main`: cambiarla solo en `ios` no la publica. La corrección para iPhone
+entró en #1191 y la versión vigente en el repo es del 16-dic-2026.
 
 | Punto revisado | Lo que hace el código | Evidencia |
 |---|---|---|
 | Fuente y librerías | Fuente del sistema, sin Google Fonts. **La web sí carga jsDelivr** para supabase-js; `ios:preparar` lo copia dentro del build nativo. Eliminar ambos proveedores de la política habría sido incorrecto. | `index.html:38,757`, `_headers:36`, `bin/preparar-ios.sh:37-53` |
 | Contacto de particulares | Quien publica elige WhatsApp, Instagram o email y puede agregar sitio web. WhatsApp revela su número a quienes consultan el perfil/anuncio aprobado. No se pide el teléfono a estudiantes para llevar notas. | `src/marketplace/perfil-profesor.js`, `src/marketplace/catalogo.js` |
 | Apple | Apple ID, nombre cuando se recibe y correo real o relay para Auth. Revocación al borrar en iPhone con confirmación y código temporal en servidor, sin persistir tokens Apple. La web borra la cuenta sin revocarlos. | `src/app-session/apple-acceso.js`, `src/app/cuenta-borrado.js`, `functions/apple-revocar.js` (#1112, #1133) |
-| Canvas iPhone | Token en llavero separado por cuenta, `AfterFirstUnlockThisDeviceOnly`; plugin consulta Canvas directamente. Solo lo que la persona confirma entra a `S` y puede sincronizarse. | `ios/App/App/CanvasPlugin.swift:34-55`, `src/app/canvas.js`, `canvas-notas.js`, `canvas-programa.js` |
+| Canvas iPhone y Android | Token guardado en el teléfono, separado por cuenta (llavero en iPhone, `AfterFirstUnlockThisDeviceOnly`); plugin consulta Canvas directamente. Solo lo que la persona confirma entra a `S` y puede sincronizarse. **Excepción opcional:** si activa que su agente lea Canvas, el token se guarda además cifrado (AES-GCM) en el servidor, en `canvas_conexiones` (`functions/canvas-conexion.js`, `supabase/canvas_conexion.sql`, #1668). | `ios/App/App/CanvasPlugin.swift:34-55`, `src/app/canvas.js`, `canvas-notas.js`, `canvas-programa.js` |
 | Canvas calendario (web, Android y FEN en iPhone) | URL ICS en localStorage por cuenta; al actualizar pasa a la función Cloudflare (desde iPhone, con CORS solo para `capacitor://localhost`) y desde allí a Canvas. La función devuelve el calendario sin escribirlo en BD ni registrar su contenido. Las fechas confirmadas sí se guardan en los ramos. | `src/app/canvas-calendario-web.js:2-20,68-76,103-137`, `functions/canvas-calendario.js` |
 | Widgets / App Group | Resumen calculado y almacenado en el teléfono, sin servidor para mostrarlo. Incluye notas y horarios: puede ser visible en Inicio/bloqueo según el widget. | `src/app/ios-widgets.js`, `ios/App/App/WidgetsPlugin.swift:26-46` |
 | Avisos / Actividad en Vivo | Programación local; respuestas a «cómo te fue» locales. GA recibe el evento de uso, no la respuesta. | `src/app/ios-avisos-pruebas.js:109-133`, `ios/App/App/WidgetsPlugin.swift`, `ios/App/Shared/ActividadPrueba.swift` |
 | Denuncias / bloqueos | Cuenta, contenido, motivo y texto opcional; revisión con MFA sin mostrar el denunciante al admin. FK por denunciante/bloqueador y autor, con cascada al borrar. | `supabase/denuncias_bloqueos.sql`, `src/marketplace/denuncias.js` (#1137) |
-| Anuncios con notas | Elección en el dispositivo, activada inicialmente. Apagar «Usar mis notas para elegir anuncios» elimina recomendaciones en Inicio; Apoyo sigue disponible. La preferencia en `S` puede sincronizarse, sin enviar notas para elegir el anuncio. | `src/marketplace/recomendacion-inicio.js:23-36,378`, `src/app/ajustes.js:246-250` (#1163) |
+| Anuncios con notas (solo web) | **En la app no se usan notas para elegir anuncios**: no hay recomendaciones en Inicio ni interruptor (#1442). En la web, elección en el dispositivo, activada inicialmente. Apagar «Usar mis notas para elegir anuncios» elimina recomendaciones en Inicio; Apoyo sigue disponible. La preferencia en `S` puede sincronizarse, sin enviar notas para elegir el anuncio. | `src/marketplace/recomendacion-inicio.js:23-36,378`, `src/app/ajustes.js:246-250` (#1163) |
 | Analítica | GA se carga en web/iPhone con los cuatro permisos de Consent Mode denegados antes de config. El build iOS también desactiva Google Signals y señales de personalización. No equivale a ausencia de tráfico a Google. | `index.html:97-108`, `src/app/analitica.js` |
 | Agentes elegidos por la persona | El conector entrega sus ramos/notas/fechas al servicio de IA elegido. `agent_links` guarda vínculo, llave, fechas de creación, último uso y vencimiento. `agent_notices` guarda los avisos cortos que el agente deja para Inicio (texto, ramo, vencimiento ≤ 14 días); se borran con la cuenta y al desvincular el agente. No es procesamiento solo local. | `supabase/agente_mcp.sql`, `supabase/agente_url_directa.sql`, `supabase/agente_avisos.sql`, `functions/mcp/[[ruta]].js`, `src/app/agentes-conexion.js` |
 
-**Límite identificado:** cerrar sesión limpia la URL ICS de Canvas, pero no
-llama a `GradeHubCanvas.desconectar`. El token nativo queda aislado por cuenta
-en el llavero; «Desconectar Canvas» lo borra y revocarlo en Canvas lo invalida.
-No se declara que cerrar sesión o borrar Auth revoque ese token. Revisar aparte
-si se quiere eliminarlo del llavero también al borrar la cuenta; esta PR de
-texto no cambia el borrado ni la integración.
+**Canvas al salir:** cerrar sesión, borrar la cuenta y «Desconectar Canvas»
+borran el token del teléfono (`olvidarCanvasCuenta`, `src/app/canvas.js`, llamada
+desde `cerrarSesion`). Eso no lo invalida en Canvas: para eso la persona tiene que
+revocarlo allá. No declarar que GradeHub lo revoca.
 
 ## 2. App Privacy («nutrition labels») — propuesta
 
@@ -109,13 +104,13 @@ link. *Precise/Coarse Location* y *Contacts* siguen sin declararse por Amigos.
 | Filtrar contenido ofensivo | `amigos_texto_ofensivo` en la base rechaza groserías e insultos en usernames y nombres de grupo, más la lista de nombres reservados |
 | Denunciar | «Denunciar» en la ficha de un amigo (`denunciar_usuario`) |
 | Bloquear | «Bloquear» en la ficha; corta la amistad y separa también en grupos |
-| Responder a tiempo | `admin_denuncias_usuarios` / `admin_resolver_denuncia_usuario` con segundo factor. **Pendiente: pantalla en el panel de admin** (hoy solo SQL) |
+| Responder a tiempo | `admin_denuncias_usuarios` / `admin_resolver_denuncia_usuario` con segundo factor, desde el panel de admin (`src/profesor/admin-hoy.js`) |
 | Contacto publicado | `gradehub.app@gmail.com` en la política y en la ficha de la tienda |
 
-Pendientes antes de enviar con Amigos: aplicar los tres SQL, publicar la
-política con las filas de Amigos y, en la nota para App Review, explicar cómo
-probarlo: la cuenta demo necesita un username, al menos un amigo con horario
-y un grupo. Eso todavía no está en `cuenta-demo.md`.
+El SQL de Amigos y la política con sus filas ya están en producción
+([checklist](checklist.md), sección 5). Para cada envío, la cuenta demo necesita un
+username, al menos un amigo con horario y un grupo; el repo no permite confirmar
+que los tenga.
 
 ### Data Not Linked to You
 
@@ -142,13 +137,17 @@ confirmar Tracking: No. No se revisó esa configuración de producción.
 
 ### Programa en PDF (2026-11-30): qué cambia en App Store Connect
 
-Nada nuevo que marcar. El PDF que la persona envía desde la ficha del ramo
+Nada nuevo que marcar por el PDF en sí. El PDF que la persona envía desde la ficha del ramo
 (#1108) queda vinculado a su cuenta y cae en **User Content → Other User
-Content**, App Functionality, que ya está declarado. No hay tracking. El envío
-a un proveedor de IA (#1415) está apagado: sin `PROGRAMAS_IA_*` en Cloudflare
-Pages, `functions/programa-sugerir.js` responde «desactivado» y ningún PDF sale
-de Supabase. **Antes de configurar un proveedor hay que nombrarlo en
-`privacidad.html`** (la política lo promete) y revisar si cambia esta etiqueta.
+Content**, App Functionality, que ya está declarado. No hay tracking.
+
+El PDF lo lee **Anthropic**, nombrado en `privacidad.html`, y solo si la persona
+activa «Permitir que Anthropic lea este PDF», que parte apagado (#1609); sin ese
+permiso no se sube y arma las ponderaciones a mano. El equipo no revisa los PDF.
+Depende de las variables `PROGRAMAS_IA_*` de Cloudflare Pages: sin ellas,
+`functions/programa-sugerir.js` responde «desactivado». **Antes de cambiar de
+proveedor hay que nombrarlo en `privacidad.html`** y revisar si cambia esta
+etiqueta.
 
 ### Verificaciones del repo y pendientes antes de enviar
 
@@ -161,7 +160,8 @@ sincronizan. Referencia: [App privacy details](https://developer.apple.com/app-s
 - [ ] Tablas base creadas desde el Dashboard (`profiles`, `user_ramos`,
       `catalog_reports`): no están declaradas en el repo
       (`supabase/permisos_tablas_base.sql`). Confirmar columnas reales.
-- [x] Canvas revisado en el repo: token de iPhone solo en llavero; web ICS
+- [x] Canvas revisado en el repo: token de iPhone en llavero (desde #1668 puede
+      ir además cifrado al servidor, ver la tabla de arriba); web ICS
       transita por Cloudflare y no se persiste allí. Datos aceptados pasan a los
       ramos y se incluyen en Other User Content si se sincronizan (#1193).
 - [x] MCP revisado: `agent_links` guarda fechas y llave asociadas a la cuenta;
@@ -176,5 +176,5 @@ sincronizan. Referencia: [App privacy details](https://developer.apple.com/app-s
       (#1193).
 - [ ] Lucas: comprobar columnas/tablas reales creadas desde Dashboard y que el
       SQL auditado sea el desplegado. No se consultó Supabase por instrucción.
-- [ ] Lucas: comprobar la política nueva publicada y copiar etiquetas a App Store
-      Connect solo tras validar las prácticas reales; no se entró a ese servicio.
+- [x] Política publicada (comprobada el 26-nov) y etiquetas cargadas por Lucas el
+      23-nov, según el checklist.

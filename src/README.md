@@ -1,6 +1,6 @@
 # Código editable
 
-Edita el archivo del tema. `orden.json` ensambla los siete scripts de raíz sin
+Edita el archivo del tema. `orden.json` ensambla los nueve scripts de raíz sin
 transformarlos; no edites ni commitees esos generados.
 
 - Localizar: `npm run buscar -- nombreOTexto`.

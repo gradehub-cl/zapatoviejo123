@@ -14,11 +14,16 @@ cambia también la app.
 --ff-only` (`bin/estado.sh` solo hace `fetch`: avisa que hay algo nuevo, pero no
 lo trae). Una tarea de la app sale de `ios` (rama `ms/…` o `li/…`) y vuelve a
 `ios` por PR, nunca a `main`. Cada push a `ios` corre los tests y publica la
-versión de prueba en https://ios.gradehub.pages.dev; la PR en borrador `ios` →
-`main` muestra lo que todavía no llega a gradehub.cl. Lo que entra a `main` y
+versión de prueba en https://ios.gradehub.pages.dev. Lo que entra a `main` y
 la app necesita se lleva con una PR gemela a `ios` que nombra la original
-(«(de #N)»); `node bin/divergencia.js` dice qué falta (ver «main ↔ ios» en
-[colaboracion.md](colaboracion.md)).
+(«(de #N)»); `node bin/divergencia.js` (está en `main`) dice qué falta (ver
+«main ↔ ios» en [colaboracion.md](colaboracion.md)).
+
+El código nativo vigente está en `ios`, no en `main`: `main` tiene una copia
+atrasada de `ios/App/` y `android/` (le faltan, por ejemplo, los plugins de Mi
+UC, FEN y compartir) y su número de build no es el último. Para ver lo que hay de
+verdad: `git show origin/ios:ios/App/App.xcodeproj/project.pbxproj`. Los builds
+de las dos tiendas se arman desde `ios`.
 
 **Qué tiene que hacer la persona según lo que toques**, y dilo en la PR:
 
@@ -82,28 +87,34 @@ supabase-js de `ios/App/App/public/index.html` (es generado y no se commitea) y
 la app abre en modo local. Al terminar, vuelve a correr `ios:preparar`.
 
 **Tests:** `npm test`, como siempre. Los de la app son `ios-fuera-del-deploy`,
-`oauth-nativo`, `pantalla-de-carga`, `app-nativa-ios` y `widgets-resumen`.
+`oauth-nativo`, `pantalla-de-carga`, `app-nativa-ios`, `app-nativa-android`,
+`widgets-resumen`, `universal-links`, `apple-app-site-association`,
+`assetlinks`, `canvas-nativo` e `ios-sin-compras`, entre otros.
 
 ## Universal Links de gradehub.cl (#665, #663)
 
-Inventario revisado contra `main` e `ios` el 2026-11-18:
+Inventario revisado contra `main` e `ios` el 2026-12-22:
 
 | URL que existe | Fuente | Destino en la app |
 |---|---|---|
 | `https://gradehub.cl/` | `index.html` (URL pública/canonical) | Pantalla inicial de esta cuenta: Inicio o Clases. |
-| `https://gradehub.cl/?profe=ABCD2345` (código sintético) | `linkAlumnosProfesor`, `src/marketplace/alumnos-compartir.js` | Invitación del profesor; primero login y onboarding, luego la hoja existente para elegir qué compartir. No abre datos privados del profesor ni comparte nada por sí sola. |
+| `https://gradehub.cl/?profe=ABCD2345` (código sintético; en `main` puede traer `&ramo=SIGLA`) | `linkAlumnosProfesor`, `src/marketplace/alumnos-compartir.js` | Invitación del profesor; primero login y onboarding, luego la hoja existente para elegir qué compartir. No abre datos privados del profesor ni comparte nada por sí sola. |
 | `https://gradehub.cl/?dar-clases` | `src/app-session/pantalla-acceso.js` | Entrada de profesor del acceso/onboarding. Con una cuenta existente pide Clases mediante la navegación y sus permisos actuales; nunca convierte una cuenta por URL. |
 | `https://gradehub.cl/?desde=calculadora` | CTA de `calculadora.html` | Pantalla inicial; conserva solo la atribución de entrada existente. |
+| `https://gradehub.cl/?amigo=usuario` | `linkAmigo`, `src/app/amigos-pantalla.js` | Amigos → Agregar, con ese username. Lo atiende `recibirLinkAmigo`, no el router; espera a la sesión y al onboarding. |
+| `https://gradehub.cl/unirse#<token>` | `src/app/amigos-pantalla.js`; en la web, `unirse.html` | Invitación a un grupo; pide confirmar antes de entrar. También la atiende `recibirLinkAmigo`. |
+| `https://gradehub.cl/?centro`, `?centro=CODIGO` y `?bienvenida=CODIGO` | `src/marketplace/centros.js` | **Sin destino propio en la app:** el código se lee de `location.search`, así que en la web funciona, pero en la app el router los trata como Inicio y el código se pierde. |
 
-**No hay hoy links HTTPS compartibles de una clase/anuncio, perfil de Apoyo o
-ficha de ramo.** El catálogo navega mediante acciones internas; los contactos
+**No hay links HTTPS compartibles de una clase/anuncio, perfil de Apoyo o
+ficha de ramo que abran la app.** El catálogo navega mediante acciones internas; los contactos
 van a WhatsApp, Instagram, correo o el sitio externo. Los widgets/avisos usan
-`cl.gradehub.app://ramo/<id>`, que sigue por su manejador actual. No se inventan
-URLs web para estas pantallas en esta PR. Wrapped comparte una imagen, y Alumnos
+`cl.gradehub.app://` (`ramo/<id>`, `simular`, `agenda`, `estadisticas`, `amigos`…),
+que abre `abrirEnlaceWidget`. Wrapped comparte una imagen, y Alumnos
 exporta un archivo: tampoco son rutas web a interceptar.
 
-El AASA de `.well-known/apple-app-site-association` permite únicamente `/`, la
-ruta de estas entradas. Excluye primero cualquier fragmento no vacío y los
+El AASA de `.well-known/apple-app-site-association` permite únicamente `/unirse`
+y `/`. `/unirse` va primero, porque su token viaja en el fragmento; después
+excluye cualquier fragmento no vacío y los
 parámetros de auth/recuperación (`code`, tokens, `type`, `state` y errores),
 incluso si acompañan `profe`. Apple trata un query item ausente como cadena
 vacía: por eso los diccionarios usan `?*`, y los patrones de query completa
@@ -135,12 +146,11 @@ invitación reutiliza el código pendiente y la hoja de consentimiento
 existentes; ninguna nota se comparte automáticamente. Las métricas conservan
 solo la etapa existente, sin URL, código ni identificadores.
 
-**Lucas, antes del merge:** activar **Associated Domains** en el App ID
-`cl.gradehub.app` del portal de Apple y actualizar el perfil de firma que lo
-necesite. Después del merge/despliegue, comprobar un HTTP 200 sin redirección y
-`Content-Type: application/json` en
-`https://gradehub.cl/.well-known/apple-app-site-association`, compilar con el
-entitlement y reinstalar. La asociación real requiere el dominio desplegado y
+Está en producción desde #1188. Si cambias el AASA, comprueba tras el despliegue
+un HTTP 200 sin redirección y `Content-Type: application/json` en
+`https://gradehub.cl/.well-known/apple-app-site-association`. Si cambia el
+entitlement, el App ID `cl.gradehub.app` necesita **Associated Domains** en el
+portal de Apple y un perfil de firma al día; compila y reinstala. La asociación real requiere el dominio desplegado y
 un iPhone; el CDN de Apple puede demorar su actualización. Probar desde un link
 en Mail/Mensajes con la app cerrada y abierta, con y sin sesión; no basta
 escribirlo en la barra de Safari. Sin app instalada sigue la web existente.
@@ -166,7 +176,10 @@ horario: [{
 
 `inicio`/`fin` son horas civiles de `America/Santiago` en formato 24 h `HH:MM`,
 con fin posterior a inicio en el mismo día. `sala` y `tipo` son texto libre,
-opcionales. No hay reglas de tipo por universidad. Un ramo antiguo sin el campo
+opcionales. Un bloque también puede traer `noVoy: true` (la persona no va a esa
+clase) y `cambios`, lo que cambia un solo día, por fecha original:
+`{'2026-11-09': {noVoy: true}}` o `{inicio, fin, fecha?, sala?}`. Ambos son
+opcionales y hay que conservarlos al copiar un horario (`copiarHorario`). No hay reglas de tipo por universidad. Un ramo antiguo sin el campo
 sigue sin él. `[]` indica que la persona borró todos sus bloques; omitir el campo
 desde una versión anterior no es una orden de borrado. Al importar un bloque sin
 ID se deriva uno estable de su contenido. Copiar un bloque en el editor crea un
@@ -177,10 +190,10 @@ La tabla de módulos UC está en `src/data/horarios.js`, con su fuente oficial:
 [Registros Académicos, modulación desde 2023-2, página 1](https://registrosacademicos.uc.cl/wp-content/uploads/2023/05/Estructura-de-modulacion-horaria-desde-2023-22.pdf).
 `horarioDesdeModulos(tenant, dias, modulos, {sala,tipo})` convierte únicamente
 módulos conocidos: no inventa horas para otro tenant o módulo ni rellena los
-recreos entre módulos. `proponerHorarioDesdeCatalogo({tenant,sigla,seccion})`
-devuelve hoy `null`: es el punto de entrada para el futuro catálogo de secciones,
-sin consulta ni escritura actuales. Toda propuesta futura debe pasar por la
-confirmación de la persona.
+recreos entre módulos. Los bloques horarios de las otras universidades están en
+`BLOQUES_HORARIO` ([bloques-horarios.md](../bloques-horarios.md)) y solo ayudan a
+elegir la hora en el editor. Toda propuesta de horario pasa por la confirmación
+de la persona.
 
 **Horario desde la foto (UC, 2026-11-15).** El pantallazo real es «Carga
 Académica» de Mi UC: columna Módulo (número y horas), Lunes a Sábado (el sábado
@@ -191,7 +204,10 @@ días y filas con las cajas de Tesseract (recta robusta: una hora mal leída no
 corre las demás) y lee el tipo muestreando el fondo de la celda contra los
 colores de la leyenda de la misma foto, o contra `COLORES_TIPO_UC` si no se leyó.
 `leerFotoOcr` guarda una copia de los píxeles antes del blanco y negro. Las horas
-salen solo de `horarioDesdeModulos`; sin grilla o fuera de la UC no propone nada.
+salen solo de `horarioDesdeModulos`; sin grilla o fuera de la UC este lector no
+propone nada. Las fotos de otras universidades las lee
+`src/app/horario-generico.js` (#1443), que toma las horas de la misma foto: ver
+[horarios-portales.md](../horarios-portales.md).
 
 **Sala y profesores desde BuscaCursos (#986).** `proponerHorarioDesdeCatalogo`
 (`horario-clases.js`) lee la RPC pública `catalogo_uc_secciones_publicas(p_periodo,
@@ -207,10 +223,10 @@ la ficha (`abrirEditorHorario`). Al aplicar escribe solo `horario`; si el ramo y
 tenía uno, va desmarcado, y si cambió mientras se revisaba, no se pisa. Fixtures
 sintéticos (cajas y píxeles) en `tests/horario-pantallazo.test.js`.
 
-**Semana en la Agenda (solo app).** `src/render-agenda/horario-semana.js` agrega
-«Evaluaciones | Horario» detrás de `enAppNativa()` y fuera de cuentas de
-profesor. Lunes a viernes; sábado y domingo solo si hay clases. Tocar una clase
-abre la hoja del ramo; «Agregar clase» elige ramo y abre la misma hoja.
+**Semana en la Agenda (app y web).** `src/render-agenda/horario-semana.js` agrega
+«Evaluaciones | Horario», salvo en cuentas de profesor. Cambiar una clase un solo
+día es solo de la app. Lunes a viernes; sábado y domingo solo si hay clases o
+evaluaciones. Tocar una clase abre su hoja; «Agregar clase» elige ramo y abre la hoja de su horario.
 
 ### Payload aditivo, versión 1
 
@@ -276,7 +292,11 @@ Inicio. Ejemplo sintético, generado un lunes a las 08:30 de Chile:
 Los tres campos de clases están siempre presentes; las listas vacías son `[]` y
 la próxima desconocida es `null`. `sigla`, `sala` y `tipo` pueden ser `null`;
 no se deduce una sala a partir de la universidad. No incluyen notas, nombres de
-personas ni promedios. `id` identifica una ocurrencia (ramo, bloque, fecha).
+personas ni promedios. `id` identifica una ocurrencia (ramo, bloque, fecha); si
+la clase se movió de día, termina en `:<fecha original>`. Se omiten las clases
+marcadas «no voy» y las de feriados nacionales (`FERIADOS_CHILE`), y se aplican
+los `cambios` de ese día. Al cerrar el semestre las listas van vacías y el
+resumen agrega `clasesTerminadas: true`.
 
 - `clasesHoy`: todas las clases de la fecha chilena de generación, incluso las
   terminadas, ordenadas por inicio, fin y ramo. Inicio muestra solo las que no
@@ -294,18 +314,20 @@ personas ni promedios. `id` identifica una ocurrencia (ramo, bloque, fecha).
   reloj se omite, sin mover la clase; una hora repetida usa su primera ocurrencia.
 
 No se sube `WIDGETS_VERSION`: el decodificador Swift existente exige `version==1`
-y sus `Decodable` ignoran las claves nuevas. Los cuatro widgets actuales siguen
-funcionando sin recompilar. El widget de clases vive en la rama `ios`
-(`ios/App/GradeHubWidgets/`). Su timeline lleva entradas en los inicios, fines y
+y sus `Decodable` ignoran las claves nuevas. Hay cinco widgets en
+`ios/App/GradeHubWidgets/`: Próxima evaluación, Promedio general, Pendientes,
+Próxima clase y Hoy en la u; más el control «Calculadora de notas» de iOS 18 y la
+Actividad en Vivo de las evaluaciones. El timeline de «Próxima clase» lleva entradas en los inicios, fines y
 cambios de fecha. Para avanzar sin abrir la app debe consumir `clasesProximas`,
-no quedarse mostrando `proximaClase` de la instantánea. Al agotar el horizonte, mostrar sin datos recientes y pedir una
-recarga; no repetir una semana indefinidamente. Las horas no son eventos Canvas,
-no incorporan feriados, vacaciones ni suspensiones puntuales.
+no quedarse mostrando `proximaClase` de la instantánea. Al agotar el horizonte,
+mostrar sin datos recientes y pedir una recarga; no repetir una semana
+indefinidamente. Las horas no son eventos de Canvas y no incorporan vacaciones ni
+suspensiones que la persona no haya anotado.
 
 El enlace ya lo abre `abrirEnlaceWidget`; si se borró el ramo lleva a Inicio.
 Aplicar privacidad a nombres de ramos y salas en pantalla bloqueada como a las
-notas de los widgets actuales. Una Live Activity es otra implementación futura:
-esta PR no inicia actividades ni modifica el puente o Swift.
+notas de los otros widgets. Las clases no tienen Actividad en Vivo: la que existe
+es de las evaluaciones.
 
 HIG: [Widgets](https://developer.apple.com/design/human-interface-guidelines/widgets)
 y [Layout](https://developer.apple.com/design/human-interface-guidelines/layout):
@@ -324,7 +346,9 @@ El entitlement de App es `com.apple.developer.applesignin = [Default]`; no se
 agrega al widget. La firma sigue en `Firma.xcconfig`/`Firma.local.xcconfig`, sin
 Team ni Bundle ID escrito en `project.pbxproj`.
 
-Antes del merge, Lucas configura con el equipo Apple Developer de la SpA:
+Ya está configurado y en uso (cuentas creadas con Apple en producción,
+[checklist](../app-store/checklist.md), sección 1). Lo que Lucas configuró con el
+equipo Apple Developer de la SpA, por si hay que rehacerlo o renovarlo:
 
 1. Sign in with Apple en el App ID de `cl.gradehub.app` y su provisioning profile.
 2. Un **Services ID para la web**, asociado al mismo App ID/grupo de Sign in with
@@ -420,8 +444,9 @@ y toca los atajos en la app Atajos → Apps → GradeHub.
 Desde la PR de `android/`, la app de Google Play es Capacitor, igual que la de
 iOS, en vez del TWA de `~/code/gradehub-android`. Mismo `cl.gradehub.app`, misma
 clave de subida: llega como actualización del TWA. Comparte todo el JS; lo que
-existe solo en el iPhone (widgets, Actividad en Vivo, Apple nativo, Canvas con
-token, el gesto de volver desde el borde) va detrás de `enAppIOS()` / `APP_IOS`.
+existe solo en el iPhone (widgets, Actividad en Vivo, Apple nativo, el gesto de
+volver desde el borde) va detrás de `enAppIOS()` / `APP_IOS`. Canvas con token
+funciona en los dos (`GradeHubCanvas.java`).
 Android es la excepción: sin `getPlatform`, todo cuenta como iPhone.
 
 **Carga siempre desde un servidor**, gradehub.cl por defecto: un cambio de la web
@@ -450,7 +475,9 @@ persona permite «Alarmas y recordatorios». Se pide una vez, al activarlos: con
 alarmas exactas sin permiso, el plugin abriría esa pantalla con cada nota
 guardada.
 
-**Publicar en Play:** sube `versionCode` en `android/app/build.gradle` y corre
+**Publicar en Play:** desde la rama `ios`, que tiene el código nativo al día
+(`main` se quedó en `versionCode` 2 y sin los plugins de Mi UC y FEN). Sube
+`versionCode` en `android/app/build.gradle` si ese número ya se usó en Play y corre
 `npm run android:play` en Terminal.app. Arma el `.aab` cargando gradehub.cl, lo
 firma con la clave de subida del TWA (`~/code/gradehub-android/gradehub-upload.keystore`,
 o `GRADEHUB_KEYSTORE`) pidiendo la contraseña, y se detiene si la firma no es la

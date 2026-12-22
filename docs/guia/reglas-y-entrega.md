@@ -16,7 +16,7 @@ generados. Comandos y mapa: [fuentes-js.md](fuentes-js.md).
 | `engine.js` | El motor de notas, uno solo para todas las universidades: `calculateFinalGrade`, `solveForTarget`, compuertas, descartes y las reglas de nota de cada universidad (`GH_REGLAS_NOTA_POR_TENANT`) |
 | `app.js` | Estado, navegación, editor y adaptadores de cálculo |
 | `app-session.js` | Auth, recuperación, persistencia local y sync con Supabase |
-| `marketplace.js` | Avisos, segmentación local, cotización pura y espacio privado de profesor; publicidad y cobro aún sin activar |
+| `marketplace.js` | Avisos, catálogo de clases, segmentación local, cotización pura y recomendación en Inicio (activa: `RECOMENDACIONES_CLASES_ACTIVAS`). El cobro de campañas se coordina a mano |
 | `render-main.js` | `renderHome`, `renderRamo` y `renderStats` |
 | `render-agenda.js` | `renderAgenda`, separado de `app.js` por tamaño |
 | `profesor.js` | Paneles de profes y admin; se baja al abrir Clases, Alumnos o Admin |
@@ -33,7 +33,7 @@ cada uno ve a los anteriores sin imports. Si inviertes el orden, aparece un
 carrera o un preset no debería tocar `src/app/`. Si tienes que escribir un `if` de
 tenant ahí para que un dato nuevo funcione, el dato está mal modelado.
 
-Backend: **Supabase** (auth email + Google, RLS activo). Hosting: **Cloudflare Pages**.
+Backend: **Supabase** (auth con correo, Google y Apple; RLS activo). Hosting: **Cloudflare Pages**.
 
 ## Reglas que no se rompen
 
@@ -50,8 +50,10 @@ dato no está en el documento, se marca como faltante — no se rellena con lo
 plausible.
 
 Las pautas que reportan los estudiantes (el consenso) **no son presets** y no se
-presentan como del programa. Con 3 personas que coinciden se aplican solas en
-ramos vacíos; con 5 (`CONSENSO_CATALOGO`) además se ofrecen en el buscador como
+presentan como del programa. Con 3 personas que coinciden (y al menos el 60% de
+quienes reportaron) se aplican solas en ramos vacíos y coordinados; en uno no
+coordinado solo se carga sola la de tu sección o tu profe, y el resto se ofrece
+como sugerencia (`src/app/pauta-sugerida.js`). Con 5 (`CONSENSO_CATALOGO`) además se ofrecen en el buscador como
 una del catálogo, siempre diciendo "pauta de N estudiantes". Una pauta de
 programa manda sobre cualquier consenso.
 
@@ -65,8 +67,9 @@ gana contra una clase sola aunque aparezca antes; un padding especializado usa
 `input.clase` o `.contenedor input`, no `!important`.
 
 **Usa la tipografía del sistema (`--font-ui`).**
-No se descargan fuentes. Revisa también los estilos inline de `app.js` y las
-páginas 404, preguntas, términos y privacidad. Las notas y columnas numéricas
+No se descargan fuentes. Revisa también los estilos inline de `src/` y las
+páginas sueltas de la raíz (404, preguntas, términos, privacidad, calculadora,
+profes, centros, convenios y unirse). Las notas y columnas numéricas
 conservan `tabular-nums`.
 
 **Estadísticas pone cada número en su escala** (Lucas, 2026-10-26, a partir de
@@ -81,17 +84,21 @@ el acento y sin palabra —un semestre no se aprueba ni se reprueba—; el avanc
 va neutro; en "Qué mueve tu promedio" y en las variaciones, verde es lo que
 suma y rojo lo que resta (Lucas, 2026-10-26).
 
-**Evolución del estudiante** (maqueta aprobada por Lucas, 2026-10-30): «Tu
+**Evolución del estudiante** (maqueta aprobada por Lucas, 2026-10-30; rangos y
+avance cambiados el 2026-11-03, media el 2026-12-15): «Tu
 promedio en el tiempo» reemplaza únicamente el anillo del promedio en
-Estadísticas. Cifra protagonista en el acento; variación con la última nota en
-verde/rojo; el avance conserva su anillo neutro. Mes y Semestre reconstruyen
+Estadísticas; la misma tarjeta va también al final de Inicio. Cifra protagonista en el acento; variación con la última nota en
+verde/rojo; el avance es el contorno de la tarjeta, en el acento. Semana, Mes y
+Semestre (los tres rangos que hay) reconstruyen
 un paso por nota usando `gpa` con la pauta actual, ordenando por fecha de la
 evaluación y, si falta, por `editadaEn`. Sin ambas fechas, primero y en orden
-guardado; no se inventa un día. Mes muestra el mes calendario actual. Carrera,
-solo con historial, muestra un punto por semestre archivado y el actual. La
+guardado; no se inventa un día. Semana y Mes muestran la semana y el mes
+calendario actuales. La
 línea usa segmentos rectos y parte del primer promedio real, con marcas a la
-izquierda y una referencia discontinua en 4,0. Dedo, mouse y teclado consultan
-los valores exactos; una tabla ofrece los mismos datos sin depender del gesto.
+izquierda, el 4,0 destacado en el eje y una línea discontinua en la media del
+rango elegido. Dedo, mouse y teclado consultan
+los valores exactos; «Ver línea de tiempo» ofrece los mismos datos sin depender
+del gesto.
 La reconstrucción usa las calificaciones guardadas hoy: no es una bitácora de
 correcciones ni recupera versiones antiguas de la pauta. No modifica `S`, el
 motor ni las preferencias guardadas de orden y visibilidad de secciones.
@@ -117,6 +124,10 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
 - **Interruptor (switch) cuando el cambio se aplica solo** (Lucas, 2026-11-10):
   si al tocarlo algo se prende o se apaga al instante, sin botón «Guardar», es un
   interruptor. No un botón que cambia de texto, ni casillas o radios.
+  [HIG — Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles).
+  Para elegir entre varias apariencias, como el tema, el fondo o un tema festivo,
+  se usan **muestras que se ven como va a quedar**, como en Ajustes → Apariencia,
+  no una lista de radios.
 - **Un solo interruptor** (2026-11-15): todos salen de la regla
   `input[type=checkbox][role=switch]` de `styles.css` (riel 51×31, perilla 27,
   encendido en el acento). Uno nuevo se escribe como
@@ -131,21 +142,21 @@ visual que no las cumple no se mergea. Lo que más aplica a una PWA:
   otra en `--muted`. Nada de botones a todo el ancho ni de 44 pt dibujados para
   una acción secundaria. Referencia: `.amigo-solicitud .amigo-boton` y
   `.amigos-perfil-botones` en `styles.css` (pestaña Amigos).
-  **Pendiente aplicarlo en:** el panel de admin (todo amontonado arriba: la barra
-  de vistas, el buscador y los filtros compiten; acciones de tarjetas como
-  «Marcar resuelta», «Descartar» o «Pausar profesor» con el peso de una acción
-  principal), y revisar Clases, el resto de Alumnos y las hojas de Ajustes con
-  el mismo ojo. En Alumnos › Ramos, «Marcar» y «Ver alumnos» ya lo cumplen
-  (`.ramos-ver`).
+  El panel de admin se reordenó el 2026-12-14 (#1851: Hoy, Personas, Anuncios,
+  Programas, Crecimiento y Comunicar) y Clases › Resumen ya usa estos botones.
+  **Pendiente aplicarlo en** las acciones de las denuncias en Admin › Hoy
+  («Marcar resuelta» sigue como acción principal, `btn-confirm`), y revisar el
+  resto de Clases y de Alumnos y las hojas de Ajustes con el mismo ojo. En
+  Alumnos › Ramos, «Marcar» y «Ver alumnos» ya lo cumplen (`.ramos-ver`).
 - **La barra es Inicio · Agenda · Estadísticas · Perfil** (2026-11-15), con
-  Clases, Alumnos y Admin antes de Perfil para quien las tiene. Perfil es
+  Clases, Alumnos y Admin antes de Perfil para quien las tiene. En la app, Amigos
+  va entre Agenda y Estadísticas. Sin ramos en curso, Estadísticas pasa a ser
+  «Ramos y profes» (`ramosProfesActivo`). Una cuenta de profesor no tiene Inicio,
+  Agenda ni Estadísticas, y en modo centro de alumnos quedan solo Centro y Perfil
+  (`recalcularNavTabs`, `src/app/navegacion.js`). Perfil es
   siempre la última y reemplaza al avatar con menú: la cuenta, el semestre y
   las herramientas se agregan como filas en `src/app/perfil-pestana.js`. La
   pestaña activa rellena su mismo ícono; no usa un dibujo distinto.
-  [HIG — Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles).
-  Para elegir entre varias apariencias, como el tema, el fondo o un tema festivo,
-  se usan **muestras que se ven como va a quedar**, como en Ajustes → Apariencia,
-  no una lista de radios.
 
 Si alguna HIG entra en conflicto con las reglas del semáforo o la tipografía
 del sistema, documéntalo en la PR para que Lucas decida.
@@ -182,8 +193,9 @@ que nadie lee. `tests/sin-capturas-en-docs.test.js` frena imágenes nuevas en `d
 
 **La accesibilidad también se prueba sola.** `tests/accesibilidad-axe.test.js`
 abre la app en un Chrome real (390 px, claro y oscuro, datos sintéticos) y corre
-axe-core en acceso, onboarding, Inicio, ficha, Agenda, Estadísticas, Perfil y
-las hojas de agregar y editar nota.
+axe-core en acceso, onboarding, Inicio, ficha, Agenda, Estadísticas, Perfil,
+Ajustes y las hojas de agregar y editar nota, agregar ramo, importar datos y
+agregar amigo.
 Falla con hallazgos serios o críticos de WCAG 2.2 AA, con controles que el Tab o
 VoiceOver alcanzan fuera de la pantalla (las pestañas del carrusel van `inert`)
 o con texto bajo 4,5:1. Sin Chrome en la máquina se salta; `CHROME_PATH` indica

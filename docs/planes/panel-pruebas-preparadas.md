@@ -1,5 +1,8 @@
 # Evaluaciones preparadas con el profesor
 
+> Implementado: #976 se mergeó el 2026-11-04 (`src/profesor/alumnos-preparacion.js`,
+> `supabase/profesor_alumnos.sql`).
+
 Plan aprobado por Lucas el 2026-11-04; implementación en #976. Más de tres
 archivos y una tabla nueva, dentro del alcance aprobado. No cambia notas,
 `gradehub_v1`, el motor ni el umbral de al borde.

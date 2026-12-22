@@ -1,5 +1,7 @@
 # UCN, Escuela de Ingeniería (Coquimbo)
 
+> Las tres mallas ya están cargadas: [mallas-ucn](../../../mallas-ucn.md). Pautas, ninguna.
+
 Corte: **27 de noviembre de 2026**. Continúa el [inventario](../README.md). Acá el
 resultado es el contrario al de la [UDLA](../udla/README.md): **tres carreras
 completas, con todos sus programas ordenados por semestre**. Sigue siendo

@@ -2,7 +2,8 @@
 
 Los nueve scripts grandes de raíz son **generados**, ignorados por git y por
 `rg`. Se editan sus piezas en `src/`. `src/orden.json` declara el orden exacto;
-el ensamblado concatena bytes sin minificar, añadir wrappers, cambiar nombres ni
+el ensamblado concatena bytes sin minificar (eso lo hace el deploy, solo en
+`dist/`, con `bin/minificar-dist.js`), añadir wrappers, cambiar nombres ni
 introducir imports. El navegador carga siete scripts clásicos desde el HTML, con
 las mismas URL, ámbito global, hoisting, orden y precache. Los otros dos se
 piden con `cargarBundleDiferido()` (`src/app/catalogo-carga.js`), con la versión
@@ -77,13 +78,13 @@ No necesitas leer el índice ni mantener una lista de funciones a mano.
 | Fuente | Temas |
 |---|---|
 | `src/data/` | colores, universidades, carreras, créditos, pautas por universidad, profesores sugeridos |
-| `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador |
+| `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador, lector de pautas en programas |
 | `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, OCR, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS |
 | `src/app-session/` | cliente, acceso, errores, correo/clave, OAuth, aislamiento de caché, entrada/salida, sync, legal, MFA |
-| `src/marketplace/` | perfil/logo, catálogo, campañas/métricas, recomendación, entrada al admin (`admin-entrada.js`), compartir con profes, encuestas |
+| `src/marketplace/` | perfil/logo, catálogo, directorio, campañas/métricas, recomendación, centros de alumnos, denuncias, entrada al admin (`admin-entrada.js`), compartir con profes, encuestas |
 | `src/profesor/` | paneles de profes y admin, carga diferida: alumnos, editor de anuncios, gráficos, resumen, admin |
 | `src/wrapped/` | presentación, hoja, música y compartir del Wrapped, carga diferida (la tarjeta y los datos siguen en `src/render-main/`) |
-| `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor |
+| `src/render-main/` | Inicio, ficha, evolución, estadísticas, historias del semestre, ficha/calificación del profesor, opiniones de ramos, «Ramos y profes» |
 | `src/render-agenda/` | orden, tarjetas, interacciones, resumen, pantalla |
 
 Las piezas son unidades de edición, no módulos ES independientes. Una función
@@ -101,6 +102,7 @@ npm test                     # ensambla ANTES de ejecutar toda la suite
 npm test -- --resumen         # mismos tests; detalle en .cache/tests.log
 npm test -- canvas sync       # solo los archivos cuyo nombre contiene esas palabras
 npm test -- --serie           # de a uno (por defecto, uno por núcleo a la vez)
+npm test -- --limite=600      # segundos por archivo antes de cortarlo (300 por defecto)
 node tests/mi-test.test.js    # después de build, si quieres correr solo uno
 ```
 
@@ -122,6 +124,9 @@ Cada salida se reemplaza mediante rename y solo si cambió. No sobreescribe un
 bundle modificado a mano: pasa primero ese cambio a `src/`. Si quieres descartar
 **solo los generados** y reconstruirlos, `npm run build -- --recrear` lo hace
 explícitamente. `.cache/js-generados.json` guarda sus hashes para esa protección.
+
+Un bundle nuevo (otra clave en `src/orden.json`) se declara además en
+`_headers`, `.gitignore`, la lista `archivos_app` de `deploy.yml` y `sw.js`.
 
 Al agregar una fuente, regístrala en `src/orden.json` en la posición correcta.
 Al mover código entre scripts clásicos, revisa sus dependencias y añade una

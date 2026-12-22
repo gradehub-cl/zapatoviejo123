@@ -1,5 +1,9 @@
 # Reglas de asistencia: revisión de datos
 
+> Registro del 2026-11-03. Los nombres junto a cada universidad son de cuando
+> había carriles; hoy no los hay (AGENTS.md). La copia histórica del final ya no
+> existe: `supabase/consenso_periodo.sql` se regeneró sin esos cuatro textos.
+
 Referencias fijadas a main `b2a0086` del 2026-11-03, antes del retiro. La PR solo modifica `src/data/uc-pautas.js` en código de producción. No hay cambios de motor, normalización, pesos, compuertas, fechas ni ajustes/bonus. No se aplicó ni modificó SQL.
 
 ## Retiradas de UC
