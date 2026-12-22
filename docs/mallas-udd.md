@@ -345,7 +345,7 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
     porcentajes.
 - **Derecho.** El Reglamento de Asistencia y Evaluaciones del plan semestral
   (`derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf`)
-  es un escaneo sin texto: no se pudo comprobar si fija ponderaciones. Los
+  es un escaneo sin texto; se leyó el 2026-12-22 (ver esa revisión). Los
   horarios 2026-2 publican la modulación de la facultad (1: 08:30–09:40, 2:
   09:50–11:00, 3: 11:10–12:20, 4: 12:30–13:40, 5: 13:50–15:00, 6: 15:10–16:20,
   7: 16:30–17:40, 8: 17:50–19:00, 9: "19:00 a 20:20"). No va a
@@ -460,6 +460,39 @@ cfe1ef64695c9ef1eee403a4f22c696d6f04c7a2bbc4e3792a776daf721039e3  tecmedica_imag
 e545ba5953009f04b9dfcd9332eeaf905ec1a897d60704119662cf84e311fda4  terapiaocupacional.pdf
 ```
 
+## Revisión del 2026-12-22: ponderaciones que siguen faltando
+
+- **Medición** (producción, agregados): 226 de 293 ramos activos sin
+  ponderaciones (77%; el 2026-11-25 eran 85% en cuentas de 0 a 45 días). Los que más
+  faltan: Pensamiento Crítico (24 de 25 cuentas), Lectura Crítica (23 de 24) y
+  Business Tech (13 de 14).
+- **Reportes sin examen.** 20 de los 34 ramos reportados suman 100% sin
+  examen, aunque el reglamento (arts. 35 y 36, edición 2026) exige una
+  evaluación final «normalmente» de 30% a 50%, salvo excepción autorizada.
+  Parecen pesos de la presentación. `examenQueFalta` evita que entren solos, lo
+  dice en la sugerencia y la ficha ofrece agregar el examen.
+- **Destrezas de Comunicación y Pensamiento** (Comunicación Oral y Escrita,
+  Lectura y Pensamiento Crítico, 1° de todas las carreras). La guía de la
+  Dirección de Formación Extradisciplinar
+  (`dfed.udd.cl/files/2026/01/guia-exigencia-academica-dcp.pdf`) propone 2 o 3
+  talleres y 1 certamen, sin porcentajes. Tampoco los traen los programas de
+  Derecho (DDCP13), Periodismo (PEDCP13) ni Comercial (EDCP12B). No se cargan.
+- **Derecho, plan semestral: cargado.** El Reglamento de Asistencia y
+  Evaluaciones (DR N° 23/25, 11-03-2025,
+  `derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf`,
+  SHA-256 `8dbab7dcf89dd68467346ef6b159235b41e8c5f3fbf3fdc89229902b84441e09`) es
+  un escaneo; se leyó página por página. Su art. 7 fija certamen 50% y promedio de
+  las otras evaluaciones 50% de la presentación, y final 50% presentación y 50%
+  examen: 25, 25 y 50. Va en 44 ramos de las dos mallas de Derecho. Quedan fuera
+  los que el mismo artículo exceptúa (Clínica Jurídica, Ética, talleres,
+  seminarios, Inglés Jurídico, electivos), los de otras unidades (art. 1),
+  Introducción a la Economía y Destrezas de Litigación. El bachillerato y el doble
+  grado con Comercial tampoco lo reciben: el reglamento no los menciona. El art. 5
+  permite rendir el examen sin la asistencia si se llega con 5,0 o más; quien no
+  cumple ninguna de las dos reprueba con 1,0. Eso se avisa, no se calcula.
+- **Derecho, plan anual** (DR 9/24, art. 7): fija pesos, pero para el régimen
+  anual, que no es la malla de GradeHub.
+
 ## Pendientes que requieren otra fuente o decisión
 
 - **Reglas de nota.** El art. 35 del Reglamento Académico del Alumno Regular de
@@ -474,10 +507,8 @@ e545ba5953009f04b9dfcd9332eeaf905ec1a897d60704119662cf84e311fda4  terapiaocupaci
   `docs/examen-sustitucion-udd.md`).
 - **Pautas por carrera.** "Métodos de Investigación" y "Análisis Estructural"
   tienen programa con porcentajes, pero el mismo nombre es otro curso en otra
-  carrera. Se cargan cuando una pauta se pueda acotar a sus carreras.
-- **Derecho.** Sus programas remiten al "Reglamento de Asistencia y Evaluación"
-  de la Facultad (`derecho.udd.cl`, DR N° 08/22, plan anual). No se revisó si
-  fija ponderaciones aplicables a la malla semestral.
+  carrera. Desde el 2026-12-22 una pauta se puede acotar con `carreras`; falta
+  volver a leer esos dos programas para cargarlos.
 - **Programas nuevos.** La última revisión es del 2026-12-11. Para el próximo
   semestre, volver a listar la API de medios desde esa fecha: una facultad que empiece a
   publicar porcentajes, o un programa de 2023–2024 que se vuelva a subir, se

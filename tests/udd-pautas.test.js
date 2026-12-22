@@ -23,7 +23,10 @@ const lineas=fs.readFileSync(raiz+'src/data/udd-pautas.js','utf8').split('\n');
 // el programa lo publica así y así se carga.
 const CERTAMEN_SOBRE_EXAMEN=new Set(['Fundamentos Filosóficos de la Psicología','Fundamentos Epistemológicos de la Psicología','Teorías Humanistas']);
 assert.ok(nombres.length>=20,'las pautas UDD están');
-for(const n of nombres){
+// Derecho no publica porcentajes por programa: los fija el reglamento de la
+// carrera (art. 7), así que su bloque se comprueba aparte, más abajo.
+const DERECHO=run('Object.keys(RAMOS_DERECHO_UDD)');
+for(const n of nombres.filter(x=>!DERECHO.includes(x))){
   const ev=P[n].evals,examen=ev.find(e=>e[0]==='Examen');
   assert.equal(Math.round(ev.reduce((s,e)=>s+e[1],0)*1e6)/1e6,100,n+' suma 100');
   // Art. 36: una evaluación final de 30% a 50%, y ninguna parcial pesa lo
@@ -45,6 +48,35 @@ for(const n of nombres){
   const idExamen=p.categorias.find(c=>c.nombre==='Examen').id;
   assert.equal(JSON.stringify(p.gates.map(g=>[g.type,g.catIds.join(),g.min,g.cap])),JSON.stringify([['group_min',idExamen,3,'self']]),n+': la compuerta llega al ramo');
 }
+// Reglamento de Derecho, art. 7: certamen 50% y otras 50% de la presentación;
+// presentación 50% y examen 50%.
+vm.runInContext(fs.readFileSync(raiz+'mallas-udd.js','utf8'),ctx);
+const enMalla=c=>run(`Object.values(MALLAS_UDD_EXTRA['${c}']).flat()`);
+const deDerecho=[...enMalla('UDD-DERECHO'),...enMalla('UDD-DERECHO-2027')];
+for(const n of DERECHO){
+  assert.equal(JSON.stringify(P[n].evals),'[["Certamen",25],["Otras evaluaciones",25,{"lista":true}],["Examen",50]]',n);
+  assert.ok(deDerecho.includes(n),n+' está en la malla de Derecho');
+  const sigla=run(`SIGLAS_UDD_EXTRA['UDD-DERECHO'][${JSON.stringify(n)}]`);
+  assert.equal(P[n].sigla,sigla,n+': la sigla de la malla');
+  assert.ok(['UDD-DERECHO','UDD-DERECHO-2027'].every(c=>run(`presetRamo(${JSON.stringify(n)},'udd','${c}')`)?.gates.length===1),n+' se carga con su compuerta');
+}
+// Lo que el art. 7 deja fuera, lo de otras unidades y las otras carreras.
+for(const n of deDerecho.filter(x=>/^(Taller|Seminario|Clínica|Ética|Inglés|Legal|Destrezas|Comunicación|Lectura|Pensamiento|Introducción a la Economía)/.test(x)))
+  assert.equal(run(`presetRamo(${JSON.stringify(n)},'udd','UDD-DERECHO')`),null,n+' no sigue el art. 7');
+for(const c of ['UDD-BACHILLERATO-EN-DERECHO-CIENCIAS-SOCIALES-Y-HUMANIDADES','UDD-DOBLE-GRADO-INGENIERIA-COMERCIAL-DERECHO','UDD-PSICOLOGIA',null])
+  for(const n of ['Teoría General del Derecho','Derecho Romano I'])
+    assert.equal(run(`findPresetName(${JSON.stringify(n)},'udd',${JSON.stringify(c)})`),null,n+' en '+c);
+// Con las notas: 6,0 y 5,0 de presentación (5,5) y 4,0 en el examen dan 4,8; y
+// un examen bajo 3,0 es la nota final aunque la presentación sea perfecta.
+const derecho=(certamen,otras,examen)=>{
+  ctx.p=run("presetRamo('Derecho Romano','udd','UDD-DERECHO')");
+  ctx.r={id:'d',nombre:'Derecho Romano',origen:{tenant:'udd',carrera:'UDD-DERECHO'},categorias:ctx.p.categorias,gates:ctx.p.gates};
+  [certamen,...[otras]].forEach((v,i)=>{ctx.r.categorias[i].notas=[].concat(v).map((x,j)=>({id:'n'+i+j,nombre:'n',valor:x,peso:1}));});
+  ctx.r.categorias[2].notas=[{id:'e',nombre:'e',valor:examen,peso:1}];
+  run('S.ramos=[r]');return run('notaFinalOficial(ramoAvg(r))');
+};
+assert.equal(derecho(6,[4,6],4),4.8);
+assert.equal(derecho(7,[7,7],2.9),2.9);
 // Créditos solo con el SCT que declara el programa: Arquitectura no lo trae.
 assert.equal(run("presetRamo('Procesos Psicológicos','udd',null).creditos"),5);
 assert.equal(run("presetRamo('Componentes de la Matemática','udd',null).creditos"),null);
