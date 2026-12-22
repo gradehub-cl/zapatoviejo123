@@ -4,9 +4,8 @@
 // a la vez, hacer turno, grupos y (si ambos quieren) promedios de los ramos en
 // común. Todo pasa por supabase/amigos.sql, amigos_grupos.sql y amigos_notas.sql:
 // el servidor nunca entrega ids de cuenta, y acá no se guarda nada en S ni en
-// gradehub_v1. La pestaña aparece solo en la app nativa (lo nuevo va solo a la
-// app hasta el lanzamiento), con sesión, en cuentas de estudiante y cuando el
-// SQL ya está aplicado: si amigos_estado() falla, la app queda como estaba.
+// gradehub_v1. La pestaña aparece en la app y en la web (Lucas, 2026-12-22),
+// con sesión, en cuentas de estudiante y cuando el SQL ya está aplicado: si amigos_estado() falla, la app queda como estaba.
 // Grupos y notas se sondean aparte: cada SQL se puede aplicar por su cuenta.
 const CLAVE_AMIGO_PENDIENTE='gradehub_amigo_pendiente';
 const URL_AMIGOS='https://gradehub.cl/';
@@ -58,7 +57,7 @@ function olvidarInvitacionPendiente(clave){try{localStorage.removeItem(clave);}c
 })();
 
 function amigosVisible(){
-  return amigosDisponibleCache&&typeof enAppNativa==='function'&&enAppNativa()&&!(typeof esCuentaProfesor==='function'&&esCuentaProfesor());
+  return amigosDisponibleCache&&!(typeof esCuentaProfesor==='function'&&esCuentaProfesor());
 }
 function linkAmigo(username){return `${URL_AMIGOS}?amigo=${encodeURIComponent(username)}`;}
 // Los mensajes del SQL ya están escritos para la persona; solo se les pone mayúscula.
@@ -285,6 +284,8 @@ function escribiendoEnAmigos(){
 async function revisarAmigos(){
   if(_amigosPorReintentar&&appALaVista())return reintentarCargaAmigos();
   if(!amigosVisible()||amigosCargando||_amigosRevisando||!appALaVista())return;
+  // Sin username nadie puede agregarte ni invitarte: no hay nada que revisar.
+  if(!amigosEstadoCache?.username&&!(typeof currentTab!=='undefined'&&currentTab==='amigos'))return;
   _amigosRevisadoAt=Date.now();
   if((typeof currentTab!=='undefined'&&currentTab==='amigos')||Date.now()-_amigosRefrescadoAt>15*6e4)return refrescarAmigos({silencioso:true});
   _amigosRevisando=true;const v=amigosVersion;let nuevo=false;
@@ -381,7 +382,6 @@ function historiasAmigosHTML(amigos,ahora){
 }
 function pintarAmigos(){
   const caja=typeof document!=='undefined'&&document.getElementById('amigos-body');if(!caja)return;
-  if(typeof invitacionAppWebVisible==='function'&&invitacionAppWebVisible()){pintarInvitacionAppWeb(caja);return;}
   if(!amigosVisible()){caja.innerHTML='<p class="amigos-vacio-texto">Inicia sesión para agregar amigos.</p>';return;}
   const e=amigosEstadoCache||{};
   if(!e.username){pintarElegirUsername(caja);return;}
@@ -816,7 +816,7 @@ function hayLinkAmigoPendiente(){
 function abrirAmigoPendiente(){
   if(!enlaceGrupoPendiente)enlaceGrupoPendiente=leerInvitacionPendiente(CLAVE_GRUPO_PENDIENTE);
   if(enOnboardingAmigos())return;
-  // En la web no hay pestaña Amigos: antes el link terminaba en nada.
+  // En la web se responde en una hoja, que también sirve sin username.
   if(!enAppNativa()){abrirInvitacionWeb();return;}
   if(enlaceGrupoPendiente&&amigosVisible()&&currentUser){
     if(!amigosEstadoCache?.username){showTab('amigos');return;}
@@ -1906,12 +1906,10 @@ function pintarActividadGrupo(d){
   // Maqueta #1428: título grande y, a la derecha, un botón que dice «Ajustes»
   // (con las caras del grupo) para que se entienda que ahí están los
   // integrantes y las invitaciones. HIG: Navigation bars, botón con texto.
-  // En la app, mientras llega el grupo se ve su forma: la tarjeta de ahora (o
+  // Mientras llega el grupo se ve su forma: la tarjeta de ahora (o
   // del cierre), el destacado y tres filas de actividad. HIG: Loading.
-  const espera=!d.cargando?'':typeof enAppNativa==='function'&&enAppNativa()
-    ?esqueletoHTML('Cargando grupo','<span class="esq esq-bloque grupo-esq-ahora"></span><span class="esq esq-bloque grupo-esq-destacado"></span>'+
-      [1,2,3].map(()=>'<div class="esq-fila"><span class="esq esq-circulo"></span><span class="esq esq-barra"></span></div>').join(''),'grupo-esqueleto')
-    :'<p role="status">Cargando grupo…</p>';
+  const espera=!d.cargando?'':esqueletoHTML('Cargando grupo','<span class="esq esq-bloque grupo-esq-ahora"></span><span class="esq esq-bloque grupo-esq-destacado"></span>'+
+      [1,2,3].map(()=>'<div class="esq-fila"><span class="esq esq-circulo"></span><span class="esq esq-barra"></span></div>').join(''),'grupo-esqueleto');
   const contenido=`<section class="grupo-actividad"><header class="grupo-barra">
     <button type="button" class="amigos-volver grupo-atras" data-amigos="grupo-volver" aria-label="Volver a Amigos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>Amigos</button></header>
     <div class="grupo-encabezado">

@@ -67,11 +67,11 @@ test('solo la cuenta de origen email ve y puede abrir Cambiar contraseña',()=>{
     }
   }
 });
-test('el username se cambia desde Ajustes solo en la app y con uno ya elegido',()=>{
-  // Amigos existe solo en la app: en la web la fila no aparece y Ajustes queda igual.
+test('el username se cambia desde Ajustes, en la web y la app, con uno ya elegido',()=>{
+  // Desde el 22-12-2026 Amigos también está en la web.
   const web=kit();vm.runInContext("amigosDisponibleCache=true;amigosEstadoCache={username:'ana.sint',cambiado_at:'2026-01-01T00:00:00Z'};openSettings()",web.ctx);
-  assert.equal(web.buttons().some(b=>b.dataset.settingsSection==='username'),false);
-  // En la app, sin username todavía, tampoco: se elige en Amigos.
+  assert.equal(web.buttons().some(b=>b.dataset.settingsSection==='username'),true);
+  // Sin username todavía, tampoco: se elige en Amigos.
   const sin=kit();vm.runInContext("enAppNativa=()=>true;amigosDisponibleCache=true;amigosEstadoCache={username:null};openSettings()",sin.ctx);
   assert.equal(sin.buttons().some(b=>b.dataset.settingsSection==='username'),false);
   const k=kit();vm.runInContext("enAppNativa=()=>true;amigosDisponibleCache=true;amigosEstadoCache={username:'ana.sint',cambiado_at:'2026-01-01T00:00:00Z'};openSettings()",k.ctx);

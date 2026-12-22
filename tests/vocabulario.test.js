@@ -59,7 +59,7 @@ console.log('\n=== La interfaz separa los dos vocabularios ===');
 // Se EJECUTAN las funciones en vez de leer su texto: son las que le ofrecen
 // nombres al estudiante, y lo que importa es lo que devuelven. Un test que
 // trocea el fuente se rompe cuando alguien renombra la función —pasó con
-// `plantillaPrincipalPauta`, que hoy se llama `plantillasPauta`— y entonces
+// `plantillaPrincipalPauta`, que después fue `plantillasPauta` y hoy son los atajos— y entonces
 // deja de proteger justo cuando el código cambió.
 const stub = { style: { setProperty() {}, removeProperty() {} }, addEventListener() {}, appendChild() {}, classList: { add() {}, remove() {}, contains() { return false } }, value: '', innerHTML: '', textContent: '', focus() {}, select() {}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null }, querySelectorAll() { return [] }, querySelector() { return stub }, closest() { return stub }, firstElementChild: { style: {} }, clientWidth: 400, dataset: {}, click() {} };
 const appCtx = {
@@ -88,38 +88,24 @@ chk('Derecho UC no recibe Interrogación ni Casos y ensayos',
   !sugDerecho.some(n => SOLO_UC.test(n)||SOLO_FEN.test(n)));
 chk('el nombre declarado antiguo de Derecho también funciona',
   llamar('sugerenciasEvaluacion','uc','Derecho').includes('Solemne'));
-chk('Derecho UC no recibe plantillas de Ingeniería sin estructura verificada',
-  llamar('plantillasPauta','uc','UC-DERECHO').length===0);
-
-const plUC = llamar('plantillasPauta', 'uc');
-const plFEN = llamar('plantillasPauta', 'fen');
-chk(`las plantillas de UC no dicen solemnes  (${plUC.map(p => p.label).join(' · ') || 'ninguna'})`,
-  !plUC.some(p => SOLEMNE.test(p.label)));
-chk('las plantillas de FEN no dicen interrogaciones',
-  !plFEN.some(p => SOLO_UC.test(p.label)));
-
-vm.runInContext("S.tenant='uc';S.carrera='UC-DERECHO';S.carreraNombre='Derecho';pautaDraft=[{id:null,nombre:'',peso:0,tieneNotas:false,varias:false,cantidad:null}];pautaDraftError='';pautaArmando=true;renderPautaManualModal()",appCtx);
-chk('el editor de Derecho muestra Solemne y no ofrece plantilla de Ingeniería',
-  /placeholder="Ej: Solemne 1"/.test(stub.innerHTML)&&stub.innerHTML.includes('<option value="Solemne">')&&!stub.innerHTML.includes('3 interrogaciones + laboratorio'));
+vm.runInContext("S.tenant='uc';S.carrera='UC-DERECHO';S.carreraNombre='Derecho';pautaDraft=[{id:null,nombre:'',peso:0,tieneNotas:false,varias:false,cantidad:null}];pautaDraftError='';renderPautaManualModal()",appCtx);
+chk('el editor de Derecho muestra Solemne, también en los atajos',
+  /placeholder="Ej. Solemne"/.test(stub.innerHTML)&&stub.innerHTML.includes('<option value="Solemne">')&&stub.innerHTML.includes('Solemne 1, 2 y 3')&&!stub.innerHTML.includes('Interrogación'));
 vm.runInContext("S.carrera='ING-PC';S.carreraNombre='Ingeniería Civil';renderPautaManualModal()",appCtx);
 chk('el mismo editor conserva Prueba e Interrogación para Ingeniería',
-  /placeholder="Ej: Prueba 1"/.test(stub.innerHTML)&&stub.innerHTML.includes('<option value="Interrogación 1">')&&stub.innerHTML.includes('3 interrogaciones + laboratorio'));
+  /placeholder="Ej. Prueba"/.test(stub.innerHTML)&&stub.innerHTML.includes('<option value="Interrogación 1">')&&stub.innerHTML.includes('Interrogación 1, 2 y 3'));
 
-console.log('\n=== Medicina UC · editor en la app ===');
+console.log('\n=== Medicina UC · el mismo editor en la web y en la app ===');
 vm.runInContext("S.carrera='UC-MEDICINA';S.carreraNombre='Medicina';renderPautaManualModal()",appCtx);
-chk('el editor web mantiene su vocabulario general', !stub.innerHTML.includes('<option value="ECOE">'));
-appCtx.window.Capacitor={isNativePlatform:()=>true,getPlatform:()=> 'ios'};
-llamar('renderPautaManualModal');
-chk('el editor nativo ofrece los términos de Medicina',
+chk('el editor ofrece los términos de Medicina',
   /placeholder="Ej. Interrogación"/.test(stub.innerHTML)&&['ECOE','Gymkhana','Minitest']
     .every(nombre=>stub.innerHTML.includes('<option value="'+nombre+'">')));
-chk('el editor nativo de Medicina ofrece atajos configurables y la opción de agregar a mano',
-  stub.innerHTML.includes('Pruebas iguales')&&stub.innerHTML.includes('aria-label="Agregar evaluación"')&&!stub.innerHTML.includes('3 interrogaciones + laboratorio'));
+chk('el editor de Medicina ofrece atajos configurables y la opción de agregar a mano',
+  stub.innerHTML.includes('Varias con el mismo peso')&&stub.innerHTML.includes('aria-label="Agregar evaluación"'));
 chk('funciona con el nombre declarado de Medicina', llamar('sugerenciasEvaluacion','uc','Medicina').includes('ECOE'));
 chk('Medicina de otra universidad y Veterinaria conservan sus opciones',
   !llamar('sugerenciasEvaluacion','uandes','MED-UA').includes('ECOE')&&
   !llamar('sugerenciasEvaluacion','uc','UC-MEDICINA-VETERINARIA').includes('ECOE'));
-delete appCtx.window.Capacitor;
 
 console.log('\n=== La UAI habla su propio idioma, que usa las dos palabras ===');
 // No es una suposición: sale de sus programas. Management 2026-2 dice "tres
