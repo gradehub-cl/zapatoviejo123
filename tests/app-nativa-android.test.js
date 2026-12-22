@@ -169,6 +169,7 @@ chk('la firma tiene que ser la clave de subida de assetlinks.json',/grep -qF "\$
 const lectura=play.match(/VERSION="\$\((awk .*)\)"/)[1];
 chk('el script muestra el número de versionCode, no el comentario',/^\d+$/.test(require('child_process').execSync(lectura,{cwd:raiz,encoding:'utf8'}).trim()));
 chk('versionCode mayor que el del TWA (1)',+(gradle.match(/versionCode (\d+)/)||[])[1]>1);
+chk('R8 optimiza la versión de Play y conserva Capacitor, que lee sus anotaciones en ejecución',/minifyEnabled true/.test(gradle)&&/^-keep class com\.getcapacitor\.\*\* \{ \*; \}$/m.test(leer('android/app/proguard-rules.pro')));
 
 console.log('\n=== Apple y el gesto de volver ===');
 const app=leer('app.js'),sesion=leer('app-session.js');
