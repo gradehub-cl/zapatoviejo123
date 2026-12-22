@@ -414,7 +414,7 @@ function abrirPropuestaMarca(id){
     cuerpo='<p class="agent-proposal-warning">Esta evaluación no tiene nota en GradeHub, así que no hay qué recorregir.</p>';
   }else{
     const plazo=typeof plazoRecorreccion==='function'?plazoRecorreccion({...nota,recorreccionPendiente:true,...(p.hasta?{recorreccionHasta:p.hasta}:{})},cat,S.tenant):{fecha:null};
-    cuerpo=`<dl class="agente-datos-lista"><div><dt>Nota</dt><dd><b>${esc(nf(nota.valor))}</b></dd></div>
+    cuerpo=`<dl class="agente-datos-lista"><div><dt>Nota</dt><dd><b>${esc(textoCalificacionNota(nota))}</b></dd></div>
       <div><dt>Plazo</dt><dd>${esc(plazo.fecha?textoPlazoRecorreccion(plazo):'Sin plazo calculable')}</dd></div></dl>
       <p class="agent-proposal-help">Queda como «Falta mandar» en la ficha. La nota no cambia.</p>`;
     boton=`<button type="button" class="btn-confirm" onclick="aplicarPropuestaMarca('${esc(p.id)}')">Marcar pendiente</button>`;
