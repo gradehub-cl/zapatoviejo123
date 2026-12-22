@@ -19,12 +19,34 @@ let amigosAvisosDisponible=false;
 let amigosPestana='grupos',amigosVistaSolicitudes=false;
 
 // Un link gradehub.cl/?amigo=usuario deja el username guardado hasta que la
-// persona tenga sesión y Amigos esté listo; entonces se abre «Agregar».
+// persona tenga sesión y Amigos esté listo; entonces se abre «Agregar» (en la
+// web, la hoja de amigos-invitacion.js). Va en localStorage y dura una semana:
+// en sessionStorage se perdía si el teléfono cerraba la app o la pestaña a
+// media creación de la cuenta (ir a Google, buscar un correo).
+const CLAVE_GRUPO_PENDIENTE='gradehub_enlace_grupo',CLAVE_INVITACION_FECHA='gradehub_invitacion_fecha',INVITACION_DIAS=7;
+function guardarInvitacionPendiente(clave,valor){
+  try{
+    const nueva=leerInvitacionPendiente(clave)!==valor;
+    localStorage.setItem(CLAVE_INVITACION_FECHA,String(Date.now()));
+    localStorage.setItem(clave,valor);
+    // Un link nuevo se cuenta una vez, no en cada recarga. Nunca de quién es.
+    if(nueva)track('invitacion_amigos',{accion:'abierta',tipo:clave===CLAVE_GRUPO_PENDIENTE?'grupo':'amigo'});
+  }catch(e){}
+}
+function leerInvitacionPendiente(clave){
+  try{
+    const valor=localStorage.getItem(clave);if(!valor)return null;
+    const fecha=Number(localStorage.getItem(CLAVE_INVITACION_FECHA));
+    if(fecha&&Date.now()-fecha>INVITACION_DIAS*864e5){olvidarInvitacionPendiente(clave);return null;}
+    return valor;
+  }catch(e){return null;}
+}
+function olvidarInvitacionPendiente(clave){try{localStorage.removeItem(clave);}catch(e){}}
 (function capturarAmigoDelLink(){
   try{
     if(typeof location==='undefined'||!location.search)return;
     const u=new URLSearchParams(location.search).get('amigo');
-    if(u&&/^@?[A-Za-z0-9._]{3,20}$/.test(u))sessionStorage.setItem(CLAVE_AMIGO_PENDIENTE,u.replace(/^@/,'').toLowerCase());
+    if(u&&/^@?[A-Za-z0-9._]{3,20}$/.test(u))guardarInvitacionPendiente(CLAVE_AMIGO_PENDIENTE,u.replace(/^@/,'').toLowerCase());
   }catch(e){}
 })();
 
@@ -571,9 +593,10 @@ function abrirCambiarUsername(){
 async function invitarAmigos(){
   const u=amigosEstadoCache&&amigosEstadoCache.username;if(!u)return;
   const link=linkAmigo(u),texto='Agrégame en GradeHub y vemos cuándo tenemos ventanas libres:';
-  try{if(typeof navigator.share==='function'){await navigator.share({text:texto,url:link});return;}}
+  const contar=via=>track('invitacion_amigos',{accion:'compartida',tipo:'amigo',via});
+  try{if(typeof navigator.share==='function'){await navigator.share({text:texto,url:link});contar('hoja');return;}}
   catch(e){if(e&&e.name==='AbortError')return;}
-  try{await navigator.clipboard.writeText(`${texto} ${link}`);showToast('Link copiado');}
+  try{await navigator.clipboard.writeText(`${texto} ${link}`);contar('copiar');showToast('Link copiado');}
   catch(e){showToast(link);}
 }
 
@@ -688,17 +711,20 @@ async function pedirDesdeBusqueda(boton,user){
 // al tiro si ya los hay, o cuando cargarAmigos termine después del login.
 function recibirLinkAmigo(url){
   let u;try{u=new URL(String(url||''));}catch(e){return false;}
-  if((u.origin==='https://gradehub.cl'&&u.pathname==='/unirse')||(u.protocol==='cl.gradehub.app:'&&u.host==='grupo')){
+  // /unirse?amigo= es el mismo link de amigo por la única ruta que Android le
+  // entrega a la app (ver linkAbrirAppAndroid en amigos-invitacion.js).
+  const porUnirse=u.origin==='https://gradehub.cl'&&u.pathname==='/unirse'&&u.searchParams.has('amigo');
+  if((u.origin==='https://gradehub.cl'&&u.pathname==='/unirse'&&!porUnirse)||(u.protocol==='cl.gradehub.app:'&&u.host==='grupo')){
     const token=u.hash.slice(1);
     if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token))return false;
     enlaceGrupoPendiente=token;
-    try{sessionStorage.setItem('gradehub_enlace_grupo',token);}catch(e){}
+    guardarInvitacionPendiente(CLAVE_GRUPO_PENDIENTE,token);
     abrirAmigoPendiente();return true;
   }
-  if(u.origin!=='https://gradehub.cl'||u.pathname!=='/')return false;
+  if(!porUnirse&&(u.origin!=='https://gradehub.cl'||u.pathname!=='/'))return false;
   const n=u.searchParams.get('amigo');
   if(!n||!/^@?[A-Za-z0-9._]{3,20}$/.test(n))return false;
-  try{sessionStorage.setItem(CLAVE_AMIGO_PENDIENTE,n.replace(/^@/,'').toLowerCase());}catch(e){}
+  guardarInvitacionPendiente(CLAVE_AMIGO_PENDIENTE,n.replace(/^@/,'').toLowerCase());
   abrirAmigoPendiente();
   return true;
 }
@@ -713,24 +739,26 @@ function enOnboardingAmigos(){
   return !!(ob&&ob.classList&&ob.classList.contains('active'));
 }
 function hayLinkAmigoPendiente(){
-  try{return !!(enlaceGrupoPendiente||sessionStorage.getItem('gradehub_enlace_grupo')||sessionStorage.getItem(CLAVE_AMIGO_PENDIENTE));}catch(e){return !!enlaceGrupoPendiente;}
+  return !!(enlaceGrupoPendiente||leerInvitacionPendiente(CLAVE_GRUPO_PENDIENTE)||leerInvitacionPendiente(CLAVE_AMIGO_PENDIENTE));
 }
 function abrirAmigoPendiente(){
-  if(!enlaceGrupoPendiente)try{enlaceGrupoPendiente=sessionStorage.getItem('gradehub_enlace_grupo');}catch(e){}
+  if(!enlaceGrupoPendiente)enlaceGrupoPendiente=leerInvitacionPendiente(CLAVE_GRUPO_PENDIENTE);
   if(enOnboardingAmigos())return;
+  // En la web no hay pestaña Amigos: antes el link terminaba en nada.
+  if(!enAppNativa()){abrirInvitacionWeb();return;}
   if(enlaceGrupoPendiente&&amigosVisible()&&currentUser){
     if(!amigosEstadoCache?.username){showTab('amigos');return;}
     const token=enlaceGrupoPendiente;enlaceGrupoPendiente=null;
-    try{sessionStorage.removeItem('gradehub_enlace_grupo');}catch(e){}
+    olvidarInvitacionPendiente(CLAVE_GRUPO_PENDIENTE);
     verInvitacionPorEnlace(token);return;
   }
-  let u=null;try{u=sessionStorage.getItem(CLAVE_AMIGO_PENDIENTE);}catch(e){}
+  const u=leerInvitacionPendiente(CLAVE_AMIGO_PENDIENTE);
   if(!u||!amigosVisible()||!currentUser)return;
   // Sin username, igual que el link de un grupo: a Amigos a elegirlo, y al
   // guardarlo (guardarUsername) se abre «Agregar» con su nombre. Antes el link
   // quedaba esperando sin que nada lo dijera.
   if(!(amigosEstadoCache&&amigosEstadoCache.username)){showTab('amigos');return;}
-  try{sessionStorage.removeItem(CLAVE_AMIGO_PENDIENTE);}catch(e){}
+  olvidarInvitacionPendiente(CLAVE_AMIGO_PENDIENTE);
   if(u===amigosEstadoCache.username)return;
   showTab('amigos');abrirAgregarAmigo(u);
 }
@@ -747,7 +775,7 @@ async function verInvitacionPorEnlace(token){
       if(!vigente())return;
       try{
         const grupo=await rpcAmigos('abrir_enlace_grupo',{p_enlace:token,p_unirse:true});
-        if(vigente())await abrir(grupo.id);
+        if(vigente()){track('invitacion_amigos',{accion:'conectada',tipo:'grupo'});await abrir(grupo.id);}
       }catch(e){if(vigente())showToast(mensajeErrorAmigos(e),true);}
     },{label:'Unirme',danger:false});
   }catch(e){if(vigente())showToast(mensajeErrorAmigos(e),true);}
@@ -766,8 +794,10 @@ async function prepararEnlaceGrupo(id,boton){
     openModal();
     caja.querySelector('[data-compartir-grupo]').onclick=async()=>{
       try{
+        const via=navigator.share?'hoja':'copiar';
         if(navigator.share)await navigator.share({title:'Invitación a un grupo de GradeHub',url});
         else{await navigator.clipboard.writeText(url);showToast('Enlace copiado');}
+        track('invitacion_amigos',{accion:'compartida',tipo:'grupo',via});
       }catch(e){if(e.name!=='AbortError'){caja.querySelector('#enlace-grupo')?.select();showToast('Selecciona y copia el enlace.');}}
     };
   }catch(e){if(version===amigosVersion&&boton.isConnected)showToast(mensajeErrorAmigos(e),true);}

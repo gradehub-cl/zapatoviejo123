@@ -59,6 +59,7 @@
     "src/app/perfil-menu.js",
     "src/app/perfil-pestana.js",
     "src/app/amigos-pantalla.js",
+    "src/app/amigos-invitacion.js",
     "src/app/herramientas-inicio.js",
     "src/app/tutorial-pantallas.js",
     "src/app/agentes-conexion.js",
