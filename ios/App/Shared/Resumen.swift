@@ -390,11 +390,15 @@ enum EnLaU {
         case .llega(let d): return "Llega \(hora.string(from: d))"
         }
     }
+    // «Sofía e Isi», pero «Sofía y Hiela».
+    static func suenaI(_ s: String) -> Bool {
+        s.range(of: "^h?[ií](?!e)", options: [.regularExpression, .caseInsensitive]) != nil
+    }
     // «Beto», «Beto y Dani», «Beto, Dani y 2 más».
     static func nombres(_ lista: [Persona], maximo: Int = 2) -> String {
         let n = lista.map(\.nombre)
         if n.count <= 1 { return n.first ?? "" }
-        if n.count <= maximo + 1 { return n.dropLast().joined(separator: ", ") + " y " + n.last! }
+        if n.count <= maximo + 1 { return n.dropLast().joined(separator: ", ") + (suenaI(n.last!) ? " e " : " y ") + n.last! }
         return n.prefix(maximo).joined(separator: ", ") + " y \(n.count - maximo) más"
     }
     static func enlace(_ p: Persona) -> URL { URL(string: "cl.gradehub.app://amigo/\(p.id)") ?? URL(string: "cl.gradehub.app://amigos")! }

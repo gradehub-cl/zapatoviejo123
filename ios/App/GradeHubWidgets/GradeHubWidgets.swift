@@ -105,15 +105,17 @@ struct Fila<Valor: View>: View {
     let color: String?
     let titulo: String
     let detalle: String?
+    // En el mediano, tres filas y su título solo caben un paso más chicas.
+    var compacta = false
     @ViewBuilder var valor: Valor
     var body: some View {
         Link(destination: enlaceRamo(ramoId)) {
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 1.5).fill(Color(hexRamo: color)).frame(width: 3)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(titulo).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(titulo).font((compacta ? Font.footnote : .subheadline).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.85)
                     if let detalle {
-                        Text(detalle).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(detalle).font(compacta ? .caption2 : .caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
                 Spacer(minLength: 4)
@@ -130,6 +132,49 @@ extension Fila where Valor == EmptyView {
     }
 }
 
+// Tantas filas como quepan enteras: con letra más grande, un iPhone chico o
+// nombres largos, se muestra una menos en vez de cortar la primera y la última.
+struct LasQueQuepan<Contenido: View>: View {
+    let maximo: Int
+    @ViewBuilder let contenido: (Int) -> Contenido
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            ForEach(Array(stride(from: max(maximo, 1), through: 1, by: -1)), id: \.self) { contenido($0) }
+        }
+    }
+}
+
+// El nombre de una evaluación en una tarjeta: «Interrogación 2» se achica antes
+// que dejar el «2» solo abajo; un nombre largo de verdad usa dos líneas.
+struct TituloEvaluacion: View {
+    let texto: String
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(texto).font(.headline).lineLimit(1)
+            Text(texto).font(.subheadline.weight(.semibold)).lineLimit(1)
+            Text(texto).font(.footnote.weight(.semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// Sin nada que mostrar: igual en todos los widgets y tamaños. Qué es, qué pasa
+// y, si sirve, qué lo cambia.
+struct VacioVista: View {
+    let etiqueta: String
+    let titulo: String
+    let detalle: String?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(etiqueta).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            Text(titulo).font(.subheadline.weight(.semibold))
+            if let detalle { Text(detalle).font(.caption).foregroundStyle(.secondary) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Próxima evaluación
 
 // Cuánto del ramo define la evaluación, como un anillo que se llena: se lee de
@@ -139,10 +184,10 @@ struct ParteDelRamo: View {
     let porcentaje: Double
     var body: some View {
         ZStack {
-            Circle().stroke(.quaternary, lineWidth: 3.5)
+            Circle().stroke(.quaternary, lineWidth: 3.5).padding(1.75)
             Circle().trim(from: 0, to: min(max(porcentaje, 0), 100) / 100)
                 .stroke(.primary, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+                .rotationEffect(.degrees(-90)).padding(1.75)
             Text("\(Int(porcentaje.rounded()))%")
                 .font(.system(size: 11, weight: .bold, design: .rounded)).monospacedDigit()
                 .minimumScaleFactor(0.7).lineLimit(1).padding(.horizontal, 4)
@@ -198,7 +243,7 @@ struct ProximaVista: View {
                     Text(dias == 0 ? "Hoy" : "\(dias)")
                         .font(.system(dias == 0 ? .title3 : .title2, design: .rounded).weight(.semibold)).monospacedDigit()
                         .minimumScaleFactor(0.6).lineLimit(1)
-                    Text(dias == 0 ? (e.sigla ?? e.ramo) : (dias == 1 ? "día" : "días"))
+                    Text(dias == 0 ? (e.sigla ?? e.hora ?? "prueba") : (dias == 1 ? "día" : "días"))
                         .font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 .padding(5)
@@ -218,13 +263,13 @@ struct ProximaVista: View {
 
     // Cada una con lo que necesitas en ella, chico a la derecha: la misma cifra
     // que calcula la app (redondeada hacia arriba), nunca una propia.
-    func filaDespues(_ d: Resumen.Evaluacion, conNota: Bool = true) -> some View {
-        Fila(ramoId: d.ramoId, color: d.color, titulo: d.evaluacion, detalle: "\(d.sigla ?? d.ramo) · \(Fechas.cuando(d, desde: entrada.date))") {
-            if conNota, let n = necesitas(d) {
-                Text(Nota.coma(n)).font(.subheadline.weight(.semibold)).monospacedDigit().privacySensitive()
+    func filaDespues(_ d: Resumen.Evaluacion, compacta: Bool = false) -> some View {
+        Fila(ramoId: d.ramoId, color: d.color, titulo: d.evaluacion, detalle: "\(d.sigla ?? d.ramo) · \(Fechas.cuando(d, desde: entrada.date))", compacta: compacta) {
+            if let n = necesitas(d) {
+                Text(Nota.coma(n)).font((compacta ? Font.footnote : .subheadline).weight(.semibold)).monospacedDigit().privacySensitive()
                     .accessibilityLabel("Necesitas \(Nota.coma(n))")
-            } else if conNota, d.inalcanzable == true {
-                Text("No alcanza").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            } else if d.inalcanzable == true {
+                Text("No alcanza").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
             }
         }
     }
@@ -238,7 +283,15 @@ struct ProximaVista: View {
     // necesitas a la derecha; abajo, las cinco que siguen con la suya.
     func grande(_ e: Resumen.Evaluacion) -> some View {
         let despues = despues(5)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 0) {
+            LasQueQuepan(maximo: despues.count) { n in grande(e, Array(despues.prefix(n))) }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    func grande(_ e: Resumen.Evaluacion, _ despues: [Resumen.Evaluacion]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             Text("PRÓXIMA EVALUACIÓN").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
             HStack(alignment: .top, spacing: 10) {
                 Rectangle().fill(Color(hexRamo: e.color)).frame(width: 3)
@@ -270,7 +323,6 @@ struct ProximaVista: View {
                 Text("Nada más por ahora").font(.subheadline).foregroundStyle(.secondary)
             }
             ForEach(Array(despues.enumerated()), id: \.offset) { _, d in filaDespues(d) }
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -296,15 +348,17 @@ struct ProximaVista: View {
             // El color del ramo vive en su línea lateral, como en Inicio.
             Rectangle().fill(Color(hexRamo: e.color)).frame(width: 3)
             VStack(alignment: .leading, spacing: 2) {
-                // Una línea: «Interrogación 2» se achica antes que dejar el «2» solo abajo.
-                Text(e.evaluacion).font(.headline).lineLimit(1).minimumScaleFactor(0.7).allowsTightening(true)
+                TituloEvaluacion(texto: e.evaluacion)
                 Text(e.sigla ?? e.ramo).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 Spacer(minLength: 4)
                 HStack(spacing: 8) {
                     if let p = e.parte { ParteDelRamo(porcentaje: p) }
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(Fechas.cuando(e, desde: entrada.date)).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(Fechas.corta(e.fecha)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        // Hoy y mañana la hora va abajo, en vez de la fecha: al lado se
+                        // cortaba («Mañana…») y era justo lo que había que saber.
+                        let pronto = (Fechas.diasHasta(e.fecha, desde: entrada.date) ?? 9) <= 1
+                        Text(Fechas.cuando(fecha: e.fecha, hora: nil, desde: entrada.date)).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(pronto ? e.hora.map { "a las \($0)" } ?? Fechas.corta(e.fecha) : Fechas.corta(e.fecha)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 4)
@@ -337,12 +391,16 @@ struct ProximaVista: View {
         let despues = despues(3)
         return HStack(alignment: .top, spacing: 16) {
             tarjeta(e).frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Después").font(.caption).foregroundStyle(.secondary)
-                if despues.isEmpty {
-                    Text("Nada más por ahora").font(.subheadline).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 0) {
+                LasQueQuepan(maximo: despues.count) { n in
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Después").font(.caption).foregroundStyle(.secondary)
+                        if despues.isEmpty {
+                            Text("Nada más por ahora").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        ForEach(Array(despues.prefix(n).enumerated()), id: \.offset) { _, d in filaDespues(d, compacta: true) }
+                    }
                 }
-                ForEach(Array(despues.enumerated()), id: \.offset) { _, d in filaDespues(d) }
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -350,12 +408,9 @@ struct ProximaVista: View {
     }
 
     var vacio: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("PRÓXIMA").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            Text(entrada.resumen == nil ? "Abre GradeHub para ver tus evaluaciones" : "Nada por venir").font(.subheadline)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        let detalle = entrada.resumen.map { $0.ramos.isEmpty ? "Vuelven cuando agregues tus ramos." : "No quedan evaluaciones con fecha." }
+        return VacioVista(etiqueta: "PRÓXIMA EVALUACIÓN", titulo: entrada.resumen == nil ? "Abre GradeHub" : "Nada por venir",
+                          detalle: detalle ?? "Acá verás qué viene y qué nota necesitas.")
     }
 }
 
@@ -395,6 +450,8 @@ struct PromedioVista: View {
             // Mediano (Lucas, 16-11): el promedio arriba a la izquierda y seis
             // ramos, que es lo que tiene casi todo el mundo: dos bajo el promedio
             // y cuatro a la derecha, cada uno con su barra y la marca del 4.
+            case .systemSmall where sinNada, .systemMedium where sinNada, .systemLarge where sinNada, .systemExtraLarge where sinNada:
+                VacioVista(etiqueta: "PROMEDIO", titulo: sinPromedio, detalle: detalleSinPromedio)
             case .systemMedium:
                 let ramos = ramosConNota
                 HStack(alignment: .top, spacing: 16) {
@@ -406,8 +463,12 @@ struct PromedioVista: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Repartidas en todo el alto: la primera arriba con el
                     // título y la última abajo, alineada con la de la izquierda.
-                    lista(Array(ramos.dropFirst(2).prefix(4)), repartir: true)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    // Con uno o dos ramos (TAV, verano), ahí va entre qué notas puede quedar.
+                    Group {
+                        if ramos.count <= 2, let r = rango { rangoVista(r, .leading) }
+                        else { lista(Array(ramos.dropFirst(2).prefix(4)), repartir: true) }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             case .systemLarge, .systemExtraLarge:
                 grande
@@ -422,6 +483,28 @@ struct PromedioVista: View {
     var sinPromedio: String {
         guard let r = entrada.resumen else { return "Abre GradeHub" }
         return r.ramos.isEmpty ? "Sin ramos por ahora" : "Sin notas todavía"
+    }
+    var detalleSinPromedio: String {
+        guard let r = entrada.resumen else { return "Acá verás cómo vas en cada ramo." }
+        return r.ramos.isEmpty ? "Vuelve cuando agregues tus ramos." : "Aparece con tu primera nota."
+    }
+    var sinNada: Bool { entrada.resumen?.promedio == nil && ramosConNota.isEmpty }
+    // Con todo rendido el piso y el techo son la misma nota: no hay rango que decir.
+    var rango: Resumen.Estadisticas.Rango? {
+        entrada.resumen?.estadisticas?.rango.flatMap { $0.piso == $0.techo ? nil : $0 }
+    }
+    func rangoVista(_ r: Resumen.Estadisticas.Rango, _ lado: HorizontalAlignment) -> some View {
+        VStack(alignment: lado, spacing: 1) {
+            Text("PUEDE QUEDAR ENTRE").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(Nota.coma(r.piso)).foregroundStyle(Semaforo.color(r.nivelPiso, esquema))
+                Text("y").font(.subheadline).foregroundStyle(.secondary)
+                Text(Nota.coma(r.techo)).foregroundStyle(Semaforo.color(r.nivelTecho, esquema))
+            }
+            .font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            .privacySensitive()
+        }
+        .accessibilityElement(children: .combine)
     }
     var ramosConNota: [Resumen.Ramo] { (entrada.resumen?.ramos ?? []).filter { $0.promedio != nil } }
 
@@ -443,9 +526,11 @@ struct PromedioVista: View {
     }
 
     func lista(_ ramos: [Resumen.Ramo], repartir: Bool = false, fuente: Font = .caption) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+        // Al repartir, el aire lo pone solo el Spacer: sumarle el del VStack
+        // cortaba el widget grande arriba y abajo con seis ramos.
+        VStack(alignment: .leading, spacing: repartir ? 0 : 7) {
             ForEach(Array(ramos.enumerated()), id: \.offset) { i, r in
-                if repartir && i > 0 { Spacer(minLength: 0) }
+                if repartir && i > 0 { Spacer(minLength: 5) }
                 Link(destination: enlaceRamo(r.id)) {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(alignment: .firstTextBaseline) {
@@ -476,7 +561,7 @@ struct PromedioVista: View {
                     .privacySensitive()
                 HStack(spacing: 4) {
                     ForEach(Array(ramosConNota.prefix(8).enumerated()), id: \.offset) { _, r in
-                        Capsule().fill(Semaforo.color(r.nivel, esquema)).frame(width: 14, height: 6)
+                        Capsule().fill(Semaforo.color(r.nivel, esquema)).frame(maxWidth: 14).frame(height: 6)
                     }
                 }
                 .accessibilityHidden(true)
@@ -494,46 +579,35 @@ struct PromedioVista: View {
     // te pide. Una sola cifra grande: el resto acompaña.
     var grande: some View {
         let ramos = ramosConNota
-        let stats = entrada.resumen?.estadisticas
-        return VStack(alignment: .leading, spacing: 10) {
+        return LasQueQuepan(maximo: min(ramos.count, familia == .systemExtraLarge ? 10 : 7)) { n in grande(Array(ramos.prefix(n))) }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    func grande(_ ramos: [Resumen.Ramo]) -> some View {
+        // Con pocos ramos el aire queda al final, no entre medio.
+        let pocos = ramos.count <= 3
+        return VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
                     cabecera
                 }
                 Spacer(minLength: 8)
-                if let r = stats?.rango {
-                    VStack(alignment: .trailing, spacing: 1) {
-                        Text("PUEDE QUEDAR ENTRE").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(Nota.coma(r.piso)).foregroundStyle(Semaforo.color(r.nivelPiso, esquema))
-                            Text("y").font(.subheadline).foregroundStyle(.secondary)
-                            Text(Nota.coma(r.techo)).foregroundStyle(Semaforo.color(r.nivelTecho, esquema))
-                        }
-                        .font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                        .privacySensitive()
-                    }
-                    .accessibilityElement(children: .combine)
-                    .padding(.bottom, 4)
-                }
+                if let r = rango { rangoVista(r, .trailing).padding(.bottom, 4) }
             }
-            if ramos.isEmpty {
-                Spacer(minLength: 0)
-                Text(entrada.resumen?.ramos.isEmpty == false ? "Cuando pongas notas, tus ramos aparecen acá." : "Acá verás cómo va cada ramo.")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+            Divider()
+            if pocos {
+                VStack(alignment: .leading, spacing: 12) { lista(ramos, fuente: .subheadline) }
             } else {
-                Divider()
-                lista(Array(ramos.prefix(familia == .systemExtraLarge ? 10 : 7)), repartir: true, fuente: .subheadline)
-                    .frame(maxHeight: .infinity, alignment: .top)
+                lista(ramos, repartir: true, fuente: .subheadline).frame(maxHeight: .infinity, alignment: .top)
             }
-            if let x = stats?.exigente {
+            if let x = entrada.resumen?.estadisticas?.exigente {
                 Divider()
                 exigente(x)
-            } else if !ramos.isEmpty {
+            } else {
                 Text(conteo).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
+            if pocos { Spacer(minLength: 0) }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     // «Lo que más te exige»: el ramo que pide más en lo que le queda.
@@ -599,6 +673,8 @@ struct PromedioVista: View {
 
     var conteo: String {
         let ramos = ramosConNota
+        // Con todo rendido ya no hay nada en riesgo.
+        if entrada.resumen?.estadisticas?.avance == 100 { return ramos.count == 1 ? "1 ramo con todo rendido" : "\(ramos.count) ramos con todo rendido" }
         // Como en Inicio: verde va aprobando; ámbar y rojo, en riesgo.
         let aprobados = ramos.filter { $0.nivel == "good" }.count
         let riesgo = ramos.filter { $0.nivel == "warn" || $0.nivel == "bad" }.count
@@ -654,6 +730,11 @@ enum Tareas {
         let resto = r.pendientes ?? []
         return pronto + resto.filter { $0.tipo == "recorregir" } + pasadas + resto.filter { $0.tipo != "recorregir" }
     }
+    // En el bloqueo «Recorregir hasta el vie 13 nov» perdía justo la fecha.
+    static func corto(_ p: Resumen.Pendiente, desde ahora: Date) -> String {
+        guard p.tipo == "recorregir", let f = p.fecha, (Fechas.diasHasta(f, desde: ahora) ?? -1) >= 0 else { return texto(p, desde: ahora) }
+        return "Recorregir · \(Fechas.corta(f))"
+    }
     static func texto(_ p: Resumen.Pendiente, desde ahora: Date) -> String {
         switch p.tipo {
         case "hoy": return Fechas.cuando(fecha: p.fecha ?? "", hora: p.hora, desde: ahora)
@@ -676,11 +757,11 @@ struct PendientesVista: View {
         Group {
             switch familia {
             case .accessoryInline:
-                if let p = lista.first { Text("\(p.sigla ?? p.ramo) · \(Tareas.texto(p, desde: entrada.date))") } else { Text(vacio) }
+                if let p = lista.first { Text("\(p.sigla ?? p.ramo) · \(Tareas.corto(p, desde: entrada.date))") } else { Text(vacio) }
             case .accessoryRectangular:
                 if let p = lista.first {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(Tareas.texto(p, desde: entrada.date)).font(.headline).widgetAccentable().lineLimit(1)
+                        Text(Tareas.corto(p, desde: entrada.date)).font(.headline).widgetAccentable().lineLimit(1).minimumScaleFactor(0.75)
                         Text(p.evaluacion).font(.subheadline).lineLimit(1)
                         Text(lista.count > 1 ? "\(p.sigla ?? p.ramo) · y \(lista.count - 1) más" : p.sigla ?? p.ramo)
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -689,6 +770,8 @@ struct PendientesVista: View {
                 } else {
                     Text(vacio).font(.subheadline)
                 }
+            case _ where lista.isEmpty:
+                VacioVista(etiqueta: "PENDIENTES", titulo: vacio, detalle: entrada.resumen == nil ? "Acá verás lo que tienes que hacer." : nil)
             case .systemSmall:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("PENDIENTES").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
@@ -697,8 +780,7 @@ struct PendientesVista: View {
                         HStack(alignment: .top, spacing: 8) {
                             Rectangle().fill(Color(hexRamo: p.color)).frame(width: 3)
                             VStack(alignment: .leading, spacing: 2) {
-                                // Una línea: se achica antes que partirse, como en Próxima evaluación.
-                                Text(p.evaluacion).font(.headline).lineLimit(1).minimumScaleFactor(0.6)
+                                TituloEvaluacion(texto: p.evaluacion)
                                 Text(p.sigla ?? p.ramo).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 Text(Tareas.texto(p, desde: entrada.date)).font(.subheadline.weight(.semibold)).lineLimit(2)
                                     .minimumScaleFactor(0.8).padding(.top, 4)
@@ -706,8 +788,6 @@ struct PendientesVista: View {
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         if lista.count > 1 { Text("y \(lista.count - 1) más").font(.caption).foregroundStyle(.secondary).padding(.top, 4) }
-                    } else {
-                        Text(vacio).font(.subheadline)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -720,13 +800,10 @@ struct PendientesVista: View {
                     if !mediano {
                         Text("PENDIENTES").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                     }
-                    if lista.isEmpty {
-                        Spacer(minLength: 0)
-                        Text(vacio).font(.subheadline)
-                    }
                     ForEach(Array(lista.prefix(cuantos).enumerated()), id: \.offset) { _, p in
                         Fila(ramoId: p.ramoId, color: p.color, titulo: p.evaluacion,
-                             detalle: "\(p.sigla ?? p.ramo) · \(Tareas.texto(p, desde: entrada.date))")
+                             // Primero qué hacer: un ramo de nombre largo no lo tapa.
+                             detalle: "\(Tareas.texto(p, desde: entrada.date)) · \(p.sigla ?? p.ramo)")
                     }
                     if !mediano && lista.count > cuantos {
                         Text("y \(lista.count - cuantos) más").font(.caption).foregroundStyle(.secondary)
@@ -828,7 +905,7 @@ struct ProximaClaseVista: View {
                 if let o = vigentes.first {
                     HStack(alignment: .top, spacing: 16) {
                         tarjeta(o).frame(maxWidth: .infinity, alignment: .leading)
-                        despues(Array(vigentes.dropFirst().prefix(3))).frame(maxWidth: .infinity, alignment: .leading)
+                        despues(Array(vigentes.dropFirst().prefix(3)), compacta: true).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else { vacio }
             // Grande (iPhone y iPad): la que toca y, abajo, las que siguen.
@@ -886,27 +963,31 @@ struct ProximaClaseVista: View {
     }
 
     // Las que siguen. Cada fila abre su ramo.
-    func despues(_ lista: [Clases.Ocurrencia]) -> some View {
+    func despues(_ lista: [Clases.Ocurrencia], compacta: Bool = false) -> some View {
         let ahora = entrada.date
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("DESPUÉS").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            if lista.isEmpty {
-                Text("Nada más por ahora").font(.subheadline).foregroundStyle(.secondary)
-            }
-            ForEach(Array(lista.enumerated()), id: \.offset) { _, o in
-                Link(destination: Clases.enlace(o.clase)) {
-                    HStack(spacing: 8) {
-                        RoundedRectangle(cornerRadius: 1.5).fill(Color(hexRamo: Clases.color(o.clase, entrada.resumen))).frame(width: 3)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(o.clase.ramo).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
-                                .privacySensitive()
-                            Text("\(Clases.cuando(o, ahora)) · \(o.clase.inicio)\(o.clase.sala.map { " · \($0)" } ?? "")")
-                                .font(.caption).monospacedDigit().foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-                                .privacySensitive()
-                        }
-                        Spacer(minLength: 0)
+        return VStack(alignment: .leading, spacing: 0) {
+            LasQueQuepan(maximo: lista.count) { n in
+                VStack(alignment: .leading, spacing: compacta ? 5 : 10) {
+                    Text("DESPUÉS").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    if lista.isEmpty {
+                        Text("Nada más por ahora").font(.subheadline).foregroundStyle(.secondary)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
+                    ForEach(Array(lista.prefix(n).enumerated()), id: \.offset) { _, o in
+                        Link(destination: Clases.enlace(o.clase)) {
+                            HStack(spacing: 8) {
+                                RoundedRectangle(cornerRadius: 1.5).fill(Color(hexRamo: Clases.color(o.clase, entrada.resumen))).frame(width: 3)
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text(o.clase.ramo).font((compacta ? Font.footnote : .subheadline).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                                        .privacySensitive()
+                                    Text("\(Clases.cuando(o, ahora)) · \(o.clase.inicio)\(o.clase.sala.flatMap { $0.isEmpty ? nil : " · \($0)" } ?? "")")
+                                        .font(compacta ? .caption2 : .caption).monospacedDigit().foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                                        .privacySensitive()
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -927,7 +1008,7 @@ struct ProximaClaseVista: View {
                 VStack(spacing: 0) {
                     Text(Clases.enCurso(o, ahora) ? o.clase.fin : o.clase.inicio)
                         .font(.system(.headline, design: .rounded)).monospacedDigit().minimumScaleFactor(0.6)
-                    Text(o.clase.sigla ?? o.clase.ramo).font(.system(size: 11, weight: .medium))
+                    Text(o.clase.sigla ?? "clase").font(.system(size: 11, weight: .medium))
                         .lineLimit(1).minimumScaleFactor(0.6).privacySensitive()
                 }
                 .padding(6)
@@ -939,15 +1020,7 @@ struct ProximaClaseVista: View {
         .accessibilityLabel(o.map { Clases.enCurso($0, ahora) ? "En clase de \($0.clase.ramo) hasta las \($0.clase.fin)" : "\($0.clase.ramo) a las \($0.clase.inicio)" } ?? corto)
     }
 
-    var vacio: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("PRÓXIMA CLASE").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            Text(motivo.titulo).font(.subheadline)
-            if let d = motivo.detalle { Text(d).font(.caption).foregroundStyle(.secondary) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    var vacio: some View { VacioVista(etiqueta: "PRÓXIMA CLASE", titulo: motivo.titulo, detalle: motivo.detalle) }
 }
 
 struct ProximaClaseWidget: Widget {
@@ -1300,7 +1373,7 @@ struct HoyEnLaUVista: View {
                 .accessibilityLabel("\(titular). \(bajada)")
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(titular).font(.headline).widgetAccentable().lineLimit(1)
+                    Text(titular).font(.headline).widgetAccentable().lineLimit(1).minimumScaleFactor(0.75)
                     Text(bajada).font(.subheadline).lineLimit(2).privacySensitive()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1316,10 +1389,10 @@ struct HoyEnLaUVista: View {
                 VStack(alignment: .leading, spacing: 12) {
                     resumen.fixedSize(horizontal: false, vertical: true)
                     Divider()
-                    lista(Array(personas.prefix(6)))
+                    LasQueQuepan(maximo: min(personas.count, 6)) { n in lista(Array(personas.prefix(n))) }
                 }
             default:
-                resumen
+                if personas.isEmpty { VacioVista(etiqueta: "HOY EN LA U", titulo: titular, detalle: bajada) } else { resumen }
             }
         }
         .widgetURL(URL(string: "cl.gradehub.app://amigos"))
