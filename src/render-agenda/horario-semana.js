@@ -55,11 +55,16 @@ const minutosHorario=h=>{const [a,b]=h.split(':').map(Number);return a*60+b;};
 // pinta; las semanas pasadas se ven como fueron.
 function clasesTerminadasHorario(ahora=new Date()){
   if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;
+  // El cierre de 2026-2 no apaga las clases de los ramos de 2027-1 ya cargados:
+  // esas parten en su fecha (fechaEnPeriodoClases). Y los de 2026-2 que siguen
+  // sin archivar en marzo ya terminaron.
+  const ramos=ordenPeriodo(S.periodoRamos),hoy=ordenPeriodo(codigoPeriodo(semester()));
+  if(ramos!==null&&ramos!==hoy)return ramos<hoy;
   try{return typeof clasesTerminadas==='function'&&clasesTerminadas(ahora);}catch(e){return false;}
 }
 function bloquesSemanaHorario(ramos,lunes,ahora=new Date()){
   const porDia=new Map(),desde=clasesTerminadasHorario(ahora)?isoHoyAgenda(ahora):null;
-  DIAS_HORARIO.forEach(([d],i)=>(desde&&sumarDiasAgenda(lunes,i)>=desde?[]:clasesDeFechaHorario(ramos,sumarDiasAgenda(lunes,i))).forEach(c=>{
+  DIAS_HORARIO.forEach(([d],i)=>(desde&&sumarDiasAgenda(lunes,i)>=desde?[]:!fechaEnPeriodoClases(sumarDiasAgenda(lunes,i),S.periodoRamos)?[]:clasesDeFechaHorario(ramos,sumarDiasAgenda(lunes,i))).forEach(c=>{
     if(!porDia.has(d))porDia.set(d,[]);
     porDia.get(d).push({ramo:c.ramo,bloque:c.bloque,clase:c,ini:minutosHorario(c.inicio),fin:minutosHorario(c.fin)});
   }));

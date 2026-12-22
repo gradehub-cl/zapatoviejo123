@@ -7,9 +7,10 @@ function limpiarTextoProfesor(valor,maximo){
 
 
 let profesorSolicitud=0;
+function ramoEsDeEsteSemestre(r){return typeof periodoReporte!=='function'||periodoReporte(r)===semester();}
 function contextoDocente(r){
   const seccion=Number(r&&r.seccion);
-  if(!currentUser||!r||!S.ramos.includes(r)||!Number.isInteger(seccion)||seccion<1||seccion>999)return null;
+  if(!currentUser||!r||!S.ramos.includes(r)||!ramoEsDeEsteSemestre(r)||!Number.isInteger(seccion)||seccion<1||seccion>999)return null;
   return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:semester()};
 }
 function errorDocente(error){
@@ -61,7 +62,7 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
   const abierta=calificacionAbiertaRamo(r);
   boton.innerHTML='<span aria-hidden="true">★</span><span>Calificar profesor</span>';
   if(!contexto){
-    if(!abierta)return;
+    if(!abierta||!ramoEsDeEsteSemestre(r))return;
     boton.innerHTML='<span aria-hidden="true">★</span><span>Calificar</span>';
     boton.hidden=false;boton.onclick=()=>abrirSeccionParaCalificar(r);return;
   }
@@ -104,7 +105,7 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
 // siendo opcional para llevar el ramo; solo se necesita para identificar al profe.
 function abrirSeccionParaCalificar(r){
   const cuenta=currentUser&&currentUser.id,periodo=semester(),tenant=S.tenant;
-  if(!cuenta||!S.ramos.includes(r)||currentRamoId!==r.id)return;
+  if(!cuenta||!S.ramos.includes(r)||!ramoEsDeEsteSemestre(r)||currentRamoId!==r.id)return;
   // El horario puede escribir la sigla con prefijo: el de la FEN dice ENMEM1505.
   const prefijo=PREFIJO_SIGLA_HORARIO[tenant];
   const sigla=prefijo!=null?String(siglaDeRamo(r,tenant)||'').toUpperCase():'',codigo=(prefijo||'')+sigla;
