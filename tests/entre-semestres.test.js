@@ -94,7 +94,12 @@ app(true);vm.runInContext('pintarSemestresInicio()',ctx);
 chk('el gráfico aparece en la app con 2 semestres',el('home-semestres').hidden===false&&/Promedio por semestre/.test(el('home-semestres').innerHTML));
 chk('lleva a ver y editar los semestres',/Ver y editar tus semestres/.test(el('home-semestres').innerHTML));
 vm.runInContext('S.historial=S.historial.slice(0,1)',ctx);vm.runInContext('pintarSemestresInicio()',ctx);
-chk('con un solo semestre no hay gráfico',el('home-semestres').hidden===true);
+// Sin gráfico, pero con la entrada: Estadísticas es «Ramos y profes» mientras no
+// hay ramos, y quien archivaba su primer semestre no tenía cómo verlo ni corregirlo.
+chk('con un solo semestre no hay gráfico',!/Promedio por semestre/.test(el('home-semestres').innerHTML));
+chk('con un solo semestre igual se puede ver y editar',el('home-semestres').hidden===false&&/semestres-inicio-ver/.test(el('home-semestres').innerHTML));
+chk('sin semestres archivados no hay nada que ver',vm.runInContext('__h=S.historial;S.historial=[];pintarSemestresInicio();S.historial=__h;1',ctx)===1&&el('home-semestres').hidden===true);
+chk('con ramos en curso tampoco sale: está Estadísticas',vm.runInContext('S.ramos=[__ramo(9,5)];pintarSemestresInicio();S.ramos=[];1',ctx)===1&&el('home-semestres').hidden===true);
 app(false);vm.runInContext('S.historial.push({id:"h0",label:"2025-2",archivedAt:1,ramos:[__ramo(5,5)]});pintarSemestresInicio()',ctx);
 chk('en la web también hay gráfico en Inicio',el('home-semestres').hidden===false);
 
