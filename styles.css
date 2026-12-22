@@ -9020,9 +9020,15 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 .centro-link-gris{color:var(--fg2);}
 .centro-campo{display:block;margin-bottom:4px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 .centro-campo input.modal-input{display:block;width:100%;margin-top:6px;}
-.centro-carreras{margin:0 0 14px;padding:0;border:0;max-height:180px;overflow:auto;}
+.centro-carreras{min-width:0;margin:0 0 14px;padding:0;border:0;}
 .centro-carreras legend{margin-bottom:6px;font-size:.8125rem;font-weight:600;color:var(--fg2);}
 .centro-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.9375rem;color:var(--fg);}
+.centro-check[hidden]{display:none;}
+.centro-carreras-buscar.modal-input{display:block;width:100%;margin:0 0 6px;}
+.centro-carreras-lista{max-height:220px;overflow:auto;}
+#screen-ramo #ramo-centro.ramo-centro{margin:16px 16px 0;}
+.inv-qr .centro-link{margin-top:0;}
+.inv-qr .centro-link+.centro-link{margin-top:-10px;}
 .centro-check input{width:20px;height:20px;accent-color:var(--primary);}
 .centro-error{min-height:1em;margin:0 0 8px;color:var(--red);font-size:.8125rem;}
 .centro-link-invitacion{margin:0 0 14px;padding:12px;border-radius:10px;background:var(--muted);font-size:.8125rem;word-break:break-all;font-variant-numeric:tabular-nums;}
@@ -9050,6 +9056,7 @@ a.centro-link-a{display:flex;align-items:center;justify-content:center;text-deco
 .centro-sigla{margin-left:4px;color:var(--fg2);font-size:.8125rem;font-weight:500;font-variant-numeric:tabular-nums;}
 .centro-accion.centro-accion-borde{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--border2);border-radius:12px;}
 .centro-fila-campos .centro-campo-ancho{grid-column:span 2;}
+.centro-fila-campos .centro-campo-todo{grid-column:1/-1;}
 .centro-fila-campos.centro-fila-dos{grid-template-columns:repeat(2,minmax(0,1fr));}
 .home-centro-acciones button.home-centro-voy{color:var(--primary);}
 .home-centro-acciones button.home-centro-voy[aria-pressed="true"]{color:var(--fg);}
@@ -9074,7 +9081,7 @@ a.centro-link-a{display:flex;align-items:center;justify-content:center;text-deco
 .centro-barra-bajo{background:var(--red);}
 .centro-barra-borde{background:var(--yellow);}
 textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min-height:96px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--fg);resize:vertical;font:inherit;font-size:1rem;}
-.centro-campo select.modal-input{display:block;width:100%;margin-top:6px;min-height:44px;}
+.centro-campo select.modal-input{display:block;width:100%;margin-top:6px;min-height:44px;padding:0 10px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;font-size:1rem;font-weight:500;}
 .centro-fila-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .home-centro{display:flex;flex-direction:column;gap:10px;margin:12px 20px 0;}
 .home-centro[hidden]{display:none;}

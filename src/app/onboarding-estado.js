@@ -119,6 +119,8 @@ function initCarreraGrid(){
     carrerasDeclarables(selectedTenant).some(c=>c.malla===selectedCarrera&&(c.desdeIngreso||c.hastaIngreso))){
     selectedCarrera=null;selectedCarreraNombre=null;
   }
+  // QR de bienvenida de un centro de una sola carrera: la deja elegida.
+  if(typeof sugerirCarreraBienvenida==='function')sugerirCarreraBienvenida();
   const busqueda=document.getElementById('ob-carrera-busqueda');
   if(busqueda)busqueda.hidden=!todas.length;
   // Universidad sin catálogo: no hay lista que buscar, así que el campo para
