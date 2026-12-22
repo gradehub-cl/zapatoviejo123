@@ -43,4 +43,10 @@ console.log('\n=== Escape y pestañas ===');
 console.log('\n=== Solo en computador ===');
 {const a=arnes({nativa:true});a.ids['screen-ramo'].classList.add('active');a.tecla('Escape');a.tecla('PageDown');chk('la app nativa no cambia (su Atrás manda un Escape)',!a.hechos.length);}
 {const a=arnes({mouse:false});a.tecla('PageDown');chk('sin mouse no se interviene',!a.hechos.length);}
+// Todo src/ comparte ámbito global: una función con nombre repetido pisa a la
+// otra sin error (pasó con appALaVista, que ya era de Amigos).
+{const leer=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?leer(path.join(d,f.name)):f.name.endsWith('.js')?[fs.readFileSync(path.join(d,f.name),'utf8')]:[]);
+ const todo=leer(path.join(__dirname,'..','src')).join('\n'),nombres=[...src.slice(ini,fin).matchAll(/^function (\w+)/gm)].map(m=>m[1]);
+ const repetidos=nombres.filter(n=>[...todo.matchAll(new RegExp('^(?:async )?function '+n+'\\b','gm'))].length!==1);
+ chk('ninguna función de este bloque repite nombre en src/'+(repetidos.length?': '+repetidos:''),nombres.length>5&&!repetidos.length);}
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);

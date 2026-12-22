@@ -199,7 +199,7 @@ function enComputadorWeb(){
   return typeof document!=='undefined'&&typeof matchMedia==='function'&&!enAppNativa()&&matchMedia('(hover:hover) and (pointer:fine)').matches;
 }
 // Dentro de la app: ni landing, ni acceso, ni onboarding.
-function appALaVista(){
+function appAbiertaEnPantalla(){
   const app=document.querySelector('.app');
   if(!app||document.documentElement.classList.contains('landing'))return false;
   if(['auth','onboard','reset','loading','app-error'].some(p=>document.getElementById('screen-'+p)?.classList.contains('active')))return false;
@@ -215,7 +215,7 @@ function capaEncima(){
 function zonaConScroll(){
   if(document.getElementById('confirm-overlay')?.classList.contains('open'))return null;
   if(document.getElementById('modal')?.classList.contains('open'))return document.querySelector('#modal .modal-sheet');
-  if(capaEncima()||!appALaVista())return null;
+  if(capaEncima()||!appAbiertaEnPantalla())return null;
   const ramo=document.getElementById('screen-ramo');
   const pantalla=ramo?.classList.contains('active')?ramo:document.getElementById('screen-'+currentTab);
   return pantalla?.querySelector(':scope > .scroll')||null;
@@ -270,12 +270,12 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
     if(e.defaultPrevented||e.isComposing||!enComputadorWeb()||esCampoDeTexto(e.target))return;
     if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&/^Digit[1-9]$/.test(e.code||'')){
       const tab=NAV_TABS[Number(e.code.slice(5))-1];
-      if(!tab||habiaCapa||!appALaVista())return;
+      if(!tab||habiaCapa||!appAbiertaEnPantalla())return;
       e.preventDefault();showTab(tab);document.getElementById('nav-'+tab)?.focus({preventScroll:true});return;
     }
     if(e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.key==='Escape'){
-      if(habiaCapa||!appALaVista()||!document.getElementById('screen-ramo')?.classList.contains('active'))return;
+      if(habiaCapa||!appAbiertaEnPantalla()||!document.getElementById('screen-ramo')?.classList.contains('active'))return;
       e.preventDefault();goHome();return;
     }
     if(desplazarConTeclado(e))e.preventDefault();
