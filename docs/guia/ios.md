@@ -298,7 +298,10 @@ personas ni promedios. `id` identifica una ocurrencia (ramo, bloque, fecha); si
 la clase se movió de día, termina en `:<fecha original>`. Se omiten las clases
 marcadas «no voy» y las de feriados nacionales (`FERIADOS_CHILE`), y se aplican
 los `cambios` de ese día. Al cerrar el semestre las listas van vacías y el
-resumen agrega `clasesTerminadas: true`.
+resumen agrega `clasesTerminadas: true`. `conHorario` dice si algún ramo tiene
+horario: en un receso `clasesProximas` también viene vacía y no por eso falta.
+Al volver a la app después de diez minutos el resumen se manda de nuevo
+(`refrescarWidgetsAlVolver`), aunque no se haya guardado nada.
 
 - `clasesHoy`: todas las clases de la fecha chilena de generación, incluso las
   terminadas, ordenadas por inicio, fin y ramo. Inicio muestra solo las que no
