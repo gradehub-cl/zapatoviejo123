@@ -19,10 +19,12 @@ function resumenRamoDisponible(d){return d?.disponible===true&&Number.isSafeInte
 const decimalRamo=n=>n!=null&&n!==''&&Number.isFinite(Number(n))?Number(n).toFixed(1).replace('.',','):'—';
 function bloqueRamoValido(b){return !!b&&Number.isSafeInteger(b.total)&&b.total>=PISO_OPINIONES_RAMO;}
 // «7 de 9 dicen que no se toma asistencia»: un hecho, contado entre quienes se acuerdan.
+// Con una sola voz al frente va en singular: «1 de 1 dice…» (lo lee VoiceOver).
 function asistenciaRamoTexto(b){
  const si=Number(b?.asistencia?.si),no=Number(b?.asistencia?.no);
  if(!Number.isSafeInteger(si)||!Number.isSafeInteger(no)||si<0||no<0||si+no<PISO_OPINIONES_RAMO||si+no>b.total)return '';
- return si>=no?`${si} de ${si+no} dicen que se toma asistencia`:`${no} de ${si+no} dicen que no se toma asistencia`;
+ const n=Math.max(si,no);
+ return `${n} de ${si+no} ${n===1?'dice':'dicen'} que ${si>=no?'':'no '}se toma asistencia`;
 }
 function horasRamoTexto(b){
  const lista=Array.isArray(b?.carga)?b.carga:[];let mejor=null;

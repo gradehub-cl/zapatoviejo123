@@ -104,6 +104,31 @@ console.log('\nGuardar sin pisar');
   chk('aplicar de nuevo no pisa: solo llena la casilla libre que quedaba',otra.puestas===1&&rs[0].categorias[1].notas.length===1&&rs[0].categorias[3].notas.length===3);
 }
 
+console.log('\nEscala de 0 a 100 (USM)');
+{
+  const tenantAntes=run('S.tenant');
+  run(`S.tenant='usm'`);
+  const larga=extraer('Cálculo Inventado'+T+'I1'+T+'62\nCálculo Inventado'+T+'I2'+T+'48');
+  chk('USM larga: 62 y 48 son notas',larga.length===2&&larga[0].valor===62&&larga[1].valor===48&&larga[1].evaluacion==='I2');
+  const ancha=extraer(['Ramo'+T+'I1'+T+'I2'+T+'Examen','Cálculo Inventado'+T+'62'+T+'48'+T+'70,5'].join('\n'));
+  chk('USM ancha: el encabezado da las evaluaciones',ancha.length===3&&ancha[0].valor===62&&ancha[1].valor===48&&ancha[2].valor===70.5);
+  const pct=extraer(['I1'+T+'20%'+T+'62','I2'+T+'30%'+T+'48'].join('\n'));
+  chk('USM: «20%» sigue sin ser nota',pct.length===2&&pct[0].valor===62&&pct[1].valor===48);
+  const conEnc=extraer(['Evaluación'+T+'Ponderación'+T+'Nota','I1'+T+'20'+T+'62','I2'+T+'30'+T+'48'].join('\n'));
+  chk('USM: la columna «Ponderación» sin % no es nota',conEnc.length===2&&conEnc[0].valor===62&&conEnc[1].valor===48);
+  const sinEnc=extraer(['I1'+T+'30'+T+'62','I2'+T+'30'+T+'48','Examen'+T+'40'+T+'55'].join('\n'));
+  chk('USM: sin encabezado, la columna que suma 100 junto a otra nota es ponderación',sinEnc.length===3&&sinEnc.map(n=>n.valor).join()==='62,48,55');
+  const suma100=extraer('I1'+T+'62\nI2'+T+'38');
+  chk('USM: notas solas que suman 100 siguen siendo notas',suma100.length===2&&suma100[1].valor===38);
+  const filaPond=extraer(['Ramo'+T+'I1'+T+'I2','Ponderación'+T+'40'+T+'60','Cálculo Inventado'+T+'62'+T+'48'].join('\n'));
+  chk('USM ancha: la fila «Ponderación» no es un ramo',filaPond.length===2&&filaPond.every(n=>n.ramo==='Cálculo Inventado'));
+  chk('USM: fuera de 0 a 100 no entra',extraer('I1'+T+'101\nI2'+T+'250').length===0);
+  const c=calzar('Cálculo Inventado'+T+'I1'+T+'62',ramos());
+  chk('USM: 62 calza con Interrogación 1',c[0].estado==='lista'&&c[0].catId==='c11'&&c[0].valor===62);
+  run(`S.tenant=${JSON.stringify(tenantAntes)}`);
+  chk('de vuelta en 1 a 7, «54» no es nota',extraer('I2'+T+'54').length===0);
+}
+
 console.log('\nPantalla');
 {
   run(`S={...S,tenant:'uc',userName:'Persona Sintética',ramos:${JSON.stringify(ramos())},historial:[]}`);

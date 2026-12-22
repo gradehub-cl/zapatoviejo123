@@ -41,7 +41,9 @@ run(`catalogRamosUniversidad=()=>[
   {nombre:'Razonamiento Cuantitativo con Datos II',sigla:'',semestre:2,propio:true,tienePreset:false},
   {nombre:'Taller de Introducción a los Negocios', sigla:'',semestre:3,propio:true,tienePreset:false},
   {nombre:'Microeconomía I',          sigla:'',semestre:3,propio:true,tienePreset:false},
-  {nombre:'Ética',                    sigla:'',semestre:4,propio:true,tienePreset:false}
+  {nombre:'Ética',                    sigla:'',semestre:4,propio:true,tienePreset:false},
+  {nombre:'Taller Escénico I: La Escena Cerrada', sigla:'TEA101',semestre:1,propio:true,tienePreset:false},
+  {nombre:'Taller Escénico II: La Escena Abierta',sigla:'TEA102',semestre:2,propio:true,tienePreset:false}
 ];`);
 const buscar = q => run(`searchCatalog(${JSON.stringify(q)},'uai','X',2)`).map(r => r.nombre);
 const primero = q => buscar(q)[0] || null;
@@ -51,6 +53,22 @@ chk('«matematicas avanzadas 2» encuentra el II', primero('matematicas avanzada
 chk('«matematicas avanzadas II» sigue encontrando el II', primero('matematicas avanzadas II') === 'Matemáticas Avanzadas II');
 chk('«matematica avanzada 2», en singular, también', primero('matematica avanzada 2') === 'Matemáticas Avanzadas II');
 chk('«micro 1» sigue encontrando Microeconomía I', primero('micro 1') === 'Microeconomía I');
+
+// El romano con subtítulo lleva la puntuación pegada —«II:»— y así no se
+// reconocía como nivel: «actuacion 2» no encontraba «Actuación II: La Escena
+// Realista», estando en el catálogo. El índice de búsqueda separa esa
+// puntuación; el nombre que se muestra y se guarda no cambia.
+console.log('\n=== El nivel cuando el nombre sigue con un subtítulo ===');
+chk('«taller escenico 2» encuentra el II con subtítulo', primero('taller escenico 2') === 'Taller Escénico II: La Escena Abierta');
+chk('«taller escenico ii» también', primero('taller escenico ii') === 'Taller Escénico II: La Escena Abierta');
+chk('«taller escenico 2 la escena», siguiendo con el subtítulo', primero('taller escenico 2 la escena') === 'Taller Escénico II: La Escena Abierta');
+chk('«taller escenico ii: la escena», con los dos puntos escritos', primero('taller escenico ii: la escena') === 'Taller Escénico II: La Escena Abierta');
+chk('«taller escenico 1» trae el I y no el II', (() => {
+  const r = buscar('taller escenico 1');
+  return r[0] === 'Taller Escénico I: La Escena Cerrada' && !r.includes('Taller Escénico II: La Escena Abierta');
+})());
+chk('por sigla se sigue encontrando', primero('tea102') === 'Taller Escénico II: La Escena Abierta');
+chk('sin número aparecen los dos talleres', buscar('taller escenico').length === 2);
 
 console.log('\n=== Una preposición distinta no borra el ramo ===');
 chk('«razonamiento cuantitativo de datos 2» encuentra el que dice «con»',
@@ -67,7 +85,7 @@ chk('sin número aparecen los dos niveles', (() => {
 })());
 // Los enlaces se sacan de la CONSULTA, no del nombre del ramo. Si alguien
 // escribe solo palabras de enlace no puede calzar con el catálogo entero.
-chk('una consulta de puros enlaces no devuelve todo', buscar('de la').length < 6);
+chk('una consulta de puros enlaces no devuelve todo', buscar('de la').length < 8);
 // Un token suelto no puede calzar por partes con cualquier cosa.
 chk('«2» solo no arrastra todos los niveles', (() => {
   const r = buscar('2');

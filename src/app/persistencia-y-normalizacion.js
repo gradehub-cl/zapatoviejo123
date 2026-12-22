@@ -803,7 +803,34 @@ function normalize(data) {
   if(data.horariosGuardados!==undefined)data.horariosGuardados=copiarHorariosGuardados(data.horariosGuardados);
   // Fechas de toma de ramos (tomas-ramos.js, 2026-12-17). Igual: solo si existe.
   if(data.tomasRamos!==undefined)data.tomasRamos=copiarTomasRamos(data.tomasRamos);
+  // Ajustes de «Planifica tu carrera» (src/plan-carrera/). Igual: solo si existe.
+  if(data.planCarrera!==undefined){
+    const plan=copiarPlanCarrera(data.planCarrera);
+    if(plan)data.planCarrera=plan;else delete data.planCarrera;
+  }
   return data;
+}
+// Saneo de S.planCarrera: lo que la persona ajustó en su plan, no el plan (se
+// arma cada vez). Vale solo para la carrera con que se guardó. Los ramos van
+// por nombre normalizado (planClave) y en mapas, no en listas: así el sync
+// junta lo que cambió en dos dispositivos clave por clave.
+function copiarPlanCarrera(v){
+  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.carrera!=='string'||!v.carrera)return null;
+  const out={carrera:v.carrera.slice(0,120)},entero=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+  const periodo=x=>typeof x==='string'&&/^20\d{2}-[12]$/.test(x);
+  const mapa=(m,claveOk,valorOk)=>{
+    if(!m||typeof m!=='object'||Array.isArray(m))return null;
+    const pares=Object.entries(m).filter(([k,x])=>claveOk(k)&&valorOk(x)).slice(0,200);
+    return pares.length?Object.fromEntries(pares):null;
+  };
+  const ramo=k=>k.length>0&&k.length<=160&&k!=='__proto__';
+  if(v.modo==='rapido')out.modo='rapido';
+  if(entero(v.carga,1,400)){out.carga=v.carga;out.porCreditos=v.porCreditos===true;}
+  if(entero(v.electivos,0,40))out.electivos=v.electivos;
+  const estados=mapa(v.estados,ramo,x=>x==='aprobado'||x==='falta'||x==='no'),desde=mapa(v.desde,ramo,periodo);
+  const dicta=mapa(v.dicta,ramo,x=>x===1||x===2||x==='ambos'),pausas=mapa(v.pausas,periodo,x=>x===true);
+  if(estados)out.estados=estados;if(desde)out.desde=desde;if(dicta)out.dicta=dicta;if(pausas)out.pausas=pausas;
+  return out;
 }
 // Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.
 function copiarTomasRamos(v){

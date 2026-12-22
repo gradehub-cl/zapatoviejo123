@@ -11,7 +11,7 @@ function resumenSemanaHTML(pendientes){
   if(!resumen)return '';
   return `<div class="ag-list-hd ag-week-hd">
     <span class="section-hd-title">Próximos 7 días</span>
-    <span class="ag-count">${resumen.cantidad} eval. · ${resumen.peso===null?'peso variable':resumen.peso+'%'}</span>
+    <span class="ag-count">${resumen.cantidad} eval. · ${resumen.peso===null?'peso variable':pesoTexto(resumen.peso)+'%'}</span>
   </div>`;
 }
 

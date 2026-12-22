@@ -47,6 +47,11 @@ run("agendaVista='evaluaciones'");
 run('esCuentaProfesor=()=>true');
 chk('el profesor sigue con la lista, sin pestañas',run('pintarVistaAgenda()')==='lista'&&get('agenda-vista').hidden===true);
 run('esCuentaProfesor=()=>false');
+const etiq=sala=>run(`etiquetaClaseSemana({ramo:{nombre:'R'},bloque:{tipo:'Cátedra'},clase:{inicio:'08:20',fin:'09:30',sala:${JSON.stringify(sala)}}},'lunes')`);
+chk('VoiceOver: «Sala B12» no se lee «sala Sala B12»',!/sala Sala/i.test(etiq('Sala B12'))&&/, Sala B12/.test(etiq('Sala B12')));
+chk('VoiceOver: «Lab 3» no se lee «sala Lab 3»',!/sala Lab/i.test(etiq('Lab 3'))&&/, Lab 3/.test(etiq('Lab 3')));
+chk('VoiceOver: «K201» sigue diciendo «Sala K201»',/, Sala K201$/.test(etiq('K201')));
+chk('VoiceOver: sin sala no agrega nada',!/sala/i.test(etiq('')));
 
 console.log('\n=== Día ===');
 let dia=run(`diaAgendaHTML('2026-11-18',${AHORA})`);

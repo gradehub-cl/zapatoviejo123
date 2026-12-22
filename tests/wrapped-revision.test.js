@@ -132,6 +132,38 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   mostrar([ramo('actual',null)]);set('S.historial',[{label:'2026-2',ramos:[ramo('anterior')]}]);
   assert.equal(run('ramosWrapped().actual'),true);assert.equal(run('cierreWrapped(ramosWrapped()).listo'),false);
  });
+ check('sietes, primera nota y apodo miran solo los ramos del resumen',()=>{
+  // Pauta propia: una categoría por nota, con fecha. Datos sintéticos.
+  const con=(nombre,notas,extra={})=>({id:nombre,nombre,color:'#456789',creditos:null,origen:null,gates:[],...extra,
+   categorias:notas.map(([valor,fecha],i)=>({id:nombre+i,nombre:'Prueba '+(i+1),peso:100/notas.length,directNota:true,notas:[{id:nombre+'n'+i,nombre:'Prueba '+(i+1),valor,peso:1,fecha}]}))});
+  const propios=()=>[con('Cálculo sintético',[[5,'2026-08-20'],[5.5,'2026-09-20']]),con('Álgebra sintética',[[4.5,'2026-10-05'],[6,'2026-11-05']])];
+  const extras=(rs,tenant)=>{mostrar(rs,tenant);return run('extrasWrapped(datosWrapped(S.ramos),S.ramos)');};
+  const limpio=(d,fuera,caso)=>{
+   assert.notEqual(d.primera.ramo,fuera,caso+': la primera nota no es de un ramo que no está en la hoja');
+   assert.ok(!d.valores.includes(7),caso+': los 7 del ramo de fuera no se cuentan');
+   assert.equal(d.nNotas,d.valores.length,caso+': los extras miran las mismas notas que «N notas anotadas»');
+   assert.doesNotMatch(JSON.stringify(d.numeros),/siete|seguidas/,caso+': sin «sietes» ni racha de notas ajenas');
+   assert.notEqual(d.personalidad.nombre,'Siete sin miedo',caso);
+   assert.ok(d.ranking.every(x=>x.nombre!==fuera)&&d.laminas.every(l=>l.r.nombre!==fuera),caso+': el ramo sigue fuera del resumen');
+  };
+  // Un ramo excluido del promedio académico (UAI), con tres sietes en agosto.
+  const deporte=con('Deporte sintético',[[7,'2026-08-03'],[7,'2026-08-10'],[7,'2026-08-17']],{exclusionPromedio:'educacion_fisica'});
+  const d=extras([deporte,...propios()],'uai');
+  assert.deepEqual(run('ramosDelPromedio(S.ramos).map(r=>r.nombre)'),['Cálculo sintético','Álgebra sintética'],'el ramo excluido queda fuera del promedio');
+  limpio(d,'Deporte sintético','excluido');
+  assert.equal(d.primera.ramo,'Cálculo sintético');assert.equal(d.primera.valor,5);
+  assert.deepEqual([...d.valores],[5,5.5,4.5,6]);assert.equal(d.mejor.valor,6);
+  assert.equal(d.personalidad.nombre,'A tu ritmo');
+  // Control: sin el ramo excluido sale exactamente lo mismo.
+  assert.equal(JSON.stringify(d),JSON.stringify(extras(propios(),'uai')),'el ramo excluido no cambia nada del resumen');
+  // Un ramo que aporta a otro tampoco entra por su cuenta: su nota ya va dentro.
+  const lab=con('Laboratorio sintético',[[7,'2026-08-03'],[7,'2026-08-10'],[7,'2026-08-17']]);
+  const fisica=con('Física sintética',[[5,'2026-08-20'],[5.5,'2026-09-20']],{aporta:{ramo:'Laboratorio sintético',peso:30}});
+  const a=extras([lab,fisica,con('Álgebra sintética',[[4.5,'2026-10-05'],[6,'2026-11-05']])],'uc');
+  assert.deepEqual(run('ramosDelPromedio(S.ramos).map(r=>r.nombre)'),['Física sintética','Álgebra sintética'],'el laboratorio es aporte de Física');
+  limpio(a,'Laboratorio sintético','aporte');
+  assert.equal(a.primera.ramo,'Física sintética');assert.deepEqual([...a.valores],[5,5.5,4.5,6]);
+ });
  // La comprobación ocurre antes de cualquier comparación o revelación.
  mostrar([ramo('parcial',null)]);let modales=0,llamadas=0,ramoAbierto;
  const abrirModal=ctx.openModal,abrirRamo=ctx.openRamo,cerrarModal=ctx.closeModal,comparar=ctx.comparacionWrapped;

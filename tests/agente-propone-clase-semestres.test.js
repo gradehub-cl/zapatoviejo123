@@ -135,6 +135,26 @@ const LUNES = '2026-12-14';
   await new Promise(r => setTimeout(r, 0));
   const despues = get('home-agente').innerHTML;
   chk('si ya está hecho, se cierra solo', !/Semestres anteriores/.test(despues) && !/Suspendida/.test(despues) && app.rpcs.filter(x => x.a && x.a.p_accion === 'aplicada').length === 2);
+  // Un semestre que todavía tiene sus ramos sin archivar: la propuesta espera.
+  app.rpcs.length = 0;
+  run(`semestreReal=semestreEnCursoAvance;semestreEnCursoAvance=()=>'2026-2'`);
+  app.filas = [{ id: ID2, tipo: 'semestres', ramo: 'Semestres anteriores', ramo_key: 'historial', fuente: 'Ficha', evaluaciones: [{ anio: 2026, periodo: '2', ramos: [{ nombre: 'Curso C', nota: 5 }] }] }];
+  await run('cargarPropuestasPautaAgente()');
+  await new Promise(r => setTimeout(r, 0));
+  chk('una propuesta del semestre en curso no se muestra ni se da por aplicada', !/Semestres anteriores/.test(get('home-agente').innerHTML) && !app.rpcs.some(x => x.a && x.a.p_accion));
+  run(`semestreEnCursoAvance=()=>'TAV 2027';renderAgenteInicio()`);
+  chk('y aparece cuando ese semestre cierra', /1 ramo de 2026-2/.test(get('home-agente').innerHTML));
+  run('semestreEnCursoAvance=semestreReal');
+  console.log('\n=== El conector y la app cortan en el mismo semestre ===');
+  const cortes = [];
+  for (const dia of ['2026-11-20', '2026-12-14', '2026-12-15', '2027-01-10', '2027-02-28', '2027-03-01', '2027-07-14', '2027-07-15', '2027-08-02'])
+    for (const periodoRamos of [null, '2026-2', '2027-1', '2027-2']) {
+      const e = { tenant: 'uc', historial: [], ramos: periodoRamos ? [{ id: 'r1' }] : [], periodoRamos };
+      app.e = ctx.e = e;
+      const enApp = run(`ordenSemestre(semestreEnCursoAvance(e,new Date('${dia}T12:00:00')))`), enConector = vm.runInContext(`ordenSemestreEnCurso(e,'${dia}')`, ctx);
+      if (enApp !== enConector) cortes.push(`${dia} ${periodoRamos}: ${enApp} ≠ ${enConector}`);
+    }
+  chk('mismo corte en cada fecha' + (cortes.length ? ': ' + cortes.join('; ') : ''), !cortes.length);
   app.filas = [{ id: ID, tipo: 'clase', ramo: 'Curso sintético', ramo_key: 'SYN100', fuente: 'Correo', evaluaciones: { fecha: LUNES, inicio: '11:00', sala: 'B1' } }];
   await run('cargarPropuestasPautaAgente()');
   run(`abrirPropuestaClase('${ID}')`);

@@ -53,10 +53,13 @@ function animarPromedio(el,antes,despues,tipo,ramo){
 function mostrarEcoGpa(antes,despues){
   if(!cambioDePromedio(antes,despues))return;
   document.getElementById('grade-gpa-echo')?.remove();
+  // Mismo redondeo que Inicio: si las dos cifras se ven iguales, no hay aviso.
+  const a=fmtPromedio(antes),d=fmtPromedio(despues);
+  if(a===d)return;
   const fila=document.querySelector('.ramo-hero-num-row');if(!fila)return;
   const eco=document.createElement('span');
   eco.id='grade-gpa-echo';eco.className='grade-gpa-echo';eco.setAttribute('role','status');
-  eco.textContent=`Promedio general ${nf(antes)} → ${nf(despues)}`;
+  eco.textContent=`Promedio general ${a} → ${d}`;
   fila.appendChild(eco);
 }
 function calificacionConceptual(raw,tenant){
@@ -112,9 +115,15 @@ function conceptosNota(tenant){
   const tenantActual=typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null);
   return Object.keys(CALIFICACIONES_CONCEPTUALES_POR_TENANT[tenantActual]||{});
 }
+// «1,0 – 7,0» o «0 – 100»: la escala de la universidad para rotular un campo.
+// Sale de GH_REGLAS_NOTA_POR_TENANT, igual que `rangoNotasTexto()` en el error.
+function rangoNotasEtiqueta(tenant){
+  const e=gh_reglasNota(typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null)).grade_scale,d=e.max>10?0:1;
+  return nf(e.min,d)+' – '+nf(e.max,d);
+}
 function etiquetaNotaEntrada(tenant){
   const conceptos=conceptosNota(tenant);
-  return `Nota (1,0 – 7,0${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
+  return `Nota (${rangoNotasEtiqueta(tenant)}${conceptos.length?', '+conceptos.slice(0,-1).join(', ')+(conceptos.length>1?' o ':'')+conceptos[conceptos.length-1]:''})`;
 }
 function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decimal';}
 // Editar en la fila una nota numérica pide el teclado decimal, igual que «+ Nota».
@@ -186,6 +195,8 @@ function asignarPuntosNota(n,puntos){
   if(puntos)n.puntos={...puntos};else delete n.puntos;
   return n;
 }
-function textoPuntosNota(p){if(p.lineal)return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} puntos`;return `${nf(p.obtenido,Number.isInteger(p.obtenido)?0:1)} de ${nf(p.total,Number.isInteger(p.total)?0:1)} pts con ${nf(p.exigencia,Number.isInteger(p.exigencia)?0:1)} %`;}
+// Los puntos se anotan con hasta dos decimales: el aviso los dice como se
+// escribieron (38,25 no pasa a 38,3). Math.round por el punto flotante.
+function textoPuntosNota(p){const t=x=>nf(x,Number.isInteger(x)?0:Math.round(x*100)%10?2:1);if(p.lineal)return `${t(p.obtenido)} de ${t(p.total)} puntos`;return `${t(p.obtenido)} de ${t(p.total)} pts con ${t(p.exigencia)} %`;}
 // initials recibe texto plano; esc() se aplica después sobre el resultado
 function initials(s){return s.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();}

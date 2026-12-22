@@ -29,12 +29,14 @@ function ramosSinFinalEntreSemestres(estado=S){
 function planPorInscribir(estado=S,ahora=Date.now()){
   const plan=typeof planParaTomas==='function'?planParaTomas(estado):null;
   if(!plan||!(plan.ramos||[]).length||plan.periodo===semester())return null;
-  if((estado.horariosGuardados||[]).some(g=>g&&(g.inscritos||[]).length))return null;
-  return tomasOrdenadas(estado).length&&!proximaToma(estado,ahora)?null:plan;
+  if(planesProximoSemestre(estado).some(g=>(g.inscritos||[]).length))return null;
+  return tomasOrdenadas(estado,ahora).length&&!proximaToma(estado,ahora)?null:plan;
 }
 // Los cuatro pasos, como datos: la pantalla solo los dibuja. Función pura.
 function pasosEntreSemestres(estado=S){
-  const h=(estado.historial||[])[0]||{},guardados=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
+  // Solo los planes del semestre que viene: los del anterior siguen guardados y
+  // marcaban «Arma tu horario» e «Inscribe tus ramos» como hechos.
+  const h=(estado.historial||[])[0]||{},guardados=typeof planesProximoSemestre==='function'?planesProximoSemestre(estado):[];
   const armado=guardados.length>0,inscrito=guardados.some(g=>Array.isArray(g.inscritos)&&g.inscritos.length);
   const prom=typeof gpaHistorial==='function'?gpaHistorial(h):null,n=(h.ramos||[]).length,faltan=ramosSinFinalEntreSemestres(estado).length;
   // Solo la UC trae requisitos y secciones; en las otras se arma a mano. El NRC

@@ -13,8 +13,8 @@ function claveRecordatorioNota(e){
 function recordatoriosNotasFaltantes(ahora=new Date()){
   if(esCuentaProfesor())return [];
   const descartadas=descartesRecordatoriosNotas(),porRamo=new Map(),silenciadasProfesor=typeof descartesRecordatorioProfesor==='function'?descartesRecordatorioProfesor():new Set();
-  // Días de calendario locales: un cambio de hora no convierte siete días en ocho.
-  const hoy=Date.UTC(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+  // Días de calendario de Chile, como e.fecha: ni la zona del teléfono ni un cambio de hora convierten siete días en ocho.
+  const hoy=Date.parse(fechaHorarioChile(ahora)+'T00:00:00Z');
   for(const e of agendaEvents()){
     if(!e.pending||!/^\d{4}-\d{2}-\d{2}$/.test(e.fecha||''))continue;
     const [a,m,d]=e.fecha.split('-').map(Number),fecha=new Date(Date.UTC(a,m-1,d));

@@ -179,7 +179,8 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
         visibles.map((e,i)=>{
           const fantasma=plegada&&i===AGENDA_RESTANTES_VISIBLES;
           const fila=agendaEventoHTML(e,agendaItemHTML(e,medidorRamoAgendaHTML),porVenir);
-          return fantasma?fila.replace('class="ag-event ','class="ag-event ag-event-fantasma '):fila;
+          // La asomada no se toca ni se lee: el botón de abajo es el que despliega.
+          return fantasma?fila.replace('class="ag-event ','inert aria-hidden="true" class="ag-event ag-event-fantasma '):fila;
         }).join('')}`;
       if(plegada){
         html+=`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-restantes">Ver ${ocultas} más</button>`;
