@@ -1506,7 +1506,7 @@ async function cargarHorarioGuardado(){
   const estado=S,cuenta=proximoDueno(),firma=JSON.stringify(plan);
   try{
     showToast('Cargando tu horario…');
-    // Un plan hecho a mano no tiene sección: sus bloques son el horario.
+    // Un plan hecho a mano no viene de BuscaCursos: sus bloques son el horario.
     const deCatalogo=plan.manual?plan.ramos.map(()=>null):await Promise.all(plan.ramos.map(r=>
       proponerHorarioDesdeCatalogo({tenant:S.tenant,sigla:r.sigla,seccion:r.seccion,periodo:plan.periodo}).catch(()=>null)));
     const ahora=horarioGuardadoParaCargar();
@@ -1516,7 +1516,7 @@ async function cargarHorarioGuardado(){
       if(!plan.manual&&S.tenant!=='uc')return {nombre:r.nombre||r.sigla,sigla:r.sigla,seccion:r.seccion,horario:armadorManualHorarioRamo(plan.bloques.filter(b=>b.sigla===r.sigla))};
       if(plan.manual){
         const sigla=r.sigla!==armadorManualClave('',r.nombre)?r.sigla:'';
-        return {nombre:r.nombre||r.sigla,sigla,seccion:null,horario:armadorManualHorarioRamo(plan.bloques.filter(b=>b.sigla===r.sigla))};
+        return {nombre:r.nombre||r.sigla,sigla,seccion:Number.isInteger(r.seccion)&&r.seccion>0?r.seccion:null,horario:armadorManualHorarioRamo(plan.bloques.filter(b=>b.sigla===r.sigla))};
       }
       const celdas=deCatalogo[i]&&deCatalogo[i].celdas.length?deCatalogo[i].celdas
         :plan.bloques.filter(b=>b.sigla===r.sigla).map(b=>({dia:b.dia,mod:b.modulo,tipo:TIPOS_BUSCACURSOS[b.tipo]||'',sala:''}));
