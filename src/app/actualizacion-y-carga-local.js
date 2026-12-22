@@ -135,4 +135,7 @@ if(loaded){S={...S,...loaded};}
 // Solo si cargó bien: si no, S no sale de ese texto y no hay base común.
 notarDiscoPestana(loaded?copiaLocalCruda:null);
 selectedTenant=S.tenant||'fen';applyTheme();
-initSemGrid();renderTenantPick();initCarreraGrid();
+// Las listas del onboarding las arma obIniciar() al entrar a él. A quien ya lo
+// terminó no se le arman: medir esa lista obligaba al navegador a calcular la
+// página entera antes de tiempo, en cada apertura.
+if(!S.onboardingDone){initSemGrid();renderTenantPick();initCarreraGrid();}
