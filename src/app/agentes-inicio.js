@@ -626,14 +626,16 @@ function quitarPropuestaSemestres(id){
   propuestasSemestresAgente={uid:propuestasSemestresAgente.uid,filas:propuestasSemestresAgente.filas.filter(p=>p.id!==id)};
 }
 function filasNuevasSemestres(p){
-  const actual=semester();
+  const actual=semestreEnCursoAvance();
   return p.filas.filter(f=>!bloqueoAvance(f,S.historial,actual));
 }
 function semestresPendientesInicio(){
   const out=[];
   for(const p of propuestasSemestresVigentes().slice()){
     const nuevas=filasNuevasSemestres(p);
-    // Ya los cargó por su cuenta: no queda nada que agregar.
+    // Ya los cargó por su cuenta: no queda nada que agregar. Si lo que falta es
+    // del semestre en curso, la propuesta espera a que lo archive.
+    if(!nuevas.length&&p.filas.some(f=>bloqueoAvance(f,S.historial,semestreEnCursoAvance())==='en-curso'))continue;
     if(!nuevas.length){
       quitarPropuestaSemestres(p.id);
       Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:p.id,p_accion:'aplicada'})).catch(()=>{});
@@ -647,7 +649,7 @@ function semestresPendientesInicio(){
 function abrirPropuestaSemestres(id){
   const p=propuestasSemestresVigentes().find(x=>x.id===id);
   if(!p){showToast('Esa propuesta ya no está disponible');renderAgenteInicio();return;}
-  const actual=semester();
+  const actual=semestreEnCursoAvance();
   const conDatos=p.filas.map(f=>({...f,
     creditos:f.creditos!==null?f.creditos:(typeof creditosDe==='function'?creditosDe(f.nombre,S.tenant,null,f.sigla||undefined)??null:null),
     bloqueo:bloqueoAvance(f,S.historial,actual),marcada:true}));

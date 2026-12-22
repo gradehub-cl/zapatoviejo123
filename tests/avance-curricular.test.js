@@ -96,6 +96,22 @@ assert.deepEqual(leerAvance('202320 TST1000 Nota inválida 7,1\n202320 TST2000 N
   assert.equal(b('2025-1',hist),null);
 }
 
+// Hasta qué semestre se puede importar, según la fecha y los ramos actuales.
+{
+  const tope=(fecha,estado={ramos:[]})=>{ctx.__e={tenant:'uc',historial:[],...estado};return run(`semestreEnCursoAvance(__e,new Date(${JSON.stringify(fecha)}))`);};
+  const con=periodoRamos=>({ramos:[{id:'r1'}],periodoRamos});
+  assert.equal(tope('2026-11-20T12:00:00'),'2026-2');
+  assert.equal(tope('2026-12-20T12:00:00'),'TAV 2027','sin ramos, 2026-2 ya cerró');
+  assert.equal(tope('2027-01-10T12:00:00'),'TAV 2027');
+  assert.equal(tope('2027-04-10T12:00:00'),'2027-1');
+  assert.equal(tope('2027-07-20T12:00:00'),'2027-2');
+  // Con los ramos de 2026-2 sin archivar, importarlo lo dejaría repetido.
+  assert.equal(tope('2027-01-10T12:00:00',con('2026-2')),'2026-2');
+  assert.equal(tope('2027-03-10T12:00:00',con('2026-2')),'2026-2');
+  // Ya cargó los de 2027-1: 2026-2 se puede traer, 2027 todavía no.
+  assert.equal(tope('2027-01-10T12:00:00',con('2027-1')),'TAV 2027');
+}
+
 // Lo viejo no queda arriba de lo nuevo, y lo existente sigue intacto.
 {
   ctx.__h=[{id:'a',label:'2026-1',gpa:5.1,ramos:[{id:'x'}]},{id:'raro',label:'Mi semestre raro'},{id:'b',label:'2024-1'}];
