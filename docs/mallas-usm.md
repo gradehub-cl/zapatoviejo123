@@ -8,6 +8,9 @@ Revisión del 2026-12-14. Fuentes:
 - El PDF «Descarga la malla académica» de cada ficha diurna (SharePoint de
   Admisión USM, archivos `<CARRERA>_2026.pdf`, 49 de 50 bajados; el de Minas no
   abre).
+- Para Minas (plan 2025), la imagen oficial de la malla
+  ([`INGENIERIA-CIVIL-DE-MINAS2026.webp`](https://usm.cl/wp-content/uploads/2026/08/INGENIERIA-CIVIL-DE-MINAS2026.webp),
+  «imagen web 2026»), en vez del PDF roto.
 - [«Proceso Cambio de Plan de Estudios» 2026-1](https://dee.usm.cl/wp-content/uploads/2026/01/2026-1-Proceso-Cambio-Plan-de-Estudios-Consideraciones-Estudiantes-VF.pdf)
   de la Dirección de Estudios: qué carreras tienen plan rediseñado y desde qué
   año (2025: las civiles salvo Mecánica y Civil, más Plan Común y Comercial;
@@ -23,7 +26,7 @@ Revisión del 2026-12-14. Fuentes:
   civiles todavía muestra el plan antiguo de 11–12 semestres; el PDF 2026 trae
   el nuevo de 10. Ing. Civil en Biotecnología no está en la lista de cambio de
   plan y va con una sola opción, del PDF.
-- `mallas-usm.js`: 68 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usm.js`: 69 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` donde la duración es menor a 10: técnicos 4, ejecuciones
   vespertinas 6, ingenierías y licenciaturas de 8, Químico y Lic. en Ciencias 9,
   Plan Común 4.
@@ -48,8 +51,8 @@ Revisión del 2026-12-14. Fuentes:
 - Erratas corregidas: Proyecto de Titulo → Título, Elementos de Maquina →
   Máquina, Humanistico → Humanístico, Química Sociedad → Química y Sociedad,
   Oleohidraúlicos → Oleohidráulicos, Minerología → Mineralogía, Termodinámina →
-  Termodinámica, «Dirección Estratégica l» → I, coma suelta en «Modelación
-  Ambiental». En Ing. Civil Ambiental antigua, 11°, la tabla pega dos ramos
+  Termodinámica, Númerico → Numérico (Minas plan 2025), «Dirección
+  Estratégica l» → I, coma suelta en «Modelación Ambiental». En Ing. Civil Ambiental antigua, 11°, la tabla pega dos ramos
   («Proyecto de Titulación I Evaluación de Proyectos (Inglés)»): quedan como dos.
 
 ## Sin malla (se declaran y los ramos se agregan a mano)
@@ -58,7 +61,6 @@ Revisión del 2026-12-14. Fuentes:
 |---|---|
 | Arquitectura | hasta 2025 |
 | Ingeniería Civil | hasta 2025 |
-| Ingeniería Civil de Minas (plan 2025) | desde 2025 |
 | Ingeniería Civil Industrial Vespertina (ICIPEV) | todos |
 | Ingeniería Civil Mecánica | hasta 2025 |
 | Ingeniería Civil Plan Común | hasta 2024 |
@@ -66,15 +68,14 @@ Revisión del 2026-12-14. Fuentes:
 | Ingeniería Comercial Vespertina (ICV) | todos |
 | Ingeniería en Diseño de Productos | hasta 2025 |
 
-Por qué: Minas (plan 2025) tiene el enlace al PDF roto; Arquitectura, Civil,
-Mecánica, Diseño de Productos, Plan Común y Comercial no publican su plan
+Por qué: Arquitectura, Civil, Mecánica, Diseño de Productos, Plan Común y Comercial no publican su plan
 antiguo; las dos vespertinas por trimestres (ICIPEV 11, ICV 9) se dejan sin
 malla en vez de forzar trimestres a semestres.
 
 ## Mallas
 
-El hash es SHA-256 (primeros 16 caracteres) del PDF, o de la tabla web leída
-como JSON ordenado, para saber si la fuente cambió en una próxima revisión.
+El hash es SHA-256 (primeros 16 caracteres) del PDF, de la imagen o de la
+tabla web leída como JSON ordenado, para saber si la fuente cambió en una próxima revisión.
 
 | Opción | Ingreso | Código | Fuente | Semestres | Ramos | SHA-256 |
 |---|---|---|---|---|---|---|
@@ -84,6 +85,7 @@ como JSON ordenado, para saber si la fuente cambió en una próxima revisión.
 | Ingeniería Civil Ambiental | hasta 2024 | `USM-INGENIERIA-CIVIL-AMBIENTAL` | tabla web | 12 | 59 | `a2b22f92c8cc3074` |
 | Ingeniería Civil Ambiental (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-AMBIENTAL-2025` | PDF 2026 | 10 | 53 | `121b570b559d4bf4` |
 | Ingeniería Civil de Minas | hasta 2024 | `USM-INGENIERIA-CIVIL-DE-MINAS` | tabla web | 11 | 51 | `cfaa504730c5d384` |
+| Ingeniería Civil de Minas (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-DE-MINAS-2025` | imagen web 2026 | 10 | 56 | `209bfd1d84d1f77e` |
 | Ingeniería Civil Eléctrica | hasta 2024 | `USM-INGENIERIA-CIVIL-ELECTRICA` | tabla web | 12 | 59 | `0e3773da46e571ca` |
 | Ingeniería Civil Eléctrica (plan 2025) | desde 2025 | `USM-INGENIERIA-CIVIL-ELECTRICA-2025` | PDF 2026 | 10 | 54 | `5eec679f36a1dc1c` |
 | Ingeniería Civil Electrónica | hasta 2024 | `USM-INGENIERIA-CIVIL-ELECTRONICA` | tabla web | 12 | 44 | `10350fcb74dfa204` |
@@ -157,3 +159,16 @@ los PDF con `pdftotext -bbox-layout`, asignando cada bloque a la columna «N
 SEMESTRE» más cercana. El PDF de Física (plan 2025) trae los ramos como imagen
 y `pdftotext` no los saca: se leyó a la vista, casillero por casillero
 (páginas 2 y 3), el 2026-12-20.
+
+Minas (plan 2025), el 2026-12-22: la tabla «Plan de Estudios» de la ficha es
+el plan antiguo (igual a `USM-INGENIERIA-CIVIL-DE-MINAS`) y el PDF sigue sin
+abrir, así que se transcribió a mano la imagen oficial de la malla (2500×1165,
+10 semestres), casillero por casillero. Su pie menciona el Magíster en Ciencias
+de la Ingeniería Metalúrgica y la Ing. Civil Metalúrgica como «alternativas de
+estudio» del Departamento, pero los ramos son de Minas (Introducción a la
+Minería, Métodos de Explotación, Planificación y Diseño de Minas, Actividad de
+Titulación I y II) y no los de `USM-INGENIERIA-CIVIL-METALURGICA-2025`; el
+primer año es el común de las civiles (plan 2025), con «Proyecto Inicial» en 1°
+e «Introducción a la Programación» en 2°, como en la imagen. Fuera: Electivo
+(9° y 10°), Electivo Disciplinar (8°) y Práctica I y II. Errata corregida:
+«Modelamiento Númerico» → Numérico; asterisco de «Minas Subterráneas*» quitado.

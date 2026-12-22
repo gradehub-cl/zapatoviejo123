@@ -1,4 +1,4 @@
-// La USM entra con 68 mallas de sus fichas de admisión (mallas-usm.js): la
+// La USM entra con 69 mallas de sus fichas de admisión (mallas-usm.js): la
 // tabla «Plan de Estudios» y, para los planes rediseñados en 2025 y 2026, el PDF
 // de la ficha, separados por año de ingreso. Lo que no puede pasar: que una carrera
 // prometa una malla que no está, que la malla traiga casilleros que no son
@@ -27,14 +27,14 @@ vm.runInContext(fs.readFileSync(raiz+'mallas-usm.js','utf8'),ctx);
 const MU=run('MALLAS_USM_EXTRA'),usm=run('CARRERAS_DECLARABLES.usm');
 
 const conMalla=usm.filter(c=>c.malla);
-assert.equal(conMalla.length,68,'68 opciones con malla');
+assert.equal(conMalla.length,69,'69 opciones con malla');
 assert.equal(usm.length,77,'77 opciones declarables');
 for(const c of conMalla)assert.ok(MU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-usm.js');
 assert.equal(Object.keys(MU).sort().join(),conMalla.map(c=>c.malla).sort().join(),'sin mallas que nadie declara');
 assert.equal(new Set(usm.map(c=>c.n)).size,usm.length,'sin carreras repetidas');
 // submit_catalog_report rechaza p_carrera de más de 80 caracteres (consenso_periodo.sql).
 for(const c of conMalla)assert.ok(c.malla.length<=80,c.malla+' pasa de 80 caracteres: los reportes de ponderaciones fallarían');
-for(const n of ['Arquitectura','Ingeniería Civil Mecánica','Ingeniería Civil de Minas (plan 2025)','Ingeniería Comercial','Ingeniería Civil Industrial Vespertina (ICIPEV)'])
+for(const n of ['Arquitectura','Ingeniería Civil Mecánica','Ingeniería Comercial','Ingeniería Civil Industrial Vespertina (ICIPEV)'])
   assert.ok(usm.some(c=>c.n===n&&!c.malla),n+' sigue declarable, sin malla');
 
 for(const [k,m] of Object.entries(MU)){
@@ -78,6 +78,15 @@ assert.ok(run("carrerasDeclarables('usm').some(c=>c.malla==='USM-INGENIERIA-CIVI
 const fisica=g=>run(`carrerasDeclarables('usm',${g}).filter(c=>coincideBusquedaCarrera(c,'civil física')).map(c=>c.malla).join()`);
 assert.equal(fisica(2024),'USM-INGENIERIA-CIVIL-FISICA','Civil Física, ingreso 2024: plan antiguo');
 assert.equal(fisica(2025),'USM-INGENIERIA-CIVIL-FISICA-2025','Civil Física, ingreso 2025: plan nuevo');
+// Civil de Minas: el plan 2025 se leyó de la imagen web 2026 de la ficha (el PDF no abre).
+const minas=usm.find(c=>c.n==='Ingeniería Civil de Minas (plan 2025)');
+assert.equal(minas.malla,'USM-INGENIERIA-CIVIL-DE-MINAS-2025','Minas (plan 2025) tiene malla');
+assert.equal(Object.keys(MU['USM-INGENIERIA-CIVIL-DE-MINAS-2025']).map(Number).sort((a,b)=>a-b).join(),'1,2,3,4,5,6,7,8,9,10','Minas (plan 2025): 10 semestres');
+const minas1=run("mallaDeCarrera('usm','USM-INGENIERIA-CIVIL-DE-MINAS-2025')[1]");
+for(const r of ['Comunicación Efectiva en Español / Inglés I','Educación Física I','Proyecto Inicial','Introducción a la Física','Introducción al Cálculo','Álgebra y Geometría'])
+  assert.ok(minas1.includes(r),'Minas (plan 2025), 1°: '+r);
+assert.ok(run("mallaDeCarrera('usm','USM-INGENIERIA-CIVIL-DE-MINAS-2025')[3].includes('Introducción a la Minería')"),'Introducción a la Minería en 3°');
+assert.equal(run("carrerasDeclarables('usm',2024).filter(c=>c.n.startsWith('Ingeniería Civil de Minas')).map(c=>c.malla).join()"),'USM-INGENIERIA-CIVIL-DE-MINAS','Minas, ingreso 2024: plan antiguo intacto');
 assert.equal(run("Object.keys(mallaDeCarrera('usm','USM-INGENIERIA-CIVIL-FISICA-2025')).join()"),'1,2,3,4,5,6,7,8,9,10','Civil Física 2025 va del 1.° al 10.°');
 assert.ok(run("mallaDeCarrera('usm','USM-INGENIERIA-CIVIL-FISICA-2025')[10].includes('Memoria de Título')"),'Memoria de Título en 10°');
 assert.ok(run("mallaDeCarrera('usm','USM-INGENIERIA-CIVIL-FISICA-2025')[6].includes('Física Cuántica I')"),'Física Cuántica I en 6°');
@@ -85,4 +94,4 @@ assert.ok(run("carrerasDeclarables('usm').some(c=>c.n==='Ingeniería Civil Plan 
 
 // El deploy publica el archivo.
 assert.match(fs.readFileSync(raiz+'.github/workflows/deploy.yml','utf8'),/mallas-usm\.js/,'deploy.yml publica mallas-usm.js');
-console.log('OK USM: 68 mallas (planes antiguos y rediseñados), 77 opciones declarables');
+console.log('OK USM: 69 mallas (planes antiguos y rediseñados), 77 opciones declarables');

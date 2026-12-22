@@ -2,10 +2,11 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad Técnica Federico Santa María.
 //
-// Trae 68 mallas de las fichas de admisión (usm.cl/admision/carreras y
+// Trae 69 mallas de las fichas de admisión (usm.cl/admision/carreras y
 // /carreras-vespertinas, leídas el 2026-12-14): la tabla «Plan de Estudios» de
 // la ficha y, para los planes rediseñados de 2025 y 2026 (código terminado en
-// -2025 o -2026), el PDF «Descarga la malla académica». Sin siglas ni créditos.
+// -2025 o -2026), el PDF «Descarga la malla académica» (Minas plan 2025: la
+// imagen de la malla, porque su PDF no abre). Sin siglas ni créditos.
 // El resto de la oferta se declara por su nombre y los ramos se agregan a
 // mano; cuáles y por qué: docs/mallas-usm.md.
 //
@@ -104,6 +105,20 @@ MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-DE-MINAS']={
   9:['Información y Control Financiero','Automatización y Robótica','Simulación y Modelación','Evaluación de Yacimientos y Planificación Minera'],
   10:['Legislación Minera y Laboral','Negocio Minero Sustentable','Taller de Gestión de Proyectos','Trabajo de Titulación I','Seguridad Industrial & Ventilación'],
   11:['Trabajo de Titulación II'],
+};
+
+// Ingeniería Civil de Minas (plan 2025) · imagen web 2026 de la ficha (usm.cl/wp-content/uploads/2026/08/INGENIERIA-CIVIL-DE-MINAS2026.webp); el PDF no abre
+MALLAS_USM_EXTRA['USM-INGENIERIA-CIVIL-DE-MINAS-2025']={
+  1:['Comunicación Efectiva en Español / Inglés I','Educación Física I','Proyecto Inicial','Introducción a la Física','Introducción al Cálculo','Álgebra y Geometría'],
+  2:['Comunicación Efectiva en Español / Inglés II','Educación Física II','Introducción a la Programación','Física General Mecánica','Cálculo en una Variable','Álgebra Lineal'],
+  3:['Análisis Crítico de Texto','Introducción a la Minería','Cálculo en Varias Variables','Calor y Ondas','Química para Ingeniería','Ecuaciones Diferenciales'],
+  4:['Comunicación Efectiva en Español / Inglés III','Métodos de Explotación','Geología para Ingenieros','Electricidad y Magnetismo','Probabilidad y Estadística','Optimización'],
+  5:['Responsabilidad Social y Ética mediante Aprendizaje + Servicio','Operaciones Unitarias en Minería','Mecánica de Rocas','Geomática','Ciencia de Datos','Administración y Sostenibilidad Organizacional'],
+  6:['Comunicación Efectiva en Español / Inglés IV','Fluidodinámica en Minería','Ingeniería de Rocas','Procesamiento de Minerales','Evaluación de Yacimientos','Ingeniería Económica'],
+  7:['Inglés Disciplinar','Ingeniería de Medios Granulares','Ventilación y Servicios Mineros','Procesos Metalúrgicos','Modelamiento Numérico en Mecánica de Rocas','Planificación y Diseño de Minas a Cielo Abierto'],
+  8:['Planificación y Diseño de Minas Subterráneas','Modelación y Simulación en Minería','Procesos Alternativos en Metalurgia','Gestión de Residuos, Aguas y Energía en Minería','Sustentabilidad, Comunidades y Medio Ambiente'],
+  9:['Taller de Proyecto Minero a Cielo Abierto','Economía de Minerales','Actividad de Titulación I','Innovación y Emprendimiento en Minería','Gestión de Operaciones y Proyectos Mineros'],
+  10:['Taller de Proyecto Minero Subterráneo','Legislación y Seguridad Minera','Actividad de Titulación II','Innovaciones Tecnológicas en la Minería'],
 };
 
 // Ingeniería Civil Eléctrica · tabla «Plan de Estudios» de usm.cl/admision/carreras/ingenieria-civil-electrica/
