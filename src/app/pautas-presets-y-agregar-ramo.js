@@ -77,6 +77,11 @@ function presetRamo(nombre,tenant,carrera,ahora,sigla,seccion){
     creditos:(!Array.isArray(def)&&typeof def.creditos==='number')?def.creditos:null};
 }
 
+// El período que tendrá un ramo agregado ahora (periodoDeRamo, antes de crearlo).
+function periodoDeRamoNuevo(){return (S.ramos||[]).length?periodoDeRamo({id:uid()}):periodoParaRamosNuevos(S);}
+// El programa que entra solo al agregar un ramo. En verano, el del semestre no
+// (esProgramaDeOtroPeriodo, pauta-sugerida.js): se ofrece en la ficha.
+function programaAlAgregar(p){return esProgramaDeOtroPeriodo(p,periodoDeRamoNuevo())?null:p;}
 // La sigla con que se pide el programa al CREAR un ramo del catálogo. Es la
 // misma que `sellarDatosCatalogo` le pone al guardar, y con la que
 // `pautaPendiente` le carga el programa a un ramo vacío en la visita siguiente.
@@ -108,7 +113,8 @@ function datosPautaSeccion(r,contexto){
   if(!o?.tenant||seccionValida(r.seccion)==null)return null;
   const def=pautaOficialDelRamo(r.nombre,o.tenant);
   if(def?.coordinado!==false||r.sigla&&def.sigla&&normName(r.sigla)!==normName(def.sigla))return null;
-  return presetRamo(r.nombre,o.tenant,o.carrera,undefined,r.sigla||null,r.seccion);
+  const p=presetRamo(r.nombre,o.tenant,o.carrera,undefined,r.sigla||null,r.seccion);
+  return esProgramaDeOtroPeriodo(p,periodoReporte(r))?null:p;
 }
 function ramoConNotasSeccion(r){
   const tiene=notas=>(notas||[]).some(n=>typeof n.valor==='number'&&Number.isFinite(n.valor)||tiene(n.subnotas)||tiene(n.notas));
@@ -154,7 +160,7 @@ function confirmAddMalla(){
     // estrella de "pauta oficial" al lado, porque el selector SÍ normaliza.
     const sigla=siglaParaCrearRamo(n,null,S.tenant,S.carrera);
     const presetName=findPresetName(n,S.tenant,S.carrera,sigla);
-    const preset=presetName?presetRamo(presetName,S.tenant,S.carrera,undefined,sigla):null;
+    const preset=programaAlAgregar(presetName?presetRamo(presetName,S.tenant,S.carrera,undefined,sigla):null);
     S.ramos.push({id:uid(),nombre:n,color:nextRamoColor(n),origen:origenActual(n),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
   });
@@ -236,7 +242,7 @@ function renderCatalogResults(q){
   };
   repintarAlCargarMallas(S.tenant,repintar);
   repintarAlCargarCursosUC(S.tenant,repintar,q,S.carrera);
-  const yaTengo=new Set(S.ramos.map(r=>normName(r.nombre)));
+  const yaTengo=new Map(S.ramos.map(r=>[normName(r.nombre),r]));
   let res=searchCatalog(q,S.tenant,S.carrera,S.careerSemestre);
   if(S.tenant==='uc'&&!String(q||'').trim())res=priorizarFrecuentesUc(res,yaTengo);
   res=res.slice(0,6);
@@ -252,7 +258,7 @@ function renderCatalogResults(q){
   // bajo cada resultado, ya en «Otra / no sé» sin haberlo tocado (Martín,
   // 2026-12-07). Los demás se agregan al tocarlos, como siempre.
   box.innerHTML=res.map((r,i)=>{
-    const tengo=yaTengo.has(normName(r.nombre));
+    const mio=yaTengo.get(normName(r.nombre)),tengo=!!mio,repite=tengo&&ramoDeOtroPeriodo(mio);
     const seccion=tengo?'':selectorSeccionRamoHTML(r.nombre,S.tenant,S.carrera,r.sigla,'agregar-seccion-'+i);
     const agregar=`addFromCatalogCodificado('${obCodificarNombre(r.nombre)}','${obCodificarNombre(r.sigla||'')}')`;
     const accion=tengo?'disabled':seccion?`aria-expanded="false" aria-controls="agregar-desplegable-${i}" onclick="desplegarSeccionCatalogo(this)"`:`onclick="${agregar}"`;
@@ -261,9 +267,19 @@ function renderCatalogResults(q){
         <span class="cat-hit-name">${esc(r.nombre)}</span>
         <span class="cat-hit-meta">${obCatalogMeta(r)}</span>
       </span>
-      ${tengo?'<span class="cat-hit-tag">ya lo tienes</span>':'<span class="chevron-r">+</span>'}
-    </button>${seccion?`<div class="cat-hit-desplegable" id="agregar-desplegable-${i}" hidden>${seccion}<button type="button" class="btn-primary cat-hit-agregar" onclick="${agregar}">Agregar ${esc(r.nombre)}</button></div>`:''}</div>`;
+      ${tengo?`<span class="cat-hit-tag">${repite?'en tu '+esc(etiquetaDeCodigo(periodoDeRamo(mio),S.tenant)):'ya lo tienes'}</span>`:'<span class="chevron-r">+</span>'}
+    </button>${seccion?`<div class="cat-hit-desplegable" id="agregar-desplegable-${i}" hidden>${seccion}<button type="button" class="btn-primary cat-hit-agregar" onclick="${agregar}">Agregar ${esc(r.nombre)}</button></div>`:''}${repite?repetirRamoHTML(mio):''}</div>`;
   }).join('');
+}
+// Quien reprobó en 2026-2 y toma el mismo ramo en TAV veía «ya lo tienes» y no
+// podía avanzar: el de antes sigue en Inicio hasta que se archiva su semestre.
+function ramoDeOtroPeriodo(r){
+  const suyo=ordenPeriodo(periodoDeRamo(r)),nuevo=ordenPeriodo(periodoDeRamoNuevo());
+  return suyo!==null&&nuevo!==null&&suyo<nuevo;
+}
+function repetirRamoHTML(r){
+  const antes=etiquetaDeCodigo(periodoDeRamo(r),S.tenant),ahora=etiquetaDeCodigo(periodoDeRamoNuevo(),S.tenant);
+  return `<div class="cat-hit-repetir"><p>Para tomarlo de nuevo en ${esc(ahora)}, primero archiva ${esc(antes)}.</p><button type="button" class="docente-link" onclick="confirmArchiveSemester()">Archivar ${esc(antes)}</button></div>`;
 }
 
 // Agrega directo desde el catálogo, con sello de procedencia y preset si existe
@@ -299,12 +315,13 @@ function crearRamoDesdeCatalogo(nombre,sigla,seccion){
   // elegida en Agregar ramo) entra la pauta de ESA sección, si tiene programa.
   if(referencia&&seccion===undefined)seccion=seccionElegidaRamo(nombre,S.tenant,S.carrera,sigla);
   seccion=referencia&&pautasPorSeccionEnUso()?seccionValida(seccion):null;
-  const preset=general||(seccion!=null?presetRamo(referencia.nombre,S.tenant,S.carrera,undefined,siglaFinal,seccion):null);
+  const programa=general||(seccion!=null?presetRamo(referencia.nombre,S.tenant,S.carrera,undefined,siglaFinal,seccion):null);
+  const preset=programaAlAgregar(programa);
   const fila=S.tenant==='uc'?cursoUcCompleto(nombre,siglaFinal):null;
   // Los créditos de la pauta mandan: buscada sin sigla, la fila del catálogo
   // puede ser la del homónimo (TEB110 tiene 8; TTF012, 10).
-  const creditos=typeof preset?.creditos==='number'?preset.creditos:typeof referencia?.creditos==='number'?referencia.creditos
-    :fila&&typeof fila[2]==='number'?fila[2]:creditosDe(nombre,S.tenant,preset,siglaFinal,S.carrera);
+  const creditos=typeof programa?.creditos==='number'?programa.creditos:typeof referencia?.creditos==='number'?referencia.creditos
+    :fila&&typeof fila[2]==='number'?fila[2]:creditosDe(nombre,S.tenant,programa,siglaFinal,S.carrera);
   const ramo={
     id:uid(),nombre:nombreFinal,color:nextRamoColor(nombreFinal),sigla:siglaFinal,
     creditos,...(seccion!=null?{seccion}:{}),origen:origenActual(nombreFinal,siglaFinal),
