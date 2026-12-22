@@ -37,13 +37,14 @@ function wrappedDisponible(hoy){
   return iso>=WRAPPED_DESDE&&iso<WRAPPED_HASTA;
 }
 
-// Los ramos actuales; si ya se archivaron, solo el último del período de esta
+// Los ramos actuales; si ya se archivaron, los del período de esta
 // campaña. Nunca se reemplaza una cuenta parcial con un semestre anterior.
 function ramosWrapped(){
   // Un ramo vacío también pertenece al cierre: no se oculta detrás del último
   // archivado ni se elimina del resumen para hacer pasar una cuenta parcial.
-  const h=(S.historial||[])[0];
-  const archivado=h&&h.label===WRAPPED_PERIODO&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
+  // No siempre es el primero: una TAV archivada en enero queda encima.
+  const h=(S.historial||[]).find(x=>x&&x.label===WRAPPED_PERIODO);
+  const archivado=h&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
   // Al archivar, la app ofrece armar el semestre siguiente: esos ramos nuevos
   // (vacíos o de verano) no son el cierre de la campaña. Si el semestre de la
   // campaña ya está archivado desde noviembre, el resumen es ese. Un archivo

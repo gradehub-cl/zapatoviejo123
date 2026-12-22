@@ -83,6 +83,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   const viejo={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,12),ramos:[ramo('archivado',5.5)]};
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[viejo]});
   assert.equal(run('ramosWrapped().actual'),false);assert.equal(run('ramosWrapped().ramos[0].id'),'archivado');
+  set('S',{...run('freshState()'),tenant:'uc',ramos:[],historial:[{id:'t',label:'TAV 2027',archivedAt:Date.UTC(2027,0,28),ramos:[ramo('tav',4)]},viejo]});
+  assert.equal(run('ramosWrapped()&&ramosWrapped().ramos[0].id'),'archivado','una TAV archivada en enero no lo esconde');
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,archivedAt:Date.UTC(2026,8,15)}]});
   assert.equal(run('ramosWrapped().actual'),true,'un archivo de septiembre no reemplaza el semestre en curso');
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,label:'2026-1'}]});
