@@ -57,7 +57,7 @@ console.log('\n=== Y se le puede corregir de qué semestre es ===');
  'aniosSemestre','selectorSemestreHTML','openRenombrarHistModal','repintarSelectorHistRename',
  'setAnioHistRename','setPeriodoHistRename','confirmRenombrarHist','semester',
  'alternarBuscadorHistRename','limpiarErrorHistRename','agregarRamoHistRename','quitarRamoHistRename',
- 'ordenSemestre','insertarEnHistorial'].forEach(n=>{
+ 'ordenSemestre','insertarEnHistorial','etiquetaHistRename'].forEach(n=>{
   const src=saca(n);
   if(!src){console.log('  FAIL falta la función '+n);fail++;return;}
   vm.runInContext(src,ctx);
@@ -93,6 +93,14 @@ chk('un ramo en blanco no queda fijo a mano', !('avgOverride' in b.ramos[1]));
 campos['m-hist-ren-nota-0']={value:'9',focus(){}};
 corre("openRenombrarHistModal('b')");
 corre("confirmRenombrarHist('b')");
+// «2o sem 2025», escrito antes del selector: corregir una nota lo renombraba.
+b.label='2o sem 2025';campos['m-hist-ren-nota-0']={value:'5,6',focus(){}};
+corre("openRenombrarHistModal('b')");corre("confirmRenombrarHist('b')");
+chk('corregir una nota no le cambia el nombre al semestre', b.label==='2o sem 2025' && b.ramos[0].avgOverride===5.6);
+corre("openRenombrarHistModal('b')");corre("setAnioHistRename('2025')");corre("setPeriodoHistRename('2')");corre("confirmRenombrarHist('b')");
+chk('elegir el semestre sí', b.label==='2025-2');
+b.label='2023-1';b.ramos[0].avgOverride=5.5;campos['m-hist-ren-nota-0']={value:'9',focus(){}};
+corre("openRenombrarHistModal('b')");corre("confirmRenombrarHist('b')");
 chk('una nota fuera de escala no se guarda', b.ramos[0].avgOverride===5.5 && /Cálculo/.test(campo.textContent||''));
 // Con nota del portal, esa es la que se ve y la que se corrige: avgOverride no la mueve.
 b.ramos[1].notaOficial=5.0;
