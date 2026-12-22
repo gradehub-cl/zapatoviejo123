@@ -1,8 +1,9 @@
 # Mallas PUCV: fuentes y decisiones
 
-Revisión del 2026-12-14. Entra toda la oferta de pregrado de
-[pucv.cl/pucv/pregrado](https://www.pucv.cl/pucv/pregrado): 89 opciones
-declarables, 81 con malla (3798 ramos en total). Las menciones y
+Revisión del 2026-12-14, vuelta a comparar el 2026-12-22 (los 82 PDF tenían el
+mismo SHA-256). Entra toda la oferta de pregrado de
+[pucv.cl/pucv/pregrado](https://www.pucv.cl/pucv/pregrado): 90 opciones
+declarables, 86 con malla. Las menciones y
 especializaciones con plan propio (Agronomía, Educación Básica, Educación
 Especial, Física, Artes Musicales, Tecnología Médica) son opciones aparte, con
 alias al nombre de la carrera para que el buscador las junte.
@@ -48,6 +49,10 @@ PYMES) y números romanos en mayúscula. «ESTADIS- TICA» (corte de línea) se 
 |---|---|---|---|---|---|---|
 | Ingeniería Civil | `PUCV-INGENIERIA-CIVIL` | [`plan_de_estudios_ingenieria_civil_pucv_2021.pdf`](https://eic.pucv.cl/wp-content/uploads/2022/12/plan_de_estudios_ingenieria_civil_pucv_2021.pdf) | DRA 2/2020 | 49 | 11 | `1aaaa6fbbaa31952de47b0708cb9579ff53419f6fb81ca1351ba65170c9c4a75` |
 | Arquitectura | `PUCV-ARQUITECTURA` | [`arquitectura_act__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150608/20150608153026/arquitectura_act__1_.pdf) | DRA 35/2017 mod. por DRA 9/2023 | 41 | 11 | `3d26f03ed80efc03ef7442cf4d38da13e91142e3b2adfbffed0b7ef181cf89ba` |
+| Diseño | `PUCV-DISENO` | [`diseno_act__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150608/20150608161054/diseno_act__1_.pdf) | DRA 37/2017 mod. por DRA 10/2023 | 32 | 10 | `f216bef9663edaf59161af7bc19d121bc9fdf823fe5edb01aad24a9ddd3668bb` |
+| Licenciatura en Filosofía | `PUCV-LICENCIATURA-EN-FILOSOFIA` | [`licenciatura_en_filosofia_act__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150611/20150611141119/licenciatura_en_filosofia_act__1_.pdf) | DRA 53/2021 | 40 | 8 | `e738e926eeeae0ef4c7895401d8f7ea0e2e7b810b29bcf9ac957c0b4325534d4` |
+| Licenciatura en Lingüística y Literatura Hispanoamericana | `PUCV-LICENCIATURA-EN-LINGUISTICA-Y-LITERATURA-HISPANOAMERICANA` | [`licenciatura_en_linguistica_y_literatura_hispanoamericana_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150611/20150611144523/licenciatura_en_linguistica_y_literatura_hispanoamericana_act.pdf) | DRA 44/2024 mod. por DRA 52/2025 | 38 | 8 | `9c7f965a06f0d09917e1aca91d30e382f60d5bd9e1c742684cca6f70b985a0bc` |
+| Licenciatura en Lingüística Aplicada | `PUCV-LICENCIATURA-EN-LINGUISTICA-APLICADA` | [`licenciatura_en_linguistica_aplicada_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150611/20150611144523/licenciatura_en_linguistica_aplicada_act.pdf) | DRA 35/2024 mod. por DRA 51/2025 | 38 | 8 | `d7eefa5586d0b1b7e178db9f35457364bda005b6ddc829fbc81d675197a01c40` |
 | Licenciatura en Arte | `PUCV-LICENCIATURA-EN-ARTE` | [`licenciatura_en_arte_act__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150608/20150608163933/licenciatura_en_arte_act__1_.pdf) | DRA 65/2016 mod por DRA 8/2023 | 46 | 8 | `f2a08d3fb988da9de1b614f325b22aa3077b6b84bfe3395da3fb2aa355c2502e` |
 | Bachillerato en Ciencias | `PUCV-BACHILLERATO-EN-CIENCIAS` | [`bachillerato_en_ciencias_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150609/20150609231856/bachillerato_en_ciencias_act.pdf) | DRA 62/2004 mod. por DRA 4/2011, DRA 29/2014, DRA 24/2017, DRA 50/2018 y DRA 36/2021 | 6 | 4 | `2da71b839c0451ae14060b4f60c73b03a0f3c2bd9f1b79e6e8fe23c9b8a9aaf9` |
 | Pedagogía en Matemáticas | `PUCV-PEDAGOGIA-EN-MATEMATICAS` | [`pedagogia_en_matematicas_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150608/20150608174905/pedagogia_en_matematicas_act.pdf) | DRA 52/2021 | 44 | 10 | `540847216f16745ff8fb92aa130f70a158f3ffffc76e90fde13d59f7e5124eeb` |
@@ -63,6 +68,7 @@ PYMES) y números romanos en mayúscula. «ESTADIS- TICA» (corte de línea) se 
 | Química y Farmacia | `PUCV-QUIMICA-Y-FARMACIA` | [`quimica_y_farmacia_act.pdf`](https://www.pucv.cl/pucv/site/docs/20250819/20250819211350/quimica_y_farmacia_act.pdf) | — | 48 | 11 | `83c7482afee42e26e13f05d29f4c578bc69848916199696d84a5cdaeb482cef4` |
 | Tecnología Médica mención Bioanálisis Clínico | `PUCV-TECNOLOGIA-MEDICA-MENCION-BIOANALISIS-CLINICO` | [`malla_bioanalisis_2025__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_bioanalisis_2025__1_.pdf) | — | 46 | 10 | `17a45bec4e65c0583060c6d11ba4cfdd5fc94e07172cdbccd32eb49bf1eaeb98` |
 | Tecnología Médica mención Imagenología | `PUCV-TECNOLOGIA-MEDICA-MENCION-IMAGENOLOGIA` | [`malla_imagenologia_2025__1_.pdf`](https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_imagenologia_2025__1_.pdf) | — | 47 | 10 | `0433bdb9325d995633346eafbf40ee1b59f5fc1a5e91017d5023fec42b0fecf1` |
+| Tecnología Médica mención Oftalmología | `PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA` | [`malla_oftalmologia_2025__2_.pdf`](https://www.pucv.cl/pucv/site/docs/20150615/20150615183242/malla_oftalmologia_2025__2_.pdf) | — | 47 | 10 | `98c618e9afbabc59b9e7efff7be3dfbbab412b7ba9f21959c9c19780d93f1b89` |
 | Kinesiología | `PUCV-KINESIOLOGIA` | [`kinesiologia_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150608/20150608171004/kinesiologia_act.pdf) | DRA 42/2016 mod. por DRA 7/2022 | 44 | 10 | `684e27ae4863628a30cb012b9552c75bdbbb4620b063ce000907aa5a978b73f5` |
 | Agronomía especialización Fruticultura | `PUCV-AGRONOMIA-ESPECIALIZACION-FRUTICULTURA` | [`agronomia___especializacion_fruticultura_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150529/20150529162022/agronomia___especializacion_fruticultura_act.pdf) | DRA 2/2013 mod. por DRA 5/2014, DRA 63/2014, DRA 65/2015, DRA 27/2018 y DRA 24/2023 | 56 | 10 | `1a62662225e7caba3ca10d2f9c1ecf8056fb1545f2aa7fad7873b7ef55e26bf0` |
 | Agronomía especialización Gestión Ambiental | `PUCV-AGRONOMIA-ESPECIALIZACION-GESTION-AMBIENTAL` | [`agronomia___especializacion_gestion_ambiental_act.pdf`](https://www.pucv.cl/pucv/site/docs/20150529/20150529162022/agronomia___especializacion_gestion_ambiental_act.pdf) | DRA 2/2013 mod. por DRA 5/2014, DRA 63/2014, DRA 65/2015, DRA 27/2018 y DRA 24/2023 | 56 | 10 | `5bcff6c1038aad6610bc80c4e85a24b21cf852a582729e593404b3f59d639031` |
@@ -164,24 +170,33 @@ como nota al pie de la malla, no como ramo.
 
 ## Pendiente
 
-- **Siglas, créditos y requisitos.** Los 40 programas con identificación los
-  traen (`MAT1001`, 6 créditos PUCV). Hoy la tabla de créditos existe solo para
-  UC y FEN.
+- **Siglas.** Ingeniería Civil tiene las de sus programas
+  (`investigacion/programas-universidades/pucv/programas.tsv`) en
+  `SIGLAS_PUCV_EXTRA`. El programa de Economía dice CIV024 y el de Preparación y
+  Evaluación de Proyectos lo cita como CIV-3024: va CIV3024. Las demás carreras
+  no publican siglas en su plan.
+- **Créditos y requisitos.** Los programas los traen, pero cargar créditos en
+  una carrera cambiaría el promedio de sus cuentas de simple a ponderado.
 - **Pautas.** Solo 11 de los 41 programas nombran porcentajes; el resto dice
   «según las disposiciones del profesor». No se cargó ninguna. El detalle está
   en la [PR #1381](https://github.com/gradehub-cl/zapatoviejo123/pull/1381).
 - **Regla de nota.** No se leyó el reglamento de la PUCV: rige la regla común.
   Varios programas usan `NF = 0,67 NP + 0,33 NE` con eximición, que es compuerta
   de cada pauta, no regla del tenant.
-- **Sin malla (8 opciones):** Diseño (el PDF mezcla el taller por mención con
-  textos de ciclo y los casilleros no se separan bien), Tecnología Médica mención
-  Oftalmología (el PDF intercala los requisitos con los ramos y se pierden
-  ramos), Ingeniería Civil Metalúrgica, Ingeniería Civil en Transporte,
-  Ingeniería Civil Mecánica Vespertina, Licenciatura en Filosofía, Licenciatura
-  en Lingüística y Literatura y Licenciatura en Estudios Teológicos (sus fichas
-  no enlazan plan). Se declaran igual y los ramos se agregan a mano.
-- **Arquitectura:** el PDF comprime las columnas de los semestres 8 a 11; los
-  ramos de esos semestres pueden estar un semestre corridos.
-- **Desarrollo de Videojuegos acceso directo** usa el mismo PDF que la carrera
-  regular (mismo SHA-256): no es opción aparte; su alias «Videojuegos» la encuentra.
+- **Sin malla (4 opciones):** Ingeniería Civil Metalúrgica, Ingeniería Civil en
+  Transporte, Ingeniería Civil Mecánica Vespertina y Licenciatura en Estudios
+  Teológicos, que ya no están en la lista de carreras. Se declaran igual, por
+  las cuentas que las tengan, y los ramos se agregan a mano.
+- **Diseño** se leyó como imagen. **Licenciatura en Filosofía** repite «Historia
+  de la Filosofía Contemporánea 1» en 7.º y 8.º: en 8.º va como 2, igual que las
+  demás series del plan. «Licenciatura en Lingüística y Literatura» son dos
+  planes, con ese nombre como alias.
+- **Tecnología Médica mención Oftalmología:** en la capa de texto del PDF los
+  requisitos se intercalan con los ramos, así que la grilla se leyó como imagen
+  (casillero por casillero). Trabajo de Título cruza 9.º y 10.º y va en 9.º,
+  como en Bioanálisis.
+- **Arquitectura:** los semestres 8 a 11, que el PDF comprime, se revisaron como
+  imagen el 2026-12-22 y están bien.
+- **Desarrollo de Videojuegos acceso directo** tiene su propio PDF desde
+  noviembre de 2026, con el mismo texto que la carrera regular: no es opción aparte; su alias «Videojuegos» la encuentra.
 - **Licencia:** no se localizó una licencia de reutilización.

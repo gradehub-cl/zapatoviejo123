@@ -191,7 +191,8 @@ const CARRERAS_DECLARABLES={
   // Viña del Mar y/o Concepción con el mismo nombre: una opción por carrera,
   // no por sede.
   // Fuera: vespertino, Advance y online, que tienen otra oferta y calendario.
-  // 55 llevan malla (mallas-unab.js, de la ficha de admisión, 2026-12-08); las
+  // Llevan malla (mallas-unab.js, de la ficha y su PDF, 2026-12-22), Tecnología
+  // Médica y Marina Mercante una por mención; las
   // del International College y Licenciatura en Historia no la publican.
   unab:[
     {n:'Administración en Ecoturismo',malla:'UNAB-ADMINISTRACION-EN-ECOTURISMO',alias:['Ecoturismo']},
@@ -222,13 +223,15 @@ const CARRERAS_DECLARABLES={
     {n:'Ingeniería Civil Industrial',malla:'UNAB-INGENIERIA-CIVIL-INDUSTRIAL',alias:['Industrial']},
     {n:'Ingeniería Civil Informática',malla:'UNAB-INGENIERIA-CIVIL-INFORMATICA',alias:['Informática']},
     {n:'Ingeniería Comercial',malla:'UNAB-INGENIERIA-COMERCIAL',alias:['Comercial']},
-    {n:'Ingeniería en Administración de Empresas',malla:'UNAB-INGENIERIA-EN-ADMINISTRACION-DE-EMPRESAS',alias:['Administración de Empresas']},
+    {n:'Ingeniería en Administración de Empresas',malla:'UNAB-INGENIERIA-EN-ADMINISTRACION-DE-EMPRESAS',hastaIngreso:2026,alias:['Administración de Empresas']},
+    {n:'Ingeniería en Administración de Empresas (plan 2027)',malla:'UNAB-INGENIERIA-EN-ADMINISTRACION-DE-EMPRESAS-2027',desdeIngreso:2027,alias:['Administración de Empresas']},
     {n:'Ingeniería en Administración Hotelera Internacional',malla:'UNAB-INGENIERIA-EN-ADMINISTRACION-HOTELERA-INTERNACIONAL',alias:['Hotelería']},
     {n:'Ingeniería en Automatización y Robótica',malla:'UNAB-INGENIERIA-EN-AUTOMATIZACION-Y-ROBOTICA',alias:['Robótica']},
     {n:'Ingeniería en Biotecnología',malla:'UNAB-INGENIERIA-EN-BIOTECNOLOGIA',alias:['Biotecnología']},
     {n:'Ingeniería en Computación e Informática',malla:'UNAB-INGENIERIA-EN-COMPUTACION-E-INFORMATICA',alias:['Computación','Informática']},
     {n:'Ingeniería en Construcción',malla:'UNAB-INGENIERIA-EN-CONSTRUCCION',alias:['Construcción']},
-    {n:'Ingeniería en Marina Mercante',malla:'UNAB-INGENIERIA-EN-MARINA-MERCANTE',alias:['Marina Mercante']},
+    {n:'Ingeniería en Marina Mercante mención Cubierta',malla:'UNAB-INGENIERIA-EN-MARINA-MERCANTE-CUBIERTA',alias:['Marina Mercante']},
+    {n:'Ingeniería en Marina Mercante mención Máquina',malla:'UNAB-INGENIERIA-EN-MARINA-MERCANTE',alias:['Marina Mercante']},
     {n:'Ingeniería en Negocios Internacionales',malla:'UNAB-INGENIERIA-EN-NEGOCIOS-INTERNACIONALES',alias:['Negocios Internacionales']},
     {n:'Ingeniería en Turismo y Hotelería',malla:'UNAB-INGENIERIA-EN-TURISMO-Y-HOTELERIA',alias:['Turismo','Hotelería']},
     {n:'Ingeniería Física',malla:'UNAB-INGENIERIA-FISICA'},
@@ -251,7 +254,11 @@ const CARRERAS_DECLARABLES={
     {n:'Publicidad',malla:'UNAB-PUBLICIDAD'},
     {n:'Química y Farmacia',malla:'UNAB-QUIMICA-Y-FARMACIA',alias:['Farmacia']},
     {n:'Sociología',malla:'UNAB-SOCIOLOGIA'},
-    {n:'Tecnología Médica',malla:'UNAB-TECNOLOGIA-MEDICA'},
+    {n:'Tecnología Médica mención Bioanálisis Clínico, Inmunohematología y Medicina Transfusional',malla:'UNAB-TECNOLOGIA-MEDICA-BIOANALISIS',alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención Imagenología y Física Médica',malla:'UNAB-TECNOLOGIA-MEDICA-IMAGENOLOGIA',alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención Morfofisiopatología y Citodiagnóstico',malla:'UNAB-TECNOLOGIA-MEDICA-MORFOFISIOPATOLOGIA',alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención Oftalmología y Optometría',malla:'UNAB-TECNOLOGIA-MEDICA-OFTALMOLOGIA',alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención Otorrinolaringología',malla:'UNAB-TECNOLOGIA-MEDICA',alias:['Tecnología Médica']},
     {n:'Terapia Ocupacional',malla:'UNAB-TERAPIA-OCUPACIONAL',semestres:10},
     {n:'Trabajo Social',malla:'UNAB-TRABAJO-SOCIAL'},
   ],
@@ -346,27 +353,27 @@ const CARRERAS_DECLARABLES={
   // de Productos se rediseñaron (planes 2025 y 2026, según la Dirección de
   // Estudios): el plan nuevo sale del PDF 2026 de la ficha y el antiguo de su
   // tabla «Plan de Estudios», separados por año de ingreso como Contador
-  // Auditor en la FEN. Sin malla: el plan nuevo de Minas y de Física (PDF sin
-  // texto), los planes antiguos sin tabla y las dos vespertinas por
+  // Auditor en la FEN. Arquitectura y Civil antiguas, de su departamento. Sin malla:
+  // los planes antiguos sin fuente y las dos vespertinas por
   // trimestres. Detalle en docs/mallas-usm.md. `semestres` es la duración
   // cuando es menor a 10 (técnicos, ejecuciones, ingenierías de 8).
   usm:[
-    {n:'Arquitectura',hastaIngreso:2025},
+    {n:'Arquitectura',malla:'USM-ARQUITECTURA',semestres:11,hastaIngreso:2025},
     {n:'Arquitectura (plan 2026)',malla:'USM-ARQUITECTURA-2026',desdeIngreso:2026},
     {n:'Construcción Civil',malla:'USM-CONSTRUCCION-CIVIL'},
-    {n:'Ingeniería Civil',hastaIngreso:2025,alias:['Obras Civiles']},
+    {n:'Ingeniería Civil',malla:'USM-INGENIERIA-CIVIL',hastaIngreso:2025,alias:['Obras Civiles']},
     {n:'Ingeniería Civil (plan 2026)',malla:'USM-INGENIERIA-CIVIL-2026',desdeIngreso:2026,alias:['Obras Civiles']},
     {n:'Ingeniería Civil Ambiental',malla:'USM-INGENIERIA-CIVIL-AMBIENTAL',hastaIngreso:2024},
     {n:'Ingeniería Civil Ambiental (plan 2025)',malla:'USM-INGENIERIA-CIVIL-AMBIENTAL-2025',desdeIngreso:2025},
     {n:'Ingeniería Civil de Minas',malla:'USM-INGENIERIA-CIVIL-DE-MINAS',hastaIngreso:2024},
-    {n:'Ingeniería Civil de Minas (plan 2025)',desdeIngreso:2025},
+    {n:'Ingeniería Civil de Minas (plan 2025)',malla:'USM-INGENIERIA-CIVIL-DE-MINAS-2025',desdeIngreso:2025},
     {n:'Ingeniería Civil Eléctrica',malla:'USM-INGENIERIA-CIVIL-ELECTRICA',hastaIngreso:2024,alias:['Eléctrica']},
     {n:'Ingeniería Civil Eléctrica (plan 2025)',malla:'USM-INGENIERIA-CIVIL-ELECTRICA-2025',desdeIngreso:2025,alias:['Eléctrica']},
     {n:'Ingeniería Civil Electrónica',malla:'USM-INGENIERIA-CIVIL-ELECTRONICA',hastaIngreso:2024,alias:['Electrónica']},
     {n:'Ingeniería Civil Electrónica (plan 2025)',malla:'USM-INGENIERIA-CIVIL-ELECTRONICA-2025',desdeIngreso:2025,alias:['Electrónica']},
     {n:'Ingeniería Civil en Biotecnología',malla:'USM-INGENIERIA-CIVIL-EN-BIOTECNOLOGIA'},
     {n:'Ingeniería Civil Física',malla:'USM-INGENIERIA-CIVIL-FISICA',hastaIngreso:2024},
-    {n:'Ingeniería Civil Física (plan 2025)',desdeIngreso:2025},
+    {n:'Ingeniería Civil Física (plan 2025)',malla:'USM-INGENIERIA-CIVIL-FISICA-2025',desdeIngreso:2025},
     {n:'Ingeniería Civil Industrial',malla:'USM-INGENIERIA-CIVIL-INDUSTRIAL',hastaIngreso:2024,alias:['Industrial']},
     {n:'Ingeniería Civil Industrial (plan 2025)',malla:'USM-INGENIERIA-CIVIL-INDUSTRIAL-2025',desdeIngreso:2025,alias:['Industrial']},
     {n:'Ingeniería Civil Industrial Vespertina (ICIPEV)',alias:['Vespertino']},
@@ -660,12 +667,11 @@ const CARRERAS_DECLARABLES={
   // PUCV: la oferta de pucv.cl/pucv/pregrado (14-12-2026). Cada carrera con PDF
   // «Plan de Estudio» trae su malla; Ingeniería Civil viene de su escuela. Las
   // menciones y especializaciones con plan propio son opciones aparte. Sin malla:
-  // las que no publican plan o cuyo PDF no se pudo leer bien (Diseño,
-  // Oftalmología). Fuentes: docs/mallas-pucv.md.
+  // las que ya no están en esa lista. Fuentes: docs/mallas-pucv.md.
   pucv:[
     {n:'Ingeniería Civil',malla:'PUCV-INGENIERIA-CIVIL',alias:['Obras Civiles']},
     {n:'Arquitectura',malla:'PUCV-ARQUITECTURA',semestres:11},
-    {n:'Diseño'},
+    {n:'Diseño',malla:'PUCV-DISENO',semestres:10},
     {n:'Licenciatura en Arte',malla:'PUCV-LICENCIATURA-EN-ARTE',semestres:8,alias:['Arte']},
     {n:'Bachillerato en Ciencias',malla:'PUCV-BACHILLERATO-EN-CIENCIAS',semestres:4},
     {n:'Pedagogía en Matemáticas',malla:'PUCV-PEDAGOGIA-EN-MATEMATICAS',semestres:10},
@@ -681,7 +687,7 @@ const CARRERAS_DECLARABLES={
     {n:'Química y Farmacia',malla:'PUCV-QUIMICA-Y-FARMACIA',semestres:11},
     {n:'Tecnología Médica mención Bioanálisis Clínico',malla:'PUCV-TECNOLOGIA-MEDICA-MENCION-BIOANALISIS-CLINICO',semestres:10,alias:['Tecnología Médica']},
     {n:'Tecnología Médica mención Imagenología',malla:'PUCV-TECNOLOGIA-MEDICA-MENCION-IMAGENOLOGIA',semestres:10,alias:['Tecnología Médica']},
-    {n:'Tecnología Médica mención Oftalmología',alias:['Tecnología Médica']},
+    {n:'Tecnología Médica mención Oftalmología',malla:'PUCV-TECNOLOGIA-MEDICA-MENCION-OFTALMOLOGIA',semestres:10,alias:['Tecnología Médica']},
     {n:'Kinesiología',malla:'PUCV-KINESIOLOGIA',semestres:10},
     {n:'Agronomía especialización Fruticultura',malla:'PUCV-AGRONOMIA-ESPECIALIZACION-FRUTICULTURA',semestres:10,alias:['Agronomía']},
     {n:'Agronomía especialización Gestión Ambiental',malla:'PUCV-AGRONOMIA-ESPECIALIZACION-GESTION-AMBIENTAL',semestres:10,alias:['Agronomía']},
@@ -714,11 +720,12 @@ const CARRERAS_DECLARABLES={
     {n:'Licenciatura en Ciencias y Artes Musicales mención Composición',malla:'PUCV-LICENCIATURA-EN-CIENCIAS-Y-ARTES-MUSICALES-MENCION-COMPOSICION',semestres:8,alias:['Composición']},
     {n:'Interpretación Musical mención Instrumento Principal',malla:'PUCV-INTERPRETACION-MUSICAL-MENCION-INSTRUMENTO-PRINCIPAL',semestres:9},
     {n:'Pedagogía en Filosofía',malla:'PUCV-PEDAGOGIA-EN-FILOSOFIA',semestres:10},
-    {n:'Licenciatura en Filosofía'},
+    {n:'Licenciatura en Filosofía',malla:'PUCV-LICENCIATURA-EN-FILOSOFIA',semestres:8},
     {n:'Pedagogía en Historia, Geografía y Ciencias Sociales',malla:'PUCV-PEDAGOGIA-EN-HISTORIA-GEOGRAFIA-Y-CIENCIAS-SOCIALES',semestres:10},
     {n:'Licenciatura en Historia',malla:'PUCV-LICENCIATURA-EN-HISTORIA',semestres:8},
     {n:'Pedagogía en Castellano y Comunicación',malla:'PUCV-PEDAGOGIA-EN-CASTELLANO-Y-COMUNICACION',semestres:10},
-    {n:'Licenciatura en Lingüística y Literatura'},
+    {n:'Licenciatura en Lingüística y Literatura Hispanoamericana',malla:'PUCV-LICENCIATURA-EN-LINGUISTICA-Y-LITERATURA-HISPANOAMERICANA',semestres:8,alias:['Licenciatura en Lingüística y Literatura']},
+    {n:'Licenciatura en Lingüística Aplicada',malla:'PUCV-LICENCIATURA-EN-LINGUISTICA-APLICADA',semestres:8,alias:['Licenciatura en Lingüística y Literatura']},
     {n:'Pedagogía en Educación Física',malla:'PUCV-PEDAGOGIA-EN-EDUCACION-FISICA',semestres:10},
     {n:'Psicología',malla:'PUCV-PSICOLOGIA',semestres:10},
     {n:'Prosecución de Estudios Profesor en Educación Media',malla:'PUCV-PROSECUCION-DE-ESTUDIOS-PROFESOR-EN-EDUCACION-MEDIA',semestres:3},
