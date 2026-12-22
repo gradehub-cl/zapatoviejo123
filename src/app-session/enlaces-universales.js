@@ -8,6 +8,8 @@ function destinoEnlaceUniversal(valor){
   // OAuth y recuperación siguen en el navegador, incluso cuando vuelven a /.
   if(u.hash||PARAMETROS_AUTH_ENLACE.some(k=>u.searchParams.has(k))||
     /^\/(?:auth(?:\/|$)|login-callback(?:\/|$)|privacidad(?:\.html)?\/?$|terminos(?:\.html)?\/?$|preguntas(?:\.html)?\/?$|calculadora(?:\.html)?\/?$|cal\/|mcp\/)/.test(u.pathname))return null;
+  // /unirse?amigo= (Android) también es de recibirLinkAmigo.
+  if(u.pathname==='/unirse'&&u.searchParams.has('amigo'))return null;
   if(u.pathname==='/'){
     const p=u.searchParams,profe=p.get('profe');
     // ?amigo= lo atiende recibirLinkAmigo (amigos-pantalla.js), que ya espera

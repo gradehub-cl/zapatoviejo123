@@ -8192,6 +8192,15 @@ button.amigos-cifra:active{opacity:.55;}
 .programa-pdf-revision select{min-height:44px;}
 .programas-pestanas{display:flex;gap:8px;margin-bottom:16px;}.programas-pestanas button[aria-selected=true]{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);}.programa-pdf-revision{padding:16px 0;border-bottom:1px solid var(--border);}.programa-pdf-revision p{font-size:.875rem;line-height:1.5;color:var(--fg2);}.programa-pdf-revision label{margin:12px 0;}.programa-pdf-acciones{display:flex;flex-wrap:wrap;gap:8px;}
 
+/* Llegar por el link de un amigo o de un grupo (src/app/amigos-invitacion.js). */
+.invitacion-amigo-quien{color:var(--primary);overflow-wrap:anywhere;}
+.invitacion-amigo-app{display:flex;flex-direction:column;align-items:center;max-width:320px;margin:-20px 0 20px;font-size:.8125rem;line-height:1.4;text-align:center;color:var(--fg2);}
+.invitacion-amigo-app[hidden]{display:none;}
+.invitacion-amigo-app a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:.9375rem;font-weight:600;color:var(--primary);text-decoration:none;}
+.invitacion-lista p{margin:0 0 18px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.invitacion-lista .modal-title:focus{outline:none;}
+.invitacion-tiendas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;}
+
 /* ─── Invitación a la app desde la web (invitacion-app-web.js) ─────────────
    Una sola vez por cuenta, en un teléfono o una tablet. Una acción principal:
    el badge oficial de la tienda, sin modificar (HIG: Onboarding; guías de
