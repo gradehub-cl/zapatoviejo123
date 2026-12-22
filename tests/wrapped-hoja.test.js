@@ -456,3 +456,22 @@ check('con empate arriba la hoja compartible no corona un ramo estrella',()=>{
   run('S=__antes');
   assert.ok(!hoja||!hoja.estrella);
 });
+
+check('la hoja compartida dibuja una burbuja por nota, o por ramo si hay pocas, sin decir ninguna nota',()=>{
+  ctx.__antes=run('S');
+  const hoja=(...rs)=>{ctx.__d=datos(rs);return run('slidesWrapped(__d,null,"2026-2").at(-1)');};
+  const llena=hoja(ramo('A',[nota('a1',2.1),nota('a2',5.3),nota('a3',6.2)]),ramo('B',[nota('b1',4.4)]));
+  const poca=hoja(ramo('A',[nota('a1',2.1)]),ramo('B',[nota('b1',4.4)])),una=hoja(ramo('A',[nota('a1',5)]));
+  run('S=__antes');
+  assert.equal(llena.puntos.length,4);assert.equal(llena.conteo,'4 notas en 2 ramos');
+  assert.equal(poca.puntos.length,2);assert.equal(poca.conteo,'2 ramos');assert.equal(una.conteo,'1 ramo');
+  for(const s of [llena,poca,una])assert.ok(s.puntos.every(c=>/^#[0-9a-f]{3,8}$/i.test(c)),'cada burbuja es solo un color');
+  assert.doesNotMatch(JSON.stringify([llena.puntos,llena.conteo]),/2[.,]1|5[.,]3/);
+});
+
+check('la imagen compartible dice «1 nota anotada» en singular (#1429)',()=>{
+  assert.equal(run('textoNotasWrapped(1)'),'1 nota anotada');
+  assert.equal(run('textoNotasWrapped(1,true)'),'1 nota');
+  assert.equal(run('textoNotasWrapped(12)'),'12 notas anotadas');
+  assert.equal(run('textoNotasWrapped(12,true)'),'12 notas');
+});

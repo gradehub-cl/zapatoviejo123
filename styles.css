@@ -3854,7 +3854,13 @@ input.eval-row-input{border-radius:8px;background:var(--bg2);font-weight:550;}
 .hoja-ramos{margin:0;padding:0;list-style:none;text-align:left;}
 .hoja-ramos li{padding:.55em 0;border-bottom:1px solid currentColor;}
 .wrapped-acciones{display:grid;gap:10px;}
-.wrapped-tarjeta{align-self:center;width:min(62%,280px);aspect-ratio:9/16;border-radius:10px;overflow:hidden;transform:rotate(-1.5deg);background:#F3EFE4;box-shadow:0 22px 40px -18px rgba(29,29,31,.5),0 0 0 1px rgba(29,29,31,.12);display:grid;place-items:center;}
+.wrapped-tarjeta{align-self:center;flex:none;width:min(66%,300px,27vh);aspect-ratio:9/16;border-radius:14px;overflow:hidden;transform:rotate(-1.5deg);background:#F3EFE4;box-shadow:0 22px 40px -18px rgba(29,29,31,.5),0 0 0 1px rgba(29,29,31,.12);display:grid;place-items:center;}
+/* En un teléfono bajo la hoja entra entera y las dos acciones comparten fila. */
+@media(max-height:700px){
+  .wrapped-slide[data-tipo="final"] .wrapped-tarjeta{width:min(66%,23vh);}
+  .wrapped-slide[data-tipo="final"] .wrapped-acciones{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);}
+  .wrapped-slide[data-tipo="final"] .wrapped-acciones button{font-size:15px;padding-inline:8px;}
+}
 .wrapped-tarjeta img{width:100%;height:100%;display:block;}
 .wrapped-tarjeta .wrapped-pie{color:#4A4740;font-size:15px;}
 .wrapped-promedio{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:17px;cursor:pointer;}
@@ -3944,6 +3950,7 @@ html.app-nativa .wrapped-slide[data-tipo="final"]~.wrapped-pasos [data-paso="1"]
 .home-wrapped.perfil-wrapped{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin:20px 0 0;padding:16px 18px;min-height:44px;border:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--motion-press) var(--ease-out);}
 .home-wrapped.perfil-wrapped:active{transform:scale(.98);}
 .home-wrapped.perfil-wrapped:focus-visible{outline:3px solid #2F45C4;outline-offset:3px;}
+.perfil-wrapped-hoja{display:block;width:100%;min-height:44px;margin:6px 0 0;border:0;background:none;color:var(--primary);font:inherit;font-size:16px;font-weight:600;cursor:pointer;}
 .perfil-wrapped-texto{display:flex;flex-direction:column;gap:4px;min-width:0;}
 .perfil-wrapped strong{font-size:19px;font-variant-numeric:tabular-nums;}
 @media(prefers-reduced-motion:reduce){.app-nativa .home-cierre:not([hidden]),.hce-nuevo span,.hce-caja i,.perfil-wrapped .home-wrapped-pila i:nth-child(n){animation:none;}.perfil-wrapped .home-wrapped-pila i:nth-child(2){background:#1D1D1F;}.perfil-wrapped .home-wrapped-pila i:nth-child(3){background:#F2F23A;}}
@@ -4280,7 +4287,7 @@ html.wrapped-encima #confirm-overlay{z-index:420;}
 /* La tabla del semestre: barras en el color de cada ramo sobre 1,0–7,0. */
 .hoja-tabla{display:grid;gap:10px;margin:16px 0 4px;padding:0;list-style:none;max-width:400px;font-variant-numeric:tabular-nums;}
 .hoja-tabla li{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;align-items:center;column-gap:10px;row-gap:4px;animation:wrappedAparece var(--motion-base) var(--ease-out) backwards;animation-delay:calc(var(--d,0) * var(--paso) + var(--k,0) * 90ms + 200ms);}
-.hoja-tabla .nombre{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hoja-tabla .nombre{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;}
 .hoja-tabla .pos{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--tinta);border-radius:50%;font-size:12px;font-weight:800;}
 .hoja-tabla li.punta .pos{background:var(--acento);border-color:#1D1D1F;color:#1D1D1F;}
 .hoja-tabla .pista{position:relative;height:18px;box-sizing:border-box;border:1.5px solid var(--tinta);border-radius:5px;overflow:hidden;}

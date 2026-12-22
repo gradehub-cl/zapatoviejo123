@@ -470,5 +470,6 @@ function htmlWrappedPerfil(){
   return `<button type="button" class="home-wrapped perfil-wrapped" data-perfil="wrapped">
       <span class="perfil-wrapped-texto"><span class="home-wrapped-k">Tu Wrapped</span><strong>${esc(label)} en historias</strong><small>Vuelve a ver tu semestre</small></span>
       <span class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>`;
+    </button>
+    <button type="button" class="perfil-wrapped-hoja" data-perfil="wrapped-hoja">Compartir mi hoja</button>`;
 }

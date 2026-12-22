@@ -43,7 +43,7 @@ check('tras ver el Wrapped, su tarjeta se va y queda el cierre aparte',()=>{
 });
 check('Perfil ofrece volver a verlo, con la hoja del Wrapped',()=>{
   visto='local|2026-2';const v=mostrar([ramo('a')]);
-  assert.match(v.perfil,/data-perfil="wrapped"/);assert.match(v.perfil,/2026‑2 en historias/);assert.match(v.perfil,/Vuelve a ver tu semestre/);
+  assert.match(v.perfil,/data-perfil="wrapped"/);assert.match(v.perfil,/data-perfil="wrapped-hoja">Compartir mi hoja</);assert.match(v.perfil,/2026‑2 en historias/);assert.match(v.perfil,/Vuelve a ver tu semestre/);
   const arch={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,15),ramos:[ramo('a')]};
   assert.match(mostrar([],{historial:[arch]}).perfil,/en historias/,'sigue en Perfil después de archivar');
   ctx.window.Capacitor=undefined;assert.equal(mostrar([ramo('a')]).perfil,'','en la web no hay Wrapped que reabrir');
