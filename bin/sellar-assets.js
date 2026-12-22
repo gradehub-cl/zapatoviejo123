@@ -48,7 +48,6 @@ function verificar({ index, sw, calculadora }) {
   const pedidos = [...index.matchAll(/(?:src|href)="\/?([\w./-]+)\?v=([a-f0-9]{10})"/g)];
   const shell = new Set([...sw.matchAll(/'(\/[\w./-]+\?v=[a-f0-9]{10})'/g)].map(m => m[1]));
   const faltan = pedidos
-    .filter(([, ruta]) => !/^festivos\./.test(ruta))
     .map(([, ruta, h]) => '/' + ruta + '?v=' + h)
     .filter(url => !shell.has(url));
   if (faltan.length) throw new Error('index.html pide assets que el precache no tiene: ' + faltan.join(', '));
