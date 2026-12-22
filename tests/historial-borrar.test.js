@@ -66,6 +66,8 @@ vm.runInContext((app.match(/\nconst PERIODOS_SEMESTRE=\[[\s\S]*?\n\];/)||[''])[0
 // El nombre del verano sale de TENANTS (data.js), como en la app.
 vm.runInContext((fs.readFileSync(raiz+'data.js','utf8').match(/\nconst TENANTS=\{[\s\S]*?\n\};/)||[''])[0],ctx);
 vm.runInContext((app.match(/\nlet histRename=[^\n]*/)||[''])[0],ctx);
+// fmtNota vive en una sola línea: se saca entera, sin buscar la llave final.
+vm.runInContext((app.match(/\nfunction fmtNota\([^\n]*/)||[''])[0],ctx);
 
 // Se abre sobre el semestre que ya estaba, para no obligar a elegir de nuevo.
 corre("openRenombrarHistModal('b')");
@@ -239,6 +241,48 @@ const pinta=(cs,n)=>{try{return vm.runInNewContext('`'+tpl+'`',{h:{careerSemestr
 chk('el manual solo muestra sus ramos', pinta(undefined,3)==='3 ramos');
 chk('el archivado sigue mostrando su semestre', pinta(4,3)==='Sem. 4 · 3 ramos');
 chk('y un ramo no se escribe en plural', pinta(undefined,1)==='1 ramo');
+
+console.log('\n=== Editar muestra las notas finales como se escribieron ===');
+// El campo se llenaba con un decimal: un 5,14 escrito a mano salía «5,1» y en
+// la USM un 62 salía «62,0». Quien lo retocaba desde ahí cambiaba una nota que
+// no escribió. Como en la app: la nota del portal manda y el promedio sale
+// redondeado a la nota oficial.
+{
+  const nfAntes=ctx.nf,avgAntes=ctx.histRamoAvg,escalaAntes=ctx.escalaNotas;
+  ctx.nf=(n,d)=>n.toFixed(d==null?1:d).replace('.',',');
+  ctx.escalaNotas=()=>ctx.S.tenant==='usm'?{min:0,max:100,aprueba:55,paso:1}:{min:1,max:7,aprueba:4,paso:0.1};
+  ctx.histRamoAvg=r=>ctx.notaPortalValida(r.notaOficial)?r.notaOficial:typeof r.avgOverride==='number'?(ctx.S.tenant==='usm'?Math.round(r.avgOverride):Math.round(r.avgOverride*10)/10):(r.calculado??null);
+  ctx.S.tenant='uc';
+  const sem={id:'escritas',label:'2023-2',ramos:[
+    {id:'e1',nombre:'Corregido a mano',avgOverride:5.14},
+    {id:'e2',nombre:'Del portal',notaOficial:5.14},
+    {id:'e3',nombre:'Calculado',calculado:5.456}
+  ]};
+  ctx.S.historial.push(sem);
+  const antes=JSON.stringify(sem);
+  corre("openRenombrarHistModal('escritas')");
+  chk('una corrección a mano de 5,14 se ve 5,14', corre('histRename.notas[0].txt')==='5,14');
+  chk('una nota del portal de 5,14 se ve 5,14', corre('histRename.notas[1].txt')==='5,14');
+  chk('el promedio calculado se sigue viendo con un decimal', corre('histRename.notas[2].txt')==='5,5');
+  corre('histRename.notas').forEach((n,i)=>{campos['m-hist-ren-nota-'+i]={value:n.txt,focus(){}};});
+  const guardadosAntes=guardados;
+  corre("confirmRenombrarHist('escritas')");
+  chk('abrir y guardar sin tocar no cambia ninguna nota', JSON.stringify(sem)===antes && sem.ramos[0].avgOverride===5.14 && sem.ramos[1].notaOficial===5.14 && !('avgOverride' in sem.ramos[2]) && guardados===guardadosAntes);
+  for(const k in campos)delete campos[k];
+
+  ctx.S.tenant='usm';
+  const usm={id:'usm',label:'2023-1',ramos:[{id:'u1',nombre:'Ramo USM',avgOverride:62}]};
+  ctx.S.historial.push(usm);
+  const antesUsm=JSON.stringify(usm);
+  corre("openRenombrarHistModal('usm')");
+  chk('en la USM un 62 se ve 62, no 62,0', corre('histRename.notas[0].txt')==='62');
+  campos['m-hist-ren-nota-0']={value:corre('histRename.notas[0].txt'),focus(){}};
+  corre("confirmRenombrarHist('usm')");
+  chk('y guardarlo sin tocar lo deja igual, mismo número y tipo', JSON.stringify(usm)===antesUsm && usm.ramos[0].avgOverride===62 && typeof usm.ramos[0].avgOverride==='number');
+  for(const k in campos)delete campos[k];
+  ctx.S.historial=ctx.S.historial.filter(h=>h!==sem&&h!==usm);
+  ctx.S.tenant='uc';ctx.nf=nfAntes;ctx.histRamoAvg=avgAntes;ctx.escalaNotas=escalaAntes;
+}
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
