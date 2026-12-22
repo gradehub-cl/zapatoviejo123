@@ -2,19 +2,19 @@
 // números y la plataforma, y respetando el permiso de analítica.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const fuente=fs.readFileSync(path.join(__dirname,'..','src/app/medicion-velocidad.js'),'utf8');
-function montar({permitido=true,tipos=['largest-contentful-paint','event','layout-shift']}={}){
+function montar({permitido=true,tipos=['largest-contentful-paint','event','layout-shift'],visible=true}={}){
   const obs={},oyentes={},enviados=[];
   function PerformanceObserver(cb){this.cb=cb;}
   PerformanceObserver.supportedEntryTypes=tipos;
   PerformanceObserver.prototype.observe=function(o){obs[o.type]=this.cb;};
-  const document={visibilityState:'visible',addEventListener:(t,f)=>{(oyentes[t]=oyentes[t]||[]).push(f);}};
+  const document={visibilityState:visible?'visible':'hidden',addEventListener:(t,f)=>{(oyentes[t]=oyentes[t]||[]).push(f);}};
   const window={addEventListener:(t,f)=>{(oyentes['w:'+t]=oyentes['w:'+t]||[]).push(f);},matchMedia:()=>({matches:true})};
-  const ctx={window,document,navigator:{deviceMemory:4},PerformanceObserver,Map,Math,
+  const ctx={window,document,navigator:{deviceMemory:4},PerformanceObserver,Map,Math,performance:{getEntriesByType:()=>[{responseStart:3.4}]},
     enAppNativa:()=>false,analiticaPermitida:()=>permitido,
     conAnaliticaPropia:f=>f({capture:(ev,props,opts)=>enviados.push({ev,props,opts})})};
   vm.createContext(ctx);vm.runInContext(fuente,ctx);
   const entradas=(t,lista)=>obs[t]&&obs[t]({getEntries:()=>lista});
-  const esconder=()=>{document.visibilityState='hidden';(oyentes.visibilitychange||[]).forEach(f=>f());};
+  const esconder=()=>{document.visibilityState='hidden';(oyentes.visibilitychange||[]).forEach(f=>f({timeStamp:5000}));};
   return {entradas,esconder,enviados,oyentes};
 }
 
@@ -35,9 +35,10 @@ function montar({permitido=true,tipos=['largest-contentful-paint','event','layou
   assert.equal(props.interacciones,2,'cuenta interacciones, no eventos');
   assert.equal(props.cls,0.08,'CLS suma la ventana e ignora lo provocado por un toque');
   assert.equal(props.plataforma,'web-movil');
+  assert.equal(props.html_ms,3,'espera del HTML');
   assert.equal(opts.transport,'sendBeacon');
   const claves=Object.keys(props).sort().join(',');
-  assert.equal(claves,'cls,inp_ms,interacciones,lcp_ms,memoria_gb,plataforma','solo números y la plataforma');
+  assert.equal(claves,'cls,html_ms,inp_ms,interacciones,lcp_ms,memoria_gb,plataforma','solo números y la plataforma');
 }
 {
   const m=montar({permitido:false});
@@ -54,5 +55,12 @@ function montar({permitido=true,tipos=['largest-contentful-paint','event','layou
 {
   const m=montar();m.esconder();
   assert.equal(m.enviados.length,0,'sin medidas no se manda un evento vacío');
+}
+{
+  // Abierta en una pestaña de fondo: lo que se pinta al mirarla no es demora.
+  const m=montar({visible:false});
+  m.entradas('largest-contentful-paint',[{startTime:640000}]);
+  m.esconder();
+  assert.equal(m.enviados.length,0,'una pestaña de fondo no cuenta como carga lenta');
 }
 console.log('OK: Web Vitals propios, un evento por visita y solo números');

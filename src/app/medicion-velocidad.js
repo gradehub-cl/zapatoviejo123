@@ -34,6 +34,8 @@ function resumenVelocidad(){
   if(_velocidad.interacciones)r.inp_ms=Math.round(_velocidad.inp);
   if(_velocidad.soportaCls)r.cls=Math.round(_velocidad.cls*1000)/1000;
   r.interacciones=_velocidad.interacciones;
+  // Cuánto esperó el HTML: casi cero si abrió con la copia guardada (sw.js).
+  try{r.html_ms=Math.round(performance.getEntriesByType('navigation')[0].responseStart);}catch(e){}
   try{r.memoria_gb=navigator.deviceMemory||null;}catch(e){}
   return r;
 }
@@ -51,8 +53,12 @@ function enviarVelocidad(){
 }
 (function iniciarMedicionVelocidad(){
   if(typeof window==='undefined'||typeof document==='undefined'||typeof document.addEventListener!=='function')return;
-  // LCP: el último candidato antes del primer toque.
-  observarVelocidad('largest-contentful-paint',e=>{_velocidad.lcp=e.renderTime||e.startTime;});
+  // LCP: el último candidato antes del primer toque o de que se esconda. Una
+  // pestaña abierta de fondo pinta recién cuando la miran: hasta el 2026-12-22
+  // eso contaba como minutos de carga (uno de cada seis en computador).
+  let visibleHasta=document.visibilityState==='hidden'?0:Infinity;
+  document.addEventListener('visibilitychange',e=>{if(document.visibilityState==='hidden')visibleHasta=Math.min(visibleHasta,e.timeStamp||0);},true);
+  observarVelocidad('largest-contentful-paint',e=>{const t=e.renderTime||e.startTime;if(t<visibleHasta)_velocidad.lcp=t;});
   // INP aproximado: la interacción más lenta (duración del evento con
   // interactionId, que agrupa tap = pointerdown+pointerup+click).
   const porInteraccion=new Map();

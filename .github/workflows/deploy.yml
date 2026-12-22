@@ -156,6 +156,11 @@ jobs:
       - name: Minificar lo publicado
         run: node bin/minificar-dist.js dist
 
+      # La librería de Supabase sale de gradehub.cl y no de jsDelivr: así la app
+      # abre con lo guardado en el teléfono, sin depender de otro dominio.
+      - name: supabase-js en el dominio propio
+        run: node bin/supabase-propio.js dist
+
       # Después de minificar: el resumen es de los bytes que baja el teléfono.
       # El script falla si queda un marcador, si falta un archivo o si el HTML
       # pide una URL que el precache de sw.js no tiene.

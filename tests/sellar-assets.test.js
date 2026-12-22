@@ -71,11 +71,15 @@ async function check(nombre, fn) {
   });
 
   // ── El service worker, con caches y red simulados ──────────────────────────
+  // La app (/ e /index.html) dice de qué commit es, como la deja el deploy.
+  const paginaApp = (version = 'abc1234') => `<meta name="gh-version" content="${version}"/>`;
+  const pagina = (ruta, version) => /^\/?(index\.html)?$/.test(ruta) ? paginaApp(version) : 'pagina ' + ruta;
   function respuesta(texto, ok = true) {
     const cuerpo = Buffer.from(texto);
     return {
       ok, status: ok ? 200 : 404, texto, headers: new Headers(),
       clone() { return respuesta(texto, ok); },
+      text: async () => texto,
       arrayBuffer: async () => cuerpo.buffer.slice(cuerpo.byteOffset, cuerpo.byteOffset + cuerpo.length),
     };
   }
@@ -101,7 +105,7 @@ async function check(nombre, fn) {
         const ruta = String(url && url.url || url).replace('https://gradehub.cl', '');
         pedidos.push(ruta);
         const base = ruta.split('?')[0];
-        return red[base] !== undefined ? respuesta(red[base]) : respuesta('pagina ' + base);
+        return red[base] !== undefined ? respuesta(red[base]) : respuesta(pagina(base, version));
       },
     });
     return { manejadores, almacenes, pedidos, cache: () => almacenes['gradehub-' + version] };
@@ -129,7 +133,7 @@ async function check(nombre, fn) {
     const hData = resumen(Buffer.from('datos'));
     const original = fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8');
     const reales = {};
-    for (const f of ['engine.js', 'app-session.js', 'marketplace.js', 'render-main.js', 'render-agenda.js', 'styles.css', 'icon.svg', 'logo.svg', 'icon-192.png']) reales[f] = 'contenido ' + f;
+    for (const f of ['engine.js', 'app-session.js', 'marketplace.js', 'render-main.js', 'render-agenda.js', 'styles.css', 'festivos.css', 'festivos.js', 'icon.svg', 'logo.svg', 'icon-192.png']) reales[f] = 'contenido ' + f;
     Object.assign(reales, contenidos);
     const fuente = sellar(original, reales);
     const vieja = respuesta('datos'); vieja.marca = 'vieja';
@@ -146,7 +150,7 @@ async function check(nombre, fn) {
       vm.runInNewContext(fuente.replace("'gradehub-dev'", "'gradehub-abc1234'"), {
         self: { addEventListener: (t, fn) => { man[t] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
         caches, crypto: webcrypto, URL, Uint8Array, Array, Promise, location: { origin: 'https://gradehub.cl' },
-        fetch: async url => { const r = String(url); pedidos.push(r); const b = r.split('?')[0].replace(/^\//, ''); return respuesta(reales[b] ?? ('pagina ' + b)); },
+        fetch: async url => { const r = String(url); pedidos.push(r); const b = r.split('?')[0].replace(/^\//, ''); return respuesta(reales[b] ?? pagina(b)); },
       });
       return { manejadores: man, almacenes, pedidos };
     })();
@@ -206,7 +210,7 @@ async function check(nombre, fn) {
       self: { addEventListener: (t, fn) => { man[t] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
       caches: { open: async n => { const m = almacenes[n] || (almacenes[n] = new Map()); return { put: async (k, r) => m.set(String(k), r) }; }, match: async () => undefined },
       crypto: webcrypto, URL, Uint8Array, Array, Promise, location: { origin: 'https://gradehub.cl' },
-      fetch: async url => respuesta(String(url).startsWith('/app.js') ? 'otro deploy' : ''),
+      fetch: async url => respuesta(String(url).startsWith('/app.js') ? 'otro deploy' : /^\/(index\.html)?$/.test(url) ? paginaApp() : ''),
     });
     let espera; man.install({ waitUntil: p => { espera = p; } });
     await assert.rejects(espera, /app\.js/);
