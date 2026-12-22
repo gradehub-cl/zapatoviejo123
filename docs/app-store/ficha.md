@@ -102,6 +102,23 @@ cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
 
 `2026 GradeHub SpA`
 
+## Novedades de la versión 1.0.4 (What's New, ≤4000)
+
+> Solo nombra lo que ya está en `ios`. Si entran más cambios antes de compilar,
+> se agregan aquí antes de pegarlo en App Store Connect.
+
+```
+• Planifica tu carrera semestre a semestre hasta terminar la malla.
+• Tu plan de estudio: la Agenda reparte las horas de la semana entre tus evaluaciones.
+• La ficha de cada ramo es más clara: tus notas primero, lo que falta por revisar y lo que dicen del ramo y sus profes.
+• Armar las ponderaciones toma menos pasos, y puedes anotar décimas o un examen que reemplaza una nota.
+• Arma tu próximo semestre bloqueando horas, fijando un profe o una sección, a mano si quieres, y guarda un plan B.
+• Avisos también para evaluaciones sin hora.
+• Si estudias en la FEN, trae tus ramos, tus fechas y tus semestres pasados desde Docencia Web.
+• Más mallas, y las de Admisión 2027 al día.
+• Arreglamos casos en que se podían perder o duplicar notas al usar dos dispositivos, y la app abre más rápido.
+```
+
 ## Notas para el revisor (App Review Information → Notes)
 
 > El punto 4 se corrigió el 22-dic-2026: sin el permiso para Anthropic no se sube
