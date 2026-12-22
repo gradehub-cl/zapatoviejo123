@@ -257,7 +257,13 @@ function guardarArchivoRevisado(){
 // Devuelve true si se juntó con una carpeta ya cerrada.
 function archivarEnHistorial(historial,entrada){
   const previa=(historial||[]).find(h=>h&&h.label===entrada.label&&Array.isArray(h.ramos));
-  if(!previa){historial.unshift(entrada);return false;}
+  if(!previa){
+    // Va primero, salvo que ya haya un semestre más nuevo (lo trajo del portal
+    // antes de archivar este): el primero de la lista es «tu semestre anterior».
+    const orden=ordenSemestre(entrada.label);let i=0;
+    historial.forEach((h,k)=>{const o=h&&ordenSemestre(h.label);if(typeof o==='number'&&typeof orden==='number'&&o>orden)i=k+1;});
+    historial.splice(i,0,entrada);return false;
+  }
   const eraManual=!!previa.manual;
   previa.ramos=previa.ramos.filter(x=>!(esRamoManualHistorial(x)&&entrada.ramos.some(r=>esMismoRamoCierre(x,r)))).concat(entrada.ramos);
   previa.gpa=gpa(previa.ramos);
@@ -383,7 +389,7 @@ function abrirNotaOficialHistorial(histId,ramoId){
       if(r.cierre)r.cierreIncompleto=revisionCierreSemestre({actual:false,ramos:h.ramos}).pendientes.some(p=>p.id===r.id);
     }else r.notaOficial=valor;
     if(!r.cierre)r.cierre=datosCierreRamo(r,h.ramos,h.label);
-    recomputeHistGpa(h);save();closeModal();renderStats();showToast('Nota oficial actualizada');
+    recomputeHistGpa(h);save();closeModal();renderHome();renderStats();showToast('Nota oficial actualizada');
   });openModal();
 }
 let _discrepanciasCierreEnCurso=false;
@@ -470,5 +476,6 @@ function htmlWrappedPerfil(){
   return `<button type="button" class="home-wrapped perfil-wrapped" data-perfil="wrapped">
       <span class="perfil-wrapped-texto"><span class="home-wrapped-k">Tu Wrapped</span><strong>${esc(label)} en historias</strong><small>Vuelve a ver tu semestre</small></span>
       <span class="home-wrapped-pila" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>`;
+    </button>
+    <button type="button" class="perfil-wrapped-hoja" data-perfil="wrapped-hoja">Compartir mi hoja</button>`;
 }

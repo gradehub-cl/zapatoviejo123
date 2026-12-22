@@ -116,12 +116,23 @@ function destinosCentro(c){
 async function cargarCentros(){
   if(!sesionCentro()){centrosCache=null;return [];}
   if(centrosCargando)return centrosCargando;
-  centrosCargando=(async()=>{
+  const cuenta=currentUser.id;
+  const carga=centrosCargando=(async()=>{
+    await null; // `carga` ya existe cuando sigue, aunque la llamada falle al tiro
+    let datos=null;
     try{
       const {data,error}=await supabaseClient.rpc('mis_centros');
-      // Sin el SQL aplicado la función no existe: la app sigue igual que antes.
-      centrosCache=error?[]:(data||[]);
-    }catch(e){centrosCache=[];}
+      if(!error)datos=data||[];
+    }catch(e){}
+    // La respuesta de una cuenta que ya salió no se le muestra a la siguiente
+    // (olvidarCentros suelta la carga que venía en camino).
+    if(centrosCargando!==carga)return centrosCache||[];
+    if(currentUser?.id!==cuenta){centrosCargando=null;return centrosCache||[];}
+    // Sin señal no se sabe si sigue siendo miembro: abrir la app sin internet lo
+    // sacaba de la cuenta del centro, y al volver repetía «Aprobamos tu centro».
+    // Sin el SQL aplicado la función no existe: la app sigue igual que antes.
+    if(!datos){centrosCargando=null;centrosCache=centrosCache||[];return centrosCache;}
+    centrosCache=datos;
     // Si dejó de ser miembro (traspaso, lo sacaron), vuelve a su cuenta.
     if(centroActivoId()&&!centroActivo())ponerClaveLocal(CLAVE_CENTRO_ACTIVO,'');
     centrosCargando=null;
@@ -737,7 +748,8 @@ async function aplicarBienvenidaCentro(){
   const codigo=leerClaveLocal(CLAVE_BIENVENIDA_CENTRO);
   if(!codigo||!sesionCentro())return;
   let fila=null;
-  try{const {data,error}=await supabaseClient.rpc('centro_bienvenida',{p_codigo:codigo});if(!error&&Array.isArray(data))fila=data[0]||null;}catch(e){}
+  // Sin señal el código se conserva: la próxima vez que abra se vuelve a pedir.
+  try{const {data,error}=await supabaseClient.rpc('centro_bienvenida',{p_codigo:codigo});if(error)return;if(Array.isArray(data))fila=data[0]||null;}catch(e){return;}
   if(!fila){ponerClaveLocal(CLAVE_BIENVENIDA_CENTRO,'');return;}
   if(typeof obStep==='undefined'||obStep>2||selectedTenant)return;
   try{
@@ -782,7 +794,7 @@ async function cargarEncuestasCentro(id){
 }
 function htmlResultadosEncuesta(opciones,votos,total){
   if(!Array.isArray(votos))return `<span class="num">${total} ${total===1?'voto':'votos'} · ${total<10?'los resultados se ven desde 10':'los resultados se ven al cerrar'}</span>`;
-  return `<span class="num">${total} votos</span>`+opciones.map((o,i)=>{
+  return `<span class="num">${total} ${total===1?'voto':'votos'}</span>`+opciones.map((o,i)=>{
     const pct=total?Math.round(100*(votos[i]||0)/total):0;
     return `<span class="encuesta-res"><span class="encuesta-res-t"><span>${esc(o)}</span><span class="num">${pct}%</span></span><span class="encuesta-res-barra" aria-hidden="true"><span style="width:${pct}%"></span></span></span>`;
   }).join('');

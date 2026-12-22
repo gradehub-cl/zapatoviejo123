@@ -36,15 +36,18 @@ Todo se guarda igual. **La regla se aplica al mostrar**, según
   misma escala. **Nunca un promedio que mezcle profesores.**
 
 Cada cifra en su escala, según [reglas-y-entrega](guia/reglas-y-entrega.md):
-anillo para una escala o una parte de un total, barras para comparar. La ficha
-del ramo solo dice «N de cada 10 lo recomiendan» si es coordinado.
+anillo para una escala o una parte de un total, barras para comparar. La
+recomendación va en porcentaje («60%») y no «6 de 10», que con una sola opinión
+se leía como diez personas; cada tarjeta dice de cuántas notas finales y
+opiniones salen sus cifras.
 
 ## SQL manual
 
 El orden es: `profesores.sql`, `ramo_calificaciones.sql`,
 `calificaciones_etiquetas.sql`, `calificaciones_otro_40.sql`, `profesor_buscar.sql`,
 `ramo_calificaciones_externas.sql`, `universidades_chile.sql`,
-`opiniones_todas_universidades.sql` y `profesor_etiquetas_publicas.sql`, todos en
+`opiniones_todas_universidades.sql`, `profesor_etiquetas_publicas.sql` y
+`opiniones_verano.sql` (TAV y verano, «2027-v»; también pide `ramo_dificultad.sql`), todos en
 `supabase/` de `main`, desde donde se aplican (a `ios` le faltan algunos). Con `opiniones_todas_universidades.sql` aplicado, `ramo_calificaciones.sql`,
 `calificaciones_etiquetas.sql` y `ramo_calificaciones_externas.sql` **se detienen
 sin cambiar nada**: devolverían los pisos y las funciones viejas. Un cambio nuevo

@@ -24,7 +24,7 @@ function razonDestacadaAgenda(e,conAlerta=false){
     if(e.dias===1)return 'Es mañana: es lo que más te conviene atender ahora.';
     if(e.dias===2)return 'Faltan 2 días: es lo que más te conviene atender ahora.';
     const pesoAlerta=pesoEventoAgenda(e);
-    return pesoAlerta!==null&&pesoAlerta>=30?`Define ${r2(pesoAlerta)}% del ramo.`:'Por cercanía, peso y cómo vas.';
+    return pesoAlerta!==null&&pesoAlerta>=30?`Define ${pesoTexto(pesoAlerta)}% del ramo.`:'Por cercanía, peso y cómo vas.';
   }
   if(e.necesita!==null&&e.necesita>escalaNotas().max)return 'Con lo pendiente ya no alcanza para aprobar el ramo.';
   if(e.necesita!==null&&notaEnEscalaComun(e.necesita)>5.0)return `Necesitas ${nfNecesaria(e.necesita)} en lo pendiente para aprobar.`;
@@ -33,13 +33,13 @@ function razonDestacadaAgenda(e,conAlerta=false){
     ?`Vas ${fmtNotaRamo(e.ramo,e.avg)} en el ramo y es ${e.dias===0?'hoy':'mañana'}: repasa lo esencial.`
     :`Vas ${fmtNotaRamo(e.ramo,e.avg)} en el ramo: conviene prepararla con tiempo.`;
   const peso=pesoEventoAgenda(e);
-  if(peso!==null&&peso>=30)return `Define ${r2(peso)}% del ramo.`;
+  if(peso!==null&&peso>=30)return `Define ${pesoTexto(peso)}% del ramo.`;
   return focoAgendaCopy(e);
 }
 
 function pesoEventoAgendaTexto(e){
   const peso=pesoEventoAgenda(e);
-  return peso===null?`Parte del ${r2(Number(e.cat.peso)||0)}% de ${esc(e.cat.nombre)}`:`${r2(peso)}% del ramo`;
+  return peso===null?`Parte del ${pesoTexto(Number(e.cat.peso)||0)}% de ${esc(e.cat.nombre)}`:`${pesoTexto(peso)}% del ramo`;
 }
 
 // La cifra es el promedio de TODO lo pendiente, no una meta de esta prueba.
@@ -86,11 +86,14 @@ function agendaEventoKey(e){
 function referenciaEvaluacionAgenda(e){
   if(e.estadoAgenda==='con_nota'||e.pending===false){
     const nota=avgPond(e.notas);
+    // Con una sola nota, el detalle dice lo mismo que la fila: la nota como se
+    // escribió (3,95 no pasa a 4,0) o su concepto. El promedio queda con fmt.
+    const notaUnica=e.notas.length===1?e.notas[0]:null;
     return nota===null?{
       titulo:'Evaluación registrada',
       texto:'Abre el ramo para revisar cómo quedó anotada.',
     }:{
-      titulo:`Nota registrada: ${fmt(nota)}`,
+      titulo:`Nota registrada: ${notaUnica?textoCalificacionNota(notaUnica):fmt(nota)}`,
       texto:'Ya cuenta en el promedio actual del ramo.',
     };
   }
@@ -124,11 +127,8 @@ function siguienteEvaluacionAgenda(actual,pendientes){
   // Las rendidas no pertenecen a la lista de pendientes, pero desde su detalle
   // todavía conviene saber cuál es la próxima cosa que sí queda por preparar.
   if(!actual.fecha)return cronologia[0]||null;
-  return cronologia.find(e=>{
-    const fechaActual=`${actual.fecha}T${actual.hora||'00:00'}`;
-    const fechaCandidata=`${e.fecha}T${e.hora||'00:00'}`;
-    return fechaCandidata>fechaActual;
-  })||null;
+  // Mismo criterio que la lista: sin hora queda al final de su día.
+  return cronologia.find(e=>compararFechaAgenda(e,actual)>0)||null;
 }
 
 function detalleEvaluacionAgendaHTML(e,pendientes){

@@ -17,13 +17,17 @@ function nextExam(){
 }
 
 function latestGrade(){
-  // Última nota "ingresada" (por orden en el array, aprox porque no guardamos timestamp)
+  // La más reciente por fecha, con el mismo criterio de «Tu promedio en el
+  // tiempo» (fecha de la evaluación o, si falta, cuándo se editó). Antes era la
+  // última del último ramo de la lista: con el examen de ayer en otro ramo,
+  // Inicio seguía mostrando una nota de noviembre. Sin fechas manda el orden.
   let last=null;
   S.ramos.forEach(r=>{
     r.categorias.forEach(c=>{
       (c.notas||[]).forEach(n=>{
         if(n.valor===null||n.valor===undefined)return;
-        last={ramo:r,cat:c,nota:n};
+        const cuando=fechaNotaEvolucion(n,c),t=cuando.tiempo??-Infinity;
+        if(!last||t>=(last.cuando.tiempo??-Infinity))last={ramo:r,cat:c,nota:n,cuando};
       });
     });
   });
@@ -89,7 +93,7 @@ function pesoEventoAgenda(e){
 function textoSalaEvaluacion(sala){
   const s=typeof sala==='string'?sala.trim():'';
   if(!s)return '';
-  return /^(sala|aula|auditorio|aud\.|lab|laboratorio|edificio|edif\.|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)\b/i.test(s)?s:'Sala '+s;
+  return /^(?:(?:sala|aula|auditorio|lab|laboratorio|edificio|pabell[oó]n|gimnasio|online|en l[ií]nea|zoom)\b|(?:aud|edif)\.)/i.test(s)?s:'Sala '+s;
 }
 function salaVisible(item){
   return item&&typeof salaEvaluacionDisponible==='function'&&salaEvaluacionDisponible()?textoSalaEvaluacion(salaEvaluacion(item)||item.sala):'';

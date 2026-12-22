@@ -298,7 +298,10 @@ personas ni promedios. `id` identifica una ocurrencia (ramo, bloque, fecha); si
 la clase se movió de día, termina en `:<fecha original>`. Se omiten las clases
 marcadas «no voy» y las de feriados nacionales (`FERIADOS_CHILE`), y se aplican
 los `cambios` de ese día. Al cerrar el semestre las listas van vacías y el
-resumen agrega `clasesTerminadas: true`.
+resumen agrega `clasesTerminadas: true`. `conHorario` dice si algún ramo tiene
+horario: en un receso `clasesProximas` también viene vacía y no por eso falta.
+Al volver a la app después de diez minutos el resumen se manda de nuevo
+(`refrescarWidgetsAlVolver`), aunque no se haya guardado nada.
 
 - `clasesHoy`: todas las clases de la fecha chilena de generación, incluso las
   terminadas, ordenadas por inicio, fin y ramo. Inicio muestra solo las que no
@@ -470,8 +473,9 @@ con `sdk.dir`, que git ignora:
 cd android && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew assembleDebug
 ```
 
-Lo propio de Android: el botón atrás (`atrasAndroid`: cierra lo de encima como
-Escape, sale del ramo, recorre el historial y al final manda la app al fondo) y
+Lo propio de Android: el botón atrás (`atrasAndroid`: vuelve un paso si la hoja,
+el onboarding o el grupo tiene su botón «Volver»; si no, cierra lo de encima como
+Escape, sale del ramo, vuelve a Inicio y recién ahí manda la app al fondo) y
 los avisos de evaluación, que en Android 12+ van a la hora exacta solo si la
 persona permite «Alarmas y recordatorios». Se pide una vez, al activarlos: con
 alarmas exactas sin permiso, el plugin abriría esa pantalla con cada nota

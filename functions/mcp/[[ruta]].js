@@ -880,9 +880,16 @@ function ordenEtiqueta(label) {
   m = t.match(/(20\d{2})/);
   return m ? Number(m[1]) * 10 : null;
 }
-function ordenSemestreEnCurso(hoy = hoyChile()) {
-  const [a, m] = hoy.split('-').map(Number);
-  return m <= 2 ? (a - 1) * 10 + 2 : m <= 7 ? a * 10 + 1 : a * 10 + 2;
+// El primero que no se puede agregar, igual que semestreEnCursoAvance en la app:
+// mandan los ramos actuales, hasta donde diga la fecha.
+function ordenSemestreEnCurso(estado, hoy = hoyChile()) {
+  const [a, m, d] = hoy.split('-').map(Number);
+  const porFecha = m <= 2 ? a * 10 : m === 12 && d >= 15 ? (a + 1) * 10 : m < 7 || (m === 7 && d < 15) ? a * 10 + 1 : a * 10 + 2;
+  if (!Array.isArray(estado && estado.ramos) || !estado.ramos.length) return porFecha;
+  const p = /^(\d{4})-([12v])$/.exec(estado.periodoRamos || '');
+  // Sin el período guardado (app antigua), el último semestre que empezó.
+  const ramos = p ? Number(p[1]) * 10 + (p[2] === 'v' ? 0 : Number(p[2])) : m <= 2 ? (a - 1) * 10 + 2 : m <= 7 ? a * 10 + 1 : a * 10 + 2;
+  return Math.min(ramos, porFecha);
 }
 
 // Semestres cerrados con notas finales (#1444). Lo que ya está en el historial
@@ -891,7 +898,7 @@ async function guardarPropuestaSemestres(token, estado, args) {
   const v = validarSemestresAnteriores(args, escalaDe(estado.tenant));
   if (v.error) return { error: v.error };
   const yaEstan = new Set((Array.isArray(estado.historial) ? estado.historial : []).map(h => h && ordenEtiqueta(h.label)).filter(Boolean));
-  const enCurso = ordenSemestreEnCurso();
+  const enCurso = ordenSemestreEnCurso(estado);
   const nombre = s => s.periodo === 'v' ? `verano ${s.anio}` : `${s.anio}-${s.periodo}`;
   const orden = s => s.anio * 10 + (s.periodo === 'v' ? 0 : Number(s.periodo));
   const fuera = v.semestres.filter(s => yaEstan.has(orden(s)) || orden(s) >= enCurso);

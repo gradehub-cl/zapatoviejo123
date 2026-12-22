@@ -12,13 +12,14 @@ enum Atajos {
     // (la en curso primero) y, pasada una semana sin abrir la app, nada.
     static func clase(_ r: Resumen?, ahora: Date) -> String {
         guard let r else { return "Abre la app para ver tus clases." }
+        // Lo que no depende de tener datos de esta semana va primero.
+        if r.clasesTerminadas == true { return "Se terminaron las clases del semestre." }
+        if r.ramos.isEmpty { return "No tienes ramos por ahora." }
+        if r.sinHorario, !Clases.vencido(r, ahora) || r.conHorario == false { return "Todavía no tienes horario. Agrégalo en la ficha de cada ramo." }
         if Clases.vencido(r, ahora) { return "Tu horario lleva más de una semana sin actualizarse. Abre la app." }
-        guard let o = Clases.vigentes(r, desde: ahora).first else {
-            if r.clasesTerminadas == true { return "Se terminaron las clases del semestre." }
-            return (r.clasesProximas?.lista ?? []).isEmpty ? "Todavía no tienes horario. Agrégalo en la ficha de cada ramo." : "No tienes clases por venir."
-        }
+        guard let o = Clases.vigentes(r, desde: ahora).first else { return "No tienes clases por venir." }
         let c = o.clase
-        let sala = c.sala.flatMap { $0.isEmpty ? nil : ", sala \($0)" } ?? ""
+        let sala = Clases.textoSala(c.sala).map { ", \($0)" } ?? ""
         if Clases.enCurso(o, ahora) { return "Estás en \(c.ramo) hasta las \(c.fin)\(sala)." }
         return "\(Clases.cuando(o, ahora)) a las \(c.inicio): \(c.ramo)\(sala)."
     }

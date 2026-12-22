@@ -41,8 +41,12 @@ chk('ninguna fecha impresa en la ficha pasa por formatEventDate',
   !/\$\{[^}]*formatEventDate/.test(leer('render-main.js')));
 
 console.log('\n=== El año se rellena solo ===');
-const hoy = new Date();
-const iso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+// «Hoy» es el día de Chile, no el del teléfono: el 21-12 a las 22:30 en Chile ya es
+// 22-12 en UTC, y la fecha sembrada debe seguir siendo 2026-12-21. Se fija el reloj
+// del contexto con un Date falso, así la prueba da lo mismo con cualquier TZ.
+val(`(function(){const Real=Date,fijo=Real.parse('2026-12-22T01:30:00Z');
+  globalThis.Date=class extends Real{constructor(...a){a.length?super(...a):super(fijo)}static now(){return fijo}};})()`);
+const iso = '2026-12-21';
 {
   const campo = ctx.document.getElementById('m-cat-fecha');
   campo.value = '';

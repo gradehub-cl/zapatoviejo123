@@ -36,7 +36,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
       :`Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${donde}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.`}</p>
     ${miUC?botonPortalUC('traerHorarioDePortalUC()','Traer mi carga académica desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">${archivos?'Elegir foto, PDF o calendario':'Elegir foto del horario'}</label>
-    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${archivos?ACEPTA_ARCHIVO_HORARIO:'image/*'}" onchange="${archivos?'leerArchivoHorario(this)':'leerFotoHorario(this)'}" aria-describedby="m-horario-estado"/>
+    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${archivos?aceptaIcs(ACEPTA_ARCHIVO_HORARIO):'image/*'}" onchange="${archivos?'leerArchivoHorario(this)':'leerFotoHorario(this)'}" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
       :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>

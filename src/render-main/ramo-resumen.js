@@ -1,7 +1,11 @@
 // Lectura pública para cuentas con sesión: no consulta respuestas individuales.
 const resumenesRamo=new Map();
 let versionResumenRamoFicha=0,versionHojaResumenRamo=0;
-function invalidarResumenRamo(tenant,clave){for(const k of resumenesRamo.keys())if(k.endsWith('|'+tenant+'|'+clave))resumenesRamo.delete(k);}
+function invalidarResumenRamo(tenant,clave){
+ for(const k of resumenesRamo.keys())if(k.endsWith('|'+tenant+'|'+clave))resumenesRamo.delete(k);
+ // La lista de Ramos y profes guarda lo suyo: sin esto, tu opinión no se veía ahí.
+ if(typeof rpOlvidarRamo==='function')rpOlvidarRamo(tenant,clave);
+}
 async function cargarResumenRamo(tenant,clave){
  if(typeof currentUser==='undefined'||!currentUser||typeof supabaseClient==='undefined'||!supabaseClient)return null;
  const cuenta=currentUser.id,cliente=supabaseClient,k=cuenta+'|'+tenant+'|'+clave,cache=resumenesRamo.get(k);
@@ -15,10 +19,12 @@ function resumenRamoDisponible(d){return d?.disponible===true&&Number.isSafeInte
 const decimalRamo=n=>n!=null&&n!==''&&Number.isFinite(Number(n))?Number(n).toFixed(1).replace('.',','):'—';
 function bloqueRamoValido(b){return !!b&&Number.isSafeInteger(b.total)&&b.total>=PISO_OPINIONES_RAMO;}
 // «7 de 9 dicen que no se toma asistencia»: un hecho, contado entre quienes se acuerdan.
+// Con una sola voz al frente va en singular: «1 de 1 dice…» (lo lee VoiceOver).
 function asistenciaRamoTexto(b){
  const si=Number(b?.asistencia?.si),no=Number(b?.asistencia?.no);
  if(!Number.isSafeInteger(si)||!Number.isSafeInteger(no)||si<0||no<0||si+no<PISO_OPINIONES_RAMO||si+no>b.total)return '';
- return si>=no?`${si} de ${si+no} dicen que se toma asistencia`:`${no} de ${si+no} dicen que no se toma asistencia`;
+ const n=Math.max(si,no);
+ return `${n} de ${si+no} ${n===1?'dice':'dicen'} que ${si>=no?'':'no '}se toma asistencia`;
 }
 function horasRamoTexto(b){
  const lista=Array.isArray(b?.carga)?b.carga:[];let mejor=null;
@@ -53,6 +59,9 @@ function asistenciaRamo(b){
  const si=Number(b?.asistencia?.si),no=Number(b?.asistencia?.no);
  return Number.isSafeInteger(si)&&Number.isSafeInteger(no)&&si>=0&&no>=0&&si+no>=PISO_OPINIONES_RAMO&&si+no<=b.total?{si,no,n:si+no}:null;
 }
+// En porcentaje y no «10 de 10» (22-12): con una sola opinión, «10 de 10» se
+// leía como diez personas.
+function recomiendanPctRamo(b){return recomiendanRamo(b)*10+'%';}
 function recomiendanRamo(b){return Math.max(0,Math.min(10,Math.round(Number(b?.recomiendan_de_10)||0)));}
 // Vacío (opiniones externas) = null, nunca 0.
 const vacioRamo=v=>v===null||v===undefined||v==='';
@@ -65,7 +74,7 @@ function anillosRamoHTML(b){
  const mayoria=asis?(asis.si>=asis.no?{palabra:'Sí',n:asis.si}:{palabra:'No',n:asis.no}):null;
  return `<div class="stats-anillos-fila rr-anillos">
   ${fac!==null?anilloRamoHTML({fraccion:escala5Ramo(fac),valor:decimalRamo(fac),de:palabraFacilidadRamo(fac),pie:'Facilidad para sacarse buena nota, de 1 a 5',etiqueta:`Facilidad ${decimalRamo(fac)} de 5: ${palabraFacilidadRamo(fac).toLowerCase()}`}):''}
-  ${rec===null?'':anilloRamoHTML({fraccion:rec/10,valor:String(rec),de:'de 10',pie:masOMenosRamo(b)?`Lo recomiendan · ${masOMenosRamo(b)} de 10, más o menos`:'Lo recomiendan',etiqueta:`${rec} de cada 10 lo recomiendan${masOMenosRamo(b)?`; ${masOMenosRamo(b)} de cada 10, más o menos`:''}`})}
+  ${rec===null?'':anilloRamoHTML({fraccion:rec/10,valor:recomiendanPctRamo(b),de:'',pie:masOMenosRamo(b)?`Lo recomiendan · ${masOMenosRamo(b)*10}% más o menos`:'Lo recomiendan',etiqueta:`El ${recomiendanPctRamo(b)} lo recomienda${masOMenosRamo(b)?`; el ${masOMenosRamo(b)*10}%, más o menos`:''}`})}
   ${mayoria?anilloRamoHTML({fraccion:mayoria.n/asis.n,valor:mayoria.palabra,de:`${mayoria.n} de ${asis.n}`,pie:'¿Se toma asistencia?',etiqueta:asistenciaRamoTexto(b)}):''}
  </div>`;
 }
@@ -81,7 +90,7 @@ function horasRamoHTML(b){
 }
 const METRICAS_RAMO=[
  {titulo:'Facilidad para sacarse buena nota',dato:p=>{const v=facilidadRamo(p.opiniones);return v!==null?{f:escala5Ramo(v),texto:decimalRamo(v),de:'de 5'}:null;}},
- {titulo:'Lo recomiendan',dato:p=>{const v=recomiendanRamoONull(p.opiniones);return v===null?null:{f:v/10,texto:String(v),de:'de 10'};}},
+ {titulo:'Lo recomiendan',dato:p=>{const v=recomiendanRamoONull(p.opiniones);return v===null?null:{f:v/10,texto:recomiendanPctRamo(p.opiniones),de:''};}},
  {titulo:'Dicen que se toma asistencia',dato:p=>{const a=asistenciaRamo(p.opiniones);return a?{f:a.si/a.n,texto:String(a.si),de:`de ${a.n}`}:null;}},
  {titulo:'Horas a la semana, lo más común',dato:p=>{const i=RAMO_CARGAS.indexOf(horasRamoTexto(p.opiniones));return i>=0?{f:(i+1)/4,texto:['< 3','3 a 6','6 a 10','> 10'][i],de:'h'}:null;}},
  {titulo:'Calificación del profe',dato:p=>{const v=Number(p.estrellas?.promedio);return Number(p.estrellas?.total)>=PISO_OPINIONES_RAMO&&v>=1&&v<=5?{f:escala5Ramo(v),texto:decimalRamo(v),de:'',estrellas:v}:null;}},
@@ -230,7 +239,7 @@ async function coordinacionResumenRamo(r,tenant){
  try{const c=coordinacionParaMostrar({...r,origen:{...(r.origen||{}),tenant}});return typeof c?.coordinado==='boolean'?c.coordinado:null;}catch(e){return null;}
 }
 function encontrarRamoParaCalificar(tenant,clave){
- const candidatos=S.ramos.map(r=>({r,periodo:semester()})).concat((S.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>({r,periodo:h.label}))));
+ const candidatos=S.ramos.map(r=>({r,periodo:periodoOpinionDe(r)})).concat((S.historial||[]).flatMap(h=>(h.ramos||[]).map(r=>({r,periodo:h.label}))));
  return candidatos.find(x=>{const c=contextoCalificarRamo(x.r,x.periodo);return c&&c.tenant===tenant&&c.clave===clave;})||null;
 }
 // La última hoja de ramo abierta: la ficha de un profe vuelve a ella.
@@ -272,6 +281,15 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,
  // Ramos y profes antepone el GradeHub Score y la tabla de profes.
  // Un encabezado con {solo:true} reemplaza el resto (ramos no coordinados con
  // variantes por profe, Lucas 19-12).
+ // Sin red no se sabe si hay datos: se dice eso y se puede reintentar. Antes la
+ // hoja decía «Aún no hay suficientes datos», que no era cierto.
+ const sinNada=!resumenRamoDisponible(opiniones?.d)&&!dificultadDisponible(notas?.d);
+ if(encabezado&&sinNada&&(!notas||!opiniones)){
+  const cuerpo=caja.querySelector('[data-rr-body]');
+  cuerpo.innerHTML='<div class="rr-vacio" role="alert"><h3>No pudimos cargar este ramo</h3><p>Revisa tu conexión.</p><button type="button" class="docente-link" data-rr-reintentar>Reintentar</button></div>';
+  cuerpo.querySelector('[data-rr-reintentar]').onclick=()=>hojaResumenRamoActual?.reabrir();
+  return;
+ }
  const cab=typeof encabezado==='function'?encabezado(notas?.d,opiniones?.d,coordinado):'';
  if(cab&&typeof cab==='object'&&cab.solo){caja.querySelector('[data-rr-body]').innerHTML=cab.html;return;}
  caja.querySelector('[data-rr-body]').innerHTML=(typeof cab==='string'?cab:'')
@@ -335,15 +353,50 @@ function opinionesSugeridas(estado=S){
   .map(r=>ramoOpinionDeCatalogo(r,estado.tenant,estado.carrera));
  return {objetivo,ramos};
 }
-function opinionesRamosDeBusqueda(q,estado=S){
+function opinionesRamosDeBusqueda(q,estado=S,max=8,{parecidos=false}={}){
  const texto=String(q||'').trim();if(!texto)return [];
  const out=[],vistas=new Set();
- for(const fila of searchCatalog(texto,estado.tenant,estado.carrera,estado.careerSemestre)){
+ for(const fila of (parecidos?ramosParecidos:searchCatalog)(texto,estado.tenant,estado.carrera,estado.careerSemestre)){
   const r=ramoOpinionDeCatalogo(fila,estado.tenant,estado.carrera),clave=claveCalificarRamo(r);
   if(!clave||vistas.has(clave))continue;vistas.add(clave);out.push(r);
-  if(out.length>=8)break;
+  if(out.length>=max)break;
  }
  return out;
+}
+// El catálogo que falta en el teléfono (mallas de otras carreras y, en la UC,
+// los electivos y OFG que se buscan en el servidor). «Agregar ramo» lo pedía;
+// este buscador no, y los OFG no aparecían nunca (22-12).
+function pedirCatalogoOpiniones(texto,repintar){
+ if(typeof repintarAlCargarMallas==='function')repintarAlCargarMallas(S.tenant,repintar);
+ if(String(texto||'').trim()&&typeof repintarAlCargarCursosUC==='function')repintarAlCargarCursosUC(S.tenant,repintar,texto,S.carrera);
+}
+function catalogoOpinionesEnCamino(){return S.tenant==='uc'&&typeof _busquedaUcPendiente!=='undefined'&&_busquedaUcPendiente;}
+// Profes por nombre. profesor_buscar_ramos calza el texto seguido: «Juan Pérez»
+// no encontraba a «Juan Pablo Pérez». Si así no hay nada, se pide por la palabra
+// más larga y acá se exige que estén todas. `ampliar` se apaga cuando la
+// búsqueda ya calzó con un ramo, para no pedir dos veces por «Cálculo II».
+async function buscarProfesOpiniones(q,{cliente=supabaseClient,tenant=S.tenant,ampliar=true}={}){
+ const texto=String(q||'').replace(/^\s*(?:(?:el|la)\s+)?(?:profesora?|profe|prof\.?)\s+(?=\S)/i,'').trim();
+ const pedir=async t=>{const {data,error}=await cliente.rpc('profesor_buscar_ramos',{p_tenant:tenant,p_q:t});if(error)throw error;
+  return (Array.isArray(data)?data:[]).filter(x=>x&&typeof x.ramo_clave==='string'&&typeof x.docente==='string');};
+ let filas=await pedir(texto);
+ const palabras=nombreProfesorNormal(texto).split(' ').filter(Boolean);
+ if(!filas.length&&ampliar&&palabras.length>1){
+  const larga=palabras.reduce((a,b)=>b.length>a.length?b:a);
+  if(larga.length>=3)filas=(await pedir(larga)).filter(x=>{const n=nombreProfesorNormal(x.docente).split(' ');return palabras.every(p=>n.some(t=>t.startsWith(p)));});
+ }
+ await nombrarClavesRamos(filas.map(x=>x.ramo_clave),tenant);
+ return filas;
+}
+// Un electivo o un OFG que no está en el catálogo del teléfono salía solo con su
+// sigla («ETI209»). Se piden sus nombres; si falla, queda la sigla.
+async function nombrarClavesRamos(claves,tenant=S.tenant){
+ const cliente=typeof clienteCatalogoUc==='function'?clienteCatalogoUc():null;
+ if(tenant!=='uc'||!cliente||cursosUcExtra())return;
+ const siglas=[...new Set(claves)].filter(c=>/^[a-z]{3}\d{3,4}[a-z]?$/.test(c)).map(c=>c.toUpperCase())
+  .filter(s=>ramoOpinionDeClave(s.toLowerCase()).nombre===s).slice(0,40);
+ if(!siglas.length)return;
+ try{const {data,error}=await cliente.from('catalogo_uc').select('sigla,nombre,creditos').in('sigla',siglas);if(!error)agregarCursosUcRemotos(data);}catch(e){}
 }
 // La RPC devuelve la clave guardada (sigla o nombre normalizado). Se traduce al
 // ramo del catálogo; si el catálogo no lo tiene, queda la sigla en mayúsculas.
@@ -387,50 +440,58 @@ function abrirBuscarOpiniones({desde='inicio',q=consultaBuscarOpiniones,alVolver
  if(!enAppNativa()||!consultaBuscarOpiniones)entrada.focus();
 }
 function pintarOpiniones(caja,grupos,alVolver){
- const ramos=[];
+ const ramos=[],filas=grupos.flatMap(g=>g.filas);
  caja.innerHTML=grupos.filter(g=>g.filas.length||g.vacio).map(g=>`<p class="px-label">${esc(g.titulo)}</p>${g.filas.length?`<div class="px-resultados">${g.filas.map(f=>{ramos.push(f.r);return filaOpinionRamoHTML(f,ramos.length-1);}).join('')}</div>`:`<p class="bo-vacio">${esc(g.vacio)}</p>`}`).join('');
  caja.querySelectorAll('[data-bo-ramo]').forEach(b=>b.addEventListener('click',()=>{
   const r=ramos[Number(b.dataset.boRamo)];if(!r)return;
   const volver=()=>abrirBuscarOpiniones({desde:'volver',alVolver});
   // Un profe abre su ficha (Lucas, 16-12); un ramo, la hoja del ramo.
-  if(b.dataset.boProfe&&typeof abrirFichaProfesor==='function'){abrirFichaProfesor(b.dataset.boProfe,{r,alVolver:volver});return;}
+  if(b.dataset.boProfe&&typeof abrirFichaProfesor==='function'){abrirFichaProfesor(b.dataset.boProfe,{filas:filas[Number(b.dataset.boRamo)].filas||null,r,alVolver:volver});return;}
   if(typeof track==='function')track('opiniones_ramo_abierto',{});
-  abrirResumenRamo(r,{tenant:S.tenant,alVolver:volver});
+  // La misma hoja que en la pestaña Ramos y profes, con su GradeHub Score.
+  if(typeof abrirRamoProfes==='function')abrirRamoProfes(r,{alVolver:volver});
+  else abrirResumenRamo(r,{tenant:S.tenant,alVolver:volver});
  }));
 }
 function buscarOpiniones(q,{alVolver=null,inmediato=false}={}){
  const caja=document.getElementById('bo-resultados'),estado=document.getElementById('bo-estado');if(!caja)return;
  consultaBuscarOpiniones=String(q||'');
  const texto=consultaBuscarOpiniones.trim(),version=++versionBuscarOpiniones;
+ const vigente=()=>version===versionBuscarOpiniones&&document.getElementById('bo-resultados')===caja;
  clearTimeout(temporizadorBuscarOpiniones);
- if(!texto){
-  const {objetivo,ramos}=opinionesSugeridas();
-  pintarOpiniones(caja,[{titulo:objetivo?`De tu malla (${objetivo}° semestre)`:'De tu malla',filas:ramos.map(r=>({r}))}],alVolver);
-  if(estado)estado.textContent='';return;
- }
- const ramos=opinionesRamosDeBusqueda(texto).map(r=>({r,detalle:r.propio&&r.semestre?`${r.semestre}° semestre de tu malla`:''}));
  const conProfes=normName(texto).length>=3;
- const pintar=(profes,vacioProfes)=>{
-  if(version!==versionBuscarOpiniones)return;
-  // Sin nada que mostrar, una sola frase; si no, solo los grupos con filas
-  // (o «Buscando profes…» mientras llega la respuesta).
-  const buscando=vacioProfes==='Buscando profes…';
-  if(!ramos.length&&!profes.length&&!buscando)caja.innerHTML=`<p class="bo-vacio">${esc(conProfes?(vacioProfes||'No encontramos ramos ni profes con ese nombre.'):'Sigue escribiendo para buscar.')}</p>`;
-  else pintarOpiniones(caja,[{titulo:'Ramos',filas:ramos},...(conProfes?[{titulo:'Profes',filas:profes,vacio:profes.length?'':vacioProfes}]:[])].filter(g=>g.filas.length||g.vacio),alVolver);
-  if(estado)estado.textContent=`${ramos.length+profes.length} resultados`;
+ // profes: null mientras se buscan; false si la búsqueda falló.
+ let profes=conProfes?null:[];
+ const pintar=()=>{
+  if(!vigente())return;
+  pedirCatalogoOpiniones(texto,pintar);
+  if(!texto){
+   const {objetivo,ramos}=opinionesSugeridas();
+   pintarOpiniones(caja,[{titulo:objetivo?`De tu malla (${objetivo}° semestre)`:'De tu malla',filas:ramos.map(r=>({r}))}],alVolver);
+   if(estado)estado.textContent='';return;
+  }
+  const fila=r=>({r,detalle:r.propio&&r.semestre?`${r.semestre}° semestre de tu malla`:''});
+  const ramos=opinionesRamosDeBusqueda(texto,S,20).map(fila),lista=profes||[];
+  const buscando=profes===null||catalogoOpinionesEnCamino();
+  if(!ramos.length&&!lista.length&&!buscando&&profes!==false){
+   const parecidos=conProfes?opinionesRamosDeBusqueda(texto,S,4,{parecidos:true}).map(fila):[];
+   if(parecidos.length)pintarOpiniones(caja,[{titulo:'¿Buscabas alguno de estos?',filas:parecidos}],alVolver);
+   else caja.innerHTML=`<p class="bo-vacio">${esc(conProfes?'No encontramos ramos ni profes con ese nombre. Prueba con la sigla o solo el apellido.':'Sigue escribiendo para buscar.')}</p>`;
+  }else pintarOpiniones(caja,[{titulo:'Ramos',filas:ramos,vacio:!ramos.length&&catalogoOpinionesEnCamino()?'Buscando ramos…':''},
+   {titulo:'Profes',filas:lista,vacio:profes===null?'Buscando profes…':profes===false?'No pudimos buscar profes. Revisa tu conexión.':''}],alVolver);
+  const total=ramos.length+lista.length;
+  if(estado)estado.textContent=buscando&&!total?'':`${total} ${total===1?'resultado':'resultados'}`;
  };
- pintar([],conProfes?'Buscando profes…':'');
- if(!conProfes)return;
  const cuenta=currentUser?.id,cliente=typeof supabaseClient!=='undefined'&&supabaseClient;
- if(!cliente){pintar([],'Sin conexión para buscar profes.');return;}
+ if(conProfes&&!cliente)profes=false;
+ pintar();
+ if(!conProfes||!cliente)return;
  temporizadorBuscarOpiniones=setTimeout(async()=>{
-  try{
-   const {data,error}=await cliente.rpc('profesor_buscar_ramos',{p_tenant:S.tenant,p_q:texto});
-   if(error)throw error;
-   if(version!==versionBuscarOpiniones||currentUser?.id!==cuenta)return;
-   const profes=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.ramo_clave==='string'&&typeof x.docente==='string')
-    .map(x=>{const r=ramoOpinionDeClave(x.ramo_clave);return {r,titulo:limpiarTextoProfesor(x.docente,100),detalle:r.sigla&&normName(r.sigla)!==normName(r.nombre)?`${r.nombre} · ${r.sigla}`:r.nombre};});
-   pintar(profes,'');
-  }catch(e){pintar([],'No pudimos buscar profes. Revisa tu conexión.');}
+  let filas=null;
+  try{filas=await buscarProfesOpiniones(texto,{cliente,ampliar:!opinionesRamosDeBusqueda(texto,S,1).length});}catch(e){}
+  if(!vigente()||currentUser?.id!==cuenta)return;
+  // Una fila por profe con todos sus ramos, igual que en la pestaña.
+  profes=filas?agruparProfesBusqueda(filas).map(x=>({r:x.ramos[0],titulo:x.docente,detalle:x.ramos.map(r=>r.nombre).join(' · '),filas:x.filas})):false;
+  pintar();
  },inmediato?0:300);
 }

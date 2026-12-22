@@ -109,6 +109,22 @@ function opcionPautaSugerida(fila,r){
   if(norma&&norma.sobre!=='presentacion'&&estructura.some(e=>e.min!==undefined)&&estructura.filter(e=>norma.nombres.includes(normName(e.nombre))).length===1)return null;
   return {huella:fila.huella,respaldos:fila.respaldos,estructura:ordenarEstructuraConsenso(estructura)};
 }
+// ¿A estas ponderaciones les falta el examen que el reglamento exige?
+//
+// Medido el 2026-12-22 en la UDD: 20 de 34 ramos reportados suman 100% sin
+// examen, y ahí todo ramo tiene uno que vale normalmente entre 30% y 50%. Son
+// los pesos de la presentación escritos como si fueran los de la nota final:
+// Contabilidad I llegaba con certámenes 30/30 y controles 40. Con eso la nota
+// necesaria sale más baja que la real, justo lo que no puede pasar.
+// Devuelve el rango habitual del examen, o null si no falta o no hay regla.
+// Basta que un nombre hable de examen o de algo final: ante la duda, no avisa.
+function examenQueFalta(est,tenant){
+  const rango=gh_reglasNota(tenant).examenFinal?.pesoHabitual;
+  if(!rango)return null;
+  const filas=(est||[]).filter(e=>Number(e?.peso)>0);
+  if(!filas[1]||filas.some(e=>/\b(examen|examenes|exam|final)\b/.test(normName(e.nombre))))return null;
+  return rango;
+}
 // En un ramo no coordinado el consenso no se aplica solo (coordinacion-ramo.js)
 // y la RPC no lo devuelve como sugerencia: se ofrece desde acá, con el mismo
 // texto que cualquier otra, porque describe la pauta de algún profesor.
@@ -160,6 +176,8 @@ function distribucionRespaldada(dists,total,r){
   if(!d||!Number.isSafeInteger(total)||d.respaldos<CONSENSO_AUTO||d.respaldos*5<total*3)return null;
   if(otra&&otra.respaldos===d.respaldos)return null;
   if(d.respaldos<=(r.pautaSugerida?.descartada||0))return null;
+  // Sin el examen obligatorio no entra sola: se ofrece, diciendo lo que falta.
+  if(examenQueFalta(d.estructura,r.origen?.tenant||S.tenant))return null;
   return opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
 }
 // Coordinado: la distribución más respaldada (o dos si empatan), como siempre.
@@ -402,6 +420,10 @@ function quienPautaSugerida(o){
   if(o.secciones?.length)return (o.secciones.length>1?'Secciones ':'Sección ')+listaY(o.secciones.slice(0,4).map(String))+(o.secciones.length>4?' y otras':'');
   return '';
 }
+function textoExamenQueFalta(opcion){
+  const rango=examenQueFalta(opcion.estructura,S.tenant);
+  return rango?`<span class="pauta-sugerida-sin-examen"><b>No trae el examen.</b> En ${esc(TENANTS[S.tenant]?.conArticulo||'tu universidad')} casi siempre hay uno, entre ${rango[0]}% y ${rango[1]}%. Si tu ramo lo tiene, te ayudamos a agregarlo después.</span>`:'';
+}
 const TUYA_PAUTA_SUGERIDA={programa:'Tu sección',profe:'Tu profe',seccion:'Tu sección'};
 function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
   const varias=opciones.length>1;
@@ -409,12 +431,12 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
     const filas=opcion.estructura.map(e=>`<span class="pauta-sugerida-fila">
       <span><span>${esc(e.nombre)}</span>${e.slots>1?`<small>${e.slots} notas</small>`:''}
       ${e.min!==undefined?`<small>Mínimo ${esc(String(e.min).replace('.',','))} · tope ${esc(String(e.cap??SIM_MIN).replace('.',','))}</small>`:''}</span>
-      <strong>${r2(e.peso)}%</strong></span>`).join('');
+      <strong>${pesoTexto(e.peso)}%</strong></span>`).join('');
     const tuya=TUYA_PAUTA_SUGERIDA[opcion.tuya]||'';
     const origen=textoReferenciaSugerida(opcion)||textoPautaSugerida(opcion.respaldos);
     const quien=opcion.fuente?'':quienPautaSugerida(opcion);
     const contenido=`${varias?`<strong>Opción ${i+1}</strong>`:''}${tuya?`<span class="pauta-sugerida-tuya">${tuya}</span>`:''}
-      <span class="pauta-sugerida-respaldo">${esc(origen)}${quien?` · ${esc(quien)}`:''}</span>${filas}`;
+      <span class="pauta-sugerida-respaldo">${esc(origen)}${quien?` · ${esc(quien)}`:''}</span>${filas}${textoExamenQueFalta(opcion)}`;
     const clase='pauta-sugerida-opcion'+(tuya?' pauta-sugerida-opcion-tuya':'');
     const etiqueta=[`Opción ${i+1}`,tuya,origen,quien].filter(Boolean).join(', ');
     // La de tu profe o tu sección va primero y ya elegida: es la que calza.
@@ -610,5 +632,117 @@ async function pintarPautaSugerida(r,el){
       renderRamo();showToast('La sugerencia cambió. Revisa la ficha para seguir.',true);return;
     }
     terminar('pauta_sugerida_aceptada');
+  });
+}
+
+// ─── El examen que falta (UDD, 2026-12-22) ───────────────────────────────────
+// Quien arma sus ponderaciones con los pesos de la presentación (certámenes y
+// controles que ya suman 100%) deja fuera el examen. La ficha pregunta cuánto
+// vale y reparte: nadie tiene que recalcular cada porcentaje. No cambia nada
+// hasta que la persona elige, conserva notas, ids y fechas, y se deshace.
+// Vive en app.js y no con la ficha porque render-main.js está al tope de su peso.
+const CLAVE_SIN_EXAMEN='gh_ramo_sin_examen';
+function claveSinExamen(r){return (typeof currentUser!=='undefined'&&currentUser?.id||'local')+'|'+r.id;}
+function ramosSinExamenConfirmados(){
+  try{const v=JSON.parse(localStorage.getItem(CLAVE_SIN_EXAMEN)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
+}
+function examenQueFaltaEnRamo(r){
+  if(!r||esCuentaProfesor()||r.cierre||Number.isFinite(r.avgOverride)||(r.gates||[]).length)return null;
+  // Con un programa oficial manda el programa, aunque no nombre un examen.
+  if(!r.categorias?.length||r.categorias.some(c=>c.fueraDePauta)||programaDelRamo(r))return null;
+  if(Math.abs(r.categorias.reduce((s,c)=>s+(Number(c.peso)||0),0)-100)>0.05)return null;
+  const rango=examenQueFalta(r.categorias,r.origen?.tenant||S.tenant);
+  return rango&&!ramosSinExamenConfirmados().includes(claveSinExamen(r))?rango:null;
+}
+function pintarExamenQueFalta(r,caja){
+  const rango=caja&&examenQueFaltaEnRamo(r);
+  if(!rango)return false;
+  const [min,max]=rango,medio=Math.round((min+max)/2);
+  const u=TENANTS[r.origen?.tenant||S.tenant]?.conArticulo||'tu universidad';
+  caja.className='examen-falta';
+  caja.innerHTML=`<div><h3>¿Cuánto vale el examen?</h3>
+    <p>Tus ponderaciones suman 100% sin examen, y en ${esc(u)} casi siempre hay uno. Búscalo en el programa: lo agregamos y las demás bajan en proporción.</p>
+    <div class="examen-falta-opciones" role="group" aria-label="Porcentaje del examen">${[min,medio,max].map(p=>`<button type="button" data-examen-peso="${p}">${p}%</button>`).join('')}</div>
+    <div class="examen-falta-otras"><button type="button" data-examen-otro>Otro porcentaje</button><button type="button" data-examen-no>No tiene examen</button></div></div>`;
+  caja.style.display='block';
+  caja.querySelectorAll('[data-examen-peso]').forEach(b=>b.addEventListener('click',()=>agregarExamenQueFalta(r.id,Number(b.dataset.examenPeso))));
+  caja.querySelector('[data-examen-otro]')?.addEventListener('click',()=>openPautaManualModal());
+  caja.querySelector('[data-examen-no]')?.addEventListener('click',()=>{
+    try{localStorage.setItem(CLAVE_SIN_EXAMEN,JSON.stringify([...ramosSinExamenConfirmados(),claveSinExamen(r)].slice(-60)));}catch(e){}
+    track('examen_falta',{accion:'no_tiene'});renderRamo();
+  });
+  return true;
+}
+// Pesos con examen: los actuales por (100 − examen)/100, a dos decimales. Lo
+// que se pierde al redondear va a la más pesada, para que sumen 100 justo.
+function pesosConExamen(pesos,examen){
+  const nuevos=pesos.map(p=>r2(p*(100-examen)/100));
+  const mayor=nuevos.indexOf(Math.max(...nuevos));
+  nuevos[mayor]=r2(nuevos[mayor]+100-examen-nuevos.reduce((s,p)=>s+p,0));
+  return nuevos;
+}
+function agregarExamenQueFalta(ramoId,examen){
+  const r=S.ramos.find(x=>x.id===ramoId);
+  if(!examenQueFaltaEnRamo(r)||!(examen>0&&examen<100))return;
+  const antes=r.categorias.map(c=>[c.id,c.peso]),nuevos=pesosConExamen(antes.map(p=>p[1]),examen);
+  const id=uid();
+  r.categorias.forEach((c,i)=>{c.peso=nuevos[i];});
+  r.categorias.push({id,nombre:'Examen',peso:examen,ponderaNotas:false,directNota:true,notas:[]});
+  save();track('examen_falta',{accion:'agregar'});renderRamo();
+  showToast(`Agregamos el examen con ${examen}%`,false,{etiqueta:'Deshacer',alTocar:()=>{
+    const ramo=S.ramos.find(x=>x.id===ramoId),cat=ramo?.categorias.find(c=>c.id===id);
+    // Con una nota en el examen o las evaluaciones cambiadas, ya no es deshacer.
+    const igual=cat&&!cat.notas?.length&&ramo.categorias.length===antes.length+1&&
+      antes.every(([cid],i)=>ramo.categorias.find(c=>c.id===cid)?.peso===nuevos[i]);
+    if(!igual){showToast('Este ramo ya cambió. Corrígelo en Editar.',true);return;}
+    ramo.categorias=ramo.categorias.filter(c=>c.id!==id);
+    antes.forEach(([cid,peso])=>{ramo.categorias.find(c=>c.id===cid).peso=peso;});
+    save();if(currentRamoId===ramoId)renderRamo();
+  }});
+}
+
+// ─── La sugerencia en Inicio (2026-12-22) ────────────────────────────────────
+// La usa renderProgramaInicio (render-main/inicio.js); acá por el mismo peso.
+const sugerenciasInicio=new Map();
+// La misma lectura que hace la ficha, guardada unos minutos. Se guarda la
+// promesa: dos pintadas seguidas de Inicio hacen una sola consulta.
+function sugerenciaInicio(r){
+  const ctx=elegiblePautaSugerida(r)?contextoPautaSugerida(r):null;
+  if(!ctx)return Promise.resolve(null);
+  const clave=claveProgramaInicio(r)+'|'+JSON.stringify(ctx),guardada=sugerenciasInicio.get(clave);
+  if(guardada&&Date.now()-guardada.fecha<PROGRAMA_INICIO_VIGENCIA)return guardada.lectura;
+  const lectura=(async()=>{
+    try{
+      const cons=await cargarConsenso(ctx.tenant,ctx.periodo,ctx.seccion);
+      if(coordinacionRamo(r)===null)await asegurarMallasCoordinacion(ctx.tenant);
+      const opciones=await leerPautaSugerida(ctx,r,cons);
+      return opciones?.[0]||null;
+    }catch(e){return null;}
+  })();
+  sugerenciasInicio.set(clave,{lectura,fecha:Date.now()});
+  return lectura;
+}
+function textoSugerenciaInicio(o){
+  if(o.fuente&&o.fuente!=='anterior')return 'Salen de un programa publicado de este ramo. Revisa que calcen con tu curso y úsalas con un toque.';
+  const n=o.respaldos,cuando=o.fuente==='anterior'?' en '+o.periodoReportado:'';
+  return `${n===1?'Las reportó 1 estudiante':`Las reportaron ${n} estudiantes`}${cuando}. Compáralas con tu programa y úsalas con un toque.`;
+}
+function pintarSugerenciaInicio(caja,r,opcion){
+  const clave=claveProgramaInicio(r)+'|sugerencia';
+  if(caja.dataset.clave===clave&&!caja.hidden)return;
+  caja.dataset.clave=clave;
+  const nombre=esc(r.nombre);
+  caja.innerHTML=`<span class="programa-pdf-icono" aria-hidden="true">${ICONO_PROGRAMA_PDF}</span>
+    <div class="programa-inicio-texto">
+      <h2 id="programa-inicio-titulo">Hay ponderaciones para ${nombre}</h2>
+      <p>${esc(textoSugerenciaInicio(opcion))}</p>
+      <button type="button" class="programa-inicio-subir" data-sugerencia-inicio-ver>Ver ponderaciones</button>
+    </div>
+    <button type="button" class="programa-inicio-cerrar" data-programa-inicio-no aria-label="Ahora no: ponderaciones de ${nombre}"></button>`;
+  caja.hidden=false;
+  if(!programaInicioVisto.has(clave)){programaInicioVisto.add(clave);track('sugerencia_inicio',{accion:'ver'});}
+  caja.querySelector('[data-sugerencia-inicio-ver]').addEventListener('click',()=>{track('sugerencia_inicio',{accion:'abrir'});openRamo(r.id);});
+  caja.querySelector('[data-programa-inicio-no]').addEventListener('click',()=>{
+    track('sugerencia_inicio',{accion:'ahora_no'});descartarProgramaInicio(r);delete caja.dataset.clave;void renderProgramaInicio();
   });
 }

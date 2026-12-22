@@ -17,6 +17,8 @@ const run=c=>vm.runInContext(c,ctx);
 // Lo nuevo va solo a la app hasta el lanzamiento: el harness hace de app nativa.
 run(`window.Capacitor={isNativePlatform:()=>true};`);
 run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{};renderAmigos=()=>{};esAdministrador=()=>false;track=()=>{};`);
+// La mayoría prueba un día con clases: que no dependa de la fecha en que corre.
+run('sinClasesAmigos=f=>clasesTerminadas(f)');
 let ok=0;const chk=(n,c)=>{assert.ok(c,n);ok++;console.log('  OK   '+n);};
 const cuenta=tipo=>{run(`S=normalize(Object.assign(freshState(),{onboardingDone:true${tipo?`,tipoCuenta:'${tipo}'`:''}}));perfilProfesorCache=null;`);};
 const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n)=>(${resp})(n)};`);
@@ -280,6 +282,10 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('el widget recibe solo nombre de pila, inicial y horas; nunca ramos ni notas',w.version===1&&w.total===2&&w.amigos.length===1&&w.amigos[0].nombre==='Beto'&&w.amigos[0].inicial==='B'
     &&Object.keys(w.amigos[0].bloques[0]).sort().join()==='fecha,finAt,inicioAt,sala'&&!/SYN1|Uno|nota|promedio/.test(JSON.stringify(w)));
   chk('las clases «no voy» no llegan al widget',w.amigos[0].bloques.every(b=>!/T15:00/.test(b.inicioAt))&&w.amigos[0].bloques.filter(b=>b.fecha==='2026-11-16').length===1);
+  const cerrado=JSON.parse(run(`(()=>{const o=clasesTerminadas;clasesTerminadas=()=>true;try{return JSON.stringify(resumenAmigosParaWidget(new Date('2026-11-16T07:00:00-03:00')));}finally{clasesTerminadas=o;}})()`));
+  chk('con el semestre cerrado no dice quién está en clases, y avisa por qué',cerrado.amigos.length===0&&cerrado.clasesTerminadas===true&&cerrado.total===2);
+  const enero=JSON.parse(run(`(()=>{const o=periodoDeRamosActuales;periodoDeRamosActuales=()=>'2026-2';try{return JSON.stringify(resumenAmigosParaWidget(new Date('2027-01-04T07:00:00-03:00')));}finally{periodoDeRamosActuales=o;}})()`));
+  chk('en enero no salen las clases del semestre que terminó',enero.amigos.length===0);
   chk('al cerrar sesión se borra el horario de los amigos del widget',/borrarAmigosWidget\(\);/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8').match(/function olvidarAmigos\(\)\{[\s\S]*?\n\}/)[0])
     &&/removeObject\(forKey: Self\.claveAmigos\)/.test(fs.readFileSync(raiz+'ios/App/App/WidgetsPlugin.swift','utf8')));
   chk('tocar el widget abre Amigos o la ficha del amigo',/amigos\|amigo\)/.test(fs.readFileSync(raiz+'src/app/ios-widgets.js','utf8')));
@@ -287,7 +293,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
 
   console.log('\n=== Avisos push ===');
   const salida=fs.readFileSync(raiz+'src/app-session/salida-cuenta.js','utf8');
-  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut()'));
+  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut('));
   run(`amigosAvisosDisponible=true;`);
   chk('la tarjeta «¿Te avisamos?» sale solo si hay con quién y no se respondió',/Te avisamos/.test(run('preguntarAvisosHTML(true)'))&&run('preguntarAvisosHTML(false)')===''&&(()=>{run(`amigosAvisosDisponible=false;`);return run('preguntarAvisosHTML(true)')==='';})());
   run(`window.Capacitor=undefined;_pluginWidgets=undefined;`);
