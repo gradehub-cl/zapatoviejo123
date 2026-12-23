@@ -220,12 +220,13 @@ function clicEnElFondo(e){
 }
 document.addEventListener('mousedown',e=>{_clicEmpezoEnElFondo=esElFondoDelModal(e&&e.target);});
 // Escape y el clic con mouse en el fondo piden cerrar por acá. Lo que puede
-// tener cambios sin guardar (ponderaciones, Ajustes) pregunta antes de
+// tener cambios sin guardar (ponderaciones, horario, Ajustes) pregunta antes de
 // descartarlos (#1376); el resto cierra directo, como siempre.
 // `pautaDraftInicial` solo existe desde que se abrió un editor de ponderaciones:
 // sin él no hay borrador contra el cual comparar, así que no se pregunta.
 function pedirCerrarModal(){
   if(typeof pautaManualAbierta==='function'&&pautaDraftInicial&&pautaManualAbierta())cancelarPautaManual();
+  else if(typeof editorHorarioAbierto==='function'&&editorHorarioAbierto())cancelarEditorHorario();
   else if(typeof ajustesSinGuardar==='function'&&ajustesSinGuardar())
     showConfirm('¿Salir sin guardar?','Cambiaste datos en Ajustes y todavía no los guardas.',closeModal,{label:'Salir sin guardar',focusCancel:true});
   else closeModal();
