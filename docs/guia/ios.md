@@ -19,10 +19,11 @@ la app necesita se lleva con una PR gemela a `ios` que nombra la original
 («(de #N)»); `node bin/divergencia.js` (está en `main`) dice qué falta (ver
 «main ↔ ios» en [colaboracion.md](colaboracion.md)).
 
-El código nativo vigente está en `ios`, no en `main`: `main` tiene una copia
-atrasada de `ios/App/` y `android/` (le faltan, por ejemplo, los plugins de Mi
-UC, FEN y compartir) y su número de build no es el último. Para ver lo que hay de
-verdad: `git show origin/ios:ios/App/App.xcodeproj/project.pbxproj`. Los builds
+El código nativo (`ios/` y `android/`) es el mismo en las dos ramas desde el
+2026-12-23. Se edita en `ios` y `main` lleva una copia igual: después de mergear
+un cambio nativo en `ios`, desde una rama de `main` corre
+`git checkout origin/ios -- ios android` y ábrelo como PR gemela. `node
+bin/divergencia.js` avisa si dejan de calzar. Los builds
 de las dos tiendas se arman desde `ios`.
 
 **Qué tiene que hacer la persona según lo que toques**, y dilo en la PR:

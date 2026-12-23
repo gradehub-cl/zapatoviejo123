@@ -108,5 +108,11 @@ const js=leer('src/app/resena-tienda.js').replace(/\/\/.*$/gm,'');
 chk('no hay textos propios ni hoja antes de la tarjeta',!/showToast|openModal|innerHTML|confirm/.test(js));
 chk('no mira promedios',!/ramoAvg|gpa|notaFinal/.test(js));
 
+console.log('\n=== La parte nativa ===');
+const java='android/app/src/main/java/cl/gradehub/app/',swift='ios/App/App/';
+chk('Android registra el plugin y trae la librería de Play',leer(java+'MainActivity.java').includes('registerPlugin(GradeHubResena.class)')&&/com\.google\.android\.play:review:/.test(leer('android/app/build.gradle')));
+chk('el iPhone registra el plugin y lo compila',leer(swift+'MainViewController.swift').includes('registerPluginInstance(GradeHubResenaPlugin())')&&(leer('ios/App/App.xcodeproj/project.pbxproj').match(/ResenaPlugin\.swift in Sources/g)||[]).length===2);
+chk('los dos responden al mismo nombre',leer(java+'GradeHubResena.java').includes('name = "GradeHubResena"')&&leer(swift+'ResenaPlugin.swift').includes('jsName = "GradeHubResena"'));
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

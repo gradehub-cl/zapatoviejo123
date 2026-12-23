@@ -176,9 +176,7 @@ await check('los pasos siguen en orden y terminan',()=>{
   assert.equal(run(c,'seguirImportacionFen()'),false,'sin importación no hace nada');
 });
 
-// En main viven solo las piezas web: los plugins nativos se arman desde ios.
-const nativos=fs.existsSync(path.join(raiz,'ios/App/App/FENPlugin.swift'));
-if(nativos)await check('Swift y Java corren el mismo script, sin barras invertidas',()=>{
+await check('Swift y Java corren el mismo script, sin barras invertidas',()=>{
   const swift=leer('ios/App/App/FENPlugin.swift'),java=leer('android/app/src/main/java/cl/gradehub/app/GradeHubFEN.java');
   const deSwift=n=>(new RegExp(`static let ${n} = #"""\\n([\\s\\S]*?)\\n"""#`).exec(swift)||[])[1];
   const deJava=n=>(new RegExp(`static final String ${n} = """\\n([\\s\\S]*?)\\n""";`).exec(java)||[])[1];
@@ -199,7 +197,7 @@ if(nativos)await check('Swift y Java corren el mismo script, sin barras invertid
   assert.equal((leer('ios/App/App.xcodeproj/project.pbxproj').match(/FENPlugin\.swift/g)||[]).length,6);
 });
 
-if(nativos)await check('la política de navegación es la misma en Swift y Java',()=>{
+await check('la política de navegación es la misma en Swift y Java',()=>{
   const swift=leer('ios/App/App/FENPlugin.swift'),java=leer('android/app/src/main/java/cl/gradehub/app/GradeHubFEN.java');
   const rutas=t=>(t.match(/"(\/[a-z\/]*|)"(?=[,\]\)])/g)||[]).join();
   assert.equal(rutas(/rutasSinLectura[^\n]*/.exec(swift)[0]),rutas(/RUTAS_SIN_LECTURA[\s\S]*?\)\);/.exec(java)[0]));

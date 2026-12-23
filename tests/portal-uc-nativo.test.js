@@ -187,7 +187,7 @@ await check('Traer todo: las tomas de la UC se ven en el resumen y se guardan en
 
 if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
   const plugin=leer('ios/App/App/PortalUCPlugin.swift'),pol=leer('ios/App/App/PortalUCPolitica.swift');
-  assert(pol.includes('"miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance": "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml"'));
+  assert(pol.includes('"miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance": "https://seguimientocurricular.uc.cl/"'),'el Avance parte en el inicio: directo al .xhtml la UC responde NullPointerException');
   assert(plugin.includes('PortalUCPolitica.destino(clave)')&&plugin.includes('let clave = call.getString("destino")'),'la web no elige la URL');
   assert(plugin.includes('WKWebsiteDataStore.nonPersistent()'),'la sesión UC no queda en disco');
   assert(plugin.includes('removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes()'),'y se borra al cerrar');
@@ -205,7 +205,25 @@ if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check
   assert(pol.includes('.filter(a => a.offsetParent !== null)'),'las pestañas ocultas antes de Consultar no cuentan (visto en la página real)');
   assert(plugin.includes('cargando.startAnimating()'),'mientras carga la UC se ve que está cargando');
   assert(pol.includes('"todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('todo: clave == "todo"')&&plugin.includes('irAlAvance()')&&plugin.includes('"tipo": "todo"'),'Traer todo: carga y después avance con la misma sesión');
-  assert(plugin.includes('vueltasAvance < 2'),'si Seguimiento abre en su inicio, va directo al Avance');
+  assert(plugin.includes('vueltasAvance < 2')&&plugin.includes('PortalUCPolitica.scriptIrAlAvance'),'desde el inicio de Seguimiento sigue el enlace al Avance');
+  assert(pol.includes("return {estado: 'sin-programas'}")&&plugin.includes('case "sin-programas":')&&plugin.includes('reiniciosAvance < PortalUCPolitica.reiniciosAvance'),'Avance sin programas (NullPointerException): parte de nuevo, con tope');
+  // Lucas, 19-12-2026: se ve cada paso, «Traer» no se ofrece antes de terminar y vuelve por dónde pasó.
+  assert(plugin.includes('["Entrar a la UC", "Tus ramos de este semestre", "Tus semestres pasados"]')&&plugin.includes('paso: 0')&&plugin.includes('paso: 1')&&plugin.includes('paso: 2'),'los tres pasos a la vista');
+  assert(plugin.includes('velo.bottomAnchor.constraint(equalTo: view.bottomAnchor)'),'el botón de traer queda tapado mientras la app trabaja sola');
+  assert(plugin.includes('"pasos": self.pasos.joined(separator: " > ")')&&!/anotar\([^)]*(usuario|clave|texto|\bu\b|\bc\b)[^)]*\)/.test(plugin),'el rastro no lleva usuario, clave ni contenido de la página');
+  assert(pol.includes("k.querySelectorAll('.ui-column-title').forEach(x => x.remove())")&&pol.includes("texto: todo.slice(0, "),'la ficha se lee celda por celda: en el teléfono el texto visible pierde las columnas');
+  assert(leer('src/app/portal-uc.js').includes('lecturas.find(l=>l.filas&&l.filas.length)'),'una ficha reconocida pero sin filas no tapa al seguimiento');
+  // Usuario y clave (16-12-2026): solo en el login de la UC, como argumento, sin guardarse.
+  assert(/static func esLoginUC[\s\S]{0,160}"https"[\s\S]{0,80}"sso\.uc\.cl"/.test(pol),'el login es solo https://sso.uc.cl');
+  assert(plugin.includes('guard PortalUCPolitica.esLoginUC(webView.url), let u = usuario, let c = clave else { return }'),'la clave solo se escribe en el login de la UC');
+  assert(plugin.includes('arguments: ["usuario": u, "clave": c, "enviar": enviar]')&&!/\\\((clave|c|usuario|u)\)/.test(plugin),'la clave va como argumento, nunca pegada en el código');
+  assert(!/UserDefaults|Keychain|SecItem|URLSession|print\(|NSLog|os_log/.test(plugin),'la clave no se guarda, no se manda a ningún servidor y no se registra');
+  assert(/private func terminar[\s\S]{0,160}borrarCredenciales\(\)/.test(plugin)&&plugin.includes('campoClave.isSecureTextEntry = true'),'se borra al cerrar');
+  assert(plugin.includes('let enviar = intentosLogin == 0')&&plugin.includes('case "form" where !enviar:'),'si la UC rechaza la clave no se reintenta sola');
+  // Lucas, 23-12-2026: «Traer todo» entra solo con el formulario propio.
+  assert(plugin.includes('No pasa por GradeHub y no se guarda')&&plugin.includes('Es una función de GradeHub, no de la UC.'),'la pantalla dice a dónde va la clave y que no es de la UC');
+  assert(!plugin.includes('Prefiero entrar en la página de la UC'),'«Traer todo» ya no ofrece entrar en la página de la UC');
+  assert(/verClave\.widthAnchor\.constraint\(equalToConstant: 44\)/.test(plugin),'mostrar la clave mide 44 pt');
   const pbx=leer('ios/App/App.xcodeproj/project.pbxproj');
   for(const f of ['PortalUCPlugin.swift','PortalUCPolitica.swift'])assert(pbx.includes(f+' in Sources'));
   assert(leer('ios/App/App/MainViewController.swift').includes('registerPluginInstance(GradeHubPortalUCPlugin())'));
@@ -232,7 +250,8 @@ if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/Grade
   const cuerpo=pol.split('static final String SCRIPT_AVANCE = ""')[1].split(';\n')[0];
   const deJava=[...cuerpo.matchAll(/\+ "((?:[^"\\]|\\.)*)"(?: \+ TEXTO_MAX \+ "((?:[^"\\]|\\.)*)")?/g)].map(m=>JSON.parse('"'+m[1]+'"')+(m[2]!==undefined?'200000'+JSON.parse('"'+m[2]+'"'):'')).join('').trim();
   assert.equal(deJava,deSwift.trim());
-  assert(pol.includes('"miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance", "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml"'));
+  assert(pol.includes('"miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&pol.includes('"avance", "https://seguimientocurricular.uc.cl/"'));
+  assert(plugin.includes('PortalUCPolitica.SCRIPT_IR_AL_AVANCE')&&plugin.includes('"sin-programas".equals(estado)')&&plugin.includes('reiniciosAvance[0] < PortalUCPolitica.REINICIOS_AVANCE'),'Android: mismo arreglo del Avance sin programas');
   assert(plugin.includes('PortalUCPolitica.destino(clave)')&&plugin.includes('String clave = call.getString("destino", "")'),'la web no elige la URL');
   assert(plugin.includes('WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)'),'sin perfiles no abre');
   assert(plugin.indexOf('WebViewCompat.setProfile(web, PERFIL)')<plugin.indexOf('web.getSettings()'),'el perfil se pone antes de usar la vista');
@@ -276,6 +295,8 @@ assert(P.esCargaAcademica(URL(string:"https://portal.uc.cl/web/comunidad-uc/carg
 assert(P.pareceCargaAcademica("Lunes MAT1620-2 IIC2233-11") && !P.pareceCargaAcademica("Carga Academica sin cursos"))
 assert(!P.lecturaPermitida(URL(string:"https://sso.uc.cl/cas/login")) && !P.lecturaPermitida(URL(string:"https://cambiaclave.uc.cl/")))
 assert(P.lecturaPermitida(URL(string:"https://seguimientocurricular.uc.cl/ficha")))
+assert(P.esLoginUC(URL(string:"https://sso.uc.cl/cas/login")) && !P.esLoginUC(URL(string:"http://sso.uc.cl/cas/login")) && !P.esLoginUC(URL(string:"https://sso.uc.cl.evil.com/")) && !P.esLoginUC(URL(string:"https://portal.uc.cl/")))
+assert(P.usuarioUC(" jperez@uc.cl ") == "jperez" && P.usuarioUC("jperez@estudiante.uc.cl") == "jperez" && P.usuarioUC("jperez") == "jperez" && P.usuarioUC("a@gmail.com") == "a@gmail.com")
 assert(P.rutaVisible(URL(string:"https://mi.uc.cl/a/b?ticket=ST-123#x")) == "mi.uc.cl/a/b")
 let conSesion = URL(string:"https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml;jsessionid=ABC123.nodo1")
 assert(P.esAvance(conSesion) && P.rutaVisible(conSesion) == "seguimientocurricular.uc.cl/avance/avancecurricular.xhtml")
