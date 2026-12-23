@@ -31,7 +31,10 @@ public class GradeHubPortalUCPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let vc = self.bridge?.viewController else { call.reject("Sin pantalla"); return }
             if self.abierto != nil { call.reject("Ya está abierto"); return }
-            let portal = PortalUCViewController(destino: destino, todo: clave == "todo", soloTomas: clave == "tomas") { resultado in
+            // Con `cuenta`, la sesión de Canvas queda en memoria para esa cuenta de GradeHub.
+            let cuenta = call.getString("cuenta").flatMap { CanvasPolitica.cuentaValida($0) ? $0 : nil }
+            if clave == "canvas" && cuenta == nil { call.reject("Inicia sesión en GradeHub."); return }
+            let portal = PortalUCViewController(destino: destino, todo: clave == "todo", soloTomas: clave == "tomas", soloCanvas: clave == "canvas", cuentaCanvas: cuenta) { resultado in
                 call.resolve(resultado)
             }
             portal.usar(acento: PortalUCViewController.color(call.getString("color")), sobre: PortalUCViewController.color(call.getString("colorTexto")))
@@ -60,6 +63,12 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private let todo: Bool
     // Solo las fechas de toma: se leen apenas se entra al portal.
     private let soloTomas: Bool
+    // Conectar Canvas sin token: sola, o al final de «Traer todo».
+    private let soloCanvas: Bool
+    private let cuentaCanvas: String?
+    private var resultadoTodo: [String: Any]?
+    private var probandoCanvas = false
+    private var pruebasCanvas = 0
     private var tomasTodo: String?
     private var cargaTodo: String?
     private var canvasTodo: String?
@@ -83,6 +92,11 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     // Los tres pasos a la vista mientras la app trabaja sola (Lucas, 19-12-2026:
     // «siguió pensando sin avisarme qué estaba pasando»).
     private static let nombresPasos = ["Entrar a la UC", "Tus ramos de este semestre", "Tus semestres pasados"]
+    private static let nombresPasosCanvas = ["Entrar a la UC", "Conectar tu Canvas"]
+    private var nombresPasos: [String] {
+        if soloCanvas { return Self.nombresPasosCanvas }
+        return Self.nombresPasos + (cuentaCanvas == nil ? [] : ["Conectar tu Canvas"])
+    }
     private var filasPasos: [(UIImageView, UIActivityIndicatorView, UILabel)] = []
     // Por dónde pasó, sin datos de la persona: nombres de estado y rutas de la
     // UC. Vuelve con el resultado para poder decir qué paso falló.
@@ -101,10 +115,12 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         }
     }
 
-    init(destino: URL, todo: Bool = false, soloTomas: Bool = false, alTerminar: @escaping ([String: Any]) -> Void) {
+    init(destino: URL, todo: Bool = false, soloTomas: Bool = false, soloCanvas: Bool = false, cuentaCanvas: String? = nil, alTerminar: @escaping ([String: Any]) -> Void) {
         self.destino = destino
         self.todo = todo
         self.soloTomas = soloTomas
+        self.soloCanvas = soloCanvas
+        self.cuentaCanvas = cuentaCanvas
         self.alTerminar = alTerminar
         super.init(nibName: nil, bundle: nil)
     }
@@ -135,11 +151,11 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         aviso.textColor = .secondaryLabel
         aviso.numberOfLines = 0
         aviso.textAlignment = .center
-        aviso.text = todo ? "Tu clave va de tu teléfono a la UC. GradeHub no la guarda."
+        aviso.text = todo || soloCanvas ? "Tu clave va de tu teléfono a la UC. GradeHub no la guarda."
                           : "Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión."
 
         var estilo = UIButton.Configuration.filled()
-        estilo.title = todo ? "Traer lo que encontramos" : (soloTomas ? "Traer mis tomas" : "Traer esta página a GradeHub")
+        estilo.title = todo ? "Traer lo que encontramos" : (soloTomas ? "Traer mis tomas" : (soloCanvas ? "Conectar Canvas" : "Traer esta página a GradeHub"))
         estilo.cornerStyle = .large
         estilo.buttonSize = .large
         traer.configuration = estilo
@@ -175,7 +191,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             cargando.centerYAnchor.constraint(equalTo: webView.centerYAnchor),
         ])
         actualizarLugar()
-        if todo { armarFormulario() } else { webView.load(URLRequest(url: destino)) }
+        if todo || soloCanvas { armarFormulario() } else { webView.load(URLRequest(url: destino)) }
     }
 
     // ─── Con usuario y clave UC ─────────────────────────────────────────────
@@ -289,10 +305,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             sello.widthAnchor.constraint(equalToConstant: 64), sello.heightAnchor.constraint(equalToConstant: 64),
             edificio.centerXAnchor.constraint(equalTo: sello.centerXAnchor), edificio.centerYAnchor.constraint(equalTo: sello.centerYAnchor),
         ])
-        let titulo = texto("Conecta tu cuenta UC", .title2, negrita: true)
+        let titulo = texto(soloCanvas ? "Conecta Canvas con tu cuenta UC" : "Conecta tu cuenta UC", .title2, negrita: true)
         titulo.accessibilityTraits = .header
         titulo.textAlignment = .center
-        let explica = texto("Entra una vez y GradeHub arma tu semestre solo.", .body)
+        let explica = texto(soloCanvas ? "Sin tokens: entras como siempre y GradeHub lee tus notas y fechas." : "Entra una vez y GradeHub arma tu semestre solo.", .body)
         explica.textColor = .secondaryLabel
         explica.textAlignment = .center
         let partesCabeza: [UIView] = [sello, titulo, explica]
@@ -332,7 +348,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         errorLogin.isHidden = true
 
         var principal = UIButton.Configuration.filled()
-        principal.title = "Traer todo"
+        principal.title = soloCanvas ? "Conectar Canvas" : "Traer todo"
         principal.cornerStyle = .large
         principal.buttonSize = .large
         principal.baseBackgroundColor = acento
@@ -346,14 +362,20 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         entrar.addTarget(self, action: #selector(entrarConClave), for: .touchUpInside)
         entrar.heightAnchor.constraint(greaterThanOrEqualToConstant: 50).isActive = true
 
-        let traeTitulo = texto("Lo que traemos", .footnote)
+        let traeTitulo = texto(soloCanvas ? "Qué hace GradeHub" : "Lo que traemos", .footnote)
         traeTitulo.textColor = .secondaryLabel
         traeTitulo.accessibilityTraits = .header
-        let trae = UIStackView(arrangedSubviews: [
+        let filasTrae: [UIView] = soloCanvas ? [
+            filaTrae("Lee tus cursos, notas, tareas y fechas", icono: "calendar"),
+            filaTrae("Solo lee: no entrega ni cambia nada en Canvas", icono: "eye"),
+            filaTrae("La conexión se borra al cerrar la app", icono: "clock.arrow.circlepath"),
+        ] : [
             filaTrae("Tus ramos, secciones y horario", icono: "calendar"),
             filaTrae("Tus semestres pasados con sus notas", icono: "clock.arrow.circlepath"),
-            filaTrae("El enlace de cada ramo a Canvas", icono: "link"),
-        ])
+            cuentaCanvas == nil ? filaTrae("El enlace de cada ramo a Canvas", icono: "link")
+                                : filaTrae("Canvas conectado, para leer notas y fechas hasta que cierres la app", icono: "link"),
+        ]
+        let trae = UIStackView(arrangedSubviews: filasTrae)
         trae.axis = .vertical
         trae.spacing = 12
         trae.isLayoutMarginsRelativeArrangement = true
@@ -388,13 +410,13 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         velo.backgroundColor = .systemBackground
         velo.isHidden = true
         velo.translatesAutoresizingMaskIntoConstraints = false
-        let encabezado = texto("Trayendo tus datos desde la UC", .title3, negrita: true)
+        let encabezado = texto(soloCanvas ? "Conectando tu Canvas" : "Trayendo tus datos desde la UC", .title3, negrita: true)
         encabezado.accessibilityTraits = .header
         let centro = UIStackView(arrangedSubviews: [encabezado])
         centro.axis = .vertical
         centro.spacing = 14
         centro.setCustomSpacing(20, after: encabezado)
-        for nombre in PortalUCViewController.nombresPasos {
+        for nombre in nombresPasos {
             let icono = UIImageView()
             icono.tintColor = acento
             icono.contentMode = .scaleAspectFit
@@ -464,6 +486,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         return true
     }
     private func errorEnFormulario(_ t: String) {
+        // Lo traído ya está listo: que Canvas falle no lo retiene.
+        if resultadoTodo != nil { entregarTodo(canvas: false); return }
         errorLogin.text = "⚠︎ " + t
         errorLogin.isHidden = false
         formulario.isHidden = false
@@ -510,6 +534,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     }
     // Hace falta la persona: se destapa la página de la UC.
     private func revelar(_ t: String) {
+        if resultadoTodo != nil { entregarTodo(canvas: false); return }
         aviso.text = t
         velo.isHidden = true
         if usuario != nil { UIAccessibility.post(notification: .announcement, argument: t) }
@@ -614,6 +639,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             }
             return
         }
+        if soloCanvas || resultadoTodo != nil {
+            if PortalUCPolitica.esCanvas(webView.url) { conectarCanvas() }
+            return
+        }
         if todo {
             if PortalUCPolitica.esCargaAcademica(webView.url) && !cargaLista { leerCargaTodo() }
             // Después del login el portal puede dejarte en su inicio: se vuelve
@@ -701,6 +730,51 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         progreso("Ahora tus semestres pasados…", paso: 2)
         webView.load(URLRequest(url: PortalUCPolitica.avanceURL))
     }
+    // ─── Canvas sin token ───────────────────────────────────────────────────
+    // La página de Canvas ya abrió con la cuenta UC: su sesión pasa, en
+    // memoria, al plugin de Canvas, que la prueba antes de quedársela.
+    private func conectarCanvas() {
+        guard let cuenta = cuentaCanvas, !probandoCanvas, alTerminar != nil else { return }
+        probandoCanvas = true
+        progreso("Conectando tu Canvas…", paso: nombresPasos.count - 1)
+        almacen.httpCookieStore.getAllCookies { [weak self] cookies in
+            let sesion = CanvasPolitica.cookiesDeSesion(cookies)
+            Task { @MainActor [weak self] in
+                var conectado = false
+                if let s = sesion, self?.alTerminar != nil { conectado = await GradeHubCanvasPlugin.conectarSesion(s, cuenta: cuenta) }
+                guard let self = self, self.alTerminar != nil else {
+                    // Se cerró la hoja mientras Canvas respondía: no queda nada.
+                    if conectado { GradeHubCanvasPlugin.olvidarSesion(cuenta) }
+                    return
+                }
+                self.probandoCanvas = false
+                self.pruebasCanvas += 1
+                self.anotar("canvas-sesion:" + (conectado ? "si" : "no"))
+                if self.resultadoTodo != nil {
+                    // Si Canvas todavía no termina de entrar, la página siguiente
+                    // vuelve a probar; el plazo de irACanvas cierra igual.
+                    if conectado || self.pruebasCanvas >= 3 { self.entregarTodo(canvas: conectado) }
+                } else if conectado {
+                    self.terminar(["tipo": "canvas", "conectado": true])
+                } else if self.pruebasCanvas >= 2 {
+                    self.revelar("Canvas todavía no abre tu cuenta. Entra acá y toca «Conectar Canvas».")
+                }
+            }
+        }
+    }
+    private func irACanvas(_ resultado: [String: Any]) {
+        resultadoTodo = resultado
+        progreso("Conectando tu Canvas…", paso: nombresPasos.count - 1)
+        webView.load(URLRequest(url: PortalUCPolitica.canvasURL))
+        DispatchQueue.main.asyncAfter(deadline: .now() + PortalUCPolitica.esperaCanvas) { [weak self] in self?.entregarTodo(canvas: false) }
+    }
+    private func entregarTodo(canvas: Bool) {
+        guard var r = resultadoTodo else { return }
+        resultadoTodo = nil
+        r["canvasSesion"] = canvas
+        r["pasos"] = pasos.joined(separator: " > ")
+        terminar(r)
+    }
     // Junta lo traído: la ficha (y el seguimiento, si está) más la carga.
     private func terminarTodo(ficha: String?, url: URL?) {
         let fin: (String?) -> Void = { [weak self] seguimiento in
@@ -718,7 +792,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
                 self.traer.isEnabled = PortalUCPolitica.lecturaPermitida(self.webView.url)
                 return
             }
-            self.terminar(r)
+            if self.cuentaCanvas != nil { self.irACanvas(r) } else { self.terminar(r) }
         }
         guard ficha != nil, PortalUCPolitica.esAvance(webView.url) else { fin(nil); return }
         progreso("Leyendo tu avance curricular…")
@@ -814,6 +888,11 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     // ─── Leer la página que la persona tiene abierta ────────────────────────
     @objc private func tocarTraer() {
         if soloTomas { traerSoloTomas(); return }
+        if resultadoTodo != nil { entregarTodo(canvas: false); return }
+        if soloCanvas {
+            if PortalUCPolitica.esCanvas(webView.url) { conectarCanvas() } else { webView.load(URLRequest(url: destino)) }
+            return
+        }
         guard todo else { traerPagina(automatico: false); return }
         anotar("manual")
         // Traer todo: en el Avance se intenta la ficha; si no sale, se trae lo
