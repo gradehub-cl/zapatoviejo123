@@ -166,11 +166,12 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null}=
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
   &&JSON.stringify(contextoCalificarRamo(r,periodo))===JSON.stringify(c);
  const cerrar=(guardado=false)=>alVolver?alVolver(guardado):closeModal();
- // En la app, mientras llega la opinión se pinta la forma del formulario de
- // hoy (ayuda, escala, asistencia, recomendar, etiquetas y botones) para que
- // la hoja no salte al cargar. Semestre y sección ya se saben; el profesor
- // llega después. En la web queda el texto de siempre.
- const esqueleto=typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function';
+ // Mientras llega la opinión se pinta la forma del formulario de hoy (ayuda,
+ // escala, asistencia, recomendar, etiquetas y botones) para que la hoja no
+ // salte al cargar, en la web y en la app por igual. Semestre y sección ya se
+ // saben; el profesor llega después. El texto de siempre es solo respaldo si
+ // no existe esqueletoHTML.
+ const esqueleto=typeof esqueletoHTML==='function';
  const piezas=(n,clase)=>`<span class="esq ${clase}"></span>`.repeat(n);
  const grupoEsq=(control,nota='')=>`<div class="rc-esq-grupo"><div class="rc-esq-leyenda"><span class="esq esq-barra"></span>${nota}</div>${control}</div>`;
  caja.innerHTML=esqueleto
