@@ -74,6 +74,48 @@ function mostrarSalidaAManoHorario(){
 function horarioAMano(){
   openAddRamoModal(alAgregarRamo,alCancelarAgregarRamo);
 }
+// ─── EL LECTOR LLEGA DESPUÉS ────────────────────────────────────────────────
+// lector-horario.js (src/lector-horario/) lee fotos, PDF, calendarios y grillas
+// de cualquier universidad. Solo sirve al subir un horario: se pide al abrir la
+// hoja y, si no alcanzó a llegar, se espera acá.
+let _horarioLeyendoFoto=false;
+function leerFotoHorario(...a){return llamarDiferido('lector-horario.js',leerFotoHorario,a);}
+// true: el lector está y la hoja que lo pidió sigue abierta en la misma U.
+async function esperarLectorHorario(){
+  const estado=document.getElementById('m-horario-estado'),tenant=S.tenant;
+  const ok=await cargarBundleDiferido('lector-horario.js');
+  if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
+  if(!ok&&estado)estado.textContent='No pudimos cargar el lector de horarios. Revisa tu conexión e intenta de nuevo.';
+  return ok;
+}
+const ordenDiaFoto=d=>DIAS_HORARIO.findIndex(([k])=>k===d);
+function extraerCodigosHorarioBuscacursos(texto){
+  const encontrados=new Map(),conSeccion=new Set();
+  // Incluye las siglas atípicas que existen en el catálogo oficial: EDU21DC,
+  // ESM01AD y UC_0001. La forma sola nunca autoriza un ramo: manda el catálogo.
+  const patron=/(^|[^A-Z0-9_])([A-Z]{2,5}\d{2,4}[A-Z]{0,2}|UC_\d{4})(?:\s*[-‐‑‒–—]\s*(\d{1,3}))?(?![A-Z0-9_])/gi;
+  for(const match of String(texto||'').matchAll(patron)){
+    const sigla=match[2].toUpperCase();
+    const seccion=match[3]===undefined?null:seccionValida(Number(match[3]));
+    if(match[3]!==undefined&&seccion===null)continue;
+    if(seccion!==null)conSeccion.add(sigla);
+    const clave=sigla+'-'+(seccion??'');
+    if(!encontrados.has(clave))encontrados.set(clave,{sigla,seccion});
+  }
+  return [...encontrados.values()].filter(r=>r.seccion!==null||!conSeccion.has(r.sigla));
+}
+// De celdas a bloques: cada bloque es un módulo; los días con el mismo módulo,
+// tipo y sala van juntos (lunes y miércoles, módulo 1).
+function bloquesDeCeldasHorario(tenant,celdas){
+  const grupos=new Map();
+  (celdas||[]).forEach(c=>{
+    const k=c.mod+'|'+(c.tipo||'')+'|'+(c.sala||'');
+    if(!grupos.has(k))grupos.set(k,{mod:c.mod,tipo:c.tipo||'',sala:c.sala||'',dias:[]});
+    if(!grupos.get(k).dias.includes(c.dia))grupos.get(k).dias.push(c.dia);
+  });
+  return copiarHorario([...grupos.values()].sort((a,b)=>ordenDiaFoto(a.dias[0])-ordenDiaFoto(b.dias[0])||a.mod-b.mod)
+    .flatMap(gr=>horarioDesdeModulos(tenant,gr.dias,[gr.mod],{sala:gr.sala,tipo:gr.tipo})));
+}
 let _horarioClasesDeCatalogo=false;
 let _horarioUCReconocido=null,_horarioSeccionesUC=[],_horarioClasesUC=[],_horarioAvisosUC=[],_horarioTextoPegado='';
 function abrirImportarHorarioBuscacursos(conservarTexto=false){
@@ -83,6 +125,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   if(!fuente)return;
   if(!conservarTexto)_horarioTextoPegado='';
   _horarioUCReconocido=null;_horarioClasesUC=[];
+  void cargarBundleDiferido('lector-horario.js');
   // También sirven el PDF del portal y un calendario (.ics), en la app y en la
   // web: todo se lee en el dispositivo.
   // En la app UC, Mi UC va primero: sin pantallazos (portal-uc.js).
@@ -132,6 +175,7 @@ async function leerArchivoHorario(input,alLeer=reconocerHorarioBuscacursos){
   if(!tipo){estado.textContent='Elige un pantallazo, un PDF o un calendario (.ics) con tu horario.';input.value='';return false;}
   if(_horarioLeyendoFoto){estado.textContent='Estamos terminando de leer el archivo anterior. Intenta de nuevo en un momento.';input.value='';return false;}
   if(file.size>(tipo==='pdf'?PDF_HORARIO_MAX:ICS_HORARIO_MAX)){estado.textContent='Ese archivo pesa demasiado. Prueba con un pantallazo del horario.';input.value='';return false;}
+  if(!bundleDiferidoCargado('lector-horario.js')&&!await esperarLectorHorario()){input.value='';return false;}
   _horarioLeyendoFoto=true;input.disabled=true;
   const vigente=()=>document.getElementById('m-horario-estado')===estado;
   let lecturas=null;
@@ -162,6 +206,7 @@ async function leerArchivoHorario(input,alLeer=reconocerHorarioBuscacursos){
 // Las lecturas de un PDF, con la forma de las de una foto. Con texto, se lee
 // directo (hasta 4 páginas); escaneado, la primera página pasa por el OCR.
 async function lecturasDePdfHorario(file,progreso){
+  if(!await cargarBundleDiferido('lector-horario.js'))throw Error('lector-no-carga');
   const pdfjs=await cargarPdfJs();
   if(!pdfjs)throw Error('pdf-no-carga');
   const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
@@ -214,6 +259,7 @@ const resumenHorarioFoto=bloques=>bloques.map(b=>`${diasBloqueHorario(b)} ${b.in
 async function reconocerHorarioBuscacursos(lecturasFoto){
   const tenant=S.tenant,fuente=fuenteHorarioFoto();
   if(!fuente)return false;
+  if(!bundleDiferidoCargado('lector-horario.js')&&!await esperarLectorHorario())return false;
   if(fuente.generico)return reconocerHorarioGenerico(lecturasFoto);
   if(lecturasFoto&&Array.isArray(lecturasFoto.leidos))return reconocerHorarioGenerico(lecturasFoto);
   const deFoto=Array.isArray(lecturasFoto)||typeof lecturasFoto==='string';
@@ -339,6 +385,7 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
 // se le completa la sección y el horario si estaba vacío. Nada se guarda
 // hasta Aplicar.
 async function reconocerHorarioGenerico(lecturasFoto){
+  if(!bundleDiferidoCargado('lector-horario.js')&&!await esperarLectorHorario())return false;
   const tenant=S.tenant,carrera=S.carrera;
   // Un calendario (.ics) llega ya leído: {leidos, origen:'calendario'}.
   const preLeidos=lecturasFoto&&!Array.isArray(lecturasFoto)&&Array.isArray(lecturasFoto.leidos)?lecturasFoto.leidos:null;

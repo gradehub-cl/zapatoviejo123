@@ -204,14 +204,14 @@ de la persona.
 Académica» de Mi UC: columna Módulo (número y horas), Lunes a Sábado (el sábado
 puede salir cortado) y en cada celda solo «SIGLA-» y la sección debajo. **El tipo
 va solo en el color de fondo** según la leyenda; **no trae sala**.
-`celdasDeFotoHorario(lecturas, existe, tenant)` (`src/app/horario-ocr.js`) ubica
+`celdasDeFotoHorario(lecturas, existe, tenant)` (`src/lector-horario/foto.js`) ubica
 días y filas con las cajas de Tesseract (recta robusta: una hora mal leída no
 corre las demás) y lee el tipo muestreando el fondo de la celda contra los
 colores de la leyenda de la misma foto, o contra `COLORES_TIPO_UC` si no se leyó.
 `leerFotoOcr` guarda una copia de los píxeles antes del blanco y negro. Las horas
 salen solo de `horarioDesdeModulos`; sin grilla o fuera de la UC este lector no
 propone nada. Las fotos de otras universidades las lee
-`src/app/horario-generico.js` (#1443), que toma las horas de la misma foto: ver
+`src/lector-horario/generico.js` (#1443), que toma las horas de la misma foto: ver
 [horarios-portales.md](../horarios-portales.md).
 
 **Sala y profesores desde BuscaCursos (#986).** `proponerHorarioDesdeCatalogo`

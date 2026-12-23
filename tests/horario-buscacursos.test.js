@@ -21,6 +21,7 @@ const ctx={
 vm.createContext(ctx);
 for(const file of ['data.js','engine.js'])vm.runInContext(fs.readFileSync(path.join(raiz,file),'utf8'),ctx,{filename:file});
 vm.runInContext(fs.readFileSync(appPath,'utf8'),ctx,{filename:'app.js'});
+vm.runInContext(fs.readFileSync(path.join(raiz,'lector-horario.js'),'utf8'),ctx,{filename:'lector-horario.js'});
 const run=src=>vm.runInContext(src,ctx);
 let ok=0,fail=0;
 function chk(n,c){if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}}

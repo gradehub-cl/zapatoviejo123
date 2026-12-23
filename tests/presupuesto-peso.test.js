@@ -35,6 +35,8 @@ const TOPES={
   'wrapped.js':26*KB,
   // Diferido: se baja al abrir «Planifica tu carrera» (herramientas-inicio.js).
   'plan-carrera.js':12*KB,
+  // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
+  'lector-horario.js':17*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el

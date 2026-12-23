@@ -6,7 +6,7 @@ comprobado con un pantallazo del portal y hay que confirmarlo.
 
 | U | Dónde lo ve | Forma | Lector | Estado |
 |---|---|---|---|---|
-| UC | Mi UC (Carga Académica), BuscaCursos | Grilla por módulos; la fila dice el número del módulo; `MAT1610-` y la sección abajo; tipo solo por color | `horario-ocr.js` (siglas del catálogo UC + BuscaCursos para salas) | Visto |
+| UC | Mi UC (Carga Académica), BuscaCursos | Grilla por módulos; la fila dice el número del módulo; `MAT1610-` y la sección abajo; tipo solo por color | `foto.js` (siglas del catálogo UC + BuscaCursos para salas) | Visto |
 | FEN | Docencia Web | Grilla con `08:00 - 09:20` por fila; `ENMEM1505/02`, `Sala:P-311`, `(CAT)`/`(AYU)` | `bloquesDeFotoHorario` | Visto |
 | UChile (otras carreras) | U-Campus | Supuesto: grilla con rango por fila, `MA1101-3`, nombre, tipo («Cátedra», «Auxiliar»), sala | Genérico | Supuesto |
 | UDD | Portal de alumnos / horarios por grupo | Grilla `MÓDULO · HORARIO · LUNES…`; la fila trae el módulo y `08:30 - 09:40`; celdas solo con el nombre, «Ayudantía X» | Genérico | Visto en los horarios de primer año de Ingeniería UDD 2026 (PDF público); el portal, supuesto |
@@ -15,7 +15,7 @@ comprobado con un pantallazo del portal y hay que confirmarlo.
 | UNAB | Portal de alumnos (Banner) | Supuesto: «horario detallado», un curso `Nombre - SIGLA - sección` y una tabla Tipo/Hora/Días (LU MI)/Lugar | Genérico | Supuesto |
 | UDP | Portal de alumnos | Supuesto: grilla `LUN…VIE` con la hora de inicio a la izquierda y el rango dentro de la celda | Genérico | Supuesto |
 
-## El lector genérico (`src/app/horario-generico.js`)
+## El lector genérico (`src/lector-horario/generico.js`)
 
 - **Grilla**: busca la línea con tres o más días en orden. Las filas son las
   horas a la izquierda: con rango (`08:30 - 09:40`) cada celda toma la hora de

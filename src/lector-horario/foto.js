@@ -1,19 +1,7 @@
-function extraerCodigosHorarioBuscacursos(texto){
-  const encontrados=new Map(),conSeccion=new Set();
-  // Incluye las siglas atípicas que existen en el catálogo oficial: EDU21DC,
-  // ESM01AD y UC_0001. La forma sola nunca autoriza un ramo: manda el catálogo.
-  const patron=/(^|[^A-Z0-9_])([A-Z]{2,5}\d{2,4}[A-Z]{0,2}|UC_\d{4})(?:\s*[-‐‑‒–—]\s*(\d{1,3}))?(?![A-Z0-9_])/gi;
-  for(const match of String(texto||'').matchAll(patron)){
-    const sigla=match[2].toUpperCase();
-    const seccion=match[3]===undefined?null:seccionValida(Number(match[3]));
-    if(match[3]!==undefined&&seccion===null)continue;
-    if(seccion!==null)conSeccion.add(sigla);
-    const clave=sigla+'-'+(seccion??'');
-    if(!encontrados.has(clave))encontrados.set(clave,{sigla,seccion});
-  }
-  return [...encontrados.values()].filter(r=>r.seccion!==null||!conSeccion.has(r.sigla));
-}
-
+// ─── LECTOR DE FOTOS DEL HORARIO (carga diferida, lector-horario.js) ────────
+// No va en el arranque: se baja al abrir «Sube tu horario» o al subir una foto.
+// La hoja, la revisión y lo que usan otras pantallas siguen en
+// src/app/horario-importar.js.
 // Lo que el lector confunde en un pantallazo: un uno o una barra por una I, un
 // cero por una O ("1IC2233" es IIC2233), y al revés en los números ("MAT161O"
 // es MAT1610). Solo se corrige algo con forma de sigla UC —tres letras y tres
@@ -233,7 +221,6 @@ const COLORES_TIPO_UC=[['Cátedra',[250,197,115]],['Ayudantía',[151,203,153]],[
   ['Taller',[199,195,249]],['Práctica',[204,203,154]],['Tesis',[178,240,239]],['Terreno',[255,203,255]],['Otro',[255,154,152]]];
 const textoGrillaFoto=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
   .toUpperCase().replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,'');
-const ordenDiaFoto=d=>DIAS_HORARIO.findIndex(([k])=>k===d);
 // Una sala UC tiene letras y número ("K201", "BC25", "AP-101"). Un número
 // solo es la sección que quedó debajo de la sigla, no una sala.
 const SALA_FOTO_RE=/^[A-Z]{1,4}-?\d{1,4}[A-Z]?$/;
@@ -451,18 +438,6 @@ function celdasDeFotoHorario(lecturas,existe,tenant){
   });
   return salida;
 }
-// De celdas a bloques: cada bloque es un módulo; los días con el mismo módulo,
-// tipo y sala van juntos (lunes y miércoles, módulo 1).
-function bloquesDeCeldasHorario(tenant,celdas){
-  const grupos=new Map();
-  (celdas||[]).forEach(c=>{
-    const k=c.mod+'|'+(c.tipo||'')+'|'+(c.sala||'');
-    if(!grupos.has(k))grupos.set(k,{mod:c.mod,tipo:c.tipo||'',sala:c.sala||'',dias:[]});
-    if(!grupos.get(k).dias.includes(c.dia))grupos.get(k).dias.push(c.dia);
-  });
-  return copiarHorario([...grupos.values()].sort((a,b)=>ordenDiaFoto(a.dias[0])-ordenDiaFoto(b.dias[0])||a.mod-b.mod)
-    .flatMap(gr=>horarioDesdeModulos(tenant,gr.dias,[gr.mod],{sala:gr.sala,tipo:gr.tipo})));
-}
 // Map(sigla → bloques de horario) directo desde la foto, sin BuscaCursos.
 function clasesDeFotoHorario(lecturas,existe,tenant){
   const salida=new Map();
@@ -568,7 +543,6 @@ function bloquesDeFotoHorario(lecturas,existe){
   }));
 }
 const FOTO_HORARIO_MAX=20*1024*1024;
-let _horarioLeyendoFoto=false;
 // Calificar puede aprovechar la lectura sin abrir la importación de ramos.
 // Sin callback sigue el flujo de Agregar ramo y del menú del perfil.
 async function leerFotoHorario(input,alLeer=reconocerHorarioBuscacursos){
