@@ -22,10 +22,12 @@ final class PortalUCPolitica {
         "avance", "https://seguimientocurricular.uc.cl/",
         // Solo las fechas de toma de ramos.
         "tomas", "https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos",
+        "canvas", "https://cursos.canvas.uc.cl/",
         // «Traer todo»: Carga Académica y después Avance, con un solo login.
         "todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"
     );
     static final int INTENTOS_CARGA = 4;
+    static final long ESPERA_CANVAS_MS = 20_000;
     static final String[] DOMINIOS_NAVEGACION = {"uc.cl", "elluciancloud.com"};
     // Páginas que nunca se leen: el login y las de clave o cuenta.
     static final Set<String> HOSTS_SIN_LECTURA = Set.of("sso.uc.cl", "cambiaclave.uc.cl", "micuenta.uc.cl");
@@ -84,6 +86,14 @@ final class PortalUCPolitica {
     static boolean esPortal(String url) {
         URI u = uri(url);
         return u != null && "https".equalsIgnoreCase(u.getScheme()) && "portal.uc.cl".equals(host(u));
+    }
+
+    // Canvas ya abierto con la cuenta UC: no se lee la página, solo se conserva
+    // en memoria la sesión que Canvas abre ahí (GradeHubCanvas).
+    static boolean esCanvas(String url) {
+        URI u = uri(url);
+        return u != null && "https".equalsIgnoreCase(u.getScheme()) && "cursos.canvas.uc.cl".equals(host(u))
+            && !rutaLimpia(u).toLowerCase(Locale.ROOT).startsWith("/login");
     }
 
     static boolean esAvance(String url) {

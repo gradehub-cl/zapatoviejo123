@@ -56,13 +56,17 @@ public final class GradeHubPortalUC extends Plugin {
         String clave = call.getString("destino", "");
         String url = PortalUCPolitica.destino(clave);
         if (url == null) { call.reject("Ese destino no está permitido."); return; }
+        // Con `cuenta`, la sesión de Canvas queda en memoria para esa cuenta de GradeHub.
+        String enviada = call.getString("cuenta");
+        String cuenta = CanvasPolitica.cuentaValida(enviada) ? enviada : null;
+        if ("canvas".equals(clave) && cuenta == null) { call.reject("Inicia sesión en GradeHub."); return; }
         getActivity().runOnUiThread(() -> {
             if (dialogo != null) { call.reject("Ya hay una ventana abierta."); return; }
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
                 call.reject("Actualiza Android System WebView para usar Mi UC.", "NO_DISPONIBLE");
                 return;
             }
-            mostrar(call, url, "todo".equals(clave), "tomas".equals(clave));
+            mostrar(call, url, "todo".equals(clave), "tomas".equals(clave), "canvas".equals(clave), cuenta);
         });
     }
 
@@ -85,7 +89,7 @@ public final class GradeHubPortalUC extends Plugin {
         return s.toString();
     }
 
-    private void mostrar(PluginCall call, String url, boolean todo, boolean soloTomas) {
+    private void mostrar(PluginCall call, String url, boolean todo, boolean soloTomas, boolean soloCanvas, String cuentaCanvas) {
         final boolean[] terminado = {false};
         final boolean[] leyendo = {false};
         final int[] consultas = {0};
@@ -101,6 +105,10 @@ public final class GradeHubPortalUC extends Plugin {
         final boolean[] cargaLista = {false};
         final int[] intentosCarga = {0};
         final int[] vueltasCarga = {0};
+        // Conectar Canvas sin token: sola, o al final de «Traer todo».
+        final JSObject[] resultadoTodo = {null};
+        final boolean[] probandoCanvas = {false};
+        final int[] pruebasCanvas = {0};
         final Handler reloj = new Handler(Looper.getMainLooper());
         final Profile perfil = ProfileStore.getInstance().getOrCreateProfile(PERFIL);
         limpiar(perfil);
@@ -158,7 +166,7 @@ public final class GradeHubPortalUC extends Plugin {
         aviso.setText("Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión.");
         aviso.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         Button traer = new Button(getContext());
-        traer.setText(todo ? "Traer lo que encontramos" : soloTomas ? "Traer mis tomas" : "Traer esta página a GradeHub");
+        traer.setText(todo ? "Traer lo que encontramos" : soloTomas ? "Traer mis tomas" : soloCanvas ? "Conectar Canvas" : "Traer esta página a GradeHub");
         traer.setMinHeight(dp(48));
         traer.setEnabled(false);
         pie.addView(aviso);
@@ -182,6 +190,37 @@ public final class GradeHubPortalUC extends Plugin {
         };
         cerrar.setOnClickListener(v -> terminar.accept(new JSObject().put("cancelado", true)));
         d.setOnCancelListener(x -> terminar.accept(new JSObject().put("cancelado", true)));
+
+        java.util.function.Consumer<Boolean> entregarTodo = conectado -> {
+            JSObject r = resultadoTodo[0];
+            if (r == null) return;
+            resultadoTodo[0] = null;
+            terminar.accept(r.put("canvasSesion", conectado.booleanValue()));
+        };
+        // La página de Canvas ya abrió con la cuenta UC: su sesión pasa, en
+        // memoria, a GradeHubCanvas, que la prueba antes de quedársela.
+        Runnable conectarCanvas = () -> {
+            if (cuentaCanvas == null || probandoCanvas[0] || terminado[0]) return;
+            probandoCanvas[0] = true;
+            aviso.setText("Conectando tu Canvas…");
+            String sesion = perfil.getCookieManager().getCookie(CanvasPolitica.API);
+            GradeHubCanvas.conectarSesion(getContext(), cuentaCanvas, sesion, conectado -> reloj.post(() -> {
+                if (terminado[0]) {
+                    // Se cerró la ventana mientras Canvas respondía: no queda nada.
+                    if (conectado) GradeHubCanvas.olvidarSesion(getContext(), cuentaCanvas);
+                    return;
+                }
+                probandoCanvas[0] = false;
+                pruebasCanvas[0]++;
+                if (resultadoTodo[0] != null) {
+                    if (conectado || pruebasCanvas[0] >= 3) entregarTodo.accept(conectado);
+                } else if (conectado) {
+                    terminar.accept(new JSObject().put("tipo", "canvas").put("conectado", true));
+                } else {
+                    aviso.setText("Canvas todavía no abre tu cuenta. Entra acá y toca «Conectar Canvas».");
+                }
+            }));
+        };
 
         // Corre un cuerpo async en la página y entrega su resultado (o null).
         java.util.function.BiConsumer<String, java.util.function.Consumer<JSONObject>> correr = (script, alTerminar) -> {
@@ -247,7 +286,12 @@ public final class GradeHubPortalUC extends Plugin {
                 if (tomasTodo[0] != null) r.put("tomas", tomasTodo[0]);
                 if (ficha != null) r.put("ficha", PortalUCPolitica.recortar(ficha));
                 if (seguimiento != null) r.put("seguimiento", PortalUCPolitica.recortar(seguimiento));
-                terminar.accept(r);
+                if (cuentaCanvas == null) { terminar.accept(r); return; }
+                resultadoTodo[0] = r;
+                aviso.setText("Conectando tu Canvas…");
+                web.loadUrl(PortalUCPolitica.DESTINOS.get("canvas"));
+                // Que Canvas falle no retiene lo que ya se trajo.
+                reloj.postDelayed(() -> entregarTodo.accept(false), PortalUCPolitica.ESPERA_CANVAS_MS);
             };
             if (ficha == null || !PortalUCPolitica.esAvance(web.getUrl())) { fin.accept(null); return; }
             aviso.setText("Leyendo tu avance curricular…");
@@ -347,6 +391,11 @@ public final class GradeHubPortalUC extends Plugin {
         };
         traer.setOnClickListener(v -> {
             if (soloTomas) { traerSoloTomas.run(); return; }
+            if (resultadoTodo[0] != null) { entregarTodo.accept(false); return; }
+            if (soloCanvas) {
+                if (PortalUCPolitica.esCanvas(web.getUrl())) conectarCanvas.run(); else web.loadUrl(url);
+                return;
+            }
             if (todo && !PortalUCPolitica.esAvance(web.getUrl())) {
                 if (PortalUCPolitica.esCargaAcademica(web.getUrl()) && !cargaLista[0]) { intentosCarga[0] = PortalUCPolitica.INTENTOS_CARGA; leerCargaTodo[0].run(); }
                 else terminarTodo.accept(null);
@@ -401,6 +450,10 @@ public final class GradeHubPortalUC extends Plugin {
                         if (terminado[0] || esta != generacion[0] || "true".equals(valor)) return;
                         view.loadUrl(PortalUCPolitica.AVANCE_PAGINA);
                     });
+                    return;
+                }
+                if (soloCanvas || resultadoTodo[0] != null) {
+                    if (PortalUCPolitica.esCanvas(actual)) conectarCanvas.run();
                     return;
                 }
                 if (todo) {

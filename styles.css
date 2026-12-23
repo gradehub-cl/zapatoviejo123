@@ -6207,6 +6207,7 @@ html.app-nativa .canvas-token input[type=password]{min-height:44px;border-radius
 html.app-nativa .canvas-token input[aria-invalid=true]{border-color:var(--red);}
 html.app-nativa #s-canvas-privacidad{margin:.5rem 0 0;color:var(--fg2);font-size:.8125rem;line-height:1.45;}
 html.app-nativa .canvas-conectar{width:100%;min-height:44px;margin-top:.875rem;padding:.65rem .8rem;background:var(--primary);color:var(--primary-fg);font-size:1rem;line-height:1.35;}
+html.app-nativa .canvas-token .btn-cancel{margin-top:.625rem;}
 html.app-nativa .canvas-conectar:disabled{opacity:1;background:var(--muted);color:var(--fg2);cursor:default;}
 html.app-nativa .canvas-aviso:not(:empty){margin:.75rem 0 0;padding:.7rem .8rem;border:1px solid var(--border);border-radius:8px;background:var(--celda-agrupada);color:var(--fg);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere;}
 html.app-nativa .canvas-aviso.es-error:not(:empty){background:var(--red-bg);color:var(--red);border-color:transparent;}
