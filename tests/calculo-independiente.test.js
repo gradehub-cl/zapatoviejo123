@@ -241,6 +241,11 @@ const caso=(evals,mas={})=>({evals:evals.map(([nombre,peso,x={}])=>({nombre,peso
   const {r,con}=preparar('uandes',prog,[[3.7,null],[4.83]]);
   chk('UAndes con parte sin agregar: el mínimo propio de un certamen pide 4,2, no 4,1',con(4.1).num()===3.9&&con(4.2).cmp(4)>=0&&mostrada(r,4)===4.2,String(mostrada(r,4)));
 }
+{ // «Sin aproximar» manda aunque la regla también traiga decimales.
+  const prog=caso([['Certamen 1',2.5],['Certamen 2',33.5,{n:3}],['Examen',64]],{grupos:[{evals:['Certamen 1','Certamen 2'],min:4,cap:3.9,exacto:true,decimales:2}]});
+  const {r,con}=preparar('uai',prog,[[4.4],[null,null,6.1],[4.2]]);
+  chk('un mínimo sin aproximar no acepta 3,996 por 4,0: pide 3,0, no 2,9',con(2.9).num()===3.9&&mostrada(r,4)===3,String(mostrada(r,4)));
+}
 { // Un promedio justo en el mínimo exime aunque llegue como 5,499999999999999.
   const r={id:'x',nombre:'Sintético',origen:null,seccion:1,gates:[],categorias:[5.2,6.2,5.5,5.4,5.2].map((valor,i)=>({id:'c'+i,nombre:'Prueba '+i,peso:16,directNota:true,notas:[{id:'n'+i,valor,peso:1}]})).concat({id:'ex',nombre:'Examen',peso:20,directNota:true,notas:[]})};
   const regla={evaluacion:'Examen',segun:r.categorias.slice(0,5).map(c=>c.nombre),min:5.5,ignoraDescartes:true};
