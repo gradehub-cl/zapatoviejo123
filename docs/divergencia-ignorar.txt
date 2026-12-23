@@ -104,3 +104,4 @@
 #1773 ya-esta main lo tiene como #1770 (Navidad)
 #1822 ya-esta port a ios de arreglos de main
 #1952 ya-esta main lo tiene como #1951 (ajustes del horario)
+#2413 solo-main recomendación en el Inicio de Android (Android carga main)
