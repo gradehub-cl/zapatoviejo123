@@ -24,7 +24,7 @@ function editar(creditos, escrito) {
   ctx.__d = { tenant: 'uc', ramos: [ramo('l', 'Laboratorio Inventado', creditos, 7), ramo('a', 'Ramo Inventado', 10, 4), ramo('b', 'Otro Inventado', 10, 5)] };
   js("S=normalize(__d);currentRamoId='l';modalColor='#2563eb';");
   const antes = js('gpa(S.ramos)');
-  Object.assign(campos, { 'm-ramo-name': { value: 'Laboratorio Inventado' }, 'm-ramo-creditos': { value: escrito ?? String(js('S.ramos[0].creditos') ?? '') }, 'm-ramo-seccion': { value: '3' } });
+  Object.assign(campos, { 'm-ramo-name': { value: 'Laboratorio Inventado' }, 'm-ramo-creditos': { value: escrito ?? String(js('S.ramos[0].creditos') ?? ''), setAttribute() {}, removeAttribute() {}, focus() {} }, 'm-ramo-creditos-error': { hidden: true }, 'm-ramo-seccion': { value: '3' } });
   const guardo = js('confirmEditRamo()');
   return { guardo, antes, despues: js('gpa(S.ramos)'), creditos: js('S.ramos[0].creditos'), seccion: js('S.ramos[0].seccion'), modo: js('gpaMode(S.ramos)') };
 }
@@ -42,7 +42,7 @@ chk('vaciar el campo quita los créditos', r.creditos === null, r);
 r = editar(10, '8');
 chk('escribir otro número lo cambia', r.creditos === 8, r);
 r = editar(10, '61');
-chk('uno fuera de rango escrito a mano no entra', r.creditos === null, r);
+chk('uno fuera de rango escrito a mano avisa y no borra lo que había', r.guardo === false && r.creditos === 10 && r.seccion !== 3, r);
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if (fail) process.exit(1);
