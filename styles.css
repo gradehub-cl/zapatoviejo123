@@ -10402,6 +10402,30 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa .app{height:100dvh;min-height:0;}
 .app-nativa .topbar{flex-shrink:0;}
 .app-nativa .scroll{min-height:0;overscroll-behavior-y:contain;scroll-padding:16px;}
+/* Solo WebKit de iPhone (es el único que entiende touch-callout). HIG Scroll
+   views y Gestures:
+   · Una pantalla corta también rebota al tirarla, como en Ajustes o Notas. Sin
+     nada que desplazar, WebKit la deja clavada; un punto de más basta.
+   · Una fila no se ilumina si el dedo solo viene a desplazar la lista: el
+     realce espera lo que iOS tarda en saber si es un toque o un arrastre. */
+@supports(-webkit-touch-callout:none){
+  .app-nativa .screen>.scroll{position:relative;}
+  .app-nativa .screen>.scroll::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden;}
+  .app-nativa body:not(.ramo-drag-active) .scroll .ramo-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ramo-row:active .ramo-band,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-row:active>.ag-row-bar,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-priority-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .ag-priority-card:active>.ag-priority-bar,
+  .app-nativa body:not(.ramo-drag-active) .scroll .insight-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .stat-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .eval-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .eval-group:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .eval-group-hd:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .home-clases-card:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .home-academic-row:active,
+  .app-nativa body:not(.ramo-drag-active) .scroll .sim-global-cta:active{transition-delay:70ms;}
+}
 .app-nativa #screen-auth,.app-nativa #screen-onboard,.app-nativa #screen-reset,.app-nativa #screen-app-error{overflow-y:auto;min-height:0;overscroll-behavior-y:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
 /* Onboarding en la app: la lista de universidades o carreras llega hasta el
    botón Continuar en vez de cortarse a un tercio de pantalla con aire vacío
