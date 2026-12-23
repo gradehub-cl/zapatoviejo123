@@ -51,6 +51,13 @@ function guardarDesdeAvisosCanvas(c){
   if(!c.desdePendiente)return;
   try{localStorage.setItem(claveDesdeAvisosCanvas(c.uid),String(c.desde));c.desdePendiente=false;}catch(e){}
 }
+function marcarLeidosCanvas(c,avisos){
+  for(const a of avisos)c.leidos.add(a.hash);
+  guardarLeidosCanvas(c);
+}
+function guardarLeidosCanvas(c){
+  try{localStorage.setItem(claveLeidosCanvas(c.uid),JSON.stringify([...c.leidos]));}catch(e){}
+}
 function vigenteAvisosCanvas(c){
   return c===cacheAvisosCanvas&&currentUser?.id===c.uid&&S===c.estado&&canvasDisponible();
 }
@@ -124,7 +131,7 @@ function filaAvisoCanvas(aviso,curso,fechas,contexto){
     if(!vigenteAvisosCanvas(contexto))return;
     if(valor)contexto.leidos.add(aviso.hash);
     else contexto.leidos.delete(aviso.hash);
-    try{localStorage.setItem(claveLeidosCanvas(contexto.uid),JSON.stringify([...contexto.leidos]));}catch(e){}
+    guardarLeidosCanvas(contexto);
     actualizar();
     pintarAvisosCanvas('inicio');
   }
@@ -165,9 +172,16 @@ function filaAvisoCanvas(aviso,curso,fechas,contexto){
   if(!antiguo)fila.append(leido);
   return fila;
 }
-function pintarListaAvisosCanvas(caja,grupos,contexto){
+// `cuantos` dice cuántos avisos de cada ramo se muestran de entrada (vienen del
+// más nuevo al más antiguo); el resto queda detrás de un botón.
+const AVISOS_FICHA_CANVAS=3;
+function pintarListaAvisosCanvas(caja,grupos,contexto,cuantos=()=>Infinity){
   caja.replaceChildren();
-  for(const {id,ramo,avisos,error} of grupos){
+  let ocultos=0;
+  for(const {id,ramo,avisos:todos,error} of grupos){
+    const avisos=todos.slice(0,cuantos(todos));
+    ocultos+=todos.length-avisos.length;
+    if(todos.length&&!avisos.length)continue;
     caja.append(nodoAvisoCanvas('h3',caja.id==='avisos-canvas-ficha'?'Avisos de Canvas':ramo.nombre));
     if(!avisos.length){
       caja.append(nodoAvisoCanvas('p',error?'No pudimos cargar los avisos de este ramo.':'Este curso aún no tiene avisos.'));
@@ -179,31 +193,53 @@ function pintarListaAvisosCanvas(caja,grupos,contexto){
       caja.append(filaAvisoCanvas(aviso,id,fechas,contexto));
     }
   }
+  if(ocultos){
+    const mas=nodoAvisoCanvas('button',ocultos===1?'Ver el aviso anterior':'Ver los '+ocultos+' avisos anteriores');
+    mas.className='avisos-canvas-todos';
+    mas.onclick=()=>{
+      if(!vigenteAvisosCanvas(contexto))return;
+      const fijos=Array.from(caja.children).filter(n=>n.dataset?.fijo);
+      pintarListaAvisosCanvas(caja,grupos,contexto);
+      if(fijos.length){caja.prepend(fijos[0]);caja.append(...fijos.slice(1));}
+      const titulo=caja.querySelector?.('h2,h3');
+      if(titulo){titulo.tabIndex=-1;titulo.focus({preventScroll:true});}
+    };
+    caja.append(mas);
+  }
+}
+function nuevosDeGruposCanvas(grupos,c){
+  return grupos.flatMap(g=>g.avisos.filter(a=>avisoNuevoCanvas(c,a)).map(aviso=>({ramo:g.ramo,aviso})));
+}
+// Con uno, qué dice y de qué ramo es; con varios, de qué ramos son.
+function detalleNuevosCanvas(nuevos){
+  if(nuevos.length===1)return nuevos[0].ramo.nombre+' · '+(nuevos[0].aviso.title||'Aviso del curso');
+  const ramos=[...new Set(nuevos.map(n=>n.ramo.nombre))];
+  return ramos.length>2?ramos[0]+' y '+(ramos.length-1)+' ramos más':ramos.join(' y ');
 }
 function abrirListaAvisosCanvas(grupos,contexto){
   if(!vigenteAvisosCanvas(contexto))return;
   const lista=nodoAvisoCanvas('section');
   lista.id='lista-avisos-canvas';
   lista.className='avisos-canvas';
-  pintarListaAvisosCanvas(lista,grupos,contexto);
+  const nuevos=nuevosDeGruposCanvas(grupos,contexto).map(n=>n.aviso);
+  // Desde Inicio se viene a ver lo nuevo: el resto del semestre queda detrás.
+  pintarListaAvisosCanvas(lista,grupos,contexto,avisos=>nuevos.length?avisos.filter(a=>nuevos.includes(a)).length:Infinity);
   const titulo=nodoAvisoCanvas('h2','Avisos de Canvas');
-  titulo.className='modal-title';
-  const nuevos=()=>grupos.flatMap(g=>g.avisos).filter(a=>avisoNuevoCanvas(contexto,a));
-  if(nuevos().length>1){
+  titulo.className='modal-title';titulo.dataset.fijo='1';
+  if(nuevos.length>1){
     const todos=nodoAvisoCanvas('button','Marcar todos como leídos');
     todos.className='avisos-canvas-todos';
     todos.onclick=()=>{
       if(!vigenteAvisosCanvas(contexto))return;
-      for(const a of nuevos())contexto.leidos.add(a.hash);
-      try{localStorage.setItem(claveLeidosCanvas(contexto.uid),JSON.stringify([...contexto.leidos]));}catch(e){}
+      marcarLeidosCanvas(contexto,nuevos);
       pintarAvisosCanvas('inicio');
-      abrirListaAvisosCanvas(grupos,contexto);
+      closeModal();
     };
     lista.prepend(todos);
   }
   lista.prepend(titulo);
   const cerrar=nodoAvisoCanvas('button','Cerrar');
-  cerrar.className='settings-cerrar';
+  cerrar.className='settings-cerrar';cerrar.dataset.fijo='1';
   cerrar.onclick=closeModal;
   lista.append(cerrar);
   document.getElementById('modal-content').replaceChildren(lista);
@@ -229,13 +265,18 @@ async function pintarAvisosCanvas(vista,ramoId){
     const grupos=await gruposAvisosCanvas(c,ramoId);
     if(!vigente())return;
     if(grupos.some(g=>!g.error))guardarDesdeAvisosCanvas(c);
-    if(vista==='ficha')pintarListaAvisosCanvas(caja,grupos,c);
+    if(vista==='ficha')pintarListaAvisosCanvas(caja,grupos,c,avisos=>Math.max(AVISOS_FICHA_CANVAS,avisos.filter(a=>avisoNuevoCanvas(c,a)).length));
     else{
       caja.replaceChildren();
-      const n=new Set(grupos.flatMap(g=>g.avisos.filter(a=>avisoNuevoCanvas(c,a)).map(a=>a.hash))).size;
+      const nuevos=nuevosDeGruposCanvas(grupos,c),n=new Set(nuevos.map(x=>x.aviso.hash)).size;
       if(n){
         const boton=nodoAvisoCanvas('button',n===1?'1 aviso nuevo':n+' avisos nuevos');
-        boton.onclick=()=>abrirListaAvisosCanvas(grupos,c);
+        boton.append(nodoAvisoCanvas('small',detalleNuevosCanvas(nuevos)));
+        boton.onclick=()=>{
+          abrirListaAvisosCanvas(grupos,c);
+          // Abrir el único aviso nuevo ya es leerlo.
+          if(n===1&&vigenteAvisosCanvas(c)){marcarLeidosCanvas(c,nuevos.map(x=>x.aviso));pintarAvisosCanvas('inicio');}
+        };
         caja.append(boton);
       }
       if(grupos.some(g=>g.error))caja.append(nodoAvisoCanvas('p','No pudimos actualizar todos los avisos de Canvas.'));
@@ -251,3 +292,12 @@ async function pintarAvisosCanvas(vista,ramoId){
     caja.replaceChildren(nodoAvisoCanvas('p','No pudimos cargar los avisos de Canvas. Cierra esta pantalla y vuelve a abrirla para intentar de nuevo.'));caja.hidden=false;
   }
 }
+
+// Al volver a la app se releen los anuncios que tienen más de un minuto, sin
+// esperar los cuatro de la caché.
+function revisarAvisosCanvasAlVolver(){
+  if(document.visibilityState!=='visible'||!cacheAvisosCanvas)return;
+  for(const [clave,e] of cacheAvisosCanvas.cursos)if(e.hasta!==Infinity&&e.hasta-Date.now()<3*60000)cacheAvisosCanvas.cursos.delete(clave);
+  if(document.getElementById('screen-home')?.classList.contains('active'))void pintarAvisosCanvas('inicio');
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',revisarAvisosCanvasAlVolver);
