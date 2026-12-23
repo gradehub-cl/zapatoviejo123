@@ -20,7 +20,7 @@ function openSimuladorModal(){
         <button type="button" class="sim-meta-btn" id="sim-meta-mas" data-accion="simCambiarMeta" data-args="${argsAccion(escalaNotas().paso)}" aria-label="Subir la meta">+</button>
       </div>
       <div class="sim-needed" id="sim-needed" aria-live="polite" hidden></div>
-      ${enAppNativa()?'<div class="sim-needed" id="sim-requisitos" aria-live="polite" hidden></div>':''}
+      <div class="sim-needed" id="sim-requisitos" aria-live="polite" hidden></div>
     </div>
     <div class="sim-section-label">Evaluaciones</div>
     <div class="sim-cats" id="sim-cats"></div>
@@ -234,7 +234,7 @@ function renderSimuladorResumen(r){
   if(menos)menos.disabled=simMeta<=escalaNotas().min;if(mas)mas.disabled=simMeta>=escalaNotas().max;
   const neededEl=document.getElementById('sim-needed');
   const requisitosEl=document.getElementById('sim-requisitos');
-  const htmlRequisitos=requisitosEl&&enAppNativa()?simRequisitosHTML(proyectado):'';
+  const htmlRequisitos=requisitosEl?simRequisitosHTML(proyectado):'';
   const faltanFuentes=Object.values(simAusencias).some(a=>a?.tipo==='promedio'&&a.deIds.some(id=>!id));
   const necesaria=faltanFuentes?{texto:'Elige las dos evaluaciones para simular el reemplazo'}
     :simNotaNecesaria(proyectado,simMeta,!!htmlRequisitos);
@@ -303,10 +303,10 @@ function renderSimulador(){
     // Una casilla con fecha y sin nota todavía no es una nota: desde que cada
     // casilla puede tener su propia fecha existen notas con `valor` en null, y
     // se colaban como una etiqueta vacía ("Laboratorio 1: ").
-    // En la app, la evaluación de una sola nota ya dice su nombre y su nota en el
+    // La evaluación de una sola nota ya dice su nombre y su nota en el
     // encabezado: la etiqueta repetía «Interrogación 1: 5,2» justo debajo. Una
     // conceptual se conserva, porque el encabezado muestra su equivalente numérico.
-    const repetida=n=>enAppNativa()&&simNotaSola(r,c)&&nombreNotaCasilla(r,c,n)===c.nombre&&!calificacionConceptualGuardada(n);
+    const repetida=n=>simNotaSola(r,c)&&nombreNotaCasilla(r,c,n)===c.nombre&&!calificacionConceptualGuardada(n);
     const realChips=notasReales.filter(n=>n&&n.valor!==null&&n.valor!==undefined&&!repetida(n))
       .map(n=>`<span class="sim-chip real">${esc(nombreNotaCasilla(r,c,n))}: ${textoCalificacionNota(n)}</span>`).join('');
     const campos=simCamposNotaHTML(r,c);
@@ -325,7 +325,7 @@ function renderSimulador(){
               const t=esc(o.nombre);
               return `<option value="traspaso|${esc(o.id)}"${falta.tipo==='traspaso'&&falta.hacia===o.id?' selected':''}>El ${pesoTexto(c.peso)}% se suma a ${t}</option>`+
                      `<option value="reemplazo|${esc(o.id)}"${falta.tipo==='reemplazo'&&falta.hacia===o.id?' selected':''}>Me ponen la nota de ${t}</option>`;
-            }).join('')}${enAppNativa()&&otras.length>=2?`<option value="promedio"${falta.tipo==='promedio'?' selected':''}>Promedio simple de dos evaluaciones</option>`:''}</select>
+            }).join('')}${otras.length>=2?`<option value="promedio"${falta.tipo==='promedio'?' selected':''}>Promedio simple de dos evaluaciones</option>`:''}</select>
           ${falta.tipo==='traspaso'?'<small class="sim-falta-hint">La acumulación tiene un máximo de 75%. El excedente cuenta con nota 1,0.</small>':''}
           ${falta.tipo==='promedio'?simFaltaPromedioHTML(c.id,otras,falta.deIds):''}
         </div>`:''}
