@@ -160,7 +160,7 @@ function abrirCambioDiaHorario(ramoId,bloqueId,fecha,alVolver,alCambiar){
   if(!b)return;
   const c=(b.cambios||{})[fecha],v=c&&!c.noVoy?c:{};
   const caja=document.getElementById('modal-content');
-  caja.innerHTML=`<form class="horario-editor horario-cambio-dia"><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
+  caja.innerHTML=`<form class="horario-editor horario-cambio-dia" novalidate><h2 class="modal-title" id="modal-titulo">Cambiar solo este día</h2>
     <p class="modal-desc">${esc(r.nombre)} · ${esc(nombreFechaAgenda(fecha).toLowerCase())}. Las demás semanas no cambian.</p>
     <div class="horario-campos">
       <label class="horario-campo-ancho">Día<input type="date" name="fecha" required value="${esc(v.fecha||fecha)}"></label>
