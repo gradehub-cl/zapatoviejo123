@@ -86,6 +86,14 @@ check('se guarda recién al confirmar la revisión, también si no hay ramos nue
   run(`avance={filas:[],bloqueadas:[],omitidos:0};__g=0;S.registroUC=null`);run('guardarAvanceCurricular()');
   assert.equal(run('__g'),0,'sin ramos ni registro no guarda nada');
 });
+check('el PPA como columna de una tabla (Seguimiento Curricular)',()=>{
+  const t=s=>run(`ppaDeFicha(${JSON.stringify(s)})`);
+  assert.equal(t('Cumplimiento de Programa\nCréditos\tPPA\tPPA Cursos Aprob.\n120\t5,36\t5,61\n'),5.36,'toma la columna PPA, no la de cursos aprobados');
+  assert.equal(t('PPA Cursos Aprob.\tPPA\n5,61\t5,36'),5.36);
+  assert.equal(t('PPA Cursos Aprob.\n5,61\n'),null,'solo la otra columna: nada');
+  assert.equal(t('Créditos\tPPA\n120\t—\n'),null);
+  assert.equal(t('PPA\tPPA Cursos Aprob.\n8,2\t5,0'),null,'fuera de 1 a 7');
+});
 (async()=>{
 await (async()=>{
   // 21:30 en Santiago ya es el día siguiente en UTC.

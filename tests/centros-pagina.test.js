@@ -14,6 +14,15 @@ chk('nunca la nota de una persona',/nunca[^.]{0,40}(la nota de nadie|notas de un
 chk('el estudiante puede silenciar los avisos',/silenciar/.test(texto));
 chk('las acciones llevan a la postulación de CA',(html.match(/href="\/\?centro"/g)||[]).length>=3);
 chk('usa los nombres del espacio en la app',['Avisos a tu carrera','Choques de evaluaciones','Ramos críticos','Ayudantías del CA','QR de bienvenida','Verificado por el CA','Encuestas','Alcance','Traspasar el mando'].every(n=>html.includes(n)));
+// Los ejemplos imitan la app (htmlEstadisticasCentro): mismas frases, para no
+// prometer una pantalla que el centro no va a encontrar.
+const app=leer('src/marketplace/centros.js');
+chk('los choques se muestran con las frases de la app',['o más con 2 evaluaciones ese día','o más con 3 evaluaciones esa semana'].every(t=>app.includes(t)&&html.includes(t)));
+chk('los ramos críticos usan las cifras de la app',['% bajo 4,0 · ','% al borde · promedio '].every(t=>app.includes(t)&&html.includes(t)));
+chk('dice desde cuándo hay cifras y que los avisos no son notificación',/desde cuándo vemos cifras/.test(texto)&&/llegan como notificación\?\s+no\./.test(texto));
+chk('los topes son los de la app',texto.includes('hasta 2 por semana')&&/TOPE_AVISOS_CENTRO=2;/.test(app)&&texto.includes('hasta 7 por semana')&&app.includes('Hasta 7 por semana'));
+chk('sin JavaScript el contenido igual se ve',!/^\s*\.rev\{opacity:0/m.test(html)&&html.includes('.mov .rev{opacity:0'));
+chk('ninguna animación del contenido se repite sin fin',(html.replace(/\.aurora i\{[^}]*\}/,'').match(/infinite/g)||[]).length===0);
 chk('no carga la app',!/<script[^>]+src="[^"]*(app|marketplace|app-session)\.js/.test(html));
 chk('el canonical es la URL final',html.includes('<link rel="canonical" href="https://gradehub.cl/centros"/>'));
 chk('tiene su tarjeta para compartir',html.includes('content="https://gradehub.cl/og-centros.png"')&&fs.existsSync(path.join(raiz,'og-centros.png')));

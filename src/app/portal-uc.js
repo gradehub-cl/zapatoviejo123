@@ -192,7 +192,11 @@ async function traerTodoDePortalUC(){
     :/login:(form|sin-form|sin-usuario|error)/.test(pasos)&&!actuales?'No pudimos entrar con ese usuario y clave.'
     :'No alcanzamos a llegar a tu Ficha Académica.';
   // El registro de la UC (aprobados y PPA oficial) sale siempre de la ficha.
-  const registro=copiarRegistroUC((lecturas.find(l=>copiarRegistroUC(l.registro))||{}).registro);
+  // Los aprobados salen de la ficha; el PPA, de la ficha o, si ahí no viene,
+  // de la tabla «Cumplimiento de Programa» del Seguimiento Curricular.
+  let registro=copiarRegistroUC((lecturas.find(l=>copiarRegistroUC(l.registro))||{}).registro);
+  const ppaSeguimiento=registro&&registro.ppa?null:(typeof ppaDeFicha==='function'?ppaDeFicha(r.seguimiento):null);
+  if(ppaSeguimiento)registro={aprobadas:registro?registro.aprobadas:[],ppa:ppaSeguimiento};
   _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null};
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
