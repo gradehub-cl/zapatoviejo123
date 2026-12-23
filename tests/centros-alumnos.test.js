@@ -164,6 +164,26 @@ console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
   chk('lo que no es fecha no pinta nada', ctx.cuando('no-es-fecha')==='' && ctx.corta('no-es-fecha')==='');
   chk('«hasta» (timestamptz) también usa el día local', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-23T02:59:00+00:00'))==='mar 22 dic' && ctx.diaLocal('no-es-fecha')==='' && ctx.corta(ctx.diaLocal(null))==='');
   chk('las tres líneas de «hasta» pasan por el día local', (fuente.match(/fechaCortaCentro\(diaLocalCentro\([ae]\.hasta\)\)/g)||[]).length===3 && !/fechaCortaCentro\([ae]\.hasta\)/.test(fuente));
+  // Admin › Centros: postulación inventada el domingo 20-12-2026 a las 22:30 de Chile.
+  chk('admin: un instante de noche se lee con el día de Chile', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'))==='dom 20 dic' && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'),'sin-dia')==='20 dic');
+  chk('admin: a las 23:30 de Chile sigue siendo su día', ctx.corta(ctx.diaLocal('2026-12-21T02:30:00+00:00'))==='dom 20 dic');
+  const admin5=['m.desde','d.traspaso.created_at','v.revisado_at','c.revisado_at','c.solicitado_at'];
+  chk('admin: «desde», traspaso, «revisado» y «postuló» pasan por el día local', admin5.every(c=>fuente.includes('fechaCortaCentro(diaLocalCentro('+c+')') && !fuente.includes('fechaCortaCentro('+c)));
+  // Admin › Centros: la hora va en 24 h y el plural concuerda.
+  {
+    const base=leer('src/app/estado-y-notas.js');
+    const fb=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[^\\n]*\\}'))[0];
+    const cuerpo=fb(base,'esc')+['cifraCentroAdmin','pluralCentroAdmin','fechaHoraCentroAdmin','aQuienCentroAdmin','itemsCentroAdmin','detalleCentroAdminHTML','htmlResultadosEncuesta','diaLocalCentro','fechaCortaCentro','decimalCentro','nombreCarreraCentro'].map(n=>fn(n)||(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[^\\n]*\\}'))||[''])[0]).join('\n')
+      +'\nconst ROL_CENTRO_ADMIN={presidencia:"Presidencia",directiva:"Directiva"};this.hora=fechaHoraCentroAdmin;this.detalle=detalleCentroAdminHTML;';
+    const cx={};vm.runInNewContext(cuerpo,cx);
+    const h=cx.hora('2026-12-22T15:00:00+00:00');
+    chk('admin: la hora va en 24 h («22 dic 12:00», sin «m.»)', h==='22 dic 12:00' && !h.includes('m.'));
+    chk('admin: de tarde dice «15:05», no «03:05 p. m.»', cx.hora('2026-12-22T18:05:00+00:00')==='22 dic 15:05');
+    const av=(v,s)=>cx.detalle({centro:{},avisos:[{id:'a',titulo:'T',cuerpo:'C',desde:'2026-12-22T15:00:00+00:00',hasta:'2027-12-22T15:00:00+00:00',vistas:v,silencios:s}]});
+    chk('admin: «1 lo vio · 1 lo silenció»', av(1,1).includes('1 lo vio · 1 lo silenció'));
+    chk('admin: «2 lo vieron · 2 lo silenciaron»', av(2,2).includes('2 lo vieron · 2 lo silenciaron'));
+    chk('admin: «2 lo vieron · 0 lo silenciaron»', av(2,0).includes('2 lo vieron · 0 lo silenciaron'));
+  }
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
