@@ -232,7 +232,7 @@ function abrirNotasDesdeExcel(conservarTexto){
       oninput="document.getElementById('m-excel-leer').disabled=!this.value.trim()">${esc(excelTextoPegado)}</textarea>
     <p class="settings-help" id="m-excel-aviso" role="status" aria-live="polite">El texto no sale de tu teléfono.</p>
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Ahora no</button>
+      <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
       <button type="button" class="btn-confirm" id="m-excel-leer" ${excelTextoPegado.trim()?'':'disabled'} onclick="revisarNotasDesdeExcel()">Revisar</button>
     </div>`;
   openModal();
