@@ -47,4 +47,9 @@ assert.match(panel,/<b>2<\/b> personas pidieron este código/);assert.match(pane
 // Embudo: el paso del código aparece solo si el anuncio tiene ese descuento.
 const embudo=run(`cifrasClase({a:{descuento_gradehub_pct:15},campana:{vistas:186,aperturas:24,contactos:3},codigos:{primera:2,vuelve:0}},n=>'$'+n)`);
 assert.match(embudo,/Pidieron el código de primera clase/);assert.doesNotMatch(embudo,/alumno que vuelve/);
+// Una sola persona va en singular; varias, en plural.
+const una=run(`cifrasClase({campana:{vistas:1,aperturas:1,contactos:1}},n=>'$'+n)`);
+assert.match(una,/<b>1<\/b><small>persona distinta<\/small>/);assert.doesNotMatch(una,/1<\/b><small>personas/);
+const varias=run(`cifrasClase({campana:{vistas:5,aperturas:5,contactos:5}},n=>'$'+n)`);
+assert.match(varias,/<b>5<\/b><small>personas distintas<\/small>/);
 console.log('OK códigos por tipo: SQL con RLS y cascada, «Ver código» con sesión, validación del profe y embudo');
