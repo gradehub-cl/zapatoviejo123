@@ -639,23 +639,11 @@ function armadorManualAdoptar(i){
 }
 
 // ── Compartir ───────────────────────────────────────────────────────────────
-// Texto por día, con el nombre de cada ramo. Sin hoja de compartir, se copia.
-function armadorManualTexto(plan=_manual,periodo=proximoPeriodo()){
-  const nombreDia=Object.fromEntries(DIAS_HORARIO),modulos=armadorModulosValidos();
-  const nombre=new Map(plan.ramos.map(r=>[r.sigla,r.nombre||r.sigla]));
-  const dias=ARMADOR_MANUAL_DIAS.filter(d=>plan.bloques.some(b=>b.dia===d));
-  const lineas=dias.map(d=>`${nombreDia[d]}: ${plan.bloques.filter(b=>b.dia===d).sort((a,b)=>a.modulo-b.modulo)
-    .map(b=>`${nombre.get(b.sigla)||b.sigla} ${(modulos[b.modulo]||[])[0]||b.modulo}${b.fijo?'':' (ayud.)'}`).join(', ')}`);
-  return [`Mi horario ${periodo}`,'',...lineas,'','Armado con GradeHub · gradehub.cl'].join('\n');
-}
-async function armadorManualCompartir(){
-  const texto=armadorManualTexto();
-  if(typeof track==='function')track('proximo_horario_compartido',{ramos:_manual.ramos.length,manual:true});
-  const nav=typeof navigator!=='undefined'?navigator:{};
-  try{if(typeof nav.share==='function'){await nav.share({text:texto});return;}}
-  catch(e){if(e&&e.name==='AbortError')return;}
-  try{await nav.clipboard.writeText(texto);showToast('Horario copiado');}
-  catch(e){showToast('No se pudo compartir');}
+// Lo que está en la grilla, guardado o no. Los ramos «Sin ubicar» no van.
+function armadorManualCompartir(){
+  const base=armadorManualGuardadoVisto(),conHora=new Set(_manual.bloques.map(b=>b.sigla));
+  const ramos=_manual.ramos.filter(r=>conHora.has(r.sigla));
+  abrirCompartirHorario({tenant:S.tenant,periodo:base?.periodo||proximoPeriodo(),manual:true,ramos,bloques:_manual.bloques,etiqueta:armadorManualEtiquetas({ramos})});
 }
 // Al empezar el semestre, los bloques de un plan hecho a mano pasan a ser el
 // horario del ramo, con las horas de la tabla de la U.

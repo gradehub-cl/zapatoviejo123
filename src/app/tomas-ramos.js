@@ -170,7 +170,8 @@ function pintarTomasInicio(ver=tomasDisponible()){
     plan=`<button type="button" class="tomas-plan" data-tomas-plan>
       ${miniPlanHTML(g)}
       <span class="tomas-plan-texto"><strong>${esc(g.nombre)}</strong><span class="px-num">${g.ramos.length} ramo${g.ramos.length===1?'':'s'}${listos?` · ${listos} de ${g.ramos.length} inscritos`:''}</span><span class="tomas-plan-ver">${g.ramos.some(r=>r.nrc)?'Ver horario y NRC':'Ver horario'}</span></span>
-      <span class="chevron-r" aria-hidden="true">›</span></button>`;
+      <span class="chevron-r" aria-hidden="true">›</span></button>
+      <button type="button" class="tomas-agregar" data-tomas-compartir>Compartir con mi grupo</button>`;
   }
   caja.innerHTML=`<h2 class="tomas-titulo" id="tomas-titulo">Tu próximo semestre</h2>
     <div class="tomas-tarjeta">
@@ -186,6 +187,7 @@ function pintarTomasInicio(ver=tomasDisponible()){
   caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>quitarToma(tomasEditando));
   caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();guardarToma(ev.target);});
   caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});abrirPlanDeToma();});
+  caja.querySelector('[data-tomas-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'inicio'));
   caja.hidden=false;
   return true;
 }
