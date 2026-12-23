@@ -80,7 +80,7 @@ fi
 node bin/compilar-js.js || exit 1
 if "$completo"; then
   echo '=== TAMAÑOS GENERADOS (editar src/) ==='
-  wc -c index.html data.js engine.js app.js app-session.js marketplace.js profesor.js wrapped.js plan-carrera.js render-main.js render-agenda.js styles.css sw.js | sed '$d'
+  wc -c index.html data.js engine.js app.js app-session.js marketplace.js profesor.js wrapped.js plan-carrera.js moodle.js render-main.js render-agenda.js styles.css sw.js | sed '$d'
 fi
 
 echo '=== TESTS ==='

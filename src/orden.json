@@ -179,6 +179,11 @@
     "src/plan-carrera/pantalla.js",
     "src/plan-carrera/fin-de-archivo.js"
   ],
+  "moodle.js": [
+    "src/moodle/lectura.js",
+    "src/moodle/flujo.js",
+    "src/moodle/fin-de-archivo.js"
+  ],
   "app-session.js": [
     "src/app-session/cliente-y-politicas.js",
     "src/app-session/pantalla-acceso.js",

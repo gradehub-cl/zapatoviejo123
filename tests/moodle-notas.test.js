@@ -13,7 +13,7 @@ const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:fa
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},
   setTimeout,clearTimeout};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','moodle.js'])vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 
 // Filas como las arma Moodle: categoría, actividades y totales.

@@ -22,6 +22,7 @@ generados. Comandos y mapa: [fuentes-js.md](fuentes-js.md).
 | `profesor.js` | Paneles de profes y admin; se baja al abrir Clases, Alumnos o Admin |
 | `wrapped.js` | Presentación del Wrapped; se baja al ver su tarjeta en Inicio |
 | `plan-carrera.js` | «Planifica tu carrera»; se baja al abrirla desde Herramientas |
+| `moodle.js` | Lectura de Webcursos UAI; se baja al tocar «Traer notas, fechas y programas» |
 | `styles.css` | Estilos y la base neutra compartida |
 
 El orden de carga en `index.html` es `data.js` → `engine.js` → `app.js` →
