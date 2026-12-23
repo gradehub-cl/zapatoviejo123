@@ -162,7 +162,7 @@ function htmlTraerTodoMiUC(estadoTexto,reintentar=false){
 }
 async function traerTodoDePortalUC(){
   if(!portalUCDisponible())return;
-  _miucTodo=null;_despuesHorarioMiUC=null;_canvasMiUC=null;
+  _miucTodo=null;_miucFlujo=null;_despuesHorarioMiUC=null;_canvasMiUC=null;
   const modal=document.getElementById('modal-content');
   modal.innerHTML=htmlTraerTodoMiUC('Abriendo la página de la UC…');
   openModal();
@@ -201,43 +201,139 @@ async function traerTodoDePortalUC(){
   if(ppaSeguimiento)registro={aprobadas:registro?registro.aprobadas:[],ppa:ppaSeguimiento};
   const planTomas=planTomasUC(r.tomas||[]);
   _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[]};
+  _miucTodo.resumen={actuales,pasados:filas.length,semestres,porque,pasos,textoTomas:planTomas.nuevas.length?textoPlanTomasUC(planTomas):''};
+  _miucFlujo=null;
+  pintarResumenMiUC();
+}
+// El resumen de lo que se encontró: la portada de los pasos. Se vuelve a
+// pintar al tocar «Volver» en el primer paso.
+function pintarResumenMiUC(){
+  const t=_miucTodo,modal=document.getElementById('modal-content');
+  if(!t||!t.resumen||!modal)return;
+  const {actuales,pasados,semestres,porque,pasos,textoTomas}=t.resumen,registro=t.registro;
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
-    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> ${registro?'ninguno con nota. Sí trajimos lo que la UC da por aprobado o tu PPA oficial.':'no los trajimos. '+esc(porque)}</li>`,
-    ...(planTomas.nuevas.length?[`<li><b>Tu toma de ramos:</b> ${esc(textoPlanTomasUC(planTomas))}</li>`]:[])
+    pasados?`<li><b>Semestres pasados:</b> ${pasados} ${pasados===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> ${registro?'ninguno con nota. Sí trajimos lo que la UC da por aprobado o tu PPA oficial.':'no los trajimos. '+esc(porque)}</li>`,
+    ...(textoTomas?[`<li><b>Tu toma de ramos:</b> ${esc(textoTomas)}</li>`]:[])
   ];
-  const detalle=!filas.length&&!registro&&pasos?`<p class="settings-help miuc-detalle">Detalle para soporte: ${esc(pasos)}</p>`:'';
-  const hay=actuales||filas.length||registro||planTomas.nuevas.length;
-  modal.innerHTML=`<div class="modal-title">${hay?'Esto encontramos en Mi UC':'No encontramos ramos'}</div>
+  const detalle=!pasados&&!registro&&pasos?`<p class="settings-help miuc-detalle">Detalle para soporte: ${esc(pasos)}</p>`:'';
+  const n=pasosDeMiUC(t).length;
+  modal.innerHTML=`<div class="modal-title">${n?'Esto encontramos en Mi UC':'No encontramos ramos'}</div>
     <ul class="miuc-resumen">${lineas.join('')}</ul>
-    <p class="modal-desc">${hay?(!actuales?'Ahora lo revisas.':filas.length||registro?'Ahora los revisas: primero este semestre y después tus semestres pasados.':'Ahora revisas este semestre. Los semestres pasados los puedes traer después desde «Semestres anteriores».')+' <b>Todavía no guardamos nada.</b>':'Puede que tu Carga Académica esté vacía o que la UC no haya cargado la ficha. Puedes intentarlo de nuevo.'}</p>
+    <p class="modal-desc">${n?`Ahora lo revisas en ${n===1?'un paso':n+' pasos'}. Cada paso se puede saltar. <b>Todavía no guardamos nada.</b>`:'Puede que tu Carga Académica todavía no esté publicada. Puedes intentarlo de nuevo más tarde.'}</p>
     ${detalle}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button>
-      ${hay?'<button type="button" class="btn-confirm" data-accion="revisarTodoMiUC">Revisar y guardar</button>':'<button type="button" class="btn-confirm" data-accion="traerTodoDePortalUC">Intentar de nuevo</button>'}
+      ${n?'<button type="button" class="btn-confirm" data-accion="revisarTodoMiUC">Revisar y guardar</button>':'<button type="button" class="btn-confirm" data-accion="traerTodoDePortalUC">Intentar de nuevo</button>'}
     </div>`;
+}
+// ─── LOS PASOS DE «TRAER TODO» ──────────────────────────────────────────────
+// Lucas, 23-12-2026: cada paso se puede saltar con un botón claro, también
+// cuando no hay nada nuevo, y «Volver» lleva al paso anterior de Mi UC, no a
+// otra pantalla. Los pasos son los que traen algo: este semestre, la toma de
+// ramos y los semestres pasados. Nada se guarda sin que la persona lo confirme
+// en su paso.
+const NOMBRES_PASOS_MIUC={semestre:'Este semestre',tomas:'Tu toma de ramos',pasados:'Semestres pasados'};
+let _miucFlujo=null;
+function pasosDeMiUC(t){
+  return [t.carga&&'semestre',t.tomas&&t.tomas.length&&'tomas',(t.filas.length||t.registro)&&'pasados'].filter(Boolean);
+}
+function pasoMiUC(){return _miucFlujo&&_miucTodo?_miucFlujo.pasos[_miucFlujo.i]||null:null;}
+// «Paso 2 de 3 · Tu toma de ramos», para la pantalla del paso `clave`.
+function encabezadoPasoMiUC(clave){
+  if(pasoMiUC()!==clave)return '';
+  const f=_miucFlujo;
+  return `<p class="miuc-paso" role="status">Paso ${f.i+1} de ${f.pasos.length} · ${esc(NOMBRES_PASOS_MIUC[clave])}</p>`;
+}
+// Los botones que comparten los pasos: Volver y, si hay algo que guardar, Saltar.
+function botonesPasoMiUC(clave,conSaltar){
+  if(pasoMiUC()!==clave)return '';
+  return `<button type="button" class="btn-cancel" data-accion="volverPasoMiUC">Volver</button>${conSaltar?'<button type="button" class="btn-cancel" data-accion="seguirPasoMiUC" data-args="[&quot;saltado&quot;]">Saltar este paso</button>':''}`;
 }
 function revisarTodoMiUC(){
   const t=_miucTodo;if(!t)return;
-  // Ya las vio en el resumen: se guardan con «Revisar y guardar».
-  const tomas=t.tomas&&t.tomas.length?guardarTomasUC(t.tomas,'todo'):0;
-  t.tomas=[];
-  if(!t.carga&&!t.filas.length&&!t.registro){_miucTodo=null;closeModal();if(tomas)showToast(tomas===1?'Toma guardada':`${tomas} tomas guardadas`);return;}
-  const pasados=()=>{
-    _despuesHorarioMiUC=null;_miucTodo=null;
-    if(t.filas.length||t.registro)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'),t.registro);
-  };
-  if(!t.carga){pasados();return;}
-  _despuesHorarioMiUC=t.filas.length||t.registro?pasados:null;
-  abrirImportarHorarioBuscacursos();
-  _canvasMiUC=t.canvas||null;
-  const entrada=document.getElementById('m-horario-texto');
-  if(!entrada){pasados();return;}
-  entrada.value=t.carga;
-  reconocerHorarioBuscacursos();
+  const pasos=pasosDeMiUC(t);
+  if(!pasos.length){_miucTodo=null;closeModal();return;}
+  _miucFlujo={pasos,i:0,hecho:{}};
+  abrirPasoMiUC();
 }
-// Tras guardar (u omitir) el semestre, sigue con los semestres pasados.
+function seguirPasoMiUC(resultado){
+  const f=_miucFlujo,clave=pasoMiUC();
+  if(!f||!clave)return;
+  // Lo ya guardado no pasa a «saltado» por volver y seguir de largo.
+  if(resultado==='guardado'||!f.hecho[clave])f.hecho[clave]=resultado;
+  f.i++;
+  abrirPasoMiUC();
+}
+function volverPasoMiUC(){
+  const f=_miucFlujo;if(!f||!_miucTodo)return;
+  if(f.i<=0){_miucFlujo=null;pintarResumenMiUC();openModal();return;}
+  f.i--;
+  abrirPasoMiUC();
+}
+function abrirPasoMiUC(){
+  const t=_miucTodo,clave=pasoMiUC();
+  if(!t||!_miucFlujo)return;
+  if(clave==='semestre'){
+    abrirImportarHorarioBuscacursos();
+    _canvasMiUC=t.canvas||null;
+    const entrada=document.getElementById('m-horario-texto');
+    if(!entrada){seguirPasoMiUC('saltado');return;}
+    entrada.value=t.carga;
+    reconocerHorarioBuscacursos();
+  }else if(clave==='tomas'){
+    pintarPasoTomasMiUC();
+  }else if(clave==='pasados'){
+    // La hoja queda abierta mientras baja el catálogo: si se cerrara, los
+    // pasos se darían por terminados (soltarPasosMiUC).
+    const modal=document.getElementById('modal-content');
+    if(modal){modal.innerHTML=`${encabezadoPasoMiUC('pasados')}<div class="modal-title">Semestres pasados</div><p class="horario-importar-estado" role="status">Preparando tus semestres…</p>`;openModal();}
+    revisarFilasAvance(t.filas,t.omitidos,()=>pasoMiUC()==='pasados'&&!!document.getElementById('modal-content'),t.registro);
+  }else pintarFinMiUC();
+}
+function pintarPasoTomasMiUC(){
+  const t=_miucTodo,modal=document.getElementById('modal-content');if(!t||!modal)return;
+  const plan=planTomasUC(t.tomas||[]),guardadas=_miucFlujo.hecho.tomas==='guardado';
+  const hay=plan.nuevas.length&&!plan.igual&&!guardadas;
+  const filas=plan.nuevas.map(x=>`<li>${esc(textoFechaToma({...x,inicio:tomaInicio(x)}))}</li>`).join('');
+  modal.innerHTML=`${encabezadoPasoMiUC('tomas')}<div class="modal-title">Tu toma de ramos</div>
+    <p class="modal-desc">${guardadas?'Ya guardamos tus tomas.':plan.igual?'Son las mismas tomas que ya tenías anotadas. No hay nada que cambiar.':!plan.nuevas.length?'No quedan tomas por venir.':'La UC te asignó estos horarios para inscribir ramos. Si los guardas, te avisamos antes de cada uno.'}</p>
+    ${filas?`<ul class="miuc-resumen">${filas}</ul>`:''}
+    ${hay&&plan.quitadas.length?`<p class="settings-help">${plan.quitadas.length===1?'Reemplaza una toma que habías anotado y no calza':`Reemplazan ${plan.quitadas.length} tomas que habías anotado y no calzan`} con la UC.</p>`:''}
+    <div class="modal-btns">
+      ${botonesPasoMiUC('tomas',hay)}
+      ${hay?'<button type="button" class="btn-confirm" data-accion="guardarPasoTomasMiUC">Guardar mis tomas</button>':'<button type="button" class="btn-confirm" data-accion="seguirPasoMiUC" data-args="[&quot;saltado&quot;]">Seguir</button>'}
+    </div>`;
+  openModal();
+}
+function guardarPasoTomasMiUC(){
+  const t=_miucTodo;if(!t||pasoMiUC()!=='tomas')return;
+  const n=guardarTomasUC(t.tomas,'todo');
+  if(n)showToast(n===1?'Toma guardada':`${n} tomas guardadas`);
+  seguirPasoMiUC(n?'guardado':'saltado');
+}
+function pintarFinMiUC(){
+  const f=_miucFlujo,modal=document.getElementById('modal-content');
+  _miucFlujo=null;_miucTodo=null;_canvasMiUC=null;
+  if(!f||!modal)return;
+  const guardados=f.pasos.filter(p=>f.hecho[p]==='guardado').length;
+  track('portal_uc_pasos',{pasos:f.pasos.length,guardados});
+  modal.innerHTML=`<div class="modal-title">${guardados?'Listo':'No guardamos nada'}</div>
+    <ul class="miuc-resumen">${f.pasos.map(p=>`<li><b>${esc(NOMBRES_PASOS_MIUC[p])}:</b> ${f.hecho[p]==='guardado'?'guardado':'lo saltaste'}</li>`).join('')}</ul>
+    <p class="modal-desc">${guardados===f.pasos.length?'Ya quedó todo en GradeHub.':'Lo que saltaste lo puedes traer cuando quieras desde Perfil › «Traer todo desde Mi UC».'}</p>
+    <div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Listo</button></div>`;
+  openModal();
+}
+// La persona cerró la hoja a mitad de camino: los pasos se sueltan.
+function soltarPasosMiUC(){
+  const hoja=document.getElementById('modal');
+  if(!_miucFlujo||(hoja&&hoja.classList&&hoja.classList.contains('open')))return;
+  _miucFlujo=null;_miucTodo=null;_canvasMiUC=null;
+}
+// El horario avisa al guardar (aplicarHorarioBuscacursos). Con los pasos de
+// Mi UC sigue al paso siguiente; la FEN deja acá su propia continuación.
 function seguirTrasHorarioMiUC(){
+  if(pasoMiUC()==='semestre'){seguirPasoMiUC('guardado');return;}
   const f=_despuesHorarioMiUC;_despuesHorarioMiUC=null;
   if(typeof f==='function')f();
 }
