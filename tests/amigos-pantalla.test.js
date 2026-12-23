@@ -15,6 +15,8 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventL
   requestAnimationFrame(){return 0;},cancelAnimationFrame(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})};
 vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=c=>vm.runInContext(c,ctx);
+// Más abajo se reemplaza pintarAmigos para contar repintados; el esqueleto se prueba con la real.
+const pintarAmigosReal=run('pintarAmigos');
 // Lo nuevo va solo a la app hasta el lanzamiento: el harness hace de app nativa.
 run(`window.Capacitor={isNativePlatform:()=>true};`);
 run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{};renderAmigos=()=>{};esAdministrador=()=>false;track=()=>{};`);
@@ -385,6 +387,37 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('los del SQL se muestran con mayúscula',run(`mensajeErrorAmigos({message:'ese username ya está ocupado'})`)==='Ese username ya está ocupado');
   chk('los técnicos no llegan a la persona',run(`mensajeErrorAmigos({message:'relation "public.usernames" does not exist'})`)==='No se pudo conectar. Intenta de nuevo.');
   chk('el link de invitación lleva el username',run(`linkAmigo('ana.s')`)==='https://gradehub.cl/?amigo=ana.s');
+
+  console.log('\n=== Esqueleto de carga ===');
+  {const h=run(`esqueletoHTML('Cargando <tus> "amigos"','<span class="esq esq-barra"></span>','mi-pantalla')`);
+   chk('esqueletoHTML anuncia la carga con role="status" y la etiqueta escapada',/^<div class="esqueleto mi-pantalla" role="status" aria-label="Cargando &lt;tus&gt; &quot;amigos&quot;">/.test(h));
+   chk('las formas van dentro, ocultas a los lectores de pantalla',h.endsWith('<div aria-hidden="true"><span class="esq esq-barra"></span></div></div>'));
+   chk('sin clase no queda un espacio colgando',/^<div class="esqueleto" role/.test(run(`esqueletoHTML('Cargando','')`)));
+   run(`amigosEstadoCache={username:'ana_s'};amigosListaCache=null;amigosErrorCarga=false;amigosGrupoDetalle=null;amigosVistaSolicitudes=false;amigosDisponibleCache=true;`);pintarAmigosReal();
+   const a=el('amigos-body').innerHTML;
+   chk('Amigos usa el ayudante con su forma de siempre',a.startsWith('<div class="esqueleto amigos-esqueleto" role="status" aria-label="Cargando amigos"><div aria-hidden="true"><div class="amigos-perfil-fila"><span class="esq esq-avatar"></span><span class="esq esq-linea"></span></div>')&&(a.match(/class="esq-fila"/g)||[]).length===3);
+   chk('el brillo solo corre sin movimiento reducido',/@media \(prefers-reduced-motion:no-preference\)\{\.esq\{animation:esq-brillo/.test(css)&&!/\n\.esq\{[^}]*animation/.test(css));
+   chk('el gris del esqueleto sale del tema, sin grises fijos',/\n\.esq\{[^}]*background:color-mix\(in srgb,var\(--fg\),transparent 90%\)/.test(css));}
+  {// «Bloqueados» y el detalle de un grupo: su forma mientras llega el RPC, solo en la app.
+   run(`var abrirModalEsq=openModal,soltarBloqueados;openModal=()=>{};currentUser={id:'00000000-0000-4000-8000-000000000001'};
+     supabaseClient={rpc:()=>new Promise(r=>{soltarBloqueados=()=>r({data:[{username:'usuario_sintetico'}]});})};`);
+   const hoja=()=>el('modal-content').innerHTML;
+   const pendiente=run('abrirBloqueados()');
+   chk('Bloqueados nace con su esqueleto anunciado a lectores de pantalla',hoja().includes('<div id="amigos-bloqueados"><div class="esqueleto bloqueados-esqueleto" role="status" aria-label="Cargando bloqueados"><div aria-hidden="true">')&&!/Cargando…/.test(hoja()));
+   chk('son dos filas: barra del @usuario y barra del botón',(hoja().match(/<div class="esq-fila"><span class="esq esq-barra"><\/span><span class="esq esq-boton"><\/span><\/div>/g)||[]).length===2);
+   el('amigos-bloqueados').innerHTML='';run('soltarBloqueados()');await pendiente;
+   chk('al llegar la lista, el esqueleto se va',/data-amigos="desbloquear" data-user="usuario_sintetico"/.test(el('amigos-bloqueados').innerHTML));
+   run(`amigosGruposCache=[{id:'g1',nombre:'Repaso',estado:'miembro',miembros:3,nombres:['Beto','Carla']}];pintarActividadGrupo({id:'g1',filas:[],cal:null,cargando:true});`);
+   let g=el('amigos-body').innerHTML;
+   chk('un grupo cargando pinta su esqueleto y no el párrafo',g.includes('<div class="esqueleto grupo-esqueleto" role="status" aria-label="Cargando grupo"><div aria-hidden="true">')&&!/Cargando grupo…/.test(g));
+   chk('con la forma de lo que viene: tarjeta, destacado y tres filas de actividad',g.includes('<span class="esq esq-bloque grupo-esq-ahora"></span><span class="esq esq-bloque grupo-esq-destacado"></span>')&&(g.match(/<div class="esq-fila"><span class="esq esq-circulo"><\/span><span class="esq esq-barra"><\/span><\/div>/g)||[]).length===3);
+   chk('la cabecera y Ajustes siguen como antes mientras carga',/<h1 id="grupo-actividad-titulo" tabindex="-1">Repaso<\/h1>/.test(g)&&/class="grupo-ajustes"[^>]* disabled /.test(g));
+   run(`pintarActividadGrupo({id:'g1',filas:[],cal:null,error:true});`);g=el('amigos-body').innerHTML;
+   chk('el error no cambia: mensaje y Reintentar, sin esqueleto',g.includes('<p role="status">No se pudo cargar el grupo.</p><button type="button" class="amigos-link" data-amigos="grupo" data-id="g1">Reintentar</button>')&&!/esqueleto/.test(g));
+   run(`window.Capacitor={isNativePlatform:()=>false};abrirBloqueados();pintarActividadGrupo({id:'g1',filas:[],cal:null,cargando:true});window.Capacitor={isNativePlatform:()=>true};`);
+   chk('fuera de la app queda el texto de siempre, byte a byte',hoja().includes('<div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>')&&el('amigos-body').innerHTML.includes('<p role="status">Cargando grupo…</p>')&&!/esqueleto/.test(hoja()+el('amigos-body').innerHTML));
+   chk('los estilos van junto a los suyos, con las medidas de lo real',/\n\.bloqueados-esqueleto \.esq-fila\{[^}]*min-height:44px/.test(css)&&css.indexOf('.bloqueados-esqueleto{')<css.indexOf('.amigo-lista-der{')&&/\nhtml\.app-nativa \.grupo-esq-ahora\{min-height:7\.875rem/.test(css)&&css.indexOf('.grupo-esqueleto{')<css.indexOf('Esqueletos de carga: base compartida'));
+   run(`soltarBloqueados();openModal=abrirModalEsq;amigosGrupoDetalle=null;amigosGruposCache=null;`);}
 
   console.log('\n=== Pantalla ===');
   const barra=html.slice(html.indexOf('<nav class="bottom-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="bottom-nav"')));
