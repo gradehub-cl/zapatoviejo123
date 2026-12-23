@@ -316,8 +316,11 @@ function abrirImportarCalendario(){
       +'<li>Abre <a href="'+esc(portal.url)+'" target="_blank" rel="noopener">Exportar calendario en '+esc(portal.donde)+'</a> con tu cuenta '+esc(TENANTS[S.tenant].short)+'.</li>'
       +'<li>Elige todos los eventos y los próximos 60 días, y toca «Exportar».</li>'
       +'<li>Vuelve y elige acá el archivo descargado.</li></ol>':'',
-    '<label class="modal-label" for="ics-file">Archivo de calendario</label>',
-    '<div class="modal-input"><input type="file" id="ics-file" accept="'+aceptaIcs('.ics,text/calendar')+'" aria-describedby="ics-file-help"/></div>',
+    // Botón propio y no el del navegador, que se pinta a 36 px y en su idioma
+    // («No file chosen»). El estado dice qué archivo se eligió o qué falló (#1376).
+    '<label class="btn-confirm horario-foto-btn" for="ics-file">Elegir archivo .ics</label>',
+    '<input type="file" id="ics-file" class="horario-foto-input" accept="'+aceptaIcs('.ics,text/calendar')+'" aria-describedby="ics-file-help"/>',
+    '<p id="ics-file-estado" class="horario-importar-estado" role="status" aria-live="polite"></p>',
     '<p id="ics-file-help" class="settings-help">Máximo 500 KB y 250 eventos. Solo leemos títulos'+(portal?', cursos':'')+', fechas y horas; tus notas no se tocan.</p>',
     '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button></div>'
   ].join('');
@@ -325,13 +328,20 @@ function abrirImportarCalendario(){
   document.getElementById('ics-file').addEventListener('change',leerArchivoIcs);
 }
 function leerArchivoIcs(event){
-  const file=event&&event.target&&event.target.files&&event.target.files[0];
+  const input=event&&event.target;
+  const file=input&&input.files&&input.files[0];
   if(!file)return;
-  if(file.size>ICS_IMPORT_MAX_BYTES){showToast('El archivo supera el límite de 500 KB',true);return;}
-  file.text().then(text=>{
+  const estado=document.getElementById('ics-file-estado');
+  const avisar=texto=>{if(estado)estado.textContent=texto;};
+  // Limpia el campo para que elegir otra vez el mismo archivo vuelva a leerlo.
+  const limpiar=()=>{try{input.value='';}catch(e){}};
+  if(file.size>ICS_IMPORT_MAX_BYTES){avisar(file.name+': supera el límite de 500 KB.');limpiar();return;}
+  avisar('Leyendo '+file.name+'…');
+  return file.text().then(text=>{
     icsImportDraft=prepararImportacionIcs(text);
+    avisar(file.name);
     renderRevisionIcs();
-  }).catch(()=>showToast('No pudimos leer ese archivo',true));
+  }).catch(e=>avisar(file.name+': '+((e&&e.message)||'no pudimos leer ese archivo')+'.')).finally(limpiar);
 }
 function opcionesRamoIcs(selected){
   return '<option value="">Elegir ramo</option>'+(S.ramos||[]).map(r=>
