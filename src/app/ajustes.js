@@ -1,3 +1,5 @@
+// Va en herramientas.js, que se baja después de abrir la app (ver
+// entradas-herramientas.js, con lo que se llama desde afuera).
 
 let _repintarSettings=null;
 // ¿Hay algo en Ajustes que se perdería al cerrar? Solo lo que va con «Guardar»
@@ -15,9 +17,6 @@ function renderSettingsSiAbierto(){
   if(!document.querySelector('.settings-shell'))return;
   _repintarSettings();
 }
-// Avisos de Amigos: solo con su SQL aplicado y el plugin de la app.
-function avisosAmigosEnAjustes(){return typeof amigosAvisosDisponible!=='undefined'&&amigosAvisosDisponible&&typeof pluginAvisosAmigos==='function'&&!!pluginAvisosAmigos();}
-function avisosSeccionDisponible(){return avisosAmigosEnAjustes()||(typeof avisosPruebasDisponibles==='function'&&avisosPruebasDisponibles());}
 function openSettings(){
   const initialSection=arguments[0];
   // Quien abre una sección directo (la pestaña Perfil) puede pedir que la flecha

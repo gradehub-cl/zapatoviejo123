@@ -39,6 +39,8 @@ const TOPES={
   'lector-horario.js':17*KB,
   // Diferido: se baja después de abrir la app (showMainApp) o al tocar una de sus hojas.
   'hojas.js':19*KB,
+  // Diferido: igual que hojas.js. Salió de app.js el 23-12-2026 (−17,7 KB al abrir).
+  'herramientas.js':26*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
   'render-main.js':70*KB,
   // +4 KB (22-12-2026): «Tu plan de estudio» sale en la Agenda de todos; el

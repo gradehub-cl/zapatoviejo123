@@ -62,6 +62,7 @@ La interfaz básica puede probarse localmente sin configurar Supabase. No uses d
 | `profesor.js`, `wrapped.js` y `plan-carrera.js` (generados desde `src/profesor/`, `src/wrapped/` y `src/plan-carrera/`) | Paneles de profesores y administración, Wrapped y «Planifica tu carrera»; se bajan al abrirlos. |
 | `lector-horario.js` (generado desde `src/lector-horario/`) | Lee fotos, PDF y calendarios del horario; se baja al abrir «Sube tu horario». |
 | `hojas.js` (generado desde `src/hojas/`) | Hojas que se abren con un toque: subir el programa y calificar un ramo o un profe; se baja después de abrir la app. |
+| `herramientas.js` (generado desde `src/app/ajustes.js`, `simulador-ramo.js`, `notas-desde-excel.js` y `fen-docencia.js`) | Ajustes, simulador, notas desde Excel y FEN; se baja después de abrir la app. |
 | `styles.css` | Sistema visual y adaptación para móvil y escritorio. |
 | `sw.js` | Funcionamiento offline y estrategia de caché. |
 | `tests/` | Pruebas de cálculos, datos, seguridad e interfaz. |

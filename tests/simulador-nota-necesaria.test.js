@@ -18,7 +18,7 @@ const ctx={console,setTimeout:()=>1,clearTimeout(){},requestAnimationFrame(){},
   document:{getElementById:byId,createElement:el,addEventListener(){},documentElement:el(),body:el(),querySelector:()=>el(),querySelectorAll:()=>[]},
   localStorage:{getItem:()=>null,setItem:(...args)=>writes.push(args),removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}}};
 vm.createContext(ctx);
-for(const file of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])
+for(const file of ['data.js','engine.js','app.js','herramientas.js','app-session.js','render-main.js','render-agenda.js'])
   vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx),S=run('S');
 const n=(id,valor,slot)=>({id,nombre:id,valor,peso:1,...(slot===undefined?{}:{slot})});
@@ -314,7 +314,7 @@ byId('sim-in-cierre').value='4,5';
 run("simAddNota('cierre')");
 assert.equal(JSON.stringify(explorado),antes,'la simulación conserva intacto el ramo original');
 assert.equal(writes.length,0,'no se toca gradehub_v1 ni otra clave local al simular');
-assert.match(fs.readFileSync(path.join(root,'app.js'),'utf8'),/const necesaria=notaNecesaria\(proyectado,meta[,)]/);
+assert.match((fs.readFileSync(path.join(root,'app.js'),'utf8')+fs.readFileSync(path.join(root,'herramientas.js'),'utf8')),/const necesaria=notaNecesaria\(proyectado,meta[,)]/);
 // USM (0 a 100): pedir 0,5 no es tenerlo asegurado; con 0 la final queda en 54,9.
 S.tenant='usm';
 const usm=ramo([c('cert','Certámenes',90,[n('c1',61)]),c('tar','Tareas',10)],{origen:{tenant:'usm'}});
