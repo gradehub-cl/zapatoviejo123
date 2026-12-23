@@ -19,6 +19,8 @@ de GradeHub y el profesor recibe solo agregados. Reglas vigentes
 
 - Solo en Inicio de la web. En la app nativa Inicio no recomienda, por la guía
   2.5.18 de Apple (`recomendacionesEnInicio()`); Apoyo y el catálogo siguen igual.
+  Android está preparado y apagado (`RECOMENDACIONES_INICIO_ANDROID`) hasta
+  confirmar en Play Console «contiene anuncios» y la seguridad de los datos.
 - Se muestra mientras calce, en hasta dos ramos que rotan por separado. Va primero
   el ramo con una evaluación en los próximos siete días (#682).
 - La X oculta solo ese anuncio hasta la medianoche de Chile, en todos los

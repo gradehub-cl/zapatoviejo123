@@ -78,6 +78,7 @@
         {"?": "centro", "exclude": true, "comment": "Centros de alumnos: las apps publicadas hasta la 1.0.4 perdían la invitación y el QR. Quitar estas líneas cuando la versión que los atiende (enlaces-universales.js) esté en la App Store."},
         {"?": "centro=*", "exclude": true},
         {"?": "bienvenida=*", "exclude": true},
+        {"?": "curso=*", "exclude": true, "comment": "Un ramo compartido: las apps publicadas hasta la 1.0.4 abrirían Inicio y lo perderían. Quitar cuando la versión con ramo-compartir.js esté en la App Store."},
         {"/": "/", "comment": "Inicio, ?profe=, ?dar-clases y ?amigo=; inventario en docs/guia/ios.md."}
       ]
     }]

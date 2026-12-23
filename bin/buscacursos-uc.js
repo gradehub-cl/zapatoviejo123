@@ -169,6 +169,7 @@ function lecturasTomaConPeriodo(config){
 // GitHub igual recupera la del día o la del bloque. La diaria lee el período
 // actual y el siguiente (periodo null); la de toma, solo el de esa toma.
 function lecturaPendiente(ahora=new Date(),ultimoIntento=null,config=require('./buscacursos-uc-config.js')){
+ if(config.pausa)return null;
  const hoy=partesChile(ahora),ayer=partesChile(sumarMin(ahora,-24*60)),dia=p=>`${p.year}-${p.month}-${p.day}`;
  const objetivos=[{instante:instanteChile(dia(ayer),config.diaria),periodo:null},{instante:instanteChile(dia(hoy),config.diaria),periodo:null},...lecturasTomaConPeriodo(config)].filter(o=>o.instante<=ahora);
  const pendiente=objetivos.sort((a,b)=>b.instante-a.instante)[0];
@@ -196,6 +197,11 @@ async function ultimoIntentoLectura({fetch:pedir=fetch,repo=process.env.GITHUB_R
 }
 async function main(args=process.argv.slice(2)){
  if(args.includes('--programado')){
+  const {pausa}=require('./buscacursos-uc-config.js');
+  if(pausa){
+   if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'ejecutar=false\nperiodo=\n');
+   console.log(`::notice::Lecturas en pausa; no se consulta a la UC. ${pausa}`);return;
+  }
   const ahora=new Date();let ultimo;
   try{ultimo=await ultimoIntentoLectura();console.log(`Último intento de lectura: ${ultimo?ultimo.toISOString():'ninguno reciente'}.`);}
   // Sin GitHub, solo cuenta una lectura vencida en los últimos 10 minutos.

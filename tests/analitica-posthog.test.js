@@ -44,11 +44,11 @@ chk('la clave nunca es secreta',!/POSTHOG_KEY='(?!phc_|')/.test(fuente)&&!/phx_/
 console.log('\n=== login y signup: primero identify, después el evento ===');
 {
   const c5={location:{hostname:'gradehub.cl',protocol:'https:'},console,setTimeout,
-    currentUser:{id:'00000000-0000-4000-8000-000000000001'},S:{tenant:'uc'},
+    currentUser:{id:'00000000-0000-4000-8000-000000000001'},S:{tenant:'uc',onboardingDone:true},
     esCuentaProfesor:()=>false,enAppNativa:()=>true};
   vm.createContext(c5);vm.runInContext(fuente,c5);
   const llamadas=[];
-  const ph={identify:id=>llamadas.push(['identify',id]),register:p=>llamadas.push(['register',p]),
+  const ph={identify:(id,p)=>llamadas.push(['identify',id,p]),register:p=>llamadas.push(['register',p]),
     capture:(ev,p)=>llamadas.push(['capture',ev,p])};
   // PostHog todavía no carga: todo queda en la cola.
   vm.runInContext(`registrarEntradaAnalitica('login',{origen:'calculadora'})`,c5);
@@ -68,6 +68,25 @@ console.log('\n=== login y signup: primero identify, después el evento ===');
   chk('signup lleva los datos de la cuenta que entra',sg&&sg[2].tenant==='uandes'&&sg[2].plataforma==='ios'&&!('origen' in sg[2]));
   const reg=llamadas.find(l=>l[0]==='register');
   chk('el evento y register llevan los mismos datos',reg&&JSON.stringify(reg[1])===JSON.stringify({tenant:sg[2].tenant,tipo_cuenta:sg[2].tipo_cuenta,plataforma:sg[2].plataforma}));
+  chk('la universidad queda también en el perfil',llamadas[0][2]&&JSON.stringify(llamadas[0][2])==='{"tenant":"uandes"}');
+  // S.tenant parte en 'fen' antes de elegir: eso contaba como FEN a toda cuenta nueva.
+  llamadas.length=0;c5.S={tenant:'fen',onboardingDone:false};
+  vm.runInContext(`registrarEntradaAnalitica('signup')`,c5);
+  chk('antes de elegir universidad va null, no FEN',llamadas.length===3&&llamadas[0][2]===undefined&&llamadas[1][1].tenant===null&&llamadas[2][2].tenant===null);
+  llamadas.length=0;c5.S={tenant:'uai',onboardingDone:true};
+  vm.runInContext('registrarCuentaAnalitica()',c5);
+  chk('al elegirla se vuelve a registrar',llamadas.length===2&&llamadas[0][2].tenant==='uai'&&llamadas[1][1].tenant==='uai');
+  llamadas.length=0;c5.S={tenant:'fen',onboardingDone:true};
+  vm.runInContext('registrarCuentaAnalitica()',c5);
+  chk('quien sí es de la FEN queda como FEN',llamadas[1][1].tenant==='fen');
+  c5.esCuentaProfesor=()=>true;llamadas.length=0;
+  vm.runInContext('registrarCuentaAnalitica()',c5);
+  chk('un profesor no cuenta como FEN',llamadas[1][1].tenant===null&&llamadas[1][1].tipo_cuenta==='profesor');
+  c5.esCuentaProfesor=()=>false;
+  const flujo=leer('src/app/onboarding-flujo.js'),ajustes=leer('src/app/ajustes.js');
+  chk('terminar el onboarding y guardar Ajustes registran antes del evento',
+    (flujo.match(/registrarCuentaAnalitica\(\);\s*track\('onboarding_complete'/g)||[]).length===2
+    &&/registrarCuentaAnalitica\(\);\s*track\('settings_saved'/.test(ajustes));
   const entrada=leer('src/app-session/entrada-cuenta.js');
   const login=(entrada.match(/async function afterLogin\(\)\{[\s\S]*?\n\}/)||[''])[0];
   const signup=(entrada.match(/async function afterSignup\(\)\{[\s\S]*?\n\}/)||[''])[0];

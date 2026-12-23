@@ -81,6 +81,7 @@
 #1890 solo-main landing
 #1899 solo-main landing
 #1900 solo-main landing
+#2376 solo-main landing
 #2001 solo-main cron de Buscacursos (bin/ y workflow)
 #1850 ya-esta ios lo tiene como #1849 (buscar opiniones)
 #1924 ya-esta ios lo tiene como #1926 (archivar sube de semestre)
@@ -103,3 +104,6 @@
 #1773 ya-esta main lo tiene como #1770 (Navidad)
 #1822 ya-esta port a ios de arreglos de main
 #1952 ya-esta main lo tiene como #1951 (ajustes del horario)
+#2413 solo-main recomendación en el Inicio de Android (Android carga main)
+#2423 solo-main peso de la web: el lector del horario se baja al usarlo (la app trae sus archivos adentro)
+#2428 solo-main espera del lector del horario que main baja al usarlo (#2423); la app lo trae adentro

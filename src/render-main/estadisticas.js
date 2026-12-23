@@ -215,6 +215,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
     const acumulado=promedioAcumuladoCierre(validos);
     const politicaPromedio=gh_reglasNota(S.tenant).promedioAcademico;
     if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Cuentan todos los ramos con créditos, salvo los que excluyas en Editar ramo.':''}</p>`;
+    if(typeof comparacionPPAUC==='function')hist+=comparacionPPAUC(acumulado);
     if(!validos.length){
       hist+=`<p class="stats-hist-vacio">Agrega tus semestres anteriores para que cuenten en tu promedio de carrera.</p>`;
     }
@@ -261,6 +262,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
               ${ramosRows||'<p style="font-size:0.8125rem;color:var(--fg3);">Sin ramos</p>'}
               <div class="hist-acciones">
                 <button type="button" class="hist-accion" data-accion="openRenombrarHistModal" data-args="${argsAccion(String(h.id))}">Editar</button>
+                ${typeof semestreOpinable==='function'&&semestreOpinable(h)?`<button type="button" class="hist-accion" data-accion="opinarSemestreArchivado" data-args="${argsAccion(String(h.id))}" aria-label="Opinar de tus ramos de ${esc(h.label)}">Opinar</button>`:''}
                 <button type="button" class="hist-accion hist-accion-del" data-accion="pedirBorrarHistorial" data-args="${argsAccion(String(h.id))}">Eliminar semestre</button>
               </div>
             </div>

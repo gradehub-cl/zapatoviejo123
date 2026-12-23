@@ -4,8 +4,8 @@
 // qué sirve. Pantalla por pantalla y no todo de una: se aprende lo que se tiene
 // delante. Pocos pasos, «Saltar» siempre a mano y tocar fuera avanza.
 //
-// Solo en la app (regla de AGENTS.md hasta el lanzamiento en tiendas). Lo ve
-// también quien ya tenía cuenta: lo que Lucas quiere que se sepa (conectar un
+// En la web y en la app por igual (Martín, 2026-12-22: lo nuevo va a las dos,
+// ver «Cómo trabajamos» en CLAUDE.md). Lo ve también quien ya tenía cuenta: lo que Lucas quiere que se sepa (conectar un
 // agente, ordenar y esconder Estadísticas) no lo conoce casi nadie.
 //
 // Lo visto se guarda en su propia clave de este dispositivo, nunca en
@@ -100,7 +100,7 @@ function tutorialSaltado(v=tutorialVistos()){
   return t.every(x=>x>0)&&Math.max(...t)-Math.min(...t)<1000;
 }
 function tutorialDisponible(){
-  return typeof enAppNativa==='function'&&enAppNativa()&&!!(S&&S.onboardingDone)
+  return !!(S&&S.onboardingDone)
     &&!(typeof esCuentaProfesor==='function'&&esCuentaProfesor())
     &&!(typeof modoCentro==='function'&&modoCentro());
 }

@@ -48,6 +48,7 @@ function mostrarInvitacionAppWeb(){
   if(!invitacionAppWebCorresponde())return false;
   // Quien llegó por el link de un amigo o grupo ve primero esa hoja, que ya ofrece la app.
   if(typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente())return false;
+  if(typeof cursoPendiente==='function'&&cursoPendiente())return false;
   if(typeof currentTab==='undefined'||currentTab!=='home'||typeof document==='undefined')return false;
   if(['ramo','auth','onboard','reset'].some(p=>document.getElementById('screen-'+p)?.classList.contains('active')))return false;
   if(document.querySelector('.modal-overlay.open,.confirm-overlay.open,#menu-flotante'))return false;

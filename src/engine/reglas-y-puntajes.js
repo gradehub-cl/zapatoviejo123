@@ -101,7 +101,13 @@ const GH_REGLAS_NOTA_POR_TENANT={
   // deberá obtener en ella una nota final igual o superior a 55." El reglamento
   // no dice cómo se aproxima la final: queda la décima de la regla común, que
   // nunca da por aprobado un 54,9.
-  usm:{grade_scale:{min:0,max:100},passing_grade:55},
+  usm:{grade_scale:{min:0,max:100},passing_grade:55},  // UDP, Evaluaciones y reconocimiento académico
+  // (https://estudiantes.udp.cl/formacion-academica/evaluaciones-y-reconocimiento-academico/):
+  // el PGP se pondera por número de sesiones, con tope de 6 CFG. GradeHub
+  // pondera por créditos y así se queda (Lucas, 2026-11-26): solo se avisa.
+  // `gh_reglasNota` no lo copia porque no entra al cálculo; lo lee
+  // `descripcionMetodoGpa`.
+  udp:{promedioGeneral:{aproximado:'En la UDP el promedio oficial se pondera por sesiones; este es aproximado.'}},
 };
 function gh_reglasNota(tenant){
   const propia=Object.prototype.hasOwnProperty.call(GH_REGLAS_NOTA_POR_TENANT,tenant)?GH_REGLAS_NOTA_POR_TENANT[tenant]:{};

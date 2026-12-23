@@ -247,6 +247,10 @@ function mostrar(c){
     +(c.e.length>7?'<p class="lp-nota">Y '+(c.e.length-7)+' evaluaciones más.</p>':'')
     +(c.r.length?'<div class="lp-rreglas">'+c.r.map(r=>'<span>'+escH(r)+'</span>').join('')+'</div>':'')
     +'<p class="lp-rpie">'+(c.seccion?'Ramo no coordinado: en la app eliges tu sección y te llega el programa de tu profe. ':'')+'Al agregarlo en la app, queda listo para anotar tus notas.</p>';
+  /* En el celular la ficha queda bajo las sugerencias: se acerca sola, o parece
+     que el toque no hizo nada. */
+  const r=rf.getBoundingClientRect();
+  if(r.top>lp.clientHeight*.6)rf.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
 }
 function marcar(i){
   const bs=[...sug.querySelectorAll('button')];if(!bs.length)return;
@@ -308,7 +312,7 @@ const conv=document.getElementById('lp-ag-conv');if(!conv)return;
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const C=[
  {k:['notas','fechas','ramos','programa'],m:[['yo','Revisa GradeHub y dime en qué me conviene invertir mi esfuerzo hoy.'],['ia','Tienes dos ramos en riesgo y esta semana hay prueba en ambos: el <b>examen de Cálculo I</b> el miércoles, que pesa 30% y necesitas un 4,6, y la <b>I3 de Microeconomía</b> el jueves, que pesa 20%. Cálculo pesa mucho más, así que hoy y mañana van para Cálculo. El jueves temprano salvamos lo que se pueda de Micro: con un 3,6 en la I3 todavía llegas al examen.','estado del semestre · qué necesito para aprobar · evaluaciones próximas']]},
- {k:['notas','fechas','programa','canvas'],m:[['yo','Revisa en GradeHub cómo voy en Micro y qué nota necesito en la próxima prueba. Con eso, ármame un plan de estudio.'],['ia','Vas con <b>3,9</b> y tu próxima prueba es la <b>I3 del jueves</b> (20%): necesitas un <b>3,6</b>. Según el programa entran los capítulos 7 a 9, y en Canvas tu profe avisó que viene monopolio. Plan: <b>hoy</b> competencia perfecta, <b>mañana</b> monopolio con la guía 6 y <b>miércoles</b> la prueba del año pasado. Te dejé un aviso en Inicio para el miércoles.','ver ramo · qué necesito para aprobar · evaluaciones próximas · Canvas · dejar aviso']]},
+ {k:['notas','fechas','programa','canvas'],m:[['yo','Revisa en GradeHub cómo voy en Micro y qué nota necesito en la próxima prueba. Con eso, ármame un plan de estudio.'],['ia','Vas con <b>3,9</b> y tu próxima prueba es la <b>I3 del jueves</b> (20%): necesitas un <b>3,6</b> para llegar al examen. Según el programa entran los capítulos 7 a 9, y en Canvas tu profe avisó que viene monopolio. Plan: <b>hoy</b> competencia perfecta, <b>mañana</b> monopolio con la guía 6 y <b>miércoles</b> la prueba del año pasado. Te dejé un aviso en Inicio para el miércoles.','ver ramo · qué necesito para aprobar · evaluaciones próximas · Canvas · dejar aviso']]},
  {k:['notas','programa','ramos'],m:[['yo','Mira en GradeHub cuánto necesito en el examen de Cálculo I para pasar.'],['ia','Con tus notas de hoy necesitas <b>4,6</b> en el examen, que pesa 30%, calculado con las reglas de tu U. Si sacas 4,0 quedas con 3,8 final.','qué necesito para aprobar · simular']]},
  {k:['notas','canvas'],m:[['yo','Me saqué un 5,8 en el control 4 de Cálculo. Anótalo en GradeHub y dime cómo quedo.'],['ia','Listo, quedó como <b>propuesta</b>: confírmala en GradeHub y tu promedio se actualiza. Con ese 5,8, lo que necesitas en el examen baja de 4,6 a <b>4,3</b>. También vi en Canvas la nota del control 3 de Micro: ¿te la propongo?','proponer notas · qué necesito para aprobar · Canvas']]}];
 const ctx=[...document.querySelectorAll('#lp-ag-ctx li')];let turno=0,corre=0;
@@ -717,7 +721,7 @@ if(album){
 
 /* Estadísticas: el gráfico de «Tu promedio en el tiempo» cambia entre
    semana, mes y semestre, como en la app (escala fija de 4,0 a 7,0). */
-const SERIES={semestre:{d:'Marzo',v:[5.8,6.1,5.65,5.75,5.85,5.85,5.15,5.3,5.6,5.68,5.38,5.35,5.4]},
+const SERIES={semestre:{d:'Agosto',v:[5.8,6.1,5.65,5.75,5.85,5.85,5.15,5.3,5.6,5.68,5.38,5.35,5.4]},
   mes:{d:'Noviembre',v:[5.6,5.68,5.5,5.38,5.35,5.4]},semana:{d:'Lunes',v:[5.35,5.36,5.35,5.4]}};
 const graf=document.getElementById('lp-sgraf');
 function graficoProm(per){

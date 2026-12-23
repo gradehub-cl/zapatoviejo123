@@ -22,6 +22,7 @@ generados. Comandos y mapa: [fuentes-js.md](fuentes-js.md).
 | `profesor.js` | Paneles de profes y admin; se baja al abrir Clases, Alumnos o Admin |
 | `wrapped.js` | Presentación del Wrapped; se baja al ver su tarjeta en Inicio |
 | `plan-carrera.js` | «Planifica tu carrera»; se baja al abrirla desde Herramientas |
+| `lector-horario.js` | Lector de fotos, PDF y calendarios del horario; se baja al abrir «Sube tu horario» |
 | `styles.css` | Estilos y la base neutra compartida |
 
 El orden de carga en `index.html` es `data.js` → `engine.js` → `app.js` →
@@ -70,7 +71,7 @@ gana contra una clase sola aunque aparezca antes; un padding especializado usa
 **Usa la tipografía del sistema (`--font-ui`).**
 No se descargan fuentes. Revisa también los estilos inline de `src/` y las
 páginas sueltas de la raíz (404, preguntas, términos, privacidad, calculadora,
-profes, centros, convenios y unirse). Las notas y columnas numéricas
+profes, centros, convenios, unirse y horario). Las notas y columnas numéricas
 conservan `tabular-nums`.
 
 **Estadísticas pone cada número en su escala** (Lucas, 2026-10-26, a partir de

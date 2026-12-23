@@ -123,8 +123,28 @@ function destinosIcs({incluirOcupados=false}={}){
     (cat.notas||[]).forEach(nota=>{
       if(incluirOcupados||fechaDisponibleIcs(nota))out.push({ramo:r,cat,nota});
     });
+    // «Controles» con 3 casillas y ninguna escrita: cada una puede recibir su
+    // fecha. Sin esto, «Control 2» caía en el Control 1 o en todo el grupo. La
+    // casilla se crea recién al confirmar, sin nota (como abrirCasilla).
+    out.push(...casillasVaciasIcs(r,cat));
   }));
   return out;
+}
+// El mismo id que usan los anuncios de Canvas (canvas-anuncios.js): para la
+// revisión son el mismo destino.
+function casillasVaciasIcs(ramo,cat){
+  if(!Number.isInteger(cat.slots)||cat.slots<2||cat.fechaQuitada)return [];
+  const out=[];
+  for(let slot=0;slot<cat.slots;slot++)if(!(cat.notas||[]).some(n=>n.slot===slot)){
+    out.push({ramo,cat,virtual:true,nota:{id:'@canvas-slot-'+slot,nombre:etiquetaCasilla(ramo,cat,slot),slot,valor:null,peso:1}});
+  }
+  return out;
+}
+// «Control 3» no es el Control 1 aunque los dos sean controles.
+function numeroDistintoIcs(nombres,nombre){
+  const numero=t=>(/(\d+)\s*$/.exec(String(t||'').trim())||[])[1];
+  const n=numero(nombre),otros=nombres.map(numero).filter(Boolean);
+  return !!n&&otros.length>0&&!otros.some(o=>Number(o)===Number(n));
 }
 function prefijosEvaluacionIcs(nombre){
   const normal=normName(nombre).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -231,7 +251,8 @@ function resumenFechasCanvas(tareas,ramo,ahora,grupos=[],eventos=[]){
     if(vistas.has(clave)){conteos.duplicadas++;continue;}
     vistas.add(clave);
     const nombresDe=t=>t.nota?[t.nota.nombre,nombreNotaCasilla(t.ramo,t.cat,t.nota)]:[t.cat.nombre];
-    const candidatos=destinos.map(t=>({t,p:puntajeCanvas(nombresDe(t),nombre,grupo)})).filter(x=>x.p>0)
+    const candidatos=destinos.map(t=>({t,p:puntajeCanvas(nombresDe(t),nombre,grupo)}))
+      .filter(x=>x.p>0&&!(x.p===1&&numeroDistintoIcs(nombresDe(x.t),nombre)))
       .sort((a,b)=>b.p-a.p);
     if(tarea.evento&&!candidatos.length&&!tipoEvaluacionCanvas(nombre)){conteos.noEvaluacion++;continue;}
     // Una coincidencia por nombre o grupo sigue siendo la mejor aunque esa
@@ -270,8 +291,9 @@ function aplicarPropuestasIcs(propuestas){
   });
   elegidas.forEach(p=>{
     const target=targets.get(p.target);
-    if(p.origen==='canvas-anuncio'&&target.virtual){
-      target.nota=asignarCalificacionNota({id:uid(),nombre:target.etiqueta,peso:1,slot:target.nota.slot},'',null);
+    if(target.virtual){
+      target.nota=asignarCalificacionNota({id:uid(),nombre:target.nota.nombre,peso:1,slot:target.nota.slot},'',null);
+      target.cat.notas=Array.isArray(target.cat.notas)?target.cat.notas:[];
       target.cat.notas.push(target.nota);
     }
     const item=target.nota||target.cat;
@@ -294,8 +316,11 @@ function abrirImportarCalendario(){
       +'<li>Abre <a href="'+esc(portal.url)+'" target="_blank" rel="noopener">Exportar calendario en '+esc(portal.donde)+'</a> con tu cuenta '+esc(TENANTS[S.tenant].short)+'.</li>'
       +'<li>Elige todos los eventos y los próximos 60 días, y toca «Exportar».</li>'
       +'<li>Vuelve y elige acá el archivo descargado.</li></ol>':'',
-    '<label class="modal-label" for="ics-file">Archivo de calendario</label>',
-    '<div class="modal-input"><input type="file" id="ics-file" accept="'+aceptaIcs('.ics,text/calendar')+'" aria-describedby="ics-file-help"/></div>',
+    // Botón propio y no el del navegador, que se pinta a 36 px y en su idioma
+    // («No file chosen»). El estado dice qué archivo se eligió o qué falló (#1376).
+    '<label class="btn-confirm horario-foto-btn" for="ics-file">Elegir archivo .ics</label>',
+    '<input type="file" id="ics-file" class="horario-foto-input" accept="'+aceptaIcs('.ics,text/calendar')+'" aria-describedby="ics-file-help"/>',
+    '<p id="ics-file-estado" class="horario-importar-estado" role="status" aria-live="polite"></p>',
     '<p id="ics-file-help" class="settings-help">Máximo 500 KB y 250 eventos. Solo leemos títulos'+(portal?', cursos':'')+', fechas y horas; tus notas no se tocan.</p>',
     '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button></div>'
   ].join('');
@@ -303,13 +328,20 @@ function abrirImportarCalendario(){
   document.getElementById('ics-file').addEventListener('change',leerArchivoIcs);
 }
 function leerArchivoIcs(event){
-  const file=event&&event.target&&event.target.files&&event.target.files[0];
+  const input=event&&event.target;
+  const file=input&&input.files&&input.files[0];
   if(!file)return;
-  if(file.size>ICS_IMPORT_MAX_BYTES){showToast('El archivo supera el límite de 500 KB',true);return;}
-  file.text().then(text=>{
+  const estado=document.getElementById('ics-file-estado');
+  const avisar=texto=>{if(estado)estado.textContent=texto;};
+  // Limpia el campo para que elegir otra vez el mismo archivo vuelva a leerlo.
+  const limpiar=()=>{try{input.value='';}catch(e){}};
+  if(file.size>ICS_IMPORT_MAX_BYTES){avisar(file.name+': supera el límite de 500 KB.');limpiar();return;}
+  avisar('Leyendo '+file.name+'…');
+  return file.text().then(text=>{
     icsImportDraft=prepararImportacionIcs(text);
+    avisar(file.name);
     renderRevisionIcs();
-  }).catch(()=>showToast('No pudimos leer ese archivo',true));
+  }).catch(e=>avisar(file.name+': '+((e&&e.message)||'no pudimos leer ese archivo')+'.')).finally(limpiar);
 }
 function opcionesRamoIcs(selected){
   return '<option value="">Elegir ramo</option>'+(S.ramos||[]).map(r=>
@@ -328,7 +360,7 @@ function renderRevisionIcs(){
   const rows=icsImportDraft.map((item,index)=>{
     if(enAppNativa()&&item.origen==='canvas-anuncio')return filaAnuncioRevisionCanvas(item,index);
     const ramoId=item.ramoId||((destinosIcs().find(t=>claveDestinoIcs(t)===item.target)||{}).ramo||{}).id||null;
-    const estado=item.target?(item.origen==='canvas'?'Sugerencia de Canvas':'Coincidencia propuesta'):'Sin asignar';
+    const estado=item.target?(item.origen==='canvas'?'Sugerencia de Canvas':item.origen==='uc'?'Publicada por la UC':'Coincidencia propuesta'):'Sin asignar';
     return '<div style="padding:12px 0;border-bottom:1px solid var(--border);">'
       +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;'+(canvasNativo?'flex-wrap:wrap;column-gap:12px;row-gap:4px;':'')+'"><b style="font-size:0.875rem;">'+esc(item.titulo)+'</b><span style="font-size:0.75rem;color:var(--fg3);white-space:nowrap;">'+esc(item.hora?fechaHoraCorta(item.fecha,item.hora):fechaCorta(item.fecha))+'</span></div>'
       +'<div style="font-size:0.75rem;color:var(--fg3);margin:4px 0 8px;">'+(item.curso?esc(item.curso)+' · ':'')+estado+'</div>'
@@ -338,7 +370,7 @@ function renderRevisionIcs(){
   }).join('');
   document.getElementById('modal-content').innerHTML=[
     '<div class="modal-title">Revisa las fechas</div>',
-    '<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 8px;">'+(canvasNativo?'Confirma a qué evaluación corresponde cada fecha. Elige «No importar» para descartarla.':'Las coincidencias son propuestas. Puedes cambiarlas, dejar una sin importar o asignar manualmente las que no calzaron.')+'</p>',
+    '<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 8px;">'+(canvasNativo?'Confirma a qué evaluación corresponde cada fecha. Elige «No importar» para descartarla.':icsImportDraft.some(p=>p.origen==='uc')?'La UC las publica por sección y puede faltar alguna o cambiar: confírmalas con tu profe. Elige «No importar» para descartar una.':'Las coincidencias son propuestas. Puedes cambiarlas, dejar una sin importar o asignar manualmente las que no calzaron.')+'</p>',
     (canvasNativo&&contextoFechasCanvas.avisos?'<p class="settings-help" role="status">'+esc(contextoFechasCanvas.avisos)+'</p>':''),
     '<div id="ics-revision-lista" style="'+(canvasNativo?'':'max-height:48vh;overflow:auto;')+'border-top:1px solid var(--border);">'+rows+'</div>',
     '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button><button class="btn-confirm" type="button" data-accion="confirmarImportarCalendario">'+(canvasNativo?'Guardar fechas':'Agregar fechas elegidas')+'</button></div>'
@@ -354,13 +386,31 @@ function redibujarRevisionIcs(index){
   if(scroll)scroll.scrollTop=arriba;
   nueva?.querySelectorAll('[data-ics-evaluacion]')[index]?.focus({preventScroll:true});
 }
+// Moodle titula las entregas «Vencimiento de Control 1» o «Control 1 cierra».
+// Lo que abre no es una fecha de entrega.
+function nombreEntregaIcs(titulo){
+  const t=String(titulo||'').trim();
+  if(/\s(abre|se abre|se habilita)$/i.test(t))return '';
+  return t.replace(/^(vencimiento|cierre|fecha l[ií]mite)(\s+de(l|\s+la)?)?\s+/i,'').replace(/\s+(cierra|se cierra|vence)$/i,'').trim();
+}
+// Solo el mismo nombre, si es uno solo y nadie más lo tomó. Lo demás se elige a mano.
+function destinoPorNombreIcs(p){
+  const nombre=nombreEntregaIcs(p.titulo);
+  if(!p.ramoId||!nombre)return null;
+  const usados=new Set(icsImportDraft.filter(x=>x!==p).map(x=>x.target).filter(Boolean));
+  const iguales=destinosIcs().filter(t=>t.ramo.id===p.ramoId&&puntajeCanvas(t.nota?[t.nota.nombre,nombreNotaCasilla(t.ramo,t.cat,t.nota)]:[t.cat.nombre],nombre,'')===3);
+  const clave=iguales.length===1?claveDestinoIcs(iguales[0]):null;
+  return clave&&!usados.has(clave)?clave:null;
+}
 function asignarRamoIcs(index,ramoId){
   if(!Number.isInteger(index)||!icsImportDraft[index])return;
   icsImportDraft[index].ramoId=(S.ramos||[]).some(r=>r.id===ramoId)?ramoId:null;
   icsImportDraft[index].target=null;
   // Elegir el ramo de un curso de Webcursos vale para sus eventos que no tienen.
-  const {curso,ramoId:elegido}=icsImportDraft[index];
-  if(curso&&elegido)icsImportDraft.forEach(p=>{if(p.curso===curso&&!p.ramoId)p.ramoId=elegido;});
+  const {curso,ramoId:elegido}=icsImportDraft[index],nuevas=[icsImportDraft[index]];
+  if(curso&&elegido)icsImportDraft.forEach(p=>{if(p.curso===curso&&!p.ramoId){p.ramoId=elegido;nuevas.push(p);}});
+  // Con el ramo ya se sabe a qué evaluación va «Vencimiento de Control 1».
+  if(curso)nuevas.forEach(p=>{p.target=destinoPorNombreIcs(p);});
   redibujarRevisionIcs(index);
 }
 function asignarDestinoIcs(index,target){

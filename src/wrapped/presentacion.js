@@ -886,7 +886,11 @@ function cerrarWrapped(yaSalio){
   cerrarMusicaWrapped();
   if(_wrapped.alCerrar)_wrapped.alCerrar();
   const {ov,foco,fondo}=_wrapped;
-  const fin=()=>{ov.remove();fondo.forEach(({el,inert})=>{el.inert=inert;});_wrapped=null;if(foco&&foco.isConnected&&foco.focus)foco.focus();};
+  // La reseña se pide a quien lo vio entero, le haya ido bien o mal. Reabrir la
+  // hoja desde Perfil o la vista previa del admin no cuentan.
+  const entero=!_wrapped.vistaPrevia&&!_wrapped.alFinal&&(_wrapped.llego||0)>=_wrapped.slides.length-1;
+  const fin=()=>{ov.remove();fondo.forEach(({el,inert})=>{el.inert=inert;});_wrapped=null;if(foco&&foco.isConnected&&foco.focus)foco.focus();
+    if(entero&&typeof momentoResena==='function')momentoResena('wrapped');};
   if(yaSalio===true||movimientoReducido())return fin();
   ov.classList.add('saliendo');
   setTimeout(fin,220);

@@ -189,6 +189,7 @@ function openSettings(){
       <p class="settings-help" style="margin-top:0;">Sube un archivo <b>.ics</b> de tu calendario. Revisas cada fecha antes de agregarla.</p>
       <div class="settings-data-actions" style="margin-bottom:0;">
         <button type="button" data-accion="abrirImportarCalendario">Importar archivo .ics</button>
+        ${fechasUCDisponible()?'<button type="button" data-accion="traerFechasDeLaUC">Buscar mis fechas en la UC</button>':''}
       </div>`;
     if(section==='avisos')return `
       ${avisosAmigosEnAjustes()?`<label class="amigos-ajuste" for="amigos-avisos"><span><b>Amigos y grupos</b><small>Solicitudes, invitaciones a grupos y salas nuevas. Nunca tus notas.</small></span>
@@ -256,12 +257,12 @@ function openSettings(){
       ${currentUser&&!soloProfesor?`<div class="settings-compartidos">
         <label class="modal-label">Compartido con profesores</label>
         <p class="settings-help" style="margin-top:0;">Los profesores a los que les aceptaste el link ven tus notas de los ramos que elegiste.</p>
-        <div id="s-compartidos" aria-live="polite">${typeof enAppNativa==='function'&&enAppNativa()?esqueletoHTML('Cargando con quién compartes','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
+        <div id="s-compartidos" aria-live="polite">${typeof esqueletoHTML==='function'?esqueletoHTML('Cargando con quién compartes','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
       </div>
       <div class="settings-compartidos settings-bloqueos">
         <div class="modal-label" role="heading" aria-level="3">Profesores bloqueados</div>
         <p class="settings-help" style="margin-top:0;">No ves sus clases, perfiles ni anuncios. Para denunciar algo, toca «Denunciar o bloquear» en el anuncio o el perfil, o escríbenos a gradehub.app@gmail.com.</p>
-        <div id="s-bloqueos" aria-live="polite">${typeof enAppNativa==='function'&&enAppNativa()?esqueletoHTML('Cargando profesores bloqueados','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
+        <div id="s-bloqueos" aria-live="polite">${typeof esqueletoHTML==='function'?esqueletoHTML('Cargando profesores bloqueados','<span class="esq esq-barra corta"></span>','settings-esqueleto'):'<p class="settings-help">Cargando…</p>'}</div>
       </div>`:''}
       ${currentUser?`<div class="settings-pautas" style="margin-bottom:22px;">
         <div class="modal-label" role="heading" aria-level="3">Tus sesiones</div>
@@ -555,7 +556,9 @@ function openSettings(){
     if(!soloProfesor&&settingsVerano!==enVerano())cambiarVerano(settingsVerano);
     selectedTenant=settingsTenant;
     applyTheme();
-    save();syncProfile();track('settings_saved',{cambio_universidad:cambioUni});
+    save();syncProfile();
+    if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
+    track('settings_saved',{cambio_universidad:cambioUni});
     closeModal();renderHome();renderStats();renderAgenda();
     showToast('Cambios guardados');
   };

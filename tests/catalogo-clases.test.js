@@ -54,31 +54,33 @@ if(tieneEnlace){
   chk('correo solo genera mailto para una dirección válida',val("enlaceContactoClase('email','profe@example.cl')")==='mailto:profe@example.cl'&&val("enlaceContactoClase('email','no es correo')")==='');
 }
 
-console.log('\n=== Mientras se buscan las clases: esqueleto en la app, texto en la web ===');
+console.log('\n=== Mientras se buscan las clases: el mismo esqueleto en la web y en la app ===');
 {
+  // Hasta el 2026-12-22 la web mostraba «Buscando clases publicadas…» y solo la
+  // app el esqueleto. Cambió la regla: lo nuevo va a las dos (CLAUDE.md).
   // esqueletoHTML vive en app.js (src/app/estado-y-notas.js); aquí solo se carga marketplace.js.
   vm.runInContext(fs.readFileSync(path.join(raiz,'src/app/estado-y-notas.js'),'utf8').match(/function esqueletoHTML[\s\S]*?\n}/)[0],ctx);
   const nodos={},nodo=id=>(nodos[id]=nodos[id]||{...stub,textContent:'',innerHTML:'',value:'',checked:false,validity:{badInput:false},setAttribute(){},
     querySelector(sel){return sel==='.catalogo-reintentar'&&this.innerHTML.includes('catalogo-reintentar')?stub:null;}});
   ctx.document.getElementById=nodo;
   const pintar=(estado,app)=>{ctx.enAppNativa=()=>app;val(`estadoCargaCatalogo='${estado}';renderCatalogoClases('')`);
-    return {estado:nodo('catalogo-clases-estado').textContent,resultados:nodo('catalogo-clases-resultados').innerHTML};};
+    return {estado:nodo('catalogo-clases-estado').textContent,resultados:nodo('catalogo-clases-resultados').innerHTML,cabecera:val('cabeceraCatalogoClasesHTML()')};};
   const reintentar='<button type="button" class="catalogo-reintentar">Reintentar</button>';
-  const app=pintar('cargando',true);
-  chk('app: los resultados anuncian la carga con role="status" y aria-label',
-    app.resultados.startsWith('<div class="esqueleto catalogo-esqueleto" role="status" aria-label="Buscando clases publicadas"><div aria-hidden="true">'));
-  chk('app: tres tarjetas con la forma de la real, ocultas al lector de pantalla',
-    (app.resultados.split('<div aria-hidden="true">')[1].match(/<div class="catalogo-clase-card">/g)||[]).length===3&&
-    ['esq-circulo','catalogo-esq-titulo','esq-barra corta catalogo-esq-ramo','catalogo-esq-precio'].every(c=>app.resultados.split(c).length===4));
-  chk('app: sin texto visible en el estado, ni SVG ni imágenes',app.estado===''&&!/<svg|<img/.test(app.resultados));
-  chk('app: la cabecera ya trae el esqueleto, sin esperar a un repintado',
-    /id="catalogo-clases-estado" role="status" aria-live="polite"><\/p>\s*<div class="catalogo-clases-resultados" id="catalogo-clases-resultados" aria-busy="true"><div class="esqueleto catalogo-esqueleto"/.test(val('cabeceraCatalogoClasesHTML()')));
-  const web=pintar('cargando',false);
-  chk('web: resultados vacíos y el texto de siempre',web.resultados===''&&web.estado==='Buscando clases publicadas…');
-  chk('web: la cabecera queda igual que antes',
-    val('cabeceraCatalogoClasesHTML()').includes('<p class="catalogo-clases-estado" id="catalogo-clases-estado" role="status" aria-live="polite">Buscando clases publicadas…</p>\n    <div class="catalogo-clases-resultados" id="catalogo-clases-resultados" aria-busy="true"></div>'));
+  const revisar=(nombre,v)=>{
+    chk(`${nombre}: los resultados anuncian la carga con role="status" y aria-label`,
+      v.resultados.startsWith('<div class="esqueleto catalogo-esqueleto" role="status" aria-label="Buscando clases publicadas"><div aria-hidden="true">'));
+    chk(`${nombre}: tres tarjetas con la forma de la real, ocultas al lector de pantalla`,
+      (v.resultados.split('<div aria-hidden="true">')[1].match(/<div class="catalogo-clase-card">/g)||[]).length===3&&
+      ['esq-circulo','catalogo-esq-titulo','esq-barra corta catalogo-esq-ramo','catalogo-esq-precio'].every(c=>v.resultados.split(c).length===4));
+    chk(`${nombre}: sin texto visible en el estado, ni SVG ni imágenes`,v.estado===''&&!/<svg|<img/.test(v.resultados));
+    chk(`${nombre}: la cabecera ya trae el esqueleto, sin esperar a un repintado`,
+      /id="catalogo-clases-estado" role="status" aria-live="polite"><\/p>\s*<div class="catalogo-clases-resultados" id="catalogo-clases-resultados" aria-busy="true"><div class="esqueleto catalogo-esqueleto"/.test(v.cabecera));
+  };
+  const app=pintar('cargando',true),web=pintar('cargando',false);
+  revisar('app',app);revisar('web',web);
+  chk('web y app pintan exactamente lo mismo',web.resultados===app.resultados&&web.cabecera===app.cabecera);
   delete ctx.enAppNativa;
-  chk('sin enAppNativa definida se comporta como la web',val(`estadoCargaCatalogo='cargando';cargaCatalogoClases().resultados`)==='');
+  chk('sin enAppNativa definida también sale el esqueleto',val(`estadoCargaCatalogo='cargando';cargaCatalogoClases().resultados`)===app.resultados);
   for(const [nombre,esApp] of [['app',true],['web',false]]){
     const e=pintar('error',esApp);
     chk(`${nombre}: el error conserva su mensaje y «Reintentar»`,e.resultados===reintentar&&/^No pudimos cargar las clases\./.test(e.estado));

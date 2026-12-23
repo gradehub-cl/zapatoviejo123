@@ -50,5 +50,31 @@ chk('la tabla de publicaciones tiene RLS y ningún permiso',
 chk('no altera tablas existentes', !/alter\s+table\s+public\./i.test(sql));
 chk('no crea ni borra políticas', !/\b(create|drop)\s+policy\b/i.test(sql));
 
+// Fechas del panel de admin: hora de Chile en 24 h, sin segundos ni a. m./p. m.
+{
+  const vm = require('vm');
+  const leer = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const ctx = { console, S: { tenant: 'uc' }, esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) };
+  vm.createContext(ctx);
+  vm.runInContext(leer('marketplace.js') + '\n' + leer('profesor.js'), ctx);
+  const run = s => vm.runInContext(s, ctx);
+  const salidas = iso => {
+    ctx.iso = iso;
+    return [
+      run('edicionPendienteAdminHTML("a",{},iso)'),
+      run('filaAdminAnuncio({id:"a",estado:"publicado",publicado_at:"2030-01-01T00:00:00Z",campana:{},cobros:[{publicado_at:iso,estado:"cobrado",monto_clp:1000}]})'),
+      run('fichaAdminProfesorHTML({user_id:"u",historial:[{accion:"x",fecha:iso}]})'),
+    ];
+  };
+  const texto = h => h.replace(/<[^>]*>/g, ' ');
+  for (const h of salidas('2026-12-22T18:05:00Z')) {
+    const s = texto(h);
+    chk('fecha admin con 15:05 de Chile', /15:05/.test(s));
+    chk('fecha admin sin a. m./p. m. ni segundos', !/[ap]\.\s?m\./.test(s) && !/:\d\d:\d\d/.test(s));
+  }
+  for (const h of salidas('2026-12-23T02:30:00Z')) chk('02:30 UTC es 22 dic 23:30 en Chile', /22 dic\.?,? 23:30/.test(texto(h)));
+  chk('fecha inválida da texto vacío', run('fechaHoraClaseAdmin("no es fecha")') === '');
+}
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

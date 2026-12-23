@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 53 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 54 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -47,8 +47,8 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
   Física y Matemática (1.er semestre mezclado), Contador Vespertino,
   Ingeniería de Ejecución en Metalurgia, Licenciatura en Historia,
-  Licenciatura en Lingüística Aplicada a la Traducción, Pedagogía en Educación Física, Pedagogía en Educación
-  General Básica, Pedagogía en Química y Biología.
+  Licenciatura en Lingüística Aplicada a la Traducción, Pedagogía en Educación Física,
+  Pedagogía en Química y Biología.
 - PDF vacío de ramos: Plan Común de Informática y Comercial.
 - Bachillerato en Ciencias y Humanidades: dos años de ramos a elección.
 
@@ -58,7 +58,7 @@ El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
 Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 `DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
-Pendiente: las 22 sin malla, probablemente con OCR o leyendo la malla de cada
+Pendiente: las 21 sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
 
 ## Mallas agregadas después
@@ -72,6 +72,7 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
 | Ingeniería de Alimentos | `2025-11/16067_INGENIERIA DE ALIMENTOS_0.pdf` (Resolución N° 9388 año 2016) | 2026-12-19 | `0aa6ea56b140daea` | 10 |
 | Gestión de Personas | `2026-06/GESTION-DE-PERSONAS_MALLA-CURRICULAR.pdf` (Plan de estudios 7186 año 2024) | 2026-12-21 | `6887eaa3f0cd409c` | 9 |
 | Medicina | `2026-09/16091_MEDICINA_.pdf` (Resolución en tramitación) | 2026-12-21 | `b5090c0767daf16b` | 14 |
+| Pedagogía en Educación General Básica | `2026-09/16056_PEDAGOGÍA GRAL. BÁSICA_500.pdf` (Resolución en tramitación) | 2026-12-22 | `bdbc2cde6ab2824e` | 10 |
 
 - Terapia Ocupacional: fuera «Electivo de Formación Integral I/II» y
   «Electivo I/II». Quedan las Prácticas I–IV (tienen nombre) y las tres
@@ -113,6 +114,26 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
   `semestres:14`. Nombres, guiones y mayúsculas como en el PDF (también la
   «m» minúscula de «Fundamentos Bioquímicos de la medicina» y «Psiquiatría
   Infanto-juvenil»). Sin erratas que corregir.
+- Pedagogía en Educación General Básica: la página 1 es la portada (10
+  semestres, diurno); la malla está en la 2. Como Medicina, dice «Resolución
+  en tramitación. El plan de estudio sujeto a confirmación.»: volver a mirarlo
+  cuando salga. **Solo lo común:** desde el 7.° la malla se parte por mención
+  («Lenguaje y Comunicación/Historia y Ciencias Sociales» o
+  «Matemáticas/Ciencias Naturales») en los casilleros «Mención I. A y B
+  (Ampliación hacia otras disciplinas)», «Mención II. A y B: Interdisciplina»,
+  «Mención III. A y B: Diseño Proyecto Integración» y «Proyecto de Integración
+  A y B: Implementación»; quedan fuera y no hay opción por mención (mismo
+  criterio que Comercial y Tecnología Médica). Fuera también «Electivo I–IV»,
+  «Formación Integral II» y «Curso Cultural de Formación Integral» (electivos
+  de formación integral, como en Medicina) y la línea de prácticas sin nombre
+  de curso: Práctica Inicial, Intermedia I–II, Avanzada I–II y Profesional
+  I–II. Quedan «Seminario de Grado» (8.°) y «Seminario de Título I/II». El 1.er
+  semestre trae dos casilleros iguales, «Filosofía y Ética de la Educación y
+  las Infancias»: va una vez (no se adivina cuál era el otro). El PDF dice 10
+  semestres y la malla llega al 10: no declara `semestres`. Erratas
+  corregidas: «Enfoque Sociocognitivos…» → «Enfoques Sociocognitivos…»,
+  «Fenómenos Biólogicos» → «Fenómenos Biológicos». Mayúsculas como en el PDF
+  («Escuela básica», «La oralidad», «Infancia y formación…»).
 
 ## Notas de la revisión
 

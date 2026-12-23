@@ -29,17 +29,25 @@ ctx.supabaseClient={rpc:async(n)=>{if(n==='profesor_docente_estado'){llamadas++;
   // docentes es del vigente, así que no se adivina el profesor.
   ctx.__h={...c,p_periodo:'2025-1'};llamadas=0;respuesta={data:{nombre_publico:'No debe verse'}};
   assert.equal(await run('subtituloCalificarRamo(r,__h)'),'2025-1 · Sección 1');assert.equal(llamadas,0);
-  // Mientras llega la opinión: en la app, el esqueleto con la forma del
-  // formulario; en la web, el texto de siempre. «Volver» sigue en los dos.
+  // Mientras llega la opinión: el esqueleto con la forma del formulario,
+  // en la web y en la app (regla del 2026-12-22); el texto de siempre solo es
+  // respaldo si falta esqueletoHTML. «Volver» sigue en todos.
   const caja=doc.getElementById('modal-content'),volver={onclick:null},estadoHoja={};
   caja.querySelector=q=>q==='[data-rc-cerrar]'&&caja.innerHTML.includes('data-rc-cerrar')?volver:q==='[role=status]'?estadoHoja:null;
   let cierres=0;const soltar=[];ctx.__cerrar=()=>cierres++;run('closeModal=__cerrar;openModal=()=>{}');
   doc.getElementById('modal').classList.contains=()=>true;
   ctx.supabaseClient={rpc:n=>n==='ramo_calificacion_estado'?new Promise(r=>soltar.push(r)):Promise.resolve({data:null})};
   const abrir=()=>{volver.onclick=null;return run('abrirCalificarRamo(r)');};
-  const web=abrir();
-  assert.equal(caja.innerHTML,'<div class="modal-title">Calificar ramo</div><p class="rc-nombre">Ramo sintético</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>','web: la hoja de carga de siempre, byte a byte');
+  const web=abrir(),htmlWeb=caja.innerHTML;
+  assert.match(htmlWeb,/<div class="esqueleto rc-esqueleto" role="status" aria-label="Cargando tu opinión"><div aria-hidden="true">/,'web: el mismo esqueleto que la app');
+  assert.ok(!htmlWeb.includes('Cargando tu opinión…'),'web: sin el párrafo de texto');
   volver.onclick();assert.equal(cierres,1,'web: Volver cierra');
+  // Respaldo: sin esqueletoHTML queda el texto de siempre, byte a byte.
+  run('var __esq=esqueletoHTML;esqueletoHTML=undefined');
+  const resp=abrir();
+  assert.equal(caja.innerHTML,'<div class="modal-title">Calificar ramo</div><p class="rc-nombre">Ramo sintético</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>','respaldo: la hoja de carga de siempre');
+  volver.onclick();assert.equal(cierres,2,'respaldo: Volver cierra');
+  run('esqueletoHTML=__esq');
   ctx.window.Capacitor={isNativePlatform:()=>true};
   const app=abrir(),html=caja.innerHTML;
   assert.match(html,/<div class="esqueleto rc-esqueleto" role="status" aria-label="Cargando tu opinión"><div aria-hidden="true">/,'app: esqueleto con etiqueta para el lector de pantalla y formas ocultas');
@@ -52,16 +60,16 @@ ctx.supabaseClient={rpc:async(n)=>{if(n==='profesor_docente_estado'){llamadas++;
   assert.equal(html.split('rc-esq-leyenda').length-1,4,'app: cuatro grupos con leyenda');
   assert.ok(!/<svg|<img|style=/.test(html),'app: sin SVG, imágenes ni estilos en línea');
   assert.match(html,/<div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cerrar>Volver<\/button><\/div>$/,'app: Volver real, en la fila que la app sube a la barra');
-  volver.onclick();assert.equal(cierres,2,'app: Volver cierra');
+  volver.onclick();assert.equal(cierres,3,'app: Volver cierra');
   // Si la carga falla, el aviso reemplaza al esqueleto y pierde su etiqueta.
   const quitados=[];estadoHoja.removeAttribute=a=>quitados.push(a);estadoHoja.className='esqueleto rc-esqueleto';
-  soltar[1]({error:{message:'sin red'}});assert.equal(await app,false);
+  soltar[2]({error:{message:'sin red'}});assert.equal(await app,false);
   assert.deepEqual(quitados,['aria-label']);assert.equal(estadoHoja.className,'rc-aviso-carga');
   assert.equal(estadoHoja.textContent,'No pudimos cargar tu opinión. Revisa tu conexión e intenta de nuevo.');
-  soltar[0]({data:{puede_calificar:true,version:2}});assert.equal(await web,false,'la apertura anterior ya no está vigente');
+  soltar[0]({data:{puede_calificar:true,version:2}});assert.equal(await web,false,'la apertura anterior ya no está vigente');soltar[1]({data:{puede_calificar:true,version:2}});assert.equal(await resp,false,'el respaldo tampoco');
   const css=fs.readFileSync(__dirname+'/../styles.css','utf8');
   assert.ok(css.indexOf('.rc-esqueleto ')>css.indexOf('.rc-nombre{')&&css.indexOf('.rc-esqueleto ')<css.indexOf('.rc-cerrados{'),'el CSS del esqueleto va junto al del formulario');
   assert.ok(!/\.rc-esq[^{}]*\{[^}]*(!important|#[0-9a-f]{3,8}\b|rgb)/i.test(css),'sin !important ni colores fijos: el gris lo da .esq');
   delete ctx.window.Capacitor;
-  console.log('OK calificar ramo: semestre, sección y profesor solo si no es coordinado; esqueleto de carga en la app');
+  console.log('OK calificar ramo: semestre, sección y profesor solo si no es coordinado; esqueleto de carga en la web y en la app');
 })().catch(e=>{console.error(e);process.exit(1);});

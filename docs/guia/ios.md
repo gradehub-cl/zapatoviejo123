@@ -103,7 +103,10 @@ Inventario revisado contra `main` e `ios` el 2026-12-22:
 | `https://gradehub.cl/?desde=calculadora` | CTA de `calculadora.html` | Pantalla inicial; conserva solo la atribución de entrada existente. |
 | `https://gradehub.cl/?amigo=usuario` | `linkAmigo`, `src/app/amigos-pantalla.js` | Amigos → Agregar, con ese username. Lo atiende `recibirLinkAmigo`, no el router; espera a la sesión y al onboarding. En la web se responde en `src/app/amigos-invitacion.js`. |
 | `https://gradehub.cl/unirse?amigo=usuario` | `linkAbrirAppAndroid`, `src/app/amigos-invitacion.js` | Lo mismo, solo para Android, que no le entrega la raíz a la app. No se comparte: las apps de iPhone anteriores no lo conocen. |
+| `https://gradehub.cl/?curso=…` | `linkCurso`, `src/app/ramo-compartir.js` | Un ramo con sus ponderaciones, sin notas ni datos de quien lo manda. Lo atiende `recibirLinkCurso`, no el router; espera a la sesión y al onboarding. El AASA lo excluye para que abra en Safari: la exclusión `curso=*` se saca cuando la versión que trae `ramo-compartir.js` esté en la App Store. |
+| `https://gradehub.cl/unirse?curso=…` | `linkAbrirAppAndroid`, `src/app/amigos-invitacion.js` | Lo mismo, solo para el salto a la app de Android. No se comparte. |
 | `https://gradehub.cl/?centro`, `?centro=CODIGO`, `?bienvenida=CODIGO` | `src/marketplace/centros.js` | Postular un centro de alumnos, unirse a su directiva y QR de bienvenida. Las apps publicadas hasta la 1.0.4 los perdían, así que por ahora el AASA los deja en Safari; al publicar la versión que los atiende, quitar esas tres exclusiones. |
+| `https://gradehub.cl/horario?de=usuario#<horario>` | `linkHorario`, `src/app/compartir-horario.js`; en la web, `horario.html` | El horario de la toma que alguien compartió. Se abre siempre en el navegador (no está en el AASA); «Ya tengo la app» usa `cl.gradehub.app://horario#<horario>`, que atiende `recibirHorarioCompartido`. |
 | `https://gradehub.cl/unirse#<token>` | `src/app/amigos-pantalla.js`; en la web, `unirse.html` | Invitación a un grupo; pide confirmar antes de entrar. También la atiende `recibirLinkAmigo`. |
 | `https://gradehub.cl/?centro`, `?centro=CODIGO` y `?bienvenida=CODIGO` | `src/marketplace/centros.js` | **Sin destino propio en la app:** el código se lee de `location.search`, así que en la web funciona, pero en la app el router los trata como Inicio y el código se pierde. |
 
@@ -201,14 +204,14 @@ de la persona.
 Académica» de Mi UC: columna Módulo (número y horas), Lunes a Sábado (el sábado
 puede salir cortado) y en cada celda solo «SIGLA-» y la sección debajo. **El tipo
 va solo en el color de fondo** según la leyenda; **no trae sala**.
-`celdasDeFotoHorario(lecturas, existe, tenant)` (`src/app/horario-ocr.js`) ubica
+`celdasDeFotoHorario(lecturas, existe, tenant)` (`src/lector-horario/foto.js`) ubica
 días y filas con las cajas de Tesseract (recta robusta: una hora mal leída no
 corre las demás) y lee el tipo muestreando el fondo de la celda contra los
 colores de la leyenda de la misma foto, o contra `COLORES_TIPO_UC` si no se leyó.
 `leerFotoOcr` guarda una copia de los píxeles antes del blanco y negro. Las horas
 salen solo de `horarioDesdeModulos`; sin grilla o fuera de la UC este lector no
 propone nada. Las fotos de otras universidades las lee
-`src/app/horario-generico.js` (#1443), que toma las horas de la misma foto: ver
+`src/lector-horario/generico.js` (#1443), que toma las horas de la misma foto: ver
 [horarios-portales.md](../horarios-portales.md).
 
 **Sala y profesores desde BuscaCursos (#986).** `proponerHorarioDesdeCatalogo`

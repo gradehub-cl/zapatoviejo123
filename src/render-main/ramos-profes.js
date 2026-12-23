@@ -225,20 +225,27 @@ function tocarListaRamosProfes(e){
     const desde=rpLimite;rpLimite+=RP_POR_PAGINA;pintarListaRamosProfes();
     document.querySelector(`#rp-lista [data-rp-ramo="${desde}"]`)?.focus({preventScroll:true});
   }
-  else if(b.dataset.rpOpinar!==undefined&&rpPendientes?.ramos?.length)ofrecerCalificarRamosCerrados(rpPendientes.ramos,rpPendientes.periodo);
+  else if(b.dataset.rpOpinar!==undefined&&rpPendientes?.ramos?.length)ofrecerCalificarRamosCerrados(rpPendientes.ramos,rpPendientes.periodo,{desde:'ramos_profes',avisar:true});
 }
 // Tus ramos del último semestre archivado que todavía no opinas. Se ofrecía una
 // sola vez, al archivar: con «Ahora no» había que buscar cada ramo a mano.
+// Lo usa también el primer paso de Inicio entre semestres.
 let rpPendientes=null;
-function opinarPendientesHTML(){
+function opinionesPendientesCierre(){
   const h=(S.historial||[]).find(x=>/^20\d{2}-[12]$/.test(x?.label||'')),clave=[currentUser?.id,S.tenant,h?.label,(h?.ramos||[]).length].join('|');
-  if(!h||typeof ramosPorOpinar!=='function')return '';
-  if(rpPendientes?.clave!==clave){
+  if(!h||typeof ramosPorOpinar!=='function')return null;
+  // Sin conexión no se da por respondido: se intenta de nuevo al rato.
+  if(rpPendientes?.clave!==clave||Date.now()-rpPendientes.fallo>30000){
     const este=rpPendientes={clave,periodo:h.label,ramos:[]};
-    Promise.resolve(ramosPorOpinar(h.ramos||[],h.label)).then(ramos=>{if(rpPendientes===este&&ramos.length){este.ramos=ramos;rpPedirRepintar();}},()=>{});
+    Promise.resolve(ramosPorOpinar(h.ramos||[],h.label)).then(ramos=>{if(rpPendientes!==este||!ramos.length)return;
+      este.ramos=ramos;rpPedirRepintar();if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
+    },()=>{if(rpPendientes===este)este.fallo=Date.now();});
   }
-  const n=rpPendientes.ramos.length;
-  return n?`<div class="px-resultados rp-opinar"><button type="button" class="px-resultado bo-fila" data-rp-opinar><span class="bo-texto"><span class="bo-nombre">Opina de tus ramos de ${esc(h.label)}</span><span class="bo-detalle">${n===1?'Te falta 1':`Te faltan ${n}`} · sin tu nombre</span></span>${CHEVRON_OPINIONES}</button></div>`:'';
+  return rpPendientes;
+}
+function opinarPendientesHTML(){
+  const p=opinionesPendientesCierre(),n=p?p.ramos.length:0;
+  return n?`<div class="px-resultados rp-opinar"><button type="button" class="px-resultado bo-fila" data-rp-opinar><span class="bo-texto"><span class="bo-nombre">Opina de tus ramos de ${esc(p.periodo)}</span><span class="bo-detalle">${n===1?'Te falta 1':`Te faltan ${n}`} · sin tu nombre</span></span>${CHEVRON_OPINIONES}</button></div>`:'';
 }
 // Profes: profesor_buscar_ramos (solo docentes con consenso público).
 function rpBuscarProfes(texto,clave){
@@ -487,12 +494,12 @@ function comentariosProfeHTML(lista,{destacar=false}={}){
   const max=destacar?5:4,resto=lista.length-max;
   return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}${destacar&&i===0?' class="fp-top"':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
 }
-// Mientras llegan sus ramos (solo app): la forma de lo que pinta
+// Mientras llegan sus ramos (web y app): la forma de lo que pinta
 // `contenidoFichaProfeHTML` (el bloque de estrellas, el título «Sus ramos» y
 // dos filas con nombre, sigla y línea), para que la hoja no salte (HIG:
-// Loading). En la web sigue el texto de siempre.
+// Loading). El texto solo queda de respaldo si falta `esqueletoHTML`.
 function cargandoFichaProfeHTML(){
-  if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'))return '<p role="status">Cargando sus ramos…</p>';
+  if(typeof esqueletoHTML!=='function')return '<p role="status">Cargando sus ramos…</p>';
   const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
   return esqueletoHTML('Cargando sus ramos',`<div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div>`,'fp-esqueleto');
 }

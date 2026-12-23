@@ -8,7 +8,7 @@ function definicionPresetDelRamo(ramo){
   if(ramo?.pautaSugerida?.aceptada&&ramo.pautaSugerida.aceptada.fuente!=='programa')return null; // Una pauta reportada no recibe reglas oficiales por coincidencia.
   const origen=ramo&&ramo.origen;
   if(!origen||!origen.tenant)return null;
-  if(usaMallaUchile(origen.tenant,origen.carrera))return null;
+  if(usaMallaUchile(origen.tenant,origen.carrera))return definicionPresetUchile(ramo.nombre,origen.carrera);
   if(origen.tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[origen.tenant];if(!presets)return null;
     const nombre=clavesPresetDeCarrera(presets,origen.carrera).find(n=>normName(n)===normName(ramo.nombre));
@@ -134,7 +134,7 @@ const calculoRamo=gh_crearCalculoRamo({
   ramos:()=>S.ramos,
   tenant:()=>S.tenant,
 });
-var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,estadoParaNotaNecesaria,notaNecesaria}=calculoRamo;
+var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,estadoParaNotaNecesaria,notaNecesaria,notasPorUbicar}=calculoRamo;
 const {notaRegistradaRamo,promedioCalculadoRamo}=calculoRamo;
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
@@ -335,13 +335,19 @@ function ramosSinCreditosParaPpa(ramos){
 }
 // El modo simple no es un error: es la respuesta honesta mientras falta un SCT
 // oficial. Esta función solo lo explica; nunca cambia gpa(), créditos ni ramos.
+// Si la universidad calcula su promedio de otra forma (GH_REGLAS_NOTA_POR_TENANT,
+// `promedioGeneral.aproximado`), se agrega una frase que lo dice.
 function descripcionMetodoGpa(ramos){
   const modo=gpaMode(ramos);
-  if(modo==='creditos')return{modo,texto:'Promedio ponderado por créditos.'};
+  const tenant=typeof S!=='undefined'&&S?S.tenant:null;
+  const propia=Object.prototype.hasOwnProperty.call(GH_REGLAS_NOTA_POR_TENANT,tenant)?GH_REGLAS_NOTA_POR_TENANT[tenant]:null;
+  const aviso=propia?.promedioGeneral?.aproximado;
+  const con=texto=>aviso?`${texto} ${aviso}`:texto;
+  if(modo==='creditos')return{modo,texto:con('Promedio ponderado por créditos.')};
   if(modo!=='simple')return null;
   const sinCreditos=ramosSinCreditosParaPpa(ramos);
   const primero=sinCreditos[0];
-  if(!primero)return{modo,texto:'Promedio simple.'};
+  if(!primero)return{modo,texto:con('Promedio simple.')};
   const uno=sinCreditos.length===1;
   const faltante=uno
     ?`falta el crédito de ${primero.nombre}`
@@ -349,7 +355,7 @@ function descripcionMetodoGpa(ramos){
   // No hay que esperar a que lleguen: se ponen a mano en Editar ramo (lo pidió
   // un estudiante de la UAndes el 2026-10-06, donde los ramos de carrera no
   // traen créditos). Sigue siendo una frase, no una alarma.
-  return{modo,texto:`Promedio simple porque ${faltante}. Si ${uno?'lo':'los'} pones en Editar ramo, se calcula ponderado por créditos.`};
+  return{modo,texto:con(`Promedio simple porque ${faltante}. Si ${uno?'lo':'los'} pones en Editar ramo, se calcula ponderado por créditos.`)};
 }
 function semester(){
   const now=new Date(),m=now.getMonth(),y=now.getFullYear();
