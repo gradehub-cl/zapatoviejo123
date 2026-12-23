@@ -42,6 +42,7 @@ function arnes(nativa=true){
  const chico={style:{},matches:()=>true,css:{fontSize:'12px'}};a.eventos.focusin({target:chico});assert.equal(chico.style.fontSize,'16px');
  const caja={prepend(el){a.ids[el.id]=el;el.parentElement=this}};a.ids['screen-home']={querySelector:()=>caja};a.w.navigator=a.ctx.navigator;a.ctx.navigator.onLine=false;a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,false);a.ctx.getCacheOwner=()=> 'otro';a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,true,'no informa una copia como propia si cambia el dueño');
  a.plugins.Haptics.notification=()=>Promise.reject(Error('sin motor'));a.run("vibrar('nota')");await new Promise(setImmediate);delete a.plugins.Haptics;a.run("vibrar('nota')");
+ assert.match(leer('ios/App/App/MainViewController.swift'),/keyboardWillShowNotification[\s\S]*view\.window\?\.backgroundColor = webView\?\.underPageBackgroundColor/,'la ventana detrás del teclado toma el fondo de la página');
  const css=leer('styles.css'),bloque=css.slice(css.indexOf('/* Interacción nativa:'));
  const reglas=(bloque.replace(/\/\*[\s\S]*?\*\//g,'').match(/[^{}]+(?=\{)/g)||[]).filter(r=>!r.trim().startsWith('@'));
  assert(reglas.length>15&&reglas.every(r=>r.split(',').every(s=>s.trim().startsWith('.app-nativa'))),'cada selector nuevo exige app-nativa');assert(!bloque.includes('!important'));assert(bloque.includes('#ramo-subtitulo'));assert(bloque.includes('prefers-reduced-motion:reduce'));
