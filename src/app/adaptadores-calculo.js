@@ -14,9 +14,21 @@ function definicionPresetDelRamo(ramo){
     const nombre=clavesPresetDeCarrera(presets,origen.carrera).find(n=>normName(n)===normName(ramo.nombre));
     return nombre?definicionParaRamo(ramo,presets[nombre]):null;
   }
-  if(origen.tenant!=='uc'||!presetUcDisponible(ramo.nombre,origen.carrera,siglaParaPrograma(ramo)))return null;
   const nombre=claveUc(ramo.nombre);
+  if(!presetUcDisponible(ramo.nombre,origen.carrera,siglaParaPrograma(ramo)))return definicionDeSeccionUc(ramo,PRESETS_UC[nombre]);
   return nombre?definicionParaRamo(ramo,PRESETS_UC[nombre]):null;
+}
+// El programa de una sección se carga con la sigla y la sección, sin mirar la
+// carrera (`definicionPresetDeSeccion`). Sus reglas siguen el mismo camino: sin
+// esto, quien tomaba Revelación y Fe desde otra carrera recibía las evaluaciones
+// pero no la eximición, y las décimas se perdían al volver a abrir la app. Solo
+// si la sigla es la misma y las evaluaciones siguen siendo las de esa sección.
+function definicionDeSeccionUc(ramo,def){
+  if(!def||Array.isArray(def)||def.coordinado!==false||!def.porSeccion?.[ramo.seccion])return null;
+  const sigla=siglaParaPrograma(ramo);
+  if(!sigla||!def.sigla||normName(sigla)!==normName(def.sigla))return null;
+  const propia=programaQueCalza(ramo,def)?.def;
+  return propia&&formaProgramaRamo(propia.evals)===formaProgramaRamo(catsDePauta(ramo.categorias).map(c=>[c.nombre,c.peso]))?propia:null;
 }
 // Un ramo no coordinado solo recibe las reglas del programa que le corresponde
 // (su sección, o el que calza con su pauta): nunca las de otra sección.
