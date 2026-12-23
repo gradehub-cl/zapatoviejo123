@@ -32,7 +32,7 @@ const DATOS={fmt:[reunion('C&aacute;tedra','01/03/2027','0820','30/06/2027'),reu
   console.log('=== Leerle poco a la UC ===');
   const guardados=new Map();
   const cache={match:async k=>guardados.has(k)?new Response(guardados.get(k)):undefined,put:async(k,r)=>{guardados.set(k,await r.text());}};
-  const armar=uc=>{const f=async(url,opt)=>{f.llamadas.push({url,opt});return url.includes('/auth/v1/user')?new Response('{}',{status:f.sesion===false?401:200}):uc();};f.llamadas=[];f.uc=()=>f.llamadas.filter(x=>x.url.includes('uc.cl'));return f;};
+  const armar=uc=>{const f=async(url,opt)=>{f.llamadas.push({url,opt});return url.includes('/auth/v1/user')?new Response(JSON.stringify(f.sesion===false?{}:{id:f.persona}),{status:f.sesion===false?401:200}):uc();};f.llamadas=[];f.persona='00000000-0000-4000-8000-000000000001';f.uc=()=>f.llamadas.filter(x=>x.url.includes('uc.cl'));return f;};
   const pedido=(cuerpo,extra={})=>new Request('https://gradehub.cl/fechas-uc',{method:'POST',headers:{Authorization:'Bearer eyJhbGciOiJIUzI1NiJ9.sintetico.firma',...extra},body:JSON.stringify(cuerpo)});
   const traer=(req,pedir,extra={})=>usar('traerFechasUC')(req,{pedir,cache,pausa:async()=>{},...extra});
   const bien=()=>new Response(JSON.stringify(DATOS),{status:200});
@@ -65,6 +65,28 @@ const DATOS={fmt:[reunion('C&aacute;tedra','01/03/2027','0820','30/06/2027'),reu
   const t=Date.now();guardados.set('https://gradehub.cl/_fechas-uc/v2/hora/'+Math.floor(t/36e5),'149');
   f=armar(bien);r=await traer(pedido({periodo:'2027-1',nrcs:[40001,40002]}),f,{ahora:()=>t});d=await r.json();
   chk('hay un tope por hora',f.uc().length===1&&d.faltan.join()==='40002');
+
+  // Pedidos a la vez y cuenta por persona, en otra hora para partir de cero.
+  const varios=(desde,n)=>Array.from({length:n},(_,i)=>desde+i),otraHora=h=>({ahora:()=>t+h*36e5});
+  guardados.clear();f=armar(bien);
+  await Promise.all(varios(0,8).map(i=>traer(pedido({periodo:'2027-1',nrcs:varios(50000+i*10,10)}),f,otraHora(2))));
+  chk('cada persona tiene su tope, también con pedidos a la vez',f.uc().length===30);
+  r=await traer(pedido({periodo:'2027-1',nrcs:[50999]}),f,otraHora(2));
+  chk('a quien llega al tope se le dice que pruebe más tarde',r.status===429&&f.uc().length===30);
+  const otra=armar(bien);otra.persona='00000000-0000-4000-8000-000000000002';
+  r=await traer(pedido({periodo:'2027-1',nrcs:[51001]}),otra,otraHora(2));
+  chk('el tope de una persona no frena a las demás',r.status===200&&otra.uc().length===1);
+  f=armar(bien);r=await traer(pedido({periodo:'2027-1',nrcs:[51002]}),f,otraHora(3));
+  chk('a la hora siguiente se puede de nuevo',r.status===200&&f.uc().length===1);
+  guardados.clear();let leidasUC=0;
+  await Promise.all(varios(0,20).map(i=>{const g=armar(()=>{leidasUC++;return bien();});g.persona='00000000-0000-4000-8000-0000000001'+String(i).padStart(2,'0');return traer(pedido({periodo:'2027-1',nrcs:varios(60000+i*10,10)}),g,otraHora(4));}));
+  chk('el tope de todos aguanta pedidos a la vez',leidasUC===150);
+  guardados.clear();leidasUC=0;
+  await Promise.all(varios(0,3).map(i=>traer(pedido({periodo:'2027-1',nrcs:varios(70000+i*10,10)}),armar(()=>{leidasUC++;return new Response('no',{status:403});}),otraHora(5))));
+  chk('si la UC frena a un pedido, los otros en curso también paran',leidasUC<=3);
+  guardados.clear();f=armar(()=>new Response('{}'));f.persona='';r=await traer(pedido({periodo:'2027-1',nrcs:[71000]}),f);
+  chk('una sesión sin persona no lee nada',r.status===401&&!f.uc().length);
+  guardados.clear();guardados.set('https://gradehub.cl/_fechas-uc/v2/202720/40001',JSON.stringify([]));
   r=await traer(pedido({periodo:'2027-1',nrcs:[40001]},{Origin:'capacitor://localhost'}),armar(bien));
   const ajeno=await traer(pedido({periodo:'2027-1',nrcs:[40001]},{Origin:'https://ejemplo.com'}),armar(bien));
   chk('CORS solo para la app',r.headers.get('Access-Control-Allow-Origin')==='capacitor://localhost'&&!ajeno.headers.get('Access-Control-Allow-Origin'));
