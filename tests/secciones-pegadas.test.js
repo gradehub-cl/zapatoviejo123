@@ -1,0 +1,112 @@
+require('./fijar-fecha')('2026-12-23');
+// Secciones que la persona copia de BuscaCursos y pega en el armador, y «Se
+// llenó». Siglas y personas INVENTADAS; la forma del texto es la que copia
+// Chromium de la página (medida el 23-12-2026 con bin/fixtures/buscacursos-*.html).
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..');
+const elementos={},guardado=new Map();
+function elemento(){return {innerHTML:'',textContent:'',value:'',dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false}},
+  addEventListener(){},appendChild(){},focus(){},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []}};}
+const ctx={console,window:{addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),
+  document:{getElementById:id=>elementos[id]||(elementos[id]=elemento()),querySelector:()=>null,querySelectorAll:()=>[],createElement:elemento,addEventListener(){},
+    documentElement:elemento(),body:elemento(),head:{appendChild(){}}},
+  localStorage:{getItem:k=>guardado.has(k)?guardado.get(k):null,setItem:(k,v)=>guardado.set(k,String(v)),removeItem:k=>guardado.delete(k)},navigator:{},
+  location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
+  setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){}};
+vm.createContext(ctx);
+for(const f of ['data.js','engine.js','app.js','hojas.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+for(const f of ['closeModal','openModal','save'])ctx[f]=()=>{};
+ctx.showToast=()=>{};ctx.track=()=>{};
+const run=c=>vm.runInContext(c,ctx),plano=v=>JSON.parse(JSON.stringify(v));
+let ok=0,fail=0;
+const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
+const CAB='\n2027 Primer Semestre\n \nTodas\nNRC\tSigla\tPermite Retiro\t¿Se dicta en inglés?\tSec.\t¿Requiere Aprob. Especial?\tÁrea de FG\tFormato Curso\tCategoría\tNombre\tProfesor\tCampus\tCréd.\tVacantes\tHorario\tAgregar al horario\nTotal\tDisponibles\tReservadas\n';
+const fila=(nrc,sigla,sec,nombre,profes,libres,horario,area='')=>`${nrc}\t\nInfo ${sigla}\nSI\tNO\t${sec}\tNO\t${area}\tPresencial\n\n${nombre}\t${profes}\tSan Joaquín\t10\t60\t${libres}\tVer detalle\t\n${horario.map(h=>h.join('\t')).join('\n')}\nAgregar a mi horario\n`;
+const leer=(t,h='')=>{ctx.__t=t;ctx.__h=h;const r=run('(()=>{const r=leerBuscacursosPegado(__t,__h);return {...r,porSigla:Object.fromEntries(r.porSigla)};})()');return plano(r);};
+const pegar=t=>{ctx.__t=t;return plano(run('aplicarBuscacursosPegado(leerBuscacursosPegado(__t))'));};
+const A=fila(90001,'TST5001',1,'Ramo Sintético 1 2 3','Alfa Ana,\nBeta Luis',12,[['L-W:2','CLAS','A1'],['J:6','AYU','B1']],'Artes')
+  +fila(90002,'TST5001',2,'Ramo Sintético 1 2 3','Gama Eva',5,[['L-W:2,3','CLAS','A2']])+fila(90003,'TST5001',3,'Ramo Sintético 1 2 3','(Sin Profesores)',0,[['M:1','CLAS','A3']]);
+const B=fila(90011,'QQQ5002',1,'Otro Ramo','Delta Iris',9,[['M:1','CLAS','C1']])+fila(90012,'QQQ5002',2,'Otro Ramo','Eta Leo',4,[['L-W:2','CLAS','C2']]);
+
+console.log('\nLeer lo copiado');
+{
+  const r=leer(CAB+A+B),t=r.porSigla.TST5001;
+  chk('período, siglas y secciones',r.periodo==='2027-1'&&t.length===3&&r.porSigla.QQQ5002.length===2&&r.ilegibles===0);
+  chk('nombre con números, profes en varias líneas, campus, formato y cupos',t[0].nombre==='Ramo Sintético 1 2 3'&&t[0].profesores.join('|')==='Alfa Ana|Beta Luis'&&t[0].campus==='San Joaquín'&&t[0].formato==='Presencial'&&t[0].vacantes_disponibles===12&&t[0].nrc===90001&&t[0].seccion===1);
+  chk('horario con cátedra y ayudantía',JSON.stringify(t[0].horario.map(h=>[h.dias.join(''),h.modulo,h.tipo]))==='[["LW",2,"CLAS"],["J",6,"AYU"]]');
+  chk('dos módulos seguidos',t[1].horario.map(h=>h.modulo).join()==='2,3');
+  chk('«Sin Profesores» no es una persona',t[2].profesores.length===0);
+  chk('horario parcial de la fuente queda incompleto, no inventado',plano(leer(CAB+fila(90020,'TST5003',1,'X','Y Z',1,[['L:','CLAS','']])).porSigla.TST5003[0].horario)[0].modulo===null);
+  chk('copia cortada antes del horario: sección marcada incompleta',run('armadorBloquesSeccion('+JSON.stringify(leer(CAB+A.split('Ver detalle')[0]).porSigla.TST5001[0])+').incompleto')===true);
+  chk('copia cortada antes de las vacantes: se cuenta como ilegible',leer(CAB+A.split('San Joaquín')[0]).ilegibles===1);
+  chk('sin el selector, el período sale de los enlaces del HTML',leer(A,'<a href="https://buscacursos.uc.cl/?cxml_semestre=2026-2&amp;x">').periodo==='2026-2'&&leer(A).periodo===null);
+  chk('espacios duros y saltos de Windows',leer((CAB+A).replace(/\n/g,'\r\n').replace(/San Joaquín/g,'San\u00a0Joaquín')).porSigla.TST5001[0].campus==='San Joaquín');
+  chk('otra cosa: nada',Object.keys(leer('hola 12345 y chao').porSigla).length===0);
+}
+
+console.log('\nUsarlo en el armador');
+(async()=>{
+  run("S={...S,tenant:'uc',ramos:[],historial:[],horariosGuardados:[]};_proximo=proximoEstadoInicial(proximoDueno());_proximoHayOferta={periodo:proximoPeriodo(),falta:true,hasta:Date.now()+1e6}");
+  run("_proximo.ramos=[{sigla:'TST5001',nombre:'Ramo'},{sigla:'QQQ5002',nombre:'Otro'}]");
+  chk('otro semestre se rechaza y no toca nada',/es de 2026-2/.test(pegar((CAB+A).replace('2027 Primer','2026 Segundo')).error)&&run('_proximo.pegadas.size')===0);
+  chk('texto ajeno: error claro',/no hay secciones/.test(pegar('hola').error));
+  chk('búsqueda sin resultados: lo dice',/no encontró secciones/.test(pegar('La búsqueda no produjo resultados.').error));
+  chk('antes de pegar no hay oferta',run('proximoSinOferta()')===true);
+  chk('pega un ramo',/3 secciones de TST5001/.test(pegar(CAB+A).ok)&&run('proximoSinOferta()')===false);
+  const falta=run('proximoMensajeHorarios(proximoResultadoActual(),"listo")');
+  chk('dice qué ramo falta pegar',/Falta pegar las secciones de QQQ5002/.test(falta));
+  pegar(CAB+B);
+  // El servidor responde sin secciones (lectura en pausa): lo pegado sigue.
+  ctx.supabaseClient={from(){},rpc:()=>Promise.resolve({data:[],error:null})};
+  run('_proximo.seccionesHora.clear()');
+  await run("proximoCargarSecciones(_proximo,proximoPeriodo(),['TST5001','QQQ5002'])");
+  chk('una respuesta vacía del servidor no borra lo pegado',run("_proximo.secciones.get(proximoPeriodo()+'|TST5001').length")===3);
+  const nueva=[{sigla:'TST5001',nrc:1,vista_por_ultima_vez:'2099-01-01T00:00:00Z'}],vieja=[{...nueva[0],vista_por_ultima_vez:'2020-01-01T00:00:00Z'}];
+  const vig=f=>run(`proximoFilasVigentes(_proximo,proximoPeriodo(),'TST5001',${JSON.stringify(f)}).length`);
+  chk('entre servidor y pegado manda lo más nuevo',vig(nueva)===1&&vig(vieja)===3);
+  const combos=()=>plano(run('proximoResultadoActual().resultado.combinaciones.map(c=>c.ramos.map(r=>r.sigla+":"+r.secciones[0].seccion).sort().join())'));
+  chk('arma horarios sin topes y pone al final los sin cupos',combos().length===3&&!combos()[0].includes('TST5001:3')&&combos()[2].includes('TST5001:3'));
+  chk('dice de cuándo son los cupos',/de cuando los pegaste/.test(run("proximoCuposFrescura(proximoResultadoActual().filas)")));
+  chk('sobrevive a recargar, solo para la misma cuenta',run('proximoEstadoInicial(proximoDueno()).pegadas.size')===2&&run("proximoEstadoInicial('otra').pegadas.size")===0);
+
+  console.log('\nUna búsqueda con muchos ramos');
+  const muchos=CAB+A+[1,2,3,4,5].map(i=>fila(91000+i,'ZZZ100'+i,1,'N','P Q',1,[['V:1','CLAS','']])).join('');
+  pegar(muchos);
+  chk('no agrega decenas de ramos',run('_proximo.ramos.length')===2);
+
+  console.log('\nSe llenó');
+  pegar(CAB+A+B);
+  run("_proximo.opcion=0;proximoGuardarHorario(0);__plan=S.horariosGuardados[0];_proximo.guardado=__plan.id;proximoMarcarInscrito(__plan.id,'QQQ5002',true);_proximo.guardado=__plan.id");
+  const plan=plano(run('S.horariosGuardados[0].ramos.map(r=>[r.sigla,r.nrc])')),nrc=plan.find(x=>x[0]==='TST5001')[1],inscrito=plan.find(x=>x[0]==='QQQ5002')[1];
+  run(`proximoSeLleno('TST5001',${nrc})`);
+  const c=plano(run('proximoResultadoActual().resultado.combinaciones.map(c=>c.ramos.map(r=>[r.sigla,r.secciones.map(s=>s.nrc)]))'));
+  chk('rearma sin la sección llena y sin mover lo inscrito',c.length>0&&c.every(x=>x.every(([s,n])=>s==='QQQ5002'?n[0]===inscrito:!n.includes(nrc))));
+  chk('avisa qué quedó igual',/Tus otros ramos quedan en el mismo horario/.test(run('proximoLlenasHTML(true)')));
+  chk('el plan guardado no cambia',JSON.stringify(plano(run('S.horariosGuardados[0].ramos.map(r=>[r.sigla,r.nrc])')))===JSON.stringify(plan));
+  chk('y ahí sale marcada',/la marcaste llena/.test(run('proximoSeccionesHTML(proximoComboDeGuardado(S.horariosGuardados[0]),null,S.horariosGuardados[0])')));
+  run('proximoGuardarHorario(0)');
+  chk('el plan nuevo conserva lo inscrito',plano(run('S.horariosGuardados[1].inscritos')).join()==='QQQ5002');
+  run('proximoSeLleno("TST5001",90001);proximoSeLleno("TST5001",90002);proximoSeLleno("TST5001",90003)');
+  run('for(const n of [90001,90002,90003])_proximo.llenas.set(n,{sigla:"TST5001",seccion:n-90000})');
+  chk('todas llenas: lo dice',/Marcaste llenas todas las secciones de TST5001/.test(run('proximoMensajeHorarios(proximoResultadoActual(),"listo")')));
+  pegar(CAB+A);
+  chk('al pegar de nuevo, las que traen cupos se desmarcan',plano(run('[..._proximo.llenas.keys()]')).join()==='90003');
+
+  // Dos ramos que solo calzan moviendo el otro.
+  run("proximoLocalOlvidar();_proximo=proximoEstadoInicial(proximoDueno());_proximo.ramos=[{sigla:'TST5001',nombre:''},{sigla:'QQQ5002',nombre:''}]");
+  pegar(CAB+fila(1001,'TST5001',1,'N','P',5,[['L:1','CLAS','']])+fila(1002,'TST5001',2,'N','P',5,[['L:2','CLAS','']])+fila(2001,'QQQ5002',1,'M','P',5,[['L:2','CLAS','']])+fila(2002,'QQQ5002',2,'M','P',5,[['L:3','CLAS',''],['V:3','CLAS','']]));
+  run("_proximo.opcion=proximoResultadoActual().resultado.combinaciones.findIndex(c=>c.ramos.some(r=>r.secciones[0].nrc===1001)&&c.ramos.some(r=>r.secciones[0].nrc===2001));proximoSeLleno('TST5001',1001)");
+  chk('si nada calza, mueve los otros y lo avisa',run('_proximo.rearme.movidos')===true&&run('proximoResultadoActual().resultado.combinaciones.length')===1&&/también mueven otros/.test(run('proximoLlenasHTML(true)')));
+  run('proximoSeLleno("TST5001",1001)');
+  // La única que calza sin mover nada está sin cupos: mejor mover el otro.
+  run("_proximo.secciones.get(proximoPeriodo()+'|TST5001').push({nrc:1003,sigla:'TST5001',seccion:3,horario:[{dias:['J'],modulo:1,tipo:'CLAS'}],vacantes_disponibles:0,profesores:[]});_proximo.opcion=proximoResultadoActual().resultado.combinaciones.findIndex(c=>c.ramos.some(r=>r.secciones[0].nrc===1001)&&c.ramos.some(r=>r.secciones[0].nrc===2001));proximoSeLleno('TST5001',1001)");
+  chk('prefiere mover un ramo antes que proponer una sin cupos',run('_proximo.rearme.movidos')===true&&run('armadorSinCupos(proximoResultadoActual().resultado.combinaciones[0])')===0);
+  run("_proximo.secciones.get(proximoPeriodo()+'|TST5001').pop();proximoSeLleno('TST5001',1001)");
+  chk('deshacer vuelve a mostrar todas',run('_proximo.llenas.size')===0&&run('proximoResultadoActual().resultado.combinaciones.length')===3);
+
+  run('proximoLocalOlvidar()');
+  chk('al cerrar sesión no queda nada en el equipo',!guardado.has('gradehub_uc_secciones')&&run('_proximo.pegadas.size')===0);
+  chk('otra U no lo ofrece',run("S.tenant='udp';proximoPegarHTML()")==='');
+  console.log(`\n${ok} OK, ${fail} FAIL`);
+  if(fail)process.exit(1);
+})();

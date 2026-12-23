@@ -9,6 +9,7 @@
     "src/app/oferta-secciones.js",
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
+    "src/app/secciones-pegadas.js",
     "src/app/armador-manual.js",
     "src/app/compartir-horario.js",
     "src/app/arma-tu-horario.js",
@@ -183,6 +184,7 @@
     "src/hojas/programa-pdf.js",
     "src/hojas/calificar-ramo.js",
     "src/hojas/calificar-profesor.js",
+    "src/hojas/pegar-buscacursos.js",
     "src/hojas/fin-de-archivo.js"
   ],
   "plan-carrera.js": [

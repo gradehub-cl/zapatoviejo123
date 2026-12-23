@@ -62,6 +62,7 @@ async function cerrarSesion(){
   if(typeof _reintentoSubida!=='undefined'){clearTimeout(_reintentoSubida);_reintentoSubida=null;_fallosSubida=0;}
   if(typeof olvidarUrlCanvasIcs==='function')olvidarUrlCanvasIcs();
   if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();
+  if(typeof proximoLocalOlvidar==='function')proximoLocalOlvidar();
   S=freshState();
   // Las pestañas de profesor y admin son de la cuenta que salió, no del navegador.
   if(typeof olvidarSesionMarketplace==='function')olvidarSesionMarketplace();

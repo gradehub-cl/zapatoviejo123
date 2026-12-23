@@ -119,6 +119,7 @@ function confirmResetApp(){
       Object.keys(localStorage).filter(k=>k.startsWith(CACHE_APARTADA_PREFIX)).forEach(k=>localStorage.removeItem(k));
     }catch(e){}
     if(typeof olvidarOfertasPautaSeccion==='function')olvidarOfertasPautaSeccion();
+    if(typeof proximoLocalOlvidar==='function')proximoLocalOlvidar();
     // Ni widgets, ni Live Activities, ni avisos de pruebas de lo que se borró:
     // al recargar sin sesión nadie más los limpia, y el iPhone seguía
     // mostrando los promedios y los amigos en la pantalla de inicio.
