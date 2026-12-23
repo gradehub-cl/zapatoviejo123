@@ -212,10 +212,26 @@ function openReportModal(ramoId,conservarBorrador=false){
       Se env\u00eda solo la estructura del ramo y tu universidad. Nunca tus notas.
     </p>
     <div class="modal-btns">
-      <button class="btn-cancel" data-accion="closeModal">Cancelar</button>
+      <button class="btn-cancel" data-accion="cancelarReporte">Cancelar</button>
       <button class="btn-confirm" id="m-rep-btn" data-accion="enviarReporte" data-args="${argsAccion(String(r.id))}">Enviar reporte</button>
     </div>`;
   openModal();
+  // La firma se toma ya pintado y solo al abrir: agregar o quitar una fila
+  // repinta con `conservarBorrador` y eso sí cuenta como cambio.
+  if(!conservarBorrador)reporteDraftInicial=firmaReporteDraft();
+}
+// Cancelar, Escape y el clic en el fondo cerraban el reporte y botaban lo
+// corregido sin preguntar (#1376), igual que pasaba en el editor de
+// ponderaciones. Si el borrador cambió desde que se abrió, se pregunta.
+let reporteDraftInicial='';
+function firmaReporteDraft(){return JSON.stringify([reporteDraft,reporteComentarioDraft]);}
+// Sin firma no se abrió ningún reporte: no hay borrador contra el cual comparar.
+function reporteAbierto(){
+  return !!reporteDraftInicial&&document.getElementById('modal').classList.contains('open')&&!!document.getElementById('m-rep-btn');
+}
+function cancelarReporte(){
+  if(firmaReporteDraft()===reporteDraftInicial){closeModal();return;}
+  showConfirm('¿Descartar los cambios?','Lo que corregiste en este reporte no se ha enviado.',closeModal,{label:'Descartar',focusCancel:true});
 }
 
 // Lo que se corrige en "Reportar pauta" también queda en el ramo de quien lo
