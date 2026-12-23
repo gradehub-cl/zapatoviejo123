@@ -89,7 +89,13 @@ chk('el plugin de vibración está instalado', !!(JSON.parse(leer('package.json'
 
 console.log('\n=== Hojas y alertas se mueven como en iOS ===');
 chk('las hojas suben con la curva y la duración de la navegación', /\.app-nativa \.modal-sheet\{transition-duration:var\(--motion-navegar\);transition-timing-function:var\(--ease-navegar\);\}/.test(css)
-  && /\.app-nativa \.modal-overlay\{[^}]*display var\(--motion-navegar\) allow-discrete/.test(css));
+  && /\.app-nativa \.modal-overlay\{[^}]*display var\(--motion-screen\) allow-discrete/.test(css));
+// Cerrar es más corto que abrir, y la hoja baja opaca: lo que se funde es el velo.
+chk('las hojas bajan más rápido de lo que suben', /\.app-nativa \.modal-overlay:not\(\.open\) \.modal-sheet\{transition-duration:var\(--motion-screen\);\}/.test(css)
+  && /\.app-nativa \.modal-overlay\.open \.modal-sheet\{transition-duration:var\(--motion-navegar\);\}/.test(css));
+chk('al cerrar se funde el velo, no la hoja con su texto', /\.modal-overlay::before\{[^}]*background:var\(--velo\);opacity:0;transition:opacity/.test(css) && !/\.modal-overlay(?:\.open)?\{opacity:/.test(css));
+chk('la ficha no suma su fundido al recorrido', /@supports\(view-transition-name:none\)\{\.app-nativa #screen-ramo\.active\{animation:none;\}\}/.test(css));
+chk('apoyar el dedo termina el recorrido y no se pierde el toque', /addEventListener\('pointerdown',\(\)=>\{if\(_navEnCurso&&_navEnCurso\.skipTransition\)_navEnCurso\.skipTransition\(\);\}/.test(app));
 chk('la alerta entra con fundido y un leve acercamiento', /@starting-style\{\s*\.app-nativa \.confirm-overlay\.open\{opacity:0;\}\s*\.app-nativa \.confirm-overlay\.open \.confirm-box\{transform:scale\(1\.08\);\}/.test(css));
 chk('las hojas enfocan su campo con enfocarEnHoja, no con un focus a los 100 ms', !/setTimeout\(\(\)=>(document\.getElementById\('[^']+'\)|\{?inp)\.focus\(\)/.test(app) && (app.match(/enfocarEnHoja\(/g) || []).length >= 6); // la hoja de «Nota mínima» se juntó con el simulador (2026-10-23)
 chk('en la app el foco no desplaza la página y espera a que la hoja termine de subir', /if\(enAppNativa\(\)\)\{try\{el\.focus\(\{preventScroll:true\}\)/.test(app) && /setTimeout\(ir,subiendo\?Math\.max\(100,dura\):100\)/.test(app));
@@ -109,6 +115,7 @@ chk('barra de pestañas flotante y translúcida', /\.app-nativa \.bottom-nav\{[^
 chk('opaca con Reducir transparencia y con más contraste', /prefers-reduced-transparency:reduce\)\{\s*\.app-nativa \.bottom-nav\{background:var\(--bg2\);backdrop-filter:none/.test(css)
   && /prefers-contrast:more\)\{\s*\.app-nativa \.bottom-nav\{background:var\(--bg2\);backdrop-filter:none/.test(css));
 chk('sin seleccionar texto ni menú de mantener presionado, salvo en campos', /\.app-nativa body\{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;\}/.test(css) && /\.app-nativa input,\.app-nativa textarea/.test(css));
+chk('Simular mis notas llena la pantalla', /@media\(max-width:767px\)\{\.app-nativa #modal \.modal-sheet:has\(\.sim-cats\)\{max-height:none;\}\}/.test(css));
 chk('sin zoom en la app (la web lo conserva)', /maximum-scale=1, user-scalable=no/.test(html) && /<meta name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"\/>/.test(html));
 chk('sin vista previa al mantener presionado un enlace', JSON.parse(leer('capacitor.config.json')).ios.allowsLinkPreview === false);
 
