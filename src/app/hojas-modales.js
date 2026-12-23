@@ -115,9 +115,16 @@ function openModal(){
   fondoInerteModal(true);
   const sheet=document.querySelector('.modal-sheet');
   const contenido=document.getElementById('modal-content');
-  const titulo=contenido&&typeof contenido.querySelector==='function'?contenido.querySelector('.modal-title,#modal-titulo'):null;
+  let titulo=contenido&&typeof contenido.querySelector==='function'?contenido.querySelector('.modal-title,#modal-titulo'):null;
   // El título puede ser un encabezado propio con id «modal-titulo» y sin la
   // clase («Encuentra tu apoyo»): sin mirarlo, el diálogo se llamaba «Ventana».
+  // Si no hay ninguno de los dos, vale el primer encabezado a la vista: varias
+  // hojas traen su `h2` o `h3` sin la clase y VoiceOver las anunciaba como
+  // «Ventana» (#1376). Uno con `hidden`, o dentro de un `[hidden]`, no cuenta.
+  if(!titulo&&contenido&&typeof contenido.querySelectorAll==='function'){
+    titulo=[...contenido.querySelectorAll('h1,h2,h3,[role=heading]')]
+      .find(h=>!(typeof h.closest==='function'&&h.closest('[hidden]')))||null;
+  }
   if(sheet&&typeof sheet.setAttribute==='function'){
     if(titulo){
       if(!titulo.id)titulo.id='modal-titulo';
