@@ -5792,6 +5792,9 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 /* Canvas web: la URL es un campo táctil como el resto de Ajustes. */
 #s-canvas-ics input[type=url]{width:100%;min-height:44px;padding:12px;background:var(--bg2);color:var(--fg);border:1px solid var(--border);border-radius:var(--radius,12px);font:inherit;font-size:1rem;box-sizing:border-box;}
 #s-canvas-ics input[type=url]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+/* El error de la URL se ve como error en la web y Android, no gris como la ayuda (#1376). */
+#s-canvas-ics input[type=url][aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
+#s-canvas-ics-estado.es-error{color:var(--red);}
 #s-canvas-ics button{min-width:44px;min-height:44px;}
 #s-canvas-ics .canvas-pasos{padding-left:20px;color:var(--fg2);font-size:.8125rem;line-height:1.6;}
 
