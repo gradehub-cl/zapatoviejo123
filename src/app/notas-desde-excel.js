@@ -229,8 +229,9 @@ function abrirNotasDesdeExcel(conservarTexto){
     <p class="modal-desc">En Excel, Numbers o Google Sheets, selecciona las celdas con tus ramos, evaluaciones y notas, cópialas y pégalas acá. Antes de guardar vas a ver dónde queda cada una.</p>
     <textarea id="m-excel-texto" class="horario-importar-texto" rows="6" maxlength="${EXCEL_MAX_TEXTO}" autocomplete="off" autocapitalize="none" spellcheck="false"
       aria-label="Celdas copiadas de tu planilla" aria-describedby="m-excel-aviso" placeholder="Cálculo II&#9;I1&#9;5,4"
-      data-al-escribir="habilitarSiHayTexto" data-args="[&quot;m-excel-leer&quot;,&quot;$this&quot;]">${esc(excelTextoPegado)}</textarea>
-    <p class="settings-help" id="m-excel-aviso" role="status" aria-live="polite">El texto no sale de tu dispositivo.</p>
+      data-al-escribir="alEscribirNotasExcel" data-args="[&quot;$this&quot;]">${esc(excelTextoPegado)}</textarea>
+    <p class="calif-error" id="m-excel-error" role="alert"></p>
+    <p class="settings-help" id="m-excel-aviso">El texto no sale de tu dispositivo.</p>
     <div class="modal-btns">
       <button type="button" class="btn-cancel" data-accion="closeModal">Ahora no</button>
       <button type="button" class="btn-confirm" id="m-excel-leer" ${excelTextoPegado.trim()?'':'disabled'} data-accion="revisarNotasDesdeExcel">Revisar</button>
@@ -238,13 +239,27 @@ function abrirNotasDesdeExcel(conservarTexto){
   openModal();
 }
 
+// El error va aparte del aviso de privacidad, que se queda siempre, y se
+// borra apenas la persona vuelve a escribir.
+function errorNotasExcel(texto){
+  const caja=document.getElementById('m-excel-texto'),error=document.getElementById('m-excel-error');
+  if(error)error.textContent=texto||'';
+  if(!caja)return;
+  if(texto){caja.setAttribute('aria-invalid','true');caja.setAttribute('aria-describedby','m-excel-error m-excel-aviso');}
+  else{caja.removeAttribute('aria-invalid');caja.setAttribute('aria-describedby','m-excel-aviso');}
+}
+
+function alEscribirNotasExcel(campo){
+  habilitarSiHayTexto('m-excel-leer',campo);
+  errorNotasExcel('');
+}
+
 function revisarNotasDesdeExcel(){
   const caja=document.getElementById('m-excel-texto');
   excelTextoPegado=String((caja&&caja.value)||'').slice(0,EXCEL_MAX_TEXTO);
   const notas=excelExtraer(excelTextoPegado);
-  const aviso=document.getElementById('m-excel-aviso');
   if(!notas.length){
-    if(aviso)aviso.textContent='No encontramos notas. Copia también la columna con el nombre de cada evaluación.';
+    errorNotasExcel('No encontramos notas. Copia también la columna con el nombre de cada evaluación.');
     return;
   }
   excelBorrador={notas:excelCalzar(notas,S.ramos)};
@@ -275,13 +290,17 @@ function renderRevisionExcel(){
         <option value="">No agregar</option>${(ramo.categorias||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}
       </select></li>`;
   }).join('');
-  const sinRamo=calzadas.filter(n=>n.estado==='sin_ramo');
-  const ramosSinCalce=[...new Set(sinRamo.map(n=>n.ramo||'Sin ramo'))];
+  // Sin la columna del ramo (y con dos o más ramos) no sabemos de cuál son:
+  // eso se dice aparte, no como un ramo llamado «Sin ramo».
+  const sinRamo=calzadas.filter(n=>n.estado==='sin_ramo'&&n.ramo);
+  const sinColumnaRamo=calzadas.filter(n=>n.estado==='sin_ramo'&&!n.ramo).length;
+  const ramosSinCalce=[...new Set(sinRamo.map(n=>n.ramo))];
   const total=lista.length;
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Revisa antes de guardar</div>
     ${filasListas||'<p class="modal-desc">Ninguna nota calzó sola con tus evaluaciones.</p>'}
     ${sinEval.length?`<section class="excel-ramo"><h3>Elige dónde va</h3><ul class="excel-asignar">${filasSinEval}</ul></section>`:''}
+    ${sinColumnaRamo?`<p class="settings-help">No sabemos de qué ramo ${sinColumnaRamo===1?'es esta nota':`son estas ${sinColumnaRamo} notas`}: copia también la columna con el nombre del ramo.</p>`:''}
     ${ramosSinCalce.length?`<p class="settings-help">No encontramos ${ramosSinCalce.length===1?'este ramo':'estos ramos'} en tu semestre, así que no se agrega${sinRamo.length===1?'':'n'} ${sinRamo.length===1?'su nota':`sus ${sinRamo.length} notas`}: ${ramosSinCalce.map(esc).join(', ')}.</p>`:''}
     <p class="settings-help">Si una evaluación ya tiene nota, se queda como está.</p>
     <div class="modal-btns">
