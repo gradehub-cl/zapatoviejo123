@@ -6,9 +6,9 @@ let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
 const HOY=new Date(2026,11,23,12).getTime(),DIA=864e5;
-function telefono({plugin=true,nativa=true,notas=[5,5,5,5,5],primerDia='2026-12-01',ultima=null}={}){
+function telefono({plugin=true,nativa=true,notas=[5,5,5,5,5],primerDia='2026-12-01',ultima=null,wrapped=false}={}){
   const almacen={'gradehub_instalar_primer_dia:u1':primerDia,...(ultima?{gradehub_resena_pedida:ultima}:{})};
-  const t={ahora:HOY,pedidas:0,eventos:[],capa:false,ficha:false,tab:'home',profesor:false,oyentes:{},timers:new Map(),almacen};
+  const t={ahora:HOY,pedidas:0,eventos:[],capa:false,ficha:false,tab:'home',wrapped,visto:false,profesor:false,oyentes:{},timers:new Map(),almacen};
   let id=0;
   class Fecha extends Date{constructor(...a){a.length?super(...a):super(t.ahora);}static now(){return t.ahora;}}
   const ctx={
@@ -18,6 +18,7 @@ function telefono({plugin=true,nativa=true,notas=[5,5,5,5,5],primerDia='2026-12-
       querySelector:s=>t.ficha&&s.includes('#screen-ramo.active')?{}:null,documentElement:{classList:{contains:()=>false}}},
     setInterval:f=>{t.timers.set(++id,f);return id;},clearInterval:i=>t.timers.delete(i),
     enAppNativa:()=>nativa,esCuentaProfesor:()=>t.profesor,capaAbiertaNativa:()=>t.capa,
+    WRAPPED_PERIODO:'2026-2',wrappedEnEsteDispositivo:()=>nativa,wrappedDisponible:()=>t.wrapped,ramosWrapped:()=>({}),cierreVisto:()=>t.visto,
     claveVisitaInstalar:()=>'gradehub_instalar_primer_dia:u1',
     lsLeer:k=>almacen[k]??null,lsEscribir:(k,v)=>{almacen[k]=v;},track:(n,p)=>t.eventos.push([n,p]),
     S:{onboardingDone:true,ramos:[{categorias:[{notas:notas.map(valor=>({valor}))}]}],historial:[]},currentTab:'home',
@@ -56,6 +57,32 @@ t.capa=false;t.pasan(10);chk('sale al cerrarla',t.pedidas===1);
 
 t=telefono();t.tab='agenda';t.momento();t.pasan(601);t.tab='home';t.pasan(60);
 chk('pasados 10 minutos se deja para otra vez',t.pedidas===0&&t.timers.size===0);
+
+console.log('\n=== El Wrapped ===');
+t=telefono({wrapped:true});t.momento('nota');t.pasan(60);
+chk('sin ver el Wrapped, una nota no gasta el turno',t.pedidas===0&&!t.almacen.gradehub_resena_pedida);
+t.visto=true;t.momento('wrapped');t.pasan(1);
+chk('al cerrarlo no sale encima de la animación',t.pedidas===0);
+t.pasan(2);
+chk('sale a los 2 segundos, ya en Inicio',t.pedidas===1&&t.eventos[0][1].momento==='wrapped');
+t.momento('nota');t.pasan(60);chk('y no se repite con la próxima nota',t.pedidas===1);
+t=telefono({wrapped:true});t.visto=true;t.momento('nota');t.pasan(30);
+chk('quien ya lo vio y sigue anotando, tras la nota',t.pedidas===1);
+chk('archivar sin verlo también pide',tras({wrapped:true},'archivo').pedidas===1);
+chk('fuera de la temporada, tras la nota',tras({wrapped:false}).pedidas===1);
+{
+  const pres=leer('src/render-main/wrapped-presentacion.js'),i=pres.indexOf('function cerrarWrapped('),cerrar=pres.slice(i,pres.indexOf('\n}',i)+2);
+  const cierra=w=>{
+    const momentos=[],c={document:{removeEventListener(){}},clearTimeout(){},avanceWrapped(){},track(){},teclaWrapped(){},cerrarMusicaWrapped(){},movimientoReducido:()=>true,
+      momentoResena:m=>momentos.push(m+(c._wrapped?' con el Wrapped abierto':'')),_wrapped:{slides:[{},{},{}],i:0,version:'v',ov:{remove(){}},fondo:[],...w}};
+    vm.createContext(c);vm.runInContext(cerrar+'\ncerrarWrapped()',c);return momentos.join();
+  };
+  chk('verlo entero avisa, ya cerrado',cierra({llego:2,i:2})==='wrapped');
+  chk('verlo entero y devolverse también',cierra({llego:2,i:0})==='wrapped');
+  chk('salirse a la mitad no',cierra({llego:1,i:1})==='');
+  chk('reabrir la hoja desde Perfil no',cierra({llego:2,alFinal:true})==='');
+  chk('la vista previa del admin no',cierra({llego:2,vistaPrevia:true})==='');
+}
 
 console.log('\n=== A quién ===');
 chk('con puros rojos se pide igual que con puros sietes',tras({notas:[1.5,2,2.2,3,1]}).pedidas===1&&tras({notas:[7,7,7,7,7]}).pedidas===1);
