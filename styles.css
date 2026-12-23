@@ -1180,7 +1180,7 @@ button.solo-parte{min-height:44px;justify-content:flex-end;padding-top:0;padding
 .add-cat-btn{display:flex;width:calc(100% - 32px);align-items:center;justify-content:center;gap:8px;margin:4px 16px 12px;padding:13px;border:1.5px dashed var(--border2);border-radius:var(--radius);background:none;font-size:0.875rem;color:var(--primary);font-weight:600;cursor:pointer;}
 @media(hover:hover) and (pointer:fine){.add-cat-btn:hover{background:var(--primary-light);}}
 /* MODAL */
-.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay{--velo:rgba(15,23,42,.45);position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;}
 /* El sheet entra desde abajo y sale por donde entró. Antes `.open` solo hacía
    `display:flex`: aparecía y desaparecía de golpe, y por acá pasa todo flujo de
    la app — agregar ramo, agregar evaluación, ajustes, el simulador.
@@ -1197,13 +1197,23 @@ button.solo-parte{min-height:44px;justify-content:flex-end;padding-top:0;padding
 
    `translateY(100%)` es la altura del propio elemento, no un número de píxeles:
    sirve igual con un sheet corto y con uno de 92vh. */
-.modal-overlay{opacity:0;transition:opacity var(--motion-fast) var(--ease-standard),display var(--motion-base) allow-discrete;}
-.modal-overlay.open{opacity:1;}
-.modal-sheet{transform:translateY(100%);transition:transform var(--motion-base) var(--ease-out);}
-.modal-overlay.open .modal-sheet{transform:translateY(0);}
+/* El fondo oscuro se funde aparte (::before) y la hoja viaja opaca: con la
+   opacidad en el overlay, al cerrar se veía la pantalla de atrás a través del
+   texto. Sube con la curva de la navegación y baja más rápido: lo que se va no
+   se hace esperar. */
+.modal-overlay{transition:display var(--motion-base) allow-discrete;}
+.modal-overlay::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--velo);opacity:0;transition:opacity var(--motion-base) var(--ease-standard);}
+.modal-overlay.open::before{opacity:1;}
+.modal-sheet{transform:translateY(100%);transition:transform var(--motion-base) var(--ease-navegar),opacity var(--motion-fast) var(--ease-standard);}
+.modal-overlay.open .modal-sheet{transform:translateY(0);opacity:1;transition-duration:var(--motion-screen),var(--motion-fast);}
 @starting-style{
-  .modal-overlay.open{opacity:0;}
+  .modal-overlay.open::before{opacity:0;}
   .modal-overlay.open .modal-sheet{transform:translateY(100%);}
+}
+/* En una pantalla ancha es una ventana al medio: no viene de ningún borde. */
+@media(min-width:768px) and (prefers-reduced-motion:no-preference){
+  html:not(.app-nativa) .modal-sheet{opacity:0;transform:scale(.97);}
+  @starting-style{html:not(.app-nativa) .modal-overlay.open .modal-sheet{opacity:0;transform:scale(.97);}}
 }
 .modal-overlay.open{display:flex;}
 /* Mientras el dedo o el resorte mandan, la transición CSS estorba: cada
@@ -2530,9 +2540,10 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .sim-section-label{margin:0 0 8px 2px;}
 .sim-cats{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-bottom:12px;
   background:var(--card);border:1px solid var(--border);border-radius:14px;}
-.sim-cat{padding:15px 16px;border-bottom:1px solid var(--border);}
+.sim-cat{padding:12px 16px;border-bottom:1px solid var(--border);}
 .sim-cat:last-child{border-bottom:0;}
 .sim-cat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;}
+.sim-cat-head:last-child{margin-bottom:0;}
 .sim-cat-name{font-size:1rem;font-weight:600;line-height:1.3;color:var(--fg);}
 .sim-cat-meta{font-size:0.75rem;color:var(--fg3);margin-top:3px;}
 .sim-cat-avg{flex:none;font-size:1.125rem;font-weight:700;font-variant-numeric:tabular-nums;}
@@ -2541,26 +2552,39 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   border-radius:8px;background:var(--muted);color:var(--fg2);font-size:0.8125rem;font-weight:600;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 .sim-chip.real{background:var(--muted);color:var(--fg2);}
-.sim-fields{display:grid;gap:10px;}
-.sim-field-row label{display:block;margin-bottom:4px;color:var(--fg2);font-size:0.8125rem;font-weight:600;}
+.sim-fields{display:grid;gap:8px;}
+.sim-field-row{display:flex;align-items:center;gap:12px;}
+.sim-field-row label{flex:1;min-width:0;color:var(--fg2);font-size:0.875rem;overflow-wrap:anywhere;}
+/* Una sola nota: nombre, porcentaje y casilla en la misma línea. */
+.sim-cat.en-linea{display:flex;align-items:center;gap:8px;}
+.sim-cat.en-linea .sim-cat-head{flex:1;min-width:0;margin:0;}
+.sim-cat.en-linea :is(.sim-cat-avg,label){display:none;}
 .sim-field-control{display:flex;align-items:center;gap:8px;}
-.sim-field-control input[type=text]{flex:1;min-width:0;min-height:44px;padding:9px 11px;border:1px solid var(--border2);border-radius:10px;
+.sim-field-control input[type=text]{width:76px;min-height:44px;padding:9px 6px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid var(--border2);border-radius:10px;
   background:var(--bg2);color:var(--fg);font:1rem var(--font-ui);outline:none;
   transition:border-color var(--motion-fast) var(--ease-standard),box-shadow var(--motion-fast) var(--ease-standard);}
+.sim-field-control input::placeholder{font-size:.875rem;}
 .sim-field-control input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 85%);}
 .sim-falta-btn:active{background:var(--muted);}
 @media(hover:hover) and (pointer:fine){.sim-falta-btn:hover{background:var(--muted);}}
 .modal-sheet:has(.sim-cats) .modal-btns{flex:none;margin-top:0;}
 .modal-sheet:has(.sim-cats) .modal-btns button{min-height:48px;}
 .modal-sheet:has(.sim-cats) #sim-commit-btn:not(:disabled){background:var(--primary);color:var(--primary-fg);}
-/* Con el teclado abierto, el resumen fijo no dejaba alto para la lista y se
-   escribía sin ver el campo: se desplaza la hoja entera. 640 px cubre lo que
-   queda con teclado hasta en el iPhone más grande (unos 610); sin teclado, el
-   más chico mide 667. */
-@media(max-width:767px) and (max-height:640px){
-  .modal-sheet:has(.sim-cats){overflow-y:auto;}
-  .modal-sheet:has(.sim-cats) #modal-content{flex:none;}
-  .sim-cats{flex:none;overflow:visible;}
+/* Con el teclado abierto en un teléfono bajo, el resumen fijo no dejaba alto
+   para la lista y se escribía sin ver el campo: se desplaza la hoja entera. */
+@media(max-width:767px) and (max-height:520px){
+  .modal-sheet:not(.sim-escribiendo):has(.sim-cats){overflow-y:auto;}
+  .modal-sheet:not(.sim-escribiendo):has(.sim-cats) #modal-content{flex:none;}
+  .modal-sheet:not(.sim-escribiendo) .sim-cats{flex:none;overflow:visible;}
+}
+/* Escribiendo: solo el promedio, lo que cambió y lo que falta, siempre a la vista. */
+@media(max-width:767px){
+  .sim-escribiendo:has(.sim-cats){padding-top:calc(10px + env(safe-area-inset-top,0px));}
+  .sim-escribiendo :is(.sim-kicker,.sim-ramo,.sim-intro,.sim-proj-label,.sim-section-label,.sim-meta,#sim-requisitos,.solo-parte){display:none;}
+  .sim-escribiendo .sim-proj{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 12px;margin-bottom:10px;padding:10px 16px;}
+  .sim-escribiendo .sim-proj-num{margin:0;font-size:1.75rem;}
+  .sim-escribiendo .sim-delta{margin:0;}
+  .sim-escribiendo .sim-needed{grid-column:1/-1;margin:0;font-size:.875rem;}
 }
 .sim-falta-btn:focus-visible,.sim-falta-x:focus-visible,.sim-falta select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 @media(min-width:768px){
@@ -3292,7 +3316,8 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
      app. Sin transición el @starting-style deja de tener efecto y el sheet
      aparece quieto; el fundido del overlay —que es quien lleva el
      display:allow-discrete— sigue abriendo y cerrando igual. */
-  .modal-sheet{transform:none;transition:none;}
+  .modal-sheet{transform:none;opacity:0;transition:opacity var(--motion-fast) var(--ease-standard);}
+  @starting-style{.modal-overlay.open .modal-sheet{opacity:0;}}
 
   /* El toast entra deslizándose Y con opacidad: se queda con la opacidad. */
   .toast,.toast.show{transform:translateX(-50%);}
@@ -3382,11 +3407,11 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
    le sirve un borde que se apoya en la transparencia para insinuarse. */
 @media(prefers-reduced-transparency:reduce){
   .topbar,.bottom-nav{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none;}
-  .modal-overlay{background:rgba(15,23,42,.82);}
+  .modal-overlay{--velo:rgba(15,23,42,.82);}
 }
 @media(prefers-contrast:more){
   .topbar,.bottom-nav{background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none;}
-  .modal-overlay{background:rgba(15,23,42,.9);}
+  .modal-overlay{--velo:rgba(15,23,42,.9);}
   .modal-sheet{border:1px solid var(--fg3);}
   .ramo-row,.insight-card,.stat-card,.eval-row,.eval-group{border-color:var(--fg3);}
 }
@@ -8975,6 +9000,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .ah-ramo-nombre{font-size:.9375rem;font-weight:600;color:var(--fg);}
 :root .ah-ramo-meta{grid-column:2;font-size:.75rem;color:var(--fg2);}
 :root .ah-ramo.hecho .ah-ramo-nombre{color:var(--fg2);}
+:root .ah-respaldo{grid-column:2/-1;}
+:root .ah-respaldo .px-otra{flex-wrap:wrap;}
+:root .ah-respaldo .px-fijar{display:inline-flex;align-items:center;margin:0;}
 :root .ah-copiar{width:100%;min-height:44px;}
 :root .ah-vacio h2{margin:8px 0 6px;font-size:1.25rem;color:var(--fg);}
 :root .ah-vacio p{margin:0 0 16px;font-size:.875rem;color:var(--fg2);line-height:1.45;}
@@ -9453,7 +9481,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
    de rápido que todo lo demás. El overlay espera a que la hoja termine de bajar
    antes de esconderse. Con movimiento reducido la hoja sigue sin desplazarse. */
 .app-nativa .modal-sheet{transition-duration:var(--motion-navegar);transition-timing-function:var(--ease-navegar);}
-.app-nativa .modal-overlay{transition:opacity var(--motion-base) var(--ease-standard),display var(--motion-navegar) allow-discrete;}
+.app-nativa .modal-overlay:not(.open) .modal-sheet{transition-duration:var(--motion-screen);}
+.app-nativa .modal-overlay.open .modal-sheet{transition-duration:var(--motion-navegar);}
+.app-nativa .modal-overlay{transition:display var(--motion-screen) allow-discrete;}
 
 /* Navegar como en iOS (HIG Motion; transicionNativa en app.js). Abrir un ramo
    lo empuja desde la derecha mientras Inicio se corre un tercio y se oscurece;
@@ -9461,6 +9491,12 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
    nombre y se queda quieta. Las dos fotos se mueven completas (sin el fundido
    por defecto) y la que va encima lleva una sombra en su borde. */
 .app-nativa .bottom-nav{view-transition-name:barra-pestanas;}
+/* El vidrio de la barra se copia a su grupo sin las esquinas redondas y se veía
+   un rectángulo detrás de la cápsula mientras duraba el recorrido. */
+.app-nativa::view-transition-group(barra-pestanas){border-radius:999px;}
+/* La ficha ya entra con el recorrido: con su fundido propio encima, llegaba
+   transparente y los dos textos se veían cruzados. */
+@supports(view-transition-name:none){.app-nativa #screen-ramo.active{animation:none;}}
 .app-nativa[data-nav="push"]::view-transition-old(root),.app-nativa[data-nav="push"]::view-transition-new(root),.app-nativa[data-nav="pop"]::view-transition-old(root),.app-nativa[data-nav="pop"]::view-transition-new(root){mix-blend-mode:normal;}
 .app-nativa[data-nav="push"]::view-transition-old(root){animation:navSaleIzq var(--motion-navegar) var(--ease-navegar) both;}
 .app-nativa[data-nav="push"]::view-transition-new(root){animation:navEntraDer var(--motion-navegar) var(--ease-navegar) both;box-shadow:-12px 0 32px rgba(0,0,0,.18);}
@@ -9693,8 +9729,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa .avisos-canvas>p{margin:.25rem 0;font-size:.8125rem;line-height:1.4;color:var(--fg2)}
 .app-nativa .avisos-canvas article p{white-space:pre-line;line-height:1.5;margin:.55rem 0}
 .app-nativa .avisos-canvas button,.app-nativa .avisos-canvas a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-right:.5rem;padding:.25rem .5rem;background:transparent;border:0;color:var(--fg);font:inherit;text-decoration:underline;cursor:pointer}
-.app-nativa #avisos-canvas-inicio>button{display:flex;width:100%;justify-content:space-between;margin:0;padding:0 .25rem;text-decoration:none;font-weight:600;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
-.app-nativa #avisos-canvas-inicio>button::after{content:"";width:7px;height:7px;margin-right:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+.app-nativa #avisos-canvas-inicio>button{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;gap:2px 12px;margin:0;padding:.5rem .25rem;text-align:left;text-decoration:none;font-weight:600;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+.app-nativa #avisos-canvas-inicio>button>small{grid-row:2;overflow:hidden;font-size:.8125rem;font-weight:400;line-height:1.4;color:var(--fg2);text-overflow:ellipsis;white-space:nowrap}
+.app-nativa #avisos-canvas-inicio>button::after{grid-area:1/2/span 2;content:"";width:7px;height:7px;margin-right:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
 .app-nativa .avisos-canvas article button,.app-nativa .avisos-canvas article a{margin-left:-.5rem;margin-right:.85rem;font-size:.875rem;text-underline-offset:.18em}
 .app-nativa .avisos-canvas h3{font-size:1.125rem}
 .app-nativa .avisos-canvas .avisos-canvas-todos{margin-left:-.5rem;font-weight:600;text-underline-offset:.18em}

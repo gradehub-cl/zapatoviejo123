@@ -93,7 +93,9 @@ function planesProximoSemestre(estado=S){
 }
 function planParaTomas(estado=S){
   const del=planesProximoSemestre(estado);
-  return del.find(g=>g.nombre==='Plan A')||del[0]||null;
+  // En plena toma, el que ya se está inscribiendo: puede ser el Plan B.
+  const n=g=>(g.inscritos||[]).length,enCurso=del.filter(n).sort((a,b)=>n(b)-n(a))[0];
+  return enCurso||del.find(g=>g.nombre==='Plan A')||del[0]||null;
 }
 // Miniatura de la grilla: un cuadrito de color por bloque, sin texto.
 function miniPlanHTML(g){
@@ -172,7 +174,10 @@ function pintarTomasInicio(ver=tomasDisponible()){
       <span class="tomas-plan-texto"><strong>${esc(g.nombre)}</strong><span class="px-num">${g.ramos.length} ramo${g.ramos.length===1?'':'s'}${listos?` · ${listos} de ${g.ramos.length} inscritos`:''}</span><span class="tomas-plan-ver">${g.ramos.some(r=>r.nrc)?'Ver horario y NRC':'Ver horario'}</span></span>
       <span class="chevron-r" aria-hidden="true">›</span></button>
       <button type="button" class="tomas-agregar" data-tomas-compartir>Compartir con mi grupo</button>`;
-  }
+  // Con ramos sin archivar o en TAV no están los pasos ni la pestaña «Arma tu
+  // horario»: sin esto no había cómo llegar al armador para la toma.
+  }else if(!entre&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible())
+    plan=`<button type="button" class="tomas-agregar" data-tomas-armar>Arma tu horario de ${esc(proximoPeriodo())}</button>`;
   caja.innerHTML=`<h2 class="tomas-titulo" id="tomas-titulo">Tu próximo semestre</h2>
     <div class="tomas-tarjeta">
       <div class="tomas-destacado" role="status">${destacado}</div>
@@ -187,6 +192,7 @@ function pintarTomasInicio(ver=tomasDisponible()){
   caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>quitarToma(tomasEditando));
   caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();guardarToma(ev.target);});
   caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});abrirPlanDeToma();});
+  caja.querySelector('[data-tomas-armar]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_armar',{});abrirPlanDeToma();});
   caja.querySelector('[data-tomas-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'inicio'));
   caja.hidden=false;
   return true;
@@ -198,7 +204,10 @@ function abrirPlanDeToma(){
   const g=planParaTomas();
   if(typeof armaHorarioActivo==='function'&&armaHorarioActivo()){
     if(g&&typeof armaHorarioSel!=='undefined')armaHorarioSel=g.id;
-    showTab('agenda');return;
+    showTab('agenda');
+    // En computador la pestaña es el armador: queda en el plan, no en la última búsqueda.
+    if(g&&typeof proximoEsAncho==='function'&&proximoEsAncho()&&proximoGuardadoVisto()?.id!==g.id)proximoAbrirGuardado(g.id);
+    return;
   }
   if(g&&typeof armaHorarioCambiar==='function'){armaHorarioCambiar(g.id);return;}
   if(typeof abrirProximoSemestre==='function'&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()){abrirProximoSemestre();return;}
@@ -347,7 +356,10 @@ function idAvisoToma(id,fase){
 }
 // La noche anterior a las 20:00 y 15 minutos antes. Función pura.
 function avisosDeTomas(estado=S,ahora=Date.now()){
-  const plan=planParaTomas(estado),nrc=plan&&(!plan.manual||plan.ramos.some(r=>r.nrc))?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
+  const plan=planParaTomas(estado),listos=new Set(plan?.inscritos||[]),faltan=plan?plan.ramos.filter(r=>!listos.has(r.sigla)):[];
+  const nombres=faltan.length<=3?proximoLista(faltan.map(r=>r.nombre||r.sigla)):`${faltan.length} ramos`;
+  const nrc=!plan?'':plan.ramos.length&&!faltan.length?` Ya tienes inscrito todo tu ${plan.nombre}.`:listos.size?` Te ${faltan.length===1?'falta':'faltan'} ${nombres}.`
+    :!plan.manual||plan.ramos.some(r=>r.nrc)?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
   return tomasOrdenadas(estado).flatMap(t=>{
     const noche=new Date(t.inicio);noche.setDate(noche.getDate()-1);noche.setHours(20,0,0,0);
     const nombre=t.nombre.toLowerCase();
