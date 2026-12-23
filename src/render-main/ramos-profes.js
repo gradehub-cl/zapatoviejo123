@@ -494,12 +494,12 @@ function comentariosProfeHTML(lista,{destacar=false}={}){
   const max=destacar?5:4,resto=lista.length-max;
   return `<ul class="rp-comentarios" aria-label="Lo que más dicen de sus clases">${lista.map((e,i)=>`<li${i>=max?' hidden':''}${destacar&&i===0?' class="fp-top"':''}>${esc(e.texto)} <small>${e.n}</small></li>`).join('')}${resto>0?`<li><button type="button" class="rp-comentarios-mas" data-rp-mas aria-label="Ver ${resto} más">+${resto} más</button></li>`:''}</ul>`;
 }
-// Mientras llegan sus ramos (solo app): la forma de lo que pinta
+// Mientras llegan sus ramos (web y app): la forma de lo que pinta
 // `contenidoFichaProfeHTML` (el bloque de estrellas, el título «Sus ramos» y
 // dos filas con nombre, sigla y línea), para que la hoja no salte (HIG:
-// Loading). En la web sigue el texto de siempre.
+// Loading). El texto solo queda de respaldo si falta `esqueletoHTML`.
 function cargandoFichaProfeHTML(){
-  if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'))return '<p role="status">Cargando sus ramos…</p>';
+  if(typeof esqueletoHTML!=='function')return '<p role="status">Cargando sus ramos…</p>';
   const fila='<div class="esq-fila"><span class="esq esq-barra"></span><span class="esq esq-barra"></span><span class="esq esq-barra"></span></div>';
   return esqueletoHTML('Cargando sus ramos',`<div class="fp-arriba"><span class="esq esq-bloque"></span></div><span class="esq esq-barra fp-esq-titulo"></span><div class="fp-ramos">${fila+fila}</div>`,'fp-esqueleto');
 }
