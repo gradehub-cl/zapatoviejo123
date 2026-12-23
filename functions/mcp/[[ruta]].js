@@ -15,7 +15,7 @@
 // pueda pegar en el lugar equivocado, y desconectar desde Ajustes lo corta de
 // verdad.
 
-import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto, validarCambioClase, validarSemestresAnteriores } from './herramientas.js';
+import { HERRAMIENTAS, NOMBRES, validarPropuestaPauta, validarPropuestaNotas, validarPropuestaRamos, validarPropuestaFechas, validarPropuestaAjustes, tieneReglasPrograma, validarAviso, validarPropuestaHorario, validarPropuestaDatosRamo, textoCorto, validarCambioClase, validarSemestresAnteriores, fechaExiste } from './herramientas.js';
 import motorCompartido from '../../engine.js';
 import { consultarCanvas } from './canvas-lecturas.js';
 import { CuerpoDemasiadoGrande, leerJson } from '../canvas-conexion.js';
@@ -888,7 +888,7 @@ async function guardarPropuestaMarca(token, estado, args, tipo) {
   if (!textoCorto(args.fuente, 500)) return { error: 'Propuesta inválida: di de dónde salió el dato.' };
   if (!textoCorto(args.evaluacion, 120)) return { error: 'Propuesta inválida: indica la evaluación como sale en ver_ramo.' };
   if (args.casilla != null && !(Number.isInteger(args.casilla) && args.casilla >= 1 && args.casilla <= 100)) return { error: 'Propuesta inválida: la casilla es un entero desde 1.' };
-  if (tipo === 'recorreccion' && args.hasta != null && (typeof args.hasta !== 'string' || !FECHA_OK.test(args.hasta) || Number.isNaN(Date.parse(args.hasta + 'T12:00:00Z')))) return { error: 'Propuesta inválida: «hasta» va como AAAA-MM-DD.' };
+  if (tipo === 'recorreccion' && args.hasta != null && (typeof args.hasta !== 'string' || !fechaExiste(args.hasta))) return { error: 'Propuesta inválida: «hasta» va como AAAA-MM-DD.' };
   const sinCalce = validarEvaluacionesDePropuesta(ramo, [{ evaluacion: args.evaluacion, casilla: args.casilla ?? null }]);
   if (sinCalce) return { error: sinCalce };
   const cat = (ramo.categorias || []).find(c => norm(c.nombre) === norm(args.evaluacion));
