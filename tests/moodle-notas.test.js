@@ -65,6 +65,16 @@ assert.equal(run('notaDesdeCanvas(tareasCursoMoodle(curso)[5])'),null,'una nota 
 const control=JSON.parse(run('JSON.stringify(notaDesdeCanvas(tareasCursoMoodle(curso)[2]))'));
 assert.deepEqual(control.puntos,{obtenido:42,total:60},'un puntaje se pasa a nota con la exigencia del ramo');
 
+// Un valor entre 1 y 7 es nota solo si la escala llega a 7 o es la que Moodle
+// pone por defecto. 6 de 10 no es un 6,0: mostraría una nota mejor que la real.
+const leerFila=(nota,rango)=>JSON.parse(run(`JSON.stringify(notaDesdeCanvas(tareaDesdeFilaMoodle({id:'1',nombre:'Quiz',nota:'${nota}',rango:'${rango}'},'')))`));
+for(const [nota,rango,total] of [['6,00','0,00–10,00',10],['5','0–5',5],['1','0–1',1],['7','0–60',60]]){
+  const l=leerFila(nota,rango);
+  assert.equal(l.valor,null,`${nota} en ${rango} es puntaje`);
+  assert.deepEqual(l.puntos,{obtenido:Number(nota.replace(',','.')),total});
+}
+for(const rango of ['0–7','1–7','0–100','0–150'])assert.equal(leerFila('5,5',rango).valor,5.5,`5,5 en ${rango} es la nota`);
+
 // Curso → ramo por nombre (la UAI no tiene siglas).
 assert.equal(run(`ramoDeCursoMoodle(curso,S.ramos).id`),'micro');
 assert.equal(run(`ramoDeCursoMoodle({nombre:'Macroeconomía avanzada'},S.ramos).id`),'macro');
@@ -85,6 +95,19 @@ run(`abrirRevisionNotasCanvas(${JSON.stringify(r.propuestas)},0,'Webcursos')`);
 assert.match(modal.innerHTML,/Notas de Webcursos/);
 run('terminarNotasCanvas()');
 assert.equal(run('fuenteNotasRevision'),'Canvas','al cerrar vuelve a Canvas para la próxima lectura');
+
+// Las partes incompletas nombran el portal desde el paso mismo, no «Canvas».
+run(`var _openReal=openModal,_abrirReal=abrirRevisionNotasCanvas,vistas=null;openModal=()=>{};
+  abrirRevisionNotasCanvas=p=>{vistas=p;};
+  var ramosReales=S.ramos;S.ramos=[{id:'par',nombre:'Partes',categorias:[{id:'p',nombre:'Pruebas',peso:100,slots:1,notas:[]}]}];
+  var parte=(id,n,nota)=>tareaDesdeFilaMoodle({id,nombre:'Prueba 1 (Pregunta '+n+')',nota,rango:'1–7',categoria:'Pruebas'},'');
+  _moodleTodo={cursos:[{ramoId:'par',conNota:1,tareas:[parte('1',1,'6,0'),parte('2',2,'-')]}]};`);
+assert.equal(run('pasoNotasMoodle()'),true);
+assert.match(run('vistas.find(p=>p.incompleta).crudo'),/en Webcursos$/);
+run(`fuenteNotasRevision='Canvas';_moodleTodo={cursos:[]};`);
+assert.equal(run('pasoNotasMoodle()'),false);
+assert.equal(run('fuenteNotasRevision'),'Canvas','un paso sin notas no deja el nombre del portal pegado');
+run('openModal=_openReal;abrirRevisionNotasCanvas=_abrirReal;S.ramos=ramosReales;_moodleTodo=null;');
 
 // El canvasId «w…» pasa la normalización: al reimportar se reconoce.
 assert(/\^p\?\\w\{1,40\}\$/.test(leer('src/app/persistencia-y-normalizacion.js')));
