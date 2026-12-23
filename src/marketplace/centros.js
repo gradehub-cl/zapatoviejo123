@@ -540,7 +540,7 @@ function fechaCortaCentro(iso,opciones){
   const dia=d.getDate()+' '+d.toLocaleDateString('es-CL',{month:'short'}).replace('.','');
   return opciones==='sin-dia'?dia:d.toLocaleDateString('es-CL',{weekday:'short'}).replace('.','')+' '+dia;
 }
-// Esqueleto de una lista del centro mientras llega (solo en la app; HIG:
+// Esqueleto de una lista del centro mientras llega (web y app; HIG:
 // Loading): dos filas con la forma de un ítem real, título y meta. `forma`
 // 'stat' o 'stat-fecha' arma las filas de las cifras. `role="status"` no puede
 // ir en un <li> sin romper la lista, así que va afuera con `esqueletoHTML` y el
@@ -549,7 +549,7 @@ function filasEsqueletoCentro(etiqueta,claseLista='',forma=''){
   const fila=`<li class="centro-item${forma?' centro-stat':''}">${forma==='stat-fecha'?'<span class="esq esq-barra centro-stat-fecha"></span>':''}<span class="centro-miembro-t"><span class="esq esq-barra"></span><span class="esq esq-barra corta"></span></span></li>`;
   return esqueletoHTML(etiqueta,`<ul class="centro-lista${claseLista?' '+claseLista:''}">${fila+fila}</ul>`,'centro-esqueleto'+(forma?' centro-esqueleto-stats':''));
 }
-function esqueletoCentroEnApp(){return typeof enAppNativa==='function'&&enAppNativa();}
+function hayEsqueletoCentro(){return typeof esqueletoHTML==='function';}
 function htmlEstadisticasCentro(c){
   const carreras=destinosCentro(c);
   const sel=centroCarreraVista[c.id]||'';
@@ -565,7 +565,7 @@ function htmlEstadisticasCentro(c){
   const poco='<p class="centro-ayuda">Todavía no hay suficientes cuentas de la carrera para mostrarlo sin exponer a nadie. Aparece cuando haya 30 o más.</p>';
   const fallo='<p class="centro-ayuda">No pudimos calcularlo ahora. Vuelve a abrir la pestaña en un rato.</p>';
   let choques=cargando,criticos=cargando;
-  if(esqueletoCentroEnApp()){choques=filasEsqueletoCentro('Calculando choques','centro-lista-stats','stat-fecha');criticos=filasEsqueletoCentro('Calculando ramos críticos','centro-lista-stats','stat');}
+  if(hayEsqueletoCentro()){choques=filasEsqueletoCentro('Calculando choques','centro-lista-stats','stat-fecha');criticos=filasEsqueletoCentro('Calculando ramos críticos','centro-lista-stats','stat');}
   if(est&&!est.cargando){
     const ch=est.choques,cr=est.criticos;
     if(ch.error)choques=fallo;else if(!ch.suficiente)choques=poco;else{
@@ -625,7 +625,7 @@ function htmlAyudantiasCentro(c){
   return `<h3 class="centro-seccion">Ayudantías del CA</h3>
     <p class="centro-ayuda">Les aparece en Inicio y en la ficha del ramo a quienes lo tienen, con la fecha y la sala. Hasta 7 por semana.</p>
     <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirAyudantiaCentro"${Array.isArray(lista)?'':' disabled'}>Publicar ayudantía</button>
-    ${!Array.isArray(lista)&&esqueletoCentroEnApp()?filasEsqueletoCentro('Cargando ayudantías'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
+    ${!Array.isArray(lista)&&hayEsqueletoCentro()?filasEsqueletoCentro('Cargando ayudantías'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
 }
 function abrirAyudantiaCentro(sigla,ramo){
   const c=centroActivo();if(!c)return;
@@ -828,7 +828,7 @@ function htmlEncuestasCentro(c){
   return `<h3 class="centro-seccion">Encuestas</h3>
     <p class="centro-ayuda">Pregúntale algo a tu carrera. Es anónimo: nadie sabe qué votó quién, ni ustedes. Hasta 2 por semana.</p>
     <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirEncuestaCentro"${Array.isArray(lista)?'':' disabled'}>Nueva encuesta</button>
-    ${!Array.isArray(lista)&&esqueletoCentroEnApp()?filasEsqueletoCentro('Cargando encuestas'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
+    ${!Array.isArray(lista)&&hayEsqueletoCentro()?filasEsqueletoCentro('Cargando encuestas'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista">${filas}</ul>`}`;
 }
 function abrirEncuestaCentro(){
   const c=centroActivo();if(!c)return;
@@ -1004,7 +1004,7 @@ function htmlAvisosCentro(c){
   return `<h3 class="centro-seccion">Avisos a tu carrera</h3>
     <p class="centro-ayuda num">${quedan?`Te ${quedan===1?'queda':'quedan'} ${quedan} de ${TOPE_AVISOS_CENTRO} esta semana.`:'Ya usaron los 2 avisos de esta semana.'} Les llega en Inicio a quienes estudian tu carrera, y cada uno puede silenciar al centro.</p>
     <button type="button" class="btn-confirm centro-boton-principal" data-accion="abrirAvisoCentro"${quedan&&Array.isArray(lista)?'':' disabled'}>Escribir aviso</button>
-    ${!Array.isArray(lista)&&esqueletoCentroEnApp()?filasEsqueletoCentro('Cargando avisos','centro-lista-avisos'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista centro-lista-avisos">${filas}</ul>`}
+    ${!Array.isArray(lista)&&hayEsqueletoCentro()?filasEsqueletoCentro('Cargando avisos','centro-lista-avisos'):Array.isArray(lista)&&!lista.length?'':`<ul class="centro-lista centro-lista-avisos">${filas}</ul>`}
     <p class="centro-ayuda centro-nota">Ves cuántos lo vieron, nunca quiénes.</p>`;
 }
 function abrirAvisoCentro(){
