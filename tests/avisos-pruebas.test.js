@@ -28,7 +28,7 @@ function contexto(nativa,{permiso='granted'}={}){
     localStorage:{getItem:k=>almacen.has(k)?almacen.get(k):null,setItem:(k,v)=>almacen.set(k,String(v)),removeItem:k=>almacen.delete(k)},
     navigator:{},location:{origin:'',pathname:'/',hash:''},setTimeout:f=>{f();return 1;},clearTimeout(){},console,URL};
   vm.createContext(ctx);
-  vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
+  vm.runInContext(['data.js','engine.js','app.js','herramientas.js'].map(leer).join('\n'),ctx);
   const run=c=>vm.runInContext(c,ctx);
   run(`syncToCloud=function(){};track=function(){};S.tenant='uc';S.onboardingDone=true;S.ramos=normalize({ramos:[
     {id:'a',nombre:'Cálculo Sintético',color:'#7F77DD',gates:[],categorias:[
@@ -213,7 +213,7 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('queda solo en este dispositivo, fuera de S',/"a\|i2\|\|2026-10-07":\{"valor":4/.test(a.almacen.get('gradehub_sensaciones'))&&!/sensaci/.test(a.run('JSON.stringify(S)')));
   chk('la usa en la evaluación de ese ramo que sigue sin nota',a.run(`(x=>x&&x.cat.id+':'+x.s.nota)(sensacionPendiente(S.ramos[0]))`)==='i2:5,0'&&a.run('sensacionPendiente(S.ramos[1])')===null);
   chk('una sensación vieja ya no precarga nada',a.run(`sensacionPendiente(S.ramos[0],Date.now()+4*864e5)`)===null);
-  chk('el simulador parte con esa nota de partida',/precargarSensacion\(r\)/.test(leer('app.js'))&&a.run(`SENSACIONES.map(s=>s.texto).join()`)==='Muy mal,Mal,Normal,Bien,Muy bien');
+  chk('el simulador parte con esa nota de partida',/precargarSensacion\(r\)/.test((leer('app.js')+leer('herramientas.js')))&&a.run(`SENSACIONES.map(s=>s.texto).join()`)==='Muy mal,Mal,Normal,Bien,Muy bien');
   console.log('\n=== Tu olfato ===');
   chk('sin nota todavía, no hay nada que revelar',a.run('revisarOlfato().length')===0);
   a.run(`S.ramos[0].categorias[0].notas.push({id:'g1',nombre:'Interrogación 2',valor:6.4})`);
@@ -227,7 +227,7 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('con tres pruebas hay veredicto',o.pares===3&&o.veredicto==='pesimista'&&o.filas.map(f=>f.s.texto).join()==='Mal,Bien');
   chk('una nota que llega a otra evaluación no cuenta',(()=>{a.run(`localStorage.setItem('gradehub_sensaciones',JSON.stringify({'b|c2||2026-10-07':{valor:3,fecha:Date.now(),previas:['y']}}))`);return a.run('revisarOlfato().length')===0;})());
   chk('"Tu olfato" está en Estadísticas solo en la app',a.run('ordenSecciones().includes("olfato")')===true&&/piezas\.olfato=/.test(leer('render-main.js')));
-  chk('se mide lo que engancha: responder, precargar, revelar y apagar',['sensacion_respondida','simulador_precargado','olfato_revelado','avisos_pruebas_desactivados'].every(e=>leer('app.js').includes(`track('${e}'`)));
+  chk('se mide lo que engancha: responder, precargar, revelar y apagar',['sensacion_respondida','simulador_precargado','olfato_revelado','avisos_pruebas_desactivados'].every(e=>(leer('app.js')+leer('herramientas.js')).includes(`track('${e}'`)));
 
   console.log('\n=== Tu olfato en otra escala ===');
   const u=contexto(true);
@@ -270,7 +270,7 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('sin plugin de notificaciones',w.run('avisosPruebasDisponibles()')===false);
   chk('ni "Tu olfato" en Estadísticas',w.run('ordenSecciones().includes("olfato")')===false);
   chk('activar no hace nada',(await w.run('alternarAvisosPruebas()'))===false&&!w.almacen.has('gradehub_avisos_pruebas'));
-  chk('Ajustes solo muestra la opción si hay notificaciones (la app)',/\$\{avisosPruebasDisponibles\(\)\?`[\s\S]{0,200}Avisos antes de tus evaluaciones/.test(leer('app.js')));
+  chk('Ajustes solo muestra la opción si hay notificaciones (la app)',/\$\{avisosPruebasDisponibles\(\)\?`[\s\S]{0,200}Avisos antes de tus evaluaciones/.test((leer('app.js')+leer('herramientas.js'))));
 
   console.log('\n=== Tocar el aviso ===');
   a.run(`globalThis.__abierto=[];openRamo=id=>__abierto.push('ramo:'+id);openSimuladorModal=()=>__abierto.push('simulador');`);

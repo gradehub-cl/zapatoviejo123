@@ -12,7 +12,7 @@ const raiz=__dirname+'/../';
 const stub={style:{setProperty(){},removeProperty(){}},addEventListener(){},appendChild(){},classList:{add(){},remove(){},contains(){return false}},value:'',innerHTML:'',textContent:'',focus(){},select(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelectorAll(){return[]},querySelector(){return stub},clientWidth:400,dataset:{},click(){}};
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){},addListener(){}})},document:{getElementById:()=>stub,createElement:()=>stub,addEventListener(){},documentElement:{style:{setProperty(){},removeProperty(){}},setAttribute(){},removeAttribute(){},getAttribute(){return null}},querySelector:()=>stub,querySelectorAll:()=>[],body:stub},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:''},setTimeout,clearTimeout,console};
 vm.createContext(ctx);
-['data.js','engine.js','app.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
+['data.js','engine.js','app.js','herramientas.js'].forEach(f=>vm.runInContext(fs.readFileSync(raiz+f,'utf8'),ctx));
 const g=n=>vm.runInContext(n,ctx);
 let ok=0,fail=0;const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
@@ -53,7 +53,7 @@ chk('a una evaluación pendiente sí', puede(r.categorias[1])===true);
 chk('a una que ya rendiste no', puede(r.categorias[0])===false);
 g('simState')[r.categorias[2].id]=[{id:'h',valor:4}];
 chk('ni a una con nota hipotética puesta', puede(r.categorias[2])===false);
-chk('el simulador avisa el tope antes de mostrar un resultado', /máximo de 75%/.test(fs.readFileSync(raiz+'app.js','utf8'))&&/excedente cuenta con nota 1,0/.test(fs.readFileSync(raiz+'app.js','utf8')));
+chk('el simulador avisa el tope antes de mostrar un resultado', /máximo de 75%/.test((fs.readFileSync(raiz+'app.js','utf8')+fs.readFileSync(raiz+'herramientas.js','utf8')))&&/excedente cuenta con nota 1,0/.test((fs.readFileSync(raiz+'app.js','utf8')+fs.readFileSync(raiz+'herramientas.js','utf8'))));
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail?1:0);

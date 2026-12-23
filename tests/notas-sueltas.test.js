@@ -12,7 +12,7 @@ const ctx={console,setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInte
   localStorage:{getItem:()=>null,setItem(){},removeItem(){}},document:nada(),navigator:{userAgent:'',onLine:true},location:{href:'http://x/',search:'',hash:'',pathname:'/'},matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},fetch:async()=>({ok:false})};
 ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;
 vm.createContext(ctx);
-vm.runInContext(['data.js','engine.js','app.js','app-session.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n'),ctx);
+vm.runInContext(['data.js','engine.js','app.js','herramientas.js','app-session.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n'),ctx);
 const js=s=>vm.runInContext(s,ctx);
 const usar=(f,...a)=>{ctx.__a=copia(a);return js(`(${f})(...__a)`);};
 

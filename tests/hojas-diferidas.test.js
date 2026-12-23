@@ -14,7 +14,7 @@ chk('es un bundle que termina marcándose como cargado',orden[B].at(-1)==='src/h
 chk('el HTML no lo pide al abrir',!leer('index.html').includes(B));
 chk('el service worker guarda la copia versionada',/RECURSOS_ADICIONALES = [^\n]*\|hojas\\\.js\|/.test(leer('sw.js')));
 chk('el deploy lo publica, lo declara y lo sella por contenido',leer('.github/workflows/deploy.yml').includes(' '+B+' ')
-  &&/^\/hojas\.js$/m.test(leer('_headers'))&&/DIFERIDO = [^\n]*\|hojas\)/.test(leer('bin/sellar-assets.js')));
+  &&/^\/hojas\.js$/m.test(leer('_headers'))&&/DIFERIDO = [^\n]*\|hojas[|)]/.test(leer('bin/sellar-assets.js')));
 chk('se adelanta después de abrir la app',/setTimeout\(\(\)=>\{void cargarBundleDiferido\('hojas\.js'\);\},4000\)/.test(leer('src/app/instalacion-nativa.js')));
 
 // Desde afuera solo se nombran las entradas: cualquier otra función de hojas.js

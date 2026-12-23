@@ -12,14 +12,7 @@
 // solo se usan siglas, secciones, notas, créditos, fechas y salas (nunca el
 // nombre, el RUT ni la matrícula). Docencia Web no tiene notas parciales:
 // esas siguen llegando por Canvas.
-function pluginFEN(){
-  const cap=typeof window!=='undefined'&&window.Capacitor;
-  return (typeof enAppNativa==='function'&&enAppNativa()&&cap?.Plugins?.GradeHubFEN)||null;
-}
-// Docencia Web es de la FEN: el resto de la UChile (carreras UCH-) usa U-Campus.
-function fenDocenciaDisponible(){
-  return !esCuentaProfesor()&&S.tenant==='fen'&&!(typeof usaMallaUchile==='function'&&usaMallaUchile(S.tenant,S.carrera))&&!!pluginFEN();
-}
+// `fenDocenciaDisponible` y la entrada están en entradas-herramientas.js.
 
 // ─── Lectores (funciones puras) ─────────────────────────────────────────────
 const FEN_TEXTO=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
