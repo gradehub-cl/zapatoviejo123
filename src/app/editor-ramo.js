@@ -111,7 +111,10 @@ function confirmEditRamo(){
   }
   guardarExclusionPromedio(r,'m-ramo-promedio');
   r.nombre=name;r.color=modalColor;
-  r.creditos=parseCreditos((document.getElementById('m-ramo-creditos')||{}).value);
+  // Si no se tocó el campo, los créditos quedan como estaban: el catálogo tiene
+  // ramos fuera del rango que se escribe a mano (internados de 100).
+  const creditos=((document.getElementById('m-ramo-creditos')||{}).value||'').trim();
+  if(creditos!==String(r.creditos??''))r.creditos=parseCreditos(creditos);
   const cambioSeccion=r.seccion!==seccion;
   r.seccion=seccion;
   // 50 % es lo de siempre: no se guarda. Otra exigencia queda en el ramo.
