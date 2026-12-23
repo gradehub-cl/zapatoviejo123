@@ -39,10 +39,9 @@ async function consultarEncuestaAlEntrar(){
   const uid=currentUser?.id;
   if(!uid||!S.onboardingDone||!supabaseClient||!encuestaConexion()||document.visibilityState==='hidden')return;
   if(encuestaCuenta!==uid){olvidarEncuestas();encuestaCuenta=uid;}
-  if(typeof enAppNativa==='function'&&enAppNativa()){
-    document.addEventListener('visibilitychange',comunicadoAlVolver);
-    consultarComunicadoInicio();
-  }
+  // Misma referencia de función: el navegador no la registra dos veces.
+  document.addEventListener('visibilitychange',comunicadoAlVolver);
+  consultarComunicadoInicio();
   if(encuestaIntentada)return;
   if(document.getElementById('modal')?.classList.contains('open'))return;
   encuestaIntentada=true;
@@ -166,7 +165,7 @@ function contenidoComunicadoHTML(c){
 let consultaComunicado=0;
 async function consultarComunicadoInicio(){
   const uid=currentUser?.id,version=encuestaVersion,consulta=++consultaComunicado;
-  if(!uid||!S.onboardingDone||!enAppNativa()||!encuestaConexion())return;
+  if(!uid||!S.onboardingDone||!encuestaConexion())return;
   const clave='gradehub_comunicado_cerrado_'+uid;
   const cerrado=()=>{try{return localStorage.getItem(clave);}catch(e){return null;}};
   try{
@@ -191,7 +190,7 @@ async function consultarComunicadoInicio(){
   }catch(e){} // Un comunicado opcional nunca bloquea Inicio.
 }
 function comunicadoAlVolver(){
-  if(document.visibilityState==='visible'&&typeof enAppNativa==='function'&&enAppNativa()&&encuestaCuenta===currentUser?.id)consultarComunicadoInicio();
+  if(document.visibilityState==='visible'&&encuestaCuenta===currentUser?.id)consultarComunicadoInicio();
 }
 
 async function imagenComunicado(archivo){
