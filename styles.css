@@ -1555,7 +1555,7 @@ html:not(.app-nativa) .pond-total{box-shadow:0 -14px 0 3px var(--fondo-agrupado)
 .clase-num b{font-size:1.25rem;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
 .clase-accion{margin-top:12px;width:100%;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--border2);
   border-radius:8px;background:none;color:var(--fg2);font:inherit;font-size:0.8125rem;font-weight:600;cursor:pointer;
-  transition:color var(--motion-fast) var(--ease-standard),border-color var(--motion-fast) var(--ease-standard);}
+  transition:color var(--motion-fast) var(--ease-standard),border-color var(--motion-fast) var(--ease-standard),transform var(--motion-press) var(--ease-standard);}
 @media(hover:hover) and (pointer:fine){.clase-accion:hover{color:var(--fg);border-color:var(--fg3);}}
 .clase-accion:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .clase-sin-datos{margin:10px 0 0;font-size:0.75rem;line-height:1.45;color:var(--fg3);}
@@ -6391,6 +6391,12 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .rr-valor small{font-weight:400;font-size:.75rem;color:var(--fg2);}
 .rr-bloque .rr-pocos{margin:16px 0 0;color:var(--fg2);font-size:.8125rem;}
 @media (prefers-reduced-motion:reduce){.rr-riel i,.rr-reparto i.rr-destacada{box-shadow:none;}}
+/* Algo no cargó (falloCargaHTML): la misma caja en toda la app. */
+.fallo-carga{margin:8px 0 16px;padding:16px;border:1px solid var(--border);border-radius:8px;}
+.fallo-carga p{margin:0;color:var(--fg2);font-size:.875rem;line-height:1.45;}
+.fallo-carga b{display:block;color:var(--fg);font-weight:600;}
+.fallo-carga .clase-accion{color:var(--fg);}
+.fallo-carga .clase-accion:disabled{color:var(--fg2);cursor:default;}
 .rr-vacio{padding:16px;border:1px solid var(--border);border-radius:8px;margin-bottom:20px;}
 .cat-hit-fila{border-bottom:1px solid var(--border);}
 .cat-hit-fila .cat-hit{width:100%;border-bottom:0;}

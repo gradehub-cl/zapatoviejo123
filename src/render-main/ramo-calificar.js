@@ -273,7 +273,13 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
   };
   const borrar=form.querySelector('[data-rc-borrar]');if(borrar)borrar.onclick=()=>showConfirm('¿Borrar tu opinión del ramo?','Se quitarán tus respuestas y etiquetas.',()=>guardar('ramo_calificacion_borrar',argumentosCalificarRamo(c)),{label:'Borrar',danger:true,focusCancel:true});
   enfocarEnHoja(form.querySelector('input'));return true;
- }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){caja.querySelector('[role=status]').textContent=errorCalificarRamo(e,'cargar');}return false;}
+ }catch(e){if(vigente()&&caja.querySelector('[data-rc-cerrar]')){
+  // Lo que no se arregla insistiendo se explica; lo demás se puede repetir ahí mismo.
+  const aviso=caja.querySelector('[role=status]'),texto=errorCalificarRamo(e,'cargar');
+  if(texto.startsWith('No pudimos')){
+   const fallo=document.createElement('div');aviso.replaceWith(fallo);
+   pintarFalloCarga(fallo,'tu opinión',()=>abrirCalificarRamo(r,{periodo,alVolver,desde}));
+  }else aviso.textContent=texto;}return false;}
 }
 async function ofrecerCalificarRamoTrasProfesor(r){
  const c=contextoCalificarRamo(r);if(!c)return;

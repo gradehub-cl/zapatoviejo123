@@ -522,6 +522,11 @@ function pedirEstadisticasCentro(c){
     if(typeof currentTab!=='undefined'&&currentTab==='centro')renderCentro();
   });
 }
+// Lo que falló queda guardado para no pedirlo en cada pintado: el botón lo olvida.
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',e=>{
+  const b=e.target?.closest?.('#centro-body [data-fallo-reintentar]'),c=b&&centroActivo();if(!c)return;
+  delete centroEstadisticas[claveEstadisticasCentro(c)];renderCentro();
+});
 function verCarreraCentro(clave){
   const c=centroActivo();if(!c)return;
   centroCarreraVista[c.id]=clave||'';centroGeneracionVista[c.id]=null;
@@ -560,7 +565,7 @@ function htmlEstadisticasCentro(c){
   const est=centroEstadisticas[claveEstadisticasCentro(c)];
   const cargando='<p class="centro-ayuda">Calculando…</p>';
   const poco='<p class="centro-ayuda">Todavía no hay suficientes cuentas de la carrera para mostrarlo sin exponer a nadie. Aparece cuando haya 30 o más.</p>';
-  const fallo='<p class="centro-ayuda">No pudimos calcularlo ahora. Vuelve a abrir la pestaña en un rato.</p>';
+  const fallo=falloCargaHTML('estas cifras');
   let choques=cargando,criticos=cargando;
   if(est&&!est.cargando){
     const ch=est.choques,cr=est.criticos;
