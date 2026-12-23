@@ -3168,6 +3168,8 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
    animación, es señal de que alguien agregó un sistema paralelo en vez de tocar
    este. */
 .screen.active{animation:screen-rise var(--motion-fast) var(--ease-out);}
+/* En la web del celular la ficha llega empujada, como en la app (transicionNativa). */
+@supports(view-transition-name:none){@media(max-width:600px){#screen-ramo.active{animation:none;}}}
 @keyframes screen-rise{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
 
 /* Todas las superficies tocables comparten una respuesta breve. En móvil el
@@ -10364,24 +10366,25 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa .modal-overlay.open .modal-sheet{transition-duration:var(--motion-navegar);}
 .app-nativa .modal-overlay{transition:display var(--motion-screen) allow-discrete;}
 
-/* Navegar como en iOS (HIG Motion; transicionNativa en app.js). Abrir un ramo
+/* Navegar como en iOS, en la app y en la web del celular (HIG Motion;
+   transicionNativa en app.js). Abrir un ramo
    lo empuja desde la derecha mientras Inicio se corre un tercio y se oscurece;
    Volver hace el mismo camino al revés. La barra de pestañas tiene su propio
    nombre y se queda quieta. Las dos fotos se mueven completas (sin el fundido
    por defecto) y la que va encima lleva una sombra en su borde. */
-.app-nativa .bottom-nav{view-transition-name:barra-pestanas;}
+:root[data-nav] .bottom-nav{view-transition-name:barra-pestanas;}
 /* El vidrio de la barra se copia a su grupo sin las esquinas redondas y se veía
    un rectángulo detrás de la cápsula mientras duraba el recorrido. */
 .app-nativa::view-transition-group(barra-pestanas){border-radius:999px;}
 /* La ficha ya entra con el recorrido: con su fundido propio encima, llegaba
    transparente y los dos textos se veían cruzados. */
 @supports(view-transition-name:none){.app-nativa #screen-ramo.active{animation:none;}}
-.app-nativa[data-nav="push"]::view-transition-old(root),.app-nativa[data-nav="push"]::view-transition-new(root),.app-nativa[data-nav="pop"]::view-transition-old(root),.app-nativa[data-nav="pop"]::view-transition-new(root){mix-blend-mode:normal;}
-.app-nativa[data-nav="push"]::view-transition-old(root){animation:navSaleIzq var(--motion-navegar) var(--ease-navegar) both;}
-.app-nativa[data-nav="push"]::view-transition-new(root){animation:navEntraDer var(--motion-navegar) var(--ease-navegar) both;box-shadow:-12px 0 32px rgba(0,0,0,.18);}
-.app-nativa[data-nav="pop"]::view-transition-old(root){z-index:1;animation:navSaleDer var(--motion-navegar) var(--ease-navegar) both;box-shadow:-12px 0 32px rgba(0,0,0,.18);}
-.app-nativa[data-nav="pop"]::view-transition-new(root){animation:navEntraIzq var(--motion-navegar) var(--ease-navegar) both;}
-.app-nativa[data-nav="fundido"]::view-transition-group(root){animation-duration:var(--motion-base);}
+:root[data-nav="push"]::view-transition-old(root),:root[data-nav="push"]::view-transition-new(root),:root[data-nav="pop"]::view-transition-old(root),:root[data-nav="pop"]::view-transition-new(root){mix-blend-mode:normal;}
+:root[data-nav="push"]::view-transition-old(root){animation:navSaleIzq var(--motion-navegar) var(--ease-navegar) both;}
+:root[data-nav="push"]::view-transition-new(root){animation:navEntraDer var(--motion-navegar) var(--ease-navegar) both;box-shadow:-12px 0 32px rgba(0,0,0,.18);}
+:root[data-nav="pop"]::view-transition-old(root){z-index:1;animation:navSaleDer var(--motion-navegar) var(--ease-navegar) both;box-shadow:-12px 0 32px rgba(0,0,0,.18);}
+:root[data-nav="pop"]::view-transition-new(root){animation:navEntraIzq var(--motion-navegar) var(--ease-navegar) both;}
+:root[data-nav="fundido"]::view-transition-group(root){animation-duration:var(--motion-base);}
 /* Dentro de Ajustes la barra se queda y el contenido entra desde el lado hacia
    el que se navega (entrarDesde en app.js). */
 .app-nativa .settings-shell.nav-push{animation:navContenidoDer var(--motion-screen) var(--ease-navegar) both;}
