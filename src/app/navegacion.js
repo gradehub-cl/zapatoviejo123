@@ -155,6 +155,9 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'&&typeof d
   });
 }
 
+// Cuenta las veces que se cambia de pestaña: con ella una animación de entrada
+// sabe si la persona recién llegó o si solo se repintó la pantalla.
+let _visitaPestana=0;
 function showTab(tab,skipAnim){
   if(PESTANAS.includes(tab)&&!NAV_TABS.includes(tab)){
     // La lista puede venir atrasada (recién terminó el onboarding de profesor).
@@ -168,6 +171,7 @@ function showTab(tab,skipAnim){
     NAV_TABS.forEach(t=>{const el=document.getElementById('nav-'+t);if(el){el.classList.remove('active');el.removeAttribute('aria-current');}});
     const de=currentTabIdx;
     currentTab=tab;currentTabIdx=NAV_TABS.indexOf(tab);
+    if(currentTabIdx!==de)_visitaPestana++;
     if(Math.abs(currentTabIdx-de)>1&&NAV_TABS[de])saltarPestanas(de,currentTabIdx);
     else setTabTransforms(currentTabIdx,0);
     const nb=document.getElementById('nav-'+tab);if(nb){nb.classList.add('active');nb.setAttribute('aria-current','page');}

@@ -21,10 +21,12 @@ function montar() {
       return null;
     },
   };
+  const fallos = [];
   const ctx = {
     S: { tenant: 'uc' }, currentUser: { id: 'u1' }, supabaseClient: {},
     document: { getElementById: id => id === 'modal-content' ? caja : { classList: { contains: () => true } } },
-    esc: s => String(s), normName: s => String(s).toLowerCase(), esCuentaProfesor: () => false,
+    esc: s => String(s),
+    pintarFalloCarga(caja, que, reintentar) { fallos.push({ que, reintentar }); }, normName: s => String(s).toLowerCase(), esCuentaProfesor: () => false,
     encontrarRamoParaCalificar: () => null, claveCalificarRamo: r => r.sigla,
     openModal() {}, closeModal() {}, enfocarEnHoja() {},
     cargarDificultadRamo: async () => ({ disponible: false }),
@@ -36,7 +38,7 @@ function montar() {
   };
   vm.createContext(ctx);
   vm.runInContext(trozo + '\n;this.abrirResumenRamo=abrirResumenRamo;', ctx);
-  return { ctx, cuerpo };
+  return { ctx, cuerpo, fallos };
 }
 const r = { nombre: 'Cálculo I', sigla: 'MAT1001' };
 
@@ -44,15 +46,13 @@ const r = { nombre: 'Cálculo I', sigla: 'MAT1001' };
   console.log('\n=== Opiniones que no cargan ===');
   let m = montar();
   await m.ctx.abrirResumenRamo(r);
-  chk('sin alAgregar dice que no cargaron', /No pudimos cargar las opiniones/.test(m.cuerpo.innerHTML));
+  chk('sin alAgregar dice que no cargaron y deja reintentar', m.fallos[0]?.que === 'las opiniones' && typeof m.fallos[0].reintentar === 'function');
   chk('sin alAgregar no invita a agregar el ramo', !/agregar el ramo/.test(m.cuerpo.innerHTML));
-  chk('sin alAgregar pide revisar la conexión', /Revisa tu conexión e inténtalo de nuevo/.test(m.cuerpo.innerHTML));
-  chk('conserva role="status"', /<p role="status">No pudimos/.test(m.cuerpo.innerHTML));
 
   m = montar();
   await m.ctx.abrirResumenRamo(r, { alAgregar: () => {} });
-  chk('con alAgregar sí invita a agregar el ramo', /No pudimos cargar las opiniones\. Puedes seguir y agregar el ramo igualmente\./.test(m.cuerpo.innerHTML));
-  chk('con alAgregar no pide revisar la conexión', !/Revisa tu conexión/.test(m.cuerpo.innerHTML));
+  chk('con alAgregar también se puede reintentar', m.fallos[0]?.que === 'las opiniones');
+  chk('con alAgregar sí invita a agregar el ramo', /Puedes agregar el ramo igual\./.test(m.cuerpo.innerHTML));
 
   console.log(`\n${ok} OK, ${fail} FAIL`);
   process.exit(fail ? 1 : 0);

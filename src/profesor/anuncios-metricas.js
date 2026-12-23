@@ -21,7 +21,8 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
   const salida=()=>titulo?'<div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>':'';
   raiz.innerHTML=cabecera('Espacio de profesor')+'<p class="profesor-info" role="status">Revisando tu acceso…</p>';
   const ficha=await perfilProfesorActual();
-  if(!ficha.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
+  const fallar=()=>{raiz.innerHTML=cabecera('Espacio de profesor')+'<div data-profesor-fallo></div>'+salida();pintarFalloCarga(raiz.querySelector('[data-profesor-fallo]'),'tu espacio de profesor',()=>renderEspacioProfesor(raiz,{titulo}));};
+  if(!ficha.ok){if(ficha.red)return fallar();raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(ficha.error)}</p>`+salida();return;}
   if(!ficha.perfil){renderPostulacionProfesor(raiz);return;}
   if(ficha.perfil.estado==='pendiente'){
     const mios=await misAnunciosClase();
@@ -55,7 +56,7 @@ async function renderEspacioProfesor(raiz,{titulo=true}={}){
     return;
   }
   const mios=await misAnunciosClase();
-  if(!mios.ok){raiz.innerHTML=cabecera('Espacio de profesor')+`<p class="profesor-info" role="alert">${esc(mios.error)}</p>`+salida();return;}
+  if(!mios.ok)return fallar();
   await renderPanelProfesor(raiz,mios.anuncios,{cabecera,salida});
 }
 async function misAnunciosClase(){

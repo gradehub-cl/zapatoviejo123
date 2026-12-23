@@ -379,7 +379,7 @@ async function pintarCompartidosProfesor(){
     const {data,error}=await supabaseClient.rpc('mis_profesores');
     if(error)throw error;
     lista=Array.isArray(data)?data:[];
-  }catch(e){caja.innerHTML='<p class="settings-help">No pudimos cargar con quién compartes. Vuelve a abrir esta sección.</p>';return;}
+  }catch(e){pintarFalloCarga(caja,'con quién compartes',pintarCompartidosProfesor);return;}
   if(!caja.isConnected)return;
   if(!lista.length){caja.innerHTML='<p class="settings-help">No compartes tus notas con ningún profesor.</p>';return;}
   const nombreRamo=id=>{const r=(S.ramos||[]).find(x=>x.id===id);return r?r.nombre:null;};

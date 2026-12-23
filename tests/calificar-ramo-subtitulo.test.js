@@ -32,7 +32,7 @@ ctx.supabaseClient={rpc:async(n)=>{if(n==='profesor_docente_estado'){llamadas++;
   // Mientras llega la opinión: el esqueleto con la forma del formulario,
   // en la web y en la app (regla del 2026-12-22); el texto de siempre solo es
   // respaldo si falta esqueletoHTML. «Volver» sigue en todos.
-  const caja=doc.getElementById('modal-content'),volver={onclick:null},estadoHoja={};
+  const caja=doc.getElementById('modal-content'),volver={onclick:null},estadoHoja={querySelector:()=>null};
   caja.querySelector=q=>q==='[data-rc-cerrar]'&&caja.innerHTML.includes('data-rc-cerrar')?volver:q==='[role=status]'?estadoHoja:null;
   let cierres=0;const soltar=[];ctx.__cerrar=()=>cierres++;run('closeModal=__cerrar;openModal=()=>{}');
   doc.getElementById('modal').classList.contains=()=>true;
@@ -65,7 +65,7 @@ ctx.supabaseClient={rpc:async(n)=>{if(n==='profesor_docente_estado'){llamadas++;
   const quitados=[];estadoHoja.removeAttribute=a=>quitados.push(a);estadoHoja.className='esqueleto rc-esqueleto';
   soltar[2]({error:{message:'sin red'}});assert.equal(await app,false);
   assert.deepEqual(quitados,['aria-label']);assert.equal(estadoHoja.className,'rc-aviso-carga');
-  assert.equal(estadoHoja.textContent,'No pudimos cargar tu opinión. Revisa tu conexión e intenta de nuevo.');
+  assert.match(estadoHoja.innerHTML,/No pudimos cargar tu opinión\..*data-fallo-reintentar>Reintentar</,'dice qué faltó y deja reintentar');
   soltar[0]({data:{puede_calificar:true,version:2}});assert.equal(await web,false,'la apertura anterior ya no está vigente');soltar[1]({data:{puede_calificar:true,version:2}});assert.equal(await resp,false,'el respaldo tampoco');
   const css=fs.readFileSync(__dirname+'/../styles.css','utf8');
   assert.ok(css.indexOf('.rc-esqueleto ')>css.indexOf('.rc-nombre{')&&css.indexOf('.rc-esqueleto ')<css.indexOf('.rc-cerrados{'),'el CSS del esqueleto va junto al del formulario');
