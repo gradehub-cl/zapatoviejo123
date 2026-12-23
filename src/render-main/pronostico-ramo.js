@@ -125,6 +125,7 @@ function pronosticoHTML(p){
 function pronosticoRamoAplica(r){
  return typeof currentUser!=='undefined'&&!!currentUser&&!esCuentaProfesor()&&typeof tenantDelRamo==='function'
   &&(r.categorias||[]).some(c=>(c.notas||[]).some(n=>typeof n?.valor==='number'))
+  &&!notasPorUbicar(r).length&&!sueltasDelVinculado(r)
   &&notaRegistradaRamo(r)===null&&!ramoCompletamenteEvaluado(r)
   // TAV y verano suelen evaluarse distinto (Lucas, 2026-12-20): lo del semestre no sirve.
   &&!/-v$/.test(String(periodoOpinionDe(r)||''));
