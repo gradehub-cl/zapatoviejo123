@@ -24,6 +24,20 @@ assert.doesNotMatch(chico,/4 estudiantes|Nota de partida|Percentiles/);
 assert.match(resultado({...datos,propios:{...datos.propios,n:1}}),/· 1 estudiante</,'el umbral protege al grupo externo');
 assert.doesNotMatch(resultado({disponible:false}),/Nota de partida/);
 
+// Por evaluaciones marcadas: singular con 1 alumno, 1 ramo y 1 comparable.
+ctx.resumenPercentilesPanel=()=>null;ctx.MIN_EVALS_COMPARACION=2;
+vm.runInContext(src.slice(src.indexOf('function comparacionPreparadasHTML'),src.indexOf('async function verPreparacionCompartida')),ctx);
+const marcado=(id,ramoId)=>({id,ramoId,nombre:'Alumno '+id,ramo:'Cálculo',antes:{diferencia:null,nComparadas:1},ahora:{diferencia:0.5,nComparadas:2},cambio:null});
+const uno=run('grupoPreparadasHTML')({totalAlumnos:1,totalRamos:1,cambioMediana:null,percentiles:null,alumnos:[marcado('a1','r1')]});
+assert.match(uno,/1 alumno en 1 ramo\./);
+assert.match(uno,/1 comparable</);
+assert.match(uno,/2 comparables</);
+assert.doesNotMatch(uno,/1 alumnos|1 ramos|1 comparables/);
+const ceros=run('comparacionPreparadasHTML')({...marcado('a1','r1'),antes:{diferencia:null,nComparadas:0}});
+assert.match(ceros,/0 comparables</);
+const varios=run('grupoPreparadasHTML')({totalAlumnos:3,totalRamos:2,cambioMediana:0.4,percentiles:null,alumnos:[marcado('a1','r1'),marcado('a2','r1'),marcado('a3','r2')]});
+assert.match(varios,/3 alumnos en 2 ramos\./);
+
 const controles=[{value:'n1'},{value:'2.5'},{value:'3.5'},{disabled:false}];
 const listeners={};
 const form={elements:{base:controles[0],minimo:controles[1],maximo:controles[2]},
