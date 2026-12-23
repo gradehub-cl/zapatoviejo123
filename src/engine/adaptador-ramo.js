@@ -395,11 +395,11 @@ function gh_crearCalculoRamo(deps){
       // Lo que falta agregar no puede estar en el requisito que escribió la persona.
       const declaradas=resto.filter(id=>id!=='__gh_sin_declarar__');
       const mismaPresentacion=g=>g?.type==='group_min'&&Array.isArray(g.catIds)&&g.catIds.length===declaradas.length&&declaradas.every(id=>g.catIds.includes(id));
-      const propia=guardadas.find(mismaPresentacion);
-      // Para calcular lo que falta, lo no agregado también es presentación: con
-      // un 5 % en 4,1, el examen en 5,1 y el resto sin agregar decía «necesitas
-      // 1,0», y con 1,0 la presentación quedaba en 2,6 y era la nota final.
-      if(propia)return declaradas.length===resto.length?guardadas:guardadas.map(g=>g===propia?{...g,catIds:resto}:g);
+      // Con parte del ramo sin agregar rigen los dos: el suyo sobre lo que
+      // eligió y el del reglamento sobre toda la presentación. Con uno solo se
+      // pedía menos de lo real: 1,0 con el examen en 5,1 y un 5 % en 4,1, o 4,1
+      // cuando el mínimo propio de un certamen necesitaba 4,2.
+      if(declaradas.length===resto.length&&guardadas.some(mismaPresentacion))return guardadas;
       return [{type:'group_min',catIds:resto,nombre:'Presentación a examen',min:norma.min,cap:'self',...(norma.exacto?{exacto:true}:{})},...guardadas];
     }
     // Solo un mínimo puesto sobre el examen mismo reemplaza al del reglamento.
