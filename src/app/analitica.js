@@ -150,18 +150,36 @@ try{
 
 // Al entrar con cuenta: el id de Supabase y datos agregados (universidad,
 // tipo de cuenta, web o app). Nada que identifique a la persona fuera de acá.
+// S.tenant nace en 'fen' solo para pintar la app: hasta terminar el onboarding
+// nadie ha elegido, y a un profesor nunca se le pregunta. Mandar ese valor
+// contaba como FEN a toda cuenta nueva (dic-2026: 947 de 947 onboardings).
+// null = todavía no se sabe.
+function tenantAnalitica(profesor){
+  if(profesor||typeof S==='undefined'||!S||!S.onboardingDone)return null;
+  return S.tenant||null;
+}
 function propsAnaliticaCuenta(){
+  const profesor=typeof esCuentaProfesor==='function'&&esCuentaProfesor();
   return {
-    tenant:(typeof S!=='undefined'&&S&&S.tenant)||null,
-    tipo_cuenta:(typeof esCuentaProfesor==='function'&&esCuentaProfesor())?'profesor':'estudiante',
+    tenant:tenantAnalitica(profesor),
+    tipo_cuenta:profesor?'profesor':'estudiante',
     plataforma:(typeof enAppNativa==='function'&&enAppNativa())?((typeof enAppIOS!=='function'||enAppIOS())?'ios':'android'):'web',
   };
+}
+// La universidad va además en el perfil de PostHog: el signup ocurre antes de
+// elegirla, y así igual se puede separar por universidad.
+function registrarCuentaAnalitica(){
+  if(typeof currentUser==='undefined'||!currentUser||!currentUser.id)return;
+  const uid=currentUser.id,props=propsAnaliticaCuenta();
+  conAnaliticaPropia(ph=>{
+    if(props.tenant)ph.identify(uid,{tenant:props.tenant});else ph.identify(uid);
+    ph.register(props);
+  });
 }
 function identificarAnalitica(){
   if(!currentUser||!currentUser.id)return;
   activarAnaliticaApp();
-  const uid=currentUser.id,props=propsAnaliticaCuenta();
-  conAnaliticaPropia(ph=>{ph.identify(uid);ph.register(props);});
+  registrarCuentaAnalitica();
   // Las pruebas A/B se piden ya con la cuenta: al llegar al onboarding están.
   pedirFlagsExperimentos();
 }
