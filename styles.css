@@ -2572,11 +2572,15 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
      home, stats y agenda son un carrusel que se mueve con `translate3d` y
      marca el botón del riel, no la pantalla. `screen-ramo` recibe `.active`
      pero ahí ya estás dentro, así que conserva su riel. */
-  body:has(#screen-loading.active),
+  html:not(.con-sesion) body:has(#screen-loading.active),
   body:has(#screen-auth.active),
   body:has(#screen-onboard.active),
   body:has(#screen-reset.active),
   body:has(#screen-app-error.active){--rail:0px;}
+  /* Con sesión (la clase la pone index.html antes de pintar) el riel se reserva
+     ya en la carga, para que la app no salte 224 px al entrar. La carga cubre
+     toda la ventana: el logo sigue al centro y no se ve la franja vacía. */
+  html.con-sesion #screen-loading.active{position:fixed;inset:0;background:var(--bg2);}
   .app{max-width:min(1040px,100%);border-left:1px solid var(--border);border-right:1px solid var(--border);}
 
   /* Barra inferior → rail vertical */
