@@ -75,6 +75,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private let campoUsuario = UITextField()
     private let campoClave = UITextField()
     private let errorLogin = UILabel()
+    private let verClave = UIButton(type: .system)
     private let velo = UIView()
     private let veloTexto = UILabel()
     private var vigia = 0
@@ -92,6 +93,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             let hecho = i < actual, ahora = i == actual
             icono.image = UIImage(systemName: hecho ? "checkmark.circle.fill" : "circle")
             icono.isHidden = ahora
+            icono.tintColor = hecho ? PortalUCViewController.verde : .tertiaryLabel
             if ahora { rueda.startAnimating() } else { rueda.stopAnimating() }
             nombre.textColor = hecho || ahora ? .label : .secondaryLabel
             nombre.accessibilityValue = hecho ? "listo" : (ahora ? "en curso" : "pendiente")
@@ -185,60 +187,185 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         l.numberOfLines = 0
         return l
     }
-    private func campo(_ c: UITextField, _ nombre: String) {
+    // Verde de GradeHub (--primary de la web): claro #0d7a6b, oscuro #2dd4bf.
+    private static let verde = UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x2d / 255, green: 0xd4 / 255, blue: 0xbf / 255, alpha: 1)
+        : UIColor(red: 0x0d / 255, green: 0x7a / 255, blue: 0x6b / 255, alpha: 1) }
+    private static let sobreVerde = UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x04 / 255, green: 0x23 / 255, blue: 0x1e / 255, alpha: 1) : .white }
+    private func simbolo(_ nombre: String, _ estilo: UIFont.TextStyle, color: UIColor) -> UIImageView {
+        let v = UIImageView(image: UIImage(systemName: nombre, withConfiguration: UIImage.SymbolConfiguration(textStyle: estilo)))
+        v.tintColor = color
+        v.contentMode = .scaleAspectFit
+        v.isAccessibilityElement = false
+        v.setContentHuggingPriority(.required, for: .horizontal)
+        v.setContentCompressionResistancePriority(.required, for: .horizontal)
+        v.widthAnchor.constraint(equalToConstant: 28).isActive = true
+        return v
+    }
+    // Una fila de la tarjeta: símbolo, campo sin borde y, si se pide, un botón.
+    private func filaCampo(_ c: UITextField, _ nombre: String, icono: String, extra: UIView? = nil) -> UIStackView {
         c.placeholder = nombre
         c.accessibilityLabel = nombre
-        c.borderStyle = .roundedRect
+        c.borderStyle = .none
         c.font = UIFont.preferredFont(forTextStyle: .body)
         c.adjustsFontForContentSizeCategory = true
         c.autocapitalizationType = .none
         c.autocorrectionType = .no
         c.spellCheckingType = .no
         c.delegate = self
-        c.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        var partes: [UIView] = [simbolo(icono, .body, color: .secondaryLabel), c]
+        if let extra = extra { partes.append(extra) }
+        let fila = UIStackView(arrangedSubviews: partes)
+        fila.spacing = 10
+        fila.alignment = .center
+        fila.isLayoutMarginsRelativeArrangement = true
+        fila.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 14, bottom: 0, trailing: extra == nil ? 14 : 4)
+        fila.heightAnchor.constraint(greaterThanOrEqualToConstant: 52).isActive = true
+        return fila
     }
+    private func filaTrae(_ t: String, icono: String) -> UIStackView {
+        let partes: [UIView] = [simbolo(icono, .subheadline, color: PortalUCViewController.verde), texto(t, .subheadline)]
+        let fila = UIStackView(arrangedSubviews: partes)
+        fila.spacing = 10
+        fila.alignment = .center
+        fila.isAccessibilityElement = true
+        fila.accessibilityLabel = t
+        return fila
+    }
+    private func tarjeta(_ contenido: UIView) -> UIView {
+        let caja = UIView()
+        caja.backgroundColor = .secondarySystemGroupedBackground
+        caja.layer.cornerRadius = 14
+        caja.layer.cornerCurve = .continuous
+        caja.clipsToBounds = true
+        contenido.translatesAutoresizingMaskIntoConstraints = false
+        caja.addSubview(contenido)
+        NSLayoutConstraint.activate([
+            contenido.topAnchor.constraint(equalTo: caja.topAnchor), contenido.bottomAnchor.constraint(equalTo: caja.bottomAnchor),
+            contenido.leadingAnchor.constraint(equalTo: caja.leadingAnchor), contenido.trailingAnchor.constraint(equalTo: caja.trailingAnchor),
+        ])
+        return caja
+    }
+    @objc private func alternarClave() {
+        campoClave.isSecureTextEntry.toggle()
+        let visible = !campoClave.isSecureTextEntry
+        verClave.setImage(UIImage(systemName: visible ? "eye.slash" : "eye"), for: .normal)
+        verClave.accessibilityLabel = visible ? "Ocultar la clave" : "Mostrar la clave"
+    }
+    // Pantalla propia para entrar con la cuenta UC (Lucas, 23-12-2026: «dejemos
+    // solo formulario y mejórale el diseño»). HIG: una acción principal, campos
+    // agrupados en una tarjeta, 44 pt en todo lo que se toca, texto dinámico.
     private func armarFormulario() {
-        formulario.backgroundColor = .systemBackground
+        formulario.backgroundColor = .systemGroupedBackground
         formulario.keyboardDismissMode = .interactive
+        formulario.alwaysBounceVertical = true
         formulario.translatesAutoresizingMaskIntoConstraints = false
 
-        let titulo = texto("Entra con tu cuenta UC", .title2, negrita: true)
+        let sello = UIView()
+        sello.backgroundColor = PortalUCViewController.verde.withAlphaComponent(0.14)
+        sello.layer.cornerRadius = 16
+        sello.layer.cornerCurve = .continuous
+        let edificio = UIImageView(image: UIImage(systemName: "building.columns.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 28, weight: .semibold)))
+        edificio.tintColor = PortalUCViewController.verde
+        edificio.isAccessibilityElement = false
+        edificio.translatesAutoresizingMaskIntoConstraints = false
+        sello.addSubview(edificio)
+        NSLayoutConstraint.activate([
+            sello.widthAnchor.constraint(equalToConstant: 64), sello.heightAnchor.constraint(equalToConstant: 64),
+            edificio.centerXAnchor.constraint(equalTo: sello.centerXAnchor), edificio.centerYAnchor.constraint(equalTo: sello.centerYAnchor),
+        ])
+        let titulo = texto("Conecta tu cuenta UC", .title2, negrita: true)
         titulo.accessibilityTraits = .header
-        let explica = texto("Traemos tus ramos, tu horario y tus semestres pasados, sin que hagas nada más.", .body)
-        let promesa = texto("Tu clave va directo de tu teléfono a la UC (sso.uc.cl). No pasa por GradeHub y no se guarda: se borra al terminar.", .footnote)
-        promesa.textColor = .secondaryLabel
-        campo(campoUsuario, "Usuario UC (sin @uc.cl)")
+        titulo.textAlignment = .center
+        let explica = texto("Entra una vez y GradeHub arma tu semestre solo.", .body)
+        explica.textColor = .secondaryLabel
+        explica.textAlignment = .center
+        let partesCabeza: [UIView] = [sello, titulo, explica]
+        let cabeza = UIStackView(arrangedSubviews: partesCabeza)
+        cabeza.axis = .vertical
+        cabeza.alignment = .center
+        cabeza.spacing = 8
+        cabeza.setCustomSpacing(14, after: sello)
+
         campoUsuario.textContentType = .username
         campoUsuario.keyboardType = .emailAddress
         campoUsuario.returnKeyType = .next
-        campo(campoClave, "Clave UC")
+        campoUsuario.clearButtonMode = .whileEditing
         campoClave.textContentType = .password
         campoClave.isSecureTextEntry = true
         campoClave.returnKeyType = .go
+        verClave.setImage(UIImage(systemName: "eye"), for: .normal)
+        verClave.tintColor = .secondaryLabel
+        verClave.accessibilityLabel = "Mostrar la clave"
+        verClave.addTarget(self, action: #selector(alternarClave), for: .touchUpInside)
+        NSLayoutConstraint.activate([verClave.widthAnchor.constraint(equalToConstant: 44), verClave.heightAnchor.constraint(equalToConstant: 44)])
+        let raya = UIView()
+        raya.backgroundColor = .separator
+        raya.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale).isActive = true
+        let filasCampos: [UIView] = [
+            filaCampo(campoUsuario, "Usuario o correo UC", icono: "person"), raya,
+            filaCampo(campoClave, "Clave UC", icono: "lock", extra: verClave),
+        ]
+        let campos = UIStackView(arrangedSubviews: filasCampos)
+        campos.axis = .vertical
+
         errorLogin.font = UIFont.preferredFont(forTextStyle: .footnote)
         errorLogin.adjustsFontForContentSizeCategory = true
         errorLogin.numberOfLines = 0
+        errorLogin.textColor = .label
         errorLogin.isHidden = true
 
         var principal = UIButton.Configuration.filled()
         principal.title = "Traer todo"
         principal.cornerStyle = .large
         principal.buttonSize = .large
+        principal.baseBackgroundColor = PortalUCViewController.verde
+        principal.baseForegroundColor = PortalUCViewController.sobreVerde
+        principal.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { entrada in
+            var salida = entrada
+            salida.font = UIFontMetrics(forTextStyle: .headline).scaledFont(for: .systemFont(ofSize: 17, weight: .semibold))
+            return salida
+        }
         let entrar = UIButton(configuration: principal)
         entrar.addTarget(self, action: #selector(entrarConClave), for: .touchUpInside)
-        var secundario = UIButton.Configuration.plain()
-        secundario.title = "Prefiero entrar en la página de la UC"
-        let otra = UIButton(configuration: secundario)
-        otra.addTarget(self, action: #selector(entrarEnLaPagina), for: .touchUpInside)
-        entrar.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-        otra.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        entrar.heightAnchor.constraint(greaterThanOrEqualToConstant: 50).isActive = true
 
-        let pila = UIStackView(arrangedSubviews: [titulo, explica, campoUsuario, campoClave, errorLogin, entrar, otra, promesa])
+        let traeTitulo = texto("Lo que traemos", .footnote)
+        traeTitulo.textColor = .secondaryLabel
+        traeTitulo.accessibilityTraits = .header
+        let trae = UIStackView(arrangedSubviews: [
+            filaTrae("Tus ramos, secciones y horario", icono: "calendar"),
+            filaTrae("Tus semestres pasados con sus notas", icono: "clock.arrow.circlepath"),
+            filaTrae("El enlace de cada ramo a Canvas", icono: "link"),
+        ])
+        trae.axis = .vertical
+        trae.spacing = 12
+        trae.isLayoutMarginsRelativeArrangement = true
+        trae.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 14, leading: 14, bottom: 14, trailing: 14)
+
+        let promesa = texto("Tu clave va directo de tu teléfono a la UC (sso.uc.cl). No pasa por GradeHub y no se guarda: se borra al terminar.", .footnote)
+        promesa.textColor = .secondaryLabel
+        let candado = simbolo("lock.shield", .footnote, color: .secondaryLabel)
+        let partesNota: [UIView] = [candado, promesa]
+        let nota = UIStackView(arrangedSubviews: partesNota)
+        nota.spacing = 8
+        nota.alignment = .top
+        let ajena = texto("Es una función de GradeHub, no de la UC.", .footnote)
+        ajena.textColor = .secondaryLabel
+        ajena.textAlignment = .center
+
+        let bloques: [UIView] = [cabeza, tarjeta(campos), errorLogin, entrar, nota, traeTitulo, tarjeta(trae), ajena]
+        let pila = UIStackView(arrangedSubviews: bloques)
         pila.axis = .vertical
         pila.spacing = 12
-        pila.setCustomSpacing(20, after: explica)
+        pila.setCustomSpacing(24, after: cabeza)
+        pila.setCustomSpacing(16, after: pila.arrangedSubviews[1])
+        pila.setCustomSpacing(28, after: nota)
+        pila.setCustomSpacing(6, after: traeTitulo)
+        pila.setCustomSpacing(20, after: pila.arrangedSubviews[6])
         pila.isLayoutMarginsRelativeArrangement = true
-        pila.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 24, leading: 20, bottom: 24, trailing: 20)
+        pila.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 28, leading: 20, bottom: 28, trailing: 20)
         pila.translatesAutoresizingMaskIntoConstraints = false
         formulario.addSubview(pila)
 
@@ -254,7 +381,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         centro.setCustomSpacing(20, after: encabezado)
         for nombre in PortalUCViewController.nombresPasos {
             let icono = UIImageView()
-            icono.tintColor = .label
+            icono.tintColor = PortalUCViewController.verde
             icono.contentMode = .scaleAspectFit
             let rueda = UIActivityIndicatorView(style: .medium)
             rueda.hidesWhenStopped = true
@@ -343,14 +470,6 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         velo.isHidden = false
         pasos = []
         progreso("Entrando a la UC…", paso: 0)
-        webView.load(URLRequest(url: destino))
-    }
-    @objc private func entrarEnLaPagina() {
-        borrarCredenciales()
-        view.endEditing(true)
-        formulario.isHidden = true
-        velo.isHidden = true
-        actualizarLugar()
         webView.load(URLRequest(url: destino))
     }
     private func borrarCredenciales() {
