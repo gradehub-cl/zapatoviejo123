@@ -89,7 +89,13 @@ chk('el plugin de vibración está instalado', !!(JSON.parse(leer('package.json'
 
 console.log('\n=== Hojas y alertas se mueven como en iOS ===');
 chk('las hojas suben con la curva y la duración de la navegación', /\.app-nativa \.modal-sheet\{transition-duration:var\(--motion-navegar\);transition-timing-function:var\(--ease-navegar\);\}/.test(css)
-  && /\.app-nativa \.modal-overlay\{[^}]*display var\(--motion-navegar\) allow-discrete/.test(css));
+  && /\.app-nativa \.modal-overlay\{[^}]*display var\(--motion-screen\) allow-discrete/.test(css));
+// Cerrar es más corto que abrir, y la hoja baja opaca: lo que se funde es el velo.
+chk('las hojas bajan más rápido de lo que suben', /\.app-nativa \.modal-overlay:not\(\.open\) \.modal-sheet\{transition-duration:var\(--motion-screen\);\}/.test(css)
+  && /\.app-nativa \.modal-overlay\.open \.modal-sheet\{transition-duration:var\(--motion-navegar\);\}/.test(css));
+chk('al cerrar se funde el velo, no la hoja con su texto', /\.modal-overlay::before\{[^}]*background:var\(--velo\);opacity:0;transition:opacity/.test(css) && !/\.modal-overlay(?:\.open)?\{opacity:/.test(css));
+chk('la ficha no suma su fundido al recorrido', /@supports\(view-transition-name:none\)\{\.app-nativa #screen-ramo\.active\{animation:none;\}\}/.test(css));
+chk('apoyar el dedo termina el recorrido y no se pierde el toque', /addEventListener\('pointerdown',\(\)=>\{if\(_navEnCurso&&_navEnCurso\.skipTransition\)_navEnCurso\.skipTransition\(\);\}/.test(app));
 chk('la alerta entra con fundido y un leve acercamiento', /@starting-style\{\s*\.app-nativa \.confirm-overlay\.open\{opacity:0;\}\s*\.app-nativa \.confirm-overlay\.open \.confirm-box\{transform:scale\(1\.08\);\}/.test(css));
 chk('las hojas enfocan su campo con enfocarEnHoja, no con un focus a los 100 ms', !/setTimeout\(\(\)=>(document\.getElementById\('[^']+'\)|\{?inp)\.focus\(\)/.test(app) && (app.match(/enfocarEnHoja\(/g) || []).length >= 6); // la hoja de «Nota mínima» se juntó con el simulador (2026-10-23)
 chk('en la app el foco no desplaza la página y espera a que la hoja termine de subir', /if\(enAppNativa\(\)\)\{try\{el\.focus\(\{preventScroll:true\}\)/.test(app) && /setTimeout\(ir,subiendo\?Math\.max\(100,dura\):100\)/.test(app));

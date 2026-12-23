@@ -104,6 +104,26 @@ function setTabTransforms(idx, dragPx){
   });
   if(!drag)pantallasFueraInertes();
 }
+// De Inicio a Perfil pasaban de largo, a toda velocidad, las pestañas del medio.
+// Solo se mueven la que sale y la que entra, un ancho de pantalla; el resto
+// salta a su lugar sin que se vea. Entre vecinas ya era así.
+function saltarPestanas(de,a){
+  const lado=a>de?100:-100,w=window.innerWidth,quietas=[];
+  NAV_TABS.forEach((t,i)=>{
+    const el=document.getElementById('screen-'+t);
+    if(!el||i===de||typeof el.getBoundingClientRect!=='function')return;
+    // Si la que entra todavía va saliendo, vuelve desde donde está.
+    if(i===a&&Math.abs(el.getBoundingClientRect().left)<w)return;
+    quietas.push(el);el.style.transition='none';
+    el.style.transform=`translate3d(${i===a?lado:(i-a)*100}%, 0, 0)`;
+  });
+  if(quietas[0])quietas[0].getBoundingClientRect();
+  quietas.forEach(el=>{el.style.transition='';});
+  const sale=document.getElementById('screen-'+NAV_TABS[de]),entra=document.getElementById('screen-'+NAV_TABS[a]);
+  if(sale)sale.style.transform=`translate3d(${-lado}%, 0, 0)`;
+  if(entra)entra.style.transform='translate3d(0%, 0, 0)';
+  pantallasFueraInertes();
+}
 // En el carrusel las pestañas vecinas siguen dibujadas, solo corridas fuera de
 // la pantalla. Sin `inert`, VoiceOver y TalkBack pasaban de Inicio a
 // Estadísticas deslizando el dedo, y el Tab del teclado se perdía en botones
@@ -146,8 +166,10 @@ function showTab(tab,skipAnim){
     // Modo tab: snap del carrusel
     ['ramo','auth','onboard','reset'].forEach(s=>{const el=document.getElementById('screen-'+s);if(el)el.classList.remove('active');});
     NAV_TABS.forEach(t=>{const el=document.getElementById('nav-'+t);if(el){el.classList.remove('active');el.removeAttribute('aria-current');}});
+    const de=currentTabIdx;
     currentTab=tab;currentTabIdx=NAV_TABS.indexOf(tab);
-    setTabTransforms(currentTabIdx,0);
+    if(Math.abs(currentTabIdx-de)>1&&NAV_TABS[de])saltarPestanas(de,currentTabIdx);
+    else setTabTransforms(currentTabIdx,0);
     const nb=document.getElementById('nav-'+tab);if(nb){nb.classList.add('active');nb.setAttribute('aria-current','page');}
     // aria-expanded solo con barra lateral: abajo no hay nada que desplegar.
     const conRiel=typeof matchMedia==='function'&&matchMedia('(min-width:1024px)').matches;
