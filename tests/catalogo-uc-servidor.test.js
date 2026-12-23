@@ -65,13 +65,15 @@ const SINTETICOS=[{sigla:'ZZZ100',nombre:'Curso Sintético de Prueba II',credito
   const ramo=a.run("crearRamoDesdeCatalogo('Curso Sintético de Prueba II','ZZZ100')");
   chk('al agregarlo, trae su sigla y sus créditos',ramo.sigla==='ZZZ100'&&ramo.creditos===10);
 
-  console.log('\n=== Lo frecuente de tu carrera va primero ===');
+  console.log('\n=== Tras los de tu semestre, lo frecuente de tu carrera ===');
   a=nuevaApp({tabla:()=>({data:[],error:null}),rpc:(n,args)=>n==='cursos_frecuentes_uc'&&args.p_carrera==='ING-PC'?{data:[SINTETICOS[1]],error:null}:{data:null,error:{}}});
-  a.run("renderCatalogResults('')");
+  // Primero van los de tu semestre (agregar-ramo-orden-inicial.test.js); acá, uno
+  // sin ramos en la malla deja ver lo que sigue.
+  a.run("S.careerSemestre=99;renderCatalogResults('')");
   await esperar(50);
   a.run("renderCatalogResults('')");
   const primero=(a.porId('m-ramo-results').innerHTML.match(/cat-hit-name">([^<]+)/)||[])[1];
-  chk('al abrir, el primero es el frecuente de tu carrera',primero==='Optativo Sintético');
+  chk('sin ramos de tu semestre, el primero es el frecuente de tu carrera',primero==='Optativo Sintético');
   chk('y tampoco descarga el archivo',a.scripts.length===0);
 
   console.log('\n=== Si el servidor falla, el archivo de siempre ===');
