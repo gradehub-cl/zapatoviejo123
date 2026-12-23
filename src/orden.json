@@ -8,6 +8,8 @@
     "src/app/oferta-secciones.js",
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
+    "src/app/secciones-pegadas.js",
+    "src/app/pegar-buscacursos.js",
     "src/app/armador-manual.js",
     "src/app/compartir-horario.js",
     "src/app/arma-tu-horario.js",
