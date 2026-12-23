@@ -701,6 +701,9 @@ function renderRamo(){
   // Va sin await: es una lectura de red y la ficha ya está pintada.
   pintarConsensoDisponible(r);
 
+  const compartir=document.getElementById('ramo-compartir');
+  if(compartir)compartir.hidden=esCuentaProfesor();
+
   const rep=document.getElementById('ramo-report');
   if(rep){
     // Reportar catálogo corrige una pauta oficial. Las pautas que la persona

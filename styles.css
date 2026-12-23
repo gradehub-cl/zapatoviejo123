@@ -8419,6 +8419,17 @@ button.amigos-cifra:active{opacity:.55;}
 .invitacion-lista p{margin:0 0 18px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
 .invitacion-lista .modal-title:focus{outline:none;}
 .invitacion-tiendas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;}
+/* Un ramo compartido con un enlace, al mandarlo y al recibirlo (ramo-compartir.js). */
+.ramo-compartido .modal-title{overflow-wrap:anywhere;}
+.ramo-compartido .modal-title:focus{outline:none;}
+.ramo-compartido p{margin:0 0 14px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.ramo-compartido .ramo-compartido-nota{font-size:.8125rem;}
+.ramo-compartido-filas{max-height:min(42vh,22rem);overflow-y:auto;list-style:none;margin:0 0 14px;padding:0 14px;border-radius:12px;background:var(--muted);}
+.ramo-compartido-filas li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 0;font-size:.9375rem;color:var(--fg);}
+.ramo-compartido-filas li+li{border-top:1px solid var(--border);}
+.ramo-compartido-filas span{min-width:0;overflow-wrap:anywhere;}
+.ramo-compartido-filas small{display:block;font-size:.8125rem;color:var(--fg2);}
+.ramo-compartido-filas strong{font-variant-numeric:tabular-nums;}
 
 /* ─── Invitación a la app desde la web (invitacion-app-web.js) ─────────────
    Una sola vez por cuenta, en un teléfono o una tablet. Una acción principal:
@@ -9177,7 +9188,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-fila{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:60px;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;color:var(--fg);font:inherit;font-size:1rem;text-align:left;cursor:pointer;}
 #screen-ramo.ficha-v2 .ficha-fila[hidden]{display:none;}
 #screen-ramo.ficha-v2 .ficha-fila:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--ficha-radio);}
-#screen-ramo.ficha-v2 #ramo-como-les-fue:not([hidden])+.horario-ficha .ficha-fila{border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 #ramo-como-les-fue:not([hidden])+.horario-ficha .ficha-fila,
+#screen-ramo.ficha-v2 :is(#ramo-como-les-fue:not([hidden])~#ramo-compartir,.horario-ficha:not(:empty)+#ramo-compartir){border-top:1px solid var(--border);}
 #screen-ramo.ficha-v2 .ficha-fila-ico{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:var(--primary-light);color:var(--primary);}
 #screen-ramo.ficha-v2 .ficha-fila-ico .ic{width:18px;height:18px;}
 #screen-ramo.ficha-v2 .ficha-fila-txt{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;}

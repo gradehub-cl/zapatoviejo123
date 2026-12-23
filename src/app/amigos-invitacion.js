@@ -18,27 +18,31 @@ function invitacionPendiente(){
 }
 // Android solo le entrega a la app gradehub.cl/unirse (la raíz recibe la vuelta
 // del login). Este link la abre si está instalada y, si no, va a Google Play.
-function linkAbrirAppAndroid(username){
-  return `intent://gradehub.cl/unirse?amigo=${encodeURIComponent(username)}#Intent;scheme=https;package=cl.gradehub.app;S.browser_fallback_url=${encodeURIComponent(WRAPPED_TIENDA_ANDROID)};end`;
+function linkAbrirAppAndroid(valor,parametro='amigo'){
+  return `intent://gradehub.cl/unirse?${parametro}=${encodeURIComponent(valor)}#Intent;scheme=https;package=cl.gradehub.app;S.browser_fallback_url=${encodeURIComponent(WRAPPED_TIENDA_ANDROID)};end`;
 }
 // En el acceso: quién invita, qué pasa al crear la cuenta y, en el teléfono, el
 // camino a la app. `visible` es false en la entrada de profesor o de centro.
 function pintarInvitacionAcceso(visible){
   const titulo=document.getElementById('auth-titulo'),sub=document.getElementById('auth-sub'),app=document.getElementById('auth-invitacion-app');
   if(!titulo||!app)return;
-  const inv=visible?invitacionPendiente():null;
-  titulo.innerHTML=!inv?TITULO_ACCESO:inv.tipo==='grupo'?'Te invitaron a un grupo':`<span class="invitacion-amigo-quien">@${esc(inv.valor)}</span> te invitó a GradeHub`;
+  const curso=visible&&!invitacionPendiente()?cursoPendiente():null;
+  const inv=curso?{tipo:'ramo',valor:curso.codigo}:visible?invitacionPendiente():null;
+  titulo.innerHTML=!inv?TITULO_ACCESO:inv.tipo==='grupo'?'Te invitaron a un grupo':curso?`Te compartieron <span class="invitacion-amigo-quien">${esc(curso.curso.nombre)}</span>`:`<span class="invitacion-amigo-quien">@${esc(inv.valor)}</span> te invitó a GradeHub`;
   app.hidden=true;app.textContent='';
   if(!inv)return;
   if(sub)sub.textContent=(authMode==='login'?'Inicia sesión':'Crea tu cuenta gratis')+(inv.tipo==='grupo'
     ?' para unirte. Van a ver cuándo están todos libres.'
+    :curso?' y agrégalo a tus ramos.'
     :' y agréguense. Van a ver cuándo tienen ventanas libres a la vez.');
   const plataforma=enAppNativa()?'':plataformaTiendaWrapped();
-  if(!plataforma)return;
-  const directo=plataforma==='android'&&inv.tipo==='amigo';
-  const url=directo?linkAbrirAppAndroid(inv.valor):plataforma==='android'?WRAPPED_TIENDA_ANDROID:WRAPPED_TIENDA_IOS;
+  // En el iPhone el enlace de un ramo todavía abre en Safari
+  // (.well-known/apple-app-site-association): bajar la app no lo llevaría ahí.
+  if(!plataforma||(curso&&plataforma!=='android'))return;
+  const directo=plataforma==='android'&&inv.tipo!=='grupo';
+  const url=directo?linkAbrirAppAndroid(inv.valor,curso?'curso':'amigo'):plataforma==='android'?WRAPPED_TIENDA_ANDROID:WRAPPED_TIENDA_IOS;
   app.innerHTML=`<a href="${esc(url)}">${directo?'Abrir en la app':'Bajar la app'}</a><span>Si recién la bajas, vuelve a tocar el link que te mandaron.</span>`;
-  app.querySelector?.('a')?.addEventListener('click',()=>track('invitacion_amigos',{accion:'tienda',tipo:inv.tipo,donde:'acceso',tienda:plataforma}));
+  app.querySelector?.('a')?.addEventListener('click',()=>track(curso?'ramo_compartido':'invitacion_amigos',{accion:'tienda',tipo:inv.tipo,donde:'acceso',tienda:plataforma}));
   app.hidden=false;
 }
 
