@@ -47,8 +47,18 @@ function presetDelPeriodo(def,ahora){
 function clavesPresetDeCarrera(presets,carrera){
   return Object.keys(presets).filter(k=>!presets[k].carreras||presets[k].carreras.includes(carrera));
 }
+// Los planes UCH- comparten universidad con la FEN pero no sus programas: cada
+// carrera tiene los suyos (PRESETS_UCHILE) y se buscan por el nombre exacto de
+// su malla, sin los sinónimos de la FEN. Sin programas cargados, null.
+function clavePresetUchile(nombre,carrera){
+  return Object.keys(PRESETS_UCHILE[carrera]||{}).find(k=>normName(k)===normName(nombre))||null;
+}
+function definicionPresetUchile(nombre,carrera){
+  const clave=clavePresetUchile(nombre,carrera);
+  return clave?PRESETS_UCHILE[carrera][clave]:null;
+}
 function definicionPreset(nombre,tenant,carrera,sigla){
-  if(usaMallaUchile(tenant,carrera))return null;
+  if(usaMallaUchile(tenant,carrera))return presetDelPeriodo(definicionPresetUchile(nombre,carrera));
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant];if(!presets)return null;
     const clave=claveCatalogo(nombre,clavesPresetDeCarrera(presets,carrera),tenant);
@@ -79,7 +89,7 @@ function definicionDeSeccion(def,seccion){
 // (opcionesReferencia), y con sigla solo el de esa sigla: nunca un homónimo.
 function definicionPresetDeSeccion(nombre,tenant,carrera,sigla,seccion){
   const general=definicionPreset(nombre,tenant,carrera,sigla);
-  const oficial=general||pautaOficialDelRamo(nombre,tenant);
+  const oficial=general||pautaOficialDelRamo(nombre,tenant,carrera);
   if(!oficial||Array.isArray(oficial)||oficial.coordinado!==false)return general;
   if(sigla&&oficial.sigla&&normName(sigla)!==normName(oficial.sigla))return general;
   const propia=definicionDeSeccion(oficial,seccion);

@@ -20,9 +20,11 @@
 // `asegurarMallasCoordinacion` o, si no puede esperar, no aplica nada.
 
 // La pauta oficial de un ramo sin filtrar por carrera: aquí no se pregunta si
-// este estudiante la recibe, sino qué dice el programa del ramo.
-function pautaOficialDelRamo(nombre,tenant){
+// este estudiante la recibe, sino qué dice el programa del ramo. La excepción
+// son los planes UCH- (con `carrera`), donde un mismo nombre es otro curso.
+function pautaOficialDelRamo(nombre,tenant,carrera){
   if(!nombre||!tenant)return null;
+  if(usaMallaUchile(tenant,carrera))return definicionPresetUchile(nombre,carrera);
   if(tenant==='uc'){
     const clave=claveUc(nombre);
     return clave?PRESETS_UC[clave]:null;
