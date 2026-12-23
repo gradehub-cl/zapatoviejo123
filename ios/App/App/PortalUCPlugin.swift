@@ -34,6 +34,7 @@ public class GradeHubPortalUCPlugin: CAPPlugin, CAPBridgedPlugin {
             let portal = PortalUCViewController(destino: destino, todo: clave == "todo", soloTomas: clave == "tomas") { resultado in
                 call.resolve(resultado)
             }
+            portal.usar(acento: PortalUCViewController.color(call.getString("color")), sobre: PortalUCViewController.color(call.getString("colorTexto")))
             self.abierto = portal
             let nav = UINavigationController(rootViewController: portal)
             nav.modalPresentationStyle = .pageSheet
@@ -93,7 +94,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             let hecho = i < actual, ahora = i == actual
             icono.image = UIImage(systemName: hecho ? "checkmark.circle.fill" : "circle")
             icono.isHidden = ahora
-            icono.tintColor = hecho ? PortalUCViewController.verde : .tertiaryLabel
+            icono.tintColor = hecho ? acento : .tertiaryLabel
             if ahora { rueda.startAnimating() } else { rueda.stopAnimating() }
             nombre.textColor = hecho || ahora ? .label : .secondaryLabel
             nombre.accessibilityValue = hecho ? "listo" : (ahora ? "en curso" : "pendiente")
@@ -187,12 +188,25 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         l.numberOfLines = 0
         return l
     }
-    // Verde de GradeHub (--primary de la web): claro #0d7a6b, oscuro #2dd4bf.
-    private static let verde = UIColor { $0.userInterfaceStyle == .dark
+    // Color del botón principal: el mismo que la persona ve en la app (su tema),
+    // que llega desde la web como «rgb(r, g, b)». Sin eso, el verde de GradeHub
+    // (--primary: claro #0d7a6b, oscuro #2dd4bf).
+    private var acento = UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x2d / 255, green: 0xd4 / 255, blue: 0xbf / 255, alpha: 1)
         : UIColor(red: 0x0d / 255, green: 0x7a / 255, blue: 0x6b / 255, alpha: 1) }
-    private static let sobreVerde = UIColor { $0.userInterfaceStyle == .dark
+    private var sobreAcento = UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x04 / 255, green: 0x23 / 255, blue: 0x1e / 255, alpha: 1) : .white }
+    static func color(_ css: String?) -> UIColor? {
+        guard let css = css, css.count < 40, css.hasPrefix("rgb") else { return nil }
+        let n = css.split(whereSeparator: { !"0123456789.".contains($0) }).compactMap { Double($0) }
+        guard n.count >= 3, n[0] <= 255, n[1] <= 255, n[2] <= 255, n.count == 3 || n[3] == 1 else { return nil }
+        return UIColor(red: n[0] / 255, green: n[1] / 255, blue: n[2] / 255, alpha: 1)
+    }
+    func usar(acento a: UIColor?, sobre b: UIColor?) {
+        guard let a = a, let b = b else { return }
+        acento = a
+        sobreAcento = b
+    }
     private func simbolo(_ nombre: String, _ estilo: UIFont.TextStyle, color: UIColor) -> UIImageView {
         let v = UIImageView(image: UIImage(systemName: nombre, withConfiguration: UIImage.SymbolConfiguration(textStyle: estilo)))
         v.tintColor = color
@@ -225,7 +239,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         return fila
     }
     private func filaTrae(_ t: String, icono: String) -> UIStackView {
-        let partes: [UIView] = [simbolo(icono, .subheadline, color: PortalUCViewController.verde), texto(t, .subheadline)]
+        let partes: [UIView] = [simbolo(icono, .subheadline, color: acento), texto(t, .subheadline)]
         let fila = UIStackView(arrangedSubviews: partes)
         fila.spacing = 10
         fila.alignment = .center
@@ -263,11 +277,11 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         formulario.translatesAutoresizingMaskIntoConstraints = false
 
         let sello = UIView()
-        sello.backgroundColor = PortalUCViewController.verde.withAlphaComponent(0.14)
+        sello.backgroundColor = acento.withAlphaComponent(0.14)
         sello.layer.cornerRadius = 16
         sello.layer.cornerCurve = .continuous
         let edificio = UIImageView(image: UIImage(systemName: "building.columns.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 28, weight: .semibold)))
-        edificio.tintColor = PortalUCViewController.verde
+        edificio.tintColor = acento
         edificio.isAccessibilityElement = false
         edificio.translatesAutoresizingMaskIntoConstraints = false
         sello.addSubview(edificio)
@@ -295,6 +309,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         campoClave.textContentType = .password
         campoClave.isSecureTextEntry = true
         campoClave.returnKeyType = .go
+        verClave.setPreferredSymbolConfiguration(UIImage.SymbolConfiguration(textStyle: .body, scale: .small), forImageIn: .normal)
         verClave.setImage(UIImage(systemName: "eye"), for: .normal)
         verClave.tintColor = .secondaryLabel
         verClave.accessibilityLabel = "Mostrar la clave"
@@ -320,8 +335,8 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         principal.title = "Traer todo"
         principal.cornerStyle = .large
         principal.buttonSize = .large
-        principal.baseBackgroundColor = PortalUCViewController.verde
-        principal.baseForegroundColor = PortalUCViewController.sobreVerde
+        principal.baseBackgroundColor = acento
+        principal.baseForegroundColor = sobreAcento
         principal.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { entrada in
             var salida = entrada
             salida.font = UIFontMetrics(forTextStyle: .headline).scaledFont(for: .systemFont(ofSize: 17, weight: .semibold))
@@ -381,7 +396,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         centro.setCustomSpacing(20, after: encabezado)
         for nombre in PortalUCViewController.nombresPasos {
             let icono = UIImageView()
-            icono.tintColor = PortalUCViewController.verde
+            icono.tintColor = acento
             icono.contentMode = .scaleAspectFit
             let rueda = UIActivityIndicatorView(style: .medium)
             rueda.hidesWhenStopped = true
