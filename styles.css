@@ -1522,7 +1522,7 @@ html:not(.app-nativa) .pond-total{box-shadow:0 -14px 0 3px var(--fondo-agrupado)
 .clase-num b{font-size:1.25rem;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
 .clase-accion{margin-top:12px;width:100%;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--border2);
   border-radius:10px;background:none;color:var(--fg2);font:inherit;font-size:0.8125rem;font-weight:600;cursor:pointer;
-  transition:color var(--motion-fast) var(--ease-standard),border-color var(--motion-fast) var(--ease-standard);}
+  transition:color var(--motion-fast) var(--ease-standard),border-color var(--motion-fast) var(--ease-standard),transform var(--motion-press) var(--ease-standard);}
 @media(hover:hover) and (pointer:fine){.clase-accion:hover{color:var(--fg);border-color:var(--fg3);}}
 .clase-accion:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 .clase-sin-datos{margin:10px 0 0;font-size:0.75rem;line-height:1.45;color:var(--fg3);}
@@ -5728,16 +5728,25 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 .stats-avance-contorno rect{x:1.5px;y:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);rx:8px;fill:none;stroke-width:3;}
 .stats-avance-pista{stroke:color-mix(in srgb,var(--primary) 22%,var(--border));}.stats-avance-relleno{stroke:var(--primary);stroke-linecap:round;}
 /* Al entrar se llena desde cero y la punta queda con un brillo suave que late,
-   para que se lea como algo que se completa (Lucas, 2026-11-03). */
+   para que se lea como algo que se completa (Lucas, 2026-11-03). `--va` es lo
+   que ya avanzó, en negativo: repintar la pantalla sigue donde iba. */
 .stats-avance-contorno .stats-avance-punta{stroke:var(--primary);stroke-width:7;stroke-linecap:round;}
 .stats-avance-contorno .stats-avance-halo{stroke:var(--primary);stroke-width:12;stroke-linecap:round;opacity:.2;}
-.stats-avance-relleno{animation:avance-llenar 1s var(--ease-standard) both;}
-.stats-avance-punta{animation:avance-punta 1s var(--ease-standard) both;}
-.stats-avance-halo{animation:avance-punta 1s var(--ease-standard) both,avance-halo 2.4s ease-in-out 1s infinite;}
+.stats-avance-relleno{animation:avance-llenar 1s var(--ease-standard) var(--va,0s) both;}
+.stats-avance-punta{animation:avance-punta 1s var(--ease-standard) var(--va,0s) both;}
+.stats-avance-halo{animation:avance-punta 1s var(--ease-standard) var(--va,0s) both,avance-halo 2.4s ease-in-out calc(1s + var(--va,0s)) infinite;}
 @keyframes avance-llenar{from{stroke-dasharray:0 100;}}
 @keyframes avance-punta{from{stroke-dashoffset:0;}}
 @keyframes avance-halo{0%,100%{opacity:.08;stroke-width:9px;}50%{opacity:.3;stroke-width:16px;}}
 @media(prefers-reduced-motion:reduce){.stats-avance-relleno,.stats-avance-punta,.stats-avance-halo{animation:none;}}
+/* Con el tema cambiando no hay fundidos: cada botón traía el suyo y la pantalla
+   cambiaba a pedazos. Gana a todos a propósito; dura dos cuadros. */
+.cambia-tema *,.cambia-tema *::before,.cambia-tema *::after{transition:none!important;}
+/* Lo que late sin parar descansa en las pestañas que no se ven (o que quedaron
+   detrás de una hoja): seguía gastando batería y robándole cuadros al resto. */
+#screen-home[inert] .home-clases-card,
+.screen[inert] :is(.stats-avance-halo,.home-wrapped button svg,.home-wrapped-pila i,.hce-nuevo span),
+.screen[inert] .home-wrapped button::after{animation-play-state:paused;}
 .stats-avance-cifra{font-size:2rem;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;}
 .stats-evolucion-avance p{font-size:.75rem;line-height:1.5;color:var(--fg2);margin:0;}
 #stats-curso-titulo[hidden]{display:none;}
@@ -5984,6 +5993,12 @@ html.app-nativa .canvas-nota-campos :is(input[type=text],select):focus-visible,h
 .rr-valor small{font-weight:400;font-size:.75rem;color:var(--fg2);}
 .rr-bloque .rr-pocos{margin:16px 0 0;color:var(--fg2);font-size:.8125rem;}
 @media (prefers-reduced-motion:reduce){.rr-riel i,.rr-reparto i.rr-destacada{box-shadow:none;}}
+/* Algo no cargó (falloCargaHTML): la misma caja en toda la app. */
+.fallo-carga{margin:8px 0 16px;padding:16px;border:1px solid var(--border);border-radius:8px;}
+.fallo-carga p{margin:0;color:var(--fg2);font-size:.875rem;line-height:1.45;}
+.fallo-carga b{display:block;color:var(--fg);font-weight:600;}
+.fallo-carga .clase-accion{color:var(--fg);}
+.fallo-carga .clase-accion:disabled{color:var(--fg2);cursor:default;}
 .rr-vacio{padding:16px;border:1px solid var(--border);border-radius:8px;margin-bottom:20px;}
 .cat-hit-fila{border-bottom:1px solid var(--border);}
 .cat-hit-fila .cat-hit{width:100%;border-bottom:0;}

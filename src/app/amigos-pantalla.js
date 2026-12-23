@@ -1009,7 +1009,7 @@ async function abrirBloqueados(){
     const l=(await rpcAmigos('mis_bloqueados'))||[],caja=document.getElementById('amigos-bloqueados');if(!caja)return;
     caja.innerHTML=l.length?`<ul class="amigo-lista">${l.map(b=>`<li><span>@${esc(b.username)}</span><button type="button" class="amigo-boton" data-amigos="desbloquear" data-user="${esc(b.username)}">Desbloquear</button></li>`).join('')}</ul>`
       :'<p class="amigos-vacio-texto">No has bloqueado a nadie.</p>';
-  }catch(e){showToast(mensajeErrorAmigos(e),true);}
+  }catch(e){pintarFalloCarga(document.getElementById('amigos-bloqueados'),'tus bloqueados',abrirBloqueados);}
 }
 
 // ─── Notas compartidas ───
