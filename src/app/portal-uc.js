@@ -22,14 +22,19 @@ async function traerDePortalUC(destino){
   try{
     // El botón de la pantalla nativa usa el color principal del tema de la persona.
     const tono=(()=>{try{const b=document.createElement('button');b.className='btn-primary';b.hidden=true;document.body.appendChild(b);const e=getComputedStyle(b),t={color:e.backgroundColor,colorTexto:e.color};b.remove();return t;}catch(e){return {};}})();
-    const r=await plugin.abrir({destino,...tono});
+    // Canvas sin token: con la cuenta de GradeHub, el plugin deja la sesión de
+    // Canvas en memoria. En «Traer todo», solo si Canvas no está conectado.
+    const canvas=typeof pluginCanvas==='function'?pluginCanvas():null;
+    const libre=destino==='todo'&&canvas&&cuenta?await canvas.estado().then(e=>e?.cuentaUC===true&&e.conectado!==true,()=>false):false;
+    const r=await plugin.abrir({destino,...tono,...(destino==='canvas'||libre?{cuenta}:{})});
     if(currentUser?.id!==cuenta||S.tenant!==tenant||S!==estado)return null;
     if(!r||r.cancelado)return null;
+    if(r.tipo==='canvas'&&r.conectado===true)return {tipo:'canvas'};
     if(r.tipo==='texto'&&typeof r.texto==='string'&&r.texto.trim())return {tipo:'texto',texto:r.texto};
     if(r.tipo==='pdf'&&typeof r.base64==='string'&&r.base64)return {tipo:'pdf',archivo:blobDeBase64Pdf(r.base64)};
     if(r.tipo==='todo'){
       const txt=v=>typeof v==='string'&&v.trim()?v:'';
-      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),tomas:typeof leerTomasUC==='function'?leerTomasUC(txt(r.tomas)):[],pasos:typeof r.pasos==='string'?r.pasos.replace(/;[^\s>]*/g,'').replace(/[^\w:>./ -]/g,'').slice(0,600):''};
+      const todo={tipo:'todo',canvasSesion:r.canvasSesion===true,carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),tomas:typeof leerTomasUC==='function'?leerTomasUC(txt(r.tomas)):[],pasos:typeof r.pasos==='string'?r.pasos.replace(/;[^\s>]*/g,'').replace(/[^\w:>./ -]/g,'').slice(0,600):''};
       return todo.carga||todo.ficha||todo.seguimiento||todo.tomas.length?todo:null;
     }
     return null;
@@ -187,7 +192,8 @@ async function traerTodoDePortalUC(){
   // Y la forma del texto (cuántas siglas y columnas), nunca su contenido.
   const forma=t=>t?`${(t.match(/^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}\b/gm)||[]).length}s/${(t.match(/\t/g)||[]).length}t/${t.length}c`:'-';
   const pasos=((typeof r.pasos==='string'?r.pasos.slice(0,600):'')+((r.ficha||r.seguimiento)&&!filas.length?` | ficha ${forma(r.ficha)} seg ${forma(r.seguimiento)}`:'')).trim();
-  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,tomas:(r.tomas||[]).length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,pasos});
+  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,tomas:(r.tomas||[]).length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,...(r.canvasSesion?{canvas:true}:{}),pasos});
+  if(r.canvasSesion&&typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
   const porque=filas.length?'':(r.ficha||r.seguimiento)?'La UC mostró tu ficha, pero no pudimos leer ramos con nota en ella.'
     :/sin-programas/.test(pasos)?'La página de Avance Curricular de la UC respondió con un error y no cargó tus programas.'
     :/elegir-programa/.test(pasos)?'Tienes más de un programa en la UC: hay que elegirlo en la página.'
@@ -200,7 +206,7 @@ async function traerTodoDePortalUC(){
   const ppaSeguimiento=registro&&registro.ppa?null:(typeof ppaDeFicha==='function'?ppaDeFicha(r.seguimiento):null);
   if(ppaSeguimiento)registro={aprobadas:registro?registro.aprobadas:[],ppa:ppaSeguimiento};
   const planTomas=planTomasUC(r.tomas||[]);
-  _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[]};
+  _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[],canvasSesion:r.canvasSesion};
   _miucTodo.resumen={actuales,pasados:filas.length,semestres,porque,pasos,textoTomas:planTomas.nuevas.length?textoPlanTomasUC(planTomas):''};
   _miucFlujo=null;
   pintarResumenMiUC();
@@ -214,7 +220,8 @@ function pintarResumenMiUC(){
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
     pasados?`<li><b>Semestres pasados:</b> ${pasados} ${pasados===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> ${registro?'ninguno con nota. Sí trajimos lo que la UC da por aprobado o tu PPA oficial.':'no los trajimos. '+esc(porque)}</li>`,
-    ...(textoTomas?[`<li><b>Tu toma de ramos:</b> ${esc(textoTomas)}</li>`]:[])
+    ...(textoTomas?[`<li><b>Tu toma de ramos:</b> ${esc(textoTomas)}</li>`]:[]),
+    ...(t.canvasSesion?['<li><b>Canvas:</b> conectado hasta que cierres la app. Al final puedes traer tus notas</li>']:[])
   ];
   const detalle=!pasados&&!registro&&pasos?`<p class="settings-help miuc-detalle">Detalle para soporte: ${esc(pasos)}</p>`:'';
   const n=pasosDeMiUC(t).length;
@@ -313,7 +320,7 @@ function guardarPasoTomasMiUC(){
   seguirPasoMiUC(n?'guardado':'saltado');
 }
 function pintarFinMiUC(){
-  const f=_miucFlujo,modal=document.getElementById('modal-content');
+  const f=_miucFlujo,modal=document.getElementById('modal-content'),conCanvas=!!(_miucTodo&&_miucTodo.canvasSesion);
   _miucFlujo=null;_miucTodo=null;_canvasMiUC=null;
   if(!f||!modal)return;
   const guardados=f.pasos.filter(p=>f.hecho[p]==='guardado').length;
@@ -321,9 +328,11 @@ function pintarFinMiUC(){
   modal.innerHTML=`<div class="modal-title">${guardados?'Listo':'No guardamos nada'}</div>
     <ul class="miuc-resumen">${f.pasos.map(p=>`<li><b>${esc(NOMBRES_PASOS_MIUC[p])}:</b> ${f.hecho[p]==='guardado'?'guardado':'lo saltaste'}</li>`).join('')}</ul>
     <p class="modal-desc">${guardados===f.pasos.length?'Ya quedó todo en GradeHub.':'Lo que saltaste lo puedes traer cuando quieras desde Perfil › «Traer todo desde Mi UC».'}</p>
-    <div class="modal-btns"><button type="button" class="btn-confirm" data-accion="closeModal">Listo</button></div>`;
+    <div class="modal-btns">${conCanvas?'<button type="button" class="btn-cancel" data-accion="traerNotasTrasMiUC">Traer mis notas de Canvas</button>':''}<button type="button" class="btn-confirm" data-accion="closeModal">Listo</button></div>`;
   openModal();
 }
+// Canvas quedó conectado con el mismo inicio de sesión: directo a revisar notas.
+function traerNotasTrasMiUC(){closeModal();openSettings('canvas',{volverA:'Perfil',accionCanvas:'notas'});}
 // La persona cerró la hoja a mitad de camino: los pasos se sueltan.
 function soltarPasosMiUC(){
   const hoja=document.getElementById('modal');

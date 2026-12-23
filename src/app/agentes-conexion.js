@@ -594,7 +594,8 @@ async function conectarCanvasAgente(){
 // ¿Esta app ya tiene el token de Canvas y sabe mandarlo? (UC, build nuevo)
 async function canvasAgenteDesdeApp(){
   if(S.tenant!=='uc'||typeof canvasDisponible!=='function'||!canvasDisponible()||!canvasEnviaAlAgente())return false;
-  try{return (await pluginCanvas().estado())?.conectado===true;}catch(e){return false;}
+  // La sesión de la cuenta UC no sale del teléfono: el agente necesita un token.
+  try{const e=await pluginCanvas().estado();return e?.conectado===true&&e.sesion!==true;}catch(e){return false;}
 }
 async function conectarCanvasAgenteDesdeApp(){
   const cuenta=currentUser.id,plugin=pluginCanvas();
