@@ -135,5 +135,10 @@ const RAMO=(o={})=>({id:'r1',nombre:'Taller Sintético Ñ',color:'#123456',perio
   chk('nombra el ramo',t['og:title']==='Agrega «Taller Sintético Ñ» a GradeHub'&&t['og:url']===link);
   chk('un nombre con pinta de enlace o HTML no llega a la tarjeta',['Entra a estafa.cl','<script>','http://x'].every(n=>m.metasRamo(m.ramoCompartido('https://gradehub.cl/'+armar([1,'uai','',n,'',0,0])))['og:title']==='Agrega este ramo a GradeHub'));
   chk('un código roto deja la página de siempre',m.ramoCompartido('https://gradehub.cl/?curso=roto')===null&&m.ramoCompartido('https://gradehub.cl/')===null);
+  // Por el camino completo de la Function, no solo armando las metas.
+  const pedidos=[];globalThis.HTMLRewriter=class{on(_,h){pedidos.push(h);return this;}transform(r){return r;}};
+  await m.onRequest({request:new Request(link),next:async()=>new Response('<html>',{headers:{'content-type':'text/html'}})});
+  let titulo;pedidos[0]?.element({getAttribute:k=>k==='property'?'og:title':null,setAttribute:(_,v)=>{titulo=v;}});
+  chk('la portada responde con esa tarjeta',titulo==='Agrega «Taller Sintético Ñ» a GradeHub');
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log('\nPASS: '+ok+'   FAIL: 1');process.exit(1);});

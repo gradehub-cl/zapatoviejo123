@@ -81,16 +81,16 @@ function conSeguridad(res){
   return r;
 }
 
-export async function onRequest(context){
+// Lo mismo para otra página con tarjeta propia (functions/horario.js):
+// `metasDe(url)` da las metas que cambian, o null para dejarla tal cual.
+export async function conTarjeta(context,metasDe){
   const res=await context.next();
   try{
     const metodo=context.request.method;
     if(metodo!=='GET'&&metodo!=='HEAD')return res;
     if(!/text\/html/i.test(res.headers.get('content-type')||''))return res;
-    const username=usernameInvitacion(context.request.url);
-    const ramo=username?null:ramoCompartido(context.request.url);
-    if((!username&&!ramo)||res.status!==200||typeof HTMLRewriter==='undefined')return conSeguridad(res);
-    const metas=username?metasInvitacion(username):metasRamo(ramo);
+    const metas=metasDe(context.request.url);
+    if(!metas||res.status!==200||typeof HTMLRewriter==='undefined')return conSeguridad(res);
     const cambiar={element(el){const k=el.getAttribute('property')||el.getAttribute('name');if(k&&Object.prototype.hasOwnProperty.call(metas,k))el.setAttribute('content',metas[k]);}};
     const r=conSeguridad(new HTMLRewriter().on('meta[property^="og:"]',cambiar).on('meta[name^="twitter:"]',cambiar).transform(res));
     // Personalizada por link: que ningún caché la sirva a otro.
@@ -99,3 +99,8 @@ export async function onRequest(context){
     return r;
   }catch(e){return res;}
 }
+
+export const onRequest=context=>conTarjeta(context,url=>{
+  const u=usernameInvitacion(url);if(u)return metasInvitacion(u);
+  const r=ramoCompartido(url);return r&&metasRamo(r);
+});
