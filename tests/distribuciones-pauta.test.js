@@ -266,13 +266,15 @@ assert.equal(siCoord([fila(A, 2, { seccion: 1 }), fila(A, 2, { seccion: 2 }), fi
   assert.equal(run('definicionPresetDelRamo')({...rev,seccion:3}),null,'mismos pesos en otra sección no reciben reglas de JP');
   assert.equal(run('definicionPresetDelRamo')({...rev,seccion:null}),null,'sin sección no se infiere el profesor por la pauta');
 
-  // ─── Pedir la sección en la ficha (app, 2026-11-25) ───
+  // ─── Pedir la sección en la ficha (app 2026-11-25; también web 2026-12-22) ───
   {
     const sinSec = { id: 's', nombre: 'Biología de la Célula', origen: { tenant: 'uc', carrera: 'ING-PC' }, periodo: '2026-2', categorias: [], gates: [] };
     run(`S.tenant='uc';S.ramos=${JSON.stringify([sinSec])}`);
     const rS = run('S.ramos[0]');
     run('enAppNativa=()=>false');
-    assert.equal(run('pideSeccionRamo')(rS), false, 'en la web se conserva el enlace de siempre');
+    assert.equal(run('pideSeccionRamo')(rS), true, 'en la web, un ramo no coordinado sin sección también la pide');
+    assert.equal(run('pideSeccionRamo')({ ...J(rS), seccion: 3 }), false, 'en la web, con sección ya no');
+    assert.equal(run('pideSeccionRamo')({ ...J(rS), nombre: 'Cálculo II' }), false, 'en la web, un ramo coordinado no la pide');
     run('enAppNativa=()=>true');
     assert.equal(run('pideSeccionRamo')(rS), true, 'en la app, un ramo no coordinado sin sección la pide');
     assert.equal(run('pideSeccionRamo')({ ...J(rS), seccion: 3 }), false, 'con sección ya no');
