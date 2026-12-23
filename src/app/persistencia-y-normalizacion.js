@@ -509,6 +509,8 @@ function normalize(data) {
     // Décimas o talleres que el estudiante anotó para una regla de `bonus`.
     // Sin ellas (cuentas anteriores) queda en null y no se suma nada.
     bonusIngresado: copiarBonusIngresado(r.bonusIngresado),
+    // Notas sin porcentaje (notas-sueltas.js). Solo si el ramo ya las tiene.
+    ...(r.notasSueltas!==undefined?{notasSueltas:copiarNotasSueltas(r.notasSueltas,data.tenant)}:{}),
     ...(r.bonusConfirmado!==undefined?{bonusConfirmado:copiarBonusConfirmado(r.bonusConfirmado)}:{}),
     // De qué catálogo (universidad + carrera) salió este ramo. null = creado a mano.
     origen: (r.origen && r.origen.tenant) ? {tenant:r.origen.tenant, carrera:r.origen.carrera||null, ramoKey:claveCanonica(typeof r.origen.ramoKey==='string'&&r.origen.ramoKey.trim()?r.origen.ramoKey.trim():ramoKey(r.nombre,r.origen.tenant,r.origen.carrera),r.origen.tenant,r.origen.carrera)} : null,
@@ -639,6 +641,7 @@ function normalize(data) {
       c.notas=(c.notas||[]).filter(n=>!Number.isInteger(n.slot)||vistas.get(n.slot)===n);
     }
   }));
+  data.ramos.forEach(juntarNotasSueltas);
   // Las pautas oficiales llegan DESPUÉS de que el estudiante agregó el ramo.
   // Hasta acá el preset solo se aplicaba al crearlo, así que quien tenía
   // Introducción a la Programación desde antes se quedaba en "Sin evaluaciones"
@@ -782,6 +785,7 @@ function normalize(data) {
       ...r,
       id: idSeguro(r.id),
       ...(r.horario!==undefined?{horario:copiarHorario(r.horario)}:{}),
+      ...(r.notasSueltas!==undefined?{notasSueltas:copiarNotasSueltas(r.notasSueltas,h.tenant||data.tenant)}:{}),
     ...(r.programaCanvas!==undefined?{programaCanvas:copiarProgramaCanvas(r.programaCanvas)}:{}),
       categorias: comoLista(r.categorias).map(c => ({
         ...c,

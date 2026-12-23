@@ -77,6 +77,8 @@ function conPendientesNoPosteriores(r,e,x){
 // enteros de 0 a 100 en la USM. Antes buscaba siempre entre 1 y 7, y en la USM
 // un ramo al que le bastaba un 50 salía «sola no alcanza».
 function notaParaIrConCuatro(e,ramosContexto){
+  // Con una nota sin porcentaje por ubicar, la cifra podría pedir de menos.
+  if(notasPorUbicar(e.ramo).length||sueltasDelVinculado(e.ramo,ramosContexto))return null;
   const s=escalaNotas(),pasos=Math.round((s.max-s.min)/s.paso),decimales=s.paso<1?1:0;
   const nota=i=>Math.round((s.min+i*s.paso)*10)/10;
   const buscar=armar=>{

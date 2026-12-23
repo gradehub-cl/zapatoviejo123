@@ -199,7 +199,7 @@ function conciliarEdicionesNotasSync(f,b,l,n,clave=''){
   if(Array.isArray(f)){
     const porId=a=>new Map((Array.isArray(a)?a:[]).filter(x=>objetoSync(x)&&typeof x.id==='string').map(x=>[x.id,x]));
     const B=porId(b),L=porId(l),N=porId(n);
-    return f.map(x=>objetoSync(x)?conciliarEdicionesNotasSync(x,B.get(x.id),L.get(x.id),N.get(x.id),clave==='notas'?'nota':''):x);
+    return f.map(x=>objetoSync(x)?conciliarEdicionesNotasSync(x,B.get(x.id),L.get(x.id),N.get(x.id),clave==='notas'||clave==='notasSueltas'?'nota':''):x);
   }
   if(!objetoSync(f))return f;
   const out={...f};
@@ -207,7 +207,7 @@ function conciliarEdicionesNotasSync(f,b,l,n,clave=''){
   // horario aun cuando la copia local sea idéntica a la base. [] sí es borrar.
   if(Array.isArray(f.categorias)&&((l?.horario!==undefined)!==(n?.horario!==undefined)))
     out.horario=clonarSync(l?.horario!==undefined?l.horario:n.horario);
-  for(const k of ['ramos','categorias','notas','historial'])if(k in f)out[k]=conciliarEdicionesNotasSync(f[k],b?.[k],l?.[k],n?.[k],k);
+  for(const k of ['ramos','categorias','notas','notasSueltas','historial'])if(k in f)out[k]=conciliarEdicionesNotasSync(f[k],b?.[k],l?.[k],n?.[k],k);
   return out;
 }
 
@@ -326,13 +326,27 @@ function emparejarNuevosSync(base,local,nube){
 
 function fusionarSync(base,local,nube){
   ({local}=emparejarNuevosSync(base,local,nube));
+  if(typeof devolverSueltasEnChoque==='function')({local,nube}=devolverSueltasEnChoque(base,local,nube));
   ({base,local}=emparejarNotasSync(base,local,nube));
   const gana=base?'local':'nube';
   const fusion=conciliarEdicionesNotasSync(fusionarValorSync(base||undefined,local,nube,gana),base,local,nube);
   // El tipo de cuenta lo puede corregir el servidor. Una copia vieja del
   // teléfono no debe devolver a estudiante una cuenta ya convertida.
   if(objetoSync(fusion)&&objetoSync(nube)&&nube.tipoCuenta==='profesor')fusion.tipoCuenta='profesor';
-  return ordenarHistorialSync(llevarRamosArchivadosSync(fusion,base),base,local,nube);
+  const lista=ordenarHistorialSync(llevarRamosArchivadosSync(fusion,base),base,local,nube);
+  if(objetoSync(lista)&&typeof separarSueltasJuntas==='function')
+    [lista,...(Array.isArray(lista.historial)?lista.historial:[])].forEach(d=>{
+      if(!d||!Array.isArray(d.ramos))return;
+      let cambio=false;
+      d.ramos=d.ramos.map(r=>{
+        if(!Array.isArray(r?.notasSueltas))return r;
+        const copia=clonarSync(r);separarSueltasJuntas(copia);
+        if(igualSync(copia,r))return r;
+        cambio=true;return copia;
+      });
+      if(cambio&&d!==lista&&typeof recomputeHistGpa==='function')recomputeHistGpa(d);
+    });
+  return lista;
 }
 // Archivar copia los ramos al historial con el mismo id y vacía `ramos`. Si en
 // otro dispositivo, que aún no veía el archivo, se anotó una nota en uno de esos
@@ -360,6 +374,7 @@ function llevarRamosArchivadosSync(fusion,base){
     const queda=lugar.h.ramos[lugar.i]=conciliarEdicionesNotasSync(junto,b,archivado,activo);
     // Una pauta publicada después se completó en cada copia con ids distintos.
     if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(queda);
+    if(typeof juntarNotasSueltas==='function')juntarNotasSueltas(queda);
     tocados.add(lugar.h);
     return false;
   });
@@ -410,6 +425,7 @@ function ordenarHistorialSync(fusion,base,local,nube){
 function juntarArchivadosSync(b,x,y){
   const r=conciliarEdicionesNotasSync(fusionarValorSync(b,x,y,'local'),b,x,y);
   if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(r);
+  if(typeof juntarNotasSueltas==='function')juntarNotasSueltas(r);
   return r;
 }
 function fusionarValorSync(b,l,n,gana){

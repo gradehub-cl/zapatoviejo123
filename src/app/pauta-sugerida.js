@@ -635,7 +635,7 @@ async function pintarPautaSugerida(r,el){
     if(!actual||!aceptarPautaSugeridaEnRamo(r,actual,ctx)){
       renderRamo();showToast('La sugerencia cambió. Revisa la ficha para seguir.',true);return;
     }
-    terminar('pauta_sugerida_aceptada');
+    terminar('pauta_sugerida_aceptada');ofrecerUbicarNotas(r);
   });
 }
 
