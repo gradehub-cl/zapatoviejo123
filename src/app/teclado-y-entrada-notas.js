@@ -174,8 +174,8 @@ function setSlotPuntos(catId,slot,raw){
 function copiaParaDeshacerNotas(r,cat,nombre){
   return {ramoId:r.id,catId:cat.id,nombre,notas:JSON.parse(JSON.stringify(cat.notas||[]))};
 }
-function ofrecerDeshacerNotas(copia){
-  showToast(`Borraste la nota de ${copia.nombre}`,false,{etiqueta:'Deshacer',alTocar:()=>{
+function ofrecerDeshacerNotas(copia,mensaje){
+  showToast(mensaje||`Borraste la nota de ${copia.nombre}`,false,{etiqueta:'Deshacer',alTocar:()=>{
     const r=S.ramos.find(x=>x.id===copia.ramoId);const cat=r&&r.categorias.find(c=>c.id===copia.catId);
     if(!cat){showToast('Ese ramo ya no está',true);return;}
     cat.notas=copia.notas;save();track('deshacer_nota');
@@ -183,10 +183,18 @@ function ofrecerDeshacerNotas(copia){
     showToast(`Volvió la nota de ${copia.nombre}`);
   }});
 }
+// Al guardar, el resumen de arriba puede crecer o achicarse (otra línea de «lo
+// que necesitas») y las casillas se corrían bajo el dedo justo al pasar a la
+// siguiente. Si la lista ya estaba desplazada, se queda donde estaba.
+function yListaFicha(){const l=document.getElementById('cat-list');return l&&l.getBoundingClientRect?l.getBoundingClientRect().top:null;}
+function reponerListaFicha(antes){
+  const l=antes!=null&&document.getElementById('cat-list'),cont=l&&l.closest&&l.closest('.scroll');
+  if(cont&&cont.scrollTop>0)cont.scrollTop+=l.getBoundingClientRect().top-antes;
+}
 function setSlotNota(catId,slot,raw,puntos){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const cat=r.categorias.find(c=>c.id===catId);if(!cat)return;
-  const promedioAntes=ramoAvg(r);const gpaAntes=gpa(S.ramos);
+  const promedioAntes=ramoAvg(r),gpaAntes=gpa(S.ramos),yLista=yListaFicha();
   // Si esta nota completa el semestre, el aviso lo dice (cierre y Wrapped).
   const cierreAntes=typeof estadoCierreWrapped==='function'?estadoCierreWrapped():null;
   const txt=String(raw||'').trim();
@@ -201,8 +209,8 @@ function setSlotNota(catId,slot,raw,puntos){
   const porId=typeof slot==='string';
   const existente=cat.notas.find(n=>porId?n.id===slot:n.slot===slot);
   const val=txt===''?NaN:parseNota(txt),leida={valor:val,puntos:isNaN(val)?null:puntos};
-  // Vaciar el campo borra la nota sin preguntar: se ofrece deshacerlo.
-  const deshacer=txt===''&&existente&&existente.valor!=null?copiaParaDeshacerNotas(r,cat,existente.nombre||etiquetaCasilla(r,cat,slot)):null;
+  // Vaciar el campo o escribir encima cambia la nota sin preguntar: se ofrece deshacerlo.
+  const deshacer=existente&&existente.valor!=null&&existente.valor!==val?copiaParaDeshacerNotas(r,cat,existente.nombre||etiquetaCasilla(r,cat,slot)):null;
   if(txt!==''&&!isNaN(val)){
     if(existente)asignarPuntosNota(asignarCalificacionNota(existente,txt,val),leida.puntos);
     else if(!porId)cat.notas.push(asignarPuntosNota(asignarCalificacionNota({id:uid(),nombre:etiquetaCasilla(r,cat,slot),peso:1,slot},txt,val),leida.puntos));
@@ -213,7 +221,7 @@ function setSlotNota(catId,slot,raw,puntos){
     else cat.notas=cat.notas.filter(n=>n.slot!==slot);
   }
   save();track('set_nota_slot',leida.puntos?{puntaje:true}:undefined);renderRamo();
-  if(deshacer)ofrecerDeshacerNotas(deshacer);
+  if(deshacer&&txt==='')ofrecerDeshacerNotas(deshacer);
   const notaValida=txt!==''&&!isNaN(val);
   if(notaValida){
     vibrar('nota');momentoResena('nota');
@@ -223,22 +231,24 @@ function setSlotNota(catId,slot,raw,puntos){
       pendingGpaFeedback={antes:gpaAntes,despues:gpaDespues};
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
-    const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r);
-    showToast((cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura);
+    const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r,promedioAntes);
+    const aviso=(cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura;
+    if(deshacer)ofrecerDeshacerNotas(deshacer,aviso);else showToast(aviso);
   }
+  reponerListaFicha(yLista);
 }
 // Nota directa para secciones de preset: crea/actualiza/borra la única nota.
 function setDirectNota(catId,raw,puntos){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
   const cat=r.categorias.find(c=>c.id===catId);if(!cat)return;
-  const promedioAntes=ramoAvg(r);const gpaAntes=gpa(S.ramos);
+  const promedioAntes=ramoAvg(r),gpaAntes=gpa(S.ramos),yLista=yListaFicha();
   // Si esta nota completa el semestre, el aviso lo dice (cierre y Wrapped).
   const cierreAntes=typeof estadoCierreWrapped==='function'?estadoCierreWrapped():null;
   const txt=String(raw||'').trim();
   // Antes el texto inválido ya no borraba nada, pero se repintaba sin decir
   // por qué la nota volvía a la anterior.
   if(txt!==''&&isNaN(parseNota(txt))){rechazarNotaInvalida();return;}
-  const deshacer=txt===''&&(cat.notas||[]).some(n=>n&&n.valor!=null)?copiaParaDeshacerNotas(r,cat,cat.nombre):null;
+  const deshacer=(cat.notas||[]).some(n=>n&&n.valor!=null&&n.valor!==parseNota(txt))?copiaParaDeshacerNotas(r,cat,cat.nombre):null;
   if(txt===''){cat.notas=[];}
   else{
     var val=parseNota(txt),leida={valor:val,puntos:isNaN(val)?null:puntos};
@@ -251,7 +261,7 @@ function setDirectNota(catId,raw,puntos){
     }
   }
   save();track('set_nota_directa',leida?.puntos?{puntaje:true}:undefined);renderRamo();
-  if(deshacer)ofrecerDeshacerNotas(deshacer);
+  if(deshacer&&txt==='')ofrecerDeshacerNotas(deshacer);
   const notaValida=txt!==''&&!isNaN(leida?.valor);
   if(notaValida){
     vibrar('nota');momentoResena('nota');
@@ -261,9 +271,11 @@ function setDirectNota(catId,raw,puntos){
       pendingGpaFeedback={antes:gpaAntes,despues:gpaDespues};
       mostrarEcoGpa(gpaAntes,gpaDespues);
     }
-    const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r);
-    showToast((cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura);
+    const lectura=(leida?.puntos?`${textoPuntosNota(leida.puntos)}${leida.puntos.lineal?'':' = '+fmtNota(leida.valor)}. `:'')+lecturaDespuesDeNota(r,promedioAntes);
+    const aviso=(cierreAntes&&avisoCierreTrasNota(cierreAntes))||lectura;
+    if(deshacer)ofrecerDeshacerNotas(deshacer,aviso);else showToast(aviso);
   }
+  reponerListaFicha(yLista);
 }
 function confirmDeleteRamo(){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;

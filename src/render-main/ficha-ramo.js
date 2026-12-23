@@ -130,7 +130,7 @@ function abrirNotaEnFila(boton,{alGuardar,idCampo}={}){
   const cat=ramo&&(ramo.categorias||[]).find(c=>c.id===boton.dataset.catId);
   const puntaje=cat?puntajeDeCategoria(ramo,cat):null;
   if(puntaje){
-    input.maxLength=7;input.placeholder='pts';
+    input.maxLength=7;input.placeholder='pts';input.dataset.puntos='1';
     input.setAttribute('aria-label',`${boton.getAttribute('aria-label')}, en puntos de ${nf(puntaje.total,Number.isInteger(puntaje.total)?0:1)}`);
   }
   const valido=()=>!input.value.trim()||!isNaN(puntaje?leerNotaEnCategoria(input.value,ramo,cat).valor:parseNota(input.value));
@@ -895,7 +895,7 @@ function renderRamo(){
           ${fechaChip||exenta||recorreccion?`<div class="eval-row-weight">${fechaChip}${exenta?`${fechaChip?' · ':''}exento/a`:''}${recorreccion?` <span class="recorreccion-chip">Falta mandar${textoRecorreccion!=='sin plazo calculable'?` · ${esc(textoRecorreccion)}`:''}</span>`:''}</div>`:''}
         </div>
         ${enSerie?pctFichaHTML((Number(cat.peso)||0)/100):''}
-        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNota()}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" onchange="setDirectNota('${cat.id}',this.value)" onclick="event.stopPropagation();" aria-label="Nota de ${esc(cat.nombre)}"/>`}
+        ${exenta?(typeof calculoCategoria?.value==='number'?`<span class="ramo-nota">${nf(calculoCategoria.value)}</span>`:`<span class="ramo-nota neutral" aria-label="Sin nota: exento/a">—</span>`):justificada?'':g==null?botonNotaEnFilaHTML(cat.id,null,cat.nombre,sombras):`<input class="eval-row-input" inputmode="${inputModeNotaGuardada(notas[0])}" autocapitalize="characters" maxlength="4" value="${esc(textoCalificacionNota(notas[0]))}" style="color:${getColor(g)}" onchange="setDirectNota('${cat.id}',this.value)" onclick="event.stopPropagation();" aria-label="Nota de ${esc(cat.nombre)}"/>`}
         ${detalleAusencia}
         ${barraPeso}`;
       adjuntarCategoria(row,cat);
