@@ -6,8 +6,9 @@
 // faltas. Antes las propuestas vivían en dos cajas distintas y las de notas o
 // fechas solo se veían si uno abría el ramo justo.
 //
-// Solo en la app (enAppNativa): hasta el lanzamiento, lo nuevo va a la app. En
-// la web siguen las dos cajas de siempre, sin cambios.
+// En la web y en la app por igual (decisión de Martín, 2026-12-22): las dos
+// cajas viejas de propuestas ya no se pintan en ningún lado. `agenteInicioActivo`
+// sigue existiendo porque esas cajas la consultan antes de pintarse.
 //
 // Sin nada pendiente el bloque no existe: una cuenta sin agente ve Inicio
 // exactamente igual que antes.
@@ -22,7 +23,7 @@ let propuestasHorarioAgente={uid:null,filas:[]};
 let propuestasDatosAgente={uid:null,filas:[]};
 
 function agenteInicioActivo(){
-  return typeof enAppNativa==='function'&&enAppNativa();
+  return true;
 }
 
 function avisoAgenteLimpio(valor){
@@ -123,7 +124,8 @@ const ICONO_AGENTE_CERRAR='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true
 function renderAgenteInicio(){
   const caja=document.getElementById('home-agente');
   if(!caja)return;
-  if(!agenteInicioActivo()){caja.hidden=true;caja.innerHTML='';return;}
+  // Todo lo del agente es de una cuenta: sin sesión no hay nada que mostrar.
+  if(!agenteInicioActivo()||typeof currentUser==='undefined'||!currentUser){caja.hidden=true;caja.innerHTML='';return;}
   const avisos=avisosAgenteVigentes();
   const pendientes=pendientesAgenteInicio();
   const total=avisos.length+pendientes.length;
