@@ -460,6 +460,35 @@ cfe1ef64695c9ef1eee403a4f22c696d6f04c7a2bbc4e3792a776daf721039e3  tecmedica_imag
 e545ba5953009f04b9dfcd9332eeaf905ec1a897d60704119662cf84e311fda4  terapiaocupacional.pdf
 ```
 
+## Revisión del 2026-12-23: prerrequisitos
+
+`REQUISITOS_UDD_EXTRA` en `mallas-udd.js`: 362 ramos en 23 planes, para
+«Planifica tu carrera». Sale del campo «Prerrequisitos» de los 711 programas de
+asignatura subidos a `www.udd.cl/wp-content/uploads` desde 2023, listados con la
+API pública de medios.
+
+- El programa nombra los requisitos, casi nunca con sigla. Se cruzan por nombre y
+  solo dentro de la carrera que declara el programa.
+- Con varias versiones del mismo ramo vale la última subida. Un campo vacío no es
+  «No tiene»: el ramo queda sin fuente.
+- Un ramo entra solo si **todo** lo que pide está en su malla y en un semestre
+  anterior. Si pide un ramo que la malla no tiene, el programa es de otro plan y
+  queda fuera (Sistemas Constructivos II, Guion «Creación Escrita», Taller de
+  Espacios y Objetos II). También si el programa lo ubica a más de un semestre de
+  la malla (Administración y Evaluación de Proyectos, Teoría de la Comunicación).
+- Un nivel de inglés no es un ramo de la malla: va con «*», se muestra y no frena.
+- Diferencias de nombre aceptadas: Introducción a la Economía = Economics 101 en
+  Microeconomics (el mismo código, ECE117G); Estadística y Probabilidades no se
+  igualan. «DCP – Taller Mi Primer Año» de Desarrollo Profesional I son los
+  cuatro cursos EDCP y Mi Primer Año, como los nombra su versión de 2025.
+- Sin cargar: Psicología (sus programas describen otro plan), Ingeniería en
+  Informática e IA, Obras Civiles, Minería, Biomedicina y Geología (sin programas
+  de su plan), los bachilleratos, los dobles de Comercial con Derecho, Diseño y
+  Psicología, y los planes 2027 rediseñados. Estrategia Proyectual pide «la
+  totalidad de las asignaturas hasta el noveno semestre» y ya va en el décimo.
+- Los planes 2027 de Economía y Negocios heredan solo los ramos que conservan
+  nombre y requisitos. Publicidad + Comercial, solo los que comparten sigla.
+
 ## Revisión del 2026-12-22: ponderaciones que siguen faltando
 
 - **Medición** (producción, agregados): 226 de 293 ramos activos sin
