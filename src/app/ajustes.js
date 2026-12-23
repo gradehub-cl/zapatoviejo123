@@ -555,7 +555,9 @@ function openSettings(){
     if(!soloProfesor&&settingsVerano!==enVerano())cambiarVerano(settingsVerano);
     selectedTenant=settingsTenant;
     applyTheme();
-    save();syncProfile();track('settings_saved',{cambio_universidad:cambioUni});
+    save();syncProfile();
+    if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
+    track('settings_saved',{cambio_universidad:cambioUni});
     closeModal();renderHome();renderStats();renderAgenda();
     showToast('Cambios guardados');
   };
