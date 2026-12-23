@@ -9563,6 +9563,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa body:has(#modal.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa body:has(.confirm-overlay.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
+/* El simulador ocupa la pantalla entera: con el tope de arriba le faltaban
+   74 pt y asomaba la barra de pestañas por debajo. */
+@media(max-width:767px){.app-nativa #modal .modal-sheet:has(.sim-cats){max-height:none;}}
 /* Calculadora de notas a pantalla completa. */
 @property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
 .app-nativa #modal:has(.calc-pantalla){align-items:stretch;padding:0;}
