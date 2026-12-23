@@ -81,6 +81,7 @@
 #1890 solo-main landing
 #1899 solo-main landing
 #1900 solo-main landing
+#2376 solo-main landing
 #2001 solo-main cron de Buscacursos (bin/ y workflow)
 #1850 ya-esta ios lo tiene como #1849 (buscar opiniones)
 #1924 ya-esta ios lo tiene como #1926 (archivar sube de semestre)
