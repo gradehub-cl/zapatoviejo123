@@ -136,14 +136,24 @@ function armadorManualUltimoPlan(){
   const l=proximoGuardados().filter(g=>g.manual||proximoSoloManual());
   return l[l.length-1]||null;
 }
-// Empieza con los ramos que ya había elegido en el armador con oferta.
-function armadorManualTraer(ramos){
-  _manual=armadorManualEstado(proximoDueno());
-  _manual.ramos=ramos.map(r=>({sigla:armadorManualClave(r.sigla,r.nombre),nombre:r.nombre||r.sigla,siglaReal:r.sigla,seccion:null,nrc:null,sugerido:false}));
+// Empieza con los ramos que ya había elegido en el armador con oferta. Si
+// `sigue` (venía de acá y solo fue a mirar la oferta), conserva lo que ya
+// había ubicado, la sección, el NRC y el plan que estaba editando.
+function armadorManualTraer(ramos,sigue=false){
+  const dueno=proximoDueno(),antes=sigue&&_manual.dueno===dueno?_manual:null;
+  _manual=armadorManualEstado(dueno);
+  _manual.ramos=ramos.map(r=>antes?.ramos.find(x=>x.sigla===r.sigla)
+    ||{sigla:armadorManualClave(r.sigla,r.nombre),nombre:r.nombre||r.sigla,siglaReal:r.sigla,seccion:null,nrc:null,sugerido:false});
+  if(antes){
+    // Los que no tienen sigla no viajan al armador con oferta: siguen acá.
+    _manual.ramos.push(...antes.ramos.filter(r=>!PROXIMO_SIGLA_RE.test(r.sigla)));
+    const claves=new Set(_manual.ramos.map(r=>r.sigla));
+    Object.assign(_manual,{bloques:antes.bloques.filter(b=>claves.has(b.sigla)),guardado:antes.guardado,firma:antes.firma});
+  }
   _manual.activo=_manual.ramos[0]?.sigla||null;
 }
 function armadorManualVolverHTML(){
-  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">Volver a los horarios con ${esc(proximoFuente())}</button>`;
+  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>`;
 }
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
