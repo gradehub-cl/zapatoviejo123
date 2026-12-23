@@ -1145,7 +1145,7 @@ function proximoAccionesHTML(c,i,periodo){
         ${guardar}
         <div class="px-acciones-fila">
           <button type="button" class="btn-cancel px-copiar" onclick="proximoCopiarNRC(${pxArgs(i)})">Copiar NRC</button>
-          <button type="button" class="btn-cancel px-compartir" onclick="proximoCompartirHorario(${pxArgs(i)})">Compartir</button>
+          <button type="button" class="${ya?'btn-confirm':'btn-cancel'} px-compartir" onclick="proximoCompartirHorario(${pxArgs(i)})">Compartir</button>
         </div>
       </div>`;
 }
@@ -1447,18 +1447,8 @@ async function proximoCopiarNRC(i){
   catch(e){showToast('No se pudo copiar');}
 }
 // ── Compartir el horario ────────────────────────────────────────────────────
-// Texto con los ramos por día y los NRC, y una imagen de la grilla si el
-// teléfono acepta archivos. Sin hoja de compartir, se copia el texto.
-function proximoTextoHorario(c,periodo){
-  const nombreDia=Object.fromEntries(DIAS_HORARIO),modulos=armadorModulosValidos();
-  const dias=[...new Set((c.bloques||[]).map(b=>b.dia))].sort((a,b)=>armadorOrdenDia(a)-armadorOrdenDia(b));
-  const lineasDia=dias.map(d=>{
-    const del=(c.bloques||[]).filter(b=>b.dia===d).sort((a,b)=>a.modulo-b.modulo);
-    return `${nombreDia[d]||d}: ${del.map(b=>`${b.sigla} ${(modulos[b.modulo]||[])[0]||b.modulo}${b.fijo?'':' (ayud.)'}`).join(', ')}`;
-  });
-  const nrc=c.ramos.map(r=>`${r.sigla} secc. ${r.secciones[0].seccion} · NRC ${r.secciones[0].nrc}`);
-  return [`Mi horario ${periodo}`,'',...lineasDia,'',...nrc,'','Armado con GradeHub · gradehub.cl'].join('\n');
-}
+// La hoja, el link y lo que ve quien lo recibe: compartir-horario.js. Acá, la
+// imagen de la grilla.
 // Imagen clara y fija (no sigue el tema): se comparte a otras personas.
 async function proximoImagenHorario(c,periodo){
   if(typeof document==='undefined'||typeof document.createElement!=='function')return null;
@@ -1510,23 +1500,13 @@ async function proximoImagenHorario(c,periodo){
   if(!blob||typeof File!=='function')return null;
   return new File([blob],`horario-${periodo}.png`,{type:'image/png'});
 }
-async function proximoCompartirHorario(i){
+function proximoCompartirHorario(i){
+  if(i==='guardado'){compartirPlanGuardado(proximoGuardadoVisto(),'armador');return;}
   const {c,periodo}=proximoCombinacionDe(i);
   if(!c)return;
-  const texto=proximoTextoHorario(c,periodo);
-  if(typeof track==='function')track('proximo_horario_compartido',{ramos:c.ramos.length});
-  const nav=typeof navigator!=='undefined'?navigator:{};
-  try{
-    if(typeof nav.share==='function'){
-      let archivo=null;
-      try{archivo=await proximoImagenHorario(c,periodo);}catch(e){archivo=null;}
-      if(archivo&&typeof nav.canShare==='function'&&nav.canShare({files:[archivo]}))await nav.share({files:[archivo],text:texto});
-      else await nav.share({text:texto});
-      return;
-    }
-  }catch(e){if(e&&e.name==='AbortError')return;}
-  try{await nav.clipboard.writeText(texto);showToast('Horario copiado');}
-  catch(e){showToast('No se pudo compartir');}
+  const nombres=new Map(_proximo.ramos.map(r=>[r.sigla,r.nombre]));
+  abrirCompartirHorario({tenant:S.tenant,periodo,bloques:c.bloques,ramos:c.ramos.map(r=>({sigla:r.sigla,nombre:nombres.get(r.sigla)||r.nombre||'',seccion:r.secciones[0].seccion,nrc:r.secciones[0].nrc}))},
+    {imagen:()=>proximoImagenHorario(c,periodo)});
 }
 
 // ── Cargar el horario guardado al empezar el semestre (solo app) ────────────

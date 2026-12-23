@@ -198,13 +198,11 @@ console.log('\nPantalla con Supabase de mentira');
     chk('cambiar el día libre vuelve a la primera opción',run('_proximo.opcion')===0);
   }
 
-  // Compartir: sin hoja de compartir, copia el horario en texto.
-  await run('proximoCompartirHorario(0)');
-  chk('compartir sin hoja copia el horario con días y NRC',/^Mi horario /.test(ctx.__copiado)&&/Lunes: TST/.test(ctx.__copiado)&&/NRC \d+/.test(ctx.__copiado)&&toasts.includes('Horario copiado'));
-  ctx.navigator.share=async d=>{ctx.__compartido=d;};
-  await run('proximoCompartirHorario(0)');
-  chk('con hoja de compartir manda el texto',ctx.__compartido&&/^Mi horario /.test(ctx.__compartido.text));
-  delete ctx.navigator.share;
+  // Compartir abre la hoja con el link del horario (compartir-horario.test.js).
+  run('globalThis.__plan=null;globalThis.__abrirCompartir=abrirCompartirHorario;abrirCompartirHorario=p=>{__plan=p;}');
+  run('proximoCompartirHorario(0)');
+  chk('compartir manda los ramos con sección y NRC de la opción que se mira',run('__plan.periodo===proximoPeriodo()&&__plan.ramos.length>0&&__plan.ramos.every(r=>r.nrc&&Number.isInteger(r.seccion))&&__plan.bloques.length>0'));
+  run('abrirCompartirHorario=__abrirCompartir');
 
   // Oferta todavía sin publicar.
   oferta={};

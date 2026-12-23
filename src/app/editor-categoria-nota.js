@@ -257,7 +257,7 @@ function confirmEditNota(catId,notaId){
   asignarSalaEvaluacion(n,leerSala('m-nota'));
   aplicarRecorreccion(n);
   save();track('edit_nota',{pendiente:val===null});closeModal();renderRamo();
-  if(val!==null)vibrar('nota');
+  if(val!==null){vibrar('nota');momentoResena('nota');}
   if(typeof renderAgenda==='function')renderAgenda();
   showToast(val===null?'Guardada como pendiente':lecturaDespuesDeNota(r));
 }

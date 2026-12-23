@@ -251,6 +251,8 @@ function tareasConEstadoAlEntrar(){
   // nativa se anota que esta cuenta la usa.
   if(typeof marcarAppNativaUsada==='function')marcarAppNativaUsada();
   if(typeof mostrarInvitacionAppWeb==='function')mostrarInvitacionAppWeb();
+  // Con el enlace de un ramo esperando, la invitación de arriba no sale (cursoPendiente).
+  if(typeof abrirCursoPendiente==='function')abrirCursoPendiente();
   // No bloquea la entrada: es una lectura de red y la app ya está en pantalla.
   // Si llega con algo, repinta y lo dice — una pauta no aparece en silencio.
   aplicarConsensoAuto().then(n=>{

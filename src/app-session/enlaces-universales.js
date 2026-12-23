@@ -10,6 +10,8 @@ function destinoEnlaceUniversal(valor){
     /^\/(?:auth(?:\/|$)|login-callback(?:\/|$)|privacidad(?:\.html)?\/?$|terminos(?:\.html)?\/?$|preguntas(?:\.html)?\/?$|calculadora(?:\.html)?\/?$|cal\/|mcp\/)/.test(u.pathname))return null;
   // /unirse?amigo= (Android) también es de recibirLinkAmigo.
   if(u.pathname==='/unirse'&&u.searchParams.has('amigo'))return null;
+  // ?curso= (un ramo compartido) es de recibirLinkCurso (ramo-compartir.js).
+  if((u.pathname==='/'||u.pathname==='/unirse')&&u.searchParams.has('curso'))return null;
   if(u.pathname==='/'){
     const p=u.searchParams,profe=p.get('profe');
     // ?amigo= lo atiende recibirLinkAmigo (amigos-pantalla.js), que ya espera

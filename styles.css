@@ -2491,7 +2491,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 #m-hist-sem-ren .sem-picker-anio{flex-basis:6rem;}
 #m-hist-sem-ren .sem-picker-per{min-width:min(100%,10rem);}
 .hist-acciones{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
-.hist-accion{flex:1;min-height:40px;padding:9px 10px;border:1px solid var(--border2);border-radius:10px;
+.hist-accion{flex:1 1 auto;min-height:44px;padding:9px 10px;border:1px solid var(--border2);border-radius:10px;
   background:var(--card);color:var(--fg2);font:700 0.75rem var(--font-ui);cursor:pointer;
   transition:border-color var(--motion-fast) var(--ease-standard),background var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard);}
 @media(hover:hover) and (pointer:fine){.hist-accion:hover{border-color:var(--fg3);background:var(--muted);}}
@@ -6950,6 +6950,33 @@ button.directorio-tarjeta:focus-visible{outline:3px solid var(--fg);outline-offs
 .est .inv-mensaje p{font-size:15px;line-height:1.45;}
 .inv-mensaje code{font-family:var(--font-ui);font-size:14px;color:var(--est-sel);overflow-wrap:anywhere;user-select:all;}
 .inv-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;}
+/* ── Compartir el horario de la toma (compartir-horario.js) ── */
+.ch-dialogo{margin:auto;width:min(94vw,440px);max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:20px;background:var(--card);color:var(--fg);overflow:auto;box-shadow:0 30px 80px -20px rgb(0 0 0/.45);}
+.ch-dialogo::backdrop{background:rgb(0 0 0/.55);}
+.ch{display:flex;flex-direction:column;gap:10px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));}
+.ch h2{margin:0;font-size:1.375rem;line-height:1.2;font-weight:650;letter-spacing:-.02em;}
+.ch p{margin:0;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.ch .px-leyenda{font-size:.8125rem;margin:0 0 4px;}
+.ch .px-grilla{margin:4px 0 0;}
+.ch .ch-nota{font-size:.8125rem;}
+.ch .ch-estado:empty{display:none;}
+.ch .ch-estado{font-weight:600;color:var(--fg);text-align:center;}
+.ch-principal,.ch-otro{min-height:48px;width:100%;padding:12px 16px;border:0;border-radius:12px;font:inherit;font-size:1rem;font-weight:600;cursor:pointer;}
+.ch-principal{background:var(--primary);color:var(--primary-fg);}
+.ch-otro{background:var(--muted);color:var(--fg);}
+.ch-cerrar{background:none;color:var(--fg2);min-height:44px;}
+.ch-enlace{min-height:24px;padding:2px 0;border:0;background:none;color:var(--primary);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.ch-dialogo button:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
+.ch-ramos{list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ch-ramos li+li{border-top:1px solid var(--border);}
+.ch-ramos label,.ch-misma{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;cursor:pointer;}
+.ch-misma{min-height:44px;margin:0 0 4px;}
+.ch-recibido input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--primary);}
+.ch-ramos b{display:block;font-size:.9375rem;font-weight:600;color:var(--fg);}
+.ch-ramos small{font-size:.8125rem;color:var(--fg2);}
+.btn-cancel.ah-compartir{display:block;width:100%;margin:-10px 0 20px;}
+.ch-recibido .modal-desc{margin-bottom:14px;}
+
 .inv-principal{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--primary);color:var(--primary-fg);font-size:14.5px;font-weight:550;text-decoration:none;}
 .inv-qr-dialogo{margin:auto;width:min(92vw,520px);max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:24px;background:var(--card);color:var(--fg);box-shadow:0 30px 80px -20px rgb(0 0 0/.45);}
 .inv-qr-dialogo::backdrop{background:rgb(0 0 0/.55);}
@@ -8423,6 +8450,17 @@ button.amigos-cifra:active{opacity:.55;}
 .invitacion-lista p{margin:0 0 18px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
 .invitacion-lista .modal-title:focus{outline:none;}
 .invitacion-tiendas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;}
+/* Un ramo compartido con un enlace, al mandarlo y al recibirlo (ramo-compartir.js). */
+.ramo-compartido .modal-title{overflow-wrap:anywhere;}
+.ramo-compartido .modal-title:focus{outline:none;}
+.ramo-compartido p{margin:0 0 14px;font-size:.9375rem;line-height:1.45;color:var(--fg2);}
+.ramo-compartido .ramo-compartido-nota{font-size:.8125rem;}
+.ramo-compartido-filas{max-height:min(42vh,22rem);overflow-y:auto;list-style:none;margin:0 0 14px;padding:0 14px;border-radius:12px;background:var(--muted);}
+.ramo-compartido-filas li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 0;font-size:.9375rem;color:var(--fg);}
+.ramo-compartido-filas li+li{border-top:1px solid var(--border);}
+.ramo-compartido-filas span{min-width:0;overflow-wrap:anywhere;}
+.ramo-compartido-filas small{display:block;font-size:.8125rem;color:var(--fg2);}
+.ramo-compartido-filas strong{font-variant-numeric:tabular-nums;}
 
 /* ─── Invitación a la app desde la web (invitacion-app-web.js) ─────────────
    Una sola vez por cuenta, en un teléfono o una tablet. Una acción principal:
@@ -9187,7 +9225,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-fila{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:60px;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;color:var(--fg);font:inherit;font-size:1rem;text-align:left;cursor:pointer;}
 #screen-ramo.ficha-v2 .ficha-fila[hidden]{display:none;}
 #screen-ramo.ficha-v2 .ficha-fila:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--ficha-radio);}
-#screen-ramo.ficha-v2 #ramo-como-les-fue:not([hidden])+.horario-ficha .ficha-fila{border-top:1px solid var(--border);}
+#screen-ramo.ficha-v2 #ramo-como-les-fue:not([hidden])+.horario-ficha .ficha-fila,
+#screen-ramo.ficha-v2 :is(#ramo-como-les-fue:not([hidden])~#ramo-compartir,.horario-ficha:not(:empty)+#ramo-compartir){border-top:1px solid var(--border);}
 #screen-ramo.ficha-v2 .ficha-fila-ico{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:var(--primary-light);color:var(--primary);}
 #screen-ramo.ficha-v2 .ficha-fila-ico .ic{width:18px;height:18px;}
 #screen-ramo.ficha-v2 .ficha-fila-txt{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;}
