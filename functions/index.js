@@ -50,6 +50,31 @@ export function metasInvitacion(username){
   };
 }
 
+// Un ramo compartido (?curso=, src/app/ramo-compartir.js): la tarjeta lo nombra.
+// El nombre viene en el enlace y cualquiera puede armar uno, así que solo pasan
+// letras, números y puntuación simple, y va siempre entre comillas.
+export function ramoCompartido(url){
+  try{
+    const u=new URL(url),codigo=u.pathname==='/'&&u.searchParams.get('curso');
+    if(!codigo||codigo.length>6000||!/^[\w-]+$/.test(codigo))return null;
+    const bytes=Uint8Array.from(atob(codigo.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(!Array.isArray(d)||d[0]!==1||typeof d[3]!=='string')return null;
+    const nombre=d[3].trim();
+    const enlace=`https://gradehub.cl/?curso=${codigo}`;
+    return /^[\p{L}\p{N}][\p{L}\p{N} ,:;()&'’¿?¡!+\-]{0,79}$/u.test(nombre)?{nombre,enlace}:{nombre:null,enlace};
+  }catch(e){return null;}
+}
+export function metasRamo({nombre,enlace}){
+  const titulo=nombre?`Agrega «${nombre}» a GradeHub`:'Agrega este ramo a GradeHub';
+  const descripcion='Queda en tus ramos para anotar tus notas y saber cuánto necesitas. Gratis.';
+  return {
+    'og:title':titulo,'twitter:title':titulo,
+    'og:description':descripcion,'twitter:description':descripcion,
+    'og:url':enlace,
+  };
+}
+
 function conSeguridad(res){
   const r=new Response(res.body,res);
   for(const [k,v] of Object.entries(CABECERAS_SEGURIDAD))if(!r.headers.has(k))r.headers.set(k,v);
@@ -75,4 +100,7 @@ export async function conTarjeta(context,metasDe){
   }catch(e){return res;}
 }
 
-export const onRequest=context=>conTarjeta(context,url=>{const u=usernameInvitacion(url);return u&&metasInvitacion(u);});
+export const onRequest=context=>conTarjeta(context,url=>{
+  const u=usernameInvitacion(url);if(u)return metasInvitacion(u);
+  const r=ramoCompartido(url);return r&&metasRamo(r);
+});
