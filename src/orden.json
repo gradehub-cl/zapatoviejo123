@@ -179,6 +179,12 @@
     "src/lector-horario/generico.js",
     "src/lector-horario/fin-de-archivo.js"
   ],
+  "hojas.js": [
+    "src/hojas/programa-pdf.js",
+    "src/hojas/calificar-ramo.js",
+    "src/hojas/calificar-profesor.js",
+    "src/hojas/fin-de-archivo.js"
+  ],
   "plan-carrera.js": [
     "src/plan-carrera/motor.js",
     "src/plan-carrera/datos.js",

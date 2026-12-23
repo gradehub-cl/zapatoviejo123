@@ -171,6 +171,8 @@ function cargarMallasUC(tenant){
 // - plan-carrera.js («Planifica tu carrera»): se baja al abrirlo en Herramientas.
 // - lector-horario.js (lee fotos, PDF y calendarios): se baja al abrir «Sube tu
 //   horario».
+// - hojas.js (subir el programa, calificar ramo y profe): se baja unos segundos
+//   después de abrir la app (showMainApp), o al tiro si la persona toca antes.
 const _diferidosPendientes={};
 function bundleDiferidoCargado(archivo){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO[archivo]);}
 function cargarBundleDiferido(archivo){

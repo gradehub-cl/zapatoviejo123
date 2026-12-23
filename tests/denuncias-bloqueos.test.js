@@ -111,7 +111,7 @@ function contexto({usuario={id:'cuenta-a'},respuestas=[]}={}){
     assert.match(catalogo,/<div class="catalogo-clase-perfil"[^\n]*\n\s*\$\{botonDenunciaHTML\('anuncio',a\.id,/,'anuncio abierto');
     assert.match(catalogo,/\$\{previa\?'':botonDenunciaHTML\('perfil',p\.id,p\.nombre_publico\)\}/,'perfil, no en la vista previa del dueño');
     assert.match(directorio,/perfiles=sinPerfilesBloqueados\(r\.data,await bloqueosVigentes\(\)\);/);
-    assert.match(leer('src/render-main/profesor-calificar.js'),/abrirDenuncia\(\{tipo:'opinion',nombre:publico,contexto/);
+    assert.match(leer('src/hojas/calificar-profesor.js'),/abrirDenuncia\(\{tipo:'opinion',nombre:publico,contexto/);
     const ajustes=leer('src/app/ajustes.js');assert.match(ajustes,/id="s-bloqueos"/);assert.match(ajustes,/pintarBloqueosAjustes\(\)/);
     // Desde 2026-12-14 las denuncias van en «Hoy» (admin-hoy.js) y se piden al pintar el panel.
     assert.match(leer('src/profesor/admin-hoy.js'),/id="admin-denuncias"/);
