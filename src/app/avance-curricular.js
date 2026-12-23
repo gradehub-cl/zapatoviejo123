@@ -76,9 +76,10 @@ function ordenSemestre(label){
 // que empezó, así que en enero y febrero bloqueaba 2026-2, ya terminado, como
 // «en curso»; y en marzo dejaba importarlo con sus ramos aún sin archivar, y al
 // archivarlos quedaba repetido. Mandan los ramos actuales, hasta donde diga la
-// fecha: desde el 15 de diciembre y el 15 de julio el semestre ya cerró.
+// fecha: desde el 15 de diciembre y el 15 de julio el semestre ya cerró. El día
+// es el de Chile, como en el conector: el reloj del teléfono puede estar en otra zona.
 function semestreEnCursoAvance(estado=S,fecha=new Date()){
-  const m=fecha.getMonth(),y=fecha.getFullYear(),quincena=fecha.getDate()>=15;
+  const [y,mes,dia]=fechaHorarioChile(fecha).split('-').map(Number),m=mes-1,quincena=dia>=15;
   const hoy=m<=1?etiquetaSemestre(y,'v'):m===11&&quincena?etiquetaSemestre(y+1,'v'):
     m<6||(m===6&&!quincena)?`${y}-1`:`${y}-2`;
   const ramos=(estado.ramos||[]).length?etiquetaPeriodoRamos(estado):null;
