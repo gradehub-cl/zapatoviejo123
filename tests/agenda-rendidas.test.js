@@ -35,6 +35,20 @@ chk('abierta muestra las tres',/Prueba/.test(html)&&/Control 1/.test(html)&&/Con
 chk('el control explica cómo volver a la última',/Ver última/.test(html));
 run('toggleRendidasAgenda()');
 chk('al cerrar vuelve a una sola',!(/Control 1/.test(run('agendaRendidasHTML(agendaRendidas(),[])'))));
+chk('con varias, el control sigue ahí',/data-agenda-action="toggle-rendidas"/.test(run('agendaRendidasHTML(agendaRendidas(),[])'))&&/Ver todas/.test(run('agendaRendidasHTML(agendaRendidas(),[])')));
+
+console.log('\n=== Con una sola no hay control que no haga nada ===');
+const estadoUna={ramos:[{id:'r9',nombre:'Química',color:'#224466',gates:[],categorias:[
+  {id:'q1',nombre:'Prueba única',peso:100,directNota:true,fecha:'2026-09-01',notas:[{id:'qn1',nombre:'Prueba única',valor:5.5,peso:1}]},
+]}]};
+run(`S=normalize(${JSON.stringify(estadoUna)})`);
+const htmlUna=run('agendaRendidasHTML(agendaRendidas(),[])');
+chk('no trae el botón de desplegar',!/data-agenda-action="toggle-rendidas"/.test(htmlUna)&&!/Ver todas/.test(htmlUna)&&!/aria-expanded/.test(htmlUna));
+chk('sí trae el encabezado, el contador y la evaluación',/Ya rendidas/.test(htmlUna)&&/class="ag-count">1</.test(htmlUna)&&/Prueba única/.test(htmlUna));
+run('agendaRendidasAbiertas=true');
+chk('aunque el estado quedara abierto, con una sigue sin botón',!/toggle-rendidas/.test(run('agendaRendidasHTML(agendaRendidas(),[])')));
+run('agendaRendidasAbiertas=false');
+run(`S=normalize(${JSON.stringify(estado)})`);
 
 console.log('\n=== Funciona aunque ninguna rendida tenga fecha ===');
 run("delete S.ramos[0].categorias[0].fecha;agendaRendidasAbiertas=false;(agendaVista='evaluaciones',renderAgenda())");
