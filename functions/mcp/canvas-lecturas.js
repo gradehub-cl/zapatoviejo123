@@ -114,20 +114,37 @@ function grupos(lista, usaPesos) {
       .map(a => ({ nombre: titulo(a.name), fecha: fecha(a.due_at) ? a.due_at : null })),
   }));
 }
+// El motor explica la revisión con códigos internos; el agente se los repetiría a la persona.
+const porcentaje = n => String(Math.round(n * 100) / 100).replace('.', ',');
+const razones = {
+  weights_do_not_sum_100: r => 'Los porcentajes del programa suman ' + porcentaje(r.total || 0) + ' %, no 100.',
+  duplicate_evaluation_name: () => 'El programa repite evaluaciones.',
+  invalid_weight_or_name: () => 'Hay porcentajes o nombres de evaluaciones que no pudimos leer bien.',
+  relevant_unparsed_line: () => 'Hay líneas de la sección de evaluación que no pudimos leer.',
+};
+function motivoLectura(r) {
+  if (r.status !== 'needs_review' || !r.reasons.length) return r.motivo;
+  const frases = [...new Set(r.reasons.map(c => razones[c]?.(r)
+    || 'El programa trae condiciones o alternativas que hay que revisar.'))];
+  return frases.join(' ') + ' Revísalo y escribe los porcentajes a mano.';
+}
 function analizar(contenido, sigla, origen) {
-  if (!contenido || contenido.length > 50000 || contenido.split('\n').length > 600) return null;
+  if (!contenido) return null;
+  if (contenido.length > 50000 || contenido.split('\n').length > 600) return { omitido: 'largo' };
   const r = motor.extraerDeTexto(contenido, { encabezadosAmplios: true, courseCode: sigla });
-  if (r.reasons.includes('course_code_mismatch')) return null;
-  return { fuente: 'según el programa en Canvas', origen, texto: contenido, lectura: { estado: r.estado, motivo: r.motivo,
+  if (r.reasons.includes('course_code_mismatch')) return { omitido: 'otro_ramo' };
+  return { fuente: 'según el programa en Canvas', origen, texto: contenido, lectura: { estado: r.estado, motivo: motivoLectura(r),
     ponderaciones: r.status === 'auto_importable' ? r.filas.map(f => ({ nombre: f.nombre, porcentaje: f.peso })) : [],
     citasParaRevisar: r.complexRuleLines.map(c => c.line) } };
 }
 async function programaCurso(leer, curso) {
   const html = await leer('programa',curso.id);
   const leido = analizar(texto(html?.syllabus_body), curso.sigla, 'Programa del curso');
+  if (leido?.omitido === 'otro_ramo') return { aviso: 'El programa de Canvas parece ser de otro ramo; revísalo en Canvas.' };
+  if (leido?.omitido === 'largo') return { aviso: 'El programa escrito en Canvas es demasiado largo para leerlo acá. Pídele a la persona que lo suba en la app (ficha del ramo › Subir programa).' };
   if (leido?.lectura.estado === 'propuesta') return leido;
   if (leido) return { ...leido, aviso: 'Mostramos el texto disponible. No encontramos ponderaciones que se puedan proponer desde el programa.' };
-  return { aviso: 'Este curso no tiene el programa escrito en Canvas. Si es un PDF, pídele a la persona que lo suba en la app (Editar evaluaciones > Leer programa).' };
+  return { aviso: 'Este curso no tiene el programa escrito en Canvas. Si es un PDF, pídele a la persona que lo suba en GradeHub (ficha del ramo › Subir programa).' };
 }
 export async function consultarCanvas(nombre, args, tokenMcp, request, env, siglaDeRamo, pedir = fetch) {
   const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 8000);

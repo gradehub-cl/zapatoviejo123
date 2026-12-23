@@ -63,6 +63,9 @@ const json = (d,headers) => Response.json(d,{headers});
       if (u.pathname.endsWith('/assignments')) return json([{name:'Ensayo',published:true,grading_type:'points',points_possible:60,
         submission:{score:50,workflow_state:'graded',posted_at:instante,comment:'PRIVADO'}},{name:'PRIVADO',grading_type:'points',points_possible:7,submission:{score:5,workflow_state:'graded'}}]);
       if (u.pathname === '/api/v1/courses/3') return json({syllabus_body:accion.startsWith('pdf') ? '' :
+        accion === 'otra-sigla' ? '<p>SIGLA: FIS456</p><h2>Evaluación</h2><p>Ensayo 40%</p><p>Examen 60%</p>' :
+        accion === 'largo' ? '<h2>Evaluación</h2>' + '<p>Ensayo 40%</p>\n'.repeat(601) :
+        accion === 'no-suma' ? '<h2>Evaluación</h2><p>Ensayo 40%</p><p>Examen 50%</p>' :
         '<h2>Evaluación</h2><p>Ensayo 40%</p><p>Examen 60%</p><script>PRIVADO</script>'});
       assert.fail('ruta no esperada: '+u.pathname);
     };
@@ -121,7 +124,14 @@ const json = (d,headers) => Response.json(d,{headers});
     { accion='';const r=(await pedir('canvas_programa',args)).datos;
       assert.equal(r.fuente,'según el programa en Canvas');assert.match(r.texto,/Ensayo/);
       assert.deepEqual(r.lectura.ponderaciones.map(f=>f.porcentaje),[40,60]); }
-    accion='pdf';assert.match((await pedir('canvas_programa',args)).datos.aviso,/no tiene el programa escrito/);
+    { accion='pdf';const {aviso}=(await pedir('canvas_programa',args)).datos;
+      assert.match(aviso,/no tiene el programa escrito/);assert.doesNotMatch(aviso,/Leer programa/);assert.match(aviso,/Subir programa/); }
+    { accion='otra-sigla';const r=(await pedir('canvas_programa',args)).datos;
+      assert.match(r.aviso,/otro ramo/);assert.doesNotMatch(r.aviso,/no tiene el programa/);assert.equal(r.texto,undefined); }
+    { accion='largo';const {aviso}=(await pedir('canvas_programa',args)).datos;
+      assert.match(aviso,/demasiado largo/);assert.doesNotMatch(aviso,/no tiene el programa/); }
+    { accion='no-suma';const {lectura}=(await pedir('canvas_programa',args)).datos;
+      assert.deepEqual(lectura.ponderaciones,[]);assert.doesNotMatch(lectura.motivo,/[a-z]+_[a-z_]+/);assert.match(lectura.motivo,/90/); }
     assert(!consultas.some(([ruta])=>/files|modules|download/.test(ruta)),'no baja archivos');
     assert.match(listado.find(h=>h.name==='canvas_notas').description,/por partes/);
     accion='';for (const a of [{ruta:'users/self'}, {sigla:'MAT123',host:'externo'},{sigla:'../3'},{sigla:'ZZZ999'}]) assert((await pedir('canvas_programa',a)).error);
