@@ -95,13 +95,14 @@ function etiquetaClaseSemana(x,nombreDia){
 // Tocar una clase abre su hoja, como un evento de Calendario: arriba lo que
 // vale solo para ese día y abajo lo de todas las semanas. Los interruptores se
 // aplican al tiro (HIG Toggles, en filas de lista). `fecha` es el día en que
-// tocaba la clase; sin fecha (o fuera de la app) queda solo lo de siempre.
+// tocaba la clase; sin fecha queda solo lo de siempre. Igual en la web y en la
+// app: la web ya muestra los cambios de un día, así que también los deshace.
 function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
   const ramo=(S.ramos||[]).find(r=>r.id===ramoId);
   const bloque=ramo&&copiarHorario(ramo.horario).find(b=>b.id===bloqueId);
   if(!bloque||esCuentaProfesor())return;
   const caja=document.getElementById('modal-content');
-  const porDia=enAppNativa()&&fechaHorarioValida(fecha)&&bloque.dias.includes(diaDeFechaHorario(fecha));
+  const porDia=fechaHorarioValida(fecha)&&bloque.dias.includes(diaDeFechaHorario(fecha));
   const corta=f=>{const [d,...r]=nombreFechaAgenda(f).toLowerCase().split(' ');return [d.slice(0,3),...r].join(' ');};
   const pintar=()=>{
     const r=(S.ramos||[]).find(x=>x.id===ramoId),b=r&&copiarHorario(r.horario).find(x=>x.id===bloqueId);
@@ -114,7 +115,7 @@ function abrirClaseHorario(ramoId,bloqueId,alCambiar,fecha=null){
     const cabeza=`<h2 class="modal-title" id="modal-titulo">${esc(r.nombre)}</h2><p class="modal-desc">${esc(detalle)}</p>`;
     const ayuda='<p class="horario-voy-ayuda">Si no vas, queda apagada en tu semana y no sale en el widget ni en los avisos.</p>';
     const textoAyudantias=todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía',hayAyudantias=esAyudantiaHorario(b)&&ayudantias.length>1;
-    // Fuera de la app la hoja queda como estaba: «solo este día» es de la app.
+    // Sin fecha válida (o si la clase no toca ese día) la hoja trae solo lo de siempre.
     caja.innerHTML=porDia?`<div class="horario-clase-hoja">${cabeza}
       ${b.noVoy?'':`<h3 class="horario-clase-grupo">Solo el ${esc(corta(movida&&c.fecha||fecha))}</h3>
       <div class="horario-clase-filas">
