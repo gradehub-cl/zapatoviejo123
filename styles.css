@@ -9371,6 +9371,10 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .suelta-lugar select{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:1rem;}
 .suelta-lugar + .suelta-error{margin:0 0 10px;}
 
+/* La hoja de la Agenda ya es solo para la fecha: sobra «opcional». */
+.fecha-agenda .modal-label span{display:none;}
+.fecha-agenda .modal-desc{margin:-8px 0 18px;color:var(--fg2);font-size:.9375rem;}
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
