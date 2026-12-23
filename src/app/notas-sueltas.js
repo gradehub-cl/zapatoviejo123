@@ -55,6 +55,74 @@ function juntarNotasSueltas(r){
   });
   return r;
 }
+// Sin conexión, dos teléfonos pueden poner notas DISTINTAS en el mismo lugar.
+// Ahí cabe una: la fusión las trataba como la misma evaluación y la otra se
+// perdía sin aviso. Antes de fusionar, la que no queda vuelve a «Sin
+// porcentaje» de su copia, para ubicarla de nuevo. Se queda la escrita directo
+// en ese lugar o, entre dos ubicadas, la última.
+function devolverSueltasEnChoque(base,local,nube){
+  const conId=v=>comoLista(v).filter(x=>x&&typeof x==='object'&&typeof x.id==='string');
+  const ramosDe=d=>new Map([...conId(d&&d.ramos),...conId(d&&d.historial).flatMap(h=>conId(h.ramos))].map(r=>[r.id,r]));
+  const L=ramosDe(local);
+  if(![...L.values()].some(r=>Array.isArray(r.notasSueltas)))return {local,nube};
+  const N=ramosDe(nube),B=ramosDe(base),fuera={local:[],nube:[]},tiempo=x=>Date.parse(fechaEdicionNotaValida(x)||'')||0;
+  L.forEach((rl,rid)=>{
+    const rn=N.get(rid),rb=B.get(rid);if(!rn)return;
+    const enBase=new Set([rb,rl,rn].flatMap(r=>conId(r&&r.notasSueltas).map(n=>n.id)));
+    // La app 1.0.1 bota `sueltaId`: ahí la reconoce su id.
+    const clave=n=>n.sueltaId||(enBase.has(n.id)?n.id:null);
+    conId(rl.categorias).forEach(cl=>{
+      const cn=conId(rn.categorias).find(c=>c.id===cl.id),cb=conId(rb&&rb.categorias).find(c=>c.id===cl.id);
+      const casillas=[cl,cn].some(c=>c&&c.slots>1);
+      if(!cn||!casillas&&!(cl.directNota===true&&cn.directNota===true))return;
+      const cambio=n=>{const b=conId(cb&&cb.notas).find(x=>x.id===n.id);return !b||b.valor!==n.valor||clave(b)!==clave(n);};
+      conId(cl.notas).forEach(x=>{
+        const y=conId(cn.notas).find(n=>Number.isFinite(n.valor)&&(!casillas||n.slot===x.slot));
+        if(!y||!Number.isFinite(x.valor)||casillas&&!Number.isInteger(x.slot)||!cambio(x)||!cambio(y))return;
+        const kx=clave(x),ky=clave(y);
+        if(kx===ky||(!kx||!ky)&&x.valor===y.valor)return;
+        const saleLocal=!ky?true:!kx?false:(tiempo(x.ubicadaEn)-tiempo(y.ubicadaEn)||(kx>ky?1:-1))<0;
+        const original=conId(rb&&rb.notasSueltas).find(n=>n.id===(saleLocal?kx:ky));
+        fuera[saleLocal?'local':'nube'].push({rid,cid:cl.id,id:(saleLocal?x:y).id,clave:saleLocal?kx:ky,nombre:original&&original.nombre});
+      });
+    });
+  });
+  const sacar=(doc,lista)=>{
+    if(!lista.length)return doc;
+    const copia=JSON.parse(JSON.stringify(doc)),R=ramosDe(copia);
+    lista.forEach(({rid,cid,id,clave,nombre})=>{
+      const r=R.get(rid),cat=r.categorias.find(c=>c&&c.id===cid);
+      devolverSuelta(r,cat,cat.notas.find(n=>n&&n.id===id),clave,nombre);
+    });
+    return copia;
+  };
+  return {local:sacar(local,fuera.local),nube:sacar(nube,fuera.nube)};
+}
+function devolverSuelta(r,cat,nota,clave,nombre){
+  const {peso,slot,fecha,hora,puntos,sueltaId,ubicadaEn,...datos}=nota;
+  r.notasSueltas=[...comoLista(r.notasSueltas).filter(n=>n&&n.id!==clave),{...datos,id:clave,nombre:nombre||nota.nombre}];
+  sacarNotaUbicada(cat,nota);
+}
+// Después de fusionar: si una nota cambió de lugar en los dos teléfonos, puede
+// caer donde quedó otra. En un lugar de una sola nota, la misma regla.
+function separarSueltasJuntas(r){
+  if(!r||!Array.isArray(r.notasSueltas)||!Array.isArray(r.categorias))return;
+  juntarNotasSueltas(r);
+  r.categorias.forEach(cat=>{
+    const casillas=cat&&cat.slots>1;if(!cat||!casillas&&cat.directNota!==true)return;
+    const lugares=new Map();
+    comoLista(cat.notas).forEach(n=>{
+      if(!n||!Number.isFinite(n.valor)||casillas&&!Number.isInteger(n.slot))return;
+      const k=casillas?n.slot:0;lugares.set(k,[...(lugares.get(k)||[]),n]);
+    });
+    lugares.forEach(notas=>{
+      if(!notas[1]||!notas.some(n=>n.sueltaId))return;
+      const orden=n=>n.sueltaId?Date.parse(fechaEdicionNotaValida(n.ubicadaEn)||'')||0:Infinity;
+      const queda=notas.reduce((a,b)=>orden(b)>orden(a)||orden(b)===orden(a)&&String(b.sueltaId)>String(a.sueltaId)?b:a);
+      notas.forEach(n=>{if(n!==queda&&n.sueltaId)devolverSuelta(r,cat,n,n.sueltaId);});
+    });
+  });
+}
 // Si el lugar ya tenía fecha, queda pendiente ese día en vez de desaparecer.
 function sacarNotaUbicada(cat,nota){
   if(!nota.fecha){cat.notas=cat.notas.filter(n=>n!==nota);return;}
@@ -75,6 +143,11 @@ function textoRangoSueltas(r,corto){
 // «tu Control 1» o «tus 2 notas»: el nombre lo escribió la persona y puede ser largo.
 function nombreSueltas(notas){
   return notas.length===1?(notas[0].nombre.length<=24?`tu ${notas[0].nombre}`:'tu nota'):`tus ${notas.length} notas`;
+}
+// Las que impiden decir cuánto necesitas: las propias o las de su laboratorio.
+function sueltasDelVinculado(r,ramosContexto){
+  const otro=r&&r.aporta&&r.aporta.peso?ramoVinculado(r,ramosContexto):null,notas=otro?notasPorUbicar(otro):[];
+  return notas.length?{ramo:otro,notas}:null;
 }
 // «2 notas sin porcentaje» en la fila de Inicio.
 function textoSueltasInicio(r){
