@@ -21,6 +21,7 @@ function pluginCanvas(){
 // No espera a Canvas ni falla: es solo borrar del llavero de este iPhone.
 async function olvidarCanvasCuenta(){
   if(typeof limpiarAvisosCanvas==='function')limpiarAvisosCanvas(true);
+  if(typeof olvidarNotasVistasCanvas==='function')olvidarNotasVistasCanvas();
   try{const p=pluginCanvas();if(p)await p.desconectar();}catch(e){}
   if(typeof lecturaCanvasInicio!=='undefined')lecturaCanvasInicio=null;
   if(typeof entradaNotaInicio!=='undefined')entradaNotaInicio=null;
