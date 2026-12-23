@@ -1,0 +1,186 @@
+[
+ {
+  "modo": "editar",
+  "w": 390,
+  "tema": "light",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(192, 43, 63)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ },
+ {
+  "modo": "agregar",
+  "w": 390,
+  "tema": "light",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(192, 43, 63)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ },
+ {
+  "modo": "editar",
+  "w": 390,
+  "tema": "dark",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(255, 95, 122)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ },
+ {
+  "modo": "agregar",
+  "w": 390,
+  "tema": "dark",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(255, 95, 122)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ },
+ {
+  "modo": "editar",
+  "w": 1280,
+  "tema": "light",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(192, 43, 63)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ },
+ {
+  "modo": "agregar",
+  "w": 1280,
+  "tema": "light",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(192, 43, 63)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ },
+ {
+  "modo": "editar",
+  "w": 1280,
+  "tema": "dark",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(255, 95, 122)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ },
+ {
+  "modo": "agregar",
+  "w": 1280,
+  "tema": "dark",
+  "guardo": false,
+  "conError": {
+   "visible": true,
+   "texto": "Escribe un número entre 2 y 30.",
+   "ariaInvalid": "true",
+   "foco": true,
+   "errorNombreOculto": true,
+   "color": "rgb(255, 95, 122)",
+   "fondo": "rgba(0, 0, 0, 0)",
+   "categorias": 2,
+   "slotsC1": null
+  },
+  "trasCorregir": {
+   "valor": "4",
+   "visible": false,
+   "texto": "",
+   "ariaInvalid": null
+  }
+ }
+]
