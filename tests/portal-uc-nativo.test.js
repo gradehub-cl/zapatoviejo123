@@ -14,7 +14,7 @@ function contexto({plugin=null,nativa=true}={}){
     setTimeout:f=>{f();return 1;},clearTimeout(){},console,URL,atob:s=>Buffer.from(s,'base64').toString('binary'),Blob,
     currentUser:{id:'00000000-0000-0000-0000-000000000001'}};
   vm.createContext(ctx);
-  vm.runInContext(['data.js','engine.js','app.js'].map(leer).join('\n'),ctx);
+  vm.runInContext(['data.js','engine.js','app.js','lector-horario.js'].map(leer).join('\n'),ctx);
   vm.runInContext(`S.tenant='uc';esCuentaProfesor=()=>false;track=()=>{};`,ctx);
   ctx.__nodos=nodos;
   return ctx;

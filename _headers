@@ -79,6 +79,8 @@
   Cache-Control: no-cache
 /moodle.js
   Cache-Control: no-cache
+/lector-horario.js
+  Cache-Control: no-cache
 /render-main.js
   Cache-Control: no-cache
 /render-agenda.js
