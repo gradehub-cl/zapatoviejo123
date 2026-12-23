@@ -10,6 +10,7 @@
     "src/app/requisitos-uc.js",
     "src/app/proximo-semestre.js",
     "src/app/armador-manual.js",
+    "src/app/compartir-horario.js",
     "src/app/arma-tu-horario.js",
     "src/app/entre-semestres.js",
     "src/app/tomas-ramos.js",

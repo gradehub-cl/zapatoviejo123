@@ -144,6 +144,7 @@ if(typeof APP_NATIVA!=='undefined'&&APP_NATIVA&&window.Capacitor.Plugins){
     const url=ev&&ev.url;
     if(typeof url==='string'&&url.startsWith(VUELTA_NATIVA))volverDeOAuthNativo(url);
     else if(typeof recibirLinkAmigo==='function'&&recibirLinkAmigo(url))return;
+    else if(typeof recibirHorarioCompartido==='function'&&recibirHorarioCompartido(url))return;
     else if(typeof abrirEnlaceWidget==='function')abrirEnlaceWidget(url);
   };
   if(App){
