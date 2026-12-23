@@ -1,0 +1,103 @@
+// ─── OPINAR DE LOS RAMOS YA ARCHIVADOS ──────────────────────────────────────
+// A quién se le ofrece, la sección que falta y la lista de ramos por opinar.
+// El formulario es el de siempre (src/render-main/ramo-calificar.js). Se ofrece
+// al archivar, en el paso 1 de Inicio entre semestres, en Ramos y profes y en
+// «Tus semestres».
+// Se puede opinar de un ramo archivado aunque le falte la sección (se pide al
+// tocarlo) o la nota final, si ya se había evaluado al menos la mitad.
+function sePuedeOpinarDe(r,periodo){
+ const c=contextoCalificarRamo(r,periodo,Number.isInteger(r?.seccion)?r.seccion:1);
+ if(!c||(!Number.isInteger(r.seccion)&&c.tenant==='otra'))return false;
+ return !r.cierreIncompleto||calificacionAbiertaRamo(r);
+}
+// El mismo ramo en el estado de ahora: respaldar puede traer cambios de otro
+// dispositivo y reemplazar S.
+function ramoArchivadoVigente(r,periodo){
+ const h=(S.historial||[]).find(h=>h&&h.label===periodo&&(h.ramos||[]).some(x=>x&&x.id===r.id));
+ return h?h.ramos.find(x=>x&&x.id===r.id):r;
+}
+// De esos ramos, los que se pueden calificar y todavía no tienen tu opinión.
+// El servidor busca el ramo en lo respaldado: recién archivado hay que esperar
+// a que suba, o respondía que no existe y no se ofrecía ninguno. Sin conexión
+// falla, para que nadie lo tome por «no queda ninguno».
+async function ramosPorOpinar(ramos,periodo){
+ if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||typeof supabaseClient==='undefined'||!supabaseClient)return [];
+ if(!ramos.some(r=>sePuedeOpinarDe(r,periodo)))return [];
+ const cuenta=currentUser.id,cliente=supabaseClient,vigente=()=>currentUser?.id===cuenta&&supabaseClient===cliente;
+ if(typeof respaldoAlDia==='function'&&!(await respaldoAlDia()))throw Error('sin respaldar');
+ if(!vigente())return [];
+ const elegibles=ramos.map(r=>ramoArchivadoVigente(r,periodo)).filter(r=>sePuedeOpinarDe(r,periodo));
+ // Sin sección no hay cómo haber opinado: no se consulta.
+ const estados=await Promise.all(elegibles.map(r=>{const c=contextoCalificarRamo(r,periodo);
+  return c?cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c)):{data:{puede_calificar:true}};}));
+ if(!vigente())return [];
+ if(estados.length&&estados.every(e=>e.error))throw estados[0].error;
+ return elegibles.filter((r,i)=>!estados[i].error&&estados[i].data?.puede_calificar&&!estados[i].data.mia);
+}
+// «Ahora no», o ya no queda ninguno: Inicio no lo vuelve a pedir por ese
+// semestre en este dispositivo. Sigue en Ramos y profes y en Tus semestres.
+const opinarCierreCallado=new Set();
+function claveOpinarCierre(periodo){return `gh_opinar_cierre_v1:${currentUser?.id}:${periodo}`;}
+function callarOpinarCierre(periodo){
+ const k=claveOpinarCierre(periodo);opinarCierreCallado.add(k);try{localStorage.setItem(k,'1');}catch(e){}
+ if(typeof pintarEntreSemestres==='function')pintarEntreSemestres();
+}
+function opinarCierrePendiente(periodo){
+ const k=claveOpinarCierre(periodo);try{return !opinarCierreCallado.has(k)&&localStorage.getItem(k)!=='1';}catch(e){return !opinarCierreCallado.has(k);}
+}
+// La sección de un ramo ya archivado, solo para opinar de él. Queda guardada
+// en el ramo y se respalda antes de seguir: el servidor la valida ahí.
+function pedirSeccionArchivado(r,periodo,{alVolver,seguir}){
+ const caja=document.getElementById('modal-content'),cuenta=currentUser?.id;
+ caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)} <small>${esc(periodo)}</small></p>
+  <form class="calif-nombre" novalidate><label class="modal-label" for="rc-seccion">¿En qué sección estabas?</label>
+  <div class="modal-input"><input type="text" inputmode="numeric" id="rc-seccion" maxlength="3" autocomplete="off" enterkeyhint="go" placeholder="Ej.: 3" aria-describedby="rc-seccion-ayuda rc-seccion-error"></div>
+  <p id="rc-seccion-ayuda" class="calif-opcional">Sale en tu horario o en tu portal. Así tu opinión queda con el profesor que tuviste.</p>
+  <p id="rc-seccion-error" class="calif-error" role="alert"></p>
+  <div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cancelar>Volver</button><button type="submit" class="btn-confirm">Continuar</button></div></form>`;
+ const form=caja.querySelector('form'),input=form.querySelector('input'),mensaje=form.querySelector('[role=alert]'),boton=form.querySelector('[type=submit]');
+ form.querySelector('[data-rc-cancelar]').onclick=()=>alVolver();
+ form.onsubmit=async e=>{
+  e.preventDefault();if(boton.disabled||currentUser?.id!==cuenta)return;
+  const seccion=parseSeccion(input.value);
+  if(seccion==null){mensaje.textContent='Escribe tu sección como un número entre 1 y 999.';input.focus();return;}
+  boton.disabled=true;mensaje.textContent='';
+  const actual=ramoArchivadoVigente(r,periodo);actual.seccion=seccion;save();
+  let guardada=false;try{guardada=await respaldoAlDia();}catch(e){}
+  if(currentUser?.id!==cuenta||!form.isConnected||!document.getElementById('modal').classList.contains('open'))return;
+  boton.disabled=false;
+  if(!guardada){mensaje.textContent='No pudimos guardar tu sección. Revisa tu conexión e intenta de nuevo.';return;}
+  seguir(ramoArchivadoVigente(r,periodo));
+ };
+ openModal();enfocarEnHoja(input);
+}
+// `avisar`: la persona tocó para opinar, así que siempre pasa algo; al archivar
+// se ofrece solo si hay de qué.
+async function ofrecerCalificarRamosCerrados(ramos,periodo,{desde='cierre',avisar=false}={}){
+ const abierta=()=>document.getElementById('modal').classList.contains('open'),antes=abierta();
+ let pendientes;
+ try{pendientes=await ramosPorOpinar(ramos,periodo);}catch(e){if(avisar)showToast('No pudimos cargar tus ramos. Revisa tu conexión e intenta de nuevo.');return;}
+ if(!pendientes.length){if(avisar){showToast('Ya opinaste de todos tus ramos de ese semestre');callarOpinarCierre(periodo);}return;}
+ if(abierta()&&!(avisar&&antes))return;
+ const caja=document.getElementById('modal-content');if(!caja)return;
+ if(typeof track==='function')track('opinar_ofrecido',{desde,ramos:pendientes.length,sin_seccion:pendientes.filter(r=>!Number.isInteger(r.seccion)).length});
+ // Al volver del formulario la hoja sigue abierta: se pinta de nuevo la lista,
+ // sin el ramo recién opinado. Antes se consultaba todo otra vez y, como la
+ // hoja estaba abierta, no pasaba nada: «Cancelar» y «Guardar» quedaban pegados.
+ const pintar=(otro=false)=>{
+  if(!pendientes.length){callarOpinarCierre(periodo);closeModal();return;}
+  caja.innerHTML=`<div class="modal-title">${otro?'¿Y los otros?':'¿Cómo fueron tus ramos?'}</div><p>${otro?'Tu opinión ya está guardada.':'Son pocas preguntas por ramo. Tu nombre no aparece.'}</p><div class="rc-cerrados">${pendientes.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>${otro?'Listo':'Ahora no'}</button></div>`;
+  caja.querySelector('[data-rc-no]').onclick=()=>{callarOpinarCierre(periodo);closeModal();};
+  caja.querySelectorAll('[data-rc-ramo]').forEach(b=>b.onclick=()=>{const este=pendientes[Number(b.dataset.rcRamo)],r=ramoArchivadoVigente(este,periodo);
+   const abrir=x=>abrirCalificarRamo(x,{periodo,desde,alVolver:guardado=>{if(guardado)pendientes=pendientes.filter(y=>y!==este);return pintar(!!guardado);}});
+   if(sePuedeOpinarDe(r,periodo)&&!Number.isInteger(r.seccion))pedirSeccionArchivado(r,periodo,{alVolver:()=>pintar(),seguir:abrir});else abrir(r);});
+  openModal();return otro; // true: la hoja ya dice que se guardó y el aviso taparía la lista
+ };
+ pintar();
+}
+// Desde «Tus semestres»: también los de semestres más antiguos.
+function semestreOpinable(h){return !!h&&(h.ramos||[]).some(r=>r&&sePuedeOpinarDe(r,h.label));}
+function opinarSemestreArchivado(histId){
+ const h=(S.historial||[]).find(h=>h&&h.id===histId);
+ if(h)return ofrecerCalificarRamosCerrados(h.ramos||[],h.label,{desde:'historial',avisar:true});
+}
