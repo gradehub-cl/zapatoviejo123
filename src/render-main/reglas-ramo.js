@@ -68,6 +68,12 @@ function modeloReglasRamo(r){
   });
   const parcial=(r.gates||[]).find(g=>g.type==='redondeo_parcial');
   if(parcial)agregar('Redondeo',`Cada nota parcial y la nota de presentación se calculan con ${parcial.decimales===1?'un decimal':parcial.decimales===2?'dos decimales':`${parcial.decimales} decimales`}; la nota final, con uno.`,[],fuente);
+  const redondeo=redondeoDelPrograma(r);
+  if(redondeo){
+    const corta=redondeo.final==='truncar'||redondeo.grupos.some(g=>g.modo==='truncar');
+    agregar('Redondeo',corta?'Este curso usa notas con un decimal y corta el resto: un 4,58 es 4,5 y un 3,95 final es 3,9.'
+      :'El promedio de cada grupo de evaluaciones se redondea a un decimal antes de calcular la nota final.',[],fuente);
+  }
   (r.categorias||[]).filter(c=>c.puntosCasilla&&Number.isInteger(c.slots)&&c.slots>c.puntosCasilla.descontar).forEach(c=>{
     const p=c.puntosCasilla,div=c.slots-p.descontar;
     agregar(c.nombre,`Anotas los puntos de cada sesión, de 0 a ${numeroRegla(p.max)}. La nota es 1 + puntos ÷ ${div} (las ${c.slots} sesiones menos ${p.descontar}), con tope ${numeroRegla(escalaNotas().max)}. Si el curso hace otra cantidad de sesiones, cambia las casillas y el divisor se ajusta solo.`,[],fuente);
