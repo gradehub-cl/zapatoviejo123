@@ -9086,6 +9086,10 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 /* ─── Reseñas: tres formatos para elegir ─── */
 #landing .lp-estrellas{display:inline-flex;gap:2px;color:#f5a524;letter-spacing:0}
 #landing .lp-estrellas svg{width:1em;height:1em;fill:currentColor}
+#landing .lp-estrellas-nota i{position:relative;display:block;width:1em;height:1em}
+#landing .lp-estrellas-nota svg{position:absolute;inset:0}
+#landing .lp-estrellas-nota svg:first-child{opacity:.28}
+#landing .lp-estrellas-nota svg:last-child{clip-path:inset(0 calc(100% - var(--lleno)) 0 0)}
 #landing .lp-rnota{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:650;color:var(--lp-ink2)}
 #landing .lp-rnota b{font-size:18px;color:var(--lp-ink);font-variant-numeric:tabular-nums}
 #landing .lp-res{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px 18px;border-radius:20px;width:300px;flex:none}
@@ -9098,8 +9102,8 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 /* Cinta horizontal a todo el ancho de la pantalla (Lucas 13-12): las reseñas
    entran por un borde y salen por el otro, sin difuminar. */
 #landing .lp-cintas{position:absolute;top:-40px;bottom:-40px;left:50%;width:100vw;margin-left:-50vw;z-index:-1;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow:hidden;pointer-events:none}
-#landing .lp-cinta-r{display:flex;gap:18px;width:max-content;animation:lp-cinta-r 60s linear infinite}
-#landing .lp-cinta-r:nth-child(2){animation-duration:75s;animation-direction:reverse;margin-left:-160px}
+#landing .lp-cinta-r{display:flex;gap:18px;width:max-content;animation:lp-cinta-r 80s linear infinite}
+#landing .lp-cinta-r:nth-child(2){animation-duration:100s;animation-direction:reverse;margin-left:-160px}
 @keyframes lp-cinta-r{to{transform:translateX(-50%)}}
 #landing .lp-rcierre .lp-cierre{background:color-mix(in srgb,var(--lp-glass) 70%,transparent)}
 #landing .lp-rcierre .lp-rnota{margin-bottom:8px}
@@ -9113,7 +9117,7 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 @media (max-width:699px){#landing .lp-rcierre{display:flex;flex-direction:column}
  #landing .lp-cintas{position:relative;top:auto;bottom:auto;left:auto;order:-1;width:100vw;margin:0 0 18px calc(50% - 50vw);gap:12px;z-index:0}
  #landing .lp-cintas .lp-res{width:250px;padding:12px 14px}
- #landing .lp-cintas .lp-res p{-webkit-line-clamp:3;font-size:13px}}
+ #landing .lp-cintas .lp-res p{-webkit-line-clamp:4;font-size:13px}}
 
 /* Estudia con tu agente (Lucas 13-12) */
 #landing .lp-ag-intro{max-width:760px}
