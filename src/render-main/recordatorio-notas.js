@@ -78,15 +78,16 @@ function abrirRecordatorioNota(item){
   enfocar();
 }
 
-// Recordatorio reciente de la app: fecha pasada no significa nota publicada.
-// Usa los eventos de Agenda y el ingreso existente. Nada nuevo entra a S.
+// Recordatorio reciente, en la web y en la app: fecha pasada no significa nota
+// publicada. Usa los eventos de Agenda y el ingreso existente. Nada nuevo entra a S.
+// Canvas (solo app, canvasDisponible), vibrar y momentoResena no hacen nada en la web.
 let entradaNotaInicio=null,lecturaCanvasInicio=null;
 function claveNotaInicio(e){
   return JSON.stringify([ambitoRecordatoriosNotas(),S.tenant,semester(),e.ramo.id,e.cat.id,
     Number.isInteger(e.slot)?'casilla:'+e.slot:e.nota?'nota:'+e.nota.id:'categoria']);
 }
 function notasRecientesInicio(ahora=new Date()){
-  if(!enAppNativa()||esCuentaProfesor())return [];
+  if(esCuentaProfesor())return [];
   const hoy=fechaChileCanvas(ahora),ventana=RECORDATORIO_NOTAS_POR_TENANT[S.tenant]||RECORDATORIO_NOTAS_POR_TENANT.defecto;
   const descartes=descartesRecordatoriosNotas(),salida=[];
   for(const e of agendaEvents()){
@@ -115,7 +116,7 @@ function notaInicioYaGuardada(e){
   return !!n&&Number.isFinite(n.valor);
 }
 function consumirEntradaNotaInicio(ramo){
-  if(!enAppNativa()||entradaNotaInicio?.ramo!==ramo||!notaInicioYaGuardada(entradaNotaInicio))return false;
+  if(entradaNotaInicio?.ramo!==ramo||!notaInicioYaGuardada(entradaNotaInicio))return false;
   entradaNotaInicio=null;return true;
 }
 function lecturaCanvasGuardadaInicio(){
@@ -131,7 +132,7 @@ function notaInicioPausada(ahora=new Date()){
   try{return localStorage.getItem(NOTA_INICIO_PAUSA_CLAVE)===ambitoRecordatoriosNotas()+'|'+hoy;}catch(e){return false;}
 }
 function descartarNotaInicio(item){
-  if(!enAppNativa()||item.ambito!==ambitoRecordatoriosNotas())return;
+  if(item.ambito!==ambitoRecordatoriosNotas())return;
   // Se busca por clave en el estado actual: una sincronización puede haber
   // reemplazado S desde que se pintó la tarjeta.
   const vigente=notasRecientesInicio().find(e=>e.clave===item.clave);
@@ -181,7 +182,7 @@ async function consultarCanvasNotasInicio(items){
   if(contextoCanvasInicioVigente(d))renderNotaPendienteInicio(new Date(),false);
 }
 function guardarNotaInicio(item,raw){
-  if(!enAppNativa()||item.estado!==S||item.clave!==claveNotaInicio(item))return false;
+  if(item.estado!==S||item.clave!==claveNotaInicio(item))return false;
   const vigente=notasRecientesInicio().find(e=>e.clave===item.clave);
   if(!vigente){renderNotaPendienteInicio();return false;}
   const valor=parseNota(raw),error=document.getElementById('nota-inicio-error'),campo=document.getElementById('nota-inicio-valor');
