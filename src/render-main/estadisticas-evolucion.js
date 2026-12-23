@@ -62,13 +62,16 @@ function textoDeltaEvolucion(delta){
   if(Math.abs(delta)<0.005)return 'Sin cambio';
   return (delta>0?'+':'−')+fmtDiferenciaPromedio(Math.abs(delta));
 }
+function sufijoPuntosEvolucion(delta){
+  return delta===null||Math.abs(delta)<0.005?'':' puntos';
+}
 function hitosEvolucionHTML(puntos,limite){
   const recientes=[...puntos].reverse();
   return `<ol class="stats-evolucion-hitos" role="list" aria-label="Notas de más reciente a más antigua">${recientes.slice(0,limite).map(p=>{
     const sube=p.delta!==null&&p.delta>=0.005,baja=p.delta!==null&&p.delta<=-0.005;
     return `<li><div class="stats-hito-evaluacion"><strong>${esc(p.nombre)}</strong><span>${esc(p.ramo)}</span><span>${p.fecha?`<time datetime="${esc(p.fecha)}">${esc(textoFechaEvolucion(p))}</time>`:'Sin fecha'}</span></div>
       <div class="stats-hito-nota"><span>Nota</span><strong class="${colorClass(p.nota)}" style="color:${getColor(p.nota)}">${nf(p.nota,2)}</strong></div>
-      <p class="stats-hito-promedio">Promedio ${p.valor===null?'—':fmtPromedioGeneral(p.valor)} <span class="${sube?'es-sube':baja?'es-baja':'es-igual'}">${sube?'↑ ':baja?'↓ ':''}${esc(textoDeltaEvolucion(p.delta))}${p.delta===null||Math.abs(p.delta)<0.005?'':' puntos'}</span></p></li>`;
+      <p class="stats-hito-promedio">Promedio ${p.valor===null?'—':fmtPromedioGeneral(p.valor)} <span class="${sube?'es-sube':baja?'es-baja':'es-igual'}">${sube?'↑ ':baja?'↓ ':''}${esc(textoDeltaEvolucion(p.delta))}${sufijoPuntosEvolucion(p.delta)}</span></p></li>`;
   }).join('')}</ol>${recientes.length>limite?`<button type="button" class="stats-linea-mas" onclick="verMasLineaTiempoStats(this)">Ver más</button>`:''}`;
 }
 function lineaTiempoEvolucionHTML(puntos){
@@ -115,7 +118,7 @@ function contenidoEvolucionStatsHTML(){
   const serie=validos.map(p=>({valor:p.valor,actual:p===validos[validos.length-1],x:validos.length===1?50:undefined,
     etiqueta:p.nombre+' · '+p.ramo,
     valorTexto:'Promedio '+fmtPromedioGeneral(p.valor),
-    detalle:textoFechaEvolucion(p)+' · Nota '+nf(p.nota,2)+' · '+textoDeltaEvolucion(p.delta)+(p.delta===null?'':' puntos'),
+    detalle:textoFechaEvolucion(p)+' · Nota '+nf(p.nota,2)+' · '+textoDeltaEvolucion(p.delta)+sufijoPuntosEvolucion(p.delta),
     lectura:`${p.nombre} de ${p.ramo}, ${textoFechaEvolucion(p)}, nota ${nf(p.nota,2)}. Promedio ${fmtPromedioGeneral(p.valor)}. ${textoDeltaEvolucion(p.delta)}.`}));
   // Una marca por punto de nota en la escala 1 a 7 y cada 10 en la de 0 a 100.
   // Todas con el formato de la escala («6,0», «5,0», «4,0»): antes solo la de
