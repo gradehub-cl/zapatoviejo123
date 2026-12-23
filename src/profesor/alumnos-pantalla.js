@@ -1,3 +1,5 @@
+// «1 de 1 alumno», «2 de 3 alumnos»: la palabra concuerda con el total.
+function textoPaginacionAlumno(indice,total){return `${indice+1} de ${total} ${total===1?'alumno':'alumnos'}`;}
 async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=null}={}){
   // La vista que pidió la barra lateral manda; si no, la que se indicó; si no, el Resumen.
   vistaInicial=(typeof tomarVistaNav==='function'&&tomarVistaNav('alumnos'))||vistaInicial||'resumen';
@@ -314,7 +316,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
     const navegacion=fichaContenido.querySelector?.('[data-fap-navegacion]');
     if(navegacion){
       const indice=alumnos.indexOf(seleccionado);
-      navegacion.innerHTML=`<div class="fap-paginacion"><span>${indice+1} de ${alumnos.length} alumnos</span><button type="button" data-fap-anterior aria-label="Alumno anterior"${indice===0?' disabled':''}>←</button><button type="button" data-fap-siguiente aria-label="Alumno siguiente"${indice===alumnos.length-1?' disabled':''}>→</button></div>`;
+      navegacion.innerHTML=`<div class="fap-paginacion"><span>${textoPaginacionAlumno(indice,alumnos.length)}</span><button type="button" data-fap-anterior aria-label="Alumno anterior"${indice===0?' disabled':''}>←</button><button type="button" data-fap-siguiente aria-label="Alumno siguiente"${indice===alumnos.length-1?' disabled':''}>→</button></div>`;
       // Sin «Cambiar alumno»: la lista está a un toque, en Volver (Salva Ramos, 2026-11-07).
       const ir=al=>{if(al&&puedeSalirFicha()){seleccionado=al;ramoFicha=null;pintarFicha();activarVista('ficha');raiz.querySelector('#alumnos-ficha-volver')?.focus?.();}};
       navegacion.querySelector('[data-fap-anterior]')?.addEventListener('click',()=>ir(alumnos[indice-1]));
