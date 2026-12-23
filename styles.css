@@ -9928,6 +9928,12 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    estado; el avance es neutro. */
 #screen-ramo.ficha-v2{--ficha-fondo:color-mix(in srgb,var(--fg) 5%,var(--bg));--ficha-casilla:color-mix(in srgb,var(--fg) 5%,var(--card));--ficha-radio:14px;background:var(--ficha-fondo);}
 #screen-ramo.ficha-v2>.topbar{background:var(--ficha-fondo);}
+/* La ficha es gris y la franja de la hora y los costados del iPhone acostado
+   quedaban blancos, con un corte. La franja cuelga de la ficha: viaja con ella
+   al deslizar para volver. */
+#screen-ramo.ficha-v2.active::before{content:"";position:absolute;right:0;bottom:100%;left:0;height:env(safe-area-inset-top,0px);background:var(--ficha-fondo);}
+.app-nativa #screen-ramo.ficha-v2>.topbar{box-shadow:0 8px 12px 2px var(--ficha-fondo);}
+.app-nativa body:has(#screen-ramo.ficha-v2.active){background-color:color-mix(in srgb,var(--fg) 5%,var(--bg));}
 #screen-ramo.ficha-v2>.scroll>*>*{box-sizing:border-box;max-width:44rem;margin-left:auto;margin-right:auto;}
 #screen-ramo.ficha-v2 .ficha-sec-titulo{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);}
 /* Sección · profe ★ 4,6: una fila tocable que abre la ficha del profe. */
