@@ -139,6 +139,17 @@ console.log('\n=== Lo que prometen los correos a los centros (22-12) ===');
   chk('un centro con majors tiene una sola carrera de entrada',qr(['ING','ING-SW'],2027)==='ING');
   f.guardarEntradaCentro(new URLSearchParams('?centro=abcdefghij'));f.guardarEntradaCentro(new URLSearchParams('?bienvenida=ab12cd34'));
   chk('invitación y QR se guardan desde el link',ctx.guardado.e==='codigo:ABCDEFGHIJ'&&ctx.guardado.b==='AB12CD34');
+  // El link de la directiva pregunta antes de canjear el código.
+  {
+    const llamadas=[];let pregunta=null;
+    const c=vm.createContext({currentUser:{id:'a'},unirmeACentro:x=>{llamadas.push(x);},showConfirm:(t,d,fn,o)=>{pregunta={fn,o};}});
+    vm.runInContext(/function confirmarUnirmeACentro\([\s\S]*?\n\}/.exec(src)[0],c);
+    vm.runInContext("confirmarUnirmeACentro('ABCDEFGHIJ')",c);
+    chk('al entrar con el link se pasa por la pregunta',/return confirmarUnirmeACentro\(entrada\.slice\(7\)\)/.test(src)&&(src.match(/unirmeACentro\(/g)||[]).length===2);
+    chk('abrir el link de la directiva solo pregunta',!!pregunta&&!llamadas.length&&pregunta.o.danger===false);
+    pregunta.fn();chk('al confirmar se canjea el código',llamadas.join()==='ABCDEFGHIJ');
+    vm.runInContext("currentUser={id:'b'}",c);pregunta.fn();chk('si cambió la cuenta, no se une',llamadas.length===1);
+  }
   chk('la ayudantía calza por sigla o, sin sigla, por nombre',f.esAyudantiaDelRamo({sigla:'MAT1620',ramo:'x'},{nombre:'Cálculo II',sigla:'mat-1620'})&&f.esAyudantiaDelRamo({sigla:'ZZ1',ramo:'Calculo II'},{nombre:'Cálculo II'})&&!f.esAyudantiaDelRamo({sigla:'MAT1610',ramo:'Cálculo II'},{nombre:'Cálculo II',sigla:'MAT1620'}));
   const enlaces=leer('src/app-session/enlaces-universales.js');
   chk('la app trae el generador del QR',/function cargarGeneradorQR\(/.test(leer('marketplace.js'))&&/function svgQR\(/.test(leer('marketplace.js'))&&leer('qr/qrcode.js').includes('var qrcode'));
