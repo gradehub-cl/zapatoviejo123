@@ -241,7 +241,9 @@ body{font-family:var(--font-ui);background:var(--bg);background-image:radial-gra
 #carga-inicial-reintentar[hidden]{display:none;}
 /* Las máscaras se mueven junto con sus capas: mientras se arma, no recortan
    una capa con la silueta de otra que todavía no llegó. Geometría de logo.svg. */
-.carga-capa{animation-duration:2400ms;animation-timing-function:var(--ease-out);animation-iteration-count:infinite;}
+/* El retraso negativo parte la vuelta con el logo armado: desde cero, una carga
+   de medio segundo terminaba sin mostrarlo. */
+.carga-capa{animation-duration:2400ms;animation-delay:-1010ms;animation-timing-function:var(--ease-out);animation-iteration-count:infinite;}
 .carga-capa-base{animation-name:carga-capa-base;}
 .carga-capa-intermedia{animation-name:carga-capa-intermedia;}
 .carga-capa-superior{animation-name:carga-capa-superior;}
