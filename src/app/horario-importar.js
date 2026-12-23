@@ -503,11 +503,13 @@ function pintarRevisionHorarioUC(){
   const partes=[lista,listaSecciones,listaClases].filter(Boolean).length;
   const enlaces=typeof canvasMiUCPendientes==='function'?canvasMiUCPendientes():0;
   const textoBoton=partes>1?'Aplicar lo marcado':lista?'Agregar los marcados':listaSecciones?(conHorario?'Completar los marcados':'Poner las secciones'):'Guardar el horario';
+  // Dentro de «Traer todo desde Mi UC» es un paso más (portal-uc.js).
+  const pasoMiUCAca=typeof pasoMiUC==='function'&&pasoMiUC()==='semestre';
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title">${listaClases?'Tu horario':'Ramos reconocidos'}</div>
+    ${pasoMiUCAca?encabezadoPasoMiUC('semestre'):''}<div class="modal-title">${listaClases?'Tu horario':'Ramos reconocidos'}</div>
     <p class="modal-desc">Revisa lo que leímos. <b>Todavía no cambiamos nada.</b> Desmarca lo que no corresponde.</p>
     ${avisos.length?`<p class="horario-importar-estado" role="status">${avisos.join(' ')}</p>`:''}
-    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases||enlaces?'':'<p class="cat-empty">No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.</p>'}
+    ${lista?`<div class="agent-ramo-list">${lista}</div>`:listaSecciones||listaClases||enlaces?'':`<p class="cat-empty">${pasoMiUCAca?'Tu semestre ya está al día en GradeHub. No hay nada que cambiar.':'No hay ramos nuevos para agregar. Puedes probar con otra foto o agregarlos uno por uno.'}</p>`}
     ${listaSecciones?`<p class="modal-label horario-secciones-titulo">${conHorario?'Completar los que ya tienes':'Ponerle la sección a los que ya tienes'}</p>
     <p class="horario-importar-estado">${conHorario?'Solo pone la sección y el horario de clases.':'Solo cambia la sección.'} Tus notas y ponderaciones quedan igual.${_horarioSeccionesUC.some(r=>r.seccion!=null&&r.antes!=null)?' Los que ya tenían otra sección van desmarcados: márcalos si la foto está bien.':''}</p>
     <div class="agent-ramo-list">${listaSecciones}</div>`:''}
@@ -516,8 +518,8 @@ function pintarRevisionHorarioUC(){
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     ${enlaces?`<p class="horario-importar-estado">${partes?'También guardamos':'Tus ramos ya están al día. Solo falta guardar'} el enlace a Canvas de ${enlaces===1?'1 ramo que ya tienes':`${enlaces} ramos que ya tienes`}.</p>`:''}
     <div class="modal-btns">
-      <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" onclick="seguirTrasHorarioMiUC()">Saltar este paso</button>':'<button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>'}
+      ${pasoMiUCAca?botonesPasoMiUC('semestre',!!(partes||enlaces))+(partes||enlaces?'':'<button type="button" class="btn-confirm" onclick="seguirPasoMiUC(\'saltado\')">Seguir</button>'):`<button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      ${typeof _despuesHorarioMiUC==='function'&&_despuesHorarioMiUC?'<button type="button" class="btn-cancel" onclick="seguirTrasHorarioMiUC()">Saltar este paso</button>':'<button type="button" class="btn-cancel" onclick="abrirImportarHorarioBuscacursos(true)">Volver</button>'}`}
       ${partes||enlaces?`<button type="button" class="btn-confirm" onclick="aplicarHorarioBuscacursos()">${partes?textoBoton:'Guardar los enlaces'}</button>`:''}
     </div>`;
 }

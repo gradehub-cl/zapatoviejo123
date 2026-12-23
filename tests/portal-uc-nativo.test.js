@@ -136,6 +136,20 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   assert.equal(run(c,'__rev'),null,'los pasados esperan a que se guarde u omita el semestre');
   run(c,'seguirTrasHorarioMiUC()');
   assert.deepEqual(JSON.parse(run(c,'JSON.stringify(__rev.map(f=>f.sigla))')),['TST1001','TST1002']);
+  // Lucas, 23-12-2026: «Volver» lleva al paso anterior de Mi UC y, desde el
+  // primero, al resumen; nunca a otra pantalla.
+  assert.equal(run(c,'pasoMiUC()'),'pasados');
+  assert.match(run(c,"encabezadoPasoMiUC('pasados')"),/Paso 2 de 2 · Semestres pasados/);
+  run(c,'volverPasoMiUC()');
+  assert.equal(run(c,'pasoMiUC()'),'semestre');assert.equal(run(c,'__rec'),2,'vuelve a mostrar el semestre');
+  run(c,'volverPasoMiUC()');
+  assert.equal(run(c,'pasoMiUC()'),null);
+  assert.match(c.__nodos['modal-content'].innerHTML,/Esto encontramos en Mi UC/,'desde el primer paso se vuelve al resumen');
+  // Saltar los dos pasos termina en un cierre que dice qué pasó con cada uno.
+  run(c,'revisarTodoMiUC()');run(c,"seguirPasoMiUC('saltado')");run(c,"seguirPasoMiUC('saltado')");
+  const fin=c.__nodos['modal-content'].innerHTML;
+  assert.match(fin,/No guardamos nada/);assert.match(fin,/Este semestre:<\/b> lo saltaste/);assert.match(fin,/Semestres pasados:<\/b> lo saltaste/);
+  assert.equal(run(c,'pasoMiUC()'),null,'los pasos terminan');
   // Sin ficha: dice qué paso falló y deja el detalle (sin datos de la persona) a la vista.
   const eventos=[];
   const sinFicha=contexto({plugin:{abrir:async()=>({tipo:'todo',carga,lugar:'x',pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'})}});
@@ -144,7 +158,7 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   const parcial=sinFicha.__nodos['modal-content'].innerHTML;
   assert.match(parcial,/Semestres pasados:<\/b> no los trajimos\. La página de Avance Curricular de la UC respondió con un error/);
   assert.match(parcial,/Detalle para soporte: login:enviado &gt; carga:ok &gt; avance:sin-programas/);
-  assert.match(parcial,/Ahora revisas este semestre/);
+  assert.match(parcial,/Ahora lo revisas en un paso\. Cada paso se puede saltar/);
   assert.deepEqual(JSON.parse(JSON.stringify(eventos.find(e=>e[0]==='portal_uc_traido')[1])),{destino:'todo',actuales:2,pasados:0,tomas:0,ficha:false,seguimiento:false,pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'});
   const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});run(vacio,'openModal=()=>{}');
   await run(vacio,'traerTodoDePortalUC()');
@@ -153,16 +167,22 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   assert.match(nada,/No trajimos nada/);assert.match(nada,/(onclick="traerTodoDePortalUC\(\)"|data-accion="traerTodoDePortalUC")>Intentar de nuevo/);
 });
 
-await check('Traer todo: las tomas de la UC se ven en el resumen y se guardan al confirmar',async()=>{
+await check('Traer todo: las tomas de la UC se ven en el resumen y se guardan en su paso',async()=>{
   const anio=new Date().getFullYear()+1,tomas=`05-ENE-${anio}\t05-ENE-${anio}\t14:40\t15:40\n12-ENE-${anio}\t12-ENE-${anio}\t10:20\t11:20`;
   const c=contexto({plugin:{abrir:async()=>({tipo:'todo',tomas,lugar:'x'})}});
   run(c,`openModal=()=>{};closeModal=()=>{};showToast=()=>{};var __guardo=0;save=()=>{__guardo++};pintarTomasInicio=()=>{};pedirPermisoAvisosTomas=async()=>{};S.tomasRamos=[]`);
   await run(c,'traerTodoDePortalUC()');
   assert.match(c.__nodos['modal-content'].innerHTML,/Tu toma de ramos:<\/b> 2 tomas; la primera es el/);
   assert.equal(run(c,'S.tomasRamos.length'),0,'antes de confirmar no se guarda nada');
+  // Lucas, 23-12-2026: la toma es un paso propio, a la vista, que se guarda o se salta.
   run(c,'revisarTodoMiUC()');
+  const paso=c.__nodos['modal-content'].innerHTML;
+  assert.match(paso,/Paso 1 de 1 · Tu toma de ramos/);assert.match(paso,/Saltar este paso/);assert.match(paso,/Guardar mis tomas/);
+  assert.equal(run(c,'S.tomasRamos.length'),0,'ver el paso no guarda');
+  run(c,'guardarPasoTomasMiUC()');
   assert.deepEqual(JSON.parse(run(c,'JSON.stringify(S.tomasRamos.map(t=>[t.fecha,t.hora]))')),[[anio+'-01-05','14:40'],[anio+'-01-12','10:20']]);
   assert.equal(run(c,'__guardo'),1);
+  assert.match(c.__nodos['modal-content'].innerHTML,/Tu toma de ramos:<\/b> guardado/);
 });
 
 if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
