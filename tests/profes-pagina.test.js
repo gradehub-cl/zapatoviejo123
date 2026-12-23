@@ -23,4 +23,20 @@ chk('el canonical es la URL final',html.includes('<link rel="canonical" href="ht
 chk('tiene su tarjeta para compartir',html.includes('content="https://gradehub.cl/og-profes.png"')&&fs.existsSync(path.join(raiz,'og-profes.png')));
 chk('solo usa la clave publicable',!/sb_secret_/.test(html)&&/sb_publishable_/.test(html));
 chk('se publica',leer('.github/workflows/deploy.yml').includes('profes.html')&&leer('sitemap.xml').includes('https://gradehub.cl/profes'));
+// La comparación con Instagram cobra todo lo que paga el profe, no solo las vistas.
+{
+  const REAL=JSON.parse(html.match(/var REAL=(\{[^}]+\})/)[1].replace(/(\w+):/g,'"$1":'));
+  const n=500,abren=Math.round(n*REAL.abrieron/REAL.vieron),escriben=Math.round(n*REAL.escribieron/REAL.vieron);
+  const total=7*tarifaApp.dia+n*tarifaApp.vista+abren*tarifaApp.apertura+escriben*tarifaApp.contacto;
+  chk('la comparación incluye aperturas y contactos',/return DIAS\*TARIFA\.dia\+n\*TARIFA\.vista\+abren\(n\)\*TARIFA\.apertura\+escriben\(n\)\*TARIFA\.contacto/.test(html));
+  chk('la cifra inicial es la de la fórmula',html.includes('id="v-gh" class="num">$'+(total/1000).toFixed(3)+'<'));
+  const miles=x=>String(x).replace(/(\d)(?=(\d{3})+$)/g,'$1.');
+  chk('la cuenta usa las campañas que se muestran',html.includes('<b>'+miles(REAL.vieron)+'</b>')&&html.includes('<b>'+REAL.abrieron+'</b>')&&html.includes('<b>'+REAL.escribieron+'</b>'));
+  // El ejemplo del panel tiene que cuadrar con la tarifa: 7 días, 412, 61 y 6.
+  const ejemplo=7*tarifaApp.dia+412*tarifaApp.vista+61*tarifaApp.apertura+6*tarifaApp.contacto;
+  chk('el gasto del panel de ejemplo cuadra con la tarifa',html.includes('$'+(ejemplo/1000).toFixed(3)+' de $15.000'));
+}
+chk('el precio se dice «desde», porque abrir y escribir se cobran aparte',!/pagas \$10 por/.test(texto)&&texto.includes('desde $10 por estudiante'));
+chk('dice dónde aparece, también en la app',texto.includes('en la app del celular aparece solo en apoyo'));
+chk('sin JavaScript se lee todo',!/^  \.rev\{opacity:0/m.test(html));
 if(fallas){console.error(fallas+' fallas');process.exit(1);}
