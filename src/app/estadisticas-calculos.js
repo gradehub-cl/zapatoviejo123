@@ -59,7 +59,8 @@ function lecturaHistorialPrevio(historial){
 function ramoConPendientesEn(ramo,valor){
   const ausencias=(ramo.ausenciasJustificadas||[]).length?estadoAusenciasJustificadas(ramo):null;
   const justificadas=new Set([...(ausencias?.activas||[]),...(ausencias?.pendientes||[]).filter(a=>a.tipo!=='rezago')].map(a=>a.desdeId));
-  return {...ramo,categorias:(ramo.categorias||[]).map(c=>{
+  // Lo que falta agregar para llegar a 100 % también está por rendirse.
+  return {...ramo,categorias:(calculoRamo.conPesoSinDeclarar(ramo).categorias||[]).map(c=>{
     if(categoriaEximida(ramo,c)||justificadas.has(c.id))return c;
     if(Number.isInteger(c.slots)&&c.slots>1){
       const notas=(c.notas||[]).slice();
@@ -82,7 +83,7 @@ function ramoConPendientesEn(ramo,valor){
 function proyeccionSemestre(ramos){
   const lista=(ramos||[]).filter(r=>notaRegistradaRamo(r)!==null||(r.categorias||[]).length);
   if(!lista.length)return null;
-  const pendientes=lista.some(r=>notaRegistradaRamo(r)===null&&categoriasVigentes(r).some(c=>{
+  const pendientes=lista.some(r=>notaRegistradaRamo(r)===null&&categoriasVigentes(calculoRamo.conPesoSinDeclarar(r)).some(c=>{
     const objetivo=Number.isInteger(c.slots)&&c.slots>1?c.slots:1;
     return (c.notas||[]).filter(n=>n.valor!==null&&n.valor!==undefined).length<objetivo;
   }));
