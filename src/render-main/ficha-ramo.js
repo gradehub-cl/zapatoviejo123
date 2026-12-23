@@ -453,7 +453,7 @@ function renderRamo(){
     const consenso=r.consensoRespaldos&&(sugerida?intacta:
       (intacta||yaAportada(r,estructuraParaConsenso(estructuraDe(r)))));
     const info=infoPeriodoPauta(r);
-    const def=!sugerida&&!consenso&&r.origen?.tenant?pautaOficialDelRamo(r.nombre,r.origen.tenant):null;
+    const def=!sugerida&&!consenso&&r.origen?.tenant?pautaOficialDelRamo(r.nombre,r.origen.tenant,r.origen.carrera):null;
     const publicado=def&&!pautaEditada(r)&&programaQueCalza(r,def);
     // `consenso` es sí o no; el número vive en el ramo (se leía «según true estudiantes»).
     const programa=t=>/^Programa oficial/.test(t)?'✓ '+esc(t):esc(t);

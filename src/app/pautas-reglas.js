@@ -55,7 +55,10 @@ function siglaParaPrograma(r){
   return r&&!r.consensoRespaldos&&typeof r.sigla==='string'&&r.sigla.trim()?r.sigla:null;
 }
 function findPresetName(nombre,tenant,carrera,sigla){
-  if(usaMallaUchile(tenant,carrera))return null;
+  if(usaMallaUchile(tenant,carrera)){
+    const def=definicionPresetUchile(nombre,carrera);
+    return def&&pautaPresetSuficiente(evalsDePreset(def))?clavePresetUchile(nombre,carrera):null;
+  }
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant]||{};
     return claveCatalogo(nombre,clavesPresetDeCarrera(presets,carrera).filter(k=>pautaPresetSuficiente(evalsDePreset(presets[k]))),tenant);
