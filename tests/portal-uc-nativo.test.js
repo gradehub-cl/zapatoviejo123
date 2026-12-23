@@ -260,7 +260,7 @@ if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/Grade
   assert(!/setUserAgentString/.test(plugin),'no se hace pasar por otro navegador');
   assert(plugin.includes('PortalUCPolitica.lecturaPermitida(actual)')&&pol.includes('"sso.uc.cl"'),'nunca se lee el login');
   assert(plugin.includes('pedido.isForMainFrame() ? PortalUCPolitica.navegacionPermitida(destino) : PortalUCPolitica.subMarcoPermitido(destino)'));
-  assert(pol.includes('"todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('mostrar(call, url, "todo".equals(clave), "tomas".equals(clave))')&&plugin.includes('.put("tipo", "todo")'),'Android también trae todo');
+  assert(pol.includes('"todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('mostrar(call, url, "todo".equals(clave), "tomas".equals(clave), "canvas".equals(clave), cuenta)')&&plugin.includes('.put("tipo", "todo")'),'Android también trae todo');
   assert(plugin.includes('gen != generacion[0]')&&plugin.includes('generacion[0]++;'),'una lectura de la página anterior se descarta si Consultar recarga');
   assert(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java').includes('registerPlugin(GradeHubPortalUC.class)'));
   assert(leer('android/app/build.gradle').includes('androidx.webkit:webkit:$androidxWebkitVersion'));

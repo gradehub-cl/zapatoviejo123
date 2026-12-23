@@ -113,6 +113,30 @@ enum CanvasPolitica {
     static func cuentaValida(_ cuenta: String) -> Bool { UUID(uuidString: cuenta) != nil }
     static func tokenValido(_ token: String) -> Bool { calza(token, "^[0-9]{1,8}~[A-Za-z0-9]{20,100}$") }
 
+    // ─── Entrar con la cuenta UC, sin token (23-12-2026) ────────────────────
+    // La sesión que Canvas abre en la hoja de la UC: las mismas cookies que el
+    // navegador le mandaría a ese host, y a ningún otro.
+    static func cookiesDeSesion(_ cookies: [HTTPCookie]) -> String? {
+        let propias = cookies.filter { c in
+            let d = String(c.domain.lowercased().drop(while: { $0 == "." }))
+            return (host == d || host.hasSuffix("." + d)) && "/api/v1/".hasPrefix(c.path)
+        }
+        let linea = HTTPCookie.requestHeaderFields(with: propias)["Cookie"] ?? ""
+        return sesionCanvasValida(linea) ? linea : nil
+    }
+    static func sesionCanvasValida(_ linea: String) -> Bool {
+        linea.utf8.count <= 16_384 && calza(linea, "^[\\x21-\\x7e]+=[\\x20-\\x7e]*$")
+    }
+    // La credencial es un token o una sesión; ningún token calza con cookies.
+    static func encabezado(_ credencial: String) -> (nombre: String, valor: String) {
+        tokenValido(credencial) ? ("Authorization", "Bearer \(credencial)") : ("Cookie", credencial)
+    }
+    // Con sesión, Canvas puede anteponer «while(1);» al JSON.
+    static func sinPrefijo(_ datos: Data) -> Data {
+        let prefijo = Data("while(1);".utf8)
+        return datos.starts(with: prefijo) ? Data(datos.dropFirst(prefijo.count)) : datos
+    }
+
     private static func solo(_ fila: [String: Any], _ campos: [String]) -> [String: Any] {
         fila.filter { campos.contains($0.key) && !($0.value is NSNull) }
     }
@@ -377,6 +401,16 @@ enum CanvasPolitica {
 
 // La validación usa red fuera de la cola. Solo el intento más reciente puede
 // escribir; desconectar invalida cualquier respuesta en vuelo de esa cuenta.
+// Las sesiones de Canvas abiertas con la cuenta UC: solo en memoria. Al cerrar
+// la app desaparecen; nunca van al llavero ni a la web.
+final class SesionesCanvas {
+    private let cerrojo = NSLock()
+    private var abiertas: [String: String] = [:]
+    func leer(_ cuenta: String) -> String? { cerrojo.lock(); defer { cerrojo.unlock() }; return abiertas[cuenta] }
+    func guardar(_ sesion: String, cuenta: String) { cerrojo.lock(); abiertas[cuenta] = sesion; cerrojo.unlock() }
+    func borrar(_ cuenta: String) { cerrojo.lock(); abiertas[cuenta] = nil; cerrojo.unlock() }
+}
+
 final class ConexionesCanvas {
     private let cola = DispatchQueue(label: "cl.gradehub.canvas.llavero")
     private var pendientes: [String: UUID] = [:]

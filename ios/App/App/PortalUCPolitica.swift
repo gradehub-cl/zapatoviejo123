@@ -20,10 +20,19 @@ enum PortalUCPolitica {
         "avance": "https://seguimientocurricular.uc.cl/",
         // Solo las fechas de toma de ramos.
         "tomas": "https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos",
+        "canvas": "https://cursos.canvas.uc.cl/",
         // «Traer todo»: parte en la Carga Académica y sigue sola al Avance
         // Curricular con la misma sesión (un solo inicio de sesión).
         "todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
     ]
+    // Canvas, con la misma cuenta UC (23-12-2026): no se lee la página, solo se
+    // conserva en memoria la sesión que Canvas abre ahí (CanvasPlugin).
+    static let canvasURL = URL(string: "https://cursos.canvas.uc.cl/")!
+    static let esperaCanvas: TimeInterval = 20
+    static func esCanvas(_ url: URL?) -> Bool {
+        url?.scheme?.lowercased() == "https" && url?.host?.lowercased() == "cursos.canvas.uc.cl"
+            && !rutaLimpia(url).lowercased().hasPrefix("/login")
+    }
     static let avanceURL = URL(string: "https://seguimientocurricular.uc.cl/")!
     // Solo si la raíz no lleva sola al Avance ni tiene un enlace a él.
     static let avancePagina = URL(string: "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml")!
