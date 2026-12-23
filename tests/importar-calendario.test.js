@@ -114,13 +114,16 @@ chk('lee el curso y lo desescapa', fila(0).curso==='CURSO, A-1'&&fila(2).curso==
 chk('un evento sin curso no inventa uno', !('curso' in fila(3)));
 chk('el título solo no asigna ramo', [0,1,2,3].every(i=>fila(i).ramoId===null&&fila(i).target===null));
 val("asignarRamoIcs(0,'a')");
-chk('elegir el ramo vale para los otros eventos del curso', fila(1).ramoId==='a'&&fila(1).target===null);
+chk('elegir el ramo vale para los otros eventos del curso', fila(1).ramoId==='a');
+// Con el ramo elegido, el mismo nombre se propone (la persona lo ve y lo
+// confirma), igual que las coincidencias de cualquier otro calendario.
+chk('y propone la evaluación del mismo nombre', fila(0).target==='a|c1|'&&fila(1).target==='a|c2|');
 chk('y no para los de otro curso ni los que no traen', fila(2).ramoId===null&&fila(3).ramoId===null);
 val("asignarRamoIcs(1,'b')");
 chk('cambiar uno después no arrastra al que ya tenía ramo', fila(0).ramoId==='a');
 val("asignarRamoIcs(1,'')");
 chk('quitar el ramo tampoco arrastra', fila(0).ramoId==='a'&&fila(1).ramoId===null);
-chk('nada llega al estado sin elegir evaluación', val('aplicarPropuestasIcs(icsImportDraft)')===0&&val('S.ramos[0].categorias[0].fecha')===null);
+chk('nada llega al estado sin confirmar', val('S.ramos[0].categorias[0].fecha')===null);
 val("asignarDestinoIcs(0,'a|c1|')");
 chk('lo elegido guarda la fecha de Chile', val('aplicarPropuestasIcs(icsImportDraft)')===1&&val('S.ramos[0].categorias[0].fecha')==='2026-12-01');
 chk('y una fecha que ya existía sigue igual', val('S.ramos[1].categorias[0].fecha')==='2026-06-02');

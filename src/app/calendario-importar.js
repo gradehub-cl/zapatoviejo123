@@ -123,11 +123,31 @@ function destinosIcs({incluirOcupados=false}={}){
     (cat.notas||[]).forEach(nota=>{
       if(incluirOcupados||fechaDisponibleIcs(nota))out.push({ramo:r,cat,nota});
     });
+    // «Controles» con 3 casillas y ninguna escrita: cada una puede recibir su
+    // fecha. Sin esto, «Control 2» caía en el Control 1 o en todo el grupo. La
+    // casilla se crea recién al confirmar, sin nota (como abrirCasilla).
+    out.push(...casillasVaciasIcs(r,cat));
   }));
   return out;
 }
 function etiquetaDestinoIcs(target){
   return target.ramo.nombre+' · '+(target.nota?nombreNotaCasilla(target.ramo,target.cat,target.nota):target.cat.nombre);
+}
+// El mismo id que usan los anuncios de Canvas (canvas-anuncios.js): para la
+// revisión son el mismo destino.
+function casillasVaciasIcs(ramo,cat){
+  if(!Number.isInteger(cat.slots)||cat.slots<2||cat.fechaQuitada)return [];
+  const out=[];
+  for(let slot=0;slot<cat.slots;slot++)if(!(cat.notas||[]).some(n=>n.slot===slot)){
+    out.push({ramo,cat,virtual:true,nota:{id:'@canvas-slot-'+slot,nombre:etiquetaCasilla(ramo,cat,slot),slot,valor:null,peso:1}});
+  }
+  return out;
+}
+// «Control 3» no es el Control 1 aunque los dos sean controles.
+function numeroDistintoIcs(nombres,nombre){
+  const numero=t=>(/(\d+)\s*$/.exec(String(t||'').trim())||[])[1];
+  const n=numero(nombre),otros=nombres.map(numero).filter(Boolean);
+  return !!n&&otros.length>0&&!otros.some(o=>Number(o)===Number(n));
 }
 function prefijosEvaluacionIcs(nombre){
   const normal=normName(nombre).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -234,7 +254,8 @@ function resumenFechasCanvas(tareas,ramo,ahora,grupos=[],eventos=[]){
     if(vistas.has(clave)){conteos.duplicadas++;continue;}
     vistas.add(clave);
     const nombresDe=t=>t.nota?[t.nota.nombre,nombreNotaCasilla(t.ramo,t.cat,t.nota)]:[t.cat.nombre];
-    const candidatos=destinos.map(t=>({t,p:puntajeCanvas(nombresDe(t),nombre,grupo)})).filter(x=>x.p>0)
+    const candidatos=destinos.map(t=>({t,p:puntajeCanvas(nombresDe(t),nombre,grupo)}))
+      .filter(x=>x.p>0&&!(x.p===1&&numeroDistintoIcs(nombresDe(x.t),nombre)))
       .sort((a,b)=>b.p-a.p);
     if(tarea.evento&&!candidatos.length&&!tipoEvaluacionCanvas(nombre)){conteos.noEvaluacion++;continue;}
     // Una coincidencia por nombre o grupo sigue siendo la mejor aunque esa
@@ -273,8 +294,9 @@ function aplicarPropuestasIcs(propuestas){
   });
   elegidas.forEach(p=>{
     const target=targets.get(p.target);
-    if(p.origen==='canvas-anuncio'&&target.virtual){
-      target.nota=asignarCalificacionNota({id:uid(),nombre:target.etiqueta,peso:1,slot:target.nota.slot},'',null);
+    if(target.virtual){
+      target.nota=asignarCalificacionNota({id:uid(),nombre:target.nota.nombre,peso:1,slot:target.nota.slot},'',null);
+      target.cat.notas=Array.isArray(target.cat.notas)?target.cat.notas:[];
       target.cat.notas.push(target.nota);
     }
     const item=target.nota||target.cat;
@@ -357,13 +379,31 @@ function redibujarRevisionIcs(index){
   if(scroll)scroll.scrollTop=arriba;
   nueva?.querySelectorAll('[data-ics-evaluacion]')[index]?.focus({preventScroll:true});
 }
+// Moodle titula las entregas «Vencimiento de Control 1» o «Control 1 cierra».
+// Lo que abre no es una fecha de entrega.
+function nombreEntregaIcs(titulo){
+  const t=String(titulo||'').trim();
+  if(/\s(abre|se abre|se habilita)$/i.test(t))return '';
+  return t.replace(/^(vencimiento|cierre|fecha l[ií]mite)(\s+de(l|\s+la)?)?\s+/i,'').replace(/\s+(cierra|se cierra|vence)$/i,'').trim();
+}
+// Solo el mismo nombre, si es uno solo y nadie más lo tomó. Lo demás se elige a mano.
+function destinoPorNombreIcs(p){
+  const nombre=nombreEntregaIcs(p.titulo);
+  if(!p.ramoId||!nombre)return null;
+  const usados=new Set(icsImportDraft.filter(x=>x!==p).map(x=>x.target).filter(Boolean));
+  const iguales=destinosIcs().filter(t=>t.ramo.id===p.ramoId&&puntajeCanvas(t.nota?[t.nota.nombre,nombreNotaCasilla(t.ramo,t.cat,t.nota)]:[t.cat.nombre],nombre,'')===3);
+  const clave=iguales.length===1?claveDestinoIcs(iguales[0]):null;
+  return clave&&!usados.has(clave)?clave:null;
+}
 function asignarRamoIcs(index,ramoId){
   if(!Number.isInteger(index)||!icsImportDraft[index])return;
   icsImportDraft[index].ramoId=(S.ramos||[]).some(r=>r.id===ramoId)?ramoId:null;
   icsImportDraft[index].target=null;
   // Elegir el ramo de un curso de Webcursos vale para sus eventos que no tienen.
-  const {curso,ramoId:elegido}=icsImportDraft[index];
-  if(curso&&elegido)icsImportDraft.forEach(p=>{if(p.curso===curso&&!p.ramoId)p.ramoId=elegido;});
+  const {curso,ramoId:elegido}=icsImportDraft[index],nuevas=[icsImportDraft[index]];
+  if(curso&&elegido)icsImportDraft.forEach(p=>{if(p.curso===curso&&!p.ramoId){p.ramoId=elegido;nuevas.push(p);}});
+  // Con el ramo ya se sabe a qué evaluación va «Vencimiento de Control 1».
+  if(curso)nuevas.forEach(p=>{p.target=destinoPorNombreIcs(p);});
   redibujarRevisionIcs(index);
 }
 function asignarDestinoIcs(index,target){
