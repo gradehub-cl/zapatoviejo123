@@ -13,7 +13,7 @@ const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:true,ad
   location:{origin:'https://gradehub.cl',pathname:'/',search:'',hash:''},history:{replaceState(){}},
   setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){}};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','herramientas.js'])vm.runInContext(fs.readFileSync(path.join(raiz,f),'utf8'),ctx,{filename:f});
 // Sync y pantallas viven en otros bundles: acá basta con que no fallen.
 for(const f of ['syncToCloud','renderHome','closeModal','openModal','showToast'])if(typeof ctx[f]!=='function')ctx[f]=()=>{};
 const run=c=>vm.runInContext(c,ctx);

@@ -216,11 +216,6 @@ let excelBorrador=null;
 // enlace, para que no lo vea otra cuenta en el mismo teléfono.
 let excelTextoPegado='';
 
-function excelOfertaOnboardingHTML(){
-  if(!enAppNativa()||!(S.ramos||[]).some(r=>(r.categorias||[]).length))return '';
-  return `<button type="button" class="ob-excel-enlace" data-accion="abrirNotasDesdeExcel">¿Llevabas tus notas en Excel? Pégalas acá</button>`;
-}
-
 function abrirNotasDesdeExcel(conservarTexto){
   excelBorrador=null;
   if(conservarTexto!==true)excelTextoPegado='';

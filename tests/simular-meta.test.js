@@ -13,7 +13,7 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventL
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'',hash:'',search:''},
   setTimeout,clearTimeout,console,requestAnimationFrame:()=>0,performance:{now:()=>0}};
 vm.createContext(ctx);
-vm.runInContext(['data.js','engine.js','app.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n'),ctx);
+vm.runInContext(['data.js','engine.js','app.js','herramientas.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const ramo=(id,cats)=>({id,nombre:'Ramo sintético',gates:[],categorias:cats.map(([nombre,peso,valor],i)=>({id:id+i,nombre,peso,directNota:true,
   notas:valor==null?[]:[{id:id+'n'+i,nombre,valor,peso:1}]}))});

@@ -13,7 +13,7 @@ const ctx={window:{addEventListener(){},matchMedia:()=>({matches:true,addEventLi
  document:{getElementById:porId,createElement:elemento,addEventListener(){},documentElement:elemento(),querySelector:()=>elemento(),querySelectorAll:()=>[],body:elemento()},
  localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},setTimeout,clearTimeout,console};
 vm.createContext(ctx);
-vm.runInContext(['data.js','engine.js','app.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n'),ctx);
+vm.runInContext(['data.js','engine.js','app.js','herramientas.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n'),ctx);
 const run=c=>vm.runInContext(c,ctx);
 run('save=()=>{};track=()=>{};closeModal=()=>{};openModal=()=>{};showToast=()=>{};showConfirm=()=>{};');
 let ok=0,fail=0;

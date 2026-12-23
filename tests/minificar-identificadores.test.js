@@ -10,7 +10,7 @@ const {minificarJs,nombresDeNivelSuperior,archivosAMinificar}=require('../bin/mi
 const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 const minificados={};
 const bundles=archivosAMinificar().filter(f=>f.endsWith('.js'));
-assert.equal(bundles.length,12,'los doce bundles');
+assert.equal(bundles.length,13,'los trece bundles');
 
 // (a) Nombres de nivel superior iguales; los locales sí se acortan.
 for(const f of bundles){
@@ -66,7 +66,7 @@ assert.ok(topada.gates.some(g=>g.nodeId==='Pruebas'&&!g.ok)&&topada.raw<=3.4+1e-
 const el=()=>({style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelector(){return null},querySelectorAll(){return []},focus(){},select(){},value:'',innerHTML:'',textContent:'',dataset:{}});
 const app=fuente=>{
   const ctx=vm.createContext({console:{log(){},warn(){},error(){},info(){}},setTimeout(){},clearTimeout(){},requestAnimationFrame(){},window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},document:{getElementById:el,createElement:el,addEventListener(){},documentElement:el(),body:el(),querySelector:()=>null,querySelectorAll:()=>[]},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:'',search:''},history:{replaceState(){}},getComputedStyle:()=>({getPropertyValue:()=>''})});
-  for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(fuente(f),ctx,{filename:f});
+  for(const f of ['data.js','engine.js','app.js','herramientas.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(fuente(f),ctx,{filename:f});
   return ctx;
 };
 const nota=(id,valor,slot)=>({id,nombre:id,valor,peso:1,...(slot===undefined?{}:{slot})});

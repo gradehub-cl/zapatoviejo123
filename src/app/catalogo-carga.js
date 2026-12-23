@@ -179,6 +179,8 @@ function cargarMallasUC(tenant){
 //   horario».
 // - hojas.js (subir el programa, calificar ramo y profe): se baja unos segundos
 //   después de abrir la app (showMainApp), o al tiro si la persona toca antes.
+// - herramientas.js (Ajustes, simulador, notas desde Excel, FEN): igual que
+//   hojas.js; sus entradas están en entradas-herramientas.js.
 const _diferidosPendientes={};
 function bundleDiferidoCargado(archivo){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO[archivo]);}
 function cargarBundleDiferido(archivo){
