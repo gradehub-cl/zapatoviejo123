@@ -111,5 +111,37 @@ const regla=(css.match(/\.settings-data-actions button\{[^}]*\}/)||[''])[0];
 chk('usan el borde marcado, no el tenue', /--border2/.test(regla) && !/1px solid var\(--border\)/.test(regla));
 chk('y reaccionan al apuntar', /\.settings-data-actions button:hover/.test(css));
 
+console.log('\n=== «Guardar semestre» espera a que haya una nota ===');
+{
+  const armar=(tenant,ramos)=>{
+    for(const k of Object.keys(campos))delete campos[k];
+    ctx.__r=ramos;
+    run(`S.tenant='${tenant}';S.historial=[];__toasts=[];
+      histManual={label:'2024-1',anio:2024,periodo:'1',paso:2,ramos:__r.map(n=>({nombre:n,creditos:10,nota:''}))};`);
+  };
+  const html=()=>run('pasoNotasSemestreAnterior()');
+  const btn=()=>campo('m-hist-guardar');
+  const escribir=(i,v)=>{ctx.__i=i;ctx.__v=v;run('actualizarNotaSemestreAnterior(__i,__v)');};
+  armar('uc',['Calculo','Fisica']);
+  const h=html();
+  chk('sin notas, el botón trae id y disabled', /<button[^>]*id="m-hist-guardar"[^>]*\bdisabled\b/.test(h));
+  btn().disabled=true;
+  escribir(0,'5,5');
+  chk('al escribir 5,5 se habilita', btn().disabled===false);
+  escribir(0,'');
+  chk('al borrarla vuelve a deshabilitarse', btn().disabled===true);
+  escribir(0,'9');
+  chk('con una nota fuera de rango el botón sigue activo', btn().disabled===false);
+  chk('y el HTML del paso 2 no lo trae disabled', !/id="m-hist-guardar"[^>]*\bdisabled\b/.test(html()));
+  run('guardarSemestreAnterior()');
+  chk('guardar marca aria-invalid en el campo', campo('m-hist-nota-0').attrs['aria-invalid']==='true');
+  chk('lleva el foco al campo malo', campo('m-hist-nota-0').enfocado===true);
+  chk('y no guarda nada', run('S.historial.length')===0);
+  armar('usm',['Calculo']);
+  btn().disabled=true;
+  escribir(0,'55');
+  chk('en USM (0-100), 55 habilita', btn().disabled===false);
+}
+
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);
