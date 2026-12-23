@@ -133,6 +133,25 @@ function gh_crearCalculoRamo(deps){
     const g=Array.isArray(r&&r.gates)?r.gates.find(x=>x&&x.type==='redondeo_parcial'):null;
     return g&&Number.isInteger(g.decimales)&&g.decimales>=1&&g.decimales<=4?g.decimales:null;
   }
+  // `redondeo` del programa: cómo lleva sus partes y su final a un decimal
+  // (`grupos:[{evals,modo}]`, `final`). Rige mientras las evaluaciones sean las
+  // del programa; quien cambió sus ponderaciones armó otra cuenta. Llega con la
+  // definición, así que también vale para los ramos creados antes.
+  function redondeoDelPrograma(r){
+    const def=definicionPresetDelRamo(r),regla=def?.redondeo;
+    if(!regla)return null;
+    // El control optativo (0 %) puede faltar en un ramo creado antes.
+    const evals=(def.evals||regla.pauta||[]).filter(([,peso])=>peso>0),cats=(r.categorias||[]).filter(c=>!c.fueraDePauta&&!c.sinDeclarar&&c.peso>0);
+    const idDe=nombre=>cats.find(c=>normName(c.nombre)===normName(nombre))?.id;
+    if(!evals.length||cats.length!==evals.length||evals.some(([nombre,peso])=>{
+      const c=cats.find(c=>normName(c.nombre)===normName(nombre));
+      return !c||Math.abs((Number(c.peso)||0)-peso)>0.001;
+    }))return null;
+    return {final:regla.final||null,grupos:(regla.grupos||[]).map(g=>({ids:g.evals.map(idDe),modo:g.modo||'normal'}))};
+  }
+  // Lo que eligió la persona en «Editar ramo» manda sobre el programa.
+  const modoRedondeoFinal=r=>gh_modoRedondeoFinal(r)||gh_modoRedondeoFinal({redondeoFinal:redondeoDelPrograma(r)?.final});
+  const reglasNotaFinal=r=>gh_reglasNotaFinal({redondeoFinal:modoRedondeoFinal(r)},reglasNota(r));
   // Puntos con denominador variable: `puntosCasilla:{max, descontar}`. El
   // denominador sale de las casillas que tiene la evaluación, así que si el
   // curso hace más o menos sesiones basta con cambiar la cantidad.
@@ -153,6 +172,7 @@ function gh_crearCalculoRamo(deps){
     // redondeo a dos decimales, salvo la nota final». Cada evaluación y la
     // nota de presentación se redondean ahí; la final sigue a la décima.
     const parcial=redondeoParcial(r);
+    const gruposRedondeados=redondeoDelPrograma(r)?.grupos||[];
     const repartido=pesosConEximicion(r);
     const ex=reglaDeEximicion(r);
     const idDe=n=>(r.categorias||[]).find(c=>normName(c.nombre)===normName(n))?.id;
@@ -161,6 +181,7 @@ function gh_crearCalculoRamo(deps){
         asistencia:!Number.isInteger(ex.maxInasistencias)||r.faltas?.activo===true&&Number.isInteger(r.faltas.cantidad)&&r.faltas.cantidad<=ex.maxInasistencias}:null;
     return conBonus({__meta:reglasNota(r),mejoras:bonus.mejoras,eximicion,redondearGrupo,
       ...(redondearGrupoDecimales!==undefined?{redondearGrupoDecimales}:{}),...(parcial?{redondear:parcial}:{}),
+      ...(gruposRedondeados.length?{redondearGrupos:gruposRedondeados}:{}),
       id:'final',name:r.nombre||'Ramo',type:'group',aggregation_rule:'weighted_average',
       formulas_condicionales:reglasCalculoVigentes(r).filter(g=>g.type==='conditional_weights'),
       children:categoriasVigentes(r).filter(c=>c.peso>0||(c.optativa===true&&(c.notas||[]).some(n=>Number.isFinite(n.valor)))).map(c=>conBonus({id:c.id,name:c.nombre,weight:repartido?.get(c.id)??c.peso,type:'group',aggregation_rule:'weighted_average',
@@ -534,9 +555,9 @@ function gh_crearCalculoRamo(deps){
     const recuperativo=estadoRecuperativo(r,base);
     const v=recuperativo?recuperativo.valor:base.valor;
     const promedio=combinarConRamoVinculado(r,v,visitados,ramosContexto);
-    const modo=gh_modoRedondeoFinal(r);
+    const modo=modoRedondeoFinal(r);
     if(exacto||!modo||promedio===null)return promedio;
-    const reglas=gh_reglasNotaFinal(r,reglasNota(r));
+    const reglas=reglasNotaFinal(r);
     const minimoVinculo=r.aporta?.min;
     const limitadoPorVinculo=Number.isFinite(minimoVinculo)&&!gh_cumpleMinimo(promedio,minimoVinculo)&&ramoVinculado(r,ramosContexto);
     return redondearPromedioCalculado(promedio,reglas,limitadoPorVinculo?Math.min(base.tope,promedio):base.tope);
@@ -858,7 +879,7 @@ function gh_crearCalculoRamo(deps){
   function notaNecesariaSinLimpiar(ramo,meta,opciones){
     if(notaRegistradaRamo(ramo)!==null)return null;
     const objetivo=Number.isFinite(meta)?meta:reglasNota(ramo).passing_grade;
-    const reglasFinal=gh_reglasNotaFinal(ramo,reglasNota(ramo));
+    const reglasFinal=reglasNotaFinal(ramo);
     if(definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima'&&ramoCompletamenteEvaluado(ramo))return null;
     const baseInicial=calculoRamoConCompuertas(ramo);
     if(baseInicial.ausencias&&baseInicial.ausencias.bloqueadas&&baseInicial.ausencias.bloqueadas.length)return null;
@@ -867,9 +888,13 @@ function gh_crearCalculoRamo(deps){
     // cuando bastaba 4,1.
     const bonus=gh_bonusActivos(reglasBonusVigentes(ramo),ramo.bonusIngresado,ramo.bonusConfirmado);
     const conDecimas=bonus.mejoras.length>0||bonus.final.length>0||Object.keys(bonus.porCategoria).length>0;
+    // Una ausencia que toma el promedio de otras pruebas tampoco se rinde: el
+    // solver le ponía la nota proyectada y pedía de menos (7,0 en los controles
+    // cuando con 7,0 la final era 3,0).
+    const conAusencias=[...(baseInicial.ausencias?.activas||[]),...(baseInicial.ausencias?.pendientes||[])].some(a=>a.tipo!=='rezago');
     // El solver de estructura no conoce los reemplazos voluntarios: proyecta
     // la misma nota en lo pendiente y vuelve a pasar por el cálculo del ramo.
-    if(((definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima')||conDecimas||(Array.isArray(ramo.reemplazosOptativos)&&ramo.reemplazosOptativos.length)||compuertasEfectivas(ramo).some(g=>g.efecto==='reemplazar'))&&
+    if(((definicionPresetDelRamo(ramo)?.eximicion?.notaExamen==='maxima')||conDecimas||conAusencias||(Array.isArray(ramo.reemplazosOptativos)&&ramo.reemplazosOptativos.length)||compuertasEfectivas(ramo).some(g=>g.efecto==='reemplazar'))&&
        !ramo.aporta&&!reglasCalculoVigentes(ramo).some(g=>g.type==='conditional_weights')){
       // Una ausencia justificada que ya tiene su peso o su nota en otra
       // evaluación no se rinde: proyectarle una nota la desactivaría
@@ -931,7 +956,7 @@ function gh_crearCalculoRamo(deps){
       // excluida puede volver a entrar cuando se cumple la condición.
       const fuente=reglasCalculoVigentes(r).some(g=>g.type==='conditional_weights')?ramoToStructure(r):base.estructura;
       const formulas=(fuente.formulas_condicionales||[]).map(g=>({...g,cuando:g.cuando.map(c=>({...c,catIds:c.catIds.map(id=>prefijo+id)})),pesos:(g.pesos||[]).map(e=>({...e,catId:prefijo+e.catId}))}));
-      const raiz={...fuente,formulas_condicionales:formulas,redondearGrupo:fuente.redondearGrupo?.map(id=>prefijo+id),children:fuente.children.map(node=>{
+      const raiz={...fuente,formulas_condicionales:formulas,redondearGrupo:fuente.redondearGrupo?.map(id=>prefijo+id),redondearGrupos:fuente.redondearGrupos?.map(x=>({...x,ids:x.ids.map(id=>prefijo+id)})),children:fuente.children.map(node=>{
         const cat=categorias.get(node.id),valor=valores.get(node.id);
         // Una lista sin cantidad declarada conserva su promedio conocido. Un
         // grupo completo conserva su descarte ya calculado, no sus pesos brutos.
@@ -969,7 +994,7 @@ function gh_crearCalculoRamo(deps){
       if(notaExterna!==null)notas.externo=notaExterna;
       // El bonus de la nota final es del ramo propio: va en su nodo, no otra
       // vez en el que lo combina con el vinculado.
-      estructura={...estructura,bonus:undefined,redondearGrupo:undefined,children:[{...propio,id:'propio',weight:1-p},{...externo,id:'externo',weight:p}]};
+      estructura={...estructura,bonus:undefined,redondearGrupo:undefined,redondearGrupos:undefined,children:[{...propio,id:'propio',weight:1-p},{...externo,id:'externo',weight:p}]};
 
       // El promedio ponderado NO basta cuando el vínculo declara un mínimo.
       //
@@ -1021,7 +1046,7 @@ function gh_crearCalculoRamo(deps){
     // diciendo cuál está incumplida hoy.
     return conCompuertas(resolver(estructura,objetivo));
   }
-  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
+  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,modoRedondeoFinal,redondeoDelPrograma,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={gh_crearCalculoRamo,gh_reglasNota,gh_notaOficial,gh_cumpleCompuerta,gh_bonusActivos,gh_notaDesdePuntaje,gh_tablaPuntaje};

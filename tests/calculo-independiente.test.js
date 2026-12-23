@@ -65,6 +65,8 @@ function finalCon(prog,notas,u,bonus){
   const junto=prog.grupos.find(x=>x.redondearPonderado)?.evals||[];
   let filas=de(E.map(e=>e.nombre).filter(n=>!junto.includes(n)));
   if(junto.length){const d=prog.grupos[0].redondearPonderado;filas.push([pond(de(junto)).aprox(d===true?1:d),de(junto).reduce((s,x)=>s.mas(x[1]),f(0))]);}
+  if(prog.redondeo)filas=prog.redondeo.grupos.map(k=>{const m=pond(de(k.evals));return [k.modo==='truncar'?m.trunca(1):m.aprox(1),de(k.evals).reduce((x,y)=>x.mas(y[1]),f(0))];})
+    .concat(de(E.map(e=>e.nombre).filter(n=>!prog.redondeo.grupos.some(k=>k.evals.includes(n)))));
   let v=pond(filas);
   if(prog.parcial)v=v.aprox(prog.parcial);
   bonus.filter(b=>b.a==='final').forEach(b=>{v=suma(v,b);});
@@ -289,6 +291,96 @@ console.log('\n=== Promedio del semestre ===');
     if(Math.abs(g('gpa')(ramos)-real.num())>1e-9)fallas.push(`es ${real.num()} y da ${g('gpa')(ramos)}: ${JSON.stringify(datos)}`);
   }
   chk('300 semestres cerrados',!fallas.length,corta(fallas));
+}
+
+console.log('\n=== Programas que llevan sus partes a un decimal ===');
+{
+  const evals=[['Prueba 1',20],['Prueba 2',28],['Examen',32],['Tarea 1',6],['Tarea 2',14]],pruebas=['Prueba 1','Prueba 2','Examen'],tareas=['Tarea 1','Tarea 2'];
+  ctx.__cercano={sigla:'SYN301',creditos:10,evals,redondeo:{grupos:[{evals:pruebas},{evals:tareas}]}};
+  ctx.__corta={sigla:'SYN302',creditos:10,evals,redondeo:{final:'truncar',grupos:[{evals:pruebas,modo:'truncar'}]}};
+  g("PRESETS_UC['Sintético cercano']=__cercano;PRESETS_UC['Sintético corta']=__corta;");
+  const fallas=[];let n=0;
+  for(let i=0;i<1200;i++){
+    const nombre=i%2?'Sintético corta':'Sintético cercano',def=i%2?ctx.__corta:ctx.__cercano,modo=def.redondeo.final||null;
+    const prog=caso(evals,{redondeo:def.redondeo}),centro=3+rnd()*2,sin=uno([0,0,.3,.6]);
+    const notas=evals.map(()=>[prob(sin)?null:Math.max(1,Math.min(7,Math.round((centro+(rnd()-.5)*3)*10)/10))]);
+    const {r,con}=preparar('uc',prog,notas);
+    Object.assign(r,{nombre,sigla:def.sigla,origen:{tenant:'uc',carrera:'ING-PC'}});
+    const real=v=>oficial(mejorFinal(prog,new Map(evals.map(([k],j)=>[k,notas[j].map(x=>x??v)])),'uc',[]),'uc',modo);
+    n++;
+    if(!notas.flat().includes(null)){if(Math.abs(finalApp(r)-real(1).num())>1e-9)fallas.push(`${nombre}: es ${real(1).num()} y da ${finalApp(r)} ${JSON.stringify(notas)}`);continue;}
+    const pide=mostrada(r,4);
+    if(pide===null||(pide>7?real(7).cmp(4)>=0:real(pide).cmp(4)<0||pide>1&&real(Math.round(pide*10-1)/10).cmp(4)>=0))fallas.push(`${nombre}: pide ${pide} ${JSON.stringify(notas)}`);
+  }
+  chk(`${n} ramos con ese redondeo, final y nota necesaria`,!fallas.length,corta(fallas));
+  const armar=mas=>{const {r}=preparar('uc',caso(evals),[[4.4],[4.4],[4.5],[3],[3]]);return Object.assign(r,{nombre:'Sintético corta',sigla:'SYN302',origen:{tenant:'uc',carrera:'ING-PC'}},mas);};
+  chk('la elección de la persona manda sobre el programa',g('modoRedondeoFinal')(armar())==='truncar'&&g('modoRedondeoFinal')(armar({redondeoFinal:'normal'}))==='normal');
+  const cambiado=armar();cambiado.categorias[0].peso=25;cambiado.categorias[1].peso=23;
+  chk('con las ponderaciones cambiadas no rige',g('modoRedondeoFinal')(cambiado)===null);
+  const guardado=g('normalize')({tenant:'uc',carrera:'ING-PC',ramos:[armar()]}).ramos[0];
+  chk('la regla viaja en el ramo para el conector y no toca notas',guardado.redondeoPrograma?.final==='truncar'&&guardado.redondeoPrograma.pauta.length===5&&guardado.categorias[0].notas[0].valor===4.4);
+}
+
+console.log('\n=== Ausencias justificadas ===');
+{
+  const fallas=[];let n=0;
+  const evals=[['Prueba 1',20],['Prueba 2',25],['Controles',15],['Examen',40]],prog=caso(evals);
+  for(let i=0;i<1500;i++){
+    const tipo=uno(['reemplazo','traspaso','promedio']),pesos=prob(.3)?[30,25,5,40]:[20,25,15,40];
+    const p=caso(evals.map(([k],j)=>[k,pesos[j]])),faltan=uno([['c0'],['c1'],['c0','c1']]);
+    const notas=pesos.map((_,j)=>[faltan.includes('c'+j)?null:j>1&&prob(.35)?null:Math.round((2.5+rnd()*4)*10)/10]);
+    if(tipo==='promedio'&&faltan.length>1)continue;
+    const {r}=preparar('uc',p,notas);
+    r.reglasAusenciaJustificada={reemplazos:[],traspasos:[],promedios:[],reemplazosCasilla:[],
+      ...(tipo==='reemplazo'?{reemplazos:[{desdeId:'c0',haciaId:'c3'},{desdeId:'c1',haciaId:'c3'}]}:tipo==='traspaso'?{traspasos:[{desdeId:'c0',haciaId:'c3'},{desdeId:'c1',haciaId:'c3'}]}
+        :{promedios:[{desdeId:'c0',deIds:['c1','c2']},{desdeId:'c1',deIds:['c0','c2']}]})};
+    r.ausenciasJustificadas=faltan.slice();
+    const con=v=>{
+      const x=notas.map(([y],j)=>faltan.includes('c'+j)?null:f(y??v)),w=pesos.map(f);let filas;
+      if(tipo==='reemplazo')filas=x.map((y,j)=>[y||x[3],w[j]]);
+      else if(tipo==='promedio'){const j=x.indexOf(null),otra=j?0:1,m=pond([[x[otra],w[otra]],[x[2],w[2]]]);filas=x.map((y,k)=>[y||m,w[k]]);}
+      else{
+        // Lo que falta se va al examen, que no pasa de 75 %; el resto lleva un 1,0.
+        const suma=faltan.reduce((s,id)=>s.mas(w[+id[1]]),w[3]),tope=suma.cmp(75)>0?f(75):suma;
+        filas=[...x.flatMap((y,j)=>y&&j<3?[[y,w[j]]]:[]),[x[3],tope],[f(1),suma.menos(tope)]];
+      }
+      return pond(filas).aprox(1);
+    };
+    n++;
+    const quedan=notas.some(([y],j)=>y===null&&!faltan.includes('c'+j)),dato=()=>JSON.stringify({tipo,pesos,notas});
+    if(!quedan){if(Math.abs(finalApp(r)-con(1).num())>1e-9)fallas.push(`final es ${con(1).num()} y da ${finalApp(r)} ${dato()}`);continue;}
+    const pide=mostrada(r,4);
+    if(pide===null||(pide>7?con(7).cmp(4)>=0:con(pide).cmp(4)<0))fallas.push(`pide ${pide}, con 7 queda ${con(7).num()} ${dato()}`);
+  }
+  chk(`${n} ramos con ausencias que se reemplazan, traspasan o promedian`,!fallas.length,corta(fallas)+` (${fallas.length})`);
+}
+
+console.log('\n=== Recuperativo ===');
+{
+  const fallas=[];
+  for(let i=0;i<800;i++){
+    const w=ent(20,80),a=ent(28,48)/10,b=ent(28,48)/10,declara=uno([null,'aprobado','reprobado']);
+    const {r,con}=preparar('uc',caso([['Certamen 1',w],['Examen',100-w]]),[[a],[b]]);
+    Object.assign(r,{recuperativo:{min:3.6,max:3.9,nota:4},...(declara?{recuperativoRendido:declara}:{})});
+    const final=con(1),da=final.cmp(3.6)>=0&&final.cmp(3.9)<=0,real=da&&declara==='aprobado'?4:final.num();
+    const e=g('estadoRecuperativo')(r);
+    if(Math.abs(finalApp(r)-real)>1e-9||(e.motivo==='pendiente')!==(da&&!declara))fallas.push(JSON.stringify({w,a,b,declara,real,app:finalApp(r),motivo:e.motivo}));
+  }
+  chk('800 notas finales con y sin recuperativo',!fallas.length,corta(fallas));
+}
+
+console.log('\n=== Puntaje a nota ===');
+{
+  // /nota-examen y /promedio solo existen en la web: se comparan en main.
+  const malos={puntaje:[]};
+  for(let i=0;i<4000;i++){
+    // Puntaje a nota: dos rectas que se juntan en la nota de aprobación.
+    const total=ent(1,120)/(prob(.2)?2:1),pts=Math.min(total,ent(0,total*2)/2),ex=uno([50,60,55,70,33]),truncar=prob(.3),corte=f(total).por(ex).div(100);
+    const cruda=f(pts).cmp(corte)<0?f(1).mas(f(3).por(pts).div(corte)):f(4).mas(f(3).por(f(pts).menos(corte)).div(f(total).menos(corte)));
+    const real=(truncar?cruda.trunca(1):cruda.aprox(1)).num(),da=g('gh_notaDesdePuntaje')(pts,total,{exigencia:ex/100,truncar}).nota;
+    if(Math.abs(real-da)>1e-9)malos.puntaje.push(`${pts}/${total} al ${ex} % es ${real} y da ${da}`);
+  }
+  chk('calculadora de puntaje a nota',!malos.puntaje.length,corta(malos.puntaje));
 }
 
 console.log(`\n✅ ${ok}   ❌ ${bad}`);
