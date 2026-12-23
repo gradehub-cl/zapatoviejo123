@@ -104,6 +104,26 @@ console.log('\nUsarlo en el armador');
   run("_proximo.secciones.get(proximoPeriodo()+'|TST5001').pop();proximoSeLleno('TST5001',1001)");
   chk('deshacer vuelve a mostrar todas',run('_proximo.llenas.size')===0&&run('proximoResultadoActual().resultado.combinaciones.length')===3);
 
+  console.log('\nEn plena toma');
+  run("proximoLocalOlvidar();S.horariosGuardados=[];_proximo=proximoEstadoInicial(proximoDueno());_proximo.ramos=[{sigla:'TST5001',nombre:''},{sigla:'QQQ5002',nombre:''}]");
+  pegar(CAB+fila(1001,'TST5001',1,'N','P',5,[['L:1','CLAS','R1']])+fila(1002,'TST5001',2,'N','P',5,[['L:1','CLAS','R2']])+fila(1003,'TST5001',3,'N','P',5,[['J:1','CLAS','SIN SALA']])+fila(2001,'QQQ5002',1,'M','P',5,[['L:2','CLAS','R3']]));
+  run("proximoGuardarHorario(proximoResultadoActual().resultado.combinaciones.findIndex(c=>c.ramos.some(r=>r.secciones[0].nrc===1001)));__id=S.horariosGuardados[0].id;proximoMarcarInscrito(__id,'QQQ5002',true)");
+  const nrcs=()=>plano(run('S.horariosGuardados.map(g=>[g.nombre,(g.inscritos||[]).join(),g.ramos.map(r=>r.nrc).sort().join()].join("|"))')).join(' ');
+  await run("proximoSeLleno('TST5001',1001,__id)");
+  chk('otra sección con el mismo horario entra al plan, con lo inscrito',nrcs()==='Plan A|QQQ5002|1002,2001');
+  // Sin plan abierto, pero mirando la opción que es ese plan.
+  run("_proximo.guardado=null;_proximo.opcion=proximoResultadoActual().resultado.combinaciones.findIndex(c=>c.ramos.some(r=>r.secciones[0].nrc===1002))");
+  await run("proximoSeLleno('TST5001',1002)");
+  chk('una opción ya guardada se rearma como ese plan, sin mover lo inscrito',run('_proximo.rearme&&_proximo.rearme.plan===__id&&_proximo.rearme.inscritos.join()')==='QQQ5002');
+  chk('ofrece actualizar ese plan',/Actualizar Plan A/.test(run('proximoRearmeGuardarHTML(0)')));
+  run('proximoGuardarHorario(0,_proximo.rearme.plan)');
+  chk('actualizar cambia el mismo plan y no crea otro',nrcs()==='Plan A|QQQ5002|1003,2001'&&run('S.horariosGuardados[0].id===__id'));
+  chk('las salas salen de lo pegado; «SIN SALA» no es una sala',plano(run("['TST5001','QQQ5002'].map(s=>celdasDeSeccionUC(_proximo.pegadas.get(proximoPeriodo()+'|'+s).find(f=>f.nrc===(s==='TST5001'?1003:2001)))[0].sala)")).join('|')==='|R3');
+  // Pintar repinta la pestaña, que pide refrescar: no puede volver a empezar.
+  ctx.__veces=0;
+  run("__pintar=proximoPintarHorarios;proximoPintarHorarios=()=>{if(++__veces<50)proximoRefrescarSiViejo();};_proximo.paso='todo';_proximo.seccionesHora=new Map();_proximo.recarga=0;proximoRecargarHorarios();proximoPintarHorarios=__pintar;_proximo.paso='ramos'");
+  chk('con lo pegado en computador no se repinta sin parar',ctx.__veces===1);
+
   run('proximoLocalOlvidar()');
   chk('al cerrar sesión no queda nada en el equipo',!guardado.has('gradehub_uc_secciones')&&run('_proximo.pegadas.size')===0);
   chk('otra U no lo ofrece',run("S.tenant='udp';proximoPegarHTML()")==='');

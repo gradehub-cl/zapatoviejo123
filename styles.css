@@ -9706,6 +9706,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .ah-ramo-nombre{font-size:.9375rem;font-weight:600;color:var(--fg);}
 :root .ah-ramo-meta{grid-column:2;font-size:.75rem;color:var(--fg2);}
 :root .ah-ramo.hecho .ah-ramo-nombre{color:var(--fg2);}
+:root .ah-respaldo{grid-column:2/-1;}
+:root .ah-respaldo .px-otra{flex-wrap:wrap;}
+:root .ah-respaldo .px-fijar{display:inline-flex;align-items:center;margin:0;}
 :root .ah-copiar{width:100%;min-height:44px;}
 :root .ah-vacio h2{margin:8px 0 6px;font-size:1.25rem;color:var(--fg);}
 :root .ah-vacio p{margin:0 0 16px;font-size:.875rem;color:var(--fg2);line-height:1.45;}
