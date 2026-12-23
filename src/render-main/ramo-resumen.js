@@ -294,7 +294,7 @@ async function abrirResumenRamo(r,{tenant=S.tenant,alVolver=null,alAgregar=null,
  if(cab&&typeof cab==='object'&&cab.solo){caja.querySelector('[data-rr-body]').innerHTML=cab.html;return;}
  caja.querySelector('[data-rr-body]').innerHTML=(typeof cab==='string'?cab:'')
   +(encabezado||!dificultadDisponible(notas?.d)?notasArribaHTML:columnasResumenRamoHTML)(notas?notasRamoHTML(notas.d,{tenant,compacto:!!encabezado}):'',
-   opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):'<p role="status">No pudimos cargar las opiniones. Puedes seguir y agregar el ramo igualmente.</p>');
+   opiniones?contenidoResumenRamoHTML(opiniones.d,{coordinado,compacto:!!encabezado}):`<p role="status">No pudimos cargar las opiniones. ${alAgregar?'Puedes seguir y agregar el ramo igualmente.':'Revisa tu conexión e inténtalo de nuevo.'}</p>`);
 }
 // «Cómo es este ramo» no se muestra en la ficha ni al agregar un ramo: cuando
 // el estudiante ya eligió el ramo, no tiene nada que hacer con esa información
