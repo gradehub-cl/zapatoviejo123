@@ -37,6 +37,10 @@ chk('se publica',leer('.github/workflows/deploy.yml').includes('profes.html')&&l
   chk('el gasto del panel de ejemplo cuadra con la tarifa',html.includes('$'+(ejemplo/1000).toFixed(3)+' de $15.000'));
 }
 chk('el precio se dice «desde», porque abrir y escribir se cobran aparte',!/pagas \$10 por/.test(texto)&&texto.includes('desde $10 por estudiante'));
-chk('dice dónde aparece, también en la app',texto.includes('en la app del celular aparece solo en apoyo'));
+{
+  // Si se prende Android en Inicio, esta respuesta deja de ser cierta.
+  const android=/const RECOMENDACIONES_INICIO_ANDROID=true;/.test(leer('src/marketplace/recomendacion-inicio.js'));
+  chk('dice dónde aparece, y calza con lo que hace la app',texto.includes('en la app del celular aparece solo en apoyo')===!android&&texto.includes('¿dónde aparece mi anuncio?'));
+}
 chk('sin JavaScript se lee todo',!/^  \.rev\{opacity:0/m.test(html));
 if(fallas){console.error(fallas+' fallas');process.exit(1);}

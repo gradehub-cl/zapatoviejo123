@@ -70,7 +70,7 @@ gana contra una clase sola aunque aparezca antes; un padding especializado usa
 **Usa la tipografía del sistema (`--font-ui`).**
 No se descargan fuentes. Revisa también los estilos inline de `src/` y las
 páginas sueltas de la raíz (404, preguntas, términos, privacidad, calculadora,
-profes, centros, convenios y unirse). Las notas y columnas numéricas
+profes, centros, convenios, unirse y horario). Las notas y columnas numéricas
 conservan `tabular-nums`.
 
 **Estadísticas pone cada número en su escala** (Lucas, 2026-10-26, a partir de

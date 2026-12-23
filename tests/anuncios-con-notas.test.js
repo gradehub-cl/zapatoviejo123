@@ -30,6 +30,15 @@ const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('
   ctx.enAppNativa=()=>true;llamadas.length=0;
   vm.runInContext('pintarRecomendacionClase(contenedor)',ctx);await new Promise(r=>setImmediate(r));
   chk('versión B: en la app Inicio no recomienda ni pide nada',llamadas.length===0&&vm.runInContext('recomendacionesEnInicio()',ctx)===false);
+  // Android: preparado y apagado hasta la confirmación de Play Console.
+  const enInicio=a=>vm.runInContext(`recomendacionesEnInicio(${a})`,ctx);
+  ctx.enAppIOS=()=>false;
+  chk('Android: apagado mientras no se confirme Play Console',enInicio('')===false);
+  chk('Android: prendido, recomienda en Inicio',enInicio('true')===true);
+  ctx.enAppIOS=()=>true;
+  chk('iPhone: nunca, aunque Android esté prendido',enInicio('true')===false);
+  delete ctx.enAppIOS;
+  chk('sin saber la plataforma, no recomienda',enInicio('true')===false);
   ctx.enAppNativa=()=>false;
   chk('versión B: en la web sigue recomendando',vm.runInContext('recomendacionesEnInicio()',ctx)===true);
 

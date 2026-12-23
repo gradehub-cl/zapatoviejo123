@@ -138,6 +138,7 @@
      vez acá (gradehub_ultimo_login), y nunca con un link especial: cualquier
      parámetro que no sea de campaña (?amigo=, invitaciones, ?code= de OAuth) o
      un #fragmento (recuperación de clave) va directo a lo de siempre. -->
+<script>try{(function(d){/* Con sesión, el riel del computador queda reservado desde la carga: si no, la app se corría 224 px al entrar (styles.css, con-sesion). Sin onboarding terminado no hay riel. */var ls=window.localStorage;if((ls.getItem('gradehub_v1')||'').indexOf('"onboardingDone":false')>=0)return;for(var i=0;i<ls.length;i++)if(/^sb-.+-auth-token$/.test(ls.key(i))){d.classList.add('con-sesion');return;}})(document.documentElement);}catch(e){}</script>
 <script>try{(function(d){if(d.classList.contains('app-nativa'))return;/* Prueba A/B «landing-titulo»: en true, el título espera a lo más 1,2 s su variante (ver landing.js). */var pruebaTitulo=false;if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;var p=location.pathname;if(p!=='/'&&p!=='/index.html')return;if(location.hash)return;var ok=true;new URLSearchParams(location.search).forEach(function(v,k){if(!/^(utm_[a-z_]+|fbclid|gclid|igshid|ref)$/.test(k))ok=false;});if(!ok)return;var ls=window.localStorage;for(var i=0;i<ls.length;i++){var k=ls.key(i);if(/^sb-.+-auth-token$/.test(k)||k==='gradehub_ultimo_login')return;}d.classList.add('landing');try{var l=document.createElement('link');l.rel='preload';l.as='script';l.href='landing.js?v=__ASSET_VERSION__';document.head.appendChild(l);}catch(e){}if(pruebaTitulo){d.classList.add('lp-decidiendo');setTimeout(function(){d.classList.remove('lp-decidiendo');},1200);}})(document.documentElement);}catch(e){}</script>
 <link rel="stylesheet" href="styles.css?v=__ASSET_VERSION__"/>
 <link rel="stylesheet" href="festivos.css?v=__ASSET_VERSION__"/>
@@ -878,6 +879,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <div id="ramos-propuestos" style="display:none;"></div>
     <div id="home-pautas-propuestas" role="status" aria-live="polite" style="display:none;"></div>
     <section class="nota-inicio" id="home-nota-pendiente" aria-labelledby="nota-inicio-titulo" hidden></section>
+    <section class="programa-inicio" id="home-horario" aria-labelledby="horario-inicio-titulo" hidden></section>
     <section class="programa-inicio" id="home-programa" aria-labelledby="programa-inicio-titulo" hidden></section>
     <div id="home-recorrecciones" style="display:none;"></div>
     <div id="home-ramos"></div>
@@ -972,6 +974,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       <div class="ficha-sobre-lista">
         <button type="button" class="ficha-fila" id="ramo-como-les-fue" hidden><span class="ficha-fila-ico" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M6 20v-8M12 20V5M18 20v-11"/></svg></span><span class="ficha-fila-txt">Cómo les fue a otros<small>Notas finales y opiniones</small></span><svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <section id="ramo-horario" class="horario-ficha"></section>
+        <button type="button" class="ficha-fila" id="ramo-compartir" data-accion="abrirCompartirRamo" hidden><span class="ficha-fila-ico" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11.5H5v9h14v-9h-1"/></svg></span><span class="ficha-fila-txt">Compartir este ramo<small>Un enlace para el grupo del curso</small></span><svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
       <button class="rep-link" id="ramo-report" style="display:none;">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15V4h16l-3 4 3 4H4"/><path d="M4 21v-6"/></svg>

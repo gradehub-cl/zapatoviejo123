@@ -75,5 +75,15 @@ const envio=app.slice(app.indexOf('async function enviarReporte'),app.indexOf('a
 chk('la pauta se guarda antes de llamar al servidor',envio.indexOf('aplicarReporteAlRamo')>-1&&envio.indexOf('aplicarReporteAlRamo')<envio.indexOf('rpcReporteCatalogo('));
 chk('si el envío falla, lo dice sin decir que se perdió',/Tus ponderaciones quedaron guardadas, pero el reporte no se pudo enviar/.test(envio));
 
+console.log('\n=== El campo del porcentaje se escribe con coma y hasta dos decimales ===');
+run('pintarEstadoReporte=()=>{}');
+const escribir=(...v)=>{ctx.__c=v.map(value=>({value}));run(`reporteDraft=__c.map((_,i)=>({nombre:'Prueba '+i,peso:0}));__c.forEach((c,i)=>actualizarReportePeso(i,c))`);return ctx.__c.map(c=>c.value);};
+chk('la coma se queda al escribir',escribir('12,5')[0]==='12,5');
+chk('un punto se muestra como coma',escribir('12.5')[0]==='12,5');
+chk('tres tercios de 33,33 se pueden enviar',escribir('33,33','33,33','33,33').join('|')==='33,33|33,33|33,33'&&run('estadoReporte(reporteDraft).lista'));
+run('normalizarReportePeso(0,__c[0])');
+chk('al salir del campo sigue con coma',ctx.__c[0].value==='33,33');
+chk('más de 100 queda en 100',escribir('250')[0]==='100');
+
 console.log('\nPASS: '+ok+'   FAIL: '+fail);
 process.exit(fail?1:0);
