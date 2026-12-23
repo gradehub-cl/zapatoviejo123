@@ -61,6 +61,13 @@ function mostrarEcoGpa(antes,despues){
   eco.id='grade-gpa-echo';eco.className='grade-gpa-echo';eco.setAttribute('role','status');
   eco.textContent=`Promedio general ${a} → ${d}`;
   fila.appendChild(eco);
+  // Va arriba a la derecha de la tarjeta, sin mover las casillas de abajo. Con
+  // letra grande o un título largo no cabe: ahí toma su propia línea.
+  const lbl=document.getElementById('ramo-hero-lbl');
+  if(lbl&&lbl.getBoundingClientRect&&typeof document.createRange==='function'){
+    const texto=document.createRange();texto.selectNodeContents(lbl);
+    if(texto.getBoundingClientRect().right+8>eco.getBoundingClientRect().left)eco.classList.add('en-linea');
+  }
 }
 function calificacionConceptual(raw,tenant){
   const tenantActual=typeof tenant==='string'?tenant:(typeof S!=='undefined'&&S?S.tenant:null);
@@ -128,8 +135,8 @@ function etiquetaNotaEntrada(tenant){
 function inputModeNota(tenant){return conceptosNota(tenant).length?'text':'decimal';}
 // Editar en la fila una nota numérica pide el teclado decimal, igual que «+ Nota».
 // Una nota conceptual guardada (D/A/R) conserva el de letras para poder corregirla.
-// Solo donde la fila abre una hoja de detalle con letras (casillas y listas): la
-// evaluación de una sola nota no tiene otra forma de escribir una conceptual.
+// Las letras se escriben en la hoja de detalle, que se abre tocando el nombre;
+// la de una evaluación de una sola nota también la pide (campoNotaHojaHTML).
 function inputModeNotaGuardada(n,tenant){return calificacionConceptualGuardada(n,tenant)?'text':'decimal';}
 function ejemploNotaEntrada(tenant){return conceptosNota(tenant).length?'Ej: 5,5 o A':escalaNotas().paso<1?'Ej: 5,5':'Ej: 55';}
 

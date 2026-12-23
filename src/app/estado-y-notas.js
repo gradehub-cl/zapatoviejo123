@@ -19,6 +19,8 @@ function showToast(msg,isError=false,accion=null){
     b.addEventListener('click',()=>{clearTimeout(_toastTimer);t.classList.remove('show','con-accion');accion.alTocar();},{once:true});
     t.appendChild(b);t.classList.add('con-accion');
   }
+  // Con el teclado abierto, abajo queda tapado: el aviso sube con él.
+  t.style.marginBottom=typeof espacioTeclado==='function'?espacioTeclado()+'px':'';
   t.classList.add('show');
   clearTimeout(_toastTimer);
   // Con un botón hay que alcanzar a leerlo y tocarlo: más tiempo en pantalla.

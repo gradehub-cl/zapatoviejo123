@@ -9,9 +9,9 @@ let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 
 function ficha(){
-  const oyentes=[];
+  const oyentes=[],otros=[];
   const ctx={console,setTimeout,clearTimeout,casillas:[],
-    document:{addEventListener:(t,f)=>{if(t==='keydown')oyentes.push(f);},
+    document:{activeElement:null,addEventListener:(t,f)=>{if(t==='keydown')oyentes.push(f);else otros.push([t,f]);},
       querySelectorAll:()=>ctx.casillas,
       getElementById:()=>({classList:{contains:()=>false}})},
     window:{addEventListener(){}}};
@@ -26,7 +26,12 @@ function ficha(){
     const e={target,key,shiftKey,prevenido:false,preventDefault(){this.prevenido=true;}};
     oyentes.forEach(f=>f(e));return e;
   };
-  return {ctx,campo,pendiente,tecla};
+  const suceso=(tipo,target,extra={})=>{
+    const e={type:tipo,target,prevenido:false,cortado:false,preventDefault(){this.prevenido=true;},stopImmediatePropagation(){this.cortado=true;},...extra};
+    for(const [t,f] of otros){if(t===tipo&&!e.cortado)f(e);}
+    return e;
+  };
+  return {ctx,campo,pendiente,tecla,suceso};
 }
 
 {
@@ -66,6 +71,39 @@ function ficha(){
   f.ctx.casillas=[a];
   f.tecla(a,'Enter');
   chk('en la última casilla solo guarda',a.soltado===1);
+}
+
+// Con el dedo o el mouse: soltar el campo repintaba la ficha antes del clic y la
+// casilla tocada ya no existía. Había que tocar dos veces por nota (2026-12-23).
+{
+  const f=ficha(),a=f.campo('5,5'),b=f.pendiente(),nuevoB=f.pendiente();
+  const control=x=>Object.assign(x,{closest:()=>x,getAttribute:()=>null});
+  control(a);control(b);a.isConnected=true;
+  f.ctx.casillas=[a,b];f.ctx.document.activeElement=a;
+  a.blur=function(){this.soltado++;this.isConnected=false;f.ctx.document.activeElement=null;f.ctx.casillas=[f.campo('5,5','5,5'),nuevoB];};
+  const abajo=f.suceso('mousedown',b);
+  chk('al apoyar en otra casilla no se suelta todavía el campo',abajo.prevenido&&a.soltado===0);
+  const clic=f.suceso('click',b);
+  chk('el toque guarda la nota y abre la casilla ya repintada',a.soltado===1&&nuevoB.abierto===1&&b.abierto===0&&clic.cortado);
+}
+{
+  const f=ficha(),a=f.campo('88'),b=f.pendiente();
+  const control=x=>Object.assign(x,{closest:()=>x,getAttribute:()=>null});
+  control(a);control(b);a.isConnected=true;
+  f.ctx.casillas=[a,b];f.ctx.document.activeElement=a;
+  f.suceso('click',b);
+  chk('una nota inválida se queda en su campo',a.enfocado===1&&b.abierto===0);
+}
+{
+  const f=ficha(),a=f.campo('4,2','4,2'),b=f.pendiente();
+  b.closest=()=>b;f.ctx.casillas=[a,b];f.ctx.document.activeElement=a;
+  chk('sin cambios el toque sigue su curso normal',!f.suceso('mousedown',b).prevenido&&!f.suceso('click',b).cortado);
+}
+{
+  const f=ficha(),a=f.campo('4,2','4,2');f.ctx.casillas=[a];
+  a.setSelectionRange=function(i,j){this.rango=[i,j];};
+  f.suceso('focusin',a);
+  chk('entrar a una nota puesta la selecciona: escribir la reemplaza',a.rango&&a.rango[0]===0&&a.rango[1]===3);
 }
 
 console.log(`\n${ok} ok, ${fail} fallas`);

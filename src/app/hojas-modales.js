@@ -287,21 +287,83 @@ document.addEventListener('keydown',e=>{
 // al body: quien llenaba varias notas seguidas tenía que volver a tocar cada
 // casilla. Tab solo se intercepta si la nota cambió; si no, no hay repintado y
 // el orden nativo sirve.
-document.addEventListener('keydown',e=>{
-  const el=e.target;
-  if(!el.matches||!el.matches('#screen-ramo input.eval-row-input'))return;
-  if(e.key!=='Enter'&&!(e.key==='Tab'&&el.value!==el.defaultValue))return;
-  e.preventDefault();
-  const casillas=()=>[...document.querySelectorAll('#screen-ramo .eval-row-input,#screen-ramo .nota-en-fila')];
-  const i=casillas().indexOf(el);
-  el.blur(); // dispara onchange → setSlotNota/setDirectNota → renderRamo
-  const sig=casillas()[i+(e.shiftKey?-1:1)];
+const CAMPO_NOTA_FICHA='#screen-ramo input.eval-row-input';
+function casillasFicha(){return [...document.querySelectorAll('#screen-ramo .eval-row-input,#screen-ramo .nota-en-fila')];}
+function irACasilla(sig){
   if(!sig)return;
   // Una evaluación pendiente es un botón. Con el foco ahí, la nota siguiente se
   // tecleaba sin campo que la recibiera y se perdía sin aviso; el Enter solo
   // abría la casilla vacía (#1376). Se abre su campo, igual que al tocarla.
   if(sig.matches('button.nota-en-fila'))sig.click();
   else{sig.focus();if(sig.select)sig.select();}
+}
+document.addEventListener('keydown',e=>{
+  const el=e.target;
+  if(!el.matches||!el.matches(CAMPO_NOTA_FICHA))return;
+  if(e.key!=='Enter'&&!(e.key==='Tab'&&el.value!==el.defaultValue))return;
+  e.preventDefault();
+  const i=casillasFicha().indexOf(el);
+  el.blur(); // dispara onchange → setSlotNota/setDirectNota → renderRamo
+  irACasilla(casillasFicha()[i+(e.shiftKey?-1:1)]);
+});
+// Tocar otra casilla con una nota recién escrita: soltar el campo la guardaba y
+// repintaba la ficha ANTES del clic, así que el botón tocado ya no existía y
+// había que tocar dos veces por cada nota. Ahora el toque no suelta el campo
+// (mousedown); en el clic se guarda y se sigue en la casilla nueva. Va en el
+// clic, y no después, porque el iPhone solo abre el teclado dentro del toque.
+function notaFichaSinGuardar(){
+  const a=document.activeElement;
+  return a&&a.matches&&a.matches(CAMPO_NOTA_FICHA)&&a.value!==a.defaultValue?a:null;
+}
+function controlDeFicha(t){return t&&t.closest?t.closest('#screen-ramo button,#screen-ramo input,#screen-ramo [role="button"]'):null;}
+const firmaControl=el=>['data-accion','data-args','onclick'].map(a=>el.getAttribute(a)||'').join('|');
+document.addEventListener('mousedown',e=>{
+  const campo=notaFichaSinGuardar(),destino=campo&&controlDeFicha(e.target);
+  if(destino&&destino!==campo)e.preventDefault();
+});
+document.addEventListener('click',e=>{
+  const campo=notaFichaSinGuardar(),destino=campo&&controlDeFicha(e.target);
+  if(!destino||destino===campo)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const i=casillasFicha().indexOf(destino),firma=firmaControl(destino);
+  campo.blur();
+  // Una nota que no se pudo leer sigue en su campo, con el aviso a la vista.
+  if(campo.isConnected){campo.focus({preventScroll:true});return;}
+  if(i>=0)irACasilla(casillasFicha()[i]);
+  else if(destino.isConnected)destino.click();
+  else if(firma!=='||')[...document.querySelectorAll('#screen-ramo button,#screen-ramo input,#screen-ramo [role="button"]')].find(x=>firmaControl(x)===firma)?.click();
+},true);
+// Al entrar a una nota ya puesta queda seleccionada: lo que se escribe la
+// reemplaza. Antes el cursor caía en medio del número y un 6 sobre un 4,2 se
+// guardaba como 4,62 sin aviso. El segundo toque pone el cursor, como siempre.
+let _notaRecienEnfocada=null;
+function seleccionarNota(el){try{el.setSelectionRange(0,el.value.length);}catch(e){}}
+document.addEventListener('focusin',e=>{
+  const el=e.target;_notaRecienEnfocada=null;
+  if(!el.matches||!el.matches(CAMPO_NOTA_FICHA))return;
+  _notaRecienEnfocada=el;seleccionarNota(el);
+  // En Android la tecla «siguiente» sin esto se salta las evaluaciones
+  // pendientes, que son botones; con esto llega como Enter.
+  el.enterKeyHint=casillasFicha().at(-1)===el?'done':'next';
+});
+document.addEventListener('click',e=>{
+  if(!_notaRecienEnfocada||e.target!==_notaRecienEnfocada)return;
+  _notaRecienEnfocada=null;
+  if(e.target.selectionStart===e.target.selectionEnd)seleccionarNota(e.target);
+},true);
+// «55» se lee como 5,5 (parseNota): se muestra así mientras se escribe, para que
+// lo que se ve sea lo que se guarda. Así también se llega a 5,14 sin la coma.
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(!el.matches||!el.matches('.eval-row-input,[data-sim-id],#m-nota-val')||el.closest('.eval-puntos')||el.dataset.puntos)return;
+  if(!/^insert/.test(e.inputType||'')||!/^\d\d$/.test(el.value)||el.selectionStart!==2||escalaNotas().max>=10||isNaN(parseNota(el.value)))return;
+  el.value=el.value[0]+','+el.value[1];el._comaPuesta=true;
+});
+// Cambiar el valor desde el código puede dejar sin avisar el `change` que guarda.
+document.addEventListener('change',e=>{if(e.target)e.target._comaPuesta=false;},true);
+document.addEventListener('focusout',e=>{
+  const el=e.target;
+  if(el&&el._comaPuesta&&el.isConnected&&el.hasAttribute('data-al-cambiar')&&el.value!==el.defaultValue)el.dispatchEvent(new Event('change',{bubbles:true}));
 });
 document.addEventListener('keydown',e=>{
   const conf=document.getElementById('confirm-overlay');
