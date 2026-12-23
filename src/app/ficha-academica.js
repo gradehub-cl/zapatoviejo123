@@ -151,7 +151,7 @@ async function subirFichaAcademica(input){
   catch(e){decir('No pudimos abrir ese PDF. Descarga la ficha de nuevo o pega la tabla de la ficha más abajo.');return;}
   if(!vigente())return;
   const {filas,omitidos,registro}=leerFichaAcademica(lineas);
-  if(!filas.length){
+  if(!filas.length&&!copiarRegistroUC(registro)){
     if(!lineas.length){
       decir('El PDF no tiene texto legible. Descarga la ficha en PDF desde Mi UC o pega la tabla de la ficha más abajo.');
     }else if(esSeguimientoCurricular(lineas)){

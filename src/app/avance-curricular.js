@@ -190,7 +190,7 @@ async function leerAvancePegado(){
   if(!campo)return;
   const ficha=leerFichaPegada(campo.value);
   const {filas,omitidos,registro}=ficha||leerAvanceCurricular(campo.value);
-  if(!filas.length){
+  if(!filas.length&&!copiarRegistroUC(registro)){
     const aviso=document.getElementById('m-avance-texto-aviso');
     // Distingue "no hay notas" (copió solo los ramos en curso) de "no es el avance".
     const conSiglas=ficha||campo.value.match(SIGLA_AVANCE_RE);
@@ -224,7 +224,7 @@ async function revisarFilasAvance(filas,omitidos,vigente,registro){
     bloqueadas:conDatos.filter(r=>r.bloqueo),
     omitidos,
     // Lo que dice la UC (ficha-academica.js). Solo UC; se guarda al confirmar.
-    registro:S.tenant==='uc'&&typeof copiarRegistroUC==='function'?copiarRegistroUC(registro&&{...registro,fecha:new Date().toISOString().slice(0,10)}):null
+    registro:S.tenant==='uc'&&typeof copiarRegistroUC==='function'?copiarRegistroUC(registro&&{...registro,fecha:fechaHorarioChile(new Date())}):null
   };
   renderRevisionAvance();
 }
