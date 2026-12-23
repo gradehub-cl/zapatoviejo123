@@ -50,6 +50,6 @@ async function cerrarAvisoFeedback(id,boton){
     if(siguiente)siguiente.focus();
   }catch(e){
     if(peticion===_peticionAvisosFeedback&&currentUser?.id===uid)
-      showToast('No pudimos cerrar el aviso. Inténtalo de nuevo.',true);
+      showToast('No pudimos cerrar el aviso. Intenta de nuevo.',true);
   }finally{boton.disabled=false;}
 }

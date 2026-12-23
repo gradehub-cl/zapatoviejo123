@@ -1,0 +1,286 @@
+// ─── TU PRÓXIMO SEMESTRE: TOMAS DE RAMOS Y MINI PLAN A (Lucas, 2026-12-17) ──
+// Entre semestres (sin ramos en curso, entreSemestresDisponible) y en
+// temporada de toma (tomasDisponible), Inicio muestra la fecha de la próxima toma («Tu toma: lunes 4 de enero, 10:00») y
+// una miniatura del Plan A del armador. La persona anota sus tomas (primera,
+// segunda… y agrega o quita las que quiera) y la app del celular avisa la
+// noche anterior y 15 minutos antes, con notificaciones locales (como los
+// avisos de pruebas, ios-avisos-pruebas.js). En computador la tarjeta va a la
+// derecha de los pasos, en el espacio que quedaba vacío.
+// Dato: campo nuevo S.tomasRamos = [{id,fecha:'AAAA-MM-DD',hora:'HH:MM'}]. Se
+// sanea solo si existe (copiarTomasRamos) y viaja con el sync emparejado por
+// id; la app 1.0 lo deja pasar sin tocarlo. El nombre («Primera toma») sale
+// del orden por fecha: no se guarda.
+// Sin listeners en el HTML (data-accion en main, onclick en ios): todo se
+// conecta acá, igual en las dos ramas.
+const TOMAS_MAX=6;
+const TOMAS_ORDINALES=['Primera','Segunda','Tercera','Cuarta','Quinta','Sexta'];
+const TOMAS_DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const TOMAS_MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let tomasEditando=null; // id de la toma abierta, 'nueva' o null
+let _tomasFirmaAvisos=null;
+
+// Entre semestres siempre. Con ramos en curso (quien no ha archivado 2026-2
+// cuando parte la toma del 4 de enero) o en TAV, la tarjeta también sale en
+// temporada de toma: del 15 de diciembre a enero y en julio, o si hay una toma
+// anotada en los próximos 45 días. Antes se escondía justo esos días (revisión
+// de la toma 2027-1, 21-12): en TAV hasta el 1 de marzo.
+const TOMAS_ANTICIPO_DIAS=45;
+function tomasTemporada(fecha=new Date()){
+  const m=fecha.getMonth();
+  return (m===11&&fecha.getDate()>=15)||m===0||m===6;
+}
+function tomasDisponible(estado=S,ahora=Date.now()){
+  if(typeof esCuentaProfesor==='function'&&esCuentaProfesor())return false;
+  if(typeof modoCentro==='function'&&modoCentro())return false;
+  if(typeof entreSemestresDisponible==='function'&&entreSemestresDisponible(estado,ahora))
+    return !(typeof semestreEmpezadoSinRamos==='function'&&semestreEmpezadoSinRamos(estado,new Date(ahora)));
+  const prox=proximaToma(estado,ahora);
+  if(prox&&prox.inicio.getTime()-ahora<=TOMAS_ANTICIPO_DIAS*864e5)return true;
+  const enCurso=(estado.ramos||[]).length>0||(typeof enVerano==='function'&&enVerano(new Date(ahora)));
+  return enCurso&&tomasTemporada(new Date(ahora));
+}
+function tomaInicio(t){
+  const f=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t&&t.fecha||''),h=/^(\d{2}):(\d{2})$/.exec(t&&t.hora||'');
+  return f&&h?new Date(+f[1],+f[2]-1,+f[3],+h[1],+h[2]):null;
+}
+// A qué semestre apunta una toma: de octubre a mayo al primero, de junio a
+// septiembre al segundo. Número que crece con el tiempo.
+function temporadaDeToma(fecha){
+  const m=fecha.getMonth(),y=fecha.getFullYear();
+  return m>=9?(y+1)*2:m>=5?y*2+1:y*2;
+}
+// Ordenadas por fecha, con su nombre por orden. Las de semestres anteriores no
+// cuentan: en julio la primera salía como «Tercera toma», y con seis viejas
+// (que no se ven ni se pueden borrar) ya no dejaba anotar otra. Función pura.
+function tomasOrdenadas(estado=S,ahora=Date.now()){
+  const desde=temporadaDeToma(new Date(ahora));
+  return (Array.isArray(estado.tomasRamos)?estado.tomasRamos:[])
+    .map(t=>({...t,inicio:tomaInicio(t)})).filter(t=>t.inicio&&temporadaDeToma(t.inicio)>=desde)
+    .sort((a,b)=>a.inicio-b.inicio)
+    .map((t,i)=>({...t,nombre:`${TOMAS_ORDINALES[i]||(i+1)+'.ª'} toma`}));
+}
+// La próxima que no ha pasado (sigue «en curso» una hora después de partir).
+function proximaToma(estado=S,ahora=Date.now()){
+  return tomasOrdenadas(estado,ahora).find(t=>t.inicio.getTime()+36e5>ahora)||null;
+}
+function textoFechaToma(t){
+  const d=t.inicio;
+  return `${TOMAS_DIAS[d.getDay()]} ${d.getDate()} de ${TOMAS_MESES[d.getMonth()]}, ${t.hora}`;
+}
+function textoFechaTomaCorta(t){
+  const d=t.inicio;
+  return `${TOMAS_DIAS[d.getDay()].slice(0,3)} ${d.getDate()} ${TOMAS_MESES[d.getMonth()].slice(0,3)} · ${t.hora}`;
+}
+function textoFaltaToma(t,ahora=Date.now()){
+  const ms=t.inicio.getTime()-ahora;
+  if(ms<=0)return 'Es ahora';
+  const hoy=new Date(ahora);hoy.setHours(0,0,0,0);
+  const dia=new Date(t.inicio);dia.setHours(0,0,0,0);
+  const dias=Math.round((dia-hoy)/864e5);
+  if(dias===0)return ms<36e5?`En ${Math.max(1,Math.round(ms/6e4))} min`:'Hoy';
+  if(dias===1)return 'Mañana';
+  return `En ${dias} días`;
+}
+// El Plan A, o el primero guardado del próximo semestre.
+// El período es el que arma el armador (proximoPeriodo: en enero, 2027-1),
+// también con 2026-2 sin archivar o en TAV, donde periodoParaRamosNuevos daba
+// 2026-2 o 2027-v y salía el Plan A de una toma anterior. Un plan de otro
+// período no se muestra; uno sin período (antiguo) sí.
+function planesProximoSemestre(estado=S){
+  const lista=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados.filter(Boolean):[];
+  const periodo=typeof proximoPeriodo==='function'?proximoPeriodo():typeof periodoParaRamosNuevos==='function'?periodoParaRamosNuevos(estado):null;
+  return periodo?lista.filter(g=>g.periodo===periodo||!g.periodo):lista;
+}
+function planParaTomas(estado=S){
+  const del=planesProximoSemestre(estado);
+  return del.find(g=>g.nombre==='Plan A')||del[0]||null;
+}
+// Miniatura de la grilla: un cuadrito de color por bloque, sin texto.
+function miniPlanHTML(g){
+  const bloques=(g.bloques||[]).filter(b=>b&&b.dia&&b.modulo);
+  if(!bloques.length)return '';
+  const dias=['L','M','W','J','V'].concat(bloques.some(b=>b.dia==='S')?['S']:[]);
+  const mods=bloques.map(b=>b.modulo),desde=Math.min(...mods),hasta=Math.max(...mods);
+  const orden=g.ramos.map(r=>r.sigla);
+  let celdas='';
+  for(let m=desde;m<=hasta;m++)for(const d of dias){
+    const b=bloques.find(x=>x.dia===d&&x.modulo===m);
+    const i=b?Math.max(0,orden.indexOf(b.sigla)):-1;
+    celdas+=b?`<span class="tomas-mini-b px-c${i%8}${b.fijo===false?' ayu':''}"></span>`:'<span></span>';
+  }
+  return `<div class="tomas-mini" style="--tomas-cols:${dias.length}" aria-hidden="true">${celdas}</div>`;
+}
+function tomasFormHTML(t){
+  const hoy=new Date(),pad=n=>String(n).padStart(2,'0');
+  const min=`${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
+  return `<form class="tomas-form" data-tomas-form="${esc(t?t.id:'nueva')}">
+    <div class="tomas-form-campos">
+      <label>Día<input type="date" name="fecha" required min="${min}" value="${esc(t?t.fecha:'')}"></label>
+      <label>Hora<input type="time" name="hora" required step="300" value="${esc(t?t.hora:'09:00')}"></label>
+    </div>
+    <div class="tomas-form-botones">
+      ${t?'<button type="button" class="tomas-quitar" data-tomas-quitar>Quitar</button>':'<button type="button" class="tomas-quitar" data-tomas-cancelar>Cancelar</button>'}
+      <button type="submit" class="tomas-guardar">Guardar</button>
+    </div></form>`;
+}
+function tomasCaja(){
+  let caja=document.getElementById('home-tomas');
+  const pasos=document.getElementById('home-pasos');
+  const ancla=pasos&&typeof pasos.closest==='function'?pasos.closest('.gpa-card'):null;
+  if(!caja&&ancla&&typeof ancla.insertAdjacentHTML==='function'){
+    ancla.insertAdjacentHTML('afterend','<section id="home-tomas" class="home-tomas" aria-labelledby="tomas-titulo" hidden></section>');
+    caja=document.getElementById('home-tomas');
+  }
+  return caja;
+}
+function pintarTomasInicio(ver=tomasDisponible()){
+  const pantalla=document.getElementById('screen-home');
+  // La columna derecha en computador es solo entre semestres (al lado de los
+  // pasos). Con ramos en curso o en TAV, la grilla encogía y montaba las
+  // tarjetas de abajo: ahí la tarjeta va en el flujo, bajo el promedio.
+  const entre=!!ver&&typeof entreSemestresDisponible==='function'&&entreSemestresDisponible();
+  if(pantalla&&pantalla.classList&&typeof pantalla.classList.toggle==='function')pantalla.classList.toggle('con-tomas',entre);
+  if(typeof programarAvisosTomas==='function')programarAvisosTomas();
+  const caja=ver?tomasCaja():document.getElementById('home-tomas');
+  if(!caja)return false;
+  if(!ver){caja.hidden=true;caja.innerHTML='';tomasEditando=null;return false;}
+  const tomas=tomasOrdenadas(),prox=proximaToma(),ahora=Date.now();
+  const futuras=tomas.filter(t=>t.inicio.getTime()+36e5>ahora);
+  const app=typeof enAppNativa==='function'&&enAppNativa();
+  const destacado=prox?`<p class="tomas-eyebrow">Tu toma</p>
+      <p class="tomas-fecha">${esc(textoFechaToma(prox))}</p>
+      <p class="tomas-falta px-num">${esc(textoFaltaToma(prox,ahora))} · ${esc(prox.nombre)}</p>`
+    :`<p class="tomas-fecha tomas-fecha-vacia">¿Cuándo es tu toma de ramos?</p>
+      <p class="tomas-falta">Anota el día y la hora de cada toma y te avisamos en el celular.</p>`;
+  const lista=futuras.map(t=>tomasEditando===t.id?`<li class="tomas-item editando">${tomasFormHTML(t)}</li>`
+    :`<li class="tomas-item"><button type="button" class="tomas-fila" data-tomas-editar="${esc(t.id)}" aria-label="${esc(t.nombre)}, ${esc(textoFechaToma(t))}. Cambiar">
+        <span class="tomas-nombre">${esc(t.nombre)}</span><span class="tomas-cuando px-num">${esc(textoFechaTomaCorta(t))}</span><span class="chevron-r" aria-hidden="true">›</span></button></li>`).join('');
+  const agregar=tomasEditando==='nueva'?`<div class="tomas-item editando">${tomasFormHTML(null)}</div>`
+    :(tomas.length<TOMAS_MAX?`<button type="button" class="tomas-agregar${prox?'':' principal'}" data-tomas-agregar>${prox?'+ Agregar otra toma':'Agregar mi toma'}</button>`:'');
+  // El calendario suscrito (Ajustes › Calendario) trae las tomas solo: el feed
+  // las lee de S.tomasRamos (calendar_feed.sql, 2026-12-20).
+  const nota=futuras.length?`<p class="tomas-nota">${app?'Te avisamos la noche anterior y 15 minutos antes.':'Te avisamos en el celular si tienes la app GradeHub.'} Si suscribiste tu calendario, también sale ahí.</p>`:'';
+  const g=planParaTomas();
+  let plan='';
+  if(g){
+    const ins=new Set(Array.isArray(g.inscritos)?g.inscritos:[]),listos=g.ramos.filter(r=>ins.has(r.sigla)).length;
+    plan=`<button type="button" class="tomas-plan" data-tomas-plan>
+      ${miniPlanHTML(g)}
+      <span class="tomas-plan-texto"><strong>${esc(g.nombre)}</strong><span class="px-num">${g.ramos.length} ramo${g.ramos.length===1?'':'s'}${listos?` · ${listos} de ${g.ramos.length} inscritos`:''}</span><span class="tomas-plan-ver">${g.ramos.some(r=>r.nrc)?'Ver horario y NRC':'Ver horario'}</span></span>
+      <span class="chevron-r" aria-hidden="true">›</span></button>`;
+  }
+  caja.innerHTML=`<h2 class="tomas-titulo" id="tomas-titulo">Tu próximo semestre</h2>
+    <div class="tomas-tarjeta">
+      <div class="tomas-destacado" role="status">${destacado}</div>
+      ${lista?`<ul class="tomas-lista" aria-label="Tus tomas de ramos">${lista}</ul>`:''}
+      ${agregar}${nota}
+      ${plan}
+    </div>`;
+  caja.querySelectorAll('[data-tomas-editar]').forEach(b=>b.addEventListener('click',()=>{tomasEditando=b.dataset.tomasEditar;pintarTomasInicio();enfocarFormTomas();}));
+  caja.querySelector('[data-tomas-agregar]')?.addEventListener('click',()=>{tomasEditando='nueva';pintarTomasInicio();enfocarFormTomas();});
+  caja.querySelector('[data-tomas-cancelar]')?.addEventListener('click',()=>{tomasEditando=null;pintarTomasInicio();});
+  caja.querySelector('[data-tomas-quitar]')?.addEventListener('click',()=>quitarToma(tomasEditando));
+  caja.querySelector('[data-tomas-form]')?.addEventListener('submit',ev=>{ev.preventDefault();guardarToma(ev.target);});
+  caja.querySelector('[data-tomas-plan]')?.addEventListener('click',()=>{if(typeof track==='function')track('tomas_ver_plan',{});abrirPlanDeToma();});
+  caja.hidden=false;
+  return true;
+}
+// «Ver horario y NRC» y el aviso del celular. Entre semestres la pestaña
+// Agenda es «Arma tu horario» y muestra el plan; con ramos sin archivar o en
+// TAV es la Agenda de siempre, así que se abre el armador en ese plan.
+function abrirPlanDeToma(){
+  const g=planParaTomas();
+  if(typeof armaHorarioActivo==='function'&&armaHorarioActivo()){
+    if(g&&typeof armaHorarioSel!=='undefined')armaHorarioSel=g.id;
+    showTab('agenda');return;
+  }
+  if(g&&typeof armaHorarioCambiar==='function'){armaHorarioCambiar(g.id);return;}
+  if(typeof abrirProximoSemestre==='function'&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible()){abrirProximoSemestre();return;}
+  showTab('agenda');
+}
+function enfocarFormTomas(){
+  const f=document.querySelector('#home-tomas [data-tomas-form] input[name=fecha]');
+  if(f&&typeof f.focus==='function')f.focus();
+}
+function nuevoIdToma(){
+  return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+function guardarToma(form){
+  const fecha=form.fecha&&form.fecha.value,hora=form.hora&&form.hora.value;
+  const t={fecha,hora:typeof hora==='string'?hora.slice(0,5):''};
+  if(!tomaInicio(t)){showToast('Elige el día y la hora');return;}
+  const id=form.dataset.tomasForm,lista=Array.isArray(S.tomasRamos)?S.tomasRamos:[];
+  if(id==='nueva'){
+    // Al anotar una nueva se sueltan las de semestres anteriores: el calendario
+    // suscrito y el tope de seis cuentan la lista guardada.
+    const vigentes=new Set(tomasOrdenadas().map(x=>x.id)),quedan=lista.filter(x=>vigentes.has(x.id));
+    if(quedan.length>=TOMAS_MAX)return;
+    S.tomasRamos=[...quedan,{id:nuevoIdToma(),...t}];
+  }else S.tomasRamos=lista.map(x=>x.id===id?{...x,...t}:x);
+  tomasEditando=null;
+  save();
+  if(typeof track==='function')track('toma_guardada',{nueva:id==='nueva',total:S.tomasRamos.length});
+  pintarTomasInicio();
+  void pedirPermisoAvisosTomas();
+}
+function quitarToma(id){
+  S.tomasRamos=(Array.isArray(S.tomasRamos)?S.tomasRamos:[]).filter(x=>x.id!==id);
+  tomasEditando=null;
+  save();
+  if(typeof track==='function')track('toma_quitada',{total:S.tomasRamos.length});
+  pintarTomasInicio();
+  showToast('Toma quitada');
+}
+
+// ─── Avisos en el celular (solo app) ───
+function idAvisoToma(id,fase){
+  let h=5381;for(const c of String(id))h=((h*33)^c.charCodeAt(0))>>>0;
+  return 900000000+(h%10000000)*2+fase;
+}
+// La noche anterior a las 20:00 y 15 minutos antes. Función pura.
+function avisosDeTomas(estado=S,ahora=Date.now()){
+  const plan=planParaTomas(estado),nrc=plan&&(!plan.manual||plan.ramos.some(r=>r.nrc))?` Ten a mano los NRC de tu ${plan.nombre}.`:'';
+  return tomasOrdenadas(estado).flatMap(t=>{
+    const noche=new Date(t.inicio);noche.setDate(noche.getDate()-1);noche.setHours(20,0,0,0);
+    const nombre=t.nombre.toLowerCase();
+    return [
+      {id:idAvisoToma(t.id,0),at:noche,titulo:`Mañana es tu ${nombre}`,cuerpo:`A las ${t.hora}.${nrc}`},
+      {id:idAvisoToma(t.id,1),at:new Date(t.inicio.getTime()-15*6e4),titulo:`Tu ${nombre} parte a las ${t.hora}`,cuerpo:plan?'Toca para ver tu horario y copiar los NRC.':'Toca para abrir GradeHub.'},
+    ];
+  }).filter(a=>a.at.getTime()>ahora);
+}
+function pluginAvisosTomas(){
+  if(esCuentaProfesor()||typeof pluginNotificaciones!=='function')return null;
+  return pluginNotificaciones();
+}
+async function pedirPermisoAvisosTomas(){
+  const ln=pluginAvisosTomas();if(!ln)return;
+  try{
+    const p=await ln.checkPermissions();
+    if(!p||p.display!=='granted'){
+      const r=await ln.requestPermissions();
+      if(!r||r.display!=='granted'){showToast('Activa las notificaciones de GradeHub en Ajustes para recibir el aviso');return;}
+    }
+    _tomasFirmaAvisos=null;
+    await programarAvisosTomas();
+  }catch(e){}
+}
+async function programarAvisosTomas(ahora=Date.now()){
+  const ln=pluginAvisosTomas();if(!ln)return 0;
+  const lista=S.onboardingDone?avisosDeTomas(S,ahora):[];
+  const firma=JSON.stringify(lista.map(a=>[a.id,a.at.getTime(),a.cuerpo]));
+  if(firma===_tomasFirmaAvisos)return lista.length;
+  _tomasFirmaAvisos=firma;
+  try{
+    const pendientes=await ln.getPending();
+    const nuestras=((pendientes&&pendientes.notifications)||[]).filter(n=>n&&n.extra&&n.extra.gradehub==='toma');
+    if(nuestras.length)await ln.cancel({notifications:nuestras.map(n=>({id:n.id}))});
+    if(!lista.length)return 0;
+    const permiso=await ln.checkPermissions();
+    if(!permiso||permiso.display!=='granted'){_tomasFirmaAvisos=null;return 0;}
+    const exacta=typeof alarmaExactaPermitida==='function'?await alarmaExactaPermitida(ln):true;
+    await ln.schedule({notifications:lista.map(a=>({id:a.id,title:a.titulo,body:a.cuerpo,
+      schedule:{at:a.at,allowWhileIdle:true},isExactNotification:exacta,extra:{gradehub:'toma',url:'cl.gradehub.app://agenda'}}))});
+    return lista.length;
+  }catch(e){_tomasFirmaAvisos=null;return 0;}
+}

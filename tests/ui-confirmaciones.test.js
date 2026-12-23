@@ -202,9 +202,6 @@ function rechazoPauta(codigo,fragmento){
   const html=kit.ids['modal-content'].innerHTML;
   return estado&&html.includes('role="alert"')&&html.includes(fragmento)&&html.includes('aria-invalid="true"');
 }
-chk('usar el resto explica cuando ya no queda porcentaje libre',rechazoPauta(
-  "pautaDraft=[{id:'a',nombre:'I1',peso:0,tieneNotas:false},{id:'b',nombre:'I2',peso:100,tieneNotas:false}];usarRestoPauta(0)",
-  'No queda porcentaje libre'));
 // Una evaluación con notas se puede quitar: pide confirmar como destructiva y
 // dice que borra sus notas. Si hay otra con el mismo nombre (una repetida),
 // sus notas pasan a esa y no se borra nada.
@@ -215,33 +212,31 @@ function quitarConNotas(gemela){
     {id:'b',nombre:'${gemela?'Controles':'Examen'}',peso:50,notas:[{id:'n2',valor:5,peso:1}]}],
     gates:[{type:'min_grade_required',catId:'a',min:4,cap:3.9}]}];currentRamoId='r';
     pautaDraft=[{id:'a',nombre:'Controles',peso:50,tieneNotas:true},{id:'b',nombre:'${gemela?'Controles':'Examen'}',peso:50,tieneNotas:true}];
-    quitarPautaFila(0)`,kit.ctx);
-  const desc=kit.ids['confirm-desc'].textContent,abierta=kit.ids['confirm-overlay'].classList.contains('open');
-  vm.runInContext('renderRamo=()=>{};_confirmFn();guardarPautaManual()',kit.ctx);
+    reiniciarPonderaciones();quitarPonderacion(0);renderRamo=()=>{};guardarPautaManual()`,kit.ctx);
+  const desc=kit.ids['confirm-desc']?.textContent||'',abierta=!!kit.ids['confirm-overlay']?.classList.contains('open');
+  if(abierta)vm.runInContext('_confirmFn()',kit.ctx);
   return {abierta,desc,ramo:vm.runInContext('JSON.parse(JSON.stringify(S.ramos[0]))',kit.ctx)};
 }
 {
   const borra=quitarConNotas(false);
-  chk('quitar una evaluación con notas pide confirmar y avisa que las borra',
-    borra.abierta&&/borra su nota/.test(borra.desc)&&borra.ramo.categorias.map(c=>c.id).join()==='b'&&borra.ramo.gates.length===0);
+  chk('guardar sin una evaluación con notas pide confirmar y avisa que las borra',
+    borra.abierta&&/Se borrará 1 nota/.test(borra.desc)&&borra.ramo.categorias.map(c=>c.id).join()==='b'&&borra.ramo.gates.length===0);
   const repetida=quitarConNotas(true);
   chk('quitar una repetida pasa sus notas y su mínimo a la otra',
-    repetida.abierta&&/no se pierde ninguna/.test(repetida.desc)&&repetida.ramo.categorias.length===1&&
+    !repetida.abierta&&repetida.ramo.categorias.length===1&&
     repetida.ramo.categorias[0].notas.map(n=>n.id).join()==='n2,n1'&&repetida.ramo.gates.length===1&&repetida.ramo.gates[0].catId==='b');
 }
-function confirmacionQuitarPauta(){
+function quitarSinNotas(){
   const kit=arnes(fuente());
-  vm.runInContext("pautaDraft=[{id:'a',nombre:'Interrogación 1',peso:30,tieneNotas:false}];quitarPautaFila(0)",kit.ctx);
-  return kit.ids['confirm-overlay'].classList.contains('open')&&
-    kit.ids['confirm-title'].textContent==='¿Quitar «Interrogación 1»?'&&
-    vm.runInContext('pautaDraft.length',kit.ctx)===1;
+  vm.runInContext("pautaDraft=[{id:'a',nombre:'Interrogación 1',peso:30,tieneNotas:false}];reiniciarPonderaciones();quitarPonderacion(0)",kit.ctx);
+  const html=kit.ids['modal-content'].innerHTML;
+  return /Interrogación 1 · Quitada/.test(html)&&/onclick="deshacerPonderacion\(\)"/.test(html);
 }
-chk('quitar una evaluación pide confirmación antes de sacar la fila',confirmacionQuitarPauta());
+chk('quitar una evaluación ofrece Deshacer en vez de preguntar',quitarSinNotas());
 chk('las acciones siguen disponibles para poder explicar la condición',
   !/id="m-add-cat-btn"[^>]*\sdisabled/.test(appSrc)&&
   !/id="m-add-nota-btn"[^>]*\sdisabled/.test(appSrc)&&
-  !/id="m-edit-nota-btn"[^>]*\sdisabled/.test(appSrc)&&
-  !/quitarPautaFila\(\$\{i\}\)" \$\{fila\.tieneNotas\?'disabled/.test(appSrc));
+  !/id="m-edit-nota-btn"[^>]*\sdisabled/.test(appSrc));
 chk('cada error se anuncia y queda asociado al campo que hay que corregir',
   /id="m-cat-error" role="alert"/.test(appSrc)&&
   /id="m-ramo-error" role="alert"/.test(appSrc)&&

@@ -32,7 +32,11 @@ function pintarInterruptorSombras(modelo){
 }
 
 const claveNotaSombra=(catId,slot)=>JSON.stringify([catId,slot]);
-const textoNotaSombra=v=>Number(v).toFixed(1).replace('.',',');
+// La escala dice de a cuánto se pone una nota: décimas hasta el 7 («4,2») y
+// puntos enteros hasta el 100 en la USM («61», nunca «61,0» ni 60,4).
+const textoNotaSombra=v=>notaDeEscala(Number(v));
+const decimalesSombra=()=>escalaNotas().paso<1?1:0;
+const alPasoSombra=v=>{const f=Math.pow(10,decimalesSombra());return Math.round(v*f)/f;};
 // Lucas, 2026-11-03: el «¿cuánto crees que sacas?» queda solo en el examen. En las
 // demás la sombra se muestra igual, pero tocarla abre directo la nota real.
 const esExamenSombra=p=>/examen/i.test(p.nombre);
@@ -80,7 +84,7 @@ function modeloNotasSombra(r,fijas=new Map()){
   if(!pendientes.length)return null;
   if(cats.some(c=>c.dropLowest&&pendientes.some(p=>p.catId===c.id)))return null;
   const fijadas=new Map();
-  pendientes.forEach(p=>{const v=fijas.get(p.clave);if(Number.isFinite(v))fijadas.set(p.clave,Math.max(p.minimo,Math.min(maximo,Math.round(v*10)/10)));});
+  pendientes.forEach(p=>{const v=fijas.get(p.clave);if(Number.isFinite(v))fijadas.set(p.clave,Math.max(p.minimo,Math.min(maximo,alPasoSombra(v))));});
   const finales=valores=>notaFinalOficial(ramoAvg(proyectarNotasSombra(r,pendientes,valores)),r);
   const base={pendientes,fijas:fijadas,minimo,maximo,meta};
   if(fijadas.size===pendientes.length)return {...base,auto:new Map(),libres:[],necesaria:null,estado:'cerrado',final:finales(fijadas)};
@@ -104,7 +108,8 @@ function modeloNotasSombra(r,fijas=new Map()){
     // Comprobación final con la pauta completa, sus compuertas y su redondeo.
     // Si no coincide con la meta del motor, esta fase no ofrece una sombra.
     if(finales(todas)<meta)return null;
-    const anterior=Math.round((valor-.1)*10)/10;
+    // Un paso menos de la escala: una décima en la UC, un punto en la USM.
+    const anterior=alPasoSombra(valor-escalaNotas().paso);
     if(libres.every(p=>anterior>=p.minimo)&&finales(new Map([...fijadas,...auto,...libres.map(p=>[p.clave,anterior])]))>=meta)return null;
   }
   return {...base,auto,libres,necesaria:valor,estado,final:null};
@@ -135,7 +140,7 @@ function notasSombraDeSensaciones(r){
     const v=NOTA_SOMBRA_SENSACION[x&&x.valor];
     if(ramoId!==r.id||v==null)return;
     const p=base.pendientes.find(q=>q.catId===catId&&!fijas.has(q.clave));
-    if(p)fijas.set(p.clave,Math.round(escala(v)*10)/10);
+    if(p)fijas.set(p.clave,alPasoSombra(escala(v)));
   });
   return fijas;
 }
@@ -163,13 +168,13 @@ function textoEstadoSombra(m,p){
   return `${m.fijas.size?'Con las notas que fijaste, necesitas':'Necesitas'} ${textoNotaSombra(m.necesaria)} en ${m.auto.size||m.fijas.size?'las otras evaluaciones pendientes':'cada evaluación pendiente'}.`;
 }
 function panelNotaSombraHTML(m,p){
-  const id='sombra-rango',valor=valorNotaSombra(m,p)??m.maximo,pregunta='¿Cuánto quieres necesitar en el examen?';
-  const corte=(p.minimo-m.minimo)/(m.maximo-m.minimo)*100;
+  const id='sombra-rango',valor=valorNotaSombra(m,p)??m.maximo,pregunta='¿Cuánto quieres tener que sacar en el examen?';
+  const corte=(p.minimo-m.minimo)/(m.maximo-m.minimo)*100,unidad=decimalesSombra()?'una décima':'un punto';
   return `<div class="sombra-panel" data-sombra-panel="${esc(p.clave)}">
     <div class="sombra-pregunta"><label for="${id}">${esc(pregunta)}</label><output class="sombra-valor" for="${id}">${textoNotaSombra(valor)}</output></div>
-    <div class="sombra-control"><button type="button" data-sombra-menos onclick="pasoNotaSombra(this,-1)" aria-label="Bajar una décima">−</button>
-      <div class="sombra-riel"><input id="${id}" type="range" min="${p.minimo}" max="${m.maximo}" step="0.1" value="${Math.max(p.minimo,valor)}" aria-valuetext="${textoNotaSombra(valor)}" oninput="fijarNotaSombra(this)" style="left:${corte}%;width:${100-corte}%"/></div>
-      <button type="button" data-sombra-mas onclick="pasoNotaSombra(this,1)" aria-label="Subir una décima">+</button></div>
+    <div class="sombra-control"><button type="button" data-sombra-menos onclick="pasoNotaSombra(this,-1)" aria-label="Bajar ${unidad}">−</button>
+      <div class="sombra-riel"><input id="${id}" type="range" min="${p.minimo}" max="${m.maximo}" step="${escalaNotas().paso}" value="${Math.max(p.minimo,valor)}" aria-valuetext="${textoNotaSombra(valor)}" oninput="fijarNotaSombra(this)" style="left:${corte}%;width:${100-corte}%"/></div>
+      <button type="button" data-sombra-mas onclick="pasoNotaSombra(this,1)" aria-label="Subir ${unidad}">+</button></div>
     <div class="sombra-marcas" aria-hidden="true"><span>${textoNotaSombra(m.minimo)}</span><i style="left:${p.minimo>m.minimo?corte:((m.meta-m.minimo)/(m.maximo-m.minimo)*100)}%">${p.minimo>m.minimo?'mín. '+textoNotaSombra(p.minimo):textoNotaSombra(m.meta)}</i><span>${textoNotaSombra(m.maximo)}</span></div>
     <p class="sombra-lectura"></p><button type="button" class="sombra-soltar" onclick="soltarNotaSombra(this)"${m.fijas.has(p.clave)?'':' hidden'}>Volver a lo que necesito</button>
   </div>`;
@@ -222,10 +227,10 @@ function cambiarNotaSombra(panel,valor,soltar=false){
   if(!soltar&&!Number.isFinite(valor))return;
   const r=S.ramos.find(r=>r.id===currentRamoId),m=r&&notasSombraDelRamo(r),p=m&&m.pendientes.find(p=>p.clave===panel.dataset.sombraPanel);if(!p)return;
   if(soltar)m.sesion.fijas.delete(p.clave);
-  else m.sesion.fijas.set(p.clave,Math.max(p.minimo,Math.min(m.maximo,Math.round(valor*10)/10)));
+  else m.sesion.fijas.set(p.clave,Math.max(p.minimo,Math.min(m.maximo,alPasoSombra(valor))));
   const actualizado=notasSombraDelRamo(r);
   if(actualizado)pintarValoresNotasSombra(r,actualizado);else renderRamo();
 }
 function fijarNotaSombra(input){cambiarNotaSombra(input.closest('.sombra-panel'),Number(input.value));}
-function pasoNotaSombra(boton,paso){const panel=boton.closest('.sombra-panel');cambiarNotaSombra(panel,Number(panel.querySelector('input').value)+paso/10);}
+function pasoNotaSombra(boton,paso){const panel=boton.closest('.sombra-panel');cambiarNotaSombra(panel,Number(panel.querySelector('input').value)+paso*escalaNotas().paso);}
 function soltarNotaSombra(boton){const panel=boton.closest('.sombra-panel');cambiarNotaSombra(panel,0,true);panel.querySelector('input')?.focus({preventScroll:true});}

@@ -1,5 +1,9 @@
 # Cuenta solo profesor: compartir notas, #811
 
+> Registro del 2026-11-02. El cambio se mergeó en #953 (reemplazó a la #811) y
+> `supabase/profesor_alumnos.sql` ha cambiado varias veces desde entonces: los
+> md5 y el «antes del merge» de abajo son de ese día, no un pendiente.
+
 `compartir_con_profesor` rechaza `tipoCuenta='profesor'`. `mis_alumnos` no entrega sus vínculos antiguos y esos vínculos tampoco habilitan `comparacion_ramo_profesor`. Los agregados ya filtraban sus notas: se conserva ese filtro. Ser tutor aprobado en una cuenta estudiante no activa esta exclusión.
 
 No se borra `profesor_alumnos`, `user_ramos`, `curso_notas` ni un historial. Las cuentas sin `tipoCuenta` conservan el comportamiento estudiante. El bloqueo opera en la RPC, aunque un cliente antiguo siga ofreciendo el enlace.

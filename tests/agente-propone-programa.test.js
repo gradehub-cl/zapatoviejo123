@@ -63,7 +63,25 @@ chk('la propuesta sana se ofrece como programa',run(`!!P&&P.programa===true&&P.e
 chk('una propuesta con una regla que no calza no se ofrece',run(`propuestaProgramaLimpia({...FILA,evaluaciones:{evaluaciones:FILA.evaluaciones.evaluaciones,reglas:{grupos:[{evaluaciones:['Nada'],minimo:4}]}}})`)===null);
 const textos=run(`textosReglasPrograma(P)`);
 chk('cada regla calculada tiene su frase',textos.calculadas.length>=7&&textos.calculadas.some(t=>/Examen: mínimo 3,5/.test(t))&&textos.calculadas.some(t=>/Te eximes de Examen/.test(t)));
+const cifras=ev=>run(`textosReglasPrograma(${JSON.stringify(ev)}).calculadas.join('\\n')`);
+const cif1=cifras({evaluaciones:[{nombre:'Prueba',minimo:3.95,pesosCasillas:[25,25,50],puntajeTotal:60,exigencia:60}],reglas:{exigencia:60,eximicion:{examen:'Examen',presentacion:['Prueba'],minimo:5.45,asistencia:75}}});
+chk('un mínimo 3,95 se ve como se escribió',/mínimo 3,95/.test(cif1)&&/desde 5,45/.test(cif1));
+chk('los pesos de las casillas no ganan décimas',/sus casillas pesan 25, 25, 50\./.test(cif1));
+chk('la exigencia y la asistencia van sin décima inventada',/60 % de exigencia/.test(cif1)&&/Exigencia del ramo: 60 %/.test(cif1)&&/75 %/.test(cif1)&&!/60,0|75,0/.test(cif1));
+const tenantAntes=run(`S.tenant`);
+run(`S.tenant='usm'`);
+const cifUsm=cifras({evaluaciones:[{nombre:'Certamen',minimo:55}],reglas:{}});
+run(`S.tenant=${JSON.stringify(tenantAntes)}`);
+chk('en la USM un mínimo 55 sale sin décima',/mínimo 55; si no, la final queda en 54\./.test(cifUsm));
 chk('lo que el motor no calcula se muestra aparte',textos.noCalculadas.length===1);
+ctx.FILA_UNO={...ctx.FILA,evaluaciones:{evaluaciones:[{nombre:'Taller',peso:50,casillas:3,puntosPorCasilla:{maximo:6,descontar:1}},{nombre:'Prueba',peso:50}],
+  reglas:{redondeoParcial:1,decimas:[{pregunta:'Asistencia casi completa',tipo:'faltas',destino:'nota final',hastaFaltas:1,suma:0.2},
+    {pregunta:'Asistencia completa',tipo:'faltas',destino:'nota final',hastaFaltas:0,suma:0.3}]}}};
+const unoP=run(`(()=>{const p=propuestaProgramaLimpia(FILA_UNO);return p?textosReglasPrograma(p).calculadas.join('\\n'):''})()`);
+chk('con 1 o 0 las reglas van en singular o «sin faltas»',/con 1 decimal\./.test(unoP)&&/hasta 1 falta sumas/.test(unoP)&&/sin faltas sumas/.test(unoP)&&/se descuenta 1 del total/.test(unoP));
+chk('y no quedan «1 decimales», «1 faltas», «0 faltas» ni «descuentan 1»',!!unoP&&!/1 decimales|1 faltas|0 faltas|descuentan 1/.test(unoP));
+const dosP=run(`textosReglasPrograma({evaluaciones:[{nombre:'Taller',puntosPorCasilla:{maximo:6,descontar:2}}],reglas:{redondeoParcial:2,decimas:[{pregunta:'Asistencia',tipo:'faltas',destino:'nota final',hastaFaltas:3,suma:0.2}]}}).calculadas.join('\\n')`);
+chk('con 2 o más siguen en plural',/con 2 decimales\./.test(dosP)&&/hasta 3 faltas sumas/.test(dosP)&&/se descuentan 2 del total/.test(dosP));
 
 console.log('\n=== Aplicarla escribe las reglas como el editor y el motor las calcula ===');
 run(`globalThis.R={id:'r1',nombre:'Ramo sintético',color:'#2563eb',categorias:[

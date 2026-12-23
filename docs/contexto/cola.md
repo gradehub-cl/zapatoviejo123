@@ -1,108 +1,108 @@
 # Cola registrada y reportes de usuarios
 
-> Extraído de `docs/contexto.md` sin cambiar el contenido. Sus fechas, cifras y
-> estados describen el momento en que se anotaron: verifica el código y git
-> antes de tratarlos como actuales. [Índice](../contexto.md).
+> Estados contrastados con el código, las PRs y los issues el 2026-12-22. Verifica
+> git antes de tratarlos como actuales. [Índice](../contexto.md).
 
 ## En vuelo
 
-Lo que está tomado ahora mismo. Se borra cuando se mergea. Si tu tarea no está
-acá, pregunta antes de empezar — hay tres agentes sobre cuatro archivos.
+Que tu tarea no esté acá no te frena. Lo que está tomado hoy se ve en las PRs y
+ramas abiertas (`bash bin/estado.sh --rapido`).
 
-### Lucas · tomado el 2026-10-12
+### Lo tomado por Lucas el 2026-10-12
 
-Lo del 2026-10-12 ya está en `main` y en `ios` (#694), salvo:
+Ya no queda nada tomado de esa lista. Canvas en la web (#647) salió con #957, no
+con #670 ni #689, que se cerraron sin mergear. La pantalla de pendientes (#639)
+está resuelta y #664 se cerró con #682 y #683.
 
-| Issue | PR | Estado |
-|---|---|---|
-| #647 Canvas en la web (fuente de calendario) | #689 | encima de #670; se mergea después de #670 |
-
-**Pendiente, sin dueño todavía:**
+**Sigue pendiente, sin dueño:**
 
 - #631, **en pausa por decisión de Lucas**: Econometría Aplicada (falta su
   programa) y Revelación y Fe (falta confirmar si «la nota más baja» incluye el
   examen). No se retoman sin ese dato.
-- #664: los testimonios (#643). La «entrada» barata **no se hace**: una clase
-  de prueba se publica con precio $0, como el Salvatón (Lucas, 2026-10-12).
-- #663: precio del panel, Universal Links y comparación del ramo para UAI y
-  UAndes.
 - #630: «la inasistencia es 1,0» no tiene dónde vivir: no existe «marcar
   ausente», solo «Falté con justificativo».
-- #639: `pendientes()` ya existe en la rama `ios` (#676); falta la pantalla.
 
-### Pedidas por Martín, sin dueño todavía
+**Cerrado sin hacerse; no lo retomes sin preguntar:**
 
-**Meter a la Universidad de los Andes.** En marcha desde el 2026-10-03, carril
-`ms` (acordado con Lucas). Estado:
+- #643, material gratis en el perfil del profesor: queda como idea; necesita
+  Storage, moderación y revisión de derechos de autor. El perfil público y las
+  reseñas con valoración (`supabase/resenas_profesor.sql`) sí existen.
+- #663, precio del panel de alumnos: no hay precio definido y sigue como piloto
+  gratis; se reabre cuando los profesores empiecen a mandar el link. La comparación
+  para UAI y UAndes (#778) y los links que abren la app (#1188) sí se hicieron.
+- La «entrada» barata de #664 no se hace: una clase de prueba se publica con
+  precio $0, como el Salvatón (Lucas, 2026-10-12).
 
-1. **Carreras declarables** — hecho (#594): las 34 de admision.uandes.cl. Los
-   códigos antiguos `COM-UA`, `DER-UA`, `MED-UA` y `PSI-UA` se conservan.
-2. **Mallas** — hecho (#597): `mallas-uandes.js`, 33 carreras desde sus PDF
-   oficiales (Arquitectura no publica malla).
+### Pedidas por Martín
+
+**Meter a la Universidad de los Andes.** Pedido el 2026-10-03. Estado:
+
+1. **Carreras declarables** — hecho (#594), desde admision.uandes.cl; hoy son 36.
+   Los códigos antiguos `COM-UA`, `DER-UA`, `MED-UA` y `PSI-UA` se conservan.
+2. **Mallas** — hecho: `mallas-uandes.js`, desde sus PDF oficiales (#597). Arquitectura,
+   que no publicaba malla, se agregó con la de su primera admisión, 2027.
 3. **Vocabulario** — hecho (#614): Prueba, Control de lectura, Certamen…; nunca
    "Solemne" ni "Interrogación".
 4. **Motor por universidad** — hecho (#615): la UAndes redondea a la centésima y
    después a la décima (art. 22). Compuertas `exacto` para el art. 27.
-5. **Pautas** — 44 cursos PEG del 2° semestre 2026, de la página oficial del
-   Centro de Estudios Generales, con la compuerta del art. 27. Las de carrera
-   viven en Canvas, detrás del login: hay que conseguir los programas.
+5. **Pautas** — 56 cursos PEG, de la página oficial del Centro de Estudios
+   Generales, con la compuerta del art. 27 (que desde #1659 rige en todo ramo con
+   examen). Falta: las de carrera viven en Canvas, detrás del login, y hay que
+   conseguir los programas.
 
 **Créditos:** la UAndes no publica créditos en sus mallas. Sus ramos no los
 traen, y el promedio general cae a promedio simple, que es también lo que dice
 su reglamento para planes sin créditos (art. 31).
 
-**Meter a la Universidad del Desarrollo.** Pedido el 2026-10-31, carril `ms`.
+**Meter a la Universidad del Desarrollo.** Pedido el 2026-10-31.
 Fuentes y decisiones en [`mallas-udd.md`](../mallas-udd.md). Estado:
 
-1. **Carreras y mallas** — hecho: 46 opciones de udd.cl/admision-pregrado/carreras
-   (una por mención o sede donde la malla cambia), 42 con malla en `mallas-udd.js`.
+1. **Carreras y mallas** — hecho: 47 opciones de udd.cl/admision-pregrado/carreras
+   (una por mención o sede donde la malla cambia), 46 con malla en `mallas-udd.js`;
+   falta la de Medicina.
 2. **SQL** — profesor de la sección, comparación de ramos sin sigla y encuestas
-   aceptan `udd`. Hay que aplicar `profesores.sql`, `encuestas.sql` y
-   `profesor_alumnos.sql` en producción.
+   aceptan `udd` en `profesores.sql`, `encuestas.sql` y `profesor_alumnos.sql`.
+   El repo no dice si esa versión ya se aplicó en producción: compruébalo antes.
 3. **Motor** — regla común: el art. 35 del reglamento coincide; falta el
    instructivo de aproximación que cita.
 4. **Pautas** — 23 en `src/data/udd-pautas.js` (17 de Psicología, 6 de
    Arquitectura), cada una con la compuerta del examen de los arts. 37 y 38. Los
    programas de Derecho, Ingeniería y Comercial no publican porcentajes.
-5. **Pendiente:** vocabulario de evaluaciones, dominio de correo de estudiantes,
-   clases particulares (`perfil-profesor`, `editor-anuncio` y sus checks SQL),
-   las dobles titulaciones con PDF propio y lo que queda de pautas (pendientes
-   en `mallas-udd.md`).
+5. **Vocabulario y clases particulares** — hecho (`src/data/universidades.js`,
+   `src/marketplace/perfil-profesor.js` y `clases_particulares.sql`).
+6. **Pendiente:** dominio de correo de estudiantes, las dobles titulaciones con
+   PDF propio y lo que queda de pautas (pendientes en `mallas-udd.md`).
 
 ### Pedidas por Lucas, sin dueño todavía
 
 Están acá para que no se pierdan, no porque alguien las esté haciendo. **Las
-puede tomar cualquiera de los dos lados** —Lucas o Martín, con sus agentes—; lo
-único que se respeta es el carril del archivo que toque. Avisa antes de partir
-para que no la tomen dos.
+puede tomar cualquiera de los dos lados** —Lucas o Martín, con sus agentes—.
+Revisa antes las PRs y ramas abiertas para que no la tomen dos.
 
 El contexto de cada una sale de mirar el código, no del pedido: sirve para
 dimensionar antes de empezar.
 
-**Los metadatos y la licencia del repositorio siguen pendientes.** El README ya
-explica qué es GradeHub, cómo correrlo y cómo contribuir, pero GitHub todavía no
-tiene descripción, sitio ni topics. Tampoco hay un archivo `LICENSE`: que el
-repo sea público permite verlo y bifurcarlo dentro de GitHub, pero no concede
-un permiso general de uso, modificación o distribución. Lucas tiene que elegir
-la licencia antes de agregarla; ningún agente debe decidirla por su cuenta.
+**Los metadatos del repositorio siguen pendientes.** GitHub todavía no tiene
+descripción, sitio ni topics. La licencia ya está resuelta: `LICENSE` es
+propietaria (#1364, 2026-11-27). Que el repo sea público no concede
+permiso de uso, modificación ni distribución.
 
 Ojo con una cosa al hacerlo: este mismo archivo es público en github.com, **con
 la lista de lo que todavía no está asegurado**. Lucas lo decidió el 2026-08-18:
 **el repo se queda público**, y la respuesta es cerrar los huecos, no taparlos.
-Por eso los cuatro puntos de la auditoría de seguridad pasan a ser lo PRIMERO
-que hace Martín, antes que cualquier cosa de esta cola. Mientras sigan abiertos,
-están descritos en un archivo que cualquiera puede leer.
+La auditoría de seguridad que iba primero se cerró el 2026-10-16 (#164).
 
 **Las pautas vencidas YA están resueltas. Lo que queda es declarar el período
-en las que faltan.** Al 2026-08-31: `periodo` existe en el preset,
+en las que faltan.** `periodo` existe en el preset,
 `estadoPeriodoPauta()` decide si sigue vigente, `presetRamo()` retiene las
-fechas cuando venció y la ficha muestra "Pauta del 2026-2" o "período sin
-confirmar" (`pauta-periodo` en `render-main.js`). Las diez evaluaciones con
-fecha fija del catálogo pertenecen todas a pautas que sí declaran su período, y
-`tests/pautas-con-fecha-declaran-periodo.test.js` lo exige de acá en adelante.
+fechas cuando venció y la ficha muestra «Programa oficial 2026-2» solo si el
+período se conoce (`pauta-periodo` en `src/render-main/ficha-ramo.js`). Toda
+pauta con fechas declara su período:
+`tests/pautas-con-fecha-declaran-periodo.test.js` lo exige.
 
-Lo que falta es transcripción, no código: **15 pautas con ponderaciones no
-declaran período** —7 de FEN y 8 de la UC— y salen como "período sin confirmar".
+Lo que falta es transcripción, no código: **al 2026-12-22 no declaran período 3
+pautas de FEN, 87 de la UC (53 de ellas del catálogo) y las 23 de la UDD**.
+Ninguna trae fechas.
 El dato no está en el repo: sale de mirar el PDF de cada programa. No se deduce
 del comentario ni del año: "programa oficial actualizado julio 2026" no dice si
 es 2026-1 o 2026-2, y esa diferencia es justo la que decide si sus fechas se
@@ -115,31 +115,26 @@ sus fechas con seguridad no. Tratarlas como una sola cosa lleva a descartar
 pautas todavía buenas o a cargar fechas falsas: son dos decisiones separadas y
 el modelo tiene que poder decirlas por separado.
 
-**No priorizar PWA instalada ni notificaciones por ahora.** La gente usa
-GradeHub desde el navegador; antes de invertir en push, widgets o permisos hay
-que resolver necesidades visibles en ese camino y volver a medir la adopción.
+**Avisos y widgets: ya no están en pausa.** La decisión de no priorizarlos era de
+cuando GradeHub vivía solo en el navegador. Hoy existen en la app (avisos push en
+`supabase/functions/avisos-push`, widgets en `ios/App/GradeHubWidgets`). La PWA
+instalada sigue sin avisos push.
 
-**Aceptar términos al crear la cuenta, y actualizar la política.** Se pide un
-paso explícito de aceptación en el registro. Dos cosas que hay que resolver
-antes de escribirlo: qué pasa con las cuentas que ya existen —se registraron sin
-aceptar nada, y pedirles aceptación al entrar es una interrupción que hay que
-diseñar, no improvisar— y dónde queda constancia de que aceptaron, porque si no
-se guarda, el paso es decorativo. La política se actualiza junto con esto para
-que las dos páginas digan lo mismo.
+**Aceptar términos al crear la cuenta: hecho.** La constancia salió con #331:
+fecha y versión quedan en el perfil (`supabase/aceptacion_legal.sql`,
+`registrarAceptacionLegal`). Desde el 2026-11-03 no hay casilla: el texto queda a
+la vista y tocar Google o crear la cuenta es aceptar (Lucas).
 
-**Reactivar la verificación por correo. Ya no hay nada que la bloquee.** El
-correo propio está resuelto desde el 2026-09-06 (#150, cerrado): Resend como
-SMTP en Supabase, `gradehub.cl` con SPF, DKIM y DMARC propios, remitente
-`hola@gradehub.cl` —que además recibe, vía Email Routing— y el límite subido de
-2 a 30 correos por hora. Una recuperación de contraseña real llegó a bandeja de
-entrada en 2 segundos con SPF, DKIM y DMARC en `pass`.
+**Confirmar el correo al registrarse: decidido, sin hacer.** Lo que vale es #1115
+(Lucas, 2026-11-13): un código de 6 dígitos, exigido para calificar y compararse.
+El correo propio está resuelto desde el 2026-09-06 (#150). Al activarlo hay que
+revisar el mismo día:
 
-Lo que falta es la decisión y un texto. **Activarla obliga a reescribir el aviso
-del registro el mismo día**: hoy dice "Ya puedes entrar con ese correo y tu
-contraseña" justamente porque no se manda ningún correo, y con la confirmación
-encendida esa frase pasa a ser falsa. Está anotado en `app.js`, junto a
-`MSG_VERIFICA`. La plantilla en español ya está escrita, en
-`supabase/plantillas-correo.md`.
+- El registro (`src/app-session/login-registro.js`): si Supabase no devuelve
+  sesión, hoy intenta entrar con la misma clave y, si no puede, muestra
+  `MSG_VERIFICA` (`cliente-y-politicas.js`), que no menciona ningún correo.
+- La plantilla «Confirm signup» de `supabase/plantillas-correo.md`, que manda un
+  enlace y no el código.
 
 Y no es solo higiene: **es el control que sostiene el consenso de reportes.** Ese
 umbral son tres `user_id` distintos, y mientras crear una cuenta no cueste nada,

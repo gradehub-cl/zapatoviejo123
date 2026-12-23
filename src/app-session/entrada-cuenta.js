@@ -90,6 +90,8 @@ async function afterLogin(){
       .catch(e=>registrarErrorArranque(e,'reconciliar'));
     return;
   }
+  // Hasta saber de quién es la copia que queda en S, no se sube nada.
+  if(getCacheOwner()!==uid)_entrandoSinCopia=uid;
   let cloud,ok=true,errorNube=null;
   // Solo la lectura remota es recuperable: si falla, la copia local ya fue
   // normalizada al cargar y además está protegida por el dueño de la caché.
@@ -104,6 +106,7 @@ async function afterLogin(){
   // notas de la otra, y se subían a su cuenta. El typeof es porque la clave vive
   // en app.js y hay tests que cargan solo este bloque.
   if(!mismaCache&&typeof PRE_IMPORT_KEY!=='undefined'){try{localStorage.removeItem(PRE_IMPORT_KEY);}catch(e){}}
+  if(ok)_entrandoSinCopia=null;
   if(ok&&cloud!==null){
     subirTrasEntrar(aplicarNubeAlEntrar(uid,cloud,mismaCache));
   }else if(ok&&mismaCache){
@@ -150,8 +153,10 @@ function aplicarNubeAlEntrar(uid,cloud,mismaCache){
   // La nube YA NO pisa la copia local a ciegas: si este dispositivo tiene
   // algo que no alcanzó a subir (una nota anotada sin conexión), se conserva
   // y se sube. Ver «Sincronización sin pérdidas», más abajo.
+  if(mismaCache)reconocerEnvioPropio(uid,cloud);
   const nube=normalize({...freshState(),...clonarSync(cloud)});
   const {estado,subir}=mismaCache?reconciliarAlEntrar(uid,S,nube,cloud):{estado:nube,subir:false};
+  if(mismaCache)seguirRamoAbiertoSync(emparejarNuevosSync(leerBaseSync(uid),S,nube).ids);
   S=estado;
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
   // Si normalize() corrigió la estructura de un ramo de la nube (una pauta
@@ -193,7 +198,7 @@ async function respaldarCopiaSinFila(){
   const respaldado=await syncNow();
   showToast(respaldado
     ? 'Recuperamos tu copia local y la respaldamos en la nube'
-    : 'Tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión e inténtalo de nuevo con internet.',!respaldado);
+    : 'Tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión e intenta de nuevo con internet.',!respaldado);
 }
 // La lectura de la nube cuando Inicio ya está en pantalla con la copia local.
 // Toma el candado de las subidas (_subida) mientras lee y reconcilia: una
@@ -206,12 +211,15 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
   if(!vigente())return;
   let resultado=null,pedida=false;
   _subida=(async()=>{
-    let cloud;
-    try{cloud=await loadFromCloud();}
+    // Si la nube sigue en la versión de la base, no se baja entera
+    // (nubeSinCambios): se reconcilia contra la base, que es la misma fila.
+    let cloud=await nubeSinCambios(uid,leerBaseSync(uid));
+    if(!vigente())return false;
+    if(!cloud)try{cloud=await loadFromCloud();}
     catch(e){if(vigente()&&!alVolver)showToast('Sin conexión · usando tu copia local');return false;}
     if(!vigente())return false;
     // Con un modal abierto no se reemplaza S (ver fusionarConNube).
-    if(modalAbiertoSync()){resultado='modal';return false;}
+    if(modalAbiertoSync()||cloud&&cambiaRamoEnUsoSync(leerBaseSync(uid),cloud)){resultado='modal';return false;}
     if(cloud===null){resultado='sinFila';return false;}
     const antes=clonarSync(S);
     resultado=aplicarNubeAlEntrar(uid,cloud,true);

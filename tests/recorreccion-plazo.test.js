@@ -31,7 +31,8 @@ const sumarHabiles = g('sumarDiasHabilesRecorreccionUC');
 const plazo = g('plazoRecorreccion'), dias = g('diasParaRecorreccion'), urgente = g('recorreccionUrgente');
 const normalize = g('normalize'), pendientes = g('recorreccionesPendientes');
 const S = g('S');
-const iso = d => { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+// Hoy en Chile, como la app: con el día del equipo (UTC en GitHub) fallaba entre las 21:00 y la medianoche.
+const iso = d => { const x = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' }) + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };
 const nota = (extra) => Object.assign({ id: 'n1', nombre: 'I1', valor: 4.2, peso: 1 }, extra);
 
 console.log('\n=== Quince días hábiles UC ===');
@@ -55,9 +56,12 @@ chk('un plazo anotado nunca puede alargar el máximo UC', plazo(nota({ recorrecc
 chk('sin la marca tampoco cuenta', plazo(nota({ fecha: '2026-09-14' }), null, 'uc').fecha === null);
 
 console.log('\n=== Cuántos días faltan ===');
-chk('el máximo puede compararse con una fecha estable', dias(marcadaConFecha, null, 'uc', new Date(2026, 9, 2, 12)) === 1);
-chk('el día del máximo es 0', dias(marcadaConFecha, null, 'uc', new Date(2026, 9, 3, 12)) === 0);
-chk('después queda vencido', dias(marcadaConFecha, null, 'uc', new Date(2026, 9, 4, 12)) === -1);
+// Instantes fijos: el resultado no depende de la zona horaria del equipo.
+chk('el máximo puede compararse con una fecha estable', dias(marcadaConFecha, null, 'uc', new Date('2026-10-02T15:00:00Z')) === 1);
+chk('el día del máximo es 0', dias(marcadaConFecha, null, 'uc', new Date('2026-10-03T15:00:00Z')) === 0);
+chk('después queda vencido', dias(marcadaConFecha, null, 'uc', new Date('2026-10-04T15:00:00Z')) === -1);
+// 22:30 del 21-12 en Chile ya es 22-12 en UTC: sigue faltando un día.
+chk('cuenta con el día de Chile aunque el teléfono tenga otra zona', dias(nota({ recorreccionPendiente: true, recorreccionHasta: '2026-12-22' }), null, 'fen', new Date('2026-12-22T01:30:00Z')) === 1);
 
 console.log('\n=== Cuándo es urgente ===');
 chk('a 9 días no lo es', urgente(nota({ recorreccionPendiente: true, recorreccionHasta: iso(9) }), null, 'fen') === false);
@@ -105,6 +109,37 @@ chk('conserva el plazo de una marcada', cats[0].notas[0].recorreccionHasta === i
 chk('descarta un plazo sin marca', cats[1].notas[0].recorreccionHasta === undefined);
 chk('descarta una fecha con forma inválida', cats[2].notas[0].recorreccionHasta === undefined);
 chk('pero conserva la marca, que sí es válida', cats[2].notas[0].recorreccionPendiente === true);
+
+console.log('\n=== El rótulo del plazo sigue a la fecha de la evaluación ===');
+// Nota sintética UC, marcada y sin fecha: se escribe la fecha en el editor y
+// el rótulo del campo tiene que cambiar junto con el aviso, no quedarse atrás.
+S.tenant = 'uc';
+const controlHTML = g("controlRecorreccionHTML({valor:4.2,recorreccionPendiente:true},'')");
+const rotuloInicial = (controlHTML.match(/<span id="m-recorreccion-hasta-rotulo">([^<]*)<\/span>/) || [])[1];
+chk('sin fecha el rótulo arranca en «Hasta cuándo puedes pedirla»', rotuloInicial === 'Hasta cuándo puedes pedirla');
+chk('el «— opcional» sigue fuera del rótulo', /<\/span> <span[^>]*>— opcional<\/span><\/label>/.test(controlHTML));
+const els = {
+  'm-recorreccion-info': { replaceWith() {} },
+  'm-recorreccion-hasta-rotulo': { textContent: rotuloInicial },
+  'm-recorreccion-plazo': { dataset: { fechaRespaldo: '' } },
+  'm-test-fecha': { value: '' },
+};
+const getOriginal = ctx.document.getElementById, createOriginal = ctx.document.createElement;
+ctx.document.getElementById = id => els[id] || null;
+ctx.document.createElement = () => ({ innerHTML: '', querySelector: () => ({}) });
+const actualizar = g('actualizarAvisoPlazoRecorreccion');
+els['m-test-fecha'].value = '2026-09-14';
+actualizar('m-test');
+chk('al poner la fecha dice «Si tu Facultad fijó una fecha anterior»', els['m-recorreccion-hasta-rotulo'].textContent === 'Si tu Facultad fijó una fecha anterior');
+els['m-test-fecha'].value = '';
+actualizar('m-test');
+chk('al borrarla vuelve a «Hasta cuándo puedes pedirla»', els['m-recorreccion-hasta-rotulo'].textContent === 'Hasta cuándo puedes pedirla');
+S.tenant = 'fen';
+els['m-test-fecha'].value = '2026-09-14';
+actualizar('m-test');
+chk('fuera de la UC no toca el rótulo', els['m-recorreccion-hasta-rotulo'].textContent === 'Hasta cuándo puedes pedirla');
+S.tenant = 'uc';
+ctx.document.getElementById = getOriginal; ctx.document.createElement = createOriginal;
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

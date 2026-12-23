@@ -18,6 +18,7 @@ function mostrarSalidaAManoHorario(){
 function horarioAMano(){
   openAddRamoModal(alAgregarRamo,alCancelarAgregarRamo);
 }
+let _horarioClasesDeCatalogo=false;
 let _horarioUCReconocido=null,_horarioSeccionesUC=[],_horarioClasesUC=[],_horarioAvisosUC=[],_horarioTextoPegado='';
 function abrirImportarHorarioBuscacursos(conservarTexto=false){
   const fuente=fuenteHorarioFoto();
@@ -36,7 +37,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
       :`Sube un pantallazo de tu horario${fuente.generico?', como lo ves en ':' de '}${donde}. Lo leemos en tu teléfono: <b>la imagen no sale de tu dispositivo</b>. Después revisas los ramos${fuente.horas?' y sus horas de clase':' y sus clases'} antes de agregarlos.`}</p>
     ${miUC?botonPortalUC('traerHorarioDePortalUC()','Traer mi carga académica desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">${archivos?'Elegir foto, PDF o calendario':'Elegir foto del horario'}</label>
-    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${archivos?ACEPTA_ARCHIVO_HORARIO:'image/*'}" onchange="${archivos?'leerArchivoHorario(this)':'leerFotoHorario(this)'}" aria-describedby="m-horario-estado"/>
+    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${archivos?aceptaIcs(ACEPTA_ARCHIVO_HORARIO):'image/*'}" onchange="${archivos?'leerArchivoHorario(this)':'leerFotoHorario(this)'}" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
       :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>
@@ -243,8 +244,12 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   // que ya tenía horario se le ofrece DESMARCADO: reemplazarlo es una
   // decisión, no un relleno.
   const avisosClases=[];
-  if(deFoto&&!fuente.horas){
-    const resultado=await clasesParaRevisionHorario(lecturasFoto,x=>porSigla.has(x),codigos,estado);
+  // Con texto (pegado o traído desde Mi UC) no hay grilla que leer: los días,
+  // módulos y salas de cada clase salen de BuscaCursos por sigla y sección
+  // (Lucas, 19-12-2026: Mi UC traía las secciones pero no el horario).
+  _horarioClasesDeCatalogo=!deFoto;
+  if((deFoto&&!fuente.horas)||(!deFoto&&tenant==='uc')){
+    const resultado=await clasesParaRevisionHorario(deFoto?lecturasFoto:[entrada.value],x=>porSigla.has(x),codigos,estado);
     if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
     avisosClases.push(...resultado.avisos);
     resultado.clases.forEach(({sigla,bloques:leidos,profesores,diferencias})=>{
@@ -358,8 +363,12 @@ const DIA_CORTO_HORARIO={L:'lun',M:'mar',W:'mié',J:'jue',V:'vie',S:'sáb',D:'do
 const textoCeldaHorario=c=>`${DIA_CORTO_HORARIO[c.dia]} mód. ${c.mod}${c.tipo?' '+c.tipo.toLowerCase():''}`;
 async function clasesParaRevisionHorario(lecturas,existe,codigos,estado){
   const celdasFoto=celdasDeFotoHorario(lecturas,existe,'uc');
-  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||semester(),avisos=[];
-  if(periodoFoto&&periodoFoto!==semester())avisos.push(`Esta foto es del período ${esc(periodoFoto)}: revisa que sea tu horario de ahora.`);
+  // En TAV los ramos son de «2027-v»: sin período en la foto, se buscan en el
+  // TAV de BuscaCursos y no en el semestre que ya cerró.
+  const deRamos=typeof periodoDeRamosActuales==='function'?periodoDeRamosActuales():null;
+  const ahora=/-v$/.test(deRamos||'')?deRamos:semester();
+  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||ahora,avisos=[];
+  if(periodoFoto&&periodoFoto!==ahora)avisos.push(`Esta foto es del período ${esc(etiquetaDeCodigo(periodoFoto,'uc')||periodoFoto)}: revisa que sea tu horario de ahora.`);
   const secciones=new Map((codigos||[]).filter(c=>c.seccion!=null).map(c=>[c.sigla,c.seccion]));
   const siglas=[...new Set([...celdasFoto.keys(),...secciones.keys()])].filter(s=>existe(s));
   const conSeccion=siglas.filter(s=>secciones.has(s));
@@ -444,7 +453,7 @@ function pintarRevisionHorarioUC(){
     <p class="horario-importar-estado">${conHorario?'Solo pone la sección y el horario de clases.':'Solo cambia la sección.'} Tus notas y ponderaciones quedan igual.${_horarioSeccionesUC.some(r=>r.seccion!=null&&r.antes!=null)?' Los que ya tenían otra sección van desmarcados: márcalos si la foto está bien.':''}</p>
     <div class="agent-ramo-list">${listaSecciones}</div>`:''}
     ${listaClases?`<p class="modal-label horario-secciones-titulo">Clases de cada ramo</p>
-    <p class="horario-importar-estado">Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está. Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
+    <p class="horario-importar-estado">${_horarioClasesDeCatalogo?'Días, módulos y salas salen de BuscaCursos para tu sección.':'Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está.'} Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
@@ -514,6 +523,9 @@ function aplicarHorarioBuscacursos(){
     ramo.horario=bloques;horarios++;
   });
   if(!puestos&&!actualizados&&!horarios){showToast('Ya tienes esos ramos en tu semestre',true);return false;}
+  // Desde Mi UC: el enlace de cada ramo a su Canvas (portal-uc.js).
+  const conCanvas=typeof guardarCanvasDeMiUC==='function'?guardarCanvasDeMiUC():0;
+  if(conCanvas)track('canvas_enlaces_miuc',{cantidad:conCanvas});
   save();
   if(puestos)track('ramos_horario_agregados',{cantidad:puestos});
   if(actualizados)track('secciones_horario_puestas',{cantidad:actualizados});

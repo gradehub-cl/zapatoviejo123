@@ -880,9 +880,16 @@ function ordenEtiqueta(label) {
   m = t.match(/(20\d{2})/);
   return m ? Number(m[1]) * 10 : null;
 }
-function ordenSemestreEnCurso(hoy = hoyChile()) {
-  const [a, m] = hoy.split('-').map(Number);
-  return m <= 2 ? (a - 1) * 10 + 2 : m <= 7 ? a * 10 + 1 : a * 10 + 2;
+// El primero que no se puede agregar, igual que semestreEnCursoAvance en la app:
+// mandan los ramos actuales, hasta donde diga la fecha.
+function ordenSemestreEnCurso(estado, hoy = hoyChile()) {
+  const [a, m, d] = hoy.split('-').map(Number);
+  const porFecha = m <= 2 ? a * 10 : m === 12 && d >= 15 ? (a + 1) * 10 : m < 7 || (m === 7 && d < 15) ? a * 10 + 1 : a * 10 + 2;
+  if (!Array.isArray(estado && estado.ramos) || !estado.ramos.length) return porFecha;
+  const p = /^(\d{4})-([12v])$/.exec(estado.periodoRamos || '');
+  // Sin el período guardado (app antigua), el último semestre que empezó.
+  const ramos = p ? Number(p[1]) * 10 + (p[2] === 'v' ? 0 : Number(p[2])) : m <= 2 ? (a - 1) * 10 + 2 : m <= 7 ? a * 10 + 1 : a * 10 + 2;
+  return Math.min(ramos, porFecha);
 }
 
 // Semestres cerrados con notas finales (#1444). Lo que ya está en el historial
@@ -891,7 +898,7 @@ async function guardarPropuestaSemestres(token, estado, args) {
   const v = validarSemestresAnteriores(args, escalaDe(estado.tenant));
   if (v.error) return { error: v.error };
   const yaEstan = new Set((Array.isArray(estado.historial) ? estado.historial : []).map(h => h && ordenEtiqueta(h.label)).filter(Boolean));
-  const enCurso = ordenSemestreEnCurso();
+  const enCurso = ordenSemestreEnCurso(estado);
   const nombre = s => s.periodo === 'v' ? `verano ${s.anio}` : `${s.anio}-${s.periodo}`;
   const orden = s => s.anio * 10 + (s.periodo === 'v' ? 0 : Number(s.periodo));
   const fuera = v.semestres.filter(s => yaEstan.has(orden(s)) || orden(s) >= enCurso);
@@ -1411,35 +1418,62 @@ function bloquesDeRamo(r) {
   return (Array.isArray(r && r.horario) ? r.horario : []).filter(b => b && Array.isArray(b.dias)
     && HORA_OK.test(b.inicio) && HORA_OK.test(b.fin) && b.fin > b.inicio);
 }
-function verHorario(ramos, args, hoy = hoyChile()) {
+function ocurrenciasDeFecha(bloques, fecha) {
+  const dia = diaDeFecha(fecha), ocurrencias = [];
+  for (const bloque of bloques) {
+    const cambios = bloque.cambios && typeof bloque.cambios === 'object' ? bloque.cambios : {};
+    const poner = (original, cambio) => {
+      if (bloque.noVoy === true || cambio?.noVoy) return;
+      const inicio = HORA_OK.test(cambio?.inicio) ? cambio.inicio : bloque.inicio;
+      ocurrencias.push({ bloque, original, cambio, inicio });
+    };
+    const cambioDelDia = cambios[fecha];
+    if (bloque.dias.includes(dia) && !cambioDelDia?.fecha) poner(fecha, cambioDelDia);
+    for (const original of Object.keys(cambios)) {
+      const cambio = cambios[original];
+      if (FECHA_OK.test(original) && cambio?.fecha === fecha) poner(original, cambio);
+    }
+  }
+  return ocurrencias;
+}
+// Los mismos feriados nacionales y bordes de semestre que usa la app
+// (FERIADOS_CHILE y fechaEnPeriodoClases); tests/mcp-ver-horario.test.js
+// comprueba que no se separen.
+const FERIADOS = new Set(['2026-12-25', '2027-01-01', '2027-03-26', '2027-03-27', '2027-05-01', '2027-05-21', '2027-06-21', '2027-06-28', '2027-07-16', '2027-08-15', '2027-09-17', '2027-09-18', '2027-09-19', '2027-10-11', '2027-10-31', '2027-11-01', '2027-12-08', '2027-12-25']);
+function fechaEnPeriodoClases(fecha, periodo) {
+  const m = /^(\d{4})-([12v])$/.exec(periodo || '');
+  if (!m) return true;
+  const [desde, hasta] = m[2] === '1' ? ['02-22', '07-31'] : m[2] === '2' ? ['07-20', '12-31'] : ['01-01', '02-28'];
+  return fecha >= `${m[1]}-${desde}` && fecha <= `${m[1]}-${hasta}`;
+}
+// «2027-v» se dice «Verano 2027»: el código es interno.
+function nombrePeriodo(periodo) {
+  const m = /^(\d{4})-([12v])$/.exec(periodo || '');
+  return !m ? null : m[2] === 'v' ? `Verano ${m[1]}` : periodo;
+}
+function verHorario(ramos, args, hoy = hoyChile(), periodo = null) {
   const dias = Math.min(14, Number.isInteger(args && args.dias) && args.dias > 0 ? args.dias : 7);
   const clases = [];
   for (let i = 0; i < dias; i++) {
     const fecha = sumarDias(hoy, i), dia = diaDeFecha(fecha);
-    for (const r of ramos) for (const b of bloquesDeRamo(r)) {
-      const cambios = b.cambios && typeof b.cambios === 'object' ? b.cambios : {};
-      const poner = (original, c) => {
-        if (b.noVoy === true || (c && c.noVoy)) return;
-        const inicio = c && HORA_OK.test(c.inicio) ? c.inicio : b.inicio, fin = c && HORA_OK.test(c.fin) ? c.fin : b.fin;
-        const sala = c && typeof c.sala === 'string' ? c.sala : b.sala;
-        clases.push({
-          fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
-          sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
-          tipo: typeof b.tipo === 'string' && b.tipo.trim() ? b.tipo.trim().slice(0, 60) : null,
-          ...(c ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
-        });
-      };
-      if (b.dias.includes(dia)) { const c = cambios[fecha]; if (!c || !c.fecha) poner(fecha, c); }
-      for (const original of Object.keys(cambios)) {
-        const c = cambios[original];
-        if (FECHA_OK.test(original) && c && c.fecha === fecha) poner(original, c);
-      }
+    if (!fechaEnPeriodoClases(fecha, periodo)) continue;
+    for (const r of ramos) for (const { bloque, original, cambio, inicio } of ocurrenciasDeFecha(bloquesDeRamo(r), fecha)) {
+      if (FERIADOS.has(fecha) && !cambio) continue;
+      const fin = HORA_OK.test(cambio?.fin) ? cambio.fin : bloque.fin;
+      const sala = typeof cambio?.sala === 'string' ? cambio.sala : bloque.sala;
+      clases.push({
+        fecha, dia: NOMBRE_DIA[dia], ramo: r.nombre, sigla: siglaDeRamo(r) || null, inicio, fin,
+        sala: typeof sala === 'string' && sala.trim() ? sala.trim().slice(0, 100) : null,
+        tipo: typeof bloque.tipo === 'string' && bloque.tipo.trim() ? bloque.tipo.trim().slice(0, 60) : null,
+        ...(cambio ? { cambio: original !== fecha ? `movida desde el ${original}` : 'cambio de ese día' } : {}),
+      });
     }
   }
   clases.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio) || String(a.ramo).localeCompare(String(b.ramo)));
   const sinHorario = ramos.filter(r => !bloquesDeRamo(r).length).map(r => r.nombre);
   return {
-    zonaHoraria: 'America/Santiago', desde: hoy, hasta: sumarDias(hoy, dias - 1), clases,
+    zonaHoraria: 'America/Santiago', desde: hoy, hasta: sumarDias(hoy, dias - 1),
+    ...(nombrePeriodo(periodo) ? { periodo: nombrePeriodo(periodo) } : {}), clases,
     ...(sinHorario.length ? { sinHorario, nota: 'Estos ramos no tienen horario cargado en GradeHub; la persona lo agrega en la ficha del ramo.' } : {}),
   };
 }
@@ -1532,7 +1566,7 @@ function despachar(nombre, estado, args) {
   const tenant = typeof estado.tenant === 'string' ? estado.tenant : null;
   const buscar = q => buscarRamo(ramos, q);
 
-  if (nombre === 'ver_horario') return verHorario(ramos, args);
+  if (nombre === 'ver_horario') return verHorario(ramos, args, undefined, estado.periodoRamos);
   if (nombre === 'ver_historial') return verHistorial(estado, args, tenant);
   if (nombre === 'ver_malla') return verMalla(estado, tenant);
 
@@ -1642,6 +1676,8 @@ function despachar(nombre, estado, args) {
     });
     const proximas = fechasDeRamos(ramos).filter(f => f.fecha >= hoy && f.fecha <= hasta);
     return {
+      // En marzo los ramos pueden ser todavía los de 2026-2, sin archivar.
+      ...(nombrePeriodo(estado.periodoRamos) ? { periodo: nombrePeriodo(estado.periodoRamos) } : {}),
       promedioGeneral: promedioGeneral(ramos, calculo, tenant),
       ramos: filas,
       proximas,

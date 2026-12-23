@@ -15,9 +15,33 @@ function carrerasDeclarables(t,generacion){
 }
 // Los sinónimos solo amplían la búsqueda: elegir una opción conserva su nombre
 // y código canónicos. No crea otra carrera ni reinterpreta una cuenta existente.
+// Primero el texto tal cual; si no, palabra por palabra, como el buscador de
+// universidades: «ingeniería civil informática» tiene que encontrar «Ingeniería
+// Civil en Informática y Computación», e «ing. comercial», «Ingeniería
+// Comercial». Las palabras van todas en el MISMO nombre o alias, y los
+// conectores (de, en, y…) no cuentan, porque nadie los escribe igual.
+const CONECTORES_CARRERA=new Set(['a','al','con','de','del','e','el','en','la','las','los','para','y']);
+function palabrasBusquedaCarrera(texto){return normName(texto||'').replace(/[^a-z0-9]+/g,' ').split(' ').filter(p=>p&&!CONECTORES_CARRERA.has(p));}
 function coincideBusquedaCarrera(carrera,consulta){
   const q=normName(consulta||'');
-  return [carrera.n,...(carrera.alias||[])].some(n=>normName(n).includes(q));
+  const nombres=[carrera.n,...(carrera.alias||[])];
+  if(nombres.some(n=>normName(n).includes(q)))return true;
+  const palabras=palabrasBusquedaCarrera(q);
+  if(!palabras.length)return false;
+  return nombres.some(n=>{const texto=' '+palabrasBusquedaCarrera(n).join(' ');return palabras.every(p=>texto.includes(' '+p));});
+}
+// Con búsqueda, primero la carrera que se llama así, después las que empiezan
+// con lo escrito y al final el resto, cada grupo en su orden de siempre. En la
+// UDD «Derecho» mostraba primero «Bachillerato en Derecho, …»: el novato
+// tocaba la primera y el paso avanza solo, con otra malla.
+function ordenarBusquedaCarreras(lista,consulta){
+  const q=normName(consulta||'');if(!q)return lista;
+  const orden=c=>{
+    const nombres=[c.n,...(c.alias||[])].map(normName);
+    if(nombres.includes(q))return 0;
+    return nombres.some(n=>n.startsWith(q))?1:2;
+  };
+  return lista.map((c,i)=>({c,i,o:orden(c)})).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.c);
 }
 function carrerasFor(t){
   if(t==='uc')return CARRERAS_UC;
@@ -78,6 +102,8 @@ function mallasExtraDe(tenant){
 function siglasExtraDe(tenant){
   if(tenant==='udp'&&typeof SIGLAS_UDP_EXTRA!=='undefined')return SIGLAS_UDP_EXTRA;
   if(tenant==='udd'&&typeof SIGLAS_UDD_EXTRA!=='undefined')return SIGLAS_UDD_EXTRA;
+  if(tenant==='usm'&&typeof SIGLAS_USM_EXTRA!=='undefined')return SIGLAS_USM_EXTRA;
+  if(tenant==='pucv'&&typeof SIGLAS_PUCV_EXTRA!=='undefined')return SIGLAS_PUCV_EXTRA;
   return null;
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
@@ -169,12 +195,42 @@ function cursoUcCompleto(nombre,sigla){
   // Sin el archivo completo, un curso que llegó del servidor igual aporta su
   // sigla y sus créditos al agregarlo.
   const extra=cursosUcExtra()||_cursosUcRemotos;
-  if(!extra.length)return null;
   const ns=normName(sigla||''),nn=normName(nombre||'');
-  return extra.find(f=>{
+  const fila=extra.find(f=>{
     if(!Array.isArray(f))return false;
     return (ns&&normName(f[0]||'')===ns)||(!ns&&nn&&normName(f[1]||'')===nn);
-  })||null;
+  });
+  if(fila||!nn)return fila||null;
+  // Los que la malla abrevia están en una tabla propia: sirven aunque el
+  // catálogo completo no haya llegado, y solo si la sigla no dice otra cosa.
+  const clave=Object.keys(NOMBRES_MALLA_UC).find(k=>normName(k)===nn);
+  if(clave){
+    const [creditos,propia]=NOMBRES_MALLA_UC[clave];
+    if(!ns||ns===normName(propia))return [propia,clave,creditos];
+  }
+  if(ns)return null;
+  // Sin calce exacto, el mismo nombre sin puntuación («Geomorfología I
+  // Tectonismo…» de la malla es «Geomorfología I: Tectonismo…» del catálogo).
+  // Solo si es uno: un nombre que calza con dos siglas queda sin dato.
+  return indiceUcSinPuntuacion(extra).get(sinPuntuacion(nombre))||null;
+}
+// Índice por nombre sin puntuación, armado una vez por lista: recorrer 13.000
+// filas con una expresión regular en cada consulta sí se notaría en Inicio.
+// Un nombre repetido con siglas distintas queda en null (ambiguo).
+let _indiceUcSinPunt={lista:null,largo:0,mapa:new Map()};
+function indiceUcSinPuntuacion(lista){
+  if(_indiceUcSinPunt.lista===lista&&_indiceUcSinPunt.largo===lista.length)return _indiceUcSinPunt.mapa;
+  const mapa=new Map();
+  for(const f of lista){
+    if(!Array.isArray(f)||!f[1])continue;
+    const k=sinPuntuacion(f[1]);
+    if(!k)continue;
+    const previa=mapa.get(k);
+    if(previa===undefined)mapa.set(k,f);
+    else if(previa&&previa[0]!==f[0])mapa.set(k,null);
+  }
+  _indiceUcSinPunt={lista,largo:lista.length,mapa};
+  return mapa;
 }
 // Los créditos de un ramo escrito a mano que resulta ser uno del catálogo.
 //

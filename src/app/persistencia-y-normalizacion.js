@@ -25,6 +25,15 @@ function estadoPeriodoPauta(periodo,ahora){
   const fin=semestre===1?`${anio}-08-01`:`${anio+1}-01-01`;
   return hoy<fin?'vigente':'vencido';
 }
+// En diciembre el programa 2026-2 sigue vigente, pero quien ya archivó y carga
+// sus ramos de 2027-1 recibía las pruebas de agosto a diciembre de 2026: la
+// fecha sirve solo si el ramo es del mismo semestre que el programa.
+function programaDeSemestreAnterior(periodo,periodoRamo){
+  const a=ordenPeriodo(periodo),b=ordenPeriodo(periodoRamo);
+  // En verano no sirve la fecha de ningún semestre, tampoco la del que viene.
+  if(a!==null&&/-v$/.test(periodoRamo||''))return a!==b;
+  return a!==null&&b!==null&&a<b;
+}
 // Un programa que ya publicó su versión del semestre siguiente la trae en
 // `siguiente` ({periodo, evals, …}). Pasa a mandar cuando vence la del período
 // actual (1-ene o 1-ago, hora de Chile): antes, quien está cerrando el semestre
@@ -33,11 +42,16 @@ function presetDelPeriodo(def,ahora){
   if(!def||Array.isArray(def)||!def.siguiente||typeof def.siguiente!=='object')return def;
   return estadoPeriodoPauta(def.periodo,ahora)==='vencido'?def.siguiente:def;
 }
+// Una pauta con `carreras` es solo de esas (UDD: el reglamento de Derecho no rige
+// para un ramo del mismo nombre en otra carrera). Sin `carreras`, es de todas.
+function clavesPresetDeCarrera(presets,carrera){
+  return Object.keys(presets).filter(k=>!presets[k].carreras||presets[k].carreras.includes(carrera));
+}
 function definicionPreset(nombre,tenant,carrera,sigla){
   if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant];if(!presets)return null;
-    const clave=claveCatalogo(nombre,Object.keys(presets),tenant);
+    const clave=claveCatalogo(nombre,clavesPresetDeCarrera(presets,carrera),tenant);
     return clave?presetDelPeriodo(presets[clave]):null;
   }
   if(tenant!=='uc'||!presetUcDisponible(nombre,carrera,sigla))return null;
@@ -88,7 +102,13 @@ function evalsDePreset(def){return Array.isArray(def)?def:(def&&def.evals||[]);}
 function periodoDePreset(def){return !Array.isArray(def)&&def&&typeof def.periodo==='string'?def.periodo:null;}
 function infoPeriodoPauta(r){
   if(!r||!r.origen||!r.origen.tenant)return null;
-  const def=definicionPresetDeSeccion(r.nombre,r.origen.tenant,r.origen.carrera,siglaParaPrograma(r),r.seccion);
+  let def=definicionPresetDeSeccion(r.nombre,r.origen.tenant,r.origen.carrera,siglaParaPrograma(r),r.seccion);
+  // Con el programa nuevo ya vigente, un ramo que sigue con las ponderaciones
+  // del anterior dice de cuál son: decía «Programa oficial 2027-1» sobre las
+  // de 2026-2.
+  const propio=definicionPresetDelRamo(r),tiene=huellaPauta(catsDePauta(r.categorias));
+  const esLaSuya=d=>huellaPauta(evalsDePreset(d).map(([nombre,peso])=>({nombre,peso})))===tiene;
+  if(def&&propio&&propio.siguiente===def&&!esLaSuya(def)&&esLaSuya(propio))def=propio;
   const evals=Array.isArray(def)?def:(def&&def.evals||[]);
   if(!evals.length||!pautaPresetSuficiente(evals))return null;
   const periodo=periodoDePreset(def);
@@ -131,6 +151,8 @@ function completarFechasOficiales(r,contexto){
   if(!origen)return;
   const def=definicionPresetDeSeccion(r.nombre,origen.tenant,origen.carrera,siglaParaPrograma(r),r.seccion);
   if(!def||estadoPeriodoPauta(periodoDePreset(def))!=='vigente')return;
+  // Al normalizar, S todavía no es el estado que se está cargando.
+  if(programaDeSemestreAnterior(periodoDePreset(def),contexto&&'periodo' in contexto?contexto.periodo:periodoDeRamosActuales()))return;
   const evals=Array.isArray(def)?def:(def.evals||[]);
   const porNombre=new Map();
   evals.forEach(([nom,,extra])=>{if(extra&&extra.fecha)porNombre.set(normName(nom),extra.fecha);});
@@ -293,6 +315,21 @@ function resolverReemplazosOptativos(def,categorias){
     destinosIds:(r.destinos||[]).map(idDe),rendidasIds:(r.rendidas||[]).map(idDe),
     minFuente:r.minFuente,fraccion:r.fraccion,cantidad:r.cantidad})).filter(r=>r.fuenteId&&r.destinosIds.every(Boolean)&&r.rendidasIds.every(Boolean)));
 }
+// El examen que reemplaza una nota, escrito a mano en el editor. Se guarda con
+// ids; una evaluación que ya no está sale de la regla, y sin examen o sin nada
+// que reemplazar no hay regla. null si no hay ninguna.
+function reemplazoPropioDelRamo(r){
+  const p=r&&r.reemplazoPropio;
+  if(!p||!Array.isArray(p.destinosIds))return null;
+  const vivas=new Set((r.categorias||[]).filter(c=>c&&!c.fueraDePauta).map(c=>c.id));
+  const destinosIds=[...new Set(p.destinosIds)].filter(id=>vivas.has(id)&&id!==p.examenId);
+  if(!vivas.has(p.examenId)||!destinosIds.length)return null;
+  return copiarReemplazosOptativos([{tipo:'reemplazo',fuenteId:p.examenId,destinosIds,rendidasIds:[],cantidad:p.cantidad,minFuente:p.min}]);
+}
+function propiaRigeReemplazo(r){
+  const propia=reemplazoPropioDelRamo(r);
+  return !!propia&&JSON.stringify(copiarReemplazosOptativos(r.reemplazosOptativos))===JSON.stringify(propia);
+}
 function copiarReglasAusenciaIds(regla){
   if(!regla)return null;
   const copiar=lista=>(Array.isArray(lista)?lista:[]).filter(x=>x&&typeof x.desdeId==='string'&&typeof x.haciaId==='string').map(x=>({desdeId:x.desdeId,haciaId:x.haciaId}));
@@ -431,6 +468,17 @@ function ausenciasDeclaradas(raw){return [...new Set((Array.isArray(raw)?raw:[])
 // fuera de alcance. Lo que no es lista se trata como vacío.
 function comoLista(x){return Array.isArray(x)?x:[];}
 
+// Una nota y una clase del horario se arman campo por campo. Lo que una versión
+// más nueva haya agregado se perdía apenas esta la cargaba, y al subir también
+// se perdía en la nube: así la app 1.0.1 borra `canvasId`. Lo que no se conoce
+// se deja pasar tal cual; lo conocido lo sigue validando cada quien.
+const CAMPOS_NOTA=new Set(['id','nombre','hora','valor','editadaEn','peso','calificacionConceptual','recorreccionPendiente','recorreccionHasta','slot','canvasId','puntos','fecha','fechaOrigen','horaOrigen','sala','fechaQuitada','horaQuitada']);
+const CAMPOS_BLOQUE_HORARIO=new Set(['id','dias','inicio','fin','sala','tipo','noVoy','cambios']);
+function camposNuevos(x,conocidos){
+  if(!x||typeof x!=='object'||Array.isArray(x))return {};
+  return Object.fromEntries(Object.entries(x).filter(([k])=>!conocidos.has(k)&&/^[A-Za-z]\w{0,39}$/.test(k)));
+}
+
 function normalize(data) {
   // Rellena campos que podrían faltar (ediciones parciales, imports, etc.)
   data.ramos = comoLista(data.ramos).map(r => ({
@@ -502,6 +550,7 @@ function normalize(data) {
       // fechas de compañeros (#1438). Ausente en todas las cuentas previas.
       ...(salaEvaluacion({fecha:c.fecha,sala}) ? {sala:salaEvaluacion({fecha:c.fecha,sala})} : {}),
       notas: comoLista(c.notas).map(n => ({
+        ...camposNuevos(n,CAMPOS_NOTA),
         id: idSeguro(n.id),
         nombre: n.nombre || 'Nota',
         hora: (n.fecha && HORA_RE.test(n.hora || '')) ? n.hora : null,
@@ -585,6 +634,8 @@ function normalize(data) {
   // Introducción a la Programación desde antes se quedaba en "Sin evaluaciones"
   // para siempre, aunque su pauta ya estuviera publicada. No falla nada: el
   // ramo simplemente nunca se entera. Por eso se rellena al cargar.
+  const cuentaPeriodo={ramos:data.ramos,historial:Array.isArray(data.historial)?data.historial:[],periodoRamos:data.periodoRamos,verano:data.verano};
+  const periodoRamos=periodoDeRamosActuales(cuentaPeriodo);
   data.ramos.forEach(r => {
     const sugerida=copiarPautaSugerida(r.pautaSugerida);
     if(sugerida)r.pautaSugerida=sugerida;
@@ -597,7 +648,7 @@ function normalize(data) {
       return;
     }
     repararEvaluacionesRepetidas(r);
-    const p = pautaPendiente(r);
+    const p = pautaPendiente(r,periodoPorCreacion(r,periodoRamos,cuentaPeriodo));
     if (p) { r.categorias = p.categorias; r.gates = p.gates; r.aporta = p.aporta || null; r.promedioParcial = p.promedioParcial || null; r.recuperativo = p.recuperativo || null; r.reemplazosOptativos=p.reemplazosOptativos||null; r.reglasAusenciaJustificada=p.reglasAusenciaJustificada||null; r.bonus=p.bonus||null; r.pautaHuella = huellaPauta(p.categorias); }
     // Un cambio de pauta se ofrece y la persona decide. `corrigePautas` es la
     // excepción para una pauta que NOSOTROS publicamos mal: esperar el botón
@@ -671,7 +722,11 @@ function normalize(data) {
         if(c&&c.peso===0)c.optativa=true;
       });
     }
-    else if(!citaReemplazoCanvas(r))delete r.reemplazosOptativos;
+    // Sin regla oficial ni del programa de Canvas, rige la que escribió la persona.
+    else if(!citaReemplazoCanvas(r)){
+      const propio=reemplazoPropioDelRamo(r);
+      if(propio)r.reemplazosOptativos=propio;else delete r.reemplazosOptativos;
+    }
     // Igual que el recuperativo, la regla llega a los ramos oficiales creados
     // antes de publicarla, sin activar nada por sí sola.
     if(!r.reglasAusenciaJustificada){
@@ -691,7 +746,7 @@ function normalize(data) {
     // Solo se rellena si está vacío y si el ramo vino del catálogo: un crédito
     // escrito a mano por el estudiante manda sobre la tabla.
     sellarDatosCatalogo(r, r.origen && r.origen.tenant);
-    completarFechasOficiales(r,{tenant:data.tenant,carrera:data.carrera,soloFechas:true});
+    completarFechasOficiales(r,{tenant:data.tenant,carrera:data.carrera,soloFechas:true,periodo:periodoPorCreacion(r,periodoRamos,cuentaPeriodo)});
   });
   data.onboardingDone = Boolean(data.onboardingDone);
   data.careerSemestre = Number(data.careerSemestre) || 1;
@@ -746,12 +801,59 @@ function normalize(data) {
   // Semestre de los ramos actuales (historial-periodos.js). Las cuentas
   // anteriores no lo tienen y se deduce; uno con otra forma se descarta.
   data.periodoRamos = typeof data.periodoRamos==='string'&&/^\d{4}-[12v]$/.test(data.periodoRamos)?data.periodoRamos:null;
-  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()?data.generacion:null;
+  data.generacion = Number.isInteger(data.generacion)&&data.generacion>=2000&&data.generacion<=new Date().getFullYear()+1?data.generacion:null;
   // Horarios guardados del armador (proximo-semestre.js, 2026-12-15). Solo se
   // sanea si la cuenta ya tiene la lista: las que nunca guardaron uno quedan
   // igual que antes, sin un campo nuevo que subir.
   if(data.horariosGuardados!==undefined)data.horariosGuardados=copiarHorariosGuardados(data.horariosGuardados);
+  // Fechas de toma de ramos (tomas-ramos.js, 2026-12-17). Igual: solo si existe.
+  if(data.tomasRamos!==undefined)data.tomasRamos=copiarTomasRamos(data.tomasRamos);
+  // Ajustes de «Planifica tu carrera» (src/plan-carrera/). Igual: solo si existe.
+  if(data.planCarrera!==undefined){
+    const plan=copiarPlanCarrera(data.planCarrera);
+    if(plan)data.planCarrera=plan;else delete data.planCarrera;
+  }
+  // Lo que dice la UC en la ficha (avance-curricular.js, 2026-12-21). Igual.
+  // Enlace de cada ramo a su Canvas, traído de Mi UC (portal-uc.js). Igual.
+  if(data.canvasCursosUC!==undefined)data.canvasCursosUC=typeof copiarCanvasCursosUC==='function'?copiarCanvasCursosUC(data.canvasCursosUC):null;
+  if(data.registroUC!==undefined)data.registroUC=typeof copiarRegistroUC==='function'?copiarRegistroUC(data.registroUC):null;
   return data;
+}
+// Saneo de S.planCarrera: lo que la persona ajustó en su plan, no el plan (se
+// arma cada vez). Vale solo para la carrera con que se guardó. Los ramos van
+// por nombre normalizado (planClave) y en mapas, no en listas: así el sync
+// junta lo que cambió en dos dispositivos clave por clave.
+function copiarPlanCarrera(v){
+  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.carrera!=='string'||!v.carrera)return null;
+  const out={carrera:v.carrera.slice(0,120)},entero=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+  const periodo=x=>typeof x==='string'&&/^20\d{2}-[12]$/.test(x);
+  const mapa=(m,claveOk,valorOk)=>{
+    if(!m||typeof m!=='object'||Array.isArray(m))return null;
+    const pares=Object.entries(m).filter(([k,x])=>claveOk(k)&&valorOk(x)).slice(0,200);
+    return pares.length?Object.fromEntries(pares):null;
+  };
+  const ramo=k=>k.length>0&&k.length<=160&&k!=='__proto__';
+  if(v.modo==='rapido')out.modo='rapido';
+  if(entero(v.carga,1,400)){out.carga=v.carga;out.porCreditos=v.porCreditos===true;}
+  if(entero(v.electivos,0,40))out.electivos=v.electivos;
+  const estados=mapa(v.estados,ramo,x=>x==='aprobado'||x==='falta'||x==='no'),desde=mapa(v.desde,ramo,periodo);
+  const dicta=mapa(v.dicta,ramo,x=>x===1||x===2||x==='ambos'),pausas=mapa(v.pausas,periodo,x=>x===true);
+  if(estados)out.estados=estados;if(desde)out.desde=desde;if(dicta)out.dicta=dicta;if(pausas)out.pausas=pausas;
+  return out;
+}
+// Saneo de S.tomasRamos: día y hora de cada toma, con id para el sync. Hasta 6.
+function copiarTomasRamos(v){
+  if(!Array.isArray(v))return [];
+  const vistos=new Set(),out=[];
+  for(const t of v){
+    if(!t||typeof t!=='object'||Array.isArray(t)||out.length>=6)continue;
+    if(typeof t.id!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(t.id)||vistos.has(t.id))continue;
+    const f=typeof t.fecha==='string'&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(t.fecha),h=typeof t.hora==='string'&&/^(\d{2}):(\d{2})$/.exec(t.hora);
+    if(!f||!h||+f[2]<1||+f[2]>12||+f[3]<1||+f[3]>31||+h[1]>23||+h[2]>59)continue;
+    vistos.add(t.id);
+    out.push({id:t.id,fecha:t.fecha,hora:t.hora});
+  }
+  return out;
 }
 // Saneo de S.horariosGuardados. Cada horario es una foto: ramos con sección y
 // NRC, bloques de la grilla y el día libre. Va con id para que la fusión del
@@ -775,11 +877,18 @@ function copiarHorariosGuardados(v){
     const clave=x=>manual?(texto(x,60)||null):sigla(x);
     const ramos=(Array.isArray(g.ramos)?g.ramos:[]).slice(0,8).map(r=>r&&typeof r==='object'?{
       sigla:clave(r.sigla),nombre:texto(r.nombre,80),seccion:entero(r.seccion,0,999),
+      // Bloques tomados de lo que pusieron otros y sin cambiar (armador a
+      // mano): no cuentan como aporte al consenso (horario_consenso.sql).
+      ...(manual&&r.sugerido===true?{sugerido:true}:{}),
       nrc:nrcValido(r.nrc),
       profesores:(Array.isArray(r.profesores)?r.profesores:[]).map(p=>texto(p,80)).filter(Boolean).slice(0,3),
       // Otras secciones con el mismo horario: el plan B si esa se llena.
       otras:(Array.isArray(r.otras)?r.otras:[]).slice(0,5).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc)}:null)
         .filter(o=>o&&o.seccion!==null&&o.nrc!==null),
+      // Plan B (2026-12-20): otra sección con horario distinto que no topa
+      // con el resto. Campo opcional: solo se escribe si viene.
+      ...(Array.isArray(r.planB)&&r.planB.length?{planB:r.planB.slice(0,2).map(o=>o&&typeof o==='object'?{seccion:entero(o.seccion,0,999),nrc:nrcValido(o.nrc),cuando:texto(o.cuando,60)}:null)
+        .filter(o=>o&&o.seccion!==null&&o.nrc!==null)}:{}),
     }:null).filter(r=>r&&r.sigla&&(manual||(r.seccion!==null&&r.nrc!==null)));
     const siglas=new Set(ramos.map(r=>r.sigla));
     const bloques=(Array.isArray(g.bloques)?g.bloques:[]).slice(0,120).map(b=>b&&typeof b==='object'?{
@@ -790,6 +899,9 @@ function copiarHorariosGuardados(v){
     out.push({
       id:g.id,nombre:texto(g.nombre,60)||'Horario',periodo,
       ...(manual?{manual:true}:{}),
+      // Tabla de bloques con que se armó (BLOQUES_HORARIO): el módulo 3 de
+      // una facultad no es el de otra, así que el consenso la usa de llave.
+      ...(manual&&texto(g.tabla,40)?{tabla:texto(g.tabla,40)}:{}),
       creado:typeof g.creado==='string'&&!Number.isNaN(Date.parse(g.creado))?g.creado.slice(0,30):null,
       diasLibres:[...new Set((Array.isArray(g.diasLibres)?g.diasLibres:[]).filter(d=>dias.has(d)))],
       ramos,bloques,

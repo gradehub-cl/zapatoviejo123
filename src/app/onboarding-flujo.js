@@ -13,6 +13,7 @@ function obTrackPaso(){
 // la malla de otra universidad. `obStepValid(2)` ya exige un tenant; lo que faltaba
 // era no dárselo puesto.
 function obIniciar(){
+  obOrdenUniversidadPrimero=false;
   obStep=1;obPasosVistos.clear();selectedTenant=null;obEnviandoProfesor=false;
   // Solo el borrador del onboarding: no modifica el semestre de S.
   obGeneracion=null;selectedSem=1;obSemManual=false;obVerano=false;obSemInvalido=false;
@@ -33,6 +34,25 @@ function obIniciar(){
   montarRuletasOnboarding();renderTenantPick();obRender();checkOb();
   // QR de bienvenida de un centro: deja la universidad elegida si nadie eligió.
   if(typeof aplicarBienvenidaCentro==='function')aplicarBienvenidaCentro().catch(()=>{});
+  decidirOrdenOnboarding();
+}
+// La prueba A/B se decide antes de que se vea el primer paso: la pantalla
+// espera a lo más OB_ESPERA_PRUEBA_MS sin mostrarse (los flags se piden al
+// entrar con la cuenta, así que casi siempre ya están). Si no llegan, va el
+// orden de siempre y esa persona no cuenta en la prueba.
+const OB_ESPERA_PRUEBA_MS=1200;
+let obPruebaGeneracion=0;
+function decidirOrdenOnboarding(){
+  const screen=typeof document!=='undefined'&&document.getElementById('screen-onboard');
+  const gen=++obPruebaGeneracion;
+  if(obTipo==='profesor'||typeof esperarVarianteExperimento!=='function'){if(screen)screen.classList.remove('ob-decidiendo');return;}
+  if(screen)screen.classList.add('ob-decidiendo');
+  esperarVarianteExperimento('onboarding-universidad-primero',OB_ESPERA_PRUEBA_MS).then(v=>{
+    if(gen!==obPruebaGeneracion)return;
+    if(screen)screen.classList.remove('ob-decidiendo');
+    if(v!=='universidad-primero'||obTipo==='profesor'||obStep!==1)return;
+    obOrdenUniversidadPrimero=true;obStep=obPasos()[0];obRender();
+  });
 }
 
 function obRender(){
@@ -152,9 +172,12 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   if(typeof contarBienvenidaCentro==='function')contarBienvenidaCentro();
   S.userName=name;S.careerSemestre=selectedSem;S.generacion=obGeneracion;S.verano=obVerano?{hasta:finDeVerano()}:null;S.carrera=selectedCarrera;S.carreraNombre=selectedCarreraNombre;S.tenant=selectedTenant;
   // En enero y febrero el semestre de arriba es el que empieza en marzo, y los
-  // ramos sugeridos son de ese: quedan como 2027-1 y no como 2026-2. Con
-  // verano, o con ramos que ya tenía, lo decide sellarPeriodoRamos al guardar.
-  if(!obVerano&&!S.ramos.length&&new Date().getMonth()<2)S.periodoRamos=`${new Date().getFullYear()}-1`;
+  // ramos sugeridos son de ese: quedan como 2027-1 y no como 2026-2. Lo mismo
+  // para el novato que en noviembre o diciembre declara que entra el año
+  // siguiente. Con verano, o con ramos que ya tenía, lo decide
+  // sellarPeriodoRamos al guardar.
+  const hoyOb=new Date(),novatoSiguiente=Number.isInteger(obGeneracion)&&obGeneracion>hoyOb.getFullYear();
+  if(!obVerano&&!S.ramos.length&&(hoyOb.getMonth()<2||novatoSiguiente))S.periodoRamos=`${hoyOb.getFullYear()+(novatoSiguiente?1:0)}-1`;
   // Pautas por sección (#1004): un ramo no coordinado entra con la sección
   // elegida en el paso de ramos y, si esa sección tiene programa, con sus
   // evaluaciones. Sin sección elegida todo queda como antes.
@@ -168,10 +191,10 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
     :presetRamo(item.nombre,selectedTenant,selectedCarrera,undefined,siglaDe(item));
   ramosOb.forEach(item=>{
     if(S.ramos.some(r=>normName(r.nombre)===normName(item.nombre)))return;
-    const seccion=seccionDe(item),preset=presetDe(item,seccion);
+    const seccion=seccionDe(item),programa=presetDe(item,seccion),preset=programaAlAgregar(programa);
     const mallaUchile=usaMallaUchile(selectedTenant,selectedCarrera);
     const creditos=typeof item.creditos==='number'?item.creditos:mallaUchile&&item.manual?null
-      :creditosDe(item.nombre,selectedTenant,preset,item.sigla,selectedCarrera);
+      :creditosDe(item.nombre,selectedTenant,programa,item.sigla,selectedCarrera);
     const sigla=mallaUchile&&!item.manual?siglaDe(item):null;
     S.ramos.push({id:uid(),nombre:item.nombre,color:nextRamoColor(item.nombre),origen:item.manual?null:origenActual(item.nombre,item.sigla),creditos,...(sigla?{sigla}:{}),...(seccion!=null?{seccion}:{}),categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
     consensoAlAgregar(S.ramos[S.ramos.length-1]);
@@ -191,7 +214,7 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto,...(miUC?{mi_uc:true}:{})});
   enterApp();
   if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
-  const oficiales=ramosOb.filter(item=>!!presetDe(item,seccionDe(item))).length;
+  const oficiales=ramosOb.filter(item=>!!programaAlAgregar(presetDe(item,seccionDe(item)))).length;
   mostrarRamosCargados(ramosOb.length,oficiales);
 }
 // La cuenta de profesor queda creada solo si la postulación llegó: sin su
@@ -244,7 +267,7 @@ function abrirFotoHorarioOnboarding(miUC=false){
   abrirImportarHorarioBuscacursos();
   alAgregarRamo=()=>{
     const ramos=S.ramos||[];
-    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))).length);
+    mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))&&!programaSemestreParaVerano(r)).length);
   };
   alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0);
 }
@@ -278,7 +301,7 @@ function mostrarRamosCargados(cantidad,oficiales){
       </div>
       ${ofertaFichaOnboardingHTML()}
       <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Ir a Inicio</button></div>`;
-    openModal();return;
+    openModal();abrirLinkAmigoAlCerrar();return;
   }
 
   const ramosTxt=`${cantidad} ramo${cantidad!==1?'s':''} agregado${cantidad!==1?'s':''}`;
@@ -310,5 +333,12 @@ function mostrarRamosCargados(cantidad,oficiales){
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}
     <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Ver mis ramos</button></div>`;
-  openModal();
+  openModal();abrirLinkAmigoAlCerrar();
+}
+// Llegó por el link de un amigo o de un grupo: durante el onboarding el link
+// espera (abrirAmigoPendiente no saca a nadie de ahí) y se abre al cerrar esta
+// hoja. closeModal llama alCancelarAgregarRamo al cerrar, sea como sea.
+function abrirLinkAmigoAlCerrar(){
+  if(typeof hayLinkAmigoPendiente!=='function'||!hayLinkAmigoPendiente())return;
+  alCancelarAgregarRamo=()=>{if(typeof abrirAmigoPendiente==='function')abrirAmigoPendiente();};
 }

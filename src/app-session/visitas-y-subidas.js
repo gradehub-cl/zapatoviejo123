@@ -32,6 +32,25 @@ async function registrarVisitaDiaria(ahora=new Date()){
 }
 
 let _ultimaLecturaNube=0;
+// Mejora 25 del informe «app web imparable» (peak de marzo): cada apertura de
+// la app y cada vuelta a ella traían la fila entera de user_ramos (todo el
+// semestre en JSON) aunque nada hubiera cambiado, que es lo normal con un solo
+// dispositivo. Ahora se pregunta primero la versión (`_rev`, unos bytes): si es
+// la misma que la base de este dispositivo, la nube es esa base y no se baja.
+// Toda escritura sube `_rev` —la app, la app 1.0 publicada y el servidor
+// (tipo_cuenta_profesor.sql)—, así que la misma versión es el mismo contenido.
+// Sin versión en la base o en la nube (copias de antes de `_rev`), sin fila o
+// sin red se lee entera, como siempre. Devuelve la base si sirve, o null.
+async function nubeSinCambios(uid,base){
+  const conocida=revSync(base);
+  if(conocida===null)return null;
+  try{
+    const {data,error}=await supabaseClient.from('user_ramos').select('rev:data->>_rev').eq('user_id',uid).maybeSingle();
+    if(error||!data||data.rev==null||String(data.rev)!==String(conocida))return null;
+  }catch(e){return null;}
+  _ultimaLecturaNube=Date.now();
+  return base;
+}
 // «Sin fila» solo vale si se preguntó con la sesión de esta cuenta. Cuando el
 // cliente se queda sin sesión (el token venció con el computador suspendido y
 // todavía no se renueva), supabase-js manda igual la consulta, con la llave

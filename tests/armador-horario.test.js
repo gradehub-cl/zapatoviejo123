@@ -177,5 +177,33 @@ console.log('\nCarga grande');
   chk('ordenadas por días fijos',r.combinaciones.every((c,i,a)=>!i||a[i-1].diasFijos<=c.diasFijos));
 }
 
+console.log('\nHoras bloqueadas, ramo fijado y plan B (20-12)');
+{
+  const oferta=[sec('BLQ1000',1,[b(['L'],1)],['Rojas Ana']),sec('BLQ1000',2,[b(['M'],3)],['Soto Luis']),sec('BLQ1000',3,[b(['J'],5)],['Rojas Ana'])];
+  const r=armar(oferta,['BLQ1000'],{bloqueos:['L1','M3']});
+  chk('una hora bloqueada saca a la sección que tiene cátedra ahí',r.combinaciones.length===1&&r.combinaciones[0].ramos[0].secciones[0].seccion===3);
+  const todo=armar(oferta,['BLQ1000'],{bloqueos:['L1','M3','J5']});
+  chk('si todo cae en horas bloqueadas: sin opciones por bloqueo',todo.sinOpciones.length===1&&todo.sinOpciones[0].motivo==='bloqueo');
+  const ayu=armar([sec('BLQ2000',1,[b(['L'],2),b(['V'],4,'AYU')])],['BLQ2000'],{bloqueos:['V4']});
+  chk('ayudantía en hora bloqueada: se propone con aviso',ayu.combinaciones.length===1&&ayu.combinaciones[0].avisos.some(a=>a.tipo==='bloqueo'));
+  chk('el aviso de bloqueo se lee',ctx.proximoAvisoHorario({tipo:'bloqueo',siglas:['BLQ2000'],dia:'V',modulo:4}).includes('bloqueaste'));
+  const fijaNrc=armar(oferta,['BLQ1000'],{fijas:{BLQ1000:{nrc:oferta[1].nrc}}});
+  chk('fijar sección: solo esa',fijaNrc.combinaciones.length===1&&fijaNrc.combinaciones[0].ramos[0].secciones[0].nrc===oferta[1].nrc);
+  const fijaProfe=armar(oferta,['BLQ1000'],{fijas:{blq1000:{profe:'Rojas Ana'}}});
+  chk('fijar profe: solo sus secciones (sigla en minúscula también)',fijaProfe.combinaciones.length===2&&fijaProfe.combinaciones.every(c=>c.ramos[0].secciones[0].profesores[0]==='Rojas Ana'));
+  const fijaVieja=armar(oferta,['BLQ1000'],{fijas:{BLQ1000:{nrc:999999}}});
+  chk('lo fijado ya no está: sin opciones por fija',fijaVieja.sinOpciones[0]&&fijaVieja.sinOpciones[0].motivo==='fija');
+  chk('fijar con dato raro se ignora',armar(oferta,['BLQ1000'],{fijas:{BLQ1000:{nrc:'x'}}}).combinaciones.length===3);
+  // Plan B: BLQ3000 secc 1 (L1) elegida con OTR3000 (M3). Alternativas de BLQ3000
+  // que no topan con OTR3000: secc 3 (J5). La secc 2 (M3) topa.
+  const of2=[sec('BLQ3000',1,[b(['L'],1)]),sec('BLQ3000',2,[b(['M'],3)]),sec('BLQ3000',3,[b(['J'],5)]),sec('OTR3000',1,[b(['M'],3)])];
+  const c=armar(of2,['BLQ3000','OTR3000'],{fijas:{BLQ3000:{nrc:of2[0].nrc}}}).combinaciones[0];
+  const alt=JSON.parse(JSON.stringify(ctx.armadorAlternativas(of2,c,{})));
+  chk('plan B: otra sección que no topa con el resto',alt.BLQ3000&&alt.BLQ3000.length===1&&alt.BLQ3000[0].secciones[0].seccion===3);
+  chk('plan B: sin alternativas, el ramo no aparece',!alt.OTR3000);
+  const altB=JSON.parse(JSON.stringify(ctx.armadorAlternativas(of2,c,{bloqueos:['J5']})));
+  chk('plan B respeta las horas bloqueadas',!altB.BLQ3000);
+}
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if(fail)process.exit(1);

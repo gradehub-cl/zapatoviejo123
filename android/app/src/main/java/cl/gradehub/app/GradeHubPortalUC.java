@@ -93,8 +93,10 @@ public final class GradeHubPortalUC extends Plugin {
         // (como lecturaFicha en iOS). «Consultar» puede recargar la página entera.
         final int[] generacion = {0};
         final int[] vueltasAvance = {0};
+        final int[] reiniciosAvance = {0};
         // «Traer todo»: la carga leída (o null) y si ya se pasó al Avance.
         final String[] cargaTodo = {null};
+        final String[] canvasTodo = {null};
         final boolean[] cargaLista = {false};
         final int[] intentosCarga = {0};
         final int[] vueltasCarga = {0};
@@ -240,6 +242,7 @@ public final class GradeHubPortalUC extends Plugin {
                 }
                 JSObject r = new JSObject().put("tipo", "todo").put("lugar", PortalUCPolitica.rutaVisible(web.getUrl()));
                 if (cargaTodo[0] != null) r.put("carga", cargaTodo[0]);
+                if (canvasTodo[0] != null) r.put("canvas", canvasTodo[0]);
                 if (ficha != null) r.put("ficha", PortalUCPolitica.recortar(ficha));
                 if (seguimiento != null) r.put("seguimiento", PortalUCPolitica.recortar(seguimiento));
                 terminar.accept(r);
@@ -266,7 +269,18 @@ public final class GradeHubPortalUC extends Plugin {
                 leyendo[0] = false;
                 if (cargaLista[0]) return;
                 String texto = r == null ? "" : r.optString("texto", "");
-                if (PortalUCPolitica.pareceCargaAcademica(texto)) { cargaTodo[0] = PortalUCPolitica.recortar(texto); irAlAvance.run(); }
+                if (PortalUCPolitica.pareceCargaAcademica(texto)) {
+                    cargaTodo[0] = PortalUCPolitica.recortar(texto);
+                    // Los enlaces a Canvas de esa misma tabla; si no salen, se sigue igual.
+                    leyendo[0] = true;
+                    correr.accept(PortalUCPolitica.envolver("__VAR__", PortalUCPolitica.SCRIPT_CANVAS_CARGA, false), c -> {
+                        leyendo[0] = false;
+                        if (cargaLista[0]) return;
+                        String enlaces = c == null ? "" : c.optString("texto", "");
+                        if (!enlaces.isEmpty()) canvasTodo[0] = enlaces.length() > 4000 ? enlaces.substring(0, 4000) : enlaces;
+                        irAlAvance.run();
+                    });
+                }
                 else if (intentosCarga[0] < PortalUCPolitica.INTENTOS_CARGA) { intentosCarga[0]++; reloj.postDelayed(leerCargaTodo[0], 1500); }
                 else irAlAvance.run();
             });
@@ -290,6 +304,18 @@ public final class GradeHubPortalUC extends Plugin {
                         .put("recortado", texto.length() > PortalUCPolitica.TEXTO_MAX)
                         .put("titulo", "Ficha Académica Acumulada")
                         .put("lugar", PortalUCPolitica.rutaVisible(actual)));
+                } else if ("sin-programas".equals(estado)) {
+                    // La UC abrió el Avance sin tus programas (o con su error
+                    // NullPointerException): se parte de nuevo desde el inicio.
+                    if (reiniciosAvance[0] < PortalUCPolitica.REINICIOS_AVANCE) {
+                        reiniciosAvance[0]++;
+                        consultas[0] = 0;
+                        web.loadUrl(PortalUCPolitica.DESTINOS.get("avance"));
+                    } else if (todo && cargaLista[0]) {
+                        terminarTodo.accept(null);
+                    } else {
+                        aviso.setText("La página de la UC no cargó tus programas. Inténtalo de nuevo en un rato.");
+                    }
                 } else if ("elegir-programa".equals(estado)) {
                     aviso.setText("Elige tu programa, toca «Consultar» y abre «Ficha Académica Acumulada». La traemos sola.");
                 } else if (!"consultando".equals(estado) && !"login".equals(estado)) {
@@ -337,11 +363,21 @@ public final class GradeHubPortalUC extends Plugin {
                 cargando.setVisibility(View.GONE);
                 direccion.setText("🔒 " + PortalUCPolitica.rutaVisible(actual).split("/", 2)[0]);
                 traer.setEnabled(PortalUCPolitica.lecturaPermitida(actual));
-                // Seguimiento Curricular puede abrir en su inicio: directo al Avance.
+                // Seguimiento Curricular abre en su inicio, que arma la sesión:
+                // desde ahí se sigue el enlace al Avance (o se va a la página).
                 if ("seguimientocurricular.uc.cl".equals(PortalUCPolitica.rutaVisible(actual).split("/", 2)[0])
-                        && !PortalUCPolitica.esAvance(actual) && vueltasAvance[0] < 2) {
+                        && !PortalUCPolitica.esAvance(actual)) {
+                    if (vueltasAvance[0] >= 2) {
+                        if (todo && cargaLista[0]) terminarTodo.accept(null);
+                        else aviso.setText("Abre «Avance Curricular» y después «Ficha Académica Acumulada».");
+                        return;
+                    }
                     vueltasAvance[0]++;
-                    view.loadUrl(PortalUCPolitica.DESTINOS.get("avance"));
+                    final int esta = generacion[0];
+                    view.evaluateJavascript(PortalUCPolitica.SCRIPT_IR_AL_AVANCE, valor -> {
+                        if (terminado[0] || esta != generacion[0] || "true".equals(valor)) return;
+                        view.loadUrl(PortalUCPolitica.AVANCE_PAGINA);
+                    });
                     return;
                 }
                 if (todo) {

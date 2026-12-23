@@ -28,16 +28,18 @@
 // lector de programas de siempre (programas-pdf.js).
 
 function portalNotasTenant(){return (typeof NOTAS_PORTAL_POR_TENANT!=='undefined'&&NOTAS_PORTAL_POR_TENANT[S.tenant])||null;}
-// Igual que pluginCanvas: la respuesta se descarta si cambió la cuenta o el
-// estado mientras la persona estaba en Webcursos.
+// La respuesta se descarta si cambió la cuenta mientras la persona estaba en
+// Webcursos. Que cambie `S` no basta: entrar con Microsoft suele mandarte a
+// otra app por el código y, al volver, el sync puede haber reemplazado `S` con
+// los datos de la misma cuenta. Lo leído se empareja recién con los de ahora.
 function pluginMoodle(){
   const cap=typeof window!=='undefined'&&window.Capacitor;
   const nativo=enAppNativa()&&cap?.Plugins?.GradeHubMoodle;
-  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id,estado=S;
+  const cuenta=typeof currentUser!=='undefined'&&currentUser?.id,tenant=S.tenant;
   if(!nativo||!cuenta)return null;
   const invocar=async(metodo,args={})=>{
     const respuesta=await nativo[metodo](args);
-    if(currentUser?.id!==cuenta||S!==estado)throw new Error('Cambió la cuenta de GradeHub.');
+    if(currentUser?.id!==cuenta||S.tenant!==tenant)throw new Error('Cambió la cuenta de GradeHub.');
     return respuesta;
   };
   return {leerNotas:args=>invocar('leerNotas',args),olvidar:args=>invocar('olvidar',args),
@@ -287,7 +289,7 @@ function revisarNotasMoodle(){
     showToast('No hay nada nuevo de '+(portalNotasTenant()||{nombre:'Webcursos'}).nombre+' para tus ramos.');
   }
 }
-// Lo llaman la revisión de notas y la de fechas al terminar. Sin lectura de
+// Lo llaman la revisión de notas y la de fechas (seguirFechasMoodle) al terminar. Sin lectura de
 // Webcursos en curso no hace nada.
 function seguirTodoMoodle(){
   const t=_moodleTodo;
@@ -296,6 +298,11 @@ function seguirTodoMoodle(){
   if(paso()===false)return seguirTodoMoodle();
   t.hechos=(t.hechos||0)+1;
   return true;
+}
+// Al guardar fechas. Solo sigue si eran las de Webcursos: quien cerró la hoja a
+// medias y más tarde importa un .ics no debe caer en los programas.
+function seguirFechasMoodle(revision){
+  if(revision&&_moodleTodo?.revisionFechas===revision)seguirTodoMoodle();
 }
 function botonSaltarMoodle(){
   const fila=document.querySelector('#modal-content .modal-btns');
@@ -333,7 +340,7 @@ function pasoFechasMoodle(){
   const propuestas=propuestasFechasMoodle(t.cursos,t.eventos,t.avisos);
   if(!propuestas.length)return false;
   icsImportDraft=propuestas;avisoAnunciosCanvas='';
-  contextoFechasCanvas={estado:S,cuenta:currentUser?.id||null,avisos:''};
+  contextoFechasCanvas=t.revisionFechas={estado:S,cuenta:currentUser?.id||null,avisos:''};
   openModal();
   renderRevisionIcs();
   botonSaltarMoodle();

@@ -460,7 +460,14 @@ function lecturaDePdfHorario(paginas){
 // el lugar (la sala) y la hora en Chile. Nada sale del teléfono.
 const DIAS_ICS={MO:'L',TU:'M',WE:'W',TH:'J',FR:'V',SA:'S',SU:'D'};
 const DIA_JS_HORARIO=['D','L','M','W','J','V','S'];
-function textoIcs(v){return String(v||'').replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').replace(/\s+/g,' ').trim();}
+function textoIcs(v){return String(v||'').replace(/\\([\\;,nN])/g,(_,c)=>c==='n'||c==='N'?' ':c).replace(/\s+/g,' ').trim();}
+// Outlook escribe la zona con el nombre de Windows. Chile continental es
+// «Pacific SA Standard Time»; sin esta tabla se perdían todas las clases.
+const ZONAS_WINDOWS_ICS={'pacific sa standard time':'America/Santiago','magallanes standard time':'America/Punta_Arenas','easter island standard time':'Pacific/Easter'};
+function zonaIcs(params){
+  const tz=((/TZID=("[^"]*"|[^;:]+)/.exec(params||'')||[])[1]||'').replace(/^"|"$/g,'').trim();
+  return ZONAS_WINDOWS_ICS[tz.toLowerCase()]||tz;
+}
 // Partes de fecha y hora en la zona dada, de un instante (ms).
 function partesEnZona(ms,zona){
   try{
@@ -476,12 +483,15 @@ function fechaIcs(valor,params){
   if(!m)return null;
   const [,y,mo,d,h,mi,,z]=m;
   if(h==null)return {diaCompleto:true,y:+y,mo:+mo,d:+d};
-  const tz=(/TZID=([^;:]+)/.exec(params||'')||[])[1];
+  const tz=zonaIcs(params);
   let p={y:+y,mo:+mo,d:+d,h:+h,mi:+mi};
-  if(z||(tz&&tz!==ZONA_HORARIO&&!/santiago/i.test(tz))){
+  // Una zona que no se reconoce se lee como hora escrita: perder la clase es
+  // peor que una hora que la persona corrige en la revisión.
+  const zonaConocida=tz&&tz!==ZONA_HORARIO&&!/santiago/i.test(tz)&&partesEnZona(0,tz);
+  if(z||zonaConocida){
     let ms=Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi);
     // Hora escrita en otra zona: se busca el instante cuya hora allá es esa.
-    if(!z&&tz){const allá=partesEnZona(ms,tz);if(!allá)return null;ms-=Date.UTC(allá.y,allá.mo-1,allá.d,allá.h,allá.mi)-ms;}
+    if(!z){const allá=partesEnZona(ms,tz);if(!allá)return null;ms-=Date.UTC(allá.y,allá.mo-1,allá.d,allá.h,allá.mi)-ms;}
     p=partesEnZona(ms,ZONA_HORARIO);
     if(!p)return null;
   }
@@ -490,16 +500,33 @@ function fechaIcs(valor,params){
 }
 function eventosIcs(texto){
   const lineas=String(texto||'').replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n');
-  const eventos=[];let ev=null;
+  const eventos=[];let ev=null,dentro=0;
   for(const l of lineas){
-    if(/^BEGIN:VEVENT/i.test(l)){ev={};continue;}
-    if(/^END:VEVENT/i.test(l)){if(ev)eventos.push(ev);ev=null;continue;}
+    if(/^BEGIN:VEVENT\s*$/i.test(l)){ev={};dentro=0;continue;}
+    if(/^END:VEVENT\s*$/i.test(l)){if(ev)eventos.push(ev);ev=null;continue;}
     if(!ev)continue;
+    // Una alarma (VALARM) va dentro del evento con su propio SUMMARY: no es
+    // el nombre de la clase.
+    if(/^BEGIN:/i.test(l)){dentro++;continue;}
+    if(/^END:/i.test(l)){dentro=Math.max(0,dentro-1);continue;}
+    if(dentro)continue;
     const i=l.indexOf(':');if(i<0)continue;
     const izq=l.slice(0,i),valor=l.slice(i+1),[nombre,...params]=izq.split(';');
-    ev[nombre.toUpperCase()]={valor,params:params.join(';')};
+    const clave=nombre.toUpperCase();
+    if(!ev[clave])ev[clave]={valor,params:params.join(';')};
   }
   return eventos;
+}
+// DTEND o, si no viene, DTSTART + DURATION («PT1H20M»), que usan algunos
+// portales. Solo duraciones del mismo día: una clase no cruza la medianoche.
+function finIcs(ev,ini){
+  if(ev.DTEND)return fechaIcs(ev.DTEND.valor,ev.DTEND.params);
+  const m=/^P(?:T(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?)$/i.exec(String(ev.DURATION&&ev.DURATION.valor||'').trim());
+  if(!m||!ini||ini.diaCompleto||(!m[1]&&!m[2]))return null;
+  const total=ini.h*60+ini.mi+(+m[1]||0)*60+(+m[2]||0);
+  if(total>=1440)return null;
+  const h=Math.floor(total/60),mi=total%60;
+  return {...ini,h,mi,hora:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')};
 }
 // Devuelve los ramos como ramosDeFotoGenerico. `hoy` (ms) deja fuera lo que
 // terminó hace tiempo o empieza muy lejos: un calendario personal trae años.
@@ -509,7 +536,7 @@ function ramosDeCalendarioIcs(texto,hoy=Date.now()){
   for(const ev of eventosIcs(texto)){
     if(/CANCELLED/i.test(ev.STATUS&&ev.STATUS.valor||''))continue;
     const ini=ev.DTSTART&&fechaIcs(ev.DTSTART.valor,ev.DTSTART.params);
-    const fin=ev.DTEND&&fechaIcs(ev.DTEND.valor,ev.DTEND.params);
+    const fin=finIcs(ev,ini);
     if(!ini||ini.diaCompleto||!fin||fin.diaCompleto)continue;
     // Una clase dura entre 20 minutos y 6 horas, y termina el mismo día.
     const minutos=(fin.fecha-ini.fecha)/6e4+(fin.h*60+fin.mi)-(ini.h*60+ini.mi);
@@ -526,9 +553,13 @@ function ramosDeCalendarioIcs(texto,hoy=Date.now()){
       const r={};rrule.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)r[k.toUpperCase()]=v||'';});
       if(r.FREQ!=='WEEKLY'||(r.INTERVAL&&r.INTERVAL!=='1'))continue;
       const hastaRegla=r.UNTIL?fechaIcs(r.UNTIL.replace(/Z$/,'').length>8?r.UNTIL:r.UNTIL+'T235959'):null;
-      if(ini.fecha>hasta||(hastaRegla&&hastaRegla.fecha<desde))continue;
-      const dias=(r.BYDAY?r.BYDAY.split(','):[]).map(x=>DIAS_ICS[x.replace(/^[+-]?\d+/,'').toUpperCase()]).filter(Boolean);
-      clases.push({...clase,dias:dias.length?[...new Set(dias)]:[ini.dia]});
+      const leidos=[...new Set((r.BYDAY?r.BYDAY.split(','):[]).map(x=>DIAS_ICS[x.replace(/^[+-]?\d+/,'').toUpperCase()]).filter(Boolean))];
+      const dias=leidos.length?leidos:[ini.dia];
+      // Sin UNTIL, el término puede venir como cantidad de clases (COUNT).
+      const semanas=Number(r.COUNT)>0?Math.ceil(Number(r.COUNT)/dias.length):null;
+      const ultima=hastaRegla?hastaRegla.fecha:semanas?ini.fecha+semanas*7*DIA:Infinity;
+      if(ini.fecha>hasta||ultima<desde)continue;
+      clases.push({...clase,dias,ultima});
       continue;
     }
     // Sin regla: cuenta si el mismo evento se repite en semanas distintas.
@@ -537,6 +568,11 @@ function ramosDeCalendarioIcs(texto,hoy=Date.now()){
     if(!sueltos.has(k))sueltos.set(k,{clase:{...clase,dias:[ini.dia]},fechas:new Set()});
     sueltos.get(k).fechas.add(ini.fecha);
   }
-  sueltos.forEach(s=>{if(s.fechas.size>=2)clases.push(s.clase);});
-  return juntarClasesGenerico(clases);
+  sueltos.forEach(s=>{if(s.fechas.size>=2)clases.push({...s.clase,ultima:Math.max(...s.fechas)});});
+  // En marzo el calendario todavía trae las clases del semestre anterior: si
+  // hay clases que siguen, las que ya terminaron no son de este semestre. Con
+  // todo terminado (cargar los ramos a fin de semestre) se proponen igual, y
+  // algo sin término (el gimnasio) no prueba que haya empezado otro semestre.
+  const siguen=clases.some(c=>c.ultima>=hoy&&c.ultima<Infinity);
+  return juntarClasesGenerico(siguen?clases.filter(c=>c.ultima>=hoy-14*DIA):clases);
 }

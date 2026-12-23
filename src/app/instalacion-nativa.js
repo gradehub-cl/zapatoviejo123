@@ -77,12 +77,17 @@ document.addEventListener('change',e=>{
 // a otro sitio la dejaba congelada, como pasaba con Google. Ahí se abre en la
 // hoja de Safari; las páginas propias, desde gradehub.cl. Devuelve false si no
 // lo manejó (la web, o un mailto: que abre iOS).
+const CON_APP_ANDROID=/(^|\.)(wa\.me|whatsapp\.com|instagram\.com|play\.google\.com)$/;
 function abrirFuera(url){
   if(!enAppNativa())return false;
   let abs;
   try{abs=new URL(url,'https://gradehub.cl/').href;}catch(e){return false;}
   const Browser=window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
   if(!/^https?:/.test(abs)||!Browser)return false;
+  // En Android, la pestaña de Chrome no salta a la app instalada: WhatsApp
+  // quedaba en una página con otro botón. Navegar sí: Capacitor no carga el
+  // sitio, se lo entrega al sistema, que abre la app o el navegador.
+  if(!enAppIOS()&&CON_APP_ANDROID.test(new URL(abs).hostname)){location.assign(abs);return true;}
   Browser.open({url:abs,presentationStyle:'popover'}).catch(()=>{});
   return true;
 }
@@ -174,6 +179,31 @@ window.addEventListener('beforeinstallprompt',e=>{
 });
 window.addEventListener('appinstalled',()=>{_promptInstalar=null;descartarAvisoInstalar();track('instalar_completado');});
 
+// Estadísticas y Agenda siempre están montadas, pero al abrir nadie las ve:
+// armarlas antes de Inicio atrasaba lo primero que se mira. Se pintan apenas
+// Inicio ya está en pantalla, una por vez para no frenar un toque, o al tiro si
+// la persona llega antes (showTab, o deslizando).
+const _pestanasSinPintar=new Set();
+function pintarPestanaPendiente(tab){
+  if(!_pestanasSinPintar.delete(tab))return;
+  if(tab==='home')renderHome();else if(tab==='stats')renderStats();else if(tab==='agenda')renderAgenda();
+}
+function pintarPestanasPendientes(){[..._pestanasSinPintar].forEach(pintarPestanaPendiente);}
+function pintarDespuesDeInicio(tabs){
+  tabs.forEach(t=>_pestanasSinPintar.add(t));
+  if(typeof requestAnimationFrame!=='function'){pintarPestanasPendientes();return;}
+  let partio=false;
+  const seguir=()=>{
+    const t=[..._pestanasSinPintar][0];
+    if(!t)return;
+    try{pintarPestanaPendiente(t);}finally{if(_pestanasSinPintar.size)setTimeout(seguir,60);}
+  };
+  const partir=()=>{if(partio)return;partio=true;seguir();};
+  // Dos cuadros: el primero es el que pinta Inicio. Con la app en segundo plano
+  // no hay cuadros, y parte igual al segundo.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(partir,60)));
+  setTimeout(partir,1000);
+}
 function showMainApp(){
   applyTheme();
   publicarResumenWidgets();
@@ -182,10 +212,15 @@ function showMainApp(){
   document.querySelector('.app').classList.add('tab-mode');
   // Al abrir, iOS tarda en dar el alto final y el rol de admin llega después.
   [800,2500,6000].forEach(ms=>setTimeout(compensarAltoPwa,ms));
-  renderHome();renderStats();renderAgenda(); // los 3 siempre montados
   // Una cuenta de profesor abre en Clases (#697): sus pestañas se arman antes.
   recalcularNavTabs();
-  showTab(pestanaInicial());
+  const inicial=pestanaInicial();
+  // Inicio, Estadísticas y Agenda siempre montadas. La pestaña con que se abre
+  // la pinta showTab: pintarla también acá hacía Inicio dos veces al abrir, y
+  // era lo más lento del arranque.
+  const laPintaShowTab=t=>t===inicial&&NAV_TABS.includes(t);
+  showTab(inicial);
+  pintarDespuesDeInicio(['home','stats','agenda'].filter(t=>!laPintaShowTab(t)));
   contarVisita();
   pintarAvisoInstalar();
   // Si llegó con el link de un profesor, ahora que hay sesión se le ofrece compartir.

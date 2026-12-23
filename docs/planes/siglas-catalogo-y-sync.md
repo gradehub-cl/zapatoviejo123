@@ -1,7 +1,8 @@
 # Propuesta: completar y respaldar las siglas del catálogo
 
-Estado: propuesta para Lucas/Claude. **Sin implementación.** Esta PR solo agrega
-este documento; no cambia el comportamiento de la app ni ejecuta SQL.
+Estado: propuesta para Lucas/Claude. **Sin implementación** al 2026-12-22. #1006
+mergeó solo este documento: no autoriza a implementarlo, falta el visto bueno de
+Lucas.
 
 Cuando un ramo del catálogo ya tiene créditos pero aún no tiene `sigla`, la
 recuperación actual lo omite. Además, una sigla completada por `normalize()`

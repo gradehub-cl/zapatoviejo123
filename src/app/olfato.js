@@ -11,8 +11,10 @@ function olfatoGuardado(){
   catch(e){return [];}
 }
 // En una prueba, ocho décimas de diferencia ya es otra sensación; en el promedio
-// de varias, cinco bastan para que sea costumbre y no casualidad.
-function veredictoOlfato(diferencia,umbral=0.8){
+// de varias, cinco bastan para que sea costumbre y no casualidad. Son décimas de
+// la escala 1 a 7: en otra escala se estiran igual (0,8 de 6 → 13 de 100).
+function umbralOlfato(decimas){const e=escalaNotas();return decimas*(e.max-e.min)/6;}
+function veredictoOlfato(diferencia,umbral=umbralOlfato(0.8)){
   return diferencia>=umbral?'pesimista':diferencia<=-umbral?'optimista':'acierto';
 }
 // Junta cada sensación con la nota que llegó después. Devuelve lo recién revelado.
@@ -32,8 +34,8 @@ function revisarOlfato(){
     if(!nota)return;
     const par={valor:x.valor,nota:Math.round(nota.valor*10)/10,fecha:Date.now()};
     pares.push(par);delete todas[clave];
-    const resultado=veredictoOlfato(par.nota-parseNota(s.nota));
-    reveladas.push({evaluacion:nota.nombre||cat.nombre,s,nota:par.nota,resultado});
+    const resultado=veredictoOlfato(par.nota-notaDeSensacion(s));
+    reveladas.push({evaluacion:nota.nombre||cat.nombre,s,nota:nota.valor,resultado});
     track('olfato_revelado',{resultado});
   });
   if(reveladas.length){
@@ -43,21 +45,22 @@ function revisarOlfato(){
 }
 function textoRevelacion(x){
   const fin={pesimista:'fuiste pesimista',optimista:'fuiste optimista',acierto:'le achuntaste'}[x.resultado];
-  return `Dijiste que ${x.evaluacion} te fue ${x.s.texto.toLowerCase()} y te sacaste un ${simConComa(x.nota.toFixed(1))}: ${fin}.`;
+  return `Dijiste que ${x.evaluacion} te fue ${x.s.texto.toLowerCase()} y te sacaste un ${fmtNota(x.nota)}: ${fin}.`;
 }
 // Lo que sueles sacarte cuando dices algo; con una sola vez todavía no es costumbre.
 function notaHabitual(valor){
   const de=olfatoGuardado().filter(x=>x.valor===valor);
   if(!de[1])return null;
   const prom=de.reduce((a,x)=>a+x.nota,0)/de.length;
-  return {prom,veces:de.length,texto:simConComa((Math.round(prom*10)/10).toFixed(1))};
+  const f=1/escalaNotas().paso;
+  return {prom,veces:de.length,texto:notaDeEscala(Math.round(prom*f)/f)};
 }
 function resumenOlfato(){
   const pares=olfatoGuardado();
   const filas=SENSACIONES.map(s=>({s,h:notaHabitual(s.valor)||(()=>{const de=pares.filter(x=>x.valor===s.valor);
-    return de.length?{prom:de[0].nota,veces:1,texto:simConComa(de[0].nota.toFixed(1))}:null;})()})).filter(f=>f.h);
-  const dif=pares.length?pares.reduce((a,x)=>a+x.nota-parseNota(SENSACIONES[x.valor-1].nota),0)/pares.length:0;
-  return {pares:pares.length,filas,diferencia:dif,veredicto:pares.length>=3?veredictoOlfato(dif,0.5):null};
+    return de.length?{prom:de[0].nota,veces:1,texto:fmtNota(de[0].nota)}:null;})()})).filter(f=>f.h);
+  const dif=pares.length?pares.reduce((a,x)=>a+x.nota-notaDeSensacion(SENSACIONES[x.valor-1]),0)/pares.length:0;
+  return {pares:pares.length,filas,diferencia:dif,veredicto:pares.length>=3?veredictoOlfato(dif,umbralOlfato(0.5)):null};
 }
 function pintarAvisosPruebas(){
   const b=document.getElementById('s-avisos-pruebas');
@@ -89,7 +92,7 @@ async function alternarAvisosPruebas(){
     try{await ln.changeExactNotificationSetting();}catch(e){}
   }
   await programarAvisosPruebas();sincronizarActividadesPrueba();pintarAvisosPruebas();
-  if(estado)estado.textContent=await alarmaExactaPermitida(ln)?'Listo. Te avisaremos antes de cada evaluación que tenga hora.'
+  if(estado)estado.textContent=await alarmaExactaPermitida(ln)?'Listo. Te avisaremos la noche anterior y, si anotaste la hora, también ese día.'
     :'Listo. Sin «Alarmas y recordatorios», Android puede atrasar un poco los avisos.';
   track('avisos_pruebas_activados');
   return true;

@@ -71,7 +71,7 @@ No necesitas leer el índice ni mantener una lista de funciones a mano.
 | Fuente | Temas |
 |---|---|
 | `src/data/` | colores, universidades, carreras, créditos, pautas por universidad, profesores sugeridos |
-| `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador |
+| `src/engine/` | reglas/puntajes, descartes, ausencias, cálculo final, meta, adaptador, lector de pautas en programas |
 | `src/app/` | estado/normalización, identidad, catálogo, onboarding, navegación, editores, OCR, consenso, agentes, ajustes, historial, simulación, calendario, Canvas, iOS |
 | `src/app-session/` | cliente, acceso, errores, correo/clave, OAuth, aislamiento de caché, entrada/salida, sync, legal, MFA |
 | `src/marketplace/` | perfil/logo, catálogo, campañas/métricas, editor, recomendación, admin, alumnos, encuestas |
@@ -93,13 +93,14 @@ npm test                     # ensambla ANTES de ejecutar toda la suite
 npm test -- --resumen         # mismos tests; detalle en .cache/tests.log
 npm test -- canvas sync       # solo los archivos cuyo nombre contiene esas palabras
 npm test -- --serie           # de a uno (por defecto, uno por núcleo a la vez)
+npm test -- --limite=600      # segundos por archivo antes de cortarlo (300 por defecto)
 node tests/mi-test.test.js    # después de build, si quieres correr solo uno
 ```
 
 Los tests corren en paralelo, así que uno que escriba archivos usa su propia
 carpeta (`fs.mkdtempSync`), nunca una ruta fija del repo.
 
-También `npm ci`, `npm run deploy` y `bash bin/preparar-ios.sh` ensamblan. Las
+También `npm ci` y `bash bin/preparar-ios.sh` ensamblan. Las
 fuentes no se publican ni se empaquetan en iOS. `index.html` y `sw.js` conservan
 los assets y el sellado existentes. Para servir localmente: después de `npm ci`,
 `python3 -m http.server 8080`; usa watch mientras editas. Comprueba la versión
@@ -115,6 +116,9 @@ bundle modificado a mano: pasa primero ese cambio a `src/`. Si quieres descartar
 **solo los generados** y reconstruirlos, `npm run build -- --recrear` lo hace
 explícitamente. `.cache/js-generados.json` guarda sus hashes para esa protección.
 
+Un bundle nuevo (otra clave en `src/orden.json`) se declara además en
+`_headers`, `.gitignore`, la lista `archivos_app` de `deploy.yml` y `sw.js`.
+
 Al agregar una fuente, regístrala en `src/orden.json` en la posición correcta.
 Al mover código entre scripts clásicos, revisa sus dependencias y añade una
 prueba de arranque: cambiar el orden entre scripts sí puede cambiar la app.
@@ -129,8 +133,8 @@ Luego quita el bundle del índice con `git rm --cached <archivo.js>`, reconstruy
 con `npm run build -- --recrear` y corre la suite. Verifica que todo el cambio de
 tu PR esté en las fuentes; los generados nunca son la fuente de verdad.
 
-Los carriles por persona se conservan sobre `src/<nombre-del-script>/`; el
-contenido de `src/data/` sigue repartido por universidad. Esta reorganización no
+No hay carriles por persona: cualquiera puede tocar cualquier carpeta de `src/`.
+El contenido de `src/data/` se reparte por universidad. La separación en fuentes no
 cambia el modelo, almacenamiento, permisos, SQL, métricas ni cálculos. Cuentas
 existentes y nuevas reciben el mismo código de la app.
 

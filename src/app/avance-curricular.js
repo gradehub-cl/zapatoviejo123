@@ -72,6 +72,18 @@ function ordenSemestre(label){
   return p?p.anio*10+({v:0,1:1,2:2})[p.periodo]:null;
 }
 
+// El primer semestre que todavía no se puede importar. semester() es el último
+// que empezó, así que en enero y febrero bloqueaba 2026-2, ya terminado, como
+// «en curso»; y en marzo dejaba importarlo con sus ramos aún sin archivar, y al
+// archivarlos quedaba repetido. Mandan los ramos actuales, hasta donde diga la
+// fecha: desde el 15 de diciembre y el 15 de julio el semestre ya cerró.
+function semestreEnCursoAvance(estado=S,fecha=new Date()){
+  const m=fecha.getMonth(),y=fecha.getFullYear(),quincena=fecha.getDate()>=15;
+  const hoy=m<=1?etiquetaSemestre(y,'v'):m===11&&quincena?etiquetaSemestre(y+1,'v'):
+    m<6||(m===6&&!quincena)?`${y}-1`:`${y}-2`;
+  const ramos=(estado.ramos||[]).length?etiquetaPeriodoRamos(estado):null;
+  return ramos&&ordenSemestre(ramos)<ordenSemestre(hoy)?ramos:hoy;
+}
 // Por qué una fila no se puede importar; null si se puede.
 function bloqueoAvance(fila,historial,actual){
   if(!fila.periodo)return 'sin-semestre';
@@ -100,6 +112,34 @@ function ramosHistorialAvance(filas){
 
 let avance={filas:[],bloqueadas:[],omitidos:0};
 let versionLecturaAvance=0;
+// ─── LO QUE DICE LA UC ──────────────────────────────────────────────────────
+// S.registroUC = {aprobadas:[siglas], ppa, fecha}: se guarda al confirmar una
+// ficha. No entra al cálculo de GradeHub: las aprobadas completan la malla y
+// los requisitos (convalidaciones incluidas) y el PPA es solo para comparar.
+function copiarRegistroUC(v){
+  if(!v||typeof v!=='object')return null;
+  const aprobadas=[...new Set((Array.isArray(v.aprobadas)?v.aprobadas:[]).filter(x=>typeof x==='string'&&/^[A-Z]{2,5}\d{2,4}[A-Z]{0,2}$/.test(x)))].slice(0,400);
+  const ppa=typeof v.ppa==='number'&&v.ppa>=1&&v.ppa<=7?Math.round(v.ppa*100)/100:null;
+  const fecha=typeof v.fecha==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)?v.fecha:null;
+  return aprobadas.length||ppa!==null?{aprobadas,ppa,fecha}:null;
+}
+function textoRegistroUC(r){
+  const partes=[
+    r.aprobadas.length?`${r.aprobadas.length===1?'1 ramo que la UC da por aprobado':r.aprobadas.length+' ramos que la UC da por aprobados'} (con convalidados y aprobados sin nota), para tu malla y los requisitos`:'',
+    r.ppa!==null?`tu PPA oficial (${nf(r.ppa,2)}), para compararlo con el nuestro`:''
+  ].filter(Boolean);
+  return partes.length?`También guardamos ${partes.join(' y ')}. No cambian tus notas ni tu promedio en GradeHub.`:'';
+}
+// PPA oficial junto al de GradeHub, y un aviso si no calzan.
+function comparacionPPAUC(nuestro){
+  const r=S.tenant==='uc'?S.registroUC:null;
+  if(!r||typeof r.ppa!=='number')return '';
+  const cuando=r.fecha?` al ${r.fecha.split('-').reverse().join('-')}`:'';
+  const dif=typeof nuestro==='number'?Math.abs(Math.round(nuestro*100)-Math.round(r.ppa*100))/100:null;
+  const nota=dif===null?'':dif<0.05?' Calza con el nuestro.'
+    :` No calza con el nuestro (${nf(dif,2)} de diferencia): puede faltar un semestre, créditos de algún ramo, o que hayas tenido notas después de esa fecha.`;
+  return `<p class="stats-hist-vacio">PPA oficial de la UC${esc(cuando)}: <strong>${nf(r.ppa,2)}</strong>.${esc(nota)}</p>`;
+}
 
 function avanceCurricularDisponible(){return !esCuentaProfesor()&&!!AVANCE_CURRICULAR[S.tenant];}
 
@@ -149,7 +189,7 @@ async function leerAvancePegado(){
   const campo=document.getElementById('m-avance-texto');
   if(!campo)return;
   const ficha=leerFichaPegada(campo.value);
-  const {filas,omitidos}=ficha||leerAvanceCurricular(campo.value);
+  const {filas,omitidos,registro}=ficha||leerAvanceCurricular(campo.value);
   if(!filas.length){
     const aviso=document.getElementById('m-avance-texto-aviso');
     // Distingue "no hay notas" (copió solo los ramos en curso) de "no es el avance".
@@ -160,19 +200,19 @@ async function leerAvancePegado(){
     return;
   }
   const vigente=iniciarLecturaAvance(()=>document.getElementById('m-avance-texto')===campo);
-  await revisarFilasAvance(filas,omitidos,vigente);
+  await revisarFilasAvance(filas,omitidos,vigente,registro);
 }
 
 // Lo comparten el texto pegado y la ficha académica en PDF: completa nombre y
 // créditos desde el catálogo, marca lo que no se puede importar y abre la
 // revisión si todavía corresponde a la última lectura de la hoja.
-async function revisarFilasAvance(filas,omitidos,vigente){
+async function revisarFilasAvance(filas,omitidos,vigente,registro){
   if(!vigente())return;
   // El nombre y los créditos oficiales salen del catálogo. Sin él (sin conexión)
   // quedan el nombre leído y créditos en null, igual que un ramo escrito a mano.
   await cargarCursosUC();
   if(!vigente())return;
-  const actual=semester();
+  const actual=semestreEnCursoAvance();
   const conDatos=filas.map(r=>{
     const fila=cursoUcCompleto(null,r.sigla),nombre=(fila&&fila[1])||r.nombre;
     // Los créditos de la ficha son los del registro de la persona: mandan.
@@ -182,7 +222,9 @@ async function revisarFilasAvance(filas,omitidos,vigente){
   avance={
     filas:conDatos.filter(r=>!r.bloqueo).sort((a,b)=>ordenSemestre(b.periodo)-ordenSemestre(a.periodo)),
     bloqueadas:conDatos.filter(r=>r.bloqueo),
-    omitidos
+    omitidos,
+    // Lo que dice la UC (ficha-academica.js). Solo UC; se guarda al confirmar.
+    registro:S.tenant==='uc'&&typeof copiarRegistroUC==='function'?copiarRegistroUC(registro&&{...registro,fecha:new Date().toISOString().slice(0,10)}):null
   };
   renderRevisionAvance();
 }
@@ -226,6 +268,7 @@ function renderRevisionAvance(){
     </p>
     ${filas?`<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">${filas}</div>`:''}
     ${fuera?`<p class="settings-help">${esc(fuera)}</p>`:''}
+    ${avance.registro?`<p class="settings-help" id="m-avance-registro">${esc(textoRegistroUC(avance.registro))}</p>`:''}
     <div class="modal-btns">
       ${propuesta?`<button class="btn-cancel" onclick="descartarPropuestaSemestres('${esc(propuesta.id)}')">Descartar</button>`:'<button class="btn-cancel" onclick="openAvanceCurricular()">Atrás</button>'}
       <button class="btn-confirm" id="m-avance-guardar" onclick="guardarAvanceCurricular()"></button>
@@ -243,8 +286,9 @@ function marcarAvance(i,marcada){
 function actualizarBotonAvance(){
   const boton=document.getElementById('m-avance-guardar');if(!boton)return;
   const n=avance.filas.filter(r=>r.marcada).length;
-  boton.disabled=!n;
-  boton.textContent=n===1?'Agregar 1 ramo':`Agregar ${n} ramos`;
+  // Sin ramos nuevos todavía se puede guardar lo que dice la UC.
+  boton.disabled=!n&&!avance.registro;
+  boton.textContent=!n&&avance.registro?'Guardar lo de la UC':n===1?'Agregar 1 ramo':`Agregar ${n} ramos`;
 }
 
 function guardarAvanceCurricular(){
@@ -254,7 +298,9 @@ function guardarAvanceCurricular(){
     if(!porSemestre.has(r.periodo))porSemestre.set(r.periodo,[]);
     porSemestre.get(r.periodo).push(r);
   }
-  if(!porSemestre.size)return;
+  const registro=avance.registro||null;
+  if(!porSemestre.size&&!registro)return;
+  if(registro)S.registroUC=registro;
   let total=0;
   for(const [label,filas] of porSemestre){
     const ramos=ramosHistorialAvance(filas);
@@ -269,6 +315,9 @@ function guardarAvanceCurricular(){
     Promise.resolve(supabaseClient&&supabaseClient.rpc('resolver_propuesta_pauta_agente',{p_id:avance.propuesta.id,p_accion:'aplicada'})).catch(()=>{});
   }
   avance={filas:[],bloqueadas:[],omitidos:0};
+  if(registro)track('registro_uc_guardado',{aprobadas:registro.aprobadas.length,ppa:registro.ppa!==null});
   closeModal();renderHome();renderStats();
-  showToast(`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`);
+  showToast(total?`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`:'Guardamos lo que dice la UC');
+  // «Traer todo desde la FEN» sigue con el paso siguiente (fen-docencia.js).
+  if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }

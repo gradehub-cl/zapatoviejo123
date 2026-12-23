@@ -212,7 +212,9 @@ function renderSimuladorResumen(r){
   const gateHit=(r.gates||[]).find(g=>{if(g.type!=='min_grade_required')return false;const c=r.categorias.find(x=>x.id===g.catId);if(!c)return false;const a=avgPond(simCombinadas(c));return a!==null&&!gh_cumpleCompuerta(a,g);});
   if(gateHit&&proj!==null){
     deltaEl.className='sim-delta down';
-    deltaEl.textContent=`${gateHit.nombre} bajo ${simConComa(gateHit.min.toFixed(1))}: la nota queda topada en ${simConComa(gateHit.cap.toFixed(1))}`;
+    // Las compuertas del editor y las de Canvas no traen nombre: se muestra el de su evaluación.
+    const nombreTope=gateHit.nombre||r.categorias.find(x=>x.id===gateHit.catId).nombre;
+    deltaEl.textContent=`${nombreTope} bajo ${notaDeEscala(gateHit.min)}: la nota queda topada en ${notaDeEscala(gateHit.cap)}`;
     deltaEl.style.display='inline-block';
   } else if(proj!==null&&real!==null&&hasSim){
     const d=r2(notaFinalOficial(proj,proyectado)-notaFinalOficial(real,proyectado));
@@ -311,17 +313,17 @@ function renderSimulador(){
     return `
       <div class="sim-cat">
         <div class="sim-cat-head">
-          <div><div class="sim-cat-name">${esc(c.nombre)}</div><div class="sim-cat-meta">${r2(c.peso)}% del ramo</div></div>
+          <div><div class="sim-cat-name">${esc(c.nombre)}</div><div class="sim-cat-meta">${pesoTexto(c.peso)}% del ramo</div></div>
           <div class="sim-cat-avg" id="sim-cat-avg-${esc(c.id)}" style="color:${getColor(catAvg)}">${fmtPromedio(catAvg)}</div>
         </div>
         ${realChips?`<div class="sim-chips">${realChips}</div>`:''}
         ${falta?`<div class="sim-falta activa">
           <div class="sim-falta-hd"><b>Ausencia simulada</b><button type="button" class="sim-falta-x" onclick="simToggleFalta('${c.id}')" aria-label="Ya no faltar a ${esc(c.nombre)}">✕</button></div>
-          <label class="sim-falta-label" for="sim-falta-${c.id}">¿Qué pasa con su ${r2(c.peso)}%?</label>
+          <label class="sim-falta-label" for="sim-falta-${c.id}">¿Qué pasa con su ${pesoTexto(c.peso)}%?</label>
           <select id="sim-falta-${c.id}" onchange="simSetFalta('${c.id}',this.value)">${
             otras.map(o=>{
               const t=esc(o.nombre);
-              return `<option value="traspaso|${esc(o.id)}"${falta.tipo==='traspaso'&&falta.hacia===o.id?' selected':''}>El ${r2(c.peso)}% se suma a ${t}</option>`+
+              return `<option value="traspaso|${esc(o.id)}"${falta.tipo==='traspaso'&&falta.hacia===o.id?' selected':''}>El ${pesoTexto(c.peso)}% se suma a ${t}</option>`+
                      `<option value="reemplazo|${esc(o.id)}"${falta.tipo==='reemplazo'&&falta.hacia===o.id?' selected':''}>Me ponen la nota de ${t}</option>`;
             }).join('')}${enAppNativa()&&otras.length>=2?`<option value="promedio"${falta.tipo==='promedio'?' selected':''}>Promedio simple de dos evaluaciones</option>`:''}</select>
           ${falta.tipo==='traspaso'?'<small class="sim-falta-hint">La acumulación tiene un máximo de 75%. El excedente cuenta con nota 1,0.</small>':''}
@@ -349,7 +351,8 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
   const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot)
     :simNotaSola(r,c)?'Nota hipotética':`Nota ${indice+1}`;
   const s=escalaNotas(),rango=`${notaDeEscala(s.min)}–${notaDeEscala(s.max)}`;
-  const sugerencia=conceptosNota().length?rango+' o D/A/R':rango;
+  // Las letras de la universidad (UC D/A/R, UDP AD/AP/RP), no unas fijas.
+  const conceptos=conceptosNota(),sugerencia=conceptos.length?rango+' o '+conceptos.join('/'):rango;
   return `<div class="sim-field-row">
     <label for="${esc(id)}">${esc(etiqueta)}</label>
     <div class="sim-field-control">
@@ -467,7 +470,7 @@ function simCommit(){
   const simuladas=simState;
   const total=Object.values(simuladas).reduce((a,arr)=>a+(arr?arr.length:0),0);
   if(total===0)return;
-  showConfirm('Guardar como notas reales',`Se agregarán ${total} nota${total!==1?'s':''} hipotética${total!==1?'s':''} como notas reales en este ramo.`,()=>{
+  showConfirm('Guardar como notas reales',total===1?'Se agregará 1 nota hipotética como nota real en este ramo.':`Se agregarán ${total} notas hipotéticas como notas reales en este ramo.`,()=>{
     if(simState!==simuladas||currentRamoId!==r.id)return;
     const vigente=S.ramos.find(x=>x.id===r.id);
     let guardadas=0;

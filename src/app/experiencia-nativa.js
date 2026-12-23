@@ -6,7 +6,10 @@ function sincronizarAparienciaNativa(){
   if(_aparienciaNativa===estilo)return;_aparienciaNativa=estilo;
   const p=window.Capacitor.Plugins||{};
   // Ambos estilos nombran el fondo: DARK usa texto claro en la barra.
-  try{p.StatusBar?.setStyle({style:estilo}).catch(()=>{});}catch(e){}
+  // En Android StatusBar cambia solo la barra de arriba: con GradeHub en oscuro
+  // y el teléfono en claro, los botones de abajo quedaban oscuros sobre oscuro,
+  // y al girar el teléfono SystemBars reponía también la de arriba.
+  try{(!enAppIOS()&&p.SystemBars||p.StatusBar)?.setStyle({style:estilo}).catch(()=>{});}catch(e){}
   try{p.Keyboard?.setStyle({style:estilo}).catch(()=>{});}catch(e){}
 }
 function avisoErrorNativo(){
@@ -38,7 +41,7 @@ function actualizarConexionNativa(){
   const propia=typeof currentUser!=='undefined'&&currentUser&&getCacheOwner()===currentUser.id;
   const sinRed=navigator.onLine===false&&propia&&S.onboardingDone;
   if(!aviso&&!sinRed)return;
-  if(!aviso){aviso=document.createElement('p');aviso.id='nativa-sin-red';aviso.className='nativa-conexion';aviso.setAttribute('role','status');aviso.textContent='Sin conexión · tus cambios quedan en este iPhone.';}
+  if(!aviso){aviso=document.createElement('p');aviso.id='nativa-sin-red';aviso.className='nativa-conexion';aviso.setAttribute('role','status');aviso.textContent='Sin conexión · tus cambios quedan en este '+(enAppIOS()?'iPhone':'teléfono')+'.';}
   const pantalla=document.querySelector('#screen-ramo.active')||document.getElementById('screen-'+currentTab);
   const contenido=pantalla?.querySelector('.scroll');
   if(contenido&&aviso.parentElement!==contenido)contenido.prepend(aviso);
@@ -94,6 +97,46 @@ function actualizarConexionNativa(){
   programar();
 })();
 
+// Android: su WebView no trae navigator.share ni guarda descargas, así que
+// «Compartir» del Wrapped y exportar el calendario no hacían nada, y los links
+// solo se copiaban. El plugin abre la hoja de compartir del sistema; con
+// navigator.share definido acá, cada pantalla lo usa como en el iPhone.
+// El iPhone tiene uno del mismo nombre con otros métodos (wrapped-compartir.js).
+function pluginCompartir(){
+  return enAppNativa()&&!enAppIOS()&&window.Capacitor.Plugins?.GradeHubCompartir||null;
+}
+async function compartirAndroid({title,text,url,files}={}){
+  const datos={titulo:title||'',texto:[text,url].filter(Boolean).join(' ')};
+  const archivo=files&&files[0];
+  if(archivo){
+    datos.nombre=archivo.name;datos.tipo=(archivo.type||'application/octet-stream').split(';')[0];
+    datos.base64=await new Promise((ok,mal)=>{
+      const r=new FileReader();
+      r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>mal(r.error);
+      r.readAsDataURL(archivo);
+    });
+  }
+  await pluginCompartir().compartir(datos);
+}
+if(typeof navigator!=='undefined'&&pluginCompartir()&&typeof navigator.share!=='function'){
+  navigator.canShare=d=>!d?.files||d.files.length===1;
+  navigator.share=compartirAndroid;
+}
+// Guarda un archivo armado en el teléfono. Devuelve false si no se pudo: las
+// versiones de Android sin el plugin no tienen cómo, y se dice.
+function guardarArchivo(blob,nombre){
+  if(enAppNativa()&&!enAppIOS()){
+    if(!pluginCompartir()){showToast('Tu versión de la app no puede guardar archivos. Se arregla con la próxima actualización de Google Play.',true);return false;}
+    compartirAndroid({files:[new File([blob],nombre,{type:blob.type})]}).catch(()=>showToast('No pudimos preparar el archivo',true));
+    return true;
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=nombre;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  return true;
+}
+
 // Android: el botón o gesto «atrás» del sistema. Sin escucharlo, Capacitor
 // cierra la app aunque haya una hoja abierta. Lo que está encima se cierra
 // igual que con Escape (cada capa ya sabe hacerlo, con su aviso de cambios sin
@@ -103,19 +146,67 @@ function capaAbiertaNativa(){
   if(typeof _wrapped!=='undefined'&&_wrapped)return true;
   const herramientas=document.getElementById('herramientas-menu');
   return !!(herramientas&&!herramientas.hidden)
-    ||!!document.querySelector('#menu-flotante,#user-menu.open,.confirm-overlay.open,#modal.open');
+    ||!!document.querySelector('#menu-flotante,#user-menu.open,.confirm-overlay.open,.tuto,#encuesta-hoja,.cc:not([hidden]),#modal.open');
+}
+// Una hoja con pasos (una sección de Ajustes, la ficha de un profe) ya trae su
+// botón para volver al anterior: Atrás hace lo mismo en vez de cerrarla entera.
+function botonVolverHoja(){
+  if(document.querySelector('#menu-flotante,#user-menu.open,.confirm-overlay.open,.tuto'))return null;
+  return [...document.querySelectorAll('#modal.open #modal-content button')].find(b=>!b.disabled&&b.getClientRects().length
+    &&(b.matches('.settings-back,[data-rc-cancelar]')||/^(←\s*)?(Volver|Atrás)$/.test(b.textContent.trim())))||null;
 }
 function atrasAndroid(puedeVolver){
+  const activa=id=>!!document.getElementById(id)?.classList.contains('active');
+  // Un <dialog> (el QR para compartir) está sobre todo lo demás y no escucha
+  // la tecla Escape simulada.
+  const dialogo=[...document.querySelectorAll('dialog[open]')].pop();
+  if(dialogo){dialogo.close();return 'dialogo';}
+  const paso=botonVolverHoja();
+  if(paso){paso.click();return 'paso';}
   if(capaAbiertaNativa()){
-    (document.activeElement||document).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    // Desde la capa cuando el foco no está en ella: su oyente es local.
+    const capa=document.querySelector('.cc:not([hidden])'),foco=document.activeElement;
+    (capa&&!capa.contains(foco)?capa:foco||document).dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
     return 'capa';
   }
-  if(document.getElementById('screen-ramo')?.classList.contains('active')){
-    showTab(NAV_TABS.includes(currentTab)?currentTab:'home');
-    return 'ramo';
+  // El paseo inicial y el onboarding vuelven un paso. En el primero, «Atrás»
+  // del onboarding cierra sesión: el botón del sistema no llega a eso.
+  const paseo=document.getElementById('bienvenida');
+  if(paseo){
+    if(Number(paseo.dataset.paso)>0){paseo.querySelector('[data-bv=atras]').click();return 'paso';}
+  }else if(activa('screen-onboard')){
+    if(obPasos().indexOf(obStep)>0){obBack();return 'paso';}
+  }else if(!activa('screen-auth')&&!activa('screen-reset')){
+    if(activa('screen-ramo')){
+      showTab(NAV_TABS.includes(currentTab)?currentTab:'home');
+      return 'ramo';
+    }
+    // Un grupo o las solicitudes, dentro de Amigos.
+    const volver=currentTab==='amigos'&&document.querySelector('#screen-amigos .amigos-volver');
+    if(volver){volver.click();return 'paso';}
+    // Las vistas de los paneles de profesor y admin dejan historial; las
+    // pestañas no. Desde otra pestaña se vuelve a la primera, como en
+    // cualquier app de Android, y recién desde ahí se sale.
+    if(puedeVolver&&history.state?.nav===currentTab){history.back();return 'historial';}
+    const inicio=pestanaInicial();
+    if(currentTab!==inicio&&NAV_TABS.includes(inicio)){showTab(inicio);return 'inicio';}
   }
-  if(puedeVolver){history.back();return 'historial';}
   const app=window.Capacitor?.Plugins?.App;
   if(app&&typeof app.minimizeApp==='function')app.minimizeApp();
   return 'fondo';
+}
+
+// Android: `capture` en un campo de archivo abre la cámara solo si el manifiesto
+// la declara en <queries>, desde el versionCode 3. En los anteriores abriría la
+// galería, así que el botón «Sacar foto» no se ofrece.
+let _compilacionAndroid=0;
+if(typeof window!=='undefined'&&enAppNativa()&&!enAppIOS()){
+  try{window.Capacitor.Plugins.App.getInfo().then(i=>{_compilacionAndroid=Number(i&&i.build)||0;}).catch(()=>{});}catch(e){}
+}
+function camaraAndroid(){return _compilacionAndroid>=3;}
+// Android filtra por el tipo que declara cada app, no por la extensión: un .ics
+// bajado de Drive, WhatsApp o Mi UC suele venir como binario genérico y salía
+// en gris, imposible de elegir. El archivo se revisa igual al leerlo.
+function aceptaIcs(accept){
+  return /Android/i.test(typeof navigator!=='undefined'&&navigator.userAgent||'')?accept+',application/octet-stream':accept;
 }

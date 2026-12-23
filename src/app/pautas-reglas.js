@@ -58,7 +58,7 @@ function findPresetName(nombre,tenant,carrera,sigla){
   if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant]||{};
-    return claveCatalogo(nombre,Object.keys(presets).filter(k=>pautaPresetSuficiente(evalsDePreset(presets[k]))),tenant);
+    return claveCatalogo(nombre,clavesPresetDeCarrera(presets,carrera).filter(k=>pautaPresetSuficiente(evalsDePreset(presets[k]))),tenant);
   }
   const porCarrera=claveCatalogo(nombre,presetsUcConPauta(carreraBaseUc(carrera)),'uc');
   if(porCarrera||!sigla)return porCarrera;
@@ -107,9 +107,9 @@ function reglasNoCalculadas(ramo){
   const formula=!Array.isArray(def)&&def&&(def.formulasCondicionales||[]).length;
   const limite=!Array.isArray(def)&&def&&def.limiteAusencias;
   const optativos=!Array.isArray(def)&&def&&(def.reemplazosOptativos||[]).length;
-  if(formula&&!calculadas.some(g=>g.type==='conditional_weights'))pendientes.push('La exclusión condicional del programa requiere actualizar a sus ponderaciones. Si personalizaste las evaluaciones, tu versión se conserva y esta regla no se aplica');
-  if(limite&&!calculadas.some(g=>g.type==='absence_limit'))pendientes.push('El traspaso por pruebas justificadas y su máximo requieren actualizar a las ponderaciones del programa');
-  if(optativos&&!(ramo.reemplazosOptativos||[]).length)pendientes.push('El reemplazo optativo del programa requiere actualizar a sus ponderaciones. Si las personalizaste, tu versión se conserva');
+  if(formula&&!calculadas.some(g=>g.type==='conditional_weights'))pendientes.push('La exclusión condicional del programa se aplica solo con sus ponderaciones. Si personalizaste las evaluaciones, se conserva tu versión y esta regla no se aplica');
+  if(limite&&!calculadas.some(g=>g.type==='absence_limit'))pendientes.push('El traspaso por pruebas justificadas y su máximo se aplican solo con las ponderaciones del programa');
+  if(optativos&&!(ramo.reemplazosOptativos||[]).length)pendientes.push('El reemplazo optativo del programa se aplica solo con sus ponderaciones. Si las personalizaste, se conserva tu versión');
   const bloqueadas=estadoAusenciasJustificadas(ramo)?.bloqueadas||[];
   const sobreTope=bloqueadas.find(a=>a.motivo==='supera_tope');
   if(sobreTope)pendientes.push(`Las pruebas justificadas superan el máximo de ${sobreTope.topePesoDestino}% del examen. El promedio y la nota necesaria quedan pendientes de resolver el derecho a examen o la recuperativa con el curso`);
@@ -172,7 +172,7 @@ function repartirPesoRestante(categorias,totalAntes){
 // app sí sabe qué curso es, pero todavía no tiene su programa transcrito. Esta
 // distinción decide qué ayuda ofrecer sin inventar ponderaciones.
 function pautaCatalogoSinOficial(r){
-  return !!(r&&r.origen&&r.origen.tenant&&!presetRamo(r.nombre,r.origen.tenant,r.origen.carrera,undefined,siglaParaPrograma(r)));
+  return !!(r&&r.origen&&r.origen.tenant&&(!presetRamo(r.nombre,r.origen.tenant,r.origen.carrera,undefined,siglaParaPrograma(r))||programaSemestreParaVerano(r)));
 }
 // Un ramo que el reglamento aprueba sin nota (Deporte UAI, por asistencia). La
 // ficha y el Inicio no le piden ponderaciones que no existen.

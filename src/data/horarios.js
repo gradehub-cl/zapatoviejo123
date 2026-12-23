@@ -14,8 +14,8 @@ const DIAS_HORARIO=[['L','Lunes'],['M','Martes'],['W','Miércoles'],['J','Jueves
 // horario-clases.js). Aparte de MODULOS_HORARIO_POR_TENANT a propósito:
 // esa prende el lector de fotos de la UC y no debe activarse en otras U.
 // Solo entra lo que tiene fuente. Lo que falta confirmar lleva `porConfirmar`
-// y no se muestra como oficial. La UAI no está: su tabla vigente no se
-// encontró (la de 2022 cambió en 2023). Detalle y fuentes en
+// y no se muestra como oficial. La UAI, la UNAB y otras no están: su tabla
+// vigente no se encontró (la UAI de 2022 cambió en 2023). Detalle y fuentes en
 // docs/bloques-horarios.md.
 const BLOQUES_HORARIO={
   uc:{
@@ -57,13 +57,66 @@ const BLOQUES_HORARIO={
     almuerzo:null,
     porConfirmar:true,
     fuente:'https://www.uandes.cl/wp-content/uploads/2026/02/%E2%AD%90-Manual-Insercion-Academica-Universitaria.pdf'
+  },
+  // Guía del Estudiante UDP 2026, «Módulos de horarios de clases» (p. 59):
+  // 10 módulos de 1 hora 20 minutos. Derecho y Medicina tienen calendario
+  // propio, pero la guía no les da otros módulos.
+  udp:{
+    nombre:'Módulo UDP',
+    bloques:[['08:30','09:50'],['10:00','11:20'],['11:30','12:50'],['13:00','14:20'],['14:30','15:50'],
+      ['16:00','17:20'],['17:25','18:45'],['18:50','20:10'],['20:15','21:35'],['21:40','23:00']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:null,
+    fuente:'https://estudiantes.udp.cl/cms/wp-content/uploads/2026/03/GUIA-DEL-ESTUDIANTE-UDP-2026.pdf.pdf'
+  },
+  // Resolución USACH 6414 de 2022 (vigente desde 2022-2): 9 módulos de 80
+  // minutos, almuerzo entre el 3 y el 4. Los horarios 2024 de Derecho y
+  // Periodismo usan los mismos.
+  usach:{
+    nombre:'Módulo USACH',
+    bloques:[['08:15','09:35'],['09:50','11:10'],['11:25','12:45'],['13:45','15:05'],['15:20','16:40'],
+      ['16:55','18:15'],['18:45','20:05'],['20:05','21:25'],['21:25','22:45']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:['12:45','13:45'],
+    fuente:'https://www.transparenciaactiva.usach.cl/sites/default/files/paginas/6414-2022.pdf'
+  },
+  // USM: bloques dobles «1-2», «3-4»… de 70 minutos, almuerzo 13:40–14:40
+  // (programa PINVU 2026 en usm.cl: 1-2 08:15–09:25, 3-4 09:40, 5-6 11:05,
+  // 7-8 hasta 13:40, 9-12 14:40–17:15). 13-14 y 15-16 siguen el mismo paso de
+  // 15 minutos; el programa los nombra (11-16) sin dar sus horas: por confirmar.
+  usm:{
+    nombre:'Bloque USM',
+    bloques:[['08:15','09:25'],['09:40','10:50'],['11:05','12:15'],['12:30','13:40'],['14:40','15:50'],
+      ['16:05','17:15'],['17:30','18:40'],['18:55','20:05']].map(([inicio,fin],i)=>({etiqueta:String(i+1),rotulo:`${2*i+1}-${2*i+2}`,inicio,fin})),
+    almuerzo:['13:40','14:40'],
+    porConfirmar:true,
+    fuente:'https://usm.cl/pinvu/'
+  },
+  // UCSC, Reglas de programación de la docencia 2026-2: módulos de 50 minutos
+  // con 10 de recreo, del 1 (08:10) al 15 (22:10–23:00). La colación es un
+  // módulo libre que cada carrera elige: no hay almuerzo fijo.
+  ucsc:{
+    nombre:'Módulo UCSC',
+    bloques:Array.from({length:15},(_,i)=>{const h=8+i,dos=n=>String(n).padStart(2,'0');return {etiqueta:String(i+1),inicio:`${dos(h)}:10`,fin:`${dos(h+1)}:00`};}),
+    almuerzo:null,
+    fuente:'https://direcciones.ucsc.cl/content/uploads/sites/11/2026/05/05_Reglas_de_programacion_docencia_2026-2.pdf'
+  },
+  // PUCV 2027-1, distribución nueva por las obras de avenida España: bloques
+  // de 70 minutos con 10 de recreo, de 08:50 a 22:50, pausa 14:00–15:00. La
+  // nota de prensa no trae la tabla: las horas salen de esas reglas (cuadran
+  // justo). Por confirmar con la PUCV, y revisar en 2027-2.
+  pucv:{
+    nombre:'Bloque PUCV',
+    bloques:[['08:50','10:00'],['10:10','11:20'],['11:30','12:40'],['12:50','14:00'],['15:00','16:10'],
+      ['16:20','17:30'],['17:40','18:50'],['19:00','20:10'],['20:20','21:30'],['21:40','22:50']].map(([inicio,fin],i)=>({etiqueta:String(i+1),inicio,fin})),
+    almuerzo:['14:00','15:00'],
+    porConfirmar:true,
+    fuente:'https://g5noticias.cl/2026/12/04/pucv-establece-nueva-distribucion-horaria-para-primer-semestre-de-2027-ante-arreglos-en-avenida-espana/'
   }
 };
 // Qué tabla usa cada universidad. En la U. de Chile (tenant `fen`, todas las
 // facultades) depende de la carrera; una carrera sin fuente queda sin tabla y
 // el editor sigue con la hora escrita, como siempre.
 const BLOQUES_HORARIO_POR_TENANT={
-  uc:'uc',udd:'udd',uandes:'uandes',
+  uc:'uc',udd:'udd',uandes:'uandes',udp:'udp',usach:'usach',usm:'usm',ucsc:'ucsc',pucv:'pucv',
   fen:{porCarrera:[
     [/^(Ingeniería Comercial|Ingeniería en Información y Control de Gestión|Contador Auditor)/,'uchile-fen'],
     [/FCFM|^Ingeniería Civil|^Geolog|^Geofísica|^Astronom|^Programa Académico de Bachillerato|^(Biología|Química Ambiental|Ingeniería en Biotecnología Molecular|Licenciatura en Ciencias|Pedagogía en Educación Media en (Biología|Matemáticas))|^(Antropología|Psicología|Sociología|Trabajo Social|Pedagogía en Educación (Parvularia|Especial|Física))|^(Licenciatura en (Filosofía|Historia|Lingüística)|Pedagogía en Educación (Básica|Media en Asignaturas)|Estudios Internacionales)|^(Arquitectura|Diseño|Geografía)$/,'uchile']

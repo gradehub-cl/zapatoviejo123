@@ -1,5 +1,8 @@
 # Evaluaciones preparadas con el profesor
 
+> Implementado: #976 se mergeó el 2026-11-04 (`src/marketplace/alumnos-preparacion.js`,
+> `supabase/profesor_alumnos.sql`).
+
 Plan aprobado por Lucas el 2026-11-04; implementación en #976. Más de tres
 archivos y una tabla nueva, dentro del alcance aprobado. No cambia notas,
 `gradehub_v1`, el motor ni el umbral de al borde.
@@ -77,7 +80,7 @@ separados, CSV y compatibilidad sin SQL/error temporal.
 Chrome sin red, datos sintéticos: selección futura, guardar y volver al
 automático; filas/acciones ≥44 pt, sin desbordes ni errores a 375/1280 px,
 claro/oscuro y texto al 200%. Capturas en
-[`docs/diseno/preparacion-2026-11-04`](../diseno/preparacion-2026-11-04).
+[`docs/diseno/preparacion-2026-11-04`](https://github.com/gradehub-cl/zapatoviejo123/tree/99a2d8d93c447e4aed6f5e0f3055fb4706e49bf2/docs/diseno/preparacion-2026-11-04) (rama `evidencias`).
 No se hizo una sesión real de VoiceOver; controles nativos con etiquetas
 asociadas implícitamente y estado marcado accesible.
 

@@ -1,0 +1,92 @@
+// Tomas de ramos en Inicio entre semestres (Lucas, 2026-12-17): la persona
+// anota sus tomas, ve la próxima y recibe avisos locales en la app. Solo sin
+// ramos en curso. Campo nuevo S.tomasRamos, saneado solo si existe.
+require('./fijar-fecha')('2026-12-22');
+const fs = require('fs'), vm = require('vm');
+const leer = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
+let ok = 0, fail = 0;
+const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail++; console.log('  FAIL ' + n); } };
+
+const fuente = leer('src/app/tomas-ramos.js');
+const persist = leer('src/app/persistencia-y-normalizacion.js');
+const copiar = persist.match(/function copiarTomasRamos[\s\S]*?\n\}/)[0];
+const ctx = { entre: true };
+vm.createContext(ctx);
+vm.runInContext(`var S={ramos:[]};var enVerano=()=>false,proximoPeriodo;function esCuentaProfesor(){return false;}
+  function entreSemestresDisponible(e){return entre&&!(e.ramos||[]).length;}
+  function periodoParaRamosNuevos(){return '2027-1';}
+  ${copiar}\n${fuente}`, ctx);
+const run = c => vm.runInContext(c, ctx);
+
+// Saneo
+const saneadas = run(`copiarTomasRamos([
+  {id:'a',fecha:'2027-01-04',hora:'10:00'},
+  {id:'a',fecha:'2027-01-05',hora:'10:00'},
+  {id:'b',fecha:'2027-13-04',hora:'10:00'},
+  {id:'c',fecha:'2027-01-06',hora:'25:00'},
+  {id:'d x',fecha:'2027-01-06',hora:'09:00'},
+  {id:'e',fecha:'2027-01-06',hora:'09:00',extra:'<b>'},
+  null,'x'])`);
+chk('saneo: deja las válidas, sin duplicados ni campos extra', JSON.stringify(saneadas) === JSON.stringify([{ id: 'a', fecha: '2027-01-04', hora: '10:00' }, { id: 'e', fecha: '2027-01-06', hora: '09:00' }]));
+chk('saneo: tope de 6', run(`copiarTomasRamos(Array.from({length:9},(_, i)=>({id:'t'+i,fecha:'2027-01-0'+(i%9+1),hora:'10:00'}))).length`) === 6);
+chk('saneo: lo que no es lista queda vacío', run(`copiarTomasRamos('x').length`) === 0);
+chk('normalize solo sanea si la cuenta ya tiene el campo', /if\(data\.tomasRamos!==undefined\)data\.tomasRamos=copiarTomasRamos/.test(persist));
+
+// Orden, nombre y próxima
+const estado = { ramos: [], tomasRamos: [{ id: 'z', fecha: '2027-01-06', hora: '12:30' }, { id: 'y', fecha: '2027-01-04', hora: '10:00' }] };
+ctx.estado = estado;
+const orden = run('tomasOrdenadas(estado)');
+chk('se ordenan por fecha y se nombran por orden', orden[0].id === 'y' && orden[0].nombre === 'Primera toma' && orden[1].nombre === 'Segunda toma');
+const antes = new Date(2026, 11, 17, 12, 0).getTime();
+ctx.antes = antes;
+chk('la próxima es la primera que no ha pasado', run('proximaToma(estado,antes).id') === 'y');
+ctx.despues = new Date(2027, 0, 4, 11, 30).getTime();
+chk('una hora después de partir pasa a la siguiente', run('proximaToma(estado,despues).id') === 'z');
+chk('fecha larga: «lunes 4 de enero, 10:00»', run('textoFechaToma(tomasOrdenadas(estado)[0])') === 'lunes 4 de enero, 10:00');
+chk('faltan 18 días', run('textoFaltaToma(tomasOrdenadas(estado)[0],antes)') === 'En 18 días');
+ctx.noche = new Date(2027, 0, 3, 21, 0).getTime();
+chk('la noche anterior dice «Mañana»', run('textoFaltaToma(tomasOrdenadas(estado)[0],noche)') === 'Mañana');
+
+// Avisos
+const avisos = run('avisosDeTomas(estado,antes)');
+chk('dos avisos por toma: la noche anterior y 15 min antes', avisos.length === 4);
+const a0 = avisos.find(a => a.titulo === 'Mañana es tu primera toma');
+chk('aviso de la noche anterior a las 20:00', a0 && a0.at.getDate() === 3 && a0.at.getHours() === 20);
+const a1 = avisos.find(a => a.titulo === 'Tu primera toma parte a las 10:00');
+chk('aviso 15 minutos antes', a1 && a1.at.getHours() === 9 && a1.at.getMinutes() === 45);
+chk('ids distintos y fuera del rango de los avisos de pruebas', new Set(avisos.map(a => a.id)).size === 4 && avisos.every(a => a.id >= 900000000 && a.id < 2147483647));
+ctx.tarde = new Date(2027, 0, 4, 9, 50).getTime();
+chk('no programa avisos que ya pasaron', run('avisosDeTomas(estado,tarde).length') === 2);
+chk('menciona el Plan A si hay uno con NRC', run(`avisosDeTomas({...estado,horariosGuardados:[{id:'p',nombre:'Plan A',periodo:'2027-1',ramos:[],bloques:[]}]},antes)[0].cuerpo`).includes('NRC de tu Plan A'));
+
+// Cuándo se muestra (regla cambiada el 21-12: con ramos sin archivar o en
+// TAV también, en temporada de toma; antes se escondía justo el 4 de enero).
+ctx.octubre = new Date(2026, 9, 10, 12, 0).getTime();
+ctx.enero = new Date(2027, 0, 4, 8, 0).getTime();
+ctx.julio = new Date(2027, 6, 20, 8, 0).getTime();
+chk('con ramos en curso en octubre no se muestra', run(`tomasDisponible({ramos:[{id:'r'}]},octubre)`) === false);
+chk('con 2026-2 sin archivar el 4 de enero sí', run(`tomasDisponible({ramos:[{id:'r'}]},enero)`) === true);
+chk('con ramos en curso en julio (toma del 2.° semestre) sí', run(`tomasDisponible({ramos:[{id:'r'}]},julio)`) === true);
+chk('con una toma anotada en 45 días sí, aunque sea otro mes', run(`tomasDisponible({ramos:[{id:'r'}],tomasRamos:[{id:'t',fecha:'2026-11-20',hora:'09:00'}]},octubre)`) === true);
+chk('sin ramos ni historial (cuenta nueva) en enero no', run(`(()=>{entre=false;const r=tomasDisponible({ramos:[]},enero);entre=true;return r})()`) === false);
+chk('en TAV en enero sí', run(`(()=>{S.verano={hasta:'2027-03-01'};enVerano=()=>true;entre=false;const r=tomasDisponible({ramos:[]},enero);entre=true;enVerano=()=>false;return r})()`) === true);
+chk('entre semestres sí', run(`tomasDisponible({ramos:[]})`) === true);
+chk('se pinta desde Inicio y decide tomasDisponible', /pintarTomasInicio\(\)/.test(leer('src/app/entre-semestres.js')));
+chk('el plan es el del período que arma el armador, no uno viejo', run(`(()=>{proximoPeriodo=()=>'2027-1';const p=planParaTomas({horariosGuardados:[{id:'v',nombre:'Plan A',periodo:'2026-2',ramos:[],bloques:[]},{id:'n',nombre:'Plan B',periodo:'2027-1',ramos:[],bloques:[]}]});delete globalThis.proximoPeriodo;return p.id})()`) === 'n');
+chk('sin planes del período no muestra uno viejo', run(`(()=>{proximoPeriodo=()=>'2027-1';const p=planParaTomas({horariosGuardados:[{id:'v',nombre:'Plan A',periodo:'2026-2',ramos:[],bloques:[]}]});return p})()`) === null);
+// Semestre siguiente: las tomas de enero no cuentan en julio.
+ctx.julio = new Date(2027, 6, 20, 12).getTime();
+ctx.viejas = { ramos: [], tomasRamos: Array.from({ length: 6 }, (_, i) => ({ id: 'v' + i, fecha: '2027-01-0' + (i + 4), hora: '10:00' })) };
+chk('en julio la primera es «Primera toma»', run(`proximaToma({tomasRamos:[...viejas.tomasRamos,{id:'n',fecha:'2027-07-26',hora:'10:00'}]},julio).nombre`) === 'Primera toma');
+chk('las de enero siguen contando en marzo', run(`tomasOrdenadas(viejas,new Date(2027,2,5).getTime()).length`) === 6);
+const hoy = new Date(), pad = n => String(n).padStart(2, '0');
+ctx.manana = (d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1));
+chk('con seis de un semestre anterior se puede anotar otra, y las viejas se sueltan', run(`(()=>{save=()=>{};showToast=()=>{};pintarTomasInicio=()=>{};pedirPermisoAvisosTomas=()=>{};
+  S.tomasRamos=viejas.tomasRamos.map(t=>({...t,fecha:t.fecha.replace('2027','2020')}));
+  guardarToma({dataset:{tomasForm:'nueva'},fecha:{value:manana},hora:{value:'09:00'}});
+  return S.tomasRamos.length===1&&S.tomasRamos[0].fecha===manana})()`) === true);
+chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
+chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
+
+console.log(`\n${ok} OK, ${fail} FAIL`);
+process.exit(fail ? 1 : 0);

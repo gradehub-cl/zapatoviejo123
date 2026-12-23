@@ -37,13 +37,14 @@ function wrappedDisponible(hoy){
   return iso>=WRAPPED_DESDE&&iso<WRAPPED_HASTA;
 }
 
-// Los ramos actuales; si ya se archivaron, solo el último del período de esta
+// Los ramos actuales; si ya se archivaron, los del período de esta
 // campaña. Nunca se reemplaza una cuenta parcial con un semestre anterior.
 function ramosWrapped(){
   // Un ramo vacío también pertenece al cierre: no se oculta detrás del último
   // archivado ni se elimina del resumen para hacer pasar una cuenta parcial.
-  const h=(S.historial||[])[0];
-  const archivado=h&&h.label===WRAPPED_PERIODO&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
+  // No siempre es el primero: una TAV archivada en enero queda encima.
+  const h=(S.historial||[]).find(x=>x&&x.label===WRAPPED_PERIODO);
+  const archivado=h&&(h.ramos||[]).length?{ramos:h.ramos,actual:false,label:h.label}:null;
   // Al archivar, la app ofrece armar el semestre siguiente: esos ramos nuevos
   // (vacíos o de verano) no son el cierre de la campaña. Si el semestre de la
   // campaña ya está archivado desde noviembre, el resumen es ese. Un archivo
@@ -87,12 +88,21 @@ function cierreWrapped(base){return revisionCierreSemestre(base);}
 function revisarCierreWrapped(base,cierre){
   const cuenta=currentUser&&currentUser.id,tenant=S.tenant;
   const caja=document.getElementById('modal-content');
+  // Muchos portales publican solo la nota final. La hoja de archivar ya la
+  // recibe por ramo; el Wrapped se sigue viendo con el semestre archivado.
+  const soloFinal=base.actual&&typeof prepararArchivoSemestre==='function';
   caja.innerHTML=`<div class="modal-title">Antes de ver tu resumen</div>
     <p>Revisa estas evaluaciones para cerrar el semestre con tus notas finales.</p>
     <ul style="padding-left:20px;margin:16px 0;line-height:1.5;">${cierre.pendientes.map(r=>`<li><b>${esc(r.nombre)}</b><ul>${r.evaluaciones.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></li>`).join('')}</ul>
+    ${soloFinal?'<p>¿No sabes la nota de una evaluación, pero sí la final del ramo? Con las finales puedes archivar el semestre.</p><button class="docente-link" type="button" data-solo-finales style="color:var(--primary);">Poner solo mis notas finales</button>':''}
     <div class="modal-btns"><button class="btn-cancel" type="button" style="min-height:44px;">Ahora no</button>
     <button class="btn-confirm" type="button" style="min-height:44px;">Revisar notas</button></div>`;
   caja.querySelector('.btn-cancel').addEventListener('click',closeModal);
+  if(soloFinal)caja.querySelector('[data-solo-finales]').addEventListener('click',()=>{
+    if((currentUser&&currentUser.id)!==cuenta||S.ramos!==base.ramos){closeModal();return;}
+    if(typeof track==='function')track('cierre_inicio',{periodo:base.label,desde:'solo_finales'});
+    prepararArchivoSemestre();
+  });
   caja.querySelector('.btn-confirm').addEventListener('click',()=>{
     closeModal();
     if(base.actual&&(currentUser&&currentUser.id)===cuenta&&S.tenant===tenant&&S.ramos===base.ramos&&S.ramos.some(r=>r.id===cierre.pendientes[0]?.id))openRamo(cierre.pendientes[0].id);
@@ -275,6 +285,8 @@ const PERSONALIDADES_WRAPPED=[
 ];
 // En otra escala el siete es la nota máxima: «Cien sin miedo» en la USM.
 function textoPersonalidadWrapped(p){
+  // En otra escala el margen del filo son puntos enteros, no décimas.
+  if(p.id==='filo'&&!escalaComunWrapped())return {...p,frase:'Hubo un ramo que cerraste por unos puntos.'};
   if(p.id!=='siete'||escalaComunWrapped())return p;
   const max=notaDeEscala(escalaNotas().max);
   return {...p,nombre:max==='100'?'Cien sin miedo':`${max} sin miedo`,frase:`Más de una vez llenaste la casilla con un ${max}.`};
@@ -337,8 +349,12 @@ function numerosWrapped(d,ramos,fechadas){
   return out.length>=4?out.slice(0,6):null;
 }
 function extrasWrapped(d,ramos){
-  const fechadas=notasFechadasWrapped(ramos);
-  d.valores=ramos.flatMap(r=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>n.valor)));
+  // Solo los ramos del resumen: uno fuera del promedio (excluido, o aporte de
+  // otro) no pone sietes, primera nota ni apodo en una hoja donde no figura.
+  // `ramos` sigue entero más abajo: las `ruta` son índices sobre ese arreglo.
+  const propios=new Set((d.ranking||[]).map(x=>x.r));
+  const fechadas=notasFechadasWrapped(ramos).filter(x=>propios.has(x.r));
+  d.valores=ramos.filter(r=>propios.has(r)).flatMap(r=>(r.categorias||[]).flatMap(c=>(c.notas||[]).filter(n=>notaPortalValida(n.valor)).map(n=>n.valor)));
   d.semana=semanaPesadaWrapped(fechadas);
   d.primera=fechadas[0]?{valor:fechadas[0].n.valor,nombre:fechadas[0].nombre,ramo:fechadas[0].r.nombre,fecha:fechaCortaWrapped(fechadas[0].fecha)}:null;
   d.remontada=remontadaWrapped(ramos,evolucionWrapped(ramos,fechadas));

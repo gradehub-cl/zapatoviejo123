@@ -24,6 +24,17 @@ const claseLink=run(`validarBorradorClase(base({contacto_tipo:'enlace',contacto_
 chk('una clase pagada sigue solo con WhatsApp',!claseLink.ok&&/WhatsApp/.test(claseLink.error));
 const matInsta=run(`validarBorradorClase(base({tipo:'material',contacto_tipo:'instagram',contacto_valor:'@ejemplo'}),{MAT1620:'Cálculo II'})`);
 chk('un material pagado no lleva Instagram y lo dice',!matInsta.ok&&/WhatsApp o un link/.test(matInsta.error));
+// El campo trae «https://» solo: si el profe guarda así, el error no puede
+// hablarle de «inscripción», que un material no tiene.
+const borradorLink=extra=>run(`validarBorradorClase(base({contacto_tipo:'enlace',contacto_valor:'https://',...${JSON.stringify(extra)}}),{MAT1620:'Cálculo II'})`);
+const matLinkMalo=borradorLink({tipo:'material'});
+chk('el link inválido de un material no habla de inscripción',!matLinkMalo.ok&&matLinkMalo.campo==='contacto_valor'&&!/inscripci[oó]n/i.test(matLinkMalo.error)&&matLinkMalo.error.includes('https://'));
+const matHttp=borradorLink({tipo:'material',contacto_valor:'http://ejemplo.cl/guia'});
+chk('tampoco con un link http://',!matHttp.ok&&matHttp.campo==='contacto_valor'&&!/inscripci[oó]n/i.test(matHttp.error));
+const claseLinkMalo=borradorLink({precio_clp:0,modalidad:'individual'});
+chk('el de una clase gratis sigue diciendo «link de inscripción»',!claseLinkMalo.ok&&claseLinkMalo.campo==='contacto_valor'&&/link de inscripción/.test(claseLinkMalo.error)&&claseLinkMalo.error.includes('https://'));
+const matWspMalo=run(`validarBorradorClase(base({tipo:'material',contacto_valor:'+56 '}),{MAT1620:'Cálculo II'})`);
+chk('el WhatsApp inválido de un material conserva su texto',!matWspMalo.ok&&matWspMalo.campo==='contacto_valor'&&/número de WhatsApp completo/.test(matWspMalo.error));
 chk('el material dice «Link para conseguirlo»',JSON.stringify(run(`opcionesContactoClase(5000,'material')`))===JSON.stringify([['whatsapp','WhatsApp'],['enlace','Link para conseguirlo']]));
 
 console.log('\n=== En el catálogo ===');

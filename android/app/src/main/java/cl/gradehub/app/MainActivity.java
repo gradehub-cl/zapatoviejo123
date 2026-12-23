@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GradeHubCanvas.class);
         registerPlugin(GradeHubMoodle.class);
         registerPlugin(GradeHubPortalUC.class);
+        registerPlugin(GradeHubFEN.class);
+        registerPlugin(GradeHubCompartir.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -19,7 +19,7 @@ function armaHorarioActivo(estado=S){
 }
 // El plan que se muestra: el elegido, o el último guardado.
 function armaHorarioPlan(estado=S){
-  const lista=Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
+  const lista=estado===S&&typeof proximoGuardados==='function'?proximoGuardados():Array.isArray(estado.horariosGuardados)?estado.horariosGuardados:[];
   return lista.find(g=>g.id===armaHorarioSel)||lista[lista.length-1]||null;
 }
 function ajustarPestanaArmaHorario(activo=armaHorarioActivo()){
@@ -59,7 +59,7 @@ function armaHorarioCambiar(id){
   if(id&&typeof proximoAbrirGuardado==='function')proximoAbrirGuardado(id);
 }
 async function armaHorarioCopiarTodos(g){
-  const texto=g.ramos.map(r=>`${r.sigla} NRC ${r.nrc}`).join('\n');
+  const texto=g.ramos.filter(r=>r.nrc).map(r=>`${r.sigla} NRC ${r.nrc}`).join('\n');
   try{await navigator.clipboard.writeText(texto);showToast('NRC copiados');}catch(e){showToast('No se pudo copiar');}
 }
 function pintarArmaHorario(){
@@ -83,8 +83,10 @@ function pintarArmaHorario(){
   let cuerpo;
   const manual=typeof armadorManualDisponible==='function'&&armadorManualDisponible();
   if(!g){
-    cuerpo=`<div class="ah-vacio"><h2>Arma tu próximo semestre</h2><p>${manual?`Elige tus ramos de ${esc(periodo)} del catálogo y ubícalos en la grilla con los bloques de tu universidad.`:`Elige tus ramos de ${esc(periodo)}: te decimos si cumples los requisitos y armamos horarios sin topes.`} Guarda hasta cuatro planes, del A al D.</p>
-      <button type="button" class="ah-principal" data-ah-nuevo>Arma tu próximo semestre</button></div>`;
+    // Empezado el semestre, lo que se arma ya no es «el próximo».
+    const titulo=periodo===periodoActual()?`Arma tu horario de ${esc(periodo)}`:'Arma tu próximo semestre';
+    cuerpo=`<div class="ah-vacio"><h2>${titulo}</h2><p>${manual?`Elige tus ramos de ${esc(periodo)} del catálogo y ubícalos en la grilla con los bloques de tu universidad.`:`Elige tus ramos de ${esc(periodo)}: te decimos si cumples los requisitos y armamos horarios sin topes.`} Guarda hasta cuatro planes, del A al D.</p>
+      <button type="button" class="ah-principal" data-ah-nuevo>${titulo}</button></div>`;
   }else{
     const c=proximoComboDeGuardado(g),orden=g.ramos.map(r=>r.sigla),inscritos=new Set(Array.isArray(g.inscritos)?g.inscritos:[]);
     const listos=g.ramos.filter(r=>inscritos.has(r.sigla)).length;
@@ -92,12 +94,14 @@ function pintarArmaHorario(){
       <div class="ah-grilla">${proximoGrillaHTML(c,{grande:true,orden,etiqueta:g.manual?armadorManualEtiquetas(g):null})}</div>
       <button type="button" class="ah-principal" data-ah-cambiar>${g.manual?'Cambiar ramos u horario':'Cambiar ramos o secciones'}</button>
       <h3 class="ah-sub">Inscripción</h3>
-      <p class="ah-progreso px-num" role="status">${listos?(listos===g.ramos.length?`Listo: ${listos} de ${g.ramos.length} inscritos`:`${listos} de ${g.ramos.length} inscritos`):(g.manual?'Marca cada ramo cuando quede inscrito.':'Copia cada NRC y marca el ramo cuando quede inscrito.')}</p>
+      <p class="ah-progreso px-num" role="status">${listos?(listos===g.ramos.length?`Listo: ${listos} de ${g.ramos.length} inscritos`:`${listos} de ${g.ramos.length} inscritos`):(!g.ramos.some(r=>r.nrc)?'Marca cada ramo cuando quede inscrito.':'Copia cada NRC y marca el ramo cuando quede inscrito.')}</p>
+      ${g.manual?'':proximoCuposHTML(proximoFilasDeGuardado(g))}
       <ul class="ah-ramos">${g.ramos.map((r,i)=>`<li class="ah-ramo${inscritos.has(r.sigla)?' hecho':''}">
         <input type="checkbox" class="px-inscrito" id="ah-ins-${i}" data-ah-ins="${esc(r.sigla)}" data-ah-i="${i}" ${inscritos.has(r.sigla)?'checked':''}/>
-        <label for="ah-ins-${i}"><span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span><span class="ah-ramo-nombre">${esc(r.nombre||r.sigla)}</span>${g.manual?(r.sigla!==armadorManualClave('',r.nombre)?`<span class="ah-ramo-meta px-num">${esc(r.sigla)}</span>`:''):`<span class="ah-ramo-meta px-num">${esc(r.sigla)} · Secc. ${esc(r.seccion)}</span>`}</label>
-        ${g.manual?'':`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(r.nrc)}" data-ah-sigla="${esc(r.sigla)}" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.sigla)}"><span class="px-nrc-texto">NRC ${esc(r.nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`}</li>`).join('')}</ul>
-      ${g.manual?'':'<button type="button" class="btn-cancel ah-copiar" data-ah-copiar>Copiar todos los NRC</button>'}`;
+        <label for="ah-ins-${i}"><span class="px-color ${proximoClaseColor(r.sigla,orden)}" aria-hidden="true"></span><span class="ah-ramo-nombre">${esc(r.nombre||r.sigla)}</span>${g.manual?(r.sigla!==armadorManualClave('',r.nombre)?`<span class="ah-ramo-meta px-num">${esc(r.sigla)}${Number.isInteger(r.seccion)?` · Secc. ${r.seccion}`:''}</span>`:''):`<span class="ah-ramo-meta px-num">${esc(r.sigla)} · Secc. ${esc(r.seccion)}${esc(armaHorarioCuposTexto(c.ramos[i]))}</span>`}</label>
+        ${!r.nrc?'':`<button type="button" class="px-nrc-btn px-num" data-ah-nrc="${esc(r.nrc)}" data-ah-sigla="${esc(r.sigla)}" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.sigla)}"><span class="px-nrc-texto">NRC ${esc(r.nrc)}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`}</li>`).join('')}</ul>
+      ${c.avisos.length?`<ul class="px-avisos">${c.avisos.map(a=>`<li>${esc(proximoAvisoHorario(a))}</li>`).join('')}</ul>`:''}
+      ${!g.ramos.some(r=>r.nrc)?'':'<button type="button" class="btn-cancel ah-copiar" data-ah-copiar>Copiar todos los NRC</button>'}`;
   }
   caja.innerHTML=`${segmentos}${cuerpo}${typeof enAppNativa==='function'&&enAppNativa()?'<p class="ah-nota">El armador es más cómodo en un computador: entra a gradehub.cl con tu cuenta.</p>':''}`;
   caja.querySelectorAll('[data-ah-plan]').forEach(b=>b.addEventListener('click',()=>{armaHorarioSel=b.dataset.ahPlan;pintarArmaHorario();}));
@@ -107,5 +111,31 @@ function pintarArmaHorario(){
   caja.querySelectorAll('[data-ah-nrc]').forEach(b=>b.addEventListener('click',()=>proximoCopiarUno(b.dataset.ahNrc,b.dataset.ahSigla,b)));
   caja.querySelectorAll('[data-ah-ins]').forEach(x=>x.addEventListener('change',()=>{proximoMarcarInscrito(g.id,x.dataset.ahIns,x.checked);pintarArmaHorario();
     document.getElementById('ah-ins-'+x.dataset.ahI)?.focus();}));
+  if(g&&!g.manual)armaHorarioTraerCupos(g);
   return true;
+}
+// Cupos de ahora de la sección del plan (revisión de la toma 2027-1, 21-12):
+// el día de la toma el plan guardado decía «Secc. 1» aunque ya no tuviera cupos.
+function armaHorarioCuposTexto(r){
+  const s=r&&r.secciones&&r.secciones[0];
+  if(!s)return '';
+  if(s.noEsta)return ' · ya no está';
+  return proximoCuposTexto(s.cupos,r.sigla);
+}
+// Trae la oferta de las siglas del plan si es del período que se arma y está
+// vieja; al llegar, repinta. Un intento por minuto como máximo, para que un
+// error de red no quede pidiendo en cada repintado.
+let _ahCuposIntento=0;
+function armaHorarioTraerCupos(g){
+  if(typeof proximoCargarSecciones!=='function'||g.periodo!==proximoPeriodo())return;
+  const dueno=proximoDueno();
+  if(_proximo.dueno!==dueno)_proximo=proximoEstadoInicial(dueno);
+  const plan=_proximo,siglas=g.ramos.map(r=>r.sigla).filter(s=>!proximoSeccionesFrescas(plan,g.periodo,s));
+  // Sin cliente todavía (la app recién abre) no cuenta como intento.
+  if(!siglas.length||Date.now()-_ahCuposIntento<60e3||(!proximoOferta()&&!proximoCliente()))return;
+  _ahCuposIntento=Date.now();
+  proximoCargarSecciones(plan,g.periodo,siglas).then(()=>{
+    if(plan!==_proximo||!armaHorarioActivo()||armaHorarioPlan()?.id!==g.id)return;
+    if(siglas.some(s=>proximoTieneSecciones(plan,g.periodo,s)))pintarArmaHorario();
+  });
 }

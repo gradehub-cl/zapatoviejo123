@@ -42,6 +42,12 @@ eq('"-1" no es nota', run('parseNota("-1")'), NaN);
 eq('un 62 se muestra sin decimal', run('fmtNota(62)'), '62');
 eq('un 62,5 conserva el suyo', run('fmtNota(62.5)'), '62,5');
 eq('el mensaje de error habla de su escala', run('rangoNotasTexto()'), 'entre 0 y 100');
+eq('la etiqueta del campo también', run('etiquetaNotaEntrada()'), 'Nota (0 – 100)');
+run(`S.historial=[{id:'h',label:'2026-1',ramos:[{id:'r',nombre:'Cálculo',categorias:[{id:'c',nombre:'Certamen',peso:100,directNota:true,notas:[{id:'n',valor:62}]}]}]}];openEditHistRamoModal('h','r')`);
+const modalHist = run("document.getElementById('modal-content').innerHTML");
+chk('historial: el promedio final se rotula 0 – 100', /Promedio final \(0 – 100\)/.test(modalHist) && !/1,0 – 7,0/.test(modalHist));
+chk('historial: la etiqueta apunta al campo', /for="m-hist-avg"/.test(modalHist));
+chk('historial: el ejemplo es de su escala', /placeholder="Ej: 55"/.test(modalHist));
 
 console.log('\n=== USM: semáforo ===');
 eq('54,9 reprueba', run('nivelNota(54.9)'), 'bad');
@@ -119,6 +125,7 @@ for (const t of ['uc', 'fen', 'uandes', 'udd']) {
   eq(`${t}: 5,0 tranquilo`, run('nivelNota(5)'), 'good');
   eq(`${t}: un 6 se muestra 6,0`, run('fmtNota(6)'), '6,0');
   eq(`${t}: el rango del mensaje`, run('rangoNotasTexto()'), 'entre 1,0 y 7,0');
+  eq(`${t}: la etiqueta del campo`, run('etiquetaNotaEntrada()'), t === 'uc' ? 'Nota (1,0 – 7,0, D, A o R)' : 'Nota (1,0 – 7,0)');
   eq(`${t}: la necesaria sube a la décima`, run('nfNecesaria(3.80357)'), '3,9');
   eq(`${t}: el simulador topa en 7,0`, run('simGlobalNormaliza(55)'), 7);
   eq(`${t}: 20 de 50 con 50 % sigue siendo 3,4`, run('notaDesdePuntaje(20,50,50)'), 3.4);
@@ -128,6 +135,9 @@ for (const t of ['uc', 'fen', 'uandes', 'udd']) {
   chk(`${t}: el simulador sigue en 1,0–7,0`, /placeholder="1,0–7,0( o D\/A\/R)?"/.test(run("simCampoNotaHTML(S.ramos[0],S.ramos[0].categorias[0],null,0,null,false)")));
 }
 run("S.tenant='uc'");
+eq('uc: sin conceptos la etiqueta es la de siempre', run("etiquetaNotaEntrada('fen')"), 'Nota (1,0 – 7,0)');
+run(`openEditHistRamoModal('h','r')`);
+chk('uc: el historial sigue en 1,0 – 7,0', /Promedio final \(1,0 – 7,0\)/.test(run("document.getElementById('modal-content').innerHTML")));
 cerca('uc: con 5,0 y 3,0 falta 3,875 en el último', necesita(5, 3, null), 3.875);
 chk('uc: con 1,0 y 1,0 ya no alcanza', necesita(1, 1, null) > 7);
 const colores = []; for (let c = 100; c <= 700; c++) colores.push(run(`notaEnEscalaComun(${c / 100})===${c / 100}`));

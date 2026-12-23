@@ -3,6 +3,7 @@ package cl.gradehub.app;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
@@ -10,6 +11,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -46,11 +48,15 @@ import org.json.JSONObject;
 // Nunca se imita a la app oficial de Moodle ni se usa login/token.php.
 //
 // En Android las cookies de las vistas web son de toda la app: «Cerrar sesión
-// de Webcursos» y salir de GradeHub borran las del sitio.
+// de Webcursos» y salir de GradeHub borran las del sitio y las del inicio de
+// sesión de Microsoft: si quedaran, la siguiente persona entraría a Webcursos
+// con la cuenta anterior sin escribir nada.
 @CapacitorPlugin(name = "GradeHubMoodle")
 public final class GradeHubMoodle extends Plugin {
     // Lista cerrada: los `host` de NOTAS_PORTAL_POR_TENANT (src/data/carreras.js).
     static final Set<String> SITIOS = Set.of("webc.uai.cl");
+    // Donde Microsoft guarda la sesión de la cuenta de la U.
+    static final Set<String> SITIOS_LOGIN = Set.of("login.microsoftonline.com", "login.microsoft.com", "login.live.com");
     static final int CURSOS_MAX = 30;
     static final int TABLA_MAX = 300_000;
     static final int RESPUESTA_MAX = 2_500_000;
@@ -241,18 +247,29 @@ return JSON.stringify({cursos: cursos, eventos: eventos, avisos: avisos});
     public void olvidar(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             CookieManager cookies = CookieManager.getInstance();
-            for (String sitio : SITIOS) {
-                String url = "https://" + sitio;
-                String todas = cookies.getCookie(url);
-                if (todas == null) continue;
-                for (String par : todas.split(";")) {
-                    String nombre = par.split("=", 2)[0].trim();
-                    if (!nombre.isEmpty()) cookies.setCookie(url, nombre + "=; Max-Age=0; Path=/");
-                }
-            }
+            for (String sitio : SITIOS) borrarCookies(cookies, sitio);
+            for (String sitio : SITIOS_LOGIN) borrarCookies(cookies, sitio);
             cookies.flush();
             call.resolve();
         });
+    }
+
+    // getCookie no dice de qué dominio es cada una: se vence la del sitio y la
+    // compartida con sus dominios de arriba. Sin Secure, Chromium no deja tocar
+    // las «__Host-» ni las «__Secure-».
+    private static void borrarCookies(CookieManager cookies, String sitio) {
+        String url = "https://" + sitio;
+        String todas = cookies.getCookie(url);
+        if (todas == null) return;
+        for (String par : todas.split(";")) {
+            String nombre = par.split("=", 2)[0].trim();
+            if (nombre.isEmpty()) continue;
+            String vencida = nombre + "=; Max-Age=0; Path=/; Secure";
+            cookies.setCookie(url, vencida);
+            for (String dominio = sitio; dominio.indexOf('.') > 0; dominio = dominio.substring(dominio.indexOf('.') + 1)) {
+                cookies.setCookie(url, vencida + "; Domain=" + dominio);
+            }
+        }
     }
 
     static JSObject proyectar(JSONObject datos) {
@@ -325,7 +342,10 @@ return JSON.stringify({cursos: cursos, eventos: eventos, avisos: avisos});
         final boolean[] leyendo = {false};
         final Handler reloj = new Handler(Looper.getMainLooper());
 
-        Dialog d = new Dialog(getActivity(), android.R.style.Theme_DeviceDefault_DayNight_NoActionBar);
+        // El tema que sigue al modo oscuro existe desde Android 10; la app parte en el 7.
+        Dialog d = new Dialog(getActivity(), Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+            ? android.R.style.Theme_DeviceDefault_DayNight : android.R.style.Theme_DeviceDefault_Light_NoActionBar);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialogo = d;
 
         LinearLayout raiz = new LinearLayout(getContext());

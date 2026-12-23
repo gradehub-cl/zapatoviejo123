@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Con cinco personas que reportan la misma pauta, el consenso se ofrece como
 // una del catálogo: aparece en el buscador diciendo cuántos la respaldan y se
 // carga al agregar el ramo. Una pauta de programa siempre manda. Los datos son

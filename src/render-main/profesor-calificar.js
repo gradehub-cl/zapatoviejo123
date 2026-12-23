@@ -1,10 +1,6 @@
-function etiquetaProfesor(id){
-  const e=(typeof PROFESOR_ETIQUETAS!=='undefined'?PROFESOR_ETIQUETAS:[]).find(x=>x.id===id);
-  return e?e.texto:'';
-}
 function htmlResumenCalificacion(estado){
   const total=Math.max(0,Number(estado&&estado.total)||0),promedio=estado&&estado.promedio!=null?Number(estado.promedio):NaN;
-  return total>=3&&promedio>=1&&promedio<=5?` · <span class="calif-linea"><span class="calif-estrella-ficha" aria-hidden="true">★</span> <strong>${promedio.toFixed(1)}</strong><span class="calif-sr"> de 5</span></span>`:'';
+  return total>=3&&promedio>=1&&promedio<=5?` <span class="calif-linea"><span class="calif-estrella-ficha" aria-hidden="true">★</span> <strong>${promedio.toFixed(1)}</strong><span class="calif-sr"> de 5</span></span>`:'';
 }
 function payloadCalificacion(contexto,estrellas,etiquetas,otros=[]){
   const validas=new Set((typeof PROFESOR_ETIQUETAS!=='undefined'?PROFESOR_ETIQUETAS:[]).map(x=>x.id));

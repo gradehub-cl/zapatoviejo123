@@ -1,5 +1,13 @@
 # Auditoría de cierre 2026-2
 
+> Foto del 2026-11-02. Las tres brechas que describe ya se arreglaron: el PPA de
+> la UAI ([uai-ppa-exclusiones](uai-ppa-exclusiones.md)), el examen mínimo UDD en
+> pautas manuales ([udd-examen-manual](udd-examen-manual.md)) y la sustitución por
+> el examen ([examen-sustitucion-udd](examen-sustitucion-udd.md)). De los tres
+> reproductores de `tests/auditoria/`, solo `udd-examen-reemplazo.cjs` sigue
+> fallando, porque arma la compuerta antigua, sin `efecto:'reemplazar'`; la prueba
+> vigente es `tests/examen-reemplazo.test.js`.
+
 Revisión de código y fuentes al **2026-11-02**. No certifica todo programa de
 cada universidad. No se consultaron notas ni identidades reales. Las pautas son
 de período/sección concreta; los ejemplos de mecanismo son sintéticos.

@@ -1,7 +1,11 @@
 # Programas PDF: revisión de acceso y borrado
 
 Reabierta el 12 de noviembre de 2026 por la incorporación de documentos privados.
-Pruebas con cuentas, archivos y notas sintéticas; SQL sin aplicar a producción.
+Pruebas con cuentas, archivos y notas sintéticas.
+
+> Actualizado el 2026-12-22. El envío ya funciona en producción: el 10-12-2026
+> había PDFs reales en la cola (#1669). La lectura con IA la dispara quien sube el
+> archivo, no un admin (#1669 y #1845).
 
 ## Datos y acceso
 
@@ -11,9 +15,8 @@ Pruebas con cuentas, archivos y notas sintéticas; SQL sin aplicar a producción
   revisan en el dispositivo con el mismo pdf.js de la ficha académica. Un escaneo
   se acepta con aviso. No se extraen ni envían líneas como telemetría.
 - El PDF completo puede contener datos personales impresos por la universidad.
-  Solo el dueño y administradores con MFA pueden descargarlo. La revisión y la
-  publicación de la pauta son pasos humanos separados: subir o marcar «Publicado»
-  no escribe presets ni el consenso.
+  Solo el dueño y administradores con MFA pueden descargarlo. Subirlo no
+  escribe presets ni el consenso.
 - `programas_enviados` tiene RLS y FK a `auth.users ON DELETE CASCADE`. El dueño
   consulta solo sus filas; no hay INSERT/UPDATE/DELETE directo para estudiantes.
   La RPC fija al usuario desde `auth.uid()`, nunca desde parámetros del cliente.
@@ -82,9 +85,9 @@ Reaplicar este SQL al final si se reinstalan bases que cambien permisos.
 - `tests/programas-pdf.navegador.cjs`: HTML y funciones reales con pdf.js local,
   CSP de producción y servicios simulados; conserva notas y pauta existentes.
 
-No se ha ejecutado contra Storage de producción. La prueba del selector en la
-app iOS instalada queda pendiente: el simulador existe, pero no está disponible
-como superficie de interacción en esta sesión. No se reemplazó ninguna app ni
+Al 12-11-2026 no se había ejecutado contra Storage de producción ni se había
+probado el selector en la app iOS instalada: el simulador no estaba disponible
+en esa sesión. No se reemplazó ninguna app ni
 se usó una cuenta existente del simulador. Tampoco se añade recepción mediante
 Share Extension desde Mail/Drive; el selector nativo de archivos sigue siendo
 el punto de entrada.
@@ -95,33 +98,36 @@ el punto de entrada.
   período vigentes. Se usa el ramo completo solo si su coordinación está
   registrada, y la sección exacta cuando hay un programa por sección. El
   catálogo inicial incluye programas y secciones con evidencia explícita.
-  Un programa sin identidad suficiente entra a revisión manual sin gastar API.
-- En Admin, descarga y revisa que el programa corresponda a la sigla, período y
-  sección. Revisa que no incluya datos personales. «Confirmar archivo y extraer»
-  ejecuta primero el lector de texto en el dispositivo del moderador. Ante un
-  caso ambiguo o escaneado, la función envía el PDF al proveedor configurado
-  solo si la persona confirmó «Subir programa» con el aviso de procesamiento visible.
+  Un ramo sin sigla usa una clave propia del envío: su lectura queda privada
+  para quien lo subió.
+- La función envía el PDF al proveedor configurado solo si la persona lo autorizó
+  al subirlo (`autoriza_ia`). Sin ese permiso responde `sin_autorizacion` y las
+  ponderaciones se escriben a mano. Solo el dueño que autorizó o un Admin con MFA
+  pueden pedir la lectura (`programa_ia_puede_leer`).
+- Nadie del equipo revisa el PDF antes de la lectura. En Admin → Programas se ve
+  en qué quedó cada una y se puede descargar el archivo o ver la lectura.
 - Una reserva en Postgres cubre la universidad, sigla, período y sección
   canónica. El índice único y el bloqueo por ramo se aplican también cuando dos
   envíos llegaron antes de saber si el ramo era coordinado. El cupo mensual
-  limita llamadas al proveedor en horario de Chile. Las lecturas locales no
-  consumen cupo. Un corte tras la reserva pagada se deriva a revisión manual,
-  porque la API puede haber alcanzado a facturarlo.
+  limita llamadas al proveedor en horario de Chile. Un corte tras la reserva
+  pagada se deriva a revisión manual, porque la API puede haber alcanzado a
+  facturarlo.
 - La función devuelve el resultado académico y los estados de la extracción. A la API se manda el PDF académico con un nombre
   genérico y sin datos del perfil. Tanto la descarga como las RPC de reserva
-  usan la sesión de Admin con MFA, sin una clave elevada de Supabase.
-- La propuesta se muestra inicialmente a su dueño y a Admin. Para compartirla,
-  Admin debe cotejar páginas y pesos y usar «Compartir sugerencia revisada».
-  Se conserva solo la propuesta académica aprobada y la constancia del intento
-  si se elimina la cuenta. El PDF y el resultado privado se borran junto con
+  usan la sesión de quien pide la lectura, sin una clave elevada de Supabase.
+- La propuesta se muestra a su dueño, que la revisa en la ficha del ramo, y a
+  Admin. La app ya no tiene cómo compartirla: `programa_ia_publicar` y `p_local`
+  siguen en el SQL sin uso. Si se elimina la cuenta queda la constancia del
+  intento. El PDF y el resultado privado se borran junto con
   el envío. El resultado es una sugerencia editable que requiere guardar desde
   el editor habitual.
 - Instalar `supabase/programas_enviados.sql` de esta versión y después
   `supabase/programas_ia.sql`. La ruta nueva es `/programa-sugerir`.
-  La consulta local y la revisión manual funcionan con la API externa desactivada.
-- Antes de habilitar el proveedor, documentar en la política de privacidad
-  qué servicio procesará los PDFs, su tratamiento y su retención. En Cloudflare
-  Pages definir `PROGRAMAS_IA_PROVEEDOR` (`anthropic` u `openai`),
+  Con la API externa desactivada, el envío funciona y las ponderaciones se
+  escriben a mano.
+- `privacidad.html` nombra a Anthropic como quien procesa los PDFs. Antes de
+  cambiar de proveedor, documentar ahí cuál será, su tratamiento y su retención.
+  En Cloudflare Pages definir `PROGRAMAS_IA_PROVEEDOR` (`anthropic` u `openai`),
   `PROGRAMAS_IA_MODELO` (con PDF y salida estructurada; `claude-haiku-5-5`),
   opcionalmente `PROGRAMAS_IA_MODELO_RESPALDO` (`claude-sonnet-5-5`),
   `PROGRAMAS_IA_CUPO_MENSUAL` y el secreto `PROGRAMAS_IA_CLAVE`. El cupo cuenta
@@ -132,8 +138,9 @@ el punto de entrada.
   máximo de 16000 tokens de salida, porque los modelos actuales razonan antes
   de responder. Criterio e instrucción medidos el 04-12-2026 con 20 programas
   reales: Haiku ~US$0,0035 y Sonnet ~US$0,05 por programa.
-- Protección de gasto (07-12-2026): solo un Admin con MFA dispara la lectura,
-  una por ramo y sección; las páginas las declara el teléfono, así que tras
+- Protección de gasto (07-12-2026): una lectura por ramo y sección, dentro de los
+  cinco envíos al mes por persona y del cupo mensual; las páginas las declara
+  el teléfono, así que tras
   reservar la función mide el PDF con `count_tokens` de Anthropic (gratis) y,
   si pasa de 80.000 tokens o no se pudo medir, no llama al modelo y deja la
   lectura en revisión manual. La key va en una workspace propia de la consola

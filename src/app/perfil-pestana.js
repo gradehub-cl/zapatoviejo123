@@ -55,6 +55,7 @@ const PERFIL_ACCIONES={
   webcursos:()=>openSettings('webcursos',{volverA:'Perfil'}),
   // Visto el Wrapped, se vuelve a ver desde acá (Lucas, 2026-12-15).
   wrapped:()=>{if(typeof abrirWrapped==='function')abrirWrapped();},
+  'wrapped-hoja':()=>{if(typeof abrirWrapped==='function')abrirWrapped(true);},
   apariencia:()=>openSettings('apariencia',{volverA:'Perfil'}),
   avisos:()=>openSettings('avisos',{volverA:'Perfil'}),
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),
@@ -74,6 +75,7 @@ const PERFIL_ACCIONES={
   calculadora:()=>openCalculadoraApp(),
   ficha:()=>openAvanceCurricular(),
   miuc:()=>traerTodoDePortalUC(),
+  fen:()=>traerTodoDeFEN(),
   horario:()=>abrirImportarHorarioBuscacursos(),
   // Como en Ajustes de iOS: cerrar sesión se confirma, porque un toque por
   // error te saca de la app. Las notas quedan en la cuenta.
@@ -132,7 +134,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conPortalNotas='',conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conPortalNotas='',conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -140,6 +142,8 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conHorario=f
   const semestre=[['academico','Universidad y carrera'],['calendario','Calendario']];
   // Mi UC primero: con un login trae el semestre y los semestres pasados (portal-uc.js).
   if(conMiUC)semestre.unshift(['miuc','Traer todo desde Mi UC']);
+  // Lo mismo en la FEN, desde Docencia Web (fen-docencia.js).
+  if(conFEN)semestre.unshift(['fen','Traer todo desde la FEN']);
   if(conCanvas)semestre.push(['canvas','Canvas']);
   if(conPortalNotas)semestre.push(['webcursos',conPortalNotas]);
   if(hayRamos)semestre.push(['archivar','Archivar semestre']);
@@ -180,6 +184,7 @@ function renderPerfil(){
     conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),conSesion,
     conMiUC:typeof portalUCDisponible==='function'&&portalUCDisponible(),
+    conFEN:typeof fenDocenciaDisponible==='function'&&fenDocenciaDisponible(),
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
     conPortalNotas:typeof moodleNotasDisponible==='function'&&moodleNotasDisponible()?portalNotasTenant().nombre:'',
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),

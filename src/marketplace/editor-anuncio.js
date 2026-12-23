@@ -271,7 +271,7 @@ function renderBorradorProfesor(raiz,anuncio,{pendiente=false,admin=false,profes
       estado.textContent='Borrador recuperado. Puedes seguir editándolo.';
     }catch(e){
       if(!form.isConnected)return;
-      estado.textContent='No pudimos recuperar tu campaña. Reintenta antes de guardar para conservar sus días y su tope.';
+      estado.textContent='No pudimos recuperar tu campaña. Intenta de nuevo antes de guardar para conservar sus días y su tope.';
       if(reintentarCampana)reintentarCampana.hidden=false;
     }
   };

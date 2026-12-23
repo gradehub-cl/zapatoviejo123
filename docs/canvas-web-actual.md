@@ -1,5 +1,12 @@
 # Canvas web: reemplazo de #689
 
+> Registro de noviembre de 2026 (#957). Hoy el calendario .ics también sirve para
+> la FEN y la UAndes, y se usa en la app cuando no hay conector nativo para esa
+> universidad: los hosts están en `CANVAS_ICS_POR_TENANT`
+> (`src/data/creditos.js`) y en `functions/canvas-calendario.js`, y tienen que
+> coincidir. El token ya no es exclusivo del iPhone: también lo usan Android y,
+> cifrado en el servidor, el agente (`functions/canvas-conexion.js`).
+
 Sobre main actualizado con #954. No depende de la PR nativa: la conexión web usa la fuente de calendario; el token personal de API sigue exclusivamente en iPhone. La foto del horario no sustituye traer fechas. El emparejamiento y la revisión común de #806 se conservan.
 
 En Ajustes → Calendario, una cuenta estudiante UC con sesión ve Canvas UC fuera de la app nativa. Se puede conectar con la URL de la fuente, actualizar o desconectar con confirmación. Se acepta webcal como entrada y se normaliza a HTTPS. Las fechas se revisan antes de confirmar: no se importan notas, ponderaciones ni se pisan fechas guardadas.
