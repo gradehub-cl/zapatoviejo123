@@ -66,6 +66,9 @@ function conPendientesNoPosteriores(r,e,x){
     if(!antes(c))return;
     c.notas.push({id:'hipotetica-'+c.id,nombre:c.nombre,peso:1,valor:x});toco=true;
   });
+  // El porcentaje que falta agregar no tiene fecha: tampoco se sabe que venga después.
+  const completo=calculoRamo.conPesoSinDeclarar(r,x);
+  if(completo!==r){r.categorias=completo.categorias;toco=true;}
   return toco?r:null;
 }
 // `ramosContexto` son los ramos donde buscar el vinculado (el laboratorio de
