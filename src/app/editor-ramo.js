@@ -23,7 +23,7 @@ function camposNotaFinalRamo(r){
   const modo=gh_modoRedondeoFinal(r)||'',oficial=notaRegistradaRamo(r);
   const opciones=[['',redondeoDelPrograma(r)?.final?'Según el programa':'Según mi universidad'],['normal','Normal'],['arriba','Hacia arriba'],['truncar','Truncar']];
   return `<label class="modal-label" for="m-ramo-redondeo">Redondeo de la nota final</label>
-    <div class="modal-input"><select id="m-ramo-redondeo" aria-describedby="m-ramo-redondeo-ayuda" style="min-height:44px;width:100%;padding:10px 13px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:10px">${opciones.map(([v,n])=>`<option value="${v}"${v===modo?' selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="modal-input"><select id="m-ramo-redondeo" aria-describedby="m-ramo-redondeo-ayuda" style="min-height:44px;width:100%;padding:10px 13px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:8px">${opciones.map(([v,n])=>`<option value="${v}"${v===modo?' selected':''}>${n}</option>`).join('')}</select></div>
     <p class="exigencia-ayuda" id="m-ramo-redondeo-ayuda">Se aplica a la décima de la nota final del ramo.</p>
     <label class="modal-label" for="m-ramo-nota-oficial">Nota final oficial (opcional)</label>
     <div class="modal-input"><input type="text" id="m-ramo-nota-oficial" inputmode="decimal" maxlength="6" value="${oficial===null?'':fmtNotaRamo(r,oficial)}" placeholder="${esc(ejemploNotaEntrada(S.tenant))}" autocomplete="off" aria-describedby="m-ramo-nota-oficial-ayuda m-ramo-nota-oficial-error"/></div>
@@ -141,7 +141,7 @@ function selectorExclusionPromedio(r,id){
   const regla=gh_reglasNota(r.origen?.tenant||r.cierre?.tenant||S.tenant).promedioAcademico;
   if(!regla)return '';
   const opciones=[['','Incluido'],['educacion_fisica','Educación Física'],['extraprogramatica','Extraprogramática'],['convalidada','Convalidada']];
-  return `<label class="modal-label" for="${id}">Promedio académico</label><div class="modal-input"><select id="${id}" style="min-height:44px;width:100%;padding:10px 13px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:10px">${opciones.filter(([v])=>!v||regla.exclusiones.includes(v)).map(([v,n])=>`<option value="${v}"${r.exclusionPromedio===v?' selected':''}>${n}</option>`).join('')}</select></div>`;
+  return `<label class="modal-label" for="${id}">Promedio académico</label><div class="modal-input"><select id="${id}" style="min-height:44px;width:100%;padding:10px 13px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:8px">${opciones.filter(([v])=>!v||regla.exclusiones.includes(v)).map(([v,n])=>`<option value="${v}"${r.exclusionPromedio===v?' selected':''}>${n}</option>`).join('')}</select></div>`;
 }
 function guardarExclusionPromedio(r,id){
   const campo=document.getElementById(id);if(!campo)return;

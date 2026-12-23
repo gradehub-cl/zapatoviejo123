@@ -76,6 +76,20 @@ function periodoBuscacursosUc(codigo){
   if(!m)return null;
   return m[2]==='v'?`${Number(m[1])-1}-3`:codigo;
 }
+// Los bloques de una sección de BuscaCursos, venga del catálogo o pegada.
+function celdasDeSeccionUC(fila){
+  const celdas=[];
+  (Array.isArray(fila.horario)?fila.horario:[]).forEach(b=>{
+    const mod=Number(b&&b.modulo);
+    if(!b||!Array.isArray(b.dias)||!MODULOS_HORARIO_POR_TENANT.uc[mod])return;
+    const tipo=TIPOS_BUSCACURSOS[String(b.tipo||'').toUpperCase()]||'';
+    // BuscaCursos escribe «SIN SALA» cuando todavía no hay sala asignada (la
+    // mitad de los bloques de 2026-2): eso no es una sala.
+    const sala=typeof b.sala==='string'&&!/^(sin sala|por asignar|sin asignar|por definir|-+)$/i.test(b.sala.trim())?b.sala.trim().slice(0,100):'';
+    b.dias.filter(d=>DIAS_HORARIO.some(([k])=>k===d)).forEach(dia=>celdas.push({dia,mod,tipo,sala}));
+  });
+  return celdas;
+}
 async function proponerHorarioDesdeCatalogo({tenant,sigla,seccion,periodo}={}){
   if(tenant!=='uc'||!sigla||seccion==null||_buscacursosNoDisponible)return null;
   const cliente=typeof supabaseClient!=='undefined'?supabaseClient:null;
@@ -90,16 +104,7 @@ async function proponerHorarioDesdeCatalogo({tenant,sigla,seccion,periodo}={}){
     }
     const fila=(Array.isArray(data)?data:[]).find(f=>f&&String(f.sigla||'').toUpperCase()===String(sigla).toUpperCase()&&Number(f.seccion)===Number(seccion));
     if(!fila)return null;
-    const celdas=[];
-    (Array.isArray(fila.horario)?fila.horario:[]).forEach(b=>{
-      const mod=Number(b&&b.modulo);
-      if(!b||!Array.isArray(b.dias)||!MODULOS_HORARIO_POR_TENANT.uc[mod])return;
-      const tipo=TIPOS_BUSCACURSOS[String(b.tipo||'').toUpperCase()]||'';
-      // BuscaCursos escribe «SIN SALA» cuando todavía no hay sala asignada (la
-      // mitad de los bloques de 2026-2): eso no es una sala.
-      const sala=typeof b.sala==='string'&&!/^(sin sala|por asignar|sin asignar|por definir|-+)$/i.test(b.sala.trim())?b.sala.trim().slice(0,100):'';
-      b.dias.filter(d=>DIAS_HORARIO.some(([k])=>k===d)).forEach(dia=>celdas.push({dia,mod,tipo,sala}));
-    });
+    const celdas=celdasDeSeccionUC(fila);
     const profesores=(Array.isArray(fila.profesores)?fila.profesores:[]).filter(x=>typeof x==='string'&&x.trim()&&!/^sin informar$/i.test(x.trim())).map(x=>x.trim().slice(0,100));
     return {celdas,profesores};
   }catch(e){return null;}

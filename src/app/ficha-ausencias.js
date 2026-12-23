@@ -8,6 +8,7 @@
 // la barra de pestañas tiene su propio nombre y se queda quieta. Sin soporte
 // (iOS 17 o anterior) cambia de golpe, como antes; con movimiento reducido, un
 // fundido. En la web no se usa.
+let _navEnCurso=null;
 let _navTransicion=0;
 function transicionNativa(sentido,cambio){
   const raiz=typeof document!=='undefined'&&document.documentElement;
@@ -25,11 +26,17 @@ function transicionNativa(sentido,cambio){
   // «Skipping view transition…» después de atrapar `finished` (errores_app,
   // 11 a 18-dic, 12 personas). Un error de `cambio` sale una sola vez, por
   // `finished`; `ready` y `updateCallbackDone` se callan.
-  const t=document.startViewTransition(cambio);
+  const t=_navEnCurso=document.startViewTransition(cambio);
   if(t&&t.ready&&typeof t.ready.catch==='function')t.ready.catch(()=>{});
   if(t&&t.updateCallbackDone&&typeof t.updateCallbackDone.catch==='function')t.updateCallbackDone.catch(()=>{});
-  t.finished.catch(e=>{if(!e||!/^(AbortError|InvalidStateError)$/.test(e.name))throw e;}).finally(()=>{if(n===_navTransicion)delete raiz.dataset.nav;});
+  t.finished.catch(e=>{if(!e||!/^(AbortError|InvalidStateError)$/.test(e.name))throw e;}).finally(()=>{if(n===_navTransicion){delete raiz.dataset.nav;_navEnCurso=null;}});
 }
+// Mientras dura el recorrido el navegador no le pasa los toques a la pantalla:
+// tocar Volver apenas se abría un ramo no hacía nada por casi medio segundo.
+// Apoyar el dedo termina el recorrido y el toque llega a lo que está debajo
+// (HIG Motion: «Let people cancel motion»).
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')
+  document.addEventListener('pointerdown',()=>{if(_navEnCurso&&_navEnCurso.skipTransition)_navEnCurso.skipTransition();},{capture:true,passive:true});
 // El contenido nuevo de una hoja (Ajustes) entra desde el lado hacia el que se
 // navega; la barra de arriba se queda, como en iOS.
 function entrarDesde(el,sentido){
