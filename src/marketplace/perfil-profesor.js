@@ -40,7 +40,7 @@ async function guardarPerfilProfesor(entrada){
     const {data,error}=await supabaseClient.from('tutor_perfiles').update(valido.datos).eq('user_id',uid)
       .select('nombre_publico'+CAMPOS_PERFIL_PROFESOR+(Object.prototype.hasOwnProperty.call(valido.datos,'ramos_por_universidad')?',ramos_por_universidad':'')+(Object.prototype.hasOwnProperty.call(valido.datos,'en_directorio')?','+CAMPOS_DIRECTORIO:'')).maybeSingle();
     if(uid!==sesionProfesorClase())return {ok:false,error:'La sesión cambió. Vuelve a abrir tu perfil.'};
-    if(faltaColumnaClase(error))return {ok:false,error:'Todavía no podemos guardar el perfil completo. Vuelve a intentarlo en un rato.'};
+    if(faltaColumnaClase(error))return {ok:false,error:'Todavía no podemos guardar el perfil completo. Intenta de nuevo en un rato.'};
     if(error||!data){if(error)console.warn('No se guardó el perfil:',error.code||'',error.message||error);return {ok:false,error:'No pudimos guardar tu perfil. Intenta de nuevo.'};}
     perfilProfesorCache=perfilProfesorCache?{...perfilProfesorCache,...data}:perfilProfesorCache;
     return {ok:true,perfil:data};
@@ -118,7 +118,7 @@ async function guardarBorradorClase(entrada,id){
     // Sin el SQL que acepta $0, el servidor rechaza la clase gratis por su
     // restricción de precio: se dice eso y no "revisa tu conexión".
     if(error&&error.code==='23514'&&valido.datos.precio_clp===0)return {ok:false,campo:'precio_clp',error:'Todavía no podemos guardar clases gratis. Pon un precio por ahora.'};
-    if(error&&error.message==='sin-material')return {ok:false,campo:'tipo',error:'Todavía no podemos guardar material de apoyo. Vuelve a intentarlo en un rato.'};
+    if(error&&error.message==='sin-material')return {ok:false,campo:'tipo',error:'Todavía no podemos guardar material de apoyo. Intenta de nuevo en un rato.'};
     if(error&&error.message==='sin-pack')return {ok:false,campo:'pack_clases',error:'Todavía no podemos guardar packs. Deja vacío el pack y pon el precio por clase por ahora.'};
     if(error&&error.message==='sin-linea-datos')return {ok:false,campo:'linea_datos',error:'Todavía no podemos guardar qué datos van bajo el título. Deja formato, dónde y precio por ahora.'};
     if(error&&error.message==='sin-columnas-nuevas')return {ok:false,campo:'detalles',error:'Todavía no podemos guardar "Otra", un formato vacío ni detalles a medida. Usa las opciones de la lista por ahora.'};
@@ -210,26 +210,6 @@ async function urlFlyerClase(path){
   const {data,error}=await supabaseClient.storage.from('tutor-flyers').createSignedUrl(limpio,60);
   if(error)return '';
   return String(data&&data.signedUrl||'');
-}
-
-async function quitarFlyerClase(anuncioId){
-  const uid=sesionProfesorClase();
-  if(!uid)return {ok:false,error:'Inicia sesión para editar el flyer.'};
-  const abierto=await abrirBorradorClase(anuncioId);
-  if(!abierto.ok)return abierto;
-  if(!abierto.anuncio)return {ok:false,error:'Vuelve el anuncio a borrador antes de quitar el flyer.'};
-  const anterior=abierto.anuncio.flyer_path;
-  if(!anterior)return {ok:true};
-  try{
-    const {data,error}=await supabaseClient.from('tutor_anuncios').update({flyer_path:null})
-      .eq('id',anuncioId).eq('estado','borrador').select('id,flyer_path').single();
-    if(error||!data||data.flyer_path!==null)return {ok:false,error:'No pudimos quitar el flyer. Intenta de nuevo.'};
-    // El anuncio ya no lo muestra aunque falle la limpieza de Storage.
-    try{
-      const {error:borradoError}=await supabaseClient.storage.from('tutor-flyers').remove([anterior]);
-      return borradoError?{ok:true,aviso:'Flyer quitado del anuncio; quedó una copia privada por limpiar.'}:{ok:true};
-    }catch(e){return {ok:true,aviso:'Flyer quitado del anuncio; quedó una copia privada por limpiar.'};}
-  }catch(e){return {ok:false,error:'No pudimos quitar el flyer. Intenta de nuevo.'};}
 }
 
 function telefonoPerfilEscrito(valor){

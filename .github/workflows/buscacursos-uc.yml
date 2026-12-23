@@ -1,19 +1,22 @@
 name: buscacursos-uc
 on:
   schedule:
-    # 03:17 en verano / 02:17 en invierno en Santiago (UTC fijo).
-    - cron: '17 6 * * *'
-    # Meses provisionales de config.mesesTomaUTC; el test exige que coincidan.
-    # La hora 6 ya la cubre el diario: no arrancar dos jobs a la vez.
-    - cron: '17 0-5,7-23 * 1,3,7,8,12 *'
+    # Arranques que solo revisan si hay una lectura pendiente (config en
+    # bin/buscacursos-uc-config.js). Varios al día porque GitHub atrasa o se
+    # salta crons: la lectura diaria se hace en el primero tras las 03:17 Chile.
+    - cron: '17 6,9,12,15 * * *'
+    # Toma 2027-1 (4 al 18 de enero, bloques 08:00-18:00 Chile = UTC-3).
+    # El test exige que cada lectura de toma tenga un arranque en 10 minutos.
+    - cron: '*/10 10-21 4-18 1 *'
   workflow_dispatch:
     inputs:
       periodo:
-        description: 'YYYY-1 o YYYY-2; vacío = actual y siguiente si está publicado'
+        description: 'YYYY-1, YYYY-2 o YYYY-3 (TAV); vacío = actual y siguiente si está publicado (el TAV solo a mano)'
         required: false
         type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: buscacursos-uc
   cancel-in-progress: false
@@ -22,12 +25,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ejecutar: ${{ steps.horario.outputs.ejecutar }}
+      periodo: ${{ steps.horario.outputs.periodo }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - id: horario
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: node bin/buscacursos-uc.js --programado
   acceso:
     # Una prueba manual desde una rama NO recibe el secreto ni toca Supabase.
@@ -66,7 +72,8 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       - name: Leer Buscacursos sin sesión
         env:
-          PERIODO: ${{ inputs.periodo }}
+          # Manual: el elegido. En toma: solo el período que se toma.
+          PERIODO: ${{ inputs.periodo || needs.horario.outputs.periodo }}
         run: |
           args=(--anterior .cache/buscacursos-anterior.json)
           if [[ -n "$PERIODO" ]]; then args+=(--periodo "$PERIODO"); fi

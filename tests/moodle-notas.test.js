@@ -122,7 +122,13 @@ assert.equal(run('programasPendientesMoodle(cursosSint).length'),0,'un ramo con 
 assert.equal(run('JSON.stringify(S)'),antes,'fechas y programas tampoco escriben nada al proponer');
 // El paso de programas reutiliza el lector de siempre con el PDF ya bajado.
 assert.match(leer('src/app/programas-pdf.js'),/function abrirProgramaPdf\(ramoId,inicial=null\)/);
-assert.match(leer('src/app/calendario-importar.js'),/seguirTodoMoodle\(\)/);
+assert.match(leer('src/app/calendario-importar.js'),/seguirFechasMoodle\(revision\)/);
+// Cerrar a medias y después importar un .ics cualquiera no retoma Webcursos.
+run(`pasosCorridos=0;_moodleTodo={cursos:[],revisionFechas:{},pasos:[()=>{pasosCorridos++;return true;}]};seguirFechasMoodle(null);seguirFechasMoodle({});`);
+assert.equal(run('pasosCorridos'),0,'otra importación de fechas no sigue con Webcursos');
+run('seguirFechasMoodle(_moodleTodo.revisionFechas)');
+assert.equal(run('pasosCorridos'),1,'las fechas de Webcursos siguen al paso de programas');
+run('_moodleTodo=null');
 assert.match(leer('src/app/canvas-notas.js'),/seguirTodoMoodle\(\)/);
 
 // El lector nativo es el mismo en iOS y Android, y los sitios de la lista
@@ -144,6 +150,7 @@ if(fs.existsSync(path.join(__dirname,'..',swiftPath))){
     assert.equal(lectorJava[1],lectorSwift[1],'iOS y Android leen lo mismo');
     assert(!lectorJava[1].includes('\\'),'sin barras: el texto es idéntico en Swift y en Java');
     assert(java.includes('Set.of("webc.uai.cl")'));
+    assert(java.includes('"login.microsoftonline.com"')&&java.includes('for (String sitio : SITIOS_LOGIN) borrarCookies(cookies, sitio);'),'cerrar sesión en Android también olvida la cuenta de Microsoft');
     assert(java.includes('public void descargarPrograma(') && swift.includes('name: "descargarPrograma"'),'bajar el programa en las dos apps');
     assert(java.includes('sitio.equalsIgnoreCase(siguiente.getHost())') && swift.includes('url.host?.lowercased() == sitio'),'las cookies no salen del sitio al seguir redirecciones');
     assert(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java').includes('registerPlugin(GradeHubMoodle.class)'));

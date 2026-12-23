@@ -21,6 +21,8 @@ xcuserdata/
 /app.js
 /marketplace.js
 /profesor.js
+/wrapped.js
+/plan-carrera.js
 /app-session.js
 /render-main.js
 /render-agenda.js

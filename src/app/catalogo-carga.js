@@ -15,9 +15,33 @@ function carrerasDeclarables(t,generacion){
 }
 // Los sinónimos solo amplían la búsqueda: elegir una opción conserva su nombre
 // y código canónicos. No crea otra carrera ni reinterpreta una cuenta existente.
+// Primero el texto tal cual; si no, palabra por palabra, como el buscador de
+// universidades: «ingeniería civil informática» tiene que encontrar «Ingeniería
+// Civil en Informática y Computación», e «ing. comercial», «Ingeniería
+// Comercial». Las palabras van todas en el MISMO nombre o alias, y los
+// conectores (de, en, y…) no cuentan, porque nadie los escribe igual.
+const CONECTORES_CARRERA=new Set(['a','al','con','de','del','e','el','en','la','las','los','para','y']);
+function palabrasBusquedaCarrera(texto){return normName(texto||'').replace(/[^a-z0-9]+/g,' ').split(' ').filter(p=>p&&!CONECTORES_CARRERA.has(p));}
 function coincideBusquedaCarrera(carrera,consulta){
   const q=normName(consulta||'');
-  return [carrera.n,...(carrera.alias||[])].some(n=>normName(n).includes(q));
+  const nombres=[carrera.n,...(carrera.alias||[])];
+  if(nombres.some(n=>normName(n).includes(q)))return true;
+  const palabras=palabrasBusquedaCarrera(q);
+  if(!palabras.length)return false;
+  return nombres.some(n=>{const texto=' '+palabrasBusquedaCarrera(n).join(' ');return palabras.every(p=>texto.includes(' '+p));});
+}
+// Con búsqueda, primero la carrera que se llama así, después las que empiezan
+// con lo escrito y al final el resto, cada grupo en su orden de siempre. En la
+// UDD «Derecho» mostraba primero «Bachillerato en Derecho, …»: el novato
+// tocaba la primera y el paso avanza solo, con otra malla.
+function ordenarBusquedaCarreras(lista,consulta){
+  const q=normName(consulta||'');if(!q)return lista;
+  const orden=c=>{
+    const nombres=[c.n,...(c.alias||[])].map(normName);
+    if(nombres.includes(q))return 0;
+    return nombres.some(n=>n.startsWith(q))?1:2;
+  };
+  return lista.map((c,i)=>({c,i,o:orden(c)})).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.c);
 }
 function carrerasFor(t){
   if(t==='uc')return CARRERAS_UC;
@@ -78,6 +102,8 @@ function mallasExtraDe(tenant){
 function siglasExtraDe(tenant){
   if(tenant==='udp'&&typeof SIGLAS_UDP_EXTRA!=='undefined')return SIGLAS_UDP_EXTRA;
   if(tenant==='udd'&&typeof SIGLAS_UDD_EXTRA!=='undefined')return SIGLAS_UDD_EXTRA;
+  if(tenant==='usm'&&typeof SIGLAS_USM_EXTRA!=='undefined')return SIGLAS_USM_EXTRA;
+  if(tenant==='pucv'&&typeof SIGLAS_PUCV_EXTRA!=='undefined')return SIGLAS_PUCV_EXTRA;
   return null;
 }
 // Qué archivo trae las mallas diferidas de cada universidad. Sin entrada acá,
@@ -102,12 +128,16 @@ function cursoMallaUchile(nombre,tenant,carrera){
 // disponibles y siempre deja agregar el ramo a mano. Un fallo acá no puede
 // romper el selector completo.
 const _mallasPendientes={};
-// Query para un archivo que se pide desde JS (mallas, catálogo UC): el SHA del
-// commit en <meta name="gh-version">. Los ?v= del HTML llevan el resumen de su
-// propio archivo y no sirven para otro: el SW no guardaría la copia. HTML
-// viejo sin la meta: el query de app.js, que entonces era el SHA.
-function versionCargaDiferida(){
+// Query para un archivo que se pide desde JS (mallas, catálogo UC, profesor.js):
+// el resumen de su contenido, que el deploy anota en <meta name="gh-diferidos">.
+// Así un deploy que no lo cambió no obliga a bajarlo otra vez. Sin esa lista, el
+// SHA del commit en <meta name="gh-version">; HTML viejo sin ninguna de las
+// dos: el query de app.js, que entonces era el SHA.
+function versionCargaDiferida(archivo){
   try{
+    const lista=(document.querySelector('meta[name="gh-diferidos"]')||{}).content||'';
+    const propia=lista.split(' ').find(x=>x.startsWith(archivo+':'));
+    if(propia&&/:[a-f0-9]{10}$/.test(propia))return '?v='+propia.slice(-10);
     const meta=(document.querySelector('meta[name="gh-version"]')||{}).content||'';
     if(/^[a-f0-9]{7}$/.test(meta))return '?v='+meta;
     const propio=document.querySelector('script[src*="app.js"]');
@@ -122,11 +152,9 @@ function cargarMallasUC(tenant){
   _mallasPendientes[tenant]=new Promise(resolve=>{
     if(mallasExtraDe(tenant))return resolve(true);
     const s=document.createElement('script');
-    // Va con el SHA del commit (<meta name="gh-version">): se pide desde JS y
-    // sin versión el service worker podría servir una copia vieja tras un
-    // deploy. Con esa versión el SW la guarda solo para este deploy. HTML viejo
-    // sin la meta: el query de app.js, que entonces era el SHA.
-    s.src=archivo+versionCargaDiferida();
+    // Con versión: sin ella el service worker podría servir una copia vieja
+    // tras un deploy (ver versionCargaDiferida).
+    s.src=archivo+versionCargaDiferida(archivo);
     s.onload=()=>resolve(true);
     s.onerror=()=>{_mallasPendientes[tenant]=null;resolve(false);};
     document.head.appendChild(s);
@@ -134,35 +162,54 @@ function cargarMallasUC(tenant){
   return _mallasPendientes[tenant];
 }
 
-// El panel de profes (profesor.js: alumnos, anuncios, gráficos) no le sirve a
-// quien solo anota notas: se baja recién cuando alguien abre Profesor, Alumnos
-// o Admin. Con la versión del commit, igual que las mallas. Si no llega, el que
-// llama muestra un aviso y deja reintentar; nada del resto de la app depende de él.
-let _panelProfesorPendiente=null;
-function panelProfesorCargado(){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO['profesor.js']);}
-function cargarPanelProfesor(){
-  if(panelProfesorCargado())return Promise.resolve(true);
-  if(_panelProfesorPendiente)return _panelProfesorPendiente;
-  _panelProfesorPendiente=new Promise(resolve=>{
+// Bundles que no van en index.html: se bajan recién al usarlos, con la versión
+// del commit, igual que las mallas. Uno cortado (sin su marca final) no cuenta
+// como cargado, y si no llega se puede reintentar.
+// - profesor.js (alumnos, anuncios, gráficos): no le sirve a quien solo anota
+//   notas; se baja al abrir Profesor, Alumnos o Admin.
+// - wrapped.js (la presentación del cierre): se baja al ver su tarjeta en Inicio.
+// - plan-carrera.js («Planifica tu carrera»): se baja al abrirlo en Herramientas.
+const _diferidosPendientes={};
+function bundleDiferidoCargado(archivo){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO[archivo]);}
+function cargarBundleDiferido(archivo){
+  if(bundleDiferidoCargado(archivo))return Promise.resolve(true);
+  if(_diferidosPendientes[archivo])return _diferidosPendientes[archivo];
+  return _diferidosPendientes[archivo]=new Promise(resolve=>{
     const s=document.createElement('script');
-    s.src='profesor.js'+versionCargaDiferida();
-    s.onload=()=>{const ok=panelProfesorCargado();if(!ok)_panelProfesorPendiente=null;resolve(ok);};
-    s.onerror=()=>{_panelProfesorPendiente=null;s.remove();resolve(false);};
+    s.src=archivo+versionCargaDiferida(archivo);
+    s.onload=()=>{const ok=bundleDiferidoCargado(archivo);if(!ok)_diferidosPendientes[archivo]=null;resolve(ok);};
+    s.onerror=()=>{_diferidosPendientes[archivo]=null;s.remove();resolve(false);};
     document.head.appendChild(s);
   });
-  return _panelProfesorPendiente;
+}
+// Una entrada a un bundle diferido es una función con el mismo nombre que la
+// de verdad: la baja, y al llegar la de verdad ya la reemplazó en el ámbito
+// global, así que se la llama con los mismos argumentos.
+function llamarDiferido(archivo,entrada,args){
+  return cargarBundleDiferido(archivo).then(ok=>{
+    const real=ok&&globalThis[entrada.name];
+    if(typeof real==='function'&&real!==entrada)return real(...args);
+    try{showToast('No se pudo abrir. Revisa tu conexión e intenta de nuevo.');}catch(e){}
+  });
+}
+function panelProfesorCargado(){return bundleDiferidoCargado('profesor.js');}
+function cargarPanelProfesor(){
+  // Con otra versión ya instalada, profesor.js llegaría de un deploy distinto
+  // al app.js que está corriendo: se pasa entero a la nueva.
+  if(!panelProfesorCargado()&&typeof aplicarActualizacion==='function'&&aplicarActualizacion('al_cargar_panel'))return new Promise(()=>{});
+  return cargarBundleDiferido('profesor.js');
 }
 // Si no llegó: lo dice donde iba el panel y deja reintentar la misma pestaña.
 function pintarPanelProfesorFallido(raiz,tab){
   if(!raiz)return;
-  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.</p>
+  raiz.innerHTML=`<p class="profesor-info">No se pudo abrir el panel. Revisa tu conexión e intenta de nuevo.</p>
     <button type="button" class="btn-secondary" data-accion="showTab" data-args="${argsAccion(tab)}">Reintentar</button>`;
 }
 // Para un clic o una vista que necesita el panel: lo carga y después corre.
 function conPanelProfesor(fn){
   return cargarPanelProfesor().then(ok=>{
     if(ok)return fn();
-    try{showToast('No se pudo abrir el panel. Revisa tu conexión e inténtalo de nuevo.');}catch(e){}
+    try{showToast('No se pudo abrir el panel. Revisa tu conexión e intenta de nuevo.');}catch(e){}
   });
 }
 
@@ -188,9 +235,9 @@ function cargarCursosUC(){
   if(cursosUcExtra())return (_cursosUcPendiente=Promise.resolve(true));
   _cursosUcPendiente=new Promise(resolve=>{
     const s=document.createElement('script');
-    // Igual que las mallas: la versión del commit, para que un HTML nuevo
-    // nunca se mezcle con una copia vieja del catálogo.
-    s.src='cursos-uc.js'+versionCargaDiferida();
+    // Igual que las mallas: con versión, para que un HTML nuevo nunca se
+    // mezcle con una copia vieja del catálogo.
+    s.src='cursos-uc.js'+versionCargaDiferida('cursos-uc.js');
     s.onload=()=>{
       const ok=!!cursosUcExtra();
       if(!ok)_cursosUcPendiente=null;
@@ -210,12 +257,42 @@ function cursoUcCompleto(nombre,sigla){
   // Sin el archivo completo, un curso que llegó del servidor igual aporta su
   // sigla y sus créditos al agregarlo.
   const extra=cursosUcExtra()||_cursosUcRemotos;
-  if(!extra.length)return null;
   const ns=normName(sigla||''),nn=normName(nombre||'');
-  return extra.find(f=>{
+  const fila=extra.find(f=>{
     if(!Array.isArray(f))return false;
     return (ns&&normName(f[0]||'')===ns)||(!ns&&nn&&normName(f[1]||'')===nn);
-  })||null;
+  });
+  if(fila||!nn)return fila||null;
+  // Los que la malla abrevia están en una tabla propia: sirven aunque el
+  // catálogo completo no haya llegado, y solo si la sigla no dice otra cosa.
+  const clave=Object.keys(NOMBRES_MALLA_UC).find(k=>normName(k)===nn);
+  if(clave){
+    const [creditos,propia]=NOMBRES_MALLA_UC[clave];
+    if(!ns||ns===normName(propia))return [propia,clave,creditos];
+  }
+  if(ns)return null;
+  // Sin calce exacto, el mismo nombre sin puntuación («Geomorfología I
+  // Tectonismo…» de la malla es «Geomorfología I: Tectonismo…» del catálogo).
+  // Solo si es uno: un nombre que calza con dos siglas queda sin dato.
+  return indiceUcSinPuntuacion(extra).get(sinPuntuacion(nombre))||null;
+}
+// Índice por nombre sin puntuación, armado una vez por lista: recorrer 13.000
+// filas con una expresión regular en cada consulta sí se notaría en Inicio.
+// Un nombre repetido con siglas distintas queda en null (ambiguo).
+let _indiceUcSinPunt={lista:null,largo:0,mapa:new Map()};
+function indiceUcSinPuntuacion(lista){
+  if(_indiceUcSinPunt.lista===lista&&_indiceUcSinPunt.largo===lista.length)return _indiceUcSinPunt.mapa;
+  const mapa=new Map();
+  for(const f of lista){
+    if(!Array.isArray(f)||!f[1])continue;
+    const k=sinPuntuacion(f[1]);
+    if(!k)continue;
+    const previa=mapa.get(k);
+    if(previa===undefined)mapa.set(k,f);
+    else if(previa&&previa[0]!==f[0])mapa.set(k,null);
+  }
+  _indiceUcSinPunt={lista,largo:lista.length,mapa};
+  return mapa;
 }
 // Los créditos de un ramo escrito a mano que resulta ser uno del catálogo.
 //

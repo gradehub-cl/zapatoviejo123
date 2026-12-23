@@ -11,14 +11,24 @@
 let _navTransicion=0;
 function transicionNativa(sentido,cambio){
   const raiz=typeof document!=='undefined'&&document.documentElement;
-  if(!raiz||!raiz.classList||!raiz.classList.contains('app-nativa')||typeof document.startViewTransition!=='function'){cambio();return;}
+  // Con la app en segundo plano WebKit salta la transición igual y rechaza:
+  // se cambia de golpe, que nadie lo está viendo.
+  if(!raiz||!raiz.classList||!raiz.classList.contains('app-nativa')||typeof document.startViewTransition!=='function'||document.visibilityState==='hidden'){cambio();return;}
   const n=++_navTransicion;
   raiz.dataset.nav=matchMedia('(prefers-reduced-motion: reduce)').matches?'fundido':sentido;
   // Si el tamaño de la pantalla cambia a mitad (girar, teclado), WebKit aborta
   // la transición y `finished` se rechaza: el cambio ya se aplicó igual, así
   // que no es un error (errores_app, dic-2026: «Transition was aborted…»).
   // Un error de verdad dentro de `cambio` sigue saliendo.
-  document.startViewTransition(cambio).finished.catch(e=>{if(!e||!/^(AbortError|InvalidStateError)$/.test(e.name))throw e;}).finally(()=>{if(n===_navTransicion)delete raiz.dataset.nav;});
+  // `ready` también se rechaza cuando la transición se salta o se aborta, y
+  // nadie lo escuchaba: de ahí seguían llegando «Transition was aborted…» y
+  // «Skipping view transition…» después de atrapar `finished` (errores_app,
+  // 11 a 18-dic, 12 personas). Un error de `cambio` sale una sola vez, por
+  // `finished`; `ready` y `updateCallbackDone` se callan.
+  const t=document.startViewTransition(cambio);
+  if(t&&t.ready&&typeof t.ready.catch==='function')t.ready.catch(()=>{});
+  if(t&&t.updateCallbackDone&&typeof t.updateCallbackDone.catch==='function')t.updateCallbackDone.catch(()=>{});
+  t.finished.catch(e=>{if(!e||!/^(AbortError|InvalidStateError)$/.test(e.name))throw e;}).finally(()=>{if(n===_navTransicion)delete raiz.dataset.nav;});
 }
 // El contenido nuevo de una hoja (Ajustes) entra desde el lado hacia el que se
 // navega; la barra de arriba se queda, como en iOS.
@@ -27,6 +37,7 @@ function entrarDesde(el,sentido){
   if(el&&raiz&&raiz.classList&&raiz.classList.contains('app-nativa'))el.classList.add('nav-'+sentido);
 }
 function openRamo(id){
+  if(typeof recordarFocoDelRamo==='function')recordarFocoDelRamo(id);
   currentRamoId=id;
   const r=S.ramos.find(x=>x.id===id);
   track('view_ramo',{del_catalogo:!!(r&&r.origen)});

@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Siguiente paso al archivar (solo app; Lucas, 2026-11-23): la hoja propone
 // subir de semestre y lleva a la toma de ramos. Datos sintéticos.
 const assert=require('assert/strict'),fs=require('fs'),vm=require('vm');
@@ -31,7 +32,8 @@ chk('no pasa del último semestre de la carrera',run('semestreSiguienteCierre({.
 console.log('Archivar en la web también sube de semestre');
 run('enAppNativa=()=>false');estado({});run('prepararArchivoSemestre()');ids['cierre-oficial-0']=Object.assign(el(),{value:''});ids['cierre-oficial-1']=Object.assign(el(),{value:''});
 abiertos.length=0;run('guardarArchivoRevisado()');
-chk('web: sigue ofreciendo calificar, sin hoja nueva',abiertos.join()==='calificar'&&!ids['modal-content'].innerHTML.includes('Archivaste'));
+// Regla cambiada (Lucas 16-12: todo a los 3 canales): la hoja «¿Qué sigue?» también sale en la web.
+chk('web: muestra la hoja «¿Qué sigue?» (3 canales, Lucas 16-12)',ids['modal-content'].innerHTML.includes('Archivaste')&&ids['modal-content'].innerHTML.includes('¿Qué sigue?'));
 chk('web: el semestre de carrera sube al archivar (Lucas, 2026-12-15)',run('S.careerSemestre')===4&&run('S.historial[0].careerSemestre')===3);
 chk('web: «Ver ramos de mi malla» mira el semestre nuevo',run('mallaFaltantes.toString()').includes('S.careerSemestre'));
 
@@ -67,6 +69,18 @@ estado({verano:{hasta:'2099-03-01'}});run('prepararArchivoSemestre()');run('guar
 chk('archivar el verano no sube',run('S.careerSemestre')===3);
 estado({careerSemestre:null});run('S.careerSemestre=semestresDeCarrera(S.tenant,S.carrera)');const ult=run('S.careerSemestre');run('prepararArchivoSemestre()');run('guardarArchivoRevisado()');
 chk('en el último semestre de la carrera no sube',run('S.careerSemestre')===ult);
+// Archivó 2026-2 en 3.° (subió a 4.°), se acordó de un ramo y lo archiva
+// después: va a la MISMA carpeta y no sube otra vez (21-12-2026).
+estado({careerSemestre:4,ramos:[JSON.parse(JSON.stringify({...ramo,id:'c',nombre:'Ramo sintético olvidado'}))]});
+set('S.historial',[{id:'h26',label:run('etiquetaPeriodoRamos()'),careerSemestre:3,archivedAt:1,gpa:5,ramos:[JSON.parse(JSON.stringify(ramo))]}]);
+run('prepararArchivoSemestre()');ids['cierre-oficial-0'].value='';run('guardarArchivoRevisado()');
+chk('el mismo período no crea una segunda carpeta',run('S.historial.length')===1&&run('S.historial[0].id')==='h26');
+chk('el ramo olvidado queda en esa carpeta, con su promedio recalculado',run('S.historial[0].ramos.map(r=>r.nombre).join()')==='Ramo sintético A,Ramo sintético olvidado'&&run('S.historial[0].gpa')===run('gpa(S.historial[0].ramos)'));
+chk('archivar otra vez el mismo período no sube de semestre',run('S.careerSemestre')===4);
+chk('la carpeta conserva el semestre de carrera de la primera vez',run('S.historial[0].careerSemestre')===3);
+estado({careerSemestre:4});set('S.historial',[{id:'h25',label:'2025-2',careerSemestre:3,ramos:[]}]);
+run('prepararArchivoSemestre()');ids['cierre-oficial-0'].value='';ids['cierre-oficial-1'].value='';run('guardarArchivoRevisado()');
+chk('un período nuevo sigue creando su carpeta y subiendo',run('S.historial.length')===2&&run('S.careerSemestre')===5);
 run('enAppNativa=()=>true');
 
 console.log('Próximo semestre después de subir');
@@ -78,6 +92,10 @@ run('S.careerSemestre=3');
 chk('archivó sin subir: el que viene es el 4°',run('proximoSemestreObjetivo(S)')===4);
 estado({});
 chk('con ramos en curso: el siguiente',run('proximoSemestreObjetivo(S)')===4);
+estado({ramos:[]});set('S.historial',[]);run('S.careerSemestre=1');
+chk('novato sin ramos ni historial: arma su 1.°, no el 2.°',run('proximoSemestreObjetivo(S)')===1);
+run('S.careerSemestre=3');
+chk('sin historial en 3.°: el siguiente, como siempre',run('proximoSemestreObjetivo(S)')===4);
 
 let terminado=false;
 process.on('exit',c=>{if(!terminado&&!c){console.error('FAIL: el test no llegó al final');process.exitCode=1;}});
@@ -116,7 +134,7 @@ chk('en verano no se ofrece: esos ramos serían de la TAV',run('horarioGuardadoP
 conGuardados([guardado('a',['TST2001'],{periodo:'2026-2'})]);
 chk('un horario de otro período no se ofrece',run('horarioGuardadoParaCargar()')===null);
 run('enAppNativa=()=>false');conGuardados([guardado('a',['TST2001'])]);
-chk('en la web no se ofrece',run('horarioGuardadoParaCargar()')===null);
+chk('en la web también se ofrece (3 canales, Lucas 16-12)',!!run('horarioGuardadoParaCargar()'));
 run('enAppNativa=()=>true');
 
 conGuardados([guardado('a',['TST2001','TST2002'])]);

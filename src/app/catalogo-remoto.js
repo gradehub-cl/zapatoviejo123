@@ -24,7 +24,9 @@ function agregarCursosUcRemotos(filas){
 // minúsculas, sin tildes y con romanos en cifras. Solo letras y números, así
 // que no hay forma de meter sintaxis en el filtro del servidor.
 function consultaCatalogoUc(q){
-  const n=normBusqueda(normName(q)).replace(/[^a-z0-9 ]+/g,' ');
+  // «MAT 1620» se busca como sigla y «calculo2» como «calculo 2» (las siglas de
+  // la UC llevan tres letras: desde cuatro es una palabra con su número pegado).
+  const n=normBusqueda(unirSiglaBusqueda(normName(q)).replace(/([a-z]{4,})(\d{1,2})(?![0-9a-z])/g,'$1 $2')).replace(/[^a-z0-9 ]+/g,' ');
   const tokens=n.split(/\s+/).filter(t=>t&&!ENLACES_BUSQUEDA.has(t)).slice(0,4);
   return tokens.join('').length>=2?tokens:null;
 }
@@ -217,4 +219,3 @@ function renderTenantPick(reiniciarScroll=false){
   g.scrollTop=scroll;
 }
 
-function portalFor(tenant){return tenant==='uc'?PORTAL_UC:PORTAL;}

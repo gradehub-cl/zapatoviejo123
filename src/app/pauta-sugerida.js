@@ -11,7 +11,12 @@ function copiarPautaSugerida(d){
     ?{huella:a.huella,respaldos:a.respaldos,firma:a.firma,voto:a.voto,
       tenant:a.tenant,periodo:a.periodo,clave:a.clave,seccion:a.seccion,...copiarFuenteSugerida(a)}:null;
   const descartada=respaldos(d?.descartada)?d.descartada:0;
-  return aceptada||descartada?{...(aceptada?{aceptada}:{}),...(descartada?{descartada}:{})}:null;
+  // «Ahora no» a lo de un semestre anterior se guarda aparte: contado como
+  // `descartada`, diez reportes de 2026-1 escondían lo de este semestre hasta
+  // que once lo reportaran, y el ramo no recibía ni el consenso de su curso.
+  const descartadaAnterior=respaldos(d?.descartadaAnterior)?d.descartadaAnterior:0;
+  return aceptada||descartada||descartadaAnterior?{...(aceptada?{aceptada}:{}),...(descartada?{descartada}:{}),
+    ...(descartadaAnterior?{descartadaAnterior}:{})}:null;
 }
 
 // De dónde salió una sugerencia que no es un reporte cualquiera: el programa
@@ -55,9 +60,16 @@ function pautaSugeridaIntacta(r){
   return !!a&&a.firma===firmaPautaSugerida(r);
 }
 function quitarProcedenciaSugerida(r){
-  const descartada=r.pautaSugerida?.descartada;
-  if(descartada)r.pautaSugerida={descartada};
+  const {descartada,descartadaAnterior}=r.pautaSugerida||{};
+  if(descartada||descartadaAnterior)r.pautaSugerida={...(descartada?{descartada}:{}),...(descartadaAnterior?{descartadaAnterior}:{})};
   else delete r.pautaSugerida;
+}
+// Hasta cuántos respaldos se dijo «Ahora no». Lo de otro semestre mira las dos
+// marcas (las anteriores a 2026-12-21 se guardaban todas en `descartada`); lo
+// de este semestre, solo la suya.
+function descarteSugerida(r,anterior){
+  const d=r?.pautaSugerida||{};
+  return anterior?Math.max(d.descartada||0,d.descartadaAnterior||0):d.descartada||0;
 }
 function repiteVotoSugerido(r,est){
   const a=r?.pautaSugerida?.aceptada;
@@ -73,7 +85,7 @@ function elegiblePautaSugerida(r){
   // Un ramo no coordinado sin pauta para la sección de la persona no tiene
   // nada oficial que cargar: ahí entran las sugerencias.
   const def=definicionPreset(r.nombre,r.origen?.tenant||S.tenant,r.origen?.carrera||S.carrera);
-  const sinPautaPropia=!def||(!Array.isArray(def)&&def.coordinado===false&&!pautaPresetSuficiente(evalsDePreset(def)));
+  const sinPautaPropia=!def||!!programaSemestreParaVerano(r)||(!Array.isArray(def)&&def.coordinado===false&&!pautaPresetSuficiente(evalsDePreset(def)));
   return !!claveReporte(r)&&!pautaPendiente(r)&&sinPautaPropia;
 }
 function opcionPautaSugerida(fila,r){
@@ -96,6 +108,22 @@ function opcionPautaSugerida(fila,r){
   const norma=gh_reglasNota(r.origen?.tenant||S.tenant).examenFinal;
   if(norma&&norma.sobre!=='presentacion'&&estructura.some(e=>e.min!==undefined)&&estructura.filter(e=>norma.nombres.includes(normName(e.nombre))).length===1)return null;
   return {huella:fila.huella,respaldos:fila.respaldos,estructura:ordenarEstructuraConsenso(estructura)};
+}
+// ¿A estas ponderaciones les falta el examen que el reglamento exige?
+//
+// Medido el 2026-12-22 en la UDD: 20 de 34 ramos reportados suman 100% sin
+// examen, y ahí todo ramo tiene uno que vale normalmente entre 30% y 50%. Son
+// los pesos de la presentación escritos como si fueran los de la nota final:
+// Contabilidad I llegaba con certámenes 30/30 y controles 40. Con eso la nota
+// necesaria sale más baja que la real, justo lo que no puede pasar.
+// Devuelve el rango habitual del examen, o null si no falta o no hay regla.
+// Basta que un nombre hable de examen o de algo final: ante la duda, no avisa.
+function examenQueFalta(est,tenant){
+  const rango=gh_reglasNota(tenant).examenFinal?.pesoHabitual;
+  if(!rango)return null;
+  const filas=(est||[]).filter(e=>Number(e?.peso)>0);
+  if(!filas[1]||filas.some(e=>/\b(examen|examenes|exam|final)\b/.test(normName(e.nombre))))return null;
+  return rango;
 }
 // En un ramo no coordinado el consenso no se aplica solo (coordinacion-ramo.js)
 // y la RPC no lo devuelve como sugerencia: se ofrece desde acá, con el mismo
@@ -148,6 +176,8 @@ function distribucionRespaldada(dists,total,r){
   if(!d||!Number.isSafeInteger(total)||d.respaldos<CONSENSO_AUTO||d.respaldos*5<total*3)return null;
   if(otra&&otra.respaldos===d.respaldos)return null;
   if(d.respaldos<=(r.pautaSugerida?.descartada||0))return null;
+  // Sin el examen obligatorio no entra sola: se ofrece, diciendo lo que falta.
+  if(examenQueFalta(d.estructura,r.origen?.tenant||S.tenant))return null;
   return opcionPautaSugerida({huella:d.huella,respaldos:d.respaldos,estructura:d.estructura},r);
 }
 // Coordinado: la distribución más respaldada (o dos si empatan), como siempre.
@@ -167,6 +197,13 @@ const MAX_OPCIONES_NO_COORDINADO=3;
 // En un ramo no coordinado se busca aunque este semestre ya haya reportes, si
 // ninguno es de tu profe ni de tu sección. Dos años hacia atrás.
 const SEMESTRES_ATRAS_SUGERENCIA=4;
+// El TAV/verano suele evaluarse distinto (Lucas, 2026-12-20: Cálculo en TAV
+// va sin examen ni laboratorio). Un ramo de verano mira primero los veranos
+// anteriores y recién después los semestres, que dicen de qué semestre son y
+// nunca se cargan solos. Al revés, un semestre NUNCA mira un verano: lo que
+// cambie en el TAV no dice nada del primer semestre, que normalmente mantiene
+// lo del segundo semestre anterior.
+const VERANOS_ATRAS_SUGERENCIA=2;
 function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   const m=/^(\d{4})-([12v])$/.exec(periodo||'');if(!m)return [];
   let y=Number(m[1]),k=m[2]==='v'?1:Number(m[2]);
@@ -174,6 +211,8 @@ function periodosAnterioresSugerencia(periodo,n=SEMESTRES_ATRAS_SUGERENCIA){
   if(m[2]!=='v'){if(k===2)k=1;else{k=2;y--;}}
   else{k=2;y--;}
   const out=[];
+  if(m[2]==='v')for(let i=1;i<=VERANOS_ATRAS_SUGERENCIA;i++)out.push(`${Number(m[1])-i}-v`);
+  n+=out.length;
   while(out.length<n){out.push(`${y}-${k}`);if(k===2)k=1;else{k=2;y--;}}
   return out;
 }
@@ -189,17 +228,70 @@ function leerFilasSemestreAnterior(ctx){
   }
   return _semestresAnteriores.get(clave).then(x=>x||null);
 }
+// Lo más nuevo manda, salvo que sea una sola persona contra lo que tres o más
+// reportaron igual en un semestre anterior (2026-12-20): un reporte suelto
+// puede ser un error, y lo que muchos confirmaron rara vez cambia de un año a
+// otro. Si el semestre reciente ya tiene dos que coinciden, gana él: puede
+// que el programa haya cambiado. Ya se leen los cuatro semestres buscando a tu
+// profe, así que esto no hace consultas de más.
+function respaldoMayorFilas(filas){return agruparDistribuciones(filas,null)[0]?.respaldos||0;}
+// Un ramo de verano se queda con los veranos si alguno tiene reportes: un
+// solo reporte del TAV pasado describe mejor el TAV que tres del semestre,
+// que se evalúa distinto (Lucas, 2026-12-20). Recién sin veranos mira semestres.
+const esVeranoSugerencia=p=>/^\d{4}-v$/.test(p||'');
+// El programa del semestre tampoco entra solo en un ramo de verano: Cálculo I
+// en TAV quedaba con un laboratorio y un examen que ahí no existen, y la nota
+// necesaria salía de esas ponderaciones. Se ofrece en la ficha, diciendo que es
+// del semestre. Uno publicado para ese mismo verano sí entra, como siempre.
+function esProgramaDeOtroPeriodo(p,periodoRamo){
+  return !!p&&esVeranoSugerencia(periodoRamo)&&p.periodo!==periodoRamo;
+}
+// El programa del semestre que se le puede ofrecer a un ramo de verano, o null.
+function programaSemestreParaVerano(r){
+  if(!r?.origen?.tenant||!esVeranoSugerencia(periodoReporte(r)))return null;
+  const p=programaDelRamo(r);
+  return esProgramaDeOtroPeriodo(p,periodoReporte(r))?p:null;
+}
+// ¿Las ponderaciones de este ramo de verano son las del semestre, tal cual?
+function veranoConProgramaDelSemestre(r){
+  return !!(r?.categorias?.length&&r.pautaHuella&&!r.consensoRespaldos&&!r.pautaSugerida?.aceptada&&
+    !pautaEditada(r)&&programaSemestreParaVerano(r));
+}
+function ofertaProgramaSemestreHTML(r){
+  const p=!(r.categorias||[]).length&&!(r.gates||[]).length?programaSemestreParaVerano(r):null;
+  if(!p)return '';
+  const filas=p.categorias.filter(c=>Number(c.peso)>0).map(c=>`${esc(c.nombre)} (${pesoTexto(c.peso)}%)`).join(', ');
+  return `<p><b>${enPeriodoVerano()==='en verano'?'En verano':'En '+esc(nombreVerano())} suele evaluarse distinto.</b> Estas son las ponderaciones del semestre${p.periodo?' '+esc(p.periodo):''}: ${filas}. Úsalas solo si calzan con el programa de tu curso.</p>
+    <div><button type="button" class="btn-cancel" data-accion="usarProgramaSemestre" data-args="${argsAccion(String(r.id))}">Usar las del semestre</button></div>`;
+}
+function usarProgramaSemestre(ramoId){
+  const r=(S.ramos||[]).find(x=>x.id===ramoId);
+  if(!r||(r.categorias||[]).length||(r.gates||[]).length)return;
+  const p=programaSemestreParaVerano(r);if(!p)return;
+  ponerPautaDeSeccion(r,p);
+  save();track('verano_programa_semestre');renderRamo();
+  showToast('Ponderaciones del semestre cargadas');
+}
+function semestreAnteriorPreferido(encontrados,verano=false){
+  if(verano&&encontrados.some(e=>esVeranoSugerencia(e.periodo)))encontrados=encontrados.filter(e=>esVeranoSugerencia(e.periodo));
+  const [reciente]=encontrados;
+  if(!reciente||respaldoMayorFilas(reciente.filas)>1)return reciente||null;
+  return encontrados.find(e=>respaldoMayorFilas(e.filas)>=CONSENSO_AUTO)||reciente;
+}
 async function buscarSemestreAnterior(ctx){
-  let primera=null,fallo=false;
+  const encontrados=[],verano=esVeranoSugerencia(ctx.periodo);let fallo=false;
   for(const periodo of periodosAnterioresSugerencia(ctx.periodo)){
     const leidas=await leerFilasDistribucion({...ctx,periodo,periodoMio:ctx.periodo});
     if(!leidas){fallo=true;continue;}
     if(!leidas.filas.length)continue;
     const conPeriodo={...leidas,periodo};
-    if(leidas.filas.some(f=>f?.mio===true))return conPeriodo;
-    primera=primera||conPeriodo;
+    // Tu profe en un semestre no le gana a un TAV pasado con reportes: en el
+    // TAV el mismo profe suele evaluar distinto.
+    const veranoAntes=verano&&!esVeranoSugerencia(periodo)&&encontrados.some(e=>esVeranoSugerencia(e.periodo));
+    if(leidas.filas.some(f=>f?.mio===true)&&!veranoAntes)return conPeriodo;
+    encontrados.push(conPeriodo);
   }
-  return primera||(fallo?undefined:null);
+  return semestreAnteriorPreferido(encontrados,verano)||(fallo?undefined:null);
 }
 async function leerPautaSugerida(ctx,r,cons,salida){
   try{
@@ -209,6 +301,12 @@ async function leerPautaSugerida(ctx,r,cons,salida){
       .map(o=>({estructura:o.estructura,respaldos:o.respaldos,seccion:null,profe:null,profesor:null,mio:false}));
     if(!leidas.filas.length&&!extras.length){
       const anterior=await leerFilasSemestreAnterior(ctx);
+      // Con el programa del semestre ya ofrecido en la ficha, los reportes de un
+      // semestre dirían lo mismo otra vez: ahí solo aportan los de otro verano.
+      if(anterior&&!esVeranoSugerencia(anterior.periodo)&&programaSemestreParaVerano(r)){
+        if(salida)salida.automatica=null;
+        return [];
+      }
       if(anterior){
         if(salida)salida.automatica=null;
         return opcionesSemestreAnterior(anterior,ctx,r);
@@ -222,7 +320,19 @@ async function leerPautaSugerida(ctx,r,cons,salida){
       if(anterior?.filas.some(f=>f?.mio===true))deTuProfeAntes=opcionesSemestreAnterior(anterior,ctx,r);
     }
     const dists=agruparDistribuciones([...leidas.filas,...extras],ctx.seccion);
-    if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists);
+    if(leidas.completas)registrarEvidenciaCoordinacion(ctx,dists,leidas.filas);
+    // Ramo coordinado con una sola persona este semestre: si en un semestre
+    // anterior tres o más reportaron otra cosa, se muestran las dos. Lo de
+    // antes nunca entra solo y dice de qué semestre es.
+    let respaldadaAntes=[];
+    if(!ramoNoCoordinado(r)&&leidas.completas&&(dists[0]?.respaldos||0)<=1){
+      const anterior=await leerFilasSemestreAnterior(ctx);
+      // En un ramo de verano, lo de un semestre no se pone delante del TAV.
+      if(anterior&&respaldoMayorFilas(anterior.filas)>=CONSENSO_AUTO&&
+        (!esVeranoSugerencia(ctx.periodo)||esVeranoSugerencia(anterior.periodo)))
+        respaldadaAntes=opcionesSemestreAnterior(anterior,ctx,r)
+          .filter(o=>!dists.some(d=>mismaDistribucion(d.estructura,o.estructura))).slice(0,1);
+    }
     // Solo con las filas completas se sabe cuántas personas reportaron.
     if(salida)salida.automatica=!leidas.completas?null:
       distribucionAutomatica(dists,personasQueReportaron(leidas.filas),r)||distribucionDeMiCurso(leidas.filas,ctx.seccion,r);
@@ -236,7 +346,9 @@ async function leerPautaSugerida(ctx,r,cons,salida){
     const descartada=r.pautaSugerida?.descartada||0;
     if(!ramoNoCoordinado(r)){
       const max=Math.max(0,...opciones.map(f=>f.respaldos));
-      return opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
+      const actuales=opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
+      // Lo que confirmaron varios antes va primero; la de este semestre, al lado.
+      return respaldadaAntes.length?[...respaldadaAntes,...actuales].slice(0,2):actuales;
     }
     // La de tu profe o tu sección sigue apareciendo aunque hayas dicho «Ahora
     // no» a otras: es justo la que calza con tu curso. El programa oficial de
@@ -264,14 +376,14 @@ function opcionesSemestreAnterior(leidas,ctx,r){
     return o&&{...o,fuente:'anterior',periodoReportado:leidas.periodo,
       ...(deTuProfe?{deTuProfe:true,tuya:'profe'}:{})};
   }).filter(Boolean);
-  const descartada=deTuProfe?0:r.pautaSugerida?.descartada||0;
+  const descartada=deTuProfe?0:descarteSugerida(r,true);
   const max=Math.max(0,...opciones.map(f=>f.respaldos));
   return opciones.filter(f=>f.respaldos===max&&max>descartada).slice(0,2);
 }
 function aceptarPautaSugeridaEnRamo(r,opcion,ctx){
   if(!elegiblePautaSugerida(r)||JSON.stringify(contextoPautaSugerida(r))!==JSON.stringify(ctx))return false;
   const valida=opcionPautaSugerida(opcion,r);
-  if(!valida||(!opcion.tuya&&valida.respaldos<=(r.pautaSugerida?.descartada||0)))return false;
+  if(!valida||(!opcion.tuya&&valida.respaldos<=descarteSugerida(r,opcion.fuente==='anterior')))return false;
   const pauta=pautaDeConsenso(valida.estructura);
   const ids=fusionarPauta(r,pauta.categorias);
   r.gates=traducirIdsCategoria(pauta.gates,ids);
@@ -308,6 +420,10 @@ function quienPautaSugerida(o){
   if(o.secciones?.length)return (o.secciones.length>1?'Secciones ':'Sección ')+listaY(o.secciones.slice(0,4).map(String))+(o.secciones.length>4?' y otras':'');
   return '';
 }
+function textoExamenQueFalta(opcion){
+  const rango=examenQueFalta(opcion.estructura,S.tenant);
+  return rango?`<span class="pauta-sugerida-sin-examen"><b>No trae el examen.</b> En ${esc(TENANTS[S.tenant]?.conArticulo||'tu universidad')} casi siempre hay uno, entre ${rango[0]}% y ${rango[1]}%. Si tu ramo lo tiene, te ayudamos a agregarlo después.</span>`:'';
+}
 const TUYA_PAUTA_SUGERIDA={programa:'Tu sección',profe:'Tu profe',seccion:'Tu sección'};
 function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
   const varias=opciones.length>1;
@@ -315,12 +431,12 @@ function htmlPautaSugerida(opciones,{noCoordinado,sinSeccion,pedirSeccion}){
     const filas=opcion.estructura.map(e=>`<span class="pauta-sugerida-fila">
       <span><span>${esc(e.nombre)}</span>${e.slots>1?`<small>${e.slots} notas</small>`:''}
       ${e.min!==undefined?`<small>Mínimo ${esc(String(e.min).replace('.',','))} · tope ${esc(String(e.cap??SIM_MIN).replace('.',','))}</small>`:''}</span>
-      <strong>${r2(e.peso)}%</strong></span>`).join('');
+      <strong>${pesoTexto(e.peso)}%</strong></span>`).join('');
     const tuya=TUYA_PAUTA_SUGERIDA[opcion.tuya]||'';
     const origen=textoReferenciaSugerida(opcion)||textoPautaSugerida(opcion.respaldos);
     const quien=opcion.fuente?'':quienPautaSugerida(opcion);
     const contenido=`${varias?`<strong>Opción ${i+1}</strong>`:''}${tuya?`<span class="pauta-sugerida-tuya">${tuya}</span>`:''}
-      <span class="pauta-sugerida-respaldo">${esc(origen)}${quien?` · ${esc(quien)}`:''}</span>${filas}`;
+      <span class="pauta-sugerida-respaldo">${esc(origen)}${quien?` · ${esc(quien)}`:''}</span>${filas}${textoExamenQueFalta(opcion)}`;
     const clase='pauta-sugerida-opcion'+(tuya?' pauta-sugerida-opcion-tuya':'');
     const etiqueta=[`Opción ${i+1}`,tuya,origen,quien].filter(Boolean).join(', ');
     // La de tu profe o tu sección va primero y ya elegida: es la que calza.
@@ -496,7 +612,10 @@ async function pintarPautaSugerida(r,el){
   };
   descartar.addEventListener('click',()=>{
     if(!vigente())return;
-    r.pautaSugerida={...r.pautaSugerida,descartada:Math.max(r.pautaSugerida?.descartada||0,...opciones.map(f=>f.respaldos))};
+    const deAntes=opciones.filter(f=>f.fuente==='anterior'),deAhora=opciones.filter(f=>f.fuente!=='anterior');
+    r.pautaSugerida={...r.pautaSugerida,
+      ...(deAhora.length?{descartada:Math.max(r.pautaSugerida?.descartada||0,...deAhora.map(f=>f.respaldos))}:{}),
+      ...(deAntes.length?{descartadaAnterior:Math.max(r.pautaSugerida?.descartadaAnterior||0,...deAntes.map(f=>f.respaldos))}:{})};
     terminar('pauta_sugerida_descartada');
   });
   aceptar.addEventListener('click',async()=>{
@@ -513,5 +632,117 @@ async function pintarPautaSugerida(r,el){
       renderRamo();showToast('La sugerencia cambió. Revisa la ficha para seguir.',true);return;
     }
     terminar('pauta_sugerida_aceptada');
+  });
+}
+
+// ─── El examen que falta (UDD, 2026-12-22) ───────────────────────────────────
+// Quien arma sus ponderaciones con los pesos de la presentación (certámenes y
+// controles que ya suman 100%) deja fuera el examen. La ficha pregunta cuánto
+// vale y reparte: nadie tiene que recalcular cada porcentaje. No cambia nada
+// hasta que la persona elige, conserva notas, ids y fechas, y se deshace.
+// Vive en app.js y no con la ficha porque render-main.js está al tope de su peso.
+const CLAVE_SIN_EXAMEN='gh_ramo_sin_examen';
+function claveSinExamen(r){return (typeof currentUser!=='undefined'&&currentUser?.id||'local')+'|'+r.id;}
+function ramosSinExamenConfirmados(){
+  try{const v=JSON.parse(localStorage.getItem(CLAVE_SIN_EXAMEN)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
+}
+function examenQueFaltaEnRamo(r){
+  if(!r||esCuentaProfesor()||r.cierre||Number.isFinite(r.avgOverride)||(r.gates||[]).length)return null;
+  // Con un programa oficial manda el programa, aunque no nombre un examen.
+  if(!r.categorias?.length||r.categorias.some(c=>c.fueraDePauta)||programaDelRamo(r))return null;
+  if(Math.abs(r.categorias.reduce((s,c)=>s+(Number(c.peso)||0),0)-100)>0.05)return null;
+  const rango=examenQueFalta(r.categorias,r.origen?.tenant||S.tenant);
+  return rango&&!ramosSinExamenConfirmados().includes(claveSinExamen(r))?rango:null;
+}
+function pintarExamenQueFalta(r,caja){
+  const rango=caja&&examenQueFaltaEnRamo(r);
+  if(!rango)return false;
+  const [min,max]=rango,medio=Math.round((min+max)/2);
+  const u=TENANTS[r.origen?.tenant||S.tenant]?.conArticulo||'tu universidad';
+  caja.className='examen-falta';
+  caja.innerHTML=`<div><h3>¿Cuánto vale el examen?</h3>
+    <p>Tus ponderaciones suman 100% sin examen, y en ${esc(u)} casi siempre hay uno. Búscalo en el programa: lo agregamos y las demás bajan en proporción.</p>
+    <div class="examen-falta-opciones" role="group" aria-label="Porcentaje del examen">${[min,medio,max].map(p=>`<button type="button" data-examen-peso="${p}">${p}%</button>`).join('')}</div>
+    <div class="examen-falta-otras"><button type="button" data-examen-otro>Otro porcentaje</button><button type="button" data-examen-no>No tiene examen</button></div></div>`;
+  caja.style.display='block';
+  caja.querySelectorAll('[data-examen-peso]').forEach(b=>b.addEventListener('click',()=>agregarExamenQueFalta(r.id,Number(b.dataset.examenPeso))));
+  caja.querySelector('[data-examen-otro]')?.addEventListener('click',()=>openPautaManualModal());
+  caja.querySelector('[data-examen-no]')?.addEventListener('click',()=>{
+    try{localStorage.setItem(CLAVE_SIN_EXAMEN,JSON.stringify([...ramosSinExamenConfirmados(),claveSinExamen(r)].slice(-60)));}catch(e){}
+    track('examen_falta',{accion:'no_tiene'});renderRamo();
+  });
+  return true;
+}
+// Pesos con examen: los actuales por (100 − examen)/100, a dos decimales. Lo
+// que se pierde al redondear va a la más pesada, para que sumen 100 justo.
+function pesosConExamen(pesos,examen){
+  const nuevos=pesos.map(p=>r2(p*(100-examen)/100));
+  const mayor=nuevos.indexOf(Math.max(...nuevos));
+  nuevos[mayor]=r2(nuevos[mayor]+100-examen-nuevos.reduce((s,p)=>s+p,0));
+  return nuevos;
+}
+function agregarExamenQueFalta(ramoId,examen){
+  const r=S.ramos.find(x=>x.id===ramoId);
+  if(!examenQueFaltaEnRamo(r)||!(examen>0&&examen<100))return;
+  const antes=r.categorias.map(c=>[c.id,c.peso]),nuevos=pesosConExamen(antes.map(p=>p[1]),examen);
+  const id=uid();
+  r.categorias.forEach((c,i)=>{c.peso=nuevos[i];});
+  r.categorias.push({id,nombre:'Examen',peso:examen,ponderaNotas:false,directNota:true,notas:[]});
+  save();track('examen_falta',{accion:'agregar'});renderRamo();
+  showToast(`Agregamos el examen con ${examen}%`,false,{etiqueta:'Deshacer',alTocar:()=>{
+    const ramo=S.ramos.find(x=>x.id===ramoId),cat=ramo?.categorias.find(c=>c.id===id);
+    // Con una nota en el examen o las evaluaciones cambiadas, ya no es deshacer.
+    const igual=cat&&!cat.notas?.length&&ramo.categorias.length===antes.length+1&&
+      antes.every(([cid],i)=>ramo.categorias.find(c=>c.id===cid)?.peso===nuevos[i]);
+    if(!igual){showToast('Este ramo ya cambió. Corrígelo en Editar.',true);return;}
+    ramo.categorias=ramo.categorias.filter(c=>c.id!==id);
+    antes.forEach(([cid,peso])=>{ramo.categorias.find(c=>c.id===cid).peso=peso;});
+    save();if(currentRamoId===ramoId)renderRamo();
+  }});
+}
+
+// ─── La sugerencia en Inicio (2026-12-22) ────────────────────────────────────
+// La usa renderProgramaInicio (render-main/inicio.js); acá por el mismo peso.
+const sugerenciasInicio=new Map();
+// La misma lectura que hace la ficha, guardada unos minutos. Se guarda la
+// promesa: dos pintadas seguidas de Inicio hacen una sola consulta.
+function sugerenciaInicio(r){
+  const ctx=elegiblePautaSugerida(r)?contextoPautaSugerida(r):null;
+  if(!ctx)return Promise.resolve(null);
+  const clave=claveProgramaInicio(r)+'|'+JSON.stringify(ctx),guardada=sugerenciasInicio.get(clave);
+  if(guardada&&Date.now()-guardada.fecha<PROGRAMA_INICIO_VIGENCIA)return guardada.lectura;
+  const lectura=(async()=>{
+    try{
+      const cons=await cargarConsenso(ctx.tenant,ctx.periodo,ctx.seccion);
+      if(coordinacionRamo(r)===null)await asegurarMallasCoordinacion(ctx.tenant);
+      const opciones=await leerPautaSugerida(ctx,r,cons);
+      return opciones?.[0]||null;
+    }catch(e){return null;}
+  })();
+  sugerenciasInicio.set(clave,{lectura,fecha:Date.now()});
+  return lectura;
+}
+function textoSugerenciaInicio(o){
+  if(o.fuente&&o.fuente!=='anterior')return 'Salen de un programa publicado de este ramo. Revisa que calcen con tu curso y úsalas con un toque.';
+  const n=o.respaldos,cuando=o.fuente==='anterior'?' en '+o.periodoReportado:'';
+  return `${n===1?'Las reportó 1 estudiante':`Las reportaron ${n} estudiantes`}${cuando}. Compáralas con tu programa y úsalas con un toque.`;
+}
+function pintarSugerenciaInicio(caja,r,opcion){
+  const clave=claveProgramaInicio(r)+'|sugerencia';
+  if(caja.dataset.clave===clave&&!caja.hidden)return;
+  caja.dataset.clave=clave;
+  const nombre=esc(r.nombre);
+  caja.innerHTML=`<span class="programa-pdf-icono" aria-hidden="true">${ICONO_PROGRAMA_PDF}</span>
+    <div class="programa-inicio-texto">
+      <h2 id="programa-inicio-titulo">Hay ponderaciones para ${nombre}</h2>
+      <p>${esc(textoSugerenciaInicio(opcion))}</p>
+      <button type="button" class="programa-inicio-subir" data-sugerencia-inicio-ver>Ver ponderaciones</button>
+    </div>
+    <button type="button" class="programa-inicio-cerrar" data-programa-inicio-no aria-label="Ahora no: ponderaciones de ${nombre}"></button>`;
+  caja.hidden=false;
+  if(!programaInicioVisto.has(clave)){programaInicioVisto.add(clave);track('sugerencia_inicio',{accion:'ver'});}
+  caja.querySelector('[data-sugerencia-inicio-ver]').addEventListener('click',()=>{track('sugerencia_inicio',{accion:'abrir'});openRamo(r.id);});
+  caja.querySelector('[data-programa-inicio-no]').addEventListener('click',()=>{
+    track('sugerencia_inicio',{accion:'ahora_no'});descartarProgramaInicio(r);delete caja.dataset.clave;void renderProgramaInicio();
   });
 }

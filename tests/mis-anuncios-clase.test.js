@@ -2,7 +2,7 @@
 // le deja leer los publicados de otros (son públicos para el catálogo), y hasta
 // el 2026-09-26 aparecían mezclados con los suyos.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'..','profesor.js'),'utf8');
 const ctx={console,Intl,URL,S:{tenant:'uc'},currentUser:{id:'u1'},
   document:{getElementById(){return null;}},esc:s=>String(s)};
 vm.createContext(ctx);vm.runInContext(src,ctx);

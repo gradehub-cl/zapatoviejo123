@@ -1,5 +1,10 @@
 # Marketplace de clases particulares
 
+> Diseño original con su porqué; el marketplace ya está activo. Lo vigente en
+> tarifas, frecuencia y contacto está en
+> [contexto/marketplace.md](contexto/marketplace.md). Las secciones superadas lo
+> dicen al comienzo.
+
 Este documento define el recorrido antes de construir la interfaz. Su objetivo
 es que un estudiante encuentre apoyo para un ramo sin convertir sus notas en un
 dato que GradeHub entregue a profesores o anunciantes.
@@ -30,9 +35,8 @@ por ramo y vigencia. El filtro recibe únicamente los anuncios públicos ya
 descargados y el catálogo académico local; no lee `S.ramos` ni notas.
 
 La segunda puerta se encendió el 2026-09-25 (`pintarRecomendacionClase` en
-`marketplace.js`, llamada al final de `renderHome`). `RECOMENDACIONES_CLASES_ACTIVAS`
-la apaga sin tocar el catálogo. Al tocar el banner se abre la clase con un
-"¿Por qué veo esto?"; la impresión y el alcance se registran como
+`src/marketplace/recomendacion-inicio.js`, llamada al final de `renderHome`). `RECOMENDACIONES_CLASES_ACTIVAS`
+la apaga sin tocar el catálogo. Al tocar el banner se abre la clase; la impresión y el alcance se registran como
 `recomendacion` cuando la mitad del banner estuvo un segundo en pantalla.
 
 ## Una identidad, dos espacios separados
@@ -56,14 +60,14 @@ anuncio publicado, primero tiene que sacarlo de publicación y volver a enviarlo
 a revisión. Si se suspende al profesor, todos sus anuncios dejan de ser públicos
 de inmediato; no se borran, para conservar el historial y permitir una revisión.
 
-En el primer lanzamiento la aprobación se hace manualmente en Supabase con un
-rol privilegiado, con las funciones de `supabase/admin_clases.sql`:
+La aprobación se hace en Administración, dentro de la app, con cuenta admin y MFA
+(`src/profesor/admin-clases.js`, `supabase/administradores.sql`). Debajo, y como
+camino manual en Supabase con un rol privilegiado, están las funciones de `supabase/admin_clases.sql`:
 `admin.pendientes()`, `admin.revisar_profesor()`, `admin.publicar_anuncio()` y
 `admin.devolver_anuncio()`. Viven en el esquema `admin`, fuera de la API, y
 publicar exige escribir el cargo —0 incluido— y deja registro de cada campaña.
 El cliente no recibe permisos para cambiar `estado` ni las
-marcas de revisión. Un panel interno para Lucas puede reemplazar ese paso más
-adelante sin cambiar el modelo ni abrir la aprobación a los estudiantes.
+marcas de revisión.
 
 ### Postulación y entrada al espacio de profesor
 
@@ -115,8 +119,8 @@ deja el aislamiento entre cuentas a RLS: `autor_id` no se concede para lectura
 pública. Una caída de red devuelve error y no finge un guardado. **No hay
 autoguardado parcial**:
 la tabla actual exige título, descripción, precio, ramo y contacto antes de
-crear la fila. La cotización de presupuesto en la maqueta tampoco se persiste,
-por lo que no debe iniciarse un pago desde ella.
+crear la fila. Los días y el tope de la campaña se guardan aparte, en
+`anuncio_campanas`; la cotización de la maqueta no se persiste.
 
 El flyer es **opcional**. Se elige dentro del primer paso, se previsualiza en la
 tarjeta y puede quitarse sin eliminar el anuncio. Solo se aceptan JPG, PNG y WebP
@@ -136,6 +140,11 @@ huérfano: el paso de borrado de cuenta debe limpiar Storage por separado; la FK
 de la fila no borra los bytes del bucket.
 
 ## Decisión al crear la cuenta
+
+> **Reemplazado.** Desde el 2026-11-03 no hay casilla (Lucas): el texto queda a la
+> vista y crear la cuenta es aceptar; fecha y versión se guardan igual. Desde el
+> 2026-11-17 sí hay un ajuste, «Usar mis notas para elegir anuncios», prendido por
+> defecto. Lo que sigue es la decisión original.
 
 En el registro se amplía la casilla obligatoria que ya acepta los términos; no
 se agrega un segundo control:
@@ -176,6 +185,10 @@ verificada, sin notas, con pautas incompletas o listas abiertas sin cantidad
 conocida no se usan para personalizar. Tampoco los completamente evaluados.
 Un aviso sin criterios queda como catálogo general, no hereda una regla nueva.
 
+> **Reemplazado el 2026-10-31.** Hoy rotan hasta dos ramos y la X oculta el anuncio
+> solo hasta la medianoche de Chile. Siguen vigentes la etiqueta de publicidad,
+> aparecer solo en Inicio y la clave local separada.
+
 Solo se destaca un aviso por pantalla y siempre se muestra su etiqueta de
 “Publicidad · Clase particular”. En el piloto aparece únicamente en **Inicio**,
 junto al ramo que produjo la coincidencia; no interrumpe la Agenda, el ingreso de
@@ -202,10 +215,14 @@ alcance único efectivo, con un máximo de presupuesto por campaña:
 - **Tarifa publicitaria:** lo que cobra GradeHub por cada cuenta alcanzada. Es aparte.
 
 > **Reemplazado el 2026-09-25.** Lo que sigue en esta sección (cargo fijo,
-> recargo por exigencia, precios por camino y `cotizarCampanaClases`) describe
-> el modelo anterior. El vigente es por campaña: $100 por día y, por persona,
+> recargo por exigencia, precios por camino, los 30 días, el pago previo con saldo
+> y «Qué se cotiza y qué se cobra») describe el modelo anterior;
+> `cotizarCampanaClases` y `TARIFA_CLASES` ya no existen en `src/`. Sigue vigente
+> que el alcance es una vez por cuenta, con media tarjeta visible un segundo, y
+> que el profesor solo ve agregados. El vigente es por campaña: $100 por día y, por persona,
 > $10 si la vio, $50 si la abrió y $1.000 si contactó, con un tope elegido por
-> el profesor. Ver `TARIFA_CAMPANA` en marketplace.js y la sección CAMPAÑAS de
+> el profesor, y dura de 1 a 60 días. Ver `TARIFA_CAMPANA` en
+> `src/marketplace/campanas-precio.js` y la sección CAMPAÑAS de
 > `supabase/clases_particulares.sql`.
 
 `cotizarCampanaClases` recibe conteos agregados y una tarifa configurable. No
@@ -330,6 +347,10 @@ ni el significado de las notas.
 
 ## Muestra revisable sin cuentas reales
 
+> Al 2026-12-22 la cotización de esta muestra no funciona: la plantilla llama a
+> `cotizarCampanaClases`, que ya no existe. Las tarifas que muestra son las
+> antiguas.
+
 ```bash
 node bin/preview-marketplace.js /tmp/gradehub-marketplace-muestra.html
 ```
@@ -341,13 +362,12 @@ cuenta calza con dos ramos se cuenta una vez. El ejemplo usa el motor real y
 extrae `ramoProgress` desde `app.js`, en vez de mantener otra cuenta de pesos.
 
 El generador y la plantilla viven en `bin/`, excluido del deploy. La muestra se
-genera fuera del repo. El formulario privado de tutor sí existe; todavía no
-hay tarjeta activada en Inicio ni una cotización real en el portal. La
-segmentación y la cotización quedan preparadas para esas etapas.
+genera fuera del repo. El formulario del profesor, la tarjeta en Inicio
+y la cotización real ya están en la app.
 
 ## Frontera de datos y métricas
 
-El módulo de datos del primer PR (`marketplace.js`) conserva esta separación:
+El módulo de datos (`src/marketplace/`) conserva esta separación:
 
 ```text
 Supabase -> catálogo público por universidad -> navegador
@@ -367,6 +387,9 @@ Detalles de acceso, retención y aplicación manual:
 [personas y repeticiones](marketplace/metricas-repeticiones.md).
 
 ## Orden de lanzamiento
+
+> Registro: las seis etapas ya se recorrieron, con los cambios anotados arriba. No
+> son tareas pendientes.
 
 1. **Modelo revisado y SQL aplicado manualmente.** El PR de datos incluye
    `supabase/clases_particulares.sql`; Martín debe aplicarlo y comprobar RLS

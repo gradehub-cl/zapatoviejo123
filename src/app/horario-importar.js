@@ -34,7 +34,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
     <p class="modal-desc">Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos acá mismo: <b>nada sale de tu dispositivo</b>, y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
     ${miUC?botonPortalUC('traerHorarioDePortalUC','Traer mi carga académica desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">Elegir foto, PDF o calendario</label>
-    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${ACEPTA_ARCHIVO_HORARIO}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
+    <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${aceptaIcs(ACEPTA_ARCHIVO_HORARIO)}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
     <p id="m-horario-estado" class="horario-importar-estado" role="status" aria-live="polite">${fuente.generico
       ?'Sirve la grilla de la semana o la lista de tus cursos. Leemos el nombre de cada ramo, sus días y horas.'
       :`Solo se reconocerán siglas verificadas en el catálogo ${esc(TENANTS[S.tenant].short)}.`}</p>
@@ -207,7 +207,7 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   // "IC2233" junto a IIC2233 es la misma sigla leída cortada, no un ramo que
   // falte: avisarla solo haría dudar de un resultado que está bien.
   const conocidas=[...secciones.keys()].filter(sigla=>porSigla.has(sigla));
-  if(!conocidas.length&&deFoto&&app)return reconocerHorarioGenerico(lecturasFoto);
+  if(!conocidas.length&&deFoto)return reconocerHorarioGenerico(lecturasFoto);
   const desconocidas=[...secciones.keys()].filter(sigla=>!porSigla.has(sigla)&&!conocidas.some(k=>k!==sigla&&k.endsWith(sigla)));
   // El catálogo combinado decide qué nombre corresponde al preset cuando la
   // malla y el archivo completo llaman distinto al mismo ramo.
@@ -355,8 +355,12 @@ const DIA_CORTO_HORARIO={L:'lun',M:'mar',W:'mié',J:'jue',V:'vie',S:'sáb',D:'do
 const textoCeldaHorario=c=>`${DIA_CORTO_HORARIO[c.dia]} mód. ${c.mod}${c.tipo?' '+c.tipo.toLowerCase():''}`;
 async function clasesParaRevisionHorario(lecturas,existe,codigos,estado){
   const celdasFoto=celdasDeFotoHorario(lecturas,existe,'uc');
-  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||semester(),avisos=[];
-  if(periodoFoto&&periodoFoto!==semester())avisos.push(`Esta foto es del período ${esc(periodoFoto)}: revisa que sea tu horario de ahora.`);
+  // En TAV los ramos son de «2027-v»: sin período en la foto, se buscan en el
+  // TAV de BuscaCursos y no en el semestre que ya cerró.
+  const deRamos=typeof periodoDeRamosActuales==='function'?periodoDeRamosActuales():null;
+  const ahora=/-v$/.test(deRamos||'')?deRamos:semester();
+  const periodoFoto=periodoDeFotoHorario(lecturas),periodo=periodoFoto||ahora,avisos=[];
+  if(periodoFoto&&periodoFoto!==ahora)avisos.push(`Esta foto es del período ${esc(etiquetaDeCodigo(periodoFoto,'uc')||periodoFoto)}: revisa que sea tu horario de ahora.`);
   const secciones=new Map((codigos||[]).filter(c=>c.seccion!=null).map(c=>[c.sigla,c.seccion]));
   const siglas=[...new Set([...celdasFoto.keys(),...secciones.keys()])].filter(s=>existe(s));
   const conSeccion=siglas.filter(s=>secciones.has(s));

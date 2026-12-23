@@ -15,7 +15,7 @@ const ctx={Date:Reloj,console,window:{addEventListener(){},matchMedia:q=>({match
  localStorage:{getItem:()=>null,setItem:(...x)=>writes.push(x),removeItem:(...x)=>writes.push(x)},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},
  setTimeout(fn,ms){timers.push({fn,ms});return timers.length;},clearTimeout(){},requestAnimationFrame(){throw Error('no debe animar con Reducir movimiento');},
  URL:{createObjectURL:()=> 'blob:sintetico',revokeObjectURL(){}},getComputedStyle:()=>({getPropertyValue:()=>''})};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(read(f),ctx,{filename:f});
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'])vm.runInContext(read(f),ctx,{filename:f});
 writes.length=0; // Ignorar la comprobación inicial de disponibilidad de localStorage.
 const run=s=>vm.runInContext(s,ctx),set=(k,v)=>{ctx.fixture=v;run(`${k}=fixture`);};
 run('WRAPPED_ABIERTO=false');assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
@@ -43,7 +43,7 @@ check('tras ver el Wrapped, su tarjeta se va y queda el cierre aparte',()=>{
 });
 check('Perfil ofrece volver a verlo, con la hoja del Wrapped',()=>{
   visto='local|2026-2';const v=mostrar([ramo('a')]);
-  assert.match(v.perfil,/data-perfil="wrapped"/);assert.match(v.perfil,/2026‑2 en historias/);assert.match(v.perfil,/Vuelve a ver tu semestre/);
+  assert.match(v.perfil,/data-perfil="wrapped"/);assert.match(v.perfil,/data-perfil="wrapped-hoja">Compartir mi hoja</);assert.match(v.perfil,/2026‑2 en historias/);assert.match(v.perfil,/Vuelve a ver tu semestre/);
   const arch={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,15),ramos:[ramo('a')]};
   assert.match(mostrar([],{historial:[arch]}).perfil,/en historias/,'sigue en Perfil después de archivar');
   ctx.window.Capacitor=undefined;assert.equal(mostrar([ramo('a')]).perfil,'','en la web no hay Wrapped que reabrir');

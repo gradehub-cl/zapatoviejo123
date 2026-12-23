@@ -86,7 +86,13 @@ function periodoActual(ahora=new Date()){
  const y=Number(p.year),m=Number(p.month);return m<=2?`${y-1}-2`:m<=7?`${y}-1`:`${y}-2`;
 }
 function siguientePeriodo(p){return p.endsWith('-1')?p.slice(0,4)+'-2':String(Number(p.slice(0,4))+1)+'-1';}
-function validarPeriodo(p){if(!/^20\d{2}-[12]$/.test(p))throw Error('Período inválido: usa YYYY-1 o YYYY-2.');return p;}
+// La UC llama «YYYY-3» al TAV (Temporada Académica de Verano) que se dicta en
+// enero de YYYY+1: «2026-3» es el TAV de enero 2027. En la app ese verano se
+// archiva como «2027-v». NO va en la diaria (Lucas, 2026-12-20): la toma del
+// TAV es una sola y de a lo más un ramo, así que al armador le da lo mismo. Se
+// lee a mano (workflow_dispatch con periodo YYYY-3) para tener secciones y profes.
+function periodoTav(p){return /^20\d{2}-2$/.test(p||'')?p.slice(0,4)+'-3':null;}
+function validarPeriodo(p){if(!/^20\d{2}-[123]$/.test(p))throw Error('Período inválido: usa YYYY-1, YYYY-2 o YYYY-3 (TAV).');return p;}
 function validarCobertura(secciones,anterior=0){
  if(!secciones.length||!Number.isSafeInteger(anterior)||anterior<0)throw Error('Corrida vacía o referencia inválida. No se escribe nada.');
  if(secciones.length<anterior*.7)throw Error(`Guarda del 70%: llegaron ${secciones.length} de ${anterior} secciones anteriores. No se escribe nada.`);
@@ -139,15 +145,65 @@ async function recolectar({lector=crearLector(),periodo=null,anteriores={},ahora
  }
  resultado.consultas=lector.consultas;resultado.duracion_segundos=Math.round((Date.now()-inicio)/1000);return resultado;
 }
-function correspondeProgramado(ahora=new Date(),config=require('./buscacursos-uc-config.js')){
- const partes=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(ahora).map(p=>[p.type,p.value]));
- const dia=`${partes.year}-${partes.month}-${partes.day}`;
- // El diario sigue el UTC fijo del cron; no se pierde con el cambio de hora.
- // Los meses del cron también son UTC; las ventanas finas siguen siendo Chile.
- return ahora.getUTCHours()===config.horaDiariaUTC||(config.mesesTomaUTC.includes(ahora.getUTCMonth()+1)&&config.ventanasToma.some(v=>/^\d{4}-\d{2}-\d{2}$/.test(v.desde)&&/^\d{4}-\d{2}-\d{2}$/.test(v.hasta)&&v.desde<=dia&&dia<=v.hasta));
+function partesChile(d){return Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(p=>[p.type,p.value]));}
+// 'YYYY-MM-DD' + 'HH:MM' de Santiago -> instante. Chile es UTC-3 o UTC-4.
+function instanteChile(dia,hora){
+ for(const off of ['-03:00','-04:00']){const d=new Date(`${dia}T${hora}:00${off}`),p=partesChile(d);if(`${p.year}-${p.month}-${p.day}`===dia&&`${p.hour}:${p.minute}`===hora)return d;}
+ throw Error(`Hora que no existe en Chile: ${dia} ${hora}.`);
+}
+const sumarMin=(d,m)=>new Date(d.getTime()+m*60000);
+// Lecturas de toma: antes del primer bloque de cada día y al cerrar cada bloque.
+function lecturasToma(config=require('./buscacursos-uc-config.js')){
+ return lecturasTomaConPeriodo(config).map(l=>l.instante);
+}
+// En toma solo se lee el período que se está tomando: la lectura dura la mitad.
+function lecturasTomaConPeriodo(config){
+ const lecturas=[];
+ for(const t of config.tomas)for(const dia of t.dias){
+  lecturas.push({instante:sumarMin(instanteChile(dia,t.bloques[0][0]),-config.antesMin),periodo:t.periodo});
+  for(const [,hasta] of t.bloques)lecturas.push({instante:sumarMin(instanteChile(dia,hasta),config.despuesMin),periodo:t.periodo});
+ }
+ return lecturas.sort((a,b)=>a.instante-b.instante);
+}
+// Lectura pendiente desde el último intento: así un cron atrasado o saltado por
+// GitHub igual recupera la del día o la del bloque. La diaria lee el período
+// actual y el siguiente (periodo null); la de toma, solo el de esa toma.
+function lecturaPendiente(ahora=new Date(),ultimoIntento=null,config=require('./buscacursos-uc-config.js')){
+ const hoy=partesChile(ahora),ayer=partesChile(sumarMin(ahora,-24*60)),dia=p=>`${p.year}-${p.month}-${p.day}`;
+ const objetivos=[{instante:instanteChile(dia(ayer),config.diaria),periodo:null},{instante:instanteChile(dia(hoy),config.diaria),periodo:null},...lecturasTomaConPeriodo(config)].filter(o=>o.instante<=ahora);
+ const pendiente=objetivos.sort((a,b)=>b.instante-a.instante)[0];
+ return pendiente&&(!ultimoIntento||ultimoIntento<pendiente.instante)?pendiente:null;
+}
+function correspondeProgramado(ahora=new Date(),ultimoIntento=null,config=require('./buscacursos-uc-config.js')){return Boolean(lecturaPendiente(ahora,ultimoIntento,config));}
+// Último intento de lectura en main según GitHub (exitoso o fallido: si la UC
+// bloquea, no se reintenta hasta la siguiente lectura programada). Una corrida
+// en curso cuenta como intento. Las que solo revisaron el horario duran segundos;
+// las largas se confirman mirando si el job actualizar corrió.
+async function ultimoIntentoLectura({fetch:pedir=fetch,repo=process.env.GITHUB_REPOSITORY,token=process.env.GITHUB_TOKEN,runId=process.env.GITHUB_RUN_ID}={}){
+ if(!repo||!token)throw Error('Falta GITHUB_REPOSITORY o GITHUB_TOKEN.');
+ const api=async ruta=>{const r=await pedir(`https://api.github.com/repos/${repo}/${ruta}`,{headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json','User-Agent':UA},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(`GitHub respondió ${r.status}.`);return r.json();};
+ const {workflow_runs:corridas=[]}=await api('actions/workflows/buscacursos-uc.yml/runs?branch=main&per_page=100');
+ let ultimo=null;const marcar=d=>{if(!Number.isNaN(d.getTime())&&(!ultimo||d>ultimo))ultimo=d;};
+ for(const c of corridas){
+  if(String(c.id)===String(runId)||c.conclusion==='cancelled')continue;
+  const inicio=new Date(c.run_started_at||c.created_at);
+  if(c.status!=='completed'){marcar(inicio);continue;}
+  if(new Date(c.updated_at)-inicio<120000||(ultimo&&inicio<=ultimo))continue;
+  const {jobs=[]}=await api(`actions/runs/${c.id}/jobs`),job=jobs.find(j=>j.name==='actualizar'&&j.started_at&&!['skipped','cancelled'].includes(j.conclusion));
+  if(job)marcar(new Date(job.started_at));
+ }
+ return ultimo;
 }
 async function main(args=process.argv.slice(2)){
- if(args.includes('--programado')){const valor=correspondeProgramado();if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,`ejecutar=${valor}\n`);console.log(valor?'Corresponde actualizar.':'Fuera de ventana; no se consulta a la UC.');return;}
+ if(args.includes('--programado')){
+  const ahora=new Date();let ultimo;
+  try{ultimo=await ultimoIntentoLectura();console.log(`Último intento de lectura: ${ultimo?ultimo.toISOString():'ninguno reciente'}.`);}
+  // Sin GitHub, solo cuenta una lectura vencida en los últimos 10 minutos.
+  catch(e){console.log(`::warning::No se pudo leer el historial (${e.message}). Solo se lee si una lectura venció hace menos de 10 minutos.`);ultimo=sumarMin(ahora,-10);}
+  const pendiente=lecturaPendiente(ahora,ultimo),periodo=pendiente?.periodo||'';
+  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,`ejecutar=${Boolean(pendiente)}\nperiodo=${periodo}\n`);
+  console.log(pendiente?`Corresponde actualizar${periodo?` solo ${periodo} (toma de ramos)`:''}.`:'Nada pendiente; no se consulta a la UC.');return;
+ }
  const valor=n=>{const i=args.indexOf(n);if(i<0)return null;if(!args[i+1]||args[i+1].startsWith('--'))throw Error(`Falta valor para ${n}`);return args[i+1];};
  if(args.includes('--comprobar-acceso')){const lector=crearLector(),p=validarPeriodo(valor('--periodo')||periodoActual()),d=parsearBuscacursos(await lector.pedir(urlBusqueda(p,undefined,'FIS1514')));console.log(JSON.stringify({periodo:p,acceso:'permitido',secciones:d.secciones.length,consultas:lector.consultas}));return;}
  for(const a of args.filter(x=>x.startsWith('--')))if(!['--periodo','--salida','--anterior'].includes(a))throw Error(`Opción desconocida: ${a}`);
@@ -159,4 +215,4 @@ async function main(args=process.argv.slice(2)){
  console.log(JSON.stringify({periodos:datos.periodos.map(p=>({periodo:p.periodo,leidas:p.secciones.length})),consultas:datos.consultas,duracion_segundos:datos.duracion_segundos,archivo:destino}));
 }
 if(require.main===module)main().catch(e=>{console.error(`::error::${e.message}`);process.exitCode=1;});
-module.exports={parsearBuscacursos,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,correspondeProgramado,UA,urlBusqueda,main};
+module.exports={parsearBuscacursos,crearLector,recolectar,validarCobertura,periodoActual,siguientePeriodo,periodoTav,correspondeProgramado,lecturaPendiente,lecturasToma,instanteChile,ultimoIntentoLectura,UA,urlBusqueda,main};

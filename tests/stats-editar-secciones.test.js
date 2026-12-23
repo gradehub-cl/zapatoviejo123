@@ -62,7 +62,7 @@ chk('y el interruptor suelto de Ajustes ya no existe',
 
 console.log('\n=== Los títulos explican qué entrega cada sección ===');
 chk('la evolución tiene el mismo título en la tarjeta y al editar las secciones',
-  /id="stats-evolucion-titulo"[^>]*>Tu promedio en el tiempo<\/h2>/.test(render)&&
+  /id="(?:stats|\$\{pre\})-evolucion-titulo"[^>]*>Tu promedio en el tiempo<\/h2>/.test(render)&&
   run("SECCIONES_STATS.find(s=>s.id==='ritmo').titulo")==='Tu promedio en el tiempo');
 chk('la tarjeta no repite el título de avance',
   !/class="stat-label">Avance del semestre<\/div>/.test(render));
@@ -96,9 +96,9 @@ chk('tocar fuera del sheet tampoco cierra',
 const plantillas=[...app_.matchAll(/getElementById\(.modal-content.\)\.innerHTML\s*=\s*`([\s\S]*?)`;/g)];
 // Vale un closeModal() directo (o data-accion="closeModal") o un botón de cancelar que termine cerrando:
 // "Ramos por agregar" sale por Descartar, que confirma y cierra.
-const sinSalida=plantillas.filter(m=>!/closeModal\(\)|data-accion=\"closeModal\"/.test(m[1])&&!/class="btn-cancel"/.test(m[1])).length;
+const sinSalida=plantillas.filter(m=>!/closeModal\(\)|data-accion=\"(?:closeModal|pedirCerrarModal)\"/.test(m[1])&&!/class="btn-cancel"/.test(m[1])).length;
 chk(`las ${plantillas.length} ventanas ofrecen cómo cerrarse`,plantillas.length>0&&sinSalida===0);
-chk('Ajustes tiene su botón Cerrar',/class="settings-cerrar"[^>]*data-accion="closeModal"/.test(app_));
+chk('Ajustes tiene su botón Cerrar',/class="settings-cerrar"[^>]*data-accion="pedirCerrarModal"/.test(app_));
 chk('y Escape sigue cerrando, que es lo que espera quien usa teclado',
   /e\.key!=='Escape'/.test(app_));
 

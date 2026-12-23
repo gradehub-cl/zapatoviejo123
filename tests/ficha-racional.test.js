@@ -18,8 +18,8 @@ assert.equal(run('JSON.stringify(S)'),antes,'dibujar la barra no cambia la cuent
 // Lucas, 2026-11-03: la ficha vuelve al mensaje; el medidor queda en Estadísticas.
 const texto=html=>html.replace(/<[^>]*>/g,'');
 const mensaje=run('medidorFichaHTML(notaNecesariaParaAprobar(S.ramos[0]).valor)');
-assert.equal(texto(mensaje),'Necesitas 4,1 en lo pendiente para aprobar','misma meta del motor, con coma decimal');
-assert.match(mensaje,/aria-label="Necesitas 4,1 en lo pendiente para aprobar"/);
+assert.equal(texto(mensaje),'Necesitas 4,1 en lo que falta para aprobar','misma meta del motor, con coma decimal');
+assert.match(mensaje,/aria-label="Necesitas 4,1 en lo que falta para aprobar"/);
 assert.match(mensaje,/<strong style="color:var\(--yellow\)">4,1<\/strong>/,'semáforo de exigencia del motor');
 assert.doesNotMatch(mensaje,/<svg|role="img"|ficha-medidor/);
 const imposible=run("medidorFichaHTML(8,' cátedra')");
@@ -28,7 +28,7 @@ assert.match(imposible,/aria-label="Ya no es posible aprobar cátedra"/);
 assert.doesNotMatch(imposible,/<strong|8|—|<svg/,'sin cifra imposible ni medidor');
 assert.equal(texto(run('medidorFichaHTML(Infinity)')),'Ya no es posible aprobar');
 assert.equal(texto(run("medidorFichaHTML(4.1,'',true)")),'Con 4,1 en cada evaluación pendiente llegas al 4,0','conserva la condición de las compuertas');
-assert.equal(texto(run("medidorFichaHTML(4.1,' cátedra')")),'Necesitas 4,1 en lo pendiente para aprobar cátedra');
+assert.equal(texto(run("medidorFichaHTML(4.1,' cátedra')")),'Necesitas 4,1 en lo que falta para aprobar cátedra');
 for(const [n,color] of [[3,'green'],[4.1,'yellow'],[6,'red']]){
  assert(run('medidorFichaHTML('+n+')').includes('color:var(--'+color+')'),'misma exigencia en los tres niveles');
 }
@@ -59,6 +59,7 @@ ctx.__nombres=[directa('a','Prueba 1',50,null),directa('b','Prueba 1',50,null)];
 ctx.__nombres=[directa('a','C1',50,null),directa('b','C2',50,null)];assert.equal(run('seriesNumeradasFicha(__nombres).get("a").nombre'),'C','no inventa Control cuando C también podría ser Certamen');
 ctx.__nombres=[directa('a','Certamen 1',50,null),directa('b','C2',50,null)];assert.equal(run('seriesNumeradasFicha(__nombres).get("a").nombre'),'Certámenes');
 assert.equal(run('pluralSerieFicha("Control de lectura")'),'Controles de lectura');assert.equal(run('pluralSerieFicha("Trabajo práctico")'),'Trabajos prácticos');
+assert.equal(run('pluralSerieFicha("Análisis de textos")'),'Análisis de textos','análisis no cambia en plural');assert.equal(run('pluralSerieFicha("Lab")'),'Labs');assert.equal(run('pluralSerieFicha("Taller")'),'Talleres');assert.equal(run('pluralSerieFicha("Quiz")'),'Quizzes');
 function abrir(slot){const boton=nodo();boton.dataset={catId:slot===null?'ex':'p',...(slot===null?{}:{slot:String(slot)})};ctx.__boton=boton;run('abrirNotaEnFila(__boton)');return {boton,input:boton.reemplazo};}
 let {boton,input}=abrir(1);
 assert(input.enfocado);assert.equal(input.inputMode,'decimal','la casilla abre el teclado numérico');assert.equal(run('JSON.stringify(S)'),antes);assert.equal(run('__guardados'),0);

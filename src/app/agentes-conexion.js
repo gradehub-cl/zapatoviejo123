@@ -17,7 +17,7 @@ let propuestasAjustesAgente=[];
 function fechaAgente(valor,vacio){
   const fecha=valor?new Date(valor):null;
   if(!fecha||isNaN(fecha.getTime()))return vacio;
-  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(fecha);
+  return new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Santiago'}).format(fecha);
 }
 const MCP_URL_BASE='https://gradehub.cl/mcp/';
 // ─── CONECTAR, EN TRES PASOS (Lucas, 2026-12-15) ────────────────────────────
@@ -409,7 +409,7 @@ No inventes nada: si falta una nota, una fecha o una ponderación, dime cuál y 
     bajada: 'A partir de un calendario o de las notas que tú le des, deja propuestas para revisar en la ficha del ramo.',
     texto: `Te voy a compartir un calendario de evaluaciones o una lista de notas. Consulta primero mis ramos y evaluaciones en GradeHub. Empareja por sigla, evaluación y casilla. Si hay más de una coincidencia, pregúntame cuál corresponde.
 
-Usa solo los datos que te entregue. Si faltan la escala, la fecha o la hora, consúltame cuando sea necesario. No conviertas puntajes a notas sin la escala del curso. Si ya tengo un dato distinto en GradeHub, avísame y consulta antes de proponer un cambio.
+Usa solo los datos que te entregue. Si faltan la escala, la fecha o la hora, consúltame cuando sea necesario. No conviertas puntajes a notas sin saber la exigencia del curso. Si ya tengo un dato distinto en GradeHub, avísame y consulta antes de proponer un cambio.
 
 Envía a GradeHub las coincidencias claras como propuestas de notas o fechas, con su fuente. Dime qué quedó listo para revisar en la ficha de cada ramo y qué quedó pendiente por aclarar.`,
   },

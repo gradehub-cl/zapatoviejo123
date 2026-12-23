@@ -2,7 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=f=>fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8');
 const ctx={console,URL,esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),currentUser:{id:'p'},supabaseClient:null};
-vm.createContext(ctx);vm.runInContext(read('marketplace.js'),ctx);const run=s=>vm.runInContext(s,ctx);
+vm.createContext(ctx);vm.runInContext(read('marketplace.js'),ctx);
+// Clases › Perfil solo lo abre el profesor: vive en profesor.js, que baja con cargarPanelProfesor().
+assert(!/function renderPerfilProfesor\(|function pintarMisResenasProfesor\(/.test(read('marketplace.js')),'el perfil del profesor no viaja en marketplace.js');
+vm.runInContext(read('profesor.js'),ctx);const run=s=>vm.runInContext(s,ctx);
 const base={nombre_publico:'Profe sintética',presentacion:'Descripción de una cuenta existente ficticia.',tipo_perfil:'profesor',universidades:['uc'],perfil_publico:true,ramos:'SYN101'};
 const val=e=>run(`validarPerfilProfesor(${JSON.stringify(e)})`);
 assert(val(base).ok);assert(!('en_directorio' in val(base).datos));
@@ -23,8 +26,13 @@ for(const color of ['#ffffff','#000000','#ffff00','#00ff00','#777777']){
 const a={id:'a',titulo:'Anuncio existente',estado:'publicado',precio_clp:12000,ramos_siglas:['SYN101']};
 const antes=run(`JSON.stringify(prepararCatalogoClases([${JSON.stringify(a)}],''))`);
 assert.equal(antes,run(`JSON.stringify(prepararCatalogoClases([${JSON.stringify(a)}],''))`));
-assert(run('valoracionDirectorioHTML({total:3,promedio:4.7})').includes('4.7 de 5 estrellas'));
-for(const estado of [null,{total:0,promedio:null},{total:2,promedio:5},{total:3,promedio:0},{total:3,promedio:8}])
+const valoracion=run('valoracionDirectorioHTML({total:3,promedio:4.7})');
+assert(valoracion.includes('4,7 de 5 estrellas'),'coma decimal, como el bloque de reseñas del perfil');
+assert(!/\d\.\d/.test(valoracion),'la tarjeta no muestra «4.7» con punto');
+// Con 1 o 2 reseñas se dice cuántas, sin promedio: «Sin valoraciones» sería falso.
+assert(run('valoracionDirectorioHTML({total:2,promedio:5})').includes('2 valoraciones'));
+assert(!run('valoracionDirectorioHTML({total:1,promedio:5})').includes('★'),'con una reseña no hay estrellas');
+for(const estado of [null,{total:0,promedio:null},{total:3,promedio:0},{total:3,promedio:8}])
   assert(run(`valoracionDirectorioHTML(${JSON.stringify(estado)})`).includes('Sin valoraciones'));
 assert(!run("tarjetaDirectorioHTML({destacado:true},{previa:true})").includes('>Destacado<'),'el espacio superior se reserva para la valoración');
 const tarjeta=run("tarjetaDirectorioHTML({nombre_publico:'Academia de ejemplo',etiqueta:'Clases STEM'},{previa:true})");

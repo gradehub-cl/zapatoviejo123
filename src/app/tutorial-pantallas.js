@@ -15,32 +15,48 @@
 // o la pantalla de carga encima, ni mientras el onboarding siga abierto. Si
 // algo tapa el primer paso, espera y vuelve a intentar mientras se siga en la
 // misma pantalla.
+// Tampoco explica una pantalla vacía: ahí la propia pantalla ya dice qué hacer.
+// Inicio espera el primer ramo, la ficha sus evaluaciones y Estadísticas la
+// primera nota; recién entonces se da por visto (2026-12-22).
+// Desde 2026-12-16: «Saltar» lo apaga entero, una pantalla por apertura y solo
+// con la persona quieta.
 const TUTORIAL_KEY='gradehub_tutorial_visto';
 const TUTORIAL_PASOS={
   home:[
-    {el:'.gpa-card',titulo:'Tu promedio general',texto:'Se calcula solo con tus notas y las reglas de tu universidad. Tócalo para ver el exacto.'},
+    {el:'.gpa-card',titulo:'Tu promedio general',texto:'Se calcula solo con tus notas y las reglas de tu universidad. Tócalo para ver el exacto.',si:()=>tutorialConNotas()},
+    {el:'.gpa-card',titulo:'Tu promedio general',texto:'Aparece acá con tu primera nota y se calcula solo, con las reglas de tu universidad.',si:()=>tutorialConRamos()&&!tutorialConNotas()},
     {el:'#home-ramos .ramo-row',titulo:'Tus ramos',texto:'Toca uno para poner notas y ver cuánto te falta. Mantenlo apretado para cambiarlo de lugar.'},
     {el:'#herramientas-boton',titulo:'Herramientas',texto:'Calculadora de nota, foto del horario y más, siempre a mano.'},
     {el:'#nav-perfil',titulo:'Conecta tu agente de IA',texto:'ChatGPT, Claude o Gemini pueden leer tus notas y proponerte fechas y notas. Tú apruebas cada cambio. Está en Perfil › Agentes conectados.',
       accion:{texto:'Conectar ahora',fn:()=>openSettings('agentes',{volverA:'Inicio'})}},
   ],
   ramo:[
-    {el:'.ramo-hero-num-row',titulo:'Cómo vas en el ramo',texto:'Tu promedio con las ponderaciones del programa. El color dice si vas aprobando, al borde o reprobando.'},
+    {el:'.ramo-hero-num-row',titulo:'Cómo vas en el ramo',texto:'Tu promedio con las ponderaciones del ramo. El color dice si vas aprobando, al borde o reprobando.'},
+    {el:'#cat-list .nota-sombra',titulo:'Pon tus notas acá',texto:'Toca la casilla y escribe tu nota. El número punteado es lo que necesitas sacar.'},
+    {el:'#cat-list .nota-en-fila:not(.nota-sombra)',titulo:'Pon tus notas acá',texto:'Toca el + de una evaluación y escribe tu nota.',si:()=>!document.querySelector('#cat-list .nota-sombra')},
     {el:'#sim-btn',titulo:'Simula',texto:'Prueba notas que todavía no tienes y mira cuánto necesitas para aprobar.'},
-    {el:'#calif-accion',titulo:'Califica a tu profe',texto:'Tu opinión ayuda a otros a elegir sección y profe.'},
     {el:'#ramo-mas',titulo:'Más del ramo',texto:'Cambia profe, créditos o color, ajusta las evaluaciones y sus ponderaciones, o reporta si el programa no calza con tu curso.'},
   ],
   agenda:[
     {el:'#agenda-vista .agenda-vista',titulo:'Evaluaciones u horario',texto:'Mira lo que se viene o tu semana de clases.'},
     {el:'.ag-order-options',titulo:'Qué estudiar primero',texto:'Ordena por fecha, por lo que más pesa o como te recomendamos.'},
-    {el:'#agenda-export-btn',titulo:'A tu calendario',texto:'Suma tus evaluaciones al calendario de tu teléfono.'},
+    {el:'#agenda-export-btn',titulo:'A tu calendario',texto:'Suma tus evaluaciones a tu calendario de siempre.'},
+  ],
+  // La tercera pestaña son dos: con ramos es Estadísticas y entre semestres,
+  // Ramos y profes. Cada una con su tutorial; `stats` conserva la clave con que
+  // ya quedó visto el de Ramos y profes.
+  estadisticas:[
+    {el:'#stats-body .stats-prioridades',titulo:'Lo que necesitas',texto:'Los ramos que más te exigen y la nota que necesitas en lo que te queda.'},
+    {el:'#stats-editar',titulo:'A tu gusto',texto:'Ordena las secciones y esconde las que no uses.'},
   ],
   stats:[
     {el:'#rp-buscar',titulo:'Ramos y profes',texto:'Busca un ramo o un profe y mira cómo les fue a quienes lo tomaron.'},
     {el:'#stats-body .rp-tarjeta .rp-score',titulo:'GradeHub Score',texto:'Una nota de 1 a 10 con la facilidad, cuántos lo recomiendan, cuántos aprueban y cuánto sacan.'},
   ],
 };
-let _tutorial=null,_tutorialEspera=null;
+let _tutorial=null,_tutorialEspera=null,_tutorialSesion=false,_tutorialUltimoToque=0;
+const TUTORIAL_QUIETO_MS=2500;
+try{['pointerdown','scroll','keydown'].forEach(t=>document.addEventListener(t,()=>{_tutorialUltimoToque=Date.now();},{capture:true,passive:true}));}catch(e){}
 
 function tutorialVistos(){
   try{const v=JSON.parse(localStorage.getItem(TUTORIAL_KEY)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}
@@ -52,7 +68,36 @@ function marcarTutorialVisto(pantalla){
 // «Ver el tutorial de nuevo» en Perfil: borra lo visto y lo muestra en Inicio.
 function repetirTutorial(){
   try{localStorage.removeItem(TUTORIAL_KEY);}catch(e){}
+  _tutorialSesion=false;_tutorialRepetido=true;
   showTab('home');
+}
+// «Ver el tutorial de nuevo» muestra cada pantalla al entrar, sin esperar otra
+// apertura de la app ni que la persona se quede quieta.
+let _tutorialRepetido=false;
+function tutorialConRamos(){return !!(S&&Array.isArray(S.ramos)&&S.ramos.length);}
+function tutorialConNotas(){
+  return tutorialConRamos()&&S.ramos.some(r=>(r.categorias||[]).some(c=>(c.notas||[]).some(n=>n&&n.valor!=null)));
+}
+// Qué tutorial le toca a la pestaña: la tercera cambia según haya ramos.
+function tutorialClave(pantalla){
+  return pantalla==='stats'&&!(typeof ramosProfesActivo==='function'&&ramosProfesActivo())?'estadisticas':pantalla;
+}
+// ¿Hay algo que explicar? Con la pantalla vacía se espera, salvo que lo pida.
+function tutorialConContenido(clave){
+  if(clave==='home')return _tutorialRepetido||tutorialConRamos();
+  if(clave==='estadisticas')return tutorialConNotas();
+  if(clave==='ramo'){
+    const r=typeof currentRamoId==='undefined'?null:(S.ramos||[]).find(x=>x.id===currentRamoId);
+    return !!(r&&(r.categorias||[]).length);
+  }
+  return true;
+}
+// «Saltar» deja vistas todas las pantallas en el mismo instante. Quien lo
+// tocó antes de que Estadísticas tuviera clave propia no la ve aparecer ahora.
+function tutorialSaltado(v=tutorialVistos()){
+  if(v.saltado)return true;
+  const t=['home','ramo','agenda','stats'].map(k=>Number(v[k]));
+  return t.every(x=>x>0)&&Math.max(...t)-Math.min(...t)<1000;
 }
 function tutorialDisponible(){
   return typeof enAppNativa==='function'&&enAppNativa()&&!!(S&&S.onboardingDone)
@@ -85,12 +130,15 @@ function pantallaVisible(pantalla){
 // La llaman showTab y openRamo. Espera a que la pantalla termine de llegar.
 function tutorialPantalla(pantalla){
   clearTimeout(_tutorialEspera);
-  if(!TUTORIAL_PASOS[pantalla]||!tutorialDisponible()||tutorialVistos()[pantalla])return;
+  const clave=tutorialClave(pantalla);
+  if((_tutorialSesion&&!_tutorialRepetido)||!TUTORIAL_PASOS[clave]||!tutorialDisponible())return;
+  const vistos=tutorialVistos();
+  if(vistos[clave]||tutorialSaltado(vistos)||!tutorialConContenido(clave))return;
   let intentos=0;
   const probar=()=>{
     if(!pantallaVisible(pantalla))return;
-    if(tutorialTapado()){if(++intentos<40)_tutorialEspera=setTimeout(probar,1500);return;}
-    const pasos=TUTORIAL_PASOS[pantalla].filter(p=>tutorialBlanco(p.el));
+    if(tutorialTapado()||(!_tutorialRepetido&&Date.now()-_tutorialUltimoToque<TUTORIAL_QUIETO_MS)){if(++intentos<40)_tutorialEspera=setTimeout(probar,1500);return;}
+    const pasos=TUTORIAL_PASOS[clave].filter(p=>(!p.si||p.si())&&tutorialBlanco(p.el));
     if(!pasos.length)return;
     // Lo primero que se encierra tiene que estar a la vista y sin nada encima.
     const primero=tutorialBlanco(pasos[0].el);
@@ -98,13 +146,14 @@ function tutorialPantalla(pantalla){
     const r=primero.getBoundingClientRect();
     const arriba=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(r.height/2,20));
     if(arriba&&!primero.contains(arriba)&&!arriba.contains(primero)){if(++intentos<40)_tutorialEspera=setTimeout(probar,1500);return;}
-    abrirTutorial(pantalla,pasos);
+    abrirTutorial(clave,pasos);
   };
-  _tutorialEspera=setTimeout(probar,700);
+  _tutorialEspera=setTimeout(probar,_tutorialRepetido?600:1500);
 }
 
 function abrirTutorial(pantalla,pasos){
   marcarTutorialVisto(pantalla);
+  _tutorialSesion=true;
   const capa=document.createElement('div');
   capa.className='tuto';
   capa.innerHTML=`<div class="tuto-foco" aria-hidden="true"></div>
@@ -130,7 +179,7 @@ function abrirTutorial(pantalla,pasos){
   capa.addEventListener('click',e=>{
     const b=e.target.closest('[data-tuto]');
     if(!b){if(!e.target.closest('.tuto-burbuja'))pasoTutorial(1);return;}
-    if(b.dataset.tuto==='saltar')cerrarTutorial();
+    if(b.dataset.tuto==='saltar')saltarTutorial();
     else if(b.dataset.tuto==='siguiente')pasoTutorial(1);
     else if(b.dataset.tuto==='extra'){const p=_tutorial.pasos[_tutorial.i];cerrarTutorial();if(p.accion)p.accion.fn();}
   });
@@ -141,7 +190,7 @@ function abrirTutorial(pantalla,pasos){
 }
 function teclaTutorial(e){
   if(!_tutorial)return;
-  if(e.key==='Escape'){e.preventDefault();cerrarTutorial();}
+  if(e.key==='Escape'){e.preventDefault();saltarTutorial();}
   else if(e.key==='Tab'){
     // El foco no sale de la burbuja (es un diálogo modal).
     const bs=[..._tutorial.capa.querySelectorAll('button:not([hidden])')];
@@ -198,6 +247,14 @@ function ubicarTutorial(){
   burbuja.style.top=(abajo?y+h+14:Math.max(12,y-14-bh))+'px';
   burbuja.dataset.lado=abajo?'abajo':'arriba';
   flecha.style.left=Math.min(Math.max(18,x+w/2-izq),ancho-18)+'px';
+}
+// Saltar = todas vistas; se repite desde Perfil.
+function saltarTutorial(){
+  if(!_tutorial)return;
+  if(typeof track==='function')track('tutorial_saltar',{pantalla:_tutorial.pantalla,paso:_tutorial.i+1});
+  Object.keys(TUTORIAL_PASOS).forEach(marcarTutorialVisto);
+  marcarTutorialVisto('saltado');
+  cerrarTutorial();
 }
 function cerrarTutorial(){
   const t=_tutorial;if(!t)return;

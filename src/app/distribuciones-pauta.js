@@ -123,26 +123,63 @@ function agruparDistribuciones(filas,seccionPropia){
   }).sort((a,b)=>b.respaldos-a.respaldos||(a.huella<b.huella?-1:1));
 }
 
+// ¿Dos estructuras son la misma distribución? (mismos pesos y nombres parecidos)
+function mismaDistribucion(a,b){
+  return agruparDistribuciones([{estructura:a,respaldos:1},{estructura:b,respaldos:1}]).length===1;
+}
+
 // ¿Los reportes muestran que el ramo cambia según profesor o sección?
 //   · Lo más claro: dos distribuciones con al menos dos estudiantes cada una,
 //     de profesores o secciones que no se mezclan (5 del profe A con una pauta
-//     y 4 del profe B con otra).
+//     y 4 del profe B con otra), y la menor con al menos un cuarto de la
+//     mayor. Dos amigos de la sección 7 que copiaron el mismo error no hacen
+//     no coordinado un ramo que 13 reportan igual en las secciones 1 a 3
+//     (2026-12-20): ser de la malla dice «coordinado» (Lucas, 19-12) y eso no
+//     se da vuelta con un 13 contra 2.
 //   · Sin ese dato: una segunda distribución con tres o más estudiantes y al
 //     menos 30% de la primera. Un error suelto no llega a eso; Cálculo I, con
 //     13 iguales y 2 distintos, tampoco.
+const PROPORCION_SEGUNDA_POR_PROFE=0.25;
 function evidenciaNoCoordinado(dists){
   const fuertes=(dists||[]).filter(d=>d.respaldos>=2);
   if(!fuertes[1])return false;
   const marcas=d=>new Set([...d.profes.map(p=>'p:'+p),...d.secciones.map(s=>'s:'+s)]);
   for(let i=0;i<fuertes.length;i++)for(let j=i+1;j<fuertes.length;j++){
-    const a=marcas(fuertes[i]),b=marcas(fuertes[j]);
-    if(a.size&&b.size&&![...a].some(x=>b.has(x)))return true;
+    const [mayor,menor]=fuertes[i].respaldos>=fuertes[j].respaldos?[fuertes[i],fuertes[j]]:[fuertes[j],fuertes[i]];
+    if(menor.respaldos<mayor.respaldos*PROPORCION_SEGUNDA_POR_PROFE)continue;
+    // Se comparan profes con profes y secciones con secciones: el profe lo
+    // escribe cada estudiante y no sale de la sección, así que «secciones 1 y
+    // 2» contra «un profe, sin sección» no dice que sean cursos distintos.
+    const a=marcas(mayor),b=marcas(menor),hay=(m,t)=>[...m].some(x=>x.startsWith(t));
+    const comparables=(hay(a,'p:')&&hay(b,'p:'))||(hay(a,'s:')&&hay(b,'s:'));
+    if(comparables&&![...a].some(x=>b.has(x)))return true;
   }
   const [primera,segunda]=fuertes;
   return segunda.respaldos>=3&&segunda.respaldos>=primera.respaldos*0.3;
 }
 
-// Lo que cada consulta concluyó, por ramo y período, para coordinacionRamo.
+// Lo contrario: ¿los reportes muestran que el ramo es igual para todos? Sirve
+// para un electivo u OFG que no está en ninguna malla y que por eso se toma
+// como no coordinado (Lucas, 19-12: es un criterio adicional, no la regla
+// final). Si casi todos reportan lo mismo desde varias secciones o con varios
+// profes, el ramo se trata como coordinado: el consenso entra solo y la ficha
+// deja de decir que cambia según el profe. Exigente a propósito, porque en un
+// ramo que sí cambia por profe aplicaría la pauta de otro curso:
+//   · cinco personas o más y al menos 80% de quienes reportaron;
+//   · ninguna otra distribución con dos personas o más;
+//   · tres secciones distintas o dos profes con nombre público. El `profe`
+//     opaco no sirve acá: «Ana Pérez» y «A. Pérez» son dos huellas distintas
+//     del mismo profe.
+const COORDINADO_REPORTES_MIN=5,COORDINADO_REPORTES_PROPORCION=0.8;
+function evidenciaCoordinado(dists,total){
+  const [d,...resto]=dists||[];
+  if(!d||!Number.isSafeInteger(total)||d.respaldos<COORDINADO_REPORTES_MIN||d.respaldos<total*COORDINADO_REPORTES_PROPORCION)return false;
+  if(resto.some(x=>x.respaldos>=2))return false;
+  return d.secciones.length>=3||d.profesores.length>=2;
+}
+
+// Lo que cada consulta concluyó, por ramo y período, para coordinacionRamo:
+// 'no-coordinado', 'coordinado' o 'sin-evidencia'.
 const _evidenciaCoordinacion=new Map();
 function claveEvidenciaCoordinacion(tenant,periodo,clave){return [tenant,periodo,clave].join('|');}
 function evidenciaCoordinacionDe(r){
@@ -177,17 +214,24 @@ async function leerFilasDistribucion(ctx){
   }catch(e){}
   return null;
 }
-function registrarEvidenciaCoordinacion(ctx,dists){
-  _evidenciaCoordinacion.set(claveEvidenciaCoordinacion(ctx.tenant,ctx.periodo,ctx.clave),evidenciaNoCoordinado(dists));
+// `filas` son las de la RPC: con ellas se cuenta a todos los que reportaron.
+// Con el tope de filas el total puede venir cortado y no se afirma que sea
+// coordinado.
+function registrarEvidenciaCoordinacion(ctx,dists,filas){
+  const total=Array.isArray(filas)&&filas.length<FILAS_MAX_PAUTAS_SUGERIDAS?personasQueReportaron(filas):null;
+  const evidencia=evidenciaNoCoordinado(dists)?'no-coordinado':evidenciaCoordinado(dists,total)?'coordinado':'sin-evidencia';
+  _evidenciaCoordinacion.set(claveEvidenciaCoordinacion(ctx.tenant,ctx.periodo,ctx.clave),evidencia);
 }
-// Antes de aplicar solo un consenso en un ramo que es coordinado solo por estar
-// en la malla, se mira si los reportes dicen otra cosa. Con la RPC anterior
-// faltan los ramos con consenso, así que no se concluye nada.
+// Antes de aplicar solo un consenso se mira si los reportes dicen otra cosa
+// que la malla: un ramo de la malla puede cambiar por profe, y uno fuera de
+// toda malla puede ser igual para todos. Con la RPC anterior faltan los ramos
+// con consenso, así que no se concluye nada.
 async function prepararEvidenciaCoordinacion(r){
-  if(coordinacionRamo(r)?.fuente!=='malla'||evidenciaCoordinacionDe(r)!==undefined)return;
+  const fuente=coordinacionRamo(r)?.fuente;
+  if((fuente!=='malla'&&fuente!=='fuera-de-malla')||evidenciaCoordinacionDe(r)!==undefined)return;
   const ctx=contextoPautaSugerida(r);if(!ctx.clave)return;
   const leidas=await leerFilasDistribucion(ctx);
-  if(leidas?.completas)registrarEvidenciaCoordinacion(ctx,agruparDistribuciones(leidas.filas,ctx.seccion));
+  if(leidas?.completas)registrarEvidenciaCoordinacion(ctx,agruparDistribuciones(leidas.filas,ctx.seccion),leidas.filas);
 }
 
 // Lo que publican el programa o el catálogo para un ramo no coordinado: el
@@ -205,7 +249,10 @@ function opcionesReferencia(r){
   const def=pautaOficialDelRamo(r.nombre,r.origen?.tenant||S.tenant);
   if(!def||Array.isArray(def)||def.coordinado!==false)return [];
   const out=[],porHuella=new Map();
-  Object.keys(def.porSeccion||{}).map(Number).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b).forEach(n=>{
+  // La sección 1 del TAV no es la sección 1 del semestre: en verano solo queda
+  // lo publicado para el ramo completo.
+  const verano=esVeranoSugerencia(periodoReporte(r));
+  Object.keys(!verano&&def.porSeccion||{}).map(Number).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b).forEach(n=>{
     const est=convertirEvalsReferencia(evalsDePreset(def.porSeccion[n]));if(!est)return;
     const huella=huellaEstructura(est);
     if(porHuella.has(huella)){porHuella.get(huella).secciones.push(n);return;}

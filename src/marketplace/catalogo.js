@@ -407,12 +407,20 @@ function cabeceraCatalogoClasesHTML(){
       <p id="catalogo-precio-error" role="status"></p>
     </div></div>
     <div class="catalogo-lista-cabeza"><h2>Clases en tu universidad</h2><button type="button" id="catalogo-limpiar">Limpiar filtros</button></div>
-    <p class="catalogo-clases-estado" id="catalogo-clases-estado" role="status" aria-live="polite">Buscando clases publicadas…</p>
-    <div class="catalogo-clases-resultados" id="catalogo-clases-resultados" aria-busy="true"></div>
+    <p class="catalogo-clases-estado" id="catalogo-clases-estado" role="status" aria-live="polite">${cargaCatalogoClases().estado}</p>
+    <div class="catalogo-clases-resultados" id="catalogo-clases-resultados" aria-busy="true">${cargaCatalogoClases().resultados}</div>
     <p class="catalogo-privacidad">El catálogo no usa tus notas. Tú eliges qué clase explorar y a quién contactar.</p>
   </div>`;
 }
 let estadoCargaCatalogo='listo';
+// Lo que se ve mientras se buscan las clases. En la app, tres tarjetas con la
+// forma de una plegada (mismas clases que la real: borde, radio y relleno
+// salen de ahí) y el aviso lo da el aria-label; en la web, el texto de siempre.
+function cargaCatalogoClases(){
+  if(!(typeof enAppNativa==='function'&&enAppNativa()))return {estado:'Buscando clases publicadas…',resultados:''};
+  const tarjeta='<div class="catalogo-clase-card"><div class="catalogo-clase-contenido"><div class="catalogo-clase-cabeza"><div><span class="esq esq-barra catalogo-esq-titulo"></span></div><span class="esq esq-circulo"></span></div><span class="esq esq-barra corta catalogo-esq-ramo"></span><div class="catalogo-clase-datos"><span class="esq esq-barra catalogo-esq-precio"></span></div></div></div>';
+  return {estado:'',resultados:esqueletoHTML('Buscando clases publicadas',tarjeta.repeat(3),'catalogo-esqueleto')};
+}
 function renderCatalogoClases(busqueda=''){
   const raiz=document.getElementById('catalogo-clases-resultados');
   if(!raiz)return;
@@ -422,15 +430,16 @@ function renderCatalogoClases(busqueda=''){
   ['catalogo-desde','catalogo-hasta'].forEach(id=>{const campo=document.getElementById(id);campo.disabled=filtros.gratis;campo.setAttribute('aria-invalid',String(error));});
   const estado=document.getElementById('catalogo-clases-estado');
   if(estadoCargaCatalogo!=='listo'){
-    estado.textContent=estadoCargaCatalogo==='cargando'?'Buscando clases publicadas…':'No pudimos cargar las clases. Revisa tu conexión e inténtalo de nuevo.';
-    raiz.innerHTML=estadoCargaCatalogo==='error'?'<button type="button" class="catalogo-reintentar">Reintentar</button>':'';
+    const carga=cargaCatalogoClases();
+    estado.textContent=estadoCargaCatalogo==='cargando'?carga.estado:'No pudimos cargar las clases. Revisa tu conexión e intenta de nuevo.';
+    raiz.innerHTML=estadoCargaCatalogo==='error'?'<button type="button" class="catalogo-reintentar">Reintentar</button>':carga.resultados;
     const reintentar=raiz.querySelector('.catalogo-reintentar');if(reintentar)reintentar.addEventListener('click',openCatalogoClases);
     return;
   }
   if(estado)estado.textContent=anuncios.length
     ?`${anuncios.length} ${(filtros.tipo==='material'?['material encontrado','materiales encontrados']
       :anuncios.some(esMaterialClase)?['resultado','resultados']:['clase encontrada','clases encontradas'])[anuncios.length===1?0:1]}`
-    :(busqueda||filtros.desde||filtros.hasta||filtros.gratis||filtros.ubicacion||filtros.tipo?'No encontramos nada con esos filtros. Prueba ampliarlos.':'Todavía no hay clases publicadas en tu universidad.');
+    :(busqueda||filtros.desde||filtros.hasta||filtros.gratis||filtros.ubicacion||filtros.tipo?'No encontramos nada con esos filtros. Prueba con menos filtros.':'Todavía no hay clases publicadas en tu universidad.');
   raiz.innerHTML=anuncios.map(a=>tarjetaCatalogoClase(a)).join('');
   activarTarjetasClases(raiz);
   observarImpresionesClases(raiz,anuncios,busqueda);
@@ -682,14 +691,4 @@ async function registrarInteraccionMedida(anuncioId,tipo,sigla,{reintentos=2,eve
     if(currentUser&&currentUser.id===usuario)registrarInteraccionMedida(anuncioId,tipo,sigla,{reintentos:reintentos-1,eventoId});
   },5000);
   return cargo;
-}
-
-// La RPC aplica el mínimo de quince EVENTOS en el servidor. Esta función no
-// replica ni relaja el umbral: si no hay filas, simplemente no hay un corte
-// seguro para mostrar todavía.
-async function resumenMetricasAnuncio(anuncioId){
-  if(!supabaseClient||!currentUser||!anuncioId)return [];
-  const {data,error}=await supabaseClient.rpc('resumen_metricas_anuncio',{p_anuncio_id:anuncioId});
-  if(error){console.warn('No se pudieron cargar las métricas del anuncio:',error.message||error);return [];}
-  return Array.isArray(data)?data:[];
 }

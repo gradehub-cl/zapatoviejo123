@@ -49,10 +49,10 @@ function costoApiladoClase(costo,pesos){
 function anilloCampanaClase(a,ahora){
   const avance=avanceCampanaAnuncio(a,ahora),dias=diasRestantesAnuncio(a,ahora);
   if(avance===null||dias===null)return '';
-  const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+  const fecha=f=>new Date(f).toLocaleDateString('es-CL',{day:'numeric',month:'short',timeZone:'America/Santiago'});
   return `<figure class="viz campana-tiempo"><figcaption>Plazo de campaña</figcaption>
     <p><b>${dias}</b><span>${dias===1?'día restante':'días restantes'}</span></p>
-    <div class="campana-tiempo-riel" role="img" aria-label="${esc(pctViz(avance,1)+' del plazo transcurrido; quedan '+dias+' días')}"><i style="transform:scaleX(${avance.toFixed(4)})"></i></div>
+    <div class="campana-tiempo-riel" role="img" aria-label="${esc(pctViz(avance,1)+' del plazo transcurrido; '+(dias===1?'queda 1 día':'quedan '+dias+' días'))}"><i style="transform:scaleX(${avance.toFixed(4)})"></i></div>
     <div class="campana-tiempo-fechas"><span>Inicio · ${esc(fecha(a.publicado_at))}</span><span>Fin · ${esc(fecha(a.vence_at))}</span></div>
   </figure>`;
 }
@@ -65,8 +65,9 @@ function barrasDiasClase(a,agregados,ahora,desdePrimerEvento=false){
   if(!Number.isFinite(comienzo))return '';
   const desde=Date.parse(diaMetricasChile(comienzo)+'T12:00:00Z');
   const hasta=Date.parse(diaMetricasChile(Math.min(ahora,Date.parse(a.vence_at||'')||ahora))+'T12:00:00Z');
+  // Tope de 31 columnas: en una campaña más larga se ven los últimos 31 días.
   const dias=[];
-  for(let t=desde;t<=hasta&&dias.length<31;t+=864e5)dias.push(new Date(t).toISOString().slice(0,10));
+  for(let t=Math.max(desde,hasta-30*864e5);t<=hasta&&dias.length<31;t+=864e5)dias.push(new Date(t).toISOString().slice(0,10));
   if(!dias.length)return '';
   const serie=dias.map(d=>({d,n:(agregados.dias[d]||{}).impresion||0,c:(agregados.dias[d]||{}).contacto||0}));
   const conDatos=serie.filter(x=>x.n),max=topeEjeAdmin(Math.max(0,...serie.map(x=>x.n)));
@@ -130,7 +131,7 @@ function tarjetaPanelClase(a,pesos,ahora){
   const vig=vigenciaAnuncio(a,ahora);
   const [etiqueta,detalle]=ESTADOS_ANUNCIO[vig]||[vig,''];
   const dias=vig==='publicado'?diasRestantesAnuncio(a,ahora):null,avance=vig==='publicado'?avanceCampanaAnuncio(a,ahora):null;
-  const empieza=vig==='programado'?new Date(a.publicado_at).toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}):'';
+  const empieza=vig==='programado'?new Date(a.publicado_at).toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Santiago'}):'';
   // Editar y volver a publicar llevan a configurar la campaña: en la app solo
   // queda pausar (3.1.1, ver campanasSeCompranAqui).
   const compras=campanasSeCompranAqui();

@@ -48,7 +48,7 @@ const copia=run('JSON.stringify(S)');run('notasSombraDelRamo(r)');assert.equal(r
 // La cifra de cada libre y la que alimenta el medidor son literalmente la misma.
 ctx.__m=m;for(const p of m.libres){ctx.__p=p;assert.equal(run('valorNotaSombra(__m,__p)'),m.necesaria);}
 assert.match(run('medidorFichaHTML(__m.necesaria)'),new RegExp('<strong[^>]*>'+m.necesaria.toFixed(1).replace('.',',')+'</strong>'),'la sombra y el mensaje de la ficha dicen la misma cifra');
-// Sin respuesta exacta se vuelve a + Nota y al comportamiento anterior.
+// Sin respuesta exacta se vuelve al cuadrado con + y al comportamiento anterior.
 assert.equal(cargar(curso([cat('Sin cantidad',100,null,{directNota:false})])),null);
 assert.equal(cargar(curso([cat('Con descarte',100,null,{slots:3,dropLowest:{count:1}})])),null);
 assert.equal(cargar(curso([cat('Parcial',40)])),null);
@@ -101,7 +101,7 @@ const storagePrevio=ctx.localStorage;const escriturasSwitch=[];
 ctx.localStorage={...storagePrevio,setItem:(k,v)=>escriturasSwitch.push([k,v])};
 run('var __renderSwitch=renderRamo;var __vecesSwitch=0;renderRamo=()=>__vecesSwitch++;cambiarSombras(false);');
 assert.equal(run('sombrasActivadas()'),false);
-assert.match(run("botonNotaEnFilaHTML('Examen',null,'Examen',__conFijas)"),/>\+ Nota<\/button>/);
+assert.match(run("botonNotaEnFilaHTML('Examen',null,'Examen',__conFijas)"),/aria-label="Anotar nota de Examen"[^>]*><svg[^>]*><path d="M12 5v14M5 12h14"\/><\/svg><\/button>/);
 assert.doesNotMatch(run("botonNotaEnFilaHTML('Examen',null,'Examen',__conFijas)"),/nota-sombra|data-sombra/);
 assert.doesNotMatch(run('interruptorSombrasHTML(notasSombraDelRamo(r))'),/ checked/,'se puede volver a encender desde el mismo lugar');
 ctx.__clApagada={querySelectorAll(){throw Error('No montar panel ni pie apagados')},appendChild(){throw Error('No agregar pie apagado')}};
@@ -143,5 +143,23 @@ ctx.document.querySelectorAll=selector=>selector==='.sombras-interruptor'?[]:[];
 run('pintarInterruptorSombras(notasSombraDelRamo(r))');assert.match(chipSwitch.innerHTML,/sombras-interruptor/,'sin examen visible conserva el control');
 ctx.document=documentoSwitch;
 assert.equal(run('JSON.stringify(S)'),previoSwitch,'mover el switch no cambia notas ni pauta');
+// USM, de 0 a 100 con 55 para aprobar: la sombra pide y muestra puntos enteros,
+// igual que la ficha (nfNecesaria sube al paso de la escala, nunca baja).
+function cargarUSM(r){ctx.__r=r;run("S={tenant:'usm',tipoCuenta:'estudiante',ramos:[__r],historial:[]};var r=S.ramos[0];");return run('modeloNotasSombra(r)');}
+for(const [cats,esperada] of [[[cat('Nota',100)],55],[[cat('Rendida',20,32),cat('Prueba',40),cat('Examen',40)],61],[[cat('Rendida',50,40),cat('Examen',50)],70]]){
+  m=cargarUSM(curso(cats));
+  assert(m,'en la USM la sombra existe ('+esperada+')');assert.equal(m.necesaria,esperada);
+  assert.equal(run('nfNecesaria(notaNecesariaParaAprobar(r).valor)'),String(esperada),'la sombra y la ficha dicen la misma cifra');
+}
+assert.equal(run('textoEstadoSombra(modeloNotasSombra(r))'),'Necesitas 70 en cada evaluación pendiente.');
+m=cargarUSM(curso([cat('Rendida',20,32),cat('Prueba',40),cat('Examen',40)]));
+assert.equal(run('textoEstadoSombra(modeloNotasSombra(r))'),'Necesitas 61 en cada evaluación pendiente.');
+ctx.__m={...m,sesion:{abierta:null}};assert.match(run("botonNotaSombraHTML(__m,__m.pendientes[0])"),/necesitas 61\. /);
+ctx.__fijas=new Map([[porNombre(m,'Examen').clave,60.4]]);assert.equal(run('modeloNotasSombra(r,__fijas).fijas.get(__fijas.keys().next().value)'),60,'se fija de a un punto');
+const panelUSM=run("panelNotaSombraHTML(__m,__m.pendientes.find(p=>p.nombre==='Examen'))");
+assert.match(panelUSM,/step="1"/);assert.match(panelUSM,/aria-label="Bajar un punto"/);assert.match(panelUSM,/aria-label="Subir un punto"/);assert.doesNotMatch(panelUSM,/,0\b|décima/);
+m=cargar(curso([cat('Rendida',20,3.2),cat('Prueba pendiente',40),cat('Examen',40)]));ctx.__m={...m,sesion:{abierta:null}};
+const panelUC=run("panelNotaSombraHTML(__m,__m.pendientes.find(p=>p.nombre==='Examen'))");
+assert.match(panelUC,/step="0.1"/);assert.match(panelUC,/aria-label="Bajar una décima"/);assert.match(panelUC,/>4,2</);
 run("S.tipoCuenta='profesor'");assert.equal(run('modeloNotasSombra(r)'),null);
 console.log('OK: sombras con motor real, mínimos, fijaciones, estados, borde UC, casillas, cuenta existente intacta y exclusiones exactas');

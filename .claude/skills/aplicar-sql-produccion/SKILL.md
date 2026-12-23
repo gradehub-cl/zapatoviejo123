@@ -20,6 +20,9 @@ en [desplegar](../../../docs/guia/desplegar.md#el-sql-de-supabase).
 3. `npm test` pasa en la rama del archivo.
 4. Orden: el SQL entra antes o junto con el código que lo usa. Nunca publiques
    código que llama a una función que la base todavía no tiene.
+5. Se aplica desde `main`. Solo si la PR necesita su SQL antes del merge se usa
+   su rama, puesta al día con `origin/main`: si no, un archivo viejo pisa lo que
+   ya corre en producción. Nunca desde `ios`.
 
 ## Aplicar
 
@@ -30,8 +33,8 @@ delante y sin `|` detrás. Por eso, desde la carpeta del repo en el Mac:
 
 ```bash
 git fetch origin
-git worktree add --detach .sql-<pr> origin/<rama>   # main, ios o la rama de la PR
-cp app-session.js .sql-<pr>/                          # o npm run build dentro del worktree
+git worktree add --detach .sql-<pr> origin/main     # o la rama de la PR (ver paso 5)
+cp app-session.js .sql-<pr>/                          # si falta: npm run build en el repo
 cd .sql-<pr>
 ```
 

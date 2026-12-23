@@ -126,9 +126,9 @@ function ramoPanelHTML(r,comp,ahora=new Date(),contexto,extra='',abierto=true){
   const deCategoria=c=>{if(sinSeccion)return guion;const e=porCategoria.get(c.clave);return comparacionTexto(e?e.promedio:null,e?e.personas:0);};
   const filas=categorias.map(c=>{
     // Una categoría de una sola nota es una sola fila.
-    if(c.notas.length===1)return `<tbody><tr class="panel-alumnos-cat"><td>${esc(c.nombre)}</td><td>${esc(fmt(c.notas[0].valor))}</td><td>${deCategoria(c)}</td></tr></tbody>`;
+    if(c.notas.length===1)return `<tbody><tr class="panel-alumnos-cat"><td>${esc(c.nombre)}</td><td>${esc(fmtNota(c.notas[0].valor))}</td><td>${deCategoria(c)}</td></tr></tbody>`;
     return `<tbody><tr class="panel-alumnos-cat"><td>${esc(c.nombre)}<small>${c.notas.length} notas</small></td><td>${c.promedio===null?'—':esc(fmtPromedio(c.promedio))}</td><td>${deCategoria(c)}</td></tr>
-      ${c.notas.map(n=>`<tr class="panel-alumnos-nota"><td>${esc(n.nombre)}</td><td>${esc(fmt(n.valor))}</td><td>${deNota(n)}</td></tr>`).join('')}</tbody>`;
+      ${c.notas.map(n=>`<tr class="panel-alumnos-nota"><td>${esc(n.nombre)}</td><td>${esc(fmtNota(n.valor))}</td><td>${deNota(n)}</td></tr>`).join('')}</tbody>`;
   }).join('');
   return `<details class="panel-alumnos-ramo" data-ramo="${esc(ramo.id)}"${abierto?' open':''}>
     <summary class="panel-alumnos-ramo-cabeza">
@@ -208,18 +208,6 @@ function resumenAlumnosPanel(alumnos,compDe){
     categorias:[...g.categorias.values()].map(c=>({clave:c.clave,nombre:c.nombre,alumnos:c.promedios.length,promedio:media(c.promedios),
       evaluaciones:[...c.evaluaciones.values()].map(e=>({clave:e.clave,nombre:e.nombre,alumnos:e.notas.length,promedio:media(e.notas)}))}))}))
     .sort((x,y)=>y.alumnos-x.alumnos||String(x.nombre).localeCompare(String(y.nombre),'es'));
-}
-// Dos promedios en la misma escala declarada por la universidad. Un dato
-// oculto o ausente no se convierte en nota mínima ni en cero.
-function comparacionPromediosPanelHTML(propio,referencia,tenant){
-  if(!Number.isFinite(propio)&&!Number.isFinite(referencia))return '';
-  const {min,max}=gh_reglasNota(tenant).grade_scale;
-  const posicion=n=>(100*(Math.max(min,Math.min(max,n))-min)/(max-min)).toFixed(2);
-  return `<div class="panel-curso-comparacion" role="img" aria-label="${esc(`Escala de ${fmtPromedio(min)} a ${fmtPromedio(max)}. Tus alumnos: ${Number.isFinite(propio)?fmtPromedio(propio):'sin notas'}. GradeHub: ${Number.isFinite(referencia)?fmtPromedio(referencia):'aún pocos datos'}.`)}">
-    <div aria-hidden="true">
-      <span class="panel-curso-escala">${Array.from({length:Math.floor(max)-Math.ceil(min)+1},(_,i)=>`<b style="left:${posicion(Math.ceil(min)+i)}%"></b>`).join('')}${[['propio',propio],['referencia',referencia]].map(([k,n])=>Number.isFinite(n)?`<i class="panel-curso-${k}" style="left:${posicion(n)}%"></i>`:'').join('')}</span>
-      <span class="panel-curso-extremos"><span>${esc(fmtPromedio(min))}</span><span class="panel-curso-claves">${Number.isFinite(propio)?'<span><i class="panel-curso-propio"></i>Tus alumnos</span>':''}${Number.isFinite(referencia)?'<span><i class="panel-curso-referencia"></i>GradeHub</span>':''}</span><span>${esc(fmtPromedio(max))}</span></span></div>
-  </div>`;
 }
 
 // La ficha por ramo conserva la nota oficial y el conteo de quienes van

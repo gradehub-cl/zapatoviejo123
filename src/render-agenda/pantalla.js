@@ -77,7 +77,10 @@ function encabezadoAgenda(ahora=new Date(),eventos=agendaEvents()){
 }
 // El mes es opcional: abierto empujaba «Tus prioridades» fuera de la pantalla.
 const CLAVE_MES_AGENDA='gh_agenda_mes';
-let agendaMesVisible=(()=>{try{return localStorage.getItem(CLAVE_MES_AGENDA)==='1';}catch(e){return false;}})();
+// En computador hay una columna libre a la derecha: ahí parte a la vista, salvo
+// que la persona lo haya ocultado.
+let agendaMesVisible=(()=>{try{const v=localStorage.getItem(CLAVE_MES_AGENDA);if(v!==null)return v==='1';}catch(e){return false;}
+  return typeof matchMedia==='function'&&!enAppNativa()&&matchMedia('(min-width:1200px)').matches;})();
 function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvents()){
   // La grilla del mes va arriba de la lista, si se pidió; sin fechas no hay grilla.
   const mesPosible=conMes&&typeof mesAgendaHTML==='function'&&events.length>0;
@@ -88,7 +91,13 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
     renderAgenda();
     document.querySelector('#agenda-vista [data-agenda-mes-toggle]')?.focus();
   });
-  const pintar=html=>{body.innerHTML=mes+html+(typeof calendarioAcademicoHTML==='function'?calendarioAcademicoHTML(ahora):'');if(mes)enlazarMesAgenda(body);};
+  // Tres grupos para la pantalla ancha: prioridades a la izquierda; mes y lo
+  // demás a la derecha. En el celular no dibujan caja (display:contents).
+  const pintar=(principal,lado='')=>{
+    const cal=typeof calendarioAcademicoHTML==='function'?calendarioAcademicoHTML(ahora):'';
+    body.innerHTML=mes+(principal?`<div class="ag-col-principal">${principal}</div>`:'')+(lado||cal?`<div class="ag-col-lado">${lado}${cal}</div>`:'');
+    if(mes)enlazarMesAgenda(body);
+  };
   const sinFecha=agendaSinFecha();
   const rendidas=agendaRendidas();
   const listaPendientes=pendientesDeAgenda(ahora);
@@ -102,7 +111,7 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
       ? `Tienes ${sinFecha.length} ${sinFecha.length===1?'evaluación sin fecha':'evaluaciones sin fecha'}. Puedes partir por ${esc(primeraSinFecha.cat.nombre)}.`
       : hayRamos
       ? "Registra tus pruebas, entregas y exámenes para organizarlos acá."
-      : "Después podrás poner fecha a sus evaluaciones y ver qué se viene.";
+      : "Después podrás poner fecha a tus evaluaciones y ver qué se viene.";
     const ctaLabel=primeraSinFecha?"Poner primera fecha":hayRamos?"Agregar evaluación":"Agregar mi primer ramo";
     const ctaAction=primeraSinFecha?'agregar-fecha':hayRamos?'agregar-evaluacion':'agregar-ramo';
     const ctaRamo=hayRamos?` data-ramo-id="${esc(primerRamo.id)}"`:'';
@@ -124,7 +133,7 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
   }
 
   if(events.length===0){
-    pintar(agendaPendientesHTML(listaPendientes,ahora)+agendaRendidasHTML(rendidas,[]));
+    pintar('',agendaPendientesHTML(listaPendientes,ahora)+agendaRendidasHTML(rendidas,[]));
     activarDetallesAgenda(body);
     return;
   }
@@ -155,6 +164,8 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
     // El orden va en la misma línea del título, como pestañas de texto
     // (Lucas, 2026-11-03: la cápsula grande no calzaba con el resto).
     html+=`<div class="ag-list-hd ag-priority-heading"><span class="section-hd-title">Tus prioridades</span>${agendaOrdenHTML(agendaOrdenActual)}</div><div class="seccion-lista ag-priority-stack">${destacadas.map((e,i)=>agendaEventoHTML(e,agendaDestacadaHTML(e,i),porVenir,i===0?'priority':'priority-sec')).join('')}</div>`;
+    if(typeof ofertaAvisosHTML==='function')html+=ofertaAvisosHTML();
+    if(conMes&&typeof tarjetaPlanEstudio==='function')html+=tarjetaPlanEstudio(ahora,events);
     // La alerta de "necesitas X para aprobar" es del ramo, no de la evaluación:
     // se muestra solo en la más prioritaria de cada ramo para no repetirla.
     const ramosVistos=new Set(destacadas.map(e=>e.ramo.id));
@@ -178,7 +189,8 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
         visibles.map((e,i)=>{
           const fantasma=plegada&&i===AGENDA_RESTANTES_VISIBLES;
           const fila=agendaEventoHTML(e,agendaItemHTML(e,medidorRamoAgendaHTML),porVenir);
-          return fantasma?fila.replace('class="ag-event ','class="ag-event ag-event-fantasma '):fila;
+          // La asomada no se toca ni se lee: el botón de abajo es el que despliega.
+          return fantasma?fila.replace('class="ag-event ','inert aria-hidden="true" class="ag-event ag-event-fantasma '):fila;
         }).join('')}`;
       if(plegada){
         html+=`<button type="button" class="ag-rest-ver" data-agenda-action="toggle-restantes">Ver ${ocultas} más</button>`;
@@ -192,9 +204,6 @@ function renderListaAgenda(body,conMes=false,ahora=new Date(),events=agendaEvent
     </div>`;
   }
 
-  html+=agendaPendientesHTML(listaPendientes,ahora);
-  html+=agendaRendidasHTML(rendidas,porVenir);
-
-  pintar(html);
+  pintar(html,agendaPendientesHTML(listaPendientes,ahora)+agendaRendidasHTML(rendidas,porVenir));
   activarDetallesAgenda(body);
 }

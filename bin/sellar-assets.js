@@ -18,7 +18,8 @@ const { createHash } = require('node:crypto');
 
 const MARCA = '__ASSET_VERSION__';
 // Las páginas que piden assets sellados. Si una deja de existir, falla.
-const PAGINAS = ['index.html', 'sw.js', 'calculadora.html'];
+const PAGINAS = ['index.html', 'sw.js', 'calculadora.html', 'nota-examen.html', 'promedio.html',
+  'notas-uc.html', 'notas-uchile.html', 'notas-uai.html', 'notas-uandes.html', 'notas-udd.html', 'notas-udp.html'];
 // 10 caracteres hex: nunca se confunde con un SHA de commit de 7.
 const LARGO = 10;
 
@@ -48,7 +49,6 @@ function verificar({ index, sw, calculadora }) {
   const pedidos = [...index.matchAll(/(?:src|href)="\/?([\w./-]+)\?v=([a-f0-9]{10})"/g)];
   const shell = new Set([...sw.matchAll(/'(\/[\w./-]+\?v=[a-f0-9]{10})'/g)].map(m => m[1]));
   const faltan = pedidos
-    .filter(([, ruta]) => !/^festivos\./.test(ruta))
     .map(([, ruta, h]) => '/' + ruta + '?v=' + h)
     .filter(url => !shell.has(url));
   if (faltan.length) throw new Error('index.html pide assets que el precache no tiene: ' + faltan.join(', '));
@@ -57,6 +57,20 @@ function verificar({ index, sw, calculadora }) {
   for (const b of ['data.js', 'engine.js', 'app.js', 'app-session.js', 'marketplace.js', 'render-main.js', 'render-agenda.js', 'styles.css']) {
     if (!pedidos.some(([, ruta]) => ruta === b)) throw new Error('index.html no pide ' + b + ' sellado');
   }
+}
+
+// Los que se piden desde JS (versionCargaDiferida en src/app/catalogo-carga.js):
+// la página y el service worker reciben la misma lista 'archivo:resumen'.
+const DIFERIDO = /^(?:mallas-[a-z]+|oferta-[a-z]+|cursos-uc|profesor|wrapped|plan-carrera)\.js$/;
+function listaDiferidos(archivos, leer) {
+  return archivos.filter(f => DIFERIDO.test(f)).sort().map(f => f + ':' + resumen(leer(f))).join(' ');
+}
+function anotarDiferidos({ index, sw }, lista) {
+  const enHtml = '<meta name="gh-diferidos" content=""/>', enSw = "const DIFERIDOS = '';";
+  if (index.split(enHtml).length !== 2) throw new Error('index.html no tiene <meta name="gh-diferidos">');
+  if (sw.split(enSw).length !== 2) throw new Error('sw.js no tiene DIFERIDOS');
+  if (!lista) throw new Error('no hay archivos diferidos que sellar');
+  return { index: index.replace(enHtml, enHtml.replace('""', '"' + lista + '"')), sw: sw.replace(enSw, "const DIFERIDOS = '" + lista + "';") };
 }
 
 function sellarDist(dir) {
@@ -71,6 +85,11 @@ function sellarDist(dir) {
     textos[p] = texto;
     console.log(p + ': ' + Object.entries(usados).map(([r, h]) => r + '=' + h).join(' '));
   }
+  const lista = listaDiferidos(fs.readdirSync(dir), leer);
+  const anotados = anotarDiferidos({ index: textos['index.html'], sw: textos['sw.js'] }, lista);
+  textos['index.html'] = anotados.index;
+  textos['sw.js'] = anotados.sw;
+  console.log('diferidos: ' + lista);
   verificar({ index: textos['index.html'], sw: textos['sw.js'], calculadora: textos['calculadora.html'] });
   for (const p of PAGINAS) fs.writeFileSync(path.join(dir, p), textos[p]);
 }
@@ -82,4 +101,4 @@ if (require.main === module) {
   catch (e) { console.error('No se publica nada: ' + e.message); process.exit(1); }
 }
 
-module.exports = { resumen, sellarTexto, verificar, sellarDist, LARGO };
+module.exports = { listaDiferidos, anotarDiferidos, resumen, sellarTexto, verificar, sellarDist, LARGO };

@@ -3,7 +3,7 @@
 -- solo se leen mediante la RPC filtrada; la base y la preparación son privadas.
 begin;
 create table if not exists public.catalogo_uc_secciones (
- periodo text not null check(periodo ~ '^20[0-9]{2}-[12]$'),
+ periodo text not null check(periodo ~ '^20[0-9]{2}-[123]$'),
  nrc integer not null check(nrc>0),
  sigla text not null check(sigla ~ '^[A-Z][A-Z0-9_]{2,11}$'),
  seccion integer not null check(seccion>0), nombre text not null check(length(nombre) between 1 and 200),
@@ -16,6 +16,10 @@ create table if not exists public.catalogo_uc_secciones (
  vista_por_ultima_vez timestamptz not null default now(),vigente boolean not null default true,
  primary key(periodo,nrc)
 );
+-- 2026-12-20: «YYYY-3» es el TAV de Buscacursos (2026-3 = verano de enero
+-- 2027). La tabla ya existe en producción: se cambia la regla del período.
+alter table public.catalogo_uc_secciones drop constraint if exists catalogo_uc_secciones_periodo_check;
+alter table public.catalogo_uc_secciones add constraint catalogo_uc_secciones_periodo_check check(periodo ~ '^20[0-9]{2}-[123]$');
 create index if not exists catalogo_uc_secciones_sigla on public.catalogo_uc_secciones(periodo,sigla);
 alter table public.catalogo_uc_secciones enable row level security;
 revoke all on public.catalogo_uc_secciones from public,anon,authenticated;
@@ -43,7 +47,7 @@ returns jsonb language plpgsql security invoker set search_path='' as $$
 declare filas jsonb; anteriores integer; nuevas integer; cambiadas integer; bajas integer; cursos integer;
 begin
  perform pg_advisory_xact_lock(hashtext('catalogo_uc_secciones'),hashtext(p_periodo));
- if p_periodo !~ '^20[0-9]{2}-[12]$' or p_total is null or p_total<1 then raise exception 'corrida inválida';end if;
+ if p_periodo !~ '^20[0-9]{2}-[123]$' or p_total is null or p_total<1 then raise exception 'corrida inválida';end if;
  select jsonb_agg(l.datos order by l.nrc) into filas from public.catalogo_uc_secciones_lotes l where l.carga_id=p_carga_id and l.periodo=p_periodo;
  if coalesce(jsonb_array_length(filas),0)<>p_total then raise exception 'lotes incompletos: no se publica nada';end if;
  select count(*) into anteriores from public.catalogo_uc_secciones where periodo=p_periodo and vigente;

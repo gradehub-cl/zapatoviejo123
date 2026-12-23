@@ -71,7 +71,7 @@ Promise.resolve(cambiar()).then(resultado=>{
   return kit.ctx.cambiarCorreoCuenta();
 }).then(resultado=>{
   chk('sin cambio ni pendiente, sigue siendo un fallo',resultado===false&&/más tarde/.test(kit.ids['s-account-email-status'].textContent));
-  chk('Ajustes avisa que el cambio se confirma por enlace',/enlace a la dirección nueva para confirmarla/.test(app)&&!/Se cambia al tiro/.test(app));
+  chk('Ajustes avisa que el cambio se confirma por enlace',/ayudaCorreoCuenta\(currentUser\)/.test(app)&&/enlace a la dirección nueva para confirmarla/.test(sesion)&&!/Se cambia al tiro/.test(app));
   chk('Ajustes expone el correo de acceso solo para una sesión iniciada',/id="s-account-email"/.test(app)&&/data-accion="cambiarCorreoCuenta"/.test(app)&&/currentUser\?`[\s\S]{0,1400}s-account-email/.test(app));
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);

@@ -65,7 +65,7 @@ function togglePasswordVisibility(inputId,button){
 }
 
 function resetPasswordVisibility(){
-  ['auth-pass','auth-pass2'].forEach(id=>{
+  ['auth-pass','auth-pass2','reset-pass','reset-pass2'].forEach(id=>{
     const input=document.getElementById(id);
     const button=document.querySelector(`[data-password-for="${id}"]`);
     if(input)input.type='password';
@@ -84,6 +84,16 @@ const SUPABASE_ANON_KEY = 'sb_publishable_JwBMAOR7iHW-gcRdLMGrYw_eCOISwqA';
 // lee acá, antes de crear el cliente.
 const LLEGA_DE_RECUPERACION=typeof location!=='undefined'&&/(?:^|[#&])type=recovery(?:&|$)/.test(location.hash||'');
 let enRecuperacion=LLEGA_DE_RECUPERACION;
+// Lo demás que puede traer la vuelta de un correo o de Google: un error (enlace
+// vencido, entrada cancelada) o el aviso de un cambio de correo. Se lee acá por
+// lo mismo; lo cuenta avisoVueltaAuth(). Supabase usa el fragmento o la consulta.
+const VUELTA_AUTH=(()=>{
+  try{
+    const h=new URLSearchParams(String(location.hash||'').replace(/^#/,'')),q=new URLSearchParams(location.search||'');
+    const v=k=>h.get(k)||q.get(k)||'';
+    return {error:v('error'),codigo:v('error_code'),detalle:v('error_description'),mensaje:h.get('message')||'',tipo:h.get('type')||'',code:q.get('code')||''};
+  }catch(e){return {error:'',codigo:'',detalle:'',mensaje:'',tipo:'',code:''};}
+})();
 let supabaseClient=null, currentUser=null, authMode='login';
 let _cerrandoSesion=false;
 // En la app iOS (Capacitor) la página no puede irse a Google. Capacitor manda

@@ -51,7 +51,7 @@ chk('cada URL corresponde a un archivo que existe',
 chk('ninguna URL lleva .html: Pages la redirigiría', urls.every(u => !u.endsWith('.html')));
 
 console.log('\n=== Metadatos de las páginas ===');
-const PAGINAS = [['index.html', 'la app'], ['preguntas.html', 'las preguntas'], ['privacidad.html', 'la política'], ['terminos.html', 'los términos'], ['calculadora.html', 'la calculadora'], ['profes.html', 'la página de profes'], ['centros.html', 'la página de centros de alumnos']];
+const PAGINAS = [['index.html', 'la app'], ['preguntas.html', 'las preguntas'], ['privacidad.html', 'la política'], ['terminos.html', 'los términos'], ['calculadora.html', 'la calculadora'], ['nota-examen.html', 'la nota del examen'], ['promedio.html', 'el promedio'], ['notas-uc.html', 'las notas en UC'], ['notas-uchile.html', 'las notas en U. de Chile, Beauchef'], ['notas-uai.html', 'las notas en UAI'], ['notas-uandes.html', 'las notas en UAndes'], ['notas-udd.html', 'las notas en UDD'], ['notas-udp.html', 'las notas en UDP'], ['profes.html', 'la página de profes'], ['centros.html', 'la página de centros de alumnos']];
 PAGINAS.forEach(([f, que]) => {
   const html = leer(f);
   const titulo = (html.match(/<title>([^<]+)<\/title>/) || [])[1] || '';
@@ -62,6 +62,21 @@ PAGINAS.forEach(([f, que]) => {
 // Dos páginas con el mismo título compiten entre sí en los resultados.
 const titulos = PAGINAS.map(([f]) => (leer(f).match(/<title>([^<]+)</) || [])[1]);
 chk('los títulos son distintos entre sí', new Set(titulos).size === titulos.length);
+
+// Al pegar el link en WhatsApp, Instagram o un correo, la vista previa sale de
+// estas etiquetas. Sin ellas el link llega pelado (pasó con preguntas,
+// privacidad y términos hasta dic-2026). La canónica es la URL final, sin .html.
+['preguntas.html', 'privacidad.html', 'terminos.html', 'calculadora.html', 'nota-examen.html', 'promedio.html', 'notas-uc.html', 'notas-uchile.html', 'notas-uai.html', 'notas-uandes.html', 'notas-udd.html', 'notas-udp.html', 'profes.html', 'centros.html', 'convenios.html'].forEach(f => {
+  const html = leer(f);
+  const meta = p => (html.match(new RegExp('<meta property="og:' + p + '" content="([^"]+)"')) || [])[1] || '';
+  const canonica = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+  chk(`${f}: canónica = ${urlFinal(f)}`, canonica === urlFinal(f));
+  chk(`${f}: og:url igual a la canónica`, meta('url') === urlFinal(f));
+  chk(`${f}: vista previa con título, descripción e imagen que existe`,
+    meta('title').length > 10 && meta('description').length > 40 &&
+    /^https:\/\/gradehub\.cl\/[\w-]+\.png$/.test(meta('image')) && fs.existsSync(path.join(raiz, meta('image').split('/').pop())));
+  chk(`${f}: tarjeta grande en X`, /<meta name="twitter:card" content="summary_large_image"\/>/.test(html));
+});
 
 console.log('\n=== Preguntas frecuentes ===');
 // Google premia el FAQPage mostrando las preguntas desplegables en el resultado,
@@ -142,7 +157,7 @@ const ESPERADO = {
   '--primary-light': TEMA.darkPrimaryLight, '--accent': TEMA.accent,
   '--secondary': TEMA.darkSecondary,
 };
-['404.html', 'preguntas.html', 'privacidad.html', 'calculadora.html', 'profes.html', 'centros.html'].forEach(f => {
+['404.html', 'preguntas.html', 'privacidad.html', 'calculadora.html', 'calculadoras.css', 'profes.html', 'centros.html'].forEach(f => {
   const bloque = (leer(f).match(/:root\{([^}]+)\}/) || [])[1] || '';
   const fijados = Object.fromEntries(
     bloque.split(';').filter(p => p.includes(':')).map(p => {

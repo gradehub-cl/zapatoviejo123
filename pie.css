@@ -11,3 +11,7 @@
 .gh-pie .lp-redes svg{width:20px;height:20px}
 @media (hover:hover){.gh-pie a:hover{color:var(--fg,#19191c)}.gh-pie .lp-redes a:hover{background:var(--card,rgba(127,127,127,.12))}}
 @media (min-width:1680px){.gh-pie{max-width:1320px}}
+/* Desde 1180 px cabe entero en una línea; con mouse y menos ancho no hay cómo
+   deslizar una fila sin barra, así que se parte en vez de cortarse. */
+@media (min-width:1180px){.gh-pie{font-size:13px}.gh-pie nav{gap:0 12px}.gh-pie .lp-pie-mas{display:none}}
+@media (hover:hover) and (max-width:1179px){.gh-pie{flex-wrap:wrap;justify-content:center;white-space:normal;gap:4px 14px}.gh-pie nav{flex:1 1 100%;flex-wrap:wrap;justify-content:center}}

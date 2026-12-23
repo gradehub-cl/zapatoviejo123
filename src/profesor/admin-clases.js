@@ -43,7 +43,7 @@ function revisionAdminAnuncioHTML(a,profesor){
       ${dato('Ramos',(a.ramos_siglas||[]).join(' · '))}${dato('Precio',precioClase(a))}
       ${dato('Formato',formatoClase(a))}${dato('Contacto',contacto)}
       ${dato('Público',criterios.promedioMenorA!=null&&criterios.avanceMinimo!=null?`Promedio menor a ${Number(criterios.promedioMenorA).toLocaleString('es-CL')} · desde ${criterios.avanceMinimo}% evaluado`:'General')}
-      ${dato('Campaña',listaCampana?`${c.dias} días · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
+      ${dato('Campaña',listaCampana?`${c.dias} ${c.dias===1?'día':'días'} · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
       ${detalles.map(d=>dato(d.etiqueta,d.valor)).join('')}
     </dl>
     ${a.flyer_path?`<div class="admin-revision-flyer" data-admin-flyer="${esc(a.flyer_path)}" role="status">Cargando flyer…</div>`:''}
@@ -204,7 +204,7 @@ function vigenciaTextoAdmin(a,vig,ahora){
   const rango=`${f(a.publicado_at)} → ${a.vence_at?f(a.vence_at):'sin fin'}`;
   if(vig==='publicado'||vig==='agotado'){const d=diasRestantesAnuncio(a,ahora);return d==null?rango:`${rango} · ${d===0?'termina hoy':d===1?'queda 1 día':`quedan ${d} días`}`;}
   if(vig==='programado')return `Parte el ${f(a.publicado_at)} · ${rango}`;
-  if(vig==='expirado'){const fin=Math.min(Date.parse(a.vence_at||'')||ahora,ahora),d=Math.floor((ahora-fin)/864e5);return `${rango} · ${d<=0?'terminó hoy':d===1?'terminó ayer':`terminó hace ${d} días`}`;}
+  if(vig==='expirado'){const fin=Math.min(Date.parse(a.vence_at||'')||ahora,ahora),d=diasEntreFechasClase(diaMetricasChile(fin),diaMetricasChile(ahora));return `${rango} · ${d<=0?'terminó hoy':d===1?'terminó ayer':`terminó hace ${d} días`}`;}
   return rango;
 }
 function cifrasSimplesAdminHTML(a,conAlcance=false){
@@ -215,7 +215,7 @@ function cifrasSimplesAdminHTML(a,conAlcance=false){
   const pct=(x,base)=>x!=null&&base?`${Math.round(100*x/base)}% de quienes lo vieron`:'';
   const tile=(t,val,pie,extra='')=>`<div class="cc-cifra"${extra}><span>${t}</span><b>${val==null?'—':numeroPrivado(val)}</b><small>${esc(pie)}</small></div>`;
   return `<section class="cc-cifras" aria-label="Resumen de la campaña">
-    ${tile('Lo vieron',v,'personas distintas')}${tile('Lo abrieron',ab,pct(ab,v)||'personas')}${tile('Contactaron',co,pct(co,v)||'personas')}${tile('Días publicada',dias,'días cobrados')}
+    ${tile('Lo vieron',v,v===1?'persona distinta':'personas distintas')}${tile('Lo abrieron',ab,pct(ab,v)||(ab===1?'persona':'personas'))}${tile('Contactaron',co,pct(co,v)||(co===1?'persona':'personas'))}${tile('Días publicada',dias,dias===1?'día cobrado':'días cobrados')}
     ${conAlcance?`<div class="cc-cifra cc-alcance" data-cc-alcance="${esc(a.id)}">${alcanceCentroAdminHTML(null,false)}</div>`:''}
   </section>`;
 }
@@ -267,20 +267,6 @@ function filaAdminAnuncio(a,ahora=Date.now(),{inicios=null}={}){
     ${anteriores.length?`<details class="cc-sec"><summary>Cobros anteriores (${anteriores.length})</summary>${anteriores.map(c=>
       `<div><p class="clase-card-meta">Publicación del ${esc(new Date(c.publicado_at).toLocaleString('es-CL'))} · ${c.estado==='deuda'?'En deuda':'Cobrado'} · ${pesosClase(c.monto_clp)}</p>${editorCobroAdmin(a.id,c.publicado_at,c.estado,c.monto_clp)}</div>`).join('')}</details>`:''}
   </article>`;
-}
-function tarjetaAdminProfesor(p,ahora=Date.now()){
-  const estados={aprobado:'Aprobado',pendiente:'Esperando revisión',suspendido:'Pausado',rechazado:'Rechazado'};
-  const anuncios=p.anuncios||[];
-  const gastado=anuncios.reduce((n,a)=>{const c=costoCampanaClase(a.campana);return n+(c?c.total:0);},0);
-  const accion=p.estado==='aprobado'?`<button type="button" class="clase-accion" data-admin-profesor="${esc(p.user_id)}" data-estado="suspendido">Pausar profesor</button>`
-    :p.estado==='suspendido'?`<button type="button" class="clase-accion" data-admin-profesor="${esc(p.user_id)}" data-estado="aprobado">Reactivar</button>`:'';
-  return `<section class="admin-profesor">
-    <div class="admin-profesor-top"><div><h3>${esc(p.nombre||'Sin nombre')}</h3><p class="clase-card-meta">${esc(p.correo||'')}</p></div>
-      <span class="clase-estado clase-estado-${esc(p.estado)}">${esc(estados[p.estado]||p.estado)}</span></div>
-    <p class="clase-card-meta">${anuncios.length} ${anuncios.length===1?'anuncio':'anuncios'} · lleva ${pesosClase(gastado)}</p>
-    ${accion}${p.estado==='aprobado'?`<span data-admin-ejemplo="${esc(p.user_id)}"></span>`:''}
-    ${anuncios.length?`<div class="admin-anuncios">${anuncios.map(a=>filaAdminAnuncio(a,ahora)).join('')}</div>`:''}
-  </section>`;
 }
 async function marcarCobroAdmin(args){
   const actual=await supabaseClient.rpc('admin_marcar_cobro_publicacion',args);
@@ -443,17 +429,20 @@ function enlazarCentroAnuncioAdmin(raiz,profesores,ahora,inicios,repintar){
 // Aceptar, rechazar y eliminar (Lucas, 2026-10-23). Eliminar solo aparece
 // si no hay historial que perder; si lo hay, se explica por qué y se pausa.
 const FILTROS_PROFESORES_ADMIN=[['pendiente','Por revisar'],['aprobado','Activos'],['suspendido','Pausados'],['rechazado','Rechazados']];
-const COLUMNAS_PROFESOR_ADMIN=['Publicados','En revisión','Cobros en deuda','Alumnos conectados','Alcance 30 días'];
+// «Te debe» es la misma cuenta de «Por cobrar» (consumido menos pagado), no
+// cuántos cobros se marcaron «En deuda» a mano: eso dejó de usarse el 14-12.
+const COLUMNAS_PROFESOR_ADMIN=['Publicados','En revisión','Te debe','Alumnos conectados','Alcance 30 días'];
 function cobrosEnDeudaAdmin(a){
   const cobros=Array.isArray(a.cobros)?a.cobros:a.cobro?[a.cobro]:[];
   return cobros.filter(c=>c.estado==='deuda').length;
 }
-function cifrasProfesorAdmin(p,ahora){
-  const anuncios=p.anuncios||[],deudas=anuncios.reduce((total,a)=>total+cobrosEnDeudaAdmin(a),0);
+function cifrasProfesorAdmin(p,ahora=Date.now(),debe){
+  const anuncios=p.anuncios||[],deudas=Number.isFinite(debe)?debe:porCobrarAdmin([p],ahora).debe;
   return {publicados:anuncios.filter(a=>p.estado==='aprobado'&&vigenciaAnuncio(a,ahora)==='publicado').length,
     revision:anuncios.filter(a=>a.estado==='en_revision').length,deudas,alumnos:p.alumnos_conectados,alcance:p.ultimos_30_dias?.vieron};
 }
 function personaAdminHigHTML(p,cifras=cifrasProfesorAdmin(p)){
+  const textoCifra=(v,i)=>v==null?'—':i===2?pesosClase(Number(v)||0):Number(v).toLocaleString('es-CL');
   const id=esc(p.user_id),nombre=esc(p.nombre||'Sin nombre'),estado=p.estado;
   if(estado==='pendiente'){
     const fecha=p.solicitado_at&&Number.isFinite(Date.parse(p.solicitado_at))
@@ -472,7 +461,7 @@ function personaAdminHigHTML(p,cifras=cifrasProfesorAdmin(p)){
   }
   const etiqueta={aprobado:'Activo',suspendido:'Pausado',rechazado:'Rechazado'}[estado]||estado;
   const valores=[cifras.publicados,cifras.revision,cifras.deudas,cifras.alumnos,cifras.alcance];
-  const celdas=valores.map((v,i)=>`<span class="adm-prof-cifra"><small>${COLUMNAS_PROFESOR_ADMIN[i]}</small><b>${v==null?'—':Number(v).toLocaleString('es-CL')}</b></span>`).join('');
+  const celdas=valores.map((v,i)=>`<span class="adm-prof-cifra"><small>${COLUMNAS_PROFESOR_ADMIN[i]}</small><b>${esc(textoCifra(v,i))}</b></span>`).join('');
   return `<details class="adm-prof-fila" data-admin-persona="${id}"><summary>
     <span class="adm-prof-nombre">${nombre}</span><span class="adm-prof-estado">${esc(etiqueta)}</span>${celdas}<span class="adm-prof-flecha" aria-hidden="true">›</span></summary>
     ${fichaAdminProfesorHTML(p)}</details>`;

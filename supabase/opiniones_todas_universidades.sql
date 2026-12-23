@@ -15,12 +15,13 @@
 --      (pg_get_functiondef), cambiando solo la lista. Si una no tiene el
 --      patrón esperado, se detiene todo: mejor un error que una función a medias.
 -- Al final baja los pisos (Lucas 16-12): opiniones y estrellas desde 1, notas
--- finales desde 5.
+-- finales desde 5; desde 17-12 notas finales desde 3 y etiquetas desde 1.
 --
 -- Reaplicable: lo que ya usa opiniones_tenant_valido se salta. Reaplicar después
--- un archivo de origen (profesores.sql, ramo_calificaciones.sql,
--- ramo_calificaciones_externas.sql, profesor_buscar.sql) vuelve a la lista de
--- siete: en ese caso hay que reaplicar este archivo. Va DESPUÉS de
+-- profesores.sql o profesor_buscar.sql vuelve a la lista de siete: en ese caso
+-- hay que reaplicar este archivo. ramo_calificaciones.sql,
+-- calificaciones_etiquetas.sql y ramo_calificaciones_externas.sql se detienen
+-- solos si este ya está aplicado. Va DESPUÉS de
 -- universidades_chile.sql y de ramo_calificaciones_externas.sql, y ANTES de
 -- mergear la PR que abre Ramos y profes a todas las universidades.
 
@@ -84,17 +85,17 @@ end $$;
 commit;
 
 -- ─── Pisos (Lucas, 2026-12-16) ───────────────────────────────────────────────
--- Opiniones y estrellas desde 1 persona (antes 2 y 3); notas finales desde 5
--- (antes 10). Lucas eligió esto sabiendo que con 1 se ve la respuesta de una
+-- Opiniones y estrellas desde 1 persona (antes 2 y 3); notas finales desde 3
+-- (antes 10, y 5 el 16-12; Lucas 17-12: «desde 3 se muestre el promedio»). Lucas eligió esto sabiendo que con 1 se ve la respuesta de una
 -- persona y que con pocas notas sube el riesgo de deducir la de otro; la
--- protección «contra la resta» de ramo_dificultad sigue, ahora con piso 5.
+-- protección «contra la resta» de ramo_dificultad sigue, ahora con piso 3.
 -- La cuenta de nombres para el consenso de un docente (3 cuentas) no cambia.
 begin;
 
 create or replace function public.ramo_piso_publicacion()
 returns integer language sql immutable set search_path = '' as $$ select 1; $$;
 create or replace function public.ramo_finales_piso()
-returns integer language sql immutable set search_path = '' as $$ select 5; $$;
+returns integer language sql immutable set search_path = '' as $$ select 3; $$;
 revoke all on function public.ramo_piso_publicacion() from public,anon,authenticated;
 revoke all on function public.ramo_finales_piso() from public,anon,authenticated;
 
@@ -110,6 +111,26 @@ begin
     nuevo := replace(def, 'having count(*)>=3) as estrellas', 'having count(*)>=public.ramo_piso_publicacion()) as estrellas');
     if nuevo = def then
       raise exception 'opiniones_todas_universidades: las estrellas de ramo_resumen_publico no tienen la forma esperada';
+    end if;
+    execute nuevo;
+  end if;
+end $$;
+
+-- Las etiquetas del resumen (lista cerrada) pedían 2 cuentas aunque el resumen
+-- ya saliera con 1 (Lucas 17-12: «desde una reseña ya se muestre todo»). Las
+-- escritas a mano siguen pidiendo 3: son texto libre sin revisar.
+do $$
+declare
+  p regprocedure := to_regprocedure('public.ramo_resumen_bloque(jsonb)');
+  def text;
+  nuevo text;
+begin
+  def := pg_get_functiondef(p);
+  if def not like '%group by e having count(distinct f.u)>=public.ramo_piso_publicacion() order by n desc,e limit 6%' then
+    nuevo := replace(def, 'group by e having count(distinct f.u)>=2 order by n desc,e limit 6',
+                          'group by e having count(distinct f.u)>=public.ramo_piso_publicacion() order by n desc,e limit 6');
+    if nuevo = def then
+      raise exception 'opiniones_todas_universidades: las etiquetas de ramo_resumen_bloque no tienen la forma esperada';
     end if;
     execute nuevo;
   end if;

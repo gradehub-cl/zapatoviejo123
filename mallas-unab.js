@@ -27,6 +27,10 @@
 // duplicarlos en el historial; por eso algunas carreras declaran su duración
 // en CARRERAS_DECLARABLES.
 //
+// Tecnología Médica y Marina Mercante tienen una malla por mención, y la ficha
+// web solo dejaba leer una. Las demás menciones y el plan nuevo de
+// Administración de Empresas salen del PDF (2026-12-22): 61 mallas en total.
+//
 // Fuentes y lo pendiente: docs/mallas-unab.md.
 var MALLAS_UNAB_EXTRA={};
 
@@ -85,7 +89,8 @@ MALLAS_UNAB_EXTRA['UNAB-BIOLOGIA-MARINA']={
   10:['Integrador III: Trabajo de Título II'],
 };
 
-// Tecnología Médica · tecnologia-medica.pdf
+// Tecnología Médica mención Otorrinolaringología · tecnologia-medica.pdf, página 29.
+// Fue la malla de toda la carrera hasta el 2026-12-22: conserva su código.
 MALLAS_UNAB_EXTRA['UNAB-TECNOLOGIA-MEDICA']={
   1:['Anatomía Humana','Biología Celular','Laboratorio de Biología Celular','Química General','Introducción a la Tecnología Médica','Elementos de Álgebra y Cálculo'],
   2:['Histoembriología','Física General','Química Orgánica','Inglés I','Habilidades Comunicativas'],
@@ -97,6 +102,62 @@ MALLAS_UNAB_EXTRA['UNAB-TECNOLOGIA-MEDICA']={
   8:['Metodología de la Investigación','Gestión y Aseguramiento de la Calidad','Salud Ocupacional','Prótesis y Órtesis Auditivas','Rehabilitación Vestibular Auditiva'],
   9:['Responsabilidad Social','Seminario de Investigación OTO'],
   10:['Integrador II: Internado Clínico OTO'],
+};
+
+// Tecnología Médica mención Bioanálisis Clínico, Inmunohematología y Medicina Transfusional · tecnologia-medica.pdf, página 1
+MALLAS_UNAB_EXTRA['UNAB-TECNOLOGIA-MEDICA-BIOANALISIS']={
+  1:['Anatomía Humana','Biología Celular','Laboratorio de Biología Celular','Química General','Introducción a la Tecnología Médica','Elementos de Álgebra y Cálculo'],
+  2:['Histoembriología','Física General','Química Orgánica','Inglés I','Habilidades Comunicativas'],
+  3:['Fisiología Humana','Bioética','Bioquímica','Infectología','Inglés II','Razonamiento Científico y TICS'],
+  4:['Fisiopatología','Farmacología General','Parasitología','Inmunología Diagnóstica','Inglés III'],
+  5:['Procedimientos de Tecnología Médica y Bioseguridad','Salud Pública I','Microbiología I','Hematología I','Inglés IV'],
+  6:['Salud Pública II','Microbiología II','Hematología II','Bioquímica Clínica I'],
+  7:['Educación en Salud','Administración y Gestión en Salud','Biología Molecular','Inmunohematología','Bioquímica Clínica II','Integrador I: Caso Clínico BACIMET'],
+  8:['Metodología de la Investigación','Gestión y Aseguramiento de la Calidad','Medicina Transfusional','Diagnóstico Molecular Clínico','Pensamiento Crítico'],
+  9:['Responsabilidad Social','Seminario de Investigación BACIMET'],
+  10:['Integrador II: Internado Clínico BACIMET'],
+};
+
+// Tecnología Médica mención Oftalmología y Optometría · tecnologia-medica.pdf, página 8
+MALLAS_UNAB_EXTRA['UNAB-TECNOLOGIA-MEDICA-OFTALMOLOGIA']={
+  1:['Anatomía Humana','Biología Celular','Laboratorio de Biología Celular','Química General','Introducción a la Tecnología Médica','Elementos de Álgebra y Cálculo'],
+  2:['Histoembriología','Física General','Química Orgánica','Inglés I','Habilidades Comunicativas'],
+  3:['Fisiología Humana','Bioética','Bioquímica','Infectología','Inglés II','Razonamiento Científico y TICS'],
+  4:['Fisiopatología','Farmacología General','Morfofisiología Ocular','Oftalmología General','Biofísica Óptica','Inglés III'],
+  5:['Procedimientos de Tecnología Médica y Bioseguridad','Salud Pública I','Morfofisiopatología Ocular','Exploración del Sistema Visual','Oftalmofarmacología','Inglés IV'],
+  6:['Salud Pública II','Estudio del Campo Visual','Estrabismo y Ortóptica','Optometría I'],
+  7:['Educación en Salud','Administración y Gestión en Salud','Neurooftalmología','Optometría II','Procedimientos de Apoyo en Cirugía Refractiva','Pensamiento Crítico','Integrador I: Atención Primaria en Oftalmología'],
+  8:['Metodología de la Investigación','Gestión y Aseguramiento de la Calidad','Formulación y Evaluación de Proyecto en Oftalmología','Exámenes Funcionales del Sistema Visual','Imagenología Ocular'],
+  9:['Responsabilidad Social','Seminario de Investigación OFTA'],
+  10:['Integrador II: Internado Clínico OFTA'],
+};
+
+// Tecnología Médica mención Imagenología y Física Médica · tecnologia-medica.pdf, página 15
+MALLAS_UNAB_EXTRA['UNAB-TECNOLOGIA-MEDICA-IMAGENOLOGIA']={
+  1:['Anatomía Humana','Biología Celular','Laboratorio de Biología Celular','Química General','Introducción a la Tecnología Médica','Elementos de Álgebra y Cálculo'],
+  2:['Histoembriología','Física General','Química Orgánica','Inglés I','Habilidades Comunicativas'],
+  3:['Fisiología Humana','Bioética','Bioquímica','Infectología','Inglés II','Razonamiento Científico y TICS'],
+  4:['Fisiopatología','Farmacología General','Protección Radiológica','Física Electromagnética','Radiodiagnóstico I','Inglés III'],
+  5:['Procedimientos de Tecnología Médica y Bioseguridad','Salud Pública I','Anatomía Imagenológica','Física Moderna','Radiodiagnóstico II','Inglés IV'],
+  6:['Salud Pública II','Patología Imagenológica','Sistema Informático en Radiología','Física Nuclear','Tomografía Computada'],
+  7:['Educación en Salud','Administración y Gestión en Salud','Intervencionismo Endovascular','Ultrasonido','Medicina Nuclear','Integrador I: Caso Clínico IFIME'],
+  8:['Metodología de la Investigación','Gestión y Aseguramiento de la Calidad','Resonancia Magnética','Radioterapia','Pensamiento Crítico'],
+  9:['Responsabilidad Social','Seminario de Investigación IFIME'],
+  10:['Integrador II: Internado Clínico IFIME'],
+};
+
+// Tecnología Médica mención Morfofisiopatología y Citodiagnóstico · tecnologia-medica.pdf, página 22
+MALLAS_UNAB_EXTRA['UNAB-TECNOLOGIA-MEDICA-MORFOFISIOPATOLOGIA']={
+  1:['Anatomía Humana','Biología Celular','Laboratorio de Biología Celular','Química General','Introducción a la Tecnología Médica','Elementos de Álgebra y Cálculo'],
+  2:['Histoembriología','Física General','Química Orgánica','Inglés I','Habilidades Comunicativas'],
+  3:['Fisiología Humana','Bioética','Bioquímica','Infectología','Inglés II','Razonamiento Científico y TICS'],
+  4:['Fisiopatología','Farmacología General','Técnicas Histológicas y Citológicas I','Histología Clínica','Inglés III'],
+  5:['Procedimientos de Tecnología Médica y Bioseguridad','Salud Pública I','Técnicas Histológicas y Citológicas II','Anatomía Patológica I','Inglés IV'],
+  6:['Salud Pública II','Biología Molecular y Genética','Diagnóstico Histoquímico','Anatomía Patológica II','Pensamiento Crítico'],
+  7:['Educación en Salud','Administración y Gestión en Salud','Fundamentos de Citogenética','Diagnóstico Inmunohistoquímico','Citopatología I','Integrador I: Caso Clínico MORFO'],
+  8:['Metodología de la Investigación','Gestión y Aseguramiento de la Calidad','Diagnóstico Citogenético','Diagnóstico Molecular','Citopatología II'],
+  9:['Responsabilidad Social','Seminario de Investigación MORFO'],
+  10:['Integrador II: Internado Clínico MORFO'],
 };
 
 // Química y Farmacia · quimica_farmacia.pdf
@@ -339,7 +400,8 @@ MALLAS_UNAB_EXTRA['UNAB-DISENO-GRAFICO']={
   8:['Proyecto de Título: Integrador II'],
 };
 
-// Ingeniería en Marina Mercante · ing-marina-mercante.pdf
+// Ingeniería en Marina Mercante mención Máquina · ing-marina-mercante.pdf, página 7.
+// Fue la malla de toda la carrera hasta el 2026-12-22: conserva su código.
 MALLAS_UNAB_EXTRA['UNAB-INGENIERIA-EN-MARINA-MERCANTE']={
   1:['Introducción a las Matemáticas','Física General','Introducción a la Ingeniería en Marina Mercante','Habilidades Comunicativas','Inglés I'],
   2:['Cálculo Diferencial','Procesos de Ingeniería en Marina Mercante','Física Experimental','Reglamentación y Legislación','Inglés II'],
@@ -349,6 +411,18 @@ MALLAS_UNAB_EXTRA['UNAB-INGENIERIA-EN-MARINA-MERCANTE']={
   6:['Mantención de Motores I','Electrónica','Combustión Interna II','Plantas a Vapor','Primeros Auxilios y Cuidados Médicos a Bordo (OMI 1.13-1.14)','Costos y Finanzas'],
   7:['Mantención de Motores II','Control Automático','Máquinas Marinas','Seguridad de las Personas y Medio Ambiente (OMI 1.21, 3.26, 1.39, 1.38)','Evaluación de Inversiones Marítimo Portuario','Portafolio de Proyecto'],
   8:['Inglés Técnico Marítimo','Máquinas Eléctricas II','Engine Room Resource Management (ERM - OMI 2.07)','Sistemas de Gestión Integrado','Seminario de Licenciatura en Ingeniería','Proyecto de Título'],
+};
+
+// Ingeniería en Marina Mercante mención Cubierta · ing-marina-mercante.pdf, página 1
+MALLAS_UNAB_EXTRA['UNAB-INGENIERIA-EN-MARINA-MERCANTE-CUBIERTA']={
+  1:['Introducción a las Matemáticas','Física General','Introducción a la Ingeniería en Marina Mercante','Habilidades Comunicativas','Inglés I'],
+  2:['Cálculo Diferencial','Procesos de Ingeniería en Marina Mercante','Física Experimental','Reglamentación y Legislación','Inglés II'],
+  3:['Interpretación de Planos y Dibujo Técnico','Electricidad','Mecánica Técnica Naval','Incendio y Abandono (OMI 1.19-1.23-1.20-2.03)','Inglés III'],
+  4:['Meteorología y Oceanografía','Fundamentos de Navegación','Planificación y Estiba de la Carga','Construcción Naval y Flotabilidad','Inglés IV'],
+  5:['Posicionamiento y Pilotaje','Comunicaciones I','Estiba de los Pesos a Bordo','Navegación Electrónica (OMI 1.07-1.27)','Cuidado del Medio Ambiente (OMI 1.01)','Pensamiento Crítico'],
+  6:['Navegación Ortodrómica y Loxodrómica','Comunicaciones II','Esfuerzos y Averías Estructurales','Maniobrabilidad de la Nave','Primeros Auxilios y Cuidados Médicos a Bordo (OMI 1.13-1.14)','Costos y Finanzas'],
+  7:['Navegación Astronómica','Búsqueda y Salvamento (OMI 1.08)','Seguros del Transporte Marítimo','Seguridad de las Personas y Medio Ambiente (OMI 1.21, 3.26, 1.39, 1.38)','Evaluación de Inversiones Marítimo Portuario','Portafolio de Proyecto'],
+  8:['Inglés Marítimo Portuario','Bridge Resource Management (OMI 1.22-BRM)','Gestión del Transporte Marítimo','Sistemas de Gestión Integrado','Seminario de Licenciatura en Ingeniería','Proyecto de Título'],
 };
 
 // Ingeniería en Administración de Empresas · ing_adm_emp.pdf
@@ -361,6 +435,18 @@ MALLAS_UNAB_EXTRA['UNAB-INGENIERIA-EN-ADMINISTRACION-DE-EMPRESAS']={
   6:['Derecho Comercial y Laboral','Costos y Control de Gestión','Marketing de Servicios','Marketing Estratégico','Integrador I: Casos en Administración'],
   7:['Macroeconomía','Administración de Ventas','Marketing de Producto y Marca','Formulación de Proyectos'],
   8:['Evaluación de Proyectos','Proyectos de Comercio Exterior','Marketing Internacional','Comunicación Estratégica','Integrador II: Casos en Marketing'],
+};
+
+// Ingeniería en Administración de Empresas (plan 2027) · ing_adm_emp.pdf, publicado el 2026-12-04
+MALLAS_UNAB_EXTRA['UNAB-INGENIERIA-EN-ADMINISTRACION-DE-EMPRESAS-2027']={
+  1:['Fundamentos de Administración','Herramientas Digitales de Gestión','Pensamiento Crítico para los Negocios','Matemáticas para Negocios','Tecnología y Sociedad'],
+  2:['Fundamentos de Contabilidad','Economía para Todos','Fundamentos de la Gestión del Talento','Matemáticas Aplicada a los Negocios','English for Communication I'],
+  3:['Fundamentos de Finanzas','Fundamentos de Marketing','Marca Personal','Estadística para los Negocios','English for Communication II'],
+  4:['Diagnóstico de Estados Financieros','Mercados Globales Competitivos','Macroeconomía y Geopolítica','Casos en Administración (Integrador I)','English for Communication III'],
+  5:['Finanzas Globales','Planificación, Costeo y Presupuestos','Comunicación y Colaboración Ejecutiva','Formulación de Proyectos','Tributación'],
+  6:['Control de Gestión','Casos de Negocios','Análisis de Datos y Machine Learning','Evaluación de Proyectos en Industrias Estratégicas'],
+  7:['Anticipación y Simulación de Escenarios','Gestión Lean de Equipos','Modelamiento y Simulación de Negocios','Emprendimiento e Innovación para el Futuro','Futuro y Bienestar'],
+  8:['Actividad Final de Titulación (Integrador II)'],
 };
 
 // Trabajo Social · trabajo_social.pdf

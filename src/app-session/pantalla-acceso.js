@@ -23,9 +23,10 @@ function pintarSubtituloAuth(){
   const centro=typeof textoAuthCentro==='function'?textoAuthCentro():'';
   if(sub)sub.textContent=centro&&!profesor?centro:profesor?'Entra para publicar tus clases particulares.'
     :authMode==='login'?'Tus notas, tu promedio y cuánto te falta para aprobar.':'Guarda tus notas y revísalas desde cualquier dispositivo.';
+  if(typeof pintarInvitacionAcceso==='function')pintarInvitacionAcceso(!profesor&&!centro);
   if(boton)boton.textContent=profesor?'Soy estudiante':'Soy profesor particular';
   const botonCentro=document.getElementById('auth-centro');
-  if(botonCentro)botonCentro.textContent=centro?'Soy estudiante':'Soy centro de alumnos';
+  if(botonCentro)botonCentro.textContent=typeof entradaCentro==='function'&&entradaCentro()?'Soy estudiante':'Soy centro de alumnos';
 }
 function alternarEntradaProfesor(){guardarEntradaProfesor(!entradaProfesor());pintarSubtituloAuth();}
 function authError(msg,kind){
@@ -148,6 +149,8 @@ function showAuthScreen(){
   // de Google hacia abajo justo cuando alguien iba a tocarlo.
   pintarEsqueletoEstadisticas();
   cargarEstadisticasPublicas();
+  // Solo la primera vez en la app nativa (ver bienvenida.js).
+  if(typeof mostrarBienvenida==='function')mostrarBienvenida();
 }
 // "1.240 estudiantes ya llevan sus notas acá". Sale de una RPC pública que
 // devuelve solo agregados (supabase/estadisticas_publicas.sql). Con pocas
@@ -210,7 +213,7 @@ function showAppErrorScreen(fase){
   const desc=document.getElementById('app-error-desc');
   if(title)title.textContent=sinNube?'Sin conexión':comprobando?'No pudimos comprobar tu sesión':'No pudimos abrir GradeHub';
   if(desc)desc.textContent=sinNube
-    ?'Necesitamos internet para traer tus ramos a este dispositivo. No se borró nada: conéctate y vuelve a intentarlo.'
+    ?'Necesitamos internet para traer tus ramos a este dispositivo. No se borró nada: conéctate e intenta de nuevo.'
     :comprobando
     ?'Parece un problema de conexión. Tus datos no se borraron; recarga para intentarlo de nuevo.'
     :'Tu sesión sigue activa y tus datos no se borraron. Recarga para intentarlo de nuevo.';

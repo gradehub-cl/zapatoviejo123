@@ -11,10 +11,21 @@
 // Lupa con una estrella: buscar lo que opinan otros de un ramo o un profe.
 const ICONO_OPINIONES='<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/><path d="m10.5 7.6.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>';
 const ICONO_HERRAMIENTAS='<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>';
+// Un camino de semestres con su meta.
+const ICONO_PLAN_CARRERA='<circle cx="5" cy="19" r="2"/><path d="M7 19h8a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h5"/><path d="M15 2v7l5-3.5z"/>';
+// «Planifica tu carrera» (src/plan-carrera/): los semestres que le quedan hasta
+// terminar la malla. También con ramos en curso: ahí es cuando sirve saber
+// cuánto atrasa reprobar uno. Sin malla de su carrera no hay plan que armar.
+function planCarreraDisponible(estado=S){
+  return !esCuentaProfesor()&&!!estado.carrera&&estado.carrera!=='OTRA'&&
+    (!!mallaDeCarrera(estado.tenant,estado.carrera)||(!mallasExtraDe(estado.tenant)&&!!ARCHIVO_MALLAS[estado.tenant]));
+}
+function abrirPlanCarrera(...a){return llamarDiferido('plan-carrera.js',abrirPlanCarrera,a);}
 // Qué herramientas ve esta cuenta. Función pura, como gruposPerfil.
-function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conCanvasFechas=false,conOpiniones=false,conAgente=false}){
+function herramientasInicio({conHorario,conCanvas,conFicha,conProximo=false,conPlan=false,conCanvasFechas=false,conOpiniones=false,conAgente=false}){
   const lista=[['calculadora','Calculadora de nota']];
   if(conProximo)lista.push(['proximo','Arma tu próximo semestre']);
+  if(conPlan)lista.push(['plan','Planifica tu carrera']);
   if(conOpiniones)lista.push(['opiniones','Buscar ramos y profes']);
   if(conHorario)lista.push(['horario','Subir foto del horario']);
   if(conCanvas)lista.push(['canvas','Traer notas de Canvas']);
@@ -31,16 +42,22 @@ const ACCIONES_HERRAMIENTAS={
   canvas:()=>openSettings('canvas',{volverA:'Inicio',accionCanvas:'notas'}),
   canvasFechas:()=>openSettings('canvas',{volverA:'Inicio'}),
   proximo:()=>abrirProximoSemestre(),
+  plan:()=>abrirPlanCarrera(),
   opiniones:()=>abrirBuscarOpiniones({desde:'inicio'}),
   agente:()=>openSettings('agentes',{volverA:'Inicio'}),
 };
+// Lo de la toma de ramos (armador y buscar ramos y profes) solo para quien
+// terminó el semestre, o sea sin ramos en curso (Lucas, 2026-12-17).
+function terminoSemestre(estado=S){return !(estado.ramos||[]).length;}
 function herramientasInicioDisponibles(){
   if(esCuentaProfesor())return [];
+  const termino=terminoSemestre();
   return herramientasInicio({conHorario:typeof fuenteHorarioFoto==='function'&&!!fuenteHorarioFoto(),conCanvas:typeof canvasDisponible==='function'&&canvasDisponible(),
     conFicha:typeof avanceCurricularDisponible==='function'&&avanceCurricularDisponible(),
-    conProximo:typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
+    conProximo:termino&&typeof proximoSemestreDisponible==='function'&&proximoSemestreDisponible(),
+    conPlan:planCarreraDisponible(),
     conCanvasFechas:typeof canvasIcsDisponible==='function'&&typeof currentUser!=='undefined'&&canvasIcsDisponible(),
-    conOpiniones:typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
+    conOpiniones:termino&&typeof opinionesRamosDisponibles==='function'&&opinionesRamosDisponibles(),
     conAgente:typeof agenteEnHerramientas==='function'&&agenteEnHerramientas()});
 }
 // La llama renderHome: el botón se ve solo si hay herramientas para esta cuenta.
@@ -54,7 +71,7 @@ function pintarHerramientasInicio(){
   const menu=document.getElementById('herramientas-menu');
   if(!menu)return;
   menu.innerHTML=lista.map(([clave,titulo])=>`<button type="button" role="menuitem" data-herramienta="${clave}">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${(clave==='canvas'||clave==='canvasFechas')?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='opiniones'?ICONO_OPINIONES:clave==='agente'?PERFIL_ICONOS.conectarAgente:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${(clave==='canvas'||clave==='canvasFechas')?ICONO_CANVAS:clave==='proximo'?ICONO_PROXIMO:clave==='plan'?ICONO_PLAN_CARRERA:clave==='opiniones'?ICONO_OPINIONES:clave==='agente'?PERFIL_ICONOS.conectarAgente:PERFIL_ICONOS[clave]||''}</svg><span>${esc(titulo)}</span></button>`).join('');
   menu.querySelectorAll('[data-herramienta]').forEach(b=>b.addEventListener('click',()=>{
     cerrarHerramientasInicio(false);
     const accion=ACCIONES_HERRAMIENTAS[b.dataset.herramienta];if(accion)accion();

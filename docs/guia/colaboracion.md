@@ -4,15 +4,15 @@
 
 ## Cómo trabajamos en paralelo
 
-Dos personas y varios agentes sobre cuatro archivos. Para no chocar:
+Dos personas y varios agentes sobre las mismas fuentes. Para no chocar:
 
 - **Nadie trabaja en `main`.** Rama por tarea, PR, merge.
-- **Ramas con prefijo**: `li/…` (Lucas), `ms/…` (Martín), `codex/…`. Así se ve de
-  quién es cada rama sin preguntar.
-- `bash bin/estado.sh` antes de empezar cualquier cosa (incluye el `git fetch`).
-- **El repo vive en `gradehub-cl/GradeHub`.** Los links viejos a
-  `lirarrazavalbm-jpg/GradeHub` redirigen, pero los PR e issues nuevos se
-  nombran con la organización.
+- **Ramas con prefijo**: `li/…` (Lucas), `ms/…` (Martín), `codex/…` y `claude/…`
+  (agentes). Así se ve de quién es cada rama sin preguntar.
+- `bash bin/estado.sh --rapido` antes de editar (incluye el `git fetch`).
+- **El repo vive en `gradehub-cl/zapatoviejo123`** y es público. Los links a
+  `gradehub-cl/GradeHub` y `lirarrazavalbm-jpg/GradeHub` redirigen; los PR e
+  issues nuevos se nombran con el nombre actual.
 - **Si `main` del checkout está ocupado, trabaja en un worktree**
   (`git worktree add ../gradehub-<tema> -b <rama> origin/main`). El worktree no
   trae `node_modules`: sin él, los tests de SQL con pglite fallan con
@@ -34,7 +34,7 @@ distintas, y los cambios se llevan con PRs gemelas. Así se perdieron arreglos
 - Lo que se decide no llevar (landing, deploy, functions/, algo solo de la app)
   se anota en `docs/divergencia-ignorar.txt` con su motivo.
 - `supabase/` es igual en las dos: producción corre el de `main`. Aplicar SQL
-  siempre desde `main`.
+  siempre desde `main`, nunca desde `ios`.
 - Un workflow semanal (`divergencia.yml`) falla si queda algo sin llevar ni
   anotar.
 
@@ -45,7 +45,7 @@ cualquier archivo, sea motor, datos de cualquier universidad, estilos,
 infraestructura o iOS. Para evitar conflictos, antes de empezar revisa las PRs y
 ramas abiertas que tocan lo mismo y coordina con quien las lleva.
 
-Los siete JS de raíz son ahora generados: cada uno sale de su carpeta
+Los diez JS de raíz son generados: cada uno sale de su carpeta
 `src/<nombre>/`. No edites ni resuelvas conflictos en el generado; cambia la
 fuente y corre `npm run build`. Para adaptar ramas anteriores, ver
 [fuentes-js.md](fuentes-js.md#ramas-anteriores-a-la-separacion).
@@ -62,7 +62,7 @@ para él, y deja de creerle también al número.
 Esto vale para los nombres de evaluación en los presets, las plantillas del
 editor de pauta, las sugerencias al escribir y cualquier texto de la interfaz que
 dependa del tenant o la carrera. `sugerenciasEvaluacion` y `plantillasPauta` en
-`app.js` reciben ambos datos: si agregas uno nuevo, sepáralo ahí.
+`src/app/editor-pauta.js` reciben ambos datos: si agregas uno nuevo, sepáralo ahí.
 (La función de plantillas se llama `plantillasPauta`, en plural: en FEN y Derecho
 UC devuelve vacío a propósito, porque no hay una estructura común verificada.)
 
@@ -78,8 +78,8 @@ que alguien lo notó.
   no cambia nada más; se revisa comprobando que el diff sean puros movimientos.
   Uno que mezcla las dos cosas es irrevisable: no se puede distinguir un
   movimiento inocuo de un cambio de lógica.
-- Rebasea sobre `main` antes de abrir. Un PR contra el `main` de ayer es
-  conflicto garantizado.
+- Rebasea sobre `origin/main` antes de abrir, salvo que la rama sea compartida
+  (sección siguiente). Un PR contra el `main` de ayer es conflicto garantizado.
 
 ### Una rama con trabajo de otros adentro ya no se rebasea
 
@@ -174,8 +174,9 @@ en Inicio «Solucionamos tu problema» con una frase nuestra, hasta que la cierr
    está en gradehub.cl, por ejemplo buscando una línea nueva en el bundle
    publicado (`curl -s https://gradehub.cl/ | grep -o 'app.js?v=[a-z0-9]*'` y
    después `grep` en ese archivo).
-3. **Cierra el comentario.** Solo el dueño de la base puede hacerlo, desde el
-   SQL Editor o el MCP de escritura:
+3. **Cierra el comentario.** Lo normal es el panel de admin: Hoy → Comentarios →
+   «Avisar arreglo» (`supabase/admin_hoy.sql`, pide MFA). «Archivar» lo saca de la
+   lista sin avisarle a nadie. Por SQL solo puede hacerlo el dueño de la base:
 
    ```sql
    select admin.resolver_feedback('<id>', '<qué se solucionó>');

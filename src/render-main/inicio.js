@@ -50,6 +50,7 @@ function renderHome(){
   void renderProgramaInicio();
   renderWrappedHome();
   renderSemestreNuevoInicio();
+  if(typeof pintarEvolucionInicio==='function')pintarEvolucionInicio();
   if(typeof pintarSemestresInicio==='function')pintarSemestresInicio();
   if(typeof ajustarPestanaRamosProfes==='function')ajustarPestanaRamosProfes();
   if(typeof ajustarPestanaArmaHorario==='function')ajustarPestanaArmaHorario();
@@ -237,10 +238,10 @@ function renderHome(){
           <section class="home-seccion"><h2 class="section-hd-title home-seccion-titulo">Última nota</h2><button type="button" class="insight-card home-academic-row" data-accion="openRamo" data-args="${argsAccion(String(lg.ramo.id))}">
             <span class="insight-body">
 
-              <span class="insight-title">${esc(lg.cat.nombre)}</span>
+              <span class="insight-title">${esc(nombreNotaCasilla(lg.ramo,lg.cat,lg.nota))}</span>
               <span class="insight-meta">${esc(lg.ramo.nombre)}</span>
             </span>
-            <span class="home-insight-value"><strong style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong><small>Nota</small></span>
+            <span class="home-insight-value"><strong style="color:${getColor(lg.nota.valor)}">${textoCalificacionNota(lg.nota)}</strong><small>${lg.cuando.fecha?esc(textoFechaEvolucion(lg.cuando)):'Nota'}</small></span>
             <span class="chevron-r" aria-hidden="true">›</span>
           </button></section>`);
       }
@@ -325,7 +326,9 @@ function renderHome(){
 // suben el semestre. Ya en verano, el texto dice para qué son los ramos.
 function veranoInicioDisponible(fecha=new Date()){
   return !esCuentaProfesor()&&temporadaVerano(fecha)
-    &&!enVerano(fecha)&&!!(S.historial||[]).length;
+    &&!enVerano(fecha)&&!!(S.historial||[]).length
+    // Ya archivó el de este año: no se le vuelve a ofrecer.
+    &&!S.historial.some(h=>h&&codigoPeriodo(h.label)===finDeVerano(fecha).slice(0,4)+'-v');
 }
 // Ya en verano y sin ningún ramo, el mismo botón deshace el toque (Lucas
 // 16-12: lo apretó sin querer y no veía cómo salir). Con ramos se sale en
@@ -386,7 +389,9 @@ function textoSemestreNuevo(estado=S,fecha=new Date()){
 }
 function renderSemestreNuevoInicio(){
   const caja=document.getElementById('home-semestre-nuevo');if(!caja)return;
-  const texto=enAppNativa()&&!esCuentaProfesor()&&!semestreNuevoDescartado()?textoSemestreNuevo():null;
+  // En la web también (2026-12-19): ahí quedaban ramos de 2026-2 mezclados con
+  // los de 2027-1 y el promedio del semestre nuevo partía con notas viejas.
+  const texto=!esCuentaProfesor()&&!semestreNuevoDescartado()?textoSemestreNuevo():null;
   if(!texto){caja.hidden=true;caja.innerHTML='';return;}
   caja.hidden=false;
   caja.innerHTML=`<h2 id="semestre-nuevo-titulo">${esc(texto.titulo)}</h2><p>${esc(texto.detalle)}</p>
@@ -402,6 +407,12 @@ function renderSemestreNuevoInicio(){
 // Antes de pedirlo se pregunta al servidor si ya hay programa, una lectura en
 // curso o ponderaciones de otros estudiantes (estado_programa_curso): solo con
 // 'disponible' sale el aviso. Sin respuesta clara, no se pide nada.
+//
+// Antes de pedir nada se mira si otro estudiante ya reportó ese ramo
+// (2026-12-22): la sugerencia solo se veía al abrir la ficha, y en la UDD
+// Lectura Crítica y Pensamiento Crítico tenían ponderaciones reportadas y casi
+// todos seguían con el ramo vacío. Eso sale en la web y en la app; subir el PDF
+// sigue siendo de la app.
 const CLAVE_PROGRAMA_INICIO_NO='gh_programa_inicio_no';
 const PROGRAMA_INICIO_VIGENCIA=10*60*1000,PROGRAMA_INICIO_CONSULTAS=4;
 const estadosProgramaInicio=new Map(),programaInicioVisto=new Set();
@@ -419,7 +430,7 @@ function descartarProgramaInicio(r){
 // no se aprueban sin nota y sin programa ni sugerencia a la vista. Primero los
 // que tienen sigla: su programa les sirve a todos los que toman ese curso.
 function candidatosProgramaInicio(estado=S){
-  if(!enAppNativa()||esCuentaProfesor()||typeof abrirProgramaPdf!=='function')return [];
+  if(esCuentaProfesor())return [];
   const no=new Set(programaInicioDescartados());
   return (estado.ramos||[]).filter(r=>Array.isArray(r.categorias)&&r.categorias.length===0&&
     pautaCatalogoSinOficial(r)&&!ramoSinNota(r)&&!ramoTieneProgramaCargado(r)&&!no.has(claveProgramaInicio(r)))
@@ -448,7 +459,12 @@ async function renderProgramaInicio(){
   if(notaVisible||typeof supabaseClient==='undefined'||!supabaseClient||!currentUser?.id||!candidatosProgramaInicio().length){ocultarProgramaInicio(caja);return;}
   const usuario=currentUser.id,estado=S;
   const vigente=()=>version===versionProgramaInicio&&currentUser?.id===usuario&&S===estado;
+  const pidePdf=enAppNativa()&&typeof abrirProgramaPdf==='function';
   for(const r of candidatosProgramaInicio().slice(0,PROGRAMA_INICIO_CONSULTAS)){
+    const sugerida=await sugerenciaInicio(r);
+    if(!vigente())return;
+    if(sugerida){pintarSugerenciaInicio(caja,r,sugerida);return;}
+    if(!pidePdf)continue;
     const curso=await estadoProgramaInicio(r);
     if(!vigente())return;
     if(curso==='disponible'){pintarProgramaInicio(caja,r);return;}

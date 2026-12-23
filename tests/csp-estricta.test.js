@@ -23,12 +23,12 @@ chk('el resto de la política queda igual y avisa a /csp-reporte',estricta.repla
 console.log('\n=== Sobre una copia de dist ===');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'gh-csp-'));
 fs.writeFileSync(path.join(dir,'_headers'),headers);
-for(const p of ['index.html','calculadora.html','profes.html','centros.html'])fs.copyFileSync(path.join(raiz,p),path.join(dir,p));
+for(const p of ['index.html','calculadora.html','nota-examen.html','promedio.html','profes.html','centros.html'])fs.copyFileSync(path.join(raiz,p),path.join(dir,p));
 const r=csp.preparar(dir);
 const salida=fs.readFileSync(path.join(dir,'_headers'),'utf8');
 const informe=(salida.match(/^\s+Content-Security-Policy-Report-Only:\s*(.+)$/m)||[])[1]||'';
 chk('agrega una sola Report-Only junto a la CSP de «/*» ('+r.scripts+' scripts)',r.scripts>=8&&(salida.match(/Report-Only/g)||[]).length===1&&salida.indexOf('Report-Only')>salida.indexOf('Content-Security-Policy:'));
-const todos=['index.html','calculadora.html','profes.html','centros.html'].flatMap(p=>csp.scriptsEnLinea(fs.readFileSync(path.join(raiz,p),'utf8')));
+const todos=['index.html','calculadora.html','nota-examen.html','promedio.html','profes.html','centros.html'].flatMap(p=>csp.scriptsEnLinea(fs.readFileSync(path.join(raiz,p),'utf8')));
 chk('cada script en línea de las páginas tiene su resumen',todos.every(s=>informe.includes(csp.resumen(s))));
 chk('la CSP que manda no cambia: nada se bloquea todavía',salida.match(/^\s+Content-Security-Policy:\s*(.+)$/m)[1].trim()===real);
 let doble=false;try{csp.preparar(dir);}catch(e){doble=true;}

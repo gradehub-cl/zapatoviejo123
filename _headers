@@ -73,9 +73,17 @@
   Cache-Control: no-cache
 /profesor.js
   Cache-Control: no-cache
+/wrapped.js
+  Cache-Control: no-cache
+/plan-carrera.js
+  Cache-Control: no-cache
 /render-main.js
   Cache-Control: no-cache
 /render-agenda.js
+  Cache-Control: no-cache
+
+# supabase-js, que el deploy trae del paquete npm (bin/supabase-propio.js).
+/supabase.js
   Cache-Control: no-cache
 
 # El service worker aparte: si se cachea, el navegador ni se entera de que hay

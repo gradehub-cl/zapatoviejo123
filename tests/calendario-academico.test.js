@@ -6,6 +6,11 @@ const ctx={console,S:{tenant:'uc'},TENANTS:{uc:{name:'UC',short:'UC'},udd:{name:
   enAppNativa:()=>true,esCuentaProfesor:()=>false,esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
 vm.createContext(ctx);
 vm.runInContext(leer('src/data/calendarios-academicos.js')+'\nthis.CALENDARIOS_ACADEMICOS=CALENDARIOS_ACADEMICOS;',ctx);
+// «Hoy» sale de fechaHorarioChile (src/app/horario-clases.js): se carga la de verdad, no una copia.
+const horario=leer('src/app/horario-clases.js');
+const trozo=(re,que)=>{const m=horario.match(re);assert.ok(m,'horario-clases.js trae '+que);return m[0];};
+vm.runInContext([trozo(/^const ZONA_HORARIO=.*$/m,'ZONA_HORARIO'),trozo(/^const FORMATO_HORARIO_CHILE=[\s\S]*?\);$/m,'FORMATO_HORARIO_CHILE'),
+  trozo(/^function partesHorarioChile\([\s\S]*?^\}$/m,'partesHorarioChile'),trozo(/^function fechaHorarioChile\([\s\S]*?^\}$/m,'fechaHorarioChile')].join('\n'),ctx);
 vm.runInContext(leer('src/render-agenda/calendario-academico.js'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 let ok=0;const chk=(n,a,b)=>{assert.deepEqual(a,b,n);ok++;console.log('  OK   '+n);};
@@ -36,6 +41,19 @@ chk('un hito pasado no se muestra',run(`hitosCalendarioAcademico('uandes',${fech
 chk('sin calendario (FEN aún no publica) no hay sección',run(`hitosCalendarioAcademico('fen',${fecha('2027-03-02T10:00:00-03:00')})`),null);
 chk('después del último hito no hay sección',run(`hitosCalendarioAcademico('uc',${fecha('2028-01-10T10:00:00-03:00')})`),null);
 
+console.log('\n=== «Hoy» es la fecha de Chile, no la del dispositivo ===');
+run(`CALENDARIOS_ACADEMICOS.sintetica={anio:2026,fuente:{nombre:'Sintética',url:'https://example.com'},hitos:[
+  {desde:'2026-12-10',hasta:'2026-12-14',texto:'Hito que termina el 14'},{desde:'2026-12-15',texto:'Hito que empieza el 15'}]}`);
+// 01:00 UTC del 15-dic = 22:00 del 14 en Chile (y 02:00 del 15 en Madrid).
+const noche14=run(`hitosCalendarioAcademico('sintetica',${fecha('2026-12-15T01:00:00Z')})`);
+chk('a las 22:00 del 14 en Chile el hito que termina el 14 sigue listado',[...noche14.hitos].map(h=>h.texto),['Hito que termina el 14','Hito que empieza el 15']);
+chk('y el que empieza el 15 todavía no está «ahora»',[...noche14.hitos].map(h=>h.ahora),[true,false]);
+// 04:00 UTC del 15-dic = 01:00 del 15 en Chile.
+const madrugada15=run(`hitosCalendarioAcademico('sintetica',${fecha('2026-12-15T04:00:00Z')})`);
+chk('a la 01:00 del 15 en Chile el del 14 ya no sale',[...madrugada15.hitos].map(h=>h.texto),['Hito que empieza el 15']);
+chk('y el del 15 está «ahora»',madrugada15.hitos[0].ahora,true);
+run(`delete CALENDARIOS_ACADEMICOS.sintetica`);
+
 console.log('\n=== HTML ===');
 const html=run(`calendarioAcademicoHTML(${fecha('2027-03-02T10:00:00-03:00')})`);
 chk('título con la U y el año',/Calendario UC 2027/.test(html),true);
@@ -45,7 +63,8 @@ chk('rango dentro del mes',run(`rangoCalAcademico({desde:'2027-05-17',hasta:'202
 run(`S.tenant='udd'`);
 chk('UDD dice la sede',/Calendario UDD Santiago 2027/.test(run(`calendarioAcademicoHTML(${fecha('2027-02-20T10:00:00-03:00')})`)),true);
 run(`enAppNativa=()=>false`);
-chk('en la web no sale',run(`calendarioAcademicoHTML(${fecha('2027-03-02T10:00:00-03:00')})`),'');
+// Regla cambiada el 2026-12-19: por defecto todo va también a la web (Lucas, 16-12).
+chk('en la web también sale',/Calendario UDD Santiago 2027/.test(run(`calendarioAcademicoHTML(${fecha('2027-02-20T10:00:00-03:00')})`)),true);
 run(`enAppNativa=()=>true;esCuentaProfesor=()=>true`);
 chk('una cuenta de profe no lo ve',run(`calendarioAcademicoHTML(${fecha('2027-03-02T10:00:00-03:00')})`),'');
 console.log(`\n${ok} OK`);

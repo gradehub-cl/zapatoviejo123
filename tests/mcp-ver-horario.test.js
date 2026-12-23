@@ -47,6 +47,19 @@ chk('ordenadas por fecha y hora', r.clases.every((c, i, a) => !i || (a[i - 1].fe
 chk('no pasa de 14 días', verHorario(ramos, { dias: 99 }, '2026-12-07').hasta === '2026-12-20');
 chk('bloques rotos se ignoran sin caerse', verHorario([{ nombre: 'Roto', horario: [{ dias: 'L', inicio: '9', fin: '8' }, null] }], {}, '2026-12-07').clases.length === 0);
 chk('se despacha por nombre', Array.isArray(despachar('ver_horario', { ramos }, {}).clases));
+// Bordes de semestre y feriados, iguales a los de la app (ensayo de marzo).
+const semanal = [{ id: 'z', nombre: 'Semanal', horario: [{ id: 'z1', dias: ['L', 'M', 'W', 'J', 'V'], inicio: '08:20', fin: '09:30' }] }];
+const cuantas = (hoy, periodo) => verHorario(semanal, { dias: 5 }, hoy, periodo).clases.length;
+chk('los ramos de 2026-2 sin archivar no tienen clases en marzo', cuantas('2027-03-08', '2026-2') === 0 && cuantas('2026-11-09', '2026-2') === 5);
+chk('los de 2027-1 cargados en enero parten en marzo', cuantas('2027-01-25', '2027-1') === 0 && cuantas('2027-03-08', '2027-1') === 5);
+chk('sin período conocido, como siempre', cuantas('2027-01-25', null) === 5);
+chk('Viernes Santo no tiene clases', !verHorario(semanal, {}, '2027-03-22', '2027-1').clases.some(c => c.fecha === '2027-03-26'));
+chk('dice de qué semestre son', verHorario(semanal, {}, '2027-01-25', '2027-v').periodo === 'Verano 2027');
+const D = {}; vm.createContext(D);
+vm.runInContext(leer('src/data/calendarios-academicos.js') + '\nthis.F=Object.keys(FERIADOS_CHILE);' + leer('src/app/horario-clases.js').match(/function fechaEnPeriodoClases[\s\S]*?\n}\n/)[0], D);
+const M = vm.runInContext('({F:[...FERIADOS],f:fechaEnPeriodoClases})', ctx);
+chk('los feriados del MCP son los de la app', M.F.join() === D.F.join());
+chk('y los bordes también', ['2026-2', '2027-v', '2027-1', '2027-2', null].every(p => ['2026-12-31', '2027-01-01', '2027-02-21', '2027-02-22', '2027-02-28', '2027-03-01', '2027-07-19', '2027-07-20', '2027-07-31', '2027-08-01'].every(f => M.f(f, p) === D.fechaEnPeriodoClases(f, p))));
 chk('no devuelve notas', !/"notas"|"valor"/.test(JSON.stringify(verHorario(ramos, {}, '2026-12-07'))));
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);

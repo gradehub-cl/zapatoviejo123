@@ -24,8 +24,14 @@ let obEnviandoProfesor=false;
 // Desde 2026-11-03 no existen el paso 0 (tipo de cuenta) ni el 4 (generación,
 // que pasó al 1), pero sus números no se reusan.
 const OB_PASO_PROFESOR=6;
-function obPasos(tipo){return (tipo||obTipo)==='profesor'?[1,OB_PASO_PROFESOR]:[1,2,3,5];}
-function obUltimoPaso(){const p=obPasos();return p[p.length-1];}
+// Prueba A/B «onboarding-universidad-primero» (Lucas, 19-12-2026): la
+// variante pregunta universidad y carrera antes que nombre y año de ingreso.
+// Los pasos conservan su número, así el embudo por etapa se sigue leyendo igual.
+let obOrdenUniversidadPrimero=false;
+function obPasos(tipo){
+  if((tipo||obTipo)==='profesor')return [1,OB_PASO_PROFESOR];
+  return obOrdenUniversidadPrimero?[2,3,1,5]:[1,2,3,5];
+}
 // Cuántos semestres se ofrecen como mínimo. Una carrera cuya malla llega
 // más lejos ofrece los suyos (`semestresDeCarrera`): Medicina UAndes y UC y
 // Derecho y Filosofía tienen 12, los dobles títulos UAI 13. Antes era un 11
@@ -113,6 +119,8 @@ function initCarreraGrid(){
     carrerasDeclarables(selectedTenant).some(c=>c.malla===selectedCarrera&&(c.desdeIngreso||c.hastaIngreso))){
     selectedCarrera=null;selectedCarreraNombre=null;
   }
+  // QR de bienvenida de un centro de una sola carrera: la deja elegida.
+  if(typeof sugerirCarreraBienvenida==='function')sugerirCarreraBienvenida();
   const busqueda=document.getElementById('ob-carrera-busqueda');
   if(busqueda)busqueda.hidden=!todas.length;
   // Universidad sin catálogo: no hay lista que buscar, así que el campo para
@@ -128,7 +136,7 @@ function initCarreraGrid(){
   const sub=document.getElementById('ob-carrera-sub');
   if(sub)sub.textContent=sola?'Escribe el nombre de tu carrera.':'Busca tu carrera. Si no aparece, puedes escribirla.';
   const q=normName(carreraFiltro||'');
-  const vistas=q?todas.filter(c=>coincideBusquedaCarrera(c,q)):todas;
+  const vistas=q?ordenarBusquedaCarreras(todas.filter(c=>coincideBusquedaCarrera(c,q)),q):todas;
   // Una carrera declarable no puede quedar escondida en un paso obligatorio.
   // 71 opciones son largas, pero el buscador sigue arriba y cada una tiene que
   // existir también para quien recorre la lista con el dedo.

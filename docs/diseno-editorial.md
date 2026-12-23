@@ -1,5 +1,9 @@
 # Registro histórico de la implementación Editorial
 
+> Editorial dejó de ser la dirección obligatoria el 2026-11-28. Este texto no es
+> una regla de diseño: lo vigente está en
+> [reglas-y-entrega](guia/reglas-y-entrega.md).
+
 La muestra `02-editorial-interaccion.html` proponía filas abiertas, línea lateral
 de color, flecha alineada con la nota y una respuesta sutil de esa línea al
 apuntar. Este documento registra la implementación y sus pruebas.

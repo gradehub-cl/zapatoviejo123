@@ -23,17 +23,27 @@ function renderStats(){
   // función porque el historial se construye en otro bloque.
   const piezas={};
   if(totalNotas===0){
-    const ramosConPauta=S.ramos.filter(r=>Array.isArray(r.categorias)&&r.categorias.length>0).length;
-    const evaluaciones=S.ramos.reduce((n,r)=>n+(Array.isArray(r.categorias)?r.categorias.length:0),0);
+    // Dice qué falta y lleva ahí: antes contaba ramos y evaluaciones y no
+    // dejaba nada que tocar (revisión de pantallas vacías, 2026-12-22).
+    const conNota=S.ramos.filter(r=>!(typeof ramoSinNota==='function'&&ramoSinNota(r)));
+    const listos=conNota.filter(r=>(r.categorias||[]).length),porArmar=conNota.length-listos.length;
+    // Con un solo ramo que calce se abre ese; con varios elige la persona.
+    const destino=listos.length?listos:conNota,unico=destino.length===1?destino[0]:null;
+    const titulo=!S.ramos.length?'Agrega tu primer ramo':listos.length?'Parte con tu primera nota':'Agrega tus evaluaciones';
+    const desc=!S.ramos.length?'Agrégalo desde Inicio y acá verás tu avance.'
+      :listos.length?'Acá verás tu promedio y cuánto necesitas en cada ramo.'
+      :'Con las evaluaciones de tus ramos y tus notas, acá verás cuánto necesitas en cada uno.';
+    const cta=!S.ramos.length?'Ir a Inicio':!unico?'Ir a mis ramos':listos.length?'Poner una nota':'Agregar evaluaciones';
     html+=`<div class="ag-empty" style="margin:20px 20px 0;">
       <div class="ag-empty-icon" aria-hidden="true">
         <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 56h48"/><rect x="12" y="34" width="8" height="18" rx="1.5"/><rect x="28" y="22" width="8" height="30" rx="1.5"/><rect x="44" y="14" width="8" height="38" rx="1.5"/>
         </svg>
       </div>
-      <div class="ag-empty-title">${S.ramos.length?'Parte con tu primera nota':'Agrega tu primer ramo'}</div>
-      <div class="ag-empty-desc">${S.ramos.length?`${S.ramos.length} ${S.ramos.length===1?'ramo':'ramos'} y ${evaluaciones} ${evaluaciones===1?'evaluación configurada':'evaluaciones configuradas'}. Ingresa una nota para ver cuánto necesitas.`:'Agrégalo desde Inicio y acá verás tu avance.'}</div>
-      ${ramosConPauta<S.ramos.length?`<div class="ag-empty-desc" style="margin-top:8px;">Falta configurar las evaluaciones de ${S.ramos.length-ramosConPauta} ${S.ramos.length-ramosConPauta===1?'ramo':'ramos'}.</div>`:''}
+      <div class="ag-empty-title">${titulo}</div>
+      <div class="ag-empty-desc">${desc}</div>
+      ${listos.length&&porArmar?`<div class="ag-empty-desc" style="margin-top:8px;">Falta agregar las evaluaciones de ${porArmar} ${porArmar===1?'ramo':'ramos'}.</div>`:''}
+      <button type="button" class="ag-empty-cta" data-accion="${unico?'openRamo':'showTab'}" data-args="${argsAccion(unico?String(unico.id):'home')}">${cta}</button>
     </div>`;
     if((S.historial||[]).length&&!seccionOculta('ritmo'))piezas.ritmo=tarjetaEvolucionStatsHTML(g);
   } else {
@@ -58,7 +68,7 @@ function renderStats(){
         <span class="ag-row-bar" style="background:${esc(x.ramo.color)}"></span>
         <div class="ag-row-main stats-priority-texto">
           <div class="ag-row-name">${esc(x.ramo.nombre)}</div>
-          <div class="ag-row-sub">${sub}</div>
+          <div class="ag-row-sub${x.abierto&&!imposible?' es-larga':''}">${sub}</div>
           ${lectura}
         </div>
         <div class="stats-priority-medidor">${htmlMedidorNota(imposible?escalaNotas().max:x.necesita)}<span class="stats-priority-num" style="color:${ex.color};">${valor}</span><small style="color:${ex.color}">${ex.palabra}</small></div>
@@ -110,13 +120,13 @@ function renderStats(){
       // que vuelva una comparación dejaría la pantalla en blanco por algo
       // secundario.
       piezas.curso=`
-        <div class="section-hd" id="stats-curso-titulo" style="padding:20px 20px 8px;">
+        <div class="section-hd stats-hd-aire" id="stats-curso-titulo">
           <span class="section-hd-title">Cómo vas respecto a los demás</span>
         </div>
         <div id="stats-curso" class="stat-card stats-section-card stats-curso"></div>`;
       if(proy){
         piezas.rango=`
-        <div class="section-hd" style="padding:20px 20px 8px;">
+        <div class="section-hd stats-hd-aire">
           <span class="section-hd-title">Rango del semestre</span>
         </div>
         <div class="stat-card stats-range-card" style="margin:0 20px 16px;">
@@ -144,7 +154,7 @@ function renderStats(){
         :o.veredicto==='acierto'?'Tienes buen olfato: lo que sientes es lo que te sacas'
         :`Faltan ${3-o.pares} prueba${3-o.pares===1?'':'s'} para tu veredicto`;
       piezas.olfato=`
-        <div class="section-hd" style="padding:20px 20px 8px;">
+        <div class="section-hd stats-hd-aire">
           <span class="section-hd-title">Tu olfato</span>
         </div>
         <div class="stat-card stats-olfato-card" style="margin:0 20px 16px;">
@@ -160,7 +170,8 @@ function renderStats(){
   // hay nada urgente— simplemente no está en `piezas` y se salta sola.
   ordenSecciones().forEach(id=>{
     if(seccionOculta(id))return;
-    if(piezas[id])html+=piezas[id];
+    // La caja solo existe en computador, donde van de a dos (display:contents en el celular).
+    if(piezas[id])html+=`<div class="stats-bloque" data-seccion="${id}">${piezas[id]}</div>`;
   });
 
   body.innerHTML=html;
@@ -175,6 +186,26 @@ function renderStats(){
 // justamente eso, y si solo apareciera con historial ya existente no lo vería
 // nunca.
 // También lo usa la hoja «Tus semestres» de la app (ramos-profes.js).
+// El nivel que pinta getColorRamo, en vez del color: la fila del historial lo
+// dice en palabras para VoiceOver. Sigue sus mismos pasos y funciones, sin
+// umbrales propios; si getColorRamo cambia, esto cambia con él.
+function nivelColorRamo(r,n){
+  const oficial=notaRegistradaRamo(r);
+  if(oficial!==null)return nivelNota(oficial,true);
+  if(gatesActivas(r).length)return 'bad';
+  if(ramoCerradoAprobado(r,n))return 'good';
+  const nivel=nivelNota(notaFinalOficial(n,r),true);
+  return nivelRamo(r,n)==='warn'&&nivel==='good'?'warn':nivel;
+}
+// Nombre accesible de un ramo archivado: lo que se ve en la fila y, al final, la acción.
+function nombreVozHistRamo(r,avg,incompleto){
+  const nota=fmtNotaRamo(r,avg),estado={good:'aprobado',warn:'al borde',bad:'reprobado'}[nivelColorRamo(r,avg)];
+  const partes=[r.nombre,nota==='—'?'sin nota':nota];
+  if(estado)partes.push(estado);
+  if(incompleto)partes.push('Cierre incompleto');
+  if(r.creditos)partes.push(`${r.creditos} ${Number(r.creditos)===1?'crédito':'créditos'}`);
+  return partes.join(', ')+'. Editar promedio';
+}
 function historialStatsHTML(g,periodo,{grafico=true}={}){
     const validos=(S.historial||[]).filter(h=>h&&Array.isArray(h.ramos));
     let hist=`<div class="section-hd stats-history-heading" style="padding:0 20px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -183,11 +214,11 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
     </div><div class="stat-card stats-section-card stats-history-module">`;
     const acumulado=promedioAcumuladoCierre(validos);
     const politicaPromedio=gh_reglasNota(S.tenant).promedioAcademico;
-    if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Revisa las exclusiones en Editar ramo: los ramos sin marcar se incluyen. Se requieren créditos conocidos.':''}</p>`;
+    if(acumulado!==null||(politicaPromedio&&validos.length))hist+=`<p class="stats-hist-vacio">${politicaPromedio?'PPA estimado del historial':'Promedio del historial'}: <strong>${acumulado===null?'—':fmtPromedioGeneral(acumulado)}</strong>${politicaPromedio?'. Cuentan todos los ramos con créditos, salvo los que excluyas en Editar ramo.':''}</p>`;
     if(!validos.length){
       hist+=`<p class="stats-hist-vacio">Agrega tus semestres anteriores para que cuenten en tu promedio de carrera.</p>`;
     }
-    // Un punto por semestre, sin interpolar notas ni cambiar la escala 1–7.
+    // Un punto por semestre, sin interpolar notas.
     {
       const serie=serieEvolucionSemestres(validos,g,periodo);
       if(grafico&&serie.length>=2){
@@ -196,7 +227,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
           <figcaption class="stats-hist-titular"><div><span>Promedio por semestre</span><strong>${fmtPromedioSemestreGrafico(ultimo.v)}</strong>
 
           </div><span class="stats-hist-periodo-actual">${esc(etiquetaSemestreGrafico(ultimo))}</span></figcaption>
-          ${graficoHistorialSemestresHTML(serie)}
+          ${graficoHistorialSemestresHTML(serie)}${ejeSemestresHTML(serie)}
           <div class="stats-evolucion-clave stats-hist-media">${claveMediaHistorialHTML(serie)}</div>
           <div class="stats-hist-periodo" role="group" aria-label="Semestres a comparar">${[['anterior','Semestre pasado'],['5','Últimos 5'],['todo','Desde el inicio']].map(([id,texto])=>`<button type="button" data-hist-periodo="${id}" aria-pressed="${periodo===id}" data-accion="cambiarPeriodoHistorial" data-args="${argsAccion(String(id))}">${texto}</button>`).join('')}</div>
         </figure>`;
@@ -209,24 +240,24 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
         const gpaColor=historialGpa!==null?getColor(historialGpa):'var(--fg3)';
         const ramosHistorial=h.ramos.filter(r=>r&&typeof r==='object');
         const ramosRows=ramosHistorial.map(r=>{
-          const avg=histRamoAvg(r,h.ramos);
-          return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="Editar promedio de ${esc(r.nombre)}">
-            <span class="hist-ramo-name">${esc(r.nombre)}${cierreRamoIncompleto(r,h.ramos)?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
+          const avg=histRamoAvg(r,h.ramos),incompleto=cierreRamoIncompleto(r,h.ramos);
+          return `<button class="hist-ramo-row" data-accion="openEditHistRamoModal" data-args="${argsAccion(String(h.id),String(r.id))}" aria-label="${esc(nombreVozHistRamo(r,avg,incompleto))}">
+            <span class="hist-ramo-name">${esc(r.nombre)}${incompleto?'<small class="cierre-incompleto">Cierre incompleto</small>':''}${r.creditos?`<span class="hist-cr">${r.creditos} cr</span>`:''}</span>
             <span class="hist-ramo-val" style="color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</span>
             <svg class="ic hist-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
           </button>`;
         }).join('');
         hist+=`
           <div class="hist-card">
-            <div class="hist-header" role="button" tabindex="0" data-accion="toggleHist" data-args="${argsAccion(String(h.id))}">
+            <div class="hist-header" role="button" tabindex="0" data-accion="toggleHist" data-args="${argsAccion(String(h.id))}" aria-expanded="${isOpen?'true':'false'}" aria-controls="hist-body-${esc(String(h.id))}">
               <div style="flex:1;">
                 <div style="font-size:0.96875rem;font-weight:700;color:var(--fg);letter-spacing:-.01em;">${esc(h.label)}</div>
-                <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
+                <div style="font-size:0.75rem;color:var(--fg3);margin-top:3px;">${Number.isFinite(h.careerSemestre)&&!/^(TAV|Verano)\b/i.test(h.label||'')?`Sem. ${h.careerSemestre} · `:''}${ramosHistorial.length} ramo${ramosHistorial.length!==1?'s':''}</div>
               </div>
               <span class="hist-gpa" style="color:${gpaColor}">${historialGpa!==null?fmtPromedioGeneral(historialGpa):'—'}</span>
               ${iconoDespliegue(isOpen)}
             </div>
-            <div class="hist-body${isOpen?' open':''}">
+            <div class="hist-body${isOpen?' open':''}" id="hist-body-${esc(String(h.id))}">
               ${ramosRows||'<p style="font-size:0.8125rem;color:var(--fg3);">Sin ramos</p>'}
               <div class="hist-acciones">
                 <button type="button" class="hist-accion" data-accion="openRenombrarHistModal" data-args="${argsAccion(String(h.id))}">Editar</button>

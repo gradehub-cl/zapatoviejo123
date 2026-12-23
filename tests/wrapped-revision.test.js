@@ -11,11 +11,11 @@ function el(){const subs=new Map(),attrs={},listeners={};return {style:{setPrope
   appendChild(child){this.children.push(child);return child;},remove(){this.isConnected=false;},focus(){ctx.document.activeElement=this;},
   closest(){return null;},click(){downloads.push(this.download);}};}
 const ctx={Date:Reloj,console,window:{addEventListener(){},matchMedia:q=>({matches:q.includes('reduced-motion')&&reducido,addEventListener(){},addListener(){}})},
- document:{getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(k,fn){eventos[k]=fn;},removeEventListener(k){delete eventos[k];},documentElement:el(),querySelector:()=>el(),querySelectorAll:()=>[],body:el(),activeElement:null},
+ document:{getElementById:id=>ids[id]||(ids[id]=el()),createElement:el,addEventListener(k,fn){const antes=eventos[k];eventos[k]=antes?e=>{antes(e);fn(e);}:fn;},removeEventListener(k){delete eventos[k];},documentElement:el(),querySelector:()=>el(),querySelectorAll:()=>[],body:el(),activeElement:null},
  localStorage:{getItem:()=>null,setItem:(...x)=>writes.push(x),removeItem:(...x)=>writes.push(x)},navigator:{},location:{origin:'',pathname:'/',hash:''},history:{replaceState(){}},
  setTimeout(fn,ms){timers.push({fn,ms});return timers.length;},clearTimeout(){},requestAnimationFrame(){throw Error('no debe animar con Reducir movimiento');},
  URL:{createObjectURL:()=> 'blob:sintetico',revokeObjectURL(){}},getComputedStyle:()=>({getPropertyValue:()=>''})};
-vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'])vm.runInContext(read(f),ctx,{filename:f});
+vm.createContext(ctx);for(const f of ['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'])vm.runInContext(read(f),ctx,{filename:f});
 writes.length=0; // Ignorar la comprobación inicial de disponibilidad de localStorage.
 const run=s=>vm.runInContext(s,ctx),set=(k,v)=>{ctx.fixture=v;run(`${k}=fixture`);};
 run('WRAPPED_ABIERTO=false');assert.equal(run('wrappedDisponible()'),false); // Pausado: nadie lo ve.
@@ -83,6 +83,8 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   const viejo={id:'h',label:'2026-2',archivedAt:Date.UTC(2026,11,12),ramos:[ramo('archivado',5.5)]};
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[viejo]});
   assert.equal(run('ramosWrapped().actual'),false);assert.equal(run('ramosWrapped().ramos[0].id'),'archivado');
+  set('S',{...run('freshState()'),tenant:'uc',ramos:[],historial:[{id:'t',label:'TAV 2027',archivedAt:Date.UTC(2027,0,28),ramos:[ramo('tav',4)]},viejo]});
+  assert.equal(run('ramosWrapped()&&ramosWrapped().ramos[0].id'),'archivado','una TAV archivada en enero no lo esconde');
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,archivedAt:Date.UTC(2026,8,15)}]});
   assert.equal(run('ramosWrapped().actual'),true,'un archivo de septiembre no reemplaza el semestre en curso');
   set('S',{...run('freshState()'),tenant:'uc',ramos:[ramo('nuevo',null)],historial:[{...viejo,label:'2026-1'}]});
@@ -130,12 +132,48 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
   mostrar([ramo('actual',null)]);set('S.historial',[{label:'2026-2',ramos:[ramo('anterior')]}]);
   assert.equal(run('ramosWrapped().actual'),true);assert.equal(run('cierreWrapped(ramosWrapped()).listo'),false);
  });
+ check('sietes, primera nota y apodo miran solo los ramos del resumen',()=>{
+  // Pauta propia: una categoría por nota, con fecha. Datos sintéticos.
+  const con=(nombre,notas,extra={})=>({id:nombre,nombre,color:'#456789',creditos:null,origen:null,gates:[],...extra,
+   categorias:notas.map(([valor,fecha],i)=>({id:nombre+i,nombre:'Prueba '+(i+1),peso:100/notas.length,directNota:true,notas:[{id:nombre+'n'+i,nombre:'Prueba '+(i+1),valor,peso:1,fecha}]}))});
+  const propios=()=>[con('Cálculo sintético',[[5,'2026-08-20'],[5.5,'2026-09-20']]),con('Álgebra sintética',[[4.5,'2026-10-05'],[6,'2026-11-05']])];
+  const extras=(rs,tenant)=>{mostrar(rs,tenant);return run('extrasWrapped(datosWrapped(S.ramos),S.ramos)');};
+  const limpio=(d,fuera,caso)=>{
+   assert.notEqual(d.primera.ramo,fuera,caso+': la primera nota no es de un ramo que no está en la hoja');
+   assert.ok(!d.valores.includes(7),caso+': los 7 del ramo de fuera no se cuentan');
+   assert.equal(d.nNotas,d.valores.length,caso+': los extras miran las mismas notas que «N notas anotadas»');
+   assert.doesNotMatch(JSON.stringify(d.numeros),/siete|seguidas/,caso+': sin «sietes» ni racha de notas ajenas');
+   assert.notEqual(d.personalidad.nombre,'Siete sin miedo',caso);
+   assert.ok(d.ranking.every(x=>x.nombre!==fuera)&&d.laminas.every(l=>l.r.nombre!==fuera),caso+': el ramo sigue fuera del resumen');
+  };
+  // Un ramo excluido del promedio académico (UAI), con tres sietes en agosto.
+  const deporte=con('Deporte sintético',[[7,'2026-08-03'],[7,'2026-08-10'],[7,'2026-08-17']],{exclusionPromedio:'educacion_fisica'});
+  const d=extras([deporte,...propios()],'uai');
+  assert.deepEqual(run('ramosDelPromedio(S.ramos).map(r=>r.nombre)'),['Cálculo sintético','Álgebra sintética'],'el ramo excluido queda fuera del promedio');
+  limpio(d,'Deporte sintético','excluido');
+  assert.equal(d.primera.ramo,'Cálculo sintético');assert.equal(d.primera.valor,5);
+  assert.deepEqual([...d.valores],[5,5.5,4.5,6]);assert.equal(d.mejor.valor,6);
+  assert.equal(d.personalidad.nombre,'A tu ritmo');
+  // Control: sin el ramo excluido sale exactamente lo mismo.
+  assert.equal(JSON.stringify(d),JSON.stringify(extras(propios(),'uai')),'el ramo excluido no cambia nada del resumen');
+  // Un ramo que aporta a otro tampoco entra por su cuenta: su nota ya va dentro.
+  const lab=con('Laboratorio sintético',[[7,'2026-08-03'],[7,'2026-08-10'],[7,'2026-08-17']]);
+  const fisica=con('Física sintética',[[5,'2026-08-20'],[5.5,'2026-09-20']],{aporta:{ramo:'Laboratorio sintético',peso:30}});
+  const a=extras([lab,fisica,con('Álgebra sintética',[[4.5,'2026-10-05'],[6,'2026-11-05']])],'uc');
+  assert.deepEqual(run('ramosDelPromedio(S.ramos).map(r=>r.nombre)'),['Física sintética','Álgebra sintética'],'el laboratorio es aporte de Física');
+  limpio(a,'Laboratorio sintético','aporte');
+  assert.equal(a.primera.ramo,'Física sintética');assert.deepEqual([...a.valores],[5,5.5,4.5,6]);
+ });
  // La comprobación ocurre antes de cualquier comparación o revelación.
  mostrar([ramo('parcial',null)]);let modales=0,llamadas=0,ramoAbierto;
  const abrirModal=ctx.openModal,abrirRamo=ctx.openRamo,cerrarModal=ctx.closeModal,comparar=ctx.comparacionWrapped;
  ctx.openModal=()=>modales++;ctx.closeModal=()=>{};ctx.openRamo=id=>ramoAbierto=id;ctx.comparacionWrapped=async()=>{llamadas++;return null;};
  await run('abrirWrapped()');assert.equal(modales,1);assert.equal(llamadas,0);assert.equal(run('_wrapped'),null);
  ids['modal-content'].querySelector('.btn-confirm').listeners.click();assert.equal(ramoAbierto,'parcial');
+ // Quien solo sabe la nota final del ramo llega a la hoja de archivar, sin archivar nada.
+ const archivar=ctx.prepararArchivoSemestre;let hojas=0;ctx.prepararArchivoSemestre=()=>hojas++;
+ await run('abrirWrapped()');ids['modal-content'].querySelector('[data-solo-finales]').listeners.click();
+ assert.equal(hojas,1);assert.equal(run('S.ramos.length'),1);assert.equal(run('S.historial.length'),0);ctx.prepararArchivoSemestre=archivar;
  ctx.openModal=abrirModal;ctx.openRamo=abrirRamo;ctx.closeModal=cerrarModal;ctx.comparacionWrapped=comparar;
  console.log('  OK   parcial bloqueada antes de RPC; Revisar notas abre su ramo');
  check('fuera de ventana ni hash ni apertura directa revelan Wrapped',()=>{
@@ -196,6 +234,17 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  ov.listeners.touchstart({touches:[{clientY:0}],timeStamp:0});ov.listeners.touchmove({touches:[{clientY:160}],timeStamp:100});
  assert.equal(ov.style.transform,undefined);ov.listeners.touchend();assert.equal(run('_wrapped'),null);assert.equal(fondo.inert,false);assert.equal(yaInert.inert,true);assert.equal(ctx.document.activeElement,foco);
  await run('abrirWrapped()');assert.ok(run('_wrapped'),'se puede volver a ver voluntariamente');
+ // Desde Perfil se llega directo a la hoja, sin contarlo como historias terminadas.
+ run('cerrarWrapped(true)');const medidos=[],medir=ctx.track,registrar=ctx.registrarWrapped,registros=[];
+ ctx.track=(e,p)=>medidos.push([e,p]);ctx.registrarWrapped=(...x)=>registros.push(x[0]);
+ await run('abrirWrapped(true)');assert.equal(run('_wrapped.i'),run('_wrapped.slides.length-1'));run('cerrarWrapped(true)');
+ assert.deepEqual(medidos.map(x=>x[0]),['wrapped_open']);assert.equal(medidos[0][1].desde,'hoja');assert.deepEqual(registros,['abrir']);
+ // Un evento del botón no es «al final»; al cerrar se mide dónde quedó, sin notas ni ramos.
+ medidos.length=0;await run('abrirWrapped({type:"click"})');assert.equal(run('_wrapped.i'),0);run('cerrarWrapped(true)');
+ const cierre=medidos.find(x=>x[0]==='wrapped_cierre')[1];
+ assert.deepEqual(Object.keys(cierre),['llego','pantallas','historia','compartio']);assert.equal(cierre.llego,1);assert.equal(cierre.historia,'umbral');assert.equal(cierre.compartio,false);
+ ctx.track=medir;ctx.registrarWrapped=registrar;await run('abrirWrapped()');
+ console.log('  OK   Perfil abre la hoja para compartir y el cierre mide solo hasta dónde llegó');
  set('currentUser',{id:'otra-cuenta'});run('renderWrappedHome()');assert.equal(run('_wrapped'),null);
  set('currentUser',null);await run('abrirWrapped()');assert.ok(run('_wrapped'));
  ahora=new Date('2027-02-01T03:00:00Z').getTime();ctx.document.visibilityState='visible';eventos.visibilitychange();
@@ -259,7 +308,15 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  mostrar([ramo('a',6),ramo('b'),ramo('c'),ramo('d')]);const final=run('slidesWrapped(datosWrapped(S.ramos),null,semester()).at(-1)');assert.doesNotMatch(JSON.stringify(final),/Nombre Privado|privado-sintetico@example\.invalid|correo|email/);
  // Exportación sin Canvas.roundRect (Safari antiguo); nunca dibuja la identidad.
  const dibujado=[],curvas=[];
- const canvasCtx={fillRect(){},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(...x){curvas.push(x);},closePath(){},fill(){},stroke(){},clip(){},save(){},restore(){},drawImage(){},arc(){},translate(){},rotate(){},
+ // El lienzo falso lleva la cuenta de traslados y escala para saber dónde cae
+ // cada trazado relleno (el logo); el giro del timbre no hace falta seguirlo.
+ const capasLogo=[],recortes=[],pila=[];let m={e:1,x:0,y:0};
+ ctx.Path2D=class{constructor(d){this.d=d;}};
+ const canvasCtx={fillRect(){},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(...x){curvas.push(x);},closePath(){},stroke(){},drawImage(){},arc(){},rotate(){},
+  fill(trazado,regla){if(trazado instanceof ctx.Path2D)capasLogo.push({color:this.fillStyle,d:trazado.d,regla,recortes:recortes.length,...m});},
+  clip(trazado){if(trazado instanceof ctx.Path2D)recortes.push({d:trazado.d,y:m.y});},
+  save(){pila.push([{...m},recortes.length]);},restore(){const [antes,n]=pila.pop();m=antes;recortes.length=n;},
+  translate(x,y){m.x+=x*m.e;m.y+=y*m.e;},scale(e){m.e*=e;},
   fillText(texto){dibujado.push(texto);},measureText:texto=>({width:texto.length*20}),createRadialGradient:()=>({addColorStop(){}})};
  const crear=ctx.document.createElement;let canvas;
  ctx.document.createElement=tipo=>tipo==='canvas'?(canvas={getContext:()=>canvasCtx,toBlob:fn=>fn(new Blob(['imagen-sintetica'],{type:'image/png'}))}):crear(tipo);
@@ -267,10 +324,34 @@ const check=(nombre,fn)=>{fn();console.log('  OK   '+nombre);};
  ctx.DOMParser=class{parseFromString(html){return{body:{textContent:html.replace(/<[^>]*>/g,'')}};}};
  ctx.File=File;ctx.Blob=Blob;ctx.getComputedStyle=()=>({backgroundColor:'#0a1a1c',color:'#ffffff'});
  // Recuperar la función real, sustituida arriba solo para simular preparación lenta.
- const renderer=read('render-main.js');vm.runInContext(renderer.slice(renderer.indexOf('async function imagenWrapped('),renderer.indexOf('// Preparar fuera del gesto')),ctx);
+ const renderer=read('wrapped.js');vm.runInContext(renderer.slice(renderer.indexOf('async function imagenWrapped('),renderer.indexOf('// Preparar fuera del gesto')),ctx);
  const image=await ctx.imagenWrapped(final);assert.equal(image.name,'mi-semestre-gradehub.png');assert.equal(canvas.width,1080);assert.equal(canvas.height,1920);
  assert.ok(curvas.length>=2,"el resaltador se dibuja como trazo, sin roundRect");assert.doesNotMatch(dibujado.join(' '),/Nombre Privado|Privado|privado-sintetico@example\.invalid|correo|email/);assert.ok(!dibujado.some(t=>t.includes('Promedio')),'el promedio no sale si la persona no lo pide');
- dibujado.length=0;await ctx.imagenWrapped(final,true);assert.ok(dibujado.some(t=>t.includes('Promedio')&&t.includes(final.big)),'y sale cuando lo pide');
+ // El logo oficial va en el encabezado, con y sin promedio (#1429): las tres
+ // capas de `logo.svg`, con sus colores y su geometría leídos del archivo.
+ const svgLogo=read('logo.svg'),dLogo=id=>svgLogo.match(new RegExp('id="'+id+'"[^>]*\\sd="([^"]+)"'))[1];
+ const coloresLogo=[...svgLogo.matchAll(/<use href="#plano" fill="(#[0-9A-Fa-f]{6})"/g)].map(x=>x[1]);
+ assert.equal(coloresLogo.length,3);
+ const logoEnEncabezado=caso=>{
+   assert.deepEqual(capasLogo.map(c=>c.color),coloresLogo,caso+': tres capas, de abajo hacia arriba, con los colores del logo');
+   const ys=[...dLogo('exterior').matchAll(/[\d.]+ ([\d.]+)/g)].map(x=>+x[1]),xs=[...dLogo('exterior').matchAll(/([\d.]+) [\d.]+/g)].map(x=>+x[1]);
+   capasLogo.forEach((c,i)=>{
+     assert.equal(c.d,dLogo('plano'),caso+': la geometría es la del SVG');assert.equal(c.regla,'evenodd');
+     assert.equal(c.recortes,2-i,caso+': cada capa se recorta contra las que tiene encima');
+     const arriba=c.y+Math.min(...ys)*c.e,abajo=c.y+Math.max(...ys)*c.e,izq=c.x+Math.min(...xs)*c.e,der=c.x+Math.max(...xs)*c.e;
+     // La caja sale de los puntos de control, que sobran menos de 1 px por lado.
+     assert.ok(arriba>=249&&abajo<330,caso+': dentro del encabezado, bajo la zona segura y sobre la doble raya ('+arriba+'–'+abajo+')');
+     // En el lienzo falso cada letra mide 20 px.
+     assert.ok(izq>96+'HOJA DE RESPUESTAS'.length*20&&der<=1080-96-'GradeHub'.length*20,caso+': entre «HOJA DE RESPUESTAS» y «GradeHub», sin pisarlos');
+   });
+   const alto=capasLogo[0].y+Math.max(...ys)*capasLogo[0].e-(capasLogo[2].y+Math.min(...ys)*capasLogo[2].e);
+   assert.ok(alto>=44&&alto<=52,caso+': entre 44 y 52 px de alto ('+alto+')');
+   assert.ok(recortes.length===0&&pila.length===0,caso+': el recorte del logo no queda puesto para el resto de la hoja');
+ };
+ logoEnEncabezado('sin promedio');
+ dibujado.length=0;capasLogo.length=0;await ctx.imagenWrapped(final,true);assert.ok(dibujado.some(t=>t.includes('Promedio')&&t.includes(final.big)),'y sale cuando lo pide');
+ logoEnEncabezado('con promedio');
+ console.log('  OK   el logo de tres capas va en el encabezado de la imagen, con y sin promedio');
  console.log('  OK   imagen 1080×1920: solo el primer nombre, sin apellido ni correo, y el promedio solo si se pide');
  // El canvas recibe un DTO de textos permitidos, incluso si un nombre de cuenta
  // o ramo contiene un correo. Capturar fillText comprueba la imagen real.
@@ -297,7 +378,7 @@ assert.ok(writes.every(w=>!/\d,\d|valor|nota/i.test(String(w[1]||''))),'y esa cl
  check('la vista previa de la hoja usa un esquema que la CSP de producción permite',()=>{
   const imgSrc=read('_headers').match(/img-src ([^;]*)/)[1];
   assert.match(imgSrc,/\bdata:/);assert.doesNotMatch(imgSrc,/\bblob:/);
-  const fuente=read('src/render-main/wrapped-compartir.js');
+  const fuente=read('src/wrapped/compartir.js');
   assert.match(fuente,/readAsDataURL/);
   assert.doesNotMatch(fuente.slice(fuente.indexOf('function actualizarCompartirWrapped'),fuente.indexOf('function descargarWrapped')),/createObjectURL/);
  });
@@ -337,7 +418,7 @@ assert.ok(writes.every(w=>!/\d,\d|valor|nota/i.test(String(w[1]||''))),'y esa cl
  check('en pantalla ancha la hoja es una columna centrada',()=>{
   const ancho=read('styles.css').match(/@media \(min-width:768px\)\{\s*\.wrapped-arriba[^}]*\}/);
   assert.ok(ancho);assert.match(ancho[0],/max-width:430px/);assert.match(ancho[0],/margin-inline:auto/);
-  assert.match(read('src/render-main/wrapped-presentacion.js'),/hoja\.left\+hoja\.width\/3/);
+  assert.match(read('src/wrapped/presentacion.js'),/hoja\.left\+hoja\.width\/3/);
  });
  await (async()=>{
   // Lucas, 9-dic-2026: en la web el Wrapped no se abre; Inicio invita a la app.

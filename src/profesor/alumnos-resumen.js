@@ -3,15 +3,19 @@ const claveRamoResumenPanel=(al,r)=>JSON.stringify([al.tenant,claveRamoListaPane
 const personasResumenPanel=filas=>new Set(filas.map(f=>f.al.id)).size;
 const pluralResumenPanel=(n,uno,muchos)=>n+' '+(n===1?uno:muchos);
 const fechaLargaPanel=iso=>new Date(iso+'T12:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+// El día de Chile (como el resto de la app) más n días, ya normalizado: el
+// 22-12 + 13 es '2027-01-04', no '2026-12-35'.
+const mediodiaChilePanel=(ahora,n=0)=>{const [a,m,d]=fechaHorarioChile(ahora).split('-').map(Number);return new Date(Date.UTC(a,m-1,d+n,12));};
+const isoHoyChilePanel=(ahora,n=0)=>mediodiaChilePanel(ahora,n).toISOString().slice(0,10);
 function datosResumenAlumnosPanel(alumnos,filas,ahora=new Date()){
   const dias=Array.from({length:7},(_,i)=>{
-    const d=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+i);
-    return {fecha:isoOf(d.getFullYear(),d.getMonth(),d.getDate()),eje:d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric'}),evaluaciones:[]};
+    const d=mediodiaChilePanel(ahora,i);
+    return {fecha:d.toISOString().slice(0,10),eje:d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',timeZone:'UTC'}),evaluaciones:[]};
   });
   const porFecha=new Map(dias.map(d=>[d.fecha,d]));
   // Lo que viene en dos semanas, para avisar con tiempo (Lucas, 2026-12-14:
   // «en una semana 30 de tus alumnos tienen el Control 2 de Cálculo»).
-  const hasta=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+13),desde=dias[0].fecha;
+  const hasta=isoHoyChilePanel(ahora,13),desde=dias[0].fecha;
   const proximas=[];
   alumnos.forEach(al=>conRamosAlumnoPanel(al,()=>{
     agendaEvents((al.ramos||[]).map(ramoParaPanel)).forEach(e=>{
@@ -93,8 +97,7 @@ function esfuerzoResumenHTML(r,ramo){
 function alertaVieneResumenHTML(r,ahora=new Date()){
   const v=(r.viene||[])[0];
   if(!v||v.personas<2)return '';
-  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const dias=Math.round((new Date(v.fecha+'T12:00:00')-new Date(hoy+'T12:00:00'))/864e5);
+  const dias=Math.round((new Date(v.fecha+'T12:00:00Z')-mediodiaChilePanel(ahora))/864e5);
   const cuando=dias<=0?'Hoy':dias===1?'Mañana':dias<7?`En ${dias} días`:dias<14?'En '+(dias<=8?'una semana':`${dias} días`):'';
   const e=v.grupo[0];
   return `<aside class="ras-alerta" aria-label="Lo que viene"><p><b>${esc(cuando)}</b>, ${v.personas} de tus alumnos tienen ${esc(e.nombre)} de ${esc(e.ramo.nombre)}${v.apoyo?` · ${pluralResumenPanel(v.apoyo,'necesita','necesitan')} apoyo`:''}.</p>
@@ -138,39 +141,6 @@ function alumnosDiaResumenHTML(grupo){
   return `<div class="modal-title">${esc(grupo[0].nombre)}</div><p class="modal-desc">${esc(grupo[0].ramo.nombre)}</p>
     <ul class="ras-lista">${grupo.map(e=>`<li><button type="button" class="ras-fila" data-ver-alumno="${esc(e.al.id)}" data-alumno-ramo="${esc(e.ramo.id)}"><b>${esc(e.al.nombre_visible)}</b><span>${esc(e.hora||'—')}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
-}
-function contenidoAlumnoPanelHTML(al,compDe,ahora){
-  return `${(al.ramos||[]).map(r=>{const comp=compDe(al,r)||{};return antesAhoraAlumnoHTML(metricasAlumnoRamoPanel(al,r,compDe),{inicios:new Map([[r.id,inicioRamoPanel(al,r)]]),seccion:comp.sinSeccion||Number.isInteger(comp.seccion),sinSeccion:!!comp.sinSeccion});}).join('')}
-    ${(al.ramos||[]).length?(ctx=>(al.ramos||[]).map(r=>ramoPanelHTML(r,compDe(al,r),ahora,ctx,lineaInicioRamoHTML(al,r),(al.ramos||[]).length===1)).join(''))(ramosDelAlumnoPanel(al)):'<p class="clase-sin-datos">Ya no tiene los ramos que te compartió.</p>'}
-    <button type="button" class="settings-danger-btn" data-quitar-alumno="${esc(al.id)}" data-nombre="${esc(al.nombre_visible)}">Quitar de mi lista</button>`;
-}
-function alumnosOrdenadosPanel(lista,ahora=new Date()){
-  return lista.map(al=>datosFilaAlumnoPanel(al,ahora))
-    .sort((a,b)=>b.prioridad-a.prioridad||b.exigencia-a.exigencia||
-      (a.proxima?.fecha||'9999').localeCompare(b.proxima?.fecha||'9999')||
-      String(a.al.nombre_visible||'').localeCompare(String(b.al.nombre_visible||''),'es'));
-}
-// En la pantalla principal solo se generan filas compactas. La ficha completa
-// se construye para un alumno cuando el profesor la abre.
-function alumnosPanelHTML(lista,compDe,ahora=new Date(),{soloFilas=false,limite=Infinity}={}){
-  const abierto=lista.length===1?' open':'';
-  const ordenados=alumnosOrdenadosPanel(lista,ahora);
-  // Con varios ramos, el estado de cada uno: el peor solo escondía que en el
-  // otro va bien (o al revés).
-  const texto=n=>n==='bad'?'Reprobando':n==='warn'?'Al borde':n==='good'?'Aprobando':'Sin notas';
-  const chip=(n,contenido,aria)=>`<span class="panel-alumnos-fila-estado panel-resumen-sem ${n==='neutral'?'':`panel-resumen-${n}`}" aria-label="${aria}">${contenido}</span>`;
-  const estadoHTML=(nivel,porRamo)=>porRamo.length
-    ?`<span class="panel-alumnos-fila-estados">${porRamo.map(d=>chip(d.nivel,`${esc(d.nombre)} · ${texto(d.nivel)}`,`${esc(d.nombre)}: ${texto(d.nivel).toLowerCase()}`)).join('')}</span>`
-    :chip(nivel,texto(nivel),`Estado: ${texto(nivel).toLowerCase()}`);
-  return ordenados.slice(0,limite).map(({al,nivel,proxima,exigente,porRamo})=>conUniversidadPanel(al.tenant,()=>{
-    const fila=`<span class="panel-alumnos-fila"><span class="panel-alumnos-fila-cabeza"><b>${esc(al.nombre_visible)}</b><small>${(al.ramos||[]).length} ${(al.ramos||[]).length===1?'ramo':'ramos'}</small></span>
-        ${estadoHTML(nivel,porRamo)}
-        ${porRamo.filter(d=>d.motivo).map(d=>`<span class="panel-alumnos-fila-meta">${porRamo.length>1?esc(d.nombre)+': ':''}${esc(d.motivo)}</span>`).join('')}
-        ${proximaFilaAlumnoHTML(proxima,exigente)}</span>`;
-    return soloFilas?`<button type="button" data-ver-alumno="${esc(al.id)}" class="panel-alumnos-alumno panel-alumnos-fila-boton">${fila}<span class="panel-alumnos-abrir" aria-hidden="true">›</span></button>`
-      :`<details data-alumno="${esc(al.id)}" class="panel-alumnos-alumno"${abierto}>
-      <summary>${fila}</summary>${contenidoAlumnoPanelHTML(al,compDe,ahora)}</details>`;
-  })).join('');
 }
 
 // Exportar: una fila por alumno, ramo y evaluación, armada en el navegador con

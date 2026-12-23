@@ -5,14 +5,24 @@ let currentRamoId=null,openCats={},selectedSem=1,selectedCarrera=null,selectedCa
 let openHist={};
 
 let _toastTimer=null;
-function showToast(msg,isError=false){
+// `accion` ({etiqueta,alTocar}) agrega un botón al aviso, p. ej. «Deshacer»
+// después de vaciar una nota. Sin acción, el aviso es el de siempre.
+function showToast(msg,isError=false,accion=null){
   if(isError&&typeof avisoErrorNativo==='function')avisoErrorNativo();
   const t=document.getElementById('toast');
+  const conAccion=!!(accion&&typeof accion.alTocar==='function');
   t.textContent=msg;
   t.style.background=isError?'var(--red)':'var(--fg)';
+  t.classList.remove('con-accion');
+  if(conAccion){
+    const b=document.createElement('button');b.type='button';b.className='toast-accion';b.textContent=accion.etiqueta||'Deshacer';
+    b.addEventListener('click',()=>{clearTimeout(_toastTimer);t.classList.remove('show','con-accion');accion.alTocar();},{once:true});
+    t.appendChild(b);t.classList.add('con-accion');
+  }
   t.classList.add('show');
   clearTimeout(_toastTimer);
-  _toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+  // Con un botón hay que alcanzar a leerlo y tocarlo: más tiempo en pantalla.
+  _toastTimer=setTimeout(()=>t.classList.remove('show','con-accion'),conAccion?6000:2800);
 }
 // ¿Está disponible localStorage? (en sandbox/preview o navegación privada puede estar bloqueado)
 let _storageOK=true;
@@ -85,6 +95,13 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 // externo estaría en zona muerta temporal. Reventaría el arranque de la app.
 function idSeguro(v){return (typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))?v:uid();}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// Esqueleto de carga de cualquier pantalla: la forma de lo que viene (HIG:
+// Loading). Lectores de pantalla oyen solo `etiqueta` («Cargando amigos»); las
+// `formas` (spans `.esq` de styles.css, HTML de confianza armado por quien
+// llama) quedan ocultas para ellos. `clase` pone las medidas de la pantalla.
+function esqueletoHTML(etiqueta,formas,clase=''){
+  return `<div class="esqueleto${clase?' '+esc(clase):''}" role="status" aria-label="${esc(etiqueta)}"><div aria-hidden="true">${formas}</div></div>`;
+}
 // data-args="${argsAccion(a,b)}": JSON escapado para ir dentro de un atributo entre comillas dobles.
 function argsAccion(...valores){
   return JSON.stringify(valores).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

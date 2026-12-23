@@ -6,6 +6,21 @@
 <title>Política de privacidad — GradeHub</title>
 <meta name="description" content="Qué datos guarda GradeHub, para qué, con quién se comparten y cómo pedir que los borremos."/>
 <meta name="robots" content="index,follow"/>
+<link rel="canonical" href="https://gradehub.cl/privacidad"/>
+<meta property="og:title" content="Política de privacidad — GradeHub"/>
+<meta property="og:description" content="Qué datos guarda GradeHub, para qué, con quién se comparten y cómo pedir que los borremos."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="GradeHub"/>
+<meta property="og:locale" content="es_CL"/>
+<meta property="og:url" content="https://gradehub.cl/privacidad"/>
+<meta property="og:image" content="https://gradehub.cl/og-v4.png"/>
+<meta property="og:image:secure_url" content="https://gradehub.cl/og-v4.png"/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="GradeHub — Política de privacidad."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://gradehub.cl/og-v4.png"/>
 <link rel="icon" href="/icon.svg?v=capas-1" type="image/svg+xml"/>
 <style>
   :root{
@@ -70,7 +85,7 @@
 <a class="volver" href="/">&larr; Volver a GradeHub</a>
 
 <h1>Política de privacidad</h1>
-<p class="sub">Última actualización: 16 de diciembre de 2026</p>
+<p class="sub">Última actualización: 22 de diciembre de 2026</p>
 
 <p>GradeHub guarda tus notas para calcularte el promedio. Esta página explica
 exactamente qué datos toca la app, dónde quedan y cómo pedir que los borremos.
@@ -101,7 +116,7 @@ Los nombres de universidades aparecen solo para que reconozcas tu malla.</p>
 
 <h2>Qué datos guardamos</h2>
 
-<div class="tabla-wrap">
+<div class="tabla-wrap" tabindex="0" role="region" aria-label="Qué datos guardamos, cuándo y para qué">
 <table>
 <tr><th>Dato</th><th>Cuándo lo obtenemos</th><th>Para qué</th></tr>
 <tr>
@@ -467,6 +482,11 @@ solo se muestra cuando hay al menos cinco personas y nunca dice quiénes son.</p
 el semestre, para preparar referencias anónimas de semestres anteriores. Cada
 evaluación requiere al menos cinco personas distintas y nunca se muestra una
 nota individual. Estas copias se borran al eliminar tu cuenta.</p>
+<p>Con esas referencias, la ficha de un ramo puede estimar cómo podrías terminar:
+el teléfono recibe el promedio y cuánto varían las notas de cada evaluación, solo
+con diez personas o más, y hace la cuenta ahí mismo con tus notas. Tus notas no se
+envían para calcularla. Guardamos esos totales por semestre, sin cuentas ni notas
+individuales, y pueden conservarse aunque alguien elimine la suya.</p>
 <p>Podríamos entregar datos si una obligación legal u orden de autoridad lo
 exige. Si incorporamos proveedores de publicidad u otros destinatarios,
 actualizaremos esta sección antes de que empiecen a recibir información.</p>
@@ -494,18 +514,17 @@ medianoche de Chile, también en tus otros dispositivos si se sincroniza. Al
 día siguiente puede volver a aparecer.</p>
 
 <h2>Canvas, widgets y funciones de tu dispositivo</h2>
-<p><strong>Canvas en iPhone.</strong> Si conectas Canvas UC, el token que pegas
-queda en el llavero de ese iPhone, separado por cuenta y sin sincronizarse a
-Supabase ni a iCloud. El plugin consulta directamente a Canvas: el token se
+<p><strong>Canvas en la app para iPhone y Android.</strong> Si conectas Canvas, el token que pegas
+queda en ese teléfono, separado por cuenta: en el llavero del iPhone o, en Android,
+cifrado con una llave que guarda el propio sistema. No se sincroniza con Supabase ni con iCloud. El plugin consulta directamente a Canvas: el token se
 usa para esa conexión y no se envía a los servidores de GradeHub, salvo que
 actives «Tu agente puede leer Canvas» (ver abajo). Puede
 leer tus cursos, tareas, fechas, notas y programas del curso. Revisas las
 propuestas antes de guardarlas; las notas, fechas, ramos o ponderaciones que aceptas
 pasan a tus datos de GradeHub y pueden sincronizarse como el resto de tu cuenta.
-«Desconectar Canvas» en Ajustes borra el token del llavero. Cerrar sesión o
-borrar tu cuenta de GradeHub no revoca por sí solo ese token en Canvas. Para
-quitar la copia del llavero, desconecta Canvas antes de borrar la cuenta; para
-invalidarlo también en Canvas, elimínalo desde sus ajustes.</p>
+El token se borra del teléfono al tocar «Desconectar Canvas» en Ajustes, y también
+al cerrar sesión o borrar tu cuenta desde la app en ese teléfono. Nada de eso lo
+anula en Canvas: para invalidarlo, elimínalo desde los ajustes de Canvas.</p>
 <p><strong>Webcursos UAI en la app.</strong> Si tocas «Traer notas, fechas y
 programas» en Ajustes › Webcursos, la app abre la página de Webcursos
 (webc.uai.cl) en una vista aparte y entras ahí con tu cuenta UAI. Tu clave la
@@ -548,6 +567,18 @@ lo que encontró para que lo revises; nada se envía a nuestros servidores en es
 paso. Lo que aceptas pasa a tus datos de GradeHub y puede sincronizarse como el
 resto de tu cuenta. Al cerrar la ventana se borran las cookies y los datos de esa
 sesión de la UC en el teléfono.</p>
+<p><strong>Docencia Web FEN en la app.</strong> Si eliges «Traer todo desde la FEN»,
+la app abre la página oficial de Docencia Web de la FEN en una ventana aparte y
+tú inicias sesión ahí. Tu usuario y tu clave los recibe solo la FEN: GradeHub no
+lee la página de inicio de sesión, no ve ni guarda tu clave y no recibe la
+sesión. Con esa sesión, la app lee en tu teléfono tus cursos (siglas, secciones
+y horarios), las fechas de solemnes y exámenes, el programa en PDF que haya
+subido tu profe y tus notas finales de Registro Curricular, y te muestra lo que
+encontró para que lo revises; nada se envía a nuestros servidores en ese paso.
+Lo que aceptas pasa a tus datos de GradeHub y puede sincronizarse como el resto
+de tu cuenta; un programa en PDF solo se sube si tú lo eliges, como cualquier
+otro programa. Al cerrar la ventana se borran las cookies y los datos de esa
+sesión de la FEN en el teléfono.</p>
 <p><strong>Widgets.</strong> En iPhone la app prepara un resumen de tus ramos,
 notas, próximas evaluaciones y horario, y lo guarda en un espacio compartido
 entre la app y sus widgets en el teléfono (App Group). Esa copia no se envía a
@@ -672,6 +703,6 @@ afecte tus datos, te avisaremos.</p>
 nuevos— actualizamos esta página y movemos la fecha de arriba. Si el cambio es
 importante, te avisamos dentro de la app.</p>
 </div>
-<footer class="gh-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas">Preguntas frecuentes</a><a href="/profes">Soy profesor particular</a><a href="/centros">Centros de alumnos</a><a href="/convenios">Convenios</a><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></nav><div class="lp-redes"><a href="mailto:gradehub.app@gmail.com" aria-label="Escríbenos a gradehub.app@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://www.instagram.com/gradehub.cl/" target="_blank" rel="noopener" aria-label="GradeHub en Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@gradehub.cl" target="_blank" rel="noopener" aria-label="GradeHub en TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></div><div>GradeHub SpA · Hecha en Chile por estudiantes</div></footer>
+<footer class="gh-pie"><nav aria-label="Más sobre GradeHub"><a href="/calculadora">Calculadora de notas</a><a href="/preguntas">Preguntas frecuentes</a><a href="/profes">Soy profesor particular</a><a href="/centros">Centros de alumnos</a><a href="/convenios">Convenios</a><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></nav><div class="lp-redes"><a href="mailto:gradehub.app@gmail.com" aria-label="Escríbenos a gradehub.app@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://www.instagram.com/gradehub.cl/" target="_blank" rel="noopener" aria-label="GradeHub en Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@gradehub.cl" target="_blank" rel="noopener" aria-label="GradeHub en TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></div><div>GradeHub SpA<span class="lp-pie-mas"> · Hecha en Chile por estudiantes</span></div></footer>
 </body>
 </html>

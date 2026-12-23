@@ -222,19 +222,22 @@ async function renderAdminPautas(caja){
   async function cargar(){
     const esta=++peticion,tenant=filtros.elements.tenant.value,periodo=filtros.elements.periodo.value;
     resultados.textContent='Cargando programas…';
+    // Los usos sin cambios y los PDFs no dependen de la búsqueda del banco: se
+    // piden al mismo tiempo (antes eran tres esperas, una detrás de otra).
+    const pedir=f=>{try{return Promise.resolve(f()).catch(()=>({error:true}));}catch(e){return Promise.resolve({error:true});}};
+    const usosPedidos=pedir(()=>supabaseClient.rpc('admin_programas_sin_cambios',{p_tenant:tenant}));
+    const pdfsPedidos=pdfsProgramaPeriodoAdmin(tenant,periodo).catch(()=>[]);
     try{
       const {data,error}=await supabaseClient.rpc('admin_pautas_banco',{p_tenant:tenant,p_periodo:periodo,p_busqueda:filtros.elements.buscar.value.trim()});
       if(esta!==peticion||caja.isConnected===false)return;
       if(error)throw error;
       const filas=Array.isArray(data)?data:[];
       // Opcional: sin el SQL aplicado, el banco se ve igual que antes.
-      try{
-        const usos=await supabaseClient.rpc('admin_programas_sin_cambios',{p_tenant:tenant});
-        if(esta!==peticion)return;
-        const porClave=new Map((usos.error?[]:usos.data||[]).map(u=>[u.clave,u]));
-        filas.forEach(f=>{f.sinCambios=porClave.get(f.sigla)||null;});
-      }catch(e){}
-      const pdfs=await pdfsProgramaPeriodoAdmin(tenant,periodo);
+      const usos=await usosPedidos;
+      if(esta!==peticion)return;
+      const porClave=new Map((usos.error?[]:usos.data||[]).map(u=>[u.clave,u]));
+      filas.forEach(f=>{f.sinCambios=porClave.get(f.sigla)||null;});
+      const pdfs=await pdfsPedidos;
       if(esta!==peticion||caja.isConnected===false)return;
       const siglas=new Set(filas.map(f=>f.sigla)),pdfsDe=f=>pdfs.filter(p=>p.sigla&&p.sigla===f.sigla);
       filas.forEach(f=>{f.grupo=grupoProgramaAdmin(f,pdfsDe(f));});
@@ -265,7 +268,7 @@ async function renderAdminPautas(caja){
         try{
           const {data,error}=await supabaseClient.rpc('admin_discrepancias_pauta',{p_tenant:tenant,p_sigla:f.sigla,p_periodo:periodo});
           if(error)throw error;
-          destino.innerHTML=(data||[]).length?(data||[]).map(d=>`<p><strong>${d.personas} ${d.personas===1?'persona':'personas'}</strong> · GradeHub ${esc(d.calculada)} / portal ${esc(d.oficial)} · Pauta ${d.pauta_origen==='oficial'?'oficial':'editada'}<br><small>Huella: ${esc(d.huella)}</small></p>`).join('')+'<p>Una diferencia requiere revisar la pauta y si se ingresaron todas las notas; por sí sola no demuestra un error del motor.</p>':'Sin diferencias registradas.';
+          destino.innerHTML=(data||[]).length?(data||[]).map(d=>`<p><strong>${d.personas} ${d.personas===1?'persona':'personas'}</strong> · GradeHub ${esc(d.calculada)} / portal ${esc(d.oficial)} · ${d.pauta_origen==='oficial'?'Programa oficial':'Ponderaciones editadas'}<br><small>Huella: ${esc(d.huella)}</small></p>`).join('')+'<p>Una diferencia requiere revisar las ponderaciones y si se ingresaron todas las notas; por sí sola no demuestra un error del motor.</p>':'Sin diferencias registradas.';
         }catch(error){destino.textContent='No pudimos consultar. Revisa que discrepancias_nota.sql esté aplicado e intenta de nuevo.';delete detalle.dataset.discrepanciasCargadas;}
       };
       filasDOM.forEach(detalle=>{detalle.addEventListener('toggle',()=>cargarDetalle(detalle));if(detalle.open)void cargarDetalle(detalle);});

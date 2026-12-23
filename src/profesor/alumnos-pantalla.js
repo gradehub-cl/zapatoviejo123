@@ -37,7 +37,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   }catch(e){
     if(!vigente())return;
     raiz.innerHTML='<div class="profesor-hig alumnos-editorial">'+
-      '<div class="panel-alumnos-estado" role="alert"><h2>No pudimos cargar tus alumnos</h2><p>Inténtalo de nuevo para ver sus ramos y evaluaciones.</p></div>'+
+      '<div class="panel-alumnos-estado" role="alert"><h2>No pudimos cargar tus alumnos</h2><p>Intenta de nuevo para ver sus ramos y evaluaciones.</p></div>'+
       `<div class="modal-btns"><button type="button" class="accion-principal" id="alumnos-volver">${volver?'Volver':'Reintentar'}</button></div></div>`;
     // En su pestaña no hay a dónde volver: se ofrece intentarlo de nuevo.
     raiz.querySelector('#alumnos-volver').addEventListener('click',()=>{if(vigente())(volver?volver():renderAlumnosProfesor(raiz));});
@@ -124,7 +124,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
             <input type="search" class="est-buscar" id="alumnos-buscar" placeholder="Buscar alumno o ramo"
               aria-label="Buscar alumnos por nombre, ramo o sigla" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">`:''}
             <button type="button" class="est-control" id="alumnos-exportar">Exportar a Excel</button>
-            <button type="button" class="al-invitar" id="alumnos-ir-invitar">Invitar alumno</button>
+            <button type="button" class="al-invitar${ejemplo&&sinAlumnosReales?' al-invitar-secundario':''}" id="alumnos-ir-invitar">Invitar alumno</button>
           </div>
         </div>
         <div class="est-tarjeta-grande al-tarjeta">
@@ -217,7 +217,7 @@ async function renderAlumnosProfesor(raiz,{volver,alumnoId=null,vistaInicial=nul
   const paginaResumen=()=>typeof matchMedia==='function'&&matchMedia('(max-width:600px)').matches?3:6;
   let datosResumen=null,alcanceResumen=null;
   const pintarResumen=(foco='',desplazar=false)=>{
-    const ahora=new Date(),hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+    const ahora=new Date(),hoy=isoHoyChilePanel(ahora);
     if(datosResumen?.dias[0].fecha!==hoy)
       datosResumen=datosResumenAlumnosPanel(alumnos,datosResumen?filasListaPanel(alumnos,ahora):filasIniciales,ahora);
     alcanceResumen=alcanceResumenAlumnosPanel(datosResumen,resumenEstado);

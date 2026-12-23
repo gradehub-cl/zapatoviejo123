@@ -47,8 +47,20 @@ console.log('=== Qué evaluaciones cuentan ===');
 const a=contexto(true);
 const lista=a.run(`pruebasConHora(${AHORA},14).map(p=>p.evaluacion+'@'+p.inicio.getHours()+':'+p.inicio.getMinutes()+'-'+p.fin.getHours())`);
 chk('solo las pendientes con hora, desde ahora y dentro de 14 días',lista.join()==='Interrogación 2@17:30-19,Examen@8:20-10');
-chk('sin hora no hay aviso',!lista.some(x=>/Tarea sin hora/.test(x)));
+chk('una sin hora no entra acá (no hay inicio ni término)',!lista.some(x=>/Tarea sin hora/.test(x)));
 chk('lo que ya pasó o ya tiene nota no cuenta',!lista.some(x=>/Control/.test(x)));
+
+console.log('\n=== El nombre de la evaluación es el de la Agenda ===');
+{
+  const c=contexto(true);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'ctl',nombre:'Controles',peso:100,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-09',hora:'10:00'}]}]}]}).ramos;`);
+  const p=c.run(`pruebasConHora(${AHORA},14).find(p=>p.ramoId==='k')`);
+  chk('la evaluación se llama «Control 2», como en la Agenda',!!p&&p.evaluacion==='Control 2');
+  const t=p?c.run(`avisosDePrueba(pruebasConHora(${AHORA},14).find(p=>p.ramoId==='k'),${AHORA}).map(x=>x.titulo)`):[];
+  chk('el aviso de la víspera dice «Mañana: Control 2 de …»',t[0]==='Mañana: Control 2 de Química Sintética');
+  chk('la clave del aviso no cambia (sigue con los ids)',!!p&&p.clave==='k|ctl|n2|2026-10-09');
+}
 
 console.log('\n=== Los avisos de cada fase ===');
 // Lucas, 15-11: menos y más útiles. La noche anterior (hora, sala y lo que
@@ -85,6 +97,71 @@ chk('«Muy mal» la deja en 2,0',a.run(`(()=>{const r=S.ramos[0],m=notasSombraDe
 chk('la sensación no entra a S',!JSON.stringify(a.run('S')).includes('sensacion'));
 a.almacen.delete('gradehub_sensaciones');a.run(`sesionNotasSombra={estado:null,ramos:new Map()};`);
 
+console.log('\n=== Entregas, madrugada y vísperas juntas ===');
+{
+  const c=contexto(true);
+  c.run(`S.ramos=normalize({ramos:[
+    {id:'e',nombre:'Economía Sintética',color:'#000',gates:[],categorias:[
+      {id:'t1',nombre:'Tarea 1',peso:20,fecha:'2026-10-09',hora:'23:59',notas:[]},
+      {id:'inf',nombre:'Informe final',peso:30,fecha:'2026-10-12',hora:'08:00',notas:[]},
+      {id:'med',nombre:'Control nocturno',peso:10,fecha:'2026-10-14',hora:'00:00',notas:[]},
+      {id:'tarde',nombre:'Interrogación 1',peso:40,fecha:'2026-10-15',hora:'20:00',notas:[]}]},
+    {id:'f',nombre:'Física Sintética',color:'#111',gates:[],categorias:[
+      {id:'c1',nombre:'Control 1',peso:50,fecha:'2026-10-09',hora:'10:00',notas:[]},
+      {id:'c2',nombre:'Control 2',peso:50,fecha:'2026-10-09',hora:'15:30',notas:[]}]}]}).ramos;`);
+  const ver=(id)=>c.run(`(p=>avisosDePrueba(p,${AHORA}).map(x=>x.at.getDate()+' '+horaDe(x.at)+' '+x.titulo+' | '+x.cuerpo))(pruebasConHora(${AHORA},14).find(p=>p.clave.split('|')[1]==='${id}'))`);
+  const t1=ver('t1');
+  chk('una tarea a las 23:59 es una entrega: sin «Camina a tu sala» ni «¿Cómo te fue?»',t1.length===2&&!t1.some(x=>/Camina|Cómo te fue/.test(x)));
+  chk('la víspera dice «Mañana vence» y el mismo día avisa 3 horas antes',/^8 20:00 Mañana vence: Tarea 1 de Economía Sintética \| A las 23:59/.test(t1[0])&&t1[1]==='9 20:59 Hoy vence Tarea 1 | Economía Sintética, a las 23:59.');
+  const inf=ver('inf');
+  chk('un informe a las 8:00 es entrega por el nombre y no suena a las 5 de la mañana',inf.length===1&&/^11 20:00 Mañana vence: Informe final/.test(inf[0]));
+  const med=ver('med');
+  chk('una entrega a medianoche es del día anterior: la víspera es dos noches antes y dice «A medianoche»',/^12 20:00 Mañana vence: Control nocturno de Economía Sintética \| A medianoche/.test(med[0])&&/^13 21:00 Hoy vence/.test(med[1]));
+  const tarde=ver('tarde');
+  chk('una prueba que termina a las 22:00 todavía pregunta «¿Cómo te fue?»',tarde.some(x=>/Cómo te fue/.test(x)));
+  c.run(`S.ramos[0].categorias[3].hora='21:30';`);
+  chk('a las 21:30 se trata como entrega: nada de caminar a la sala a esa hora',!ver('tarde').some(x=>/Camina/.test(x)));
+  const juntas=c.run(`juntarVisperas(pruebasConHora(${AHORA},14).flatMap(p=>avisosDePrueba(p,${AHORA}))).filter(x=>x.at.getDate()===8&&x.at.getHours()===20)`);
+  chk('tres evaluaciones el mismo día: un solo aviso la víspera',juntas.length===1&&juntas[0].titulo==='Mañana tienes 3 evaluaciones');
+  chk('las nombra en orden de hora y abre la Agenda',juntas[0].cuerpo==='10:00 Control 1 de Física Sintética · 15:30 Control 2 de Física Sintética · 23:59 Tarea 1 de Economía Sintética'&&juntas[0].url==='cl.gradehub.app://agenda');
+  const unaSola=c.run(`juntarVisperas(pruebasConHora(${AHORA},14).flatMap(p=>avisosDePrueba(p,${AHORA}))).filter(x=>x.fase===0&&x.at.getDate()===11)`);
+  chk('un día con una sola evaluación conserva su aviso de siempre',unaSola.length===1&&/^Mañana vence: Informe final/.test(unaSola[0].titulo));
+  c.run(`S.ramos[0].categorias[3].hora='20:00';localStorage.setItem('gradehub_avisos_pruebas','1');`);
+  c.run(`sincronizarActividadesPrueba(${AHORA})`);
+  chk('una entrega no abre una Actividad en Vivo',c.reg.actividades.pop().map(x=>x.evaluacion).join()==='Control 1,Control 2');
+  chk('deja espacio para los avisos de las tomas de ramos (64 en iOS)',c.run('AVISOS_PRUEBA_MAX')+12<=64);
+}
+
+console.log('\n=== Sin hora: solo la noche anterior ===');
+{
+  const c=contexto(true);
+  c.run(`S.ramos=normalize({ramos:[{id:'s',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'p',nombre:'Prueba 1',peso:30,fecha:'2026-10-09',notas:[]},
+    {id:'t',nombre:'Tarea 2',peso:20,fecha:'2026-10-12',notas:[]},
+    {id:'h',nombre:'Prueba 2',peso:20,fecha:'2026-10-07',notas:[]},
+    {id:'z',nombre:'Examen',peso:30,fecha:'2026-11-20',notas:[]}]}]}).ramos;`);
+  const ver=()=>c.run(`juntarVisperas(pruebasConHora(${AHORA},60).concat(pruebasSinHora(${AHORA},60)).flatMap(p=>avisosDePrueba(p,${AHORA}))).map(x=>x.at.getDate()+' '+horaDe(x.at)+' '+x.titulo+' | '+x.cuerpo)`);
+  const v=ver();
+  chk('una prueba sin hora avisa una vez, la noche anterior a las 20:00',v.filter(x=>/Prueba 1/.test(x)).length===1&&/^8 20:00 Mañana: Prueba 1 de Química Sintética \| .*Anota la hora/.test(v[0]));
+  chk('una tarea sin hora dice «Mañana vence» y no pide la hora',v.some(x=>/^11 20:00 Mañana vence: Tarea 2/.test(x)&&!/Anota la hora/.test(x)));
+  chk('la de hoy ya no avisa',!v.some(x=>/Prueba 2/.test(x)));
+  c.run(`S.ramos[0].categorias.push({id:'q',nombre:'Control',peso:0,fecha:'2026-10-09',hora:'10:00',notas:[]})`);
+  const j=ver().filter(x=>/^8 20:00/.test(x));
+  chk('con otra del mismo día van juntas, la sin hora al final',j.length===1&&/Mañana tienes 2 evaluaciones \| 10:00 Control de Química Sintética · Prueba 1 de Química Sintética$/.test(j[0]));
+}
+
+console.log('\n=== Oferta en la Agenda ===');
+{
+  const c=contexto(true);
+  chk('en la app, sin activar, se ofrece',/Activar avisos/.test(c.run('ofertaAvisosHTML()')));
+  c.almacen.set('gradehub_avisos_pruebas','1');
+  chk('ya activos, no',c.run('ofertaAvisosHTML()')==='');
+  c.almacen.delete('gradehub_avisos_pruebas');
+  c.run('renderAgenda=()=>{};descartarOfertaAvisos()');
+  chk('«Ahora no» no vuelve a preguntar',c.run('ofertaAvisosHTML()')==='');
+  chk('en la web no aparece',contexto(false).run('ofertaAvisosHTML()')==='');
+}
+
 console.log('\n=== Opt-in: sin activar no se programa nada ===');
 (async()=>{
   await a.run(`programarAvisosPruebas(${AHORA})`);
@@ -100,6 +177,22 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   a.reg.programadas.length=0;a.reg.actividades.length=0;
   await a.run(`programarAvisosPruebas(${AHORA})`);
   chk('programa los avisos de las dos evaluaciones (2 de hoy, porque la noche anterior ya pasó, y 3 del examen)',a.reg.programadas.length===5);
+  {
+    // Dos guardados seguidos: la última versión manda y no queda la fecha vieja.
+    const c=contexto(true);c.almacen.set('gradehub_avisos_pruebas','1');
+    const p1=c.run(`programarAvisosPruebas(${AHORA})`);
+    c.run(`S.ramos[0].categorias[2].fecha='2026-10-22'`);
+    await Promise.all([p1,c.run(`programarAvisosPruebas(${AHORA})`)]);
+    const ids=c.reg.pendientes.map(n=>n.id);
+    chk('dos reprogramaciones a la vez no se cruzan ni dejan la fecha vieja',ids.length===5&&new Set(ids).size===5&&!c.reg.pendientes.some(n=>n.schedule.at.getDate()===20));
+    c.run(`S.ramos[0].categorias[2].fecha='2026-11-20'`);
+    await c.run(`programarAvisosPruebas(${AHORA})`);
+    const lejos=c.reg.pendientes.find(n=>/^Mañana: Examen/.test(n.title));
+    chk('una a seis semanas ya queda programada, sin una nota necesaria que puede quedar vieja',!!lejos&&lejos.body==='8:20');
+    c.reg.pendientes.push({id:900000001,extra:{gradehub:'toma'}},{id:7,extra:{}});
+    await c.run('cancelarAvisosCuenta()');
+    chk('al salir de la cuenta se van evaluaciones y tomas, nada más',c.reg.pendientes.map(n=>n.id).join()==='7');
+  }
   chk('cada aviso va marcado como de GradeHub',a.reg.programadas.every(n=>n.extra.gradehub==='prueba'&&/^cl\.gradehub\.app:\/\//.test(n.extra.url)));
   const antes=a.reg.programadas.length;
   await a.run(`programarAvisosPruebas(${AHORA})`);
@@ -135,6 +228,26 @@ console.log('\n=== Opt-in: sin activar no se programa nada ===');
   chk('una nota que llega a otra evaluación no cuenta',(()=>{a.run(`localStorage.setItem('gradehub_sensaciones',JSON.stringify({'b|c2||2026-10-07':{valor:3,fecha:Date.now(),previas:['y']}}))`);return a.run('revisarOlfato().length')===0;})());
   chk('"Tu olfato" está en Estadísticas solo en la app',a.run('ordenSecciones().includes("olfato")')===true&&/piezas\.olfato=/.test(leer('render-main.js')));
   chk('se mide lo que engancha: responder, precargar, revelar y apagar',['sensacion_respondida','simulador_precargado','olfato_revelado','avisos_pruebas_desactivados'].every(e=>leer('app.js').includes(`track('${e}'`)));
+
+  console.log('\n=== Tu olfato en otra escala ===');
+  const u=contexto(true);
+  const sens=v=>u.run(`localStorage.setItem('gradehub_sensaciones',JSON.stringify({'a|i2||2026-10-07':{valor:${v},fecha:Date.now(),previas:[]}}));localStorage.removeItem('gradehub_olfato')`);
+  const revelar=n=>{u.run(`S.ramos[0].categorias[0].notas=[{id:'g1',nombre:'Interrogación 2',valor:${n}}]`);return u.run('revisarOlfato().map(x=>x.resultado+"|"+textoRevelacion(x))')[0];};
+  sens(4);
+  chk('en la UC la nota se dice como se escribió: 6,75, no 6,8',revelar(6.75)==='pesimista|Dijiste que Interrogación 2 te fue bien y te sacaste un 6,75: fuiste pesimista.');
+  u.run(`S.tenant='usm'`);
+  sens(4);u.run(`S.ramos[0].categorias[0].notas=[]`);
+  u.run(`precargarSensacion(S.ramos[0])`);
+  chk('en la USM el simulador parte con un 67, no con un 5,0',u.porId('sim-in-i2').value==='67');
+  sens(4);
+  chk('en la USM «Bien» y un 68 es acierto, dicho como se escribió',revelar(68)==='acierto|Dijiste que Interrogación 2 te fue bien y te sacaste un 68: le achuntaste.');
+  sens(4);
+  chk('en la USM «Bien» y un 95 es ser pesimista',/^pesimista\|.*te sacaste un 95: fuiste pesimista\.$/.test(revelar(95)));
+  sens(3);
+  chk('en la USM «Normal» (50) y un 30 es ser optimista',/^optimista\|/.test(revelar(30)));
+  u.run(`localStorage.setItem('gradehub_olfato',JSON.stringify([{valor:4,nota:68,fecha:1},{valor:4,nota:73,fecha:2},{valor:2,nota:30,fecha:3}]))`);
+  const ou=u.run('resumenOlfato()');
+  chk('en la USM lo habitual va en puntos enteros y el veredicto en esa escala',u.run('notaHabitual(4).texto')==='71'&&ou.filas.find(f=>f.s.valor===2).h.texto==='30'&&ou.veredicto==='acierto');
 
   chk('al volver a la app se recoge',/addListener\('resume',\(\)=>recogerSensaciones\(\)\)/.test(leer('app-session.js')));
 

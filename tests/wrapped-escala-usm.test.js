@@ -6,7 +6,7 @@
 const fs=require('fs'),vm=require('vm');
 process.env.TZ='America/Santiago';
 const raiz=__dirname+'/../';
-const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 function el(){let html='';const n={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false;}},children:[],dataset:{},
   addEventListener(){},appendChild(h){return h;},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelector(){return el();},querySelectorAll(){return [];},focus(){},remove(){}};
   Object.defineProperty(n,'innerHTML',{get(){return html;},set(v){html=String(v);}});return n;}
@@ -62,6 +62,19 @@ const etica=dO.ranking.find(x=>x.nombre==='Ética');
 chk('el ranking lleva el ramo',!!etica&&etica.r&&etica.r.nombre==='Ética');
 chk('la tabla muestra 4,0 en Ética (regla UAndes), no 3,9',/Ética[\s\S]*?class="prom">4,0</.test(run('tablaWrapped(datosWrapped(__o).ranking)')));
 chk('y queda aprobado en su lámina',dO.laminas.find(l=>l.r.nombre==='Ética').aprobado===true);
+
+console.log('\n=== La mejor nota se muestra como se escribió (#1429) ===');
+// slidesWrapped arma la goma, la imagen compartible y la hoja final.
+const goma=(tenant,ramos)=>{run(`S.tenant='${tenant}'`);ctx.__g=ramos;
+  const s=run("slidesWrapped(datosWrapped(__g),null,'2026-2',null)");
+  const g=s.find(x=>x.tipo==='goma'),f=s.find(x=>x.tipo==='final');
+  return {cifra:g&&g.cifra,comp:g&&g.compartible[1],hoja:f&&f.hoja&&f.hoja.mejor};};
+let m=goma('usm',[ramo('Física',[62,88]),ramo('Química',[71,60])]);
+chk(`USM: la goma dice «88», no «88,0» (${JSON.stringify(m)})`,m.cifra==='88'&&m.comp==='88'&&m.hoja==='88');
+m=goma('uc',[ramo('Cálculo',[5.14,6.75]),ramo('Álgebra',[4.5,5.2])]);
+chk(`UC: un 6,75 sale «6,75», no «6,8» (${JSON.stringify(m)})`,m.cifra==='6,75'&&m.comp==='6,75'&&m.hoja==='6,75');
+m=goma('uc',[ramo('Cálculo',[5.1,6]),ramo('Álgebra',[4.5,5.2])]);
+chk(`UC: un 6,0 sigue «6,0» (${JSON.stringify(m)})`,m.cifra==='6,0'&&m.comp==='6,0'&&m.hoja==='6,0');
 
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if(fail)process.exit(1);

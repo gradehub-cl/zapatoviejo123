@@ -31,7 +31,7 @@ function lecturaDespuesDeNota(ramo){
   if(descarteAbierto)return `Vas ${fmtNotaRamo(ramo,avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
   const necesita=notaNecesaria(ramo);
   if(necesita===null)return `Vas ${fmtNotaRamo(ramo,avg)} · ramo completamente evaluado`;
-  if(necesita>escalaNotas().max)return `Vas ${fmtNotaRamo(ramo,avg)} · ya no alcanza sólo con lo pendiente`;
+  if(necesita>escalaNotas().max)return `Vas ${fmtNotaRamo(ramo,avg)} · ya no alcanza solo con lo pendiente`;
   if(notaNecesariaCondicional(ramo))return `Vas ${fmtNotaRamo(ramo,avg)} · con ${nfNecesaria(necesita)} en cada evaluación pendiente llegas al ${notaDeAprobar()}`;
   if(necesita<=escalaNotas().min)return `Vas ${fmtNotaRamo(ramo,avg)} · tienes margen para aprobar`;
   if(desdeInicio)return `Ahora necesitas ${nfNecesaria(necesita)} en lo que queda para aprobar`;
@@ -155,10 +155,12 @@ function cuandoTexto(dias){
   if(dias<0)return dias===-1?'Ayer':`Hace ${Math.abs(dias)} días`;
   if(dias===0)return 'Hoy';
   if(dias===1)return 'Mañana';
-  if(dias<=7)return `En ${dias} días`;
   if(dias<=13)return `En ${dias} días`;
-  if(dias<=30){const sem=Math.round(dias/7);return `En ${sem} semana${sem!==1?'s':''}`;}
-  const m=Math.round(dias/30);return `En ${m} mes${m!==1?'es':''}`;
+  // Hasta ocho semanas se cuenta en semanas. Con meses redondeados desde el
+  // día 31, 44 días decían «En 1 mes» y 46 «En 2 meses»: una diferencia de
+  // dos días se leía como un mes entero, justo en la recta final del semestre.
+  if(dias<=59){const sem=Math.round(dias/7);return `En ${sem} semana${sem!==1?'s':''}`;}
+  const m=Math.round(dias/30.44);return `En ${m} meses`;
 }
 
 // El aviso del ramo en la Agenda: ramo bajo 4,0, nota exigente en lo pendiente
@@ -213,7 +215,9 @@ function agendaItemHTML(e,avisoHTML=alertaRamoAgendaHTML){
   const f=formatEventDate(e.fecha);
   const peso=pesoEventoAgenda(e);
   const alerta=e.mostrarAlerta?avisoHTML(e):'';
-  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}" data-accion="openRamo" data-args="${argsAccion(String(e.ramo.id))}">
+  // Sin data-accion: tocar la fila solo despliega su detalle (activarDetallesAgenda),
+  // igual que «Tus prioridades» y «Ya rendidas». Al ramo se va con «Ver ramo».
+  return `<button class="ag-row ${e.nivel}" style="--ag-course:${esc(e.ramo.color)}">
     <span class="ag-row-bar" style="background:${esc(e.ramo.color)}"></span>
     <div class="ag-row-main">
       <div class="ag-row-top">

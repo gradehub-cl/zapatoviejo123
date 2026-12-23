@@ -2,11 +2,12 @@
 // las de las otras universidades: solo le sirve a quien estudia en la
 // Universidad de Santiago de Chile.
 //
-// Trae las 48 carreras cuya malla oficial se pudo leer completa. Sale del PDF
+// Trae las 53 carreras cuya malla oficial se pudo leer completa. Sale del PDF
 // «Descargar Malla» de cada ficha de admisión
-// (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13), que viene sin
-// siglas ni créditos. El resto de la oferta se declara por su nombre y los
-// ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
+// (admision.usach.cl/busca-tu-carreras, leído el 2026-12-13; Terapia
+// Ocupacional, el 2026-12-17; Ingeniería Estadística, el 2026-12-18; Gestión
+// de Personas, el 2026-12-21; Medicina, el 2026-12-21), que viene sin siglas ni créditos. El resto de la oferta se declara por su
+// nombre y los ramos se agregan a mano; cuáles y por qué: docs/mallas-usach.md.
 //
 // El semestre y el nombre son los del PDF. Solo SUGIEREN los ramos del
 // semestre: el estudiante confirma y edita.
@@ -655,4 +656,89 @@ MALLAS_USACH_EXTRA['USACH-TECNICO-UNIVERSITARIO-EN-ANALISIS-QUIMICO-Y-FISICO']={
   3:['Química Analítica','Laboratorio de Física','Bioquímica','Prevención de Riesgos','Estadística'],
   4:['Análisis Instrumental Electroquímico y Espectroscópico','Control de Calidad I','Microbiología','Análisis Físico','Informática Aplicada'],
   5:['Análisis Instrumental Cromatográfico','Control de Calidad II','Contaminación Ambiental','Habilidades Laborales'],
+};
+
+// Terapia Ocupacional · 16099_TERAPIA OCUPACIONAL_600.pdf (leído el 2026-12-17,
+// mirando las páginas: el PDF no trae texto). Las tres Prácticas Profesionales
+// ocupan los semestres 9 y 10 juntos: quedan en 9, donde empiezan.
+MALLAS_USACH_EXTRA['USACH-TERAPIA-OCUPACIONAL']={
+  1:['Concepto Histórico de las Terapias Ocupacionales','Pensamiento Crítico','Práctica I: Reflexividad y Creatividad','Vida Cotidiana y Subjetivación','Salud Colectiva','Teoría Social y Problemas Contemporáneos'],
+  2:['Reconocimiento y Diferencia','Pensamiento Crítico Sur','Perspectivas y Sistemas Teóricos en Terapia Ocupacional','Biología General','Anatomía General','Inglés I'],
+  3:['Terapias Ocupacionales Desde el Sur','Vida Cotidiana I','Movimiento y Corporalidades Humanas','Fisiología','Práctica II: Perspectivas Críticas en Campos del Hacer en Terapia Ocupacional','Inglés II'],
+  4:['Procesos de Salud Enfermedad en el Campo de la Salud Mental','Vida Cotidiana II','Procesos de Salud Enfermedad en el Campo de la Salud Física','Derechos Humanos y Ética del Buen Vivir','Políticas Públicas','Inglés III'],
+  5:['Fundamentos y Procesos de Investigación','Proceso de Evaluación en Niñeces','Procesos de Evaluación en Juventudes','Gestión Pública y Proyectos Sociales','Práctica III: Estrategias Transversales de Evaluación en Terapia Ocupacional','Inglés IV'],
+  6:['Investigación Participativa','Procesos de Evaluación en el Trabajo','Procesos de Evaluación en Adulteces','Procesos de Evaluación en Personas Mayores','Procesos de Evaluación en Comunidades y Territorios'],
+  7:['Proyecto Seminario de Grado','Práctica IV: Estrategias Transversales de Intervención en Terapia Ocupacional','Terapia Ocupacional en Salud Niñeces','Terapia Ocupacional en Salud Juventudes','Accesibilidad y Asistencias Tecnológicas','Terapia Ocupacional en Comunidades y Territorio','Terapia Ocupacional y Justicia'],
+  8:['Seminario de Grado','Terapia Ocupacional en Salud Adulteces','Terapia Ocupacional en Salud Personas Mayores','Asistencias Tecnológicas y Ortesis','Terapia Ocupacional y Trabajo','Terapia Ocupacional en Educación'],
+  9:['Práctica Profesional Salud','Práctica Profesional Educación/Trabajo','Práctica Profesional Comunidad y Territorio/Justicia'],
+};
+
+// Ingeniería Estadística · 2026-09/16048_INGENIERÍA ESTADISTICA_100.pdf
+// (Plan de estudios Resolución N° 4125 año 2025). Leído mirando la página.
+// Fuera: Electivo I–IV.
+MALLAS_USACH_EXTRA['USACH-INGENIERIA-ESTADISTICA']={
+  1:['Introducción a la Probabilidad y Estadística','Cálculo I','Álgebra I','Taller de Desarrollo de Habilidades'],
+  2:['Cálculo de Probabilidades','Cálculo II','Álgebra II','Computación I','Inglés I','Técnicas de la Expresión Oral y Escrita'],
+  3:['Teoría de Probabilidad','Cálculo III','Introducción a las Ciencias de la Ingeniería','Computación II','Inglés II'],
+  4:['Inferencia Estadística','Estadística Bayesiana','Métodos Numéricos','Computación III','Inglés III'],
+  5:['Muestreo','Modelos Lineales','Estadística No Paramétrica','Simulación Estadística','Inglés IV'],
+  6:['Procesos Estocásticos','Métodos Multivariantes','Ética Estadística','Modelos Lineales Generalizados','Métodos Computacionales Estadísticos'],
+  7:['Series de Tiempo','Psicometría','Aprendizaje Estadístico','Comunicación Integral y Liderazgo'],
+  8:['Taller I','Geoestadística','Inducción Laboral','Evaluación de Proyectos'],
+  9:['Taller II','Seminario de Tesis I'],
+  10:['Seminario de Tesis II'],
+};
+
+// Ingeniería de Alimentos · 2025-11/16067_INGENIERIA DE ALIMENTOS_0.pdf
+// (Plan de estudios Resolución N° 9388 año 2016). Leído mirando la página y
+// cotejado con la capa de texto del PDF.
+// Fuera: Electivo de Especialización I–II y Práctica Profesional.
+MALLAS_USACH_EXTRA['USACH-INGENIERIA-DE-ALIMENTOS']={
+  1:['Introducción a la Ingeniería de Alimentos','Fundamentos de Matemáticas','Estadística Descriptiva y Probabilidades','Química General','Desarrollo de Habilidades para Ingenieros','Inglés I'],
+  2:['Tópicos en Ingeniería de Alimentos','Cálculo','Álgebra Lineal','Física I','Biología','Inglés II'],
+  3:['Propiedades Físicas de los Alimentos','Cálculo Avanzado','Física II','Análisis Químico e Instrumental','Química Orgánica','Inglés III'],
+  4:['Termodinámica','Bioquímica de Alimentos I','Ecuaciones Diferenciales','Computación Aplicada para Ingeniería','Introducción a la Economía','Inglés IV'],
+  5:['Ingeniería de Alimentos I','Bioquímica de Alimentos II','Microbiología de Alimentos I','Química y Análisis de Alimentos','Investigación de Operaciones','Control de Calidad'],
+  6:['Ingeniería de Alimentos II','Análisis Sensorial de Alimentos','Microbiología de Alimentos II','Liderazgo y Capital Humano','Logística de Procesos y Productos','Inducción Laboral (Práctica Inicial)'],
+  7:['Fundamentos de Procesamiento de Alimentos I','Procesamiento de Productos Hortofrutícolas','Procesamiento de Productos Pecuarios','Envases de Alimentos','Contabilidad y Costos','Toxicología Alimentaria'],
+  8:['Fundamentos de Procesamiento de Alimentos II','Ingeniería Bioprocesos','Desarrollo de Productos Alimentarios','Gestión de Retail Alimentario','Gestión de la Producción y la Organización','Sistemas de Gestión de Calidad e Inocuidad Alimentaria'],
+  9:['Evaluación y Formulación de Proyectos','Trabajo de Titulación I','Innovación y Emprendimiento','Aseguramiento de la Calidad Alimentaria','Nutrición'],
+  10:['Trabajo de Titulación II'],
+};
+
+// Gestión de Personas · 2026-06/GESTION-DE-PERSONAS_MALLA-CURRICULAR.pdf
+// (Plan de estudios 7186 año 2024). Leído mirando la página.
+// Fuera: Práctica Profesional y Electivo (9.°).
+MALLAS_USACH_EXTRA['USACH-GESTION-DE-PERSONAS']={
+  1:['Introducción a la Gestión de Personas','Administración','Psicología General','Matemáticas I','Uso de Recursos de Información','Inglés I'],
+  2:['Formación Ciudadana','Economía de Negocios','Procesos Cognitivos y Afectivos','Matemáticas II','Ofimática Aplicada a la Gestión de Personas','Inglés II'],
+  3:['Gestión I: Bienestar Organizacional y Calidad de Vida','Estrategia Organizacional','Neurociencia','Métodos Cuantitativos I','Introducción a la Programación Aplicada','Inglés III'],
+  4:['Gestión II Capacitación','Responsabilidad Social y Sustentabilidad','Taller de Integración Gestión de Personas','Métodos Cuantitativos II','Procesamiento y Bases de Datos','Inglés IV'],
+  5:['Gestión III Reclutamiento y Selección','Contabilidad','Antropología del Trabajo','Metodología de Investigación Cuantitativa','Visualización y Minería de Datos','Legislación Laboral I'],
+  6:['Gestión IV Compensaciones y Desempeño','Finanzas y Presupuestos','Psicología Laboral','Metodología de Investigación Cualitativa','Machine Learning','Legislación Laboral II'],
+  7:['Remuneraciones','Formulación y Evaluación de Proyectos','Sociología del Trabajo','Cambio Organizacional','Machine Learning Avanzado','Relaciones Laborales'],
+  8:['Proyecto de Titulación','Control de Gestión','Comunicación y Negociación','Transformación Digital','Proyecto de Analítica de Personas','Gestión de la Innovación'],
+  9:['Seminario de Titulación'],
+};
+
+// Medicina · 2026-09/16091_MEDICINA_.pdf («PROGRAMA DE ESTUDIOS Resolución en
+// tramitación. El plan de estudio sujeto a confirmación.»). Leído mirando la
+// página: el PDF no trae texto. «Clínica de Especialidades» ocupa los
+// semestres 9 y 10 juntos: queda en 9, donde empieza.
+// Fuera: Formación Integral I–III (electivos de formación integral).
+MALLAS_USACH_EXTRA['USACH-MEDICINA']={
+  1:['Ética y Filosofía de la Medicina','Historia de la Medicina y Salud Pública Chilena','Anatomía Humana I','Estructura y Procesos Celulares','Fundamentos Químicos para la Medicina','Matemática y Física','Inglés I'],
+  2:['Herramientas Digitales en Medicina','Bioestadística para Medicina','Anatomía Humana II','Histología General','Fundamentos Bioquímicos de la medicina','Inglés II'],
+  3:['Fisiología I','Histología de Sistemas','Medicina, Sociedad y Cultura','Técnicas de Enfermería','Metodología de la Investigación','Inglés III'],
+  4:['Fisiología II','Embriología','Comunicación Efectiva en Salud','Neurociencias','Inglés IV'],
+  5:['Semiología','Fundamentos Microbiológicos de las Enfermedades Infecciosas','Fisiopatología Clínica I','Semiología Neurológica','Farmacología Clínica I','Anatomía Patológica I'],
+  6:['Medicina Interna I','Bases Clínicas de las Enfermedades Infecciosas','Fisiopatología Clínica II','Imagenología','Farmacología Clínica II','Anatomía Patológica II','Semiología Quirúrgica'],
+  7:['Medicina Interna II','Salud Pública','Medicina Basada en Evidencia','Neurología','Fisiatría'],
+  8:['Cirugía','Geriatría','Ética de la Investigación','Epidemiología','Seminario de Integración Básico - Clínica','Nutrición y Estilo de Vida'],
+  9:['Ginecología y Obstetricia','Clínica de Especialidades','Medicina Legal','Psiquiatría Infanto-juvenil','Ética Clínica','Salud Comunitaria'],
+  10:['Pediatría','Medicina Familiar','Psiquiatría Adulto','Administración en Salud','Alivio del Dolor y Cuidados Paliativos','Medicina de Urgencias'],
+  11:['Internado de Medicina Interna'],
+  12:['Internado de Pediatría'],
+  13:['Internado Cirugía','Internado Salud Comunitaria'],
+  14:['Internado Ginecología y Obstetricia'],
 };

@@ -2,6 +2,8 @@
 // centro; cada miembro entra con la suya y se cambia desde Perfil, como en
 // Instagram. Estas pruebas cuidan lo que no se negocia: nada en gradehub_v1,
 // RLS y FK con cascada en toda tabla, y que el navegador no escriba estado.
+// Zona fija antes de crear ninguna fecha: las ayudantías se muestran en hora de Chile.
+process.env.TZ='America/Santiago';
 const fs=require('fs'),vm=require('vm');
 const raiz=__dirname+'/../';
 const leer=f=>fs.readFileSync(raiz+f,'utf8');
@@ -35,7 +37,7 @@ chk('el directorio muestra el @, nunca el correo', /centro_directiva[\s\S]{0,600
 
 console.log('\n=== Avisos a tu carrera (fase 2) ===');
 chk('el servidor entrega por universidad, sin carrera ni año del estudiante', /function public\.avisos_centros\(p_tenant text\)/.test(sql) && !/avisos_centros\([^)]*carrera/.test(sql));
-chk('el celular filtra por carrera y año', /function avisosCentroParaMi\(lista\)[\s\S]{0,400}includes\(S\.carrera\)[\s\S]{0,120}a\.anio!==anio/.test(src));
+chk('el celular filtra por carrera y año', /function avisosCentroParaMi\(lista\)[\s\S]{0,400}esDeMiCarreraCentro\(carreras\)[\s\S]{0,120}a\.anio!==anio/.test(src));
 chk('tope de 2 cada 7 días en el servidor, contando retirados', /recientes >= 2/.test(sql) && /where centro_id = p_centro and created_at > now\(\) - interval '7 days';/.test(sql));
 chk('el alcance no guarda quién vio', !/create table[^;]*centro_aviso_(vistas|recibos)/.test(sql) && /set vistas = vistas \+ 1/.test(sql));
 chk('silenciar y cerrar viven en claves propias', /CLAVE_CENTROS_SILENCIADOS='gradehub_centros_silenciados'/.test(src));
@@ -44,7 +46,7 @@ chk('Inicio pinta los avisos del centro', /renderAvisosCentroInicio\(\)/.test(le
 
 console.log('\n=== Choques y ramos críticos (fase 3) ===');
 chk('la base de la carrera no se puede pedir desde el navegador', /revoke all on function public\.centro_base\(uuid, text\) from public, anon, authenticated;/.test(sql) && !/grant execute on function public\.centro_base/.test(sql));
-chk('bajo 30 cuentas no se muestra nada', ['centro_choques','centro_ramos_criticos'].every(f=>new RegExp(`function public\\.${f}\\([\\s\\S]{0,900}if v_base < 30 then`).test(sql)));
+chk('bajo 30 cuentas no se muestra nada', ['centro_choques','centro_ramos_criticos'].every(f=>new RegExp(`function public\\.${f}\\([\\s\\S]{0,2000}if v_base < 30 then`).test(sql)));
 chk('cada choque junta al menos 5 personas', /having count\(\*\) >= 5\s*\),\s*pares/.test(sql) && (sql.match(/having count\(\*\) >= 5/g)||[]).length>=3);
 chk('cada ramo crítico junta al menos 30', /from notas group by sigla having count\(\*\) >= 30/.test(sql));
 chk('porcentajes de a 5 y personas a la decena', /\* 5\)::integer as bajo/.test(sql) && /'personas', \(a\.personas \/ 10\) \* 10/.test(sql));
@@ -54,7 +56,7 @@ chk('solo miembros de un centro aprobado y carreras propias', /function public\.
 chk('la pantalla dice cuántos, nunca quiénes', /Ves cuántos, nunca quiénes/.test(src));
 
 console.log('\n=== Ayudantías y QR de bienvenida (fase 4) ===');
-chk('las ayudantías llegan por universidad y el celular decide por sus ramos', /function public\.ayudantias_centros\(p_tenant text\)/.test(sql) && /function ayudantiasCentroParaMi\(lista\)[\s\S]{0,900}mias\.has\(/.test(src));
+chk('las ayudantías llegan por universidad y el celular decide por sus ramos', /function public\.ayudantias_centros\(p_tenant text\)/.test(sql) && /function ayudantiasCentroParaMi\(lista\)[\s\S]{0,300}esAyudantiaDelRamo\(a,r\)/.test(src));
 chk('«Me apunto» no guarda quién', !/create table[^;]*ayudantia_(inscritos|asistentes)/.test(sql) && /set interesados = greatest\(0, interesados \+/.test(sql));
 chk('techo de 7 ayudantías por semana y fechas de los próximos 45 días', /recientes >= 7/.test(sql) && /interval '45 days'/.test(sql));
 chk('el QR no se resuelve sin sesión', /grant execute on function public\.centro_bienvenida\(text\) to authenticated;/.test(sql));
@@ -110,6 +112,100 @@ chk('sacar a alguien cancela su traspaso pendiente', /function public\.centro_qu
   vm.runInNewContext(cuerpo+';this.sello=selloCentroDeRamo;',ctx);
   chk('sello en un ramo de la U de la cuenta', ctx.sello({nombre:'Cálculo I',origen:{tenant:'uc'}})==='CAi' && ctx.sello({nombre:'Cálculo I'})==='CAi');
   chk('sin sello en un ramo de otra U con el mismo nombre', ctx.sello({nombre:'Cálculo I',origen:{tenant:'uandes'}})===null);
+}
+
+console.log('\n=== Esqueleto de carga de las listas (solo app) ===');
+{
+  const fuente=leer('src/marketplace/centros.js'),base=leer('src/app/estado-y-notas.js'),css=leer('styles.css');
+  const fn=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const cuerpo=['esc','esqueletoHTML'].map(n=>fn(base,n)).join('\n')
+    +['filasEsqueletoCentro','esqueletoCentroEnApp','claveEstadisticasCentro','diaLocalCentro','fechaCortaCentro','decimalCentro','familiaCarreraCentro','destinosCentro','htmlEstadisticasCentro','cuandoAyudantia','htmlAyudantiasCentro','htmlResultadosEncuesta','htmlEncuestasCentro','avisosSemanaCentro','nombreCarreraCentro','htmlAvisosCentro'].map(n=>fn(fuente,n)).join('\n')
+    +'\nconst TOPE_AVISOS_CENTRO=2;let centroAyudantias={},centroEncuestas={},centroAvisos={},centroEstadisticas={},centroCarreraVista={},centroGeneracionVista={},centroGeneraciones={};'
+    +'\nthis.pintar=(nativa,cargado)=>{enApp=nativa;const l=cargado?[]:undefined;centroAyudantias={c1:l};centroEncuestas={c1:l};centroAvisos={c1:l};const c={id:"c1",carreras:["ing"]};return {ayu:htmlAyudantiasCentro(c),enc:htmlEncuestasCentro(c),avi:htmlAvisosCentro(c),est:htmlEstadisticasCentro(c)};};';
+  const ctx={enApp:false};ctx.enAppNativa=()=>ctx.enApp;
+  vm.runInNewContext(cuerpo,ctx);
+  const liHoy='<li class="centro-item"><span class="centro-miembro-t"><span>Cargando…</span></span></li>';
+  const app_=ctx.pintar(true,false),web=ctx.pintar(false,false),listo=ctx.pintar(true,true);
+  const filas=h=>(h.match(/<li class="centro-item[^"]*"><span class="centro-miembro-t"><span class="esq esq-barra"><\/span><span class="esq esq-barra corta"><\/span><\/span><\/li>/g)||[]).length;
+  [['ayu','Cargando ayudantías',''],['enc','Cargando encuestas',''],['avi','Cargando avisos',' centro-lista-avisos']].forEach(([k,etiqueta,clase])=>{
+    chk(`app: «${etiqueta}» con role="status", dos filas y sin «Cargando…»`, app_[k].includes(`<div class="esqueleto centro-esqueleto" role="status" aria-label="${etiqueta}"><div aria-hidden="true"><ul class="centro-lista${clase}">`) && filas(app_[k])===2 && !app_[k].includes('Cargando…'));
+    chk(`web: ${k} sigue con el <li> de hoy`, web[k].includes(`<ul class="centro-lista${clase}">${liHoy}</ul>`) && !/esq|role="status"/.test(web[k]));
+    chk(`app: ${k} ya cargada no deja esqueleto`, !/esq|Cargando/.test(listo[k]));
+  });
+  chk('app: las cifras anuncian choques y ramos críticos con dos filas .centro-stat cada una', ['Calculando choques','Calculando ramos críticos'].every(e=>app_.est.includes(`<div class="esqueleto centro-esqueleto centro-esqueleto-stats" role="status" aria-label="${e}"><div aria-hidden="true"><ul class="centro-lista centro-lista-stats">`)) && (app_.est.match(/<li class="centro-item centro-stat">/g)||[]).length===4 && !app_.est.includes('Calculando…'));
+  chk('web: las cifras siguen con «Calculando…»', (web.est.match(/<p class="centro-ayuda">Calculando…<\/p>/g)||[]).length===2 && !/esq|role="status"/.test(web.est));
+  chk('el esqueleto no se pinta sin preguntar por la app', /function esqueletoCentroEnApp\(\)\{return typeof enAppNativa==='function'&&enAppNativa\(\);\}/.test(fuente));
+  chk('el CSS va junto a .centro-lista, sin !important ni grises fijos', /\.centro-miembro-t span\{[^}]*\}\n\/\*[^*]*\*\/\n\.centro-esqueleto \.centro-miembro-t\{/.test(css) && !css.split('\n').filter(l=>l.startsWith('.centro-esqueleto')).some(l=>/!important|#[0-9a-f]{3,6}|rgb/i.test(l)));
+}
+
+console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
+{
+  const fuente=leer('src/marketplace/centros.js');
+  const fn=n=>(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))||[''])[0];
+  const ctx={};
+  vm.runInNewContext(['diaLocalCentro','fechaCortaCentro','cuandoAyudantia'].map(fn).join('\n')+'\nthis.corta=fechaCortaCentro;this.cuando=cuandoAyudantia;this.diaLocal=typeof diaLocalCentro==="function"?diaLocalCentro:null;',ctx);
+  // Ayudantía inventada: martes 22-12-2026 a las 21:30 de Chile, guardada en UTC.
+  const noche=ctx.cuando('2026-12-23T00:30:00+00:00');
+  chk('de noche en verano: martes 22, no miércoles 23', noche.startsWith('mar 22 dic') && noche.includes('21:30'));
+  chk('de día no cambia', ctx.cuando('2026-12-22T15:00:00+00:00')==='mar 22 dic, 12:00');
+  chk('de noche en invierno: martes 7 de julio a las 20:30', ctx.cuando('2026-07-08T00:30:00+00:00')==='mar 7 jul, 20:30');
+  chk('una fecha civil pura queda igual', ctx.corta('2026-12-22')==='mar 22 dic' && ctx.corta('2026-12-22','sin-dia')==='22 dic');
+  chk('lo que no es fecha no pinta nada', ctx.cuando('no-es-fecha')==='' && ctx.corta('no-es-fecha')==='');
+  chk('«hasta» (timestamptz) también usa el día local', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-23T02:59:00+00:00'))==='mar 22 dic' && ctx.diaLocal('no-es-fecha')==='' && ctx.corta(ctx.diaLocal(null))==='');
+  chk('las tres líneas de «hasta» pasan por el día local', (fuente.match(/fechaCortaCentro\(diaLocalCentro\([ae]\.hasta\)\)/g)||[]).length===3 && !/fechaCortaCentro\([ae]\.hasta\)/.test(fuente));
+  // Admin › Centros: postulación inventada el domingo 20-12-2026 a las 22:30 de Chile.
+  chk('admin: un instante de noche se lee con el día de Chile', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'))==='dom 20 dic' && ctx.corta(ctx.diaLocal('2026-12-21T01:30:00+00:00'),'sin-dia')==='20 dic');
+  const admin5=['m.desde','d.traspaso.created_at','v.revisado_at','c.revisado_at','c.solicitado_at'];
+  // Admin › Centros: la hora va en 24 h y el plural concuerda.
+  {
+    const base=leer('src/app/estado-y-notas.js');
+    const fb=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+    const cuerpo=fb(base,'esc')+['cifraCentroAdmin','pluralCentroAdmin','fechaHoraCentroAdmin','aQuienCentroAdmin','itemsCentroAdmin','detalleCentroAdminHTML','htmlResultadosEncuesta','diaLocalCentro','fechaCortaCentro','decimalCentro'].map(n=>fn(n)||(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[^\\n]*\\}'))||[''])[0]).join('\n')
+      +'\nconst ROL_CENTRO_ADMIN={presidencia:"Presidencia",directiva:"Directiva"};this.hora=fechaHoraCentroAdmin;this.detalle=detalleCentroAdminHTML;';
+    const cx={nombreCarreraCentro:k=>k||'Todas sus carreras'};vm.runInNewContext(cuerpo,cx);
+    const h=cx.hora('2026-12-22T15:00:00+00:00');
+    chk('admin: la hora va en 24 h («22 dic 12:00», sin «m.»)', h==='22 dic 12:00' && !h.includes('m.'));
+    const av=(v,s)=>cx.detalle({centro:{},avisos:[{id:'a',titulo:'T',cuerpo:'C',desde:'2026-12-22T15:00:00+00:00',hasta:'2027-12-22T15:00:00+00:00',vistas:v,silencios:s}]});
+    chk('admin: «1 lo vio · 1 lo silenció»', av(1,1).includes('1 lo vio · 1 lo silenció'));
+    chk('admin: «2 lo vieron · 0 lo silenciaron»', av(2,0).includes('2 lo vieron · 0 lo silenciaron'));
+  }
+  chk('admin: «desde», traspaso, «revisado» y «postuló» pasan por el día local', admin5.every(c=>fuente.includes('fechaCortaCentro(diaLocalCentro('+c+')') && !fuente.includes('fechaCortaCentro('+c)));
+}
+
+console.log('\n=== Lo que prometen los correos a los centros (22-12) ===');
+{
+  const fuente=leer('src/marketplace/centros.js');
+  const fn=n=>{const t=fuente.slice(fuente.indexOf('\nfunction '+n+'(')+1),una=t.split('\n')[0];return una.endsWith('}')?una:t.slice(0,t.indexOf('\n}')+2);};
+  const carreras=[{n:'Derecho',malla:'X-DERECHO',hastaIngreso:2026},{n:'Derecho (plan 2027)',malla:'X-DERECHO-2027',desdeIngreso:2027},
+    {n:'Ingeniería Civil',malla:'ING'},{n:'Ingeniería Civil · Major en Software',malla:'ING-SW',soloAjustes:true},{n:'Diseño Gráfico'}];
+  const ctx={S:{},guardado:{},normName:x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),
+    carrerasDeclarables:(t,g)=>carreras.filter(c=>!Number.isInteger(g)||(g>=(c.desdeIngreso??-Infinity)&&g<=(c.hastaIngreso??Infinity))),
+    URLSearchParams};
+  ctx.ponerClaveLocal=(k,v)=>{ctx.guardado[k]=v;};
+  vm.runInNewContext("const CLAVE_ENTRADA_CENTRO='e',CLAVE_BIENVENIDA_CENTRO='b';"+['familiaCarreraCentro','claveNombreCentro','claveCarreraCentro','esDeMiCarreraCentro','gruposCarreraCentro','destinosCentro','carrerasBienvenidaCentro','guardarEntradaCentro','siglaLimpiaCentro','esAyudantiaDelRamo'].map(fn).join('\n')
+    +';this.f={esDeMiCarreraCentro,gruposCarreraCentro,destinosCentro,carrerasBienvenidaCentro,guardarEntradaCentro,esAyudantiaDelRamo};',ctx);
+  const f=ctx.f,soy=(s,claves)=>{ctx.S=s;return f.esDeMiCarreraCentro(claves);};
+  chk('el aviso llega al novato con el plan nuevo de la misma carrera',soy({carrera:'X-DERECHO-2027'},['X-DERECHO'])&&soy({carrera:'X-DERECHO'},['X-DERECHO-2027']));
+  chk('y no a otra carrera ni a un profesor',!soy({carrera:'ING'},['X-DERECHO'])&&!soy({carrera:'X-DERECHO',tipoCuenta:'profesor'},['X-DERECHO']));
+  chk('una carrera sin malla también recibe',soy({carrera:null,carreraNombre:'Diseño Gráfico'},['NOMBRE-DISENO-GRAFICO'])&&!soy({carrera:null,carreraNombre:null},['NOMBRE-']));
+  const g=f.gruposCarreraCentro('x');
+  chk('postular muestra una fila por carrera, con planes y majors adentro',g.length===3&&g.find(x=>x.n==='Derecho').claves.length===2&&g.find(x=>x.n==='Ingeniería Civil').claves.includes('ING-SW'));
+  chk('ninguna fila queda sin clave',g.every(x=>x.claves.every(k=>/^[A-Za-z0-9_-]{2,80}$/.test(k))));
+  chk('los destinos no repiten el plan',f.destinosCentro({carreras:['X-DERECHO','X-DERECHO-2027','ING']}).length===2);
+  const qr=(cl,gen)=>f.carrerasBienvenidaCentro('x',cl,gen).map(c=>c.malla).join();
+  chk('el QR propone el plan del año de ingreso',qr(['X-DERECHO'],2027)==='X-DERECHO-2027'&&qr(['X-DERECHO'],2026)==='X-DERECHO');
+  chk('un centro con majors tiene una sola carrera de entrada',qr(['ING','ING-SW'],2027)==='ING');
+  f.guardarEntradaCentro(new URLSearchParams('?centro=abcdefghij'));f.guardarEntradaCentro(new URLSearchParams('?bienvenida=ab12cd34'));
+  chk('invitación y QR se guardan desde el link',ctx.guardado.e==='codigo:ABCDEFGHIJ'&&ctx.guardado.b==='AB12CD34');
+  chk('la ayudantía calza por sigla o, sin sigla, por nombre',f.esAyudantiaDelRamo({sigla:'MAT1620',ramo:'x'},{nombre:'Cálculo II',sigla:'mat-1620'})&&f.esAyudantiaDelRamo({sigla:'ZZ1',ramo:'Calculo II'},{nombre:'Cálculo II'})&&!f.esAyudantiaDelRamo({sigla:'MAT1610',ramo:'Cálculo II'},{nombre:'Cálculo II',sigla:'MAT1620'}));
+  const enlaces=leer('src/app-session/enlaces-universales.js');
+  chk('la app instalada atiende la invitación y el QR',/p\.has\('centro'\)\|\|p\.has\('bienvenida'\)/.test(enlaces)&&/tipo==='centro'[\s\S]{0,120}guardarEntradaCentro/.test(enlaces));
+  chk('choques por generación con el mismo mínimo de 30',/delete from centro_base_tmp where \(data->>'generacion'\) is distinct from p_generacion::text;\s*end if;\s*select count\(\*\) into v_base/.test(sql));
+  chk('las personas de los choques van de a 5',(sql.match(/personas \/ 5\) \* 5/g)||[]).length===3);
+  chk('una fecha imposible no bota los choques',!/fecha::date/.test(sql)&&/make_date\(/.test(sql));
+  chk('la ficha del ramo muestra la ayudantía',/id="ramo-centro"/.test(html)&&/pintarAyudantiasRamo\(r\)/.test(leer('render-main.js')));
+  const pagina=leer('centros.html');
+  chk('la página no promete lo que la app no hace',!/en vivo|sin tope|cuántos la vieron/.test(pagina));
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

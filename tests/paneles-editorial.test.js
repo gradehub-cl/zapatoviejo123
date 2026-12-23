@@ -61,7 +61,8 @@ ctx.__resProfesor=[
 const resumenProfesor=run("resumenProfesorEditorialHTML(__resProfesor,'7',__noche,{metrica:'contactos'})");
 assert.match(resumenProfesor,/data-adm-metrica="contactos" aria-pressed="true"><span>Contactos<\/span><strong>11<\/strong>/);
 assert.match(resumenProfesor,/vs. período anterior/);
-assert.match(resumenProfesor,/<span>Tope<\/span><strong>\$3\.000<\/strong>/,'una campaña gratis no oculta el tope de la pagada');
+assert.match(resumenProfesor,/<small>de \$3\.000 de tope<\/small>/,'una campaña gratis no oculta el tope de la pagada');
+assert.doesNotMatch(run("resumenProfesorEditorialHTML(__resProfesor.slice(1),'7',__noche)"),/<span>Tope<\/span>|de tope/,'sin tope no se muestra «Tope —»');
 assert.match(resumenProfesor,/data-cr-ver="pagada"/);
 assert.doesNotMatch(resumenProfesor,/99[.,]?999[.,]?999|En deuda|Cobrado/);
 const desconocido=run("resumenProfesorEditorialHTML(__resProfesor.map((d,i)=>i?{...d,historial:null}:d),'7',__noche)");
@@ -89,11 +90,9 @@ assert.match(html,/Promedio actual<\/span><strong>5,2/,'promedio del motor al fr
 assert.match(html,/Necesita 2,7 en cada evaluación pendiente para aprobar/);assert.doesNotMatch(html,/class="medidor-nota"/,'Lucas: ficha aprobada #1021 usa un mensaje, no medidor');
 assert(html.indexOf('Próximas evaluaciones')<html.indexOf('Evaluaciones pasadas'));
 assert.match(html,/Prueba 2/);assert.match(html,/Prueba 1/);
-assert.match(run('barraUltimaPrivadaHTML(__al.ramos[0],__comp)'),/Ramo · última evaluación: 4,6/,'última prueba, no promedio global del ramo');
-assert.match(run('barraUltimaPrivadaHTML(__al.ramos[0],SIN_SECCION_PANEL,true)'),/Sección no disponible/);
-assert.equal(run('referenciaEvaluacionPrivada(__al.ramos[0],{id:"n1",nombre:"Prueba 1"},{...__comp,evaluaciones:[{clave:"prueba 1",personas:4,promedio:6.9}]})'),null,'no revela muestras pequeñas');
-assert.equal(run('colorDiferenciaPrivada(0)'),'var(--fg2)');assert.match(run('colorDiferenciaPrivada(-.1)'),/var\(--yellow\).*90%.*var\(--red\).*10%/);
-assert.match(run('colorDiferenciaPrivada(.1)'),/var\(--pe-verde-suave\).*90%.*var\(--green\).*10%/);
+assert.equal(run('comparacionEvaluacionPrivada(__al.ramos[0],{id:"n1",nombre:"Prueba 1"},__comp).promedio'),4.6,'la evaluación se compara con su propio promedio, no con el global del ramo');
+assert.match(run('ramoAlumnoEditorialHTML(__al,__al.ramos[0],SIN_SECCION_PANEL,__comp,true,__ahora)'),/Sección no disponible/);
+assert.equal(run('comparacionEvaluacionPrivada(__al.ramos[0],{id:"n1",nombre:"Prueba 1"},{...__comp,evaluaciones:[{clave:"prueba 1",personas:4,promedio:6.9}]})'),null,'no revela muestras pequeñas');
 // La ficha conserva el cálculo y sus supuestos: no imita el 4 hipotético de la maqueta.
 assert.match(html,/Necesita 2,7 en cada evaluación pendiente/);
 assert.match(html,/Por fecha de inicio/);
@@ -109,14 +108,28 @@ assert.match(sinNotas,/Todavía no tiene notas/);
 run(`globalThis.__evol={id:'sintetico',evaluaciones:[
  {ramoId:'r',ramo:'Sintético',fecha:'2026-08-01',inicio:'2026-09-01',nota:3,curso:4,lado:'antes',evaluacion:'Primera'},
  {ramoId:'r',ramo:'Sintético',fecha:'2026-10-01',inicio:'2026-09-01',nota:5,curso:4,lado:'ahora',evaluacion:'Última'}]};`);
-const graf=run('graficoAntesAhoraSVG(__evol,{ficha:true})');
+const graf=run('graficoFichaAlumnoHTML(__evol,"sintetico")');
 assert.match(graf,/1 ago<\/span><span>1 oct/,'extremos temporales reales');
-assert.match(graf,/0 = promedio del grupo/);
-assert.match(graf,/evolucion-inicio/,'inicio real, distinto del promedio horizontal');
 assert.doesNotMatch(graf,/ah-evolucion-periodos|Antes · \d/);
-const fuera=run(`graficoAntesAhoraSVG({...__evol,evaluaciones:__evol.evaluaciones.map(e=>({...e,inicio:'2026-07-01'}))},{ficha:true})`);
-assert.doesNotMatch(fuera,/class="evolucion-inicio"/,'no inventa una posición para un inicio fuera del rango');
-assert.match(fuera,/Inicio de clases · 1 jul/,'la fecha fuera del rango sigue disponible');
+// Una nota se muestra como se escribió (5,14, no 5,1) en el punto y en VoiceOver;
+// la de un decimal queda igual. La escala es la del alumno, no la del profe.
+run(`globalThis.__dec={id:'dec',metodo:'fecha',evaluaciones:[
+ {fecha:'2026-08-01',nota:5.14,curso:4,lado:'antes',evaluacion:'Control A'},
+ {fecha:'2026-09-01',nota:4.2,curso:4,lado:'ahora',evaluacion:'Control B'},
+ {fecha:'2026-10-01',nota:6,curso:null,lado:'ahora',evaluacion:'Control C'}]};`);
+assert.deepEqual(json(`__dec.evaluaciones.map(e=>fmtNota(e.nota))`),['5,14','4,2','6,0']);
+const gDec=run('graficoFichaAlumnoHTML(__dec,"dec")');
+assert.match(gDec,/Control A · 1 ago, nota 5,14/,'VoiceOver lee 5,14');
+assert.match(gDec,/data-nota="5,14"/,'el punto muestra 5,14');
+assert.match(gDec,/Control B · 1 sep, nota 4,2[^0-9]/,'un decimal queda igual');
+assert.match(gDec,/Control C · 1 oct, nota 6,0/,'un entero en la escala de 1 a 7 sigue con su ,0');
+assert.doesNotMatch(gDec,/nota 5,1[^4]/);
+assert.match(run(`conUniversidadPanel('usm',()=>graficoFichaAlumnoHTML({...__dec,evaluaciones:[{fecha:'2026-08-01',nota:62,curso:55,lado:'antes',evaluacion:'Certamen'}]},'usm'))`),
+ /Certamen · 1 ago, nota 62[^,0-9]/,'alumno de la USM visto por un profe UC: 62, no 62,0');
+assert.equal(run('S.tenant'),'uc');
+const filaDec=run(`ramoAlumnoEditorialHTML(__al,{...__al.ramos[0],categorias:[{id:'cd',nombre:'Controles',peso:100,notas:[{id:'nd1',nombre:'Control decimal',valor:5.14,fecha:'2026-09-20'},{id:'nd2',nombre:'Control corto',valor:4.2,fecha:'2026-09-21'}]}]},null,null,false,__ahora)`);
+assert.match(filaDec,/<strong class="fap-nota">5,14<\/strong>/,'la fila muestra la nota como se escribió');
+assert.match(filaDec,/<strong class="fap-nota">4,2<\/strong>/);
 assert.equal(run('pesoEvaluacionPrivada({cat:{peso:20,slots:2,notas:[]}})'), '20% del ramo');
 assert.equal(run('pesoEvaluacionPrivada({nota:{id:"a"},cat:{peso:20,slots:2,notas:[{id:"a",valor:4,slot:0,fecha:"2026-08-01"}]}})'), '10% del ramo');
 assert.equal(run('pesoEvaluacionPrivada({nota:{id:"a"},cat:{peso:20,slots:2,dropLowest:{count:1},notas:[]}})'), 'Peso variable');

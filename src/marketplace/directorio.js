@@ -15,9 +15,13 @@ function textoTarjetaDirectorio(color){
 // Los perfiles del directorio aún no tienen esa fuente: nunca se cruza por nombre.
 function valoracionDirectorioHTML(estado){
   const total=Math.max(0,Number(estado&&estado.total)||0),promedio=estado&&estado.promedio!=null?Number(estado.promedio):NaN;
+  // Con una o dos reseñas el promedio todavía no se muestra (mismo mínimo de
+  // 3), pero tampoco se dice «Sin valoraciones»: al abrir el perfil se ven.
+  if(total>0&&total<3)
+    return `<span class="directorio-valoracion directorio-sin-valoraciones">${total===1?'1 valoración':'2 valoraciones'}</span>`;
   if(total<3||!Number.isFinite(promedio)||promedio<1||promedio>5)
     return '<span class="directorio-valoracion directorio-sin-valoraciones">Sin valoraciones</span>';
-  const nota=promedio.toFixed(1);
+  const nota=promedioResenaTexto(promedio);
   return `<span class="directorio-valoracion" aria-label="${nota} de 5 estrellas"><span aria-hidden="true">★</span> <strong aria-hidden="true">${nota}</strong></span>`;
 }
 function tarjetaDirectorioHTML(p,{previa=false,logoURL=''}={}){
@@ -122,6 +126,14 @@ async function abrirDirectorioClases(){
   const anterior=raiz.innerHTML||'';
   raiz.innerHTML=cabeceraDirectorioHTML();openModal();
   const input=raiz.querySelector('#directorio-buscar'),resultados=raiz.querySelector('#directorio-resultados'),estado=raiz.querySelector('#directorio-estado');
+  // Solo app: mientras llegan los perfiles se ve la forma de la sección «Todos»
+  // (HIG: Loading). El esqueleto ya dice «Buscando perfiles» a los lectores de
+  // pantalla, así que el estado no lo repite: queda un espacio duro que le
+  // conserva el alto. `pintar()` o el error reemplazan las dos cosas.
+  if(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'){
+    estado.textContent='\u00a0';
+    resultados.innerHTML=esqueletoHTML('Buscando perfiles','<span class="esq esq-barra"></span><div class="directorio-grilla">'+'<span class="esq esq-bloque"></span>'.repeat(3)+'</div>','directorio-esqueleto');
+  }
   const vigente=()=>version===vistaDirectorioVersion&&currentUser?.id===uid&&S.tenant===tenant&&input.isConnected&&document.getElementById('directorio-buscar')===input&&document.getElementById('modal').classList.contains('open');
   let categoria='',perfiles=[],anuncios=[],nombres=nombresRamosParaClases(tenant),lista=false;
   const limpiarObservacion=crearObservadorDirectorio();limpiarDirectorioActual=limpiarObservacion;
@@ -138,7 +150,7 @@ async function abrirDirectorioClases(){
     estado.textContent=n?`${n} ${n===1?'resultado':'resultados'}`:'No encontramos perfiles con estos filtros.';
     resultados.setAttribute('aria-busy','false');
     const tarjetas=p=>p.map(x=>tarjetaDirectorioHTML(x)).join('');
-    resultados.innerHTML=`${activos.length?`<section class="directorio-seccion directorio-banners" aria-labelledby="directorio-banners-titulo"><h2 id="directorio-banners-titulo">Anuncios activos</h2>${activos.map(bannerDirectorioHTML).join('')}</section>`:''}${pagados.length||grupos.destacados.length?`<section class="directorio-seccion"><h2>Destacados</h2><p class="profesor-info">Publicidad · espacios destacados</p><div class="directorio-grilla">${pagados.map(a=>`<div class="directorio-publicidad"><span class="directorio-anuncio-marca">Destacado · Publicidad</span>${tarjetaCatalogoClase(a)}</div>`).join('')}${tarjetas(grupos.destacados)}</div></section>`:''}
+    resultados.innerHTML=`${activos.length?`<section class="directorio-seccion directorio-banners" aria-labelledby="directorio-banners-titulo"><h2 id="directorio-banners-titulo">Anuncios activos</h2>${activos.map(bannerDirectorioHTML).join('')}</section>`:''}${pagados.length||grupos.destacados.length?`<section class="directorio-seccion"><h2>Destacados</h2><p class="profesor-info">Publicidad · espacios destacados</p><div class="directorio-grilla">${pagados.map(a=>`<div class="directorio-publicidad">${tarjetaCatalogoClase(a)}</div>`).join('')}${tarjetas(grupos.destacados)}</div></section>`:''}
       <section class="directorio-seccion"><h2>Todos</h2>${grupos.normales.length?`<div class="directorio-grilla">${tarjetas(grupos.normales)}</div>`:!perfiles.length?`<div class="directorio-vacio"><p>Todavía no hay perfiles en tu universidad</p><button type="button" class="clase-accion" data-directorio-crear>¿Haces clases o vendes material? Crea tu perfil</button></div>`:grupos.destacados.length?'':'<p class="directorio-vacio">Prueba con otro ramo o tipo de apoyo.</p>'}</section>`;
     resultados.querySelectorAll('[data-directorio-perfil]').forEach(b=>b.addEventListener('click',()=>{
       const p=perfiles.find(p=>p.id===b.dataset.directorioPerfil),hoja=raiz.closest('.modal-sheet'),scroll=hoja?.scrollTop||0;if(p){limpiarObservacion();abrirPerfilDirectorio(p,{raiz,tenant,anuncios,volver:()=>{if(!vigente())return;raiz.querySelector('.directorio-clases').hidden=false;resultados.hidden=false;const detalle=raiz.querySelector('.directorio-perfil-abierto');if(detalle)detalle.remove();pintar();const card=[...resultados.querySelectorAll('[data-directorio-perfil]')].find(b=>b.dataset.directorioPerfil===p.id);card?.focus({preventScroll:true});if(hoja)hoja.scrollTop=scroll;}});}
@@ -211,7 +223,7 @@ function abrirPerfilApoyo(p,{raiz,tenant,anuncioId=null,volver}){
       if(!enlace)throw Error('sin contacto');
       registrarEventoDirectorio(p.id,'contacto',tenant,{canal,anuncioId});
       if(!(typeof enAppNativa==='function'&&enAppNativa()&&typeof abrirFuera==='function'&&abrirFuera(enlace)))window.location.assign(enlace);
-    }catch(e){if(vigente())aviso.textContent='No pudimos abrir el contacto. Vuelve a intentarlo.';}
+    }catch(e){if(vigente())aviso.textContent='No pudimos abrir el contacto. Intenta de nuevo.';}
     finally{if(vigente())b.disabled=false;}
   }));
   perfil.querySelectorAll('[data-ir-anuncio]').forEach(b=>b.addEventListener('click',()=>{

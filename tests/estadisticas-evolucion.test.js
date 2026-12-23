@@ -48,10 +48,30 @@ assert(colores.includes('<strong class="bad" style="color:'+run('getColor(3)')+'
 assert(colores.includes('<strong class="warn" style="color:'+run('getColor(4.5)')+'">4,50</strong>'));
 assert(colores.includes('<strong class="good" style="color:'+run('getColor(6)')+'">6,00</strong>'));
 assert(colores.includes('Promedio 5,0 <span class="es-sube">↑ +0,10 puntos</span>'));
+// El detalle del punto tocado no agrega «puntos» a «Sin cambio» ni a «Primer promedio».
+ctx.__detalle=[null,0,.1].map((delta,i)=>({nombre:'Control '+i,ramo:'Sintético',nota:5,valor:5+i/10,delta,fecha:'2026-10-2'+i,tiempo:new Date(2026,9,20+i).getTime(),origen:'evaluacion'}));
+const detalles=[...run("rangoEvolucionStats='semestre';cacheEvolucionStats={clave:JSON.stringify([S.tenant,S.ramos]),puntos:__detalle};contenidoEvolucionStatsHTML()").matchAll(/data-detalle="([^"]*)"/g)].map(m=>m[1]);
+assert.equal(detalles.length,3);
+assert(detalles[0].endsWith(' · Primer promedio'),detalles[0]);
+assert(detalles[1].endsWith(' · Nota 5,00 · Sin cambio'),detalles[1]);
+assert(detalles[2].endsWith(' · +0,10 puntos'),detalles[2]);
+assert(!detalles.join('|').includes('Sin cambio puntos'));
 const contorno=run('contornoAvanceStatsHTML(36)');assert(contorno.includes('stroke-dasharray="36 100"'));assert(contorno.includes('pathLength="100"'));assert(!contorno.includes('anillo'));assert(contorno.includes('36%'));
 // El rango no vuelve a pedir datos ni repinta otros bloques ni mueve el scroll.
-const scroll={scrollTop:411},zona={innerHTML:'',closest:()=>scroll,querySelector:()=>({focus(o){assert.equal(o.preventScroll,true)}})};
-ctx.document.getElementById=id=>{assert.equal(id,'stats-evolucion-contenido');return zona;};run('enlazarGraficosEvolucion=()=>{}');const antes=run('JSON.stringify(S)');run("cambiarRangoEvolucionStats('mes')");assert.equal(scroll.scrollTop,411);assert.equal(run('JSON.stringify(S)'),antes);
+// La tarjeta vive en Inicio y en Estadísticas: el rango repinta las dos (antes
+// un id repetido hacía que Estadísticas cambiara la de Inicio) y el foco vuelve
+// solo a la que se tocó.
+const scroll={scrollTop:411},focos=[];
+const zonaFalsa=nombre=>({innerHTML:'',closest:sel=>sel==='.scroll'?scroll:null,querySelector:()=>({focus(o){assert.equal(o.preventScroll,true);focos.push(nombre);}})});
+const zonaInicio=zonaFalsa('inicio'),zona=zonaFalsa('stats');
+ctx.document.querySelectorAll=sel=>{assert.equal(sel,'[data-evolucion-contenido]');return [zonaInicio,zona];};
+const botonStats={closest:sel=>{assert.equal(sel,'[data-evolucion-contenido]');return zona;}};ctx.__boton=botonStats;
+run('enlazarGraficosEvolucion=()=>{}');const antes=run('JSON.stringify(S)');run("cambiarRangoEvolucionStats('mes',__boton)");assert.equal(scroll.scrollTop,411);assert.equal(run('JSON.stringify(S)'),antes);
+assert(zona.innerHTML&&zona.innerHTML===zonaInicio.innerHTML,'las dos tarjetas quedan con el mismo rango');
+assert.deepEqual(focos,['stats'],'el foco vuelve a la tarjeta tocada, no a la de Inicio');
+assert(/data-args="\[&quot;semana&quot;,&quot;\$this&quot;\]"/.test(zona.innerHTML),'el botón se pasa a sí mismo');
+assert(!/id="stats-evolucion-contenido"|id="stats-evolucion-hitos"/.test(run('tarjetaEvolucionStatsHTML(5)')),'sin id repetibles en las zonas');
+assert(/id="home-evolucion-titulo"/.test(run("tarjetaEvolucionStatsHTML(5,null,'','home')"))&&/id="stats-evolucion-titulo"/.test(run('tarjetaEvolucionStatsHTML(5)')),'Inicio y Estadísticas con títulos propios');
 const html=zona.innerHTML;run("cambiarRangoEvolucionStats('invalido');cambiarRangoEvolucionStats('carrera')");assert.equal(zona.innerHTML,html);
 // Cache de lectura: alternar rangos no vuelve a recorrer cientos de notas.
 calcular([ramo('Muchos',10,[cat('Pruebas',100,Array.from({length:200},(_,i)=>nota('Nota '+i,4+i%3)))])]);run('cacheEvolucionStats=null;var gpaReal=gpa,cuentasGpa=0;gpa=r=>{cuentasGpa++;return gpaReal(r)};modeloEvolucionStats()');assert.equal(run('cuentasGpa'),200);run('modeloEvolucionStats();contenidoEvolucionStatsHTML()');assert.equal(run('cuentasGpa'),200);run('S.ramos[0].categorias[0].notas[0].valor=7;modeloEvolucionStats()');assert.equal(run('cuentasGpa'),400);

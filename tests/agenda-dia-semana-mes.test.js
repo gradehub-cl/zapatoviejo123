@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // Agenda Evaluaciones | Horario (antes Día | Semana | Mes): vistas, día en orden, evaluaciones
 // sobre el horario y grilla del mes. Solo datos sintéticos.
 const fs=require('fs'),vm=require('vm'),path=require('path');
@@ -47,6 +48,11 @@ run("agendaVista='evaluaciones'");
 run('esCuentaProfesor=()=>true');
 chk('el profesor sigue con la lista, sin pestañas',run('pintarVistaAgenda()')==='lista'&&get('agenda-vista').hidden===true);
 run('esCuentaProfesor=()=>false');
+const etiq=sala=>run(`etiquetaClaseSemana({ramo:{nombre:'R'},bloque:{tipo:'Cátedra'},clase:{inicio:'08:20',fin:'09:30',sala:${JSON.stringify(sala)}}},'lunes')`);
+chk('VoiceOver: «Sala B12» no se lee «sala Sala B12»',!/sala Sala/i.test(etiq('Sala B12'))&&/, Sala B12/.test(etiq('Sala B12')));
+chk('VoiceOver: «Lab 3» no se lee «sala Lab 3»',!/sala Lab/i.test(etiq('Lab 3'))&&/, Lab 3/.test(etiq('Lab 3')));
+chk('VoiceOver: «K201» sigue diciendo «Sala K201»',/, Sala K201$/.test(etiq('K201')));
+chk('VoiceOver: sin sala no agrega nada',!/sala/i.test(etiq('')));
 
 console.log('\n=== Día ===');
 let dia=run(`diaAgendaHTML('2026-11-18',${AHORA})`);
@@ -232,6 +238,32 @@ chk('con fecha tampoco aparece en la lista, día ni mes',run(`!agendaEvents().so
 run('S.ramos[0].faltas.cantidad=7');
 chk('si la eximición deja de aplicar el examen reaparece con su horario',run(
   "agendaEvents().some(e=>e.cat.id==='fe3'&&e.hora==='16:30')"));
+
+console.log('\n=== Clases terminadas: sin clases por delante, ni en la semana ni en el widget ===');
+// Señal de cierre: el Wrapped del semestre visto en este teléfono (amigos-pantalla).
+run(`S=normalize(${JSON.stringify({tenant:'uc',ramos:[{id:'t1',nombre:'Ramo sintético',color:'#3b82f6',gates:[],
+  horario:[{id:'tb',dias:['L','W','V'],inicio:'08:20',fin:'09:30',tipo:'Cátedra',sala:'B12'}],
+  categorias:[{id:'tc',nombre:'Control 4',peso:100,directNota:true,fecha:'2026-11-18',hora:'10:00',notas:[]}]}]})})`);
+run("clasesTerminadas=()=>true");
+const diaTerminado=run(`diaAgendaHTML('2026-11-18',${AHORA},{conPendientes:false})`);
+chk('hoy ya no pinta la clase de siempre',!/Cátedra · 08:20/.test(diaTerminado));
+chk('la evaluación de hoy sigue',/Control 4/.test(diaTerminado));
+chk('una semana pasada se ve como fue',run(`bloquesSemanaHorario(S.ramos,'2026-11-09',${AHORA})`).get('L')?.length===1);
+const resumenW=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
+chk('el widget no trae próxima clase',resumenW.proximaClase===null&&resumenW.clasesProximas.length===0);
+chk('y sabe por qué está vacío',resumenW.clasesTerminadas===true);
+run("clasesTerminadas=()=>false");
+const resumenN=run(`JSON.parse(JSON.stringify(resumenParaWidgets(${AHORA})))`);
+chk('sin cierre, todo como antes',resumenN.clasesProximas.length>0&&!('clasesTerminadas' in resumenN)&&/Cátedra/.test(run(`diaAgendaHTML('2026-11-20',${AHORA},{conPendientes:false})`)));
+
+console.log('\n=== Dos evaluaciones a la misma hora ===');
+{
+  const ev=(id,hora)=>`{fecha:'2026-11-18',hora:'${hora}',ramo:S.ramos[0],cat:{id:'${id}',nombre:'${id}',peso:10,notas:[]},pending:true,notas:[]}`;
+  const estilos=evs=>[...run(`horarioSemanaHTML(S.ramos,${AHORA},{eventos:[${evs}]})`).matchAll(/class="horario-semana-eval"[^>]*style="([^"]*)"/g)].map(m=>m[1]);
+  const juntas=estilos([ev('uno','08:20'),ev('dos','08:20')].join());
+  chk('van lado a lado, sin taparse',juntas.length===2&&/left:calc\(0\*100%\/2\)/.test(juntas[0])&&/left:calc\(1\*100%\/2\)/.test(juntas[1])&&juntas.every(x=>/width:calc\(100%\/2\)/.test(x)));
+  chk('si no se topan, cada una usa todo el ancho',estilos([ev('uno','08:20'),ev('dos','15:00')].join()).every(x=>!/width/.test(x)));
+}
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
 process.exit(fail?1:0);

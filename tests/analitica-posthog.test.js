@@ -52,7 +52,8 @@ console.log('\n=== login y signup: primero identify, después el evento ===');
     capture:(ev,p)=>llamadas.push(['capture',ev,p])};
   // PostHog todavía no carga: todo queda en la cola.
   vm.runInContext(`registrarEntradaAnalitica('login',{origen:'calculadora'})`,c5);
-  chk('sin PostHog cargado, nada se pierde: queda en la cola',llamadas.length===0&&vm.runInContext('_analiticaPropiaCola.length',c5)===2);
+  // identify, el evento y el pedido de flags de las pruebas A/B (desde 19-12-2026).
+  chk('sin PostHog cargado, nada se pierde: queda en la cola',llamadas.length===0&&vm.runInContext('_analiticaPropiaCola.length',c5)===3);
   c5.__ph=ph;vm.runInContext('_analiticaPropia=__ph;_analiticaPropiaEstado="lista";_analiticaPropiaCola.splice(0).forEach(f=>f(__ph));',c5);
   const orden=llamadas.map(l=>l[0]==='capture'?l[1]:l[0]).join(',');
   chk('la cola respeta el orden identify → register → login',orden==='identify,register,login');
@@ -108,6 +109,14 @@ chk('si falla la carga descarta los eventos pendientes sin intentar una copia al
     sdk.status===200&&pedido?.url===cdn&&sdk.headers.get('access-control-allow-origin')==='*');
   const anterior=await reenviar(new Request('https://gradehub.cl/ds/lib.js'),'lib.js',pedir);
   chk('las apps publicadas conservan el acceso en la ruta anterior',anterior.status===200&&pedido?.url===cdn);
+  const cacheSdk=sdk.headers.get('cache-control')||'',cacheAnterior=anterior.headers.get('cache-control')||'';
+  chk('la librería con versión se guarda un año sin revalidar',
+    cacheSdk.includes('max-age=31536000')&&cacheSdk.includes('immutable'));
+  chk('lib.js sin versión sigue con un día y sin immutable',
+    cacheAnterior.includes('max-age=86400')&&!cacheAnterior.includes('immutable'));
+  const fallo=await reenviar(new Request(script.src),`lib-${version}.js`,async()=>new Response('error',{status:500}));
+  chk('si la CDN falla responde 502 sin guardar en caché',
+    fallo.status===502&&fallo.headers.get('cache-control')==='no-store');
   const url='https://gradehub.cl/ds/e/';
   const evento={event:'evento_sintetico',properties:{token:clave,distinct_id:'cuenta-sintetica'}};
   const lote=JSON.stringify({api_key:clave,batch:[evento],sent_at:'2026-12-13T18:00:00Z'});

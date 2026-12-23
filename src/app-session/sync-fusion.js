@@ -57,12 +57,19 @@ function revSync(x){return objetoSync(x)&&Number.isInteger(x._rev)?x._rev:null;}
 // pestaña haya subido entremedio.
 // undefined = esta pestaña todavía no la conoce y la lee del disco.
 let _baseSesion;
+// Y la del disco se lee UNA vez, junto con S (abajo, al cargar este archivo).
+// Mientras la pestaña esperaba su primera lectura de la nube se releía en cada
+// uso: si otra pestaña subía entremedio, el S de antes quedaba comparado con una
+// base que ya traía la nota nueva, y eso se leía como «la borré acá».
+let _baseDisco;
+function leerBaseDelDisco(){
+  try{const b=JSON.parse(localStorage.getItem(SYNC_BASE_KEY)||'null');return b&&objetoSync(b.data)?b:null;}
+  catch(e){return null;}
+}
 function leerBaseSync(uid){
-  if(_baseSesion!==undefined)return _baseSesion&&_baseSesion.owner===uid?_baseSesion.data:null;
-  try{
-    const b=JSON.parse(localStorage.getItem(SYNC_BASE_KEY)||'null');
-    return b&&b.owner===uid&&objetoSync(b.data)?b.data:null;
-  }catch(e){return null;}
+  if(_baseSesion===undefined&&_baseDisco===undefined)_baseDisco=leerBaseDelDisco();
+  const b=_baseSesion!==undefined?_baseSesion:_baseDisco;
+  return b&&b.owner===uid?b.data:null;
 }
 function guardarBaseSync(uid,data){
   // Copia profunda: S suele compartir objetos con `data` (la nube recién
@@ -70,26 +77,50 @@ function guardarBaseSync(uid,data){
   _baseSesion=data&&uid?{owner:uid,data:clonarSync(data)}:null;
   // Firmada y fusionada con lo de otra pestaña (pestanas.js): el S que se
   // acaba de subir puede no traer todavía lo que la otra anotó.
-  try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){}
+  // Si S no cabe en el disco, la base tampoco avanza: S vieja junto a una base
+  // nueva se leía, al reabrir, como «lo borré en este dispositivo», y la nota ya
+  // respaldada se borraba también de la nube. La pareja anterior sigue calzando.
+  try{if(typeof escribirEstadoEnDisco==='function')escribirEstadoEnDisco();else localStorage.setItem(STORAGE_KEY,JSON.stringify(S));}catch(e){return;}
   escribirBaseEnDisco();
 }
 // La llama también save(), justo después de escribir S.
 function escribirBaseEnDisco(){
-  if(_baseSesion===undefined)return;
+  // Antes de la primera sincronización, S va con la base con que se cargó.
+  const b=_baseSesion===undefined?_baseDisco:_baseSesion;
+  if(_baseSesion===undefined&&!b)return;
   try{
-    if(_baseSesion)localStorage.setItem(SYNC_BASE_KEY,JSON.stringify(_baseSesion));
+    if(b)localStorage.setItem(SYNC_BASE_KEY,JSON.stringify(b));
     else localStorage.removeItem(SYNC_BASE_KEY);
   }catch(e){}
 }
 // Quien escribe la base directo en el disco (registro, restaurar una copia
 // apartada, cerrar sesión) hace que esta pestaña la vuelva a leer de ahí.
-function olvidarBaseSesion(){_baseSesion=undefined;}
+function olvidarBaseSesion(){_baseSesion=_baseDisco=undefined;}
+_baseDisco=leerBaseDelDisco();
 
 // La base pasa por normalize() con el código de hoy, igual que la copia local y
 // la nube (como completoPestana). Si no, lo que normalize rellena tras una
 // actualización (créditos, reglas del catálogo) contaba como editado en este
 // dispositivo y un ramo borrado o archivado en otro volvía a aparecer.
 function baseNormalizadaSync(base){return base?normalize({...freshState(),...clonarSync(base)}):null;}
+// Una subida cuya respuesta no llegó (se cortó la red, el teléfono suspendió la
+// app) pudo quedar escrita igual. La base no avanzaba, el intento siguiente
+// chocaba con la copia propia como si fuera de otro dispositivo, y una nota
+// borrada entremedio volvía a aparecer. Se recuerdan los envíos sin respuesta:
+// si la nube tiene exactamente uno de ellos, esa es la base.
+let _enviosInciertos=[];
+function anotarEnvioIncierto(uid,data){_enviosInciertos=[..._enviosInciertos.filter(e=>e.uid===uid),{uid,data}].slice(-4);}
+function reconocerEnvioPropio(uid,cloud){
+  const mio=_enviosInciertos.find(e=>e.uid===uid&&igualSync(e.data,cloud));
+  _enviosInciertos=[];
+  if(!mio)return false;
+  guardarBaseSync(uid,mio.data);
+  return true;
+}
+// Lo de este dispositivo también: una nota recién anotada no trae los campos que
+// normalize() completa (fecha, hora…), así que frente a la base normalizada
+// parecía editada, y borrarla en otro dispositivo no servía: volvía a aparecer.
+function localNormalizadoSync(local){return normalize({...freshState(),...clonarSync(local)});}
 // Al entrar con la caché de la misma cuenta. `nube` ya viene normalizada;
 // `crudo` es la fila tal como llegó, para revisar sus ids.
 function reconciliarAlEntrar(uid,local,nube,crudo){
@@ -112,7 +143,7 @@ function reconciliarAlEntrar(uid,local,nube,crudo){
     // notas. Se hace lo de antes: manda la nube.
     return {estado:nube,subir:false};
   }
-  const fusion=normalize({...freshState(),...fusionarSync(baseNormalizadaSync(base),local,nube)});
+  const fusion=normalize({...freshState(),...fusionarSync(baseNormalizadaSync(base),localNormalizadoSync(local),nube)});
   return {estado:fusion,subir:!igualSync(sinRevSync(fusion),nubeSinRev)};
 }
 function idsCompletosSync(doc){
@@ -148,6 +179,11 @@ function conciliarNotaEditadaSync(f,b,l,n){
   }
   if('calificacionConceptual' in out&&![l,n,b].some(x=>x&&misma(x,out)))delete out.calificacionConceptual;
   const fuentes=[l,n,b].filter(x=>x&&misma(x,out));
+  // La app hasta la 1.0.1 no conoce `canvasId` y lo bota al guardar. Nadie lo
+  // quita a mano: mientras la nota sea la misma, vuelve (si no, Canvas la ofrece
+  // otra vez como nueva).
+  const conCanvas=Number.isFinite(out.valor)&&!out.canvasId&&fuentes.find(x=>x.canvasId);
+  if(conCanvas)out.canvasId=conCanvas.canvasId;
   // La fusión por campos puede combinar el total de un lado y los puntos
   // del otro. Conserva una conversión completa de la calificación elegida.
   const fuentePuntos=elegida||fuentes.find(x=>mismosPuntos(x,out))||
@@ -241,14 +277,64 @@ function emparejarNotasSync(base,local,nube){
   return {base:renombrar(base),local:renombrar(local)};
 }
 
+// El mismo ramo agregado en dos dispositivos antes de sincronizar (a la salida
+// de la toma, o con el celular sin red) tiene un id distinto en cada uno, y la
+// fusión dejaba los dos. Igual con la misma clase del horario o la misma toma.
+// El de este dispositivo toma los ids del de la nube y se fusionan como uno
+// solo. Nunca si hay dudas: solo ramos nuevos en ambos lados, únicos con ese
+// nombre y universidad, y con las mismas evaluaciones (o ninguna en un lado).
+function emparejarNuevosSync(base,local,nube){
+  if(!objetoSync(local)||!objetoSync(nube))return {local,ids:new Map()};
+  const conId=a=>(Array.isArray(a)?a:[]).filter(x=>objetoSync(x)&&typeof x.id==='string');
+  const ids=new Map();
+  // Pares de elementos nuevos en cada lado con la misma clave, sin repetidos.
+  const pares=(b,l,n,clave)=>{
+    const B=new Set(conId(b).map(x=>x.id)),L=conId(l),N=conId(n);
+    const iL=new Set(L.map(x=>x.id)),iN=new Set(N.map(x=>x.id)),out=[];
+    for(const x of L){
+      if(B.has(x.id)||iN.has(x.id))continue;
+      const k=clave(x);if(!k)continue;
+      const y=N.filter(z=>clave(z)===k);
+      if(y.length!==1||L.filter(z=>clave(z)===k).length!==1||B.has(y[0].id)||iL.has(y[0].id))continue;
+      out.push([x,y[0]]);
+    }
+    return out;
+  };
+  const texto=v=>String(v??'').trim().toLowerCase();
+  const claveRamo=r=>{const n=typeof normRamo==='function'?normRamo(String(r.nombre||'')):texto(r.nombre);return n&&JSON.stringify([n,r.origen?.tenant||'']);};
+  const claveCat=c=>JSON.stringify([texto(c.nombre),Number(c.peso)||0,Number(c.slots)||1]);
+  const claveBloque=b=>JSON.stringify([b.dias,b.inicio,b.fin,b.sala||'',b.tipo||'']);
+  const claveToma=t=>t.fecha&&t.hora?t.fecha+' '+t.hora:'';
+  const enBase=objetoSync(base)?base:{};
+  for(const [x,y] of pares(enBase.tomasRamos,local.tomasRamos,nube.tomasRamos,claveToma))ids.set(x.id,y.id);
+  for(const [x,y] of pares(enBase.ramos,local.ramos,nube.ramos,claveRamo)){
+    const cx=conId(x.categorias),cy=conId(y.categorias),cats=pares([],cx,cy,claveCat);
+    const comunes=cx.filter(c=>cy.some(d=>d.id===c.id)).length;
+    if(cx.length&&cy.length&&(cx.length!==cy.length||cats.length+comunes!==cx.length))continue;
+    ids.set(x.id,y.id);
+    for(const [c,d] of cats)ids.set(c.id,d.id);
+  }
+  const NR=new Map(conId(nube.ramos).map(r=>[r.id,r])),BR=new Map(conId(enBase.ramos).map(r=>[r.id,r]));
+  for(const r of conId(local.ramos)){
+    const n=NR.get(ids.get(r.id)||r.id);
+    if(n)for(const [x,y] of pares(BR.get(r.id)?.horario,r.horario,n.horario,claveBloque))ids.set(x.id,y.id);
+  }
+  if(!ids.size)return {local,ids};
+  // Los ids también van en reglas, ausencias y llaves: se cambian donde estén.
+  const cambiar=v=>typeof v==='string'?(ids.get(v)||v):Array.isArray(v)?v.map(cambiar)
+    :objetoSync(v)?Object.fromEntries(Object.entries(v).map(([k,x])=>[ids.get(k)||k,cambiar(x)])):v;
+  return {local:{...local,ramos:cambiar(local.ramos),...(local.tomasRamos?{tomasRamos:cambiar(local.tomasRamos)}:{})},ids};
+}
+
 function fusionarSync(base,local,nube){
+  ({local}=emparejarNuevosSync(base,local,nube));
   ({base,local}=emparejarNotasSync(base,local,nube));
   const gana=base?'local':'nube';
   const fusion=conciliarEdicionesNotasSync(fusionarValorSync(base||undefined,local,nube,gana),base,local,nube);
   // El tipo de cuenta lo puede corregir el servidor. Una copia vieja del
   // teléfono no debe devolver a estudiante una cuenta ya convertida.
   if(objetoSync(fusion)&&objetoSync(nube)&&nube.tipoCuenta==='profesor')fusion.tipoCuenta='profesor';
-  return llevarRamosArchivadosSync(fusion,base);
+  return ordenarHistorialSync(llevarRamosArchivadosSync(fusion,base),base,local,nube);
 }
 // Archivar copia los ramos al historial con el mismo id y vacía `ramos`. Si en
 // otro dispositivo, que aún no veía el archivo, se anotó una nota en uno de esos
@@ -273,7 +359,9 @@ function llevarRamosArchivadosSync(fusion,base){
     // Lo que trae el archivo (nota oficial, cierre) gana si los dos lados
     // cambiaron el mismo campo; las notas nuevas de cualquiera se suman.
     const junto=fusionarValorSync(b,archivado,activo,'local');
-    lugar.h.ramos[lugar.i]=conciliarEdicionesNotasSync(junto,b,archivado,activo);
+    const queda=lugar.h.ramos[lugar.i]=conciliarEdicionesNotasSync(junto,b,archivado,activo);
+    // Una pauta publicada después se completó en cada copia con ids distintos.
+    if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(queda);
     tocados.add(lugar.h);
     return false;
   });
@@ -283,19 +371,75 @@ function llevarRamosArchivadosSync(fusion,base){
   }
   return fusion;
 }
+// Lo que la fusión por id deja a medias en el historial (ensayo de marzo,
+// 22-12-2026):
+//   · El mismo semestre archivado en dos dispositivos eran dos carpetas, cada
+//     una con su id, y contaba dos veces en el promedio. Se juntan si comparten
+//     ramos (son copias del mismo) o si las dos son nuevas, con la misma
+//     etiqueta. Queda la de id menor para que todos lleguen a lo mismo.
+//   · Lo que llega de otro dispositivo quedaba al final, y el primero del
+//     historial es «tu semestre anterior» para Inicio, el armador y el Wrapped.
+//   · El promedio guardado de una carpeta corregida en los dos lados.
+function ordenarHistorialSync(fusion,base,local,nube){
+  if(!objetoSync(fusion)||!Array.isArray(fusion.historial))return fusion;
+  const lista=(d,k)=>objetoSync(d)&&Array.isArray(d[k])?d[k].filter(x=>objetoSync(x)&&typeof x.id==='string'):[];
+  const porId=a=>new Map(a.map(x=>[x.id,x]));
+  const enBase=porId(lista(base,'historial')),activosBase=porId(lista(base,'ramos'));
+  const ramosDe=h=>porId(lista(h,'ramos')),recalcular=new Set();
+  const carpetas=[];
+  for(const h of fusion.historial){
+    const gemela=objetoSync(h)&&typeof h.id==='string'&&!h.manual&&carpetas.findIndex(c=>objetoSync(c)&&typeof c.id==='string'&&!c.manual&&c.label===h.label&&
+      (lista(h,'ramos').some(r=>ramosDe(c).has(r.id))||(base&&!enBase.has(c.id)&&!enBase.has(h.id))));
+    if(typeof gemela!=='number'||gemela<0){carpetas.push(h);continue;}
+    const c=carpetas[gemela],otros=ramosDe(h),propios=ramosDe(c);
+    const junta={...h,...c,id:c.id<h.id?c.id:h.id,
+      ramos:(c.ramos||[]).map(r=>objetoSync(r)&&otros.has(r.id)?juntarArchivadosSync(activosBase.get(r.id),r,otros.get(r.id)):r)
+        .concat((h.ramos||[]).filter(r=>!objetoSync(r)||!propios.has(r.id)))};
+    carpetas[gemela]=junta;recalcular.add(junta);
+  }
+  const deLocal=porId(lista(local,'historial')),deNube=porId(lista(nube,'historial'));
+  for(const h of carpetas)if(objetoSync(h)&&deLocal.has(h.id)&&deNube.has(h.id)&&!igualSync(h,deLocal.get(h.id))&&!igualSync(h,deNube.get(h.id)))recalcular.add(h);
+  if(typeof recomputeHistGpa==='function')recalcular.forEach(h=>{if((h.ramos||[]).length)recomputeHistGpa(h);});
+  if(typeof ordenSemestre==='function'){
+    // Un nombre escrito a mano no tiene período: se queda en su lugar.
+    const orden=h=>{const o=objetoSync(h)?ordenSemestre(h.label):null;return Number.isFinite(o)?o:null;};
+    const conPeriodo=carpetas.filter(h=>orden(h)!==null).sort((a,b)=>orden(b)-orden(a));
+    fusion.historial=carpetas.map(h=>orden(h)===null?h:conPeriodo.shift());
+  }else fusion.historial=carpetas;
+  if(typeof sellarPeriodoRamos==='function'&&!(fusion.ramos||[]).length)sellarPeriodoRamos(fusion);
+  return fusion;
+}
+function juntarArchivadosSync(b,x,y){
+  const r=conciliarEdicionesNotasSync(fusionarValorSync(b,x,y,'local'),b,x,y);
+  if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(r);
+  return r;
+}
 function fusionarValorSync(b,l,n,gana){
   if(igualSync(l,n))return l;
   if(b!==undefined&&igualSync(l,b))return n;     // solo cambió la nube
   if(b!==undefined&&igualSync(n,b))return l;     // solo cambió este dispositivo
+  // Nuevo en los dos lados y vacío en uno: la fecha que se puso acá no la borra
+  // la misma nota creada allá sin fecha.
+  if(gana==='local'&&b===undefined&&(l==null)!==(n==null))return l==null?n:l;
   if(objetoSync(l)&&objetoSync(n))return fusionarObjetoSync(objetoSync(b)?b:{},l,n,gana);
   if(Array.isArray(l)&&Array.isArray(n)&&l.concat(n).some(x=>objetoSync(x)&&typeof x.id==='string'))
     return fusionarListaSync(Array.isArray(b)?b:[],l,n,gana);
   return gana==='local'?l:n;
 }
+// Listas de textos donde cada elemento es una marca suelta (una ausencia
+// justificada, un ramo ya inscrito en la toma): marcar una en cada dispositivo
+// son dos marcas, no un choque en que gana uno. Las demás listas de textos
+// tienen orden o se eligen enteras y siguen como siempre.
+const CONJUNTOS_SYNC=new Set(['ausenciasJustificadas','inscritos']);
+function fusionarConjuntoSync(b,l,n){
+  const B=new Set(Array.isArray(b)?b:[]),L=new Set(l),N=new Set(n);
+  return [...new Set([...l,...n])].filter(x=>B.has(x)?L.has(x)&&N.has(x):true);
+}
 function fusionarObjetoSync(b,l,n,gana){
   const out={};
   for(const k of new Set([...Object.keys(l),...Object.keys(n)])){
-    if(k in l&&k in n)out[k]=fusionarValorSync(b[k],l[k],n[k],gana);
+    if(k in l&&k in n)out[k]=CONJUNTOS_SYNC.has(k)&&Array.isArray(l[k])&&Array.isArray(n[k])
+      ?fusionarConjuntoSync(b[k],l[k],n[k]):fusionarValorSync(b[k],l[k],n[k],gana);
     else if(k in l){if(!(k in b&&igualSync(l[k],b[k])))out[k]=l[k];}  // la nube lo quitó sin que acá se tocara: se va
     else if(!(k in b&&igualSync(n[k],b[k])))out[k]=n[k];
   }
@@ -308,6 +452,7 @@ function fusionarObjetoSync(b,l,n,gana){
 // evaluaciones independientes: unirlas daría dos pautas que suman 200%.
 function conciliarPautaSugeridaSync(b,l,n,out,gana){
   const desc=Math.max(b.pautaSugerida?.descartada||0,l.pautaSugerida?.descartada||0,n.pautaSugerida?.descartada||0);
+  const descAnterior=Math.max(b.pautaSugerida?.descartadaAnterior||0,l.pautaSugerida?.descartadaAnterior||0,n.pautaSugerida?.descartadaAnterior||0);
   const firma=r=>JSON.stringify([firmaPautaSugerida(r),catsDePauta(r.categorias).map(c=>c.id)]);
   const local=firma(l),nube=firma(n),base=firma(b);
   const contextoCambiado=r=>{
@@ -331,7 +476,7 @@ function conciliarPautaSugeridaSync(b,l,n,out,gana){
       const fusionada=porId.get(c.id);
       if(!fusionada)return c;
       const resultado={...c,notas:fusionada.notas};
-      for(const campo of ['fecha','hora','fechaOrigen','horaOrigen','fechaQuitada','horaQuitada']){
+      for(const campo of ['fecha','hora','sala','fechaOrigen','horaOrigen','fechaQuitada','horaQuitada']){
         if(campo in fusionada)resultado[campo]=fusionada[campo];
         else delete resultado[campo];
       }
@@ -347,6 +492,7 @@ function conciliarPautaSugeridaSync(b,l,n,out,gana){
     }
   }
   if(desc)out.pautaSugerida={...out.pautaSugerida,descartada:desc};
+  if(descAnterior)out.pautaSugerida={...out.pautaSugerida,descartadaAnterior:descAnterior};
 }
 // Ramos, categorías, notas y semestres archivados se emparejan por id. El
 // orden es el de este dispositivo; lo que llegó de otro va al final.

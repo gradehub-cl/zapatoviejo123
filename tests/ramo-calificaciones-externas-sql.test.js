@@ -75,6 +75,25 @@ const externa=(o)=>q(`insert into ramo_calificaciones_externas(fuente,lote,tenan
  await assert.rejects(externa({periodo}),/check/,'una fila sin ninguna respuesta no entra');
  await assert.rejects(externa({periodo:'2026',facilidad:3}),/check/);
 
+ // Ficha del profe (19-12): estrellas y etiquetas externas, ponderadas.
+ await db.exec('delete from profesor_ocultos');
+ for(const f of ['profesor_etiquetas_publicas','ramo_calificaciones_externas_profe','ramo_calificaciones_externas_profe'])await db.exec(read(`supabase/${f}.sql`));
+ const ext=(o)=>q(`insert into ramo_calificaciones_externas(fuente,lote,tenant,ramo_clave,docente,periodo,recomienda_nivel,estrellas,profe_etiquetas)
+  values('facebook','prueba','uc','tst300',$1,$2,$3,$4,$5)`,[o.docente,o.periodo,o.nivel??null,o.estrellas,o.tags||[]]);
+ await ext({docente:'Pedro Sintético',periodo,nivel:3,estrellas:5,tags:['motiva','paciente']});
+ await ext({docente:'Pedro Sintético',periodo:atras(2),nivel:3,estrellas:4,tags:['motiva']});
+ await ext({docente:'Pedro Sintético',periodo:atras(1),nivel:1,estrellas:1});
+ await soy(1);r=await resumen('TST300');
+ let pe=r.docentes.find(x=>x.nombre==='Pedro Sintético').estrellas;
+ assert.equal(pe.total,3);
+ // (0,5·5 + 0,32·4 + 0,4·1) / 1,22 = 3,4
+ assert.equal(Number(pe.promedio),3.4,'promedio ponderado por antigüedad');
+ assert.deepEqual(pe.etiquetas,[{id:'motiva',n:2}],'etiquetas del profe desde el piso (2 en este test)');
+ await comoAdmin();
+ await assert.rejects(ext({docente:'Pedro Sintético',periodo,estrellas:6}),/check/);
+ await assert.rejects(ext({docente:'Pedro Sintético',periodo,estrellas:3,tags:['mucha_lectura']}),/check/,'solo etiquetas de la lista del profe');
+ await assert.rejects(ext({docente:null,periodo,estrellas:3}),/check/,'estrellas sin profe no');
+
  // El lote de Facebook se aplica y es reaplicable.
  await db.exec(read('supabase/ramo_calificaciones_externas_facebook.sql'));
  await db.exec(read('supabase/ramo_calificaciones_externas_facebook.sql'));

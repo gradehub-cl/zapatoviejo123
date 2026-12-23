@@ -1,7 +1,13 @@
-# Ficha de la App Store — BORRADOR
+# Ficha de la App Store
 
-> **BORRADOR para revisión (Claude / Lucas).** Nada de esto está cargado en App
-> Store Connect. Textos en español de Chile, basados solo en lo que la app hace
+> **La app está publicada** (1.0 el 9-dic-2026; 1.0.3 el 18-dic). Lo que manda es
+> lo cargado en App Store Connect, y no calza del todo con este archivo: al
+> 22-dic la descripción pública dice «PAUTA» donde aquí dice «PROGRAMA» y trae una
+> sección de Amigos que aquí falta. Antes de pegar algo de aquí, compáralo con la
+> ficha pública. La **nota para el revisor** más nueva está en la rama `ios`
+> (`git show origin/ios:docs/app-store/ficha.md`, #1611).
+>
+> Textos en español de Chile, basados solo en lo que la app hace
 > hoy según el código (`src/`, `ios/`) y el `README.md`. Los límites de
 > caracteres se contaron con espacios.
 
@@ -105,10 +111,8 @@ Fuente del criterio: research de marketing del 13-12-2026
 
 ## URLs
 
-- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes; el
-  correo de contacto `gradehub.app@gmail.com` está en `privacidad.html` y
-  `terminos.html`). Si Apple pide una página con contacto visible arriba, usar
-  `https://gradehub.cl/terminos.html` o agregar el correo a `preguntas.html`.
+- Soporte: `https://gradehub.cl/preguntas.html` (preguntas frecuentes, con el
+  correo de contacto `gradehub.app@gmail.com`, #1651).
 - Marketing: `https://gradehub.cl`
 - Política de privacidad: `https://gradehub.cl/privacidad.html` (ver `privacidad.md`).
 
@@ -116,7 +120,11 @@ Fuente del criterio: research de marketing del 13-12-2026
 
 `2026 GradeHub SpA`
 
-## Notas para el revisor (App Review Information → Notes) — borrador
+## Notas para el revisor (App Review Information → Notes)
+
+> **No pegar tal cual.** Es el borrador de noviembre, con el párrafo «Ads» y las
+> fechas vencidas. Partir de la versión de `ios` (ver arriba), que ya trae
+> corregido el punto del programa en PDF (22-dic-2026).
 
 Acordado con Lucas el 2026-11-17: **no se esconde nada al revisor**. Las
 campañas de los profesores se compran solo en la web; en la app no hay compras
@@ -181,6 +189,9 @@ Sin relación con ninguna universidad.
 
 ### Build 1.0 (17): lleva la versión B, Amigos y dos funciones nuevas
 
+> Escrito para la 1.0, ya publicada. La versión B sigue vigente en la app. El
+> párrafo «Syllabus upload» se corrigió el 22-dic-2026.
+
 El build de lanzamiento (el 17, que reemplaza al 14 del 5-dic) incluye la versión B (#1166, por decisión de
 Martín del 29-nov): **en iPhone, Inicio no recomienda clases y el interruptor
 «Usar mis notas para elegir anuncios» no aparece**. La frase «Ads» de arriba
@@ -193,7 +204,7 @@ Reemplazo del párrafo «Ads» y dos párrafos que se agregan después de «Sign
 ```
 Ads: the app shows ads for private tutoring classes, always labeled "Publicidad · Clase particular" (Spanish for "Ad · Private class"). In this version they appear only in the "Apoyo" tab, a catalog the student opens and searches; it is the same for every student of that university. Grades are not used to choose ads and no classes are recommended on the Home screen. Ads are managed by GradeHub directly with the tutors; the app has no purchases and no payment links. Contacting a tutor opens outside the app (WhatsApp, Instagram or a web link), and the class price shown is what the tutor charges the student for an in-person or one-to-one class.
 
-Syllabus upload: on a course screen, "Subir programa (PDF)" lets a signed-in student send the official course syllabus as a PDF so our team can check the grading scheme. The file is stored privately, reviewed by our team and never shown to other users. It does not contain the student's grades.
+Syllabus upload: on a course screen, "Subir programa (PDF)" lets a signed-in student send the official course syllabus as a PDF. Before uploading, a switch, "Permitir que Anthropic lea este PDF", is off by default; the file can only be uploaded if the student turns it on, and otherwise the grading weights are entered manually. The file is stored privately and sent to Anthropic (Claude) to extract the grading weights, which the student reviews before using. Our team does not review the file; besides the student, only administrators with two-factor authentication can open it. GradeHub does not append account details or grades.
 
 Control Center (iOS 18 or later): the "Calculadora de notas" control opens the grade calculator inside the app.
 
@@ -205,7 +216,7 @@ En español, de referencia:
 ```
 Anuncios: la app muestra anuncios de clases particulares, siempre marcados «Publicidad · Clase particular». En esta versión aparecen solo en la pestaña «Apoyo», un catálogo que la persona abre y busca; es el mismo para todos los estudiantes de esa universidad. Las notas no se usan para elegir anuncios y no se recomiendan clases en Inicio. Los anuncios los gestiona GradeHub directamente con los profesores; la app no tiene compras ni enlaces de pago. El contacto con el profesor se abre fuera de la app (WhatsApp, Instagram o un enlace web), y el precio que se ve es lo que el profesor le cobra al estudiante por una clase presencial o individual.
 
-Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF para que el equipo revise sus ponderaciones. El archivo queda guardado en privado, lo revisa el equipo y no se muestra a otras personas. No contiene las notas del estudiante.
+Programa del ramo: en la ficha de un ramo, «Subir programa (PDF)» permite a un estudiante con sesión enviar el programa oficial en PDF. Antes de subirlo hay un interruptor, «Permitir que Anthropic lea este PDF», que parte apagado: sin prenderlo no se sube y las ponderaciones se escriben a mano. El archivo queda guardado en privado y se envía a Anthropic (Claude) para extraer las ponderaciones, que el estudiante revisa antes de usarlas. El equipo no revisa el archivo; además del estudiante, solo pueden abrirlo administradores con segundo factor. GradeHub no adjunta datos de la cuenta ni notas.
 
 Centro de control (iOS 18 o posterior): el control «Calculadora de notas» abre la calculadora dentro de la app.
 
@@ -220,6 +231,71 @@ Antes de cargarla, verificar en el build que se envía: que estén #1161
 (sin compras en la app) y #1163 (interruptor de anuncios por notas), y que
 cada ruta nombrada exista con ese texto en la app.
 
+## Video de presentación (App Preview)
+
+Preparado en #1970. Lo sube una persona en App Store Connect, en la versión, junto
+a las capturas de 6,9". El issue sigue abierto y el repo no dice si ya se subió:
+míralo en App Store Connect antes de volver a cargarlo.
+
+- Archivo: `marca/app-preview/gradehub-app-preview.mp4` en el Mac de Martín
+  (`marca/` no va a git). Al lado, `gradehub-app-preview-sin-audio.mp4` (sin
+  pista de audio), `portada.jpg` (cuadro de los 5 s, el que Apple usa por
+  defecto como portada) y `hoja.jpg` (un cuadro cada 2,6 s).
+- Formato, según la [especificación de Apple](https://developer.apple.com/help/app-store-connect/reference/app-preview-specifications)
+  (revisada el 16-dic-2026): 886×1920 vertical (iPhone con Dynamic Island,
+  grande y mediana), 26 s (piden de 15 a 30), 30 fps, H.264 High 4.0 a
+  ~11 Mb/s (piden 10–12), `.mp4` de 36 MB (máximo 500 MB). El audio es una
+  pista estéreo AAC de 48 kHz **en silencio**: Apple reproduce el video sin
+  sonido y la música la elige Martín. Si App Store Connect rechaza la pista,
+  usar la versión sin audio.
+- Guion, el mismo orden de la bienvenida (#1969), con la app real de
+  `origin/main` y un semestre inventado (UC, Ingeniería Comercial, «Vale»):
+  1. «Sabe qué nota necesitas.» Del Inicio a Cálculo II: 3,7 y «Necesitas 4,2».
+  2. «Tus ramos ya traen su programa.» Agregar ramo, buscar «Probabilidad» y
+     abrir la ficha con las ponderaciones del programa.
+  3. «Anota una nota y mira cuánto te falta.» Un 5,8 en la Interrogación 3:
+     el ramo pasa a 4,3 y lo necesario baja a 3,2.
+  4. «Todo tu semestre en un solo lugar.» Notas desde Canvas, Agenda, Amigos
+     y Horario. La Malla no tiene una pantalla propia en la app (avance
+     curricular solo importa), por eso va el Horario.
+  5. Cierre: ícono, «GradeHub», «Tu semestre, más claro.» y «Requiere crear
+     una cuenta.» (Apple pide avisar en el video si la app exige iniciar sesión).
+- Sin marco de teléfono ni dedos (Apple: solo lo que está dentro de la app); el
+  punto que marca cada toque está permitido. No hay precios ni fechas de temporada.
+- Datos 100 % sintéticos y en modo local: Supabase y Analytics bloqueados,
+  sin cuentas. Canvas y Amigos responden con datos inventados, como en las
+  capturas de Amigos.
+
+**Cómo regenerarlo** (Node 22+, Chrome y ffmpeg en `~/.local/bin`), en `marca/app-preview/`:
+
+```bash
+mkdir -p /tmp/gh-main && git archive origin/main | tar -x -C /tmp/gh-main && node /tmp/gh-main/bin/compilar-js.js
+GH_RAIZ=/tmp/gh-main node capturar.mjs   # graba las 7 tomas cuadro a cuadro (~1 min)
+node renderizar.mjs                      # arma y codifica los dos .mp4 (~1 min)
+```
+
+`base.mjs` hace el onboarding y siembra las notas, `capturar.mjs` graba (el
+reloj queda fijo en el viernes 4-dic-2026, 11:20), `video.html` es el montaje
+(textos en `GUION`) y `node renderizar.mjs --cuadro N` saca un cuadro suelto
+para revisar. Antes de entregar una versión nueva, mirar cuadros cada 0,25 s
+del MP4 final: una transición que parte antes de tiempo deja un destello blanco.
+
+**Versión animada (v2)**, en `marca/app-preview/v2/`, mismo formato y guion,
+con la pantalla que se acerca a la nota, la parte clave que se despega y
+textos palabra a palabra:
+
+- `gradehub-tienda.mp4` (22 s): **la que va a App Store Connect.** Solo
+  grabación de la app; el movimiento es de cámara y no agrega nada que la app
+  no muestre.
+- `gradehub-promo.mp4` (24 s): para redes y la web, **no para la tienda.**
+  Agrega un teléfono en 3D y una intro y un cierre con las capas del ícono
+  animadas en Higgsfield (`v2/capas.mp4`, un clip de 5 s, 5 créditos). Apple
+  pide que el App Preview use solo grabación de la app (guía 2.3.4), y esto no
+  lo es.
+
+Se arma con `video2.html` y `node renderizar.mjs --v2 tienda` (o `promo`),
+sobre las mismas tomas de `capturar.mjs`.
+
 ## Pendiente de revisar
 
 - [ ] Que cada función nombrada siga visible en la versión iOS 1.0 (widgets,
@@ -228,4 +304,5 @@ cada ruta nombrada exista con ese texto en la app.
       (1320×2868) y `app-store/capturas-6.3/` (1206×2622). Al 7-dic App Store
       Connect pide como mínimo la de iPhone con Dynamic Island mediana
       (1206×2622 o 1179×2556); se suben las dos.
-- [ ] Si #1112 (Entrar con Apple) entra antes, mencionarlo en "Tus datos".
+- [ ] Entrar con Apple (#1112) ya está en la app y la descripción no lo menciona:
+      decidir si se agrega en "Tus datos".

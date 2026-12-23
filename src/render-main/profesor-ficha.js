@@ -7,16 +7,25 @@ function limpiarTextoProfesor(valor,maximo){
 
 
 let profesorSolicitud=0;
+// El período con que se opina de un ramo en curso y se informa a su profe: el
+// semestre de hoy o, si es de la TAV o el verano que se está cursando, «2027-v».
+// null si es de otro: un ramo de 2026-2 sin archivar no se opina en marzo.
+function periodoOpinion(r){
+  if(typeof periodoReporte!=='function')return semester();
+  const p=periodoReporte(r);
+  return p===semester()||(p&&p===codigoVeranoActual(S))?p:null;
+}
+function ramoEsDeEsteSemestre(r){return periodoOpinion(r)!==null;}
 function contextoDocente(r){
   const seccion=Number(r&&r.seccion);
-  if(!currentUser||!r||!S.ramos.includes(r)||!Number.isInteger(seccion)||seccion<1||seccion>999)return null;
-  return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:semester()};
+  if(!currentUser||!r||!S.ramos.includes(r)||!ramoEsDeEsteSemestre(r)||!Number.isInteger(seccion)||seccion<1||seccion>999)return null;
+  return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:periodoOpinion(r)};
 }
 function errorDocente(error){
   const mensaje=String(error&&error.message||'');
-  if(/no sincronizados/.test(mensaje))return 'Este ramo o sección aún no está sincronizado. Espera un momento y reintenta.';
+  if(/no sincronizados/.test(mensaje))return 'Este ramo o sección aún no está sincronizado. Espera un momento e intenta de nuevo.';
   if(/período no vigente/.test(mensaje))return 'Cambió el semestre. Vuelve a abrir la ficha para informar al profesor.';
-  return 'No pudimos conectar con el registro. Revisa tu conexión y reintenta.';
+  return 'No pudimos conectar con el registro. Revisa tu conexión e intenta de nuevo.';
 }
 const SEGUNDOS_NOMBRES=new Set('jose josé maria maría ignacio antonio andres andrés luis paz jesus jesús francisca javiera fernanda alejandra andrea cecilia ignacia isabel ines inés pablo tomas tomás agustin agustín ester esther del'.split(' '));
 function nombreCorto(n){
@@ -61,7 +70,7 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
   const abierta=calificacionAbiertaRamo(r);
   boton.innerHTML='<span aria-hidden="true">★</span><span>Calificar profesor</span>';
   if(!contexto){
-    if(!abierta)return;
+    if(!abierta||!ramoEsDeEsteSemestre(r))return;
     boton.innerHTML='<span aria-hidden="true">★</span><span>Calificar</span>';
     boton.hidden=false;boton.onclick=()=>abrirSeccionParaCalificar(r);return;
   }
@@ -71,10 +80,18 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
     const [d,ramo]=await Promise.all([consultarDocenteRamo(r),opinion]);if(!d||!vigente())return;
     docenteFichaActual=d;
     const {nombre,mio,calif,contexto}=d,quien=nombre||mio,mia=Number(calif.mi_estrellas)||0;
-    const nota=quien?htmlResumenCalificacion(calif):'',promedioAccesible=nota?`. Promedio ${Number(calif.promedio).toFixed(1)} de 5`:'';
-    raiz.innerHTML=quien?`${calif.puede_calificar===true&&(abierta||mia)?`<button type="button" aria-label="${esc(`Profesor ${quien}${promedioAccesible}. ${mia?'Editar tu calificación':'Calificar profesor'}`)}"><span>${esc(nombreCorto(quien))}${nota}</span></button>`:`<span>${esc(nombreCorto(quien))}${nota}</span>`}`:'';
+    const nota=quien?htmlResumenCalificacion(calif):'',promedioAccesible=nota?`. Promedio ${promedioCalificacionTexto(calif.promedio)} de 5`:'';
+    // Rediseño 2026-12 (Lucas): la línea bajo el título abre la ficha del profe
+    // (sus ramos y opiniones). Calificarlo sigue en el botón «Calificar».
+    const ficha=quien&&typeof fichaProfeDisponible==='function'&&fichaProfeDisponible();
+    const calificable=calif.puede_calificar===true&&(abierta||mia);
+    raiz.innerHTML=quien?`${ficha||calificable?`<button type="button" aria-label="${esc(`Profesor ${quien}${promedioAccesible}. ${ficha?'Ver su ficha':mia?'Editar tu calificación':'Calificar profesor'}`)}"><span>${esc(nombreCorto(quien))}${nota}</span>${ficha?'<svg class="ic ficha-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>':''}</button>`:`<span>${esc(nombreCorto(quien))}${nota}</span>`}`:'';
     const tocar=raiz.querySelector('button');
-    if(tocar)tocar.onclick=()=>{if(docenteFichaDeRamo(r)===d)abrirCalificarProfesor(r,contexto,d);};
+    if(tocar)tocar.onclick=()=>{
+      if(docenteFichaDeRamo(r)!==d)return;
+      if(ficha){if(typeof hojaResumenRamoActual!=='undefined')hojaResumenRamoActual=null;abrirFichaProfesor(quien,{r});}
+      else abrirCalificarProfesor(r,contexto,d);
+    };
     const faltaProfesor=abierta&&calif.puede_calificar===true&&!mia,faltaRamo=abierta&&ramo?.puede_calificar===true&&!ramo.mia;
     const texto=faltaProfesor&&faltaRamo?'Calificar':faltaRamo?'Calificar ramo':'Calificar profesor';
     boton.innerHTML=`<span aria-hidden="true">★</span><span>${texto}</span>`;
@@ -96,7 +113,7 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
 // siendo opcional para llevar el ramo; solo se necesita para identificar al profe.
 function abrirSeccionParaCalificar(r){
   const cuenta=currentUser&&currentUser.id,periodo=semester(),tenant=S.tenant;
-  if(!cuenta||!S.ramos.includes(r)||currentRamoId!==r.id)return;
+  if(!cuenta||!S.ramos.includes(r)||!ramoEsDeEsteSemestre(r)||currentRamoId!==r.id)return;
   // El horario puede escribir la sigla con prefijo: el de la FEN dice ENMEM1505.
   const prefijo=PREFIJO_SIGLA_HORARIO[tenant];
   const sigla=prefijo!=null?String(siglaDeRamo(r,tenant)||'').toUpperCase():'',codigo=(prefijo||'')+sigla;
@@ -157,7 +174,7 @@ function abrirSeccionParaCalificar(r){
       // El registro de profesores valida la sección contra user_ramos: no
       // consultarlo hasta que este cambio esté respaldado en la cuenta.
       const guardada=await respaldoAlDia();if(!vigente()||r.seccion!==seccion)return;
-      if(!guardada){mensaje.textContent='No pudimos guardar tu sección. Inténtalo de nuevo.';return;}
+      if(!guardada){mensaje.textContent='No pudimos guardar tu sección. Intenta de nuevo.';return;}
       const d=await consultarDocenteRamo(r);if(!vigente()||r.seccion!==seccion)return;
       if(!d||d.calif.puede_calificar!==true){mensaje.textContent='Por ahora no puedes calificar al profesor de esta sección.';return;}
       renderRamo();

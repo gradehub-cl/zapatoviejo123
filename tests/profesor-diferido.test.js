@@ -19,9 +19,9 @@ chk('el deploy lo publica y lo declara',/ marketplace\.js profesor\.js /.test(le
 const nombres=new Set();
 for(const f of orden['profesor.js'])for(const m of leer(f).matchAll(/^(?:async\s+)?function\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)/gm))nombres.add(m[1]||m[2]);
 const PERMITIDOS={
-  // Ya pasaron por cargarPanelProfesor(): renderProfesor y renderAdmin lo
-  // esperan antes de pintar; Alumnos se pinta después de la carga.
-  'src/marketplace/metricas-anuncios.js':['renderPanelProfesor','renderBorradorProfesor','presupuestoProfesorHTML','barrasDetalleClaseHTML','campanasSeCompranAqui'],
+  // Ya pasaron por cargarPanelProfesor(): renderProfesor, openEspacioProfesor y
+  // renderAdmin lo esperan antes de pintar; Alumnos se pinta después de la carga.
+  'src/marketplace/metricas-anuncios.js':['renderEspacioProfesor'],
   // renderAdmin espera la carga; olvidarPanelAdmin va con typeof.
   'src/marketplace/admin-entrada.js':['pintarPanelAdmin','olvidarPanelAdmin'],
   // Solo los pinta el panel de admin (admin-estadisticas.js), ya cargado.
@@ -45,6 +45,7 @@ for(const [bundle,fuentes] of Object.entries(orden)){
 }
 chk('fuera del panel solo se nombran funciones del panel después de cargarlo'+(fuera.length?': '+fuera.join(', '):''),!fuera.length);
 chk('el panel de admin también vive en profesor.js',['admin-clases','admin-estadisticas','admin-hoy','admin-pautas','admin-por-cobrar'].every(n=>orden['profesor.js'].includes('src/profesor/'+n+'.js')));
+chk('admin-pautas no muestra «pauta» en las diferencias (#1070)',!/· Pauta |revisar la pauta/.test(leer('src/profesor/admin-pautas.js')));
 chk('cerrar sesión no toca el estado del admin si nunca se abrió',/typeof olvidarPanelAdmin==='function'\)olvidarPanelAdmin\(\)/.test(leer('src/marketplace/admin-entrada.js'))&&!/alcanceFilasAdmin|vistaAdmin/.test(leer('src/marketplace/admin-entrada.js')));
 chk('verPreparacionCompartida pasa por conPanelProfesor',/conPanelProfesor\(\(\)=>verPreparacionCompartida/.test(leer('src/marketplace/alumnos-compartir.js')));
 chk('renderProfesor y renderAdmin esperan la carga antes de pintar',
@@ -54,7 +55,7 @@ chk('renderProfesor y renderAdmin esperan la carga antes de pintar',
 // El cargador: una sola petición, con la versión del commit, y un fallo deja reintentar.
 const fuente=leer('src/app/catalogo-carga.js');
 const ini=fuente.indexOf('function versionCargaDiferida'),fin=fuente.indexOf('function cargarMallasUC');
-const ini2=fuente.indexOf('let _panelProfesorPendiente'),fin2=fuente.indexOf('// El catálogo completo de la UC');
+const ini2=fuente.indexOf('const _diferidosPendientes'),fin2=fuente.indexOf('// El catálogo completo de la UC');
 async function probar(){
   const pedidos=[];let responder='ok';
   const ctx={globalThis:null,toasts:[],

@@ -227,6 +227,74 @@ console.log('\n=== Examen con pendientes anteriores o sin fecha (IIC1103, 2026-1
   chk('lo pendiente posterior al examen sigue sin suponerse',!!res.m2.margen);
 }
 
+console.log('\n=== El nombre de la evaluación es el de la Agenda ===');
+{
+  // Casilla de una categoría con varias: la Agenda dice «Control 2», no el
+  // nombre guardado de la casilla («Controles 2»).
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'ctl',nombre:'Controles',peso:100,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-20'}]}]}]}).ramos;`);
+  const ev=c.run('resumenParaWidgets(new Date(2026,9,6,12))').agenda.find(e=>e.ramoId==='k');
+  chk('el widget dice «Control 2» como la Agenda',!!ev&&ev.evaluacion==='Control 2'&&ev.evaluacion===c.run('nombreEventoAgenda(agendaEvents().find(e=>e.ramo.id==="k"&&e.nota))'));
+}
+
+console.log('\n=== Nada desactualizado: lo de hoy que ya empezó, recesos y volver a la app ===');
+{
+  const c=contexto(false);
+  c.run(`S.ramos=normalize({ramos:[{id:'k',nombre:'Química Sintética',color:'#000',gates:[],categorias:[
+    {id:'p1',nombre:'Prueba 1',peso:50,fecha:'2026-10-06',hora:'08:30',notas:[]},{id:'p2',nombre:'Prueba 2',peso:30,fecha:'2026-10-06',hora:'18:30',notas:[]},
+    {id:'ctl',nombre:'Controles',peso:20,slots:3,directNota:true,notas:[{id:'n2',slot:1,nombre:'Controles 2',fecha:'2026-10-20'}]}]}]}).ramos;`);
+  const r=c.run(`resumenParaWidgets(new Date('2026-10-06T12:00:00-03:00'))`);
+  chk('la prueba de hoy que ya empezó sale de la agenda y queda una sola vez, como «Falta la nota»',
+    !r.agenda.some(e=>e.evaluacion==='Prueba 1')&&r.pendientes.filter(p=>p.evaluacion==='Prueba 1'&&p.tipo==='sin-nota').length===1);
+  chk('la de hoy más tarde sigue siendo la próxima',r.agenda[0].evaluacion==='Prueba 2');
+  chk('el nombre de una casilla es el de la Agenda («Control 2»)',r.agenda.some(e=>e.evaluacion==='Control 2'));
+  chk('sin horario en ningún ramo lo dice',r.conHorario===false);
+  // Clases solo hasta diciembre: en enero la lista va vacía, pero horario hay.
+  chk('con horario y sin clases esta semana no dice que falta el horario',(()=>{
+    const x=c.run(`(()=>{S.ramos[0].horario=[{id:'b',dias:['L'],inicio:'08:00',fin:'09:00'}];const o=ramosConClasesEn;ramosConClasesEn=()=>[];
+      try{return resumenParaWidgets(new Date('2026-10-06T12:00:00-03:00'));}finally{ramosConClasesEn=o;}})()`);
+    return x.conHorario===true&&x.clasesProximas.length===0;})());
+
+  chk('un ramo cerrado con 4,3 va como aprobado, igual que en Inicio',c.run(`(()=>{S.ramos=normalize({ramos:[{id:'z',nombre:'Cerrado',color:'#000',gates:[],categorias:[{id:'u',nombre:'Prueba',peso:100,notas:[{id:'n',valor:4.3}]}]}]}).ramos;
+    return resumenParaWidgets(new Date(2026,9,6,12)).ramos[0].nivel;})()`)==='good');
+
+  const v=contexto(true);
+  v.run('publicarResumenWidgets()');v.correrTimers();
+  v.run('refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('volver a la app altiro no manda lo mismo otra vez',v.llamadas.guardar.length===1);
+  v.run('_widgetsPublicadoAt=0;refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('volver después de un rato pone al día los widgets',v.llamadas.guardar.length===2);
+  v.run('_widgetsPublicadoAt=0;S.onboardingDone=false;refrescarWidgetsAlVolver()');v.correrTimers();
+  chk('sin sesión, volver a la app no toca los widgets',v.llamadas.guardar.length===2&&v.llamadas.borrar===0);
+}
+
+console.log('\n=== La nota necesaria con casillas y horas propias ===');
+{
+  const d=contexto(false);
+  const res=d.run(`(()=>{
+    const r={id:'r',nombre:'Ramo sintético',categorias:[{id:'p',nombre:'Prueba',peso:40,notas:[{id:'p1',valor:5}]},
+      {id:'c',nombre:'Controles',peso:60,slots:3,fecha:'2026-12-11',hora:'10:00',notas:[
+        {id:'antes',slot:0,valor:null,fecha:'2026-12-11',hora:'08:30'},
+        {id:'sin-fecha-propia',slot:1,valor:null},
+        {id:'despues',slot:2,valor:null,fecha:'2026-12-11',hora:'15:00'}]}]};
+    const cat=r.categorias[1], e={ramo:r,cat,nota:null};
+    const copia=ramoConNotaHipotetica(r,e,4);
+    const cop = copia.categorias[1].notas.map(n=>n.valor);
+    const conResto=conPendientesNoPosteriores(copia,e,4)?.categorias[1].notas.map(n=>n.valor);
+    const individual={...e,nota:cat.notas[1]};
+    const otra=ramoConNotaHipotetica(r,individual,4);
+    const copiaNota=conPendientesNoPosteriores(otra,individual,4)?.categorias[1].notas.map(n=>n.valor);
+    const desdeResumen=(()=>{S.ramos=[r];return resumenParaWidgets(new Date('2026-12-11T12:00:00Z')).agenda.find(x=>x.evaluacion==='Controles'&&x.hora==='10:00');})();
+    return {cop,conResto,copiaNota,desdeResumen,original:cat.notas.map(n=>n.valor)};
+  })()`);
+  chk('el evento de grupo llena sus casillas ya creadas sin fecha propia',JSON.stringify(res.cop)==='[null,4,null]');
+  chk('también cuenta la casilla anterior del mismo grupo y excluye la de más tarde',JSON.stringify(res.conResto)==='[4,4,null]');
+  chk('una casilla individual incluye pendientes previas de su grupo',JSON.stringify(res.copiaNota)==='[4,4,null]');
+  chk('el resumen muestra una nota necesaria para el evento de grupo ('+res.desdeResumen?.necesitas+')',res.desdeResumen?.necesitas==='2.9');
+  chk('las tres casillas originales quedan vacías',JSON.stringify(res.original)==='[null,null,null]');
+}
+
 console.log('\n=== Qué widgets hay ===');
 {
   const w=leer('ios/App/GradeHubWidgets/GradeHubWidgets.swift');

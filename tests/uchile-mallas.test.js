@@ -25,13 +25,16 @@ const uch=fen.filter(c=>c.malla&&c.malla.startsWith('UCH-'));
 for(const c of uch)assert.ok(CU[c.malla],c.n+' declara '+c.malla+' y no está en mallas-uchile.js');
 assert.equal(Object.keys(CU).sort().join(),[...new Set(uch.map(c=>c.malla))].sort().join(),'sin mallas que nadie declara');
 assert.ok(uch.length>=75,'al menos 75 opciones UChile con malla ('+uch.length+')');
-for(const n of ['Interpretación Musical','Medicina Veterinaria','Programa Académico de Bachillerato','Derecho','Contador Auditor'])
-  assert.ok(fen.some(c=>c.n===n&&!c.malla),n+' sigue declarable, sin malla');
+// Las cinco que faltaban (2026-12-19) conservan su nombre: quien ya la declaró
+// sin malla sigue encontrándola igual, y ahora puede tomar su malla.
+for(const [n,m] of [['Interpretación Musical','UCH-INTERPRETACION-MUSICAL'],['Medicina Veterinaria','UCH-VETERINARIA'],
+  ['Programa Académico de Bachillerato','UCH-BACHILLERATO'],['Derecho','UCH-DERECHO-2002'],['Contador Auditor','UCH-CA-2020']])
+  assert.equal(fen.find(c=>c.n===n)?.malla,m,n+' sigue declarable con el mismo nombre y ahora con malla');
 
 // Las de Beauchef, Derecho y Contador Auditor llegaron antes con otro criterio
 // (tablas de facultad, con siglas); acá se revisan solo las de admisión.
 const PREVIAS=new Set(['PLAN-COMUN','BIOTECNOLOGIA','COMPUTACION','ELECTRICA','INDUSTRIAL','MATEMATICA','MECANICA','MINAS','QUIMICA',
-  'GEOLOGIA','ASTRONOMIA','GEOFISICA','FISICA','CIVIL','CIVIL-ESTRUCTURAS','CIVIL-HIDRAULICA','CIVIL-TRANSPORTE','DERECHO','CA-2026'].map(x=>'UCH-'+x));
+  'GEOLOGIA','ASTRONOMIA','GEOFISICA','FISICA','CIVIL','CIVIL-ESTRUCTURAS','CIVIL-HIDRAULICA','CIVIL-TRANSPORTE','DERECHO','CA-2026','DERECHO-2002','CA-2020','CA-2013'].map(x=>'UCH-'+x));
 const nuevas=Object.entries(CU).filter(([k])=>!PREVIAS.has(k));
 assert.ok(nuevas.length>=60,'60 mallas de admisión ('+nuevas.length+')');
 for(const [k,m] of nuevas){
@@ -69,4 +72,21 @@ assert.ok(malla('UCH-HISTORIA',1).includes('Sociedades indígenas en América'),
 assert.equal(run("creditosDe('Anatomía I','fen',null,null,'UCH-MEDICINA')"),6,'SCT del PDF');
 assert.equal(run("mallaDeCarrera('udd','UCH-MEDICINA')"),null,'no se cruza con otra universidad');
 assert.ok(run("carrerasDeclarables('fen').some(c=>c.malla==='UCH-PSICOLOGIA'&&coincideBusquedaCarrera(c,'psicolog'))"));
+assert.ok(malla('UCH-VETERINARIA',10).includes('Internado de medicina veterinaria'),'Veterinaria: internados en 10°');
+assert.ok(malla('UCH-VETERINARIA',2).includes('Estructura macroscópica del organismo animal')&&!malla('UCH-VETERINARIA',3).includes('Estructura macroscópica del organismo animal'),'Veterinaria: la unidad anual queda en su primer semestre');
+assert.equal(malla('UCH-BACHILLERATO',3),undefined,'Bachillerato general: solo lo común a las dos menciones');
+assert.ok(malla('UCH-BACHILLERATO-CIENCIAS',3).includes('Física 2'),'Bachillerato Ciencias 3°');
+assert.ok(malla('UCH-IM-CANTO',5).includes('Ópera I')&&!malla('UCH-IM-CANTO',5).includes('Instrumento principal I'),'Canto lleva Canto I, no Instrumento principal I');
+assert.equal(malla('UCH-IM-PIANO',2),undefined,'Interpretación Musical: la etapa básica es anual (1° y 3°)');
+assert.ok(malla('UCH-IM-ORGANO',13).includes('Instrumento principal V'),'Órgano 13°');
+assert.ok(malla('UCH-DERECHO-2002',8).includes('Profesión Jurídica'),'Derecho 2002: Profesión Jurídica desde 8°');
+assert.equal(Object.values(CU['UCH-DERECHO-2002']).flat().length,40,'Derecho 2002: 38 obligatorias + Clínicas Jurídicas I + seminario de memoria');
+assert.ok(malla('UCH-CA-2020',9).includes('Auditoría IV: auditoría TIC'),'Contador Auditor 2020 9°');
+assert.ok(run("carrerasDeclarables('fen',2024)").some(c=>c.malla==='UCH-CA-2020'),'Contador Auditor 2020 para ingresos hasta 2025');
+assert.ok(!run("carrerasDeclarables('fen',2026)").some(c=>c.malla==='UCH-CA-2020'),'y no para 2026');
+assert.ok(run("carrerasDeclarables('fen',2017)").some(c=>c.malla==='UCH-CA-2013'),'Contador Auditor plan 2013 para ingresos 2013-2019');
+assert.ok(!run("carrerasDeclarables('fen',2020)").some(c=>c.malla==='UCH-CA-2013'),'y no desde 2020');
+assert.equal(Object.values(CU['UCH-CA-2013']).flat().reduce((t,r)=>t+r[2],0),300-6*6-2*4,'plan 2013: 300 créditos menos 6 electivos y 4 libres');
+assert.equal(Object.values(CU['UCH-CA-2020']).flat().reduce((t,r)=>t+r[2],0),300-3*6-3*2,'plan 2020: 300 créditos menos 3 electivos y 3 libres');
+assert.ok(malla('UCH-CA-2020',1).includes('Inglés')&&malla('UCH-CA-2020',2).includes('Inglés I'),'plan 2020: «Inglés» en 1° e «Inglés I» en 2°, como el decreto');
 console.log('OK UChile: '+uch.length+' opciones con malla, sin casilleros que no son ramos');

@@ -8,6 +8,8 @@ function destinoEnlaceUniversal(valor){
   // OAuth y recuperación siguen en el navegador, incluso cuando vuelven a /.
   if(u.hash||PARAMETROS_AUTH_ENLACE.some(k=>u.searchParams.has(k))||
     /^\/(?:auth(?:\/|$)|login-callback(?:\/|$)|privacidad(?:\.html)?\/?$|terminos(?:\.html)?\/?$|preguntas(?:\.html)?\/?$|calculadora(?:\.html)?\/?$|cal\/|mcp\/)/.test(u.pathname))return null;
+  // /unirse?amigo= (Android) también es de recibirLinkAmigo.
+  if(u.pathname==='/unirse'&&u.searchParams.has('amigo'))return null;
   if(u.pathname==='/'){
     const p=u.searchParams,profe=p.get('profe');
     // ?amigo= lo atiende recibirLinkAmigo (amigos-pantalla.js), que ya espera
@@ -18,6 +20,8 @@ function destinoEnlaceUniversal(valor){
       const ramo=p.getAll('ramo').length===1&&/^[A-Z0-9]{2,12}$/i.test(p.get('ramo'))?p.get('ramo').toUpperCase():null;
       return ramo?{tipo:'profe',codigo:profe.toUpperCase(),ramo}:{tipo:'profe',codigo:profe.toUpperCase()};
     }
+    // Invitación a la directiva, postulación o QR de bienvenida de un centro.
+    if((p.has('centro')||p.has('bienvenida'))&&!p.has('profe'))return {tipo:'centro',query:u.search};
     if(p.has('dar-clases')&&!p.has('profe')&&p.getAll('dar-clases').length===1)return {tipo:'dar-clases'};
     if(p.get('desde')==='calculadora')return {tipo:'calculadora'};
   }
@@ -29,6 +33,10 @@ function sesionListaParaEnlaceUniversal(){
     getCacheOwner()===currentUser.id&&!['auth','onboard','reset','app-error'].some(p=>document.getElementById('screen-'+p)?.classList.contains('active')));
 }
 function contextoEnlaceUniversal(destino){
+  if(destino.tipo==='centro'&&typeof guardarEntradaCentro==='function'){
+    guardarEntradaCentro(new URLSearchParams(destino.query));
+    if(!currentUser)pintarSubtituloAuth();
+  }
   if(destino.tipo==='profe'&&typeof guardarProfePendiente==='function'){
     guardarProfePendiente(destino.codigo);
     if(typeof guardarRamoProfePendiente==='function')guardarRamoProfePendiente(destino.ramo||null);
@@ -76,6 +84,13 @@ function resolverEnlaceUniversalPendiente(){
       }else if(destino.tipo==='profe'){
         contextoEnlaceUniversal(destino);
         revisarInvitacionProfesor().catch(()=>{});
+      }else if(destino.tipo==='centro'){
+        closeModal();
+        // El QR es para quien crea su cuenta: con cuenta, abre la app y ya.
+        // La entrada ya se guardó al llegar el link; volver a guardarla usaría
+        // dos veces la misma invitación.
+        ponerClaveLocal(CLAVE_BIENVENIDA_CENTRO,'');
+        alEntrarCentros().catch(()=>{});
       }else{
         closeModal();
         if(destino.tipo==='control-calculadora')openCalculadoraApp();

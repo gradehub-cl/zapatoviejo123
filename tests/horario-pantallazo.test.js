@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // El horario completo desde el pantallazo: días, módulos, tipo y sala.
 // Acá no corre el lector real: se le pasan las cajas de palabras que entrega
 // Tesseract con `blocks:true`, armadas a mano con la forma de la grilla de
@@ -146,6 +147,8 @@ const otros={cat:[230,170,60],ayu:[120,190,110],lab:[150,190,240]};
 chk('si la foto trae su leyenda, mandan sus colores',texto(leerGrilla([fotoReal({colores:otros})]).FIS1514)==='M 09:40-10:50 Cátedra -');
 chk('sin leyenda y con un color que no calza, el bloque va sin tipo',texto(leerGrilla([fotoReal({colores:otros,conLeyenda:false})]).FIS1514)==='M 09:40-10:50 - -');
 chk('el sábado cortado («Sábad») igual cuenta',texto(leerGrilla([fotoReal({sabado:true})]).IIC2233)==='S 11:00-12:10 Cátedra -');
+chk('una foto del TAV queda como el verano de ahora (año de enero)',run(`periodoDeFotoHorario(${json([{texto:'Mi horario 2026 TAV'}])},new Date(2026,11,20))`)==='2027-v'&&run(`periodoDeFotoHorario(${json([{texto:'TAV'}])},new Date(2027,0,10))`)==='2027-v');
+chk('el período de la app se traduce al de BuscaCursos (TAV 2027 = 2026-3)',run("periodoBuscacursosUc('2027-v')")==='2026-3'&&run("periodoBuscacursosUc('2026-2')")==='2026-2'&&run("periodoBuscacursosUc('malo')")===null);
 chk('el semestre de la foto se lee',run(`periodoDeFotoHorario(${json([{texto:'2026 Primer Semestre'}])})`)==='2026-1'&&run('periodoDeFotoHorario([{texto:"sin fecha"}])')===null);
 const conUnos=fotoReal();conUnos.palabras=conUnos.palabras.map(p=>p.texto==='FIS1514-'?{...p,texto:'F1S1514-'}:p);
 chk('«F1S1514-» se lee como FIS1514 solo porque existe en el catálogo',texto(leerGrilla([conUnos]).FIS1514)==='M 09:40-10:50 Cátedra -');
@@ -186,6 +189,9 @@ chk('aunque un cuadrito de la leyenda salga desteñido (30 %, como en el caso re
   run('ramoConSigla=__rcs');
 
   run(`_buscacursosNoDisponible=false;supabaseClient={rpc:async()=>({data:[{sigla:'MAT1640',seccion:1,profesores:[],horario:[{dias:['J'],modulo:6,tipo:'LAB',sala:'SIN SALA'}]}],error:null})}`);
+  run(`globalThis.__rpcTav=[];const __orig=supabaseClient.rpc;supabaseClient.rpc=async(fn,a)=>{__rpcTav.push(a.p_periodo);return __orig(fn,a);}`);
+  await run(`proponerHorarioDesdeCatalogo({tenant:'uc',sigla:'MAT1640',seccion:1,periodo:'2027-v'})`);
+  chk('un ramo del TAV 2027 busca sus secciones en BuscaCursos 2026-3',run('__rpcTav[0]')==='2026-3');
   const sinSala=await run(`proponerHorarioDesdeCatalogo({tenant:'uc',sigla:'MAT1640',seccion:1,periodo:'2026-2'})`);
   chk('«SIN SALA» de BuscaCursos no se guarda como sala',!!sinSala&&sinSala.celdas.length===1&&sinSala.celdas[0].sala===''&&sinSala.celdas[0].tipo==='Laboratorio');
 
@@ -223,6 +229,16 @@ chk('aunque un cuadrito de la leyenda salga desteñido (30 %, como en el caso re
   chk('el ramo que ya tenía horario va desmarcado y lo dice',run(`(()=>{const r=_horarioClasesUC.find(x=>x.sigla==='MAT1620');return r.reemplaza&&!r.marcado;})()`)&&/Reemplaza el horario que tenías/.test(modal));
   chk('los ramos sin horario van marcados',run(`_horarioClasesUC.filter(x=>x.sigla!=='MAT1620').every(x=>x.marcado)`));
   chk('todavía no cambia nada',run('__g===0&&S.ramos.length===2')&&run('S.ramos[0].horario[0].sala')==='Z1');
+
+  // Una foto cuyas siglas no están en el catálogo se lee con el lector de
+  // cualquier horario. En la web se caía y quedaba en «Cargando el catálogo UC».
+  {
+    const guardado=run('JSON.stringify([_horarioUCReconocido,_horarioSeccionesUC,_horarioClasesUC,_horarioAvisosUC])');ctx.__guardado=guardado;
+    run('globalThis.__generico=null;globalThis.__rg=reconocerHorarioGenerico;reconocerHorarioGenerico=async l=>{__generico=l;return true;}');
+    ctx.__lectRara=[{texto:'ZZZ9876-1',palabras:[]}];
+    chk('siglas fuera del catálogo: sigue con el lector de cualquier horario',await run('reconocerHorarioBuscacursos(__lectRara)').catch(()=>false)===true&&run('__generico===__lectRara'));
+    run('reconocerHorarioGenerico=__rg;[_horarioUCReconocido,_horarioSeccionesUC,_horarioClasesUC,_horarioAvisosUC]=JSON.parse(__guardado)');
+  }
 
   console.log('\n=== Corregir vuelve a la revisión sin guardar ===');
   // La hoja de edición real necesita un DOM: acá se prueba su contrato
@@ -273,7 +289,7 @@ chk('aunque un cuadrito de la leyenda salga desteñido (30 %, como en el caso re
   chk('lunes a viernes; sin sábado si no hay clases el sábado',/>Lun</.test(semana)&&/>Vie</.test(semana)&&!/>Sáb</.test(semana));
   run(`ramoConSigla('IIC1103').horario.push(...horarioDesdeModulos('uc',['S'],[2],{}))`);
   chk('el sábado aparece cuando hay clases',/>Sáb</.test(run(`horarioSemanaHTML(S.ramos,new Date('2026-11-17T13:00:00Z'))`)));
-  chk('cada clase es un botón con todo dicho para VoiceOver',/<button type="button" class="horario-semana-clase"[^>]*aria-label="Dinámica, Martes de 09:40 a 10:50, Cátedra, sala BC27"/.test(semana));
+  chk('cada clase es un botón con todo dicho para VoiceOver',/<button type="button" class="horario-semana-clase"[^>]*aria-label="Dinámica, Martes de 09:40 a 10:50, Cátedra, Sala BC27"/.test(semana));
   chk('la sigla se parte entre letras y números, nunca a la mitad',/<b><span>FIS<\/span><span>1514<\/span><\/b>/.test(semana));
   chk('el día de hoy va marcado, con su fecha',/<span class="hoy">Mar<b>17<\/b><\/span>/.test(semana));
   chk('la clase mide al menos 44 pt de alto',[...semana.matchAll(/height:(\d+)px/g)].every(m=>+m[1]>=44));

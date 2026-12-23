@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 process.env.TZ='America/Santiago';
 const raiz=__dirname+'/../';
-const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
+const src=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js','wrapped.js'].map(f=>fs.readFileSync(raiz+f,'utf8')).join('\n');
 function el(){const n={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false;}},dataset:{},innerHTML:'',
   addEventListener(){},appendChild(h){return h;},setAttribute(){},removeAttribute(){},getAttribute(){return null;},querySelector(){return el();},querySelectorAll(){return [];},focus(){},remove(){}};return n;}
 const ctx={window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},
@@ -362,6 +362,34 @@ check('la tabla ordena los ramos solo si el semestre salió bien, y las láminas
   assert.ok(!enApp(historias).some(x=>x.tipo==='tabla'),'con un ramo reprobado no hay tabla');
   assert.equal(run('inicialesLaminaWrapped("Cálculo III")'),'CIII');assert.equal(run('inicialesLaminaWrapped("Historia de la Música")'),'HM');
 });
+check('el reverso de la lámina resalta la mejor nota del ramo aunque no esté entre las 8 primeras',()=>{
+  const dia=k=>'2026-09-'+String(k+1).padStart(2,'0');
+  const laminaDe=valores=>{
+    datos([ramo('Álgebra',valores.map((v,k)=>nota('a'+(k+1),v,dia(k)))),ramo('Biología',[nota('b1',5,'2026-09-08'),nota('b2',5.2,'2026-10-08')])]);
+    const l=enApp(historias).find(x=>x.tipo==='laminas').laminas[0];
+    ctx.__l=[l];return {l,html:run('laminasWrapped(__l)')};
+  };
+  const renglones=html=>(html.match(/class="renglon( mejor)?"><span>[^<]*<\/span><i><\/i><b>[^<]*</g)||[]).map(x=>x.replace(/^class="renglon( mejor)?"><span>([^<]*)<\/span><i><\/i><b>([^<]*)<$/,'$2 $3$1'));
+  // La más alta es la décima: toma el último renglón visible.
+  let {l,html}=laminaDe([4.0,4.2,4.4,4.6,4.8,5.0,5.2,5.5,4.1,6.8]);
+  assert.equal(l.serie.length,10);assert.equal(l.mejor.valor,'6,8');
+  assert.match(html,/<b>6,8<\/b><small>la mejor</);
+  assert.deepEqual(renglones(html),['a1 4,0','a2 4,2','a3 4,4','a4 4,6','a5 4,8','a6 5,0','a7 5,2','a10 6,8 mejor'],'8 renglones en orden de fecha y la mejor resaltada');
+  assert.match(html,/<span>y 2 más</);
+  assert.equal((html.match(/class="b"/g)||[]).length,10,'las barras del frente siguen con la serie completa');
+  // La más alta entre las 8 primeras: queda donde está.
+  ({l,html}=laminaDe([4.0,4.2,6.8,4.6,4.8,5.0,5.2,5.5,4.1,6.0]));
+  assert.equal(l.mejor.valor,'6,8');
+  assert.deepEqual(renglones(html),['a1 4,0','a2 4,2','a3 6,8 mejor','a4 4,6','a5 4,8','a6 5,0','a7 5,2','a8 5,5']);
+  assert.match(html,/<span>y 2 más</);
+  // Empate: se marca la primera más alta, también si la otra queda fuera.
+  ({html}=laminaDe([4.0,6.8,4.4,4.6,4.8,5.0,5.2,5.5,4.1,6.8]));
+  assert.deepEqual(renglones(html).filter(x=>/mejor/.test(x)),['a2 6,8 mejor']);
+  // Con pocas notas nada cambia.
+  ({html}=laminaDe([5.0,6.1,4.3,5.9]));
+  assert.deepEqual(renglones(html),['a1 5,0','a2 6,1 mejor','a3 4,3','a4 5,9']);
+  assert.doesNotMatch(html,/renglon mas/);
+});
 check('en la app las historias se pasan como en Instagram: toque a los lados, barras que corren y mantener para pausar',()=>enApp(()=>{
   const nodos=new Map(),eventos=new Map(),ov=el();
   ov.addEventListener=(tipo,fn)=>eventos.set(tipo,fn);
@@ -455,4 +483,23 @@ check('con empate arriba la hoja compartible no corona un ramo estrella',()=>{
   const hoja=run('slidesWrapped(__d,null,"2026-2").at(-1).hoja');
   run('S=__antes');
   assert.ok(!hoja||!hoja.estrella);
+});
+
+check('la hoja compartida dibuja una burbuja por nota, o por ramo si hay pocas, sin decir ninguna nota',()=>{
+  ctx.__antes=run('S');
+  const hoja=(...rs)=>{ctx.__d=datos(rs);return run('slidesWrapped(__d,null,"2026-2").at(-1)');};
+  const llena=hoja(ramo('A',[nota('a1',2.1),nota('a2',5.3),nota('a3',6.2)]),ramo('B',[nota('b1',4.4)]));
+  const poca=hoja(ramo('A',[nota('a1',2.1)]),ramo('B',[nota('b1',4.4)])),una=hoja(ramo('A',[nota('a1',5)]));
+  run('S=__antes');
+  assert.equal(llena.puntos.length,4);assert.equal(llena.conteo,'4 notas en 2 ramos');
+  assert.equal(poca.puntos.length,2);assert.equal(poca.conteo,'2 ramos');assert.equal(una.conteo,'1 ramo');
+  for(const s of [llena,poca,una])assert.ok(s.puntos.every(c=>/^#[0-9a-f]{3,8}$/i.test(c)),'cada burbuja es solo un color');
+  assert.doesNotMatch(JSON.stringify([llena.puntos,llena.conteo]),/2[.,]1|5[.,]3/);
+});
+
+check('la imagen compartible dice «1 nota anotada» en singular (#1429)',()=>{
+  assert.equal(run('textoNotasWrapped(1)'),'1 nota anotada');
+  assert.equal(run('textoNotasWrapped(1,true)'),'1 nota');
+  assert.equal(run('textoNotasWrapped(12)'),'12 notas anotadas');
+  assert.equal(run('textoNotasWrapped(12,true)'),'12 notas');
 });
