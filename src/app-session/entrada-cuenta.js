@@ -210,13 +210,19 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
   while(_subida){try{await _subida;}catch(e){}}
   if(!vigente())return;
   let resultado=null,pedida=false;
+  // Sin señal, la lectura puede tardar medio minuto en darse por vencida. El
+  // aviso sale antes, una sola vez, y dice «lenta» mientras no se sepa más.
+  let avisado=alVolver;
+  const avisar=texto=>{if(avisado||!vigente())return;avisado=true;showToast(texto+' · usando tu copia local');};
+  if(navigator.onLine===false)avisar('Sin conexión');
+  const reloj=setTimeout(()=>avisar(navigator.onLine===false?'Sin conexión':'Conexión lenta'),6000);
   _subida=(async()=>{
     // Si la nube sigue en la versión de la base, no se baja entera
     // (nubeSinCambios): se reconcilia contra la base, que es la misma fila.
     let cloud=await nubeSinCambios(uid,leerBaseSync(uid));
     if(!vigente())return false;
     if(!cloud)try{cloud=await loadFromCloud();}
-    catch(e){if(vigente()&&!alVolver)showToast('Sin conexión · usando tu copia local');return false;}
+    catch(e){avisar('Sin conexión');return false;}
     if(!vigente())return false;
     // Con un modal abierto no se reemplaza S (ver fusionarConNube).
     if(modalAbiertoSync()||cloud&&cambiaRamoEnUsoSync(leerBaseSync(uid),cloud)){resultado='modal';return false;}
@@ -233,7 +239,7 @@ async function reconciliarEnSegundoPlano(uid,vigente,{alVolver=false}={}){
     return true;
   })();
   try{await _subida;}
-  finally{_subida=null;if(_otraSubida){_otraSubida=false;pedida=true;}}
+  finally{clearTimeout(reloj);_subida=null;if(_otraSubida){_otraSubida=false;pedida=true;}}
   if(resultado==='modal'){
     if(pedida)syncToCloud();
     // Al volver a la app no se insiste: se trae en la próxima vuelta.
