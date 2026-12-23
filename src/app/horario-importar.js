@@ -141,7 +141,7 @@ function abrirImportarHorarioBuscacursos(conservarTexto=false){
   const donde=fuente.url?`<a href="${esc(fuente.url)}" target="_blank" rel="noopener" style="color:var(--primary);">${esc(fuente.donde)}</a>`:esc(fuente.donde);
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Sube tu horario</div>
-    <p class="modal-desc">Un pantallazo de ${donde}, el PDF que te deja bajar o tu calendario de clases (.ics). Lo leemos acá mismo: <b>nada sale de tu dispositivo</b>, y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
+    <p class="modal-desc">Un pantallazo de ${donde}, su PDF o tu calendario de clases (.ics). <b>Nada sale de tu dispositivo</b> y revisas ${fuente.horas?'los ramos y sus horas de clase':'los ramos y sus clases'} antes de agregarlos.</p>
     ${miUC?botonPortalUC('traerHorarioDePortalUC','Traer mi carga académica desde Mi UC'):''}
     <label class="${miUC?'btn-cancel':'btn-confirm'} horario-foto-btn" for="m-horario-foto">Elegir foto, PDF o calendario</label>
     <input type="file" id="m-horario-foto" class="horario-foto-input" accept="${aceptaIcs(ACEPTA_ARCHIVO_HORARIO)}" data-al-cambiar="leerArchivoHorario" data-args="[&quot;$this&quot;]" aria-describedby="m-horario-estado"/>
