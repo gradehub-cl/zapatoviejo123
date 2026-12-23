@@ -350,7 +350,7 @@ function renderRevisionIcs(){
   const rows=icsImportDraft.map((item,index)=>{
     if(enAppNativa()&&item.origen==='canvas-anuncio')return filaAnuncioRevisionCanvas(item,index);
     const ramoId=item.ramoId||((destinosIcs().find(t=>claveDestinoIcs(t)===item.target)||{}).ramo||{}).id||null;
-    const estado=item.target?(item.origen==='canvas'?'Sugerencia de Canvas':item.origen==='webcursos'?'Sugerencia de '+((typeof portalNotasTenant==='function'&&portalNotasTenant())||{nombre:'Webcursos'}).nombre:'Coincidencia propuesta'):'Sin asignar';
+    const estado=item.target?(item.origen==='canvas'?'Sugerencia de Canvas':item.origen==='webcursos'?'Sugerencia de '+((typeof portalNotasTenant==='function'&&portalNotasTenant())||{nombre:'Webcursos'}).nombre:item.origen==='uc'?'Publicada por la UC':'Coincidencia propuesta'):'Sin asignar';
     return '<div style="padding:12px 0;border-bottom:1px solid var(--border);">'
       +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;'+(canvasNativo?'flex-wrap:wrap;column-gap:12px;row-gap:4px;':'')+'"><b style="font-size:0.875rem;">'+esc(item.titulo)+'</b><span style="font-size:0.75rem;color:var(--fg3);white-space:nowrap;">'+esc(item.hora?fechaHoraCorta(item.fecha,item.hora):fechaCorta(item.fecha))+'</span></div>'
       +'<div style="font-size:0.75rem;color:var(--fg3);margin:4px 0 8px;">'+(item.curso?esc(item.curso)+' · ':'')+estado+'</div>'
@@ -360,7 +360,7 @@ function renderRevisionIcs(){
   }).join('');
   document.getElementById('modal-content').innerHTML=[
     '<div class="modal-title">Revisa las fechas</div>',
-    '<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 8px;">'+(canvasNativo?'Confirma a qué evaluación corresponde cada fecha. Elige «No importar» para descartarla.':'Las coincidencias son propuestas. Puedes cambiarlas, dejar una sin importar o asignar manualmente las que no calzaron.')+'</p>',
+    '<p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0 0 8px;">'+(canvasNativo?'Confirma a qué evaluación corresponde cada fecha. Elige «No importar» para descartarla.':icsImportDraft.some(p=>p.origen==='uc')?'La UC las publica por sección y puede faltar alguna o cambiar: confírmalas con tu profe. Elige «No importar» para descartar una.':'Las coincidencias son propuestas. Puedes cambiarlas, dejar una sin importar o asignar manualmente las que no calzaron.')+'</p>',
     (canvasNativo&&contextoFechasCanvas.avisos?'<p class="settings-help" role="status">'+esc(contextoFechasCanvas.avisos)+'</p>':''),
     '<div id="ics-revision-lista" style="'+(canvasNativo?'':'max-height:48vh;overflow:auto;')+'border-top:1px solid var(--border);">'+rows+'</div>',
     '<div class="modal-btns" style="margin-top:14px;"><button class="btn-cancel" type="button" data-accion="closeModal">Cancelar</button><button class="btn-confirm" type="button" data-accion="confirmarImportarCalendario">'+(canvasNativo?'Guardar fechas':'Agregar fechas elegidas')+'</button></div>'

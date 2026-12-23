@@ -112,7 +112,7 @@ jobs:
           marcas/google-calendar.svg marcas/app-store-es.svg marcas/google-play-es.png
           musica/wrapped/apertura.m4a musica/wrapped/revelaciones.m4a musica/wrapped/cierre.m4a musica/wrapped/semestre-dificil.m4a
           .well-known/assetlinks.json .well-known/apple-app-site-association
-          functions/index.js functions/horario.js functions/cuenta-programas.js functions/programa-sugerir.js functions/canvas-calendario.js functions/canvas-conexion.js functions/apple-revocar.js functions/cal/[token].js functions/mcp/[[ruta]].js functions/mcp/herramientas.js functions/mcp/canvas-lecturas.js functions/mcp/mallas-datos.js functions/ds/[[ruta]].js functions/ga/[[ruta]].js functions/api/[[ruta]].js functions/csp-reporte.js
+          functions/index.js functions/horario.js functions/cuenta-programas.js functions/programa-sugerir.js functions/canvas-calendario.js functions/fechas-uc.js functions/canvas-conexion.js functions/apple-revocar.js functions/cal/[token].js functions/mcp/[[ruta]].js functions/mcp/herramientas.js functions/mcp/canvas-lecturas.js functions/mcp/mallas-datos.js functions/ds/[[ruta]].js functions/ga/[[ruta]].js functions/api/[[ruta]].js functions/csp-reporte.js
           ocr/tesseract.min.js ocr/worker.min.js ocr/tesseract-core-simd-lstm.wasm.js ocr/tesseract-core-lstm.wasm.js ocr/eng.traineddata.gz ocr/LICENSE.txt
           apple/continuar-negro.png apple/continuar-blanco.png
           correo/gh-correo-hero.jpg correo/gh-correo-f1.jpg correo/gh-correo-f2.jpg correo/gh-correo-f3.jpg correo/gh-correo-f4.jpg correo/gh-correo-cta.jpg correo/gh-correo-ios.jpg correo/gh-correo-and.jpg correo/gh-correo-fondo.png

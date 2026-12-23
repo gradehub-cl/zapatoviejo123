@@ -47,11 +47,20 @@ chk('nadie más nombra algo del lector'+(fuera.length?': '+fuera.join(', '):''),
   chk('sin red: lo dice y conserva lo pegado',await ctx.reconocerHorarioBuscacursos()===false&&/lector/.test(nodos['m-horario-estado'].textContent)&&nodos['m-horario-texto'].value===texto);
   const entrada={files:[{name:'h.ics',type:'text/calendar',size:10,text:async()=>''}],value:'h.ics',disabled:false};
   chk('sin red: el mismo archivo se puede elegir de nuevo',await ctx.leerArchivoHorario(entrada)===false&&entrada.value===''&&!entrada.disabled);
+  // La foto pasa por otra entrada: antes su campo quedaba con el archivo puesto
+  // y elegir la misma foto de nuevo no disparaba nada.
+  const foto={files:[{name:'h.png',type:'image/png',size:10}],value:'h.png',disabled:false};
+  const leyendo=ctx.leerArchivoHorario(foto);
+  chk('mientras llega: lo dice y no deja elegir otro archivo',foto.disabled&&/Preparando/.test(nodos['m-horario-estado'].textContent));
+  chk('sin red: la misma foto se puede elegir de nuevo',await leyendo===false&&foto.value===''&&!foto.disabled&&/lector/.test(nodos['m-horario-estado'].textContent));
   responder='ok';
   const antes=pedidos.length;
   const espera=ctx.reconocerHorarioBuscacursos();nodos['m-horario-estado']=nodo();
   chk('si cerró la hoja mientras llegaba, no abre nada',await espera===false&&!ctx.revision);
   chk('al llegar, lee lo pegado',await ctx.reconocerHorarioBuscacursos()===true&&ctx.revision.length===1);
+  foto.value='h.png';vm.runInContext("leerFotoOcr=async()=>['leida']",ctx);
+  ctx.alLeer=l=>l[0];
+  chk('con el lector, la foto se lee',await ctx.leerArchivoHorario(foto,ctx.alLeer)==='leida'&&!foto.disabled);
   chk('se pide una sola vez',pedidos.length===antes+1);
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);process.exit(fail?1:0);
 })();
