@@ -35,6 +35,8 @@ const TOPES={
   'wrapped.js':26*KB,
   // Diferido: se baja al abrir «Planifica tu carrera» (herramientas-inicio.js).
   'plan-carrera.js':12*KB,
+  // Diferido: se baja al traer las notas desde Webcursos (moodle-notas.js).
+  'moodle.js':8*KB,
   // Diferido: se baja al abrir «Sube tu horario» (horario-importar.js).
   'lector-horario.js':17*KB,
   // −25 KB (17-12-2026): el Wrapped pasó a wrapped.js.
