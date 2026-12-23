@@ -169,6 +169,8 @@ function cargarMallasUC(tenant){
 //   notas; se baja al abrir Profesor, Alumnos o Admin.
 // - wrapped.js (la presentación del cierre): se baja al ver su tarjeta en Inicio.
 // - plan-carrera.js («Planifica tu carrera»): se baja al abrirlo en Herramientas.
+// - lector-horario.js (lee fotos, PDF y calendarios): se baja al abrir «Sube tu
+//   horario».
 const _diferidosPendientes={};
 function bundleDiferidoCargado(archivo){return !!(globalThis.GH_CARGADO&&globalThis.GH_CARGADO[archivo]);}
 function cargarBundleDiferido(archivo){
