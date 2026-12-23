@@ -81,6 +81,22 @@ chk('la serie se respeta: Idioma III después de repetir Idioma II',d['Idioma II
 chk('lo de semestres pasados que no consta se da por aprobado y se dice',run("planEstados(S).find(r=>r.nombre==='Alfa').supuesto")===true);
 chk('sin prerrequisitos no se adelanta un ramo',d.Delta==='2027-2');
 
+// Con prerrequisitos publicados por la universidad, por nombre de ramo.
+run(`globalThis.MALLAS_UDD_EXTRA={'UDD-FICTICIA':{1:['Base','Suelto'],2:['Medio 1'],3:['Medio 2','Tarde'],4:['Cierre','Taller Libre','Con Idioma']}};
+  globalThis.REQUISITOS_UDD_EXTRA={'UDD-FICTICIA':{'Medio 1':'Base','Cierre':'Medio 2;Suelto','Tarde':'','Con Idioma':'*Inglés nivel B1'}};
+  S.historial=[{id:'x',label:'2026-2',careerSemestre:1,ramos:[__final('b','Base',undefined,3.0),__final('s','Suelto',undefined,5.0)]}];proximoSemestreObjetivo=()=>2;`);
+d=run('__donde(planArmar(S,{}))');
+const t1=n=>run(`planArmar(S,{}).tareas.find(t=>t.nombre===${JSON.stringify(n)})`);
+chk('un prerrequisito publicado corre el ramo cuando se reprueba',d.Base==='2027-1'&&d['Medio 1']==='2027-2');
+chk('sin fuente sigue la serie y se dice',t1('Medio 2').porSerie===true&&t1('Medio 2').conRequisitos===false&&d['Medio 2']==='2028-1');
+chk('espera a todos los requisitos publicados y lo aprobado cuenta',d.Cierre==='2028-2'&&t1('Cierre').externos.length===0);
+chk('lo que no es un ramo se muestra y no frena',t1('Con Idioma').exige[0]==='Inglés nivel B1'&&t1('Con Idioma').req===true);
+run("S.planCarrera={carrera:'UDD-FICTICIA',modo:'rapido'}");
+chk('«Lo antes posible» adelanta solo lo que se sabe que puede tomar',t1('Tarde').desde===0&&t1('Taller Libre').desde===2&&t1('Con Idioma').desde===2);
+run("S.planCarrera={carrera:'UDD-FICTICIA',estados:{'medio ii':'no'}}");
+chk('un requisito que no va a tomar queda por confirmar',t1('Cierre').externos[0]==='Medio 2');
+run('delete S.planCarrera;delete globalThis.REQUISITOS_UDD_EXTRA');
+
 // Saneo de lo guardado y el resto de los datos intactos.
 const limpio=run(`copiarPlanCarrera({carrera:'X',modo:'<b>',carga:9999,electivos:2.5,estados:{a:'aprobado',b:'<script>'},desde:{a:'2027-1',b:'nunca'},dicta:{a:3,b:2},pausas:{'2027-1':true,'x':true},otra:1})`);
 chk('descarta lo que no calza',igual(limpio,{carrera:'X',estados:{a:'aprobado'},desde:{a:'2027-1'},dicta:{b:2},pausas:{'2027-1':true}}));
