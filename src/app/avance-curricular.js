@@ -110,6 +110,24 @@ function ramosHistorialAvance(filas){
   }));
 }
 
+// Las finales que la UC ya publicó de los ramos que siguen en Inicio (Lucas,
+// 2026-12-23). No entran al historial desde acá: rellenan la hoja de archivar,
+// donde se revisan y se guardan. Los «agregados al final» son de otro semestre.
+// → {label, notas: Map(id del ramo → nota), total} o null. No escribe nada.
+function notasUCDelSemestre(filas,label=etiquetaCierreRamos()){
+  if(S.tenant!=='uc'||!(S.ramos||[]).length)return null;
+  const orden=ordenSemestre(label);if(orden===null)return null;
+  const porSigla=new Map((filas||[]).filter(f=>ordenSemestre(f.periodo)===orden&&notaPortalValida(f.nota)).map(f=>[f.sigla,f.nota]));
+  const dudosos=ramosDudososCierre(),propios=S.ramos.filter(r=>dudosos.get(r.id)!==false);
+  const notas=new Map(propios.map(r=>[r.id,porSigla.get(siglaRamoCanvas(r))]).filter(([,n])=>n!==undefined));
+  return notas.size?{label,notas,total:propios.length}:null;
+}
+// Con todas publicadas se ofrece archivar; con algunas, solo se cuenta.
+function notasUCListas(){return !!(avance.finales&&avance.finales.notas.size===avance.finales.total);}
+function textoNotasUC(f){
+  return f.notas.size===f.total?`La UC ya publicó tus notas finales de ${f.label}. Después las revisas para archivar el semestre.`
+    :`La UC publicó ${f.notas.size} de ${f.total} notas finales de ${f.label}. Cuando estén todas, tráelas de nuevo para archivar el semestre.`;
+}
 let avance={filas:[],bloqueadas:[],omitidos:0};
 let versionLecturaAvance=0;
 // ─── LO QUE DICE LA UC ──────────────────────────────────────────────────────
@@ -224,7 +242,8 @@ async function revisarFilasAvance(filas,omitidos,vigente,registro){
     bloqueadas:conDatos.filter(r=>r.bloqueo),
     omitidos,
     // Lo que dice la UC (ficha-academica.js). Solo UC; se guarda al confirmar.
-    registro:S.tenant==='uc'&&typeof copiarRegistroUC==='function'?copiarRegistroUC(registro&&{...registro,fecha:fechaHorarioChile(new Date())}):null
+    registro:S.tenant==='uc'&&typeof copiarRegistroUC==='function'?copiarRegistroUC(registro&&{...registro,fecha:fechaHorarioChile(new Date())}):null,
+    finales:notasUCDelSemestre(conDatos.filter(r=>r.bloqueo==='en-curso'))
   };
   renderRevisionAvance();
 }
@@ -233,7 +252,7 @@ function textoNoImportadosAvance(){
   const cuenta=b=>avance.bloqueadas.filter(r=>r.bloqueo===b).length;
   const ya=[...new Set(avance.bloqueadas.filter(r=>r.bloqueo==='ya-esta').map(r=>r.periodo))];
   const fuera=[
-    cuenta('en-curso')&&`del semestre en curso (${cuenta('en-curso')})`,
+    cuenta('en-curso')&&!avance.finales&&`del semestre en curso (${cuenta('en-curso')})`,
     cuenta('sin-semestre')&&`sin semestre (${cuenta('sin-semestre')})`,
     // La ficha también deja fuera notas con letra (A, R) y ramos sin créditos.
     avance.omitidos&&`convalidados, retirados o sin nota numérica (${avance.omitidos})`
@@ -269,6 +288,7 @@ function renderRevisionAvance(){
     ${filas?`<div style="max-height:46vh;overflow-y:auto;margin-bottom:12px;">${filas}</div>`:''}
     ${fuera?`<p class="settings-help">${esc(fuera)}</p>`:''}
     ${avance.registro?`<p class="settings-help" id="m-avance-registro">${esc(textoRegistroUC(avance.registro))}</p>`:''}
+    ${avance.finales?`<p class="settings-help" id="m-avance-finales">${esc(textoNotasUC(avance.finales))}</p>`:''}
     <div class="modal-btns">
       ${propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>'}
       <button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>
@@ -287,8 +307,8 @@ function actualizarBotonAvance(){
   const boton=document.getElementById('m-avance-guardar');if(!boton)return;
   const n=avance.filas.filter(r=>r.marcada).length;
   // Sin ramos nuevos todavía se puede guardar lo que dice la UC.
-  boton.disabled=!n&&!avance.registro;
-  boton.textContent=!n&&avance.registro?'Guardar lo de la UC':n===1?'Agregar 1 ramo':`Agregar ${n} ramos`;
+  boton.disabled=!n&&!avance.registro&&!notasUCListas();
+  boton.textContent=!n&&notasUCListas()?`Revisar notas de ${avance.finales.label}`:!n&&avance.registro?'Guardar lo de la UC':n===1?'Agregar 1 ramo':`Agregar ${n} ramos`;
 }
 
 function guardarAvanceCurricular(){
@@ -299,7 +319,8 @@ function guardarAvanceCurricular(){
     porSemestre.get(r.periodo).push(r);
   }
   const registro=avance.registro||null;
-  if(!porSemestre.size&&!registro)return;
+  const finales=notasUCListas()?avance.finales:null;
+  if(!porSemestre.size&&!registro&&!finales)return;
   if(registro)S.registroUC=registro;
   let total=0;
   for(const [label,filas] of porSemestre){
@@ -307,7 +328,8 @@ function guardarAvanceCurricular(){
     total+=ramos.length;
     insertarEnHistorial(S.historial,{id:uid(),label,archivedAt:Date.now(),manual:true,gpa:gpa(ramos),ramos});
   }
-  save();track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size,...(avance.propuesta?{agente:true}:{})});
+  if(porSemestre.size||registro)save();
+  track('avance_curricular_importado',{ramos:total,semestres:porSemestre.size,...(finales?{finales:finales.notas.size}:{}),...(avance.propuesta?{agente:true}:{})});
   // Primero se guarda y después se marca la propuesta: si la red falla, la
   // persona tiene sus semestres y la propuesta se cierra sola al volver.
   if(avance.propuesta&&typeof quitarPropuestaSemestres==='function'){
@@ -317,6 +339,7 @@ function guardarAvanceCurricular(){
   avance={filas:[],bloqueadas:[],omitidos:0};
   if(registro)track('registro_uc_guardado',{aprobadas:registro.aprobadas.length,ppa:registro.ppa!==null});
   closeModal();renderHome();renderStats();
+  if(finales){archivarConNotasUC(finales);return;}
   showToast(total?`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`:'Guardamos lo que dice la UC');
   // «Traer todo desde la FEN» sigue con el paso siguiente (fen-docencia.js).
   if(typeof seguirImportacionFen==='function')seguirImportacionFen();
