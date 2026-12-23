@@ -105,3 +105,4 @@
 #1822 ya-esta port a ios de arreglos de main
 #1952 ya-esta main lo tiene como #1951 (ajustes del horario)
 #2413 solo-main recomendación en el Inicio de Android (Android carga main)
+#2423 solo-main peso de la web: el lector del horario se baja al usarlo (la app trae sus archivos adentro)

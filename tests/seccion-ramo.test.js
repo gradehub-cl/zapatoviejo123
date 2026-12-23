@@ -17,7 +17,7 @@ function elemento() {
 }
 function arnes() {
   const src = ['data.js', 'engine.js'].map(f => fs.readFileSync(raiz + f, 'utf8'))
-    .concat(fs.readFileSync(appPath, 'utf8'), fs.readFileSync(raiz + 'app-session.js', 'utf8'), fs.readFileSync(raiz + 'render-main.js', 'utf8'), fs.readFileSync(raiz + 'render-agenda.js', 'utf8')).join('\n');
+    .concat(fs.readFileSync(appPath, 'utf8'), fs.readFileSync(raiz + 'lector-horario.js', 'utf8'), fs.readFileSync(raiz + 'app-session.js', 'utf8'), fs.readFileSync(raiz + 'render-main.js', 'utf8'), fs.readFileSync(raiz + 'render-agenda.js', 'utf8')).join('\n');
   const ids = {}; const get = id => ids[id] || (ids[id] = elemento());
   const stub = elemento();
   const ctx = {
