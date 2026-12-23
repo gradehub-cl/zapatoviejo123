@@ -734,7 +734,10 @@ function guardarPautaManual(sobreCienConfirmado){
   // Aviso informativo de una sola vez por cuenta, sin pedir una decisión ni
   // interrumpir cada edición. También informa si todavía faltan porcentajes:
   // el aporte esperará a que la pauta cumpla sus filtros de siempre.
+  // Primero se ubican las notas que esperaban porcentaje: el aviso queda para
+  // el próximo guardado.
   if(filas.length){
+    if(ofrecerUbicarNotas(r))return;
     const estadoAviso=S;
     setTimeout(()=>{if(S===estadoAviso)informarAportePauta();},160);
   }

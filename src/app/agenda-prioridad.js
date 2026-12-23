@@ -27,6 +27,8 @@ function lecturaDespuesDeNota(ramo){
   const gate=gatesActivas(ramo)[0];
   if(gate&&gate.conteo)return `${gate.resumen} · nota topada en ${fmtPromedio(gate.cap)}`;
   if(gate)return `${gate.nombre} quedó en ${fmtPromedio(gate.actual)} · nota topada en ${fmtPromedio(gate.cap)}`;
+  const sueltas=notasPorUbicar(ramo);
+  if(sueltas.length)return `Vas ${fmtNotaRamo(ramo,avg)}, sin ${nombreSueltas(sueltas)} · ubícala${sueltas.length>1?'s':''} para saber cuánto necesitas`;
   const descarteAbierto=reglaDescarteConCantidadAbierta(ramo);
   if(descarteAbierto)return `Vas ${fmtNotaRamo(ramo,avg)} · la nota mínima depende de los próximos ${descarteAbierto.nombre.toLowerCase()}`;
   const necesita=notaNecesaria(ramo);

@@ -55,6 +55,7 @@
     "src/app/editor-ponderaciones.js",
     "src/app/editor-reglas-propias.js",
     "src/app/editor-agregar-nota.js",
+    "src/app/notas-sueltas.js",
     "src/app/perfil-menu.js",
     "src/app/perfil-pestana.js",
     "src/app/amigos-pantalla.js",

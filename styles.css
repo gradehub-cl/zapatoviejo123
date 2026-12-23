@@ -9257,6 +9257,26 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .plc-esq{width:55%;height:40px;margin:6px 0 16px;}
 .plc-esq-bloque{height:260px;}
 
+/* Notas sin porcentaje (src/app/notas-sueltas.js). El rango va en neutro: sin
+   porcentajes no hay semáforo que aplicar. */
+#screen-ramo.ficha-v2 .ramo-num.empty.rango-sueltas{-webkit-text-fill-color:var(--fg);color:var(--fg);font-size:2.125rem;font-variant-numeric:tabular-nums;}
+.ramo-nota.neutral.rango-sueltas{min-width:0;opacity:1;color:var(--fg);font-size:1.125rem;letter-spacing:-.01em;white-space:nowrap;}
+#screen-ramo.ficha-v2 .suelta-nota{flex:none;min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--border);border-radius:10px;background:var(--ficha-casilla);color:var(--fg);font-family:var(--font-ui);font-size:1.0625rem;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;}
+#screen-ramo .suelta-nota:focus-visible,.suelta-chips button:focus-visible,.suelta-borrar:focus-visible,.suelta-lugar select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+#screen-ramo.ficha-v2 .ramo-chip .sueltas-ubicar{display:inline-flex;align-items:center;gap:4px;flex:1 0 100%;justify-content:flex-start;min-height:44px;margin:-6px 0 0;padding:0;border:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
+.sueltas-armar{margin-top:16px;}
+.sueltas-armar .empty-accion{display:block;width:100%;max-width:none;}
+.suelta-info{margin:0 0 18px;color:var(--fg2);font-size:.875rem;line-height:1.4;}
+.suelta-error{margin:-6px 0 10px;color:var(--red);font-size:.8125rem;}
+.suelta-chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px;}
+.suelta-chips button{min-height:44px;padding:0 14px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:.9375rem;cursor:pointer;}
+.suelta-borrar{min-height:44px;margin:4px 0 8px;padding:0;border:0;background:none;color:var(--red);font-family:var(--font-ui);font-size:.9375rem;font-weight:600;cursor:pointer;}
+.suelta-lugar{padding:14px 0;border-top:1px solid var(--border);}
+.suelta-lugar label{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;color:var(--fg);font-size:1rem;font-weight:600;}
+.suelta-lugar label b{font-variant-numeric:tabular-nums;}
+.suelta-lugar select{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:1rem;}
+.suelta-lugar + .suelta-error{margin:0 0 10px;}
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
