@@ -6,7 +6,7 @@ const desde=src.indexOf('const CURSO_CANVAS_UC_RE'),hasta=src.indexOf('}',src.in
 const fin=src.indexOf('\n}',hasta-1)+2;
 const ctx={S:{tenant:'uc',ramos:[]},_canvasMiUC:null,periodoDeRamosActuales:()=>'2026-2',siglaRamoCanvas:r=>r.sigla||''};
 vm.createContext(ctx);
-vm.runInContext('var _canvasMiUC=null;'+src.slice(desde,fin)+';this.api={cursosCanvasDeCarga,copiarCanvasCursosUC,guardarCanvasDeMiUC,urlCanvasDeRamo,pon:v=>{_canvasMiUC=v;}};',ctx);
+vm.runInContext('var _canvasMiUC=null;'+src.slice(desde,fin)+';this.api={cursosCanvasDeCarga,copiarCanvasCursosUC,guardarCanvasDeMiUC,canvasMiUCPendientes,urlCanvasDeRamo,pon:v=>{_canvasMiUC=v;}};',ctx);
 const {cursosCanvasDeCarga,copiarCanvasCursosUC,guardarCanvasDeMiUC,urlCanvasDeRamo,pon}=ctx.api;
 let n=0;const caso=(t,f)=>{f();n++;};
 caso('lee líneas SIGLA curso y descarta lo raro',()=>{
@@ -37,5 +37,15 @@ caso('el saneador de lo guardado bota formas inválidas',()=>{
   assert.strictEqual(copiarCanvasCursosUC({periodo:'x',cursos:{MAT1620:'1'}}),null);
   assert.strictEqual(copiarCanvasCursosUC({periodo:'2026-2',cursos:{MAT1620:'../../login'}}),null);
   assert.strictEqual(copiarCanvasCursosUC(null),null);
+});
+caso('con los ramos ya al día, cuenta los enlaces que faltan por guardar',()=>{
+  const {canvasMiUCPendientes}=ctx.api;
+  ctx.S.ramos=[{sigla:'MAT1620'},{sigla:'FIS1514'}];ctx.S.canvasCursosUC=null;
+  pon(null);assert.strictEqual(canvasMiUCPendientes(),0);
+  pon({MAT1620:'1',FIS1514:'2',QIM100A:'3'});assert.strictEqual(canvasMiUCPendientes(),2,'solo los del semestre');
+  guardarCanvasDeMiUC();
+  pon({MAT1620:'1',FIS1514:'2'});assert.strictEqual(canvasMiUCPendientes(),0,'ya guardados');
+  pon({MAT1620:'1',FIS1514:'9'});assert.strictEqual(canvasMiUCPendientes(),1,'uno cambió');
+  ctx.S.tenant='uai';assert.strictEqual(canvasMiUCPendientes(),0);ctx.S.tenant='uc';
 });
 console.log('PASS canvas-miuc: '+n+' casos');
