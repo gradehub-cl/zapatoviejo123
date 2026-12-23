@@ -93,6 +93,7 @@ function pintarArmaHorario(){
     cuerpo=`<h2 class="ah-titulo">${esc(g.nombre)}<span class="px-resumen px-num">${esc(g.periodo)} · ${proximoResumen(c)}</span></h2>
       <div class="ah-grilla">${proximoGrillaHTML(c,{grande:true,orden,etiqueta:g.manual?armadorManualEtiquetas(g):null})}</div>
       <button type="button" class="ah-principal" data-ah-cambiar>${g.manual?'Cambiar ramos u horario':'Cambiar ramos o secciones'}</button>
+      <button type="button" class="btn-cancel ah-compartir" data-ah-compartir>Compartir con mi grupo</button>
       <h3 class="ah-sub">Inscripción</h3>
       <p class="ah-progreso px-num" role="status">${listos?(listos===g.ramos.length?`Listo: ${listos} de ${g.ramos.length} inscritos`:`${listos} de ${g.ramos.length} inscritos`):(!g.ramos.some(r=>r.nrc)?'Marca cada ramo cuando quede inscrito.':'Copia cada NRC y marca el ramo cuando quede inscrito.')}</p>
       ${g.manual?'':proximoCuposHTML(proximoFilasDeGuardado(g))}
@@ -107,6 +108,7 @@ function pintarArmaHorario(){
   caja.querySelectorAll('[data-ah-plan]').forEach(b=>b.addEventListener('click',()=>{armaHorarioSel=b.dataset.ahPlan;pintarArmaHorario();}));
   caja.querySelectorAll('[data-ah-nuevo]').forEach(b=>b.addEventListener('click',armaHorarioNuevo));
   caja.querySelector('[data-ah-cambiar]')?.addEventListener('click',()=>armaHorarioCambiar(g?.id));
+  caja.querySelector('[data-ah-compartir]')?.addEventListener('click',()=>compartirPlanGuardado(g,'pestana'));
   caja.querySelector('[data-ah-copiar]')?.addEventListener('click',()=>armaHorarioCopiarTodos(g));
   caja.querySelectorAll('[data-ah-nrc]').forEach(b=>b.addEventListener('click',()=>proximoCopiarUno(b.dataset.ahNrc,b.dataset.ahSigla,b)));
   caja.querySelectorAll('[data-ah-ins]').forEach(x=>x.addEventListener('change',()=>{proximoMarcarInscrito(g.id,x.dataset.ahIns,x.checked);pintarArmaHorario();
