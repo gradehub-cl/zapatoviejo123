@@ -1,5 +1,5 @@
 // Saca pantallazos de los HTML de pantallas.js y los lee con el mismo
-// Tesseract y los mismos pasos de la app (leerFotoOcr de horario-ocr.js). Lo
+// Tesseract y los mismos pasos de la app (leerFotoOcr de src/lector-horario/foto.js). Lo
 // leído (texto y cajas, sin los píxeles) queda en esta carpeta como <nombre>.json
 // y lo usa tests/horario-generico.test.js. Cada caso es nombre:ancho:escala.
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
@@ -19,7 +19,7 @@ const casos=process.argv.slice(2);
     await p.goto('http://localhost:8765/html/'+nombre+'.html');
     await p.screenshot({path:TMP+'/png/'+nombre+'.png',fullPage:true});
     await p.goto('http://localhost:8765/vacio.html');
-    p.on('pageerror',e=>console.log('Error en la página:',e.message));await p.addScriptTag({url:'/src/app/horario-ocr.js'});
+    p.on('pageerror',e=>console.log('Error en la página:',e.message));await p.addScriptTag({url:'/src/lector-horario/foto.js'});
     const png=fs.readFileSync(TMP+'/png/'+nombre+'.png').toString('base64');
     const lecturas=await p.evaluate(async b64=>{
       const blob=await (await fetch('data:image/png;base64,'+b64)).blob();

@@ -12,7 +12,7 @@ const ctx={console,Intl,window:{addEventListener(){},matchMedia:()=>({matches:tr
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://gradehub.cl',href:'https://gradehub.cl/',pathname:'/',search:'',hash:''},
   history:{replaceState(){}},setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){},URL};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','lector-horario.js'])vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
