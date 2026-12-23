@@ -327,7 +327,7 @@ const CARRERAS_DECLARABLES={
     {n:'Obstetricia y Puericultura',malla:'USACH-OBSTETRICIA-Y-PUERICULTURA',alias:['Matronería']},
     {n:'Pedagogía en Castellano',malla:'USACH-PEDAGOGIA-EN-CASTELLANO'},
     {n:'Pedagogía en Educación Física'},
-    {n:'Pedagogía en Educación General Básica'},
+    {n:'Pedagogía en Educación General Básica',malla:'USACH-PEDAGOGIA-EN-EDUCACION-GENERAL-BASICA'},
     {n:'Pedagogía en Filosofía',malla:'USACH-PEDAGOGIA-EN-FILOSOFIA'},
     {n:'Pedagogía en Física y Matemática'},
     {n:'Pedagogía en Historia y Ciencias Sociales',malla:'USACH-PEDAGOGIA-EN-HISTORIA-Y-CIENCIAS-SOCIALES'},
