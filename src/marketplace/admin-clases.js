@@ -81,7 +81,7 @@ function revisionAdminAnuncioHTML(a,profesor){
       ${dato('Ramos',(a.ramos_siglas||[]).join(' · '))}${dato('Precio',precioClase(a))}
       ${dato('Formato',formatoClase(a))}${dato('Contacto',contacto)}
       ${dato('Público',criterios.promedioMenorA!=null&&criterios.avanceMinimo!=null?`Promedio menor a ${Number(criterios.promedioMenorA).toLocaleString('es-CL')} · desde ${criterios.avanceMinimo}% evaluado`:'General')}
-      ${dato('Campaña',listaCampana?`${c.dias} días · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
+      ${dato('Campaña',listaCampana?`${c.dias} ${c.dias===1?'día':'días'} · parte ${inicio} · ${c.tope_clp===null?'sin costo':'tope '+pesosClase(c.tope_clp)}`:'Sin días ni tope configurados')}
       ${detalles.map(d=>dato(d.etiqueta,d.valor)).join('')}
     </dl>
     ${a.flyer_path?`<div class="admin-revision-flyer" data-admin-flyer="${esc(a.flyer_path)}" role="status">Cargando flyer…</div>`:''}
