@@ -41,7 +41,19 @@ vm.runInContext('this.filasBuscadasPerfil=filasBuscadasPerfil;', ctx);
 {const g=ctx.gruposPerfil({ ...base, conHorario: true, conAmigos: true, conAvisos: true });const b=q=>[...ctx.filasBuscadasPerfil(g,q)];
  chk('busca por lo que hay adentro', b('cambiar mi carrera').join()==='academico' && b('OSCURO').join()==='apariencia' && b('contraseña').length===0);
  chk('sin tildes y con varias palabras', b('foto horario').join()==='horario' && b('calculadora').join()==='calculadora' && b('ics').join()==='calendario' && b('notificaciones').join()==='avisos');
- chk('el buscador solo existe en la app', /conBuscador=typeof enAppNativa==='function'&&enAppNativa\(\)/.test(fuente));}
+ // Martín, 2026-12-22: lo nuevo va a la web y a la app por igual (antes, solo en la app).
+ chk('el buscador no depende de enAppNativa()', !/enAppNativa/.test(fuente.split('function renderPerfil')[1]) && !/conBuscador/.test(fuente));}
+// En la web (enAppNativa()=false), con y sin sesión, Perfil trae el buscador.
+for (const conSesion of [true, false]) {
+  const caja = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+  const web = { document: { addEventListener() {}, getElementById: id => id === 'perfil-body' ? caja : null, activeElement: null },
+    enAppNativa: () => false, esc: t => String(t), esCuentaProfesor: () => false, userInitial: () => 'A',
+    iconoGoogleCalendar: () => '', MARCAS_AGENTES: { claude: '', chatgpt: '' }, TENANTS: {},
+    S: { ramos: [], userName: 'Ana', tenant: 'uc' }, currentUser: conSesion ? { email: 'ana@ejemplo.cl' } : null };
+  vm.createContext(web);
+  vm.runInContext(fuente + '\n;renderPerfil();', web);
+  chk('en la web ' + (conSesion ? 'con' : 'sin') + ' sesión, Perfil pinta #perfil-buscar', /id="perfil-buscar"/.test(caja.innerHTML) && /Buscar en Perfil y Ajustes/.test(caja.innerHTML));
+}
 // Ajustes ofrecía «Cambiar contraseña»; la pestaña la había perdido (2026-12-07).
 {const c=claves(ctx.gruposPerfil({ ...base, conClave: true }));
  chk('con contraseña, se cambia en Tu cuenta, antes de Datos y cuenta', !est.includes('clave') && c.indexOf('clave')===c.indexOf('datos')-1 && typeof ctx.PERFIL_ACCIONES.clave==='function' && !!ctx.PERFIL_ICONOS.clave);

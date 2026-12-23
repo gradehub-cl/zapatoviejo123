@@ -80,7 +80,7 @@ const PERFIL_ACCIONES={
   salir:()=>showConfirm('¿Cerrar sesión?','Tus notas quedan guardadas en tu cuenta. Para volver a verlas, entra de nuevo con la misma cuenta.',
     ()=>signOut(),{label:'Cerrar sesión',focusCancel:true})
 };
-// Buscador (Lucas, 2026-11-22; solo en la app): cada fila se encuentra por su
+// Buscador (Lucas, 2026-11-22; en la web y en la app desde 2026-12-22): cada fila se encuentra por su
 // título y por lo que hay adentro, con las mismas palabras que Ajustes.
 const PERFIL_PALABRAS={
   academico:'universidad carrera semestre malla cambiar historial cursos',
@@ -194,7 +194,6 @@ function renderPerfil(){
   const cifras=c?[`${c.amigos} ${c.amigos===1?'amigo':'amigos'}`,c.grupos?`${c.grupos} ${c.grupos===1?'grupo':'grupos'}`:''].filter(Boolean).join(' · '):'';
   const valores={username:username?'@'+username:'Elegir'};
   const flecha='<svg class="ic perfil-flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  const conBuscador=typeof enAppNativa==='function'&&enAppNativa();
   const fila=([clave,titulo])=>{
     // El logo de Claude en la app y en la web (Lucas, 2026-12-15).
     const conMarcas=clave==='agentes';
@@ -205,7 +204,7 @@ function renderPerfil(){
       ${conMarcas?`<span class="agent-brand-peek" aria-hidden="true">${MARCAS_AGENTES.chatgpt}</span>`:''}${flecha}</button></li>`;
   };
   const lineas=lineasPerfil();
-  const buscando=conBuscador&&document.activeElement&&document.activeElement.id==='perfil-buscar';
+  const buscando=document.activeElement&&document.activeElement.id==='perfil-buscar';
   const correo=conSesion&&currentUser.email?currentUser.email:'';
   // El nombre accesible es el texto que se ve (nombre, @usuario, correo): un
   // aria-label lo tapaba y Control por voz no lo encontraba diciendo el nombre
@@ -221,10 +220,10 @@ function renderPerfil(){
       </span>${flecha}
     </button>
     <span id="perfil-cabecera-ayuda" hidden>Editar tu nombre y tu cuenta</span>
-    ${conBuscador?`<label class="settings-search-label" for="perfil-buscar">Buscar en Perfil y Ajustes</label>
+    <label class="settings-search-label" for="perfil-buscar">Buscar en Perfil y Ajustes</label>
     <input type="search" class="settings-search perfil-buscar" id="perfil-buscar" value="${esc(perfilBusqueda)}" placeholder="Buscar" autocomplete="off" enterkeyhint="search">
     <span class="settings-search-status" id="perfil-buscar-estado" role="status"></span>
-    <p class="perfil-buscar-vacio settings-search-empty" hidden>No encontramos esa opción. Prueba con «carrera», «avisos» o «fondo».</p>`:''}
+    <p class="perfil-buscar-vacio settings-search-empty" hidden>No encontramos esa opción. Prueba con «carrera», «avisos» o «fondo».</p>
     ${typeof htmlCentrosEnPerfil==='function'?htmlCentrosEnPerfil():''}
     ${typeof htmlWrappedPerfil==='function'?htmlWrappedPerfil():''}
     <div class="perfil-grupos">
@@ -232,7 +231,6 @@ function renderPerfil(){
     </div>
     ${conSesion?'<button type="button" class="perfil-salir" data-perfil="salir">Cerrar sesión</button>':''}
     <p class="perfil-pie">Por estudiantes, para estudiantes.</p>`;
-  if(!conBuscador){perfilBusqueda='';return;}
   filtrarPerfil();
   // Si se repinta mientras escribe (llegó la lista de amigos), no pierde el foco.
   if(buscando){const i=document.getElementById('perfil-buscar');if(i){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length);}}
