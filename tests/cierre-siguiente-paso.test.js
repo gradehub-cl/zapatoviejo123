@@ -185,8 +185,10 @@ const fotoBtn=Object.assign(el(),{style:{display:'none'}});ids['gpa-foto-btn']=f
 run('pintarHorarioGuardadoInicio()');
 chk('Inicio vacío en la app: «Subir mi horario» para la UACh',fotoBtn.style.display==='inline-flex');
 run('enAppNativa=()=>false;pintarHorarioGuardadoInicio()');
-chk('en la web no aparece en Inicio',fotoBtn.style.display==='none');
-run('enAppNativa=()=>true');
+chk('en la web también aparece en Inicio',fotoBtn.style.display==='inline-flex');
+run('var _esProf=esCuentaProfesor;esCuentaProfesor=()=>true;pintarHorarioGuardadoInicio()');
+chk('una cuenta de profesor no lo ve',fotoBtn.style.display==='none');
+run('esCuentaProfesor=_esProf;enAppNativa=()=>true');
 conGuardados([guardado('a',['TST2001'])]);run('pintarHorarioGuardadoInicio()');
 chk('con un horario guardado para cargar, no compite con él',fotoBtn.style.display==='none');
 
