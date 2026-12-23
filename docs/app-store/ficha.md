@@ -80,11 +80,12 @@ GradeHub es una app independiente para estudiantes universitarios en Chile.
 ## Palabras clave (≤100, separadas por coma, sin espacios)
 
 ```
-notas,promedio,ponderado,universidad,ramos,pruebas,examen,calculadora,agenda,UC,uchile,semestre
+calculadora,calcular,ponderaciones,universidad,ramos,examen,aprobar,malla,curricular,horario,agenda
 ```
 
-(95) — no repetir "GradeHub" (el nombre ya cuenta). Revisar si conviene
-cambiar `UC,uchile` por `PUC,FEN` según búsquedas reales.
+(99) Aprobadas por Lucas el 23-dic-2026 para la 1.0.4. No repiten el nombre
+ni el subtítulo («notas», «promedios», «semestre»), que Apple ya indexa, ni usan
+nombres de universidades: Apple rechaza marcas sin permiso en este campo.
 
 ## Categoría
 
