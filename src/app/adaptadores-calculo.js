@@ -8,7 +8,7 @@ function definicionPresetDelRamo(ramo){
   if(ramo?.pautaSugerida?.aceptada&&ramo.pautaSugerida.aceptada.fuente!=='programa')return null; // Una pauta reportada no recibe reglas oficiales por coincidencia.
   const origen=ramo&&ramo.origen;
   if(!origen||!origen.tenant)return null;
-  if(usaMallaUchile(origen.tenant,origen.carrera))return null;
+  if(usaMallaUchile(origen.tenant,origen.carrera))return definicionPresetUchile(ramo.nombre,origen.carrera);
   if(origen.tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[origen.tenant];if(!presets)return null;
     const nombre=clavesPresetDeCarrera(presets,origen.carrera).find(n=>normName(n)===normName(ramo.nombre));
@@ -134,7 +134,7 @@ const calculoRamo=gh_crearCalculoRamo({
   ramos:()=>S.ramos,
   tenant:()=>S.tenant,
 });
-var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,estadoParaNotaNecesaria,notaNecesaria}=calculoRamo;
+var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,estadoParaNotaNecesaria,notaNecesaria,notasPorUbicar}=calculoRamo;
 const {notaRegistradaRamo,promedioCalculadoRamo}=calculoRamo;
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);

@@ -102,6 +102,24 @@ const sinHora = JSON.parse(intento(ctx.manana, ''));
 chk('sin hora no guarda y avisa la hora', sinHora.n === 0 && sinHora.av[0][0] === 'Elige la hora de tu toma' && sinHora.enf[0] === 'hora');
 chk('mañana a las 09:00 guarda', JSON.parse(intento(ctx.manana, '09:00')).n === 1);
 chk('el formulario trae novalidate', /<form[^>]*\bnovalidate\b/.test(run('tomasFormHTML(null)')));
+// Las tomas que asigna la UC (23-12-2026). Texto sintético con la forma de la
+// página de Inscripción de cursos: tabla, y alrededor nombre y RUT que no se usan.
+ctx.pagina = ['Fechas de Inscripción de Cursos', '2026 TAV', '2027 Primer Semestre', 'Desde\tHasta\tHora Inicial\tHora Final',
+  '12-ENE-2027\t12-ENE-2027\t9:20\t10:20', '05-ENE-2027\t05-ENE-2027\t14:40\t15:40', '05-ENE-2027\t05-ENE-2027\t14:40\t15:40',
+  '40-ENE-2027\t40-ENE-2027\t10:00\t11:00', '06-XXX-2027\t06-XXX-2027\t10:00\t11:00', 'Nombre: Persona Sintética', 'Rut: 11.111.111-1', 'Fecha: 23/12/2026 00:06:03'].join('\n');
+chk('UC: lee fecha y hora de inicio, en orden y sin repetir ni inventar', JSON.stringify(run('leerTomasUC(pagina)')) === JSON.stringify([{ fecha: '2027-01-05', hora: '14:40' }, { fecha: '2027-01-12', hora: '09:20' }]));
+chk('UC: una celda por línea (copiado en el celular) da lo mismo', run(`leerTomasUC(pagina.replace(/\\t/g,'\\n')).length`) === 2);
+chk('UC: sin tabla no hay tomas', run(`leerTomasUC('Inscripción de cursos 05-ENE-2027').length`) === 0 && run('leerTomasUC(null).length') === 0);
+ctx.mias = { tomasRamos: [{ id: 'mia', fecha: '2027-01-05', hora: '10:00' }, { id: 'otra', fecha: '2027-01-08', hora: '10:00' }] };
+ctx.p1 = run('planTomasUC(leerTomasUC(pagina),mias,antes)');
+chk('UC: el mismo día conserva el id y corrige la hora', ctx.p1.tomas[0].id === 'mia' && ctx.p1.tomas[0].hora === '14:40' && ctx.p1.tomas.length === 2);
+chk('UC: dice cuáles anotadas a mano reemplaza', ctx.p1.quitadas.map(t => t.id).join() === 'mia,otra' && /Reemplazan 2 que habías anotado/.test(run('textoPlanTomasUC(p1)')));
+chk('UC: traer dos veces lo mismo no cambia nada', run(`planTomasUC(leerTomasUC(pagina),{tomasRamos:p1.tomas},antes).igual`) === true);
+chk('UC: si ya pasaron todas, no toca las anotadas', run(`planTomasUC(leerTomasUC(pagina),mias,new Date(2027,0,20).getTime()).tomas`) === null);
+chk('UC: la que ya pasó se queda y sigue contando como primera', run(`planTomasUC(leerTomasUC(pagina),{tomasRamos:p1.tomas},new Date(2027,0,6).getTime()).tomas.length`) === 2);
+chk('UC: el resultado pasa el saneo sin perder nada', run('copiarTomasRamos(p1.tomas).length') === 2);
+chk('UC: nunca más de seis', run(`planTomasUC(Array.from({length:9},(_,i)=>({fecha:'2027-01-0'+(i+1),hora:'10:00'})),{tomasRamos:[]},antes).tomas.length`) === 6);
+chk('UC: otra universidad no guarda', run(`(()=>{S.tenant='uai';const antesT=JSON.stringify(S.tomasRamos);return guardarTomasUC(leerTomasUC(pagina),'x')===0&&JSON.stringify(S.tomasRamos)===antesT})()`) === true);
 chk('tocar el aviso abre la app (toma)', /extra\.gradehub==='toma'/.test(leer('src/app-session/oauth-y-recuperacion.js')));
 chk('sin listeners en el HTML', !/onclick=|data-accion=/.test(fuente));
 

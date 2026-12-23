@@ -47,8 +47,18 @@ function presetDelPeriodo(def,ahora){
 function clavesPresetDeCarrera(presets,carrera){
   return Object.keys(presets).filter(k=>!presets[k].carreras||presets[k].carreras.includes(carrera));
 }
+// Los planes UCH- comparten universidad con la FEN pero no sus programas: cada
+// carrera tiene los suyos (PRESETS_UCHILE) y se buscan por el nombre exacto de
+// su malla, sin los sinónimos de la FEN. Sin programas cargados, null.
+function clavePresetUchile(nombre,carrera){
+  return Object.keys(PRESETS_UCHILE[carrera]||{}).find(k=>normName(k)===normName(nombre))||null;
+}
+function definicionPresetUchile(nombre,carrera){
+  const clave=clavePresetUchile(nombre,carrera);
+  return clave?PRESETS_UCHILE[carrera][clave]:null;
+}
 function definicionPreset(nombre,tenant,carrera,sigla){
-  if(usaMallaUchile(tenant,carrera))return null;
+  if(usaMallaUchile(tenant,carrera))return presetDelPeriodo(definicionPresetUchile(nombre,carrera));
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant];if(!presets)return null;
     const clave=claveCatalogo(nombre,clavesPresetDeCarrera(presets,carrera),tenant);
@@ -79,7 +89,7 @@ function definicionDeSeccion(def,seccion){
 // (opcionesReferencia), y con sigla solo el de esa sigla: nunca un homónimo.
 function definicionPresetDeSeccion(nombre,tenant,carrera,sigla,seccion){
   const general=definicionPreset(nombre,tenant,carrera,sigla);
-  const oficial=general||pautaOficialDelRamo(nombre,tenant);
+  const oficial=general||pautaOficialDelRamo(nombre,tenant,carrera);
   if(!oficial||Array.isArray(oficial)||oficial.coordinado!==false)return general;
   if(sigla&&oficial.sigla&&normName(sigla)!==normName(oficial.sigla))return general;
   const propia=definicionDeSeccion(oficial,seccion);
@@ -499,6 +509,8 @@ function normalize(data) {
     // Décimas o talleres que el estudiante anotó para una regla de `bonus`.
     // Sin ellas (cuentas anteriores) queda en null y no se suma nada.
     bonusIngresado: copiarBonusIngresado(r.bonusIngresado),
+    // Notas sin porcentaje (notas-sueltas.js). Solo si el ramo ya las tiene.
+    ...(r.notasSueltas!==undefined?{notasSueltas:copiarNotasSueltas(r.notasSueltas,data.tenant)}:{}),
     ...(r.bonusConfirmado!==undefined?{bonusConfirmado:copiarBonusConfirmado(r.bonusConfirmado)}:{}),
     // De qué catálogo (universidad + carrera) salió este ramo. null = creado a mano.
     origen: (r.origen && r.origen.tenant) ? {tenant:r.origen.tenant, carrera:r.origen.carrera||null, ramoKey:claveCanonica(typeof r.origen.ramoKey==='string'&&r.origen.ramoKey.trim()?r.origen.ramoKey.trim():ramoKey(r.nombre,r.origen.tenant,r.origen.carrera),r.origen.tenant,r.origen.carrera)} : null,
@@ -629,6 +641,7 @@ function normalize(data) {
       c.notas=(c.notas||[]).filter(n=>!Number.isInteger(n.slot)||vistas.get(n.slot)===n);
     }
   }));
+  data.ramos.forEach(juntarNotasSueltas);
   // Las pautas oficiales llegan DESPUÉS de que el estudiante agregó el ramo.
   // Hasta acá el preset solo se aplicaba al crearlo, así que quien tenía
   // Introducción a la Programación desde antes se quedaba en "Sin evaluaciones"
@@ -772,6 +785,7 @@ function normalize(data) {
       ...r,
       id: idSeguro(r.id),
       ...(r.horario!==undefined?{horario:copiarHorario(r.horario)}:{}),
+      ...(r.notasSueltas!==undefined?{notasSueltas:copiarNotasSueltas(r.notasSueltas,h.tenant||data.tenant)}:{}),
     ...(r.programaCanvas!==undefined?{programaCanvas:copiarProgramaCanvas(r.programaCanvas)}:{}),
       categorias: comoLista(r.categorias).map(c => ({
         ...c,
@@ -813,6 +827,10 @@ function normalize(data) {
     const plan=copiarPlanCarrera(data.planCarrera);
     if(plan)data.planCarrera=plan;else delete data.planCarrera;
   }
+  // Lo que dice la UC en la ficha (avance-curricular.js, 2026-12-21). Igual.
+  // Enlace de cada ramo a su Canvas, traído de Mi UC (portal-uc.js). Igual.
+  if(data.canvasCursosUC!==undefined)data.canvasCursosUC=typeof copiarCanvasCursosUC==='function'?copiarCanvasCursosUC(data.canvasCursosUC):null;
+  if(data.registroUC!==undefined)data.registroUC=typeof copiarRegistroUC==='function'?copiarRegistroUC(data.registroUC):null;
   return data;
 }
 // Saneo de S.planCarrera: lo que la persona ajustó en su plan, no el plan (se

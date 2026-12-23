@@ -1,3 +1,9 @@
+// Object.hasOwn llegó en Safari 15.4 / Chrome 93. Un WebView más viejo lanza
+// «Object.hasOwn is not a function» (errores_app, 22-12-2026). Va al inicio de
+// app.js porque todo lo que la usa corre después.
+if(typeof Object.hasOwn!=='function'){
+  Object.defineProperty(Object,'hasOwn',{value:(o,k)=>Object.prototype.hasOwnProperty.call(Object(o),k),configurable:true,writable:true});
+}
 // Acciones declarativas: reemplazan onclick="…" y compañía para que algún día
 // la CSP pueda quitar 'unsafe-inline' de script-src (mejora 24 del informe web).
 //

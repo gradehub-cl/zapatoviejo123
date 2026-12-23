@@ -46,6 +46,25 @@ chk('NO se apaga por defecto (:root o body a secas)',
   !/(:root|body)\{[^}]*--rail:0px/.test(bloque));
 
 console.log('\n=== Y se apaga solo antes de entrar ===');
+// La carga se apaga solo sin sesión: con sesión el riel queda reservado y la
+// app no salta al entrar (dic-2026, CLS 0,149 → 0).
+chk('la carga sin sesión no reserva el riel', bloque.includes('html:not(.con-sesion)body:has(#screen-loading.active),body:has('));
+chk('la carga con sesión cubre la ventana', /html\.con-sesion#screen-loading\.active\{position:fixed;inset:0;/.test(bloque));
+{
+  const guion = (fs.readFileSync(raiz + 'index.html', 'utf8').match(/<script>(try\{\(function\(d\)\{\/\* Con sesión[\s\S]*?)<\/script>/) || [])[1] || '';
+  const clases = datos => {
+    const puestas = [], claves = Object.keys(datos);
+    require('vm').runInNewContext(guion, {
+      window: { localStorage: { length: claves.length, key: i => claves[i], getItem: k => datos[k] ?? null } },
+      document: { documentElement: { classList: { add: c => puestas.push(c) } } },
+    });
+    return puestas.join();
+  };
+  chk('con sesión guardada marca con-sesion', clases({ gradehub_v1: '{"onboardingDone":true}', 'sb-x-auth-token': '{}' }) === 'con-sesion');
+  chk('con sesión y sin copia local también', clases({ 'sb-x-auth-token': '{}' }) === 'con-sesion');
+  chk('sin sesión no la marca', !!guion && clases({ gradehub_v1: '{"onboardingDone":true}' }) === '');
+  chk('con el onboarding a medias no la marca', !!guion && clases({ gradehub_v1: '{"onboardingDone":false}', 'sb-x-auth-token': '{}' }) === '');
+}
 const apagado = (bloque.match(/((?:body:has\([^)]*\),?)+)\{--rail:0px;?\}/) || [])[1] || '';
 const usadas = [...apagado.matchAll(/#screen-([\w-]+)\.active/g)].map(m => m[1]);
 ['auth', 'onboard', 'reset', 'app-error'].forEach(s =>

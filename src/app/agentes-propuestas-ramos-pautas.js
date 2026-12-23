@@ -236,6 +236,7 @@ async function aplicarPropuestaPauta(id){
     if(currentRamoId===ramo.id)renderRamo();else renderHome();
     const que=propuesta.programa?'Programa aplicado':'Ponderaciones aplicadas';
     showToast(reportada?`${que} · también lo sumamos al consenso`:`${que} · no pudimos sumarlo al consenso ahora`);
+    ofrecerUbicarNotas(ramo);
   }catch(e){showToast('No pudimos aplicar estas ponderaciones. Intenta de nuevo.',true);}
   finally{_suspenderAportePautas=false;}
 }

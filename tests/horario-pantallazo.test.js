@@ -19,7 +19,7 @@ const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:false,a
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://gradehub.cl',href:'https://gradehub.cl/',pathname:'/',search:'',hash:''},
   history:{replaceState(){}},setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){},URL,Intl,Date};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(leer(f),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','lector-horario.js','app-session.js','marketplace.js','render-main.js','render-agenda.js'])vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 const json=x=>JSON.stringify(x);
 let ok=0,fail=0;

@@ -118,6 +118,14 @@ function estadoFilaCierre(r,valor,sugerida){
   const nivel=nivelNota(v,true),cambiada=typeof valor==='number'&&sugerida&&fmtNotaRamo(r,valor)!==sugerida;
   return {nivel,color:getColor(v,true),texto:(nivel==='bad'?'Reprobado':'Aprobado')+(cambiada?' · calculada '+sugerida:'')};
 }
+// Abre la hoja con las finales que publicó la UC en cada campo. Quedan como
+// escritas por la persona: las puede cambiar y nada se guarda hasta archivar.
+function archivarConNotasUC({label,notas}){
+  if(label!==etiquetaCierreRamos())return;
+  const valores=new Map(S.ramos.filter(r=>notas.has(r.id)).map(r=>[r.id,nf(notas.get(r.id),1)]));
+  archivoSemestreNotas={cuenta:currentUser&&currentUser.id,estado:S,valores,deUC:true};
+  prepararArchivoSemestre();
+}
 function prepararArchivoSemestre(){
   const caja=document.getElementById('modal-content');if(!caja||!S.ramos.length)return;
   if(!archivoSemestreNotas||archivoSemestreNotas.cuenta!==(currentUser&&currentUser.id)||archivoSemestreNotas.estado!==S)archivoSemestreNotas={cuenta:currentUser&&currentUser.id,estado:S,valores:new Map()};
@@ -125,7 +133,8 @@ function prepararArchivoSemestre(){
   const cierre=revisionCierreSemestre({ramos:S.ramos,actual:true}),label=etiquetaCierreRamos(),dudosos=ramosDudososCierre();
   const filas=S.ramos.map((r,i)=>{
     const dudoso=dudosos.has(r.id),recordado=archivoSemestreNotas.incluir&&archivoSemestreNotas.incluir.get(r.id);
-    const pendiente=cierre.pendientes.find(x=>x.id===r.id),sugerida=pendiente?'':notaFinalSugeridaCierre(r,S.ramos);
+    // Con la final que publicó la UC ya no hay nada que completar.
+    const incompleto=cierre.pendientes.find(x=>x.id===r.id),pendiente=archivoSemestreNotas.deUC&&archivoSemestreNotas.valores.get(r.id)?null:incompleto,sugerida=incompleto?'':notaFinalSugeridaCierre(r,S.ramos);
     const valor=archivoSemestreNotas.valores.has(r.id)?archivoSemestreNotas.valores.get(r.id):notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):notaManualCierre(r,label)||sugerida;
     const html=`<li class="cierre-fila" data-cierre-fila="${i}"><div class="cierre-fila-linea">
       <div class="cierre-fila-texto"><label class="cierre-fila-nombre" for="cierre-oficial-${i}">${esc(r.nombre)}</label>
@@ -138,7 +147,7 @@ function prepararArchivoSemestre(){
   const pendientes=filas.filter(f=>f.pendiente&&!f.dudoso),listos=filas.filter(f=>!f.pendiente&&!f.dudoso),aparte=filas.filter(f=>f.dudoso);
   caja.innerHTML=`<div class="modal-title">Archivar ${esc(label)}</div>
     ${label===etiquetaPeriodoRamos()?'':`<p class="cierre-intro">${esc(etiquetaPeriodoRamos())} todavía no empieza: ${S.ramos.length===1?'este ramo se suma':'estos ramos se suman'} a tu ${esc(label)} ya archivado.</p>`}
-    <p class="cierre-intro">Revisa tus notas finales. Si tu portal dice otra, tócala y cámbiala.</p>
+    <p class="cierre-intro">${archivoSemestreNotas.deUC?'Estas son las notas finales que publicó la UC. Revísalas antes de archivar.':'Revisa tus notas finales. Si tu portal dice otra, tócala y cámbiala.'}</p>
     <form id="form-cierre-semestre" class="cierre-form" novalidate>
     <div class="cierre-resumen"><div><span class="cierre-resumen-label">Promedio del semestre</span><span class="cierre-resumen-detalle" id="cierre-resumen-detalle"></span></div><output class="cierre-resumen-nota" id="cierre-promedio" for="${S.ramos.map((r,i)=>'cierre-oficial-'+i).join(' ')}">—</output></div>
     ${pendientes.length?`<h3 class="cierre-grupo-titulo">Por completar</h3><ul class="cierre-lista cierre-grupo" role="list">${pendientes.map(f=>f.html).join('')}</ul>
@@ -236,7 +245,7 @@ function guardarArchivoRevisado(){
   // La foto de Inicio se toma antes de vaciarlo: es la hoja que se guarda en la carpeta.
   const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre(label):null;
   // Los que se quedan son de otro semestre: el sello se deduce de nuevo.
-  S.ramos=quedan;if(quedan.length)S.periodoRamos=null;archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
+  S.ramos=quedan;if(quedan.length)S.periodoRamos=null;archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();momentoResena('archivo');
   const seguir=()=>{
     if(siguientePasoCierreDisponible()&&!quedan.length)ofrecerSiguientePasoCierre(copias,label,{eraVerano,siguiente});
     else{
@@ -395,7 +404,8 @@ function empezarVerano(){
   renderHome();if(typeof renderStats==='function')renderStats();
   openAddRamoModal();
 }
-function abrirNotaOficialHistorial(histId,ramoId){
+// `alGuardar` devuelve true si sigue con otra hoja (la lista de finales que faltan).
+function abrirNotaOficialHistorial(histId,ramoId,alGuardar=null){
   const h=S.historial.find(x=>x.id===histId),r=h&&(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
   const caja=document.getElementById('modal-content'),sugerida=r.cierreIncompleto?'':notaFinalSugeridaCierre(r,h.ramos);
   caja.innerHTML=`<div class="modal-title">${esc(r.nombre)}</div><p>Si tu portal dice otra nota, cámbiala.</p><label class="modal-label" for="hist-nota-oficial">Nota final</label><div class="modal-input"><input id="hist-nota-oficial" type="text" inputmode="decimal" maxlength="6" value="${notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):esc(sugerida)}" placeholder="—"></div>${selectorExclusionPromedio(r,'hist-oficial-promedio')}<p id="hist-oficial-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button type="button" class="btn-confirm accion-principal" id="hist-oficial-guardar">Guardar</button></div>`;
@@ -409,7 +419,7 @@ function abrirNotaOficialHistorial(histId,ramoId){
       if(r.cierre)r.cierreIncompleto=revisionCierreSemestre({actual:false,ramos:h.ramos}).pendientes.some(p=>p.id===r.id);
     }else r.notaOficial=valor;
     if(!r.cierre)r.cierre=datosCierreRamo(r,h.ramos,h.label);
-    recomputeHistGpa(h);save();closeModal();renderHome();renderStats();showToast('Nota oficial actualizada');
+    recomputeHistGpa(h);save();closeModal();renderHome();renderStats();if(!(alGuardar&&alGuardar()))showToast('Nota oficial actualizada');
   });openModal();
 }
 let _discrepanciasCierreEnCurso=false;

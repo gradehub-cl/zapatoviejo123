@@ -99,5 +99,18 @@ if (lienzo) {
   chk('si la portada vuelve, el siguiente resize redibuja al ancho nuevo', e.resize() === true && e.cv.width === 1280 && e.dibujos.length === 2);
 }
 
+// El login espera detrás de la portada: mientras no se ve, no recibe foco.
+chk('la app queda oculta para teclado y lectores mientras está la portada', /html\.landing \.app\{visibility:hidden\}/.test(css));
+// Las cifras de ejemplo tienen que ser posibles: si vas sobre 4,0 no te pueden
+// pedir más de 4,0 (ni al revés), y lo que mueve el promedio suma cero.
+{
+  const num = t => +t.replace('−', '-').replace('+', '').replace(',', '.');
+  const portada = html;
+  const prios = portada.split('class="lp-sprio"').slice(1).map(x => [num(x.match(/Vas (\d,\d)/)[1]), num(x.match(/<\/svg><b>(\d,\d)/)[1])]);
+  chk('prioridades de ejemplo: hay dos y son posibles', prios.length === 2 && prios.every(([va, pide]) => (va - 4) * (pide - 4) <= 0));
+  const mueve = [...portada.matchAll(/class="lp-(?:mas|menos)">([+−]\d,\d\d)/g)].map(m => num(m[1]));
+  chk('«Qué mueve tu promedio» suma cero', mueve.length === 5 && Math.abs(mueve.reduce((a, b) => a + b, 0)) < 0.005);
+}
+
 console.log(`\n${ok} ok, ${fail} fail`);
 if (fail) process.exit(1);

@@ -15,7 +15,7 @@ const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:true,ad
   localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'https://gradehub.cl',href:'https://gradehub.cl/',pathname:'/',search:'',hash:''},
   history:{replaceState(){}},setTimeout,clearTimeout,requestAnimationFrame(){return 1},cancelAnimationFrame(){},URL};
 vm.createContext(ctx);
-for(const f of ['data.js','engine.js','app.js'])vm.runInContext(leer(f),ctx,{filename:f});
+for(const f of ['data.js','engine.js','app.js','lector-horario.js'])vm.runInContext(leer(f),ctx,{filename:f});
 const run=s=>vm.runInContext(s,ctx);
 run('__ocrReal=leerFotoOcr');
 let ok=0,fail=0;
@@ -149,7 +149,7 @@ const codigos=t=>run(`extraerCodigosHorarioBuscacursos(normalizarTextoOcrHorario
   const deploy=leer('.github/workflows/deploy.yml');
   chk('y el deploy los publica',archivos.every(f=>deploy.includes('ocr/'+f)));
   chk('la CSP permite compilar WebAssembly',/script-src[^;\n]*'wasm-unsafe-eval'/.test(leer('_headers')));
-  chk('el lector se pide a este dominio, no a un CDN',/const OCR_BASE='\/ocr\/'/.test(leer('app.js'))&&/workerBlobURL:false/.test(leer('app.js')));
+  chk('el lector se pide a este dominio, no a un CDN',/const OCR_BASE='\/ocr\/'/.test(leer('lector-horario.js'))&&/workerBlobURL:false/.test(leer('lector-horario.js')));
 
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
   process.exit(fail?1:0);

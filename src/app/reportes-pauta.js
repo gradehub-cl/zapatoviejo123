@@ -56,13 +56,13 @@ function actualizarReportePeso(i,input){
   if(!input)return;
   let limpio=String(input.value||'').replace(',','.').replace(/[^0-9.]/g,'');
   const punto=limpio.indexOf('.');
-  if(punto>=0)limpio=limpio.slice(0,punto+1)+limpio.slice(punto+1).replace(/\./g,'').slice(0,1);
+  if(punto>=0)limpio=limpio.slice(0,punto+1)+limpio.slice(punto+1).replace(/\./g,'').slice(0,2);
   if(Number(limpio)>100)limpio='100';
-  input.value=limpio;
+  input.value=limpio.replace('.',',');
   aplicarPesoReporte(reporteDraft,i,limpio);pintarEstadoReporte();
 }
 function normalizarReportePeso(i,input){
-  if(input&&reporteDraft[i])input.value=r2(reporteDraft[i].peso);
+  if(input&&reporteDraft[i])input.value=pesoTexto(reporteDraft[i].peso);
 }
 function actualizarReporteNombre(i,input){
   if(!input)return;

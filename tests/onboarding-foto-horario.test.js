@@ -1,4 +1,4 @@
-// #1054: en la app, la foto del horario es la primera opción del paso de ramos.
+// #1054: en la app y, desde el 2026-12-23, en la web, la foto del horario es la primera opción del paso de ramos.
 // Elegirla no carga los ramos premarcados de la malla ni toca los que la cuenta
 // ya tenía: abre la misma importación por foto, que revisa antes de agregar.
 const fs=require('fs'),vm=require('vm');
@@ -26,9 +26,10 @@ run(`var _abiertos=[],_resumen=null,_eventos=[];
 const sinFoto=run('Object.keys(TENANTS).find(t=>!HORARIO_FOTO_POR_TENANT[t])');
 const DIRECTORIO_HORARIO=['uach','duoc','inacap','usach'];
 
-console.log('\n=== Solo en la app y donde sabemos leer el horario ===');
+console.log('\n=== En la app y en la web, donde sabemos leer el horario ===');
 run('obTipo="estudiante";selectedTenant="uc";');
-chk('en la web no aparece',run('obFotoHorarioHTML()')==='');
+chk('en la web también aparece',/Sube tu horario/.test(run('obFotoHorarioHTML()')));
+chk('en la web no ofrece Mi UC, que necesita la app',run('obOfreceMiUC()')===false&&!/Mi UC<\/strong>/.test(run('obFotoHorarioHTML()')));
 ctx.window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'};
 chk('en la app aparece primero, con su texto',/Sube tu horario/.test(run('obFotoHorarioHTML()')));
 chk('FEN también la tiene',run('selectedTenant="fen";obOfreceFotoHorario()')===true);

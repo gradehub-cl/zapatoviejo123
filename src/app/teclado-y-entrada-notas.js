@@ -216,7 +216,7 @@ function setSlotNota(catId,slot,raw,puntos){
   if(deshacer)ofrecerDeshacerNotas(deshacer);
   const notaValida=txt!==''&&!isNaN(val);
   if(notaValida){
-    vibrar('nota');
+    vibrar('nota');momentoResena('nota');
     const promedioDespues=ramoAvg(r);const gpaDespues=gpa(S.ramos);
     animarPromedio(document.getElementById('ramo-hero-avg'),promedioAntes,promedioDespues,'ramo',r);
     if(cambioDePromedio(gpaAntes,gpaDespues)){
@@ -254,7 +254,7 @@ function setDirectNota(catId,raw,puntos){
   if(deshacer)ofrecerDeshacerNotas(deshacer);
   const notaValida=txt!==''&&!isNaN(leida?.valor);
   if(notaValida){
-    vibrar('nota');
+    vibrar('nota');momentoResena('nota');
     const promedioDespues=ramoAvg(r);const gpaDespues=gpa(S.ramos);
     animarPromedio(document.getElementById('ramo-hero-avg'),promedioAntes,promedioDespues,'ramo',r);
     if(cambioDePromedio(gpaAntes,gpaDespues)){

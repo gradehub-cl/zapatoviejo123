@@ -147,9 +147,10 @@ function cambiarFaltas(delta){
   r.faltas.cantidad=nueva;
   save();track(delta>0?'falta_sumada':'falta_restada');renderRamo();
 }
+// 0 es un dato, no un vacío (tieneCreditos): los laboratorios de Física UC valen 0.
 function parseCreditos(raw){
   const n=parseInt(String(raw==null?'':raw).trim(),10);
-  return (!isNaN(n)&&n>0&&n<=60)?n:null;
+  return (!isNaN(n)&&n>=0&&n<=60)?n:null;
 }
 function confirmAddRamo(){
   const name=document.getElementById('m-ramo-search').value.trim();
