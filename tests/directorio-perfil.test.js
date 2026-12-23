@@ -23,7 +23,9 @@ for(const color of ['#ffffff','#000000','#ffff00','#00ff00','#777777']){
 const a={id:'a',titulo:'Anuncio existente',estado:'publicado',precio_clp:12000,ramos_siglas:['SYN101']};
 const antes=run(`JSON.stringify(prepararCatalogoClases([${JSON.stringify(a)}],''))`);
 assert.equal(antes,run(`JSON.stringify(prepararCatalogoClases([${JSON.stringify(a)}],''))`));
-assert(run('valoracionDirectorioHTML({total:3,promedio:4.7})').includes('4.7 de 5 estrellas'));
+const valoracion=run('valoracionDirectorioHTML({total:3,promedio:4.7})');
+assert(valoracion.includes('4,7 de 5 estrellas'),'coma decimal, como el bloque de reseñas del perfil');
+assert(!/\d\.\d/.test(valoracion),'la tarjeta no muestra «4.7» con punto');
 // Con 1 o 2 reseñas se dice cuántas, sin promedio: «Sin valoraciones» sería falso.
 assert(run('valoracionDirectorioHTML({total:2,promedio:5})').includes('2 valoraciones'));
 assert(!run('valoracionDirectorioHTML({total:1,promedio:5})').includes('★'),'con una reseña no hay estrellas');

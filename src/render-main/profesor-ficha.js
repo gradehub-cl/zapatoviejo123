@@ -80,7 +80,7 @@ async function renderDocenteRamo(r,opinion=consultarCalificacionRamoFicha(r)){
     const [d,ramo]=await Promise.all([consultarDocenteRamo(r),opinion]);if(!d||!vigente())return;
     docenteFichaActual=d;
     const {nombre,mio,calif,contexto}=d,quien=nombre||mio,mia=Number(calif.mi_estrellas)||0;
-    const nota=quien?htmlResumenCalificacion(calif):'',promedioAccesible=nota?`. Promedio ${Number(calif.promedio).toFixed(1)} de 5`:'';
+    const nota=quien?htmlResumenCalificacion(calif):'',promedioAccesible=nota?`. Promedio ${promedioCalificacionTexto(calif.promedio)} de 5`:'';
     // Rediseño 2026-12 (Lucas): la línea bajo el título abre la ficha del profe
     // (sus ramos y opiniones). Calificarlo sigue en el botón «Calificar».
     const ficha=quien&&typeof fichaProfeDisponible==='function'&&fichaProfeDisponible();
