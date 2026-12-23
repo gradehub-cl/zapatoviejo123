@@ -178,7 +178,7 @@ async function alEntrarCentros(){
   const entrada=entradaCentro();
   if(!entrada)return;
   ponerClaveLocal(CLAVE_ENTRADA_CENTRO,'');
-  if(entrada.startsWith('codigo:'))return unirmeACentro(entrada.slice(7));
+  if(entrada.startsWith('codigo:'))return confirmarUnirmeACentro(entrada.slice(7));
   // Si ya tiene un centro andando (o en revisión), el botón «Postular» de la
   // página lo lleva a ese centro en vez de abrir una segunda postulación.
   const actual=centrosPropios().find(c=>c.estado!=='rechazado');
@@ -411,6 +411,13 @@ async function compartirInvitacionCentro(){
   if(!centroInvitacion)return;
   const c=centroActivo();
   await compartirLinkCentro(centroInvitacion,`Únete a la directiva de ${c?c.nombre:'nuestro centro'} en GradeHub`);
+}
+// Abrir el link no une a nadie por sí solo: se pregunta. Si cancela, el código
+// no se usa y el mismo link sigue sirviendo.
+function confirmarUnirmeACentro(codigo){
+  const usuario=currentUser&&currentUser.id;
+  showConfirm('¿Sumarte a la directiva del centro?','Podrás usar la cuenta del centro, y el resto de la directiva verá tu nombre de GradeHub. Puedes salir cuando quieras.',
+    ()=>{if(currentUser&&currentUser.id===usuario)return unirmeACentro(codigo);},{label:'Sumarme',danger:false});
 }
 async function unirmeACentro(codigo){
   let ok=false,unido=null;
