@@ -3,6 +3,10 @@
 
 Consultas entre 19:43 y 19:49 de Chile (22:43–22:49 UTC). Logs en una ventana fija: 27-10-2026 22:49 UTC a 28-10-2026 22:49 UTC. Las consultas son fotografías separadas de una base en uso: algunos conteos cambiaron ligeramente durante la revisión. Para el resumen se usa `closing_snapshot`, incluido como último bloque general en consultas.sql. Los resultados JSON originales se conservaron en el artefacto local de la revisión; no hacen falta para repetir las comprobaciones.
 
+> **Ya se revisó.** Las decisiones por hallazgo y lo que queda están en los
+> comentarios de [#892](https://github.com/gradehub-cl/zapatoviejo123/issues/892)
+> (31-10, 2-11 y 26-11-2026). «Para retomar» se conserva como registro.
+
 > Traspaso a Martín y su Claude, preparado el 29-10-2026 por encargo explícito de Lucas.
 > Este informe describe la fotografía del 28-10; no se ha vuelto a consultar producción al preparar el traspaso.
 > Encargo: revisar la evidencia, repetir solo los bloques de lectura necesarios y decidir qué implementar, descartar o seguir investigando. No es autorización para aplicar cambios de datos, permisos, Auth ni migraciones.

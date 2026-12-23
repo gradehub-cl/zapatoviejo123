@@ -94,7 +94,7 @@ function armadorManualEtiquetas(g){
 }
 function armadorManualOrden(){return _manual.ramos.map(r=>r.sigla);}
 function armadorManualFirma(p=_manual){
-  return JSON.stringify([p.ramos.map(r=>[r.sigla,r.seccion??null,!!r.sugerido]),p.bloques.map(b=>[b.sigla,b.dia,b.modulo,b.tipo]).sort()]);
+  return JSON.stringify([p.ramos.map(r=>[r.sigla,r.seccion??null,r.nrc??null,!!r.sugerido]),p.bloques.map(b=>[b.sigla,b.dia,b.modulo,b.tipo]).sort()]);
 }
 // Días con clase, ventanas (módulos libres entre dos clases del mismo día) y topes.
 function armadorManualResumen(bloques){
@@ -130,6 +130,21 @@ function armadorManualPreparar(){
     }).catch(()=>{});
   }
 }
+// Con oferta (la UC) también se llega acá cuando esta no nos ha llegado: solo
+// cuentan los planes hechos a mano, los otros se abren en su armador.
+function armadorManualUltimoPlan(){
+  const l=proximoGuardados().filter(g=>g.manual||proximoSoloManual());
+  return l[l.length-1]||null;
+}
+// Empieza con los ramos que ya había elegido en el armador con oferta.
+function armadorManualTraer(ramos){
+  _manual=armadorManualEstado(proximoDueno());
+  _manual.ramos=ramos.map(r=>({sigla:armadorManualClave(r.sigla,r.nombre),nombre:r.nombre||r.sigla,siglaReal:r.sigla,seccion:null,nrc:null,sugerido:false}));
+  _manual.activo=_manual.ramos[0]?.sigla||null;
+}
+function armadorManualVolverHTML(){
+  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">Volver a los horarios con ${esc(proximoFuente())}</button>`;
+}
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
   return t.generica
@@ -145,12 +160,12 @@ function armadorManualAbrir(volviendo=false){
   if(proximoEsAncho()&&typeof armaHorarioActivo==='function'&&armaHorarioActivo()&&typeof showTab==='function'){
     if(typeof closeModal==='function')closeModal();showTab('agenda');return;
   }
-  if(!_manual.ramos.length&&!_manual.guardado){const l=proximoGuardados();if(l.length)armadorManualCargar(l[l.length-1]);}
+  if(!_manual.ramos.length&&!_manual.guardado){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
   const caja=document.getElementById('modal-content');
   caja.innerHTML=`<div class="am-hoja">
     <div class="am-cab">
       <div class="am-cab-texto"><div class="modal-title">Arma tu horario ${esc(proximoPeriodo()||'')}</div>
-      <p class="modal-desc">${esc(armadorManualCabeceraTexto())}</p></div>
+      <p class="modal-desc">${esc(armadorManualCabeceraTexto())}</p>${armadorManualVolverHTML()}</div>
       <button type="button" class="px-cerrar" data-am="cerrar" aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     ${armadorManualCuerpoHTML()}
@@ -164,9 +179,9 @@ function armadorManualAbrir(volviendo=false){
 function armadorManualIncrustar(caja){
   armadorManualPreparar();
   if(caja.querySelector('.am-incrustado')){armadorManualPintar();return;}
-  if(!_manual.ramos.length&&!_manual.guardado){const l=proximoGuardados();if(l.length)armadorManualCargar(l[l.length-1]);}
+  if(!_manual.ramos.length&&!_manual.guardado){const g=armadorManualUltimoPlan();if(g)armadorManualCargar(g);}
   caja.innerHTML=`<div class="am-hoja am-incrustado">
-    <p class="am-cab-desc">${esc(armadorManualCabeceraTexto())}</p>
+    <p class="am-cab-desc">${esc(armadorManualCabeceraTexto())}</p>${armadorManualVolverHTML()}
     ${armadorManualCuerpoHTML()}
   </div>`;
   armadorManualConectar(caja.querySelector('.am-hoja'));
@@ -198,6 +213,7 @@ function armadorManualConectar(hoja){
     const d=b.dataset;
     switch(d.am){
       case 'cerrar':closeModal();break;
+      case 'oferta':proximoVolverAOferta();break;
       case 'agregar':armadorManualAgregar(d.sigla||'',d.nombre||'');break;
       case 'activo':armadorManualElegir(d.clave);break;
       case 'quitar':armadorManualQuitar(d.clave);break;
@@ -217,6 +233,7 @@ function armadorManualConectar(hoja){
     if(!e.target)return;
     if(e.target.id==='am-buscar')armadorManualBuscar(e.target.value);
     else if(e.target.id==='am-seccion')armadorManualSeccion(e.target.value);
+    else if(e.target.id==='am-nrc')armadorManualNRC(e.target.value);
   });
 }
 
@@ -267,7 +284,7 @@ function armadorManualAgregar(sigla,nombre){
   if(_manual.ramos.some(r=>r.sigla===clave)){armadorManualElegir(clave);return;}
   if(_manual.ramos.length>=PROXIMO_MAX_RAMOS){showToast(`Hasta ${PROXIMO_MAX_RAMOS} ramos por semestre`);return;}
   const siglaReal=String(sigla||'').trim().toUpperCase().slice(0,12);
-  _manual.ramos.push({sigla:clave,nombre:nombre||clave,siglaReal:siglaReal||'',seccion:null,sugerido:false});
+  _manual.ramos.push({sigla:clave,nombre:nombre||clave,siglaReal:siglaReal||'',seccion:null,nrc:null,sugerido:false});
   _manual.activo=clave;
   if(typeof track==='function')track('armador_manual_ramo',{ramos:_manual.ramos.length});
   const entrada=document.getElementById('am-buscar');
@@ -397,13 +414,14 @@ function armadorManualGuardadoVisto(){
 }
 function armadorManualPlan(base){
   const res=armadorManualResumen(_manual.bloques);
-  const conBloques=new Set(_manual.bloques.map(b=>b.sigla));
+  const claves=new Set(_manual.ramos.map(r=>r.sigla));
   return {
     id:base?base.id:uid(),nombre:base?base.nombre:proximoNombreLibre(),periodo:base?base.periodo:proximoPeriodo(),
     creado:base?.creado||new Date().toISOString(),manual:true,diasLibres:[],tabla:armadorManualTabla().clave,
-    ramos:_manual.ramos.filter(r=>conBloques.has(r.sigla)).map(r=>({sigla:r.sigla,nombre:String(r.nombre||'').slice(0,80),seccion:Number.isInteger(r.seccion)?r.seccion:null,nrc:null,profesores:[],otras:[],...(r.sugerido?{sugerido:true}:{})})),
+    // También los que siguen «Sin ubicar»: antes se perdían al reabrir el plan.
+    ramos:_manual.ramos.map(r=>({sigla:r.sigla,nombre:String(r.nombre||'').slice(0,80),seccion:Number.isInteger(r.seccion)?r.seccion:null,nrc:Number.isInteger(r.nrc)?r.nrc:null,profesores:[],otras:[],...(r.sugerido?{sugerido:true}:{})})),
     bloques:_manual.bloques.map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.tipo,fijo:!!b.fijo})),
-    inscritos:base&&Array.isArray(base.inscritos)?base.inscritos.filter(s=>conBloques.has(s)):[],
+    inscritos:base&&Array.isArray(base.inscritos)?base.inscritos.filter(s=>claves.has(s)):[],
     diasFijos:res.diasFijos,ventanas:res.ventanas,
   };
 }
@@ -428,7 +446,7 @@ function armadorManualRefrescarPestana(){
 function armadorManualCargar(g){
   const tabla=armadorManualTabla(),validos=new Set(tabla.bloques.map(b=>Number(b.etiqueta)));
   _manual.guardado=g.id;
-  _manual.ramos=g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||r.sigla,siglaReal:r.sigla!==armadorManualClave('',r.nombre)?r.sigla:'',seccion:Number.isInteger(r.seccion)&&r.seccion>0?r.seccion:null,sugerido:r.sugerido===true}));
+  _manual.ramos=g.ramos.map(r=>({sigla:r.sigla,nombre:r.nombre||r.sigla,siglaReal:r.sigla!==armadorManualClave('',r.nombre)?r.sigla:'',seccion:Number.isInteger(r.seccion)&&r.seccion>0?r.seccion:null,nrc:Number.isInteger(r.nrc)&&r.nrc>0?r.nrc:null,sugerido:r.sugerido===true}));
   _manual.bloques=(g.bloques||[]).filter(b=>validos.has(b.modulo)).map(b=>({sigla:b.sigla,dia:b.dia,modulo:b.modulo,tipo:b.fijo===false?'AYU':'CLAS',fijo:b.fijo!==false}));
   _manual.activo=_manual.ramos[0]?.sigla||null;
   _manual.firma=armadorManualFirma();
@@ -437,6 +455,7 @@ function armadorManualAbrirGuardado(id){
   armadorManualPreparar();
   const g=proximoGuardados().find(x=>x.id===id);
   if(!g)return;
+  if(!g.manual&&!proximoSoloManual()){proximoAbrirGuardado(id);return;}
   armadorManualCargar(g);
   if(typeof track==='function')track('proximo_horario_abierto',{manual:true});
   if(document.getElementById('am-grilla-zona'))armadorManualPintar();else armadorManualAbrir(true);
@@ -551,8 +570,9 @@ function armadorManualSeccionHTML(r){
   const actual=new Set(_manual.bloques.filter(b=>b.sigla===r.sigla).map(b=>b.dia+b.modulo+(b.fijo?'':'a')));
   const igual=x=>x.bloques.length===actual.size&&x.bloques.every(b=>actual.has(b.dia+b.modulo+(b.fijo?'':'a')));
   return `<div class="am-seccion-zona">
-    <label class="px-label am-seccion-label" for="am-seccion">Sección de ${esc(r.nombre)} <span class="am-opcional">(opcional)</span></label>
-    <input type="text" id="am-seccion" class="am-seccion px-num" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${Number.isInteger(r.seccion)?r.seccion:''}"/>
+    <div class="am-campos"><div><label class="px-label am-seccion-label" for="am-seccion">Sección de ${esc(r.nombre)} <span class="am-opcional">(opcional)</span></label>
+    <input type="text" id="am-seccion" class="am-seccion px-num" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${Number.isInteger(r.seccion)?r.seccion:''}"/></div>
+    ${armadorManualNRCHTML(r)}</div>
     ${sug.length?`<p class="px-label am-sug-titulo">Lo que pusieron otros de tu U</p>
     <div class="am-sugerencias">${sug.map((x,i)=>{const puesto=igual(x);return `<button type="button" class="am-sugerencia" data-am="sugerencia" data-i="${i}" aria-pressed="${puesto}">
       <span class="am-sug-cab">${x.seccion?`Sección ${x.seccion}`:'Sin sección'}${puesto?' · puesto':''}</span>
@@ -574,13 +594,33 @@ function armadorManualSeccion(valor){
   if(nuevo){nuevo.focus();if(pos!==null&&nuevo.setSelectionRange)nuevo.setSelectionRange(pos,pos);}
   armadorManualPintarRamos();
 }
+// En la UC se inscribe con el NRC: se puede anotar, y un enlace abre las
+// secciones del ramo en BuscaCursos para copiarlo de ahí. En las demás U, nada.
+function armadorManualNRCHTML(r){
+  const url=proximoBuscaCursosURL(r.sigla);
+  if(!url)return '';
+  return `<div><label class="px-label am-seccion-label" for="am-nrc">NRC <span class="am-opcional">(opcional)</span></label>
+    <input type="text" id="am-nrc" class="am-seccion am-nrc px-num" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" value="${Number.isInteger(r.nrc)?r.nrc:''}"/></div>
+    <a class="px-enlace am-bc" href="${esc(url)}" target="_blank" rel="noopener">Ver ${esc(r.sigla)} en BuscaCursos</a>`;
+}
+function armadorManualNRC(valor){
+  const r=_manual.ramos.find(x=>x.sigla===_manual.activo);
+  if(!r)return;
+  const n=Number(String(valor||'').replace(/\D/g,'').slice(0,6));
+  r.nrc=n>0?n:null;
+  const campo=document.getElementById('am-nrc'),pos=campo?campo.selectionStart:null;
+  armadorManualPintarGrilla();
+  const nuevo=document.getElementById('am-nrc');
+  if(nuevo){nuevo.focus();if(pos!==null&&nuevo.setSelectionRange)nuevo.setSelectionRange(pos,pos);}
+}
 // Tomar una sugerencia reemplaza los bloques de ese ramo.
 function armadorManualAdoptar(i){
   const x=(_manual.sugerencias||[])[i],r=_manual.ramos.find(y=>y.sigla===_manual.activo);
   if(!x||!r)return;
   const otros=_manual.bloques.filter(b=>b.sigla!==r.sigla);
   _manual.bloques=[...otros,...x.bloques.map(b=>({sigla:r.sigla,dia:b.dia,modulo:b.modulo,tipo:b.fijo?'CLAS':'AYU',fijo:b.fijo}))].slice(0,120);
-  if(x.seccion)r.seccion=x.seccion;
+  // El NRC es de la sección que tenía: con otra ya no vale.
+  if(x.seccion){if(r.seccion!==x.seccion)r.nrc=null;r.seccion=x.seccion;}
   r.sugerido=true;
   if(typeof track==='function')track('armador_manual_sugerencia',{respaldos:x.respaldos,seccion:!!x.seccion});
   if(typeof vibrar==='function')vibrar('suave');

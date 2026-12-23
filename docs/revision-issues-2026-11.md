@@ -1,5 +1,9 @@
 # Revisión de issues abiertos · noviembre de 2026
 
+> Foto del 11-11-2026. Más de la mitad de estos issues ya se cerró: la columna
+> «Estado» y las recomendaciones no son pendientes vigentes. El estado actual está
+> en GitHub (`gh issue list`).
+
 Revisado el 11 de noviembre de 2026 sobre `origin/main` (`602ff4f`). El corte incluye 39 issues abiertos, sus comentarios y referencias cruzadas. Para los puntos nativos se contrastó `origin/ios` (`25e4600`). Una PR abierta o una validación de aceptación pendiente mantiene el issue vigente. Las recomendaciones quedan para Lucas y Martín.
 
 | Issue | Estado | Evidencia | Recomendación |

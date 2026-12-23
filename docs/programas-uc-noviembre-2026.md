@@ -10,7 +10,7 @@ anteriores siguen registrados en [el inventario histórico](programas-uc-2026.js
 | MAT1640 | `Contenidos-Normativas-MAT1640.pdf`, pp. 1–2 | Ecuaciones Diferenciales. Tres interrogaciones de 20%, laboratorio 10% y examen 30%. El calendario va de abril a julio y el recuperativo al comienzo del segundo semestre de 2026. Las fechas de 2026-1 quedan como antecedente histórico. |
 | FIS1523 | `Reglas_FIS1523_2do_sem_2026.pdf`, pp. 3–5 | Termodinámica 2026-2. La cátedra tiene dos interrogaciones de 30% y examen 40%. La fecha del examen, 11 de diciembre, está por confirmar y queda fuera de Agenda. |
 | FIS1533 | `Programa FIS1533 - 2026.2.pdf`, pp. 4–5 | Electricidad y Magnetismo 2026-2. La cátedra tiene dos interrogaciones de 30% y examen 40%. El programa actual no enumera controles. Los controles y las notas de una pauta anterior se conservan mientras la persona no elija actualizar. |
-| ICS1513 | `ICS1513 - 02 - 2026 - Programa sección 2.pdf`, pp. 1 y 4–5 | Introducción a la Economía 2026-2, sección 2. Interrogaciones 20% cada una, examen 30%, controles 15% y proyecto 15%. Se descarta el peor de cinco controles y un examen bajo 3,0 topa la final en 3,9. La definición queda por sección hasta que el catálogo sepa escogerla. |
+| ICS1513 | `ICS1513 - 02 - 2026 - Programa sección 2.pdf`, pp. 1 y 4–5 | Introducción a la Economía 2026-2, sección 2. Interrogaciones 20% cada una, examen 30%, controles 15% y proyecto 15%. Se descarta el peor de cinco controles y un examen bajo 3,0 topa la final en 3,9. La definición queda en `porSeccion` y no se ofrece: el catálogo ya escoge pautas por sección, pero solo en ramos con `coordinado:false` (#1004), y este no lo es. |
 | EYP1113 | `EYP1113.pdf`, p. 1 | Probabilidad y Estadística. Cuatro interrogaciones 80% y dos talleres de R 20%. El PDF no declara período. Los redondeos intermedios impiden publicar una pauta calculable fiel con el motor actual. |
 
 ## Límites de las pautas
@@ -40,3 +40,6 @@ anteriores siguen registrados en [el inventario histórico](programas-uc-2026.js
   sintéticas 3,8; 3,8; 3,9; 4,0 y talleres 4,2; 4,2, el programa da 3,96.
   Ponderar sin redondear los grupos da 3,94 y cambia la aprobación. Falta
   representar esos redondeos en el motor común antes de ofrecer la pauta.
+  Desde el 2026-12-03 existe la compuerta `redondeo_parcial`
+  (`src/engine/adaptador-ramo.js`), que redondea cada evaluación y la
+  nota ponderada; no se ha comprobado con este programa.

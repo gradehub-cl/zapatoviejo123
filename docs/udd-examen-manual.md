@@ -1,5 +1,11 @@
 # UDD: examen en pautas manuales sin compuerta
 
+> Registro de noviembre de 2026: la PR [#948](https://github.com/gradehub-cl/zapatoviejo123/pull/948) ya está en `main`.
+> Lo que dice de pasos «antes del merge» no es una tarea pendiente. Reglas vigentes:
+> [datos-y-motor](guia/datos-y-motor.md) y el código.
+> Un cambio posterior: el mínimo del reglamento ahora también rige si la persona agregó
+> requisitos propios en el editor, salvo que uno sea sobre el examen mismo.
+
 Fuente: [Reglamento Académico, DR50/26, marzo 2026](https://www.udd.cl/dircom/reglamentos/Reglamento-alumno-regular-de-pregrado.pdf), arts. 36–37, p.10. El examen exige 3,0; si no se cumple, la final es su nota. No es un tope sobre el promedio.
 
 La regla vive en `GH_REGLAS_NOTA_POR_TENANT.udd.examenFinal`. El adaptador la deriva sin escribir datos cuando el ramo no tiene compuertas y hay exactamente una categoría vigente con peso positivo llamada Examen, Examen final o Evaluación final. No se inventa un examen a partir de otro nombre ni entre dos componentes ambiguos; la pauta explícita conserva prioridad. Las excepciones del programa deben declararse en su pauta, no inferirse.

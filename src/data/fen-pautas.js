@@ -751,9 +751,12 @@ const PRESETS_FEN={
   'Investigación Operativa':{
     periodo:'2026-1',
     creditos:6,
-    noCalcula:[
-      'Te eximes del examen si tu nota de presentación (solemne 50%, controles 30% y talleres 20%) es 5,5 o más',
-    ],
+    // Sin el examen, los pesos que quedan (30, 18 y 12) son la fórmula de NP.
+    eximicion:{
+      evaluacion:'Examen',
+      segun:['Solemne','Control 1','Control 2','Control 3','Taller Computacional 1','Taller Computacional 2'],
+      min:5.5,ignoraDescartes:true,requierePautaOriginal:true,
+    },
     reglasDelCurso:[
       'Si faltas justificadamente a la solemne, su nota se reemplaza por la del examen',
       'Un control al que faltas justificadamente se reemplaza por la nota de una pregunta de la solemne, que elige el equipo docente',

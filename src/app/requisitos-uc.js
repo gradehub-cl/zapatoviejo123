@@ -207,3 +207,28 @@ function requisitosDesdeEstado(estado){
   const primerSemestre=Number(e.careerSemestre)===1&&cursando.size>0;
   return {aprobadas,cursando,conHistorial:conHistorial||primerSemestre};
 }
+
+// ── Cambios anunciados por la UC (src/data/uc-informativo-2027.js) ──────────
+// El catálogo se relee a mano, así que un requisito anunciado va encima de la
+// fila guardada desde el período en que rige. Sin fila y sin prerrequisito
+// anunciado no se inventa: queda null («sin datos»).
+function requisitosVigentesUC(fila,sigla,periodo){
+  const cambio=Object.hasOwn(UC_REQUISITOS_CAMBIOS,sigla)?UC_REQUISITOS_CAMBIOS[sigla]:null;
+  if(!cambio||!/^\d{4}-[12]$/.test(periodo||'')||periodo<cambio.desde)return fila||null;
+  if(!fila&&!('prerrequisitos' in cambio))return null;
+  const {desde,...campos}=cambio;
+  return {sigla,prerrequisitos:null,relacion:null,restricciones:null,equivalencias:null,...fila,...campos};
+}
+// ¿El ramo se dicta en ese período? false solo si la UC lo anunció para el otro
+// semestre, si parte después o si otra sigla lo reemplazó.
+function ramoSeDictaUC(sigla,periodo){return !avisoDictacionUC(sigla,periodo);}
+function avisoDictacionUC(sigla,periodo){
+  const m=/^(\d{4})-([12])$/.exec(periodo||'');
+  if(!m||periodo<'2027-1')return '';
+  const de=mapa=>Object.hasOwn(mapa,sigla)?mapa[sigla]:null;
+  const semestre=de(UC_SEMESTRE_UNICO_2027),parte=de(UC_RAMO_PARTE_EN),otro=de(UC_RAMO_REEMPLAZADO);
+  if(otro&&periodo>=otro.desde)return `Desde ${otro.desde} lo reemplaza ${otro.por}.`;
+  if(parte&&periodo<parte)return `Se empieza a dictar en ${parte}.`;
+  if(semestre&&semestre!==Number(m[2]))return `Desde 2027 se dicta solo el ${semestre===1?'primer':'segundo'} semestre.`;
+  return '';
+}

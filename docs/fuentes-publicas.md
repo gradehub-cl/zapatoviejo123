@@ -1,5 +1,13 @@
 # Fuentes públicas de universidades
 
+> Foto del 12-11-2026 (con una revisión de la UAI del 11-12). Los permisos y
+> robots siguen sirviendo como referencia; el estado de GradeHub que describe,
+> no. Desde entonces: las PR #986 y #1107 se mergearon ([Buscacursos](buscacursos-uc.md),
+> [bloques horarios](bloques-horarios.md)); los requisitos UC ya se leen
+> (`bin/catalogo-uc-requisitos.js`); los calendarios 2027 de UC, UAndes y UDD
+> están en `src/data/calendarios-academicos.js`; y Deporte I–VI de la UAI queda
+> fuera del promedio sin marcarlo a mano (`tests/deporte-uai.test.js`).
+
 Corte: **12 de noviembre de 2026, hora de Chile**. Investigación, sin lectores de
 producción, workflows, consultas a Supabase ni cambios en `src/` o SQL.
 

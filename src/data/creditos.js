@@ -245,6 +245,103 @@ const CREDITOS_UC={
   'Teología y Literatura':[10,'TTF233'],
 };
 
+// Ramos que la malla oficial de la UC abrevia o escribe distinto que
+// catalogo.uc.cl («Fund. Filosóficos del Derecho» es DEF313, «Fundamentos
+// Filosóficos del Derecho»): por nombre no calzaban y quedaban sin sigla ni
+// créditos. El nombre de la malla no se toca, porque es el que ya está guardado.
+// Solo van los de calce evidente y único; los dudosos siguen sin dato. No van en
+// CREDITOS_UC porque ahí cada sigla aparece una sola vez. Los usa
+// `cursoUcCompleto` y tests/malla-creditos-puntuacion.test.js los compara con
+// cursos-uc.js. Forma: [créditos, sigla].
+const NOMBRES_MALLA_UC={
+  'Act. Curricular Titulación':[20,'ICP1002'],
+  'Análisis Comparado de Periodismo':[10,'COM212'],
+  'Análisis de Datos Aplicados a la Construcción':[10,'CCL2433'],
+  'Arquitectura Antigua y la Tradición Clásica':[10,'AQH0200'],
+  'Arte y Medios de Comunicación Masiva (A)':[10,'EST232C'],
+  'Biomatemática: Modelación de Sistemas Biológicos (Major)':[10,'BIO310C'],
+  'Básquetbol y Vóleibol':[5,'EFS1515'],
+  'Ciudad y Paisaje I: Intro. a la Form. Urb. y Territorial':[10,'AQU0000'],
+  'Clínica Práctica Avanzada':[40,'ODO621'],
+  'Currículum y Mod. Curriculares en Ed. Parvularia':[10,'EDU0420'],
+  'Desafíos de Aprendizajes en el Estudio de la Biología Escolar':[10,'ECM275B'],
+  'Desafíos de la Ingeniería de RR.NN.':[5,'REN101'],
+  'Desarrollo del Pensamiento Científico (Cs. Naturales y Matemáticas)':[5,'ECM010'],
+  'Desarrollo del Pensamiento Científico (Cs. Sociales)*':[5,'FCS030'],
+  'Diseño de Laboratorios de Ciencias Biológicas en el Aula':[10,'ECM245B'],
+  'Diálogos: Práctica Artística II':[10,'ART0605'],
+  'Ecoinformática (Major)':[10,'BIO408C'],
+  'El Comerciante y Bases Cont. Mercantil':[10,'DER008C'],
+  'Epistemología y Diseño Investigación en Ciencia Política':[10,'ICP0501'],
+  'Estrategias de Producción y Análisis Descriptivo de Datos':[10,'TSL274'],
+  'Evaluación Apoyo Psicopedagógico I':[10,'EES2100'],
+  'Evaluación Apoyo Psicopedagógico II':[10,'EES2101'],
+  'Evaluación e Intervención Psico-Social y Comunitaria':[5,'OCU703A'],
+  'Experiencia Estética y Cultura Tradicional (A)':[10,'EST230C'],
+  'Fisiología Animal Comparada (Major)':[10,'BIO372C'],
+  'Forma Sismo-Resistente':[10,'AQC0210'],
+  'Formulación y Eval. de Proyectos en Med. Veterinaria':[10,'VET2000'],
+  'Fund. Filosóficos del Derecho':[10,'DEF313'],
+  'Fundamentos Motricidad Humana y la Educación Física':[10,'EFS1010'],
+  'Fundamentos de Estética':[10,'EST210A'],
+  'Fundamentos de la Ecología y Evolución':[10,'BIO108A'],
+  'Física General para Educ. Básica':[10,'FIS119E'],
+  'Grammar & Text':[10,'LET1334'],
+  'Historia de la Música: Del Romanticismo a la Música Docta del S. XX':[10,'MUC706A'],
+  'Imperios y Enc. del Mundo Atlántico s. XV y s. XVI':[10,'IHI0221'],
+  'Instalaciones, Sist. y Proyecto Arquitectónico':[10,'AQC0300'],
+  'Institucionalidad y Legislación Urbana y Territorial':[10,'IEU2060'],
+  'Internado en Salud Física':[20,'OCU901A'],
+  'Internado en Salud Mental':[20,'OCU902A'],
+  'Internado: Kinesiología Cardiorrespiratorio Adulto':[15,'KIN502B'],
+  'Internado: Kinesiología Cardiorrespiratorio Infantil':[20,'KIN504B'],
+  'Internado: Kinesiología Musculo-Esquelética Aplicada':[15,'KIN503B'],
+  'Internado: Kinesiología Musculoesquelética':[15,'KIN501B'],
+  'Internado: Neurokinesiología Adulto':[15,'KIN505B'],
+  'Internado: Neurokinesiología Infantil':[20,'KIN506A'],
+  'Introducción a Ciencia de Datos':[10,'IMT2200'],
+  'Introducción a Programación':[10,'IIC1103'],
+  'Introducción a la Economía Ambiental y de los RR.NN.':[10,'AGE206'],
+  'Introducción a la Lectura y la Escritura Académica II':[10,'LET020'],
+  'Introducción a la Lectura y la Escritura Académica':[5,'LET174E'],
+  'Introducción a la Álgebra y Geometría':[10,'MAT1207'],
+  'Laboratorio Física para Ciencias':[0,'FIS0109'],
+  'Laboratorio Química Orgánica':[10,'QIM104'],
+  'Laboratorio en Ingeniería Biomédica':[10,'IBM2011'],
+  'Libros y Literatura para las Infancias':[10,'EDU0712'],
+  'M. E. para el Manejo de Grandes Volúmenes de Datos':[10,'EYP3707'],
+  'Manejo de Vida Silvestre y Med. de Animales Exóticos':[10,'VET1410'],
+  'Microbiología e Infect. Clínica':[10,'BIO146E'],
+  'Método Bayesiano':[10,'EYP280I'],
+  'Métodos Aplicados a Gestión Pública':[10,'ADP004G'],
+  'Neurociencias Aplicadas a las Ciencias de la Salud':[5,'CSS302A'],
+  'Patologías del Sistema Músculo-Esquelético':[10,'CSS401A'],
+  'Procedimientos del Manejo Animal':[10,'VET0510'],
+  'Práctica Educación Parvularia II':[10,'EDU0701'],
+  'Práctica Educación Parvularia III':[15,'EDU0702'],
+  'Práctica Educación Parvularia IV':[15,'EDU0703'],
+  'Práctica Profesional I Pedagogía en Religión Católica (Ed. Básica)':[20,'EDU0046'],
+  'Práctica Profesional en Educación Física y Salud (Ed. Básica)':[20,'EDU558'],
+  'Research in Linguistics / Literature':[10,'LET1367'],
+  'Salud Mental en Adulto y Persona Mayor':[10,'MET601A'],
+  'Seminario de Investigación en Biología Marina I (Major)':[10,'BIO415M'],
+  'Seminario de Investigación en Biología Marina II (Major)':[25,'BIO416M'],
+  'Seminario de Investigación en Bioquímica':[30,'BIO296F'],
+  'Taller Metodología de la Investigación':[0,'DER100H'],
+  'Taller Optativo de Proyecto I':[15,'AQT007A'],
+  'Taller Optativo de Proyecto II':[15,'AQT008A'],
+  'Taller Proyecto de Título I':[20,'AQT010T'],
+  'Taller Proyecto de Título II':[30,'AQT020T'],
+  'Test Actualidad IA':[0,'COM101'],
+  'Test Actualidad IB':[0,'COM102'],
+  'Test Actualidad IIA':[0,'COM103'],
+  'Test Actualidad IIB':[0,'COM104'],
+  'Test Actualidad IIIA':[0,'COM105'],
+  'Test Actualidad IIIB':[0,'COM106'],
+  'Trabajo Experimental en Ecología Marina (Major)':[5,'BIO298M'],
+  'Unidad de Investigación en Nutrición I':[5,'NUT411A'],
+};
+
 // Créditos SCT de la FEN. Misma forma que CREDITOS_UC: [créditos, sigla].
 //
 // Los 32 primeros salen de la planilla oficial de oferta de secciones de
@@ -369,12 +466,14 @@ const CREDITOS_FEN={
   'Taller de Política Pública':[2,null],
   'Taller Práctico Profesional/Social I':[2,null],
   'Taller Práctico Profesional/Social II':[2,null],
+  // Volvió a la malla oficial de Control de Gestión y Contador Auditor (6º,
+  // malla_iicg2026C.pdf y malla_ca2026C.pdf). Los 2 son los del plan 2026 de CA.
+  'Inglés V':[2,null],
 
   // Quedan fuera a propósito, porque la regla no los alcanza:
   //   Práctica Profesional, Taller de Práctica Profesional, Taller de
   //   Integración Profesional y AFE (Trabajo de Cierre) son el ÚNICO ramo de
   //   su semestre, así que cargan el semestre entero y 2 sería absurdo.
-  //   Inglés V salió de la malla: la serie termina en el IV.
 };
 
 // Lo que el horario oficial le antepone a la sigla de la tabla de créditos,

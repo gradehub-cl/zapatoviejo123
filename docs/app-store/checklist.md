@@ -1,6 +1,19 @@
-# Checklist hasta TestFlight y App Store — BORRADOR
+# Checklist hasta TestFlight y App Store
 
-> **BORRADOR para revisión.** Escrito el 13-nov-2026 (Hark, #1117); rescatado y
+> **Estado al 22-dic-2026: la app ya está publicada en las dos tiendas.** App
+> Store: 1.0 el 9-dic y **1.0.3** el 18-dic (build **25** en `ios`). Google Play:
+> 2.0.0, con última actualización del 30-nov. Lo de abajo es el registro del
+> camino a la 1.0, con sus fechas; las casillas sin marcar de las secciones 0 a 4
+> son de ese envío y nadie las cerró aquí, no son tareas para el próximo build.
+> Para un build nuevo sigue la skill
+> [preparar-build-ios](../../.claude/skills/preparar-build-ios/SKILL.md).
+>
+> Sigue abierto, sin evidencia de que se haya hecho: el «manual linking» de #1282
+> (sección 1), renovar el secreto de Entrar con Apple antes de seis meses, la
+> prueba real de los avisos push de Amigos y de los links en un iPhone (sección 5),
+> y en Google Play el `versionCode` 3 y los links de gradehub.cl (sección 6).
+
+> Escrito el 13-nov-2026 (Hark, #1117); rescatado y
 > puesto al día el 15-nov en `ios`. **Revisado el 26-nov-2026** contra
 > `origin/main` (5c826e9c), `origin/ios` (7e631386), el estado de los PR y
 > lecturas de la base de producción; lo que se marcó ese día dice con qué se
@@ -13,7 +26,7 @@
 Datos fijos: Team ID **PH6XQV8L2M** (GradeHub SpA) · bundle **cl.gradehub.app**
 (widget `cl.gradehub.app.widgets`) · App Group **group.cl.gradehub.app.shared**
 · Services ID web **cl.gradehub.web** · App Store Connect Apple ID **6834207639**
-· versión **1.0**. Último build subido: **14** (5-dic); del 10 al 13 quedaron
+· versión **1.0**. Al 7-dic, el último build subido era el **14** (5-dic); del 10 al 13 quedaron
 reemplazados. El **15** (5-dic, sobre `ios`) es el 14 más lo que entró a `main`
 ese día (#1512–#1516 y el redondeo de la nota final #1517/#1518). El de
 lanzamiento es el **17** (sección 0).
@@ -156,7 +169,8 @@ El 11 no se envía.
       App ID (hecho por Lucas, 13-nov, issue #1116).
 - [x] El repo usa `group.cl.gradehub.app.shared` (#1111, mergeada en `ios`).
 - [x] `ITSAppUsesNonExemptEncryption = NO` en `ios/App/App/Info.plist` (#1127).
-- [x] Solo iPhone: `TARGETED_DEVICE_FAMILY = 1` (#1131).
+- [x] Partió solo en iPhone (`TARGETED_DEVICE_FAMILY = 1`, #1131); desde el 7-dic
+      es iPhone y iPad (`"1,2"`).
 - [x] **[código]** Entrar con Apple (guideline 4.8): #1112, y revocar con Apple al borrar la cuenta: #1133.
 - [x] **[Lucas]** Developer → Certificates, IDs & Profiles → **Keys** → crear una
       key con **Sign in with Apple** habilitado, asociada al App ID primario
@@ -251,7 +265,7 @@ El 11 no se envía.
 
 ## 5. Amigos (si va en este envío)
 
-Rama `claude/friendly-noether-h0w94l`. La pestaña aparece solo en la app nativa
+Ya está en `main` y en `ios`. La pestaña aparece solo en la app nativa
 y solo cuando su SQL está aplicado; sin SQL, la app queda como estaba.
 
 - [x] **[Martín]** Aplicar en producción, en este orden, después de
@@ -332,7 +346,11 @@ Martín (puesta al día el 26-nov para la versión Capacitor y Amigos).
       programa desde fotos, editor de ponderaciones, sala de la prueba, Amigos,
       Wrapped) apenas se mergea, sin pasar por Play. iPad, widgets, Actividad en
       Vivo y Apple quedan detrás de `enAppIOS()`.
-- [ ] **[Martín]** Armar el `.aab` en su Mac desde `ios` con `npm run
+- [x] **[Martín]** Subir la versión Capacitor a Producción: Play muestra la 2.0.0,
+      actualizada el 30-nov.
+- [ ] **[Martín]** Subir el `versionCode` 3: la página pública no muestra una
+      actualización posterior al 30-nov; confirmar en Play Console si ya se subió.
+      Armar el `.aab` en su Mac desde `ios` con `npm run
       android:play` (pide la clave de subida; se detiene si la firma no calza
       con `assetlinks.json`) y subirlo a Producción. No se compiló en la nube
       (sin SDK de Android): es la primera compilación tras el cambio.

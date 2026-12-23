@@ -200,8 +200,9 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
   <div class="ob-wrap">
     <div class="ob-icon ob-icon-logo ob-icon-brand"><img src="logo.svg?v=__ASSET_VERSION__" alt="GradeHub" width="72" height="72" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;"/></div>
     <div class="ob-brand">GradeHub</div>
-    <h1 class="ob-title">Mejor que tu <span class="ob-title-accent">Excel.</span></h1>
+    <h1 class="ob-title" id="auth-titulo">Mejor que tu <span class="ob-title-accent">Excel.</span></h1>
     <div class="ob-sub" id="auth-sub">Tus notas, tu promedio y cuánto te falta para aprobar.</div>
+    <p class="invitacion-amigo-app" id="auth-invitacion-app" hidden></p>
     <p class="invitacion-profesor-contexto" id="auth-invitacion-profesor" hidden>Te invitaron a compartir notas con un profesor. Al entrar, tú elegirás los ramos; no verá tus otros ramos ni tu correo.</p>
     <div class="auth-stats" id="auth-stats" hidden aria-label="GradeHub en números"></div>
     <!-- Botón generado por Apple (appleid.cdn-apple.com/appleid/button), sin redibujar ni recortar su arte. -->
@@ -216,7 +217,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <div class="oauth-divider"><span>o con tu correo</span></div>
     <div class="ob-card">
       <label class="field-label" id="auth-user-label" for="auth-user">Correo electrónico</label>
-      <input type="email" id="auth-user" placeholder="tu@correo.com" maxlength="60" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" onkeydown="if(event.key==='Enter')document.getElementById('auth-pass').focus()"/>
+      <input type="email" id="auth-user" placeholder="tu@correo.com" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" onkeydown="if(event.key==='Enter')document.getElementById('auth-pass').focus()"/>
       <label class="field-label" for="auth-pass" style="margin-top:14px;">Contraseña</label>
       <div class="password-input-wrap">
         <input type="password" id="auth-pass" placeholder="Tu contraseña" maxlength="72" autocomplete="current-password" onkeydown="if(event.key==='Enter'){if(document.getElementById('auth-pass-confirm-wrap').style.display!=='none')document.getElementById('auth-pass2').focus();else submitAuth()}"/>
@@ -338,11 +339,23 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     <h1 class="ob-title">Nueva contraseña</h1>
     <div class="ob-sub">Escribe una nueva contraseña para tu cuenta.</div>
     <div class="ob-card">
-      <label class="field-label">Nueva contraseña</label>
-      <input type="password" id="reset-pass" placeholder="Mínimo 8 caracteres" maxlength="72" autocomplete="new-password"/>
-      <label class="field-label" style="margin-top:14px;">Confirmar contraseña</label>
-      <input type="password" id="reset-pass2" placeholder="Repite la contraseña" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitNewPassword()"/>
-      <div id="reset-error" style="display:none;font-size:12px;color:var(--red);margin-top:10px;line-height:1.4;"></div>
+      <label class="field-label" for="reset-pass">Nueva contraseña</label>
+      <div class="password-input-wrap">
+        <input type="password" id="reset-pass" placeholder="8+ caracteres, letras y números" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')document.getElementById('reset-pass2').focus()"/>
+        <button class="password-toggle" type="button" data-password-for="reset-pass" aria-label="Mostrar contraseña" aria-pressed="false" onclick="togglePasswordVisibility('reset-pass',this)">
+          <svg class="ic eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <svg class="ic eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.1A10.5 10.5 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.7M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+      <label class="field-label" for="reset-pass2" style="margin-top:14px;">Repetir contraseña</label>
+      <div class="password-input-wrap">
+        <input type="password" id="reset-pass2" placeholder="Repite la contraseña" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitNewPassword()"/>
+        <button class="password-toggle" type="button" data-password-for="reset-pass2" aria-label="Mostrar contraseña" aria-pressed="false" onclick="togglePasswordVisibility('reset-pass2',this)">
+          <svg class="ic eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <svg class="ic eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.1A10.5 10.5 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.1 2.7M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
+      <div id="reset-error" role="alert" style="display:none;font-size:12px;color:var(--red);margin-top:10px;line-height:1.4;"></div>
     </div>
     <button class="btn-primary" id="reset-btn" onclick="submitNewPassword()">Guardar y entrar</button>
   </div>
@@ -525,7 +538,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
     </section>
     <div id="home-insights" style="display:none;"></div>
     <div id="home-evolucion" class="home-evolucion" hidden></div>
-    <section id="home-semestres" class="home-semestres" aria-label="Promedio por semestre" hidden></section>
+    <section id="home-semestres" class="home-semestres" aria-label="Tus semestres" hidden></section>
     <button class="sim-global-cta" id="sim-global-btn" onclick="openSimGlobalModal()" style="display:none;">
       <span>Simular el semestre completo</span><span class="chevron-r" aria-hidden="true">›</span>
     </button>
@@ -563,6 +576,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
       </div>
       <div class="ficha-avance" id="ramo-avance" hidden></div>
       <div id="ramo-min-chip" class="ramo-chip" style="display:none;"></div>
+      <section id="ramo-pronostico" class="ficha-pronostico" hidden></section>
       <div class="ramo-actions">
         <button id="sim-btn" onclick="openSimuladorModal()" class="ramo-action" style="display:none;">Simular mis notas<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         <button type="button" class="ramo-action calif-accion" id="calif-accion" hidden><span aria-hidden="true">★</span><span>Calificar profesor</span></button>
@@ -585,6 +599,7 @@ if(document.documentElement.classList.contains('app-nativa'))document.addEventLi
          final de la lista no se veían (Lucas, 2026-11-03). -->
     <div id="faltas-contador" style="display:none;"></div>
     <div id="bonus-ramo" style="display:none;"></div>
+    <div id="ramo-centro" class="home-centro ramo-centro" hidden></div>
     <div class="ficha-sec-hd">
       <h2 class="ficha-sec-titulo">Evaluaciones</h2>
       <button type="button" class="add-cat-btn ficha-editar" onclick="openPautaManualModal()" aria-label="Editar evaluaciones">Editar</button>

@@ -6,15 +6,17 @@ reales desde el 17-08-2026. `CLAUDE.md` y `GEMINI.md` apuntan a este archivo.
 ## Arranca acá
 
 ```bash
-bash bin/estado.sh
+bash bin/estado.sh --rapido                   # rama, cambios, PRs y main ↔ ios
 npm run buscar -- renderAlumnosProfesor       # fuente y rango, sin bundles
 npm run buscar -- --ver htmlAnillo            # hasta 48 líneas de la función
 npm run buscar -- "admin_reportes" --tipo sql # también css, html o docs
 npm run buscar -- --archivo src/app/editor-ramo.js --desde 1 --lineas 30
 ```
 
-Antes de leer código, comprueba rama, cambios locales, PRs y tests. Busca con
-`rg` o el buscador; no leas bundles completos. `--tests` incluye pruebas;
+Antes de editar, mira con `estado.sh` la rama, los cambios locales y las PRs.
+`--rapido` omite la suite (~2 min), que igual corre antes de entregar; sin esa
+opción confirma que la base parte verde. Para responder una pregunta basta con
+buscar. Usa `rg` o el buscador; no leas bundles completos. `--tests` incluye pruebas;
 `--docs` busca documentación; `--mapa` resume carpetas y `--archivo` filtra.
 
 ## Reglas que no se rompen
@@ -65,6 +67,7 @@ fuentes nuevas en el manifiesto. Datos en `src/data/`, comportamiento aparte.
 | Estado, catálogo, navegación, editores, ajustes, historial, OCR | `src/app/` |
 | auth, recuperación, persistencia y sync | `src/app-session/` |
 | Clases, alumnos, anuncios, admin y encuestas | `src/marketplace/` |
+| «Planifica tu carrera» (motor, datos y pantalla) | `src/plan-carrera/` |
 | Inicio, ficha, estadísticas y calificación de profesor | `src/render-main/` |
 | Agenda | `src/render-agenda/` |
 | Estilos; estructura | `styles.css`; `index.html` |
@@ -77,17 +80,19 @@ Backend Supabase; hosting Cloudflare Pages. Fuentes/herramientas no se despliega
 ## Cómo trabajamos
 
 - Repo `gradehub-cl/zapatoviejo123` (antes `gradehub-cl/GradeHub`, que redirige).
-  Nunca trabajes en `main`: rama `codex/`, `li/` o `ms/`, PR y merge. Usa
+  Nunca trabajes en `main`: rama `claude/`, `codex/`, `li/` o `ms/`, PR y merge. Usa
   worktree si otro checkout está ocupado; no pises trabajo ajeno. Enlaza su
   `node_modules` para probar y retira el enlace antes del commit.
 - No hay carriles: todo el código y los datos son de todos. Cualquiera, persona
   o agente, puede tocar cualquier carpeta; antes de empezar revisa PRs y ramas
   abiertas para no pisar trabajo ajeno.
-- **Hasta el lanzamiento de la app (iOS y Android), lo nuevo va solo a la app**
-  (desde el 2026-11-13). Lo visible queda detrás de `enAppNativa()` o
-  `html.app-nativa`. En la web solo entran arreglos, seguridad, pautas y datos,
-  y el panel de profesores. Motor, sync y cálculo siguen siendo uno: nunca una
-  versión para la app y otra para la web.
+- **Lo nuevo va a la web y a la app por igual.** La app ya está en la App Store y
+  en Google Play, así que terminó la regla de «solo a la app» (decisión de Martín,
+  2026-12-22). Detrás de `enAppNativa()` o `html.app-nativa` queda lo que depende
+  del teléfono: avisos, widgets, vibración. Varios comentarios de `src/` todavía
+  dicen «hasta el lanzamiento»: pasar esas funciones a la web es una PR aparte, no
+  un cambio de paso. Motor, sync y cálculo son uno: nunca una versión para la app
+  y otra para la web.
 - **main ↔ ios no comparten historia.** Un arreglo de motor, sync, datos o
   pantallas compartidas va a las dos ramas; la PR gemela nombra la original
   («(de #1774)»). En un checkout de `main`, `bash bin/estado.sh` muestra lo
@@ -111,12 +116,11 @@ Backend Supabase; hosting Cloudflare Pages. Fuentes/herramientas no se despliega
 
 ```bash
 npm run build
-node -e 'const vm=require("vm"),fs=require("fs");["data.js","app.js"].forEach(f=>new vm.Script(fs.readFileSync(f,"utf8")));console.log("JS OK")'
-node -e 'const c=require("fs").readFileSync("styles.css","utf8");const o=(c.match(/\{/g)||[]).length,x=(c.match(/\}/g)||[]).length;console.log("CSS "+o+"/"+x+(o===x?" OK":" MISMATCH"))'
 npm test -- --resumen
 ```
 
-Corren en paralelo (~2 min). Para re-correr solo lo que falló:
+La suite corre en paralelo (~2 min) e incluye la sintaxis de los JS y el balance
+de llaves del CSS (`tests/sintaxis.test.js`). Para re-correr solo lo que falló:
 `npm test -- nombre-del-archivo` (acepta varias palabras).
 
 Todos los `tests/*.test.js` se descubren solos. Pruebas del motor con pauta

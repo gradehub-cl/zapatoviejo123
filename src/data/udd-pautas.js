@@ -5,9 +5,10 @@
 // todo lo revisado, con lo que quedó fuera y por qué, están en docs/mallas-udd.md.
 //
 // Solo programas subidos desde 2025 que fijan cuánto pesa cada evaluación. Los
-// de Ingeniería, Derecho y Economía y Negocios nombran las evaluaciones sin
-// porcentajes, y Diseño deja el detalle a la calendarización de cada curso: de
-// esas facultades no hay pauta que cargar.
+// de Ingeniería y Economía y Negocios nombran las evaluaciones sin porcentajes,
+// y Diseño deja el detalle a la calendarización de cada curso: de esas
+// facultades no hay pauta que cargar. Los de Derecho tampoco los traen, pero los
+// fija el reglamento de la carrera (al final de este archivo).
 //
 // Psicología y Arquitectura escriben la pauta igual: evaluaciones parciales
 // 70%, repartidas entre sí, y examen 30%. Acá va el peso sobre la nota final:
@@ -353,4 +354,47 @@ const PRESETS_UDD={
     grupos:[EXAMEN_UDD],
     reglasDelCurso:['Programa UDD AAA426 (Arquitectura). Revisa que corresponda a tu curso',REGLA_EXAMEN_UDD,REGLA_ASISTENCIA_ARQ_UDD],
   },
+};
+
+// ── Derecho ──
+// Reglamento de Asistencia y Evaluaciones de la Carrera de Derecho, Plan de
+// Estudios Semestral (DR N° 23/25, 2025-03-11),
+// https://derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf
+// Art. 7: un certamen vale 50% de la presentación y el resto es el promedio de
+// las otras evaluaciones que fije el profesor; la final es 50% presentación y
+// 50% examen. Sobre la final: 25, 25 y 50. Rige para los ramos de la carrera
+// (art. 1), así que no van los de otras unidades (Comunicación Oral y Escrita,
+// Lectura y Pensamiento Crítico). El mismo art. 7 deja fuera Clínica Jurídica,
+// Ética, talleres, seminarios, Inglés Jurídico y electivos: siguen su programa.
+// Tampoco van Introducción a la Economía, que con ese nombre es otro curso en
+// Comercial, ni Destrezas de Litigación, que puede contar como taller. Solo se
+// ofrecen en la carrera de Derecho (`carreras`): el bachillerato y el doble grado
+// con Comercial comparten nombres, pero el reglamento no los menciona.
+const REGLA_ASISTENCIA_DERECHO_UDD='Para rendir el examen necesitas 75% de asistencia en los ramos de 1° a 4° semestre, o llegar con 5,0 o más de presentación (Reglamento de Derecho, arts. 2 al 5)';
+const RAMOS_DERECHO_UDD={
+  // 1° y 2°
+  'Derecho Romano':'DER117','Teoría General del Derecho':'DEG116','Historia del Derecho':'DEH119',
+  'Fundamentos y Bases Constitucionales':'DEC118','Evolución de las Instituciones Jurídicas':'','Instituciones Políticas':'',
+  'Filosofía del Derecho':'','Bases Constitucionales':'','Teoría de la Ley y Sujetos de Derecho':'DCC126',
+  'Derecho Procesal Orgánico':'DDP126','Derechos Fundamentales':'',
+  // 3° y 4°
+  'Teoría del Acto Jurídico':'DCC216','Normas Comunes de Procedimiento':'DNP212','Acciones y Órganos Constitucionales':'DEO213',
+  'Regulación Económica':'DEN217','Regulación Económica I':'','Regulación Económica II':'',
+  'Derechos Reales':'DCC226','Procedimientos Ordinarios':'DPP223','Derecho Administrativo I':'DEA224','Derecho Internacional Público':'DEI225',
+  // 5° en adelante
+  'Obligaciones':'','Procedimientos Ejecutivos':'','Derecho Administrativo II':'','Derecho del Trabajo I':'','Derecho del Trabajo II':'',
+  'Derecho Penal Parte General I':'','Derecho Penal Parte General II':'','Derecho Penal Parte Especial':'',
+  'Derecho Penal I':'','Derecho Penal II':'','Derecho Penal III':'','Contratos':'','Recursos Procesales':'','Derecho Ambiental':'',
+  'Responsabilidad Civil':'','Derecho Procesal Penal':'','Derecho Comercial I':'','Derecho Comercial II':'','Derecho Comercial III':'',
+  'Derecho Tributario I':'','Derecho Tributario II':'','Derecho de Familia':'','Derecho Sucesorio':'',
+};
+for(const [nombre,sigla] of Object.entries(RAMOS_DERECHO_UDD))PRESETS_UDD[nombre]={
+  ...(sigla?{sigla}:{}),carreras:['UDD-DERECHO','UDD-DERECHO-2027'],
+  evals:[
+    ['Certamen',25],
+    ['Otras evaluaciones',25,{lista:true}],
+    ['Examen',50],
+  ],
+  grupos:[EXAMEN_UDD],
+  reglasDelCurso:['Reglamento de evaluaciones de Derecho UDD, art. 7 (plan semestral). Revisa que tu programa diga lo mismo',REGLA_EXAMEN_UDD,REGLA_ASISTENCIA_DERECHO_UDD],
 };

@@ -116,3 +116,25 @@ assert.equal(run(`claveRamoCurso(__a,'udd')`),'ECF122');
 const manualUdd={nombre:'Contabilidad I',origen:null};ctx.__r=manualUdd;run('sellarDatosCatalogo(__r)');
 assert.equal(manualUdd.sigla,undefined,'un ramo escrito a mano no recibe sigla');
 console.log('OK UDD: siglas por carrera desde los programas, sin tocar el consenso por nombre');
+
+// Admisión 2027: la UDD cambió la malla de varias carreras. Quien entra en 2027
+// ve solo la nueva, y quien entró antes conserva la suya, con el mismo código.
+const nombresUdd=g=>run(`carrerasDeclarables('udd',${g}).map(c=>c.n)`);
+const nuevos=udd.filter(c=>/-2027$/.test(c.malla||''));
+assert.equal(nuevos.length,16,'los planes que cambiaron para 2027');
+for(const c of nuevos){
+  assert.equal(c.desdeIngreso,2027,c.n+' parte en 2027');
+  assert.match(c.n,/ \(plan 2027\)$/);
+  assert.ok(nombresUdd(2027).includes(c.n)&&!nombresUdd(2026).includes(c.n),c.n+' solo para ingresos 2027');
+  assert.ok(Math.max(...Object.keys(MU[c.malla]).map(Number))<=c.semestres,c.n+' cabe en sus semestres');
+  for(const anterior of udd.filter(x=>c.alias.includes(x.n))){
+    assert.equal(anterior.hastaIngreso,2026,anterior.n+' queda para ingresos hasta 2026');
+    assert.ok(nombresUdd(2026).includes(anterior.n)&&!nombresUdd(2027).includes(anterior.n),anterior.n+' no se le ofrece a un novato 2027');
+  }
+}
+assert.ok(run("mallaDeCarrera('udd','UDD-DERECHO-2027')[1].includes('Instituciones Políticas')"));
+assert.ok(run("mallaDeCarrera('udd','UDD-DERECHO')[1].includes('Historia del Derecho')"),'la malla anterior de Derecho no cambia');
+assert.equal(siglaUdd('Emprender con Impacto','UDD-INGENIERIA-COMERCIAL'),'ECS225','quien entró antes conserva su sigla');
+assert.equal(siglaUdd('Contabilidad I','UDD-INGENIERIA-COMERCIAL-2027'),'ECF122');
+assert.equal(siglaUdd('Emprendimiento I','UDD-INGENIERIA-COMERCIAL-2027'),null,'un ramo renombrado no hereda sigla');
+console.log('OK UDD: planes 2027 aparte de los anteriores');

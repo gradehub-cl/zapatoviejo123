@@ -53,6 +53,7 @@ const PERFIL_ACCIONES={
   canvas:()=>openSettings('canvas',{volverA:'Perfil'}),
   // Visto el Wrapped, se vuelve a ver desde acá (Lucas, 2026-12-15).
   wrapped:()=>{if(typeof abrirWrapped==='function')abrirWrapped();},
+  'wrapped-hoja':()=>{if(typeof abrirWrapped==='function')abrirWrapped(true);},
   apariencia:()=>openSettings('apariencia',{volverA:'Perfil'}),
   avisos:()=>openSettings('avisos',{volverA:'Perfil'}),
   agentes:()=>openSettings('agentes',{volverA:'Perfil'}),

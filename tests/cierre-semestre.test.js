@@ -35,6 +35,13 @@ ctx.save=()=>guardados++;ctx.closeModal=()=>{};ctx.openModal=()=>{};ctx.renderHo
  ctx.cliente.rpc=async(n,args)=>{calls.push({n,args});return {data:true,error:null}};await run('enviarDiscrepanciasCierre()');
  assert(run('S.historial[0].ramos[0].cierre.discrepanciaEnviada'));assert(!JSON.stringify(calls).includes('categorias'));const count=calls.length;await run('enviarDiscrepanciasCierre()');assert.equal(calls.length,count,'reintento idempotente sin duplicar envío');
  assert(calls.every(c=>Object.keys(c.args).sort().join(',')==='p_calculada,p_huella,p_oficial,p_pauta_origen,p_periodo,p_sigla,p_tenant'));
+ // Archivar un semestre antiguo no lo deja sobre uno más nuevo que ya estaba.
+ ctx.lista=[{id:'x',label:'2026-2',ramos:[]},{id:'y',label:'2025-2',ramos:[]}];
+ assert.equal(run("archivarEnHistorial(lista,{id:'z',label:'2026-1',ramos:[]})"),false);
+ assert.equal(run("lista.map(h=>h.label).join()"),'2026-2,2026-1,2025-2');
+ run("archivarEnHistorial(lista,{id:'w',label:'2027-1',ramos:[]})");assert.equal(run('lista[0].label'),'2027-1');
+ ctx.lista=[{id:'x',label:'Intercambio',ramos:[]}];run("archivarEnHistorial(lista,{id:'z',label:'2026-2',ramos:[]})");
+ assert.equal(run('lista[0].label'),'2026-2','una etiqueta sin año no lo manda abajo');
  // Cuentas previas: mismas evaluaciones, caché y avgOverride. No se migran al leer.
  estado([]);ctx.viejo={id:'h',gpa:5.123,label:'2025-2',ramos:[JSON.parse(JSON.stringify(completo))]};run('S.historial=[viejo]');
  assert.equal(run('gpaHistorial(viejo)'),5.123);assert.equal(run('gpa(viejo.ramos)'),5);assert.equal(run('histRamoAvg(viejo.ramos[0],viejo.ramos)'),5);

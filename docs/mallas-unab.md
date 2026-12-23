@@ -1,7 +1,8 @@
 # UNAB: carreras, reglamento y fuentes
 
 Revisión del 2026-11-26. Tenant `unab`, visible desde que entra (Lucas,
-2026-11-26). Requiere aplicar antes `supabase/universidades_udp_unab.sql`.
+2026-11-26). El SQL que la habilita es `supabase/universidades_udp_unab.sql`, que
+iba antes de mostrarla.
 
 ## Fuentes
 
@@ -127,6 +128,33 @@ carrera en Ajustes.
 | Bachillerato en Ciencias de la Salud | `UNAB-BACHILLERATO-EN-CIENCIAS-DE-LA-SALUD` | 11 | `bachillerato-en-ciencias-de-la-salud-unab.pdf` |
 | Artes Visuales | `UNAB-ARTES-VISUALES` | 34 | `artes-visuales.pdf` |
 | Ingeniería Civil Biomédica | `UNAB-INGENIERIA-CIVIL-BIOMEDICA` | 45 | `ingenieria-civil-biomedica.pdf` |
+
+## Revisión contra los PDF (2026-12-22)
+
+Se bajaron los 55 PDF y se comprobó cada ramo en la columna de su semestre. 52
+mallas coinciden. Las otras tres:
+
+- **Tecnología Médica** tiene cinco menciones con malla propia desde 4.° y la
+  ficha web solo dejó leer Otorrinolaringología, que recibían todos. Ahora son
+  cinco opciones; `UNAB-TECNOLOGIA-MEDICA` sigue siendo Otorrinolaringología.
+- **Ingeniería en Marina Mercante** tiene dos (Cubierta y Máquina) y se había
+  cargado solo Máquina, que conserva `UNAB-INGENIERIA-EN-MARINA-MERCANTE`.
+- **Ingeniería en Administración de Empresas**: el PDF (subido el 2026-12-04,
+  SHA-256 `5e4d392dcbf37f6b…`) trae otro plan que el leído en la ficha el
+  2026-12-08. Va como «(plan 2027)» para ingreso desde 2027. El PDF **no dice**
+  desde qué cohorte rige: se dedujo de que es el material de la admisión 2027.
+
+| Opción nueva | Código | Ramos | PDF |
+|---|---|---|---|
+| Tecnología Médica mención Bioanálisis Clínico… | `UNAB-TECNOLOGIA-MEDICA-BIOANALISIS` | 45 | `tecnologia-medica.pdf`, p. 1 |
+| … Oftalmología y Optometría | `UNAB-TECNOLOGIA-MEDICA-OFTALMOLOGIA` | 48 | p. 8 |
+| … Imagenología y Física Médica | `UNAB-TECNOLOGIA-MEDICA-IMAGENOLOGIA` | 48 | p. 15 |
+| … Morfofisiopatología y Citodiagnóstico | `UNAB-TECNOLOGIA-MEDICA-MORFOFISIOPATOLOGIA` | 46 | p. 22 |
+| Ingeniería en Marina Mercante mención Cubierta | `UNAB-INGENIERIA-EN-MARINA-MERCANTE-CUBIERTA` | 44 | `ing-marina-mercante.pdf`, p. 1 |
+| Ingeniería en Administración de Empresas (plan 2027) | `UNAB-INGENIERIA-EN-ADMINISTRACION-DE-EMPRESAS-2027` | 35 | `ing_adm_emp.pdf` |
+
+Cuentas existentes: conservan su carrera y sus ramos. Quien esté en otra mención
+la cambia en Ajustes.
 
 ## Pendiente, en orden
 

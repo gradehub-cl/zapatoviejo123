@@ -133,7 +133,8 @@ function resumenParaWidgets(ahora){
   const g=gpa(S.ramos);
   const ramos=S.ramos.map(r=>{
     const v=ramoAvg(r);
-    return {id:r.id,nombre:r.nombre,color:r.color||null,promedio:calculoRamo.notaFinalOficial(v,r),nivel:v===null?null:nivelRamo(r,v)};
+    return {id:r.id,nombre:r.nombre,color:r.color||null,promedio:calculoRamo.notaFinalOficial(v,r),// El color con que se ve en Inicio: cerrado con 4,3 ya aprobó, no va «al borde».
+      nivel:v===null?null:colorClassRamo(r,v)};
   });
   // Lo de hoy o mañana no va: el widget lo saca de la agenda, que sabe la hora.
   const tareas=pendientes(ahora).filter(p=>p.tipo!=='hoy').slice(0,12).map(p=>({tipo:p.tipo,ramoId:p.ramo.id,ramo:p.ramo.nombre,
@@ -146,10 +147,12 @@ function resumenParaWidgets(ahora){
     exigente:exige?{ramoId:exige.ramo.id,ramo:exige.ramo.nombre,color:exige.ramo.color||null,
       necesitas:necesitaEnEscala(exige.necesita)}:null};
   const notaMinima=nfNecesariaDato(escalaNotas().min);
-  const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy).slice(0,8).map(e=>{
+  // Lo de hoy que ya empezó va en `pendientes` («Falta la nota»): si también
+  // fuera acá, el widget Pendientes lo mostraba dos veces.
+  const agenda=agendaEvents().filter(e=>e.pending&&e.fecha>=hoy&&estadoEventoAgenda(e,undefined,ahora)==='por_venir').slice(0,8).map(e=>{
     const meta=notaParaIrConCuatro(e)||{};
     return {ramoId:e.ramo.id,ramo:e.ramo.nombre,sigla:sigla(e.ramo),color:e.ramo.color||null,
-      evaluacion:(e.nota&&e.nota.nombre)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,sala:salaVisible(e)||null,
+      evaluacion:nombreEventoAgenda(e)||e.cat.nombre,fecha:e.fecha,hora:e.hora||null,sala:salaVisible(e)||null,
       // El widget y Siri reciben la mínima de la cuenta cuando ya basta para aprobar.
       necesitas:meta.nota??(meta.margen?notaMinima:null),margen:!!meta.margen,inalcanzable:!!meta.inalcanzable,
       // Cuánto del ramo define, igual que en la Agenda. Si no es fijo (se descarta
@@ -160,15 +163,17 @@ function resumenParaWidgets(ahora){
   // (agenda-semana: clasesTerminadasHorario). `clasesTerminadas` le dice al
   // widget por qué está vacío, para no decir «Sin horario todavía».
   const terminadas=typeof clasesTerminadasHorario==='function'&&clasesTerminadasHorario(ahora);
-  const clases=resumenHorarioClases(esCuentaProfesor()||terminadas?[]:S.ramos,ahora);
+  const clases=resumenHorarioClases(esCuentaProfesor()||terminadas?[]:S.ramos,ahora,r=>periodoDeRamo(r));
+  // La lista trae solo ocho días: vacía en un receso no significa «sin horario».
+  const conHorario=S.ramos.some(r=>copiarHorario(r.horario).length>0);
   // La escala va aparte para que los widgets dibujen barras y decimales como la
   // app (0 a 100 sin decimales en la USM). Aditivo: la versión sigue en 1.
   const esc=escalaNotas();
-  return {...clases,...(terminadas?{clasesTerminadas:true}:{}),version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
+  return {...clases,...(terminadas?{clasesTerminadas:true}:{}),conHorario,version:WIDGETS_VERSION,actualizado:ahora.toISOString(),tenant:S.tenant||null,
     escala:{min:esc.min,max:esc.max,aprueba:esc.aprueba,paso:esc.paso},
     promedio:g===null?null:{oficial:notaFinalOficial(g),nivel:nivelNota(g)},ramos,agenda,pendientes:tareas,estadisticas};
 }
-let _pluginWidgets,_widgetsTimer=null;
+let _pluginWidgets,_widgetsTimer=null,_widgetsPublicadoAt=0;
 function pluginWidgets(){
   if(_pluginWidgets!==undefined)return _pluginWidgets;
   const cap=typeof window!=='undefined'?window.Capacitor:null;
@@ -189,6 +194,7 @@ function publicarResumenWidgets(){
   // Android no tiene widgets, pero sí avisos de evaluación.
   const p=pluginWidgets();if(!p&&!pluginNotificaciones())return;
   clearTimeout(_widgetsTimer);
+  _widgetsPublicadoAt=Date.now();
   _widgetsTimer=setTimeout(()=>{
     if(p)try{
       const pedido=S.onboardingDone?p.guardarResumen({json:JSON.stringify(resumenParaWidgets())}):p.borrarResumen();
@@ -201,6 +207,15 @@ function publicarResumenWidgets(){
     sincronizarActividadesPrueba();
   },400);
 }
+// La app queda días en segundo plano y volver a ella no guarda nada: el horario
+// del widget (ocho días) se vencía y «Abre GradeHub» no lo arreglaba aunque la
+// abrieras. Al volver se manda otra vez, con un mínimo de diez minutos.
+const WIDGETS_REFRESCO_MS=10*6e4;
+function refrescarWidgetsAlVolver(){
+  if(document.visibilityState==='hidden'||!S.onboardingDone||Date.now()-_widgetsPublicadoAt<WIDGETS_REFRESCO_MS)return;
+  publicarResumenWidgets();
+}
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',refrescarWidgetsAlVolver);
 // Al cerrar sesión no pueden quedar notas de esa cuenta en la pantalla de inicio.
 function borrarResumenWidgets(){
   const p=pluginWidgets();
@@ -211,9 +226,7 @@ function borrarResumenWidgets(){
     try{const r=p.sincronizarActividades({actividades:[]});if(r&&typeof r.catch==='function')r.catch(()=>{});}catch(e){}
   }
   // En Android no hay widgets, pero los avisos de la cuenta que salió igual se van.
-  const ln=pluginNotificaciones();
-  if(ln)Promise.resolve(ln.getPending()).then(r=>{const ids=((r&&r.notifications)||[]).filter(n=>n&&n.extra&&n.extra.gradehub==='prueba').map(n=>({id:n.id}));
-    return ids.length?ln.cancel({notifications:ids}):null;}).catch(()=>{});
+  cancelarAvisosCuenta();
 }
 // Tocar un widget abre la pantalla exacta: cl.gradehub.app://ramo/<id>,
 // ://agenda, ://estadisticas o ://inicio. Un ramo que ya no existe deja en Inicio.
