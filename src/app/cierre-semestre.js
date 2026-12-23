@@ -157,8 +157,10 @@ function prepararArchivoSemestre(){
     <p class="cierre-grupo-nota">Los que no marques se quedan en Inicio, para tu próximo semestre.</p>`:''}
     <p id="cierre-error" role="alert"></p><div class="modal-btns cierre-pie"><button type="button" class="btn-cancel" data-accion="cancelarArchivoSemestre">Cancelar</button><button type="submit" class="btn-confirm accion-principal">Archivar semestre</button></div></form>`;
   caja.querySelectorAll('[data-cierre-revisar]').forEach(b=>b.addEventListener('click',()=>{const r=S.ramos[Number(b.dataset.cierreRevisar)];archivoSemestreNotas.incluir=new Map();S.ramos.forEach((ramo,i)=>{archivoSemestreNotas.valores.set(ramo.id,document.getElementById('cierre-oficial-'+i).value);archivoSemestreNotas.incluir.set(ramo.id,vaEnCierre(i));});closeModal();if(r)openRamo(r.id);}));
-  caja.querySelectorAll('.cierre-fila-nota').forEach(c=>c.addEventListener('input',()=>{c.removeAttribute('aria-invalid');actualizarResumenCierre();}));
-  caja.querySelectorAll('.cierre-fila .sp-semestre input').forEach(c=>c.addEventListener('change',actualizarResumenCierre));
+  // Al corregir (una nota o un tick) el aviso de «Archivar» ya no aplica.
+  const limpiarAviso=()=>{const e=document.getElementById('cierre-error');if(e)e.textContent='';};
+  caja.querySelectorAll('.cierre-fila-nota').forEach(c=>c.addEventListener('input',()=>{c.removeAttribute('aria-invalid');limpiarAviso();actualizarResumenCierre();}));
+  caja.querySelectorAll('.cierre-fila .sp-semestre input').forEach(c=>c.addEventListener('change',()=>{limpiarAviso();actualizarResumenCierre();}));
   caja.querySelector('form').addEventListener('submit',e=>{e.preventDefault();guardarArchivoRevisado();});
   actualizarResumenCierre();openModal();
 }
@@ -408,11 +410,12 @@ function empezarVerano(){
 function abrirNotaOficialHistorial(histId,ramoId,alGuardar=null){
   const h=S.historial.find(x=>x.id===histId),r=h&&(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
   const caja=document.getElementById('modal-content'),sugerida=r.cierreIncompleto?'':notaFinalSugeridaCierre(r,h.ramos);
-  caja.innerHTML=`<div class="modal-title">${esc(r.nombre)}</div><p>Si tu portal dice otra nota, cámbiala.</p><label class="modal-label" for="hist-nota-oficial">Nota final</label><div class="modal-input"><input id="hist-nota-oficial" type="text" inputmode="decimal" maxlength="6" value="${notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):esc(sugerida)}" placeholder="—"></div>${selectorExclusionPromedio(r,'hist-oficial-promedio')}<p id="hist-oficial-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button type="button" class="btn-confirm accion-principal" id="hist-oficial-guardar">Guardar</button></div>`;
+  caja.innerHTML=`<div class="modal-title">${esc(r.nombre)}</div><p>Si tu portal dice otra nota, cámbiala.</p><label class="modal-label" for="hist-nota-oficial">Nota final</label><div class="modal-input"><input id="hist-nota-oficial" type="text" inputmode="decimal" maxlength="6" value="${notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):esc(sugerida)}" placeholder="—"></div>${selectorExclusionPromedio(r,'hist-oficial-promedio')}<p id="hist-oficial-error" role="alert" hidden></p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button type="button" class="btn-confirm accion-principal" id="hist-oficial-guardar">Guardar</button></div>`;
+  document.getElementById('hist-nota-oficial').addEventListener('input',()=>limpiarErrorCampo('hist-nota-oficial','hist-oficial-error'));
   caja.querySelector('#hist-oficial-guardar').addEventListener('click',()=>{
     const campo=document.getElementById('hist-nota-oficial'),escrito=campo.value.trim();
     const texto=escrito&&escrito===sugerida&&!notaPortalValida(r.notaOficial)?'':escrito,valor=texto?notaSemestreAnterior(texto):null;
-    if(texto&&!notaPortalValida(valor)){document.getElementById('hist-oficial-error').textContent='Escribe una nota '+rangoNotasTexto()+'.';campo.focus();return;}
+    if(texto&&!notaPortalValida(valor)){mostrarErrorCampo('hist-nota-oficial','hist-oficial-error','Escribe una nota '+rangoNotasTexto()+'.');return;}
     guardarExclusionPromedio(r,'hist-oficial-promedio');
     if(valor===null){
       delete r.notaOficial;
