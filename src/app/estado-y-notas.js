@@ -104,6 +104,20 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function esqueletoHTML(etiqueta,formas,clase=''){
   return `<div class="esqueleto${clase?' '+esc(clase):''}" role="status" aria-label="${esc(etiqueta)}"><div aria-hidden="true">${formas}</div></div>`;
 }
+// Lo que se ve cuando algo no cargó, igual en toda la app (HIG: Feedback): qué
+// faltó, por qué y cómo seguir. `que` completa «No pudimos cargar…». Nunca un
+// «Vuelve a abrir esta sección»: el botón repite la carga ahí mismo.
+function falloCargaHTML(que){
+  const motivo=typeof navigator!=='undefined'&&navigator.onLine===false?'Estás sin conexión.':'Revisa tu conexión o intenta en un rato.';
+  return `<div class="fallo-carga" role="alert"><p><b>No pudimos cargar ${esc(que)}.</b> ${motivo}</p><button type="button" class="clase-accion" data-fallo-reintentar>Reintentar</button></div>`;
+}
+function pintarFalloCarga(caja,que,reintentar){
+  if(!caja)return;
+  caja.innerHTML=falloCargaHTML(que);
+  const boton=caja.querySelector('[data-fallo-reintentar]');
+  // Se apaga al tocarlo: la respuesta puede tardar y un segundo toque la pediría dos veces.
+  if(boton)boton.onclick=()=>{boton.disabled=true;boton.textContent='Cargando…';reintentar();};
+}
 // data-args="${argsAccion(a,b)}": JSON escapado para ir dentro de un atributo entre comillas dobles.
 function argsAccion(...valores){
   return JSON.stringify(valores).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

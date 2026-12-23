@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..');
 const leer = f => fs.readFileSync(path.join(raiz, f), 'utf8');
-const app = leer('app.js'), css = leer('styles.css'), html = leer('index.html');
+const app = (leer('app.js')+leer('herramientas.js')), css = leer('styles.css'), html = leer('index.html');
 let ok = 0, fail = 0;
 const chk = (n, c) => { if (c) { ok++; console.log('  OK   ' + n); } else { fail++; console.log('  FAIL ' + n); } };
 

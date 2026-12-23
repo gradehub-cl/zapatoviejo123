@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const root=path.join(__dirname,'..');
 const appPath=process.env.GRADEHUB_APP||path.join(root,'app.js');
-const files=['data.js','engine.js',appPath,'render-main.js','render-agenda.js'];
+const files=['data.js','engine.js',appPath,'herramientas.js','render-main.js','render-agenda.js'];
 const stub={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelectorAll(){return[]},querySelector(){return null},focus(){},value:'',innerHTML:'',textContent:'',dataset:{}};
 const ctx={console,window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){},addListener(){}})},document:{getElementById(){return stub},createElement(){return stub},addEventListener(){},documentElement:stub,body:stub,querySelector(){return null},querySelectorAll(){return[]}},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{origin:'',pathname:'/',hash:''},setTimeout,clearTimeout};
 vm.createContext(ctx);

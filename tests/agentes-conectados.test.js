@@ -3,7 +3,7 @@
 // base se aplica manualmente antes de mergear, así que el CI no puede llamarla.
 const fs=require('fs');
 const raiz=__dirname+'/../';
-const app=fs.readFileSync(process.env.GRADEHUB_APP||raiz+'app.js','utf8');
+const app=(fs.readFileSync(process.env.GRADEHUB_APP||raiz+'app.js','utf8')+fs.readFileSync(raiz+'herramientas.js','utf8'));
 const css=fs.readFileSync(process.env.GRADEHUB_CSS||raiz+'styles.css','utf8');
 let ok=0,fail=0;
 const chk=(nombre,condicion)=>{console.log(`  ${condicion?'OK  ':'FAIL'} ${nombre}`);if(condicion)ok++;else fail++;};

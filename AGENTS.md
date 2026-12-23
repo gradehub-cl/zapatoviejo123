@@ -54,7 +54,7 @@ buscar. Usa `rg` o el buscador; no leas bundles completos. `--tests` incluye pru
 
 ## Fuentes y arquitectura
 
-**Edita `src/`, no los doce JS generados.** `src/orden.json` concatena bytes,
+**Edita `src/`, no los trece JS generados.** `src/orden.json` concatena bytes,
 conservando ámbito global y hoisting, en este orden:
 `data.js` → `engine.js` → `app.js` → `app-session.js` → `marketplace.js` → `render-main.js` → `render-agenda.js`.
 `profesor.js` (paneles de profes y admin: alumnos, anuncios, gráficos) no va en el HTML:
@@ -76,6 +76,7 @@ Datos en `src/data/`, comportamiento aparte.
 | «Planifica tu carrera» (motor, datos y pantalla), carga diferida | `src/plan-carrera/` |
 | Lector de fotos, PDF y calendarios del horario, carga diferida | `src/lector-horario/` |
 | Hojas que se abren con un toque (subir programa, calificar), carga diferida | `src/hojas/` |
+| Ajustes, simulador, notas desde Excel y FEN, carga diferida (`herramientas.js`) | `src/app/`; entradas en `entradas-herramientas.js` |
 | Inicio, ficha, estadísticas y calificación de profesor | `src/render-main/` |
 | Agenda | `src/render-agenda/` |
 | Estilos; estructura | `styles.css`; `index.html` |
