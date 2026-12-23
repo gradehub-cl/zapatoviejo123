@@ -89,8 +89,13 @@ function confirmEditRamo(){
   // nada, ni siquiera el nombre, y el modal sigue abierto con lo escrito.
   const seccion=parseSeccion((document.getElementById('m-ramo-seccion')||{}).value);
   if(seccion===undefined){mostrarErrorCampo('m-ramo-seccion','m-ramo-seccion-error','La sección es un número, como 3. Déjala vacía si no la sabes.');return false;}
+  const r=S.ramos.find(x=>x.id===currentRamoId);
+  if(!r)return false;
   const textoCreditos=((document.getElementById('m-ramo-creditos')||{}).value||'').trim();
-  if(textoCreditos&&parseCreditos(textoCreditos)===null){mostrarErrorCampo('m-ramo-creditos','m-ramo-creditos-error','Los créditos son un número entre 1 y 60. Déjalo vacío si no los sabes.');return false;}
+  // Si no se tocó el campo, los créditos quedan como estaban: el catálogo tiene
+  // ramos fuera del rango que se escribe a mano (internados de 100).
+  const creditosIntactos=textoCreditos===String(r.creditos??'');
+  if(!creditosIntactos&&textoCreditos&&parseCreditos(textoCreditos)===null){mostrarErrorCampo('m-ramo-creditos','m-ramo-creditos-error','Los créditos son un número entre 0 y 60. Déjalo vacío si no los sabes.');return false;}
   const conFaltas=!!(document.getElementById('m-ramo-faltas')||{}).checked;
   const limiteFaltas=conFaltas?parseLimiteFaltas((document.getElementById('m-ramo-faltas-limite')||{}).value):null;
   if(limiteFaltas===undefined){mostrarErrorCampo('m-ramo-faltas-limite','m-ramo-faltas-error',`El máximo es un número entre 1 y ${FALTAS_MAX}. Déjalo vacío si no lo sabes.`);return false;}
@@ -102,8 +107,6 @@ function confirmEditRamo(){
     mostrarErrorCampo('m-ramo-nota-oficial','m-ramo-nota-oficial-error',`Escribe una nota ${rangoNotasTexto()} o deja el campo vacío.`);
     return false;
   }
-  const r=S.ramos.find(x=>x.id===currentRamoId);
-  if(!r)return false;
   const redondeo=editarNotaFinal?document.getElementById('m-ramo-redondeo'):null;
   const opcion=redondeo?.selectedOptions?.[0];
   if(opcion&&!opcion.defaultSelected){
@@ -115,7 +118,7 @@ function confirmEditRamo(){
   }
   guardarExclusionPromedio(r,'m-ramo-promedio');
   r.nombre=name;r.color=modalColor;
-  r.creditos=parseCreditos(textoCreditos);
+  if(!creditosIntactos)r.creditos=parseCreditos(textoCreditos);
   const cambioSeccion=r.seccion!==seccion;
   r.seccion=seccion;
   // 50 % es lo de siempre: no se guarda. Otra exigencia queda en el ramo.

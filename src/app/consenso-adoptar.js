@@ -159,7 +159,7 @@ async function adoptarConsenso(ramoId){
   const r=(S.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
   const hit=await consensoParaRamo(r);
   if(!hit||!adoptarConsensoEnRamo(r,hit))return;
-  save();track('consenso_adoptado');closeModal();renderRamo();
+  save();track('consenso_adoptado');closeModal();renderRamo();ofrecerUbicarNotas(r);
   showToast('Ponderaciones actualizadas — tus notas se conservaron');
 }
 

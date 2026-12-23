@@ -1,5 +1,5 @@
 // «De tu agente» en Inicio (#1444): avisos del agente y propuestas pendientes en
-// un solo bloque, solo en la app. Datos sintéticos.
+// un solo bloque, en la web y en la app por igual. Datos sintéticos.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const raiz=path.join(__dirname,'..');
 const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
@@ -41,12 +41,18 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso sintético',sigla:'SY
 
 (async()=>{
   const caja=get('home-agente');
-  console.log('=== En la web no cambia nada ===');
+  // Regla cambiada el 2026-12-22: lo nuevo va a la web y a la app por igual.
+  console.log('=== En la web, el mismo bloque ===');
   run('enAppNativa=()=>false');
-  await run('cargarPropuestasPautaAgente()');
-  check('la web no pide avisos',!ctx.llamadas.some(x=>x.nombre==='listar_avisos_inicio'));
-  check('ni pinta el bloque nuevo',caja.innerHTML==='');
-  check('y sigue con sus dos cajas',get('home-pautas-propuestas').style.display==='block'&&get('ramos-propuestos').style.display==='flex');
+  await run('cargarPropuestasPautaAgente()');await new Promise(r=>setTimeout(r,0));
+  const w=caja.innerHTML;
+  check('la web pide los avisos con la sesión',ctx.llamadas.some(x=>x.nombre==='listar_avisos_inicio'));
+  check('y pinta «De tu agente»',caja.hidden===false&&/De tu agente/.test(w));
+  check('con el aviso',/control 2 de Curso sintético/.test(w)&&/aria-label="Descartar aviso: /.test(w));
+  check('y la propuesta de notas, que lleva a la ficha',/1 nota/.test(w)&&/"openRamo" data-args="\[&quot;r1&quot;\]"[^]*Revisar/.test(w));
+  check('las cajas viejas quedan ocultas',get('home-pautas-propuestas').style.display==='none'&&get('ramos-propuestos').style.display==='none'
+    &&get('home-pautas-propuestas').innerHTML===''&&get('ramos-propuestos').innerHTML==='');
+  check('nada se aplicó al cargar en la web',run('S.ramos[0].categorias[0].notas.length')===0&&run('S.ramos.length')===1);
 
   console.log('\n=== En la app, un solo bloque ===');
   run('enAppNativa=()=>true');ctx.llamadas.length=0;
@@ -85,14 +91,17 @@ run(`currentUser={id:'u1'};S.ramos=[{id:'r1',nombre:'Curso sintético',sigla:'SY
   console.log('\n=== Sin nada pendiente, no existe ===');
   run(`currentUser={id:'u4'};avisosAgente={uid:'u4',filas:[]};propuestasPautaAgente=[];propuestasNotasAgente=[];propuestasRamosAgente=[];propuestasFechasAgente=[];propuestasAjustesAgente=[];renderAgenteInicio()`);
   check('el bloque se oculta',caja.hidden===true&&caja.innerHTML==='');
+  run('enAppNativa=()=>false;renderAgenteInicio();renderPropuestasPautaHome();pintarRamosPropuestos()');
+  check('en la web tampoco: Inicio queda como antes',caja.hidden===true&&caja.innerHTML===''
+    &&get('home-pautas-propuestas').style.display==='none'&&get('ramos-propuestos').style.display==='none');
 
   console.log('\n=== HTML y estilos ===');
   const html=leer('index.html'),css=leer('styles.css');
   check('va donde estaba «Hoy», antes de Mis ramos',/id="home-agente"[^>]*hidden[\s\S]*id="ramos-hd"/.test(html));
   check('es una sección con título',/<section id="home-agente"[^>]*aria-labelledby="home-agente-titulo"/.test(html));
-  check('solo con html.app-nativa',/\.app-nativa \.home-agente\{/.test(css)&&!/^\.home-agente\{/m.test(css));
+  check('con estilo también en la web',/^\.home-agente\{/m.test(css)&&!/\.app-nativa \.home-agente/.test(css));
   check('botones de 44 pt',/\.home-agente-cerrar\{[^}]*width:44px;height:44px/.test(css)&&/\.home-agente-link\{[^}]*min-height:44px/.test(css)&&/\.home-agente-revisar\{[^}]*min-height:56px/.test(css));
   check('cifras tabulares y fuente del sistema',/\.home-agente-meta\{[^}]*tabular-nums/.test(css)&&/\.home-agente\{[^}]*var\(--font-ui\)/.test(css));
-  check('foco visible y movimiento reducido',/\.home-agente-cerrar:focus-visible/.test(css)&&/prefers-reduced-motion:no-preference\)\{\.app-nativa \.home-agente/.test(css));
+  check('foco visible y movimiento reducido',/\.home-agente-cerrar:focus-visible/.test(css)&&/prefers-reduced-motion:no-preference\)\{\.home-agente/.test(css));
   console.log('\nPASS: '+ok+'   FAIL: 0');
 })().catch(e=>{console.log('  FAIL '+e.message);process.exit(1);});

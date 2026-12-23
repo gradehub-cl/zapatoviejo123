@@ -274,6 +274,38 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
     return (h.match(/cal-codigo/g)||[]).length===1&&/Código <b>4821&lt;b&gt;<\/b>/.test(h);})());
   chk('el formulario de sala pide el código y lo manda solo si hay',/id="amigos-reserva-codigo"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'))&&/\.\.\.\(codigo\?\{p_codigo:codigo\}:\{\}\)/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'))&&/Código de la sala <b>/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
 
+  {
+    // #1376: las hojas traen novalidate y los avisos de campo vacío son de GradeHub, en español.
+    const fuente=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8'),semana=fs.readFileSync(raiz+'src/render-agenda/horario-semana.js','utf8');
+    chk('las hojas de fecha, sala y cambio de día no dejan salir la burbuja del navegador',/<form id="grupo-fecha-form"[^>]*novalidate>/.test(fuente)&&/<form id="amigos-reserva-form"[^>]*novalidate>/.test(fuente)&&/<form class="horario-editor horario-cambio-dia" novalidate>/.test(semana));
+    const form=el('amigos-reserva-form');let enviarReserva=null;
+    form.addEventListener=(t,f)=>{if(t==='submit')enviarReserva=f;};form.hasAttribute=()=>false;form.isConnected=true;
+    let foco=null;for(const k of ['lugar','fecha','inicio','fin','codigo'])el('amigos-reserva-'+k).focus=()=>{foco=k;};
+    const abrirOriginal=run('openModal'),toastOriginal=run('showToast'),rpcOriginal=run('rpcAmigos');
+    run(`openModal=()=>{};__aviso=null;__rpc=[];showToast=m=>{__aviso=m;};rpcAmigos=async(n,a)=>{__rpc.push(n);return null;};`);
+    const qsOriginal=ctx.document.querySelector,boton=nuevo();ctx.document.querySelector=sel=>sel==='[form="amigos-reserva-form"]'?boton:qsOriginal(sel);
+    run(`abrirReservaNueva('g1')`);
+    const intento=async(datos)=>{const hoy=run('fechaHorarioChile(Date.now())');
+      Object.entries({lugar:'Sala sintética',fecha:hoy,inicio:'14:00',fin:'16:00',codigo:'',...datos}).forEach(([k,x])=>{el('amigos-reserva-'+k).value=x;});
+      foco=null;run('__aviso=null');await enviarReserva({preventDefault(){},currentTarget:form});return {aviso:run('__aviso'),foco,rpc:run('__rpc.length')};};
+    let r=await intento({fecha:''});
+    chk('sala con el día vacío: «Elige un día», foco en el día y sin RPC',r.aviso==='Elige un día'&&r.foco==='fecha'&&r.rpc===0);
+    r=await intento({fecha:'2020-01-01'});
+    chk('sala con un día pasado: el aviso dice el rango y no llama a la RPC',/^Elige un día entre hoy y el \d{1,2} [a-z]{3}$/.test(r.aviso)&&r.foco==='fecha'&&r.rpc===0);
+    r=await intento({fecha:run('sumarDiasAgenda(fechaHorarioChile(Date.now()),DIAS_CALENDARIO_GRUPO+1)')});
+    chk('sala con un día más allá del calendario: mismo aviso, sin RPC',/^Elige un día entre hoy y el/.test(r.aviso)&&r.rpc===0);
+    r=await intento({inicio:''});
+    chk('sala sin hora de inicio: lo pide en español y enfoca el inicio',r.aviso==='Elige la hora de inicio y de término'&&r.foco==='inicio'&&r.rpc===0);
+    r=await intento({fin:''});
+    chk('sala sin hora de término: mismo aviso, foco en el término',r.aviso==='Elige la hora de inicio y de término'&&r.foco==='fin'&&r.rpc===0);
+    r=await intento({});
+    chk('con todo bien, la sala sí se anota',r.rpc===1);
+    ctx.document.querySelector=qsOriginal;
+    ctx.__restaurar=[abrirOriginal,toastOriginal,rpcOriginal];
+    run(`openModal=__restaurar[0];showToast=__restaurar[1];rpcAmigos=__restaurar[2];`);
+    form.addEventListener=()=>{};
+  }
+
   chk('la semana del amigo se mira, no se edita: sin botones',(()=>{const h=run(`semanaAmigoHTML({universidad:'uc'},normalizarRamosAmigo([{nombre:'Uno',sigla:'SYN1',horario:[{dias:['L'],inicio:'08:00',fin:'10:00'}]}]))`);
     return /horario-semana/.test(h)&&!/<button/.test(h)&&/role="img"/.test(h);})());
 

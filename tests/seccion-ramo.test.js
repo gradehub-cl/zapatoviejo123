@@ -93,12 +93,13 @@ console.log('\n=== Editar el ramo ===');
     k.el('m-ramo-name').focused && !/id="m-ramo-seccion"[^>]*aria-invalid/.test(html));
 }
 
-for (const malo of ['100', '0', 'diez']) {
+for (const malo of ['100', '61', 'diez']) {
   const { k, r, resultado } = editar('3', null, malo);
   chk(`créditos «${malo}» no guardan nada`, resultado === false && r.creditos === 10 && r.nombre === RAMO.nombre);
-  chk(`y avisan en el campo («${malo}»)`, k.el('m-ramo-creditos-error').hidden === false && /entre 1 y 60/.test(k.el('m-ramo-creditos-error').textContent));
+  chk(`y avisan en el campo («${malo}»)`, k.el('m-ramo-creditos-error').hidden === false && /entre 0 y 60/.test(k.el('m-ramo-creditos-error').textContent));
 }
 chk('créditos vacíos quedan sin créditos', editar('3', null, '').r.creditos === null);
+chk('créditos «0» se guardan: hay laboratorios sin créditos', editar('3', null, '0').r.creditos === 0);
 chk('créditos «8» se guardan', editar('3', null, '8').r.creditos === 8);
 
 console.log('\n=== Ficha ===');

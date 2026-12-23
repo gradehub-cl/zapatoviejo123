@@ -250,8 +250,7 @@ function cancelarEditorHorario(){
 }
 function abrirEditorHorario({titulo,bloques:iniciales,agregar=false,alGuardar,alCancelar=closeModal,textoGuardar='Guardar horario'}){
   let bloques=copiarHorario(iniciales);
-  // Solo en la app por ahora (lo nuevo va a la app hasta el lanzamiento).
-  const opcionesModulo=typeof enAppNativa==='function'&&enAppNativa()?opcionesBloquesEditor(S.tenant,S.carrera):null;
+  const opcionesModulo=opcionesBloquesEditor(S.tenant,S.carrera);
   const nuevo=()=>({id:uid(),dias:[],inicio:'',fin:'',sala:'',tipo:''});
   if(!bloques.length||agregar)bloques.push(nuevo());
   const caja=document.getElementById('modal-content');

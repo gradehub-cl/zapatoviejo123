@@ -55,19 +55,21 @@ for(const tipo of [null,'estudiante']){
 console.log('OK estudiante antiguo y cuenta mixta aprobada: Ajustes sin cambios');
 
 // «Compartido con profesores» y «Profesores bloqueados»: mientras cargan, la web
-// conserva su «Cargando…» y la app muestra la forma de una línea de texto.
+// y la app muestran la misma forma de una línea de texto (lo nuevo va a las dos).
 {
+  const esq=(id,etiqueta)=>`<div id="${id}" aria-live="polite"><div class="esqueleto settings-esqueleto" role="status" aria-label="${etiqueta}"><div aria-hidden="true"><span class="esq esq-barra corta"></span></div></div></div>`;
   const web=kit('estudiante');web.open('datos');
-  for(const id of ['s-compartidos','s-bloqueos'])
-    assert.ok(web.html().includes(`<div id="${id}" aria-live="polite"><p class="settings-help">Cargando…</p></div>`),id+' en la web');
-  assert.doesNotMatch(web.html(),/settings-esqueleto/);
+  assert.equal(vm.runInContext('enAppNativa()',web.ctx),false);
+  for(const [id,etiqueta] of [['s-compartidos','Cargando con quién compartes'],['s-bloqueos','Cargando profesores bloqueados']])
+    assert.ok(web.html().includes(esq(id,etiqueta)),id+' en la web');
+  assert.doesNotMatch(web.html(),/Cargando…/);
 
   const app=kit('estudiante');
   app.ctx.window.Capacitor={isNativePlatform:()=>true};
   assert.equal(vm.runInContext('enAppNativa()',app.ctx),true);
   app.open('datos');
   for(const [id,etiqueta] of [['s-compartidos','Cargando con quién compartes'],['s-bloqueos','Cargando profesores bloqueados']])
-    assert.ok(app.html().includes(`<div id="${id}" aria-live="polite"><div class="esqueleto settings-esqueleto" role="status" aria-label="${etiqueta}"><div aria-hidden="true"><span class="esq esq-barra corta"></span></div></div></div>`),id+' en la app');
+    assert.ok(app.html().includes(esq(id,etiqueta)),id+' en la app');
   assert.doesNotMatch(app.html(),/Cargando…/);
   // La forma lleva clase, no estilo en línea, y las medidas viven junto a `.settings-compartidos`.
   const css=fs.readFileSync(root+'styles.css','utf8');
@@ -77,4 +79,4 @@ console.log('OK estudiante antiguo y cuenta mixta aprobada: Ajustes sin cambios'
   assert.deepEqual([esqueleto[1],esqueleto[2]],[ayuda[1],ayuda[2]]);
   assert.match(css,/\n\.esq-barra\{height:1em;\}/);
 }
-console.log('OK carga de compartidos y bloqueos: esqueleto en la app, «Cargando…» en la web');
+console.log('OK carga de compartidos y bloqueos: esqueleto en la web y en la app');

@@ -230,26 +230,7 @@ body{font-family:var(--font-ui);background:var(--bg);background-image:radial-gra
 .app{max-width:430px;margin:0 auto;min-height:100vh;min-height:calc(100dvh + var(--falta-pwa,0px));background:var(--bg2);position:relative;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);}
 .screen{display:none;flex:1;flex-direction:column;}
 .screen.active{display:flex;}
-#screen-loading.active{animation:none;}
-.carga-inicial{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px max(24px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));text-align:center;}
-.carga-inicial-identidad{display:flex;flex-direction:column;align-items:center;gap:0;}
-.carga-inicial-logo{display:block;width:132px;height:132px;flex:none;}
-.carga-inicial-estado{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%;}
-.carga-inicial-marca{font-size:1.75rem;font-weight:750;letter-spacing:-.04em;color:var(--fg);}
-.carga-inicial p{font-size:1rem;line-height:1.5;color:var(--fg2);}
-#carga-inicial-reintentar{min-height:44px;padding:10px 18px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-weight:650;cursor:pointer;}
-#carga-inicial-reintentar[hidden]{display:none;}
-/* Las máscaras se mueven junto con sus capas: mientras se arma, no recortan
-   una capa con la silueta de otra que todavía no llegó. Geometría de logo.svg. */
-.carga-capa{animation-duration:2400ms;animation-timing-function:var(--ease-out);animation-iteration-count:infinite;}
-.carga-capa-base{animation-name:carga-capa-base;}
-.carga-capa-intermedia{animation-name:carga-capa-intermedia;}
-.carga-capa-superior{animation-name:carga-capa-superior;}
-@keyframes carga-capa-base{0%,100%{opacity:0;transform:translateY(22px);}18%,84%{opacity:1;transform:translateY(0);}98%{opacity:0;transform:translateY(-10px);}}
-@keyframes carga-capa-intermedia{0%,10%,100%{opacity:0;transform:translateY(-24px);}30%,78%{opacity:1;transform:translateY(0);}92%{opacity:0;transform:translateY(-14px);}}
-@keyframes carga-capa-superior{0%,22%,100%{opacity:0;transform:translateY(-32px);}42%,72%{opacity:1;transform:translateY(0);}86%{opacity:0;transform:translateY(-18px);}}
-#screen-loading:not(.active) .carga-capa{animation:none;}
-@media(prefers-reduced-motion:reduce){#screen-loading .carga-capa{animation:none;opacity:1;transform:none;}}
+/* La pantalla de carga (#screen-loading) lleva sus estilos en index.html. */
 /* Pantalla de carga de la app (index.html, #arranque). Solo en la app nativa.
    Calza con el splash de iOS (fondo de la app y logo de 96 px al centro) y se
    va cuando boot() eligió qué mostrar. Si boot() se colgara, a los 12 s se va
@@ -1233,6 +1214,10 @@ button,[role="button"],a{touch-action:manipulation;}
 .settings-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 .modal-label{font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--fg3);margin-bottom:6px;display:block;}
 .modal-input{margin-bottom:14px;}
+/* Sala de la prueba (web y app): su propia fila bajo la fecha y la hora, en la
+   misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
+input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
+input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
 input#m-ramo-seccion[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
 /* La calculadora dice «corrige el dato marcado»: el campo ya llevaba aria-invalid, pero nada lo mostraba (#1376). */
 input.modal-input[id^="calc-app-"][aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
@@ -2236,6 +2221,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .btn-confirm.portal-uc-btn{display:block;width:100%;min-height:44px;margin:4px 0 0;}
 .settings-help.portal-uc-nota{margin:6px 0 12px;}
 .miuc-resumen{margin:4px 0 12px;padding-left:20px;font-size:0.875rem;line-height:1.6;color:var(--fg);}
+/* «Paso 2 de 3 · …» sobre el título de cada paso de Traer todo desde Mi UC. */
+.miuc-paso{margin:0 0 4px;font-size:.8125rem;font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums;}
 .horario-foto-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
 .horario-foto-btn:has(+ .horario-foto-input:focus-visible){outline:2px solid var(--primary);outline-offset:2px;}
 .horario-foto-btn:has(+ .horario-foto-input:disabled){opacity:.35;cursor:default;}
@@ -2579,8 +2566,7 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
   body:has(#screen-app-error.active){--rail:0px;}
   /* Con sesión (la clase la pone index.html antes de pintar) el riel se reserva
      ya en la carga, para que la app no salte 224 px al entrar. La carga cubre
-     toda la ventana: el logo sigue al centro y no se ve la franja vacía. */
-  html.con-sesion #screen-loading.active{position:fixed;inset:0;background:var(--bg2);}
+     toda la ventana (index.html): el logo sigue al centro, sin franja vacía. */
   .app{max-width:min(1040px,100%);border-left:1px solid var(--border);border-right:1px solid var(--border);}
 
   /* Barra inferior → rail vertical */
@@ -9082,6 +9068,10 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 /* ─── Reseñas: tres formatos para elegir ─── */
 #landing .lp-estrellas{display:inline-flex;gap:2px;color:#f5a524;letter-spacing:0}
 #landing .lp-estrellas svg{width:1em;height:1em;fill:currentColor}
+#landing .lp-estrellas-nota i{position:relative;display:block;width:1em;height:1em}
+#landing .lp-estrellas-nota svg{position:absolute;inset:0}
+#landing .lp-estrellas-nota svg:first-child{opacity:.28}
+#landing .lp-estrellas-nota svg:last-child{clip-path:inset(0 calc(100% - var(--lleno)) 0 0)}
 #landing .lp-rnota{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:650;color:var(--lp-ink2)}
 #landing .lp-rnota b{font-size:18px;color:var(--lp-ink);font-variant-numeric:tabular-nums}
 #landing .lp-res{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px 18px;border-radius:20px;width:300px;flex:none}
@@ -9094,8 +9084,8 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 /* Cinta horizontal a todo el ancho de la pantalla (Lucas 13-12): las reseñas
    entran por un borde y salen por el otro, sin difuminar. */
 #landing .lp-cintas{position:absolute;top:-40px;bottom:-40px;left:50%;width:100vw;margin-left:-50vw;z-index:-1;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow:hidden;pointer-events:none}
-#landing .lp-cinta-r{display:flex;gap:18px;width:max-content;animation:lp-cinta-r 60s linear infinite}
-#landing .lp-cinta-r:nth-child(2){animation-duration:75s;animation-direction:reverse;margin-left:-160px}
+#landing .lp-cinta-r{display:flex;gap:18px;width:max-content;animation:lp-cinta-r 80s linear infinite}
+#landing .lp-cinta-r:nth-child(2){animation-duration:100s;animation-direction:reverse;margin-left:-160px}
 @keyframes lp-cinta-r{to{transform:translateX(-50%)}}
 #landing .lp-rcierre .lp-cierre{background:color-mix(in srgb,var(--lp-glass) 70%,transparent)}
 #landing .lp-rcierre .lp-rnota{margin-bottom:8px}
@@ -9109,7 +9099,7 @@ html.lp-decidiendo #landing #lp-titulo{visibility:hidden}
 @media (max-width:699px){#landing .lp-rcierre{display:flex;flex-direction:column}
  #landing .lp-cintas{position:relative;top:auto;bottom:auto;left:auto;order:-1;width:100vw;margin:0 0 18px calc(50% - 50vw);gap:12px;z-index:0}
  #landing .lp-cintas .lp-res{width:250px;padding:12px 14px}
- #landing .lp-cintas .lp-res p{-webkit-line-clamp:3;font-size:13px}}
+ #landing .lp-cintas .lp-res p{-webkit-line-clamp:4;font-size:13px}}
 
 /* Estudia con tu agente (Lucas 13-12) */
 #landing .lp-ag-intro{max-width:760px}
@@ -9401,30 +9391,30 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
    El velo es la sombra del foco: un solo elemento deja el hueco nítido y sigue
    la forma redondeada del blanco. Sobre las hojas (100) y confirmaciones (200),
    bajo el aviso flotante (500). HIG: Onboarding (corto, saltable, en contexto). */
-.app-nativa .tuto{position:fixed;inset:0;z-index:300;font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;touch-action:none;}
-.app-nativa .tuto-foco{position:fixed;pointer-events:none;box-shadow:0 0 0 200vmax rgba(8,8,12,.62),0 0 0 2px rgba(255,255,255,.92),0 0 22px 4px rgba(255,255,255,.18);
+:root .tuto{position:fixed;inset:0;z-index:300;font-family:var(--font-ui);-webkit-tap-highlight-color:transparent;touch-action:none;}
+:root .tuto-foco{position:fixed;pointer-events:none;box-shadow:0 0 0 200vmax rgba(8,8,12,.62),0 0 0 2px rgba(255,255,255,.92),0 0 22px 4px rgba(255,255,255,.18);
   animation:tuto-entra var(--motion-base) var(--ease-out);}
-.app-nativa .tuto-burbuja{position:fixed;box-sizing:border-box;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:18px;padding:16px 16px 10px;box-shadow:0 18px 48px -12px rgba(0,0,0,.45);
+:root .tuto-burbuja{position:fixed;box-sizing:border-box;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:18px;padding:16px 16px 10px;box-shadow:0 18px 48px -12px rgba(0,0,0,.45);
   animation:tuto-entra var(--motion-base) var(--ease-out);}
 @keyframes tuto-entra{from{opacity:0;}to{opacity:1;}}
-.app-nativa .tuto-flecha{position:absolute;width:14px;height:14px;margin-left:-7px;background:var(--card);border:1px solid var(--border);transform:rotate(45deg);}
-.app-nativa .tuto-burbuja[data-lado="abajo"] .tuto-flecha{top:-8px;border-right:0;border-bottom:0;}
-.app-nativa .tuto-burbuja[data-lado="arriba"] .tuto-flecha{bottom:-8px;border-left:0;border-top:0;}
-.app-nativa .tuto-cuenta{font-size:.75rem;font-weight:600;color:var(--fg3);font-variant-numeric:tabular-nums;margin-bottom:4px;}
-.app-nativa .tuto-cuenta:empty{display:none;}
-.app-nativa .tuto-titulo{font-size:1.0625rem;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:0 0 4px;}
-.app-nativa .tuto-texto{font-size:.9375rem;line-height:1.45;color:var(--fg2);margin:0;}
-.app-nativa .tuto-botones{display:flex;align-items:center;gap:4px;margin-top:10px;}
-.app-nativa .tuto-botones button{min-height:44px;min-width:44px;border:0;background:none;font:inherit;font-size:.9375rem;cursor:pointer;border-radius:12px;}
-.app-nativa .tuto-botones .tuto-saltar{color:var(--fg2);padding:0 8px;margin-left:-8px;margin-right:auto;}
-.app-nativa .tuto-botones .tuto-saltar[hidden]+.tuto-extra{margin-left:-8px;}
-.app-nativa .tuto-botones .tuto-extra{color:var(--primary);font-weight:600;padding:0 8px;margin-right:auto;}
-.app-nativa .tuto-botones .tuto-siguiente{background:var(--primary);color:var(--primary-fg);font-weight:700;padding:0 20px;}
-.app-nativa .tuto-botones .tuto-saltar[hidden]~.tuto-siguiente{margin-left:auto;}
-.app-nativa .tuto-botones .tuto-extra:not([hidden])~.tuto-siguiente{margin-left:0;}
-.app-nativa .tuto-botones button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+:root .tuto-flecha{position:absolute;width:14px;height:14px;margin-left:-7px;background:var(--card);border:1px solid var(--border);transform:rotate(45deg);}
+:root .tuto-burbuja[data-lado="abajo"] .tuto-flecha{top:-8px;border-right:0;border-bottom:0;}
+:root .tuto-burbuja[data-lado="arriba"] .tuto-flecha{bottom:-8px;border-left:0;border-top:0;}
+:root .tuto-cuenta{font-size:.75rem;font-weight:600;color:var(--fg3);font-variant-numeric:tabular-nums;margin-bottom:4px;}
+:root .tuto-cuenta:empty{display:none;}
+:root .tuto-titulo{font-size:1.0625rem;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:0 0 4px;}
+:root .tuto-texto{font-size:.9375rem;line-height:1.45;color:var(--fg2);margin:0;}
+:root .tuto-botones{display:flex;align-items:center;gap:4px;margin-top:10px;}
+:root .tuto-botones button{min-height:44px;min-width:44px;border:0;background:none;font:inherit;font-size:.9375rem;cursor:pointer;border-radius:12px;}
+:root .tuto-botones .tuto-saltar{color:var(--fg2);padding:0 8px;margin-left:-8px;margin-right:auto;}
+:root .tuto-botones .tuto-saltar[hidden]+.tuto-extra{margin-left:-8px;}
+:root .tuto-botones .tuto-extra{color:var(--primary);font-weight:600;padding:0 8px;margin-right:auto;}
+:root .tuto-botones .tuto-siguiente{background:var(--primary);color:var(--primary-fg);font-weight:700;padding:0 20px;}
+:root .tuto-botones .tuto-saltar[hidden]~.tuto-siguiente{margin-left:auto;}
+:root .tuto-botones .tuto-extra:not([hidden])~.tuto-siguiente{margin-left:0;}
+:root .tuto-botones button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 @media (prefers-reduced-motion:reduce){
-  .app-nativa .tuto-foco,.app-nativa .tuto-burbuja{animation:none;}
+  :root .tuto-foco,:root .tuto-burbuja{animation:none;}
 }
 
 /* Entre semestres, Ramos y profes y Arma tu horario: app y web (Lucas 16-12).
@@ -10165,6 +10155,55 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .plc-esq{width:55%;height:40px;margin:6px 0 16px;}
 .plc-esq-bloque{height:260px;}
 
+/* De tu agente (#1444): avisos del agente y propuestas por revisar, en Inicio,
+   en la web y en la app, donde estaba «Hoy». Lista agrupada al estilo iOS: filas de 44 pt o más,
+   texto que envuelve, una acción por fila. El color es el de la marca y no el del
+   semáforo: un aviso no dice nada sobre si el ramo va aprobado o no. */
+.home-agente{margin:12px 20px 0;padding:4px 14px;border:1px solid color-mix(in srgb,var(--primary),transparent 60%);border-radius:14px;background:var(--primary-light);font-family:var(--font-ui);color:var(--fg);}
+.home-agente-hd{display:flex;align-items:center;gap:8px;min-height:40px;padding-top:6px;}
+.home-agente-hd .section-hd-title{margin:0;}
+.home-agente-lista{list-style:none;margin:0;padding:0;}
+.home-agente-lista+.home-agente-lista,.home-agente-lista>li+li{border-top:1px solid color-mix(in srgb,var(--primary),transparent 78%);}
+.home-agente-aviso{display:flex;align-items:flex-start;gap:10px;padding:10px 0 8px;}
+.home-agente-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--primary),transparent 84%);color:var(--primary);}
+.home-agente-ic .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.home-agente-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere;}
+.home-agente-txt p{margin:3px 0 0;font-size:0.9375rem;line-height:1.35;font-weight:600;color:var(--fg);}
+.home-agente-txt strong{font-size:0.9375rem;line-height:1.35;font-weight:600;color:var(--fg);}
+.home-agente-meta{font-size:0.8125rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;}
+.home-agente-link{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 -8px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:0.875rem;font-weight:650;cursor:pointer;}
+.home-agente-cerrar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px -12px 0 0;border:0;border-radius:22px;background:none;color:var(--fg2);cursor:pointer;}
+.home-agente-cerrar .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+.home-agente-revisar{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
+.home-agente-cta{flex:none;display:inline-flex;align-items:center;gap:2px;color:var(--primary);font-size:0.875rem;font-weight:650;}
+.home-agente-cta .chevron-r{color:var(--primary);opacity:.8;font-size:1.0625rem;}
+.home-agente-link:focus-visible,.home-agente-cerrar:focus-visible,.home-agente-revisar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
+@media(hover:hover){.home-agente-cerrar:hover{background:color-mix(in srgb,var(--fg),transparent 92%);}}
+.home-agente-cerrar:active{background:color-mix(in srgb,var(--fg),transparent 88%);}
+.home-agente-revisar:active{opacity:.7;}
+@media(prefers-reduced-motion:no-preference){.home-agente-revisar,.home-agente-cerrar{transition:transform var(--motion-press) var(--ease-standard),opacity var(--motion-base) var(--ease-standard),background-color var(--motion-base) var(--ease-standard);}}
+
+/* Notas sin porcentaje (src/app/notas-sueltas.js). El rango va en neutro: sin
+   porcentajes no hay semáforo que aplicar. */
+#screen-ramo.ficha-v2 .ramo-num.empty.rango-sueltas{-webkit-text-fill-color:var(--fg);color:var(--fg);font-size:2.125rem;font-variant-numeric:tabular-nums;}
+.ramo-nota.neutral.rango-sueltas{min-width:0;opacity:1;color:var(--fg);font-size:1.125rem;letter-spacing:-.01em;white-space:nowrap;}
+#screen-ramo.ficha-v2 .suelta-nota{flex:none;min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--border);border-radius:10px;background:var(--ficha-casilla);color:var(--fg);font-family:var(--font-ui);font-size:1.0625rem;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;}
+#screen-ramo .suelta-nota:focus-visible,.suelta-chips button:focus-visible,.suelta-alternativa:focus-visible,.suelta-borrar:focus-visible,.suelta-lugar select:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+#screen-ramo.ficha-v2 .ramo-chip .sueltas-ubicar{display:inline-flex;align-items:center;gap:4px;flex:1 0 100%;justify-content:flex-start;min-height:44px;margin:-6px 0 0;padding:0;border:0;background:none;color:var(--primary);font-size:.9375rem;font-weight:600;}
+.suelta-alternativa{display:block;width:100%;max-width:280px;min-height:44px;margin:10px auto -8px;padding:0 8px;border:0;background:none;color:var(--primary);font-family:var(--font-ui);font-size:.9375rem;font-weight:600;cursor:pointer;}
+.sueltas-armar{margin-top:16px;}
+.sueltas-armar .empty-accion{display:block;width:100%;max-width:none;}
+.suelta-info{margin:0 0 18px;color:var(--fg2);font-size:.875rem;line-height:1.4;}
+.suelta-error{margin:-6px 0 10px;color:var(--red);font-size:.8125rem;}
+.suelta-chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px;}
+.suelta-chips button{min-height:44px;padding:0 14px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:.9375rem;cursor:pointer;}
+.suelta-borrar{min-height:44px;margin:4px 0 8px;padding:0;border:0;background:none;color:var(--red);font-family:var(--font-ui);font-size:.9375rem;font-weight:600;cursor:pointer;}
+.suelta-lugar{padding:14px 0;border-top:1px solid var(--border);}
+.suelta-lugar label{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;color:var(--fg);font-size:1rem;font-weight:600;}
+.suelta-lugar label b{font-variant-numeric:tabular-nums;}
+.suelta-lugar select{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--fg);font-family:var(--font-ui);font-size:1rem;}
+.suelta-lugar + .suelta-error{margin:0 0 10px;}
+
 /* ─── App iOS: aspecto nativo ───────────────────────────────────────────────
    Solo con html.app-nativa (la app de Capacitor); la web no cambia. Lo pidió
    Martín: "que la app parezca lo menos PWA posible".
@@ -10602,33 +10641,6 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
   .app-nativa #screen-ramo > .scroll{padding-inline:max(0px,calc((100% - 820px) / 2));}
   .app-nativa #screen-ramo > .topbar{padding-inline:max(20px,calc((100% - 820px) / 2));}
 }
-/* De tu agente (#1444): avisos del agente y propuestas por revisar, en Inicio de
-   la app, donde estaba «Hoy». Lista agrupada al estilo iOS: filas de 44 pt o más,
-   texto que envuelve, una acción por fila. El color es el de la marca y no el del
-   semáforo: un aviso no dice nada sobre si el ramo va aprobado o no. */
-.app-nativa .home-agente{margin:12px 20px 0;padding:4px 14px;border:1px solid color-mix(in srgb,var(--primary),transparent 60%);border-radius:14px;background:var(--primary-light);font-family:var(--font-ui);color:var(--fg);}
-.app-nativa .home-agente-hd{display:flex;align-items:center;gap:8px;min-height:40px;padding-top:6px;}
-.app-nativa .home-agente-hd .section-hd-title{margin:0;}
-.app-nativa .home-agente-lista{list-style:none;margin:0;padding:0;}
-.app-nativa .home-agente-lista+.home-agente-lista,.app-nativa .home-agente-lista>li+li{border-top:1px solid color-mix(in srgb,var(--primary),transparent 78%);}
-.app-nativa .home-agente-aviso{display:flex;align-items:flex-start;gap:10px;padding:10px 0 8px;}
-.app-nativa .home-agente-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--primary),transparent 84%);color:var(--primary);}
-.app-nativa .home-agente-ic .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-.app-nativa .home-agente-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere;}
-.app-nativa .home-agente-txt p{margin:3px 0 0;font-size:0.9375rem;line-height:1.35;font-weight:600;color:var(--fg);}
-.app-nativa .home-agente-txt strong{font-size:0.9375rem;line-height:1.35;font-weight:600;color:var(--fg);}
-.app-nativa .home-agente-meta{font-size:0.8125rem;line-height:1.35;color:var(--fg2);font-variant-numeric:tabular-nums;}
-.app-nativa .home-agente-link{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 -8px;padding:0;border:0;background:none;color:var(--primary);font:inherit;font-size:0.875rem;font-weight:650;cursor:pointer;}
-.app-nativa .home-agente-cerrar{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px -12px 0 0;border:0;border-radius:22px;background:none;color:var(--fg2);cursor:pointer;}
-.app-nativa .home-agente-cerrar .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
-.app-nativa .home-agente-revisar{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;}
-.app-nativa .home-agente-cta{flex:none;display:inline-flex;align-items:center;gap:2px;color:var(--primary);font-size:0.875rem;font-weight:650;}
-.app-nativa .home-agente-cta .chevron-r{color:var(--primary);opacity:.8;font-size:1.0625rem;}
-.app-nativa .home-agente-link:focus-visible,.app-nativa .home-agente-cerrar:focus-visible,.app-nativa .home-agente-revisar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px;}
-@media(hover:hover){.app-nativa .home-agente-cerrar:hover{background:color-mix(in srgb,var(--fg),transparent 92%);}}
-.app-nativa .home-agente-cerrar:active{background:color-mix(in srgb,var(--fg),transparent 88%);}
-.app-nativa .home-agente-revisar:active{opacity:.7;}
-@media(prefers-reduced-motion:no-preference){.app-nativa .home-agente-revisar,.app-nativa .home-agente-cerrar{transition:opacity var(--motion-base) var(--ease-standard),background-color var(--motion-base) var(--ease-standard);}}
 /* Horario que propone el agente: la lista que se revisa antes de editarlo. */
 .app-nativa .agente-horario-lista{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--border);border-radius:12px;font-family:var(--font-ui);}
 .app-nativa .agente-horario-lista li{display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center;padding:8px 14px;font-variant-numeric:tabular-nums;}
@@ -10645,10 +10657,6 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa .agente-datos-lista .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .app-nativa .agente-marca-efecto{margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:0.9375rem;line-height:1.45;color:var(--fg);}
 
-/* Sala de la prueba (solo app): su propia fila bajo la fecha y la hora, en la
-   misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
-.app-nativa input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
-.app-nativa input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
 
 
 

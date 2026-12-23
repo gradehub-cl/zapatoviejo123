@@ -275,14 +275,17 @@ function renderHome(){
     const prog=ramoProgress(r);
     const completo=prog.pct===100;
     const recienCerrado=ramoRecienCerrado(progresosAnteriores.get(r.id),prog.pct);
+    const porUbicar=textoSueltasInicio(r);
     let metaHtml;
-    if(nc===0){
+    if(porUbicar&&nn===0){
+      metaHtml=`<span class="ramo-meta-text">${porUbicar}</span>`;
+    } else if(nc===0){
       metaHtml=`<span class="ramo-meta-text">${ramoSinNota(r)?'Sin nota · por asistencia':'Sin evaluaciones'}</span>`;
     } else if(nn===0){
       metaHtml=`<span class="ramo-meta-text">${nc} ${nc===1?'evaluación':'evaluaciones'}</span>`;
     } else {
       const pctLabel=completo?'100%':`${prog.pct}% evaluado`;
-      metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}</span>`;
+      metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}${porUbicar?' · '+porUbicar:''}</span>`;
     }
     const sig=siglaDeRamo(r);
     const div=document.createElement('div');div.className='ramo-row';div.dataset.ramoId=r.id;div.onclick=()=>openRamo(r.id);
@@ -303,7 +306,7 @@ function renderHome(){
     div.innerHTML=`
       <div class="ramo-band" aria-hidden="true" style="background:${esc(r.color)}"></div>
       <div class="ramo-info"><button type="button" class="ramo-name">${esc(r.nombre)}</button><div class="ramo-meta">${sig?`<span class="ramo-sigla">${esc(sig)}</span>`:''}${metaHtml}</div></div>
-      <div class="ramo-grade-action"><div class="ramo-nota ${colorClassRamo(r,avg)}" style="--grade-color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</div>${control}</div>
+      <div class="ramo-grade-action">${avg===null&&porUbicar?`<div class="ramo-nota neutral rango-sueltas">${textoRangoSueltas(r,true)}</div>`:`<div class="ramo-nota ${colorClassRamo(r,avg)}" style="--grade-color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</div>`}${control}</div>
       ${recordatorioNotaHTML(recordatoriosNotas.find(e=>e.ramo.id===r.id))}
       ${nc>0?'<span class="ramo-progress-track" aria-hidden="true"><span class="ramo-progress-fill"></span></span>':''}`;
     c.appendChild(div);
@@ -355,10 +358,11 @@ function pintarHorarioGuardadoInicio(){
   if(!btn)return;
   const h=typeof horarioGuardadoParaCargar==='function'?horarioGuardadoParaCargar():null;
   btn.style.display=h?'inline-flex':'none';
-  // Sin horario guardado, cualquier universidad puede subir el de su portal
-  // (solo app, secundario: «Agregar ramo» sigue siendo la acción principal).
+  // Sin horario guardado, cualquier universidad puede subir el de su portal,
+  // en la app y en la web: el lector corre en el dispositivo (fuenteHorarioFoto).
+  // Secundario: «Agregar ramo» sigue siendo la acción principal.
   const foto=document.getElementById('gpa-foto-btn');
-  if(foto)foto.style.display=!h&&typeof enAppNativa==='function'&&enAppNativa()&&!esCuentaProfesor()
+  if(foto)foto.style.display=!h&&!esCuentaProfesor()
     &&typeof fuenteHorarioFoto==='function'&&fuenteHorarioFoto()?'inline-flex':'none';
   if(caja)caja.classList[h?'add':'remove']('con-plan');
   if(!h)return;
@@ -404,6 +408,7 @@ function renderSemestreNuevoInicio(){
 // Bajo el promedio vacío. Sin evaluaciones no hay dónde poner una nota, y en
 // marzo nadie tiene una: se dice lo que sí se puede hacer.
 function textoSinPromedioInicio(ramos=S.ramos){
+  if((ramos||[]).some(r=>notasPorUbicar(r).length))return 'Tus notas sin porcentaje entran al promedio cuando las ubiques.';
   return (ramos||[]).some(r=>(r.categorias||[]).length)
     ?'Aparece con tu primera nota.'
     :'Abre un ramo y agrega sus evaluaciones.';
