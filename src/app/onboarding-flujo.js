@@ -272,7 +272,7 @@ function abrirFotoHorarioOnboarding(miUC=false){
     const ramos=S.ramos||[];
     mostrarRamosCargados(ramos.length,ramos.filter(r=>!!presetRamo(r.nombre,S.tenant,S.carrera,undefined,siglaParaPrograma(r))&&!programaSemestreParaVerano(r)).length);
   };
-  alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0);
+  alCancelarAgregarRamo=()=>mostrarRamosCargados(0,0,true);
 }
 // Quien ya pasó su primer semestre tiene notas anteriores: se le ofrece cargarlas
 // todas de una con la ficha académica (Lucas, 2026-11-11). Es opcional; si no
@@ -294,16 +294,28 @@ function abrirFichaDesdeMiUC(){
   if(typeof portalUCDisponible==='function'&&portalUCDisponible()){traerTodoDePortalUC();return;}
   openAvanceCurricular();
 }
-function mostrarRamosCargados(cantidad,oficiales){
+function subirHorarioDesdeResumen(){
+  track('horario_paso',{lugar:'resumen',accion:'subir'});
+  abrirImportarHorarioBuscacursos();
+}
+function mostrarRamosCargados(cantidad,oficiales,trasHorario=false){
   const modal=document.getElementById('modal-content');
+  const horario=!trasHorario&&horarioPorSubir()&&empujaHorario();
+  if(horario)track('horario_paso',{lugar:'resumen',accion:'ver',ramos:cantidad});
   if(!cantidad){
+    // Sin ramos no hay nada que mirar en la app: el paso siguiente es
+    // cargarlos. Si recién canceló la lectura del horario, se ofrecen a mano.
     modal.innerHTML=`
-      <div class="modal-title">Ya puedes explorar GradeHub</div>
+      <div class="modal-title">Faltan tus ramos</div>
       <div class="courses-loaded">
-        <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">Cuando quieras, agrega tu primer ramo desde Inicio.</p>
+        <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">${horario
+          ?'Sube tu horario y los agregamos con sus clases. También puedes elegirlos desde Inicio.'
+          :'Agrega los que tomas este semestre. Puedes partir por uno.'}</p>
       </div>
       ${ofertaFichaOnboardingHTML()}
-      <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Ir a Inicio</button></div>`;
+      <div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">Ahora no</button>${horario
+        ?'<button class="btn-confirm" onclick="subirHorarioDesdeResumen()">Subir mi horario</button>'
+        :'<button class="btn-confirm" onclick="openAddRamoModal()">Agregar ramo</button>'}</div>`;
     openModal();abrirLinkAmigoAlCerrar();return;
   }
 
@@ -316,7 +328,7 @@ function mostrarRamosCargados(cantidad,oficiales){
   if(oficiales===cantidad){
     titulo='Tu semestre está listo';
     principal=oficialesTxt;
-    detalle='Ya tienen sus porcentajes. Ingresa tus notas en cada ramo.';
+    detalle='Ya tienen sus porcentajes. Cuando tengas una nota, anótala en su ramo.';
   }else if(oficiales>0){
     titulo='Tus ramos están listos';
     principal=oficialesTxt;
@@ -326,16 +338,24 @@ function mostrarRamosCargados(cantidad,oficiales){
     principal=ramosTxt;
     detalle='Agrega las evaluaciones y sus porcentajes en cada ramo.';
   }
+  // Un solo paso siguiente: con el horario pendiente, es ese. Con uno o dos
+  // ramos, el horario además trae los que faltan.
+  if(horario){
+    titulo='Ahora, tu horario';principal=ramosTxt;
+    detalle=`Sube tu horario y tus clases quedan en la Agenda.${cantidad<3?' Si te falta algún ramo, también lo agregamos.':''}`;
+  }
   modal.innerHTML=`
     <div class="modal-title">${titulo}</div>
     <div class="courses-loaded">
       <div class="courses-loaded-count">${principal}</div>
       <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin:0;">${detalle}</p>
-      ${oficiales&&pendientes?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${ramosTxt}</p>`:''}
+      ${oficiales&&(pendientes||horario)?`<p style="font-size:0.75rem;color:var(--fg3);margin:2px 0 0;">${horario?oficialesTxt:ramosTxt}</p>`:''}
     </div>
     ${ofertaFichaOnboardingHTML()}
     ${excelOfertaOnboardingHTML()}
-    <div class="modal-btns"><button class="btn-confirm" onclick="closeModal()">Ver mis ramos</button></div>`;
+    <div class="modal-btns">${horario
+      ?'<button class="btn-cancel" onclick="closeModal()">Ahora no</button><button class="btn-confirm" onclick="subirHorarioDesdeResumen()">Subir mi horario</button>'
+      :'<button class="btn-confirm" onclick="closeModal()">Ver mis ramos</button>'}</div>`;
   openModal();abrirLinkAmigoAlCerrar();
 }
 // Llegó por el link de un amigo o de un grupo: durante el onboarding el link
