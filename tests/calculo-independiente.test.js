@@ -234,6 +234,11 @@ const caso=(evals,mas={})=>({evals:evals.map(([nombre,peso,x={}])=>({nombre,peso
   const {r,con}=preparar('uandes',prog,[[4.1],[6.5]]);
   chk('UAndes con parte sin agregar: no pide 1,0 si con 1,0 la final es 2,6',con(1).num()===2.6&&con(mostrada(r,4)).cmp(4)>=0,String(mostrada(r,4)));
 }
+{ // Y el requisito propio sigue siendo solo de las evaluaciones que se eligieron.
+  const prog=caso([['Certamen 1',27.25,{n:2}],['Examen',45.5]],{grupos:[{evals:['Certamen 1'],min:4,cap:3.9}]});
+  const {r,con}=preparar('uandes',prog,[[3.7,null],[4.83]]);
+  chk('UAndes con parte sin agregar: el mínimo propio de un certamen pide 4,2, no 4,1',con(4.1).num()===3.9&&con(4.2).cmp(4)>=0&&mostrada(r,4)===4.2,String(mostrada(r,4)));
+}
 { // Un promedio justo en el mínimo exime aunque llegue como 5,499999999999999.
   const r={id:'x',nombre:'Sintético',origen:null,seccion:1,gates:[],categorias:[5.2,6.2,5.5,5.4,5.2].map((valor,i)=>({id:'c'+i,nombre:'Prueba '+i,peso:16,directNota:true,notas:[{id:'n'+i,valor,peso:1}]})).concat({id:'ex',nombre:'Examen',peso:20,directNota:true,notas:[]})};
   const regla={evaluacion:'Examen',segun:r.categorias.slice(0,5).map(c=>c.nombre),min:5.5,ignoraDescartes:true};
