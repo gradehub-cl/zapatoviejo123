@@ -141,7 +141,7 @@ run('agendaSemanaOffset=0;S.ramos[1].categorias[1].fecha="2026-11-21"');
 console.log('\n=== Ver la semana no es editarla ===');
 run(`S.ramos.push({id:'etica',nombre:'Ética',color:'#c2255c',gates:[],horario:[],categorias:[]});renderHorarioSemana(document.getElementById('agenda-body'),${AHORA})`);
 cuerpo=get('agenda-body').innerHTML;
-chk('la vista no trae «Agregar clase» ni «Subir foto» ni la lista «Sin horario»',!/Agregar clase|Subir foto del horario|horario-semana-faltan"|<h2[^>]*>Sin horario/.test(cuerpo));
+chk('la vista no trae «Agregar clase» ni «Subir foto» ni la lista «Sin horario»',!/Agregar clase|Subir foto del horario|Subir mi horario|horario-semana-faltan"|<h2[^>]*>Sin horario/.test(cuerpo));
 chk('un solo acceso: «Editar horario», junto a las pestañas',/>Editar horario<\/button>/.test(get('agenda-vista-accion').innerHTML)&&!/Editar horario/.test(cuerpo));
 chk('los ramos sin horario son una línea que abre lo mismo',/data-horario-accion="editar">1 ramo sin horario<span>Completar/.test(cuerpo));
 chk('arriba, la tira de días con hoy elegido; debajo, el día en orden',/class="horario-tira"[\s\S]*data-semana-dia="2026-11-18" aria-pressed="true" aria-label="Miércoles 18 de noviembre, hoy"/.test(cuerpo)&&/horario-semana-detalle" aria-label="Miércoles 18 de noviembre"[\s\S]*Se rinde hoy[\s\S]*Control 4/.test(cuerpo)&&!/Revisar fecha|Fecha pasada sin nota/.test(cuerpo));

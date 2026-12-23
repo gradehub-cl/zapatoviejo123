@@ -21,10 +21,36 @@ function agendaSinFecha(){
   return out;
 }
 
+// Una hoja solo para la fecha, sobre la Agenda. Antes llevaba a la ficha y abría
+// «Editar evaluación» con el nombre seleccionado: poner 10 fechas eran 10 idas
+// y vueltas (HIG Sheets: una tarea corta, y al terminar sigues donde estabas).
 function abrirFechaAgenda(item){
   if(!item)return;
-  openRamo(item.ramo.id);
-  setTimeout(()=>openEditCatModal(item.cat.id),320);
+  const {ramo:r,cat}=item,caja=document.getElementById('modal-content');
+  const casillas=cat.slots>1;
+  caja.innerHTML=`<form class="fecha-agenda" novalidate><h2 class="modal-title" id="modal-titulo">${esc(cat.nombre)}</h2>
+    <p class="modal-desc">${esc(r.nombre)}</p>
+    ${casillas?fechasCasillasHTML(r,cat,cat.slots):campoFechaHoraHTML('m-cat',cat.fecha,cat.hora,true,cat.sala||'')+sugerenciaFechaHTML('m-cat',fechaCompartida(r,cat,null,cat))}
+    <div class="modal-btns"><button type="button" class="btn-cancel" data-fecha-cancelar>Cancelar</button><button type="submit" class="btn-confirm">Guardar</button></div></form>`;
+  caja.querySelector('[data-fecha-cancelar]').addEventListener('click',()=>closeModal());
+  caja.querySelector('form').addEventListener('submit',e=>{e.preventDefault();guardarFechaAgenda(r.id,cat.id);});
+  openModal();
+}
+function guardarFechaAgenda(ramoId,catId){
+  // Se busca de nuevo: al sincronizar, el ramo puede haber cambiado de objeto.
+  const r=(S.ramos||[]).find(x=>x.id===ramoId),cat=r&&(r.categorias||[]).find(c=>c.id===catId);
+  if(!cat){closeModal();return;}
+  const antes=JSON.stringify(cat);
+  if(cat.slots>1)guardarFechasCasillas(r,cat);
+  else{
+    marcarFechaUsuarioSiCambio(cat,document.getElementById('m-cat-fecha').value||null,leerHora('m-cat'));
+    marcarOrigenCompartido(cat,'m-cat');asignarSalaEvaluacion(cat,leerSala('m-cat'));
+  }
+  closeModal();
+  if(JSON.stringify(cat)===antes)return;
+  save();track('edit_categoria',{tiene_fecha:true,desde:'agenda'});
+  renderAgenda();if(typeof renderHome==='function')renderHome();
+  showToast('Fecha guardada');
 }
 
 function resolverRecorreccionAgenda(ramoId,catId,notaId){

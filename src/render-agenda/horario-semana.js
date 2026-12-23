@@ -273,7 +273,7 @@ function semanaBaseAgenda(ahora=new Date(),ramos=S.ramos||[],eventos=agendaEvent
 function renderHorarioSemana(body,ahora=new Date()){
   const ramos=(S.ramos||[]);
   const conHorario=ramos.filter(r=>copiarHorario(r.horario).length);
-  const fotoUC=S.tenant==='uc';
+  const foto=typeof fuenteHorarioFoto==='function'?fuenteHorarioFoto():null;
   const eventos=agendaEvents();
   const base=semanaBaseAgenda(ahora,ramos,eventos),semana=base+agendaSemanaOffset;
   const lunes=sumarDiasAgenda(lunesAgenda(isoHoyAgenda(ahora)),7*semana);
@@ -290,10 +290,10 @@ function renderHorarioSemana(body,ahora=new Date()){
     body.innerHTML=`${nav}<div class="ag-empty">
       <div class="ag-empty-title">${hayRamos?'Arma tu horario':'Agrega tu primer ramo'}</div>
       <div class="ag-empty-desc">${hayRamos
-        ?(fotoUC?'Sube el pantallazo de «Carga Académica» de Mi UC y armamos tu semana. Antes de guardar, lo revisas.':'Agrega los días y las horas de tus clases.')
+        ?(S.tenant==='uc'?'Sube el pantallazo de «Carga Académica» de Mi UC y armamos tu semana. Antes de guardar, lo revisas.':foto?`Sube un pantallazo de ${esc(foto.donde)}, un PDF o tu calendario y armamos tu semana. Antes de guardar, lo revisas.`:'Agrega los días y las horas de tus clases.')
         :'Después podrás armar tu horario de clases.'}</div>
-      <button type="button" class="ag-empty-cta" data-horario-accion="${hayRamos?(fotoUC?'foto':'agregar'):'ramo'}">${hayRamos?(fotoUC?'Subir foto del horario':'Agregar clase'):'Agregar mi primer ramo'}</button>
-      ${hayRamos&&fotoUC?'<button type="button" class="horario-accion horario-semana-secundaria" data-horario-accion="agregar">Agregar a mano</button>':''}
+      <button type="button" class="ag-empty-cta" data-horario-accion="${hayRamos?(foto?'foto':'agregar'):'ramo'}">${hayRamos?(foto?'Subir mi horario':'Agregar clase'):'Agregar mi primer ramo'}</button>
+      ${hayRamos&&foto?'<button type="button" class="horario-accion horario-semana-secundaria" data-horario-accion="agregar">Agregar a mano</button>':''}
     </div>${lista}`;
   }else{
     // Ver y editar van separados: la semana se lee; el horario se arma en
@@ -351,7 +351,7 @@ function resumenClasesSemana(ramos){
 // «Tu horario»: todo lo que arma o corrige el horario, en una hoja aparte.
 // Guardar sigue en abrirHorarioRamo; al volver se reabre esta hoja.
 function tuHorarioHTML(){
-  const ramos=S.ramos||[],fotoUC=S.tenant==='uc';
+  const ramos=S.ramos||[],foto=typeof fuenteHorarioFoto==='function'?fuenteHorarioFoto():null;
   const ayudantias=ramos.flatMap(x=>copiarHorario(x.horario)).filter(esAyudantiaHorario);
   const todasNoVoy=ayudantias.length>0&&ayudantias.every(x=>x.noVoy);
   const fila=r=>{
@@ -363,7 +363,7 @@ function tuHorarioHTML(){
     <p class="modal-desc">${esc(resumenClasesSemana(ramos))}</p>
     <ul class="tu-horario-ramos">${ramos.map(fila).join('')}</ul>
     <div class="tu-horario-acciones">
-      ${fotoUC?'<button type="button" class="horario-accion" data-tu-horario="foto">Subir foto del horario</button>':''}
+      ${foto?'<button type="button" class="horario-accion" data-tu-horario="foto">Subir mi horario</button>':''}
       <button type="button" class="horario-accion" data-tu-horario="agregar">Agregar clase</button>
       ${ayudantias.length>1?`<button type="button" class="horario-accion" data-tu-horario="${todasNoVoy?'voy':'no-voy'}">${todasNoVoy?'Voy a todas las ayudantías':'No voy a ninguna ayudantía'}</button>`:''}
     </div>
