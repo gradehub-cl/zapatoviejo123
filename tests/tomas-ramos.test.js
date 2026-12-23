@@ -20,7 +20,7 @@ vm.runInContext([trozo(/^const ZONA_HORARIO=.*$/m), trozo(/^const FORMATO_HORARI
 vm.runInContext(`var S={ramos:[]};var enVerano=()=>false,proximoPeriodo;function esCuentaProfesor(){return false;}
   function entreSemestresDisponible(e){return entre&&!(e.ramos||[]).length;}
   function periodoParaRamosNuevos(){return '2027-1';}
-  ${copiar}\n${fuente}`, ctx);
+  ${copiar}\n${leer('src/app/proximo-semestre.js').match(/function proximoLista[\s\S]*?\n\}/)[0]}\n${fuente}`, ctx);
 const run = c => vm.runInContext(c, ctx);
 
 // Saneo
@@ -63,6 +63,13 @@ chk('ids distintos y fuera del rango de los avisos de pruebas', new Set(avisos.m
 ctx.tarde = new Date(2027, 0, 4, 9, 50).getTime();
 chk('no programa avisos que ya pasaron', run('avisosDeTomas(estado,tarde).length') === 2);
 chk('menciona el Plan A si hay uno con NRC', run(`avisosDeTomas({...estado,horariosGuardados:[{id:'p',nombre:'Plan A',periodo:'2027-1',ramos:[],bloques:[]}]},antes)[0].cuerpo`).includes('NRC de tu Plan A'));
+ctx.aMedias = { ...estado, horariosGuardados: [
+  { id: 'p', nombre: 'Plan A', periodo: '2027-1', ramos: [{ sigla: 'MAT1', nombre: 'Uno', nrc: 1 }], bloques: [] },
+  { id: 'q', nombre: 'Plan B', periodo: '2027-1', inscritos: ['MAT1'], ramos: [{ sigla: 'MAT1', nombre: 'Uno', nrc: 1 }, { sigla: 'MAT2', nombre: 'Dos', nrc: 2 }], bloques: [] }] };
+chk('a mitad de la toma, Inicio muestra el plan que se está inscribiendo', run('planParaTomas(aMedias).nombre') === 'Plan B');
+chk('y el aviso nombra lo que falta', run('avisosDeTomas(aMedias,antes)[0].cuerpo').includes('Te falta Dos.'));
+ctx.aMedias.horariosGuardados[1].inscritos.push('MAT2');
+chk('con todo inscrito el aviso lo dice', run('avisosDeTomas(aMedias,antes)[0].cuerpo').includes('Ya tienes inscrito todo tu Plan B.'));
 
 // Cuándo se muestra (regla cambiada el 21-12: con ramos sin archivar o en
 // TAV también, en temporada de toma; antes se escondía justo el 4 de enero).
