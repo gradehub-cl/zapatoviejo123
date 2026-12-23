@@ -197,7 +197,8 @@ carrera en Ajustes.
 
 ## Pendiente, en orden
 
-1. Aviso de promedio general aproximado.
+1. ~~Aviso de promedio general aproximado.~~ Hecho en la PR #PRNUM
+   (`GH_REGLAS_NOTA_POR_TENANT.udp.promedioGeneral`).
 2. Pautas de Derecho por plan (5.3 y 6.0).
 3. Siglas de Ciencia de Datos (`eit.udp.cl/asignaturas-2`) e Industrial
    (eii.udp.cl), y créditos de Informática y Telecomunicaciones.
