@@ -9,8 +9,13 @@ datos en el armador y en la foto del horario.
 Si las lecturas funcionan hoy se mira con
 `gh run list --workflow buscacursos-uc.yml`; cuando fallan, secciones y cupos
 quedan en la fecha de la última buena. El 21 y el 22 de diciembre de 2026 la UC
-respondió **403** y el lector se detuvo sin reintentar. Ante un bloqueo no se evade nada:
-Lucas decide si pide permiso a la UC o corre el lector desde otro lugar.
+respondió **403** en tres corridas (una el 21 y dos el 22); cada una se cortó en
+el primer rechazo, pero las siguientes seguían programadas. Desde el 23 de
+diciembre **las lecturas programadas están en pausa** (`pausa` en
+`bin/buscacursos-uc-config.js`), las diarias y las de la toma, hasta tener
+permiso de la UC. Ante un bloqueo no se evade nada. Con el permiso, se deja
+`pausa` en `null`; una lectura a mano también consulta a la UC, así que en pausa
+no se lanza.
 
 ## Aplicar y ejecutar
 
