@@ -2221,6 +2221,8 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .btn-confirm.portal-uc-btn{display:block;width:100%;min-height:44px;margin:4px 0 0;}
 .settings-help.portal-uc-nota{margin:6px 0 12px;}
 .miuc-resumen{margin:4px 0 12px;padding-left:20px;font-size:0.875rem;line-height:1.6;color:var(--fg);}
+/* «Paso 2 de 3 · …» sobre el título de cada paso de Traer todo desde Mi UC. */
+.miuc-paso{margin:0 0 4px;font-size:.8125rem;font-weight:600;color:var(--fg2);font-variant-numeric:tabular-nums;}
 .horario-foto-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
 .horario-foto-btn:has(+ .horario-foto-input:focus-visible){outline:2px solid var(--primary);outline-offset:2px;}
 .horario-foto-btn:has(+ .horario-foto-input:disabled){opacity:.35;cursor:default;}

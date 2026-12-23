@@ -279,8 +279,12 @@ function renderRevisionAvance(){
   // Desde una propuesta del agente (agentes-inicio.js) no hay paso anterior:
   // «Atrás» pasa a ser Descartar y se dice de dónde salieron las notas.
   const propuesta=avance.propuesta||null;
+  // Dentro de «Traer todo desde Mi UC» es un paso más (portal-uc.js): se puede
+  // saltar y «Volver» va al paso anterior, no a la pantalla de pegar la ficha.
+  const pasoMiUCAca=!propuesta&&typeof pasoMiUC==='function'&&pasoMiUC()==='pasados';
+  const algoQueGuardar=avance.filas.length||avance.registro||notasUCListas();
   document.getElementById('modal-content').innerHTML=`
-    <div class="modal-title">Revisa antes de guardar</div>
+    ${pasoMiUCAca?encabezadoPasoMiUC('pasados'):''}<div class="modal-title">${pasoMiUCAca&&!algoQueGuardar?'Tus semestres pasados ya están':'Revisa antes de guardar'}</div>
     ${propuesta?`<p class="modal-desc">Tu agente las sacó ${esc(typeof deFuenteAgente==='function'?deFuenteAgente(propuesta.fuente):'de '+propuesta.fuente)}. <b>Todavía no están guardadas.</b></p>`:''}
     <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin-bottom:10px;">
       ${filas?'Compara con tu portal y desmarca lo que no calce. Se agregan como semestres nuevos a tu historial.':'No hay semestres nuevos para agregar.'}
@@ -290,8 +294,8 @@ function renderRevisionAvance(){
     ${avance.registro?`<p class="settings-help" id="m-avance-registro">${esc(textoRegistroUC(avance.registro))}</p>`:''}
     ${avance.finales?`<p class="settings-help" id="m-avance-finales">${esc(textoNotasUC(avance.finales))}</p>`:''}
     <div class="modal-btns">
-      ${propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>'}
-      <button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>
+      ${pasoMiUCAca?botonesPasoMiUC('pasados',!!algoQueGuardar):propuesta?`<button class="btn-cancel" data-accion="descartarPropuestaSemestres" data-args="${argsAccion(String(propuesta.id))}">Descartar</button>`:'<button class="btn-cancel" data-accion="openAvanceCurricular">Atrás</button>'}
+      ${pasoMiUCAca&&!algoQueGuardar?'<button type="button" class="btn-confirm" data-accion="seguirPasoMiUC" data-args="[&quot;saltado&quot;]">Seguir</button>':'<button class="btn-confirm" id="m-avance-guardar" data-accion="guardarAvanceCurricular"></button>'}
     </div>`;
   actualizarBotonAvance();
   openModal();
@@ -338,9 +342,13 @@ function guardarAvanceCurricular(){
   }
   avance={filas:[],bloqueadas:[],omitidos:0};
   if(registro)track('registro_uc_guardado',{aprobadas:registro.aprobadas.length,ppa:registro.ppa!==null});
-  closeModal();renderHome();renderStats();
+  // Paso de «Traer todo desde Mi UC»: tras guardar sigue el cierre de los pasos.
+  const enPasoMiUC=!finales&&typeof pasoMiUC==='function'&&pasoMiUC()==='pasados';
+  if(!enPasoMiUC)closeModal();
+  renderHome();renderStats();
   if(finales){archivarConNotasUC(finales);return;}
   showToast(total?`${total===1?'1 ramo agregado':`${total} ramos agregados`} a tu historial`:'Guardamos lo que dice la UC');
+  if(enPasoMiUC){seguirPasoMiUC('guardado');return;}
   // «Traer todo desde la FEN» sigue con el paso siguiente (fen-docencia.js).
   if(typeof seguirImportacionFen==='function')seguirImportacionFen();
 }
