@@ -13,10 +13,12 @@ function gh_cumpleMinimo(valor,min){return gh_excelRound(valor+1e-9,1)>=min;}
 // solo absorbe el punto flotante de un 3,0 exacto, no redondea.
 // Un programa puede medir el mínimo a la centésima (`decimales:2`): IIC2233
 // calcula todas sus notas parciales con dos decimales, así que 3,945 cumple
-// 3,95 y 3,944 no.
+// 3,95 y 3,944 no. Si una propuesta trae las dos cosas manda «sin aproximar»,
+// que es lo que se le muestra a la persona: 3,996 no es 4,0.
 function gh_cumpleCompuerta(valor,g){
+  if(g&&g.exacto===true)return valor+1e-9>=g.min;
   if(g&&Number.isInteger(g.decimales)&&g.decimales>=0)return gh_excelRound(valor+1e-9,g.decimales)>=g.min-1e-9;
-  return g&&g.exacto===true?valor+1e-9>=g.min:gh_cumpleMinimo(valor,g.min);
+  return gh_cumpleMinimo(valor,g.min);
 }
 // «Tres o más capítulos bajo 4,0 reprueba» (MED310B). Cuenta las evaluaciones
 // del conjunto que ya tienen nota y quedan bajo el mínimo, medidas como
