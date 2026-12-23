@@ -58,6 +58,43 @@ console.log('=== En la ventana, cada estado tiene cómo cerrarse ===');
   chk('tiene Cancelar además de Enviar',
     /data-accion="closeModal"/.test(form.innerHTML) && /Enviar postulación/.test(form.innerHTML));
 
+  console.log('\n=== Postular: avisos en español, sin la burbuja del navegador (#1376) ===');
+  chk('el formulario lleva novalidate', /<form[^>]*id="profesor-postular"[^>]*novalidate/.test(form.innerHTML));
+  chk('conserva required, minlength y maxlength en los dos campos', /id="profesor-nombre"[^>]*maxlength="100"[^>]*minlength="2"[^>]*required/.test(form.innerHTML) && /id="profesor-presentacion"[^>]*minlength="20"[^>]*maxlength="1500"[^>]*required/.test(form.innerHTML));
+  chk('el aviso tiene id para aria-describedby', /class="profesor-estado" id="profesor-estado"/.test(form.innerHTML));
+  chk('ya no llama a reportValidity', !/reportValidity/.test(leer('src/marketplace/metricas-anuncios.js').match(/function renderPostulacionProfesor[\s\S]*?\n\}/)[0]));
+  async function enviar(nombre,presentacion){
+    const attrs=()=>{const a={};return {a,setAttribute(k,v){a[k]=v},removeAttribute(k){delete a[k]},getAttribute(k){return k in a?a[k]:null}}};
+    const mk=v=>Object.assign(attrs(),{value:v,oyentes:{},focos:0,addEventListener(t,f){this.oyentes[t]=f},focus(){this.focos++}});
+    const inN=mk(nombre),inP=mk(presentacion);
+    const estado={textContent:''};
+    const boton={disabled:false};
+    let enviado=null,reportes=0,llamadas=0;
+    const f=Object.assign(attrs(),{id:'profesor-postular',reportValidity(){reportes++;return false},
+      addEventListener(t,fn){if(t==='submit')enviado=fn},
+      querySelector(q){return {'#profesor-nombre':inN,'#profesor-presentacion':inP,'.profesor-estado':estado}[q]||boton}});
+    const c=elemento();c.querySelector=()=>f;
+    ctx.__caja=c;ctx.__llamadas=()=>llamadas++;
+    run("supabaseClient={from(){__llamadas();throw new Error('no debía llamar a la red')}};currentUser={id:'u1'};");
+    run('renderPostulacionProfesor(__caja)');
+    await enviado({preventDefault(){}});
+    return {inN,inP,estado,reportes,llamadas:()=>llamadas};
+  }
+  const a=await enviar('A','x'.repeat(30));
+  chk('nombre de una letra: no llama a reportValidity', a.reportes===0);
+  chk('nombre de una letra: aviso en español', a.estado.textContent==='Escribe un nombre público de 2 a 100 caracteres.');
+  chk('nombre de una letra: foco y aria-invalid en el nombre', a.inN.focos===1&&a.inN.a['aria-invalid']==='true'&&a.inN.a['aria-describedby']==='profesor-estado');
+  chk('nombre de una letra: no toca la red', a.llamadas()===0);
+  chk('nombre de una letra: la presentación no se marca', a.inP.a['aria-invalid']===undefined);
+  a.inN.oyentes.input();
+  chk('al escribir de nuevo se quitan las marcas', a.inN.a['aria-invalid']===undefined&&a.inN.a['aria-describedby']===undefined);
+  const b=await enviar('Ana Prueba','corta');
+  chk('presentación de 5 letras: aviso en español', b.estado.textContent==='Cuéntanos qué ramos enseñas y tu experiencia (20 a 1500 caracteres).');
+  chk('presentación de 5 letras: foco y aria-invalid en la presentación', b.inP.focos===1&&b.inP.a['aria-invalid']==='true'&&b.inP.a['aria-describedby']==='profesor-estado');
+  chk('presentación de 5 letras: sin burbuja ni red', b.reportes===0&&b.llamadas()===0&&b.inN.a['aria-invalid']===undefined);
+  b.inP.oyentes.input();
+  chk('al escribir en la presentación se quita aria-invalid', b.inP.a['aria-invalid']===undefined);
+
   console.log('\nPASS: '+ok+'   FAIL: '+fail);
   process.exit(fail?1:0);
 })();
