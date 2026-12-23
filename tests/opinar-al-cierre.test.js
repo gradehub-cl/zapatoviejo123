@@ -59,5 +59,14 @@ const pendientes=async()=>JSON.parse(await run("ramosPorOpinar(S.historial[0].ra
   const c="{tenant:'uc',clave:'tst900',p_periodo:'2026-2'}",sale=r=>run(`elegibleAvisoCalificarRamo(${r},${c},{puede_calificar:true,mia:null})`);
   assert.equal(sale('__m'),true);run(`marcarAvisoCalificarRamo(avisoSegunAvanceRamo(__m,${c}))`);assert.equal(sale('__m'),false);
   assert.equal(sale('__r'),true,'con la última nota se invita de nuevo');run(`marcarAvisoCalificarRamo(avisoSegunAvanceRamo(__r,${c}))`);assert.equal(sale('__r'),false,'una sola vez');
+  // El profe del ramo recién archivado: solo si el servidor lo permite (SQL
+  // aplicado), en el semestre vigente y si todavía no lo calificaste.
+  let calif={data:[{puede_calificar:true}]};ctx.__r=ramo('a','TST100',7);
+  ctx.__rpc2=async n=>n==='profesor_docente_estado'?(calif.error?calif:{data:[{nombre_publico:'Ana Ejemplo'}]}):calif;run('supabaseClient={rpc:__rpc2}');
+  const profe=async(p='2026-2')=>JSON.parse(await run(`profePorCalificar(__r,'${p}').then(x=>JSON.stringify(x))`));
+  const listo=await profe();assert.equal(listo.datos.nombre,'Ana Ejemplo');assert.deepEqual(listo.contexto,{p_ramo_id:'a',p_seccion:7,p_periodo:'2026-2'});
+  assert.equal(await profe('2026-1'),null,'los semestres pasados no');
+  calif={data:[{puede_calificar:true,mi_estrellas:4}]};assert.equal(await profe(),null,'ya calificado');
+  calif={error:{message:'ramo o sección no sincronizados en tu semestre actual'}};assert.equal(await profe(),null,'sin el SQL no se ofrece');
   console.log('OK: opinar al cierre');
 })().catch(e=>{console.error(e);process.exit(1);});

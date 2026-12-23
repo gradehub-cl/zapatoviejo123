@@ -45,6 +45,20 @@ function callarOpinarCierre(periodo){
 function opinarCierrePendiente(periodo){
  const k=claveOpinarCierre(periodo);try{return !opinarCierreCallado.has(k)&&localStorage.getItem(k)!=='1';}catch(e){return !opinarCierreCallado.has(k);}
 }
+// El profe de un ramo recién archivado, si todavía se puede calificar y no lo
+// has hecho. Necesita supabase/opiniones_profe_archivado.sql: sin él el servidor
+// responde «no sincronizados» y no se ofrece nada.
+async function profePorCalificar(r,periodo){
+ if(periodo!==semester()||!Number.isInteger(r?.seccion))return null;
+ const contexto={p_ramo_id:r.id,p_seccion:r.seccion,p_periodo:periodo};
+ try{
+  const [docente,calificacion]=await Promise.all(['profesor_docente_estado','profesor_calificacion_estado'].map(f=>supabaseClient.rpc(f,contexto)));
+  if(docente.error||calificacion.error)return null;
+  const fila=x=>(Array.isArray(x.data)?x.data[0]:x.data)||{},d=fila(docente),calif=fila(calificacion);
+  if(calif.puede_calificar!==true||calif.mi_estrellas)return null;
+  return {ramo:r,contexto,datos:{nombre:limpiarTextoProfesor(d.nombre_publico,100),mio:limpiarTextoProfesor(d.mi_nombre,100),calif}};
+ }catch(e){return null;}
+}
 // La sección de un ramo ya archivado, solo para opinar de él. Queda guardada
 // en el ramo y se respalda antes de seguir: el servidor la valida ahí.
 function pedirSeccionArchivado(r,periodo,{alVolver,seguir}){
@@ -75,7 +89,7 @@ function pedirSeccionArchivado(r,periodo,{alVolver,seguir}){
 // se ofrece solo si hay de qué.
 async function ofrecerCalificarRamosCerrados(ramos,periodo,{desde='cierre',avisar=false}={}){
  const abierta=()=>document.getElementById('modal').classList.contains('open'),antes=abierta();
- let pendientes;
+ let pendientes,profes=[];const cuenta=currentUser?.id;
  try{pendientes=await ramosPorOpinar(ramos,periodo);}catch(e){if(avisar)showToast('No pudimos cargar tus ramos. Revisa tu conexión e intenta de nuevo.');return;}
  if(!pendientes.length){if(avisar){showToast('Ya opinaste de todos tus ramos de ese semestre');callarOpinarCierre(periodo);}return;}
  if(abierta()&&!(avisar&&antes))return;
@@ -85,11 +99,15 @@ async function ofrecerCalificarRamosCerrados(ramos,periodo,{desde='cierre',avisa
  // sin el ramo recién opinado. Antes se consultaba todo otra vez y, como la
  // hoja estaba abierta, no pasaba nada: «Cancelar» y «Guardar» quedaban pegados.
  const pintar=(otro=false)=>{
-  if(!pendientes.length){callarOpinarCierre(periodo);closeModal();return;}
-  caja.innerHTML=`<div class="modal-title">${otro?'¿Y los otros?':'¿Cómo fueron tus ramos?'}</div><p>${otro?'Tu opinión ya está guardada.':'Son pocas preguntas por ramo. Tu nombre no aparece.'}</p><div class="rc-cerrados">${pendientes.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>${otro?'Listo':'Ahora no'}</button></div>`;
+  if(!pendientes.length&&!profes.length){callarOpinarCierre(periodo);closeModal();return;}
+  caja.innerHTML=`<div class="modal-title">${!pendientes.length?'¿Y tu profe?':otro?'¿Y los otros?':'¿Cómo fueron tus ramos?'}</div><p>${otro?'Tu opinión ya está guardada.':'Son pocas preguntas por ramo. Tu nombre no aparece.'}</p><div class="rc-cerrados">${profes.map((p,i)=>`<button type="button" data-rc-profe="${i}">Tu profe de ${esc(p.ramo.nombre)}<span aria-hidden="true">›</span></button>`).join('')}${pendientes.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>${otro?'Listo':'Ahora no'}</button></div>`;
   caja.querySelector('[data-rc-no]').onclick=()=>{callarOpinarCierre(periodo);closeModal();};
+  caja.querySelectorAll('[data-rc-profe]').forEach(b=>b.onclick=()=>{const p=profes[Number(b.dataset.rcProfe)];
+   abrirCalificarProfesor(p.ramo,p.contexto,p.datos,{vigente:()=>currentUser?.id===cuenta,volver:guardado=>{if(guardado)profes=profes.filter(x=>x!==p);return pintar(guardado);}});});
   caja.querySelectorAll('[data-rc-ramo]').forEach(b=>b.onclick=()=>{const este=pendientes[Number(b.dataset.rcRamo)],r=ramoArchivadoVigente(este,periodo);
-   const abrir=x=>abrirCalificarRamo(x,{periodo,desde,alVolver:guardado=>{if(guardado)pendientes=pendientes.filter(y=>y!==este);return pintar(!!guardado);}});
+   // El profe se consulta mientras responde: al guardar ya se sabe si ofrecerlo.
+   const abrir=x=>{let profe=null;profePorCalificar(x,periodo).then(p=>{profe=p;});
+    return abrirCalificarRamo(x,{periodo,desde,alVolver:guardado=>{if(guardado){pendientes=pendientes.filter(y=>y!==este);if(profe)profes.push(profe);}return pintar(!!guardado);}});};
    if(sePuedeOpinarDe(r,periodo)&&!Number.isInteger(r.seccion))pedirSeccionArchivado(r,periodo,{alVolver:()=>pintar(),seguir:abrir});else abrir(r);});
   openModal();return otro; // true: la hoja ya dice que se guardó y el aviso taparía la lista
  };
