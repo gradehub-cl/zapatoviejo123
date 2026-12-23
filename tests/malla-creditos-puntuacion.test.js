@@ -44,5 +44,19 @@ for (const [c, m] of Object.entries(mallas)) for (const rs of Object.values(m)) 
   if (catalogo.has(sinPunt(r)) && creditosDe(r, 'uc', null, null, c) == null) perdidos.push(c + ': ' + r);
 eq('ramos de malla con calce en el catálogo y sin créditos', perdidos.join(' | '), '');
 
+console.log('\n=== Ramos que la malla abrevia (NOMBRES_MALLA_UC) ===');
+const abreviados = Object.entries(val('NOMBRES_MALLA_UC'));
+const porSigla = new Map(val('CURSOS_UC_FULL').map(f => [f[0], f]));
+const enMallas = new Set(Object.values(mallas).flatMap(m => Object.values(m).flat()));
+eq('cada sigla existe en el catálogo con esos créditos',
+  abreviados.filter(([, [cr, s]]) => !porSigla.has(s) || porSigla.get(s)[2] !== cr).map(([n]) => n).join(' | '), '');
+eq('cada nombre es de una malla vigente', abreviados.filter(([n]) => !enMallas.has(n)).map(([n]) => n).join(' | '), '');
+eq('ninguno pisa un nombre que ya está en el catálogo', abreviados.filter(([n]) => catalogo.has(sinPunt(n))).map(([n]) => n).join(' | '), '');
+eq('«Fund. Filosóficos del Derecho» encuentra DEF313', (cursoUcCompleto('Fund. Filosóficos del Derecho', null) || [])[0], 'DEF313');
+eq('y suma sus 10 SCT', creditosDe('Fund. Filosóficos del Derecho', 'uc', null, null, 'UC-DERECHO'), 10);
+eq('con su propia sigla también', creditosDe('Fund. Filosóficos del Derecho', 'uc', null, 'DEF313', 'UC-DERECHO'), 10);
+eq('con otra sigla no se usa', cursoUcCompleto('Fund. Filosóficos del Derecho', 'XXX0000'), null);
+eq('uno dudoso sigue sin dato', creditosDe('Taller de Montaje', 'uc', null, null, 'UC-ACTUACION'), null);
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if (fail) process.exit(1);

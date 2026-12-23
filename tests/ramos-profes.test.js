@@ -97,12 +97,20 @@ chk('sin opiniones no hay chips',vm.runInContext('comentariosRepetidosHTML(null)
 
 // Singular (16-12): con el piso en 1, «1 opinión» y no «1 opiniones»; #rp-estado lo lee VoiceOver.
 const enc=total=>vm.runInContext(`encabezadoRamoProfesHTML(null,${JSON.stringify({disponible:true,total,facilidad:4,recomiendan_de_10:8})},null)`,ctx);
-chk('una opinión va en singular',/Con 1 opinión\./.test(enc(1))&&!/1 opiniones/.test(enc(1)));
-chk('dos opiniones siguen en plural',/Con 2 opiniones\./.test(enc(2)));
+// Regla cambiada (22-12): con una o dos opiniones y sin notas, se dice que son pocas.
+chk('una opinión va en singular y se dice que es poca',/, pero con solo 1 opinión\./.test(enc(1))&&!/1 opiniones/.test(enc(1)));
+chk('dos opiniones siguen en plural',/con solo 2 opiniones\./.test(enc(2)));
+chk('desde tres opiniones, la frase de siempre',/\. Con 3 opiniones\./.test(enc(3)));
 const estadoRp=n=>{vm.runInContext(`currentUser={id:'x'};rpConsulta='calculo';rpAsegurar=()=>{};rpBuscarProfes=()=>{};tarjetaRamoProfesHTML=()=>'';
   opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));pintarListaRamosProfes();currentUser=null;rpConsulta='';`,ctx);return el('rp-estado').textContent;};
 chk('un resultado se lee «1 ramo»',estadoRp(1)==='1 ramo');
 chk('varios siguen en plural',estadoRp(3)==='3 ramos');
+// Gemela en Buscar opiniones: #bo-estado también lo lee VoiceOver.
+const estadoBo=n=>{const antes=vm.runInContext('typeof opinionesRamosDeBusqueda==="function"?opinionesRamosDeBusqueda:null',ctx);
+  vm.runInContext(`currentUser={id:'x'};opinionesRamosDeBusqueda=()=>Array.from({length:${n}},(_,i)=>({nombre:'Ramo '+i}));buscarOpiniones('ab');currentUser=null;`,ctx);
+  ctx.__antes=antes;vm.runInContext('if(__antes)opinionesRamosDeBusqueda=__antes',ctx);return el('bo-estado').textContent;};
+chk('buscar opiniones: un resultado va en singular',estadoBo(1)==='1 resultado');
+chk('buscar opiniones: varios siguen en plural',estadoBo(3)==='3 resultados');
 
 // Coordinado con la regla de toda la app (Lucas 19-12, cambia la del 16-12):
 // después del programa y los reportes, la malla como criterio adicional.

@@ -58,7 +58,7 @@ function findPresetName(nombre,tenant,carrera,sigla){
   if(usaMallaUchile(tenant,carrera))return null;
   if(tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[tenant]||{};
-    return claveCatalogo(nombre,Object.keys(presets).filter(k=>pautaPresetSuficiente(evalsDePreset(presets[k]))),tenant);
+    return claveCatalogo(nombre,clavesPresetDeCarrera(presets,carrera).filter(k=>pautaPresetSuficiente(evalsDePreset(presets[k]))),tenant);
   }
   const porCarrera=claveCatalogo(nombre,presetsUcConPauta(carreraBaseUc(carrera)),'uc');
   if(porCarrera||!sigla)return porCarrera;
@@ -172,7 +172,7 @@ function repartirPesoRestante(categorias,totalAntes){
 // app sí sabe qué curso es, pero todavía no tiene su programa transcrito. Esta
 // distinción decide qué ayuda ofrecer sin inventar ponderaciones.
 function pautaCatalogoSinOficial(r){
-  return !!(r&&r.origen&&r.origen.tenant&&!presetRamo(r.nombre,r.origen.tenant,r.origen.carrera,undefined,siglaParaPrograma(r)));
+  return !!(r&&r.origen&&r.origen.tenant&&(!presetRamo(r.nombre,r.origen.tenant,r.origen.carrera,undefined,siglaParaPrograma(r))||programaSemestreParaVerano(r)));
 }
 // Un ramo que el reglamento aprueba sin nota (Deporte UAI, por asistencia). La
 // ficha y el Inicio no le piden ponderaciones que no existen.

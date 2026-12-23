@@ -255,10 +255,13 @@ function cifrasClase({a=null,alcance,campana,costo,eventos=null,codigos=null},pe
     ...(codigos?[['Pidieron el código de primera clase',codigos.primera,null,false,true],['Pidieron el código de alumno que vuelve',codigos.vuelve,null,false,true]]
       .filter(([t,n])=>Number.isInteger(n)&&(!a||(t.includes('primera')?a.descuento_gradehub_pct:a.descuento_vuelve_pct)!=null)):[])];
   const maxPersonas=Math.max(1,...etapas.map(([,p])=>Number(p)||0));
+  // Con exactamente 1 persona la etiqueta va en singular («1 persona distinta»).
+  const etiquetaUna=String(etiquetaPersonas).replace(/\bpersonas\b/g,'persona').replace(/\bdistintas\b/g,'distinta');
   const mitad=(v,d)=>`<div><b>${v}</b><small>${d}</small></div>`;
+  const personas=p=>mitad(miles(p),Number(p)===1?etiquetaUna:etiquetaPersonas);
   const html=etapas.filter(([,p,v,siempre])=>siempre||p!==null&&p!==undefined||v!==null).map(([t,p,v,,sinVeces])=>
     `<div class="clase-etapa${t==='Te contactaron'?' clase-etapa-contactos':''}"><span>${t}</span><div class="clase-par">${
-      [p!==null&&p!==undefined?mitad(miles(p),etiquetaPersonas):campana||!v?mitad('—',etiquetaPersonas):'',
+      [p!==null&&p!==undefined?personas(p):campana||!v?mitad('—',etiquetaPersonas):'',
        medido&&!sinVeces?mitad(v===null?'—':miles(v),'en total'):''].filter(Boolean).join('<i class="clase-par-sep" aria-hidden="true">/</i>')}</div>${p!==null&&p!==undefined?`<div class="clase-etapa-riel" aria-hidden="true"><i style="transform:scaleX(${(p/maxPersonas).toFixed(4)})"></i></div>`:''}</div>`).join('');
   const f=[];
   if(costo&&!costo.sinCosto&&!conPresupuesto)f.push(['Va costando',pesos(costo.total),costo.tope!==null?`de tu tope de ${pesos(costo.tope)}`:'hasta ahora']);

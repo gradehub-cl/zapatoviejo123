@@ -85,7 +85,8 @@ function dispositivo(nube,almacen=new Map()){
   ctx.__avisos=avisos;
   run(`showToast=(m)=>__avisos.push(m);enterApp=()=>{};enterOnboarding=()=>{};renderHome=()=>{};aplicarConsensoAuto=async()=>0;aportarPautasAlCatalogo=async()=>0;`);
   return {ctx,run,almacen,avisos,setModal:v=>{modalAbierto=v;},disparar:t=>(oyentes[t]||[]).forEach(f=>f()),
-    entrar:async uid=>{run(`supabaseClient=__nube;currentUser={id:${JSON.stringify(uid)}};`);await run('afterLogin()');},
+    // loadFromCloud comprueba la sesión antes de creer que una cuenta no tiene fila.
+    entrar:async uid=>{nube.cliente.auth.getSession=nube.cliente.auth.getSession||(async()=>({data:{session:{user:{id:uid}}}}));run(`supabaseClient=__nube;currentUser={id:${JSON.stringify(uid)}};`);await run('afterLogin()');},
     // Anotar una nota como lo hace la app: se modifica S y se guarda.
     // save() programa una subida a los 800 ms; se cancela para que el test
     // decida cuándo sube cada dispositivo.
@@ -663,6 +664,156 @@ const esperar=ms=>new Promise(r=>setTimeout(r,ms));
     // Borrar todos los ramos a propósito sí se respalda: esa cuenta ya terminó el onboarding.
     cel.run('S.ramos=[];S.onboardingDone=true;');
     chk('borrar todos los ramos a propósito sí se sube',(await cel.subir())===true&&nube.filas.get('u1').ramos.length===0);
+  }
+
+  console.log('\n=== 22. La sala sigue a la evaluación al resolver un conflicto de ponderaciones ===');
+  for(const [accion,salaInicial,salaNueva] of [
+    ['agregar',null,'B12'],
+    ['corregir','A01','B12'],
+    ['quitar','A01',null],
+  ]){
+    const nube=crearNube(),inicial=estadoInicial(),ramo=inicial.ramos[0];
+    ramo.pautaSugerida={aceptada:{
+      huella:'pauta-sintetica',respaldos:3,firma:'0123456789abcdef',voto:'0123456789abcdef',
+      tenant:'fen',periodo:'2026-2',clave:'SYN100',seccion:null,
+    }};
+    const prueba=ramo.categorias[0];
+    prueba.fecha='2026-12-10';
+    if(salaInicial)prueba.sala=salaInicial;
+    nube.filas.set('u1',inicial);
+    const cel=dispositivo(nube),pc=dispositivo(nube);
+    await cel.entrar('u1');await pc.entrar('u1');
+    pc.run(`{const [a,b]=S.ramos[0].categorias;a.peso=55;b.peso=45;
+      asignarSalaEvaluacion(a,${JSON.stringify(salaNueva)});save();clearTimeout(_syncTimer);_syncTimer=null;}`);
+    chk(`${accion}: ambos dispositivos parten de la pauta aceptada`,
+      [cel,pc].every(d=>d.run("leerBaseSync('u1')?.ramos[0].pautaSugerida?.aceptada?.huella")==='pauta-sintetica'));
+    cel.run(`{const [a,b]=S.ramos[0].categorias;a.peso=60;b.peso=40;
+      save();clearTimeout(_syncTimer);_syncTimer=null;}`);
+    await pc.subir();
+    chk(`${accion}: el primer respaldo guarda la edición de sala`,
+      (nube.filas.get('u1').ramos[0].categorias[0].sala??null)===salaNueva);
+    await cel.subir();
+    const guardadas=nube.filas.get('u1').ramos[0].categorias;
+    chk(`${accion}: gana la pauta elegida y se conserva la edición independiente de sala (${guardadas.map(c=>c.peso).join('/')}, ${guardadas[0].sala??'sin sala'})`,
+      guardadas.map(c=>c.peso).join()==='60,40'&&(guardadas[0].sala??null)===salaNueva);
+  }
+
+  // ── Revisión del 22-12-2026: dos equipos, cortes y cambios de cuenta ───────
+  console.log('\n=== 15. Volver a la app mientras entra otra cuenta no sube lo de la anterior ===');
+  {
+    // Sesión vencida de u1 con algo sin subir. Entra u3, sin fila en la nube, y
+    // justo vuelve el foco o la red (reintentarSubida) antes de leerla.
+    for(const [quien,dueno] of [['otra cuenta',true],['la app usada sin cuenta',false]]){
+      const nube=crearNube(),d=await preparar(nube);d.anotar(0,6.6,'ajena');
+      nube.cliente.auth.getSession=async()=>({data:{session:{user:{id:'u3'}}}});
+      if(!dueno)for(const k of ['CACHE_OWNER_KEY','SYNC_BASE_KEY'])d.almacen.delete(d.run(k));
+      const d2=dispositivo(nube,d.almacen);
+      d2.run(`showConfirm=()=>{};supabaseClient=__nube;currentUser={id:'u3'}`);
+      const entrada=d2.run('afterLogin()');d2.run('reintentarSubida()');await entrada;await esperar(5);
+      chk('no se sube a la cuenta nueva lo de '+quien,!nube.filas.has('u3'));
+      d2.run('S=normalize('+JSON.stringify(estadoInicial())+')');d2.anotar(1,4,'propia');
+      chk('y después lo propio sí se respalda',await d2.subir()&&JSON.stringify(notasEnNube(nube,'u3'))==='[[[],[4]]]');
+    }
+  }
+
+  console.log('\n=== 16. La subida llegó, pero su respuesta no ===');
+  {
+    const nube=crearNube(),d=await preparar(nube);d.anotar(0,5,'x');
+    const from=nube.cliente.from;let perder=true;
+    nube.cliente.from=t=>{const o=from(t),update=o.update;if(update)o.update=v=>{const q=update(v),select=q.select;
+      q.select=async()=>{const r=await select();if(perder){perder=false;throw new TypeError('Load failed');}return r;};return q;};return o;};
+    chk('la subida se da por fallida',await d.subir()===false&&JSON.stringify(notasEnNube(nube))==='[[[5],[]]]');
+    d.run('S.ramos[0].categorias[0].notas=[];save();clearTimeout(_syncTimer);_syncTimer=null;');
+    await d.subir();
+    chk('la nota borrada después no vuelve a aparecer',JSON.stringify(notasEnNube(nube))==='[[[],[]]]'&&JSON.stringify(d.notas())==='[[[],[]]]');
+  }
+
+  console.log('\n=== 17. Disco lleno: lo respaldado no se borra de la nube al reabrir ===');
+  {
+    const nube=crearNube(),d=await preparar(nube),guardar=d.ctx.localStorage.setItem;
+    d.ctx.localStorage.setItem=(k,v)=>{if(k==='gradehub_v1'){const e=new Error('quota');e.name='QuotaExceededError';throw e;}guardar(k,v);};
+    d.anotar(0,6,'q');await d.subir();
+    chk('la nota llega a la nube',JSON.stringify(notasEnNube(nube))==='[[[6],[]]]');
+    const d2=dispositivo(nube,d.almacen);await d2.entrar('u1');await esperar(5);await d2.subir();
+    chk('y sigue ahí después de reabrir',JSON.stringify(notasEnNube(nube))==='[[[6],[]]]'&&JSON.stringify(d2.notas())==='[[[6],[]]]');
+  }
+
+  console.log('\n=== 18. Una pestaña que recién abre y otra que sube entremedio ===');
+  {
+    const nube=crearNube(),a=await preparar(nube);
+    const b=dispositivo(nube,a.almacen);        // cargó S y todavía no lee la nube
+    b.run(`supabaseClient=__nube;currentUser={id:'u1'}`);
+    a.anotar(0,6.3,'de-a');await a.subir();      // la base del disco avanza
+    b.anotar(1,4.4,'de-b');await b.subir();
+    chk('la nota de la otra pestaña no se lee como borrada',JSON.stringify(notasEnNube(nube))==='[[[6.3],[4.4]]]');
+  }
+
+  console.log('\n=== 19. Una nota recién anotada y ya respaldada se puede borrar desde otro equipo ===');
+  {
+    const nube=crearNube(),cel=await preparar(nube);
+    cel.anotar(0,5,'n');await cel.subir();
+    const pc=dispositivo(nube);await pc.entrar('u1');
+    pc.run('S.ramos[0].categorias[0].notas=[];save();clearTimeout(_syncTimer);_syncTimer=null;');await pc.subir();
+    cel.anotar(1,6,'m');await cel.subir();
+    chk('la borrada no revive y la nueva queda',JSON.stringify(notasEnNube(nube))==='[[[],[6]]]');
+  }
+
+  console.log('\n=== 20. Lo mismo agregado en dos equipos antes de sincronizar ===');
+  {
+    const agregar=(d,id,peso=60,horario=true)=>d.run(`S.ramos.push(normalize({tenant:'fen',ramos:[{id:'${id}',nombre:'Ramo a mano',categorias:[
+      {id:'${id}c',nombre:'Control',peso:${peso},notas:[]},{id:'${id}e',nombre:'Examen',peso:${100-peso},notas:[]}],
+      gates:[{type:'min_grade_required',catId:'${id}e',min:3,cap:3.9}],
+      ${horario?`horario:[{id:'${id}h',dias:['L'],inicio:'08:30',fin:'09:50',sala:'',tipo:''}]`:''}}]}).ramos[0]);save();clearTimeout(_syncTimer);_syncTimer=null;`);
+    const dos=async()=>{const nube=crearNube(),a=await preparar(nube),b=dispositivo(nube);await b.entrar('u1');return {nube,a,b};};
+    {
+      const {nube,a,b}=await dos();agregar(a,'ra');agregar(b,'rb');
+      a.run(`S.ramos[1].categorias[0].notas.push({id:'na',nombre:'N',valor:6,peso:1})`);
+      b.run(`S.ramos[1].categorias[1].notas.push({id:'nb',nombre:'N',valor:4,peso:1});currentRamoId='rb'`);
+      await a.subir();
+      b.ctx.document.activeElement={tagName:'INPUT',type:'text',classList:{contains:()=>false}};
+      chk('mientras se escribe una nota no se cambian los ids',await b.subir()===false&&b.run('S.ramos[1].id')==='rb');
+      b.ctx.document.activeElement=null;await b.subir();
+      const r=nube.filas.get('u1').ramos;
+      chk('queda un solo ramo, con las notas de los dos',r.length===2&&JSON.stringify(r[1].categorias.map(c=>c.notas.map(n=>n.valor)))==='[[6],[4]]');
+      chk('su regla apunta a la evaluación que quedó',r[1].gates.every(g=>r[1].categorias.some(c=>c.id===g.catId)));
+      chk('su clase no se repite',r[1].horario.length===1);
+      chk('la ficha abierta sigue en ese ramo',b.run('currentRamoId')==='ra');
+      await a.subir();a.anotar(0,7,'z');await a.subir();await b.run('_ultimaLecturaNube=0,traerNubeAlVolver()');await esperar(5);
+      chk('los dos equipos terminan iguales',JSON.stringify(a.notas())===JSON.stringify(b.notas())&&a.run('S.ramos.length')===2);
+    }
+    {
+      const {nube,a,b}=await dos();agregar(a,'ra',60);agregar(b,'rb',40);await a.subir();await b.subir();
+      chk('con evaluaciones distintas se conservan los dos',nube.filas.get('u1').ramos.length===3);
+    }
+    {
+      const {nube,a,b}=await dos();
+      const clase=(d,id,sala)=>d.run(`S.ramos[0].horario=[{id:'${id}',dias:['L'],inicio:'08:30',fin:'09:50',sala:'${sala}',tipo:''}];save();clearTimeout(_syncTimer);_syncTimer=null;`);
+      clase(a,'ha','A1');clase(b,'hb','A1');await a.subir();await b.subir();
+      chk('la misma clase leída en los dos queda una vez',nube.filas.get('u1').ramos[0].horario.length===1);
+    }
+    {
+      const {nube,a,b}=await dos();
+      const falta=(d,c)=>d.run(`S.ramos[0].ausenciasJustificadas=['${c}'];save();clearTimeout(_syncTimer);_syncTimer=null;`);
+      falta(a,'c1');falta(b,'c2');await a.subir();await b.subir();
+      chk('las ausencias marcadas en cada uno se suman',JSON.stringify([...nube.filas.get('u1').ramos[0].ausenciasJustificadas].sort())==='["c1","c2"]');
+    }
+  }
+
+  console.log('\n=== 21. Versiones antiguas de la app y campos que no conocen ===');
+  {
+    const nube=crearNube(),d=await preparar(nube);
+    d.run(`S.ramos[0].categorias[0].notas.push({id:'cv',nombre:'N',valor:5,peso:1,canvasId:'123',campoFuturo:{a:1}});
+      S.ramos[0].horario=[{id:'h',dias:['L'],inicio:'08:30',fin:'09:50',sala:'',tipo:'',campoFuturo:2}];save();clearTimeout(_syncTimer);_syncTimer=null;`);
+    await d.subir();
+    const d2=dispositivo(nube,d.almacen);await d2.entrar('u1');await esperar(5);d2.anotar(1,6,'otra');await d2.subir();
+    const r=nube.filas.get('u1').ramos[0];
+    chk('lo que esta versión no conoce no se bota al cargar y subir',r.categorias[0].notas[0].campoFuturo?.a===1&&r.horario[0].campoFuturo===2);
+    // La 1.0.1 guarda sin canvasId y sube.
+    const vieja=JSON.parse(JSON.stringify(nube.filas.get('u1')));vieja._rev++;
+    delete vieja.ramos[0].categorias[0].notas[0].canvasId;vieja.userName='Desde la 1.0.1';nube.filas.set('u1',vieja);
+    d2.anotar(1,6.5,'mas');await d2.subir();
+    chk('canvasId vuelve si la nota es la misma',nube.filas.get('u1').ramos[0].categorias[0].notas[0].canvasId==='123');
+    chk('y se conserva lo que cambió la versión antigua',nube.filas.get('u1').userName==='Desde la 1.0.1');
   }
 
   console.log(`\nPASS: ${ok}   FAIL: ${fail}`);

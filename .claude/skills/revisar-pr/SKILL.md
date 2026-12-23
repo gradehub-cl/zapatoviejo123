@@ -29,11 +29,10 @@ Marca cada punto que la PR toque:
 - **Nota necesaria:** nunca puede mostrar menos de lo real (redondea hacia arriba).
 - **Programas:** ponderaciones sacadas del programa oficial; lo que falta se
   marca. El consenso estudiantil se nombra como tal.
-- **Fuentes:** edita `src/`, no los siete JS generados. Fuente nueva registrada
+- **Fuentes:** edita `src/`, no los nueve JS generados. Fuente nueva registrada
   en `src/orden.json`.
-- **Web vs app:** lo visible nuevo va detrás de `enAppNativa()` o
-  `html.app-nativa`; en la web solo arreglos, seguridad, programas, datos y el
-  panel de profesores.
+- **Web y app:** lo nuevo va a las dos por igual (Martín, 2026-12-22). Detrás de
+  `enAppNativa()` o `html.app-nativa` queda solo lo que depende del teléfono.
 - **UI:** HIG citadas en la PR, 44×44 pt, contraste 4,5:1 claro y oscuro,
   `prefers-reduced-motion`, `--font-ui`, `tabular-nums`, sin `!important`.
   Semáforo solo aprobado / al borde / reprobado. Vocabulario de cada U
@@ -41,7 +40,9 @@ Marca cada punto que la PR toque:
 - **Seguridad:** nada de `sb_secret_*` en cliente. Tabla nueva con RLS y FK a
   `auth.users ON DELETE CASCADE`. SQL reaplicable.
 - **Forma:** un PR, una cosa. No toca `CACHE_NAME`. Tests con datos sintéticos y
-  búsquedas por nombre. La PR dice cómo se verificó.
+  búsquedas por nombre. La PR dice cómo se verificó. Capturas en la rama
+  `evidencias`, no en `docs/`. Un archivo nuevo que se publica está en
+  `archivos_app` de `deploy.yml`.
 
 ## 3. Veredicto
 

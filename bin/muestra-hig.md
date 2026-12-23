@@ -1,5 +1,12 @@
 # Muestra de marketplace y administración
 
+> Registro de la propuesta de septiembre de 2026 (#522, ya mergeada, igual que
+> #515). La app siguió por otro lado: el catálogo real está en
+> `src/marketplace/` y el panel de admin en `src/profesor/`. La muestra se
+> genera, pero `bin/preview-hig.js` solo incrusta `marketplace.js`: lo que usa
+> `filaAdminAnuncio` o `vigenciaAnuncio`, que ahora viven en `profesor.js`,
+> falla al abrirlo.
+
 Generar un HTML autocontenido, fuera del repositorio:
 
 ```sh

@@ -272,6 +272,7 @@ function renderRamo(){
   pintarResumenFicha(r,avg,calculo,{tieneOficial,soloCatedra:!!contextoVinculo?.soloCatedra});
   pintarHorarioRamo(r);
   pintarComoLesFueFicha(r);
+  if(typeof pintarPronosticoRamo==='function')pintarPronosticoRamo(r);
   pintarPromedioExacto('ramo-hero-exacto',exacto);
   // La cátedra sola, al lado de la nota final. Se toca igual que el número
   // grande: los dos muestran o esconden su promedio exacto a la vez.
@@ -439,7 +440,8 @@ function renderRamo(){
   const pw=document.getElementById('peso-warning');
   if(r.categorias.length>0 && Math.abs(tp-100)>0.05){
     pw.style.display='flex';pw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Las evaluaciones suman <b>${pesoTexto(tp)}%</b> — ajústalas para que sumen 100%</div>`;
-  } else {pw.style.display='none';}
+    pw.className='ramo-warning';
+  } else if(!pintarExamenQueFalta(r,pw)){pw.style.display='none';}
 
   // El origen de las ponderaciones se dice en un solo lugar: chico, bajo el
   // título «Evaluaciones» (rediseño 2026-12, Lucas: «✓ Programa oficial
@@ -458,6 +460,7 @@ function renderRamo(){
     const texto=consenso?`Ponderaciones de ${Number(r.consensoRespaldos)} estudiantes`
       :sugerida&&intacta?programa(textoProcedenciaSugerida(sugerida))
       :publicado?programa(textoReferenciaSugerida(publicado))
+      :veranoConProgramaDelSemestre(r)?`Del semestre${info&&info.periodo?' '+esc(info.periodo):''}: ${esc(enPeriodoVerano())} puede cambiar`
       :info&&info.periodo&&intacta?`✓ Programa oficial ${esc(info.periodo)}`
       :r.categorias.length?'Tus ponderaciones':'';
     if(!texto){periodoEl.style.display='none';periodoEl.innerHTML='';}
@@ -470,6 +473,7 @@ function renderRamo(){
     }
   }
 
+  if(typeof pintarAyudantiasRamo==='function')pintarAyudantiasRamo(r);
   pintarProgramaPdfRamo(r);
 
   // La pauta oficial cambió y este ramo sigue con la vieja. No se toca nada sin
@@ -477,8 +481,10 @@ function renderRamo(){
   const pcw=document.getElementById('pauta-cambio');
   if(pcw){
     const oferta=ofertaPautaSeccion(r);
-    const cambio=cambioDePauta(r);
-    if(oferta){
+    const cambio=cambioDePauta(r),delSemestre=ofertaProgramaSemestreHTML(r);
+    if(delSemestre){
+      pcw.style.display='flex';pcw.className='pauta-seccion-oferta';pcw.innerHTML=delSemestre;
+    }else if(oferta){
       pcw.style.display='flex';pcw.className='pauta-seccion-oferta';
       pcw.innerHTML=`<p>Hay programa de la sección ${esc(r.seccion)}.</p><div><button type="button" class="btn-cancel" data-accion="confirmarPautaSeccion" data-args="${argsAccion(String(r.id))}">Cargarlo</button><button type="button" class="btn-cancel" data-accion="descartarPautaSeccion" data-args="${argsAccion(String(r.id))}">Ahora no</button></div>`;
     }else if(cambio){
@@ -516,7 +522,7 @@ function renderRamo(){
     // su promedio puede no calzar con el del profesor, y esconderlo del todo
     // sería peor que ocuparle espacio. Por eso el resumen lleva la cuenta.
     const total=noCalcula.length+delCurso.length+calculadas.length;
-    const resumen=calculadas.length?`${total} reglas del programa: ${calculadas.length} en el cálculo`:`${total} regla${total!==1?'s':''} del programa que el promedio no incluye`;
+    const resumen=calculadas.length?`${total} regla${total!==1?'s':''} del ramo: ${calculadas.length} en el cálculo`:`${total} regla${total!==1?'s':''} del programa que el promedio no incluye`;
     const abierto=reglasRamoAbiertas[r.id]===true;
     ncw.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg><div>
       <button type="button" class="reglas-toggle" aria-expanded="${abierto?'true':'false'}" data-accion="toggleReglasRamo" data-args="${argsAccion(String(r.id))}">
@@ -639,7 +645,7 @@ function renderRamo(){
         const v=r.bonusIngresado&&Number.isInteger(r.bonusIngresado[b.id])?r.bonusIngresado[b.id]:null;
         const unidad=b.entrada==='decimas'?['décima','décimas']:['falta','faltas'];
         let detalle;
-        if(v===null)detalle=esc(b.ayuda);
+        if(v===null)detalle=esc(b.ayuda||'Anota las que vayas ganando.');
         else if(b.entrada==='decimas'){
           detalle=v===0?'Anota las que vayas ganando.'
             :!cumple(b.si)?`Todavía no suman: tu promedio ponderado de ${esc(nombres(b.si.catIds))} tiene que superar ${coma(b.si.mayorQue.toFixed(1))}.`
@@ -658,7 +664,7 @@ function renderRamo(){
               <button type="button" class="faltas-btn" data-accion="cambiarBonus" data-args="${argsAccion(String(b.id),1)}" aria-label="Sumar una ${unidad[0]}" ${v>=topeBonus(b)?'disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
             </div>`;
         return `<div class="faltas-card bonus-card${b.entrada==='faltas'&&v>b.hasta?' is-excedido':''}" role="group" aria-label="${esc(b.pregunta)}">
-          <div class="faltas-txt"><span class="faltas-titulo">${b.entrada==='decimas'?'Décimas':esc(b.pregunta)}</span><span class="faltas-detalle">${detalle}</span></div>${control}</div>`;
+          <div class="faltas-txt"><span class="faltas-titulo">${b.entrada==='decimas'&&b.ayuda?'Décimas':esc(b.pregunta)}</span><span class="faltas-detalle">${detalle}</span></div>${control}</div>`;
       }).join('');
     }
   }
@@ -737,7 +743,7 @@ function renderRamo(){
     // estudiante creó a mano. En el primero la app le prometió el ramo y le
     // quedó debiendo las evaluaciones, y decírselo es más honesto que un
     // "Sin evaluaciones" que parece que él no hizo algo.
-    const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo':'Sin evaluaciones';
+    const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo'+(esVeranoSugerencia(periodoReporte(r))?' '+esc(enPeriodoVerano()):''):'Sin evaluaciones';
     // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
     // tarjeta de arriba dependía de una respuesta del servidor y podía no
     // salir. El formulario revisa si ya tenemos ese programa antes de subir.

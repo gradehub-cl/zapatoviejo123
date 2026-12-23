@@ -42,6 +42,19 @@ chk('descartar todas las notas de una evaluación se rechaza',/descartaPeores/.t
 chk('un mínimo fuera de la escala se rechaza',/mínimo/.test(H.validarPropuestaPauta({...propuesta,evaluaciones:evaluaciones.map(e=>e.nombre==='Examen'?{...e,minimo:8}:e)})||''));
 chk('una fórmula condicional cuyos pesos no suman 100 se rechaza',/suman/.test(H.validarPropuestaPauta({...propuesta,reglas:{formulasCondicionales:[{nombre:'Sin examen',cuando:[{evaluaciones:['Control'],nota:5}],pesos:evaluaciones.map(e=>({evaluacion:e.nombre,peso:10}))}]}})||''));
 chk('una regla desconocida se rechaza con la lista de las posibles',/no reconoce/.test(H.validarPropuestaPauta({...propuesta,reglas:{inventada:true}})||''));
+const conEv=(evs,fuente=propuesta.fuente)=>({fuente,evaluaciones:evs});
+const par=(a,b)=>[{nombre:'A',peso:a},{nombre:'B',peso:b}];
+const malo=x=>typeof H.validarPropuestaPauta(x)==='string';
+chk('pesos como texto se rechazan',malo(conEv(par('60','40'))));
+chk('pesos como arreglo se rechazan',malo(conEv(par([60],[40]))));
+chk('peso booleano se rechaza',malo(conEv(par(true,99))));
+chk('peso hexadecimal o con espacios se rechaza',malo(conEv(par('0x3c',' 40 '))));
+chk('nombre numérico se rechaza',malo(conEv([{nombre:42,peso:60},{nombre:'B',peso:40}])));
+chk('nombre objeto se rechaza',malo(conEv([{nombre:{a:1},peso:60},{nombre:'B',peso:40}])));
+chk('fuente objeto se rechaza',malo(conEv(par(60,40),{x:1})));
+chk('fuente de 100000 caracteres se rechaza',malo(conEv(par(60,40),'x'.repeat(100000))));
+chk('control: pesos 60 y 40 pasan',H.validarPropuestaPauta(conEv(par(60,40)))===null);
+chk('control: pesos 33,3 + 33,3 + 33,4 pasan',H.validarPropuestaPauta(conEv([{nombre:'A',peso:33.3},{nombre:'B',peso:33.3},{nombre:'C',peso:33.4}]))===null);
 chk('el id de unas décimas sale de su pregunta',H.idDecimas('Décimas de talleres')==='decimas-de-talleres');
 chk('ajustes: piden fuente y al menos décimas o faltas',/fuente|salió/.test(H.validarPropuestaAjustes({faltas:2})||'')&&/al menos/.test(H.validarPropuestaAjustes({fuente:'planilla'})||'')&&H.validarPropuestaAjustes({fuente:'planilla',faltas:2,decimas:[{regla:'decimas-de-talleres',cantidad:3}]})===null);
 
@@ -63,6 +76,16 @@ chk('la propuesta sana se ofrece como programa',run(`!!P&&P.programa===true&&P.e
 chk('una propuesta con una regla que no calza no se ofrece',run(`propuestaProgramaLimpia({...FILA,evaluaciones:{evaluaciones:FILA.evaluaciones.evaluaciones,reglas:{grupos:[{evaluaciones:['Nada'],minimo:4}]}}})`)===null);
 const textos=run(`textosReglasPrograma(P)`);
 chk('cada regla calculada tiene su frase',textos.calculadas.length>=7&&textos.calculadas.some(t=>/Examen: mínimo 3,5/.test(t))&&textos.calculadas.some(t=>/Te eximes de Examen/.test(t)));
+const cifras=ev=>run(`textosReglasPrograma(${JSON.stringify(ev)}).calculadas.join('\\n')`);
+const cif1=cifras({evaluaciones:[{nombre:'Prueba',minimo:3.95,pesosCasillas:[25,25,50],puntajeTotal:60,exigencia:60}],reglas:{exigencia:60,eximicion:{examen:'Examen',presentacion:['Prueba'],minimo:5.45,asistencia:75}}});
+chk('un mínimo 3,95 se ve como se escribió',/mínimo 3,95/.test(cif1)&&/desde 5,45/.test(cif1));
+chk('los pesos de las casillas no ganan décimas',/sus casillas pesan 25, 25, 50\./.test(cif1));
+chk('la exigencia y la asistencia van sin décima inventada',/60 % de exigencia/.test(cif1)&&/Exigencia del ramo: 60 %/.test(cif1)&&/75 %/.test(cif1)&&!/60,0|75,0/.test(cif1));
+const tenantAntes=run(`S.tenant`);
+run(`S.tenant='usm'`);
+const cifUsm=cifras({evaluaciones:[{nombre:'Certamen',minimo:55}],reglas:{}});
+run(`S.tenant=${JSON.stringify(tenantAntes)}`);
+chk('en la USM un mínimo 55 sale sin décima',/mínimo 55; si no, la final queda en 54\./.test(cifUsm));
 chk('lo que el motor no calcula se muestra aparte',textos.noCalculadas.length===1);
 ctx.FILA_UNO={...ctx.FILA,evaluaciones:{evaluaciones:[{nombre:'Taller',peso:50,casillas:3,puntosPorCasilla:{maximo:6,descontar:1}},{nombre:'Prueba',peso:50}],
   reglas:{redondeoParcial:1,decimas:[{pregunta:'Asistencia casi completa',tipo:'faltas',destino:'nota final',hastaFaltas:1,suma:0.2},

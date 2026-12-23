@@ -1,9 +1,8 @@
 // ─── INVITACIÓN A LA APP DESDE LA WEB (Lucas, 9-dic-2026) ────────────────────
-// Desde el lanzamiento de la app, Amigos, el Wrapped y lo nuevo están solo en
-// la app. Cuando una cuenta abre gradehub.cl en un teléfono o una tablet,
-// aparece la pestaña Amigos con una invitación a bajar la app y el enlace
-// directo a su tienda (App Store en iPhone y iPad, Google Play en Android). Al
-// salir de esa pestaña desaparece.
+// Cuando una cuenta abre gradehub.cl en un teléfono o una tablet, sale una hoja
+// que invita a bajar la app, con el enlace directo a su tienda (App Store en
+// iPhone y iPad, Google Play en Android). Hasta el 22-12-2026 ocupaba la pestaña
+// Amigos, que en la web no existía; ahora Amigos está completo también acá.
 //
 // Se recuerda por cuenta en S.invitacionAppWeb (la fecha en que se vio), que
 // viaja con la sincronización: no vuelve a salir en otro navegador. Vuelve a
@@ -17,7 +16,8 @@
 const INVITACION_APP_CADA_DIAS=30;   // se repite al mes de la última vez
 const APP_NATIVA_RECIENTE_DIAS=30;   // usó la app en el último mes: ya la tiene
 const APP_NATIVA_REFRESCO_DIAS=7;    // la app reanota la fecha a lo más una vez por semana
-function fechaHoyInvitacion(){return new Date().toISOString().slice(0,10);}
+// «Hoy» es el día de Chile (AAAA-MM-DD), no el de UTC: de noche en Chile UTC ya es mañana.
+function fechaHoyInvitacion(){return fechaHorarioChile(new Date());}
 function diasDesdeInvitacion(fecha){
   const t=Date.parse(String(fecha||'').slice(0,10)+'T00:00:00Z');
   return Number.isFinite(t)?(Date.parse(fechaHoyInvitacion()+'T00:00:00Z')-t)/86400000:Infinity;
@@ -32,9 +32,7 @@ function marcarAppNativaUsada(){
   save();
   return true;
 }
-let invitacionAppWebActiva=false;
 let varianteInvitacionApp='control';
-function invitacionAppWebVisible(){return invitacionAppWebActiva;}
 function invitacionAppWebCorresponde(){
   if(typeof enAppNativa==='function'&&enAppNativa())return false;
   if(typeof currentUser==='undefined'||!currentUser||!S||!S.onboardingDone)return false;
@@ -47,7 +45,9 @@ function invitacionAppWebCorresponde(){
 // en otro dispositivo no la vuelve a ver. No interrumpe: con un ramo, el
 // acceso o un modal abiertos, o fuera de Inicio, espera a la próxima visita.
 function mostrarInvitacionAppWeb(){
-  if(invitacionAppWebActiva||!invitacionAppWebCorresponde())return false;
+  if(!invitacionAppWebCorresponde())return false;
+  // Quien llegó por el link de un amigo o grupo ve primero esa hoja, que ya ofrece la app.
+  if(typeof hayLinkAmigoPendiente==='function'&&hayLinkAmigoPendiente())return false;
   if(typeof currentTab==='undefined'||currentTab!=='home'||typeof document==='undefined')return false;
   if(['ramo','auth','onboard','reset'].some(p=>document.getElementById('screen-'+p)?.classList.contains('active')))return false;
   if(document.querySelector('.modal-overlay.open,.confirm-overlay.open,#menu-flotante'))return false;
@@ -56,21 +56,14 @@ function mostrarInvitacionAppWeb(){
   // Prueba A/B «invitacion-app-avisos» (Lucas, 19-12-2026). Sin esperar: los
   // flags se pidieron al entrar; si no llegaron, va la de siempre y no cuenta.
   varianteInvitacionApp=typeof varianteExperimento==='function'?varianteExperimento('invitacion-app-avisos'):'control';
-  invitacionAppWebActiva=true;
-  recalcularNavTabs();
-  showTab('amigos');
+  pintarInvitacionAppWeb(document.getElementById('modal-content'));
+  openModal();
   track('invitacion_app_web',{accion:'vista',tienda:plataformaTiendaWrapped()});
   return true;
 }
-// La pestaña se va al cambiar a otra (showTab) o con «Seguir en la web».
-function cerrarInvitacionAppWeb(){
-  if(!invitacionAppWebActiva)return;
-  invitacionAppWebActiva=false;
-  recalcularNavTabs();
-}
 function seguirEnWebInvitacion(){
   track('invitacion_app_web',{accion:'seguir_web'});
-  showTab('home');
+  closeModal();
 }
 
 const ICONOS_INVITACION_APP={
@@ -108,11 +101,11 @@ function pintarInvitacionAppWeb(caja){
     </div>`;
   const textos=avisos
     ?{k:'En la app',t:'Te avisamos antes de cada prueba',p:'Descarga la app y entra con tu misma cuenta: tus ramos, notas y fechas ya están ahí.'}
-    :{k:'Nuevo en GradeHub',t:'Amigos llegó a la app',p:'Lo nuevo de GradeHub está en la app. Descárgala y entra con tu misma cuenta: tus ramos y notas ya están ahí.'};
-  caja.innerHTML=`<section class="inv-app" aria-labelledby="inv-app-titulo">
+    :{k:'En la app',t:'Tus amigos, a un toque',p:'Descarga la app y entra con tu misma cuenta: tus ramos, notas y amigos ya están ahí.'};
+  caja.innerHTML=`<section class="inv-app">
     ${vista}
     <span class="inv-app-k">${textos.k}</span>
-    <h2 id="inv-app-titulo">${textos.t}</h2>
+    <h2 class="modal-title">${textos.t}</h2>
     <p class="inv-app-texto">${textos.p}</p>
     <a class="inv-app-badge" data-tienda="${tienda.id}" href="${esc(tienda.url)}" target="_blank" rel="noopener"><img src="${tienda.img}" alt="${esc(tienda.alt)}" width="${tienda.ancho}" height="48"></a>
     <ul class="inv-app-lista">${funciones.map(([ic,t,d])=>`<li><span class="inv-app-ic">${ICONOS_INVITACION_APP[ic]}</span><span><strong>${t}</strong><small>${d}</small></span></li>`).join('')}</ul>

@@ -11,7 +11,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   de Informática partido en sus tres carreras y Comercial en sus dos menciones
   (75 opciones). Antes la USACH no tenía lista: quien la elegía no podía decir
   su carrera.
-- `mallas-usach.js`: 52 mallas, cargadas bajo demanda como las de las otras U.
+- `mallas-usach.js`: 53 mallas, cargadas bajo demanda como las de las otras U.
 - `semestres` solo donde la duración oficial no es 10–11 (técnicos 6,
   ejecuciones 8, Astrofísica 8, carreras de 9 de la Facultad Tecnológica,
   Ingeniería Física 12).
@@ -47,7 +47,7 @@ El PDF no trae siglas ni créditos, solo el nombre del ramo bajo «SEMESTRE N».
   Ingeniería en Agronegocios, las cinco Tecnologías, Pedagogía en
   Física y Matemática (1.er semestre mezclado), Contador Vespertino,
   Ingeniería de Ejecución en Metalurgia, Licenciatura en Historia,
-  Licenciatura en Lingüística Aplicada a la Traducción, Medicina, Pedagogía en Educación Física, Pedagogía en Educación
+  Licenciatura en Lingüística Aplicada a la Traducción, Pedagogía en Educación Física, Pedagogía en Educación
   General Básica, Pedagogía en Química y Biología.
 - PDF vacío de ramos: Plan Común de Informática y Comercial.
 - Bachillerato en Ciencias y Humanidades: dos años de ramos a elección.
@@ -58,7 +58,7 @@ El contenedor no llega a usach.cl. Se leyó desde el navegador integrado del
 Mac: fetch del PDF en una pestaña de admision.usach.cl, inflado con
 `DecompressionStream('deflate')` cortando cada stream por su `/Length`, y
 texto por `Tm`/`Td`/`Tj`/`TJ` agrupado por columna de «SEMESTRE N».
-Pendiente: las 23 sin malla, probablemente con OCR o leyendo la malla de cada
+Pendiente: las 22 sin malla, probablemente con OCR o leyendo la malla de cada
 escuela.
 
 ## Mallas agregadas después
@@ -71,6 +71,7 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
 | Ingeniería Estadística | `2026-09/16048_INGENIERÍA ESTADISTICA_100.pdf` (Resolución N° 4125 año 2025) | 2026-12-18 | `413b2dfcdd43bde3` | 10 |
 | Ingeniería de Alimentos | `2025-11/16067_INGENIERIA DE ALIMENTOS_0.pdf` (Resolución N° 9388 año 2016) | 2026-12-19 | `0aa6ea56b140daea` | 10 |
 | Gestión de Personas | `2026-06/GESTION-DE-PERSONAS_MALLA-CURRICULAR.pdf` (Plan de estudios 7186 año 2024) | 2026-12-21 | `6887eaa3f0cd409c` | 9 |
+| Medicina | `2026-09/16091_MEDICINA_.pdf` (Resolución en tramitación) | 2026-12-21 | `b5090c0767daf16b` | 14 |
 
 - Terapia Ocupacional: fuera «Electivo de Formación Integral I/II» y
   «Electivo I/II». Quedan las Prácticas I–IV (tienen nombre) y las tres
@@ -100,6 +101,18 @@ Leídas mirando las páginas del PDF (no trae texto), con el mismo criterio.
   «Gestión II Capacitación», «Gestión III Reclutamiento y Selección» y
   «Gestión IV Compensaciones y Desempeño» van sin ellos. Sin erratas que
   corregir.
+- Medicina: el PDF dice «PROGRAMA DE ESTUDIOS Resolución en tramitación. El
+  plan de estudio sujeto a confirmación.»; hay que volver a mirarlo cuando la
+  resolución salga. Fuera «Formación Integral I/II/III» (2.°–4.°): son los
+  electivos de formación integral, como el «Electivo de Formación Integral»
+  de Terapia Ocupacional. Quedan los seis Internados (11.°–14.°, tienen nota)
+  y «Seminario de Integración Básico - Clínica» (8.°). «Clínica de
+  Especialidades» ocupa los semestres 9 y 10 juntos: va en 9, donde empieza.
+  Las barras «Bachiller en Ciencias de la Salud», «Licenciatura en Medicina» y
+  «Título Médico Cirujano» no son ramos. El PDF trae 14 semestres: declara
+  `semestres:14`. Nombres, guiones y mayúsculas como en el PDF (también la
+  «m» minúscula de «Fundamentos Bioquímicos de la medicina» y «Psiquiatría
+  Infanto-juvenil»). Sin erratas que corregir.
 
 ## Notas de la revisión
 

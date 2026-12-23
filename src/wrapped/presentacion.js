@@ -3,8 +3,9 @@
 // .claude/wrapped-concepto.md. Las piezas visuales viven en wrapped-hoja.js.
 
 // Una cifra que cuenta desde `desde` hasta su valor cuando aparece la pantalla.
-// El texto final es SIEMPRE el que ya formateó la app (`fmtPromedio`, `fmt`),
-// escrito con coma: el conteo anima el camino y nunca redondea distinto.
+// El texto final es SIEMPRE el que ya formateó la app (`fmtPromedio` para un
+// promedio, `fmtNota` para una nota tal como se escribió: 6,75 o 88), con coma:
+// el conteo anima el camino y nunca redondea distinto.
 // VoiceOver lee la copia oculta, no cada número intermedio.
 function cifraWrapped(texto,desde=1){
   const m=/^([+-]?)(\d+(?:[.,]\d+)?)(%?)$/.exec(String(texto));
@@ -31,7 +32,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   const primeraEsMejor=!!(d.primera&&d.mejor&&d.primera.valor===d.mejor.valor&&d.primera.ramo===d.mejor.ramo&&d.primera.nombre===d.mejor.evaluacion);
   const conPrimera=app&&muestra&&d.primera&&!primeraEsMejor;
   if(conPrimera)s.push({prep:{texto:'¿Te acuerdas de cómo partió todo?',obj:'lapiz'},
-    k:'Tu primera nota fue un',heroe:pruebaWrapped(cifraWrapped(fmt(d.primera.valor),1),esc(d.primera.nombre),esc(d.primera.ramo)),
+    k:'Tu primera nota fue un',heroe:pruebaWrapped(cifraWrapped(fmtNota(d.primera.valor),1),esc(d.primera.nombre),esc(d.primera.ramo)),
     sub:`Fue el ${esc(d.primera.fecha)}. Después anotaste ${d.nNotas-1} más.`});
   // Para no alargarlo: la cuenta de notas ya la dice la primera nota, y de la
   // semana apretada y la remontada sale una sola.
@@ -46,10 +47,10 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
     k:`En ${esc(d.remontada.mes)}, ${esc(d.remontada.r.nombre)} iba en ${fmtPromedio(d.remontada.minimo,d.remontada.r)}.`,antes:true,
     heroe:curvaWrapped(d.remontada.serie.slice(1),d.remontada.iMinimo-1,d.remontada.final,d.remontada.r),
     titulo:`Lo cerraste con ${hojaMarca(fmtPromedio(d.remontada.final,d.remontada.r))}.`,musica:'revela',
-    compartible:['La vuelta del semestre','Remontada','Un ramo que iba bajo el 4 terminó aprobado.']});
+    curva:d.remontada.serie.slice(1).map(comunWrapped),compartible:['La vuelta del semestre','Remontada',`Un ramo que iba bajo el ${notaDeAprobar()} terminó aprobado.`]});
   if(muestra&&d.mejor&&comunWrapped(d.mejor.valor)>=4)s.push({tipo:'goma',prep:{texto:'Hay una nota bajo el grafito.',sub:'Pasa la goma para verla.',obj:'goma'},
-    titulo:`Tu ${hojaMarca('mejor nota')}`,musica:'revela',cifra:fmt(d.mejor.valor),nota:`<b>${esc(d.mejor.ramo)}</b><br>${esc(d.mejor.evaluacion)}`,
-    compartible:['Mi mejor nota',fmt(d.mejor.valor),'del semestre']});
+    titulo:`Tu ${hojaMarca('mejor nota')}`,musica:'revela',cifra:fmtNota(d.mejor.valor),nota:`<b>${esc(d.mejor.ramo)}</b><br>${esc(d.mejor.evaluacion)}`,
+    compartible:['Mi mejor nota',fmtNota(d.mejor.valor),'del semestre']});
   // Los conteos de la propia hoja, en casillas (Lucas, 2026-12-11: «salen
   // pocos datos»). No compara con nadie, así que sale también en un semestre difícil.
   if(app&&muestra&&d.numeros)s.push({tipo:'numeros',musica:'revela',k:periodo,titulo:`Tu semestre en ${hojaMarca('números')}`,
@@ -57,7 +58,7 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   if(dificil&&muestra){
     // Lo bueno primero, con cifras de su propia hoja (Lucas, 2026-11-23).
     const buenas=[`Anotaste <b>${d.nNotas}</b> notas. No te escondiste de ninguna.`];
-    if(d.mejor&&comunWrapped(d.mejor.valor)>=4)buenas.push(`Sacaste un <b>${fmt(d.mejor.valor)}</b> en ${esc(d.mejor.ramo)}.`);
+    if(d.mejor&&comunWrapped(d.mejor.valor)>=4)buenas.push(`Sacaste un <b>${fmtNota(d.mejor.valor)}</b> en ${esc(d.mejor.ramo)}.`);
     if(d.aprobando&&d.completo)buenas.push(`Sacaste adelante <b>${d.aprobando}</b> ramo${d.aprobando===1?'':'s'}.`);
     else buenas.push('Puedes volver a mirar lo que te sirvió y probar otra forma en lo que viene.');
     s.push({tipo:'animo',titulo:'También queda esto.',viz:corchoWrapped(buenas)});
@@ -68,8 +69,8 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   if(app&&muestra&&d.laminas.length>1){
     const estrella=d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?d.estrella.r:null;
     s.push({tipo:'laminas',musica:'revela',k:periodo,titulo:'Tus ramos vienen en un sobre.',laminas:d.laminas.map(l=>({nombre:esc(l.r.nombre),color:l.r.color,
-      nota:fmtPromedio(l.avg,l.r),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmt(l.mejor.valor),nombre:esc(l.mejor.nombre)},
-      serie:(l.serie||[]).map(n=>({valor:n.valor,texto:fmt(n.valor),nombre:esc(n.nombre)})),siete:!!l.siete,
+      nota:fmtPromedio(l.avg,l.r),aprobado:l.aprobado,estrella:l.r===estrella,notas:l.notas,mejor:l.mejor&&{valor:fmtNota(l.mejor.valor),nombre:esc(l.mejor.nombre)},
+      serie:(l.serie||[]).map(n=>({valor:n.valor,texto:fmtNota(n.valor),nombre:esc(n.nombre)})),siete:!!l.siete,
       remontada:!!(d.remontada&&d.remontada.r===l.r),creditos:Number(l.r.creditos)>0?Number(l.r.creditos):null}))});
   }
   // La tabla de los ramos, de mayor a menor: arriba el estrella y abajo el que
@@ -110,10 +111,14 @@ function slidesWrapped(d,comp,label,recado,contexto=S){
   // Con empate arriba no hay un ramo estrella: la hoja no corona a uno al azar.
   const empateArriba=d.ranking.length>1&&puntaTablaWrapped(d.ranking).length>1;
   const estrella=d.ranking.length>1&&!empateArriba&&d.estrella&&aprobadoWrapped(d.estrella.r,d.estrella.avg)?String(d.estrella.r.nombre||'').trim():'';
-  const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra}:null,
+  const hoja={personalidad:conApodo?{nombre:esc(d.personalidad.nombre),letra:d.personalidad.letra,frase:esc(d.personalidad.frase)}:null,
     estrella:muestra&&estrella&&!estrella.includes('@')?esc(estrella):null,
-    mejor:muestra&&d.mejor&&comunWrapped(d.mejor.valor)>=4?fmt(d.mejor.valor):null,notas:muestra?d.nNotas:null};
+    mejor:muestra&&d.mejor&&comunWrapped(d.mejor.valor)>=4?fmtNota(d.mejor.valor):null,notas:muestra?d.nNotas:null};
   s.push({tipo:'final',musica:'cierre',k:periodo,titulo:'Hoja entregada.',sub:cierre,big:muestra&&notaPortalValida(d.gpa)?fmtPromedio(d.gpa):null,
+    // Una burbuja por nota en el color de su ramo; con pocas notas, una por ramo.
+    // Dicen cuánto hubo, nunca cuánto se sacó.
+    puntos:(muestra?d.notasColores:d.ranking.map(r=>r.color)).map(colorLaminaWrapped),
+    conteo:muestra?`${textoNotasWrapped(d.nNotas,true)} en ${d.nRamos} ramos`:d.nRamos===1?'1 ramo':`${d.nRamos} ramos`,
     marcas:muestra?d.nNotas:null,compartible:['Mi semestre','Entregué mi hoja.',CIERRE_NEUTRO_WRAPPED],
     hoja:hoja.personalidad||hoja.estrella||hoja.mejor?hoja:null});
   // El semestre difícil tiene su propia pista de principio a fin, sin el
@@ -191,7 +196,9 @@ function oscuroWrapped(){
   const m=document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.modo;
   return m==='oscuro'||(m!=='claro'&&!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));
 }
-async function abrirWrapped(){
+// Con `alFinal` parte en la hoja lista para compartir (Perfil, después de verlo).
+async function abrirWrapped(alFinal){
+  alFinal=alFinal===true;
   if(!wrappedEnEsteDispositivo())return;
   const base=wrappedDisponible()&&ramosWrapped();if(!base||_wrapped||_wrappedAbriendo)return;
   const cierre=cierreWrapped(base);if(!cierre.listo){revisarCierreWrapped(base,cierre);return;}
@@ -214,13 +221,13 @@ async function abrirWrapped(){
   const datos=datosWrapped(base.ramos);if(!datos)return cerrarMusicaWrapped();
   extrasWrapped(datos,base.ramos);
   const slides=slidesWrapped(datos,comp,base.label,recado);
-  track('wrapped_open',{pantallas:slides.length});
+  track('wrapped_open',{pantallas:slides.length,desde:alFinal?'hoja':'inicio'});
   registrarWrapped('abrir',1,slides.length);
   // Ver el Wrapped cierra las clases del semestre: los grupos dejan de decir
   // quién está libre (Lucas, 2026-12-13). Clave propia, fuera de gradehub_v1:
   // el Wrapped no escribe notas ni el estado.
   marcarCierreVisto(WRAPPED_PERIODO);
-  montarWrapped(slides,{foco,cuenta,tenant,ramos:base.ramos,version});
+  montarWrapped(slides,{foco,cuenta,tenant,ramos:base.ramos,version,alFinal});
 }
 // Quién vio el Wrapped (Lucas, 2026-12-10; supabase/wrapped_vistas.sql): GA sin
 // cookies cuenta aperturas, no personas. Una fila por cuenta y semestre con
@@ -359,7 +366,9 @@ function montarWrapped(slides,estado){
   document.body.appendChild(ov);
   const fondo=[...document.body.children].filter(el=>el!==ov).map(el=>({el,inert:el.inert}));
   fondo.forEach(({el})=>{el.inert=true;});
-  _wrapped={...estado,ov,slides,i:0,fondo,imagen:null,archivo:null,imagenTerminada:false,
+  const i=estado.alFinal?slides.length-1:0;
+  // Saltar a la hoja no cuenta como haber terminado las historias.
+  _wrapped={...estado,ov,slides,i,llego:i,llegoEnviado:estado.alFinal?slides.length:0,fondo,imagen:null,archivo:null,imagenTerminada:false,
     pausa:false,timer:null,conPromedio:false};
   pintarWrapped();
   ov.querySelector('.wrapped-cerrar').focus();
@@ -870,6 +879,9 @@ function cerrarWrapped(yaSalio){
   if(!_wrapped||_wrapped.saliendo)return;
   _wrapped.saliendo=true;clearTimeout(_wrapped.timer);
   avanceWrapped(_wrapped);
+  // En qué historia se fue, para saber cuál cansa. Solo el tipo, nada de adentro.
+  if(!_wrapped.vistaPrevia&&!_wrapped.alFinal&&_wrapped.version)track('wrapped_cierre',{llego:(_wrapped.llego||0)+1,pantallas:_wrapped.slides.length,
+    historia:_wrapped.slides[_wrapped.i]?.tipo||'dato',compartio:!!_wrapped.compartio});
   document.removeEventListener('keydown',teclaWrapped);
   cerrarMusicaWrapped();
   if(_wrapped.alCerrar)_wrapped.alCerrar();

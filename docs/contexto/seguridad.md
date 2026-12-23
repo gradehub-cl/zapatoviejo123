@@ -1,8 +1,9 @@
 # Seguridad y Supabase
 
-> Extraído de `docs/contexto.md` sin cambiar el contenido. Sus fechas, cifras y
-> estados describen el momento en que se anotaron: verifica el código y git
-> antes de tratarlos como actuales. [Índice](../contexto.md).
+> Las secciones con fecha son registros de ese día; lo que cambió después va
+> anotado como «Hoy» (revisado el 2026-12-22). Qué SQL está aplicado en producción
+> no se ve desde el repo: compruébalo con una consulta de solo lectura antes de
+> darlo por hecho. [Índice](../contexto.md).
 
 ### Seguridad · auditoría del 13 de agosto de 2026
 
@@ -24,79 +25,75 @@ empieza con un `drop function`. Verificado contra el feed real: la evaluación
 con hora sale `DTSTART:20260821T123000` —sin `Z` y sin `TZID`, o sea hora local
 flotante— y las que no tienen hora siguen siendo de día completo.
 
-**Lo que falta es todo manual, lo lleva Martín, y va PRIMERO.** Desde el
-2026-08-17 tiene administrador en Supabase y Cloudflare. Ningún deploy hace nada
-de esto: Cloudflare publica archivos estáticos y no ejecuta SQL ni toca la
-configuración de Auth.
+**La auditoría se cerró el 2026-10-16** ([#164](https://github.com/gradehub-cl/zapatoviejo123/issues/164)),
+así que ya no va antes que el resto de la cola. En el issue están los valores de
+Authentication que se dejaron (mínimo de contraseña 8, JWT de 3600 s, rotación de
+refresh tokens) y la prueba de aislamiento con dos cuentas, con sus controles.
+Para repetirla: `supabase/prueba_aislamiento.sql`. Una prueba anónima devuelve
+`[]` y no demuestra nada; vale solo si además cada cuenta **sí** ve lo suyo.
 
-Que vaya primero es una decisión de Lucas del 2026-08-18, y tiene una razón
-concreta: el repositorio es público, así que esta lista de pendientes también lo
-es. Cerrarlos es lo que la vuelve inofensiva. Cualquier otra tarea de la cola
-espera.
+**Recuperar contraseña está probado en producción** (2026-09-06,
+[#150](https://github.com/gradehub-cl/zapatoviejo123/issues/150)): el correo llega
+por SMTP propio, el cambio de contraseña funciona de punta a punta y la URL no
+conserva los tokens. El límite quedó en 30 correos por hora.
 
-1. En Supabase → Authentication, dejar y **anotar** los valores de Sessions,
-   Rate Limits y Password Security. El repo no puede demostrarlos. JWT ≤ 1 h,
-   rotación de refresh tokens, y el mínimo de contraseña en 8 para que calce
-   con `PASS_MIN` en `app.js`. No cambiar sesiones existentes a ciegas.
-2. Turnstile en registro y recuperar contraseña. **El orden importa:** activar
-   el CAPTCHA en Supabase antes de que el código mande el `captchaToken` deja
-   registro, recuperación y login caídos para todos, y falla del lado del
-   servidor, así que ningún test del repo lo atrapa. La CSP necesita
-   `https://challenges.cloudflare.com` en `script-src` **y** una directiva
-   `frame-src` nueva: hoy no existe, la cubre `default-src 'self'` y el iframe
-   del widget queda bloqueado. Turnstile no pide `'unsafe-inline'`.
-3. Prueba RLS autenticada con dos cuentas: A no puede leer, editar ni borrar
-   filas de B. La prueba anónima devuelve `[]` y no demuestra nada —
-   `auth.uid()` es NULL para anon, así que ninguna política calza. La prueba
-   vale solo si además se comprueba que B **sí** ve lo suyo con la misma
-   consulta; si no, un `[]` puede ser aislamiento o un UID mal escrito.
-4. Recovery completo en producción: que el correo llegue, que el cambio
-   funcione y que la URL quede sin `access_token`, `refresh_token` ni
-   `type=recovery` (van en el fragmento, así que hay que mirar `location.hash`).
+**Turnstile está listo y apagado** (#1869, 2026-12-15) para registro, entrada con
+correo y recuperar contraseña: `src/app-session/captcha.js` con
+`GH_TURNSTILE_SITEKEY` vacía, y `captcha.html` en un iframe con su propia CSP en
+`_headers`. **El orden para activarlo importa**:
 
-**Deuda de hardening, no mezclar con features:** retirar gradualmente handlers
-`onclick` y `innerHTML` para poder sacar `'unsafe-inline'` de la CSP. Mientras
-la sesión de Supabase viva en storage accesible a JavaScript, una XSS podría
-leer notas y actuar como la cuenta aunque `connect-src` limite la exfiltración.
-MFA puede ser opcional para estudiantes; pasa a ser obligatorio si aparece un
-panel administrativo.
+1. Crear el widget en Cloudflare y poner la key en `main` y en `ios`.
+2. Probar en un iPhone real que el token llegue dentro de la app.
+3. Publicar la web y una versión de iOS con la key, y esperar a que casi todos
+   actualicen: la app 1.0.x no manda token.
+4. Recién ahí, activar el CAPTCHA en Supabase.
 
-**Base de datos actual:** además de las tres tablas históricas existen
-`calendar_feeds` y `user_feedback`. El SQL de `user_feedback` se aplicó en
-producción el 17 de agosto de 2026: RLS activa, única política INSERT atada a
-`auth.uid()`, sin lectura para clientes y FK a `auth.users` con
-`ON DELETE CASCADE`. `calendar_feeds` mantiene cero políticas y acceso solo por
-RPC. Toda tabla nueva reabre la auditoría RLS y de borrado — y el `CASCADE` no
-se da por bueno porque esté escrito: se comprueba borrando una cuenta de prueba
-y mirando que no queden filas suyas en ninguna tabla.
+Activarlo antes en Supabase deja registro, recuperación y entrada con correo
+caídos, y falla del lado del servidor, así que ningún test del repo lo atrapa.
 
-- **Ponderaciones oficiales: 12 de 88 ramos FEN.** Las MALLAS ya están
-  completas (88 ramos únicos, los 10-11 semestres de las tres mallas); lo que
-  falta son las pautas de evaluación. A casi todos los estudiantes la malla se
-  les carga sola y las ponderaciones las escriben a mano — ese es el camino real
-  del 95%, y hay que hacerlo rápido
-- La cobertura ya no es "el tronco común de 2°": **1° está completo (5 de 5)** y
-  **2° va en 6 de 7** — solo falta Inglés I. Después cae de golpe: 3° va 2 de 7,
-  4° va 0 de 6, 5° va 1 de 9. En la UC, Ingeniería plan común va 8 de 18 y
-  Comercial 5 de 31. Los dos primeros semestres de FEN son lo mejor cubierto del
-  producto. Estos números salen de contar, no de memoria: recuéntalos antes de
-  citarlos
-- Notas de reemplazo y exámenes recuperativos distintos al de Microeconomía:
-  aparecen en la mayoría de los programas FEN transcritos y siguen sin
-  calcularse. Ver la tabla de reglas pendientes más abajo
-- **La RLS quedó auditada el 2026-08-10 y está correcta.** Las tres tablas
-  (`user_ramos`, `profiles`, `catalog_reports`) tienen `rowsecurity` activo y
-  doce políticas: todo INSERT con `WITH CHECK`, todo UPDATE con `USING` y
+**Deuda de hardening, no mezclar con features:** la CSP que manda todavía lleva
+`'unsafe-inline'`. Ya no quedan `onclick="…"` en `src/`: las acciones se declaran
+con `data-accion` (`src/app/acciones.js`); no agregues handlers en línea. El
+deploy publica además una CSP estricta que solo informa (`bin/csp-estricta.js`,
+`functions/csp-reporte.js`, evento `csp_violacion`). Antes de exigirla hay que
+revisar esos avisos. `innerHTML` se sigue usando mucho: todo texto ajeno pasa por
+`esc()`. Mientras la sesión de Supabase viva en storage accesible a JavaScript,
+una XSS podría leer notas y actuar como la cuenta aunque `connect-src` limite la
+exfiltración.
+
+**MFA:** opcional para estudiantes y obligatorio en el panel de admin, que lo
+exige en el servidor (`aal2`, `supabase/administradores.sql`).
+
+**Base de datos:** además de las tres tablas históricas (`user_ramos`, `profiles`,
+`catalog_reports`, que no se crean en este repo) hay decenas definidas en
+`supabase/*.sql`; esa carpeta es la lista vigente. `user_feedback` no se puede
+leer desde el cliente: el INSERT va atado a `auth.uid()`, cada persona recibe solo
+el aviso de lo que se solucionó, por RPC, y el panel de admin muestra la bandeja
+sin decir quién escribió (`supabase/admin_hoy.sql`). `calendar_feeds` mantiene
+cero políticas y acceso solo por RPC. Toda tabla nueva reabre la auditoría RLS y
+de borrado — y el `CASCADE` no se da por bueno porque esté escrito: se comprueba
+borrando una cuenta de prueba y mirando que no queden filas suyas en ninguna tabla.
+
+- **La RLS de las tres tablas históricas quedó auditada el 2026-08-10 y estaba
+  correcta** (`user_ramos`, `profiles`, `catalog_reports`): `rowsecurity` activo y
+  doce políticas, todo INSERT con `WITH CHECK`, todo UPDATE con `USING` y
   `WITH CHECK`, siempre atando `auth.uid()` a la columna de usuario. Que SELECT
   y DELETE no lleven `with_check` es correcto, no un hueco. Que las políticas
   estén sobre el rol `public` tampoco: `auth.uid()` es NULL para anon y la
-  comparación nunca da verdadero. **No hace falta volver a auditarlo** salvo que
-  se agregue una tabla — y ahí sí, porque una tabla sin política es legible por
-  cualquiera. La consulta está en el historial de este PR.
+  comparación nunca da verdadero. Esa auditoría no cubre las tablas que se
+  agregaron después: cada una se revisa en su PR.
+- **Una tabla sin RLS puede quedar abierta a cualquiera** con la clave
+  publicable, según sus grants. Con RLS y sin políticas no la lee ningún cliente,
+  que es lo que se busca cuando el acceso va solo por RPC. Actívala en el mismo
+  archivo que crea la tabla y quita los grants que no use.
 - Cualquier tabla nueva con datos de usuario tiene que referenciar
   `auth.users` con `ON DELETE CASCADE`. Sin eso, esos datos sobreviven al
   borrado de cuenta y la política de privacidad pasa a ser mentira sin que
   falle nada. Ver `supabase/eliminar_mi_cuenta.sql`
+
+La cobertura de mallas y pautas está en
+[datos-y-motor](../guia/datos-y-motor.md#temas), y las reglas que faltan por
+calcular, en [reglas-motor](reglas-motor.md).
 
 ### Preparación declarada por el profesor · #976, 2026-11-04
 
@@ -118,10 +115,13 @@ no pasa a un id nuevo. No se agregaron ids al documento del alumno.
 
 ### Notas típicas por evaluación · revisión local 2026-11-03
 
-Propuesta en `supabase/notas_tipicas.sql`, **sin aplicar en producción**. Lucas
-debe aprobar y publicar primero el texto nuevo de `privacidad.html`: las notas
-individuales privadas se conservan después de archivar para calcular referencias
-anónimas de semestres anteriores.
+Propuesta en `supabase/notas_tipicas.sql`: las notas individuales privadas se
+conservan después de archivar para calcular referencias anónimas de semestres
+anteriores.
+
+**Hoy:** Lucas aprobó el texto de `privacidad.html` el 2026-11-03 y está publicado
+(#987). El repo no registra si el SQL se aplicó ni si se marcaron las cuentas de
+prueba; ese paso sigue siendo requisito antes de activar la captura.
 
 - `evaluacion_notas` lleva RLS, sin acceso directo para `PUBLIC`, `anon` o
   `authenticated`, y FK a `auth.users ON DELETE CASCADE`. PGlite comprueba la
@@ -223,6 +223,13 @@ base ni puede consolidar, y que sí ejecuta la RPC pública. No son registros de
 `profesores.sql`. Esta revisión y sus pruebas PGlite son locales: no certifican
 la instalación ni ejecutaron SQL en producción.
 
+**Hoy** los pisos son otros (Lucas, 2026-12-16 y 17): opiniones desde 1 y notas
+finales desde 3, en `supabase/opiniones_todas_universidades.sql`, que además abre
+las opiniones a todas las universidades. Lucas lo eligió sabiendo que con 1 se ve
+la respuesta de una persona. `ramo_calificaciones.sql` todavía trae el piso de 5 y
+la lista de siete universidades, pero se detiene sin cambiar nada si ese archivo
+ya está aplicado.
+
 - Tabla privada con RLS y sin permisos directos para `PUBLIC`, `anon` o
   `authenticated`. Solo cuatro RPC públicas, con sesión, `search_path=''` y
   contexto del ramo/sección/período tomado de `user_ramos`. Los auxiliares y
@@ -251,7 +258,9 @@ la instalación ni ejecutaron SQL en producción.
 Varias universidades (UC, UAndes, UDD): el host sale de una lista cerrada en
 `functions/canvas-conexion.js` y en el SQL, y va en la AAD del cifrado. Las
 lecturas del MCP no aparecen hasta que Pages tiene `CANVAS_TOKEN_KEY`.
-SQL `supabase/canvas_conexion.sql` sin aplicar hasta el ok de Lucas. Pages usa la clave publicable y el JWT o vínculo MCP vigente.
+El código está en `main` desde el 2026-12-11 (#1668) y `privacidad.html` ya lo
+explica. SQL `supabase/canvas_conexion.sql` sin aplicar hasta el ok de
+Lucas. Pages usa la clave publicable y el JWT o vínculo MCP vigente.
 Las RPC de lectura solo entregan metadatos hasta que Pages demuestra posesión
 de una capacidad derivada por cuenta y versión. La base guarda su huella SHA-256.
 El cifrado, el IV y la prueba de Pages quedan fuera de las respuestas al cliente.

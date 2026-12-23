@@ -1,5 +1,7 @@
 // Programas privados: ningún PDF cambia una pauta ni publica datos por sí solo.
 const PROGRAMA_PDF_MAX=10*1024*1024,MIN_MOTIVO_PROGRAMA=3,SIGLA_PROGRAMA_MAX=40;
+// El selector de archivos de Android no ofrece la cámara, como sí el del iPhone.
+const detalleElegirPrograma=()=>enAppNativa()&&!enAppIOS()?'El PDF o las fotos de cada página':'Saca fotos de cada página o elige el PDF';
 function programaUuid(){
   if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
@@ -137,7 +139,7 @@ function registrarGuardadoProgramaPdf(r){
 // consenso de otros estudiantes, aceptada o a la vista en la ficha. Un ramo
 // con programa nunca muestra el botón, aunque la pauta esté editada o tenga notas.
 function ramoTieneProgramaCargado(r){
-  return !!(r?.pautaSugerida?.aceptada||definicionPresetDelRamo(r)||
+  return !!(r?.pautaSugerida?.aceptada||definicionPresetDelRamo(r)&&!programaSemestreParaVerano(r)||
     (typeof ramosConSugerenciaVista!=='undefined'&&ramosConSugerenciaVista.has(r?.id)));
 }
 const ICONO_PROGRAMA_FOTO='<svg class="ic" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -309,10 +311,11 @@ function abrirProgramaPdf(ramoId,inicial=null){
     <p class="programa-pdf-ramo" data-programa-ramo></p>
     <label class="programa-pdf-elegir" hidden>
       <span class="programa-pdf-sello" aria-hidden="true"></span>
-      <span class="programa-pdf-eleccion"><strong data-programa-archivo>Elegir PDF o fotos</strong><small data-programa-archivo-detalle>Saca fotos de cada página o elige el PDF</small></span>
+      <span class="programa-pdf-eleccion"><strong data-programa-archivo>Elegir PDF o fotos</strong><small data-programa-archivo-detalle>${detalleElegirPrograma()}</small></span>
       <span class="programa-pdf-cambiar" hidden>Cambiar</span>
       <input type="file" accept="application/pdf,.pdf,image/*" multiple aria-label="Elegir PDF o fotos" disabled>
     </label>
+    ${camaraAndroid()?`<label class="btn-cancel programa-pdf-camara" data-programa-camara hidden>Sacar foto de una página<input type="file" accept="image/*" capture="environment"></label>`:''}
     <ul class="programa-fotos" data-programa-fotos aria-label="Páginas del programa" hidden></ul>
     <div class="programa-pdf-progreso" data-programa-progreso>
       ${indicadorProgramaPdf()}
@@ -363,13 +366,18 @@ function abrirProgramaPdf(ramoId,inicial=null){
   const sello=form.querySelector('.programa-pdf-sello'),tiraFotos=form.querySelector('[data-programa-fotos]');
   const mostrarArchivo=(nombre,detalle,tipo='')=>{
     nombreArchivo.textContent=nombre||'Elegir PDF o fotos';
-    detalleArchivo.textContent=detalle||'Saca fotos de cada página o elige el PDF';
+    detalleArchivo.textContent=detalle||detalleElegirPrograma();
     cambiar.hidden=!nombre;
     sello.dataset.tipo=tipo;
     if(tipo==='pdf')sello.textContent='PDF';else sello.innerHTML=tipo==='fotos'?ICONO_PROGRAMA_FOTO:ICONO_PROGRAMA_PDF;
     input.setAttribute('aria-label',nombre?'Cambiar PDF o fotos':'Elegir PDF o fotos');
   };
   mostrarArchivo();
+  const camara=form.querySelector('[data-programa-camara]');
+  camara?.querySelector('input').addEventListener('change',e=>{
+    const nuevas=[...(e.target.files||[])];e.target.value='';
+    if(nuevas.length&&habilitado)void agregarFotos(nuevas);
+  });
   const cuentaFotos=n=>n+' '+(n===1?'foto':'fotos');
   // Una tira con cada página en el orden en que se subirá; se puede quitar una
   // o agregar otra con la cámara sin empezar de nuevo.
@@ -414,7 +422,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
     resumen.textContent=[d.ramo,d.sigla,d.periodo,d.seccion?'sección '+d.seccion:null].filter(Boolean).join(' · ');
   };
   const mostrarDisponibilidad=previo=>{
-    habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;
+    habilitado=previo==='disponible';elegir.hidden=!habilitado;input.disabled=!habilitado;if(camara)camara.hidden=!habilitado;
     if(previo==='falta_seccion')detalles.open=true;
     mostrarPaso('aviso',avisoProgramaCurso(previo));
   };
@@ -422,7 +430,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
     const version=++consulta,datos=datosFormulario();
     ++intentoCanvas;
     opcionesCanvas.hidden=true;opcionesCanvas.replaceChildren();
-    archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;fotos=[];pintarFotos([]);
+    archivo=null;meta=null;habilitado=false;input.value='';elegir.hidden=true;input.disabled=true;if(camara)camara.hidden=true;fotos=[];pintarFotos([]);
     restablecerPermisoIA();enviar.hidden=true;enviar.disabled=true;
     mostrarArchivo();actualizarResumen();
     error.textContent='';reintentar.hidden=true;
@@ -548,7 +556,7 @@ function abrirProgramaPdf(ramoId,inicial=null){
         if(indice!=='')void adjuntar(candidatos[Number(indice)]);
       });
     }catch{
-      seguirManual('No pudimos consultar Canvas. Puedes elegir el PDF desde tu teléfono.');
+      seguirManual('No pudimos consultar Canvas. Puedes elegir el PDF desde tu dispositivo.');
     }
   };
   input.addEventListener('change',()=>{
@@ -708,7 +716,7 @@ async function borrarProgramasAntesDeCuenta(){
   const previo=await supabaseClient.rpc('programas_cuenta_tiene_archivos');
   if(previo.error){
     if(['42883','PGRST202'].includes(previo.error.code))return false;
-    throw Error('No pudimos revisar tus programas');
+    throw Object.assign(Error('No pudimos revisar tus programas'),{cause:previo.error});
   }
   if(previo.data!==true)return false;
   const sesion=await supabaseClient.auth.getSession(),token=sesion.data?.session?.access_token;

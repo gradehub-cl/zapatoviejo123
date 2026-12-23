@@ -115,6 +115,8 @@ function ponerConsensoEnRamo(r,cons){
   if(pautaPendiente(r))return false;                    // hay programa oficial esperando: ese manda
   const hit=cons.find(c=>c.ramo_key===claveReporte(r)&&consensoVigenteParaRamo(c,r)&&c.respaldos>=CONSENSO_AUTO);
   if(!hit)return false;
+  // Sin el examen que exige el reglamento, se ofrece en la ficha y no entra sola.
+  if(examenQueFalta(hit.estructura,S.tenant))return false;
   const pauta=pautaDeConsenso(hit.estructura);
   if(!pauta.categorias.length)return false;
   r.categorias=pauta.categorias;

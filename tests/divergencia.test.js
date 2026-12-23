@@ -60,9 +60,20 @@ try {
   const aMain = faltantes('ios', 'main', { raiz: tmp }).map(c => c.pr);
   assert.deepEqual(aMain, ['#2011'], 'en la otra dirección también: ' + JSON.stringify(aMain));
 
+  // Una PR que entra con merge commit cuenta igual que una con squash. El título
+  // va en el cuerpo del merge, y los commits de adentro no se listan aparte.
+  git('checkout', '-q', '-b', 'rama');
+  escribir('src/app/f.js', 'function arregloPorMerge(){ return 6; }\n');
+  commit('Arreglo que entró con merge');
+  git('checkout', '-q', 'main');
+  git('merge', '-q', '--no-ff', '-m', 'Merge pull request #2020 from equipo/rama', '-m', 'Arreglo que entró con merge', 'rama');
+  const conMerge = faltantes('main', 'ios', { raiz: tmp });
+  assert.deepEqual(conMerge.map(c => c.pr), ['#2001', '#2020'], 'el merge aparece una vez: ' + JSON.stringify(conMerge));
+  assert.match(conMerge[1].titulo, /^Arreglo que entró con merge/);
+
   const cli = spawnSync(process.execPath, [path.join(__dirname, '../bin/divergencia.js'), '--resumen', '--main', 'main', '--ios', 'ios'], { cwd: tmp, encoding: 'utf8' });
   assert.equal(cli.status, 0, cli.stderr);
-  assert.match(cli.stdout, /1 commits de main sin llevar a ios, 1 de ios/);
+  assert.match(cli.stdout, /2 commits de main sin llevar a ios, 1 de ios/);
   const estricto = spawnSync(process.execPath, [path.join(__dirname, '../bin/divergencia.js'), '--estricto', '--main', 'main', '--ios', 'ios'], { cwd: tmp, encoding: 'utf8' });
   assert.equal(estricto.status, 1, '--estricto avisa con código 1');
   assert.match(estricto.stdout, /#2001/);

@@ -249,7 +249,10 @@ function opcionesReferencia(r){
   const def=pautaOficialDelRamo(r.nombre,r.origen?.tenant||S.tenant);
   if(!def||Array.isArray(def)||def.coordinado!==false)return [];
   const out=[],porHuella=new Map();
-  Object.keys(def.porSeccion||{}).map(Number).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b).forEach(n=>{
+  // La sección 1 del TAV no es la sección 1 del semestre: en verano solo queda
+  // lo publicado para el ramo completo.
+  const verano=esVeranoSugerencia(periodoReporte(r));
+  Object.keys(!verano&&def.porSeccion||{}).map(Number).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b).forEach(n=>{
     const est=convertirEvalsReferencia(evalsDePreset(def.porSeccion[n]));if(!est)return;
     const huella=huellaEstructura(est);
     if(porHuella.has(huella)){porHuella.get(huella).secciones.push(n);return;}

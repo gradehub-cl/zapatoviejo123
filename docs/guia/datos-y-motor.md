@@ -6,7 +6,8 @@
 
 ```js
 S = { ramos, userName, careerSemestre, generacion, verano, carrera, tenant,
-      onboardingDone, tipoCuenta, historial, sortMode }
+      onboardingDone, tipoCuenta, historial, sortMode, modo, acento, fondo,
+      periodoRamos }
 
 ramo = {
   id, nombre, color,
@@ -17,6 +18,11 @@ ramo = {
   gates: []
 }
 ```
+
+Es el esqueleto, no la lista completa. El ramo, la categoría y la nota tienen
+más campos opcionales (horario, faltas, eximición, recuperativo, `redondeoFinal`,
+`notaOficial`…). La forma vigente es la que deja pasar `normalize` en
+`src/app/persistencia-y-normalizacion.js`: míralo antes de agregar un campo.
 
 `slots` declara cuántas casillas espera una categoría. El motor deriva hojas
 pendientes para las casillas sin nota —nunca se guardan en `S`—, para que metas
@@ -40,7 +46,7 @@ confirmación de la calificación. Solo al guardar esa calificación se informa
 por `profesor_docente_informar`, como antes. Los ayudantes no se proponen como
 profesores. Ningún nombre leído se convierte automáticamente en reporte o voto.
 
-### Citas del programa leído en Canvas (propuesta, pendiente de Lucas)
+### Citas del programa leído en Canvas
 
 `ramo.programaCanvas` es opcional y privado. Solo se añade en la app al **usar**
 una propuesta del programa y **guardar** el editor. Leer, cancelar o abrir otro
@@ -63,8 +69,7 @@ prueba de autenticidad: evita presentar juntas citas y nombre mezclados por la
 fusión genérica. Datos mal formados o con firma incoherente se omiten. Si cambia
 la pauta, la ficha identifica el programa como referencia de una pauta editada.
 
-El motor y la fusión de sync no cambian. Este campo requiere el OK de Lucas
-antes de mergear; sin él se puede entregar la presentación del catálogo sola.
+El motor y la fusión de sync no cambian con este campo.
 
 ### Fecha de edición de una nota
 
@@ -107,6 +112,10 @@ fecha inventada.
 // Sin él, el mínimo se redondea a la décima como la nota final (3,95 cumple 4,0).
 // Lo usa el art. 27 UAndes: presentación ≥ 3,0 sin aproximación para dar examen.
 { type:'group_min', catIds: [...], min: 3.0, cap: 'self', exacto: true }
+
+// efecto:'reemplazar' → bajo el mínimo, la final ES ese promedio, aunque sea más
+// alto que el ponderado. No es un tope (UDD arts. 36-37). Sin él, topa.
+{ type:'group_min', catIds: [...], min: 3.0, cap: 'self', efecto: 'reemplazar' }
 ```
 
 ```js
@@ -123,25 +132,31 @@ fecha inventada.
 { type:'redondeo_parcial', decimales:2 }
 ```
 
+Dos reglas más se declaran en el preset y también se guardan en `gates`:
+`formulasCondicionales` (`conditional_weights`: los pesos cambian si se cumple
+una condición) y `limiteAusencias` (`absence_limit`: cuántas inasistencias
+justificadas pasan al examen). Hay ejemplos en `src/data/uc-pautas.js`.
+
 Una evaluación en puntos con denominador variable lleva `puntos:{max,
 descontar}` en su fila (en el ramo, `puntosCasilla`). Cada casilla guarda
 `1 + puntos` (0 → 1,0; `max` → 7,0) y la nota es
 `mín(7; 1 + suma/(casillas − descontar))`: si el curso hace otra cantidad de
 sesiones, basta con cambiar las casillas. La ficha muestra y corrige puntos.
 
-En un preset de `data.js` la compuerta de grupo se escribe en `grupos`
-(`{nombre, evals:[nombres], min, cap, exacto}`) y la de una evaluación como
+En un preset (`src/data/*-pautas.js`) la compuerta de grupo se escribe en `grupos`
+(`{nombre, evals:[nombres], min, cap}`, más `exacto`, `efecto`, `decimales` y
+`redondearPonderado` si hacen falta) y la de una evaluación como
 `{min, cap, exacto}` en su fila. `presetRamo` las copia al ramo.
 
 ### Motor de notas por universidad
 
-Hay **un solo motor** (`engine.js`) y cada universidad le dice cómo calcular. Las
-reglas viven en dos niveles, según de quién son:
+Hay **un solo motor** (`src/engine/`, que genera `engine.js`) y cada universidad
+le dice cómo calcular. Las reglas viven en dos niveles, según de quién son:
 
 | Nivel | Qué | Dónde | Ejemplo |
 |---|---|---|---|
-| Universidad | Escala, nota de aprobación y cómo el promedio se vuelve nota oficial | `GH_REGLAS_NOTA_POR_TENANT` en `engine.js` | UAndes: a la centésima y después a la décima |
-| Ramo | Pesos, casillas, descartes, compuertas, eximición, recuperativo | el preset del ramo en `data.js` | "presentación ≥ 3,0 sin aproximación para dar examen" |
+| Universidad | Escala, nota de aprobación y cómo el promedio se vuelve nota oficial | `GH_REGLAS_NOTA_POR_TENANT` en `src/engine/reglas-y-puntajes.js` | UAndes: a la centésima y después a la décima |
+| Ramo | Pesos, casillas, descartes, compuertas, eximición, recuperativo | el preset del ramo en `src/data/*-pautas.js` | "presentación ≥ 3,0 sin aproximación para dar examen" |
 
 - **Descartes en la FEN:** `descarte_manual` hace que el motor no aplique
   `dropLowest`. La ficha avisa cuántas notas permite borrar la pauta y cada
@@ -149,21 +164,25 @@ reglas viven en dos niveles, según de quién son:
   con descarte automático.
 
 - **Sin entrada, la regla común:** 1 a 7, aprueba con 4,0, a la décima. FEN, UC,
-  UAI y UDD la usan (la UDD por su art. 35, que remite la aproximación a un
+  UAI y UDD redondean así (la UDD por su art. 35, que remite la aproximación a un
   instructivo no publicado: ver `docs/mallas-udd.md`). Una universidad nueva
   hereda esa y solo declara lo que cambia,
   **con el artículo de su reglamento al lado**. No se agrega una regla por
   parecido con otra universidad.
-- **Vive en `engine.js` y no en `data.js`** porque el servidor MCP calcula con ese
-  archivo solo. Si la regla estuviera afuera, el agente conectado calcularía
+- **Vive en el motor y no en los datos** porque el servidor MCP calcula solo
+  con `engine.js`. Si la regla estuviera afuera, el agente conectado calcularía
   distinto que la app.
-- **La universidad la elige el tenant de la cuenta:** `S.tenant` en la app y
-  `estado.tenant` en el MCP. Ambos se la pasan a `gh_crearCalculoRamo` como
-  dependencia `tenant`.
+- **Cada ramo se calcula con las reglas de su universidad** (Lucas, 2026-12-13):
+  la de `origen.tenant`, si no la de `cierre.tenant` y si no la de la cuenta. La
+  del ramo rige solo si comparte escala y nota de aprobación con la de la cuenta
+  (`tenantDeRamo` en `src/engine/adaptador-ramo.js`). La de la cuenta es
+  `S.tenant` en la app y `estado.tenant` en el MCP; ambos se la pasan a
+  `gh_crearCalculoRamo` como dependencia `tenant`.
 - **Nada redondea una nota final a mano.** Todo pasa por `notaFinalOficial`
   (app) o `gh_notaOficial` (motor), y la nota necesaria resuelve contra
   `gh_bordeOficial`: 3,95 con la regla común, 3,945 en la UAndes
-  (3,946 → 3,95 → 4,0).
+  (3,946 → 3,95 → 4,0). Una persona puede elegir en Editar ramo otro redondeo
+  para ese ramo (`redondeoFinal`); también pasa por ahí.
 - **Una regla de reglamento que solo aplica a ramos con cierta estructura** (por
   ejemplo, "para dar examen") no se infiere por nombre de categoría: va como
   compuerta en el preset de cada ramo, que es lo que el ramo guarda y el MCP
@@ -171,12 +190,22 @@ reglas viven en dos niveles, según de quién son:
   a mano o por consenso con **un solo** examen (UDD arts. 36–37, mínimo del
   examen; UAndes art. 27, `sobre:'presentacion'`, 3,0 sin aproximación). No se
   guarda en el ramo: lo agrega `compuertasEfectivas` y cede ante una regla del
-  programa o una presentación propia.
+  programa o una presentación propia. Los demás requisitos que la persona
+  escribe en el editor se suman al del reglamento.
 
-Hoy: UAndes declara `rounding:{decimals:1,previo:2}` (Reglamento del Alumno,
-art. 22, edición de marzo de 2026: las evaluaciones con un decimal, la final con
-un decimal aproximando dos; nada autoriza redondear un grupo antes de ponderar). Sus normativas por facultad (exámenes 70/30 en Salud, eximición en
-Medicina, etc.) se cargan como reglas de cada pauta, no del tenant.
+Hoy declaran algo propio (la fuente de cada regla está al lado, en
+`src/engine/reglas-y-puntajes.js`):
+
+- **UAndes:** `rounding:{decimals:1,previo:2}` (Reglamento del Alumno, art. 22,
+  edición de marzo de 2026: las evaluaciones con un decimal, la final con un
+  decimal aproximando dos; nada autoriza redondear un grupo antes de ponderar) y
+  `examenFinal`. Sus normativas por facultad (exámenes 70/30 en Salud, eximición
+  en Medicina, etc.) se cargan como reglas de cada pauta, no del tenant.
+- **UDD:** `examenFinal`.
+- **FEN:** `descarte_manual` y `descarte_redondeo:'arriba'`.
+- **UAI:** `promedioAcademico`, qué ramos no entran al promedio general.
+- **USM:** escala de 0 a 100; se aprueba con 55. No supongas 1 a 7 ni 4,0 en
+  código compartido: pídeselo a `gh_reglasNota`.
 
 ### Cuentas de estudiante y de profesor
 
@@ -209,27 +238,56 @@ oscuro; `SEMAFORO` conserva el significado académico. No los mezcles: elegir un
 fondo o acento no puede cambiar aprobado, al borde o reprobado.
 
 `oculto:true` en `TENANTS` saca una universidad del selector sin borrar nada.
-**Hoy no hay ninguna oculta**: se ofrecen FEN, UC, UAI, UAndes y UDD. Decía lo
-contrario hasta el 2026-09-17 y mandó a encender algo que ya estaba encendido.
-Lo que las separa no es el selector sino cuánto contenido tienen detrás:
+**Hoy no hay ninguna oculta** (el 2026-09-17 este archivo decía lo contrario y
+mandó a encender algo que ya estaba encendido). Se ofrecen FEN, UC, UAI, UAndes,
+UDD, UDP y UNAB, las demás universidades chilenas y varios institutos
+(`UNIVERSIDADES_CHILE` e `INSTITUTOS_CHILE` en `src/data/universidades.js`,
+marcados `registroBasico`) y «Otra institución» (`otra`). El tenant `fen` es toda
+la Universidad de Chile, no solo la FEN: conserva ese id por las cuentas que ya
+existían. Lo que las separa no es el selector sino cuánto contenido tienen
+detrás. Contado el 2026-12-22 desde `src/data/`; recuéntalo antes de citarlo:
 
-| | Carreras declarables | Mallas | Ramos únicos | Con pauta |
+| | Carreras declarables | Con malla | Ramos únicos en mallas | Con pauta |
 |---|---|---|---|---|
-| UC | 71 | 2 (ING-PC, COM) | 49 en malla + catálogo completo | 45 |
-| FEN | 3 | 3 | 88 | 26 |
-| UAI | 23, todas con malla | 23 | 530 | 6 |
-| UAndes | 34, todas menos Arquitectura con malla | 33 | 869 | 44 (cursos PEG) |
-| UDD | 46 (una por mención o sede donde la malla cambia), 42 con malla | 42 | 1.175 | 23 (Psicología y Arquitectura) |
+| UC | 94 | 94 | 1.643, más el catálogo completo | 112 |
+| U. de Chile (`fen`) | 97 | 97 | 2.534 (87 en las tres mallas FEN) | 26, todas de la FEN |
+| UAI | 27 | 27 | 544 | 11 |
+| UAndes | 36 | 36 | 914 | 52 (cursos PEG) |
+| UDD | 47 (una por mención o sede donde la malla cambia) | 46 | 1.203 | 23 (Psicología y Arquitectura) |
+| UACh | 1 (Derecho) | 1 | 51 | 23 |
+| UDP | 49 | 49 | 1.138 | 0 |
+| UNAB | 60 | 55 | 1.517 | 0 |
+| PUCV | 89 | 82 | 2.084 | 0 |
+| USACH | 75 | 53 | 1.716 | 0 |
+| USM | 77 | 69 | 1.389 | 0 |
+| Duoc UC | 91 | 68 | 1.111 | 0 |
+| USS | 36 | 31 | 988 | 0 |
+| UCN | 3 | 3 | 86 | 0 |
+| U. del Bío-Bío | 2 | 2 | 93 | 0 |
+
+«Con pauta» cuenta solo las que pasan la regla de abajo. Las demás instituciones
+no tienen carreras cargadas: la persona arma sus ramos a mano.
 
 **Una pauta que deja la mitad o más del ramo en grupos sin cantidad** (por
 ejemplo "Evaluaciones sumativas 60%" sin decir cuántas) no se carga ni se
-anuncia desde el 2026-09-25 (`pautaPresetSuficiente` en app.js, decisión de
-Lucas a partir de Cálculo III). Al decidirlo eran 28 de la UC —Cálculo III, casi
-todo Comercial y doce teológicos— y ninguna de FEN ni la UAI. El dato sigue en
-`data.js`: si se transcribe cuántas evaluaciones lleva cada grupo, vuelve sola.
+anuncia desde el 2026-09-25 (`pautaPresetSuficiente` en
+`src/app/persistencia-y-normalizacion.js`, decisión de Lucas a
+partir de Cálculo III). Al decidirlo eran 28 de la UC —Cálculo III, casi todo
+Comercial y doce teológicos— y ninguna de FEN ni la UAI; el 2026-12-22 eran 12 de
+la UC y 4 de la UAndes. El dato sigue en `src/data/`: si se transcribe
+cuántas evaluaciones lleva cada grupo, vuelve sola.
 En la interfaz ya no se dice "pauta oficial": se dice "con pauta".
 
-La UAI no publica siglas ni créditos de sus asignaturas, así que sus ramos no
-ponderan el promedio por créditos y el consenso de reportes los agrupa por
+La UAI no publica siglas ni créditos de sus asignaturas, así que casi ninguno de
+sus ramos trae créditos (solo los que salen de un programa ya transcrito) y el
+consenso de reportes los agrupa por
 nombre. Sus programas viven en Webcursos, detrás de sesión: la única vía a
 escala es que cada estudiante se los pase a su agente.
+
+## Plan de la carrera (`S.planCarrera`)
+
+Campo opcional con los ajustes de «Planifica tu carrera»: `{carrera, modo, carga,
+porCreditos, electivos, estados, desde, dicta, pausas}`. Lo sanea
+`copiarPlanCarrera`. El plan no se guarda, se calcula cada vez con la malla, el
+historial y estos ajustes, y nunca cambia ramos, notas ni historial. Si la
+persona cambia de carrera, los ajustes de la anterior no se usan.

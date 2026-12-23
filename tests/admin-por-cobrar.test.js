@@ -107,5 +107,13 @@ opciones[1].listeners.click();monto.value='$500';monto.listeners.input();
   assert.doesNotMatch(personas,/Profe Dos<\/b><span><button[^>]*anuncios:cobros/,'quien pagó todo no aparece por resolver');
   const graficos=run('clasesEstadisticasAdminHTML(__profes,null,__ahora,__inicios)');
   assert.match(graficos,/cobrados en seis meses · \$12\.000 por cobrar/,'el gráfico usa la misma deuda que Por cobrar');
+  // «Terminó hoy/ayer/hace N días» cuenta días de Chile, no bloques de 24 h (lunes 21-12 09:00 Chile).
+  ctx.__lun=Date.parse('2026-12-21T12:00:00Z');
+  for(const [vence,texto] of [['2026-12-20T23:00:00Z','terminó ayer'],['2026-12-20T02:00:00Z','terminó hace 2 días'],['2026-12-21T11:00:00Z','terminó hoy'],['2026-12-16T15:00:00Z','terminó hace 5 días']]){
+    ctx.__v=vence;
+    assert.equal(run('cuandoTerminoAdmin({enCurso:false,fin:Date.parse(__v)},__lun)'),texto,'por cobrar '+vence);
+    const t=run("vigenciaTextoAdmin({publicado_at:'2026-12-01T15:00:00Z',vence_at:__v},'expirado',__lun)");
+    assert.ok(t.endsWith('· '+texto),'clases '+vence+': '+t);
+  }
   console.log('PASS por cobrar: saldo calculado, republicación, tope, atrasos, sin costo y pago que suma');
 })().catch(e=>{console.error(e);process.exit(1);});

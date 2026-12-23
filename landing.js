@@ -573,38 +573,6 @@ function pasar(dir){
   cajaCromos.addEventListener('pointerdown',e=>{x0=e.clientX;arrastre=false;});
   cajaCromos.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){arrastre=true;pasar(dx<0?-1:1);setTimeout(()=>{arrastre=false;},0);}});
 }
-/* Cuentas: como el gráfico de promedio de la app (y el estilo de Racional):
-   gastos e ingresos, acumulados mes a mes. Al pasar el dedo, el balance
-   de arriba muestra ese mes. MONTOS PROVISORIOS: los exactos los da Lucas. */
-{const g=document.getElementById('lp-rgraf');if(g){
-  /* Montos reales acumulados (Lucas, 11-12-2026): gastos de su registro desde
-     agosto e ingresos de $5.000 el 1 de noviembre. Diciembre va hasta hoy. */
-  const MESES=[['Ago','agosto',30000,0],['Sep','septiembre',50000,0],['Oct','octubre',70000,0],['Nov','noviembre',369028,5000],['Dic','diciembre',394778,5000]];
-  const peso=n=>'$'+Math.round(n).toLocaleString('es-CL');
-  const x0=48,y0=150,y1=10,MAX=400000;let W=320,x1=312,act=MESES.length-1;
-  const X=i=>x0+(x1-x0)*i/(MESES.length-1),Y=v=>y0-(y0-y1)*v/MAX;
-  const bal=document.getElementById('lp-rbal'),cu=document.getElementById('lp-rcuando'),rp=document.getElementById('lp-rpuesto'),re=document.getElementById('lp-rentrado'),cur=document.getElementById('lp-rcur'),dg=document.getElementById('lp-rpg'),di=document.getElementById('lp-rpi');
-  function mostrar(i,hoy){act=i;const m=MESES[i];bal.textContent='−'+peso(m[2]-m[3]);cu.textContent=hoy?'Balance de GradeHub · hoy':'Balance de GradeHub · fines de '+m[1];
-    rp.textContent='−'+peso(m[2])+' en gastos';re.textContent='+'+peso(m[3])+' en ingresos';
-    cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));dg.setAttribute('cx',X(i));dg.setAttribute('cy',Y(m[2]));di.setAttribute('cx',X(i));di.setAttribute('cy',Y(m[3]));}
-  function dibujarR(){const cw=g.clientWidth||320;W=Math.max(200,Math.round(cw*170/(cw<520?200:250)));x1=W-8;g.setAttribute('viewBox','0 0 '+W+' 170');
-    document.getElementById('lp-rejes').innerHTML=[0,100000,200000,300000,400000].map(v=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="0" y="'+(Y(v)+3)+'">'+(v?'$'+v/1000+' mil':'$0')+'</text>').join('')
-      +MESES.map((m,i)=>'<text x="'+X(i)+'" y="166" text-anchor="middle">'+m[0]+'</text>').join('');
-    const pg=MESES.map((m,i)=>[X(i),Y(m[2])]),pi=MESES.map((m,i)=>[X(i),Y(m[3])]),f=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
-    document.getElementById('lp-rlg').setAttribute('points',f(pg));document.getElementById('lp-rli').setAttribute('points',f(pi));
-    document.getElementById('lp-rarea').setAttribute('d','M'+pg.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'L'+x1+' '+y0+'L'+x0+' '+y0+'Z');
-    mostrar(act,act===MESES.length-1);}
-  dibujarR();let anchoR=g.clientWidth;addEventListener('resize',()=>{if(Math.abs(g.clientWidth-anchoR)>8){anchoR=g.clientWidth;dibujarR();}});
-  g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*W;
-    const i=Math.max(0,Math.min(MESES.length-1,Math.round((vx-x0)/(x1-x0)*(MESES.length-1))));g.classList.add('lp-scrub');mostrar(i,i===MESES.length-1);});
-  g.addEventListener('pointerleave',()=>{g.classList.remove('lp-scrub');mostrar(MESES.length-1,true);});
-  /* Al aparecer, el cursor recorre los meses junto con la línea y la cifra
-     va cambiando mes a mes hasta hoy. */
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>{if(!es.some(x=>x.isIntersecting))return;io.disconnect();let i=0;mostrar(0,false);
-      const paso=()=>{if(g.classList.contains('lp-scrub'))return;i++;mostrar(i,i===MESES.length-1);if(i<MESES.length-1)setTimeout(paso,340);};setTimeout(paso,640);},{threshold:.5});
-    io.observe(g);}
-}}
 /* Sobres: cada vez sale una edición distinta */
 const EDICIONES=[['','Edición Plata'],['lp-sb-oro','Edición Oro'],['lp-sb-noche','Edición Noche'],['lp-sb-holo','Edición Holo'],['lp-sb-turq','Edición Turquesa'],['lp-sb-neon','Edición Neón']];
 let edicion=-1;

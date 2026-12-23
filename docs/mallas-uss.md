@@ -2,8 +2,8 @@
 
 Revisión del 2026-12-14. Antes la USS se podía elegir como institución pero no
 traía carreras: se escribía el nombre y los ramos a mano. Ahora trae **36
-opciones declarables, 30 con malla** (1357 ramos). Odontología se sumó el
-2026-12-20, leída a mano.
+opciones declarables, 31 con malla** (1419 ramos). Odontología se sumó el
+2026-12-20 y Medicina el 2026-12-21, las dos leídas a mano.
 
 ## De dónde sale
 
@@ -47,11 +47,23 @@ juntan en casilleros por cercanía vertical.
   Aplicada y Proyecto de Salud Comunitaria. Los tres ramos de gestión van con
   las mayúsculas de la mayoría de las mallas USS (el PDF trae dos en
   minúscula). El 12.° trae un solo ramo: es lo que dice el PDF.
+- Medicina se leyó a mano el 2026-12-21, columna por columna mirando la página
+  2 del PDF (PDFKit): trae «SEMESTRE 1» a «SEMESTRE 14» (años 01–07, tres
+  ciclos), con la misma maqueta de Odontología. Fuera los cuatro «Electivo de
+  Formación Integral I–IV» (en 4.°, 5.° y 6.°), las barras «LICENCIADO/A EN
+  MEDICINA» y «TÍTULO PROFESIONAL DE MÉDICO/A CIRUJANO/A», los rótulos de
+  ciclo y la nota sobre semestre alterno de las asignaturas clínicas. Quedan
+  los internados, Integración ABP I/II, Razonamiento Médico - Clínico I–IV,
+  Estrategias para el Aprendizaje, Antropología y Ética. Se respeta la
+  escritura del PDF: «Físico - Matemáticas» y «Médico - Clínico» con guion
+  entre espacios, «Ginecología-Obstetricia» sin. El 4.° trae cuatro ramos: es
+  lo que dice el PDF. **Decisión abierta (Lucas/Martín):** «Internado Electivo
+  I» (12.°) e «Internado Electivo II» (13.°) quedan porque son casilleros de
+  internado con nombre; si se tratan como electivos y se sacan, Medicina queda
+  en 60 ramos.
 
 ## Sin malla
 
-- Medicina: el PDF no calza con el lector automático (va por años/ciclos con
-  otra maqueta). Pendiente leerlo a mano, como se hizo con Odontología.
 - Bachillerato en Ciencias de la Salud: el PDF es una lámina con las carreras
   de destino; dura 2 semestres y sus ramos quedan mezclados con el texto.
 - Licenciatura en Literatura: la ficha no enlaza malla.
@@ -83,6 +95,7 @@ juntan en casilleros por cercanía vertical.
 | [Kinesiología](https://cdn.uss.cl/mallas/malla-kinesiologia-uss.pdf) | `USS-KINESIOLOGIA` | 46 | 10 | `664c7e4347b703ab…` |
 | [Licenciatura en Arte y Conservación del Patrimonio](https://cdn.uss.cl/mallas/malla-licenciatura-arte-y-conservacion-uss.pdf) | `USS-LICENCIATURA-EN-ARTE-Y-CONSERVACION-DEL-PATRIMONIO` | 41 | 8 | `2c1e273a9761dcb0…` |
 | [Licenciatura en Ciencias de la Actividad Física](https://cdn.uss.cl/mallas/malla-licenciatura-ciencias-de-la-actividad-fisica-uss.pdf) | `USS-LICENCIATURA-EN-CIENCIAS-DE-LA-ACTIVIDAD-FISICA` | 40 | 8 | `ee77238d32f06937…` |
+| [Medicina](https://cdn.uss.cl/mallas/malla-medicina-uss.pdf) | `USS-MEDICINA` | 62 | 14 | `4128126d2de068d7…` |
 | [Medicina Veterinaria](https://cdn.uss.cl/mallas/malla-medicina-veterinaria-uss.pdf) | `USS-MEDICINA-VETERINARIA` | 49 | 10 | `ec741e2e5e29c10b…` |
 | [Nutrición y Dietética](https://cdn.uss.cl/mallas/malla-nutricion-dietetica-uss.pdf) | `USS-NUTRICION-Y-DIETETICA` | 47 | 10 | `0eb8348ef2412b86…` |
 | [Obstetricia](https://cdn.uss.cl/mallas/malla-obstetricia-uss.pdf) | `USS-OBSTETRICIA` | 45 | 10 | `1155421e2d41e850…` |

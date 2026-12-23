@@ -1,5 +1,7 @@
 # PUCV, Escuela de Ingeniería Civil
 
+> La malla ya está cargada, y casi toda la PUCV también: [mallas-pucv](../../../mallas-pucv.md).
+
 Corte: **27 de noviembre de 2026**. Continúa el [inventario](../README.md). Es una
 carrera, Ingeniería Civil, con **el plan completo y las siglas, pero con pocas
 ponderaciones**. Investigación: no carga ninguna pauta ni malla.

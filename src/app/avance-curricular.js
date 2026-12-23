@@ -72,6 +72,18 @@ function ordenSemestre(label){
   return p?p.anio*10+({v:0,1:1,2:2})[p.periodo]:null;
 }
 
+// El primer semestre que todavía no se puede importar. semester() es el último
+// que empezó, así que en enero y febrero bloqueaba 2026-2, ya terminado, como
+// «en curso»; y en marzo dejaba importarlo con sus ramos aún sin archivar, y al
+// archivarlos quedaba repetido. Mandan los ramos actuales, hasta donde diga la
+// fecha: desde el 15 de diciembre y el 15 de julio el semestre ya cerró.
+function semestreEnCursoAvance(estado=S,fecha=new Date()){
+  const m=fecha.getMonth(),y=fecha.getFullYear(),quincena=fecha.getDate()>=15;
+  const hoy=m<=1?etiquetaSemestre(y,'v'):m===11&&quincena?etiquetaSemestre(y+1,'v'):
+    m<6||(m===6&&!quincena)?`${y}-1`:`${y}-2`;
+  const ramos=(estado.ramos||[]).length?etiquetaPeriodoRamos(estado):null;
+  return ramos&&ordenSemestre(ramos)<ordenSemestre(hoy)?ramos:hoy;
+}
 // Por qué una fila no se puede importar; null si se puede.
 function bloqueoAvance(fila,historial,actual){
   if(!fila.periodo)return 'sin-semestre';
@@ -149,7 +161,7 @@ function openAvanceCurricular(){
     ${botonPortalUC('traerAvanceDePortalUC','Traer desde Mi UC')}
     <details class="horario-texto-alt">
       <summary>Prefiero subir el PDF</summary>`:''}
-    <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. La leemos en tu teléfono: <b>el archivo no sale de tu dispositivo</b>, y antes de agregar nada vas a poder revisarlo.</p>
+    <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. La leemos acá mismo: <b>el archivo no sale de tu dispositivo</b>, y antes de agregar nada vas a poder revisarlo.</p>
     <ol class="avance-pasos">
       <li>Abre <a href="${esc(fuente.url)}" target="_blank" rel="noopener">${esc(fuente.sistema)}</a> con tu cuenta UC. Elige tu programa y toca «Consultar».</li>
       <li>Elige la pestaña «${esc(fuente.pestanaFicha)}».</li>
@@ -200,7 +212,7 @@ async function revisarFilasAvance(filas,omitidos,vigente,registro){
   // quedan el nombre leído y créditos en null, igual que un ramo escrito a mano.
   await cargarCursosUC();
   if(!vigente())return;
-  const actual=semester();
+  const actual=semestreEnCursoAvance();
   const conDatos=filas.map(r=>{
     const fila=cursoUcCompleto(null,r.sigla),nombre=(fila&&fila[1])||r.nombre;
     // Los créditos de la ficha son los del registro de la persona: mandan.

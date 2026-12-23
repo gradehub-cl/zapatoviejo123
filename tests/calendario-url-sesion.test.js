@@ -26,5 +26,18 @@ function arnes(){
   r.pendientes[1].resolve({data:'c'.repeat(64)});await segunda;r.pendientes[0].resolve({data:'d'.repeat(64)});await primera;
   assert.equal(r.campo().value,'https://gradehub.test/cal/'+'c'.repeat(64),'la respuesta más vieja no pisa la última solicitud');
   r.ctx.currentUser={id:'b'};r.run('copiarFeedCalendario()');assert.deepEqual(r.copias,[],'una URL en memoria conserva dueño');
+  // Suscribirse de un toque: Google con cid y Apple con webcal://, misma URL y mismo dueño.
+  const t=arnes(),abiertas=[];t.ctx.window={open:u=>abiertas.push(u)};t.ctx.location.href='';
+  const lista=t.run('pintarFeedCalendario()');t.pendientes[0].resolve({data:'c'.repeat(64)});await lista;
+  t.run('abrirFeedEnGoogle()');
+  assert.deepEqual(abiertas,['https://calendar.google.com/calendar/render?cid='+encodeURIComponent('webcal://gradehub.test/cal/'+'c'.repeat(64))]);
+  t.run('abrirFeedEnApple()');assert.equal(t.ctx.location.href,'webcal://gradehub.test/cal/'+'c'.repeat(64));
+  t.ctx.currentUser={id:'otra'};t.ctx.location.href='';t.run('abrirFeedEnApple();abrirFeedEnGoogle()');
+  assert.equal(t.ctx.location.href,'');assert.equal(abiertas.length,1,'otra cuenta no abre la URL de la anterior');
+  const apple=ua=>{t.ctx.navigator={userAgent:ua,platform:''};return t.run('feedAppleDisponible()');};
+  assert.equal(apple('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)'),true);
+  assert.equal(apple('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'),true);
+  assert.equal(apple('Mozilla/5.0 (Linux; Android 15; Pixel 9)'),false,'Android no abre webcal://');
+  assert.equal(apple('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'),false);
   console.log('OK: las URLs privadas de calendario quedan ligadas a su cuenta y solicitud');
 })().catch(e=>{console.error(e);process.exitCode=1;});

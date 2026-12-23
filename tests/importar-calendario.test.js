@@ -126,6 +126,11 @@ chk('lo elegido guarda la fecha de Chile', val('aplicarPropuestasIcs(icsImportDr
 chk('y una fecha que ya existía sigue igual', val('S.ramos[1].categorias[0].fecha')==='2026-06-02');
 chk('la categoría de otro calendario no es un curso', !('curso' in parsear(archivo('-//Outlook//ES',evento('Reunión','20261202T120000Z','Personal')))[0]));
 chk('un día inexistente en UTC se sigue rechazando', falla(()=>parsear(archivo(MOODLE,evento('X','20261399T025900Z')))));
+const horaDe=(linea)=>parsear(['BEGIN:VCALENDAR','BEGIN:VEVENT','SUMMARY:X',linea,'END:VEVENT','END:VCALENDAR'].join('\r\n'))[0].hora;
+chk('trae la hora: UTC pasa a la de Chile, en verano y en invierno',horaDe('DTSTART:20261203T180000Z')==='15:00'&&horaDe('DTSTART:20260601T180000Z')==='14:00');
+chk('sin huso o con el de Santiago vale la escrita',horaDe('DTSTART:20261203T083000')==='08:30'&&horaDe('DTSTART;TZID=America/Santiago:20261203T083000')==='08:30'&&horaDe('DTSTART;TZID="Pacific SA Standard Time":20261203T083000')==='08:30');
+chk('de otro huso, de día completo o a las 00:00 no se inventa una hora',[horaDe('DTSTART;TZID=Europe/Madrid:20261203T083000'),horaDe('DTSTART;VALUE=DATE:20261203'),horaDe('DTSTART:20261203T000000')].every(h=>h===undefined));
+chk('lo elegido guarda también la hora',val('S.ramos[0].categorias[0].hora')==='23:59');
 chk('una fecha de día completo no se mueve', parsear(archivo(MOODLE,evento('X','20261202')))[0].fecha==='2026-12-02');
 
 console.log('\n=== Los pasos salen donde hay portal ===');

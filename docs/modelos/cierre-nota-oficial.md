@@ -1,5 +1,8 @@
 # Propuesta previa a implementar: cierre y nota del portal
 
+> Implementado en #937 (2026-11-03): `src/app/cierre-semestre.js`. Lo de abajo es la
+> propuesta original.
+
 Publicada en la PR antes de escribir código.
 
 ## Estado académico aditivo

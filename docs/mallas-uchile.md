@@ -24,7 +24,7 @@ docentes ni de alumnos.
 
 ## Datos sueltos verificados
 
-- Correo de estudiantes: `@ug.uchile.cl` ([Webmail UChile](https://uchile.cl/presentacion/servicios-ayuda/webmail)). Todavía no está en `DOMINIOS_CORREO_POR_TENANT`.
+- Correo de estudiantes: `@ug.uchile.cl` ([Webmail UChile](https://uchile.cl/presentacion/servicios-ayuda/webmail)). Está en `DOMINIOS_CORREO_POR_TENANT.fen`.
 - Plan Común FCFM: cuatro semestres; después se elige entre nueve especialidades de Ingeniería Civil, Geología, Geofísica y las licenciaturas en Física y Astronomía ([ingenieria.uchile.cl](https://ingenieria.uchile.cl/carreras/plan-comun)).
 - «Licenciatura en Ciencias con mención en Física» existe en FCFM y en la Facultad de Ciencias con planes distintos: van como dos opciones.
 - Ciencias Químicas publica en sus *Normas de Secretaría de Estudios* que, con examen, la final es 60 % presentación y 40 % examen. **Sin confirmar** contra el reglamento vigente: no entra al motor hasta revisarlo.
@@ -60,7 +60,7 @@ borraron después.
 - **Planes que el PDF corta antes:** Agronomía y Recursos Naturales (hasta 7°, después electivos y título), Ingeniería Forestal (10° es a elección).
 - **Odontología:** 7° a 12° salió con nombres partidos. Las clínicas III y IV (anuales) se reconstruyeron por el patrón de I y II; las casillas ilegibles (urgencias de 9°, actividades de 10°) quedan fuera.
 - **Ingeniería en Sonido (2026-12-11):** su texto sale ilegible, así que se transcribió mirando el PDF. Los tres cursos anuales quedan en el semestre en que empiezan; fuera CFG/deportes, cursos electivos de especialización y las dos prácticas profesionales sin nombre.
-- **Saltadas:** Interpretación Musical (ocho especialidades con una etapa básica previa y cursos anuales; texto ilegible), Medicina Veterinaria (por unidades) y Bachillerato (casi todo electivo). Siguen declarables sin malla.
+- **Saltadas ese día:** Interpretación Musical (ocho especialidades con una etapa básica previa y cursos anuales; texto ilegible), Medicina Veterinaria (por unidades) y Bachillerato (casi todo electivo). Entraron el 2026-12-19: ver «Las cinco que faltaban».
 
 Las mallas de `mallas-uchile.js` aportan ramos y sus datos curriculares. Los planes nuevos requieren elegir la carrera correspondiente. Las cuentas previas pueden hacerlo en Ajustes y conservan los ramos ya ingresados.
 
@@ -157,7 +157,7 @@ Leídas desde el Mac con PDFKit (posición de cada palabra), sin abrir Ucampus n
 | Medicina Veterinaria | `ciencias_veterinarias/veterinaria_uchile.pdf` (admisión, `MV202512`; SHA-256 del texto 02f74298…) | Plan por unidades (U1-U43): se guarda el nombre sin el número. Las anuales (U4, U5, U18-19, U38) van en su primer semestre. Fuera electivos y la práctica profesional sin nombre; quedan prácticas básicas, pre-profesional e internados. Se omitió una casilla ilegible de 2° («Seminario espacio A…»). |
 | Programa Académico de Bachillerato | `programa_academico_de_bachillerato/bachillerato_uchile.pdf` (b9939d1f…) | El ingreso es común y el PDF dice que las menciones son ilustrativas. La opción general trae lo que comparten (1° y Economía/Filosofía de 2°); «· Ciencias Naturales y Exactas» y «· Humanidades y Ciencias Sociales» traen su plan. Electivos fuera. |
 | Interpretación Musical | `artes/interpretacion_musical_uchile.pdf` (8 páginas, dd1c4423…) | Etapa básica de dos años con cursos anuales (semestres 1 y 3) y etapa superior I-X (semestres 5-14); `semestres:14`. La general trae lo común; una opción por especialidad (Guitarra, Piano, Canto, Vientos, Cuerdas Frotadas, Arpa, Percusión, Órgano). Fuera CFBT, CFG, taller transversal, electivos, práctica profesional y las rutas a títulos especializados (Piano, Dirección de coro). Los anuales de la etapa superior van en su primer semestre. |
-| Contador Auditor (ingresos hasta 2025) | [malla_ca2020.pdf](https://pregrado.fen.uchile.cl/wp-content/uploads/2020/09/malla_ca2020.pdf) (a88126d9…) | Plan «ND MOD 1B 2020» según Secretaría de Estudios FEN. Sin créditos. Fuera Libre I-III y Electivos I-III. Las cohortes 2019 y anteriores tenían el plan 2013 y hoy reciben esta misma malla como sugerencia. |
+| Contador Auditor (ingresos hasta 2025) | [malla_ca2020.pdf](https://pregrado.fen.uchile.cl/wp-content/uploads/2020/09/malla_ca2020.pdf) (a88126d9…) | Plan «ND MOD 1B 2020» según Secretaría de Estudios FEN. Sin créditos. Fuera Libre I-III y Electivos I-III. Las cohortes 2019 y anteriores tenían el plan 2013, que esa misma tarde entró como opción aparte (ver abajo). |
 | Derecho (ingresos hasta 2021) | [D.U. 2093 de 2002, v. 21-11-2018](https://derecho.uchile.cl/pregrado/normativa-universitaria.html) (80dcc69b…) | El art. 72 del D.U. 35735 lo deja vigente para cohortes hasta 2021. El decreto da el semestre **desde el cual** se puede cursar cada asignatura: cada obligatoria va en ese primer semestre posible. Las 38 obligatorias suman los 220 créditos del art. 56; se suman Clínicas Jurídicas I y el seminario de memoria. Créditos del decreto no son SCT: quedan `null`. Fuera optativas, electivas, cursos libres y la segunda clínica. |
 
 Los PDF se movieron a la Papelera del Mac.

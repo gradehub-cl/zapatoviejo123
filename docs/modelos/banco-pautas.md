@@ -1,5 +1,8 @@
 # Propuesta previa a implementar: banco de pautas
 
+> Implementado en #936 (2026-11-02): `supabase/pautas_banco.sql` y
+> `src/profesor/admin-pautas.js`. Lo de abajo es la propuesta original.
+
 Publicada en la PR antes de escribir su código.
 
 - Tabla `public.pautas_banco`: id, tenant, sigla/clave canónica, período,

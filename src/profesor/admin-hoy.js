@@ -106,8 +106,10 @@ function haceAdmin(fecha,ahora=Date.now()){
   const t=Date.parse(fecha);if(!Number.isFinite(t))return '';
   const min=Math.max(0,Math.round((ahora-t)/6e4));
   if(min<60)return min<=1?'recién':`hace ${min} min`;
-  const h=Math.round(min/60);if(h<24)return `hace ${h} h`;
-  const d=Math.round(h/24);return d===1?'ayer':d<7?`hace ${d} días`:fechaCortaAdmin(fecha);
+  if(min<1440)return `hace ${Math.floor(min/60)} h`;
+  // Desde 24 h se cuentan días del calendario de Chile, no horas redondeadas.
+  const d=diasEntreFechasClase(diaMetricasChile(t),diaMetricasChile(ahora));
+  return d<=1?'ayer':d<7?`hace ${d} días`:fechaCortaAdmin(diaMetricasChile(t));
 }
 const nombreUniversidadAdmin=t=>{
   if(!t)return '';

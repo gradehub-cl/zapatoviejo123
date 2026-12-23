@@ -18,18 +18,23 @@ function openEditHistRamoModal(histId,ramoId){
   if(r.cierre||notaPortalValida(r.notaOficial)){abrirNotaOficialHistorial(histId,ramoId);return;}
   const actual=histRamoAvg(r,h.ramos);
   const esOverride=typeof r.avgOverride==='number';
+  // Un ramo cargado a mano solo tiene esa nota: «Restaurar» se la borraba.
+  const restaurable=esOverride&&(r.categorias||[]).length>0;
+  // La corrección guardada se muestra tal cual (5,14), no redondeada a la nota
+  // oficial: guardar sin tocar el campo no debe cambiarla.
+  const enCampo=esOverride?r.avgOverride:actual;
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">${esc(r.nombre)}</div>
     <p style="font-size:0.8125rem;color:var(--fg2);line-height:1.5;margin-bottom:16px;">
       Corrige el promedio final de este ramo en <b>${esc(h.label)}</b>. No se tocan sus evaluaciones.
     </p>
     <label class="modal-label" for="m-hist-avg">Promedio final (${rangoNotasEtiqueta()})</label>
-    <div class="modal-input"><input type="text" inputmode="decimal" id="m-hist-avg" value="${actual!==null?nf(actual):''}" placeholder="${ejemploNotaEntrada()}" maxlength="4"/></div>
+    <div class="modal-input"><input type="text" inputmode="decimal" id="m-hist-avg" value="${enCampo!==null?fmtNota(enCampo):''}" placeholder="${ejemploNotaEntrada()}" maxlength="4"/></div>
     ${selectorExclusionPromedio(r,'m-hist-promedio')}
     <button type="button" class="btn-cancel" data-accion="abrirNotaOficialHistorial" data-args="${argsAccion(String(histId),String(ramoId))}">Usar nota del portal</button>
     <div id="m-hist-err" style="display:none;font-size:0.75rem;color:var(--red);margin:-6px 0 12px;"></div>
     <div class="modal-btns">
-      ${esOverride?`<button class="btn-cancel" data-accion="resetHistRamoAvg" data-args="${argsAccion(String(histId),String(ramoId))}">Restaurar</button>`:`<button class="btn-cancel" data-accion="closeModal">Cancelar</button>`}
+      ${restaurable?`<button class="btn-cancel" data-accion="resetHistRamoAvg" data-args="${argsAccion(String(histId),String(ramoId))}">Restaurar</button>`:`<button class="btn-cancel" data-accion="closeModal">Cancelar</button>`}
       <button class="btn-confirm" data-accion="confirmEditHistRamo" data-args="${argsAccion(String(histId),String(ramoId))}">Guardar</button>
     </div>`;
   openModal();
@@ -38,7 +43,8 @@ function openEditHistRamoModal(histId,ramoId){
 }
 
 function confirmEditHistRamo(histId,ramoId){
-  const v=parseNota(document.getElementById('m-hist-avg').value);
+  const texto=document.getElementById('m-hist-avg').value;
+  const v=parseNota(texto);
   const err=document.getElementById('m-hist-err');
   if(isNaN(v)){
     if(err){err.textContent='Escribe una nota '+rangoNotasTexto()+'.';err.style.display='block';}
@@ -46,8 +52,12 @@ function confirmEditHistRamo(histId,ramoId){
   }
   const h=S.historial.find(x=>x.id===histId);if(!h)return;
   const r=(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
+  // Abrir y guardar sin tocar el campo no congela el promedio calculado
+  // (5,456 se muestra «5,46»): solo se guarda la exclusión.
+  const actual=histRamoAvg(r,h.ramos);
+  const sinTocar=typeof r.avgOverride!=='number'&&actual!==null&&texto.trim()===fmtNota(actual);
   guardarExclusionPromedio(r,'m-hist-promedio');
-  r.avgOverride=v;
+  if(!sinTocar)r.avgOverride=v;
   recomputeHistGpa(h);
   save();track('edit_hist_ramo');closeModal();renderStats();
   showToast('Promedio actualizado');
@@ -56,6 +66,7 @@ function confirmEditHistRamo(histId,ramoId){
 function resetHistRamoAvg(histId,ramoId){
   const h=S.historial.find(x=>x.id===histId);if(!h)return;
   const r=(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
+  if(!(r.categorias||[]).length)return;
   delete r.avgOverride;
   recomputeHistGpa(h);
   save();closeModal();renderStats();

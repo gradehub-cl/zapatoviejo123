@@ -171,8 +171,8 @@ function confirmAddRamo(){
   }
   // Si el nombre coincide con un ramo del catálogo del tenant, carga sus ponderaciones oficiales.
   const presetName=findPresetName(name,S.tenant,S.carrera);
-  const preset=presetName?presetRamo(presetName,S.tenant,S.carrera):null;
-  const cr=creditosDe(presetName||name,S.tenant,preset,null,S.carrera);
+  const programa=presetName?presetRamo(presetName,S.tenant,S.carrera):null,preset=programaAlAgregar(programa);
+  const cr=creditosDe(presetName||name,S.tenant,programa,null,S.carrera);
   S.ramos.push({id:uid(),nombre:presetName||name,color:nextRamoColor(presetName||name),creditos:cr,origen:presetName?origenActual(presetName):null,categorias:preset?preset.categorias:[],gates:preset?preset.gates:[],aporta:preset?preset.aporta:null,promedioParcial:preset?preset.promedioParcial:null,recuperativo:preset?preset.recuperativo:null,reglasAusenciaJustificada:preset?preset.reglasAusenciaJustificada:null,bonus:preset?preset.bonus:null,reemplazosOptativos:preset?preset.reemplazosOptativos:null,pautaHuella:preset?huellaPauta(preset.categorias):null});
   consensoAlAgregar(S.ramos[S.ramos.length-1]);
   const despues=alAgregarRamo;
@@ -230,9 +230,7 @@ function asignarSalaEvaluacion(item,sala){
 function sembrarFechaHoy(idBase){
   const f=document.getElementById(idBase+'-fecha');
   if(!f||f.value)return;
-  const hoy=new Date();
-  const mm=String(hoy.getMonth()+1).padStart(2,'0'),dd=String(hoy.getDate()).padStart(2,'0');
-  f.value=`${hoy.getFullYear()}-${mm}-${dd}`;
+  f.value=fechaHorarioChile(Date.now());
   sincronizarHora(idBase);
 }
 // Quitar la fecha se lleva la hora: quedaría un dato que no se puede mostrar.

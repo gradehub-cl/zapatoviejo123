@@ -1,3 +1,4 @@
+require('./fijar-fecha')('2026-12-22'); // datos de 2026-2: no depende del día en que corra
 // La pestaña Amigos (src/app/amigos-pantalla.js): cuándo aparece, dónde va y
 // que se olvide al cerrar sesión. Sin red: el cliente de Supabase es simulado.
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
@@ -16,9 +17,11 @@ vm.createContext(ctx);vm.runInContext(src,ctx);
 const run=c=>vm.runInContext(c,ctx);
 // Más abajo se reemplaza pintarAmigos para contar repintados; el esqueleto se prueba con la real.
 const pintarAmigosReal=run('pintarAmigos');
-// Lo nuevo va solo a la app hasta el lanzamiento: el harness hace de app nativa.
+// El harness hace de app nativa; la web se prueba aparte donde cambia algo.
 run(`window.Capacitor={isNativePlatform:()=>true};`);
 run(`renderHome=()=>{};renderStats=()=>{};renderAgenda=()=>{};renderPerfil=()=>{};renderAmigos=()=>{};esAdministrador=()=>false;track=()=>{};`);
+// La mayoría prueba un día con clases: que no dependa de la fecha en que corre.
+run('sinClasesAmigos=f=>clasesTerminadas(f)');
 let ok=0;const chk=(n,c)=>{assert.ok(c,n);ok++;console.log('  OK   '+n);};
 const cuenta=tipo=>{run(`S=normalize(Object.assign(freshState(),{onboardingDone:true${tipo?`,tipoCuenta:'${tipo}'`:''}}));perfilProfesorCache=null;`);};
 const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'};supabaseClient={rpc:async(n)=>(${resp})(n)};`);
@@ -35,7 +38,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('con el SQL, Amigos va al medio',run('NAV_TABS.join()')==='home,agenda,amigos,stats,perfil'&&el('nav-amigos').hidden===false&&el('screen-amigos').hidden===false);
   chk('son cinco pestañas, lo que recomienda la HIG',run('NAV_TABS.length')===5);
   run(`window.Capacitor=undefined;recalcularNavTabs()`);
-  chk('en la web no aparece: lo nuevo va solo a la app',!run('NAV_TABS').includes('amigos'));
+  chk('en la web también aparece (Lucas, 22-12-2026)',run('NAV_TABS.join()')==='home,agenda,amigos,stats,perfil'&&el('nav-amigos').hidden===false);
   run(`window.Capacitor={isNativePlatform:()=>true};recalcularNavTabs()`);
 
   console.log('\n=== Grupos y notas se sondean aparte ===');
@@ -282,6 +285,10 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('el widget recibe solo nombre de pila, inicial y horas; nunca ramos ni notas',w.version===1&&w.total===2&&w.amigos.length===1&&w.amigos[0].nombre==='Beto'&&w.amigos[0].inicial==='B'
     &&Object.keys(w.amigos[0].bloques[0]).sort().join()==='fecha,finAt,inicioAt,sala'&&!/SYN1|Uno|nota|promedio/.test(JSON.stringify(w)));
   chk('las clases «no voy» no llegan al widget',w.amigos[0].bloques.every(b=>!/T15:00/.test(b.inicioAt))&&w.amigos[0].bloques.filter(b=>b.fecha==='2026-11-16').length===1);
+  const cerrado=JSON.parse(run(`(()=>{const o=clasesTerminadas;clasesTerminadas=()=>true;try{return JSON.stringify(resumenAmigosParaWidget(new Date('2026-11-16T07:00:00-03:00')));}finally{clasesTerminadas=o;}})()`));
+  chk('con el semestre cerrado no dice quién está en clases, y avisa por qué',cerrado.amigos.length===0&&cerrado.clasesTerminadas===true&&cerrado.total===2);
+  const enero=JSON.parse(run(`(()=>{const o=periodoDeRamosActuales;periodoDeRamosActuales=()=>'2026-2';try{return JSON.stringify(resumenAmigosParaWidget(new Date('2027-01-04T07:00:00-03:00')));}finally{periodoDeRamosActuales=o;}})()`));
+  chk('en enero no salen las clases del semestre que terminó',enero.amigos.length===0);
   chk('al cerrar sesión se borra el horario de los amigos del widget',/borrarAmigosWidget\(\);/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8').match(/function olvidarAmigos\(\)\{[\s\S]*?\n\}/)[0])
     &&/removeObject\(forKey: Self\.claveAmigos\)/.test(fs.readFileSync(raiz+'ios/App/App/WidgetsPlugin.swift','utf8')));
   chk('tocar el widget abre Amigos o la ficha del amigo',/amigos\|amigo\)/.test(fs.readFileSync(raiz+'src/app/ios-widgets.js','utf8')));
@@ -289,7 +296,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
 
   console.log('\n=== Avisos push ===');
   const salida=fs.readFileSync(raiz+'src/app-session/salida-cuenta.js','utf8');
-  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut()'));
+  chk('cerrar sesión olvida este iPhone antes de cerrar la sesión',salida.indexOf('olvidarAvisosAmigos')>0&&salida.indexOf('olvidarAvisosAmigos')<salida.indexOf('auth.signOut('));
   run(`amigosAvisosDisponible=true;`);
   chk('la tarjeta «¿Te avisamos?» sale solo si hay con quién y no se respondió',/Te avisamos/.test(run('preguntarAvisosHTML(true)'))&&run('preguntarAvisosHTML(false)')===''&&(()=>{run(`amigosAvisosDisponible=false;`);return run('preguntarAvisosHTML(true)')==='';})());
   run(`window.Capacitor=undefined;_pluginWidgets=undefined;`);
@@ -343,7 +350,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   chk('al cerrar sesión se deja de revisar',run('_amigosTimer')===null&&run('_amigosFirma')===null);
 
   console.log('\n=== El link de invitación abre la app ===');
-  ctx.URL=URL;const guardados=[];const setOriginal=ctx.sessionStorage.setItem;ctx.sessionStorage.setItem=(k,v)=>guardados.push([k,v]);
+  ctx.URL=URL;const guardados=[];const setOriginal=ctx.localStorage.setItem;ctx.localStorage.setItem=(k,v)=>guardados.push([k,v]);
   chk('gradehub.cl/?amigo= se recibe y se guarda para «Agregar»',run(`recibirLinkAmigo('https://gradehub.cl/?amigo=Beto_Ej')`)===true&&guardados.at(-1)[1]==='beto_ej');
   const tokenEnlace='10000000-0000-4000-8000-000000000001';
   for(const prefijo of ['https://gradehub.cl/unirse#','cl.gradehub.app://grupo#']){
@@ -353,13 +360,13 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   run('enlaceGrupoPendiente=null');
   chk('con @ también',run(`recibirLinkAmigo('https://gradehub.cl/?amigo=%40ana.s')`)===true&&guardados.at(-1)[1]==='ana.s');
   chk('otro dominio, otra ruta o un username raro no',[`'https://otro.cl/?amigo=beto'`,`'https://gradehub.cl/x?amigo=beto'`,`'https://gradehub.cl/?amigo=a'`,`'https://gradehub.cl/?amigo=<b>'`,`'https://gradehub.cl/'`,`'cl.gradehub.app://amigos'`,`null`].every(x=>run(`recibirLinkAmigo(${x})`)===false));
-  ctx.sessionStorage.setItem=setOriginal;
+  ctx.localStorage.setItem=setOriginal;
   chk('la app lo atiende antes que los widgets y después del login con Apple/Google',/startsWith\(VUELTA_NATIVA\)\)volverDeOAuthNativo\(url\);\n\s*else if\(typeof recibirLinkAmigo==='function'&&recibirLinkAmigo\(url\)\)return;/.test(fs.readFileSync(raiz+'src/app-session/oauth-y-recuperacion.js','utf8')));
   chk('la app declara el dominio asociado',/<string>applinks:gradehub\.cl<\/string>/.test(fs.readFileSync(raiz+'ios/App/App/App.entitlements','utf8')));
 
   console.log('\n=== Un link no saca a nadie del onboarding ===');
-  {const guardado={},ssOriginal=ctx.sessionStorage,showTabOriginal=run('showTab'),cerrar=run('alCancelarAgregarRamo');
-   ctx.sessionStorage={getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v);},removeItem:k=>{delete guardado[k];}};
+  {const guardado={},ssOriginal=ctx.localStorage,showTabOriginal=run('showTab'),cerrar=run('alCancelarAgregarRamo');
+   ctx.localStorage={getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v);},removeItem:k=>{delete guardado[k];}};
    ctx.__tabs=[];run(`showTab=t=>{globalThis.__tabs.push(t);};amigosDisponibleCache=true;amigosEstadoCache={username:null};enlaceGrupoPendiente=null;currentUser={id:'00000000-0000-4000-8000-000000000001'};`);
    guardado.gradehub_enlace_grupo=tokenEnlace;
    run('S.onboardingDone=false;abrirAmigoPendiente()');
@@ -374,7 +381,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    chk('el link de un amigo sin username también lleva a elegirlo, y no se pierde',ctx.__tabs.join()==='amigos'&&guardado.gradehub_amigo_pendiente==='beto_ej');
    delete guardado.gradehub_amigo_pendiente;run('alCancelarAgregarRamo=null;mostrarRamosCargados(2,1)');
    chk('sin link esperando, la hoja del onboarding se cierra como siempre',run('alCancelarAgregarRamo')===null);
-   ctx.sessionStorage=ssOriginal;ctx.showTab=showTabOriginal;ctx.alCancelarAgregarRamo=cerrar;run('amigosEstadoCache=null;amigosDisponibleCache=false;enlaceGrupoPendiente=null');}
+   ctx.localStorage=ssOriginal;ctx.showTab=showTabOriginal;ctx.alCancelarAgregarRamo=cerrar;run('amigosEstadoCache=null;amigosDisponibleCache=false;enlaceGrupoPendiente=null');}
 
   console.log('\n=== Mensajes ===');
   chk('los del SQL se muestran con mayúscula',run(`mensajeErrorAmigos({message:'ese username ya está ocupado'})`)==='Ese username ya está ocupado');
@@ -408,8 +415,8 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
    run(`pintarActividadGrupo({id:'g1',filas:[],cal:null,error:true});`);g=el('amigos-body').innerHTML;
    chk('el error no cambia: mensaje y Reintentar, sin esqueleto',g.includes('<p role="status">No se pudo cargar el grupo.</p><button type="button" class="amigos-link" data-amigos="grupo" data-id="g1">Reintentar</button>')&&!/esqueleto/.test(g));
    run(`window.Capacitor={isNativePlatform:()=>false};abrirBloqueados();pintarActividadGrupo({id:'g1',filas:[],cal:null,cargando:true});window.Capacitor={isNativePlatform:()=>true};`);
-   chk('fuera de la app queda el texto de siempre, byte a byte',hoja().includes('<div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>')&&el('amigos-body').innerHTML.includes('<p role="status">Cargando grupo…</p>')&&!/esqueleto/.test(hoja()+el('amigos-body').innerHTML));
-   chk('los estilos van junto a los suyos, con las medidas de lo real',/\n\.bloqueados-esqueleto \.esq-fila\{[^}]*min-height:44px/.test(css)&&css.indexOf('.bloqueados-esqueleto{')<css.indexOf('.amigo-lista-der{')&&/\nhtml\.app-nativa \.grupo-esq-ahora\{min-height:7\.875rem/.test(css)&&css.indexOf('.grupo-esqueleto{')<css.indexOf('Esqueletos de carga: base compartida'));
+   chk('en la web, Bloqueados queda con su texto y el grupo muestra la misma forma que en la app',hoja().includes('<div id="amigos-bloqueados"><p class="amigos-vacio-texto">Cargando…</p></div>')&&/grupo-esqueleto/.test(el('amigos-body').innerHTML)&&!/esqueleto/.test(hoja()));
+   chk('los estilos van junto a los suyos, con las medidas de lo real',/\n\.bloqueados-esqueleto \.esq-fila\{[^}]*min-height:44px/.test(css)&&css.indexOf('.bloqueados-esqueleto{')<css.indexOf('.amigo-lista-der{')&&/\nhtml:root \.grupo-esq-ahora\{min-height:7\.875rem/.test(css)&&css.indexOf('.grupo-esqueleto{')<css.indexOf('Esqueletos de carga: base compartida'));
    run(`soltarBloqueados();openModal=abrirModalEsq;amigosGrupoDetalle=null;amigosGruposCache=null;`);}
 
   console.log('\n=== Pantalla ===');
@@ -422,7 +429,7 @@ const cliente=resp=>run(`currentUser={id:'00000000-0000-4000-8000-000000000001'}
   {const f=fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8');
    chk('rechazar es una ✕ con nombre accesible, para que no se corte el nombre',(f.match(/class="amigo-boton amigo-rechazar"[^>]*aria-label="Rechazar[^"]*"><svg/g)||[]).length===2&&!/>Rechazar<\/button>/.test(f));
    chk('la ✕ mide 44 px con su área ampliada',/\.amigo-solicitud \.amigo-boton\.amigo-rechazar\{[^}]*width:32px/.test(css)&&/\.amigo-solicitud \.amigo-boton\.amigo-rechazar::after\{inset:-6px;\}/.test(css)&&/\.amigo-solicitud \.amigo-boton\{[^}]*min-height:32px/.test(css));}
-  chk('en la app, elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html\.app-nativa \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html\.app-nativa \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
+  chk('elegir amigos usa el círculo de iOS y no el checkbox cuadrado',/html:root \.amigos-elegir input\[type=checkbox\]\{-webkit-appearance:none;appearance:none;[^}]*border-radius:50%/.test(css)&&/html:root \.amigos-elegir input\[type=checkbox\]:checked\{[^}]*background:var\(--primary\)/.test(css));
   chk('compartir horario es un interruptor',/id="amigos-compartir" type="checkbox" role="switch"/.test(fs.readFileSync(raiz+'src/app/amigos-pantalla.js','utf8')));
   console.log(`\nPASS: ${ok}   FAIL: 0`);
 })().catch(e=>{console.error(e);console.log(`\nPASS: ${ok}   FAIL: 1`);process.exit(1);});

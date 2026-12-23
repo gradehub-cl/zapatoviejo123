@@ -204,7 +204,7 @@ function vigenciaTextoAdmin(a,vig,ahora){
   const rango=`${f(a.publicado_at)} → ${a.vence_at?f(a.vence_at):'sin fin'}`;
   if(vig==='publicado'||vig==='agotado'){const d=diasRestantesAnuncio(a,ahora);return d==null?rango:`${rango} · ${d===0?'termina hoy':d===1?'queda 1 día':`quedan ${d} días`}`;}
   if(vig==='programado')return `Parte el ${f(a.publicado_at)} · ${rango}`;
-  if(vig==='expirado'){const fin=Math.min(Date.parse(a.vence_at||'')||ahora,ahora),d=Math.floor((ahora-fin)/864e5);return `${rango} · ${d<=0?'terminó hoy':d===1?'terminó ayer':`terminó hace ${d} días`}`;}
+  if(vig==='expirado'){const fin=Math.min(Date.parse(a.vence_at||'')||ahora,ahora),d=diasEntreFechasClase(diaMetricasChile(fin),diaMetricasChile(ahora));return `${rango} · ${d<=0?'terminó hoy':d===1?'terminó ayer':`terminó hace ${d} días`}`;}
   return rango;
 }
 function cifrasSimplesAdminHTML(a,conAlcance=false){

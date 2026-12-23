@@ -11,7 +11,7 @@ function definicionPresetDelRamo(ramo){
   if(usaMallaUchile(origen.tenant,origen.carrera))return null;
   if(origen.tenant!=='uc'){
     const presets=PRESETS_POR_TENANT[origen.tenant];if(!presets)return null;
-    const nombre=Object.keys(presets).find(n=>normName(n)===normName(ramo.nombre));
+    const nombre=clavesPresetDeCarrera(presets,origen.carrera).find(n=>normName(n)===normName(ramo.nombre));
     return nombre?definicionParaRamo(ramo,presets[nombre]):null;
   }
   if(origen.tenant!=='uc'||!presetUcDisponible(ramo.nombre,origen.carrera,siglaParaPrograma(ramo)))return null;
@@ -230,7 +230,7 @@ function textoDescarte(cat,descarte){
   const notas=descarte.dropped||[];
   const cantidad=notas.length;
   const propia=cat.descarteOrigen==='editor';
-  const lista=notas.map(n=>`${n.name} (${fmt(n.value)})`).join(', ');
+  const lista=notas.map(n=>`${n.name} (${fmtNota(n.value)})`).join(', ');
   const regla=cat.dropLowest||{};
   let redondeo='';
   if(typeof regla.fraction==='number'){

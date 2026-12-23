@@ -45,6 +45,39 @@ function copiarFeedCalendario(){
     .catch(()=>{inp.select();showToast('Cópiala a mano: quedó seleccionada',true);});
 }
 
+// Suscribirse de un toque (2026-12-21). Copiar y pegar la URL solo funcionaba
+// en Google Calendar desde un computador: la app de Google en el celular no
+// agrega calendarios por URL, y en el iPhone había que ir a Ajustes › Calendario
+// › Cuentas. Google abre «¿Agregar este calendario?» con `cid`; Apple, con el
+// esquema webcal://, que es la misma URL. La URL no cambia: el token es el mismo.
+function feedListoParaAbrir(){
+  if(!_feedUrl||_feedUsuario!==currentUser){showToast('Todavía se está generando',true);return null;}
+  return _feedUrl;
+}
+function feedWebcal(url){return String(url).replace(/^https?:\/\//i,'webcal://');}
+function urlFeedGoogle(url){return 'https://calendar.google.com/calendar/render?cid='+encodeURIComponent(feedWebcal(url));}
+// webcal:// lo abre Calendario en iPhone, iPad y Mac. En Android no hay quién lo
+// abra y el toque no haría nada, así que ahí no se ofrece.
+function feedAppleDisponible(){
+  try{
+    const ua=String(navigator.userAgent||''),plataforma=String(navigator.platform||'');
+    if(/Android/i.test(ua))return false;
+    return /iPhone|iPad|iPod|Macintosh/i.test(ua)||/^(iPhone|iPad|iPod|Mac)/i.test(plataforma);
+  }catch(e){return false;}
+}
+function abrirFeedEnGoogle(){
+  const url=feedListoParaAbrir();if(!url)return;
+  track('calendar_feed_google');
+  const destino=urlFeedGoogle(url);
+  if(typeof abrirFuera==='function'&&abrirFuera(destino))return;
+  window.open(destino,'_blank','noopener');
+}
+function abrirFeedEnApple(){
+  const url=feedListoParaAbrir();if(!url)return;
+  track('calendar_feed_apple');
+  location.href=feedWebcal(url);
+}
+
 // Regenerar rompe la suscripción que ya esté puesta en el calendario, así que se
 // confirma: el estudiante tiene que volver a agregarla en Google.
 function revocarFeedCalendario(){
@@ -146,11 +179,7 @@ function exportarCalendario(){
   if(evs.length===0){showToast('Primero agrega fechas a tus evaluaciones',true);return;}
   try{
     const blob=new Blob([buildICS()],{type:'text/calendar;charset=utf-8'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;a.download='gradehub-evaluaciones.ics';
-    document.body.appendChild(a);a.click();document.body.removeChild(a);
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if(!guardarArchivo(blob,'gradehub-evaluaciones.ics'))return;
     showToast(`${evs.length} ${evs.length===1?'evaluación exportada':'evaluaciones exportadas'}`);
     track('export_ics',{eventos:evs.length});
   }catch(err){

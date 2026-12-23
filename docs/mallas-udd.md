@@ -9,7 +9,8 @@ leyeron por posición, una columna por encabezado "Semestre N", y cada malla se
 comparó contra la imagen del PDF. Son los planes publicados al consultar
 ("UDD Futuro"), sin atribuirles una cohorte que el documento no declara.
 
-En GradeHub: 46 opciones declarables, 42 con malla, 1.175 ramos únicos.
+En GradeHub: 63 opciones declarables, 62 con malla, 1.400 ramos únicos (contado
+el 2026-12-22).
 
 | Opción en GradeHub | Código | PDF |
 |---|---|---|
@@ -61,6 +62,11 @@ Sumadas el 2026-12-08, cuando la UDD ya publicaba su PDF:
 | Bachillerato en Medicina | `UDD-BACHILLERATO-EN-MEDICINA` | `bachillerato_medicina.pdf` | 2 semestres |
 | Ingeniería Civil Plan Común | `UDD-INGENIERIA-CIVIL-PLAN-COMUN` | `ingenieriacivilplancomun.pdf` | 4 semestres; solo lo que comparten Industrial y Obras Civiles |
 | Doble Título Ingeniería Comercial + Diseño | `UDD-DOBLE-TITULO-INGENIERIA-COMERCIAL-DISENO` | `Dobletitulo_IngComercial+Diseno.pdf` | 12 semestres; fuera Semana i, Práctica Operativa, prácticas profesionales y electivos |
+
+También está el doble título **Publicidad y Marketing + Ingeniería Comercial
+(Santiago)**, `UDD-PUBLICIDAD-Y-MARKETING-INGENIERIA-COMERCIAL`, de
+`publicidadingenieriacomercial.pdf` (#1499): 12 semestres, para ingresos desde
+2026 y solo elegible en Ajustes (`soloAjustes`).
 
 ## Decisiones de transcripción
 
@@ -339,12 +345,13 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
     porcentajes.
 - **Derecho.** El Reglamento de Asistencia y Evaluaciones del plan semestral
   (`derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf`)
-  es un escaneo sin texto: no se pudo comprobar si fija ponderaciones. Los
+  es un escaneo sin texto; se leyó el 2026-12-22 (ver esa revisión). Los
   horarios 2026-2 publican la modulación de la facultad (1: 08:30–09:40, 2:
   09:50–11:00, 3: 11:10–12:20, 4: 12:30–13:40, 5: 13:50–15:00, 6: 15:10–16:20,
   7: 16:30–17:40, 8: 17:50–19:00, 9: "19:00 a 20:20"). No va a
   `MODULOS_HORARIO_POR_TENANT`: es una facultad, el módulo 9 se topa con el 8
-  y esa tabla activa el lector de grillas de la UC.
+  y esa tabla activa el lector de grillas de la UC. Desde el 2026-12-16 los
+  módulos UDD están en `BLOQUES_HORARIO` ([bloques-horarios](bloques-horarios.md)).
 - **Canvas.** La UDD usa Canvas en `udd.instructure.com` (entrada por
   `auth2.udd.cl`; `canvas.udd.cl` redirige a la ayuda, `auladigital.udd.cl`).
   No se agregó a `CANVAS_ICS_POR_TENANT`: el calendario empareja por la sigla
@@ -362,12 +369,137 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
   (`curso_notas`, cada dispositivo retira su clave anterior) y la clave de las
   calificaciones de ramo y profe del semestre en curso.
 
+## Revisión del 2026-12-22: Admisión 2027
+
+Entre noviembre y el 14 de diciembre de 2026 la UDD reemplazó casi todos los PDF
+de `udd.cl/mallas/` en la misma URL, sin declarar cohorte. La carrera cuya malla
+cambió queda en dos opciones: la anterior con `hastaIngreso:2026` y la nueva
+«(plan 2027)» con `desdeIngreso:2027` y código `…-2027`. Quien ya la eligió
+conserva su código, su malla y sus siglas.
+
+| Carrera | Qué cambió |
+|---|---|
+| Derecho, Arquitectura, Cine, Kinesiología, Obstetricia, Química y Farmacia, Tecnología Médica (cuatro especialidades) | Malla rediseñada. Arquitectura pasa de 11 a 10 semestres |
+| Enfermería | Rediseñada, y ahora igual en Santiago y Concepción: una sola opción |
+| Bachillerato en Derecho, Bachillerato en Enfermería | Cambian varios ramos de los dos semestres |
+| Ingeniería Comercial, GBA, Negocios y Ciencia de Datos | «Emprendimiento I/II» («Entrepreneurship I/II» en GBA) y «Visualización de Datos» reemplazan nombres; Práctica Operativa en 4°. GBA ya no dibuja Capstone ni Inserción Laboral |
+
+Corregidas en su sitio, porque son opciones nuevas de 2027 o cambia un detalle:
+
+- Dobles de Comercial con Derecho y con Psicología («Nuevo 2027»). El de
+  Psicología ya no dibuja niveles de inglés por semestre.
+- «Chile y el Mundo, Raíces y Futuro» se suma a los bachilleratos en Diseño (2°),
+  Ingeniería Comercial (1°) y Psicología (1°).
+- Odontología: «Semana i» pasa de 4° a 3° en las dos sedes.
+
+Se compararon y siguen iguales: Ciencia Política, Diseño (cuatro menciones),
+Geología, las ingenierías y su Plan Común, Nutrición, Pedagogía Básica,
+Párvulos, Periodismo, Psicología, Publicidad, Publicidad + Comercial, Terapia
+Ocupacional, Bachillerato en Medicina y el doble Comercial + Diseño. Medicina
+sigue publicando anillos sin ramos por semestre.
+
+Transcripción de los planes nuevos: «Identidad Profesional y Competencias
+digitales» va con mayúscula, y los internados de Kinesiología, que el documento
+lista bajo un solo título, van con su nombre completo en 9°. Fuera: menciones de
+6° a 8° de Arquitectura; 9° de Derecho, que son electivos; 9° y 10° de Química y
+Farmacia, y 10° de Tecnología Médica (Práctica Electiva / Electivo Major e Hito
+Profesional). Los planes rediseñados no llevan siglas hasta que sus programas se
+publiquen; los tres de Economía y Negocios conservan las de los ramos que no
+cambiaron de nombre.
+
+SHA-256 de los PDF de esta revisión:
+
+```text
+be2e09c7d3bc76d5b38c1e28fb3911969f9704117694b834fbd973ea0e6afc3f  arquitectura.pdf
+dfc121f75901f4f0cbf26eaf53050b6f598dc84262afc513a026932446128479  bachillerato_cienciasjuridicas.pdf
+e3ca89478dab31edb8882d53ceb822d5e0461d6d991573c4d00c32e95c5a152e  bachillerato_diseno.pdf
+3f1d53c07a9591e5d6c99d9e866de30a9fd4d5cddb8dcd53a83db51b28c7b7b8  bachillerato_ingcomercial.pdf
+012e33d75a7c514a087b1e14e066c00bb98dc43357dd92d29fbf3383c3996599  bachillerato_medicina.pdf
+baf436cf122eb1b384a6f074fcb6278d06026a9a08d5dea05fcacd5857a5d67a  bachillerato_psicologia.pdf
+782784f0d06c05d74e61f60b71f0fa97648d3861634fa1ab083eabfbd7ace6a4  cienciapoliticaypoliticaspublicas.pdf
+3eab25a6650e2965079d555cefd726a8304b1b8c26b05a27e0eec6b0ae3fd90c  cine.pdf
+fe4307811cc834c6f2e89ed585a14c4609d2ce85647f7d4ecf302c42f2a65020  civil_en_mineria.pdf
+e6e19a162900de562402ec91dadc608c97b7e273d83da7b420a4ff952d1549a0  civil_industrial.pdf
+87d7c31b96e413c9a3778df7862906356e427314a2e1988ee527da74ab25482a  Civil_Informatica_e_Innovacion.pdf
+adde9988534673ba23167d12a154c4876e0a50547773baca1725f49d1e9fd2b9  derecho.pdf
+b6534a609ec24fe1662dfd48aa0b3d952cdb7be54f07c1bc10009c46346e2fe1  diseno.pdf
+806962ea5728196fe6fdec61ff118561cb364c353a252889d76f150acbaf836f  Doblegrado_IngComercial+Derecho.pdf
+70e315db68e25af2d031663ee941185e9a6df5c2cd0c46f8fdc3ef98a3d5acf2  Dobletitulo_IngComercial+Diseno.pdf
+cdcde497f40b4f3690dc1897e9659fcb91245de793f10e8f00f2f13522c0b5b0  Dobletitulo_IngComercial+Psicologia.pdf
+e55e0740e4b82bb40deacb54a53055a5d40a8584e6cecf207e5c23d5e32d75fb  enfermeria_ccp.pdf
+114de7a74a918a09530c3f21f5d812f5ac99d46555dc2e3283b3ead2244671cb  enfermeria_scl.pdf
+6c5c0e42f4159b10bfad4c137c5184044ee6470d5b6c5c5f91f92c47d2e717b3  gba.pdf
+4ed9dc85576fc4eeddacbf25e08a68eb39a4cf77021a5296f29cc4026da389e0  geologia.pdf
+6b0f19611b1987daf0577b258dda3d4f89fe0d1a86a3792c572d5e71ff63c8f0  ing_informatica_ia.pdf
+2747fbdbc1e0aa9413a01c08a5db8a3ece9e0c47aca138468f688f9dbd78ed6e  ingbiomedicina.pdf
+68959b5edad2f839671d94013852959a8148daa59cff25a3cd098df9fa3eb129  ingcomercial.pdf
+3faab368590d6ab08d2bd8c5f926f085ea782ee6b5925323a8be6e91502115bb  ingenieriacivilobrasciviles.pdf
+a7339530cab740938218a856d7876eb1c420a8d4bdbc2361324a07c331392a31  ingenieriacivilplancomun.pdf
+0890b47962a22372fb47074247645c0b0c4e42122ca5491ad42ce32cad2a1fcc  kinesiologia_ccp.pdf
+7739a8c1d43e64fd9c6317cb2aa162174df58ba21d6c7027c4083e4f428e1d36  kinesiologia_scl.pdf
+8ce7273852e19ff36db0171fdb3e00574e36f5598ea7aa0c71b46a00f82516f1  medicina.pdf
+c561f5eb95e1ae2d861b562ef107680a488738528c1410574dd1306f2f029b7f  ncd.pdf
+74b11f68789ab1b23acbd3b90d54f3e9abbf41bb0951fdd1cd327ac0f7ca10fc  nutricion_scl.pdf
+af3806063aa21e4456f14a9c46e1ea43494c20c0d815d34763f0d8410850bddf  obstetricia.pdf
+54678d658e28fd2ff3f3c8a6b5bf39967914776712444c4872564e68dd67f092  odontologia_ccp.pdf
+9278d780c162b492e5fba412e916f7dc42c55350f023ad7020775c856c5db514  odontologia_scl.pdf
+94b8c3864748ada37bd1bc8b395efa229cb17690be0aa85f5ccc7f5549fd6b69  parvulos.pdf
+4b92dce3983028535556ee6d9231c0cef2c9a2cecb75ab88bf010c69e6ea59d8  parvulos_M1.pdf
+98e6dfd6fcfe0d7b3b160552db68c742cd5a6bbc4acf21fe29aa17e3a95252b2  parvulos_M2.pdf
+77e242910985654ea6fee089e225232ac6f3035d8c9213be7dd0e6d1f7e620f9  parvulos_M3.pdf
+f36c60022cca01a9e73822efe484e94576733de49e951e38834aaeda2420e99f  Pedagogia_Basica.pdf
+b6d0b6396c30c5d0b3fffeec5fe05f03758117999d03d7c26effc6cb0018c8db  periodismo.pdf
+a0789959d342890f22e09fa6659280990434244eebc6ac8122731d0a10a9847b  psicologia.pdf
+738a4167d727d28bd7865663bc6a8d3375a683ddec7be23e3811d831e1fa8e06  publicidad.pdf
+b351dc91bdeb637ef5d4a650be51a4816550ecfbef8800759c7d7f12802991d3  publicidadingenieriacomercial.pdf
+654c22ae7c1e6e14d11e2c918c9c9b160d5faee5f90a3bdeec62500120505d49  quimicayfarmacia.pdf
+c44562ba1258396e96186c4139cea8972f4b0c58a7de56b0bd68a72d3eae1cb4  tecmedica_bioanalisis.pdf
+cfe1ef64695c9ef1eee403a4f22c696d6f04c7a2bbc4e3792a776daf721039e3  tecmedica_imagenologia.pdf
+4f1a4d782f8b8b36962e215bf77e170d2103c309faa9ad28e3589305b79724b9  tecmedica_morfofisiopatologia.pdf
+82bbaf3c9017a5b35b2e40317cf9a27d76e4e953c73182fdc4960a9ed7540851  tecmedica_oftalmologia.pdf
+e545ba5953009f04b9dfcd9332eeaf905ec1a897d60704119662cf84e311fda4  terapiaocupacional.pdf
+```
+
+## Revisión del 2026-12-22: ponderaciones que siguen faltando
+
+- **Medición** (producción, agregados): 226 de 293 ramos activos sin
+  ponderaciones (77%; el 2026-11-25 eran 85% en cuentas de 0 a 45 días). Los que más
+  faltan: Pensamiento Crítico (24 de 25 cuentas), Lectura Crítica (23 de 24) y
+  Business Tech (13 de 14).
+- **Reportes sin examen.** 20 de los 34 ramos reportados suman 100% sin
+  examen, aunque el reglamento (arts. 35 y 36, edición 2026) exige una
+  evaluación final «normalmente» de 30% a 50%, salvo excepción autorizada.
+  Parecen pesos de la presentación. `examenQueFalta` evita que entren solos, lo
+  dice en la sugerencia y la ficha ofrece agregar el examen.
+- **Destrezas de Comunicación y Pensamiento** (Comunicación Oral y Escrita,
+  Lectura y Pensamiento Crítico, 1° de todas las carreras). La guía de la
+  Dirección de Formación Extradisciplinar
+  (`dfed.udd.cl/files/2026/01/guia-exigencia-academica-dcp.pdf`) propone 2 o 3
+  talleres y 1 certamen, sin porcentajes. Tampoco los traen los programas de
+  Derecho (DDCP13), Periodismo (PEDCP13) ni Comercial (EDCP12B). No se cargan.
+- **Derecho, plan semestral: cargado.** El Reglamento de Asistencia y
+  Evaluaciones (DR N° 23/25, 11-03-2025,
+  `derecho.udd.cl/files/2025/03/2025-reglamento-de-asistencia-y-evaluaciones-derecho.pdf`,
+  SHA-256 `8dbab7dcf89dd68467346ef6b159235b41e8c5f3fbf3fdc89229902b84441e09`) es
+  un escaneo; se leyó página por página. Su art. 7 fija certamen 50% y promedio de
+  las otras evaluaciones 50% de la presentación, y final 50% presentación y 50%
+  examen: 25, 25 y 50. Va en 44 ramos de las dos mallas de Derecho. Quedan fuera
+  los que el mismo artículo exceptúa (Clínica Jurídica, Ética, talleres,
+  seminarios, Inglés Jurídico, electivos), los de otras unidades (art. 1),
+  Introducción a la Economía y Destrezas de Litigación. El bachillerato y el doble
+  grado con Comercial tampoco lo reciben: el reglamento no los menciona. El art. 5
+  permite rendir el examen sin la asistencia si se llega con 5,0 o más; quien no
+  cumple ninguna de las dos reprueba con 1,0. Eso se avisa, no se calcula.
+- **Derecho, plan anual** (DR 9/24, art. 7): fija pesos, pero para el régimen
+  anual, que no es la malla de GradeHub.
+
 ## Pendientes que requieren otra fuente o decisión
 
 - **Reglas de nota.** El art. 35 del Reglamento Académico del Alumno Regular de
   Pregrado (vigente desde julio de 2023) fija escala 1,0–7,0, nota final con un
-  decimal y aprobación con 4,0: es la regla común y la UDD no necesita entrada
-  en `GH_REGLAS_NOTA_POR_TENANT`. La aproximación la remite a un instructivo de
+  decimal y aprobación con 4,0: es la regla común. La entrada `udd` de
+  `GH_REGLAS_NOTA_POR_TENANT` declara solo el examen mínimo de 3,0, como respaldo
+  para pautas armadas a mano ([udd-examen-manual](udd-examen-manual.md)). La aproximación la remite a un instructivo de
   la Vicerrectoría de Pregrado que no está publicado; si aparece y dice algo
   distinto de redondear a la décima, se declara con su artículo.
 - **Examen que reemplaza la final.** Resuelto: la compuerta declara
@@ -375,24 +507,22 @@ Derecho y de Canvas. Resultado: **no hay datos nuevos que cargar**.
   `docs/examen-sustitucion-udd.md`).
 - **Pautas por carrera.** "Métodos de Investigación" y "Análisis Estructural"
   tienen programa con porcentajes, pero el mismo nombre es otro curso en otra
-  carrera. Se cargan cuando una pauta se pueda acotar a sus carreras.
-- **Derecho.** Sus programas remiten al "Reglamento de Asistencia y Evaluación"
-  de la Facultad (`derecho.udd.cl`, DR N° 08/22, plan anual). No se revisó si
-  fija ponderaciones aplicables a la malla semestral.
+  carrera. Desde el 2026-12-22 una pauta se puede acotar con `carreras`; falta
+  volver a leer esos dos programas para cargarlos.
 - **Programas nuevos.** La última revisión es del 2026-12-11. Para el próximo
   semestre, volver a listar la API de medios desde esa fecha: una facultad que empiece a
   publicar porcentajes, o un programa de 2023–2024 que se vuelva a subir, se
   carga igual que estos.
 - **Dobles titulaciones** de Periodismo (+ Comunicación Audiovisual, + FPE, +
-  Publicidad y Marketing), de Publicidad (+ Ingeniería Comercial, + Comunicación
-  Audiovisual) y de Industrial (con Informática y el Programa Ingeniería con la
+  Publicidad y Marketing), de Publicidad (+ Comunicación Audiovisual) y de Industrial (con Informática y el Programa Ingeniería con la
   Empresa) tienen PDF propio y no se transcribieron.
 - **Correo institucional.** No se encontró publicado un dominio solo de
   estudiantes UDD; sin eso no va en `DOMINIOS_CORREO_POR_TENANT`.
 
 ## Identificación de los PDF revisados
 
-SHA-256 del archivo descargado, para reconocer cambios posteriores en una URL
+Los de octubre de 2026 (los de Admisión 2027 están en la revisión del 22 de
+diciembre). SHA-256 del archivo descargado, para reconocer cambios posteriores en una URL
 que no declara versión:
 
 ```text

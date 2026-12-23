@@ -77,6 +77,8 @@ function cambioDePauta(r){
   if(!nombre)return null;
   const p=presetRamo(nombre,origen.tenant,origen.carrera,undefined,sigla);
   if(!p)return null;
+  // Lo que reportan del TAV no se cambia por el programa del semestre.
+  if((sugerida||r.consensoRespaldos)&&esProgramaDeOtroPeriodo(p,periodoReporte(r)))return null;
   // El programa del semestre siguiente no corrige el de un ramo que se rindió
   // antes: ofrecerlo le cambiaría los pesos a un semestre que ya pasó.
   if(p.periodo&&typeof ordenPeriodo==='function'&&typeof periodoReporte==='function'){
@@ -367,7 +369,7 @@ function repararEvaluacionesRepetidas(r){
   r.categorias=r.categorias.filter(c=>!fuera.has(c&&c.id));
   Object.keys(mapa).forEach(desde=>{r.gates=unificarCategoriaEnReglas(r.gates,desde,mapa[desde]);});
   if(Array.isArray(r.ausenciasJustificadas))r.ausenciasJustificadas=[...new Set(traducirIdsCategoria(r.ausenciasJustificadas,mapa))];
-  ['reglasAusenciaJustificada','reglasAusenciaJustificadaUsuario','bonus','reemplazosOptativos'].forEach(k=>{if(r[k])r[k]=traducirIdsCategoria(r[k],mapa);});
+  ['reglasAusenciaJustificada','reglasAusenciaJustificadaUsuario','bonus','bonusPropio','reemplazosOptativos','reemplazoPropio'].forEach(k=>{if(r[k])r[k]=traducirIdsCategoria(r[k],mapa);});
   return true;
 }
 // Una evaluación absorbe a otra: sus reglas apuntan a la que queda y las que
@@ -403,10 +405,12 @@ function aplicarPautaNueva(ramoId){
   showToast('Ponderaciones actualizadas — tus notas se conservaron');
 }
 
-function pautaPendiente(r){
+// Al normalizar, `S` todavía no es el estado que se carga: ahí viene `periodo`.
+function pautaPendiente(r,periodo){
   if(!r||!r.origen||!r.origen.tenant)return null;
   if((r.categorias||[]).length||(r.gates||[]).length)return null;
   const sigla=siglaParaPrograma(r);
   const nombre=findPresetName(r.nombre,r.origen.tenant,r.origen.carrera,sigla);
-  return nombre?presetRamo(nombre,r.origen.tenant,r.origen.carrera,undefined,sigla):null;
+  const p=nombre?presetRamo(nombre,r.origen.tenant,r.origen.carrera,undefined,sigla):null;
+  return p&&!esProgramaDeOtroPeriodo(p,periodo||periodoReporte(r))?p:null;
 }

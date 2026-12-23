@@ -764,7 +764,7 @@ export function validarPropuestaNotas(args, escala = ESCALA_COMUN) {
   const vistas = new Set();
   for (const n of notas) {
     const evaluacion = String(n && n.evaluacion || '').trim();
-    const valor = Number(n && n.valor);
+    const valor = n && n.valor;
     const casilla = n && n.casilla;
     if (!evaluacion) return 'Propuesta inválida: cada nota necesita el nombre de su evaluación.';
     // En la escala chilena (1,0 a 7,0) un 0 o un 8 no es una nota baja o alta:
@@ -839,18 +839,17 @@ const esEntero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 export const textoCorto = (v, max) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= max;
 
 export function validarPropuestaPauta(args, escala = ESCALA_COMUN) {
-  const fuente = String(args && args.fuente || '').trim();
   const evaluaciones = args && args.evaluaciones;
-  if (!fuente) return 'Propuesta inválida: explica de qué documento o sección salieron las ponderaciones.';
+  if (!textoCorto(args && args.fuente, 500)) return 'Propuesta inválida: explica de qué documento o sección salieron las ponderaciones (texto de hasta 500 caracteres).';
   if (!Array.isArray(evaluaciones) || evaluaciones.length < 1 || evaluaciones.length > 30) return 'Propuesta inválida: entrega entre 1 y 30 evaluaciones.';
   const nombres = new Set();
   let suma = 0;
   for (const evaluacion of evaluaciones) {
-    const nombre = String(evaluacion && evaluacion.nombre || '').trim();
-    const peso = Number(evaluacion && evaluacion.peso);
+    const nombre = typeof (evaluacion && evaluacion.nombre) === 'string' ? evaluacion.nombre.trim() : '';
+    const peso = evaluacion && evaluacion.peso;
     const casillas = evaluacion && evaluacion.casillas;
     const clave = normalizarNombre(nombre);
-    if (!nombre || nombre.length > 120 || !Number.isFinite(peso) || peso <= 0 || peso > 100) return 'Propuesta inválida: cada evaluación necesita un nombre y un peso entre 0 y 100.';
+    if (!nombre || nombre.length > 120 || !(typeof peso === 'number' && Number.isFinite(peso) && peso > 0 && peso <= 100)) return 'Propuesta inválida: cada evaluación necesita un nombre y un peso entre 0 y 100.';
     if (nombres.has(clave)) return 'Propuesta inválida: no repitas una evaluación con el mismo nombre.';
     if (casillas != null && (!Number.isInteger(casillas) || casillas < 2 || casillas > 100)) return 'Propuesta inválida: las casillas deben ser un entero entre 2 y 100.';
     const error = validarReglasEvaluacion(evaluacion, nombre, escala);

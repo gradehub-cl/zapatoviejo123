@@ -21,3 +21,19 @@ test('percentiles por evaluación y cambio; sin SQL no hay cero inventado',async
  const csv=run('csvResumenAlumnosPanel([al],comp)').split('\r\n').map(l=>l.split(';'));assert.deepEqual(csv[1].slice(-3),['35','60','25']);
  await run("cargarPercentilesPanel(al,async()=>({error:{code:'PGRST202'}}))");assert.equal(run('resumenPercentilesPanel(metricasAlumnoRamoPanel(al,al.ramos[0],comp)).cambio'),null);
 });
+
+test('el cambio se redondea antes de elegir flecha, color y plural',()=>{
+ const html=(p,o)=>c.percentilesPanelHTML(p,o);
+ const casiNada=html({antes:50,ahora:50.4,cambio:0.4});
+ assert(!casiNada.includes('ah-sube'));assert(!casiNada.includes('↑'));assert(casiNada.includes('= 0 puntos percentiles'));
+ const casiNadaAbajo=html({antes:60.2,ahora:59.9,cambio:-0.3});
+ assert(!casiNadaAbajo.includes('ah-baja'));assert(!casiNadaAbajo.includes('↓'));assert(casiNadaAbajo.includes('= 0 puntos percentiles'));
+ const sube1=html({antes:40,ahora:41,cambio:1});
+ assert(sube1.includes('<b class="ah-sube">↑ 1 punto percentil</b>'));assert(!sube1.includes('1 puntos'));
+ const baja1=html({antes:41,ahora:40,cambio:-1});
+ assert(baja1.includes('<b class="ah-baja">↓ 1 punto percentil</b>'));assert(!baja1.includes('1 puntos'));
+ assert(html({antes:35,ahora:60,cambio:25}).includes('<b class="ah-sube">↑ 25 puntos percentiles</b>'));
+ assert(html({antes:60,ahora:35,cambio:-25}).includes('<b class="ah-baja">↓ 25 puntos percentiles</b>'));
+ assert(html({antes:40,ahora:41,cambio:1},{grupo:true}).includes('<b class="ah-sube">Mediana del cambio: ↑ 1 punto percentil</b>'));
+ assert(html({antes:35,ahora:60,cambio:25},{grupo:true}).includes('Mediana del cambio: ↑ 25 puntos percentiles'));
+});
