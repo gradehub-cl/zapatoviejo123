@@ -108,7 +108,11 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   }catch(e){}
   window.addEventListener('keyboardWillHide',()=>alTeclado(false));
   window.addEventListener('keyboardDidHide',()=>alTeclado(false));
-  window.visualViewport?.addEventListener('resize',()=>{llego();alFoco();});
+  // La página se entera del teclado en dos tiempos: primero lo visible y, unos
+  // 70 ms después, el alto de las hojas (100dvh). El espacio prestado se devuelve
+  // recién ahí: antes, la última nota de una lista larga caía detrás del teclado.
+  const achicada=()=>{llego();alFoco();};
+  window.visualViewport?.addEventListener('resize',()=>{_tecladoSubiendo=0;alFoco();if(_prestadoAlTeclado)setTimeout(achicada,400);});
   window.addEventListener('statusTap',subirAlInicio);
   document.addEventListener('invalid',avisoErrorNativo,true);
   // Solo un cambio de selección; pulsar un botón cualquiera no hace nada.
@@ -137,7 +141,9 @@ if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
   const programar=()=>{if(!pendiente){pendiente=true;requestAnimationFrame(repasar);}};
   const obs=new MutationObserver(programar);
   obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-modo','style']});
-  const app=document.querySelector('.app');if(app)obs.observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  const app=document.querySelector('.app');
+  if(app&&typeof ResizeObserver!=='undefined')new ResizeObserver(achicada).observe(app);
+  if(app)obs.observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
   window.addEventListener('online',programar);window.addEventListener('offline',programar);
   document.addEventListener('focusin',e=>{
     if(!e.target.matches?.('input,textarea,select'))return;

@@ -208,7 +208,7 @@ function canvasProgramaEditorHTML(){
     const filas=res.filas.map(f=>'<li style="display:flex;justify-content:space-between;gap:12px;"><span>'+esc(f.nombre)+(f.cantidad?' · '+f.cantidad+' notas':'')+'</span><span style="font-variant-numeric:tabular-nums;">'+textoPesoCanvas(f.peso)+'</span></li>').join('');
     const avisos=(res.revisar||[]).map(p=>'<li><q>'+esc(p.cita)+'</q> '+esc(p.motivo)+'</li>').join('');
     cuerpo='<ul style="list-style:none;margin:0 0 6px;padding:0;font-size:0.8125rem;line-height:1.6;">'+filas+'</ul>'
-      +(avisos?'<details><summary style="min-height:44px">Condiciones para revisar · '+esc((res.senales||[]).join(' · '))+'</summary><ul>'+avisos+'</ul></details>':'')
+      +(avisos?'<details class="desplegable"><summary style="min-height:44px">Condiciones para revisar · '+esc((res.senales||[]).join(' · '))+'</summary><ul>'+avisos+'</ul></details>':'')
       +'<div class="pauta-plantillas-opciones"><button type="button" style="min-height:44px;" onclick="usarProgramaCanvas()">Usar estas evaluaciones</button></div>'
       +'<div class="pauta-plantillas-nota">'+(d.archivo?'Sale de «'+esc(d.archivo)+'». ':'')+'Quedan en el editor para revisarlas. Nada cambia hasta que toques Guardar.</div>';
   }
@@ -391,7 +391,7 @@ function diferenciaReglaCanvas(p,r){
 }
 function citasPendientesCanvasHTML(res){
   const pendientes=(res.revisar||[]).map(p=>'<li><q>'+esc(p.cita)+'</q> '+esc(p.motivo)+'</li>').join('');
-  return pendientes?'<details><summary style="min-height:44px">Para revisar</summary><ul>'+pendientes+'</ul></details>':'';
+  return pendientes?'<details class="desplegable"><summary style="min-height:44px">Para revisar</summary><ul>'+pendientes+'</ul></details>':'';
 }
 function revisionReglasProgramaHTML(r,res){
   const propuestas=res.propuestas||[],adoptadas=pautaProgramaCanvasDraft.aceptadas.filter(p=>!diferenciaReglaCanvas(p,r));

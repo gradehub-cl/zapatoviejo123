@@ -32,7 +32,7 @@ function pasoRamosSemestreAnterior(){
   const filas=histManual.ramos.map((r,i)=>`
     <div class="rep-row">
       <div class="rep-name">${esc(r.nombre)}${r.creditos?` <span class="rep-tag">${r.creditos} cr</span>`:''}</div>
-      <button type="button" onclick="quitarRamoSemestreAnterior(${i})" aria-label="Quitar ${esc(r.nombre)}" style="min-height:44px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
+      <button type="button" onclick="quitarRamoSemestreAnterior(${i})" aria-label="Quitar ${esc(r.nombre)}" style="min-height:44px;padding:9px 8px;border:0;border-radius:8px;background:none;color:var(--fg3);font:600 0.75rem var(--font-ui);cursor:pointer;">Quitar</button>
     </div>`).join('');
   return `
     <div class="modal-title">Agregar un semestre anterior</div>
