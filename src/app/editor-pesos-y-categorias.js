@@ -188,7 +188,7 @@ function confirmAddRamo(){
 // mientras no haya fecha: una hora suelta no se puede poner en ninguna agenda.
 // La sala de la prueba («B12», «Aula Magna») va debajo, en la misma caja: se
 // anota cuando se sabe dónde es, y sin fecha tampoco tiene dónde aparecer.
-// Solo en la app (hasta el lanzamiento, lo nuevo va solo a la app). `sala`
+// En la web y en la app por igual: la sala no depende del teléfono. `sala`
 // undefined = la hoja no la ofrece.
 function campoFechaHoraHTML(idBase,fecha,hora,conQuitar,sala){
   const f=esc(fecha||''),h=esc(hora||'');
@@ -201,7 +201,9 @@ function campoFechaHoraHTML(idBase,fecha,hora,conQuitar,sala){
       ${campoSalaHTML(idBase,fecha,sala,'Sala (opcional)')}
     </div>`;
 }
-function salaEvaluacionDisponible(){return typeof enAppNativa==='function'&&enAppNativa();}
+// La sala va en la web y en la app (decisión del 2026-12-22). Queda como
+// función porque la consultan la hoja, las casillas y la Agenda.
+function salaEvaluacionDisponible(){return true;}
 function campoSalaHTML(idBase,fecha,sala,etiqueta){
   if(sala===undefined||!salaEvaluacionDisponible())return '';
   return `<input type="text" id="${idBase}-sala" class="campo-sala-evaluacion" value="${esc(sala||'')}" maxlength="${SALA_EVALUACION_MAX}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Sala (opcional)" aria-label="${esc(etiqueta)}" ${fecha?'':'disabled'}/>`;
