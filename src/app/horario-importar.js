@@ -18,6 +18,7 @@ function mostrarSalidaAManoHorario(){
 function horarioAMano(){
   openAddRamoModal(alAgregarRamo,alCancelarAgregarRamo);
 }
+let _horarioClasesDeCatalogo=false;
 let _horarioUCReconocido=null,_horarioSeccionesUC=[],_horarioClasesUC=[],_horarioAvisosUC=[],_horarioTextoPegado='';
 function abrirImportarHorarioBuscacursos(conservarTexto=false){
   const fuente=fuenteHorarioFoto();
@@ -240,8 +241,12 @@ async function reconocerHorarioBuscacursos(lecturasFoto){
   // que ya tenía horario se le ofrece DESMARCADO: reemplazarlo es una
   // decisión, no un relleno.
   const avisosClases=[];
-  if(deFoto&&!fuente.horas){
-    const resultado=await clasesParaRevisionHorario(lecturasFoto,x=>porSigla.has(x),codigos,estado);
+  // Con texto (pegado o traído desde Mi UC) no hay grilla que leer: los días,
+  // módulos y salas de cada clase salen de BuscaCursos por sigla y sección
+  // (Lucas, 19-12-2026: Mi UC traía las secciones pero no el horario).
+  _horarioClasesDeCatalogo=!deFoto;
+  if((deFoto&&!fuente.horas)||(!deFoto&&tenant==='uc')){
+    const resultado=await clasesParaRevisionHorario(deFoto?lecturasFoto:[entrada.value],x=>porSigla.has(x),codigos,estado);
     if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
     avisosClases.push(...resultado.avisos);
     resultado.clases.forEach(({sigla,bloques:leidos,profesores,diferencias})=>{
@@ -445,7 +450,7 @@ function pintarRevisionHorarioUC(){
     <p class="horario-importar-estado">${conHorario?'Solo pone la sección y el horario de clases.':'Solo cambia la sección.'} Tus notas y ponderaciones quedan igual.${_horarioSeccionesUC.some(r=>r.seccion!=null&&r.antes!=null)?' Los que ya tenían otra sección van desmarcados: márcalos si la foto está bien.':''}</p>
     <div class="agent-ramo-list">${listaSecciones}</div>`:''}
     ${listaClases?`<p class="modal-label horario-secciones-titulo">Clases de cada ramo</p>
-    <p class="horario-importar-estado">Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está. Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
+    <p class="horario-importar-estado">${_horarioClasesDeCatalogo?'Días, módulos y salas salen de BuscaCursos para tu sección.':'Días, módulos y tipo salen de tu foto; la sala, de BuscaCursos cuando está.'} Si algo no calza, tócalo en Corregir. Solo se guarda el horario: tus notas y ponderaciones quedan igual.${_horarioClasesUC.some(r=>r.reemplaza)?' Los que ya tenían horario van desmarcados.':''}</p>
     <div class="agent-ramo-list">${listaClases}</div>`:''}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button>
@@ -515,6 +520,9 @@ function aplicarHorarioBuscacursos(){
     ramo.horario=bloques;horarios++;
   });
   if(!puestos&&!actualizados&&!horarios){showToast('Ya tienes esos ramos en tu semestre',true);return false;}
+  // Desde Mi UC: el enlace de cada ramo a su Canvas (portal-uc.js).
+  const conCanvas=typeof guardarCanvasDeMiUC==='function'?guardarCanvasDeMiUC():0;
+  if(conCanvas)track('canvas_enlaces_miuc',{cantidad:conCanvas});
   save();
   if(puestos)track('ramos_horario_agregados',{cantidad:puestos});
   if(actualizados)track('secciones_horario_puestas',{cantidad:actualizados});
