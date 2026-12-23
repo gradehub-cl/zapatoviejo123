@@ -94,7 +94,7 @@ function confirmAddNota(catId){
   asignarCalificacionNota(nueva,rawNota,val);
   cat.notas.push(nueva);
   openCats[catId]=true;save();track('add_nota',{ponderada:usaPond,pendiente:val===null});closeModal();renderRamo();
-  if(val!==null)vibrar('nota');
+  if(val!==null){vibrar('nota');momentoResena('nota');}
   // Si trae fecha entra a la Agenda, que vive en otra pantalla.
   if(typeof renderAgenda==='function')renderAgenda();
   showToast(val===null?(fechaNota?'Anotada para el '+fechaCorta(fechaNota):'Guardada como pendiente'):lecturaDespuesDeNota(r));
