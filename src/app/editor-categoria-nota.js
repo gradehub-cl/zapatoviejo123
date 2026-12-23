@@ -132,7 +132,7 @@ function notasPorFilaCasillas(cat,cantidad){
 }
 function fechasCasillasHTML(r,cat,cantidad){
   const filas=notasPorFilaCasillas(cat,cantidad);
-  return `<label class="modal-label">${salaEvaluacionDisponible()?'Fecha y sala de cada una':'Fecha de cada una'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional — aparecen en la Agenda)</span></label>
+  return `<label class="modal-label">${salaEvaluacionDisponible()?'Fecha y sala de cada una':'Fecha de cada una'} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(opcional, salen en la Agenda)</span></label>
     <div class="cat-fechas-casillas" style="display:grid;gap:8px;margin-bottom:14px;">${filas.map((n,i)=>{
       const nombre=cat.slots>1&&n?nombreNotaCasilla(r,cat,n):(n&&n.nombre)||etiquetaCasilla(r,cat,i);
       const f=esc(n&&n.fecha||''),h=esc(n&&n.fecha&&n.hora||''),id='m-casilla-'+i;
@@ -222,7 +222,7 @@ function openEditNotaModal(catId,notaId){
     <label class="modal-label">Nombre</label>
     <div class="modal-input"><input type="text" id="m-nota-name" value="${esc(nombreNotaCasilla(r,cat,n))}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-nota-error"/></div>
     <p id="m-nota-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
-    <label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">— vacía si todavía no la rindes</span></label>
+    <label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()} <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(vacía si todavía no la rindes)</span></label>
     <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" id="m-nota-val" value="${n.valor!==null?textoCalificacionNota(n):''}" aria-describedby="m-nota-val-error"/></div>
     <p id="m-nota-val-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
     ${campoFechaHoraHTML('m-nota',n.fecha,n.hora,true,n.sala||'')}

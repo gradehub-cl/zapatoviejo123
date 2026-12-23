@@ -402,7 +402,7 @@ function juntaFilasAMedias(r,cambio){
 function aplicarPautaNueva(ramoId){
   if(!actualizarPauta(ramoId))return;
   save();track('pauta_actualizada');closeModal();renderRamo();
-  showToast('Ponderaciones actualizadas — tus notas se conservaron');
+  showToast('Ponderaciones actualizadas. Tus notas siguen igual');
 }
 
 // Al normalizar, `S` todavía no es el estado que se carga: ahí viene `periodo`.

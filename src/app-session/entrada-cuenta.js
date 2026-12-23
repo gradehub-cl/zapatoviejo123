@@ -22,7 +22,7 @@ async function afterSignup(){
   if(aislamiento.propia&&S.onboardingDone&&S.ramos.length){
     const respaldado=await syncNow();await syncProfile();
     showToast(respaldado
-      ? '✓ Cuenta creada — tus datos están en la nube'
+      ? 'Cuenta creada. Tus datos quedan guardados'
       : 'Tu cuenta se creó y tus notas siguen en este dispositivo, pero no pudimos respaldarlas. No cierres sesión.',!respaldado);
     enterApp();
     if(typeof cargasDeCuenta==='function')cargasDeCuenta();

@@ -226,7 +226,7 @@ function abrirNotasDesdeExcel(conservarTexto){
   if(conservarTexto!==true)excelTextoPegado='';
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Pegar tus notas</div>
-    <p class="modal-desc">En Excel, Numbers o Google Sheets, selecciona las celdas con tus ramos, evaluaciones y notas, cópialas y pégalas acá. Antes de guardar vas a ver dónde queda cada una.</p>
+    <p class="modal-desc">Copia las celdas con tus ramos, evaluaciones y notas desde Excel, Numbers o Google Sheets y pégalas acá. Antes de guardar ves dónde queda cada una.</p>
     <textarea id="m-excel-texto" class="horario-importar-texto" rows="6" maxlength="${EXCEL_MAX_TEXTO}" autocomplete="off" autocapitalize="none" spellcheck="false"
       aria-label="Celdas copiadas de tu planilla" aria-describedby="m-excel-aviso" placeholder="Cálculo II&#9;I1&#9;5,4"
       oninput="document.getElementById('m-excel-leer').disabled=!this.value.trim()">${esc(excelTextoPegado)}</textarea>
