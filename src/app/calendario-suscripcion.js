@@ -122,7 +122,8 @@ function openAgendaCalendarOptions(){
     <div class="settings-data-actions" style="margin-bottom:0;">
       <button${tieneEventos?'':' class="btn-primary"'} type="button" onclick="abrirImportarCalendario()">Importar fechas</button>
     </div>
-    ${fechasUCDisponible()?`<label class="modal-label">Fechas de la UC</label>
+    ${fechasUCDisponible()?`<div style="height:1px;background:var(--border);margin:20px 0 16px;"></div>
+    <label class="modal-label">Fechas de la UC</label>
     <p class="settings-help" style="margin-top:0;">Interrogaciones y exámenes que la UC publica para tu sección. Los revisas antes de agregarlos.</p>
     <div class="settings-data-actions" style="margin-bottom:0;">
       <button type="button" onclick="traerFechasDeLaUC()">Buscar mis fechas</button>

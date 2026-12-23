@@ -564,8 +564,12 @@ function actualizarPautaPeso(i,valor){
 function pautaTecla(e,i,campo){
   if(e.key!=='Enter')return;e.preventDefault();
   if(campo==='nombre'){const p=document.getElementById('m-pauta-peso-'+i);if(p)p.focus();return;}
-  const siguiente=document.getElementById('m-pauta-nombre-'+(i+1));
-  if(siguiente)siguiente.focus();else agregarPonderaciones(false);
+  // Al corregir porcentajes se baja por los porcentajes; el nombre solo si falta.
+  const sigue=pautaDraft[i+1];
+  if(sigue){document.getElementById((sigue.nombre.trim()?'m-pauta-peso-':'m-pauta-nombre-')+(i+1))?.focus();return;}
+  // Con la suma completa no queda nada que agregar: se cierra el teclado.
+  if(centesimasPonderaciones(pautaDraft.filter(f=>f.nombre.trim()))>=10000)e.target.blur();
+  else agregarPonderaciones(false);
 }
 function informarAportePauta(){
   if(S.avisoAportePautaVisto===true||S.aportarPautasAutomaticamente===false||esCuentaProfesor())return;

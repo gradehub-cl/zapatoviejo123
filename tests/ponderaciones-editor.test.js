@@ -61,3 +61,22 @@ assert.equal(aplicar([],'examen',null,0)[0].peso,0,'sin peso no se inventa uno')
 assert.deepEqual(aplicar([],'pruebas',3,20).map(f=>[f.peso,f.autoPeso]),[[20,undefined],[20,undefined],[20,undefined]],'peso de cada una');
 assert.equal(atajoPonderaciones([],'pruebas',3,40).campo,'peso');
 console.log('✓ Atajos, descarte, centésimas exactas y reparto de porcentajes');
+
+// Enter en un porcentaje: baja al porcentaje siguiente, pide el nombre si falta
+// y no agrega una fila vacía cuando la suma ya está completa.
+{
+  const codigo=fs.readFileSync(new URL('../src/app/editor-pauta.js',`file://${__filename}`),'utf8');
+  const fuente=codigo.slice(codigo.indexOf('function pautaTecla('),codigo.indexOf('function informarAportePauta('));
+  const probar=(draft,i)=>{
+    const hecho=[],ctx=vm.createContext({pautaDraft:draft,centesimasPonderaciones,
+      agregarPonderaciones:()=>hecho.push('agregar'),
+      document:{getElementById:id=>({focus:()=>hecho.push(id)})}});
+    vm.runInContext(fuente,ctx);
+    ctx.pautaTecla({key:'Enter',preventDefault(){},target:{blur:()=>hecho.push('cerrar')}},i,'peso');
+    return hecho.join();
+  };
+  assert.equal(probar([fila('A',50),fila('B',50)],0),'m-pauta-peso-1');
+  assert.equal(probar([fila('A',50),fila('',0)],0),'m-pauta-nombre-1');
+  assert.equal(probar([fila('A',50),fila('B',20)],1),'agregar');
+  assert.equal(probar([fila('A',50),fila('B',50)],1),'cerrar');
+}
