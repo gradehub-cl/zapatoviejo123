@@ -41,7 +41,8 @@ function openEditRamoModal(){
     <div class="modal-input"><input type="text" id="m-ramo-name" value="${esc(r.nombre)}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-ramo-error"/></div>
     <p id="m-ramo-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
     <label class="modal-label">Créditos <span style="text-transform:none;font-weight:500;color:var(--fg3);letter-spacing:0;">(SCT)</span></label>
-    <div class="modal-input"><input type="text" inputmode="numeric" id="m-ramo-creditos" value="${r.creditos!=null?r.creditos:''}" placeholder="Ej: 10" maxlength="3" autocomplete="off"/></div>
+    <div class="modal-input"><input type="text" inputmode="numeric" id="m-ramo-creditos" value="${r.creditos!=null?r.creditos:''}" placeholder="Ej: 10" maxlength="3" autocomplete="off" aria-describedby="m-ramo-creditos-error"/></div>
+    <p class="exigencia-ayuda error" id="m-ramo-creditos-error" role="alert" hidden></p>
     ${selectorExclusionPromedio(r,'m-ramo-promedio')}
     <label class="modal-label" for="m-ramo-seccion">Sección</label>
     <div class="modal-input"><input type="text" inputmode="numeric" id="m-ramo-seccion" value="${r.seccion!=null?r.seccion:''}" placeholder="Ej: 3" maxlength="3" autocomplete="off" aria-describedby="m-ramo-seccion-error"/></div>
@@ -71,6 +72,7 @@ function openEditRamoModal(){
   enfocarEnHoja(foco,()=>foco.select());
   document.getElementById('m-ramo-name').addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditRamo();});
   document.getElementById('m-ramo-name').addEventListener('input',()=>{if(editRamoError){editRamoError='';limpiarErrorCampo('m-ramo-name','m-ramo-error');}});
+  document.getElementById('m-ramo-creditos').addEventListener('input',()=>limpiarErrorCampo('m-ramo-creditos','m-ramo-creditos-error'));
   document.getElementById('m-ramo-seccion').addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditRamo();});
   document.getElementById('m-ramo-seccion').addEventListener('input',()=>limpiarErrorCampo('m-ramo-seccion','m-ramo-seccion-error'));
   document.getElementById('m-ramo-faltas-limite').addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditRamo();});
@@ -87,6 +89,8 @@ function confirmEditRamo(){
   // nada, ni siquiera el nombre, y el modal sigue abierto con lo escrito.
   const seccion=parseSeccion((document.getElementById('m-ramo-seccion')||{}).value);
   if(seccion===undefined){mostrarErrorCampo('m-ramo-seccion','m-ramo-seccion-error','La sección es un número, como 3. Déjala vacía si no la sabes.');return false;}
+  const textoCreditos=((document.getElementById('m-ramo-creditos')||{}).value||'').trim();
+  if(textoCreditos&&parseCreditos(textoCreditos)===null){mostrarErrorCampo('m-ramo-creditos','m-ramo-creditos-error','Los créditos son un número entre 1 y 60. Déjalo vacío si no los sabes.');return false;}
   const conFaltas=!!(document.getElementById('m-ramo-faltas')||{}).checked;
   const limiteFaltas=conFaltas?parseLimiteFaltas((document.getElementById('m-ramo-faltas-limite')||{}).value):null;
   if(limiteFaltas===undefined){mostrarErrorCampo('m-ramo-faltas-limite','m-ramo-faltas-error',`El máximo es un número entre 1 y ${FALTAS_MAX}. Déjalo vacío si no lo sabes.`);return false;}
@@ -111,7 +115,7 @@ function confirmEditRamo(){
   }
   guardarExclusionPromedio(r,'m-ramo-promedio');
   r.nombre=name;r.color=modalColor;
-  r.creditos=parseCreditos((document.getElementById('m-ramo-creditos')||{}).value);
+  r.creditos=parseCreditos(textoCreditos);
   const cambioSeccion=r.seccion!==seccion;
   r.seccion=seccion;
   // 50 % es lo de siempre: no se guarda. Otra exigencia queda en el ramo.
