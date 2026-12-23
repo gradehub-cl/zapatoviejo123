@@ -525,6 +525,13 @@ pasan a tus datos de GradeHub y pueden sincronizarse como el resto de tu cuenta.
 El token se borra del teléfono al tocar «Desconectar Canvas» en Ajustes, y también
 al cerrar sesión o borrar tu cuenta desde la app en ese teléfono. Nada de eso lo
 anula en Canvas: para invalidarlo, elimínalo desde los ajustes de Canvas.</p>
+<p><strong>Canvas con tu cuenta UC, sin token.</strong> También puedes conectar
+Canvas entrando con tu cuenta UC en la app, o al usar «Traer todo desde Mi UC». Tu
+clave va solo a la UC. La app conserva en la memoria del teléfono la sesión que
+abre Canvas (cursos.canvas.uc.cl) y la usa solo para leer ahí lo mismo que con un
+token, sin entregar ni cambiar nada. Esa sesión no se guarda en el
+teléfono ni se envía a GradeHub o a tu agente: se borra al cerrar la app, al
+desconectar Canvas o al cerrar tu sesión de GradeHub.</p>
 <p><strong>Canvas para tu agente.</strong> Si en Ajustes › Agentes activas «Tu
 agente puede leer Canvas», la app manda tu token de Canvas (el que ya guarda o
 el que pegas) a nuestra función en Cloudflare. Ahí se guarda cifrado en
@@ -552,7 +559,7 @@ UC en la app y ella inicia sesión por ti. En ese caso la app usa tu usuario y t
 clave solo en tu teléfono, para escribirlos en el formulario oficial de la UC
 (sso.uc.cl) por conexión cifrada: no se envían a los servidores de GradeHub ni
 a terceros, no se guardan y se borran de la memoria al cerrar la ventana. En
-ninguno de los dos casos GradeHub recibe tu sesión de la UC. La app lee en tu
+ninguno de los dos casos los servidores de GradeHub reciben tu sesión de la UC. La app lee en tu
 teléfono el texto de tu Carga Académica, tu Ficha Académica y tu Avance
 Curricular (siglas, secciones, horarios, créditos, notas finales, semestres, los
 ramos que la UC da por aprobados o convalidados, el PPA que informa la UC y el
