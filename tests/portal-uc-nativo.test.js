@@ -281,6 +281,26 @@ await check('onboarding UC: Mi UC primero para los ramos y para los semestres pa
   assert.doesNotMatch(run(w,'ofertaFichaOnboardingHTML()'),/MiUC/,'la web queda igual');
 });
 
+await check('el login automático comprueba la página y el destino del formulario antes de escribir',()=>{
+  const script=/static let scriptLogin = """\n([\s\S]*?)\n    """/.exec(leer('ios/App/App/PortalUCPolitica.swift'))[1];
+  const probar=({href='https://sso.uc.cl/cas/login?service=x',action='login',formaction=null,enviar=true}={})=>{
+    class HTMLInputElement{set value(v){this.v=v;}get value(){return this.v||'';}dispatchEvent(){}}
+    const user=new HTMLInputElement(),pw=new HTMLInputElement();let envios=0;
+    const boton={getAttribute:n=>n==='formaction'?formaction:null,click(){envios++;}};
+    pw.form={getAttribute:n=>n==='action'?action:null,querySelector:q=>q.startsWith('input[name=username]')?user:q.startsWith('button')?boton:null};
+    const estado=vm.runInNewContext(`(function(usuario,clave,enviar){${script}\n})`,{URL,HTMLInputElement,Event:class{},location:{href},document:{querySelector:()=>pw}})('sintetico','clave-sintetica',enviar);
+    return {estado,escrito:user.value+pw.value,envios};
+  };
+  assert.deepEqual(probar(),{estado:'enviado',escrito:'sinteticoclave-sintetica',envios:1});
+  for(const action of [null,'','/cas/login','https://sso.uc.cl/cas/login'])assert.equal(probar({action}).estado,'enviado',String(action));
+  assert.deepEqual(probar({enviar:false}),{estado:'form',escrito:'',envios:0},'si la UC la rechazó no se escribe de nuevo');
+  for(const href of ['https://portal.uc.cl/x','http://sso.uc.cl/cas/login','https://sso.uc.cl.ejemplo.com/','https://sso.uc.cl:8443/','about:blank'])
+    assert.deepEqual(probar({href}),{estado:'otro-sitio',escrito:'',envios:0},href);
+  for(const caso of [{action:'https://ejemplo.com/'},{action:'http://sso.uc.cl/cas/login'},{action:'//ejemplo.com/x'},{action:'javascript:0'},{formaction:'https://ejemplo.com/'}])
+    assert.deepEqual(probar(caso),{estado:'otro-destino',escrito:'',envios:0},JSON.stringify(caso));
+  assert(/case "otro-sitio":[\s\S]{0,220}intentosLogin = max\(0, self\.intentosLogin - 1\)/.test(leer('ios/App/App/PortalUCPlugin.swift')),'esperar a que cargue el login no gasta el único intento');
+});
+
 if(process.platform==='darwin'&&fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPolitica.swift'))){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'gh-portal-uc-'));
   try{
