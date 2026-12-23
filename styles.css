@@ -1233,6 +1233,10 @@ button,[role="button"],a{touch-action:manipulation;}
 .settings-cerrar:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px;}
 .modal-label{font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--fg3);margin-bottom:6px;display:block;}
 .modal-input{margin-bottom:14px;}
+/* Sala de la prueba (web y app): su propia fila bajo la fecha y la hora, en la
+   misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
+input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
+input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
 input#m-ramo-seccion[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
 /* La calculadora dice «corrige el dato marcado»: el campo ya llevaba aria-invalid, pero nada lo mostraba (#1376). */
 input.modal-input[id^="calc-app-"][aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red),transparent 84%);}
@@ -10583,10 +10587,6 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa .agente-datos-lista .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 .app-nativa .agente-marca-efecto{margin:12px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;font-size:0.9375rem;line-height:1.45;color:var(--fg);}
 
-/* Sala de la prueba (solo app): su propia fila bajo la fecha y la hora, en la
-   misma caja. `input[type="text"]` gana a una clase sola, por eso va junto. */
-.app-nativa input[type="text"].campo-sala-evaluacion{flex:1 1 100%;min-width:0;min-height:44px;}
-.app-nativa input[type="text"].campo-sala-evaluacion:disabled{opacity:.55;cursor:not-allowed;}
 
 
 
