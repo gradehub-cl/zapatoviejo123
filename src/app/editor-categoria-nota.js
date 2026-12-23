@@ -1,3 +1,13 @@
+// Donde la universidad pone letras (UC D/A/R, UDP AD/AP/RP), la evaluación de una
+// sola nota la pide también en su hoja: la fila abre el teclado numérico, que es
+// lo que casi siempre hace falta, y ahí no hay letras.
+function campoNotaHojaHTML(r,cat){
+  if(!conceptosNota().length||cat.slots>1||!(cat.directNota||seVeComoNotaSola(r,cat))||puntajeDeCategoria(r,cat))return '';
+  const n=(cat.notas||[])[0];
+  return `<label class="modal-label" for="m-nota-val">${etiquetaNotaEntrada()}</label>
+    <div class="modal-input"><input type="text" inputmode="${inputModeNota()}" autocapitalize="characters" autocomplete="off" id="m-nota-val" value="${n&&n.valor!=null?esc(textoCalificacionNota(n)):''}" placeholder="${ejemploNotaEntrada()}" aria-describedby="m-nota-val-error" data-al-escribir="limpiarErrorCampo" data-args-al-escribir="${argsAccion('m-nota-val','m-nota-val-error')}"/></div>
+    <p id="m-nota-val-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>`;
+}
 function openEditCatModal(catId){
   const r=S.ramos.find(x=>x.id===currentRamoId);
   const cat=r.categorias.find(c=>c.id===catId);
@@ -9,6 +19,7 @@ function openEditCatModal(catId){
     <label class="modal-label">Nombre</label>
     <div class="modal-input"><input type="text" id="m-cat-name" value="${esc(cat.nombre)}" maxlength="${NOMBRE_MAX}" autocomplete="off" aria-describedby="m-cat-error"/></div>
     <p id="m-cat-error" role="alert" hidden style="margin:-6px 0 10px;font-size:0.8125rem;color:var(--red);"></p>
+    ${campoNotaHojaHTML(r,cat)}
     ${pesoControlHTML(cat.peso,catId)}
     ${cat.slots>1?'':`<label class="modal-label" style="display:flex;min-height:44px;align-items:center;gap:10px;text-transform:none;font-weight:500;letter-spacing:0;cursor:pointer;margin:2px 0 14px;line-height:1.35;${(cat.notas||[]).length>1?'opacity:.55;cursor:not-allowed;':''}">
       <input type="checkbox" id="m-cat-varias" ${comoLista?'checked':''} ${(cat.notas||[]).length>1?'disabled':''} style="width:18px;height:18px;flex-shrink:0;accent-color:var(--primary);"/>
@@ -31,8 +42,10 @@ function openEditCatModal(catId){
   if(varias&&filaCantidad)varias.addEventListener('change',()=>{filaCantidad.hidden=!varias.checked;if(!varias.checked)pintarFechasCasillas(r,cat,null);});
   const cantidad=document.getElementById('m-cat-cantidad');
   if(cantidad)cantidad.addEventListener('input',()=>{const n=parseInt(cantidad.value,10);pintarFechasCasillas(r,cat,n>=2&&n<=CANTIDAD_VARIAS_MAX&&n>=(cat.notas||[]).length?n:null);});
-  setTimeout(()=>{const i=document.getElementById('m-cat-name');i.focus();i.select();},100);
-  document.getElementById('m-cat-name').addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditCat(catId);});
+  // En el teléfono no se abre el teclado solo: tapaba la fecha y la nota, que es
+  // a lo que casi siempre se viene. Con mouse el nombre parte seleccionado.
+  if(punteroDeMouse())setTimeout(()=>{const i=document.getElementById('m-cat-name');i.focus();i.select();},100);
+  ['m-cat-name','m-nota-val'].forEach(id=>document.getElementById(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditCat(catId);}));
   document.getElementById('m-cat-name').addEventListener('input',()=>{if(editCatError){editCatError='';limpiarErrorCampo('m-cat-name','m-cat-error');}});
 }
 function confirmEditCat(catId){
@@ -47,9 +60,17 @@ function confirmEditCat(catId){
   const casilla=document.getElementById('m-cat-varias');
   const varias=cat.slots>1||(casilla&&!casilla.disabled?casilla.checked:cat.directNota===false);
   const cantidad=varias&&!(cat.slots>1)?leerCantidadVarias(cat,listaAbiertaPermitida(r,cat)):null;if(cantidad===false)return false;
+  const campoNota=document.getElementById('m-nota-val'),rawNota=campoNota?campoNota.value.trim():'';
+  const notaCambio=!!campoNota&&rawNota!==campoNota.defaultValue,valNota=notaCambio?leerCalificacionHoja(rawNota):null;
+  if(valNota===undefined)return false;
   const reglas=leerReglasEvaluacionModal(r,varias,cantidad||cat.slots);if(!reglas)return false;
   guardarReglasEvaluacionEditor(r,cat,reglas);
   cat.nombre=name;cat.peso=peso;marcarFechaUsuarioSiCambio(cat,fecha,leerHora('m-cat'));marcarOrigenCompartido(cat,'m-cat');asignarSalaEvaluacion(cat,leerSala('m-cat'));
+  if(notaCambio){
+    cat.notas=Array.isArray(cat.notas)?cat.notas:[];
+    if(cat.notas[0])asignarCalificacionNota(cat.notas[0],rawNota,valNota);
+    else if(valNota!==null)cat.notas.push(asignarCalificacionNota({id:uid(),nombre:name,peso:1},rawNota,valNota));
+  }
   const notaDirecta=(cat.notas||[])[0];
   aplicarRecorreccion(notaDirecta);
   // La casilla no existe en las de casillas fijas (`slots`), y viene desactivada
@@ -58,6 +79,7 @@ function confirmEditCat(catId){
   if(casilla&&!casilla.disabled)cat.directNota=!casilla.checked;
   if(cantidad)fijarCantidadVarias(r,cat,cantidad);
   if(cat.slots>1)guardarFechasCasillas(r,cat);
+  if(notaCambio&&valNota!==null)showToast(lecturaDespuesDeNota(r));
   save();track('edit_categoria',{tiene_fecha:!!fecha,varias_notas:cat.directNota===false||cat.slots>1,con_cantidad:!!cantidad});closeModal();renderRamo();
   // La Agenda vive en otra pantalla y no se enteraba: al quitarle la fecha a una
   // evaluación seguía apareciendo ahí hasta que algo más la redibujara. El peso
@@ -223,7 +245,8 @@ function openEditNotaModal(catId,notaId){
       <button class="btn-confirm" id="m-edit-nota-btn" data-accion="confirmEditNota" data-args="${argsAccion(String(catId),String(notaId))}">Guardar</button>
     </div>`;
   openModal();
-  enfocarEnHoja(document.getElementById('m-nota-name'));
+  if(punteroDeMouse())enfocarEnHoja(document.getElementById('m-nota-name'));
+  ['m-nota-name','m-nota-val'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')confirmEditNota(catId,notaId);}));
   document.getElementById('m-nota-val').addEventListener('input',()=>limpiarErrorCampo('m-nota-val','m-nota-val-error'));
   document.getElementById('m-nota-name').addEventListener('input',()=>{if(editNotaError){editNotaError='';limpiarErrorCampo('m-nota-name','m-nota-error');}});
 }

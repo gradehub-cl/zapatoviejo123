@@ -64,7 +64,7 @@ console.log('\n=== La Agenda se entera al toque ===');
 // Sin esto la evaluación seguía apareciendo en la Agenda después de quitarle la
 // fecha, hasta que otra cosa la redibujara.
 chk('editar una evaluación vuelve a pintar la Agenda',
-  /function confirmEditCat[\s\S]{0,2000}renderAgenda\(\)/.test(app));
+  /function confirmEditCat[\s\S]{0,3000}renderAgenda\(\)/.test(app));
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);
