@@ -22,7 +22,8 @@ const horas=(p,id)=>p.evals.find(x=>x.e.ramo.id===id)?.horas||0;
 
 const total=(p,id)=>{const x=p.evals.find(x=>x.e.ramo.id===id);return x?x.horas+x.luego:0;};
 console.log('\n=== El reparto es el mejor posible (contra todas las combinaciones) ===');
-let semilla=7;const azar=n=>{semilla=(semilla*1103515245+12345)%2147483648;return Math.floor(semilla/2147483648*n);};
+// mulberry32: el generador anterior pasaba de 2^53 y repetía los mismos casos.
+const rnd=(()=>{let e=7;return ()=>{e=e+0x6D2B79F5|0;let t=Math.imul(e^e>>>15,1|e);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};})(),azar=n=>Math.floor(rnd()*n);
 const utilidad=(t,h)=>{let u=0;for(let k=0;k<h;k++)u+=t.valor/(t.previas+k+2);return u;};
 let peor=0,malos=0;
 for(let caso=0;caso<300;caso++){
