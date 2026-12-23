@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{webcrypto}=require('node:crypto');
 const root=path.join(__dirname,'..'),leer=f=>fs.readFileSync(path.join(root,f),'utf8'),nodo={style:{setProperty(){},removeProperty(){}},classList:{add(){},remove(){},contains(){return false}},addEventListener(){},appendChild(){},querySelector(){return this},querySelectorAll(){return[]},setAttribute(){},removeAttribute(){}};
 const ctx={console,crypto:webcrypto,Uint8Array,TextDecoder,TextEncoder,Blob,setTimeout,clearTimeout,window:{addEventListener(){},matchMedia:()=>({matches:true,addEventListener(){}})},document:{getElementById:()=>nodo,addEventListener(){},createElement:()=>nodo,documentElement:nodo,body:nodo,querySelector:()=>nodo},localStorage:{getItem(){return null},setItem(){},removeItem(){}},navigator:{},location:{},currentUser:{id:'00000000-0000-4000-8000-000000000001'}};
-vm.createContext(ctx);vm.runInContext(leer('data.js')+'\n'+leer('engine.js')+'\n'+leer('app.js'),ctx);const run=s=>vm.runInContext(s,ctx);
+vm.createContext(ctx);vm.runInContext(leer('data.js')+'\n'+leer('engine.js')+'\n'+leer('app.js')+'\n'+leer('hojas.js'),ctx);const run=s=>vm.runInContext(s,ctx);
 const pdf=new Blob(['%PDF-1.4\n PDF sintético']);
 const lector=texto=>({getDocument:()=>({promise:Promise.resolve({numPages:2,getPage:async()=>({getTextContent:async()=>({items:texto?[{str:'Evaluación sintética 100%',transform:[1,0,0,1,10,10]}]:[]})}),destroy(){}})})});
 (async()=>{
