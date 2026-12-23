@@ -172,8 +172,11 @@ function armadorPuntaje(elegidos,pref){
   return {diasFijos:fijosPorDia.size,diasTotales:dias.size,ventanas,avisos,
     profesPreferidos:elegidos.filter(g=>g.preferido).length};
 }
+// Primero lo que se puede tomar: una semana más corta no sirve si una sección
+// no tiene cupos (toma 2027-1). Sin dato de cupos no se castiga.
+function armadorSinCupos(x){return x.avisos.filter(a=>a.tipo==='sin_cupos').length;}
 function armadorComparar(a,b){
-  return a.diasFijos-b.diasFijos||a.diasTotales-b.diasTotales||a.ventanas-b.ventanas
+  return armadorSinCupos(a)-armadorSinCupos(b)||a.diasFijos-b.diasFijos||a.diasTotales-b.diasTotales||a.ventanas-b.ventanas
     ||a.avisos.length-b.avisos.length||b.profesPreferidos-a.profesPreferidos||(a.clave<b.clave?-1:a.clave>b.clave?1:0);
 }
 function armadorCumpleFija(fila,fija){

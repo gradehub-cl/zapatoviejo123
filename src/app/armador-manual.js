@@ -153,7 +153,7 @@ function armadorManualTraer(ramos,sigue=false){
   _manual.activo=_manual.ramos[0]?.sigla||null;
 }
 function armadorManualVolverHTML(){
-  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>`;
+  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>${_proximoHayOferta.falta&&proximoPuedePegar()?'<button type="button" class="px-enlace am-volver" data-pb="abrir">Pegar desde BuscaCursos</button>':''}`;
 }
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
