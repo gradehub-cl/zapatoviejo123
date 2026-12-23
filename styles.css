@@ -2486,11 +2486,9 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .modal-sheet:has(.sim-cats) .modal-btns{flex:none;margin-top:0;}
 .modal-sheet:has(.sim-cats) .modal-btns button{min-height:48px;}
 .modal-sheet:has(.sim-cats) #sim-commit-btn:not(:disabled){background:var(--primary);color:var(--primary-fg);}
-/* Con el teclado abierto, el resumen fijo no dejaba alto para la lista y se
-   escribía sin ver el campo: se desplaza la hoja entera. 640 px cubre lo que
-   queda con teclado hasta en el iPhone más grande (unos 610); sin teclado, el
-   más chico mide 667. */
-@media(max-width:767px) and (max-height:640px){
+/* Con el teclado abierto en un teléfono bajo, el resumen fijo no dejaba alto
+   para la lista y se escribía sin ver el campo: se desplaza la hoja entera. */
+@media(max-width:767px) and (max-height:520px){
   .modal-sheet:has(.sim-cats){overflow-y:auto;}
   .modal-sheet:has(.sim-cats) #modal-content{flex:none;}
   .sim-cats{flex:none;overflow:visible;}
@@ -10431,6 +10429,26 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
   .app-nativa body:not(.ramo-drag-active) .scroll .home-clases-card:active,
   .app-nativa body:not(.ramo-drag-active) .scroll .home-academic-row:active,
   .app-nativa body:not(.ramo-drag-active) .scroll .sim-global-cta:active{transition-delay:70ms;}
+  /* WebKit mantiene :active mientras dura el arrastre: apenas la lista se mueve,
+     la fila vuelve a su reposo. La clase la pone experiencia-nativa.js. */
+  .app-nativa.nativa-desplazando body .scroll .ag-row:active,
+  .app-nativa.nativa-desplazando body .scroll .ag-priority-card:active,
+  .app-nativa.nativa-desplazando body .scroll .insight-card:active,
+  .app-nativa.nativa-desplazando body .scroll .stat-card:active,
+  .app-nativa.nativa-desplazando body .scroll .eval-row:active,
+  .app-nativa.nativa-desplazando body .scroll .eval-group:active,
+  .app-nativa.nativa-desplazando body .scroll .home-clases-card:active,
+  .app-nativa.nativa-desplazando body .scroll .home-academic-row:active,
+  .app-nativa.nativa-desplazando body .scroll .sim-global-cta:active{transform:none;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body .scroll .ramo-row:not(.tiene-clase-apoyo):active,
+  .app-nativa.nativa-desplazando body .scroll .eval-group-hd:active{background:transparent;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body .scroll .ramo-row:active .ramo-band{transform:scaleY(.6);filter:none;box-shadow:none;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body .scroll .ag-row:active>.ag-row-bar,
+  .app-nativa.nativa-desplazando body .scroll .ag-priority-card:active>.ag-priority-bar{transform:scaleY(.6);filter:none;box-shadow:none;transition-delay:0s;}
+  .app-nativa.nativa-desplazando body #home-insights .home-academic-row:active,
+  .app-nativa.nativa-desplazando body #screen-home .sim-global-cta:active{background:var(--card);}
+  .app-nativa.nativa-desplazando body #screen-home .home-clases-card:active{opacity:1;}
+  .app-nativa.nativa-desplazando body #screen-agenda .ag-event-priority-sec>.ag-priority-card:active{background:var(--card);}
 }
 .app-nativa #screen-auth,.app-nativa #screen-onboard,.app-nativa #screen-reset,.app-nativa #screen-app-error{overflow-y:auto;min-height:0;overscroll-behavior-y:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));}
 /* Onboarding en la app: la lista de universidades o carreras llega hasta el

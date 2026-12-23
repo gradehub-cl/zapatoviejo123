@@ -3,11 +3,11 @@ const leer=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 const codigo=leer('src/app/experiencia-nativa.js'),vib=leer('src/app/instalacion-nativa.js').match(/let _hapticaSeleccion=null;\nfunction vibrar\(tipo\)\{[\s\S]*?\n\}/)[0];
 function arnes(nativa=true){
  const eventos={},raf=[],llamadas=[],plugins={},ids={},clases=new Set();let ahora=1000,oscuro=false;
- const d={body:{},activeElement:null,documentElement:{classList:{contains:k=>clases.has(k),toggle:(k,v)=>v?clases.add(k):clases.delete(k)}},querySelector:()=>null,querySelectorAll:()=>[],getElementById:id=>ids[id]||null,addEventListener:(n,f)=>eventos[n]=f,createElement:()=>({className:'',hidden:false,setAttribute(){}})};
+ const d={body:{},activeElement:null,documentElement:{classList:{contains:k=>clases.has(k),toggle:(k,v)=>v?clases.add(k):clases.delete(k)}},querySelector:s=>s==='.app'?{}:null,querySelectorAll:()=>[],getElementById:id=>ids[id]||null,addEventListener:(n,f)=>eventos[n]=f,createElement:()=>({className:'',hidden:false,setAttribute(){}})};
  const w={innerHeight:800,visualViewport:{height:500,offsetTop:0,addEventListener:(n,f)=>eventos['vp-'+n]=f},Capacitor:{Plugins:plugins},addEventListener:(n,f)=>eventos['window-'+n]=f};
  plugins.StatusBar={setStyle:async x=>llamadas.push(['barra',x.style])};plugins.Keyboard={hide:async()=>llamadas.push(['ocultar-teclado']),setStyle:async x=>llamadas.push(['teclado',x.style]),addListener:async(n,f)=>eventos[n]=f};
  plugins.Haptics={notification:async x=>llamadas.push(['notification',x.type]),impact:async x=>llamadas.push(['impact',x.style]),selectionStart:async()=>llamadas.push(['start']),selectionChanged:async()=>llamadas.push(['seleccion'])};
- const ctx={window:w,document:d,navigator:{onLine:true},S:{onboardingDone:true},currentUser:{id:'sintetico'},currentTab:'home',getCacheOwner:()=> 'sintetico',Date:{now:()=>ahora},enAppNativa:()=>nativa,enAppIOS:()=>nativa,prefersDark:()=>oscuro,requestAnimationFrame:f=>raf.push(f),getComputedStyle:e=>e.css||{overflowY:'visible',fontSize:'16px'},MutationObserver:class{constructor(f){eventos.mutacion=f}observe(){}},setTimeout(){},clearTimeout(){}};
+ const ctx={window:w,document:d,navigator:{onLine:true},S:{onboardingDone:true},currentUser:{id:'sintetico'},currentTab:'home',getCacheOwner:()=> 'sintetico',Date:{now:()=>ahora},enAppNativa:()=>nativa,enAppIOS:()=>nativa,prefersDark:()=>oscuro,requestAnimationFrame:f=>raf.push(f),getComputedStyle:e=>e.css||{overflowY:'visible',fontSize:'16px'},MutationObserver:class{constructor(f){eventos.mutacion=f}observe(){}},ResizeObserver:class{constructor(f){eventos.tamano=f}observe(){}},setTimeout(){},clearTimeout(){}};
  vm.createContext(ctx);vm.runInContext(vib+'\n'+codigo,ctx);
  const run=s=>vm.runInContext(s,ctx);const cuadros=()=>{for(let f;f=raf.shift();)f();};
  return {ctx,eventos,llamadas,plugins,ids,d,w,clases,run,cuadros,avanzar:n=>ahora+=n,modo:v=>oscuro=v};
@@ -32,6 +32,9 @@ function arnes(nativa=true){
   const libre=b.run('Math.min(window.innerHeight,(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||window.innerHeight))');
   b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();
   assert.equal(pedidos[0].top,700-(libre-300-16),'sube lo que el teclado va a tapar');assert.equal(pedidos[0].behavior,'smooth');assert.equal(c.style.paddingBottom,'320px','y presta ese alto al final del contenido');
+  b.eventos['vp-resize']();assert.equal(c.style.paddingBottom,'320px','la hoja todavía no se achica: lo prestado sigue');
+  b.eventos.tamano();assert.equal(c.style.paddingBottom,'','ya achicada, lo devuelve');
+  b.eventos.keyboardDidHide();b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();assert.equal(c.style.paddingBottom,'320px');
   b.eventos.keyboardDidHide();assert.equal(c.style.paddingBottom,'','al irse lo devuelve');
   // La barra con «listo» solo con teclado numérico, que no tiene tecla de cierre.
   const barra=[];b.plugins.Keyboard.setAccessoryBarVisible=async o=>barra.push(o.isVisible);
@@ -39,6 +42,7 @@ function arnes(nativa=true){
   b.eventos.focusin({target:campoDe('decimal')});b.eventos.focusin({target:campoDe('decimal')});const texto=campoDe('');b.eventos.focusin({target:texto});
   assert.deepEqual(barra,[true,false]);assert.equal(texto.enterKeyHint,'done');
  }
+ a.eventos.scroll();assert(a.clases.has('nativa-desplazando'),'al moverse la lista la fila pierde el realce');a.eventos.touchstart();assert(!a.clases.has('nativa-desplazando'),'y el próximo toque vuelve a marcar');a.eventos.pointercancel();assert(a.clases.has('nativa-desplazando'));a.eventos.touchstart();
  const chico={style:{},matches:()=>true,css:{fontSize:'12px'}};a.eventos.focusin({target:chico});assert.equal(chico.style.fontSize,'16px');
  const caja={prepend(el){a.ids[el.id]=el;el.parentElement=this}};a.ids['screen-home']={querySelector:()=>caja};a.w.navigator=a.ctx.navigator;a.ctx.navigator.onLine=false;a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,false);a.ctx.getCacheOwner=()=> 'otro';a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,true,'no informa una copia como propia si cambia el dueño');
  a.plugins.Haptics.notification=()=>Promise.reject(Error('sin motor'));a.run("vibrar('nota')");await new Promise(setImmediate);delete a.plugins.Haptics;a.run("vibrar('nota')");
