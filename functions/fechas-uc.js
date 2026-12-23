@@ -14,7 +14,7 @@ const FUENTE='https://registration9.uc.cl/StudentRegistrationSsb/ssb/searchResul
 const UA='GradeHubBot/1.0 (+https://gradehub.cl)';
 const MAX_NRC=10,MAX_CUERPO=500,MAX_BYTES=256*1024,ESPERA_MS=6000,PLAZO_MS=20000,PAUSA_MS=400;
 const TOPE_HORA=150,DIA=86400,BLOQUEO=12*3600;
-const LLAVE='https://gradehub.cl/_fechas-uc/';
+const LLAVE='https://gradehub.cl/_fechas-uc/v2/';
 const respuesta=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const error=(mensaje,status)=>respuesta({error:mensaje},status);
 // «2026-2» → 202622. La UC numera 20 el primer semestre, 22 el segundo y 24 el
@@ -27,17 +27,29 @@ const ENTIDADES={amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' ',aacute:'á',eacute:'é'
   Aacute:'Á',Eacute:'É',Iacute:'Í',Oacute:'Ó',Uacute:'Ú',Ntilde:'Ñ'};
 const texto=s=>String(s||'').replace(/&(#\d{1,5}|\w{2,8});/g,(m,k)=>k[0]==='#'?String.fromCharCode(+k.slice(1)):ENTIDADES[k]??m)
   .replace(/[<>\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
+// La UC escribe 05/10/2026 o 10/05/2026 según el idioma de quien pide (visto el
+// 2026-12-23: a un navegador en español le da el día primero y a este servidor,
+// el mes). Se pide en español y además se comprueba con todas las fechas de la
+// respuesta: las clases terminan un día mayor que 12, y eso lo decide. Si no se
+// puede saber, null: mejor sin fecha que con una equivocada.
+function diaPrimero(fmt){
+  const pares=fmt.flatMap(x=>[x?.meetingTime?.startDate,x?.meetingTime?.endDate]).map(s=>/^(\d{2})\/(\d{2})\/\d{4}$/.exec(s||'')).filter(Boolean);
+  const dia=pares.some(p=>+p[1]>12),mes=pares.some(p=>+p[2]>12);
+  return dia===mes?null:dia;
+}
 // Una prueba es una reunión de un solo día; las clases duran todo el semestre.
 // null: la respuesta no tiene la forma esperada. Función pura.
 export function fechasDeSeccion(datos){
   if(!datos||!Array.isArray(datos.fmt))return null;
+  if(!datos.fmt.length)return [];
+  const primero=diaPrimero(datos.fmt);if(primero===null)return null;
   const out=[];
   for(const x of datos.fmt){
     const t=x&&x.meetingTime;if(!t||!t.startDate||t.startDate!==t.endDate)continue;
     const f=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t.startDate),h=/^([01]\d|2[0-3])([0-5]\d)$/.exec(t.beginTime||'');
     const nombre=texto(t.meetingTypeDescription);
     if(!f||!nombre)continue;
-    const fecha=`${f[3]}-${f[2]}-${f[1]}`,d=new Date(fecha+'T12:00:00Z');
+    const fecha=`${f[3]}-${primero?f[2]:f[1]}-${primero?f[1]:f[2]}`,d=new Date(fecha+'T12:00:00Z');
     if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==fecha)continue;
     if(out.some(o=>o.nombre===nombre&&o.fecha===fecha))continue;
     out.push({nombre,fecha,hora:h?h[1]+':'+h[2]:null});
@@ -78,7 +90,7 @@ async function leer(request,{pedir,cache,pausa,ahora}){
     primera=false;leidas++;await guardar(hora,leidas,3600);
     let lista=null;
     try{
-      const r=await pedir(`${FUENTE}?term=${termino}&courseReferenceNumber=${nrc}`,{redirect:'manual',signal:AbortSignal.timeout(ESPERA_MS),headers:{Accept:'application/json','User-Agent':UA}});
+      const r=await pedir(`${FUENTE}?term=${termino}&courseReferenceNumber=${nrc}`,{redirect:'manual',signal:AbortSignal.timeout(ESPERA_MS),headers:{Accept:'application/json','Accept-Language':'es-CL,es;q=0.9','User-Agent':UA}});
       const cuerpo=r.status===200?await r.text():'';
       if(r.status!==200&&r.body)await r.body.cancel();
       // Un 403, un 429 o una página en vez de los datos: nos están frenando.
