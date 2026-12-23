@@ -17,6 +17,10 @@ const DATOS={fmt:[reunion('C&aacute;tedra','01/03/2027','0820','30/06/2027'),reu
   const lista=usar('fechasDeSeccion')(DATOS);
   chk('solo reuniones de un día, sin repetidas ni fechas imposibles, en orden',JSON.stringify(lista)===JSON.stringify([
     {nombre:'Interrogación 1',fecha:'2027-04-12',hora:'17:30'},{nombre:'Examen',fecha:'2027-06-25',hora:null}]));
+  const mesPrimero={fmt:DATOS.fmt.filter(x=>x.meetingTime.startDate!=='31/02/2027').map(x=>{const v=s=>s.replace(/^(..)\/(..)/,'$2/$1');const t=x.meetingTime;return {meetingTime:{...t,startDate:v(t.startDate),endDate:v(t.endDate)}};})};
+  chk('si la UC escribe el mes primero, son las mismas fechas',JSON.stringify(usar('fechasDeSeccion')(mesPrimero))===JSON.stringify(lista));
+  chk('si no se sabe cuál es el día, no se propone nada',usar('fechasDeSeccion')({fmt:[reunion('Interrogación 2','05/10/2026','1730')]})===null
+    &&usar('fechasDeSeccion')({fmt:[reunion('Examen','30/11/2026'),reunion('Examen','11/30/2026')]})===null);
   chk('una respuesta con otra forma no se toma como «sin fechas»',usar('fechasDeSeccion')({})===null&&usar('fechasDeSeccion')({fmt:[]}).length===0);
   chk('períodos: semestres y TAV',usar('terminoUC')('2026-2')==='202622'&&usar('terminoUC')('2027-1')==='202720'&&usar('terminoUC')('2026-3')==='202624'&&usar('terminoUC')('2027-v')===null);
 
@@ -36,7 +40,7 @@ const DATOS={fmt:[reunion('C&aacute;tedra','01/03/2027','0820','30/06/2027'),reu
   chk('pedidos raros o de más de 10 secciones: 400 y no se toca la UC',estados.every(s=>s===400)&&!f.uc().length);
   f=armar(bien);r=await traer(pedido({periodo:'2027-1',nrcs:[12345,12345,12346]}),f);let d=await r.json();
   chk('una lectura por sección',r.status===200&&f.uc().length===2&&d.fechas[12345].length===2&&!d.faltan.length);
-  chk('a la UC solo le llegan período y NRC, sin la sesión de la persona',f.uc().every(x=>/\?term=202720&courseReferenceNumber=1234[56]$/.test(x.url)&&!x.opt.headers.Authorization));
+  chk('a la UC solo le llegan período y NRC, sin la sesión de la persona',f.uc().every(x=>/\?term=202720&courseReferenceNumber=1234[56]$/.test(x.url)&&!x.opt.headers.Authorization&&/^es/.test(x.opt.headers['Accept-Language'])));
   f=armar(bien);r=await traer(pedido({periodo:'2027-1',nrcs:[12345,12346]}),f);
   chk('la siguiente persona sale de lo guardado: cero lecturas',r.status===200&&!f.uc().length);
 
@@ -53,7 +57,7 @@ const DATOS={fmt:[reunion('C&aacute;tedra','01/03/2027','0820','30/06/2027'),reu
   chk('frenados, lo ya guardado se sigue sirviendo',r.status===200&&!f.uc().length);
 
   guardados.clear();
-  const t=Date.now();guardados.set('https://gradehub.cl/_fechas-uc/hora/'+Math.floor(t/36e5),'149');
+  const t=Date.now();guardados.set('https://gradehub.cl/_fechas-uc/v2/hora/'+Math.floor(t/36e5),'149');
   f=armar(bien);r=await traer(pedido({periodo:'2027-1',nrcs:[40001,40002]}),f,{ahora:()=>t});d=await r.json();
   chk('hay un tope por hora',f.uc().length===1&&d.faltan.join()==='40002');
   r=await traer(pedido({periodo:'2027-1',nrcs:[40001]},{Origin:'capacitor://localhost'}),armar(bien));
