@@ -20,7 +20,9 @@ async function traerDePortalUC(destino){
   _portalUCAbierto=true;
   const cuenta=currentUser?.id,tenant=S.tenant,estado=S;
   try{
-    const r=await plugin.abrir({destino});
+    // El botón de la pantalla nativa usa el color principal del tema de la persona.
+    const tono=(()=>{try{const b=document.createElement('button');b.className='btn-primary';b.hidden=true;document.body.appendChild(b);const e=getComputedStyle(b),t={color:e.backgroundColor,colorTexto:e.color};b.remove();return t;}catch(e){return {};}})();
+    const r=await plugin.abrir({destino,...tono});
     if(currentUser?.id!==cuenta||S.tenant!==tenant||S!==estado)return null;
     if(!r||r.cancelado)return null;
     if(r.tipo==='texto'&&typeof r.texto==='string'&&r.texto.trim())return {tipo:'texto',texto:r.texto};

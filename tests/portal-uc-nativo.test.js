@@ -200,7 +200,10 @@ if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check
   assert(!/UserDefaults|Keychain|SecItem|URLSession|print\(|NSLog|os_log/.test(plugin),'la clave no se guarda, no se manda a ningún servidor y no se registra');
   assert(/private func terminar[\s\S]{0,160}borrarCredenciales\(\)/.test(plugin)&&plugin.includes('campoClave.isSecureTextEntry = true'),'se borra al cerrar');
   assert(plugin.includes('let enviar = intentosLogin == 0')&&plugin.includes('case "form" where !enviar:'),'si la UC rechaza la clave no se reintenta sola');
-  assert(plugin.includes('No pasa por GradeHub y no se guarda')&&plugin.includes('Prefiero entrar en la página de la UC'),'la pantalla lo dice y deja entrar en la página de la UC');
+  // Lucas, 23-12-2026: «Traer todo» entra solo con el formulario propio.
+  assert(plugin.includes('No pasa por GradeHub y no se guarda')&&plugin.includes('Es una función de GradeHub, no de la UC.'),'la pantalla dice a dónde va la clave y que no es de la UC');
+  assert(!plugin.includes('Prefiero entrar en la página de la UC'),'«Traer todo» ya no ofrece entrar en la página de la UC');
+  assert(/verClave\.widthAnchor\.constraint\(equalToConstant: 44\)/.test(plugin),'mostrar la clave mide 44 pt');
   const pbx=leer('ios/App/App.xcodeproj/project.pbxproj');
   for(const f of ['PortalUCPlugin.swift','PortalUCPolitica.swift'])assert(pbx.includes(f+' in Sources'));
   assert(leer('ios/App/App/MainViewController.swift').includes('registerPluginInstance(GradeHubPortalUCPlugin())'));
