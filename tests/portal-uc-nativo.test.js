@@ -54,6 +54,12 @@ await check('si cambia la cuenta mientras Mi UC está abierto, se descarta',asyn
   assert.equal(await p,null);
 });
 
+await check('la ruta que viaja en «pasos» va sin el identificador de la sesión',async()=>{
+  const c=contexto({plugin:{abrir:async()=>({tipo:'todo',ficha:'x',seguimiento:'',carga:'',pasos:'login:ok > seg:seguimientocurricular.uc.cl/avance/;jsessionid=ABC123.nodo1 > ficha:no'})}});
+  const r=await run(c,`traerDePortalUC('todo')`);
+  assert.doesNotMatch(r.pasos,/jsessionid|ABC123/);assert.match(r.pasos,/seg:seguimientocurricular\.uc\.cl\/avance\/ > ficha:no/);
+});
+
 await check('una sola ventana a la vez',async()=>{
   let fin,veces=0;const c=contexto({plugin:{abrir:()=>{veces++;return new Promise(r=>fin=r)}}});
   const a=run(c,`traerDePortalUC('miuc')`),b=await run(c,`traerDePortalUC('miuc')`);
@@ -269,6 +275,8 @@ assert(P.lecturaPermitida(URL(string:"https://seguimientocurricular.uc.cl/ficha"
 assert(P.esLoginUC(URL(string:"https://sso.uc.cl/cas/login")) && !P.esLoginUC(URL(string:"http://sso.uc.cl/cas/login")) && !P.esLoginUC(URL(string:"https://sso.uc.cl.evil.com/")) && !P.esLoginUC(URL(string:"https://portal.uc.cl/")))
 assert(P.usuarioUC(" jperez@uc.cl ") == "jperez" && P.usuarioUC("jperez@estudiante.uc.cl") == "jperez" && P.usuarioUC("jperez") == "jperez" && P.usuarioUC("a@gmail.com") == "a@gmail.com")
 assert(P.rutaVisible(URL(string:"https://mi.uc.cl/a/b?ticket=ST-123#x")) == "mi.uc.cl/a/b")
+let conSesion = URL(string:"https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml;jsessionid=ABC123.nodo1")
+assert(P.esAvance(conSesion) && P.rutaVisible(conSesion) == "seguimientocurricular.uc.cl/avance/avancecurricular.xhtml")
 assert(P.recortarTexto(String(repeating:"a", count: P.textoMax + 5)).0.count == P.textoMax)
 assert(P.esPdf(Data("%PDF-1.4".utf8)) && !P.esPdf(Data("<html>".utf8)))
 assert(!P.esPdf(Data("%PDF-".utf8) + Data(repeating: 0, count: P.pdfBytesMax)))

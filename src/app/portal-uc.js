@@ -27,7 +27,7 @@ async function traerDePortalUC(destino){
     if(r.tipo==='pdf'&&typeof r.base64==='string'&&r.base64)return {tipo:'pdf',archivo:blobDeBase64Pdf(r.base64)};
     if(r.tipo==='todo'){
       const txt=v=>typeof v==='string'&&v.trim()?v:'';
-      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),tomas:typeof leerTomasUC==='function'?leerTomasUC(txt(r.tomas)):[],pasos:typeof r.pasos==='string'?r.pasos.replace(/[^\w:>./ -]/g,'').slice(0,600):''};
+      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),tomas:typeof leerTomasUC==='function'?leerTomasUC(txt(r.tomas)):[],pasos:typeof r.pasos==='string'?r.pasos.replace(/;[^\s>]*/g,'').replace(/[^\w:>./ -]/g,'').slice(0,600):''};
       return todo.carga||todo.ficha||todo.seguimiento||todo.tomas.length?todo:null;
     }
     return null;
@@ -62,7 +62,7 @@ async function traerAvanceDePortalUC(){
     ({filas,omitidos,registro}=leerFichaPegada(r.texto)||leerAvanceCurricular(r.texto));
   }
   if(!vigente())return;
-  if(!filas.length){
+  if(!filas.length&&!copiarRegistroUC(registro)){
     decir('En esa página no encontramos ramos con nota. Abre «Ficha Académica Acumulada» o «Seguimiento Curricular» y toca «Traer esta página».');
     return;
   }
@@ -126,6 +126,13 @@ function copiarCanvasCursosUC(v){
   });
   return Object.keys(cursos).length?{periodo:v.periodo,cursos}:null;
 }
+// Cuántos enlaces traídos de Mi UC faltan por guardar entre los ramos que ya
+// están en el semestre: con todos al día no hay nada más que marcar, y el
+// enlace se perdía.
+function canvasMiUCPendientes(){
+  if(!_canvasMiUC||S.tenant!=='uc')return 0;
+  return (S.ramos||[]).filter(r=>{const s=siglaRamoCanvas(r);return s&&_canvasMiUC[s]&&urlCanvasDeRamo(r)!=='https://cursos.canvas.uc.cl/courses/'+_canvasMiUC[s];}).length;
+}
 // Se llama al guardar el semestre traído de Mi UC, antes de save().
 function guardarCanvasDeMiUC(){
   const cursos=_canvasMiUC;_canvasMiUC=null;
@@ -153,7 +160,7 @@ function htmlTraerTodoMiUC(estadoTexto,reintentar=false){
 }
 async function traerTodoDePortalUC(){
   if(!portalUCDisponible())return;
-  _miucTodo=null;_despuesHorarioMiUC=null;
+  _miucTodo=null;_despuesHorarioMiUC=null;_canvasMiUC=null;
   const modal=document.getElementById('modal-content');
   modal.innerHTML=htmlTraerTodoMiUC('Abriendo la página de la UC…');
   openModal();
@@ -178,7 +185,7 @@ async function traerTodoDePortalUC(){
   // Y la forma del texto (cuántas siglas y columnas), nunca su contenido.
   const forma=t=>t?`${(t.match(/^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}\b/gm)||[]).length}s/${(t.match(/\t/g)||[]).length}t/${t.length}c`:'-';
   const pasos=((typeof r.pasos==='string'?r.pasos.slice(0,600):'')+((r.ficha||r.seguimiento)&&!filas.length?` | ficha ${forma(r.ficha)} seg ${forma(r.seguimiento)}`:'')).trim();
-  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,tomas:r.tomas.length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,pasos});
+  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,tomas:(r.tomas||[]).length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,pasos});
   const porque=filas.length?'':(r.ficha||r.seguimiento)?'La UC mostró tu ficha, pero no pudimos leer ramos con nota en ella.'
     :/sin-programas/.test(pasos)?'La página de Avance Curricular de la UC respondió con un error y no cargó tus programas.'
     :/elegir-programa/.test(pasos)?'Tienes más de un programa en la UC: hay que elegirlo en la página.'
@@ -187,21 +194,21 @@ async function traerTodoDePortalUC(){
   // El registro de la UC (aprobados y PPA oficial) sale siempre de la ficha.
   // Los aprobados salen de la ficha; el PPA, de la ficha o, si ahí no viene,
   // de la tabla «Cumplimiento de Programa» del Seguimiento Curricular.
-  let registro=(lecturas.find(l=>l.registro)||{}).registro||null;
+  let registro=copiarRegistroUC((lecturas.find(l=>copiarRegistroUC(l.registro))||{}).registro);
   const ppaSeguimiento=registro&&registro.ppa?null:(typeof ppaDeFicha==='function'?ppaDeFicha(r.seguimiento):null);
   if(ppaSeguimiento)registro={aprobadas:registro?registro.aprobadas:[],ppa:ppaSeguimiento};
-  const planTomas=planTomasUC(r.tomas);
+  const planTomas=planTomasUC(r.tomas||[]);
   _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[]};
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
-    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> no los trajimos. ${esc(porque)}</li>`,
+    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> ${registro?'ninguno con nota. Sí trajimos lo que la UC da por aprobado o tu PPA oficial.':'no los trajimos. '+esc(porque)}</li>`,
     ...(planTomas.nuevas.length?[`<li><b>Tu toma de ramos:</b> ${esc(textoPlanTomasUC(planTomas))}</li>`]:[])
   ];
-  const detalle=!filas.length&&pasos?`<p class="settings-help miuc-detalle">Detalle para soporte: ${esc(pasos)}</p>`:'';
-  const hay=actuales||filas.length||planTomas.nuevas.length;
+  const detalle=!filas.length&&!registro&&pasos?`<p class="settings-help miuc-detalle">Detalle para soporte: ${esc(pasos)}</p>`:'';
+  const hay=actuales||filas.length||registro||planTomas.nuevas.length;
   modal.innerHTML=`<div class="modal-title">${hay?'Esto encontramos en Mi UC':'No encontramos ramos'}</div>
     <ul class="miuc-resumen">${lineas.join('')}</ul>
-    <p class="modal-desc">${hay?(filas.length?'Ahora los revisas: primero este semestre y después tus semestres pasados.':'Ahora revisas este semestre. Los semestres pasados los puedes traer después desde «Semestres anteriores».')+' <b>Todavía no guardamos nada.</b>':'Puede que tu Carga Académica esté vacía o que la UC no haya cargado la ficha. Puedes intentarlo de nuevo.'}</p>
+    <p class="modal-desc">${hay?(!actuales?'Ahora lo revisas.':filas.length||registro?'Ahora los revisas: primero este semestre y después tus semestres pasados.':'Ahora revisas este semestre. Los semestres pasados los puedes traer después desde «Semestres anteriores».')+' <b>Todavía no guardamos nada.</b>':'Puede que tu Carga Académica esté vacía o que la UC no haya cargado la ficha. Puedes intentarlo de nuevo.'}</p>
     ${detalle}
     <div class="modal-btns">
       <button type="button" class="btn-cancel" onclick="closeModal()">Cerrar</button>
@@ -213,15 +220,15 @@ function revisarTodoMiUC(){
   // Ya las vio en el resumen: se guardan con «Revisar y guardar».
   const tomas=t.tomas&&t.tomas.length?guardarTomasUC(t.tomas,'todo'):0;
   t.tomas=[];
-  if(!t.carga&&!t.filas.length){_miucTodo=null;closeModal();if(tomas)showToast(tomas===1?'Toma guardada':`${tomas} tomas guardadas`);return;}
+  if(!t.carga&&!t.filas.length&&!t.registro){_miucTodo=null;closeModal();if(tomas)showToast(tomas===1?'Toma guardada':`${tomas} tomas guardadas`);return;}
   const pasados=()=>{
     _despuesHorarioMiUC=null;_miucTodo=null;
-    if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'),t.registro);
+    if(t.filas.length||t.registro)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'),t.registro);
   };
   if(!t.carga){pasados();return;}
-  _despuesHorarioMiUC=t.filas.length?pasados:null;
-  _canvasMiUC=t.canvas||null;
+  _despuesHorarioMiUC=t.filas.length||t.registro?pasados:null;
   abrirImportarHorarioBuscacursos();
+  _canvasMiUC=t.canvas||null;
   const entrada=document.getElementById('m-horario-texto');
   if(!entrada){pasados();return;}
   entrada.value=t.carga;

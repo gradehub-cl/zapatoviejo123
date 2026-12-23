@@ -77,8 +77,8 @@ final class PortalUCPolitica {
 
     static boolean esCargaAcademica(String url) {
         URI u = uri(url);
-        return "portal.uc.cl".equals(host(u)) && u.getPath() != null
-            && u.getPath().toLowerCase(Locale.ROOT).equals("/web/comunidad-uc/carga-academica");
+        return "portal.uc.cl".equals(host(u))
+            && rutaLimpia(u).toLowerCase(Locale.ROOT).equals("/web/comunidad-uc/carga-academica");
     }
 
     static boolean esPortal(String url) {
@@ -88,8 +88,8 @@ final class PortalUCPolitica {
 
     static boolean esAvance(String url) {
         URI u = uri(url);
-        return "seguimientocurricular.uc.cl".equals(host(u)) && u.getPath() != null
-            && u.getPath().toLowerCase(Locale.ROOT).equals("/avance/avancecurricular.xhtml");
+        return "seguimientocurricular.uc.cl".equals(host(u))
+            && rutaLimpia(u).toLowerCase(Locale.ROOT).equals("/avance/avancecurricular.xhtml");
     }
 
     static boolean pareceCargaAcademica(String texto) {
@@ -97,12 +97,17 @@ final class PortalUCPolitica {
     }
 
     // A la web va el host y la ruta, sin consulta: ahí puede viajar el ticket CAS.
+    // Sin lo que va después de «;»: la UC puede poner ahí el identificador de la
+    // sesión («;jsessionid=…»), y esta ruta se muestra en pantalla.
+    private static String rutaLimpia(URI u) {
+        return u == null || u.getPath() == null ? "" : u.getPath().replaceAll(";[^/]*", "");
+    }
     static String rutaVisible(String url) {
         URI u = uri(url);
         String h = host(u);
         if (h.isEmpty()) return "";
-        String p = u.getPath();
-        return h + (p == null || p.isEmpty() ? "/" : p);
+        String p = rutaLimpia(u);
+        return h + (p.isEmpty() ? "/" : p);
     }
 
     static String recortar(String texto) {

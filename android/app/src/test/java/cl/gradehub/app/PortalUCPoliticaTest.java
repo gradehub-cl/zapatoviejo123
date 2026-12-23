@@ -35,6 +35,10 @@ public class PortalUCPoliticaTest {
         assertTrue(PortalUCPolitica.pareceCargaAcademica("MAT1620-2 Cálculo II"));
         assertFalse(PortalUCPolitica.pareceCargaAcademica("Bienvenido a Mi UC"));
         assertEquals("sso.uc.cl/cas/login", PortalUCPolitica.rutaVisible("https://sso.uc.cl/cas/login?ticket=ST-1"));
+        // El identificador de la sesión puede venir en la ruta: no sale, y la página se reconoce igual.
+        String conSesion = "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml;jsessionid=ABC123.nodo1";
+        assertTrue(PortalUCPolitica.esAvance(conSesion));
+        assertEquals("seguimientocurricular.uc.cl/avance/avancecurricular.xhtml", PortalUCPolitica.rutaVisible(conSesion));
         assertEquals(PortalUCPolitica.TEXTO_MAX, PortalUCPolitica.recortar("x".repeat(PortalUCPolitica.TEXTO_MAX + 5)).length());
         String envuelto = PortalUCPolitica.envolver("__gh1", PortalUCPolitica.SCRIPT_AVANCE, true);
         assertTrue(envuelto.contains("const consultar=true;"));
