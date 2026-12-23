@@ -2553,9 +2553,11 @@ button:focus-visible .agent-brand-peek{opacity:1;--agent-brand-y:0px;}
 .modal-sheet:has(.sim-cats) .modal-btns{flex:none;margin-top:0;}
 .modal-sheet:has(.sim-cats) .modal-btns button{min-height:48px;}
 .modal-sheet:has(.sim-cats) #sim-commit-btn:not(:disabled){background:var(--primary);color:var(--primary-fg);}
-/* Con el teclado abierto en un teléfono bajo, el resumen fijo no dejaba alto
-   para la lista y se escribía sin ver el campo: se desplaza la hoja entera. */
-@media(max-width:767px) and (max-height:520px){
+/* Con el teclado abierto, el resumen fijo no dejaba alto para la lista y se
+   escribía sin ver el campo: se desplaza la hoja entera. 640 px cubre lo que
+   queda con teclado hasta en el iPhone más grande (unos 610); sin teclado, el
+   más chico mide 667. */
+@media(max-width:767px) and (max-height:640px){
   .modal-sheet:has(.sim-cats){overflow-y:auto;}
   .modal-sheet:has(.sim-cats) #modal-content{flex:none;}
   .sim-cats{flex:none;overflow:visible;}
@@ -9522,6 +9524,9 @@ button.plc-fila[aria-pressed="true"]{font-weight:700;}
 .app-nativa body:has(#modal.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa body:has(.confirm-overlay.open) .app .screen>.scroll{overflow-y:hidden;}
 .app-nativa #modal .modal-sheet{overscroll-behavior-y:contain;scroll-padding:64px 0 24px;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);}
+/* El simulador ocupa la pantalla entera: con el tope de arriba le faltaban
+   74 pt y asomaba la barra de pestañas por debajo. */
+@media(max-width:767px){.app-nativa #modal .modal-sheet:has(.sim-cats){max-height:none;}}
 /* Calculadora de notas a pantalla completa. */
 @property --calc-progreso{syntax:"<percentage>";inherits:true;initial-value:0%;}
 .app-nativa #modal:has(.calc-pantalla){align-items:stretch;padding:0;}
