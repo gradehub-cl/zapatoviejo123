@@ -68,9 +68,8 @@ function repetirPestana(){
   if(volver){volver.click();return true;}
   return ['home','agenda','amigos','stats','perfil'].includes(currentTab)&&subirAlInicio();
 }
-if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typeof document!=='undefined'){
-  window.addEventListener('statusTap',subirAlInicio);
-  const barra=typeof document.getElementById==='function'&&document.getElementById('bottom-nav');
+if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
+  const barra=document.getElementById('bottom-nav');
   if(barra&&typeof barra.addEventListener==='function')barra.addEventListener('click',e=>{
     if(!e.defaultPrevented&&e.target.closest?.('.nav-item.active')&&repetirPestana()){e.stopPropagation();e.preventDefault();}
   },true);
@@ -89,6 +88,7 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'&&typ
   window.addEventListener('keyboardWillHide',()=>alTeclado(false));
   window.addEventListener('keyboardDidHide',()=>alTeclado(false));
   window.visualViewport?.addEventListener('resize',alFoco);
+  window.addEventListener('statusTap',subirAlInicio);
   document.addEventListener('invalid',avisoErrorNativo,true);
   // Solo un cambio de selección; pulsar un botón cualquiera no hace nada.
   document.addEventListener('click',e=>{
