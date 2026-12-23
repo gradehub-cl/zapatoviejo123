@@ -750,7 +750,7 @@ function renderRamo(){
     // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
     // tarjeta de arriba dependía de una respuesta del servidor y podía no
     // salir. El formulario revisa si ya tenemos ese programa antes de subir.
-    const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
+    const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
     const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
     const sub=avisoSeccion||(delCatalogo
       ? 'Ármalas con el programa del curso: el nombre de cada evaluación y su porcentaje.'
