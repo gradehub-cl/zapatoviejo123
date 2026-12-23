@@ -24,4 +24,24 @@ assert.match(filas,/12,5%/);
 assert.match(filas,/2 notas/);
 assert.match(filas,/87,5% · 1 nota</);
 assert.doesNotMatch(filas,/\d\.\d+%/);
+
+// La suma y el campo de peso del reporte también van con coma.
+const ids={};
+const doc={getElementById:id=>ids[id]||null};
+const ctx2={document:doc,reporteDraft:[],showToast(){},argsAccion:(...a)=>a.join(','),NOMBRE_MAX:60,MIN_EVALUACIONES_REPORTE:2};
+vm.createContext(ctx2);
+vm.runInContext(['r2','esc','pesoTexto','textoEstadoReporte','estadoReporte','pintarEstadoReporte'].map(fuente).join('\n')+'\nfunction estructuraParaConsenso(e){return e;}',ctx2);
+function suma(pesos){
+  ids['m-rep-suma']={};ids['m-rep-total']={};ids['m-rep-balance']={};
+  ctx2.reporteDraft=pesos.map((p,i)=>({nombre:'Eval '+i,peso:p}));
+  vm.runInContext('pintarEstadoReporte()',ctx2);
+  return ids['m-rep-suma'].textContent;
+}
+assert.equal(suma([33.33,33.33,33.33]),'99,99%');
+assert.equal(suma([12.5,80]),'92,5%');
+assert.equal(suma([50,50]),'100%');
+const srcReporte=fs.readFileSync(path.join(__dirname,'..','src','app','reportes-pauta.js'),'utf8');
+assert.match(srcReporte,/id="m-rep-peso-\$\{i\}"[^>]*value="\$\{pesoTexto\(e\.peso\)\}"/);
+assert.match(srcReporte,/id="m-rep-suma">\$\{pesoTexto\(estado\.total\)\}%/);
+assert.equal(ctx.pesoTexto(33.33),'33,33');
 console.log('reporte-propuestas-coma OK');
