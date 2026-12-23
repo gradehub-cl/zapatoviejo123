@@ -313,7 +313,8 @@ function calculoPara(ramos, tenant) {
   return motorCompartido.gh_crearCalculoRamo({
     normName: norm,
     copiarRecuperativo,
-    definicionPresetDelRamo: ramo => ramo && ramo.eximicion ? { eximicion: ramo.eximicion } : null,
+    definicionPresetDelRamo: ramo => ramo && (ramo.eximicion || ramo.redondeoPrograma)
+      ? { ...(ramo.eximicion ? { eximicion: ramo.eximicion } : {}), ...(ramo.redondeoPrograma ? { redondeo: ramo.redondeoPrograma } : {}) } : null,
     ramos: () => ramos,
     // Cada universidad redondea su nota oficial a su manera (ver
     // GH_REGLAS_NOTA_POR_TENANT en engine.js). Sin tenant, la regla común.

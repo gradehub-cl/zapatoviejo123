@@ -21,7 +21,7 @@ function elegirExigenciaRamo(valor){
 function camposNotaFinalRamo(r){
   if(esCuentaProfesor())return '';
   const modo=gh_modoRedondeoFinal(r)||'',oficial=notaRegistradaRamo(r);
-  const opciones=[['','Según mi universidad'],['normal','Normal'],['arriba','Hacia arriba'],['truncar','Truncar']];
+  const opciones=[['',redondeoDelPrograma(r)?.final?'Según el programa':'Según mi universidad'],['normal','Normal'],['arriba','Hacia arriba'],['truncar','Truncar']];
   return `<label class="modal-label" for="m-ramo-redondeo">Redondeo de la nota final</label>
     <div class="modal-input"><select id="m-ramo-redondeo" aria-describedby="m-ramo-redondeo-ayuda" style="min-height:44px;width:100%;padding:10px 13px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--border);border-radius:10px">${opciones.map(([v,n])=>`<option value="${v}"${v===modo?' selected':''}>${n}</option>`).join('')}</select></div>
     <p class="exigencia-ayuda" id="m-ramo-redondeo-ayuda">Se aplica a la décima de la nota final del ramo.</p>
