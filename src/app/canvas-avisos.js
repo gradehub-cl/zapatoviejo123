@@ -289,7 +289,7 @@ async function pintarAvisosCanvas(vista,ramoId){
       if(!vigente())return;
       if(conectado===false){limpiarAvisosCanvas(false);return;}
     }
-    caja.replaceChildren(nodoAvisoCanvas('p','No pudimos cargar los avisos de Canvas. Cierra esta pantalla y vuelve a abrirla para intentar de nuevo.'));caja.hidden=false;
+    pintarFalloCarga(caja,'los avisos de Canvas',()=>pintarAvisosCanvas(vista,ramoId));caja.hidden=false;
   }
 }
 

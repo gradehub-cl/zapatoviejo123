@@ -68,9 +68,10 @@ async function abrirMiEncuesta(){
   try{
     const {data,error}=await supabaseClient.rpc('mi_encuesta_activa');
     if(!encuestaSigue(uid,version))return;
-    if(error||!data){encuestaActiva=null;if(!sqlEncuestasAusente(error))showToast('La encuesta ya no está disponible.');return;}
+    if(error&&!sqlEncuestasAusente(error))throw error;
+    if(!data){encuestaActiva=null;if(!error)showToast('La encuesta ya no está disponible.');return;}
     encuestaActiva=data;closeModal();abrirHojaEncuesta(data);
-  }catch(e){if(encuestaSigue(uid,version))showToast('No pudimos abrir la encuesta. Intenta con conexión.',true);}
+  }catch(e){if(encuestaSigue(uid,version))showToast('No pudimos abrir la encuesta. Revisa tu conexión e intenta de nuevo.',true);}
 }
 let encuestaCerrarTecla=null,encuestaFocoAnterior=null;
 function cerrarHojaEncuesta(volverFoco=true){

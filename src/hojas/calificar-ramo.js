@@ -229,7 +229,10 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
   // El aviso reemplaza al esqueleto: sin su etiqueta ni sus medidas, para que
   // el lector de pantalla lea el mensaje y no «Cargando tu opinión».
   const aviso=caja.querySelector('[role=status]');if(esqueleto){aviso.removeAttribute('aria-label');aviso.className='rc-aviso-carga';}
-  aviso.textContent=errorCalificarRamo(e,'cargar');}return false;}
+  // Lo que no se arregla insistiendo se explica; lo demás se puede repetir ahí mismo.
+  const texto=errorCalificarRamo(e,'cargar');
+  if(texto.startsWith('No pudimos'))pintarFalloCarga(aviso,'tu opinión',()=>abrirCalificarRamo(r,{periodo,alVolver,desde}));
+  else aviso.textContent=texto;}return false;}
 }
 async function ofrecerCalificarRamoTrasProfesor(r){
  const c=contextoCalificarRamo(r);if(!c)return;
