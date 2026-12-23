@@ -558,7 +558,7 @@ function pintarElegirUsername(caja){
   // La primera vez: qué se gana, en tres líneas, y recién ahí el username
   // (como al empezar en Instagram o BeReal). Solo lo que esta cuenta tendrá.
   const beneficios=[
-    ['Quién está en la u','Y quién está libre ahora para juntarse.'],
+    ['Quién está en la U','Y quién está libre ahora para juntarse.'],
     ['Libres a la vez y turno','Cuándo coinciden y con quién llegas y te vas.'],
     ...(amigosGruposDisponible?[['Grupos de estudio',amigosCalendarioDisponible?'Salas reservadas y pruebas de todos en un calendario.':'Cuándo están todos libres.']]:[])
   ];
