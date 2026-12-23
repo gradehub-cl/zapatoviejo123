@@ -1,5 +1,6 @@
 
-function renderStats(){
+function renderStats(){return pintarConMemoria(dibujarStats);}
+function dibujarStats(){
   // En la app esta pestaña es «Ramos y profes» (ramos-profes.js).
   if(typeof ramosProfesActivo==='function'&&ramosProfesActivo()){refrescarHistorialHoja();renderRamosProfes();return;}
   const body=document.getElementById('stats-body');const g=gpa(S.ramos);

@@ -431,7 +431,25 @@ function gh_crearCalculoRamo(deps){
     // ese resultado, incluso cuando también fallan sus mínimos.
     return [{type:'group_min',catIds:[examen.id],nombre:examen.nombre,min:norma.min,cap:'self',efecto:'reemplazar'},...guardadas];
   }
+  // Memoria de un solo pintado. Inicio y Estadísticas preguntan por el mismo
+  // ramo unas diez veces seguidas (promedio, color, cierre, compuertas) y cada
+  // pregunta rehacía la cuenta entera: en un Android modesto era lo que más
+  // demoraba al cambiar de pestaña. Solo recuerda los ramos que se le entregan
+  // y solo mientras corre `pintar`, que no cambia notas: las copias que arman el
+  // simulador o la proyección se calculan siempre, y al terminar se olvida todo.
+  let memoriaPintado=null;
+  function conMemoriaDeCalculo(ramos,pintar){
+    if(memoriaPintado)return pintar();
+    memoriaPintado=new Map((ramos||[]).filter(r=>r&&typeof r==='object').map(r=>[r,null]));
+    try{return pintar();}finally{memoriaPintado=null;}
+  }
   function calculoRamoConCompuertas(r){
+    if(!memoriaPintado||!memoriaPintado.has(r))return calcularRamoConCompuertas(r);
+    let calculo=memoriaPintado.get(r);
+    if(!calculo){calculo=calcularRamoConCompuertas(r);memoriaPintado.set(r,calculo);}
+    return calculo;
+  }
+  function calcularRamoConCompuertas(r){
     const ausencias=estadoAusenciasJustificadas(r);
     const estructura=ausencias?ausencias.estructura:ramoToStructure(r);
     const notas=ausencias?ausencias.notas:gradesOf(r);
@@ -1046,7 +1064,7 @@ function gh_crearCalculoRamo(deps){
     // diciendo cuál está incumplida hoy.
     return conCompuertas(resolver(estructura,objetivo));
   }
-  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,modoRedondeoFinal,redondeoDelPrograma,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
+  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,modoRedondeoFinal,redondeoDelPrograma,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,conMemoriaDeCalculo,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={gh_crearCalculoRamo,gh_reglasNota,gh_notaOficial,gh_cumpleCompuerta,gh_bonusActivos,gh_notaDesdePuntaje,gh_tablaPuntaje};

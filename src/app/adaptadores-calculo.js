@@ -148,6 +148,12 @@ const calculoRamo=gh_crearCalculoRamo({
 });
 var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,estadoParaNotaNecesaria,notaNecesaria,notasPorUbicar}=calculoRamo;
 const {notaRegistradaRamo,promedioCalculadoRamo,modoRedondeoFinal,redondeoDelPrograma}=calculoRamo;
+// Pinta una pantalla calculando cada ramo guardado una sola vez (del semestre y
+// del historial). Ver conMemoriaDeCalculo en el motor.
+function pintarConMemoria(pintar){
+  const archivados=(S.historial||[]).flatMap(h=>h&&Array.isArray(h.ramos)?h.ramos:[]);
+  return calculoRamo.conMemoriaDeCalculo([...(S.ramos||[]),...archivados],pintar);
+}
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
   if(oficial===null)return fmtPromedio(v,r);
