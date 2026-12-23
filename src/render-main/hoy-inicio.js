@@ -1,0 +1,139 @@
+// ─── HOY, BAJO EL SALUDO DE INICIO (2026-12-23) ─────────────────────────────
+// Un dato útil al día, con lo que la persona ya tiene guardado. Entre el 23-11
+// y el 6-12, el 78 % de los días con visita terminaron en anotar una nota y solo
+// el 10 % pasó por la Agenda: sin nota nueva, Inicio decía lo mismo que ayer.
+//
+// Es una sola frase, sin tarjeta ni ícono. Lo que tiene fecha manda, en este
+// orden: prueba hoy o mañana, feriado mañana, clases que quedan hoy, prueba de
+// la semana. Sin nada de eso, rota una lectura por día: no cambia al volver a
+// dibujar. Si no hay nada cierto que decir, no sale. Nada se guarda ni se avisa, y no hay rachas.
+const HOY_DIAS_PRUEBA=7,HOY_SEMANA_MS=7*864e5;
+const hoyMinuscula=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const hoyDiasEntre=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+function hoyCuando(iso,dias){
+  if(dias===0)return 'Hoy';
+  if(dias===1)return 'Mañana';
+  const d=new Date(iso+'T12:00:00');
+  return `El ${TOMAS_DIAS[d.getDay()]} ${d.getDate()}`;
+}
+function hoyEvaluacion(eventos,hoy){
+  const e=eventos[0];
+  if(!e)return null;
+  const dias=hoyDiasEntre(hoy,e.fecha);
+  if(dias>HOY_DIAS_PRUEBA)return null;
+  const cuando=hoyCuando(e.fecha,dias)+(horaHorarioValida(e.hora)?` a las ${e.hora}`:'');
+  const mismoDia=eventos.filter(x=>x.fecha===e.fecha).length-1;
+  let extra='';
+  if(mismoDia)extra=`Ese día tienes ${mismoDia===1?'otra evaluación':`otras ${mismoDia} evaluaciones`}.`;
+  else if(ramoAvg(e.ramo)!==null){
+    // La misma cifra de la Agenda y los widgets, que nunca pide de menos.
+    const ir=notaParaIrConCuatro(e);
+    if(ir&&ir.nota)extra=`Con un ${notaConComa(ir.nota)} quedas aprobando el ramo.`;
+  }
+  const peso=pesoEventoAgenda(e);
+  if(!extra&&peso)extra=`Vale ${pesoTexto(peso)}% del ramo.`;
+  return {tipo:'evaluacion',dias,titulo:`${nombreEventoAgenda(e)} de ${e.ramo.nombre}`,detalle:`${cuando}. ${extra}`.trim(),ramoId:e.ramo.id};
+}
+function hoyFeriado(hoy){
+  const manana=new Date(Date.parse(hoy)+864e5),iso=manana.toISOString().slice(0,10),nombre=feriadoHorario(iso);
+  return nombre&&manana.getUTCDay()%6?{tipo:'feriado',titulo:'Mañana es feriado',detalle:`${nombre}.`}:null;
+}
+function hoyClases(ahora){
+  if(!(S.ramos||[]).some(r=>(r.horario||[]).length)||clasesTerminadasHorario(ahora))return null;
+  const {clasesHoy}=resumenHorarioClases(S.ramos,ahora,r=>periodoDeRamo(r));
+  const quedan=clasesHoy.filter(c=>Date.parse(c.finAt)>ahora.getTime()),c=quedan[0];
+  if(!c)return null;
+  const despues=quedan.length-1;
+  return {tipo:'clase',titulo:`${c.ramo}${Date.parse(c.inicioAt)<=ahora.getTime()?`, hasta las ${c.fin}`:` a las ${c.inicio}`}`,
+    detalle:[c.sala?`Sala ${c.sala.replace(/^sala\s+/i,'')}.`:'',despues?`Después te ${despues===1?'queda 1 clase':`quedan ${despues} clases`}.`:'Es tu última clase de hoy.'].filter(Boolean).join(' '),pestana:'agenda'};
+}
+// Cuánto necesita un ramo a medio camino. Calla cuando la cifra no se puede
+// decir en una frase: peso sin declarar, laboratorio, reglas condicionales.
+function hoyRamo(r){
+  const pct=ramoProgress(r).pct,avg=ramoAvg(r);
+  if(avg===null||!(pct>0&&pct<100)||calculoRamo.pesoSinDeclarar(r)||partesDelVinculo(r)||notaNecesariaCondicional(r)||reglaDescarteConCantidadAbierta(r))return null;
+  const n=notaNecesaria(r),e=escalaNotas();
+  if(n===null||n>e.max)return null;
+  const vas=`Vas ${fmtNotaRamo(r,avg)}, con ${pct}% evaluado.`,cifra=nfNecesaria(n);
+  if(n<=e.min)return {tipo:'margen',titulo:`Tienes margen en ${r.nombre}`,detalle:`Te alcanza con un ${cifra} en lo que queda. ${vas}`,ramoId:r.id};
+  return {tipo:'necesita',titulo:`Con un ${cifra} en lo que queda apruebas ${r.nombre}`,detalle:vas,ramoId:r.id};
+}
+// Solo cuando sube: si baja, ya lo dicen el promedio y su gráfico.
+function hoySubida(ahora){
+  const desde=ahora.getTime()-HOY_SEMANA_MS,puntos=modeloEvolucionStats().filter(p=>p.valor!==null);
+  const i=puntos.findIndex(p=>p.tiempo!==null&&p.tiempo>=desde);
+  if(i<1)return null;
+  const antes=fmtPromedioGeneral(puntos[i-1].valor),ultimo=puntos.at(-1).valor;
+  if(ultimo<=puntos[i-1].valor||fmtPromedioGeneral(ultimo)===antes)return null;
+  const mejor=puntos.slice(i).reduce((a,b)=>(b.delta||0)>(a.delta||0)?b:a);
+  return {tipo:'subida',titulo:`Tu promedio subió de ${antes} a ${fmtPromedioGeneral(ultimo)} en una semana`,detalle:`Lo que más ayudó: ${mejor.nombre} de ${mejor.ramo}.`,pestana:'stats'};
+}
+function hoyMejorNota(){
+  const puntos=modeloEvolucionStats();
+  if(puntos.length<4)return null;
+  const m=puntos.reduce((a,b)=>b.nota>=a.nota?b:a),r=S.ramos[m.ri];
+  return m.nota>escalaNotas().aprueba?{tipo:'mejor',titulo:`Tu mejor nota del semestre es un ${textoCalificacionNota({valor:m.nota})}`,detalle:`${m.nombre} de ${m.ramo}.`,ramoId:r&&r.id}:null;
+}
+function hoySemanasCargadas(eventos,hoy){
+  const n=eventos.filter(e=>hoyDiasEntre(hoy,e.fecha)<=14).length,e=eventos[0];
+  return n<2?null:{tipo:'quincena',titulo:`${n} evaluaciones en las próximas dos semanas`,detalle:`La primera: ${nombreEventoAgenda(e)} de ${e.ramo.nombre}, ${hoyMinuscula(hoyCuando(e.fecha,hoyDiasEntre(hoy,e.fecha)))}.`,pestana:'agenda'};
+}
+// Vacaciones: cuánto queda, solo con el calendario oficial de su universidad.
+function hoyVuelta(hoy){
+  const cal=typeof CALENDARIOS_ACADEMICOS!=='undefined'?CALENDARIOS_ACADEMICOS[S.tenant]:null;
+  const h=(cal?cal.hitos:[]).find(x=>x.desde>hoy&&/^Empiezan las clases (de|del) (alumnos antiguos|(primer|segundo) semestre)$/.test(x.texto));
+  const dias=h?hoyDiasEntre(hoy,h.desde):0;
+  if(!dias||dias>100)return null;
+  const d=new Date(h.desde+'T12:00:00');
+  return {tipo:'vuelta',titulo:dias===1?'Mañana empiezan las clases':`Quedan ${dias} días de vacaciones`,detalle:`Las clases empiezan el ${TOMAS_DIAS[d.getDay()]} ${d.getDate()} de ${TOMAS_MESES[d.getMonth()]}.`};
+}
+// Los semestres cerrados, del más nuevo al más viejo; el TAV va aparte.
+function hoyHistorial(){
+  return (S.historial||[]).filter(h=>h&&h.label&&Array.isArray(h.ramos)&&!/-v$/.test(codigoPeriodo(h.label)||'')).map(h=>({h,label:h.label,v:gpaHistorial(h)})).filter(x=>Number.isFinite(x.v));
+}
+function hoyMejorSemestre(){
+  const lista=hoyHistorial();
+  if(lista.length<2)return null;
+  const m=lista.reduce((a,b)=>b.v>a.v?b:a);
+  return {tipo:'mejor_semestre',titulo:m===lista[0]?`${m.label} fue tu mejor semestre`:`Tu mejor semestre sigue siendo ${m.label}`,detalle:`Promedio ${fmtPromedioGeneral(m.v)}. Llevas ${lista.length} semestres cerrados.`};
+}
+function hoyMejorRamo(){
+  const u=hoyHistorial()[0];
+  if(!u||u.h.ramos.length<2)return null;
+  const m=u.h.ramos.map(r=>({r,v:notaRamoParaResumen(r,u.h.ramos)})).filter(x=>Number.isFinite(x.v)).reduce((a,b)=>!a||b.v>a.v?b:a,null);
+  return m&&m.v>=escalaNotas().aprueba?{tipo:'mejor_ramo',titulo:`${m.r.nombre} fue tu mejor ramo de ${u.label}`,detalle:`Lo cerraste con un ${fmtNotaRamo(m.r,m.v)}.`}:null;
+}
+function lineaHoyInicio(ahora=new Date()){
+  if(esCuentaProfesor()||(typeof modoCentro==='function'&&modoCentro()))return null;
+  const hoy=fechaHorarioChile(ahora),dia=Math.floor(Date.parse(hoy)/864e5);
+  // Entre las que aplican hoy: con dos o más, nunca sale la de ayer.
+  const rotar=lecturas=>{const l=lecturas.filter(Boolean);return l[dia%l.length]||null;};
+  const ramos=S.ramos||[],mes=Number(hoy.slice(5,7)),verano=enVerano(ahora);
+  if(!ramos.length)return entreSemestresDisponible()&&!semestreEmpezadoSinRamos(S,ahora)?rotar([hoyVuelta(hoy),hoyMejorSemestre(),hoyMejorRamo()]):null;
+  const eventos=agendaEvents().filter(e=>estadoEventoAgenda(e,undefined,ahora)==='por_venir');
+  const prueba=hoyEvaluacion(eventos,hoy);
+  if(prueba&&prueba.dias<=1)return prueba;
+  // En enero y febrero, los ramos sin archivar son de un semestre que terminó.
+  // En diciembre y julio terminó para quien ya tiene todas sus notas.
+  const receso=!verano&&(mes<=2||semestreDeRamosTerminado(S,ahora)||(mes===12||mes===7)&&ramos.every(r=>ramoProgress(r).pct===100));
+  if(receso)return prueba||rotar([hoyVuelta(hoy),hoyMejorNota()]);
+  return hoyFeriado(hoy)||hoyClases(ahora)||prueba
+    ||rotar([hoySubida(ahora),...ramos.map(hoyRamo),hoySemanasCargadas(eventos,hoy),hoyMejorNota()]);
+}
+function renderHoyInicio(ahora=new Date()){
+  const caja=document.getElementById('home-hoy');if(!caja)return;
+  let x=null;
+  // Es un complemento: si un dato raro lo rompe, Inicio sigue igual.
+  try{x=lineaHoyInicio(ahora);}catch(e){console.warn('hoy-inicio',e);}
+  caja.hidden=!x;
+  const html=x?`<strong>${esc(x.titulo)}</strong><span>${esc(x.detalle)}</span>`:'',va=x&&(x.ramoId||x.pestana);
+  caja.innerHTML=!x?'':va?`<button type="button" class="home-hoy-linea">${html}</button>`:`<p class="home-hoy-linea">${html}</p>`;
+  if(va)caja.querySelector('button').onclick=()=>{track('hoy_inicio',{tipo:x.tipo});x.ramoId?openRamo(x.ramoId):showTab(x.pestana);};
+  // La misma prueba no se repite más abajo como «Próxima evaluación».
+  const abajo=document.getElementById('home-insights');
+  if(abajo&&x&&x.tipo==='evaluacion')abajo.style.display='none';
+}
+// Al volver a la app al otro día, la frase es la de hoy.
+if(typeof document!=='undefined'&&typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&typeof currentTab!=='undefined'&&currentTab==='home')renderHoyInicio();
+});
