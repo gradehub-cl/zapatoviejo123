@@ -5,9 +5,9 @@
 // toca ramos, notas ni historial.
 //
 // Qué se sabe y qué no, porque la pantalla lo tiene que decir:
-// - Prerrequisitos: solo la UC los publica por ramo (catalogo_uc_requisitos).
-//   En las demás se respeta el orden de la malla y las series («Inglés II»
-//   después de «Inglés I»); nada más se deduce.
+// - Prerrequisitos: la UC los publica por ramo (catalogo_uc_requisitos) y la UDD
+//   en sus programas (requisitosExtraDe). Un ramo sin fuente respeta el orden de
+//   la malla y las series («Inglés II» después de «Inglés I»); nada más se deduce.
 // - Electivos: las mallas no los nombran. Los pone la persona.
 // - En qué semestre se dicta: lo anunciado por la UC, lo visto en BuscaCursos
 //   (ramos_uc_periodos) o lo que marque la persona. Sin dato, ambos.
@@ -131,6 +131,14 @@ function planSemestreAnunciado(sigla){
   return sigla&&typeof UC_SEMESTRE_UNICO_2027!=='undefined'&&Object.hasOwn(UC_SEMESTRE_UNICO_2027,sigla)?UC_SEMESTRE_UNICO_2027[sigla]:null;
 }
 
+// Los de la malla propia, por clave de ramo: {pide:[nombres], exige:[textos]}.
+function planRequisitosMalla(estado){
+  return new Map(Object.entries((requisitosExtraDe(estado.tenant)||{})[estado.carrera]||{}).map(([nombre,texto])=>{
+    const partes=texto.split(';').filter(Boolean);
+    return [planClave(nombre),{pide:partes.filter(x=>x[0]!=='*'),exige:partes.filter(x=>x[0]==='*').map(x=>x.slice(1))}];
+  }));
+}
+
 // Período de cada semestre del plan: 0 → 2027-1, 1 → 2027-2…
 function planPeriodos(primero,n){
   const out=[primero];
@@ -160,6 +168,8 @@ function planEntrada(estado,fuentes={},suponer=new Set()){
     const eq=equivalencias.get(sigla),i=eq?pendientes.findIndex(r=>r.sigla&&eq.has(r.sigla)):-1;
     return i>=0?i:null;
   };
+  const deMalla=planRequisitosMalla(estado),yaEsta=new Set(todos.filter(r=>r.estado==='aprobado'||r.estado==='cursando').map(r=>r.clave));
+  const porNombre=nombre=>{const c=planClave(nombre);return indice.has(c)?indice.get(c):yaEsta.has(c)?true:null;};
   // Con casi todos los créditos se mide en créditos; si no, en cantidad de ramos.
   const conCreditos=pendientes.length>0&&pendientes.filter(r=>typeof r.creditos==='number').length>=pendientes.length*0.75;
   const electivo=PLAN_CREDITOS_ELECTIVO[estado.tenant]||6;
@@ -170,8 +180,9 @@ function planEntrada(estado,fuentes={},suponer=new Set()){
   const topeNormal=Math.max(base,...Object.values(porSemestre)),tope=guardado.carga&&!!guardado.porCreditos===conCreditos?guardado.carga:topeNormal;
   const tareas=pendientes.map(r=>{
     const ideal=Math.max(0,r.semestre-objetivo),fila=r.sigla&&(fuentes.requisitos||new Map()).get(r.sigla);
-    const leido=fila?requisitosLeer(fila.prerrequisitos):null;
-    let {req,externos}=leido?planRequisito(leido.arbol,resolver):{req:true,externos:[]};
+    const propio=deMalla.get(r.clave),exige=propio?propio.exige:[];
+    const leido=fila?requisitosLeer(fila.prerrequisitos):propio?{arbol:{tipo:'y',partes:propio.pide.map(sigla=>({tipo:'curso',sigla}))}}:null;
+    let {req,externos}=leido?planRequisito(leido.arbol,fila?resolver:porNombre):{req:true,externos:[]};
     const i=indice.get(r.clave);
     // Un catálogo que se cita a sí mismo por una equivalencia no frena.
     if(planMencionadas(req).includes(i))req=true;
@@ -183,10 +194,11 @@ function planEntrada(estado,fuentes={},suponer=new Set()){
     const marcada=guardado.dicta&&guardado.dicta[r.clave],anunciado=planSemestreAnunciado(r.sigla),visto=planSemestreVisto(r.sigla,fuentes.vistos);
     const pospuesto=guardado.desde&&guardado.desde[r.clave]?planDistancia(primero,guardado.desde[r.clave]):0;
     const x=typeof fuentes.dificultad==='function'?fuentes.dificultad(r):null;
-    return {...r,reprobado:r.reprobado||suponer.has(r.clave),creditosReales:r.creditos,creditos:peso(r),req,externos,porSerie,conRequisitos:!!leido,
+    return {...r,reprobado:r.reprobado||suponer.has(r.clave),creditosReales:r.creditos,creditos:peso(r),req,externos,exige,porSerie,conRequisitos:!!leido,
       restriccion:fila?requisitosTextoLimpio(fila.restricciones):'',ideal,pospuesto,
       // Sin prerrequisitos conocidos no se adelanta un ramo: no sabemos si puede.
-      desde:Math.max(pospuesto,rapido&&leido?0:ideal),
+      // Tampoco si además exige algo que no vemos, como un nivel de inglés.
+      desde:Math.max(pospuesto,rapido&&leido&&!exige.length?0:ideal),
       dicta:marcada==='ambos'?null:marcada===1||marcada===2?marcada:anunciado||visto,
       dictaPor:marcada?'tu':anunciado?'uc':visto?'buscacursos':null,
       aprueban:x&&Number.isFinite(x.aprueban)?x.aprueban:null,dificil:!!(x&&Number.isFinite(x.aprueban)&&x.aprueban<PLAN_APRUEBAN_DIFICIL)};

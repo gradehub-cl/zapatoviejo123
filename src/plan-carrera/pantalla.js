@@ -163,7 +163,7 @@ function planAjustesHTML(p){
   const g=planGuardado(),plan=p.plan,tope=plan.opciones.tope,n=g.electivos||0,[min,max]=planLimitesCarga(plan);
   const modo=(clave,texto)=>`<button type="button" data-pc="modo" data-pc-arg="${clave}" data-pc-id="modo-${clave}" aria-pressed="${(g.modo==='rapido'?'rapido':'malla')===clave}">${texto}</button>`;
   return `<details class="plc-plegable" data-pc-plegable="ajustes" ${p.abiertos.has('ajustes')?'open':''}><summary data-pc-id="ajustes">Ajustar el plan</summary>
-    ${p.tenant==='uc'?`<div class="plc-modos" role="group" aria-label="Ritmo">${modo('malla','Al ritmo de la malla')}${modo('rapido','Lo antes posible')}</div>`:''}
+    ${planConRequisitos(p)?`<div class="plc-modos" role="group" aria-label="Ritmo">${modo('malla','Al ritmo de la malla')}${modo('rapido','Lo antes posible')}</div>`:''}
     ${planPasoHTML('carga','Máximo por semestre',plan.conCreditos?'En créditos':'En cantidad de ramos',tope,tope>min,tope<max)}
     ${planPasoHTML('electivo','Electivos que te faltan','La malla no los nombra',n,n>0,n<40)}</details>`;
 }
@@ -175,8 +175,15 @@ function planOtrosHTML(p){
     +(marcados.length?`<details class="plc-plegable" data-pc-plegable="marcados" ${p.abiertos.has('marcados')?'open':''}><summary data-pc-id="marcados">${planCuantos(marcados.length,'ramo que cambiaste','ramos que cambiaste')}</summary>
       <ul class="plc-lista">${marcados.map(r=>fila({...r,nombre:`${r.nombre}: ${r.estado==='no'?'no lo vas a tomar':r.estado==='aprobado'?'aprobado':'te falta'}`},'Deshacer','deshacer')).join('')}</ul></details>`:'');
 }
+// Cuántos de los ramos que faltan traen prerrequisito oficial. En la UC, todos.
+function planConRequisitos(p){
+  return p.tenant==='uc'||p.plan.tareas.filter(t=>t.conRequisitos).length;
+}
 function planFuenteHTML(p){
-  if(p.tenant!=='uc')return '<p class="plc-nota">Todavía no tenemos los prerrequisitos de tu universidad. Seguimos el orden de tu malla y suponemos que todos los ramos se dictan cada semestre: si uno no, tócalo y márcalo.</p>';
+  if(p.tenant!=='uc'){
+    const con=planConRequisitos(p),ramos=p.plan.tareas.filter(t=>!t.electivo).length;
+    return `<p class="plc-nota">${con?`Tu universidad publica los prerrequisitos de ${con} de los ${ramos} ramos por tomar${con<ramos?'; el resto sigue el orden de tu malla':''}. Es una guía: tu escuela decide al inscribir.`:'Todavía no tenemos los prerrequisitos de tu universidad. Seguimos el orden de tu malla.'} Suponemos que todos los ramos se dictan cada semestre: si uno no, tócalo y márcalo.</p>`;
+  }
   if(p.sinRequisitos)return '<p class="plc-nota">No pudimos leer los prerrequisitos, así que por ahora el plan sigue el orden de la malla. <button type="button" class="plc-enlace" data-pc="requisitos" data-pc-id="requisitos">Reintentar</button></p>';
   return '<p class="plc-nota">Prerrequisitos del catálogo UC. Es una guía: la UC decide al inscribir y puede haber convalidaciones o exigencias que no vemos.</p>';
 }
@@ -205,6 +212,7 @@ function planRamoHTML(p){
   if(m.necesita.length)lineas.push(`Necesita: ${proximoLista(m.necesita.map(donde))}.`);
   if(m.abre.length)lineas.push(`Lo piden: ${proximoLista(m.abre)}.`);
   if(t.externos.length)lineas.push(`También pide ${proximoLista(t.externos)}, que no aparece en tu malla ni en tu historial. Confírmalo con tu escuela.`);
+  if(t.exige.length)lineas.push(`También exige: ${proximoLista(t.exige)}. Confírmalo con tu escuela.`);
   if(t.circular)lineas.push('El catálogo se contradice en sus requisitos. Confírmalo con tu escuela.');
   if(t.restriccion)lineas.push(`El catálogo agrega: ${t.restriccion}.`);
   if(t.aprueban!==null)lineas.push(`Aprueba el ${t.aprueban}% de quienes lo cerraron en GradeHub.`);
