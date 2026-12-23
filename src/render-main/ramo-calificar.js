@@ -172,7 +172,7 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,d
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
   &&JSON.stringify(contextoCalificarRamo(r,periodo))===JSON.stringify(c);
  const cerrar=(guardado=false)=>alVolver?alVolver(guardado):closeModal();
- caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button>`;
+ caja.innerHTML=`<div class="modal-title">Calificar ramo</div><p class="rc-nombre">${esc(r.nombre)}</p><p role="status">Cargando tu opinión…</p><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-cerrar>Volver</button></div>`;
  caja.querySelector('[data-rc-cerrar]').onclick=()=>cerrar();openModal();
  try{
   const [{data:estado,error},subtitulo,recomendar]=await Promise.all([cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c)),subtituloCalificarRamo(r,c),preguntaRecomendarRamo(r,c.tenant)]);if(error)throw error;if(!vigente()||!caja.querySelector('[data-rc-cerrar]'))return false;

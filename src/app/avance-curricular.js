@@ -175,11 +175,11 @@ function openAvanceCurricular(){
   // El PDF va primero. La misma ficha y el seguimiento se pueden pegar como texto.
   document.getElementById('modal-content').innerHTML=`
     <div class="modal-title">Cargar tus semestres anteriores</div>
-    ${miUC?`<p class="modal-desc">Entra a ${esc(fuente.sistema)} con tu cuenta UC y trae tu ${esc(fuente.ficha)}. La leemos en tu teléfono y antes de agregar nada vas a poder revisarlo.</p>
+    ${miUC?`<p class="modal-desc">Entra a ${esc(fuente.sistema)} con tu cuenta UC y trae tu ${esc(fuente.ficha)}. La leemos en tu teléfono y revisas todo antes de agregarlo.</p>
     ${botonPortalUC('traerAvanceDePortalUC()','Traer desde Mi UC')}
     <details class="horario-texto-alt">
       <summary>Prefiero subir el PDF</summary>`:''}
-    <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. La leemos en tu teléfono: <b>el archivo no sale de tu dispositivo</b>, y antes de agregar nada vas a poder revisarlo.</p>
+    <p class="modal-desc">Sube tu ${esc(fuente.ficha)} en PDF. <b>El archivo no sale de tu dispositivo</b> y revisas todo antes de agregarlo.</p>
     <ol class="avance-pasos">
       <li>Abre <a href="${esc(fuente.url)}" target="_blank" rel="noopener">${esc(fuente.sistema)}</a> con tu cuenta UC. Elige tu programa y toca «Consultar».</li>
       <li>Elige la pestaña «${esc(fuente.pestanaFicha)}».</li>

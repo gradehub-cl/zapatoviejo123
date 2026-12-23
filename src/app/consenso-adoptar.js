@@ -160,7 +160,7 @@ async function adoptarConsenso(ramoId){
   const hit=await consensoParaRamo(r);
   if(!hit||!adoptarConsensoEnRamo(r,hit))return;
   save();track('consenso_adoptado');closeModal();renderRamo();ofrecerUbicarNotas(r);
-  showToast('Ponderaciones actualizadas — tus notas se conservaron');
+  showToast('Ponderaciones actualizadas. Tus notas siguen igual');
 }
 
 // Cuántas personas distintas tienen que reportar EXACTAMENTE la misma pauta

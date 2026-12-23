@@ -41,7 +41,7 @@ function copiarFeedCalendario(){
   const inp=document.getElementById('s-cal-url');
   if(!inp||!inp.value||!_feedUrl||_feedUsuario!==currentUser){showToast('Todavía se está generando',true);return;}
   navigator.clipboard.writeText(_feedUrl)
-    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada — pégala en tu calendario');})
+    .then(()=>{track('calendar_feed_copiado');showToast('URL copiada. Pégala en tu calendario');})
     .catch(()=>{inp.select();showToast('Cópiala a mano: quedó seleccionada',true);});
 }
 
