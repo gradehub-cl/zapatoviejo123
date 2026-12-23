@@ -123,6 +123,36 @@ async function limpiarCacheYRecargar(){
   location.reload();
   return true;
 }
+// El token dura una hora: quien abre la app al día siguiente siempre llega con
+// uno vencido. Sin señal, supabase-js insiste ~25 s en renovarlo y después dice
+// «sin sesión», igual que si la hubieras cerrado: en el metro o en una sala sin
+// señal se veía la carga medio minuto y luego el login, con las notas ahí mismo.
+// Si este dispositivo tiene la sesión guardada y la copia de esa misma cuenta,
+// se entra con ellas y la renovación sigue por detrás. Si el servidor la
+// rechaza de verdad, llega SIGNED_OUT y se vuelve al login como siempre.
+const ESPERA_RENOVAR_MS=1500;
+function sesionConCopiaLocal(){
+  try{
+    if(enRecuperacion||VUELTA_AUTH.code||typeof S==='undefined'||!S.onboardingDone)return null;
+    const s=JSON.parse(localStorage.getItem(supabaseClient.auth.storageKey)||'null');
+    const uid=s&&s.refresh_token&&s.user&&s.user.id;
+    return uid&&getCacheOwner()===uid&&leerBaseSync(uid)?s:null;
+  }catch(e){return null;}
+}
+async function sesionAlAbrir(){
+  const pedida=supabaseClient.auth.getSession(),local=sesionConCopiaLocal();
+  let r;
+  if(local){
+    pedida.catch(()=>{});
+    const espera=navigator.onLine===false?0:ESPERA_RENOVAR_MS;
+    r=await Promise.race([pedida.catch(()=>null),new Promise(f=>setTimeout(()=>f(null),espera))]);
+    if(!r)return local;
+  }else r=await pedida;
+  const session=r&&r.data?r.data.session:null;
+  // Sin red no se sabe si la sesión sirve: no es lo mismo que no tenerla.
+  if(!session&&r&&r.error&&r.error.name==='AuthRetryableFetchError'){if(local)return local;throw r.error;}
+  return session;
+}
 async function boot(){
   let recargando=false;
   try{
@@ -156,8 +186,7 @@ async function boot(){
     });
     let session=null;
     try{
-      const result=await supabaseClient.auth.getSession();
-      session=result&&result.data?result.data.session:null;
+      session=await sesionAlAbrir();
     }catch(e){
       registrarErrorArranque(e,'obtener_sesion');
       showAppErrorScreen('obtener_sesion');
