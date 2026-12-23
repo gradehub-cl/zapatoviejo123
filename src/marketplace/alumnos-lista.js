@@ -7,8 +7,7 @@ const LISTA_PESTANAS=[['todos','Todos'],['apoyo','Necesitan apoyo'],['semana','E
 function estadoListaPanel(){return {tab:'todos',ramo:''};}
 const claveRamoListaPanel=f=>f.ramo?String((typeof siglaDeRamo==='function'&&siglaDeRamo(f.ramo))||f.ramo.sigla||f.ramo.nombre):'';
 function filasListaPanel(alumnos,ahora=new Date()){
-  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const semana=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+6),finSemana=isoOf(semana.getFullYear(),semana.getMonth(),semana.getDate());
+  const hoy=isoHoyChilePanel(ahora),finSemana=isoHoyChilePanel(ahora,6);
   const filas=(alumnos||[]).flatMap(al=>{
     // Quien dejó de tener los ramos que compartió sigue en la lista.
     if(!(al.ramos||[]).length)return [{al,r:null,ramo:null,avg:null,nivel:'neutral',necesita:null,motivo:'',proxima:null,prioridad:0,enSemana:false}];
