@@ -1,3 +1,9 @@
+// Object.hasOwn llegó en Safari 15.4 / Chrome 93. Un WebView más viejo lanza
+// «Object.hasOwn is not a function» (errores_app, 22-12-2026). Va al inicio de
+// app.js porque todo lo que la usa corre después.
+if(typeof Object.hasOwn!=='function'){
+  Object.defineProperty(Object,'hasOwn',{value:(o,k)=>Object.prototype.hasOwnProperty.call(Object(o),k),configurable:true,writable:true});
+}
 // ─── ANALYTICS ───────────────────────────────────────────────────────────────
 // Google Analytics 4 (el script va en index.html) y PostHog (nube de la Unión
 // Europea, servido desde /ds por functions/ds). Si alguno no cargó, esto no
