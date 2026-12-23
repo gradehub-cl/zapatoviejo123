@@ -1,7 +1,8 @@
 function obTrackPaso(){
   if(obPasosVistos.has(obStep))return;
   obPasosVistos.add(obStep);
-  track('onboarding_step',{paso:obStep,etapa:OB_ETAPAS[obStep]});
+  // Con la universidad marcada hasta ahora: S.tenant recién cambia al terminar.
+  track('onboarding_step',{paso:obStep,etapa:OB_ETAPAS[obStep],...(selectedTenant&&obTipo!=='profesor'?{tenant:selectedTenant}:{})});
 }
 // Entrar al onboarding reinicia el embudo: si alguien cierra sesión y entra con
 // otra cuenta sin recargar, su paso 1 tiene que volver a contarse.
@@ -211,6 +212,7 @@ function completeOnboarding({conFoto=false,miUC=false}={}){
   // texto suyo — lo prohíbe tests/analitica.test.js y lo promete la política.
   // La bandera dice lo único que la analítica necesita: si le pudimos cargar la
   // malla o no. Quién estudia qué se cuenta en la base, no acá.
+  if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
   track('onboarding_complete',{semestre:selectedSem,carrera:selectedCarrera,con_malla:!!selectedCarrera,ramos:ramosOb.length,con_foto:conFoto,...(miUC?{mi_uc:true}:{})});
   enterApp();
   if(conFoto){abrirFotoHorarioOnboarding(miUC);return;}
@@ -246,6 +248,7 @@ async function completarOnboardingProfesor(name){
   syncProfile();
   registrarDeclaracionEdad();
   if(typeof olvidarPerfilProfesor==='function')olvidarPerfilProfesor();
+  if(typeof registrarCuentaAnalitica==='function')registrarCuentaAnalitica();
   track('onboarding_complete',{tipo:'profesor'});
   enterApp();
   // Si se recuperó una postulación previa, Clases ya muestra su estado exacto.
