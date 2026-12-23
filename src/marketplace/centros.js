@@ -453,7 +453,11 @@ async function accionCentro(rpc,args,fallo){
   let error=null;
   try{error=(await supabaseClient.rpc(rpc,args)).error;}catch(e){error=e;}
   finally{_accionesCentro.delete(clave);}
-  if(error&&typeof showToast==='function')showToast(fallo+(navigator.onLine===false?' Estás sin conexión.':' Intenta de nuevo.'),true);
+  if(error&&typeof showToast==='function'){
+    // P0001 es una regla nuestra («traspasa el mando antes de salir»): insistir no sirve.
+    const regla=error.code==='P0001'&&String(error.message||'');
+    showToast(fallo+' '+(regla?regla[0].toUpperCase()+regla.slice(1)+'.':navigator.onLine===false?'Estás sin conexión.':'Intenta de nuevo.'),true);
+  }
   return !error;
 }
 // Sacar o salir no tiene vuelta atrás sin un link nuevo: se confirma antes.

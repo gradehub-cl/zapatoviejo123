@@ -22,6 +22,8 @@ vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);
   hechos.length=0;respuesta=async()=>({error:null});
   ctx.salirDeCentro();await confirmar();
   assert.deepEqual(hechos,['centro_quitar_miembro','recargar','volver']);assert.equal(avisos.length,2);
+  respuesta=async()=>({error:{code:'P0001',message:'traspasa el mando antes de salir'}});
+  ctx.salirDeCentro();await confirmar();assert.equal(avisos[2],'No pudimos sacarte de CEE. Traspasa el mando antes de salir.');
   hechos.length=0;let soltar;respuesta=()=>new Promise(r=>soltar=r);
   const uno=vm.runInContext("accionCentro('centro_retirar_aviso',{p_aviso:1},'No.')",ctx);
   assert.equal(await vm.runInContext("accionCentro('centro_retirar_aviso',{p_aviso:1},'No.')",ctx),false);
