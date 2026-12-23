@@ -193,13 +193,20 @@ enum PortalUCPolitica {
         let dominio = u[u.index(after: arroba)...].lowercased()
         return dominio == "uc.cl" || dominio.hasSuffix(".uc.cl") ? String(u[..<arroba]) : u
     }
+    // Comprueba por sí mismo dónde corre y a dónde manda el formulario: la
+    // dirección que ve la app puede ser la de una carga que recién empieza.
     static let scriptLogin = """
+    const esLaUC = d => { try { const u = new URL(d, location.href); return u.protocol === 'https:' && u.host === 'sso.uc.cl'; } catch (e) { return false; } };
+    if (!esLaUC(location.href)) return 'otro-sitio';
     const pw = document.querySelector('input[type=password]');
     if (!pw || !pw.form) return 'sin-form';
     if (!enviar) return 'form';
     const form = pw.form;
     const user = form.querySelector('input[name=username]') || form.querySelector('input[type=email]') || form.querySelector('input[type=text]');
     if (!user) return 'sin-usuario';
+    const boton = form.querySelector('button[type=submit], input[type=submit], button[name=submit]');
+    const destino = (boton && boton.getAttribute('formaction')) || form.getAttribute('action') || location.href;
+    if (!esLaUC(destino)) return 'otro-destino';
     const poner = (el, v) => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
       el.dispatchEvent(new Event('input', {bubbles: true}));
@@ -207,7 +214,6 @@ enum PortalUCPolitica {
     };
     poner(user, usuario);
     poner(pw, clave);
-    const boton = form.querySelector('button[type=submit], input[type=submit], button[name=submit]');
     if (boton) boton.click(); else if (form.requestSubmit) form.requestSubmit(); else form.submit();
     return 'enviado';
     """
