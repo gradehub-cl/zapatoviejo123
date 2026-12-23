@@ -226,8 +226,9 @@ function showMainApp(){
   document.querySelector('.app').classList.add('tab-mode');
   // Al abrir, iOS tarda en dar el alto final y el rol de admin llega después.
   [800,2500,6000].forEach(ms=>setTimeout(compensarAltoPwa,ms));
-  // Ya con Inicio en pantalla: así las hojas de hojas.js abren sin espera.
+  // Ya con Inicio en pantalla: así lo de hojas.js y herramientas.js abre sin espera.
   if(!esCuentaProfesor())setTimeout(()=>{void cargarBundleDiferido('hojas.js');},4000);
+  setTimeout(()=>{void cargarBundleDiferido('herramientas.js');},4000);
   // Una cuenta de profesor abre en Clases (#697): sus pestañas se arman antes.
   recalcularNavTabs();
   const inicial=pestanaInicial();

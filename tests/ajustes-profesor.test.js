@@ -1,7 +1,7 @@
 // #697, PR 4: Ajustes muestra solo opciones pertinentes a una cuenta de profesor.
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const root=__dirname+'/../';
-const source=['data.js','engine.js','app.js','app-session.js'].map(f=>fs.readFileSync(root+f,'utf8')).join('\n');
+const source=['data.js','engine.js','app.js','herramientas.js','app-session.js'].map(f=>fs.readFileSync(root+f,'utf8')).join('\n');
 
 function kit(tipo){
   const ids={};

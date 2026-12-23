@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm');
 const h = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const DATA = fs.readFileSync(__dirname + '/../data.js', 'utf8');
 const ENGINE = fs.readFileSync(__dirname + '/../engine.js', 'utf8');
-const APP = fs.readFileSync(__dirname + '/../app.js', 'utf8');
+const APP = (fs.readFileSync(__dirname + '/../app.js', 'utf8')+fs.readFileSync(__dirname + '/../herramientas.js', 'utf8'));
 const AGENDA = fs.readFileSync(__dirname + '/../render-agenda.js', 'utf8');
 const src = DATA + '\n' + ENGINE + '\n' + APP + '\n' + AGENDA;
 new vm.Script(src);

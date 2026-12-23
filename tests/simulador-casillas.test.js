@@ -3,7 +3,7 @@
 // la ven: tres espacios siguen vacíos detrás de un promedio imposible de explicar.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const root=process.env.GRADEHUB_APP?path.dirname(process.env.GRADEHUB_APP):path.join(__dirname,'..');
-const files=['data.js','engine.js','app.js','app-session.js','render-main.js','render-agenda.js'];
+const files=['data.js','engine.js','app.js','herramientas.js','app-session.js','render-main.js','render-agenda.js'];
 const elements=new Map();
 const mk=()=>({style:{setProperty(){},removeProperty(){},display:''},classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},appendChild(){},setAttribute(){},removeAttribute(){},getAttribute(){return null},querySelectorAll(){return[]},querySelector(){return null},focus(){},select(){},value:'',innerHTML:'',textContent:'',dataset:{},clientWidth:375,getBoundingClientRect(){return{top:0,left:0,width:0,height:0}},scrollIntoView(){}});
 const get=id=>{if(!elements.has(id))elements.set(id,mk());return elements.get(id)};

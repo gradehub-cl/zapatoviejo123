@@ -81,6 +81,8 @@
   Cache-Control: no-cache
 /hojas.js
   Cache-Control: no-cache
+/herramientas.js
+  Cache-Control: no-cache
 /render-main.js
   Cache-Control: no-cache
 /render-agenda.js

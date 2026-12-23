@@ -4,7 +4,7 @@
 // Antes partía en dos lo que se guarda y el botón quedaba pegado al título
 // siguiente (iPhone, 2026-10-06).
 const fs = require('fs'), path = require('path');
-const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const app = (fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8')+fs.readFileSync(path.join(__dirname, '..', 'herramientas.js'), 'utf8'));
 const ini = app.indexOf("if(section==='academico')return `"), fin = app.indexOf("if(section==='calendario')", ini);
 const panel = app.slice(ini, fin);
 const pos = t => panel.indexOf(t);
