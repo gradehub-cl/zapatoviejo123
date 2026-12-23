@@ -288,7 +288,9 @@ function dibujarHome(){
     } else if(nc===0){
       metaHtml=`<span class="ramo-meta-text">${ramoSinNota(r)?'Sin nota · por asistencia':'Sin evaluaciones'}</span>`;
     } else if(nn===0){
-      metaHtml=`<span class="ramo-meta-text">${nc} ${nc===1?'evaluación':'evaluaciones'}</span>`;
+      // Tres controles son tres evaluaciones, igual que en la ficha.
+      const ne=r.categorias.reduce((a,cat)=>a+Math.max(1,Number(cat.slots)||0,Array.isArray(cat.notas)?cat.notas.length:0),0);
+      metaHtml=`<span class="ramo-meta-text">${ne} ${ne===1?'evaluación':'evaluaciones'}</span>`;
     } else {
       const pctLabel=completo?'100%':`${prog.pct}% evaluado`;
       metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}${porUbicar?' · '+porUbicar:''}</span>`;
