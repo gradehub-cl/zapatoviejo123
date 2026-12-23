@@ -1,6 +1,8 @@
 // El formulario del profesor escribe los datos como se leen —$15.000,
 // +56 9 1234 5678, @usuario— y la página de Clases no le dice "publicado" a una
 // campaña que ya terminó.
+// Las fechas de la campaña van en el día de Chile aunque el equipo esté en otra zona.
+process.env.TZ='UTC';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=fs.readFileSync(path.join(__dirname,'..','marketplace.js'),'utf8');
 const ctx={console,Intl,URL,S:{tenant:'uc'},currentUser:{id:'u1'},supabaseClient:null,
@@ -176,5 +178,14 @@ const html=run("tarjetaPanelClase(__lista[1],n=>'$'+n,__ahora)");
 chk('el vencido se ofrece volver a publicar, no pausar',/data-retomar="vencido"/.test(html)&&!/data-pausar/.test(html)&&/Terminado/.test(html));
 chk('un borrador se puede seguir editando',/data-editar="borrador"/.test(run("tarjetaPanelClase(__lista[3],n=>'$'+n,__ahora)")));
 chk('el embudo no se dibuja con width',!/width/.test(run("embudoClase({impresion:40,clic:10,contacto:4})")));
+console.log('\n=== Fechas de campaña en el día de Chile ===');
+// 02:00Z del 22-12 son las 23:00 del 21-12 en Chile; 02:30Z del 01-01, las 23:30 del 31-12.
+ctx.__camp=a('publicado',{publicado_at:'2026-12-22T02:00:00Z',vence_at:'2027-01-01T02:30:00Z'});
+const anillo=run("anilloCampanaClase(__camp,Date.parse('2026-12-25T12:00:00Z'))");
+chk('el anillo muestra el inicio en el día de Chile',/Inicio · 21 dic/.test(anillo));
+chk('el anillo muestra el fin en el día de Chile',/Fin · 31 dic/.test(anillo));
+ctx.__prog=a('programado',{publicado_at:'2026-12-22T02:00:00Z',vence_at:'2027-01-01T02:30:00Z'});
+const prog=run("tarjetaPanelClase(__prog,n=>'$'+n,Date.parse('2026-12-20T12:00:00Z'))");
+chk('«empieza» de un programado va en el día de Chile',/21 de diciembre/.test(prog));
 
 function terminar(){console.log('\nPASS: '+ok+'   FAIL: '+fail);process.exit(fail?1:0);}
