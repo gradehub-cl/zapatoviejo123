@@ -173,7 +173,7 @@ function obFotoHorarioHTML(){
   const fuente=fuenteHorarioFoto(selectedTenant,selectedCarrera);
   if(obOfreceMiUC())return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario" data-args="[true]">
       <strong>Trae tus ramos desde Mi UC</strong>
-      <span>Entras tú, en la página de la UC, y traemos tus ramos con su sección y horario. Los revisas antes de agregarlos. Tu clave la recibe la UC: GradeHub no la ve ni la guarda.</span>
+      <span>Entras con tu cuenta UC y traemos tus ramos con su sección y horario. Los revisas antes de agregarlos. Tu clave va solo a la UC, desde tu teléfono: no llega a GradeHub ni se guarda.</span>
     </button>
     <p class="course-picker-reassurance" style="margin:0 0 6px;">O elígelos tú:</p>`;
   return `<button type="button" class="ob-ficha-oferta ob-horario-oferta" style="margin:0 0 14px;" data-accion="obSubirFotoHorario">

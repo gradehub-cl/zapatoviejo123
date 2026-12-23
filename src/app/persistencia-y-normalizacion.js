@@ -813,6 +813,10 @@ function normalize(data) {
     const plan=copiarPlanCarrera(data.planCarrera);
     if(plan)data.planCarrera=plan;else delete data.planCarrera;
   }
+  // Lo que dice la UC en la ficha (avance-curricular.js, 2026-12-21). Igual.
+  // Enlace de cada ramo a su Canvas, traído de Mi UC (portal-uc.js). Igual.
+  if(data.canvasCursosUC!==undefined)data.canvasCursosUC=typeof copiarCanvasCursosUC==='function'?copiarCanvasCursosUC(data.canvasCursosUC):null;
+  if(data.registroUC!==undefined)data.registroUC=typeof copiarRegistroUC==='function'?copiarRegistroUC(data.registroUC):null;
   return data;
 }
 // Saneo de S.planCarrera: lo que la persona ajustó en su plan, no el plan (se

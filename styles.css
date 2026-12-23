@@ -9839,6 +9839,9 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 #screen-ramo.ficha-v2 .ficha-docente:not(:has(>span:not(:empty))){display:none;}
 #screen-ramo.ficha-v2 .ficha-docente>span:not(:empty)~span:not(:empty)::before{content:'·';margin:0 6px;color:var(--fg3);}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe{display:flex;flex:1;min-width:0;}
+/* Enlace al curso en Canvas traído de Mi UC (solo app). HIG: 44 pt de alto. */
+#screen-ramo .ramo-canvas-enlace:not([hidden]){display:flex;align-items:center;min-height:44px;margin:8px 16px 0;padding:0 16px;border-radius:var(--ficha-radio,12px);background:var(--card);color:var(--primary);font:inherit;font-size:.9375rem;text-decoration:none;}
+#screen-ramo .ramo-canvas-enlace:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe button{display:flex;flex:1;align-items:center;gap:6px;min-width:0;cursor:pointer;position:static;}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe button::after{content:'';position:absolute;inset:0;min-width:0;height:auto;transform:none;border-radius:var(--ficha-radio);}
 #screen-ramo.ficha-v2 .ficha-docente .ramo-profe button:focus-visible{outline:none;}
