@@ -180,7 +180,25 @@ function gh_reemplazosOptativos(structure,grades,reglas,calcular,originales=grad
         if(Number.isFinite(nuevo)&&nuevo>mejor+1e-9){mejor=nuevo;candidato={id:hoja.id,valor:actual[hoja.id]};}
         actual[hoja.id]=previo;
       }
-      if(!candidato)break;
+      if(!candidato){
+        // Con un mínimo de por medio, cambiar una nota puede no mover la final y
+        // cambiarlas todas sí: Controles 1,0 · 1,8 · 2,8 con mínimo 4,0 y un 5,0
+        // en el examen. Se prueban juntas y se deja solo lo que hizo falta.
+        if(regla.cantidad!=='todas')break;
+        const juntas=destinos.filter(h=>!usados.has(h.id)&&actual[h.id]<fuente-1e-9).map(h=>({id:h.id,previo:actual[h.id]}));
+        if(juntas.length<2)break;
+        juntas.forEach(h=>{actual[h.id]=regla.tipo==='mezcla'?h.previo*(1-regla.fraccion)+fuente*regla.fraccion:fuente;});
+        const conTodas=calcular(actual).valor;
+        const sirve=Number.isFinite(conTodas)&&conTodas>origen+1e-9;
+        juntas.forEach(h=>{
+          const nueva=actual[h.id];
+          actual[h.id]=h.previo;
+          if(!sirve||calcular(actual).valor>=conTodas-1e-9)return;
+          actual[h.id]=nueva;
+          aplicados.push({tipo:regla.tipo,fuenteId:regla.fuenteId,destinoId:h.id});
+        });
+        break;
+      }
       actual[candidato.id]=candidato.valor;
       aplicados.push({tipo:regla.tipo,fuenteId:regla.fuenteId,destinoId:candidato.id});
       usados.add(candidato.id);
