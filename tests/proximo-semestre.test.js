@@ -248,7 +248,7 @@ console.log('\nPantalla con Supabase de mentira');
   chk('en la app, vista ancha: la variante de la grilla grande',/class="esqueleto px-esqueleto px-esqueleto-grande" role="status" aria-label="Buscando secciones en /.test(run('proximoBuscandoHTML(true)')));
   ctx.__enAppAntes=enAppAntes;run('enAppNativa=__enAppAntes');
   run('proximoPintarHorarios()');
-  chk('en la web: el texto de siempre, byte a byte',elementos['px-horarios'].innerHTML==='<p class="px-nota">Buscando secciones en BuscaCursos…</p>');
+  chk('en la web: también el esqueleto con role="status" y etiqueta, sin el párrafo',/class="esqueleto px-esqueleto" role="status" aria-label="Buscando secciones en BuscaCursos"/.test(elementos['px-horarios'].innerHTML)&&!/px-nota/.test(elementos['px-horarios'].innerHTML));
   resolverOferta({data:[],error:null});
   await pausa();
   chk('el mensaje de oferta vacía aparece solo después de la respuesta',/Todavía no tenemos la oferta/.test(elementos['px-horarios'].innerHTML));
