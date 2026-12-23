@@ -312,8 +312,10 @@ function renderSimulador(){
     const realChips=notasReales.filter(n=>n&&n.valor!==null&&n.valor!==undefined&&!repetida(n))
       .map(n=>`<span class="sim-chip real">${esc(nombreNotaCasilla(r,c,n))}: ${textoCalificacionNota(n)}</span>`).join('');
     const campos=simCamposNotaHTML(r,c);
+    // Una sola nota pendiente cabe en la misma línea que su nombre.
+    const enLinea=!falta&&!!campos&&simNotaSola(r,c)&&!(c.slots>1);
     return `
-      <div class="sim-cat">
+      <div class="sim-cat${enLinea?' en-linea':''}">
         <div class="sim-cat-head">
           <div><div class="sim-cat-name">${esc(c.nombre)}</div><div class="sim-cat-meta">${pesoTexto(c.peso)}% del ramo</div></div>
           <div class="sim-cat-avg" id="sim-cat-avg-${esc(c.id)}" style="color:${getColor(catAvg)}">${fmtPromedio(catAvg)}</div>
@@ -331,7 +333,7 @@ function renderSimulador(){
           ${falta.tipo==='traspaso'?'<small class="sim-falta-hint">La acumulación tiene un máximo de 75%. El excedente cuenta con nota 1,0.</small>':''}
           ${falta.tipo==='promedio'?simFaltaPromedioHTML(c.id,otras,falta.deIds):''}
         </div>`:''}
-        ${falta?'':`<div class="sim-fields" id="sim-fields-${esc(c.id)}">${campos}</div>`}
+        ${falta||!campos?'':`<div class="sim-fields" id="sim-fields-${esc(c.id)}">${campos}</div>`}
       </div>`;
   }).join('');
 }
@@ -350,21 +352,21 @@ function simCatLlena(cat,r){
 }
 function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
   const id=`sim-in-${c.id}${indice?'-'+indice:''}`;
-  const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot)
-    :simNotaSola(r,c)?'Nota hipotética':`Nota ${indice+1}`;
-  const s=escalaNotas(),rango=`${notaDeEscala(s.min)}–${notaDeEscala(s.max)}`;
-  // Las letras de la universidad (UC D/A/R, UDP AD/AP/RP), no unas fijas.
-  const conceptos=conceptosNota(),sugerencia=conceptos.length?rango+' o '+conceptos.join('/'):rango;
+  const sola=!Number.isInteger(slot)&&simNotaSola(r,c);
+  const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot):sola?c.nombre:`Nota ${indice+1}`;
+  const lector=Number.isInteger(slot)||sola?etiqueta:`${c.nombre}, nota ${indice+1}`;
+  // Teclado de números, salvo que esta evaluación ya se califique con letras.
+  const conLetras=(c.notas||[]).some(n=>n&&calificacionConceptualGuardada(n));
   return `<div class="sim-field-row">
     <label for="${esc(id)}">${esc(etiqueta)}</label>
     <div class="sim-field-control">
-      <input type="text" inputmode="${inputModeNota()}" autocapitalize="characters"
+      ${ofreceFalta?`<button type="button" class="sim-falta-btn" id="sim-falta-btn-${esc(c.id)}"
+        onclick="simToggleFalta(${esc(JSON.stringify(c.id))})"${nota?' hidden':''} aria-label="Falté a ${esc(c.nombre)}">Falté</button>`:''}
+      <input type="text" inputmode="${conLetras?'text':'decimal'}" autocapitalize="characters" autocomplete="off" maxlength="4"
         id="${esc(id)}" data-sim-id="${esc(nota?.id||'')}" value="${nota?esc(textoCalificacionNota(nota)):''}"
-        placeholder="${sugerencia}" aria-label="Nota hipotética de ${esc(etiqueta)}"
+        placeholder="Nota" aria-label="Nota hipotética de ${esc(lector)}"
         oninput="simNotaAlEscribir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"
         onblur="simNotaAlSalir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"/>
-      ${ofreceFalta?`<button type="button" class="sim-falta-btn" id="sim-falta-btn-${esc(c.id)}"
-        onclick="simToggleFalta(${esc(JSON.stringify(c.id))})">Falté</button>`:''}
     </div>
   </div>`;
 }
@@ -505,3 +507,29 @@ function simCommit(){
       :'Las evaluaciones cambiaron. No se guardaron notas.',true);
   },{label:'Guardar',danger:false});
 }
+
+// Enter pasa a la nota siguiente, como en la ficha; en la última cierra el teclado.
+const camposSim=()=>[...document.querySelectorAll('#sim-cats [data-sim-id]')];
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||!e.target.matches?.('#sim-cats [data-sim-id]'))return;
+  e.preventDefault();
+  const campos=camposSim(),sig=campos[campos.indexOf(e.target)+1];
+  if(sig)sig.focus();else e.target.blur();
+});
+// Con el teclado abierto, en el teléfono, el resumen se reduce a lo que cambia y
+// queda fijo arriba: antes se escribía sin ver el promedio. Al salir se espera un
+// momento, o el botón que se está tocando se movería antes de recibir el clic.
+let _simSalida=null;
+document.addEventListener('focusin',e=>{
+  if(!e.target.matches?.('#sim-cats [data-sim-id]'))return;
+  clearTimeout(_simSalida);
+  const campos=camposSim();
+  e.target.enterKeyHint=campos.at(-1)===e.target?'done':'next';
+  e.target.select();
+  e.target.closest('.modal-sheet').classList.add('sim-escribiendo');
+});
+document.addEventListener('focusout',e=>{
+  if(!e.target.matches?.('#sim-cats [data-sim-id]'))return;
+  clearTimeout(_simSalida);
+  _simSalida=setTimeout(()=>document.querySelector('.sim-escribiendo')?.classList.remove('sim-escribiendo'),250);
+});
