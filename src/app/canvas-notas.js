@@ -311,7 +311,15 @@ function siguienteNotaCanvas(){
   renderRevisionNotasCanvas();
   const hoja=document.querySelector('.modal-sheet');if(hoja)hoja.scrollTop=0;
 }
-function omitirNotaCanvas(){siguienteNotaCanvas();}
+// Omitir también la saca de la tarjeta de Inicio. Una evaluación a la que le
+// faltan partes no se marca: puede completarse después.
+function omitirNotaCanvas(){
+  const p=canvasNotasDraft[canvasNotasCola[canvasNotasPos]];
+  if(p&&typeof notaCanvasOfrecible==='function'&&notaCanvasOfrecible(p)){
+    marcarNotasVistasCanvas([p.canvasId]);renderNotaPendienteInicio(new Date(),false);
+  }
+  siguienteNotaCanvas();
+}
 // Guarda la nota en pantalla. Se vuelve a mirar justo antes de escribir: si la
 // casilla ya tiene nota, no se pisa.
 function guardarNotaCanvas(){

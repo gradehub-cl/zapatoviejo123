@@ -1871,7 +1871,7 @@ input[type=checkbox][role=switch]:disabled,.toggle input[type=checkbox]:disabled
 .nav-item.active .nav-icon .ic-line{display:none;}
 .nav-item.active .nav-icon{transform:translateY(-1px);}
 /* TOAST */
-.toast{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--bg2);padding:11px 18px;border-radius:12px;font-size:0.8125rem;font-weight:600;z-index:500;opacity:0;transition:opacity var(--motion-base),transform var(--motion-base);pointer-events:none;max-width:88%;text-align:center;line-height:1.4;white-space:pre-line;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+.toast{box-sizing:border-box;width:max-content;position:fixed;bottom:calc(72px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--bg2);padding:11px 18px;border-radius:12px;font-size:0.8125rem;font-weight:600;z-index:500;opacity:0;transition:opacity var(--motion-base),transform var(--motion-base);pointer-events:none;max-width:88%;text-align:center;line-height:1.4;white-space:pre-line;box-shadow:0 4px 16px rgba(0,0,0,.2);}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 /* Aviso con acción («Deshacer»): se puede tocar y el botón mide 44 pt de alto. */
 .toast.con-accion{pointer-events:auto;display:flex;width:max-content;align-items:center;justify-content:center;gap:4px;padding-top:0;padding-bottom:0;}
@@ -9194,6 +9194,8 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 /* Ramo sin notas: «Sin notas» es texto, no una cifra; no hereda los 4rem del número. */
 #screen-ramo.ficha-v2 .ramo-num.empty{font-size:2rem;line-height:1.2;}
 #screen-ramo.ficha-v2 .ficha-estado{padding-bottom:8px;color:var(--grade-color,var(--fg2));font-size:.9375rem;font-weight:650;}
+#screen-ramo.ficha-v2 .ramo-hero{position:relative;}
+#screen-ramo.ficha-v2 .grade-gpa-echo:not(.en-linea){position:absolute;top:13px;right:14px;}
 #screen-ramo.ficha-v2 .ficha-avance{margin-top:12px;}
 #screen-ramo.ficha-v2 .ficha-avance-barra{height:6px;overflow:hidden;border-radius:3px;background:var(--border);}
 #screen-ramo.ficha-v2 .ficha-avance-barra>i{display:block;height:100%;border-radius:3px;background:var(--fg3);}
