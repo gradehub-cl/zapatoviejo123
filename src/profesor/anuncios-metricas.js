@@ -226,9 +226,11 @@ function gruposPanelClases(anuncios,ahora=Date.now()){
   }
   return g;
 }
+// Días del calendario de Chile, no bloques de 24 h: una campaña que vence hoy a
+// las 15:00 «termina hoy» (0), como «Campaña por vencer» en resumen-profesor.js.
 function diasRestantesAnuncio(a,ahora=Date.now()){
   const vence=Date.parse(a&&a.vence_at||'');
-  return Number.isFinite(vence)?Math.max(0,Math.ceil((vence-ahora)/864e5)):null;
+  return Number.isFinite(vence)?Math.max(0,diasEntreFechasClase(diaMetricasChile(ahora),diaMetricasChile(vence))):null;
 }
 // Cuánto de la campaña ya pasó, entre 0 y 1, para el riel de vigencia.
 function avanceCampanaAnuncio(a,ahora=Date.now()){
