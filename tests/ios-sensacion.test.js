@@ -24,6 +24,21 @@ function arnes(nativa=true){
  a.eventos.keyboardWillShow();a.d.activeElement={matches:()=>true,getClientRects:()=>[],blur:()=>a.llamadas.push(['blur'])};a.eventos.mutacion();a.cuadros();assert(!a.clases.has('nativa-teclado'),'al volver de un campo oculto se restaura la barra');assert(a.llamadas.some(x=>x[0]==='ocultar-teclado'));a.d.activeElement=null;
  const cont={parentElement:a.d.body,css:{overflowY:'auto'},scrollHeight:1000,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100}),querySelector:()=>({getBoundingClientRect:()=>({bottom:150})})};
  const campo={parentElement:cont,getBoundingClientRect:()=>({top:656,bottom:700}),scrollIntoView(){throw Error('No mover la página')}};a.ctx.campo=campo;assert.equal(a.run('ajustarCampoNativo(campo)'),true);assert.equal(cont.scrollTop,216,'campo por encima del teclado, con margen');campo.getBoundingClientRect=()=>({top:200,bottom:244});a.run('ajustarCampoNativo(campo)');assert.equal(cont.scrollTop,216,'campo ya visible queda quieto');
+ {
+  // iOS avisa el alto del teclado antes de achicar la página: el campo sube con él.
+  const b=arnes();b.cuadros();b.ctx.matchMedia=()=>({matches:false});b.ctx.parseFloat=parseFloat;const pedidos=[];
+  const c={parentElement:b.d.body,style:{},css:{overflowY:'auto',paddingBottom:'20px'},scrollHeight:400,clientHeight:400,scrollTop:0,getBoundingClientRect:()=>({top:100}),querySelector:()=>null,scrollBy:o=>pedidos.push(o)};
+  b.d.activeElement={matches:()=>true,parentElement:c,getBoundingClientRect:()=>({top:656,bottom:700}),getClientRects:()=>[1]};
+  const libre=b.run('Math.min(window.innerHeight,(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||window.innerHeight))');
+  b.eventos.keyboardWillShow({keyboardHeight:300});b.cuadros();
+  assert.equal(pedidos[0].top,700-(libre-300-16),'sube lo que el teclado va a tapar');assert.equal(pedidos[0].behavior,'smooth');assert.equal(c.style.paddingBottom,'320px','y presta ese alto al final del contenido');
+  b.eventos.keyboardDidHide();assert.equal(c.style.paddingBottom,'','al irse lo devuelve');
+  // La barra con «listo» solo con teclado numérico, que no tiene tecla de cierre.
+  const barra=[];b.plugins.Keyboard.setAccessoryBarVisible=async o=>barra.push(o.isVisible);
+  const campoDe=(modo)=>({style:{},tagName:'INPUT',type:'text',inputMode:modo,enterKeyHint:'',matches:()=>true,css:{fontSize:'16px'}});
+  b.eventos.focusin({target:campoDe('decimal')});b.eventos.focusin({target:campoDe('decimal')});const texto=campoDe('');b.eventos.focusin({target:texto});
+  assert.deepEqual(barra,[true,false]);assert.equal(texto.enterKeyHint,'done');
+ }
  const chico={style:{},matches:()=>true,css:{fontSize:'12px'}};a.eventos.focusin({target:chico});assert.equal(chico.style.fontSize,'16px');
  const caja={prepend(el){a.ids[el.id]=el;el.parentElement=this}};a.ids['screen-home']={querySelector:()=>caja};a.w.navigator=a.ctx.navigator;a.ctx.navigator.onLine=false;a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,false);a.ctx.getCacheOwner=()=> 'otro';a.run('actualizarConexionNativa()');assert.equal(a.ids['nativa-sin-red'].hidden,true,'no informa una copia como propia si cambia el dueño');
  a.plugins.Haptics.notification=()=>Promise.reject(Error('sin motor'));a.run("vibrar('nota')");await new Promise(setImmediate);delete a.plugins.Haptics;a.run("vibrar('nota')");
