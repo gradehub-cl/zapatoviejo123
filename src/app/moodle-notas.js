@@ -106,6 +106,8 @@ function rangoMoodle(t){
   const min=Number(m[1].replace(',','.')),max=Number(m[2].replace(',','.'));
   return Number.isFinite(min)&&Number.isFinite(max)&&max>min?{min,max}:null;
 }
+// Máximos que Moodle pone solo cuando el profe no define la escala.
+const MAXIMOS_POR_DEFECTO_MOODLE=new Set([100,150]);
 // Una fila de Moodle con la forma de una tarea de Canvas, para usar la misma
 // lectura (notaDesdeCanvas), las partes y la revisión. Sin nota publicada
 // («-»), o una nota en palabras («Aprobado»), no propone nada.
@@ -120,9 +122,11 @@ function tareaDesdeFilaMoodle(f,cursoNombre){
   const r=rangoMoodle(f.rango);
   // Revisado con una cuenta UAI real (2026-12-16): casi todo se califica de 1
   // a 7, pero muchas actividades quedan con el rango por defecto (0–150) y
-  // el profe igual escribe la nota 1–7 ahí. Un valor entre 1 y 7 es la nota.
-  if(!r||valor>=1&&valor<=7)return {...base,grading_type:'letter_grade',submission:{grade:String(valor).replace('.',',')}};
-  // Fuera de 1–7: puntaje sobre el máximo, que la revisión pasa a nota con la
+  // el profe igual escribe la nota 1–7 ahí. Con cualquier otro máximo es
+  // puntaje: 6 de 10 en un cuestionario no es un 6,0.
+  const escalaDeNota=r&&(r.max===7||MAXIMOS_POR_DEFECTO_MOODLE.has(r.max));
+  if(!r||escalaDeNota&&valor>=1&&valor<=7)return {...base,grading_type:'letter_grade',submission:{grade:String(valor).replace('.',',')}};
+  // Lo demás: puntaje sobre el máximo, que la revisión pasa a nota con la
   // exigencia del ramo (y la persona la ve y la corrige antes de guardar).
   return {...base,grading_type:'points',points_possible:r.max,submission:{score:valor}};
 }
@@ -311,6 +315,8 @@ function botonSaltarMoodle(){
 }
 function pasoNotasMoodle(){
   const t=_moodleTodo,portal=portalNotasTenant()||{nombre:'Webcursos'};
+  // Antes de armar las propuestas: el texto de las partes incompletas lo nombra.
+  fuenteNotasRevision=portal.nombre;
   let propuestas=[],yaTienes=0;const usados=new Set();
   for(const c of t.cursos){
     const ramo=(S.ramos||[]).find(r=>r.id===c.ramoId);
@@ -327,7 +333,7 @@ function pasoNotasMoodle(){
   }
   const anteriores=canvasNotasDraft;canvasNotasDraft=propuestas;
   const hay=colaNotasCanvas().length>0;canvasNotasDraft=anteriores;
-  if(!hay)return false;
+  if(!hay){fuenteNotasRevision='Canvas';return false;}
   abrirRevisionNotasCanvas(propuestas,yaTienes,portal.nombre);
   openModal();
   return true;
