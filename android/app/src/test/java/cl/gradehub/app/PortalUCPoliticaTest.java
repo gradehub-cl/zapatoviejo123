@@ -9,6 +9,11 @@ public class PortalUCPoliticaTest {
         assertEquals("https://portal.uc.cl/web/comunidad-uc/carga-academica", PortalUCPolitica.destino("miuc"));
         assertEquals("https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos", PortalUCPolitica.destino("tomas"));
         assertEquals("https://seguimientocurricular.uc.cl/", PortalUCPolitica.destino("avance"));
+        assertEquals("https://cursos.canvas.uc.cl/", PortalUCPolitica.destino("canvas"));
+        assertTrue(PortalUCPolitica.esCanvas("https://cursos.canvas.uc.cl/?login_success=1"));
+        assertFalse(PortalUCPolitica.esCanvas("https://cursos.canvas.uc.cl/login/saml"));
+        assertFalse(PortalUCPolitica.esCanvas("https://sso.uc.cl/cas/login"));
+        assertFalse(PortalUCPolitica.esCanvas("http://cursos.canvas.uc.cl/"));
         assertNull(PortalUCPolitica.destino("https://evil.com"));
         assertNull(PortalUCPolitica.destino(null));
     }
