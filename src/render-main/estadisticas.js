@@ -241,6 +241,7 @@ function historialStatsHTML(g,periodo,{grafico=true}={}){
               ${ramosRows||'<p style="font-size:0.8125rem;color:var(--fg3);">Sin ramos</p>'}
               <div class="hist-acciones">
                 <button type="button" class="hist-accion" onclick="openRenombrarHistModal('${esc(h.id)}')">Editar</button>
+                ${typeof semestreOpinable==='function'&&semestreOpinable(h)?`<button type="button" class="hist-accion" onclick="opinarSemestreArchivado('${esc(h.id)}')" aria-label="Opinar de tus ramos de ${esc(h.label)}">Opinar</button>`:''}
                 <button type="button" class="hist-accion hist-accion-del" onclick="pedirBorrarHistorial('${esc(h.id)}')">Eliminar semestre</button>
               </div>
             </div>

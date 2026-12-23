@@ -55,20 +55,22 @@ function profesorPropuestoRamo(r,contexto){
   const nombre=PROFESORES_PROPUESTOS[S.tenant]?.[contexto.p_periodo]?.[sigla]?.[seccion];
   return typeof nombre==='string'?nombre:'';
 }
-// Panel de Calificar profesor: primero quién es y después cómo es.
-function abrirCalificarProfesor(r,contexto,{nombre,mio,calif}){
+// Panel de Calificar profesor: primero quién es y después cómo es. `cerrado`:
+// ramo ya archivado (opinar-cierre.js), que no tiene ficha a la que volver.
+function abrirCalificarProfesor(r,contexto,{nombre,mio,calif},cerrado=null){
   // Lo publicado (nombre por consenso y promedio) se puede denunciar (App Review 1.2).
   const publico=nombre;
   const denunciarHTML=publico&&typeof botonDenunciaHTML==='function'?'<button type="button" class="docente-link calif-denunciar" data-calif-denunciar>Denunciar nombre o calificación</button>':'';
   const enlazarDenuncia=raiz=>{const b=raiz.querySelector('[data-calif-denunciar]');if(b)b.onclick=()=>abrirDenuncia({tipo:'opinion',nombre:publico,contexto,origen:b});};
   nombre=nombre||mio||profesorPropuestoRamo(r,contexto);
   const cuenta=currentUser&&currentUser.id;
-  const vigente=()=>currentUser&&currentUser.id===cuenta&&S.ramos.includes(r)
-    &&JSON.stringify(contextoDocente(r))===JSON.stringify(contexto);
+  const vigente=()=>currentUser&&currentUser.id===cuenta&&(cerrado?cerrado.vigente():S.ramos.includes(r)
+    &&JSON.stringify(contextoDocente(r))===JSON.stringify(contexto));
+  const cancelar=()=>cerrado?cerrado.volver(false):closeModal();
   const contenido=document.getElementById('modal-content');
   // Quien no conoce a su profe (pasa harto en Cálculo) igual puede calificar
   // el ramo: el enlace aparece solo si el ramo queda pendiente (Lucas, 2026-11-18).
-  const ramoPendiente=typeof consultarCalificacionRamoFicha==='function'&&typeof abrirCalificarRamo==='function'
+  const ramoPendiente=!cerrado&&typeof consultarCalificacionRamoFicha==='function'&&typeof abrirCalificarRamo==='function'
     ?Promise.resolve(consultarCalificacionRamoFicha(r)).then(e=>e?.puede_calificar===true&&!e.mia,()=>false):Promise.resolve(false);
   const SOLO_RAMO='<button type="button" class="docente-link calif-solo-ramo" data-solo-ramo hidden>Calificar solo el ramo</button>';
   const enlazarSoloRamo=()=>{
@@ -102,7 +104,7 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif}){
       </form>${SOLO_RAMO}`;
     enlazarSoloRamo();
     const form=contenido.querySelector('form'),input=form.querySelector('input');
-    form.querySelector('[data-cancelar]').onclick=closeModal;
+    form.querySelector('[data-cancelar]').onclick=cancelar;
     form.onsubmit=e=>{
       e.preventDefault();
       const limpio=limpiarTextoProfesor(input.value,100);
@@ -181,7 +183,7 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif}){
     const agregarYEnfocar=()=>{if(agregarEscrita()){const ultima=[...form.querySelectorAll('[data-escrita]')].pop();if(ultima)ultima.focus();}};
     form.querySelector('[data-agregar]').onclick=agregarYEnfocar;
     textoOtro.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();agregarYEnfocar();}});
-    form.querySelector('[data-cancelar]').onclick=closeModal;
+    form.querySelector('[data-cancelar]').onclick=cancelar;
     form.querySelector('[data-cambiar]').onclick=()=>pedirNombre(elegido);
     const enviar=async(pasos,aviso,ofrecerRamo=false)=>{
       const botones=[...form.querySelectorAll('button')];
@@ -189,6 +191,8 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif}){
       botones.forEach(b=>{b.disabled=true;});mensaje.textContent='';
       try{
         for(const [rpc,args] of pasos){const {error}=await supabaseClient.rpc(rpc,args);if(error)throw error;}
+        if(ofrecerRamo&&typeof track==='function')track('opinion_profe',{nueva:!mia});
+        if(cerrado){if(!cerrado.volver(true))showToast(aviso);return;}
         closeModal();
         if(vigente()&&currentRamoId===r.id){
           await renderDocenteRamo(r);
