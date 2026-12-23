@@ -144,7 +144,7 @@ async function perfilProfesorActual(){
     // dejó sin permiso de lectura la ficha, y la pantalla solo decía "todavía
     // no está disponible": un "permission denied" acá lo habría dicho al tiro.
     if(error){console.warn('No se pudo leer la ficha de profesor:',error.code||'',error.message||error);
-      return {ok:false,error:'El espacio de profesor todavía no está disponible. Tus notas no se han tocado.'};}
+      return {ok:false,red:!/^(42|PGRST2)/.test(error.code||''),error:'El espacio de profesor todavía no está disponible. Tus notas no se han tocado.'};}
     return {ok:true,perfil:data||null};
-  }catch(e){console.warn('No se pudo leer la ficha de profesor:',e);return {ok:false,error:'El espacio de profesor todavía no está disponible. Tus notas no se han tocado.'};}
+  }catch(e){console.warn('No se pudo leer la ficha de profesor:',e);return {ok:false,red:true,error:'El espacio de profesor todavía no está disponible. Tus notas no se han tocado.'};}
 }

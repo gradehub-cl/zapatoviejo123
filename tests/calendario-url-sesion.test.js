@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const app=fs.readFileSync(__dirname+'/../app.js','utf8');
 function arnes(){
   let campo={value:'',select(){}};const pendientes=[],copias=[],avisos=[];
-  const ctx={currentUser:{id:'a'},location:{origin:'https://gradehub.test'},document:{getElementById:()=>campo},
+  const ctx={currentUser:{id:'a'},location:{origin:'https://gradehub.test'},document:{getElementById:id=>id==='s-cal-url'?campo:null},
     supabaseClient:{rpc:()=>new Promise((resolve,reject)=>pendientes.push({resolve,reject}))},
     navigator:{clipboard:{writeText:async t=>{copias.push(t);}}},showToast:m=>avisos.push(m),track(){}};
   vm.createContext(ctx);
