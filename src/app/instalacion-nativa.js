@@ -239,6 +239,8 @@ function showMainApp(){
   pintarAvisoInstalar();
   pedirAlmacenamientoPersistente();
   // Si llegó con el link de un profesor, ahora que hay sesión se le ofrece compartir.
+  // Venía del horario que le compartió alguien (compartir-horario.js).
+  if(typeof abrirHorarioPendiente==='function')setTimeout(abrirHorarioPendiente,900);
   const enlaceUniversal=typeof activarEnlacesUniversales==='function'&&activarEnlacesUniversales();
   if(enlaceUniversal!=='profe'&&typeof revisarInvitacionProfesor==='function')setTimeout(revisarInvitacionProfesor,600);
   // En una cuenta existente el catálogo puede no haberse pedido nunca: si un
