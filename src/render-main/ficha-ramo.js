@@ -248,7 +248,7 @@ function renderRamo(){
   if(subtitulo)subtitulo.textContent=[siglaDeRamo(r),r.creditos!=null?`${r.creditos} créditos`:''].filter(Boolean).join(' · ');
   const avg=ramoAvg(r);
   const tieneOficial=notaRegistradaRamo(r)!==null;
-  const exacto=tieneOficial?null:gh_modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
+  const exacto=tieneOficial?null:modoRedondeoFinal(r)?promedioCalculadoRamo(r,undefined,undefined,true):avg;
   const contextoVinculo=contextoVinculoRamo(r);
   const contextoEl=document.getElementById('ramo-vinculo-contexto');
   if(contextoEl){contextoEl.hidden=!contextoVinculo;contextoEl.innerHTML=contextoVinculo?`<p>${contextoVinculo.soloCatedra?'<b>Solo cátedra</b> · ':''}${contextoVinculo.html}</p>${contextoVinculo.falta?'<button type="button" class="btn-cancel" data-accion="agregarLaboratorioVinculado">Agregar laboratorio</button>':''}`:'';}

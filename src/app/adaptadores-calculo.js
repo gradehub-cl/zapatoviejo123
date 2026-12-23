@@ -147,7 +147,7 @@ const calculoRamo=gh_crearCalculoRamo({
   tenant:()=>S.tenant,
 });
 var {reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,estadoParaNotaNecesaria,notaNecesaria,notasPorUbicar}=calculoRamo;
-const {notaRegistradaRamo,promedioCalculadoRamo}=calculoRamo;
+const {notaRegistradaRamo,promedioCalculadoRamo,modoRedondeoFinal,redondeoDelPrograma}=calculoRamo;
 function fmtNotaRamo(r,v){
   const oficial=notaRegistradaRamo(r);
   if(oficial===null)return fmtPromedio(v,r);

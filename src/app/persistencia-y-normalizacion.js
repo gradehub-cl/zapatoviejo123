@@ -700,6 +700,10 @@ function normalize(data) {
     const eximicionOficial=definicionPresetDelRamo(r)?.eximicion;
     if(eximicionOficial)r.eximicion=eximicionParaGuardar(definicionPresetDelRamo(r));
     else if(!eximicionGuardadaCanvas(r))delete r.eximicion;
+    // El redondeo del programa, igual: el conector no tiene el catálogo.
+    const conRedondeo=definicionPresetDelRamo(r);
+    if(conRedondeo?.redondeo)r.redondeoPrograma=JSON.parse(JSON.stringify({...conRedondeo.redondeo,pauta:conRedondeo.evals.map(([nombre,peso])=>[nombre,peso])}));
+    else delete r.redondeoPrograma;
     // Las décimas del programa (#631), igual: la regla llega también a los
     // ramos ya creados y se renueva en cada carga para seguir al catálogo. No
     // suma nada hasta que la persona anota lo que ganó (bonusIngresado).
