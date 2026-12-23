@@ -1,0 +1,41 @@
+[
+ {
+  "cuenta": "una",
+  "info": {
+   "toggle": false,
+   "expanded": "true",
+   "hd": "Ya rendidas1",
+   "despues": [
+    "Tu referencia Nota registrada: 5,5 Ya cuenta en el promedio actual del ramo.",
+    "Después Nada más agendado No hay evaluaciones pendientes con fecha después de esta."
+   ]
+  },
+  "ax": [
+   "StaticText: «Ya rendidas»",
+   "InlineTextBox: «Ya rendidas»",
+   "StaticText: «No hay evaluaciones pendientes con fecha después de esta.»",
+   "InlineTextBox: «No hay evaluaciones pendientes con fecha después »"
+  ]
+ },
+ {
+  "cuenta": "tres",
+  "info": {
+   "toggle": true,
+   "expanded": "false",
+   "hd": "Ya rendidas3 Ver todas",
+   "despues": [
+    "Tu referencia Nota registrada: 4,8 Ya cuenta en el promedio actual del ramo.",
+    "Después Nada más agendado No hay evaluaciones pendientes con fecha después de esta."
+   ]
+  },
+  "ax": [
+   "button: «Ya rendidas 3 Ver todas» expanded=false",
+   "StaticText: «Ya rendidas»",
+   "StaticText: «Ver todas»",
+   "InlineTextBox: «Ya rendidas»",
+   "InlineTextBox: «Ver todas»",
+   "StaticText: «No hay evaluaciones pendientes con fecha después de esta.»",
+   "InlineTextBox: «No hay evaluaciones pendientes con fecha después »"
+  ]
+ }
+]
