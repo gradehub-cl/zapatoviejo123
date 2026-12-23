@@ -54,7 +54,10 @@ function htmlBarraCentrada(valor,max,color){
   return `<span class="barra-centrada" aria-hidden="true"><i style="left:${l.toFixed(1)}%;width:${w.toFixed(1)}%;--barra-color:${color}"></i><b></b></span>`;
 }
 
-function toggleHist(id){openHist[id]=!openHist[id];renderStats();}
+function toggleHist(id){
+  const cabecera=()=>document.getElementById('hist-body-'+id)?.parentElement?.querySelector('.hist-header');
+  plegarEnLista(cabecera,openHist[id],abrir=>{openHist[id]=abrir;renderStats();});
+}
 // La flecha de todo lo que se despliega (HIG: Disclosure controls): un solo
 // trazo, que apunta hacia abajo cerrado y gira al abrir. Reemplaza a los
 // triángulos ▲▼ de texto, que eran de otra familia que el resto de los íconos.

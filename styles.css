@@ -311,9 +311,12 @@ body{font-family:var(--font-ui);background:var(--bg);background-image:radial-gra
 /* Posición fija calculada en JS desde el rect del avatar (openUserMenu). Con
    position:absolute los ancestros con transform del carrusel de tabs rompían
    la referencia y el menú terminaba fuera de pantalla. */
-.user-menu{position:fixed;top:0;left:0;width:250px;background:var(--card);border:1px solid var(--border2);border-radius:16px;box-shadow:var(--shadow-lg);z-index:200;padding:7px;display:none;transform-origin:top right;}
-.user-menu.open{display:block;animation:umIn var(--motion-fast) var(--ease-out);}
-@keyframes umIn{from{opacity:0;transform:scale(.94) translateY(-6px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.user-menu{position:fixed;top:0;left:0;width:250px;background:var(--card);border:1px solid var(--border2);border-radius:16px;box-shadow:var(--shadow-lg);z-index:200;padding:7px;display:none;transform-origin:top right;
+  /* Sale en menos tiempo del que entra, y mientras se apaga ya no se toca. */
+  opacity:0;transform:scale(.94);pointer-events:none;
+  transition:opacity var(--motion-press) var(--ease-out),transform var(--motion-press) var(--ease-out),display var(--motion-press) allow-discrete;}
+.user-menu.open{display:block;opacity:1;transform:none;pointer-events:auto;transition-duration:var(--motion-fast);}
+@starting-style{.user-menu.open{opacity:0;transform:scale(.94);}}
 .user-menu-head{padding:10px 11px 9px;}
 .user-menu-name{font-size:0.90625rem;font-weight:700;color:var(--fg);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .user-menu-mail{font-size:0.75rem;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -3326,7 +3329,8 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
   /* Las entradas conservan el fundido y pierden el recorrido. Se cambia solo
      el nombre del keyframe: duración y curva siguen siendo las mismas. */
   .screen.active{animation-name:screen-rise-reduce;}
-  .user-menu.open{animation-name:um-in-reduce;}
+  .user-menu{transform:none;}
+  @starting-style{.user-menu.open{transform:none;}}
   .ob-step{animation-name:ob-step-in-reduce;}
   /* El cierre conserva el fundido que confirma el cambio, sin desplazamiento. */
   .ramo-row.just-completed .ramo-progress-fill{animation-name:ramo-row-close-reduce;}
@@ -3334,7 +3338,6 @@ label.px-sec-titulo{min-height:44px;cursor:pointer;}
   html.app-nativa .ramo-row.just-completed::before{animation-name:ramo-cierre-relleno-reduce;}
 }
 @keyframes screen-rise-reduce{from{opacity:0;}to{opacity:1;}}
-@keyframes um-in-reduce{from{opacity:0;}to{opacity:1;}}
 @keyframes ob-step-in-reduce{from{opacity:0;}to{opacity:1;}}
 @keyframes ramo-row-close-reduce{from{opacity:.42;}to{opacity:1;}}
 @keyframes ramo-cierre-relleno-reduce{from{opacity:0;}to{opacity:1;}}

@@ -412,20 +412,25 @@ function abrirMenu(boton,items){
   const r=boton.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
   const vw=window.innerWidth,vh=window.innerHeight;
   m.style.left=Math.max(10,Math.min(r.right-w,vw-w-10))+'px';
-  m.style.top=(r.bottom+8+h>vh-10?Math.max(10,r.top-8-h):r.bottom+8)+'px';
+  const arriba=r.bottom+8+h>vh-10;
+  m.style.top=(arriba?Math.max(10,r.top-8-h):r.bottom+8)+'px';
+  // Crece desde el botón que lo abrió, también cuando queda encima.
+  if(arriba)m.style.transformOrigin='bottom right';
   const primero=m.querySelector('[aria-checked="true"]')||m.querySelector('button');
   if(primero){try{primero.focus({preventScroll:true});}catch(e){}}
 }
 function cerrarMenu(){
   const m=document.getElementById('menu-flotante');if(!m)return;
-  m.remove();const f=document.getElementById('menu-flotante-fondo');if(f)f.remove();
+  const f=document.getElementById('menu-flotante-fondo');if(f)f.remove();
+  // Se apaga en un instante en vez de cortarse. Sin id ya no es el menú abierto.
+  m.id='';m.inert=true;m.classList.remove('open');setTimeout(()=>m.remove(),200);
   const b=_botonMenu;_botonMenu=null;
   if(b){b.setAttribute('aria-expanded','false');if(b.isConnected){try{b.focus({preventScroll:true});}catch(e){}}}
 }
 const ORDENES_RAMOS=[['manual','Manual'],['avg','Por nota'],['name','A-Z']];
 function abrirMenuOrden(boton){
   abrirMenu(boton,ORDENES_RAMOS.map(([modo,texto])=>({texto,marcado:S.sortMode===modo,
-    accion:()=>{S.sortMode=modo;save();renderHome();}})));
+    accion:()=>{S.sortMode=modo;save();deslizarCambio(document.getElementById('home-ramos'),renderHome);}})));
 }
 function abrirMenuRamo(boton){
   const r=S.ramos.find(x=>x.id===currentRamoId);if(!r)return;
