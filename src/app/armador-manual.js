@@ -136,14 +136,24 @@ function armadorManualUltimoPlan(){
   const l=proximoGuardados().filter(g=>g.manual||proximoSoloManual());
   return l[l.length-1]||null;
 }
-// Empieza con los ramos que ya había elegido en el armador con oferta.
-function armadorManualTraer(ramos){
-  _manual=armadorManualEstado(proximoDueno());
-  _manual.ramos=ramos.map(r=>({sigla:armadorManualClave(r.sigla,r.nombre),nombre:r.nombre||r.sigla,siglaReal:r.sigla,seccion:null,nrc:null,sugerido:false}));
+// Empieza con los ramos que ya había elegido en el armador con oferta. Si
+// `sigue` (venía de acá y solo fue a mirar la oferta), conserva lo que ya
+// había ubicado, la sección, el NRC y el plan que estaba editando.
+function armadorManualTraer(ramos,sigue=false){
+  const dueno=proximoDueno(),antes=sigue&&_manual.dueno===dueno?_manual:null;
+  _manual=armadorManualEstado(dueno);
+  _manual.ramos=ramos.map(r=>antes?.ramos.find(x=>x.sigla===r.sigla)
+    ||{sigla:armadorManualClave(r.sigla,r.nombre),nombre:r.nombre||r.sigla,siglaReal:r.sigla,seccion:null,nrc:null,sugerido:false});
+  if(antes){
+    // Los que no tienen sigla no viajan al armador con oferta: siguen acá.
+    _manual.ramos.push(...antes.ramos.filter(r=>!PROXIMO_SIGLA_RE.test(r.sigla)));
+    const claves=new Set(_manual.ramos.map(r=>r.sigla));
+    Object.assign(_manual,{bloques:antes.bloques.filter(b=>claves.has(b.sigla)),guardado:antes.guardado,firma:antes.firma});
+  }
   _manual.activo=_manual.ramos[0]?.sigla||null;
 }
 function armadorManualVolverHTML(){
-  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">Volver a los horarios con ${esc(proximoFuente())}</button>`;
+  return proximoSoloManual()?'':`<button type="button" class="px-enlace am-volver" data-am="oferta">${proximoSinOferta()?'Volver a elegir ramos':`Volver a los horarios con ${esc(proximoFuente())}`}</button>`;
 }
 function armadorManualCabeceraTexto(){
   const t=armadorManualTabla();
@@ -629,23 +639,11 @@ function armadorManualAdoptar(i){
 }
 
 // ── Compartir ───────────────────────────────────────────────────────────────
-// Texto por día, con el nombre de cada ramo. Sin hoja de compartir, se copia.
-function armadorManualTexto(plan=_manual,periodo=proximoPeriodo()){
-  const nombreDia=Object.fromEntries(DIAS_HORARIO),modulos=armadorModulosValidos();
-  const nombre=new Map(plan.ramos.map(r=>[r.sigla,r.nombre||r.sigla]));
-  const dias=ARMADOR_MANUAL_DIAS.filter(d=>plan.bloques.some(b=>b.dia===d));
-  const lineas=dias.map(d=>`${nombreDia[d]}: ${plan.bloques.filter(b=>b.dia===d).sort((a,b)=>a.modulo-b.modulo)
-    .map(b=>`${nombre.get(b.sigla)||b.sigla} ${(modulos[b.modulo]||[])[0]||b.modulo}${b.fijo?'':' (ayud.)'}`).join(', ')}`);
-  return [`Mi horario ${periodo}`,'',...lineas,'','Armado con GradeHub · gradehub.cl'].join('\n');
-}
-async function armadorManualCompartir(){
-  const texto=armadorManualTexto();
-  if(typeof track==='function')track('proximo_horario_compartido',{ramos:_manual.ramos.length,manual:true});
-  const nav=typeof navigator!=='undefined'?navigator:{};
-  try{if(typeof nav.share==='function'){await nav.share({text:texto});return;}}
-  catch(e){if(e&&e.name==='AbortError')return;}
-  try{await nav.clipboard.writeText(texto);showToast('Horario copiado');}
-  catch(e){showToast('No se pudo compartir');}
+// Lo que está en la grilla, guardado o no. Los ramos «Sin ubicar» no van.
+function armadorManualCompartir(){
+  const base=armadorManualGuardadoVisto(),conHora=new Set(_manual.bloques.map(b=>b.sigla));
+  const ramos=_manual.ramos.filter(r=>conHora.has(r.sigla));
+  abrirCompartirHorario({tenant:S.tenant,periodo:base?.periodo||proximoPeriodo(),manual:true,ramos,bloques:_manual.bloques,etiqueta:armadorManualEtiquetas({ramos})});
 }
 // Al empezar el semestre, los bloques de un plan hecho a mano pasan a ser el
 // horario del ramo, con las horas de la tabla de la U.

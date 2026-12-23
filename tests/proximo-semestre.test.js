@@ -102,7 +102,9 @@ console.log('\nPantalla con Supabase de mentira');
   let nrc=5000;
   const sec=(sigla,seccion,horario)=>({periodo,nrc:++nrc,sigla,seccion,nombre:'Ramo '+sigla,profesores:['Docente Ficticio'],horario,vigente:true});
   const b=(dias,modulo,tipo='CLAS')=>({dias,modulo,tipo,sala:'SIN SALA'});
+  // MAT1610 está todos los semestres: con él, el armador sabe que hay oferta.
   let oferta={
+    MAT1610:[sec('MAT1610',1,[b(['L'],1)])],
     TST2001:[sec('TST2001',1,[b(['L','W'],2)]),sec('TST2001',2,[b(['M','J'],2)])],
     TST2002:[sec('TST2002',1,[b(['L','W'],2)]),sec('TST2002',2,[b(['L','W'],3),b(['V'],1,'AYU')])],
   };
@@ -139,7 +141,7 @@ console.log('\nPantalla con Supabase de mentira');
   run('proximoVerHorarios()');
   await pausa();await pausa();await pausa();
   const html=elementos['px-horarios'].innerHTML;
-  chk('pidió la oferta del período siguiente, por sigla',pedidos.rpc.length===2&&pedidos.rpc.every(a=>a.p_periodo===periodo));
+  chk('pidió la oferta del período siguiente, por sigla',pedidos.rpc.filter(a=>a.p_sigla!=='MAT1610').length===2&&pedidos.rpc.every(a=>a.p_periodo===periodo));
   chk('propone combinaciones sin topes',/Opción 1/.test(html)&&/<table class="px-grilla"/.test(html));
   chk('la mejor junta todo en lunes y miércoles: 2 días',/Opción 1<span class="px-resumen px-num">2 días · 0 ventanas/.test(html));
   chk('muestra NRC para inscribir',/NRC 50\d\d/.test(html));
@@ -196,13 +198,11 @@ console.log('\nPantalla con Supabase de mentira');
     chk('cambiar el día libre vuelve a la primera opción',run('_proximo.opcion')===0);
   }
 
-  // Compartir: sin hoja de compartir, copia el horario en texto.
-  await run('proximoCompartirHorario(0)');
-  chk('compartir sin hoja copia el horario con días y NRC',/^Mi horario /.test(ctx.__copiado)&&/Lunes: TST/.test(ctx.__copiado)&&/NRC \d+/.test(ctx.__copiado)&&toasts.includes('Horario copiado'));
-  ctx.navigator.share=async d=>{ctx.__compartido=d;};
-  await run('proximoCompartirHorario(0)');
-  chk('con hoja de compartir manda el texto',ctx.__compartido&&/^Mi horario /.test(ctx.__compartido.text));
-  delete ctx.navigator.share;
+  // Compartir abre la hoja con el link del horario (compartir-horario.test.js).
+  run('globalThis.__plan=null;globalThis.__abrirCompartir=abrirCompartirHorario;abrirCompartirHorario=p=>{__plan=p;}');
+  run('proximoCompartirHorario(0)');
+  chk('compartir manda los ramos con sección y NRC de la opción que se mira',run('__plan.periodo===proximoPeriodo()&&__plan.ramos.length>0&&__plan.ramos.every(r=>r.nrc&&Number.isInteger(r.seccion))&&__plan.bloques.length>0'));
+  run('abrirCompartirHorario=__abrirCompartir');
 
   // Oferta todavía sin publicar.
   oferta={};
@@ -441,6 +441,29 @@ console.log('\nPlan a mano en la UC (22-12)');
   run(`S.horariosGuardados=[...S.horariosGuardados,{id:'bc1',nombre:'Plan B',periodo:proximoPeriodo(),ramos:[{sigla:'MAT1620',nombre:'C',seccion:1,nrc:1,otras:[]}],bloques:[{sigla:'MAT1620',dia:'L',modulo:1,tipo:'CLAS',fijo:true}],diasLibres:[],diasFijos:1,ventanas:0}];armadorManualAbrirGuardado('bc1')`);
   chk('y uno de BuscaCursos vuelve al armador con oferta',run('proximoEsManual()')===false&&run('_proximo.guardado')==='bc1');
   run('[S.tenant,S.horariosGuardados]=__antes;_proximo=proximoEstadoInicial(proximoDueno());_manual=armadorManualEstado()');
+}
+
+console.log('\nSin oferta, a mano es el camino principal (23-12)');
+{
+  run(`globalThis.__antes=[S.tenant,S.horariosGuardados];S.tenant='uc';S.horariosGuardados=[];_manual=armadorManualEstado();
+    _proximo=proximoEstadoInicial(proximoDueno());_proximo.ramos=[{sigla:'MAT1620',nombre:'Cálculo II'},{sigla:'FIS1514',nombre:'Dinámica'}];
+    _proximoLectura={hora:0,hasta:Date.now()+1e6};_proximoHayOferta={periodo:proximoPeriodo(),falta:true,hasta:Date.now()+1e6}`);
+  const html=run(`proximoSinOfertaHTML(proximoPeriodo(),['MAT1620'])`);
+  chk('el botón principal va antes del aviso de BuscaCursos',html.includes('ah-principal')&&html.indexOf('proximoArmarAMano')<html.indexOf('Todavía no tenemos la oferta'));
+  chk('la entrada ya lo dice',/los ubicas tú en la grilla/.test(run('proximoIntroUC(proximoPeriodo())')));
+  chk('con oferta sigue el texto de siempre',run(`_proximoHayOferta.falta=false;proximoIntroUC(proximoPeriodo())`).includes('horarios sin topes con la oferta de BuscaCursos'));
+  chk('lo que se supo de otro período no cuenta',run(`_proximoHayOferta={periodo:'2020-1',falta:true,hasta:0};proximoSinOferta()`)===false);
+  chk('otra U nunca queda «sin oferta» de BuscaCursos',run(`_proximoHayOferta={periodo:proximoPeriodo(),falta:true,hasta:Date.now()+1e6};S.tenant='udp';proximoSinOferta()`)===false);
+  run(`S.tenant='uc';proximoVerHorarios()`);
+  chk('en el teléfono el botón lleva directo a la grilla, con los ramos',run('proximoEsManual()')===true&&run('_manual.ramos.map(r=>r.sigla).join()')==='MAT1620,FIS1514');
+  run(`armadorManualSeccion('2');armadorManualNRC('11002');armadorManualTocar('L',1);armadorManualAgregar('','Taller propio');armadorManualGuardar();proximoVolverAOferta();
+    _proximo.ramos=_proximo.ramos.filter(r=>r.sigla!=='FIS1514');_proximo.ramos.push({sigla:'QIM100A',nombre:'Química'});proximoArmarAMano()`);
+  chk('ir y volver no borra lo ubicado, la sección ni el NRC',run('_manual.bloques.length')===1&&run('_manual.ramos[0].seccion')===2&&run('_manual.ramos[0].nrc')===11002);
+  chk('sigue el plan que se editaba, sin el ramo quitado y con el nuevo',run('_manual.guardado')===run('S.horariosGuardados[0].id')&&run('_manual.ramos.map(r=>r.nombre).join()')==='Cálculo II,Química,Taller propio');
+  run(`_proximo.aMano=false;_proximo.guardado='x';proximoPlanNuevo();_proximo.ramos=[{sigla:'MAT1620',nombre:'Cálculo II'}];proximoArmarAMano()`);
+  chk('un plan nuevo parte limpio y no pisa el guardado',run('_manual.bloques.length')===0&&run('_manual.guardado')===null&&run('S.horariosGuardados.length')===1);
+  chk('sin conexión también se puede armar a mano',run(`proximoMensajeHorarios({periodo:proximoPeriodo(),siglas:['MAT1620'],filas:[],resultado:{}},'error')`).includes('proximoArmarAMano'));
+  run('[S.tenant,S.horariosGuardados]=__antes;_proximo=proximoEstadoInicial(proximoDueno());_manual=armadorManualEstado();_proximoLectura={hora:0,hasta:0};_proximoHayOferta={periodo:"",falta:false,hasta:0}');
 }
 
 console.log('\nPlan guardado el día de la toma (revisión 21-12)');

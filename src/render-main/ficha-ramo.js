@@ -57,7 +57,7 @@ function barraCategoriaFichaHTML(r,cat,calculo,serie=[cat]){
   const pesoConocido=conocidas.reduce((n,c)=>n+c.peso,0);
   const valor=serie.length===1&&cat.directNota&&cat.slots>1&&!cat.dropLowest?avgPond(cat.notas||[]):pesoConocido?conocidas.reduce((n,c)=>n+c.valor*c.peso,0)/pesoConocido:null;
   const color=valor==null?'var(--fg2)':getColor(valor);
-  return `<div class="ficha-peso" role="img" aria-label="${esc(cat.nombre)}: ${r2(peso)}% del ramo, ${Math.round(evaluado*100)}% de su peso evaluado" style="--ficha-peso:${Math.max(0,Math.min(100,peso))}%;--ficha-evaluado:${evaluado*100}%;--ficha-color:${esc(color)}"><span class="ficha-peso-grupo"><i></i></span></div>`;
+  return `<div class="ficha-peso" role="img" aria-label="${esc(cat.nombre)}: ${pesoTexto(peso)}% del ramo, ${Math.round(evaluado*100)}% de su peso evaluado" style="--ficha-peso:${Math.max(0,Math.min(100,peso))}%;--ficha-evaluado:${evaluado*100}%;--ficha-color:${esc(color)}"><span class="ficha-peso-grupo"><i></i></span></div>`;
 }
 // Un índice de presentación: nunca mezcla categorías ni modifica la pauta.
 function pluralSerieFicha(base){

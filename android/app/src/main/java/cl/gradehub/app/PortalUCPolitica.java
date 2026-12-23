@@ -20,6 +20,8 @@ final class PortalUCPolitica {
     static final Map<String, String> DESTINOS = Map.of(
         "miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica",
         "avance", "https://seguimientocurricular.uc.cl/",
+        // Solo las fechas de toma de ramos.
+        "tomas", "https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos",
         // «Traer todo»: Carga Académica y después Avance, con un solo login.
         "todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"
     );
@@ -77,6 +79,11 @@ final class PortalUCPolitica {
         URI u = uri(url);
         return "portal.uc.cl".equals(host(u))
             && rutaLimpia(u).toLowerCase(Locale.ROOT).equals("/web/comunidad-uc/carga-academica");
+    }
+
+    static boolean esPortal(String url) {
+        URI u = uri(url);
+        return u != null && "https".equalsIgnoreCase(u.getScheme()) && "portal.uc.cl".equals(host(u));
     }
 
     static boolean esAvance(String url) {
@@ -153,6 +160,30 @@ final class PortalUCPolitica {
         + "  if (sigla) filas.push(sigla[0] + ' ' + m[1]);\n"
         + "}\n"
         + "return {texto: [...new Set(filas)].slice(0, 40).join('\\n')};\n";
+    // Mismo texto que scriptTomas en iOS: las ventanas de inscripción.
+    static final String SCRIPT_TOMAS = ""
+        + "const dormir = ms => new Promise(r => setTimeout(r, ms));\n"
+        + "if (location.hostname !== 'portal.uc.cl' || document.querySelector('input[type=password]')) return {texto: ''};\n"
+        + "const fila = /^\\d{1,2}-[A-Z]{3}-\\d{4}\\t\\d{1,2}-[A-Z]{3}-\\d{4}\\t\\d{1,2}:\\d{2}\\t\\d{1,2}:\\d{2}$/;\n"
+        + "const leer = d => [...d.querySelectorAll('tr')].filter(t => !t.querySelector('table')).map(t => [...t.cells].slice(0, 4).map(c => c.textContent.replace(/\\s+/g, ' ').trim()).join('\\t')).filter(l => fila.test(l)).slice(0, 20).join('\\n');\n"
+        + "const aca = leer(document);\n"
+        + "if (aca) return {texto: aca};\n"
+        + "const marco = document.createElement('iframe');\n"
+        + "marco.setAttribute('aria-hidden', 'true');\n"
+        + "marco.style.cssText = 'position:fixed;left:-3000px;top:0;width:1000px;height:800px;border:0';\n"
+        + "marco.src = '/web/comunidad-uc/inscripcion-de-cursos';\n"
+        + "document.body.appendChild(marco);\n"
+        + "let texto = '';\n"
+        + "for (let i = 0; i < 32 && !texto; i++) {\n"
+        + "  await dormir(250);\n"
+        + "  let d = null;\n"
+        + "  try { d = marco.contentDocument; } catch (e) { break; }\n"
+        + "  if (!d || !d.body) continue;\n"
+        + "  texto = leer(d);\n"
+        + "  if (!texto && [...d.querySelectorAll('legend')].some(l => /Status de Inscripci/.test(l.textContent))) break;\n"
+        + "}\n"
+        + "marco.remove();\n"
+        + "return {texto};\n";
     static final String SCRIPT_SEGUIMIENTO = ""
         + "const dormir = ms => new Promise(r => setTimeout(r, ms));\n"
         + "const encabezado = /sigla\\s+curso\\s+realizado/i;\n"
