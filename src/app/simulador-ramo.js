@@ -356,6 +356,7 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
   const etiqueta=Number.isInteger(slot)?nombreCasilla(r,c,slot):sola?c.nombre:`Nota ${indice+1}`;
   const lector=Number.isInteger(slot)||sola?etiqueta:`${c.nombre}, nota ${indice+1}`;
   // Teclado de números, salvo que esta evaluación ya se califique con letras.
+  const e=escalaNotas(),rango=`${notaDeEscala(e.min)}–${notaDeEscala(e.max)}`;
   const conLetras=(c.notas||[]).some(n=>n&&calificacionConceptualGuardada(n));
   return `<div class="sim-field-row">
     <label for="${esc(id)}">${esc(etiqueta)}</label>
@@ -364,7 +365,7 @@ function simCampoNotaHTML(r,c,slot,indice,nota,ofreceFalta){
         onclick="simToggleFalta(${esc(JSON.stringify(c.id))})"${nota?' hidden':''} aria-label="Falté a ${esc(c.nombre)}">Falté</button>`:''}
       <input type="text" inputmode="${conLetras?'text':'decimal'}" autocapitalize="characters" autocomplete="off" maxlength="4"
         id="${esc(id)}" data-sim-id="${esc(nota?.id||'')}" value="${nota?esc(textoCalificacionNota(nota)):''}"
-        placeholder="Nota" aria-label="Nota hipotética de ${esc(lector)}"
+        placeholder="${rango}" aria-label="Nota hipotética de ${esc(lector)}"
         oninput="simNotaAlEscribir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"
         onblur="simNotaAlSalir(${esc(JSON.stringify(c.id))},${Number.isInteger(slot)?slot:'null'},this)"/>
     </div>
