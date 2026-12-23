@@ -41,7 +41,7 @@ assert.equal(run("letrasDeDiferencia('rojas','casas',1)"),2);
  el('modal').classList.contains=()=>run('__abierta');
  const caja=el('modal-content');let botones=[];
  caja.querySelector=()=>({});caja.querySelectorAll=()=>(botones=[...caja.innerHTML.matchAll(/data-rc-ramo="(\d+)"/g)].map(m=>({dataset:{rcRamo:m[1]}})));
- await run("ofrecerCalificarRamosCerrados([{nombre:'Ramo Uno'},{nombre:'Ramo Dos'}],'2026-1')");
+ await run("ofrecerCalificarRamosCerrados([{nombre:'Ramo Uno',seccion:1},{nombre:'Ramo Dos',seccion:1}],'2026-1')");
  assert(/Ramo Uno/.test(caja.innerHTML)&&/Ramo Dos/.test(caja.innerHTML));
  botones[0].onclick();caja.innerHTML='formulario';run('__volver(false)');
  assert(/Ramo Uno/.test(caja.innerHTML),'Cancelar vuelve a la lista completa');

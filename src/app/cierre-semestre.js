@@ -395,7 +395,8 @@ function empezarVerano(){
   renderHome();if(typeof renderStats==='function')renderStats();
   openAddRamoModal();
 }
-function abrirNotaOficialHistorial(histId,ramoId){
+// `alGuardar` devuelve true si sigue con otra hoja (la lista de finales que faltan).
+function abrirNotaOficialHistorial(histId,ramoId,alGuardar=null){
   const h=S.historial.find(x=>x.id===histId),r=h&&(h.ramos||[]).find(x=>x.id===ramoId);if(!r)return;
   const caja=document.getElementById('modal-content'),sugerida=r.cierreIncompleto?'':notaFinalSugeridaCierre(r,h.ramos);
   caja.innerHTML=`<div class="modal-title">${esc(r.nombre)}</div><p>Si tu portal dice otra nota, cámbiala.</p><label class="modal-label" for="hist-nota-oficial">Nota final</label><div class="modal-input"><input id="hist-nota-oficial" type="text" inputmode="decimal" maxlength="6" value="${notaPortalValida(r.notaOficial)?fmtNotaRamo(r,r.notaOficial):esc(sugerida)}" placeholder="—"></div>${selectorExclusionPromedio(r,'hist-oficial-promedio')}<p id="hist-oficial-error" role="alert"></p><div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cancelar</button><button type="button" class="btn-confirm accion-principal" id="hist-oficial-guardar">Guardar</button></div>`;
@@ -409,7 +410,7 @@ function abrirNotaOficialHistorial(histId,ramoId){
       if(r.cierre)r.cierreIncompleto=revisionCierreSemestre({actual:false,ramos:h.ramos}).pendientes.some(p=>p.id===r.id);
     }else r.notaOficial=valor;
     if(!r.cierre)r.cierre=datosCierreRamo(r,h.ramos,h.label);
-    recomputeHistGpa(h);save();closeModal();renderHome();renderStats();showToast('Nota oficial actualizada');
+    recomputeHistGpa(h);save();closeModal();renderHome();renderStats();if(!(alGuardar&&alGuardar()))showToast('Nota oficial actualizada');
   });openModal();
 }
 let _discrepanciasCierreEnCurso=false;
