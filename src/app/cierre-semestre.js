@@ -245,7 +245,7 @@ function guardarArchivoRevisado(){
   // La foto de Inicio se toma antes de vaciarlo: es la hoja que se guarda en la carpeta.
   const foto=typeof fotoPaginaCierre==='function'?fotoPaginaCierre(label):null;
   // Los que se quedan son de otro semestre: el sello se deduce de nuevo.
-  S.ramos=quedan;if(quedan.length)S.periodoRamos=null;archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();
+  S.ramos=quedan;if(quedan.length)S.periodoRamos=null;archivoSemestreDraft=null;archivoSemestreNotas=null;save();track('archive_semester',{label});closeModal();renderHome();momentoResena('archivo');
   const seguir=()=>{
     if(siguientePasoCierreDisponible()&&!quedan.length)ofrecerSiguientePasoCierre(copias,label,{eraVerano,siguiente});
     else{
