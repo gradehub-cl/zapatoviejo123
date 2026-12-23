@@ -1,0 +1,120 @@
+// Notas anotadas sin saber su porcentaje (`r.notasSueltas`). Lo que no puede
+// fallar: que ninguna versión ni sincronización pierda una nota, que ninguna
+// entre dos veces al promedio y que no se diga cuánto necesitas mientras
+// quede una sin ubicar.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const raiz=path.join(__dirname,'..');
+let ok=0,fail=0;
+const chk=(n,c,d)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n,d===undefined?'':JSON.stringify(d));}};
+const copia=x=>JSON.parse(JSON.stringify(x));
+const nada=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='length'?0:nada(),apply:()=>nada(),set:()=>true});
+const ctx={console,setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},requestAnimationFrame(){},Intl,URL,crypto:require('crypto').webcrypto,
+  localStorage:{getItem:()=>null,setItem(){},removeItem(){}},document:nada(),navigator:{userAgent:'',onLine:true},location:{href:'http://x/',search:'',hash:'',pathname:'/'},matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},fetch:async()=>({ok:false})};
+ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;
+vm.createContext(ctx);
+vm.runInContext(['data.js','engine.js','app.js','app-session.js'].map(f=>fs.readFileSync(path.join(raiz,f),'utf8')).join('\n'),ctx);
+const js=s=>vm.runInContext(s,ctx);
+const usar=(f,...a)=>{ctx.__a=copia(a);return js(`(${f})(...__a)`);};
+
+const suelta=(id,nombre,valor,x={})=>({id,nombre,valor,editadaEn:'2027-04-01T12:00:00.000Z',...x});
+const cat=(id,nombre,peso,x={})=>({id,nombre,peso,directNota:true,notas:[],...x});
+const programa=()=>[cat('c1','Certamen 1',25),cat('c2','Certamen 2',25),cat('k','Controles',20,{slots:4}),cat('e','Examen',30)];
+const estado=(ramo)=>({tenant:'udd',carrera:null,onboardingDone:true,historial:[],ramos:[{id:'r',nombre:'Ramo Propio Inventado',categorias:[],...ramo}]});
+const norma=d=>usar('d=>JSON.parse(JSON.stringify(normalize(d)))',d);
+const fusion=(b,l,n)=>usar('(b,l,n)=>JSON.parse(JSON.stringify(normalize(fusionarSync(normalize(b),normalize(l),normalize(n)))))',b,l,n);
+const conRamo=(r,f,...a)=>usar(`(d,...a)=>{S=normalize(d);const r=S.ramos[0];return JSON.parse(JSON.stringify((${f})(r,...a)??null));}`,estado(r),...a);
+const valoresDe=r=>r.categorias.flatMap(c=>c.notas).filter(n=>n.valor!==null).map(n=>n.valor);
+
+console.log('\n[Guardado]');
+{
+  const r=norma(estado({notasSueltas:[suelta('a','Certamen 1',5.2,{futuro:'x'}),suelta('b','  ',4.1,{noCuenta:true,editadaEn:'ayer'}),null,'x']})).ramos[0];
+  chk('normalize conserva las notas y lo que no conoce',r.notasSueltas.length===2&&r.notasSueltas[0].valor===5.2&&r.notasSueltas[0].futuro==='x',r.notasSueltas);
+  chk('repara un nombre vacío y bota una fecha inválida',r.notasSueltas[1].nombre==='Nota'&&r.notasSueltas[1].noCuenta===true&&!('editadaEn' in r.notasSueltas[1]));
+  chk('una cuenta que no las usa queda sin el campo',!('notasSueltas' in norma(estado({})).ramos[0]));
+  chk('la lista vacía se conserva',Array.isArray(norma(estado({notasSueltas:[]})).ramos[0].notasSueltas));
+  chk('un campo dañado no impide cargar',norma(estado({notasSueltas:'roto'})).ramos[0].notasSueltas.length===0);
+  chk('no apagan la llegada del programa',norma(estado({notasSueltas:[suelta('a','x',5)]})).ramos[0].categorias.length===0);
+  const h=norma({...estado({}),historial:[{id:'h',label:'2026-2',ramos:[{id:'v',nombre:'V',categorias:[],notasSueltas:[suelta('a" onclick="x','P',5)]}]}]}).historial[0].ramos[0];
+  chk('en un semestre archivado siguen, con id saneado',h.notasSueltas[0].valor===5&&!/"/.test(h.notasSueltas[0].id),h);
+}
+
+console.log('\n[Sincronización]');
+{
+  const A=suelta('a','Certamen 1',5.2),B=suelta('b','Control 1',4.1);
+  let f=fusion(estado({}),estado({notasSueltas:[A]}),estado({notasSueltas:[B]})).ramos[0];
+  chk('dos teléfonos anotan distinto: quedan las dos',f.notasSueltas.length===2,f.notasSueltas);
+  f=fusion(estado({notasSueltas:[A]}),estado({notasSueltas:[{...A,valor:5.5,editadaEn:'2027-04-02T10:00:00Z'}]}),estado({notasSueltas:[{...A,valor:5.9,editadaEn:'2027-04-03T10:00:00Z'}]})).ramos[0];
+  chk('la misma nota corregida en los dos: gana la última',f.notasSueltas.length===1&&f.notasSueltas[0].valor===5.9,f.notasSueltas);
+
+  const ubicado=(r,elecciones)=>conRamo(r,'(r,e)=>{ubicarNotasSueltas(r,e);return r;}',elecciones);
+  const base={categorias:programa(),notasSueltas:[A,B]};
+  const puesta=ubicado(base,[['a','c1|']]);
+  for(const [t,fn] of [['local ubica, nube corrige',(x,y)=>fusion(estado(base),estado(x),estado(y))],['nube ubica, local corrige',(x,y)=>fusion(estado(base),estado(y),estado(x))]]){
+    f=fn(puesta,{...base,notasSueltas:[{...A,valor:5.8,editadaEn:'2027-04-09T10:00:00Z'},B]}).ramos[0];
+    chk(t+': una sola, ubicada y con el valor nuevo',f.notasSueltas.map(n=>n.id).join()==='b'&&JSON.stringify(valoresDe(f))==='[5.8]',f);
+  }
+  const otra=ubicado(base,[['a','c2|']]);
+  otra.categorias[1].notas[0].ubicadaEn='2099-01-01T00:00:00.000Z';
+  f=fusion(estado(base),estado(puesta),estado(otra)).ramos[0];
+  chk('ubicada en dos lugares: cuenta una vez, en el último',JSON.stringify(valoresDe(f))==='[5.2]'&&f.categorias[1].notas.length===1,f.categorias);
+  chk('fusionar de nuevo no cambia nada',JSON.stringify(fusion(estado(f),estado(f),estado(f)).ramos[0].notasSueltas)===JSON.stringify(f.notasSueltas));
+
+  // Ubicada sobre un lugar que ya tenía fecha: el registro es el del lugar.
+  const conFecha=copia(base);conFecha.categorias[3].notas=[{id:'p',nombre:'Examen',valor:null,peso:1,fecha:'2027-07-01'}];
+  const enFecha=ubicado(conFecha,[['a','e|']]);
+  chk('conserva la fecha del lugar',enFecha.categorias[3].notas[0].id==='p'&&enFecha.categorias[3].notas[0].fecha==='2027-07-01'&&enFecha.categorias[3].notas[0].valor===5.2,enFecha.categorias[3]);
+  f=fusion(estado(conFecha),estado(enFecha),estado({...conFecha,notasSueltas:[{...A,valor:6,editadaEn:'2027-04-09T10:00:00Z'},B]})).ramos[0];
+  chk('y también se reconoce si el otro teléfono la corrigió',f.notasSueltas.length===1&&JSON.stringify(valoresDe(f))==='[6]',f);
+
+  // Versión anterior de la app: conoce `...r`, pero no el campo.
+  const vieja=copia(estado(base));vieja.ramos[0].categorias[3].notas=[{id:'z',nombre:'Examen',valor:6,peso:1}];
+  f=fusion(estado(base),estado(puesta),vieja).ramos[0];
+  chk('una app anterior que edita el ramo no borra ni duplica',f.notasSueltas.length===1&&valoresDe(f).sort().join()==='5.2,6',f);
+  // La 1.0.1 además bota los campos de nota que no conoce.
+  const sinMarcas=copia(puesta);sinMarcas.categorias.forEach(c=>c.notas.forEach(n=>{delete n.sueltaId;delete n.ubicadaEn;}));
+  f=fusion(estado(base),estado(sinMarcas),estado({...base,notasSueltas:[{...A,valor:5.8,editadaEn:'2027-04-09T10:00:00Z'},B]})).ramos[0];
+  chk('sin las marcas la reconoce por su id',f.notasSueltas.length===1&&JSON.stringify(valoresDe(f))==='[5.8]',f);
+}
+
+console.log('\n[Promedio y nota necesaria]');
+{
+  const A=suelta('a','Certamen 1',5.2),B=suelta('b','Control 1',4.1);
+  const ver=r=>conRamo(r,'r=>({avg:ramoAvg(r),nec:notaNecesaria(r),n:notasPorUbicar(r).length,texto:textoRangoSueltas(r),corto:textoRangoSueltas(r,true),gpa:gpa(S.ramos),lee:lecturaDespuesDeNota(r),falta:loQueFaltaPorRamo(S.ramos).length,sim:simNotaNecesaria(r)})');
+  let v=ver({notasSueltas:[A,B]});
+  chk('solo sueltas: rango, sin promedio ni semestre',v.texto==='Entre 4,1 y 5,2'&&v.corto==='4,1 a 5,2'&&v.avg===null&&v.gpa===null&&v.nec===null,v);
+  chk('una sola se muestra tal cual',ver({notasSueltas:[A]}).texto==='5,2');
+  const cats=programa();cats[0].notas=[{id:'n',nombre:'Certamen 1',valor:5.2,peso:1}];
+  const sin=ver({categorias:cats});v=ver({categorias:cats,notasSueltas:[B]});
+  chk('sin sueltas se sigue diciendo cuánto necesitas',typeof sin.nec==='number'&&sin.falta===1);
+  chk('con una por ubicar no se dice en ninguna parte',v.nec===null&&v.falta===0&&/Ubica tu Control 1/.test(v.sim.texto)&&/sin tu Control 1/.test(v.lee)&&!/necesitas \d/.test(v.lee),v);
+  chk('el promedio de lo ubicado no cambia',v.avg===sin.avg);
+  chk('«no cuenta» devuelve la cifra',ver({categorias:cats,notasSueltas:[{...B,noCuenta:true}]}).nec===sin.nec);
+  const incompletas=[{...cats[0],peso:30},{...cats[1],peso:30}];
+  chk('con ponderaciones incompletas tampoco se dice',ver({categorias:incompletas,notasSueltas:[B]}).nec===null&&typeof ver({categorias:incompletas}).nec==='number');
+  const lab=(x={})=>usar('(d)=>{S=normalize(d);return notaNecesaria(S.ramos[0]);}',{...estado({}),ramos:[{id:'r',nombre:'Cátedra Inventada',categorias:cats,aporta:{ramo:'Laboratorio Inventado',peso:30,min:4}},{id:'l',nombre:'Laboratorio Inventado',categorias:[cat('i','Informe',100)],...x}]});
+  chk('ni si la que falta ubicar es del laboratorio vinculado',typeof lab()==='number'&&lab({notasSueltas:[suelta('q','Informe',2)]})===null);
+  const llenas=programa().map(c=>({...c,slots:undefined,notas:[{id:c.id+'n',nombre:c.nombre,valor:5,peso:1}]}));
+  chk('con todo evaluado una suelta ya no bloquea',ver({categorias:llenas,notasSueltas:[B]}).n===0);
+}
+
+console.log('\n[Ubicar]');
+{
+  const A=suelta('a','Certamen 1',5.2),B=suelta('b','control I',4.1);
+  const prop=(notas,cats=programa())=>Object.fromEntries(conRamo({categorias:cats,notasSueltas:notas},'r=>[...proponerLugares(r)]'));
+  let p=prop([A,B]);
+  chk('propone por nombre: Certamen 1 y el primer Control',p.a==='c1|'&&p.b==='k|0',p);
+  chk('sin número no adivina',!('a' in prop([suelta('a','Control',5)])));
+  chk('dos con el mismo nombre no comparten lugar',Object.keys(prop([A,{...A,id:'z'}])).length===1);
+  const ocupado=programa();ocupado[0].notas=[{id:'n',nombre:'Certamen 1',valor:3,peso:1}];
+  chk('no propone un lugar con nota',!('a' in prop([A],ocupado)));
+  const r=conRamo({categorias:ocupado,notasSueltas:[A]},'r=>({h:ubicarNotasSueltas(r,[["a","c1|"]]),r})');
+  chk('ni lo pisa si llega igual',r.h===null&&r.r.notasSueltas.length===1&&r.r.categorias[0].notas[0].valor===3,r);
+  const d=conRamo({categorias:programa(),notasSueltas:[A,B]},'r=>{const antes=JSON.stringify(r);const h=ubicarNotasSueltas(r,[["a","c1|"],["b","k|0"]]);const m=JSON.parse(JSON.stringify(r));const bien=deshacerUbicarNotas(r,h);return {antes:JSON.parse(antes),m,bien,r,avg:ramoAvg(m),nec:notaNecesaria(m)};}');
+  chk('conserva id y valor',d.m.categorias[0].notas[0].id==='a'&&d.m.categorias[2].notas[0].slot===0&&d.m.notasSueltas.length===0,d.m);
+  chk('ya ubicadas, vuelve la nota necesaria',typeof d.nec==='number');
+  chk('deshacer deja todo como estaba',d.bien&&JSON.stringify(d.antes)===JSON.stringify(d.r),d);
+  const c=conRamo({categorias:programa(),notasSueltas:[A]},'r=>{const h=ubicarNotasSueltas(r,[["a","c1|"]]);r.categorias[0].notas[0].valor=6;return deshacerUbicarNotas(r,h);}');
+  chk('si la nota cambió, deshacer no la pierde',c===false);
+}
+console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
+process.exit(fail?1:0);

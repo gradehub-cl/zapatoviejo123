@@ -204,13 +204,14 @@ console.log('\n=== El ramo sin pauta lo dice, y la deuda es nuestra ===');
 const renderStart=src.indexOf('function renderRamo()');
 const render=src.slice(renderStart,src.indexOf('function renderStats()',renderStart));
 chk('distingue el ramo del catálogo del creado a mano', /const delCatalogo=/.test(render));
-chk('al del catálogo le explica cómo armar la pauta en vez de decirle "Sin evaluaciones"',
-  /Todavía no tenemos las ponderaciones de este ramo/.test(render) && /Ármalas con el programa del curso/.test(render));
-chk('al ramo manual le sigue diciendo Sin evaluaciones', /'Sin evaluaciones'/.test(render));
-// El mensaje vive dentro del bloque de categorías vacías: en cuanto el
-// estudiante agrega su primera evaluación, deja de renderizarse solo.
+// Desde 2026-12-23 (decisión de Lucas) el ramo vacío ofrece anotar la nota
+// aunque no se sepa cuánto vale, y después armar las ponderaciones.
+const vacio=src.slice(src.indexOf('function pintarRamoVacio('),src.indexOf('function sugerenciasNotaSuelta('));
+chk('sin ponderaciones se puede anotar una nota y también armarlas',
+  /¿Ya tienes una nota\?/.test(vacio)&&/Anotar una nota/.test(vacio)&&/Armar mis ponderaciones/.test(vacio));
+// En cuanto hay una evaluación, el aviso deja de pintarse solo.
 chk('el aviso desaparece con la primera evaluación',
-  render.indexOf('if(r.categorias.length===0){') < render.indexOf('Todavía no tenemos las ponderaciones de este ramo'));
+  /if\(r\.categorias\.length===0\)pintarRamoVacio\(/.test(render));
 
 console.log('\nPASS: ' + ok + '   FAIL: ' + fail);
 process.exit(fail ? 1 : 0);

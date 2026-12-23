@@ -159,7 +159,7 @@ function renderHome(){
     gpaMethod.textContent=detalleMetodo.texto;
     gpaMethod.style.display='block';
   }else if(g===null){
-    gpaMethod.textContent='Abre un ramo para ingresar tu primera nota.';
+    gpaMethod.textContent=S.ramos.some(r=>notasPorUbicar(r).length)?'Tus notas sin porcentaje entran al promedio cuando las ubiques.':'Abre un ramo para ingresar tu primera nota.';
     gpaMethod.style.display='block';
   }else gpaMethod.style.display='none';
 
@@ -274,14 +274,17 @@ function renderHome(){
     const prog=ramoProgress(r);
     const completo=prog.pct===100;
     const recienCerrado=ramoRecienCerrado(progresosAnteriores.get(r.id),prog.pct);
+    const porUbicar=textoSueltasInicio(r);
     let metaHtml;
-    if(nc===0){
+    if(porUbicar&&nn===0){
+      metaHtml=`<span class="ramo-meta-text">${porUbicar}</span>`;
+    } else if(nc===0){
       metaHtml=`<span class="ramo-meta-text">${ramoSinNota(r)?'Sin nota · por asistencia':'Sin evaluaciones'}</span>`;
     } else if(nn===0){
       metaHtml=`<span class="ramo-meta-text">${nc} ${nc===1?'evaluación':'evaluaciones'}</span>`;
     } else {
       const pctLabel=completo?'100%':`${prog.pct}% evaluado`;
-      metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}</span>`;
+      metaHtml=`<span class="ramo-meta-text${completo?' is-complete':''}">${pctLabel}${porUbicar?' · '+porUbicar:''}</span>`;
     }
     const sig=siglaDeRamo(r);
     const div=document.createElement('div');div.className='ramo-row';div.dataset.ramoId=r.id;div.onclick=()=>openRamo(r.id);
@@ -302,7 +305,7 @@ function renderHome(){
     div.innerHTML=`
       <div class="ramo-band" aria-hidden="true" style="background:${esc(r.color)}"></div>
       <div class="ramo-info"><button type="button" class="ramo-name">${esc(r.nombre)}</button><div class="ramo-meta">${sig?`<span class="ramo-sigla">${esc(sig)}</span>`:''}${metaHtml}</div></div>
-      <div class="ramo-grade-action"><div class="ramo-nota ${colorClassRamo(r,avg)}" style="--grade-color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</div>${control}</div>
+      <div class="ramo-grade-action">${avg===null&&porUbicar?`<div class="ramo-nota neutral rango-sueltas">${textoRangoSueltas(r,true)}</div>`:`<div class="ramo-nota ${colorClassRamo(r,avg)}" style="--grade-color:${getColorRamo(r,avg)}">${fmtNotaRamo(r,avg)}</div>`}${control}</div>
       ${recordatorioNotaHTML(recordatoriosNotas.find(e=>e.ramo.id===r.id))}
       ${nc>0?'<span class="ramo-progress-track" aria-hidden="true"><span class="ramo-progress-fill"></span></span>':''}`;
     c.appendChild(div);

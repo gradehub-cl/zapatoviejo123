@@ -488,6 +488,16 @@ function gh_crearCalculoRamo(deps){
       return (c.notas||[]).filter(n=>typeof n.valor==='number').length+reemplazadas>=objetivo;
     });
   }
+  // Notas anotadas sin saber su porcentaje (`notasSueltas`) que todavía pueden
+  // cambiar la final. Mientras quede una, el promedio no la incluye y no se
+  // dice cuánto se necesita: un 2,0 sin ubicar haría pedir de menos. Si ya no
+  // hay dónde ponerla (todo tiene nota), no bloquea nada.
+  function notasPorUbicar(r){
+    const sueltas=(Array.isArray(r&&r.notasSueltas)?r.notasSueltas:[]).filter(n=>n&&Number.isFinite(n.valor)&&n.noCuenta!==true);
+    if(!sueltas.length||notaRegistradaRamo(r)!==null||Number.isFinite(r.avgOverride))return [];
+    const abierta=(r.categorias||[]).some(c=>c.directNota===false&&!(c.slots>1));
+    return !abierta&&ramoCompletamenteEvaluado(r)?[]:sueltas;
+  }
   function estadoRecuperativo(r,calculo){
     const regla=copiarRecuperativo(r&&r.recuperativo);if(!regla)return null;
     const base=calculo||calculoRamoConCompuertas(r);
@@ -708,6 +718,7 @@ function gh_crearCalculoRamo(deps){
     return hi;
   }
   function notaNecesariaEximicion(ramo){
+    if(notasPorUbicar(ramo).length)return null;
     const estado=estadoEximicion(ramo);
     if(!estado||estado.regla.notaExamen!=='maxima'||!estado.pendiente||estado.razon==='examen_rendido'
       ||Number.isInteger(estado.regla.maxInasistencias)&&ramo.faltas?.cantidad>estado.regla.maxInasistencias)return null;
@@ -819,6 +830,7 @@ function gh_crearCalculoRamo(deps){
   // (30 %) con 6,5 y Certamen 2 (30 %) sin nota daba 1,4, y contando el 40 %
   // que falta son 2,9.
   function notaNecesaria(ramo,meta,opciones){
+    if(notasPorUbicar(ramo).length||!(opciones&&opciones.soloPropio)&&ramo?.aporta?.peso&&notasPorUbicar(ramoVinculado(ramo)).length)return null;
     const falta=pesoSinDeclarar(ramo);
     if(!(falta>0)||falta>PESO_DE_REDONDEO)return notaNecesariaDe(conPesoSinDeclarar(ramo),meta,opciones);
     // Con 99 % no se sabe si es redondeo o falta algo: se queda la exigencia
@@ -995,7 +1007,7 @@ function gh_crearCalculoRamo(deps){
     // diciendo cuál está incumplida hoy.
     return conCompuertas(resolver(estructura,objetivo));
   }
-  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar};
+  return {notaFinalOficial:(valor,r)=>notaRegistradaRamo(r)??gh_notaOficial(valor,reglasNota(r)),notaRegistradaRamo,promedioCalculadoRamo,reglasCalculoVigentes,reglasBonusVigentes,reglasAusenciaOficiales,hojasCategoria,ramoToStructure,gradesOf,avgPond,promedioCompletoSinDescarte,notaNecesariaEximicion,estadoEximicion,categoriaEximida,categoriasVigentes,estadoSegundaFecha,estadoAusenciasJustificadas,avgDeGrupo,avgDeGrupoCalculado,calculoRamoConCompuertas,ramoCompletamenteEvaluado,estadoRecuperativo,resumenCategoriasCalculadas,avanceRamo,ramoAvg,referenciaRamoVinculado,ramoVinculado,combinarConRamoVinculado,partesDelVinculo,gatesActivas,compuertasEfectivas,estadoParaNotaNecesaria,notaNecesaria,pesoSinDeclarar,conPesoSinDeclarar,notasPorUbicar};
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={gh_crearCalculoRamo,gh_reglasNota,gh_notaOficial,gh_cumpleCompuerta,gh_bonusActivos,gh_notaDesdePuntaje,gh_tablaPuntaje};

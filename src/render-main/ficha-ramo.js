@@ -435,6 +435,8 @@ function renderRamo(){
   // El simulador, con la meta adentro («Nota mínima» se juntó con él, 2026-10-23)
   const hayCats=r.categorias.length>0;
   document.getElementById('sim-btn').style.display=hayCats&&!tieneOficial?'inline-flex':'none';
+  // Notas sin porcentaje: rango o «sin tu Control 1», y ubicarlas (notas-sueltas.js).
+  pintarSueltasFicha(r,avg);
 
   // Advertencia de ponderación
   const pw=document.getElementById('peso-warning');
@@ -738,44 +740,8 @@ function renderRamo(){
       <div class="empty-title">Este ramo no lleva nota</div>
       <div class="empty-sub">${incluido?'Se aprueba por asistencia. Lo tienes incluido en tu promedio: puedes sacarlo en Editar ramo.':'Se aprueba por asistencia y no cuenta para tu promedio.'}</div>
     </div>`;
-  } else if(r.categorias.length===0){
-    // Un ramo del catálogo sin pauta oficial NO es lo mismo que uno que el
-    // estudiante creó a mano. En el primero la app le prometió el ramo y le
-    // quedó debiendo las evaluaciones, y decírselo es más honesto que un
-    // "Sin evaluaciones" que parece que él no hizo algo.
-    const titulo=delCatalogo?'Todavía no tenemos las ponderaciones de este ramo'+(esVeranoSugerencia(periodoReporte(r))?' '+esc(enPeriodoVerano()):''):'Sin evaluaciones';
-    // Sin evaluaciones, subir el programa va junto a armarlas a mano: la
-    // tarjeta de arriba dependía de una respuesta del servidor y podía no
-    // salir. El formulario revisa si ya tenemos ese programa antes de subir.
-    const ofrecePdf=delCatalogo&&typeof abrirProgramaPdf==='function'&&enAppNativa()&&!esCuentaProfesor()&&!ramoTieneProgramaCargado(r);
-    const avisoSeccion=r.origen&&avisoSinPautaSeccion(r.nombre,r.origen.tenant,r.origen.carrera,r.seccion,r.sigla);
-    const sub=avisoSeccion||(delCatalogo
-      ? 'Ármalas con el programa del curso: el nombre de cada evaluación y su porcentaje.'
-      : 'Agrega tus pruebas, controles o tareas con su porcentaje del ramo. Puedes incluir la fecha para que aparezcan en la Agenda.');
-    cl.innerHTML=`<div class="empty" style="padding:32px 20px;">
-      <div class="empty-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
-      <div class="empty-title">${titulo}</div>
-      <div class="empty-sub">${esc(sub)}</div>
-      <button type="button" class="btn-primary empty-accion" data-accion="openPautaManualModal">${delCatalogo?'Armar mis ponderaciones':'Agregar evaluaciones'}</button>
-      ${ofrecePdf?`<button type="button" class="empty-accion empty-accion-pdf" data-ficha-subir-pdf>Subir programa</button>`:''}
-    </div>`;
-    cl.querySelector('[data-ficha-subir-pdf]')?.addEventListener('click',()=>abrirProgramaPdf(r.id));
-    // Con Canvas conectado y el PDF del programa a la vista, traerlo pasa a
-    // ser la acción principal: el formulario lo adjunta solo y la persona
-    // solo da el permiso para leerlo (Lucas 15-12).
-    if(ofrecePdf&&typeof programaCanvasDelRamo==='function')programaCanvasDelRamo(r).then(encontrado=>{
-      const boton=cl.querySelector('[data-ficha-subir-pdf]'),armar=boton?.previousElementSibling;
-      if(!encontrado||!boton?.isConnected||currentRamoId!==r.id||!armar)return;
-      boton.textContent='Traer programa de Canvas';
-      boton.className='btn-primary empty-accion';
-      armar.className='empty-accion empty-accion-pdf';
-      armar.before(boton);
-      if(!avisoSeccion){
-        const texto=boton.parentElement.querySelector('.empty-sub');
-        if(texto)texto.textContent='Encontramos «'+encontrado.nombre+'» en tu Canvas. Lo leemos y te proponemos las ponderaciones para que las revises.';
-      }
-    });
-  }
+  } else if(r.categorias.length===0)pintarRamoVacio(cl,r,delCatalogo);
+  else{const sueltas=htmlSueltasFicha(r);if(sueltas)cl.innerHTML=sueltas;}
   // Con ponderaciones que no suman 100 % el motor reparte en proporción y el
   // «vale X %» no calzaría con el encabezado: ahí manda el aviso de arriba.
   const pesosCasillas=Math.abs(tp-100)<=0.05?pesosCasillasFicha(calculo):new Map();

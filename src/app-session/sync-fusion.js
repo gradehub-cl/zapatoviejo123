@@ -201,7 +201,7 @@ function conciliarEdicionesNotasSync(f,b,l,n,clave=''){
   if(Array.isArray(f)){
     const porId=a=>new Map((Array.isArray(a)?a:[]).filter(x=>objetoSync(x)&&typeof x.id==='string').map(x=>[x.id,x]));
     const B=porId(b),L=porId(l),N=porId(n);
-    return f.map(x=>objetoSync(x)?conciliarEdicionesNotasSync(x,B.get(x.id),L.get(x.id),N.get(x.id),clave==='notas'?'nota':''):x);
+    return f.map(x=>objetoSync(x)?conciliarEdicionesNotasSync(x,B.get(x.id),L.get(x.id),N.get(x.id),clave==='notas'||clave==='notasSueltas'?'nota':''):x);
   }
   if(!objetoSync(f))return f;
   const out={...f};
@@ -209,7 +209,7 @@ function conciliarEdicionesNotasSync(f,b,l,n,clave=''){
   // horario aun cuando la copia local sea idéntica a la base. [] sí es borrar.
   if(Array.isArray(f.categorias)&&((l?.horario!==undefined)!==(n?.horario!==undefined)))
     out.horario=clonarSync(l?.horario!==undefined?l.horario:n.horario);
-  for(const k of ['ramos','categorias','notas','historial'])if(k in f)out[k]=conciliarEdicionesNotasSync(f[k],b?.[k],l?.[k],n?.[k],k);
+  for(const k of ['ramos','categorias','notas','notasSueltas','historial'])if(k in f)out[k]=conciliarEdicionesNotasSync(f[k],b?.[k],l?.[k],n?.[k],k);
   return out;
 }
 
@@ -362,6 +362,7 @@ function llevarRamosArchivadosSync(fusion,base){
     const queda=lugar.h.ramos[lugar.i]=conciliarEdicionesNotasSync(junto,b,archivado,activo);
     // Una pauta publicada después se completó en cada copia con ids distintos.
     if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(queda);
+    if(typeof juntarNotasSueltas==='function')juntarNotasSueltas(queda);
     tocados.add(lugar.h);
     return false;
   });
@@ -412,6 +413,7 @@ function ordenarHistorialSync(fusion,base,local,nube){
 function juntarArchivadosSync(b,x,y){
   const r=conciliarEdicionesNotasSync(fusionarValorSync(b,x,y,'local'),b,x,y);
   if(typeof repararEvaluacionesRepetidas==='function')repararEvaluacionesRepetidas(r);
+  if(typeof juntarNotasSueltas==='function')juntarNotasSueltas(r);
   return r;
 }
 function fusionarValorSync(b,l,n,gana){
