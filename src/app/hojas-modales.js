@@ -331,8 +331,11 @@ let _notaRecienEnfocada=null;
 function seleccionarNota(el){try{el.setSelectionRange(0,el.value.length);}catch(e){}}
 document.addEventListener('focusin',e=>{
   const el=e.target;_notaRecienEnfocada=null;
-  if(!el.matches||!el.matches(CAMPO_NOTA_FICHA))return;
+  // Lo mismo en las hojas: un 25 sobre un 20 % quedaba en 2025 y se leía 100 %.
+  const cifraDeHoja=el.matches?.('#modal input:is([inputmode="decimal"],[inputmode="numeric"])');
+  if(!cifraDeHoja&&!el.matches?.(CAMPO_NOTA_FICHA))return;
   _notaRecienEnfocada=el;seleccionarNota(el);
+  if(cifraDeHoja)return;
   // En Android la tecla «siguiente» sin esto se salta las evaluaciones
   // pendientes, que son botones; con esto llega como Enter.
   el.enterKeyHint=casillasFicha().at(-1)===el?'done':'next';
