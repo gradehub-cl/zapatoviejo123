@@ -8921,6 +8921,12 @@ textarea.modal-input.centro-textarea{display:block;width:100%;margin-top:6px;min
 :root .tomas-quitar{background:none;border:0;color:var(--fg2);margin-right:auto;}
 :root .tomas-form-botones [data-tomas-quitar]{color:var(--red);}
 :root .tomas-guardar{background:var(--primary);color:var(--primary-fg);border:0;}
+:root .tomas-uc-texto{display:block;width:100%;min-height:96px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem;resize:vertical;}
+:root .tomas-uc-texto:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+:root .tomas-uc-intro a{color:var(--primary);}
+:root .tomas-uc-estado{margin:12px 0 0;font-size:.875rem;line-height:1.45;color:var(--fg2);}
+:root .tomas-uc-estado:empty{display:none;}
+:root .tomas-uc-fila{display:flex;align-items:center;gap:8px;min-height:44px;}
 :root .tomas-nota{margin:8px 0 0;font-size:.8125rem;color:var(--fg3);}
 :root .tomas-plan{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;margin-top:16px;padding:14px 0 0;background:none;border:0;border-top:1px solid var(--border);font:inherit;color:var(--fg);text-align:left;cursor:pointer;}
 :root .tomas-plan-texto{flex:1;display:grid;gap:2px;font-size:.8125rem;color:var(--fg2);font-variant-numeric:tabular-nums;}

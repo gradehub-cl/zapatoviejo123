@@ -7,6 +7,7 @@ import org.junit.Test;
 public class PortalUCPoliticaTest {
     @Test public void destinosCerrados() {
         assertEquals("https://portal.uc.cl/web/comunidad-uc/carga-academica", PortalUCPolitica.destino("miuc"));
+        assertEquals("https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos", PortalUCPolitica.destino("tomas"));
         assertEquals("https://seguimientocurricular.uc.cl/", PortalUCPolitica.destino("avance"));
         assertNull(PortalUCPolitica.destino("https://evil.com"));
         assertNull(PortalUCPolitica.destino(null));

@@ -139,12 +139,24 @@ await check('Traer todo: un botón en Perfil, un login, resumen y después las d
   assert.match(parcial,/Semestres pasados:<\/b> no los trajimos\. La página de Avance Curricular de la UC respondió con un error/);
   assert.match(parcial,/Detalle para soporte: login:enviado &gt; carga:ok &gt; avance:sin-programas/);
   assert.match(parcial,/Ahora revisas este semestre/);
-  assert.deepEqual(JSON.parse(JSON.stringify(eventos.find(e=>e[0]==='portal_uc_traido')[1])),{destino:'todo',actuales:2,pasados:0,ficha:false,seguimiento:false,pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'});
+  assert.deepEqual(JSON.parse(JSON.stringify(eventos.find(e=>e[0]==='portal_uc_traido')[1])),{destino:'todo',actuales:2,pasados:0,tomas:0,ficha:false,seguimiento:false,pasos:'login:enviado > carga:ok > avance:sin-programas > ficha:no > seguimiento:no'});
   const vacio=contexto({plugin:{abrir:async()=>({cancelado:true})}});run(vacio,'openModal=()=>{}');
   await run(vacio,'traerTodoDePortalUC()');
   // En el HTML de la hoja, no en la fila de botones: la app la quita al subir «Cerrar» a la barra.
   const nada=vacio.__nodos['modal-content'].innerHTML;
   assert.match(nada,/No trajimos nada/);assert.match(nada,/(onclick="traerTodoDePortalUC\(\)"|data-accion="traerTodoDePortalUC")>Intentar de nuevo/);
+});
+
+await check('Traer todo: las tomas de la UC se ven en el resumen y se guardan al confirmar',async()=>{
+  const anio=new Date().getFullYear()+1,tomas=`05-ENE-${anio}\t05-ENE-${anio}\t14:40\t15:40\n12-ENE-${anio}\t12-ENE-${anio}\t10:20\t11:20`;
+  const c=contexto({plugin:{abrir:async()=>({tipo:'todo',tomas,lugar:'x'})}});
+  run(c,`openModal=()=>{};closeModal=()=>{};showToast=()=>{};var __guardo=0;save=()=>{__guardo++};pintarTomasInicio=()=>{};pedirPermisoAvisosTomas=async()=>{};S.tomasRamos=[]`);
+  await run(c,'traerTodoDePortalUC()');
+  assert.match(c.__nodos['modal-content'].innerHTML,/Tu toma de ramos:<\/b> 2 tomas; la primera es el/);
+  assert.equal(run(c,'S.tomasRamos.length'),0,'antes de confirmar no se guarda nada');
+  run(c,'revisarTodoMiUC()');
+  assert.deepEqual(JSON.parse(run(c,'JSON.stringify(S.tomasRamos.map(t=>[t.fecha,t.hora]))')),[[anio+'-01-05','14:40'],[anio+'-01-12','10:20']]);
+  assert.equal(run(c,'__guardo'),1);
 });
 
 if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check('Swift: destinos cerrados, sin canal de la página, sesión que no se guarda',()=>{
@@ -188,6 +200,19 @@ if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPlugin.swift')))await check
   assert(leer('ios/App/App/MainViewController.swift').includes('registerPluginInstance(GradeHubPortalUCPlugin())'));
 });
 
+if(fs.existsSync(path.join(raiz,'ios/App/App/PortalUCPolitica.swift')))await check('Tomas: el mismo script en iOS y Android, solo filas de fechas y horas',()=>{
+  const swift=leer('ios/App/App/PortalUCPolitica.swift'),java=leer('android/app/src/main/java/cl/gradehub/app/PortalUCPolitica.java'),q='"'.repeat(3);
+  const deSwift=swift.split('static let scriptTomas = '+q+'\n')[1].split(q)[0].split('\n').map(l=>l.replace(/^    /,'')).join('\n').replace(/\\\\/g,'\\').trim();
+  const cuerpo=java.split('static final String SCRIPT_TOMAS = ""')[1].split('";\n')[0]+'"';
+  const deJava=[...cuerpo.matchAll(/\+ "((?:[^"\\]|\\.)*)"/g)].map(m=>JSON.parse('"'+m[1]+'"')).join('').trim();
+  assert.equal(deJava,deSwift);
+  assert(deSwift.includes("location.hostname !== 'portal.uc.cl'")&&deSwift.includes('input[type=password]')&&deSwift.includes('marco.remove()'));
+  new Function('return (async()=>{'+deSwift+'})');
+  const ruta='https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos';
+  assert(swift.includes(`"tomas": "${ruta}"`)&&java.includes(`"tomas", "${ruta}"`));
+  assert(!/registration9/.test(swift+java),'nunca se abre el sistema que inscribe ramos');
+});
+
 if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/GradeHubPortalUC.java')))await check('Android: mismo lector que iOS, perfil aparte que se borra, sin canal de la página',()=>{
   const plugin=leer('android/app/src/main/java/cl/gradehub/app/GradeHubPortalUC.java'),pol=leer('android/app/src/main/java/cl/gradehub/app/PortalUCPolitica.java'),swift=leer('ios/App/App/PortalUCPolitica.swift');
   // El script de la Ficha es el mismo texto en las dos plataformas.
@@ -206,7 +231,7 @@ if(fs.existsSync(path.join(raiz,'android/app/src/main/java/cl/gradehub/app/Grade
   assert(!/setUserAgentString/.test(plugin),'no se hace pasar por otro navegador');
   assert(plugin.includes('PortalUCPolitica.lecturaPermitida(actual)')&&pol.includes('"sso.uc.cl"'),'nunca se lee el login');
   assert(plugin.includes('pedido.isForMainFrame() ? PortalUCPolitica.navegacionPermitida(destino) : PortalUCPolitica.subMarcoPermitido(destino)'));
-  assert(pol.includes('"todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('mostrar(call, url, "todo".equals(clave))')&&plugin.includes('.put("tipo", "todo")'),'Android también trae todo');
+  assert(pol.includes('"todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"')&&plugin.includes('mostrar(call, url, "todo".equals(clave), "tomas".equals(clave))')&&plugin.includes('.put("tipo", "todo")'),'Android también trae todo');
   assert(plugin.includes('gen != generacion[0]')&&plugin.includes('generacion[0]++;'),'una lectura de la página anterior se descarta si Consultar recarga');
   assert(leer('android/app/src/main/java/cl/gradehub/app/MainActivity.java').includes('registerPlugin(GradeHubPortalUC.class)'));
   assert(leer('android/app/build.gradle').includes('androidx.webkit:webkit:$androidxWebkitVersion'));

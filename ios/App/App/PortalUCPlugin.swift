@@ -31,7 +31,7 @@ public class GradeHubPortalUCPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let vc = self.bridge?.viewController else { call.reject("Sin pantalla"); return }
             if self.abierto != nil { call.reject("Ya está abierto"); return }
-            let portal = PortalUCViewController(destino: destino, todo: clave == "todo") { resultado in
+            let portal = PortalUCViewController(destino: destino, todo: clave == "todo", soloTomas: clave == "tomas") { resultado in
                 call.resolve(resultado)
             }
             self.abierto = portal
@@ -57,6 +57,9 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
     private var archivoDescarga: URL?
     // «Traer todo»: Carga Académica y después Avance Curricular, con un login.
     private let todo: Bool
+    // Solo las fechas de toma: se leen apenas se entra al portal.
+    private let soloTomas: Bool
+    private var tomasTodo: String?
     private var cargaTodo: String?
     private var canvasTodo: String?
     private var cargaLista = false
@@ -95,9 +98,10 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
         }
     }
 
-    init(destino: URL, todo: Bool = false, alTerminar: @escaping ([String: Any]) -> Void) {
+    init(destino: URL, todo: Bool = false, soloTomas: Bool = false, alTerminar: @escaping ([String: Any]) -> Void) {
         self.destino = destino
         self.todo = todo
+        self.soloTomas = soloTomas
         self.alTerminar = alTerminar
         super.init(nibName: nil, bundle: nil)
     }
@@ -132,7 +136,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
                           : "Tu clave la recibe la UC. GradeHub no lee la página de inicio de sesión."
 
         var estilo = UIButton.Configuration.filled()
-        estilo.title = todo ? "Traer lo que encontramos" : "Traer esta página a GradeHub"
+        estilo.title = todo ? "Traer lo que encontramos" : (soloTomas ? "Traer mis tomas" : "Traer esta página a GradeHub")
         estilo.cornerStyle = .large
         estilo.buttonSize = .large
         traer.configuration = estilo
@@ -483,6 +487,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             if PortalUCPolitica.esAvance(webView.url) { traerFicha() }
             return
         }
+        if soloTomas { traerSoloTomas(); return }
         if PortalUCPolitica.esCargaAcademica(webView.url) { traerPagina(automatico: true) }
         if PortalUCPolitica.esAvance(webView.url) { traerFicha() }
     }
@@ -510,7 +515,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
                     } else {
                         self.anotar("canvas:0")
                     }
-                    self.irAlAvance()
+                    self.leerTomas { [weak self] in self?.irAlAvance() }
                 }
             } else if self.intentosCarga < PortalUCPolitica.intentosCarga {
                 // Liferay puede pintar la tabla un poco después.
@@ -518,8 +523,39 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.leerCargaTodo() }
             } else {
                 self.anotar("carga:vacia")
-                self.irAlAvance()
+                self.leerTomas { [weak self] in self?.irAlAvance() }
             }
+        }
+    }
+    // Las fechas de toma, desde el mismo portal. Si no salen, se sigue igual.
+    private var leyendoTomas = false
+    private func leerTomas(_ despues: @escaping () -> Void) {
+        guard !leyendoTomas else { return }
+        leyendoTomas = true
+        webView.callAsyncJavaScript(PortalUCPolitica.scriptTomas, arguments: [:], in: nil, in: .defaultClient) { [weak self] resultado in
+            guard let self = self, self.alTerminar != nil else { return }
+            self.leyendoTomas = false
+            if case .success(let valor) = resultado, let dic = valor as? [String: Any], let filas = dic["texto"] as? String, !filas.isEmpty {
+                self.tomasTodo = String(filas.prefix(2000))
+                let cuantas = filas.split(separator: "\n").count
+                self.anotar("tomas:" + String(cuantas))
+            } else {
+                self.anotar("tomas:0")
+            }
+            despues()
+        }
+    }
+    private func traerSoloTomas() {
+        let url = webView.url
+        guard PortalUCPolitica.esPortal(url) else { return }
+        aviso.text = "Buscando tus horarios de toma…"
+        leerTomas { [weak self] in
+            guard let self = self else { return }
+            guard let filas = self.tomasTodo else {
+                self.aviso.text = "La UC no muestra horarios de toma para ti todavía. Puedes cerrar e intentarlo más adelante."
+                return
+            }
+            self.terminar(["tipo": "texto", "texto": filas, "lugar": PortalUCPolitica.rutaVisible(url)])
         }
     }
     private func irAlAvance() {
@@ -536,6 +572,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
             var r: [String: Any] = ["tipo": "todo", "lugar": PortalUCPolitica.rutaVisible(url), "pasos": self.pasos.joined(separator: " > ")]
             if let c = self.cargaTodo { r["carga"] = c }
             if let c = self.canvasTodo { r["canvas"] = c }
+            if let t = self.tomasTodo { r["tomas"] = t }
             if let f = ficha { r["ficha"] = PortalUCPolitica.recortarTexto(f).0 }
             if let s = seguimiento { r["seguimiento"] = PortalUCPolitica.recortarTexto(s).0 }
             if r["carga"] == nil && r["ficha"] == nil && r["seguimiento"] == nil {
@@ -638,6 +675,7 @@ final class PortalUCViewController: UIViewController, WKNavigationDelegate, WKDo
 
     // ─── Leer la página que la persona tiene abierta ────────────────────────
     @objc private func tocarTraer() {
+        if soloTomas { traerSoloTomas(); return }
         guard todo else { traerPagina(automatico: false); return }
         anotar("manual")
         // Traer todo: en el Avance se intenta la ficha; si no sale, se trae lo

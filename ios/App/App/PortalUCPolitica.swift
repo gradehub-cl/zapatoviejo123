@@ -18,6 +18,8 @@ enum PortalUCPolitica {
         // sesión sin programas y la UC responde NullPointerException (iPhone de
         // Lucas, 16-12-2026). La raíz arma la sesión y lleva al Avance.
         "avance": "https://seguimientocurricular.uc.cl/",
+        // Solo las fechas de toma de ramos.
+        "tomas": "https://portal.uc.cl/web/comunidad-uc/inscripcion-de-cursos",
         // «Traer todo»: parte en la Carga Académica y sigue sola al Avance
         // Curricular con la misma sesión (un solo inicio de sesión).
         "todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
@@ -66,6 +68,10 @@ enum PortalUCPolitica {
     // sección (MAT1620-2): la persona ya pidió traerla al tocar el botón.
     static func esCargaAcademica(_ url: URL?) -> Bool {
         url?.host?.lowercased() == "portal.uc.cl" && url?.path.lowercased() == "/web/comunidad-uc/carga-academica"
+    }
+    // Ya con sesión: cualquier página del portal sirve para leer las tomas.
+    static func esPortal(_ url: URL?) -> Bool {
+        url?.scheme?.lowercased() == "https" && url?.host?.lowercased() == "portal.uc.cl"
     }
     // Avance Curricular llega vacío: hay que tocar «Consultar» y abrir la
     // pestaña «Ficha Académica Acumulada» (visto con sesión real, 15-12-2026).
@@ -133,6 +139,35 @@ enum PortalUCPolitica {
       if (sigla) filas.push(sigla[0] + ' ' + m[1]);
     }
     return {texto: [...new Set(filas)].slice(0, 40).join('\\n')};
+    """
+
+    // Las ventanas de inscripción de la persona (Lucas, 23-12-2026): la tabla
+    // «Se debe inscribir durante las siguientes horas». La página las pinta
+    // después de cargar, así que se abre en un marco oculto del mismo portal.
+    // Solo salen filas de fechas y horas: la página también trae nombre y RUT.
+    static let scriptTomas = """
+    const dormir = ms => new Promise(r => setTimeout(r, ms));
+    if (location.hostname !== 'portal.uc.cl' || document.querySelector('input[type=password]')) return {texto: ''};
+    const fila = /^\\d{1,2}-[A-Z]{3}-\\d{4}\\t\\d{1,2}-[A-Z]{3}-\\d{4}\\t\\d{1,2}:\\d{2}\\t\\d{1,2}:\\d{2}$/;
+    const leer = d => [...d.querySelectorAll('tr')].filter(t => !t.querySelector('table')).map(t => [...t.cells].slice(0, 4).map(c => c.textContent.replace(/\\s+/g, ' ').trim()).join('\\t')).filter(l => fila.test(l)).slice(0, 20).join('\\n');
+    const aca = leer(document);
+    if (aca) return {texto: aca};
+    const marco = document.createElement('iframe');
+    marco.setAttribute('aria-hidden', 'true');
+    marco.style.cssText = 'position:fixed;left:-3000px;top:0;width:1000px;height:800px;border:0';
+    marco.src = '/web/comunidad-uc/inscripcion-de-cursos';
+    document.body.appendChild(marco);
+    let texto = '';
+    for (let i = 0; i < 32 && !texto; i++) {
+      await dormir(250);
+      let d = null;
+      try { d = marco.contentDocument; } catch (e) { break; }
+      if (!d || !d.body) continue;
+      texto = leer(d);
+      if (!texto && [...d.querySelectorAll('legend')].some(l => /Status de Inscripci/.test(l.textContent))) break;
+    }
+    marco.remove();
+    return {texto};
     """
 
     // En el inicio de Seguimiento Curricular: el enlace al Avance, si está.

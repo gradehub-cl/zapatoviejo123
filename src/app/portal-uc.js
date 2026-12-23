@@ -27,8 +27,8 @@ async function traerDePortalUC(destino){
     if(r.tipo==='pdf'&&typeof r.base64==='string'&&r.base64)return {tipo:'pdf',archivo:blobDeBase64Pdf(r.base64)};
     if(r.tipo==='todo'){
       const txt=v=>typeof v==='string'&&v.trim()?v:'';
-      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),pasos:typeof r.pasos==='string'?r.pasos.replace(/[^\w:>./ -]/g,'').slice(0,600):''};
-      return todo.carga||todo.ficha||todo.seguimiento?todo:null;
+      const todo={tipo:'todo',carga:txt(r.carga),ficha:txt(r.ficha),seguimiento:txt(r.seguimiento),canvas:cursosCanvasDeCarga(r.canvas),tomas:typeof leerTomasUC==='function'?leerTomasUC(txt(r.tomas)):[],pasos:typeof r.pasos==='string'?r.pasos.replace(/[^\w:>./ -]/g,'').slice(0,600):''};
+      return todo.carga||todo.ficha||todo.seguimiento||todo.tomas.length?todo:null;
     }
     return null;
   }catch(e){return null;}
@@ -178,7 +178,7 @@ async function traerTodoDePortalUC(){
   // Y la forma del texto (cuántas siglas y columnas), nunca su contenido.
   const forma=t=>t?`${(t.match(/^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}\b/gm)||[]).length}s/${(t.match(/\t/g)||[]).length}t/${t.length}c`:'-';
   const pasos=((typeof r.pasos==='string'?r.pasos.slice(0,600):'')+((r.ficha||r.seguimiento)&&!filas.length?` | ficha ${forma(r.ficha)} seg ${forma(r.seguimiento)}`:'')).trim();
-  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,pasos});
+  track('portal_uc_traido',{destino:'todo',actuales,pasados:filas.length,tomas:r.tomas.length,ficha:!!r.ficha,seguimiento:!!r.seguimiento,pasos});
   const porque=filas.length?'':(r.ficha||r.seguimiento)?'La UC mostró tu ficha, pero no pudimos leer ramos con nota en ella.'
     :/sin-programas/.test(pasos)?'La página de Avance Curricular de la UC respondió con un error y no cargó tus programas.'
     :/elegir-programa/.test(pasos)?'Tienes más de un programa en la UC: hay que elegirlo en la página.'
@@ -186,13 +186,15 @@ async function traerTodoDePortalUC(){
     :'No alcanzamos a llegar a tu Ficha Académica.';
   // El registro de la UC (aprobados y PPA oficial) sale siempre de la ficha.
   const registro=(lecturas.find(l=>l.registro)||{}).registro||null;
-  _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null};
+  const planTomas=planTomasUC(r.tomas);
+  _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[]};
   const lineas=[
     actuales?`<li><b>Este semestre:</b> ${actuales} ${actuales===1?'ramo':'ramos'} con sección y horario</li>`:'<li><b>Este semestre:</b> no encontramos ramos inscritos</li>',
-    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> no los trajimos. ${esc(porque)}</li>`
+    filas.length?`<li><b>Semestres pasados:</b> ${filas.length} ${filas.length===1?'ramo':'ramos'} con nota en ${semestres} ${semestres===1?'semestre':'semestres'}</li>`:`<li><b>Semestres pasados:</b> no los trajimos. ${esc(porque)}</li>`,
+    ...(planTomas.nuevas.length?[`<li><b>Tu toma de ramos:</b> ${esc(textoPlanTomasUC(planTomas))}</li>`]:[])
   ];
   const detalle=!filas.length&&pasos?`<p class="settings-help miuc-detalle">Detalle para soporte: ${esc(pasos)}</p>`:'';
-  const hay=actuales||filas.length;
+  const hay=actuales||filas.length||planTomas.nuevas.length;
   modal.innerHTML=`<div class="modal-title">${hay?'Esto encontramos en Mi UC':'No encontramos ramos'}</div>
     <ul class="miuc-resumen">${lineas.join('')}</ul>
     <p class="modal-desc">${hay?(filas.length?'Ahora los revisas: primero este semestre y después tus semestres pasados.':'Ahora revisas este semestre. Los semestres pasados los puedes traer después desde «Semestres anteriores».')+' <b>Todavía no guardamos nada.</b>':'Puede que tu Carga Académica esté vacía o que la UC no haya cargado la ficha. Puedes intentarlo de nuevo.'}</p>
@@ -204,6 +206,10 @@ async function traerTodoDePortalUC(){
 }
 function revisarTodoMiUC(){
   const t=_miucTodo;if(!t)return;
+  // Ya las vio en el resumen: se guardan con «Revisar y guardar».
+  const tomas=t.tomas&&t.tomas.length?guardarTomasUC(t.tomas,'todo'):0;
+  t.tomas=[];
+  if(!t.carga&&!t.filas.length){_miucTodo=null;closeModal();if(tomas)showToast(tomas===1?'Toma guardada':`${tomas} tomas guardadas`);return;}
   const pasados=()=>{
     _despuesHorarioMiUC=null;_miucTodo=null;
     if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'),t.registro);
