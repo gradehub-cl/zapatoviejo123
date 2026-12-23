@@ -16,7 +16,8 @@ function puedoPonerDescuentoProfesor(){
 function validarCodigosAnuncio(filas){
   const out={},vistos=new Set();
   for(const [tipo,{pct,codigo}] of Object.entries(filas)){
-    const p=String(pct??'').trim(),c=String(codigo??'').trim().toUpperCase();
+    // «15%» vale como 15: el % ya se ve al lado del campo.
+    const p=String(pct??'').trim().replace(/\s*%$/,''),c=String(codigo??'').trim().toUpperCase();
     const n=p===''?null:Number(p);
     if(n!==null&&!(Number.isInteger(n)&&n>=1&&n<=50))return {ok:false,campo:tipo+'-pct',error:'El descuento va de 1% a 50%, en números enteros.'};
     if(c&&n===null)return {ok:false,campo:tipo+'-pct',error:'Para usar un código, pon también el porcentaje.'};
@@ -33,7 +34,7 @@ function descuentosProfesorHTML(id,actual,pedidos){
     const pct=actual[tipo+'_pct'],codigo=actual[tipo+'_codigo']||'',n=pedidos&&Number.isInteger(pedidos[tipo])?pedidos[tipo]:null;
     return `<fieldset class="clase-descuento-fila"><legend>${titulo}</legend><p class="profesor-info">${ayuda}</p>
       <div class="clase-descuento-campos">
-        <label><span>Descuento</span><span class="clase-descuento-pct"><input id="cd-${tipo}-pct-${esc(id)}" data-cd="${tipo}-pct" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="${SUGERIDO_CODIGO_CLASE[tipo]}" value="${pct==null?'':esc(pct)}"><i aria-hidden="true">%</i></span></label>
+        <label><span>Descuento</span><span class="clase-descuento-pct"><input id="cd-${tipo}-pct-${esc(id)}" data-cd="${tipo}-pct" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="${SUGERIDO_CODIGO_CLASE[tipo]}" value="${pct==null?'':esc(pct)}"><i aria-hidden="true">%</i></span></label>
         <label><span>Código</span><input data-cd="${tipo}-codigo" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${tipo==='primera'?'PRIMERA15':'VUELVE10'}" value="${esc(codigo)}"></label>
       </div>
       ${n!==null&&pct!=null&&codigo?`<p class="clase-descuento-pedidos"><b>${miles(n)}</b> ${n===1?'persona pidió este código':'personas pidieron este código'}</p>`:''}
@@ -64,11 +65,21 @@ async function pintarDescuentosProfesor(caja){
   if(!caja.isConnected)return;
   caja.innerHTML=descuentosProfesorHTML(id,actual,pedidos);caja.hidden=false;
   const estado=caja.querySelector('.profesor-estado'),guardar=caja.querySelector('[data-cd-guardar]');
+  // Campo de texto, no type=number: así «15,5» llega tal cual y avisa, en vez de
+  // llegar vacío y borrar en silencio el descuento que ya había.
+  const marcarError=v=>{estado.textContent=v.error;estado.dataset.error='1';const campo=caja.querySelector(`[data-cd="${v.campo}"]`);if(campo){campo.setAttribute('aria-invalid','true');campo.focus();}};
+  caja.addEventListener('input',e=>{
+    if(!e.target.matches?.('[data-cd]'))return;
+    e.target.removeAttribute('aria-invalid');
+    if(estado.dataset.error){estado.textContent='';delete estado.dataset.error;}
+  });
   const leer=t=>({pct:caja.querySelector(`[data-cd="${t}-pct"]`).value,codigo:caja.querySelector(`[data-cd="${t}-codigo"]`).value});
   guardar.addEventListener('click',async()=>{
     if(guardar.disabled)return;
     const v=validarCodigosAnuncio({primera:leer('primera'),vuelve:leer('vuelve')});
-    if(!v.ok){estado.textContent=v.error;caja.querySelector(`[data-cd="${v.campo}"]`)?.focus();return;}
+    if(!v.ok){marcarError(v);return;}
+    caja.querySelectorAll('[data-cd][aria-invalid]').forEach(c=>c.removeAttribute('aria-invalid'));
+    delete estado.dataset.error;
     guardar.disabled=true;estado.textContent='Guardando…';
     try{
       const {error}=await supabaseClient.rpc('profesor_codigos_anuncio',{p_anuncio_id:id,
