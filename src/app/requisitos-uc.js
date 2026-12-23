@@ -196,7 +196,11 @@ function requisitosAprobadasDelHistorial(historial,tenantCuenta){
 
 function requisitosDesdeEstado(estado){
   const e=estado||S;
-  const {aprobadas,pendientes,conHistorial}=requisitosAprobadasDelHistorial(e.historial,e.tenant);
+  const {aprobadas,pendientes,conHistorial:deHistorial}=requisitosAprobadasDelHistorial(e.historial,e.tenant);
+  // Lo que la UC da por aprobado en la ficha (convalidaciones incluidas).
+  const deUC=e.tenant==='uc'&&e.registroUC&&Array.isArray(e.registroUC.aprobadas)?e.registroUC.aprobadas:[];
+  deUC.forEach(s=>{aprobadas.add(s);pendientes.delete(s);});
+  const conHistorial=deHistorial||deUC.length>0;
   const cursando=new Set([...pendientes,...(e.ramos||[]).map(r=>requisitosSiglaUC(r,e.tenant)).filter(Boolean)]);
   // En el primer semestre de la carrera no hay semestres pasados que cargar:
   // lo que cursa basta para decir «cumples si apruebas MAT1610».

@@ -287,6 +287,13 @@ function renderRamo(){
   const tp=r.categorias.reduce((a,c)=>a+c.peso,0);
   const categoriasVisibles=r.categorias.filter(c=>!(eximicion&&eximicion.activa&&eximicion.regla.ocultaEvaluacion===true&&eximicion.examenIds.includes(c.id)));
   document.getElementById('ramo-seccion').textContent=r.seccion?`Sección ${r.seccion}`:'';
+  // Enlace al curso en Canvas, si vino de Mi UC (portal-uc.js). Solo en la app.
+  const canvasEl=document.getElementById('ramo-canvas');
+  if(canvasEl){
+    const url=typeof urlCanvasDeRamo==='function'&&typeof enAppNativa==='function'&&enAppNativa()?urlCanvasDeRamo(r):'';
+    canvasEl.hidden=!url;
+    if(url)canvasEl.href=url;else canvasEl.removeAttribute('href');
+  }
   document.getElementById('ramo-peso-contexto').textContent=categoriasVisibles.length===0
     ?'':Math.abs(tp-100)>0.001?`${pesoTexto(tp)} % ponderado`:'';
   const opinionRamo=consultarCalificacionRamoFicha(r);

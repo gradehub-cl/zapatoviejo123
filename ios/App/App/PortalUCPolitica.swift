@@ -14,12 +14,18 @@ enum PortalUCPolitica {
         // Mi UC (Ellucian) solo tiene tarjetas con enlaces; la Carga Académica
         // real está en el portal (visto con sesión real, 15-12-2026).
         "miuc": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
-        "avance": "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml",
+        // La raíz, no la página del Avance: entrar directo al .xhtml deja la
+        // sesión sin programas y la UC responde NullPointerException (iPhone de
+        // Lucas, 16-12-2026). La raíz arma la sesión y lleva al Avance.
+        "avance": "https://seguimientocurricular.uc.cl/",
         // «Traer todo»: parte en la Carga Académica y sigue sola al Avance
         // Curricular con la misma sesión (un solo inicio de sesión).
         "todo": "https://portal.uc.cl/web/comunidad-uc/carga-academica",
     ]
-    static let avanceURL = URL(string: "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml")!
+    static let avanceURL = URL(string: "https://seguimientocurricular.uc.cl/")!
+    // Solo si la raíz no lleva sola al Avance ni tiene un enlace a él.
+    static let avancePagina = URL(string: "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml")!
+    static let reiniciosAvance = 2
     // Cuántas veces se relee la Carga Académica (cada 1,5 s) antes de seguir
     // sin ella: fuera de semestre puede venir sin ramos.
     static let intentosCarga = 4
@@ -78,8 +84,9 @@ enum PortalUCPolitica {
     // Las pestañas existen ocultas antes de «Consultar»: solo cuentan las visibles.
     const pestanas = () => [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null);
     if (!pestanas().some(a => /Ficha Acad/i.test(a.innerText))) {
-      if (!consultar) return {estado: 'sin-pestanas'};
       const sel = document.querySelector('select');
+      if (/NullPointerException/.test(document.body.innerText) || (sel && ![...sel.options].some(o => o.value))) return {estado: 'sin-programas'};
+      if (!consultar) return {estado: 'sin-pestanas'};
       const opciones = sel ? [...sel.options].filter(o => o.value) : [];
       if (opciones.length !== 1) return {estado: 'elegir-programa'};
       const boton = [...document.querySelectorAll('button, input[type=submit], a')].find(b => /^\\s*Consultar\\s*$/i.test(b.innerText || b.value || ''));
@@ -93,7 +100,12 @@ enum PortalUCPolitica {
     for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);
     const texto = String(document.body.innerText || '');
     if (!encabezado.test(texto.replace(/[ \\t]+/g, ' '))) return {estado: 'sin-ficha'};
-    return {estado: 'ficha', texto: texto.slice(0, \(textoMax))};
+    // La tabla, celda por celda: en el teléfono la página puede acomodarla de
+    // otra forma y el texto visible pierde las columnas (iPhone de Lucas, 19-12-2026).
+    const celda = c => { const k = c.cloneNode(true); k.querySelectorAll('.ui-column-title').forEach(x => x.remove()); return k.textContent.replace(/\\s+/g, ' ').trim(); };
+    const tabla = [...document.querySelectorAll('table')].filter(t => t.offsetParent !== null && !t.querySelector('table')).map(t => [...t.rows].map(r => [...r.cells].map(celda).join('\\t')).join('\\n')).filter(x => /^[A-Z]{2,5}\\d{2,4}[A-Z]{0,2}\\t/m.test(x) || /\\bPPA\\b/.test(x)).join('\\n');
+    const todo = (tabla ? 'Sigla Sección Cr. Nombre Curso Calif Sem. Año\\n' + tabla + '\\n\\n' : '') + texto;
+    return {estado: 'ficha', texto: todo.slice(0, \(textoMax))};
     """
 
     // Después de la ficha, la pestaña «Seguimiento Curricular» (avance por la
@@ -107,6 +119,62 @@ enum PortalUCPolitica {
     for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);
     const texto = String(document.body.innerText || '');
     return encabezado.test(texto.replace(/[ \\t]+/g, ' ')) ? texto.slice(0, \(textoMax)) : null;
+    """
+
+    // En la Carga Académica: el enlace a Canvas de cada curso, junto a su sigla
+    // (Lucas, 21-12-2026). Solo enlaces a cursos de cursos.canvas.uc.cl.
+    static let scriptCanvasCarga = """
+    const filas = [];
+    for (const a of document.querySelectorAll('a[href]')) {
+      const m = /^https:\\/\\/cursos\\.canvas\\.uc\\.cl\\/courses\\/((?:sis_course_id:)?[\\w.~%-]{1,80})/.exec(a.href || '');
+      if (!m) continue;
+      const fila = a.closest('tr') || a.parentElement;
+      const sigla = fila && /\\b[A-Z]{3,4}\\d{3,4}[A-Z]?\\b/.exec(fila.textContent || '');
+      if (sigla) filas.push(sigla[0] + ' ' + m[1]);
+    }
+    return {texto: [...new Set(filas)].slice(0, 40).join('\\n')};
+    """
+
+    // En el inicio de Seguimiento Curricular: el enlace al Avance, si está.
+    static let scriptIrAlAvance = """
+    (function(){
+      const a = [...document.querySelectorAll('a[href]')].find(a => /avancecurricular/i.test(a.getAttribute('href') || '') || /Avance Curricular/i.test(a.innerText || ''));
+      if (!a) return false;
+      a.click();
+      return true;
+    })()
+    """
+
+    // Con usuario y clave (Lucas, 16-12-2026: «como UnIA»). Solo corre en
+    // sso.uc.cl y recibe la clave como argumento (nunca pegada en el código).
+    // Con `enviar` falso solo dice si el formulario sigue ahí (clave rechazada).
+    static func esLoginUC(_ url: URL?) -> Bool {
+        url?.scheme?.lowercased() == "https" && url?.host?.lowercased() == "sso.uc.cl"
+    }
+    // La UC pide el usuario sin el dominio: si escriben el correo, se le quita.
+    static func usuarioUC(_ escrito: String) -> String {
+        let u = escrito.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let arroba = u.firstIndex(of: "@") else { return u }
+        let dominio = u[u.index(after: arroba)...].lowercased()
+        return dominio == "uc.cl" || dominio.hasSuffix(".uc.cl") ? String(u[..<arroba]) : u
+    }
+    static let scriptLogin = """
+    const pw = document.querySelector('input[type=password]');
+    if (!pw || !pw.form) return 'sin-form';
+    if (!enviar) return 'form';
+    const form = pw.form;
+    const user = form.querySelector('input[name=username]') || form.querySelector('input[type=email]') || form.querySelector('input[type=text]');
+    if (!user) return 'sin-usuario';
+    const poner = (el, v) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
+      el.dispatchEvent(new Event('input', {bubbles: true}));
+      el.dispatchEvent(new Event('change', {bubbles: true}));
+    };
+    poner(user, usuario);
+    poner(pw, clave);
+    const boton = form.querySelector('button[type=submit], input[type=submit], button[name=submit]');
+    if (boton) boton.click(); else if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    return 'enviado';
     """
 
     static func pareceCargaAcademica(_ texto: String) -> Bool {

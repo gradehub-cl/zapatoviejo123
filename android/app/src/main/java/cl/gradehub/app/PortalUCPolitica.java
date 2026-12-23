@@ -19,7 +19,7 @@ final class PortalUCPolitica {
     // La web solo elige un destino de esta lista; nunca manda una URL.
     static final Map<String, String> DESTINOS = Map.of(
         "miuc", "https://portal.uc.cl/web/comunidad-uc/carga-academica",
-        "avance", "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml",
+        "avance", "https://seguimientocurricular.uc.cl/",
         // «Traer todo»: Carga Académica y después Avance, con un solo login.
         "todo", "https://portal.uc.cl/web/comunidad-uc/carga-academica"
     );
@@ -29,6 +29,13 @@ final class PortalUCPolitica {
     static final Set<String> HOSTS_SIN_LECTURA = Set.of("sso.uc.cl", "cambiaclave.uc.cl", "micuenta.uc.cl");
     static final int TEXTO_MAX = 200_000;
     static final int CONSULTAS_MAX = 2;
+    // Solo si el inicio no lleva solo al Avance ni tiene un enlace a él.
+    static final String AVANCE_PAGINA = "https://seguimientocurricular.uc.cl/avance/avancecurricular.xhtml";
+    static final int REINICIOS_AVANCE = 2;
+    static final String SCRIPT_IR_AL_AVANCE = "(function(){"
+        + "var a=Array.prototype.slice.call(document.querySelectorAll('a[href]')).filter(function(a){"
+        + "return /avancecurricular/i.test(a.getAttribute('href')||'')||/Avance Curricular/i.test(a.innerText||'');})[0];"
+        + "if(!a)return false;a.click();return true;})()";
     private static final Pattern CARGA = Pattern.compile("\\b[A-Z]{3}[0-9]{4}[A-Z]?-[0-9]{1,2}\\b");
 
     static String destino(String clave) { return clave == null ? null : DESTINOS.get(clave); }
@@ -109,8 +116,9 @@ final class PortalUCPolitica {
         + "const encabezado = /sigla\\s+secci[oó]n\\s+cr\\.\\s+nombre\\s+curso\\s+calif/i;\n"
         + "const pestanas = () => [...document.querySelectorAll('[role=tab] a, .ui-tabs-nav a, [role=tab]')].filter(a => a.offsetParent !== null);\n"
         + "if (!pestanas().some(a => /Ficha Acad/i.test(a.innerText))) {\n"
-        + "  if (!consultar) return {estado: 'sin-pestanas'};\n"
         + "  const sel = document.querySelector('select');\n"
+        + "  if (/NullPointerException/.test(document.body.innerText) || (sel && ![...sel.options].some(o => o.value))) return {estado: 'sin-programas'};\n"
+        + "  if (!consultar) return {estado: 'sin-pestanas'};\n"
         + "  const opciones = sel ? [...sel.options].filter(o => o.value) : [];\n"
         + "  if (opciones.length !== 1) return {estado: 'elegir-programa'};\n"
         + "  const boton = [...document.querySelectorAll('button, input[type=submit], a')].find(b => /^\\s*Consultar\\s*$/i.test(b.innerText || b.value || ''));\n"
@@ -124,9 +132,22 @@ final class PortalUCPolitica {
         + "for (let i = 0; i < 20 && !encabezado.test(document.body.innerText.replace(/[ \\t]+/g, ' ')); i++) await dormir(250);\n"
         + "const texto = String(document.body.innerText || '');\n"
         + "if (!encabezado.test(texto.replace(/[ \\t]+/g, ' '))) return {estado: 'sin-ficha'};\n"
-        + "return {estado: 'ficha', texto: texto.slice(0, " + TEXTO_MAX + ")};\n";
+        + "const celda = c => { const k = c.cloneNode(true); k.querySelectorAll('.ui-column-title').forEach(x => x.remove()); return k.textContent.replace(/\\s+/g, ' ').trim(); };\n"
+        + "const tabla = [...document.querySelectorAll('table')].filter(t => t.offsetParent !== null && !t.querySelector('table')).map(t => [...t.rows].map(r => [...r.cells].map(celda).join('\\t')).join('\\n')).filter(x => /^[A-Z]{2,5}\\d{2,4}[A-Z]{0,2}\\t/m.test(x) || /\\bPPA\\b/.test(x)).join('\\n');\n"
+        + "const todo = (tabla ? 'Sigla Sección Cr. Nombre Curso Calif Sem. Año\\n' + tabla + '\\n\\n' : '') + texto;\n"
+        + "return {estado: 'ficha', texto: todo.slice(0, " + TEXTO_MAX + ")};\n";
 
     // Mismo texto que scriptSeguimiento en iOS: la pestaña del avance por malla.
+    static final String SCRIPT_CANVAS_CARGA = ""
+        + "const filas = [];\n"
+        + "for (const a of document.querySelectorAll('a[href]')) {\n"
+        + "  const m = /^https:\\/\\/cursos\\.canvas\\.uc\\.cl\\/courses\\/((?:sis_course_id:)?[\\w.~%-]{1,80})/.exec(a.href || '');\n"
+        + "  if (!m) continue;\n"
+        + "  const fila = a.closest('tr') || a.parentElement;\n"
+        + "  const sigla = fila && /\\b[A-Z]{3,4}\\d{3,4}[A-Z]?\\b/.exec(fila.textContent || '');\n"
+        + "  if (sigla) filas.push(sigla[0] + ' ' + m[1]);\n"
+        + "}\n"
+        + "return {texto: [...new Set(filas)].slice(0, 40).join('\\n')};\n";
     static final String SCRIPT_SEGUIMIENTO = ""
         + "const dormir = ms => new Promise(r => setTimeout(r, ms));\n"
         + "const encabezado = /sigla\\s+curso\\s+realizado/i;\n"
