@@ -86,4 +86,36 @@ check('se guarda recién al confirmar la revisión, también si no hay ramos nue
   run(`avance={filas:[],bloqueadas:[],omitidos:0};__g=0;S.registroUC=null`);run('guardarAvanceCurricular()');
   assert.equal(run('__g'),0,'sin ramos ni registro no guarda nada');
 });
+check('el PPA como columna de una tabla (Seguimiento Curricular)',()=>{
+  const t=s=>run(`ppaDeFicha(${JSON.stringify(s)})`);
+  assert.equal(t('Cumplimiento de Programa\nCréditos\tPPA\tPPA Cursos Aprob.\n120\t5,36\t5,61\n'),5.36,'toma la columna PPA, no la de cursos aprobados');
+  assert.equal(t('PPA Cursos Aprob.\tPPA\n5,61\t5,36'),5.36);
+  assert.equal(t('PPA Cursos Aprob.\n5,61\n'),null,'solo la otra columna: nada');
+  assert.equal(t('Créditos\tPPA\n120\t—\n'),null);
+  assert.equal(t('PPA\tPPA Cursos Aprob.\n8,2\t5,0'),null,'fuera de 1 a 7');
+});
+(async()=>{
+await (async()=>{
+  // 21:30 en Santiago ya es el día siguiente en UTC.
+  run(`var __D=Date;Date=class extends __D{constructor(...a){a.length?super(...a):super('2026-12-22T00:30:00Z')}static now(){return new __D('2026-12-22T00:30:00Z').getTime()}};
+    cargarCursosUC=async()=>{};renderRevisionAvance=()=>{};`);
+  await run(`revisarFilasAvance([],0,()=>true,{aprobadas:['TST1003'],ppa:5.36})`);
+  assert.equal(run('avance.registro.fecha'),'2026-12-21','la fecha es la de Chile');
+  run('Date=__D');ok++;console.log('  OK   el PPA oficial queda con la fecha de Chile, también de noche');
+})();
+await (async()=>{
+  run(`var __hoja={innerHTML:''},__est={textContent:''},__rev=null;
+    document.getElementById=id=>id==='modal-content'?__hoja:id==='m-miuc-estado'?__est:null;
+    portalUCDisponible=()=>true;openModal=()=>{};revisarFilasAvance=(...a)=>{__rev=a};`);
+  const solo=t=>{run(`__rev=null;traerDePortalUC=async()=>({tipo:'todo',ficha:${JSON.stringify(t)},seguimiento:'',carga:'',canvas:null,pasos:''})`);return run('traerTodoDePortalUC()');};
+  const conv=f=>['Ficha Académica Acumulada',encabezado,f.join('\t'),''].join('\n');
+  await solo(conv(['VRA0001','1','0','Examen Aprobado Con Letra','A','2','2025','']));
+  assert.match(run('__hoja.innerHTML'),/Esto encontramos en Mi UC[\s\S]*la UC da por aprobado[\s\S]*Revisar y guardar/);
+  run('revisarTodoMiUC()');
+  assert.deepEqual(json('__rev[3].aprobadas'),['VRA0001'],'llega a la revisión');
+  await solo(conv(['TST1005','2','10','Pendiente','P/I','2','2025','']));
+  assert.match(run('__hoja.innerHTML'),/No encontramos ramos/,'sin nada que guardar no ofrece guardar');
+  ok++;console.log('  OK   una ficha solo con convalidados o aprobados con letra también se puede guardar');
+})();
 console.log(`\nPASS registro UC: ${ok} casos`);
+})().catch(e=>{console.error(e);process.exitCode=1});

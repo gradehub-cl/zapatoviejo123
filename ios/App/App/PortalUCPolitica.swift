@@ -65,14 +65,14 @@ enum PortalUCPolitica {
     // La Carga Académica se trae sola apenas carga, si trae siglas con
     // sección (MAT1620-2): la persona ya pidió traerla al tocar el botón.
     static func esCargaAcademica(_ url: URL?) -> Bool {
-        url?.host?.lowercased() == "portal.uc.cl" && url?.path.lowercased() == "/web/comunidad-uc/carga-academica"
+        url?.host?.lowercased() == "portal.uc.cl" && rutaLimpia(url).lowercased() == "/web/comunidad-uc/carga-academica"
     }
     // Avance Curricular llega vacío: hay que tocar «Consultar» y abrir la
     // pestaña «Ficha Académica Acumulada» (visto con sesión real, 15-12-2026).
     // Con un solo programa, la app da esos dos pasos y lee la ficha; con varios
     // programas espera a que la persona elija.
     static func esAvance(_ url: URL?) -> Bool {
-        url?.host?.lowercased() == "seguimientocurricular.uc.cl" && url?.path.lowercased() == "/avance/avancecurricular.xhtml"
+        url?.host?.lowercased() == "seguimientocurricular.uc.cl" && rutaLimpia(url).lowercased() == "/avance/avancecurricular.xhtml"
     }
     static let consultasMax = 2
     // Cuerpo para callAsyncJavaScript: puede usar await. Devuelve
@@ -188,9 +188,17 @@ enum PortalUCPolitica {
 
     // A la web va el host y la ruta, sin consulta ni fragmento: ahí pueden
     // viajar tickets de sesión.
+    // Sin lo que va después de «;»: la UC puede poner ahí el identificador de la
+    // sesión («;jsessionid=…»), y esta ruta se muestra y sale en `pasos`.
+    static func rutaLimpia(_ url: URL?) -> String {
+        guard let ruta = url?.path else { return "" }
+        return ruta.split(separator: "/", omittingEmptySubsequences: false)
+            .map { String($0.prefix(while: { $0 != ";" })) }.joined(separator: "/")
+    }
     static func rutaVisible(_ url: URL?) -> String {
         guard let url = url, let host = url.host?.lowercased() else { return "" }
-        return host + (url.path.isEmpty ? "/" : url.path)
+        let ruta = rutaLimpia(url)
+        return host + (ruta.isEmpty ? "/" : ruta)
     }
 
     static func recortarTexto(_ texto: String) -> (String, Bool) {

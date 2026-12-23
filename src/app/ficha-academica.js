@@ -49,10 +49,26 @@ const INICIO_FILA_FICHA_RE=/(?=^[ \t]*[A-Z]{2,5}\d{2,4}[A-Z]{0,2}(?=[\t\n]|$))/m
 // El PPA que la UC escribe al pie de la ficha («PPA» y el número, en la misma
 // línea o en la siguiente). Si aparece más de una vez, vale el último.
 function ppaDeFicha(texto){
+  // Primero como tabla («Cumplimiento de Programa» del Seguimiento Curricular):
+  // «PPA» es el título de una columna y el valor viene en la fila siguiente, en
+  // la misma columna. «PPA Cursos Aprob.» es otra columna y no se toma. Va antes
+  // que la etiqueta suelta, que si no tomaría la primera celda de esa fila.
+  const lineas=String(texto||'').split('\n');
+  for(let i=lineas.length-2;i>=0;i--){
+    const titulos=lineas[i].split('\t').map(c=>c.replace(/\u00a0/g,' ').trim());
+    const col=titulos.findIndex(c=>/^PPA$/i.test(c));
+    if(col<0)continue;
+    const celda=(lineas[i+1].split('\t')[col]||'').replace(/\u00a0/g,' ').trim();
+    if(!/^[1-7][.,]\d{1,2}$/.test(celda))continue;
+    const v=Number(celda.replace(',','.'));
+    if(v>=1&&v<=7)return v;
+  }
   const todos=[...String(texto||'').matchAll(/(?:^|[\n\t])[ \u00a0]*PPA[ \t\u00a0:]*\n?[ \t\u00a0]*([1-7][.,]\d{1,2})(?![\d.,])/gi)];
-  if(!todos.length)return null;
-  const v=Number(todos[todos.length-1][1].replace(',','.'));
-  return v>=1&&v<=7?v:null;
+  if(todos.length){
+    const v=Number(todos[todos.length-1][1].replace(',','.'));
+    return v>=1&&v<=7?v:null;
+  }
+  return null;
 }
 // `registro` es lo que dice la UC, aparte de las notas que van al historial:
 // las siglas que da por aprobadas (también convalidadas o aprobadas con «A»,
@@ -151,7 +167,7 @@ async function subirFichaAcademica(input){
   catch(e){decir('No pudimos abrir ese PDF. Descarga la ficha de nuevo o pega la tabla de la ficha más abajo.');return;}
   if(!vigente())return;
   const {filas,omitidos,registro}=leerFichaAcademica(lineas);
-  if(!filas.length){
+  if(!filas.length&&!copiarRegistroUC(registro)){
     if(!lineas.length){
       decir('El PDF no tiene texto legible. Descarga la ficha en PDF desde Mi UC o pega la tabla de la ficha más abajo.');
     }else if(esSeguimientoCurricular(lineas)){
