@@ -38,7 +38,9 @@
     const c=calculo(u);
     const armar=e=>ramo([{nombre:'Presentación',peso:100-peso,nota:presentacion},{nombre:'Examen',peso,nota:e}],u,gates);
     const regla=gh_reglasNota(u||null).examenFinal;
-    const sinDerecho=!!regla&&regla.sobre==='presentacion'&&presentacion<regla.min;
+    // Con el margen del motor: 2,3 al 6 % y 3,3 al 14 % son 3,0 justo, pero
+    // llegan como 2,9999999999999996.
+    const sinDerecho=!!regla&&regla.sobre==='presentacion'&&!gh_cumpleCompuerta(presentacion,regla);
     const final=e=>oficial(c.ramoAvg(armar(e)),u);
     const cruda=c.notaNecesaria(armar(null),meta);
     let necesaria=subirDecima(cruda);
