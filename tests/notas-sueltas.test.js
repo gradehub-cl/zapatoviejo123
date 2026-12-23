@@ -93,7 +93,8 @@ console.log('\n[Sincronización]');
 
   // Azar con semilla fija: dos teléfonos ubican, corrigen y escriben notas, y
   // sincronizan cuando pueden. Ninguna nota puede faltar ni estar dos veces.
-  let semilla=20261223;const azar=n=>{semilla=(semilla*1103515245+12345)%2147483648;return Math.floor(semilla/65536)%n;};
+  // mulberry32: el generador anterior pasaba de 2^53 y repetía los mismos casos.
+  const rnd=(()=>{let e=20261223;return ()=>{e=e+0x6D2B79F5|0;let t=Math.imul(e^e>>>15,1|e);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};})(),azar=n=>Math.floor(rnd()*n);
   const perdidas=js(`(async=>{const norm=d=>normalize(JSON.parse(JSON.stringify(d)));const ramo=d=>d.ramos[0];
     return (inicial,azar,vueltas)=>{const malas=[];for(let i=0;i<vueltas;i++){
       let reloj=Date.parse('2027-05-01T10:00:00Z');const hora=()=>new Date(reloj+=60000).toISOString();
