@@ -32,6 +32,7 @@ const PERFIL_ICONOS={
   calculadora:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 8h10M8 13h2m4 0h2m-8 4h2m4 0h2"/>',
   miuc:'<path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   ficha:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m-3 3 3 3 3-3"/>',
+  webcursos:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m-3 3 3 3 3-3"/>',
   horario:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="4"/>',
   apariencia:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   avisos:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -51,6 +52,7 @@ const PERFIL_ACCIONES={
   academico:()=>openSettings('academico',{volverA:'Perfil'}),
   calendario:()=>openSettings('calendario',{volverA:'Perfil'}),
   canvas:()=>openSettings('canvas',{volverA:'Perfil'}),
+  webcursos:()=>openSettings('webcursos',{volverA:'Perfil'}),
   // Visto el Wrapped, se vuelve a ver desde acá (Lucas, 2026-12-15).
   wrapped:()=>{if(typeof abrirWrapped==='function')abrirWrapped();},
   'wrapped-hoja':()=>{if(typeof abrirWrapped==='function')abrirWrapped(true);},
@@ -86,6 +88,7 @@ const PERFIL_PALABRAS={
   academico:'universidad carrera semestre malla cambiar historial cursos',
   calendario:'apple google outlook importar archivo ics fechas suscripcion url',
   canvas:'canvas uc token ramos tareas fechas notas programa',
+  webcursos:'webcursos moodle uai notas calificaciones importar',
   archivar:'cerrar terminar semestre nuevo archivar',
   calculadora:'calculadora nota puntaje escala exigencia',
   ficha:'avance curricular semestres pasados historial ramos aprobados',
@@ -131,7 +134,7 @@ function filtrarPerfil(){
   if(estado)estado.textContent=q?`${visibles} ${visibles===1?'opción':'opciones'}`:'';
 }
 // Qué filas ve esta cuenta. Función pura: recibe lo que necesita y no toca el DOM.
-function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
+function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false,conHorario=false,conSesion,conClave=false,conCanvas=false,conPortalNotas='',conAmigos=false,conUsername=false,conAvisos=false,conTutorial=false,conAgente=false}){
   if(soloProfesor)return [
     ['La app',[['apariencia','Apariencia'],['sugerencias','Sugerencias y comentarios']]],
     ['Tu cuenta',[...(conClave?[['clave','Cambiar contraseña']]:[]),['datos','Datos y cuenta']]]
@@ -142,6 +145,7 @@ function gruposPerfil({soloProfesor,hayRamos,conFicha,conMiUC=false,conFEN=false
   // Lo mismo en la FEN, desde Docencia Web (fen-docencia.js).
   if(conFEN)semestre.unshift(['fen','Traer todo desde la FEN']);
   if(conCanvas)semestre.push(['canvas','Canvas']);
+  if(conPortalNotas)semestre.push(['webcursos',conPortalNotas]);
   if(hayRamos)semestre.push(['archivar','Archivar semestre']);
   const herramientas=[['calculadora','Calculadora de nota']];
   if(conFicha)herramientas.push(['ficha','Cargar semestres pasados']);
@@ -182,6 +186,7 @@ function renderPerfil(){
     conMiUC:typeof portalUCDisponible==='function'&&portalUCDisponible(),
     conFEN:typeof fenDocenciaDisponible==='function'&&fenDocenciaDisponible(),
     conCanvas:typeof canvasSeccionDisponible==='function'&&canvasSeccionDisponible(),
+    conPortalNotas:typeof moodleNotasDisponible==='function'&&moodleNotasDisponible()?portalNotasTenant().nombre:'',
     conAmigos:typeof amigosVisible==='function'&&amigosVisible(),
     conUsername:!!(typeof amigosEstadoCache!=='undefined'&&amigosEstadoCache&&amigosEstadoCache.username),
     conAvisos:typeof avisosSeccionDisponible==='function'&&avisosSeccionDisponible(),

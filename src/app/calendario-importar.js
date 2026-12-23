@@ -353,7 +353,7 @@ function renderRevisionIcs(){
   const rows=icsImportDraft.map((item,index)=>{
     if(enAppNativa()&&item.origen==='canvas-anuncio')return filaAnuncioRevisionCanvas(item,index);
     const ramoId=item.ramoId||((destinosIcs().find(t=>claveDestinoIcs(t)===item.target)||{}).ramo||{}).id||null;
-    const estado=item.target?(item.origen==='canvas'?'Sugerencia de Canvas':item.origen==='uc'?'Publicada por la UC':'Coincidencia propuesta'):'Sin asignar';
+    const estado=item.target?(item.origen==='canvas'?'Sugerencia de Canvas':item.origen==='webcursos'?'Sugerencia de '+((typeof portalNotasTenant==='function'&&portalNotasTenant())||{nombre:'Webcursos'}).nombre:item.origen==='uc'?'Publicada por la UC':'Coincidencia propuesta'):'Sin asignar';
     return '<div style="padding:12px 0;border-bottom:1px solid var(--border);">'
       +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;'+(canvasNativo?'flex-wrap:wrap;column-gap:12px;row-gap:4px;':'')+'"><b style="font-size:0.875rem;">'+esc(item.titulo)+'</b><span style="font-size:0.75rem;color:var(--fg3);white-space:nowrap;">'+esc(item.hora?fechaHoraCorta(item.fecha,item.hora):fechaCorta(item.fecha))+'</span></div>'
       +'<div style="font-size:0.75rem;color:var(--fg3);margin:4px 0 8px;">'+(item.curso?esc(item.curso)+' · ':'')+estado+'</div>'
@@ -429,12 +429,13 @@ function confirmarImportarCalendario(){
   if(!aplicadas){showToast('Elige al menos una evaluación para importar',true);return;}
   save();
   if(typeof renderAgenda==='function')renderAgenda();
-  const revisadas=icsImportDraft.length;
+  const revisadas=icsImportDraft.length,revision=contextoFechasCanvas;
   icsImportDraft=[];contextoFechasCanvas=null;avisoAnunciosCanvas='';
   closeModal();
   track('import_ics',{eventos:aplicadas,revisados:revisadas});
   showToast(aplicadas+' fecha'+(aplicadas===1?' agregada':'s agregadas'));
   if(typeof seguirImportacionFen==='function')seguirImportacionFen();
+  if(typeof seguirFechasMoodle==='function')seguirFechasMoodle(revision);
 }
 
 // Canvas UC en iOS (#648): el token cruza el puente nativo una vez y queda en
