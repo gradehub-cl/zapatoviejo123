@@ -126,11 +126,11 @@ async function abrirDirectorioClases(){
   const anterior=raiz.innerHTML||'';
   raiz.innerHTML=cabeceraDirectorioHTML();openModal();
   const input=raiz.querySelector('#directorio-buscar'),resultados=raiz.querySelector('#directorio-resultados'),estado=raiz.querySelector('#directorio-estado');
-  // Solo app: mientras llegan los perfiles se ve la forma de la sección «Todos»
+  // Web y app: mientras llegan los perfiles se ve la forma de la sección «Todos»
   // (HIG: Loading). El esqueleto ya dice «Buscando perfiles» a los lectores de
   // pantalla, así que el estado no lo repite: queda un espacio duro que le
   // conserva el alto. `pintar()` o el error reemplazan las dos cosas.
-  if(typeof enAppNativa==='function'&&enAppNativa()&&typeof esqueletoHTML==='function'){
+  if(typeof esqueletoHTML==='function'){
     estado.textContent='\u00a0';
     resultados.innerHTML=esqueletoHTML('Buscando perfiles','<span class="esq esq-barra"></span><div class="directorio-grilla">'+'<span class="esq esq-bloque"></span>'.repeat(3)+'</div>','directorio-esqueleto');
   }

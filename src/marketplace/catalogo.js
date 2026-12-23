@@ -413,11 +413,10 @@ function cabeceraCatalogoClasesHTML(){
   </div>`;
 }
 let estadoCargaCatalogo='listo';
-// Lo que se ve mientras se buscan las clases. En la app, tres tarjetas con la
-// forma de una plegada (mismas clases que la real: borde, radio y relleno
-// salen de ahí) y el aviso lo da el aria-label; en la web, el texto de siempre.
+// Lo que se ve mientras se buscan las clases, en la web y en la app: tres
+// tarjetas con la forma de una plegada (mismas clases que la real: borde, radio
+// y relleno salen de ahí) y el aviso lo da el aria-label (HIG: Loading).
 function cargaCatalogoClases(){
-  if(!(typeof enAppNativa==='function'&&enAppNativa()))return {estado:'Buscando clases publicadas…',resultados:''};
   const tarjeta='<div class="catalogo-clase-card"><div class="catalogo-clase-contenido"><div class="catalogo-clase-cabeza"><div><span class="esq esq-barra catalogo-esq-titulo"></span></div><span class="esq esq-circulo"></span></div><span class="esq esq-barra corta catalogo-esq-ramo"></span><div class="catalogo-clase-datos"><span class="esq esq-barra catalogo-esq-precio"></span></div></div></div>';
   return {estado:'',resultados:esqueletoHTML('Buscando clases publicadas',tarjeta.repeat(3),'catalogo-esqueleto')};
 }

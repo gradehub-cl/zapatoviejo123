@@ -114,12 +114,14 @@ chk('sacar a alguien cancela su traspaso pendiente', /function public\.centro_qu
   chk('sin sello en un ramo de otra U con el mismo nombre', ctx.sello({nombre:'Cálculo I',origen:{tenant:'uandes'}})===null);
 }
 
-console.log('\n=== Esqueleto de carga de las listas (solo app) ===');
+console.log('\n=== Esqueleto de carga de las listas (web y app) ===');
+// Hasta el 2026-12-22 la web seguía con «Cargando…»/«Calculando…» y solo la app
+// pintaba el esqueleto. Cambió la regla: lo nuevo va a las dos (CLAUDE.md).
 {
   const fuente=leer('src/marketplace/centros.js'),base=leer('src/app/estado-y-notas.js'),css=leer('styles.css');
   const fn=(f,n)=>f.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const cuerpo=['esc','esqueletoHTML'].map(n=>fn(base,n)).join('\n')
-    +['filasEsqueletoCentro','esqueletoCentroEnApp','claveEstadisticasCentro','diaLocalCentro','fechaCortaCentro','decimalCentro','familiaCarreraCentro','destinosCentro','htmlEstadisticasCentro','cuandoAyudantia','htmlAyudantiasCentro','htmlResultadosEncuesta','htmlEncuestasCentro','avisosSemanaCentro','nombreCarreraCentro','htmlAvisosCentro'].map(n=>fn(fuente,n)).join('\n')
+    +['filasEsqueletoCentro','hayEsqueletoCentro','claveEstadisticasCentro','diaLocalCentro','fechaCortaCentro','decimalCentro','familiaCarreraCentro','destinosCentro','htmlEstadisticasCentro','cuandoAyudantia','htmlAyudantiasCentro','htmlResultadosEncuesta','htmlEncuestasCentro','avisosSemanaCentro','nombreCarreraCentro','htmlAvisosCentro'].map(n=>fn(fuente,n)).join('\n')
     +'\nconst TOPE_AVISOS_CENTRO=2;let centroAyudantias={},centroEncuestas={},centroAvisos={},centroEstadisticas={},centroCarreraVista={},centroGeneracionVista={},centroGeneraciones={};'
     +'\nthis.pintar=(nativa,cargado)=>{enApp=nativa;const l=cargado?[]:undefined;centroAyudantias={c1:l};centroEncuestas={c1:l};centroAvisos={c1:l};const c={id:"c1",carreras:["ing"]};return {ayu:htmlAyudantiasCentro(c),enc:htmlEncuestasCentro(c),avi:htmlAvisosCentro(c),est:htmlEstadisticasCentro(c)};};';
   const ctx={enApp:false};ctx.enAppNativa=()=>ctx.enApp;
@@ -129,12 +131,12 @@ console.log('\n=== Esqueleto de carga de las listas (solo app) ===');
   const filas=h=>(h.match(/<li class="centro-item[^"]*"><span class="centro-miembro-t"><span class="esq esq-barra"><\/span><span class="esq esq-barra corta"><\/span><\/span><\/li>/g)||[]).length;
   [['ayu','Cargando ayudantías',''],['enc','Cargando encuestas',''],['avi','Cargando avisos',' centro-lista-avisos']].forEach(([k,etiqueta,clase])=>{
     chk(`app: «${etiqueta}» con role="status", dos filas y sin «Cargando…»`, app_[k].includes(`<div class="esqueleto centro-esqueleto" role="status" aria-label="${etiqueta}"><div aria-hidden="true"><ul class="centro-lista${clase}">`) && filas(app_[k])===2 && !app_[k].includes('Cargando…'));
-    chk(`web: ${k} sigue con el <li> de hoy`, web[k].includes(`<ul class="centro-lista${clase}">${liHoy}</ul>`) && !/esq|role="status"/.test(web[k]));
+    chk(`web: ${k} pinta el mismo esqueleto que la app`, web[k]===app_[k] && !web[k].includes(liHoy));
     chk(`app: ${k} ya cargada no deja esqueleto`, !/esq|Cargando/.test(listo[k]));
   });
   chk('app: las cifras anuncian choques y ramos críticos con dos filas .centro-stat cada una', ['Calculando choques','Calculando ramos críticos'].every(e=>app_.est.includes(`<div class="esqueleto centro-esqueleto centro-esqueleto-stats" role="status" aria-label="${e}"><div aria-hidden="true"><ul class="centro-lista centro-lista-stats">`)) && (app_.est.match(/<li class="centro-item centro-stat">/g)||[]).length===4 && !app_.est.includes('Calculando…'));
-  chk('web: las cifras siguen con «Calculando…»', (web.est.match(/<p class="centro-ayuda">Calculando…<\/p>/g)||[]).length===2 && !/esq|role="status"/.test(web.est));
-  chk('el esqueleto no se pinta sin preguntar por la app', /function esqueletoCentroEnApp\(\)\{return typeof enAppNativa==='function'&&enAppNativa\(\);\}/.test(fuente));
+  chk('web: las cifras pintan el mismo esqueleto que la app, sin «Calculando…»', web.est===app_.est && !web.est.includes('Calculando…'));
+  chk('el esqueleto de los centros ya no pregunta por la app', /function hayEsqueletoCentro\(\)\{return typeof esqueletoHTML==='function';\}/.test(fuente) && !/esqueletoCentroEnApp/.test(fuente));
   chk('el CSS va junto a .centro-lista, sin !important ni grises fijos', /\.centro-miembro-t span\{[^}]*\}\n\/\*[^*]*\*\/\n\.centro-esqueleto \.centro-miembro-t\{/.test(css) && !css.split('\n').filter(l=>l.startsWith('.centro-esqueleto')).some(l=>/!important|#[0-9a-f]{3,6}|rgb/i.test(l)));
 }
 
