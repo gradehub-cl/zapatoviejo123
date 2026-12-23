@@ -28,6 +28,7 @@
     "src/app/instalacion-nativa.js",
     "src/app/tamano-texto.js",
     "src/app/experiencia-nativa.js",
+    "src/app/resena-tienda.js",
     "src/app/invitacion-app-web.js",
     "src/app/navegacion.js",
     "src/app/orden-ramos.js",
