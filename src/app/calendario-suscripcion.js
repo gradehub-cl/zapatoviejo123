@@ -117,6 +117,11 @@ function openAgendaCalendarOptions(){
     <div class="settings-data-actions" style="margin-bottom:0;">
       <button${tieneEventos?'':' class="btn-primary"'} type="button" data-accion="abrirImportarCalendario">Importar fechas</button>
     </div>
+    ${fechasUCDisponible()?`<label class="modal-label">Fechas de la UC</label>
+    <p class="settings-help" style="margin-top:0;">Interrogaciones y exámenes que la UC publica para tu sección. Los revisas antes de agregarlos.</p>
+    <div class="settings-data-actions" style="margin-bottom:0;">
+      <button type="button" data-accion="traerFechasDeLaUC">Buscar mis fechas</button>
+    </div>`:''}
     <div class="modal-btns"><button type="button" class="btn-cancel" data-accion="closeModal">Cerrar</button></div>`;
   openModal();
   track('calendar_options_opened');
