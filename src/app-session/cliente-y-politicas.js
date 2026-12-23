@@ -110,9 +110,37 @@ const APP_NATIVA=typeof window!=='undefined'&&!!(window.Capacitor&&typeof window
 // Igual que enAppIOS() en app.js: Android es la excepción.
 const APP_IOS=APP_NATIVA&&!(typeof window.Capacitor.getPlatform==='function'&&window.Capacitor.getPlatform()==='android');
 const VUELTA_NATIVA='cl.gradehub.app://login-callback';
+// Con señal mala el teléfono deja la consulta colgada: ni responde ni falla, y
+// el navegador espera minutos. Todo lo que cuelga de ella queda en «Cargando…»
+// y, si es la renovación del token o la lectura de user_ramos, también las
+// subidas, que esperan su turno. Con un plazo, esperar termina en un error que
+// cada pantalla ya sabe mostrar, con «Reintentar». El servidor corta sus
+// consultas a los 8 s, así que pasado esto ya no viene nada.
+// Se corta como AbortError: supabase-js no reintenta por su cuenta (serían tres
+// plazos más) y la renovación del token sí, que es lo que sirve.
+const PLAZO_RED_MS=15000,PLAZO_RAMOS_MS=30000,PLAZO_ARCHIVOS_MS=120000;
+function plazoDeRed(url){
+  return url.includes('/storage/v1/')?PLAZO_ARCHIVOS_MS:url.includes('/user_ramos')?PLAZO_RAMOS_MS:PLAZO_RED_MS;
+}
+async function fetchConPlazo(entrada,opciones={}){
+  const url=String((entrada&&entrada.url)||entrada),control=new AbortController(),suya=opciones.signal;
+  const cortar=()=>control.abort();
+  if(suya){if(suya.aborted)cortar();else suya.addEventListener('abort',cortar,{once:true});}
+  const reloj=setTimeout(cortar,plazoDeRed(url));
+  try{
+    const r=await fetch(entrada,{...opciones,signal:control.signal});
+    // La respuesta también puede cortarse a la mitad: el plazo cubre el cuerpo.
+    // Los archivos se entregan tal cual, sin copiarlos en memoria.
+    if(!r.body||r.status===204||url.includes('/storage/v1/'))return r;
+    return new Response(await r.arrayBuffer(),{status:r.status,statusText:r.statusText,headers:r.headers});
+  }finally{
+    clearTimeout(reloj);
+    if(suya)suya.removeEventListener('abort',cortar);
+  }
+}
 try{
   if(window.supabase && SUPABASE_URL.startsWith('http')){
-    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,APP_NATIVA?{auth:{flowType:'pkce'}}:undefined);
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{global:{fetch:fetchConPlazo},...(APP_NATIVA?{auth:{flowType:'pkce'}}:{})});
   }
 }catch(e){console.warn('Supabase no inicializado:',e);}
 

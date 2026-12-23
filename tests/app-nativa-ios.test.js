@@ -82,25 +82,32 @@ chk('en la web no vibra', await probarVib(false, 'nota') === '' && await probarV
 })();
 chk('la ruleta hace tic cuando otra fila pasa por el centro', /if\(f!==filaAlCentro&&f>=0&&f<opciones\.length\)\{filaAlCentro=f;vibrar\('seleccion'\);\}/.test(app));
 chk('los interruptores hacen tic al cambiar', /t\.matches\('\.toggle input\[type=checkbox\],input\[type=checkbox\]\[role=switch\]'\)\)vibrar\('seleccion'\)/.test(app));
-chk('levantar un ramo para reordenar se siente', /drag=\{ghost,[^\n]*\n[^\n]*\n\s*vibrar\('levantar'\);/.test(app));
+chk('levantar un ramo para reordenar se siente', /drag=\{ghost,[^\n]*\n[^\n]*\n\s*vibrar\('levantar'\);/.test(leer('src/app/orden-ramos.js')));
 chk('se llama al guardar una nota válida (casillas, directa, agregar, editar, sin porcentaje y al ubicarla)', (app.match(/vibrar\('nota'\)/g) || []).length === 6);
 chk('y al confirmar un borrado y al borrar una nota', /if\(borra&&typeof vibrar==='function'\)vibrar\('borrar'\);/.test(app) && /save\(\);renderRamo\(\);vibrar\('borrar'\);/.test(app));
 chk('el plugin de vibración está instalado', !!(JSON.parse(leer('package.json')).dependencies || {})['@capacitor/haptics']);
 
 console.log('\n=== Hojas y alertas se mueven como en iOS ===');
 chk('las hojas suben con la curva y la duración de la navegación', /\.app-nativa \.modal-sheet\{transition-duration:var\(--motion-navegar\);transition-timing-function:var\(--ease-navegar\);\}/.test(css)
-  && /\.app-nativa \.modal-overlay\{[^}]*display var\(--motion-navegar\) allow-discrete/.test(css));
+  && /\.app-nativa \.modal-overlay\{[^}]*display var\(--motion-screen\) allow-discrete/.test(css));
+// Cerrar es más corto que abrir, y la hoja baja opaca: lo que se funde es el velo.
+chk('las hojas bajan más rápido de lo que suben', /\.app-nativa \.modal-overlay:not\(\.open\) \.modal-sheet\{transition-duration:var\(--motion-screen\);\}/.test(css)
+  && /\.app-nativa \.modal-overlay\.open \.modal-sheet\{transition-duration:var\(--motion-navegar\);\}/.test(css));
+chk('al cerrar se funde el velo, no la hoja con su texto', /\.modal-overlay::before\{[^}]*background:var\(--velo\);opacity:0;transition:opacity/.test(css) && !/\.modal-overlay(?:\.open)?\{opacity:/.test(css));
+chk('la ficha no suma su fundido al recorrido', /@supports\(view-transition-name:none\)\{\.app-nativa #screen-ramo\.active\{animation:none;\}\}/.test(css));
+chk('apoyar el dedo termina el recorrido y no se pierde el toque', /addEventListener\('pointerdown',\(\)=>\{if\(_navEnCurso&&_navEnCurso\.skipTransition\)_navEnCurso\.skipTransition\(\);\}/.test(app));
 chk('la alerta entra con fundido y un leve acercamiento', /@starting-style\{\s*\.app-nativa \.confirm-overlay\.open\{opacity:0;\}\s*\.app-nativa \.confirm-overlay\.open \.confirm-box\{transform:scale\(1\.08\);\}/.test(css));
 chk('las hojas enfocan su campo con enfocarEnHoja, no con un focus a los 100 ms', !/setTimeout\(\(\)=>(document\.getElementById\('[^']+'\)|\{?inp)\.focus\(\)/.test(app) && (app.match(/enfocarEnHoja\(/g) || []).length >= 6); // la hoja de «Nota mínima» se juntó con el simulador (2026-10-23)
 chk('en la app el foco no desplaza la página y espera a que la hoja termine de subir', /if\(enAppNativa\(\)\)\{try\{el\.focus\(\{preventScroll:true\}\)/.test(app) && /setTimeout\(ir,subiendo\?Math\.max\(100,dura\):100\)/.test(app));
 chk('con movimiento reducido la alerta solo se funde', /prefers-reduced-motion:reduce\)\{\.app-nativa \.confirm-overlay\.open \.confirm-box\{transition:none;\}\}/.test(css));
 
 console.log('\n=== Deslizar desde el borde para volver ===');
-const gesto = app.slice(app.indexOf('(function initVolverDeslizando(){'), app.indexOf('(function initVolverDeslizando(){') + 4000);
-chk('parte solo desde el borde izquierdo y solo en el iPhone (en Android ese borde es del sistema)', /const BORDE=24;/.test(gesto) && /!enAppIOS\(\)/.test(gesto) && /t\.clientX<desde\|\|t\.clientX>desde\+BORDE\)return;/.test(gesto));
-chk('no se activa con una hoja, una alerta o un menú abiertos', /\.modal-overlay\.open,\.confirm-overlay\.open,#menu-flotante/.test(gesto));
-chk('un scroll vertical no se confunde con el gesto', /Math\.abs\(dy\)>=Math\.abs\(dx\)\)\{g=null;return;\}/.test(gesto));
-chk('decide por velocidad o por la mitad, y vuelve a la pestaña de origen', /const sale=v>0\.35\|\|\(v>-0\.2&&s\.dx>w\/2\);/.test(gesto) && /showTab\(s\.destino\)/.test(gesto));
+const gesto = app.slice(app.indexOf('(function initVolverDeslizando(){'), app.indexOf('(function initVolverDeslizando(){') + 7000);
+chk('parte del borde del contenido, y solo en el iPhone (en Android ese borde es del sistema)', /const BORDE=24;/.test(gesto) && /!enAppIOS\(\)/.test(gesto) && /if\(t\.clientX<desde\)return;/.test(gesto));
+chk('no se activa con una alerta, un menú o el tutorial encima; en una hoja, solo si tiene Volver', /'\.confirm-overlay\.open,#menu-flotante,\.tuto,\.wrapped,dialog\[open\]'/.test(app) && /return boton\?\{frente:document\.getElementById\('modal-content'\)/.test(app));
+chk('su touchmove no frena los demás scrolls: solo existe durante el gesto', !/document\.addEventListener\('touchmove'/.test(gesto));
+chk('un scroll vertical no se confunde con el gesto', /Math\.abs\(dy\)>=Math\.abs\(dx\)\*\(g\.alBorde\?1:0\.6\)\)\{soltarGesto\(\);return;\}/.test(gesto));
+chk('decide por velocidad o por la mitad, y vuelve a la pestaña de origen', /v>0\.35\|\|\(v>-0\.2&&s\.dx>w\/2\)/.test(gesto) && /showTab\(s\.destino\)/.test(gesto));
 chk('la pestaña de origen queda marcada dentro del ramo', !/\['nav-home','nav-stats','nav-agenda'\]\.forEach\(n=>document\.getElementById\(n\)\.classList\.remove\('active'\)\)/.test(app));
 
 console.log('\n=== Barra de vidrio y nada de página web ===');
@@ -147,7 +154,7 @@ console.log('\n=== iPad ===');
   chk('la barra lateral del iPad es solo de la app', /@media\(min-width:1024px\)\{\s*\.app-nativa\{--rail:/.test(bloque) && !/^\s*\.bottom-nav\{/m.test(bloque));
   chk('la barra lateral muestra los nombres de las secciones', /\.app-nativa \.bottom-nav \.nav-item\{[^}]*font-size:1\.0625rem/.test(bloque));
   chk('arrastrar por la barra funciona también de arriba abajo', /const vertical=\(\)=>/.test(app) && /v\?\(b\.top\+b\.bottom\)\/2/.test(app));
-  chk('volver deslizando parte del borde del contenido, no de la barra lateral', /t\.clientX<desde\|\|t\.clientX>desde\+BORDE/.test(app));
+  chk('volver deslizando parte del borde del contenido, no de la barra lateral', /rn\.height>rn\.width&&rn\.left<BORDE\?rn\.right:0/.test(app));
   chk('Ajustes en iPad: la hoja lleva Cerrar, no un Volver oculto', /atrasOculto\?null:atras/.test(app));
 }
 console.log('\n=== Transición abortada al girar: no es un error ===');
