@@ -3446,6 +3446,13 @@ body{background-image:none;-webkit-font-smoothing:antialiased;}
    pantalla (HIG: Typography, jerarquía por tamaño y peso). */
 #home-greeting{font-size:1.0625rem;letter-spacing:-.01em;line-height:1.35;}
 #home-greeting .greet-name{margin-top:2px;font-size:1.75rem;letter-spacing:-.04em;line-height:1.18;}
+/* La frase de hoy (hoy-inicio.js): texto corrido bajo el nombre, sin tarjeta. */
+.home-hoy{margin-top:12px;}
+.home-hoy-linea{display:block;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg2);font:400 .9375rem/1.45 var(--font-ui);letter-spacing:-.01em;text-align:left;text-wrap:pretty;font-variant-numeric:tabular-nums;}
+.home-hoy-linea strong{display:block;color:var(--fg);font-weight:600;overflow-wrap:anywhere;}
+button.home-hoy-linea{cursor:pointer;}
+button.home-hoy-linea:active{opacity:.6;}
+button.home-hoy-linea:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:4px;}
 .gpa-card{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:24px;margin:0 20px;padding-bottom:24px;border-bottom:1px solid var(--border);}
 .gpa-label{font-size:0.6875rem;font-weight:600;letter-spacing:.11em;margin-bottom:10px;}
 .gpa-label,.gpa-reading,#home-gpa-method,.gpa-tags,#gpa-empty-hint{grid-column:1 / -1;}
@@ -5773,6 +5780,9 @@ input.calc-paso-otro[aria-invalid="true"]{border-color:var(--red);}
 /* Inicio del estudiante: maqueta Racional/Whoop aprobada, PR 1 de 5.
    Solo su resumen y bloques bajo el listado; las filas de ramos no cambian. */
 #screen-home .gpa-card{container:home-promedio / inline-size;min-width:0;}
+/* «↓ 1,05 vs. 2026-1» va bajo la nota y no ensancha su columna: sumado al lado,
+   le quitaba el ancho al período y «2026-2» se partía en dos líneas. */
+#screen-home .gpa-delta{width:0;min-width:100%;white-space:nowrap;}
 #home-insights{container:home-resumen / inline-size;display:grid;gap:12px;margin:24px 20px 0;}
 /* «Tu promedio en el tiempo» respira igual que las secciones de arriba. */
 #home-evolucion{margin-top:24px;}
