@@ -100,6 +100,13 @@ function faltantes(desde, hacia, { dias = 21, raiz = RAIZ } = {}) {
   return salida;
 }
 
+// El código nativo de las dos tiendas se edita en ios y main lleva una copia
+// igual. Devuelve los archivos que no calzan entre las dos ramas.
+const NATIVO = ['ios', 'android'];
+function nativoDistinto(main, ios, { raiz = RAIZ } = {}) {
+  return git(['diff', '--name-only', '--no-renames', main, ios, '--', ...NATIVO], { raiz }).split('\n').filter(Boolean);
+}
+
 if (require.main === module) {
   const args = process.argv.slice(2);
   if (args.includes('--help')) {
@@ -118,21 +125,27 @@ if (require.main === module) {
     }
   }
   const resultado = { 'falta en ios': faltantes(main, ios, { dias, raiz }), 'falta en main': faltantes(ios, main, { dias, raiz }) };
+  const nativo = nativoDistinto(main, ios, { raiz });
+  resultado['nativo distinto'] = nativo;
   if (args.includes('--json')) console.log(JSON.stringify(resultado, null, 2));
   else if (args.includes('--resumen')) {
     console.log(`main ↔ ios (${dias} días): ${resultado['falta en ios'].length} commits de main sin llevar a ios, ` +
       `${resultado['falta en main'].length} de ios sin llevar a main. Detalle: node bin/divergencia.js`);
+    if (nativo.length) console.log(`Código nativo: ${nativo.length} archivos de ios/ y android/ no calzan entre las dos ramas.`);
   } else {
-    for (const [direccion, lista] of Object.entries(resultado)) {
+    for (const direccion of ['falta en ios', 'falta en main']) {
+      const lista = resultado[direccion];
       console.log(`\n=== ${direccion.toUpperCase()} (${lista.length}) ===`);
       for (const c of lista) {
         console.log(`${c.sha} ${c.titulo.slice(0, 100)}`);
         console.log('    ' + c.archivos.map(a => `${a.archivo} (${a.faltan}/${a.total})`).join(', '));
       }
     }
+    console.log(`\n=== NATIVO DISTINTO (${nativo.length}) ===`);
+    if (nativo.length) console.log(nativo.map(a => '    ' + a).join('\n') + '\nPara igualarlo, desde una rama de main: git checkout origin/ios -- ios android');
     console.log('\nPara cerrar uno: llévalo con una PR que nombre el número original, o anótalo en docs/divergencia-ignorar.txt.');
   }
-  if (args.includes('--estricto') && (resultado['falta en ios'].length || resultado['falta en main'].length)) process.exit(1);
+  if (args.includes('--estricto') && (resultado['falta en ios'].length || resultado['falta en main'].length || nativo.length)) process.exit(1);
 }
 
-module.exports = { faltantes, leerIgnorados };
+module.exports = { faltantes, leerIgnorados, nativoDistinto };
