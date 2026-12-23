@@ -206,6 +206,8 @@ function goHome(){
     const t=(e.touches&&e.touches[0])||e;
     const el=e.target;
     if(el.closest && el.closest('input,textarea,button,select,.modal-sheet,[role="slider"],input[type=range],.sim-cats,.hist-body'))return;
+    // Dentro de un grupo, deslizar es volver a Amigos, no cambiar de pestaña.
+    if(typeof pasoAtrasDeslizable==='function'&&enAppIOS()&&pasoAtrasDeslizable())return;
     sx=t.clientX;sy=t.clientY;st=Date.now();
     tracking=true;decided=false;horizontal=false;dragging=false;
     escucharMovimiento(true);
@@ -285,85 +287,133 @@ function goHome(){
   document.addEventListener('touchcancel',onCancel,{passive:true});
 })();
 
-// Deslizar desde el borde izquierdo para salir de un ramo (solo en la app),
-// como en cualquier app de iOS. La ficha sigue al dedo 1:1 y la pestaña de
-// atrás asoma desde un tercio, oscurecida: el mismo dibujo que el pop animado.
+// Volver deslizando (solo en el iPhone; en Android ese gesto es del sistema),
+// como en cualquier app de iOS. Sirve donde hay un paso atrás: la ficha de un
+// ramo, un grupo o las solicitudes de Amigos, y una hoja con «Volver» (una
+// sección de Ajustes). La ficha sigue al dedo 1:1 y la pestaña de atrás asoma
+// desde un tercio, oscurecida: el mismo dibujo que el pop animado. En los demás
+// se corre el contenido y al soltar se aprieta su propio botón Volver, con sus
+// avisos de cambios sin guardar.
 // Al soltar decide por la velocidad y por cuánto se corrió; si sale, termina el
 // recorrido desde donde quedó el dedo y recién ahí cambia de pantalla (sin la
 // transición, que ya se vio); si no, vuelve a su lugar.
+function pasoAtrasDeslizable(){
+  if(document.documentElement.dataset.nav||document.querySelector('.confirm-overlay.open,#menu-flotante,.tuto,.wrapped,dialog[open]'))return null;
+  if(document.querySelector('.modal-overlay.open')){
+    const boton=document.querySelector('#modal.open #modal-content .hoja-volver');
+    return boton?{frente:document.getElementById('modal-content'),caja:document.querySelector('#modal .modal-sheet'),boton}:null;
+  }
+  if(document.getElementById('screen-ramo')?.classList.contains('active')){
+    const destino=NAV_TABS.includes(currentTab)?currentTab:'home',atras=document.getElementById('screen-'+destino);
+    return atras?{frente:document.getElementById('screen-ramo'),atras,destino}:null;
+  }
+  const boton=currentTab==='amigos'&&!PANTALLAS_ENCIMA.some(p=>document.getElementById('screen-'+p)?.classList.contains('active'))&&document.querySelector('#screen-amigos .amigos-volver');
+  return boton?{frente:document.getElementById('amigos-body'),caja:document.querySelector('#screen-amigos .scroll'),boton}:null;
+}
+// Desde iOS 26 se vuelve deslizando desde cualquier parte del contenido, no solo
+// desde el borde. Cede ante lo que ya usa ese gesto: un campo, un control
+// deslizante, un gráfico que se recorre o una fila que se desplaza de lado.
+function usaGestoHorizontal(el){
+  if(el?.closest?.('input,textarea,select,[role=slider],[contenteditable],.evolucion-trazado,.pe-plot,.ramo-drag-handle,canvas'))return true;
+  for(let n=el;n&&n!==document.body;n=n.parentElement){
+    if(n.scrollWidth>n.clientWidth+1&&/auto|scroll/.test(getComputedStyle(n).overflowX))return true;
+  }
+  return false;
+}
 (function initVolverDeslizando(){
   if(typeof document==='undefined'||typeof document.addEventListener!=='function')return;
-  const BORDE=24;      // px desde el borde donde parte el gesto
+  const BORDE=24;      // px desde el borde donde el gesto manda sobre el contenido
   const BLOQUEO=10;    // px para decidir si es horizontal o un scroll
   let g=null,animando=false;
   const ancho=()=>window.innerWidth||document.documentElement.clientWidth||390;
   function pintar(dx){
     const w=ancho(),p=Math.min(Math.max(dx/w,0),1);
-    g.ramo.style.transform=`translate3d(${dx}px,0,0)`;
+    g.frente.style.transform=`translate3d(${dx}px,0,0)`;
+    if(!g.atras)return;
     g.atras.style.transform=`translate3d(${-0.3*w*(1-p)}px,0,0)`;
     g.atras.style.filter=`brightness(${0.9+0.1*p})`;
   }
-  function limpiar(ramo,atras){
-    [['transform',ramo],['transition',ramo],['boxShadow',ramo],['transition',atras],['filter',atras]].forEach(([k,el])=>{if(el)el.style[k]='';});
+  function limpiar({frente,atras,caja}){
+    [['transform',frente],['transition',frente],['boxShadow',frente],['transition',atras],['filter',atras],['overflowX',caja]].forEach(([k,el])=>{if(el)el.style[k]='';});
   }
+  // El touchmove que puede frenar el scroll vive solo mientras dura el gesto,
+  // igual que en el deslizar entre pestañas: puesto siempre en `document`, cada
+  // scroll de la app esperaba al JS.
+  const escuchar=si=>document[si?'addEventListener':'removeEventListener']('touchmove',mover,{passive:false});
+  function soltarGesto(){g=null;escuchar(false);}
   document.addEventListener('touchstart',e=>{
-    if(animando||!enAppIOS()||!e.touches||e.touches.length!==1)return;
-    const ramo=document.getElementById('screen-ramo');
-    if(!ramo||!ramo.classList.contains('active')||document.documentElement.dataset.nav)return;
-    if(document.querySelector('.modal-overlay.open,.confirm-overlay.open,#menu-flotante'))return;
+    if(g&&!g.decidido)soltarGesto();
+    if(animando||g||!enAppIOS()||!e.touches||e.touches.length!==1)return;
+    const paso=pasoAtrasDeslizable();if(!paso)return;
     // Con la barra lateral del iPad el borde de donde se vuelve es el del
-    // contenido, no el de la pantalla (ahí está la barra).
+    // contenido, no el de la pantalla (ahí está la barra). En una hoja, el suyo.
     const nav=document.getElementById('bottom-nav'),rn=nav&&nav.getBoundingClientRect();
-    const desde=rn&&rn.height>rn.width&&rn.left<BORDE?rn.right:0;
-    const t=e.touches[0];if(t.clientX<desde||t.clientX>desde+BORDE)return;
-    const destino=NAV_TABS.includes(currentTab)?currentTab:'home';
-    const atras=document.getElementById('screen-'+destino);if(!atras)return;
-    g={ramo,atras,destino,x0:t.clientX,y0:t.clientY,dx:0,decidido:false,hist:[[t.clientX,Date.now()]]};
+    const hoja=paso.caja?.closest('#modal');
+    const desde=hoja?paso.caja.getBoundingClientRect().left:rn&&rn.height>rn.width&&rn.left<BORDE?rn.right:0;
+    const t=e.touches[0];if(t.clientX<desde)return;
+    const alBorde=t.clientX<=desde+BORDE;
+    // Una hoja está llena de campos: ahí, solo desde el borde.
+    if(!alBorde&&(hoja||usaGestoHorizontal(e.target)))return;
+    g={...paso,alBorde,x0:t.clientX,y0:t.clientY,dx:0,decidido:false,hist:[[t.clientX,Date.now()]]};
+    escuchar(true);
   },{passive:true});
-  document.addEventListener('touchmove',e=>{
+  function mover(e){
     if(!g)return;
     const t=e.touches[0],dx=t.clientX-g.x0,dy=t.clientY-g.y0;
     if(!g.decidido){
       if(Math.abs(dx)<BLOQUEO&&Math.abs(dy)<BLOQUEO)return;
-      if(dx<=0||Math.abs(dy)>=Math.abs(dx)){g=null;return;}
-      g.decidido=true;
+      // Lejos del borde, un scroll un poco chueco no puede sacar de la pantalla.
+      if(dx<=0||Math.abs(dy)>=Math.abs(dx)*(g.alBorde?1:0.6)){soltarGesto();return;}
+      g.decidido=true;g.x0=t.clientX;g.hist=[];
       document.querySelector('.app').classList.add('dragging');
-      g.ramo.style.transition='none';g.atras.style.transition='none';
-      g.ramo.style.boxShadow='-12px 0 32px rgba(0,0,0,.18)';
+      g.frente.style.transition='none';if(g.atras)g.atras.style.transition='none';
+      if(g.atras)g.frente.style.boxShadow='-12px 0 32px rgba(0,0,0,.18)';
+      if(g.caja)g.caja.style.overflowX='hidden';
     }
     if(e.cancelable)e.preventDefault();
-    g.dx=Math.max(0,dx);pintar(g.dx);
-    g.hist.push([t.clientX,Date.now()]);if(g.hist.length>5)g.hist.shift();
-  },{passive:false});
-  function soltar(){
+    g.dx=Math.max(0,t.clientX-g.x0);pintar(g.dx);
+    g.hist.push([t.clientX,Date.now()]);if(g.hist.length>12)g.hist.shift();
+  }
+  function soltar(e){
     if(!g)return;
-    const s=g;g=null;
+    const s=g;soltarGesto();
     if(!s.decidido)return;
-    const [x1,t1]=s.hist[0],[x2,t2]=s.hist[s.hist.length-1];
-    const v=(x2-x1)/Math.max(t2-t1,1); // px/ms; positivo = hacia la derecha
+    // Solo cuentan los últimos 120 ms: un tirón se nota al final, y con el dedo
+    // quieto antes de soltar no hay tirón.
+    const ahora=Date.now(),x2=s.hist[s.hist.length-1][0];
+    const [x1,t1]=s.hist.find(h=>ahora-h[1]<=120)||[x2,ahora-1];
+    const v=(x2-x1)/Math.max(ahora-t1,1); // px/ms; positivo = hacia la derecha
     const w=ancho();
     // Un tirón hacia la derecha sale aunque haya corrido poco; uno de vuelta se
-    // queda aunque haya corrido mucho. Si no hubo tirón, manda la mitad.
-    const sale=v>0.35||(v>-0.2&&s.dx>w/2);
+    // queda aunque haya corrido mucho. Si no hubo tirón, manda la mitad. Si el
+    // sistema se quedó con el gesto (una llamada), no se sale.
+    const sale=e?.type!=='touchcancel'&&(v>0.35||(v>-0.2&&s.dx>w/2));
     const fin=sale?w+60:0,falta=Math.abs(fin-s.dx);
     // Termina a la velocidad del dedo: más rápido si venía rápido.
-    const ms=Math.round(Math.min(380,Math.max(160,falta/Math.max(Math.abs(v),0.9))));
+    const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const ms=quieto?0:Math.round(Math.min(380,Math.max(160,falta/Math.max(Math.abs(v),0.9))));
     animando=true;
     const curva=`transform ${ms}ms cubic-bezier(.2,.8,.2,1)`;
-    s.ramo.style.transition=curva;
-    s.atras.style.transition=`${curva},filter ${ms}ms linear`;
+    s.frente.style.transition=curva;
+    if(s.atras)s.atras.style.transition=`${curva},filter ${ms}ms linear`;
     requestAnimationFrame(()=>{
-      s.ramo.style.transform=`translate3d(${fin}px,0,0)`;
+      s.frente.style.transform=`translate3d(${fin}px,0,0)`;
+      if(!s.atras)return;
       s.atras.style.transform=`translate3d(${sale?0:-0.3*w}px,0,0)`;
       s.atras.style.filter=`brightness(${sale?1:0.9})`;
     });
     setTimeout(()=>{
-      if(sale)showTab(s.destino);
-      limpiar(s.ramo,s.atras);
-      if(sale)setTabTransforms(currentTabIdx,0);
-      requestAnimationFrame(()=>{document.querySelector('.app').classList.remove('dragging');animando=false;});
+      try{if(sale){if(s.atras)showTab(s.destino);else if(s.boton.isConnected)s.boton.click();}}
+      finally{
+        limpiar(s);
+        if(sale&&s.atras)setTabTransforms(currentTabIdx,0);
+        // Lo de antes entra desde la izquierda. Ajustes ya trae su animación.
+        else if(sale&&!quieto&&!s.frente.querySelector('.nav-pop'))s.frente.animate?.([{transform:'translateX(-30%)',opacity:0},{}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+        requestAnimationFrame(()=>{document.querySelector('.app').classList.remove('dragging');animando=false;});
+      }
     },ms+30);
   }
   document.addEventListener('touchend',soltar,{passive:true});
   document.addEventListener('touchcancel',soltar,{passive:true});
 })();
+

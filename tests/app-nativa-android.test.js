@@ -175,7 +175,7 @@ console.log('\n=== Apple y el gesto de volver ===');
 const app=leer('app.js'),sesion=leer('app-session.js');
 chk('Apple nativo solo en el iPhone',/provider==='apple'&&APP_IOS\)\{await entrarConAppleNativo/.test(sesion));
 chk('revocar Apple al borrar la cuenta solo en el iPhone',/cuentaConApple\(currentUser\)&&typeof enAppIOS==='function'&&enAppIOS\(\)/.test(app));
-chk('volver desde el borde solo en el iPhone',/if\(animando\|\|!enAppIOS\(\)/.test(app));
+chk('volver desde el borde solo en el iPhone',/if\(animando\|\|g\|\|!enAppIOS\(\)/.test(app));
 const constantes=sesion.match(/const APP_NATIVA=.*\n(?:\/\/.*\n)*const APP_IOS=.*/)[0];
 const appIos=plataforma=>vm.runInContext(constantes+';APP_IOS',vm.createContext({window:{Capacitor:{isNativePlatform:()=>true,...(plataforma?{getPlatform:()=>plataforma}:{})}}}));
 chk('APP_IOS: Android no, iPhone sí, sin getPlatform sí',appIos('android')===false&&appIos('ios')===true&&appIos(null)===true);
