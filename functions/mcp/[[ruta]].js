@@ -364,8 +364,13 @@ function alcanzaMetaOficial(calculo, ramo, promedio, meta, aprueba = 4) {
 // `notaNecesaria`, que ya respeta compuertas, descartes, eximición, el vínculo
 // con su mínimo y el redondeo oficial. Lo único pendiente que queda es la
 // evaluación pedida, así que su respuesta es la nota de esa evaluación.
-function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
+function necesitaEnEvaluacion(ramosGuardados, ramoGuardado, args, meta, tenant) {
   const escala = escalaDe(tenant);
+  // Lo que falta para que las ponderaciones sumen 100 % es un pendiente más:
+  // también se supone o se pide, nunca se reparte en silencio.
+  const { conPesoSinDeclarar } = calculoPara(ramosGuardados, tenant);
+  const ramos = ramosGuardados.map(r => conPesoSinDeclarar(r));
+  const ramo = ramos[ramosGuardados.indexOf(ramoGuardado)];
   const calculoBase = calculoPara(ramos, tenant);
   const vinculado = calculoBase.ramoVinculado ? calculoBase.ramoVinculado(ramo, ramos) : null;
   const partes = [ramo, ...(vinculado ? [vinculado] : [])];
@@ -430,7 +435,7 @@ function necesitaEnEvaluacion(ramos, ramo, args, meta, tenant) {
   for (const r of partes) for (const c of r.categorias || []) for (const casilla of pendientesDeCategoria(c)) {
     if (!(Number(c.peso) > 0) || esObjetivo(r, c, casilla) || fijadas.has(clave(r, c, casilla))) continue;
     if (resto !== null) fijadas.set(clave(r, c, casilla), { r, cat: c, casilla, valor: resto, origen: 'resto' });
-    else faltan.push(`${c.nombre}${casilla != null ? ' ' + casilla : ''}${r !== ramo ? ' (' + r.nombre + ')' : ''}`);
+    else faltan.push(`${c.nombre}${c.sinDeclarar ? ` (${Math.round(c.peso * 100) / 100}% que falta para sumar 100)` : ''}${casilla != null ? ' ' + casilla : ''}${r !== ramo ? ' (' + r.nombre + ')' : ''}`);
   }
   if (faltan.length) {
     return { error: `Para calcular ${objetivoCat.nombre} con el resto fijo falta suponer: ${faltan.join(', ')}. Pásalos en «supuestos» o usa «resto» para darles a todos la misma nota.` };
@@ -513,6 +518,10 @@ function queNecesitoParaAprobar(ramos, args, tenant) {
     promedioActual,
     promedioNecesario,
     promedioNecesarioRedondeado: necesariaRedondeada(promedioNecesario, tenant),
+    ...(calculo.pesoSinDeclarar(ramo) > 0 ? {
+      porcentajeSinAgregar: Math.round(calculo.pesoSinDeclarar(ramo) * 100) / 100,
+      aviso: 'Las ponderaciones de este ramo no suman 100%. Lo que falta se cuenta como una evaluación pendiente con la misma nota.',
+    } : {}),
     ...(calculo.estadoEximicion(ramo)?.regla.notaExamen==='maxima'?{eximicion:{
       activa:calculo.estadoEximicion(ramo).activa,presentacion:calculo.estadoEximicion(ramo).promedio,
       notaExamen:calculo.estadoEximicion(ramo).notaExamen,
@@ -1321,8 +1330,13 @@ function detalleCasillasDeCategoria(cat) {
   return { detalleCasillas, ...(registrosSinCasilla ? { registrosSinCasilla } : {}) };
 }
 
-function impactoPendientes(ramos, ramo, meta, tenant) {
+function impactoPendientes(ramosGuardados, ramoGuardado, meta, tenant) {
   const escala = escalaDe(tenant);
+  // El porcentaje que falta agregar también queda por rendir: entra en los dos
+  // escenarios, pero no se lista porque no es una evaluación que se pueda preparar.
+  const { conPesoSinDeclarar } = calculoPara(ramosGuardados, tenant);
+  const ramo = conPesoSinDeclarar(ramoGuardado);
+  const ramos = ramosGuardados.map(r => (r === ramoGuardado ? ramo : r));
   // Lo demás pendiente queda en la nota de aprobación de la escala (4,0, o 55
   // en la USM): con 4 fijo, en la USM todo lo pendiente quedaba casi en cero.
   const basePendiente = escalaComun(escala) ? BASE_PENDIENTE : escala.aprueba;
@@ -1339,7 +1353,7 @@ function impactoPendientes(ramos, ramo, meta, tenant) {
     const valor = calculo.ramoAvg(clon);
     return { valor, alcanza: valor !== null && alcanzaMetaOficial(calculo, clon, valor, meta, escala.aprueba) };
   };
-  return pendientes.map(({ cat, casillas }) => {
+  return pendientes.filter(({ cat }) => !cat.sinDeclarar).map(({ cat, casillas }) => {
     const conMejor = escenario(c => (c === cat ? escala.max : basePendiente));
     const conPeor = escenario(c => (c === cat ? escala.min : basePendiente));
     const mejor = conMejor.valor, peor = conPeor.valor;
