@@ -82,5 +82,8 @@ chk('las tres escalas del logo existen', imgs.length === 3 && imgs.every(i => fs
 const splash = JSON.parse(leer('capacitor.config.json')).plugins.SplashScreen;
 chk('el splash nativo se va solo si la web no lo oculta', splash.launchAutoHide === true && splash.launchShowDuration <= 3000);
 
+const vuelta = +(css.match(/\.carga-capa\{animation-duration:(\d+)ms/) || [])[1], retraso = +(css.match(/\.carga-capa\{[^}]*animation-delay:(-\d+)ms/) || [])[1];
+chk('la carga parte con el logo armado', -retraso / vuelta >= .42 && -retraso / vuelta <= .72);
+
 console.log(`\n${ok} OK, ${fail} FAIL`);
 if (fail) process.exit(1);
