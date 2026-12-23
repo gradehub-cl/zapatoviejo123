@@ -7,7 +7,7 @@ const leer=f=>fs.readFileSync(path.join(raiz,f),'utf8');
 let ok=0,fail=0;
 const chk=(n,c)=>{if(c){ok++;console.log('  OK   '+n);}else{fail++;console.log('  FAIL '+n);}};
 const orden=JSON.parse(leer('src/orden.json')),B='hojas.js';
-const ENTRADAS=['abrirProgramaPdf','abrirCalificarRamo','abrirCalificarProfesor'];
+const ENTRADAS=['abrirProgramaPdf','abrirCalificarRamo','abrirCalificarProfesor','abrirPegarBuscacursos'];
 
 chk('es un bundle que termina marcándose como cargado',orden[B].at(-1)==='src/hojas/fin-de-archivo.js'
   &&leer('src/hojas/fin-de-archivo.js').includes("['hojas.js']=true"));
@@ -41,13 +41,13 @@ chk('nadie más nombra algo de las hojas'+(fuera.length?': '+fuera.join(', '):''
   ctx.avisos=avisos;vm.runInContext('S={tenant:"uc",ramos:[],historial:[]};showToast=t=>avisos.push(t);',ctx);
   chk('sin hojas.js, el arranque no trae los formularios',vm.runInContext("typeof payloadOpinarRamo+typeof mandarProgramaPdf+typeof payloadCalificacion",ctx)==='undefined'.repeat(3));
   const entradas=ENTRADAS.map(n=>ctx[n]);
-  chk('y las tres entradas están',entradas.every(f=>typeof f==='function'));
+  chk('y las cuatro entradas están',entradas.every(f=>typeof f==='function'));
   await ctx.abrirCalificarRamo({id:'r'});
   chk('sin red: lo dice',avisos.length===1&&/conexión/.test(avisos[0]));
   responder='ok';
   const r=await ctx.abrirCalificarRamo({id:'r'});
   chk('con red, el mismo toque reintenta y llega a la función de verdad',r===false&&pedidos.length===2&&avisos.length===1);
-  chk('las tres entradas quedaron reemplazadas',ENTRADAS.every((n,i)=>typeof ctx[n]==='function'&&ctx[n]!==entradas[i]));
+  chk('las cuatro entradas quedaron reemplazadas',ENTRADAS.every((n,i)=>typeof ctx[n]==='function'&&ctx[n]!==entradas[i]));
   // Los argumentos llegan enteros aunque se toque dos veces mientras baja.
   const otro=[];ctx.recibido=otro;
   vm.runInContext(`GH_CARGADO={};_diferidosPendientes['hojas.js']=null;
