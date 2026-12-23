@@ -58,7 +58,7 @@ function categoriasDeRamoPanel(r){
 function ramosDelAlumnoPanel(al){return ((al&&(al.todosLosRamos||al.ramos))||[]).map(ramoParaPanel);}
 function proximaEvaluacionPanel(ramo,ahora=new Date(),contexto=[ramo]){
   if(typeof agendaEvents!=='function')return null;
-  const hoy=isoOf(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
+  const hoy=isoHoyChilePanel(ahora);
   let e=null;
   try{e=agendaEvents([ramo]).find(x=>x.pending&&x.fecha>=hoy)||null;}catch(err){return null;}
   if(!e)return null;
