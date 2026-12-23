@@ -11,6 +11,7 @@
     "src/app/armador-manual.js",
     "src/app/arma-tu-horario.js",
     "src/app/entre-semestres.js",
+    "src/app/opinar-cierre.js",
     "src/app/tomas-ramos.js",
     "src/app/persistencia-y-normalizacion.js",
     "src/app/identidad.js",

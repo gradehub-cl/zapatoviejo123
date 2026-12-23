@@ -7,8 +7,8 @@ function claveCalificarRamo(r){return nombreProfesorNormal(r?.sigla||r?.origen?.
 function periodoOpinionDe(r){return (typeof periodoOpinion==='function'&&periodoOpinion(r))||semester();}
 // «TAV 2027» en la hoja; al servidor va «2027-v».
 function periodoOpinionTexto(c){return (typeof etiquetaDeCodigo==='function'&&etiquetaDeCodigo(c.p_periodo,c.tenant))||c.p_periodo;}
-function contextoCalificarRamo(r,periodo=periodoOpinionDe(r)){
- if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||!r||!Number.isInteger(r.seccion)||r.seccion<1||r.seccion>999)return null;
+function contextoCalificarRamo(r,periodo=periodoOpinionDe(r),seccion=r?.seccion){
+ if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||!r||!Number.isInteger(seccion)||seccion<1||seccion>999)return null;
  let tenant;
  // Un ramo de 2027-1 cargado en febrero, o uno de 2026-2 sin archivar en marzo,
  // no se califica como si fuera del semestre de hoy.
@@ -22,7 +22,7 @@ function contextoCalificarRamo(r,periodo=periodoOpinionDe(r)){
   if(r.origen?.tenant&&r.cierre?.tenant&&r.origen.tenant!==r.cierre.tenant)return null;
  }
  if(!TENANTS[tenant]||(r.origen?.tenant&&r.origen.tenant!==tenant))return null;
- return {p_ramo_id:r.id,p_seccion:r.seccion,p_periodo:periodo,tenant,clave:claveCalificarRamo(r)};
+ return {p_ramo_id:r.id,p_seccion:seccion,p_periodo:periodo,tenant,clave:claveCalificarRamo(r)};
 }
 // El verano de un año ya pasó o es el que se está cursando (diciembre a febrero),
 // igual que opiniones_verano_actual() en SQL.
@@ -99,7 +99,13 @@ function nivelRecomiendaRamo(mia){
  if(n>=1&&n<=3&&Number.isInteger(n))return n;
  return mia?.recomienda===true?3:mia?.recomienda===false?1:null;
 }
-function claveAvisoCalificarRamo(c){return `gh_ramo_calificar_v1:${currentUser.id}:${c.tenant}:${c.clave}:${c.p_periodo}`;}
+function claveAvisoCalificarRamo(c){return `gh_ramo_calificar_v1:${currentUser.id}:${c.tenant}:${c.clave}:${c.p_periodo}${c.cierre?':cierre':''}`;}
+// La invitación de la ficha sale una vez al pasar la mitad del ramo y una más
+// cuando ya está la última nota: ahí recién se sabe cómo fue. Antes se gastaba
+// a mitad de semestre y al cerrar no volvía a salir (23-12-2026).
+function avisoSegunAvanceRamo(r,c){
+ try{return c&&ramoCompletamenteEvaluado(r)?{...c,cierre:true}:c;}catch(e){return c;}
+}
 function avisoCalificarRamoVisto(c){
  const k=claveAvisoCalificarRamo(c);try{return avisosRamoVistos.has(k)||localStorage.getItem(k)==='1';}catch(e){return avisosRamoVistos.has(k);}
 }
@@ -132,7 +138,7 @@ function calificacionAbiertaRamo(r){
  }catch(e){return false;}
 }
 function elegibleAvisoCalificarRamo(r,c,estado){
- return !!(c&&estado?.puede_calificar&&!estado.mia&&!avisoCalificarRamoVisto(c)&&calificacionAbiertaRamo(r));
+ return !!(c&&estado?.puede_calificar&&!estado.mia&&!avisoCalificarRamoVisto(avisoSegunAvanceRamo(r,c))&&calificacionAbiertaRamo(r));
 }
 function errorCalificarRamo(e,accion='guardar'){
  if(/PGRST202|42883/.test(String(e?.code)))return 'Las calificaciones de ramos aún no están disponibles.';
@@ -160,7 +166,7 @@ async function subtituloCalificarRamo(r,c){
   return nombre?`${base} · con ${nombreCorto(nombre)}`:base;
  }catch(e){return base;}
 }
-async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null}={}){
+async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null,desde='ficha'}={}){
  const c=contextoCalificarRamo(r,periodo);if(!c||typeof supabaseClient==='undefined'||!supabaseClient)return false;
  const cuenta=currentUser.id,cliente=supabaseClient,caja=document.getElementById('modal-content'),version=++versionCalificarRamo;if(!caja)return false;
  const vigente=()=>version===versionCalificarRamo&&currentUser?.id===cuenta&&supabaseClient===cliente&&caja.isConnected!==false&&document.getElementById('modal')?.classList.contains('open')
@@ -239,7 +245,10 @@ async function abrirCalificarRamo(r,{periodo=periodoOpinionDe(r),alVolver=null}=
   const guardar=async(rpc,args)=>{
    if(enviando||!vigente()||!form.isConnected)return;enviando=true;const botones=[...form.querySelectorAll('button')];botones.forEach(b=>b.disabled=true);mensaje.textContent='';
    try{
-    const {error}=await cliente.rpc(rpc,args);if(error)throw error;if(!vigente()||!form.isConnected)return;
+    const {error}=await cliente.rpc(rpc,args);if(error)throw error;
+    // Solo desde dónde y si es nueva: nunca el ramo ni lo que respondió.
+    if(rpc!=='ramo_calificacion_borrar'&&typeof track==='function')track('opinion_ramo',{desde,nueva:!estado.mia});
+    if(!vigente()||!form.isConnected)return;
     marcarAvisoCalificarRamo(c);invalidarResumenRamo(c.tenant,c.clave);const dicho=cerrar(true)===true;if(!dicho)showToast(rpc==='ramo_calificacion_borrar'?'Borramos tu opinión':'Tu opinión quedó guardada');
     if(S.ramos.includes(r)&&currentRamoId===r.id){const opinion=consultarCalificacionRamoFicha(r);renderDocenteRamo(r,opinion);pintarResumenRamoFicha(r,opinion);}
    }catch(e){if(vigente()&&form.isConnected){mensaje.textContent=errorCalificarRamo(e);botones.forEach(b=>b.disabled=false);enviando=false;}}
@@ -273,33 +282,6 @@ async function ofrecerCalificarRamoTrasProfesor(r){
   const {data,error}=await cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(c));
   if(error||!data?.puede_calificar||data.mia||currentUser?.id!==cuenta||!S.ramos.includes(r)||document.getElementById('modal').classList.contains('open'))return;
   caja.innerHTML=`<div class="modal-title">¿Y el ramo?</div><p class="rc-nombre">${esc(r.nombre)}</p><p>La calificación del profesor quedó guardada.</p><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>Ahora no</button><button type="button" class="btn-confirm" data-rc-si>Calificar ramo</button></div>`;
-  caja.querySelector('[data-rc-no]').onclick=closeModal;caja.querySelector('[data-rc-si]').onclick=()=>abrirCalificarRamo(r);marcarAvisoCalificarRamo(c);openModal();enfocarEnHoja(caja.querySelector('[data-rc-si]'));return true;
+  caja.querySelector('[data-rc-no]').onclick=closeModal;caja.querySelector('[data-rc-si]').onclick=()=>abrirCalificarRamo(r,{desde:'tras_profe'});marcarAvisoCalificarRamo(avisoSegunAvanceRamo(r,c));openModal();enfocarEnHoja(caja.querySelector('[data-rc-si]'));return true;
  }catch(e){return false;}
-}
-// De esos ramos, los que se pueden calificar y todavía no tienen tu opinión.
-async function ramosPorOpinar(ramos,periodo){
- if(typeof currentUser==='undefined'||!currentUser||esCuentaProfesor()||typeof supabaseClient==='undefined'||!supabaseClient)return [];
- const elegibles=ramos.filter(r=>!r.cierreIncompleto&&contextoCalificarRamo(r,periodo));if(!elegibles.length)return [];
- const cuenta=currentUser.id,cliente=supabaseClient;
- const estados=await Promise.all(elegibles.map(r=>cliente.rpc('ramo_calificacion_estado',argumentosCalificarRamo(contextoCalificarRamo(r,periodo)))));
- if(currentUser?.id!==cuenta||supabaseClient!==cliente)return [];
- return elegibles.filter((r,i)=>!estados[i].error&&estados[i].data?.puede_calificar&&!estados[i].data.mia);
-}
-async function ofrecerCalificarRamosCerrados(ramos,periodo){
- let pendientes;
- try{pendientes=await ramosPorOpinar(ramos,periodo);}catch(e){return;}
- if(!pendientes.length||document.getElementById('modal').classList.contains('open'))return;
- const caja=document.getElementById('modal-content');if(!caja)return;
- // Al volver del formulario la hoja sigue abierta: se pinta de nuevo la lista,
- // sin el ramo recién opinado. Antes se consultaba todo otra vez y, como la
- // hoja estaba abierta, no pasaba nada: «Cancelar» y «Guardar» quedaban pegados.
- const pintar=(otro=false)=>{
-  if(!pendientes.length){closeModal();return;}
-  caja.innerHTML=`<div class="modal-title">${otro?'¿Y los otros?':'¿Cómo fueron tus ramos?'}</div><p>${otro?'Tu opinión ya está guardada.':'Son pocas preguntas por ramo. Tu nombre no aparece.'}</p><div class="rc-cerrados">${pendientes.map((r,i)=>`<button type="button" data-rc-ramo="${i}">${esc(r.nombre)}<span aria-hidden="true">›</span></button>`).join('')}</div><div class="modal-btns"><button type="button" class="btn-cancel" data-rc-no>${otro?'Listo':'Ahora no'}</button></div>`;
-  caja.querySelector('[data-rc-no]').onclick=closeModal;
-  caja.querySelectorAll('[data-rc-ramo]').forEach(b=>b.onclick=()=>{const r=pendientes[Number(b.dataset.rcRamo)];
-   abrirCalificarRamo(r,{periodo,alVolver:guardado=>{if(guardado)pendientes=pendientes.filter(x=>x!==r);return pintar(!!guardado);}});});
-  openModal();return otro; // true: la hoja ya dice que se guardó y el aviso taparía la lista
- };
- pintar();
 }

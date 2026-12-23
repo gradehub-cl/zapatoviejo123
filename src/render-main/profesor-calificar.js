@@ -189,6 +189,7 @@ function abrirCalificarProfesor(r,contexto,{nombre,mio,calif}){
       botones.forEach(b=>{b.disabled=true;});mensaje.textContent='';
       try{
         for(const [rpc,args] of pasos){const {error}=await supabaseClient.rpc(rpc,args);if(error)throw error;}
+        if(ofrecerRamo&&typeof track==='function')track('opinion_profe',{nueva:!mia});
         closeModal();
         if(vigente()&&currentRamoId===r.id){
           await renderDocenteRamo(r);
