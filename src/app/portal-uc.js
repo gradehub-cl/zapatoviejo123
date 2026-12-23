@@ -185,7 +185,11 @@ async function traerTodoDePortalUC(){
     :/login:(form|sin-form|sin-usuario|error)/.test(pasos)&&!actuales?'No pudimos entrar con ese usuario y clave.'
     :'No alcanzamos a llegar a tu Ficha Académica.';
   // El registro de la UC (aprobados y PPA oficial) sale siempre de la ficha.
-  const registro=(lecturas.find(l=>l.registro)||{}).registro||null;
+  // Los aprobados salen de la ficha; el PPA, de la ficha o, si ahí no viene,
+  // de la tabla «Cumplimiento de Programa» del Seguimiento Curricular.
+  let registro=(lecturas.find(l=>l.registro)||{}).registro||null;
+  const ppaSeguimiento=registro&&registro.ppa?null:(typeof ppaDeFicha==='function'?ppaDeFicha(r.seguimiento):null);
+  if(ppaSeguimiento)registro={aprobadas:registro?registro.aprobadas:[],ppa:ppaSeguimiento};
   const planTomas=planTomasUC(r.tomas);
   _miucTodo={carga:actuales?r.carga:'',filas,omitidos,registro,canvas:actuales?r.canvas:null,tomas:planTomas.nuevas.length?r.tomas:[]};
   const lineas=[
@@ -209,7 +213,7 @@ function revisarTodoMiUC(){
   // Ya las vio en el resumen: se guardan con «Revisar y guardar».
   const tomas=t.tomas&&t.tomas.length?guardarTomasUC(t.tomas,'todo'):0;
   t.tomas=[];
-  if(!t.carga&&!t.filas.length){_miucTodo=null;closeModal();if(tomas)showToast(tomas===1?'Toma guardada':`${tomas} tomas guardadas`);return;}
+  if(!t.carga&&!t.filas.length&&!t.registro){_miucTodo=null;closeModal();if(tomas)showToast(tomas===1?'Toma guardada':`${tomas} tomas guardadas`);return;}
   const pasados=()=>{
     _despuesHorarioMiUC=null;_miucTodo=null;
     if(t.filas.length)revisarFilasAvance(t.filas,t.omitidos,()=>!!document.getElementById('modal-content'),t.registro);
