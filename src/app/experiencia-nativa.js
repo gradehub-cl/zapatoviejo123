@@ -47,6 +47,33 @@ function actualizarConexionNativa(){
   if(contenido&&aviso.parentElement!==contenido)contenido.prepend(aviso);
   aviso.hidden=!sinRed;
 }
+// Volver arriba, como en cualquier app de iOS: tocando la hora (la barra de
+// estado) o la pestaña en la que ya se está. Cada pantalla se desplaza en su
+// propio contenedor, y el gesto del sistema solo conoce el de la página.
+function subirAlInicio(){
+  if(document.querySelector('.confirm-overlay.open,.wrapped'))return false;
+  const hoja=document.querySelector('#modal.open .modal-sheet');
+  const pantalla=document.querySelector('#screen-ramo.active')||document.getElementById('screen-'+currentTab);
+  // Una hoja puede llevar su propia lista (el simulador, el buscador de ramos).
+  const zona=hoja?[hoja,...hoja.querySelectorAll('.sim-cats,.cat-results,.px-col')].find(z=>z.scrollTop>0):pantalla?.querySelector('.scroll');
+  if(!zona||zona.scrollTop<=0)return false;
+  zona.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  return true;
+}
+// Tocar la pestaña activa deshace un paso a la vez: sale del ramo, sale del
+// grupo de Amigos, sube al inicio. Antes la repintaba y no pasaba nada.
+function repetirPestana(){
+  if(document.getElementById('screen-ramo')?.classList.contains('active')){goHome();return true;}
+  const volver=currentTab==='amigos'&&document.querySelector('#screen-amigos .amigos-volver');
+  if(volver){volver.click();return true;}
+  return ['home','agenda','amigos','stats','perfil'].includes(currentTab)&&subirAlInicio();
+}
+if(typeof document!=='undefined'&&typeof document.getElementById==='function'){
+  const barra=document.getElementById('bottom-nav');
+  if(barra&&typeof barra.addEventListener==='function')barra.addEventListener('click',e=>{
+    if(!e.defaultPrevented&&e.target.closest?.('.nav-item.active')&&repetirPestana()){e.stopPropagation();e.preventDefault();}
+  },true);
+}
 (function prepararInteraccionNativa(){
   if(!enAppNativa()||typeof MutationObserver==='undefined'||typeof requestAnimationFrame!=='function')return;
   const alFoco=()=>{const el=document.activeElement;if(el?.matches('input,textarea,select,[contenteditable=true]'))ajustarCampoNativo(el);};
@@ -61,6 +88,7 @@ function actualizarConexionNativa(){
   window.addEventListener('keyboardWillHide',()=>alTeclado(false));
   window.addEventListener('keyboardDidHide',()=>alTeclado(false));
   window.visualViewport?.addEventListener('resize',alFoco);
+  window.addEventListener('statusTap',subirAlInicio);
   document.addEventListener('invalid',avisoErrorNativo,true);
   // Solo un cambio de selección; pulsar un botón cualquiera no hace nada.
   document.addEventListener('click',e=>{
