@@ -2,6 +2,8 @@
 // centro; cada miembro entra con la suya y se cambia desde Perfil, como en
 // Instagram. Estas pruebas cuidan lo que no se negocia: nada en gradehub_v1,
 // RLS y FK con cascada en toda tabla, y que el navegador no escriba estado.
+// Zona fija antes de crear ninguna fecha: las ayudantías se muestran en hora de Chile.
+process.env.TZ='America/Santiago';
 const fs=require('fs'),vm=require('vm');
 const raiz=__dirname+'/../';
 const leer=f=>fs.readFileSync(raiz+f,'utf8');
@@ -145,6 +147,23 @@ console.log('\n=== Lo que prometen los correos a los centros (22-12) ===');
   chk('las personas de los choques van de a 5',(sql.match(/personas \/ 5\) \* 5/g)||[]).length===3);
   chk('una fecha imposible no bota los choques',!/fecha::date/.test(sql)&&/make_date\(/.test(sql));
   chk('la ficha del ramo muestra la ayudantía',/id="ramo-centro"/.test(html)&&/pintarAyudantiasRamo\(r\)/.test(leer('render-main.js')));
+}
+
+console.log('\n=== Una ayudantía se muestra con el día de su hora local ===');
+{
+  const fuente=leer('src/marketplace/centros.js');
+  const fn=n=>(fuente.match(new RegExp('\\nfunction '+n+'\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))||[''])[0];
+  const ctx={};
+  vm.runInNewContext(['diaLocalCentro','fechaCortaCentro','cuandoAyudantia'].map(fn).join('\n')+'\nthis.corta=fechaCortaCentro;this.cuando=cuandoAyudantia;this.diaLocal=typeof diaLocalCentro==="function"?diaLocalCentro:null;',ctx);
+  // Ayudantía inventada: martes 22-12-2026 a las 21:30 de Chile, guardada en UTC.
+  const noche=ctx.cuando('2026-12-23T00:30:00+00:00');
+  chk('de noche en verano: martes 22, no miércoles 23', noche.startsWith('mar 22 dic') && noche.includes('21:30'));
+  chk('de día no cambia', ctx.cuando('2026-12-22T15:00:00+00:00')==='mar 22 dic, 12:00');
+  chk('de noche en invierno: martes 7 de julio a las 20:30', ctx.cuando('2026-07-08T00:30:00+00:00')==='mar 7 jul, 20:30');
+  chk('una fecha civil pura queda igual', ctx.corta('2026-12-22')==='mar 22 dic' && ctx.corta('2026-12-22','sin-dia')==='22 dic');
+  chk('lo que no es fecha no pinta nada', ctx.cuando('no-es-fecha')==='' && ctx.corta('no-es-fecha')==='');
+  chk('«hasta» (timestamptz) también usa el día local', !!ctx.diaLocal && ctx.corta(ctx.diaLocal('2026-12-23T02:59:00+00:00'))==='mar 22 dic' && ctx.diaLocal('no-es-fecha')==='' && ctx.corta(ctx.diaLocal(null))==='');
+  chk('las tres líneas de «hasta» pasan por el día local', (fuente.match(/fechaCortaCentro\(diaLocalCentro\([ae]\.hasta\)\)/g)||[]).length===3 && !/fechaCortaCentro\([ae]\.hasta\)/.test(fuente));
 }
 
 console.log(`\nPASS: ${ok}   FAIL: ${fail}`);
