@@ -263,6 +263,14 @@ function contexto({search='',sesion=false}={}){
   chk('y "—" cuando no, sin repetir "aún pocos datos"',/Interrogación 2<\/td><td>5,6<\/td><td><span class="panel-alumnos-sin">—/.test(html));
   chk('el ramo completo contra GradeHub, con la etiqueta',/4,7<small>vs. 23 estudiantes en GradeHub/.test(html));
   chk('las categorías sin notas no aparecen',!/Examen/.test(html));
+  // Una nota se muestra como se escribió (4,25, no 4,3); los promedios siguen con un decimal.
+  const decimales=a.run(`ramoPanelHTML({id:'r8',nombre:'Ramo sintético',sigla:'SYN100',gates:[],categorias:[
+    {id:'d1',nombre:'Controles',peso:50,notas:[{id:'x1',nombre:'Control 1',valor:4.25},{id:'x2',nombre:'Control 2',valor:6}]},
+    {id:'d2',nombre:'Examen final',peso:50,notas:[{id:'x3',nombre:'Examen final',valor:5.14}]}]},
+    {ramo:null,evaluaciones:[],categorias:[]})`);
+  chk('una nota con dos decimales sale como se escribió',/Control 1<\/td><td>4,25<\/td>/.test(decimales));
+  chk('un entero de la escala 1 a 7 conserva su ,0',/Control 2<\/td><td>6,0<\/td>/.test(decimales));
+  chk('la categoría de una sola nota también',/Examen final<\/td><td>5,14<\/td>/.test(decimales));
   // Como Martín: notas renombradas ("1", "(Falté)"). Igual se comparan por categoría.
   const renombradas=a.run(`ramoPanelHTML({id:'r9',nombre:'Contabilidad',sigla:'EAA1210',gates:[],categorias:[
     {id:'k1',nombre:'Controles',peso:30,notas:[{id:'a',nombre:'1',valor:7},{id:'b',nombre:'(Falté)',valor:1}]},
