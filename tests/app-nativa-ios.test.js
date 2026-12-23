@@ -115,6 +115,7 @@ chk('barra de pestañas flotante y translúcida', /\.app-nativa \.bottom-nav\{[^
 chk('opaca con Reducir transparencia y con más contraste', /prefers-reduced-transparency:reduce\)\{\s*\.app-nativa \.bottom-nav\{background:var\(--bg2\);backdrop-filter:none/.test(css)
   && /prefers-contrast:more\)\{\s*\.app-nativa \.bottom-nav\{background:var\(--bg2\);backdrop-filter:none/.test(css));
 chk('sin seleccionar texto ni menú de mantener presionado, salvo en campos', /\.app-nativa body\{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;\}/.test(css) && /\.app-nativa input,\.app-nativa textarea/.test(css));
+chk('Simular mis notas llena la pantalla y con teclado se desplaza entera', /@media\(max-width:767px\)\{\.app-nativa #modal \.modal-sheet:has\(\.sim-cats\)\{max-height:none;\}\}/.test(css) && /@media\(max-width:767px\) and \(max-height:640px\)\{\s*\.modal-sheet:has\(\.sim-cats\)\{overflow-y:auto;\}/.test(css));
 chk('sin zoom en la app (la web lo conserva)', /maximum-scale=1, user-scalable=no/.test(html) && /<meta name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"\/>/.test(html));
 chk('sin vista previa al mantener presionado un enlace', JSON.parse(leer('capacitor.config.json')).ios.allowsLinkPreview === false);
 
