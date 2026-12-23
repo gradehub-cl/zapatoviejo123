@@ -79,11 +79,19 @@ function horarioAMano(){
 // de cualquier universidad. Solo sirve al subir un horario: se pide al abrir la
 // hoja y, si no alcanzó a llegar, se espera acá.
 let _horarioLeyendoFoto=false;
-function leerFotoHorario(...a){return llamarDiferido('lector-horario.js',leerFotoHorario,a);}
+// Al llegar el lector, su leerFotoHorario reemplaza a esta.
+async function leerFotoHorario(input,...a){
+  return await esperarLectorHorario(input)?leerFotoHorario(input,...a):false;
+}
 // true: el lector está y la hoja que lo pidió sigue abierta en la misma U.
-async function esperarLectorHorario(){
+// Con mala conexión puede tardar: se dice, y mientras no se elige otro archivo.
+// Si no llega, el campo se vacía: sin eso, elegir la misma foto no hace nada.
+async function esperarLectorHorario(input){
   const estado=document.getElementById('m-horario-estado'),tenant=S.tenant;
+  if(estado)estado.textContent='Preparando el lector…';
+  if(input)input.disabled=true;
   const ok=await cargarBundleDiferido('lector-horario.js');
+  if(input){input.disabled=false;if(!ok)input.value='';}
   if(document.getElementById('m-horario-estado')!==estado||S.tenant!==tenant)return false;
   if(!ok&&estado)estado.textContent='No pudimos cargar el lector de horarios. Revisa tu conexión e intenta de nuevo.';
   return ok;
@@ -175,7 +183,7 @@ async function leerArchivoHorario(input,alLeer=reconocerHorarioBuscacursos){
   if(!tipo){estado.textContent='Elige un pantallazo, un PDF o un calendario (.ics) con tu horario.';input.value='';return false;}
   if(_horarioLeyendoFoto){estado.textContent='Estamos terminando de leer el archivo anterior. Intenta de nuevo en un momento.';input.value='';return false;}
   if(file.size>(tipo==='pdf'?PDF_HORARIO_MAX:ICS_HORARIO_MAX)){estado.textContent='Ese archivo pesa demasiado. Prueba con un pantallazo del horario.';input.value='';return false;}
-  if(!bundleDiferidoCargado('lector-horario.js')&&!await esperarLectorHorario()){input.value='';return false;}
+  if(!bundleDiferidoCargado('lector-horario.js')&&!await esperarLectorHorario(input))return false;
   _horarioLeyendoFoto=true;input.disabled=true;
   const vigente=()=>document.getElementById('m-horario-estado')===estado;
   let lecturas=null;
